@@ -58,6 +58,19 @@ A.studioControlsOf=tool=>{
 // calls first. Leave computed names and settings to the SPL interpreter.
 A.durationError=id=>id==='insert.duration'?'Tape Loop takes up to one bar. Try "1 beat", "1 bar" or "Free ms".':
   'Choose 1 to 64 steps. Try "1/8", "3 beats" or "2 bars".'+(id==='loop.length'?' Use "Free" to stop by hand.':'');
+// A script can switch machines before touching a knob. Check against
+// the whole catalog here. The running command checks the selected machine.
+A.lossFields=()=>Object.values(A.lossPanels).flat();
+A.lossIssue=(key,value)=>{
+  const fields=A.lossFields(), field=fields.find(o=>o.key===key);
+  if (!field) {
+    const near=window.S88Spl.nearby(key,fields.map(o=>o.key));
+    return 'Unknown Loss control "'+key+'". '+(near?'Did you mean "'+near+'"?':'Press Tab inside key quotes to see controls.');
+  }
+  if (value===undefined || (typeof value==='number' && field.values.includes(value)) ||
+      (typeof value==='string' && field.options.some(o=>o.toLowerCase()===value.trim().toLowerCase()))) return '';
+  return 'Loss '+field.label+' takes '+field.options.map(o=>'"'+o+'"').join(', ')+'.';
+};
 A.studioToolIssue=parsed=>{
   if (!parsed.ok) return null;
   const checkTools=parsed.uses?.includes('studios') && !parsed.defs?.tool;
@@ -70,6 +83,12 @@ A.studioToolIssue=parsed=>{
     const times=A.durationWords.get(s.id), value=s.args?.value;
     if (times && value?.k==='lit' && typeof value.v==='string' && !Object.hasOwn(times,value.v.trim().toLowerCase()))
       return {line:value.line || s.line,error:A.durationError(s.id)};
+    if (s.id==='loss.set' && s.args?.key?.k==='lit') {
+      const key=s.args.key;
+      const v=value?.k==='lit'?value.v:value?.k==='neg' && value.a.k==='lit'?-value.a.v:undefined;
+      const error=A.lossIssue(key.v,v);
+      if (error) return {line:key.line || s.line,error};
+    }
     if (!checkTools || s.e?.k!=='call' || s.e.f!=='tool') continue;
     const [,name,settings]=s.e.args;
     if (name?.k!=='lit' || typeof name.v!=='string') continue;

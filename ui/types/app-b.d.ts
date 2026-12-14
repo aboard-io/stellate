@@ -634,6 +634,8 @@ interface S88AppApi {
   /** a loop's length in bars or beats ('' when empty) */
   loopLen(l: LoopState): string;
   durationName(n:number):string;
+  lossFields():S88AppApi['lossPanels'][string];
+  lossIssue(key:string,value:unknown):string;
   durationError(id:string):string;
   durationWords:Map<string,Record<string,number>>;
   durationSteps:number[];

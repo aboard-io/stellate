@@ -442,6 +442,42 @@ module.exports = (H, assert) => {
       Doc.undo();assert.notStrictEqual(M.song.swing,65);
     } finally {host.lib=lib;Doc.load(song);Object.assign(U.spl,saved);H.frames(1);}
   };
+  T['spl-editor: Loss controls share names, units and errors with the machine panels'] = async () => {
+    const U=editor(), saved={...U.spl}, song=V.clone(M.song);
+    const tab=s=>A.splComplete(s,s.length);
+    const lead='loss.set k=0 key="';
+    try {
+      await C.exec('song.init',{},{confirmed:true});
+      const before=JSON.stringify(M.song);
+      assert.equal(tab(lead+'playb').insert,'ack');
+      assert.equal(tab(lead+'target" value="Play').insert,'back');
+      assert.equal(tab(lead+'speed" value="3.75 ').insert,'ips');
+      assert.equal(tab(lead+'speed" value="3.7 ips').insert,'');
+      assert.equal(tab('# '+lead+'target" value="Play').insert,'');
+      const tip=lead+'playback" value="50%"';
+      assert.match(A.splCallHint(tip,tip.length),/octave down/);
+      for(const [bad,pattern] of [['playbak" value=100',/playback/],['speed" value="50%"',/3.75 ips/],
+          ['playback" value=375',/50%/],['target" value="speed"',/Drift/],['period" value=-3',/Hz/]]) {
+        const src='song.bpm value=140\nif 1\n  '+lead+bad+'\nend';
+        const issue=A.splInspect(src);
+        assert.equal(issue.line,3);
+        assert.match(issue.error,pattern);
+        const r=await A.splRun(src);
+        assert(!r.ok && r.line===3 && !r.cmds,r.error);
+        assert.equal(JSON.stringify(M.song),before);
+      }
+      const r=await A.splRun('loss.length k=0 tracks=1 value="1 bar"\n'+
+        ['medium" value="Tape"', 'playback" value="50%"', 'speed" value="3.75 ips"',
+         'copy" value="Freeze"', 'target" value="Playback"', 'amount" value="40%"',
+         'period" value="3 beats"'].map(s=>lead+s).join('\n'));
+      assert(r.ok,r.error);
+      const {medium,playback,speed,copy,target,amount,period}=M.song.loss[0];
+      assert.deepEqual([medium,playback,speed,copy,target,amount,period],[1,50,375,0,6,40,12]);
+      Doc.undo(); assert.equal(JSON.stringify(M.song),before);
+      const dynamic=await A.splRun('let rate=376\n'+lead+'speed" value=rate');
+      assert(!dynamic.ok && dynamic.line===2 && /3\.75 ips/i.test(dynamic.error),dynamic.error);
+    } finally {Doc.load(song);Object.assign(U.spl,saved);}
+  };
   T['spl-editor: capture lengths use the Record labels and catch mistakes before edits'] = async () => {
     const U=editor(), saved={...U.spl}, song=V.clone(M.song);
     const lead='loss.length k=0 tracks=1 value="';

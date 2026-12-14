@@ -50,6 +50,10 @@ const host = {
     }
   },
   check: (id, args) => {
+    if (id==='loss.set' && typeof args.key==='string') {
+      const error=A.lossIssue(args.key,args.value);
+      if (error) return [error];
+    }
     const values=named(id,args);
     if (typeof values.value==='string' && A.durationWords.has(id)) return [A.durationError(id)];
     return C.checkArgs(id,values);
@@ -709,7 +713,7 @@ A.readStudio = async (src,iconSizes) => {
 // a run: what it ran, as one undo step labelled RUN
 /** @param {string} src */
 A.splRun = async src => {
-  const parsedTools=[...A.durationWords.keys()].some(id=>src.includes(id)) || src.includes('studios') || src.includes('design.pixel') || src.includes('design.dsp') || src.includes('section.transition') ? P.parse(src) : null;
+  const parsedTools=src.includes('loss.set') || [...A.durationWords.keys()].some(id=>src.includes(id)) || src.includes('studios') || src.includes('design.pixel') || src.includes('design.dsp') || src.includes('section.transition') ? P.parse(src) : null;
   const issue=parsedTools && (P.transitionIssue(parsedTools,M.TX_OPS,M.TRANSITIONS) ||
     A.studioToolIssue(parsedTools) ||
     (src.includes('design.dsp') && A.designPatchIssue?.(parsedTools)) ||
