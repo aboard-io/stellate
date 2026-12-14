@@ -19,8 +19,8 @@ effect SMOOTHER
   state secondL = 0
   state firstR = 0
   state secondR = 0
-  let base = min(1, 6.283185307179586 * (2 * pow(1000, BASE)) / sr)
-  let sensitivity = pow(1001, SENSE) - 1
+  let base = min(1, 6.283185307179586 * (2 * pow(2, log2(1000) * BASE)) / sr)
+  let sensitivity = pow(2, log2(1001) * SENSE) - 1
   let gain = LEVEL * 1.4
 
   # When the second filter lags behind the first, open both.

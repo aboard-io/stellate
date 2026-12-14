@@ -602,6 +602,16 @@ int main() {
     {
         auto prog = [](const std::string& code) { return mc::fromJson(Json::parse("{\"mc\":2,\"name\":\"T\",\"lines\":[],\"init\":[],\"code\":[" + code + "]}")); };
         const float k0[4] = { 0, 0, 0, 0 };
+        {
+            const auto p = prog("[\"KSET\",8,0,0,2],[\"KMUL\",9,8,0],[\"KMULI\",8,1,0,1.4],[\"BK\",0,9],[\"BK\",1,8]");
+            mc::Machine m; m.load(p, SR);
+            const float changeA[4] = { 50, 0, 0, 0 };
+            float l[4], r[4];
+            m.run4(k0, k0, l, r, 4, k0, 120, 0, 0);
+            m.run4(k0, k0, l, r, 4, changeA, 120, 0, 0);
+            check(p.ok && m.hoistedCount() == 3 && l[0] == 1 && r[0] == 0,
+                  "changing one knob restores a reused coefficient before reading and overwriting it");
+        }
         // BSIDE: the KEY, and whether there is one; KNOTE 2: the track's note
         {
             const mc::Prog p = prog("[\"BSIDE\",0,0,0,0],[\"BSIDE\",1,0,0,1],[\"KNOTE\",8,0,0,2],[\"BK\",2,8],[\"BADD\",1,1,2]");

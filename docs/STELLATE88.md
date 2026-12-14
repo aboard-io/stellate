@@ -9970,17 +9970,20 @@ language (53.1's `numeric`) is the audio back end's. `ui/os/core/spl-effect.js` 
   an IF or a function. Strings, lists, maps, reads of the song, commands, FOR and WHILE are not in an effect, each said
   at its line.
 - **The program** (version 4): what depends only on the knobs, `sr` and `bpm` (and constants, set by KSET once a chunk)
-  is worked out before the region, once a chunk; everything else in one SAMPLE ... END (72): the sample read from B0 and
-  B1 (KLAST), the arithmetic on scalar registers (a comparison by KIFNEG, KMIN and a sign; the functions by KFN, KPOW,
-  KFLOOR) and a tap and a write through a block register (BK, DTAP, DWRITE). Outputs go into B2 and B3 (BK)
-  before the final state stores and into B0 and B1 after the region. A sample-local result can go directly into
+  is worked out once per chunk. The SAMPLE ... END region (72) reads each sample from B0 and
+  B1 (KLAST), computes on scalar registers (comparisons by KIFNEG, KMIN and a sign, functions by KFN, KPOW,
+  KFLOOR) and taps and writes through a block register (BK, DTAP, DWRITE). Outputs go into B2 and B3 (BK)
+  before the final state stores. After END, single-use output arithmetic can run on whole blocks.
+  B0 and B1 keep the dry inputs until the last operation on each channel writes its output. A sample-local result can go directly into
   its state register if the last read of the old value happens by the first write. Otherwise the old value stays
   available through the output instructions. This lets a one-sample delay return the previous input correctly. A knob
   past four is P5..P16 (K128 on).
 - **Registers.** The compiler assigns the 172 writable scalar registers after scheduling the instructions.
   Each state keeps its register. A result computed once per chunk and used in SAMPLE stays available for
   the entire loop. Other temporaries release their registers after the last read, even when both operands
-  read the same value. The preview reports peak usage. Register pressure, the 1024-instruction limit and
+  read the same value. When changing one control could read an overwritten intermediate result,
+  the chip recalculates the cached coefficients in order on changes to their inputs.
+  The preview reports peak usage. Register pressure, the 1024-instruction limit and
   the cycle budget are checked separately.
 - **In the song**: SPL runs the block as a call of the `effects` library (ui/spl/libraries/effects.spl: `effect_build`), which
   calls `design.program` (internal: a program given whole, checked as the engine checks it, added to the song's designs

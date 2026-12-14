@@ -86,7 +86,7 @@ The ten tools share [listening comparisons](../ui/spl/studios/README.md) across 
 
 [DSP register allocation](../ui/spl/README.md#follow-an-effect-into-the-dsp) keeps state and per-chunk controls available across samples. The [compiler checks](../tests/spl.test.mjs) compare a 64-pass calculation with both engines, check the reserved addresses for knobs 5 through 16 and check source locations for register and instruction limits.
 
-[SPL Smoother](../ui/spl/effects/smoother.spl) matches the factory chip output in the [sample comparisons](../tests/spl.test.mjs) at 44.1, 48 and 96 kHz. The verifier prices the editable version at 120 cycles and the factory version at 110. Keep the factory path for now. The compiler now checks when a state register can safely hold its next value. This saves 12 cycles in Lowpass, six in Echo and three in Tremolo.
+[SPL Smoother](../ui/spl/effects/smoother.spl) matches the factory chip output in the [sample comparisons](../tests/spl.test.mjs) at 44.1, 48 and 96 kHz. The compiler moves the final mix and gain to block instructions, bringing Smoother from 120 to 108 DSP cycles. In a native timing check at 48 kHz with 128-sample buffers, the factory path still took 88 ns per stereo sample versus 100 ns for SPL. Keep the factory path until the sample loop runs as fast. Changing all four controls across 101 settings on a running machine matched the factory path exactly at all three rates. The compiler now checks when a state register can safely hold its next value. This saves 12 cycles in Lowpass, six in Echo and three in Tremolo.
 
 ## Video library decisions
 

@@ -28,6 +28,60 @@
   const operands = new Map(MC.OPS.map(op=>[op[0],op]));
   const writable=Array.from({length:MC.NK},(_,i)=>i).filter(i=>!MC.isInput(i));
 
+  // Pull single-use output arithmetic out of SAMPLE. B2/B3 carry the
+  // wet samples. Each channel can still read its dry input until the
+  // final instruction writes B0/B1. State and delay writes stay inside.
+  /** @param {(string|number)[][]} pre @param {(string|number)[][]} body
+   * @param {number[]} lines @param {number[]} inputs @param {Set<number>} kept */
+  function blockOutputs(pre,body,lines,inputs,kept) {
+    const fixed=new Set(pre.filter(c=>operands.get(c[0])?.[1]==='W').map(c=>+c[1]));
+    const scalar=(/** @type {number} */ r)=>MC.isInput(r)||fixed.has(r);
+    /** @type {Map<number,number>} */ const writer=new Map(), reads=new Map();
+    body.forEach((c,i)=>{
+      const op=operands.get(c[0]), d=+c[1];
+      if (op?.[1]==='W') writer.set(d,writer.has(d)?-1:i);
+      for (let j=2;j<=3;j++) if (op?.[j]==='K') reads.set(+c[j],(reads.get(+c[j])||0)+1);
+    });
+    /** @type {(string|number)[][]} */ const post=[];
+    /** @type {number[]} */ const postLines=[];
+    const removed=new Set();
+    for (const [channel,input] of inputs.entries()) {
+      const wet=2+channel, out=body.find(c=>c[0]==='BK' && c[1]===wet);
+      if (!out) throw Error('Missing DSP output');
+      const start=post.length;
+      let value=+out[2];
+      while (!kept.has(value) && reads.get(value)===1) {
+        const i=writer.get(value);
+        if (i==null || i<0) break;
+        const c=body[i], op=c[0], a=+c[2], b=+c[3];
+        const dest=post.length===start?channel:wet;
+        if (op==='KADDI'||op==='KMULI') {
+          post.push([op==='KADDI'?'BADDI':'BMULI',dest,wet,0,c[4]]);
+          value=a;
+        } else if (op==='KADD'||op==='KMUL'||op==='KSUB') {
+          const kind=op==='KADD'?'BADD':op==='KMUL'?'BMUL':'BSUB';
+          if (op!=='KSUB' && (scalar(a)||scalar(b))) {
+            post.push([kind+'K',dest,wet,scalar(b)?b:a]);
+            value=scalar(b)?a:b;
+          } else if (b===input) { post.push([kind,dest,wet,channel]); value=a; }
+          else if (a===input) { post.push([kind,dest,channel,wet]); value=b; }
+          else break;
+        } else break;
+        removed.add(i); postLines.push(lines[i]);
+      }
+      out[2]=value;
+      if (start===post.length) { post.push(['BMOV',channel,wet,0]); postLines.push(0); }
+      else {
+        post.push(...post.splice(start).reverse());
+        postLines.push(...postLines.splice(start).reverse());
+      }
+    }
+    for (let i=body.length-1;i>=0;i--) if (removed.has(i)) {
+      body.splice(i,1); lines.splice(i,1);
+    }
+    return {post,postLines};
+  }
+
   // The effect compiler emits one straight-line chunk calculation followed
   // by one SAMPLE loop. A chunk result read inside the loop must be kept
   // for the next sample, even after its last textual use.
@@ -446,6 +500,8 @@
       const value = !isC(v) && olds.has(v.r) ? opI('KMULI', v, 1) : v;
       return [{r,value,assigned}];
     });
+    const kept=new Set(moved.flatMap(({value})=>isC(value)?[]:[value.r]));
+    const {post,postLines}=blockOutputs(pre,body,bodyLines,[inL,inR],kept);
     // Give a temporary its final state register when the old value is
     // dead by the first write. Only sample-local temporaries qualify.
     // A destination can also be a source in the same instruction.
@@ -467,8 +523,8 @@
       for (let j=1;j<=3;j++) if (op?.[j]==='K' || op?.[j]==='W')
         ins[j]=into.get(+ins[j])??ins[j];
     }
-    const code = pre.concat([['SAMPLE', 0, 0, 0]], body, [['END', 0, 0, 0], ['BMOV', 0, 2], ['BMOV', 1, 3]]);
-    const sourceLines=preLines.concat(0, bodyLines, 0, 0, 0);
+    const code = pre.concat([['SAMPLE', 0, 0, 0]], body, [['END', 0, 0, 0]], post);
+    const sourceLines=preLines.concat(0, bodyLines, 0, postLines);
     const registers=assignRegisters(code,sourceLines,pre.length,free,at);
     const names = knobs.map(k => k.toUpperCase().slice(0, 10)); while (names.length < 4) names.push('P' + (names.length + 1));
     const dflt = defaults.slice(); while (dflt.length < names.length) dflt.push(50);

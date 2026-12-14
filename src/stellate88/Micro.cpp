@@ -535,6 +535,8 @@ void Machine::decode() {
         }
     }
     bool hoisted[MAXCODE] = {};
+    bool replay = false;
+    uint16_t triggers = 0;
     uint16_t maskOf[NRES] = {}, insMask[MAXCODE] = {};
     for (int i = 0; i < n; ++i) {
         const Ins& in = pr.code[size_t(i)];
@@ -545,6 +547,14 @@ void Machine::decode() {
         if (in.op == KNOTE) m |= uint16_t(in.imm == 2 ? 1u << (KIN + 2) : in.imm != 0 ? 1u << (KIN + 1) : 1u << KIN);
         if (in.op == QLP || in.op == QHP || in.op == QAP || in.op == QBP) m |= uint16_t(1u << 4); // (designed at the rate)
         if (m == 0) m = ONCE;
+        // A reused register retains only its last value between chunks. If
+        // a reader can run without the writer of its intermediate value,
+        // replay the pure calculation in order on any relevant change.
+        for (int j = 0; j < nrd; ++j) {
+            const int r = rd[j];
+            if (i <= lastW[r] && (m & ~maskOf[r])) replay = true;
+        }
+        triggers |= m;
         hoisted[i] = true;
         insMask[i] = m;
         maskOf[wr[0]] = m;
@@ -612,7 +622,7 @@ void Machine::decode() {
         if (ci.op == BDOWN) { in2 = 0; continue; }
         osOf[i] = uint8_t(in2);
     }
-    for (int i = 0; i < n; ++i) if (hoisted[i]) { dec.push_back(make(pr.code[size_t(i)], insMask[i])); dec.back().os = osOf[i]; }
+    for (int i = 0; i < n; ++i) if (hoisted[i]) { dec.push_back(make(pr.code[size_t(i)], replay ? triggers : insMask[i])); dec.back().os = osOf[i]; }
     ncold = int(dec.size());
     for (int i = 0; i < n; ++i) if (!hoisted[i]) { dec.push_back(make(pr.code[size_t(i)], 0)); dec.back().os = osOf[i]; }
     // (version 4) each SAMPLE region: where its END is, and what it copies in and out each sample. In: a register it

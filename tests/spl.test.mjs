@@ -287,6 +287,9 @@ end`);
   // An output can still refer to the previous sample after the state
   // variable has been assigned a new register.
   for (const [name,body] of [
+    ['dry subtraction','state a = 0.25\nleft = (left - a) * 0.5\nright = (a - right) * 0.25'],
+    ['feedback mix','state a = 0.5\na = a * 0.5\nleft = left + a\nright = right - a'],
+    ['shared wet','let w = left * right\nleft = w + 0.25\nright = w * 0.5'],
     ['delay','state a = 0\nright = a\na = left'],
     ['swap','state a = 1\nstate b = 2\nlet old = a\na = b\nb = old\nleft = old\nright = a'],
     ['alias','state a = 1\nlet old = a\na = a + left\nright = old\nleft = a'],
@@ -352,7 +355,7 @@ end`);
   check(limit?.line===4 && limit.message.includes('1024 instructions'),'stop unrolling at the chip instruction limit on the source line');
   const smooth=E.from(readFileSync(join(root,'ui/spl/effects/smoother.spl'),'utf8'));
   const factory=JSON.parse(readFileSync(join(root,'ui/micro/smoother.json'),'utf8'));
-  check(!smooth.prog.code.some(c=>c[0]==='KMOV') && MC.verify(smooth.prog).cost<=120 &&
+  check(!smooth.prog.code.some(c=>c[0]==='KMOV') && MC.verify(smooth.prog).cost<=108 &&
     smooth.sourceLines.length===smooth.prog.code.length,'SMOOTHER writes four states directly and retains its source map');
   for (const rate of [44100,48000,96000]) {
     let worst=0;
@@ -361,7 +364,7 @@ end`);
       for (const side of [0,1]) for (let i=0;i<N;i++)
         worst=Math.max(worst,Math.abs(results[0][side][i]-results[1][side][i]));
     }
-    check(worst<1e-6,'SMOOTHER against factory DSP at '+rate+' Hz, worst sample difference '+worst);
+    check(worst===0,'SMOOTHER against factory DSP at '+rate+' Hz, worst sample difference '+worst);
   }
   const tremoloSource = readFileSync(join(root, 'ui/spl/effects/tremolo.spl'), 'utf8');
   const face = E.from(tremoloSource).face;
@@ -382,7 +385,7 @@ end`);
   const trace = E.from('# header\neffect TRACE\n  knob LEVEL = 50\n  let g = LEVEL + 1\n  left = scale(left, g)\n  def scale(x, gain)\n    return x * gain\n  end\nend');
   const traced = op => trace.prog.code.flatMap(([name],i)=>name===op ? [trace.sourceLines[i]] : []);
   check(trace.sourceLines.length === trace.prog.code.length && !('sourceLines' in trace.prog) &&
-    traced('KADDI').includes(4) && traced('KMUL').includes(7) && traced('SAMPLE')[0]===0 && traced('END')[0]===0,
+    traced('KADDI').includes(4) && traced('BMULK').includes(7) && trace.prog.code.findIndex(c=>c[0]==='BMULK')>trace.prog.code.findIndex(c=>c[0]==='END') && traced('SAMPLE')[0]===0 && traced('END')[0]===0,
     'source lines follow chunk scheduling and inlined returns, outside the stored program');
   const stores = E.from('effect STORE\n  state n = 0\n  n = 2\n  left = 0\nend');
   check(stores.prog.code.every(([op,r],i)=>op==='KSET' ? stores.sourceLines[i]===(r===8 ? 3 : 4)

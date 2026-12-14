@@ -1413,9 +1413,9 @@ function explainStep(op, args, p) {
     case 'SAMPLE': return 'Repeat the following steps for each audio sample.';
     case 'END': return 'End of the sample loop.';
     case 'BSET': case 'KSET': case 'KMOV': case 'BMOV': case 'BK': return out + ' = ' + a;
-    case 'KADD': case 'KADDI': case 'BADD': return out + ' = ' + a + ' + ' + b;
+    case 'KADD': case 'KADDI': case 'BADD': case 'BADDK': case 'BADDI': return out + ' = ' + a + ' + ' + b;
     case 'KSUB': case 'BSUB': return out + ' = ' + a + ' - ' + b;
-    case 'KMUL': case 'KMULI': case 'BMUL': return out + ' = ' + a + ' × ' + b;
+    case 'KMUL': case 'KMULI': case 'BMUL': case 'BMULK': case 'BMULI': return out + ' = ' + a + ' × ' + b;
     case 'KDIV': return out + ' = ' + a + ' / ' + b + ' (zero if the divisor is zero)';
     case 'KPOW': return out + ' = ' + a + ' raised to the power ' + b;
     case 'KFLOOR': return 'Round ' + a + ' down into ' + out;

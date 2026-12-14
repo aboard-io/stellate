@@ -166,6 +166,8 @@ The effect preview shows two DSP-88 limits. **Cycles** measure processing cost. 
 
 Open [Smoother](effects/smoother.spl) to follow a filter from SPL into DSP-88 instructions. Turn **Sense** to zero and lower **Base**. Then raise **Sense** and listen to the start of each hit. The two filters open when their outputs differ. Find the assignments to `firstL` and `secondL` in the listing. The chip can write each result directly into its state register once the old value is no longer needed.
 
+Now select the last assignment to `left`. Look below `END`. The chip still has the original sound in B0 and the filtered sound in B2. It subtracts the original, scales the difference by **Mix**, adds the original back and sets the output level. These four steps work on a whole block at a time. The filters above them need the previous sample, so they stay inside the loop.
+
 ## Switch effects in Mix
 
 Run [Echo](effects/echo.spl) and [Tremolo](effects/tremolo.spl) in Script. Open **Mix → Inserts** and add **USER**. Choose a program under **Design**. The icon comes from its `@icon` line and the knobs from its faceplate. Switching programs loads their starting settings and keeps the slot’s mix and bypass. Undo restores the previous program and knob values. Choose **Dry** to disconnect a program, or bypass it to keep the settings.
