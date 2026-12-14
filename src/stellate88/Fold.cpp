@@ -228,7 +228,7 @@ struct Folder {
         const Json& B = tr(b);
         const int ma = A["mode"].integer(0), mb = B["mode"].integer(0);
         const bool modeOk = (ma == mb || (!strict && ma != 3 && mb != 3)) && ma != 4 && mb != 4; // (an AUDIO track is never a sound)
-        if (!modeOk || A["div"].integer(1) != B["div"].integer(1) || A["follow"].str("DEGREE") != B["follow"].str("DEGREE")) return false;
+        if (!modeOk || A["div"].integer(1) != B["div"].integer(1) || A["follow"].str("DEGREE") != B["follow"].str("DEGREE") || A["clock"].str("RESET") != B["clock"].str("RESET")) return false;
         const std::string la = A["lyric"].str(""), lb = B["lyric"].str("");
         if (!la.empty() && !lb.empty() && la != lb) return false;
         if (int(A["patterns"].size() + B["patterns"].size()) > MAX_PATS || int(nSounds(a) + 1 + nSounds(b)) > MAX_SOUNDS) return false;

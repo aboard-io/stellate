@@ -876,3 +876,60 @@ call() in tests/spl.test.mjs.
 
 Not done: `orbit`, `walk`, `cascade` and the other kinds (harmony, rhythm, setting, form) wait for their engine steps;
 marks live in the script, not the song; a path's places are clamped to the cube (a wrapped axis goes round).
+
+## What is built for part two: steps 3 and 4, the harmony and rhythm cubes (2026-12-14)
+
+Both are data over the song as it is: `song.progs` stays the source of chords, a pattern's notes the source of a bar.
+A place is computed from them and written back to them, so nothing new is saved but a track's `clock`.
+
+**The harmony cube** (`S88Chords` in ui/os/music/theory.js; SPL `cube-harmony.spl`). The lattice [3, 4, 2]: X the
+circle of major thirds (3), Y of minor thirds (4), Z major or minor; root = home + 4x + 3y, both circles wrapped, the
+24 triads each once. A place is written from home `{at: [x, y, z], beats, add?}`: `add` is the colour (7, MAJ7, 6, 9,
+ADD9, 11, 13; a minor's 7, 6, 9), so sevenths are a setting on a place. The read rule is STEP. Moves: **P**, **L**,
+**R** (two notes kept; twice is home) and **UP**, **DOWN** a fifth (one kept). The key is the frame: a key change
+moves home (a fifth, the relative, the parallel, or any key and scale) and every degree chord and every pitched note
+goes with it by scale degree; a fixed root moves with home. Checked (tests/cube-music.test.mjs, tools/cube_limits.mjs):
+24 triads once; every quality, root, degree, inversion, bass and key to a place and back unchanged (6480 chords);
+RIVER's Dm7 Bbmaj7 Cmaj7 Am7 A7 in D dorian is 001+7 200+MAJ7 120+MAJ7 111+7 110+7 and back, by name or degree.
+
+What does not convert to the lattice: DIM, M7B5, AUG, SUS2, SUS4 and 5 sit at their root's place with their own
+quality (`q`), and a slash bass and inversion ride along (`bass`, `inv`), so the trip is still lossless; but a move
+from one lands on a plain triad and drops the bass. A chromatic chord in a key change keeps its quality as written
+(II7 stays a dominant). SPL's `chord_at` spells a moved fixed root by a fixed list of names (Bb, not A#).
+
+| Command | Does | SPL |
+|---|---|---|
+| `chord.walk p i move` | adds the chord one move away after chord i (one undo) | `walk_chord(p, i, move)`, `harmony_move(place, move)` |
+| `prog.path p path` | a sequence from a list of places (one undo) | `set_progression(p, path)`, `progression_path(p)` |
+| `song.modulate move` or `key scale` | the frame moves; chords and notes follow (one undo) | `modulate(move)` |
+| | a chord's place, a place's chord, a place as a point of a cube | `place_of`, `chord_at`, `lattice_point` |
+
+**The rhythm cube** (`S88Rhythm` in ui/os/music/rhythm.js, new; SPL `cube-rhythm.spl`). RANK read: a corner ranks every
+step, two corners mix their ranks by Y (SYNCOPATION), density X plays the d lowest, TURN Z rotates. So a bar is nested
+(a hit more keeps the others) and the same every time: no dice (case 1). Corners: METRIC (16 steps: the bit reversal),
+SYNC (the 3-3-2 first, then the off-beats), `EUCLID k [turn]` (at density k it is Euclid's bar exactly), a list of
+hits, and on NOTES `PATTERN name`, a pattern of the track. The nearest place of a bar searches 33 syncopations by up to
+64 turns at its own density; it says how many steps it misses. Feels (case 7) are kernels, a curve of offsets and of
+dB a step: STRAIGHT, SWING, PUSH, LAID BACK, ACCENT; two mix. They write the notes' offset and level, so they add to
+the song's SWING and the track's LATE and HUMAN. Checked: nested at every density of 4352 places, the same bar each
+time, 12 of 16 densities maximally even, Euclid exact for 1..15 of 16.
+
+The per-part clock (case 3): a track's `clock` RESET (as before: its patterns start again at each section) or FREE
+(counted from the song's start: `stepSource` in Sequencer.cpp; Fold keeps tracks of different clocks apart).
+
+| Command | Does | SPL |
+|---|---|---|
+| `rhythm.make x y z a b n pad` | a row's bar from a place (one undo; other rows untouched) | `rhythm_make(row, place)`, `rhythm_read(n, place, a, b)` |
+| `rhythm.density d` | a hit fewer or more, the row's place kept | `sweep_density(row, d)` |
+| `rhythm.feel a b f` | the pattern's timing and levels from a feel or two mixed | `feel_mix(a, b, f)` |
+| `track.clock` | RESET or FREE at a section | `part_clock(mode)` |
+| | the nearest place of a bar | `bar_place(track, pattern, row)`, `rhythm_place(hits, n, a, b)` |
+
+Screens, only what reaches the commands: CHORDS has WALK (P L R and the fifths) on the chord's row and MOVE THE SONG
+under FIFTHS; NOTES has RHYTHM under MORE (the row's place, density, bars from places, feels, the clock). LO-RES: the
+CHORD view's WALK row, the SEQUENCE view's MOVE THE SONG, the PATTERN view's FEWER / MORE, a RHYTHM sheet and the clock.
+`prog.path` is a script's (LO.EXCLUDE). Tests: tests/ui/cubes-music.js, tests/cube-music.test.mjs.
+
+Not done: no picture of either cube yet (the lattice, the rank cube, a path drawn through them): the UX pass. Grooves
+of the library are not corners (only a pattern of the track is). Motif paths and the pitch cube are next. The FREE
+clock is not covered by an engine test, only by the model's field and Fold.

@@ -558,7 +558,31 @@ interface S88ChordsApi {
   /** what usually comes next */
   suggest(ch: ChordLike | null | undefined, s: KeyScale, genre?: unknown): SuggestedChord[];
   LIBRARY: ChordLibEntry[];
+  // ---- the harmony cube (docs/CUBE.md part two, step 3): the lattice [3, 4, 2], places from home, the moves, the frame
+  LATTICE: number[];
+  OFF_LATTICE: string[];
+  MOVES: string[];
+  latticeOf(rel: number): [number, number];
+  latticePc(x: number, y: number): number;
+  latticeQuality(z: number, add?: string): string;
+  /** a chord's place, written from home, with what else it carries */
+  place(ch: ChordLike, s: KeyScale): HarmonyPlace;
+  /** the chord at a place */
+  chordAt(e: HarmonyPlace, s: KeyScale): Chord;
+  pathOf(chords: ChordLike[], s: KeyScale): HarmonyPlace[];
+  chordsOf(path: HarmonyPlace[], s: KeyScale): Chord[];
+  move(e: HarmonyPlace, mv: string): HarmonyPlace;
+  walk(ch: ChordLike, s: KeyScale, mv: string): Chord;
+  placePoint(at: number[]): number[];
+  pointPlace(pt: number[]): number[];
+  frameShift(from: number, to: number): number;
+  modulateNote(n: number, a: KeyScale, b: KeyScale): number;
+  modulateChord<T extends ChordLike>(ch: T, a: KeyScale, b: KeyScale): T;
+  frameMove(s: KeyScale, mv: string): { key: number; scale: string };
 }
+/** a place of the harmony cube: [major thirds 0..2, minor thirds 0..3, quality 0 major 1 minor] from home, a colour
+ * (add: '7', 'MAJ7', '6', '9', 'ADD9', '11', '13'), an off-lattice quality kept (q), and what the chord carries */
+interface HarmonyPlace { at: number[]; beats: number; add?: string; q?: string; root?: string; inv?: number; bass?: string; tr?: number }
 declare var S88Chords: S88ChordsApi;
 
 // ======================================================================= phrase.js: window.S88Phrase, a phrase as a line
@@ -648,6 +672,29 @@ interface S88DrumsApi {
   course: CourseReader;
 }
 declare var S88Drums: S88DrumsApi;
+// ======================================================================= rhythm.js: window.S88Rhythm, the rhythm cube
+/** a rhythm cube over n steps: corner A at SYNCOPATION 0, B at 127 (METRIC, SYNC, 'EUCLID k [turn]', or a bar's steps) */
+interface RhythmCube { n: number; a?: string | number[] | null; b?: string | number[] | null }
+interface S88RhythmApi {
+  metric(n: number): number[];
+  syncopated(n: number): number[];
+  euclid(n: number, k: number, rot?: number): number[];
+  fromHits(hits: number[], n: number): number[];
+  corner(spec: string | number[] | null | undefined, n: number): number[] | null;
+  mix(a: number[], b: number[], f: number): number[];
+  turn(rank: number[], t: number): number[];
+  density(x: number, n: number): number;
+  turnOf(z: number, n: number): number;
+  rankAt(cube: RhythmCube, at: number[]): number[];
+  /** the steps a place plays */
+  read(cube: RhythmCube, at: number[]): number[];
+  /** the place nearest a bar, and how many of its steps it misses */
+  nearest(hits: number[], cube: RhythmCube): { at: number[]; miss: number };
+  FEELS: string[];
+  feel(a: string, b: string, f: number, n: number): { off: number[]; db: number[] };
+  feelNote(feel: { off: number[]; db: number[] }, step: number, accent?: boolean | number): { o: number; v: number };
+}
+declare var S88Rhythm: S88RhythmApi;
 
 // ======================================================================= micro.js: window.S88Micro, the DSP-88's microcode (section 49)
 /** a node of DESIGN's graph */

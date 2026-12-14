@@ -665,6 +665,9 @@ function pattern(r) {
         set:value=>C.exec('drum.length',{pad:U.pad,value}),tip:C.tipOf('drum.length',{pad:U.pad})})},
       B('drum.length',{pad:U.pad,value:0},'FOLLOW KIT','steps',{on:!V.pattern().padSteps?.[U.pad]})]}] : []),
     { h: 34, row: [{ num: 'track.human', label: 'HUMAN' }, { num: 'track.groove', label: 'LATE' }] },
+    // the rhythm cube (docs/CUBE.md part two): the row's density swept, the cube's sheet, the clock at a section
+    { row: [B('rhythm.density', { d: -1 }, 'FEWER', 'down'), B('rhythm.density', { d: 1 }, 'MORE', 'up'), B('lo.sheet', { kind: 'rhythmCube' }, 'RHYTHM', 'steps')] },
+    { row: [{ pick: 'track.clock', label: 'AT A SECTION' }] },
     { head: tr.name + ' PATTERNS' }, ...pats,
     { row: [B('pattern.new', {}, 'NEW', 'plus'), B('pattern.dup', {}, 'DUPLICATE', 'dup'), B('pattern.clear', {}, 'INIT', 'init'), B('pattern.delete', {}, '', 'trash')] },
     { row: [B('lo.sheet', { kind: 'grooves' }, 'GROOVES', 'star'), B('groove.save', {}, 'SAVE AS GROOVE', 'save')] },
@@ -673,6 +676,8 @@ function pattern(r) {
     drum ? null : { row: [{ pick: 'roll.fold', label: 'FOLD', showIcon:true }, { pick: 'roll.chord', label: 'DRAW', showIcon:true }] },
   ]);
 }
+LO.SHEETS.rhythmCube = () => ({ title: 'THE RHYTHM CUBE', items: window.S88App.rhythmItems(C.ctx()).map(it => 'cmd' in it ? { label: it.label, hint: it.hint, cmd: it.cmd, args: it.args } : { head: it.head }) });
+LO.opts['track.clock'] = () => ['RESET', 'FREE'];
 LO.opts['track.follow'] = () => V.FOLLOWS.slice();
 LO.gets['track.follow'] = a => Math.max(0, V.FOLLOWS.indexOf((M.song.tracks[a.t] || {}).follow || 'DEGREE'));
 /** @param {Rect} r */
@@ -786,7 +791,7 @@ LO.add({ key: 'notes', name: 'NOTES', icon: 'pPattern', tab: 'notes', hi: 'notes
     { key: 'subs', name: 'SUBS', covers: ['spl.recall','sub.*', 'roll.sub', 'lo.tool'] },
     { key: 'lanes', name: 'LANES', covers: ['lane.*'] },
     { key: 'mangles', name: 'MANGLES', covers: ['mangle.*'] },
-    { key: 'pattern', name: 'PATTERN', covers: ['pattern.*', 'drum.length', 'track.div', 'track.human', 'track.groove', 'groove.save', 'library.open', 'library.keep', 'notes.transpose', 'track.snap', 'roll.fold', 'roll.chord'] },
+    { key: 'pattern', name: 'PATTERN', covers: ['pattern.*', 'drum.length', 'track.div', 'track.human', 'track.groove', 'rhythm.*', 'track.clock', 'groove.save', 'library.open', 'library.keep', 'notes.transpose', 'track.snap', 'roll.fold', 'roll.chord'] },
     { key: 'track', name: 'TRACK', covers: ['track.rename', 'track.dup', 'track.remove', 'track.move', 'track.select', 'track.add', 'track.addPreset', 'track.follow', 'follow.adopt', 'drum.sound', 'lo.track'] }],
   draw(r) { const v = LO.viewOf('notes'); if (v === 'panel') notePanel(r); else if (v === 'steps') steps(r); else if (v === 'subs') subs(r); else if (v === 'edit') edit(r); else if (v === 'words') roll(r, true); else if (v === 'lanes') lanes(r); else if (v === 'mangles') mangles(r); else if (v === 'pattern') pattern(r); else if (v === 'track') track(r); else if (V.drum()) drums(sectionGrid(r)); else roll(sectionGrid(r)); } });
 })();

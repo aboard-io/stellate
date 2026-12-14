@@ -25,6 +25,9 @@ function sequence(r, p) {
     const users = s.scenes.filter(sc => V.progOfScene(s, sc) === pr).map(sc => sc.name);
     rows.push({ row: [B('lo.sheet', { kind: 'progScenes', p: pi }, users.length ? 'PLAYED IN ' + users.length + ' SCENE' + (users.length === 1 ? '' : 'S') : 'NO SCENE PLAYS IT', 'scene', { tip: 'Which scenes play this sequence' })] });
   }
+  // a key change: the song's frame moved, every chord and note written in the key with it
+  rows.push({ head: 'MOVE THE SONG' });
+  rows.push({ row: [['DOWN', 'A 5TH DOWN', 'down'], ['UP', 'A 5TH UP', 'up'], ['RELATIVE', 'RELATIVE', null], ['PARALLEL', 'PARALLEL', null]].map(([move, label, icon]) => B('song.modulate', { move }, /** @type {string} */ (label), icon)) });
   rows.push({ head: 'SEQUENCES' });
   rows.push({ row: [B('prog.new', {}, 'NEW', 'newdoc'), B('lo.sheet', { kind: 'progLibrary' }, 'LIBRARY', 'star'), B('prog.dup', { p: pi }, 'COPY', 'dup'), B('prog.remove', { p: pi }, '', 'trash', { w: 30 })] });
   LO.form('lo.ch.s', b, rows.map(rw => rw.row ? Object.assign(rw, { row: rw.row.map(c => c && c.btn && c.btn.w ? Object.assign({ w: c.btn.w }, c) : c) }) : rw));
@@ -74,6 +77,8 @@ function chord(r, p) {
     { h: 30, row: [{ draw: (x, y, w, h) => LO.num('lo.ch.beats', x, y, w, h, { cmd: 'chord.beats', get: () => ch.beats, set: v => C.exec('chord.beats', Object.assign({ beats: v }, A)), min: 1, max: 64, step: 1, def: 4, tip: C.tipOf('chord.beats', A), label: 'BEATS' }) },
       B('chord.move', Object.assign({ to: i - 1 }, A), 'EARLIER', 'left'), B('chord.move', Object.assign({ to: i + 1 }, A), 'LATER', 'right')] },
     { row: [addButton(pi,i,false), B('chord.dup', A, 'DUPLICATE', 'dup'), B('chord.remove', A, 'DELETE', 'trash')] },
+    { head: 'WALK THE LATTICE: ONE STEP, ADDED AFTER' },
+    { row: H.MOVES.map(mv => B('chord.walk', Object.assign({ move: mv }, A), mv === 'UP' ? '5TH' : mv === 'DOWN' ? '5TH' : mv, mv === 'UP' ? 'up' : mv === 'DOWN' ? 'down' : null, { tip: C.tipOf('chord.walk', Object.assign({ move: mv }, A)) })) },
     { head: 'WHAT OFTEN COMES NEXT' },
     { row: fill(H.suggest(ch, s).slice(0, 4).map(sg => B('chord.suggest', Object.assign({ chord: sg }, A), H.name(sg, s), null, { tip: 'Add ' + H.name(sg, s) + ' after this one' })), 4) },
   ]);
@@ -81,7 +86,7 @@ function chord(r, p) {
 }
 
 LO.add({ key: 'chords', name: 'CHORDS', icon: 'chord', tab: 'more', hi: 'chords', tip: "The song's chord sequences",
-  views: [{ key: 'seq', name: 'SEQUENCE', covers: ['chords.pick', 'chord.select', 'chord.add', 'prog.*', 'scene.prog'] },
+  views: [{ key: 'seq', name: 'SEQUENCE', covers: ['chords.pick', 'chord.select', 'chord.add', 'prog.*', 'scene.prog', 'song.modulate'] },
     { key: 'chord', name: 'CHORD', covers: ['chord.*'] },
     { key: 'fifths', name: 'FIFTHS', covers: ['chords.inspect'] }],
   draw(r, p) { if (LO.viewOf('chords')==='fifths') V.fifths(LO.header(r,p),true); else if (LO.viewOf('chords') === 'chord') chord(r, p); else sequence(r, p); } });

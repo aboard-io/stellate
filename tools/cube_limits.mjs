@@ -45,3 +45,18 @@ console.log('hook degrees', a.join(' '), '|', b.join(' '), ' steps', steps(a).jo
 // 7. the lattice of thirds is a torus: how many of the 24 triads does a 4 x 3 x 2 lattice with wrap hold, and without wrap how far does a circle of fifths get?
 const pc = (i, j) => ((i * 4 + j * 3) % 12 + 12) % 12; const seen = new Set(); for (let i = 0; i < 3; ++i) for (let j = 0; j < 4; ++j) seen.add(pc(i, j));
 console.log(`major thirds x minor thirds, 3 x 4 with wrap: ${seen.size} of 12 roots, each once; x 2 qualities = ${seen.size * 2} triads`);
+// 8. the implementation (os/music/rhythm.js, os/music/theory.js; asserted in tests/cube-music.test.mjs): the rank read
+// nested and the same bar to bar; the harmony lattice's 24 triads once each; RIVER's progression to a path and back
+{
+  const { readFileSync } = await import('node:fs'), vm = await import('node:vm');
+  const ctx = vm.createContext({ window: {}, console, atob, btoa }); ctx.window.window = ctx.window;
+  for (const f of ['../ui/model.js', '../ui/os/music/theory.js', '../ui/os/music/rhythm.js']) vm.runInContext(readFileSync(new URL(f, import.meta.url), 'utf8'), ctx);
+  const H = ctx.window.S88Chords, R = ctx.window.S88Rhythm, cube = { n: 16, a: 'METRIC', b: 'SYNC' };
+  let nest = 0, same = 0, all = 0;
+  for (let y = 0; y <= 127; y += 8) for (let z = 0; z < 128; z += 8) { let prev = []; for (let d = 0; d <= 16; ++d) { const at = [d * 127 / 16, y, z], h = R.read(cube, at); ++all; if (h.length === d && prev.every(s => h.includes(s))) ++nest; if (R.read(cube, at).join() === h.join()) ++same; prev = h; } }
+  const ev = Array.from({ length: 16 }, (_, d) => even(Array.from({ length: 16 }, (_, i) => R.read(cube, [(d + 1) * 127 / 16, 0, 0]).includes(i) ? 1 : 0))).filter(Boolean).length;
+  console.log(`RANK, as built: nested at ${nest} of ${all} places and densities; the same bar again at ${same} of ${all}; metric maximally even at ${ev} of 16; SYNC at 3 hits ${str(Array.from({ length: 16 }, (_, i) => R.read(cube, [3 * 127 / 16, 127, 0]).includes(i) ? 1 : 0))}`);
+  const C = { key: 0, scale: 'MAJOR' }, tri = new Set(); for (let x = 0; x < 3; ++x) for (let y = 0; y < 4; ++y) for (let z = 0; z < 2; ++z) { const ch = H.chordAt({ at: [x, y, z], beats: 4 }, C); tri.add(H.rootPc(ch, C) + ch.q); }
+  const D = { key: 2, scale: 'DORIAN' }, river = H.fromText('Dm7 Bbmaj7 Cmaj7 Am7 A7', 1, D), path = H.pathOf(river, D), back = H.chordsOf(path, D);
+  console.log(`HARMONY, as built: the lattice [3, 4, 2] holds ${tri.size} triads, each once; RIVER ${river.map(c => H.name(c, D)).join(' ')} -> ${path.map(e => e.at.join('') + (e.add ? '+' + e.add : '')).join(' ')} -> ${back.map(c => H.name(c, D)).join(' ')} (${JSON.stringify(back) === JSON.stringify(river) ? 'unchanged' : 'CHANGED'})`);
+}

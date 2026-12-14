@@ -61,6 +61,7 @@ LO.EXCLUDE = Object.assign(LO.EXCLUDE || {}, { // (a page's file may add its own
   'track.send': "no control on either screen: the strips play the sends as PERFORM does (perform.gesture)",
   'table.put': "a whole set from a script (the SPL cube library): no control on either display; TABLE draws a set a frame at a time",
   'mod.wire': "a route from a script (the SPL cube library's drive): no control on either display; MOD adds a route and sets it a field at a time",
+  'prog.path': "a sequence from a path through the harmony cube (docs/CUBE.md part two): a list of places a script (SPL) writes; CHORD's WALK steps on the lattice by touch",
   'path.*': "a sound's paths (docs/CUBE.md part two) have no screen on either display yet: a script (SPL) or the console sets them; PATH n X Y Z are on LO-RES MOD's sources",
 });
 

@@ -39,14 +39,15 @@
   {
    "name": "music",
    "dir": "music",
-   "about": "Music theory the song needs everywhere: chord names, qualities and spellings, degrees in a key, what comes next, the chord library; a phrase as a line of text, read and written; two lines checked by the rules of counterpoint; four voices by the rules of harmony; a bass line against its chords; a drum groove.",
+   "about": "Music theory the song needs everywhere: chord names, qualities and spellings, degrees in a key, what comes next, the chord library; a phrase as a line of text, read and written; two lines checked by the rules of counterpoint; four voices by the rules of harmony; a bass line against its chords; a drum groove; the rhythm cube (a bar read by rank, feels).",
    "exports": [
     "S88Chords",
     "S88Phrase",
     "S88Counterpoint",
     "S88Harmony",
     "S88Bass",
-    "S88Drums"
+    "S88Drums",
+    "S88Rhythm"
    ],
    "uses": [
     "engine"
@@ -57,7 +58,8 @@
     "counterpoint.js",
     "harmony.js",
     "bassline.js",
-    "drums.js"
+    "drums.js",
+    "rhythm.js"
    ]
   },
   {

@@ -26,6 +26,18 @@
       "cmds": ["track.human", "track.groove"]
     },
     {
+      "name": "THE RHYTHM CUBE",
+      "where": "RHYTHM, under MORE beside GROOVES",
+      "text": "A row's bar is a place in a cube: DENSITY (how many hits), SYNCOPATION (from the strong beats toward the 3-3-2 and the off-beats) and TURN. Each step has a rank and density plays the lowest, so a hit more keeps the others and a place is the same bar every time. Make a bar from a place or Euclid's rhythm, sweep the density, or time the notes by a FEEL.",
+      "cmds": ["menu.rhythm", "rhythm.make", "rhythm.density", "rhythm.feel"]
+    },
+    {
+      "name": "A PART'S OWN CLOCK",
+      "where": "RHYTHM, under MORE",
+      "text": "A pattern keeps its own length: 7 steps against 16 come round together every 7 bars. At a new section a track's patterns start again (RESET), or carry on counting from the song's start (FREE), so a 7-step part keeps its cycle through the change.",
+      "cmds": ["track.clock"]
+    },
+    {
       "name": "THE TOOLS",
       "where": "the first row of the page",
       "text": "Choose DRAW (D), SELECT (S) or SUB (B). On a poly track, switch NOTE to TRIAD. Move across empty cells and watch the keys light up. Drag right to set the length of the whole chord. On touch, tap the tool name, choose CHORDS and hold the grid to see the pitches before you lift your finger. Choose NOTE to draw one pitch again.",

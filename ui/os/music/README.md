@@ -18,6 +18,12 @@ It holds no state and does no drawing.
 - `voiceLead(a, b)`: how the voices move from one chord to the next.
 - `fromText(text, bars, song)` and `toText(chords)`: chords to and from the one-line form.
 - `LIBRARY`: the named sequences.
+- The harmony cube (docs/CUBE.md, part two): the lattice `LATTICE` [3, 4, 2] (major thirds, minor thirds, quality,
+  the first two circles). `place(chord, song)` and `chordAt(place, song)` convert a chord and a place written from
+  home, both ways (sevenths and other colours as `add`; DIM, M7B5, AUG, SUS and power chords ride on their root's
+  place with their own quality `q`); `pathOf`, `chordsOf` a whole sequence. `MOVES`, `move(place, mv)`, `walk(chord,
+  song, mv)`: P, L, R and a fifth UP or DOWN. `frameMove(song, mv)`, `modulateNote`, `modulateChord`: a key change,
+  everything written in the key moved by its degree.
 
 It prefers the engine's tables (`S88.CHORD_QUALITIES`, `S88.spellChord` ...) and falls back to its own.
 
@@ -72,6 +78,17 @@ A drum groove (COURSES' DRUM GROOVES, 54.23).
   ghost notes, swing, a roll, the clave, a broken kick, a fill with the groove held before it.
 - `PADS`, `RULES`, `RULESETS`, `CLAVES`; `course(ctx)`.
 
+## Public API: `S88Rhythm`
+
+The rhythm cube (docs/CUBE.md, part two): a bar read by RANK. Each step has a rank; density d plays the d lowest, so
+each density holds the one below and a place gives the same bar every time.
+
+- `metric(n)`, `syncopated(n)`: the two built-in rankings (the strong beats first; the 3-3-2 first, then the weak steps).
+- `euclid(n, k, rot)`, `fromHits(hits, n)`, `corner(spec, n)`: a recipe or a bar's hits as a ranking.
+- `mix(a, b, f)`, `turn(rank, t)`, `rankAt(cube, at)`, `read(cube, at)`: a place [DENSITY, SYNCOPATION, TURN] read.
+- `nearest(hits, cube)`: the place nearest a bar.
+- `FEELS`, `feel(a, b, f, n)`, `feelNote(feel, step, accent)`: feels as kernels (offset, dB a step), two mixed.
+
 ## Files
 
 - `theory.js`
@@ -80,5 +97,6 @@ A drum groove (COURSES' DRUM GROOVES, 54.23).
 - `harmony.js`
 - `bassline.js`
 - `drums.js`
+- `rhythm.js`
 
 Uses: engine.

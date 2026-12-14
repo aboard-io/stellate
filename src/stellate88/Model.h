@@ -647,6 +647,7 @@ struct Track {
     std::vector<Pattern> patterns;
     int cur = 0, div = 1;
     float groove = 0, human = 0;
+    bool freeClock = false; // the part's clock at a section (docs/CUBE.md case 3): RESET (false) starts its patterns again, FREE counts on from the song's start
     int midiCh = 1;
     // MIDI out (section 60): the port its notes go to (0 none, 1..4: A..D), on a channel; LOCAL off, it sounds no voice
     int midiPort = 0, midiOutCh = 1;

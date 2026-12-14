@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 2266,
+ "count": 2274,
  "strings": [
   {
    "id": "0047937377",
@@ -557,7 +557,7 @@
    "id": "084225eedf",
    "text": "cube: ",
    "at": [
-    "libraries/cube:96 fail"
+    "libraries/cube:102 fail"
    ]
   },
   {
@@ -586,7 +586,7 @@
    "id": "08f7ef405d",
    "text": ": point ",
    "at": [
-    "libraries/cube:59 fail"
+    "libraries/cube:65 fail"
    ]
   },
   {
@@ -836,6 +836,13 @@
    ]
   },
   {
+   "id": "0d4387e80f",
+   "text": "A move is P, L, R, UP or DOWN: not ",
+   "at": [
+    "libraries/cube-harmony:254 fail"
+   ]
+  },
+  {
    "id": "0d797dd29d",
    "text": "Wind the clock around the centre. Raise the distance multiplier for a tighter spiral.",
    "at": [
@@ -862,7 +869,7 @@
    "text": ", not a number",
    "at": [
     "libraries/cube-frames:116 fail",
-    "libraries/cube:59 fail"
+    "libraries/cube:65 fail"
    ]
   },
   {
@@ -1125,7 +1132,7 @@
    "id": "113960b2c3",
    "text": ": no place called ",
    "at": [
-    "libraries/cube:224 fail"
+    "libraries/cube:230 fail"
    ]
   },
   {
@@ -1455,7 +1462,7 @@
    "id": "15eb13cdd0",
    "text": "wrap: the axes are letters x, y and z, not ",
    "at": [
-    "libraries/cube:381 fail"
+    "libraries/cube:387 fail"
    ]
   },
   {
@@ -1811,7 +1818,7 @@
    "id": "1a97c4e310",
    "text": " frames; a set holds 64",
    "at": [
-    "libraries/cube:96 fail"
+    "libraries/cube:102 fail"
    ]
   },
   {
@@ -2332,7 +2339,7 @@
    "id": "22c0408517",
    "text": "origin_at: each axis -127 to 127, not ",
    "at": [
-    "libraries/cube:412 fail"
+    "libraries/cube:418 fail"
    ]
   },
   {
@@ -2408,7 +2415,7 @@
    "id": "23ab143de4",
    "text": "cube: the kind is \"wave\" or \"lfo\", not ",
    "at": [
-    "libraries/cube:47 fail"
+    "libraries/cube:53 fail"
    ]
   },
   {
@@ -2482,7 +2489,7 @@
    "id": "24bbbd17fa",
    "text": "chip_ticks: a list of 1 to 64 values or places",
    "at": [
-    "libraries/cube:481 fail"
+    "libraries/cube:487 fail"
    ]
   },
   {
@@ -3027,6 +3034,13 @@
    "max": 12
   },
   {
+   "id": "2e1730e5d5",
+   "text": "A degree is a numeral from I to VII, as V, ii or bVII: not ",
+   "at": [
+    "libraries/cube-harmony:78 fail"
+   ]
+  },
+  {
    "id": "2e7d709083",
    "text": "Choose a second input. Increase Release and listen to each band hold its level longer.",
    "at": [
@@ -3184,7 +3198,7 @@
    "id": "3131c65783",
    "text": "drive: play the cube first: play_on(",
    "at": [
-    "libraries/cube:497 fail"
+    "libraries/cube:503 fail"
    ]
   },
   {
@@ -3533,7 +3547,7 @@
    "text": ": a frame is 256 numbers, not ",
    "at": [
     "libraries/cube-frames:184 fail",
-    "libraries/cube:124 fail"
+    "libraries/cube:130 fail"
    ]
   },
   {
@@ -4088,7 +4102,7 @@
    "id": "3cd247f2e0",
    "text": ", not a frame",
    "at": [
-    "libraries/cube:127 fail"
+    "libraries/cube:133 fail"
    ]
   },
   {
@@ -5720,7 +5734,7 @@
    "id": "581ea52445",
    "text": "mark ",
    "at": [
-    "libraries/cube:211 fail"
+    "libraries/cube:217 fail"
    ]
   },
   {
@@ -5868,7 +5882,7 @@
    "id": "5a974d2f5a",
    "text": "axis: \"x\", \"y\" or \"z\", not ",
    "at": [
-    "libraries/cube:464 fail"
+    "libraries/cube:470 fail"
    ]
   },
   {
@@ -6108,7 +6122,7 @@
    "id": "5e0f45d3c2",
    "text": " is ",
    "at": [
-    "libraries/cube:59 fail"
+    "libraries/cube:65 fail"
    ]
   },
   {
@@ -6248,6 +6262,13 @@
    "text": "Give wrap_at a list with something in it.",
    "at": [
     "libraries/lists:32 fail"
+   ]
+  },
+  {
+   "id": "611cfaa03b",
+   "text": "A root is a note's name, A to G: not ",
+   "at": [
+    "libraries/cube-harmony:42 fail"
    ]
   },
   {
@@ -6398,7 +6419,7 @@
    "id": "634674aabd",
    "text": ": gave ",
    "at": [
-    "libraries/cube:127 fail"
+    "libraries/cube:133 fail"
    ]
   },
   {
@@ -6525,7 +6546,7 @@
    "id": "64d2f058b2",
    "text": " in ",
    "at": [
-    "libraries/cube:224 fail"
+    "libraries/cube:230 fail"
    ]
   },
   {
@@ -6801,7 +6822,7 @@
    "id": "68056e25ce",
    "text": "mark: a place's name is a word, not starting with a number",
    "at": [
-    "libraries/cube:206 fail"
+    "libraries/cube:212 fail"
    ]
   },
   {
@@ -7049,7 +7070,7 @@
    "id": "6bdc6052db",
    "text": "by_lfo: LFO 1 to 4, not ",
    "at": [
-    "libraries/cube:472 fail"
+    "libraries/cube:478 fail"
    ]
   },
   {
@@ -8301,7 +8322,7 @@
    "id": "7f4c345e5b",
    "text": "drive: an LFO's cube moves along X only (its SHAPE)",
    "at": [
-    "libraries/cube:502 fail"
+    "libraries/cube:508 fail"
    ]
   },
   {
@@ -8933,7 +8954,7 @@
    "id": "89debdfc02",
    "text": "drive: a path (a list), by_lfo(n), chip_ticks(list) or none, not ",
    "at": [
-    "libraries/cube:559 fail"
+    "libraries/cube:565 fail"
    ]
   },
   {
@@ -9171,7 +9192,7 @@
    "id": "8d5a94bf8a",
    "text": "cube: a side is a whole number, 1 or more, not ",
    "at": [
-    "libraries/cube:88 fail"
+    "libraries/cube:94 fail"
    ]
   },
   {
@@ -9467,7 +9488,7 @@
    "id": "9100cf1ab6",
    "text": "cube: the corners are a function's name, a map of places or a list of frames",
    "at": [
-    "libraries/cube:116 fail"
+    "libraries/cube:122 fail"
    ]
   },
   {
@@ -9755,7 +9776,7 @@
    "id": "94258b1788",
    "text": ": each axis 0 to 127, not ",
    "at": [
-    "libraries/cube:211 fail"
+    "libraries/cube:217 fail"
    ]
   },
   {
@@ -9793,6 +9814,13 @@
    "text": "i VI III VII",
    "at": [
     "presets/mangles:50 map:text"
+   ]
+  },
+  {
+   "id": "948fe027f0",
+   "text": "No sequence ",
+   "at": [
+    "libraries/cube-harmony:208 fail"
    ]
   },
   {
@@ -10462,6 +10490,13 @@
    ]
   },
   {
+   "id": "9fd590a326",
+   "text": ": the song has ",
+   "at": [
+    "libraries/cube-harmony:208 fail"
+   ]
+  },
+  {
    "id": "9fd7ff1c91",
    "text": "A song starts by setting the scene. Tap INTRO.",
    "at": [
@@ -10539,7 +10574,7 @@
    "id": "a0f4e014b2",
    "text": "play_on: LFO 1 to LFO 4",
    "at": [
-    "libraries/cube:175 fail"
+    "libraries/cube:181 fail"
    ]
   },
   {
@@ -10857,7 +10892,7 @@
    "id": "a5d527d00c",
    "text": "an LFO's cube has no wrap, rule or origin: those are an operator's",
    "at": [
-    "libraries/cube:427 fail"
+    "libraries/cube:433 fail"
    ]
   },
   {
@@ -11039,6 +11074,13 @@
    ]
   },
   {
+   "id": "a95e03fe9b",
+   "text": "A corner is METRIC, SYNC, \"EUCLID k\", \"EUCLID k t\" or a list of steps: not ",
+   "at": [
+    "libraries/cube-rhythm:172 fail"
+   ]
+  },
+  {
    "id": "a978729e50",
    "text": "A worn head loses fine detail on each pass",
    "at": [
@@ -11127,7 +11169,7 @@
    "id": "aa95289d4b",
    "text": ": nothing given for it",
    "at": [
-    "libraries/cube:121 fail"
+    "libraries/cube:127 fail"
    ]
   },
   {
@@ -11351,7 +11393,7 @@
    "id": "ae50c6f2ce",
    "text": "point: play the cube first: play_on(c, \"A\")",
    "at": [
-    "libraries/cube:348 fail"
+    "libraries/cube:354 fail"
    ]
   },
   {
@@ -12136,7 +12178,7 @@
    "id": "b957469431",
    "text": ". Mark it first",
    "at": [
-    "libraries/cube:224 fail"
+    "libraries/cube:230 fail"
    ]
   },
   {
@@ -12648,6 +12690,13 @@
    ]
   },
   {
+   "id": "c1213a51dd",
+   "text": "A quality the machine knows, as MAJ, M7 or SUS4: not ",
+   "at": [
+    "libraries/cube-harmony:113 fail"
+   ]
+  },
+  {
    "id": "c1271a380d",
    "text": "Bricks",
    "at": [
@@ -12690,7 +12739,7 @@
    "id": "c1e9f26f23",
    "text": "cube: the sides are a list of one to three numbers, as [4, 4, 2]",
    "at": [
-    "libraries/cube:83 fail"
+    "libraries/cube:89 fail"
    ]
   },
   {
@@ -12958,7 +13007,7 @@
    "id": "c68123b747",
    "text": "play_on: choose a POLY or MONO track, one with a sound of its own",
    "at": [
-    "libraries/cube:161 fail"
+    "libraries/cube:167 fail"
    ]
   },
   {
@@ -13278,7 +13327,7 @@
    "id": "cc44d2de50",
    "text": "drive: none stops a whole cube's path; take a route off on MOD",
    "at": [
-    "libraries/cube:514 fail"
+    "libraries/cube:520 fail"
    ]
   },
   {
@@ -13643,7 +13692,7 @@
    "id": "d1c57a76ec",
    "text": "cube: 4 frames a side at most (a row may have 64)",
    "at": [
-    "libraries/cube:99 fail"
+    "libraries/cube:105 fail"
    ]
   },
   {
@@ -13774,7 +13823,7 @@
    "id": "d32412f940",
    "text": "drive: the sound has four paths, its most",
    "at": [
-    "libraries/cube:581 fail"
+    "libraries/cube:587 fail"
    ]
   },
   {
@@ -14108,7 +14157,7 @@
    "id": "d73cb88057",
    "text": "rule: \"mix\" or \"step\", not ",
    "at": [
-    "libraries/cube:394 fail"
+    "libraries/cube:400 fail"
    ]
   },
   {
@@ -14462,6 +14511,13 @@
    ]
   },
   {
+   "id": "dbca5a85b8",
+   "text": "A colour is 7, MAJ7, 6, 9, ADD9, 11 or 13: not ",
+   "at": [
+    "libraries/cube-harmony:160 fail"
+   ]
+  },
+  {
    "id": "dbd25591d7",
    "text": "Darker. Ease right again.",
    "at": [
@@ -14618,7 +14674,7 @@
    "id": "dd7ee3221e",
    "text": ": wants a cube, made by cube()",
    "at": [
-    "libraries/cube:197 fail"
+    "libraries/cube:203 fail"
    ]
   },
   {
@@ -14887,7 +14943,7 @@
    "id": "e17af7556d",
    "text": "play_on: an operator, \"A\" to \"D\", or an LFO, \"LFO 1\" to \"LFO 4\"",
    "at": [
-    "libraries/cube:184 fail"
+    "libraries/cube:190 fail"
    ]
   },
   {
@@ -14917,10 +14973,10 @@
    "id": "e217aaaa93",
    "text": "corner ",
    "at": [
-    "libraries/cube:59 fail",
-    "libraries/cube:121 fail",
-    "libraries/cube:124 fail",
-    "libraries/cube:127 fail"
+    "libraries/cube:65 fail",
+    "libraries/cube:127 fail",
+    "libraries/cube:130 fail",
+    "libraries/cube:133 fail"
    ]
   },
   {
@@ -15487,7 +15543,7 @@
    "id": "eb170318a7",
    "text": "drive: the chip's registers move oscillators, not an LFO",
    "at": [
-    "libraries/cube:542 fail"
+    "libraries/cube:548 fail"
    ]
   },
   {

@@ -50,10 +50,13 @@ V.chordEditor = (x, y, w) => {
   if (f.x+22<=x+w) addButton('ch.add',f.take(22),y,p,i,false);
   for (const [id, cmd, args] of /** @type {[string, string, CommandArgs][]} */ ([['ch.dup', 'chord.dup', A], ['ch.del', 'chord.remove', A], ['ch.x', 'chord.close', {}]]))
     if (f.x + 22 <= x + w) K.button(id, f.take(22), y, 22, 18, { cmd, args, label: '' });
-  // what usually comes next
-  const g = K.flow(x, y + 22, 3);
+  // what usually comes next; on the right, a step on the harmony cube's lattice (P, L, R, a fifth up or down)
+  const g = K.flow(x, y + 22, 3), walkW = 44 + H.MOVES.length * 27;
   K.label('ch.nxt', g.take(70), y + 31, 68, 'NEXT:', 'g4', 'small');
-  H.suggest(ch, s).slice(0, 6).forEach((sg, k) => { const nm = H.name(sg, s), bw = Math.ceil(G.tw(nm, 'ui')) + 12; if (g.x + bw > x + w) return; K.button('ch.sg' + k, g.take(bw), y + 22, bw, 18, { cmd: 'chord.suggest', args: Object.assign({ chord: sg }, A), label: nm, icon: null, tip: 'Add ' + nm + ' after this one' }); });
+  H.suggest(ch, s).slice(0, 6).forEach((sg, k) => { const nm = H.name(sg, s), bw = Math.ceil(G.tw(nm, 'ui')) + 12; if (g.x + bw > x + w - walkW) return; K.button('ch.sg' + k, g.take(bw), y + 22, bw, 18, { cmd: 'chord.suggest', args: Object.assign({ chord: sg }, A), label: nm, icon: null, tip: 'Add ' + nm + ' after this one' }); });
+  const wf = K.flow(x + w - walkW, y + 22, 3);
+  K.label('ch.walkl', wf.take(41), y + 31, 41, 'WALK', 'g4', 'small');
+  H.MOVES.forEach(mv => K.button('ch.walk' + mv, wf.take(24), y + 22, 24, 18, { cmd: 'chord.walk', args: Object.assign({ move: mv }, A), label: mv === 'UP' || mv === 'DOWN' ? '' : mv, icon: mv === 'UP' ? 'up' : mv === 'DOWN' ? 'down' : null }));
   return 48;
 };
 
@@ -256,7 +259,11 @@ V.fifths=({x,y,w,h},compact=false)=>{
     const outside=[...new Set(tones)].filter(pc=>!pair.pitches.includes(pc)).map(pc=>pairs.find(p=>p.pc===pc)?.major);
     const fit=chord?(outside.length?'   OUTSIDE   '+outside.join(' '):'   ALL TONES IN SCALE'):'';
     line('chord',dy*9,status+fit,'amber');
-    line('hint',dy*10,'Choose a pair to compare. Your song stays in '+home+'.','wellText','small');
+    // a key change: the song's frame moved, every chord and note written in the key with it (one undo each)
+    const kw=Math.floor((width-72)/4);
+    K.label('ch.f.keyl',left,y+dy*10,70,'MOVE THE SONG','wellText','small');
+    ['DOWN','UP','RELATIVE','PARALLEL'].forEach((mv,j)=>K.button('ch.f.key'+j,left+72+j*kw,y+dy*10-9,kw-3,18,{cmd:'song.modulate',args:{move:mv},
+      label:['FIFTH DOWN','FIFTH UP','RELATIVE','PARALLEL'][j],icon:null,font:'small'}));
   }
   const row=compact?26:K.H, by=y+h-row-4, gap=3, bw=Math.floor((width-2*gap)/3);
   [prev,pairs[0],next].forEach((q,j)=>{

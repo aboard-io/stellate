@@ -77,6 +77,43 @@ const addAndSelect = (/** @type {CommandCtx} */ c, /** @type {Note[]} */ notes) 
 const playStepNow = (/** @type {CommandCtx} */ c) => { const ps = A.playStep(c.t); return ps == null ? null : Math.floor(ps); };
 // The toolbar and Paste use the same destination, including fractional note ends.
 const rowLength=(/** @type {CommandCtx} */ c, /** @type {number} */ n)=>c.drum?E.padLength(c.pat,n):c.pat.len;
+// ---- the rhythm cube (docs/CUBE.md part two, step 4; os/music/rhythm.js): a row of the pattern (a drum's pad, or one
+// pitch of a pitched pattern) read by RANK at a place [DENSITY, SYNCOPATION, TURN], 0..127 each; corner A at SYNC 0,
+// B at 127: METRIC, SYNC, EUCLID k [turn], or PATTERN name (that pattern of the track: its hits on the same row)
+const RH = window.S88Rhythm;
+/** the row: a pad (the selected one), or a pitch (the one given, the pattern's lowest, or the key's root in octave 3) @param {CommandCtx} c @param {CommandArgs} a */
+const rhythmRow = (c, a) => c.drum ? clamp(a.pad != null ? a.pad | 0 : U.pad | 0, 0, 7) : a.n != null ? clamp(a.n | 0, 0, 127) : c.pat.notes.length ? Math.min(...c.pat.notes.map(q => q.n)) : 48 + ((c.s.key || 0) % 12);
+/** @param {CommandCtx} c @param {number} row @param {Pattern} [pat] */
+const rowHits = (c, row, pat = c.pat) => { const n = c.drum ? E.padLength(pat, row) : pat.len; return [...new Set(pat.notes.filter(q => q.n === row && q.s < n).map(q => Math.round(q.s)))].sort((x, y) => x - y); };
+/** a corner: a pattern's by its name, as its hits on the row; else as written @param {CommandCtx} c @param {number} row @param {unknown} spec */
+const rhythmCorner = (c, row, spec) => { const w = typeof spec === 'string' ? /^PATTERN\s+(.+)$/i.exec(spec.trim()) : null; if (!w) return /** @type {string | number[] | null} */ (spec == null ? null : spec);
+  const pt = c.tr.patterns.find(q => String(q.name).toUpperCase() === w[1].toUpperCase()); return pt ? rowHits(c, row, pt) : 'NO SUCH PATTERN'; };
+/** @param {CommandCtx} c @param {CommandArgs} a @returns {RhythmCube} */
+const rhythmCube = (c, a) => { const row = rhythmRow(c, a); return { n: rowLength(c, row), a: rhythmCorner(c, row, a.a || 'METRIC'), b: rhythmCorner(c, row, a.b || 'SYNC') }; };
+/** what is wrong with a cube's corners ('' none) @param {CommandCtx} c @param {CommandArgs} a */
+const rhythmProblem = (c, a) => { const q = rhythmCube(c, a); for (const k of /** @type {('a' | 'b')[]} */ (['a', 'b'])) { const v = q[k]; if (v != null && !RH.corner(v, q.n)) return 'A corner is METRIC, SYNC, EUCLID k (turn), or PATTERN and a pattern\'s name: not ' + v; } return ''; };
+/** the row's hits replaced by those of a place: one undo @param {CommandCtx} c @param {CommandArgs} a @param {number[]} at */
+const rhythmWrite = (c, a, at) => { const row = rhythmRow(c, a), q = rhythmCube(c, a), n = q.n, hits = RH.read(q, at);
+  const old = c.pat.notes.map((x, i) => x.n === row && x.s < n ? i : -1).filter(i => i >= 0), d0 = O.applyAll(c.s, E.removeNotes(c.s, c.t, c.p, old));
+  U.roll.sel = []; Host.say('DENSITY ' + hits.length + ' OF ' + n + ' · SYNC ' + Math.round(at[1]) + ' · TURN ' + RH.turnOf(at[2], n));
+  return E.removeNotes(c.s, c.t, c.p, old).concat(E.addNotes(d0, c.t, c.p, hits.map(st => newNote(st, row, { v: 100 })))); };
+// the rhythm cube's choices, for a menu (HI-RES NOTES) or a sheet (LO-RES PATTERN): the row's nearest place, the
+// density swept, a few places (Euclid's, the beat, the 3-3-2), the feels, the clock at a section
+A.rhythmItems = c => { const row = rhythmRow(c, {}), pl = A.rhythmPlace(c, {}), n = pl.n, d = RH.density(pl.at[0], n), pad = c.drum ? { pad: row } : { n: row };
+  const name = c.drum ? A.padName(c.tr, row) : M.noteName(row), at = (/** @type {number} */ k) => Math.round(k * 127 / n);
+  /** @type {RhythmItem[]} */
+  const out = [{ head: name + ': ' + d + ' OF ' + n + ' · SYNC ' + pl.at[1] + ' · TURN ' + RH.turnOf(pl.at[2], n) + (pl.miss ? ' · ' + pl.miss + ' OFF' : '') },
+    { label: 'A HIT FEWER', hint: 'DENSITY', cmd: 'rhythm.density', args: Object.assign({ d: -1 }, pad) }, { label: 'A HIT MORE', hint: 'DENSITY', cmd: 'rhythm.density', args: Object.assign({ d: 1 }, pad) }];
+  [3, 5, 7].filter(k => k < n).forEach(k => out.push({ label: 'EUCLID ' + k + ' IN ' + n, hint: 'A BAR', cmd: 'rhythm.make', args: Object.assign({ x: at(k), y: 0, z: 0, a: 'EUCLID ' + k }, pad) }));
+  out.push({ label: 'ON THE BEAT', hint: 'A BAR', cmd: 'rhythm.make', args: Object.assign({ x: at(Math.max(1, Math.round(n / 4))), y: 0, z: 0 }, pad) },
+    { label: 'THE 3-3-2', hint: 'A BAR', cmd: 'rhythm.make', args: Object.assign({ x: at(Math.min(n, 3)), y: 127, z: 0 }, pad) },
+    { label: 'HALFWAY TO SYNC', hint: 'THIS DENSITY', cmd: 'rhythm.make', args: Object.assign({ x: at(Math.max(1, d)), y: 64, z: pl.at[2] }, pad) },
+    { head: 'FEEL' });
+  RH.FEELS.forEach(f => out.push({ label: f, hint: 'FEEL', cmd: 'rhythm.feel', args: { a: f } }));
+  out.push({ label: 'HALF SWING', hint: 'FEEL', cmd: 'rhythm.feel', args: { a: 'STRAIGHT', b: 'SWING', f: 50 } }, { head: 'AT A SECTION' },
+    { label: 'START AGAIN (RESET)', hint: 'CLOCK', cmd: 'track.clock', args: { value: 'RESET' } }, { label: 'CARRY ON (FREE)', hint: 'CLOCK', cmd: 'track.clock', args: { value: 'FREE' } });
+  return out; };
+A.rhythmPlace = (c, a) => { const row = rhythmRow(c, a), q = rhythmCube(c, a); return Object.assign(RH.nearest(rowHits(c, row), q), { n: q.n, row }); };
 function pasteStep(/** @type {CommandCtx} */ c) {
   const playing=playStepNow(c);
   if (playing!=null) return playing;
@@ -332,6 +369,7 @@ C.defs('notes', [
   { id: 'pattern.clear', args: {}, label: 'INIT PATTERN', icon: 'init', tip: 'Clear every note and lane', gen: () => ({}), run: c => { Host.say('Cleared ' + c.pat.name); U.roll.sel = []; return E.clearPattern(c.s, c.t, c.p); } },
   { id:'menu.patterns',args:{open:'fn?'},label:'ALL PATTERNS',icon:'pPattern',tip:'Choose any pattern on this track',gen:()=>({}),run:(c,a)=>a.open?.() },
   { id:'menu.places',args:{open:'fn?'},label:'PATTERN USES',icon:'pSong',tip:'Show where this pattern plays, share it with another section or make a private copy',gen:()=>({}),run:(c,a)=>a.open?.() },
+  { id: 'menu.rhythm', args: { open: 'fn?' }, label: 'THE RHYTHM CUBE', short: 'RHYTHM', icon: 'steps', tip: 'The row in the rhythm cube: where its bar stands, fewer or more hits, a bar from a place, a feel, the clock at a section', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
   { id: 'menu.groove', args: { open: 'fn?' }, label: 'GROOVES', short: 'PRESET', icon: 'star', tip: 'Load a groove preset', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
   { id: 'groove.save', args: {}, label: 'SAVE AS GROOVE…', icon: 'save', tip: 'Keep this pattern as a groove preset', prompt: { title: 'SAVE GROOVE', text: 'A name for this groove:', value: c => c.pat.name }, gen: (c, r) => ({ value: 'G' + rnd(r, 99) }),
     run: (c, a) => L.saveUser('grooves', a.value, { name: a.value, mode: c.tr.mode, pattern: A.clone(c.pat) }).then(() => { Host.say('Saved groove ' + a.value); }) },
@@ -425,6 +463,26 @@ C.defs('notes', [
   { id: 'sel.field', needs: selNeeds, args: { k: 'str', value: 'int' }, whyNot: 'Select some notes first', label: 'NOTE SETTING', noIcon: 'a field', when: (c, a) => hasSel(c) && ['v', 'p', 'c', 'r', 'g', 'a', 'rv'].includes(a.k), tip: (c, a) => /** @type {Record<string, string>} */ ({ v: 'Velocity', p: 'The chance it plays', c: 'When it plays: every pass, 1 in 2, or only in a fill', r: 'Repeat the note within its step', g: 'Glide into it from the note before', a: 'Accent it', rv: 'Release velocity: how fast the key comes up (RELEASE VEL)' })[a.k] || '',
     gen: (c, r) => { const k = ['v', 'p', 'c', 'r', 'g', 'a', 'rv'][rnd(r, 7)]; return { k, value: { v: 1 + rnd(r, 127), p: rnd(r, 101), c: rnd(r, 6), r: 1 + rnd(r, 8), g: rnd(r, 2), a: rnd(r, 2), rv: rnd(r, 128) }[k] }; },
     run: (c, a) => setSelNotes(c, () => ({ [a.k]: a.k === 'rv' ? clamp(Math.round(a.value), 0, 127) : a.value })) },
+  { id: 'rhythm.make', args: { a: 'str?', b: 'str?', n: 'int?', pad: 'int?', x: 'num', y: 'num?', z: 'num?' }, writes: ['tracks.*.patterns'], label: 'A BAR FROM THE RHYTHM CUBE', icon: 'steps',
+    when: (c, a) => Number.isFinite(a.x) && !rhythmProblem(c, a), whyNot: rhythmProblem,
+    tip: 'Write the row\'s hits from a place in the rhythm cube: DENSITY (how many), SYNCOPATION (toward the off-beats), TURN. The same place, the same bar',
+    gen: (c, r) => ({ x: rnd(r, 128), y: rnd(r, 128), z: rnd(r, 128), pad: rnd(r, 8) }),
+    run: (c, a) => rhythmWrite(c, a, [clamp(a.x, 0, 127), clamp(a.y || 0, 0, 127), ((a.z || 0) % 128 + 128) % 128]) },
+  { id: 'rhythm.density', args: { a: 'str?', b: 'str?', d: 'int', n: 'int?', pad: 'int?' }, writes: ['tracks.*.patterns'], label: (c, a) => a.d < 0 ? 'FEWER HITS' : 'MORE HITS', icon: (c, a) => a.d < 0 ? 'down' : 'up',
+    when: (c, a) => !rhythmProblem(c, a) && (a.d < 0 ? rowHits(c, rhythmRow(c, a)).length > 0 : rowHits(c, rhythmRow(c, a)).length < rhythmCube(c, a).n),
+    whyNot: (c, a) => rhythmProblem(c, a) || (a.d < 0 ? 'The row has no hits' : 'Every step of the row hits'),
+    tip: (c, a) => 'Sweep the density: the bar at its nearest place in the rhythm cube, a hit ' + (a.d < 0 ? 'fewer' : 'more') + ' (the hits it has stay, when they can)',
+    gen: (c, r) => ({ d: r() < 0.5 ? -1 : 1, pad: rnd(r, 8) }),
+    run: (c, a) => { const pl = A.rhythmPlace(c, a), d = clamp(RH.density(pl.at[0], pl.n) + (a.d < 0 ? -1 : 1), 0, pl.n); return rhythmWrite(c, a, [d * 127 / pl.n, pl.at[1], pl.at[2]]); } },
+  { id: 'rhythm.feel', args: { a: 'str', b: 'str?', f: 'int?' }, writes: ['tracks.*.patterns'], label: (c, a) => a.b && a.b !== a.a && a.f ? 'FEEL ' + a.a + ' TO ' + a.b : 'FEEL ' + (a.a || ''), icon: 'hand',
+    when: (c, a) => RH.FEELS.includes(a.a) && (a.b == null || RH.FEELS.includes(a.b)) && c.pat.notes.length > 0,
+    whyNot: (c, a) => !RH.FEELS.includes(a.a) || (a.b != null && !RH.FEELS.includes(a.b)) ? 'A feel is one of ' + RH.FEELS.join(', ') : 'The pattern has no notes',
+    tip: (c, a) => 'Each note\'s timing and level from a feel over the bar' + (a.b && a.b !== a.a ? ', ' + (a.f || 0) + '% of the way from ' + a.a + ' to ' + a.b : ': ' + (a.a || '')) + '. SWING and LATE still play on top',
+    gen: (c, r) => ({ a: RH.FEELS[rnd(r, RH.FEELS.length)], b: RH.FEELS[rnd(r, RH.FEELS.length)], f: rnd(r, 101) }),
+    run: (c, a) => { /** @type {Record<number, ReturnType<S88RhythmApi['feel']>>} */ const by = {};
+      return E.setNotes(c.s, c.t, c.p, c.pat.notes.map((_, i) => i), q => { const n = rowLength(c, q.n), k = by[n] || (by[n] = RH.feel(a.a, a.b || a.a, (a.f || 0) / 100, n)), f = RH.feelNote(k, Math.round(q.s), q.a); return { o: f.o, v: f.v }; }); } },
+  { id: 'track.clock', args: {}, label: 'AT A SECTION', noIcon: 'a choice', tip: 'At a new section the track\'s patterns start again (RESET), or carry on counting from the song\'s start (FREE): a 7-step part keeps its own cycle',
+    value: { path: c => ['tracks', c.t, 'clock'], choices: () => ['RESET', 'FREE'], show: v => v === 'FREE' ? 1 : 0, unshow: i => i ? 'FREE' : 'RESET' }, gen: (c, r) => ({ value: rnd(r, 2) ? 'FREE' : 'RESET' }) },
   { id:'drum.length', args:{pad:'int',value:'int'}, label:'DRUM STEPS', icon:'steps',
     when:(c,a)=>c.drum && a.pad>=0 && a.pad<8 && a.value>=0 && a.value<=256,
     tip:'Loop this drum in 1 to 256 steps. Zero follows the kit.',

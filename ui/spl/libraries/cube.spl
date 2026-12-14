@@ -9,6 +9,10 @@
 #   drive(axis(c, "x"), chip_ticks([0, 64]))     one axis follows the chip's register, a tick a value
 #   say read(c, [64, 0, 0])                      the wave a place gives
 #
+# Two cubes outside sound come with it: the harmony cube (cube-harmony: place_of, chord_at, progression_path,
+# set_progression, harmony_move, walk_chord, modulate) and the rhythm cube (cube-rhythm: rhythm_read, rhythm_place,
+# bar_place, rhythm_make, sweep_density, feel_mix, part_clock).
+#
 # A corner function takes (x, y, z), each 0 at one face of the cube and 1 at the other, and gives a frame: 256 numbers
 # from -1 to 1, or a wave's name. Give it by its name alone (my_corner, no brackets); SPL's call() runs it. The frames
 # are worked out once and written into the song's own sets, as the TABLE page writes them.
@@ -24,6 +28,8 @@
 # step (each line in THE CONSOLE, the whole script on RUN); a corner that gives a bad frame is named in the error.
 use "cube-frames"
 use "cube-paths"
+use "cube-harmony"
+use "cube-rhythm"
 
 # ---------------------------------------------------------------- cubes
 # a cube of KIND ("wave", or "lfo": an LFO's slow shapes) with DIMS frames a side ([4, 4, 2]; a row: [8]), each corner

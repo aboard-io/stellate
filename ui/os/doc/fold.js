@@ -139,7 +139,7 @@ function fold(song) {
   function soundFits(a, b, strict) {
     const A = s.tracks[a], B = s.tracks[b];
     const modeOk = (A.mode === B.mode || (!strict && A.mode !== 3 && B.mode !== 3)) && A.mode !== 4 && B.mode !== 4; // (an AUDIO track is never a sound)
-    if (!modeOk || (A.div || 1) !== (B.div || 1) || (A.follow || 'DEGREE') !== (B.follow || 'DEGREE')) return false;
+    if (!modeOk || (A.div || 1) !== (B.div || 1) || (A.follow || 'DEGREE') !== (B.follow || 'DEGREE') || (A.clock || 'RESET') !== (B.clock || 'RESET')) return false;
     if (A.lyric && B.lyric && A.lyric !== B.lyric) return false;
     if (A.patterns.length + B.patterns.length > MAX_PATS || soundsOf(a).length + 1 + soundsOf(b).length > MAX_SOUNDS) return false;
     for (const k of used()) if (plays(a, k) && plays(b, k)) return false;

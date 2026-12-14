@@ -240,7 +240,7 @@ function draw(r) {
       else K.button(id,left,sy,110,H,{...choice,font:'small'});
     });
   } else if (hasRow) {
-    const feelW = more ? 82 * 2 + 70 + (drum ? 0 : 48 + 124) + 4 * 4 + 6 : 0, sw = c.w - feelW;
+    const feelW = more ? 82 * 2 + 70 + 70 + (drum ? 0 : 48 + 124) + 5 * 4 + 6 : 0, sw = c.w - feelW;
     const wbw = W.shows(tr) ? W.bar(c.x, sy, sw) : 0;
     if (wbw < sw) strip = mangleStrip(tr, p.mangles, c.x + wbw, sy, sw - wbw, {}, /** @type {any} */ ({ wide: c.w - wbw }));
     if (more) { // the track's feel (HUMAN and LATE: the engine's humanize and groove, and the grooves), and transpose
@@ -248,6 +248,9 @@ function draw(r) {
       K.control('pat.human', g.take(82), sy, 82, H, 'track.human');
       K.control('pat.late', g.take(82), sy, 82, H, 'track.groove');
       K.menuButton('pat.groove', g.take(70), sy, 70, H, { cmd: 'menu.groove', menuW: 200, items: () => grooveItems() });
+      // the rhythm cube (docs/CUBE.md part two): the row's place, the density swept, bars from places, feels, the clock
+      K.menuButton('pat.cube', g.take(70), sy, 70, H, { cmd: 'menu.rhythm', label: 'RHYTHM', icon: null, menuW: 230,
+        items: () => window.S88App.rhythmItems(C.ctx()).map(it => 'cmd' in it ? /** @type {MenuItem} */ (Object.assign(C.itemOpts(it.cmd, it.args), it, { icon: null })) : /** @type {MenuItem} */ ({ sep: true, label: it.head })) });
       if (!drum) { K.button('pat.tdn', g.take(22), sy, 22, H, { cmd: 'notes.transpose', args: { d: -1 }, label: '' }); K.button('pat.tup', g.take(22), sy, 22, H, { cmd: 'notes.transpose', args: { d: 1 }, label: '' }); }
       // FOLLOW: amber when the chords move the notes; OFF in red (the menu has FOLLOW, KEEPING THE SOUND)
       if (!drum) { const fo = tr.follow || 'DEGREE', on = fo !== 'OFF';

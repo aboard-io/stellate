@@ -1454,6 +1454,7 @@ Song songFromJson(const Json& j0) {
         tr.div = std::clamp(inum(tj, "div", 1), 0, 4);
         tr.groove = num(tj, "groove", 0);
         tr.human = num(tj, "human", 0);
+        tr.freeClock = tj["clock"].str("RESET") == "FREE";
         tr.midiCh = t < s.nTracks ? std::clamp(inum(tj, "midiCh", t + 1), 0, 16) : 0; // an empty slot claims no channel
         tr.midiPort = std::clamp(inum(tj, "midiPort", 0), 0, 4);
         tr.midiOutCh = std::clamp(inum(tj, "midiOutCh", t + 1), 1, 16);
