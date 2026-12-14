@@ -2084,10 +2084,10 @@ module.exports = (H, assert) => {
     for (let k = 0; k < 4; ++k) assert(H.hit('md.l' + k + '.shape') && H.hit('md.l' + k + '.delay') && H.hit('md.l' + k + '.retrig'), 'LFO ' + (k + 1) + ' drawn');
     assert.strictEqual(M.song.tracks[t].patch.lfo.length, 4, 'a patch has four LFOs');
     assert(M.MOD_SRCS.includes('LFO 3') && M.MOD_SRCS.includes('LFO 4') && M.destOf('LFO 4 RATE') && M.destOf('OP C TABLE Y') && M.destOf('INSERT 3 MIX'), 'LFO 3 and 4 are sources; everything continuous a destination');
-    for (let g = 0; g < M.MOD_GROUPS.length; ++g) assert(H.hit('md.add' + g), 'a + for ' + M.MOD_GROUPS[g].name);
+    assert(H.hit('md.addroute'), 'one ADD ROUTE; a group with no route is not drawn');
     // a route to OP B: under OP B's header, from LFO 1; then LFO 3 moves it
     const before = JSON.stringify(M.song.tracks[t].patch.mod);
-    H.clickId('md.add1'); H.frames(1);
+    C.exec('mod.add', { g: 1 }); H.frames(1);
     const mod = M.song.tracks[t].patch.mod, k = mod.findIndex(m => (M.destOf(M.destId(m.dst)) || {}).group === 'OP B');
     assert(k >= 0 && M.MOD_SRCS[mod[k].src] === 'LFO 1', 'the new route moves OP B (its first: PITCH), from LFO 1: ' + JSON.stringify(mod));
     const head = H.hit('md.add1'), row = H.hit('md.src' + k);

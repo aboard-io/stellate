@@ -13,6 +13,20 @@ const G = window.S88G, K = window.S88K;
 const C = () => window.S88C, U = () => window.S88State.U;
 const clamp = K.clamp;
 
+// ======================================================================= a source to drag (HIG 10)
+// K.source(id, x, y, w, h, o): a chip that stands for something that moves values (an LFO, an envelope). Drag it onto
+// any control that can be moved (a region with a dest) and o.drop(dest) runs; a click runs o.click. While it is
+// dragged a line follows the pointer, green over a control that will take it. o.on: lit (it moves something now).
+K.source = (id, x, y, w, h, o) => {
+  const drag = K.isDrag(id), hv = K.isHover(id), d = K.drag, far = drag && d && d.moved;
+  G.fill(x, y, w, h, o.on ? (o.col || 't3') : hv || drag ? 'g13' : 'g12'); G.frame(x, y, w, h, hv || drag ? 'white' : 'g5');
+  K.elide(id + '.l', x + 3, y + h / 2, w - 6, o.label, 'ink', 'small');
+  if (far) { const m = K.mouse, ok = !!K.dropDest; G.line(x + w / 2, y + h / 2, m.x, m.y, ok ? 'plus' : 'white', 2); G.fill(m.x - 3, m.y - 3, 7, 7, 'black'); G.fill(m.x - 2, m.y - 2, 5, 5, ok ? 'plus' : 'white'); }
+  K.region(x, y, w, h, { id, cursor: 'hand', cmds: o.cmds, tip: o.tip,
+    move: (/** @type {number} */ mx, /** @type {number} */ my) => { const t = K.find(mx, my); K.dropDest = t && t.id !== id && t.dest ? t.dest : null; },
+    up: (/** @type {number} */ mx, /** @type {number} */ my, /** @type {any} */ dd) => { const t = K.find(mx, my), dest = t && t.id !== id ? t.dest : null; K.dropDest = null; if (dd && dd.moved) { if (dest) o.drop(dest); } else if (o.click) o.click(); } });
+};
+
 // ======================================================================= the fold
 // K.more(id, x, y, w): a small flat button, MORE or LESS, that opens and shuts the fold `id` (the command view.more;
 // kept in U.more, remembered). Returns whether it is open.

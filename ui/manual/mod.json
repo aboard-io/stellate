@@ -35,8 +35,8 @@
     {
       "name": "MOD MATRIX",
       "where": "the lower half of the page",
-      "text": "The routes, gathered by what they move: a card a group, OP A to OP D across the top as on SOUND, then the voice, the filter, the amp, the envelopes, the LFOs, the DAC, the singer, the track's mix, the inserts and more. The + on a group's header adds a route there, from LFO 1. The title counts the routes in use.",
-      "cmds": ["mod.add"]
+      "text": "The routes, gathered by what they move: an operator, the voice, the filter, the envelopes, the LFOs, the track's mix, the inserts and more. Only groups with a route are shown. ADD ROUTE adds one to any group, from LFO 1; the + on a group's header adds another there. On SOUND, drag an LFO from the VOICE panel onto a control to route it.",
+      "cmds": ["menu.modAdd", "mod.add"]
     },
     {
       "name": "A ROUTE",

@@ -14,7 +14,7 @@
     {
       "name": "THE TOP ROW",
       "where": "the top of the page",
-      "text": "The sound's name, then PRESET to load a ready-made sound (KITS on a drum track), INIT to start again from a plain saw, and SAVE to keep the sound in the library as a user preset. TRACK SOUNDS holds other sounds for this track, for a section to switch to where it starts. At the right, the track's kind: POLY, MONO, DRUMS or AUDIO.",
+      "text": "The sound's name, then PRESET to load a ready-made sound (KITS on a drum track), INIT to start again from a plain saw, and SAVE to keep the sound in the library as a user preset. TRACK SOUNDS holds other sounds for this track, for a section to switch to where it starts. KIND, at the right, is the track's kind: POLY, MONO, DRUMS or AUDIO.",
       "cmds": [
         "sound.name",
         "menu.soundPreset",
@@ -24,6 +24,7 @@
         "sound.add",
         "sound.edit",
         "sound.remove",
+        "menu.trackKind",
         "track.mode"
       ]
     },

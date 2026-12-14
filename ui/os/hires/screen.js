@@ -34,7 +34,7 @@ K.onEdit = () => { Doc.sync(); Doc.seal(); };
 //   views    the page's views, as tabs after the name: [{ cmd, args, label, icon, on, id }]
 //   actions  the page's few actions, from the right in the order given: [{ id, cmd, args, label, icon, w, ... }]
 //            (K.button's options; { menu: [...items] } makes it a menu button). At most five are drawn; those that
-//            do not fit, and any past five, go under MORE in the same order.
+//            do not fit, and any past five, go under MORE in the same order (`more`: its name there).
 // Returns the page's rect under the strip, with hx and hw: the strip's free span between the views and the actions.
 const HDR = 26, HB = 18;
 V.header = (/** @type {Rect} */ r, /** @type {string} */ title, /** @type {string | null | undefined} */ icon, /** @type {any} */ o) => {
@@ -56,13 +56,13 @@ V.header = (/** @type {Rect} */ r, /** @type {string} */ title, /** @type {strin
     x += total + 12;
   }
   // the actions, from the right; what does not fit, and any past five, under MORE
-  const acts = /** @type {any[]} */ ((o.actions || []).filter(Boolean)), wOf = (/** @type {any} */ a) => a.w || (a.label === '' ? 24 : Math.ceil(G.tw(String(a.label != null ? a.label : (a.cmd && C.get(a.cmd) ? C.buttonOpts(a.cmd, a.args).label : '') || ''), 'ui')) + (a.icon === null ? 14 : 30));
+  const acts = /** @type {any[]} */ ((o.actions || []).filter(Boolean)), wOf = (/** @type {any} */ a) => a.w || (a.label === '' ? 24 : Math.ceil(G.tw(String(a.label != null ? a.label : (a.cmd && window.S88C.get(a.cmd) ? window.S88C.buttonOpts(a.cmd, a.args).label : '') || ''), 'ui')) + (a.icon === null ? 14 : 30));
   let shown = acts.slice(0, 5), room = r.x + r.w - 8 - x;
   const need = (/** @type {any[]} */ l) => l.reduce((/** @type {number} */ n, /** @type {any} */ a) => n + wOf(a) + 4, 0) + (l.length < acts.length ? 64 : 0);
   while (shown.length && need(shown) > room) shown = shown.slice(0, -1);
   const rest = acts.slice(shown.length);
   let ax = r.x + r.w - 8;
-  if (rest.length) { ax -= 60; K.menuButton('hdr.more', ax, by, 60, HB, { cmd: 'menu.more', label: 'MORE', icon: null, menuW: 200, items: () => rest.flatMap((/** @type {any} */ a) => a.menu ? (typeof a.menu === 'function' ? a.menu() : a.menu) : [a.cmd ? { cmd: a.cmd, args: a.args } : a]) }); ax -= 4; }
+  if (rest.length) { ax -= 60; K.menuButton('hdr.more', ax, by, 60, HB, { cmd: 'menu.more', label: 'MORE', icon: null, menuW: 200, items: () => rest.flatMap((/** @type {any} */ a) => a.menu ? (typeof a.menu === 'function' ? a.menu() : a.menu) : [a.cmd ? Object.assign({ cmd: a.cmd, args: a.args }, a.more != null ? { label: a.more } : {}) : a]) }); ax -= 4; }
   for (const a of shown.slice().reverse()) {
     const w = wOf(a); ax -= w;
     const id = a.id || 'hdr.' + (a.cmd || a.label);

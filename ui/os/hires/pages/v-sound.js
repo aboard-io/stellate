@@ -85,16 +85,16 @@ C.defs('sound', [
 /** @param {Rect} r */
 function draw(r) {
   const tr = V.tr(), drum = tr.mode === 3, pt = V.patch();
-  const c = V.header(r, 'SOUND', 'pSound', G.tc(U.track, 'd'));
-  const hx = r.x + 140, hy = r.y + 4;
-  K.textField('snd.name', hx, hy, 140, 18, Object.assign(C.bind('sound.name'), { max: 14, elide: true }));
-  K.menuButton('snd.preset', hx + 146, hy, 84, 18, { cmd: 'menu.soundPreset', icon: drum ? 'mDRUMS' : 'star', label: drum ? 'KITS' : 'PRESET', menuW: 220, items: () => presetItems(drum ? { for: 'kit' } : { for: 'patch' }, null, { id: 'snd.preset', x: hx + 146, y: hy + 19, w: 220 }) });
-  K.button('snd.init', hx + 236, hy, 60, 18, { cmd: 'sound.init' });
-  K.button('snd.save', hx + 302, hy, 60, 18, { cmd: 'sound.keep' });
-  K.menuButton('snd.sounds', hx + 368, hy, 96, 18, { cmd: 'menu.sounds', label: (tr.sounds || []).length ? 'SOUNDS ' + ((tr.sounds || []).length + 1) : 'TRACK SOUNDS', font: 'small', menuW: 230,
-    items: () => /** @type {MenuItem[]} */ ([{ cmd: 'sound.add' }]).concat((tr.sounds || []).length ? [{ sep: true, label: 'TRACK SOUNDS' }] : [], ...(tr.sounds || []).map((g, i) => [{ cmd: 'sound.edit', args: { p: i + 1 } }, { cmd: 'sound.remove', args: { p: i + 1 } }])) });
-
-  [0, 1, 2, 3].forEach(v => K.button('snd.mode.' + v, r.x + r.w - 236 + v * 59, hy, 57, 18, { cmd: 'track.mode', args: { v }, col: 'amber', ink: 'ink', font: 'small' }));
+  // (docs/HIG.md 5) the header: the sound's name, then its actions from the right; the track's kind, set once, under MORE
+  const anchor = () => { const h = K.hits.find(q => q.id === 'snd.preset') || { x: r.x + 300, y: r.y + 4 }; return { id: 'snd.preset', x: h.x, y: h.y + 19, w: 220 }; };
+  const c = /** @type {any} */ (V.header(r, 'SOUND', 'pSound', { col: G.tc(U.track, 'd'), actions: [
+    { id: 'snd.preset', menu: () => presetItems(drum ? { for: 'kit' } : { for: 'patch' }, null, anchor()), cmd: 'menu.soundPreset', icon: drum ? 'mDRUMS' : 'star', label: drum ? 'KITS' : 'PRESET', menuW: 220, w: 84 },
+    { id: 'snd.init', cmd: 'sound.init', w: 60 }, { id: 'snd.save', cmd: 'sound.keep', w: 60 },
+    { id: 'snd.sounds', cmd: 'menu.sounds', label: (tr.sounds || []).length ? 'SOUNDS ' + ((tr.sounds || []).length + 1) : 'TRACK SOUNDS', font: 'small', menuW: 230, w: 96,
+      menu: () => /** @type {MenuItem[]} */ ([{ cmd: 'sound.add' }]).concat((tr.sounds || []).length ? [{ sep: true, label: 'TRACK SOUNDS' }] : [], ...(tr.sounds || []).map((g, i) => [{ cmd: 'sound.edit', args: { p: i + 1 } }, { cmd: 'sound.remove', args: { p: i + 1 } }])) },
+    null, // (four drawn; the rest under MORE)
+  ].filter(Boolean).concat(/** @type {any[]} */ ([{ label: 'KIND', menu: [0, 1, 2, 3].map(v => ({ cmd: 'track.mode', args: { v }, label: 'TRACK KIND: ' + ['POLY', 'MONO', 'DRUMS', 'AUDIO'][v] })), cmd: 'menu.trackKind', w: 56, icon: null }])) }));
+  K.textField('snd.name', c.hx, r.y + 4, Math.min(140, c.hw), 18, Object.assign(C.bind('sound.name'), { max: 14, elide: true }));
   let y = c.y;
   if (tr.mode === 4) { K.label('snd.audio', c.x + 10, y + 14, c.w - 20, 'An AUDIO track plays its clips: its sound here is kept, silent. AUDIO edits the clips.', 'g4'); K.button('snd.goaudio', c.x + 10, y + 30, 120, 22, { cmd: 'go.audio', label: 'AUDIO', icon: 'mAUDIO', primary: true }); return; }
   if (drum) { // the pads, and the selected pad's sound (drum sounds only)
@@ -622,8 +622,12 @@ V.envBox = envBox;
 /** @param {Track} tr @param {Patch} pt @param {number} x @param {number} y @param {number} w @param {number} h @param {boolean} drum */
 function voice(tr, pt, x, y, w, h, drum) {
   const more = K.isMore('voice');
-  const r = K.panel(x, y, w, h, more ? 'VOICE · ONCE A SONG' : 'VOICE', { icon: 'pSound', own: G.TRACK[U.track % 8], right: 64 });
+  const r = K.panel(x, y, w, h, more ? 'VOICE · ONCE A SONG' : 'VOICE', { icon: 'pSound', own: G.TRACK[U.track % 8], right: 64 + 5 * 47 });
   K.more('voice', x + w - 60, y + 2, 54, { tip: 'The converter, the tuning, the wear and PARA' });
+  // what can move a value, as chips: drag one onto any control of this page and it moves it (docs/HIG.md 10)
+  { const t = U.track, srcs = [2, 3, 12, 13, 1], used = new Set((pt.mod || []).filter(m => m.amt && m.dst && m.dst !== 'OFF').map(m => m.src)), cw = 44;
+    srcs.forEach((src, i) => K.source('v.src' + src, x + w - 70 - (srcs.length - i) * (cw + 3), y + 3, cw, 13, { label: M.MOD_SRCS[src].replace('MOD ', ''), on: used.has(src), cmds: ['mod.modulate', 'go.mod'],
+      tip: 'Drag onto a control: ' + M.MOD_SRCS[src] + ' moves it. Click for MOD', click: () => C.exec('go.mod'), drop: dest => C.exec('mod.modulate', { dst: dest.id, t: dest.t != null ? dest.t : t, src, stay: true }) })); }
   const P = (/** @type {string} */ key, /** @type {object} */ extra) => Object.assign(pBind(key), extra);
   // the filter: cutoff across, resonance up
   const xw = Math.min(170, Math.floor(r.w * 0.22));
