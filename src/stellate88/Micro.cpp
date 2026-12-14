@@ -249,6 +249,7 @@ bool verify(Prog& p, int capacity) {
         if (region >= 0) { // (what a sample at a time cannot do)
             if (in.op == NATIVE) return fail(at + "A NATIVE BLOCK IN A SAMPLE REGION");
             if (in.op == BUP || in.op == BDOWN) return fail(at + "AN UP OR DOWN IN A SAMPLE REGION");
+            if (in.op == BSLIDE) return fail(at + "A CONTROL RAMP IN A SAMPLE REGION");
             if (in.op == BSIDE || in.op == BCLOCK) return fail(at + "THE KEY OR THE CLOCK IN A SAMPLE REGION");
             if (o.d == K_V || o.a == K_V || o.b == K_V) return fail(at + "A VECTOR IN A SAMPLE REGION");
             if (isFrameOp(in.op)) return fail(at + "A SPECTRUM IN A SAMPLE REGION");
@@ -285,6 +286,7 @@ bool verify(Prog& p, int capacity) {
         }
         if (inside && (in.op == DTAP || in.op == DWRITE || in.op == DLOOP || in.op == BCOMB)) return fail(at + "A LINE BETWEEN UP AND DOWN");
         // (the KEY and the clock run at the song's rate, a sample of theirs a sample; a vector's lanes are priced once)
+        if (inside && in.op == BSLIDE) return fail(at + "A CONTROL RAMP BETWEEN UP AND DOWN");
         if (inside && (in.op == BSIDE || in.op == BCLOCK)) return fail(at + "THE KEY OR THE CLOCK BETWEEN UP AND DOWN");
         if (inside && (o.d == K_V || o.a == K_V)) return fail(at + "A VECTOR BETWEEN UP AND DOWN");
         if (o.d == K_V && in.f) return fail(at + "A FLAG");
@@ -923,6 +925,13 @@ void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, do
             double& ph = K[in.a];
             for (int i = 0; i < m; ++i) { ph += kb; if (ph >= 1) ph -= 1; d[i] = ph; }
             if (!(ph >= 0 && ph < 1)) ph = 0; // (a huge or negative step: kept in range)
+            break;
+        }
+        case BSLIDE: {
+            // Keep the origin through all internal chunks, including a short tail.
+            const double delta = kb - ka;
+            for (int i = 0; i < m; ++i) d[i] = ka + delta * (double(i0 + i + 1) / renderLength);
+            if (i0 + m == renderLength) { d[m - 1] = kb; K[in.a] = kb; }
             break;
         }
         case BGLIDE: {
@@ -1603,6 +1612,7 @@ void Machine::run(const float* inL, const float* inR, float* outL, float* outR, 
         for (int i = 0; i < n; ++i) run(inL + i, inR + i, outL + i, outR + i, 1, p, bpm, pos16 + inc16 * i, inc16);
         return;
     }
+    renderLength = n;
     const int chunk = std::min(CHUNK >> upShift, pr.automation > 0 ? pr.automation : CHUNK); // (BUP: x2, x4, x8 the chunk fits a block register)
     for (int i0 = 0; i0 < n; i0 += chunk) {
         const int m = std::min(chunk, n - i0);

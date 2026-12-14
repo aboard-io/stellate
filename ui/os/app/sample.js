@@ -55,20 +55,23 @@ L.streamTest=(next,rate)=>{
     const ctx=/** @type {AudioContext} */ (window.S88Web?.context?.() || L.previewCtx ||
       (L.previewCtx=new (window.AudioContext || window.webkitAudioContext)()));
     if (ctx.state!=='running') void ctx.resume();
-    let at=ctx.currentTime;
+    let at=ctx.currentTime, first=true;
     function pump() {
-      const now=ctx.currentTime;
-      at=Math.max(at,now);
-      while (at<now+.048) {
+      // Render at most one buffer per turn. A complex chip can take longer
+      // than a UI frame, so measure the lead again after the work finishes.
+      if (at<ctx.currentTime+.056) {
         const channels=next(1024);
         if (!channels) return;
         const buf=ctx.createBuffer(2,1024,rate);
         channels.forEach((channel,i)=>buf.getChannelData(i).set(channel));
         const src=ctx.createBufferSource();
-        src.buffer=buf; src.connect(ctx.destination); src.start(at);
+        src.buffer=buf; src.connect(ctx.destination);
+        at=Math.max(at,ctx.currentTime+(first ? .020 : .003));
+        first=false;
+        src.start(at);
         at+=buf.duration;
       }
-      setTimeout(pump,16);
+      setTimeout(pump,Math.max(0,Math.min(24,1000*(at-ctx.currentTime-.052))));
     }
     pump();
     return true;

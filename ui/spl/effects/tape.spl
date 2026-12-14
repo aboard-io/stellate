@@ -1,0 +1,105 @@
+# @title Tape
+# @insert TAPE
+# @icon fx:TAPE
+# @about Hold a pitch and raise Wow. Listen for a slow bend with a quicker tremble riding on it. Turn on Brake and let the reel coast.
+effect TAPE
+  about "Record through a soft clipper, then move the playback head to bend the pitch."
+  knob DRIVE = 40
+  knob WOW = 20
+  knob HISS = 0
+  knob STOP = 0
+  faceplate "Tape"
+  meter level
+  automation step
+  signal buzz
+  scope wave 24 ms
+  control DRIVE "Drive" linear 0 100 "%" "Push the tape into saturation and lift the bass around 65 Hz."
+  control WOW "Wow" linear 0 100 "%" "Increase slow pitch drift and faster flutter."
+  control HISS "Hiss" linear 0 100 "%" "Add high frequency noise independently on each channel."
+  switch STOP "Brake" "Coast to silence over a beat. Release the brake to spin up again."
+  line reelL = 1.1
+  line reelR = 1.1
+  state speed = 1
+  state behind = 0
+  state braking = 0
+  state randomBits = 2654435769
+  state ticks = 0
+  state darkL = 0
+  state darkR = 0
+
+  # The record head lifts the bass before the top end rolls off.
+  let gain = float32(float32(0.6) + float32(float32(3.4) * DRIVE))
+  let bump = pow(10, (2 + 2 * DRIVE) / 40)
+  let top = 16000 - 4000 * DRIVE
+  for x in stereo
+    let biased = softLimit(float32(x * gain) + 0.04) - softLimit(0.04)
+    let y = float32(biased / gain)
+    let bass = bandpass(y, 65, bump)
+    let recorded = lowpass(float32(y + bass * (bump * bump - 1)), top, 0.6)
+    x = roundAway(clamp(float32(recorded), -1.99, 1.99) * 16384) / 16384
+  end
+
+  # A slow revolution, a faster flutter and a wandering centre.
+  ticks = ticks - 1
+  if ticks <= 0
+    ticks = sr * 0.3
+    randomBits = advance(randomBits)
+  end
+  let aim = floor(randomBits / 256) / 8388608 - 1
+  let drift = lag(aim, 0.00002)
+  let slow = phaseStep(0.55 / sr)
+  let fast = phaseStep(6.3 / sr)
+  let wobble = 0.0006 * (1 + sinTurns(slow)) + 0.00003 * (1 + sinTurns(fast))
+  let motion = slideKnob(WOW)
+  let live = sr * (0.0008 + motion * (wobble + 0.00015 * (1 + drift)))
+
+  # Track the gap between the two heads in samples.
+  if STOP >= 0.5
+    braking = 1
+    speed = max(0, float32(speed - float32(1 / (clamp(60 / bpm, 0.25, 2) * sr))))
+  else
+    if speed <= 0
+      behind = sr * 0.0008 - 1
+    end
+    speed = min(1, float32(speed + float32(10 / sr)))
+  end
+  let distance = live
+  if braking > 0
+    distance = behind + 1 - speed
+  end
+  behind = distance
+  if speed >= 1
+    let gap = distance - live
+    behind = distance - max(1, gap / (0.04 * sr))
+    if gap <= max(1, 0.00004 * sr)
+      braking = 0
+      behind = live
+    end
+  end
+  let l = delaySamples(reelL, left, distance)
+  let r = delaySamples(reelR, right, distance)
+  let volume = pow(speed, 0.8)
+  left = l * volume
+  right = r * volume
+
+  # Hiss shares the drift generator. Remove its low frequencies.
+  let noiseLevel = slideKnob(HISS)
+  if noiseLevel > 0
+    let level = fromDb(-78 + 36 * noiseLevel) * speed
+    randomBits = advance(randomBits)
+    let a = signedNoise(randomBits)
+    randomBits = advance(randomBits)
+    let b = signedNoise(randomBits)
+    darkL = darkL + (a - darkL) * 0.35
+    darkR = darkR + (b - darkR) * 0.35
+    left = left + (a - darkL) * level
+    right = right + (b - darkR) * level
+  end
+
+  def advance(s)
+    return (1664525 * s + 1013904223) % 4294967296
+  end
+  def signedNoise(s)
+    return (s + 2147483648) % 4294967296 / 2147483648 - 1
+  end
+end

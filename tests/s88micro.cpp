@@ -577,6 +577,9 @@ int main() {
             { { 0, 100, 0, 0 }, { 0, 100, 0, 0 } },
             { { 100, 100, 100, 100 }, { 100, 100, 100, 100 } } };
         const std::vector<Port> ports = {
+            { "tape", "TAPE", 0.001, {
+                { { 40, 20, 0, 0 }, { 40, 20, 0, 0 } },
+                { { 100, 100, 100, 0 }, { 100, 100, 100, 0 } } } },
             { "formant", "FORMANT", 0.001, {
                 { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } },
                 { { 100, 100, 100, 0 }, { 100, 100, 100, 0 } },
@@ -708,6 +711,45 @@ int main() {
             }
         }
         check(p.ok && released && energy > 0 && error < 1e-6 * energy, "SPONSOR DUCK all periods and lengths, seek and stop, relative RMS " + std::to_string(std::sqrt(error / energy)));
+    }
+
+    // Release the brake during a slowdown, then stop completely and restart.
+    // Use uneven blocks so a ramp cannot accidentally restart every 64 samples.
+    {
+        Song song;
+        song.micro.push_back(mc::fromJson(Json::parse(slurp(std::string(S88_UI_DIR) + "/micro/tape.json"))));
+        InsertProc native, user;
+        native.prepare(SR, true, false, false); native.provision(INS_TAPE);
+        user.prepare(SR, false, false, true);
+        InsertSlot a, b;
+        a.type = INS_TAPE; b.type = INS_USER; b.prog = 0;
+        a.mix = b.mix = 100;
+        user.provisionMicro(b, song);
+        double energy = 0, error = 0;
+        bool stopped = true, resumed = false;
+        Clock clock; clock.bpm = 120; clock.sr = SR;
+        for (int k = 0; k < 680; ++k) {
+            float l[127], r[127], x[127], y[127];
+            a.p[0] = b.p[0] = 70;
+            a.p[1] = b.p[1] = float((k * 13) % 101);
+            a.p[2] = b.p[2] = float((k * 27) % 101);
+            a.p[3] = (k >= 50 && k < 100) || (k >= 200 && k < 520) ? 1.f : 0.f;
+            b.p[3] = a.p[3] * 100;
+            for (int i = 0; i < 127; ++i) {
+                const size_t j = size_t(k * 127 + i);
+                l[i] = x[i] = inL[j]; r[i] = y[i] = inR[j];
+            }
+            native.process(a, l, r, 127, clock, 1);
+            user.process(b, x, y, 127, clock, 1);
+            for (int i = 0; i < 127; ++i) {
+                energy += l[i] * l[i] + r[i] * r[i];
+                error += (l[i] - x[i]) * (l[i] - x[i]) + (r[i] - y[i]) * (r[i] - y[i]);
+                if (k >= 480 && k < 520) stopped = stopped && std::abs(x[i]) + std::abs(y[i]) < 0.001f;
+                if (k > 600 && std::abs(x[i]) > 0.01f) resumed = true;
+            }
+        }
+        check(stopped && resumed && energy > 0 && error < 1e-6 * energy,
+              "TAPE wow and hiss ramps, partial brake, full stop and restart, relative RMS " + std::to_string(std::sqrt(error / energy)));
     }
 
     // Exercise the actual mixer ramp, including gain changes between blocks.

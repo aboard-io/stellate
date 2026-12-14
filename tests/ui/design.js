@@ -163,7 +163,7 @@ module.exports = (H, assert) => {
       }
       assert.strictEqual(D.length, MC.NATIVES.length + OWN.length, 'every insert of the machine is there to open, and the factory\'s own after them: ' + D.length);
       assert.deepStrictEqual(D.slice(MC.NATIVES.length).map(m => m.name), OWN, 'the factory\'s own (49.4) last');
-      const PORTS = ['TRANCE GATE', 'CHOPPER', 'FILTER', 'DRIVE', 'CRUSHER', 'AUTOPAN', 'COMPRESSOR', 'NOISE GATE', 'WAH', 'TREMOLO', 'EXCITER', 'DE-ESSER', 'RING MOD', 'LO-FI', 'ECHO', 'PING-PONG', 'WIDER', 'DOUBLER', 'FLANGER', 'TRANSIENT', 'SPONSOR DUCK', 'ENSEMBLE', 'FORMANT'].concat(OWN);
+      const PORTS = ['TRANCE GATE', 'CHOPPER', 'FILTER', 'DRIVE', 'CRUSHER', 'AUTOPAN', 'COMPRESSOR', 'NOISE GATE', 'WAH', 'TREMOLO', 'EXCITER', 'DE-ESSER', 'RING MOD', 'LO-FI', 'ECHO', 'PING-PONG', 'WIDER', 'DOUBLER', 'FLANGER', 'TRANSIENT', 'SPONSOR DUCK', 'ENSEMBLE', 'FORMANT', 'TAPE'].concat(OWN);
       assert.deepStrictEqual(D.filter(m => m.ported).map(m => m.name).sort(), PORTS.slice().sort(), 'the ECHO and the simple inserts are ported to microcode, the others open as native blocks');
       assert.deepStrictEqual(A.designOpenOpts().map(o=>o.hint),D.map(m=>m.ported?'SPL':'NATIVE'));
       // (the screen's prices for the DSP-88's budget are the engine's: S88Micro.NATIVES is held to Model.cpp by s88micro)
@@ -2164,6 +2164,27 @@ end`);
       assert(read(1024)[0].some(x=>x!==0) && A.testSound.voice.program.name==='PULSE');
       H.page('mix'); H.frames(1); assert.equal(read(1024),null);
     } finally {A.testSound.stop();L.streamTest=stream;Doc.load(start);Object.assign(U.design,design);Object.assign(U.spl,script);H.frames(1);}
+  };
+  T['design: Tape brake coasts and restarts on the same loop without applying'] = async () => {
+    const start=V.clone(M.song), saved={...U.design}, stream=L.streamTest;
+    let next;
+    try {
+      L.streamTest=read=>{next=read;return true;};
+      await C.exec('song.init',{},{confirmed:true}); H.page('design');
+      C.exec('design.open',{tool:2,value:A.DESIGN_MACHINE.findIndex(m=>m.name==='TAPE')});
+      H.frames(2);
+      const before=json(M.song);
+      H.clickId('kb.loop'); H.frames(1);
+      const running=next, peak=()=>Math.max(...next(1024)[0].map(Math.abs));
+      assert(peak()>0.01);
+      H.clickId('sp.design.3'); H.frames(2);
+      assert(peak()>0.01,'the reel is still moving');
+      for(let i=0;i<Math.ceil(A.testSound.draft.samplesPerBeat/1024)+1;i++) peak();
+      assert.equal(peak(),0);
+      H.clickId('sp.design.3'); H.frames(2);
+      assert(peak()>0.01 && next===running && A.testSound.loop);
+      assert.equal(json(M.song),before); lints('Tape brake');
+    } finally {A.testSound.stop();L.streamTest=stream;Doc.load(start);Object.assign(U.design,saved);H.frames(1);}
   };
   T['design: Stiff String keyboard and test loop bypass the selected drum track'] = async () => {
     const start=V.clone(M.song), saved={...U.design}, stream=L.streamTest;

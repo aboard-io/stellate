@@ -38,7 +38,7 @@
   };
   const bandOps=Object.keys(bandCalls);
   const phaseCalls={syncPhase:['beats','freeHz'],phaseHz:['rateHz'],phaseFrom:['rateHz','initialTurns'],phaseStep:['turnsPerSample'],blockPhaseHz:['rateHz']};
-  const signatures={glide:['target','amount'],fastSinTurns:['turns'],cubicSat:['signal'],...bandCalls,...phaseCalls,stepMask:['pattern','step'],noiseBlock:['seed'],noise:['seed'],noiseHz:['seed','rateHz'],lag:['signal','amount'],sampleHold:['signal','trigger'],roundAway:['signal'],softLimit:['signal'],
+  const signatures={slideKnob:['knob'],glide:['target','amount'],fastSinTurns:['turns'],cubicSat:['signal'],...bandCalls,...phaseCalls,stepMask:['pattern','step'],noiseBlock:['seed'],noise:['seed'],noiseHz:['seed','rateHz'],lag:['signal','amount'],sampleHold:['signal','trigger'],roundAway:['signal'],softLimit:['signal'],
     beatCycle:['beats'],beatPhase:['beats'],songPhase:['beats'],blockPhase:['beats'],tickHz:['rate'],
     saturate:['signal'],prewarp:['cutoffHz'],scaled:['knob'],softClip:['gain','bias','rate'],waveFold:['gain','bias','rate'],
     sinTurns:['turns'],cosTurns:['turns'],exp2:['exponent'],
@@ -840,7 +840,7 @@
             const shifted=floor(mul({c:bits},fn(bit,1,-1)));
             return mod(shifted,{c:2});
           }
-          if (Object.hasOwn(phaseCalls,e.f) || ['sampleHold','lag','noise','noiseBlock','glide','delaySamples','feedbackDelay','noiseHz'].includes(e.f))
+          if (Object.hasOwn(phaseCalls,e.f) || ['sampleHold','lag','noise','noiseBlock','slideKnob','glide','delaySamples','feedbackDelay','noiseHz'].includes(e.f))
             throw bad(line,'Use let value = '+e.f+'(...) outside a branch or function.');
           if (e.f==='softLimit') {
             if (e.args.length!==1) throw bad(line,'Use softLimit(signal).');
@@ -1073,6 +1073,15 @@
               emit(false,'BK',5,delay.r);
               emit(false,'DLOOP',4,4,k,256+5*16+slot);
               env.set(s.n,{kind:'let',v:{r:emit(false,'KLAST',alloc(),4),ch:false}});
+            } else if (list===prog && s.e.k==='call' && s.e.f==='slideKnob') {
+              const arg=s.e.args[0];
+              if (s.e.args.length!==1 || arg.k!=='var' || env.get(arg.n)?.kind!=='knob')
+                throw bad(line,'Use slideKnob with one knob name.');
+              const goal=reg(ex(arg,env)).r, state=bank(1,'slideKnob'), buf=clockBuffer();
+              init[state]=-1;
+              emit(true,'KIFNEG',state,goal);
+              emit(true,'BSLIDE',buf,state,goal);
+              env.set(s.n,{kind:'let',v:{r:emit(false,'KLAST',alloc(),buf),ch:false}});
             } else if (list===prog && s.e.k==='call' && s.e.f==='glide') {
               const args=s.e.args;
               if (args.length!==2) throw bad(line,'Use glide(target, amount).');
@@ -1674,6 +1683,8 @@ end`);
       'def noise_(s, i, n, initial)', '  if n == 0', '    s[i] = initial', '  end',
       '  s[i] = (s[i] * 1664525 + 1013904223) % 4294967296', '  return floor(s[i] / 256) / 8388608 - 1', 'end');
     const glides=r.prog.code?.filter(c=>c[0]==='BGLIDE').length || 0;
+    // The reference script renders one block with fixed controls.
+    if (r.prog.code?.some(c=>c[0]==='BSLIDE')) out.push('def slideKnob(value)', '  return value', 'end');
     if (glides) out.push('let glides_ = list('+glides+', -1)',
       'def glide_(g, i, target, amount)', '  let goal = max(target, 0)',
       '  if g[i] < 0', '    g[i] = goal', '  end',

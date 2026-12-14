@@ -105,7 +105,8 @@
     ["CONV","B","B","-",0,0,1,0,1,3],
     ["SAMPLE","-","-","-",4,0,0,0,0,4],
     ["END","-","-","-",0,0,0,0,0,4],
-    ["QVAR","Q","K","K",1,1,1,0,3,4]
+    ["QVAR","Q","K","K",1,1,1,0,3,4],
+    ["BSLIDE","B","W","K",4,0,0,0,0,4]
   ]/*END*/;
   // the native blocks a program may call (NATIVE): the machine's own inserts, each at its price, in the engine's order
   // (USER and MULTIMODE left out; Model.cpp INSERT_NAMES and INS_COST, held to them by tests/s88micro.cpp). A name may end in ":m", the slot's mode.
@@ -287,6 +288,7 @@
       if (region >= 0) { // (what a sample at a time cannot do)
         if (o[0] === 'NATIVE') return fail(at + 'A NATIVE BLOCK IN A SAMPLE REGION');
         if (o[0] === 'BUP' || o[0] === 'BDOWN') return fail(at + 'AN UP OR DOWN IN A SAMPLE REGION');
+        if (o[0] === 'BSLIDE') return fail(at + 'A CONTROL RAMP IN A SAMPLE REGION');
         if (o[0] === 'BSIDE' || o[0] === 'BCLOCK') return fail(at + 'THE KEY OR THE CLOCK IN A SAMPLE REGION');
         if (o[1] === 'V' || o[2] === 'V' || o[3] === 'V') return fail(at + 'A VECTOR IN A SAMPLE REGION');
         if (o[1] === 'F' || o[2] === 'F' || o[0] === 'CONV') return fail(at + 'A SPECTRUM IN A SAMPLE REGION');
@@ -319,6 +321,7 @@
         rate = -1; block += ratePrice(iq); continue;
       }
       if (inside && (nm === 'DTAP' || nm === 'DWRITE' || nm === 'DLOOP' || nm === 'BCOMB')) return fail(at + 'A LINE BETWEEN UP AND DOWN');
+      if (inside && nm === 'BSLIDE') return fail(at + 'A CONTROL RAMP BETWEEN UP AND DOWN');
       if (inside && (nm === 'BSIDE' || nm === 'BCLOCK')) return fail(at + 'THE KEY OR THE CLOCK BETWEEN UP AND DOWN');
       if (inside && (o[1] === 'V' || o[2] === 'V')) return fail(at + 'A VECTOR BETWEEN UP AND DOWN');
       if (!FR && o[1] === 'F') return fail(at + 'NO SUCH INSTRUCTION');
@@ -1464,6 +1467,7 @@
       return f32(a + f32(f32(b - a) * fr));
     };
     // one instruction over a chunk of m0 samples (in a SAMPLE region: one, and B is the region's RB)
+    let renderLength = 0;
     const step = (ci, m0, i0, bpm, pos16, inc16) => {
         const [op, di, ai, bi, im, fl] = code[ci], cc = memo[ci], ip = ci; // (cc: what it worked out last, kept from call to call, as the engine's)
         const os = osf[ci], m = inReg ? 1 : os === 0 ? m0 : os <= 3 ? m0 << os : mlo, sr = os === 0 ? srate : os <= 3 ? srate * (1 << os) : srate / (1 << (os - 3));
@@ -1495,6 +1499,11 @@
           case 'BSAT': for (let i = 0; i < m; ++i) d[i] = sat3(a[i]); break;
           case 'BSIN': for (let i = 0; i < m; ++i) d[i] = sin2pi(a[i]); break;
           case 'BPHASE': { let ph = K[ai]; for (let i = 0; i < m; ++i) { ph += kb; if (ph >= 1) ph -= 1; d[i] = ph; } if (!(ph >= 0 && ph < 1)) ph = 0; K[ai] = ph; break; }
+          case 'BSLIDE': {
+            for (let i=0;i<m;i++) d[i]=ka+(kb-ka)*((i0+i+1)/renderLength);
+            if (i0+m===renderLength) d[m-1]=K[ai]=kb;
+            break;
+          }
           case 'BGLIDE': { let g = K[ai]; for (let i = 0; i < m; ++i) { g += (kb - g) * im; d[i] = g; } K[ai] = g; break; }
           case 'BNOISE': { const v = K[ai]; let sd = v >= 0 && v < 4294967296 ? v >>> 0 : 0; for (let i = 0; i < m; ++i) { sd = (Math.imul(sd, 1664525) + 1013904223) >>> 0; d[i] = (sd >>> 8) / (1 << 23) - 1; } K[ai] = sd; break; }
           case 'BLAG': { let g = K[bi]; for (let i = 0; i < m; ++i) { g += (a[i] - g) * im; d[i] = g; } K[bi] = g; break; }
@@ -2000,6 +2009,7 @@
     const run = (inL, inR, p, bpm = 120, pos16 = 0, inc16 = 0) => {
       const n = inL.length, outL = new Float32Array(n), outR = new Float32Array(n);
       if (!ok) return { L: outL, R: outR };
+      renderLength = n;
       for (let i0 = 0; i0 < n; i0 += chunk) {
         const m0 = Math.min(chunk, n - i0);
         for (let q = 0; q < NKNOB; ++q) K[q < 4 ? q : KP5 + q - 4] = f32(f32(Math.min(100, Math.max(0, q >= 4 && p[q] == null ? 50 : +p[q] || 0))) / 100); // (P5..P16 not given: 50, as a slot's)

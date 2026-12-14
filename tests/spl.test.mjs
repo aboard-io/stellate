@@ -643,12 +643,33 @@ end`);
       check(/automation 16/.test(failure?.message),'automation diagnostic for '+header);
     }
   }
-  for (const body of ['let x = phaseHz(left)','let x = phaseStep()', 'let x = phaseFrom(2)', 'let x = phaseFrom(2, left)', 'let x = glide(1, 0)', 'let x = glide(left, 0.1)', 'let x = glide(1, 1.1)', 'let x = syncPhase(0.01, 1)', 'let x = syncPhase(1)',
+  for (const body of ['let x = slideKnob(left)', 'let x = slideKnob()', 'let x = slideKnob(1)', 'let x = phaseHz(left)','let x = phaseStep()', 'let x = phaseFrom(2)', 'let x = phaseFrom(2, left)', 'let x = glide(1, 0)', 'let x = glide(left, 0.1)', 'let x = glide(1, 1.1)', 'let x = syncPhase(0.01, 1)', 'let x = syncPhase(1)',
       'left = stepMask("", left)', 'left = stepMask("x-x", left)', 'left = stepMask("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", left)','let x = noise(-1)','let x = noise(4294967296)',
       'let x = noise(1.5)','let x = noiseHz(0, 0)','let x = noiseHz(0, left)','let x = lag(left, 2)','let x = sampleHold(left)','left = sampleHold(left, right)']) {
     let failure;
     try { E.from('effect BAD\n'+body+'\nend'); } catch (e) { failure=e; }
     check(failure?.line===2,'clock, hold and noise diagnostic for '+body);
+  }
+  {
+    const r=E.from('effect SLIDE\nknob X = 50\nautomation step\nlet a = slideKnob(X)\nleft = a\nright = X\nend');
+    const dsp=MC.machine(r.prog,sr), z=new Float32Array(137);
+    const a=dsp.run(z,z,[25]), b=dsp.run(z,z,[75]), c=dsp.run([0],[0],[0]);
+    check(a.L.every(x=>x===0.25) && b.R.every(x=>x===0.75) && c.L[0]===0 &&
+      b.L.every((x,i)=>x===Math.fround(0.25+0.5*((i+1)/137))) && r.knobUses[0].includes(4),
+      'slideKnob joins targets across two whole chunks and a short tail while direct knob reads step');
+    for (const code of [[['SAMPLE'],['BSLIDE',2,8,0],['END']],[['BUP',2,0,8],['BSLIDE',3,10,0],['BDOWN',0,3,20]]])
+      check(/CONTROL RAMP/.test(MC.verify({mc:4,code}).error),'reject a ramp outside the base clock');
+  }
+  {
+    const r=E.from(readFileSync(join(root,'ui/spl/effects/tape.spl'),'utf8'));
+    const l=Array.from({length:211},(_,i)=>+(i===0)), right=l.map(()=>0), knobs=[40,90,80,0];
+    const ref=await S.run(E.reference(r,l,right,{sr,knobs}),quiet);
+    const js=MC.machine(r.prog,sr).run(l,right,knobs);
+    const wasm=call('microRun',r.prog,l,right,knobs,sr);
+    check(ref.ok && js.L.some(v=>v>0.05) && [js.L,js.R].every((ch,k)=>{
+      const expected=JSON.parse(ref.out[k]);
+      return ch.every((v,i)=>Math.abs(v-wasm[k][i])<1e-6 && Math.abs(v-expected[i])<0.00007);
+    }),'Tape record head, fractional delay and independent hiss in SPL, JavaScript and WASM '+(ref.error||''));
   }
   {
     const r=E.from(readFileSync(join(root,'ui/spl/effects/formant.spl'),'utf8'));

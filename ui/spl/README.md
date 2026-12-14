@@ -512,6 +512,10 @@ Open [Trance Gate](effects/trance-gate.spl) and choose **Source**. Find `stepMas
 
 [Chopper](effects/chopper.spl) makes four decisions at the start of a slice. Each `noiseBlock(seed)` with the same seed draws the next block from one stream in declaration order. Use `noise(seed)` for independent generators that start alike.
 
+Try [Tape](https://3.stellate.app/?boot=off#design/effects/tape). Choose **Loop**, play a high key and raise **Wow**. Listen for two speeds of pitch change. Turn on **Brake** and release it before the sound dies. Now let it stop completely before you release it. How does the restart sound different?
+
+In [the source](effects/tape.spl), change the fast oscillator from 6.3 Hz to 3 Hz. The longer bend stays the same. Look for `let motion = slideKnob(WOW)`. With `automation step`, ordinary knob reads take the new value at the start of the audio block. `slideKnob` spreads that change evenly across the block. It starts at the first setting and reaches each new setting on the last sample. Give it a knob name and use the result in as many calculations as you like. The chip uses one BSLIDE instruction per ramp.
+
 [Ensemble B](effects/ensemble.spl) uses `phaseFrom(rateHz, initialTurns)` to start each oscillator at a different point. Changing the rate leaves the phase continuous. A `blockTap` can read a distant head before `delaySamples` records a nearer one on the same line. [Ensemble C](effects/ensemble-c.spl) adds `@revision C` to the same `@insert` name. Design selects the revision when you open the effect. Existing copies keep their code. Both versions use `automation step` to take knob changes immediately at the next audio block.
 
 [Transient](effects/transient.spl) uses `automation 16` to follow quick knob moves. Put the declaration above the signal code. During a change the mixer reads the ramp at the first sample of each group of 16. Try `automation 32` to spend fewer cycles. Omit the line for the default timing, which reads the end of each group of 64. The interval limits block length even when the knobs stay still. That keeps a clock-driven sweep steady.

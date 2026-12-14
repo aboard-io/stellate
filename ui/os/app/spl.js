@@ -364,17 +364,20 @@ function renderEffect(d) {
     if ((d.design?bench:A.effectDraft())!==d) return;
     // Split at the simulated key release, even within a render block.
     if (i===release) dsp.note(0,velocity);
-    const part=d.dry.subarray(i,Math.min(i+4096,i<release?release:d.dry.length));
+    // Leave time for the live audition while preparing the offline comparison.
+    const playing=test.loop && test.draft===d;
+    const size=playing ? 256 : (d.read.prog.cost??0)>400 ? 1024 : 4096;
+    const part=d.dry.subarray(i,Math.min(i+size,i<release?release:d.dry.length));
     if (d.side) dsp.setSide(d.side.subarray(i,i+part.length));
     const {L,R}=dsp.run(part,part,d.values,bpm,4*((d.read.face.startBeat??1)-1)+inc*i,inc);
     for (let j=0;j<part.length;j++) peak=Math.max(peak,Math.abs(L[j]),Math.abs(R[j]));
     if (!Number.isFinite(peak)) { d.error='Check the output level.'; return; }
     left.set(L,i); right.set(R,i);
     i+=part.length;
-    if (i===part.length && d.read.face.wave && i>=d.scopeSamples) {
+    if (i-part.length<d.scopeSamples && d.read.face.wave && i>=d.scopeSamples) {
       d.wave=[left,right]; d.peak=peak;
     }
-    if (i<left.length) setTimeout(block,0);
+    if (i<left.length) setTimeout(block,playing?24:0);
     else { d.wet=[left,right]; d.peak=peak; d.spectrum=previewSpectrum(d); }
   }
   block();

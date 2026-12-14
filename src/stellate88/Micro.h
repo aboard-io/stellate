@@ -125,6 +125,7 @@ private:
     double S[NBUF] = {};           // a region's registers, a sample of each: what it wrote last stays (its feedback)
 
     Prog pr;
+    int renderLength = 0;
     double srate = 48000;
     double B[NBUF][CHUNK] = {};
     double K[NK] = {};

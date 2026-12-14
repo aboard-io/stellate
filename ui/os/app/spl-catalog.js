@@ -636,6 +636,7 @@ window.S88App.splFiles = {
     "sponsor-duck",
     "stiff-string",
     "string",
+    "tape",
     "trance-gate",
     "transient",
     "tremolo",
@@ -1297,6 +1298,12 @@ window.S88App.splMetadata = {
     "title": "Second string",
     "icon": "oPLUCK",
     "about": "Move Test note to hear the string retune. Turn Follow off to use the fixed pitch."
+  },
+  "effects/tape": {
+    "title": "Tape",
+    "insert": "TAPE",
+    "icon": "fx:TAPE",
+    "about": "Hold a pitch and raise Wow. Listen for a slow bend with a quicker tremble riding on it. Turn on Brake and let the reel coast."
   },
   "effects/trance-gate": {
     "title": "Trance Gate",

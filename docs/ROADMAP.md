@@ -100,7 +100,9 @@ All eight [factory voices](../ui/spl/voices) play from the keyboard before insta
 
 [17 graph templates](../ui/spl/README.md#wire-a-dsp-patch) and [10 studio tools](../ui/spl/studios/README.md#wire-a-studio-tool) are built from `design.dsp` scripts. [Round-trip checks](../tests/dsp-patches.test.mjs) compare each script with its board and verify diagnostics for broken connections. [Studio checks](../tests/studio-patches.test.mjs) cover defaults, installation and Undo.
 
-23 of 56 machine inserts now open as editable SPL. [Formant](../ui/spl/effects/formant.spl) moves three resonances together. The chip updates the sweep every 16 samples even when the knobs stay still. Relative RMS error stayed below 0.0004% across 101 settings at 44.1, 48 and 96 kHz with and without resetting between settings.
+24 of 56 machine inserts now open as editable SPL. [Tape](../ui/spl/effects/tape.spl) uses `slideKnob` to smooth Wow and Hiss while Brake changes immediately. [Native comparisons](../tests/s88micro.cpp) cover a partial slowdown, a full stop, a restart and automation across uneven blocks. Native Tape remains available at 60 cycles per sample. The editable version costs 842.
+
+[Formant](../ui/spl/effects/formant.spl) moves three resonances together. The chip updates the sweep every 16 samples even when the knobs stay still. Relative RMS error stayed below 0.0004% across 101 settings at 44.1, 48 and 96 kHz with and without resetting between settings.
 
 Ensemble opens [B](../ui/spl/effects/ensemble.spl) or [C](../ui/spl/effects/ensemble-c.spl) according to the song. Both use immediate knob changes. Relative RMS error stayed below 0.00001% during a sweep of 101 settings at three sample rates.
 

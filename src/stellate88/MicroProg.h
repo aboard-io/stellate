@@ -137,6 +137,7 @@ enum Op : uint8_t {
     SAMPLE,
     END,
     QVAR,    // biquad d at K a Hz and K b Q, imm 0 low, 1 high, 2 all, 3 band
+    BSLIDE,  // ramp from K a to K b across a whole render call, saving the target in K a
     OP_COUNT
 };
 

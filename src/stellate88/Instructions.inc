@@ -104,3 +104,4 @@
     { "SAMPLE", K_NONE, K_NONE, K_NONE, 4, false, false, 0, 0, 4 },
     { "END", K_NONE, K_NONE, K_NONE, 0, false, false, 0, 0, 4 },
     { "QVAR", K_Q, K_K, K_K, 1, true, true, 0, 3, 4 },
+    { "BSLIDE", K_B, K_KW, K_K, 4, false, false, 0, 0, 4 },

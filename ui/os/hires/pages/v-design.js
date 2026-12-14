@@ -1656,6 +1656,7 @@ function explainStep(op, args, p) {
     case 'VMIX': return Number(args[3])?'Pan each band of '+a+' using positions starting at '+b+'.':'Sum the bands of '+a+' into '+out+'.';
     case 'VLANE': return 'Take band '+(Number(b)+1)+' from '+a+' into '+out+'.';
     case 'BSIDE': return Number(a)?'Check whether Input B is connected.':'Read the sound from Input B.';
+    case 'BSLIDE': return out + ' moves from ' + a + ' to ' + b + ' over one audio block.';
     case 'BCLOCK': return out + ' = phase over ' + a + ' beats' + (b==='2'?', −1 before playback or when stopped':b==='1'?', held when stopped':', continuing when stopped');
     case 'KNOTE': return out + ' = ' + (a==='2'?'latest track note (−1 before the first note)':a==='1'?'latest strike velocity (0 to 1)':'gate (1 while a key is held)');
     case 'DLOOP': return out+' = '+((Number(args[3])&256)?'delay tap':'feedback mix')+' on line '+(Number(args[3])&3)+', time in B'+((Number(args[3])>>4)&15);
