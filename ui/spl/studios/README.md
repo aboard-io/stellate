@@ -32,6 +32,16 @@ those traditions should be written with someone who plays in it: their goals, th
 what you hear. Write it as a room like the others. The text is collected for translation like all script text
 (`npm run spl:index`).
 
+### A room written from data
+
+[Genres](genres.spl) is one room for every genre in the catalogue. The machine hands it the genre you picked as
+`genre`, the genre's record, and [genre-room](../libraries/genre-room.spl) writes the lesson from it: the kick read
+from the drummer's lanes ("four on the floor"), the bass counted against the kick, the chords spelled as numerals in
+the genre's mode, its swing or its tempo, its form. Its surface is `"band"`: the genre's four members, each a mute
+and its part, with the genre's kin beside them to learn next. The band's words in `room.spl` are `hear([0, 1])` and
+`hearing([0, 1])` (only these members play), `tempo`, `swing`, `faster`, `slower`, `swung`, `another()` and
+`ran("room.another")` (you used a command this turn). Change a sentence in genre-room and five hundred lessons change.
+
 ## Wire a studio tool
 
 Open [Tape Loop](tool-tape-loop.spl) in Script. Find the three `Cx` nodes. Their values put the first three playback heads a quarter, a half and three quarters of the way around the tape. Try moving the first head to `0.125`. **Run** creates a separate patch in Music Effect Design. The original tool stays in the studio.

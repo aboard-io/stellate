@@ -259,7 +259,7 @@ for (const path of [...programs, ...dataFiles.keys(), ...viewFiles.keys()].sort(
     }
     if (expected.size) fail('Missing editor studios: '+[...expected].join(', '));
   }
-  if (parsed.uses.includes('room')) {
+  if (parsed.uses.includes('room') && kind !== 'libraries') { // (a library of room words, genre-room, is no room)
     const decl=parsed.prog.find(st=>st.k==='let' && st.n==='room');
     if (kind!=='studios' || !info.title || !info.icon || !info.about || !decl || parsed.prog.length!==1)
       fail('A room studio lives in studios/ with @title, @icon and @about, and only declares let room.');

@@ -1,0 +1,9 @@
+# @title Genres
+# @icon pBand
+# @about Pick any genre in the catalogue. The studio reads its rules and teaches them: the pulse, the feel, the bass, the chords, the lead.
+use "room"
+use "genre-room"
+
+# `genre` is the genre you picked, its record from the catalogue. The lesson is written from it (genre-room.spl), so
+# every genre has one. Change a word there and every genre's lesson changes with it.
+let room = genre_room(genre)

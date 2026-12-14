@@ -56,14 +56,15 @@ function room(r) {
   if (spec.surface === 'rack') K.button('room.freshBtn', r.x + r.w - 484, hy, 100, 18, { cmd: 'room.fresh', label: 'START FRESH', font: 'small' });
   K.button('room.lesson', r.x + r.w - 286, hy, 90, 18, { cmd: 'room.lesson', label: 'LESSON', font: 'small', col: 'select' });
   K.button('room.edit', r.x + r.w - 192, hy, 186, 18, { cmd: 'room.edit', label: 'OPEN IN EDITOR', font: 'small', primary: true });
-  const strip = lessonOn ? 118 : 0, side = spec.surface === 'rack' ? 170 : 0;
+  const strip = lessonOn ? 118 : 0, side = spec.surface === 'rack' || spec.surface === 'band' ? 170 : 0;
   const sx = c.x + 4, sy = c.y, sw = c.w - 8 - side - (side ? 6 : 0), sh = c.h - strip - (strip ? 6 : 0) - 4;
   if (spec.surface === 'rack') {
     const g = A.roomRack(), seqH = spec.steps ? 112 : 0, rh = sh - seqH - (seqH ? 6 : 0);
     if (g) V.rackView(g, sx, sy, sw, rh, { big: true, tool: 'VOICE', focus: U.room.phase === 'show' ? U.room.focus : [] });
     if (seqH) sequencer(sx, sy + rh + 6, sw, seqH);
     knobs(spec, sx + sw + 6, sy, side, sh);
-  } else roll(sx, sy, sw, sh);
+  } else if (spec.surface === 'band') { band(sx, sy, sw, sh); kin(sx + sw + 6, sy, side, sh); }
+  else roll(sx, sy, sw, sh);
   if (lessonOn) lesson(spec, c.x + 4, c.y + c.h - strip - 2, c.w - 8, strip);
 }
 
@@ -125,6 +126,64 @@ function sequencer(x, y, w, h) {
     K.button('room.seq.a' + s, nx + 3, by + 26, sw2, 22, { label: 'AC', icon: null, on: ac, col: 'rec', font: 'small', tip: 'Accent step ' + (s + 1) + ': harder, brighter',
       click: () => { C.exec('step.accent', { s }); const q = A.roomPattern().notes.find((/** @type {Note} */ o) => o.s === s); if (q) C.exec('step.velocity', { s, v: q.a ? 127 : 92 }); } });
   }
+}
+
+const MODE_NAMES = /** @type {Record<string, string>} */ ({ ION: 'MAJOR', DOR: 'DORIAN', PHR: 'PHRYGIAN', LYD: 'LYDIAN', MIX: 'MIXOLYDIAN', AEO: 'MINOR', HAR: 'HARMONIC MINOR' });
+const METERS = /** @type {Record<string, string>} */ ({ 44: '4/4', 34: '3/4', 128: '12/8' });
+const LANE_NAMES = /** @type {Record<string, string>} */ ({ K: 'KICK', S: 'SNARE', C: 'CLAP', H: 'HAT', O: 'OPEN HAT', T: 'TOM', R: 'RIM', B: 'BELL' });
+/** the band's surface: the genre's card, then its four members, each a mute and its part as the genre writes it
+ * (the drummer's lanes, the themes by scale degree), with the step now playing lit
+ * @param {number} x @param {number} y @param {number} w @param {number} h */
+function band(x, y, w, h) {
+  G.fill(x, y, w, h, 'ink');
+  const g = A.roomGenre(); if (!g) { G.text(x + 12, y + 20, 'THE GENRES ARE STILL LOADING', 'g10', 'ui'); return; }
+  const fam = A.band.famCol(g.family);
+  G.fill(x, y, 6, 58, fam);
+  K.label('room.band.name', x + 16, y + 18, w - 260, g.name, 'white', 'title');
+  const facts = [M.song.bpm + ' BPM', METERS[g.meter] || '4/4', (M.NOTE_NAMES[M.song.key] || '') + ' ' + (MODE_NAMES[g.mode] || g.mode), g.chord + ' CHORDS', g.plan + ' FORM'].join(' · ');
+  K.label('room.band.facts', x + 16, y + 36, w - 260, facts, 'amber', 'small');
+  K.label('room.band.from', x + 16, y + 50, w - 260, g.family + ' FAMILY' + (g.place ? ' · ' + String(g.place).toUpperCase() : '') + (g.year ? ', ' + g.year : ''), 'g10', 'small');
+  K.button('room.band.play', x + w - 236, y + 12, 110, 36, { cmd: 'room.play', label: A.playing() ? 'STOP' : 'PLAY', icon: A.playing() ? 'stop' : 'play', primary: !A.playing(), font: 'ui' });
+  K.button('room.band.another', x + w - 120, y + 12, 110, 36, { cmd: 'room.another', label: 'ANOTHER', icon: 'dice', font: 'ui' });
+  const steps = g.meter === '34' || g.meter === '128' ? 12 : 16, beat = g.meter === '128' ? 3 : 4;
+  const lanes = Object.keys(g.drums || {}), rows = [Math.max(2, lanes.length), 1, 1, 1], unit = Math.max(12, Math.min(22, Math.floor((h - 72) / (rows.reduce((a, b) => a + b, 0) + 4))));
+  const who = /** @type {string[]} */ (g.who || []), lx = x + 216, cw = Math.floor((w - 226) / steps);
+  let yy = y + 66;
+  for (let m = 0; m < 4; ++m) {
+    const tr = M.song.tracks[m], rh = rows[m] * unit + 8; if (!tr) continue;
+    const on = !tr.mute, ps = A.playStep(m), at = ps == null ? -1 : Math.floor(ps) % steps;
+    G.fill(x + 4, yy, w - 8, rh, on ? 'g2' : 'black');
+    K.button('room.band.mute' + m, x + 10, yy + 4, 132, Math.min(rh - 8, 34), { cmd: 'track.mute', args: { t: m }, label: A.band.ROLES[m], on: !on, col: 'rec', font: 'ui',
+      tip: (on ? 'Mute the ' : 'Bring back the ') + A.band.ROLES[m].toLowerCase() + (m && who[m - 1] ? ', the ' + who[m - 1].toLowerCase() : '') });
+    if (m && who[m - 1] && rh > 40) K.label('room.band.who' + m, x + 12, yy + rh - 8, 128, who[m - 1], 'g10', 'small');
+    /** @param {string} pat @param {number} ry @param {Colour} col */
+    const cells = (pat, ry, col) => {
+      for (let s = 0; s < steps; ++s) {
+        const c = pat[s] || '.', cx = lx + s * cw, hit = c !== '.' && c !== '-';
+        G.fill(cx + 1, ry, cw - 2, unit - 2, s === at && on ? 'amber' : hit ? (on ? col : 'g6') : c === '-' ? 'g4' : s % beat === 0 ? 'g3' : 'g1');
+        if (hit && m > 0 && cw > 14) G.ctext(cx, ry + unit / 2 - 1, cw, /[a-i]/.test(c) ? '-' + (c.charCodeAt(0) - 96) : c, 'black', 'small');
+      }
+    };
+    if (m === 0) lanes.forEach((ln, i) => { const ry = yy + 4 + i * unit; G.text(lx - 6 - G.tw(LANE_NAMES[ln] || ln, 'small'), ry + unit / 2, LANE_NAMES[ln] || ln, 'g10', 'small'); cells(String(g.drums[ln]), ry, 'paper'); });
+    else cells(String((g.themes || [])[m - 1] || ''), yy + 4, m === 1 ? 'mO' : m === 2 ? 'mB' : 'mG');
+    yy += rh + 4;
+  }
+}
+
+/** beside the band: the genre's kin and parents, a button each, to learn one of them next; and any genre at all
+ * @param {number} x @param {number} y @param {number} w @param {number} h */
+function kin(x, y, w, h) {
+  G.fill(x, y, w, h, 'ink');
+  const g = A.roomGenre(); if (!g) return;
+  const list = A.band.genres(), here = list.findIndex(r => r.name === g.name), any = list[(here * 131 + 77) % list.length].name; // (a genre far from this one: a new one each time you move)
+  K.button('room.anyGenre', x + 6, y + 6, w - 12, 24, { cmd: 'room.genre', args: { name: any }, label: 'ANY GENRE', icon: 'dice', font: 'small', tip: 'Learn a genre far from this one: ' + any });
+  const names = /** @type {string[]} */ ([]);
+  for (const n of [g.parent, ...(g.kin || [])]) if (n && n !== g.name && !names.includes(n) && list.some(r => r.name === n)) names.push(n);
+  const kinned = names.length > 0; // (no kin named: its family instead)
+  if (!kinned) for (const r of list) if (r.family === g.family && r.name !== g.name) names.push(r.name);
+  K.label('room.kinHead', x + 8, y + 44, w - 16, kinned ? 'ITS KIN: LEARN ONE NEXT' : names.length ? 'ITS FAMILY: LEARN ONE NEXT' : 'ALONE IN ITS FAMILY', 'g10', 'small');
+  const fit = Math.max(0, Math.floor((h - 56) / 24));
+  names.slice(0, fit).forEach((n, i) => K.button('room.kin' + i, x + 6, y + 54 + i * 24, w - 12, 20, { cmd: 'room.genre', args: { name: n }, label: n, font: 'small', tip: 'Learn ' + n + ' next' }));
 }
 
 /** the counterpoint roll: the Notes page, with the course's figures over it, drawn in the room

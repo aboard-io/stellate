@@ -77,6 +77,28 @@ def changed(n)
   return {changed: n}
 end
 
+# ---- the band's (a room on the band's surface: a song from a genre, DRUMS BASS KEYS LEAD on tracks 0 to 3)
+
+# only these members play, the rest muted: hear([0, 1]) is the drums and the bass
+def hear(members)
+  return {do: "hear", members: members}
+end
+
+# set the tempo, in beats a minute
+def tempo(bpm)
+  return {do: "bpm", value: bpm}
+end
+
+# set the swing: 50 straight, 66 a triplet shuffle
+def swing(percent)
+  return {do: "swing", value: percent}
+end
+
+# a new song from the same genre, at the next seed
+def another()
+  return {do: "another"}
+end
+
 # ---- checks: what the machine watches for while you try
 
 # a cable from FROM into TO, by faceplate names
@@ -101,6 +123,31 @@ end
 # The song is in the tuning NAME
 def tuned(name)
   return {tuning: name}
+end
+
+# only these members play: hearing([0]) is the drums alone
+def hearing(members)
+  return {hearing: members}
+end
+
+# the tempo above BPM
+def faster(bpm)
+  return {bpm: ["above", bpm]}
+end
+
+# the tempo below BPM
+def slower(bpm)
+  return {bpm: ["below", bpm]}
+end
+
+# the swing past a value: swung("below", 53)
+def swung(way, percent)
+  return {swing: [way, percent]}
+end
+
+# you used a command since the step began: ran("room.another")
+def ran(command)
+  return {ran: command}
 end
 
 # a counterpoint course's phase passes its check (Fux)
