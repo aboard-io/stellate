@@ -163,7 +163,7 @@ module.exports = (H, assert) => {
       }
       assert.strictEqual(D.length, MC.NATIVES.length + OWN.length, 'every insert of the machine is there to open, and the factory\'s own after them: ' + D.length);
       assert.deepStrictEqual(D.slice(MC.NATIVES.length).map(m => m.name), OWN, 'the factory\'s own (49.4) last');
-      const PORTS = ['TRANCE GATE', 'CHOPPER', 'FILTER', 'DRIVE', 'CRUSHER', 'AUTOPAN', 'COMPRESSOR', 'NOISE GATE', 'WAH', 'TREMOLO', 'EXCITER', 'DE-ESSER', 'RING MOD', 'LO-FI', 'ECHO', 'PING-PONG', 'WIDER', 'DOUBLER', 'FLANGER', 'TRANSIENT', 'SPONSOR DUCK', 'ENSEMBLE'].concat(OWN);
+      const PORTS = ['TRANCE GATE', 'CHOPPER', 'FILTER', 'DRIVE', 'CRUSHER', 'AUTOPAN', 'COMPRESSOR', 'NOISE GATE', 'WAH', 'TREMOLO', 'EXCITER', 'DE-ESSER', 'RING MOD', 'LO-FI', 'ECHO', 'PING-PONG', 'WIDER', 'DOUBLER', 'FLANGER', 'TRANSIENT', 'SPONSOR DUCK', 'ENSEMBLE', 'FORMANT'].concat(OWN);
       assert.deepStrictEqual(D.filter(m => m.ported).map(m => m.name).sort(), PORTS.slice().sort(), 'the ECHO and the simple inserts are ported to microcode, the others open as native blocks');
       assert.deepStrictEqual(A.designOpenOpts().map(o=>o.hint),D.map(m=>m.ported?'SPL':'NATIVE'));
       // (the screen's prices for the DSP-88's budget are the engine's: S88Micro.NATIVES is held to Model.cpp by s88micro)
@@ -1387,6 +1387,27 @@ module.exports = (H, assert) => {
       assert.strictEqual(window.S88Micro.lateSamples(savedProgram,savedProgram.defaults,48000),72);
       Doc.undo(); assert.strictEqual(json(M.song),before);
     } finally { Doc.load(original); Object.assign(U.spl,saved); Object.assign(U.design,design); Object.assign(U.mix,mix); H.frames(1); }
+  };
+  T['design: Formant shows the moving resonances on a fixed frequency scale'] = async () => {
+    const start=V.clone(M.song), design={...U.design};
+    try {
+      await C.exec('song.init',{}, {confirmed:true}); H.page('design');
+      C.exec('design.open',{tool:2,value:A.DESIGN_MACHINE.findIndex(m=>m.name==='FORMANT')});
+      H.frames(2);
+      // The 125 Hz saw only excites whole harmonics. EE and OO both
+      // favour its second harmonic, but differ at the second formant.
+      for (const [position,expected,second] of [[0,250,2250],[50,750,1125],[100,250,875]]) {
+        H.hit('sp.design.0').set(position); H.frames(2); H.wait(600); H.frames(1);
+        const {hz,binHz,levels,limit}=A.testSound.draft.spectrum;
+        assert.equal(hz*limit,5000);
+        const first=levels.slice(0,Math.floor(800/binHz));
+        const peak=first.indexOf(Math.max(...first))*binHz;
+        assert(Math.abs(peak-expected)<20,'Vowel '+position+' has its first peak at '+peak);
+        const band=levels.slice((second-125)/binHz,(second+125)/binHz+1);
+        assert.equal(band.indexOf(Math.max(...band))*binHz,125,'Second resonance at '+second);
+        lints('Formant frequency scale');
+      }
+    } finally {Doc.load(start);Object.assign(U.design,design);H.frames(1);}
   };
   T['design: Stiff String shows the measured partials against the selected pitch'] = async () => {
     const original=V.clone(M.song), saved={...U.spl}, design={...U.design};

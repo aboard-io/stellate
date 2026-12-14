@@ -178,7 +178,9 @@ function startTest() {
   if (!dsp.ok) { test.stop(); return; }
   const pitch=first.read.face.controls.findIndex(c=>c.unit==='MIDI');
   let phase=0, pos=0, elapsed=0, step=0, peak=1, read=first.read;
-  const partials=first.read.face.partialKnob!=null ? new Float32Array(16384) : null;
+  const face=first.read.face;
+  const bins=face.spectrumHz?2048:face.partialKnob!=null?16384:0;
+  const analysis=bins?[new Float32Array(bins),new Float32Array(bins)]:null;
   const ok=window.S88L.streamTest(size=>{
     const d=test.draft;
     if (id!==session) return null;
@@ -215,11 +217,12 @@ function startTest() {
     step+=inc*size;
     if (d.read.face.wave && d.scopeSamples<=size) {
       test.plot={dry:input,wet:[L.slice(),R.slice()],peak};
-    } else if (partials) {
-      const offset=elapsed%partials.length;
-      partials.set(L,offset);
-      if (offset+size===partials.length)
-        test.plot={spectrum:partialSpectrum({...d,values,wet:[partials]})};
+    } else if (analysis) {
+      const offset=elapsed%bins;
+      analysis[0].set(L,offset);
+      analysis[1].set(R,offset);
+      if (offset+size===bins)
+        test.plot={spectrum:previewSpectrum({...d,values,wet:analysis})};
     }
     const out=test.dry?[input,input.slice()]:[L,R];
     for (let i=0;i<size;i++) {
@@ -270,17 +273,21 @@ function testBuffers(read,bpm,hit,connected,prior) {
   return {bpm,samplesPerBeat,scopeSamples,scopeMs:read.face.scopeMs && Math.round(1000*scopeSamples/testRate),hit,dry,side};
 }
 /** @param {EffectDraft} d */
-function partialSpectrum(d) {
-  const k=d.read.face.partialKnob;
-  if (k==null || !d.wet) return;
-  const c=d.read.face.controls[k], pitch=P.controlNumber(c,d.values[k]/100);
-  const hz=c.unit==='MIDI'?440*Math.pow(2,(pitch-69)/12):pitch;
-  // Share the DSP frame transform. Retain only the first ten partials
-  // and take the stronger channel at each frequency to avoid cancellation.
-  const n=16384, binHz=testRate/n;
-  const levels=new Float32Array(Math.min(n/2+1,Math.floor(hz*10.5/binHz)+1));
+function previewSpectrum(d) {
+  const {partialKnob:k,spectrumHz:range}=d.read.face;
+  if (!d.wet || (k==null && !range)) return;
+  // Five equal divisions for frequency, one per harmonic for partials.
+  let hz=(range || 0)/5;
+  if (k!=null) {
+    const c=d.read.face.controls[k], pitch=P.controlNumber(c,d.values[k]/100);
+    hz=c.unit==='MIDI'?440*Math.pow(2,(pitch-69)/12):pitch;
+  }
+  const n=range?2048:16384, binHz=testRate/n;
+  const limit=range?5:Math.min(10.5,testRate/(2*hz));
+  const levels=new Float32Array(Math.floor(hz*limit/binHz)+1);
   const re=new Float64Array(n), im=new Float64Array(n);
-  const fft=previewFft ??= window.S88MicroFrame.makeFft(n);
+  const fft=previewFfts.get(n) || window.S88MicroFrame.makeFft(n);
+  previewFfts.set(n,fft);
   let peak=0;
   for (const channel of d.wet) {
     const len=Math.min(n,channel.length);
@@ -294,9 +301,9 @@ function partialSpectrum(d) {
   }
   // A relative 60 dB scale keeps faint overtones visible.
   if (peak>0) for (let i=1;i<levels.length;i++) levels[i]=Math.max(0,1+Math.log10(levels[i]/peak)/3);
-  return {hz,binHz,levels,limit:Math.min(10.5,testRate/(2*hz))};
+  return {hz,binHz,levels,limit};
 }
-/** @type {ReturnType<S88MicroFrameApi['makeFft']>|undefined} */ let previewFft;
+/** @type {Map<number,ReturnType<S88MicroFrameApi['makeFft']>>} */ const previewFfts=new Map();
 /** @param {EffectDraft} d */
 function renderEffect(d) {
   if ((d.design?bench:A.effectDraft())!==d) return;
@@ -328,7 +335,7 @@ function renderEffect(d) {
       d.wave=[left,right]; d.peak=peak;
     }
     if (i<left.length) setTimeout(block,0);
-    else { d.wet=[left,right]; d.peak=peak; d.spectrum=partialSpectrum(d); }
+    else { d.wet=[left,right]; d.peak=peak; d.spectrum=previewSpectrum(d); }
   }
   block();
 }

@@ -7709,8 +7709,8 @@ sustain)` is the same, so scripts that call it run unchanged. Tests: tests/ui/ra
 SUSTAIN, RELEASE; RELEASE starting at DECAY; turned to 15 ms by `design.param`, the note gone 0.1 s after the key
 where the 500 ms release still sounds, and the held note the same).
 
-**49.3 The simple inserts in microcode**. In Music Effect Design, 22 machine inserts open as editable
-SPL with a faceplate, source and microcode listing. The other 34 open as native blocks. Opening a program
+**49.3 The simple inserts in microcode**. In Music Effect Design, 23 machine inserts open as editable
+SPL with a faceplate, source and microcode listing. The other 33 open as native blocks. Opening a program
 copies it into the song. USE puts it on a track as a USER insert with its initial knob settings.
 
 The `@insert` declarations bind them to existing machine names.
@@ -7745,6 +7745,7 @@ these (and 49.4's) to the engine, to the bit where no maths function is called, 
 | PING-PONG | 167 | 68 | within 0.1% at all nine time positions |
 | FLANGER | 64 | 36 | within 0.1% at three free-running rates |
 | DOUBLER | 124 | 72 | within 0.1% with the same seed |
+| FORMANT | 140 | 60 | within 0.1% at the vowel extremes and during a full sweep |
 | ENSEMBLE | 213 B, 267 C | 192 | within 0.1% at three settings on each revision |
 | SPONSOR DUCK | 45 | 12 | within 0.1% across all periods and lengths, seeks and stops |
 | TRANSIENT | 156 | 40 | within 0.1% at four fixed settings and under automation |
@@ -9615,7 +9616,7 @@ Use `automation step` to take the new values immediately at the host block bound
 
 An SPL effect can declare `automation 16` or `automation 32` once before its signal code. The compiled program
 stores the interval in `automation`. When a knob moves, the mixer samples the ramp at the first sample of each
-interval, including a short tail. With unchanged knobs the machine still runs full chunks. Verification budgets
+interval, including a short tail. The interval also caps the control block with stationary knobs, so clock-driven filters keep moving at the same rate. Verification budgets
 four or two times the scalar work respectively. The interval participates in the program hash so editing it
 replaces the running program. Programs that omit it keep their existing hash, price and ramp.
 

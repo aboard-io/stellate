@@ -1,0 +1,52 @@
+# @title Formant
+# @insert FORMANT
+# @icon fx:FORMANT
+# @about Drag Vowel from EE to OO. The pitch stays put. Three peaks in the sound move together.
+effect FORMANT
+  about "Shape a sound with the resonances of a singing voice. Move sweeps across the vowels once a bar."
+  knob VOWEL = 50
+  knob RES = 50
+  knob SIZE = 50
+  knob MOVE = 0
+  automation 16
+  faceplate "Formant"
+  meter level
+  signal buzz 4 beats
+  scope spectrum 5000 Hz
+  control VOWEL "Vowel" linear 0 4 "" "Slide between EE, EH, AH, AW and OO."
+  mark VOWEL 0 "EE"
+  mark VOWEL 25 "EH"
+  mark VOWEL 50 "AH"
+  mark VOWEL 75 "AW"
+  mark VOWEL 100 "OO"
+  control RES "Resonance" linear 0 100 "%" "Narrow the three peaks so each one stands out."
+  control SIZE "Shift" linear -6 6 "st" "Move all three peaks in semitones without retuning the input."
+  control MOVE "Move" linear 0 100 "%" "Start at AH. Raise Move for a wider sweep every four beats."
+
+  # Only the two closest vowels contribute at any point.
+  let sweep = float32(sinTurns(pos / 16))
+  let v = clamp(float32(VOWEL * 4 + float32(MOVE * 2 * sweep)), 0, 4)
+  let ee = max(0, 1 - v)
+  let eh = max(0, 1 - abs(v - 1))
+  let ah = max(0, 1 - abs(v - 2))
+  let aw = max(0, 1 - abs(v - 3))
+  let oo = max(0, v - 3)
+  let shift = exp2(SIZE - 0.5)
+  let width = shift * (1.6 - 1.3 * RES)
+
+  # The speech chip's vowel arc. Blend centre frequencies in octaves
+  # and bandwidths in Hz. Narrower bands have higher Q.
+  let f1 = exp2(ee*log2(280) + eh*log2(550) + ah*log2(710) + aw*log2(590) + oo*log2(310)) * shift
+  let f2 = exp2(ee*log2(2250) + eh*log2(1770) + ah*log2(1100) + aw*log2(880) + oo*log2(870)) * shift
+  let f3 = exp2(ee*log2(2890) + eh*log2(2490) + ah*log2(2540) + aw*log2(2540) + oo*log2(2250)) * shift
+  let q1 = f1 / max(20, (ee*50 + eh*60 + ah*80 + aw*70 + oo*50) * width)
+  let q2 = f2 / max(20, (ee*100 + eh*100 + ah*90 + aw*80 + oo*80) * width)
+  let q3 = f3 / max(20, (ee*170 + eh*150 + ah*160 + aw*160 + oo*150) * width)
+
+  for x in stereo
+    let low = bandpass(x, f1, q1)
+    let middle = bandpass(x, f2, q2)
+    let high = bandpass(x, f3, q3)
+    x = (low + middle * 0.7 + high * 0.45) * 2.2
+  end
+end

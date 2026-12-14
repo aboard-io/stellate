@@ -651,8 +651,22 @@ end`);
     check(failure?.line===2,'clock, hold and noise diagnostic for '+body);
   }
   {
+    const r=E.from(readFileSync(join(root,'ui/spl/effects/formant.spl'),'utf8'));
+    const bpm=117,pos=0.5,inc=bpm/(15*sr),knobs=[45,92,60,100];
+    const l=Array.from({length:137},(_,i)=>+(i===0)), right=l.map(()=>0);
+    const ref=await S.run(E.reference(r,l,right,{sr,bpm,pos,knobs}),quiet);
+    const js=MC.machine(r.prog,sr).run(l,right,knobs,bpm,pos,inc);
+    const wasm=call('microRun',r.prog,l,right,knobs,sr,null,null,null,null,null,null,null,1,[bpm,pos,inc]);
+    check(ref.ok && js.L.some(v=>v!==0) && js.R.every(v=>v===0) && [js.L,js.R].every((ch,k)=>{
+      const expected=JSON.parse(ref.out[k]);
+      return ch.every((v,i)=>v===Math.fround(wasm[k][i]) && Math.abs(v-expected[i])<1e-6);
+    }),'Formant sweeps with independent stereo filter histories '+(ref.error||''));
+  }
+  {
     const input=Array.from({length:137},(_,i)=>i);
     for (const [label,body] of [
+      ['fine control clock with static knobs','automation 16\nleft = pos\nright = beatPhase(1)'],
+      ['medium control clock with static knobs','automation 32\nleft = pos\nright = pos'],
       ['step masks wrap through bit 31','left = stepMask("x..", left)\nright = stepMask("...............................x", right)'],
       ['two lanes share one random stream','let a = noiseBlock(77)\nlet b = noiseBlock(77)\nleft = a\nright = b'],
       ['sync follows a seek and a free ramp','let a = syncPhase(0.5, 0)\nlet b = syncPhase(0, 125)\nleft = a\nright = b'],
@@ -842,7 +856,8 @@ end`);
   const scoped=E.from('effect LENS\nscope 160 ms\nleft = left * 0.5\nend');
   check(scoped.face.scopeMs===160 && JSON.stringify(scoped.prog.code)===
     JSON.stringify(E.from('effect LENS\nleft = left * 0.5\nend').prog.code),'scope only affects the preview');
-  for (const [text,at] of [['scope 0 ms',2],['scope 1501 ms',2],['scope 1.5 ms',2],
+  for (const [text,at] of [['scope spectrum 0 Hz',2],['scope spectrum 16001 Hz',2],
+    ['scope spectrum 500 Hz\nscope bands',3],['scope stereo\nscope spectrum 5000 Hz',3],['scope 0 ms',2],['scope 1501 ms',2],['scope 1.5 ms',2],
     ['scope 100 ms\nscope 200 ms',3],['left = right\nscope 5 ms',3]]) {
     let error;
     try { E.from('effect LENS\n'+text+'\nend'); } catch(e) { error=e; }

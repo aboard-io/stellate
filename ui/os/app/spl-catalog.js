@@ -602,6 +602,7 @@ window.S88App.splFiles = {
     "flanger",
     "folder",
     "folder-2x",
+    "formant",
     "fuzz-2x",
     "key-swell",
     "line-enhancer",
@@ -1112,6 +1113,12 @@ window.S88App.splMetadata = {
     "title": "Wavefolder",
     "icon": "fx:DRIVE",
     "about": "Raise Drive slowly. Listen for new harmonics each time the wave folds back."
+  },
+  "effects/formant": {
+    "title": "Formant",
+    "insert": "FORMANT",
+    "icon": "fx:FORMANT",
+    "about": "Drag Vowel from EE to OO. The pitch stays put. Three peaks in the sound move together."
   },
   "effects/fuzz-2x": {
     "title": "Fuzz 2X",

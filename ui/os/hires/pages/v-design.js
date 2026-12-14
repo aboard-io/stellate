@@ -595,7 +595,8 @@ V.effectScope=(d,x,y,w,h)=>{
     }
     return;
   }
-  if (d.read.face.partialKnob!=null) {
+  const range=d.read.face.spectrumHz;
+  if (range || d.read.face.partialKnob!=null) {
     G.fill(x,y,w,h,'well');
     if (!d.spectrum) {
       G.text(x+4,y+Math.floor(h/2),d.error?'CHECK LEVEL':'RENDERING','wellText','small');
@@ -603,14 +604,14 @@ V.effectScope=(d,x,y,w,h)=>{
     }
     const {hz,binHz,levels,limit}=d.spectrum;
     const top=y+12, base=y+h-12, width=w-6, scale=width/limit;
-    const label=w<150?'1='+Math.round(hz)+'Hz':'1 = '+Math.round(hz)+' Hz';
-    G.text(x+3,y+6,'PARTIALS','wellText','small');
+    const label=range?'60 dB':w<150?'1='+Math.round(hz)+'Hz':'1 = '+Math.round(hz)+' Hz';
+    G.text(x+3,y+6,range?'FX   Hz':'PARTIALS','wellText','small');
     G.text(x+w-3-G.tw(label,'small'),y+6,label,'amber','small');
     let next=x;
-    for (let k=1;k<=limit;k++) {
+    for (let k=range?0:1;k<=limit;k++) {
       const col=x+2+Math.round(k*scale);
       G.fill(col,top,1,base-top,'wellLine');
-      const num=String(k), tw=G.tw(num,'small'), start=Math.min(x+w-tw-1,col-Math.floor(tw/2));
+      const num=String(range?Math.round(k*hz):k), tw=G.tw(num,'small'), start=Math.max(x+1,Math.min(x+w-tw-1,col-Math.floor(tw/2)));
       if (start>=next) { G.text(start,base+6,num,'wellText','small'); next=start+tw+2; }
     }
     let bars=envelopes.get(levels);
