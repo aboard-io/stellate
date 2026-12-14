@@ -539,6 +539,7 @@ interface S88ChordsApi {
   noteName(n:number,s:KeyScale,spelling?:string):string;
   /** the quality the degree has in the key */
   diatonic(deg: string, s: KeyScale): string;
+  rollPitches(root:number,s:{key:number;scale:string},kind:string):number[];
   scaleTriads(s:KeyScale):{root:string,q:string}[];
   name(ch: ChordLike, s?: KeyScale): string;
   /** the notes of a chord (MIDI) near `near`, voice-led */

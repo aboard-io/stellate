@@ -306,6 +306,15 @@ const boxEnd = (d, inside) => { const b = U.roll.band; U.roll.band = null; if (!
 // Centre a new study step in the part of the roll above the console. Once
 // framed, leave the player free to scroll while exploring that step.
 let framedStudy = '', framedNote = '';
+// Keep the harmonic reading clear of the finger or pencil.
+V.rollHint=(x,y,w,h,mx,my,pitches)=>{
+  const text=window.S88App.notesParts.drawHint(pitches);
+  const font=G.tw(text,'ui')<=w-20?'ui':'small';
+  const width=Math.min(w-8,Math.ceil(G.tw(text,font))+12);
+  const left=mx<x+w/2 ? x+w-width-4 : x+4, top=my<y+h/2 ? y+h-20 : y+4;
+  G.fill(left,top,width,16,pitches.length?'amber':'paper');
+  K.elide('roll.preview',left+6,top+8,width-12,text,'ink',font);
+};
 /** @param {Track} tr @param {HiPattern} p @param {number} x0 @param {number} y0 @param {number} w @param {number} h @param {number} xs @param {number} vis @returns {{ x: number, w: number }} */
 function roll(tr, p, x0, y0, w, h, xs, vis) {
   const s = /** @type {HiSong} */ (M.song), labW = 38, gx0 = x0 + labW, gw = w - labW, sw = gw / vis, gx = gx0 - xs * sw, ctx = C.ctx(), selected = new Set(sel(ctx)), keys = new Set([...selected].map(i=>p.notes[i].n)), words = W.shows(tr);
@@ -370,15 +379,16 @@ function roll(tr, p, x0, y0, w, h, xs, vis) {
   for (const n of preview) keys.add(n);
   G.well(x0, y0, w, h, 'well');
   const col = G.TRACK[U.track % 8];
-  const pcs = new Set(V.chords().flatMap(ch => ch.notes));
+  const pcs = U.roll.fold===2 ? window.S88App.notesParts.chordRows() : null;
   // the scene's home chord (its sequence's first), marked at the left: what the notes follow from
-  const sc = s.scenes[s.curScene] || s.scenes[0], pr = V.progOfScene ? V.progOfScene(s, sc) : null, home = pr && pr.chords[0] ? new Set(window.S88Chords.spell(pr.chords[0], s).map(n => ((n % 12) + 12) % 12)) : new Set();
+  const pr=window.S88App.notesParts.rollProgression();
+  const home=window.S88App.notesParts.chordRows(pr?.chords.slice(0,1) || []);
   const scroll = (/** @type {number} */ d, /** @type {boolean | undefined} */ sh) => C.exec('view.scroll') && scrollRoll(d, folded, shown);
   for (let r = 0; r < rows; ++r) {
     const n = noteOfRow(r), y = y0 + r * rh; if (n == null) continue;
     const inS = M.inScale(n, s), root = ((n - s.key) % 12 + 12) % 12 === 0;
     G.fill(gx0, y, gw, rh, root ? 'well2' : inS ? 'well' : 'black');
-    if (U.roll.fold === 2 && pcs.has(n % 12)) G.fill(gx0, y, 2, rh, 'amber');
+    if (pcs?.has(n % 12)) G.fill(gx0, y, 2, rh, 'amber');
     G.fill(gx0, y + rh - 1, gw, 1, n % 12 === 0 ? 'wellLine2' : 'wellLine');
     const blk = BLACK.includes(n % 12);
     G.fill(x0, y, labW - 1, rh, keys.has(n) ? 'amber' : blk ? 'g2' : 'g12'); G.fill(x0, y + rh - 1, labW - 1, 1, 'g6');
@@ -424,12 +434,14 @@ function roll(tr, p, x0, y0, w, h, xs, vis) {
   if (U.roll.band && K.drag && K.drag.h.id === 'roll.grid') band(...U.roll.band);
   sband('roll.grid');
   if (V.rollOverlay) V.rollOverlay({ X: st => gx + st * sw, Y: n => { const r = rowOf(n); return r < 0 || r >= rows ? null : y0 + r * rh; }, rh, sw }); // (a course's other voice and marks: os/hires/course-card.js)
+  if (hover && rootPitch!=null) V.rollHint(gx0,y0,gw,h,K.mouse.x,K.mouse.y,preview);
   G.unclip();
   /** @param {number} ax @param {number} ay @param {number} bx2 @param {number} by2 */
   const inside = (ax, ay, bx2, by2) => p.notes.map((nt, i) => { const r = rowOf(nt.n); if (r < 0 || r >= rows) return -1; const x = gx + E.noteStart(nt) * sw, y = y0 + r * rh, x2 = x + Math.min(nt.l, p.len - E.noteStart(nt)) * sw, y2 = y + rh; return x < bx2 && x2 > ax && y < by2 && y2 > ay ? i : -1; }).filter(i => i >= 0);
   const selecting = () => U.roll.tool === 1 || K.mouse.alt;
   K.region(gx0, y0, gw, h, { id: 'roll.grid', cursor: U.roll.tool ? 'arrow' : 'pencil', cmds: ['note.add', 'note.remove', 'note.edit', 'sel.set', 'sel.toggle', 'sel.move', 'sel.length', 'sub.add', 'sub.pick', 'words.edit'],
-    tip: U.roll.tool === 2 ? SUB_TIP : U.roll.tool === 1 ? 'Select notes. Drag a box around them' : preview.length ? preview.map(n=>M.noteName(n)).join('  ') : 'Draw notes. Click a note to remove it',
+    tip: U.roll.tool === 2 ? SUB_TIP : U.roll.tool === 1 ? 'Select notes. Drag a box around them' : preview.length ? preview.map(n=>M.noteName(n)).join('  ') :
+      rootPitch!=null ? window.S88App.notesParts.drawHint(preview) : 'Draw notes. Click a note to remove it',
     down: (mx, my) => {
       const d = /** @type {KitDrag} */ (K.drag), i = noteAt(mx, my), cx = C.ctx(); // (the kit sets K.drag before down)
       // a double click on a note of a singing track retypes its syllable (in DRAW the first click took it away: back first)
@@ -448,6 +460,7 @@ function roll(tr, p, x0, y0, w, h, xs, vis) {
       if (i >= 0) { const ex = p.notes[i]; d.note = i; d.mode = mx > gx + (E.noteStart(ex) + ex.l) * sw - Math.min(6, sw / 3) ? 'len' : 'move'; d.s0 = ex.s; d.n0 = ex.n; d.h.cursorDrag = d.mode === 'len' ? 'ew' : 'hand'; audition(ex.n, ex.v); return; }
       const { s: st, r } = at(mx, my); const n = noteOfRow(r); if (n == null) return;
       const notes = drawAt(n);
+      if (!notes.length) { d.mode='none'; window.S88Host.say(window.S88App.notesParts.drawHint(notes)); return; }
       C.exec('note.add', { notes: notes.map(q => ({ s: st, n: q, l: 1 })), mono: V.mono() }, { merge: 'drag:' + d.t0 });
       const after = V.pattern().notes.length;
       d.made = Array.from({ length: notes.length }, (_, k) => after - notes.length + k);

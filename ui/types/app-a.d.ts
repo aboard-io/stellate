@@ -639,6 +639,9 @@ interface NotesParts {
   boxStart(d: NoteDrag, mx: number, my: number): void;
   boxMove(d: NoteDrag, mx: number, my: number): void;
   selDrag(d: NoteDrag, ds: number, dn: number): void;
+  rollProgression():Prog|undefined;
+  chordRows(chords?:Chord[]):Set<number>;
+  drawHint(pitches:number[]):string;
   drawPitches(root:number,mono:boolean):number[];
   rowsOf(p: { notes: Note[] },fold?:number,high?:number): number[] | null;
   scrollRoll(d: number, folded: number[] | null, shown: number): void;

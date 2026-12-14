@@ -164,6 +164,23 @@ module.exports = (H, assert) => {
       assert(parts.rowsOf({notes:[{n:119}]},1).includes(119));
     } finally { V.setSong(saved); keys(track); Object.assign(U.roll,roll); }
   };
+  T['piano roll: a missing triad suggests playable roots and leaves the pattern alone'] = async () => {
+    const saved=V.clone(M.song), roll={...U.roll}, track=U.track;
+    try {
+      await C.exec('song.init',{}, {confirmed:true}); keys(trackOfMode(0)); H.page('notes');
+      Object.assign(U.roll,{scroll:48,fold:0,zx:0,zy:0});
+      C.exec('song.key',{value:0}); C.exec('song.scale',{value:'PENTA MAJOR'});
+      C.exec('roll.chord',{value:1}); H.frames(2);
+      assert.strictEqual(C.bind('roll.chord').opts[1].hint,'C A');
+      const grid=H.hit('roll.grid'), before=json();
+      const key=K.hits.find(h=>h.id.startsWith('roll.key') && h.tip.startsWith('Play D4'));
+      const x=grid.x+8, y=key.y+key.h/2;
+      H.move(x,y); H.frames(2);
+      assert.strictEqual(H.hit('roll.grid').tip,'Try a root on C A');
+      H.click(x,y); H.frames(2);
+      assert.strictEqual(json(),before);
+    } finally { V.setSong(saved); keys(track); Object.assign(U.roll,roll); }
+  };
   T['piano roll folds: NONE, SCALE, CHORD, ACTIVE'] = async () => {
     keys(trackOfMode(0)); if (!V.pattern().notes.length) C.exec('note.add', { notes: [{ s: 0, n: 62, l: 2 }] });
     const counts = [];

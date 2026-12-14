@@ -275,18 +275,50 @@ C.need('patterns.more', c => c.tr.patterns.length > 1, 'more than one pattern on
 // Both roll pickers and the command browser use the same shapes.
 const foldChoices=D.FOLDS.map((label,i)=>({label,tip:D.FOLD_TIP[i],icon:'noteRows'+['All','Scale','Harmony','Used'][i]}));
 const drawChoices=M.CHORDS.map((label,i)=>({
-  label,icon:'noteDraw'+['Single','Triad','Seventh','Sus','Open','Octave','Power'][i],
+  label,disabled:false,icon:'noteDraw'+['Single','Triad','Seventh','Sus','Open','Octave','Power'][i],
   hint:['One pitch','1  3  5','1  3  5  7','1  4  5','1  5  10','+12 semi','+7 semi'][i],
   tip:['Draw one note','Stack alternate scale notes above the root','Add a seventh above the triad',
     'Replace the third with a fourth','Lift the third an octave above its usual place',
     'Double the note an octave higher','Add a perfect fifth above the root'][i]
 }));
+// The shape picker can stay open while the song changes key.
+const rollOptions=(/** @type {CommandCtx} */ c)=>{
+  if (c.mono) return drawChoices.slice(0,1);
+  const song=KS(c.s), scale=M.SCALES[song.scale];
+  if (scale.length===7) return drawChoices;
+  const H=window.S88Chords, names=H.rootNames(song);
+  return drawChoices.map(choice=>{
+    if (['NOTE','POWER','OCTAVE'].includes(choice.label)) return choice;
+    const roots=scale.map(n=>n+song.key).filter(n=>H.rollPitches(n,song,choice.label).length);
+    const hint=roots.length===12?'All roots':roots.length?roots.map(n=>names[n%12]).join(' '):'No roots';
+    if (!roots.length) return {...choice,hint,disabled:true,tip:'No complete shape fits this scale'};
+    return {...choice,hint,tip:roots.length===12?'Start on any pitch':'Start on '+hint};
+  });
+};
 const foldMode=()=>U.lo.on ? U.lo.fold : U.roll.fold;
 const drawMode=(/** @type {CommandCtx} */ c)=>c.mono ? 0 : U.roll.chord;
 /** @type {NotesParts['drawPitches']} */
 function drawPitches(root,mono) {
   const kind=mono?'NOTE':M.CHORDS[U.roll.chord] || 'NOTE';
-  return M.chordOf(root,KS(M.song),kind).filter(n=>n>=0 && n<=127);
+  return window.S88Chords.rollPitches(root,KS(M.song),kind).filter(n=>n>=0 && n<=127);
+}
+/** @type {NotesParts['drawHint']} */
+function drawHint(pitches) {
+  if (!pitches.length) {
+    const choice=rollOptions(C.ctx())[U.roll.chord];
+    if (choice?.disabled) return 'No fit. Choose another shape.';
+    return M.SCALES[KS(M.song).scale].length===7 ? 'Choose a root in the scale.' : 'Try a root on '+choice.hint;
+  }
+  const name=window.S88Chords, root=pitches[0];
+  const tones=pitches.map(p=>p-root);
+  const q=name.QUALS.find(q=>{
+    const intervals=name.intervals(q);
+    return intervals.length===tones.length && intervals.every((v,i)=>v===tones[i]);
+  });
+  const chord=q ? name.rootNames(M.song)[root%12]+' '+name.qualityName(q) :
+    pitches.length===2 && tones[1]===12 ? 'Octave' :
+    pitches.length===1 ? 'Top of range' : A.readNotes(pitches.map(n=>({n,s:0,l:1})),M.song)[0];
+  return chord+'   '+pitches.map(n=>M.noteName(n)).join(' ');
 }
 C.defs('notes', [
   { id: 'roll.draw', args: {}, label: 'DRAW', short: 'DRAW', icon: 'pencil', keys: ['d'], shadows: ['keys.note'], on: () => U.roll.tool === 0, tip: 'Draw notes. Click a note to remove it', gen: () => ({}), run: () => { U.roll.tool = 0; } },
@@ -328,7 +360,7 @@ C.defs('notes', [
       else U.roll.fold=a.value;
     } },
   { id: 'roll.chord', args: { value: 'int' }, label: 'DRAW CHORDS', short: 'DRAW', icon:(c,a)=>drawChoices[a.value ?? drawMode(c)]?.icon || 'chord',
-    tip:(c,a)=>drawChoices[a.value ?? drawMode(c)]?.tip || 'Draw single notes or chords', opts:c=>c.mono ? drawChoices.slice(0,1) : drawChoices,
+    tip:(c,a)=>rollOptions(c)[a.value ?? drawMode(c)]?.tip || 'Draw single notes or chords', opts:rollOptions,
     get:drawMode, gen:(c,r)=>({value:c.mono?0:rnd(r,drawChoices.length)}),
     run:(c,a)=>{ if (drawChoices[a.value] && (!c.mono || !a.value)) { U.roll.chord=a.value; U.roll.tool=0; } } },
   { id: 'track.snap', args: {}, label: 'SNAP TO SCALE', icon: 'scale', on: c => !!c.tr.snap, tip: 'Keep drawn notes in the scale', gen: () => ({}), run: c => [O.set(['tracks', c.t, 'snap'], c.tr.snap ? 0 : 1)] },
@@ -591,12 +623,31 @@ const boxMove = (d, mx, my) => { U.roll.band = [/** @type {number} */ (d.bx), /*
 /** @type {NotesParts['selDrag']} */
 const selDrag = (d, ds, dn) => { const pds = d.ds || 0, pdn = d.dn || 0; if (ds === pds && dn === pdn) return; C.exec('sel.move', { ds: ds - pds, dn: dn - pdn }, { merge: 'drag:' + d.t0 }); d.ds = ds; d.dn = dn; };
 // ======================================================================= the rows a roll shows
+// A section opened from Arrange can share its pattern with the scene
+// currently playing. Follow the section being edited, even during playback.
+function rollProgression() {
+  const s=M.song, cell=U.roll.editCell;
+  const edit=cell?.t===U.track && cell.p===A.patternIndex(U.track) && E.sceneOf(s,cell.k);
+  const scene=edit && edit.pats[U.track]===cell?.p ? edit : s.scenes[s.curScene ?? 0];
+  return A.progOfScene(s,scene);
+}
+/** @type {NotesParts['chordRows']} */
+function chordRows(chords=rollProgression()?.chords || []) {
+  const s=M.song, rows=new Set(/** @type {number[]} */ ([]));
+  for (const ch of chords) {
+    const pcs=M.chordPcs(ch,s.key,s.scale);
+    if (!pcs) continue;
+    for (const offset of pcs.tones) rows.add((pcs.root+offset)%12);
+    rows.add(pcs.bass);
+  }
+  return rows;
+}
 /** @type {NotesParts['rowsOf']} */
 function rowsOf(p,f=foldMode(),high=96) {
   if (!f) return null;
   const set=new Set(p.notes.map(n=>n.n));
   if (f!==3) {
-    const pcs=f===2 ? new Set(A.chords().flatMap(ch=>ch.notes)) : null;
+    const pcs=f===2 ? chordRows() : null;
     for (let n=24;n<=high;n++)
       if (pcs?.size ? pcs.has(n%12) : M.inScale(n,KS(M.song))) set.add(n);
   }
@@ -655,5 +706,5 @@ A.readNotes = (notes,s) => {
 };
 // what the page's drawing reads
 /** @type {NotesParts} */
-A.notesParts = { BLACK, audition, rnd, selKey, sel, SHAPES, shapedAt, heldVals, ZX, ROWH, mangleDsts, dstLabel, laneName, onOp, ML, opOk, mlist, mmax, mmode, mselGet, mselSet, at0, ghostNotes, subsOf, subK, LETTER, subName, SUB_TIP, playingVar, topOf, GRIP, subWant, subGesture, grooveItems, boxStart, boxMove, selDrag, drawPitches, rowsOf, scrollRoll };
+A.notesParts = { BLACK, audition, rnd, selKey, sel, SHAPES, shapedAt, heldVals, ZX, ROWH, mangleDsts, dstLabel, laneName, onOp, ML, opOk, mlist, mmax, mmode, mselGet, mselSet, at0, ghostNotes, subsOf, subK, LETTER, subName, SUB_TIP, playingVar, topOf, GRIP, subWant, subGesture, grooveItems, boxStart, boxMove, selDrag, drawPitches, drawHint, rollProgression, chordRows, rowsOf, scrollRoll };
 })();

@@ -26,6 +26,7 @@ interface S88ScreenApi {
   /** a tutorial's step in the status bar's place (v-help.js): true when it drew */
   startStudy(key: string): void;
   studyStrip():void;
+  rollHint(x:number,y:number,w:number,h:number,mx:number,my:number,pitches:number[]):void;
   studyTarget(x:number,y:number,w:number,h:number,first:boolean):void;
   tutorialPointer(x:number,y:number,size:number):void;
   tutorialGrid?:{x:number;step:number;row?:(pitch:number)=>number;height?:number};

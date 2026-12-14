@@ -22,7 +22,7 @@ All five SPL tutorials now run on both displays. [Rock](../ui/spl/tutorials/rock
 - [ ] Continue the icon review across the remaining families, including the note tools, mixer, effects and video tools. Check every size on its actual button, selected, disabled and playing. Keep the glossary and artwork in sync.
 - [ ] Review each screen at playing size. Make the score and picture easy to read, keep controls consistent and remove ambiguous labels. Check both displays, keyboard, pointer and touch.
 
-[Roll artwork](../tools/icons/src/zh-roll.mjs) shows the spacing of the seven drawing choices and four row filters. Both displays use the same commands. [Pointer](../tests/ui/tests.js) and [touch](../tests/ui/lores.js) checks cover preview, length and Undo.
+[Roll artwork](../tools/icons/src/zh-roll.mjs) shows the spacing of the seven drawing choices and four row filters. Both displays preview the chord name and pitches. The picker lists playable roots for pentatonic and blues scales. CHORD follows the section being edited, including its bass notes. [Pointer](../tests/ui/tests.js) and [touch](../tests/ui/lores.js) checks cover preview, length and Undo.
 
 [Mixer artwork](../tools/icons/src/z-effects.mjs) covers all effect choices at 12, 16 and 24 pixels. An empty socket marks OFF. Bypassed inserts keep their own switch symbol. [Icon checks](../tests/ui/kernel.js) compare the rendered drawings at each size.
 

@@ -1814,6 +1814,47 @@ module.exports = (H, assert) => {
       V.undo(); V.undo(); V.undo(); assert.strictEqual(list().length,n);
     } finally { K.menu=null; V.setSong(before); Object.assign(U.chords,old); }
   };
+  T['chords: roll shapes fit every scale without changing the chosen root'] = () => {
+    const H=window.S88Chords;
+    for (const scale of M.SCALE_NAMES) for (let key=0;key<12;key++) {
+      const song={key,scale}, steps=M.SCALES[scale];
+      const triads=H.scaleTriads(song);
+      for (const degree of steps) {
+        const root=48+key+degree;
+        for (const shape of ['TRIAD','SEVENTH','SUS','OPEN']) {
+          const pitches=H.rollPitches(root,song,shape);
+          if (steps.length===7) assert.deepStrictEqual(pitches,M.chordOf(root,song,shape));
+          else if (shape==='TRIAD' || shape==='OPEN')
+            assert.strictEqual(!!pitches.length,triads.some(ch=>H.rootPc(ch,song)===root%12));
+          if (!pitches.length) continue;
+          assert.strictEqual(pitches.length,shape==='SEVENTH'?4:3);
+          assert.strictEqual(pitches[0],root);
+          assert(pitches.every((n,i)=>M.inScale(n,song) && (!i || n>pitches[i-1])),JSON.stringify({song,root,shape,pitches}));
+          if (shape==='OPEN') assert(pitches[2]-root>12);
+        }
+      }
+    }
+  };
+  T['chords: Fold follows the edited section and includes a separate bass note'] = async () => {
+    const saved=V.clone(M.song), track=U.track, roll={...U.roll}, at=U.arrange.at;
+    const parts=window.S88App.notesParts;
+    try {
+      await C.exec('song.init',{}, {confirmed:true});
+      const t=M.song.tracks.findIndex(t=>t.mode===0);
+      const s=V.clone(M.song), first=s.scenes[0];
+      s.progs=[{id:'one',chords:[{root:'C',q:'MAJ',beats:4}]},
+        {id:'two',chords:[{root:'D',q:'MIN',bass:'B',beats:4}]}];
+      first.prog='one'; first.pats[t]=0; s.curScene=0;
+      s.scenes.push({...first,id:'other',prog:'two'});
+      s.sections.push({...s.sections[0],scene:'other'});
+      V.setSong(s); V.selectTrack(t); U.roll.editCell=undefined;
+      assert.deepStrictEqual([...parts.chordRows()],[0,4,7]);
+      C.exec('cell.editNotes',{k:s.sections.length-1,t}); H.frames(2);
+      assert.deepStrictEqual([...parts.chordRows()],[2,5,9,11]);
+      assert.deepStrictEqual(parts.rowsOf({notes:[]},2).filter(n=>n>=60 && n<72),[71,69,65,62]);
+      assert(K.hits.some(h=>h.id.startsWith('roll.key') && h.tip.includes('Dm/B)')));
+    } finally { V.setSong(saved); V.selectTrack(track); Object.assign(U.roll,roll); U.arrange.at=at; }
+  };
   T['chords: scale triads agree with the keyboard in every key and scale'] = () => {
     const H=window.S88Chords;
     for (const scale of M.SCALE_NAMES) for (let key=0;key<12;key++) {

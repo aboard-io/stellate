@@ -286,6 +286,7 @@ function roll(r, wordT = false) { // (wordT: the WORDS view, spec 21.x: the note
   // the box being dragged out (SELECT, SUB)
   const dg = K.drag; if (dg && dg.h.id === 'lo.n.grid' && dg.box && dg.moved) { const bx0 = Math.min(dg.x0, dg.lx), by0 = Math.min(dg.y0, dg.ly); G.frame(bx0, by0, Math.abs(dg.lx - dg.x0), Math.abs(dg.ly - dg.y0), 'amber'); }
   if (V.rollOverlay) V.rollOverlay({ X: s => gx + (s - s0) * cw, Y: n => { const i = rows.indexOf(n); return i < 0 ? null : rowY(i); }, rh, sw: cw }); // (a course's other voice and marks: os/hires/course-card.js)
+  if (held && dg && !mono && U.roll.chord) V.rollHint(gx,gy,gw,gh,dg.lx,dg.ly,preview);
   G.unclip();
   // where the steps shown are in the pattern: a thin bar along the bottom (a picture; the arrows and a drag move it)
   if (pat.len > vs) { const tx = gx + Math.round(s0 / pat.len * gw), tw = Math.max(6, Math.round(Math.min(vs, pat.len - s0) / pat.len * gw));
@@ -331,6 +332,7 @@ function roll(r, wordT = false) { // (wordT: the WORDS view, spec 21.x: the note
       }
       const l = d.moved && b.s > a.s ? b.s - a.s + 1 : LENS[U.lo.len | 0];
       const pitches=drawAt(n);
+      if (!pitches.length) { Host.say(window.S88App.notesParts.drawHint(pitches)); return; }
       C.exec('note.add',{notes:pitches.map(n=>({s:a.s,n,l:Math.min(l,pat.len-a.s)})),mono});
       if (M.liveNoteOn) for (const pitch of pitches) { M.liveNoteOn(t,pitch,100); M.liveNoteOff(t,pitch); }
     } });

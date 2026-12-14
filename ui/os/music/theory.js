@@ -95,6 +95,9 @@ H.noteName=(n,s,spelling)=>{
 // A chord button must promise only pitches the selected scale contains.
 // Roman degrees in the engine use major for non-seven-note scales, so
 // look up the actual collection and keep the chosen root explicit.
+const triadTypes=['MAJ','MIN','DIM','AUG'];
+/** @param {number[]} scale @param {number} step @param {string} q */
+const fitsScale=(scale,step,q)=>(M.CHORD_TONES?.[q] || H.intervals(q)).every(n=>scale.includes((step+n)%12));
 H.scaleTriads = s => {
   const key=s.key??0, steps=M.SCALES?.[s.scale||'MAJOR'];
   if (!steps) return [];
@@ -102,13 +105,27 @@ H.scaleTriads = s => {
   return steps.flatMap((step,i)=>{
     const pc=(key+step)%12;
     const root=names[pc];
-    const fits=['MAJ','MIN','DIM','AUG'].filter(q=>
-      (M.CHORD_TONES?.[q] || H.intervals(q)).every(n=>steps.includes((step+n)%12)));
+    const fits=triadTypes.filter(q=>fitsScale(steps,step,q));
     if (steps.length!==7) return fits.map(q=>({root,q}));
     const preferred=H.diatonic(H.DEGREES[i],s);
     if (!fits.length) return [];
     return [{root,q:fits.includes(preferred)?preferred:fits[0]}];
   });
+};
+// A manual roll gesture has a fixed root. Only seven-note scales can
+// use the degree offsets in chordOf. For other collections test complete
+// shapes in the same order as the Chords palette. Never add a stray fifth.
+H.rollPitches=(root,s,kind)=>{
+  if (!M.SCALES || !M.chordOf) return [];
+  const scale=M.SCALES[s.scale], step=((root-s.key)%12+12)%12;
+  if (kind==='NOTE' || kind==='POWER' || kind==='OCTAVE') return M.chordOf(root,s,kind);
+  if (!scale.includes(step)) return [];
+  if (scale.length===7) return M.chordOf(root,s,kind);
+  const types=kind==='SEVENTH'?['MAJ7','M7','7','M7B5']:kind==='SUS'?['SUS4']:triadTypes;
+  const q=types.find(q=>fitsScale(scale,step,q));
+  if (!q) return [];
+  const tones=M.CHORD_TONES?.[q] || H.intervals(q);
+  return (kind==='OPEN'?[0,tones[2],tones[1]+12]:tones).map(offset=>root+offset);
 };
 H.name = (ch, s) => { const r = ch.root ? ch.root : (ch.deg || 'I'), q = ch.q || 'MAJ'; const qs = /** @type {Record<string, string>} */ ({ MAJ: '', MIN: 'm', M7: 'm7', M7B5: 'm7b5', MAJ7: 'maj7', DIM: 'dim', AUG: '+', M6: 'm6', MIN9: 'm9', ADD9: 'add9' })[q]; return r + (qs != null ? qs : q.toLowerCase()) + (ch.inv ? ' /' + ch.inv : '') + (ch.bass ? '/' + ch.bass : ''); };
 // the notes of a chord (MIDI), near `near` (the middle of the last chord), voice-led: each tone the octave closest
