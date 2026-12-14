@@ -52,6 +52,8 @@ The [studio picker](IPHONE.md#switch-studios) reads SPL metadata for Acid and Pu
 
 [Chip readouts](../ui/spl/studios/README.md#set-a-knob-by-name) use the same range and curve in Script, Mix and the phone studios. [Graph checks](../tests/ui/studios.js) cover a changed range and a knob driven by a cable.
 
+[Group capture](../ui/spl/studios/README.md#set-capture-lengths-in-loss) arms empty decks with sends in a single engine command. [Clock checks](../tests/ui/looper.js) cover mixed beat and bar starts, independent durations and stale selections. The phone test reopens two recordings and captures three decks together while preserving a stopped take.
+
 [Two clocks](IPHONE.md#try-loss-studio) follows the actual loop positions in Loss and Looper. [Timing checks](../tests/ui/looper.js) cover reverse playback, late starts and every pair of capture lengths. The phone check follows a four-step and five-step pair to their shared start.
 
 [Capture lengths](../ui/spl/studios/README.md#set-capture-lengths-in-loss) in SPL use the same labels as Record. Tab completes duration names. The [editor checks](../tests/ui/spl.js) cover invalid lengths before a tempo change and Undo across two loops.

@@ -125,10 +125,14 @@ loss.length k=0 tracks=1 value="3 beats"
 loss.length k=1 tracks=1 value="1 bar"
 ```
 
-Open Loss. Loop 1 now takes three beats and loop 2 takes four. Choose
-a track send for each. If you start both on the same beat, count how many
-beats pass before the two beginnings meet again. Undo reverses both length
-settings together if you use it immediately after Run.
+Open Loss. Loop 1 now takes three beats and loop 2 takes four. Undo reverses
+both length settings together if you use it immediately after Run.
+
+Raise a send to each loop, then press **REC 1+2** or run `loss.capture`.
+The command records all empty track loops with a send. Existing takes
+and external inputs stay untouched. If every loop uses Beat they start
+on the next beat. Otherwise they wait for the next bar. Count how many
+beats pass before the two beginnings meet again.
 
 Type `"2 ba` and press Tab to finish `"2 bars"`. For an uneven loop try
 `"7 steps"`. One step is a sixteenth. Loss accepts 1 to 64 steps. The

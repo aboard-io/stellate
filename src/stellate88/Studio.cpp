@@ -1325,6 +1325,7 @@ std::string Studio::statusJson(bool withTape) const {
         o += ",\"lfoPhase\":"; num(l.lfoPhase);
         o += ",\"lfoValue\":"; num(l.lfoValue);
         o += ",\"copyPeak\":"; num(l.copyPeak);
+        if (l.armBar) o += ",\"armBar\":true";
         o += ",\"inputPeak\":"; num(l.inputPeak);
         o += ",\"peak\":"; num(l.peak);
         o += ",\"track\":"; num(l.track);

@@ -326,6 +326,14 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         return loopsJson();
     }
     if (cmd == "loop") return loopAct(I(0, -1), a[1].str("CYCLE"));
+    if (cmd == "loopCapture") {
+        const int mask = I(0);
+        if (mask <= 0 || mask >= (1 << numLoops) || !(mask & (mask - 1))) return false;
+        for (int k = 0; k < numLoops; ++k)
+            if ((mask & (1 << k)) && !loopBuffers(k)) return false;
+        command({ C::Loop, mask, LOOP_CAPTURE });
+        return true;
+    }
     if (cmd == "loopSet") { // (k, key, value): level 0..200 (%), fade 0..100 (%), track -1..15 (-1 the master)
         const int k = I(0, -1);
         const std::string key = a[1].str("");

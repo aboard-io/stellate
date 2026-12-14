@@ -155,16 +155,20 @@ window.studioReady=(async()=>{
     if (l.passFull) text('No space for more copies.');
     {
       const stopped=l.state==='STOP';
-      const transport=l.state==='EMPTY'?btn('capture','Capture',()=>{
-        if (!M.song.loss?.[k]?.on) return;
+      const capture=together=>{
+        if (together ? !A.lossGroup() : !M.song.loss?.[k]?.on) return;
         M.start();
         // An armed internal loop starts the engine at sample zero itself.
         if (!A.playing()) {
           M.transport.mode='SONG';
           M.flush(); M.call('locate',0);
         }
-        message=''; changed=true; C.exec('loop.rec',{k});
-      },null,!blend||!connected||!C.can('loop.rec',{k}),{icon:'rec',help:A.playing()?'Record the selected tracks into this loop':'Start playback and record '+length}):
+        message=''; changed=true;
+        if (together) C.exec('loss.capture');
+        else C.exec('loop.rec',{k});
+      };
+      const group=tab==='sends' && A.lossGroup();
+      const transport=l.state==='EMPTY'?btn('capture',group?'Capture '+(k+1):'Capture',()=>capture(false),null,!blend||!connected||!C.can('loop.rec',{k}),{icon:'rec',help:A.playing()?'Record the selected tracks into this loop':'Start playback and record '+length}):
         l.state==='ARMED'?command('returnStop','Cancel','loop.stop',{k},'stop'):
         stopped?command('returnPlay','Play loop','loop.play',{k},'play'):command('returnStop','Stop loop','loop.stop',{k},'stop');
       row([transport,
@@ -174,10 +178,12 @@ window.studioReady=(async()=>{
           changed=true;C.exec('loop.clear',{k:i});
         }},
           null,!C.can('loop.clear',{k}),{width:40,icon:'trash',tip:'Erase loop'})],32);
+      if (group && (group.mask & (1<<k))) row([btn('captureGroup','Capture '+group.names+' on '+group.grid,
+        ()=>capture(true),null,false,{icon:'rec',tip:group.tip,help:group.tip})],32);
     }
     if (tab==='sends') {
       const written=feeds.some(tr=>tr.patterns.some(p=>p.notes.length));
-      text(l.state==='ARMED'?'Waiting for the next '+(r.grid===4?'beat.':'bar.'):
+      text(l.state==='ARMED'?'Waiting for the next '+(!l.armBar && r.grid===4?'beat.':'bar.'):
         l.state==='REC'?'Recording '+length+'. Playback starts at the end of the red bar.':
         wave?.quiet?'No signal visible. Check the track and its send, then erase and capture again.':
         l.frames?'Open Machine to change the sound of each pass.':
@@ -202,7 +208,7 @@ window.studioReady=(async()=>{
         ()=>C.exec('loss.listen',{k,key}),!!r[key],false,{help:C.tipOf('loss.listen',{k,key})})));
     } else if (tab==='machine') {
       controls(A.lossPanels.machines);
-      text(l.state==='ARMED'?'Waiting for the next '+(r.grid===4?'beat.':'bar.'):
+      text(l.state==='ARMED'?'Waiting for the next '+(!l.armBar && r.grid===4?'beat.':'bar.'):
         l.state==='REC'?'Recording '+length+'. Playback follows automatically.':
         !l.frames?(!blend?'Raise a send in Tracks to choose what to record.':'Tap Capture to record '+length+'.'):
         l.state==='STOP'?'Press Play loop to hear this recording.':

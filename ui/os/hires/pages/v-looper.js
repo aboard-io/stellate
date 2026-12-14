@@ -95,7 +95,9 @@ function studio(b) {
   });
   text('inputs',foot+10,'INPUT / STATE');
   text('clock',foot+34,'START / LENGTH');
-  text('loop',foot+59,'CAPTURE');
+  const group=A.lossGroup();
+  if (group) K.button('loss.capture',x,foot+49,label-6,20,{cmd:'loss.capture',label:'REC '+group.names,col:'rec',font:'small'});
+  else text('loop',foot+59,'CAPTURE');
   text('position',foot+130,'LOOP POSITION');
   text('generation',foot+149,'GENERATION');
   text('medium',foot+171,'MACHINE');

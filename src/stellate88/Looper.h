@@ -23,6 +23,7 @@ constexpr double loopSecs = 30; // the longest loop, in seconds at the engine's 
 enum LoopState { LP_EMPTY, LP_ARMED, LP_REC, LP_PLAY, LP_DUB, LP_STOP };
 // what a loop is told. CYCLE is the footswitch: REC, then PLAY, then OVERDUB and PLAY in turn (STOP: PLAY)
 enum LoopAct { LA_REC, LA_PLAY, LA_DUB, LA_STOP, LA_CYCLE, LA_UNDO, LA_REDO, LA_CLEAR, LA_HALF, LA_DOUBLE, LA_REVERSE, LA_ORIGINAL, LA_REPHASE, LA_STOP_LOSS, LA_COUNT };
+constexpr int LA_ARM_BAR = LA_COUNT; // internal group punch, never a single-loop command
 extern const char* const LOOP_ACT_NAMES[LA_COUNT]; // "REC" .. "STOP_LOSS"
 extern const char* const LOOP_STATE_NAMES[6];      // "EMPTY" .. "STOP"
 int loopActIndex(const char* name);
@@ -39,6 +40,7 @@ struct LoopStatus {
     float pos = 0;                   // where it plays, 0..1
     float level = 1, fade = 1, peak = 0;
     int track = -1;                  // the track it plays through (-1: the master)
+    bool armBar = false;
     bool rev = false, canUndo = false, canRedo = false, ready = false; // ready: its buffers are there
     int layers = 0;                  // the layers UNDO can take off now
     double at = 0;                   // where its frame 0 falls, round its length (sixteenths): saved with it
@@ -67,7 +69,7 @@ public:
         float inputPeak = 0;
         LossMemory memory;
         int captureSteps = 0;
-        bool internal = false;
+        bool internal = false, armBar = false;
         float pos = 0;
         int16_t* buf = nullptr;  // stereo, interleaved
         int16_t* undo = nullptr; // what each frame the layer touched held before it

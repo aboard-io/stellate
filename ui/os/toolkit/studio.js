@@ -407,7 +407,7 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
         G.fill(left+i,mid-hi,1,1+hi-lo,i<played?'amber':'g12');
       }
     } else if (played) G.fill(left,mid-4,played,8,recording?'rec':'amber');
-    else K.elide('deck.ruler',left+6,mid,width-12,loop.state==='ARMED'?'Waiting for '+(route.grid===4?'beat':'bar'):
+    else K.elide('deck.ruler',left+6,mid,width-12,loop.state==='ARMED'?'Waiting for '+(!loop.armBar && route.grid===4?'beat':'bar'):
       loop.frames?'Original waveform':(steps===1?'1 sixteenth':steps+' sixteenths')+'  /  '+(route.grid===4?'Start on beat':'Start on bar'),'white','small');
     if (loop.frames) G.fill(left+Math.min(width-1,played),mid-12,1,24,'white');
     y+=h+4;

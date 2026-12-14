@@ -9,7 +9,7 @@ const COL = { EMPTY: 'g5', ARMED: 'amber', REC: 'rec', DUB: 'rec', PLAY: 'select
 const B = (/** @type {string} */ cmd, /** @type {CommandArgs} */ args, /** @type {string} */ label, /** @type {string} */ icon, /** @type {Partial<ButtonOpts>} */ o = {}) => ({ btn: Object.assign({ cmd, args, label, icon }, o) });
 LO.add({ key: 'looper', name: 'LOOPER', icon: 'loop', tab: 'more', hi: 'looper', tip: 'Four loops from the input, locked to the bars',
   covers: ['loop.pick', 'loop.cycle', 'loop.rec', 'loop.play', 'loop.dub', 'loop.stop', 'loop.undo', 'loop.redo', 'loop.clear', 'loop.half', 'loop.double', 'loop.reverse',
-    'loss.set','loss.stopAll','loss.phase','loss.reset','loss.view','loss.send','loss.source','loss.grid','loss.listen','loss.length',
+    'loss.set','loss.capture','loss.stopAll','loss.phase','loss.reset','loss.view','loss.send','loss.source','loss.grid','loss.listen','loss.length',
     'loop.length', 'loop.level', 'loop.fade', 'loop.track', 'loop.cc', 'loop.learn', 'loop.bar', 'loop.keep', 'loop.monitor', 'loop.trim'],
   draw(r, p) {
     const b = LO.header(r, p,window.S88State.U.looper.loss?{title:'LOSS STUDIO'}:{}), k = M.looper.sel | 0, l = A.loopOf(k), a = { k };
@@ -26,6 +26,7 @@ LO.add({ key: 'looper', name: 'LOOPER', icon: 'loop', tab: 'more', hi: 'looper',
         const args={k,key:item.key}, label=item.label.toUpperCase();
         return item.widget==='bar'?{bar:'loss.set',args,label,o:A.lossOption(k,item)}:{pick:'loss.set',args,label};
       };
+      const group=A.lossGroup();
       /** @type {LoRows} */
       const studio=[
         {row:[tab,B('loss.stopAll',{},'STOP ALL','stop',{col:'rec'}),B('loss.source',a,route?.on?'TRACKS':'EXTERNAL','',{icon:null,col:'amber'})]},
@@ -33,6 +34,7 @@ LO.add({ key: 'looper', name: 'LOOPER', icon: 'loop', tab: 'more', hi: 'looper',
         timing,
         {head:'LOOP '+(k+1)+'   '+A.loopWord(l)+'   '+A.loopLen(l)},
         {row:[B('loop.rec',a,'REC','rec'),B('loop.play',a,'PLAY','play'),B('loop.dub',a,'DUB','plus'),B('loop.stop',a,'STOP','stop')]},
+        group && {row:[B('loss.capture',{},'REC '+group.names+' ON '+group.grid.toUpperCase(),'rec',{col:'rec'})]},
         {row:[B('loss.grid',a,route?.grid===4?'BEAT':'BAR','',{icon:null}),{num:route?.on?'loss.length':'loop.length',args:a,label:'LENGTH',o:{fmt:A.durationName}}]},
         {row:['monitor','solo','bypass'].map((key,i)=>B('loss.listen',{k,key},['INPUT','SOLO','BYPASS'][i],'',{icon:null,col:'amber'}))},
         {num:'loop.level',args:a,label:'RETURN',o:{min:0,max:200}},

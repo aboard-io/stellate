@@ -69,7 +69,7 @@ private:
 // plays through (c, -1 the master), the loop the footswitch works (a), the footswitch's MIDI CC (c, -1 none), LEARN it,
 // MONITOR (c), a loop saved with the song back (pcm: cap frames at the engine's rate; x its steps, u its version, d bit 0
 // stopped; its place in Command::buf[0], as a float: sixteenths round its length)
-enum { LOOP_BUFFERS = 100, LOOP_LEVEL, LOOP_FADE, LOOP_TRACK, LOOP_SELECT, LOOP_CC, LOOP_LEARN, LOOP_MONITOR, LOOP_LOAD };
+enum { LOOP_BUFFERS = 100, LOOP_LEVEL, LOOP_FADE, LOOP_TRACK, LOOP_SELECT, LOOP_CC, LOOP_LEARN, LOOP_MONITOR, LOOP_LOAD, LOOP_CAPTURE };
 
 struct Command {
     enum Type : uint8_t {

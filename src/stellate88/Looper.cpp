@@ -123,12 +123,14 @@ bool Looper::act(int k, int a, bool playing, bool canFree, double sr, bool inter
     if (a == LA_CYCLE) a = l.state == LP_EMPTY || l.state == LP_ARMED ? LA_REC : l.state == LP_PLAY ? LA_DUB : LA_PLAY;
     const bool has = l.len > 0 && (l.state == LP_PLAY || l.state == LP_DUB || l.state == LP_STOP);
     switch (a) {
+    case LA_ARM_BAR:
     case LA_REC:
         if (l.buf == nullptr) return false;
         if (l.state == LP_EMPTY) {
             l.pend = -1; l.oneBar = false; l.captureSteps = 0; l.job = -1; l.rev = false; l.len = 0; l.waitStart = false;
             resetUndo(l, false);
             l.internal = internal;
+            l.armBar = a == LA_ARM_BAR;
             // Latch the requested input duration on arm. Zero leaves the footswitch in charge.
             if (!internal) l.captureSteps = std::clamp(inputSteps, 0, 64);
             if (!internal && !l.captureSteps && canFree && !hasContent()) { l.state = LP_REC; l.free = true; return false; } // (its length sets the tempo)
@@ -301,7 +303,7 @@ void Looper::process(const Ctx& c, const float* inL, const float* inR, float* co
         const float* left = bus.active ? bus.left : inL;
         const float* right = bus.active ? bus.right : inR;
         const double late = bus.active ? 0 : c.late16;
-        const double grid = bus.active ? bus.grid : 16;
+        const double grid = bus.active && !(l.state == LP_ARMED && l.armBar) ? bus.grid : 16;
         const double edgeAt = std::ceil(c.p0 / grid - 1e-9) * grid;
         // First frame on or past the line. The punch-out may be in this same block.
         const auto frame = [&](double at) {
@@ -435,6 +437,7 @@ void Looper::status(LoopStatus* out) const {
         s.copyRevision = l.memory.revision;
         s.generation = l.memory.generation; s.copyPeak = l.memory.peak;
         s.inputPeak = l.inputPeak;
+        s.armBar = l.state == LP_ARMED && l.armBar;
         s.frames = l.len; s.steps = l.state == LP_EMPTY ? 0 : l.steps;
         s.pos = l.pos; s.level = l.level; s.fade = l.fade; s.peak = l.peak; s.track = l.track;
         s.rev = l.rev; s.canUndo = l.canUndo && l.job < 0; s.canRedo = l.canRedo && l.job < 0; s.ready = l.buf != nullptr;

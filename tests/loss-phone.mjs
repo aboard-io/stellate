@@ -58,6 +58,8 @@ try {
     await p.waitForFunction(i=>S88.song.loss[i].length===4+i,i,{timeout:2500});
   }
   assert.deepEqual(await p.evaluate(()=>S88.song.tracks[0].lossSends),[50,50,50,50]);
+  assert.deepEqual(await p.evaluate(()=>S88App.lossGroup().names),'1+2+3+4');
+  assert.equal(await p.evaluate(()=>S88App.lossGroup().grid),'beat');
   await shot('tracks');
   await tap('machine');await tap('set-medium');await tap('set-medium1');
   assert.equal(await p.locator('#set-speed').getAttribute('role'),'slider');
@@ -130,6 +132,12 @@ try {
   assert.equal(await q.evaluate(()=>S88.song.loss[0].speed),1500);
   await q.locator('#clear').tap();await q.locator('#confirm').tap();
   await q.waitForFunction(()=>!S88.song.loss[0].solo&&!S88App.loopOf(0).frames,null,{timeout:3000});
+  await q.locator('#deck2').tap();
+  await q.locator('#captureGroup').tap();
+  await q.waitForFunction(()=>[0,2,3].every(i=>S88App.loopOf(i).state==='PLAY'),null,{timeout:5000});
+  assert.deepEqual(await q.evaluate(()=>S88.looper.loops.map(l=>l.steps)),[4,5,6,7]);
+  assert.equal(await q.evaluate(()=>S88App.loopOf(1).state),'STOP');
+  assert.deepEqual(await q.evaluate(()=>[0,2,3].map(i=>S88App.loopOf(i).at)),[0,0,0]);
   assert.deepEqual(errors,[]);
   console.log('Four Loss routes, beat capture, tape, LFO, saved generations, new page and isolated Acid draft passed');
 } finally {await browser.close();}

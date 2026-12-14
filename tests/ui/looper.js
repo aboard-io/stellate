@@ -364,5 +364,51 @@ module.exports = (H, assert) => {
       H.eng('stop'); H.engAudio(.05,0); Doc.load(start); H.frames(2);
     }
   };
+  T['looper: group capture waits for the common grid and protects existing takes'] = async () => {
+    await H.ready;
+    const start=H.V.clone(M.song), input=M.audioInput;
+    try {
+      H.eng('stop'); H.engAudio(.04,0);
+      await C.exec('song.init',{}, {confirmed:true});
+      M.audioInput=()=>{throw Error('Group requested the microphone');};
+      H.page('looper'); U.looper.loss=true; H.frames(2);
+      await run('loss.send',{k:0,t:0,value:50});
+      assert(!C.can('loss.capture'));
+      await run('loss.send',{k:2,t:1,value:70});
+      await run('loss.grid',{k:0});
+      await run('loss.length',{k:0,value:12});
+      await run('loss.length',{k:2,value:16});
+      H.frames(2);
+      assert.equal(A.lossGroup().names,'1+3');
+      assert.equal(A.lossGroup().grid,'bar');
+      assert(H.hit('loss.capture')); lints('group capture');
+      C.exec('view.lores',{on:1}); C.exec('lo.tab',{tab:'more'}); C.exec('lo.card',{card:'looper'}); H.frames(2);
+      assert(K.hits.some(h=>h.cmd==='loss.capture'));
+      lints('group capture on touch'); C.exec('view.lores',{on:0});
+      H.eng('locate',[0]); H.eng('play'); H.engAudio(.14,0);
+      const result=await A.splRun('loss.capture');
+      assert(result.ok,result.error);
+      H.engAudio(.65,0);
+      const loops=()=>M.looper.loops;
+      assert.deepEqual(loops().map(l=>l.state),['ARMED','EMPTY','ARMED','EMPTY']);
+      assert(A.loopOf(0).armBar);
+      assert(!C.can('loss.capture'));
+      H.engAudio(1.5,0);
+      assert.equal(A.loopOf(0).state,'REC');
+      assert.equal(A.loopOf(0).frames,A.loopOf(2).frames);
+      H.engAudio(1.9,0);
+      assert.deepEqual(loops().map(l=>l.steps),[12,0,16,0]);
+      assert.equal(A.loopCycle().period,48);
+      assert.equal(M.song.loss[0].grid,4);
+      await run('loss.send',{k:1,t:0,value:50});
+      H.eng('loopCapture',[3]); H.engAudio(.08,0);
+      assert.equal(A.loopOf(1).state,'EMPTY','a stale group cannot record a subset');
+      assert.equal(A.loopOf(0).state,'PLAY');
+    } finally {
+      C.exec('view.lores',{on:0}); M.audioInput=input; U.looper.loss=false;
+      for (let k=0;k<4;k++) await run('loop.clear',{k});
+      H.eng('stop'); H.engAudio(.05,0); window.S88Doc.load(start); H.frames(2);
+    }
+  };
   return T;
 };

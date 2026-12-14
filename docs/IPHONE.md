@@ -90,6 +90,12 @@ bring the song you're editing. Opening the link directly starts in **Files**.
    playing, capture waits for the beat or bar you chose. Red shows how
    much you've recorded. The white line follows playback across the
    original waveform. Tall ticks mark beats and short ticks mark sixteenths.
+   To record two loops together, raise a send on each empty deck. Choose
+   a length for each, then tap **Capture 1+2**. The numbers tell you which
+   decks will record. The smaller **Capture 2** button records just loop 2.
+   When every deck uses **On beat**, they start on the next beat. If any
+   deck uses **On bar**, they wait for the next bar together.
+
    With two or more loops playing, watch the count under the waveform.
    Four lights count down the last beat. **Together** marks a shared start.
    Try three beats against one bar. The pattern repeats every three bars.

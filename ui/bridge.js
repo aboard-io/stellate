@@ -114,6 +114,7 @@
 //   audioInput(on) -> bool             (the browser's microphone into the worklet; the plugin's input is the host's)
 // THE LOOPER (docs/STELLATE88.md section 60): four loops on the transport, recorded from the input
 //   loop(k, act) -> bool   act: REC PLAY DUB STOP CYCLE (the footswitch) UNDO REDO CLEAR HALF DOUBLE REVERSE
+//   loopCapture(mask) -> arm the selected empty track loops together
 //   loopSnapshot() -> saved loop data or FULL when the current take exceeds storage
 //   loopSet(k, 'level' 0..200 | 'fade' 0..100 | 'track' -1..15, value)   loopSelect(k)   loopCc(cc, -1 none)   loopLearn(on)
 //   loopKeep(k, t, bar) -> the take's id (-1): the loop a take, a clip on AUDIO track t

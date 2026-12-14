@@ -83,6 +83,18 @@ A.loopProgress=k=>{
   const r=M.song.loss?.[k], steps=r?.on?r.length||16:r?.inputSteps;
   return l.state==='REC' && steps?Math.min(1,l.frames/(M.stepSamples()*steps)):l.pos;
 };
+// Only enabled sends to empty decks participate. A bar line is also a beat,
+// so mixed settings share that edge without changing either deck's grid.
+A.lossGroup=()=>{
+  const s=M.song;
+  const slots=M.looper.loops.flatMap((l,k)=>l.state==='EMPTY' && s.loss?.[k]?.on &&
+    s.tracks.some(t=>(t.lossSends?.[k]??0)>0)?[k]:[]);
+  if (slots.length<2) return null;
+  const names=slots.map(k=>k+1).join('+'), mask=slots.reduce((bits,k)=>bits|(1<<k),0);
+  const grid=slots.every(k=>s.loss?.[k]?.grid===4)?'beat':'bar';
+  const lengths=slots.map(k=>(k+1)+' / '+A.durationName(s.loss?.[k]?.length||16));
+  return {mask,names,grid,tip:'Capture together on the next '+grid+'. '+lengths.join(', ')};
+};
 // Combine wrap times from the same engine snapshot. A loop may have started
 // late or backwards. Lengths alone give the period but not the next meeting.
 A.loopCycle=(loops=M.looper.loops)=>{
@@ -160,6 +172,18 @@ C.defs('looper', [
       const o=control(a);
       if (!o?.values.includes(a.value)) return null;
       return [route(c.s,a.k,{[o.key]:a.value})];
+    }},
+  {id:'loss.capture',args:{},label:'CAPTURE TOGETHER',short:'TOGETHER',icon:'rec',
+    tip:()=>A.lossGroup()?.tip || 'Raise sends to at least two empty track loops',
+    when:()=>!!A.lossGroup(),whyNot:'Raise sends to at least two empty track loops',gen:()=>({}),
+    run:()=>{
+      const group=A.lossGroup();
+      if (!group) return null;
+      M.flush();
+      return M.call('loopCapture',group.mask).then(ok=>{
+        if (!ok) Host.say('Could not arm the loops together');
+        return null;
+      });
     }},
   {id:'loss.stopAll',args:{},label:'STOP ALL',icon:'stop',writes:['loss'],
     tip:'Stop all track loops now. Cancel unfinished captures and turn off Input and Solo',

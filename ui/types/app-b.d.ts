@@ -623,6 +623,7 @@ interface S88AppApi {
 }
 interface S88AppApi {
   /** THE LOOPER (os/app/looper.js, section 60): loop k as the engine says it */
+  lossGroup():{mask:number;names:string;grid:string;tip:string}|null;
   loopCycle(loops?:LoopState[]):{period:number;left:number|null;label:string}|null;
   loopProgress(k:number):number;
   loopOf(k: number): LoopState;

@@ -77,8 +77,9 @@
     {
       "name": "TWO CLOCKS",
       "where": "Loss Studio, above the sends",
-      "text": "Choose Bar on both loops. Record three beats on one and a bar on the other. Arm both before the next downbeat. Count the returns of the shorter loop. On its fourth return, both beginnings land together. Watch for Together after three bars. Try 15 steps against 16. How long does it take this time?",
+      "text": "Choose Bar on both loops. Record three beats on one and a bar on the other. Raise a send on each loop. Choose REC 1+2 to start both together. Count the returns of the shorter loop. On its fourth return, both beginnings land together. Watch for Together after three bars. Try 15 steps against 16. How long does it take this time?",
       "cmds": [
+        "loss.capture",
         "loss.grid",
         "loss.length"
       ]

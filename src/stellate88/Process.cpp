@@ -103,6 +103,25 @@ void Engine::runCommand(const Command& c) {
     case Command::SetMonitor: monitorMono = (c.a & 1) != 0; break;
     case Command::Loop: // ---- THE LOOPER (section 60)
         switch (c.b) {
+        case LOOP_CAPTURE: {
+            // Validate the complete selection against the current audio block.
+            // A stale display must never punch into a take or an external input.
+            if (!cur) break;
+            const auto& song = cur->song;
+            int ready = 0;
+            bool bar = false;
+            for (int k = 0; k < numLoops; ++k) {
+                const auto& l = looper.loop(k);
+                if (!(c.a & (1 << k)) || !song.loss[k].on || l.state != LP_EMPTY || !l.buf) continue;
+                bar |= song.loss[k].grid != 4;
+                for (int t = 0; t < song.nTracks; ++t)
+                    if (song.tracks[size_t(t)].lossSends[k] > 0) ready |= 1 << k;
+            }
+            if (ready != c.a) break;
+            for (int k = 0; k < numLoops; ++k)
+                if (ready & (1 << k)) loopAct(k, bar ? LA_ARM_BAR : LA_REC);
+            break;
+        }
         case LA_STOP_LOSS:
             // Stop the routed slots together, even if the display is a block behind.
             for (int k = 0; k < numLoops; ++k) loopAct(k, LA_STOP_LOSS);
