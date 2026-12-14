@@ -1,12 +1,14 @@
 // STELLATE 88 as an installable web app: a deployable copy of ui/ for a site of its own (GitHub Pages; see
 // docs/IPHONE.md and .github/workflows/pages.yml).
-//   node tools/build_pwa.mjs [outDir=build/pages]
+//   node tools/build_pwa.mjs [outDir=build/pages]   (S88_LANG=fr S88_STRINGS=strings.fr.json: in French, ui/spl/README.md)
 // Copies ui/ (but the icon sheet, a tool) and writes the service worker's list of files and its version into the
 // copy's sw.js: every file in the tree, and a hash of all their bytes, so each deployment that changes anything is a
 // new version the phones fetch whole. ui/ itself is not touched (its sw.js is the 'dev' one, network first).
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import os from 'node:os';
+import { execFileSync } from 'node:child_process';
 import { gzipSync } from 'node:zlib';
 import { Script } from 'node:vm';
 import { fileURLToPath } from 'node:url';
@@ -15,7 +17,13 @@ import { lite } from './minify_lite.mjs'; // (whole-line comments and indentatio
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const UI = path.join(ROOT, 'ui');
 const OUT = path.resolve(ROOT, process.argv[2] || 'build/pages');
-const SKIP = new Set(['sheet.html', 'sw.js']); // the icon sheet is a tool; sw.js is written below
+const SKIP = new Set(['sheet.html', 'sw.js', 'spl/strings.json']); // the icon sheet is a tool; sw.js is written below; the words are for translators
+// A translated deploy: S88_LANG=fr S88_STRINGS=strings.fr.json (the translator's {id: text} for ui/spl/strings.json).
+// tools/spl_strings.mjs --build writes the translated scripts and the catalog, pictures and voices made from them,
+// and the copy takes each of those in place of the English.
+const OVER = process.env.S88_STRINGS ? fs.mkdtempSync(path.join(os.tmpdir(), 's88-lang-')) : '';
+if (OVER) execFileSync(process.execPath, [path.join(ROOT, 'tools/spl_strings.mjs'), '--build', process.env.S88_LANG || 'xx', path.resolve(process.env.S88_STRINGS), OVER], { stdio: 'inherit' });
+const from = (/** @type {string} */ rel) => OVER && fs.existsSync(path.join(OVER, rel)) ? path.join(OVER, rel) : path.join(UI, rel);
 const NEEDED = ['index.html', 'manifest.webmanifest', 's88engine.wasm', 's88engine.js', 'worklet.js', 'web-backend.js', 'compute.js', 'samples.wav', 'tables.wav', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 const files = [];
@@ -36,7 +44,7 @@ let group = [];
 function flush() {
   if (!group.length) return;
   const name = 'dmaos-' + generated.size + '.js';
-  const read = (/** @type {string} */ file) => { const s = fs.readFileSync(path.join(UI,file),'utf8'); return process.env.FULL ? s : lite(s).code; };
+  const read = (/** @type {string} */ file) => { const s = fs.readFileSync(from(file),'utf8'); return process.env.FULL ? s : lite(s).code; };
   const source = group.map(file => '// ' + file + '\n' + read(file)).join('\n;\n');
   new Script(source, {filename:name}); // reject conflicting declarations before deployment
   generated.set(name, Buffer.from(source));
@@ -56,7 +64,7 @@ const studioFiles=JSON.parse(studioList[1].replaceAll("'", '"'));
 // Ship the loop player with the toolkit and theory it calls. A cached
 // shell can no longer combine a new player with an old chord API.
 const loop=fs.readFileSync(path.join(UI,'studios/loop.js'),'utf8');
-const studioCode=studioFiles.map(file=>fs.readFileSync(path.join(UI,file),'utf8')).join('\n;\n')+
+const studioCode=studioFiles.map(file=>fs.readFileSync(from(file),'utf8')).join('\n;\n')+
   '\n;window.S88StartLoop=()=>{\n'+loop+'\n};\n';
 new Script(studioCode,{filename:'studio.js'});
 generated.set('studio.js',Buffer.from(studioCode));
@@ -108,7 +116,7 @@ const hash = crypto.createHash('sha256');
 fs.rmSync(OUT, { recursive: true, force: true });
 let bytes = 0;
 for (const rel of files) {
-  const data = generated.get(rel) ?? fs.readFileSync(path.join(UI, rel));
+  const data = generated.get(rel) ?? fs.readFileSync(from(rel));
   hash.update(rel + '\0' + data.length + '\0'); hash.update(data); bytes += data.length;
   fs.mkdirSync(path.dirname(path.join(OUT, rel)), { recursive: true });
   fs.writeFileSync(path.join(OUT, rel), data);
@@ -130,4 +138,5 @@ new Script(out,{filename:'sw.js'});
 if (!out.includes(stamp) || !generated.get('model.js').includes(stamp) || !out.includes(version) || !out.includes('"index.html"')) { console.error('build_pwa: the markers in ui/sw.js were not found'); process.exit(1); }
 fs.writeFileSync(path.join(OUT, 'sw.js'), out);
 fs.writeFileSync(path.join(OUT, '.nojekyll'), ''); // GitHub Pages: serve the files as they are
+if (OVER) fs.rmSync(OVER, { recursive: true, force: true });
 console.log(`build_pwa: ${files.length + 2} files, ${(bytes / 1048576).toFixed(1)} MB, version ${version} -> ${path.relative(ROOT, OUT) || OUT}`);

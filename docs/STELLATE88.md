@@ -8224,7 +8224,8 @@ fields in its order, then those it lacks in the order given), a list place by pl
 default's), anything else what is given; a copy, the default left as it was. Each time round a loop is a
 scope: a `let` inside is made anew each time. Functions: min max floor ceil round abs sign sqrt pow exp log log2 sin
 cos tan atan2 clamp; len str num type upper lower trim slice join split keys has index push pop range list sort
-reverse sum copy fill; seed rand randint pick (a random source the same on every run, seeded 88 at the start and by
+reverse sum copy fill format (`format("Turn {knob} up", {knob: k})`: a sentence with its values in place, kept whole for
+translation, ui/spl/README.md); seed rand randint pick (a random source the same on every run, seeded 88 at the start and by
 `seed(n)`: a script makes the same song every time). A read of the song is a copy all the way down. Bounds (53.1): 50000000
 steps (5000000 a typed line), 5000 commands, a list or string of 65536, REPEAT 1048576, calls 256 deep, 32 libraries.
 

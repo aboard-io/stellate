@@ -1185,3 +1185,41 @@ folder down by family: `effects/filter/wah.spl`, `effects/delay/echo.spl`, `libr
 name is still its id wherever it is filed (`effects/wah`, `use "east"`), so names are unique across a kind's folders,
 and moving a file between folders changes nothing that uses it. Folder names are lowercase. `node tools/spl_catalog.mjs`
 checks this and writes where each one is.
+
+## Words, and their translations
+
+The words a script shows people are kept in one list, [strings.json](strings.json): each with an id (its hash), its
+placeholders and, where the screen holds only so much, a `max`. `npm run spl:index` writes it and `npm run spl:check`
+fails when it is stale. Scripts stay in English. On deploy a translator (an LLM, all of them at once) turns the list
+into a table, `{id: text}`, and `node tools/spl_strings.mjs --build LANG TABLE OUT` writes the translated scripts with
+the catalog, pictures and voices made from them, to lay over `ui/`; `S88_LANG=fr S88_STRINGS=strings.fr.json node
+tools/build_pwa.mjs` builds the web app with them. A translation longer than its `max`, or without a
+placeholder, is refused. `--pseudo OUT` makes every word longer and accented, to see what a translation would break.
+
+What counts as words is where a string stands, so write scripts to keep words and names apart:
+
+- **Words**: `say` and `fail`; the `@title`, `@about`, `@study`, `@focus`, `@gallery`, `@section` and `@module`
+  tags (and the comment lines under an `@module`); the first plain comment line of a panel or voice; a map's value
+  under a word key (`title:`, `about:`, `goal:`, `ask:`, `recap:`, `tip:`, `label:`, `hint:`, `text:`, `guide:`,
+  `listen:` ...); an argument to a function whose parameter has a word name (`card(text)`, `slider(label)`);
+  `label=` and `tip=` on a command; `let title = "..."`.
+- **Names**: everything else: modules, jacks and knobs (`"LADDER CV 1"`), commands, presets, songs, genres, keys
+  (`field("headline", ...)`) and lyrics. A lesson finds a jack by its name, so a name is never translated.
+- Put `{name}` in a sentence for a value, rather than joining strings: `say format("Turn {knob} up", {knob: k})`
+  translates as one sentence.
+  A sentence built from pieces with `+` is extracted piece by piece and reads badly in other languages.
+- A function that takes words should name that parameter as words do (`text`, `label`, `title`, `tip`, `hint`).
+
+## How a script starts
+
+```
+# @title East Coast
+# @icon studioEast
+# @about A big black cabinet modular. Patch oscillators through the ladder filter.
+use "room"
+```
+
+Tags first, one per line, then `use`. `@about` is a sentence or two in plain words, saying what to do and what to listen
+for. Comments below the header explain the code to the next person who edits it and are not translated. Songs, courses,
+lessons and mangles begin with a comment `NAME: what it is`, which is for readers of the file. What the screen shows
+comes from their `@study` tag or `lesson(...)`, `song.name` and `about`.

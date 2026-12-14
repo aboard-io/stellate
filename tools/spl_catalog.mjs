@@ -1,6 +1,6 @@
 // Build the synchronous menus for the browser, native hosts and headless tests.
 // Parse contributions with the app grammar. Indexing never runs a contributed program.
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { clipPanel } from './clip_panel.mjs';
@@ -8,7 +8,8 @@ import { loadG } from './icons/lib.mjs';
 import { createContext, runInContext } from 'node:vm';
 
 const ui = resolve(dirname(fileURLToPath(import.meta.url)), '../ui');
-const root = join(ui, 'spl'), out = join(ui, 'os/app/spl-catalog.js');
+// (S88_SPL and S88_SPL_CATALOG index another copy, a translated one: tools/spl_strings.mjs --apply)
+const root = process.env.S88_SPL ? resolve(process.env.S88_SPL) : join(ui, 'spl'), out = process.env.S88_SPL_CATALOG ? resolve(process.env.S88_SPL_CATALOG) : join(ui, 'os/app/spl-catalog.js');
 const read = file => readFileSync(file, 'utf8');
 const ctx = createContext({ window: {} });
 for (const mod of ['micro','micro-frame','micro-pix','micro-note','spl','spl-mangle','spl-bands','spl-effect']) {
@@ -435,5 +436,6 @@ if (process.argv.includes('--check')) {
   if (romText!==read(romFile)) { console.error('Wipe ROM is stale. Run npm run spl:index.'); process.exit(1); }
   if (pixelText!==read(pixelFile)) { console.error('Pixel factory is stale. Run npm run spl:index.'); process.exit(1); }
   if (text !== read(out)) { console.error('SPL catalog is stale. Run npm run spl:index and include ui/os/app/spl-catalog.js.'); process.exit(1); }
-} else { writeFileSync(paletteFile,paletteText); writeFileSync(out,text); writeFileSync(romFile,romText); writeFileSync(pixelFile,pixelText); }
+} else if (process.env.S88_SPL_CATALOG) { mkdirSync(dirname(out),{recursive:true}); writeFileSync(out,text); writeFileSync(join(dirname(out),'micro-pictures.js'),pixelText); } // (a translated copy: the screen's two, beside each other; the native ROMs keep the machine's own)
+else { writeFileSync(paletteFile,paletteText); writeFileSync(out,text); writeFileSync(romFile,romText); writeFileSync(pixelFile,pixelText); }
 console.log(programs.length + ' SPL files parsed, ' + panels.length + ' panels, ' + studies.length + ' lessons, ' + tutorials.length + ' tutorials.');
