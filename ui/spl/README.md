@@ -436,13 +436,17 @@ These inputs describe the whole track. If two notes overlap and you release the 
 
 ## Try an effect before using it
 
-In Design, **Loop** beside the piano repeats the test signal. **Sweep** moves a buzz from 40 Hz to 10 kHz and back. Play a piano key to hold a pitch, or to strike a string at that pitch. Compare **Dry** and **Effect** while turning a knob. Escape stops the loop. On a live insert, choose **Test** first and **Live** to return. **Hide** folds the microcode table.
+In Design, **Loop** beside the piano repeats the test signal. **Sweep** moves a sine wave from 40 Hz to 10 kHz and back. Watch the frequency in place of **Buzz** or **Hit**. Click it to return to the original signal. Play a piano key to hold a pitch, or to strike a string at that pitch. Compare **Dry** and **Effect** while turning a knob. Escape stops the loop. On a live insert, choose **Test** first and **Live** to return. **Hide** folds the microcode table.
 
 Copy the address to share a factory effect, for example [Stiff String](https://3.stellate.app/?boot=off#design/effects/stiff-string). The link opens a copy in Design if the song has none. Script addresses use `#design/script/folder/file` for programs in the shipped catalog. They open the original text without running the script. Open a link in a new tab to keep another draft in view. It carries no edits or song data. The browser tab title shows the build.
 
 Open **ZDF Ladder** in **Design → Music Effect → Factory**. Compare **Dry** and **Effect**. Drag **Cutoff** left and watch the sharp corners round off in the lower trace. Switch **Buzz** to **Hit** and raise **Resonance** to hear the filter ring. The knobs update the SPL defaults in your draft. **Apply** keeps them and **Revert** restores the saved design. Once the effect is in the mix, its live knobs control the selected insert.
 
 ## Follow an effect into the DSP
+
+Open [ZDF Ladder](https://3.stellate.app/?boot=off#design/effects/zdf-ladder) and choose **Loop**. Raise **Drive**. What happens to the sharp corners of the buzz? Hover over the slider. Blue marks the starting value and yellow marks the lines that read it.
+
+Click the number beside **Drive**. The first line softens the peaks. Click again to see how the effect turns down the output as you add drive. A third click takes you to the starting value. The number always shows where the next click will go. Press Escape to leave the text field before playing a note with the computer keyboard.
 
 Run [Echo](effects/echo.spl) and open its SPL in **Design → Music Effect** on the large display. Put the cursor on the line beginning with `let secs`. The amber numbers in the **SPL** column show where the chip calculates the delay. Click a numbered step to return to its formula. Blank cells mark work the chip does automatically.
 

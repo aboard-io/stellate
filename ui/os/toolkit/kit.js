@@ -1140,7 +1140,7 @@ function codeLines(code, val, lines, sy, vis, ed, x, y, w, top, lh, gw, x0, cw, 
     const hy = top + r * lh, cy = hy + lh / 2, mk = marks[ln];
     if (mk) G.fill(x + gw + 1, hy, w - gw - 3, lh, mk === 'rec' ? 'mPh' : mk);
     else if (ln === caretLine) G.fill(x + gw + 1, hy, w - gw - 3, lh, 'g13');
-    if (first) { if (mk) G.fill(x + 2, hy, gw - 2, lh, mk); G.rtext(x + gw - 4, cy, String(ln), mk ? 'white' : ln === caretLine ? 'ink' : 'g7', f); }
+    if (first) { if (mk) G.fill(x + 2, hy, gw - 2, lh, mk); G.rtext(x + gw - 4, cy, String(ln), mk === 'rec' ? 'white' : mk || ln === caretLine ? 'ink' : 'g7', f); }
     // the selection under the letters
     if (a < b && b > L.s && a <= L.e) {
       const sa = Math.max(a, L.s), sb = Math.min(b, L.e), xa = x0 + TX.xOf(val, L, sa, cw), xb = x0 + TX.xOf(val, L, sb, cw) + (b > L.e && L.e < val.length ? 4 : 0);

@@ -82,7 +82,7 @@ function draw(r) {
   const height = c.h - 6;
   draft = null;
   trace = null;
-  effectSource = '';
+  effectField = null;
   patch(p, mx, c.y, mw, height - (preview ? 100 : 0));
   if (besideRack) instrumentPreview(c.x + 6, c.y + height - 117, LEFT - 10, voice);
   else if (preview && routed) routedPreview(active,mx,c.y+height-94,mw);
@@ -94,8 +94,9 @@ function draw(r) {
     if (toggle) K.button('dz.listen',sx+sw-62,c.y,62,18,{cmd:'design.listen',label:standalone?'LIVE':'TEST',icon:null,primary:true});
   }
   // Only line links require matching instructions from a saved program.
-  if (p && effectSource && standalone) {
-    const d=A.designPreview(p,effectSource);
+  const source=/** @type {SplField|null} */ (effectField);
+  if (p && source && standalone) {
+    const d=A.designPreview(p,source.src);
     if (d) return designEffect(d,trace?.prog || d.read.prog,!!draft,sx,c.y+dy,sw,height-dy);
   }
   if (p && draft) draftSide(p, draft, sx, c.y + dy, sw, height - dy, active);
@@ -718,8 +719,11 @@ V.testInputs=d=>{
 };
 V.sideButton=d=>({cmd:previewCommand(d),args:{side:!d.side},label:d.side?'B HIT':'B OFF',on:!!d.side,icon:null,
   tip:d.side?'Disconnect the test hit from Input B':'Send one hit to Input B half a second into the preview'});
-V.signalButton=d=>({cmd:previewCommand(d),args:{hit:!d.hit},label:d.hit?'HIT':'BUZZ',icon:'right',
-  tip:d.hit?'Try a steady buzz to hear changes in tone or level':'Try a short hit to hear echoes and resonance'});
+V.signalButton=d=>A.testSound.sweep && A.testSound.draft===d ?
+  {cmd:'design.signal',args:{sweep:false},label:A.testSound.sweepHz+' Hz',icon:null,font:'small',
+    tip:'Stop the sine sweep and return to the '+(d.hit?'hit':'buzz')+'.'} :
+  {cmd:previewCommand(d),args:{hit:!d.hit},label:d.hit?'HIT':'BUZZ',icon:'right',
+  tip:d.hit?'Try a steady buzz to hear changes in tone or level':'Try a short hit to hear echoes and resonance'};
 /** @template T
  * @param {string} id @param {{scroll?:number}} d @param {Rect} r @param {T[]} rows
  * @param {(row:T,y:number,w:number)=>void} draw */
@@ -738,13 +742,39 @@ function scrollControls(id,d,r,rows,draw) {
 /**
  * @param {'voice'|'effect'|'design'} kind @param {VoiceDraft|EffectDraft} d @param {Rect} r
  * @param {(string|{k:number,control:FaceControl,value:number,def?:number})[]} rows
+ * @param {SplField|null} [field]
  */
-function audioControls(kind,d,r,rows) {
+function audioControls(kind,d,r,rows,field=null) {
   const id='sp.'+kind;
+  const source=field && 'read' in d && field.src===d.src ? field.src.split('\n') : null;
+  const caret=source && field && K.edit?.id===(kind==='design'?'dz.text':'sp.src') ?
+    field.src.slice(0,K.edit.caret).split('\n').length : 0;
+  if (source && 'read' in d && d.controlLine!==caret) {
+    d.controlLine=caret;
+    const visible=Math.max(1,Math.floor(r.h/22));
+    const i=rows.findIndex(o=>typeof o!=='string' &&
+      (d.read.knobLines[o.k]===caret || d.read.knobUses[o.k].includes(caret)));
+    if (i>=0 && (i<d.scroll || i>=d.scroll+visible)) d.scroll=Math.max(0,i-1);
+  }
   return scrollControls(id,d,r,rows,(o,y,w)=>{
     if (typeof o==='string') G.text(r.x,y+10,o,'g4','small');
-    else V.draftControl(id+'.'+o.k,{x:r.x,y,w,h:20},o.control,o.k,o.value,o.def??(o.k?50:0),
-      kind==='voice'?'spl.voice':kind==='design'?'design.preview':'spl.effect');
+    else {
+      const key=id+'.'+o.k;
+      let inset=0;
+      if (field && source && 'read' in d) {
+        const read=d.read;
+        const lines=[...read.knobUses[o.k],read.knobLines[o.k]];
+        const at=lines.indexOf(caret), next=lines[(at+1)%lines.length];
+        const declaration=next===read.knobLines[o.k];
+        const tip='Find '+read.knobs[o.k]+(declaration?' default':'')+' on SPL line '+next+
+          '   '+source[next-1]?.trim()+(lines.length>1?'   ·   Click again for the next line.':'');
+        inset=next>=1000?34:28;
+        K.button(key+'.line',r.x,y,inset-3,20,{cmd:'view.scroll',icon:null,label:String(next),font:'small',
+          flat:true,face:at>=0?'mYh':'paper2',inkOff:at>=0?'ink':'select',keepEdit:true,tip,click:()=>field.goToLine(next)});
+      }
+      V.draftControl(key,{x:r.x+inset,y,w:w-inset,h:20},o.control,o.k,o.value,o.def??(o.k?50:0),
+        kind==='voice'?'spl.voice':kind==='design'?'design.preview':'spl.effect');
+    }
   });
 }
 // Test the source on a private chip until Apply. The rack and track
@@ -755,11 +785,11 @@ function designEffect(d,p,edited,x,y,w,h) {
   A.testSound.draft=d;
   const inputs=V.testInputs(d);
   const rows=V.effectSettings(d).flatMap(o=>o.heading?[o.heading,o]:[o]);
-  const count=Math.max(1,Math.min(rows.length,Math.floor((h-286)/22)-inputs.length));
   const height=h-(U.design.foldCode?28:116);
+  const count=Math.max(1,Math.min(rows.length,Math.floor((height-174)/22)-inputs.length));
   const scope=80+Math.max(0,height-174-22*(count+inputs.length));
-  const r=K.panel(x,y,w,height,edited?'KNOBS   /   DRAFT':'KNOBS',{icon:'pMix'});
-  let top=audioControls('design',d,{x:r.x,y:r.y,w:r.w,h:count*22},rows);
+  const r=K.panel(x,y,w,height,edited?'SPL   KNOBS   /   DRAFT':'SPL   KNOBS',{});
+  let top=audioControls('design',d,{x:r.x,y:r.y,w:r.w,h:count*22},rows,effectField);
   for (const row of inputs) {
     K.slider('dz.test.'+row.key,r.x,top,r.w,20,{...row,lw:68,vw:40});
     top+=22;
@@ -772,7 +802,7 @@ function designEffect(d,p,edited,x,y,w,h) {
   const ids=dual?['signal','side','dry','wet']:['signal','dry','wet'];
   opts.forEach((o,i)=>K.button('dz.test.'+ids[i],buttons[i][0],top,buttons[i][1],22,
     {...o,icon:dual?null:o.icon,font:'small',primary:i===opts.length-1}));
-  const help=d.error || (A.testSound.loop?'Playing '+(A.testSound.sweep?'a frequency sweep':A.testSound.key!=null?M.noteName(A.testSound.key):d.hit?'repeated hits':'a buzz')+'. Turn a knob or play the keys below.':edited?'Apply saves the defaults. Revert restores the design.':'Play the keys below. Loop repeats the sound. Sweep tests low to high.');
+  const help=d.error || (A.testSound.loop?'Playing '+(A.testSound.sweep?'a sine sweep':A.testSound.key!=null?M.noteName(A.testSound.key):d.hit?'repeated hits':'a buzz')+'. Turn a knob or play the keys below.':edited?'Apply saves the defaults. Revert restores the design.':'Play the keys below. Loop repeats the sound. Sweep tests low to high.');
   G.wrap(help,r.w,'small').slice(0,3).forEach((line,i)=>G.text(r.x,top+32+i*10,line,d.error?'rec':'ink','small'));
   const cy=y+height+6;
   if (!U.design.foldCode) readPanel('dz.code',edited?'DRAFT MICROCODE':'MICROCODE','mMEMORY',p,
@@ -785,8 +815,8 @@ function foldCode(x,cy,w,cost) {
   K.button('dz.fold',U.design.foldCode?x:x+w-54,cy+2,U.design.foldCode?w:50,16,
     {cmd:'design.code',label:U.design.foldCode?'MICROCODE  '+cost+' CYCLES':'HIDE',icon:null,font:'small'});
 }
-/** @param {Rect} r @param {EffectDraft|null} d */
-function effectPanel(r,d) {
+/** @param {Rect} r @param {EffectDraft|null} d @param {SplField} field */
+function effectPanel(r,d,field) {
   A.testSound.draft=d;
   const x=r.x+4,w=r.w-8, bottom=r.y+r.h;
   let y=r.y+4;
@@ -813,7 +843,7 @@ function effectPanel(r,d) {
   K.label('sp.effect.regs',x,y,w,used+'/'+capacity+' REG','g4','small','right');
   y+=14;
   const rows=V.effectSettings(d).flatMap(o=>o.heading ? [o.heading,o] : [o]);
-  y=audioControls('effect',d,{x,y,w,h:bottom-y-26},rows);
+  y=audioControls('effect',d,{x,y,w,h:bottom-y-26},rows,field);
   const text=d.error || U.spl.err || V.effectTip(d);
   for (const line of G.wrap(text,w,'ui')) {
     if (y+36>bottom) break;
@@ -1010,7 +1040,7 @@ function scriptSide(x, y, w, h, field) {
     return;
   }
   const effect=A.effectPlan(U.spl.src);
-  if (effect) return effectPanel(K.panel(x,y,w,h,effect.face.title||effect.name,{icon:A.splIcon(U.spl.src)||'pMix'}),current?A.effectDraft():null);
+  if (effect) return effectPanel(K.panel(x,y,w,h,effect.face.title||effect.name,{icon:A.splIcon(U.spl.src)||'pMix'}),current?A.effectDraft():null,field);
   if (A.voiceScript(U.spl.src)) return voicePanel(K.panel(x,y,w,h,'VOICE',{icon:A.splIcon(U.spl.src)||'pSound'}),current?A.voiceDraft():null);
   const pixel=A.pixelPlan(U.spl.src);
   if (!current && (pixel || A.pictureScript(U.spl.src))) {
@@ -1324,7 +1354,7 @@ const shownText = { key: '', src: '' };
 /** @typedef {ReturnType<S88AppApi['designDraft']>} DraftFace */
 /** @type {DraftFace | null} */ let draft = null;
 /** @type {{prog:MicroProg, lines:number[], source:string[], active:number, jump:(line:number)=>void} | null} */ let trace = null;
-let effectSource = '';
+/** @type {SplField|null} */ let effectField=null;
 const follow = { line:0, scroll:{v:0}, /** @type {MicroProg | null} */ program:null };
 /** @type {{src:string, code:string, lines:number[]}} */
 const savedTrace = {src:'',code:'',lines:[]};
@@ -1382,7 +1412,7 @@ function asSpl(p, x, y, w, h) {
   draft = face;
   const cur = field.src, edited = cur !== shownText.src;
   if (p.spl && A.designTool() === 'MUSIC EFFECT') {
-    effectSource = cur;
+    effectField = field;
     let map = face?.trace;
     if (!edited) {
       if (savedTrace.src !== cur) {
@@ -1656,13 +1686,13 @@ function instructionTable(id, p, x, y, w, h) {
     const [op, ...args] = line.trim().replace(/^\d+\s+/, '').split(/ = |: /);
     return { address: String(i + 1).padStart(3, '0'), op, args, nested: false, sources: steps?.[i]?.sources || [] };
   }) : MC.instructionRows(p.wave || p);
-  const opX = 33, argX = steps ? 66 : formula ? 80 : 94, head = 16, rowH = 15;
+  const opX = 33, argX = steps ? 66 : formula ? 80 : 86, head = 16, rowH = formula?15:14;
   const scopeX = w - K.SB() - 36;
   const origin = trace?.prog === p ? trace : null;
   const room = (steps || origin ? scopeX : w - K.SB()) - argX - 6;
   if (h < head + rowH + 2 || room < 24) return;
   const rows = data.flatMap((item, index) => {
-    const operands = item.args.join(formula ? ' ' : ', ');
+    const operands = item.args.join(' ');
     const lines = operands ? G.wrap(operands, room, 'ui') : [''];
     const scope = steps?.[index]?.scope;
     const line = origin?.lines[index];
@@ -1702,7 +1732,7 @@ function instructionTable(id, p, x, y, w, h) {
       if (source || consumer) G.fill(rx, ry, opX - 8, rh, source ? 'amber' : 'play');
       if (!part) {
         if (line) {
-          if (line === origin?.active) G.fill(rx + scopeX - 3, ry, 30, rh, 'amber');
+          if (line === origin?.active) G.fill(rx + scopeX - 3, ry, 32, rh, 'amber');
           G.text(rx + scopeX, cy, String(line), line === origin?.active ? 'ink' : 'g5', 'ui');
         }
         const scope = steps?.[index]?.scope;
@@ -1710,7 +1740,7 @@ function instructionTable(id, p, x, y, w, h) {
         G.rtext(rx + opX - 10, cy, item.address, source || consumer ? 'ink' : 'g5', 'ui');
         G.text(rx + opX, cy, item.op, boundary ? 'ink' : 'select', G.tw(item.op, 'ui') <= argX - opX - 4 ? 'ui' : 'small');
       }
-      G.text(rx + argX, cy, text, 'ink', 'ui');
+      G.text(rx + argX, cy, text, 'ink', G.tw(text,'ui')<=room?'ui':'small');
     } });
 }
 /** lines to read in a panel, scrolled when they are more than it shows (wrapped to its width, never cut): a program's

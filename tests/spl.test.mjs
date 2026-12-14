@@ -853,6 +853,10 @@ end`);
     try { E.from('effect LENS\nknob X\n'+text+'\nend'); } catch(e) { error=e; }
     check(error?.line===at,'partial spectrum requires one view and a tuned control');
   }
+  const reads=E.from(['effect TRACE','knob GAIN','knob SPARE','control GAIN "Gain" linear 0 100 "%"',
+    '# GAIN is only mentioned here','for x in stereo','  x = x * scaled(GAIN)','end','left = left * GAIN * GAIN','end'].join('\n'));
+  check(JSON.stringify(reads.knobUses)==='[[7,9],[]]' && reads.knobLines.join(',')==='2,3',
+    'effect knob links deduplicate stereo and repeated reads, skipping labels and comments');
   const scoped=E.from('effect LENS\nscope 160 ms\nleft = left * 0.5\nend');
   check(scoped.face.scopeMs===160 && JSON.stringify(scoped.prog.code)===
     JSON.stringify(E.from('effect LENS\nleft = left * 0.5\nend').prog.code),'scope only affects the preview');

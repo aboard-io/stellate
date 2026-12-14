@@ -164,7 +164,7 @@ A.designPreview=(p,src)=>{
 const testRate=32000;
 let session=0;
 const test=/** @type {S88AppApi['testSound']} */ (A.testSound={
-  draft:null,voice:null,loop:false,sweep:false,dry:false,key:null,
+  draft:null,voice:null,loop:false,sweep:false,sweepHz:40,dry:false,key:null,
   stop(){session++; test.plot=undefined; test.loop=test.sweep=test.dry=false; test.key=null;}
 });
 // Audition the exact printed cycle without installing an operator. Remove
@@ -239,7 +239,10 @@ function startTest() {
     }
     for (let i=0;i<size;i++) {
       const hz=test.sweep?40*2**(8*(1-Math.abs(2*pos/(4*span)-1))):freq;
-      const tone=2*phase-1;
+      if (i===0 && test.sweep) test.sweepHz=Math.round(hz);
+      // A sine isolates a single frequency. A saw would fold its upper harmonics
+      // back through the passband and mask the filter's rejection.
+      const tone=test.sweep?Math.sin(2*Math.PI*phase):2*phase-1;
       const age=test.loop?pos%span:elapsed+i;
       input[i]=!hit?tone:key!=null && !target?tone*Math.exp(-age/660):d.dry[age]||0;
       phase=(phase+hz/testRate)%1;

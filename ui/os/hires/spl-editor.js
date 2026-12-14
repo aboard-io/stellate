@@ -66,13 +66,27 @@ V.splField = (mode, saved, previous, preview) => {
   const runtimeError=parsed.ok && current && !!previous?.error;
   const hint=!runtimeError && mode==='script' && K.edit?.id===id ? A.splCallHint(src,K.edit.caret,mode) : '';
   const message = (line ? 'LINE ' + line + ': ' : '') + error;
+  /** @type {Record<number,Colour>} */
+  const marks={};
+  if (line && !hint) marks[line]='rec';
+  else if (mode!=='genre' && parsed.ok) {
+    const hit=K.drag?.h.id || K.hover?.id || '';
+    const knob=/^sp\.(design|effect)\.(\d+)(?:\.|$)/.exec(hit);
+    if (knob && (knob[1]==='design')===(mode==='design')) {
+      const read=A.effectPlan(src), k=Number(knob[2]);
+      if (read?.knobLines[k]) {
+        marks[read.knobLines[k]]='mCh';
+        for (const n of read.knobUses[k]) marks[n]='mYh';
+      }
+    }
+  }
   /** @type {TextOpts} */
   const opts = {
     cmd, max, multi: true, upper: false, allowEmpty: true, font: 'ui', tip: C.tipOf(cmd, {}),
     title: mode === 'script' ? U.spl.name || 'SPL' : 'SPL',
     get: () => saved, set: value => C.exec(cmd, { value }),
     code: {
-      kinds: window.S88Spl.paint, inks, marks: line && !hint ? { [line]: 'rec' } : {},
+      kinds: window.S88Spl.paint, inks, marks,
       hint:(value,caret)=>value===saved && previous?.error ? '' : A.splCallHint(value,caret,mode),
       inspect: value => {
         const check = A.splInspect(value, mode);

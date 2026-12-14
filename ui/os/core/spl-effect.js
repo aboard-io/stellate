@@ -526,7 +526,7 @@
     for (const name of chipOps) if (r.defs?.[name])
       throw bad(lineOf(r.defs[name].line),name+' is a chip operation. Choose another function name.');
     if (r.uses && r.uses.length) throw bad(at, 'AN EFFECT USES NO LIBRARY');
-    const {prog,sourceLines,registers} = compile(String(name).toUpperCase().slice(0, 24), about, knobs, defaults, lns, states, r.prog || [], r.defs || {}, lineOf, at, look, face.controls, automation);
+    const {prog,sourceLines,registers,knobUses} = compile(String(name).toUpperCase().slice(0, 24), about, knobs, defaults, lns, states, r.prog || [], r.defs || {}, lineOf, at, look, face.controls, automation);
     if (face.bands && !prog.code?.some(c=>c[0]==='VMIX'))
       throw bad(lines.find(l=>/^\s*scope\s+bands\b/i.test(l.text))?.line??at,'Use scope bands with mixBands.');
     if (text) prog.spl = text.slice(0, 20000);
@@ -538,7 +538,7 @@
       (inDef ? defs : main).push(s);
       if (opens) ++depth; else if (ends && --depth === 0 && inDef) inDef = false;
     }
-    return { face, sourceLines, registers, knobLines, name: prog.name, about, prog, knobs, lines: lns, states, main, defs };
+    return { face, sourceLines, registers, knobLines, knobUses, name: prog.name, about, prog, knobs, lines: lns, states, main, defs };
   }
 
   /**
@@ -549,7 +549,7 @@
    * @param {{k:number,lo:number,hi:number,line:number}|undefined} look
    * @param {FaceControl[]} controls
    * @param {number|'step'} automation
-   * @returns {{prog:MicroProg, sourceLines:number[], registers:{used:number,capacity:number}}}
+   * @returns {{prog:MicroProg, sourceLines:number[], knobUses:number[][], registers:{used:number,capacity:number}}}
    */
   function compile(name, about, knobs, defaults, lns, states, prog, defs, lineOf, at, look, controls, automation) {
     const interval=automation===16 || automation===32 ? automation : MC.CHUNK;
@@ -636,9 +636,13 @@
     const fn = (/** @type {Val} */ a, /** @type {number} */ k, /** @type {number} */ scale) => { const x = scale === 1 ? a : mul(a, { c: scale }); return opI('KFN', x, k); };
     const want = (/** @type {Val} */ v, /** @type {string} */ o) => { if (v.b) throw bad(line, o + ' WANTS NUMBERS'); return v; };
 
+    // Record reads before register allocation and common expression reuse.
+    // Stereo expansion and unrolled loops can visit a source line many times.
+    const reads=knobs.map(()=>/** @type {Set<number>} */ (new Set()));
     /** @type {Map<number,Val>} */ const scaled=new Map();
     /** @param {number} k @param {Val} knob */
     const scaleKnob=(k,knob)=>{
+      reads[k].add(line);
       const prior=scaled.get(k);
       if (prior) return prior;
       const {scale,low,high}=controls[k];
@@ -665,6 +669,7 @@
           if (n?.kind==='io' && !vectors.mixed && usesBands)
             throw bad(line,'Read left and right after mixBands. The bank uses the stereo input.');
           if (n?.kind==='bands') throw bad(line,'Use a band operation on '+e.n+', then mixBands to return to stereo.');
+          if (n?.kind==='knob') reads[knobs.indexOf(e.n)].add(line);
           if (n?.kind==='delayed') readsDelay=true;
           if (!n && LOOK.includes(e.n)) throw bad(line,'Declare lookahead LOOK before using '+e.n+'.');
           if (!n) throw bad(line, 'NO NAME ' + e.n.toUpperCase());
@@ -1452,7 +1457,7 @@
     const v = MC.verify(p);
     if (!v.ok) throw bad(at, 'IT DOES NOT FIT THE DSP-88: ' + v.error);
     p.cost = v.cost;
-    return {prog:p, sourceLines, registers};
+    return {prog:p, sourceLines, registers, knobUses:reads.map(lines=>[...lines].sort((a,b)=>a-b))};
   }
 
   /**

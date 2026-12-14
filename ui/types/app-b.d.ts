@@ -411,7 +411,7 @@ interface S88AppApi {
   listenTransition(draft: boolean): Promise<void>;
   effectPlan(src:string):S88EffectRead|null;
   effectDraft():EffectDraft|null;
-  testSound:{voice:VoicePrint|null;plot?:Partial<EffectDraft>;draft:EffectDraft|null;loop:boolean;sweep:boolean;dry:boolean;key:number|null;stop:()=>void};
+  testSound:{voice:VoicePrint|null;plot?:Partial<EffectDraft>;draft:EffectDraft|null;loop:boolean;sweep:boolean;sweepHz:number;dry:boolean;key:number|null;stop:()=>void};
   designPreview(p:MicroProg,src:string):EffectDraft|null;
   voiceScript(src:string):boolean;
   voiceDraft():VoiceDraft|null;

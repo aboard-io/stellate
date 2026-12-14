@@ -1666,6 +1666,9 @@ module.exports = (H, assert) => {
         '  left = left * K15','  right = right * K0','end'].join('\n');
       C.exec('spl.text',{value:src}); C.exec('spl.effect',{}); H.frames(2);
       const d=()=>A.effectDraft(); assert(d());
+      V.scriptField().goToLine(18); H.frames(2); assert(H.hit('sp.effect.15.line'));
+      V.scriptField().goToLine(19); H.frames(2); assert(H.hit('sp.effect.0.line'));
+      K.cancelEdit(); H.frames(1);
       for (let i=0;i<16 && !H.hit('sp.effect.15');i++) { H.clickId('sp.effect.scroll.dn'); H.frames(1); }
       lints('sixteen knobs');
       const bar=H.hit('sp.effect.15'); assert(bar);
@@ -2184,8 +2187,17 @@ end`);
       for (let i=0;i<17;i++) next(1024);
       assert(surface.loop && surface.plot.spectrum.hz>480);
       H.clickId('kb.sweep'); H.frames(1);
-      assert(surface.sweep && next(1024));
+      assert(surface.sweep && next(1024)); assert.equal(surface.sweepHz,40);
       H.clickId('dz.test.dry'); H.frames(1); assert(surface.dry);
+      const sine=next(1024)[0];
+      assert(surface.sweepHz>40 && sine.every((v,i)=>!i || Math.abs(v-sine[i-1])<.01));
+      const blocks=Math.ceil(2*surface.draft.samplesPerBeat*2/1024);
+      for (let i=2;i<=blocks;i++) next(1024);
+      assert(surface.sweepHz>9000);
+      H.frames(2); lints('sweep frequency');
+      for (let i=0;i<blocks;i++) next(1024);
+      assert(surface.sweepHz<60);
+      H.clickId('dz.test.signal'); H.frames(2); assert(surface.loop && !surface.sweep);
       H.clickId('dz.test.wet'); H.frames(1); assert(!surface.dry);
       H.hit('sp.design.2').set(70); H.frames(2);
       assert(next(1024) && surface.loop);
@@ -2195,6 +2207,32 @@ end`);
       H.page('mix'); H.frames(2);
       assert(!next(1024) && !surface.loop);
     } finally {A.testSound.stop();L.streamTest=stream;Doc.load(start);Object.assign(U.design,saved);H.frames(1);}
+  };
+  T['design: follow an effect knob through SPL, microcode and edited lines'] = async () => {
+    const start=V.clone(M.song), design={...U.design}, saved={...U.spl};
+    try {
+      await C.exec('song.init',{}, {confirmed:true}); H.page('design');
+      C.exec('design.open',{tool:2,value:A.DESIGN_MACHINE.findIndex(m=>m.name==='ZDF LADDER')});
+      H.frames(2);
+      const before=json(M.song), history=Doc.history.length, p=A.designProg(M.song), src=A.designText(p);
+      const follow=(id,needle)=>{
+        H.clickId(id+'.line'); H.frames(2);
+        const ed=K.edit, line=ed.value.slice(0,ed.caret).split('\n').length;
+        assert(ed.value.split('\n')[line-1].includes(needle),needle+' on line '+line);
+        return line;
+      };
+      const id='sp.design.2';
+      const first=follow(id,'softClip(');
+      assert(K.hits.some(h=>h.id.startsWith('dz.code.') && String(h.tip).startsWith('Go to SPL '+first+' ')));
+      follow(id,'let level'); follow(id,'knob DRIVE'); K.cancelEdit();
+      C.exec('design.textDraft',{value:'# DRIVE is mentioned in a comment\n'+src}); H.frames(2);
+      assert.equal(follow(id,'softClip('),first+1);
+      lints('edited line link'); K.cancelEdit();
+      await C.exec('spl.open',{name:'effects/zdf-ladder'}); H.frames(2);
+      assert.equal(follow('sp.effect.2','softClip('),first);
+      follow('sp.effect.2','let level'); K.cancelEdit();
+      assert.equal(json(M.song),before); assert.equal(Doc.history.length,history);
+    } finally {K.cancelEdit(); Doc.load(start); Object.assign(U.design,design);Object.assign(U.spl,saved);H.frames(1);}
   };
   T['design: ZDF Ladder knobs audition and edit only the design draft until Apply'] = async () => {
     const song=V.clone(M.song), saved={...U.spl}, design={...U.design}, play=L.playBuffer, heard=[];

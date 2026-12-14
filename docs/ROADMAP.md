@@ -88,6 +88,8 @@ All eight [factory voices](../ui/spl/voices) play from the keyboard before insta
 
 [Note edit diagnostics](SPL-PANELS.md#find-a-broken-control) mark the SPL line that created a bad edit and identify its position in the list. [Editor checks](../tests/ui/design.js) cover constructors, handwritten maps, helpers and loop variations.
 
+[Effect controls](../ui/spl/README.md#follow-an-effect-into-the-dsp) link to the SPL lines that read them. The compiler records reads before it combines calculations and counts a line once even when the chip runs it on both channels. The Design and Script editors follow these links without applying the draft.
+
 [DSP register allocation](../ui/spl/README.md#follow-an-effect-into-the-dsp) keeps state and per-chunk controls available across samples. The [compiler checks](../tests/spl.test.mjs) compare a 64-pass calculation with both engines, check the reserved addresses for knobs 5 through 16 and check source locations for register and instruction limits.
 
 [Tremolo](../ui/spl/effects/tremolo.spl) uses [beatPhase](../ui/spl/README.md#follow-the-beat) to follow song position with BCLOCK. Both displays preview one bar. The program costs 51 cycles, down from 60. Tests cover transport jumps, tempo edits, Undo, clock sharing and the source line of the period calculation.
