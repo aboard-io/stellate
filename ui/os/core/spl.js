@@ -134,7 +134,7 @@
     if (!unit || typeof unit!=='string' || !Number.isFinite(low) || !Number.isFinite(high) || !Number.isFinite(high-low) || !(high>low) ||
         (scale!=='linear' && !(scale==='exp' && low>0 && Number.isFinite(high/low))))
       return {error:'Use a whole number from 0 to 100 for this knob.'};
-    const match=typeof text==='string' && /^([+-]?(?:\d+\.?\d*|\.\d+))\s*([a-z%]+)$/i.exec(text.trim());
+    const match=typeof text==='string' && /^([+-]?(?:\d+\.?\d*|\.\d+))\s*([a-z%]+|:1)$/i.exec(text.trim());
     const suffix=match && match[2].toLowerCase();
     const index=knobUnits(unit).findIndex(u=>u.toLowerCase()===suffix);
     const target=match && index>=0?Number(match[1])*(index===0?1:1000):NaN;

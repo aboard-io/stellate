@@ -359,6 +359,11 @@
       if (o[0] === 'KIFNEG') inputs.push(fields[0]);
       // BCLOCK reads the first register of its writable timing bank.
       if (o[0] === 'BCLOCK') inputs.push(fields[2]);
+      if (o[0] === 'DLOOP') inputs.push('B'+(((c[4]||0)>>4)&15));
+      if (o[0] === 'BENV' || o[0] === 'DLOOP') {
+        if (o[0]!=='BENV' || !c[4]) inputs.push(kName(c[3]+1));
+        inputs.push(kName(c[3]+2));
+      }
       const sources = [...new Set(inputs.map(name => writers.get(name)).filter(k => k != null))];
       if (o[1] === 'W' || o[1] === 'Q' || (o[1] === 'B' && !o[5])) writers.set(fields[0], i);
       if (o[0] === 'NATIVE') args.push(String((p.natives || [])[c[4] || 0] || 'N' + (c[4] || 0)));

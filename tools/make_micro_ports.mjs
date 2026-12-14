@@ -656,31 +656,7 @@ OWN.push(prog('DIODE WDF', 'Two diodes clipping a resistor and capacitor, modell
     for (const c of [0, 1]) { A.op('BMULK', o[c], o[c], og); A.op('BSUB', o[c], o[c], c); A.op('BMULK', o[c], o[c], P4); A.op('BADD', c, c, o[c]); }
   }, 4));
 
-// Factory slots 10 through 13 come from SPL. Keep LOOK COMP at 14.
-OWN.push(null, null, null, null);
-// LOOK COMP: a look-ahead compressor. The level is read LOOK ahead of what is heard: the louder side's peak (up at once,
-// down over RELEASE), its excess over THRESHOLD in octaves of level, times 1 - 1 / RATIO, the gain that asks; its
-// reduction eased in over a third of LOOK (and out over RELEASE), so the gain is down before the peak arrives; the track
-// played LOOK late through a line, LOOK rounded to a sample, and that delay declared (late: P4, 1.5 to 10 ms) so the
-// delay compensation holds the other tracks to meet it (spec 69)
-OWN.push(Object.assign(prog('LOOK COMP', 'A compressor that hears ahead: the gain is down before the peak arrives. P1 THRESHOLD (-40 TO 0 DB), P2 RATIO (1 TO 20), P3 RELEASE (10 TO 1000 MS), P4 LOOK (1.5 TO 10 MS: the track\'s latency).',
-  ['THRESH', 'RATIO', 'RELEASE', 'LOOK'], [60, 40, 30, 30], A => {
-    const thr = kline(A, P1, -40 / 6.020599913, 0), ratio = kexpRange(A, P2, 1, 20), rel = kexpRange(A, P3, 10, 1000), look = kline(A, P4, 1.5, 10);
-    const slope = A.k(), one = A.kc(1); A.op('KDIV', slope, one, ratio); A.op('KADDI', slope, slope, 0, -1); // (1 / ratio - 1: the gain's octaves an octave over)
-    const nthr = A.k(); A.op('KMULI', nthr, thr, 0, -1);
-    const dn = A.k(); A.op('KMULI', dn, rel, 0, 0.001); A.op('KMUL', dn, dn, SR); A.op('KDIV', dn, A.kc(-Math.LOG2E), dn); A.op('KFN', dn, dn, 0, 1); // (a peak's fall a sample)
-    const env = A.run(3); A.op('KMOV', env + 2, dn);
-    const t3 = A.k(); A.op('KMULI', t3, look, 0, 1 / 3); const att = A.coefMs(t3), rls = A.coefMs(rel);
-    const red = A.run(3); A.op('KMOV', red + 1, att); A.op('KMOV', red + 2, rls);
-    const dl = A.k(); A.op('KMULI', dl, look, 0, 0.001); A.op('KMUL', dl, dl, SR); A.op('KADDI', dl, dl, 0, 0.5); A.op('KFLOOR', dl, dl); // (LOOK in whole samples, 72 at least: more than a chunk; as late's)
-    const s = A.b(), t = A.b(), z = A.bset(1e-6), zero = A.bset(0), d = A.b(), g = A.b();
-    A.op('BABS', s, 0); A.op('BABS', t, 1); A.op('BMAX', s, s, t); A.op('BENV', s, s, env, 1); A.op('BMAX', s, s, z);
-    A.op('BFN', s, s, 0, 0); A.op('BADDK', s, s, nthr); A.op('BMAX', s, s, zero); A.op('BMULK', s, s, slope); A.op('BFN', s, s, 0, 1); // (the gain asked)
-    A.op('BMULI', s, s, 0, -1); A.op('BADDI', s, s, 0, 1); A.op('BENV', s, s, red, 0); A.op('BMULI', g, s, 0, -1); A.op('BADDI', g, g, 0, 1); // (its reduction eased)
-    A.op('BK', d, dl);
-    for (const c of [0, 1]) { A.op('DTAP', t, d, c); A.op('DWRITE', c, c); A.op('BMUL', c, t, g); }
-    return [0.02, 0.02];
-  }, 4), { late: { k: 3, lo: 1.5, hi: 10 } }));
+// Slots 10 onward come from SPL.
 
 // ---------------------------------------------------------------- written out
 const fileOf = name => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');

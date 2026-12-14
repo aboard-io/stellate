@@ -1,0 +1,36 @@
+# @title Look Comp
+# @factory 14
+# @icon fx:COMPRESSOR
+# @about Set Ratio to 1:1 and move Look ahead. Watch the hit shift. Raise Ratio to hear the peak soften.
+effect "LOOK COMP"
+  about "Measure each peak before it reaches the output so the gain can fall in time."
+  knob THRESH = 60
+  knob RATIO = 40
+  knob RELEASE = 30
+  knob LOOK = 30
+  faceplate "Look Comp"
+  meter level
+  signal hit
+  scope 50 ms
+  control THRESH "Threshold" linear -40 0 "dB" "Lower this to catch quieter peaks."
+  control RATIO "Ratio" exp 1 20 ":1" "At 4:1, a rise of 4 dB above threshold becomes 1 dB."
+  control RELEASE "Release" exp 10 1000 "ms" "Set how quickly the sound comes back after a peak."
+  control LOOK "Look ahead" linear 1.5 10 "ms" "Delay both channels while the detector reads the incoming hit."
+  lookahead LOOK
+
+  let threshold = scaled(THRESH) / 6.020599913
+  let ratio = scaled(RATIO)
+  let releaseMs = scaled(RELEASE)
+
+  # Link the channels so a loud hit on one side turns down both.
+  let level = max(abs(left), abs(right))
+  let peak = peakHold(level, releaseMs)
+  let excess = max(0, log2(max(peak, 0.000001)) - threshold)
+  let target = 1 - exp(excess * ((1 / ratio - 1) * log(2)))
+  let reduction = follow(target, scaled(LOOK) / 3, releaseMs)
+
+  # Apply the gain to the same hit after the delay.
+  let gain = 1 - reduction
+  left = delayedLeft * gain
+  right = delayedRight * gain
+end

@@ -309,7 +309,7 @@ function toolArgument(src,caret,complete=false) {
       if (c?.unit && (!src[caret] || /["\n]/.test(src[caret]))) {
         // Only suggest a suffix that makes this amount valid. A frequency
         // may fit both Hz and kHz, so never pick between them for the user.
-        const part=/^"(\d+\.?\d*|\.\d+)\s*([a-z%]*)$/i.exec(value);
+        const part=/^"([+-]?(?:\d+\.?\d*|\.\d+))\s*([a-z%]*|:1?)$/i.exec(value);
         if (part) {
           const word=part[2], hits=P.knobUnits(c.unit).filter(u=>
             u.toLowerCase().startsWith(word.toLowerCase()) && !P.knobValue(c,part[1]+u).error);

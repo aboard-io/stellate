@@ -1488,6 +1488,9 @@ function explainStep(op, args, p) {
     case 'KDIV': return out + ' = ' + a + ' / ' + b + ' (zero if the divisor is zero)';
     case 'BCLOCK': return out + ' = phase over ' + a + ' beats, aligned with the song';
     case 'KNOTE': return out + ' = ' + (a==='2'?'latest track note (−1 before the first note)':a==='1'?'latest strike velocity (0 to 1)':'gate (1 while a key is held)');
+    case 'DLOOP': return out+' = '+((Number(args[3])&256)?'delay tap':'feedback mix')+' on line '+(Number(args[3])&3)+', time in B'+((Number(args[3])>>4)&15);
+    case 'BENV': return out+' = '+(Number(args[3])?'peak of ':'envelope of ')+a+' using '+b;
+    case 'BABS': return out+' = magnitude of '+a;
     case 'DTAP': return out + ' = ' + a + ' samples back on delay ' + b;
     case 'DWRITE': return 'Write ' + a + ' to delay ' + out;
     case 'KLAST': return out + ' = latest sample from ' + a;
@@ -1496,7 +1499,7 @@ function explainStep(op, args, p) {
     case 'KIFNEG': return 'If ' + out + ' is negative, replace it with ' + a;
     case 'KPOW': return out + ' = ' + a + ' raised to the power ' + b;
     case 'KFLOOR': return 'Round ' + a + ' down into ' + out;
-    case 'KFN': {
+    case 'BFN': case 'KFN': {
       const forms = ['log2(x)', '2 ^ x', 'log10(x)', '10 ^ x', 'sin(2 pi * x)', 'cos(2 pi * x)', 'sqrt(x)', 'tan(pi * x)'];
       return out + ' = ' + (forms[Number(b)] || 'fn(x)').replace('x', a);
     }

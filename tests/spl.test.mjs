@@ -336,7 +336,7 @@ end`);
       return channel.every((v,i)=>v===Math.fround(expected[i]) && v===Math.fround(wasm[k][i]));
     }),name+' preserves the old state through both outputs and across the chunk boundary');
   }
-  for (const f of ['lowpass', 'folder', 'echo', 'tremolo', 'string', 'smoother', 'line-enhancer', 'plucked-string', 'diffuser', 'stiff-string']) {
+  for (const f of ['lowpass', 'folder', 'echo', 'tremolo', 'string', 'smoother', 'line-enhancer', 'plucked-string', 'diffuser', 'stiff-string', 'look-comp']) {
     const src = readFileSync(join(root, 'ui/spl/effects', f + '.spl'), 'utf8'), r = E.from(src), p = r.prog, v = MC.verify(p);
     let worst = 0, refOk = true, eng1 = true;
     for (const knobs of [p.defaults, p.defaults.map((_, i) => (i * 37 + 13) % 101), p.defaults.map(() => 0), p.defaults.map(() => 100)]) {
@@ -347,7 +347,7 @@ end`);
       const e = call('microRun', p, inL, inR, knobs, sr, null,null,null,null,null,null,null,null,[120,0,8/sr]);
       if (!(e && o.L.every((x, i) => x === Math.fround(e[0][i])) && o.R.every((x, i) => x === Math.fround(e[1][i])))) eng1 = false;
     }
-    check(v.ok && p.mc === 4 && p.code.some(c => c[0] === 'SAMPLE') && refOk && worst < 1e-6 && eng1 && /^effect/m.test(p.spl) && p.spl.includes('#'),
+    check(v.ok && p.mc === 4 && p.code.some(c => c[0] === 'SAMPLE')===(f!=='look-comp') && refOk && worst < 1e-6 && eng1 && /^effect/m.test(p.spl) && p.spl.includes('#'),
       f.toUpperCase() + ': compiles (' + p.code.length + ' steps, ' + v.cost + ' cycles), the program matches the block run as SPL at four settings (worst ' + worst.toExponential(1) + '), the engine plays it to the bit, the block kept with its comments');
   }
   // More temporary results than physical registers. The coefficient must
@@ -451,6 +451,56 @@ end`);
     check((code[tap][2]>=8)===hoist && write[2]===2 && js.R.every((v,i)=>Math.abs(v-expected[i])<1e-6 &&
       v===Math.fround(engine[1][i]) && js.L[i]===Math.fround(l[i])),name+' delay shares output safely and respects clock buffers '+(ref.error||''));
   }
+  const look=E.from(readFileSync(join(root,'ui/spl/effects/look-comp.spl'),'utf8'));
+  const lookRows=MC.instructionRows(look.prog);
+  check(lookRows.filter(row=>row.op==='DLOOP' && row.sources.some(i=>lookRows[i].op==='BK')).length===2 &&
+    lookRows.filter(row=>row.op==='BENV' && row.sources.some(i=>lookRows[i].op==='KMOV')).length===2 &&
+    lookRows.length===look.sourceLines.length && !lookRows.some(row=>row.nested),'Look Comp traces both delays and envelopes outside SAMPLE');
+  for (const rate of [8000,32000,44100,48000,96000]) {
+    const x=Array(1237).fill(0), y=x.slice();
+    for (const i of [0,15,16,47,48,63,64,65,100,190]) { x[i]=(i+1)/256; y[i]=-(i+2)/256; }
+    for (const k of [0,1,30,77,100]) {
+      const knobs=[60,0,30,k], lag=MC.lateSamples(look.prog,knobs,rate);
+      const expected=Math.round((1.5+8.5*Math.fround(k/100))*0.001*rate);
+      const js=MC.machine(look.prog,rate).run(x,y,knobs);
+      const engine=call('microRun',look.prog,x,y,knobs,rate);
+      check(lag===expected && call('microVerify',look.prog,knobs,rate).late===expected &&
+        [x,y].every((samples,ch)=>samples.every((_,i)=>{
+          const value=samples[i-expected]??0;
+          return (ch?js.R:js.L)[i]===value && Math.fround(engine[ch][i])===value;
+        })),'Look Comp unity ratio arrives at the declared '+lag+' samples at '+rate+' Hz, knob '+k);
+    }
+  }
+  const header='effect PRESS\nknob LOOK\ncontrol LOOK "Time" linear 1 20 "ms"\nlookahead LOOK\n';
+  for (const [body,loop] of [
+    ['let env = follow(abs(left), 1, 12)\nleft = delayedLeft * env\nright = delayedRight * env',false],
+    ['state old = 0\nlet env = follow(abs(left), 1, 12)\nleft = delayedLeft * env\nright = delayedRight * env + old\nold = left',true],
+    ['line d = 0.01\nlet env = peakHold(abs(left), 2)\nleft = delayedLeft * env\nright = tapSamples(d, 1)\nwrite(d, delayedRight)',true],
+    ['let env = follow(abs(left), 1, 12)\nleft = delayedLeft * sqrt(env)\nright = delayedRight / (1 + env)',true]]) {
+    const r=E.from(header+body+'\nend'), knobs=[0], rate=32000;
+    const ref=await S.run(E.reference(r,l,rr,{knobs,sr:rate}),quiet);
+    const js=MC.machine(r.prog,rate).run(l,rr,knobs), engine=call('microRun',r.prog,l,rr,knobs,rate);
+    check(ref.ok && r.prog.code.some(c=>c[0]==='SAMPLE')===loop && [js.L,js.R].every((ch,k)=>{
+      const expected=JSON.parse(ref.out[k]);
+      return ch.every((v,i)=>v===Math.fround(engine[k][i]) && Math.abs(v-expected[i])<1e-6);
+    }),'envelope and short delay '+(loop?'sample fallback':'block dispatch')+' '+body.split('\n').at(-1)+' '+(ref.error||''));
+  }
+  for (const [body,at] of [['lookahead UNKNOWN',2],['left = delayedLeft',2],['left = scaled(1)',2],
+    ['let v = follow(left, right, 20)',2],['let v = peakHold(left, 0)',2],['left = follow(left, 1, 20)',2],
+    ['knob L\ncontrol L "L" linear 1 51 "ms"\nlookahead L',4]]) {
+    let issue;
+    try { E.from('effect BAD\n'+body+'\nend'); } catch(e) { issue=e; }
+    check(issue?.line===at,'dynamics diagnostic for '+body.split('\n').at(-1));
+  }
+  const scaled=E.from('effect RANGE\nknob A\nknob B\ncontrol A "Range" steps 3 7 "x"\nswitch B "Active"\nleft = scaled(A)\nright = scaled(B)\nend');
+  for (const k of [0,25,49,50,75,100]) {
+    const knobs=[k,k], js=MC.machine(scaled.prog,sr).run(l,rr,knobs);
+    check(js.L[0]===S.controlNumber(scaled.face.controls[0],Math.fround(k/100)) && js.R[0]===+(k>=50),
+      'scaled step and switch controls at '+k);
+  }
+  let unused;
+  try { E.from(header+'left = left * 0.5\nend'); } catch(e) { unused=e; }
+  check(unused?.line===4 && /delayedLeft/.test(unused.message),'flag an unused mixer delay at its declaration');
   const folded=E.from('effect FOLD\nmono()\nhighpass(100,0.7)\nlowpass(1800,1)\nlet dry = right\nleft = left * 0.25\nright = right + dry * 0.5\nend');
   const foldOps=folded.prog.code;
   check(foldOps.filter(c=>c[0]==='BQ').length===2 && foldOps.filter(c=>c[0]==='KLAST').length===1 &&

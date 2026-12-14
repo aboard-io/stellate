@@ -9999,6 +9999,20 @@ language (53.1's `numeric`) is the audio back end's. `ui/os/core/spl-effect.js` 
   its state register if the last read of the old value happens by the first write. Otherwise the old value stays
   available through the output instructions. This lets a one-sample delay return the previous input correctly. A knob
   past four is P5..P16 (K128 on).
+- **Panel values.** A knob alone reads 0 through 1. `scaled(NAME)` applies the panel's linear,
+  exponential or stepped scale, or returns 0 or 1 for a switch. The compiler shares the result across uses.
+- **Lookahead.** `lookahead LOOK` names a linear millisecond control between 1 and 50 ms.
+  The compiler reserves delay lines 0 and 1 and buffers B14 and B15. Two DLOOP instructions with
+  zero feedback read and write the input after any filters, even for delays shorter than a block.
+  `delayedLeft` and `delayedRight` read those buffers. The ordinary inputs remain available for detection.
+  The `late` descriptor stores the knob index and range. Both the taps and the mixer round the delay
+  in samples to the nearest integer. Lookahead leaves six lines and six independent beat clocks.
+- **Envelopes.** At the top level, `let p = peakHold(x, releaseMs)` follows larger values immediately
+  and decays exponentially otherwise. `let y = follow(x, attackMs, releaseMs)` approaches the input
+  with separate rise and fall times. Each binding reserves three consecutive registers for BENV.
+  Times must be constant or chunk-rate values. The compiler lowers feed-forward arithmetic around
+  BENV to block instructions when the graph fits. Explicit states, user delay lines, unsupported operations
+  and buffer pressure keep the sample loop.
 - **Input filters.** Up to 16 stereo stages precede the first calculation. `lowpass`, `highpass`,
   `bandpass` and `allpass` take a chunk-rate frequency in Hz and a constant Q (0.1 through 40).
   QLP, QHP, QBP or QAP sets the coefficients. Two BQ instructions process B0 and B1 in place

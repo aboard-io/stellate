@@ -155,8 +155,8 @@ module.exports = (H, assert) => {
       assert.strictEqual(V.faceValue(pitch,41,100),'F3-40c');
       assert.strictEqual(A.faceValue(pitch,41,100),'52.6MIDI');
       const editable=Object.keys(MC.OWN).filter(name=>MC.OWN[name].spl);
-      assert.deepStrictEqual(editable.slice(0,5),['PLUCKED STRING','DIFFUSER','STIFF STRING','SMOOTHER','LINE ENHANCER']);
-      OWN.push(...editable.slice(5));
+      assert.deepStrictEqual(editable.slice(0,6),['PLUCKED STRING','DIFFUSER','STIFF STRING','SMOOTHER','LINE ENHANCER','LOOK COMP']);
+      OWN.push(...editable.slice(6));
       assert.strictEqual(D.length, MC.NATIVES.length + OWN.length, 'every insert of the machine is there to open, and the factory\'s own after them: ' + D.length);
       assert.deepStrictEqual(D.slice(MC.NATIVES.length).map(m => m.name), OWN, 'the factory\'s own (49.4) last');
       const PORTS = ['TRANCE GATE', 'CHOPPER', 'FILTER', 'DRIVE', 'CRUSHER', 'AUTOPAN', 'COMPRESSOR', 'NOISE GATE', 'WAH', 'TREMOLO', 'EXCITER', 'DE-ESSER', 'RING MOD', 'LO-FI', 'ECHO'].concat(OWN);
@@ -1288,6 +1288,31 @@ module.exports = (H, assert) => {
       assert.deepStrictEqual(A.inserts(M.song.tracks[1])[0].p.slice(0,4),[20,64,60,35]);
       Doc.undo(); Doc.undo(); assert.strictEqual(json(M.song),before);
     } finally { L.playBuffer=play; Doc.load(original); Object.assign(U.design,design); Object.assign(U.spl,saved); H.frames(1); }
+  };
+  T['design: Look Comp carries its timing through preview, Mix and Undo'] = async () => {
+    const original=V.clone(M.song), saved={...U.spl}, design={...U.design}, mix={...U.mix};
+    try {
+      await C.exec('song.init',{}, {confirmed:true}); H.page('design'); V.selectTrack(1);
+      await C.exec('spl.open',{name:'effects/look-comp'});
+      const before=json(M.song);
+      C.exec('spl.effect',{k:1,value:0}); C.exec('spl.effect',{k:3,value:0});
+      H.wait(300); lints('Look Comp preview');
+      const d=A.effectDraft();
+      assert.strictEqual(d.wet[0][48],d.dry[0]);
+      for (const c of d.read.face.controls) for (let n=0;n<=100;n++)
+        assert.strictEqual(window.S88Spl.knobValue(c,A.faceValue(c,n,100)).value,n);
+      H.clickId('sp.effect.apply'); H.frames(2);
+      assert.strictEqual(U.page,'mix');
+      const slot=A.inserts(M.song.tracks[1])[0], p=M.song.micro[slot.prog];
+      assert.strictEqual(window.S88Micro.lateSamples(p,slot.p,48000),72);
+      assert.strictEqual(window.S88Micro.lateSamples(p,[60,0,30,100],48000),480);
+      lints('Look Comp Mix');
+      Doc.undo(); assert.strictEqual(json(M.song),before);
+      await C.exec('spl.run');
+      const savedProgram=JSON.parse(json(M.song.micro.at(-1)));
+      assert.strictEqual(window.S88Micro.lateSamples(savedProgram,savedProgram.defaults,48000),72);
+      Doc.undo(); assert.strictEqual(json(M.song),before);
+    } finally { Doc.load(original); Object.assign(U.spl,saved); Object.assign(U.design,design); Object.assign(U.mix,mix); H.frames(1); }
   };
   T['design: Stiff String shows the measured partials against the selected pitch'] = async () => {
     const original=V.clone(M.song), saved={...U.spl}, design={...U.design};

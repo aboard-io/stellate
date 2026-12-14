@@ -156,6 +156,20 @@ the knob declarations and saves the program in Design. Choose **Use** to
 insert it separately. This two-step route also works on the small display.
 Each step has its own Undo.
 
+## Catch a peak before it arrives
+
+Open [Look Comp](effects/look-comp.spl) in Script. Set **Ratio** to 1:1. Move **Look ahead** from 1.5 to 10 ms. The amber hit moves to the right. Its height stays the same.
+
+Now raise **Ratio** and lower **Threshold**. The green trace is what the detector hears. The amber trace is what reaches the output. The detector has a few milliseconds to turn the sound down before the loudest part arrives. Raise **Release** to hear the volume come back more slowly.
+
+Three parts of the script work together.
+
+- `scaled(THRESH)` reads the threshold in dB. `THRESH` alone reads a position from 0 to 1. Change a control's range in its declaration and the calculation follows it.
+- `let peak = peakHold(level, releaseMs)` remembers a peak as it fades. `let reduction = follow(target, scaled(LOOK) / 3, releaseMs)` smooths the gain change. Use each as a top-level `let`. Times are in milliseconds.
+- `lookahead LOOK` sets up two delay lines. Use `left` and `right` for the detector, then `delayedLeft` and `delayedRight` for the output. The mixer reads the same timing control to align the other tracks.
+
+In the chip listing, select a DLOOP to trace its delay time or a BENV to trace its rise and fall settings. The two BENV instructions keep their own history, so this program can process whole blocks.
+
 ## See a string go sharp
 
 Open [Stiff string](effects/stiff-string.spl). Set **Pitch** to E4 and **Stiffness** to zero. Choose **Effect**. The amber peaks show frequencies in the ringing string. The numbered lines show where they would fall if every frequency were an exact multiple of the pitch.

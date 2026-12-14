@@ -1,5 +1,5 @@
 // S88Effect: an insert effect written in SPL (docs/STELLATE88.md 74; plan 5d2): the numeric part of the language, a
-// sample at a time, compiled to the DSP-88's microcode (version 4: one SAMPLE region, sixteen knobs), as a design a
+// sample at a time, compiled to the DSP-88's microcode (version 4: blocks or one SAMPLE region, sixteen knobs), as a design a
 // USER insert plays. A block, its body SPL itself:
 //
 //   effect "ONE POLE"                    an effect, its name
@@ -27,7 +27,7 @@
 (function () {
   const MC = window.S88Micro;
   const filters = new Map([['lowpass','QLP'],['highpass','QHP'],['allpass','QAP'],['bandpass','QBP']]);
-  const chipOps = ['mono','tap','tapSamples','write', ...filters.keys()];
+  const chipOps = ['scaled','peakHold','follow','mono','tap','tapSamples','write', ...filters.keys()];
   const operands = new Map(MC.OPS.map(op=>[op[0],op]));
   const writable=Array.from({length:MC.NK},(_,i)=>i).filter(i=>!MC.isInput(i));
 
@@ -98,8 +98,82 @@
     return {post,postLines};
   }
 
-  // The effect compiler emits one straight-line chunk calculation followed
-  // by one SAMPLE loop. A chunk result read inside the loop must be kept
+  // A feed-forward envelope chain can run one instruction per block.
+  // Translate only single-assignment arithmetic and explicit BENV transfers.
+  // If the graph needs feedback, an unsupported op or too many buffers,
+  // keep the original SAMPLE program unchanged.
+  /** @param {(string|number)[][]} pre @param {(string|number)[][]} body @param {number[]} lines */
+  function envelopeBlocks(pre,body,lines) {
+    if (!body.some(c=>c[0]==='BENV')) return;
+    const fixed=new Set(pre.filter(c=>operands.get(c[0])?.[1]==='W').map(c=>+c[1]));
+    const scalar=(/** @type {number} */ r)=>MC.isInput(r)||fixed.has(r);
+    /** @type {Map<number,number>} */ const last=new Map(), slots=new Map();
+    const inputs=new Set([0,1,2,3]);
+    for (const [i,c] of body.entries()) {
+      if (c[0]==='KLAST' && c[2]!==4) inputs.add(+c[2]);
+      const op=operands.get(c[0]);
+      for (let k=2;k<=3;k++) if (op?.[k]==='K') last.set(+c[k],i);
+    }
+    const pool=Array.from({length:MC.NBUF},(_,i)=>i).filter(i=>!inputs.has(i));
+    /** @type {(string|number)[][]} */ const code=[];
+    /** @type {number[]} */ const source=[];
+    for (let i=0;i<body.length;i++) {
+      const c=body[i], op=c[0], d=+c[1], a=+c[2], b=+c[3];
+      const line=lines[i];
+      const push=(/** @type {(string|number)[]} */ ins)=>{code.push(ins);source.push(line);};
+      if (op==='KLAST' && a!==4) { slots.set(d,a); continue; }
+      // Materialise a scalar as a buffer only for operations without a
+      // scalar operand. Reclaim all last uses after resolving both inputs.
+      const read=(/** @type {number} */ id)=>{
+        const saved=slots.get(id);
+        if (saved!=null) return saved;
+        if (!scalar(id) || !pool.length) return -1;
+        const slot=/** @type {number} */ (pool.pop());
+        push(['BK',slot,id,0]); slots.set(id,slot); return slot;
+      };
+      const x=read(a);
+      if (x<0) return;
+      // abs(x) is max(x, -x) in scalar code. Its negation is private.
+      const next=body[i+1];
+      if (op==='KMULI' && c[4]===-1 && next?.[0]==='KMAX' && next[2]===a && next[3]===d && last.get(d)===i+1) {
+        const dest=pool.pop();
+        if (dest==null) return;
+        push(['BABS',dest,x,0]);
+        slots.set(+next[1],dest);
+        if (last.get(a)===i+1 && !inputs.has(x)) pool.push(x);
+        i++;
+        continue;
+      }
+      const byKnob=(op==='KMUL'||op==='KADD') && scalar(b);
+      const unary=byKnob||op==='BK'||op==='KFN'||op==='KMULI'||op==='KADDI';
+      const y=unary?0:read(b);
+      if (y<0) return;
+      for (const id of new Set(unary?[a]:[a,b])) {
+        const slot=slots.get(id);
+        if (slot!=null && !inputs.has(slot) && last.get(id)===i) pool.push(slot);
+      }
+      if (op==='BK' && (d===2 || d===3)) { push(['BMOV',d,x,0]); continue; }
+      const dest=pool.pop();
+      if (dest==null) return;
+      if (op==='BK' && d===4) {
+        const env=body[i+1], result=body[i+2];
+        if (env?.[0]!=='BENV' || result?.[0]!=='KLAST' || result[2]!==4) return;
+        push(['BENV',dest,x,env[3],env[4]]);
+        slots.set(+result[1],dest);
+        i+=2;
+      } else {
+        if (!['KADD','KSUB','KMUL','KMAX','KMIN','KFN','KMULI','KADDI'].includes(String(op))) return;
+        const ins=['B'+String(op).slice(1)+(byKnob?'K':''),dest,x,byKnob?b:y];
+        if (c.length>4) ins.push(c[4]);
+        push(ins);
+        slots.set(d,dest);
+      }
+    }
+    if (code.length<=body.length+2) return {code,source};
+  }
+
+  // The effect compiler emits a straight-line chunk calculation followed
+  // by at most one SAMPLE loop. A chunk result read inside the loop must be kept
   // for the next sample, even after its last textual use.
   /** @param {(string|number)[][]} code @param {number[]} lines @param {number} loop
    * @param {number[]} free @param {number} at */
@@ -161,6 +235,7 @@
   // what a body reads: the chunk's (K4 SR, K5 BPM, K7 POS) and the sample's
   const READS = /** @type {Record<string, number>} */ ({ sr: 4, bpm: 5, pos: 7 });
   const IO = ['left', 'right'];
+  const LOOK = ['delayedLeft','delayedRight'];
   const SIDE = ['inputB', 'hasInputB'];
   const TRACK = ['trackGate', 'trackVelocity', 'trackNote']; // KNOTE selector order
   // SPL's functions of numbers an effect has, [fewest arguments, most]
@@ -180,6 +255,7 @@
     const SP = window.S88Spl;
     /** @type {string[]} */ const knobs = []; /** @type {number[]} */ const defaults = [], knobLines = [];
     /** @type {[string, number][]} */ const lns = []; /** @type {[string, number][]} */ const states = [];
+    /** @type {{name:string,line:number}|undefined} */ let ahead;
     let about = '', started = false;
     /** @type {{name:string,line:number}|undefined} */ let partials;
     /** @type {EffectFace} */
@@ -189,7 +265,7 @@
     const taken = (/** @type {string} */ n) => knobs.includes(n) || lns.some(l => l[0] === n) || states.some(s => s[0] === n);
     const word = (/** @type {string} */ n, /** @type {number} */ line) => {
       if (!NAME.test(n)) throw bad(line, 'A NAME IS A WORD');
-      if (SP.KEYWORDS.includes(n) || SP.FUNCS.includes(n) || READS[n] != null || IO.includes(n) || SIDE.includes(n) || TRACK.includes(n) || n === 'beatPhase' || chipOps.includes(n)) throw bad(line, n.toUpperCase() + ' IS A WORD OF SPL\'S: ANOTHER NAME');
+      if (SP.KEYWORDS.includes(n) || SP.FUNCS.includes(n) || READS[n] != null || IO.includes(n) || LOOK.includes(n) || SIDE.includes(n) || TRACK.includes(n) || n === 'beatPhase' || chipOps.includes(n)) throw bad(line, n.toUpperCase() + ' IS A WORD OF SPL\'S: ANOTHER NAME');
       if (taken(n)) throw bad(line, n.toUpperCase() + ' TWICE');
       return n;
     };
@@ -198,6 +274,12 @@
       const t = l.text.replace(/#.*$/, '').trim();
       let m = /^about\s+"([^"]*)"$/i.exec(l.text.trim());
       if (m && !started) { about = m[1].toUpperCase().slice(0, 160); body.push(''); continue; }
+      if (/^lookahead\b/i.test(t) && !/^lookahead\s*=/i.test(t)) {
+        const match=/^lookahead\s+(\w+)$/i.exec(t);
+        if (!match || started || ahead) throw bad(l.line,'Use lookahead LOOK once before the signal code.');
+        ahead={name:match[1],line:l.line};
+        body.push(''); continue;
+      }
       // Interface declarations are part of the source. They consume no DSP
       // instructions and leave the knob order and automation addresses intact.
       if (/^(faceplate|meter|control|switch|group|signal|scope)\s+/i.test(t) && !/^[a-z]+\s*=/i.test(t)) {
@@ -259,6 +341,14 @@
       if (t) started = true;
       body.push(l.text);
     }
+    let look;
+    if (ahead) {
+      const k=knobs.indexOf(ahead.name), c=face.controls[k];
+      if (!c || c.scale!=='linear' || c.unit!=='ms' || c.low<1 || c.high>MC.LATE_MS)
+        throw bad(ahead.line,'Choose a linear control in ms within 1 to '+MC.LATE_MS+' ms.');
+      if (lns.length+2>MAX_LINES) throw bad(ahead.line,'Lookahead needs two free delay lines.');
+      look={k,lo:c.low,hi:c.high,line:ahead.line};
+    }
     if (partials) {
       const k=knobs.indexOf(partials.name), c=face.controls[k];
       if (!c || !(c.unit==='MIDI' && c.low>=0 && c.high<=127 || c.unit==='Hz' && c.low>0 && c.high<=16000))
@@ -266,7 +356,7 @@
       face.partialKnob=k;
     }
     const secs = lns.reduce((a, l) => a + l[1], 0);
-    if (secs > MC.LINE_SECS + 1e-9) throw bad(at, 'LINES OF ' + MC.LINE_SECS + ' SECONDS IN ALL AT MOST');
+    if (secs + (look ? 2*look.hi*0.001 : 0) > MC.LINE_SECS + 1e-9) throw bad(at, 'LINES OF ' + MC.LINE_SECS + ' SECONDS IN ALL AT MOST');
     const r = SP.parse(body.join('\n'));
     const lineOf = (/** @type {number} */ k) => (lines[k - 1] || { line: at }).line;
     if (!r.ok) throw bad(lineOf(r.line || 1), r.error || 'ERROR');
@@ -274,7 +364,7 @@
       throw bad(lineOf(r.defs[name].line),name+' is a chip operation. Choose another function name.');
     if (r.defs?.beatPhase) throw bad(lineOf(r.defs.beatPhase.line),'beatPhase is the song clock. Choose another function name.');
     if (r.uses && r.uses.length) throw bad(at, 'AN EFFECT USES NO LIBRARY');
-    const {prog,sourceLines,registers} = compile(String(name).toUpperCase().slice(0, 24), about, knobs, defaults, lns, states, r.prog || [], r.defs || {}, lineOf, at);
+    const {prog,sourceLines,registers} = compile(String(name).toUpperCase().slice(0, 24), about, knobs, defaults, lns, states, r.prog || [], r.defs || {}, lineOf, at, look, face.controls);
     if (text) prog.spl = text.slice(0, 20000);
     // the body apart from its DEFs (each to its END), for the reference script
     /** @type {string[]} */ const main = [], defs = []; let depth = 0, inDef = false;
@@ -292,9 +382,11 @@
    * chunk); b marks a comparison's (SPL keeps those apart from numbers).
    * @param {string} name @param {string} about @param {string[]} knobs @param {number[]} defaults @param {[string, number][]} lns
    * @param {[string, number][]} states @param {any[]} prog @param {Record<string, any>} defs @param {(k: number) => number} lineOf @param {number} at
+   * @param {{k:number,lo:number,hi:number,line:number}|undefined} look
+   * @param {FaceControl[]} controls
    * @returns {{prog:MicroProg, sourceLines:number[], registers:{used:number,capacity:number}}}
    */
-  function compile(name, about, knobs, defaults, lns, states, prog, defs, lineOf, at) {
+  function compile(name, about, knobs, defaults, lns, states, prog, defs, lineOf, at, look, controls) {
     /** @typedef {{ c: number, b?: boolean } | { r: number, ch: boolean, b?: boolean }} Val */
     /** @typedef {{ kind: string, v: Val, at?: number, assigned?: number }} Ent */
     /** @type {(string | number)[][]} */ const pre = [], body = [];
@@ -309,6 +401,14 @@
     let next = MC.NK, line = at, inIf = 0;
     /** @type {number[]} */ const calls = [];
     const alloc = () => next++;
+    // A stateful block has a contiguous register bank. Extended knobs
+    // interrupt the writable range, so reserve all cells together.
+    /** @param {number} size @param {string} name */
+    const bank=(size,name)=>{
+      const start=free.findIndex((r,i)=>free[i+size-1]===r-size+1);
+      if (start<0) throw bad(line,name+' needs '+size+' consecutive DSP registers. Use fewer states.');
+      return free.splice(start,size)[size-1];
+    };
     /** @param {boolean} ch @param {string} op @param {number} d @param {number} [a] @param {number} [b] @param {number} [imm] */
     const emit = (ch, op, d, a = 0, b = 0, imm) => {
       // Reserve SAMPLE, END and the two output moves before unrolling more.
@@ -359,6 +459,18 @@
     const fn = (/** @type {Val} */ a, /** @type {number} */ k, /** @type {number} */ scale) => { const x = scale === 1 ? a : mul(a, { c: scale }); return opI('KFN', x, k); };
     const want = (/** @type {Val} */ v, /** @type {string} */ o) => { if (v.b) throw bad(line, o + ' WANTS NUMBERS'); return v; };
 
+    /** @type {Map<number,Val>} */ const scaled=new Map();
+    /** @param {number} k @param {Val} knob */
+    const scaleKnob=(k,knob)=>{
+      const prior=scaled.get(k);
+      if (prior) return prior;
+      const {scale,low,high}=controls[k];
+      const value=scale==='exp'?mul({c:low},op2('KPOW',{c:high/low},knob)):
+        scale==='steps'?add({c:low},floor(mul(knob,{c:high-low+0.99}))):
+        scale==='switch'?floor(add(knob,{c:0.5})):add(mul(knob,{c:high-low}),{c:low});
+      scaled.set(k,value);
+      return value;
+    };
     /** an expression @param {any} e @param {Map<string, Ent>} env @returns {Val} */
     function ex(e, env) {
       switch (e.k) {
@@ -368,6 +480,8 @@
           throw bad(line, 'AN EFFECT IS NUMBERS ONLY');
         case 'var': {
           const n = env.get(e.n);
+          if (n?.kind==='delayed') readsDelay=true;
+          if (!n && LOOK.includes(e.n)) throw bad(line,'Declare lookahead LOOK before using '+e.n+'.');
           if (!n) throw bad(line, 'NO NAME ' + e.n.toUpperCase());
           if (n.kind === 'line') throw bad(line, 'A LINE IS READ BY TAP(' + e.n.toUpperCase() + ', SECONDS)');
           if (n.kind === 'track') {
@@ -449,18 +563,22 @@
             const period=reg(beats).r, prior=clocks.get(period);
             if (prior) return prior;
             const buf=8+clocks.size;
-            if (buf>=MC.NBUF) throw bad(line,'DSP-88 has eight effect clocks. Share a phase with let.');
+            if (buf>=bufferLimit) throw bad(line,look?'Lookahead leaves room for six effect clocks.':'DSP-88 has eight effect clocks. Share a phase with let.');
             // BCLOCK reads the period and retains three counters. Reserve a
             // contiguous run, skipping the extended knob input addresses.
-            const start=free.findIndex((r,i)=>free[i+3]===r-3);
-            if (start<0) throw bad(line,'beatPhase needs four consecutive DSP registers. Use fewer states.');
-            const k=free.splice(start,4)[3];
+            const k=bank(4,'beatPhase');
             emit(true,'KMOV',k,period);
             emit(true,'BCLOCK',buf,0,k,0);
             const phase={r:emit(false,'KLAST',alloc(),buf),ch:false};
             clocks.set(period,phase);
             return phase;
           }
+          if (e.f==='scaled') {
+            const arg=e.args[0], entry=arg?.k==='var'?env.get(arg.n):null;
+            if (e.args.length!==1 || entry?.kind!=='knob') throw bad(line,'Use scaled(NAME) with a knob from this panel.');
+            return scaleKnob(knobs.indexOf(arg.n),entry.v);
+          }
+          if (e.f==='peakHold' || e.f==='follow') throw bad(line,'Use let level = '+e.f+'(signal, '+(e.f==='follow'?'attackMs, ':'')+'releaseMs) outside a branch or function.');
           if (e.f==='mono') throw bad(line,'Put mono() on its own line before the first filter or calculation.');
           if (filters.has(e.f)) throw bad(line,'Put '+e.f+'(frequency, Q) on its own line before the first calculation.');
           if (e.f === 'tap' || e.f === 'tapSamples') {
@@ -504,7 +622,23 @@
         switch (s.k) {
           case 'let':
             if (env.has(s.n)) throw bad(line, s.n.toUpperCase() + ' IS ALREADY MADE');
-            env.set(s.n, { kind: 'let', v: ex(s.e, env) }); break;
+            if (list===prog && s.e.k==='call' && (s.e.f==='peakHold'||s.e.f==='follow')) {
+              const {f,args}=s.e, peak=f==='peakHold';
+              if (args.length!==(peak?2:3)) throw bad(line,peak?'Use peakHold(signal, releaseMs).':'Use follow(signal, attackMs, releaseMs).');
+              const x=reg(want(ex(args[0],env),f)), k=bank(3,f);
+              for (let i=1;i<args.length;i++) {
+                const ms=want(ex(args[i],env),f);
+                if (!chOf(ms) || (isC(ms) && !(ms.c>0))) throw bad(line,'Envelope times use positive milliseconds or a control.');
+                const t=isC(ms)?ms:op2('KMAX',ms,{c:0.000001});
+                const samples=mul(mul(t,{c:0.001}),{r:READS.sr,ch:true});
+                const decay=fn(div({c:-1},samples),1,Math.LOG2E);
+                emit(true,'KMOV',k+(peak?2:i),reg(peak?decay:sub({c:1},decay)).r);
+              }
+              emit(false,'BK',4,x.r);
+              emit(false,'BENV',4,4,k,+peak);
+              env.set(s.n,{kind:'let',v:{r:emit(false,'KLAST',alloc(),4),ch:false}});
+            } else env.set(s.n, { kind: 'let', v: ex(s.e, env) });
+            break;
           case 'set': {
             const n = env.get(s.n); if (!n) throw bad(line, 'NO NAME ' + s.n.toUpperCase());
             if (!['let', 'state', 'io'].includes(n.kind)) throw bad(line, s.n.toUpperCase() + ' IS ' + (n.kind === 'knob' ? 'A KNOB' : n.kind === 'line' ? 'A LINE' : 'READ ONLY') + ': NOT SET');
@@ -556,7 +690,7 @@
               const slot=/** @type {number} */ (ln.at), origin=calls[0] ?? line;
               if (inIf) throw bad(origin, 'WRITE A LINE OUTSIDE AN IF OR A SHORT-CIRCUIT CONDITION, ONCE A SAMPLE');
               const prior=written.get(slot);
-              if (prior!=null) throw bad(origin, lns[slot][0]+' is already written on line '+prior+'. Write each line ONCE A SAMPLE.');
+              if (prior!=null) throw bad(origin, lns[slot-(look?2:0)][0]+' is already written on line '+prior+'. Write each line ONCE A SAMPLE.');
               written.set(slot, origin);
               const x = reg(want(ex(e.args[1], env), 'WRITE')); emit(false, 'BK', 4, x.r); emit(false, 'DWRITE', /** @type {number} */ (ln.at), 4); break;
             }
@@ -574,7 +708,7 @@
     for (const k of TRACK) env.set(k, { kind: 'track', v: { c: 0 } });
     for (const k of SIDE) env.set(k, { kind: 'side', v: { c: 0 } });
     for (const k of Object.keys(READS)) env.set(k, { kind: 'read', v: { r: READS[k], ch: true } });
-    lns.forEach(([n], i) => env.set(n, { kind: 'line', v: { c: 0 }, at: i }));
+    lns.forEach(([n], i) => env.set(n, { kind: 'line', v: { c: 0 }, at: i+(look?2:0) }));
     /** @type {Map<string, number>} */ const sreg = new Map();
     for (const [n, v] of states) {
       const r = /** @type {number} */ (free.pop());
@@ -586,8 +720,31 @@
     // optimization since it still contains the original right channel.
     if (!mono) emit(false, 'KLAST', inR, 1);
     env.set('left', { kind: 'io', v: { r: inL, ch: false } }); env.set('right', { kind: 'io', v: { r: mono?inL:inR, ch: false } });
+    const bufferLimit=MC.NBUF-(look?2:0);
+    let lookPeriod, readsDelay=false;
+    if (look) {
+      // The mixer and both taps use the same scaled, rounded control.
+      // DLOOP handles delays shorter than a chunk, including preview rates.
+      line=look.line;
+      const knob=/** @type {Ent} */ (env.get(knobs[look.k]));
+      const ms=scaleKnob(look.k,knob.v);
+      const samples=reg(floor(add(mul(mul(ms,{c:0.001}),{r:READS.sr,ch:true}),{c:0.5})));
+      lookPeriod=samples.r;
+      for (const channel of [0,1]) {
+        const r=emit(false,'KLAST',alloc(),bufferLimit+channel);
+        env.set(LOOK[channel],{kind:'delayed',v:{r,ch:false}});
+      }
+    }
     /** @type {Map<number,number>} */ const written = new Map();
     sts(prog, env);
+    if (look && lookPeriod!=null) {
+      if (!readsDelay) throw bad(look.line,'Use delayedLeft or delayedRight in the output, or remove lookahead.');
+      // Keep the delayed inputs read-only in SAMPLE. A buffer written
+      // anywhere in the loop holds history rather than the next input.
+      line=look.line;
+      emit(true,'BK',4,lookPeriod);
+      for (const channel of [0,1]) emit(true,'DLOOP',bufferLimit+channel,mono?0:channel,bank(3,'lookahead'),256+4*16+channel);
+    }
     line = at;
     // Output expressions can still name an old state. Capture them
     // before committing any assignments for the following sample.
@@ -629,7 +786,7 @@
     for (let i=body.length-2;i>=0;i--) {
       const [op,d,r]=body[i], next=body[i+1];
       if (op!=='BK' || d!==4) continue;
-      if (next[0]==='DTAP' && buffer<MC.NBUF && (MC.isInput(+r)||fixed.has(+r))) {
+      if (next[0]==='DTAP' && buffer<bufferLimit && (MC.isInput(+r)||fixed.has(+r))) {
         next[2]=buffer;
         pre.push(['BK',buffer++,r,0]); preLines.push(bodyLines[i]);
       } else if (next[0]==='DWRITE') {
@@ -665,13 +822,28 @@
       for (let j=1;j<=3;j++) if (op?.[j]==='K' || op?.[j]==='W')
         ins[j]=into.get(+ins[j])??ins[j];
     }
-    const code = pre.concat([['SAMPLE', 0, 0, 0]], body, [['END', 0, 0, 0]], post);
-    const sourceLines=preLines.concat(0, bodyLines, 0, postLines);
-    const registers=assignRegisters(code,sourceLines,pre.length,free,at);
+    const blocks=!states.length && !lns.length ? envelopeBlocks(pre,body,bodyLines) : undefined;
+    if (blocks && post.length===2 && [0,1].every(ch=>{
+      const move=blocks.code[blocks.code.length-2+ch];
+      // Both outputs are already in scratch buffers, and neither needs
+      // the original L/R. A swap still requires the staging buffers.
+      return move?.[0]==='BMOV' && move[1]===2+ch && +move[2]>=4 &&
+        post[ch][0]==='BMOV' && post[ch][2]===2+ch;
+    })) {
+      for (const ch of [0,1]) blocks.code[blocks.code.length-2+ch][1]=ch;
+      post.length=postLines.length=0;
+    }
+    const code=blocks ? pre.concat(blocks.code,post) : pre.concat([['SAMPLE',0,0,0]],body,[['END',0,0,0]],post);
+    const sourceLines=blocks ? preLines.concat(blocks.source,postLines) : preLines.concat(0,bodyLines,0,postLines);
+    const registers=assignRegisters(code,sourceLines,blocks?code.length:pre.length,free,at);
     const names = knobs.map(k => k.toUpperCase().slice(0, 10)); while (names.length < 4) names.push('P' + (names.length + 1));
     const dflt = defaults.slice(); while (dflt.length < names.length) dflt.push(50);
     /** @type {MicroProg} */
     const p = { mc: 4, name, knobs: names, defaults: dflt, lines: lns.map(l => l[1]), init: Array.from(init,x => x || 0), code, tool: 'MUSIC EFFECT' };
+    if (look) {
+      p.late={k:look.k,lo:look.lo,hi:look.hi};
+      p.lines.unshift(look.hi*0.001,look.hi*0.001);
+    }
     if (about) p.about = about;
     const v = MC.verify(p);
     if (!v.ok) throw bad(at, 'IT DOES NOT FIT THE DSP-88: ' + v.error);
@@ -690,8 +862,16 @@
     // through helpers in the reference script when it uses the song clock.
     const clock=r.prog.code?.some(c=>c[0]==='BCLOCK');
     const helpers=new Set(r.defs.flatMap(s=>s.match(/^\s*def\s+(\w+)/)?.slice(1) || []));
-    const timed=(/** @type {string} */ s)=>!clock?s:s.replace(/\b(\w+)\s*\(\s*(\)?)/g,
+    const knobAt=(/** @type {number} */ i)=>f32(f32(Math.min(100,Math.max(0,o.knobs?.[i]??r.prog.defaults?.[i]??50)))/100);
+    const timed=(/** @type {string} */ s)=>{
+      s=s.replace(/\bscaled\s*\(\s*(\w+)\s*\)/g,(match,name)=>{
+        const i=r.knobs.indexOf(name), c=r.face.controls[i];
+        if (!c) return match;
+        return '('+num(c.scale==='switch'?+(knobAt(i)>=0.5):window.S88Spl.controlNumber(c,knobAt(i)))+')';
+      });
+      return !clock?s:s.replace(/\b(\w+)\s*\(\s*(\)?)/g,
       (match,name,close)=>name==='beatPhase'||helpers.has(name)?name+'(clock_'+(close?')':', '):match);
+    };
     const out = r.defs.map(timed).concat([
       'def tap(ln, secs)', '  return tapSamples(ln, secs * ln.sr)', 'end',
       'def tapSamples(ln, samples)', '  let n = len(ln.b)', '  let d = clamp(samples, 1, n - 2)', '  let i = floor(d)', '  let a = ln.b[(ln.w - i) % n]',
@@ -723,9 +903,18 @@
       '  return y', 'end');
     if (clock) out.push('def beatPhase(clock_, beats)', '  let cycles_ = clock_ / (4 * max(beats, 0.0625))',
       '  return cycles_ - floor(cycles_)', 'end');
-    r.knobs.forEach((k, i) => out.push('let ' + k + ' = ' + num(f32(f32(Math.min(100, Math.max(0, o.knobs && o.knobs[i] != null ? o.knobs[i] : r.prog.defaults ? /** @type {number[]} */ (r.prog.defaults)[i] : 50))) / 100))));
+    r.knobs.forEach((k,i)=>out.push('let '+k+' = '+num(knobAt(i))));
     for (const [n, s] of r.lines) out.push('let ' + n + ' = {b: list(' + (Math.max(Math.floor(s * sr), MC.CHUNK) + 4) + ', 0), w: 0, sr: sr}');
     for (const [n, v] of r.states) out.push('let ' + n + ' = ' + num(v));
+    const envelopes=r.prog.code?.filter(c=>c[0]==='BENV').length || 0;
+    if (envelopes) out.push('let env_ = list('+envelopes+', 0)',
+      'def peakHold_(e, i, sr, x, ms)', '  if x > e[i]', '    e[i] = x', '  else',
+      '    e[i] = e[i] * exp(-1 / (max(ms, 0.000001) * 0.001 * sr))', '  end', '  return e[i]', 'end',
+      'def follow_(e, i, sr, x, up, down)', '  let ms = down', '  if x > e[i]', '    ms = up', '  end',
+      '  e[i] = e[i] + (x - e[i]) * (1 - exp(-1 / (max(ms, 0.000001) * 0.001 * sr)))', '  return e[i]', 'end');
+    const late=MC.lateOf(r.prog);
+    if (late.k>=0) out.push('let lookMs_ = '+r.knobs[late.k]+' * '+num(late.hi-late.lo)+' + '+num(late.lo),
+      'let lag_ = round(lookMs_ * 0.001 * sr)', 'let pastL_ = list(lag_, 0)', 'let pastR_ = list(lag_, 0)');
     const side = MC.readsSide(r.prog);
     if (side) out.push('let hasInputB = ' + !!o.side,
       'let in_b_ = [' + Array.from(inL, (_, i) => num(f32(o.side?.[i] ?? 0))).join(', ') + ']');
@@ -733,7 +922,7 @@
       'let out_l_ = []', 'let out_r_ = []', 'for left in in_l_ as n_', '  let right = in_r_[n_]');
     if (side) out.push('  let inputB = in_b_[n_]');
     if (clock) out.push('  let clock_ = pos + n_ * (bpm / (15 * sr))');
-    let history=0, mono=false;
+    let history=0, mono=false, delayed=false, envelope=0;
     for (const l of r.main) {
       const call=timed(l), m=call.match(/^\s*(\w+)\s*\((.*)$/);
       if (m?.[1]==='mono') {
@@ -745,7 +934,15 @@
           history+=2;
         }
         if (mono) out.push('  right = left');
-      } else out.push('  '+call);
+      } else {
+        if (late.k>=0 && call.trim() && !call.trim().startsWith('#') && !delayed) {
+          out.push('  let delayedLeft = pastL_[n_ % lag_]', '  let delayedRight = pastR_[n_ % lag_]',
+            '  pastL_[n_ % lag_] = left', '  pastR_[n_ % lag_] = right');
+          delayed=true;
+        }
+        out.push('  '+call.replace(/^(\s*let\s+\w+\s*=\s*)(peakHold|follow)\s*\(/,
+          (_,prefix,name)=>prefix+name+'_(env_, '+(envelope++)+', sr, '));
+      }
     }
     out.push('  push(out_l_, left)', '  push(out_r_, right)', 'end', 'say out_l_', 'say out_r_');
     return out.join('\n') + '\n';
@@ -773,8 +970,8 @@
   // SPL's block: effect NAME ... end, its body SPL
   if (window.S88Spl && window.S88Spl.block) window.S88Spl.block('effect', {
     nests: true,
-    vocabulary: () => ({ names: IO.concat(SIDE, TRACK, Object.keys(READS)), funcs: Object.keys(FNS).concat('beatPhase', ...chipOps),
-      words: ['about', 'knob', 'line', 'state', 'faceplate', 'meter', 'signal', 'scope', 'control', 'switch', 'group', 'let', 'if', 'else', 'repeat', 'def', 'return', 'end'] }),
+    vocabulary: () => ({ names: IO.concat(SIDE, TRACK, LOOK, Object.keys(READS)), funcs: Object.keys(FNS).concat('beatPhase', ...chipOps),
+      words: ['about', 'knob', 'line', 'state', 'faceplate', 'meter', 'signal', 'scope', 'lookahead', 'control', 'switch', 'group', 'let', 'if', 'else', 'repeat', 'def', 'return', 'end'] }),
     read: (/** @type {any[]} */ head, /** @type {{ line: number, text: string }[]} */ lines, /** @type {number} */ line, /** @type {string} */ text) => {
       if (head.length !== 1 || (head[0].t === 'id' && head[0].v.includes('.'))) throw bad(line, 'EFFECT NAME');
       return { lib: 'effects', calls: [['effect_build', read(String(head[0].v), lines, line, text).prog]] };

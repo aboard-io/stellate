@@ -577,6 +577,7 @@ window.S88App.splFiles = {
     "folder",
     "key-swell",
     "line-enhancer",
+    "look-comp",
     "lowpass",
     "plucked-string",
     "smoother",
@@ -961,6 +962,12 @@ window.S88App.splMetadata = {
     "factory": "13",
     "icon": "fx:FILTER",
     "about": "Turn Mode from tones to noise. What can the filter predict?"
+  },
+  "effects/look-comp": {
+    "title": "Look Comp",
+    "factory": "14",
+    "icon": "fx:COMPRESSOR",
+    "about": "Set Ratio to 1:1 and move Look ahead. Watch the hit shift. Raise Ratio to hear the peak soften."
   },
   "effects/lowpass": {
     "title": "Low pass",
