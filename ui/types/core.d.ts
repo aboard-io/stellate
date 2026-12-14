@@ -653,7 +653,7 @@ interface MicroNode { mod?: string; jin?: Record<string, string>; jout?: Record<
 interface MicroWire { from: string; out: string | number; to: string; in: string | number }
 interface MicroGraph { controls?: Record<number, FaceControl>; name?: string; knobs?: string[]; defaults?: number[]; /** (a picture design) its palette, 0..8 */ pal?: number; black?: boolean; nodes: MicroNode[]; wires: MicroWire[] }
 /** a program as the engine reads it (src/stellate88/MicroProg.h), and what DESIGN keeps with it */
-interface MicroProg { mc: number; name: string; about?: string; knobs?: string[]; lines: number[]; init: number[]; code: (string | number)[][]; graph?: MicroGraph; cost?: number; error?: string; tool?: string; /** the SPL block it was written as, comments too (kept until it is edited) */ spl?: string;
+interface MicroProg { mc: number; automation?: number; name: string; about?: string; knobs?: string[]; lines: number[]; init: number[]; code: (string | number)[][]; graph?: MicroGraph; cost?: number; error?: string; tool?: string; /** the SPL block it was written as, comments too (kept until it is edited) */ spl?: string;
   natives?: string[]; /** (spec 69) the delay it declares: ms, or lo..hi ms along knob k (0: P1) */ late?: number | { k: number, lo: number, hi: number }; /** (49.6) its spectra's sizes, its impulses [name, secs] */ frames?: number[]; irs?: [string, number][]; defaults?: number[]; ported?: string; /** (a voice design, 52) the print's gain, for LIVE */ gain?: number;
   /** (43.20) a picture design's program: its kind (GEN, FX, WIPE), palette and steps */
   pix?: number; kind?: string; pal?: number; black?: boolean; px?: number[][];

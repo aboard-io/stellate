@@ -152,6 +152,7 @@ struct Ins { uint8_t op = NOP, d = 0, a = 0, b = 0, f = 0; double imm = 0; };
 
 struct Prog {
     int version = VERSION;
+    int automation = 0; // USER knob interval in samples. Zero keeps end-of-chunk interpolation.
     std::string name;
     std::vector<Ins> code;
     std::vector<double> lines; // each line's length in seconds

@@ -494,6 +494,8 @@ Open [Trance Gate](effects/trance-gate.spl) and choose **Source**. Find `stepMas
 
 [Chopper](effects/chopper.spl) makes four decisions at the start of a slice. Each `noiseBlock(seed)` with the same seed draws the next block from one stream in declaration order. Use `noise(seed)` for independent generators that start alike.
 
+[Transient](effects/transient.spl) uses `automation 16` to follow quick knob moves. Put the declaration above the signal code. During a change the mixer reads the ramp at the first sample of each group of 16. Try `automation 32` to spend fewer cycles. Omit the line for the default timing, which reads the end of each group of 64. Effects that count blocks or take a snapshot per block will also see shorter blocks while knobs move.
+
 [Flanger](effects/flanger.spl) uses `let echo = feedbackDelay(tape, left, distance, gain, 0)`. The result is the delayed signal. Mix in the original yourself. Try changing the last argument to 0.5 to darken each repeat. Feedback ranges from −1 to 1 and damping from 0 to 1. Use a separate line per channel among the first four lines. Keep feedback below unity in magnitude for a fading echo.
 
 [Doubler](effects/doubler.spl) uses `let target = noiseHz(21305, 4)` to pick a new value four times a second. The first draw happens immediately. The chip rounds each period up to a whole sample. Give it a fixed positive rate and an integer seed from 0 to 4294967295. Follow with `let drift = lag(target, 0.000015)` to turn the jumps into gradual changes.

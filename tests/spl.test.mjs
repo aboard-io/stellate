@@ -612,6 +612,24 @@ end`);
     check(js.L.some(v=>v!==0) && js.L.every((v,i)=>v===js.R[i] && v===Math.fround(engine[0][i])),
       'equal noise seeds reproduce the same stream on two independent generators');
   }
+  {
+    const src=readFileSync(join(root,'ui/spl/effects/transient.spl'),'utf8');
+    const make=header=>E.from(src.replace('automation 16',header)).prog;
+    const normal=make(''), fine=make('automation 16'), medium=make('automation 32');
+    check(!normal.automation && fine.automation===16 && medium.automation===32 &&
+      fine.cost>=medium.cost && medium.cost>=normal.cost && fine.cost>normal.cost &&
+      [fine,medium,normal].every(p=>call('microVerify',p).cost===p.cost),
+      'the compiler and engine budget finer control intervals at the same price');
+    for (const automation of [0,1,16.5,64,'16',null]) {
+      const p={...fine,automation};
+      check(!MC.verify(p).ok && !call('microVerify',p).ok,'invalid automation interval '+JSON.stringify(automation));
+    }
+    for (const header of ['automation 8','automation 16\nautomation 32','let x = left\nautomation 16']) {
+      let failure;
+      try { make(header); } catch(e) { failure=e; }
+      check(/automation 16/.test(failure?.message),'automation diagnostic for '+header);
+    }
+  }
   for (const body of ['let x = phaseHz(left)','let x = phaseStep()', 'let x = glide(1, 0)', 'let x = glide(left, 0.1)', 'let x = glide(1, 1.1)', 'let x = syncPhase(0.01, 1)', 'let x = syncPhase(1)',
       'left = stepMask("", left)', 'left = stepMask("x-x", left)', 'left = stepMask("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", left)','let x = noise(-1)','let x = noise(4294967296)',
       'let x = noise(1.5)','let x = noiseHz(0, 0)','let x = noiseHz(0, left)','let x = lag(left, 2)','let x = sampleHold(left)','left = sampleHold(left, right)']) {

@@ -626,7 +626,8 @@ void InsertProc::user(const InsertSlot& s, float* L, float* R, int n, const Cloc
     bool moving = false;
     for (int q = 0; q < mc::NKNOB; ++q) moving = moving || s.p[q] != uLast[q];
 #pragma clang diagnostic pop
-    const int piece = moving ? mc::CHUNK : 256;
+    const int interval = mcm->prog().automation;
+    const int piece = moving ? (interval ? interval : mc::CHUNK) : 256;
     float kp[mc::NKNOB];
     for (int q = 0; q < mc::NKNOB; ++q) kp[q] = s.p[q];
     for (int i0 = 0; i0 < n; i0 += piece) {
@@ -636,7 +637,12 @@ void InsertProc::user(const InsertSlot& s, float* L, float* R, int n, const Cloc
         float* yl = tw[0];
         float* yr = tw[1];
         mcm->setSide(c.side ? c.side + i0 : nullptr); // (its KEY, the second input: BSIDE)
-        if (moving) { const float f = float(i0 + m) / float(n); for (int q = 0; q < mc::NKNOB; ++q) kp[q] = uLast[q] + (s.p[q] - uLast[q]) * f; }
+        if (moving) {
+            // Match the native coefficient updates at the first sample of
+            // each interval. Unmarked programs keep their end-of-chunk ramp.
+            const float f = interval ? float(i0 + 1) * (1.f / float(n)) : float(i0 + m) / float(n);
+            for (int q = 0; q < mc::NKNOB; ++q) kp[q] = uLast[q] + (s.p[q] - uLast[q]) * f;
+        }
         mcm->run(xl, xr, yl, yr, m, kp, clk.bpm, clk.pos16 + clk.inc16 * i0, clk.inc16);
         for (int j = 0; j < m; ++j) {
             const float a = std::isfinite(yl[j]) ? clampf(yl[j], -4, 4) : 0.f, b = std::isfinite(yr[j]) ? clampf(yr[j], -4, 4) : 0.f;

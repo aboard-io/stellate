@@ -229,6 +229,8 @@
     if (!p || typeof p !== 'object') return fail('NOT A PROGRAM');
     const v = p.mc == null ? VERSION : p.mc;
     if (!(v >= 1 && v <= VERSION)) return fail('MICROCODE VERSION ' + v + ' NOT KNOWN');
+    if (p.automation !== undefined && p.automation !== 16 && p.automation !== 32)
+      return fail('AUTOMATION NEEDS 16 OR 32 SAMPLES');
     const code = p.code || [], lines = p.lines || [];
     if (code.length > maxCodeOf(v)) return fail('TOO LONG');
     if (lines.length > nlineOf(v)) return fail('TOO MANY LINES');
@@ -336,6 +338,7 @@
     const vl = vecLanes(code, nk);
     if (vl.error) return fail(vl.error);
     block += vl.cost;
+    if (p.automation) scalar *= CHUNK / p.automation;
     const cost = block + Math.ceil(scalar / SCALAR_PER_CYCLE);
     if (cost > capacity) return { ok: false, cost, error: 'OVER BUDGET: ' + cost + ' CYCLES' };
     return { ok: true, cost, error: '', latency: FR ? FR.frameLatency(p, named) : 0 };

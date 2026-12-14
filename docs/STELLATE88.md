@@ -7745,7 +7745,7 @@ these (and 49.4's) to the engine, to the bit where no maths function is called, 
 | PING-PONG | 167 | 68 | within 0.1% at all nine time positions |
 | FLANGER | 64 | 36 | within 0.1% at three free-running rates |
 | DOUBLER | 124 | 72 | within 0.1% with the same seed |
-| TRANSIENT | 125 | 40 | within 0.1% at four fixed settings |
+| TRANSIENT | 156 | 40 | within 0.1% at four fixed settings and under automation |
 | WIDER | 51 | 32 | within 0.1% including mono |
 | TRANCE GATE | 121 | 20 | its rounding |
 | CHOPPER | 166 | 40 | its level (its own slices) |
@@ -9605,9 +9605,14 @@ behind the transport (`M.lateSteps`). The click, MIDI out, an AUDIO take, the me
 
 The track inserts' own types glide every setting across the block already (per sample, a filter's coefficients
 every 16); the strips, the sends, the returns, the master level and the strip EQ glide; the pack's programs glide
-by `PGlide`. What stepped was a USER program's K1..K4, once a block. Now a change glides there a chunk (64 samples)
-at a time across the block (Insert.cpp `InsertProc::user`: the machine loads its knobs once a chunk; Micro.cpp is
-not touched). Held still, a block runs as before, bit for bit.
+by `PGlide`. A USER insert interpolates changed knobs across the host block. By default it takes the value at
+the end of each 64-sample chunk, including a shorter final chunk.
+
+An SPL effect can declare `automation 16` or `automation 32` once before its signal code. The compiled program
+stores the interval in `automation`. When a knob moves, the mixer samples the ramp at the first sample of each
+interval, including a short tail. With unchanged knobs the machine still runs full chunks. Verification budgets
+four or two times the scalar work respectively. The interval participates in the program hash so editing it
+replaces the running program. Programs that omit it keep their existing hash, price and ramp.
 
 ### 69.4 On the screen
 

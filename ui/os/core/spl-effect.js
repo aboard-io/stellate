@@ -382,7 +382,7 @@
     /** @type {string[]} */ const knobs = []; /** @type {number[]} */ const defaults = [], knobLines = [];
     /** @type {[string, number][]} */ const lns = []; /** @type {[string, number][]} */ const states = [];
     /** @type {{name:string,line:number}|undefined} */ let ahead;
-    let about = '', started = false;
+    let about = '', started = false, automation = 0;
     /** @type {{name:string,line:number}|undefined} */ let partials;
     /** @type {EffectFace} */
     const face = { title: '', meter: false, controls: [] };
@@ -400,6 +400,12 @@
       const t = l.text.replace(/#.*$/, '').trim();
       let m = /^about\s+"([^"]*)"$/i.exec(l.text.trim());
       if (m && !started) { about = m[1].toUpperCase().slice(0, 160); body.push(''); continue; }
+      if (/^automation\b/i.test(t) && !/^automation\s*=/i.test(t)) {
+        const match=/^automation\s+(16|32)$/i.exec(t);
+        if (!match || started || automation) throw bad(l.line,'Use automation 16 or automation 32 once before the signal code.');
+        automation=Number(match[1]);
+        body.push(''); continue;
+      }
       if (/^lookahead\b/i.test(t) && !/^lookahead\s*=/i.test(t)) {
         const match=/^lookahead\s+(\w+)$/i.exec(t);
         if (!match || started || ahead) throw bad(l.line,'Use lookahead LOOK once before the signal code.');
@@ -510,7 +516,7 @@
     for (const name of chipOps) if (r.defs?.[name])
       throw bad(lineOf(r.defs[name].line),name+' is a chip operation. Choose another function name.');
     if (r.uses && r.uses.length) throw bad(at, 'AN EFFECT USES NO LIBRARY');
-    const {prog,sourceLines,registers} = compile(String(name).toUpperCase().slice(0, 24), about, knobs, defaults, lns, states, r.prog || [], r.defs || {}, lineOf, at, look, face.controls);
+    const {prog,sourceLines,registers} = compile(String(name).toUpperCase().slice(0, 24), about, knobs, defaults, lns, states, r.prog || [], r.defs || {}, lineOf, at, look, face.controls, automation);
     if (face.bands && !prog.code?.some(c=>c[0]==='VMIX'))
       throw bad(lines.find(l=>/^\s*scope\s+bands\b/i.test(l.text))?.line??at,'Use scope bands with mixBands.');
     if (text) prog.spl = text.slice(0, 20000);
@@ -532,9 +538,10 @@
    * @param {[string, number][]} states @param {any[]} prog @param {Record<string, any>} defs @param {(k: number) => number} lineOf @param {number} at
    * @param {{k:number,lo:number,hi:number,line:number}|undefined} look
    * @param {FaceControl[]} controls
+   * @param {number} automation
    * @returns {{prog:MicroProg, sourceLines:number[], registers:{used:number,capacity:number}}}
    */
-  function compile(name, about, knobs, defaults, lns, states, prog, defs, lineOf, at, look, controls) {
+  function compile(name, about, knobs, defaults, lns, states, prog, defs, lineOf, at, look, controls, automation) {
     /** @typedef {{ c: number, b?: boolean } | { r: number, ch: boolean, b?: boolean }} Val */
     /** @typedef {{ kind: string, v: Val, at?: number, assigned?: number }} Ent */
     /** @type {(string | number)[][]} */ const pre = [], body = [];
@@ -1421,6 +1428,7 @@
       p.late={k:look.k,lo:look.lo,hi:look.hi};
       p.lines.unshift(look.hi*0.001,look.hi*0.001);
     }
+    if (automation) p.automation = automation;
     if (about) p.about = about;
     const v = MC.verify(p);
     if (!v.ok) throw bad(at, 'IT DOES NOT FIT THE DSP-88: ' + v.error);
@@ -1740,7 +1748,7 @@ end`);
   if (window.S88Spl && window.S88Spl.block) window.S88Spl.block('effect', {
     nests: true,
     vocabulary: () => ({ names: IO.concat(SIDE, TRACK, LOOK, Object.keys(READS)), funcs: Object.keys(FNS).concat(chipOps),
-      words: ['about', 'knob', 'line', 'state', 'faceplate', 'meter', 'signal', 'scope', 'lookahead', 'control', 'mark', 'switch', 'group', 'let', 'if', 'else', 'repeat', 'for', 'in', 'stereo', 'def', 'return', 'end'] }),
+      words: ['about', 'knob', 'line', 'state', 'faceplate', 'meter', 'signal', 'scope', 'lookahead', 'automation', 'control', 'mark', 'switch', 'group', 'let', 'if', 'else', 'repeat', 'for', 'in', 'stereo', 'def', 'return', 'end'] }),
     read: (/** @type {any[]} */ head, /** @type {{ line: number, text: string }[]} */ lines, /** @type {number} */ line, /** @type {string} */ text) => {
       if (head.length !== 1 || (head[0].t === 'id' && head[0].v.includes('.'))) throw bad(line, 'EFFECT NAME');
       return { lib: 'effects', calls: [['effect_build', read(String(head[0].v), lines, line, text).prog]] };

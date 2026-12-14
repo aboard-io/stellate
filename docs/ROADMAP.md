@@ -96,7 +96,7 @@ The ten tools share [listening comparisons](../ui/spl/studios/README.md) across 
 
 20 of 56 machine inserts now open as editable SPL. [Flanger](../ui/spl/effects/flanger.spl) uses DLOOP for stereo feedback and [Doubler](../ui/spl/effects/doubler.spl) uses BDRIFT for repeatable tape drift. Both run in blocks. Across 101 fixed settings at 44.1, 48 and 96 kHz, relative RMS error stayed below 0.003% for both and for [Transient](../ui/spl/effects/transient.spl). The mixer keeps the cheaper native versions. Flanger uses a free-running oscillator and Doubler has a fixed seed.
 
-Next, align Transient automation. Abrupt changes to all four controls every 4,096 samples raised its relative RMS error to 7.2%. The native insert updates controls every 16 samples and the USER program every 64.
+[Transient](../ui/spl/effects/transient.spl) declares `automation 16` to match native knob timing. Changing all four controls every 4,096 samples now gives 0.0017% relative RMS error across 44.1, 48 and 96 kHz, down from 7.2%. Its budget rises from 125 to 156 cycles. The [mixer regression](../tests/s88micro.cpp) also changes all four controls every 128 samples.
 
 [Wider](../ui/spl/effects/wider.spl) uses DLOOP for a short delay, cutting the port from 99 to 51 cycles. [Ping-Pong](../ui/spl/effects/ping-pong.spl) uses a fixed list for nine beat divisions and previews nine beats. It costs 167 cycles. Across 2,482,176 samples per effect at three rates, peak differences from native were 2.98 × 10⁻⁸ and 1.19 × 10⁻⁷ respectively. The native inserts cost 32 and 68 cycles and remain the mixer defaults.
 

@@ -8,6 +8,7 @@ effect TRANSIENT
   knob SUSTAIN = 50
   knob SPEED = 50
   knob OUTPUT = 50
+  automation 16
   faceplate "Transient"
   meter level
   signal hit

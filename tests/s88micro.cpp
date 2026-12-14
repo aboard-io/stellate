@@ -659,6 +659,35 @@ int main() {
         }
     }
 
+    // Exercise the actual mixer ramp, including gain changes between blocks.
+    {
+        Song song;
+        song.micro.push_back(mc::fromJson(Json::parse(slurp(std::string(S88_UI_DIR) + "/micro/transient.json"))));
+        InsertProc native, user;
+        native.prepare(SR); user.prepare(SR);
+        InsertSlot a, b;
+        a.type = INS_TRANSIENT; b.type = INS_USER; b.prog = 0;
+        a.mix = b.mix = 100;
+        user.provisionMicro(b, song);
+        double energy = 0, error = 0;
+        for (int k = 0; k < 160; ++k) {
+            float l[128], r[128], x[128], y[128];
+            for (int q = 0; q < 4; ++q) a.p[q] = b.p[q] = float((k * (13 + q * 14)) % 101);
+            for (int i = 0; i < 128; ++i) {
+                const size_t j = size_t(k * 128 + i);
+                l[i] = x[i] = 0.01f * inL[j];
+                r[i] = y[i] = 0.01f * inR[j];
+            }
+            native.process(a, l, r, 128, Clock{}, 1);
+            user.process(b, x, y, 128, Clock{}, 1);
+            for (int i = 0; i < 128; ++i) {
+                energy += l[i] * l[i] + r[i] * r[i];
+                error += (l[i] - x[i]) * (l[i] - x[i]) + (r[i] - y[i]) * (r[i] - y[i]);
+            }
+        }
+        check(energy > 0 && error < 1e-6 * energy, "TRANSIENT moving all four knobs every block, relative RMS " + std::to_string(std::sqrt(error / energy)));
+    }
+
     // ---- (49.4) the second input (BSIDE), the song's clock (BCLOCK), the band bank (VBANK and the vectors)
     {
         auto prog = [](const std::string& code) { return mc::fromJson(Json::parse("{\"mc\":2,\"name\":\"T\",\"lines\":[],\"init\":[],\"code\":[" + code + "]}")); };
@@ -672,6 +701,34 @@ int main() {
             m.run4(k0, k0, l, r, 4, changeA, 120, 0, 0);
             check(p.ok && m.hoistedCount() == 3 && l[0] == 1 && r[0] == 0,
                   "changing one knob restores a reused coefficient before reading and overwriting it");
+        }
+        // The right channel carries a constant so the wet fade cancels.
+        for (int interval : { 0, 16, 32 }) {
+            Song song;
+            auto ramp = prog("[\"BK\",0,0],[\"BK\",1,1]");
+            const auto original = ramp.hash;
+            ramp.automation = interval;
+            bool ok = mc::verify(ramp) && (ramp.hash != original) == (interval != 0);
+            song.micro.push_back(ramp);
+            InsertSlot slot;
+            slot.type = INS_USER; slot.prog = 0; slot.mix = 100;
+            slot.p[0] = 0; slot.p[1] = 100;
+            InsertProc ip;
+            ip.prepare(SR);
+            ip.provisionMicro(slot, song);
+            for (int n : { 128, 67, 9, 128 }) {
+                float l[128] = {}, r[128] = {};
+                ip.process(slot, l, r, n, Clock{}, 1);
+                slot.p[0] = 100;
+                std::fill_n(l, n, 0.f); std::fill_n(r, n, 0.f);
+                ip.process(slot, l, r, n, Clock{}, 1);
+                for (int i = 0; i < n; ++i) {
+                    const int point = interval ? i / interval * interval + 1 : std::min(n, (i / 64 + 1) * 64);
+                    ok = ok && r[i] > 0 && std::fabs(l[i] / r[i] - float(point) / float(n)) < 1e-6f;
+                }
+                slot.p[0] = 0;
+            }
+            check(ok, "USER knob ramp including short tails, automation " + std::to_string(interval));
         }
         // A replacement program needs its note inputs on the first block.
         {
