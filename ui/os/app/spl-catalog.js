@@ -692,6 +692,7 @@ window.S88App.splFiles = {
     "east",
     "effects",
     "euclid",
+    "faces",
     "fm",
     "genre-room",
     "genres",
@@ -783,9 +784,13 @@ window.S88App.splFiles = {
     "86-diagonal-cross",
     "91-heart",
     "96-pointed-star"
+  ],
+  "faces": [
+    "voice"
   ]
 };
 window.S88App.splRooms = ["acid-line","chords","dj","ear","east-coast","form","fux","genres","mix","west-coast"];
+window.S88App.splFaces = ["voice"];
 window.S88App.splModules = [
   {
     "lib": "east",
@@ -1035,6 +1040,7 @@ window.S88App.splLibraries = {
   "course": {"funcs":{"course":["title"],"voices":["cantus","line","excantus","exline"],"phase":["title"],"card":["text"],"cue":["text"],"guide":["prompt","segments","duration"],"example":["species"],"mistake":["species"],"task":["text"],"cantus":["given","model","mend"],"answer":[],"check":["species"],"voice":["t","text","unit"],"silence":["t"]},"fields":{},"uses":["pitch","notes"]},
   "effects": {"funcs":{"effect_build":["p"],"turn_on":["t","slot","name","amount"],"turn":["name","amount"]},"fields":{},"uses":[]},
   "euclid": {"funcs":{"euclid":["steps","n","rot"],"onsets":["steps","n","rot"],"picture":["steps","n","rot"]},"fields":{},"uses":[]},
+  "faces": {"funcs":{"command":["id"],"commandwith":["id","args"],"setting":["key"],"named":["cell","label"],"drums":["cell"],"pitched":["cell"],"caption":["label"]},"fields":{"command":["cmd"],"commandwith":["cmd","args"],"setting":["cmd","args"],"named":["cmd","args","label"],"drums":["cmd","args","for"],"pitched":["cmd","args","for"],"caption":["head"]},"uses":[]},
   "fm": {"funcs":{"char_code":["c"],"name10":["s"],"op6":["o"],"fm6":["v"],"ratios4":[],"op4":["o"],"fm4":["v"],"fm_patch":["p","kind","numbers"]},"fields":{},"uses":[]},
   "genre-room": {"funcs":{"bar_steps":["g"],"beat_steps":["g"],"beats":["g"],"meter_words":["g"],"hits":["s","n"],"counted":["g","i"],"counts_list":["g","steps"],"and_list":["words"],"counts":["g","steps"],"lane":["g","k"],"on_beats":["g","steps"],"kick_words":["g"],"back_words":["g"],"hat_words":["g"],"degree_words":["t","n"],"bass_words":["g"],"mode_names":[],"chord_names":[],"chord_words":["g"],"plays":["g","k","otherwise"],"sent_names":[],"plan_names":[],"origin":["g"],"tempo_words":["g"],"weight":["sec"],"by_weight":["form"],"part_name":["p"],"drums_ask":["g","sec"],"bass_ask":["g","sec"],"keys_ask":["g","sec"],"lead_ask":["g","sec"],"ask_for":["g","sec","p"],"section_words":["sec"],"recap_for":["g","sec","p","first"],"genre_room":["g","form"]},"fields":{"mode_names":["ION","DOR","PHR","LYD","MIX","AEO","HAR"],"chord_names":["PLAIN","SEVENS","NINE","DOM7","JAZZ"],"sent_names":["VARY","LONG","HOLD","AABB","NONE"],"plan_names":["SONG","DANCE","HEAD","BLUES","DUB","ARC"]},"uses":["room","theory","rhythm"]},
   "genres": {"funcs":{"genre":["name","family"],"tempo":["bpm","swing"],"meter":["m"],"key":["note","mode","scale"],"harmony":["chords","follow"],"form":["plan","bars"],"changes":["c","x"],"named":["name","chords"],"verse":["x"],"chorus":["x"],"bridge":["x"],"drums":["lanes"],"lane":["letter","line"],"four":[],"backbeat":[],"offbeats":[],"eighths":[],"sixteenths":[],"spread":["n","steps","rot"],"themes":["three"],"bassline":["line"],"comp":["line"],"tune":["line"],"drummer":["sound","kit","level","tone"],"bass":["sound","who","walk","level","tone"],"keyplayer":["sound","who","look","plays","level","tone"],"chair3":["sound","who","look","plays","level","tone"],"lead":["sound","who","look","sentence","amp","level","tone"],"colour":["m","insert","amount","mix","chorus","delay","reverb","lfo","depth","sync","pan"],"rules":["hold","anchor","glue","habits"],"began":["year","place","source"],"placed":["x","y","how","kin"],"notes":["text"],"tags":["words"],"tempos":["lo","hi"],"variation":["t","kind","n","w"],"edited":["t","line","w","name"],"vary":["pct"],"section":["role","bars","reps","keep","low","mid","top"],"sectiondrums":["role","bars","reps","keep","low","mid","top","drums"],"each":["n"],"songlength":["lo","hi"],"must":["roles"],"norepeat":[],"energy":["curve"],"keychange":["n"],"rulescode":["text"]},"fields":{"named":["name","chords"]},"uses":["euclid"]},

@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 2115,
+ "count": 2117,
  "strings": [
   {
    "id": "004f15d109",
@@ -6245,6 +6245,13 @@
    ]
   },
   {
+   "id": "66046ba2e5",
+   "text": "VOICE",
+   "at": [
+    "faces/voice:6 map:title"
+   ]
+  },
+  {
    "id": "663de282c0",
    "text": "Each pass",
    "at": [
@@ -6617,6 +6624,13 @@
    "text": "The amplifier: the signal times its CV. Patch an envelope into CV, or nothing comes out.",
    "at": [
     "libraries/east:165 @module about"
+   ]
+  },
+  {
+   "id": "6c6fd1c7cf",
+   "text": "GLIDE",
+   "at": [
+    "faces/voice:10 named(label)"
    ]
   },
   {

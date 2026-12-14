@@ -1,6 +1,6 @@
 // STELLATE 88 system software: the toolkit's smart controls (docs/HIG.md). A page names commands; these draw them.
 //   K.control  the right element for a command, from the command itself (C.describe): an action a button, a switch a
-//              lit button, up to four choices segments and more a pick, a counted number a field, any other a bar
+//              lit button, up to three choices segments and more a pick, a counted number a field, any other a bar
 //   K.form     rows of them, laid out: a panel is a list of command names (HIG 12)
 //   K.more     a panel's fold: what you set once a song, out of the way until asked for (HIG 6)
 //   K.radar    four to eight values of one thing as one shape, a point each to drag (HIG 9)
@@ -20,7 +20,9 @@ const clamp = K.clamp;
 K.source = (id, x, y, w, h, o) => {
   const drag = K.isDrag(id), hv = K.isHover(id), d = K.drag, far = drag && d && d.moved;
   G.fill(x, y, w, h, o.on ? (o.col || 't3') : hv || drag ? 'g13' : 'g12'); G.frame(x, y, w, h, hv || drag ? 'white' : 'g5');
-  K.elide(id + '.l', x + 3, y + h / 2, w - 6, o.label, 'ink', 'small');
+  const aw = o.art && w >= 40 ? 14 : 0; // (its shape, in small: docs/HIG.md 9)
+  if (aw) G.waveArt(o.art, x + 2, y + 2, aw - 2, h - 4, 'ink');
+  K.elide(id + '.l', x + 3 + aw, y + h / 2, w - 6 - aw, o.label, 'ink', 'small');
   if (far) { const m = K.mouse, ok = !!K.dropDest; G.line(x + w / 2, y + h / 2, m.x, m.y, ok ? 'plus' : 'white', 2); G.fill(m.x - 3, m.y - 3, 7, 7, 'black'); G.fill(m.x - 2, m.y - 2, 5, 5, ok ? 'plus' : 'white'); }
   K.region(x, y, w, h, { id, cursor: 'hand', cmds: o.cmds, tip: o.tip,
     move: (/** @type {number} */ mx, /** @type {number} */ my) => { const t = K.find(mx, my); K.dropDest = t && t.id !== id && t.dest ? t.dest : null; },
@@ -38,6 +40,12 @@ K.more = (id, x, y, w, o = {}) => {
   return open;
 };
 
+// ======================================================================= a moving picture, in small (HIG 9)
+// K.tiny(x, y, w, h, fn): a well with fn(place 0..1, seconds) -> -1..1 drawn across it, now. It moves as the clock
+// does; where the person asks for less motion (prefers-reduced-motion) it stands still.
+const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+K.tiny = (x, y, w, h, fn, col) => { const t = still ? 0 : K.now() / 1000; G.well(x, y, w, h); G.waveArt((/** @type {number} */ p) => fn(p, t), x + 2, y + 2, w - 4, h - 4, col || 'wellText'); };
+
 // ======================================================================= the control a command is
 // o: the control's own options over the command's (label, w, lw, as: 'bar' | 'field' | 'pick' | 'seg' to say which).
 /** @param {any} b a bound number @returns {boolean} a number you set by counting (a field), not one you sweep (a bar) */
@@ -45,12 +53,15 @@ const counted = b => { const step = b.step || 1, n = (b.max - b.min) / step; ret
 K.control = (id, x, y, w, h, cmd, args = {}, /** @type {any} */ o = {}) => {
   const c = C(), d = c.describe(cmd, args);
   if (d.kind === 'action' || d.kind === 'ask' || d.kind === 'toggle') return K.button(id, x, y, w, h, Object.assign({ cmd, args }, o));
-  const b = /** @type {any} */ (c.bind(cmd, args)), label = o.label !== undefined ? o.label : (b.label || d.short || d.label);
+  const b = /** @type {any} */ (c.bind(cmd, args));
+  // what the setting does, moving, at the control's right end (docs/HIG.md 9)
+  if (b.art && o.art !== false && w >= 96) { const aw = 30; K.tiny(x + w - aw, y, aw, h, b.art, b.disabled ? 'wellDim' : undefined); w -= aw + 2; }
+  const label = o.label !== undefined ? o.label : (typeof d.short === 'string' && d.short ? d.short : typeof b.label === 'string' ? b.label : d.label);
   if (d.kind === 'text') return K.textField(id, x, y, w, h, Object.assign(b, o));
   if (d.kind === 'choice') {
     const opts = b.opts || d.opts || [], names = opts.map((/** @type {any} */ q) => q && typeof q === 'object' ? q.label : String(q));
     const lw = o.lw != null ? o.lw : label ? Math.ceil(G.tw(label, 'ui')) + 6 : 0, each = (w - lw) / Math.max(1, names.length);
-    const seg = o.as ? o.as === 'seg' : names.length <= 4 && names.every((/** @type {string} */ n) => G.tw(n, 'small') <= each - 6);
+    const seg = o.as ? o.as === 'seg' : names.length <= 3 && names.every((/** @type {string} */ n) => G.tw(n, 'small') <= each - 6);
     if (!seg) return K.pick(id, x, y, w, h, Object.assign(b, { label, opts }, o));
     if (label) K.label(id + '.l', x, y + h / 2, lw - 4, label, b.disabled ? K.GHOST.ink : 'ink');
     return K.seg(id, x + lw, y, w - lw, h, Object.assign(b, { opts: names, font: 'small' }, o, { label: undefined }));
@@ -65,7 +76,9 @@ K.control = (id, x, y, w, h, cmd, args = {}, /** @type {any} */ o = {}) => {
 // last. A cell: 'cmd' | { cmd, args, w, label, as, ... } (w: K.cols' spec, '1fr' or pixels) | { head: 'A CAPTION' }
 // | { radar: [cells], title, h } | { xy: [cell, cell], title, h } | { more: 'id', rows: [...], label } (a fold: its
 // rows show when it is open) | { gap: px }. o.args: arguments offered to every command (each takes the ones it
-// declares: { t, k }); o.lw: the width of a field's or a pick's name; o.h: a control's height (K.H).
+// declares: { t, k }); o.lw: the width of a field's or a pick's name; o.h: a control's height (K.H). o.tags: what is
+// true now ({ drum: true }); a cell with for: 'drum' (or '!drum') is there only then (docs/HIG.md 8: absent, not a ghost).
+// A cell's id is the form's, a dot, and the cell's id, else its key argument, else its command.
 /** @param {any} cell @param {any} o */
 const argsFor = (cell, o) => {
   if (cell.args) return cell.args;
@@ -74,22 +87,27 @@ const argsFor = (cell, o) => {
   return out;
 };
 const cellOf = (/** @type {any} */ x) => typeof x === 'string' ? { cmd: x } : x;
+/** is this cell there now? @param {any} o */
+const here = o => (/** @type {any} */ c) => { const f = c && c.for; if (!f) return true; const not = f[0] === '!', tag = not ? f.slice(1) : f; return !!((o.tags || {})[tag]) !== not; };
+/** a cell's own id @param {any} c @param {number} [n] */
+K.cellId = (c, n = 0) => c.id || (c.args && typeof c.args.key === 'string' ? c.args.key : c.cmd) || (c.radar ? 'radar' : c.xy ? 'xy' : 'c') + n;
 K.form = (id, r, rows, o = {}) => {
   const h = o.h || K.H, gap = o.gap != null ? o.gap : 6;
   let y = r.y, n = 0;
   const walk = (/** @type {any[]} */ list) => {
     for (const row0 of list) {
-      const row = (Array.isArray(row0) ? row0 : [row0]).map(cellOf), first = row[0];
+      const row = (Array.isArray(row0) ? row0 : [row0]).map(cellOf).filter(here(o)), first = row[0];
+      if (!first) continue;
       if (first.gap) { y += first.gap; continue; }
       if (first.head != null) { K.section(r.x, y + 2, r.w, String(first.head), o.headCol || 'g4'); y += 14; continue; }
       if (first.more) { const open = K.more(String(first.more), r.x, y + 2, r.w, { label: first.label, tip: first.tip }); y += 20; if (open) walk(first.rows || []); continue; }
       const rh = Math.max(...row.map((/** @type {any} */ c) => c.h || h)), cs = K.cols(r.x, r.w, row.map((/** @type {any} */ c) => c.w || '1fr'), gap);
       row.forEach((/** @type {any} */ c, i) => {
-        const cid = id + '.' + (c.id || c.cmd || (c.radar ? 'radar' : c.xy ? 'xy' : 'c') + n), cx = cs[i][0], cw = cs[i][1]; ++n;
+        const cid = id + '.' + K.cellId(c, n), cx = cs[i][0], cw = cs[i][1]; ++n;
         if (c.radar) K.radar(cid, cx, y, cw, rh, c.radar.map(cellOf).map((/** @type {any} */ a) => Object.assign(C().bind(a.cmd, argsFor(a, o)), a.label ? { label: a.label } : {})), { title: c.title, col: c.col });
         else if (c.xy) { const [a, b] = c.xy.map(cellOf).map((/** @type {any} */ q) => Object.assign(C().bind(q.cmd, argsFor(q, o)), q.label ? { label: q.label } : {})); K.xy(cid, cx, y, cw, rh, a, b, { title: c.title, col: c.col }); }
         else if (c.text != null) K.elide(cid, cx, y + rh / 2, cw, String(c.text), c.col || 'g4', 'small');
-        else if (c.cmd && C().get(c.cmd)) { const { cmd, args, w, id: _i, h: _h, ...own } = c; K.control(cid, cx, y + (rh - (c.h || h)) / 2, cw, c.h || h, cmd, argsFor(c, o), Object.assign(o.lw && !own.lw ? { lw: o.lw } : {}, own)); }
+        else if (c.cmd && C().get(c.cmd)) { const { cmd, args, w, id: _i, h: _h, for: _f, ...own } = c; K.control(cid, cx, y + (rh - (c.h || h)) / 2, cw, c.h || h, cmd, argsFor(c, o), Object.assign(o.lw && !own.lw ? { lw: o.lw } : {}, own)); }
       });
       y += Math.max(K.ROW, rh + 4);
     }
@@ -100,7 +118,8 @@ K.form = (id, r, rows, o = {}) => {
 /** the height K.form's rows take, without drawing (a panel sized to its form) @param {any[]} rows @param {any} [o] */
 K.formHeight = (rows, o = {}) => {
   const h = o.h || K.H; let t = 0;
-  const walk = (/** @type {any[]} */ list) => { for (const row0 of list) { const row = (Array.isArray(row0) ? row0 : [row0]).map(cellOf), f = row[0];
+  const walk = (/** @type {any[]} */ list) => { for (const row0 of list) { const row = (Array.isArray(row0) ? row0 : [row0]).map(cellOf).filter(here(o)), f = row[0];
+    if (!f) continue;
     if (f.gap) t += f.gap; else if (f.head != null) t += 14; else if (f.more) { t += 20; if (K.isMore(String(f.more))) walk(f.rows || []); } else t += Math.max(K.ROW, Math.max(...row.map((/** @type {any} */ c) => c.h || h)) + 4); } };
   walk(rows); return t;
 };
@@ -136,18 +155,22 @@ K.radar = (id, x, y, w, h, axes, o = {}) => {
       wheel: (/** @type {number} */ dd) => a.set(q(a.get() + dd * Math.max(step, Math.round((a.max - a.min) / 64)))),
       dbl: a.def !== undefined ? () => a.set(a.def) : null });
   });
-  if (hot >= 0) { const a = axes[hot], v = a.get(), s = a.fmt ? a.fmt(v) : String(Math.round(v)); G.ctext(cx - 20, cy, 40, s, 'ink', 'small'); }
+  if (hot >= 0) { const a = axes[hot], v = a.get(), s = a.fmt ? a.fmt(v) : String(Math.round(v));
+    if (a.art) { K.tiny(cx - 22, cy - 15, 44, 16, a.art); G.fill(cx - 22, cy + 2, 44, 11, 'black'); G.ctext(cx - 20, cy + 7, 40, s, 'white', 'small'); } // (the point in hand: what it does, moving, and its value)
+    else G.ctext(cx - 20, cy, 40, s, 'ink', 'small'); }
 };
 
 // ======================================================================= the X-Y point
 // K.xy(id, x, y, w, h, a, b, o): two bound values as one point in a well: a left to right, b bottom to top. A drag
 // moves both. Each value's name sits on its edge, and is where a right-click finds its MODULATE and AUTOMATE.
-// o.draw(x, y, w, h): a picture under the point (a filter's curve).
+// o.draw(x, y, w, h): a picture under the point (a filter's curve). o.curve: a function 0..1 -> 0..1 drawn there, filled below.
 K.xy = (id, x, y, w, h, a, b, o = {}) => {
   const col = o.col || K.own || 'select', off = K.ghosted(a) || K.ghosted(b), top = o.title ? 10 : 0, wx = x + 12, wy = y + top, ww = w - 12, wh = h - top - 12;
   if (o.title) K.elide(id + '.t', x, y + 5, w, o.title, 'g4', 'small');
   const fa = clamp((a.get() - a.min) / ((a.max - a.min) || 1), 0, 1), fb = clamp((b.get() - b.min) / ((b.max - b.min) || 1), 0, 1), hv = !off && (K.isHover(id) || K.isDrag(id));
   G.fill(wx, wy, ww, wh, 'well'); G.frame(wx, wy, ww, wh, hv ? 'white' : 'wellLine2');
+  if (o.curve) { const n = Math.max(8, ww - 2), pts = []; for (let i = 0; i <= n; ++i) pts.push([wx + 1 + i / n * (ww - 3), wy + wh - 3 - o.curve(i / n) * (wh - 6)]);
+    G.alpha(0.3); G.fillPoly(pts.concat([[wx + ww - 2, wy + wh - 2], [wx + 1, wy + wh - 2]]), off ? K.GHOST.bar : col); G.alpha(1); G.poly(pts, off ? K.GHOST.bar : col, 2); }
   if (o.draw) { G.clip(wx + 1, wy + 1, ww - 2, wh - 2); o.draw(wx + 1, wy + 1, ww - 2, wh - 2); G.unclip(); }
   const px = Math.round(wx + 3 + (ww - 7) * fa), py = Math.round(wy + wh - 4 - (wh - 7) * fb);
   G.fill(px, wy + 1, 1, wh - 2, 'wellLine'); G.fill(wx + 1, py, ww - 2, 1, 'wellLine');

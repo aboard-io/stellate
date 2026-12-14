@@ -559,7 +559,7 @@ interface PanelOpts { face?: Colour; col?: Colour; /** what the panel's things b
 /** a cell of K.form: a command's name, or the command with its own options, a caption, a shape, a fold */
 type FormCell = string | { cmd?: string; args?: CommandArgs; w?: string | number; h?: number; id?: string; label?: string | null; as?: 'bar' | 'field' | 'pick' | 'seg'; head?: string; gap?: number; text?: string; col?: Colour;
   radar?: FormCell[]; xy?: FormCell[]; title?: string; more?: string; rows?: (FormCell | FormCell[])[]; tip?: string; [k: string]: unknown };
-interface FormOpts { args?: CommandArgs; lw?: number; h?: number; gap?: number; headCol?: Colour }
+interface FormOpts { args?: CommandArgs; lw?: number; h?: number; gap?: number; headCol?: Colour; tags?: Record<string, boolean> }
 /** a panel drawn this frame and where its regions start */
 interface PanelBox extends Rect { title: string; at: number; layer: number; stop?: false }
 /** where a page's panels end */
@@ -714,12 +714,15 @@ interface S88KitApi {
   own: Colour | null; owner(col: Colour | null | undefined): void;
   /** the smart controls (toolkit/form.js, docs/HIG.md) */
   control(id: string, x: number, y: number, w: number, h: number, cmd: string, args?: CommandArgs, o?: any): unknown;
+  cellId(c: any, n?: number): string;
+  /** a moving picture, in small: fn(place 0..1, seconds) -> -1..1 */
+  tiny(x: number, y: number, w: number, h: number, fn: (p: number, t: number) => number, col?: Colour): void;
   form(id: string, r: Rect, rows: (FormCell | FormCell[])[], o?: FormOpts): number; formHeight(rows: (FormCell | FormCell[])[], o?: FormOpts): number;
   /** a chip dragged onto a control that can be moved (HIG 10) */
-  source(id: string, x: number, y: number, w: number, h: number, o: { label: string, on?: boolean, col?: Colour, tip?: string, cmds?: string[], drop: (dest: any) => void, click?: () => void }): void; dropDest: any;
+  source(id: string, x: number, y: number, w: number, h: number, o: { label: string, art?: (p: number) => number, on?: boolean, col?: Colour, tip?: string, cmds?: string[], drop: (dest: any) => void, click?: () => void }): void; dropDest: any;
   more(id: string, x: number, y: number, w: number, o?: { label?: string, less?: string, tip?: string, face?: Colour }): boolean; isMore(id: string): boolean;
   radar(id: string, x: number, y: number, w: number, h: number, axes: any[], o?: { title?: string, col?: Colour }): void;
-  xy(id: string, x: number, y: number, w: number, h: number, a: any, b: any, o?: { title?: string, col?: Colour, ids?: [string, string], draw?: (x: number, y: number, w: number, h: number) => void }): void;
+  xy(id: string, x: number, y: number, w: number, h: number, a: any, b: any, o?: { title?: string, col?: Colour, ids?: [string, string], curve?: (x: number) => number, draw?: (x: number, y: number, w: number, h: number) => void }): void;
   section(x: number, y: number, w: number, title: string, c?: Colour): void;
   bevel3(x: number, y: number, w: number, h: number, pressed: boolean | null | undefined, face: Colour, hi?: Colour, lo?: Colour): void;
   sunken(x: number, y: number, w: number, h: number, face: Colour): void;

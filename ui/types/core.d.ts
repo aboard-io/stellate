@@ -85,6 +85,9 @@ interface S88DefsApi {
   INSERT_TIP_0: Record<string, string>; INSERT_TIP: Record<string, string>;
   /** a wave's picture: its value at phase p (0..1), by the song's number, at SHAPE (0..1) */
   waveFn(w: number, shape?: number, partials?: number[]): (p: number) => number;
+  /** pictures of sound (docs/HIG.md 9), each a function to plot */
+  filterCurve(type: number, cut?: number, res?: number, shape?: number): (x: number) => number; filterArt(type: number, cut?: number, res?: number, shape?: number): (p: number) => number;
+  envFn(e: { a?: number, d?: number, s?: number, r?: number }): (p: number) => number; soundArt(patch: any, cycles?: number): (p: number) => number; lfoArt(shape: number): (p: number) => number; eqArt(e: any): (p: number) => number; settingArt(key: string, v: number): ((p: number, t: number) => number) | null;
   LFO_DIVS: string[]; SYNCS: string[];
   SMOOTH: string[]; SMOOTH_SHORT: string[]; SMOOTH_TIP: string[];
   TRACK_PARAMS: string[];

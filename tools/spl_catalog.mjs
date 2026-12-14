@@ -103,11 +103,11 @@ if (!paletteSource.ok || !def || def.ps.length || def.body.length!==1 || def.bod
 const {rows:paletteRows}=ctx.window.S88Pix.literalArgs({rows:def.body[0].e});
 ctx.window.S88Pix.loadPalettes(paletteRows);
 
-const folders = ['songs','examples','panels','lessons','tutorials','courses','studios','voices','racks','pictures','backdrops','loss','clip-mangles','mangles','effects','transitions','libraries','wipes'];
+const folders = ['songs','examples','panels','lessons','tutorials','courses','studios','voices','racks','pictures','backdrops','loss','clip-mangles','mangles','effects','transitions','libraries','wipes','faces'];
 const files = Object.fromEntries(folders.map(kind => [kind, []]));
 const artwork = loadG(), metadata = {}, libraries = {}, paths = {};
 const editorStudios = [];
-const studios = [], rooms = [], modules = [], tutorials = [], backdrops = [], lossPanels = {}, clipTools = [], wipeCode = [], wipeFiles = {}, pixels = [], panels = [], studies = [], errors = [], imports = [];
+const faces = [], studios = [], rooms = [], modules = [], tutorials = [], backdrops = [], lossPanels = {}, clipTools = [], wipeCode = [], wipeFiles = {}, pixels = [], panels = [], studies = [], errors = [], imports = [];
 // A transition or backdrop: the JSON, checked, and the script Script shows for it (S88Spl.transitionScript,
 // S88Pix.backdropScript) parsed as the machine will.
 function readData({kind, file, dir}) {
@@ -264,6 +264,11 @@ for (const path of [...programs, ...dataFiles.keys(), ...viewFiles.keys()].sort(
     if (kind!=='studios' || !info.title || !info.icon || !info.about || !decl || parsed.prog.length!==1)
       fail('A room studio lives in studios/ with @title, @icon and @about, and only declares let room.');
     else rooms.push(name);
+  }
+  if (parsed.uses.includes('faces') && kind !== 'libraries') { // (docs/HIG.md 12: what a panel shows, declared)
+    const decl=parsed.prog.find(st=>st.k==='let' && st.n==='face'), id=/^# @face ([a-z][a-z0-9.-]*)\s*$/m.exec(source);
+    if (kind!=='faces' || !decl || parsed.prog.length!==1 || !id || id[1]!==name) fail('A face lives in faces/, is named by # @face <its file name>, and only declares let face.');
+    else faces.push(name);
   }
   if (parsed.uses.includes('studio')) {
     if (kind!=='studios' || name==='preview' || !info.title || !info.icon || !info.about)
@@ -452,6 +457,7 @@ const text = [
   'window.S88App.splWipes = ' + JSON.stringify(wipeFiles,null,2) + ';',
   'window.S88App.splFiles = ' + JSON.stringify(files,null,2) + ';',
   'window.S88App.splRooms = ' + JSON.stringify(rooms) + ';',
+  'window.S88App.splFaces = ' + JSON.stringify(faces) + ';',
   'window.S88App.splModules = ' + JSON.stringify(modules,null,2) + ';',
   'window.S88App.splPaths = ' + JSON.stringify(paths,null,2) + ';',
   'if (window.S88L) window.S88L.splPaths = window.S88App.splPaths;',

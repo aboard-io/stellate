@@ -1,3 +1,5 @@
+/** V.header's options */
+interface HeaderOpts { col?: Colour | null; back?: string; viewCol?: Colour; views?: { id?: string, cmd?: string, args?: any, label?: string, icon?: string | null, on?: boolean, w?: number, [k: string]: any }[]; actions?: ({ id?: string, cmd?: string, args?: any, label?: string, icon?: string | null, w?: number, menu?: any, more?: string, [k: string]: any } | null | false | undefined)[] }
 // shell's members of the app (S88App) and the screen (S88V), for TypeScript's checker. Not loaded by the page.
 // The members its files define: hires/screen.js, hires/boot.js, shell/main.js, shell/drop.js, host/browser.js, ui/web-backend.js, video/vse.js, ui/compute.js.
 interface S88AppApi {
@@ -10,7 +12,8 @@ interface S88ScreenApi {
   /** open a page by its key (an old name is redirected: V.ALIAS) */
   go(key: string): void;
   /** a header strip at the top of a page; the rect under it */
-  header(r: Rect, title: string, icon?: string | null, col?: Colour | null): Rect;
+  /** the header of every page (docs/HIG.md 5): the views as tabs, the actions from the right (at most five, the rest under MORE). hx, hw: the strip's free span */
+  header(r: Rect, title: string, icon?: string | null, o?: Colour | null | HeaderOpts): Rect & { hx: number, hw: number };
   /** the header's colour this frame (the page tab joins it) */
   headerCol: Colour | null;
   say(s: string): void;

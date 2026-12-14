@@ -322,11 +322,12 @@ C.bind = (id, args = {}, extra = /** @type {any} */ ({})) => { // (no extra: not
   // own: the control asks, with the number it shows, K.pick)
   /** @type {boolean | undefined} */
   let disabled; if (c.when && (cv || cget)) { let cur; try { cur = cv ? C.getValue(id, args) : cget ? cget(C.ctx(), args) : undefined; } catch (e) { cur = undefined; } disabled = !C.can(id, cur === undefined ? args : Object.assign({}, args, { value: cur })); }
-  return Object.assign({ cmd: id, args, dest, disabled, tip: C.tipOf(id, args), label: c.short != null ? c.short : undefined, get,
+  return Object.assign({ cmd: id, args, dest, disabled, tip: C.tipOf(id, args), label: c.short != null ? call(c.short, C.ctx(), args, undefined) : undefined, get,
     // (a bar dragged: its many sets one undo step, a command that runs as one that sets a value. A value command merges by itself)
     set: (/** @type {any} */ v) => { const g = cv ? null : Host.gesture(); return valued ? C.act(id, args, v) : C.exec(id, Object.assign({}, args, { value: cv && cv.unshow ? cv.unshow(v) : v }), g ? { merge: g + ':' + id + ':' + JSON.stringify(args) } : {}); },
     min: r.min != null ? r.min : c.range && c.range.min, max: r.max != null ? r.max : c.range && c.range.max, def: r.def != null ? r.def : c.range && c.range.def, step: r.step != null && cv ? r.step : (c.range && c.range.step) || r.step,
-    fmt: cv && cv.fmt, opts: cv && cv.choices ? cv.choices(C.ctx(), args) : copts || undefined }, extra);
+    art: c.art ? c.art(C.ctx(), args) : undefined, // (what it does, as a moving picture: docs/HIG.md 9)
+    fmt: cv && (cv.fmtOf ? cv.fmtOf(C.ctx(), args) : cv.fmt), opts: cv && cv.choices ? cv.choices(C.ctx(), args) : copts || undefined }, extra);
 };
 // ======================================================================= a control, for any surface (spec 48)
 // Everything a surface needs to show one command with its arguments, as data: no toolkit, no drawing. HI-RES and
@@ -344,11 +345,11 @@ C.describe = (id, args = {}) => {
   if (cv) {
     const r = C.range(id, args), v = safe(() => C.getValue(id, args), r.def), shown = cv.show ? cv.show(v) : v;
     const opts = cv.choices ? safe(() => cv.choices(ctx, args), null) : r.opts;
-    const name = (/** @type {any} */ o) => o && typeof o === 'object' ? o.label : String(o);
+    const name = (/** @type {any} */ o) => o && typeof o === 'object' ? o.label : String(o), fmt = cv.fmtOf ? safe(() => cv.fmtOf(ctx, args), null) : cv.fmt; // (fmtOf: a command of many values, each its own way to read)
     Object.assign(d, { value: shown, def: r.def });
     if (opts && opts.length) Object.assign(d, { kind: 'choice', opts: opts.map(name), text: name(opts[shown | 0]) || String(shown) });
     else if (typeof shown === 'string') Object.assign(d, { kind: 'text', text: shown });
-    else Object.assign(d, { kind: 'number', min: r.min, max: r.max, step: r.step, text: cv.fmt ? safe(() => cv.fmt(shown), String(shown)) : String(shown) });
+    else Object.assign(d, { kind: 'number', min: r.min, max: r.max, step: r.step, text: fmt ? safe(() => fmt(shown), String(shown)) : String(shown) });
   } else if (c.get && c.args && c.args.value) {
     // a command with a get of its own: its choices (opts; an item {label, value} where the value is not its place) or
     // its range (range: {min, max, step, def}); a choice's value is its place in opts, the way a surface lists them

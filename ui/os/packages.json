@@ -232,6 +232,7 @@
     "course.js",
     "studios.js",
     "rooms.js",
+    "faces.js",
     "room-surfaces.js",
     "dj.js",
     "modular.js",

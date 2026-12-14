@@ -2088,7 +2088,9 @@ C.defs('global', [
     whyNot: 'Open a transition script and choose a section in Arrange',
     gen: () => ({draft:true}), run: (c,a) => A.listenTransition(a.draft) },
   { id: 'spl.run', args: {}, label: 'RUN', icon: 'play', when: () => !!U.spl.src.trim(), whyNot: () => 'Write a script first', tip: 'Run the script',
-    gen: () => ({}), run: () => roomScript(U.spl.src) && A.roomRun ? A.roomRun(U.spl.src).then(id => { Object.assign(U.spl, { err: '', line: 0 }); Host.say('YOUR STUDIO ' + id.toUpperCase() + ' IS OPEN, AND KEPT WITH THE OTHERS'); },
+    gen: () => ({}), run: () => A.faceScript && A.faceScript(U.spl.src) ? A.faceRun(U.spl.src).then((/** @type {string} */ id) => { Object.assign(U.spl, { err: '', line: 0 }); Host.say('YOUR ' + id.toUpperCase() + ' FACE IS KEPT, AND SHOWN'); },
+      (/** @type {any} */ e) => { Object.assign(U.spl, { err: String(e.message || e), line: e.line | 0 }); Host.say(e.line ? 'LINE ' + e.line + ': ' + e.message : String(e.message || e)); })
+      : roomScript(U.spl.src) && A.roomRun ? A.roomRun(U.spl.src).then(id => { Object.assign(U.spl, { err: '', line: 0 }); Host.say('YOUR STUDIO ' + id.toUpperCase() + ' IS OPEN, AND KEPT WITH THE OTHERS'); },
       (/** @type {any} */ e) => { Object.assign(U.spl, { err: String(e.message || e), line: e.line | 0 }); Host.say(e.line ? 'LINE ' + e.line + ': ' + e.message : String(e.message || e)); }) : A.splRun(U.spl.src).then(r => {
       if (!r.ok) return Host.say(r.line ? 'LINE ' + r.line + ': ' + r.error : r.error);
       if (r.tutorial || r.studio) return;

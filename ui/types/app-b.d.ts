@@ -714,6 +714,8 @@ interface RoomKnob { name: string; node: string; param: string; value: number; m
 interface S88AppApi {
   splRooms: string[]; splPaths: Record<string, string>;
   splModules: { lib: string; fn: string; title: string; args: number[]; about: string }[];
+  /** faces (os/app/faces.js): what a panel shows, declared in SPL */
+  splFaces: string[]; face(id: string): any; faceScript(src: string): boolean; readFace(src: string): Promise<any>; faceRun(src: string): Promise<string>; faceReset(id: string): Promise<void>; faceSource(id: string): Promise<string>; facesReady: Promise<void>;
   readRoom(src: string, genre?: string, form?: { name: string, lead: boolean, parts?: number[] }[]): Promise<any>; roomGenre(): any; roomFit(): { ok: boolean, says: string[] } | null; roomForm(): { name: string, lead: boolean, k: number, pats: number[] }[]; roomPad(): { drum: boolean, steps: number, beat: number, rows: { label: string, n: number, root: boolean, ref: string }[], notes: Note[] } | null; roomTap(n: number, s: number): void; roomKinds: Record<string, { open: (room: any) => Promise<void>, met?: (c: any) => boolean | undefined, act?: (x: any) => Promise<boolean>, step?: () => void, begin?: () => void, close?: () => void }>;
   /** pages that are studios: a tile on STUDIOS that opens the page */
   pageStudios: { id: string, page: string, title: string, about: string, icon: string }[];

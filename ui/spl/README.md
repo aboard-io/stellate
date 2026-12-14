@@ -22,6 +22,7 @@ The [interval table](libraries/intervals.spl) comes from [Tonal](https://github.
 | Transform a phrase | [Mangles](mangles) · [Echo](mangles/echo.spl) |
 | Edit a loop machine | [Digital memory](../loss/digital.json) · [Tape](../loss/tape.json) · [Room](../loss/room.json) · [Optical film](../loss/film.json) · [Worn disc](../loss/disc.json) · [Listening exercise](../../docs/SCENES-AND-LOSS.md#how-much-of-a-sound-survives-ten-copies) |
 | Make visuals | [Pictures](pictures) · [Rings](pictures/rings.spl) |
+| Change what a panel shows | [Faces](faces) · [The VOICE panel](faces/voice.spl): move a line from `more` to `rows` and RUN |
 | Share functions | [Libraries](libraries) · [Music](libraries/music.spl) · [Panel controls](libraries/panels.spl) |
 | Explore the sound and style collections | [Presets](presets) · [Genres](genres) |
 

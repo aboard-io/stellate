@@ -25,7 +25,7 @@ A meter is a bar nobody can move. A **shape** is a picture that is its own contr
 point, a note grid): every handle on it is a bar's value drawn another way (rule 9).
 
 `K.control(id, x, y, w, h, cmd, args)` picks the element from the command itself (`C.describe`): an action is a
-button, a switch a lit button, up to four choices are segments and more a pick, a counted number a field, any other
+button, a switch a lit button, up to three choices are segments and more a pick, a counted number a field, any other
 number a bar. New code uses it, or `K.form` for rows of them, so the choice is made in one place.
 
 ## 2. Sizes
@@ -102,7 +102,34 @@ What is not there is not drawn. No empty panel, no row of empty slots, no captio
 adds the first one. A control that cannot be used now is a ghost only when it will be usable on this screen in a
 moment; otherwise it is absent.
 
-## 9. The picture is the control
+## 9. Show it
+
+Whatever has a shape is drawn, wherever it is named, however small. This is a rule, not a nicety: a person should see
+what a setting does before they hear it.
+
+| Thing | Its picture | From |
+|---|---|---|
+| a wave | one cycle | `D.waveFn` |
+| an envelope | its level over a note | `D.envFn`, `K.envelopeGraph` |
+| a filter | its response, at the cutoff and resonance set | `D.filterCurve` |
+| an LFO | its cycle | `D.lfoArt`, `V.lfoPic` |
+| a sound | its wave inside its envelope | `D.soundArt` |
+| audio | its waveform | `V.audioWave` |
+| a setting | what it does to a wave, moving | `D.settingArt`, `K.tiny` |
+| an algorithm | its diagram | `G.algoArt` |
+
+- A setting that changes the sound shows the sound changed, moving, beside the control: fewer BITS, a wave in steps;
+  a slower RATE, each sample held; DRIVE, the top pressed flat; AGE, the pitch drifting. The command carries it
+  (`art: (ctx, args) => D.settingArt(key, value)`), so every surface that draws the command draws its picture
+  (`K.control` does, at the control's right end; a radar shows the point in hand). It may exaggerate to be seen; it
+  may not lie about which way is more. It stands still for a person who asks for less motion.
+- A choice among shapes shows each shape in its menu (`art` on the option), and the one chosen on the control.
+- A list of sounds (presets, tracks, pads) shows each sound's picture beside its name.
+- A chip, a tab or a title that stands for one of these carries it in small (14 by 10 is enough).
+- The pictures are functions (`ui/os/core/defs.js`), not drawings: any surface plots them (`G.waveArt`).
+- A new kind of thing with a shape gets its function there first, then its picture everywhere it is named.
+
+### The picture is the control
 
 Where a picture of the thing exists, you move the picture: an envelope's corners, an EQ's curve, a radar's points, a
 filter's cutoff and resonance as one point. Each handle is bound to its command like any bar: it shows the M and L

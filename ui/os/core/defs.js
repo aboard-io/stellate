@@ -97,7 +97,7 @@ D.FILTERS = pref('FILTERS', ['OFF', 'LOW 12', 'LOW 24', 'BAND', 'HIGH', 'NOTCH',
 // the filter library (section 50; model.js's M.FILTER_LIB): each type's group, what its SHAPE does, its tip; the pickers' options
 /** @type {[string, string, number, string, string][]} */
 D.FILTER_LIB = M.FILTER_LIB && M.FILTER_LIB.length === D.FILTERS.length ? M.FILTER_LIB : D.FILTERS.map(n => /** @type {[string, string, number, string, string]} */ ([n, '', 1, '', n]));
-D.filterOpts = () => D.FILTER_LIB.map(([label, group, , , tip]) => ({ label, group, tip }));
+D.filterOpts = () => D.FILTER_LIB.map(([label, group, , , tip], i) => ({ label, group, tip, art: i ? D.filterArt(i) : undefined })); // (each with its curve: docs/HIG.md 9)
 D.filterShape = (/** @type {number | undefined} */ f) => (D.FILTER_LIB[(f || 0) | 0] || D.FILTER_LIB[0])[3]; // ('' none)
 D.FX_TYPES = pref('FX_TYPES', ['OFF', 'HALL', 'PLATE', 'ROOM', 'GATED', 'ECHO', 'PING-PONG', 'ENSEMBLE', 'FLANGER', 'PHASER', 'CRUSHER', 'DRIVE', 'TAPE ECHO', 'SHIMMER'], v => v.includes('TAPE ECHO'));
 D.FX_PARAMS = Object.assign({ 'TAPE ECHO': ['TIME', 'FEEDBACK', 'WOW', 'TONE'], SHIMMER: ['SIZE', 'SHIMMER', 'DAMPING', 'WIDTH'] }, M.FX_PARAMS || {}, M.FX_PARAMS && M.FX_PARAMS['TAPE ECHO'] ? {} : {});
@@ -134,6 +134,95 @@ D.INSERT_TIP_0 = { OFF: 'No insert', 'TRANCE GATE': '16-step gate in time with t
   FUZZ: 'A wall of fuzz: two clipping stages and a tone stack', DOUBLER: 'Double-tracking: a second take, a little late and out of tune, on the other side',
   'NOISE GATE': 'Gate or expander, which a key from another part can open' };
 D.INSERT_TIP = {}; for (const t of D.INSERT_DEFS) D.INSERT_TIP[t.name] = D.INSERT_TIP_0[t.name] || D.sentence(t.help) || t.name;
+// ======================================================================= pictures of sound (docs/HIG.md 9: show it)
+// Each is a function a surface can plot: no drawing here. They are pictures to read at a glance, not measurements.
+// A filter's response: x 0..1 is 20 Hz to 20 kHz (even octaves), the answer 0..1 is -36 dB to +18 dB. By the type's
+// family (its name), the cutoff and resonance as the song holds them (0..127), SHAPE where the type has one.
+D.filterCurve = (type, cut = 64, res = 0, shape = 64) => {
+  const name = (D.FILTERS[type | 0] || 'OFF'), fc = 20 * Math.pow(1000, Math.max(0, Math.min(127, cut)) / 127), q = 0.6 + Math.max(0, Math.min(127, res)) / 127 * 9, sh = Math.max(0, Math.min(127, shape)) / 127;
+  const y = (/** @type {number} */ g) => Math.max(0, Math.min(1, (20 * Math.log10(Math.max(1e-4, g)) + 36) / 54));
+  const lp2 = (/** @type {number} */ r) => 1 / Math.sqrt((1 - r * r) * (1 - r * r) + (r / q) * (r / q)), lp1 = (/** @type {number} */ r) => 1 / Math.sqrt(1 + r * r);
+  const bp = (/** @type {number} */ r) => (r / q) * lp2(r) * Math.min(q, 2.5), peaks = (/** @type {number} */ f, /** @type {number[]} */ at, /** @type {number} */ w) => at.reduce((a, c) => a + Math.exp(-Math.pow(Math.log2(f / c) / w, 2)), 0.06);
+  /** @type {(f: number) => number} */
+  let g;
+  if (name === 'OFF') g = () => 1;
+  else if (/VOWEL|THROAT/.test(name)) { const V5 = [[730, 1090, 2440], [530, 1840, 2480], [270, 2290, 3010], [570, 840, 2410], [300, 870, 2240]], v = V5[Math.min(4, Math.floor(sh * 5))], k = fc / 632; g = f => peaks(f, v.map(c => c * k), 0.18 + 0.5 / q); }
+  else if (/COMB|FLANGE|RESONATOR|PHASER/.test(name)) { const neg = /-/.test(name), depth = 0.35 + 0.6 * (q / 9.6); g = f => { const c = Math.cos(Math.PI * f / fc * (name === 'PHASER' ? 0.5 : 2)); return 1 + depth * (neg ? -c : c) * (name === 'RESONATOR' ? Math.abs(c) : 1); }; }
+  else if (name === 'PEAK') g = f => 1 + (sh * 2 - 1) * 3 * Math.exp(-Math.pow(Math.log2(f / fc) * q / 2, 2));
+  else if (name === 'TILT') g = f => Math.pow(10, (sh * 2 - 1) * 0.6 * Math.max(-2, Math.min(2, Math.log2(f / fc) / 3)));
+  else if (/NOTCH/.test(name)) g = f => { const r = f / fc; return Math.abs(1 - r * r) * lp2(r); };
+  else if (/BAND/.test(name)) g = /24/.test(name) ? f => bp(f / fc) * bp(f / fc) : f => bp(f / fc);
+  else if (/HIGH/.test(name)) g = /24/.test(name) ? f => lp2(fc / f) * lp1(fc / f) * lp1(fc / f) : f => lp2(fc / f);
+  else if (/ 6$/.test(name)) g = f => lp1(f / fc);
+  else if (/12/.test(name)) g = f => lp2(f / fc);
+  else if (name === 'SLOPE') g = f => Math.pow(lp1(f / fc), sh * 4);
+  else g = f => lp2(f / fc) * lp1(f / fc) * lp1(f / fc); // (the ladders and the steep ones: 24 dB an octave)
+  return (/** @type {number} */ x) => y(g(20 * Math.pow(1000, Math.max(0, Math.min(1, x)))));
+};
+// a track's EQ as it bends the sound: x 0..1 is 20 Hz to 20 kHz, the answer -1..1 is -18 to +18 dB (a wave picture's
+// function). e: the track's eq ({ low, mid, midF, high, cut, on }); off, a flat line.
+D.eqArt = e => {
+  const q = e || {}, on = q.on !== 0, db = (/** @type {number | undefined} */ v) => M.eqDb ? M.eqDb(v == null ? 64 : v) : 0;
+  const lo = db(q.low), mid = db(q.mid), hi = db(q.high), mf = M.eqMidHz ? M.eqMidHz(q.midF == null ? 55 : q.midF) : 1000, cut = q.cut > 0 && M.eqCutHz ? M.eqCutHz(q.cut) : 0;
+  const shelf = (/** @type {number} */ o) => 1 / (1 + Math.exp(-o * 2.2)); // (o: octaves past the corner)
+  return (/** @type {number} */ p) => { if (!on) return 0; const f = 20 * Math.pow(1000, p);
+    const d = lo * shelf(-Math.log2(f / 100)) + hi * shelf(Math.log2(f / 8000)) + mid * Math.exp(-Math.pow(Math.log2(f / mf) / 1.1, 2)) + (cut && f < cut ? -12 * Math.log2(cut / f) : 0);
+    return Math.max(-1, Math.min(1, d / 18)); };
+};
+// the same, as a wave picture's function (-1..1 over 0..1): for a thumbnail (G.waveArt, a menu row's art)
+D.filterArt = (type, cut = 72, res = 50, shape = 64) => { const c = D.filterCurve(type, cut, res, shape); return (/** @type {number} */ p) => c(p) * 2 - 1; };
+// an envelope's level over a note (0..1 across: attack, decay, a held stretch, release). e: { a, d, s, r }, times in ms, s 0..100
+D.envFn = e => {
+  const a = Math.max(0, +e.a || 0), d = Math.max(0, +e.d || 0), r = Math.max(0, +e.r || 0), s = Math.max(0, Math.min(100, e.s == null ? 100 : +e.s)) / 100;
+  // (times are drawn by their fourth roots: 2 ms and 2 s both stay visible) (a held stretch: a fifth of the picture)
+  const k = (/** @type {number} */ t) => Math.pow(t + 1, 0.25) - 0.9, A = k(a), Dd = k(d), R = k(r), H = (A + Dd + R) * 0.25 + 0.05, T = A + Dd + H + R;
+  return (/** @type {number} */ p) => { const t = Math.max(0, Math.min(1, p)) * T; return t < A ? t / A : t < A + Dd ? 1 - (1 - s) * (t - A) / Dd : t < A + Dd + H ? s : s * Math.max(0, 1 - (t - A - Dd - H) / R); };
+};
+// how a sound looks: a few cycles of the wave of the operator you hear, inside its envelope. A thumbnail of a patch.
+D.soundArt = (patch, cycles = 5) => {
+  const ops = (patch && patch.ops) || [], op = ops.find((/** @type {any} */ o) => o && o.type && o.type !== 'OFF' && (o.level == null || o.level > 0)) || ops[0] || {};
+  const env = D.envFn(op.env || { a: 0, d: 200, s: 80, r: 200 }), t = op.type || 'OSC';
+  const noise = (/** @type {number} */ p) => { const x = Math.sin((Math.floor(p * 97) + 1) * 12.9898) * 43758.5453; return (x - Math.floor(x)) * 2 - 1; };
+  const wave = t === 'OSC' || t === 'PLUCK' ? D.waveFn(op.wave | 0, op.shape != null ? op.shape / 127 : 0.5) : t === 'DRUM' || t === 'SAMPLE' || t === 'NOISE' ? null : (/** @type {number} */ p) => Math.sin(2 * Math.PI * p);
+  return (/** @type {number} */ p) => env(p) * (wave ? wave(p * cycles % 1) : noise(p) * (0.5 + 0.5 * Math.sin(2 * Math.PI * p * cycles)));
+};
+// What a setting does to a sound, moving (docs/HIG.md 9): a function of place (0..1 across) and time (seconds), -1..1.
+// A plain wave goes in; the picture is what comes out with the setting at v. Each is drawn larger than life: sixteen
+// bits and twelve look the same to the eye, so the steps are shown coarser than they are; the order is true.
+// key: a voice setting's (bits, rate, law, age, slop, drive, glide, accent, level, width, fenv, keytrack). null: no picture.
+D.settingArt = (key, v) => {
+  const TAU = 2 * Math.PI, sin = Math.sin, n = +v || 0, cl = (/** @type {number} */ x) => Math.max(-1, Math.min(1, x));
+  const hash = (/** @type {number} */ i) => { const x = sin((i + 1) * 12.9898) * 43758.5453; return (x - Math.floor(x)) * 2 - 1; };
+  switch (key) {
+    // the word: fewer bits, fewer steps up the wave (16: smooth; 8: eight steps a side)
+    case 'bits': { const steps = n >= 16 ? 0 : Math.max(2, Math.round(Math.pow(2, (n - 8) / 2) * 3)); return (/** @type {number} */ p, /** @type {number} */ t) => { const y = sin(TAU * (p * 1.5 + t * 0.4)); return steps ? Math.round(y * steps) / steps : y; }; }
+    // the clock: a slower one holds each sample longer
+    case 'rate': { const hold = [0, 20, 11, 6][n | 0] || 0; return (/** @type {number} */ p, /** @type {number} */ t) => sin(TAU * ((hold ? Math.floor(p * hold) / hold : p) * 1.5 + t * 0.4)); }
+    // the law: a wave fading out; LINEAR's steps are even (the tail goes to nothing in lumps), COMPAND's are fine near silence
+    case 'law': return (/** @type {number} */ p, /** @type {number} */ t) => { const y = sin(TAU * (p * 3 + t * 0.4)) * (1 - p), a = Math.abs(y), q = n ? Math.pow(Math.round(Math.sqrt(a) * 6) / 6, 2) : Math.round(a * 5) / 5; return Math.sign(y) * q; };
+    // age: the pitch drifts and the line gets noise on it
+    case 'age': return (/** @type {number} */ p, /** @type {number} */ t) => cl(sin(TAU * (p * 2 + t * 0.4 + n / 127 * 0.25 * sin(TAU * (t * 0.35 + p * 0.6)))) * 0.9 + n / 127 * 0.3 * hash(Math.floor(p * 40) + Math.floor(t * 12) * 41));
+    // the cards: three voices that are not quite the same, beating
+    case 'slop': { const d = n / 100; return (/** @type {number} */ p, /** @type {number} */ t) => (sin(TAU * (p * 2 + t * 0.4)) + sin(TAU * (p * 2 * (1 + d * 0.12) + t * (0.4 + d * 0.5))) + sin(TAU * (p * 2 * (1 - d * 0.1) + t * (0.4 - d * 0.3)))) / 3; }
+    // drive: the top of the wave pressed flat
+    case 'drive': { const g = 1 + n / 127 * 7; return (/** @type {number} */ p, /** @type {number} */ t) => Math.tanh(sin(TAU * (p * 1.5 + t * 0.4)) * g) / Math.tanh(g) * 0.95; }
+    // glide: the pitch slides up to the note, over and over; longer, a slower slide
+    case 'glide': { const len = Math.min(1, n / 600); return (/** @type {number} */ p, /** @type {number} */ t) => { const u = (t * 0.5) % 1, k = len ? Math.min(1, u / (0.15 + len * 0.7)) : 1; return sin(TAU * p * (1.2 + 2.3 * k)); }; }
+    // accent: every fourth note louder
+    case 'accent': return (/** @type {number} */ p, /** @type {number} */ t) => { const i = Math.floor(p * 4 + t * 1.5), f = (p * 4 + t * 1.5) % 1; return sin(TAU * f * 2) * Math.exp(-f * 3) * (i % 4 === 0 ? 0.45 + n / 100 * 0.55 : 0.45); };
+    case 'level': return (/** @type {number} */ p, /** @type {number} */ t) => sin(TAU * (p * 1.5 + t * 0.4)) * n / 100;
+    // width: the two sides drawn as one line each half, further apart in time the wider
+    case 'width': return (/** @type {number} */ p, /** @type {number} */ t) => sin(TAU * (p * 2 + t * 0.4 + (Math.floor(p * 24) % 2 ? n / 100 * 0.25 : 0)));
+    // the filter's envelope: each note opens bright and closes; more, brighter
+    case 'fenv': return (/** @type {number} */ p, /** @type {number} */ t) => { const f = (p * 2 + t * 0.6) % 1, b = Math.max(0, n / 127) * Math.exp(-f * 4); return cl(sin(TAU * f * 3) * (1 - b) + (((f * 3) % 1) * 2 - 1) * b) * 0.9; };
+    // key tracking: higher notes brighter the more it follows
+    case 'keytrack': return (/** @type {number} */ p, /** @type {number} */ t) => { const b = p * n / 100, f = (p * 3 + t * 0.4) % 1; return sin(TAU * f) * (1 - b) + (f * 2 - 1) * b; };
+  }
+  return null;
+};
+// an LFO's shape, one cycle, as a wave picture's function
+D.lfoArt = shape => { /** @type {number[]} */ let vs = []; try { vs = M.lfoPicture ? M.lfoPicture(Object.assign(M.lfo ? M.lfo() : {}, { shape }), 1, 40) : []; } catch (e) { vs = []; } return (/** @type {number} */ p) => vs.length ? Math.max(-1, Math.min(1, vs[Math.min(vs.length - 1, Math.floor(p * vs.length))])) : 0; };
+
 // a wave's picture (a thumbnail: the shape, not the band-limited cycle the engine plays), by the song's number, at SHAPE
 // (0..1) and, for ADDITIVE, its partials
 D.waveFn = (w, shape = 0, partials) => {

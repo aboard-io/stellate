@@ -19,7 +19,7 @@ interface HiSubGeo { box: HiBoxOf; clip: HiBox; gx: number; sw: number; rows: Hi
 /** where a mangle chain is: the pattern's ({}), or an operator's ({ op: k }, SOUND's MANGLE tab) */
 interface HiMangleAt { op?: number }
 /** the strip's settings a row each (a narrow panel), down to bottom */
-interface HiMangleStripOpts { rows?: boolean; bottom?: number }
+interface HiMangleStripOpts { rows?: boolean; bottom?: number; wide?: number }
 
 // ---- v-perform.js
 /** a PERFORM bar (V.perfBarOpts): its look, its command (args with value, final and smooth) and its right-click */

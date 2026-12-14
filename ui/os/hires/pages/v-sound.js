@@ -94,6 +94,8 @@ function draw(r) {
       menu: () => /** @type {MenuItem[]} */ ([{ cmd: 'sound.add' }]).concat((tr.sounds || []).length ? [{ sep: true, label: 'TRACK SOUNDS' }] : [], ...(tr.sounds || []).map((g, i) => [{ cmd: 'sound.edit', args: { p: i + 1 } }, { cmd: 'sound.remove', args: { p: i + 1 } }])) },
     null, // (four drawn; the rest under MORE)
   ].filter(Boolean).concat(/** @type {any[]} */ ([{ label: 'KIND', menu: [0, 1, 2, 3].map(v => ({ cmd: 'track.mode', args: { v }, label: 'TRACK KIND: ' + ['POLY', 'MONO', 'DRUMS', 'AUDIO'][v] })), cmd: 'menu.trackKind', w: 56, icon: null }])) }));
+  // how the sound looks, beside its name (docs/HIG.md 9)
+  if (c.hw >= 190) { G.well(c.hx + 144, r.y + 4, 44, 18); G.waveArt(D.soundArt(pt), c.hx + 146, r.y + 6, 40, 14, 'wellText'); K.region(c.hx + 144, r.y + 4, 44, 18, { id: 'snd.look', tip: 'How this sound looks: its wave inside its envelope' }); }
   K.textField('snd.name', c.hx, r.y + 4, Math.min(140, c.hw), 18, Object.assign(C.bind('sound.name'), { max: 14, elide: true }));
   let y = c.y;
   if (tr.mode === 4) { K.label('snd.audio', c.x + 10, y + 14, c.w - 20, 'An AUDIO track plays its clips: its sound here is kept, silent. AUDIO edits the clips.', 'g4'); K.button('snd.goaudio', c.x + 10, y + 30, 120, 22, { cmd: 'go.audio', label: 'AUDIO', icon: 'mAUDIO', primary: true }); return; }
@@ -188,13 +190,13 @@ function presetItems(cx, card, at, only) {
   if (card) items.push({ sep: true, label: card + ' CARD' });
   const head = items.length;
   let cat = null;
-  for (const it of own) { if (it.cat !== cat) { items.push({ sep: true, label: it.cat }); cat = it.cat; } items.push(Object.assign({ cmd: 'preset.load', args: Object.assign({ name: it.name }, cx), hint: it.src === 'USER' ? 'USER' : '' }, pk.for === 'pad' ? { label: (it.rec.patch && it.rec.patch.name) || it.name, icon: 'oDRUM' } : pk.for === 'patch' ? { icon: null } : {})); } // (a sound's list: no star on each, so seven columns hold the names)
+  for (const it of own) { if (it.cat !== cat) { items.push({ sep: true, label: it.cat }); cat = it.cat; } items.push(Object.assign({ cmd: 'preset.load', args: Object.assign({ name: it.name }, cx), hint: it.src === 'USER' ? 'USER' : '', art: it.rec && it.rec.patch ? D.soundArt(it.rec.patch) : undefined }, pk.for === 'pad' ? { label: (it.rec.patch && it.rec.patch.name) || it.name, icon: 'oDRUM' } : pk.for === 'patch' ? { icon: null } : {})); } // (a sound's list: no star on each, so seven columns hold the names)
   if (cards.length) items.push({ sep: true, label: 'ROM CARDS' });
   for (const c of cards) items.push({ label: c + ' CARD', hint: String(pk.items.filter(it => cardOf(it) === c).length), act: sub(c) });
   if (!pk.items.length) items.push({ label: 'NONE LOADED', disabled: true });
   // too many for the screen at the names' width (K.drawMenu would squeeze the columns and cut the names): by category
   if (at && !card && !only) {
-    const need = Math.max(...items.map(it => G.tw(it.label || '', 'ui') + (it.icon ? 34 : 18) + (it.hint ? G.tw(it.hint, 'small') + 12 : 0)));
+    const need = Math.max(...items.map(it => G.tw(it.label || '', 'ui') + (it.art ? 48 : it.icon ? 34 : 18) + (it.hint ? G.tw(it.hint, 'small') + 12 : 0)));
     if (items.length > Math.max(1, Math.floor((G.W - 8) / need)) * Math.floor((G.H - 40) / K.H)) {
       // (the INIT category holds INIT alone, the menu's first line already: not a second INIT under CATEGORIES)
       const cats = [...new Set(own.map(it => it.cat))].filter(k => !(pk.for === 'patch' && k === 'INIT' && own.filter(it => it.cat === k).every(it => it.name === 'INIT')));
@@ -616,57 +618,30 @@ function msegBox(e, id, x, y, w, gh, col, where, k) {
 V.envBox = envBox;
 
 // ======================================================================= the voice
-// (docs/HIG.md 6, 9) What is touched every session is drawn as two shapes and a few choices: the filter's cutoff and
-// resonance one point, six amounts one radar. What is set once a song (the converter, the tuning, the wear, PARA) is
-// under MORE, in the same panel.
+// (docs/HIG.md 6, 9, 12) The panel is a face: ui/spl/faces/voice.spl says what is on it. The filter's cutoff and
+// resonance are one point, six amounts one radar, the choices rows; what is set once a song (the converter, the
+// tuning, the wear, PARA) is the face's `more`, under MORE. The toolkit draws each command as the control it is.
 /** @param {Track} tr @param {Patch} pt @param {number} x @param {number} y @param {number} w @param {number} h @param {boolean} drum */
 function voice(tr, pt, x, y, w, h, drum) {
-  const more = K.isMore('voice');
-  const r = K.panel(x, y, w, h, more ? 'VOICE · ONCE A SONG' : 'VOICE', { icon: 'pSound', own: G.TRACK[U.track % 8], right: 64 + 5 * 47 });
+  const face = window.S88App.face('voice') || { title: 'VOICE', rows: [], more: [] }, more = K.isMore('voice');
+  const r = K.panel(x, y, w, h, face.title + (more ? ' · ONCE A SONG' : ''), { icon: 'pSound', own: G.TRACK[U.track % 8], right: 64 + 5 * 47 });
   K.more('voice', x + w - 60, y + 2, 54, { tip: 'The converter, the tuning, the wear and PARA' });
   // what can move a value, as chips: drag one onto any control of this page and it moves it (docs/HIG.md 10)
   { const t = U.track, srcs = [2, 3, 12, 13, 1], used = new Set((pt.mod || []).filter(m => m.amt && m.dst && m.dst !== 'OFF').map(m => m.src)), cw = 44;
-    srcs.forEach((src, i) => K.source('v.src' + src, x + w - 70 - (srcs.length - i) * (cw + 3), y + 3, cw, 13, { label: M.MOD_SRCS[src].replace('MOD ', ''), on: used.has(src), cmds: ['mod.modulate', 'go.mod'],
+    srcs.forEach((src, i) => K.source('v.src' + src, x + w - 70 - (srcs.length - i) * (cw + 3), y + 3, cw, 13, { label: M.MOD_SRCS[src].replace('MOD ', '').replace('LFO ', 'L'), art: src === 1 ? D.envFn(pt.menv || {}) : D.lfoArt(((pt.lfo || [])[[2, 3, 12, 13].indexOf(src)] || {}).shape | 0), on: used.has(src), cmds: ['mod.modulate', 'go.mod'],
       tip: 'Drag onto a control: ' + M.MOD_SRCS[src] + ' moves it. Click for MOD', click: () => C.exec('go.mod'), drop: dest => C.exec('mod.modulate', { dst: dest.id, t: dest.t != null ? dest.t : t, src, stay: true }) })); }
-  const P = (/** @type {string} */ key, /** @type {object} */ extra) => Object.assign(pBind(key), extra);
-  // the filter: cutoff across, resonance up
-  const xw = Math.min(170, Math.floor(r.w * 0.22));
-  K.xy('v.filt', r.x, r.y, xw, r.h, P('cut', {}), P('res', {}), { ids: ['v.cut', 'v.res'] });
-  const gx = r.x + xw + 12, gw = r.w - xw - 12;
-  /** @param {string} id @param {Rect} cc @param {string} key @param {object} [extra] */
-  const Fd = (id, cc, key, extra) => K.field('v.' + id, cc.x, cc.y, cc.w, K.H, pBind(key, Object.assign({ lw: 50 }, extra)));
-  /** @param {string} id @param {Rect} cc @param {string} key @param {object} [extra] */
-  const Pk = (id, cc, key, extra) => K.pick('v.' + id, cc.x, cc.y, cc.w, K.H, pBind(key, Object.assign({ lw: 50 }, extra)));
-  if (!more) {
-    // six amounts, one shape: each point drags along its spoke (the wheel for a fine step)
-    const rw = Math.min(230, Math.floor(gw * 0.4));
-    K.radar('v.amounts', gx, r.y, rw, r.h, [P('fenv', { id: 'v.fenv' }), P('keytrack', { id: 'v.key' }), P('drive', { id: 'v.drive' }), P('width', { id: 'v.width' }), P('accent', { id: 'v.accent' }), P('glide', { id: 'v.glide', step: 5 })]);
-    const g = K.grid(gx + rw + 12, r.y, gw - rw - 12, r.h, 2, 3, 10);
-    // the filter's type (section 50); SHAPE named for what it does in the type picked, a ghost where it does nothing
-    Pk('filter', g(0, 0), 'filter', { opts: D.filterOpts(), menuW: 110, short: (/** @type {number} */ v) => D.FILTERS[v].replace(/ /g, '') });
-    const shp = D.filterShape(pt.filter);
-    Fd('fshape', g(0, 1), 'fshape', { label: shp || 'SHAPE', dim: !shp });
-    K.slider('v.level', g(0, 2).x, g(0, 2).y, g(0, 2).w, K.H, pBind('level', { lw: 50, vw: 28 }));
-    Pk('gmode', g(1, 0), 'glideMode', { label: 'GLIDE', opts: D.GLIDE_MODES.map((s, i) => ({ label: s, icon: i === 2 ? 'slide' : 'smooth' })) });
-    Pk('panmode', g(1, 1), 'panMode', { opts: M.PANMODES || ['CENTRE'] });
-    if (drum) Fd('choke', g(1, 2), 'choke');
-    return;
+  const bound = (/** @type {any} */ c) => Object.assign(C.bind(c.cmd, c.args || {}), c.label ? { label: c.label } : {}, { id: 'v.' + K.cellId(c) });
+  let gx = r.x;
+  if (face.point) { // two settings, one point: the first across, the second up
+    const xw = Math.min(170, Math.floor(r.w * 0.22)), a = bound(face.point[0]), b = bound(face.point[1]);
+    const filt = a.id === 'v.cut' && b.id === 'v.res'; // (the filter: its response drawn under the point, docs/HIG.md 9)
+    K.xy('v.point', gx, r.y, xw, r.h, a, b, { ids: [a.id, b.id], curve: filt ? D.filterCurve(pt.filter == null ? 1 : pt.filter, pt.cut == null ? 127 : pt.cut, pt.res || 0, pt.fshape == null ? 64 : pt.fshape) : undefined }); gx += xw + 12;
   }
-  const g = K.grid(gx, r.y, gw, r.h, 4, 3, 10);
-  // the wear and the voice's own converter
-  Fd('age', g(0, 0), 'age'); Fd('slop', g(0, 1), 'slop'); Fd('bits', g(0, 2), 'bits');
-  Pk('rate', g(1, 0), 'rate', { opts: D.DAC_RATES });
-  Pk('law', g(1, 1), 'law', { opts: D.DAC_LAWS.map(n => ({ label: n, tip: n === 'LINEAR' ? 'Even steps' : 'Fine steps near silence, coarse ones when loud' })), dim: (pt.bits || 16) >= 16 });
-  { const song = ((M.song.machine || {}).dac) || 'CLEAN', cc = g(1, 2);
-    K.pick('v.dac', cc.x, cc.y, cc.w, K.H, /** @type {PickOpts} */ (Object.assign(C.bind('track.dac'), { lw: 50, opts: [{ label: 'SONG: ' + song, tip: 'The song\'s converter (on MIX, the master\'s CHIPS)' }].concat(D.DAC_MODES.map(n => ({ label: n, tip: D.DAC_TIP[n] }))), short: (/** @type {number} */ v) => v === 0 ? 'SONG' : D.DAC_MODES[v - 1] }))); } // (its label: its short, DAC)
-  if (!drum) { // the track's tuning (2b.4): SONG, a built-in, or a Scala file; PARAPHONIC (section 65) and its trigger
-    const tt = tr.tuning, song = (M.song.tuning || {}).name || (M.mts ? 'MTS-ESP' : 'EQUAL'), a = g(2, 0), b = g(2, 1), c = g(2, 2), d = g(3, 0);
-    const topts = V.tuningOpts(tt, { label: 'SONG: ' + song, tip: 'The song\'s tuning (on CHORDS)' });
-    K.pick('v.tuning', a.x, a.y, a.w, K.H, Object.assign(C.bind('track.tuning', {}, { label: 'TUNING', lw: 50 }), { opts: topts, menuW: 160, short: (/** @type {number} */ v) => v === 0 ? 'SONG' : topts[v].label }));
-    K.button('v.scl', d.x, d.y, d.w, K.H, { cmd: 'tuning.import', args: { where: 'track' }, label: 'LOAD A SCALA FILE', icon: null });
-    K.pick('v.para', b.x, b.y, b.w, K.H, /** @type {PickOpts} */ (Object.assign(C.bind('track.para', {}, { label: 'PARA', lw: 50 }), { opts: [{ label: 'OFF', tip: 'A voice a key, each its own filter' }, { label: 'PARA', tip: 'Every key through one filter and amp' }, { label: 'DIVIDE', tip: 'An organ: one top octave, divided down' }] })));
-    K.pick('v.paraTrig', c.x, c.y, c.w, K.H, /** @type {PickOpts} */ (Object.assign(C.bind('track.paraTrig', {}, { label: 'TRIG', lw: 50 }), { opts: [{ label: 'ANY', tip: 'Each new key starts the envelopes' }, { label: 'FIRST', tip: 'Only the first key starts them' }] })));
+  if (!more && face.radar) { // several amounts, one shape: each point drags along its spoke (the wheel for a fine step)
+    const rw = Math.min(230, Math.floor((r.x + r.w - gx) * 0.4));
+    K.radar('v.radar', gx, r.y, rw, r.h, face.radar.map(bound)); gx += rw + 12;
   }
+  K.form('v', { x: gx, y: r.y, w: r.x + r.w - gx, h: r.h }, more ? face.more : face.rows, { lw: 50, gap: 10, tags: { drum } });
 }
  // (LO-RES's SOUND lists the same fields)
 })();
