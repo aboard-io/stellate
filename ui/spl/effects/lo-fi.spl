@@ -1,0 +1,68 @@
+# @title Lo-Fi
+# @insert LO-FI
+# @icon fx:LO-FI
+# @about Turn Noise down and compare Phone, Radio and Horn. Now bring the hiss back and listen for the occasional crackle.
+effect "LO-FI"
+  about "Send a mono signal through a narrow band, then add distortion, hiss and crackle."
+  knob MODE = 0
+  knob DRIVE = 30
+  knob NOISE = 10
+  knob TONE = 50
+  faceplate "Lo-Fi"
+  meter level
+  signal buzz
+  scope wave 20 ms
+  control MODE "Speaker" choice 0 2 "" "Choose the width and emphasis of the speaker."
+  mark MODE 0 "Phone"
+  mark MODE 50 "Radio"
+  mark MODE 100 "Horn"
+  control DRIVE "Drive" linear 0 100 "%" "Flatten the peaks to roughen the sound."
+  control NOISE "Noise" linear 0 100 "%" "Raise the hiss and make crackles more frequent."
+  control TONE "Tone" linear -0.5 0.5 "oct" "Shift the whole band up or down."
+
+  mono()
+  let speaker = scaled(MODE)
+  let bottom = 300
+  let top = 3400
+  let boost = 0
+  let makeup = 1.4
+  let pushGain = 6
+  if speaker == 1
+    bottom = 220
+    top = 4800
+    boost = 4
+    makeup = 1.25
+  end
+  if speaker == 2
+    bottom = 480
+    top = 3000
+    boost = 9
+    makeup = 1.1
+    pushGain = 12
+  end
+
+  let shift = exp2(scaled(TONE))
+  let lo = bottom * shift
+  let hi = top * shift
+  let a = highpass(left, lo, 0.75)
+  let b = highpass(a, lo, 0.75)
+  let c = lowpass(b, hi, 0.75)
+  let band = lowpass(c, hi, 0.75)
+  let mid = bandpass(band, 1600 * shift, 1.1)
+  let voice = band + mid * (fromDb(boost) - 1)
+  let gain = (1 + pushGain * DRIVE) * makeup
+  let driven = softLimit(voice * gain) * (makeup * makeup / gain)
+
+  # Independent seeds keep the hiss, timing and size of each click separate.
+  let hiss = noise(625341585)
+  let chance = noise(2654435769)
+  let click = noise(1779033703)
+  let level = fromDb(-66 + 30 * NOISE) * min(1, NOISE * 1000000)
+  let burst = 0
+  if chance > 1 - NOISE / 1024
+    burst = click * level * 20
+  end
+  let crackle = lag(burst, 0.4)
+  left = driven + hiss * level * 0.5 + crackle
+  right = left
+end

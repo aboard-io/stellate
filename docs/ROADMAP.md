@@ -92,11 +92,15 @@ The ten tools share [listening comparisons](../ui/spl/studios/README.md) across 
 
 [Second String](../ui/spl/effects/string.spl) reads the latest MIDI note with `trackNote` (KNOTE 2). Both Script displays offer a temporary Test note. [The example](../ui/spl/README.md#let-the-track-tune-an-effect) uses a fixed pitch before the first note arrives.
 
-Eight of the 15 ported inserts now open as editable SPL. [Autopan](../ui/spl/effects/autopan.spl) shows both channels over a bar. [Filter](../ui/spl/effects/filter.spl) and [Wah](../ui/spl/effects/wah.spl) expose the chip’s state-variable filter. Across 2,482,176 samples per insert, Autopan and Wah matched the previous microcode exactly. Filter differed on one sample by 4.66 × 10⁻¹⁰. Costs rose from 66 to 78, 77 to 80 and 159 to 168 cycles respectively. Echo, Trance Gate, Crusher, Tremolo, Ring Mod, Lo-Fi and Chopper still open as microcode.
+Eleven of the 15 ported inserts now open as editable SPL. Echo, Trance Gate, Tremolo and Chopper still open as microcode.
+
+[Crusher](../ui/spl/effects/crusher.spl) holds samples on a rising edge. [Ring Mod](../ui/spl/effects/ring-mod.spl) uses separate clocks for drift and the carrier. [Lo-Fi](../ui/spl/effects/lo-fi.spl) uses three seeded noise streams. Each matched the previous microcode across 2,482,176 samples at three sample rates. Costs rose from 103 to 114, 49 to 59 and 121 to 128 cycles respectively.
+
+[Autopan](../ui/spl/effects/autopan.spl) shows both channels over a bar. [Filter](../ui/spl/effects/filter.spl) and [Wah](../ui/spl/effects/wah.spl) expose the chip’s state-variable filter. Across 2,482,176 samples per insert, Autopan and Wah matched the previous microcode exactly. Filter differed on one sample by 4.66 × 10⁻¹⁰. Costs rose from 66 to 78, 77 to 80 and 159 to 168 cycles respectively.
 
 [Compressor](../ui/spl/effects/compressor.spl), [Noise Gate](../ui/spl/effects/noise-gate.spl) and [De-esser](../ui/spl/effects/de-esser.spl) use decibel conversions and block processing. Each matched the previous microcode across 2,482,176 samples. Costs rose from 103 to 111, 55 to 70 and 103 to 116 cycles respectively.
 
-[Drive](../ui/spl/effects/drive.spl) filters the clipped wave. [Exciter](../ui/spl/effects/exciter.spl) filters a parallel signal before and after distortion. Each matched its previous program across 2,482,176 samples at 44.1, 48 and 96 kHz. Drive rose from 71 to 85 cycles and Exciter from 114 to 126.
+[Drive](../ui/spl/effects/drive.spl) filters the clipped wave. [Exciter](../ui/spl/effects/exciter.spl) filters a parallel signal before and after distortion. Each matched its previous program across 2,482,176 samples at 44.1, 48 and 96 kHz. The shared clipping curve reduced Drive from 85 to 81 cycles and Exciter from 126 to 118. Their original assembler versions cost 71 and 114.
 
 All 14 DSP-88 factory designs now come from editable SPL files. [Chaos Vocoder](../ui/spl/effects/chaos-vocoder.spl) and [Band Shuffle](../ui/spl/effects/band-shuffle.spl) use the [band compiler and stereo meter](../ui/spl/README.md#change-the-number-of-bands). Both compile with 1 through 32 bands. At 16 bands, each matched all 2,482,176 samples in native comparisons across three sample rates with and without Input B. Costs rose from 876 to 889 and 829 to 834 cycles. At 48 kHz native medians rose from 219 to 222 and 197 to 200 ns per stereo sample. The separate ported inserts and graph designs remain distinct from this set.
 

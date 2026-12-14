@@ -30,11 +30,6 @@ effect EXCITER
 
   def colour(x, blend)
     let square = x * x
-    return soft(x) * (1 - blend) + square / (square + 1) * (1.5 * blend)
-  end
-  def soft(input)
-    let x = clamp(input, -3, 3)
-    let q = x * x
-    return (q + 27) * x / (9 * q + 27)
+    return softLimit(x) * (1 - blend) + square / (square + 1) * (1.5 * blend)
   end
 end

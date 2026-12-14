@@ -158,7 +158,7 @@ module.exports = (H, assert) => {
       assert.deepStrictEqual(editable.slice(0,OWN.length),OWN);
       OWN.push(...editable.slice(OWN.length));
       const inserts=MC.NATIVES.map(([name])=>name).filter(name=>MC.PORTED[name]?.spl);
-      for (const name of ['DRIVE','EXCITER','COMPRESSOR','NOISE GATE','DE-ESSER','AUTOPAN','FILTER','WAH']) assert(inserts.includes(name),name+' has editable source');
+      for (const name of ['DRIVE','EXCITER','COMPRESSOR','NOISE GATE','DE-ESSER','AUTOPAN','FILTER','WAH','CRUSHER','RING MOD','LO-FI']) assert(inserts.includes(name),name+' has editable source');
       editable.unshift(...inserts);
       const motion=V.effectFace(MC.PORTED.WAH).controls[0];
       const cycle=V.effectFace(MC.PORTED.FILTER).controls[3];

@@ -1519,6 +1519,11 @@ function explainStep(op, args, p) {
     case 'BDOWN': return 'Return ' + a + ' to the song rate in ' + out + '.';
     case 'BFOLD': return 'Fold ' + a + ' with gain B' + args[3] + ' into ' + out + '.';
     case 'BTANH': return 'Soft clip ' + a + ' into ' + out + '.';
+    case 'BNOISE': return 'Generate noise in '+out+' using the seed in '+a+'.';
+    case 'BLAG': return 'Move '+out+' toward '+a+' by '+args[3]+' of the gap each sample.';
+    case 'BPHASE': return 'Advance '+out+' by '+b+' turns per sample. Keep the phase in '+a+'.';
+    case 'BSH': return 'Copy '+a+' into '+out+' when B'+args[3]+' rises above 0.5. Hold until the next rise.';
+    case 'BROUND': return 'Round '+a+' to the nearest integer in '+out+'. Half steps round away from zero.';
     case 'BSVF': {
       const packed=Number(args[3]), mode=['low-pass','band-pass','high-pass','notch','morph'][(packed>>8)&7];
       return 'Sweep '+a+' through a '+mode+' filter into '+out+'. Cutoff B'+(packed&15)+', resonance B'+((packed>>4)&15)+'.';

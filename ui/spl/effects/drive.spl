@@ -21,15 +21,9 @@ effect DRIVE
   let bias = scaled(BITE)
   let level = 1.6 / sqrt(gain) * LEVEL * 1.6
   let cutoff = scaled(TONE)
-  let offset = soft(bias)
-  let toneL = lowpass((soft(left * gain + bias) - offset) * level, cutoff, 0.7)
-  let toneR = lowpass((soft(right * gain + bias) - offset) * level, cutoff, 0.7)
+  let offset = softLimit(bias)
+  let toneL = lowpass((softLimit(left * gain + bias) - offset) * level, cutoff, 0.7)
+  let toneR = lowpass((softLimit(right * gain + bias) - offset) * level, cutoff, 0.7)
   left = toneL
   right = toneR
-
-  def soft(input)
-    let x = clamp(input, -3, 3)
-    let q = x * x
-    return (q + 27) * x / (9 * q + 27)
-  end
 end

@@ -1,0 +1,40 @@
+# @title Crusher
+# @insert CRUSHER
+# @icon fx:CRUSHER
+# @about Raise Crush to see steps in the height of the wave. Raise Hold to stretch each step in time.
+effect CRUSHER
+  about "Round the wave to fewer levels, hold each reading, then filter the rough edges."
+  knob BITS = 50
+  knob RATE = 30
+  knob DRIVE = 20
+  knob TONE = 70
+  faceplate "Crusher"
+  meter level
+  signal buzz
+  scope wave 12 ms
+  control BITS "Crush" linear 0 100 "%" "Reduce the number of levels from 32768 to 2 on each side of zero."
+  control RATE "Hold" linear 0 100 "%" "Hold each reading for up to 32 samples."
+  control DRIVE "Drive" linear 1 7 "x" "Push quiet sounds up into the staircase."
+  control TONE "Tone" linear 1000 18000 "Hz" "Lower the cutoff to soften the edges."
+
+  let levels = exp2(15 - 14 * BITS)
+  let step = 1 / levels
+  let every = 1 + floor(RATE * RATE * 31)
+  let speed = 1 / every
+  let phase = phaseStep(speed)
+  let trigger = phase > speed * 0.5 and phase < speed * 1.5
+
+  let gain = scaled(DRIVE)
+  let a = roundAway(softLimit(left * gain) * levels) * step
+  let b = roundAway(softLimit(right * gain) * levels) * step
+  let heldL = sampleHold(a, trigger)
+  let heldR = sampleHold(b, trigger)
+  if every == 1
+    heldL = a
+    heldR = b
+  end
+  let toneL = lowpass(heldL, scaled(TONE), 0.7)
+  let toneR = lowpass(heldR, scaled(TONE), 0.7)
+  left = toneL
+  right = toneR
+end

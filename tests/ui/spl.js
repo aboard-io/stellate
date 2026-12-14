@@ -198,6 +198,8 @@ module.exports = (H, assert) => {
       assert.match(hint('effect TEST\nlet gain = fromDb('),/^1\/1 decibels/);
       assert.match(hint('effect TEST\nlet wet = svfLow(left, hz, '),/^3\/3 resonance/);
       assert.match(hint('effect TEST\nlet wave = sinTurns('),/^1\/1 turns/);
+      assert.match(hint('effect TEST\nlet x = sampleHold(left, '),/^2\/2 trigger/);
+      assert.match(hint('effect TEST\nlet p = phaseHz('),/^1\/1 rateHz/);
       const fx='effect TEST\nlet voice = bands(16, 120, ';
       assert.match(hint(fx),/^3\/5 highHz/);
       assert.match(hint('effect TEST\nlet bright = highpass(left, '),/^2\/3 frequency/);

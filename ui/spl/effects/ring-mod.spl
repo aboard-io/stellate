@@ -1,0 +1,31 @@
+# @title Ring Mod
+# @insert RING MOD
+# @icon fx:RING MOD
+# @about Sweep Frequency slowly. Each pitch splits into two. Raise Drift to hear the pair move, then raise Shape to add more pairs.
+effect "RING MOD"
+  about "Multiply the input by a moving wave. Each frequency in the input produces a sum and a difference."
+  knob FREQ = 40
+  knob DRIFT = 0
+  knob SHAPE = 0
+  knob RATE = 38
+  faceplate "Ring Mod"
+  meter level
+  signal buzz
+  scope wave 24 ms
+  control FREQ "Frequency" exp 30 3000 "Hz" "Choose the frequency of the wave that multiplies the input."
+  control DRIFT "Drift" linear 0 100 "cent" "At full depth the carrier swings a semitone above and below its centre."
+  control SHAPE "Shape" linear 0 100 "%" "Flatten the wave to bring out odd harmonics."
+  control RATE "Drift rate" exp 0.1 4 "Hz" "Set the speed of the pitch change."
+
+  # Move the pitch once per block and the carrier every sample.
+  let slow = blockPhaseHz(scaled(RATE))
+  let pitch = sinTurns(slow) * DRIFT
+  let phase = phaseHz(exp2(pitch * (1 / 12)) * scaled(FREQ))
+  let carrier = sinTurns(phase)
+  if SHAPE > 0
+    let drive = 1 + 8 * SHAPE
+    carrier = softLimit(carrier * drive) * (1 / softLimit(drive))
+  end
+  left = left * carrier
+  right = right * carrier
+end

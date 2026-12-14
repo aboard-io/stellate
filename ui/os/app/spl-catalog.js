@@ -575,6 +575,7 @@ window.S88App.splFiles = {
     "band-shuffle",
     "chaos-vocoder",
     "compressor",
+    "crusher",
     "de-esser",
     "diffuser",
     "diode-wdf",
@@ -588,11 +589,13 @@ window.S88App.splFiles = {
     "fuzz-2x",
     "key-swell",
     "line-enhancer",
+    "lo-fi",
     "look-comp",
     "lowpass",
     "noise-gate",
     "ota-filter",
     "plucked-string",
+    "ring-mod",
     "smoother",
     "stiff-string",
     "string",
@@ -971,6 +974,12 @@ window.S88App.splMetadata = {
     "icon": "fx:COMPRESSOR",
     "about": "Start at 1:1. Raise Ratio, then lengthen Attack to let the start of the hit through."
   },
+  "effects/crusher": {
+    "title": "Crusher",
+    "insert": "CRUSHER",
+    "icon": "fx:CRUSHER",
+    "about": "Raise Crush to see steps in the height of the wave. Raise Hold to stretch each step in time."
+  },
   "effects/de-esser": {
     "title": "De-esser",
     "insert": "DE-ESSER",
@@ -1045,6 +1054,12 @@ window.S88App.splMetadata = {
     "icon": "fx:FILTER",
     "about": "Turn Mode from tones to noise. What can the filter predict?"
   },
+  "effects/lo-fi": {
+    "title": "Lo-Fi",
+    "insert": "LO-FI",
+    "icon": "fx:LO-FI",
+    "about": "Turn Noise down and compare Phone, Radio and Horn. Now bring the hiss back and listen for the occasional crackle."
+  },
   "effects/look-comp": {
     "title": "Look Comp",
     "factory": "14",
@@ -1073,6 +1088,12 @@ window.S88App.splMetadata = {
     "factory": "4",
     "icon": "oPLUCK",
     "about": "Raise Decay to hear the two strings ring together. Turn on Follow and move Test note."
+  },
+  "effects/ring-mod": {
+    "title": "Ring Mod",
+    "insert": "RING MOD",
+    "icon": "fx:RING MOD",
+    "about": "Sweep Frequency slowly. Each pitch splits into two. Raise Drift to hear the pair move, then raise Shape to add more pairs."
   },
   "effects/smoother": {
     "title": "Smoother",

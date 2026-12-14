@@ -333,6 +333,32 @@ Try replacing `highpass(40, 0.7)` with `lowpass(1200, 0.7)` in the same file. Li
 
 The first argument can follow a knob. Try `lowpass(200 + 4000 * TONE, 0.7)`. The second argument, Q, is a constant from 0.1 to 40. Higher Q concentrates the effect near the chosen frequency. The chip has 16 stereo filter slots. Select a BQ row in the microcode listing to trace it to its filter settings.
 
+## Hold a sample
+
+Open [Crusher](effects/crusher.spl). Start with Crush and Hold at zero. Raise Crush to change the height of the steps in the amber wave. Lower Crush again, then raise Hold. The flat parts now last longer. Tone softens the edges.
+
+Try this in a new effect. Each time the phase wraps, the chip takes another reading of the input. Both sides use the same trigger and remember separate values.
+
+```spl
+effect HOLD
+  scope wave 12 ms
+  let phase = phaseStep(1 / 16)
+  let trigger = phase < 0.5
+  let a = sampleHold(left, trigger)
+  let b = sampleHold(right, trigger)
+  left = a
+  right = b
+end
+```
+
+`sampleHold` takes a reading when a condition becomes true or a numeric trigger rises above 0.5. It starts at zero. `phaseStep` advances by a fraction of a turn each sample. Replace `phaseStep(1 / 16)` with `phaseHz(1000)` for a thousand readings per second at any supported sample rate. Both clocks advance before reporting their first position. They run independently of the song.
+
+[Ring Mod](effects/ring-mod.spl) uses `phaseHz` for a fast wave and `blockPhaseHz` for slow drift. The latter advances by 64 samples once per DSP block. `softLimit` rounds the peaks and reaches full scale at ±3. `roundAway` rounds to the nearest integer, taking half steps away from zero.
+
+[Lo-Fi](effects/lo-fi.spl) gives `noise` a different whole number from 0 to 4294967295 for each stream. Keep the seeds to reproduce the same crackle. Change one to move the clicks without changing the hiss. `lag(burst, 0.4)` moves 40% of the way to the new value on each sample. Use a fixed fraction from 0 to 1.
+
+Declare each clock, noise stream, lag and sample hold in a top-level `let`. Share its value wherever you need it.
+
 ## Watch a sound move
 
 Open [Autopan](effects/autopan.spl) and choose a one-beat cycle. The `scope stereo` display puts the left channel above the right. Follow the green and amber shapes across the four beats. At zero Depth they match. At full Depth each side falls silent in turn. Raise Shape to shorten the trip between the speakers.

@@ -37,7 +37,9 @@
     bandState:['initial']
   };
   const bandOps=Object.keys(bandCalls);
-  const signatures={...bandCalls,beatCycle:['beats'],beatPhase:['beats'],blockPhase:['beats'],tickHz:['rate'],
+  const phaseCalls={phaseHz:['rateHz'],phaseStep:['turnsPerSample'],blockPhaseHz:['rateHz']};
+  const signatures={...bandCalls,...phaseCalls,noise:['seed'],lag:['signal','amount'],sampleHold:['signal','trigger'],roundAway:['signal'],softLimit:['signal'],
+    beatCycle:['beats'],beatPhase:['beats'],blockPhase:['beats'],tickHz:['rate'],
     saturate:['signal'],prewarp:['cutoffHz'],scaled:['knob'],softClip:['gain','bias','rate'],waveFold:['gain','bias','rate'],
     sinTurns:['turns'],cosTurns:['turns'],exp2:['exponent'],
     toDb:['amplitude'],fromDb:['decibels'],peakHold:['signal','releaseMs'],follow:['signal','attackMs','releaseMs'],mono:[],
@@ -115,13 +117,15 @@
     return {post,postLines};
   }
 
+  const blockOps=new Set(['BENV','BTANH','BQ','BSVF','BSH','BROUND','BCLIP','BNOISE','BLAG']);
   // Feed-forward chains run one instruction per block. Translate
   // single-assignment arithmetic, envelopes and saturation.
   // If the graph needs feedback, an unsupported op or too many buffers,
   // keep the original SAMPLE program unchanged.
   /** @param {(string|number)[][]} pre @param {(string|number)[][]} body @param {number[]} lines @param {Map<number,number>} consts */
   function feedForwardBlocks(pre,body,lines,consts) {
-    if (!body.some(c=>c[0]==='BENV' || c[0]==='BTANH' || c[0]==='BQ' || c[0]==='BSVF' || (c[0]==='KFN' && pre.some(ins=>ins[0]==='BCLOCK')))) return;
+    const clocked=pre.some(ins=>ins[0]==='BCLOCK' || ins[0]==='BPHASE');
+    if (!body.some(([op])=>blockOps.has(String(op)) || (op==='KFN' && clocked))) return;
     const fixed=new Set(pre.filter(c=>operands.get(c[0])?.[1]==='W').map(c=>+c[1]));
     const scalar=(/** @type {number} */ r)=>MC.isInput(r)||fixed.has(r);
     /** @type {Map<number,number>} */ const last=new Map(), slots=new Map();
@@ -148,26 +152,35 @@
         const slot=/** @type {number} */ (pool.pop());
         push(['BK',slot,id,0]); slots.set(id,slot); return slot;
       };
+      if (op==='BNOISE') {
+        const dest=pool.pop(), result=body[i+1];
+        if (dest==null || result?.[0]!=='KLAST' || result[2]!==4) return;
+        push(['BNOISE',dest,a,0]);
+        slots.set(+result[1],dest);
+        i++;
+        continue;
+      }
       const x=read(a);
       if (x<0) return;
-      // Fold the three scalar-to-buffer transfers into the packed SVF
-      // operands. Read all three before returning any buffers to the pool.
-      const svf=body[i+3];
-      if (op==='BK' && d===4 && svf?.[0]==='BSVF') {
-        const hz=body[i+1], res=body[i+2], result=body[i+4];
-        if (hz[0]!=='BK' || hz[1]!==5 || res[0]!=='BK' || res[1]!==7 ||
-            result?.[0]!=='KLAST' || result[2]!==4) return;
-        const h=read(+hz[2]), r=read(+res[2]);
-        if (h<0 || r<0) return;
-        for (const id of new Set([a,+hz[2],+res[2]])) {
+      // Sample and hold packs one extra buffer, the swept filter two.
+      // Resolve all inputs before returning their buffers to the pool.
+      if (op==='BK' && d===4 && body[i+1]?.[0]==='BK' && body[i+1][1]===5) {
+        const hold=body[i+2]?.[0]==='BSH', end=i+(hold?2:3);
+        const chip=body[end], result=body[end+1];
+        if (!hold && (chip?.[0]!=='BSVF' || body[i+2][0]!=='BK' || body[i+2][1]!==7)) return;
+        if (result?.[0]!=='KLAST' || result[2]!==4) return;
+        const ids=body.slice(i,end).map(ins=>+ins[2]);
+        const extra=ids.slice(1).map(read);
+        if (extra.some(slot=>slot<0)) return;
+        for (const id of new Set(ids)) {
           const slot=slots.get(id);
-          if (slot!=null && !inputs.has(slot) && (last.get(id)??Infinity)<=i+2) pool.push(slot);
+          if (slot!=null && !inputs.has(slot) && (last.get(id)??Infinity)<end) pool.push(slot);
         }
         const dest=pool.pop();
         if (dest==null) return;
-        push(['BSVF',dest,x,svf[3],(+svf[4]&~255)+h+16*r]);
+        push([chip[0],dest,x,chip[3],hold?extra[0]:(+chip[4]&~255)+extra[0]+16*extra[1]]);
         slots.set(+result[1],dest);
-        i+=4;
+        i=end+1;
         continue;
       }
       // abs(x) is max(x, -x) in scalar code. Its negation is private.
@@ -203,9 +216,8 @@
       } else if (op==='BK' && d===4) {
         const env=body[i+1], result=body[i+2];
         if (result?.[0]!=='KLAST' || result[2]!==4) return;
-        if (env?.[0]==='BENV' || env?.[0]==='BQ') push([env[0],dest,x,env[3],env[4]]);
-        else if (env?.[0]==='BTANH') push(['BTANH',dest,x,0]);
-        else return;
+        if (!blockOps.has(String(env?.[0])) || env[1]!==4 || env[2]!==4) return;
+        push([env[0],dest,x,...env.slice(3)]);
         slots.set(+result[1],dest);
         i+=2;
       } else {
@@ -506,6 +518,11 @@
     /** @type {number[]} */ const init = [0, 0, 0, 0, 0, 0, 0, 0];
     // B0..B7 belong to stereo I/O, delay lines and Input B.
     /** @type {Map<number,Val>} */ const clocks = new Map();
+    let nextClock=8;
+    const clockBuffer=()=>{
+      if (nextClock>=bufferLimit) throw bad(line,look?'Lookahead leaves room for six effect clocks.':'DSP-88 has eight effect clocks. Share a phase with let.');
+      return nextClock++;
+    };
     // Track source alongside each scheduling queue. Zero denotes chip housekeeping.
     /** @type {number[]} */ const preLines = [], bodyLines = [];
     // State occupies fixed registers across samples. Temporary IDs live
@@ -714,8 +731,7 @@
               throw bad(line,'The shortest clock period is 1/16 of a beat. Try beatPhase(0.25) for sixteenth notes.');
             const period=reg(beats).r, prior=clocks.get(period);
             if (prior) return prior;
-            const buf=8+clocks.size;
-            if (buf>=bufferLimit) throw bad(line,look?'Lookahead leaves room for six effect clocks.':'DSP-88 has eight effect clocks. Share a phase with let.');
+            const buf=clockBuffer();
             // BCLOCK reads the period and retains three counters. Reserve a
             // contiguous run, skipping the extended knob input addresses.
             const k=bank(4,'beatPhase');
@@ -735,13 +751,24 @@
             if (e.f==='fromDb') return fn(x,1,0.05*Math.log2(10));
             return mul(fn(op2('KMAX',x,neg(x)),0,1),{c:20/Math.log2(10)});
           }
-          if (e.f==='saturate') {
-            if (e.args.length!==1) throw bad(line,'Use saturate(signal).');
+          if (Object.hasOwn(phaseCalls,e.f) || ['sampleHold','lag','noise'].includes(e.f))
+            throw bad(line,'Use let value = '+e.f+'(...) outside a branch or function.');
+          if (e.f==='softLimit') {
+            if (e.args.length!==1) throw bad(line,'Use softLimit(signal).');
+            const input=reg(want(ex(e.args[0],env),e.f));
+            emit(input.ch,'BK',4,input.r);
+            emit(input.ch,'BCLIP',4,4,0,3);
+            const x={r:emit(input.ch,'KLAST',alloc(),4),ch:input.ch};
+            const square=mul(x,x);
+            return div(mul(add(square,{c:27}),x),add(mul(square,{c:9}),{c:27}));
+          }
+          if (e.f==='saturate' || e.f==='roundAway') {
+            if (e.args.length!==1) throw bad(line,'Use '+e.f+'(signal).');
             const v=reg(want(ex(e.args[0],env),e.f));
             // B4 is scratch. A delay or envelope only needs it during
             // its own transfer. Read the result before evaluating more SPL.
             emit(v.ch,'BK',4,v.r);
-            emit(v.ch,'BTANH',4,4);
+            emit(v.ch,e.f==='saturate'?'BTANH':'BROUND',4,4);
             return {r:emit(v.ch,'KLAST',alloc(),4),ch:v.ch};
           }
           if (e.f==='prewarp') {
@@ -922,6 +949,45 @@
                 throw bad(line,'Build the band bank before editing individual samples.');
               vectors.define(s.n,s.e,arg=>reg(control(arg,env)).r,arg=>literal(arg,env));
               env.set(s.n,{kind:'bands',v:{c:0}});
+            } else if (list===prog && s.e.k==='call' && Object.hasOwn(phaseCalls,s.e.f)) {
+              const {f,args}=s.e;
+              if (args.length!==1) throw bad(line,'Use '+f+(f==='phaseStep'?'(turnsPerSample).':'(rateHz).'));
+              const rate=control(args[0],env), acc=bank(1,f);
+              const step=f==='phaseStep'?rate:mul(rate,{r:6,ch:true});
+              const inc=op2('KMAX',step,{c:0});
+              if (f==='blockPhaseHz') {
+                emit(true,'KADD',acc,acc,reg(mul(inc,{c:MC.CHUNK})).r);
+                emit(true,'KSUB',acc,acc,reg(floor({r:acc,ch:true})).r);
+                env.set(s.n,{kind:'let',v:{r:acc,ch:true}});
+              } else {
+                const buf=clockBuffer();
+                emit(true,'BPHASE',buf,acc,reg(op2('KMIN',inc,{c:1})).r);
+                env.set(s.n,{kind:'let',v:{r:emit(false,'KLAST',alloc(),buf),ch:false}});
+              }
+            } else if (list===prog && s.e.k==='call' && s.e.f==='noise') {
+              if (s.e.args.length!==1) throw bad(line,'Use noise(seed).');
+              const seed=literal(s.e.args[0],env);
+              if (!Number.isInteger(seed) || seed<0 || seed>0xffffffff) throw bad(line,'Use a whole seed from 0 to 4294967295.');
+              const state=bank(1,'noise');
+              init[state]=seed;
+              emit(false,'BNOISE',4,state);
+              env.set(s.n,{kind:'let',v:{r:emit(false,'KLAST',alloc(),4),ch:false}});
+            } else if (list===prog && s.e.k==='call' && s.e.f==='lag') {
+              if (s.e.args.length!==2) throw bad(line,'Use lag(signal, amount).');
+              const x=reg(want(ex(s.e.args[0],env),'lag')), amount=literal(s.e.args[1],env);
+              if (amount<0 || amount>1) throw bad(line,'Use a lag amount from 0 to 1.');
+              emit(false,'BK',4,x.r);
+              emit(false,'BLAG',4,4,bank(1,'lag'),amount);
+              env.set(s.n,{kind:'let',v:{r:emit(false,'KLAST',alloc(),4),ch:false}});
+            } else if (list===prog && s.e.k==='call' && s.e.f==='sampleHold') {
+              if (s.e.args.length!==2) throw bad(line,'Use sampleHold(signal, trigger).');
+              const x=reg(want(ex(s.e.args[0],env),'sampleHold')).r;
+              // SPL comparisons already produce the chip's 0/1 trigger.
+              const trigger=reg(ex(s.e.args[1],env)).r;
+              emit(false,'BK',4,x);
+              emit(false,'BK',5,trigger);
+              emit(false,'BSH',4,4,bank(2,'sampleHold'),5);
+              env.set(s.n,{kind:'let',v:{r:emit(false,'KLAST',alloc(),4),ch:false}});
             } else if (list===prog && s.e.k==='call' && sweeps.includes(s.e.f)) {
               const {f,args}=s.e;
               if (args.length!==3) throw bad(line,'Use '+f+'(signal, cutoffHz, resonance).');
@@ -1111,7 +1177,7 @@
     const {post,postLines}=blockOutputs(pre,body,bodyLines,[inL,inR],kept);
     // Use spare block buffers for periods that stay fixed throughout a
     // chunk. A modulated tap or a full buffer bank keeps its local BK.
-    let buffer = 8 + clocks.size;
+    let buffer = nextClock;
     const fixed = new Set(pre.filter(c=>operands.get(c[0])?.[1]==='W').map(c=>+c[1]));
     for (let i=body.length-2;i>=0;i--) {
       const [op,d,r]=body[i], next=body[i+1];
@@ -1232,6 +1298,9 @@
       });
     };
     const out = r.defs.map(timed).concat([
+      'def softLimit(value)', '  let x = clamp(value, -3, 3)', '  let q = x * x',
+      '  return (q + 27) * x / (9 * q + 27)', 'end',
+      'def roundAway(x)', '  return sign(x) * floor(abs(x) + 0.5)', 'end',
       'def sinTurns(x)', '  return sin(6.283185307179586 * x)', 'end',
       'def cosTurns(x)', '  return cos(6.283185307179586 * x)', 'end',
       'def exp2(x)', '  return pow(2, clamp(x, -1000, 1000))', 'end',
@@ -1353,6 +1422,23 @@ end`);
     r.knobs.forEach((k,i)=>out.push('let '+k+' = '+num(knobAt(i))));
     for (const [n, s] of r.lines) out.push('let ' + n + ' = {b: list(' + (Math.max(Math.floor(s * sr), MC.CHUNK) + 4) + ', 0), w: 0, sr: sr}');
     for (const [n, v] of r.states) out.push('let ' + n + ' = ' + num(v));
+    const phases=r.main.filter(s=>/^\s*let\s+\w+\s*=\s*(phaseStep|phaseHz|blockPhaseHz)\s*\(/.test(s)).length;
+    if (phases) out.push('let phases_ = list('+phases+', 0)',
+      'def advance_(p, i, divisor, chunk, n, rate)',
+      '  if n % chunk == 0', '    let step = max(0, rate / divisor)',
+      '    if chunk == 1', '      step = min(step, 1)', '    end',
+      '    let x = p[i] + step * chunk', '    p[i] = x - floor(x)', '  end', '  return p[i]', 'end');
+    const noises=r.prog.code?.filter(c=>c[0]==='BNOISE').length || 0;
+    if (noises) out.push('let seeds_ = list('+noises+', 0)',
+      'def noise_(s, i, n, initial)', '  if n == 0', '    s[i] = initial', '  end',
+      '  s[i] = (s[i] * 1664525 + 1013904223) % 4294967296', '  return floor(s[i] / 256) / 8388608 - 1', 'end');
+    const lags=r.prog.code?.filter(c=>c[0]==='BLAG').length || 0;
+    if (lags) out.push('let lags_ = list('+lags+', 0)',
+      'def lag_(s, i, x, amount)', '  s[i] = s[i] + (x - s[i]) * amount', '  return s[i]', 'end');
+    const holds=r.prog.code?.filter(c=>c[0]==='BSH').length || 0;
+    if (holds) out.push('let held_ = list('+2*holds+', 0)',
+      'def hold_(h, i, x, trigger)', '  let on = trigger', '  if type(trigger) == "number"', '    on = trigger > 0.5', '  end',
+      '  if on and not h[i+1]', '    h[i] = x', '  end', '  h[i+1] = on', '  return h[i]', 'end');
     const envelopes=r.prog.code?.filter(c=>c[0]==='BENV').length || 0;
     if (envelopes) out.push('let env_ = list('+envelopes+', 0)',
       'def peakHold_(e, i, sr, x, ms)', '  if x > e[i]', '    e[i] = x', '  else',
@@ -1371,7 +1457,7 @@ end`);
     if (clock) out.push('  let clock_ = pos + n_ * (bpm / (15 * sr))');
     if (blockTiming) out.push('  let block_ = floor(n_ / '+MC.CHUNK+')',
       '  let end_ = pos + (min(len(in_l_), (block_ + 1) * '+MC.CHUNK+') - 1) * (bpm / (15 * sr))');
-    let history=0, sweep=0, path=0, mono=false, delayed=false, envelope=0;
+    let history=0, noiseIndex=0, lagIndex=0, phaseIndex=0, holdIndex=0, sweep=0, path=0, mono=false, delayed=false, envelope=0;
     for (const l of r.main) {
       const call=timed(l), m=call.match(/^\s*(\w+)\s*\((.*)$/);
       if (m?.[1]==='mono') {
@@ -1397,6 +1483,11 @@ end`);
         }
         out.push('  '+call.replace(/^(\s*let\s+\w+\s*=\s*)(\w+)\s*\(/, (full,prefix,name)=>{
           if (name==='peakHold' || name==='follow') return prefix+name+'_(env_, '+(envelope++)+', sr, ';
+          if (Object.hasOwn(phaseCalls,name))
+            return prefix+'advance_(phases_, '+(phaseIndex++)+', '+(name==='phaseStep'?1:sr)+', '+(name==='blockPhaseHz'?MC.CHUNK:1)+', n_, ';
+          if (name==='noise') return prefix+'noise_(seeds_, '+(noiseIndex++)+', n_, ';
+          if (name==='lag') return prefix+'lag_(lags_, '+(lagIndex++)+', ';
+          if (name==='sampleHold') return prefix+'hold_(held_, '+(2*holdIndex++)+', ';
           if (sweeps.includes(name)) {
             sweep+=2;
             return prefix+'sweep_(svf_, '+(sweep-2)+', sr, '+sweeps.indexOf(name)+', ';
