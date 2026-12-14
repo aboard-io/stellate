@@ -276,7 +276,8 @@ function draw(r) {
   // ---- the tracks: names (or, in PERFORM, a header and the bars) on the left, never under a cell; the cells derived
   // from the sections' scenes. A PERFORM row opened to all its controls is taller
   const guide = !perf && c.y + c.h - y >= s.tracks.length * 16 + 46 ? 42 : 0;
-  const n = s.tracks.length, scH = perf && V.perfSlides() ? K.SB() + 2 : 0, avail = c.y + c.h - y - 4 - guide - scH, extra = perf && U.perform.open >= 0 && U.perform.open < n ? V.perfRowH(U.perform.open, 0) : 0;
+  // (PERFORM: the scenes' map under the rows, where there is room for it and the rows)
+  const n = s.tracks.length, scH = perf && V.perfSlides() ? K.SB() + 2 : 0, mapH = perf && c.y + c.h - y - 4 - scH >= n * 30 + 130 ? 130 : 0, avail = c.y + c.h - y - 4 - guide - scH - mapH, extra = perf && U.perform.open >= 0 && U.perform.open < n ? V.perfRowH(U.perform.open, 0) : 0;
   // the rows share the height left (no gap under eight), up to ROW_MAX a row; the pixels a division leaves over go a
   // pixel each to the first rows, so the last row ends on the page's foot
   const ROW_MAX = 96, room = perf ? avail - extra : avail, rowH = Math.max(perf ? 18 : 16, Math.min(ROW_MAX, Math.floor(room / n)));
@@ -446,6 +447,7 @@ function draw(r) {
   });
   if (songPlaying) { const px = bx(pb); if (px >= gx && px <= gx + gw) G.fill(px, y, 2, gridH, 'play'); }
   G.unclip();
+  if (mapH) V.perfMap(c.x + 6, c.y + c.h - mapH + 2, c.w - 12, mapH - 4);
   if (perf) { s.tracks.forEach((t, ti) => V.perfRow(ti, c.x + 6, rowYs[ti], labW - 8, rowHs[ti], bases[ti])); if (scH) V.perfSlideBar(c.x + 6 + V.PERF_HEAD, y + gridH + 2, V.PERF_W, { x: c.x + 6 + V.PERF_HEAD, y: c.y, w: V.PERF_W, h: y + gridH - c.y }); } // (the area: from the names in the ruler down)
   else s.tracks.forEach((t, ti) => {
     const ty = rowYs[ti], rowH = rowHs[ti], col = G.TRACK[ti % 8], sel = ti === U.track;
@@ -486,34 +488,41 @@ function draw(r) {
   void zwheel;
 }
 // ======================================================================= FORM (docs/HIG.md 13; docs/CUBE.md, case 4)
-// The song's form as a path through its scenes: each scene a place read from what it plays (A.formOf: DENSITY, ENERGY,
-// BRIGHTNESS), its name a mark there; the sections in order are the path, each leg as long as the section before it.
-// The point is where the song is (the section playing, or the one chosen). Drag a section's place to another scene's
-// and that section plays it; click a place in the cube to add a section after the chosen one; double-click a place to
-// take its section out. WIRE and SLICES, one strip.
-const FORM_IDS = ['song.form.wire', 'song.form.slices'];
+// The song's form as a path through its scenes. The scenes are fixed places (the cube's lattice is its marks): each
+// stands where what it plays puts it (A.formOf: PARTS playing, NOTES a bar, the tune's PITCH), a map, not a value to
+// set. The sections in order are the path; it is edited, never the places: a click on a scene adds a section of it
+// after the chosen one, a place dragged to another scene plays that scene there, a double-click takes a section out,
+// and along the RIBBON a place dragged goes earlier or later, and its grip over the line sets the bars before it. While the song plays its point walks the path with the
+// transport (K.cube.songAt); stopped, it is the chosen section. WIRE, SLICES and RIBBON, one strip.
+const FORM_IDS = ['song.form.wire', 'song.form.slices', 'song.form.ribbon'];
 /** @param {number} x @param {number} y @param {number} w @param {number} h @param {number} at @param {number} pb the bar playing (-1: stopped) @param {number[]} starts */
 function formView(x, y, w, h, at, pb, starts) {
   const s = M.song, A = window.S88App, f = A.formOf(s);
-  let k = at; if (pb >= 0) s.sections.forEach((q, i) => { if (pb >= starts[i] && pb < starts[i] + q.bars * (q.repeat || 1)) k = i; });
-  const here = f.places[k], near = (/** @type {number[]} */ p) => { let best = -1, d0 = Infinity; f.at.forEach((q, i) => { const d = Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]); if (d < d0) { d0 = d; best = i; } }); return { i: best, d: d0 }; };
-  /** what is at a place: the scenes there, else the corner it leans to in the form's own words */
-  const read = (/** @type {number} */ px, /** @type {number} */ py, /** @type {number} */ pz) => { const n = near([px, py, pz]);
-    if (n.i >= 0 && n.d < 10) return { label: s.scenes.filter((_, i) => f.at[i].join() === f.at[n.i].join()).map(q => q.name).join(', ') };
-    return { label: (px < 64 ? 'FEW PARTS' : 'THE BAND') + ', ' + (py < 64 ? 'CALM' : 'BUSY') + ', ' + (pz < 64 ? 'DARK' : 'BRIGHT') }; };
+  /** the scene at a mark (the kit hands back a mark's own place), else the nearest @param {number[]} p */
+  const sceneAt = p => { let best = -1, d0 = Infinity; f.at.forEach((q, i) => { const d = Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]); if (d < d0) { d0 = d; best = i; } }); return { i: best, d: d0 }; };
+  /** what is at a place: the scene there, else the scene it is nearest (the map has no other words) */
+  const read = (/** @type {number} */ px, /** @type {number} */ py, /** @type {number} */ pz) => { const n = sceneAt([px, py, pz]);
+    return n.i < 0 ? null : { label: (n.d < 5 ? '' : 'NEAR ') + s.scenes[n.i].name }; };
   /** @type {CubePathEdit} */
-  const pe = { cmds: ['section.scene', 'section.scene', 'section.remove'],
-    add: (i, p) => { const n = near(p); if (n.i >= 0) C.exec('section.scene', { k: i, i: n.i, add: true }); },
-    move: (i, p, mg) => { const n = near(p); if (n.i >= 0 && s.sections[i] && s.sections[i].scene !== s.scenes[n.i].id) C.exec('section.scene', { k: i, i: n.i }, mg ? { merge: mg } : {}); },
+  const pe = { cmds: ['section.scene', 'section.scene', 'section.remove', 'section.move'],
+    add: (i, p, mg) => { const n = sceneAt(p); if (n.i >= 0) C.exec('section.scene', { k: i, i: n.i, add: true }, mg ? { merge: mg } : {}); },
+    move: (i, p, mg) => { const n = sceneAt(p); if (n.i >= 0 && s.sections[i] && s.sections[i].scene !== s.scenes[n.i].id) C.exec('section.scene', { k: i, i: n.i }, mg ? { merge: mg } : {}); },
     del: i => C.exec('section.remove', { k: i }),
+    order: (i, to, mg) => C.exec('section.move', { k: i, to }, mg ? { merge: mg } : {}),
+    // (a place's time is the section before it, in bars: the kit drags it where the places are free)
+    time: (i, ms, mg) => { const q = s.sections[i - 1]; if (q) C.exec('section.bars', { k: i - 1, bars: clamp(Math.round(ms / f.barMs / (q.repeat || 1)), 1, 256) }, mg ? { merge: mg } : {}); },
     select: i => { if (i >= 0 && i < s.sections.length && i !== U.arrange.at) C.exec('section.select', { k: i }); } };
   FORM_IDS.forEach(id => { U.cubeSel[id] = at; });
-  const desc = (/** @type {CubeViewName} */ v) => /** @type {CubeDesc} */ ({ dims: [2, 2, 2], axes: ['DENSITY', 'ENERGY', 'BRIGHTNESS'], title: 'FORM', views: [v], bar: false, view: v,
-    marks: s.scenes.map((sc, i) => ({ name: sc.name, at: f.at[i] })), live: here ? [here.x, here.y, here.z] : null, read,
-    paths: [{ places: f.places, loop: -1, rel: -1 }], edit: 0, pathEdit: pe });
+  const path = { places: f.places, loop: -1, rel: -1, name: 'THE FORM' };
+  // where the song is: walked along the form by the bar playing (one scene looping: its section's bar), else the chosen section
+  const here = f.places[at], live = pb >= 0 ? K.cube.songAt('song.form', path, { ms: pb * 4 * 60000 / Math.max(20, s.bpm || 120) }) : here ? [here.x, here.y, here.z] : null;
+  const desc = (/** @type {CubeViewName} */ v) => /** @type {CubeDesc} */ ({ dims: [2, 2, 2], axes: ['PARTS PLAYING', 'NOTES A BAR', 'PITCH'], fmt: f.fmt, title: 'FORM', views: [v], bar: false, view: v, lattice: 'marks',
+    marks: s.scenes.map((sc, i) => ({ name: sc.name, at: f.at[i] })), live, read, paths: [path], edit: 0, pathEdit: pe });
   K.cubeBar('song.form', x, y, w, Object.assign(desc('wire'), { of: FORM_IDS, viewButton: false }));
-  const cy = y + 18, ch = h - 18, cw = w - 8 - Math.min(ch, Math.floor(w * 0.45));
-  K.cube(FORM_IDS[0], x, cy, cw, ch, desc('wire'));
-  K.cube(FORM_IDS[1], x + cw + 8, cy, w - cw - 8, ch, desc('slices'));
+  // WIRE the main one, SLICES beside it, the RIBBON (the form in time, its places dragged earlier or later) under both
+  const cy = y + 18, ch = h - 18, rh = clamp(Math.round(ch * 0.28), 80, 120), th = ch - rh - 6, rw = Math.min(th + 40, Math.floor(w * 0.4)), cw = w - rw - 8;
+  K.cube(FORM_IDS[0], x, cy, cw, th, desc('wire'));
+  K.cube(FORM_IDS[1], x + cw + 8, cy, rw, th, desc('slices'));
+  K.cube(FORM_IDS[2], x, cy + th + 6, w, rh, desc('ribbon')); // (each section a block named by its scene, its grip dragging its bars)
 }
 })();

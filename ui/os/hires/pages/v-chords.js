@@ -196,11 +196,12 @@ function draw(r) {
 // the harmony cube as K.cube sees it, wherever it is drawn (CHORDS, CUBE's GALLERY, HELP): the 24 triads, the axes
 // named, each place read as the chord there in song s (rel: a point drawn to the place it stands for)
 /** @param {{ key?: number, scale?: string }} s @param {(pt: number[]) => number[]} rel @returns {CubeDesc} */
-V.harmonyLook = (s, rel) => ({ dims: H.LATTICE, wrap: [true, true, false], axes: ['MAJOR 3RDS', 'MINOR 3RDS', 'MAJOR, MINOR'], depthNames: ['MAJOR TRIADS', 'MINOR TRIADS'],
+V.harmonyLook = (s, rel) => ({ dims: H.LATTICE, wrap: [true, true, false], axes: ['MAJOR 3RDS', 'MINOR 3RDS', 'KIND'], depthNames: ['MAJOR TRIADS', 'MINOR TRIADS'],
   view: 'frames', views: ['frames', 'torus', 'wire'], fmt: [v => String(Math.round(v / 128 * H.LATTICE[0]) % H.LATTICE[0]), v => String(Math.round(v / 128 * H.LATTICE[1]) % H.LATTICE[1]), v => v >= 64 ? 'MINOR' : 'MAJOR'], // (on the strip: steps of a major third, of a minor third; the triad's kind)
   read: (px, py, pz) => ({ label: H.name(H.chordAt({ at: rel([px, py, pz]), beats: 4 }, /** @type {any} */ (s)), /** @type {any} */ (s)) }) });
-/** @param {string} id @param {number} x @param {number} y @param {number} w @param {number} h @param {number} p */
-V.harmonyCube = (id, x, y, w, h, p) => {
+/** the harmony cube of sequence p as K.cube takes it (CHORDS draws it; LO-RES CHORDS draws it bare): its selected place
+ * is the chord chosen (U.cubeSel[id]) @param {string} id @param {number} p @returns {CubeDesc} */
+V.harmonyDesc = (id, p) => {
   const s = M.song, pr = s.progs[p], sc = M.SCALES[s.scale || 'MAJOR'] || [0, 2, 4, 5, 7, 9, 11], minor = sc.includes(3) && !sc.includes(4);
   const mod = (/** @type {number} */ a, /** @type {number} */ n) => ((a % n) + n) % n, home = H.latticeOf(s.key || 0);
   /** @param {number[]} at a place from home @returns {number[]} where it is drawn */
@@ -219,13 +220,15 @@ V.harmonyCube = (id, x, y, w, h, p) => {
   U.cubeSel[id] = sel; // (the chord chosen is the page's: the cube's selected place)
   const here = sel >= 0 ? path[sel] : null, WORDS = /** @type {Record<string, string>} */ ({ P: 'P', L: 'L', R: 'R', UP: '5TH UP', DOWN: '5TH DN' });
   const homeAt = abs([0, 0, minor ? 1 : 0]);
-  K.cube(id, x, y, w, h, Object.assign(V.harmonyLook(s, rel), { title: M.NOTE_NAMES[s.key || 0] + ' ' + (s.scale || 'MAJOR'),
+  return Object.assign(V.harmonyLook(s, rel), { title: M.NOTE_NAMES[s.key || 0] + ' ' + (s.scale || 'MAJOR'),
     marks: [{ name: 'HOME', at: homeAt, drop: { cmd: 'song.modulate', tip: 'Home is ' + M.NOTE_NAMES[s.key || 0] + ' ' + (s.scale || 'MAJOR') + '. Drag it to another triad to move the song\'s key',
       to: pt => { const a = H.pointPlace(pt), key = H.latticePc(a[0], a[1]), z = a[2], to = z === (minor ? 1 : 0) ? s.scale || 'MAJOR' : H.frameMove({ key, scale: s.scale || 'MAJOR' }, 'PARALLEL').scale; C.exec('song.modulate', { key, scale: to }); } } }],
     moves: here ? H.MOVES.map(mv => ({ label: WORDS[mv], to: abs(H.move(here, mv).at), cmd: 'chord.walk', args: { p, i: sel, move: mv } })) : [],
     paths: [{ places, loop: 0 }], edit: 0, pathEdit: pe,
-    wander: { cmd: 'prog.wander', args: { p } }, keep: { cmd: 'prog.keep', args: { p } }, lay: { k: -1 } })); // (lay: a path of the library dropped here is the sequence, prog.lay)
+    wander: { cmd: 'prog.wander', args: { p } }, keep: { cmd: 'prog.keep', args: { p } }, lay: { k: -1 } }); // (lay: a path of the library dropped here is the sequence, prog.lay)
 };
+/** @param {string} id @param {number} x @param {number} y @param {number} w @param {number} h @param {number} p */
+V.harmonyCube = (id, x, y, w, h, p) => K.cube(id, x, y, w, h, V.harmonyDesc(id, p));
 // Major and minor share one sector. The wheel stays fixed while the player
 // looks around, so home, the selected chord and the comparison stay distinct.
 V.fifths=({x,y,w,h},compact=false)=>{

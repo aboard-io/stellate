@@ -1,6 +1,6 @@
 // STELLATE 88: LO-RES CHORDS (spec 13.6, 13.7; HI-RES's CHORDS). SEQUENCE: which sequence (a tap lists them), its
 // chords as big tiles (a tap opens one), a new one from nothing or the library, duplicate, rename, delete, the whole
-// sequence a step up or down, and which scenes play it. CHORD: the one opened: its degree or root, quality,
+// sequence a step up or down, and which scenes play it; held upright, the harmony cube under them (the lattice). CHORD: the one opened: its degree or root, quality,
 // inversion, bass, length in beats; what usually comes next; add, duplicate, delete, move it earlier or later.
 (function () {
 'use strict';
@@ -11,6 +11,7 @@ const clamp = Host.clamp;
 const B = (cmd, args, label, icon, o) => ({ btn: Object.assign({ cmd, args, label, icon: icon || null }, o || {}) });
 const fill = (/** @type {LoCell[]} */ row, /** @type {number} */ n) => row.concat(Array(Math.max(0, n - row.length)).fill(null).map(() => ({ draw() {} })));
 LO.opts['chords.pick'] = () => M.song.progs.map(p => p.name || '');
+const LATTICE_H = 300; // (the page this high and more, held upright: the lattice under the tiles)
 
 /** @param {Rect} r @param {LoPage} p */
 function sequence(r, p) {
@@ -22,6 +23,13 @@ function sequence(r, p) {
     const tiles = pr.chords.map((ch, i) => B('chord.select', { p: pi, i }, H.name(ch, s) + ' · ' + ch.beats, playing === i ? 'play' : null, { on: U.chords.sel === i, col: 'amber', ink: 'ink', tip: H.name(ch, s) + ', ' + ch.beats + ' beats: tap to open it', click: () => { C.exec('chord.select', { p: pi, i }); C.exec('lo.view', { page: 'chords', v: 'chord' }); } }));
     for (let i = 0; i < tiles.length; i += 4) rows.push({ row: fill(tiles.slice(i, i + 4), 4) });
     rows.push({ row: [addButton(pi,pr.chords.length-1,true), B('prog.transpose', { p: pi, d: -1 }, 'DOWN', 'down'), B('prog.transpose', { p: pi, d: 1 }, 'UP', 'up')] });
+    // held upright the harmony cube fits (HI-RES's, V.harmonyCube: the 24 triads tiled, each a finger's size): the
+    // sequence a path over them, to see (a place's handle a finger's size would sit across the triads' names, so the
+    // path is not edited here: the CHORD view's WALK and NEXT add a step), WANDER and KEEP under it. On its side (200
+    // high) a triad would be 35 by 11 to 22 px: the tiles above stay alone
+    if (b.h >= LATTICE_H) { const d = V.harmonyDesc('lo.ch.k', pi); // (HI-RES's, V.harmonyDesc: drawn bare, the whole width, WANDER and KEEP big under it)
+      rows.push({ h: Math.min(230, b.h - 6 * LO.ROW), row: [{ draw: (x, y, w, h) => K.cube('lo.ch.k', x, y, w, h, Object.assign({}, d, { bare: true, touch: LO.MIN, edit: null, pathEdit: null })) }] });
+      const wd = d.wander, kp = d.keep; if (wd && kp) rows.push({ row: [B(wd.cmd, wd.args || {}, 'WANDER', 'random'), B(kp.cmd, kp.args || {}, 'KEEP', 'star')] }); }
     const users = s.scenes.filter(sc => V.progOfScene(s, sc) === pr).map(sc => sc.name);
     rows.push({ row: [B('lo.sheet', { kind: 'progScenes', p: pi }, users.length ? 'PLAYED IN ' + users.length + ' SCENE' + (users.length === 1 ? '' : 'S') : 'NO SCENE PLAYS IT', 'scene', { tip: 'Which scenes play this sequence' })] });
   }

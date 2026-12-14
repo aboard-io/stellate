@@ -35,6 +35,19 @@ V.placeCube = () => {
     paths: mv ? [{ places: mv.places, loop: 0 }] : [], wander: { cmd: 'place.orbit' }, record: { cmd: 'place.path' }, audition: { cmd: 'sound.audition' } };
 };
 
+// HI-RES's stage holds every placed track as a point of its own (the kit's several points): a press chooses the track,
+// a drag moves it, one undo step; the same points as MIX's STAGE, seen round the head (MIX sees the half in front)
+/** @returns {Partial<CubeDesc>} */
+function stagePoints() {
+  const s = M.song, t0 = U.track, P = A.placeAxes;
+  const pb = (/** @type {number} */ t, /** @type {number} */ a) => { const put = (/** @type {number} */ v, /** @type {string | undefined} */ mg) => { if (U.track !== t) V.selectTrack(t); const o = mg ? { merge: mg } : {};
+      if (A.placeOf(V.tr()).render === 'OFF') C.exec('place.render', { value: 'PHONES' }, o);
+      C.exec('place.value', { key: KEYS[a], value: a === 0 ? P.az(v) : a === 1 ? P.m(v) : P.el(v) }, o); };
+    return { get: () => at(A.placeOf(M.song.tracks[t]))[a], set: (/** @type {number} */ v) => put(v, undefined), put, min: 0, max: 127, cmd: 'place.value', args: { key: KEYS[a] } }; };
+  const ts = s.tracks.map((_, t) => t).filter(t => t === t0 || A.placeOf(s.tracks[t]).render !== 'OFF');
+  return { marks: [], chosen: ts.indexOf(t0), choose: j => { const t = ts[j]; if (t != null && t !== U.track) V.selectTrack(t); },
+    points: ts.map(t => ({ id: 't' + t, name: s.tracks[t].name, col: /** @type {Colour} */ (G.TRACK[t % 8]), point: [0, 1, 2].map(a => pb(t, a)), live: t === t0 ? V.placeCube().live : null })) };
+}
 /** @param {{ x: number, y: number, w: number, h: number }} r */
 function draw(r) {
   const s = M.song, t = U.track, tr = V.tr(), p = A.placeOf(tr), mv = A.placePath(s, t), col = G.TRACK[t % 8];
@@ -43,7 +56,7 @@ function draw(r) {
   const sw = 232, gap = 8, cw = b.w - sw - gap - 12, ch = b.h - 12, x0 = b.x + 6;
   // ---- the stage: the selected track the point, the others named places, its motion the path
   K.owner(col);
-  K.cube('pl.cube', x0, b.y + 6, cw, ch, Object.assign(V.placeCube(), { view: 'wire', views: ['wire', 'slices', 'torus', 'ribbon'] }));
+  K.cube('pl.cube', x0, b.y + 6, cw, ch, Object.assign(V.placeCube(), { view: 'wire', views: ['wire', 'slices', 'torus', 'ribbon'] }, stagePoints()));
   // ---- what is not a place: how it is heard, and the three numbers under MORE
   const px = x0 + cw + gap, pw = b.x + b.w - px - 6, open = K.isMore('place');
   const rows = /** @type {FormCell[]} */ ([{ cmd: 'place.render' }, [{ cmd: 'place.doppler' }, { cmd: 'place.air' }]].concat(open ? KEYS.map(key => Object.assign({ cmd: 'place.value', args: { key }, label: A.PLACE_FIELDS[key][0] }, key === 'dist' ? { step: 0.5, fmt: (/** @type {number} */ v) => v + ' M' } : {})) : []));

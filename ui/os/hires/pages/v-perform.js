@@ -201,6 +201,34 @@ V.perfPanel = (x, y, w, h) => {
   yy += 4;
   remix(ix, yy, iw, y + h - yy - 4);
 };
+// ======================================================================= the map (docs/HIG.md 13): FORM's scenes, to play
+// The same map as ARRANGE's FORM: each scene a fixed place (A.formOf). A tap on a scene goes there (form.go, after a
+// double-click's wait); REC on its strip records the scenes gone to as a path (form.take), and stopped, the take is the
+// song's form. The song's
+// form is drawn faint beside the take; the point is where the song is (the scene looping, or walked along the form;
+// stopped, the chosen section).
+// It is under 110 px high, so SLICES: each face a pad of two axes to tap
+const MAP_IDS = ['pf.map.slices']; // (under 110 px high: SLICES, docs/HIG.md 13)
+/** @param {number} x @param {number} y @param {number} w @param {number} h */
+V.perfMap = (x, y, w, h) => {
+  const s = M.song, A = window.S88App, f = A.formOf(s), T = M.transport || {}, take = A.formTakeNow();
+  const sceneAt = (/** @type {number[]} */ p) => { let best = -1, d0 = Infinity; f.at.forEach((q, i) => { const d = Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]); if (d < d0) { d0 = d; best = i; } }); return best; };
+  const bpm = Math.max(20, s.bpm || 120), form = { places: f.places, loop: -1, rel: -1, name: 'THE FORM' };
+  const tk = take.list.filter(q => f.at[q.i]).map((q, k, a) => { const p = f.at[q.i], prev = a[k - 1]; return { x: p[0], y: p[1], z: p[2], time: !prev ? 0 : prev.bar != null && q.bar != null && q.bar > prev.bar ? (q.bar - prev.bar) * f.barMs : 4 * f.barMs }; });
+  const sel = f.places[U.arrange.at | 0], live = !V.playing() ? (sel ? [sel.x, sel.y, sel.z] : null) : T.mode !== 'SONG' ? (f.at[M.status && M.status.scene >= 0 ? M.status.scene : s.curScene] || null) : K.cube.songAt('pf.map', form, { ms: M.heardSteps() * 15000 / bpm });
+  /** @type {CubePathEdit} */
+  const pe = { cmds: ['form.go', 'form.go', 'form.go'],
+    add: (i, p) => { const n = sceneAt(p); if (n >= 0) C.exec('form.go', { i: n }); },
+    move: (i, p) => { const n = sceneAt(p); if (n >= 0 && take.list[i]) take.list[i].i = n; },
+    del: i => { take.list.splice(i, 1); } };
+  const desc = (/** @type {CubeViewName} */ v) => /** @type {CubeDesc} */ ({ dims: [2, 2, 2], axes: ['PARTS PLAYING', 'NOTES A BAR', 'PITCH'], fmt: f.fmt, title: 'SCENES', views: [v], view: v, bar: false, lattice: 'marks',
+    marks: s.scenes.map((sc, i) => ({ name: sc.name, at: f.at[i] })), live: live ? live.slice(0, 3) : null,
+    read: (px, py, pz) => { const n = sceneAt([px, py, pz]); return n < 0 ? null : { label: s.scenes[n].name }; },
+    paths: [{ places: tk, loop: -1, rel: -1, name: take.on ? 'THE TAKE' : tk.length ? 'THE LAST TAKE' : '' }, form], edit: 0, pathEdit: pe });
+  w = Math.min(w, (h - 16) * 4 + 16); // (as wide as its four faces)
+  K.cubeBar('pf.map', x, y, w, Object.assign(desc('slices'), { of: MAP_IDS, viewButton: false, take: { cmd: 'form.take', on: take.on, tip: take.on ? 'Stop: the scenes gone to become the song\'s sections' : 'Record the scenes you go to, and the bars between them' } }));
+  K.cube(MAP_IDS[0], x, y + 16, w, h - 16, desc('slices'));
+};
 // the TRANSITION panel: the mode pads, how long, HOLD or LATCH, on what, the mix, the seed, and where it is: armed (when
 // it starts, beside the title), then through its length
 /** @param {number} x @param {number} y @param {number} w @param {number} h */

@@ -71,7 +71,8 @@ function deck(k, x, y, w, h) {
 // A mix of two records is a place in three axes, each a move a DJ makes from A to B: X the CROSSFADE, Y the BASS (A's
 // low alone, both, B's alone), Z the HIGHS the same way. Its corners are mixes with names (A with B's bass ...); a
 // drag of the point is the move. The bars it stands for (each deck's HI, MID, LOW and fader, the crossfader) are
-// under MORE. DJ state is the decks', not the song's: no undo step.
+// under MORE. Its move is a path: REC and a drag, or WANDER (a blend over to the other side); PLAY MOVE walks it
+// again. DJ state is the decks', not the song's: no undo step.
 /** a band handed from A to B as one value, 0 (A's alone) .. 50 (both) .. 100 (B's alone) @param {'hi' | 'low'} band */
 const handOver = band => {
   const get = () => { const a = A.dj.deck(0).eq[band], b = A.dj.deck(1).eq[band], m = A.dj.EQ_MIN;
@@ -85,13 +86,18 @@ const whose = (v, what) => (v < 32 ? 'A' : v > 95 ? 'B' : 'A+B') + (what ? ' ' +
 /** @returns {CubeDesc} */
 const blend = () => ({ dims: [3, 3, 3], axes: ['CROSSFADE', 'BASS', 'HIGHS'],
   point: [{ cmd: 'dj.xfade', args: {}, get: () => A.dj.xf(), set: (/** @type {number} */ v) => C.exec('dj.xfade', { value: v }), min: 0, max: 100, step: 1, label: 'CROSSFADE' }, handOver('low'), handOver('hi')],
-  read: (x, y, z) => ({ label: whose(x, '') + ' · BASS ' + whose(y, '') + ' · HIGHS ' + whose(z, '') }) });
+  read: (x, y, z) => ({ label: whose(x, '') + ' · BASS ' + whose(y, '') + ' · HIGHS ' + whose(z, '') }),
+  // its move: a path (REC and a drag of the point, or WANDER), walked through once when made and by PLAY MOVE
+  paths: A.dj.blend().path ? [{ places: /** @type {CubePath} */ (A.dj.blend().path).places, loop: -1, rel: -1, name: 'THE MOVE', live: A.dj.blend().at }] : [],
+  wander: { cmd: 'dj.blendWander' }, record: { cmd: 'dj.blendPath' } });
 
 /** the mixer: THE BLEND, a cube; under MORE each deck's EQ and fader, and the crossfader @param {number} x @param {number} y @param {number} w @param {number} h */
 function mixer(x, y, w, h) {
   const more = K.isMore('dj.mixer'), bars = more ? 5 * K.ROW + 6 : 0;
   const r = K.panel(x, y, w, h, 'MIXER', { icon: 'clipSpin', own: 'select', right: 64 });
   K.more('dj.mixer', x + w - 60, y + 2, 54, { tip: 'Each deck\'s HI, MID, LOW and fader, and the crossfader, as bars' });
+  A.dj.blendTick(K.now()); // (the move, where it is walking: the mixer set there)
+  if (A.dj.blend().path) K.button('dj.blend.go', x + w - 136, y + 2, 72, 14, { cmd: 'dj.blendGo', icon: null, font: 'small', flat: true, face: 'faceLo', inkOff: 'white' });
   K.cube('dj.blend', r.x, r.y, r.w, r.h - bars, blend());
   if (more) mixerBars(r, r.y + r.h - bars + 6);
   K.panels.push({ stop: true, at: K.hits.length }); // (deck B, drawn after, is no panel's)

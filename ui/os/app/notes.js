@@ -118,6 +118,20 @@ A.rhythmItems = c => { const row = rhythmRow(c, {}), pl = A.rhythmPlace(c, {}), 
 A.rhythmBar = (c, at) => { const q = rhythmCube(c, {}); return { hits: RH.read(q, at), n: q.n }; };
 A.rhythmRow = c => { const row = rhythmRow(c, {}); return { row, hits: rowHits(c, row), n: rowLength(c, row) }; };
 A.rhythmPlace = (c, a) => { const row = rhythmRow(c, a), q = rhythmCube(c, a); return Object.assign(RH.nearest(rowHits(c, row), q), { n: q.n, row }); };
+// ---- the rhythm cube's path (docs/HIG.md 13): the row's place changing bar by bar, each bar of the row its own place
+// (read at a bar's length, METRIC to SYNC). A gesture of the point (REC) or a sweep (WANDER) is laid over the bars; a
+// drum's pad shorter than two bars is made four bars long for it (the other pads keep theirs)
+/** @param {CommandCtx} c */
+const barOf = c => A.arrangeParts.stepsPerBar(c.tr.div);
+/** the row's bars as places, or null (one bar, or every bar the same place) @param {CommandCtx} c @returns {{ places: CubePlace[], bars: number, bar: number } | null} */
+A.rhythmPath = c => {
+  const row = rhythmRow(c, {}), bar = barOf(c), B = Math.floor(rowLength(c, row) / bar); if (B < 2) return null;
+  const hits = rowHits(c, row), ms = bar * 15000 / ((c.s.bpm | 0) || 120), q = { n: bar, a: 'METRIC', b: 'SYNC' };
+  const places = Array.from({ length: B }, (_, k) => { const at = RH.nearest(hits.filter(h => h >= k * bar && h < (k + 1) * bar).map(h => h - k * bar), q).at; return { x: at[0], y: at[1], z: at[2], time: k ? ms : 0 }; });
+  return places.every(p => p.x === places[0].x && p.y === places[0].y && p.z === places[0].z) ? null : { places, bars: B, bar };
+};
+/** why a row takes no path ('' it does) @param {CommandCtx} c @param {CommandArgs} a */
+const rhythmPathProblem = (c, a) => rhythmProblem(c, a) || (!c.drum && Math.floor(c.pat.len / barOf(c)) < 2 ? 'A pattern of two bars or more: a place a bar' : '');
 function pasteStep(/** @type {CommandCtx} */ c) {
   const playing=playStepNow(c);
   if (playing!=null) return playing;
@@ -473,6 +487,22 @@ C.defs('notes', [
     tip: 'Write the row\'s hits from a place in the rhythm cube',
     gen: (c, r) => ({ x: rnd(r, 128), y: rnd(r, 128), z: rnd(r, 128), pad: rnd(r, 8) }),
     run: (c, a) => rhythmWrite(c, a, [clamp(a.x, 0, 127), clamp(a.y || 0, 0, 127), ((a.z || 0) % 128 + 128) % 128]) },
+  { id: 'rhythm.path', args: { places: 'list?', sweep: 'bool?', n: 'int?', pad: 'int?' }, writes: ['tracks.*.patterns'], label: (c, a) => a.sweep ? 'A DENSITY SWEEP' : 'THE ROW BAR BY BAR', short: (c, a) => a.sweep ? 'WANDER' : 'REC', icon: (c, a) => a.sweep ? 'loop' : 'rec',
+    when: (c, a) => !rhythmPathProblem(c, a) && (!!a.sweep || (Array.isArray(a.places) && a.places.length >= 2)), whyNot: (c, a) => rhythmPathProblem(c, a) || 'Move the point first: what it did is the path',
+    tip: (c, a) => a.sweep ? 'The row swept bar by bar from its density now to the other end, a place a bar' : 'The gesture laid over the row\'s bars: each bar the place the point was then',
+    gen: (c, r) => ({ sweep: true, pad: rnd(r, 8) }),
+    run: (c, a) => {
+      const row = rhythmRow(c, a), bar = barOf(c), L = rowLength(c, row), grow = c.drum && L < 2 * bar, B = grow ? 4 : Math.floor(L / bar), q = { n: bar, a: 'METRIC', b: 'SYNC' };
+      /** @type {number[][]} */ let at;
+      if (a.sweep) { const p0 = A.rhythmPlace(c, a).at, to = p0[0] < 64 ? 127 : Math.round(127 / bar); at = Array.from({ length: B }, (_, k) => [Math.round(p0[0] + (to - p0[0]) * k / (B - 1)), p0[1], p0[2]]); }
+      else { let tt = 0; const g = /** @type {any[]} */ (a.places).filter(x => x && typeof x === 'object').map((x, i) => { tt = x.t != null ? +x.t : tt + (i ? +x.time || 0 : 0); return { p: [+x.x || 0, +x.y || 0, +x.z || 0], t: tt }; });
+        const t0 = g[0].t, span = Math.max(1, g[g.length - 1].t - t0);
+        at = Array.from({ length: B }, (_, k) => { const w = t0 + span * k / Math.max(1, B - 1); let j = 0; while (j < g.length - 2 && g[j + 1].t < w) ++j; const f = clamp((w - g[j].t) / Math.max(1, g[j + 1].t - g[j].t), 0, 1); return g[j].p.map((v, ax) => Math.round(v + (g[j + 1].p[ax] - v) * f)); }); }
+      const hits = at.flatMap((p, k) => RH.read(q, [clamp(p[0], 0, 127), clamp(p[1], 0, 127), ((p[2] % 128) + 128) % 128]).map(h => h + k * bar));
+      const ops0 = grow ? E.setPadLength(c.s, c.t, c.p, row, B * bar) : [], d1 = O.applyAll(c.s, ops0);
+      const old = c.pat.notes.map((x, i) => x.n === row && x.s < B * bar ? i : -1).filter(i => i >= 0), rm = E.removeNotes(d1, c.t, c.p, old), d2 = O.applyAll(d1, rm);
+      U.roll.sel = []; Host.say((a.sweep ? 'Swept: ' : 'Bar by bar: ') + at.map(p => RH.density(p[0], bar)).join(', ') + ' hits of ' + bar);
+      return ops0.concat(rm, E.addNotes(d2, c.t, c.p, hits.map(st => newNote(st, row, { v: 100 })))); } },
   { id: 'rhythm.density', args: { a: 'str?', b: 'str?', d: 'int', n: 'int?', pad: 'int?' }, writes: ['tracks.*.patterns'], label: (c, a) => a.d < 0 ? 'FEWER HITS' : 'MORE HITS', icon: (c, a) => a.d < 0 ? 'down' : 'up',
     when: (c, a) => !rhythmProblem(c, a) && (a.d < 0 ? rowHits(c, rhythmRow(c, a)).length > 0 : rowHits(c, rhythmRow(c, a)).length < rhythmCube(c, a).n),
     whyNot: (c, a) => rhythmProblem(c, a) || (a.d < 0 ? 'The row has no hits' : 'Every step of the row hits'),

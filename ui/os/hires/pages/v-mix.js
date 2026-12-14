@@ -52,7 +52,8 @@ function draw(r) {
   const s = M.song, n = s.tracks.length;
   const gAdd = (s.groups || []).length < (M.MAX_GROUPS || 2); // (section 35: GROUP, in the header while there is room for one)
   // the header: the song's (grey). SMART MIX the one green action; PLACE (section 67) a page of its own
-  const c = V.header(r, 'MIX', 'pMix', { actions: [
+  const stageView = U.mix.view === 1; // (THE STAGE: every track a point, docs/HIG.md 13; the strips' place)
+  const c = V.header(r, 'MIX', 'pMix', { views: [0, 1].map(v => ({ id: 'mx.view.' + v, cmd: 'mix.view', args: { v }, label: v ? 'STAGE' : 'STRIPS', icon: null })), actions: [
     { id: 'mx.smart', cmd: 'mix.smart', label: U.mix.busy ? 'MIXING…' : 'SMART MIX', icon: U.mix.busy ? 'loop' : 'smartmix', face: U.mix.busy ? 'amber' : 'plus', disabled: !!U.mix.busy },
     gAdd && { id: 'mx.gadd', cmd: 'group.add', label: 'GROUP' },
     { id: 'mx.place', cmd: 'go.place', label: 'PLACE', icon: 'bullseye' },
@@ -75,6 +76,8 @@ function draw(r) {
   // more strips than room: the machine's scroll bar under them (a strip a step), the strips that much shorter
   const more = nc > fit, ssh = more ? sh - K.SB() - 2 : sh, first = more ? U.mix.scroll : 0, shown = Math.min(nc - first, fit);
   V.MIX_STRIP.compact = more;
+  if (stageView) theStage(c.x + 6, c.y, stripsW, sh);
+  else {
   K.region(c.x + 6, c.y, stripsW, sh, { id: 'mx.scrollbg', cmd: 'mix.scroll', tip: 'Scroll the strips', hwheel: px => { if (mixBar) mixBar.hwheel(px); } });
   G.clip(c.x + 6, c.y - 1, stripsW, ssh + 2);
   geo.x0 = c.x + 6; geo.first = first; geo.shown = shown; geo.y0 = c.y + TOP + (more ? 1 : 2) * CAP; geo.n = n; geo.lay = lay;
@@ -95,6 +98,7 @@ function draw(r) {
   G.unclip();
   mixBar = more ? K.scrollbar('mx.sb', c.x + 6, c.y + ssh + 2, stripsW, K.SB(), { pos: first, view: fit, total: nc, cmd: 'mix.scroll', tip: 'Scroll the strips', area: { x: c.x + 6, y: c.y, w: stripsW, h: ssh },
     set: v => C.exec('mix.scroll', { by: v - U.mix.scroll }) }) : null;
+  }
   masterStrip(c.x + 6 + areaW - MASTER_W, c.y, MASTER_W, sh);
   const dw = 268; // (section 35: the master EQ, MONO, A/B and the phase meter, beside the insert editor)
   if (U.mix.smart) smartPanel(c.x + 6, c.y + sh + 8, areaW, c.h - sh - 14);
@@ -122,6 +126,41 @@ function draw(r) {
     if (i<2) feedArrow(chain,k,fx0,y+fh,fxW,gap,preview);
   });
   fxGhost(fx0, fxW);
+}
+
+// ======================================================================= THE STAGE (docs/HIG.md 13)
+// Every track a point in its colour on one stage: LEFT-RIGHT its pan, NEAR-FAR its level (up is nearer), DRY-WET its
+// send A. A track PLACE puts is the same point as on PLACE: LEFT-RIGHT its azimuth in front, NEAR-FAR its distance
+// (os/app/mix.js, A.stageOwn). A press chooses a track, a drag moves it, one undo step; the chosen track's automation is
+// its path (its lanes, one round a pattern), REC or RETRACE make it, and while the song plays each point is where its
+// lanes have it. The faders stay under it, a column a track, for exact work.
+/** @param {number} x @param {number} y @param {number} w @param {number} h */
+function theStage(x, y, w, h) {
+  const s = M.song, n = s.tracks.length, t0 = U.track, P = App.placeAxes, F = App.stageFront, fH = 3 * 16 + 12, ch = h - fH - 6;
+  /** a track's point: three bound values, PLACE's where PLACE puts it @param {number} t */
+  const bindOf = t => {
+    const send = C.bind('track.send', { t, k: 0 }, { fmt: (/** @type {number} */ v) => v ? v + '% WET' : 'DRY' });
+    if (!App.stagePlaced(s.tracks[t])) return [C.bind('track.pan', { t }), C.bind('track.level', { t }, { fmt: C.fmt.db }), send];
+    const pv = (/** @type {string} */ key, /** @type {(v: number) => number} */ val) => (/** @type {number} */ v, /** @type {string | undefined} */ mg) => { if (U.track !== t) V.selectTrack(t); C.exec('place.value', { key, value: val(v) }, mg ? { merge: mg } : {}); };
+    const pl = () => App.placeOf(M.song.tracks[t]), az = pv('az', F.az), dist = pv('dist', v => P.m(127 - v));
+    return [{ get: () => F.x(pl().az), set: (/** @type {number} */ v) => az(v), put: az, min: 0, max: 127, step: 1, cmd: 'place.value', args: { key: 'az' }, fmt: (/** @type {number} */ v) => { const a = F.az(v); return a ? (a < 0 ? 'L' : 'R') + Math.abs(a) + '°' : 'AHEAD'; } },
+      { get: () => 127 - P.y(pl().dist), set: (/** @type {number} */ v) => dist(v), put: dist, min: 0, max: 127, step: 1, cmd: 'place.value', args: { key: 'dist' }, fmt: (/** @type {number} */ v) => P.m(127 - v) + ' M' }, send];
+  };
+  const points = s.tracks.map((tr, t) => { const ps = V.playing() ? App.playStep(t) : null; return { id: 't' + t, name: tr.name, col: /** @type {Colour} */ (G.TRACK[t % 8]), point: bindOf(t), live: ps != null ? App.stageAt(s, t, ps) : null }; });
+  const mv = App.stagePath(s, t0), pc = K.cube.light(G.TRACK[t0 % 8]);
+  K.owner(null); // (the song's stage: grey; each point its track's colour)
+  K.cube('mx.stage', x, y, w, ch, { dims: [3, 5, 3], axes: ['LEFT-RIGHT', 'NEAR-FAR', 'DRY-WET'], title: (s.tracks[t0] || {}).name, view: 'wire', views: ['wire', 'slices', 'ribbon'],
+    points, chosen: t0, choose: j => { if (j !== U.track) V.selectTrack(j); },
+    paths: mv ? [{ places: mv.places, loop: 0, col: pc, name: 'ITS AUTOMATION', live: points[t0] && points[t0].live }] : [], record: { cmd: 'mix.path' }, audition: { cmd: 'sound.audition' } });
+  // the faders: a column a track, LEVEL, PAN and SEND A, in its colour
+  const cw = Math.min(STRIP_MAX, Math.floor(w / Math.max(1, n))), fy = y + ch + 6;
+  s.tracks.forEach((tr, t) => { const fx = x + t * cw, fw = cw - 4; K.owner(G.TRACK[t % 8]);
+    G.fill(fx, fy, fw, 10, t === t0 ? G.TRACK[t % 8] : 'g3'); K.elide('mx.sn' + t, fx + 2, fy + 5, fw - 4, tr.name, t === t0 ? 'ink' : 'white', 'small');
+    K.region(fx, fy, fw, 10, { id: 'mx.stsel' + t, cmd: 'track.select', args: { t }, cursor: 'finger', tip: 'Choose ' + tr.name, click: () => C.exec('track.select', { t }) });
+    K.slider('mx.slev' + t, fx, fy + 12, fw, 14, C.bind('track.level', { t }, { label: 'LEV', inside: true, fmt: C.fmt.db }));
+    K.slider('mx.span' + t, fx, fy + 28, fw, 14, C.bind('track.pan', { t }, { label: 'PAN', inside: true }));
+    K.slider('mx.ssnd' + t, fx, fy + 44, fw, 14, C.bind('track.send', { t, k: 0 }, { label: 'A', inside: true })); });
+  K.owner(null);
 }
 
 // ======================================================================= the DSP-88's chain (3.1)

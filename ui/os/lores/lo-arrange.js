@@ -10,6 +10,8 @@
 const Host = window.S88Host;
 const M = window.S88, G = window.S88G, K = window.S88K, V = window.S88V, U = V.U, C = window.S88C, E = window.S88Edits, LO = /** @type {S88LoRes} */ (V.lo);
 const clamp = Host.clamp;
+/** @type {LoBtnCell} */
+const B = (cmd, args, label, icon, o) => ({ btn: Object.assign({ cmd, args, label, icon: icon || null }, o || {}) });
 C.defs('lores', [
   { id: 'lo.alone', args: {}, label: 'ALONE', noIcon: 'its label', on: () => !!U.lo.alone, tip: () => U.lo.alone ? 'Changes make a new scene for this section only' : 'Changes apply to the scene and its repeats',
     gen: () => ({}), run: () => { U.lo.alone = U.lo.alone ? 0 : 1; } },
@@ -195,6 +197,26 @@ function scenes(r, p) {
     });
   });
 }
+// ======================================================================= FORM (docs/HIG.md 13): the song a path through its scenes
+// HI-RES's FORM, a finger's way: the map (the kit's cube, SLICES: each scene a stone where what it plays puts it,
+// A.formOf; the sections in order the path through them; the section playing or chosen the point), then the scenes, a
+// button each (a tap adds a section of it after the chosen one), then the path as a row: the sections in order (a tap
+// chooses one), EARLIER, LATER and TAKE OUT for the one chosen
+/** @param {Rect} r @param {LoPage} p */
+function form(r, p) {
+  const s = M.song, b = LO.header(r, p), A = window.S88App, f = A.formOf(s), at = U.arrange.at = clamp(U.arrange.at | 0, 0, Math.max(0, s.sections.length - 1)), now = playingSection(), here = f.places[now >= 0 ? now : at];
+  /** @type {CubeDesc} */
+  const desc = { dims: [2, 2, 2], axes: ['PARTS PLAYING', 'NOTES A BAR', 'PITCH'], fmt: f.fmt, title: 'FORM', lattice: 'marks', marks: s.scenes.map((sc, i) => ({ name: sc.name, at: f.at[i] })),
+    paths: [{ places: f.places, loop: -1, rel: -1, name: 'THE FORM' }], live: here ? [here.x, here.y, here.z] : null };
+  const scs = s.scenes.map((sc, i) => B('section.scene', { k: s.sections.length ? at + 1 : 0, i, add: true }, sc.name, null, { col: sc.color && G.C[sc.color] ? sc.color : G.TRACK[i % 8], tip: 'A section of ' + sc.name + ' after section ' + (at + 1) }));
+  const secs = s.sections.map((x, k) => B('section.select', { k }, (k + 1) + ' ' + sceneName(x.scene), null, { on: k === at, col: secCol(x.scene) }));
+  /** @type {LoRows} */ const rows = [...LO.cube('lo.ar.fm', desc, { h: Math.min(84, b.h - 2 * LO.ROW - 3 * LO.GAP), places: [] }), { head: 'SCENES' }];
+  for (let i = 0; i < scs.length; i += 3) rows.push({ row: scs.slice(i, i + 3).concat(Array(Math.max(0, 3 - scs.slice(i, i + 3).length)).fill(null)) });
+  rows.push({ head: 'THE FORM' });
+  for (let i = 0; i < secs.length; i += 3) rows.push({ row: secs.slice(i, i + 3).concat(Array(Math.max(0, 3 - secs.slice(i, i + 3).length)).fill(null)) });
+  if (s.sections.length) rows.push({ row: [B('section.move', { k: at, to: at - 1 }, 'EARLIER', 'up'), B('section.move', { k: at, to: at + 1 }, 'LATER', 'down'), B('section.remove', { k: at }, 'TAKE OUT', 'trash')] });
+  LO.form('lo.ar.f', b, rows);
+}
 LO.SHEETS.scene = sh => { const sc = M.song.scenes[sh.i]; if (!sc) return { title: 'NO SCENE', items: [] }; const i = sh.i;
   return { title: 'SCENE ' + sc.name, items: [{ label: 'PLAY IT', icon: 'play', cmd: 'scene.launch', args: { i } }, { label: 'ADD TO THE SONG', icon: 'plus', cmd: 'section.append', args: { i } }, { label: 'RENAME', icon: 'rename', cmd: 'scene.rename', args: { i } },
     { label: 'ANOTHER COLOUR', icon: 'fill', cmd: 'scene.color', args: { i } }, { label: 'DELETE', icon: 'trash', cmd: 'scene.delete', args: { i } }] }; };
@@ -202,6 +224,7 @@ LO.SHEETS.scene = sh => { const sc = M.song.scenes[sh.i]; if (!sc) return { titl
 LO.add({ key: 'arrange', name: 'ARRANGE', icon: 'pSong', tab: 'arrange', hi: 'arrange',
   views: [{ key: 'song', name: 'SONG', covers: ['section.add', 'section.append', 'section.copy', 'section.ghost', 'section.unlink', 'section.remove', 'section.move', 'section.bars', 'section.select', 'section.launch', 'arrange.locate', 'section.transition', 'section.txLen'] },
     { key: 'section', name: 'SECTION', covers: ['section.*', 'cell.set', 'cell.pad', 'cell.editNotes', 'cell.copyNotes', 'cell.newNotes', 'scene.rename', 'scene.color', 'scene.delete', 'scene.prog', 'lo.alone'] },
-    { key: 'scenes', name: 'SCENES', covers: ['scene.launch', 'scene.capture', 'scene.rename', 'scene.color', 'scene.delete', 'section.append'] }],
-  draw(r, p) { const v = LO.viewOf('arrange'); if (v === 'section') section(r, p); else if (v === 'scenes') scenes(r, p); else song(r, p); } });
+    { key: 'scenes', name: 'SCENES', covers: ['scene.launch', 'scene.capture', 'scene.rename', 'scene.color', 'scene.delete', 'section.append'] },
+    { key: 'form', name: 'FORM', covers: ['section.scene', 'section.select', 'section.move', 'section.remove'] }],
+  draw(r, p) { const v = LO.viewOf('arrange'); if (v === 'section') section(r, p); else if (v === 'scenes') scenes(r, p); else if (v === 'form') form(r, p); else song(r, p); } });
 })();

@@ -317,6 +317,13 @@ C.defs('arrange', [
     run: (c, a) => { const sc = c.s.scenes[a.i]; U.arrange.at = a.k;
       if (a.add) { const like = c.s.sections.find(x => x.scene === sc.id); return E.addSection(c.s, a.k, sc.id, like ? like.bars : 4); }
       return c.s.sections[a.k].scene === sc.id ? [] : [O.set(['sections', a.k, 'scene'], sc.id)]; } },
+  // PERFORM's map (the FORM's scenes, fixed places): a tap on a scene goes there; with TAKE recording, the scenes gone to
+  // and the bars between are the take, and the take ends as the song's form (its sections), one undo step
+  { id: 'form.go', args: { i: 'int' }, label: 'GO TO THE SCENE', icon: 'scene', when: (c, a) => !!c.s.scenes[a.i], tip: (c, a) => 'Go to ' + ((c.s.scenes[a.i] || {}).name || 'the scene') + (TAKE.on ? ', the next place of the take' : ''),
+    gen: (c, r) => c.s.scenes.length ? { i: rnd(r, c.s.scenes.length) } : null,
+    run: (c, a) => { if (TAKE.on) TAKE.list.push({ i: a.i, bar: A.playing() ? Math.ceil(M.heardSteps() / 16) : null }); A.transport({ type: 'LAUNCH_SCENE', i: a.i }); Host.say('Scene ' + c.s.scenes[a.i].name); } },
+  { id: 'form.take', args: {}, writes: ['sections'], label: 'TAKE', short: 'TAKE', icon: 'rec', on: () => TAKE.on, tip: () => TAKE.on ? 'Stop: the scenes gone to, in order, become the song\'s sections' : 'Record a take: the scenes you go to on the map, in order, become the song\'s form',
+    gen: () => ({}), run: c => { if (!TAKE.on) { TAKE.on = true; TAKE.list = []; return; } TAKE.on = false; return A.formTake(c.s, TAKE.list); } },
   { id: 'arrange.zoom', args: { d: 'int' }, whyNot: (c, a) => a.d > 0 ? 'Zoomed in all the way' : 'Zoomed out all the way', label: 'ZOOM', noIcon: 'its label is the zoom', short: (c, a) => a.d < 0 ? '−' : '+', tip: (c, a) => a.d < 0 ? 'Zoom out: more of the song' : 'Zoom in: wider bars', when: (c, a) => U.arrange.zoom + a.d >= 0 && U.arrange.zoom + a.d < BW.length,
     gen: (c, r) => ({ d: r() < 0.5 ? -1 : 1 }), run: (c, a) => { U.arrange.zoom = clamp(U.arrange.zoom + a.d, 0, BW.length - 1); scrollTo(U.arrange.scroll); } },
   { id: 'arrange.follow', args: {}, label: 'FOLLOW', icon: 'right', on: () => !!U.arrange.follow, tip: 'Follow the playhead', gen: () => ({}), run: () => { U.arrange.follow = U.arrange.follow ? 0 : 1; } },
@@ -446,7 +453,7 @@ C.defs('arrange', [
 // busiest scene), Z BRIGHTNESS (how high the tune sits, against the song's lowest and highest scene). The song's
 // sections are a path through those places, each leg as long as the section before it. Past eight scenes the axes
 // stop explaining every scene, so the scenes are marks with names and the path is the scene list with its journeys.
-/** @param {Song} s @returns {{ at: number[][], places: { x: number, y: number, z: number, time: number }[], barMs: number }} */
+/** @param {Song} s @returns {{ at: number[][], places: { x: number, y: number, z: number, time: number }[], barMs: number, fmt: ((v: number) => string)[], parts: number }} */
 A.formOf = s => {
   const n = Math.max(1, s.tracks.filter(t => t.mode !== 4).length);
   const raw = s.scenes.map(sc => { let parts = 0, notes = 0, pitch = 0, pn = 0;
@@ -456,10 +463,28 @@ A.formOf = s => {
     return [parts / n, notes, pn ? pitch / pn : -1]; });
   const top = Math.max(1, ...raw.map(v => v[1])), lit = raw.map(v => v[2]).filter(v => v >= 0), lo = Math.min(...lit), hi = Math.max(...lit);
   const at = raw.map(v => [Math.round(v[0] * 127), Math.round(v[1] / top * 127), v[2] < 0 ? 0 : hi - lo < 1 ? 64 : Math.round(16 + (v[2] - lo) / (hi - lo) * 111)]);
+  // scenes that play alike would be one place: each later one is set a little apart (a map, not a measure), so every
+  // scene is its own place to click and to stand on
+  const apart = (/** @type {number[]} */ p, /** @type {number} */ i) => at.some((q, j) => j < i && Math.abs(q[0] - p[0]) + Math.abs(q[1] - p[1]) + Math.abs(q[2] - p[2]) < 6);
+  at.forEach((p, i) => { for (let r = 1; r < 40 && apart(p, i); ++r) { const d = 7 * Math.ceil(r / 6), k = r % 6, q = p.slice(); q[k >> 1] = clamp(q[k >> 1] + (k & 1 ? -d : d), 0, 127); if (!apart(q, i)) { at[i] = q; break; } } });
   const barMs = 4 * 60000 / Math.max(20, s.bpm || 120);
   const places = s.sections.map((x, k) => { const i = E.sceneIndex(s, x.scene), q = at[i] || [0, 0, 0], prev = s.sections[k - 1];
     return { x: q[0], y: q[1], z: q[2], time: prev ? Math.round(prev.bars * (prev.repeat || 1) * barMs) : 0 }; });
-  return { at, places, barMs };
+  // the axes in the song's own units: parts playing (of n), notes a bar (to the busiest scene's), the tune's middle note
+  const fmt = [(/** @type {number} */ v) => String(Math.round(v / 127 * n)), (/** @type {number} */ v) => String(Math.round(v / 127 * top)),
+    (/** @type {number} */ v) => !lit.length || v < 8 ? 'NONE' : M.noteName(Math.round(hi - lo < 1 ? lo : lo + (v - 16) / 111 * (hi - lo)))];
+  return { at, places, barMs, fmt, parts: n };
+};
+// the take (PERFORM's map): the scenes gone to and the bar each began, while TAKE records
+/** @type {{ on: boolean, list: { i: number, bar: number | null }[] }} */
+const TAKE = { on: false, list: [] };
+A.formTakeNow = () => TAKE;
+/** a take as the song's sections: each scene for the bars until the next one went (stopped: as long as it is elsewhere in the song, else four) @param {Song} s @param {{ i: number, bar: number | null }[]} list @returns {Op[]} */
+A.formTake = (s, list) => {
+  const go = list.filter(q => s.scenes[q.i]); if (!go.length) return [];
+  const usual = (/** @type {number} */ i) => { const like = s.sections.find(x => x.scene === s.scenes[i].id); return like ? like.bars : 4; };
+  const secs = go.map((q, k) => { const nx = go[k + 1], b = nx && q.bar != null && nx.bar != null ? nx.bar - q.bar : 0; return { scene: s.scenes[q.i].id, bars: clamp(b > 0 ? b : usual(q.i), 1, 256) }; });
+  return [O.set(['sections'], secs)];
 };
 /** the scene nearest a place of the form (its index) @param {Song} s @param {number[]} p */
 A.formScene = (s, p) => { const at = A.formOf(s).at; let best = -1, d0 = Infinity;

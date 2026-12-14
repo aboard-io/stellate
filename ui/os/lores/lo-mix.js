@@ -4,6 +4,7 @@
 // copied to another strip), the one chosen opened: its mix, its settings, a trance gate's steps, presets. EFFECTS: the
 // DSP-88's chain (3.1): the three effects in the chain's order, each feeding the next, moved left and right, REVERB LAST,
 // the revision; the one chosen opened. MASTER: SMART MIX, the master level, the MXA-88's settings and what it measures.
+// STRIP ends with THE STAGE: where the track sits (PLACE's cube), the track the point, one at a time.
 (function () {
 'use strict';
 const Host = window.S88Host;
@@ -25,6 +26,13 @@ C.defs('lores', [
 /** @param {Rect} r @param {LoPage} p @param {string} [title] */
 const head = (r, p, title) => { const b = LO.header(r, p); return b; };
 
+// THE STAGE (docs/HIG.md 13): where the track sits, at the strip's foot: PLACE's cube (V.placeCube, LO.cube), the track
+// the point (a drag one undo step), the other tracks named in it, AHEAD, LEFT, RIGHT and BEHIND a tap away, REC and
+// WANDER its motion. One track at a time, as the strip: the arrows over it choose another
+/** @param {number} h the form's height: the cube fits in it whole @returns {LoRow[]} */
+const stageRows = h => { const P = window.S88App.placeAxes, q = window.S88App.placeOf(V.tr()), y = P.y(q.dist), z = P.z(q.el);
+  return [{ head: 'THE STAGE' }, ...LO.cube('lo.mx.k', V.placeCube(), { h: Math.min(96, h - 2 * LO.GAP), places: [['AHEAD', 0], ['LEFT', -90], ['RIGHT', 90], ['BEHIND', 180]].map(([name, az]) => ({ name: String(name), at: [P.x(+az), y, z] })) })]; };
+
 // ======================================================================= STRIP
 /** @param {Rect} r @param {LoPage} p */
 function strip(r, p) {
@@ -41,6 +49,7 @@ function strip(r, p) {
     // the MXA-88 desk (section 35): where it goes, its polarity
     { row: [{ pick: 'track.out', args: { t }, label: 'OUT', w: '2fr' }, B('track.phase', { t }, 'INVERT', 'mixPolarity', { col: 'amber', ink: 'ink' })] },
     ...(ML().latOf(t) > 0 ? [{ text: 'LATENCY ' + ML().latMs(ML().latOf(t)) + (M.pdc !== false ? '' : ', PDC OFF'), col: 'g4' }] : []), // (section 69: when its inserts make it late)
+    ...stageRows(b.h - 28),
   ]);
 }
 const wd = (/** @type {LoCell} */ c) => c && c.btn && c.btn.w ? Object.assign({ w: c.btn.w }, c) : c;
@@ -348,7 +357,7 @@ function master(r, p) {
 }
 
 LO.add({ key: 'mix', name: 'MIX', icon: 'pMix', tab: 'mix', hi: 'mix', covers: ['lo.track', 'track.mute', 'track.solo', 'track.select', 'lo.sheet'],
-  views: [{ key: 'strip', name: 'STRIP', covers: ['perform.gesture', 'track.eqOn', 'track.eqCut', 'track.role', 'track.width', 'track.out', 'track.phase', 'track.sendPre'] },
+  views: [{ key: 'strip', name: 'STRIP', covers: ['perform.gesture', 'track.eqOn', 'track.eqCut', 'track.role', 'track.width', 'track.out', 'track.phase', 'track.sendPre', 'place.value', 'place.orbit', 'place.path', 'cube.rec'] },
     { key: 'inserts', name: 'INSERTS', covers: ['mix.slot', 'insert.*', 'preset.load'] },
     { key: 'source', name: 'EFFECT SOURCE', linked:true, parent:'inserts', covers:['design.prog','design.textDraft','design.text','design.textRevert'] },
     { key: 'pads', name: 'PADS', covers: ['pad.level', 'pad.pan', 'pad.send', 'pad.sendPre', 'pad.eq', 'pad.eqOn', 'pad.select', 'pad.reset', 'pad.mute', 'pad.solo'] },

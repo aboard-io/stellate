@@ -18,6 +18,12 @@
       "cmds": ["mix.smart", "mix.flat", "group.add"]
     },
     {
+      "name": "THE STAGE",
+      "where": "STAGE, the second view",
+      "text": "STAGE, beside STRIPS, puts every track on one stage: LEFT-RIGHT its pan, NEAR-FAR its level (up is nearer), DRY-WET its send A. Press a track's point to choose it; drag it. A track PLACE puts is the same point there: its azimuth in front, its distance. REC, then a drag, makes its automation, one round a pattern, drawn as its path. The faders under it set each exactly.",
+      "cmds": ["mix.view", "mix.path"]
+    },
+    {
       "name": "THE STRIPS",
       "where": "the row across the page",
       "text": "Click a track name to select it. Double-click to rename it. ROLE tells SMART MIX what the track plays. AUTO shows its guess. The slashed circle beside ROLE inverts the track's polarity. Try it on one of two similar sounds. Does the bass get stronger or disappear? The menu at the foot sends the track to MASTER or a GROUP.",

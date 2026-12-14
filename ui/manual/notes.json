@@ -28,8 +28,14 @@
     {
       "name": "THE RHYTHM CUBE",
       "where": "RHYTHM, under MORE beside GROOVES: a panel at the right",
-      "text": "A row's bar is a place in a cube: DENSITY (how many hits), SYNCOPATION (toward the off-beats) and TURN. RHYTHM shows it at the right, every place drawn as its bar: drag the point and the bar is rewritten, one undo a drag. Under it the feel as a curve; a feel button retimes the notes. MORE has Euclid, the density swept and the clock.",
+      "text": "A row's bar is a place in a cube: HITS (how many of the row's steps), SYNC (toward the off-beats) and TURN. RHYTHM shows it at the right, every place drawn as its bar: drag the point and the bar is rewritten, one undo a drag. Under it the feel as a curve; a feel button retimes the notes. MORE has Euclid, the density swept and the clock.",
       "cmds": ["rhythm.show", "menu.rhythm", "rhythm.make", "rhythm.density", "rhythm.feel"]
+    },
+    {
+      "name": "THE RHYTHM PATH",
+      "where": "the rhythm cube's strip: REC and WANDER",
+      "text": "The rhythm cube's path is the row bar by bar, a place a bar. WANDER sweeps the density from where it is to the other end over the bars. REC, then a drag of the point, lays the drag over the bars. A pattern of one bar: a drum's pad is made four bars long for it; a pitched pattern needs two bars or more. Each is one undo step.",
+      "cmds": ["rhythm.path"]
     },
     {
       "name": "A PART'S OWN CLOCK",

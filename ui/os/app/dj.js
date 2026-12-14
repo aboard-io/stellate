@@ -129,8 +129,28 @@ const peaksOf = (L, R, n) => {
   return out;
 };
 
+// ---- THE BLEND's move (docs/HIG.md 13): a path through the mixer's place (CROSSFADE, BASS, HIGHS, each 0..127 from A
+// to B), made by a gesture (REC on the cube, dj.blendPath) or WANDER (dj.blendWander: a DJ's blend over to the other
+// side, the bass swapped on the way), walked once through when made and again by PLAY MOVE. The decks', not the song's
+const BL = { path: /** @type {CubePath | null} */ (null), walk: /** @type {any} */ (null), last: 0 };
+/** a band handed from A to B, 0 (A's alone) .. 100 (B's alone), both at 50 @param {'hi' | 'low'} band @param {number} v */
+const handTo = (band, v) => { const f = Math.max(0, Math.min(100, v)) / 100;
+  D.decks[0].eq[band] = f <= 0.5 ? 0 : Math.round(EQ_MIN * (f - 0.5) * 2); D.decks[1].eq[band] = f >= 0.5 ? 0 : Math.round(EQ_MIN * (0.5 - f) * 2); levels(0); levels(1); };
+/** the band's hand-over, 0..100, read back @param {'hi' | 'low'} band */
+const handOf = band => { const a = D.decks[0].eq[band], b = D.decks[1].eq[band]; return b < 0 && b <= a ? 50 * (1 - b / EQ_MIN) : a < 0 ? 50 + 50 * (a / EQ_MIN) : 50; };
+/** the mixer at a place of THE BLEND @param {number[]} p */
+const blendSet = p => { setXf(p[0] / 127 * 100); handTo('low', p[1] / 127 * 100); handTo('hi', p[2] / 127 * 100); };
+const blendNow = () => [D.xf, handOf('low'), handOf('hi')].map(v => Math.round(v / 100 * 127));
+/** the move's tempo: the deck playing, else A's */
+const blendBpm = () => tempo(D.decks[D.decks[0].playing || !D.decks[1].playing ? 0 : 1]) || 120;
+const blendStart = () => { BL.walk = BL.path && M.pathStart ? M.pathStart(/** @type {any} */ (BL.path)) : null; BL.last = -1; };
 // ---- what the screen and the training read
 A.dj = {
+  /** THE BLEND's move: its path, where its walk is (null: still), the mixer's place now */
+  blend: () => ({ path: BL.path, at: BL.walk ? BL.walk.at.slice() : null, now: blendNow() }),
+  /** the move walked on to the page's time (ms), the mixer set where it is; at its end it stops @param {number} ms */
+  blendTick: ms => { const w = BL.walk; if (!w || !BL.path) return; if (BL.last < 0) { BL.last = ms; blendSet(w.at); return; }
+    M.pathStep(w, /** @type {any} */ (BL.path), false, Math.max(0, Math.min(200, ms - BL.last)), blendBpm()); BL.last = ms; blendSet(w.at); if (w.hold) BL.walk = null; },
   /** a deck as the screen draws it @param {number} k */
   deck: k => { const d = D.decks[k]; return { state: d.state, name: d.name, genre: d.genre, progress: d.progress, playing: d.playing, pos: pos(d), secs: d.secs, beat: beat(d), bpm: d.bpm,
     tempo: tempo(d), pitch: d.pitch, cue: d.cue, eq: Object.assign({}, d.eq), vol: d.vol, peaks: d.peaks, fine: d.fine, fineRate: FINE }; },
@@ -193,6 +213,21 @@ C.defs('global', [ // (global: the DJ page runs them, and so does the DJ trainin
     run: (c, a) => { D.decks[a.deck].vol = Math.max(0, Math.min(100, +a.value)); levels(a.deck); } },
   { id: 'dj.xfade', args: { value: 'num' }, label: 'CROSSFADER', noIcon: 'a bar', tip: 'Between deck A (left) and deck B (right)', gen: (c, r) => ({ value: r() * 100 }),
     run: (c, a) => { setXf(+a.value); } },
+  { id: 'dj.blendPath', args: { places: 'list' }, label: 'A MOVE OF THE BLEND', short: 'REC', icon: 'rec', when: (c, a) => Array.isArray(a.places) && a.places.length >= 2, whyNot: () => 'Move the point first: what it did is the move',
+    tip: 'The gesture on THE BLEND becomes its move: played through once now, and again with PLAY MOVE', gen: (c, r) => ({ places: [{ x: 0, y: 0, z: 0, t: 0 }, { x: 64, y: 32, z: 64, t: 800 }, { x: 127, y: 127, z: 127, t: 2000 }] }),
+    run: (c, a) => { let tt = 0; const g = /** @type {any[]} */ (a.places).filter(q => q && typeof q === 'object').map((q, i) => { const t = q.t != null ? +q.t : tt + (i ? +q.time || 0 : 0), d = i ? Math.max(20, t - tt) : 0; tt = t;
+        return { x: Math.round(+q.x || 0), y: Math.round(+q.y || 0), z: Math.round(+q.z || 0), time: d }; });
+      if (g.length < 2) return; BL.path = { places: g, loop: -1, rel: -1 }; blendStart(); } },
+  { id: 'dj.blendWander', args: { seed: 'int?' }, label: 'A BLEND OVER', short: 'WANDER', icon: 'loop', tip: 'A move over to the other deck: the crossfade across, the bass swapped on the way, the highs after, a bar a step',
+    gen: (c, r) => ({ seed: 1 + Math.floor(r() * 999) }),
+    run: (c, a) => { let sd = (a.seed | 0) || 1 + Math.floor(Math.random() * 999); const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+      const p0 = blendNow(), to = p0[0] < 64 ? 127 : 0, lerp = (/** @type {number} */ v, /** @type {number} */ f) => Math.round(v + (to - v) * f), bar = 4 * 60000 / blendBpm();
+      const f1 = 0.25 + rnd() * 0.2, f2 = 0.55 + rnd() * 0.25;
+      BL.path = { places: [{ x: p0[0], y: p0[1], z: p0[2], time: 0 }, { x: lerp(p0[0], f1), y: p0[1], z: lerp(p0[2], 0.5), time: bar }, { x: lerp(p0[0], f2), y: to, z: lerp(p0[2], 0.5 + rnd() * 0.3), time: bar }, { x: to, y: to, z: to, time: bar }], loop: -1, rel: -1 };
+      blendStart(); } },
+  { id: 'dj.blendGo', args: {}, label: () => BL.walk ? 'STOP THE MOVE' : 'PLAY THE MOVE', short: () => BL.walk ? 'STOP' : 'PLAY MOVE', icon: () => BL.walk ? 'stop' : 'play', on: () => !!BL.walk, when: () => !!BL.path,
+    whyNot: () => 'Make a move first: REC and a drag of the point, or WANDER', tip: 'THE BLEND\'s move, played through from its start (or stopped where it is)', gen: () => ({}),
+    run: () => { if (BL.walk) BL.walk = null; else blendStart(); } },
 ]);
 // ---- reached from STUDIOS (a tile, DJ DECKS), and silent once you leave: the decks stop when another page opens
 A.pageStudios = (A.pageStudios || []).concat([{ id: 'dj-decks', page: 'dj', title: 'DJ DECKS', about: 'Two decks and a mixer. Load any two songs, match their beats, and mix from one to the other.', icon: 'clipSpin' }]);

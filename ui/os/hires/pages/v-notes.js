@@ -283,7 +283,8 @@ function draw(r) {
 // ======================================================================= the rhythm cube's panel (docs/CUBE.md part two)
 // The row's bar as a place in the rhythm cube: DENSITY across, SYNCOPATION up, TURN going back (wrapped), each place in
 // FRAMES drawn as the bar it makes; the point where the row's bar stands; drag it and the bar is rewritten, one undo a
-// drag. Under it the feel: each step's timing (above the line late, under it early) and its level, the notes' own; a
+// drag. Its path is the row bar by bar (a place a bar): REC and a drag, or WANDER, a density sweep, lay one over the
+// bars. Under it the feel: each step's timing (above the line late, under it early) and its level, the notes' own; a
 // feel's curve over them while its button is under the mouse
 const RS = { key: '', at: [0, 0, 0] }; // (the place last set: it stands while the row's bar is the one it made)
 /** @param {number} x @param {number} y @param {number} w @param {number} h */
@@ -291,7 +292,8 @@ function rhythmPanel(x, y, w, h) {
   const app = window.S88App, RH = window.S88Rhythm, c = C.ctx(), drum = V.drum(), rw = app.rhythmRow(c), key = rw.row + ':' + rw.n + ':' + rw.hits.join(',') + ':' + U.track + ':' + c.p;
   if (RS.key !== key) { RS.key = key; RS.at = app.rhythmPlace(c, {}).at.slice(); }
   const pad = drum ? { pad: rw.row } : { n: rw.row }, rowName = drum ? 'PAD ' + (rw.row + 1) : M.noteName(rw.row);
-  const r = K.panel(x, y, w, h, 'RHYTHM · ' + rowName + ' · ' + rw.hits.length + ' IN ' + rw.n, { icon: 'steps', right: 66, own: G.TRACK[U.track % 8] }); // (the track's cube: its colour, HIG 13)
+  const said = rowName + ' · ' + rw.hits.length + ' IN ' + rw.n, title = G.tw('RHYTHM · ' + said, 'ui') <= w - 96 ? 'RHYTHM · ' + said : said; // (RHYTHM goes first where the whole does not fit)
+  const r = K.panel(x, y, w, h, title, { icon: 'steps', right: 66, own: G.TRACK[U.track % 8] }); // (the track's cube: its colour, HIG 13)
   K.menuButton('pat.rmenu', x + w - 64, y + 2, 62, 14, { cmd: 'menu.rhythm', label: 'MORE', icon: null, font: 'small', menuW: 230, flat: true,
     items: () => app.rhythmItems(C.ctx()).map(it => 'cmd' in it ? /** @type {MenuItem} */ (Object.assign(C.itemOpts(it.cmd, it.args), it, { icon: null })) : /** @type {MenuItem} */ ({ sep: true, label: it.head })) });
   const fh = Math.min(96, Math.round(r.h * 0.3)), ch = r.h - fh - 6, want = RS.at.slice();
@@ -299,7 +301,11 @@ function rhythmPanel(x, y, w, h) {
     C.exec('rhythm.make', Object.assign({ x: want[0], y: want[1], z: want[2] }, pad), mg ? { merge: mg } : {});
     const now = app.rhythmRow(C.ctx()); RS.key = now.row + ':' + now.n + ':' + now.hits.join(',') + ':' + U.track + ':' + c.p; RS.at = want.slice(); };
   const pb = (/** @type {number} */ a) => ({ get: () => RS.at[a], set: (/** @type {number} */ v) => put(a)(v, undefined), min: 0, max: 127, cmd: 'rhythm.make', args: pad, put: put(a) });
-  K.cube('pat.rc', r.x, r.y, r.w, ch, { dims: [5, 3, 4], wrap: [false, false, true], axes: ['DENSITY', 'SYNCOPATION', 'TURN'], view: 'frames', views: ['frames', 'wire', 'slices'],
+  // its path: the row bar by bar (A.rhythmPath), made by REC and a drag or WANDER (a density sweep); playing, the bar now
+  const rp = app.rhythmPath(c), n0 = Math.max(1, rw.n), ps = rp && V.playing() ? app.playStep(U.track) : null, lv = rp && ps != null ? rp.places[Math.floor(ps / rp.bar) % rp.bars] : null;
+  K.cube('pat.rc', r.x, r.y, r.w, ch, { dims: [5, 3, 4], wrap: [false, false, true], axes: ['HITS', 'SYNC', 'TURN'], view: 'frames', views: ['frames', 'wire', 'slices', 'ribbon'],
+    fmt: [v => RH.density(v, n0) + ' OF ' + n0, v => Math.round(v / 127 * 100) + '%', v => RH.turnOf(v, n0) + (RH.turnOf(v, n0) === 1 ? ' STEP' : ' STEPS')],
+    paths: rp ? [{ places: rp.places, loop: 0, name: 'BAR BY BAR', live: lv ? [lv.x, lv.y, lv.z] : null }] : [], record: { cmd: 'rhythm.path', args: pad }, wander: { cmd: 'rhythm.path', args: Object.assign({ sweep: true }, pad) },
     read: (px, py, pz) => { const b = app.rhythmBar(c, [px, py, pz]), set = new Set(b.hits), n = Math.max(1, b.n);
       return { label: b.hits.length + ' IN ' + n, wave: q => set.has(Math.min(n - 1, Math.floor(q * n))) && (q * n) % 1 < 0.55 ? 0.9 : -0.9 }; },
     point: [pb(0), pb(1), pb(2)] });

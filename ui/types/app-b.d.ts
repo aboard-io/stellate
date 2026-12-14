@@ -596,7 +596,11 @@ interface S88AppApi {
     stepsOf(g: Partial<BandGenre> | null | undefined): number; soundsOf(m: number): string[]; isOwn(name: string): boolean;
   };
   /** GENRE DESIGN's cube (TEMPO, SWING, DENSITY): a genre's drum hits a bar of 16 steps, the factory's genres as places, the one nearest a place */
-  designGenreCube: { D16: number; density(g: Partial<BandGenre> | null | undefined): number; places(): GenrePlace[]; nearest(bpm: number, swing: number, dens: number, wd?: number, steps?: number): GenrePlace | null };
+  designGenreCube: { D16: number; density(g: Partial<BandGenre> | null | undefined): number; places(): GenrePlace[]; nearest(bpm: number, swing: number, dens: number, wd?: number, steps?: number): GenrePlace | null;
+    /** the drums at a density, the genre's own bar thinned or filled by rank */
+    sweep(g: BandGenre, v: number): Record<string, string>;
+    /** a genre's place in the cube, 0..127 an axis */
+    cubeAt(p: { bpm: number, swing: number, dens: number }): number[] };
   /** GENRE DESIGN's themes and variations, its form: the lists, and a sequence's text and name (t a theme, v 0 it, k its variation k) */
   designGenreSeq: {
     VIEWS: string[]; SEQS: string[]; VAR_KINDS: string[]; DRUM_KINDS: string[]; kindsOf(t: number): string[]; EACH: number[]; EACH_NAMES: string[]; CURVES: string[]; LIFTS: string[]; VAR_N: Record<string, [number, number, number]>; ROLES: string[]; SEC_BARS: number[]; SEC_REPS: number[]; SEC_KEEP: number[];
@@ -743,7 +747,9 @@ interface S88AppApi {
   pageStudios: { id: string, page: string, title: string, about: string, icon: string }[];
   /** the DJ decks (os/app/dj.js) */
   dj: { deck(k: number): DjDeckView; xf(): number; apart(): { tempo: number, beat: number, bar: number, ms: number }; xfBeats(): number; set(k: number, o: any): void; setXf(x: number): void;
-    load(k: number, genre: string, seed?: number): Promise<void>; stopAll(): void; ready(): boolean; useClock(f: (() => number) | null): void; genres(): string[]; EQ_MIN: number; EQ_MAX: number };
+    load(k: number, genre: string, seed?: number): Promise<void>; stopAll(): void; ready(): boolean; useClock(f: (() => number) | null): void; genres(): string[]; EQ_MIN: number; EQ_MAX: number;
+    /** THE BLEND's move (a path through crossfade, bass and highs), where its walk is, the mixer's place now; the walk stepped on to the page's ms */
+    blend(): { path: CubePath | null, at: number[] | null, now: number[] }; blendTick(ms: number): void };
   roomDj(): { ready: boolean, progress: number[], controls: string[], ok: boolean, hint: string };
   roomMixControl(): { t: number, what: string, get: () => number, set: (v: number) => unknown, min: number, max: number, levels: number[], pans: number[], names: string[] } | null;
   roomChords(): { slots: number[], at: number, busy: boolean, nums: string[], names: string[] };

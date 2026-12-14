@@ -91,6 +91,12 @@
       "text": "Some rooms draw one big control and dim the rest. EAR TRAINING plays a sound and asks which it was. MIX gives you one fader, pan or reverb send while the band plays. CHORDS puts a numeral in the next of four places and plays them. FORM adds a section to the end of your song and plays it in your order. A tap on a chord or a block you placed takes it out again."
     },
     {
+      "name": "THE BLEND'S MOVE",
+      "where": "DJ, THE BLEND's strip and the mixer's title",
+      "text": "THE BLEND's move is a path through the mixer. WANDER makes a blend over to the other deck: the crossfade across, the bass swapped on the way, the highs after, a bar a step. REC, then a drag of the point, makes the drag the move. Each is played through once when made; PLAY MOVE in the mixer's title plays it again, or stops it.",
+      "cmds": ["dj.blendWander", "dj.blendPath", "dj.blendGo"]
+    },
+    {
       "name": "THE DJ DECKS",
       "where": "STUDIOS, the DJ DECKS tile, and the DJ lesson",
       "cmds": [
