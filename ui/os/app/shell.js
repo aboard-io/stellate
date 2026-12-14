@@ -67,10 +67,21 @@ const keyUp = (t, n) => { if (M.keyIn) M.keyIn(t, n, 0); else M.liveNoteOff(t, n
 // a fold opened or shut (K.more, docs/HIG.md 6): what a panel keeps out of the way, remembered on this machine
 const MORE_KEY = 's88.more';
 try { Object.assign(U.more, JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem(MORE_KEY)) || '{}') || {}); } catch (e) { /* private mode */ }
+// a cube's view and its turn (K.cube), remembered on this machine, by the cube's id
+const CUBE_KEY = 's88.cubes';
+/** @type {Record<string, string>} */
+const CUBE_VIEWS = { wire: 'a wire cube you turn by dragging', slices: 'three flat faces, a point to drag in each', frames: 'what each corner holds, laid flat', ribbon: 'what the path reads, in time', torus: 'a wrapped plane tiled, its edges joined' };
+try { Object.assign(U.cubeView, JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem(CUBE_KEY)) || '{}') || {}); } catch (e) { /* private mode */ }
 C.defs('global', [
   { id: 'view.more', args: { id: 'str' }, label: (c, a) => U.more[a.id] ? 'LESS' : 'MORE', noIcon: 'a word', on: (c, a) => !!U.more[a.id], tip: (c, a) => U.more[a.id] ? 'Fold these away' : 'Show what is set less often',
     when: (c, a) => typeof a.id === 'string' && !!a.id, whyNot: () => 'Name the fold', gen: () => ({ id: 'test' }),
     run: (c, a) => { if (U.more[a.id]) delete U.more[a.id]; else U.more[a.id] = 1; try { localStorage.setItem(MORE_KEY, JSON.stringify(U.more)); } catch (e) { /* private mode */ } } },
+  { id: 'cube.view', args: { id: 'str', v: 'str?', yaw: 'num?', pitch: 'num?' }, label: (c, a) => a.v ? String(a.v).toUpperCase() : 'TURN THE CUBE', noIcon: 'a word', on: (c, a) => !!a.v && (U.cubeView[a.id] || {}).v === a.v,
+    tip: (c, a) => a.v ? 'See the cube as ' + String(a.v).toUpperCase() + ': ' + (CUBE_VIEWS[String(a.v)] || '') : 'Turn the cube to look at it from another side',
+    when: (c, a) => typeof a.id === 'string' && !!a.id && (a.v == null || !!CUBE_VIEWS[String(a.v)]), whyNot: () => 'Name the cube, and a view: wire, slices, frames, ribbon or torus', gen: (c, r) => ({ id: 'test', v: Object.keys(CUBE_VIEWS)[Math.floor(r() * 5)] }),
+    run: (c, a) => { const s = U.cubeView[a.id] = Object.assign({}, U.cubeView[a.id] || {});
+      if (a.v != null) s.v = String(a.v); if (a.yaw != null) s.yaw = +a.yaw; if (a.pitch != null) s.pitch = Math.max(-1.4, Math.min(1.4, +a.pitch));
+      try { localStorage.setItem(CUBE_KEY, JSON.stringify(U.cubeView)); } catch (e) { /* private mode */ } } },
   { id: 'transport.toggle', args: {}, label: 'PLAY OR STOP', noIcon: 'the space bar', keys: ['space'], tip: 'Play or stop', gen: () => ({}), run: () => { A.transport('TOGGLE'); } },
   { id: 'transport.play', args: {}, label: 'PLAY', icon: 'play', on: () => chart().state === 'PLAYING', gen: () => ({}),
     tip: () => chart().state === 'PLAYING' ? 'Stop the song' : X.looping(chart()) ? 'Back to the song at the next bar, from this scene' : 'Play the song from here',

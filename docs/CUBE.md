@@ -933,3 +933,38 @@ CHORD view's WALK row, the SEQUENCE view's MOVE THE SONG, the PATTERN view's FEW
 Not done: no picture of either cube yet (the lattice, the rank cube, a path drawn through them): the UX pass. Grooves
 of the library are not corners (only a pattern of the track is). Motif paths and the pitch cube are next. The FREE
 clock is not covered by an engine test, only by the model's field and Fold.
+
+## What is built for part two: the cube in the kit (2026-12-14)
+
+The cube is one element of the toolkit, `K.cube(id, x, y, w, h, o)` (ui/os/toolkit/cube.js, docs/HIG.md 1). A page
+gives a description, never drawing code: `dims`, `wrap`, `axes`, `origin`, `point` (three bound values: a drag is one
+undo step, a right-click on an axis's name offers MODULATE and AUTOMATE), `live` (the engine's point), `read(x, y, z)`
+(a wave, a name, a colour), `marks`, `paths` with the one edited (`edit`, `pathEdit`: A.cubePathEdit(n) binds the
+path.* commands), `col`, and the commands every cube gets (`wander`, `retrace`) and `expand`.
+
+| View | Shows | You do |
+|---|---|---|
+| WIRE | the cube in perspective, the lattice as dots, the point with its drop line and trail, the paths (each leg ticked at equal times, so an eased leg's ticks bunch at its ends), the wave read at the point running on its plane | drag empty space to turn it; drag the point (Shift: along Z) |
+| SLICES | X-Y, X-Z and Z-Y as pads, and what is read at the point; the default under 110 x 90 | drag in any pad; the wheel moves the axis the pad does not show |
+| FRAMES | the lattice laid flat, a picture of each corner, the corners the point mixes lit by their weights; a wrapped axis's first column again after the last, joined by a seam | click a corner to go there |
+| RIBBON | a path in time: a column a moment of what it reads, X, Y and Z under it, the loop and release points, the playhead from the engine's pathPos | drag a place's time |
+| TORUS | (an axis wrapped) the plane tiled, the copies faint, so the edges visibly join | as SLICES |
+
+While a path is edited (an operator's PATH setting names it), a click in space adds a place after the selected one
+(`path.addPlace` takes `at` now), a place drags, the handle in a leg's middle pulls a new place out of it (one undo
+step with the drag; a double-click eases or straightens the leg: legs are straight in space, SMOOTH eases their time),
+a double-click takes a place off, LOOP and REL flags drag onto places. Near the lattice a place snaps (Alt: always);
+hovering shows where the next place lands and what is read there. The arrow keys move the point or the selected
+place a lattice step (Shift with up and down: Z; Alt: one), Delete takes the place off. Without a note playing, a
+faint ring walks the edited path (M.pathStep) so it can be seen. K.still stops every motion.
+
+Commands: `cube.view {id, v, yaw, pitch}` (a cube's view and turn, kept in U.cubeView and on this machine),
+`cube.wander {k, seed}` (eight eased places round where the point stands and home again, looping, the operator's PATH
+on it; again re-rolls the same path), `cube.retrace {k, places}` (the trail the screen saw, at most sixteen places with
+their times, made the operator's path), `cube.wide {k}` (EXPAND: the card's controls down the left, the cube the rest).
+On HI-RES SOUND only: an OSC card's cube (cubePic is gone) and its expanded form. LO.EXCLUDE has `cube.*` and `path.*`.
+
+Not done: V.cubeView (the sung vowels), V.cubeGlyph (ARRANGE and PERFORM's 16 px glyph), TABLE's cube panel and its
+AUTOMORPH path, the LFO cube, the harmony and rhythm cubes and LO-RES do not use K.cube yet. Hearing a place before
+clicking it (an audition at the cursor) is not built: the picture under the cursor is. Legs cannot bend in space: the
+engine's legs are straight.

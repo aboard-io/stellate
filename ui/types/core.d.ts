@@ -305,6 +305,12 @@ interface UiState {
   spl: { src: string; out: string[]; err: string; line: number; ran: number; name: string; find: string; seek: number };
   console: { open: number; log: { k: 'in' | 'out' | 'err' | 'say', s: string }[]; hist: string[]; at: { kind: 'section' | 'scene' | 'track' | 'pattern', i: number }[]; more: string[]; draft: string; hi: number; focus: number; scroll: number; n: number; cur: { at: number, unit: string, sel: number[] | null, style: string } | null; links: { label: string, line: string }[] | null; clip: { steps: number, notes: { s: number, n: number, l: number }[] } | null; prefill: string; tab: { stem: string | null, i: number, at: string } | null };
   more: Record<string, number>;
+  /** each cube's view and turn (K.cube), by its id; kept between visits */
+  cubeView: Record<string, { v?: string, yaw?: number, pitch?: number }>;
+  /** the selected place of each cube's path, by the cube's id */
+  cubeSel: Record<string, number>;
+  /** a cube operator shown the whole width of SOUND (cube.wide): which, on which track */
+  cubeWide?: number; cubeWideT?: number;
   room: { id: string; title: string; genre: string; ran: string[]; step: number; phase: string; lesson: number; t0: number; touches: number; undos: number; keys: number; tries: number; done: boolean[]; stats: { touches: number; secs: number }[]; busy: number; said: string; focus: string[]; prev: string | null; track: number; prog: number; finished: number; take: number; moves: number; hDo: number; found: number; counts: number };
   course: { demoAt?:number; staffTouch?: boolean; lanes?: boolean; open: number; shown: string; mark: number; target: { at: number; pitch: number; pending: boolean } | null; marks: { at: number, voice: string, rule: string, text: string, unit: number }[]; mends: (CPMend | null)[]; lines: string[]; ok: number; checked: number; hearing: string };
   ui: UiToolkitState;

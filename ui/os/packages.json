@@ -279,6 +279,7 @@
     "text.js",
     "kit.js",
     "form.js",
+    "cube.js",
     "studio.js"
    ]
   },

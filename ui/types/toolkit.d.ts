@@ -286,6 +286,8 @@ interface RegionOpts {
   keepEdit?: boolean;
   /** its tooltip shows while a field is typed in (the console's list); noDoc: no command docs under it */
   tipInEdit?: boolean; noDoc?: boolean;
+  /** it takes the keys once pressed (K.focus, K.keyFor): the id they go to */
+  focus?: string;
   /** the overlap lint: a background meant to be covered */
   under?: boolean;
   /** the overlap lint: a handle drawn over what is under it */
@@ -712,6 +714,13 @@ interface S88KitApi {
   panel(x: number, y: number, w: number, h: number, title: string | null | undefined, o?: PanelOpts): Rect;
   /** the owner colour the controls drawn now take (a panel's own; K.owner sets it where there is no panel) */
   own: Colour | null; owner(col: Colour | null | undefined): void;
+  /** the cube (toolkit/cube.js, docs/HIG.md 1): a place in three axes, its paths, seen five ways */
+  cube: CubeKit;
+  /** the person asks for less motion: every moving picture stands still */
+  still: boolean;
+  /** what takes the keys: the id of what was pressed last (a region's focus), and each one's keys, set as it draws */
+  focus: string | null;
+  keyFor: Record<string, { fn: (e: KeyInfo) => boolean, hits: Region[] }>;
   /** the smart controls (toolkit/form.js, docs/HIG.md) */
   control(id: string, x: number, y: number, w: number, h: number, cmd: string, args?: CommandArgs, o?: any): unknown;
   cellId(c: any, n?: number): string;
@@ -823,3 +832,65 @@ interface S88KitApi {
   signed(v: number): string;
 }
 declare var S88K: S88KitApi;
+
+// ======================================================================= K.cube (toolkit/cube.js)
+/** a cube's view: the wire cube, three flat faces, the lattice laid flat, a path in time, a wrapped plane tiled */
+type CubeViewName = 'wire' | 'slices' | 'frames' | 'ribbon' | 'torus';
+/** what is at a place of a cube: a wave (one cycle, -1..1), a name (a chord), a colour */
+interface CubeRead { wave?: ((p: number) => number) | null; label?: string; col?: Colour }
+/** a place of a path, 0..127 on each axis; time in ms to reach it from the one before (or sync, a note length) */
+interface CubePlace { x: number; y: number; z: number; time?: number; sync?: number; smooth?: number }
+/** a path drawn through a cube. live: where it is now ([x, y, z, from, to, f], the engine's pathPos) */
+interface CubePath { places: CubePlace[]; loop?: number; rel?: number; col?: Colour; live?: number[] | null }
+/** how a path is changed: each through its command (the region names it), a drag's many one undo step (merge) */
+interface CubePathEdit {
+  cmds: string[];
+  add(at: number, p: number[], merge?: string): void;
+  move(i: number, p: number[], merge?: string): void;
+  del(i: number): void;
+  point(key: 'loop' | 'rel', i: number, merge?: string): void;
+  time(i: number, ms: number, merge?: string): void;
+  smooth(i: number, on: boolean): void;
+  /** the place's time in ms, its note length read at the tempo */
+  ms?(p: CubePlace): number;
+}
+/** a cube, described (K.cube): what it holds and how it moves, never how it is drawn */
+interface CubeDesc {
+  dims: number[];
+  wrap?: boolean[];
+  axes?: string[];
+  origin?: number[] | null;
+  /** the point: three bound values (C.bind's), each dragged through its command; null: it is not set by hand */
+  point?: any[] | null;
+  /** where the engine has it now, 0..127 */
+  live?: number[] | null;
+  read?: ((x: number, y: number, z: number) => CubeRead | null) | null;
+  marks?: { name: string, at: number[] }[];
+  paths?: CubePath[];
+  /** the path a click in space edits (an index of paths): while one is, the point is the path's */
+  edit?: number | null;
+  pathEdit?: CubePathEdit | null;
+  col?: Colour;
+  view?: CubeViewName;
+  title?: string;
+  /** the two commands every cube gets: a slow walk of its own, and a path of where it has been */
+  wander?: { cmd: string, args?: CommandArgs } | null;
+  retrace?: { cmd: string, args?: CommandArgs, key?: string } | null;
+  /** a button to show it larger (or smaller again) */
+  expand?: { cmd: string, args?: CommandArgs, label: string } | null;
+  still?: boolean;
+}
+interface CubeState { at: number[]; trail: { at: number[], t: number }[]; key: string; view: CubeViewName; phase: number; sel: number; hover: number[] | null }
+interface CubeKit {
+  (id: string, x: number, y: number, w: number, h: number, o: CubeDesc): void;
+  VIEWS: CubeViewName[];
+  /** the views a cube can show (TORUS only with an axis wrapped) */
+  viewsOf(o: CubeDesc): CubeViewName[];
+  /** the view it shows at a size (remembered per cube, else SLICES when small, else its own) */
+  viewOf(id: string, o: CubeDesc, w: number, h: number): CubeViewName;
+  state(id: string): CubeState | undefined;
+  /** a lighter tint of a colour (a path's) */
+  light(c: Colour): Colour;
+  /** lattice place k of n along an axis, 0..127 (a wrapped axis: one turn is 128) */
+  lattice(k: number, n: number, wrap?: boolean): number;
+}

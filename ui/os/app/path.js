@@ -45,12 +45,15 @@ C.defs('path', [
       fmtOf: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => a.key === 'sync' ? (/** @type {number} */ v) => SYNCS[clamp(v | 0, 0, 12)] : a.key === 'time' ? C.fmt.ms : undefined },
     gen: (c, r) => { const n = pathsOf(c).length; if (!n) return null; const p = rnd(r, n), m = placesOf(c, p).length, keys = Object.keys(PLACE), key = keys[rnd(r, keys.length)], [, lo, hi] = PLACE[key];
       return m ? { n: p, i: rnd(r, m), key, value: lo + rnd(r, Math.min(128, hi - lo + 1)) } : null; } },
-  { id: 'path.addPlace', args: { n: 'int', x: 'num?', y: 'num?', z: 'num?', time: 'num?' }, label: 'ADD A PLACE', short: '+', icon: 'plus', when: (c, a) => okPath(c, a) && placesOf(c, a.n).length < M.PATH_MAX, needs: needPath,
-    tip: 'A place more at the end of the path: where the last one is, unless given', gen: (c, r) => pathsOf(c).length ? { n: rnd(r, pathsOf(c).length), x: rnd(r, 128), y: rnd(r, 128), z: rnd(r, 128) } : null,
-    run: (c, a) => { const pl = placesOf(c, a.n), last = pl[pl.length - 1] || M.place(), q = M.place({ x: last.x, y: last.y, z: last.z, time: last.time == null ? 400 : last.time });
+  { id: 'path.addPlace', args: { n: 'int', x: 'num?', y: 'num?', z: 'num?', time: 'num?', at: 'int?' }, label: 'ADD A PLACE', short: '+', icon: 'plus', when: (c, a) => okPath(c, a) && placesOf(c, a.n).length < M.PATH_MAX, needs: needPath,
+    tip: 'A place more on the path: at the end, or at a number given (the ones after move up); where the one before is, unless given', gen: (c, r) => pathsOf(c).length ? { n: rnd(r, pathsOf(c).length), x: rnd(r, 128), y: rnd(r, 128), z: rnd(r, 128) } : null,
+    run: (c, a) => { const p = /** @type {SoundPath} */ (pathAt(c, a.n)), pl = placesOf(c, a.n), at = a.at == null ? pl.length : clamp(a.at | 0, 0, pl.length);
+      const prev = pl[Math.max(0, at - 1)] || M.place(), q = M.place({ x: prev.x, y: prev.y, z: prev.z, time: prev.time == null ? 400 : prev.time, smooth: prev.smooth || 0 });
       for (const k of /** @type {('x' | 'y' | 'z')[]} */ (['x', 'y', 'z'])) if (a[k] != null) q[k] = clamp(+a[k], 0, 127);
       if (a.time != null) q.time = clamp(+a.time, 0, 60000);
-      return [O.set(PPATH(c, a.n, 'places'), pl.concat([q]))]; } },
+      if (at === pl.length) return [O.set(PPATH(c, a.n, 'places'), pl.concat([q]))];
+      const up = (/** @type {number | undefined} */ v) => v == null || v < 0 ? -1 : v >= at ? v + 1 : v; // (the loop and release points stay on their places)
+      return [O.set(PPATH(c, a.n), Object.assign({}, p, { places: pl.slice(0, at).concat([q], pl.slice(at)), loop: up(p.loop), rel: up(p.rel) }))]; } },
   { id: 'path.delPlace', args: { n: 'int', i: 'int' }, label: 'DELETE THE PLACE', short: 'DEL', icon: 'del', when: (c, a) => okPath(c, a) && a.i >= 0 && a.i < placesOf(c, a.n).length && placesOf(c, a.n).length > 1, needs: needPath,
     tip: 'Take a place off the path. The loop and release points stay where they were, or go', gen: (c, r) => { const n = pathsOf(c).length; if (!n) return null; const p = rnd(r, n); return { n: p, i: rnd(r, Math.max(1, placesOf(c, p).length)) }; },
     run: (c, a) => { const p = /** @type {SoundPath} */ (pathAt(c, a.n)), pl = placesOf(c, a.n).filter((_, i) => i !== a.i);
@@ -69,5 +72,68 @@ C.defs('path', [
       const pt = (/** @type {any} */ x) => Number.isInteger(x) && x >= 0 && x < pl.length ? x : -1;
       const all = pathsOf(c).slice(); all[a.n] = { places: pl, loop: pt(a.loop), rel: pt(a.rel) }; return [O.set(PPATH(c), all)]; } },
 ]);
+// ======================================================================= what every cube gets (K.cube, docs/HIG.md 1)
+// WANDER: a slow smooth walk of the operator's point of its own (a looping path of eight places round where it stands,
+// eased legs, its PATH setting on it; again, another walk on the same path). RETRACE: where the point has been (the
+// places the screen saw it pass, with the times between them) made a path it walks again. EXPAND: the cube the whole
+// width of SOUND. Each one undo step.
+const opPath = (/** @type {CommandCtx} */ c, /** @type {number} */ k) => PP(c).concat('ops', k);
+const cubeOp = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { const o = /** @type {Operator | undefined} */ ((patchOf(c).ops || [])[a.k | 0]); return !!c.tr && !!o && o.type === 'TABLE' ? o : null; };
+/** a path put on operator k: its own (the one its PATH setting names) again, else a new one; null when four are taken */
+const drivePath = (/** @type {CommandCtx} */ c, /** @type {number} */ k, /** @type {SoundPath} */ path) => {
+  const o = /** @type {Operator} */ ((patchOf(c).ops || [])[k]), d = o.drive | 0, all = pathsOf(c).slice(), n = d > 0 && d <= all.length ? d - 1 : all.length;
+  if (n >= M.NUM_PATHS) return null;
+  all[n] = path; const out = [O.set(PPATH(c), all)]; if (d !== n + 1) out.push(O.set(opPath(c, k).concat('drive'), n + 1));
+  return { n, out };
+};
+const full = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { const o = cubeOp(c, a); return !!o && !((o.drive | 0) > 0) && pathsOf(c).length >= M.NUM_PATHS; };
+C.defs('path', [
+  { id: 'cube.wander', args: { k: 'int', seed: 'int?' }, label: 'WANDER', short: 'WANDER', icon: 'random', when: (c, a) => !!cubeOp(c, a) && !full(c, a),
+    whyNot: (c, a) => cubeOp(c, a) ? 'Four paths already: remove one first' : 'A cube oscillator wanders',
+    tip: 'The point wanders by itself, slowly and smoothly, round where it stands: a looping path. Again for another walk',
+    gen: (c, r) => ({ k: rnd(r, 4), seed: 1 + rnd(r, 9999) }),
+    run: (c, a) => {
+      const o = /** @type {Operator} */ (cubeOp(c, a)), d = o.drive | 0, had = d > 0 ? placesOf(c, d - 1)[0] : null;
+      const home = had ? [had.x, had.y, had.z] : [o.pos || 0, o.posY || 0, o.posZ || 0];
+      let r = (a.seed == null ? Math.floor(Host.now()) : a.seed | 0) >>> 0 || 1; const rand = () => { r ^= r << 13; r >>>= 0; r ^= r >>> 17; r ^= r << 5; r >>>= 0; return r / 4294967296; };
+      const at = home.slice(), places = [M.place({ x: home[0], y: home[1], z: home[2], time: 0, smooth: 1 })];
+      const bounce = (/** @type {number} */ v) => clamp(Math.round(v < 0 ? -v : v > 127 ? 254 - v : v), 0, 127); // (off an edge: back in, as far again)
+      for (let i = 1; i < 8; ++i) { for (let q = 0; q < 3; ++q) at[q] = bounce(at[q] + (rand() - 0.5) * 56 + (home[q] - at[q]) * 0.25);
+        places.push(M.place({ x: at[0], y: at[1], z: at[2], time: 1400 + Math.round(rand() * 1600), smooth: 1 })); }
+      places.push(M.place({ x: home[0], y: home[1], z: home[2], time: 2000, smooth: 1 })); // (home again: the loop is seamless)
+      const put = drivePath(c, a.k | 0, M.path({ places, loop: 0, rel: -1 })); if (!put) return [];
+      Host.say(OPN(a.k) + ' wanders: path ' + (put.n + 1) + ', eight places, round and round'); return put.out;
+    } },
+  { id: 'cube.retrace', args: { k: 'int', places: 'list' }, label: 'RETRACE', short: 'RETRACE', icon: 'loop', when: (c, a) => !!cubeOp(c, a) && !full(c, a) && Array.isArray(a.places) && a.places.length >= 2,
+    whyNot: (c, a) => !cubeOp(c, a) ? 'A cube oscillator retraces' : full(c, a) ? 'Four paths already: remove one first' : 'Move the point first: it retraces where it has been',
+    tip: 'Where the point has been, made a path it walks again: the places it passed, with the times between them',
+    gen: (c, r) => ({ k: rnd(r, 4), places: [{ x: rnd(r, 128), y: rnd(r, 128), z: 0, time: 0 }, { x: rnd(r, 128), y: rnd(r, 128), z: rnd(r, 128), time: 300 + rnd(r, 900) }] }),
+    run: (c, a) => {
+      const pl = /** @type {any[]} */ (a.places).filter(q => q && typeof q === 'object').slice(-M.PATH_MAX).map((q, i) => M.place({ x: clamp(Math.round(+q.x || 0), 0, 127), y: clamp(Math.round(+q.y || 0), 0, 127), z: clamp(Math.round(+q.z || 0), 0, 127), time: i ? clamp(Math.round(+q.time || 0), 20, 60000) : 0, smooth: 1 }));
+      const put = drivePath(c, a.k | 0, M.path({ places: pl, loop: 0, rel: -1 })); if (!put) return [];
+      Host.say(OPN(a.k) + ' retraces its last ' + pl.length + ' places: path ' + (put.n + 1)); return put.out;
+    } },
+  { id: 'cube.wide', args: { k: 'int' }, label: (c, a) => A.cubeWideOp(patchOf(c)) === (a.k | 0) ? 'NARROW' : 'EXPAND', short: (c, a) => A.cubeWideOp(patchOf(c)) === (a.k | 0) ? 'NARROW' : 'EXPAND', icon: 'cube16', noIcon: 'a word',
+    when: (c, a) => !!cubeOp(c, a) && !c.drum, on: (c, a) => A.cubeWideOp(patchOf(c)) === (a.k | 0), gen: (c, r) => ({ k: rnd(r, 4) }),
+    tip: (c, a) => A.cubeWideOp(patchOf(c)) === (a.k | 0) ? 'Back to four operators side by side' : 'The cube the whole width of SOUND: its paths drawn through it, five ways to see it',
+    run: (c, a) => { const U = window.S88State.U, on = A.cubeWideOp(patchOf(c)) === (a.k | 0); U.cubeWide = on ? -1 : a.k | 0; U.cubeWideT = U.track; U.op = a.k | 0; if (U.page !== 'sound') Host.go('sound'); } },
+]);
+const A = window.S88App;
+const OPN = (/** @type {unknown} */ k) => 'ABCD'[(+(k || 0)) & 3];
+/** the operator shown the whole width (cube.wide), on this track, while it is still a cube; else -1 */
+A.cubeWideOp = (/** @type {Partial<Patch>} */ pt) => { const U = window.S88State.U, k = U.cubeWide; return k != null && k >= 0 && U.cubeWideT === U.track && pt === A.patch() && pt.ops && pt.ops[k] && pt.ops[k].type === 'TABLE' ? k : -1; };
+// a path edited by K.cube: each change its command, a drag's many one undo step (the merge K.cube gives)
+/** @param {number} n @returns {CubePathEdit} */
+A.cubePathEdit = n => {
+  const xyz = /** @type {('x' | 'y' | 'z')[]} */ (['x', 'y', 'z']), mo = (/** @type {string | undefined} */ m) => m ? { merge: m } : {};
+  return { cmds: ['path.addPlace', 'path.place', 'path.delPlace', 'path.point'],
+    add: (at, p, m) => { C.exec('path.addPlace', { n, at, x: Math.round(p[0]), y: Math.round(p[1]), z: Math.round(p[2]) }, mo(m)); },
+    move: (i, p, m) => { xyz.forEach((key, q) => { const v = Math.round(clamp(p[q], 0, 127)), cur = (placesOf(C.ctx(), n)[i] || {})[key]; if (cur !== v) C.exec('path.place', { n, i, key, value: v }, mo(m)); }); },
+    del: i => { C.exec('path.delPlace', { n, i }); },
+    point: (key, i, m) => { C.exec('path.point', { n, key, value: i }, mo(m)); },
+    time: (i, ms, m) => { const q = placesOf(C.ctx(), n)[i]; if (q && q.sync) C.exec('path.place', { n, i, key: 'sync', value: 0 }, mo(m)); C.exec('path.place', { n, i, key: 'time', value: Math.round(clamp(ms, 0, 60000)) }, mo(m)); },
+    smooth: (i, on) => { C.exec('path.place', { n, i, key: 'smooth', value: on ? 1 : 0 }); },
+    ms: q => q.sync ? M._internal.SYNC_BEATS[clamp(q.sync | 0, 0, 12)] * 60000 / Math.max(1, (M.song && M.song.bpm) || 120) : +(q.time == null ? 400 : q.time) };
+};
 window.S88App.pathParts = { PLACE, SYNCS, pathsOf, placesOf };
 })();

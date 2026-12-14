@@ -122,6 +122,17 @@
       ]
     },
     {
+      "name": "THE CUBE",
+      "where": "an OSC card, beside its envelope; EXPAND for the whole width",
+      "text": "Where the oscillator reads its set, in X, Y and Z. Drag the point; the arrow keys move it, Shift with up and down along Z. The button at its top right turns the view: WIRE, SLICES, FRAMES, RIBBON, and TORUS when an axis wraps. WANDER makes a slow path of its own; RETRACE makes one of where the point has been. On a path, a click adds a place.",
+      "cmds": [
+        "cube.view",
+        "cube.wide",
+        "cube.wander",
+        "cube.retrace"
+      ]
+    },
+    {
       "name": "A RACK PLAYED LIVE",
       "text": "A TABLE operator playing a voice design LIVE (a rack from DESIGN, such as EAST or WEST) is an instrument like any other. Its card shows the design's four knobs, named as the design names them: the first moves the table's position, the other three are the design's own. The button beside the first knob opens the rack on DESIGN, where its modules, knobs and cables are.",
       "cmds": [

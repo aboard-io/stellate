@@ -148,6 +148,9 @@ interface S88AppApi {
   }; // (voice.js)
   /** the operator shown the width of all four in SOUND, -1 none */
   voiceWideOp(pt: Patch): number; // (voice.js)
+  /** the cube operator shown the whole width of SOUND (cube.wide), else -1; a path's edits for K.cube (path.js) */
+  cubeWideOp(pt: Partial<Patch>): number;
+  cubePathEdit(n: number): CubePathEdit;
   voiceOpK(c: CommandCtx): number; // (voice.js: the VOICE operator the pages edit)
   voiceK(): number;
   voiceOf(o: Partial<Operator> | null | undefined): VoiceValues; // (voice.js: its own voice, or its type's)

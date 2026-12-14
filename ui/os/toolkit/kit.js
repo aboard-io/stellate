@@ -209,6 +209,8 @@ K.lint = new Map(); // id -> {text, need, have}
 K.tipless = new Set();
 K.cmdless = new Set(); // regions a person can click that name no command (the registry lint)
 K.transient = null; // a transient panel (this frame's): {x, y, w, h, close}; a press outside it closes it, and goes on to what is under it
+K.focus = null; // the id of what was pressed last that takes keys (a region's focus); K.keyFor[id] = { fn(e), hits } its keys, set as it draws
+K.keyFor = {};
 K.tapHook = null; // LO-RES's (ui/os/lores/lo-frame.js): (region, x, y, event) -> true when it took the press
 K.onEdit = () => {}; // main sets this: called after any gesture (the kernel looks for edits made in place)
 K.now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
@@ -337,6 +339,7 @@ K.pointerDown = (x, y, e = {}) => {
   Object.assign(K.mouse, { x, y, shift: !!e.shiftKey, alt: !!e.altKey, meta: !!(e.metaKey || e.ctrlKey), inside: true });
   K.tipHide = true;
   const h = K.find(x, y);
+  K.focus = h && h.focus ? h.focus : null; // (the keys go to what was pressed last, when it takes them: K.keyFor)
   if (K.edit && (!h || (h.id !== K.edit.id && !h.keepEdit))) K.commitEdit(); // (LO-RES's keyboard types into the field: it keeps it)
   if (K.menu && (!h || h.layer < 1)) {
     const repeat=K.menu.onDoubleClickOutside;
@@ -1292,7 +1295,8 @@ K.key = e => {
     if (!d.input || !(e.key && (printable(e.key) || e.key === 'Backspace' || e.key === 'Delete' || /^Arrow|^Home$|^End$/.test(e.key))) || e.metaKey || e.ctrlKey) return true;
     dialogEdit(/** @type {InputDialog} */ (d));
   }
-  const ed = K.edit; if (!ed) return false;
+  const ed = K.edit;
+  if (!ed) { const f = K.focus && !K.menu && !K.dialog ? K.keyFor[K.focus] : null; return !!(f && f.hits === K.hits && f.fn(e)); } // (a control that takes keys, pressed last and drawn this frame: K.cube's arrows)
   if (ed.o && ed.o.onKey && ed.o.onKey(e, ed)) return true; // (a field that takes some keys first: the words typed above the notes)
   return K.editKey(ed, e);
 };

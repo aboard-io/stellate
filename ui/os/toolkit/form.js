@@ -42,9 +42,10 @@ K.more = (id, x, y, w, o = {}) => {
 
 // ======================================================================= a moving picture, in small (HIG 9)
 // K.tiny(x, y, w, h, fn): a well with fn(place 0..1, seconds) -> -1..1 drawn across it, now. It moves as the clock
-// does; where the person asks for less motion (prefers-reduced-motion) it stands still.
-const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-K.tiny = (x, y, w, h, fn, col) => { const t = still ? 0 : K.now() / 1000; G.well(x, y, w, h); G.waveArt((/** @type {number} */ p) => fn(p, t), x + 2, y + 2, w - 4, h - 4, col || 'wellText'); };
+// does; where the person asks for less motion (prefers-reduced-motion) it stands still. K.still says so (every moving
+// picture of the kit reads it: K.tiny, K.cube).
+K.still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+K.tiny = (x, y, w, h, fn, col) => { const t = K.still ? 0 : K.now() / 1000; G.well(x, y, w, h); G.waveArt((/** @type {number} */ p) => fn(p, t), x + 2, y + 2, w - 4, h - 4, col || 'wellText'); };
 
 // ======================================================================= the control a command is
 // o: the control's own options over the command's (label, w, lw, as: 'bar' | 'field' | 'pick' | 'seg' to say which).
