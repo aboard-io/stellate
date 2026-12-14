@@ -11,6 +11,7 @@ module.exports = (H, assert) => {
 
   T['kinds: each new kind of operator is picked, priced, and shows its MODEL and that model\'s fields'] = async () => {
     const start = V.clone(M.song);
+    window.S88State.U.more.ops = 1; // (pan, unison and the rest: under the operators' MORE)
     V.selectTrack(trackOfMode(0)); H.page('sound');
     const names = Object.keys(M.KINDS);
     assert.deepStrictEqual(names, ['PHYS', 'ADD', 'SPECTRA', 'VECTOR', 'SPLICE', 'SHAPER', 'FORMANT', 'CHAOS', 'FM6', 'FM4']);

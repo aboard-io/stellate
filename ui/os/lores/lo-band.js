@@ -41,7 +41,7 @@ function genres(r, p) {
 LO.SHEETS.bandSort = () => ({ title: 'SORT THE GENRES', items: V.band.COLS.map(([col]) => ({ label: col + (U.band.sort === col ? (U.band.desc ? ' DOWN' : ' UP') : ''), cmd: 'band.sort', args: { col }, on: U.band.sort === col })) });
 
 // what the last change did, a line or two
-const said = () => G.wrap(U.band.said || 'NOTHING MADE YET', 280, 'small').slice(0, 2).map(s => ({ text: s, col: U.band.said ? 'recDk' : 'g5' }));
+const said = () => U.band.said ? G.wrap(U.band.said, 280, 'small').slice(0, 2).map(s => ({ text: s, col: 'recDk' })) : [];
 const undoRow = () => { const st = Bd().lastStep(); return { row: [B('band.undo', {}, st ? 'UNDO ' + st : 'UNDO', 'undo', { w: '2fr' }), B('band.toArrange', {}, 'ARRANGE', 'pSong')] }; };
 
 // ======================================================================= NEW SONG: the genre, the seed, ANOTHER, the song

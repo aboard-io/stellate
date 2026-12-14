@@ -63,7 +63,8 @@ module.exports = (H, assert) => {
     assert(sl && sl.k === 0 && sl.media > 0 && sl.steps === 16 && window.S88L.mediaOf(M.song).includes(sl.media), 'song.loops: loop 1, its take among the song\'s: ' + JSON.stringify(M.song.loops));
     assert.deepStrictEqual(window.S88Schema.validate(M.song), [], 'a valid song, its loops in it');
     // MONITOR and TRIM
-    assert(H.hit('lp.mon') && H.hit('lp.trim'), 'MONITOR and TRIM on the page');
+    assert(H.hit('lp.mon') && !H.hit('lp.trim') && !H.hit('lp.half0'), 'MONITOR on the page; TRIM and the rarer buttons under MORE');
+    U.more.looper = 1; H.frames(1); assert(H.hit('lp.trim') && H.hit('lp.cc') && H.hit('lp.half0') && H.hit('lp.fd0'), 'MORE: TRIM, the pedal, HALF, FADE'); lints('LOOPER, unfolded'); delete U.more.looper; H.frames(1);
     await run('loop.monitor'); H.engAudio(0.05, 0); assert(M.looper.monitor, 'MONITOR on, as the engine says');
     await run('loop.trim', { value: 10 }); H.engAudio(0.05, 0); assert(M.looper.trim === 10 && M.looper.late >= 10, 'TRIM 10 ms: the loops record 10 ms earlier or more: ' + M.looper.late);
     lints('LOOPER, MONITOR');

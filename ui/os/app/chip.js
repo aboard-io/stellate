@@ -102,6 +102,12 @@ C.defs('chip', [
     writes: ['tracks.*.console'], gen: () => ({}), run: c => [O.set(['tracks', c.t, 'console'], c.tr.console ? 0 : 1)] },
   { id: 'chip.ratio', args: {}, label: 'BUZZ RATIO', short: 'RATIO', noIcon: 'a field', requires: ['chip.on'], needs: needChip, tip: "The buzzer's period: the note's times this",
     value: { path: c => CP(c, 'ratio'), min: 0.125, max: 8, def: 1, step: 0.125, fmt: (/** @type {number} */ v) => 'X' + v }, gen: (c, r) => hasChip(c) ? { value: [0.25, 0.5, 1, 2, 4][rnd(r, 5)] } : null },
+  // an operator as a chip voice, from SOUND's kinds: the chip made if the sound has none, the voice set, the operator an OSC
+  { id: 'chip.op', args: { k: 'int', value: 'int?' }, label: 'A CHIP VOICE HERE', short: 'CHIP', icon: 'driver', when: (c, a) => a.k >= 0 && a.k < 4 && !!(patchOf(c).ops || [])[a.k],
+    tip: (c, a) => 'Operator ' + OPN[clamp(a.k | 0, 0, 3)] + ' as a channel of an old sound chip: pulse, triangle, drawn wave, noise or buzzer', gen: (c, r) => ({ k: rnd(r, 4), value: 1 + rnd(r, 5) }),
+    run: (c, a) => { const v = clamp(a.value == null ? 1 : a.value | 0, 1, 5), chip = Object.assign({}, chipOf(c) || newChip()), op = /** @type {Partial<Operator>} */ ((patchOf(c).ops || [])[a.k] || {});
+      chip.voice = (chip.voice || [0, 0, 0, 0]).slice(); chip.voice[a.k] = v; Host.say('Operator ' + OPN[a.k] + ' is a chip ' + VOICES[v]);
+      return [O.set(CP(c), chip), O.set(PP(c).concat('ops', a.k), Object.assign({}, op, { type: 'OSC', wave: VWAVE[v] }))]; } },
   { id: 'chip.voice', args: { k: 'int' }, label: 'A CHIP VOICE', noIcon: 'its name', when: (c, a) => hasChip(c) && a.k >= 0 && a.k < 4 && !!(patchOf(c).ops || [])[a.k], needs,
     tip: (c, a) => 'Operator ' + OPN[clamp(a.k | 0, 0, 3)] + ' as a chip voice', value: { path: (c, a) => CP(c, 'voice', a.k), min: 0, max: 5, def: 0, opts: VOICES,
       also: (c, a, v) => { const op = /** @type {Partial<Operator>} */ ((patchOf(c).ops || [])[a.k] || {}); return v > 0 && (op.type !== 'OSC' || op.wave !== VWAVE[v]) ? [O.set(PP(c).concat('ops', a.k), Object.assign({}, op, { type: 'OSC', wave: VWAVE[v] }))] : []; } },

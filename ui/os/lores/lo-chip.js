@@ -13,6 +13,7 @@ const B = (cmd, args, label, icon, o) => ({ btn: Object.assign({ cmd, args, labe
 LO.EXCLUDE['sound.toChip'] = "SOUND's HI-RES button: LO-RES has CHIP among MORE's cards";
 LO.EXCLUDE['chip.set'] = "a script's (SPL): a whole macro at once; the bars draw it a tick at a time";
 LO.PATHS = LO.PATHS || {};
+LO.PATHS['chip.op'] = [['chip.remove', {}]]; // (its buttons are VOICES' with no chip: one there, away first)
 ['chip.remove', 'chip.value', 'chip.voice', 'chip.tick', 'chip.set', 'chip.wram', 'chip.wave', 'chip.ratio', 'chip.mode', 'chip.bus'].forEach(id => { LO.PATHS[id] = LO.PATHS[id] || [['chip.add', {}]]; });
 ['chip.bar', 'chip.point', 'chip.clear'].forEach(id => { LO.PATHS[id] = LO.PATHS[id] || [['chip.add', {}], ['chip.tick', { mac: 0, d: 1 }]]; });
 LO.opts['chip.voice'] = () => VOICES.slice();
@@ -23,8 +24,6 @@ LO.SHEETS.chipStarts = () => ({ title: 'START THE CHIP FROM', items: STARTS.map(
 function macros(r, p) {
   const b = LO.header(r, p), c = C.ctx(), ch = chipOf(c), rows = [];
   if (!ch) {
-    rows.push({ text: (patchOf(c).name || 'THIS SOUND') + ' HAS NO CHIP', col: 'ink' });
-    rows.push({ text: 'MACROS AND CHIP VOICES, A TICK AT A TIME', col: 'g4' });
     rows.push(B('chip.add', {}, 'ADD A CHIP', 'plus'));
     rows.push({ head: 'OR START FROM A PROGRAM' });
     for (let i = 0; i < STARTS.length; i += 2) rows.push({ row: STARTS.slice(i, i + 2).map((/** @type {any} */ q) => B('chip.start', { name: q.name }, q.name, 'star')) });
@@ -45,7 +44,8 @@ function macros(r, p) {
 /** @param {Rect} r @param {LoPage} p */
 function voices(r, p) {
   const b = LO.header(r, p), c = C.ctx(), ch = chipOf(c), rows = [];
-  if (!ch) { LO.form('lo.chip.v0', b, [{ text: 'NO CHIP YET', col: 'ink' }, B('chip.add', {}, 'ADD A CHIP', 'plus')]); return; }
+  // (no chip yet: an operator becomes a chip voice in one step, chip.op, which makes the chip)
+  if (!ch) { LO.form('lo.chip.v0', b, [{ row: [0, 1, 2, 3].map(q => B('chip.op', { k: q }, 'ABCD'[q] + ' CHIP', 'driver')) }]); return; }
   rows.push({ head: 'VOICES' });
   for (let q = 0; q < 4; ++q) rows.push({ row: [{ label: 'ABCD'[q], w: 20 }, { pick: 'chip.voice', args: { k: q }, label: 'VOICE', opts: VOICES }] });
   rows.push({ h: 34, row: [{ pick: 'chip.value', args: { key: 'clock' }, label: 'CLOCK', opts: CLOCKS }, { pick: 'chip.value', args: { key: 'mix' }, label: 'MIX', opts: MIXES }] });
@@ -64,7 +64,7 @@ function voices(r, p) {
 
 LO.add({ key: 'chip', name: 'CHIP', icon: 'driver', tab: 'more', hi: 'chip', tip: 'Chip voices and macros, a tick at a time',
   views: [{ key: 'macros', name: 'MACROS', covers: ['chip.add', 'chip.start', 'chip.mac', 'chip.bar', 'chip.tick', 'chip.point', 'chip.mode', 'chip.clear', 'sound.audition', 'lo.sheet'] },
-    { key: 'voices', name: 'VOICES', covers: ['chip.voice', 'chip.value', 'chip.ratio', 'chip.wave', 'chip.wram', 'chip.remove', 'chip.bus'] }],
+    { key: 'voices', name: 'VOICES', covers: ['chip.op', 'chip.voice', 'chip.value', 'chip.ratio', 'chip.wave', 'chip.wram', 'chip.remove', 'chip.bus'] }],
   draw(r, p) { if (LO.viewOf('chip') === 'voices') voices(r, p); else macros(r, p); } });
 LO.FEATURES.chip = { 'the tick playing': 'chip' };
 })();

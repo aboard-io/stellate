@@ -961,10 +961,10 @@ module.exports = (H, assert) => {
     C.exec('voice.coarse', { value: 12 }); C.exec('voice.fine', { value: -25 }); H.frames(1);
     assert.strictEqual(op().singCoarse, 12); assert.strictEqual(op().singFine, -25); assert.strictEqual(H.hit('op3.coarse').get(), 12);
     C.exec('voice.coarse', { value: 99 }); C.exec('voice.fine', { value: 80 }); assert.strictEqual(op().singCoarse, 48, 'COARSE -48..48'); assert.strictEqual(op().singFine, 50, 'FINE -50..50');
-    // the expanded choir: COARSE and FINE in its head line, beside SAY IT
+    // the expanded choir: COARSE and FINE in THE SINGER, a row with its peers under the voice's type
     C.exec('voice.wide', { k: 3 }); H.frames(2);
-    const wc = H.hit('vc.coarse'), wf = H.hit('vc.fine'), say = H.hit('vc.say');
-    assert(wc && wf && wc.y === say.y && wf.x + wf.w <= say.x, 'COARSE and FINE beside SAY IT');
+    const wc = H.hit('vc.coarse'), wf = H.hit('vc.fine'), ty = H.hit('vc.type');
+    assert(wc && wf && wc.y === wf.y && wc.y > ty.y && wc.x === ty.x, 'COARSE and FINE in THE SINGER, a row');
     assert.strictEqual(wc.get(), 48); assert.strictEqual(wf.get(), 50);
     // the characters: picked by name, their tract shown when TRACT LENGTH is 0
     assert.deepStrictEqual(D.VOICE_TYPES.slice(6, 20), ['CHILD', 'OLD MAN', 'OLD WOMAN', 'GIANT', 'CHIPMUNK', 'DIVA', 'MONK', 'GHOST CHOIR', 'BREATHER', 'GOBLINS', 'COCAINE', 'LUTEFISK', 'PRIMA SOW', 'POND TENOR']);
@@ -2111,6 +2111,37 @@ module.exports = (H, assert) => {
     while (JSON.stringify(M.song.tracks[t].patch.mod) !== before && V.undo()) {}
     assert.strictEqual(JSON.stringify(M.song.tracks[t].patch.mod), before, 'undo takes them all back');
   };
+  T['mod: a CUBE LFO reads its shape from a set: the set and SHAPE appear, SHAPE dragged is one undo step, a route can move it'] = async () => {
+    const t = M.song.tracks.findIndex(x => x.mode !== 3); V.selectTrack(t); H.page('mod');
+    const lfoNow = () => M.song.tracks[t].patch.lfo[0], before = JSON.stringify(lfoNow());
+    assert(!H.hit('md.l0.table') && !H.hit('md.l0.pos') && !C.can('lfo.pos', { k: 0 }), 'no set and no SHAPE on an LFO of another shape');
+    C.exec('lfo.shape', { k: 0, value: M.LFO_SHAPES.indexOf('CUBE') }); H.frames(1);
+    assert.strictEqual(lfoNow().shape, 13, 'CUBE is picked');
+    assert(H.hit('md.l0.table') && H.hit('md.l0.pos') && !H.hit('md.l0.posY'), 'its set and SHAPE are drawn; LFO SHAPES has no second side, so no Y');
+    assert(!H.hit('md.l1.pos'), 'only on the LFO that is CUBE');
+    const sy = H.hit('md.l0.sync'), last = H.hit('md.l0.retrig'), add = H.hit('md.addroute');
+    assert(sy.y > H.hit('md.l0.pos').y && last.y + last.h <= add.y, 'the rows below move down and the panel grows to hold them: ' + JSON.stringify([last.y + last.h, add.y]));
+    assert(H.hit('md.lfo0.g'), 'the picture is drawn');
+    // the picture is the set's, at SHAPE: frame 0 a sine, the last EXPO RISE
+    const pic = () => JSON.stringify(M.lfoPicture(lfoNow(), 1, 16).map(v => Math.round(v * 100)));
+    const p0 = pic(); assert.strictEqual(Math.round(M.lfoPicture(lfoNow(), 1, 16)[4] * 100), 100, 'at 0 the set\'s first frame, a sine: ' + p0);
+    const b = H.hit('md.l0.pos'); H.drag(b.x + b.w / 2, b.y + b.h / 2, b.x + b.w - 2, b.y + b.h / 2, 6); H.frames(1);
+    assert(lfoNow().pos > 64, 'SHAPE dragged moves lfo.pos: ' + lfoNow().pos); assert.notStrictEqual(pic(), p0, 'and the picture');
+    V.undo(); assert.strictEqual(lfoNow().pos, 0, 'one undo step takes the drag back'); assert.strictEqual(lfoNow().shape, 13, 'and only the drag');
+    // the set, by name; a set with a second side adds Y
+    const sets = D.tableSets(M.song), d = C.describe('lfo.table', { k: 0 });
+    assert(d.kind === 'choice' && d.text === 'LFO SHAPES' && d.opts.length === sets.length, 'the set is a choice among the sets: ' + d.text);
+    assert(C.bind('lfo.table', { k: 0 }).opts.every(o => typeof o.art === 'function'), 'each with its first frame');
+    const yi = sets.findIndex(s => window.S88App.tableDims(s)[1] > 1);
+    if (yi >= 0) { C.act('lfo.table', { k: 0 }, yi); H.frames(1); assert.strictEqual(lfoNow().table, sets[yi].name, 'kept by name'); assert(H.hit('md.l0.posY'), 'a set with a second side: Y'); V.undo(); H.frames(1); }
+    assert.strictEqual(lfoNow().table, 'LFO SHAPES');
+    // SHAPE is a destination: the bar says so, and the route menu's LFOS group offers it
+    assert.deepStrictEqual(C.bind('lfo.pos', { k: 0 }).dest, { id: 'LFO 1 SHAPE', t }, 'the bar can be modulated and automated');
+    const g = M.MOD_GROUPS.find(x => x.id === 'LFOS'); assert([1, 2, 3, 4].every(n => g.dsts.includes('LFO ' + n + ' SHAPE')), 'LFO 1 to 4 SHAPE are in the LFOS group');
+    while (JSON.stringify(lfoNow()) !== before && V.undo()) {}
+    assert.strictEqual(JSON.stringify(lfoNow()), before, 'undo takes it all back'); H.frames(1);
+    assert(!H.hit('md.l0.table'), 'and the rows go');
+  };
   T['mix: every strip value a bar, the EQ too; a move with RECORD on is a lane in the playing pattern, seen on NOTES'] = async () => {
     U.perform.hold = 0; const t = M.song.tracks.findIndex(x => x.mode === 0); V.selectTrack(t); H.page('mix');
     for (const k of ['EQLO', 'EQMID', 'EQMIDF', 'EQHI', 'SENDA', 'SENDB', 'SENDC', 'PAN', 'LEVEL']) assert(H.hit('mx.' + k + '.' + t), 'a bar for ' + k);
@@ -2165,8 +2196,9 @@ module.exports = (H, assert) => {
     H.clickId('pf.cube' + t); assert.strictEqual(U.page, 'table', 'a click opens TABLE'); assert.strictEqual(U.track, t); assert.strictEqual(U.table.view, 3, 'on the cube, laid flat as GRID (38)');
     U.arrange.view = 0; H.frames(1);
     const from = M.song.tracks[t].patch.ops[U.op].morph.from;
+    assert(H.texts.some(x => /^FROM X\d+ Y\d+ Z\d+$/.test(x.s)), 'FROM a point, in words'); U.more['table.legs'] = 1; H.frames(1); // (its numbers under NUMBERS)
     for (const [k, v] of [['x', from.x], ['y', from.y], ['z', from.z]]) { const f = H.hit('tb.mf' + k); assert(f, 'FROM ' + k); assert(H.texts.some(x => x.s === String(Math.round(v)) && x.x >= f.x && x.x < f.x + f.w), 'FROM ' + k + ' shows ' + v); }
-    assert(!H.texts.some(x => /^FROM FRAME/.test(x.s)), 'not "FROM FRAME 1"');
+    assert(!H.texts.some(x => /^FROM FRAME/.test(x.s)), 'not "FROM FRAME 1"'); delete U.more['table.legs'];
     C.exec('morph.from', { axis: 1, value: 30 }); assert.strictEqual(M.song.tracks[t].patch.ops[U.op].morph.from.y, 30); V.undo(); assert.strictEqual(M.song.tracks[t].patch.ops[U.op].morph.from.y, from.y, 'undo');
   };
   T['SMOOTH: a drag ramps over the SMOOTH length (not the drag\'s own time); JUMP lands at once; LOOP stretches; RECORD writes what you heard; MIX the same'] = async () => {

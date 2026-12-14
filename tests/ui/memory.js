@@ -20,7 +20,8 @@ module.exports = (H, assert) => {
     H.clickId('t.budget'); assert.strictEqual(U.page, 'memory', 'it opens MEMORY');
     let R = await tally();
     assert(R.rom > 0 && R.romUsed > 0 && Array.isArray(R.items) && Array.isArray(R.cards) && R.period, 'the engine\'s tally, item by item: ' + Object.keys(R));
-    H.frames(1); ['mem.rom', 'mem.ram', 'mem.disk', 'mem.slot', 'mem.without'].forEach(id => assert(H.hit(id), id + ' is drawn'));
+    H.frames(1); ['mem.rom', 'mem.ram', 'mem.slot'].forEach(id => assert(H.hit(id), id + ' is drawn'));
+    assert(!H.hit('mem.disk') && !H.hit('mem.without'), 'no disk without the card, and nothing that does not fit: neither is drawn');
     assert(H.texts.some(x => /EXPANDED · EMPTY SLOT/.test(x.s)), 'the card\'s slot is empty');
     lints('MEMORY without the card');
     // the card in, from its slot: one undo step; the disk appears
@@ -35,7 +36,7 @@ module.exports = (H, assert) => {
     R = await tally();
     const it = R.items.find(x => x.name === 'LONG TAKE'); assert(it && it.store === 'disk' && it.kind === 'audio', 'the take on the disk: ' + JSON.stringify(it));
     assert(R.period.out.some(o => o.name === 'LONG TAKE' && o.why === 'ram'), 'WITHOUT THE CARD names it');
-    H.frames(1); assert(H.texts.some(x => /LONG TAKE/.test(x.s) && /NO ROOM/.test(x.s)), 'said plainly');
+    H.frames(1); assert(H.texts.some(x => /LONG TAKE/.test(x.s) && /NO ROOM/.test(x.s)), 'said plainly'); assert(H.hit('mem.disk') && H.hit('mem.without'), 'the disk, and what would not fit without the card');
     lints('MEMORY with the card and a take on its disk');
     // the card out: the take is not loaded, and the page says so
     C.exec('machine.expanded'); R = await tally();

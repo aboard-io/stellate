@@ -18,6 +18,8 @@ LO.EXCLUDE['vid.source'] = "HI-RES's SOURCE panel: LO-RES's CHANNEL view is the 
 LO.EXCLUDE['vid.boxPage'] = "HI-RES's pages of six tiles: LO-RES lists every box in one scrolling view";
 LO.EXCLUDE['vid.fullOff'] = 'Escape: on LO-RES a tap on the picture leaves FULL SCREEN';
 // Keep each command's original preset number when grouping clips for touch.
+/** @type {any} */ (LO).sheetWhen.clipMangles = (/** @type {any} */ s) => s.k >= 0 && !!vid.cues(M.song)[s.k];
+/** @type {any} */ (LO).sheetWhy.clipMangles = () => 'Choose a clip first';
 LO.SHEETS.clipMangles = s => {
   const tools=vid.mangleMenu(s.k), step=A.help.step(), target=step && A.help.clipTarget(step);
   // Move the relevant family to the top without changing the SPL preset numbers.
@@ -463,8 +465,9 @@ function sequence(b) {
     {cmd:'lo.sheet',args:{kind:'placePicture',args:{ch,bar}},icon:'vidPlace',label:'',
       tip:'Place a scene at bar '+(bar+1)+' without previewing it',leads:['vid.place']});
   const half=Math.floor((w-30)/2);
-  LO.btn('lo.seq.mangle',x,y+56,half,26,{cmd:'lo.sheet',args:{kind:'clipMangles',k},label:'MANGLE',icon:'vidMangle',
-    disabled:!active || !C.can('vid.independent',{k}),tip:'Change only this clip'});
+  // (no clip here to change: k -1, and the sheet cannot open, LO.sheetWhen: the button is a ghost by itself)
+  LO.btn('lo.seq.mangle',x,y+56,half,26,{cmd:'lo.sheet',args:{kind:'clipMangles',k:active && C.can('vid.independent',{k})?k:-1},label:'MANGLE',icon:'vidMangle',
+    tip:'Change only this clip'});
   if (join) LO.pick('lo.seq.join',x+half+2,y+56,w-half-30,26,{cmd:'vid.join',args:{k}});
   else if (scene?.edit) LO.btn('lo.seq.edit',x+half+2,y+56,w-half-30,26,{...scene.edit,label:'EDIT',icon:'pencil'});
   else LO.btn('lo.seq.layerEdit',x+half+2,y+56,w-half-30,26,{cmd:'lo.view',args:{page:'vid',v:'chan'},label:'LAYER',icon:null,tip:'Edit layer '+(ch+1)+' and save its picture as a scene'});

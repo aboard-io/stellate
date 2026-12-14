@@ -5,7 +5,9 @@
 // line by line, with RUN). DESIGN itself is HI-RES's; here a tool is heard, not drawn.
 (function () {
 'use strict';
-const V = window.S88V, LO = /** @type {S88LoRes} */ (V.lo), A = window.S88App, C = window.S88C, M = window.S88, U = V.U;
+const V = window.S88V, LO = /** @type {S88LoRes} */ (V.lo), A = window.S88App, C = window.S88C, M = window.S88, U = V.U, G = window.S88G, K = window.S88K;
+/** @type {LoBtnCell} */
+const B = (cmd, args, label, icon, o) => ({ btn: Object.assign({ cmd, args, label, icon: icon || null }, o || {}) });
 const btn = (/** @type {string} */ cmd, /** @type {any} */ args, /** @type {string} */ label, /** @type {string | null} */ icon, /** @type {any} */ o = undefined) => ({ btn: Object.assign({ cmd, args, label, icon }, o || {}) });
 /** a piece: its script opened at THE CONSOLE (open studios/NAME), the console shown */
 const piece = (/** @type {string} */ file) => { C.exec('console.line', { value: 'open studios/' + file }); C.exec('lo.card', { card: 'console' }); };
@@ -20,13 +22,188 @@ LO.openStudio=id=>{
   LO.go('studios');
   C.exec('lo.view',{page:'studios',v:id});
 };
-LO.add({ key: 'studios', name: 'STUDIOS', icon: 'folder', tab: 'more', hi: null, tip: 'Open a studio or try a tool on the selected track',
+
+// ======================================================================= a room (os/app/rooms.js; HI-RES's v-studios.js)
+// A room open: its lesson, one thing at a time. The header: LEAVE at the left, the room's name, MORE at the right (its
+// steps, the lesson put away, OPEN IN EDITOR, START FRESH, MAKE YOUR OWN, another genre). Under it the step and how
+// far along, the one sentence for now (large where it fits), the one control or the few buttons this step is about,
+// and along the bottom the buttons for now: SHOW ME and START; the step's own while it is your turn; NEXT after.
+const any = (/** @type {any} */ x) => x;
+const KIND_COL = /** @type {Record<string, Colour>} */ ({ INTRO: 'g8', VERSE: 'mB', CHORUS: 'mO', BRIDGE: 'mP', SOLO: 'mG', OUTRO: 'g8', BREAK: 'g10', BUILD: 'mG', DROP: 'mO', HEAD: 'mO', TAG: 'g8' });
+const DECK_COL = /** @type {Colour[]} */ (['mB', 'mO']);
+/** the genres to learn next: this one's parent and kin, else its family @returns {string[]} */
+const kin = () => { const g = A.roomGenre(); if (!g) return []; const list = /** @type {any[]} */ (A.band.genres()), names = /** @type {string[]} */ ([]);
+  for (const n of [g.parent, ...(g.kin || [])]) if (n && n !== g.name && !names.includes(n) && list.some(q => q.name === n)) names.push(n);
+  if (!names.length) for (const q of list) if (q.family === g.family && q.name !== g.name) names.push(q.name);
+  const here = list.findIndex(q => q.name === g.name), far = list[(here * 131 + 77) % list.length].name; if (!names.includes(far) && far !== g.name) names.push(far); // (and one far from this one)
+  return names; };
+LO.SHEETS.room = () => { const spec = any(A.room()); if (!spec) return { title: 'NO STUDIO OPEN', items: [] };
+  const items = /** @type {any[]} */ ([{ head: 'THE STEPS' }]).concat(spec.lesson.map((/** @type {any} */ st, /** @type {number} */ i) => ({ label: (i + 1) + '  ' + String(st.goal).toUpperCase(), hint: U.room.done[i] ? 'DONE' : '', cmd: 'room.step', args: { k: i }, on: i === U.room.step && !U.room.finished })));
+  items.push({ head: 'THE STUDIO' }, { label: 'BACK A STEP', icon: 'left', cmd: 'room.back', args: {} }, { label: U.room.lesson ? 'PUT THE LESSON AWAY' : 'THE LESSON', cmd: 'room.lesson', args: {} }, { label: 'HOW IT WENT', hint: U.room.counts ? 'SHOWN' : '', cmd: 'room.counts', args: {} },
+    { label: 'OPEN IN EDITOR', icon: 'pencil', cmd: 'room.edit', args: {} });
+  if (C.when('room.fresh', {})) items.push({ label: 'START FRESH', cmd: 'room.fresh', args: {} });
+  items.push({ label: 'MAKE YOUR OWN', cmd: 'room.copy', args: {} });
+  if (spec.surface === 'band') { items.push({ head: 'LEARN ANOTHER GENRE' }); kin().forEach(n => items.push({ label: n, cmd: 'room.genre', args: { name: n } })); }
+  return { title: spec.title, per: 1, items }; };
+
+/** the part you write (a band room): its bar as one grid, a row a lane or a note of the scale; a tap puts a note in or
+ * takes it out. The genre's own hits are a faint mark. One target, as NOTES's grid is: a finger lands on a cell of it
+ * @param {any} pad @param {number} part @param {boolean} live */
+const padRow = (pad, part, live) => ({ h: pad.rows.length * 26 + 2, draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w) => {
+  const lw = 34, gx = x + lw, cw = (w - lw) / pad.steps, RH = 26, col = /** @type {Colour} */ (['paper', 'mO', 'mB', 'mG'][part]), ps = A.playStep(part), play = ps == null ? -1 : Math.floor(ps) % pad.steps;
+  G.fill(x, y, w, pad.rows.length * RH, 'ink');
+  pad.rows.forEach((/** @type {any} */ row, /** @type {number} */ i) => {
+    const ry = y + i * RH;
+    K.elide('lo.rm.pad.l' + i, x + 2, ry + RH / 2, lw - 4, row.label, row.root ? 'amber' : 'g11', 'small');
+    for (let s = 0; s < pad.steps; ++s) { const cx = Math.round(gx + s * cw), cw1 = Math.round(gx + (s + 1) * cw) - cx;
+      G.fill(cx + 1, ry + 1, cw1 - 2, RH - 2, s === play ? 'g5' : s % pad.beat === 0 ? 'g3' : 'g2');
+      const r0 = row.ref[s % row.ref.length]; if (r0 && r0 !== '.' && r0 !== '-') G.fill(cx + cw1 / 2 - 2, ry + RH / 2 - 2, 4, 4, 'g6'); }
+    for (const q of pad.notes) if (q.n === row.n && q.s < pad.steps) { const len = pad.drum ? 1 : Math.max(1, Math.min(q.l || 1, pad.steps - q.s)); G.fill(Math.round(gx + q.s * cw) + 2, ry + 3, Math.round(len * cw) - 4, RH - 6, col); }
+  });
+  const at = (/** @type {number} */ mx, /** @type {number} */ my) => [K.clamp(Math.floor((my - y) / RH), 0, pad.rows.length - 1), K.clamp(Math.floor((mx - gx) / cw), 0, pad.steps - 1)];
+  if (live) K.region(gx, y, w - lw, pad.rows.length * RH, { id: 'lo.rm.pad', cursor: 'finger', cmd: pad.drum ? 'drum.hit' : 'note.add', cmds: ['drum.hit', 'note.add', 'note.remove', 'room.try'], tip: 'Tap a step to put a note there, or take it out',
+    spots: () => pad.rows.map((/** @type {any} */ q, /** @type {number} */ i) => [gx + (i * 3 % pad.steps + 0.5) * cw, y + (i + 0.5) * RH]),
+    click: (/** @type {number} */ mx, /** @type {number} */ my, /** @type {any} */ d) => { if (d && d.moved) return; const [i, s] = at(mx, my); if (U.room.phase === 'goal') C.exec('room.try'); A.roomTap(pad.rows[i].n, s); } });
+} });
+
+/** what the step is about, as rows, and the step's own buttons while it is your turn
+ * @param {any} spec @param {any} st @returns {{ rows: any[], mine: any[], start: string, hint?: string, hintCol?: Colour }} */
+function surface(spec, st) {
+  const ph = U.room.phase, live = ph === 'do', rows = /** @type {any[]} */ ([]), again = { cmd: 'room.show', label: 'SHOW ME' };
+  const play = (/** @type {string} */ cmd, /** @type {boolean} */ on, /** @type {string} */ label = 'PLAY') => ({ cmd, label: on ? 'STOP' : label, icon: on ? 'stop' : 'play' });
+  const BARS = any(LO).djBars;
+  if (spec.surface === 'mix') {
+    const k = A.roomMixControl(); if (!k) return { rows, mine: [again], start: 'room.try' };
+    rows.push({ h: 34, wide: true, draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => LO.bar('lo.rm.fader', x, y, w, h, { cmd: 'room.mix.set', args: {}, get: () => Math.round(k.get()), set: (/** @type {number} */ v) => C.exec('room.mix.set', { value: v }), min: k.min, max: k.max, def: 0, step: 1, mid: k.what === 'pan',
+      fmt: k.what === 'pan' ? (/** @type {number} */ v) => v === 0 ? 'THE MIDDLE' : Math.abs(v) + (v < 0 ? ' LEFT' : ' RIGHT') : undefined, tip: C.tipOf('room.mix.set', {}), disabled: ph === 'show' }, k.names[k.t] + (k.what === 'pan' ? ' PAN' : k.what === 'send' ? ' REVERB' : ' LEVEL'), k.what === 'send' ? 'mB' : 'amber') });
+    rows.push({ text: k.names.map((/** @type {string} */ n, /** @type {number} */ t) => n + ' ' + Math.round(k.levels[t])).join(' · '), col: 'g5' }); // (the other faders: where they stand)
+    return { rows, mine: [play('room.play', A.playing()), again], start: 'room.mix.start' };
+  }
+  if (spec.surface === 'chords') {
+    const c = A.roomChords(), want = /** @type {string[]} */ ((st.check && st.check.chords) || []);
+    if (c.slots.some((/** @type {number} */ d) => d >= 0)) rows.push({ h: 34, row: c.slots.map((/** @type {number} */ d, /** @type {number} */ i) => { // (your chords, in their places: a tap takes one out)
+      const right = d >= 0 && i < want.length && (!want[i] || c.nums[d] === want[i]), label = d < 0 ? String(i + 1) : c.nums[d] + ' ' + c.names[d];
+      return d >= 0 && live ? B('room.chord.clear', { i }, label, null, { on: true, col: c.at === i ? 'amber' : right && want[i] ? 'plusDk' : 'select' }) : { label, col: d < 0 ? 'g5' : c.at === i ? 'recDk' : 'ink' }; }) });
+    for (const ds of [[0, 1, 2, 3], [4, 5, 6]]) rows.push({ h: 34, row: ds.map(d => B('room.chord', { d }, c.nums[d] + ' ' + c.names[d], null)) });
+    return { rows, mine: [play('room.chords.play', c.busy), again], start: 'room.try' };
+  }
+  if (spec.surface === 'form') {
+    const f = A.roomBlocks(), cell = (/** @type {string} */ k, /** @type {string} */ cmd, /** @type {any} */ args) => B(cmd, args, k, null, { on: true, col: KIND_COL[k] || 'amber', ink: 'ink' });
+    if (f.order.length) { rows.push({ head: 'YOUR SONG' }); for (let i = 0; i < f.order.length; i += 4) rows.push({ row: f.order.slice(i, i + 4).map((/** @type {string} */ k, /** @type {number} */ j) => live ? cell(k, 'room.block.take', { i: i + j }) : { label: k, col: 'ink' }).concat(Array(Math.max(0, 4 - (f.order.length - i))).fill({ draw() {} })) }); }
+    rows.push({ head: 'ADD A SECTION' }); for (let i = 0; i < f.blocks.length; i += 3) rows.push({ h: 34, row: f.blocks.slice(i, i + 3).map((/** @type {string} */ k) => cell(k, 'room.block', { name: k })) });
+    return { rows, mine: [play('room.form.play', A.playing()), again], start: 'room.try', hint: live ? f.missing : '', hintCol: 'recDk' };
+  }
+  if (spec.surface === 'ear') {
+    const e = A.roomEar(); if (!e) return { rows, mine: [again], start: 'room.ear.play' };
+    const shown = e.mine && e.picked >= 0 && live;
+    for (let i = 0; i < e.choices.length; i += 2) rows.push({ h: 34, row: e.choices.slice(i, i + 2).map((/** @type {any} */ ch, /** @type {number} */ j) => { const q = i + j, lit = ph === 'show' && U.room.focus.includes(ch.label), col = lit ? 'amber' : shown && q === e.was ? 'plusDk' : shown && q === e.picked ? 'rec' : undefined;
+      return B('room.ear.pick', { i: q }, ch.label, null, { on: !!col, col, ink: lit ? 'ink' : undefined }); }) });
+    const hint = live && e.mine ? (shown ? (e.ok ? '✓ YES: ' + e.choices[e.was].label : 'NO: THAT WAS ' + e.choices[e.was].label) + ' · ' : '') + e.right + ' OF ' + e.need + ' RIGHT' : '';
+    return { rows, mine: [{ cmd: 'room.ear.play', label: 'PLAY IT AGAIN', icon: 'play' }, { cmd: 'room.show', label: 'HEAR EACH' }], start: 'room.ear.play', hint, hintCol: shown && !e.ok ? 'recDk' : 'plusDk' };
+  }
+  if (spec.surface === 'dj') {
+    const r = A.roomDj();
+    if (!r.ready) { r.progress.forEach((/** @type {number} */ q, /** @type {number} */ k) => rows.push({ text: 'LOADING RECORD ' + 'AB'[k] + ' ' + Math.round(q * 100) + '%', col: 'ink' })); return { rows, mine: [], start: '' }; }
+    const a = A.dj.deck(0), b = A.dj.deck(1);
+    rows.push(BARS.close(40), { text: 'A ' + a.tempo.toFixed(1) + ' BPM · B ' + b.tempo.toFixed(1) + ' BPM', col: 'ink' });
+    for (const c of r.controls) { const k = /1$/.test(c) ? 1 : 0, d = A.dj.deck(k), o = { disabled: !live, wide: true };
+      if (/^play/.test(c)) { const back = k === 1 && d.playing; rows.push(B(back ? 'dj.cue' : 'dj.play', { deck: k }, back ? 'BACK TO THE START' : (d.playing ? 'STOP ' : 'PLAY ') + 'AB'[k], back ? 'left' : d.playing ? 'stop' : 'play', { primary: !d.playing && live, disabled: !live, col: DECK_COL[k] })); }
+      else if (/^nudge/.test(c)) rows.push({ row: [B('dj.nudge', { deck: k, dir: -1 }, 'AB'[k] + ' BACK', 'left', { disabled: !live }), B('dj.nudge', { deck: k, dir: 1 }, 'AB'[k] + ' AHEAD', 'right', { disabled: !live })] });
+      else if (/^pitch/.test(c)) rows.push(BARS.pitch(k, 'lo.rm.pitch' + k, o));
+      else if (/^low/.test(c)) rows.push(BARS.eq(k, 'low', 'lo.rm.low' + k, o));
+      else if (c === 'xf') rows.push(BARS.xf('lo.rm.xf', o)); }
+    return { rows, mine: [again], start: 'room.try', hint: ph === 'recap' || ph === 'show' ? '' : r.hint, hintCol: r.ok ? 'plusDk' : 'recDk' };
+  }
+  if (spec.surface === 'band') {
+    const g = A.roomGenre(); if (!g) return { rows: [{ text: 'THE GENRES ARE STILL LOADING', col: 'g5' }], mine: [], start: 'room.try' };
+    if (st.section && st.part != null) { // writing a part
+      const pad = A.roomPad(), fit = A.roomFit() || { ok: false, says: [] }, missing = fit.says.find((/** @type {string} */ t) => t.startsWith('·'));
+      rows.push({ head: 'THE ' + st.section + ' · ' + A.band.ROLES[st.part | 0] });
+      if (pad) rows.push(padRow(pad, st.part | 0, ph !== 'show'));
+      return { rows, mine: [play('room.play', A.playing()), { cmd: 'room.example', label: 'THE BAND' }, again], start: 'room.try',
+        hint: ph === 'goal' ? 'Hear it once, or start: tap the grid.' : ph === 'show' ? '' : fit.ok ? '✓ IT FITS ' + g.name : missing ? missing.slice(2) : '', hintCol: fit.ok && ph !== 'goal' ? 'plusDk' : 'recDk' };
+    }
+    rows.push({ text: g.name + ' · ' + M.song.bpm + ' BPM · ' + g.chord + ' CHORDS · ' + g.plan + ' FORM', col: 'ink' },
+      { row: [B('room.example', {}, 'HEAR THE BAND', 'play', { primary: true }), B('room.another', {}, 'ANOTHER', 'dice')] },
+      { row: [0, 1, 2, 3].filter(m => M.song.tracks[m]).map(m => B('track.mute', { t: m }, A.band.ROLES[m], null, { on: !!M.song.tracks[m].mute, col: 'rec' })) });
+    return { rows, mine: [again], start: 'room.try' };
+  }
+  if (spec.surface === 'rack') {
+    // the knobs the room chose, a bar each (the rack itself, its jacks and cables, is DESIGN's: HI-RES's)
+    for (const [i, kb] of /** @type {any[]} */ (spec.knobs || []).entries()) { const k = A.roomKnob(kb.module, kb.knob); if (!k) continue;
+      const log = k.min > 0 && k.max / k.min >= 100, at = (/** @type {number} */ v) => { v = K.clamp(v, k.min, k.max); return log ? Math.log(v / k.min) / Math.log(k.max / k.min) : (v - k.min) / ((k.max - k.min) || 1); };
+      const to = (/** @type {number} */ t) => { t = K.clamp(t, 0, 1); return log ? k.min * Math.pow(k.max / k.min, t) : k.min + (k.max - k.min) * t; };
+      const a = { id: k.node, name: k.param }, show = (/** @type {number} */ v) => Math.abs(v) >= 100 ? String(Math.round(v)) : String(+(+v).toPrecision(3));
+      rows.push({ draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => LO.bar('lo.rm.knob' + i, x, y, w, h, { cmd: 'design.param', args: a, get: () => Math.round(at(k.value) * 200), set: (/** @type {number} */ v) => C.exec('design.param', Object.assign({ value: to(v / 200) }, a)), min: 0, max: 200, def: Math.round(at(k.def) * 200), step: 1, fmt: (/** @type {number} */ v) => show(to(v / 200)), tip: kb.module + ' ' + kb.knob }, String(kb.label).toUpperCase(), 'amber') }); }
+    if (/"(cable|free)"/.test(JSON.stringify(st.check || {}))) rows.push({ text: 'This step patches a cable on the rack: that is done on the large display. SHOW ME plays it here.', col: 'ink' }, B('view.lores', { on: 0 }, 'HI-RES', 'pPerform'));
+    if (spec.steps) rows.push(B('lo.tab', { tab: 'notes' }, 'ITS STEPS, ON NOTES', 'pPattern'));
+    if (ph === 'recap') rows.push({ row: [B('room.hear', { which: 'before' }, 'HEAR BEFORE', 'play'), B('room.hear', { which: 'after' }, 'HEAR AFTER', 'play')] });
+    return { rows, mine: /** @type {any[]} */ (spec.steps ? [play('room.play', A.playing())] : []).concat([again]), start: 'room.try' };
+  }
+  // counterpoint: the line is written on NOTES (the course's figures are drawn over it there); CHECK reads it
+  const course = A.course && A.course();
+  if (live) { const mark = U.course.marks && U.course.marks.length && course && !course.passed ? (U.course.lines[1] || U.course.lines[0] || '') : ''; if (mark) rows.push({ text: String(mark), col: 'recDk' }); }
+  rows.push(B('lo.tab', { tab: 'notes' }, 'WRITE IT ON NOTES', 'pPattern'));
+  return { rows, mine: [{ cmd: 'room.check', label: 'CHECK' }, { cmd: 'course.hear', args: { which: 'task' }, label: 'HEAR MINE' }], start: 'room.try' };
+}
+
+/** @param {Rect} r @param {LoPage} p */
+function room(r, p) {
+  const spec = any(A.room()), steps = /** @type {any[]} */ (spec.lesson), k = U.room.step, st = steps[k] || steps[0], ph = U.room.phase, fin = !!U.room.finished;
+  A.roomTick();
+  const icon = (A.roomTiles().find(t => t.id === U.room.id) || { icon: '' }).icon;
+  const b = LO.header(r, Object.assign({}, p, { views: undefined }), any({ title: spec.title, icon: G.hasIcon(icon) ? icon : p.icon,
+    back: { cmd: 'room.leave', label: '', icon: 'left', tip: 'Leave the studio. What you made here is kept' },
+    actions: [{ id: 'lo.rm.more', o: { cmd: 'lo.sheet', args: { kind: 'room' }, icon: 'more16', tip: 'Its steps, the lesson put away, the editor', leads: ['room.step', 'room.back', 'room.lesson', 'room.counts', 'room.edit', 'room.fresh', 'room.copy', 'room.genre'] } }] }));
+  const w = LO.textW(b), rows = /** @type {any[]} */ ([]), s = fin ? { rows: [], mine: [], start: '' } : surface(spec, st);
+  /** the one sentence for now: large where three lines hold it @param {string} say @param {Colour} col */
+  const sentence = (say, col) => { const big = G.wrap(say, w - 4, 'title'), font = big.length <= 3 ? 'title' : 'small', lines = font === 'title' ? big : G.wrap(say, w - 4, 'small').slice(0, 6), lh = font === 'title' ? 18 : 12;
+    rows.push({ h: lines.length * lh + 2, draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ ww) => lines.forEach((l, i) => K.elide('lo.rm.say' + i, x + 2, y + lh / 2 + i * lh, ww - 4, l, col, font)) }); };
+  let btns = /** @type {any[]} */ ([]);
+  if (fin) {
+    rows.push({ head: 'WHAT YOU LEARNED IN ' + spec.title });
+    steps.forEach((q, i) => rows.push({ text: (U.room.done[i] ? '✓ ' : '· ') + q.recap, col: 'ink' }));
+    btns = [{ cmd: 'room.step', args: { k: 0 }, label: 'START AGAIN' }];
+  } else if (!U.room.lesson) { // the lesson put away: the room, to play in
+    s.rows.forEach(x => rows.push(x)); btns = s.mine.filter(q => q.cmd !== 'room.show').concat([{ cmd: 'room.lesson', label: 'THE LESSON' }]);
+  } else {
+    const course = spec.surface === 'counterpoint' && A.course ? A.course() : null, ask = st.ask || (course && course.task) || '';
+    rows.push({ head: (k + 1) + ' OF ' + steps.length + ' · ' + String(st.goal).toUpperCase() });
+    sentence(ph === 'recap' ? st.recap : ph === 'show' ? (U.room.said || 'Watch and listen. The studio puts everything back when it is done.') : ask || 'Watch it done once, then try it yourself.', ph === 'show' ? 'g5' : 'ink');
+    if (ph === 'recap' && U.room.found) rows.push({ text: 'YOU FOUND THIS YOURSELF, BEFORE THE LESSON ASKED.', col: 'plusDk' });
+    s.rows.forEach(x => rows.push(x));
+    if (s.hint) rows.push({ text: s.hint, col: s.hintCol || 'recDk' });
+    if (U.room.counts && ph === 'do') rows.push({ text: U.room.touches + (U.room.touches === 1 ? ' TOUCH' : ' TOUCHES') + ' · ' + Math.round((Date.now() - U.room.t0) / 1000) + ' S', col: 'g5' });
+    if (U.room.counts && ph === 'recap' && U.room.stats[k]) rows.push({ text: U.room.stats[k].touches + (U.room.stats[k].touches === 1 ? ' TOUCH' : ' TOUCHES') + (U.room.stats[k].secs ? ', ' + U.room.stats[k].secs + ' S' : ''), col: 'g5' });
+    if (ph === 'goal') btns = [{ cmd: 'room.show', label: 'SHOW ME', primary: true }].concat(s.start ? [any({ cmd: s.start, label: s.start === 'room.try' ? 'MY TURN' : 'START', icon: s.start === 'room.try' ? 'hand' : 'play' })] : []);
+    else if (ph === 'do') btns = s.mine.map((q, i) => Object.assign({ primary: i === 0 && !/STOP/.test(q.label) }, q));
+    else if (ph === 'recap') btns = [any({ cmd: 'room.next', label: k >= steps.length - 1 ? 'FINISH' : 'NEXT', primary: true }), { cmd: 'room.step', args: { k }, label: 'AGAIN' }].concat(s.mine.filter(q => /play$/i.test(q.cmd)).slice(0, 1));
+  }
+  // the buttons for now: one row along the bottom, the first the thing to do
+  // (a course's strip, tucked at the foot of the page while its line is written: the buttons stand over it)
+  const strip = spec.surface === 'counterpoint' && A.course && A.course() && !U.course.open ? 31 : 0;
+  // (no room for a list over a row of its own: the buttons are the list's last row)
+  if (btns.length && b.h - 28 - strip < 84) { rows.push({ row: btns.map((q, i) => ({ draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ ww, /** @type {number} */ h) => LO.btn('lo.rm.b' + i, x, y, ww, h, Object.assign({ icon: null, args: {} }, q, { label: G.fit(q.label, ww - 6, 'small') })) })) }); btns = []; }
+  const bh = (btns.length ? 28 : 0) + strip;
+  LO.form('lo.rm', { x: b.x + 2, y: b.y, w: b.w - 4, h: b.h - bh }, rows, { pair: false });
+  if (btns.length) { const cs = K.cols(b.x + 2, b.w - 4, btns.map(() => '1fr'), 2); btns.forEach((q, i) => LO.btn('lo.rm.b' + i, cs[i][0], b.y + b.h - 27 - strip, cs[i][1], 26, Object.assign({ icon: null, args: {} }, q, { label: G.fit(q.label, cs[i][1] - 6, 'small') }))); }
+}
+
+LO.add({ key: 'studios', name: 'STUDIOS', icon: 'folder', tab: 'more', hi: 'studios', tip: 'Open a studio: a lesson, a tool to try on the selected track',
+  covers: ['room.*', 'lo.sheet'],
   views: [{key:'cards',name:'ALL',covers:['studio.put','studio.keys']},
     ...cards.map(({id,title,icon,about})=>({key:id,name:title,icon,tip:about}))],
   draw(r, p) {
+    if (A.room && A.room()) return room(r, p);
     const b = LO.header(r, p, { title: 'THE STUDIOS' }), tr = M.song.tracks[U.track];
     /** @type {any[]} */ const rows = [];
     const view=LO.viewOf('studios'), all=view==='cards';
+    if (all && A.roomTiles) { // the rooms: a lesson each (what is done of it beside its name); the decks, a page of their own
+      const tiles = A.roomTiles().filter(t => t.kind === 'room').map(t => { const done = A.roomProgress(t.id); return btn('room.open', { name: t.id }, t.title + (done ? ' · ' + done : ''), G.hasIcon(t.icon) ? t.icon : null, { tip: t.title + ': ' + t.about }); });
+      if (LO.page('dj')) tiles.push(btn('lo.card', { card: 'dj' }, 'DJ DECKS', 'clipSpin', { tip: 'Two decks and a mixer' }));
+      rows.push({ head: 'LESSONS' }); for (let i = 0; i < tiles.length; i += 2) rows.push({ row: tiles.slice(i, i + 2).concat(tiles.length - i === 1 ? [any({ draw() {} })] : []) });
+      rows.push({ head: 'TOOLS' });
+    }
     if (all && window.S88Host.openStudio) {
       const apps=A.splStudios.map(id=>{
         const name='studios/'+id, meta=A.splMetadata[name];
@@ -41,7 +218,8 @@ LO.add({ key: 'studios', name: 'STUDIOS', icon: 'folder', tab: 'more', hi: null,
       if (!all && view!==cd.id) return;
       const info=cards.find(c=>c.id===cd.id);
       if (!all && info) rows.push({text:info.about,col:'g4'});
-      rows.push({ head: cd.name }, { text: 'Tap a tool to add it to '+(tr?.name || 'this track')+'. Tap again to remove it. Adjust it in Mix.', col:'g5' });
+      rows.push({ head: cd.name }); // (what a tap does: said once, over the first)
+      if (!all || card === 0) rows.push({ text: 'Tap a tool to add it to '+(tr?.name || 'this track')+'. Tap again to remove it. Adjust it in Mix.', col:'g5' });
       for (let i = 0; i < cd.tools.length; i += 2) rows.push({ row: /** @type {any[]} */ (cd.tools.slice(i, i + 2).map((f, j) => btn('studio.put', { card, tool: i + j }, f.name, 'link'))).concat(cd.tools.length - i === 1 ? [{ label: '' }] : []) });
       A.inserts(tr).forEach((_,slot)=>{
         const guide=A.studioGuide({t:U.track,slot});

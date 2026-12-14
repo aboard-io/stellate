@@ -43,14 +43,16 @@ module.exports = (H, assert) => {
       assert.strictEqual(op0().fm[F.AT.FM6.ALG], 31, 'algorithm 32');
       assert.deepStrictEqual(window.S88Schema.validate(M.song), [], 'the song valid');
       // KEYS: the keyboard scaling and velocity
-      H.clickId('fm0.view1'); assert(H.hit('fm0.o1.BREAK') && H.hit('fm0.o6.R CURVE') && H.hit('fm0.pr0'), 'KEYS: break point, curves, the pitch envelope');
-      lints('the FM6 editor\'s KEYS');
-      H.clickId('fm0.view0');
+      H.clickId('fm0.view1'); assert(H.hit('fm0.ks1') && H.hit('fm0.o6.R CURVE') && H.hit('fm0.peg') && !H.hit('fm0.o1.BREAK'), 'KEYS: the scaling drawn, its curves, the pitch envelope drawn; the numbers folded');
+      { const ks = H.hit('fm0.ks1'), b0 = op0().fm[F.opAt('FM6', 1) + 8]; H.drag(ks.x + 3 + b0 / 99 * (ks.w - 7), ks.y + ks.h / 2, ks.x + 8, ks.y + ks.h / 2); assert(op0().fm[F.opAt('FM6', 1) + 8] < b0, 'the break point dragged down the keyboard: ' + op0().fm[F.opAt('FM6', 1) + 8]); }
+      U.more.fm = 1; H.frames(1); assert(H.hit('fm0.o1.BREAK') && H.hit('fm0.pr0') && H.hit('fm0.send'), 'MORE: the numbers, the files and MIDI');
+      lints('the FM6 editor\'s KEYS, unfolded'); H.clickId('fm0.view0'); lints('the FM6 editor, unfolded'); assert(H.hit('fm0.o1.R1'), 'the envelope\'s numbers');
+      delete U.more.fm; H.frames(1);
       // undo, step by step back to INIT
       while (Doc.history.length > n0) Doc.undo();
       assert.deepStrictEqual(op0().fm, F.INIT.FM6, 'undone: INIT again');
       H.page('sound'); H.clickId('op0.wide'); assert.strictEqual(V.fmWideOp(), -1, 'NARROW');
-    } finally { M.song = start; U.fmWide = -1; V.selectTrack(0); H.page('sound'); }
+    } finally { delete U.more.fm; M.song = start; U.fmWide = -1; V.selectTrack(0); H.page('sound'); }
   };
 
   T['fm: FM4 on HI-RES: four columns with their waves; the engine takes the voice; files: a bank read into presets, one voice onto the sound, the bank written back the same bytes, a bad one refused'] = async () => {
@@ -59,7 +61,8 @@ module.exports = (H, assert) => {
       V.selectTrack(poly()); U.op = 1; H.page('sound');
       C.exec('op.kind', { k: 1, type: 'FM4' }); H.page('sound');
       C.exec('fm.wide', { k: 1 }); H.page('sound');
-      for (let j = 1; j <= 4; j++) assert(H.hit('fm1.o' + j + '.WAVE') && H.hit('fm1.o' + j + '.EG SHIFT'), 'FM4 operator ' + j + ': its wave and EG shift');
+      for (let j = 1; j <= 4; j++) assert(H.hit('fm1.o' + j + '.WAVE') && H.hit('fm1.eg' + j) && !H.hit('fm1.o' + j + '.EG SHIFT'), 'FM4 operator ' + j + ': its wave and its envelope drawn');
+      U.more.fm = 1; H.frames(1); for (let j = 1; j <= 4; j++) assert(H.hit('fm1.o' + j + '.EG SHIFT'), 'MORE: operator ' + j + '\'s EG shift'); lints('the FM4 editor, unfolded'); delete U.more.fm; H.frames(1);
       assert(!H.hit('fm1.o5.sel'), 'four columns');
       lints('the FM4 editor'); U.fmView = 1; lints('the FM4 editor\'s KEYS'); U.fmView = 0;
       C.exec('fm.value', { k: 1, i: F.xAt(1) + 3, value: 5 }); assert.strictEqual(V.patch().ops[1].fm[F.xAt(1) + 3], 5, 'a wave chosen');
@@ -90,7 +93,7 @@ module.exports = (H, assert) => {
       const bad = bank.slice(); bad[200] ^= 1;
       const rb = await A.fmImport('bad.syx', bad); assert(!rb.ok && /checksum/.test(rb.text), 'a damaged bank: ' + rb.text);
       assert.deepStrictEqual(window.S88Schema.validate(M.song), [], 'the song valid');
-    } finally { window.S88Host.download = dl0; M.song = start; U.fmWide = -1; V.selectTrack(0); H.page('sound'); }
+    } finally { window.S88Host.download = dl0; delete U.more.fm; M.song = start; U.fmWide = -1; V.selectTrack(0); H.page('sound'); }
   };
 
   T['fm: LO-RES: the OPERATOR view\'s EDIT opens FM; an operator picked, its bars; the files and MIDI rows'] = async () => {

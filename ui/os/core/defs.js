@@ -183,7 +183,8 @@ D.soundArt = (patch, cycles = 5) => {
   const ops = (patch && patch.ops) || [], op = ops.find((/** @type {any} */ o) => o && o.type && o.type !== 'OFF' && (o.level == null || o.level > 0)) || ops[0] || {};
   const env = D.envFn(op.env || { a: 0, d: 200, s: 80, r: 200 }), t = op.type || 'OSC';
   const noise = (/** @type {number} */ p) => { const x = Math.sin((Math.floor(p * 97) + 1) * 12.9898) * 43758.5453; return (x - Math.floor(x)) * 2 - 1; };
-  const wave = t === 'OSC' || t === 'PLUCK' ? D.waveFn(op.wave | 0, op.shape != null ? op.shape / 127 : 0.5) : t === 'DRUM' || t === 'SAMPLE' || t === 'NOISE' ? null : (/** @type {number} */ p) => Math.sin(2 * Math.PI * p);
+  const wave = t === 'TABLE' && M.GEN && M.GEN[op.table] ? (/** @type {number} */ p) => M.genWave(op.table, M.genFrame(op.table, op.pos), op.posY == null ? 64 : op.posY, p) // (the one oscillator's shape, docs/CUBE.md)
+    : t === 'OSC' || t === 'PLUCK' ? D.waveFn(op.wave | 0, op.shape != null ? op.shape / 127 : 0.5) : t === 'DRUM' || t === 'SAMPLE' || t === 'NOISE' ? null : (/** @type {number} */ p) => Math.sin(2 * Math.PI * p);
   return (/** @type {number} */ p) => env(p) * (wave ? wave(p * cycles % 1) : noise(p) * (0.5 + 0.5 * Math.sin(2 * Math.PI * p * cycles)));
 };
 // What a setting does to a sound, moving (docs/HIG.md 9): a function of place (0..1 across) and time (seconds), -1..1.
@@ -221,7 +222,7 @@ D.settingArt = (key, v) => {
   return null;
 };
 // an LFO's shape, one cycle, as a wave picture's function
-D.lfoArt = shape => { /** @type {number[]} */ let vs = []; try { vs = M.lfoPicture ? M.lfoPicture(Object.assign(M.lfo ? M.lfo() : {}, { shape }), 1, 40) : []; } catch (e) { vs = []; } return (/** @type {number} */ p) => vs.length ? Math.max(-1, Math.min(1, vs[Math.min(vs.length - 1, Math.floor(p * vs.length))])) : 0; };
+D.lfoArt = (shape, L) => { /** @type {number[]} */ let vs = []; try { vs = M.lfoPicture ? M.lfoPicture(Object.assign(M.lfo ? M.lfo() : {}, L ? { steps: L.steps, glide: L.glide, table: L.table, pos: L.pos, posY: L.posY } : {}, { shape }), 1, 40) : []; } catch (e) { vs = []; } return (/** @type {number} */ p) => vs.length ? Math.max(-1, Math.min(1, vs[Math.min(vs.length - 1, Math.floor(p * vs.length))])) : 0; };
 
 // a wave's picture (a thumbnail: the shape, not the band-limited cycle the engine plays), by the song's number, at SHAPE
 // (0..1) and, for ADDITIVE, its partials

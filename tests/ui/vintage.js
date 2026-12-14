@@ -12,7 +12,7 @@ module.exports = (H, assert) => {
   T['vintage: an MSEG on SOUND, MOD and LO-RES; PARA; PLACE; the BBD insert'] = async () => {
     await H.ready;
     const t = M.song.tracks.findIndex(x => x.mode === 0); assert(t >= 0, 'a POLY track');
-    V.selectTrack(t); U.op = 0; H.page('sound');
+    window.S88State.U.more.ops = 1; V.selectTrack(t); U.op = 0; H.page('sound'); // (MSEG and the envelope's numbers: under the operators' MORE)
     const env = () => A.patch().ops[0].env, menv = () => A.patch().menv;
     assert(H.hit('op0.env.mseg'), 'MSEG beside the envelope');
     H.clickId('op0.env.mseg'); await H.tick(2);
@@ -47,8 +47,9 @@ module.exports = (H, assert) => {
     const seen = new Set(); for (let i = 0; i < 30; ++i) { K.hits.forEach(h => seen.add(h.cmd)); V.lo.scrollBy('lo.op', 40); H.frames(1); }
     for (const c of ['env.pick', 'env.point', 'env.loop', 'env.sus', 'env.add', 'env.mseg']) assert(seen.has(c), 'LO-RES OPERATOR: ' + c);
     lints('LO-RES OPERATOR, an MSEG');
+    window.S88State.U.more['lo.dac'] = 1; // (PARAPHONIC: under THE DAC's MORE on LO-RES)
     C.exec('lo.view', { page: 'sound', v: 'voice' }); H.frames(2); const sv = new Set(); for (let i = 0; i < 30; ++i) { K.hits.forEach(h => sv.add(h.cmd)); V.lo.scrollBy('lo.vc', 40); H.frames(1); }
-    for (const c of ['track.para', 'track.paraTrig', 'machine.led']) assert(sv.has(c), 'LO-RES VOICE: ' + c);
+    for (const c of ['track.para', 'track.paraTrig', 'machine.led']) assert(sv.has(c), 'LO-RES VOICE: ' + c); delete window.S88State.U.more['lo.dac'];
     C.exec('lo.tab', { tab: 'more' }); C.exec('lo.card', { card: 'place' }); H.frames(2);
     for (const c of ['place.value', 'place.render']) assert(K.hits.some(h => h.cmd === c), 'LO-RES PLACE: ' + c);
     lints('LO-RES PLACE');

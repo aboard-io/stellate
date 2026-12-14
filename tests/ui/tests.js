@@ -716,7 +716,13 @@ module.exports = (H, assert) => {
   // ------------------------------------------------------------------ the sound page
   T['sound: ten operator kinds, twelve algorithms, glide up front'] = async () => {
     keys(trackOfMode(0)); H.page('sound');
-    for (let i = 0; i < D.OPTYPES.length; ++i) { H.clickId('op1.kind'); assert(H.hit('op1.type' + i), 'the kinds pop over'); H.clickId('op1.type' + i); assert.strictEqual(V.patch().ops[1].type, D.OPTYPES[i]); assert(!V.pop, 'closed after a choice'); }
+    // (docs/CUBE.md) OSC is the one oscillator, a TABLE on a generated set; TABLE and PD are shapes of it, not kinds; NOISE is one
+    for (let i = 0; i < D.OPTYPES.length; ++i) { const ty = D.OPTYPES[i]; H.clickId('op1.kind');
+      if (ty === 'TABLE' || ty === 'PD') { assert(!H.hit('op1.type' + i), ty + ' is a shape of OSC, not a kind'); H.clickId('op1.kind'); continue; }
+      assert(H.hit('op1.type' + i), 'the kinds pop over'); H.clickId('op1.type' + i); assert.strictEqual(V.patch().ops[1].type, ty === 'OSC' ? 'TABLE' : ty); assert(!V.pop, 'closed after a choice');
+      if (ty === 'OSC') assert.strictEqual(V.patch().ops[1].table, 'BASICS', 'the oscillator stands on BASICS'); }
+    H.clickId('op1.kind'); assert(H.hit('op1.noisekind'), 'NOISE among the kinds'); H.clickId('op1.noisekind'); assert(V.patch().ops[1].type === 'OSC' && M.isNoiseWave(V.patch().ops[1].wave), 'NOISE: the OSC on a noise');
+    C.exec('op.shape', { k: 1, table: 'PD', x: 2 }); H.frames(2); assert(V.patch().ops[1].type === 'TABLE' && V.patch().ops[1].table === 'PD' && H.hit('op1.posY'), 'a PD shape: the oscillator, its DCW on the card');
     assert(H.hit('v.glide') && H.hit('v.glideMode.0') && H.hit('v.accent'), 'glide, glide mode, accent');
     H.clickId('snd.init'); assert.strictEqual(V.patch().name, 'INIT');
   };
@@ -731,7 +737,11 @@ module.exports = (H, assert) => {
     }
   };
   T['sound: an operator card shows everything at once (no MORE): the main control, the level, the rest, a short envelope'] = async () => {
-    keys(trackOfMode(0)); H.page('sound'); const op = V.patch().ops[0]; op.type = 'OSC'; H.page('sound');
+    keys(trackOfMode(0)); H.page('sound'); const op = V.patch().ops[0]; op.type = 'OSC'; delete window.S88State.U.more.ops; H.page('sound');
+    // (docs/HIG.md 4, 9) folded: the wave, the level, the pitch, and the envelope as a picture dragged; what is set once a sound under one MORE for all four cards
+    assert(H.hit('op0.wave') && H.hit('op0.level') && H.hit('op0.fine') && H.hit('op0.env.g') && H.hit('more.ops') && !H.hit('op0.env.a') && !H.hit('op0.pan') && !H.hit('op0.uni'), 'folded: the picture, no numbers');
+    assert(H.hit('op0.env.g').h >= 60, 'the envelope takes the room');
+    window.S88State.U.more.ops = 1; H.frames(1);
     assert(H.hit('op0.wave') && H.hit('op0.level') && H.hit('op0.env.a') && H.hit('op0.pan') && H.hit('op0.uni') && H.hit('op0.fine'), 'all of it, together');
     assert(!H.hit('op0.more'), 'no MORE');
     const g = H.hit('op0.env.g'); assert(g && g.h <= 30, 'the envelope short: ' + (g && g.h));
@@ -870,10 +880,11 @@ module.exports = (H, assert) => {
     const legs0 = opNow().morph.stages.length, cx = lat.x + lat.w / 2 + 20 + 9, cy = lat.y - 18 + (lat.h + 18) / 2 + 6 + 5;
     H.click(cx, cy); const st = opNow().morph.stages[opNow().morph.stages.length - 1];
     assert.strictEqual(opNow().morph.stages.length, legs0 + 1, 'a leg'); assert(st.x != null && st.to == null && st.z === 64 && st.x > 0 && st.x < 127, 'to a point in the cube: ' + JSON.stringify(st));
-    const k = opNow().morph.stages.length - 1; H.frames(1); assert(H.hit('tb.sp' + k + 'y'), 'its Y, to set by hand');
+    const k = opNow().morph.stages.length - 1; H.frames(1); assert(!H.hit('tb.sp' + k + 'y') && H.hit('more.table.legs'), 'the point in words; its numbers under NUMBERS');
+    U.more['table.legs'] = 1; H.frames(1); assert(H.hit('tb.sp' + k + 'y'), 'its Y, to set by hand');
     C.exec('morph.point', { k, axis: 1, value: 100 }); assert.strictEqual(opNow().morph.stages[k].y, 100);
     K.lint.clear(); C.exec('morph.point', { k, axis: 0, value: 127 }); H.frames(1); const f = H.hit('tb.sp' + k + 'x');
-    assert(H.texts.some(t => t.s === '127' && t.x >= f.x && t.x < f.x + f.w), 'X 127, shown whole'); assert.deepStrictEqual([...K.lint.keys()].filter(x => /^tb\.sp/.test(x)), [], 'not cut short'); V.undo(); V.undo(); assert.strictEqual(opNow().morph.stages[k].y, st.y);
+    assert(H.texts.some(t => t.s === '127' && t.x >= f.x && t.x < f.x + f.w), 'X 127, shown whole'); assert.deepStrictEqual([...K.lint.keys()].filter(x => /^tb\.sp/.test(x)), [], 'not cut short'); delete U.more['table.legs']; V.undo(); V.undo(); assert.strictEqual(opNow().morph.stages[k].y, st.y);
     V.undo(); assert(!M.song.tables[n] || M.song.tables.length <= n + 1, 'the cube is an undo step'); V.redo();
     H.clickId('tb.aim');
   };
@@ -1369,7 +1380,9 @@ module.exports = (H, assert) => {
     assert(!C.when('drv.ops', { tab: 2, k: 2 }), 'PULSE cannot drive the PD'); assert(C.when('drv.ops', { tab: 1, k: 2 }), 'WAVE can drive the PD');
     H.clickId('drv.t1.op2'); assert.strictEqual(O.get(M.song, path.concat('wave', 'ops')), 1, 'C off by a click'); V.undo(); assert.strictEqual(O.get(M.song, path.concat('wave', 'ops')), 5, 'one undo');
     H.clickId('drv.t1.op0'); H.clickId('drv.t1.all'); assert.strictEqual(O.get(M.song, path.concat('wave', 'ops')), 5, 'ALL: every operator it can drive');
-    assert(H.texts.some(x => /TO THE NOTE/.test(x.s)) && H.texts.some(x => /TO THE FILTER/.test(x.s)), 'ARP and FILTER say what they drive');
+    // ARP and FILTER say what they drive, where they have rows; a table with none is its name and one ADD A ROW
+    for (const [k, key, re] of [[0, 'arp', /TO THE NOTE/], [3, 'filter', /TO THE FILTER/]]) { const has = ((O.get(M.song, path.concat(key)) || {}).rows || []).length > 0;
+      assert.strictEqual(H.texts.some(x => re.test(x.s)), has, key + ': what it drives, when it has rows'); assert(H.hit('drv.t' + k + '.add') && !!H.hit('drv.t' + k + '.del') === has, key + ': ' + (has ? 'its tools' : 'one ADD A ROW')); }
     // the pictures: PULSE over its ticks, a click on a stretch picks its row; WAVE a cell a row
     const pic = H.hit('drv.t2.p.pic'); assert(pic, 'PULSE drawn'); H.click(pic.x + pic.w * 0.2, pic.y + pic.h / 2); assert.strictEqual(U.drv.row[2], 1, 'the way up is row 1'); H.click(pic.x + pic.w * 0.6, pic.y + pic.h / 2); assert.strictEqual(U.drv.row[2], 2, 'the way down row 2');
     assert(H.hit('drv.t1.p.c0') && H.hit('drv.t1.p.c1'), 'WAVE drawn as its rows\' waves');

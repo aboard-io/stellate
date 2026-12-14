@@ -166,8 +166,24 @@ C.defs('sound', [
   { id: 'pop.close', args: {}, label: 'CLOSE', icon: 'windowClose', when: () => !!U.pop, needs: () => ['pop.open', { id: 'kind' + (U.op | 0) }], tip: 'Close', gen: () => ({}), run: () => { U.pop = null; } },
   { id: 'sound.algo', args: { value: 'int' }, label: 'ALGORITHM', icon: 'pSound', when: (c, a) => a.value >= 0 && a.value < 12, tip: (c, a) => (a.value + 1) + ' ' + (D.ALGOS[a.value] || {}).name + ': ' + (D.ALGO_TIP[a.value] || ''), gen: (c, r) => ({ value: rnd(r, 12) }),
     run: (c, a) => { U.pop = null; return patchIn(c).algo === a.value ? [] : [O.set(PP(c).concat('algo'), a.value)]; } },
-  { id: 'op.kind', args: { k: 'int', type: 'str' }, label: 'OPERATOR KIND', icon: (c, a) => 'T_' + (a.type || 'OFF'), when: (c, a) => D.OPTYPES.includes(a.type) && !!opOf(c, a.k), tip: (c, a) => (D.OPTYPE_TIP[a.type] || a.type) + ((M.OP_COST || {})[a.type] ? ' (' + M.OP_COST[a.type] + (a.type === 'VOICE' ? ' slots a singer)' : M.OP_COST[a.type] === 1 ? ' slot a note)' : ' slots a note)') : ''), gen: (c, r) => ({ k: rnd(r, 4), type: D.OPTYPES[rnd(r, D.OPTYPES.length)] }),
-    run: (c, a) => { U.op = a.k; U.pop = null; const op = opOf(c, a.k); return op.type === a.type ? [] : [O.set(PP(c).concat('ops', a.k), withKind(op, a.type))]; } },
+  { id: 'op.kind', args: { k: 'int', type: 'str' }, label: 'OPERATOR KIND', icon: (c, a) => 'T_' + (a.type === 'NOISE' ? 'OSC' : a.type || 'OFF'), when: (c, a) => (D.OPTYPES.includes(a.type) || a.type === 'NOISE') && !!opOf(c, a.k), tip: (c, a) => (a.type === 'NOISE' ? 'Noise: white, pink, and ten more' : D.OPTYPE_TIP[a.type] || a.type) + ((M.OP_COST || {})[a.type] ? ' (' + M.OP_COST[a.type] + (a.type === 'VOICE' ? ' slots a singer)' : M.OP_COST[a.type] === 1 ? ' slot a note)' : ' slots a note)') : ''), gen: (c, r) => ({ k: rnd(r, 4), type: D.OPTYPES[rnd(r, D.OPTYPES.length)] }),
+    // (docs/CUBE.md) OSC is the one oscillator: a TABLE on BASICS, standing on SAW. PD is a shape of it too. NOISE is the
+    // OSC that plays a noise. So the three name what a person asks for, not a type of the engine's
+    run: (c, a) => { U.op = a.k; U.pop = null; const op = opOf(c, a.k), cube = op.type === 'TABLE', noise = op.type === 'OSC' && M.isNoiseWave(op.wave | 0);
+      if (a.type === 'NOISE') { if (noise) return []; const o = withKind(op, 'OSC'); o.wave = 6; return [O.set(PP(c).concat('ops', a.k), o)]; }
+      if (a.type === 'OSC' || a.type === 'PD') { if (cube && (a.type === 'OSC' || op.table === 'PD')) return [];
+        const o = withKind(op, a.type); if (a.type === 'OSC' && ![0, 1, 2, 3, 4, 5, 11, 12].includes(o.wave | 0)) { o.wave = 2; } if (a.type === 'OSC' && op.type !== 'OSC') o.wave = 2;
+        M.cubeOps({ ops: [o] }); return [O.set(PP(c).concat('ops', a.k), o)]; }
+      return op.type === a.type ? [] : [O.set(PP(c).concat('ops', a.k), withKind(op, a.type))]; } },
+  // the oscillator's shape: a set, and (x: a frame of it) where on its X. From any kind: the operator becomes the oscillator
+  { id: 'op.shape', args: { k: 'int', table: 'str', x: 'int?' }, label: 'THE SHAPE', short: 'SHAPE', icon: 'T_OSC', when: (c, a) => !!opOf(c, a.k) && D.tableSets(M.song).some(t => t.name === a.table),
+    tip: (c, a) => M.GEN[a.table] && a.x != null ? (M.GEN[a.table][a.x] || a.table) + ': worked out exactly at any pitch. Move SHAPE to turn it into the next' : 'The wave set ' + a.table + ': SHAPE moves through its frames',
+    gen: (c, r) => { const g = Object.keys(M.GEN), t = g[rnd(r, g.length)]; return { k: rnd(r, 4), table: t, x: rnd(r, M.GEN[t].length) }; },
+    run: (c, a) => { U.op = a.k; const op = opOf(c, a.k), o = op.type === 'TABLE' ? O.clone(op) : withKind(op, 'TABLE'), set = D.tableSets(M.song).find(t => t.name === a.table), n = M.GEN[a.table] ? M.GEN[a.table].length : set ? set.frames.length : 1;
+      o.table = a.table; if (a.x != null) o.pos = n > 1 ? Math.round(Math.max(0, Math.min(n - 1, a.x)) * 127 / (n - 1)) : 0;
+      if (op.type !== 'TABLE') { o.posY = M.GEN[a.table] ? 64 : 0; o.posZ = 0; o.morph = D.newMorph(); }
+      if (M.GEN[a.table] && (!o.morph || !o.morph.on)) o.morph = Object.assign({}, o.morph || D.newMorph(), { axis: 'X' }); // (a generated set has no Z: its envelope moves the shape)
+      return JSON.stringify(o) === JSON.stringify(op) ? [] : [O.set(PP(c).concat('ops', a.k), o)]; } },
   { id: 'op.tab', args: { k: 'int', tab: 'str' }, label: 'OPERATOR TAB', noIcon: 'its label', short: (c, a) => a.tab === 'MANGLE' ? 'MANGLE' : 'SOUND', on: (c, a) => tabOf(c, a.k) === a.tab,
     when: (c, a) => (a.tab === 'SOUND' || a.tab === 'MANGLE') && !!opOf(c, a.k) && (a.tab === 'SOUND' || chainOk(c, a.k)),
     whyNot: (c, a) => c.drum ? 'A pad plays one note already: its mangles are the pattern\'s' : 'Choose a kind first: a silent operator has no notes to mangle',
@@ -190,7 +206,12 @@ C.defs('sound', [
       // ADD on RESYNTH (Paul, 2026-12-12: "doesn't sound different than the normal additive"): RESYNTH plays the drawn
       // partials until MORPH moves it to the found ones, and finds nothing without a sample. Chosen, it starts at the
       // found partials of a sample with plenty in it, so it sounds as what it is at once
-      also: (c, a, v) => { const o = opOf(c, a.k); if (a.key !== 'wave' || !o || o.type !== 'ADD' || v !== 1) return [];
+      also: (c, a, v) => { const o = opOf(c, a.k);
+        // (docs/CUBE.md) on the one oscillator a script's `wave` and `pw` are where it stands: the shape on X, the width on Y
+        if (o && o.type === 'TABLE' && M.GEN[o.table] && a.key === 'wave') { const at = PP(c).concat('ops', a.k), b = [0, 1, 2, 3].indexOf(v), cb = [4, 5, 11, 12].indexOf(v), pd = o.table === 'PD';
+          return pd ? [O.set(at.concat('pos'), M.genPos('PD', Math.max(0, Math.min(7, v))))] : b >= 0 ? [O.set(at.concat('table'), 'BASICS'), O.set(at.concat('pos'), M.genPos('BASICS', b))] : cb >= 0 ? [O.set(at.concat('table'), 'COMBINED'), O.set(at.concat('pos'), M.genPos('COMBINED', cb))] : []; }
+        if (o && o.type === 'TABLE' && M.GEN[o.table] && a.key === 'pw') return [O.set(PP(c).concat('ops', a.k, 'posY'), Math.max(0, Math.min(127, Math.round(64 + (v - 50) / 0.75))))];
+        if (a.key !== 'wave' || !o || o.type !== 'ADD' || v !== 1) return [];
         const at = PP(c).concat('ops', a.k), more = []; if ((o.posZ || 0) < 50) more.push(O.set(at.concat('posZ'), 100));
         if (!hasSample(o)) { const g = D.sampleGroups().find(x => x.group === 'CHOIR AAH') || D.sampleGroups().find(x => !x.user && x.cat !== 'DRUM'); if (g) more.push(O.set(at.concat('sample'), D.sampleValue(g))); }
         return more; } },
@@ -305,6 +326,17 @@ const rsOps = async (/** @type {CommandCtx} */ c, /** @type {number} */ k, /** @
 // an OSC's waves for a menu, by family (section 31): each the song's number, its tip
 A.waveItems = (/** @type {number} */ k, /** @type {Operator} */ op) => (M.WAVE_FAMILIES || []).reduce((a, f) => a.concat([{ sep: true, label: f.name }], f.waves.map(w => ({ cmd: 'op.value', args: { k, key: 'wave', value: w },
   label: M.WAVES[w], tip: D.WAVE_TIP[w] || M.WAVES[w], icon: null, art: D.waveFn(w, 0.5, op.partials) || undefined, on: (op.wave | 0) === w }))), /** @type {MenuItem[]} */ ([])); // (art: each wave's picture beside its name)
+// the oscillator's shapes as a menu: each generated set's shapes with their pictures, then the wave sets by kind
+A.shapeItems = (/** @type {number} */ k, /** @type {Operator} */ op) => {
+  const items = /** @type {MenuItem[]} */ ([]), cur = op.type === 'TABLE' ? op.table : '', at = cur && M.GEN[cur] ? M.genFrame(cur, op.pos) : -1;
+  Object.keys(M.GEN).forEach(name => { items.push({ sep: true, label: name === 'PD' ? 'PHASE DISTORTION' : name });
+    M.GEN[name].forEach((/** @type {string} */ w, /** @type {number} */ x) => items.push({ cmd: 'op.shape', args: { k, table: name, x }, label: w, icon: null, on: cur === name && at === x, art: (/** @type {number} */ q) => M.genWave(name, x, name === 'PD' ? 90 : 64, q) })); });
+  const sets = D.romTables().filter((/** @type {any} */ t) => !M.GEN[t.name] && t.cat !== 'LFO').map((/** @type {any} */ t) => ({ name: t.name, cat: t.cat || 'ROM', frames: t.frames })).concat((M.song.tables || []).map((/** @type {any} */ t) => ({ name: t.name, cat: 'YOURS', frames: (t.frames || []).map(D.b64ToFrame) })));
+  let cat = '';
+  sets.forEach((/** @type {any} */ t) => { if (t.cat !== cat) { cat = t.cat; items.push({ sep: true, label: cat }); }
+    const fr = t.frames[0]; items.push({ cmd: 'op.shape', args: { k, table: t.name }, label: t.name, icon: null, on: cur === t.name, art: fr ? (/** @type {number} */ q) => fr[Math.min(255, Math.floor(q * 256))] : undefined }); });
+  return items;
+};
 // an envelope: its shape in pixels, and its four times (where: 'op' an operator's, k which; 'menv' the mod envelope).
 // Its corners are handles: drag the peak for the attack, the decay's corner for the decay (across) and the sustain (up and
 // down), the sustain's end for the sustain, the last point for the release. A drag moves by whole logical pixels against

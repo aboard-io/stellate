@@ -19,7 +19,6 @@ V.add({ key: 'memory', name: 'MEMORY', icon: 'mMEMORY', parent: 'files', tip: 'T
  *  @param {Record<string, number> | undefined} kinds @param {boolean} ex @param {string} st */
 function bar(id, x, y, w, h, name, size, used, kinds, ex, st) {
   G.well(x, y, w, h, 'well');
-  if (!size) { K.elide(id + '.n', x + 6, y + h / 2, w - 12, name + ': NONE (THE CARD HAS THE DISK)', 'wellDim', 'small'); K.region(x, y, w, h, { id, tip: 'No disk without the EXPANDED card' }); return; }
   let at = 0;
   for (const [k] of KINDS) {
     if (storeOf(k, ex) !== st) continue;
@@ -51,53 +50,61 @@ function draw(r) {
   const R = /** @type {Partial<EngineBudget>} */ (V.budgetRaw()), ex = !!(M.song && M.song.machine && M.song.machine.expanded);
   const b = V.header(r, 'MEMORY', 'mMEMORY', {
     views: VIEWS.map((/** @type {string} */ label, /** @type {number} */ value) => ({ id: 'mem.view.' + value, cmd: 'memory.view', args: { value }, label, on: (MS.view | 0) === value })),
-    actions: [{ id: 'mem.card', cmd: 'machine.expanded', on: ex, label: ex ? 'CARD IN' : 'CARD OUT', w: 100 }] });
+    actions: [] }); // (the card goes in and out at its slot, below: the picture is the control)
   if (MS.view) { window.S88App.memPoll(); if (MS.view === 1) cpuView(b); else systemView(b, R, ex); return; }
   const x0 = b.x + 6, w0 = b.w - 12;
   // ---- the stores
   let y = b.y + 2;
   const Rk = /** @type {Record<string, any>} */ (R); // (a store's size and use by its name)
-  [['rom', 'ROM'], ['ram', 'RAM'], ['disk', 'DISK']].forEach(([st, nm]) => { bar('mem.' + st, x0, y, w0, 22, nm, Rk[st] || 0, Rk[st + 'Used'] || 0, R.kinds, ex, st); y += 26; });
+  [['rom', 'ROM'], ['ram', 'RAM'], ['disk', 'DISK']].forEach(([st, nm]) => { if (!Rk[st]) return; bar('mem.' + st, x0, y, w0, 22, nm, Rk[st] || 0, Rk[st + 'Used'] || 0, R.kinds, ex, st); y += 26; });
   // the key
-  const kc = K.cols(x0, w0, KINDS.map(() => '1fr'), 6);
-  KINDS.forEach((/** @type {[string, string, string]} */ [k, nm, col], /** @type {number} */ i) => { G.fill(kc[i][0], y + 3, 8, 8, col); K.elide('mem.k' + i, kc[i][0] + 12, y + 7, kc[i][1] - 12, nm + ' ' + B((R.kinds || {})[k]), 'g4', 'small'); });
+  const held = KINDS.filter((/** @type {[string, string, string]} */ q) => ((R.kinds || {})[q[0]] || 0) > 0), kc = K.cols(x0, w0, KINDS.map(() => '1fr'), 6); // (the key names what is held: a kind with nothing in it has no colour on the bars)
+  held.forEach((/** @type {[string, string, string]} */ [k, nm, col], /** @type {number} */ i) => { G.fill(kc[i][0], y + 3, 8, 8, col); K.elide('mem.k' + i, kc[i][0] + 12, y + 7, kc[i][1] - 12, nm + ' ' + B((R.kinds || {})[k]), 'g4', 'small'); });
   y += 20;
   // ---- the slots: the EXPANDED card, then the ROM cards (section 41)
   const cards = (R.cards || []).filter(cd => cd.name !== 'GM' && cd.name !== 'ARCHIVE'), gmc = (R.cards || []).find(cd => cd.name === 'GM'), gm = !!(M.song && M.song.machine && M.song.machine.gm);
   const arc = (R.cards || []).find(cd => cd.name === 'ARCHIVE'), ar = !!(M.song && M.song.machine && M.song.machine.archive);
-  const sw = Math.max(90, Math.min(150, Math.floor((w0 - 6 * (cards.length + 2)) / (cards.length + 3.6)))), sh = 62;
-  slot('mem.slot', x0, y, Math.round(sw * 1.6), sh, ex ? 'EXPANDED · IN' : 'EXPANDED · EMPTY SLOT',
+  const sw = 132, sh = 62; let sx = x0, sy = y; // (a slot's place: the next along, on a new row when this one is full)
+  const place = (/** @type {number} */ w) => { if (sx > x0 && sx + w > x0 + w0) { sx = x0; sy += sh + 6; } const q = { x: sx, y: sy }; sx += w + 6; return q; };
+  const p0 = place(Math.round(sw * 1.6)), p1 = place(sw), p2 = place(sw);
+  slot('mem.slot', p0.x, p0.y, Math.round(sw * 1.6), sh, ex ? 'EXPANDED · IN' : 'EXPANDED · EMPTY SLOT',
     ex ? [B(R.ram) + ' RAM · ' + B(R.disk) + ' DISK', (R.pool || 512) + ' SLOTS'] : ['THE CARD: 8 MB RAM, 40 MB DISK', 'AND 512 SLOTS'], ex,
     { col: 't4d', cmd: 'machine.expanded', tip: ex ? 'The EXPANDED card is in: take it out' : 'Put the EXPANDED card in: 8 MB of RAM, a 40 MB disk' });
   // THE GM CARD (section 58): its own slot, put in and taken out here
-  const gx = x0 + Math.round(sw * 1.6) + 6, gin = !!gmc || (gm && !!(window.S88.cardIn && window.S88.cardIn('GM')));
-  slot('mem.gm', gx, y, sw, sh, gm ? 'THE GM CARD · IN' : 'GM · EMPTY SLOT',
+  const gin = !!gmc || (gm && !!(window.S88.cardIn && window.S88.cardIn('GM')));
+  slot('mem.gm', p1.x, p1.y, sw, sh, gm ? 'THE GM CARD · IN' : 'GM · EMPTY SLOT',
     gm ? (gin ? [B(gmc ? gmc.bytes : 0) + (gmc && gmc.used ? ' · PLAYING' : ''), '128 SOUNDS · DRUMS'] : [window.S88.cardError ? 'IT WOULD NOT GO IN' : 'GOING IN...']) : ['128 GM SOUNDS', 'AND A DRUM KIT'], gm,
     { col: gmc && gmc.used ? 't3d' : 't4d', cmd: 'machine.gm', tip: gm ? 'THE GM CARD is in: take it out' : 'Put THE GM CARD in: the 128 General MIDI sounds and a drum kit' });
   // THE ARCHIVE CARD (section 76): its own slot beside it
-  const ax = gx + sw + 6, ain = !!arc || (ar && !!(window.S88.cardIn && window.S88.cardIn('ARCHIVE')));
-  slot('mem.archive', ax, y, sw, sh, ar ? 'ARCHIVE · IN' : 'ARCHIVE · EMPTY',
+  const ain = !!arc || (ar && !!(window.S88.cardIn && window.S88.cardIn('ARCHIVE')));
+  slot('mem.archive', p2.x, p2.y, sw, sh, ar ? 'ARCHIVE · IN' : 'ARCHIVE · EMPTY',
     ar ? (ain ? [B(arc ? arc.bytes : 0) + (arc && arc.used ? ' · PLAYING' : ''), (arc ? arc.samples : 0) + ' SAMPLES'] : [window.S88.cardError ? 'IT WOULD NOT GO IN' : 'GOING IN...']) : ['OLD VOICES', 'AND DANCE HITS'], ar,
     { col: arc && arc.used ? 't3d' : 't4d', cmd: 'machine.archive', tip: ar ? 'THE ARCHIVE CARD is in: take it out' : 'Put THE ARCHIVE CARD in: old voices and dance hits, as samples' });
-  cards.forEach((cd, i) => slot('mem.rc' + i, ax + sw + 6 + i * (sw + 6), y, sw, sh, cd.name,
+  cards.forEach((cd, i) => { const q = place(sw); slot('mem.rc' + i, q.x, q.y, sw, sh, cd.name,
     [B(cd.bytes) + (cd.used ? ' · PLAYING' : ''), (cd.sets ? cd.sets + ' TABLES' : '') + (cd.sets && cd.samples ? ' · ' : '') + (cd.samples ? cd.samples + ' SAMPLES' : '')], true,
-    { col: cd.used ? 't3d' : 'g7', tip: 'The ' + cd.name + ' ROM card: ' + B(cd.bytes) + ', its own memory' + (cd.used ? '; the song plays from it' : '') }));
-  y += sh + 8;
+    { col: cd.used ? 't3d' : 'g7', tip: 'The ' + cd.name + ' ROM card: ' + B(cd.bytes) + ', its own memory' + (cd.used ? '; the song plays from it' : '') }); });
+  y = sy + sh + 8;
   // ---- what is where, and what would not fit without the card
-  const items = (R.items || []).slice().sort((p, q) => q.bytes - p.bytes), without = /** @type {string[]} */ (V.memWithout(R)), lc = K.cols(x0, w0, ['3fr', '2fr'], 8), lh = b.y + b.h - y - 4;
-  G.well(lc[0][0], y, lc[0][1], lh, 'well');
-  K.elide('mem.ih', lc[0][0] + 6, y + 8, lc[0][1] - 12, items.length ? 'THE SONG HOLDS' : 'THE SONG HOLDS NOTHING OF ITS OWN: ONLY THE ROM', 'wellText', 'small');
-  const ic = K.cols(lc[0][0] + 6, lc[0][1] - 12, ['3fr', '2fr', '1fr', '1fr'], 4), rows = Math.max(0, Math.floor((lh - 20) / 12));
-  items.slice(0, rows).forEach((it, i) => itemLine(it).forEach((/** @type {string} */ t, /** @type {number} */ j) => K.elide('mem.i' + i + '.' + j, ic[j][0], y + 22 + i * 12, ic[j][1], t, j === 0 ? 'wellText' : 'wellDim', 'small')));
-  if (items.length > rows && rows > 0) K.elide('mem.imore', ic[0][0], y + lh - 6, ic[0][1], '... AND ' + (items.length - rows) + ' MORE', 'wellDim', 'small');
-  G.well(lc[1][0], y, lc[1][1], lh, 'well');
+  // (docs/HIG.md 8: a list with nothing in it is not drawn; the one there is takes the width)
+  const items = (R.items || []).slice().sort((p, q) => q.bytes - p.bytes), without = /** @type {string[]} */ (V.memWithout(R)), lh = b.y + b.h - y - 4;
   const per = R.period || /** @type {Partial<EngineBudget['period']>} */ ({}), unl = R.unloaded || [];
-  const head = !ex ? (unl.length ? 'NOT LOADED: NO ROOM' : 'THE PERIOD MACHINE: ALL OF IT FITS') : without.length ? 'WITHOUT THE CARD, THESE DO NOT FIT' : 'IT ALL FITS WITHOUT THE CARD';
-  K.elide('mem.wh', lc[1][0] + 6, y + 8, lc[1][1] - 12, head, (ex ? without.length : unl.length) ? 'amber' : 'wellText', 'small');
   const lines = !ex ? unl.map(u => (u.name || '?') + ' · ' + B(u.bytes) + ' · SILENT') : without;
-  lines.slice(0, rows).forEach((l, i) => K.elide('mem.w' + i, lc[1][0] + 6, y + 22 + i * 12, lc[1][1] - 12, l, 'wellText', 'small'));
-  if (ex) K.elide('mem.wram', lc[1][0] + 6, y + lh - 6, lc[1][1] - 12, 'WITHOUT IT: ' + B(per.ramUsed) + ' OF ' + B(per.ram) + ' RAM', per.over ? 'amber' : 'wellDim', 'small');
-  K.region(lc[1][0], y, lc[1][1], lh, { id: 'mem.without', tip: ex ? 'What the song holds that the machine without the card cannot' : 'Takes that do not fit play nothing' });
+  const lc = K.cols(x0, w0, items.length && lines.length ? ['3fr', '2fr'] : ['1fr'], 8), rows = Math.max(0, Math.floor((lh - 20) / 12));
+  if (lh < 34) return;
+  if (items.length) {
+    G.well(lc[0][0], y, lc[0][1], lh, 'well');
+    K.elide('mem.ih', lc[0][0] + 6, y + 8, lc[0][1] - 12, 'THE SONG HOLDS', 'wellText', 'small');
+    const ic = K.cols(lc[0][0] + 6, lc[0][1] - 12, ['3fr', '2fr', '1fr', '1fr'], 4);
+    items.slice(0, rows).forEach((it, i) => itemLine(it).forEach((/** @type {string} */ t, /** @type {number} */ j) => K.elide('mem.i' + i + '.' + j, ic[j][0], y + 22 + i * 12, ic[j][1], t, j === 0 ? 'wellText' : 'wellDim', 'small')));
+    if (items.length > rows && rows > 0) K.elide('mem.imore', ic[0][0], y + lh - 6, ic[0][1], '... AND ' + (items.length - rows) + ' MORE', 'wellDim', 'small');
+  }
+  if (!lines.length) return;
+  const wc = lc[lc.length - 1];
+  G.well(wc[0], y, wc[1], lh, 'well');
+  K.elide('mem.wh', wc[0] + 6, y + 8, wc[1] - 12, ex ? 'WITHOUT THE CARD, THESE DO NOT FIT' : 'NOT LOADED: NO ROOM', 'amber', 'small');
+  lines.slice(0, rows).forEach((l, i) => K.elide('mem.w' + i, wc[0] + 6, y + 22 + i * 12, wc[1] - 12, l, 'wellText', 'small'));
+  if (ex) K.elide('mem.wram', wc[0] + 6, y + lh - 6, wc[1] - 12, 'WITHOUT IT: ' + B(per.ramUsed) + ' OF ' + B(per.ram) + ' RAM', per.over ? 'amber' : 'wellDim', 'small');
+  K.region(wc[0], y, wc[1], lh, { id: 'mem.without', tip: ex ? 'What the song holds that the machine without the card cannot' : 'Takes that do not fit play nothing' });
 }
 
 /** @param {string} id @param {number} x @param {number} y @param {number} w @param {number} h @param {number} v @param {string} tip */

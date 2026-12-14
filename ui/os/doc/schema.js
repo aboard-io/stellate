@@ -96,8 +96,9 @@ function build(M) {
     arp: macro(-96, 127, 0), pitch: macro(-4800, 4800, 0), vol: macro(0, 15, 15), duty: macro(0, 7, 2), noise: macro(0, 2, 0) });
   // an LFO (section 31): div M.LFO_DIVS (an older song's sync is read as its division), depth LFO n AMOUNT's base, glide (GLIDE S&H,
   // DRAWN), steps DRAWN's drawn table (16 or 32, -100..100; none: the old curve)
-  const lfo = obj({ shape: int(0, 12, 0), rate: num(0, 127, 50), div: int(0, 20, 0), delay: num(0, 10000, 0), retrig: bit(1), uni: bit(0),
-    depth: num(0, 100, 100), glide: num(0, 100, 0), steps: arr(num(-100, 100, 0), 0, 32) });
+  // table, pos, posY: a CUBE LFO's set and where it stands in it (docs/CUBE.md)
+  const lfo = obj({ shape: int(0, 13, 0), rate: num(0, 127, 50), div: int(0, 20, 0), delay: num(0, 10000, 0), retrig: bit(1), uni: bit(0),
+    depth: num(0, 100, 100), glide: num(0, 100, 0), steps: arr(num(-100, 100, 0), 0, 32), table: str(32, 'LFO SHAPES'), pos: num(0, 127, 0), posY: num(0, 127, 0) });
   // a route: a source (M.MOD_SRCS: 12 LFO 3, 13 LFO 4, 14 RELEASE VEL, 15 PRESSURE), a destination by name (M.DESTS; an older song's number reads as
   // the name it always was: M.destId), an amount
   const route = obj({ src: int(0, (M.MOD_SRCS || []).length - 1 || 15, 0), dst: either(oneOf(M.DESTS ? M.DESTS.map((/** @type {any} */ x) => x.id) : ['OFF'], 'OFF'), int(0, 24, 0)), amt: num(-100, 100, 0),

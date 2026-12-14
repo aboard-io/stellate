@@ -21,6 +21,15 @@ const dstId = (/** @type {Partial<Route>} */ m) => M.destId ? M.destId(m.dst) : 
 const assigned = (/** @type {Route | null | undefined} */ m) => !!m && (dstId(m) !== 'OFF' || m.src > 0 || m.amt !== 0); // a route in use (an empty one is a free slot)
 const SRC_SHORT = ['OFF', 'MENV', 'LFO1', 'LFO2', 'GLFO', 'VEL', 'KEY', 'WHEEL', 'RAND', 'AENV', 'LANE', 'SING', 'LFO3', 'LFO4', 'RVEL', 'PRES'];
 const lfoOf = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => (patchOf(c).lfo || [])[a.k] || /** @type {Partial<Lfo>} */ ({});
+// a CUBE LFO (shape 13, docs/CUBE.md): the sets it can read, the one it reads, and that one's size along X, Y and Z
+const CUBE = 13, isCube = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => hasLfo(c, a) && (lfoOf(c, a).shape | 0) === CUBE;
+const sets = () => D.tableSets(M.song);
+const setAt = (/** @type {unknown} */ name) => Math.max(0, sets().findIndex(s => s.name === (name || 'LFO SHAPES')));
+const dimsOfSet = (/** @type {TableSetView | undefined} */ s) => s ? (A.tableDims ? A.tableDims(s) : [s.frames.length, 1, 1]) : [1, 1, 1];
+const hasY = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => dimsOfSet(sets()[setAt(lfoOf(c, a).table)])[1] > 1;
+const frameArt = (/** @type {ArrayLike<number> | undefined} */ f) => (/** @type {number} */ p) => f && f.length ? Math.max(-1, Math.min(1, +f[Math.min(f.length - 1, Math.floor(p * f.length))] || 0)) : 0;
+// where a CUBE LFO stands, as a picture that runs (docs/HIG.md 9)
+const cubeArt = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { const L = lfoOf(c, a); return (/** @type {number} */ p, /** @type {number} */ t) => M.cubeAt(L.table || 'LFO SHAPES', L.pos || 0, L.posY || 0, p + t * 0.5); };
 const divOf = (/** @type {Partial<Lfo>} */ L) => L.div != null ? L.div : M.lfoDivOfSync ? M.lfoDivOfSync((L.sync || 0) | 0) : 0;
 // DRAWN's steps: as drawn, or (none drawn yet) the old drawn curve at 16 steps
 const stepsOf = (/** @type {Partial<Lfo>} */ L) => Array.isArray(L.steps) && L.steps.length ? L.steps.slice() : Array.from({ length: 16 }, (_, i) => Math.round(M.lfoShapeAt(11, (i + 0.5) / 16, { steps: [] }) * 100));
@@ -47,7 +56,20 @@ C.defs('mod', [
   { id: 'mod.init', args: {}, label: 'INIT MODULATION', short: 'INIT', icon: 'init', tip: 'Reset the LFOs, mod envelope and routes', gen: () => ({}),
     run: c => { const f = D.initPatch(), P = PP(c); return [O.set(P.concat('lfo'), M.patch({}).lfo), O.set(P.concat('mod'), f.mod), O.set(P.concat('menv'), f.menv)]; } },
   { id: 'lfo.shape', args: { k: 'int' }, label: 'LFO SHAPE', short: 'SHAPE', noIcon: 'a choice', requires: ['mod.lfo'], tip: (c, a) => (M.LFO_SHAPE_TIPS || [])[lfoOf(c, a).shape | 0] || 'LFO shape',
-    value: lfoV('shape', { choices: () => M.LFO_SHAPES.map((n, i) => ({ label: n, tip: (M.LFO_SHAPE_TIPS || [])[i] || n, art: D.lfoArt(i) })) }), gen: (c, r) => ({ k: rnd(r, NL()), value: rnd(r, M.LFO_SHAPES.length) }) },
+    value: lfoV('shape', { choices: (c, a) => M.LFO_SHAPES.map((n, i) => ({ label: n, tip: (M.LFO_SHAPE_TIPS || [])[i] || n, art: D.lfoArt(i, lfoOf(c, a)) })) }), gen: (c, r) => ({ k: rnd(r, NL()), value: rnd(r, M.LFO_SHAPES.length) }) },
+  // CUBE (docs/CUBE.md): the set the LFO reads its shape from (kept by name), and where it stands along the set's X and Y
+  { id: 'lfo.table', args: { k: 'int' }, label: "THE LFO'S SET", short: 'SET', noIcon: 'a choice', when: isCube, needs: (c) => ['lfo.shape', { k: 0, value: CUBE }],
+    tip: 'The set of waves a CUBE LFO reads its shape from. SHAPE moves between its frames',
+    value: lfoV('table', { choices: () => sets().map(s => ({ label: s.name, art: frameArt(s.frames[0]) })), show: setAt, unshow: (/** @type {number} */ i) => (sets()[i | 0] || { name: 'LFO SHAPES' }).name,
+      map: (/** @type {unknown} */ v) => typeof v === 'number' ? (sets()[v | 0] || { name: 'LFO SHAPES' }).name : String(v) }),
+    gen: (c, r) => ({ k: 0, value: rnd(r, sets().length) }) },
+  { id: 'lfo.pos', args: { k: 'int' }, label: 'LFO SHAPE POSITION', short: 'SHAPE', noIcon: 'a slider', when: isCube, needs: (c) => ['lfo.shape', { k: 0, value: CUBE }], art: cubeArt,
+    tip: (c, a) => 'SHAPE moves between the frames of the set. A route to LFO ' + ((a.k | 0) + 1) + ' SHAPE moves it as the LFO runs',
+    value: lfoV('pos', { min: 0, max: 127, def: 0 }), gen: (c, r) => ({ k: 0, value: rnd(r, 128) }) },
+  { id: 'lfo.posY', args: { k: 'int' }, label: 'LFO SHAPE Y', short: 'Y', noIcon: 'a slider', when: (c, a) => isCube(c, a) && hasY(c, a), art: cubeArt,
+    needs: (c) => ['lfo.table', { k: 0, value: Math.max(0, sets().findIndex(s => dimsOfSet(s)[1] > 1)) }],
+    tip: "Where the LFO stands along its set's second side, for a set that has one",
+    value: lfoV('posY', { min: 0, max: 127, def: 0 }), gen: (c, r) => ({ k: 0, value: rnd(r, 128) }) },
   // (section 31: divisions short to long, then 1, 2, 3, 4, 8, 16 and 32 bars; the command's id is as it was)
   { id: 'lfo.sync', args: { k: 'int' }, label: 'LFO SYNC', short: 'SYNC', noIcon: 'a choice', requires: ['mod.lfo'], tip: 'FREE, or a note length or a number of bars at the tempo', value: lfoV('div', { choices: () => D.LFO_DIVS }), gen: (c, r) => ({ k: rnd(r, NL()), value: rnd(r, D.LFO_DIVS.length) }) },
   { id: 'lfo.depth', args: { k: 'int' }, label: 'LFO DEPTH', short: 'DEPTH', noIcon: 'a slider', requires: ['mod.lfo'], tip: 'How much of the LFO the routes get. A route to LFO AMOUNT moves it',
@@ -135,6 +157,7 @@ A.destFor = (cmd, a = {}) => { // (the core asks it: C.bind, C.describe)
   else if (cmd === 'fx.param' && a.j >= 0 && a.j < 4) id = 'FX ' + 'ABC'[a.k | 0] + ' P' + ((a.j | 0) + 1); // (song-wide, as FEED)
   else if (cmd === 'insert.param' && a.k >= 0 && a.k < 16) id = 'INSERT ' + ((a.slot | 0) + 1) + ' P' + (a.k + 1);
   else if (cmd === 'insert.mix') id = 'INSERT ' + ((a.slot | 0) + 1) + ' MIX';
+  else if (cmd === 'lfo.pos') id = 'LFO ' + ((a.k | 0) + 1) + ' SHAPE'; // (a CUBE LFO's place in its set)
   else if (cmd === 'lfo.rate' || cmd === 'lfo.delay' || cmd === 'lfo.glide' || cmd === 'lfo.depth') id = 'LFO ' + ((a.k | 0) + 1) + ({ 'lfo.rate': ' RATE', 'lfo.delay': ' DELAY', 'lfo.glide': ' GLIDE', 'lfo.depth': ' AMOUNT' }[cmd]);
   else if (VOICEKEY[cmd]) { const k = (A.patch().ops || []).findIndex(o => o && o.type === 'VOICE'); if (k >= 0) id = 'OP ' + OPN[k] + ' ' + VOICEKEY[cmd]; }
   else if (SPEECHKEY[cmd]) id = SPEECHKEY[cmd];

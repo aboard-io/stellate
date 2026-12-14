@@ -13,6 +13,13 @@ const clamp = Host.clamp;
 const App = window.S88App, { SEND_COL, GROUP_COL, EQ_DEF, groupOf, SENDK, EQ_ORDER, eqFmt, bindRun } = App.deskLo; // (os/app/desk.js)
 // ======================================================================= drawing: the strips
 const short = (/** @type {unknown} */ s) => String(s || '');
+// an EQ's switch, and beside it what the EQ does to the sound, in small (docs/HIG.md 9), as a track's strip has it
+/** @param {string} id @param {number} x @param {number} y @param {number} w @param {number} h @param {string} cmd @param {CommandArgs} args @param {Partial<FullEq> | undefined} eq */
+const eqSwitch = (id, x, y, w, h, cmd, args, eq) => {
+  const ew = w >= 44 ? Math.floor(w * 0.42) : w, off = (eq || {}).on === 0;
+  K.button(id, x, y, ew, h, { cmd, args, font: 'small', icon: null, label: 'EQ' });
+  if (ew < w) { const cx = x + ew + 2, cw = w - ew - 2; G.well(cx, y, cw, h); G.fill(cx + 1, y + Math.floor(h / 2), cw - 2, 1, 'wellLine2'); G.waveArt(D.eqArt(/** @type {any} */ (eq)), cx + 2, y + 1, cw - 4, h - 2, off ? 'wellDim' : 'wellText'); }
+};
 // a send bar with its PRE switch (lit: before the fader)
 /** @param {string} id @param {number} x @param {number} y @param {number} w @param {number} h @param {SliderOpts} bind @param {string} preCmd
  *  @param {CommandArgs} preArgs @param {Colour} col */
@@ -47,7 +54,7 @@ V.padStripDraw = (t, p, x, y, w, h,source) => {
   }
   yy += 3 * 17;
   stage('mx.pst.eq' + t + '.' + p, x + 1, yy, w - 2, 'EQ'); yy += L.CAP;
-  K.button('mx.peq' + t + '.' + p, bx, yy, bw, L.BAR, { cmd: 'pad.eqOn', args: A, font: 'small', icon: null, label: 'EQ' }); yy += L.ROW;
+  eqSwitch('mx.peq' + t + '.' + p, bx, yy, bw, L.BAR, 'pad.eqOn', A, st.eq || EQ_DEF()); yy += L.ROW;
   EQ_ORDER.forEach(([b, l]) => { K.slider('mx.pe' + b + t + '.' + p, bx, b === 'cut' ? yy - 1 : yy, bw, b === 'cut' ? L.BAR + 2 : L.BAR, bindRun('pad.eq', Object.assign({ band: b }, A), { label: l, inside: true, min: 0, max: 127, def: b === 'cut' ? 0 : EQ_DEF()[/** @type {keyof FullEq} */ (b)], fmt: eqFmt(b), col: eqOn ? col : 'g6' })); yy += L.ROW; });
   yy += L.CAP + (L.compact ? 12 : 20) + V.BAR_GAP; // (a pad has no trim of its own: the kit's, on the drum track's strip)
   stage('mx.pst.lev' + t + '.' + p, x + 1, yy, w - 2, 'LEVEL'); yy += L.CAP;
@@ -97,7 +104,7 @@ V.groupStripDraw = (g, x, y, w, h) => {
   }
   yy += 3 * 17;
   stage('mx.gst.eq' + g, x + 1, yy, w - 2, 'EQ'); yy += L.CAP;
-  K.button('mx.geq' + g, bx, yy, bw, L.BAR, { cmd: 'group.eqOn', args: A, font: 'small', icon: null, label: 'EQ' }); yy += L.ROW;
+  eqSwitch('mx.geq' + g, bx, yy, bw, L.BAR, 'group.eqOn', A, gr.eq || EQ_DEF()); yy += L.ROW;
   EQ_ORDER.forEach(([b, l]) => { K.slider('mx.ge' + b + g, bx, b === 'cut' ? yy - 1 : yy, bw, b === 'cut' ? L.BAR + 2 : L.BAR, bindRun('group.eq', Object.assign({ band: b }, A), { label: l, inside: true, min: 0, max: 127, def: b === 'cut' ? 0 : EQ_DEF()[/** @type {keyof FullEq} */ (b)], fmt: eqFmt(b), col: eqOn ? col : 'g6' })); yy += L.ROW; });
   // its dynamics now (a bus compressor's reduction)
   const gs = ((M.status && M.status.mix && M.status.mix.groups) || [])[g] || {};
@@ -131,9 +138,11 @@ V.keyRow = (A, it, x, y, w) => {
 // the master's rows: its EQ, MONO, A/B, and the phase meter (the correlation, the mid and the side)
 /** @param {number} x @param {number} y @param {number} w */
 V.masterDesk = (x, y, w) => {
-  const m = (M.song.mix || {}), on = !!m.eq && m.eq.on !== 0, bw = Math.floor((w - 34 - 4 * 3) / 4);
+  const m = (M.song.mix || {}), on = !!m.eq && m.eq.on !== 0, pw = 44, bw = Math.floor((w - 34 - pw - 3 - 4 * 3) / 4);
   K.button('mx.meq', x, y + 1, 30, 14, { cmd: 'mix.eqOn', font: 'small', icon: null, label: 'EQ' });
-  [['low', 'LO'], ['mid', 'MID'], ['high', 'HI'], ['cut', 'LC']].forEach(([b, l], j) => K.slider('mx.me' + b, x + 34 + j * (bw + 3), y + 1, bw, 14, bindRun('mix.eq', { band: b }, { label: l, inside: true, min: 0, max: 127, def: b === 'cut' ? 0 : EQ_DEF()[/** @type {keyof FullEq} */ (b)], fmt: b === 'cut' ? eqFmt(b) : (/** @type {number} */ v) => { const d = Math.round(M.eqDb(v)); return (d > 0 ? '+' : '') + d; }, col: on ? 'g3' : 'g6' }))); // (whole dB: four bars in a row)
+  // (docs/HIG.md 9) what the master EQ does to the mix, beside its switch
+  G.well(x + 33, y + 1, pw, 14); G.fill(x + 34, y + 8, pw - 2, 1, 'wellLine2'); G.waveArt(D.eqArt(/** @type {any} */ (m.eq ? m.eq : { on: 0 })), x + 35, y + 2, pw - 4, 12, on ? 'wellText' : 'wellDim');
+  [['low', 'LO'], ['mid', 'MID'], ['high', 'HI'], ['cut', 'LC']].forEach(([b, l], j) => K.slider('mx.me' + b, x + 34 + pw + 3 + j * (bw + 3), y + 1, bw, 14, bindRun('mix.eq', { band: b }, { label: l, inside: true, min: 0, max: 127, def: b === 'cut' ? 0 : EQ_DEF()[/** @type {keyof FullEq} */ (b)], fmt: b === 'cut' ? eqFmt(b) : (/** @type {number} */ v) => { const d = Math.round(M.eqDb(v)); return (d > 0 ? '+' : '') + d; }, col: on ? 'g3' : 'g6' }))); // (whole dB: four bars in a row)
   const y2 = y + 20;
   K.button('mx.monoL', x, y2, 64, 18, { cmd: 'mix.mono', font: 'small', col: 'amber', ink: 'ink', label: 'MONO' });
   K.button('mx.abA', x + 68, y2, 54, 18, { cmd: 'mix.ab', args: { v: 0 }, font: 'small', icon: null, label: 'MIX A' });

@@ -113,6 +113,7 @@ tip, and is reachable in at most three presses from its page. Fix what the walk 
 |---|---|
 | Chrome | one output meter (the status line's); each track row shows its sound |
 | SOUND | header through `V.header`, KIND one menu; VOICE is a face: cutoff and resonance one point over the filter's curve, six amounts a radar, the converter, tuning, wear and PARA under MORE; LFO chips to drag onto controls |
+| SOUND, operators | one MORE for all four cards: unison, sub, pitch mod, pan, velocity and the envelope's numbers under it; folded, the envelope is a picture as tall as the card, dragged by its corners; an empty slot is its tile alone; CHIP is a kind among the kinds (`chip.op`); the chip's and driver's tick tables sit beside the LFOs, one home each |
 | MOD | only groups with a route are drawn; one ADD ROUTE; header through `V.header` |
 | MIX | header actions; strips in their track's colour; the master's once-a-song settings under MORE; MOVES lives on PERFORM only |
 | NOTES | one header (patterns as tabs), one tool row, one fold; glide and accent left to SOUND |

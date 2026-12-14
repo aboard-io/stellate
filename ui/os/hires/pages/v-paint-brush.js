@@ -35,30 +35,36 @@ V.paintBrushPic = picture; // (LO-RES's BRUSH rows show it too)
 // ======================================================================= the BRUSH panel
 const ROW1 = ['paint.brushFlipX', 'paint.brushFlipY', 'paint.brushTurn', 'paint.brushHandle'], ROW2 = ['paint.brushDouble', 'paint.brushHalve', 'paint.brushColour', 'paint.brushOutline'];
 V.paintPanels.BRUSH = (x, y, w, h) => {
-  const u = PT.ui(), br = PT.custom, P = Math.max(56, Math.min(84, h - 30)); // (the brush's box: as big as the panel lets it be)
+  const u = PT.ui(), br = PT.custom, P = br ? Math.max(56, Math.min(84, h - 30)) : 0; // (the brush's box: as big as the panel lets it be)
+  // (docs/HIG.md 8) no brush picked up (the BRUSH tool, in the toolbox, picks one up): CLIP ART, which gives one, and
+  // nothing about a brush that is not there
+  const get = (/** @type {number} */ gx, /** @type {number} */ gy, /** @type {number} */ gw) => K.button('paint.br.art', gx, gy, gw, 18, { cmd: 'vid.libOpen', args: { value: 1 }, label: 'CLIP ART', font: 'small' });
+  if (!br) get(x, y, w);
+  else {
   // the brush, as big as fits (a whole number of screen pixels a brush pixel, up to 8), on the checker of its key
   G.frame(x, y, P, P, 'black');
   for (let j = 0; j < P - 2; j += 6) for (let i = 0; i < P - 2; i += 6) G.fill(x + 1 + i, y + 1 + j, Math.min(6, P - 2 - i), Math.min(6, P - 2 - j), ((i + j) / 6) & 1 ? 'g3' : 'g2');
-  if (br) {
+  {
     const room = P - 6, m = Math.max(br.w, br.h), s = m <= room ? Math.min(8, Math.floor(room / m)) : room / m, bw = br.w * s, bh = br.h * s;
     const bx = x + Math.round((P - bw) / 2), by = y + Math.round((P - bh) / 2), cvs = picture(br);
     if (cvs) G.image(cvs.canvas, bx, by, bw, bh);
     const hx = Math.round(bx + (br.ox + 0.5) * s), hy = Math.round(by + (br.oy + 0.5) * s);
     G.fill(hx - 3, hy, 7, 1, 'amber'); G.fill(hx, hy - 3, 1, 7, 'amber');
-  } else K.label('paint.br.none', x + 2, y + P / 2, P - 4, 'NONE', 'g8', 'small', 'center');
+    K.region(x, y, P, P, { id: 'paint.br.pic', tip: 'The brush, ' + br.w + ' by ' + br.h + ', held by its ' + String(PT.HOLDS[PT.hold()]).toLowerCase() + ' (the amber cross)' });
+  }
   // the changes, two rows of four, then its size and where it is held
   const rx = x + P + 6, rw = w - P - 6, bw = Math.floor((rw + 2) / 4);
   [ROW1, ROW2].forEach((row, r) => row.forEach((id, i) => K.button('paint.br.' + id.slice(11), rx + i * bw, y + r * 24, bw - 2, 18, { cmd: id, args: {}, font: 'small', icon: bw >= 64 ? ({ 'paint.brushTurn': 'quarterTurn', 'paint.brushFlipX': 'flip', 'paint.brushColour': 'dropper' }[id] || null) : null })));
-  // (CLIP ART: the clip art disk on LIBRARY, whose STAMP IN PAINT makes an icon the brush, 43.37)
-  K.button('paint.br.art', rx + rw - 72, y + 49, 70, 18, { cmd: 'vid.libOpen', args: { value: 1 }, label: 'CLIP ART', font: 'small' });
-  K.label('paint.br.size', rx, y + 58, rw - 76, br ? br.w + ' X ' + br.h + ', HELD BY ' + PT.HOLDS[PT.hold()] : 'PICK ONE UP WITH BRUSH', br ? 'ink' : 'g5', 'small');
+  // (another brush: CLIP ART, the clip art disk on LIBRARY, whose STAMP IN PAINT makes an icon the brush, 43.37)
+  get(rx, y + 48, rw - 2);
+  }
   // MAGNIFY: how much, the arrows (a quarter of the view a press), where the view's corner is
-  const my = y + Math.max(P, 64) + 6, z = PT.zoomOf();
+  const my = br ? y + Math.max(P, 66) + 6 : y + 24, z = PT.zoomOf();
   K.label('paint.br.mag', x, my + 10, 50, 'MAGNIFY', 'ink', 'small');
   K.seg('paint.br.zoom', x + 52, my, 84, 18, { items: PT.ZOOMS.map(v => ({ cmd: 'paint.zoom', args: { value: v }, label: v + 'X' })), col: 'amber', ink: 'black', font: 'small' });
   const sx = Math.round(PT.W / z / 4), sy = Math.round(PT.H / z / 4), ax = x + 144;
-  /** @type {[string, number, number][]} */ ([['l', -sx, 0], ['u', 0, -sy], ['d', 0, sy], ['r', sx, 0]]).forEach(([k, dx, dy], i) => K.button('paint.br.pan.' + k, ax + i * 22, my, 20, 18, { cmd: 'paint.pan', args: { dx, dy } }));
-  K.label('paint.br.at', ax + 92, my + 10, x + w - ax - 92, z > 1 ? 'AT ' + u.zx + ',' + u.zy : 'ALL OF IT', 'g5', 'small');
+  if (z > 1) /** @type {[string, number, number][]} */ ([['l', -sx, 0], ['u', 0, -sy], ['d', 0, sy], ['r', sx, 0]]).forEach(([k, dx, dy], i) => K.button('paint.br.pan.' + k, ax + i * 22, my, 20, 18, { cmd: 'paint.pan', args: { dx, dy } }));
+  if (z > 1) K.label('paint.br.at', ax + 92, my + 10, x + w - ax - 92, 'AT ' + u.zx + ',' + u.zy, 'g5', 'small'); // (the arrows and the place: only of a magnified view)
 };
 // ======================================================================= the brush under the pointer
 // Use the same stamp and stencil as DRAW. Keep the overlay separate from the frame and the colour picker.

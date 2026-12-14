@@ -11,6 +11,7 @@ const LO = /** @type {S88LoRes} */ (V.lo = V.lo || /** @type {S88LoRes} */ ({}))
 LO.EXCLUDE = LO.EXCLUDE || {}; LO.FEATURES = LO.FEATURES || {}; // (a page's file may add to them: lo-parity.js)
 LO.MIN = 26; // the smallest target, logical px on its short side (a 44 pt finger at x5)
 LO.ROW = 26; // a row of controls
+/** @type {any} */ (LO).TALL = 34; // a row whose numbers are read at a glance (LO.num draws its value large): the one other height
 LO.GAP = 2;
 
 // ======================================================================= buttons, numbers, bars
@@ -100,7 +101,10 @@ LO.pick = (id, x, y, w, h, o) => {
   if (o.label) K.elide(id + '.l', x + 4, y + h / 2, lw - 6, o.label, off ? K.GHOST.ink : 'g5', 'small');
   const option = opts[v], ink = off ? K.GHOST.ink : 'ink';
   const icon = o.showIcon && typeof option === 'object' && option?.icon;
-  const inset = icon && G.tw(shown,'small') <= w-lw-32 ? 16 : 0;
+  // (a choice among shapes shows the one chosen: docs/HIG.md 9)
+  const art = !icon && typeof option === 'object' && option?.art && w-lw >= 80 ? option.art : null;
+  const inset = art ? 30 : icon && G.tw(shown,'small') <= w-lw-32 ? 16 : 0;
+  if (art) { G.well(x+lw+2, y+3, 26, h-6); G.waveArt(art, x+lw+4, y+5, 22, h-10, off ? 'wellDim' : 'wellText'); }
   if (icon && inset) G.icon(icon, x+lw+3, y+(h-12)/2, ink);
   K.elide(id + '.v', x + lw + 2 + inset, y + h / 2, w - lw - 16 - inset, shown, ink, 'small');
   if (off) { G.icon('caret', x + w - 13, y + (h - 12) / 2, K.GHOST.ink); return K.ghostRegion(id, x, y, w, h, { cmd: o.cmd, args: o.args || {}, tip: b.tip }, 'pick'); }
@@ -135,9 +139,11 @@ LO.scroller = (id, r, contentH, draw, o = {}) => {
   if (max <= 0) { s.y = 0; draw(r.y, r.w); return s; }
   const iw = LO.innerW(r, contentH);
   const host = K.region(r.x, r.y, iw, r.h, { id, cursor: 'ns', cmd: 'view.scroll', axis: 'y', tip: o.tip || 'Scroll',
-    down: () => { s.v = 0; if (K.drag) K.drag.lt = K.now(); },
+    down: () => { s.v = 0; if (K.drag) { K.drag.lt = K.now(); /** @type {any} */ (K.drag).sy0 = s.y; } },
     move: (mx, my, dx, dy) => { const d = /** @type {KitDrag} */ (K.drag), t = K.now(), dt = Math.max(16, t - (d.lt || t)); s.y = clamp(s.y - dy, 0, max); s.v = 0.5 * s.v + 0.5 * (-dy / dt); d.lt = t; },
-    up: () => { if (Math.abs(s.v) < 0.05) { s.v = 0; if (snap) s.y = clamp(Math.round(s.y / snap) * snap, 0, max); } },
+    // (o.page, a form: one gesture, the drag and what the flick adds, moves it a screen at the most, so no control is passed unseen)
+    up: (mx, my, d) => { if (o.page) { const room = Math.max(0, r.h - (snap || 0) - Math.abs(s.y - (/** @type {any} */ (d || {}).sy0 ?? s.y))) / 106; s.v = clamp(s.v, -room, room); }
+      if (Math.abs(s.v) < 0.05) { s.v = 0; if (snap) s.y = clamp(Math.round(s.y / snap) * snap, 0, max); } },
     wheel: d => { s.v = 0; s.y = clamp(s.y - d * (snap || 20), 0, max); } });
   // a control half out of view: only its visible part takes a press (and it is not linted as small: it is cut)
   host.clipTo = h => { const x0 = Math.max(h.x, r.x), y0 = Math.max(h.y, r.y), x1 = Math.min(h.x + h.w, r.x + iw), y1 = Math.min(h.y + h.h, r.y + r.h); if (x0 !== h.x || y0 !== h.y || x1 !== h.x + h.w || y1 !== h.y + h.h) { h.small = true; if (x1 <= x0 || y1 <= y0) { h.x = r.x; h.y = r.y; h.w = 0; h.h = 0; } else { h.x = x0; h.y = y0; h.w = x1 - x0; h.h = y1 - y0; } } };
@@ -167,11 +173,14 @@ const TEXT_LH = 12;
 // wrapped twice)
 LO.textW = r => r.w - K.SB() - LO.GAP - 6;
 const textLines = (/** @type {LoRow} */ rw, /** @type {number} */ w) => { if (!rw._l || rw._w !== w || rw._s !== rw.text) { rw._w = w; rw._s = rw.text; rw._l = G.wrap(String(rw.text), w - 6, 'small').slice(0, 3); } return rw._l; };
-const rowH = (/** @type {LoRow} */ rw, /** @type {number} */ w) => rw.head ? 14 : rw.text != null ? TEXT_LH * Math.max(1, textLines(rw, w - (rw.indent || 0)).length) : rw.h || LO.ROW;
+const rowH = (/** @type {LoRow} */ rw, /** @type {number} */ w) => /** @type {any} */ (rw).fold ? LO.ROW : rw.head ? 14 : rw.text != null ? TEXT_LH * Math.max(1, textLines(rw, w - (rw.indent || 0)).length) : rw.h || LO.ROW;
 // a value command bound for a bar or a number: its range is there (its label is the cell's)
 const bound = (/** @type {string} */ cmd, /** @type {CommandArgs | undefined} */ args) => /** @type {Omit<CommandBinding, 'label' | 'min' | 'max' | 'disabled'> & { min: number, max: number, disabled?: boolean }} */ (C.bind(cmd, args || {}));
 /** @param {string} id @param {LoRow} c @param {number} x @param {number} y @param {number} w @param {number} h */
 function cell(id, c, x, y, w, h) {
+  // what the setting does to a sound, moving, at the control's right end (docs/HIG.md 9: the command carries it)
+  const vc = c.bar || c.num || c.pick;
+  if (vc && w >= 120) { const art = /** @type {any} */ (C.bind(vc, c.args || {})).art; if (art) { K.tiny(x + w - 30, y, 30, h, art); w -= 32; } }
   if (c.bar) return LO.bar(id, x, y, w, h, Object.assign(bound(c.bar, c.args), c.o || {}), c.label != null ? c.label : C.labelOf(c.bar, c.args || {}), c.col);
   if (c.num) return LO.num(id, x, y, w, h, Object.assign(bound(c.num, c.args), { label: c.label != null ? c.label : C.labelOf(c.num, c.args || {}) }, c.o || {}));
   if (c.pick) return LO.pick(id, x, y, w, h, { cmd: c.pick, args: c.args, showIcon:c.showIcon, label: c.label != null ? c.label : C.labelOf(c.pick, c.args || {}), opts: c.opts, fmt: c.fmt });
@@ -182,12 +191,13 @@ function cell(id, c, x, y, w, h) {
       b.label = G.fit(b.label, w - (b.icon ? isz + 7 : 6), f); } // (a label may hold a name: cut to fit)
     return LO.btn(id, x, y, w, h, b); }
   if (c.draw) return c.draw(x, y, w, h);
+  if (c.art) { G.well(x, y, w, h); return G.waveArt(c.art, x + 2, y + 2, w - 4, h - 4, c.col || 'wellText'); } // (a picture: a function plotted)
   if (c.label) return K.elide(id, x + 2, y + h / 2, w - 4, c.label, c.col || 'ink', 'small');
 }
 // A wide screen (LO.W 360 and up, a form LO.PAIR_W wide) puts two single values side by side (a bar, a number, a
 // choice): more of a page at once. o.pair: false keeps one a row. Each keeps its id (id + '.' + its row).
 LO.PAIR_W = 340;
-const one = (/** @type {LoRow} */ rw) => !rw.head && rw.text == null && !rw.row && !rw.h && !rw.wide && !!(rw.bar || rw.num || rw.pick || rw.draw); // (a drawn cell of a row's height: a bar; o.wide keeps one whole)
+const one = (/** @type {LoRow} */ rw) => !rw.head && !(/** @type {any} */ (rw).fold) && rw.text == null && !rw.row && !rw.h && !rw.wide && !!(rw.bar || rw.num || rw.pick || rw.draw); // (a drawn cell of a row's height: a bar; o.wide keeps one whole)
 // AUDITION on a page that edits a sound (os/app/shell.js): LOOP and its phrase, then a row of keys that play the track
 // (a drum track's first eight pads), held as long as the finger is
 LO.audRows = () => {
@@ -195,8 +205,23 @@ LO.audRows = () => {
   return /** @type {LoRow[]} */ ([{ row: [{ btn: { cmd: 'aud.loop', label: 'LOOP', icon: 'loop', on: A.aud.on, col: 'amber', ink: 'ink' } }, { btn: { cmd: 'aud.kind', label: A.AUD_KINDS[A.aud.kind], icon: null, col: 'select' } }] },
     { row: NS.map((d, k) => { const n = drum ? k : base + d; return { btn: { cmd: 'keys.play', args: { n: drum ? 36 + k : n }, label: drum ? String(k + 1) : M.noteName(n).replace(/-?\d+$/, ''), icon: null, tip: (drum ? 'Pad ' + (k + 1) : M.noteName(n)) + ' on the track', hold: (/** @type {boolean} */ on) => C.exec('keys.play', { n: drum ? 36 + k : n, on, vel: 100 }) } }; }) }]);
 };
+// A fold (docs/HIG.md 6): { fold: 'id', head: 'TEXT' } is a caption with MORE at its right end; the rows after it, up
+// to the next caption, are what is set once a song, and are not drawn until it is opened (view.more: it remembers).
+// A caption with nothing under it is not drawn (HIG 8).
+const cmdsIn = (/** @type {any[]} */ rows) => { const out = /** @type {string[]} */ ([]); const see = (/** @type {any} */ c) => { if (!c) return; const id = c.bar || c.num || c.pick || c.field || (c.btn && c.btn.cmd) || c.cmd; if (id && !out.includes(id)) out.push(id); (c.row || []).forEach(see); }; rows.forEach(see); return out; };
+const folded = (/** @type {any[]} */ rows) => {
+  const out = /** @type {any[]} */ ([]); let hide = false;
+  rows.forEach((rw, i) => {
+    if (rw.head || rw.fold) { hide = false; const next = rows[i + 1]; if (!next || next.head || next.fold) return; } // (a caption over nothing)
+    if (hide) return;
+    if (rw.fold) { const open = K.isMore(rw.fold); let j = i + 1; while (j < rows.length && !rows[j].head && !rows[j].fold) j++;
+      out.push(Object.assign({}, rw, { h: LO.ROW, _open: open, _leads: open ? [] : cmdsIn(rows.slice(i + 1, j)) })); hide = !open; return; }
+    out.push(rw);
+  });
+  return out;
+};
 LO.form = (id, r, rows0, o = {}) => {
-  const rows = /** @type {LoRow[]} */ (rows0.filter(Boolean));
+  const rows = /** @type {LoRow[]} */ (folded(rows0.filter(Boolean)));
   const pair = o.pair !== false && r.w >= LO.PAIR_W, lines = /** @type {[number, LoRow][][]} */ ([]);
   rows.forEach((rw, i) => { const last = lines[lines.length - 1]; if (pair && one(rw) && last && last.length === 1 && one(last[0][1])) last.push([i, rw]); else lines.push([[i, rw]]); });
   const tw = r.w - K.SB() - LO.GAP, lineH = (/** @type {[number, LoRow][]} */ ln) => rowH(ln[0][1], tw), total = lines.reduce((a, ln) => a + lineH(ln) + LO.GAP, 0);
@@ -216,7 +241,10 @@ LO.form = (id, r, rows0, o = {}) => {
       if (y + h >= r.y - 40 && y <= r.y + r.h + 40) { // (only what can be seen)
         if (ln.length > 1) { const cs = K.cols(x, w, ln.map(() => '1fr'), LO.GAP); ln.forEach(([i, rw], j) => cell(id + '.' + i, rw, cs[j][0], y, cs[j][1], h)); }
         else { const [i, rw] = ln[0], rid = id + '.' + i;
-          if (rw.head) LO.head(rid, x, y, w, rw.head);
+          const fr = /** @type {any} */ (rw);
+          if (fr.fold) { LO.head(rid + '.h', x, y + 6, w - 62, fr.head || '');
+            LO.btn(rid, x + w - 60, y, 60, h, { cmd: 'view.more', args: { id: fr.fold }, label: fr._open ? 'LESS' : 'MORE', icon: null, on: false, leads: fr._leads, tip: fr._open ? 'Fold these away' : 'Show what is set less often' }); }
+          else if (rw.head) LO.head(rid, x, y, w, rw.head);
           else if (rw.text != null) {
             const dx = rw.indent || 0;
             textLines(rw, tw - dx).forEach((ln2, k) => K.elide(k ? rid + '.' + k : rid, x + 3 + dx, y + TEXT_LH / 2 + k * TEXT_LH, w - 6 - dx, ln2, rw.col || 'ink', 'small'));
@@ -226,7 +254,7 @@ LO.form = (id, r, rows0, o = {}) => {
       }
       y += h + LO.GAP;
     });
-  }, Object.assign({ snap: LO.ROW + LO.GAP }, o));
+  }, Object.assign({ snap: LO.ROW + LO.GAP, page: true }, o));
 };
 
 // ======================================================================= the number pad
@@ -382,6 +410,8 @@ LO.list = (id, r, items, o = {}) => {
       const thumb=it.thumbnail?.();
       if (thumb) {
         G.image(thumb.canvas,tx,yy+3,32,20); tx+=36;
+      } else if (/** @type {any} */ (it).art) { // (a list of shapes or sounds shows each one's picture: docs/HIG.md 9)
+        G.well(tx,yy+3,30,RH-6); G.waveArt(/** @type {any} */ (it).art,tx+2,yy+5,26,RH-10,on?'white':'wellText'); tx+=34;
       } else if (it.icon && G.hasIcon(it.icon)) { G.icon(it.icon, tx, yy + 7, !ok ? 'g7' : on ? 'white' : 'ink', null, 12); tx += 15; }
       // (the name first: the hint has what the name leaves, whole, or cut where four letters of it still show; else none)
       const room = a.w - (tx - x) - 6, lab = (it.short && G.tw(it.label || '', 'small') > room ? it.short() || it.label : it.label) || '', free = room - Math.ceil(G.tw(lab, 'small')) - 6, hn = it.hint ? Math.ceil(G.tw(it.hint, 'small')) + 4 : 0;

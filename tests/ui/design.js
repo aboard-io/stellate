@@ -1154,7 +1154,7 @@ module.exports = (H, assert) => {
     U.design.g = null; U.design.gq = '';
     try {
       C.exec('view.lores', { on: 1 }); H.frames(2); C.exec('lo.tab', { tab: 'more' }); C.exec('lo.card', { card: 'genre' }); H.frames(2);
-      assert(U.lo.card === 'genre' && H.texts.some(x => x.s === 'NONE OPEN'), 'the card, nothing open'); lo('nothing open');
+      assert(U.lo.card === 'genre' && !H.texts.some(x => x.s === 'NONE OPEN') && H.hit('lo.gn.q'), 'the card, nothing open: the search, and no caption saying so'); lo('nothing open');
       C.exec('design.genre.search', { value: 'DEEP HOUSE' }); H.frames(2);
       const b = find(r => r.cmd === 'design.genre.open' && r.args && r.args.name === 'DEEP HOUSE'); assert(b, 'DEEP HOUSE found'); tap(b);
       assert(g() && g().parent === 'DEEP HOUSE', 'opened as yours');

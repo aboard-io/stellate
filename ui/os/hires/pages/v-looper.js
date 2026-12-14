@@ -33,44 +33,44 @@ function draw(r) {
   const cycle=A.playing() && A.loopCycle();
   if (cycle) K.loopCount(b.hx,r.y+13,b.hw,cycle);
   if (loss) return studio(b);
-  const x0 = b.x + 8, w0 = b.w - 16;
-  let y = b.y + 6;
-  // ---- the input
-  const inp = (M.audioRec && M.audioRec.input) || 0;
-  K.label('lp.inL', x0, y + 6, 40, 'INPUT', 'g5', 'small');
-  K.meter(x0 + 44, y + 3, Math.min(240, w0 - 44), 6, inp, {});
-  K.region(x0 + 44, y, Math.min(240, w0 - 44), 12, { id: 'lp.in', tip: 'The input level: the microphone or the host\'s input' });
-  y += 20;
-  // ---- the loops, a row each
-  const RH = 18, cs = K.cols(x0, w0, [24, '2.2fr', '3fr'].concat(ACTS.map(() => 22)), 4);
-  const fs = K.cols(x0 + 28, w0 - 28, ['1fr', '1fr', '2fr', '1fr'], 6);
+  // (docs/HIG.md 1, 6) THE INPUT: its level and MONITOR; what is set once a studio (the bar KEEP lands on, the trim, the
+  // pedal's CC) under its MORE, the fold 'looper', which also brings each loop's rarer buttons and its FADE
+  const x0 = b.x + 6, w0 = b.w - 12, more = K.isMore('looper'), RH = K.H;
+  let y = b.y;
+  const inp = (M.audioRec && M.audioRec.input) || 0, ih = 18 + 12 + (more ? 2 : 1) * K.ROW;
+  const ip = K.panel(x0, y, w0, ih, 'THE INPUT', { own: 'select', icon: 'loop', right: 64 });
+  K.more('looper', x0 + w0 - 58, y + 2, 54, { tip: 'KEEP\'s bar, the trim, the pedal; each loop\'s HALF, DOUBLE, REVERSE and FADE' });
+  const ic = K.cols(ip.x, ip.w, ['1fr', 90], 6);
+  K.meter(ic[0][0], ip.y + 5, ic[0][1], 8, inp, {});
+  K.region(ic[0][0], ip.y, ic[0][1], RH, { id: 'lp.in', tip: 'The input level: the microphone or the host\'s input' });
+  K.button('lp.mon', ic[1][0], ip.y, ic[1][1], RH, { cmd: 'loop.monitor', label: 'MONITOR', font: 'small', col: 'amber' });
+  if (more) { const sc = K.cols(ip.x, ip.w, ['1fr', '1fr', '1fr', 90], 6), sy = ip.y + K.ROW;
+    K.field('lp.bar', sc[0][0], sy, sc[0][1], RH, Object.assign(C.bind('loop.bar'), { label: 'KEEP AT' }));
+    K.field('lp.trim', sc[1][0], sy, sc[1][1], RH, Object.assign(C.bind('loop.trim'), { label: 'TRIM', fmt: (/** @type {number} */ v) => (v > 0 ? '+' : '') + v + ' MS' }));
+    K.field('lp.cc', sc[2][0], sy, sc[2][1], RH, Object.assign(C.bind('loop.cc'), { label: 'CC', fmt: (/** @type {number} */ v) => (v < 0 ? 'OFF' : String(v)) }));
+    K.button('lp.learn', sc[3][0], sy, sc[3][1], RH, { cmd: 'loop.learn', font: 'small', col: 'amber', icon: null }); }
+  y += ih + 8;
+  // a loop a panel: its title says which and how it stands (a click picks it for the footswitch); where it plays, its
+  // length and its buttons in a row; under them its level (a bar), what it plays through, and KEEP
+  const acts = more ? ACTS : ACTS.filter(id => !/half|double|reverse/.test(id)), PH = 18 + 12 + 2 * K.ROW;
   for (let k = 0; k < 4; ++k) {
-    const l = A.loopOf(k), a = { k }, ry = y + k * (RH * 2 + 14), sel = (lp.sel | 0) === k;
-    K.button('lp.k' + k, cs[0][0], ry, cs[0][1], RH * 2 + 4, { cmd: 'loop.pick', args: a });
-    K.elide('lp.st' + k, cs[1][0], ry + RH / 2, cs[1][1], A.loopWord(l) + (l.steps ? ' · ' + A.loopLen(l) : ''), COL[l.state] || 'ink', 'small');
-    // where it plays: a bar along its length
-    const px = cs[2][0], pw = cs[2][1]-98;
-    duration('lp.length'+k,px+pw+4,ry,94,RH,k);
-    G.well(px, ry + 3, pw, RH - 6, 'well');
-    if (l.frames > 0) G.fill(px + 1, ry + 4, Math.max(1, (pw - 2) * Math.max(0, Math.min(1, A.loopProgress(k)))), RH - 8, COL[l.state] || 'select');
-    K.region(px, ry, pw, RH, { id: 'lp.pos' + k, tip: l.frames > 0 ? 'Where loop ' + (k + 1) + ' plays' : 'Loop ' + (k + 1) + ' is empty' });
-    ACTS.forEach((id, i) => K.button('lp.' + id.slice(5) + k, cs[3 + i][0], ry, cs[3 + i][1], RH, { cmd: id, args: a, label: '', col: id === 'loop.reverse' ? 'select' : undefined }));
-    const fy = ry + RH + 4;
-    K.field('lp.lv' + k, fs[0][0], fy, fs[0][1], RH, Object.assign(C.bind('loop.level', a), { label: 'LEVEL', fmt: (/** @type {number} */ v) => v + '%' }));
-    K.field('lp.fd' + k, fs[1][0], fy, fs[1][1], RH, Object.assign(C.bind('loop.fade', a), { label: 'FADE', fmt: (/** @type {number} */ v) => v + '%' }));
-    if (M.song.loss?.[k]?.on) K.button('lp.route'+k,fs[2][0],fy,fs[2][1],RH,{cmd:'loss.view',label:'TRACKS TO MASTER',font:'small'});
-    else K.pick('lp.tr' + k, fs[2][0], fy, fs[2][1], RH, Object.assign(C.bind('loop.track', a), { label: 'THROUGH', menuW: 150 }));
-    K.button('lp.keep' + k, fs[3][0], fy, fs[3][1], RH, { cmd: 'loop.keep', args: a, font: 'small' });
-    if (sel) G.fill(x0 - 6, ry, 3, RH * 2 + 4, 'select');
+    const l = A.loopOf(k), a = { k }, py = y + k * (PH + 8), sel = (lp.sel | 0) === k;
+    const p = K.panel(x0, py, w0, PH, 'LOOP ' + (k + 1) + ' · ' + A.loopWord(l) + (l.steps ? ' · ' + A.loopLen(l) : ''), { own: sel ? 'amber' : 'select', icon: 'loop' });
+    K.region(x0, py, w0, 18, { id: 'lp.k' + k, cursor: 'finger', cmd: 'loop.pick', args: a, tip: C.tipOf('loop.pick', a), click: () => C.exec('loop.pick', a) });
+    const cs = K.cols(p.x, p.w, ['1fr', 94].concat(acts.map(() => 22)), 4), px = cs[0][0], pw = cs[0][1];
+    G.well(px, p.y + 3, pw, RH - 6, 'well');
+    if (l.frames > 0) G.fill(px + 1, p.y + 4, Math.max(1, (pw - 2) * Math.max(0, Math.min(1, A.loopProgress(k)))), RH - 8, COL[l.state] || 'select');
+    K.region(px, p.y, pw, RH, { id: 'lp.pos' + k, tip: l.frames > 0 ? 'Where loop ' + (k + 1) + ' plays' : 'Loop ' + (k + 1) + ' is empty' });
+    duration('lp.length' + k, cs[1][0], p.y, cs[1][1], RH, k);
+    acts.forEach((id, i) => K.button('lp.' + id.slice(5) + k, cs[2 + i][0], p.y, cs[2 + i][1], RH, { cmd: id, args: a, label: '', col: id === 'loop.reverse' ? 'select' : undefined }));
+    const fy = p.y + K.ROW, fs = K.cols(p.x, p.w, more ? ['2fr', '1fr', '2fr', 90] : ['2fr', '2fr', 90], 6), n = fs.length;
+    K.slider('lp.lv' + k, fs[0][0], fy, fs[0][1], RH, Object.assign(C.bind('loop.level', a), { label: 'LEVEL', lw: 44, vw: 40, fmt: (/** @type {number} */ v) => v + '%' }));
+    if (more) K.field('lp.fd' + k, fs[1][0], fy, fs[1][1], RH, Object.assign(C.bind('loop.fade', a), { label: 'FADE', fmt: (/** @type {number} */ v) => v + '%' }));
+    if (M.song.loss?.[k]?.on) K.button('lp.route' + k, fs[n - 2][0], fy, fs[n - 2][1], RH, { cmd: 'loss.view', label: 'TRACKS TO MASTER', font: 'small' });
+    else K.pick('lp.tr' + k, fs[n - 2][0], fy, fs[n - 2][1], RH, Object.assign(C.bind('loop.track', a), { label: 'THROUGH', menuW: 150 }));
+    K.button('lp.keep' + k, fs[n - 1][0], fy, fs[n - 1][1], RH, { cmd: 'loop.keep', args: a, font: 'small' });
   }
-  y += 4 * (RH * 2 + 14) + 4;
-  // what is set once: where a kept loop lands, the monitor, the trim, the footswitch's controller
-  const f = K.flow(x0, y, 8);
-  K.field('lp.bar', f.take(120), y, 120, RH, Object.assign(C.bind('loop.bar'), { label: 'KEEP AT' }));
-  K.button('lp.mon', f.take(80), y, 80, RH, { cmd: 'loop.monitor', label:'MONITOR', font: 'small', col: 'amber' });
-  K.field('lp.trim', f.take(110), y, 110, RH, Object.assign(C.bind('loop.trim'), { label: 'TRIM', fmt: (/** @type {number} */ v) => (v > 0 ? '+' : '') + v + ' MS' }));
-  K.field('lp.cc', f.take(66), y, 66, RH, Object.assign(C.bind('loop.cc'), { label: 'CC', fmt: (/** @type {number} */ v) => (v < 0 ? 'OFF' : String(v)) }));
-  K.button('lp.learn', f.take(66), y, 66, RH, { cmd: 'loop.learn', font: 'small', col: 'amber', icon: null });
+  K.owner(null);
 }
 // One column per loop. The row of a track is its four independent sends.
 /** @param {{x:number,y:number,w:number,h:number}} b */

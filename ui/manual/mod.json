@@ -27,6 +27,12 @@
       "cmds": ["lfo.step", "lfo.steps", "lfo.glide"]
     },
     {
+      "name": "CUBE",
+      "where": "an LFO panel whose SHAPE is CUBE",
+      "text": "CUBE reads the LFO's shape from a set of waves. SET chooses the set; LFO SHAPES holds nine plain ones, sine to expo rise. SHAPE moves between the set's frames, and the picture on the bar shows where it lands. A set with a second side adds Y. A route to LFO 1 SHAPE moves SHAPE as the LFO runs, so one LFO can bend another.",
+      "cmds": ["lfo.table", "lfo.pos", "lfo.posY"]
+    },
+    {
       "name": "MOD ENVELOPE",
       "where": "the panel at the top right",
       "text": "An envelope for modulation, set as an operator's is: drag the corners, or set A, D, S and R. It moves nothing until a route uses MOD ENV as its source.",

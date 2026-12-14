@@ -183,24 +183,23 @@ V.vowelSquare = (id, x, y, s, o = {}) => {
     move: (mx, my) => { if (!SQ.aim) C.exec('voice.square', at(mx, my), { merge: 'drag:' + /** @type {KitDrag} */ (K.drag).t0 }); } });
 };
 
- // (the track it was expanded on)
+// the vibrato under its point: a held note's pitch, swinging as fast and as wide as it is set
+/** @param {Operator} op @returns {(p: number) => number} */
+const vibArt = op => { const b = C.bind('voice.vibRate'), d = C.bind('voice.vib'), r = (b.get() - b.min) / ((b.max - b.min) || 1), a = (d.get() - d.min) / ((d.max - d.min) || 1); void op; return p => 0.5 + 0.45 * a * Math.sin(p * 2 * Math.PI * (2 + 8 * r)); };
 /** @param {Operator} op @param {number} k @param {number} x @param {number} y @param {number} w @param {number} h */
 V.voicePanel = (op, k, x, y, w, h) => {
   // (the words are NOTES's: what this track sings, and SAY IT)
   const words = V.W ? V.W.summary(V.tr()) : '';
   // (the word sung now lit in the line, where the line fits whole)
-  const line = words ? '“' + words + '”' : 'NO WORDS YET. TYPE THEM IN NOTES', wat = words && G.tw(line, 'ui') <= w - 304 ? V.wordAt(line, U.track) : -1;
+  const line = words ? '“' + words + '”' : 'NO WORDS YET. TYPE THEM IN NOTES', wat = words && G.tw(line, 'ui') <= w - 104 ? V.wordAt(line, U.track) : -1;
   if (wat >= 0) { const wl = String(M.speechNow.word).length, a = line.slice(0, wat), b = line.slice(wat, wat + wl), c = line.slice(wat + wl), ax = x + 4 + G.tw(a, 'ui'), bw = G.tw(b, 'ui');
     G.fill(ax - 2, y + 3, bw + 4, 14, 'amber');
     if (a.trim()) K.elide('vc.words', x + 4, y + 10, G.tw(a, 'ui') + 1, a, 'ink', 'ui');
     K.elide('vc.words.now', ax, y + 10, bw + 1, b, 'ink', 'ui');
     if (c.trim()) K.elide('vc.words.after', ax + bw, y + 10, G.tw(c, 'ui') + 1, c, 'ink', 'ui'); }
-  else K.elide('vc.words', x + 4, y + 10, w - 304, line, words ? 'ink' : 'g5', 'ui');
+  else K.elide('vc.words', x + 4, y + 10, w - 104, line, words ? 'ink' : 'g5', 'ui');
   K.button('vc.say', x + w - 90, y + 1, 90, 18, { cmd: 'voice.say' });
   const sy = y + 26, sh = h - 26;
-  // the singers' tuning, beside the words they sing (the panels below are full)
-  K.field('vc.coarse', x + w - 298, y + 1, 98, 18, Object.assign(C.bind('voice.coarse'), { label: 'COARSE', lw: 52 }));
-  K.field('vc.fine', x + w - 194, y + 1, 98, 18, Object.assign(C.bind('voice.fine'), { label: 'FINE', lw: 52 }));
   const w1 = Math.floor(w * 0.27), w3 = Math.min(Math.floor(w * 0.24), sh + 10), w2 = w - w1 - w3 - 16;
   const x1 = x, x2 = x1 + w1 + 8, x3 = x2 + w2 + 8;
   /** @param {string} id @param {string} cmd @param {number} cx @param {number} cy @param {number} cw @param {number} [lw] */
@@ -209,54 +208,65 @@ V.voicePanel = (op, k, x, y, w, h) => {
   const SHORT = { 'voice.type': v => ['BASS', 'TEN', 'ALTO', 'SOP', 'ROBOT', 'WHSP', 'CHILD', 'OLD M', 'OLD W', 'GLCTS', 'CHIP', 'DIVA', 'MONK'][v] || (D.VOICE_TYPES[v] || '').split(' ')[0].slice(0, 7), 'voice.glottis': v => GLOTTIS[v] || '', 'voice.engine': v => ['KLT', 'TUBE', 'FOF', 'CUBE'][v] || '', 'voice.harmony': v => (D.HARMONY[v] || '').slice(0, 4) };
   /** @param {string} id @param {string} cmd @param {number} cx @param {number} cy @param {number} cw @param {number} [lw] */
   const P = (id, cmd, cx, cy, cw, lw) => K.pick(id, cx, cy, cw, 18, Object.assign(C.bind(cmd), { label: /** @type {string | undefined} */ (C.bind(cmd).label), lw: lw || 70, short: SHORT[cmd] }));
-  // ---- THE CHOIR: the singers (each its engine), how they sing together
-  const cr = K.panel(x1, sy, w1, sh, 'THE CHOIR', { col: 'g3', icon: 'oVOICE' });
+  // (docs/HIG.md 9) What a choir or a singer is like is a shape: a point a value, dragged. The rest, set once a
+  // sound, is under each panel's MORE (the folds 'voice.choir' and 'voice.singer').
+  const tcol = G.TRACK[U.track % 8];
+  // a radar's axis: the command's bound value, its handle keeping the field's id. Its least sits a little out from the
+  // middle (the scale starts below it), so points at rest stand apart on their spokes and each can be taken
+  /** @param {string} id @param {string} cmd @param {string} label */
+  const ax = (id, cmd, label) => { const b = /** @type {any} */ (C.bind(cmd)); return Object.assign(b, { id, label, min: b.min - 0.15 * (b.max - b.min) }); };
+  /** rows of fields, as many as fit above `bot` @param {[string, string][][]} rows @param {number} fx @param {number} fy @param {number} fw @param {number} bot @param {number} lw */
+  const fields = (rows, fx, fy, fw, bot, lw) => rows.forEach((row, j) => { if (fy + j * 22 + 18 > bot) return; const cs = K.cols(fx, fw, row.map(() => '1fr'), 6); row.forEach(([id, cmd], i) => F(id, cmd, cs[i][0], fy + j * 22, cs[i][1], lw)); });
+  // ---- THE CHOIR: the singers (each its engine), what they sing, how they sing together
+  const cmore = K.isMore('voice.choir'), cr = K.panel(x1, sy, w1, sh, 'THE CHOIR', { own: tcol, icon: 'oVOICE', right: 64 });
+  K.more('voice.choir', x1 + w1 - 58, sy + 2, 54, { tip: 'The breath, the diction and the legato' });
   const n = op.choir || 1, eng = (/** @type {number} */ s) => { const e = (op.seng || [])[s]; return e != null && e >= 0 ? e : op.engine | 0; };
   const hs = Math.floor(cr.w / 4);
   for (let s = 0; s < 4; ++s) {
     const hx = cr.x + s * hs, hy = cr.y + 2, lit = s < n;
-    G.icon('pVoice', hx, hy, lit ? G.TRACK[U.track % 8] + 'd' : 'g9', null, 24);
+    G.icon('pVoice', hx, hy, lit ? tcol + 'd' : 'g9', null, 24);
     K.region(hx, hy, 24, 24, { id: 'vc.head' + s, cursor: 'finger', cmd: 'voice.singers', tip: (s + 1) + ' singer' + (s ? 's' : ''), click: () => C.exec('voice.singers', { value: s + 1 }) });
     if (lit) K.pick('vc.seng' + s, hx + 26, hy + 3, Math.min(34, hs - 30), 18, { cmd: 'voice.singerEngine', args: { s }, opts: ENG_SHORT, get: () => eng(s), set: v => C.exec('voice.singerEngine', { s, value: v }), tip: C.tipOf('voice.singerEngine', { s }), short: v => ENG_SHORT[v] });
   }
-  const fit = Math.max(1, Math.min(7, Math.floor((cr.h - 30 + 4) / 22))); // (a drum pad's card is shorter: the last rows go)
-  const g = K.grid(cr.x, cr.y + 30, cr.w, 22 * 7, 2, 7, 6), at = (/** @type {number} */ i, /** @type {number} */ j) => g(i, j);
-  const F0 = F, P0 = P, rowOf = (/** @type {number} */ cy) => Math.round((cy - (cr.y + 30)) / 22);
-  { const Fx = /** @type {(id: string, cmd: string, cx: number, cy: number, cw: number, lw?: number) => void} */ ((id, cmd, cx, cy, cw, lw) => { if (rowOf(cy) < fit) F0(id, cmd, cx, cy, cw, lw); }); const Px = /** @type {(id: string, cmd: string, cx: number, cy: number, cw: number, lw?: number) => void} */ ((id, cmd, cx, cy, cw, lw) => { if (rowOf(cy) < fit) P0(id, cmd, cx, cy, cw, lw); });
-  const F = Fx, P = Px;
-  F('vc.choir', 'voice.singers', at(0, 0).x, at(0, 0).y, at(0, 0).w, 58); P('vc.harm', 'voice.harmony', at(1, 0).x, at(1, 0).y, at(1, 0).w, 36);
-  P('vc.eng', 'voice.engine', at(0, 1).x, at(0, 1).y, at(0, 1).w, 48); F('vc.just', 'voice.just', at(1, 1).x, at(1, 1).y, at(1, 1).w, 58);
-  F('vc.scatter', 'voice.scatter', at(0, 2).x, at(0, 2).y, at(0, 2).w, 58); F('vc.spread', 'voice.spread', at(1, 2).x, at(1, 2).y, at(1, 2).w, 58);
-  F('vc.blend', 'voice.blend', at(0, 3).x, at(0, 3).y, at(0, 3).w, 58); F('vc.stage', 'voice.stage', at(1, 3).x, at(1, 3).y, at(1, 3).w, 58);
-  F('vc.inhale', 'voice.inhale', at(0, 4).x, at(0, 4).y, at(0, 4).w, 58); F('vc.shape', 'voice.shape', at(1, 4).x, at(1, 4).y, at(1, 4).w, 58);
-  F('vc.diction', 'voice.diction', at(0, 5).x, at(0, 5).y, at(0, 5).w, 58); F('vc.legato', 'voice.legato', at(1, 5).x, at(1, 5).y, at(1, 5).w, 58);
-  F('vc.cons', 'voice.cons', at(0, 6).x, at(0, 6).y, at(0, 6).w, 58); F('vc.breath', 'voice.breath', at(1, 6).x, at(1, 6).y, at(1, 6).w, 58); }
-  // ---- THE SINGER: the throat, the glottis, the pitch (three columns)
+  { const cb = cr.y + cr.h, c2 = K.cols(cr.x, cr.w, ['1fr', '1fr'], 6); let cy = cr.y + 30;
+    P('vc.harm', 'voice.harmony', c2[0][0], cy, c2[0][1], 36); P('vc.eng', 'voice.engine', c2[1][0], cy, c2[1][1], 48); cy += 22;
+    const rows = /** @type {[string, string][][]} */ ([[['vc.inhale', 'voice.inhale'], ['vc.shape', 'voice.shape']], [['vc.diction', 'voice.diction'], ['vc.legato', 'voice.legato']], [['vc.cons', 'voice.cons'], ['vc.breath', 'voice.breath']]]);
+    const rh = Math.min(150, cb - cy - (cmore ? rows.length * 22 : 0));
+    if (rh >= 70) { K.radar('vc.together', cr.x, cy, cr.w, rh, [ax('vc.just', 'voice.just', 'PURE'), ax('vc.scatter', 'voice.scatter', 'SCATTER'), ax('vc.spread', 'voice.spread', 'SPREAD'), ax('vc.blend', 'voice.blend', 'BLEND'), ax('vc.stage', 'voice.stage', 'STAGE')]); cy += rh + 2; }
+    else rows.unshift([['vc.just', 'voice.just'], ['vc.blend', 'voice.blend']], [['vc.scatter', 'voice.scatter'], ['vc.spread', 'voice.spread']], [['vc.stage', 'voice.stage']]); // (a short card, a drum pad's: no room for the shape, its numbers)
+    if (cmore || rh < 70) fields(rows, cr.x, cy, cr.w, cb, 58); }
+  // ---- THE SINGER: who sings, its tuning, its character as a shape, its vibrato as a point
   const own = !!U.voiceValues; // THE VOICE: the voice's own values in THE SINGER's place
   const wv = own ? x3 + w3 - x2 : w2; // (THE VOICE takes the square's room too: its values in four columns)
-  const srr = K.panel(x2, sy, wv, sh, own ? 'THE VOICE' : 'THE SINGER', { col: 'g3', icon: 'pVoice' });
-  K.button('vc.values', x2 + wv - 64, sy + 3, 60, 14, { cmd: 'voice.values', label: own ? 'SINGER' : 'VOICE', font: 'small', icon: null });
-  if (own) K.menuButton('vc.presets', x2 + wv - 134, sy + 3, 66, 14, { cmd: 'menu.voicePreset', label: 'VOICES', font: 'small', icon: 'star', menuW: 220, items: () => window.S88App.voiceItems() });
-  const rows = Math.max(1, Math.floor((srr.h - 2) / 22));
-  const sg = K.grid(srr.x, srr.y + 2, srr.w, 22 * rows, 3, rows, 6);
+  const smore = !own && K.isMore('voice.singer');
+  const srr = K.panel(x2, sy, wv, sh, own ? 'THE VOICE' : 'THE SINGER', { own: tcol, icon: 'pVoice', right: own ? 200 : 180 });
+  const seeVoice = (/** @type {boolean} */ want) => () => { if (!!U.voiceValues !== want) C.exec('voice.values'); };
+  K.tabs('vc.values', x2 + wv - 114, sy + 2, 110, 14, [{ id: 'vc.values0', cmd: 'voice.values', label: 'SINGER', icon: null, on: !own, click: seeVoice(false), tip: 'The singer: who it is and how it sings' }, { id: 'vc.values1', cmd: 'voice.values', label: 'VOICE', icon: null, on: own, click: seeVoice(true), tip: 'Every value of the voice it sings with' }], { font: 'small' });
+  if (own) K.menuButton('vc.presets', x2 + wv - 184, sy + 2, 66, 14, { cmd: 'menu.voicePreset', label: 'VOICES', font: 'small', icon: 'star', menuW: 220, items: () => window.S88App.voiceItems() });
+  else K.more('voice.singer', x2 + wv - 172, sy + 2, 54, { tip: 'The vowel, the vibrato\'s onset, the scoop, the whistle, the fry and the glottis' });
   if (own) { // every value of the voice it sings with (its own once one is changed; choosing a VOICE writes them), the square's room too
-    const vg = K.grid(srr.x, srr.y + 2, srr.w, 22 * rows, 4, rows, 6);
+    const rows = Math.max(1, Math.floor((srr.h - 2) / 22)), vg = K.grid(srr.x, srr.y + 2, srr.w, 22 * rows, 4, rows, 6);
     window.S88App.VOICE_FIELDS.forEach((key, i) => { const cl = vg(i % 4, Math.floor(i / 4)); if (Math.floor(i / 4) < rows) F('vc.v.' + key, 'voice.own.' + key, cl.x, cl.y, cl.w, 68); });
     return; }
-  const cells = [['P', 'vc.type', 'voice.type'], ['P', 'vc.glot', 'voice.glottis'], ['F', 'vc.len', 'voice.len'], ['F', 'vc.rd', 'voice.rd'], ['F', 'vc.effort', 'voice.effort'], ['F', 'vc.ring', 'voice.ring'],
-    ['F', 'vc.open', 'voice.open'], ['F', 'vc.tongue', 'voice.tongue'], ['F', 'vc.nasal', 'voice.nasal'], ['F', 'vc.growl', 'voice.growl'], ['F', 'vc.fry', 'voice.fry'], ['F', 'vc.vowel', 'voice.vowel'],
-    ['F', 'vc.vibRate', 'voice.vibRate'], ['F', 'vc.vibDelay', 'voice.vibDelay'], ['F', 'vc.vibReg', 'voice.vibReg'], ['F', 'vc.scoop', 'voice.scoop'], ['F', 'vc.overshoot', 'voice.overshoot'], ['F', 'vc.whistle', 'voice.whistle'],
-    ['F', 'vc.wharm', 'voice.wharm'], ['F', 'vc.vib', 'voice.vib'], ['F', 'vc.srate', 'voice.rate']]; // (the last two the patch's: its vibrato's depth, the words' speed)
-  if (own) cells.length = 0;
-  if (!own && (op.glottis | 0) === 1) cells.push(['W', 'vc.wave', 'voice.wave'], ['F', 'vc.wavePos', 'voice.wavePos']);
-  cells.forEach(([kind, id, cmd], i) => { const cl = sg(i % 3, Math.floor(i / 3)); if (Math.floor(i / 3) >= rows) return;
-    if (kind === 'F') F(id, cmd, cl.x, cl.y, cl.w, 68);
-    else if (kind === 'W') { const sets = D.tableSets(M.song); K.pick(id, cl.x, cl.y, cl.w, 18, { cmd, opts: sets.map(s => ({ label: s.name, icon: s.rom ? 'oTABLE' : 'pencil' })), short: v => ((sets[v] || {}).name || '').replace(/ CUBE$/, '').slice(0, 8), // (a card set's long name, shown short in the narrow cell; whole in the list)
-      get: () => Math.max(0, sets.findIndex(s => s.name === op.table)), set: v => C.exec(cmd, { value: v }), tip: C.tipOf(cmd) }); }
-    else P(id, cmd, cl.x, cl.y, cl.w, 54); });
+  { const sb = srr.y + srr.h, c3 = K.cols(srr.x, srr.w, ['1fr', '1fr', '1fr'], 6); let cy = srr.y + 2;
+    P('vc.type', 'voice.type', c3[0][0], cy, c3[0][1], 54); P('vc.glot', 'voice.glottis', c3[1][0], cy, c3[1][1], 54); F('vc.len', 'voice.len', c3[2][0], cy, c3[2][1], 68); cy += 22;
+    F('vc.coarse', 'voice.coarse', c3[0][0], cy, c3[0][1], 68); F('vc.fine', 'voice.fine', c3[1][0], cy, c3[1][1], 68);
+    if ((op.glottis | 0) !== 1) F('vc.srate', 'voice.rate', c3[2][0], cy, c3[2][1], 68); // (the words' speed; a TABLE glottis has its wave's place here, and the speed is under MORE)
+    cy += 22;
+    if ((op.glottis | 0) === 1) { const sets = D.tableSets(M.song), cl = { x: c3[0][0], y: cy, w: c3[0][1] + 6 + c3[1][1] }; // (a glottis that reads a table: which, and where in it)
+      K.pick('vc.wave', cl.x, cl.y, cl.w, 18, { cmd: 'voice.wave', label: 'WAVE', lw: 54, opts: sets.map(s => ({ label: s.name, icon: s.rom ? 'oTABLE' : 'pencil' })), get: () => Math.max(0, sets.findIndex(s => s.name === op.table)), set: v => C.exec('voice.wave', { value: v }), tip: C.tipOf('voice.wave') });
+      F('vc.wavePos', 'voice.wavePos', c3[2][0], cy, c3[2][1], 68); cy += 22; }
+    const rows = /** @type {[string, string][][]} */ ([[['vc.vowel', 'voice.vowel'], ['vc.vibDelay', 'voice.vibDelay'], ['vc.vibReg', 'voice.vibReg']], [['vc.scoop', 'voice.scoop'], ['vc.overshoot', 'voice.overshoot'], ['vc.whistle', 'voice.whistle']], [['vc.wharm', 'voice.wharm'], ['vc.fry', 'voice.fry'], ['vc.rd', 'voice.rd']].concat((op.glottis | 0) === 1 ? [['vc.srate', 'voice.rate']] : [])]);
+    const rh = Math.min(190, sb - cy - (smore ? rows.length * 22 : 0));
+    if (rh >= 76) { const sc = K.cols(srr.x, srr.w, ['3fr', '2fr'], 8);
+      K.radar('vc.character', sc[0][0], cy, sc[0][1], rh, [ax('vc.effort', 'voice.effort', 'EFFORT'), ax('vc.ring', 'voice.ring', 'RING'), ax('vc.open', 'voice.open', 'OPEN'), ax('vc.tongue', 'voice.tongue', 'TONGUE'), ax('vc.nasal', 'voice.nasal', 'NASAL'), ax('vc.growl', 'voice.growl', 'GROWL')]);
+      K.xy('vc.vibrato', sc[1][0], cy, sc[1][1], rh, Object.assign(C.bind('voice.vibRate'), { label: 'RATE' }), Object.assign(C.bind('voice.vib'), { label: 'DEPTH' }), { title: 'VIBRATO', ids: ['vc.vibRate', 'vc.vib'], curve: vibArt(op) });
+      cy += rh + 2; }
+    else rows.unshift([['vc.effort', 'voice.effort'], ['vc.ring', 'voice.ring'], ['vc.open', 'voice.open']], [['vc.tongue', 'voice.tongue'], ['vc.nasal', 'voice.nasal'], ['vc.growl', 'voice.growl']], [['vc.vib', 'voice.vib'], ['vc.vibRate', 'voice.vibRate']]);
+    if (smore || rh < 76) fields(rows, srr.x, cy, srr.w, sb, 68); }
   // ---- THE VOWEL SQUARE
   // (three tabs for its title: THROAT, CUBE, SQUARE; the one lit is what the panel shows)
-  const show = U.voiceThroat | 0, vr = K.panel(x3, sy, w3, sh, '', { col: 'g3', icon: 'pVoice' });
+  const show = U.voiceThroat | 0, vr = K.panel(x3, sy, w3, sh, '', { own: tcol, icon: 'pVoice' });
   const tabW = Math.min(w3 - 26, 168), wide = (tabW - 4) / 3 >= G.tw('SQUARE', 'small') + 6;
   K.tabs('vc.show', x3 + w3 - 4 - tabW, sy + 3, tabW, 14, [1, 2, 0].map(v => ({ id: 'vc.show' + v, cmd: 'voice.show', args: { v }, icon: null, label: wide ? ['SQUARE', 'THROAT', 'CUBE'][v] : ['SQ', 'THR', 'CUBE'][v] })), { font: 'small' });
   if (show === 1) { V.tractView('vc.tract', vr.x, vr.y + 2, vr.w, vr.h - 4); return; }

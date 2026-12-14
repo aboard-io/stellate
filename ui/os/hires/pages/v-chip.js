@@ -76,11 +76,13 @@ function draw(r) {
   K.elide('chip.name', c.hx, r.y + 13, c.hw, (c0.drum ? 'PAD ' + (U.pad + 1) + ' · ' : '') + (pt.name || 'INIT'), 'white', 'ui');
   // no chip yet: nothing but the button that adds one (STARTS, in the header, adds one ready made)
   if (!ch) { K.button('chip.add', c.x + 6, c.y, 200, 24, { cmd: 'chip.add', primary: true }); return; }
-  const BH = 132, by = c.y + c.h - BH, cols = K.cols(c.x + 6, c.w - 12, ['1fr', 300], 8);
-  macros(c0, ch, cols[0][0], c.y, cols[0][1], by - c.y - 8);
-  voices(c0, pt, ch, cols[1][0], c.y, cols[1][1], by - c.y - 8);
-  wave(c0, ch, cols[0][0], by, cols[0][1], BH);
-  buzzer(ch, cols[1][0], by, cols[1][1], BH);
+  // (docs/HIG.md 8) WAVE RAM and the BUZZER are there when a voice plays them: a WAVE channel, a BUZZ channel
+  const vs = /** @type {number[]} */ (ch.voice || []), hasWave = vs.includes(VOICES.indexOf('WAVE')), hasBuzz = vs.includes(VOICES.indexOf('BUZZ'));
+  const BH = hasWave || hasBuzz ? 132 : 0, by = c.y + c.h - BH, cols = K.cols(c.x + 6, c.w - 12, ['1fr', 300], 8), th = BH ? by - c.y - 8 : c.h - 6;
+  macros(c0, ch, cols[0][0], c.y, cols[0][1], th);
+  voices(c0, pt, ch, cols[1][0], c.y, cols[1][1], th);
+  if (hasWave) wave(c0, ch, cols[0][0], by, hasBuzz ? cols[0][1] : c.w - 12, BH);
+  if (hasBuzz) buzzer(ch, hasWave ? cols[1][0] : cols[0][0], by, hasWave ? cols[1][1] : c.w - 12, BH);
 }
 // the five macros: a tab each, the one in focus as bars, its length, loop, release and mode under them
 /** @param {CommandCtx} c0 @param {any} ch @param {number} x @param {number} y @param {number} w @param {number} h */
@@ -89,38 +91,44 @@ function macros(c0, ch, x, y, w, h) {
   const p = K.panel(x, y, w, h, 'MACROS · A TICK IS ' + tickMs(ch) + ' MS', { own: G.TRACK[U.track % 8], icon: 'stairs' });
   const tb = K.cols(p.x, p.w, ['1fr', '1fr', '1fr', '1fr', '1fr'], 3);
   MACS.forEach((/** @type {string} */ _, /** @type {number} */ q) => K.button('chip.m' + q, tb[q][0], p.y, tb[q][1], 18, { cmd: 'chip.mac', args: { mac: q }, label: MNAME[q] + ' ' + macOf(c0, q).v.length, font: 'small' }));
+  if (!m.v.length) { K.button('chip.more', p.x, p.y + 24, 200, 24, { cmd: 'chip.tick', args: { mac: k, d: 1 }, label: 'ADD A TICK', primary: true, tip: P.MTIP[k] }); return; } // (nothing to draw yet: the button that adds the first)
   const bh = p.h - 22 - 46;
   bars(ch, k, p.x, p.y + 22, p.w, bh, { id: 'chip.bars', tick });
   const ry = p.y + 26 + bh, g = K.cols(p.x, p.w, [30, 30, '1fr', '1fr', '1fr', 60], 4);
   K.button('chip.less', g[0][0], ry, g[0][1], 18, { cmd: 'chip.tick', args: { mac: k, d: -1 }, label: '', iconSize: 12 });
   K.button('chip.more', g[1][0], ry, g[1][1], 18, { cmd: 'chip.tick', args: { mac: k, d: 1 }, label: '', iconSize: 12 });
-  if (m.v.length) {
-    K.field('chip.loop', g[2][0], ry, g[2][1], 18, Object.assign(C.bind('chip.point', { mac: k, key: 'loop' }), { label: 'LOOP', lw: 34 }));
-    K.field('chip.rel', g[3][0], ry, g[3][1], 18, Object.assign(C.bind('chip.point', { mac: k, key: 'rel' }), { label: 'REL', lw: 30 }));
-    K.button('chip.clear', g[5][0], ry, g[5][1], 18, { cmd: 'chip.clear', args: { mac: k }, font: 'small' });
-  }
+  K.field('chip.loop', g[2][0], ry, g[2][1], 18, Object.assign(C.bind('chip.point', { mac: k, key: 'loop' }), { label: 'LOOP', lw: 34 }));
+  K.field('chip.rel', g[3][0], ry, g[3][1], 18, Object.assign(C.bind('chip.point', { mac: k, key: 'rel' }), { label: 'REL', lw: 30 }));
+  K.button('chip.clear', g[5][0], ry, g[5][1], 18, { cmd: 'chip.clear', args: { mac: k }, font: 'small' });
   if (k < 2) K.pick('chip.mode', g[4][0], ry, g[4][1], 18, /** @type {PickOpts} */ (Object.assign(C.bind('chip.mode', { mac: k }), { label: 'MODE', lw: 36, opts: MODES[k] })));
-  const tip = m.v.length ? MNAME[k] + ': ' + m.v.slice(0, 16).map((/** @type {number} */ q) => said(k, m.mode | 0, q)).join(' ') + (m.v.length > 16 ? ' ...' : '') : P.MTIP[k];
+  const tip = MNAME[k] + ': ' + m.v.slice(0, 16).map((/** @type {number} */ q) => said(k, m.mode | 0, q)).join(' ') + (m.v.length > 16 ? ' ...' : '');
   K.elide('chip.vals', p.x, ry + 30, p.w, tip, 'g4', 'small');
 }
 // each operator's chip voice; the clock, mix and tick rate; how far the clock puts A4 and C8 out
 /** @param {CommandCtx} c0 @param {Patch} pt @param {any} ch @param {number} x @param {number} y @param {number} w @param {number} h */
 function voices(c0, pt, ch, x, y, w, h) {
-  const p = K.panel(x, y, w, h, 'VOICES', { own: G.TRACK[U.track % 8], icon: 'pSound' });
+  const more = K.isMore('chip.clock'), p = K.panel(x, y, w, h, 'VOICES', { own: G.TRACK[U.track % 8], icon: 'pSound', right: 64 });
+  K.more('chip.clock', x + w - 58, y + 2, 54, { tip: 'The chip\'s clock, its tick rate, BLEP and the console bus' });
   for (let k = 0; k < 4; ++k) {
     const yy = p.y + k * 22, op = /** @type {Partial<Operator>} */ ((pt.ops || [])[k] || {});
     K.label('chip.op' + k, p.x, yy + 9, 20, OPN[k], (op.type || 'OFF') === 'OFF' ? 'g6' : 'ink', 'ui');
     K.pick('chip.v' + k, p.x + 22, yy, p.w - 22, 18, /** @type {PickOpts} */ (Object.assign(C.bind('chip.voice', { k }), { opts: VOICES })));
   }
-  const g = K.grid(p.x, p.y + 92, p.w, 22 * 4, 2, 4, 6);
-  K.pick('chip.clock', g(0, 0).x, g(0, 0).y, p.w, 18, /** @type {PickOpts} */ (Object.assign(C.bind('chip.value', { key: 'clock' }), { label: 'CLOCK', lw: 44, opts: CLOCKS })));
-  K.pick('chip.mix', g(0, 1).x, g(0, 1).y, g(0, 1).w, 18, /** @type {PickOpts} */ (Object.assign(C.bind('chip.value', { key: 'mix' }), { label: 'MIX', lw: 28, opts: MIXES })));
-  K.pick('chip.rate', g(1, 1).x, g(1, 1).y, g(1, 1).w, 18, /** @type {PickOpts} */ (Object.assign(C.bind('chip.value', { key: 'rate' }), { label: 'RATE', lw: 34, opts: RATES })));
-  K.field('chip.sync', g(0, 2).x, g(0, 2).y, g(0, 2).w, 18, Object.assign(C.bind('chip.value', { key: 'sync' }), { label: 'A 16TH', lw: 52, dim: (ch.rate | 0) !== 4 }));
-  const clk = ch.clock | 0, out = clk ? 'A4 ' + fmtC(centsOut(440, clk, 1)) + ' · C8 ' + fmtC(centsOut(4186.01, clk, 1)) : 'IN TUNE';
-  K.label('chip.tune', g(1, 2).x, g(1, 2).y + 9, g(1, 2).w, out, 'g4', 'small');
-  K.pick('chip.blep', g(0, 3).x, g(0, 3).y, g(0, 3).w, 18, /** @type {PickOpts} */ (Object.assign(C.bind('chip.value', { key: 'blep' }), { label: 'BLEP', lw: 34, opts: BLEPS })));
-  K.button('chip.bus', g(1, 3).x, g(1, 3).y, g(1, 3).w, 18, { cmd: 'chip.bus' });
+  /** @param {string} id @param {string} key @param {string} label @param {string[]} opts @param {number} yy */
+  const pick = (id, key, label, opts, yy) => K.pick(id, p.x, yy, p.w, 18, /** @type {PickOpts} */ (Object.assign(C.bind('chip.value', { key }), { label, lw: 44, opts })));
+  let yy = p.y + 92;
+  pick('chip.mix', 'mix', 'MIX', MIXES, yy); yy += 22;
+  if (!more) return;
+  // what is set once a song: the period register's clock (and how far it puts the notes out), the tick, BLEP, the bus
+  const clk = ch.clock | 0, c2 = clk ? K.cols(p.x, p.w, ['1fr', 110], 6) : [[p.x, p.w]];
+  K.pick('chip.clock', c2[0][0], yy, c2[0][1], 18, /** @type {PickOpts} */ (Object.assign(C.bind('chip.value', { key: 'clock' }), { label: 'CLOCK', lw: 44, opts: CLOCKS })));
+  if (clk) K.elide('chip.tune', c2[1][0], yy + 9, c2[1][1], 'A4 ' + fmtC(centsOut(440, clk, 1)) + ' · C8 ' + fmtC(centsOut(4186.01, clk, 1)), 'g4', 'small');
+  yy += 22;
+  pick('chip.rate', 'rate', 'RATE', RATES, yy); yy += 22;
+  if ((ch.rate | 0) === 4) { K.field('chip.sync', p.x, yy, p.w, 18, Object.assign(C.bind('chip.value', { key: 'sync' }), { label: 'A 16TH', lw: 52 })); yy += 22; } // (ticks counted in a sixteenth: only when the rate follows the tempo)
+  const g = K.cols(p.x, p.w, ['1fr', '1fr'], 6);
+  K.pick('chip.blep', g[0][0], yy, g[0][1], 18, /** @type {PickOpts} */ (Object.assign(C.bind('chip.value', { key: 'blep' }), { label: 'BLEP', lw: 34, opts: BLEPS })));
+  K.button('chip.bus', g[1][0], yy, g[1][1], 18, { cmd: 'chip.bus' });
 }
 const fmtC = (/** @type {number} */ q) => (q > 0 ? '+' : '') + q + 'C';
 // wave RAM: the waves (a tab each, + for another), the one picked drawn as 32 bars

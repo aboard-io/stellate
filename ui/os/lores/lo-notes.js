@@ -776,6 +776,7 @@ function notePanel(r) {
   LO.form('lo.n.panel.'+view.title,body,rows,{pair:false});
 }
 
+LO.PATHS = LO.PATHS || {}; LO.PATHS['drum.length'] = [['lo.view', { page: 'notes', v: 'pattern' }, { track: 'drum' }]]; // (a pad's own steps: PATTERN on a drum track)
 LO.add({ key: 'notes', name: 'NOTES', icon: 'pPattern', tab: 'notes', hi: 'notes', covers: ['lo.sheet', 'pattern.new', 'pattern.dup', 'pattern.clear', 'pattern.delete', 'pattern.queue', 'cell.newNotes', 'preset.load'],
   views: [{ key: 'grid', name: 'NOTES', covers: ['course.staff', 'course.read', 'lo.zoom', 'lo.scroll', 'lo.len', 'lo.page', 'lo.tool', 'sub.add', 'sub.pick', 'roll.sub', 'note.add', 'note.remove', 'note.edit', 'drum.hit', 'drum.accent', 'drum.accentStep', 'drum.velocity', 'drum.pad', 'pad.mute', 'pad.solo', 'keys.play', 'roll.draw', 'roll.select', 'sel.toggle', 'sel.set', 'sel.move'] },
     { key: 'panel', name: 'TOOLS', tip: 'Try a tool on the selected notes or the whole pattern', covers: ['spl.panel','spl.tool','spl.control','spl.field','spl.action','spl.scope','spl.compare','spl.update'] },
@@ -785,7 +786,7 @@ LO.add({ key: 'notes', name: 'NOTES', icon: 'pPattern', tab: 'notes', hi: 'notes
     { key: 'subs', name: 'SUBS', covers: ['spl.recall','sub.*', 'roll.sub', 'lo.tool'] },
     { key: 'lanes', name: 'LANES', covers: ['lane.*'] },
     { key: 'mangles', name: 'MANGLES', covers: ['mangle.*'] },
-    { key: 'pattern', name: 'PATTERN', covers: ['pattern.*', 'track.div', 'track.human', 'track.groove', 'groove.save', 'library.open', 'library.keep', 'notes.transpose', 'track.snap', 'roll.fold', 'roll.chord'] },
+    { key: 'pattern', name: 'PATTERN', covers: ['pattern.*', 'drum.length', 'track.div', 'track.human', 'track.groove', 'groove.save', 'library.open', 'library.keep', 'notes.transpose', 'track.snap', 'roll.fold', 'roll.chord'] },
     { key: 'track', name: 'TRACK', covers: ['track.rename', 'track.dup', 'track.remove', 'track.move', 'track.select', 'track.add', 'track.addPreset', 'track.follow', 'follow.adopt', 'drum.sound', 'lo.track'] }],
   draw(r) { const v = LO.viewOf('notes'); if (v === 'panel') notePanel(r); else if (v === 'steps') steps(r); else if (v === 'subs') subs(r); else if (v === 'edit') edit(r); else if (v === 'words') roll(r, true); else if (v === 'lanes') lanes(r); else if (v === 'mangles') mangles(r); else if (v === 'pattern') pattern(r); else if (v === 'track') track(r); else if (V.drum()) drums(sectionGrid(r)); else roll(sectionGrid(r)); } });
 })();

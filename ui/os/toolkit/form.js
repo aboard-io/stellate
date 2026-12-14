@@ -25,8 +25,8 @@ K.source = (id, x, y, w, h, o) => {
   K.elide(id + '.l', x + 3 + aw, y + h / 2, w - 6 - aw, o.label, 'ink', 'small');
   if (far) { const m = K.mouse, ok = !!K.dropDest; G.line(x + w / 2, y + h / 2, m.x, m.y, ok ? 'plus' : 'white', 2); G.fill(m.x - 3, m.y - 3, 7, 7, 'black'); G.fill(m.x - 2, m.y - 2, 5, 5, ok ? 'plus' : 'white'); }
   K.region(x, y, w, h, { id, cursor: 'hand', cmds: o.cmds, tip: o.tip,
-    move: (/** @type {number} */ mx, /** @type {number} */ my) => { const t = K.find(mx, my); K.dropDest = t && t.id !== id && t.dest ? t.dest : null; },
-    up: (/** @type {number} */ mx, /** @type {number} */ my, /** @type {any} */ dd) => { const t = K.find(mx, my), dest = t && t.id !== id ? t.dest : null; K.dropDest = null; if (dd && dd.moved) { if (dest) o.drop(dest); } else if (o.click) o.click(); } });
+    move: (/** @type {number} */ mx, /** @type {number} */ my) => { const t = K.find(mx, my); K.dropDest = o.drop && t && t.id !== id && t.dest ? t.dest : null; },
+    up: (/** @type {number} */ mx, /** @type {number} */ my, /** @type {any} */ dd) => { const t = K.find(mx, my), dest = t && t.id !== id ? t.dest : null; K.dropDest = null; if (dd && dd.moved) { if (dest && o.drop) o.drop(dest); } else if (o.click) o.click(); } });
 };
 
 // ======================================================================= the fold

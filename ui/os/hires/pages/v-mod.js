@@ -15,7 +15,9 @@ function draw(r) {
   const pt = V.patch();
   const c = /** @type {any} */ (V.header(r, 'MOD', 'pMod', { col: G.tc(U.track, 'd'), actions: [{ id: 'md.init', cmd: 'mod.init', w: 90 }] }));
   K.elide('md.p', c.hx, r.y + 13, Math.min(300, c.hw), pt.name + (V.drum() ? ' · PAD ' + (U.pad + 1) : ''), 'white');
-  const n = NL(), cs = K.cols(c.x + 6, c.w - 12, Array(n).fill('1fr').concat(['1.15fr']), 6), ph = 190;
+  // a CUBE LFO has two rows more (its set, SHAPE), three where its set has a second side: the panels grow by the most
+  const more = Math.max(0, ...(pt.lfo || []).slice(0, NL()).map((_, k) => (C.can('lfo.pos', { k }) ? 2 : 0) + (C.can('lfo.posY', { k }) ? 1 : 0)));
+  const n = NL(), cs = K.cols(c.x + 6, c.w - 12, Array(n).fill('1fr').concat(['1.15fr']), 6), ph = 190 + more * 20;
   for (let k = 0; k < n; ++k) lfo(pt, k, cs[k][0], c.y, cs[k][1], ph);
   const er = K.panel(cs[n][0], c.y, cs[n][1], ph, 'MOD ENVELOPE', { icon: 'pMod', own: 't3' });
   V.envBox(pt.menv, 'md.env', er.x, er.y, er.w, er.h - 4, 't3', 'menv');
@@ -32,6 +34,11 @@ function lfo(pt, k, x, y, w, h) {
   else V.lfoPic(L, r.x, r.y, r.w, gh, used ? 't3' : 'g6', 'md.lfo' + k + '.g', 'Two cycles of LFO ' + (k + 1));
   const rh = 20; let yy = r.y + gh + 5;
   K.pick('md.l' + k + '.shape', r.x, yy, r.w, 18, /** @type {PickOpts} */ (Object.assign(C.bind('lfo.shape', A, { lw: 42 }), { cols: 2, short: (/** @type {number} */ v) => (M.LFO_SHAPES[v] || '').replace('SMOOTH RANDOM', 'SMOOTH RND') }))); yy += rh;
+  if ((L.shape | 0) === 13) { // CUBE: the set it reads, and where it stands in it (a bar with its picture, moving: docs/HIG.md 9)
+    K.pick('md.l' + k + '.table', r.x, yy, r.w, 18, /** @type {PickOpts} */ (Object.assign(C.bind('lfo.table', A, { lw: 42 }), { cols: 3, menuW: 420 }))); yy += rh;
+    K.control('md.l' + k + '.pos', r.x, yy, r.w, 18, 'lfo.pos', A, { lw: 42, vw: 28 }); yy += rh;
+    if (C.can('lfo.posY', A)) { K.control('md.l' + k + '.posY', r.x, yy, r.w, 18, 'lfo.posY', A, { lw: 42, vw: 28 }); yy += rh; }
+  }
   K.pick('md.l' + k + '.sync', r.x, yy, r.w, 18, /** @type {PickOpts} */ (Object.assign(C.bind('lfo.sync', A, { lw: 42 }), { cols: 3, menuW: 210 }))); yy += rh;
   if (!divOf(L)) K.slider('md.l' + k + '.rate', r.x, yy, r.w, 18, /** @type {SliderOpts} */ (C.bind('lfo.rate', A, { lw: 42, vw: 28 })));
   else K.label('md.l' + k + '.rl', r.x + 4, yy + 9, r.w - 8, 'RATE: ' + D.LFO_DIVS[divOf(L)], 'g4', 'small');
