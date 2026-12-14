@@ -236,6 +236,8 @@ interface RouteDest { id: string; t?: number }
 interface CardAct { id: string; label: string; cmd: string; args?: CommandArgs; tip?: string; act?: () => void }
 /** what a region is given (K.region): its id, its tooltip, its command and what it does with the pointer */
 interface RegionOpts {
+  /** a cube's region that takes a dropped path (K.paths): which operator's */
+  lay?: { k: number } | null;
   paintView?:PaintView;
   videoRuler?:{first:number;unit:number};
   trimEdge?:{ch:number;start:number;unit:number};
@@ -718,6 +720,10 @@ interface S88KitApi {
   own: Colour | null; owner(col: Colour | null | undefined): void;
   /** the cube (toolkit/cube.js, docs/HIG.md 1): a place in three axes, its paths, seen five ways */
   cube: CubeKit;
+  /** a cube's strip (what is there, the view's button, WANDER, RETRACE, REC): one a page, over all its views of one cube */
+  cubeBar(id: string, x: number, y: number, w: number, o: CubeDesc): void;
+  /** the song's PATHS library as a list (ui/os/toolkit/paths.js): each path a ribbon to drag onto a cube */
+  paths(id: string, x: number, y: number, w: number, h: number, o?: PathsOpts): void;
   /** the person asks for less motion: every moving picture stands still */
   still: boolean;
   /** what takes the keys: the id of what was pressed last (a region's focus), and each one's keys, set as it draws */
@@ -730,7 +736,7 @@ interface S88KitApi {
   tiny(x: number, y: number, w: number, h: number, fn: (p: number, t: number) => number, col?: Colour): void;
   form(id: string, r: Rect, rows: (FormCell | FormCell[])[], o?: FormOpts): number; formHeight(rows: (FormCell | FormCell[])[], o?: FormOpts): number;
   /** a chip dragged onto a control that can be moved (HIG 10) */
-  source(id: string, x: number, y: number, w: number, h: number, o: { label: string, art?: (p: number) => number, pic?: (x: number, y: number, w: number, h: number) => void, picW?: number, on?: boolean, col?: Colour, tip?: string, cmds?: string[], drop: (dest: any) => void, click?: () => void }): void; dropDest: any;
+  source(id: string, x: number, y: number, w: number, h: number, o: { label: string, art?: (p: number) => number, pic?: (x: number, y: number, w: number, h: number) => void, picW?: number, on?: boolean, col?: Colour, tip?: string, cmds?: string[], drop: (dest: any) => void, click?: () => void, lays?: boolean }): void; dropDest: any;
   more(id: string, x: number, y: number, w: number, o?: { label?: string, less?: string, tip?: string, face?: Colour }): boolean; isMore(id: string): boolean;
   /** a named control's name width: the widest among those at the same left edge (docs/HIG.md 2, tabular) */
   labelW(x: number, w: number, label: string, lw?: number): number;
@@ -875,6 +881,8 @@ interface CubeDesc {
   marks?: { name: string, at: number[], drop?: { cmd: string, args?: CommandArgs, tip?: string, to(p: number[]): void } }[];
   /** the moves from the selected place (FRAMES): an arrow to where each lands, a button there that runs it */
   moves?: { label: string, to: number[], cmd: string, args?: CommandArgs, tip?: string }[];
+  /** a dropped path (K.paths) is laid on this operator's cube */
+  lay?: { k: number } | null;
   /** the picture alone: no strip (its words, its buttons) over it */
   bare?: boolean;
   /** in FRAMES, a name under each depth's block (MAJOR, MINOR) */
@@ -892,15 +900,28 @@ interface CubeDesc {
   title?: string;
   /** the strip says only this (a view's name, where another cube beside it says what is at the point) */
   name?: string;
-  /** the two commands every cube gets: a slow walk of its own, and a path of where it has been */
+  /** the path tools every cube gets: a slow walk of its own; a path recorded (RETRACE: where it has been; REC or Cmd and a
+   * drag of the point: the gesture), the command given places: [{x, y, z, time | t}] */
   wander?: { cmd: string, args?: CommandArgs } | null;
-  retrace?: { cmd: string, args?: CommandArgs, key?: string } | null;
+  record?: { cmd: string, args?: CommandArgs } | null;
+  /** a press held still on the point plays it: the command, run with on: true, then on: false when let go */
+  audition?: { cmd: string, args?: CommandArgs } | null;
+  /** false: no strip of its own (the page draws one, K.cubeBar, for all its views of the cube) */
+  bar?: boolean;
+  /** the key REC is armed under (cube.rec): a page's bar and its cubes share one */
+  recKey?: string;
+  /** K.cubeBar: the cube (or cubes) whose point, trail and hover it speaks for; viewButton: false, no view's button */
+  of?: string | string[];
+  viewButton?: boolean;
   /** a button to show it larger (or smaller again) */
   expand?: { cmd: string, args?: CommandArgs, label: string } | null;
   still?: boolean;
 }
 /** a cube's own state between frames; drawn: where the point was drawn last, on the view's main space (x, y) */
-interface CubeState { at: number[]; trail: { at: number[], t: number }[]; key: string; view: CubeViewName; phase: number; sel: number; hover: number[] | null; drawn?: number[] | null }
+interface CubeState { at: number[]; trail: { at: number[], t: number }[]; key: string; view: CubeViewName; phase: number; sel: number; hover: number[] | null; drawn?: number[] | null;
+  /** the place under the pointer last frame; a press on the point (held: playing); a drag being recorded; a turn's last move and its coast; the fields read */
+  seen?: number[] | null; press?: { t0: number, on: boolean } | null; rec?: { t0: number, g: { x: number, y: number, z: number, t: number }[] } | null;
+  spin?: { v: number[], t: number }; coast?: { v: number[], t: number } | null; fields?: Record<string, { t: number, v: { v: number, col: Colour | null }[] }> }
 interface CubeKit {
   (id: string, x: number, y: number, w: number, h: number, o: CubeDesc): void;
   VIEWS: CubeViewName[];
@@ -918,3 +939,7 @@ interface CubeKit {
   /** where a cube's point has been (its trail), as places to walk again: at most sixteen, the time between each */
   retrace(id: string): CubePlace[];
 }
+
+/** K.paths: where a path dropped goes (o.drop(i, dest) for a control; a cube oscillator's region: its PATH), the paths
+ * of the sound beside the library's, and the panel's colour */
+interface PathsOpts { drop?: (i: number, dest: any) => void; col?: Colour; tools?: boolean; sound?: boolean; dropSound?: (n: number, dest: any) => void }

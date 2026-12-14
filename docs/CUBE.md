@@ -1070,3 +1070,66 @@ cube (`tb.cube`, view 2), which the CUBE view replaced; its `cube()` in v-table.
 in NOTES opens its own `K.panel` and captures controls drawn after it, so a page drawing beside it must draw first or
 stop the panel (`K.panels.push({stop:true})`). The SLICES view draws no waves, so a wave cube's first sight there is
 three empty squares and a point.
+
+## What is built for part two: the cube as an interactive, and paths in the song (2026-12-14)
+
+**The song's PATHS library: copy with sync.** `song.paths` (schema S.libPath, at most 32) holds named, coloured paths:
+places, loop, release, and a clock (BARS 0..64, RATIO 1/8..8, FREE). A sound does not point into the library; LAY
+copies a library path into the sound's `patch.paths`, marked `lib` (its name), `scale` (the factor its times were laid
+at) and `free`. Why a copy and not a reference: the engine, every saved sound, a sound sent to another song, every
+`path.*` command and the MOD sources `PATH n X/Y/Z` already speak of the sound's own paths, and keep working; a sound
+taken out of the song still plays. The cost, paid in one place (ui/os/app/path.js, `synced`): any `path.*` edit of a
+copy writes back to the library (times divided by its scale) and lays every other copy again, in the same undo step;
+an edit of the library (rename, clock, FREE) lays every copy again; deleting a library path leaves the copies as the
+sounds' own (`lib` emptied). KEEP (`paths.keep`) puts a sound's own path into the library.
+
+**The clock.** BARS 0 keeps the times as drawn; otherwise one round (the legs, and the way home when it loops) takes
+BARS × 4 × 60000 / BPM ms. RATIO divides the times. Both are applied as the copy is laid (`scale`). FREE is the engine's:
+`Path.free` (Model.h); in `Engine::start` (Synth.cpp) a new note of the track takes its path state from the voice that
+played the track's last note (`TrackRt.pathVoice`) instead of starting from the first place. Tested in
+tests/cube.test.mjs (a second note four steps in: FREE goes on from where the first left it, RESET starts again).
+
+**Deriving.** `A.pathMath` (path.js) is the one place for the maths: mirror (axes), reverse (the legs kept in their
+order of travel), slide (clamped, or wrapped by the cube), stretch (times × k, or to bars), delay (a held copy of the
+first place), quantise (to an n-corner lattice), and `thin` (a gesture to at most 15 places, keeping the turning points).
+`paths.derive {i, how}` makes a new library path, named after the old one. SPL has its own copies (below), because a
+script's paths are values with names, not numbers.
+
+**Played paths.** With REC armed on the cube's strip (`cube.rec`), or Cmd/Ctrl held, a drag of the point is recorded;
+let go, `paths.record` makes a library path `TAKE n` of what the hand did (thinned, its times kept, looping) and lays
+it on the operator in the same undo step as the drag. REC disarms after one take. RETRACE is the same command fed the
+trail of where the point has been (`cube.retrace` is gone). WANDER now makes (or re-rolls) a library path too.
+
+**K.cube, the feel.** WIRE: edges drawn far to near (far ones faint, near ones heavier), the lattice dots by depth,
+numbered ticks along the three origin edges when there is room, the axis names past each end (left out when an axis is
+seen end on). A drag of empty space turns it freely in yaw and pitch (pitch wraps; no stop), edits nothing, and is
+remembered per cube (`cube.view`); let go, it coasts to a stop (none under `K.still`); a double-click squares it on.
+Cursors: rotate on empty WIRE, a cross in a pad, a pencil when REC is armed, a hand on the point. SLICES: a faint field
+under each pad of what is read there (a wave's brightness, a chord's shade), the axis names whole, a larger point.
+Hover names what is under the pointer on the strip (`HERE …`); a press held still for 350 ms plays it (`sound.audition`)
+until let go. The wheel zooms WIRE or steps the third axis; arrows move the point, with Shift the third axis.
+
+**One strip a page (HIG 13 "Sizes").** `K.cubeBar(id, x, y, w, o)` draws the strip alone (its read, WANDER, RETRACE,
+REC, EXPAND, the view button), and `K.cube(..., {bar: false})` a cube without one. The CUBE page draws one strip over
+its four views (`tb.k`), no view buttons, no position bars beside the cube (the cube is the point), and the PATHS panel
+in the right column.
+
+**K.paths(id, x, y, w, h, o).** The library as ribbons: NEW, a chip per path in its colour (drag onto a cube to lay it:
+the drop target is the cube's `lay {k}`, so K.source learned `lays`; a click selects), the sound's own paths after
+them (a click keeps one; a drag routes it), and for the chosen path: its name, FREE, BARS and RATIO (when wide), MAKE
+(the derive menu), DUP and DEL. On CUBE (beside the cube) and MOD (a drop there lays it and routes it in one step).
+
+**SPL** (cube-paths.spl): `delay_path(p, t)`, `then(a, b)`, `along(c, p)` (a path's names as C's numbers), `record(g)`
+(a gesture as places and ms), `wander(place, n)`, `follow_path(p, offset)` (late by a time, slid by a move, or both),
+`answer_path(p)` (back, the other way up), `save_path(name, p)` (via `paths.save`) and `path_named(name)` (reads
+`song.paths`). `follow` and `answer` carry `_path` because `answer` is a course's word (course.spl) and `follow` reads
+as a verb on a cube. Tests: `spl-cube: a path is a value ...`.
+
+**LO-RES.** The CUBE row is WANDER, RETRACE, REC, A PATH; REC arms the same take. The library itself is HI-RES's PATHS
+panel (excused in LO.EXCLUDE with that reason): on LO-RES a path is made on the cube and kept by script.
+
+**Not done.** The SOUND page's four oscillator cards each still draw their own strip (a card is a cube's owner there;
+one strip for four cards wants the cards redrawn, left to the screen stages); narrow cards drop RETRACE and REC from
+their strip. Every path through a cube at once, each with its moving point, is not drawn: a cube shows the operator's
+drive path and the selected one. Paths laid into kit pads sync, but no page lays one there yet. A path's own curve per
+leg is still the sound's (MIX or smooth), not the library's.

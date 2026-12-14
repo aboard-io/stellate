@@ -322,7 +322,17 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     v.menv = 0;
     v.mst = 1;
     v.mmg = MsegRt();
-    for (int q = 0; q < numPaths; ++q) pathStart(v.path[q], P.paths[size_t(q)]); // (docs/CUBE.md part two: each path from its first place)
+    // (docs/CUBE.md part two: each path from its first place; a FREE one from where the track's last note had it)
+    const int pv = rt.pathVoice;
+    if (!layer) rt.pathVoice = vi;
+    for (int q = 0; q < numPaths; ++q) {
+        const Path& pa = P.paths[size_t(q)];
+        if (pa.free && !layer && pv >= 0 && pv < numVoices) {
+            if (pv != vi) v.path[q] = voiceAt(t, pv).path[q];
+            v.path[q].rel = false;
+            v.path[q].seg = std::clamp(v.path[q].seg, 0, std::max(0, pa.n - 1));
+        } else pathStart(v.path[q], pa);
+    }
     v.rnd = srand(t);
     v.lfoT = 0;
     v.fresh = true;

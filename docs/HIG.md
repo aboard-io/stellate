@@ -25,13 +25,16 @@ A meter is a bar nobody can move. A **shape** is a picture that is its own contr
 point, a cube, a note grid): every handle on it is a bar's value drawn another way (rule 9).
 
 **The cube** (`K.cube`) is the one shape for anything that is a place in three axes: an oscillator's wave set, an LFO's,
-the sung vowels, the harmony lattice, the rhythm cube. A page describes it (its lattice, wrapped axes, the point as three
-bound values, what is read at a place, named places, paths) and never draws one of its own. One small button on it turns
-its view, remembered per cube: WIRE (turned by a drag), SLICES (three pads; the default when small), FRAMES (each corner's
-picture, the point lighting the corners it mixes), RIBBON (a path in time), TORUS (a wrapped plane tiled). Paths are
-drawn and edited in every view of space; WANDER and RETRACE are on every cube. It works from 60 px to the whole page;
-under 40 px it is a glyph (ARRANGE's rows), a click its `o.click`. A page that shows a cube bigger gives it the page:
-EXPAND lays it over SOUND, CUBE shows four views at once. No page keeps a cube picture of its own.
+the sung vowels, the harmony lattice, the rhythm cube. A page describes it (its lattice, wrapped axes, the point as
+three bound values, what is read at a place, named places, paths) and never draws one of its own. One small button on it
+turns its view, remembered per cube: WIRE (turned by a drag), SLICES (three pads; the default when small), FRAMES (each
+corner's picture, the point lighting the corners it mixes), RIBBON (a path in time), TORUS (a wrapped plane tiled).
+Paths are drawn and edited in every view of space. Its strip (`K.cubeBar`, one a page: `K.cube(..., {bar: false})` under
+it) says what is under the pointer and holds WANDER, RETRACE and REC (armed, or Cmd held, a drag of the point is
+recorded as a looping path). A drag of empty WIRE turns it, coasting to a stop when let go (still under `K.still`); a
+press held still on a place plays it. The song's paths are `K.paths`, ribbons to drag onto a cube. It works from 60 px
+to the whole page; under 40 px it is a glyph (ARRANGE's rows), a click its `o.click`. A page that shows a cube bigger
+gives it the page: EXPAND lays it over SOUND, CUBE shows four views at once. No page keeps a cube picture of its own.
 
 `K.control(id, x, y, w, h, cmd, args)` picks the element from the command itself (`C.describe`): an action is a
 button, a switch a lit button, up to three choices are segments and more a pick, a counted number a field, any other
@@ -131,6 +134,7 @@ what a setting does before they hear it.
 | a setting | what it does to a wave, moving | `D.settingArt`, `K.tiny` |
 | an algorithm | its diagram | `G.algoArt` |
 | a cube | its lattice, the point, its paths, what is read there | `K.cube` |
+| a path | its ribbon, in its colour | `K.paths` |
 
 - A setting that changes the sound shows the sound changed, moving, beside the control: fewer BITS, a wave in steps;
   a slower RATE, each sample held; DRIVE, the top pressed flat; AGE, the pitch drifting. The command carries it

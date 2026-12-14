@@ -80,7 +80,7 @@ C.defs('global', [
     tip: (c, a) => a.v ? 'See the cube as ' + String(a.v).toUpperCase() + ': ' + (CUBE_VIEWS[String(a.v)] || '') : 'Turn the cube to look at it from another side',
     when: (c, a) => typeof a.id === 'string' && !!a.id && (a.v == null || !!CUBE_VIEWS[String(a.v)]), whyNot: () => 'Name the cube, and a view: wire, slices, frames, ribbon or torus', gen: (c, r) => ({ id: 'test', v: Object.keys(CUBE_VIEWS)[Math.floor(r() * 5)] }),
     run: (c, a) => { const s = U.cubeView[a.id] = Object.assign({}, U.cubeView[a.id] || {});
-      if (a.v != null) s.v = String(a.v); if (a.yaw != null) s.yaw = +a.yaw; if (a.pitch != null) s.pitch = Math.max(-1.4, Math.min(1.4, +a.pitch));
+      if (a.v != null) s.v = String(a.v); if (a.yaw != null) s.yaw = +a.yaw; if (a.pitch != null) s.pitch = Math.atan2(Math.sin(+a.pitch), Math.cos(+a.pitch)); // (free all the way round)
       try { localStorage.setItem(CUBE_KEY, JSON.stringify(U.cubeView)); } catch (e) { /* private mode */ } } },
   { id: 'transport.toggle', args: {}, label: 'PLAY OR STOP', noIcon: 'the space bar', keys: ['space'], tip: 'Play or stop', gen: () => ({}), run: () => { A.transport('TOGGLE'); } },
   { id: 'transport.play', args: {}, label: 'PLAY', icon: 'play', on: () => chart().state === 'PLAYING', gen: () => ({}),

@@ -363,10 +363,11 @@ enum { RULE_MIX = 0, RULE_STEP = 1 };
 // loop returns there). rel: the release point (-1 none): a held note waits there, or with a loop point before it
 // (loop, -1 none) goes back to that place and round again; let go, it heads from where it is for the place after the
 // release point and on to the last, where it stays. With no release point the loop runs from the last place, held or
-// not. Restarted with each note (Path.h runs it)
+// not. Restarted with each note (Path.h runs it); free (a FREE library path, docs/CUBE.md "Paths are first-class"): a
+// note picks it up where the track's last note had it
 constexpr int pathMax = 16, numPaths = 4;
 struct Place { float p[3] = { 0, 0, 0 }; float time = 400; int sync = 0, smooth = 0; };
-struct Path { int n = 0, loop = -1, rel = -1; std::array<Place, pathMax> pl {}; };
+struct Path { int n = 0, loop = -1, rel = -1, free = 0; std::array<Place, pathMax> pl {}; };
 
 // ---- the music driver (section 24): a patch's tick tables, the way a STELLATE 84 player ran its instruments. Four tables (ARP,
 // WAVE, PULSE, FILTER), each up to 32 rows; a row lasts t ticks. c: 0 a value row, 1 LOOP (go to row v), 2 END (hold).

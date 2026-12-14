@@ -125,7 +125,11 @@ function build(M) {
   // THE PATH (docs/CUBE.md part two; M.path): places (x, y, z 0..127; time ms to reach it, or sync a division of
   // SYNC_BEATS; smooth an eased leg), a loop point and a release point (place numbers, -1 none)
   const place = obj({ x: num(0, 127, 0), y: num(0, 127, 0), z: num(0, 127, 0), time: num(0, 600000, 400), sync: int(0, 12, 0), smooth: bit(0) });
-  S.path = obj({ places: arr(place, 0, 16), loop: int(-1, 15, -1), rel: int(-1, 15, -1) });
+  // lib: the library path it is a copy of (song.paths, by name; '' the sound's own), laid at scale (its times over the
+  // library's), free (a note picks it up where the last left it)
+  S.path = obj({ places: arr(place, 0, 16), loop: int(-1, 15, -1), rel: int(-1, 15, -1), lib: str(16, ''), scale: num(0.001, 1000, 1), free: bit(0) });
+  // the song's PATHS library (M.libPath): named, coloured, with its own clock
+  S.libPath = obj({ name: str(16, 'PATH'), col: int(0, 7, 0), places: arr(place, 1, 16), loop: int(-1, 15, 0), rel: int(-1, 15, -1), bars: num(0, 64, 0), ratio: num(0.125, 8, 1), free: bit(0) });
   S.patch = obj({
     name: str(24, 'INIT'), algo: int(0, 11, 11), filter: int(0, M.FILTERS.length - 1, 1), fshape: num(0, 127, 64), cut: num(0, 127, 110), res: num(0, 127, 10), drive: num(0, 127, 0), grit: num(0, 127, 0),
     keytrack: num(0, 100, 30), fenv: num(-127, 127, 0), menv: env, glide: num(0, 5000, 0), glideMode: int(0, 2, 0), accent: num(0, 100, 50), panMode: int(0, 3, 0),
@@ -284,6 +288,7 @@ function build(M) {
     seed: int(0, 1e9, 1), tables: arr(table, 0, 64), band: nul(any(null)),
     // the cubes resampled on the machine (section 46): a name the TABLE operators play, the media id of its frames
     cubes: arr(obj({ name: str(24, 'CUBE'), media: int(1, 0x7FFFFFFF, 1), dims: arr(int(1, 8, 1), 3, 3) }, { req: ['media'] }), 0, 16),
+    paths: arr(S.libPath, 0, 32), // the PATHS library (docs/CUBE.md, "Paths are first-class"): laid on cubes by copy
     // the song's microcode programs (section 49): each { mc, name, about, knobs, lines, init, code } as the engine reads
     // it (src/stellate88/MicroProg.h), with DESIGN's graph it was compiled from, its cost and any error (S88Micro)
     micro: arr(obj({ name: str(24, 'USER') }, { open: true }), 0, 64),

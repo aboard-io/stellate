@@ -275,6 +275,7 @@ struct Engine::TrackRt : LiveRt {
     double lastPitch = -1;
     uint64_t lastStartAt = 0; // the sample the last note started on (poly glide: a chord's notes don't slide into each other)
     int lastVoice = -1;       // the voice that plays lastPitch
+    int pathVoice = -1;       // the voice the last note started (a FREE path goes on from where it had it)
     uint32_t glides = 0;      // notes that started with a glide (tests: no note glides unless the patch or the step asks)
     float accRun = 0;
     uint64_t lastAccentAge = 0;

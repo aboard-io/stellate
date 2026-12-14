@@ -846,6 +846,15 @@ M.morph = o => { const m = Object.assign({ on: 0, from: 0, stages: [{ to: 2, tim
 M.place = o => Object.assign({ x: 0, y: 0, z: 0, time: 400, sync: 0, smooth: 0 }, o);
 M.path = o => { const p = Object.assign({ places: [{ x: 0, y: 0, z: 0 }, { x: 127, y: 127, z: 127, time: 1000 }], loop: -1, rel: -1 }, o);
   p.places = (p.places || []).slice(0, M.PATH_MAX).map(M.place); return p; };
+// THE PATHS LIBRARY (docs/CUBE.md, "Paths are first-class"; song.paths): the song's own paths, each named, coloured (0..7,
+// M.PATH_COLS) and with its own clock: bars (0: its times as drawn; else one round in that many bars), ratio (its speed:
+// 2 twice as fast) and free (0 RESET: each note from the first place; 1 FREE: a note picks the path up where the track's
+// last note had it). LAY copies one into a sound (patch.paths) marked lib: its name; an edit to either is written to
+// both and to every other copy (os/app/path.js)
+M.LIB_PATHS = 32;
+M.PATH_COLS = ['t4l', 't2l', 't0l', 't6l', 't1l', 't3l', 't5l', 't7l'];
+M.libPath = o => { const p = Object.assign({ name: 'PATH', col: 0, places: [{ x: 0, y: 0, z: 0, time: 0 }], loop: 0, rel: -1, bars: 0, ratio: 1, free: 0 }, o);
+  p.places = (p.places || []).slice(0, M.PATH_MAX).map(M.place); return p; };
 // the walk, as Path.h's: pathStart(path) a walker at its first place; pathStep(r, path, released, ms, bpm) moves it on.
 // r: {seg (the place headed for), from (the place left), t (ms into the leg), f (0..1 along it), a (where the leg began),
 // at (where it is: [x, y, z]), rel, hold}

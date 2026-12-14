@@ -45,7 +45,9 @@ interface Morph { on: number; from: number | MorphPoint; stages: { to?: number; 
 /** a place on a path (docs/CUBE.md part two; M.place): 0..127 each way, the ms to reach it (or sync, a division), its leg eased */
 interface PathPlace { x: number; y: number; z: number; time: number; sync?: number; smooth?: number }
 /** a sound's path (M.path): places, a loop point and a release point (-1 none) */
-interface SoundPath { places: PathPlace[]; loop?: number; rel?: number }
+interface SoundPath { places: PathPlace[]; loop?: number; rel?: number; lib?: string; scale?: number; free?: number }
+/** a path of the song's PATHS library (M.libPath, song.paths): named, coloured, with its own clock */
+interface LibPath { name: string; col: number; places: PathPlace[]; loop: number; rel: number; bars: number; ratio: number; free: number }
 /** a path's walk as it runs (M.pathStart, M.pathStep: Path.h's PathRt) */
 interface PathWalk { seg: number; from: number; t: number; f: number; a: number[]; at: number[]; rel: boolean; hold: boolean }
 /** an LFO (M.lfo); steps: DRAWN's table */
@@ -270,6 +272,10 @@ interface S88Model {
   /** THE PATH (docs/CUBE.md part two): a place, a path, and the walk (Path.h's) */
   place(o?: Init): PathPlace;
   path(o?: Init): SoundPath;
+  /** the song's PATHS library: a path of it, its most, the colours a path may take */
+  libPath(o?: Init): LibPath;
+  LIB_PATHS: number;
+  PATH_COLS: Colour[];
   pathStart(path: SoundPath | null | undefined): PathWalk;
   pathStep(r: PathWalk, path: SoundPath | null | undefined, released: boolean, ms: number, bpm?: number): PathWalk;
   NUM_PATHS: number; PATH_MAX: number;

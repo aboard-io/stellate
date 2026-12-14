@@ -8,6 +8,11 @@
 #   drive(axis(c, "y"), by_lfo(1))               one axis follows LFO 1
 #   drive(axis(c, "x"), chip_ticks([0, 64]))     one axis follows the chip's register, a tick a value
 #   say read(c, [64, 0, 0])                      the wave a place gives
+#   save_path("hook", along(c, hook))            a path kept in the song's PATHS library; path_named("hook") reads it
+#
+# A path is a value (cube-paths): path, slide_path, mirror_path, stretch_path, delay_path, then (join), reverse, along(c, p)
+# (its places as C's numbers), record (a played gesture), wander, and the relations follow_path(p, offset) and
+# answer_path(p) (answer is a course's word).
 #
 # Two cubes outside sound come with it: the harmony cube (cube-harmony: place_of, chord_at, progression_path,
 # set_progression, harmony_move, walk_chord, modulate) and the rhythm cube (cube-rhythm: rhythm_read, rhythm_place,

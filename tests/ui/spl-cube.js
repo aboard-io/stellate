@@ -84,6 +84,50 @@ module.exports = (H, assert) => {
       assert.strictEqual(r.out[6], '["a", "a", "a", "b", "b", "b", "a", "a"]', 'euclid_walk: on to the next place on each of three hits in eight');
     } finally { A.setSong(start); H.frames(1); }
   };
+  T['spl-cube: a path is a value: delayed, joined, laid along a cube, recorded, wandered, followed and answered; saved to the song\'s library and read back'] = async () => {
+    const start = V.clone(M.song);
+    try {
+      await fresh();
+      const r = await run([
+        'use "cube"',
+        'track.select t=2',
+        'sound.init',
+        'let c = cube_as("TWO", "wave", [2, 2, 1], ["sine", "saw", "triangle", "square"])',
+        'play_on(c, "A")',
+        'mark(c, "low", [0, 0, 0])',
+        'mark(c, "high", [127, 127, 0])',
+        'let a = path(["low", 1, "high"])',
+        'say delay_path(a, "250 ms")',
+        'say then(a, path([0.5, [64, 64, 0]]))',
+        'say along(c, a)',
+        'let g = record([[0, 0, 0, 0], [40, 10, 0, 100], [90, 60, 0, 250], [127, 127, 0, 400]])',
+        'say g',
+        'say str(wander([64, 64, 64], 7)) == str(wander([64, 64, 64], 7))',
+        'say len(wander([64, 64, 64], 7))',
+        'say follow_path([[10, 0, 0], 1, [20, 0, 0]], [5, 0, 0])',
+        'say follow_path([[10, 0, 0], 1, [20, 0, 0]], "1/4")',
+        'say answer_path([[0, 0, 0], 1, [127, 100, 0]])',
+        'say save_path("hook", along(c, a))',
+        'say path_named("hook")',
+        'drive(c, path_named("hook"))',
+      ].join('\n'));
+      assert(r.ok, 'line ' + r.line + ': ' + r.error);
+      assert.strictEqual(r.out[0], '["low", "250 ms", "low", 1, "high"]', 'delay_path: a rest at the first place');
+      assert.strictEqual(r.out[1], '["low", 1, "high", 0.5, [64, 64, 0]]', 'then: one path, the time between kept');
+      assert(/^\[\[0, 0, 0\], "1 BAR", \[127, 127, 0\]\]$/.test(r.out[2]), 'along: the names as numbers, a bar a tempo division: ' + r.out[2]);
+      assert(/^\[\[0, 0, 0\], "100 ms", \[40, 10, 0\], "150 ms", \[90, 60, 0\], "150 ms", \[127, 127, 0\], "\d+ ms", \{loop: 0, smooth: true\}\]$/.test(r.out[3]), 'record: the places, the ms between, looping: ' + r.out[3]);
+      assert.strictEqual(r.out[4], 'true', 'wander: the same seed, the same walk'); assert.strictEqual(r.out[5], '18', 'nine places, eight times between, and its settings');
+      assert.strictEqual(r.out[6], '[[15, 0, 0], 1, [25, 0, 0]]', 'follow_path by a move: slid');
+      assert.strictEqual(r.out[7], '[[10, 0, 0], "1/4", [10, 0, 0], 1, [20, 0, 0]]', 'follow_path by a time: late');
+      assert.strictEqual(r.out[8], '[[127, 27, 0], 1, [0, 127, 0]]', 'answer_path: back, the other way up');
+      assert.strictEqual(r.out[9], 'HOOK', 'saved, as the library names it');
+      const lib = (M.song.paths || []).find(p => p.name === 'HOOK'); assert(lib && lib.places.length === 2 && lib.places[1].x === 127 && lib.places[1].sync === 3, 'in the library: ' + JSON.stringify(lib));
+      assert.strictEqual(r.out[10], '[[0, 0, 0], "1 BAR", [127, 127, 0]]', 'path_named: read back');
+      assert.deepStrictEqual(M.song.tracks[2].patch.paths[0].places.map(q => q.x), [0, 127], 'a library path laid with drive');
+      const no = await run('use "cube"\nsay path_named("nope")'); assert(!no.ok && /no path called NOPE/.test(no.error), no.error);
+      const nm = await run('use "cube"\nsave_path("x", ["low", 1, [0, 0, 0]])'); assert(!nm.ok && /along/.test(nm.error), nm.error);
+    } finally { A.setSong(start); H.frames(1); }
+  };
   T['spl-cube: the same script gives the same song; RUN is one undo step; a bad corner is named; a path too long is refused'] = async () => {
     const start = V.clone(M.song);
     try {

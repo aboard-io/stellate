@@ -385,3 +385,217 @@ def cube_point(v, names, what)
   end
   return i
 end
+
+# ---------------------------------------------------------------- a path is a value (docs/CUBE.md, "Paths are first-class")
+# made, joined, played, related and kept in the song's PATHS library. The screen's paths.derive does the same maths
+# on the library's paths (ui/os/app/path.js, A.pathMath)
+
+# the path after a rest at its first place of T (a time: bars, or "500 ms"): a late entry, a canon's second voice
+def delay_path(p, t)
+  cube_time(t, "delay_path")
+  let out = []
+  let done = false
+  for x in path(p)
+    push(out, x)
+    if not done and cube_item(x) == "place"
+      push(out, t)
+      push(out, copy(x))
+      done = true
+    end
+  end
+  return path(out)
+end
+
+# A, then B: one path (a time at the end of A is the leg into B's first place; none, a jump). The same as A + B, checked
+def then(a, b)
+  return path(copy(path(a)) + copy(path(b)))
+end
+
+# the path laid through cube C: its places as numbers in C (names looked up, moved names moved), its times as ms or a
+# tempo division, its loop and release points: a path any cube takes, or save_path keeps
+def along(c, p)
+  cube_is(c, "along")
+  return cube_list(cube_path(c, path(p)))
+end
+
+# a played gesture as a path: G is the places a hand went through, each [x, y, z, ms] (ms from the start) or
+# {at: [x, y, z], t: ms}. Taken evenly to at most fifteen places and the way home, its times kept, eased, looping
+def record(g)
+  if type(g) != "list" or len(g) < 2
+    fail "record: two places or more, each [x, y, z, ms] or {at: [x, y, z], t: ms}"
+  end
+  let pts = []
+  for q in g as i
+    let at = none
+    let t = 0
+    if type(q) == "map" and has(q, "at") and has(q, "t")
+      at = cube_xyz(q.at, "record, place " + i)
+      t = q.t
+    else
+      if type(q) != "list" or len(q) != 4
+        fail "record, place " + i + ": [x, y, z, ms] or {at: [x, y, z], t: ms}, not " + slice(str(q), 0, 30)
+      end
+      at = cube_xyz(slice(q, 0, 3), "record, place " + i)
+      t = q[3]
+    end
+    if type(t) != "number"
+      fail "record, place " + i + ": its time is a number of ms from the start"
+    end
+    let kept = []
+    for v in at
+      push(kept, round(clamp(v, 0, 127)))
+    end
+    push(pts, {at: kept, t: t})
+  end
+  let n = len(pts)
+  let take = min(15, n)
+  let out = []
+  let prev = -1
+  for k in range(take)
+    let i = round(k * (n - 1) / (take - 1))
+    if prev >= 0
+      push(out, str(max(20, round(pts[i].t - pts[prev].t))) + " ms")
+    end
+    push(out, pts[i].at)
+    prev = i
+  end
+  push(out, str(max(20, round((pts[n - 1].t - pts[0].t) / max(1, take - 1)))) + " ms")
+  push(out, {loop: 0, smooth: true})
+  return path(out)
+end
+
+# a slow smooth walk round PLACE ([x, y, z]) and home again, eight places, looping: the same N (a seed), the same walk
+def wander(place, n)
+  let home = cube_xyz(place, "wander")
+  let r = abs(round(n)) % 2147483647
+  if r == 0
+    r = 1
+  end
+  let at = copy(home)
+  let out = [copy(home)]
+  for i in range(1, 8)
+    for a in range(3)
+      r = (r * 16807) % 2147483647
+      at[a] = cube_bounce(at[a] + (r / 2147483647 - 0.5) * 56 + (home[a] - at[a]) * 0.25)
+    end
+    r = (r * 16807) % 2147483647
+    push(out, str(1400 + round(r / 2147483647 * 1600)) + " ms")
+    push(out, copy(at))
+  end
+  push(out, "2000 ms")
+  push(out, copy(home))
+  push(out, {loop: 0, smooth: true})
+  return path(out)
+end
+
+# (off an edge: back in, as far again)
+def cube_bounce(v)
+  if v < 0
+    return round(clamp(0 - v, 0, 127))
+  end
+  if v > 127
+    return round(clamp(254 - v, 0, 127))
+  end
+  return round(v)
+end
+
+# a relation: a path that follows P by OFFSET: a time (late: a canon), a move [dx, dy, dz] (slid: a sequence), or
+# {late: a time, by: [dx, dy, dz]} (both)
+def follow_path(p, offset)
+  if type(offset) == "list"
+    return slide_path(p, offset)
+  end
+  if type(offset) == "map"
+    let q = path(p)
+    if has(offset, "by")
+      q = slide_path(q, offset.by)
+    end
+    if has(offset, "late")
+      q = delay_path(q, offset.late)
+    end
+    return q
+  end
+  return delay_path(p, offset)
+end
+
+# a relation: the answer to a call: back the way it came, the other way up (mirrored in Y). Its loop and release
+# settings are left behind: they named places of the call
+def answer_path(p)
+  let out = []
+  for x in reverse(path(p))
+    if cube_item(x) != "set"
+      push(out, x)
+    end
+  end
+  return mirror_path(out, "y")
+end
+
+# ---------------------------------------------------------------- the song's PATHS library
+# keep P in the song's library as NAME (written over a path of that name, laid again on every cube it lies on); its
+# places numbers (a path of names: along(c, p) first). Gives the name as the library keeps it
+def save_path(name, p)
+  let c = {name: "save_path", marks: {}, wrap: [false, false, false]}
+  for x in path(p)
+    if type(x) == "string" and cube_item(x) == "place"
+      fail "save_path: " + x + " is a place's name: lay the path through its cube first, save_path(name, along(c, p))"
+    end
+  end
+  let w = cube_path(c, p)
+  paths.save name=name places=w.places loop=w.loop rel=w.rel
+  return upper(str(name))
+end
+
+# a path of the song's library, by its name, as a path value (to change, lay with drive, or save again)
+def path_named(name)
+  let want = upper(str(name))
+  if song.paths != none
+    for q in song.paths
+      if q.name == want
+        return cube_list(q)
+      end
+    end
+  end
+  fail "path_named: no path called " + want + " in the song's library"
+end
+
+# (a path as the song keeps it, {places: [{x, y, z, time, sync, smooth}], loop, rel}, as a path value)
+def cube_list(w)
+  let words = ["MS", "4 BARS", "2 BARS", "1 BAR", "1/2", "1/4", "1/8", "1/16", "1/32", "1/4 T", "1/8 T", "1/16 T", "1/8 DOT"]
+  let out = []
+  let smooth = true
+  for q in w.places as i
+    if i > 0
+      if q.sync != none and q.sync > 0
+        push(out, words[q.sync])
+      else
+        push(out, str(round(q.time)) + " ms")
+      end
+      if not q.smooth
+        smooth = false
+      end
+    end
+    push(out, [q.x, q.y, q.z])
+  end
+  let first = w.places[0]
+  if w.loop == 0 and len(w.places) > 1 and first.time != none and first.time > 0
+    push(out, str(round(first.time)) + " ms")
+  end
+  let set = {}
+  let any = false
+  if w.loop != none and w.loop >= 0
+    set.loop = w.loop
+    any = true
+  end
+  if w.rel != none and w.rel >= 0
+    set.release = w.rel
+    any = true
+  end
+  if smooth and len(w.places) > 1
+    set.smooth = true
+    any = true
+  end
+  if any
+    push(out, set)
+  end
+  return out
+end

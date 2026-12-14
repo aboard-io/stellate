@@ -286,14 +286,14 @@ function opCube(op, k, x, y, w, h, wide, tabbed) {
     point: ['pos', 'posY', 'posZ'].map(key => opBind(k, key)), live: live ? [live[0], live[1], live[2] || 0] : null, read: cubeRead(op, d), marks,
     paths: paths.map((p, n) => ({ places: p.places || [], loop: p.loop, rel: p.rel, live: plive[n] || null, col: n === drive ? undefined : 'wellDim' })),
     edit: drive >= 0 && drive < paths.length ? drive : null, pathEdit: drive >= 0 && drive < paths.length ? V.cubePathEdit(drive) : null,
-    col: CUBE_COL[k & 3], view: wide ? 'wire' : undefined,
-    wander: { cmd: 'cube.wander', args: { k } }, retrace: { cmd: 'cube.retrace', args: { k } }, expand: tabbed ? null : { cmd: 'cube.wide', args: { k }, label: wide ? 'NARROW' : 'EXPAND' } };
+    col: CUBE_COL[k & 3], view: wide ? 'wire' : undefined, lay: { k }, audition: { cmd: 'sound.audition' },
+    wander: { cmd: 'cube.wander', args: { k } }, record: { cmd: 'paths.record', args: { k } }, expand: tabbed ? null : { cmd: 'cube.wide', args: { k }, label: wide ? 'NARROW' : 'EXPAND' } };
   if (tabbed || wide) desc.views = [K.cube.viewOf('op' + k + '.cube', desc, w, h)];
   K.cube('op' + k + '.cube', x, y, w, h, desc);
 }
 // (docs/CUBE.md, HIG 6) an oscillator's cube expanded: over the operators and the voice, a focused state of SOUND (not a
 // page): the cube large in any of its views, its paths drawn through it; down the left the wave set, the path it walks
-// (or a new one drawn from the point, WANDER, RETRACE), and how it is read: MIX or STEP, which axes are circles, where
+// (or a new one drawn from the point; WANDER, RETRACE and REC are the cube's own strip), and how it is read: MIX or STEP, which axes are circles, where
 // the whole cube is moved to (ORIGIN). NARROW goes back to the four cards
 /** @param {Patch} pt @param {number} k @param {number} x @param {number} y @param {number} w @param {number} h */
 function cubeFocus(pt, k, x, y, w, h) {
@@ -308,13 +308,12 @@ function cubeFocus(pt, k, x, y, w, h) {
   K.slider('op' + k + '.flevel', lx, yy, lw, 18, opBind(k, 'level', { lw: 44, vw: 28, col })); yy += K.ROW + 4;
   head('path', 'ITS PATH');
   const pc = K.cols(lx, lw, ['1fr', 70], 4);
-  K.pick('op' + k + '.drive', pc[0][0], yy, pc[0][1], 18, opBind(k, 'drive', { label: 'PATH', lw: 36, opts: ['NONE'].concat(paths.map((_, n) => 'PATH ' + (n + 1))), short: (/** @type {number} */ v) => v ? 'PATH ' + v : 'NONE' }));
+  const pname = (/** @type {number} */ v) => v ? (paths[v - 1] && paths[v - 1].lib) || 'PATH ' + v : 'NONE'; // (a library path by its name)
+  K.pick('op' + k + '.drive', pc[0][0], yy, pc[0][1], 18, opBind(k, 'drive', { label: 'PATH', lw: 36, opts: ['NONE'].concat(paths.map((_, n) => pname(n + 1))), short: pname }));
   K.button('op' + k + '.newpath', pc[1][0], yy, pc[1][1], 18, { cmd: 'cube.path', args: { k }, label: 'NEW', icon: 'plus', font: 'small' }); yy += K.ROW;
-  if (drive) { const pg = K.cols(lx, lw, ['1fr', '1fr'], 4), n = drive - 1;
-    K.button('op' + k + '.wander', pg[0][0], yy, pg[0][1], 18, { cmd: 'cube.wander', args: { k }, label: 'WANDER', icon: null, font: 'small' });
-    K.button('op' + k + '.rmpath', pg[1][0], yy, pg[1][1], 18, { cmd: 'path.remove', args: { n }, label: 'REMOVE', icon: null, font: 'small' }); yy += K.ROW;
+  if (drive) { const n = drive - 1;
+    K.button('op' + k + '.rmpath', lx, yy, lw, 18, { cmd: 'path.remove', args: { n }, label: 'REMOVE', icon: null, font: 'small' }); yy += K.ROW;
     K.elide('op' + k + '.phelp', lx, yy + 6, lw, 'CLICK IN THE CUBE TO ADD A PLACE', 'g5', 'small'); yy += 14; }
-  else { K.button('op' + k + '.wander', lx, yy, lw, 18, { cmd: 'cube.wander', args: { k }, label: 'WANDER', icon: null, font: 'small' }); yy += K.ROW; }
   yy += 4; head('read', 'HOW IT IS READ');
   const rc = K.cols(lx, lw, ['1fr', '1fr'], 4);
   ['MIX', 'STEP'].forEach((lab, v) => K.button('op' + k + '.rule' + v, rc[v][0], yy, rc[v][1], 18, { cmd: 'op.value', args: { k, key: 'rule', value: v }, label: lab, icon: null, on: (op.rule | 0) === v, font: 'small',

@@ -21,27 +21,20 @@ function draw(r) {
   for (let k = 0; k < n; ++k) lfo(pt, k, cs[k][0], c.y, cs[k][1], ph);
   const er = K.panel(cs[n][0], c.y, cs[n][1], ph, 'MOD ENVELOPE', { icon: 'pMod', own: 't3' });
   V.envBox(pt.menv, 'md.env', er.x, er.y, er.w, er.h - 4, 't3', 'menv');
-  const prh = 50;
+  const prh = 70; // (the PATHS: a row of chips, and the chosen one's name, clock and tools)
   paths(pt, c.x + 6, c.y + ph + 6, c.w - 12, prh);
   matrix(pt, c.x + 6, c.y + ph + prh + 12, c.w - 12, c.h - ph - prh - 16);
 }
-// the sound's paths, sources as the LFOs are: each a chip with its cube, the path drawn through it and where a note has
-// it now; drag one onto a control and PATH n X moves it, onto a cube oscillator's cube and the whole point walks it
+// the PATHS: the song's library (K.paths), then the sound's own paths not in it. Drag one onto a cube oscillator's cube
+// and its point walks it; onto any other control and PATH n X moves it (a library path laid on the sound first: the
+// two one undo step); a click chooses a library path (its clock and what can be made from it), or keeps the sound's
 /** @param {Patch} pt @param {number} x @param {number} y @param {number} w @param {number} h */
 function paths(pt, x, y, w, h) {
-  const ps = /** @type {SoundPath[]} */ (/** @type {any} */ (pt).paths || []), t = U.track, live = (M.pathPos && M.pathPos[t]) || [];
-  const r = K.panel(x, y, w, h, 'PATHS' + (ps.length ? ' · ' + ps.length + ' OF ' + M.NUM_PATHS : ''), { icon: 'cube16', own: 't3', right: 90 });
-  K.button('md.addpath', x + w - 86, y + 2, 82, 14, { cmd: 'path.add', label: 'ADD PATH', icon: 'plus', iconSize: 12, font: 'small', flat: true, face: 'faceLo', inkOff: 'white' });
-  if (!ps.length) { K.elide('md.nopath', r.x + 4, r.y + 10, r.w - 8, 'A point that moves through a cube by itself. ADD PATH, or on SOUND expand a cube and draw one through it.', 'g4', 'small'); return; }
-  const used = new Set((pt.mod || []).filter(m => m.amt && m.dst && m.dst !== 'OFF').map(m => m.src)), cw = Math.min(200, Math.floor((r.w - 6 * (ps.length - 1)) / Math.max(1, ps.length)));
-  ps.forEach((p, n) => { const pl = p.places || [], drives = (pt.ops || []).map((o, k) => (o.drive | 0) === n + 1 ? 'ABCD'[k] : '').filter(Boolean), lv = live[n];
-    const on = drives.length > 0 || [0, 1, 2].some(a => used.has(M.PATH_SRC(n, a)));
-    K.source('md.path' + n, r.x + n * (cw + 6), r.y, cw, r.h - 2, { label: 'PATH ' + (n + 1) + ' · ' + pl.length + (pl.length === 1 ? ' PLACE' : ' PLACES') + (drives.length ? ' · ' + drives.join(' ') : ''), picW: Math.min(30, r.h),
-      pic: (gx, gy, gw, gh) => K.cube('md.path' + n + '.c', gx, gy, Math.min(gw, gh), gh, { dims: [2, 2, 2], col: 't3', paths: [{ places: pl, loop: p.loop, rel: p.rel, col: 'white' }], live: lv ? [lv[0], lv[1], lv[2]] : null }),
-      on, cmds: ['mod.modulate', 'op.value'], tip: 'Path ' + (n + 1) + ': drag it onto a control and its X moves it, or onto a cube oscillator\'s cube and its point walks the path',
-      drop: dest => { const m = /^OP ([A-D]) TABLE [XYZ]$/.exec(String(dest.id || ''));
-        if (m) C.exec('op.value', { k: 'ABCD'.indexOf(m[1]), key: 'drive', value: n + 1 });
-        else C.exec('mod.modulate', { dst: dest.id, t: dest.t != null ? dest.t : t, src: M.PATH_SRC(n, 0), stay: true }); } }); });
+  const t = U.track, route = (/** @type {number} */ n, /** @type {any} */ dest, /** @type {string} */ mg = '') => C.exec('mod.modulate', { dst: dest.id, t: dest.t != null ? dest.t : t, src: M.PATH_SRC(n, 0), stay: true }, mg ? { merge: mg } : {});
+  K.paths('md.paths', x, y, w, h, { sound: true, col: 't3',
+    drop: (i, dest) => { if (!dest || !dest.id) return; const lp = App.pathLib()[i], mg = 'paths:' + Host.now(); C.exec('paths.lay', { i }, { merge: mg });
+      const n = (/** @type {SoundPath[]} */ (/** @type {any} */ (V.patch()).paths || [])).findIndex(q => q && q.lib === lp.name); if (n >= 0) route(n, dest, mg); },
+    dropSound: (n, dest) => { if (dest && dest.id) route(n, dest); } });
 }
 // who reads LFO k (a dot on its title when a route does)
 const readers = (/** @type {Patch} */ pt, /** @type {number} */ k) => (pt.mod || []).filter(m => m.amt && dstId(m) !== 'OFF' && m.src === M.MOD_SRCS.indexOf('LFO ' + (k + 1))).length;

@@ -1099,6 +1099,7 @@ Patch patchFromJson(const Json& j) {
             }
             q.loop = std::clamp(inum(pj, "loop", -1), -1, q.n - 1);
             q.rel = std::clamp(inum(pj, "rel", -1), -1, q.n - 1);
+            q.free = inum(pj, "free", 0) ? 1 : 0;
         }
     } else {
         p.lfo[1] = lfoFrom(Json(), 1);

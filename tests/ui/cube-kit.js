@@ -15,7 +15,7 @@ module.exports = (H, assert) => {
   /** @param {any} [o] */
   const desc = (o = {}) => Object.assign({ dims: [4, 2, 2], axes: ['SHAPE', 'WIDTH', 'DEPTH'], point: ['pos', 'posY', 'posZ'].map(key => C.bind('op.value', { k: 0, key })),
     read: (x) => ({ wave: p => Math.sin(2 * Math.PI * p) * (1 - x / 254) }), marks: [{ name: 'SINE', at: [0, 0, 0] }], col: 'opOSC',
-    wander: { cmd: 'cube.wander', args: { k: 0 } }, retrace: { cmd: 'cube.retrace', args: { k: 0 } } }, o);
+    wander: { cmd: 'cube.wander', args: { k: 0 } }, record: { cmd: 'paths.record', args: { k: 0 } }, audition: { cmd: 'sound.audition' }, lay: { k: 0 } }, o);
   // draw the cube alone on a page (the page's draw put back after)
   let box = { w: 420, h: 300 }, make = () => desc();
   const withCube = async fn => { const pg = V.page('sound'), d0 = pg.draw;
@@ -149,6 +149,106 @@ module.exports = (H, assert) => {
     lints('SOUND with the cube expanded');
     C.exec('path.add', {}); C.exec('op.value', { k: 0, key: 'drive', value: 1 }); H.frames(1); lints('SOUND, the cube on a path');
     H.clickId('op0.cube.expand'); assert.strictEqual(V.cubeWideOp(V.patch()), -1, 'narrow again');
+  };
+
+  // (docs/HIG.md 13, "Hands"; docs/CUBE.md, "Paths are first-class")
+  T['cube kit: WIRE turns free on two axes by a drag and edits nothing; let go, it coasts to a stop, not under K.still; a double-click squares it on'] = async () => {
+    setup(); const was = K.still;
+    try {
+      await withCube(async () => {
+        U.cubeView = { kt: { v: 'wire' } }; K.still = false; H.frames(1);
+        const wr = H.hit('kt.wire'), song = JSON.stringify(M.song), n0 = steps(), turned = () => Object.assign({ yaw: -0.6, pitch: 0.42 }, U.cubeView.kt);
+        H.drag(wr.x + 8, wr.y + 8, wr.x + 48, wr.y + 128);
+        const a = turned(); assert(Math.abs(a.yaw + 0.6) > 0.3 && Math.abs(a.pitch) > 1.4, 'turned both ways, past where pitch used to stop: ' + JSON.stringify(a));
+        assert.strictEqual(JSON.stringify(M.song), song, 'the song as it was'); assert.strictEqual(steps(), n0, 'no undo step');
+        H.frames(2); const b = turned(); assert(b.yaw !== a.yaw || b.pitch !== a.pitch, 'let go, it coasts on');
+        H.frames(80); const c = turned(); H.frames(5); assert.deepStrictEqual(turned(), c, 'and comes to a stop'); assert(!K.cube.state('kt').coast, 'no coast left');
+        // asked for less motion: it stops where it is let go
+        K.still = true; H.frames(1); H.drag(wr.x + 8, wr.y + 8, wr.x + 68, wr.y + 28); const d = turned(); H.frames(5);
+        assert.deepStrictEqual(turned(), d, 'K.still: no coast'); assert(!K.cube.state('kt').coast);
+        H.dbl(wr.x + 8, wr.y + 8); assert(Math.abs(turned().yaw + 0.6) < 1e-9 && Math.abs(turned().pitch - 0.42) < 1e-9, 'a double-click: square on again: ' + JSON.stringify(turned()));
+        assert(K.hits.some(h => /^kt\.wire\.t0\.\d+$/.test(h.id)) || H.texts.some(t => t.s === '4'), 'the lattice ticked along X, numbered');
+      });
+    } finally { K.still = was; }
+  };
+
+  T['cube kit: hover shows what is at a place, in the strip; a press held still on the point plays it until let go'] = async () => {
+    setup();
+    await withCube(async () => {
+      U.cubeView = { kt: { v: 'slices' } }; H.frames(1);
+      const pad = H.hit('kt.xy'); H.move(pad.x + pad.w * 0.85, pad.y + pad.h * 0.15); H.frames(3); // (the hover is found after a frame, read the next)
+      const st = K.cube.state('kt'); assert(st.seen && st.seen[0] > 90 && st.seen[1] > 90, 'what is under the pointer: ' + JSON.stringify(st.seen));
+      assert(H.texts.some(t => /^HERE SHAPE (9|1\d)\d WIDTH/.test(t.s)), 'the strip says where: ' + H.texts.filter(t => /SHAPE/.test(t.s)).map(t => t.s));
+      // held: the note plays (sound.audition on), let go: it stops
+      const ran = () => C.ran.filter(q => q.id === 'sound.audition').map(q => q.args.on);
+      const [cx, cy] = H.center(pad); H.down(cx, cy); H.frames(2); assert.deepStrictEqual(ran(), [], 'not yet');
+      H.frames(10); assert.deepStrictEqual(ran(), [true], 'held still: it plays'); assert(U.drv.held, 'a note held');
+      H.up(cx, cy); H.frames(1); assert.deepStrictEqual(ran(), [true, false], 'let go: it stops'); assert(!U.drv.held);
+      H.click(cx, cy); H.frames(12); assert.deepStrictEqual(ran(), [true, false], 'a click alone plays nothing');
+    });
+  };
+
+  T['cube kit: a drag of the point with REC armed (or Cmd held) is recorded: let go, a path of the library loops on the operator, the drag and the path one undo step'] = async () => {
+    setup(); delete M.song.paths; window.S88Doc.sync(); window.S88Doc.seal();
+    await withCube(async () => {
+      U.cubeView = { kt: { v: 'slices' } }; H.frames(1);
+      H.clickId('kt.rec'); assert(U.cubeRec.kt, 'REC armed');
+      const pad = H.hit('kt.xy'), n = steps(), P = (f, g) => [pad.x + pad.w * f, pad.y + pad.h * g];
+      H.down(...P(0.1, 0.9)); for (let i = 1; i <= 40; ++i) { H.wait(25); H.move(...P(0.1 + 0.8 * i / 40, 0.9 - 0.8 * Math.sin(i / 40 * Math.PI))); } H.up(...P(0.9, 0.9)); H.frames(1);
+      const lib = M.song.paths || [], sp = (V.patch().paths || [])[0];
+      assert.strictEqual(lib.length, 1, 'a path in the library'); assert(sp && sp.lib === lib[0].name && op0().drive === 1, 'laid on the operator: ' + JSON.stringify(sp && sp.lib));
+      assert(sp.places.length >= 3 && sp.places.length <= 16 && sp.loop === 0, 'thinned to sixteen at most, looping: ' + sp.places.length);
+      assert(sp.places.some(q => q.y > 90) && sp.places[sp.places.length - 1].x > 90, 'where the hand went: up and over');
+      const ms = sp.places.slice(1).reduce((t, q) => t + q.time, 0); assert(ms > 700 && ms < 1300, 'its times kept: about a second: ' + ms);
+      assert.strictEqual(steps(), n + 1, 'the drag and the path: one undo step'); assert(!U.cubeRec.kt, 'REC is off again: one take');
+      V.undo(); assert(!(M.song.paths || []).length && !op0().drive && op0().pos === 0, 'undone, all of it');
+      // Cmd held instead of REC
+      const cmd = { metaKey: true }; H.down(...P(0.2, 0.2), cmd); for (let i = 1; i <= 6; ++i) { H.wait(40); H.move(...P(0.2 + 0.1 * i, 0.2), cmd); } H.up(...P(0.8, 0.2), cmd); H.frames(1);
+      assert((M.song.paths || []).length === 1 && op0().drive === 1, 'Cmd and a drag: a path');
+      // RETRACE: the trail the screen saw, the same way
+      V.undo(); for (const v of [20, 60, 100]) { C.exec('op.value', { k: 0, key: 'posY', value: v }); H.frames(10); }
+      H.clickId('kt.retrace'); assert((M.song.paths || []).length === 1 && op0().drive === 1 && V.patch().paths[0].places.some(q => q.y >= 90), 'RETRACE: where it went, a library path');
+    });
+  };
+
+  T['cube kit: a path of the library laid on two operators (dragged onto a cube, and by command): one copy walked by both; an edit of it is the library\'s and every copy\'s; its clock lays it again'] = async () => {
+    const t = setup(); delete M.song.paths; Object.assign(V.patch().ops[1], { type: 'TABLE', table: 'BASICS', drive: 0 }); window.S88Doc.sync(); window.S88Doc.seal();
+    const pg = V.page('sound'), d0 = pg.draw;
+    pg.draw = r => { K.cube('kt', r.x + 16, r.y + 32, 300, 200, desc()); K.paths('kp', r.x + 340, r.y + 10, 300, 90); };
+    try {
+      H.page('sound'); H.frames(2);
+      H.clickId('kp.new'); assert.strictEqual((M.song.paths || []).length, 1, 'NEW: a path in the library');
+      lints('the PATHS panel');
+      U.cubeView = { kt: { v: 'slices' } }; H.frames(1);
+      const chip = H.hit('kp.p0'), pad = H.hit('kt.xy'), n = steps(); H.drag(...H.center(chip), ...H.center(pad));
+      assert.strictEqual(op0().drive, 1, 'dropped on the cube: operator A walks it'); assert.strictEqual(V.patch().paths[0].lib, 'PATH', 'a copy of PATH'); assert.strictEqual(steps(), n + 1, 'one undo step');
+      C.exec('paths.lay', { i: 0, k: 1 }); assert.strictEqual(V.patch().ops[1].drive, 1, 'and B: the same copy'); assert.strictEqual(V.patch().paths.length, 1, 'one path through two cubes');
+      // on another track too
+      const t2 = M.song.tracks.findIndex((x, i) => x.mode === 0 && i !== t); V.selectTrack(t2); Object.assign(V.patch().ops[0], { type: 'TABLE', table: 'BASICS', drive: 0 }); delete V.patch().paths;
+      C.exec('paths.lay', { i: 0, k: 0 }); assert.strictEqual(V.patch().paths[0].lib, 'PATH'); V.selectTrack(t); H.frames(1);
+      // an edit of a copy: the library's and every copy's, one undo step
+      const m = steps(); C.exec('path.addPlace', { n: 0, x: 30, y: 90, z: 0 }); assert.strictEqual(steps(), m + 1);
+      assert.strictEqual(M.song.paths[0].places.length, 3, 'the library has it'); assert.strictEqual(M.song.tracks[t2].patch.paths[0].places.length, 3, 'and the other track\'s copy');
+      // its clock: one round in two bars, laid again everywhere
+      C.exec('paths.clock', { i: 0, key: 'bars', value: 2 }); const bar2 = 2 * 4 * 60000 / M.song.bpm, len = q => q.places.slice(1).reduce((s0, x) => s0 + x.time, 0) + (q.loop === 0 ? q.places[0].time : 0);
+      assert(Math.abs(len(M.song.tracks[t2].patch.paths[0]) - bar2) < 4, 'two bars round: ' + len(M.song.tracks[t2].patch.paths[0]) + ' ~ ' + bar2);
+      C.exec('paths.free', { i: 0 }); assert(V.patch().paths[0].free === 1 && M.song.tracks[t2].patch.paths[0].free === 1, 'FREE on every copy');
+      // renamed: every copy follows; deleted: the copies stay, the sound's own
+      C.exec('paths.name', { i: 0, value: 'hook' }); assert(V.patch().paths[0].lib === 'HOOK' && M.song.tracks[t2].patch.paths[0].lib === 'HOOK', 'renamed everywhere');
+      C.exec('paths.derive', { i: 0, how: 'reverse' }); assert.strictEqual(M.song.paths.length, 2); assert.deepStrictEqual(M.song.paths[1].places.map(q => q.x), M.song.paths[0].places.map(q => q.x).reverse(), 'derived: backwards');
+      C.exec('paths.delete', { i: 0 }); assert(V.patch().paths[0].places.length === 3 && !V.patch().paths[0].lib, 'deleted: the sound keeps its copy');
+    } finally { pg.draw = d0; H.frames(1); }
+  };
+
+  T['cube kit: the CUBE page has one strip and one set of path tools over its four views, and the PATHS beside them'] = async () => {
+    const t = setup(); U.cubeView = {}; C.exec('table.open', { t }); H.frames(2);
+    assert.strictEqual(U.table.view, 2);
+    for (const v of ['wire', 'frames', 'slices', 'ribbon']) assert.strictEqual((K.cube.state('tb.k.' + v) || {}).view, v, v);
+    const tools = K.hits.filter(q => /\.(wander|retrace|rec|view|expand)$/.test(q.id) && /^tb\./.test(q.id)).map(q => q.id).sort();
+    assert.deepStrictEqual(tools, ['tb.k.rec', 'tb.k.retrace', 'tb.k.wander'], 'one set of path tools, no view buttons: ' + tools);
+    assert.strictEqual(H.texts.filter(q => q.s === 'WANDER').length, 1, 'WANDER said once');
+    assert(H.hit('tb.paths.new'), 'the PATHS beside the cube');
+    lints('CUBE, one strip');
   };
   return T;
 };

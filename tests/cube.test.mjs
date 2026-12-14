@@ -160,6 +160,14 @@ const pl = (x, y = 0, z = 0, time = 400, more = {}) => Object.assign({ x, y, z, 
   const relLoop = await trace({ places: [pl(0, 0, 0, 100), pl(127, 0, 0, 100), pl(20, 0, 0, 100)], loop: 0, rel: 1 }, 6);
   const held = relLoop.filter(p => p[0] > 0.25 && p[0] < 0.8);
   check(held.some(p => p[1] < 30) && held.some(p => p[1] > 100) && Math.abs(at(relLoop, 1.6)[1] - 20) < 0.01, 'a loop before the release point: round while held, then out past it when let go');
+  // FREE: a second note picks the path up where the first had it; RESET (the default) starts it again
+  const twoNotes = (path) => { const song = songOf({ type: 'TABLE', table: 'BASICS', pos: 0, posY: 64 }, { paths: [path], slop: 0 }), t = song.tracks[1];
+    t.patterns[t.cur || 0].notes = [{ s: 0, n: 50, l: 2, v: 100, p: 100, c: 0, r: 1, o: 0, g: 0, a: 0 }, { s: 4, n: 50, l: 2, v: 100, p: 100, c: 0, r: 1, o: 0, g: 0, a: 0 }]; return song; };
+  const walk = async free => { const pts = []; await render(twoNotes({ places: [pl(0, 0, 0, 1500), pl(127, 0, 0, 1500)], loop: 0, free }), 1.5, (st, t) => { const q = st.pathPos && st.pathPos[1] && st.pathPos[1][0]; if (q) pts.push([t].concat(q)); }); return pts; };
+  const reset = await walk(0), freed = await walk(1), step = 60 / (demo.bpm || 120) / 4 * 4; // (the second note: four steps in)
+  const after = (pts) => pts.filter(p => p[0] > step + 0.05 && p[0] < step + 0.15).map(p => p[1]);
+  const rs = after(reset), fr = after(freed);
+  check(rs.length > 0 && fr.length > 0 && Math.max(...rs) < Math.min(...fr), `FREE: the second note goes on from where the first left the path (${fr[0] && fr[0].toFixed(0)}), RESET starts it again (${rs[0] && rs[0].toFixed(0)})`);
 }
 // ---- DRIVE: one path moves an operator's X, Y and Z at once: the same as three routes, and every axis moves
 {

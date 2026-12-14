@@ -862,13 +862,13 @@ module.exports = (H, assert) => {
   };
   T['table: the cube turns by dragging, a NEW CUBE has dims, the eight corners are weighed'] = async () => {
     keys(trackOfMode(0)); U.op = 0; const op0 = V.patch().ops[0]; op0.type = 'TABLE'; op0.table = 'SAW'; const opNow = () => V.patch().ops[0]; U.table.set = 0; U.table.view = 2; H.page('table');
-    const n = M.song.tables.length; H.clickId('tb.ncube');
+    const n = M.song.tables.length; U.table.view = 3; H.page('table'); H.clickId('tb.ncube');
     const cubeSet = M.song.tables[n]; assert(cubeSet && cubeSet.dims.join() === '2,2,2' && cubeSet.frames.length === 8, 'a 2x2x2 cube');
     assert.strictEqual(opNow().table, cubeSet.name, 'the operator plays it'); H.page('table'); assert.strictEqual(U.table.view, 3, 'a NEW CUBE opens on GRID (38)'); U.table.view = 2; H.page('table');
-    for (const id of ['tb.pos', 'tb.posY', 'tb.posZ']) assert(H.hit(id), 'X Y Z: ' + id);
-    // the four views, each once: WANDER and RETRACE on WIRE alone, no view button to turn one into another
-    assert(H.hit('tb.k.wire.wire'), 'the cube in WIRE'); for (const v of ['FRAMES', 'SLICES', 'RIBBON']) assert.strictEqual(H.texts.filter(t => t.s === v).length, 1, 'and seen as ' + v + ', named once');
-    assert.deepStrictEqual(K.hits.filter(h => /\.wander$/.test(h.id)).map(h => h.id), ['tb.k.wire.wander'], 'WANDER once');
+    for (const id of ['tb.pos', 'tb.posY', 'tb.posZ']) assert(!H.hit(id), 'the cube is the point: no bars for X Y Z beside it: ' + id);
+    // the four views, each once, under one strip: WANDER once, no view button to turn one into another
+    assert(H.hit('tb.k.wire.wire'), 'the cube in WIRE'); for (const v of ['frames', 'slices', 'ribbon']) assert.strictEqual(K.cube.state('tb.k.' + v).view, v, 'and seen as ' + v);
+    assert.deepStrictEqual(K.hits.filter(h => /\.wander$/.test(h.id)).map(h => h.id), ['tb.k.wander'], 'WANDER once');
     assert(!K.hits.some(h => /^tb\.k\.\w+\.view$/.test(h.id)), 'no view buttons: each picture is its view');
     // the eight corners weighed: at the middle of a 2x2x2 cube each is an eighth of the sound, its share written in FRAMES
     const oo = opNow(); oo.pos = 64; oo.posY = 64; oo.posZ = 64; oo.morph = { on: 0, from: 0, stages: [], loop: 0 }; H.statusPatch = { cubePos: Array.from({ length: 8 }, () => [[63.5, 63.5, 63.5], null, null, null]) }; H.frames(8);

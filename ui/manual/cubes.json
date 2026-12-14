@@ -24,8 +24,26 @@
       "name": "A PATH",
       "where": "a line through the cube",
       "text": "A path is a list of places and the time between them. The point walks it by itself with every note. A path has a loop point, where it goes round from, and a release point, where a held note waits. Click in the cube to add a place, drag one to move it, double-click to take it off.",
-      "cmds": ["cube.path", "cube.wander", "cube.retrace"],
+      "cmds": ["cube.path", "cube.wander"],
       "pic": "path"
+    },
+    {
+      "name": "PLAYING A PATH",
+      "where": "REC and RETRACE, at the top of a cube",
+      "text": "Arm REC, or hold Cmd, and drag the point: let go and what your hand did is a path, its timing kept, going round and round. RETRACE makes one of where the point has just been. Hold the point still to hear it. Drag empty space in WIRE to turn the cube; let go and it drifts to a stop. A double-click squares it on again.",
+      "cmds": ["paths.record", "cube.rec"]
+    },
+    {
+      "name": "THE PATHS",
+      "where": "PATHS on CUBE and MOD",
+      "text": "Every path is kept in the song with a name and a colour. Drag one onto a cube and it walks it; lay it on several and they all walk it. Change it on any cube and it changes everywhere. MAKE gives a new path from the chosen one: mirrored, backwards, slid, stretched, late or snapped to the corners. KEEP puts a sound's own path in the list.",
+      "cmds": ["paths.new", "paths.pick", "paths.name", "paths.colour", "paths.copy", "paths.delete", "paths.lay", "paths.keep", "paths.save", "menu.pathMake", "paths.derive"]
+    },
+    {
+      "name": "A PATH'S CLOCK",
+      "where": "under the chosen path",
+      "text": "BARS sets how long one round takes: 0 keeps the times as drawn. RATIO makes it faster or slower. RESET starts the path from its first place with every note; FREE lets a note pick it up where the last one left it, so it keeps travelling across the notes.",
+      "cmds": ["paths.clock", "paths.free"]
     },
     {
       "name": "MIX OR STEP",

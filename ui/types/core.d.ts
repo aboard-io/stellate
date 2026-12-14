@@ -311,7 +311,7 @@ interface UiState {
   /** the selected place of each cube's path, by the cube's id */
   cubeSel: Record<string, number>;
   /** a cube operator shown the whole width of SOUND (cube.wide): which, on which track */
-  cubeWide?: number; cubeWideT?: number; cubeGallery?: number;
+  cubeWide?: number; cubeWideT?: number; cubeGallery?: number; cubeRec: Record<string, number>; pathSel: number;
   room: { id: string; title: string; genre: string; ran: string[]; step: number; phase: string; lesson: number; t0: number; touches: number; undos: number; keys: number; tries: number; done: boolean[]; stats: { touches: number; secs: number }[]; busy: number; said: string; focus: string[]; prev: string | null; track: number; prog: number; finished: number; take: number; moves: number; hDo: number; found: number; counts: number };
   course: { demoAt?:number; staffTouch?: boolean; lanes?: boolean; open: number; shown: string; mark: number; target: { at: number; pitch: number; pending: boolean } | null; marks: { at: number, voice: string, rule: string, text: string, unit: number }[]; mends: (CPMend | null)[]; lines: string[]; ok: number; checked: number; hearing: string };
   ui: UiToolkitState;

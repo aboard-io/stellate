@@ -117,7 +117,8 @@ function gridView(r, p) {
 
 // ======================================================================= CUBE: the set as a cube (K.cube), the operator's place in it
 // HI-RES CUBE's own cube (one description, V.tableLo.cubeDesc), bare: a finger drags the point, turns WIRE, adds a
-// place to the path edited; the views, WANDER, RETRACE and a new path are buttons under it, finger-sized. 3D is the
+// place to the path edited; the views, WANDER, RETRACE, REC (the next drag of the point is a path that loops: a held
+// gesture) and a new path are buttons under it, finger-sized. 3D is the
 // waterfall. Then the operator's place along each axis, named.
 const CUBE_ID = 'lo.tb.k';
 /** @param {Rect} r @param {LoPage} p */
@@ -136,7 +137,7 @@ function cubeView(r, p) {
     { row: /** @type {(CubeViewName | null)[]} */ (views).concat([null]).map(viewBtn) },
   ]);
   if (S.ok && plays) {
-    rows.push({ row: [B('cube.wander', { k }, 'WANDER', 'random'), B('cube.retrace', { k, places: K.cube.retrace(CUBE_ID) }, 'RETRACE', 'loop'), B('cube.path', { k }, 'A PATH', 'plus')] });
+    rows.push({ row: [B('cube.wander', { k }, 'WANDER', 'random'), B('paths.record', { k, places: K.cube.retrace(CUBE_ID) }, 'RETRACE', 'loop'), B('cube.rec', { id: CUBE_ID }, 'REC', 'rec', { on: !!U.cubeRec[CUBE_ID], col: 'rec' }), B('cube.path', { k }, 'A PATH', 'plus')] });
     /** @type {[string, number][]} */ ([['pos', 0], ['posY', 1], ['posZ', 2]]).forEach(([key, a]) => { if (d[a] > 1 || !a) rows.push({ bar: 'op.value', args: { k, key }, label: TL().axisName(set, a) + ' (' + 'XYZ'[a] + ')', col: 'opTABLE', o: { min: 0, max: 127, def: 0 } }); });
   } else rows.push({ text: S.ok ? 'OPERATOR ' + 'ABCD'[k] + ' PLAYS ' + op.table + ': FRAMES CAN SWITCH IT' : 'NO TABLE OPERATOR ON THIS TRACK', col: 'g5' });
   rows.push({ text: set.frames.length + ' FRAMES, ' + d.join(' X ') + (fall ? '' : '. DRAG THE POINT. TAP WIRE TWICE TO SQUARE IT ON'), col: 'g5' });
@@ -177,7 +178,7 @@ LO.add({ key: 'table', name: 'CUBE', icon: 'pTable', tab: 'more', hi: 'table', t
   views: [{ key: 'frames', name: 'FRAMES', covers: ['table.back', 'table.set', 'table.new', 'table.copy', 'table.cube', 'table.rename', 'table.delete', 'table.use', 'table.newCube', 'table.frame', 'table.aimAt', 'table.addFrame', 'table.dupFrame', 'table.delFrame', 'table.moveFrame', 'table.drawFrame', 'table.playFrom', 'table.morphTo'] },
     { key: 'grid', name: 'GRID', covers: ['table.place', 'table.layer', 'table.aim', 'morph.aimPoint', 'table.aimAt', 'sound.audition', 'op.value'] },
     { key: 'wave', name: 'WAVE', covers: ['table.draw', 'table.tool', 'table.shape', 'table.frameOp', 'table.harmonics', 'lo.sheet'] },
-    { key: 'cube', name: 'CUBE', covers: ['table.view', 'cube.view', 'cube.wander', 'cube.retrace', 'cube.path', 'op.value'] },
+    { key: 'cube', name: 'CUBE', covers: ['table.view', 'cube.view', 'cube.wander', 'paths.record', 'cube.rec', 'cube.path', 'op.value'] },
     { key: 'morph', name: 'MORPH', covers: ['table.aim', 'morph.*'] }],
   draw(r, p) { const b0 = { x: r.x, y: r.y, w: r.w, h: r.h };
     if (!state() || !/** @type {NonNullable<ReturnType<typeof state>>} */ (state()).ok && LO.viewOf('table') !== 'frames') { const b = LO.header(b0, p); return noTable(b); }

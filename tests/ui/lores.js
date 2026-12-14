@@ -2364,7 +2364,7 @@ module.exports = (H, assert) => {
       assert(V.patch().ops[0].pos !== x0, 'the point dragged by a finger: X ' + x0 + ' to ' + V.patch().ops[0].pos); H.frames(10);
       const paths = () => (V.patch().paths || []).length, n0 = paths();
       tapCmd('cube.wander'); assert(paths() === n0 + 1 && V.patch().ops[0].drive === n0 + 1, 'WANDER: a path, walked');
-      tapCmd('cube.retrace'); assert(paths() >= n0 + 1, 'RETRACE: where the point went');
+      tapCmd('paths.record'); assert(paths() >= n0 + 1, 'RETRACE: where the point went');
       while (window.S88Doc.canUndo() && json() !== before) V.undo();
     });
   };

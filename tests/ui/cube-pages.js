@@ -25,7 +25,7 @@ module.exports = (H, assert) => {
       lints('SOUND, a cube expanded');
       let h = steps(); H.clickId('op0.newpath'); assert(V.patch().paths && V.patch().paths.length === 1 && op0().drive === 1, 'NEW: a path, the operator on it'); assert.strictEqual(steps(), h + 1, 'one undo step');
       assert.deepStrictEqual([op0().pos | 0, op0().posY | 0], [V.patch().paths[0].places[0].x, V.patch().paths[0].places[0].y], 'it starts where the point stands');
-      H.frames(1); assert(H.hit('op0.wander') && H.hit('op0.rmpath'), 'with a path: WANDER and REMOVE');
+      H.frames(1); assert(H.hit('op0.cube.wander') && H.hit('op0.rmpath') && !H.hit('op0.wander'), 'with a path: REMOVE; WANDER on the cube\'s strip alone');
       h = steps(); H.clickId('op0.rule1'); assert.strictEqual(op0().rule, 1, 'STEP'); H.clickId('op0.wrapX'); assert(op0().wrapX, 'WRAP X'); assert.strictEqual(steps(), h + 2, 'one undo each');
       H.frames(1); C.exec('cube.view', { id: 'op0.cube', v: 'torus' }); H.frames(1); assert(H.hit('op0.view.torus'), 'wrapped: TORUS among the views'); lints('SOUND, the focused cube wrapped, as a TORUS');
       H.clickId('op0.narrow'); assert.strictEqual(V.cubeWideOp(V.patch()), -1, 'NARROW: back to the cards');
@@ -39,7 +39,7 @@ module.exports = (H, assert) => {
       assert.strictEqual(U.page, 'table'); assert.strictEqual(U.table.view, 2, 'a cube opens on CUBE');
       for (const v of ['wire', 'frames', 'slices', 'ribbon']) assert.strictEqual((K.cube.state('tb.k.' + v) || {}).view, v, 'CUBE: the ' + v.toUpperCase() + ' picture');
       assert(!K.hits.some(q => /^tb\.k\.\w+\.view$/.test(q.id)), 'each picture its own view: no button turns one into another');
-      assert.deepStrictEqual(K.hits.filter(q => /^tb\.k\.\w+\.(wander|retrace)$/.test(q.id)).map(q => q.id), ['tb.k.wire.wander', 'tb.k.wire.retrace'], 'WANDER and RETRACE once, on WIRE');
+      assert.deepStrictEqual(K.hits.filter(q => /^tb\.k.*\.(wander|retrace|rec)$/.test(q.id)).map(q => q.id).sort(), ['tb.k.rec', 'tb.k.retrace', 'tb.k.wander'], 'WANDER, RETRACE and REC once, on the page\'s one strip');
       lints('CUBE, every view');
       // AUTOMORPH's legs, a path in it: a leg aimed, then its end moved (morph.move), one undo step
       C.exec('morph.aimPoint', { x: 100, y: 127, z: 0 }); H.frames(1);
@@ -79,7 +79,7 @@ module.exports = (H, assert) => {
       C.exec('rhythm.show', {}); H.frames(1); assert(!H.hit('pat.rc.c0'), 'RHYTHM again: put away');
       // MOD: the paths as sources, each with its cube; the CUBE LFO's cube
       setup(); C.exec('path.add', {}); C.exec('lfo.shape', { k: 1, value: 13 }); H.page('mod'); H.frames(2);
-      assert(H.hit('md.path0') && H.hit('md.addpath'), 'MOD: PATHS, a source each'); assert(K.hits.some(q => /^md\.l1\.cube\./.test(q.id)), 'the CUBE LFO\'s cube');
+      assert(H.hit('md.paths.s0') && H.hit('md.paths.new'), 'MOD: PATHS, the sound\'s own a source, NEW a path in the library'); assert(K.hits.some(q => /^md\.l1\.cube\./.test(q.id)), 'the CUBE LFO\'s cube');
       lints('MOD, the paths and a CUBE LFO');
       // CHIP: CUBE, CUBE Y, CUBE Z against a cube
       C.exec('chip.add', {}); H.page('chip'); C.exec('chip.mac', { mac: 5 }); C.exec('chip.tick', { mac: 5, d: 1 }); C.exec('chip.tick', { mac: 5, d: 1 }); H.frames(2);

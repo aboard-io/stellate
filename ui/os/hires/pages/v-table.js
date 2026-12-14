@@ -94,8 +94,8 @@ function draw(r) {
   if (nameW) K.textField('tb.name', c.hx + setW + 4, hy, nameW, K.H, { cmd: 'table.rename', get: () => /** @type {{ name: string }} */ (set.user).name, /* (a drawn set's: the song's) */ set: v => C.exec('table.rename', { value: v }), max: 10, elide: true, tip: C.tipOf('table.rename') });
   if (T.view === 4) { gallery(c.x + 6, c.y, c.w - 12, c.h - 6); K.owner(null); return; } // (the gallery: the page's width, no strip)
   const live = useOk && plays ? livePos(op, d) : [T.frame % d[0], 0, 0];
-  // ---- the strip of frames
-  const sh = strip(set, d, op, plays, live, c.x + 6, c.y, c.w - 12, 52);
+  // ---- the strip of frames (not in CUBE, whose FRAMES shows each)
+  const sh = T.view === 2 ? -8 : strip(set, d, op, plays, live, c.x + 6, c.y, c.w - 12, 52);
   // ---- the left: the view and its tools (DRAW's brushes); the right: the operator's position and the automorph
   const rw = 252, lx = c.x + 6, lw = c.w - 12 - rw - 10, ty = c.y + sh + 8, tools = T.view === 0, vy = ty + (tools ? K.ROW + 2 : 0), vh = c.y + c.h - 6 - vy;
   if (T.view === 0) {
@@ -109,6 +109,12 @@ function draw(r) {
   } else if (T.view === 1) waterfall(set, d, op, plays, live, lx, vy, lw, vh);
   else if (T.view === 3) grid(set, d, op, plays, live, lx, vy, lw, vh);
   else allViews(set, d, op, plays, lx, ty, lw, c.y + c.h - 6 - ty); // (the cube, every way at once)
+  if (T.view === 2) { // (the cube is the point: its bars are the other views'; beside it, the song's paths to lay on it)
+    const pah = plays ? Math.round((c.y + c.h - 6 - ty) * 0.55) : c.y + c.h - 6 - ty;
+    K.paths('tb.paths', lx + lw + 10, ty, rw, pah, { sound: true });
+    if (plays) automorph(set, d, op, plays, lx + lw + 10, ty + pah + 8, rw, c.y + c.h - 6 - (ty + pah + 8));
+    K.owner(null); return;
+  }
   const ph = position(set, d, op, plays, live, lx + lw + 10, ty, rw);
   if (plays) automorph(set, d, op, plays, lx + lw + 10, ty + ph + 8, rw, c.y + c.h - 6 - (ty + ph + 8)); // (nothing to aim until the operator plays this set)
   K.owner(null);
@@ -150,16 +156,18 @@ function cubeDesc(set, d, op, plays) {
   const wrap = plays ? [!!op.wrapX, !!op.wrapY, !!op.wrapZ] : [false, false, false], axes = [0, 1, 2].map(a => G.fit(axisName(set, a), 54, 'small'));
   const read = V.cubeOfSet.read(set.name, d, plays ? op : undefined);
   return view => ({ dims: d, wrap, axes, origin: plays ? [op.originX | 0, op.originY | 0, op.originZ | 0] : null, read, paths: cps, edit, pathEdit: pe, col: 'opTABLE', view,
-    point: plays ? ['pos', 'posY', 'posZ'].map(key => C.bind('op.value', { k, key })) : null, live: cl ? [cl[0], cl[1], cl[2] || 0] : null,
-    wander: plays ? { cmd: 'cube.wander', args: { k } } : null, retrace: plays ? { cmd: 'cube.retrace', args: { k } } : null });
+    point: plays ? ['pos', 'posY', 'posZ'].map(key => C.bind('op.value', { k, key })) : null, live: cl ? [cl[0], cl[1], cl[2] || 0] : null, lay: plays ? { k } : null,
+    wander: plays ? { cmd: 'cube.wander', args: { k } } : null, record: plays ? { cmd: 'paths.record', args: { k } } : null, audition: plays ? { cmd: 'sound.audition' } : null });
 }
-// WIRE (the one with WANDER and RETRACE, and what is at the point), FRAMES beside it, SLICES and RIBBON under them:
-// each a view of its own (no view button), the other three named by it
+// one strip over all four (K.cubeBar: what is at the point or under the pointer, WANDER, RETRACE, REC), then WIRE and
+// FRAMES above, SLICES and RIBBON under them: each a view of its own, no strip of its own (docs/HIG.md 13, "Sizes")
+const VIEW_IDS = ['tb.k.wire', 'tb.k.frames', 'tb.k.slices', 'tb.k.ribbon'];
 /** @param {TableSetView} set @param {number[]} d @param {Operator} op @param {boolean} plays @param {number} x @param {number} y @param {number} w @param {number} h */
 function allViews(set, d, op, plays, x, y, w, h) {
-  const desc = cubeDesc(set, d, op, plays), one = (/** @type {CubeViewName} */ v) => Object.assign(desc(v), { views: [v], wander: null, retrace: null, name: K.cube.NAMES[v] });
+  const desc = cubeDesc(set, d, op, plays), one = (/** @type {CubeViewName} */ v) => Object.assign(desc(v), { views: [v], bar: false, recKey: 'tb.k' });
+  K.cubeBar('tb.k', x, y, w, Object.assign(desc('wire'), { of: VIEW_IDS, viewButton: false })); y += 18; h -= 18;
   const g = 6, th = Math.round((h - g) * 0.6), bh = h - g - th, ww = Math.round((w - g) * 0.56), sw = Math.round((w - g) * 0.5);
-  K.cube('tb.k.wire', x, y, ww, th, Object.assign(desc('wire'), { views: ['wire'] }));
+  K.cube('tb.k.wire', x, y, ww, th, one('wire'));
   K.cube('tb.k.frames', x + ww + g, y, w - ww - g, th, one('frames'));
   K.cube('tb.k.slices', x, y + th + g, sw, bh, one('slices'));
   K.cube('tb.k.ribbon', x + sw + g, y + th + g, w - sw - g, bh, one('ribbon'));

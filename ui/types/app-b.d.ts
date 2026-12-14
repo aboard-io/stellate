@@ -151,6 +151,10 @@ interface S88AppApi {
   /** the cube operator shown the whole width of SOUND (cube.wide), else -1; a path's edits for K.cube (path.js) */
   cubeWideOp(pt: Partial<Patch>): number;
   cubePathEdit(n: number): CubePathEdit;
+  /** the song's PATHS library (os/app/path.js), the path chosen in it (-1 none), and a path's maths */
+  pathLib(): LibPath[];
+  pathSel(): number;
+  pathMath: any;
   voiceOpK(c: CommandCtx): number; // (voice.js: the VOICE operator the pages edit)
   voiceK(): number;
   voiceOf(o: Partial<Operator> | null | undefined): VoiceValues; // (voice.js: its own voice, or its type's)

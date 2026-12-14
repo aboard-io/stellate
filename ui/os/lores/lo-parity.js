@@ -64,7 +64,8 @@ LO.EXCLUDE = Object.assign(LO.EXCLUDE || {}, { // (a page's file may add its own
   'table.put': "a whole set from a script (the SPL cube library): no control on either display; TABLE draws a set a frame at a time",
   'mod.wire': "a route from a script (the SPL cube library's drive): no control on either display; MOD adds a route and sets it a field at a time",
   'prog.path': "a sequence from a path through the harmony cube (docs/CUBE.md part two): a list of places a script (SPL) writes; CHORD's WALK steps on the lattice by touch",
-  'path.*': "a sound's paths (docs/CUBE.md part two) are drawn through the cube (K.cube) on both; LO-RES CUBE begins one (cube.path, WANDER, RETRACE) and walks it, a script (SPL) or the console edits its places; PATH n X Y Z are on LO-RES MOD's sources",
+  'path.*': "a sound's paths (docs/CUBE.md part two) are drawn through the cube (K.cube) on both; LO-RES CUBE begins one (cube.path, WANDER, RETRACE, REC) and walks it, a script (SPL) or the console edits its places; PATH n X Y Z are on LO-RES MOD's sources",
+  'paths.*': "the song's PATHS library (docs/CUBE.md, \"Paths are first-class\") is HI-RES's PATHS panel (CUBE, MOD): on LO-RES a path is made on the cube itself (WANDER, RETRACE, REC: paths.record) and laid where it is made; naming, the clock, deriving and laying elsewhere are a script's (SPL save_path, path_named) or the console's",
   'cube.try': "the GALLERY's cubes, tried with a click: HI-RES CUBE's GALLERY view; LO-RES CUBE's FRAMES chooses a set (table.set) and plays it (table.use)",
   'cube.make': "the GALLERY's script-made cubes, made with a click: HI-RES CUBE's GALLERY; on LO-RES, the script runs in SCRIPT",
   'cube.wide': "HI-RES SOUND's EXPAND, one cube across the page: LO-RES CUBE is that page",
@@ -124,7 +125,7 @@ LO.PATHS = Object.assign(LO.PATHS || {}, {
   'tutorial.start': [['help.chapter', {ch:'tutorials'}]],
   'tutorial.stop': [['tutorial.start', {key:'return'}]],
   'tutorial.skip': [['tutorial.start', {key:'return'}], ['help.chapter', {ch:'tutorials'}]],
-  'cube.wander': TABLE, 'cube.path': TABLE, 'cube.retrace': TABLE.concat([['op.value', { key: 'pos', value: 100 }]]), // (RETRACE: the point moved first)
+  'cube.wander': TABLE, 'cube.path': TABLE, 'cube.rec': TABLE, 'paths.record': TABLE.concat([['op.value', { key: 'pos', value: 100 }]]), // (RETRACE: the point moved first)
   'morph.aimPoint': TABLE, 'morph.from': TABLE, 'morph.point': LEG, 'morph.leg': LEG, 'morph.time': LEG, 'morph.sync': LEG, 'morph.delLeg': LEG,
   'perform.clearLane': REC, 'perform.clearTrack': REC, 'insert.gate': [['insert.remove', {}], ['insert.add', { type: 'TRANCE GATE' }]], 'mix.smartClose': [['mix.smart', {}]], 'insert.remove': [['insert.add', {}]], 'follow.adopt': [['track.follow', { value: 0 }, PITCHED]], 'mix.smartUndo': [['mix.smart', {}]], 'band.pick': [['band.search', { value: '' }]], 'band.mixIn': [['band.search', { value: '' }]], 'band.play': [['band.search', { value: '' }]], 'band.undo': [['band.search', { value: '' }], ['band.newSong', {}]],
   'pad.mute': [['lo.tool', { value: 5 }, DRUM]], 'pad.solo': [['lo.tool', { value: 6 }, DRUM]],
