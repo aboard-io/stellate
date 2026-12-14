@@ -1,6 +1,0 @@
-# @icon rx:CHOPPER
-# @about Listen for short repeats, gaps and changes of pitch on the beat.
-# @pad 14 t0 rx:CHOPPER
-section.transition k=here.section mode="CHOPPER" steps=[
-  {op: "CHOPPER", parts: 1}
-]

@@ -1,8 +1,0 @@
-# @icon rx:TAKEOFF
-# @about Hear the tape speed up, jump to double time and end in an echo.
-# @pad 22 t3 rx:TAKEOFF
-section.transition k=here.section mode="TAKEOFF" steps=[
-  {op: "SPEEDUP", parts: 2},
-  {op: "DOUBLE", parts: 1},
-  {op: "ECHOOUT", parts: 1}
-]

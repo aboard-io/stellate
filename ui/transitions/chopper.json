@@ -1,0 +1,11 @@
+{
+  "name": "CHOPPER",
+  "icon": "rx:CHOPPER",
+  "about": "Listen for short repeats, gaps and changes of pitch on the beat.",
+  "slot": 14,
+  "colour": "t0",
+  "pad": "rx:CHOPPER",
+  "steps": [
+    {"op": "CHOPPER", "parts": 1}
+  ]
+}

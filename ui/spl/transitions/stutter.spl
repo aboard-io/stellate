@@ -1,6 +1,0 @@
-# @icon rx:STUTTER
-# @about Repeat a slice faster and faster as the next bar approaches.
-# @pad 0 t0 rx:STUTTER
-section.transition k=here.section mode="STUTTER" steps=[
-  {op: "STUTTER", parts: 1}
-]

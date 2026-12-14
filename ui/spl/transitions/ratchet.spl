@@ -1,8 +1,0 @@
-# @icon rx:RATCHET
-# @about Go from half speed to a tightening drum roll.
-# @pad 21 t1 rx:RATCHET
-section.transition k=here.section mode="RATCHET" steps=[
-  {op: "HALF", parts: 1},
-  {op: "STUTTER", parts: 1},
-  {op: "BUILD", parts: 2}
-]

@@ -1362,5 +1362,38 @@
     return info;
   }
 
-  window.S88Spl = { controlNumber, knobUnits, knobValue, scope, nextIndent, nearby, metadata, studyAction, studyGoal, tutorial, MAX_STEPS, MAX_STEPS_LIVE, MAX_CMDS, MAX_LOOP, MAX_LEN, MAX_DEPTH, FUNCS: [...FUNCS].sort(), KEYWORDS: [...KEYWORDS], parse, transition, transitionIssue, ir: parse, numeric, run, show, session, paint, block: (/** @type {string} */ word, /** @type {any} */ reader) => { BLOCKS[word] = reader; }, NUMS: Object.keys(NUMS) };
+  // A transition is data (ui/transitions/NAME.json: name, icon, about, slot, colour, pad, steps); Script shows it as
+  // the command that puts it on a section, to edit and run
+  /** @param {{ name: string, about?: string, steps: { op: string, parts: number }[] }} d */
+  function transitionScript(d) {
+    return (d.about ? '# @about '+d.about+'\n' : '')+'section.transition k=here.section mode='+JSON.stringify(d.name)+' steps=[\n'+
+      d.steps.map(x=>'  {op: '+JSON.stringify(x.op)+', parts: '+Number(x.parts)+'}').join(',\n')+'\n]\n';
+  }
+
+  // A value as an SPL literal, laid out as written by hand: short lists and maps on a line, longer ones a member a line
+  /** @param {any} v @param {number} [ind] @returns {string} */
+  function literalText(v,ind=0) {
+    const pad='  '.repeat(ind);
+    const flat=(/** @type {any} */ x)=>x==null ? 'null' : typeof x!=='object' ? JSON.stringify(x) : Array.isArray(x) ? '['+x.map(flat).join(', ')+']' :
+      '{'+Object.entries(x).map(([k,y])=>k+': '+flat(y)).join(', ')+'}';
+    const one=flat(v);
+    if (v==null || typeof v!=='object' || one.length+pad.length<=116) return one;
+    if (Array.isArray(v)) return '[\n'+v.map(x=>pad+'  '+literalText(x,ind+1)).join(',\n')+'\n'+pad+']';
+    return '{\n'+Object.entries(v).map(([k,x])=>pad+'  '+k+': '+literalText(x,ind+1)).join(',\n')+'\n'+pad+'}';
+  }
+  // A factory tutorial is data (ui/tutorials/NAME.json: title, its header fields, steps each {watch, say, ...}); Script
+  // shows it as the tutorial() and watch() calls a tutorial of your own is written in
+  /** @param {{ title: string, steps: { watch: string, say: string }[] } & Record<string, any>} d */
+  function tutorialScript(d) {
+    const {title,steps,...head}=d;
+    return 'tutorial('+JSON.stringify(title)+', '+literalText(head)+')\n'+steps.map(st=>{
+      const {watch,say,...rest}=st;
+      return '\nwatch('+JSON.stringify(watch)+', '+JSON.stringify(say)+(Object.keys(rest).length ? ', '+literalText(rest) : '')+')\n';
+    }).join('');
+  }
+  // A Loss Studio panel is data (ui/loss/NAME.json: title, about, panel); Script shows it as its let panel
+  /** @param {{ title: string, about: string, panel: any[] }} d */
+  function lossScript(d) { return '# @title '+d.title+'\n# @about '+d.about+'\nlet panel = '+literalText(d.panel)+'\n'; }
+
+  window.S88Spl = { controlNumber, literalText, tutorialScript, lossScript, transitionScript, knobUnits, knobValue, scope, nextIndent, nearby, metadata, studyAction, studyGoal, tutorial, MAX_STEPS, MAX_STEPS_LIVE, MAX_CMDS, MAX_LOOP, MAX_LEN, MAX_DEPTH, FUNCS: [...FUNCS].sort(), KEYWORDS: [...KEYWORDS], parse, transition, transitionIssue, ir: parse, numeric, run, show, session, paint, block: (/** @type {string} */ word, /** @type {any} */ reader) => { BLOCKS[word] = reader; }, NUMS: Object.keys(NUMS) };
 })();

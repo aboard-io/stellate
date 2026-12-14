@@ -1,0 +1,11 @@
+{
+  "name": "SCRATCH",
+  "icon": "rx:SCRATCH",
+  "about": "Listen for the same sound moving forwards and backwards.",
+  "slot": 7,
+  "colour": "t7",
+  "pad": "rx:SCRATCH",
+  "steps": [
+    {"op": "SCRATCH", "parts": 1}
+  ]
+}

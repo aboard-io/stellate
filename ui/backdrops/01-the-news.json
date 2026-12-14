@@ -1,0 +1,9 @@
+{
+  "name": "THE NEWS",
+  "icon": "vidGlobe",
+  "about": "Let the globe turn for a bar before the headline arrives.",
+  "preset": 1,
+  "gen": "GLOBE",
+  "speed": 30,
+  "knobs": [220, 150, 200, 180, 5]
+}

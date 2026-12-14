@@ -708,7 +708,7 @@ M.STUTTER_LENS = ['1/4', '1/8', '1/16', '1/32', 'SHRINK'];
 // pad pressed arms it for the end of the scene playing: it runs its length up to there (quant END), then the next scene
 // plays clean. song.remix is what it (and the STUTTER parameter, held, at once) does; the bridge's remix(mode, opts) can
 // override any of it. The JSON stores names (an index loads too; an older song's AUTO REMIX loads as AUTO).
-// Generated from ui/spl/transitions by tools/spl_transitions.mjs
+// Generated from ui/transitions by tools/spl_transitions.mjs
 M.TX_OPS = ["STUTTER","SLOWDOWN","SPEEDUP","HALF","DOUBLE","REVERSE","SHUFFLE","SCRATCH","GATE","BUILD","ECHOOUT","FILTERDROP","PICKUP","AUTO","CHOPPER","SPLICER","DRY","REST"];
 M.TRANSITIONS = [
   {"name":"STUTTER","icon":"rx:STUTTER","pad":"rx:STUTTER","colour":"t0","tip":"Repeat a slice faster and faster as the next bar approaches.","op":"STUTTER"},

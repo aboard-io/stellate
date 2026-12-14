@@ -1,5 +1,0 @@
-# @preset 1
-# @icon vidSunrise
-# @about Fade the light in under a title. Try a dissolve that lasts two beats.
-
-vid.backdrop name="SUNRISE" gen="FLARE" speed=30 knobs=[8, 120, 1, 60, 12]

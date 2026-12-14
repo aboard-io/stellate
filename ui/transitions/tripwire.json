@@ -1,0 +1,13 @@
+{
+  "name": "TRIPWIRE",
+  "icon": "rx:TRIPWIRE",
+  "about": "Listen for the gate, then a burst of short repeats and a sudden silence.",
+  "slot": 20,
+  "colour": "t0",
+  "pad": "rx:TRIPWIRE",
+  "steps": [
+    {"op": "GATE", "parts": 2},
+    {"op": "CHOPPER", "parts": 1},
+    {"op": "REST", "parts": 1}
+  ]
+}

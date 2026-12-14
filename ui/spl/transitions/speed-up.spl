@@ -1,6 +1,0 @@
-# @icon rx:SPEED UP
-# @about Hear the pitch climb as the tape comes up to speed.
-# @pad 2 t1 rx:SPEED UP
-section.transition k=here.section mode="SPEED UP" steps=[
-  {op: "SPEEDUP", parts: 1}
-]

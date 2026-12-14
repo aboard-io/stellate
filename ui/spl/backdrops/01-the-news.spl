@@ -1,5 +1,0 @@
-# @preset 1
-# @icon vidGlobe
-# @about Let the globe turn for a bar before the headline arrives.
-
-vid.backdrop name="THE NEWS" gen="GLOBE" speed=30 knobs=[220, 150, 200, 180, 5]

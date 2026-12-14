@@ -12,15 +12,15 @@ The [interval table](libraries/intervals.spl) comes from [Tonal](https://github.
 | Explore interval spelling | [Name the interval](panels/interval.spl) · [Light up the keys](../../docs/SPL-PANELS.md#light-up-the-keys) |
 | Build a tool for selected notes | [Panels](panels) · [Fold a melody](panels/fold.spl) · [Move a rhythm](panels/drift.spl) |
 | Write a short musical example | [Examples](examples) · [Build a chord](examples/first.spl) · [Call and response](examples/answer.spl) |
-| Guide a player through the controls | [Tutorials](tutorials/README.md) · [The Return](tutorials/return.spl) · [One Picture](tutorials/mirror.spl) |
+| Guide a player through the controls | [Tutorials](../tutorials/README.md) · [The Return](../tutorials/return.json) · [One Picture](../tutorials/mirror.json) |
 | Teach something by ear | [Lessons](lessons) · [One note](lessons/one.spl) · [Courses](courses) |
 | Bring a melody back over a different chord | [River Form](libraries/river-form.spl) · [Try it in Design → Genre → Code](../../docs/RIVER.md) |
 | Compose a piece | [Songs](songs) · [Studio pieces](studios) |
 | Build a factory voice | [Voices](voices) · [Sine](voices/sine.spl) · [Drawbar organ](voices/organ.spl) |
 | Design a rack or effect | [Give a voice its own controls](../../docs/SPL-PANELS.md#give-a-voice-its-own-controls) · [Racks](racks) · [Effects](effects) · [Tremolo](effects/modulation/tremolo.spl.spl) |
-| Lead into the next section | [Transitions](transitions) · [Breath](transitions/breath.spl) |
+| Lead into the next section | [Transitions](../transitions) · [Breath](../transitions/breath.json) |
 | Transform a phrase | [Mangles](mangles) · [Echo](mangles/echo.spl) |
-| Edit a loop machine | [Digital memory](loss/digital.spl) · [Tape](loss/tape.spl) · [Room](loss/room.spl) · [Optical film](loss/film.spl) · [Worn disc](loss/disc.spl) · [Listening exercise](../../docs/SCENES-AND-LOSS.md#how-much-of-a-sound-survives-ten-copies) |
+| Edit a loop machine | [Digital memory](../loss/digital.json) · [Tape](../loss/tape.json) · [Room](../loss/room.json) · [Optical film](../loss/film.json) · [Worn disc](../loss/disc.json) · [Listening exercise](../../docs/SCENES-AND-LOSS.md#how-much-of-a-sound-survives-ten-copies) |
 | Make visuals | [Pictures](pictures) · [Rings](pictures/rings.spl) |
 | Share functions | [Libraries](libraries) · [Music](libraries/music.spl) · [Panel controls](libraries/panels.spl) |
 | Explore the sound and style collections | [Presets](presets) · [Genres](genres) |
@@ -673,7 +673,7 @@ In **Script**, click the line starting with `"oct"`. The strip below the code sh
 
 Lava uses all 64 instructions. On the `offset` line, replace `"three"` with `3`. The chip needs one more instruction to load that number. The editor points back to the input that can reuse `"three"`. Undo the change to fit again.
 
-At its opening settings, Lava matches the [Lava Lamp backdrop](backdrops/06-lava-lamp.spl) when you use the same layer seed, pitch and speed. The backdrop runs at speed 40. The SPL version follows the layer speed. Allow four chip cycles per pixel for the editable picture or three for the backdrop, plus mixing.
+At its opening settings, Lava matches the [Lava Lamp backdrop](../backdrops/06-lava-lamp.json) when you use the same layer seed, pitch and speed. The backdrop runs at speed 40. The SPL version follows the layer speed. Allow four chip cycles per pixel for the editable picture or three for the backdrop, plus mixing.
 
 ### Fly through a tube
 
@@ -858,7 +858,7 @@ Listen to the last bar. The first two beats play unchanged. The third falls sile
 
 Use 1 to 16 steps with 1 to 16 parts each. Their proportions divide the time available. The [chip operations](../model.js) are listed under `M.TX_OPS`. AUTO chooses its own sequence and SPLICER needs a recording bar, so each takes a whole move. A script can calculate its steps. For a standalone move ending in `section.transition k=here.section`, Run saves the source along with the steps. Edit SPL brings back your comments and calculations. Moves generated inside a larger song script reopen as a list of steps.
 
-In **Design → Script**, open [Breath](transitions/breath.spl). Put the caret
+In **Design → Script**, open **Transitions → Breath**. Put the caret
 inside the quotes at the end of an operation name. Replace it with
 `FILTER DROP` and press **Tab**. The editor supplies the chip spelling
 `FILTERDROP` and a listening tip from the pad. Clear the name and press
@@ -874,7 +874,7 @@ it plays slices. If the section only lasts one bar, choose **Set section to
 2 bars** or **Set 2 bars** on the small display. This changes the song
 length immediately. Undo restores it.
 
-To contribute a pad, copy a file in [transitions](transitions). Write a listening tip in `# @about`. In `# @pad 23 t7 rx:BREATH`, 23 is the slot (counting from zero), t7 is the colour and rx:BREATH is the 16/32 pixel pad drawing. Choose the next free slot. Use the uppercase move name as the filename in lowercase with hyphens. Keep existing slot numbers stable for automation. Run `npm run spl:index` and `npm run spl:check`, then rebuild the browser engine with `sh wasm/build.sh`. The factory compiler reads literal steps without executing scripts. Edits to a move in your own song work immediately.
+The machine's pads are data, not scripts: a JSON file each in [ui/transitions](../transitions), shown in Script as the command that puts the move on a section. To contribute a pad, copy one, such as [Breath](../transitions/breath.json). Give it a `name`, a listening tip in `about`, its `steps`, a `slot` (counting from zero), a `colour` (`t0` to `t7`, or `plus`), an `icon` drawn at 12 and 24 pixels and, if the pad's 16/32 pixel drawing differs from the icon, a `pad`. Choose the next free slot. Use the move name as the filename in lowercase with hyphens. Keep existing slot numbers stable for automation. Run `npm run spl:index` and `npm run spl:check`, then rebuild the browser engine with `sh wasm/build.sh`. The factory compiler reads literal steps without executing scripts. Edits to a move in your own song work immediately.
 
 ## Your first pull request
 
@@ -962,22 +962,24 @@ turns. The control writes its value into the script. Reset restores the text
 you started previewing. **Run** saves the picture in Scenes and leaves the
 sequence alone. Place it wherever you want.
 
-Copy [Night Orbit](backdrops/13-night-orbit.spl) into [backdrops](backdrops)
-with a new filename. Give it a unique name up to 24 characters, an icon drawn
-at 12 and 24 pixels and a short suggestion for using it. For example,
+The factory backdrops are data, a JSON file each in [ui/backdrops](../backdrops); Script shows one as its
+`vid.backdrop` command. Copy [Night Orbit](../backdrops/13-night-orbit.json) with a new filename. Give it a
+unique name up to 24 characters, an icon drawn at 12 and 24 pixels and a short suggestion for using it. For example,
 
-```spl
-# @icon vidGlobe
-# @about Let the globe drift behind the credits.
-
-vid.backdrop name="MIDNIGHT" gen="GLOBE" speed=20 knobs=[140, 120, 88, 154, 6]
+```json
+{
+  "name": "MIDNIGHT",
+  "icon": "vidGlobe",
+  "about": "Let the globe drift behind the credits.",
+  "gen": "GLOBE",
+  "speed": 20,
+  "knobs": [140, 120, 88, 154, 6]
+}
 ```
 
-Use one literal command. Speed and the first eight chip controls take whole
-numbers from 0 to 255. The controls appear in generator order. Leave out
-trailing values to keep those registers at zero. The scene list follows
-filename order. The optional `# @preset` number links an existing layer
-preset to a factory backdrop. Omit it for a new contribution.
+Speed and the first eight chip controls take whole numbers from 0 to 255. The controls appear in generator order.
+Leave out trailing values to keep those registers at zero. The scene list follows filename order. The optional
+`preset` number links an existing layer preset to a factory backdrop. Omit it for a new contribution.
 
 Run `npm run spl:index` and include the updated catalogue with your file.
 The new backdrop appears in both displays and in **Script → Open → Backdrops**.
@@ -1099,7 +1101,7 @@ Place two scenes on the same layer. If their entrances are the first two events,
 
 ### Loss Studio
 
-[Machines](loss/machines.spl) defines the shared selectors, panel titles, listening hints and Colour labels. [Digital memory](loss/digital.spl), [Tape](loss/tape.spl), [Room](loss/room.spl), [Film](loss/film.spl) and [Disc](loss/disc.spl) define the menu order, tips, names and choices for both displays. Each machine’s `listenFor` gives the phone player a listening experiment during Recopy. Keep it within 104 characters and use the control names on that panel. Each item pairs a stored integer in `values` with the label at the same position in `options`. Add `widget: "bar"` for a draggable studio control. The bar follows the order of `values` and displays the corresponding `options` text, so tape speed can use its actual speed settings. Use `widget: "strip"` for up to five side-by-side choices. Omit `widget` for a menu such as tape stock. Keep the initial values aligned with the chip. Run `npm run spl:index` after editing the declaration. The catalog reads literal data without running the program.
+[Machines](../loss/machines.json) defines the shared selectors, panel titles, listening hints and Colour labels. [Digital memory](../loss/digital.json), [Tape](../loss/tape.json), [Room](../loss/room.json), [Film](../loss/film.json) and [Disc](../loss/disc.json) define the menu order, tips, names and choices for both displays. Each machine’s `listenFor` gives the phone player a listening experiment during Recopy. Keep it within 104 characters and use the control names on that panel. Each item pairs a stored integer in `values` with the label at the same position in `options`. Add `widget: "bar"` for a draggable studio control. The bar follows the order of `values` and displays the corresponding `options` text, so tape speed can use its actual speed settings. Use `widget: "strip"` for up to five side-by-side choices. Omit `widget` for a menu such as tape stock. Keep the initial values aligned with the chip. Run `npm run spl:index` after editing the declaration. The catalog reads literal data without running the program.
 
 To try settings from the console, first connect a track to loop 1 in Loss Studio. The SPL address for that loop is zero.
 
@@ -1158,7 +1160,7 @@ loss.set k=0 key="bleed" value=60
 
 ### Move a loop control
 
-[The LFO panel](loss/motion.spl) sets the choices on both displays. On loop 1, reduce feedback over a three-beat cycle. Each completed pass keeps its changes.
+[The LFO panel](../loss/motion.json) sets the choices on both displays. On loop 1, reduce feedback over a three-beat cycle. Each completed pass keeps its changes.
 
 ```spl
 loss.set k=0 key="period" value=12
@@ -1185,6 +1187,12 @@ folder down by family: `effects/filter/wah.spl`, `effects/delay/echo.spl`, `libr
 name is still its id wherever it is filed (`effects/wah`, `use "east"`), so names are unique across a kind's folders,
 and moving a file between folders changes nothing that uses it. Folder names are lowercase. `node tools/spl_catalog.mjs`
 checks this and writes where each one is.
+
+What is data, not a script, lives beside this folder as JSON: the ROM wipes ([ui/wipes](../wipes)), the transition
+pads ([ui/transitions](../transitions)), the factory backdrops ([ui/backdrops](../backdrops)), the Loss Studio
+panels ([ui/loss](../loss)) and the tutorials ([ui/tutorials](../tutorials)). Script still opens
+each, shown as the command that does it (`wipes/27-pinwheel`, `transitions/breath`, `loss/tape`, `tutorials/acid`), to
+edit and run like any script; the catalogue reads the JSON.
 
 ## Words, and their translations
 

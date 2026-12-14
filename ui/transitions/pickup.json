@@ -1,0 +1,11 @@
+{
+  "name": "PICKUP",
+  "icon": "rx:PICKUP",
+  "about": "Echoes the last 1/16 of the bar, then plays on.",
+  "slot": 12,
+  "colour": "t6",
+  "pad": "rx:PICKUP",
+  "steps": [
+    {"op": "PICKUP", "parts": 1}
+  ]
+}

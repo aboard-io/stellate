@@ -7,15 +7,15 @@
 
 [Make a variation](IPHONE.md#make-a-variation) in Acid and Pulse lets players try linked repeats and independent copies on their draft, then points out the first changed hit and waits for playback to reach it in both sections. The [phone walkthrough](../tests/studio-guide.mjs) checks feedback through step 256, follows both playheads to the changed hit, compares both sections in song and loop playback and reverses the edits. A first-time player still needs to try it.
 
-[Listening steps](../ui/spl/tutorials/README.md#follow-a-return-by-ear) in The Return, Minuet and Rock follow the song through section changes. The [browser clock check](../tests/tutorial-listen.mjs) verifies that the spotlight follows a silent three-section song through a shared scene and waits for the ending before offering Next.
+[Listening steps](../ui/tutorials/README.md#follow-a-return-by-ear) in The Return, Minuet and Rock follow the song through section changes. The [browser clock check](../tests/tutorial-listen.mjs) verifies that the spotlight follows a silent three-section song through a shared scene and waits for the ending before offering Next.
 
-All five SPL tutorials now run on both displays. [Rock](../ui/spl/tutorials/rock.spl) keeps both pitches of the guitar chord visible and lets the player hear the backbeat before adding guitar. Its [touch test](../tests/ui/lores.js) checks the guitar entrance and a cancelled export followed by a successful retry.
+All five SPL tutorials now run on both displays. [Rock](../ui/tutorials/rock.json) keeps both pitches of the guitar chord visible and lets the player hear the backbeat before adding guitar. Its [touch test](../tests/ui/lores.js) checks the guitar entrance and a cancelled export followed by a successful retry.
 
-[One Picture](../ui/spl/tutorials/mirror.spl) checks the painted frame before the mirror exercise. The [browser check](../tests/tutorial-picture.mjs) draws on both halves, trims the shared edge and finds the earlier dissolve. The touch walkthrough covers the dotted grip and the compact LEN control.
+[One Picture](../ui/tutorials/mirror.json) checks the painted frame before the mirror exercise. The [browser check](../tests/tutorial-picture.mjs) draws on both halves, trims the shared edge and finds the earlier dissolve. The touch walkthrough covers the dotted grip and the compact LEN control.
 
-[Acid House](../ui/spl/tutorials/acid.spl) follows the player's own bass notes across both touch pages. The [filter exercise](../tests/tutorial-sweep.mjs) waits for a sweep in both directions during playback. The [touch walkthrough](../tests/ui/lores.js) changes an accent in a copied pattern, checks Undo, compares both sections and saves.
+[Acid House](../ui/tutorials/acid.json) follows the player's own bass notes across both touch pages. The [filter exercise](../tests/tutorial-sweep.mjs) waits for a sweep in both directions during playback. The [touch walkthrough](../tests/ui/lores.js) changes an accent in a copied pattern, checks Undo, compares both sections and saves.
 
-[Minuet](../ui/spl/tutorials/minuet.spl) now runs on both displays. The [touch walkthrough](../tests/ui/lores.js) checks Setup, preset choices, drawing through a beat, counting pattern repeats and saving. [Save checks](../tests/ui/help.js) cover refused writes and stale replies.
+[Minuet](../ui/tutorials/minuet.json) now runs on both displays. The [touch walkthrough](../tests/ui/lores.js) checks Setup, preset choices, drawing through a beat, counting pattern repeats and saving. [Save checks](../tests/ui/help.js) cover refused writes and stale replies.
 
 ## Read the instrument at playing size
 
@@ -96,7 +96,7 @@ The ten tools share [listening comparisons](../ui/spl/studios/README.md) across 
 
 [Playback modulation](../ui/spl/README.md#move-a-loop-control) bends all five machines live. [Audio tests](../tests/s88loss.cpp) measure head motion on Freeze and Recopy at three playback rates and compare two block sizes. [Script checks](../tests/ui/spl.js) cover control completion, unit mistakes and undo. [Song volume](SCENES-AND-LOSS.md#how-much-of-the-original-do-you-want) blends the song under the returns without changing the recording feed.
 
-[Loss](IPHONE.md#try-loss-studio) opens a private copy of an Acid or Pulse draft in a standalone player. The SPL panels share stepped bars and menus across the two displays and the phone. [Capture tests](../tests/loss-phone.mjs) check timing before routing, starting the song from Capture, a single waveform request per take, all five machines, tape speed, solo and copy history. Each [machine](../ui/spl/loss/machines.spl) gives a listening cue during Recopy. [Offline startup](../tests/pwa-startup.mjs) covers the extra looper code.
+[Loss](IPHONE.md#try-loss-studio) opens a private copy of an Acid or Pulse draft in a standalone player. The SPL panels share stepped bars and menus across the two displays and the phone. [Capture tests](../tests/loss-phone.mjs) check timing before routing, starting the song from Capture, a single waveform request per take, all five machines, tape speed, solo and copy history. Each [machine](../ui/loss/machines.json) gives a listening cue during Recopy. [Offline startup](../tests/pwa-startup.mjs) covers the extra looper code.
 
 - [ ] Test Acid with one thumb on a real phone, from a blank loop through saving and reopening. Keep the full editor available separately. Try [the inline song](IPHONE.md#make-a-loop-in-acid) with two saved loops. Record a filter sweep, copy a section and try a Mangle and a transition. Check whether players can hear and explain which edits affect one section and which affect the whole song. Leave desktop feature parity out of the phone workflow.
 

@@ -1,0 +1,11 @@
+{
+  "name": "STUTTER",
+  "icon": "rx:STUTTER",
+  "about": "Repeat a slice faster and faster as the next bar approaches.",
+  "slot": 0,
+  "colour": "t0",
+  "pad": "rx:STUTTER",
+  "steps": [
+    {"op": "STUTTER", "parts": 1}
+  ]
+}

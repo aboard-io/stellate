@@ -1,0 +1,60 @@
+{
+  "title": "Optical film",
+  "about": "Widen the slit to soften edges. Add dust and compare the same mark on successive prints.",
+  "panel": [
+    {
+      "key": "slit",
+      "widget": "bar",
+      "label": "Slit",
+      "initial": 60,
+      "tip": "How much of the soundtrack the reader sees at once, in microseconds",
+      "values": [0, 30, 40, 60, 80, 100, 120, 160],
+      "options": ["Point", "30 us", "40 us", "60 us", "80 us", "100 us", "120 us", "160 us"]
+    },
+    {
+      "key": "contrast",
+      "widget": "bar",
+      "label": "Contrast",
+      "initial": 20,
+      "tip": "Round off loud peaks with each new print",
+      "values": [0, 5, 10, 20, 30, 40, 50, 60, 80, 100],
+      "options": ["Off", "5%", "10%", "20%", "30%", "40%", "50%", "60%", "80%", "100%"]
+    },
+    {
+      "key": "filmRate",
+      "widget": "bar",
+      "label": "Film speed",
+      "initial": 24,
+      "tip": "Set the number of frames passing the gate each second",
+      "values": [16, 18, 24, 25, 30],
+      "options": ["16 fps", "18 fps", "24 fps", "25 fps", "30 fps"]
+    },
+    {
+      "key": "weave",
+      "widget": "bar",
+      "label": "Weave",
+      "initial": 10,
+      "tip": "Let the strip drift sideways so a little of each channel reaches the other",
+      "values": [0, 5, 10, 20, 30, 40, 50, 60, 80, 100],
+      "options": ["Off", "5%", "10%", "20%", "30%", "40%", "50%", "60%", "80%", "100%"]
+    },
+    {
+      "key": "grain",
+      "widget": "bar",
+      "label": "Grain",
+      "initial": 10,
+      "tip": "Give each print a fresh grain pattern",
+      "values": [0, 5, 10, 20, 30, 40, 50, 60, 80, 100],
+      "options": ["Off", "5%", "10%", "20%", "30%", "40%", "50%", "60%", "80%", "100%"]
+    },
+    {
+      "key": "dust",
+      "widget": "bar",
+      "label": "Dust",
+      "initial": 0,
+      "tip": "Block the light briefly at the same spots on every pass",
+      "values": [0, 5, 10, 20, 30, 40, 50, 60, 80, 100],
+      "options": ["Off", "5%", "10%", "20%", "30%", "40%", "50%", "60%", "80%", "100%"]
+    }
+  ]
+}

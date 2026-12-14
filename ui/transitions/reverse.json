@@ -1,0 +1,11 @@
+{
+  "name": "REVERSE",
+  "icon": "rx:REVERSE",
+  "about": "Listen for the swell before each drum hit when the bar plays backwards.",
+  "slot": 5,
+  "colour": "t6",
+  "pad": "rx:REVERSE",
+  "steps": [
+    {"op": "REVERSE", "parts": 1}
+  ]
+}

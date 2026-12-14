@@ -2,7 +2,7 @@
 // (os/hires/pages/v-help.js draws it). The manual is data: ui/manual/<chapter>.json, one a page of the machine and
 // THE MACHINE for what is everywhere (each its lead, its paragraphs, its areas with the commands that live there, its
 // how-tos), ui/manual/icons.json (every icon, what it is a picture of: tools/make_icons.mjs writes it) and
-// ui/spl/tutorials/*.spl (first songs, step by step: a step is done when its command runs). Every command a person
+// ui/tutorials/*.json (first songs, step by step: a step is done when its command runs). Every command a person
 // can run is in one chapter's area (tests/ui/help.js), so the manual cannot fall behind the machine. F1 (or ?) over a
 // control opens the manual at that control's command.
 (function () {

@@ -1,5 +1,0 @@
-# @preset 1
-# @icon vidStadium
-# @about Lay the light beams over a dark stage and try Screen.
-
-vid.backdrop name="STADIUM" gen="LASER" speed=90 knobs=[16, 200, 1, 255, 6]

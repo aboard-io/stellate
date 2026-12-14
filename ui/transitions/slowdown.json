@@ -1,0 +1,11 @@
+{
+  "name": "SLOWDOWN",
+  "icon": "rx:SLOWDOWN",
+  "about": "Listen for the pitch dropping as the tape slows to a stop.",
+  "slot": 1,
+  "colour": "t4",
+  "pad": "rx:SLOWDOWN",
+  "steps": [
+    {"op": "SLOWDOWN", "parts": 1}
+  ]
+}

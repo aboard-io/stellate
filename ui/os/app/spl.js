@@ -1314,6 +1314,12 @@ A.openScriptAddress=async(path,wanted)=>{
   if (path.startsWith('effects/') && A.effectPlan(o.src)) C.exec('spl.effect',{});
 };
 A.factoryPanelOpen = () => !!factoryPanel && U.spl.src===factoryPanel && U.spl.name.startsWith('panels/');
+/** the machine's transitions, backdrops, Loss Studio panels and tutorials: data (ui/transitions, ui/backdrops, ui/loss,
+ * ui/tutorials), not scripts; Script shows each as the script that does it (the song's own transition is a script) */
+const dataKind = (/** @type {string} */ p) => (p.startsWith('transitions/') && p !== 'transitions/current') || /^(backdrops|loss|tutorials)\//.test(p);
+/** @param {string} p @param {any} d */
+const dataScript = (p,d) => p.startsWith('transitions/') ? P.transitionScript(d) : p.startsWith('backdrops/') ? window.S88Pix.backdropScript(d) :
+  p.startsWith('loss/') ? P.lossScript(d) : P.tutorialScript(d);
 /** one of the machine's scripts, into SCRIPT (U.spl.src) to read and RUN @param {string} name
  * @param {()=>boolean} [stillWanted]
  * @returns {Promise<{ ok: boolean, path: string, src: string }>} */
@@ -1326,9 +1332,10 @@ A.splOpen = (name,stillWanted) => { const p = A.splFind(name); if (!p) return Pr
   const family=A.splWipes[id];
   const installed=installedPixel(p), backdrop=savedBackdrop(p), patch=installed || backdrop?.picture;
   const source = p.startsWith('macros/') ? A.macroSource(p.slice(7)) : patch ? channelSource(patch) : backdrop ? backdropSource(backdrop.scene) : saved?.src || (tr?.source && A.transitionScript(P.parse(tr.source)) ? tr.source : '') || (tr?.steps ? 'section.transition k=here.section mode=' + JSON.stringify(tr.title || 'MOVE') + ' steps=[\n' +
-    tr.steps.map(s => '  {op: ' + JSON.stringify(s.op) + ', parts: ' + Number(s.parts) + '}').join(',\n') + '\n]\n' : family ? window.S88L.fetchText('wipes/'+family+'.json') : window.S88L.fetchText('spl/' + p + '.spl')); // (a ROM wipe is data, ui/wipes: Script shows it as the script that puts it on a channel)
+    tr.steps.map(s => '  {op: ' + JSON.stringify(s.op) + ', parts: ' + Number(s.parts) + '}').join(',\n') + '\n]\n' : family ? window.S88L.fetchText('wipes/'+family+'.json') : dataKind(p) ? window.S88L.fetchText(p + '.json') : window.S88L.fetchText('spl/' + p + '.spl')); // (a ROM wipe, a transition, a backdrop is data, ui/wipes and the rest: Script shows it as the script that does it)
   return Promise.resolve(source).then(src => {
     if (family && src!=null) src=window.S88Pix.wipeScripts(JSON.parse(src))[id-parseInt(family,10)];
+    else if (src!=null && dataKind(p)) src=dataScript(p,JSON.parse(src));
     if ((stillWanted && !stillWanted()) || src == null || (patch && !src)) return { ok: false, path: p, src: '' };
     A.closePanel(); revision++; picture=null; pixel=null; voice=null; effect=null; pending=null; U.spl.out = []; U.spl.ran = 0; U.spl.src = String(src).slice(0, 20000); U.spl.err = ''; U.spl.line = 0; U.spl.name = p; if (U.design) U.design.tool = SCRIPT;
     if (test.voice || test.draft) test.stop();

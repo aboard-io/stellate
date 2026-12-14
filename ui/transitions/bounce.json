@@ -1,0 +1,14 @@
+{
+  "name": "BOUNCE",
+  "icon": "rx:BOUNCE",
+  "about": "Answer half speed with double speed, twice.",
+  "slot": 17,
+  "colour": "t2",
+  "pad": "rx:BOUNCE",
+  "steps": [
+    {"op": "HALF", "parts": 1},
+    {"op": "DOUBLE", "parts": 1},
+    {"op": "HALF", "parts": 1},
+    {"op": "DOUBLE", "parts": 1}
+  ]
+}

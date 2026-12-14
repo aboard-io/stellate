@@ -776,6 +776,9 @@ interface SplScope { bindings:Map<string,{fn:string;literals:unknown[]}>; parame
 type StudyGoal = {kind:'pitch';count:number} | {kind:'time'} | {kind:'pad';pad:number};
 interface StudyAction { source:string;cmd:string;args:CommandArgs }
 interface S88SplApi {
+  literalText(v:any,ind?:number):string;
+  tutorialScript(d:{title:string;steps:{watch:string;say:string}[]}&Record<string,any>):string;
+  lossScript(d:{title:string;about:string;panel:any[]}):string;
   transitionScript(d:{name:string;about?:string;steps:{op:string;parts:number}[]}):string;
   controlNumber(c:FaceControl,t:number):number;
   knobUnits(unit:string):string[];

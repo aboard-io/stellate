@@ -112,7 +112,7 @@ module.exports = (H, assert) => {
   T['transitions: edit the SPL score on the selected section, undo and reload it into the chip'] = async () => {
     const start = V.clone(M.song), at = H.U.arrange.at, script = {...H.U.spl}, tool = H.U.design.tool, A = window.S88App;
     const play = src => window.S88Spl.run(src, A.splHost);
-    const source = name => fs.readFileSync(path.join(root,'spl/transitions',name+'.spl'),'utf8');
+    const source = name => window.S88Spl.transitionScript(JSON.parse(fs.readFileSync(path.join(root,'transitions',name+'.json'),'utf8')));
     try {
       H.page('arrange'); H.U.arrange.at = 0;
       for (const name of A.splFiles.transitions) {
@@ -154,7 +154,7 @@ module.exports = (H, assert) => {
       V.setSong(song); U.arrange.at=0;
       A.transport=e=>events.push(e);
       H.page('design'); C.exec('design.tool',{value:6});
-      C.exec('spl.text',{value:fs.readFileSync(path.join(root,'spl/transitions/splicer.spl'),'utf8')});
+      C.exec('spl.text',{value:window.S88Spl.transitionScript(JSON.parse(fs.readFileSync(path.join(root,'transitions/splicer.json'),'utf8')))});
       H.frames(2);
       const record=H.texts.find(t=>t.s==='RECORD'), splice=H.texts.find(t=>t.s==='SPLICER' && t.y>record?.y);
       for (const row of [record,splice])

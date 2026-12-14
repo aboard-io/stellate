@@ -1,0 +1,12 @@
+{
+  "name": "BACKSPIN",
+  "icon": "rx:BACKSPIN",
+  "about": "Listen for a short scratch before the sound runs backwards.",
+  "slot": 18,
+  "colour": "t6",
+  "pad": "rx:BACKSPIN",
+  "steps": [
+    {"op": "SCRATCH", "parts": 1},
+    {"op": "REVERSE", "parts": 3}
+  ]
+}

@@ -1,6 +1,0 @@
-# @icon rx:FILTER DROP
-# @about Follow the high notes as they fade. They come back on beat one.
-# @pad 11 t5 rx:FILTER DROP
-section.transition k=here.section mode="FILTER DROP" steps=[
-  {op: "FILTERDROP", parts: 1}
-]

@@ -1,0 +1,12 @@
+{
+  "name": "BRAKE",
+  "icon": "rx:BRAKE",
+  "about": "Slow the tape for three parts, then leave the last part silent.",
+  "slot": 16,
+  "colour": "t4",
+  "pad": "rx:BRAKE",
+  "steps": [
+    {"op": "SLOWDOWN", "parts": 3},
+    {"op": "REST", "parts": 1}
+  ]
+}

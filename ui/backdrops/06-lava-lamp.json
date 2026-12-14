@@ -1,0 +1,9 @@
+{
+  "name": "LAVA LAMP",
+  "icon": "vidLava",
+  "about": "Let the colours drift behind a still drawing.",
+  "preset": 1,
+  "gen": "PLASMA",
+  "speed": 40,
+  "knobs": [2, 40, 60, 1, 1]
+}

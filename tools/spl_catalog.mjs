@@ -8,8 +8,12 @@ import { loadG } from './icons/lib.mjs';
 import { createContext, runInContext } from 'node:vm';
 
 const ui = resolve(dirname(fileURLToPath(import.meta.url)), '../ui');
-// (S88_SPL, S88_WIPES and S88_SPL_CATALOG index another copy, a translated one: tools/spl_strings.mjs --apply)
+// (S88_SPL, S88_WIPES, S88_TRANSITIONS, S88_BACKDROPS and S88_SPL_CATALOG index another copy, a translated one:
+// tools/spl_strings.mjs --apply)
 const wipesDir = process.env.S88_WIPES ? resolve(process.env.S88_WIPES) : join(ui, 'wipes');
+// Transitions and backdrops are data too, one command and its tags: ui/transitions/NAME.json, ui/backdrops/NN-name.json.
+const dataDirs = { transitions: process.env.S88_TRANSITIONS ? resolve(process.env.S88_TRANSITIONS) : join(ui, 'transitions'),
+  backdrops: process.env.S88_BACKDROPS ? resolve(process.env.S88_BACKDROPS) : join(ui, 'backdrops') };
 const root = process.env.S88_SPL ? resolve(process.env.S88_SPL) : join(ui, 'spl'), out = process.env.S88_SPL_CATALOG ? resolve(process.env.S88_SPL_CATALOG) : join(ui, 'os/app/spl-catalog.js');
 const read = file => readFileSync(file, 'utf8');
 const ctx = createContext({ window: {} });
@@ -20,8 +24,12 @@ for (const mod of ['micro','micro-frame','micro-pix','micro-note','spl','spl-man
 
 // Studio commands depend on the cards and tools. Read those literals first,
 // before loading the host that checks calls to tool() in other scripts.
-// ROM wipes are data, not scripts: ui/wipes/NN-name.json (read below), never ui/spl/wipes.
-const programs = readdirSync(root, { recursive: true }).filter(f => /\.spl$/i.test(f) && f.split(sep)[0] !== 'wipes').sort();
+// ROM wipes, transitions and backdrops are data, not scripts: ui/wipes, ui/transitions and ui/backdrops (read below),
+// never ui/spl/wipes, ui/spl/transitions or ui/spl/backdrops.
+const programs = readdirSync(root, { recursive: true }).filter(f => /\.spl$/i.test(f) && !['wipes','transitions','backdrops'].includes(f.split(sep)[0])).sort();
+// Each transition and backdrop stands in the index where its script stood (kind/name.spl), so the menus keep their order.
+const dataFiles = new Map(Object.entries(dataDirs).flatMap(([kind,dir]) => readdirSync(dir).filter(f => /\.json$/i.test(f))
+  .map(f => [kind+sep+f.slice(0,-5)+'.spl', {kind, file:f, dir}])));
 const {S88Spl:S,S88Pix:X,S88Micro:MC}=ctx.window;
 const templates=new Map(), studioPatches={}, patchNames=new Set();
 const sourceOf=path=>{
@@ -94,7 +102,53 @@ const files = Object.fromEntries(folders.map(kind => [kind, []]));
 const artwork = loadG(), metadata = {}, libraries = {}, paths = {};
 const editorStudios = [];
 const studios = [], rooms = [], modules = [], tutorials = [], backdrops = [], lossPanels = {}, clipTools = [], wipeCode = [], wipeFiles = {}, pixels = [], panels = [], studies = [], errors = [], imports = [];
-for (const path of programs) {
+// A transition or backdrop: the JSON, checked, and the script Script shows for it (S88Spl.transitionScript,
+// S88Pix.backdropScript) parsed as the machine will.
+function readData({kind, file, dir}) {
+  const name = file.slice(0,-5), fail = message => errors.push('ui/' + kind + '/' + file + ': ' + message);
+  if (!/^[a-z0-9][a-z0-9-]*\.json$/.test(file)) { fail('Use lowercase letters, digits and hyphens'); return; }
+  let d;
+  try { d = JSON.parse(read(join(dir,file))); } catch (e) { fail(e.message); return; }
+  const text = (v,max) => typeof v==='string' && v.trim()===v && v.length>0 && v.length<=max && !/[\r\n]/.test(v);
+  if (!d || typeof d!=='object' || Array.isArray(d)) { fail('Write one JSON object'); return; }
+  if (!text(d.icon,48) || !text(d.about,180)) { fail('Give an icon of 1 to 48 characters and an about of 1 to 180'); return; }
+  if (files[kind].includes(name)) fail('Another '+kind+' file is called '+name);
+  files[kind].push(name);
+  if (![12,24].every(n=>artwork.iconSizes(d.icon).includes(n))) fail('Choose an icon with 12 and 24 pixel drawings: '+d.icon);
+  try {
+    if (kind==='transitions') {
+      const keys=['name','icon','about','slot','colour','pad','steps'];
+      if (Object.keys(d).some(k=>!keys.includes(k))) throw Error('Use '+keys.join(', '));
+      if (typeof d.name!=='string' || !Number.isInteger(d.slot) || typeof d.colour!=='string' || (d.pad!==undefined && !text(d.pad,48)) || !Array.isArray(d.steps))
+        throw Error('Give a name, slot, colour, steps and an optional pad');
+      const parsed=S.parse(S.transitionScript(d));
+      if (!parsed.ok) throw Error('line '+parsed.line+' — '+parsed.error);
+      if (!S.transition(parsed)) throw Error('Give steps like [{"op": "DRY", "parts": 1}]');
+      metadata[kind+'/'+name] = { icon: d.icon, about: d.about, pad: d.slot+' '+d.colour+(d.pad!==undefined ? ' '+d.pad : '') };
+    } else {
+      const keys=['name','icon','about','preset','gen','speed','knobs','seed'];
+      if (Object.keys(d).some(k=>!keys.includes(k))) throw Error('Use '+keys.join(', '));
+      if (!Array.isArray(d.knobs)) throw Error('Give knobs as a list of numbers');
+      const info = metadata[kind+'/'+name] = { icon: d.icon, about: d.about };
+      const parsed=S.parse(X.backdropScript(d));
+      if (!parsed.ok) throw Error('line '+parsed.line+' — '+parsed.error);
+      if (parsed.uses.length || Object.keys(parsed.defs).length || parsed.prog.length!==1 || parsed.prog[0]?.id!=='vid.backdrop')
+        throw Error('Write one vid.backdrop command');
+      const args=X.literalArgs(parsed.prog[0].args);
+      const problem=X.backdropError(args);
+      if (problem) throw Error(problem);
+      const title=args.name.trim().toUpperCase();
+      if (backdrops.some(b=>b.name===title)) throw Error('Duplicate backdrop '+title);
+      info.title = title;
+      const preset=d.preset;
+      if (preset!==undefined && (![1,2,3].includes(preset) || backdrops.some(b=>b.gen===args.gen && b.preset!=null)))
+        throw Error('Choose one layer preset position from 1 to 3 per generator');
+      backdrops.push({...args,name:title,file:name,preset});
+    }
+  } catch (e) { fail(e.message); }
+}
+for (const path of [...programs, ...dataFiles.keys()].sort()) {
+  if (dataFiles.has(path)) { readData(dataFiles.get(path)); continue; }
   const parts = path.split(sep), kind = parts[0], file = parts.at(-1), name = file.slice(0,-4);
   const source = read(join(root,path));
   const fail = message => errors.push('ui/spl/' + path + ': ' + message);
@@ -227,7 +281,7 @@ for (const path of programs) {
     fail('An @insert needs @title, @icon and @about in effects/ and cannot also use @factory');
   if (info.factory && (kind!=='effects' || !/^[1-9]\d*$/.test(info.factory) || !info.title || !info.icon || !info.about))
     fail('A factory effect needs a positive @factory number, @title, @icon and @about in effects/');
-  if (info.pad && kind!=='transitions') fail('Only transitions use @pad');
+  if (info.pad) fail('Only transitions (ui/transitions) have a pad');
   if (Object.keys(info).length) metadata[kind+'/'+name] = info;
   if (kind==='loss') {
     const stmt=parsed.prog[0];
@@ -272,25 +326,6 @@ for (const path of programs) {
       }
       lossPanels[name]=panel;
     } catch(e) { fail(e.message); }
-  }
-  if (kind==='backdrops') {
-    try {
-      if (!info.about || !info.icon) throw Error('Supply @icon and @about');
-      if (parsed.uses.length || Object.keys(parsed.defs).length || parsed.prog.length!==1 || parsed.prog[0]?.id!=='vid.backdrop')
-        throw Error('Write one vid.backdrop command');
-      const args=ctx.window.S88Pix.literalArgs(parsed.prog[0].args);
-      const problem=ctx.window.S88Pix.backdropError(args);
-      if (problem) throw Error(problem);
-      const title=args.name.trim().toUpperCase();
-      if (info.title && info.title.toUpperCase()!==title) throw Error('Use the scene name as the title');
-      if (backdrops.some(b=>b.name===title)) throw Error('Duplicate backdrop '+title);
-      info.title ||= title;
-      const slots=[...source.matchAll(/^# @preset\b(.*)$/gm)];
-      const preset=slots.length ? Number(slots[0][1].trim()) : undefined;
-      if (preset!=null && (slots.length!==1 || ![1,2,3].includes(preset) || backdrops.some(b=>b.gen===args.gen && b.preset!=null)))
-        throw Error('Choose one layer preset position from 1 to 3 per generator');
-      backdrops.push({...args,name:title,file:name,preset});
-    } catch (e) { fail(e.message); }
   }
   if (kind==='clip-mangles') {
     try {

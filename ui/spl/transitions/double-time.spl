@@ -1,6 +1,0 @@
-# @icon rx:DOUBLE TIME
-# @about Keep tapping the original pulse as the sound doubles in speed.
-# @pad 4 t2 rx:DOUBLE TIME
-section.transition k=here.section mode="DOUBLE TIME" steps=[
-  {op: "DOUBLE", parts: 1}
-]

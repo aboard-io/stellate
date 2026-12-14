@@ -1,0 +1,11 @@
+{
+  "name": "HALF TIME",
+  "icon": "rx:HALF TIME",
+  "about": "Count the beat while the sound moves at half speed.",
+  "slot": 3,
+  "colour": "t5",
+  "pad": "rx:HALF TIME",
+  "steps": [
+    {"op": "HALF", "parts": 1}
+  ]
+}

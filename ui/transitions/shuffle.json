@@ -1,0 +1,11 @@
+{
+  "name": "SHUFFLE",
+  "icon": "rx:SHUFFLE",
+  "about": "Pick out a drum hit. Where does it land when the slices change places?",
+  "slot": 6,
+  "colour": "t3",
+  "pad": "rx:SHUFFLE",
+  "steps": [
+    {"op": "SHUFFLE", "parts": 1}
+  ]
+}
