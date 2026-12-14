@@ -137,8 +137,8 @@ function songSummary(x,y,w,h) {
     G.fill(bx,yy+2,Math.round(bw*lev/100),2,silent?'g6':'g4');
     K.meter(bx,yy+4,bw,rowH-6,silent?0:M.meters && M.meters[i],{dim:silent,pad:0});
     if (t.inserts?.length) K.label('mon.fx'+i,x+w-12,yy+rowH/2,12,String(t.inserts.length),'g4','small','right');
-    K.region(x,yy,w,rowH,{id:'mon.row.t'+i,cursor:'hand',tip:t.name+(silent?', silent':'')+', level '+C.fmt.db(lev)+(t.inserts?.length?', '+t.inserts.length+' inserts':''),
-      click:()=>{ V.selectTrack(i); C.exec('go.mix'); }});
+    K.region(x,yy,w,rowH,{id:'mon.row.t'+i,cmd:'track.select',args:{t:i},cursor:'hand',tip:t.name+(silent?', silent':'')+', level '+C.fmt.db(lev)+(t.inserts?.length?', '+t.inserts.length+' inserts':''),
+      click:()=>{ C.exec('track.select',{t:i}); C.exec('go.mix'); }});
   });
 }
 
