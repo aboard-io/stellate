@@ -35,7 +35,7 @@ function sequence(r, p) {
   }
   // a key change: the song's frame moved, every chord and note written in the key with it
   rows.push({ head: 'MOVE THE SONG' });
-  rows.push({ row: [['DOWN', 'A 5TH DOWN', 'down'], ['UP', 'A 5TH UP', 'up'], ['RELATIVE', 'RELATIVE', null], ['PARALLEL', 'PARALLEL', null]].map(([move, label, icon]) => B('song.modulate', { move }, /** @type {string} */ (label), icon)) });
+  rows.push({ row: [['DOWN', '5TH', 'down'], ['UP', '5TH', 'up'], ['RELATIVE', 'RELATIVE', null], ['PARALLEL', 'PARALLEL', null]].map(([move, label, icon]) => B('song.modulate', { move }, /** @type {string} */ (label), icon)) });
   rows.push({ head: 'SEQUENCES' });
   rows.push({ row: [B('prog.new', {}, 'NEW', 'newdoc'), B('lo.sheet', { kind: 'progLibrary' }, 'LIBRARY', 'star'), B('prog.dup', { p: pi }, 'COPY', 'dup'), B('prog.remove', { p: pi }, '', 'trash', { w: 30 })] });
   LO.form('lo.ch.s', b, rows.map(rw => rw.row ? Object.assign(rw, { row: rw.row.map(c => c && c.btn && c.btn.w ? Object.assign({ w: c.btn.w }, c) : c) }) : rw));

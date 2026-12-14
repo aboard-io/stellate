@@ -33,14 +33,14 @@ function macros(r, p) {
   // (the cube registers, CUBE, CUBE Y and CUBE Z, are one tab, as HI-RES's: their ticks one path through the cube
   // (V.chip.tickDesc), the tick playing its point; each register's bars under it, the cube's places set a register at a time)
   const k = Math.min(5, clamp(U.chip.mac | 0, 0, MNAME.length - 1)), cube = k === 5, m = macOf(c, k), n = cube ? P.cubeLen(c) : m.v.length, tick = liveTick(c);
-  rows.push({ row: MNAME.slice(0, 6).map((/** @type {string} */ nm, /** @type {number} */ q) => B('chip.mac', { mac: q }, nm, null, { on: k === q, col: 'select' })).concat([B('sound.audition', {}, '', 'speaker', { w: 30, hold: (/** @type {boolean} */ on) => C.exec('sound.audition', { on }), on: !!U.drv.held, col: 'amber', ink: 'ink' })]) });
+  rows.push({ row: MNAME.slice(0, 6).map((/** @type {string} */ nm, /** @type {number} */ q) => B('chip.mac', { mac: q }, nm, null, { on: k === q, col: 'select' })) }); // (the six tabs alone in their row: each name whole)
   // (the cube's point is the newest tick: a place tapped moves it there, a place held adds a tick there; REC records a
   // gesture of it as the ticks, WANDER walks them)
   if (cube) { if (n) rows.push(...LO.cube('lo.chip.k', V.chip.tickDesc(c, ch, tick), { h: Math.min(96, b.h - LO.ROW - 2 * LO.GAP), // (on the first screen under the tabs: its REC and WANDER a finger's size)
       mark: at => C.exec('chip.place', { i: P.cubeLen(C.ctx()), x: Math.round(at[0]), y: Math.round(at[1]), z: Math.round(at[2]), add: true }) }));
     [5, 6, 7].forEach(q => { rows.push({ text: MNAME[q], col: 'g5' }); rows.push({ h: 40, draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => V.chip.bars(ch, q, x, y, w, h, { id: 'lo.chip.bars' + q, tick, small: true }) }); }); }
   else rows.push({ h: 96, draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => V.chip.bars(ch, k, x, y, w, h, { id: 'lo.chip.bars', tick, small: w < 200 }) });
-  rows.push({ row: [B('chip.tick', { mac: k, d: 1 }, 'TICK', 'plus'), B('chip.tick', { mac: k, d: -1 }, '', 'del', { w: 30 }), B('chip.clear', { mac: k }, '', 'init', { w: 30 })] });
+  rows.push({ row: [B('chip.tick', { mac: k, d: 1 }, 'TICK', 'plus'), B('chip.tick', { mac: k, d: -1 }, '', 'del', { w: 30 }), B('chip.clear', { mac: k }, '', 'init', { w: 30 }), B('sound.audition', {}, '', 'speaker', { w: 30, hold: (/** @type {boolean} */ on) => C.exec('sound.audition', { on }), on: !!U.drv.held, col: 'amber', ink: 'ink' })] });
   if (n) rows.push({ h: 34, row: [{ num: 'chip.point', args: { mac: k, key: 'loop' }, label: 'LOOP' }, { num: 'chip.point', args: { mac: k, key: 'rel' }, label: 'REL' }] });
   if (k < 2) rows.push(B('chip.mode', { mac: k, value: (m.mode | 0) ? 0 : 1 }, MODES[k][m.mode | 0], null, { tip: 'Tap for ' + MODES[k][(m.mode | 0) ? 0 : 1] }));
   rows.push({ head: 'START AGAIN FROM' });

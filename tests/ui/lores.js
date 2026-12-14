@@ -202,13 +202,14 @@ module.exports = (H, assert) => {
         tapId(flag.id);tapId('lo.t.undo');assert(!help.stepReady());tapId(flag.id);next();
       }
       guide();const cut=field('patch.value',{key:'cut'}),[cx,cy]=H.center(cut);
-      tapId('lo.t.stop');drag(cut,cx,cy,cx-14,cy); // (CUT across THE FILTER's cube, a pad: a press goes where it is pressed)
-      assert(!help.stepReady() && help.sweepGoal().hint.includes('Play'));
+      tapId('lo.t.stop');const cut0=V.patch().cut;drag(cut,cx,cy,cx+10,cy); // (CUT across THE FILTER's cube, a pad: a press goes where it is pressed; brighter, stopped: not yet)
+      assert(V.patch().cut>cut0,'brighter while stopped');assert(!help.stepReady() && help.sweepGoal().hint.includes('Play'));
       tapId('lo.t.play');H.frames(2);
-      drag(cut,cx-14,cy,cx+84,cy); // (from where the point is now)
+      const edge=cut.x+cut.w-2;
+      drag(cut,cx+10,cy,edge,cy); // (from where the point is now, to the pad's bright edge)
       assert.equal(help.sweepGoal().direction,1,JSON.stringify(help.sweepGoal()));
       assert(!help.stepReady() && H.texts.some(t=>t.s.includes('Brighter')));
-      drag(cut,cx+84,cy,cx,cy);next();
+      drag(cut,edge,cy,cx,cy);next();
       guide();next();
       guide();tapId(field('mix.smart').id);next();
       guide();row('LOOP');next();

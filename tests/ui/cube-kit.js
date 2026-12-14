@@ -192,6 +192,19 @@ module.exports = (H, assert) => {
       // point, each a handle; empty space still takes an LFO's drop (its dest), and a drag there turns it
       { const bg = H.hit('v.cube.wire'); assert(bg && bg.dest, 'small: empty space a drop target'); }
       assert([0, 1, 2, 3].every(i => H.hit('v.cube.wire.p' + i)) && H.hit('v.cube.wire.pt') && !H.hit('v.cube.wire.l1'), 'small: four places and the point, no leg handles');
+      // the sustain where the point is (S 0: the held level CUT's own, as in most sounds): the point is still the
+      // topmost handle there, and a drag of it moves the filter, not the envelope; REC armed, the drag is recorded
+      for (const rec of [false, true]) {
+        Object.assign(V.patch(), { menv: { a: 100, d: 300, s: 0, r: 400 } }); Doc.sync(); Doc.seal(); H.frames(2);
+        const pt = H.hit('v.cube.wire.pt'), c = [pt.x + pt.w / 2, pt.y + pt.h / 2]; assert.strictEqual(K.find(c[0], c[1]).id, 'v.cube.wire.pt', 'the point the topmost handle where it is');
+        if (rec) { H.clickId('snd.k.rec'); assert(U.cubeRec['snd.k'], 'armed'); }
+        const s0 = JSON.stringify(V.patch().menv), c0 = V.patch().cut, n = steps(); H.drag(c[0], c[1], c[0] + 24, c[1] - 12, 8); H.frames(1);
+        assert(V.patch().cut !== c0 && JSON.stringify(V.patch().menv) === s0, 'a drag of the point moves the filter, not the envelope: ' + [c0, V.patch().cut, JSON.stringify(V.patch().menv)]);
+        assert.strictEqual(steps(), n + 1, 'one undo step');
+        if (rec) assert(window.S88App.filterPath() >= 0 && !U.cubeRec['snd.k'], 'REC: the drag a path the filter walks');
+        V.undo(); H.frames(1);
+      }
+      Object.assign(V.patch(), { menv: { a: 100, d: 300, s: 50, r: 400 } }); Doc.sync(); Doc.seal(); H.frames(2);
       lints('SOUND, the filter envelope in the voice panel\'s WIRE');
       // the RIBBON drags the times: A, D, R; the page's strip names the path edited and holds REC, RETRACE, WANDER, EXPAND
       C.exec('cube.view', { id: 'v.cube', v: 'ribbon' }); H.frames(2); lints('SOUND, the filter envelope on the RIBBON');
@@ -220,6 +233,7 @@ module.exports = (H, assert) => {
       lints('SOUND, the filter\'s cube expanded');
       // expanded, WIRE edits the envelope beside the point: four places, each a handle, the point its own
       const ps = [0, 1, 2, 3].map(i => H.hit('v.cube.wire.p' + i)); assert(ps.every(Boolean) && H.hit('v.cube.wire.pt'), 'four places and the point, each a handle: ' + ps.map(Boolean));
+      { const pt = H.hit('v.cube.wire.pt'); assert.strictEqual(K.find(pt.x + pt.w / 2, pt.y + pt.h / 2).id, 'v.cube.wire.pt', 'expanded: the point the topmost handle where it is'); }
       assert(H.texts.some(t => t.s === 'ENVELOPE') && H.hit('v.cube.rec') && H.hit('v.cube.wander'), 'its own strip names the path edited, with REC and WANDER');
       const mid = (/** @type {any} */ q) => { assert(q, 'a handle: ' + K.hits.filter(h => /^v\.cube/.test(h.id)).map(h => h.id).join(' ')); return [q.x + q.w / 2, q.y + q.h / 2]; };
       // the height: dragged on along CUT (away from the rest), ENV follows; CUT and RES stay; one undo step

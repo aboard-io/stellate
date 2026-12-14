@@ -103,6 +103,15 @@ module.exports = (H, assert) => {
       assert(M.song.tracks[1].pan > 40 && M.song.tracks[1].level > lev0, 'right and nearer: pan ' + M.song.tracks[1].pan + ', level ' + M.song.tracks[1].level);
       assert.strictEqual(steps(), n + 1, 'the drag: one undo step');
       V.undo(); assert.strictEqual(M.song.tracks[1].pan, pan0, 'undone');
+      // a track chosen elsewhere (its fader's name, the track list) after a press: the stage follows it, its point the chosen
+      V.selectTrack(4); H.frames(2); assert.strictEqual(K.cube.state('mx.stage').psel, 4, 'the stage follows the track chosen');
+      { const lv0 = M.song.tracks[4].level, b0 = M.song.tracks[1].level; H.drag(...H.center(pad), pad.x + pad.w * 0.5, pad.y + pad.h * 0.1); H.frames(2);
+        assert(M.song.tracks[4].level !== lv0 && M.song.tracks[1].level === b0, 'its point moves the track chosen'); V.undo(); }
+      V.selectTrack(1); H.frames(2);
+      // another track where the chosen is (the same pan, level and send): the chosen point is on top, a press there its own
+      { const a = M.song.tracks[1], b = M.song.tracks[2], keep = [b.pan, b.level, (b.sends || []).slice()]; b.pan = a.pan; b.level = a.level; b.sends = (a.sends || []).slice(); H.frames(2);
+        const pt = H.hit('mx.stage.xy.pt'); assert(pt, 'the chosen point a handle'); assert.strictEqual(K.find(pt.x + pt.w / 2, pt.y + pt.h / 2).id, 'mx.stage.xy.pt', 'the chosen point on top of another there');
+        [b.pan, b.level, b.sends] = keep; H.frames(1); }
       // a track PLACE puts: LEFT-RIGHT is its azimuth, NEAR-FAR its distance, the same point PLACE moves
       C.exec('place.render', { value: 'PHONES' }); H.frames(2);
       n = steps(); H.drag(...H.center(pad), pad.x + 8, pad.y + 8); H.frames(2); // (SLICES: the chosen point goes where its pad is pressed)
@@ -123,12 +132,14 @@ module.exports = (H, assert) => {
   T['place: every placed track a point of its own on PLACE\'s stage: a press chooses it, a drag moves its place, one undo step; the same point as MIX\'s STAGE'] = async () => {
     const start = V.clone(M.song), t0 = U.track;
     try {
-      [1, 0].forEach(t => { V.selectTrack(t); C.exec('place.render', { value: 'PHONES' }); }); U.cubeView = { 'pl.cube': { v: 'slices' } }; U.cubeSel = {}; H.page('place'); H.frames(2);
+      // (two places apart: where two points are one, the chosen is on top, a press there its own)
+      [1, 0].forEach(t => { V.selectTrack(t); C.exec('place.render', { value: 'PHONES' }); if (t) C.exec('place.value', { key: 'az', value: 60 }); }); U.cubeView = { 'pl.cube': { v: 'slices' } }; U.cubeSel = {}; H.page('place'); H.frames(2);
       const q = H.hit('pl.cube.xy.q1'), pad = H.hit('pl.cube.xy'); assert(q && pad, 'the other placed track a point (a handle) on the stage');
       lints('PLACE, two tracks as points');
       const az0 = A.placeOf(M.song.tracks[1]).az, n = steps();
       H.drag(...H.center(q), pad.x + pad.w * 0.75, q.y + q.h / 2); H.frames(2);
       assert.strictEqual(U.track, 1, 'the press chose it'); assert.notStrictEqual(A.placeOf(M.song.tracks[1]).az, az0, 'its azimuth moved'); assert.strictEqual(steps(), n + 1, 'one undo step');
+      V.selectTrack(0); H.frames(2); assert.strictEqual(K.cube.state('pl.cube').psel, 0, 'a track chosen elsewhere after a press: the stage follows it'); V.selectTrack(1); H.frames(1);
       // the same point on MIX's STAGE: LEFT-RIGHT its azimuth in front
       C.exec('place.value', { key: 'az', value: -45 }); H.page('mix'); C.exec('mix.view', { v: 1 }); H.frames(2);
       assert.strictEqual(A.stageOwn(M.song.tracks[1])[0], A.stageFront.x(-45), 'MIX\'s stage reads PLACE\'s azimuth');

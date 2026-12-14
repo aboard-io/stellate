@@ -1215,8 +1215,14 @@ PALETTE and LO-RES), and the kit took the changes they asked for, each page's wo
   add cursor or tip; empty space is the point's, as with no path edited. `add` and `del` are optional.
 - **Drops on an edited cube.** Empty space keeps the first axis's drop target (`dest`) and `lay` with a path edited, so
   an LFO dropped there moves it (HIG 10).
-- **A path along one axis** spreads its places over a quarter of the space, up to 120 px; in a space under 60 px the
-  point's handle is over the places. Its time names give way to leg handles too.
+- **A path along one axis** spreads its places over a quarter of the space, up to 120 px; a place where the point is
+  (the sustain at S 0, the held level CUT's) stands clear of it, on its side. Its time names give way to leg handles too.
+- **The point on top.** The point's handle is drawn over every place, mark and other point, so a press on it is always
+  the point's (and REC records it): a recorded path's newest place, where the point is, is reached once the point moves
+  off. Of several points the page's chosen (`o.chosen`, a track chosen anywhere) is the point; the kit keeps its own
+  only where the page has none.
+- **What is read under the pointer** is written whole in a box as wide as it, beside the pointer where it covers no
+  name, number or handle, and none where none is free.
 - **Fixed places, finished.** The marks' handles go under the point's (a genre under the point is the point's), and the
   mark nearest the pointer takes a click, not the last drawn. A click on a place adds its mark after the selected
   place (a drag chooses it). Marks are taken space, so axis names give way. On the RIBBON each place is a block named by
@@ -1249,7 +1255,16 @@ PALETTE and LO-RES), and the kit took the changes they asked for, each page's wo
 - MOD's LFO as a looping path, its envelope as a one-shot path and MSEG as a drawn path, one family in `K.paths`.
 - VOICE's vowel cube: no point to set (REGISTER is the note sung) and no phrase path.
 - CHIP's other macros as one-axis paths over ticks.
-- FORM's own strip has no WANDER or REC (PERFORM's map takes the take). MIX's STAGE has no WANDER.
+- FORM's own strip has no WANDER or REC (PERFORM's map takes the take). MIX's STAGE has no WANDER. CHORDS has WANDER
+  but no REC, and no point of its own. MOD's LFO cube has no REC or WANDER, and its point stands still while playing.
+- The filter's point is the bound CUT, RES and ENV: it stands still while the song plays; the path walked moves its own
+  small ring beside it.
+- LO-RES draws its cubes as SLICES or FRAMES (LO.cube), no WIRE; its CUBE card's view is the waterfall, no point.
+  LO-RES NOTES' rhythm has no REC or WANDER.
+- FORM's WIRE: the path's lines cross the scene names; on the RIBBON a section too short for its name has none. On stop
+  the point goes back (eased) to the chosen section, and play starts from section 1.
+- Small spaces are crowded: MOD's LFO panel (about 130 by 70) as a flat set in WIRE, and the filter in the voice
+  panel, whose time names a line can cross and whose places can overlap one another (never the point).
 - LO-RES CHORDS edits its path only by WALK: by touch the FRAMES place handles (26 px) cross the triads' names.
 - PAINT's GRADIENT tool fills over its RANGE from the drawing colour, not to the background: not yet the run edited.
 - One-axis paths in FRAMES (their places still stand at raw x, y, z there).
