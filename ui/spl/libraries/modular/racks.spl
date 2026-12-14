@@ -21,7 +21,14 @@ def rack(name)
   design.rename value=name
   design.move id="in" x=20 y=20
   design.move id="out" x=20 y=120
-  return {name: name, x: 150, keys: {id: "in", port: 0}, out: {id: "out", port: 0}}
+  return {name: name, x: 150, style: "", role: "", keys: {id: "in", port: 0}, out: {id: "out", port: 0}}
+end
+
+# The faceplates' look. STYLE "east" draws black panels with white legends, "west" cream panels with coloured jacks;
+# "" the plain grey of the first racks. Each module names its ROLE (osc, filter, env, vca, mix, mod, noise, util), and
+# the rack view colours its header by it, so a cable can be followed from a source to what it shapes.
+def style(r, name)
+  r.style = name
 end
 
 # a cable, from an output jack to an input jack
@@ -44,16 +51,30 @@ end
 
 # a module begun: its name on the faceplate, the start of its nodes' names, its column on the board
 def module(r, name)
-  let m = {name: name, p: lower(join(split(name, " "), "")), x: r.x, y: 20}
+  let face = r.style
+  if r.role != ""
+    face = r.style + ":" + r.role
+  end
+  let m = {name: name, p: lower(join(split(name, " "), "")), x: r.x, y: 20, face: face}
   r.x = r.x + 140
+  r.role = ""
   return m
+end
+
+# The next module's role, for its faceplate (see style)
+def role(r, name)
+  r.role = name
 end
 
 # a node of module M: PART its name inside (the node is "vco1.saw"), TYPE its kind; INS and OUTS its sockets that are
 # jacks, KNOBS its settings that are knobs ("hz=FM,depth=LEVEL": socket=name on the faceplate)
 def node(m, part, kind, ins, outs, knobs)
   let id = m.p + "." + part
-  design.add type=kind id=id mod=m.name ins=ins outs=outs knobs=knobs x=m.x y=m.y
+  if m.face == ""
+    design.add type=kind id=id mod=m.name ins=ins outs=outs knobs=knobs x=m.x y=m.y
+  else
+    design.add type=kind id=id mod=m.name ins=ins outs=outs knobs=knobs x=m.x y=m.y face=m.face
+  end
   m.y = m.y + 44
   return id
 end

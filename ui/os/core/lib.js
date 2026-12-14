@@ -87,9 +87,15 @@ L.fetchJSON = url => cache[url] || (cache[url] = (async () => {
 /** a text file, fetched once (SPL's libraries, ui/spl/libraries/*.spl): its text, or null */
 /** @type {Record<string, Promise<string | null>>} */
 const texts = {};
-L.fetchText = url => texts[url] || (texts[url] = (async () => {
+// SPL scripts are named by kind and name (spl/effects/tape.spl). The catalog (os/app/spl-catalog.js) fills
+// L.splPaths with the folder each one is filed in (effects/time/tape), so a name keeps working when a file moves.
+/** @type {Record<string, string>} */
+L.splPaths = L.splPaths || {};
+/** @param {string} url */
+L.splUrl = url => { const m = /^spl\/(.+)\.spl$/.exec(url); return m && L.splPaths[m[1]] ? 'spl/' + L.splPaths[m[1]] + '.spl' : url; };
+L.fetchText = url => (url = L.splUrl(url), texts[url] || (texts[url] = (async () => {
   try { if (typeof fetch === 'undefined') return null; const r = await fetch(url); if (!r.ok) return null; return await r.text(); } catch (e) { return null; }
-})());
+})()));
 /** a file's bytes, fetched once (the photo disk's pictures, ui/photos/*.png): its bytes, or null */
 L.fetchBytes = url => /** @type {Promise<Uint8Array | null>} */ (cache['bytes:' + url] || (cache['bytes:' + url] = (async () => {
   try { if (typeof fetch === 'undefined') return null; const r = await fetch(url); if (!r.ok) return null; return new Uint8Array(await r.arrayBuffer()); } catch (e) { return null; }

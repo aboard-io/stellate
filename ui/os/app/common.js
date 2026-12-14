@@ -48,7 +48,7 @@ A.page = key => A.pages.find(p => p.key === (A.ALIAS[key] || key));
 A.CR = { x: 174, y: 62, w: 844, h: 512 };
 // the page's rect: a page with no track list beside it takes that width too. ARRANGE (both views) and MIX: their rows
 // and strips are the tracks (14.3); CHORDS and COMPOSE are the song's, not a track's
-A.WIDE = { arrange: 1, mix: 1, chords: 1, band: 1 };
+A.WIDE = { arrange: 1, mix: 1, chords: 1, band: 1, studios: 1 };
 const CR_WIDE = { x: 6, y: A.CR.y, w: A.CR.x + A.CR.w - 6, h: A.CR.h };
 A.pageRect = () => A.WIDE[U.page] ? CR_WIDE : A.CR;
 // bars stacked in a column (MIX's strips, a PERFORM row opened): one gap between any two, whatever group they are in

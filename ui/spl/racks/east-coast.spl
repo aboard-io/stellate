@@ -1,0 +1,45 @@
+# EAST COAST: the big cabinet. Three oscillators (the second a hair sharp so they beat, the third an octave down)
+# and noise into a mixer, the ladder swept by its own envelope and burbled by sample and hold, a VCA on a second
+# envelope, an LFO for vibrato. The studio of the same name opens this with some cables left out for you to patch.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/east-coast.spl
+# @icon studioEast
+# @title East Coast cabinet
+use "east"
+
+track.select t=1
+let r = rack("EAST COAST")
+style(r, "east")
+let pan = panel(r, ["SHAPE"], [])
+design.control k=0 label="Brightness" group="Filter" unit="%" tip="Hold a low note and open the filter. Listen for the buzz above the bass."
+let osc1 = oscillator(r, "OSC 1", 1)
+let osc2 = oscillator(r, "OSC 2", 1.004)
+let osc3 = oscillator(r, "OSC 3", 0.5)
+let nz = noisesource(r, "NOISE")
+let mix = mixer4(r, "MIXER")
+let filt = ladder(r, "LADDER")
+let fenv = adsr(r, "FILTER ENV", 4, 420, 0.25)
+let aenv = adsr(r, "AMP ENV", 2, 600, 0.7)
+let amp1 = amp(r, "VCA")
+let vib = lfo2(r, "LFO", 5.5, 0.004)
+let sh = samplehold(r, "S AND H", 15, 2)
+
+patch(osc1.saw, mix.in1)
+patch(osc2.saw, mix.in2)
+patch(osc3.pulse, mix.in3)
+patch(nz.white, mix.in4)
+set("mixer.g3", "amt", 0.35)
+set("mixer.g4", "amt", 0.03)
+patch(mix.out, filt.input)
+patch(fenv.out, filt.cv1)
+patch(pan.k1, filt.cv3)
+set(pan.k1.id, "hi", 16)
+patch(vib.tri, osc1.pitch)
+patch(vib.tri, osc2.pitch)
+patch(filt.out, amp1.input)
+patch(aenv.out, amp1.cv)
+patch(amp1.out, r.out)
+
+play(r, 700)
+pattern.len value=16
+note.add notes=[{s: 0, n: 36, l: 3, v: 112}, {s: 4, n: 36, l: 1, v: 90}, {s: 6, n: 48, l: 2, v: 100}, {s: 8, n: 39, l: 3, v: 110}, {s: 12, n: 34, l: 2, v: 100}, {s: 14, n: 46, l: 2, v: 96}]
+say "EAST COAST: " + str(len(song.micro[len(song.micro) - 1].graph.nodes)) + " nodes, " + str(song.micro[len(song.micro) - 1].cost) + " cycles on " + song.tracks[1].name

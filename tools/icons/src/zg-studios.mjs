@@ -42,6 +42,22 @@ export const icons={
       r(x,y,w,h); r(x+1,y+1,w-2,h-2,'Q');
     }
   }),
+  studioEast:instrument('a black modular cabinet with silver knobs and bright patch cables',(r,d,n)=>{
+    r(1,1,10,10); r(2,2,8,8,'K');
+    for(const x of [3,7]) { r(x,3,2,2,'S'); r(x,6,2,2,'S'); }
+    r(5,4,2,2,'o'); r(5,7,2,2,'y');
+  }),
+  studioWest:instrument('a cream panel with coloured jacks and a folded wave',(r,d,n)=>{
+    r(0,1,12,10); r(1,2,10,8,'W');
+    [6,4,3,5,7,5,3,4,6,5].forEach((y,x)=>r(x+1,y,1,1,'Q'));
+    r(2,8,2,2,'o'); r(5,8,2,2,'y'); r(8,8,2,2,'L');
+  }),
+  studioFux:instrument('two lines of notes on a staff, one against the other',(r,d,n)=>{
+    r(0,1,12,10); r(1,2,10,8,'W');
+    for(const y of [3,5,7,9]) r(1,y,10,1,'S');
+    r(2,6,2,2); r(5,4,2,2); r(8,5,2,2);
+    r(3,8,2,2,'E'); r(6,8,2,2,'E'); r(9,7,2,2,'E');
+  }),
   studioLoss:instrument('three fading copies with a folded corner',r=>{
     for(const [i,c] of [[4,'N'],[2,'S'],[0,'T']]) {
       r(i,i,8,8);r(i+1,i+1,6,6,c);

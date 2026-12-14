@@ -1,0 +1,223 @@
+// STELLATE 88: STUDIOS as rooms. A room is a curated corner of the machine, written in SPL (ui/spl/studios/NAME.spl,
+// `use "room"`, its words in ui/spl/libraries/room.spl): the instruments and effects it chooses (a setup script run on
+// a fresh song), a surface to play them through, a few big controls, and a lesson. The lesson is a loop of steps, each
+// GOAL (what you are after), SHOW (the machine does it once while you listen, then puts it back), DO (your turn, every
+// touch counted and the check watched as you go) and RECAP (what you did and the one idea to keep). The lesson can be
+// switched off: the room stays, to play in. OPEN IN EDITOR keeps the room's song and goes to the full machine; LEAVE
+// puts back the song you had.
+//
+// This file is logic only (no drawing): the commands (room.*), the lesson's state (U.room) and A.roomTiles, the list
+// the STUDIOS page draws: these rooms, the loop studios (Acid, Pulse: their own player) and the editor studios.
+(function () {
+'use strict';
+const A = window.S88App, C = window.S88C, M = window.S88, U = window.S88State.U, Doc = window.S88Doc, Host = window.S88Host;
+const L = window.S88L, P = window.S88Spl;
+
+/** @typedef {{ do: string, from?: string, to?: string, module?: string, knob?: string, value?: number, n?: number, ms?: number, text?: string }} RoomAction */
+/** @typedef {{ cable?: string[], free?: string, knob?: string[], way?: string, value?: number, played?: number, passes?: boolean, all?: RoomCheck[] }} RoomCheck */
+/** @typedef {{ goal: string, show?: RoomAction[], ask?: string, check?: RoomCheck, recap: string, phase?: number }} RoomStep */
+/** @typedef {{ title: string, surface: string, setup?: string, course?: string, track?: number, tempo?: number, start?: RoomAction[], knobs?: { module: string, knob: string, label: string }[], lesson: RoomStep[] }} RoomSpec */
+
+/** @type {RoomSpec | null} */
+let spec = null;
+
+// ---- reading a room: as data, with no commands (its own library only)
+/** @param {string} src @returns {Promise<RoomSpec>} */
+A.readRoom = async src => {
+  const parsed = P.parse(src);
+  if (!parsed.ok) throw Object.assign(Error(parsed.error || 'Check the room source.'), { line: parsed.line });
+  const session = { vars: new Map(), defs: Object.create(null), loaded: new Set(), rng: 88 };
+  const result = await P.run(src, { song: () => ({}), has: () => false, check: () => [], exec: () => false, whyNot: () => 'A room declares; it runs no commands.',
+    lib: (/** @type {string} */ name) => name === 'room' ? A.splHost.lib(name) : null }, session);
+  if (!result.ok) throw Object.assign(Error(result.error || 'Check the room source.'), { line: result.line });
+  const room = /** @type {RoomSpec} */ (session.vars.get('room'));
+  if (!room || typeof room.title !== 'string' || !Array.isArray(room.lesson)) throw Error('Declare let room with a title and a lesson.');
+  if (!['rack', 'counterpoint'].includes(room.surface)) throw Error('Choose the surface "rack" or "counterpoint".');
+  return room;
+};
+
+// ---- the studios, as tiles: rooms first, then the loop studios and the editor studios
+/** @typedef {{ id: string, kind: 'room' | 'loop' | 'editor', title: string, about: string, icon: string, tag: string }} RoomTile */
+/** @returns {RoomTile[]} */
+A.roomTiles = () => {
+  const meta = (/** @type {string} */ id) => A.splMetadata['studios/' + id] || {};
+  /** @type {RoomTile[]} */ const out = [];
+  for (const id of A.splRooms || []) { const m = meta(id); out.push({ id, kind: 'room', title: String(m.title || id).toUpperCase(), about: String(m.about || ''), icon: String(m.icon || 'studioEast'), tag: 'LESSON' }); }
+  for (const id of A.splStudios || []) { const m = meta(id); out.push({ id, kind: 'loop', title: String(m.title || id).toUpperCase(), about: String(m.about || ''), icon: String(m.icon || 'studioAcid'), tag: 'LOOPS' }); }
+  for (const c of A.editorStudios || []) out.push({ id: c.id, kind: 'editor', title: String(c.title).toUpperCase(), about: String(c.about || ''), icon: String(c.icon), tag: 'TOOLS' });
+  return out;
+};
+A.room = () => spec && U.room.id ? spec : null;
+A.roomStep = () => spec && U.room.id ? spec.lesson[U.room.step] || null : null;
+
+// ---- the rack the room plays (its design, its graph read as modules)
+const rackProg = () => U.room.prog >= 0 && M.song.micro && M.song.micro[U.room.prog] ? U.room.prog : -1;
+const rackGraph = () => { const k = rackProg(); return k >= 0 ? /** @type {MicroGraph} */ (M.song.micro[k].graph) : null; };
+A.roomRack = rackGraph;
+/** "FILTER ENV OUT" -> its module and jack, by faceplate names @param {string} name @param {'in' | 'out'} dir */
+const jackOf = (name, dir) => {
+  const R = A.rackOf(rackGraph(), 'VOICE'), up = String(name).toUpperCase();
+  for (const m of R.modules) if (up.startsWith(m.name + ' ')) { const j = m.jacks.find(x => x.dir === dir && x.name === up.slice(m.name.length + 1)); if (j) return j; }
+  return null;
+};
+/** @param {string} module @param {string} knob */
+const knobOf = (module, knob) => { const m = A.rackOf(rackGraph(), 'VOICE').modules.find(x => x.name === String(module).toUpperCase()); return m ? m.knobs.find(k => k.name === String(knob).toUpperCase()) || null : null; };
+A.roomKnob = knobOf;
+/** @param {string} from @param {string} to */
+const hasCable = (from, to) => { const a = jackOf(from, 'out'), b = jackOf(to, 'in'); return !!a && !!b && A.rackOf(rackGraph(), 'VOICE').cables.some(c => c.from.node === a.node && c.from.port === a.port && c.to.node === b.node && c.to.port === b.port); };
+const selectRack = () => { const k = rackProg(); if (k < 0) return; U.design.tool = 5; U.design.prog = k; };
+
+// ---- actions: a demonstration's, and a room's start
+/** @param {RoomAction} x */
+async function act(x) {
+  if (x.do === 'say') { U.room.said = String(x.text || ''); return; }
+  const names = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  if (U.room.phase === 'show') U.room.said = x.do === 'patch' ? 'Patching ' + x.from + ' into ' + x.to + '.' : x.do === 'unpatch' ? 'Pulling the cable out of ' + x.to + '.' :
+    x.do === 'knob' ? 'Turning ' + x.module + ' ' + x.knob + ' to ' + x.value + '.' : x.do === 'note' ? 'Playing ' + names[(x.n | 0) % 12] + (((x.n | 0) / 12 | 0) - 1) + '. Listen.' : x.do === 'play' ? 'Playing the pattern. Listen.' : U.room.said;
+  U.room.focus = x.do === 'patch' ? [String(x.from), String(x.to)] : x.do === 'unpatch' ? [String(x.to)] : x.do === 'knob' ? [String(x.module) + ' ' + String(x.knob)] : U.room.focus;
+  if (x.do === 'note' || x.do === 'play') {
+    const ms = Math.max(100, Math.min(8000, +(x.ms || 800)));
+    if (x.do === 'note') { const t = U.room.track, n = x.n | 0; try { if (M.start) M.start(); M.noteOn(t, n, 104); } catch (e) { /* no engine */ } await wait(ms); try { M.noteOff(t, n); } catch (e) { /* no engine */ } }
+    else { C.exec('transport.play'); await wait(ms); C.exec('transport.stop'); }
+    return;
+  }
+  selectRack();
+  if (x.do === 'patch') { const a = jackOf(String(x.from), 'out'), b = jackOf(String(x.to), 'in'); if (a && b) C.exec('design.wire', { from: a.node, out: a.port, to: b.node, in: b.port }); }
+  else if (x.do === 'unpatch') { const b = jackOf(String(x.to), 'in'); if (b) C.exec('design.unwire', { to: b.node, in: b.port }); }
+  else if (x.do === 'knob') { const k = knobOf(String(x.module), String(x.knob)); if (k) C.exec('design.param', { id: k.node, name: k.param, value: Math.max(k.min, Math.min(k.max, +(x.value || 0))) }); }
+}
+const wait = (/** @type {number} */ ms) => new Promise(res => setTimeout(res, ms));
+
+// ---- checks
+/** @param {RoomCheck | undefined} c @returns {boolean} */
+const met = c => {
+  if (!c) return true;
+  if (c.all) return c.all.every(met);
+  if (c.cable) return hasCable(c.cable[0], c.cable[1]);
+  if (c.free) { const b = jackOf(c.free, 'in'); return !!b && !A.rackOf(rackGraph(), 'VOICE').cables.some(x => x.to.node === b.node && x.to.port === b.port); }
+  if (c.knob) { const k = knobOf(c.knob[0], c.knob[1]); return !!k && (c.way === 'below' ? k.value < +(c.value || 0) : k.value > +(c.value || 0)); }
+  if (c.played != null) return U.room.keys >= c.played;
+  if (c.passes) { const co = A.course && A.course(); return !!co && !!co.passed; }
+  return false;
+};
+A.roomMet = () => { const s = A.roomStep(); return !!s && met(s.check || (s.phase ? { passes: true } : undefined)); };
+
+// every command run while it is your turn is a touch; the keys you play are counted (the check `played`)
+C.watchers.push((/** @type {string} */ id, /** @type {CommandArgs} */ a) => {
+  if (!U.room.id || U.room.phase !== 'do' || U.room.busy) return;
+  if (id === 'keys.play') { if (a && (a.on || a.tap)) U.room.keys++; return; }
+  if (/^(room\.|go\.|transport\.|menu\.|view\.)/.test(id)) return;
+  U.room.touches++; if (id === 'edit.undo') U.room.undos++;
+});
+
+/** the step done: on to its recap, with what it took */
+A.roomTick = () => {
+  if (!spec || !U.room.id || !U.room.lesson || U.room.phase !== 'do' || U.room.busy) return;
+  if (!A.roomMet()) return;
+  const secs = Math.round((Date.now() - U.room.t0) / 1000);
+  U.room.stats[U.room.step] = { touches: U.room.touches, secs };
+  U.room.done[U.room.step] = true; U.room.phase = 'recap'; save();
+  Host.say('DONE: ' + spec.lesson[U.room.step].goal.toUpperCase());
+};
+
+// ---- progress, kept between visits
+const KEY = 's88.rooms';
+/** @type {Record<string, { done: boolean[], step: number }>} */
+let kept = {};
+try { kept = JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem(KEY)) || '{}') || {}; } catch (e) { kept = {}; }
+const save = () => { if (!U.room.id) return; kept[U.room.id] = { done: U.room.done.slice(), step: U.room.step }; try { localStorage.setItem(KEY, JSON.stringify(kept)); } catch (e) { /* private mode */ } };
+A.roomProgress = (/** @type {string} */ id) => { const k = kept[id]; return k ? k.done.filter(Boolean).length : 0; };
+
+// ---- going to a step
+/** @param {number} k */
+async function goStep(k) {
+  if (!spec) return;
+  U.room.step = Math.max(0, Math.min(spec.lesson.length - 1, k)); U.room.phase = 'goal'; U.room.said = '';
+  const s = spec.lesson[U.room.step];
+  if (spec.surface === 'counterpoint' && s.phase) {
+    const co = A.course && A.course();
+    if (co && co.at !== s.phase - 1) { try { U.room.busy++; await C.exec('course.visit', { phase: s.phase, cantus: 1 }); } finally { U.room.busy--; } }
+    U.course.open = 0;
+  }
+  save();
+}
+function beginDo() { Object.assign(U.room, { phase: 'do', t0: Date.now(), touches: 0, undos: 0, keys: 0, said: '' }); if (spec && spec.surface === 'counterpoint') { C.exec('course.show', { which: 'task' }); U.course.open = 0; } }
+
+// ---- opening and leaving
+/** @param {string} id */
+async function open(id) {
+  const tile = A.roomTiles().find(t => t.id === id); if (!tile) return;
+  if (tile.kind === 'loop') { const src = await L.fetchText('spl/studios/' + id + '.spl'); if (src && Host.openStudio) { const s = await A.readStudio(src); Host.openStudio(s.title, src); } return; }
+  if (tile.kind === 'editor') { A.openEditorStudio?.(id); return; }
+  const src = await L.fetchText('spl/studios/' + id + '.spl'); if (!src) { Host.say('NO STUDIO ' + id.toUpperCase()); return; }
+  const room = await A.readRoom(src);
+  const prev = U.room.id ? U.room.prev : JSON.stringify(M.song);
+  U.room.busy++;
+  try {
+    if (room.surface === 'rack') {
+      const setup = room.setup ? await L.fetchText('spl/' + room.setup + '.spl') : '';
+      await C.exec('song.init', {}, { confirmed: true });
+      if (setup) { const r = await A.splRun(setup); if (!r.ok) throw Error(room.setup + ', line ' + r.line + ': ' + r.error); }
+      if (room.tempo) C.exec('song.bpm', { value: room.tempo });
+      Object.assign(U.room, { track: room.track || 0, prog: (M.song.micro || []).length - 1 });
+      for (const x of room.start || []) await act(x);
+      if (A.selectTrack) A.selectTrack(U.room.track);
+    } else {
+      await C.exec('course.open', { name: room.course || 'counterpoint' });
+      U.course.open = 0; Object.assign(U.room, { prog: -1 });
+    }
+    A.resetHistory();
+  } finally { U.room.busy--; }
+  spec = room;
+  const k = kept[id];
+  Object.assign(U.room, { id, title: room.title, prev, done: k ? k.done.slice() : [], stats: [], finished: 0 });
+  await goStep(k ? Math.min(k.step, room.lesson.length - 1) : 0);
+  if (room.surface === 'rack') selectRack();
+  C.exec('go.studios');
+}
+function leave(keep = false) {
+  const prev = U.room.prev, surface = spec && spec.surface;
+  if (surface === 'counterpoint' && A.course && A.course()) C.exec('course.stop');
+  spec = null; Object.assign(U.room, { id: '', title: '', prev: null, phase: 'goal', busy: 0 });
+  if (!keep && prev) A.setSong(prev);
+}
+
+C.defs('studios', [
+  { id: 'room.open', args: { name: 'str' }, label: (c, a) => String(a.name || 'A STUDIO').toUpperCase(), icon: 'studioEast',
+    tip: (c, a) => { const t = A.roomTiles().find(x => x.id === a.name); return t ? t.title + ': ' + t.about : 'Open a studio'; },
+    when: (c, a) => A.roomTiles().some(t => t.id === a.name), whyNot: (c, a) => 'No studio called ' + String(a.name || ''), gen: () => ({ name: (A.splRooms || [])[0] || 'east-coast' }),
+    run: async (c, a) => { await open(String(a.name)); return null; } },
+  { id: 'room.leave', args: {}, label: 'LEAVE', icon: 'left', tip: 'Leave the studio and put back the song you had', when: () => !!U.room.id, whyNot: () => 'No studio open', gen: () => ({}),
+    run: () => { leave(false); } },
+  { id: 'room.edit', args: {}, label: 'OPEN IN EDITOR', icon: 'pencil', tip: 'Keep this song and open it in the full machine', when: () => !!U.room.id, whyNot: () => 'No studio open', gen: () => ({}),
+    run: () => { const rack = spec && spec.surface === 'rack'; leave(true); if (rack) { selectRack(); C.exec('go.design'); } else C.exec('go.notes'); } },
+  { id: 'room.lesson', args: {}, label: 'LESSON', icon: 'mCOURSE', on: () => !!U.room.lesson, tip: 'Show or hide the lesson. The studio stays as it is.', when: () => !!U.room.id, whyNot: () => 'No studio open', gen: () => ({}),
+    run: () => { U.room.lesson = U.room.lesson ? 0 : 1; } },
+  { id: 'room.show', args: {}, label: 'SHOW ME', icon: 'play', tip: 'Watch and listen while the studio does this step once', when: () => !!A.roomStep() && !U.room.busy, whyNot: () => 'Nothing to show', gen: () => ({}),
+    run: async () => {
+      const s = A.roomStep(); if (!s || !spec) return null;
+      U.room.phase = 'show'; U.room.busy++;
+      try {
+        if (spec.surface === 'counterpoint') { U.course.open = 0; C.exec('course.show', { which: 'example' }); C.exec('course.hear', { which: 'example' }); await wait(4000); C.exec('transport.stop'); }
+        else {
+          const h0 = Doc.history.length;
+          for (const x of s.show || []) { await act(x); await wait(450); }
+          await wait(500);
+          while (Doc.history.length > h0 && Doc.canUndo()) A.undo(); // (put back what the demonstration changed)
+          U.room.focus = [];
+        }
+      } finally { U.room.busy--; }
+      beginDo(); return null; } },
+  { id: 'room.try', args: {}, label: 'MY TURN', icon: 'hand', tip: 'Skip the demonstration and try it yourself', when: () => !!A.roomStep() && !U.room.busy && U.room.phase !== 'do', whyNot: () => 'Already your turn', gen: () => ({}),
+    run: () => { beginDo(); } },
+  { id: 'room.next', args: {}, label: 'NEXT', icon: 'right', tip: 'On to the next step', when: () => !!spec && !U.room.busy, whyNot: () => 'No studio open', gen: () => ({}),
+    run: async () => { if (!spec) return null; if (U.room.step >= spec.lesson.length - 1) { U.room.finished = 1; U.room.phase = 'recap'; return null; } await goStep(U.room.step + 1); return null; } },
+  { id: 'room.back', args: {}, label: 'BACK', icon: 'left', tip: 'Back to the step before', when: () => !!spec && U.room.step > 0 && !U.room.busy, whyNot: () => 'At the first step', gen: () => ({}),
+    run: async () => { await goStep(U.room.step - 1); return null; } },
+  { id: 'room.step', args: { k: 'int' }, label: (c, a) => 'STEP ' + ((a.k | 0) + 1), icon: 'right', tip: (c, a) => { const s = spec && spec.lesson[a.k | 0]; return s ? s.goal : 'A step'; },
+    when: (c, a) => !!spec && Number.isInteger(a.k) && a.k >= 0 && a.k < spec.lesson.length && !U.room.busy, whyNot: () => 'No such step', gen: () => ({ k: 0 }),
+    run: async (c, a) => { U.room.finished = 0; await goStep(a.k | 0); return null; } },
+  { id: 'room.check', args: {}, label: 'CHECK', icon: 'check', tip: 'Check your line against the rules', when: () => !!spec && spec.surface === 'counterpoint' && U.room.phase === 'do', whyNot: () => 'Nothing to check', gen: () => ({}),
+    run: () => { U.room.tries++; C.exec('course.check'); U.course.open = 0; } },
+]);
+})();

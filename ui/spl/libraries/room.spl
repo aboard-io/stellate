@@ -1,0 +1,88 @@
+# A ROOM: a curated studio. It chooses its instruments and effects (a SETUP script run on a fresh song), a SURFACE
+# to play them through (the rack, the counterpoint roll), the few controls worth having big, and a LESSON. Everything
+# else in the machine stays one button away (Open in the editor). A library of constructors (use "room"): a room
+# file is data. It declares, the machine runs it.
+#
+# A lesson is a loop of steps. Each step sets a GOAL, SHOWs it done once (the machine performs the actions, you watch
+# and listen, then it puts things back), asks you to DO it (every touch counted, the CHECK watched as you go) and ends
+# with a RECAP: what you did, how it went and the one idea to keep.
+
+# ---- actions: what a demonstration does, and how a room starts
+
+# plug a cable from an output to an input, by faceplate names: cable("OSC 1 SAW", "LADDER IN")
+def cable(from, to)
+  return {do: "patch", from: from, to: to}
+end
+
+# pull the cable out of an input: uncable("LADDER IN")
+def uncable(to)
+  return {do: "unpatch", to: to}
+end
+
+# set a knob on a module: turn("LADDER", "CUTOFF", 3)
+def turn(module, knob, value)
+  return {do: "knob", module: module, knob: knob, value: value}
+end
+
+# hold a key for MS milliseconds (a MIDI note number)
+def hold(note, ms)
+  return {do: "note", n: note, ms: ms}
+end
+
+# play the room's pattern for MS milliseconds
+def listen(ms)
+  return {do: "play", ms: ms}
+end
+
+# say something while the demonstration runs
+def note(text)
+  return {do: "say", text: text}
+end
+
+# ---- checks: what the machine watches for while you try
+
+def patched(from, to)
+  return {cable: [from, to]}
+end
+
+def unpatched(to)
+  return {free: to}
+end
+
+# a knob turned past a value: turned("LADDER", "CUTOFF", "below", 4)
+def turned(module, knob, way, value)
+  return {knob: [module, knob], way: way, value: value}
+end
+
+# N keys played, or the pattern played, since the step began
+def played(n)
+  return {played: n}
+end
+
+# a counterpoint course's phase passes its check (Fux)
+def passes()
+  return {passes: true}
+end
+
+# all of a list of checks: both(patched(...), turned(...))
+def both(a, b)
+  return {all: [a, b]}
+end
+
+# ---- a step, and the controls a room shows big
+
+# GOAL: a short line, what you are after. SHOW: a list of actions. ASK: what to do, in your hands. CHECK: when it is
+# done. RECAP: the idea to keep. HINT (in a step's map, optional): said after a few tries that miss.
+def step(goal, show, ask, check, recap)
+  return {goal: goal, show: show, ask: ask, check: check, recap: recap}
+end
+
+# a counterpoint phase, run as a step: the course's own card, example and check, with the room's recap
+def phasestep(phase, goal, recap)
+  return {phase: phase, goal: goal, recap: recap}
+end
+
+# a knob drawn big beside the surface: bigknob("LADDER", "CUTOFF", "Brightness")
+def bigknob(module, knob, label)
+  return {module: module, knob: knob, label: label}
+end

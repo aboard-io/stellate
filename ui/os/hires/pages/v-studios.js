@@ -1,0 +1,154 @@
+// STELLATE 88 page: STUDIOS. Closed, the studios as big tiles: the rooms (a lesson each: East Coast, Fux), the loop
+// studios (Acid, Pulse) and the editor studios (Tape, Oscillator, Grains, Loss). Open, a room: its surface (the rack,
+// drawn big, or the counterpoint roll), the few knobs it chose drawn big beside it, and the lesson along the bottom:
+// GOAL, SHOW, DO, RECAP. The lesson's logic and the room's commands are os/app/rooms.js; the room itself is SPL
+// (ui/spl/studios/NAME.spl, use "room").
+(function () {
+'use strict';
+const G = window.S88G, K = window.S88K, V = window.S88V, A = window.S88App, C = window.S88C, U = window.S88State.U, M = window.S88;
+const clamp = window.S88Host.clamp;
+V.add({ key: 'studios', name: 'STUDIOS', icon: 'studioEast', tip: 'Small rooms with chosen instruments, a surface to play them and a lesson', draw });
+K.SCROLL_EXEMPT['^room\\.surface$'] = 'a studio surface: the rack scrolls itself, the roll is the Notes page\'s';
+
+// the editor studios live on LO-RES (the phone's): open one there, as the phone player's hand-back does
+A.openEditorStudio = (/** @type {string} */ id) => { if (!U.lo.on) C.exec('view.lores', { on: 1 }); V.lo.openStudio(id); };
+
+const TAG_COL = /** @type {Record<string, Colour>} */ ({ LESSON: 'mG', LOOPS: 'mO', TOOLS: 'mB' });
+/** @param {Rect} r */
+function draw(r) {
+  if (A.room()) return room(r);
+  const c = V.header(r, 'STUDIOS', 'studioEast');
+  G.fill(c.x, c.y - 6, c.w, c.h + 6, 'desk');
+  const intro = 'A studio is a small room: a few instruments chosen for you, a surface to play them and a lesson. Switch the lesson off to just play.';
+  G.wrap(intro, c.w - 28, 'ui').slice(0, 2).forEach((l, i) => G.text(c.x + 14, c.y + 8 + i * 13, l, 'g12', 'ui'));
+  const tiles = A.roomTiles(), cols = 4, gap = 12, tw = Math.floor((c.w - 28 - gap * (cols - 1)) / cols), th = 168;
+  tiles.forEach((t, i) => {
+    const x = c.x + 14 + (i % cols) * (tw + gap), y = c.y + 34 + Math.floor(i / cols) * (th + gap);
+    if (y + th > c.y + c.h) return;
+    const hot = K.mouse.x >= x && K.mouse.x < x + tw && K.mouse.y >= y && K.mouse.y < y + th;
+    G.bevel(x, y, tw, th, true, hot ? 'faceHi' : 'face');
+    G.fill(x + 2, y + 2, tw - 4, 52, t.kind === 'room' ? 'ink' : 'desk2');
+    G.icon(t.icon, x + 12, y + 8, 'white', 'amber', 24);
+    G.icon(t.icon, x + tw - 34, y + 30, 'white', 'amber', 12);
+    K.label('st.title' + i, x + 46, y + 22, tw - 56, t.title, 'white', 'title');
+    const tag = t.tag, tc = TAG_COL[tag] || 'g8', tgw = G.tw(tag, 'small') + 10;
+    G.fill(x + 46, y + 36, tgw, 11, tc); G.text(x + 51, y + 41.5, tag, 'black', 'small');
+    const done = t.kind === 'room' ? A.roomProgress(t.id) : 0;
+    if (done) K.label('st.done' + i, x + 52 + tgw, y + 41.5, tw - 60 - tgw, done + ' STEPS DONE', 'g11', 'small');
+    G.wrap(t.about, tw - 20, 'ui').slice(0, 7).forEach((line, j) => G.text(x + 10, y + 68 + j * 14, line, 'ink', 'ui'));
+    K.region(x, y, tw, th, { id: 'st.tile.' + t.id, cursor: 'hand', cmd: 'room.open', args: { name: t.id }, tip: t.title + ': ' + t.about,
+      click: () => C.exec('room.open', { name: t.id }) });
+  });
+}
+
+// ---- an open room
+/** @param {Rect} r */
+function room(r) {
+  const spec = /** @type {any} */ (A.room()), lessonOn = !!U.room.lesson;
+  A.roomTick();
+  const icon = (A.roomTiles().find(t => t.id === U.room.id) || { icon: 'studioEast' }).icon;
+  const c = V.header(r, spec.title, icon, 'ink');
+  const hy = r.y + 4;
+  K.button('room.leave', r.x + r.w - 380, hy, 90, 18, { cmd: 'room.leave', label: 'LEAVE', font: 'small' });
+  K.button('room.lesson', r.x + r.w - 286, hy, 90, 18, { cmd: 'room.lesson', label: 'LESSON', font: 'small', col: 'select' });
+  K.button('room.edit', r.x + r.w - 192, hy, 186, 18, { cmd: 'room.edit', label: 'OPEN IN EDITOR', font: 'small', primary: true });
+  const strip = lessonOn ? 118 : 0, side = spec.surface === 'rack' ? 170 : 0;
+  const sx = c.x + 4, sy = c.y, sw = c.w - 8 - side - (side ? 6 : 0), sh = c.h - strip - (strip ? 6 : 0) - 4;
+  if (spec.surface === 'rack') {
+    const g = A.roomRack();
+    if (g) V.rackView(g, sx, sy, sw, sh, { big: true, tool: 'VOICE', focus: U.room.phase === 'show' ? U.room.focus : [] });
+    knobs(spec, sx + sw + 6, sy, side, sh);
+  } else roll(sx, sy, sw, sh);
+  if (lessonOn) lesson(spec, c.x + 4, c.y + c.h - strip - 2, c.w - 8, strip);
+}
+
+/** the knobs the room chose, big: a drag up or down turns one, the wheel too, a double-click puts it back
+ * @param {any} spec @param {number} x @param {number} y @param {number} w @param {number} h */
+function knobs(spec, x, y, w, h) {
+  G.fill(x, y, w, h, 'ink');
+  K.label('room.knobsHead', x + 8, y + 10, w - 16, 'BIG KNOBS', 'g10', 'small');
+  const list = /** @type {{ module: string, knob: string, label: string }[]} */ (spec.knobs || []);
+  const cell = Math.min(92, Math.floor((h - 22) / Math.max(1, Math.ceil(list.length / 2)))), cw = Math.floor((w - 8) / 2);
+  list.forEach((b, i) => {
+    const k = A.roomKnob(b.module, b.knob); if (!k) return;
+    const kx = x + 4 + (i % 2) * cw, ky = y + 22 + Math.floor(i / 2) * cell, cx = kx + cw / 2, cy = ky + 26, R = 20;
+    const log = k.min > 0 && k.max / k.min >= 100, at = (/** @type {number} */ v) => { v = clamp(v, k.min, k.max); return log ? Math.log(v / k.min) / Math.log(k.max / k.min) : (v - k.min) / ((k.max - k.min) || 1); };
+    const to = (/** @type {number} */ t) => { t = clamp(t, 0, 1); return log ? k.min * Math.pow(k.max / k.min, t) : k.min + (k.max - k.min) * t; };
+    const t = at(k.value), a = (-135 + 270 * t) * Math.PI / 180;
+    // the arc of its travel, lit up to where it is
+    for (let q = 0; q <= 24; ++q) { const u = q / 24, aa = (-135 + 270 * u) * Math.PI / 180; G.disc(cx + Math.sin(aa) * (R + 6), cy - Math.cos(aa) * (R + 6), 1.6, u <= t ? 'amber' : 'g3'); }
+    G.disc(cx, cy, R + 1, 'black'); G.disc(cx, cy, R, 'g11'); G.disc(cx, cy, R * 0.62, 'g13');
+    G.line(cx + Math.sin(a) * 4, cy - Math.cos(a) * 4, cx + Math.sin(a) * R, cy - Math.cos(a) * R, 'black', 3);
+    G.ctext(kx, ky + 60, cw, G.fit(b.label.toUpperCase(), cw - 4, 'small'), 'white', 'small');
+    const show = Math.abs(k.value) >= 100 ? String(Math.round(k.value)) : String(+(+k.value).toPrecision(3));
+    G.ctext(kx, ky + 72, cw, show, 'amber', 'small');
+    const set = (/** @type {number} */ v) => C.exec('design.param', { id: k.node, name: k.param, value: clamp(v, k.min, k.max) });
+    K.region(cx - R - 6, cy - R - 6, 2 * R + 12, 2 * R + 12, { id: 'room.knob.' + i, kind: 'slider', cursor: 'ns', cmd: 'design.param', args: { id: k.node, name: k.param },
+      tip: b.module + ' ' + b.knob + ': drag up or down', get: () => k.value, set, min: k.min, max: k.max, def: k.def,
+      down: () => { if (K.drag) /** @type {any} */ (K.drag).turn0 = t; }, move: (qx, qy) => { const d = /** @type {any} */ (K.drag); if (d && d.moved && d.turn0 != null) set(to(d.turn0 + (d.y0 - qy) / 140)); },
+      dbl: () => set(k.def), wheel: d => set(to(t + d / 60)) });
+  });
+}
+
+/** the counterpoint roll: the Notes page, with the course's figures over it, drawn in the room
+ * @param {number} x @param {number} y @param {number} w @param {number} h */
+function roll(x, y, w, h) {
+  const notes = V.pages.find((/** @type {{ key: string }} */ p) => p.key === 'notes');
+  if (notes) { G.clip(x, y, w, h); try { notes.draw({ x, y, w, h }); } finally { G.unclip(); } }
+}
+
+const PH = ['GOAL', 'SHOW', 'DO', 'RECAP'];
+/** the lesson: the steps, where you are in this one, what to do now
+ * @param {any} spec @param {number} x @param {number} y @param {number} w @param {number} h */
+function lesson(spec, x, y, w, h) {
+  G.bevel(x, y, w, h, true, 'paper');
+  const steps = /** @type {{ goal: string, ask?: string, recap: string }[]} */ (spec.lesson), k = U.room.step, s = steps[k];
+  // the steps, a dot each: done green, this one amber
+  const dot = Math.min(26, Math.floor((150) / Math.max(1, steps.length)) + 8);
+  steps.forEach((st, i) => {
+    const dx = x + 10 + i * dot, col = i === k ? 'amber' : U.room.done[i] ? 'mG' : 'g10';
+    G.fill(dx, y + 8, dot - 4, 16, col); G.ctext(dx, y + 16, dot - 4, String(i + 1), 'black', 'small');
+    K.region(dx, y + 8, dot - 4, 16, { id: 'room.dot' + i, cursor: 'hand', cmd: 'room.step', args: { k: i }, tip: (i + 1) + '. ' + st.goal, click: () => C.exec('room.step', { k: i }) });
+  });
+  // where in the loop: GOAL, SHOW, DO, RECAP
+  const at = U.room.finished ? 4 : ['goal', 'show', 'do', 'recap'].indexOf(U.room.phase), px = x + 14 + steps.length * dot;
+  PH.forEach((p, i) => { const bx = px + i * 62; G.fill(bx, y + 8, 58, 16, i === at ? 'ink' : i < at ? 'g11' : 'g12'); G.ctext(bx, y + 16, 58, p, i === at ? 'amber' : 'g6', 'small'); });
+  const tx = x + 12, tw = w - 24 - 150, by = y + h - 30;
+  if (U.room.finished) {
+    K.label('room.goal', tx, y + 40, tw, 'WHAT YOU LEARNED IN ' + spec.title, 'ink', 'title');
+    const lines = steps.map((st, i) => (U.room.done[i] ? '✓ ' : '  ') + st.recap);
+    G.wrap(lines.join('\n'), w - 24, 'ui').slice(0, 4).forEach((l, i) => G.text(tx, y + 60 + i * 13, l, 'ink', 'ui'));
+    K.button('room.again', x + w - 140, by, 128, 22, { cmd: 'room.step', args: { k: 0 }, label: 'START AGAIN', font: 'small' });
+    return;
+  }
+  K.label('room.goal', tx, y + 40, tw, (k + 1) + '. ' + s.goal.toUpperCase(), 'ink', 'title');
+  /** @param {string} text @param {Colour} [col] */
+  const say = (text, col = 'ink') => G.wrap(text, tw, 'ui').slice(0, 3).forEach((l, i) => G.text(tx, y + 60 + i * 13, l, col, 'ui'));
+  const course = spec.surface === 'counterpoint' ? A.course() : null;
+  const ask = s.ask || (course && course.task) || '';
+  if (U.room.phase === 'goal') {
+    say(ask || 'Watch it done once, then try it yourself.');
+    K.button('room.showBtn', x + w - 140, y + 36, 128, 24, { cmd: 'room.show', label: 'SHOW ME', primary: true, font: 'ui' });
+    K.button('room.tryBtn', x + w - 140, y + 64, 128, 22, { cmd: 'room.try', label: 'MY TURN', font: 'small' });
+  } else if (U.room.phase === 'show') {
+    say(U.room.said || 'Watch and listen. The studio puts everything back when it is done.', 'g4');
+  } else if (U.room.phase === 'do') {
+    say(ask);
+    const secs = Math.round((Date.now() - U.room.t0) / 1000);
+    K.label('room.stats', tx, by + 11, tw, U.room.touches + (U.room.touches === 1 ? ' TOUCH' : ' TOUCHES') + ' · ' + U.room.keys + (U.room.keys === 1 ? ' KEY' : ' KEYS') + ' · ' + secs + ' S', 'g6', 'small');
+    if (course) {
+      K.button('room.hearMine', x + w - 140, y + 36, 128, 22, { cmd: 'course.hear', args: { which: 'task' }, label: 'HEAR MINE', font: 'small' });
+      K.button('room.checkBtn', x + w - 140, y + 62, 128, 22, { cmd: 'room.check', label: 'CHECK', primary: true, font: 'small' });
+      const mark = U.course.marks && U.course.marks.length && !course.passed ? (U.course.lines[1] || U.course.lines[0] || '') : '';
+      if (mark) G.wrap(String(mark), tw, 'small').slice(0, 1).forEach(l => G.text(tx, by + 2, l, 'recDk', 'small'));
+    } else K.button('room.showAgain', x + w - 140, y + 36, 128, 22, { cmd: 'room.show', label: 'SHOW AGAIN', font: 'small' });
+  } else {
+    const st = U.room.stats[k];
+    if (st) K.label('room.took', tx, y + 60, tw, 'DONE IN ' + st.touches + (st.touches === 1 ? ' TOUCH' : ' TOUCHES') + ' AND ' + st.secs + ' SECONDS.', 'plusDk', 'small');
+    G.wrap(s.recap, tw, 'ui').slice(0, 3).forEach((l, i) => G.text(tx, y + 76 + i * 13, l, 'ink', 'ui'));
+    K.button('room.nextBtn', x + w - 140, y + 36, 128, 24, { cmd: 'room.next', primary: true, label: k >= steps.length - 1 ? 'FINISH' : 'NEXT', font: 'ui' });
+    K.button('room.redo', x + w - 140, y + 64, 128, 22, { cmd: 'room.step', args: { k }, label: 'AGAIN', font: 'small' });
+  }
+  if (k > 0) K.button('room.backBtn', x + w - 140, by + 4, 128, 20, { cmd: 'room.back', label: 'BACK', font: 'small' });
+}
+})();

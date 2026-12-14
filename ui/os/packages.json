@@ -154,7 +154,13 @@
    "name": "app",
    "dir": "app",
    "about": "Each page's logic and commands, no drawing: what every surface runs by name. Shared helpers on S88App (A).",
-   "exports": ["S88Raster", "S88Dve", "S88Motion", "S88Solid", "S88SolidLib"],
+   "exports": [
+    "S88Raster",
+    "S88Dve",
+    "S88Motion",
+    "S88Solid",
+    "S88SolidLib"
+   ],
    "uses": [
     "engine",
     "host",
@@ -225,6 +231,7 @@
     "console-inspect.js",
     "course.js",
     "studios.js",
+    "rooms.js",
     "gm.js",
     "archive.js"
    ]
@@ -317,6 +324,7 @@
     "pages/v-faceplate.js",
     "spl-editor.js",
     "pages/v-design.js",
+    "pages/v-studios.js",
     "pages/v-design-genre.js",
     "vid.js",
     "channel.js",

@@ -1473,7 +1473,20 @@ function asSpl(p, x, y, w, h) {
 // The graph read as A.rackOf reads it: a faceplate a module, its name, its knobs (a node's settings, as the module names
 // them) and its jacks (inputs plain, outputs on a dark plate), the cables between modules drooping in front, each its
 // own colour. A view only: a knob turned is design.param, a cable plugged design.wire, pulled design.unwire.
-const RK = { cell: 44, top: 14, knob: 30, jack: 24, pad: 4, gap: 6 }, RH = RK.top + 2 * RK.knob + 2 * RK.jack + 2 * RK.pad + 2;
+const RK0 = { cell: 44, top: 14, knob: 30, jack: 24, pad: 4, gap: 6, knobR: 8, jackR: 6, wire: 2, font: 'small' };
+// a studio's rack, drawn bigger: chunky knobs and jacks a finger can find
+const RKB = { cell: 58, top: 18, knob: 40, jack: 30, pad: 5, gap: 8, knobR: 12, jackR: 8, wire: 3, font: 'ui' };
+// a faceplate's look, from its module's face ("east:osc"; ui/spl/libraries/modular/racks.spl's style and role): the
+// East Coast black with white legends and silver knobs, the West Coast cream with coloured jacks, each module's
+// header coloured by what it does so a cable can be followed from a source to what it shapes
+const ROLE = /** @type {Record<string, Colour>} */ ({ osc: 'mO', filter: 'mB', env: 'mG', vca: 'mY', mix: 'mC', mod: 'mQ', noise: 'mP', util: 'g8' });
+/** @param {string | undefined} face */
+function faceOf(face) {
+  const [style, role] = String(face || '').split(':'), head = ROLE[role] || 'g5';
+  if (style === 'east') return { plate: /** @type {Colour} */ ('ink'), head, headInk: /** @type {Colour} */ ('black'), ink: /** @type {Colour} */ ('white'), knob: /** @type {Colour} */ ('g11'), cap: /** @type {Colour} */ ('g13'), pointer: /** @type {Colour} */ ('black'), jack: /** @type {Colour} */ ('g10'), outPlate: /** @type {Colour} */ ('g3'), outInk: /** @type {Colour} */ ('white') };
+  if (style === 'west') return { plate: /** @type {Colour} */ ('paper'), head, headInk: /** @type {Colour} */ ('black'), ink: /** @type {Colour} */ ('ink'), knob: /** @type {Colour} */ ('ink'), cap: /** @type {Colour} */ ('g3'), pointer: /** @type {Colour} */ ('white'), jack: head, outPlate: /** @type {Colour} */ ('paper2'), outInk: /** @type {Colour} */ ('ink') };
+  return { plate: /** @type {Colour} */ ('face'), head: role ? head : /** @type {Colour} */ ('g5'), headInk: /** @type {Colour} */ (role ? 'black' : 'white'), ink: /** @type {Colour} */ ('ink'), knob: /** @type {Colour} */ ('g4'), cap: /** @type {Colour} */ ('g6'), pointer: /** @type {Colour} */ ('white'), jack: /** @type {Colour} */ ('g13'), outPlate: /** @type {Colour} */ ('g3'), outInk: /** @type {Colour} */ ('white') };
+}
 const rpan = { prog: -1, y: 0 };
 // patching by hand (Paul, 2026-12-12: "There's no way to change patches on the rack synths ... I can't break patch
 // cables"): a drag from an output to an input plugs a cable; a drag from a plugged input pulls its plug out, dropped on
@@ -1498,9 +1511,10 @@ const turnOf = k => { const log = k.min > 0 && k.max / k.min >= 100, v = clamp(k
 /** @param {{ min: number, max: number }} k @param {number} t */
 const turnTo = (k, t) => { const log = k.min > 0 && k.max / k.min >= 100; t = clamp(t, 0, 1); return log ? k.min * Math.pow(k.max / k.min, t) : k.min + (k.max - k.min) * t; };
 const showNum = (/** @type {number} */ v) => Math.abs(v) >= 1000 ? (v / 1000).toFixed(1) + 'K' : String(+(+v).toPrecision(3));
-/** @param {MicroGraph} g @param {number} x @param {number} y @param {number} w @param {number} h */
-function rack(g, x, y, w, h) {
-  const R = A.rackOf(g), SB = K.SB();
+/** @param {MicroGraph} g @param {number} x @param {number} y @param {number} w @param {number} h @param {{ big?: boolean, tool?: string, focus?: string[] }} [o] */
+function rack(g, x, y, w, h, o = {}) {
+  const focus = new Set(o.focus || []), blink = Math.floor(K.now() / 250) % 2 === 0;
+  const R = A.rackOf(g, o.tool), SB = K.SB(), RK = o.big ? RKB : RK0, RH = RK.top + 2 * RK.knob + 2 * RK.jack + 2 * RK.pad + 2;
   rkIns.length = 0;
   // the modules along the rails, a row after a row
   // (each in the first row with room for it, so a narrow module fills the end of a row a wide one left)
@@ -1524,18 +1538,20 @@ function rack(g, x, y, w, h) {
     const mx = ox + mx0, my = oy + my0, sel = m.nodes.includes(U.design.sel);
     if (my > y + h || my + RH < y) { for (const j of m.jacks) hole.set(j.node + (j.dir === 'out' ? '>' : '<') + j.port, { x: mx + mw / 2, y: my < y ? y - 20 : y + h + 20 }); continue; }
     // the rails, the plate, its screws, its name
+    const F = faceOf(m.face);
     G.fill(mx - 3, my + 4, mw + 6, 3, 'g4'); G.fill(mx - 3, my + RH - 7, mw + 6, 3, 'g4');
-    G.bevel(mx, my, mw, RH, true, 'face'); G.frame(mx - 1, my - 1, mw + 2, RH + 2, sel ? 'amber' : 'ink');
-    G.fill(mx, my, mw, RK.top, sel ? 'amber' : 'g5'); G.ctext(mx, my + RK.top / 2, mw, G.fit(m.name, mw - 4, 'small'), sel ? 'black' : 'white', 'small');
+    if (F.plate === 'face') G.bevel(mx, my, mw, RH, true, 'face'); else G.fill(mx, my, mw, RH, F.plate);
+    G.frame(mx - 1, my - 1, mw + 2, RH + 2, sel ? 'amber' : 'ink');
+    G.fill(mx, my, mw, RK.top, sel ? 'amber' : F.head); G.ctext(mx, my + RK.top / 2, mw, G.fit(m.name, mw - 4, RK.font), sel ? 'black' : F.headInk, RK.font);
     for (const [sx, sy] of [[mx + 2, my + RH - 5], [mx + mw - 5, my + RH - 5]]) { G.fill(sx, sy, 3, 3, 'g3'); G.fill(sx + 1, sy + 1, 1, 1, 'g13'); }
     if (shown(mx, my, mw, RK.top)) K.region(mx, my, mw, RK.top, { id: 'rk.m.' + m.name, cursor: 'hand', cmd: 'design.select', tip: m.name, click: () => C.exec('design.select', { id: m.nodes[0] }) });
     // its knobs: a setting each, turned by a drag up or down, or the wheel
     m.knobs.slice(0, cols * 2).forEach((k, i) => {
-      const kx = mx + RK.pad + (i % cols) * RK.cell, ky = my + RK.top + 2 + Math.floor(i / cols) * RK.knob, ccx = kx + RK.cell / 2, ccy = ky + 10, t = turnOf(k), a = (-135 + 270 * t) * Math.PI / 180;
-      G.disc(ccx, ccy, 9, 'black'); G.disc(ccx, ccy, 8, 'g4'); G.disc(ccx, ccy, 5, 'g6'); G.line(ccx + Math.sin(a) * 2, ccy - Math.cos(a) * 2, ccx + Math.sin(a) * 8, ccy - Math.cos(a) * 8, 'white', 2);
-      G.ctext(kx, ky + 24, RK.cell, G.fit(k.name, RK.cell - 2, 'small'), 'ink', 'small');
+      const kx = mx + RK.pad + (i % cols) * RK.cell, ky = my + RK.top + 2 + Math.floor(i / cols) * RK.knob, ccx = kx + RK.cell / 2, ccy = ky + RK.knobR + 2, t = turnOf(k), a = (-135 + 270 * t) * Math.PI / 180;
+      const kr = RK.knobR; if (focus.has(m.name + ' ' + k.name) && blink) G.disc(ccx, ccy, kr + 5, 'amber'); G.disc(ccx, ccy, kr + 1, 'black'); G.disc(ccx, ccy, kr, F.knob); G.disc(ccx, ccy, kr * 0.6, F.cap); G.line(ccx + Math.sin(a) * 2, ccy - Math.cos(a) * 2, ccx + Math.sin(a) * kr, ccy - Math.cos(a) * kr, F.pointer, 2);
+      G.ctext(kx, ky + RK.knob - 6, RK.cell, G.fit(k.name, RK.cell - 2, 'small'), F.ink, 'small');
       const set = (/** @type {number} */ v) => { C.exec('design.param', { id: k.node, name: k.param, value: clamp(v, k.min, k.max) }); };
-      if (shown(kx + 4, ky, RK.cell - 8, 20)) K.region(kx + 4, ky, RK.cell - 8, 20, { id: 'rk.k.' + k.node + '.' + k.param, kind: 'slider', cursor: 'ns', cmd: 'design.param', args: { id: k.node, name: k.param },
+      if (shown(kx + 4, ky, RK.cell - 8, 2 * RK.knobR + 2)) K.region(kx + 4, ky, RK.cell - 8, 2 * RK.knobR + 2, { id: 'rk.k.' + k.node + '.' + k.param, kind: 'slider', cursor: 'ns', cmd: 'design.param', args: { id: k.node, name: k.param },
         tip: m.name + ' ' + k.name + ' ' + showNum(k.value),
         get: () => k.value, set, min: k.min, max: k.max, def: k.def, fmt: showNum,
         down: () => { if (K.drag) /** @type {any} */ (K.drag).turn0 = t; }, move: (qx, qy) => { const d = /** @type {any} */ (K.drag); if (d && d.moved && d.turn0 != null) set(turnTo(k, d.turn0 + (d.y0 - qy) / 120)); },
@@ -1544,11 +1560,11 @@ function rack(g, x, y, w, h) {
     // its jacks: inputs first, then outputs on their dark plate
     const js = m.jacks.filter(j => j.dir === 'in').concat(m.jacks.filter(j => j.dir === 'out')).slice(0, cols * 2);
     js.forEach((j, i) => {
-      const jx = mx + RK.pad + (i % cols) * RK.cell, jy = my + RK.top + 2 * RK.knob + 4 + Math.floor(i / cols) * RK.jack, hx = jx + RK.cell / 2, hy = jy + 15, out = j.dir === 'out';
+      const jx = mx + RK.pad + (i % cols) * RK.cell, jy = my + RK.top + 2 * RK.knob + 4 + Math.floor(i / cols) * RK.jack, hx = jx + RK.cell / 2, hy = jy + RK.jack - RK.jackR - 3, out = j.dir === 'out';
       const key = j.node + (out ? '>' : '<') + j.port, col = colOf.get(key), lit = out && !!U.design.wire && U.design.wire.from === j.node && U.design.wire.out === j.port;
-      if (out) G.fill(jx + 1, jy, RK.cell - 2, RK.jack - 1, 'g3');
-      G.ctext(jx, jy + 5, RK.cell, G.fit(j.name, RK.cell - 4, 'small'), out ? 'white' : 'ink', 'small');
-      G.disc(hx, hy, 6, lit ? 'white' : 'g13'); G.disc(hx, hy, 4.5, 'g5'); G.disc(hx, hy, 3.5, 'black'); if (col) G.disc(hx, hy, 2.5, col);
+      if (out) G.fill(jx + 1, jy, RK.cell - 2, RK.jack - 1, F.outPlate);
+      G.ctext(jx, jy + 5, RK.cell, G.fit(j.name, RK.cell - 4, 'small'), out ? F.outInk : F.ink, 'small');
+      const jr = RK.jackR; if (focus.has(m.name + ' ' + j.name) && blink) G.disc(hx, hy, jr + 4, 'amber'); G.disc(hx, hy, jr, lit ? 'white' : F.jack); G.disc(hx, hy, jr * 0.75, 'g5'); G.disc(hx, hy, jr * 0.58, 'black'); if (col) G.disc(hx, hy, jr * 0.42, col);
       hole.set(key, { x: hx, y: hy });
       if (!shown(jx + 2, jy, RK.cell - 4, RK.jack - 1)) return;
       const hand = { move: (/** @type {number} */ qx, /** @type {number} */ qy) => { const d = /** @type {any} */ (K.drag); if (rkHand && d && d.moved) { rkHand.x = qx; rkHand.y = qy; } },
@@ -1574,11 +1590,12 @@ function rack(g, x, y, w, h) {
     if (rkHand && rkHand.pull && rkHand.pull.to === c.to.node && rkHand.pull.in === c.to.port) return; // (in the hand)
     const a = hole.get(c.from.node + '>' + c.from.port), b = hole.get(c.to.node + '<' + c.to.port); if (!a || !b) return;
     const pts = droop(a, b), solid = overJack(a) || overJack(b);
-    G.alpha(solid ? 1 : 0.5); G.poly(pts, 'black', 4); G.poly(pts, G.tc(i % 8), 2); G.alpha(1);
+    G.alpha(solid ? 1 : 0.55); G.poly(pts, 'black', RK.wire + 2); G.poly(pts, G.tc(i % 8), RK.wire); G.alpha(1);
   });
   if (rkHand && K.drag && /** @type {any} */ (K.drag).moved) { const a = hole.get(rkHand.from + '>' + rkHand.out); if (a) { const b = { x: rkHand.x, y: rkHand.y }, pts = droop(a, b); G.poly(pts, 'black', 4); G.poly(pts, 'white', 2); G.disc(b.x, b.y, 4, 'white'); } }
   G.unclip();
 }
+V.rackView = rack; // (a studio's surface draws the same rack, bigger: os/hires/pages/v-studios.js)
 /** a hand-written program's whole listing, in columns across the board
  * @param {{ x: number, y: number, w: number, h: number }} r @param {number} y0 */
 function listing(r, y0) {

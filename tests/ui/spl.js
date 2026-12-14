@@ -814,7 +814,8 @@ module.exports = (H, assert) => {
   };
   T['spl-editor: the factory catalog passes editor inspection without executing its programs'] = () => {
     for (const [folder, entries] of Object.entries(A.splFiles)) for (const file of entries) {
-      const source = fs.readFileSync(path.join(root, 'spl', folder, file + '.spl'), 'utf8');
+      const at = A.splPaths[folder + '/' + file] || folder + '/' + file; // (a file in a subfolder: libraries/modular/racks)
+      const source = fs.readFileSync(path.join(root, 'spl', at + '.spl'), 'utf8');
       const check = A.splInspect(source);
       assert(check.ok, folder + '/' + file + ' line ' + check.line + ' ' + check.error);
     }
