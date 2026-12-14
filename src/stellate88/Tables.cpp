@@ -256,6 +256,34 @@ const WaveSet* TableRom::find(const std::string& name) const {
     return nullptr;
 }
 
+int genOf(const std::string& name) { return name == "BASICS" ? GEN_BASICS : name == "COMBINED" ? GEN_COMBINED : name == "PD" ? GEN_PD : GEN_NONE; }
+
+namespace {
+// a generated set's frames as stored, for the screen and for a kind that reads a set's frames (VECTOR, a singer's
+// glottis): each shape at Y's two ends (a lattice of [shapes, 2, 1]). The oscillator itself works them out (VoiceDsp.h)
+WaveSet genSet(const char* name, int gen, int shapes) {
+    std::vector<std::vector<float>> fr;
+    for (int y = 0; y < 2; ++y)
+        for (int x = 0; x < shapes; ++x) {
+            std::vector<float> f(256);
+            const double wd = y ? 0.25 : 0.5;
+            for (int i = 0; i < 256; ++i) {
+                const double p = (i + 0.5) / 256, tri = p < 0.5 ? 4 * p - 1 : 3 - 4 * p, saw = 2 * p - 1, pul = p < wd ? 1 : -1;
+                double v = 0;
+                if (gen == GEN_BASICS) v = x == 0 ? s88m::sin(2 * PI_ * p) : x == 1 ? tri : x == 2 ? saw : pul;
+                else if (gen == GEN_COMBINED) v = x == 0 ? std::min(tri, saw) : x == 1 ? std::min(pul, saw) : x == 2 ? std::min(pul, tri) : std::min(pul, std::min(tri, saw));
+                else { const double a = y ? 0.9 : 0.4, k = 1 + (x % 4) + a * 3; v = s88m::sin(2 * PI_ * (p < 0.5 / k ? p * k : 0.5 + (p - 0.5 / k) / (1 - 0.5 / k) * 0.5)); } // (a phase bent, as the PD shapes are)
+                f[size_t(i)] = float(v);
+            }
+            fr.push_back(std::move(f));
+        }
+    const int dims[3] = { shapes, 2, 1 };
+    WaveSet w = makeWaveSet(name, "OSC", fr, dims);
+    w.gen = gen;
+    return w;
+}
+} // namespace
+
 std::shared_ptr<const TableRom> builtinTableRom() {
     static const std::shared_ptr<const TableRom> rom = [] {
         auto r = std::make_shared<TableRom>();
@@ -264,6 +292,24 @@ std::shared_ptr<const TableRom> builtinTableRom() {
             std::vector<std::vector<float>> fr; fr.reserve(8);
             for (int k = 0; k < 8; ++k) fr.emplace_back(raw().t[s * 8 + k], raw().t[s * 8 + k] + 256);
             r->sets.push_back(makeWaveSet(names[s], "BASIC", fr));
+        }
+        r->sets.push_back(genSet("BASICS", GEN_BASICS, 4));
+        r->sets.push_back(genSet("COMBINED", GEN_COMBINED, 4));
+        r->sets.push_back(genSet("PD", GEN_PD, 8));
+        { // LFO SHAPES: the shapes a CUBE LFO starts from, a row to move along (docs/CUBE.md)
+            std::vector<std::vector<float>> fr;
+            static const float st[8] = { -1, 0.33f, -0.33f, 1, 0, -0.66f, 0.66f, -0.2f };
+            for (int x = 0; x < 9; ++x) {
+                std::vector<float> f(256);
+                for (int i = 0; i < 256; ++i) {
+                    const double p = i / 256.0;
+                    f[size_t(i)] = float(x == 0 ? s88m::sin(2 * PI_ * p) : x == 1 ? (p < 0.5 ? 4 * p - 1 : 3 - 4 * p) : x == 2 ? 2 * p - 1 : x == 3 ? 1 - 2 * p : x == 4 ? (p < 0.5 ? 1 : -1) : x == 5 ? (p < 0.2 ? 1 : -1)
+                        : x == 6 ? st[std::min(7, int(p * 8))] : x == 7 ? std::fabs(s88m::sin(PI_ * p)) * 2 - 1 : (s88m::exp(p * 4) - 1) / (s88m::exp(4.0) - 1) * 2 - 1);
+                }
+                fr.push_back(std::move(f));
+            }
+            WaveSet w = makeWaveSet("LFO SHAPES", "LFO", fr);
+            r->sets.push_back(std::move(w));
         }
         return r;
     }();

@@ -258,6 +258,10 @@ struct Op {
     // TABLE
     std::string table = "SAW";
     const WaveSet* tab = nullptr; // resolved by resolveTables() against the ROM and the song's sets
+    // (docs/CUBE.md) resolveTables(): gen, the set works its frames out (Tables.h); lowY, the operator stood still on one
+    // of them and plays as that oscillator itself (type OSC or PD from here on), its Y still the width or the DCW
+    int gen = 0;
+    bool lowY = false;
     bool live = false;  // (52, LIVE) a TABLE playing a set printed from a voice design: the design itself, per voice
     int liveProg = -1;  //   resolved by resolveTables(): the design's place in song.waves when it may run LIVE, else -1 (the print)
     const WaveSet* cube = nullptr; // a VOICE whose singers sing CUBE: the SUNG VOWEL CUBE (null: not in the ROM; KLATT sings)
@@ -318,6 +322,11 @@ void applyTypeDefaults(Op& o, int type);
 // curve, table 16)
 struct Lfo {
     int shape = 0; float rate = 50; int sync = 0; float delay = 0; int retrig = 1, uni = 0;
+    // CUBE (docs/CUBE.md): the shape is read from a wave set's frames, at pos along X and posY along Y (0..127); LFO n
+    // SHAPE's routes move pos, so a shape can turn into another. tab: resolveTables()
+    std::string table = "LFO SHAPES";
+    const WaveSet* tab = nullptr;
+    float pos = 0, posY = 0;
     float depth = 100, glide = 0;
     int nSteps = 0;
     std::array<float, 32> steps {};
@@ -325,7 +334,7 @@ struct Lfo {
 constexpr int numLfoDivs = 21;
 extern const double LFO_DIV_BEATS[numLfoDivs]; // FREE, 1/32, 1/16 T, 1/16, 1/16 DOT ... 1/2 DOT, 1 BAR, 2, 3, 4, 8, 16, 32 BARS
 int lfoDivOfSync(int sync);                    // an older song's LFO sync (SYNC_BEATS) as its division
-enum { LFO_SH = 6, LFO_SMOOTH = 7, LFO_DRAWN = 11, LFO_GLIDESH = 12, numLfoShapes = 13 };
+enum { LFO_SH = 6, LFO_SMOOTH = 7, LFO_DRAWN = 11, LFO_GLIDESH = 12, LFO_CUBE = 13, numLfoShapes = 14 };
 // dst: an index into dests() (Dests.h; 0 OFF), read from its name or an old number. code: the voice's own
 // code for it (Dests.h), 0 for a general destination; slot: a general voice destination's place in its track's list (Track::genV)
 // via: a second source (M.MOD_SRCS, 0 none) the amount is scaled by, the classic MOD WHEEL x LFO 1 to PITCH (section 31)
@@ -334,7 +343,7 @@ struct Route { int src = 0, dst = 0; float amt = 0; int code = 0, slot = -1, via
 // was let go: 0 while it is held), PRESSURE (the keyboard's: the channel's, or this key's own, the greater; section 57.3);
 // its destination (M.MOD_DSTS): 0 OFF .. 22 TABLE Z, then LFO 3 RATE, LFO 4 RATE
 enum { MS_LFO3 = 12, MS_LFO4 = 13, MS_RELVEL = 14, MS_PRESSURE = 15, numModSrcs = 16 };
-enum { MD_LFO3RATE = 23, MD_LFO4RATE = 24, numModDsts = 25 };
+enum { MD_LFO3RATE = 23, MD_LFO4RATE = 24, MD_LFO1SHAPE = 25, MD_LFO4SHAPE = 28, numModDsts = 29 }; // (25..28: LFO n SHAPE, where a CUBE LFO stands in its set)
 struct Speech { float rate = 100, size = 100, vib = 30, glide = 35; };
 
 // ---- the music driver (section 24): a patch's tick tables, the way a STELLATE 84 player ran its instruments. Four tables (ARP,

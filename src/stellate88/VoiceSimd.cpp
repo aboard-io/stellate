@@ -28,6 +28,7 @@ bool groupable(const Patch& P) {
     for (const Op& o : P.ops) {
         if (o.sync || o.ring) return false; // (the chip tricks read another operator's phase sample by sample)
         if (o.liveProg >= 0) return false;  // (52, LIVE: a design run per voice, sample by sample)
+        if (o.type == OP_TABLE && genOf(o.table) != GEN_NONE) return false; // (docs/CUBE.md: a generated set in motion, worked out by the reference)
         switch (o.type) {
         case OP_OFF: case OP_OSC: case OP_FM: case OP_TABLE: case OP_PD: case OP_SAMPLE: break;
         default: return false;

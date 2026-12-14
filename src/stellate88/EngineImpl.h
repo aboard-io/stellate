@@ -145,6 +145,7 @@ struct Engine::Voice {
     int mst = 0;
     MsegRt mmg; // the mod envelope as an MSEG (section 64)
     double lfoPh[4] = {}, lfoT = 0;
+    float lfoPosAdd[4] = {}; // (LFO n SHAPE's routes, from the last block)
     float lfoHold[8] = {}, lfoAdd[4] = {}; // (hold: LFO 1, 2 at 0, 1 and their last at 2, 3; LFO 3, 4 at 4, 5 and 6, 7)
     float rnd = 0, panOff = 0;
     double pitch = 60, pitchTarget = 60; // in semitones (MIDI note numbers); glides in pitch, acid style

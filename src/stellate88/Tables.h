@@ -21,6 +21,9 @@ struct WaveSet {
 
     std::string name, cat;
     std::string card; // the ROM card a set is on (section 41), or empty: the machine's own ROM
+    // a set whose frames are worked out, not read (the one oscillator, docs/CUBE.md): exact at any pitch, one slot when
+    // it stands on a frame. X is the shape (its frames), Y a setting of it (a pulse's width, a PD wave's DCW)
+    int gen = 0;
     int design = -1;  // a song's set printed from a voice design: its place in song.micro (52, LIVE); -1 drawn
     int frames = 0;
     int dims[3] = { 0, 1, 1 }; // nx, ny, nz
@@ -79,6 +82,15 @@ struct WaveSet {
         p[2] = float(frame / (dims[0] * dims[1]));
     }
 };
+
+// The generated sets (WaveSet::gen), by name: BASICS (SINE TRIANGLE SAW PULSE; Y the width), COMBINED (the AND-ed
+// waves; Y the width), PD (the eight phase-distortion shapes; Y the DCW). 0: a set of stored frames
+enum { GEN_NONE, GEN_BASICS, GEN_COMBINED, GEN_PD };
+int genOf(const std::string& name);
+// a generated set's Y (0..127) as a pulse's width, 0..1: 64 is the square
+inline float genWidth(float y) { return std::clamp(50 + (y - 64) * 0.75f, 2.f, 98.f) / 100; }
+// how near a frame (in lattice units) a point counts as on it: 0..127 in whole numbers lands on every frame
+constexpr float genSnap = 0.03f;
 
 // The eight frames around a point of a set's lattice (p in lattice units, clamped) and their weights; weights that are
 // zero are left out (a plain set needs two frames, a square one four). Returns how many.

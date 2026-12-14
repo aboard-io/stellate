@@ -21,6 +21,9 @@ struct VoiceBlock {
     double inc[4][8], srate[4][8];
     int nus[4], mip[4];
     float wp[4], pwv[4], pdAmt[4], nk[4], fbScale[4];
+    // a TABLE on a generated set (docs/CUBE.md): which (0: none), its Y as a width, and each PD shape's DCW this block
+    int gen[4] = { 0, 0, 0, 0 };
+    float gw[4], gpd[4][PD_COUNT];
     Corners tc[4];
     // a TABLE operator that moved in this block: the frames (and mip levels) read from the last block's point to this
     // one's, each its weight sample by sample (both blocks' corners: a weight comes in from 0 or goes out to 0, so a frame
@@ -306,6 +309,27 @@ inline float opWave(OpState& s, const Op& o, int wv, int k, int u, const VoiceBl
         const WaveSet* ws = o.tab != nullptr ? o.tab : &builtinTableRom()->sets[0];
         const Corners& c = tc[k];
         const VoiceBlock::TableMix& tm = b.tmx[k];
+        if (b.gen[k] != GEN_NONE) { // a generated set: each frame worked out as the oscillator it is, mixed as stored frames are
+            const int nx = std::max(1, ws->dims[0]), g = b.gen[k];
+            const double wd = b.gw[k];
+            auto rd = [&](int frame) -> float {
+                const int x = frame % nx;
+                if (g == GEN_PD) return pdWave(x, p, b.gpd[k][x]);
+                const int tri = int((p < 0.5 ? p * 2 : 2 - p * 2) * 4095), saw = int(p * 4095), pul = p < wd ? 4095 : 0;
+                if (g == GEN_COMBINED) return float(x == 0 ? (tri & saw) : x == 1 ? (pul & saw) : x == 2 ? (pul & tri) : (pul & tri & saw)) / 2047.5f - 1;
+                switch (x) {
+                case 0: return fsin(p);
+                case 1: return float(p < 0.5 ? 4 * p - 1 : 3 - 4 * p);
+                case 2: return float(2 * p - 1) - 2 * blep4(p, dtp);
+                default: { double t2 = p - wd; if (t2 < 0) t2 += 1; return (p < wd ? 1.f : -1.f) + 2 * blep4(p, dtp) - 2 * blep4(t2, dtp); }
+                }
+            };
+            w = 0;
+            if (!tm.still) { for (int q = 0; q < tm.n; ++q) w += rd(tm.frame[q]) * tm.w[q][j]; }
+            else for (int q = 0; q < c.n; ++q) w += rd(c.frame[q]) * c.w[q];
+            if (b.sub[k] > 0) w += b.sub[k] * subWave(s, u, inc[k][u]);
+            break;
+        }
         if (!tm.still) { w = 0; for (int q = 0; q < tm.n; ++q) w += ws->at(tm.frame[q], tm.lvl[q], p) * tm.w[q][j]; }
         else if (c.n == 1) w = ws->at(c.frame[0], mip[k], p);
         else if (c.n == 2) { const float a = ws->at(c.frame[0], mip[k], p); w = a + (ws->at(c.frame[1], mip[k], p) - a) * c.w[1]; }

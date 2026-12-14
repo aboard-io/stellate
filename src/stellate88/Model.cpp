@@ -216,6 +216,7 @@ const int OP_COST[OP_TYPE_COUNT] = { 0, 1, 1, 3, 1, 2, 2, 6, 6, 0,
 int opCost(const Op& o) {
     if (o.type <= OP_OFF || o.type >= OP_TYPE_COUNT) return 0;
     if (o.type == OP_OSC) return o.wave == W_SUPERSAW ? 3 : o.wave == W_ADDITIVE ? 2 : 1;
+    if (o.type == OP_TABLE && genOf(o.table) != GEN_NONE) return o.morph.on ? 2 : 1; // (docs/CUBE.md: worked out, not read; moving, two shapes at once)
     return OP_COST[o.type];
 }
 int unisonOf(const Op& o) {
@@ -586,6 +587,9 @@ Lfo lfoFrom(const Json& j, int k) {
         l.nSteps = int(std::min<size_t>(32, j["steps"].size()));
         for (int i = 0; i < l.nSteps; ++i) l.steps[size_t(i)] = clampf(float(j["steps"][size_t(i)].num(0)), -100, 100);
     }
+    if (j["table"].isString() && !j["table"].str().empty()) l.table = j["table"].str();
+    l.pos = clampf(num(j, "pos", 0), 0, 127);
+    l.posY = clampf(num(j, "posY", 0), 0, 127);
     l.delay = num(j, "delay", 0);
     l.retrig = inum(j, "retrig", 1);
     l.uni = inum(j, "uni", 0);
@@ -1100,10 +1104,28 @@ void resolveTables(Song& s, const TableRom* rom) {
         const int d = o.type == OP_TABLE && o.live && o.tab != nullptr ? o.tab->design : -1;
         o.liveProg = d >= 0 && d < int(s.waves.size()) && mc::liveOk(s.waves[size_t(d)]) ? d : -1;
     };
+    // (docs/CUBE.md) a TABLE on a generated set that stands still on a frame is that oscillator: it plays as the OSC or
+    // the PD operator it names, on the lanes, one slot. Nothing may move its X: no morph, no route, no lane
+    auto lower = [&](Op& o, const Patch& P, const Track& tr) {
+        o.gen = o.type == OP_TABLE && o.tab != nullptr ? o.tab->gen : 0;
+        if (o.gen == GEN_NONE || o.live || o.morph.on) return;
+        for (const auto& r : P.mod) if (r.dst == 5 && r.src != 0 && r.amt != 0) return;
+        for (const auto& p : tr.patterns) for (const auto& l : p.lanes) if (l.dst == LD_TABLEX) return;
+        const float span = float(std::max(1, o.tab->dims[0]) - 1), x = clampf(o.pos, 0, 127) / 127 * span, f = std::round(x);
+        if (std::fabs(x - f) > genSnap) return;
+        static const int WV[2][4] = { { W_SINE, W_TRIANGLE, W_SAW, W_PULSE }, { W_TRISAW, W_PULSESAW, W_PULSETRI, W_PTS } };
+        const int fr = int(f);
+        if (o.gen == GEN_PD) { o.type = OP_PD; o.wave = std::clamp(fr, 0, int(PD_COUNT) - 1); o.pos = clampf(o.posY, 0, 127); }
+        else { o.type = OP_OSC; o.wave = WV[o.gen - 1][std::clamp(fr, 0, 3)]; o.pw = genWidth(clampf(o.posY, 0, 127)) * 100; }
+        o.lowY = true;
+        o.gen = GEN_NONE;
+    };
     for (auto& tr : s.tracks)
         for (int g = 0; g <= int(tr.sounds.size()); ++g) {
-            for (auto& o : tr.sound(g).ops) if (o.type == OP_TABLE || (o.type == OP_VOICE && o.glottis == 1)) { o.tab = find(o.table); live(o); }
-            for (auto& p : tr.kitOf(g)) for (auto& o : p.ops) if (o.type == OP_TABLE || (o.type == OP_VOICE && o.glottis == 1)) { o.tab = find(o.table); live(o); }
+            for (auto& l : tr.sound(g).lfo) if (l.shape == LFO_CUBE) l.tab = find(l.table); // (a CUBE LFO's set)
+            for (auto& p : tr.kitOf(g)) for (auto& l : p.lfo) if (l.shape == LFO_CUBE) l.tab = find(l.table);
+            for (auto& o : tr.sound(g).ops) if (o.type == OP_TABLE || (o.type == OP_VOICE && o.glottis == 1)) { o.tab = find(o.table); live(o); lower(o, tr.sound(g), tr); }
+            for (auto& p : tr.kitOf(g)) for (auto& o : p.ops) if (o.type == OP_TABLE || (o.type == OP_VOICE && o.glottis == 1)) { o.tab = find(o.table); live(o); lower(o, p, tr); }
             for (auto& o : tr.sound(g).ops) if (o.type == OP_VECTOR) o.tab = find(o.table); // (section 57: VECTOR's sources are a set's frames)
             for (auto& p : tr.kitOf(g)) for (auto& o : p.ops) if (o.type == OP_VECTOR) o.tab = find(o.table);
             for (const auto& L : tr.layersOf(g)) if (L.type == OP_TABLE || (L.type == OP_VOICE && tr.sound(g).ops[size_t(L.op)].glottis == 1)) { Op& o = tr.sound(g).ops[size_t(L.op)]; o.tab = find(o.table); live(o); } // (OFF in the track's patch)
