@@ -34,7 +34,8 @@ function draw(r) {
     const tag = t.tag, tc = TAG_COL[tag] || 'g8', tgw = G.tw(tag, 'small') + 10;
     G.fill(x + 46, y + 36, tgw, 11, tc); G.text(x + 51, y + 41.5, tag, 'black', 'small');
     const done = t.kind === 'room' ? A.roomProgress(t.id) : 0;
-    if (done) K.label('st.done' + i, x + 52 + tgw, y + 41.5, tw - 60 - tgw, done + ' STEPS DONE', 'g11', 'small');
+    const take = t.kind === 'room' && A.roomTakes(t.id) ? ' · YOUR TAKE' : '';
+    if (done || take) K.label('st.done' + i, x + 52 + tgw, y + 41.5, tw - 60 - tgw, (done ? done + ' STEPS DONE' : '') + (done ? take : take.slice(3)), 'g11', 'small');
     G.wrap(t.about, tw - 20, 'ui').slice(0, 7).forEach((line, j) => G.text(x + 10, y + 68 + j * 14, line, 'ink', 'ui'));
     K.region(x, y, tw, th, { id: 'st.tile.' + t.id, cursor: 'hand', cmd: 'room.open', args: { name: t.id }, tip: t.title + ': ' + t.about,
       click: () => C.exec('room.open', { name: t.id }) });
@@ -50,6 +51,7 @@ function room(r) {
   const c = V.header(r, spec.title, icon, 'ink');
   const hy = r.y + 4;
   K.button('room.leave', r.x + r.w - 380, hy, 90, 18, { cmd: 'room.leave', label: 'LEAVE', font: 'small' });
+  if (spec.surface === 'rack') K.button('room.freshBtn', r.x + r.w - 484, hy, 100, 18, { cmd: 'room.fresh', label: 'START FRESH', font: 'small' });
   K.button('room.lesson', r.x + r.w - 286, hy, 90, 18, { cmd: 'room.lesson', label: 'LESSON', font: 'small', col: 'select' });
   K.button('room.edit', r.x + r.w - 192, hy, 186, 18, { cmd: 'room.edit', label: 'OPEN IN EDITOR', font: 'small', primary: true });
   const strip = lessonOn ? 118 : 0, side = spec.surface === 'rack' ? 170 : 0;
@@ -168,7 +170,7 @@ function lesson(spec, x, y, w, h) {
   } else if (U.room.phase === 'do') {
     say(ask);
     const secs = Math.round((Date.now() - U.room.t0) / 1000);
-    K.label('room.stats', tx, by + 11, tw, U.room.touches + (U.room.touches === 1 ? ' TOUCH' : ' TOUCHES') + ' · ' + U.room.keys + (U.room.keys === 1 ? ' KEY' : ' KEYS') + ' · ' + secs + ' S', 'g6', 'small');
+    if (U.room.counts) K.label('room.stats', tx, by + 11, tw, U.room.touches + (U.room.touches === 1 ? ' TOUCH' : ' TOUCHES') + ' · ' + U.room.keys + (U.room.keys === 1 ? ' KEY' : ' KEYS') + ' · ' + secs + ' S', 'g6', 'small');
     if (course) {
       K.button('room.hearMine', x + w - 140, y + 36, 128, 22, { cmd: 'course.hear', args: { which: 'task' }, label: 'HEAR MINE', font: 'small' });
       K.button('room.checkBtn', x + w - 140, y + 62, 128, 22, { cmd: 'room.check', label: 'CHECK', primary: true, font: 'small' });
@@ -176,9 +178,17 @@ function lesson(spec, x, y, w, h) {
       if (mark) G.wrap(String(mark), tw, 'small').slice(0, 1).forEach(l => G.text(tx, by + 2, l, 'recDk', 'small'));
     } else K.button('room.showAgain', x + w - 140, y + 36, 128, 22, { cmd: 'room.show', label: 'SHOW AGAIN', font: 'small' });
   } else {
+    // listening first: what changed, before and after; how long it took only if you ask (HOW IT WENT)
     const st = U.room.stats[k];
-    if (st) K.label('room.took', tx, y + 60, tw, 'DONE IN ' + st.touches + (st.touches === 1 ? ' TOUCH' : ' TOUCHES') + ' AND ' + st.secs + ' SECONDS.', 'plusDk', 'small');
-    G.wrap(s.recap, tw, 'ui').slice(0, 3).forEach((l, i) => G.text(tx, y + 76 + i * 13, l, 'ink', 'ui'));
+    if (U.room.found) K.label('room.found', tx, y + 56, tw, 'YOU FOUND THIS YOURSELF, BEFORE THE LESSON ASKED.', 'plusDk', 'small');
+    G.wrap(s.recap, tw, 'ui').slice(0, 2).forEach((l, i) => G.text(tx, y + 68 + i * 13, l, 'ink', 'ui'));
+    let bx = tx;
+    if (spec.surface === 'rack') {
+      K.button('room.hearBefore', bx, by + 4, 104, 20, { cmd: 'room.hear', args: { which: 'before' }, label: 'HEAR BEFORE', font: 'small' }); bx += 108;
+      K.button('room.hearAfter', bx, by + 4, 104, 20, { cmd: 'room.hear', args: { which: 'after' }, label: 'HEAR AFTER', font: 'small' }); bx += 108;
+    }
+    K.button('room.countsBtn', bx, by + 4, 104, 20, { cmd: 'room.counts', label: 'HOW IT WENT', font: 'small', col: 'select' }); bx += 112;
+    if (st && U.room.counts) K.label('room.took', bx, by + 14, Math.max(10, tx + tw - bx), st.touches + (st.touches === 1 ? ' TOUCH' : ' TOUCHES') + (st.secs ? ', ' + st.secs + ' S' : ''), 'g6', 'small');
     K.button('room.nextBtn', x + w - 140, y + 36, 128, 24, { cmd: 'room.next', primary: true, label: k >= steps.length - 1 ? 'FINISH' : 'NEXT', font: 'ui' });
     K.button('room.redo', x + w - 140, y + 64, 128, 22, { cmd: 'room.step', args: { k }, label: 'AGAIN', font: 'small' });
   }

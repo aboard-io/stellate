@@ -119,7 +119,8 @@ A.roomMet = () => { const s = A.roomStep(); return !!s && met(s.check || (s.phas
 
 // every command run while it is your turn is a touch; the keys you play are counted (the check `played`)
 C.watchers.push((/** @type {string} */ id, /** @type {CommandArgs} */ a) => {
-  if (!U.room.id || U.room.phase !== 'do' || U.room.busy) return;
+  if (!U.room.id || U.room.busy) return;
+  if (U.room.phase !== 'do') { if (!/^(room\.|go\.|transport\.|menu\.|view\.|keys\.)/.test(id)) U.room.moves++; return; } // (a move made off your turn: the room may name what you found)
   if (id === 'keys.play') { if (a && (a.on || a.tap)) U.room.keys++; return; }
   if (id === 'transport.play') { U.room.keys++; return; }
   if (/^(room\.|go\.|transport\.|menu\.|view\.)/.test(id) || id === 'step.velocity') return; // (an accent's velocity rides with it: one touch)
@@ -128,14 +129,28 @@ C.watchers.push((/** @type {string} */ id, /** @type {CommandArgs} */ a) => {
 
 /** the step done: on to its recap, with what it took */
 A.roomTick = () => {
+  if (spec && U.room.id && !U.room.busy && U.room.phase !== 'do' && U.room.phase !== 'show' && U.room.moves !== scanned) { scanned = U.room.moves; notice(); }
   if (!spec || !U.room.id || !U.room.lesson || U.room.phase !== 'do' || U.room.busy) return;
   if (!U.room.touches && !U.room.keys) return; // (met before you did anything, as a step tried during GOAL leaves it, is not yet done: your turn needs a move)
   if (!A.roomMet()) return;
   const secs = Math.round((Date.now() - U.room.t0) / 1000);
   U.room.stats[U.room.step] = { touches: U.room.touches, secs };
-  U.room.done[U.room.step] = true; U.room.phase = 'recap'; save();
+  U.room.done[U.room.step] = true; U.room.phase = 'recap'; U.room.found = 0; save();
   Host.say('DONE: ' + spec.lesson[U.room.step].goal.toUpperCase());
 };
+
+/** the bricoleur's way in: you tried something on your own, off the lesson's turn, and it is what a step teaches.
+ * The room names it (YOU FOUND THIS YOURSELF), counts the step done and, with the lesson showing, opens its recap */
+let scanned = 0, pre = /** @type {Set<number>} */ (new Set());
+function notice() {
+  if (!spec || !U.room.moves) return;
+  const k = spec.lesson.findIndex((st, i) => !U.room.done[i] && !pre.has(i) && st.check && st.check.played == null && !st.check.passes && met(st.check));
+  if (k < 0) return;
+  const st = spec.lesson[k];
+  U.room.done[k] = true; U.room.stats[k] = { touches: U.room.moves, secs: 0 };
+  if (U.room.lesson) Object.assign(U.room, { step: k, phase: 'recap', found: 1, finished: 0 });
+  save(); Host.say('YOU FOUND IT YOURSELF: ' + st.goal.toUpperCase());
+}
 
 // ---- progress, kept between visits
 const KEY = 's88.rooms';
@@ -145,11 +160,30 @@ try { kept = JSON.parse((typeof localStorage !== 'undefined' && localStorage.get
 const save = () => { if (!U.room.id) return; kept[U.room.id] = { done: U.room.done.slice(), step: U.room.step }; try { localStorage.setItem(KEY, JSON.stringify(kept)); } catch (e) { /* private mode */ } };
 A.roomProgress = (/** @type {string} */ id) => { const k = kept[id]; return k ? k.done.filter(Boolean).length : 0; };
 
+// ---- takes: what you made in a room is never thrown away. LEAVE keeps it, and the room opens on it next time
+// (START FRESH builds the room anew; the take before stays in the list, the last few kept)
+const TAKES = 's88.room.takes', KEEP_TAKES = 5;
+/** @typedef {{ song: string, track: number, prog: number, at: number }} RoomTake */
+/** @type {Record<string, RoomTake[]>} */
+let takes = {};
+try { takes = JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem(TAKES)) || '{}') || {}; } catch (e) { takes = {}; }
+let opened = ''; // (the song as the room opened: a take is kept only when you changed it)
+const keepTake = () => {
+  if (!U.room.id || !spec || spec.surface !== 'rack') return false;
+  const song = JSON.stringify(M.song); if (song === opened) return false;
+  const list = (takes[U.room.id] || []).filter(t => t.song !== song);
+  list.unshift({ song, track: U.room.track, prog: U.room.prog, at: Date.now() }); takes[U.room.id] = list.slice(0, KEEP_TAKES);
+  try { localStorage.setItem(TAKES, JSON.stringify(takes)); } catch (e) { takes[U.room.id] = list.slice(0, 1); try { localStorage.setItem(TAKES, JSON.stringify(takes)); } catch (e2) { /* full or private: the take lives till reload */ } }
+  return true;
+};
+A.roomTakes = (/** @type {string} */ id) => (takes[id] || []).length;
+A.roomDropTakes = (/** @type {string} */ id) => { delete takes[id]; try { localStorage.setItem(TAKES, JSON.stringify(takes)); } catch (e) { /* private mode */ } };
+
 // ---- going to a step
 /** @param {number} k */
 async function goStep(k) {
   if (!spec) return;
-  U.room.step = Math.max(0, Math.min(spec.lesson.length - 1, k)); U.room.phase = 'goal'; U.room.said = '';
+  U.room.step = Math.max(0, Math.min(spec.lesson.length - 1, k)); U.room.phase = 'goal'; U.room.said = ''; U.room.found = 0; U.room.hDo = Doc.history.length;
   const s = spec.lesson[U.room.step];
   if (spec.surface === 'counterpoint' && s.phase) {
     const co = A.course && A.course();
@@ -158,20 +192,26 @@ async function goStep(k) {
   }
   save();
 }
-function beginDo() { Object.assign(U.room, { phase: 'do', t0: Date.now(), touches: 0, undos: 0, keys: 0, said: '' }); base = stepsOf(); if (spec && spec.surface === 'counterpoint') { C.exec('course.show', { which: 'task' }); U.course.open = 0; } }
+function beginDo() { Object.assign(U.room, { phase: 'do', t0: Date.now(), touches: 0, undos: 0, keys: 0, said: '', hDo: Doc.history.length, found: 0 }); base = stepsOf(); if (spec && spec.surface === 'counterpoint') { C.exec('course.show', { which: 'task' }); U.course.open = 0; } }
 
 // ---- opening and leaving
 /** @param {string} id */
-async function open(id) {
+/** @param {string} id @param {boolean} [fresh] build the room anew, not from your last take */
+async function open(id, fresh = false) {
   const tile = A.roomTiles().find(t => t.id === id); if (!tile) return;
   if (tile.kind === 'loop') { const src = await L.fetchText('spl/studios/' + id + '.spl'); if (src && Host.openStudio) { const s = await A.readStudio(src); Host.openStudio(s.title, src); } return; }
   if (tile.kind === 'editor') { A.openEditorStudio?.(id); return; }
   const src = await L.fetchText('spl/studios/' + id + '.spl'); if (!src) { Host.say('NO STUDIO ' + id.toUpperCase()); return; }
   const room = await A.readRoom(src);
   const prev = U.room.id ? U.room.prev : JSON.stringify(M.song);
+  const take = !fresh && room.surface === 'rack' ? (takes[id] || [])[0] : null;
   U.room.busy++;
   try {
-    if (room.surface === 'rack') {
+    if (take) {
+      A.setSong(take.song, undefined, { label: 'YOUR TAKE' });
+      Object.assign(U.room, { track: take.track | 0, prog: take.prog | 0 });
+      if (A.selectTrack) A.selectTrack(U.room.track);
+    } else if (room.surface === 'rack') {
       const setup = room.setup ? await L.fetchText('spl/' + room.setup + '.spl') : '';
       await C.exec('song.init', {}, { confirmed: true });
       if (setup) { const r = await A.splRun(setup); if (!r.ok) throw Error(room.setup + ', line ' + r.line + ': ' + r.error); }
@@ -187,13 +227,16 @@ async function open(id) {
   } finally { U.room.busy--; }
   spec = room;
   const k = kept[id];
-  Object.assign(U.room, { id, title: room.title, prev, done: k ? k.done.slice() : [], stats: [], finished: 0 });
+  Object.assign(U.room, { id, title: room.title, prev, done: k ? k.done.slice() : [], stats: [], finished: 0, take: take ? 1 : 0, moves: 0 });
+  opened = JSON.stringify(M.song); base = stepsOf(); scanned = 0; U.room.hDo = 0;
+  pre = new Set(room.lesson.map((st, i) => st.check && met(st.check) ? i : -1).filter(i => i >= 0)); // (met as it opens: not something you found)
   await goStep(k ? Math.min(k.step, room.lesson.length - 1) : 0);
   if (room.surface === 'rack') selectRack();
   C.exec('go.studios');
 }
 function leave(keep = false) {
-  const prev = U.room.prev, surface = spec && spec.surface;
+  const kept1 = keepTake(), prev = U.room.prev, surface = spec && spec.surface;
+  if (kept1 && !keep) Host.say('YOUR TAKE IS KEPT: ' + U.room.title + ' OPENS ON IT NEXT TIME');
   if (surface === 'counterpoint' && A.course && A.course()) C.exec('course.stop');
   spec = null; Object.assign(U.room, { id: '', title: '', prev: null, phase: 'goal', busy: 0 });
   if (!keep && prev) A.setSong(prev);
@@ -204,12 +247,29 @@ C.defs('studios', [
     tip: (c, a) => { const t = A.roomTiles().find(x => x.id === a.name); return t ? t.title + ': ' + t.about : 'Open a studio'; },
     when: (c, a) => A.roomTiles().some(t => t.id === a.name), whyNot: (c, a) => 'No studio called ' + String(a.name || ''), gen: () => ({ name: (A.splRooms || [])[0] || 'east-coast' }),
     run: async (c, a) => { await open(String(a.name)); return null; } },
-  { id: 'room.leave', args: {}, label: 'LEAVE', icon: 'left', tip: 'Leave the studio and put back the song you had', when: () => !!U.room.id, whyNot: () => 'No studio open', gen: () => ({}),
+  { id: 'room.leave', args: {}, label: 'LEAVE', icon: 'left', tip: 'Leave the studio and put back the song you had. What you made here is kept: the studio opens on it next time', when: () => !!U.room.id, whyNot: () => 'No studio open', gen: () => ({}),
     run: () => { leave(false); } },
   { id: 'room.edit', args: {}, label: 'OPEN IN EDITOR', icon: 'pencil', tip: 'Keep this song and open it in the full machine', when: () => !!U.room.id, whyNot: () => 'No studio open', gen: () => ({}),
     run: () => { const rack = spec && spec.surface === 'rack' && !spec.steps, ns = (A.roomPattern()?.notes || []).map((/** @type {Note} */ q) => q.n);
       leave(true); if (rack) { selectRack(); C.exec('go.design'); return; }
       C.exec('go.notes'); if (ns.length) U.roll.scroll = Math.max(0, Math.min(...ns) - 3); } }, // (a room with a sequencer made a line: on to its notes, in view)
+  { id: 'room.fresh', args: {}, label: 'START FRESH', icon: 'new', tip: 'Build the studio anew. Your take is kept: LEAVE and come back for it',
+    when: () => !!U.room.id && !!spec && spec.surface === 'rack' && !U.room.busy, whyNot: () => 'No studio with a take open', gen: () => ({}),
+    run: async () => { const id = U.room.id; keepTake(); const prev = U.room.prev; spec = null; U.room.id = ''; await open(id, true); U.room.prev = prev; return null; } },
+  { id: 'room.hear', args: { which: 'str' }, label: (c, a) => a.which === 'before' ? 'HEAR BEFORE' : 'HEAR AFTER', icon: 'play',
+    tip: (c, a) => a.which === 'before' ? 'Hear it as it was before this step, then it comes back as you left it' : 'Hear it as you left it',
+    when: () => !!spec && spec.surface === 'rack' && U.room.phase === 'recap' && !U.room.busy, whyNot: () => 'Nothing to compare yet', gen: () => ({ which: 'before' }),
+    run: async (c, a) => {
+      U.room.busy++; let back = 0;
+      try {
+        if (a.which === 'before') while (Doc.history.length > (U.room.hDo | 0) && Doc.canUndo()) { A.undo(); back++; }
+        U.room.said = a.which === 'before' ? 'BEFORE' : 'AFTER';
+        if (spec && spec.steps) await act({ do: 'play', ms: 4000 });
+        else for (const n of [36, 43, 48]) await act({ do: 'note', n, ms: 700 });
+      } finally { for (; back > 0 && A.canRedo(); back--) A.redo(); U.room.said = ''; U.room.busy--; }
+      return null; } },
+  { id: 'room.counts', args: {}, label: 'HOW IT WENT', icon: 'check', on: () => !!U.room.counts, tip: 'Show or hide the touches and seconds each step took. Nobody else sees them.',
+    when: () => !!U.room.id, whyNot: () => 'No studio open', gen: () => ({}), run: () => { U.room.counts = U.room.counts ? 0 : 1; } },
   { id: 'room.lesson', args: {}, label: 'LESSON', icon: 'mCOURSE', on: () => !!U.room.lesson, tip: 'Show or hide the lesson. The studio stays as it is.', when: () => !!U.room.id, whyNot: () => 'No studio open', gen: () => ({}),
     run: () => { U.room.lesson = U.room.lesson ? 0 : 1; } },
   { id: 'room.show', args: {}, label: 'SHOW ME', icon: 'play', tip: 'Watch and listen while the studio does this step once', when: () => !!A.roomStep() && !U.room.busy, whyNot: () => 'Nothing to show', gen: () => ({}),

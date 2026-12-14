@@ -32,7 +32,7 @@ module.exports = (H, assert) => {
       await C.exec('room.next'); assert.strictEqual(U.room.step, 1); assert.strictEqual(U.room.phase, 'goal');
       C.exec('room.lesson'); H.frames(1); assert(!H.hit('room.showBtn'), 'the lesson off'); C.exec('room.lesson');
       C.exec('room.leave'); assert.strictEqual(U.room.id, ''); assert.strictEqual(M.song.name, name, 'the song put back');
-    } finally { if (U.room.id) C.exec('room.leave'); A.setSong(JSON.stringify(start)); if (typeof localStorage !== 'undefined') localStorage.removeItem('s88.rooms'); }
+    } finally { if (U.room.id) C.exec('room.leave'); for (const id of ['acid-line', 'east-coast', 'west-coast', 'modular']) A.roomDropTakes(id); A.setSong(JSON.stringify(start)); if (typeof localStorage !== 'undefined') localStorage.removeItem('s88.rooms'); }
   };
   T['rooms: every rack room names only jacks and knobs its rack has, and turns knobs within their range'] = async () => {
     const start = V.clone(M.song);
@@ -50,7 +50,35 @@ module.exports = (H, assert) => {
           for (const x of s.show || []) { if (x.from) jack(x.from); if (x.to) jack(x.to); if (x.knob) knob(String(x.module), x.knob, x.value); } });
         C.exec('room.leave');
       }
-    } finally { if (U.room.id) C.exec('room.leave'); A.setSong(JSON.stringify(start)); }
+    } finally { if (U.room.id) C.exec('room.leave'); for (const id of ['acid-line', 'east-coast', 'west-coast', 'modular']) A.roomDropTakes(id); A.setSong(JSON.stringify(start)); }
+  };
+  T['rooms: LEAVE keeps your take and ACID LINE opens on it; START FRESH builds it anew; a step done off your turn is found, its recap heard before and after, the counts only on asking'] = async () => {
+    const start = V.clone(M.song), notes = () => JSON.stringify(A.roomPattern().notes), Doc = window.S88Doc, K = window.S88K;
+    try {
+      await C.exec('room.open', { name: 'acid-line' }); H.frames(1);
+      const fresh = notes(), had = A.roomTakes('acid-line');
+      C.exec('step.pitch', { s: 3, n: 51 }); const mine = notes(); assert.notStrictEqual(mine, fresh, 'a step changed');
+      C.exec('room.leave'); H.frames(1);
+      assert.strictEqual(JSON.stringify(M.song.tracks.map(t => t.name)), JSON.stringify(start.tracks.map(t => t.name)), 'the song you had, back');
+      assert.strictEqual(A.roomTakes('acid-line'), Math.min(5, had + 1), 'the take kept');
+      await C.exec('room.open', { name: 'acid-line' }); H.frames(1);
+      assert.strictEqual(notes(), mine, 'the studio opens on your take'); assert(H.hit('room.freshBtn'), 'START FRESH on offer');
+      await C.exec('room.fresh'); H.frames(1); assert.strictEqual(notes(), fresh, 'START FRESH: the room as built');
+
+      // found: two slides made while the lesson sits on another step's GOAL
+      U.room.done = []; U.room.lesson = 1; await C.exec('room.step', { k: 0 }); const h0 = Doc.history.length;
+      H.clickId('room.seq.g6'); H.clickId('room.seq.g11'); A.roomTick(); H.frames(1);
+      assert.strictEqual(U.room.step, 4, 'the slide step'); assert.strictEqual(U.room.phase, 'recap'); assert(U.room.found && U.room.done[4], 'found, and done');
+      const fits = () => { K.lint.clear(); H.frames(1); return [...K.lint.keys()].filter(k => k.startsWith('room.')); };
+      assert(H.hit('room.hearBefore') && H.hit('room.hearAfter') && H.hit('room.countsBtn'), 'before and after to hear, the counts a button');
+      assert.deepStrictEqual(fits(), [], 'YOU FOUND THIS YOURSELF and the recap fit');
+      assert(!U.room.counts, 'no counts unasked'); C.exec('room.counts'); assert.deepStrictEqual(fits(), [], 'the counts fit, on asking'); C.exec('room.counts');
+
+      // before and after: hearing the before puts back the after, the history as it was
+      const after = notes(), hn = Doc.history.length; assert(hn > h0);
+      const p = C.exec('room.hear', { which: 'before' }); for (let i = 0; i < 40 && U.room.busy; ++i) { H.wait(250); await H.tick(1); } await p;
+      assert.strictEqual(notes(), after, 'back as you left it'); assert.strictEqual(Doc.history.length, hn, 'the history as it was');
+    } finally { if (U.room.id) C.exec('room.leave'); for (const id of ['acid-line', 'east-coast', 'west-coast', 'modular']) A.roomDropTakes(id); A.setSong(JSON.stringify(start)); H.frames(1); }
   };
   T['rooms: OPEN IN EDITOR from ACID LINE keeps the line and opens it on NOTES, in view; LEAVE puts back the song you had'] = async () => {
     const start = V.clone(M.song);
@@ -62,7 +90,7 @@ module.exports = (H, assert) => {
       assert(Math.min(...ns) >= U.roll.scroll, 'the lowest note in view');
       await C.exec('room.open', { name: 'east-coast' }); C.exec('room.leave'); H.frames(1);
       assert.strictEqual(U.room.id, '', 'left'); assert(M.song.tracks[t].patterns.some(p => p.notes.length === ns.length), 'LEAVE puts back the song you had: the line still there');
-    } finally { if (U.room.id) C.exec('room.leave'); A.setSong(JSON.stringify(start)); H.frames(1); }
+    } finally { if (U.room.id) C.exec('room.leave'); for (const id of ['acid-line', 'east-coast', 'west-coast', 'modular']) A.roomDropTakes(id); A.setSong(JSON.stringify(start)); H.frames(1); }
   };
   T['rooms: ACID LINE plays its own pattern; the sequencer slides, accents (struck harder) and changes steps'] = async () => {
     const start = V.clone(M.song);
@@ -81,7 +109,7 @@ module.exports = (H, assert) => {
       await C.exec('room.step', { k: 6 }); C.exec('room.try');
       C.exec('step.gate', { s: 0 }); C.exec('step.gate', { s: 1 }); A.roomTick(); assert.strictEqual(U.room.phase, 'do', 'two changes are not three');
       C.exec('step.pitch', { s: 3, n: 50 }); A.roomTick(); assert.strictEqual(U.room.phase, 'recap');
-    } finally { if (U.room.id) C.exec('room.leave'); A.setSong(JSON.stringify(start)); if (typeof localStorage !== 'undefined') localStorage.removeItem('s88.rooms'); }
+    } finally { if (U.room.id) C.exec('room.leave'); for (const id of ['acid-line', 'east-coast', 'west-coast', 'modular']) A.roomDropTakes(id); A.setSong(JSON.stringify(start)); if (typeof localStorage !== 'undefined') localStorage.removeItem('s88.rooms'); }
   };
   T['rooms: MODULAR puts a rack on the operator LIVE, and ADD MODULE adds one from the libraries'] = async () => {
     const start = V.clone(M.song), design = { ...U.design };
