@@ -314,6 +314,42 @@ end`);
     check(v.ok && p.mc === 4 && p.code.some(c => c[0] === 'SAMPLE') && refOk && worst < 1e-6 && eng1 && /^effect/m.test(p.spl) && p.spl.includes('#'),
       f.toUpperCase() + ': compiles (' + p.code.length + ' steps, ' + v.cost + ' cycles), the program matches the block run as SPL at four settings (worst ' + worst.toExponential(1) + '), the engine plays it to the bit, the block kept with its comments');
   }
+  // More temporary results than physical registers. The coefficient must
+  // survive every iteration of SAMPLE, including the partial last chunk.
+  const chainSource=['effect CHAIN',...Array.from({length:16},(_,i)=>'  knob P'+(i+1)+' = 50'),
+    '  state previous = 0.125','  let gain = (P16 + P5) * 0.25','  let x = left',
+    '  repeat 64','    x = (x * gain + right) * 0.5 + x * 0.25','  end',
+    '  left = previous','  previous = x','  right = x','end'].join('\n');
+  const chain=E.from(chainSource);
+  const temps=new Set(chain.prog.code.filter(c=>c[0].startsWith('K')).map(c=>c[1]));
+  check(chain.prog.code.length>MC.NK && temps.size<12 && temps.size===chain.registers.used &&
+    chain.registers.capacity===172 && !('registers' in chain.prog) && [...temps].every(r=>!MC.isInput(r)) &&
+    chain.sourceLines.filter(n=>n===22).length===320,'unrolled SPL shares registers and keeps all 320 arithmetic instructions on their source line');
+  for (const k of [0,31,100]) {
+    const knobs=chain.prog.defaults.slice();knobs[15]=k;
+    const js=MC.machine(chain.prog,sr).run(l,rr,knobs), wasm=call('microRun',chain.prog,l,rr,knobs,sr);
+    let previous=0.125;
+    check(l.every((v,i)=>{
+      let x=v;
+      for(let j=0;j<64;j++) x=(x*((k/100+0.5)*0.25)+rr[i])*0.5+x*0.25;
+      const ok=js.L[i]===Math.fround(previous) && js.R[i]===Math.fround(x) &&
+        js.L[i]===Math.fround(wasm[0][i]) && js.R[i]===Math.fround(wasm[1][i]);
+      previous=x;
+      return ok;
+    }),'reused registers preserve P16 at '+k+', per-chunk gain and delayed stereo output');
+  }
+  const pressure=['effect FULL',...Array.from({length:173},(_,i)=>'let v'+i+' = left + '+i),
+    ...Array.from({length:173},(_,i)=>'right = right + v'+i),'end'].join('\n');
+  let full;
+  try { E.from(pressure); } catch(e) { full=e; }
+  check(full?.line===172 && /registers.*at once/i.test(full.message),'report the expression where simultaneous values exhaust DSP registers');
+  const reserved=E.from(['effect SLOTS',...Array.from({length:121},(_,i)=>'state s'+i+' = 0.125'),
+    'left = s120','end'].join('\n'));
+  check(reserved.prog.init[140]===0.125 && reserved.prog.init.slice(128,140).every(v=>v===0) &&
+    MC.verify(JSON.parse(JSON.stringify(reserved.prog))).ok,'state initialization skips all 12 extended knob registers on disk');
+  let limit;
+  try { E.from('effect HUGE\nrepeat 64\nrepeat 64\nleft = left * 0.99\nend\nend\nend'); } catch(e) { limit=e; }
+  check(limit?.line===4 && limit.message.includes('1024 instructions'),'stop unrolling at the chip instruction limit on the source line');
   const smooth=E.from(readFileSync(join(root,'ui/spl/effects/smoother.spl'),'utf8'));
   const factory=JSON.parse(readFileSync(join(root,'ui/micro/smoother.json'),'utf8'));
   check(!smooth.prog.code.some(c=>c[0]==='KMOV') && MC.verify(smooth.prog).cost<=120 &&

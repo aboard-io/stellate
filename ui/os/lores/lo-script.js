@@ -103,7 +103,9 @@ LO.add({ key: 'script', name: 'SCRIPT', icon: 'studyCode', tab: 'more', hi: null
         LO.form('lo.sp.effects',{x,y:y+28,w:left-x-3,h:by-y-30},rows,{pair:false});
       } else field.draw(x,y+28,d?left-x-3:r.w-4,by-y-30);
       if (d) {
-        V.effectScope(d,left,y+28,width,by-y-58);
+        V.effectScope(d,left,y+28,width,by-y-70);
+        const cost=d.read.prog.cost+' CYCLES  '+d.read.registers.used+' REG';
+        K.label('lo.sp.effect.cost',left,by-35,width,G.tw(cost,'small')<=width?cost:cost.replace('CYCLES','CYC'),'ink','small','center');
         LO.btn('lo.sp.effect.dry',left,by-28,56,26,{...V.effectButton(d,true),icon:null});
         LO.btn('lo.sp.effect.wet',left+58,by-28,width-58,26,{...V.effectButton(d,false),icon:null});
         if (d.side!==undefined) {
@@ -112,7 +114,7 @@ LO.add({ key: 'script', name: 'SCRIPT', icon: 'studyCode', tab: 'more', hi: null
         } else LO.btn('lo.sp.effect.signal',left,by,width-30,26,V.signalButton(d));
         LO.btn('lo.sp.effect.source',x,by,left-x-3,26,{cmd:'spl.effect',args:{source:!d.source},
           icon:d.source?'pMix':'studyCode',label:d.source?'CONTROLS':'SOURCE'});
-      } else K.elide('lo.sp.effect.tip',x,by+13,left-x-3,field.message || 'Compare Dry and Effect',field.message?'recDk':'ink','small');
+      } else K.elide('lo.sp.effect.tip',x,by+13,left-x-3,field.message || 'Compare dry and wet',field.message?'recDk':'ink','small');
       LO.btn('lo.sp.effect',d?right-28:left,by,d?28:width,26,{cmd:'spl.effect',label:d?'':'PREVIEW',
         icon:d?'studyAgain':'pMix',tip:d?'Reset the effect':'Try the controls without changing the mix'});
       return;

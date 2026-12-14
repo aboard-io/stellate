@@ -26,6 +26,45 @@
 (function () {
   const MC = window.S88Micro;
   const operands = new Map(MC.OPS.map(op=>[op[0],op]));
+  const writable=Array.from({length:MC.NK},(_,i)=>i).filter(i=>!MC.isInput(i));
+
+  // The effect compiler emits one straight-line chunk calculation followed
+  // by one SAMPLE loop. A chunk result read inside the loop must be kept
+  // for the next sample, even after its last textual use.
+  /** @param {(string|number)[][]} code @param {number[]} lines @param {number} loop
+   * @param {number[]} free @param {number} at */
+  function assignRegisters(code,lines,loop,free,at) {
+    let peak=writable.length-free.length;
+    /** @type {Map<number,number>} */ const last=new Map(), slots=new Map();
+    code.forEach((ins,i)=>{
+      const op=operands.get(ins[0]);
+      for (let j=1;j<=3;j++) {
+        const id=+ins[j];
+        if (id<MC.NK || (op?.[j]!=='W' && op?.[j]!=='K')) continue;
+        const end=last.get(id);
+        if (end!==Infinity) last.set(id,end!=null && end<loop && i>loop?Infinity:i);
+      }
+    });
+    code.forEach((ins,i)=>{
+      const op=operands.get(ins[0]);
+      // Resolve both reads before recycling either operand. The same
+      // temporary can occur twice, or be updated in place by KIFNEG.
+      const d=op?.[1]==='W'?+ins[1]:-1;
+      const a=op?.[2]==='K'?+ins[2]:-1, b=op?.[3]==='K'?+ins[3]:-1;
+      if (a>=MC.NK) ins[2]=slots.get(a)??a;
+      if (b>=MC.NK) ins[3]=slots.get(b)??b;
+      if (a!==d && last.get(a)===i) free.push(+ins[2]);
+      if (b!==d && b!==a && last.get(b)===i) free.push(+ins[3]);
+      if (d<MC.NK) return;
+      const r=slots.get(d)??free.pop();
+      if (r==null) throw bad(lines[i]||at,'DSP-88 registers full. Keep fewer values live at once.');
+      slots.set(d,r);
+      ins[1]=r;
+      peak=Math.max(peak,writable.length-free.length);
+      if (last.get(d)===i) free.push(r);
+    });
+    return {used:peak,capacity:writable.length};
+  }
   /** @param {number} line @param {string} m */
   const bad = (line, m) => { const e = /** @type {Error & { line: number }} */ (new Error(m)); e.line = line; return e; };
   /** @param {FaceControl} c */
@@ -129,6 +168,7 @@
           lns.push([n, v]);
         } else {
           if (!Number.isFinite(v)) throw bad(l.line, 'STATE NAME = A NUMBER');
+          if (states.length>=writable.length) throw bad(l.line,'DSP-88 registers full. Declare fewer states.');
           states.push([n, v]);
         }
         body.push(''); continue;
@@ -144,7 +184,7 @@
     const lineOf = (/** @type {number} */ k) => (lines[k - 1] || { line: at }).line;
     if (!r.ok) throw bad(lineOf(r.line || 1), r.error || 'ERROR');
     if (r.uses && r.uses.length) throw bad(at, 'AN EFFECT USES NO LIBRARY');
-    const {prog,sourceLines} = compile(String(name).toUpperCase().slice(0, 24), about, knobs, defaults, lns, states, r.prog || [], r.defs || {}, lineOf, at);
+    const {prog,sourceLines,registers} = compile(String(name).toUpperCase().slice(0, 24), about, knobs, defaults, lns, states, r.prog || [], r.defs || {}, lineOf, at);
     if (text) prog.spl = text.slice(0, 20000);
     // the body apart from its DEFs (each to its END), for the reference script
     /** @type {string[]} */ const main = [], defs = []; let depth = 0, inDef = false;
@@ -154,7 +194,7 @@
       (inDef ? defs : main).push(s);
       if (opens) ++depth; else if (ends && --depth === 0 && inDef) inDef = false;
     }
-    return { face, sourceLines, knobLines, name: prog.name, about, prog, knobs, lines: lns, states, main, defs };
+    return { face, sourceLines, registers, knobLines, name: prog.name, about, prog, knobs, lines: lns, states, main, defs };
   }
 
   /**
@@ -162,7 +202,7 @@
    * chunk); b marks a comparison's (SPL keeps those apart from numbers).
    * @param {string} name @param {string} about @param {string[]} knobs @param {number[]} defaults @param {[string, number][]} lns
    * @param {[string, number][]} states @param {any[]} prog @param {Record<string, any>} defs @param {(k: number) => number} lineOf @param {number} at
-   * @returns {{prog:MicroProg, sourceLines:number[]}}
+   * @returns {{prog:MicroProg, sourceLines:number[], registers:{used:number,capacity:number}}}
    */
   function compile(name, about, knobs, defaults, lns, states, prog, defs, lineOf, at) {
     /** @typedef {{ c: number, b?: boolean } | { r: number, ch: boolean, b?: boolean }} Val */
@@ -171,10 +211,22 @@
     /** @type {number[]} */ const init = [0, 0, 0, 0, 0, 0, 0, 0];
     // Track source alongside each scheduling queue. Zero denotes chip housekeeping.
     /** @type {number[]} */ const preLines = [], bodyLines = [];
-    let nk = 8, line = at, inIf = 0, inlined = 0;
-    const alloc = () => { if (nk === MC.KP5) nk = MC.KP5 + MC.NKNOB - 4; if (nk >= MC.NK) throw bad(line, 'TOO MANY VALUES FOR ONE EFFECT'); init[nk] = 0; return nk++; };
+    // State occupies fixed registers across samples. Temporary IDs live
+    // outside the register file until chunk and sample code are scheduled.
+    const free = writable.slice().reverse();
+    let next = MC.NK, line = at, inIf = 0, inlined = 0;
+    const alloc = () => next++;
     /** @param {boolean} ch @param {string} op @param {number} d @param {number} [a] @param {number} [b] @param {number} [imm] */
-    const emit = (ch, op, d, a = 0, b = 0, imm) => { const c = /** @type {(string | number)[]} */ ([op, d, a, b]); if (imm != null) c.push(imm); (ch ? pre : body).push(c); (ch ? preLines : bodyLines).push(line === at ? 0 : line); return d; };
+    const emit = (ch, op, d, a = 0, b = 0, imm) => {
+      // Reserve SAMPLE, END and the two output moves before unrolling more.
+      if (pre.length+body.length+4>=MC.MAXCODE)
+        throw bad(line,'DSP-88 holds '+MC.MAXCODE+' instructions. Shorten the calculation or repeat fewer times.');
+      const c = /** @type {(string | number)[]} */ ([op, d, a, b]);
+      if (imm != null) c.push(imm);
+      (ch ? pre : body).push(c);
+      (ch ? preLines : bodyLines).push(line === at ? 0 : line);
+      return d;
+    };
     /** @type {Map<number, number>} */ const consts = new Map();
     /** a value's register: a constant set once a chunk @param {Val} v @returns {{ r: number, ch: boolean }} */
     const reg = v => {
@@ -364,7 +416,10 @@
     for (const k of Object.keys(READS)) env.set(k, { kind: 'read', v: { r: READS[k], ch: true } });
     lns.forEach(([n], i) => env.set(n, { kind: 'line', v: { c: 0 }, at: i }));
     /** @type {Map<string, number>} */ const sreg = new Map();
-    for (const [n, v] of states) { const r = alloc(); init[r] = v; sreg.set(n, r); env.set(n, { kind: 'state', v: { r, ch: false } }); }
+    for (const [n, v] of states) {
+      const r = /** @type {number} */ (free.pop());
+      init[r] = v; sreg.set(n, r); env.set(n, { kind: 'state', v: { r, ch: false } });
+    }
     const inL = alloc(), inR = alloc();
     emit(false, 'KLAST', inL, 0); emit(false, 'KLAST', inR, 1);
     env.set('left', { kind: 'io', v: { r: inL, ch: false } }); env.set('right', { kind: 'io', v: { r: inR, ch: false } });
@@ -413,15 +468,17 @@
         ins[j]=into.get(+ins[j])??ins[j];
     }
     const code = pre.concat([['SAMPLE', 0, 0, 0]], body, [['END', 0, 0, 0], ['BMOV', 0, 2], ['BMOV', 1, 3]]);
+    const sourceLines=preLines.concat(0, bodyLines, 0, 0, 0);
+    const registers=assignRegisters(code,sourceLines,pre.length,free,at);
     const names = knobs.map(k => k.toUpperCase().slice(0, 10)); while (names.length < 4) names.push('P' + (names.length + 1));
     const dflt = defaults.slice(); while (dflt.length < names.length) dflt.push(50);
     /** @type {MicroProg} */
-    const p = { mc: 4, name, knobs: names, defaults: dflt, lines: lns.map(l => l[1]), init: init.map(x => x || 0), code, tool: 'MUSIC EFFECT' };
+    const p = { mc: 4, name, knobs: names, defaults: dflt, lines: lns.map(l => l[1]), init: Array.from(init,x => x || 0), code, tool: 'MUSIC EFFECT' };
     if (about) p.about = about;
     const v = MC.verify(p);
     if (!v.ok) throw bad(at, 'IT DOES NOT FIT THE DSP-88: ' + v.error);
     p.cost = v.cost;
-    return {prog:p, sourceLines:preLines.concat(0, bodyLines, 0, 0, 0)};
+    return {prog:p, sourceLines, registers};
   }
 
   /**

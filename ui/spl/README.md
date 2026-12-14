@@ -162,9 +162,11 @@ Run [Echo](effects/echo.spl) and open its SPL in **Design → Music Effect** on 
 
 Change `15.99` to `14.99`. Look for the new value under **Draft Microcode**. You can inspect the instructions and cycle count before changing the sound. **Revert** discards the edit. **Apply** updates the effect.
 
-## Switch effects in Mix
+The effect preview shows two DSP-88 limits. **Cycles** measure processing cost. **REG** counts the most writable scalar registers the program needs at once. The chip has 172 available after reserving the inputs. A long chain of calculations can reuse a handful of registers. If the compiler reports that the registers are full, move a calculation closer to where you use it or combine partial results earlier.
 
 Open [Smoother](effects/smoother.spl) to follow a filter from SPL into DSP-88 instructions. Turn **Sense** to zero and lower **Base**. Then raise **Sense** and listen to the start of each hit. The two filters open when their outputs differ. Find the assignments to `firstL` and `secondL` in the listing. The chip can write each result directly into its state register once the old value is no longer needed.
+
+## Switch effects in Mix
 
 Run [Echo](effects/echo.spl) and [Tremolo](effects/tremolo.spl) in Script. Open **Mix → Inserts** and add **USER**. Choose a program under **Design**. The icon comes from its `@icon` line and the knobs from its faceplate. Switching programs loads their starting settings and keeps the slot’s mix and bypass. Undo restores the previous program and knob values. Choose **Dry** to disconnect a program, or bypass it to keep the settings.
 

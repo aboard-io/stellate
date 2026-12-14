@@ -626,7 +626,10 @@ function effectPanel(r,d) {
   K.button('sp.effect.dry',x,y,half,22,V.effectButton(d,true));
   K.button('sp.effect.wet',x+half+4,y,half,22,V.effectButton(d,false));
   y+=34;
-  K.label('sp.effect.cost',x,y,w,d.read.prog.cost+' / '+MC.CAPACITY+' CYCLES','g4','small');
+  const {used,capacity}=d.read.registers;
+  const cycles=d.read.prog.cost+'/'+MC.CAPACITY+' CYCLES';
+  K.label('sp.effect.cost',x,y,w,cycles,'g4','small');
+  K.label('sp.effect.regs',x,y,w,used+'/'+capacity+' REG','g4','small','right');
   y+=14;
   const rows=V.effectSettings(d).flatMap(o=>o.heading ? [o.heading,o] : [o]);
   y=audioControls('effect',d,{x,y,w,h:bottom-y-26},rows);

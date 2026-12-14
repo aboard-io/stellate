@@ -1676,6 +1676,7 @@ module.exports = (H, assert) => {
         const before=json(), d=()=>A.effectDraft();
         tapId('lo.sp.effect'); assert(await H.until(()=>d()?.wet)); H.frames(2);
         assert(d().side && !d().hit);
+        assert(H.texts.some(t=>t.s.includes('CYCLES  '+d().read.registers.used+' REG')));
         tapId('lo.sp.effect.side'); assert(!d().side);
         tapId('lo.sp.effect.signal'); assert(!d().side && d().hit);
         tapId('lo.sp.effect.side'); assert(d().side.length===d().dry.length);

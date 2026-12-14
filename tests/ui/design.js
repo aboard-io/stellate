@@ -1248,6 +1248,7 @@ module.exports = (H, assert) => {
       assert(!A.effectPlan(src+'\nsong.init') && !A.effectPlan('design.new\n'+src));
       H.wait(100); H.frames(2); lints('Echo preview');
       const first=d(); assert(first.hit && first.wet);
+      assert(H.texts.some(t=>t.s===first.read.registers.used+'/172 REG'));
       const dsp=window.S88Micro.machine(first.read.prog,32000);
       const ref=dsp.run(first.dry,first.dry,first.values,M.song.bpm,0,M.song.bpm/(15*32000));
       assert.deepStrictEqual(first.wet,[ref.L,ref.R]);

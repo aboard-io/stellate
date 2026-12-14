@@ -1696,7 +1696,12 @@ C.defs('global', [
       }
       return A.splOpen(name).then(async o => {
         if (o.ok && a.layer>=0 && a.layer<4 && a.bar>=0 && a.bar<=999) destination={ch:a.layer,bar:a.bar,clip:!!a.clip};
-        if (o.ok && (a.preview || (!U.lo?.on && o.path.startsWith('effects/'))) && A.effectPlan(o.src)) { C.exec('spl.effect',{}); return null; }
+        if (o.ok && (a.preview || o.path.startsWith('effects/')) && A.effectPlan(o.src)) {
+          // The touch editor has its own inline Preview hint. A toast here
+          // would cover the very controls it asks the player to try.
+          if (a.preview || !U.lo?.on) C.exec('spl.effect',{});
+          return null;
+        }
         if (o.ok && A.voiceScript(o.src) && (a.preview || (!U.lo?.on && o.path.startsWith('voices/')))) { await C.exec('spl.voice',{}); return null; }
         if (o.ok && (A.backdropEdit() || pixelTarget() || ((a.preview || o.path.startsWith('backdrops/')) && (A.pictureScript(o.src) || A.pixelPlan(o.src))))) {
           await C.exec('spl.picture',a.ch!=null && !pixelTarget() ? {ch:a.ch} : {});
