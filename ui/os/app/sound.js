@@ -60,6 +60,15 @@ const OPF = {
   singFine: ['FINE', -50, 50, 0, C.fmt.signed, 'Tunes the singers, in cents'], root: ['ROOT', -1, 127, -1, M.noteName, 'The key that plays the sample at its own pitch. Double-click: the sample\'s own'],
   // section 62: a crossfade over the loop's end
   xfade: ['XFADE', 0, 1000, 0, C.fmt.ms, 'A crossfade over the loop\'s end, in ms'],
+  // (docs/CUBE.md part two) a cube operator: the path that moves its point, its read rule, its circles, its origin
+  drive: ['PATH', 0, 4, 0, null, 'Which of the sound\'s paths moves this cube\'s point, X, Y and Z at once. 0: none'],
+  rule: ['READ', 0, 1, 0, null, 'MIX blends the frames around the point. STEP plays the nearest frame alone'],
+  wrapX: ['WRAP X', 0, 1, 0, null, 'X as a circle: past the last frame it comes round to the first'],
+  wrapY: ['WRAP Y', 0, 1, 0, null, 'Y as a circle: past the last frame it comes round to the first'],
+  wrapZ: ['WRAP Z', 0, 1, 0, null, 'Z as a circle: past the last frame it comes round to the first'],
+  originX: ['ORIGIN X', -127, 127, 0, C.fmt.signed, 'Moves the whole cube\'s reading place along X, under the point'],
+  originY: ['ORIGIN Y', -127, 127, 0, C.fmt.signed, 'Moves the whole cube\'s reading place along Y, under the point'],
+  originZ: ['ORIGIN Z', -127, 127, 0, C.fmt.signed, 'Moves the whole cube\'s reading place along Z, under the point'],
 };
 // a SAMPLE operator's ROOT as it plays (its own, or the sample's), and its slice choice as a list: WHOLE, BY KEY, 1, 2 ...
 A.sampleRoot = (/** @type {Operator | null | undefined} */ op) => op && op.root >= 0 ? op.root : ((M.samples || [])[M.sampleOf ? M.sampleOf(op || {}) : 0] || /** @type {Partial<Sample>} */ ({})).root || 60;

@@ -49,6 +49,12 @@
       "where": "each entry in the matrix",
       "text": "First line: the source, an arrow, and the destination. Second line: the group, VIA, and the button that removes the route. Third line: the amount. VIA scales the route by a second source, as the mod wheel scales vibrato. The amount is in the destination's own unit where it has one: cents for pitch, semitones for the cutoff, dB for a level.",
       "cmds": ["mod.src", "mod.dst", "mod.group", "mod.via", "mod.amt", "mod.remove"]
+    },
+    {
+      "name": "PATHS",
+      "where": "no panel yet: a script (SPL) or the console",
+      "text": "A path moves a point through a cube by itself, from place to place, each reached in its time, along a straight or smooth leg. With a loop point it goes round; with a release point a held note waits there. A sound has up to four; each is three sources, PATH n X, Y and Z. A cube oscillator's PATH setting takes all three to its point at once. Set them from a script or the console for now.",
+      "cmds": ["path.add", "path.remove", "path.place", "path.addPlace", "path.delPlace", "path.point", "path.set"]
     }
   ],
   "howto": [

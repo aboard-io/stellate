@@ -4,6 +4,7 @@
 // TABLE operator reads it at a point inside the lattice by trilinear interpolation of the eight frames around it.
 #pragma once
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <memory>
@@ -94,8 +95,17 @@ constexpr float genSnap = 0.03f;
 
 // The eight frames around a point of a set's lattice (p in lattice units, clamped) and their weights; weights that are
 // zero are left out (a plain set needs two frames, a square one four). Returns how many.
+// wrap (bits 1 X, 2 Y, 4 Z; docs/CUBE.md part two): that axis is a circle of dims frames, p taken round it (0..dims,
+// dims is 0 again) and the last frame mixed with the first, where an axis with ends clamps
 struct Corners { int frame[8]; float w[8]; int n = 0; };
-void cornersOf(const WaveSet& s, const float* p, Corners& out);
+void cornersOf(const WaveSet& s, const float* p, Corners& out, int wrap = 0);
+// a point (0..127) on an axis of n frames as lattice units: on a wrapped axis one turn is 128 (frame k at 128 k / n),
+// taken round into 0..n; else 0..127 is 0..n-1, clamped
+inline float latticeOf(float v, int n, bool wrapped) {
+    n = std::max(1, n);
+    if (wrapped) { const float u = v / 128 * float(n); return u - float(n) * std::floor(u / float(n)); }
+    return std::clamp(v / 127, 0.f, 1.f) * float(n - 1);
+}
 
 // Builds a set from raw frames (each 256 points, any scale: normalised here).
 // a cube's set from its frames as stored (pts points each, 16-bit; a song's cube resampled on the machine, 14.9), its mips

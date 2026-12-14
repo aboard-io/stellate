@@ -31,6 +31,7 @@ interface S88AppApi {
     firstOp(pt: Partial<Patch>, mask: number): Partial<Operator>; filterName(pt: Partial<Patch>): string; liveOf(c0: { drum: boolean }): number[] | null; tickMs(d: Driver): string;
   }; // (driver.js)
   chipParts: Record<string, any>; // (chip.js, section 63)
+  pathParts: Record<string, any>; // (path.js, docs/CUBE.md part two)
   /** an operator's MANGLE tab: any operator that sounds, on a pitched track */
   opChainOk(c: CommandCtx, k: number): boolean; // (sound.js)
   opTabOf(c: CommandCtx, k: number): 'MANGLE' | 'SOUND'; // (sound.js)

@@ -161,6 +161,10 @@ struct Status {
     float tablePos[numTracks][3] = {};
     float cubePos[numTracks][4][3] = {}; // (docs/CUBE.md) each operator's place in its cube, 0..127 an axis, as its newest voice reads it
     bool cubeOn[numTracks][4] = {};     //   (set for a TABLE operator a voice is playing)
+    // (docs/CUBE.md part two) each of a track's paths on its newest voice: x, y, z (0..127), the place it left, the place
+    // it heads for, how far along (0..1); pathOn: the sound has that path and a voice has played it
+    float pathPos[numTracks][numPaths][6] = {};
+    bool pathOn[numTracks][numPaths] = {};
     // where the sounding voices read (the screen's cursor over a waveform or a cube): up to four voices, the most recent
     // first, each SAMPLE or TABLE operator. SAMPLE: pos 0..1 through its zone or slice, the loop in the same, rev.
     // TABLE: pos 0..1 along X, frame the fractional frame of a row (a cube: tablePos)

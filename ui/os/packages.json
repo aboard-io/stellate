@@ -215,6 +215,7 @@
     "blocks.js",
     "budget.js",
     "cube.js",
+    "path.js",
     "shell.js",
     "zones.js",
     "looper.js",

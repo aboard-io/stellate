@@ -23,6 +23,7 @@ struct VoiceBlock {
     float wp[4], pwv[4], pdAmt[4], nk[4], fbScale[4];
     // a TABLE on a generated set (docs/CUBE.md): which (0: none), its Y as a width, and each PD shape's DCW this block
     int gen[4] = { 0, 0, 0, 0 };
+    int wrap[4] = { 0, 0, 0, 0 }; // (docs/CUBE.md part two) its wrapped axes (Op::wrap): a meta cube's Y and Z go round
     float gw[4], gpd[4][PD_COUNT];
     Corners tc[4];
     // a TABLE operator that moved in this block: the frames (and mip levels) read from the last block's point to this
@@ -319,8 +320,9 @@ inline float opWave(OpState& s, const Op& o, int wv, int k, int u, const VoiceBl
                 const float pk = npink(s.pk, x) * 1.6f, vi = (x - s.nprev) * 0.6f; s.nprev = x;
                 s.nbr = (s.nbr + 0.02f * x) / 1.02f;
                 const float col[4] = { s.nbr * 6.f, pk, x, vi }; // BROWN, PINK, WHITE, VIOLET
-                const int y0 = std::min(2, int(cy)); const float ay = cy - float(y0);
-                nz = col[y0] + (col[y0 + 1] - col[y0]) * ay;
+                const bool wy = (b.wrap[k] & 2) != 0, wz = (b.wrap[k] & 4) != 0; // (wrapped: past the last, on into the first)
+                const int y0 = std::clamp(int(cy), 0, wy ? 3 : 2), y1 = wy ? (y0 + 1) & 3 : y0 + 1; const float ay = cy - float(y0);
+                nz = col[y0] + (col[y1] - col[y0]) * ay;
                 auto basic = [&](int z) -> float {
                     switch (z) {
                     case 0: return fsin(p);
@@ -329,8 +331,8 @@ inline float opWave(OpState& s, const Op& o, int wv, int k, int u, const VoiceBl
                     default: { double t2 = p - 0.5; if (t2 < 0) t2 += 1; return (p < 0.5 ? 1.f : -1.f) + 2 * blep4(p, dtp) - 2 * blep4(t2, dtp); }
                     }
                 };
-                const int z0 = std::min(2, int(cz)); const float az = cz - float(z0);
-                fw = az < 0.001f ? basic(z0) : az > 0.999f ? basic(z0 + 1) : basic(z0) + (basic(z0 + 1) - basic(z0)) * az;
+                const int z0 = std::clamp(int(cz), 0, wz ? 3 : 2), z1 = wz ? (z0 + 1) & 3 : z0 + 1; const float az = cz - float(z0);
+                fw = az < 0.001f ? basic(z0) : az > 0.999f ? basic(z1) : basic(z0) + (basic(z1) - basic(z0)) * az;
             }
             auto rd = [&](int frame) -> float {
                 const int x = frame % nx;

@@ -11,6 +11,7 @@
 #include "Speech.h"
 #include "VoiceCard.h"
 #include "Soundboard.h"
+#include "Path.h"
 #include "Kinds.h"
 #include "Mseg.h"
 #include <cmath>
@@ -145,6 +146,7 @@ struct Engine::Voice {
     float menv = 0;
     int mst = 0;
     MsegRt mmg; // the mod envelope as an MSEG (section 64)
+    PathRt path[numPaths]; // (docs/CUBE.md part two) where each of its patch's paths is (Path.h)
     double lfoPh[4] = {}, lfoT = 0;
     float lfoPosAdd[4] = {}; // (LFO n SHAPE's routes, from the last block)
     float lfoHold[8] = {}, lfoAdd[4] = {}; // (hold: LFO 1, 2 at 0, 1 and their last at 2, 3; LFO 3, 4 at 4, 5 and 6, 7)

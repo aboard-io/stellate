@@ -275,6 +275,14 @@ struct Op {
     // axis 0 X, 1 Y, 2 Z. Missing (every song before 14.8): AUTO, so a morph plays as it did
     struct Morph { int on = 0; float from = 0, fx = 0, fy = 0, fz = 0; int n = 0; std::array<Stage, 8> st {}; int loop = 0;
                    int mode = 0; Env env { 0, 2000, 40, 300 }; float depth = 100; int axis = 2; } morph;
+    // (docs/CUBE.md part two) a cube operator's place and rule. drive: the patch's path (1..4, 0 none) whose place is its
+    // point (in place of pos, posY, posZ and their lanes: one connection moves all three axes). origin: added to the
+    // point before the read (routes move it apart from the point: OP n ORIGIN X/Y/Z); a key change moves it in the
+    // harmony cube. rule: RULE_MIX the corners blended, RULE_STEP the nearest frame (a generated set steps X only; the
+    // chip's STEPPED forces it). wrap: bits 1 X, 2 Y, 4 Z: that axis a circle, one turn 128 (frame k of n at 128 k / n,
+    // the last mixed with the first), the point wrapping where it would clamp
+    int drive = 0, rule = 0, wrap = 0;
+    float origin[3] = { 0, 0, 0 };
     // PLUCK: damp is the decay (0 rings long .. 100 dead); DRUM: snap is the attack/noise amount
     float damp = 40, snap = 50;
     // VOICE
@@ -343,9 +351,22 @@ struct Route { int src = 0, dst = 0; float amt = 0; int code = 0, slot = -1, via
 // a route's source (M.MOD_SRCS): 0 OFF .. 11 SINGER as ever, then LFO 3, LFO 4, RELEASE VEL (the key's velocity as it
 // was let go: 0 while it is held), PRESSURE (the keyboard's: the channel's, or this key's own, the greater; section 57.3);
 // its destination (M.MOD_DSTS): 0 OFF .. 22 TABLE Z, then LFO 3 RATE, LFO 4 RATE
-enum { MS_LFO3 = 12, MS_LFO4 = 13, MS_RELVEL = 14, MS_PRESSURE = 15, numModSrcs = 16 };
+// then PATH 1 X, PATH 1 Y, PATH 1 Z ... PATH 4 Z (docs/CUBE.md part two): where the patch's path n is, 0..1 an axis
+enum { MS_LFO3 = 12, MS_LFO4 = 13, MS_RELVEL = 14, MS_PRESSURE = 15, MS_PATH1X = 16, numModSrcs = 28 };
 enum { MD_LFO3RATE = 23, MD_LFO4RATE = 24, MD_LFO1SHAPE = 25, MD_LFO4SHAPE = 28, numModDsts = 29 }; // (25..28: LFO n SHAPE, where a CUBE LFO stands in its set)
 struct Speech { float rate = 100, size = 100, vib = 30, glide = 35; };
+enum { RULE_MIX = 0, RULE_STEP = 1 };
+
+// THE PATH (docs/CUBE.md part two): a point moving in time through a cube, a modulator with three outputs (PATH n X, Y,
+// Z: sources). Places (x, y, z, 0..127 each), each reached in its time (ms, or a tempo division: sync, SYNC_BEATS) from
+// the one before along a straight or a smooth leg; it starts on the first (whose time is the leg back to it when a
+// loop returns there). rel: the release point (-1 none): a held note waits there, or with a loop point before it
+// (loop, -1 none) goes back to that place and round again; let go, it heads from where it is for the place after the
+// release point and on to the last, where it stays. With no release point the loop runs from the last place, held or
+// not. Restarted with each note (Path.h runs it)
+constexpr int pathMax = 16, numPaths = 4;
+struct Place { float p[3] = { 0, 0, 0 }; float time = 400; int sync = 0, smooth = 0; };
+struct Path { int n = 0, loop = -1, rel = -1; std::array<Place, pathMax> pl {}; };
 
 // ---- the music driver (section 24): a patch's tick tables, the way a STELLATE 84 player ran its instruments. Four tables (ARP,
 // WAVE, PULSE, FILTER), each up to 32 rows; a row lasts t ticks. c: 0 a value row, 1 LOOP (go to row v), 2 END (hold).
@@ -437,6 +458,8 @@ struct Patch {
     Driver drv;   // ---- the music driver (section 24)
     PadStrip strip; // ---- the MXA-88 desk: a kit pad's strip (section 35; a patch that is not a pad ignores it)
     ChipPatch chip; // ---- CHIP (section 63): macros, chip voices, the console mix (Chip.h)
+    std::array<Path, numPaths> paths; // (docs/CUBE.md part two) its paths: npaths of them (JSON "paths")
+    int npaths = 0;
 };
 // the patch's algorithm as it plays: a VOICE is always heard, wherever it sits (a singer is no FM modulator: in a
 // modulator's socket it still modulates its partner, and sings too)

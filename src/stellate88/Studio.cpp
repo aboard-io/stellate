@@ -1372,6 +1372,13 @@ std::string Studio::statusJson(bool withTape) const {
         for (int k = 0; k < 4; ++k) { if (k) o += ','; if (!s.cubeOn[t][k]) { o += "null"; continue; } o += '['; num(s.cubePos[t][k][0]); o += ','; num(s.cubePos[t][k][1]); o += ','; num(s.cubePos[t][k][2]); o += ']'; }
         o += ']';
     }
+    o += "],\"pathPos\":[";
+    for (int t = 0; t < nt; ++t) { // (docs/CUBE.md part two) [t][path]: [x, y, z, from, to, f] or null
+        if (t) o += ',';
+        o += '[';
+        for (int q = 0; q < numPaths; ++q) { if (q) o += ','; if (!s.pathOn[t][q]) { o += "null"; continue; } o += '['; for (int i = 0; i < 6; ++i) { if (i) o += ','; num(s.pathPos[t][q][i]); } o += ']'; }
+        o += ']';
+    }
     o += "],\"playPos\":[";
     for (int t = 0; t < nt; ++t) { // where the sounding voices read: [{op, kind, sample, pos, loop, rev, voice}] or null
         if (t) o += ',';

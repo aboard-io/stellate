@@ -12,13 +12,14 @@ const C = window.S88C;
 const O = window.S88Ops;
 const A = window.S88App;
 const clamp = Host.clamp, rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
-const MACS = ['arp', 'pitch', 'vol', 'duty', 'noise', 'cube']; // (cube: the cube register, docs/CUBE.md)
-const MNAME = ['ARP', 'PITCH', 'VOL', 'DUTY', 'NOISE', 'CUBE'];
+const MACS = ['arp', 'pitch', 'vol', 'duty', 'noise', 'cube', 'cubeY', 'cubeZ']; // (cube, cubeY, cubeZ: the cube registers, docs/CUBE.md)
+const MNAME = ['ARP', 'PITCH', 'VOL', 'DUTY', 'NOISE', 'CUBE', 'CUBE Y', 'CUBE Z'];
 const MTIP = ['Semitones over the note a tick, or a fixed note: fast arps fake chords', 'Cents a tick: added up, or set',
-  'The level a tick, 0 to 15, 3 dB a step', 'The duty a tick: a pulse, a wave RAM wave or a buzzer shape', 'Tone or noise a tick: chip drums', 'The cube register: where the sound\'s cube oscillators stand on SHAPE, set a tick. Steps through waves, or noise and a wave'];
+  'The level a tick, 0 to 15, 3 dB a step', 'The duty a tick: a pulse, a wave RAM wave or a buzzer shape', 'Tone or noise a tick: chip drums', 'The cube register: where the sound\'s cube oscillators stand on SHAPE, set a tick. Steps through waves, or noise and a wave',
+  'The Y register: where the sound\'s cube oscillators stand on Y, set a tick', 'The Z register: where the sound\'s cube oscillators stand on Z, set a tick'];
 const MAXLEN = 64;
 // the bars' ranges on the screen, by macro and mode (the song's may be wider)
-const RANGE = (/** @type {number} */ k, /** @type {number} */ mode) => k === 0 ? (mode ? [0, 127] : [-24, 24]) : k === 1 ? (mode ? [-1200, 1200] : [-100, 100]) : k === 2 ? [0, 15] : k === 3 ? [0, 7] : k === 5 ? [0, 127] : [0, 2];
+const RANGE = (/** @type {number} */ k, /** @type {number} */ mode) => k === 0 ? (mode ? [0, 127] : [-24, 24]) : k === 1 ? (mode ? [-1200, 1200] : [-100, 100]) : k === 2 ? [0, 15] : k === 3 ? [0, 7] : k >= 5 ? [0, 127] : [0, 2];
 const MODES = [['REL', 'FIXED'], ['ADD', 'SET']];
 const VOICES = ['OFF', 'PULSE', 'TRI', 'WAVE', 'NOISE', 'BUZZ'];
 const VTIP = ['A plain operator, as ever', 'A pulse at 12.5, 25, 50 or 75 percent', 'A triangle in sixteen steps', 'Wave RAM: 32 steps, 4 bits',
@@ -36,7 +37,7 @@ const OPN = ['A', 'B', 'C', 'D'];
 const mac = (/** @type {number[]} */ v = [], loop = -1, rel = -1, mode = 0) => ({ v, loop, rel, mode });
 const SINE32 = Array.from({ length: 32 }, (_, i) => Math.round(7.5 + 7.5 * Math.sin(2 * Math.PI * (i + 0.5) / 32)));
 const newChip = () => ({ rate: 0, sync: 6, voice: [0, 0, 0, 0], clock: 0, mix: 0, buzz: 0, ratio: 1, sq: 0, semi: 0, wram: [SINE32.slice()],
-  arp: mac(), pitch: mac(), vol: mac(), duty: mac(), noise: mac(), cube: mac() });
+  arp: mac(), pitch: mac(), vol: mac(), duty: mac(), noise: mac(), cube: mac(), cubeY: mac(), cubeZ: mac() });
 // STARTS: a chip each, over newChip (the factory's sounds carry fuller ones)
 const STARTS = [
   { name: 'MAJOR ARP', tip: 'A major chord on one voice, a note a tick', chip: { voice: [1], arp: mac([0, 4, 7], 0) } },
@@ -69,7 +70,7 @@ const KEYT = { rate: 'Ticks a second: 50, 60, twice or four times 50, or with th
   buzz: 'The buzzer: the envelope shape repeated as the wave',
   sq: 'A square at the note that gates the buzzer: 100 is the chip', semi: 'The gating square, semitones over the note',
   blep: 'Smooth the triangle\'s and wave RAM\'s steps. OFF keeps the alias',
-  step: 'A cube read on its nearest frame, never a mix of two: the jump is the sound' };
+  step: 'Every cube oscillator of the sound reads its nearest frame, never a mix of two: STEP whatever its own rule says' };
 // the note AUDITION holds is DRIVER's (os/app/driver.js: sound.audition)
 const valuesOf = (/** @type {any} */ v) => Array.isArray(v) ? v.slice(0, MAXLEN).map(x => Math.round(+x || 0)) : null;
 // a macro's length set: its values cut or the last held on; loop and release kept inside

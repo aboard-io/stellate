@@ -102,12 +102,20 @@ void dimsFor(const Json& j, int frames, int* dims) {
     dims[0] = d[0]; dims[1] = d[1]; dims[2] = d[2];
 }
 
-void cornersOf(const WaveSet& s, const float* p, Corners& out) {
+void cornersOf(const WaveSet& s, const float* p, Corners& out, int wrap) {
     out.n = 0;
     int i0[3], i1[3];
     float f[3];
     for (int a = 0; a < 3; ++a) {
         const int n = std::max(1, s.dims[a]);
+        if ((wrap >> a) & 1) { // a circle: round, and from the last frame on to the first
+            float x = std::isfinite(p[a]) ? p[a] - float(n) * std::floor(p[a] / float(n)) : 0.f;
+            if (!(x < float(n))) x = 0;
+            i0[a] = std::clamp(int(x), 0, n - 1);
+            i1[a] = (i0[a] + 1) % n;
+            f[a] = i1[a] == i0[a] ? 0.f : x - float(i0[a]);
+            continue;
+        }
         const float x = std::isfinite(p[a]) ? std::clamp(p[a], 0.f, float(n - 1)) : 0.f;
         i0[a] = std::min(n - 1, int(x));
         i1[a] = std::min(n - 1, i0[a] + 1);

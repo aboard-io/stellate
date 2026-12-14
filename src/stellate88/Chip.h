@@ -17,8 +17,9 @@
 namespace s88 {
 class Json;
 
-// MAC_CUBE (docs/CUBE.md): the cube register, a place on X (0..127) for the sound's cube operators, set a tick
-enum MacKind { MAC_ARP, MAC_PITCH, MAC_VOL, MAC_DUTY, MAC_NOISE, MAC_CUBE, numMacs };
+// MAC_CUBE, MAC_CUBEY, MAC_CUBEZ (docs/CUBE.md): the cube registers, a place on X, Y and Z (0..127) for the sound's cube
+// operators, set a tick
+enum MacKind { MAC_ARP, MAC_PITCH, MAC_VOL, MAC_DUTY, MAC_NOISE, MAC_CUBE, MAC_CUBEY, MAC_CUBEZ, numMacs };
 enum ChipVoiceType { CV_NONE, CV_PULSE, CV_TRI, CV_WAVE, CV_NOISE, CV_BUZZ, numChipVoices };
 // the period registers: FREE (exact pitch); 11 bits at 1.79 MHz / 16 (the 8-bit console); 12 bits at 2 MHz / 16 (the
 // buzzer chip); 11 bits counting up to 2048 at 131 kHz (the handheld); 10 bits at 3.58 MHz / 32 (the four-voice PSG)
@@ -48,7 +49,7 @@ struct ChipPatch {
     int nw = 1;             // wave RAM: waves drawn (the DUTY table picks one for a WAVE voice)
     std::array<std::array<uint8_t, wramLen>, wramWaves> wram {};
     std::array<Macro, numMacs> mac;
-    bool step = false;      // (docs/CUBE.md) a cube read stepped: on a frame, never between two (the chips had no mixer for it)
+    bool step = false;      // (docs/CUBE.md) every cube operator's read STEP (its own rule MIX or STEP: Op::rule): on a frame, never between two (the chips had no mixer for it)
     bool blep = false;      // (63.3) the TRIANGLE's and WAVE RAM's steps band-limited (minBLEP); off: as the chips stepped
     double tickHz(double bpm) const;
 };

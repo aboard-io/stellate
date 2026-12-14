@@ -813,3 +813,37 @@ its counterpoint is not in the model.**
 
 Step 7 is the real answer to "can a song be a series of cubes": until a known song survives the trip, the
 argument above is an argument.
+
+## What is built for part two (2026-12-14): steps 1 and 2, the engine half
+
+- **The path** (`Path` in `Model.h`, the walk in `Path.h`, its mirror `M.pathStep` in `ui/model.js`). A sound has up to
+  four (`patch.paths`), each up to sixteen places `{x, y, z, time, sync, smooth}`, a loop point and a release point. It
+  starts on its first place with each note; a held note turns at the release point (or the last place), going back
+  to the loop point if there is one before it, else waiting; let go, it heads from where it is to the place after the
+  release point and stays on the last. With no release point the loop runs held or not. The first place's time is
+  the leg back to it when a loop returns there. Times follow the voice card's envelope times, as the envelopes do.
+- **Sources** PATH 1 X .. PATH 4 Z (`MS_PATH1X` = 16; 0..1 an axis), usable in any route and as a VIA. A route at 100
+  to TABLE X from PATH n X puts the point where the path is (tested: the same sweep as MORPH ENV, to 5e-4).
+- **Drive** is a field of the cube operator, `drive` (1..4, 0 none): the path's place is its point, in place of pos,
+  posY, posZ and their lanes; routes, MORPH ENV and the origin still add. One setting, three axes; sample for sample
+  the three routes PATH n X, Y, Z at 100.
+- **The read rule** is the operator's, `rule` (0 MIX, 1 STEP). The chip's STEPPED forces STEP on every cube operator.
+  The chip has **Y and Z registers** (`MAC_CUBEY`, `MAC_CUBEZ`; macros `cubeY`, `cubeZ`).
+- **WRAP**: `wrapX`, `wrapY`, `wrapZ`. A wrapped axis is a circle of one turn 128: frame k of n stands at 128 k / n, and
+  past the last frame the read mixes it with the first (`cornersOf`'s wrap, `latticeOf`; the meta cube's Y and Z in
+  `VoiceDsp.h`; a generated set's Y, a setting, goes round 0..127).
+- **The origin**: `originX`, `originY`, `originZ` (-127..127), added to the point before the read and glided with it.
+  Routes move it apart from the point: destinations OP A ORIGIN X .. OP D ORIGIN Z (appended to the table).
+- **Lowering** leaves alone an operator a path drives, one with any axis wrapped, one whose X (or its own Y) a route,
+  a lane or an origin route moves, and one under the chip's cube registers. A still origin is folded in; STEP lowers
+  onto the nearest shape. (It also fixes an old slip: the X check read destination 5, OP A LEVEL, not TABLE X.)
+- **Cost**: a generated set driven by a path costs two slots, as a morphing one (`opCost`, `M.opCost`).
+- **Status**: `pathPos[t][n]` = [x, y, z, the place left, the place headed for, 0..1 along], for the newest voice.
+- **Commands**: `path.add`, `path.remove`, `path.set`, `path.place`, `path.addPlace`, `path.delPlace`, `path.point`;
+  the operator's settings through `op.value` (`drive`, `rule`, `wrapX/Y/Z`, `originX/Y/Z`); `chip.set` with mac 6, 7.
+  No screen yet (LO.EXCLUDE says so).
+
+Not done: AUTOMORPH is not a path inside. It runs from the note on its own clock as a pure function of time, aims at
+frames of its own set as well as points, and has BACK AND FORTH, which a path does not; folding it in means a path
+per operator or a loss of those, so it stays as it is until the screen shows paths and AUTOMORPH as one. RANK and
+CHANCE, the per-part clock and the harmony cube are later steps.

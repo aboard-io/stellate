@@ -233,7 +233,7 @@ M.BUDGET = { pool: 256, poolExpanded: 512, rom: 16 << 20, ram: 2 << 20, ramExpan
 M.MAX_SOUNDS = 15; // a track's other sounds (sound 0 is its own)
 // the slots one note of a patch takes
 // one operator's slots a unison voice: its kind's, an OSC's SUPERSAW 3 and ADDITIVE 2 (section 31; Model.cpp's opCost)
-M.opCost = o => !o || !M.OP_COST[o.type] ? 0 : o.type === 'OSC' ? (o.wave === M.W.SUPERSAW ? 3 : o.wave === M.W.ADDITIVE ? 2 : 1) : o.type === 'TABLE' && M.GEN && M.GEN[o.table] ? (o.morph && o.morph.on ? 2 : 1) : M.OP_COST[o.type]; // (a generated set: worked out, one slot; moving, two shapes at once)
+M.opCost = o => !o || !M.OP_COST[o.type] ? 0 : o.type === 'OSC' ? (o.wave === M.W.SUPERSAW ? 3 : o.wave === M.W.ADDITIVE ? 2 : 1) : o.type === 'TABLE' && M.GEN && M.GEN[o.table] ? ((o.morph && o.morph.on) || o.drive > 0 ? 2 : 1) : M.OP_COST[o.type]; // (a generated set: worked out, one slot; moving (a morph, a path), two shapes at once)
 M.patchCost = p => (p && Array.isArray(p.ops) ? p.ops : []).reduce((a, o) => {
   if (!o || !M.OP_COST[o.type]) return a;
   const n = o.type === 'VOICE' ? Math.min(4, Math.max(1, o.choir || 1)) : M.unisonOf(o);
@@ -301,7 +301,10 @@ M.RRMODES = ['ONE SAMPLE', 'ROUND ROBIN', 'RANDOM', 'VARY'];
 M.DIVS = ['1/8', '1/16', '1/32', '1/8 T', '1/16 T'];
 const DIV_STEPS = [2, 1, 0.5, 4 / 3, 2 / 3]; // in sixteenths
 M.CONDS = ['ALWAYS', '1 IN 2', '1 IN 3', '1 IN 4', 'FILL', 'NOT FILL'];
-M.MOD_SRCS = ['OFF', 'MOD ENV', 'LFO 1', 'LFO 2', 'GLOBAL LFO', 'VELOCITY', 'KEY', 'MOD WHEEL', 'RANDOM', 'AMP ENV', 'LANE', 'SINGER', 'LFO 3', 'LFO 4', 'RELEASE VEL', 'PRESSURE']; // (RELEASE VEL, PRESSURE: spec 57.3)
+M.MOD_SRCS = ['OFF', 'MOD ENV', 'LFO 1', 'LFO 2', 'GLOBAL LFO', 'VELOCITY', 'KEY', 'MOD WHEEL', 'RANDOM', 'AMP ENV', 'LANE', 'SINGER', 'LFO 3', 'LFO 4', 'RELEASE VEL', 'PRESSURE'] // (RELEASE VEL, PRESSURE: spec 57.3)
+  .concat([1, 2, 3, 4].flatMap(n => ['X', 'Y', 'Z'].map(a => 'PATH ' + n + ' ' + a))); // (docs/CUBE.md part two: where the sound's path n is, 0..1 an axis; Model.h MS_PATH1X)
+M.NUM_PATHS = 4; M.PATH_MAX = 16; // (a sound's paths, each of up to sixteen places: Model.h numPaths, pathMax)
+M.PATH_SRC = (/** @type {number} */ n, /** @type {number} */ a) => 16 + 3 * n + a; // path n (0..3), axis a (0 X): its source
 M.MOD_DSTS = ['OFF', 'PITCH', 'CUTOFF', 'RESONANCE', 'DRIVE', 'TABLE X', 'FM AMOUNT', 'OP A LEVEL', 'OP B LEVEL', 'OP C LEVEL', 'OP D LEVEL',
   'PAN', 'VOLUME', 'BEND', 'DETUNE', 'SAMPLE START', 'LFO 1 RATE', 'LFO 2 RATE', 'PULSE WIDTH', 'VOWEL', 'AGE', 'TABLE Y', 'TABLE Z', 'LFO 3 RATE', 'LFO 4 RATE', 'LFO 1 SHAPE', 'LFO 2 SHAPE', 'LFO 3 SHAPE', 'LFO 4 SHAPE'];
 M.NUM_LFOS = 4; M.MAX_ROUTES = 32; // (a patch with two LFOs loads with LFO 3 and 4 at their defaults, unrouted; six routes padded, up to thirty-two)
@@ -381,6 +384,8 @@ M.DESTS = (() => {
   for (let i = 1; i <= 3; ++i) for (let q = 5; q <= 16; ++q) row('INSERT ' + i + ' P' + q, 'INSERTS', 'track', 'lin', 0, 100, 0, 0, 'USER'); // (spec 73: a USER insert's P5..P16; appended, as the engine's)
   // VIDEO (appended, as the engine's): the VSE-88's channels moved by the routes and lanes, an offset from each one's own value
   for (let ch = 1; ch <= 4; ++ch) for (const [p, r] of /** @type {[string, number][]} */ ([['FADER', 255], ['ZOOM', 512], ['X', 320], ['Y', 200], ['ROT X', 360], ['ROT Y', 360], ['ROT Z', 360], ['SPEED', 128]])) row('VID ' + ch + ' ' + p, 'VIDEO', 'track', 'lin', -r, r, 0, 0, '');
+  // (docs/CUBE.md part two; appended, as the engine's) a cube operator's ORIGIN, moved apart from its point
+  for (let k = 0; k < 4; ++k) for (const a of 'XYZ') row('OP ' + 'ABCD'[k] + ' ORIGIN ' + a, 'OP ' + 'ABCD'[k], 'voice', 'lin', -127, 127, 0, 0, 'TABLE');
   return d;
 })();
 M.DEST_OF_NUMBER = (() => { const m = /** @type {string[]} */ ([]); M.DESTS.forEach((x, i) => { if (x.code) m[x.code] = x.id; }); return m; })();
@@ -835,6 +840,34 @@ M.env = env;
 // SYNCS beats; loop M.MORPH_LOOPS: 0 ONCE, 1 LOOP, 2 BACK AND FORTH
 M.morph = o => { const m = Object.assign({ on: 0, from: 0, stages: [{ to: 2, time: 400, sync: 0 }, { to: 7, time: 2000, sync: 0 }], loop: 0 }, o);
   if (m.loop === 3) m.loop = 1; return m; };
+// THE PATH (docs/CUBE.md part two; Model.h Path, Path.h): a point moving through a cube. Places {x, y, z (0..127), time
+// (ms to reach it from the one before), sync (SYNC_BEATS, 0: the ms), smooth (0 a straight leg, 1 eased)}; loop and rel
+// place numbers (-1 none). A sound has up to M.NUM_PATHS (patch.paths); each is a source of three, PATH n X Y Z
+M.place = o => Object.assign({ x: 0, y: 0, z: 0, time: 400, sync: 0, smooth: 0 }, o);
+M.path = o => { const p = Object.assign({ places: [{ x: 0, y: 0, z: 0 }, { x: 127, y: 127, z: 127, time: 1000 }], loop: -1, rel: -1 }, o);
+  p.places = (p.places || []).slice(0, M.PATH_MAX).map(M.place); return p; };
+// the walk, as Path.h's: pathStart(path) a walker at its first place; pathStep(r, path, released, ms, bpm) moves it on.
+// r: {seg (the place headed for), from (the place left), t (ms into the leg), f (0..1 along it), a (where the leg began),
+// at (where it is: [x, y, z]), rel, hold}
+M.pathStart = path => { const pl = (path && path.places) || [], n = pl.length, p0 = n ? [pl[0].x, pl[0].y, pl[0].z] : [0, 0, 0];
+  return { seg: n > 1 ? 1 : 0, from: 0, t: 0, f: 0, a: p0.slice(), at: p0.slice(), rel: false, hold: n <= 1 || path.rel === 0 }; };
+M.pathStep = (r, path, released, ms, bpm = 120) => {
+  const pl = (path && path.places) || [], n = pl.length; if (!n) return r;
+  const relAt = path.rel == null ? -1 : path.rel, loopAt = path.loop == null ? -1 : path.loop, hasRel = relAt >= 0 && relAt < n;
+  const legMs = (/** @type {number} */ i) => { const q = pl[Math.max(0, Math.min(n - 1, i))]; return Math.max(0, q.sync > 0 ? SYNC_BEATS[Math.min(12, q.sync)] * 60000 / Math.max(1, bpm) : +(q.time == null ? 400 : q.time)); };
+  if (released && !r.rel) { r.rel = true; if (hasRel) { r.a = r.at.slice(); r.seg = Math.min(relAt + 1, n - 1); r.t = 0; r.f = 0; r.hold = false; } }
+  let left = ms;
+  for (let guard = 0; guard < 64 && !r.hold; ++guard) {
+    const i = Math.max(0, Math.min(n - 1, r.seg)), q = pl[i], to = [q.x, q.y, q.z], T = legMs(i);
+    if (r.t + left < T) { r.t += left; r.f = r.t / T; const e = q.smooth ? r.f * r.f * (3 - 2 * r.f) : r.f; r.at = r.a.map((/** @type {number} */ v, /** @type {number} */ k) => v + (to[k] - v) * e); return r; }
+    left -= Math.max(0, T - r.t); r.a = to.slice(); r.at = to.slice(); r.from = i; r.t = 0; r.f = 0;
+    const turn = hasRel && !r.rel ? relAt : n - 1;
+    if (i === turn || i === n - 1) { if (loopAt >= 0 && loopAt < turn && !(r.rel && hasRel)) r.seg = loopAt; else { r.seg = i; r.hold = true; } }
+    else r.seg = i + 1;
+    if (left <= 0) break;
+  }
+  return r;
+};
 // what a new operator of a type starts with, over the defaults (the screen applies them when the type changes)
 M.OP_TYPE_DEFAULTS = { PD: { pos: 64 }, PLUCK: { pos: 90 }, DRUM: { pos: 64 },
   PHYS: { pos: 64, posY: 40 }, ADD: { pos: 64 }, SPECTRA: { posY: 64 }, VECTOR: { pos: 64, posY: 64 }, SPLICE: { pos: 40, posY: 90 }, SHAPER: { pos: 100 }, FORMANT: { posY: 64, posZ: 64 }, CHAOS: { pos: 30 } }; // (spec 54: Model.cpp applyTypeDefaults has the same)

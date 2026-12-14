@@ -59,6 +59,7 @@ LO.EXCLUDE = Object.assign(LO.EXCLUDE || {}, { // (a page's file may add its own
   'track.level': "no control on either screen: the strips play LEVEL as PERFORM does (perform.gesture)",
   'track.pan': "no control on either screen: the strips play PAN as PERFORM does (perform.gesture)",
   'track.send': "no control on either screen: the strips play the sends as PERFORM does (perform.gesture)",
+  'path.*': "a sound's paths (docs/CUBE.md part two) have no screen on either display yet: a script (SPL) or the console sets them; PATH n X Y Z are on LO-RES MOD's sources",
 });
 
 // what a HI-RES page shows that is not a command (a picture, a reading), and where LO-RES shows it: a page key, or a

@@ -69,6 +69,9 @@ function build(M) {
     sync: int(0, 4, 0), ring: int(0, 4, 0), // the chip tricks (section 24): hard sync, STELLATE 84 ring from operator 1..4 (A..D), 0 none
     // section 31: SUB (an octave under), a noise's DENSITY, PITCH MOD (how far the voice's pitch routes move it), ADDITIVE's partials
     sub: num(0, 100, 0), dens: num(0, 100, 50), pmod: num(0, 200, 100), partials: arr(num(0, 100, 0), 0, 16),
+    // (docs/CUBE.md part two) a cube operator: the sound's path that drives its point (1..4, 0 none), its read rule (0 MIX,
+    // 1 STEP), each axis a circle or not (wrapX/Y/Z: one turn 128), its origin (added to its point; routes move it apart)
+    drive: int(0, 4, 0), rule: int(0, 1, 0), wrapX: bit(0), wrapY: bit(0), wrapZ: bit(0), originX: num(-127, 127, 0), originY: num(-127, 127, 0), originZ: num(-127, 127, 0),
     // FM6 and FM4 (section 70): the voice as its single-voice file's numbers (ui/os/core/fm.js)
     fm: arr(int(0, 127, 0), 0, 160),
     // SAMPLE (section 31): COARSE semitones; ROOT the key it plays at its own pitch (-1 the sample's own); a chop it carries (frames; slice -2: BY KEY)
@@ -93,7 +96,7 @@ function build(M) {
   const macro = (/** @type {number} */ lo, /** @type {number} */ hi, /** @type {number} */ def) => obj({ v: arr(int(lo, hi, def), 0, 64), loop: int(-1, 63, -1), rel: int(-1, 63, -1), mode: int(0, 1, 0) });
   S.chip = obj({ rate: int(0, 4, 0), sync: int(1, 48, 6), voice: arr(int(0, 5, 0), 0, 4), clock: int(0, 4, 0), mix: int(0, 1, 0), buzz: int(0, 7, 0),
     ratio: num(0.125, 8, 1), sq: num(0, 100, 0), semi: num(-24, 24, 0), blep: int(0, 1, 0), wram: arr(arr(int(0, 15, 8), 0, 32), 0, 8),
-    arp: macro(-96, 127, 0), pitch: macro(-4800, 4800, 0), vol: macro(0, 15, 15), duty: macro(0, 7, 2), noise: macro(0, 2, 0), cube: macro(0, 127, 0), step: int(0, 1, 0) });
+    arp: macro(-96, 127, 0), pitch: macro(-4800, 4800, 0), vol: macro(0, 15, 15), duty: macro(0, 7, 2), noise: macro(0, 2, 0), cube: macro(0, 127, 0), cubeY: macro(0, 127, 0), cubeZ: macro(0, 127, 0), step: int(0, 1, 0) });
   // an LFO (section 31): div M.LFO_DIVS (an older song's sync is read as its division), depth LFO n AMOUNT's base, glide (GLIDE S&H,
   // DRAWN), steps DRAWN's drawn table (16 or 32, -100..100; none: the old curve)
   // table, pos, posY: a CUBE LFO's set and where it stands in it (docs/CUBE.md)
@@ -119,6 +122,10 @@ function build(M) {
   // ---- the MXA-88 desk (section 35): a kit pad's strip (in the kit, so a kit preset carries it; missing: as it came,
   // pass-through): level (100 unity), pan, sends A..C (sendPre: before its fader), one insert, the EQ
   S.padStrip = obj({ level: num(0, 127, 100), pan: num(-100, 100, 0), sends: arr(num(0, 100, 0), 3, 3), sendPre: arr(bit(0), 3, 3), insert: nul(insert), eq: nul(eqS) });
+  // THE PATH (docs/CUBE.md part two; M.path): places (x, y, z 0..127; time ms to reach it, or sync a division of
+  // SYNC_BEATS; smooth an eased leg), a loop point and a release point (place numbers, -1 none)
+  const place = obj({ x: num(0, 127, 0), y: num(0, 127, 0), z: num(0, 127, 0), time: num(0, 600000, 400), sync: int(0, 12, 0), smooth: bit(0) });
+  S.path = obj({ places: arr(place, 0, 16), loop: int(-1, 15, -1), rel: int(-1, 15, -1) });
   S.patch = obj({
     name: str(24, 'INIT'), algo: int(0, 11, 11), filter: int(0, M.FILTERS.length - 1, 1), fshape: num(0, 127, 64), cut: num(0, 127, 110), res: num(0, 127, 10), drive: num(0, 127, 0), grit: num(0, 127, 0),
     keytrack: num(0, 100, 30), fenv: num(-127, 127, 0), menv: env, glide: num(0, 5000, 0), glideMode: int(0, 2, 0), accent: num(0, 100, 50), panMode: int(0, 3, 0),
@@ -129,6 +136,7 @@ function build(M) {
     ops: arr(S.op, 1, 4), lfo: arr(lfo, 0, 4), mod: arr(route, 0, 32),
     drv: nul(S.drv), // ---- the music driver (section 24): none, or its tables
     chip: nul(S.chip), // ---- CHIP (section 63): none, or its macros and voices
+    paths: arr(S.path, 0, 4), // (docs/CUBE.md part two) its paths, sources PATH n X Y Z
     strip: nul(S.padStrip), // ---- the MXA-88 desk: a kit pad's strip (section 35)
   });
   // the words (spec 21.x): w the syllable a note sings ("hal-" goes on into the next, "-" carries the vowel on, "_" a breath),

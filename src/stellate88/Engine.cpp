@@ -1002,6 +1002,13 @@ void Engine::voiceStatus(int t, float decay) {
         }
         st.nPlayPos[t] = m;
     }
+    for (int q = 0; q < numPaths; ++q) { // (every path's place on the newest voice: the moving point on the path)
+        st.pathOn[t][q] = vi >= 0 && q < P.npaths && P.paths[size_t(q)].n > 0;
+        if (!st.pathOn[t][q]) continue;
+        const PathRt& r = voices[size_t(t * numVoices + vi)].path[q];
+        float* o = st.pathPos[t][q];
+        o[0] = r.at[0]; o[1] = r.at[1]; o[2] = r.at[2]; o[3] = float(r.from); o[4] = float(r.seg); o[5] = r.hold ? 0.f : r.f;
+    }
     for (int k = 0; k < numOps && k < 4; ++k) { // (every cube operator's place, for SOUND's cards)
         st.cubeOn[t][k] = vi >= 0 && P.ops[size_t(k)].type == OP_TABLE;
         if (st.cubeOn[t][k]) for (int a = 0; a < 3; ++a) st.cubePos[t][k][a] = voices[size_t(t * numVoices + vi)].ops[k].tpos[a];

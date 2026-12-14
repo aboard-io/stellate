@@ -17,7 +17,7 @@ const wasmBinary = readFileSync(ui('s88engine.wasm'));
 const demo = JSON.parse(readFileSync(ui('songs/river.json'), 'utf8'));
 const sr = 48000, block = 128;
 
-async function render(song, secs = 2) {
+async function render(song, secs = 2, onStatus = null) {
   const m = await S88Engine({ wasmBinary, print() {}, printErr() {} });
   const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
   m._s88_init(sr, block);
@@ -27,7 +27,10 @@ async function render(song, secs = 2) {
   if (call('setSong', JSON.stringify(song)) !== true) throw new Error('setSong');
   call('transport', { mode: 'PATTERN' }); call('play');
   const out = new Float32Array(secs * sr);
-  for (let done = 0; done + block <= out.length; done += block) { m._s88_process(block); out.set(m.HEAPF32.subarray(m._s88_out_left() >> 2, (m._s88_out_left() >> 2) + block), done); }
+  for (let done = 0, b = 0; done + block <= out.length; done += block, ++b) {
+    m._s88_process(block); out.set(m.HEAPF32.subarray(m._s88_out_left() >> 2, (m._s88_out_left() >> 2) + block), done);
+    if (onStatus && b % 4 === 3) onStatus(JSON.parse(m.UTF8ToString(m._s88_status(0))), (done + block) / sr);
+  }
   return out;
 }
 // the demo song with one track sounding, its sound one operator: op, and nothing that moves it but what the test adds
@@ -121,6 +124,91 @@ for (const [name, osc, cube] of [
   check(fine(cube8) && diff(cube8, cube0).max > 0.02, 'on the last frame (EXPO RISE): another shape');
   const moved = await render(lfoSong({ shape: 13, table: 'LFO SHAPES', pos: 0 }, [{ src: 3, dst: 'LFO 1 SHAPE', amt: 100, via: 0 }]));
   check(fine(moved) && diff(moved, cube0).max > 0.02, 'LFO 2 on LFO 1 SHAPE: the shape turns as it runs');
+}
+// ==================================================================== part two (docs/CUBE.md): paths, drive, rules, wrap, origin
+const PATH1 = 16; // (M.MOD_SRCS: PATH 1 X, then Y, Z, then PATH 2 X ...)
+const route = (src, dst, amt = 100) => ({ src, dst, amt, via: 0 });
+const withMod = (song, routes) => { const p = song.tracks[1].patch; routes.forEach((r, i) => { p.mod[i] = r; }); return song; };
+// one held note (a step at 104 BPM is 144 ms) on the soloed track
+const oneNote = (song, steps) => { const t = song.tracks[1]; t.patterns[t.cur || 0].notes = [{ s: 0, n: 50, l: steps, v: 100, p: 100, c: 0, r: 1, o: 0, g: 0, a: 0 }]; return song; };
+const pl = (x, y = 0, z = 0, time = 400, more = {}) => Object.assign({ x, y, z, time }, more);
+// ---- THE PATH: PATH 1 X routed to TABLE X is the same sweep a MORPH envelope on X makes
+{
+  const sweep = 85; // (sine to saw on BASICS)
+  const viaPath = await render(withMod(songOf({ type: 'TABLE', table: 'BASICS', pos: 0, posY: 64 }, { paths: [{ places: [pl(0), pl(sweep, 0, 0, 300)] }] }), [route(PATH1, 'TABLE X')]));
+  const viaEnv = await render(songOf({ type: 'TABLE', table: 'BASICS', pos: 0, posY: 64, morph: { on: 1, mode: 'ENV', depth: sweep / 127 * 100, axis: 'X', env: { a: 300, d: 1, s: 100, r: 10000 } } }));
+  const sine = await render(songOf({ type: 'TABLE', table: 'BASICS', pos: 0, posY: 64 }));
+  const d = diff(viaPath, viaEnv);
+  check(fine(viaPath) && diff(viaPath, sine).max > 0.05 && d.max < 0.02, `a path on PATH 1 X to TABLE X: the MORPH envelope's sweep (apart ${d.max.toExponential(1)}), not the sine standing still`);
+}
+// ---- its loop point and its release point, as the engine reports the path's place
+{
+  const trace = async (path, steps) => { const pts = []; await render(oneNote(songOf({ type: 'TABLE', table: 'BASICS', pos: 0, posY: 64 }, { paths: [path], slop: 0 }), steps), 2, (st, t) => { const q = st.pathPos && st.pathPos[1] && st.pathPos[1][0]; if (q) pts.push([t].concat(q)); }); return pts; };
+  const at = (pts, t) => pts.reduce((b, p) => Math.abs(p[0] - t) < Math.abs(b[0] - t) ? p : b, pts[0]);
+  const once = await trace({ places: [pl(0), pl(127, 0, 0, 200), pl(64, 0, 0, 200)] }, 12);
+  check(once.length > 10 && Math.abs(at(once, 0.1)[1] - 63.5) < 15 && Math.abs(at(once, 1.5)[1] - 64) < 0.01, `a path runs once through its places and stays on the last (${at(once, 0.1)[1].toFixed(0)} at 0.1 s, ${at(once, 1.5)[1].toFixed(1)} at 1.5 s)`);
+  const loop = await trace({ places: [pl(0, 0, 0, 200), pl(127, 0, 0, 200), pl(64, 0, 0, 200)], loop: 1 }, 12);
+  const late = loop.filter(p => p[0] > 0.6 && p[0] < 1.6), back = late.some(p => p[4] === 2 && p[5] === 1);
+  check(back && late.some(p => p[1] > 120) && late.some(p => p[1] < 70) && late.every(p => p[1] >= 63.9), 'a loop point: from the last place back to it, round and round (never to the first again)');
+  const rel = await trace({ places: [pl(0), pl(127, 0, 0, 100), pl(20, 0, 0, 100)], rel: 1 }, 4); // (let go after 577 ms)
+  check(Math.abs(at(rel, 0.4)[1] - 127) < 0.01 && Math.abs(at(rel, 1.2)[1] - 20) < 0.01, `a release point: held there while the key is down (${at(rel, 0.4)[1].toFixed(1)}), on to the next once let go (${at(rel, 1.2)[1].toFixed(1)})`);
+  const relLoop = await trace({ places: [pl(0, 0, 0, 100), pl(127, 0, 0, 100), pl(20, 0, 0, 100)], loop: 0, rel: 1 }, 6);
+  const held = relLoop.filter(p => p[0] > 0.25 && p[0] < 0.8);
+  check(held.some(p => p[1] < 30) && held.some(p => p[1] > 100) && Math.abs(at(relLoop, 1.6)[1] - 20) < 0.01, 'a loop before the release point: round while held, then out past it when let go');
+}
+// ---- DRIVE: one path moves an operator's X, Y and Z at once: the same as three routes, and every axis moves
+{
+  const path = { places: [pl(0, 0, 0), pl(127, 127, 127, 600)] };
+  let first = null, last = null;
+  const driven = await render(oneNote(songOf({ type: 'TABLE', table: 'NOISE', pos: 0, posY: 0, posZ: 0, drive: 1 }, { paths: [path] }), 12), 1.5, st => { const c = st.cubePos && st.cubePos[1] && st.cubePos[1][0]; if (c) { if (!first) first = c; last = c; } });
+  const routed = await render(withMod(oneNote(songOf({ type: 'TABLE', table: 'NOISE', pos: 0, posY: 0, posZ: 0 }, { paths: [path] }), 12), [route(PATH1, 'TABLE X'), route(PATH1 + 1, 'TABLE Y'), route(PATH1 + 2, 'TABLE Z')]), 1.5);
+  const d = diff(driven, routed);
+  check(fine(driven) && d.max < 1e-4, `a path driving an operator is the three routes of PATH 1 X, Y, Z (apart ${d.max.toExponential(1)})`);
+  check(!!first && !!last && first.every(v => v < 20) && last.every(v => v > 120), `DRIVE moves X, Y and Z: from [${(first || []).map(v => v.toFixed(0))}] to [${(last || []).map(v => v.toFixed(0))}]`);
+}
+// ---- STEP, the operator's own rule: no chip needed
+{
+  const still = await render(songOf({ type: 'TABLE', table: 'BASICS', pos: 85, posY: 64 }));
+  const mixed = await render(songOf({ type: 'TABLE', table: 'BASICS', pos: 100, posY: 64 })), stepped = await render(songOf({ type: 'TABLE', table: 'BASICS', pos: 100, posY: 64, rule: 1 }));
+  check(diff(mixed, still).max > 0.01 && diff(stepped, still).max < 1e-6, 'rule STEP without a chip: between saw and pulse it plays the nearer, the saw');
+  const swept = await render(withMod(songOf({ type: 'TABLE', table: 'BASICS', pos: 0, posY: 64, rule: 1 }, { paths: [{ places: [pl(0), pl(127, 0, 0, 1500)] }] }), [route(PATH1, 'TABLE X')]));
+  const smooth = await render(withMod(songOf({ type: 'TABLE', table: 'BASICS', pos: 0, posY: 64 }, { paths: [{ places: [pl(0), pl(127, 0, 0, 1500)] }] }), [route(PATH1, 'TABLE X')]));
+  check(fine(swept) && diff(swept, smooth).max > 0.01, 'and moving, STEP jumps from shape to shape where MIX blends');
+}
+// ---- WRAP: an axis as a circle, the last frame mixed with the first
+{
+  const cyc = f => Array.from({ length: 256 }, (_, i) => f(i / 256));
+  const A = cyc(p => Math.sin(2 * Math.PI * p)), B = cyc(p => 2 * p - 1), Cq = cyc(p => p < 0.5 ? 1 : -1), Dt = cyc(p => p < 0.5 ? 4 * p - 1 : 3 - 4 * p);
+  const withSets = (op) => { const s = songOf(op); s.tables = [{ name: 'RING4', frames: [A, B, Cq, Dt] }, { name: 'LAST FIRST', frames: [Dt, A] }]; return s; };
+  const wrapped = await render(withSets({ type: 'TABLE', table: 'RING4', pos: 112, wrapX: 1 })); // (one turn 128: frame 3 at 96, halfway on to frame 0 at 112)
+  const pair = await render(withSets({ type: 'TABLE', table: 'LAST FIRST', pos: 63.5 }));
+  const clamped = await render(withSets({ type: 'TABLE', table: 'RING4', pos: 127 }));
+  const d = diff(wrapped, pair);
+  check(fine(wrapped) && wrapped.some(Math.abs) && d.max < 1e-5 && diff(wrapped, clamped).max > 0.01, `WRAP on X: past the last frame it reads the last mixed with the first, as a set of those two halfway (apart ${d.max.toExponential(1)}); clamped it stays on the last`);
+  const round = await render(withSets({ type: 'TABLE', table: 'RING4', pos: 112 + 128, wrapX: 1 }));
+  check(diff(round, wrapped).max < 1e-6, 'and a whole turn more is the same place');
+}
+// ---- ORIGIN: added to the point; moving it is moving the point
+{
+  const moved = await render(songOf({ type: 'TABLE', table: 'BASICS', pos: 20, posY: 64, originX: 40 })), point = await render(songOf({ type: 'TABLE', table: 'BASICS', pos: 60, posY: 64 }));
+  check(fine(moved) && diff(moved, point).max === 0, 'an origin of 40 under a point at 20 reads where a point at 60 does, sample for sample');
+  const still = await render(songOf({ type: 'TABLE', table: 'BASICS', pos: 0, posY: 64, originX: 85 })), saw = await render(songOf({ wave: 2 }));
+  check(diff(still, saw).max === 0, 'standing still with its origin on a shape it is that oscillator (lowered)');
+  const lfo = (dst) => { const s = songOf({ type: 'TABLE', table: 'BASICS', pos: 30, posY: 64 }); const p = s.tracks[1].patch; p.lfo[0] = Object.assign({}, p.lfo[0], { shape: 0, rate: 40, div: 0, depth: 100, delay: 0, retrig: 1, uni: 0 }); return withMod(s, [route(2, dst, 30)]); };
+  const byOrigin = await render(lfo('OP A ORIGIN X')), byPoint = await render(lfo('OP A TABLE X')), none = await render(songOf({ type: 'TABLE', table: 'BASICS', pos: 30, posY: 64 }));
+  const d = diff(byOrigin, byPoint);
+  check(fine(byOrigin) && diff(byOrigin, none).max > 0.02 && d.max < 1e-6, `an LFO on OP A ORIGIN X moves the read as the same LFO on the point, OP A TABLE X (apart ${d.max.toExponential(1)})`);
+}
+// ---- the chip's Y and Z registers
+{
+  const mac = (v = [], loop = -1) => ({ v, loop, rel: -1, mode: 0 });
+  const chip = more => Object.assign({ on: 1, rate: 0, sync: 6, voice: [0, 0, 0, 0], clock: 0, mix: 0, nw: 1, wram: [], arp: mac(), pitch: mac(), vol: mac(), duty: mac(), noise: mac(), cube: mac(), step: 0 }, more);
+  const withChip = (op, c) => { const s = songOf(op); s.tracks[1].patch.chip = chip(c); return s; };
+  const noise = { type: 'TABLE', table: 'NOISE', pos: 127, posY: 85, posZ: 0 };
+  const still = await render(withChip(noise, {})), zSwept = await render(withChip(noise, { cubeZ: mac([0, 42, 85, 127], 0) }));
+  check(fine(zSwept) && diff(zSwept, still).max > 0.02, 'a CUBE Z macro steps the meta cube\'s far end through its four waves, a tick each');
+  const n0 = Object.assign({}, noise, { pos: 0 }), dark = await render(withChip(n0, { cubeY: mac([0], -1) })), white = await render(withChip(n0, {}));
+  check(fine(dark) && diff(dark, white).rms > 0.003, 'a CUBE Y register sets the noise\'s colour');
 }
 console.log(failures ? failures + ' FAILED' : 'all passed');
 process.exit(failures ? 1 : 0);

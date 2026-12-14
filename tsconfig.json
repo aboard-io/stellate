@@ -109,6 +109,7 @@
     "ui/os/app/sample.js",
     "ui/os/app/genres.js",
     "ui/os/app/cube.js",
+    "ui/os/app/path.js",
     "ui/os/app/budget.js",
     "ui/os/hires/pages/v-notes.js",
     "ui/os/hires/pages/v-table.js",

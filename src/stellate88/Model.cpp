@@ -216,7 +216,7 @@ const int OP_COST[OP_TYPE_COUNT] = { 0, 1, 1, 3, 1, 2, 2, 6, 6, 0,
 int opCost(const Op& o) {
     if (o.type <= OP_OFF || o.type >= OP_TYPE_COUNT) return 0;
     if (o.type == OP_OSC) return o.wave == W_SUPERSAW ? 3 : o.wave == W_ADDITIVE ? 2 : 1;
-    if (o.type == OP_TABLE && genOf(o.table) != GEN_NONE) return o.morph.on ? 2 : 1; // (docs/CUBE.md: worked out, not read; moving, two shapes at once)
+    if (o.type == OP_TABLE && genOf(o.table) != GEN_NONE) return o.morph.on || o.drive > 0 ? 2 : 1; // (docs/CUBE.md: worked out, not read; moving (a morph, a path), two shapes at once)
     return OP_COST[o.type];
 }
 int unisonOf(const Op& o) {
@@ -483,6 +483,11 @@ Op opFrom(const Json& j) {
     if (j["table"].isString() && !j["table"].str().empty()) o.table = j["table"].str();
     o.live = o.type == OP_TABLE && j["live"].num(0) != 0;
     o.morph = morphFrom(j["morph"]);
+    // (docs/CUBE.md part two) the path that drives its point, its read rule, its wrapped axes, its origin
+    o.drive = std::clamp(inum(j, "drive", 0), 0, numPaths);
+    o.rule = std::clamp(inum(j, "rule", 0), int(RULE_MIX), int(RULE_STEP));
+    o.wrap = (inum(j, "wrapX", 0) ? 1 : 0) | (inum(j, "wrapY", 0) ? 2 : 0) | (inum(j, "wrapZ", 0) ? 4 : 0);
+    o.origin[0] = clampf(num(j, "originX", 0), -127, 127); o.origin[1] = clampf(num(j, "originY", 0), -127, 127); o.origin[2] = clampf(num(j, "originZ", 0), -127, 127);
     o.damp = clampf(num(j, "damp", o.damp), 0, 100);
     o.snap = clampf(num(j, "snap", o.snap), 0, 100);
     o.choir = std::clamp(inum(j, "choir", o.choir), 1, 4);
@@ -1080,6 +1085,21 @@ Patch patchFromJson(const Json& j) {
         p.drv = drvFrom(j["drv"]); // ---- the music driver (section 24)
         padStripFrom(j["strip"], p.strip); // ---- the MXA-88 desk: a pad's strip (section 35)
         p.chip = chipFrom(j["chip"]); // ---- CHIP (section 63)
+        for (const auto& pj : j["paths"].items()) { // (docs/CUBE.md part two) its paths: {places: [{x, y, z, time, sync, smooth}], loop, rel}
+            if (p.npaths >= numPaths) break;
+            Path& q = p.paths[size_t(p.npaths++)];
+            if (!pj.isObject()) continue;
+            for (const auto& pl : pj["places"].items()) {
+                if (q.n >= pathMax || !pl.isObject()) continue;
+                Place& g = q.pl[size_t(q.n++)];
+                g.p[0] = clampf(num(pl, "x", 0), 0, 127); g.p[1] = clampf(num(pl, "y", 0), 0, 127); g.p[2] = clampf(num(pl, "z", 0), 0, 127);
+                g.time = clampf(num(pl, "time", 400), 0, 600000);
+                g.sync = std::clamp(inum(pl, "sync", 0), 0, 12);
+                g.smooth = inum(pl, "smooth", 0) ? 1 : 0;
+            }
+            q.loop = std::clamp(inum(pj, "loop", -1), -1, q.n - 1);
+            q.rel = std::clamp(inum(pj, "rel", -1), -1, q.n - 1);
+        }
     } else {
         p.lfo[1] = lfoFrom(Json(), 1);
     }
@@ -1110,27 +1130,45 @@ void resolveTables(Song& s, const TableRom* rom) {
     };
     // (docs/CUBE.md) a TABLE on a generated set that stands still on a frame is that oscillator: it plays as the OSC or
     // the PD operator it names, on the lanes, one slot. Nothing may move its X: no morph, no route, no lane
+    // (docs/CUBE.md part two) what moves an operator's axis a (0 X, 1 Y, 2 Z): the voice's TABLE X/Y/Z (code 5, 21, 22)
+    // and its own OP n TABLE X/Y/Z and ORIGIN X/Y/Z, by a route or a lane (own: those last only; the voice's TABLE Y
+    // moves a lowered oscillator's width as it moves the cube's)
+    auto moves = [&](const Patch& P, const Track& tr, int k, int a, bool own) {
+        static const int CODE[3] = { 5, 21, 22 }, LANE[3] = { LD_TABLEX, LD_TABLEY, LD_TABLEZ };
+        auto hits = [&](int d) {
+            if (d <= 0 || size_t(d) >= dests().size()) return false;
+            const DestDef& D = dests()[size_t(d)];
+            return (!own && D.code == CODE[a]) || ((D.field == F_OP_X + a || D.field == F_OP_OX + a) && D.op == k);
+        };
+        for (const auto& r : P.mod) if (r.src != 0 && r.amt != 0 && hits(r.dst)) return true;
+        for (const auto& p : tr.patterns) for (const auto& l : p.lanes) if ((!own && l.dst == LANE[a]) || (l.dst == LD_DEST && hits(l.dest))) return true;
+        return false;
+    };
     auto lower = [&](Op& o, const Patch& P, const Track& tr) {
         o.gen = o.type == OP_TABLE && o.tab != nullptr ? o.tab->gen : 0;
         if (o.gen == GEN_NONE || o.live || o.morph.on) return;
-        if (P.chip.on && P.chip.mac[MAC_CUBE].n > 0) return; // (the chip's cube register moves its X)
-        for (const auto& r : P.mod) if (r.dst == 5 && r.src != 0 && r.amt != 0) return;
-        for (const auto& p : tr.patterns) for (const auto& l : p.lanes) if (l.dst == LD_TABLEX) return;
-        const float span = float(std::max(1, o.tab->dims[0]) - 1), x = clampf(o.pos, 0, 127) / 127 * span, f = std::round(x);
-        if (std::fabs(x - f) > genSnap) return;
+        // (a path drives it; an axis wrapped, a circle, not a line; the chip's cube registers set its point)
+        if (o.drive > 0 || o.wrap) return;
+        if (P.chip.on && (P.chip.mac[MAC_CUBE].n > 0 || P.chip.mac[MAC_CUBEY].n > 0 || P.chip.mac[MAC_CUBEZ].n > 0)) return;
+        const int k = int(&o - P.ops.data());
+        if (moves(P, tr, k, 0, false) || moves(P, tr, k, 1, true)) return;
+        // (its origin, standing still, is where it stands; STEP stands on the nearest shape)
+        const bool step = o.rule == RULE_STEP || (P.chip.on && P.chip.step);
+        const float px = clampf(o.pos + o.origin[0], 0, 127), py = clampf(o.posY + o.origin[1], 0, 127), pz = clampf(o.posZ + o.origin[2], 0, 127);
+        const float span = float(std::max(1, o.tab->dims[0]) - 1), x = px / 127 * span, f = std::round(x);
+        if (!step && std::fabs(x - f) > genSnap) return;
         static const int WV[2][4] = { { W_SINE, W_TRIANGLE, W_SAW, W_PULSE }, { W_TRISAW, W_PULSESAW, W_PULSETRI, W_PTS } };
         const int fr = int(f);
         if (o.gen == GEN_NOISE) { // on its wave, and Z on one of the four and still: that oscillator. The noise is worked out where it is
             if (fr != 1) return;
-            for (const auto& r : P.mod) if (r.dst == 22 && r.src != 0 && r.amt != 0) return;
-            for (const auto& p : tr.patterns) for (const auto& l : p.lanes) if (l.dst == LD_TABLEZ) return;
-            const float z = clampf(o.posZ, 0, 127) / 127 * 3, zf = std::round(z);
-            if (std::fabs(z - zf) > genSnap) return;
+            if (moves(P, tr, k, 2, false)) return;
+            const float z = pz / 127 * 3, zf = std::round(z);
+            if (!step && std::fabs(z - zf) > genSnap) return;
             static const int BW[4] = { W_SINE, W_TRIANGLE, W_SAW, W_PULSE };
             o.type = OP_OSC; o.wave = BW[std::clamp(int(zf), 0, 3)]; o.pw = 50; o.gen = GEN_NONE; return;
         }
-        if (o.gen == GEN_PD) { o.type = OP_PD; o.wave = std::clamp(fr, 0, int(PD_COUNT) - 1); o.pos = clampf(o.posY, 0, 127); }
-        else { o.type = OP_OSC; o.wave = WV[o.gen - 1][std::clamp(fr, 0, 3)]; o.pw = genWidth(clampf(o.posY, 0, 127)) * 100; }
+        if (o.gen == GEN_PD) { o.type = OP_PD; o.wave = std::clamp(fr, 0, int(PD_COUNT) - 1); o.pos = py; }
+        else { o.type = OP_OSC; o.wave = WV[o.gen - 1][std::clamp(fr, 0, 3)]; o.pw = genWidth(py) * 100; }
         o.lowY = true;
         o.gen = GEN_NONE;
     };

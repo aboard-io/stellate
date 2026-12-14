@@ -2111,6 +2111,31 @@ module.exports = (H, assert) => {
     while (JSON.stringify(M.song.tracks[t].patch.mod) !== before && V.undo()) {}
     assert.strictEqual(JSON.stringify(M.song.tracks[t].patch.mod), before, 'undo takes them all back');
   };
+  T['mod: a path by its commands (docs/CUBE.md part two): add, places, loop and release points, PATH n X Y Z as sources, an operator driven, removed, undo'] = async () => {
+    const t = M.song.tracks.findIndex(x => x.mode !== 3); V.selectTrack(t);
+    const P = () => M.song.tracks[t].patch, before = JSON.stringify(P());
+    assert(!C.can('path.remove', { n: 0 }) && C.can('path.add', {}), 'no path yet; one can be added');
+    C.exec('path.add', {}); assert.strictEqual((P().paths || []).length, 1, 'a path');
+    C.exec('path.set', { n: 0, places: [{ x: 0 }, { x: 127, y: 64, z: 10, time: 300 }, { x: 20, time: 100 }], rel: 1 });
+    assert.deepStrictEqual(P().paths[0].places.map(q => q.x), [0, 127, 20], 'its places, from a script'); assert.strictEqual(P().paths[0].rel, 1, 'its release point');
+    C.exec('path.place', { n: 0, i: 2, key: 'smooth', value: 1 }); C.exec('path.place', { n: 0, i: 1, key: 'time', value: 900 });
+    assert(P().paths[0].places[2].smooth === 1 && P().paths[0].places[1].time === 900, 'a place set by its command');
+    C.exec('path.point', { n: 0, key: 'loop', value: 0 }); assert.strictEqual(P().paths[0].loop, 0, 'a loop point');
+    C.exec('path.addPlace', { n: 0, x: 50 }); assert.strictEqual(P().paths[0].places.length, 4, 'a place more');
+    C.exec('path.delPlace', { n: 0, i: 0 }); assert(P().paths[0].places.length === 3 && P().paths[0].loop === -1 && P().paths[0].rel === 0, 'a place off: the points move with it (the loop was on it: gone)');
+    assert.strictEqual(M.MOD_SRCS[M.PATH_SRC(0, 0)], 'PATH 1 X'); assert.strictEqual(M.MOD_SRCS[M.PATH_SRC(3, 2)], 'PATH 4 Z');
+    // a walk as the engine's (Path.h): held at the release point, then on to the last
+    const pth = P().paths[0], r = M.pathStart(pth); M.pathStep(r, pth, false, 2000); assert.strictEqual(r.at[0], pth.places[0].x, 'held on the release point');
+    M.pathStep(r, pth, true, 5000); assert.strictEqual(r.at[0], pth.places[2].x, 'let go: on to the last');
+    const k = P().ops.findIndex(o => o.type === 'TABLE'), kk = k >= 0 ? k : 0;
+    C.exec('op.value', { k: kk, key: 'drive', value: 1 }); assert.strictEqual(P().ops[kk].drive, 1, 'an operator driven by path 1');
+    C.exec('op.value', { k: kk, key: 'wrapX', value: 1 }); C.exec('op.value', { k: kk, key: 'originY', value: -30 }); C.exec('op.value', { k: kk, key: 'rule', value: 1 });
+    assert(P().ops[kk].wrapX === 1 && P().ops[kk].originY === -30 && P().ops[kk].rule === 1, 'WRAP, ORIGIN and the read rule, each a setting');
+    assert(M.destOf('OP A ORIGIN X') && M.destOf('OP D ORIGIN Z'), 'the origin is a destination');
+    C.exec('path.remove', { n: 0 }); assert(!(P().paths || []).length && !P().ops[kk].drive, 'removed: nothing drives the operator');
+    let undos = 0; while (JSON.stringify(P()) !== before && undos < 12) { V.undo(); ++undos; }
+    assert.strictEqual(JSON.stringify(P()), before, 'undone (' + undos + ' steps), the sound is as it was');
+  };
   T['mod: a CUBE LFO reads its shape from a set: the set and SHAPE appear, SHAPE dragged is one undo step, a route can move it'] = async () => {
     const t = M.song.tracks.findIndex(x => x.mode !== 3); V.selectTrack(t); H.page('mod');
     const lfoNow = () => M.song.tracks[t].patch.lfo[0], before = JSON.stringify(lfoNow());
