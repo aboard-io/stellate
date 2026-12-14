@@ -156,6 +156,16 @@ the knob declarations and saves the program in Design. Choose **Use** to
 insert it separately. This two-step route also works on the small display.
 Each step has its own Undo.
 
+## Watch a wave fold
+
+Open [Folder 2X](effects/folder-2x.spl) in Script. Turn **Fold** all the way down. Follow the green ramp from left to right. Now raise **Fold** slowly. Each time the amber line turns back on itself, listen for a change in brightness. Move **Bias** to shift where the turns happen.
+
+Open [Fuzz 2X](effects/fuzz-2x.spl). Raise **Fuzz** and watch the peaks flatten. Match the level with **Dry** before comparing the sounds.
+
+Both programs use `scope wave 16 ms`. The traces show the first 16 milliseconds of the left channel on the same scale. The centre line is silence. For longer sounds use `scope 160 ms` to see the peaks from both channels.
+
+Place `waveFold(gain, bias, rate)` or `softClip(gain, bias, rate)` on its own line before the first calculation. You can put filters on either side. Gain and bias can follow controls. For rate, choose a fixed multiplier of 1, 2, 4 or 8. Try changing the last argument from 2 to 1, then 4. Higher rates can reduce aliasing. Watch the cycle count as you go. Only the shaper runs at the higher rate.
+
 ## Catch a peak before it arrives
 
 Open [Look Comp](effects/look-comp.spl) in Script. Set **Ratio** to 1:1. Move **Look ahead** from 1.5 to 10 ms. The amber hit moves to the right. Its height stays the same.

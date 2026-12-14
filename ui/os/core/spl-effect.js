@@ -27,7 +27,8 @@
 (function () {
   const MC = window.S88Micro;
   const filters = new Map([['lowpass','QLP'],['highpass','QHP'],['allpass','QAP'],['bandpass','QBP']]);
-  const chipOps = ['scaled','peakHold','follow','mono','tap','tapSamples','write', ...filters.keys()];
+  const shapers = ['softClip','waveFold'];
+  const chipOps = [...shapers,'scaled','peakHold','follow','mono','tap','tapSamples','write', ...filters.keys()];
   const operands = new Map(MC.OPS.map(op=>[op[0],op]));
   const writable=Array.from({length:MC.NK},(_,i)=>i).filter(i=>!MC.isInput(i));
 
@@ -296,9 +297,11 @@
           const pitch=/^scope\s+partials\s+(\w+)$/i.exec(t);
           if (pitch) partials={name:pitch[1],line:l.line};
           else {
-            const ms=Number(/^scope\s+(\d+)\s+ms$/i.exec(t)?.[1]);
-            if (!(ms>=1 && ms<=1500)) throw bad(l.line,'Use scope 160 ms (1 to 1500 ms) or scope partials PITCH.');
+            const time=/^scope\s+(?:(wave)\s+)?(\d+)\s+ms$/i.exec(t);
+            const ms=Number(time?.[2]);
+            if (!(ms>=1 && ms<=1500)) throw bad(l.line,'Use scope 160 ms, scope wave 16 ms (1 to 1500 ms) or scope partials PITCH.');
             face.scopeMs=ms;
+            if (time?.[1]) face.wave=true;
           }
         } else if (section) group = section[1].trim();
         else if (spec) {
@@ -580,6 +583,7 @@
           }
           if (e.f==='peakHold' || e.f==='follow') throw bad(line,'Use let level = '+e.f+'(signal, '+(e.f==='follow'?'attackMs, ':'')+'releaseMs) outside a branch or function.');
           if (e.f==='mono') throw bad(line,'Put mono() on its own line before the first filter or calculation.');
+          if (shapers.includes(e.f)) throw bad(line,'Put '+e.f+'(gain, bias, rate) on its own line before the first calculation.');
           if (filters.has(e.f)) throw bad(line,'Put '+e.f+'(frequency, Q) on its own line before the first calculation.');
           if (e.f === 'tap' || e.f === 'tapSamples') {
             const usage=e.f==='tap'?'TAP(LINE, SECONDS)':'tapSamples(line, samples)';
@@ -614,7 +618,38 @@
     }
     const first=prog[0];
     const mono=first?.k==='expr' && first.e.k==='call' && first.e.f==='mono';
-    let filterCount = 0;
+    let filterCount=0, inputStages=Number(mono);
+    // Keep the rate change local to the nonlinear stage. B2 and B3
+    // are scratch until SAMPLE, so neither channel damages the next.
+    /** @param {any} e @param {Map<string, Ent>} env */
+    function shapeInput(e,env) {
+      if (e.args.length!==3) throw bad(line,'Use '+e.f+'(gain, bias, rate). Try '+e.f+'(4, 0, 2).');
+      const gain=want(ex(e.args[0],env),e.f), bias=want(ex(e.args[1],env),e.f);
+      const rate=want(ex(e.args[2],env),e.f);
+      if (!chOf(gain,bias)) throw bad(line,'Use numbers or controls for gain and bias.');
+      if (!isC(rate) || ![1,2,4,8].includes(rate.c)) throw bad(line,'Choose a fixed rate of 1, 2, 4 or 8.');
+      const up=rate.c>1, mode=Math.log2(rate.c)-1;
+      const g=reg(gain).r, b=reg(bias).r;
+      for (const ch of mono?[0]:[0,1]) {
+        const buf=up?2:ch;
+        const fold=e.f==='waveFold'?bank(2,e.f):-1;
+        if (fold>=0) emit(true,'KMOV',fold+1,b);
+        if (up) emit(true,'BUP',buf,ch,bank(12,e.f),mode);
+        if (fold>=0) {
+          emit(true,'BK',3,g);
+          emit(true,'BFOLD',buf,buf,fold,3);
+        } else {
+          emit(true,'BMULK',buf,buf,g);
+          emit(true,'BADDK',buf,buf,b);
+          emit(true,'BTANH',buf,buf);
+          // Remove the offset at zero input, even with asymmetric drive.
+          emit(true,'BK',3,b);
+          emit(true,'BTANH',3,3);
+          emit(true,'BSUB',buf,buf,3);
+        }
+        if (up) emit(true,'BDOWN',ch,buf,bank(13,e.f),mode);
+      }
+    }
     /** statements @param {any[]} list @param {Map<string, Ent>} env */
     function sts(list, env) {
       for (const s of list) {
@@ -670,15 +705,22 @@
               emit(true,'BMULI',0,0,0,0.5);
               break;
             }
+            if (e.k==='call' && shapers.includes(e.f)) {
+              if (list!==prog || prog[inputStages]!==s) throw bad(line,'Put '+e.f+' before the first calculation.');
+              shapeInput(e,env);
+              ++inputStages;
+              break;
+            }
             const filter = e.k === 'call' && filters.get(e.f);
             if (filter) {
               // Filtering B0/B1 after a read would also change earlier aliases.
-              if (list!==prog || prog[filterCount+Number(mono)]!==s) throw bad(line,'Put input filters before the first calculation.');
+              if (list!==prog || prog[inputStages]!==s) throw bad(line,'Put input filters before the first calculation.');
               if (filterCount>=MC.NBQ) throw bad(line,'DSP-88 has room for '+MC.NBQ+' stereo filters.');
               if (e.args.length!==2) throw bad(line,'Use '+e.f+'(frequency, Q).');
               const hz=want(ex(e.args[0],env),e.f), q=want(ex(e.args[1],env),e.f);
               if (!chOf(hz)) throw bad(line,'Use a number or control for the filter frequency.');
               if (!isC(q) || !(q.c>=0.1 && q.c<=40)) throw bad(line,'Use a constant Q between 0.1 and 40.');
+              ++inputStages;
               const index=filterCount++;
               emit(true,filter,index,reg(hz).r,0,q.c);
               for (const channel of mono?[0]:[0,1]) emit(true,'BQ',channel,channel,index,channel);
@@ -822,7 +864,23 @@
       for (let j=1;j<=3;j++) if (op?.[j]==='K' || op?.[j]==='W')
         ins[j]=into.get(+ins[j])??ins[j];
     }
-    const blocks=!states.length && !lns.length ? envelopeBlocks(pre,body,bodyLines) : undefined;
+    // A stereo input chain followed by independent gain controls needs
+    // no sample loop. The block arithmetic already has the original input.
+    const direct=inputStages>Number(mono) && !mono && !states.length && body.length===4 &&
+      body[0][0]==='KLAST' && body[1][0]==='KLAST' &&
+      [inL,inR].every((r,ch)=>body[2+ch][0]==='BK' && body[2+ch][1]===2+ch && body[2+ch][2]===r);
+    if (direct) {
+      // Only the first read of each wet buffer is the input. Later
+      // reads need its intermediate result, possibly mixed with dry.
+      const written=new Set();
+      for (const ins of post) {
+        const op=operands.get(ins[0]);
+        for (let j=2;j<=3;j++) if (op?.[j]==='B' && (ins[j]===2 || ins[j]===3) && !written.has(ins[j]))
+          ins[j]=+ins[j]-2;
+        written.add(ins[1]);
+      }
+    }
+    const blocks=direct ? {code:[],source:[]} : !states.length && !lns.length ? envelopeBlocks(pre,body,bodyLines) : undefined;
     if (blocks && post.length===2 && [0,1].every(ch=>{
       const move=blocks.code[blocks.code.length-2+ch];
       // Both outputs are already in scratch buffers, and neither needs
@@ -879,6 +937,53 @@
       'def write(ln, x)', '  ln.b[ln.w] = x', '  ln.w = (ln.w + 1) % len(ln.b)', 'end',
       'let sr = ' + num(sr), 'let bpm = ' + num(o.bpm || 120), 'let pos = ' + num(o.pos ?? 0), 'let trackNote = ' + num(o.note ?? -1),
       'let trackGate = ' + num(o.gate ?? 0), 'let trackVelocity = ' + num(o.vel ?? 0)]);
+    // Independent SPL model of the chip's two half-band paths. Each
+    // channel owns 25 samples per rate change plus one previous fold input.
+    const shapes=r.main.filter(s=>/^\s*(softClip|waveFold)\s*\(/.test(s)).length;
+    if (shapes) out.push('let paths_ = list('+152*shapes+', 0)', 'let hb_ = '+JSON.stringify(MC.halfBand), `
+def half_(s, base, coeff, phase, x)
+  repeat 3 as j
+    let i = base + j * 2
+    let y = coeff[phase + j * 2] * (x - s[i + 1]) + s[i]
+    s[i] = x
+    s[i + 1] = y
+    x = y
+  end
+  return x
+end
+def clip_(x)
+  if abs(x) > 4.97
+    return sign(x)
+  end
+  let q = x * x
+  return x * (135135 + q * (17325 + q * (378 + q))) / (135135 + q * (62370 + q * (3150 + q * 28)))
+end
+def area_(x)
+  let t = ((x + 1) / 4) % 1
+  if t < 0.5
+    return 4 * (2 * t * t - t)
+  end
+  return 4 * (3 * t - 2 * t * t - 1)
+end
+def shape_(s, i, coeff, kind, x, gain, bias, rate)
+  if rate > 1
+    let even = shape_(s, i + 25, coeff, kind, half_(s, i, coeff, 0, x), gain, bias, rate / 2)
+    let odd = shape_(s, i + 25, coeff, kind, half_(s, i + 6, coeff, 1, x), gain, bias, rate / 2)
+    let result = (half_(s, i + 12, coeff, 0, even) + half_(s, i + 18, coeff, 1, s[i + 24])) / 2
+    s[i + 24] = odd
+    return result
+  end
+  let v = x * gain + bias
+  if kind == "softClip"
+    return clip_(v) - clip_(bias)
+  end
+  let last = s[i]
+  s[i] = v
+  if abs(v - last) > 0.000001
+    return (area_(v) - area_(last)) / (v - last)
+  end
+  return 1 - abs(((v + last) / 2 + 1) % 4 - 2)
+end`);
     // Reference filters run as plain SPL, with separate histories for
     // every stage and channel. The chip rounds each stage to float.
     const stages=r.prog.code?.filter(c=>c[0]==='BQ').length || 0;
@@ -922,12 +1027,18 @@
       'let out_l_ = []', 'let out_r_ = []', 'for left in in_l_ as n_', '  let right = in_r_[n_]');
     if (side) out.push('  let inputB = in_b_[n_]');
     if (clock) out.push('  let clock_ = pos + n_ * (bpm / (15 * sr))');
-    let history=0, mono=false, delayed=false, envelope=0;
+    let history=0, path=0, mono=false, delayed=false, envelope=0;
     for (const l of r.main) {
       const call=timed(l), m=call.match(/^\s*(\w+)\s*\((.*)$/);
       if (m?.[1]==='mono') {
         mono=true;
         out.push('  left = (left + right) * 0.5', '  right = left');
+      } else if (m && shapers.includes(m[1])) {
+        for (const channel of mono?['left']:IO) {
+          out.push('  '+channel+' = shape_(paths_, '+path+', hb_, "'+m[1]+'", '+channel+', '+m[2]);
+          path+=76;
+        }
+        if (mono) out.push('  right = left');
       } else if (m && filters.has(m[1])) {
         for (const channel of mono?['left']:IO) {
           out.push('  '+channel+' = filter_(history_, '+history+', '+channel+', sr, "'+m[1]+'", '+m[2]);

@@ -1,0 +1,26 @@
+# @title Fuzz 2X
+# @factory 6
+# @icon fx:FUZZ
+# @about Lower Fuzz, then raise Bias. Listen for a brighter edge as the two halves of the wave become uneven.
+effect "FUZZ 2X"
+  about "Round off the peaks at twice the sample rate. Bias changes which half of the wave clips first."
+  knob FUZZ = 60
+  knob TONE = 50
+  knob BIAS = 30
+  knob LEVEL = 60
+  faceplate "Fuzz 2X"
+  meter level
+  signal buzz
+  scope wave 16 ms
+  control FUZZ "Fuzz" exp 1 200 "x" "Push the input harder into the clipper."
+  control TONE "Tone" exp 800 12800 "Hz" "Cut the high frequencies after clipping."
+  control BIAS "Bias" linear 0 0.6 "" "Shift the wave off centre to bring out even harmonics."
+  control LEVEL "Level" linear 0 1.2 "x" "Match the loudness of the original for comparison."
+
+  # Try 1, 2, 4 or 8 for the sample rate multiplier.
+  softClip(scaled(FUZZ), scaled(BIAS), 2)
+  highpass(15, 0.7)
+  lowpass(scaled(TONE), 0.707)
+  left = left * scaled(LEVEL)
+  right = right * scaled(LEVEL)
+end

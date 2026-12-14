@@ -666,6 +666,7 @@ interface MicroNodeType { group: string; ins: [string, 'a' | 'c' | 's' | 'v'][];
 /** (spec 74) a filter's sections: each a pole pair at w0, Q and a zero at wz (0: none), and a real pole when odd */
 interface MicroFilterDesign { secs: { w0: number; Q: number; wz: number }[]; real: number; gain: number }
 interface S88MicroApi {
+  halfBand:readonly number[];
   knobRange(n:MicroNode):{k:number;lo:number;hi:number;exp:boolean};
   VERSION: number; CHUNK: number; NBUF: number; NK: number; NK1: number; NK3: number; nkOf(version: number): number; KIN: number; KP5: number; NKNOB: number; isInput(k: number): boolean; kName(k: number): string; linePrice(secs: number): number; blockAccess(ins: number[]): { rd: number[]; wr: number[] }; MAXLIVE: number; REGION_STEP: number; LINE_FREE: number; NBQ: number; NLINE: number; LINE_SECS: number; NTAB: number; TAB_POINTS: number; MAXCODE: number; CAPACITY: number;
   OPS: (string | number)[][]; INPUTS: string[]; NODES: Record<string, MicroNodeType>; NNAT: number;
@@ -806,7 +807,7 @@ interface FaceControl {
   group?: string; order?: number;
   label: string; tip: string; unit: string; scale: 'linear' | 'exp' | 'steps' | 'switch'; low: number; high: number;
 }
-interface EffectFace { partialKnob?:number; scopeMs?:number; signal?:'hit'|'buzz'; title: string; meter: boolean; controls: FaceControl[] }
+interface EffectFace { wave?:boolean; partialKnob?:number; scopeMs?:number; signal?:'hit'|'buzz'; title: string; meter: boolean; controls: FaceControl[] }
 interface S88EffectRead { registers:{used:number,capacity:number}; sourceLines:number[]; knobLines:number[]; face: EffectFace; name: string; about: string; prog: MicroProg; knobs: string[]; lines: [string, number][]; states: [string, number][]; main: string[]; defs: string[] }
 interface S88EffectApi { panelControl(a:CommandArgs,count:number,program?:{kind?:string,px?:number[][]}|null):FaceControl|null; validControl(c: FaceControl): boolean; FNS: Record<string, [number, number]>; READS: Record<string, number>; read(name: string, lines: { line: number, text: string }[], at: number, text?: string): S88EffectRead; from(src: string, alone?:boolean): S88EffectRead;
   reference(r: S88EffectRead, inL: ArrayLike<number>, inR: ArrayLike<number>, o?: { knobs?: number[], sr?: number, bpm?: number, pos?: number, note?: number, gate?: number, vel?: number, side?: ArrayLike<number> }): string }

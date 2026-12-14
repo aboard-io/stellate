@@ -10013,6 +10013,12 @@ language (53.1's `numeric`) is the audio back end's. `ui/os/core/spl-effect.js` 
   Times must be constant or chunk-rate values. The compiler lowers feed-forward arithmetic around
   BENV to block instructions when the graph fits. Explicit states, user delay lines, unsupported operations
   and buffer pressure keep the sample loop.
+- **Input shaping.** `softClip(gain, bias, rate)` computes tanh(gain × input + bias) − tanh(bias) with
+  BTANH. `waveFold(gain, bias, rate)` uses BFOLD with independent input history per channel. These
+  stages can alternate with filters after optional `mono()`. A fixed rate of 1 runs directly. Rates
+  2, 4 and 8 wrap just the stage in BUP and BDOWN (§75). A stereo chain with independent output
+  gains can stay in block buffers throughout. `scope wave 16 ms` plots signed left-channel samples
+  instead of the peak envelope and has the same 1 to 1500 ms range.
 - **Input filters.** Up to 16 stereo stages precede the first calculation. `lowpass`, `highpass`,
   `bandpass` and `allpass` take a chunk-rate frequency in Hz and a constant Q (0.1 through 40).
   QLP, QHP, QBP or QAP sets the coefficients. Two BQ instructions process B0 and B1 in place

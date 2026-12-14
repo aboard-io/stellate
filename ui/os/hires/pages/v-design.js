@@ -595,6 +595,15 @@ V.effectScope=(d,x,y,w,h)=>{
       G.text(x+left+5,mid,d.error?'CHECK LEVEL':'RENDERING','wellText','small');
       continue;
     }
+    if (d.read.face.wave) {
+      const points=[];
+      for (let i=0;i<width;i++) {
+        const sample=channels[0][Math.round(i*(count-1)/Math.max(1,width-1))];
+        points.push([x+left+2+i,mid-Math.round((height/2-1)*sample/full)]);
+      }
+      G.poly(points,out?'amber':row?'play':'opTABLE',1);
+      continue;
+    }
     const cached=envelopes.get(channels[0]);
     let trace=cached?.trace;
     if (trace?.length!==width || cached.count!==count) {
@@ -1478,6 +1487,10 @@ function explainStep(op, args, p) {
   switch (op) {
     case 'QLP': case 'QHP': case 'QBP': case 'QAP':
       return out + ' = ' + ({QLP:'low-pass',QHP:'high-pass',QBP:'band-pass',QAP:'all-pass'})[op] + ' at ' + a + ' Hz, Q ' + b;
+    case 'BUP': return 'Change sample rate ' + MC.RATES[+args[3]] + ' from ' + a + ' into ' + out + '.';
+    case 'BDOWN': return 'Return ' + a + ' to the song rate in ' + out + '.';
+    case 'BFOLD': return 'Fold ' + a + ' with gain B' + args[3] + ' into ' + out + '.';
+    case 'BTANH': return 'Soft clip ' + a + ' into ' + out + '.';
     case 'BQ': return 'Filter ' + a + ' through ' + b + ' into ' + out + '.';
     case 'SAMPLE': return 'Repeat the following steps for each audio sample.';
     case 'END': return 'End of the sample loop.';

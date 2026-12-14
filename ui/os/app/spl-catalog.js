@@ -575,6 +575,8 @@ window.S88App.splFiles = {
     "duck",
     "echo",
     "folder",
+    "folder-2x",
+    "fuzz-2x",
     "key-swell",
     "line-enhancer",
     "look-comp",
@@ -947,10 +949,22 @@ window.S88App.splMetadata = {
     "icon": "mg:ECHO",
     "about": "Each line marks a beat. Try Delay at 4/16, then 3/16. Where does the first repeat land?"
   },
+  "effects/folder-2x": {
+    "title": "Folder 2X",
+    "factory": "7",
+    "icon": "fx:DRIVE",
+    "about": "Raise Fold slowly. The peaks turn back on themselves. Lower Tone to take the edge off."
+  },
   "effects/folder": {
     "title": "Wavefolder",
     "icon": "fx:DRIVE",
     "about": "Raise Drive slowly. Listen for new harmonics each time the wave folds back."
+  },
+  "effects/fuzz-2x": {
+    "title": "Fuzz 2X",
+    "factory": "6",
+    "icon": "fx:FUZZ",
+    "about": "Lower Fuzz, then raise Bias. Listen for a brighter edge as the two halves of the wave become uneven."
   },
   "effects/key-swell": {
     "title": "Key swell",

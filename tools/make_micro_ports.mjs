@@ -566,34 +566,7 @@ OWN.push(prog('OTA FILTER', 'Four saturating stages, 24 dB an octave, the last f
     for (const c of [0, 1]) A.op('BMULK', c, y[c][3], og);
   }, 4));
 
-// FUZZ 2X: driven hard into an offset tanh at twice the rate (BUP .. BDOWN, each side in turn), the offset taken out after,
-// then the DC and the fizz: BIAS the asymmetry (even harmonics)
-OWN.push(prog('FUZZ 2X', 'A hard, offset clip at twice the rate, so it aliases little. P1 FUZZ, P2 TONE, P3 BIAS (asymmetry), P4 LEVEL.',
-  ['FUZZ', 'TONE', 'BIAS', 'LEVEL'], [60, 50, 30, 60], A => {
-    const gain = kexpRange(A, P1, 1, 200), tone = kexpRange(A, P2, 800, 12800), bias = kline(A, P3, 0, 0.6), lvl = kline(A, P4, 0, 1.2);
-    A.op('QHP', 0, A.kc(15), 0, 0.7); A.op('QLP', 1, tone, 0, 0.707);
-    const u = A.b(), tb = A.b(), y = [A.b(), A.b()];
-    for (const c of [0, 1]) {
-      A.op('BUP', u, c, A.run(12));
-      A.op('BMULK', u, u, gain); A.op('BADDK', u, u, bias); A.op('BTANH', u, u); A.op('BK', tb, bias); A.op('BTANH', tb, tb); A.op('BSUB', u, u, tb);
-      A.op('BDOWN', y[c], u, A.run(13));
-    }
-    for (const c of [0, 1]) { A.op('BQ', c, y[c], 0, c); A.op('BQ', c, c, 1, c); A.op('BMULK', c, c, lvl); }
-  }, 4));
-
-// FOLDER: the wavefolder at twice the rate (BFOLD between BUP and BDOWN), a low-pass after
-OWN.push(prog('FOLDER', 'A wavefolder at twice the rate: the louder, the more it folds back on itself. P1 FOLD, P2 BIAS, P3 TONE, P4 LEVEL.',
-  ['FOLD', 'BIAS', 'TONE', 'LEVEL'], [40, 50, 70, 60], A => {
-    const fold = kline(A, P1, 1, 8), bias = kline(A, P2, -0.5, 0.5), tone = kexpRange(A, P3, 800, 16000), lvl = kline(A, P4, 0, 1.2);
-    A.op('QLP', 0, tone, 0, 0.707);
-    const u = A.b(), f = A.b(), y = [A.b(), A.b()];
-    for (const c of [0, 1]) {
-      const st = A.run(2);
-      A.op('KMOV', st + 1, bias);
-      A.op('BUP', u, c, A.run(12)); A.op('BK', f, fold); A.op('BFOLD', u, u, st, f); A.op('BDOWN', y[c], u, A.run(13));
-    }
-    for (const c of [0, 1]) { A.op('BQ', c, y[c], 0, c); A.op('BMULK', c, c, lvl); }
-  }, 4));
+OWN.push(null, null); // Slots 6 and 7 come from SPL.
 
 // ZDF LADDER: four trapezoidal one-poles with the feedback solved without delay: y4 = G^4 u + S, u = (x - k S) / (1 + k G^4),
 // S the stages' states carried down (each a one-pole's G x + s / (1 + g)); POLES from the second stage (12 dB) to the fourth (24)

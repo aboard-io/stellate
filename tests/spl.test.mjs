@@ -336,7 +336,7 @@ end`);
       return channel.every((v,i)=>v===Math.fround(expected[i]) && v===Math.fround(wasm[k][i]));
     }),name+' preserves the old state through both outputs and across the chunk boundary');
   }
-  for (const f of ['lowpass', 'folder', 'echo', 'tremolo', 'string', 'smoother', 'line-enhancer', 'plucked-string', 'diffuser', 'stiff-string', 'look-comp']) {
+  for (const f of ['lowpass', 'folder', 'echo', 'tremolo', 'string', 'smoother', 'line-enhancer', 'plucked-string', 'diffuser', 'stiff-string', 'look-comp', 'fuzz-2x', 'folder-2x']) {
     const src = readFileSync(join(root, 'ui/spl/effects', f + '.spl'), 'utf8'), r = E.from(src), p = r.prog, v = MC.verify(p);
     let worst = 0, refOk = true, eng1 = true;
     for (const knobs of [p.defaults, p.defaults.map((_, i) => (i * 37 + 13) % 101), p.defaults.map(() => 0), p.defaults.map(() => 100)]) {
@@ -347,7 +347,7 @@ end`);
       const e = call('microRun', p, inL, inR, knobs, sr, null,null,null,null,null,null,null,null,[120,0,8/sr]);
       if (!(e && o.L.every((x, i) => x === Math.fround(e[0][i])) && o.R.every((x, i) => x === Math.fround(e[1][i])))) eng1 = false;
     }
-    check(v.ok && p.mc === 4 && p.code.some(c => c[0] === 'SAMPLE')===(f!=='look-comp') && refOk && worst < 1e-6 && eng1 && /^effect/m.test(p.spl) && p.spl.includes('#'),
+    check(v.ok && p.mc === 4 && p.code.some(c => c[0] === 'SAMPLE')===(!['look-comp','fuzz-2x','folder-2x'].includes(f)) && refOk && worst < 1e-6 && eng1 && /^effect/m.test(p.spl) && p.spl.includes('#'),
       f.toUpperCase() + ': compiles (' + p.code.length + ' steps, ' + v.cost + ' cycles), the program matches the block run as SPL at four settings (worst ' + worst.toExponential(1) + '), the engine plays it to the bit, the block kept with its comments');
   }
   // More temporary results than physical registers. The coefficient must
@@ -501,6 +501,30 @@ end`);
   let unused;
   try { E.from(header+'left = left * 0.5\nend'); } catch(e) { unused=e; }
   check(unused?.line===4 && /delayedLeft/.test(unused.message),'flag an unused mixer delay at its declaration');
+  for (const shape of ['softClip','waveFold']) {
+    let cost=0;
+    for (const rate of [1,2,4,8]) {
+      const r=E.from('effect SHAPE\nscope wave 16 ms\n'+shape+'(4, 0.1, '+rate+')\nleft = left + left * 0.5\nright = right - right * 0.25\nend');
+      const p=r.prog, price=MC.verify(p).cost, rows=MC.instructionRows(p);
+      check(price>cost && r.face.wave && r.face.scopeMs===16 && !rows.some(c=>c.op==='SAMPLE') &&
+        rows.filter(c=>c.op==='BUP').length===(rate===1?0:2),shape+' block cost at '+rate);
+      cost=price;
+      for (const row of rows.filter(c=>c.op==='BFOLD'))
+        check(['BK','KMOV'].every(op=>row.sources.some(i=>rows[i].op===op)), 'trace fold gain and bias');
+      const js=MC.machine(p,sr).run(l,rr,[]), engine=call('microRun',p,l,rr,[],sr);
+      const ref=await S.run(E.reference(r,l,rr,{sr}),quiet);
+      check(ref.ok && [js.L,js.R].every((ch,k)=>{
+        const expected=JSON.parse(ref.out[k]);
+        return ch.every((v,i)=>v===Math.fround(engine[k][i]) && Math.abs(v-expected[i])<1e-6);
+      }),shape+' stereo with a short final block at '+rate+' '+(ref.error||''));
+    }
+  }
+  for (const [body,at] of [['waveFold(2,0)',2],['softClip(left,0,2)',2],['waveFold(2,0,3)',2],
+    ['knob RATE\nsoftClip(2,0,RATE)',3],['left = 1\nwaveFold(2,0,2)',3],['right = softClip(2,0,1)',2]]) {
+    let error;
+    try { E.from('effect BAD\n'+body+'\nend'); } catch(e) { error=e; }
+    check(error?.line===at,'shaper diagnostic for '+body.split('\n').at(-1));
+  }
   const folded=E.from('effect FOLD\nmono()\nhighpass(100,0.7)\nlowpass(1800,1)\nlet dry = right\nleft = left * 0.25\nright = right + dry * 0.5\nend');
   const foldOps=folded.prog.code;
   check(foldOps.filter(c=>c[0]==='BQ').length===2 && foldOps.filter(c=>c[0]==='KLAST').length===1 &&

@@ -1,0 +1,25 @@
+# @title Folder 2X
+# @factory 7
+# @icon fx:DRIVE
+# @about Raise Fold slowly. The peaks turn back on themselves. Lower Tone to take the edge off.
+effect FOLDER
+  about "Fold a loud signal back inside its limits. Each turn adds harmonics."
+  knob FOLD = 40
+  knob BIAS = 50
+  knob TONE = 70
+  knob LEVEL = 60
+  faceplate "Folder 2X"
+  meter level
+  signal buzz
+  scope wave 16 ms
+  control FOLD "Fold" linear 1 8 "x" "At higher gain the wave crosses the folding point more often."
+  control BIAS "Bias" linear -0.5 0.5 "" "Move the centre of the wave relative to the folding points."
+  control TONE "Tone" exp 800 16000 "Hz" "Cut high frequencies after folding."
+  control LEVEL "Level" linear 0 1.2 "x" "Match the loudness of the original for comparison."
+
+  # The fold runs at double speed. The filter runs at the song rate.
+  waveFold(scaled(FOLD), scaled(BIAS), 2)
+  lowpass(scaled(TONE), 0.707)
+  left = left * scaled(LEVEL)
+  right = right * scaled(LEVEL)
+end
