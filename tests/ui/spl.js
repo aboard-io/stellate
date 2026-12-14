@@ -205,6 +205,8 @@ module.exports = (H, assert) => {
       assert.match(hint('effect TEST\nlet x = stepMask("x.x.", '),/^2\/2 step/);
       assert.match(hint('effect TEST\nlet x = syncPhase(1, '),/^2\/2 freeHz/);
       assert.match(hint('effect TEST\nlet x = glide(1, '),/^2\/2 amount/);
+      assert.match(hint('effect TEST\nlet x = feedbackDelay(tape, left, 4, '),/^4\/5 feedback/);
+      assert.match(hint('effect TEST\nlet x = noiseHz(5, '),/^2\/2 rateHz/);
       assert.match(hint('effect TEST\nlet x = delaySamples(tape, left, '),/^3\/3 samples/);
       assert.match(hint('effect TEST\nlet bright = highpass(left, '),/^2\/3 frequency/);
       assert.match(hint('effect TEST\nhighpass('),/^1\/2 frequency/);

@@ -38,12 +38,12 @@
   };
   const bandOps=Object.keys(bandCalls);
   const phaseCalls={syncPhase:['beats','freeHz'],phaseHz:['rateHz'],phaseStep:['turnsPerSample'],blockPhaseHz:['rateHz']};
-  const signatures={glide:['target','amount'],fastSinTurns:['turns'],cubicSat:['signal'],...bandCalls,...phaseCalls,stepMask:['pattern','step'],noiseBlock:['seed'],noise:['seed'],lag:['signal','amount'],sampleHold:['signal','trigger'],roundAway:['signal'],softLimit:['signal'],
+  const signatures={glide:['target','amount'],fastSinTurns:['turns'],cubicSat:['signal'],...bandCalls,...phaseCalls,stepMask:['pattern','step'],noiseBlock:['seed'],noise:['seed'],noiseHz:['seed','rateHz'],lag:['signal','amount'],sampleHold:['signal','trigger'],roundAway:['signal'],softLimit:['signal'],
     beatCycle:['beats'],beatPhase:['beats'],blockPhase:['beats'],tickHz:['rate'],
     saturate:['signal'],prewarp:['cutoffHz'],scaled:['knob'],softClip:['gain','bias','rate'],waveFold:['gain','bias','rate'],
     sinTurns:['turns'],cosTurns:['turns'],exp2:['exponent'],
     toDb:['amplitude'],fromDb:['decibels'],peakHold:['signal','releaseMs'],follow:['signal','attackMs','releaseMs'],mono:[],
-    tap:['line','seconds'],delaySamples:['line','signal','samples'],tapSamples:['line','samples'],blockTap:['line','samples'],write:['line','signal'],
+    tap:['line','seconds'],delaySamples:['line','signal','samples'],feedbackDelay:['line','signal','samples','feedback','damping'],tapSamples:['line','samples'],blockTap:['line','samples'],write:['line','signal'],
     ...Object.fromEntries(sweeps.map(name=>[name,['signal','cutoffHz','resonance']])),
     ...Object.fromEntries([...filters.keys()].map(name=>[name,['frequency','Q']]))};
   const chipOps = Object.keys(signatures);
@@ -817,7 +817,7 @@
             const shifted=floor(mul({c:bits},fn(bit,1,-1)));
             return mod(shifted,{c:2});
           }
-          if (Object.hasOwn(phaseCalls,e.f) || ['sampleHold','lag','noise','noiseBlock','glide','delaySamples'].includes(e.f))
+          if (Object.hasOwn(phaseCalls,e.f) || ['sampleHold','lag','noise','noiseBlock','glide','delaySamples','feedbackDelay','noiseHz'].includes(e.f))
             throw bad(line,'Use let value = '+e.f+'(...) outside a branch or function.');
           if (e.f==='softLimit') {
             if (e.args.length!==1) throw bad(line,'Use softLimit(signal).');
@@ -1022,14 +1022,24 @@
                 throw bad(line,'Build the band bank before editing individual samples.');
               vectors.define(s.n,s.e,arg=>reg(control(arg,env)).r,arg=>literal(arg,env));
               env.set(s.n,{kind:'bands',v:{c:0}});
-            } else if (list===prog && s.e.k==='call' && s.e.f==='delaySamples') {
-              const args=s.e.args, ln=args[0]?.k==='var' ? env.get(args[0].n) : null;
-              if (args.length!==3 || ln?.kind!=='line' || ln.at==null)
-                throw bad(line,'Use delaySamples(line, signal, samples).');
+            } else if (list===prog && s.e.k==='call' && (s.e.f==='delaySamples' || s.e.f==='feedbackDelay')) {
+              const {f,args}=s.e, loop=f==='feedbackDelay', ln=args[0]?.k==='var' ? env.get(args[0].n) : null;
+              if (args.length!==(loop?5:3) || ln?.kind!=='line' || ln.at==null)
+                throw bad(line,'Use '+f+(loop?'(line, signal, samples, feedback, damping).':'(line, signal, samples).'));
               const slot=ln.at;
-              if (slot>=4) throw bad(line,'Put delaySamples on one of the first four lines, including lookahead.');
-              const input=reg(want(ex(args[1],env),'delaySamples'));
-              const delay=reg(want(ex(args[2],env),'delaySamples'));
+              if (slot>=4) throw bad(line,'Put '+f+' on one of the first four lines, including lookahead.');
+              const input=reg(want(ex(args[1],env),f));
+              const delay=reg(want(ex(args[2],env),f));
+              const k=bank(3,f);
+              if (loop) {
+                // DLOOP preserves its filter memory in k across knob changes.
+                for (const i of [3,4]) {
+                  const lo=i===3?-1:0, value=control(args[i],env);
+                  if (isC(value) && (value.c<lo || value.c>1))
+                    throw bad(line,'Use '+(i===3?'feedback from -1':'damping from 0')+' to 1.');
+                  emit(true,'KMOV',k+i-2,reg(op2('KMIN',op2('KMAX',value,{c:lo}),{c:1})).r);
+                }
+              }
               if (written.has(slot) || tapped.has(slot)) throw bad(line,'Use a separate line for delaySamples.');
               written.set(slot,line);
               delays.add(slot);
@@ -1037,7 +1047,7 @@
               // short delays where a tap reads from inside this same block.
               emit(false,'BK',4,input.r);
               emit(false,'BK',5,delay.r);
-              emit(false,'DLOOP',4,4,bank(3,'delaySamples'),256+5*16+slot);
+              emit(false,'DLOOP',4,4,k,256+5*16+slot);
               env.set(s.n,{kind:'let',v:{r:emit(false,'KLAST',alloc(),4),ch:false}});
             } else if (list===prog && s.e.k==='call' && s.e.f==='glide') {
               const args=s.e.args;
@@ -1088,18 +1098,26 @@
                 emit(true,'BPHASE',buf,acc,reg(op2('KMIN',inc,{c:1})).r);
                 env.set(s.n,{kind:'let',v:{r:emit(false,'KLAST',alloc(),buf),ch:false}});
               }
-            } else if (list===prog && s.e.k==='call' && (s.e.f==='noise' || s.e.f==='noiseBlock')) {
-              if (s.e.args.length!==1) throw bad(line,'Use '+s.e.f+'(seed).');
+            } else if (list===prog && s.e.k==='call' && (s.e.f==='noise' || s.e.f==='noiseBlock' || s.e.f==='noiseHz')) {
+              const held=s.e.f==='noiseHz';
+              if (s.e.args.length!==(held?2:1)) throw bad(line,'Use '+s.e.f+(held?'(seed, rateHz).':'(seed).'));
               const seed=literal(s.e.args[0],env);
               if (!Number.isInteger(seed) || seed<0 || seed>0xffffffff) throw bad(line,'Use a whole seed from 0 to 4294967295.');
               // A shared stream delivers successive blocks in source order.
               // Ordinary noise calls have separate state even for equal seeds.
               const shared=s.e.f==='noiseBlock';
-              const state=(shared?noiseBlocks.get(seed):undefined)??bank(1,s.e.f);
-              const buf=shared?clockBuffer():4;
+              const state=(shared?noiseBlocks.get(seed):undefined)??bank(held?6:1,s.e.f);
+              const buf=shared||held?clockBuffer():4;
               if (shared) noiseBlocks.set(seed,state);
               init[state]=seed;
-              emit(shared,'BNOISE',buf,state);
+              if (held) {
+                const hz=literal(s.e.args[1],env);
+                if (hz<=0) throw bad(line,'Use a positive noise rate in Hz.');
+                // BDRIFT advances the seed only when its countdown expires.
+                init[state+5]=1;
+                emit(true,'KMOV',state+4,reg(div({r:4,ch:true},{c:hz})).r);
+                emit(true,'BDRIFT',buf,0,state);
+              } else emit(shared,'BNOISE',buf,state);
               env.set(s.n,{kind:'let',v:{r:emit(false,'KLAST',alloc(),buf),ch:false}});
             } else if (list===prog && s.e.k==='call' && s.e.f==='lag') {
               if (s.e.args.length!==2) throw bad(line,'Use lag(signal, amount).');
@@ -1453,8 +1471,13 @@
       'def tap(ln, secs)', '  return tapSamples(ln, secs * ln.sr)', 'end',
       'def tapSamples(ln, samples)', '  let n = len(ln.b)', '  let d = clamp(samples, 1, n - 2)', '  let i = floor(d)', '  let a = ln.b[(ln.w - i) % n]',
       '  return a + (ln.b[(ln.w - i - 1) % n] - a) * (d - i)', 'end',
-      'def delaySamples(ln, signal, samples)', '  let delayed = tapSamples(ln, samples)',
-      '  write(ln, float32(signal))', '  return delayed', 'end',
+      'def delaySamples(ln, signal, samples)', '  return feedbackDelay(ln, signal, samples, 0, 0)', 'end',
+      'def feedbackDelay(ln, signal, samples, feedback, damping)',
+      '  let n = len(ln.b)', '  let d = clamp(samples, 1, n - 2)', '  let i = floor(d)',
+      '  let a = ln.b[(ln.w - i) % n]', '  let b = ln.b[(ln.w - i - 1) % n]',
+      '  let delayed = float32(a + float32(float32(b - a) * float32(d - i)))',
+      '  ln.z = ln.z + (delayed - ln.z) * (1 - clamp(damping, 0, 1))',
+      '  write(ln, float32(signal + clamp(feedback, -1, 1) * ln.z))', '  return delayed', 'end',
       'def blockTap(ln, samples)', '  let length = len(ln.b)', '  let d = clamp(samples, 1, length - 2)',
       '  let i = floor(d)', '  let offset = ln.count % '+MC.CHUNK,
       '  let a = ln.b[(ln.w - i) % length]', '  let b = ln.b[(ln.w - i - 1) % length]',
@@ -1578,7 +1601,7 @@ end`);
     if (clock) out.push('def beatPhase(clock_, beats)', '  let cycles_ = clock_ / (4 * max(beats, 0.0625))',
       '  return cycles_ - floor(cycles_)', 'end');
     r.knobs.forEach((k,i)=>out.push('let '+k+' = '+num(knobAt(i))));
-    for (const [n, s] of r.lines) out.push('let ' + n + ' = {b: list(' + (Math.max(Math.floor(s * sr), MC.CHUNK) + 4) + ', 0), old: list('+MC.CHUNK+', 0), count: 0, w: 0, sr: sr}');
+    for (const [n, s] of r.lines) out.push('let ' + n + ' = {b: list(' + (Math.max(Math.floor(s * sr), MC.CHUNK) + 4) + ', 0), old: list('+MC.CHUNK+', 0), count: 0, w: 0, z: 0, sr: sr}');
     for (const [n, v] of r.states) out.push('let ' + n + ' = ' + num(v));
     const phases=r.main.filter(s=>/^\s*let\s+\w+\s*=\s*(phaseStep|phaseHz|blockPhaseHz|syncPhase)\s*\(/.test(s)).length;
     if (phases) out.push('let phases_ = list('+phases+', 0)',
@@ -1603,7 +1626,12 @@ end`);
       '    end', '  end', '  return data[start + offset]', 'end');
     out.push('def stepMask(marks, position)', '  let i = floor(position) % len(marks)',
       '  if slice(marks, i, i + 1) == "x"', '    return 1', '  end', '  return 0', 'end');
-    const noises=noiseOps.length;
+    const heldNoise=r.prog.code?.filter(c=>c[0]==='BDRIFT').length || 0;
+    const noises=noiseOps.length+heldNoise;
+    if (heldNoise) out.push('let countdown_ = list('+noises+', 0)',
+      'def noiseHz_(s, ticks, i, n, sr, initial, rate)', '  if ticks[i] <= 0',
+      '    noise_(s, i, n, initial)', '    ticks[i] = sr / rate', '  end',
+      '  ticks[i] = ticks[i] - 1', '  return floor(s[i] / 256) / 8388608 - 1', 'end');
     if (noises) out.push('let seeds_ = list('+noises+', 0)',
       'def noise_(s, i, n, initial)', '  if n == 0', '    s[i] = initial', '  end',
       '  s[i] = (s[i] * 1664525 + 1013904223) % 4294967296', '  return floor(s[i] / 256) / 8388608 - 1', 'end');
@@ -1670,6 +1698,7 @@ end`);
             const lane=stream++;
             return prefix+'draw_(blockSeeds_, draws_, '+streams.indexOf(streams[lane])+', '+lane+', n_, len(in_l_), ';
           }
+          if (name==='noiseHz') return prefix+'noiseHz_(seeds_, countdown_, '+(noiseIndex++)+', n_, sr, ';
           if (name==='noise') return prefix+'noise_(seeds_, '+(noiseIndex++)+', n_, ';
           if (name==='glide') return prefix+'glide_(glides_, '+(glideIndex++)+', ';
           if (name==='lag') return prefix+'lag_(lags_, '+(lagIndex++)+', ';

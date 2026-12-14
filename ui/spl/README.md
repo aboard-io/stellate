@@ -494,6 +494,10 @@ Open [Trance Gate](effects/trance-gate.spl) and choose **Source**. Find `stepMas
 
 [Chopper](effects/chopper.spl) makes four decisions at the start of a slice. Each `noiseBlock(seed)` with the same seed draws the next block from one stream in declaration order. Use `noise(seed)` for independent generators that start alike.
 
+[Flanger](effects/flanger.spl) uses `let echo = feedbackDelay(tape, left, distance, gain, 0)`. The result is the delayed signal. Mix in the original yourself. Try changing the last argument to 0.5 to darken each repeat. Feedback ranges from −1 to 1 and damping from 0 to 1. Use a separate line per channel among the first four lines. Keep feedback below unity in magnitude for a fading echo.
+
+[Doubler](effects/doubler.spl) uses `let target = noiseHz(21305, 4)` to pick a new value four times a second. The first draw happens immediately. The chip rounds each period up to a whole sample. Give it a fixed positive rate and an integer seed from 0 to 4294967295. Follow with `let drift = lag(target, 0.000015)` to turn the jumps into gradual changes.
+
 [Wider](effects/wider.spl) uses `delaySamples(line, signal, samples)` to hear a short copy of the signal. The chip reads each sample before writing the next, even when the delay is shorter than a block. Reserve a dedicated line among the first four. Lookahead takes the first two when enabled.
 
 Use `blockTap(line, samples)` to read the delay as it stood before the block's writes. Read each line before writing it. For short delays that need to hear writes from earlier in the same block, use `tapSamples` throughout the effect. The chip processes up to 64 samples in a block.

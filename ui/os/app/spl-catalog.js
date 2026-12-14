@@ -591,11 +591,13 @@ window.S88App.splFiles = {
     "de-esser",
     "diffuser",
     "diode-wdf",
+    "doubler",
     "drive",
     "duck",
     "echo",
     "exciter",
     "filter",
+    "flanger",
     "folder",
     "folder-2x",
     "fuzz-2x",
@@ -631,6 +633,7 @@ window.S88App.splFiles = {
     "stiff-string",
     "string",
     "trance-gate",
+    "transient",
     "tremolo",
     "wah",
     "wider",
@@ -1043,6 +1046,12 @@ window.S88App.splMetadata = {
     "icon": "fx:DRIVE",
     "about": "Raise Drive and watch the peaks flatten. Lower Tone, then blend some of the sharp edge back with Mix."
   },
+  "effects/doubler": {
+    "title": "Doubler",
+    "insert": "DOUBLER",
+    "icon": "fx:DOUBLER",
+    "about": "Turn Spread up on headphones. The original moves left. Raise Depth and listen to the pitch of the copy on the right."
+  },
   "effects/drive": {
     "title": "Drive",
     "insert": "DRIVE",
@@ -1070,6 +1079,12 @@ window.S88App.splMetadata = {
     "insert": "FILTER",
     "icon": "fx:FILTER",
     "about": "Set Cycle to four beats. Raise Sweep to hear the sound brighten and soften. Resonance brings out the moving edge."
+  },
+  "effects/flanger": {
+    "title": "Flanger",
+    "insert": "FLANGER",
+    "icon": "fx:FLANGER",
+    "about": "Start with Depth at its lowest. Move Manual to hear the notches shift, then raise Depth to widen the sweep."
   },
   "effects/folder-2x": {
     "title": "Folder 2X",
@@ -1259,6 +1274,12 @@ window.S88App.splMetadata = {
     "insert": "TRANCE GATE",
     "icon": "fx:TRANCE GATE",
     "about": "Turn Depth up and listen to the gaps. Raise Swing to delay every other opening. In Source, replace an x with a dot to skip that step."
+  },
+  "effects/transient": {
+    "title": "Transient",
+    "insert": "TRANSIENT",
+    "icon": "fx:TRANSIENT",
+    "about": "Turn Attack below zero to soften the click. Raise Sustain to bring out the tail. Set both to zero to hear the original shape."
   },
   "effects/tremolo": {
     "title": "Tremolo",

@@ -1,0 +1,50 @@
+# @title Doubler
+# @insert DOUBLER
+# @icon fx:DOUBLER
+# @about Turn Spread up on headphones. The original moves left. Raise Depth and listen to the pitch of the copy on the right.
+effect DOUBLER
+  about "Imitate a second take with a short delay and a gently wandering tape speed."
+  knob TIME = 40
+  knob DEPTH = 50
+  knob SPREAD = 80
+  knob TONE = 60
+  faceplate "Doubler"
+  meter level
+  signal hit
+  scope 100 ms
+  control TIME "Time" linear 10 45 "ms" "Choose how far the second take trails the first."
+  control DEPTH "Depth" linear 0 100 "%" "Let the speed of the second take drift."
+  control SPREAD "Spread" linear 0 100 "%" "Move the original to the left and the copy to the right."
+  control TONE "Tone" linear 2500 17500 "Hz" "Lower the cutoff to soften the copy."
+  line tape = 0.08
+
+  # Two slow waves pull the tape head back and forth. Four times a
+  # second, choose a new random target and ease towards it.
+  let delay = glide((0.010 + TIME * 0.035) * sr, 0.0005)
+  let slow = phaseStep(0.43 / sr)
+  let fast = phaseStep(1.13 / sr)
+  let target = noiseHz(21305, 4)
+  let drift = lag(target, 0.000015)
+  let wow = 0.0018 * sinTurns(slow) + 0.0005 * sinTurns(fast + 0.37)
+  let travel = DEPTH * sr
+  let distance = delay + travel * 0.0025 + travel * (wow + 0.004 * drift)
+
+  # Record the centre and darken the playback.
+  let centre = float32(left + right) * 0.5
+  let late = delaySamples(tape, centre, distance - 1)
+  let copy = lowpass(late, float32(2500 + float32(TONE * 15000)), 0.6)
+
+  # Fold the original right channel into the left as the copy moves right.
+  let pi = float32(3.141592653589793)
+  let originalAngle = float32(float32(1 - SPREAD) * (pi / 2))
+  let copyAngle = float32(float32(1 + SPREAD) * (pi / 4))
+  let originalL = float32(left + float32(right * float32(cos(originalAngle))))
+  let originalR = float32(right * float32(sin(originalAngle)))
+  left = combine(originalL, copy, cos(copyAngle))
+  right = combine(originalR, copy, sin(copyAngle))
+
+  def combine(dry, wet, pan)
+    let gain = float32(float32(1.41421) * float32(pan))
+    return float32(0.72) * float32(dry + float32(wet * gain))
+  end
+end

@@ -7709,8 +7709,8 @@ sustain)` is the same, so scripts that call it run unchanged. Tests: tests/ui/ra
 SUSTAIN, RELEASE; RELEASE starting at DECAY; turned to 15 ms by `design.param`, the note gone 0.1 s after the key
 where the 500 ms release still sounds, and the held note the same).
 
-**49.3 The simple inserts in microcode**. In Music Effect Design, 17 machine inserts open as editable
-SPL with a faceplate, source and microcode listing. The other 39 open as native blocks. Opening a program
+**49.3 The simple inserts in microcode**. In Music Effect Design, 20 machine inserts open as editable
+SPL with a faceplate, source and microcode listing. The other 36 open as native blocks. Opening a program
 copies it into the song. USE puts it on a track as a USER insert with its initial knob settings.
 
 The `@insert` declarations bind them to existing machine names.
@@ -7743,6 +7743,9 @@ these (and 49.4's) to the engine, to the bit where no maths function is called, 
 |---|---|---|---|
 | ECHO | 140 | 56 | exact in the native comparison |
 | PING-PONG | 167 | 68 | within 0.1% at all nine time positions |
+| FLANGER | 64 | 36 | within 0.1% at three free-running rates |
+| DOUBLER | 124 | 72 | within 0.1% with the same seed |
+| TRANSIENT | 125 | 40 | within 0.1% at four fixed settings |
 | WIDER | 51 | 32 | within 0.1% including mono |
 | TRANCE GATE | 121 | 20 | its rounding |
 | CHOPPER | 166 | 40 | its level (its own slices) |

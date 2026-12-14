@@ -1,0 +1,40 @@
+# @title Transient
+# @insert TRANSIENT
+# @icon fx:TRANSIENT
+# @about Turn Attack below zero to soften the click. Raise Sustain to bring out the tail. Set both to zero to hear the original shape.
+effect TRANSIENT
+  about "Shape the start and tail of a hit. Both channels follow the louder side."
+  knob ATTACK = 70
+  knob SUSTAIN = 50
+  knob SPEED = 50
+  knob OUTPUT = 50
+  faceplate "Transient"
+  meter level
+  signal hit
+  scope 100 ms
+  control ATTACK "Attack" linear -100 100 "%" "Sharpen the first hit or soften its edge."
+  control SUSTAIN "Sustain" linear -100 100 "%" "Lift the fading sound or shorten it."
+  control SPEED "Time" exp 0.5 2 "x" "Use short times for quick hits and longer times for slower changes."
+  control OUTPUT "Output" linear -12 12 "dB" "Match the original level before comparing the sound."
+
+  let level = max(abs(left), abs(right))
+  let time = scaled(SPEED)
+
+  # A quick follower pulls ahead of a slow one as the sound rises.
+  let quick = follow(level, time, 60 * time)
+  let slow = follow(level, 25 * time, 60 * time)
+  let attack = difference(quick, slow) * (ATTACK * 2 - 1)
+
+  # On the way down the longer release stays louder.
+  let short = follow(level, time, 15 * time)
+  let long = follow(level, time, 250 * time)
+  let sustain = difference(long, short) * (SUSTAIN * 2 - 1)
+
+  let gain = fromDb(clamp(attack + sustain, -18, 18) + scaled(OUTPUT))
+  left = left * gain
+  right = right * gain
+
+  def difference(a, b)
+    return max(0, toDb((a + 0.000001) / (b + 0.000001)))
+  end
+end

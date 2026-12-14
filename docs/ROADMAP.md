@@ -94,7 +94,11 @@ The ten tools share [listening comparisons](../ui/spl/studios/README.md) across 
 
 [17 graph templates](../ui/spl/README.md#wire-a-dsp-patch) and [10 studio tools](../ui/spl/studios/README.md#wire-a-studio-tool) are built from `design.dsp` scripts. [Round-trip checks](../tests/dsp-patches.test.mjs) compare each script with its board and verify diagnostics for broken connections. [Studio checks](../tests/studio-patches.test.mjs) cover defaults, installation and Undo.
 
-17 of 56 machine inserts now open as editable SPL. [Wider](../ui/spl/effects/wider.spl) uses DLOOP for a short delay, cutting the port from 99 to 51 cycles. [Ping-Pong](../ui/spl/effects/ping-pong.spl) uses a fixed list for nine beat divisions and previews nine beats. It costs 167 cycles. Across 2,482,176 samples per effect at three rates, peak differences from native were 2.98 × 10⁻⁸ and 1.19 × 10⁻⁷ respectively. The native inserts cost 32 and 68 cycles and remain the mixer defaults.
+20 of 56 machine inserts now open as editable SPL. [Flanger](../ui/spl/effects/flanger.spl) uses DLOOP for stereo feedback and [Doubler](../ui/spl/effects/doubler.spl) uses BDRIFT for repeatable tape drift. Both run in blocks. Across 101 fixed settings at 44.1, 48 and 96 kHz, relative RMS error stayed below 0.003% for both and for [Transient](../ui/spl/effects/transient.spl). The mixer keeps the cheaper native versions. Flanger uses a free-running oscillator and Doubler has a fixed seed.
+
+Next, align Transient automation. Abrupt changes to all four controls every 4,096 samples raised its relative RMS error to 7.2%. The native insert updates controls every 16 samples and the USER program every 64.
+
+[Wider](../ui/spl/effects/wider.spl) uses DLOOP for a short delay, cutting the port from 99 to 51 cycles. [Ping-Pong](../ui/spl/effects/ping-pong.spl) uses a fixed list for nine beat divisions and previews nine beats. It costs 167 cycles. Across 2,482,176 samples per effect at three rates, peak differences from native were 2.98 × 10⁻⁸ and 1.19 × 10⁻⁷ respectively. The native inserts cost 32 and 68 cycles and remain the mixer defaults.
 
 [Machine Echo](../ui/spl/effects/machine-echo.spl) matched the native send sample for sample at four settings and three block sizes. A separate sweep of 101 settings across three sample rates matched the previous microcode across 2,482,176 samples. It costs 140 cycles, up from 139. The compiler folds single-precision rounding into arithmetic when the original result is no longer needed.
 

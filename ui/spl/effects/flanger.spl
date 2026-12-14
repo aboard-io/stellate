@@ -1,0 +1,31 @@
+# @title Flanger
+# @insert FLANGER
+# @icon fx:FLANGER
+# @about Start with Depth at its lowest. Move Manual to hear the notches shift, then raise Depth to widen the sweep.
+effect FLANGER
+  about "Mix a moving delay with the original to sweep a comb of notches through the sound."
+  knob RATE = 30
+  knob DEPTH = 50
+  knob FEEDBACK = 40
+  knob MANUAL = 50
+  faceplate "Flanger"
+  meter level
+  signal buzz
+  scope wave 20 ms
+  control RATE "Rate" linear 0.05 3.05 "Hz" "Set the speed of the sweep."
+  control DEPTH "Depth" linear 0.5 3.5 "ms" "Widen the sweep around the centre delay."
+  control FEEDBACK "Feedback" linear 0 90 "%" "Send the delayed sound back through the sweep to sharpen the peaks."
+  control MANUAL "Manual" linear 1 7 "ms" "Move the centre of the sweep. Shorter delays spread the notches apart."
+  line tapeL = 0.012
+  line tapeR = 0.012
+
+  let phase = phaseStep((0.05 + float32(RATE * 3)) / sr)
+  let centre = 0.001 + MANUAL * 0.006
+  let width = 0.0005 + DEPTH * 0.003
+  let distance = (centre + sinTurns(phase) * width) * sr
+  let gain = float32(FEEDBACK * float32(0.9))
+  let l = feedbackDelay(tapeL, left, distance, gain, 0)
+  let r = feedbackDelay(tapeR, right, distance, gain, 0)
+  left = float32(left + l) * float32(0.7)
+  right = float32(right + r) * float32(0.7)
+end
