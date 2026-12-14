@@ -166,11 +166,18 @@ module.exports = (H, assert) => {
       assert(!C.can('loss.length',{k:3,value:65}));
       assert(!C.can('loss.length',{k:3,value:0}));
       assert(C.can('loss.length',{k:3,value:64}));
+      assert.equal(H.hit('loss.dry').get(),100);
+      const dry=await A.splRun('loss.dry value=0');
+      assert(dry.ok && M.song.lossDry===0,dry.error);
       H.engAudio(.03,0);
       for(let k=0;k<4;k++) await run('loop.rec',{k});
       H.engAudio(.04,.7);
       assert(A.loopOf(0).state==='REC',JSON.stringify(M.looper.loops));
       assert(!C.can('loss.source',{k:0}));
+      let peak=0;
+      H.engAudio(.15,0,220,(left,right)=>{for(const v of [...left,...right]) peak=Math.max(peak,Math.abs(v));});
+      assert(peak<.00001 && A.loopOf(0).inputPeak>0,'silent monitor keeps the recording feed live '+peak);
+      await run('loss.dry',{value:100});
       // The test bridge forwards the loop state alone. Supply its matching transport.
       const snapshot=H.engAudio(.84,.7), transport=M.transport;
       try {

@@ -778,6 +778,7 @@ struct LossRoute {
 struct Song {
     LossRoute loss[4];
     bool lossActive = false;
+    float lossDry = 1; // song monitor after sends, before the four loop returns
     std::string name;
     std::vector<mc::Prog> micro; // the song's microcode programs (section 49): its USER inserts' (song.micro)
     std::vector<NoteProg> notes; // the same designs' note programs (49, MANGLER DESIGN): its USER mangles' (song.micro[i].nm), index for index

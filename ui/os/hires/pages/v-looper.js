@@ -27,8 +27,12 @@ function draw(r) {
   const b = V.header(r, U.looper.loss?'LOSS STUDIO':'LOOPER', 'loop', 'g2'), lp = M.looper;
   K.button('lp.loss',r.x+162,r.y+4,121,18,{cmd:'loss.view',label:U.looper.loss?'LOOPER':'LOSS STUDIO',icon:U.looper.loss?'loop':'studioLoss'});
   K.button('lp.cycle', r.x + r.w - 110, r.y + 4, 104, 18, { cmd: 'loop.cycle', primary: true, label: 'FOOTSWITCH', font: 'small' });
-  K.button('lp.learn', r.x + r.w - 180, r.y + 4, 66, 18, { cmd: 'loop.learn', font: 'small', col: 'amber', icon: null });
-  K.field('lp.cc', r.x + r.w - 250, r.y + 4, 66, 18, Object.assign(C.bind('loop.cc'), { label: 'CC', fmt: (/** @type {number} */ v) => (v < 0 ? 'OFF' : String(v)) }));
+  if (U.looper.loss) K.slider('loss.dry',r.x+r.w-250,r.y+4,136,18,
+    C.bind('loss.dry',{},{label:'SONG',inside:true,fmt:v=>v+'%'}));
+  else {
+    K.button('lp.learn', r.x + r.w - 180, r.y + 4, 66, 18, { cmd: 'loop.learn', font: 'small', col: 'amber', icon: null });
+    K.field('lp.cc', r.x + r.w - 250, r.y + 4, 66, 18, Object.assign(C.bind('loop.cc'), { label: 'CC', fmt: (/** @type {number} */ v) => (v < 0 ? 'OFF' : String(v)) }));
+  }
   const cycle=A.playing() && A.loopCycle();
   if (cycle) {
     const left=U.looper.loss?402:290;

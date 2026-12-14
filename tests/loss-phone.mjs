@@ -102,11 +102,18 @@ try {
   await p.evaluate(()=>S88.liveNoteOff(1,60));
   await shot('recording');
   await wait(()=>S88App.loopOf(0).generation>=2);
-  await tap('machine');await tap('age');
+  await tap('machine');await tap('set-copy');await tap('set-copy0');await tap('age');
   await wait(()=>S88App.loopOf(0).peak>.001);
   assert.equal(await p.locator('#set-playback').getAttribute('aria-valuetext'),'100%');
   assert.equal(await p.evaluate(()=>S88.song.loss[0].solo),1);
   await shot('running');
+  assert.equal(await p.locator('#songVolume').getAttribute('aria-valuetext'),'0%');
+  const vol=await p.locator('#songVolume').boundingBox();
+  await p.touchscreen.tap(vol.x+vol.width*.25,vol.y+20);
+  await wait(()=>!S88.song.loss[0].solo && S88.song.lossDry>15 && S88.song.lossDry<35);
+  const dry=await p.evaluate(()=>S88.song.lossDry);
+  assert.equal(await p.evaluate(()=>S88App.loopOf(0).level),100);
+  await shot('blend');
   assert.deepEqual(await p.evaluate(()=>window.peakReads.map(a=>[a[0]===S88App.loopOf(0).media,a[3]])),[[true,300]]);
   await tap('set-copy');await tap('set-copy0');
   for (const listen of [1,2,0]) {
@@ -157,6 +164,7 @@ try {
   }),[1,2,1,4,4,generation,'STOP']);
   assert.equal(await q.evaluate(()=>S88.song.loss[0].speed),1500);
   assert.equal(await q.evaluate(()=>S88.song.loss[0].playback),105);
+  assert.equal(await q.evaluate(()=>S88.song.lossDry),dry);
   await q.locator('#clear').tap();await q.locator('#confirm').tap();
   await q.waitForFunction(()=>!S88.song.loss[0].solo&&!S88App.loopOf(0).frames,null,{timeout:3000});
   await q.locator('#deck2').tap();

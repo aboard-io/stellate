@@ -186,16 +186,22 @@ window.studioReady=(async()=>{
           changed=true;C.exec('loop.clear',{k:i});
         }},
           null,!C.can('loop.clear',{k}),{width:40,icon:'trash',tip:'Erase loop'})],32);
+      if (connected || M.song.loss?.some(x=>x?.on)) {
+        const dry=C.bind('loss.dry',{},{label:'Song volume'});
+        const level=C.bind('loop.level',{k},{label:'Loop '+(k+1)+' volume'});
+        row([{id:'songVolume',...dry,fmt:v=>v+'%'},
+          {id:'level',...level,disabled:!connected,fmt:v=>v+'%',set:v=>{level.set(v);changed=true;message='';}}],40);
+      }
       if (wave?.quiet) text('Silent take. Erase it, raise a send on a playing track and capture again.','amber');
       else if (take) {
-        const aging=tape && r.copy===2 && !r.listen && r.solo && !r.monitor && !r.bypass && !stopped;
+        const aging=tape && r.copy===2 && !r.listen && !r.monitor && !r.bypass && !stopped;
         if ((tape || !r.medium) && (tab!=='machine' || !aging)) row([aging?
           btn('freeze','Freeze pass',()=>C.exec('loss.set',{k,key:'copy',value:0})):
           command('age','Age tape','loss.age',{k},'studioTape'),
           ...(tab==='machine'?[]:[btn('compare',r.listen===1?'Hear latest':'Hear original',()=>C.exec('loss.set',{k,key:'listen',value:r.listen===1?0:1}),null,!!r.monitor||!l.generation)])]);
         text(l.pend==='PLAY'?'Playback starts on the next grid line.':stopped?'Stopped. Solo loop plays this take alone.':
           r.bypass?'Loop muted':r.monitor?'Hearing the live input':
-          (r.solo?'Solo':'Song + loop')+' / '+(r.listen===1||!l.generation?'Original':r.listen===2||r.listen===3?'First copy':'Latest copy')+
+          (r.solo?'Solo':M.song.loss?.some(x=>x?.solo&&x.on&&!x.bypass)?'Another loop soloed':M.song.lossDry===0?'Loops only':'Song + loop')+' / '+(r.listen===1||!l.generation?'Original':r.listen===2||r.listen===3?'First copy':'Latest copy')+
           (r.copy===2?' / Recopying':''),'g12');
       }
       if (group && (group.mask & (1<<k))) row([btn('captureGroup','Capture '+group.names+' on '+group.grid,
@@ -222,8 +228,6 @@ window.studioReady=(async()=>{
         help:'Choose how long to record. On beat or On bar sets when recording begins.'
       },duration.set,duration.disabled);
       if (!connected) return;
-      const level=C.bind('loop.level',{k},{label:'Loop volume'});
-      row([{id:'level',...level,set:v=>{level.set(v);changed=true;message='';}}],42);
       row(['monitor','bypass'].map((key,i)=>btn(key,['Hear input','Mute loop'][i],
         ()=>C.exec('loss.listen',{k,key}),!!r[key],false,{help:C.tipOf('loss.listen',{k,key})})));
     } else if (tab==='machine') {

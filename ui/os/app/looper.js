@@ -193,6 +193,19 @@ C.defs('looper', [
       if (!o?.values.includes(a.value)) return null;
       return [route(c.s,a.k,{[o.key]:a.value})];
     }},
+  {id:'loss.dry',args:{value:'int'},label:'SONG VOLUME',noIcon:'a level',writes:['lossDry','loss'],
+    tip:'Blend the song under all loops. Raising this leaves Solo. Recording levels stay the same.',
+    when:c=>!!c.s.loss?.some(r=>r.on),whyNot:'Connect a track first',
+    get:c=>c.s.loss?.some(r=>r.on && r.solo && !r.bypass)?0:c.s.lossDry??100,
+    range:{min:0,max:100,step:1,def:100},gen:(c,r)=>({value:rnd(r,101)}),
+    run:(c,a)=>{
+      const gain=Math.max(0,Math.min(100,Math.round(a.value)));
+      const ops=[O.set(['lossDry'],gain)];
+      const routes=c.s.loss;
+      if (gain && routes?.some(r=>r.on && r.solo))
+        ops.push(O.set(['loss'],routes.map(r=>r.solo?{...r,solo:0}:r)));
+      return ops;
+    }},
   {id:'loss.capture',args:{},label:'CAPTURE TOGETHER',short:'TOGETHER',icon:'rec',
     tip:()=>A.lossGroup()?.tip || 'Raise sends to at least two empty track loops',
     when:()=>!!A.lossGroup(),whyNot:'Raise sends to at least two empty track loops',gen:()=>({}),

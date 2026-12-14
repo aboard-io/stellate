@@ -7,7 +7,19 @@
 namespace s88 {
 class LossReturn {
 public:
-    void reset() { dcL = dcR = 0; }
+    void resetDC() { dcL = dcR = 0; }
+    void reset() { resetDC(); dry = -1; }
+    // Slew monitor changes over at most 5 ms, independent of block size.
+    void monitor(float* l, float* r, int n, double sr, float gain) {
+        if (dry < 0) dry = gain;
+        if (gain == 1 && dry == 1) return;
+        const float step = float(200 / sr);
+        for (int i=0; i<n; ++i) {
+            dry += std::clamp(gain-dry, -step, step);
+            l[i] *= dry;
+            r[i] *= dry;
+        }
+    }
     void mix(const float* left, const float* right, float* mainL, float* mainR, int n, double sr) {
         const double pole = 1 - std::exp(-6.283185307179586 * 5 / sr);
         for (int i = 0; i < n; ++i) {
@@ -21,6 +33,7 @@ public:
         }
     }
 private:
+    float dry = -1;
     double dcL = 0, dcR = 0;
     static double removeDC(float in, double& dc, double pole) {
         if (!std::isfinite(in)) { dc = 0; return 0; }

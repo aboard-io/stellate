@@ -77,14 +77,18 @@ module.exports = (H, assert) => {
       }
       C.exec('loss.send',{k:0,t:0,value:35});
       C.exec('loss.set',{k:0,key:'bits',value:8});
+      for(const value of [90,50,25]) C.exec('loss.dry',{value});
       await run('macro stop');
       const src=A.macroSource('slide');
       assert(src && src.includes('motion.at value=8') && src.includes('x=58') && !src.includes('x=30'),src || said().join('|'));
       assert(src.includes('key="bits"') && !src.includes('PRIVATE'),src);
       C.exec('motion.add',{kind:'BOX',x:20,y:30,w:8,h:8,col:3});
       C.exec('loss.set',{k:0,key:'bits',value:16});
+      assert(src.includes('loss.dry value=25') && !src.includes('loss.dry value=90'),src);
+      C.exec('loss.dry',{value:100});
       assert((await run('slide()')).ok,said().join('|'));
       assert.strictEqual(M.song.loss[0].bits,8);
+      assert.strictEqual(M.song.lossDry,25);
       assert(A.motion.shape(M.song).keys.some(k=>k.t===8 && k.x===58));
     } finally { A.consoleReset(); A.setSong(song); Object.assign(A.motion.ui(),motion); H.frames(1); }
   };

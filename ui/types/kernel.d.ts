@@ -58,7 +58,7 @@ interface SongData {
   v?: number; name?: string; id?: string; bpm?: number; swing?: number; swingDiv?: number; key?: number; scale?: string; tuning?: any;
   master?: number; tracks: Track[]; tempo?: { bar: number; bpm: number }[]; scenes: Scene[]; sections: Section[]; curScene?: number;
   fx?: SongFx[]; fxOrder?: number[]; fxPin?: number; prog?: { text?: string; bars?: number }; progs?: Prog[]; perform?: any; seed?: number; micro?: MicroProg[];
-  tables?: SongTable[]; band?: any; pron?: Record<string, string>; fold?: any; machine?: any; mix?: SongMix; video?: any; groups?: Group[]; remix?: any; cubes?: any[]; zones?: KeyZone[]; loops?: SongLoop[]; loss?: LossRoute[]; sampleLoops?: Record<string, number[]>; importEra?: number;
+  tables?: SongTable[]; band?: any; pron?: Record<string, string>; fold?: any; machine?: any; mix?: SongMix; video?: any; groups?: Group[]; remix?: any; cubes?: any[]; zones?: KeyZone[]; loops?: SongLoop[]; loss?: LossRoute[]; lossDry?: number; sampleLoops?: Record<string, number[]>; importEra?: number;
 }
 /** a song loaded (S88Schema.migrate's): its effects, its master section and its chord progressions always there */
 /** KEY ZONES (section 59): keys lo..hi on channel ch (0 any), struck vlo..vhi, to track t moved tr; pedal: the sustain pedal reaches it */

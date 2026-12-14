@@ -85,6 +85,10 @@ Stellate stores loop takes as stereo audio at 44.1 kHz. A single pass shares one
 
 **Print a generation.** Select an audio track, then choose **Keep** in Looper. This prints the latest complete pass at its recorded level regardless of which comparison you hear.
 
+### How much of the original do you want?
+
+Use **Song** at the top of Loss Studio or **Song volume** on the phone. Start at 0% to listen to the loop returns alone. Bring up the song until you hear the original attack against the softened tape. Raising this control leaves Solo. The recording sends stay at their set levels. Use the return below a particular deck to adjust that loop on its own.
+
 ### Can you hear the same flaw twice?
 
 Use a short recording with a steady sound. A fan or running water makes a good test. In **Loss Studio**, choose **Tracks** for the finished loop. Turn off **Input**, turn on **Solo** and choose **Tape** under **Machine**.

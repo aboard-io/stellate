@@ -108,6 +108,9 @@ bring the song you're editing. Opening the link directly starts in **Files**.
    becomes the input to the next. If the take is silent, check the Input
    meter, erase the take and capture a track that moves the meter.
    The reels follow the loop. The meters show the incoming mix and the copy.
+   Raise **Song volume** to 25% to blend a little of the original back in.
+   This leaves Solo and keeps all four recording sends at their set levels.
+   At 0% you hear only the loops. **Loop 1 volume** adjusts just that return.
    Open **Machine**. Drag **Playback** to 50% to hear the loop an octave
    lower and twice as long. Try 200% for the opposite effect. The other
    tracks hold their tempo. Lower **Copy ips** to soften each new copy.

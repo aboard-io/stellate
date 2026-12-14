@@ -1446,6 +1446,7 @@ Song songFromJson(const Json& j0) {
         s.fxPin = j["fxPin"].integer(0) ? 1 : 0;
     }
     s.lossActive = false;
+    s.lossDry = std::clamp(float(j["lossDry"].num(100)), 0.f, 100.f) * .01f;
     for (int k = 0; k < 4; ++k) {
         const auto& entry = j["loss"][size_t(k)];
         auto& r = s.loss[k];

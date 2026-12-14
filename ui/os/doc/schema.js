@@ -291,6 +291,7 @@ function build(M) {
     // pedal the sustain pedal reaches it, thru the port (1..4, 0 OFF) its keys go out on as played (section 60.5).
     // Missing or none: the input goes where it always went
     zones: arr(obj({ t: int(0, 15, 0), lo: int(0, 127, 0), hi: int(0, 127, 127), ch: int(0, 16, 0), tr: int(-48, 48, 0), vlo: int(1, 127, 1), vhi: int(1, 127, 127), pedal: bit(1), thru: int(0, 4, 0) }, { req: ['t'] }), 0, 8),
+    lossDry: int(0,100,100),
     loss: arr(obj({ medium:int(0,4,0),
       slit:int(0,160,60), contrast:int(0,100,20), filmRate:int(16,30,24), weave:int(0,100,10), grain:int(0,100,10), dust:int(0,100,0),
       rpm:int(333,780,333), groove:int(0,100,20), eccentric:int(0,100,10), bleed:int(0,100,0), scratch:int(0,100,0), crackle:int(0,100,10),

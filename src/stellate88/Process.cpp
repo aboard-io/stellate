@@ -843,7 +843,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         std::fill_n(tap + maxBlock, n, 0.f);
         bool solo = false, audible = false;
         for (const auto& r : S.loss) solo |= r.on && r.solo && !r.bypass;
-        if (solo) { std::fill_n(mainL, n, 0.f); std::fill_n(mainR, n, 0.f); }
+        lossReturn.monitor(mainL, mainR, n, sr, solo ? 0.f : S.lossDry);
         for (int k = 0; k < numLoops; ++k) {
             const auto& r = S.loss[k];
             auto& bus = c.bus[k];
@@ -858,7 +858,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         }
         // A scheduled start or stop can fall anywhere in the block. Let the
         // filter decay through normal stops, independent of the block size.
-        if (!audible) lossReturn.reset();
+        if (!audible) lossReturn.resetDC();
         looper.process(c, nullptr, nullptr, left, right);
         lossReturn.mix(tap, tap + maxBlock, mainL, mainR, n, sr);
     } else lossReturn.reset();

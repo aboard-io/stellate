@@ -28,7 +28,7 @@ C.watchers.push((id,args)=>{
     const at=A.motion.at(window.S88.song);
     prefix='motion.at value='+at+'\n  ';
     target=prefix+id+':'+(args.key ?? Object.keys(args).sort().join(','));
-  } else if (layers.has(id) || id==='loss.set' || id==='loss.send') {
+  } else if (layers.has(id) || id==='loss.set' || id==='loss.send' || id==='loss.dry') {
     target=[id,args.ch,args.j,args.k,args.key,args.t].join(':');
   } else return;
   const fields=[];

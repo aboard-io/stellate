@@ -340,6 +340,18 @@ static void returnChecks() {
     constexpr int n=48000;
     std::vector<float> left(n,8), right(n,-4), a(n), b(n), c(n), d(n);
     LossReturn guard;
+    // Only the existing song bus fades. The wet return stays at unity.
+    float songL[512],songR[512];
+    std::fill_n(songL,512,.5f); std::fill_n(songR,512,-.25f);
+    guard.monitor(songL,songR,1,48000,1);
+    guard.monitor(songL+1,songR+1,511,48000,.25f);
+    assert(songL[1]>.49f && songL[511]==.125f && songR[511]==-.0625f);
+    float wl=.25f,wr=.5f;
+    guard.mix(&wl,&wr,songL+511,songR+511,1,48000);
+    assert(songL[511]==.375f && songR[511]==.4375f);
+    guard.monitor(songL,songR,512,48000,0);
+    assert(songL[511]==0 && songR[511]==0);
+    guard.reset();
     guard.mix(left.data(), right.data(), a.data(), b.data(), n, 48000);
     assert(a[0]>.9f && a[0]<1.f && std::abs(a.back())<1e-8f);
     for (int i=0;i<n;i++) assert(std::abs(a[i])<=1 && b[i]==-.5f*a[i]);
