@@ -221,7 +221,8 @@ V.trackTools = (x, y, h, ink = 'g11') => {
 // ======================================================================= the keyboard
 function keyboard() {
   const y = 580, h = 40, live = M.status?.heldNotes?.[U.track];
-  const down = (/** @type {number} */ n) => live ? live.includes(n) : U.keys.held['k' + n] != null;
+  const test=window.S88App.testSound;
+  const down = (/** @type {number} */ n) => test.draft ? U.keys.held['k'+n]!=null : live ? live.includes(n) : U.keys.held['k' + n] != null;
   // Include the bass octave of the chord audition. Keep exact pitches as the keyboard scrolls.
   const study = U.page === 'chords' || U.page === 'arrange';
   const ch = study && M.song.progs[U.chords.p]?.chords[U.chords.sel];
@@ -256,8 +257,14 @@ function keyboard() {
   const wheel = (/** @type {number} */ b) => C.exec('keys.modwheel', { value: Host.clamp((y + h - b) / h, 0, 1) });
   K.region(mx, y, 14, h, { id: 'kb.mod', cursor: 'ns', cmd: 'keys.modwheel', tip: C.tipOf('keys.modwheel'), down: (a, b) => wheel(b), move: (a, b) => wheel(b), dbl: () => C.exec('keys.modwheel', { value: 0 }) });
   // AUDITION (os/app/shell.js): LOOP plays a phrase on the track over and over while you edit; under it, what it plays
-  K.button('kb.loop', 78, y, 56, 18, { cmd: 'aud.loop', label: 'LOOP', col: 'amber', ink: 'ink' });
-  K.button('kb.phrase', 78, y + 22, 56, 18, { cmd: 'aud.kind', label: V.AUD_KINDS[V.aud.kind], icon: null, font: 'small' });
+  if (test.draft) {
+    K.button('kb.loop',78,y,56,18,{cmd:'design.signal',label:test.loop?'STOP':'LOOP',icon:null,on:test.loop,col:'play'});
+    K.button('kb.sweep',78,y+22,56,18,{cmd:'design.signal',args:{sweep:!test.sweep},label:'SWEEP',icon:null,on:test.sweep,
+      tip:'Sweep a buzz from 40 Hz to 10 kHz and back. A piano key holds a single pitch.'});
+  } else {
+    K.button('kb.loop', 78, y, 56, 18, { cmd: 'aud.loop', label: 'LOOP', col: 'amber', ink: 'ink' });
+    K.button('kb.phrase', 78, y + 22, 56, 18, { cmd: 'aud.kind', label: V.AUD_KINDS[V.aud.kind], icon: null, font: 'small' });
+  }
   const x0 = 140, base = (study ? 36 : 48) + U.oct * 12, nWhite = 42, drum = V.drum();
   // a SAMPLE operator's ROOT (section 31): an amber mark on its key; a chop BY KEY marks the keys its slices are on
   const sop = drum ? null : sampleOpShown(), root = sop && V.sampleRoot ? V.sampleRoot(sop) : -1;
@@ -284,6 +291,12 @@ const keyTip = (/** @type {number} */ n) => { const o = sampleOpShown(), tr = /*
   return M.noteName(n) + (n === r ? ', the sample\'s root' : '') + (ns && n >= r && n < r + ns ? ', slice ' + (n - r + 1) : ''); };
 /** @param {string} id @param {number} x @param {number} y @param {number} w @param {number} h @param {number} n @param {number} [vy] @param {number} [vh] @param {string} [key] */
 function keyHit(id, x, y, w, h, n, vy = y, vh = h, key = id) {
+  const test=window.S88App.testSound.draft;
+  if (test) {
+    K.region(x,y,w,h,{id,cursor:'finger',cmd:'design.signal',tip:'Test '+test.read.name+' at '+M.noteName(n),
+      down:()=>{U.keys.held[key]=n; C.exec('design.signal',{n});},up:()=>{delete U.keys.held[key];}});
+    return;
+  }
   const zz = window.S88App.zones().length ? window.S88App.zonesOf(n) : []; // (in KEY ZONES: the tracks it plays)
   K.region(x, y, w, h, { id, cursor: 'finger', cmd: 'keys.play', tip: zz.length ? M.noteName(n) + ' plays ' + [...new Set(zz.map(z => (M.song.tracks[z.t] || {}).name))].join(' and ') : V.drum() ? 'Plays pad ' + ((((n - 36) % 8) + 8) % 8 + 1) : keyTip(n),
     down: (mx, my) => { const vel = Host.clamp(Math.round(40 + (my - vy) / vh * 87), 1, 127); U.keys.held[key] = n; C.exec('keys.play', { n, vel, on: true }); },
@@ -508,6 +521,7 @@ V.saveSong = async (name) => {
 // ======================================================================= the frame
 let lastFrame = 0;
 function draw() {
+  window.S88App.testSound.draft=null;
   K.hits = []; K.panels = []; K.bars = []; K.transient = null;
   consoleTabOff();
   if (BS && BS.draw()) return; // the start-up screen, while the machine starts (ui/os/hires/boot.js)
@@ -523,6 +537,7 @@ function draw() {
   V.followEngine();
   if (U.track >= M.song.tracks.length) U.track = M.song.tracks.length - 1;
   if (V.pageWhy(U.page)) V.go('sound'); // (on TABLE, and the track picked has no wavetable: its sound instead)
+  if (U.page==='design') designLink();
   const page = V.page(U.page) || V.pages[0];
   V.headerCol = null;
   // ARRANGE, MIX, CHORDS and COMPOSE have no track list beside it (V.WIDE): the page takes that width too
@@ -704,6 +719,10 @@ window.addEventListener('keydown', e => {
   if (e.repeat) { if (C.keyOf(e) !== 'left' && C.keyOf(e) !== 'right' && !/^(shift\+)?(up|down|left|right)$/.test(C.keyOf(e))) return; }
   const k = String(e.key || '').toLowerCase();
   if (QW.includes(k) && U.keys.typed[k] != null && !(e.metaKey || e.ctrlKey)) return; // held already
+  if (window.S88App.testSound.draft && QW.includes(k) && !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey) {
+    if (!e.repeat) C.exec('design.signal',{n:60+U.oct*12+QW.indexOf(k)});
+    e.preventDefault(); return;
+  }
   if (C.key(e)) e.preventDefault();
 });
 // text pasted into the field being typed in (a lyric pasted into LYRIC; the typing textarea's own paste comes first)
@@ -716,7 +735,34 @@ window.addEventListener('visibilitychange', () => {
 window.addEventListener('resize', () => G.resize());
 
 // ======================================================================= starting up
-const fromHash = () => { const m = /^#([a-z]+)(\d+)?$/i.exec((typeof location !== 'undefined' && location.hash) || ''); if (!m) return; const key = m[1].toLowerCase(); if (V.page(key)) V.go(key); if (m[2] && M.song) U.track = Host.clamp(+m[2] - 1, 0, M.song.tracks.length - 1); };
+// Public factory identities only. Never put custom titles, patches or drafts in a link.
+const factorySlug = (/** @type {string} */ name) => name.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+const fromHash = () => {
+  const hash=location.hash;
+  const link=/^#design\/effects\/([a-z0-9-]+)$/.exec(hash);
+  if (link) {
+    const bank=window.S88App.DESIGN_MACHINE;
+    const i=bank.findIndex(m=>m.ported && factorySlug(m.name)===link[1]);
+    if (i<0 || !M.song) return;
+    V.go('design');
+    const existing=M.song.micro?.findIndex(p=>p.ported===bank[i].name) ?? -1;
+    if (existing>=0) C.exec('design.prog',{value:existing});
+    else C.exec('design.open',{tool:2,value:i});
+    return;
+  }
+  const m=/^#([a-z]+)(\d+)?$/i.exec(hash);
+  if (!m) return;
+  const key=m[1].toLowerCase();
+  if (V.page(key)) V.go(key);
+  if (m[2] && M.song) U.track=Host.clamp(+m[2]-1,0,M.song.tracks.length-1);
+};
+function designLink() {
+  if (typeof location==='undefined' || typeof history==='undefined') return;
+  const name=window.S88App.designProg(M.song)?.ported;
+  const factory=name && window.S88App.DESIGN_MACHINE.some(m=>m.ported && m.name===name);
+  const hash=factory?'#design/effects/'+factorySlug(name):'#design';
+  if (location.hash!==hash) try {history.replaceState(history.state,'',hash);} catch { /* embedded host */ }
+}
  // the engine and the library: if they take longer, the screen starts without them and says so
 V.ready = (async () => {
   // the engine and the library: if they fail, or time out, the screen still starts and says why

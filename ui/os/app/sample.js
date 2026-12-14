@@ -48,6 +48,32 @@ L.preview = (i, note) => {
 };
 // a sound made on the screen (THE BLOCKS' HEAR, 4): its channels at its rate, played as the preview is (it stops the one
 // before; the native machine's context has none)
+// Schedule short blocks on the audio clock. Keep DSP state between blocks
+// and bound both latency and work after a suspended tab resumes.
+L.streamTest=(next,rate)=>{
+  try {
+    const ctx=/** @type {AudioContext} */ (window.S88Web?.context?.() || L.previewCtx ||
+      (L.previewCtx=new (window.AudioContext || window.webkitAudioContext)()));
+    if (ctx.state!=='running') void ctx.resume();
+    let at=ctx.currentTime;
+    function pump() {
+      const now=ctx.currentTime;
+      at=Math.max(at,now);
+      while (at<now+.048) {
+        const channels=next(1024);
+        if (!channels) return;
+        const buf=ctx.createBuffer(2,1024,rate);
+        channels.forEach((channel,i)=>buf.getChannelData(i).set(channel));
+        const src=ctx.createBufferSource();
+        src.buffer=buf; src.connect(ctx.destination); src.start(at);
+        at+=buf.duration;
+      }
+      setTimeout(pump,16);
+    }
+    pump();
+    return true;
+  } catch { return false; }
+};
 L.playBuffer = (chs, rate) => {
   L.calls.push(['playBuffer', chs.length, chs[0] ? chs[0].length : 0, rate]);
   try { if (voice) { voice.stop(); voice = null; } } catch (e) { voice = null; }

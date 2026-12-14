@@ -2086,6 +2086,40 @@ end`);
       assert.strictEqual(slot().p[15],90);
     } finally { Doc.load(start); H.frames(1); }
   };
+  T['design: Stiff String keyboard and test loop bypass the selected drum track'] = async () => {
+    const start=V.clone(M.song), saved={...U.design}, stream=L.streamTest;
+    let next;
+    try {
+      L.streamTest=(read,rate)=>{assert.equal(rate,32000); next=read; return true;};
+      await C.exec('song.init',{},{confirmed:true});
+      H.page('design');
+      C.exec('design.open',{tool:2,value:A.DESIGN_MACHINE.findIndex(m=>m.name==='STIFF STRING')});
+      H.frames(2);
+      const before=json(M.song), surface=A.testSound;
+      const play=n=>{
+        H.clickId('k'+n); H.frames(1);
+        const buf=next(1024)[0];
+        assert(buf.some(x=>x!==0) && buf.every(Number.isFinite));
+        return buf;
+      };
+      assert.notDeepStrictEqual(play(48),play(72));
+      assert.strictEqual(json(M.song),before);
+      H.clickId('kb.loop'); H.frames(1);
+      for (let i=0;i<17;i++) next(1024);
+      assert(surface.loop && surface.plot.spectrum.hz>480);
+      H.clickId('kb.sweep'); H.frames(1);
+      assert(surface.sweep && next(1024));
+      H.clickId('dz.test.dry'); H.frames(1); assert(surface.dry);
+      H.clickId('dz.test.wet'); H.frames(1); assert(!surface.dry);
+      H.hit('sp.design.2').set(70); H.frames(2);
+      assert(next(1024) && surface.loop);
+      H.clickId('dz.fold'); H.frames(1); assert(!H.hit('dz.code.bgw'));
+      lints('folded microcode');
+      H.clickId('dz.fold'); H.frames(1); assert(H.hit('dz.code.bgw'));
+      H.page('mix'); H.frames(2);
+      assert(!next(1024) && !surface.loop);
+    } finally {A.testSound.stop();L.streamTest=stream;Doc.load(start);Object.assign(U.design,saved);H.frames(1);}
+  };
   T['design: ZDF Ladder knobs audition and edit only the design draft until Apply'] = async () => {
     const song=V.clone(M.song), saved={...U.spl}, design={...U.design}, play=L.playBuffer, heard=[];
     try {

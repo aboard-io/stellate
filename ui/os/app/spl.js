@@ -162,6 +162,77 @@ A.designPreview=(p,src)=>{
   return bench;
 };
 const testRate=32000;
+let session=0;
+const test=/** @type {S88AppApi['testSound']} */ (A.testSound={
+  draft:null,loop:false,sweep:false,dry:false,key:null,
+  stop(){session++; test.plot=undefined; test.loop=test.sweep=test.dry=false; test.key=null;}
+});
+// One private DSP per audition. Only the control values change during a drag.
+// Play a pitched exciter or retune the string's declared MIDI control.
+function startTest() {
+  const first=test.draft;
+  if (!first) return;
+  test.plot=undefined;
+  const id=++session;
+  const dsp=window.S88Micro.machine(first.read.prog,testRate);
+  if (!dsp.ok) { test.stop(); return; }
+  const pitch=first.read.face.controls.findIndex(c=>c.unit==='MIDI');
+  let phase=0, pos=0, elapsed=0, step=0, peak=1, read=first.read;
+  const partials=first.read.face.partialKnob!=null ? new Float32Array(16384) : null;
+  const ok=window.S88L.streamTest(size=>{
+    const d=test.draft;
+    if (id!==session) return null;
+    // Recompiling a knob default leaves the running program intact.
+    if (d && d.read!==read && JSON.stringify(read.prog.code)===JSON.stringify(d.read.prog.code)) read=d.read;
+    if (!d || d.design!==first.design || d.read!==read ||
+        U.page!=='design' || U.lo?.on || (typeof document!=='undefined' && document.hidden) ||
+        (!test.loop && elapsed>=first.dry.length)) {test.stop();return null;}
+    const input=new Float32Array(size), values=d.values.slice();
+    const key=test.key;
+    const freq=key==null?125:440*2**((key-69)/12);
+    const note=key??d.note??-1;
+    const span=Math.round(d.samplesPerBeat*2);
+    const hit=d.hit && !test.sweep;
+    const target=pitch<0?null:d.read.face.controls[pitch];
+    if (target && key!=null) {
+      const n=P.knobValue(target,Host.clamp(key,target.low,target.high)+'MIDI').value;
+      if (n!=null) values[pitch]=n;
+    }
+    for (let i=0;i<size;i++) {
+      const hz=test.sweep?40*2**(8*(1-Math.abs(2*pos/(4*span)-1))):freq;
+      const tone=2*phase-1;
+      const age=test.loop?pos%span:elapsed+i;
+      input[i]=!hit?tone:key!=null && !target?tone*Math.exp(-age/660):d.dry[age]||0;
+      phase=(phase+hz/testRate)%1;
+      pos=(pos+1)%(4*span);
+    }
+    dsp.setTrack(note,true);
+    const gate=(note!==-1 || d.note==null) && elapsed%span<span*(d.hold??100)/100;
+    dsp.note(+gate,(d.velocity??100)/127);
+    if (d.side) dsp.setSide(Float32Array.from(input,(_,i)=>d.side?.[(elapsed+i)%d.side.length]||0));
+    const inc=d.bpm/(15*testRate);
+    const {L,R}=dsp.run(input,input,values,d.bpm,4*((d.read.face.startBeat??1)-1)+step,inc);
+    step+=inc*size;
+    if (d.read.face.wave && d.scopeSamples<=size) {
+      test.plot={dry:input,wet:[L.slice(),R.slice()],peak};
+    } else if (partials) {
+      const offset=elapsed%partials.length;
+      partials.set(L,offset);
+      if (offset+size===partials.length)
+        test.plot={spectrum:partialSpectrum({...d,values,wet:[partials]})};
+    }
+    const out=test.dry?[input,input.slice()]:[L,R];
+    for (let i=0;i<size;i++) {
+      peak=Math.max(1,peak*.99995,Math.abs(out[0][i]),Math.abs(out[1][i]));
+      if (!Number.isFinite(peak)) {test.stop();return null;}
+      const gain=.22/peak*Math.min(1,(elapsed+i)/128,test.loop?1:Math.max(0,first.dry.length-elapsed-i)/256);
+      out[0][i]*=gain;out[1][i]*=gain;
+    }
+    elapsed+=size;
+    return out;
+  },testRate);
+  if (!ok) {test.stop();Host.say('Audio preview unavailable.');}
+}
 Doc.listeners.push((why,ops)=>{
   if (why==='load' || ops.some(op=>!op.path.length)) bench=null;
   if (!effect) return;
@@ -268,6 +339,10 @@ function previewEffect(a,design,src=U.spl.src) {
   if (a.source!=null) { if (prior) prior.source=a.source; return; }
   if (a.dry!=null || a.band!=null) {
     if (!prior) return;
+    if (prior===test.draft) {
+      if (test.loop && a.dry!=null) {test.dry=a.dry;return;}
+      test.stop();
+    }
     let signal=a.dry ? [prior.dry,prior.dry] : prior.wet;
     let gain=0.28/Math.max(1,a.dry?1:prior.peak||0);
     if (a.band!=null) {
@@ -300,8 +375,10 @@ function previewEffect(a,design,src=U.spl.src) {
   const values=(edit && prior && prior.src===src ? prior.values : read.prog.defaults || []).slice();
   if (a.k!=null) {
     if (!Number.isInteger(a.k) || !read.face.controls[a.k] || !Number.isInteger(a.value) || a.value<0 || a.value>100) return;
+    if (prior===test.draft && read.face.controls[a.k].unit==='MIDI') test.key=null;
     values[a.k]=a.value;
   }
+  if (prior===test.draft && a.hit!=null) test.sweep=false;
   const hit=a.hit ?? (edit ? prior?.hit : read.face.signal==='hit');
   const bpm=M.song.bpm || 120;
   const connected=a.side ?? (!edit || !!prior?.side);
@@ -1692,6 +1769,29 @@ async function runPicture(/** @type {string} */ src) {
   return r;
 }
 C.defs('global', [
+  { id:'design.signal',args:{n:'int?',sweep:'bool?'},label:'LOOP',icon:'loop',
+    tip:'Repeat the test sound through the chip. Play a key to change its pitch.',
+    when:()=>!!test.draft,whyNot:'Open a test signal',gen:()=>({}),
+    run:(c,a)=>{
+      if (A.aud.on) A.auditionStop(false);
+      if (a.n!=null) {
+        test.key=Host.clamp(a.n,0,127); test.sweep=false;
+      } else if (a.sweep!=null) {
+        test.sweep=a.sweep; test.loop=true; test.key=null;
+      } else if (test.loop) {test.stop();return;}
+      else test.loop=true;
+      startTest();
+    } },
+  { id:'design.listen',args:{},label:'TEST',icon:'speaker',
+    tip:'Switch between the live insert and a separate SPL test signal.',
+    when:c=>!!A.designProg(c.s)?.spl,whyNot:'Open an SPL design',gen:()=>({}),
+    run:c=>{
+      const p=A.designProg(c.s);
+      if (p) U.design.test=U.design.test===p?undefined:p;
+    } },
+  { id:'design.code',args:{},label:'MICROCODE',noIcon:'a view',
+    tip:'Show or hide the instructions compiled from SPL.',gen:()=>({}),
+    run:()=>{U.design.foldCode=!U.design.foldCode;} },
   { id:'design.preview',args:{k:'int?',value:'int?',hit:'bool?',side:'bool?',note:'int?',hold:'int?',velocity:'int?',dry:'bool?',band:'int?'},
     label:'TEST EFFECT',icon:'speaker',tip:'Try this effect before applying it. Knobs edit the SPL draft.',
     when:c=>!!bench && A.designProg(c.s)===bench.design,whyNot:'Open an SPL effect in Design',gen:()=>({}),

@@ -76,20 +76,27 @@ function draw(r) {
   const effect = p && A.designTool() === 'MUSIC EFFECT';
   const targets = effect ? A.effectTargets() : null, active = targets?.active;
   const routed = active && (active.where.g != null || active.where.pad != null || M.song.tracks[U.track]?.mode === 4);
-  const standalone=effect && p.spl && !p.graph && !active;
+  const testable=effect && p.spl && !p.graph;
+  const standalone=testable && (!active || U.design.test===p);
   const preview = !standalone && ((voice != null && !besideRack) || effect && (p.spl || U.design.view === 2) && (routed || M.song.tracks[U.track]?.mode !== 4));
   const height = c.h - 6;
   draft = null;
   trace = null;
+  effectSource = '';
   patch(p, mx, c.y, mw, height - (preview ? 100 : 0));
   if (besideRack) instrumentPreview(c.x + 6, c.y + height - 117, LEFT - 10, voice);
   else if (preview && routed) routedPreview(active,mx,c.y+height-94,mw);
   else if (preview) instrumentPreview(mx, c.y + height - 94, mw, voice, active);
   const sx = mx + mw + 6, sw = RIGHT - 6, dy = targets?.list.length ? 24 : 0;
-  if (targets && dy) targetPicker(targets.list,active,sx,c.y,sw);
-  if (p && (standalone || (effect && p.spl && draft?.trace)) && trace) {
-    const d=A.designPreview(p,trace.source.join('\n'));
-    if (d) return designEffect(d,trace.prog,!!draft,sx,c.y+dy,sw,height-dy);
+  if (targets && dy) {
+    const toggle=testable && active;
+    targetPicker(targets.list,active,sx,c.y,sw-(toggle?66:0));
+    if (toggle) K.button('dz.listen',sx+sw-62,c.y,62,18,{cmd:'design.listen',label:standalone?'LIVE':'TEST',icon:null,primary:true});
+  }
+  // Only line links require matching instructions from a saved program.
+  if (p && effectSource && standalone) {
+    const d=A.designPreview(p,effectSource);
+    if (d) return designEffect(d,trace?.prog || d.read.prog,!!draft,sx,c.y+dy,sw,height-dy);
   }
   if (p && draft) draftSide(p, draft, sx, c.y + dy, sw, height - dy, active);
   else side(p, sx, c.y + dy, sw, height - dy, active);
@@ -547,6 +554,8 @@ const envelopes=new WeakMap();
 /** @param {EffectDraft} d */
 const previewCommand=d=>d.design?'design.preview':'spl.effect';
 V.effectScope=(d,x,y,w,h)=>{
+  const live=A.testSound.draft===d && A.testSound.plot;
+  if (live) d={...d,...live};
   if (d.read.face.bands) {
     G.fill(x,y,w,h,'well');
     if (!d.wet || !d.bandMeter?.[0].length) {
@@ -687,7 +696,7 @@ V.effectSettings=d=>{
   }));
 };
 V.effectButton=(d,dry)=>({cmd:previewCommand(d),args:{dry},label:dry?'DRY':'EFFECT',icon:'speaker',
-  disabled:!dry && !d.wet,tip:dry?'Hear the test sound alone':'Hear the same sound through this effect'});
+  on:A.testSound.loop && A.testSound.draft===d && dry===A.testSound.dry,disabled:!dry && !d.wet && !A.testSound.loop,tip:dry?'Hear the test sound alone':'Hear the same sound through this effect'});
 V.effectTip=d=>{
   if (d.hold!=null && M.song.tracks[U.track]?.mode===3)
     return 'Drum hits leave the gate closed. Choose a track with held notes to hear the gate open.';
@@ -742,31 +751,38 @@ function audioControls(kind,d,r,rows) {
 /** @param {EffectDraft} d @param {MicroProg} p @param {boolean} edited
   * @param {number} x @param {number} y @param {number} w @param {number} h */
 function designEffect(d,p,edited,x,y,w,h) {
+  A.testSound.draft=d;
   const inputs=V.testInputs(d);
   const rows=V.effectSettings(d).flatMap(o=>o.heading?[o.heading,o]:[o]);
   const count=Math.max(1,Math.min(rows.length,Math.floor((h-286)/22)-inputs.length));
-  const height=174+22*(count+inputs.length);
+  const height=h-(U.design.foldCode?28:116);
+  const scope=80+Math.max(0,height-174-22*(count+inputs.length));
   const r=K.panel(x,y,w,height,edited?'KNOBS   /   DRAFT':'KNOBS',{icon:'pMix'});
   let top=audioControls('design',d,{x:r.x,y:r.y,w:r.w,h:count*22},rows);
   for (const row of inputs) {
     K.slider('dz.test.'+row.key,r.x,top,r.w,20,{...row,lw:68,vw:40});
     top+=22;
   }
-  V.effectScope(d,r.x,top+2,r.w,80);
-  top+=86;
+  V.effectScope(d,r.x,top+2,r.w,scope);
+  top+=scope+6;
   const dual=d.side!==undefined;
   const buttons=K.cols(r.x,r.w,dual?['*','*','*','*']:['*','*','*'],3);
   const opts=[V.signalButton(d),...(dual?[V.sideButton(d)]:[]),V.effectButton(d,true),V.effectButton(d,false)];
   const ids=dual?['signal','side','dry','wet']:['signal','dry','wet'];
   opts.forEach((o,i)=>K.button('dz.test.'+ids[i],buttons[i][0],top,buttons[i][1],22,
     {...o,icon:dual?null:o.icon,font:'small',primary:i===opts.length-1}));
-  const help=d.error || (edited?'Apply saves the defaults. Revert restores the design.':V.effectTip(d));
+  const help=d.error || (A.testSound.loop?'Playing '+(A.testSound.sweep?'a frequency sweep':A.testSound.key!=null?M.noteName(A.testSound.key):d.hit?'repeated hits':'a buzz')+'. Turn a knob or play the keys below.':edited?'Apply saves the defaults. Revert restores the design.':'Play the keys below. Loop repeats the sound. Sweep tests low to high.');
   G.wrap(help,r.w,'small').slice(0,3).forEach((line,i)=>G.text(r.x,top+32+i*10,line,d.error?'rec':'ink','small'));
-  readPanel('dz.code',(edited?'DRAFT MICROCODE':'MICROCODE')+'  '+p.cost+' CYCLES','mMEMORY',p,
-    x,y+height+6,w,h-height-6,'ink');
+  const cy=y+height+6;
+  if (!U.design.foldCode) readPanel('dz.code',edited?'DRAFT MICROCODE':'MICROCODE','mMEMORY',p,
+    x,cy,w,h-height-6,'ink');
+  K.panels.push({stop:true,at:K.hits.length});
+  K.button('dz.fold',U.design.foldCode?x:x+w-54,cy+2,U.design.foldCode?w:50,16,
+    {cmd:'design.code',label:U.design.foldCode?'MICROCODE  '+p.cost+' CYCLES':'HIDE',icon:null,font:'small'});
 }
 /** @param {Rect} r @param {EffectDraft|null} d */
 function effectPanel(r,d) {
+  A.testSound.draft=d;
   const x=r.x+4,w=r.w-8, bottom=r.y+r.h;
   let y=r.y+4;
   K.button('sp.effect',d?x+w-26:x,y,d?26:w,22,{cmd:'spl.effect',icon:d?'studyAgain':'pMix',
@@ -1302,6 +1318,7 @@ const shownText = { key: '', src: '' };
 /** @typedef {ReturnType<S88AppApi['designDraft']>} DraftFace */
 /** @type {DraftFace | null} */ let draft = null;
 /** @type {{prog:MicroProg, lines:number[], source:string[], active:number, jump:(line:number)=>void} | null} */ let trace = null;
+let effectSource = '';
 const follow = { line:0, scroll:{v:0}, /** @type {MicroProg | null} */ program:null };
 /** @type {{src:string, code:string, lines:number[]}} */
 const savedTrace = {src:'',code:'',lines:[]};
@@ -1358,7 +1375,8 @@ function asSpl(p, x, y, w, h) {
   const { field, face } = V.designField(p,shownText.src);
   draft = face;
   const cur = field.src, edited = cur !== shownText.src;
-  if (p.spl && p.tool === 'MUSIC EFFECT') {
+  if (p.spl && A.designTool() === 'MUSIC EFFECT') {
+    effectSource = cur;
     let map = face?.trace;
     if (!edited) {
       if (savedTrace.src !== cur) {

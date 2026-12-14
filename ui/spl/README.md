@@ -434,6 +434,10 @@ These inputs describe the whole track. If two notes overlap and you release the 
 
 ## Try an effect before using it
 
+In Design, **Loop** beside the piano repeats the test signal. **Sweep** moves a buzz from 40 Hz to 10 kHz and back. Play a piano key to hold a pitch, or to strike a string at that pitch. Compare **Dry** and **Effect** while turning a knob. Escape stops the loop. On a live insert, choose **Test** first and **Live** to return. **Hide** folds the microcode table.
+
+Copy the address to share a factory effect, for example [Stiff String](https://3.stellate.app/?boot=off#design/effects/stiff-string). The link opens a copy in Design if the song has none. It carries no edits or song data. The browser tab title shows the build.
+
 Open **ZDF Ladder** in **Design → Music Effect → Factory**. Compare **Dry** and **Effect**. Drag **Cutoff** left and watch the sharp corners round off in the lower trace. Switch **Buzz** to **Hit** and raise **Resonance** to hear the filter ring. The knobs update the SPL defaults in your draft. **Apply** keeps them and **Revert** restores the saved design. Once the effect is in the mix, its live knobs control the selected insert.
 
 ## Follow an effect into the DSP

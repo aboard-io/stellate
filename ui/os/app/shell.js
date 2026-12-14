@@ -233,13 +233,14 @@ A.auditionLoop = (/** @type {boolean} */ on) => {
 /** every audition stopped: the loop, a pattern being heard, AUDITION's held note; with the transport stopped, every
  * voice let go and the tracks' designs quieted (the engine's AllOff: THE STUDIOS' oscillators run with no note) */
 A.auditionStop = (hush = true) => {
+  A.testSound?.stop();
   const was = AUD.on; A.auditionLoop(false); A.hearStop();
   const h = U.drv && U.drv.held; if (h) { U.drv.held = null; try { M.noteOff(h.t, h.n); } catch (e) { /* no engine */ } }
   if (hush && !playingNow() && M.allOff) M.allOff();
   return was;
 };
 /** anything auditioning now */
-A.auditioning = () => AUD.on || hearing.length > 0 || !!(U.drv && U.drv.held);
+A.auditioning = () => !!A.testSound?.loop || AUD.on || hearing.length > 0 || !!(U.drv && U.drv.held);
 // leaving the page stops it; leaving THE STUDIOS (DESIGN, LO-RES's STUDIOS card) with the transport stopped quiets the
 // tools left playing there. Called each frame by the screen
 let lastWhere = '';

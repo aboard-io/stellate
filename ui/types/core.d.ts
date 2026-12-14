@@ -216,6 +216,7 @@ interface S88LibApi {
   // set by ui/os/app/sample.js
   preview(i: number, note: number): boolean;
   /** a sound made on the screen, played as the preview is (THE BLOCKS' HEAR) */
+  streamTest(next:(size:number)=>Float32Array[]|null,rate:number):boolean;
   playBuffer(chs: Float32Array[], rate: number): boolean;
   previewCtx?: BaseAudioContext;
 }
@@ -289,7 +290,7 @@ interface UiState {
     members: number[]; length: string; lyric: string;
   };
   files: { tab: number; kind: string; cat: string; q: string; feel: string; sel: number; songs: SongEntry[] | null; loading: boolean };
-  design: { tool: number; prog: number; sel: string; wire: { from: string; out: number } | null; view: number;
+  design: { test?: MicroProg; foldCode?: boolean; tool: number; prog: number; sel: string; wire: { from: string; out: number } | null; view: number;
     /** the SPL view's: the text as typed (null: the design's own), what APPLY last said and its line */
     text: string | null; terr: string; tline: number;
     /** GENRE DESIGN's: the genre being designed, changed since saved, the search, the genre it was opened from */

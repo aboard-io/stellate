@@ -205,6 +205,23 @@ canvas,.bezel{-webkit-user-select:none;user-select:none;-webkit-touch-callout:no
     for (let i = 0; i < OS.length; ++i) { await (OPTIONAL.has(OS[i]) ? optional : load)(OS[i]); B.set('os', { detail: (i + 1) + ' OF ' + OS.length + ' FILES' }); }
     B.done('os', OS.length + ' FILES');
     await window.S88V.ready;
+    const build=document.documentElement.dataset.build;
+    if (build && build!=='dev') {
+      const title=document.title+' · '+build.slice(0,8);
+      document.title=title;
+      const workers=navigator.serviceWorker;
+      if (!inPlugin && workers && window.top===window) {
+        const identify=()=>workers.controller?.postMessage('stellate.build');
+        workers.addEventListener('message',e=>{
+          if (e.source!==workers.controller || e.data?.type!=='stellate.build') return;
+          const newer=e.data.version!==build;
+          document.title=title+(newer?' · Update ready':'');
+          if (newer) window.S88V.say('Update ready. Save your work before reloading.');
+        });
+        workers.addEventListener('controllerchange',identify);
+        identify();
+      }
+    }
     if (location.search==='?fromStudio') {
       const place=JSON.parse(sessionStorage.getItem('stellate.handoff'));
       if (place) {
