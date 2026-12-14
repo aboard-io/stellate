@@ -173,7 +173,7 @@ function testSignal(hit, length, offset=0) {
  * @param {boolean} connected @param {EffectDraft|null} prior */
 function testBuffers(read,bpm,hit,connected,prior) {
   const samplesPerBeat=60*testRate/bpm;
-  const clock=read.prog.code?.some(c=>c[0]==='BCLOCK');
+  const clock=read.prog.code?.some(c=>c[0]==='BCLOCK') || /\bsyncPhase\s*\(/.test(read.prog.spl||'');
   const length=clock ? Math.round(4*samplesPerBeat) : testRate*(hit?2.5:1.5);
   const dry=prior && prior.hit===hit && prior.dry.length===length ? prior.dry : testSignal(hit,length);
   const side=!window.S88Micro.readsSide(read.prog) ? undefined : !connected ? null :

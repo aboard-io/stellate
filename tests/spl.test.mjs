@@ -336,7 +336,7 @@ end`);
       return channel.every((v,i)=>v===Math.fround(expected[i]) && v===Math.fround(wasm[k][i]));
     }),name+' preserves the old state through both outputs and across the chunk boundary');
   }
-  for (const f of ['lowpass', 'folder', 'echo', 'tremolo', 'string', 'smoother', 'line-enhancer', 'plucked-string', 'diffuser', 'stiff-string', 'look-comp', 'fuzz-2x', 'folder-2x', 'zdf-filter', 'zdf-ladder', 'ota-filter', 'diode-wdf', 'drive', 'exciter', 'compressor', 'noise-gate', 'de-esser', 'autopan', 'filter', 'wah', 'crusher', 'ring-mod', 'lo-fi']) {
+  for (const f of ['lowpass', 'folder', 'echo', 'tremolo', 'string', 'smoother', 'line-enhancer', 'plucked-string', 'diffuser', 'stiff-string', 'look-comp', 'fuzz-2x', 'folder-2x', 'zdf-filter', 'zdf-ladder', 'ota-filter', 'diode-wdf', 'drive', 'exciter', 'compressor', 'noise-gate', 'de-esser', 'autopan', 'filter', 'wah', 'crusher', 'ring-mod', 'lo-fi', 'trance-gate', 'chopper', 'amp-tremolo']) {
     const src = readFileSync(join(root, 'ui/spl/effects', f + '.spl'), 'utf8'), r = E.from(src), p = r.prog, v = MC.verify(p);
     let worst = 0, refOk = true, eng1 = true;
     for (const knobs of [p.defaults, p.defaults.map((_, i) => (i * 37 + 13) % 101), p.defaults.map(() => 0), p.defaults.map(() => 100)]) {
@@ -347,7 +347,7 @@ end`);
       const e = call('microRun', p, inL, inR, knobs, sr, null,null,null,null,null,null,null,null,[120,0,8/sr]);
       if (!(e && o.L.every((x, i) => x === Math.fround(e[0][i])) && o.R.every((x, i) => x === Math.fround(e[1][i])))) eng1 = false;
     }
-    check(v.ok && p.mc === 4 && p.code.some(c => c[0] === 'SAMPLE')===(!['tremolo','look-comp','fuzz-2x','folder-2x','drive','exciter','compressor','noise-gate','de-esser','autopan','filter','wah','crusher','ring-mod','lo-fi'].includes(f)) && refOk && worst < 1e-6 && eng1 && /^effect/m.test(p.spl) && p.spl.includes('#'),
+    check(v.ok && p.mc === 4 && p.code.some(c => c[0] === 'SAMPLE')===(!['tremolo','look-comp','fuzz-2x','folder-2x','drive','exciter','compressor','noise-gate','de-esser','autopan','filter','wah','crusher','ring-mod','lo-fi','trance-gate','chopper','amp-tremolo'].includes(f)) && refOk && worst < 1e-6 && eng1 && /^effect/m.test(p.spl) && p.spl.includes('#'),
       f.toUpperCase() + ': compiles (' + p.code.length + ' steps, ' + v.cost + ' cycles), the program matches the block run as SPL at four settings (worst ' + worst.toExponential(1) + '), the engine plays it to the bit, the block kept with its comments');
   }
   // More temporary results than physical registers. The coefficient must
@@ -593,11 +593,35 @@ end`);
     check(js.L.some(v=>v!==0) && js.L.every((v,i)=>v===js.R[i] && v===Math.fround(engine[0][i])),
       'equal noise seeds reproduce the same stream on two independent generators');
   }
-  for (const body of ['let x = phaseHz(left)','let x = phaseStep()','let x = noise(-1)','let x = noise(4294967296)',
+  for (const body of ['let x = phaseHz(left)','let x = phaseStep()', 'let x = syncPhase(0.01, 1)', 'let x = syncPhase(1)',
+      'left = stepMask("", left)', 'left = stepMask("x-x", left)', 'left = stepMask("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", left)','let x = noise(-1)','let x = noise(4294967296)',
       'let x = noise(1.5)','let x = lag(left, 2)','let x = sampleHold(left)','left = sampleHold(left, right)']) {
     let failure;
     try { E.from('effect BAD\n'+body+'\nend'); } catch (e) { failure=e; }
     check(failure?.line===2,'clock, hold and noise diagnostic for '+body);
+  }
+  {
+    const input=Array.from({length:137},(_,i)=>i);
+    for (const [label,body] of [
+      ['step masks wrap through bit 31','left = stepMask("x..", left)\nright = stepMask("...............................x", right)'],
+      ['two lanes share one random stream','let a = noiseBlock(77)\nlet b = noiseBlock(77)\nleft = a\nright = b'],
+      ['sync follows a seek and a free ramp','let a = syncPhase(0.5, 0)\nlet b = syncPhase(0, 125)\nleft = a\nright = b'],
+      ['short taps read the block snapshot','line buf = 0.01\nlet a = blockTap(buf, 1.5)\nwrite(buf, left)\nleft = a\nright = a']
+    ]) {
+      const r=E.from('effect TEST\n'+body+'\nend'), bpm=93, pos=3.125, inc=bpm/(15*sr);
+      const ref=await S.run(E.reference(r,input,input,{sr,bpm,pos}),quiet);
+      const js=MC.machine(r.prog,sr).run(input,input,[],bpm,pos,inc);
+      const wasm=call('microRun',r.prog,input,input,[],sr,null,null,null,null,null,null,null,1,[bpm,pos,inc]);
+      check(ref.ok && [js.L,js.R].every((ch,k)=>{
+        const expected=JSON.parse(ref.out[k]);
+        return ch.every((v,i)=>v===Math.fround(wasm[k][i]) && Math.abs(v-expected[i])<1e-6);
+      }),label+' across two blocks and a short tail '+(ref.error||''));
+    }
+    for (const body of ['write(buf, left)\nleft = blockTap(buf, 1)','left = tapSamples(buf, 1)\nright = blockTap(buf, 1)']) {
+      let failure;
+      try { E.from('effect BAD\nline buf = 0.01\n'+body+'\nend'); } catch (e) { failure=e; }
+      check(failure?.line===4 && /blockTap/.test(failure.message),'snapshot diagnostic for '+body);
+    }
   }
   const timing=E.from('effect CLOCK\nleft = readCycle(1) + blockPhase(1)\nright = tickHz(80)\ndef readCycle(n)\nreturn beatCycle(n)\nend\nend');
   const sim=await S.run(E.reference(timing,l,rr,{sr,bpm:120,pos:3.96}),quiet);

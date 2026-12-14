@@ -571,9 +571,11 @@ window.S88App.splFiles = {
     "velocity"
   ],
   "effects": [
+    "amp-tremolo",
     "autopan",
     "band-shuffle",
     "chaos-vocoder",
+    "chopper",
     "compressor",
     "crusher",
     "de-esser",
@@ -599,6 +601,7 @@ window.S88App.splFiles = {
     "smoother",
     "stiff-string",
     "string",
+    "trance-gate",
     "tremolo",
     "wah",
     "zdf-filter",
@@ -950,6 +953,12 @@ window.S88App.splMetadata = {
     "icon": "vidAdjust",
     "about": "Start with this clip's settings. Try a change, then compare with Before."
   },
+  "effects/amp-tremolo": {
+    "title": "Amp Tremolo",
+    "insert": "TREMOLO",
+    "icon": "fx:TREMOLO",
+    "about": "Turn up Depth. Switch from Amp to Harmonic to hear the bass and treble take turns. Vibrato bends the pitch."
+  },
   "effects/autopan": {
     "title": "Autopan",
     "insert": "AUTOPAN",
@@ -967,6 +976,12 @@ window.S88App.splMetadata = {
     "factory": "1",
     "icon": "fx:VOCODER",
     "about": "Set Every to two beats. Raise Chaos and listen in stereo. The bands scatter, then meet in the centre every other beat."
+  },
+  "effects/chopper": {
+    "title": "Chopper",
+    "insert": "CHOPPER",
+    "icon": "fx:CHOPPER",
+    "about": "Raise Chance to repeat earlier slices. Set Reverse to zero before trying Pitch down. Listen for a slower, lower copy."
   },
   "effects/compressor": {
     "title": "Compressor",
@@ -1111,6 +1126,12 @@ window.S88App.splMetadata = {
     "title": "Second string",
     "icon": "oPLUCK",
     "about": "Move Test note to hear the string retune. Turn Follow off to use the fixed pitch."
+  },
+  "effects/trance-gate": {
+    "title": "Trance Gate",
+    "insert": "TRANCE GATE",
+    "icon": "fx:TRANCE GATE",
+    "about": "Turn Depth up and listen to the gaps. Raise Swing to delay every other opening. In Source, replace an x with a dot to skip that step."
   },
   "effects/tremolo": {
     "title": "Tremolo",

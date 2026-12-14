@@ -1,0 +1,67 @@
+# @title Amp Tremolo
+# @insert TREMOLO
+# @icon fx:TREMOLO
+# @about Turn up Depth. Switch from Amp to Harmonic to hear the bass and treble take turns. Vibrato bends the pitch.
+effect TREMOLO
+  about "Pulse the volume, rock between lows and highs or bend the pitch."
+  knob MODE = 0
+  knob RATE = 45
+  knob DEPTH = 50
+  knob SYNC = 0
+  faceplate "Tremolo"
+  meter level
+  signal buzz
+  control MODE "Mode" choice 0 2 "" "Choose what moves with the wave."
+  mark MODE 0 "Amp"
+  mark MODE 50 "Harmonic"
+  mark MODE 100 "Vibrato"
+  control RATE "Rate" exp 0.5 12 "Hz" "Set the speed when Sync is free."
+  control DEPTH "Depth" linear 0 100 "%" "Set the size of the swing."
+  control SYNC "Sync" choice 0 8 "" "Choose how many beats one cycle takes."
+  mark SYNC 0 "Free"
+  mark SYNC 13 "16 beats"
+  mark SYNC 25 "8 beats"
+  mark SYNC 38 "4 beats"
+  mark SYNC 50 "2 beats"
+  mark SYNC 63 "1 beat"
+  mark SYNC 75 "1/2 beat"
+  mark SYNC 88 "1/4 beat"
+  mark SYNC 100 "1/8 beat"
+  line tapeL = 0.02
+  line tapeR = 0.02
+
+  let span = 0
+  let rate = scaled(RATE)
+  if scaled(SYNC) > 0
+    span = exp2(5 - scaled(SYNC))
+    rate = bpm / (60 * span)
+  end
+  let phase = syncPhase(span, scaled(RATE))
+  let wave = sinTurns(phase)
+  # Round the pulse and move the treble in the opposite direction.
+  let pulse = saturate(wave * 1.8) * 1.0561825616145182
+  let gain = 1 + (pulse + 1) * (DEPTH * -0.5)
+  let treble = 1 + (1 - pulse) * (DEPTH * -0.5)
+  let loL = lag(left, 0.08755711359889162)
+  let loR = lag(right, 0.08755711359889162)
+  let outL = left * gain
+  let outR = right * gain
+  if scaled(MODE) == 1
+    outL = loL * gain + (left - loL) * treble
+    outR = loR * gain + (right - loR) * treble
+  end
+
+  # Sweep the delay for up to 40 cents of vibrato.
+  let depthSamples = min((exp2(DEPTH * (40 / 1200)) - 1) * sr / (max(rate, 0.3) * 6.283185307179586), sr * 0.006) * 0.5
+  let distance = (wave + 1) * depthSamples + (sr * 0.0015 - 1)
+  let vL = blockTap(tapeL, distance)
+  let vR = blockTap(tapeR, distance)
+  write(tapeL, left)
+  write(tapeR, right)
+  if scaled(MODE) == 2
+    outL = vL
+    outR = vR
+  end
+  left = outL
+  right = outR
+end

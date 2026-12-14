@@ -2,170 +2,17 @@
 // as its C++ does (held to it by tests/s88micro.cpp: its level, and how far its samples stray). Writes ui/micro/<name>.json
 // for each, and ui/os/core/micro-ported.js (S88Micro.PORTED, which DESIGN opens) from them and ui/micro/echo.json.
 //   node tools/make_micro_ports.mjs
-// A program is assembled here: registers by name (K8 up, B2..B15 given back when done with), an instruction a call.
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createContext, runInContext } from 'node:vm';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const UI = join(dirname(fileURLToPath(import.meta.url)), '..', 'ui');
-const P1 = 0, P2 = 1, P3 = 2, P4 = 3, SR = 4, BPM = 5, ISR = 6, POS = 7;
-
-/** an assembler: k(init) a scalar register, b() a block register (free(b) gives it back), op(...) an instruction */
-function asm() {
-  const code = [], init = [0, 0, 0, 0, 0, 0, 0, 0];
-  let nk = 8; const freeB = [15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2];
-  const A = {
-    code, init,
-    k(v = 0) { init[nk] = v; return nk++; },
-    run(n, vals = []) { const at = nk; for (let i = 0; i < n; ++i) A.k(vals[i] || 0); return at; }, // (a block's memory: n in a row)
-    b() { const r = freeB.pop(); if (r == null) throw new Error('out of block registers'); return r; },
-    free(...rs) { for (const r of rs) if (r >= 2 && !freeB.includes(r)) freeB.push(r); freeB.sort((x, y) => y - x); },
-    op(name, d = 0, a = 0, b = 0, imm, f) { const c = [name, d, a, b]; if (imm != null || f) c.push(imm || 0); if (f) c.push(1); code.push(c); return d; },
-    // scalars
-    set(d, v) { return A.op('KSET', d, 0, 0, v); },
-    kc(v) { const d = A.k(); A.set(d, v); return d; }, // (a constant, set each chunk: the init is the knobs' place)
-    // d = round(K a x (n - 1)): a knob as a list's place, the whole turn over the n choices
-    place(a, n) { const d = A.k(); A.op('KMULI', d, a, 0, n - 1); A.op('KADDI', d, d, 0, 0.5); A.op('KFLOOR', d, d); return d; },
-    // d = v0, v1, v2 at the places 0, 1, 2 (the parabola through them: exact at each)
-    pick3(i, v0, v1, v2) {
-      const c = (v2 - 2 * v1 + v0) / 2, b = v1 - v0 - c, d = A.k(), t = A.k();
-      A.op('KMULI', d, i, 0, c); A.op('KADDI', d, d, 0, b); A.op('KMUL', d, d, i); A.op('KADDI', d, d, 0, v0); return d;
-    },
-    // d = the one-pole coefficient for a time of K ms milliseconds: 1 - e^(-1 / (ms x 0.001 x SR))
-    coefMs(ms) {
-      const d = A.k(), m1 = A.kc(-1);
-      A.op('KMULI', d, ms, 0, 0.001); A.op('KMUL', d, d, SR); A.op('KDIV', d, m1, d);
-      A.op('KMULI', d, d, 0, Math.LOG2E); A.op('KFN', d, d, 0, 1); A.op('KMULI', d, d, 0, -1); A.op('KADDI', d, d, 0, 1); return d;
-    },
-    // the song's sixteenths a sample
-    inc16() { const d = A.k(); A.op('KMUL', d, BPM, ISR); A.op('KMULI', d, d, 0, 1 / 15); return d; },
-    // a phase in time with the song, a cycle every K len sixteenths, offset by K off (or none), its block: the phase at
-    // each sample, held to the song's place each chunk
-    synced(len, off = -1) {
-      const ph = A.k(), inc = A.k(), t = A.k(), i16 = A.inc16();
-      A.op('KDIV', inc, i16, len); A.op('KDIV', t, POS, len); if (off >= 0) A.op('KADD', t, t, off);
-      A.op('KSUB', t, t, inc); A.op('KFLOOR', ph, t); A.op('KSUB', ph, t, ph);
-      const d = A.b(); A.op('BPHASE', d, ph, inc); return d;
-    },
-    // a block of K a
-    bk(a) { const d = A.b(); A.op('BK', d, a); return d; },
-    // 2^x of a scalar, a^x
-    kexp(d, x, base) { A.op('KMULI', d, x, 0, Math.log2(base)); A.op('KFN', d, d, 0, 1); return d; },
-  };
-  return A;
-}
-
-const prog = (name, about, knobs, defaults, build, mc = 2) => {
-  const A = asm(), lines = build(A) || [];
-  return { mc, name, about, knobs, defaults, lines, init: A.init, code: A.code };
-};
-
 const PORTS = [];
-
-// TRANCE GATE: the song's sixteenths (or eighths, or thirty-seconds) on and off; a step open where its bit of the
-// pattern (K8, all sixteen open) is set, shut after 72% of it; SWING late on the odd steps; SMOOTH the edges
-PORTS.push(prog('TRANCE GATE', 'The TRANCE GATE in microcode: a gate on the song\'s steps, its pattern in K8 (a bit a step). P1 RATE (1/16, 1/8, 1/32), P2 DEPTH, P3 SMOOTH, P4 SWING.',
-  ['RATE', 'DEPTH', 'SMOOTH', 'SWING'], [0, 100, 20, 0], A => {
-    const pat = A.k(0xFFFF), env = A.run(3, [1]);
-    const rate = A.place(P1, 3), step = A.pick3(rate, 1, 2, 0.5), istep = A.k(); A.op('KDIV', istep, A.kc(1), step);
-    // the times: SMOOTH from 0.5 ms and 2 ms up
-    const ta = A.k(), tr = A.k();
-    A.op('KMULI', ta, P3, 0, 12); A.op('KADDI', ta, ta, 0, 0.5); A.op('KMULI', tr, P3, 0, 40); A.op('KADDI', tr, tr, 0, 2);
-    A.op('KMOV', env + 1, A.coefMs(ta)); A.op('KMOV', env + 2, A.coefMs(tr));
-    const sw = A.k(), isw = A.k(), nd = A.k();
-    A.op('KMULI', sw, P4, 0, 0.33); A.op('KMULI', isw, sw, 0, -1); A.op('KADDI', isw, isw, 0, 1); A.op('KDIV', isw, A.kc(1), isw);
-    // where the song is at each sample, in steps
-    const i16 = A.inc16(), ph = A.k(-1), base = A.k(), r = A.b();
-    A.op('KMULI', base, i16, 0, -1); A.op('KMOV', ph, base); A.op('BPHASE', r, ph, i16); A.op('BADDK', r, r, POS); A.op('BMULK', r, r, istep);
-    const si = A.b(), fr = A.b(), t = A.b();
-    A.op('BFLOOR', si, r); A.op('BSUB', fr, r, si); A.free(r);
-    // which of the sixteen, and its bit
-    const bit = A.b();
-    A.op('BMULI', t, si, 0, 1 / 16); A.op('BFLOOR', t, t); A.op('BMULI', t, t, 0, -16); A.op('BADD', t, t, si); // (0..15)
-    A.op('BMULI', t, t, 0, -1); A.op('BFN', t, t, 0, 1); A.op('BMULK', t, t, pat); A.op('BFLOOR', t, t);
-    A.op('BMULI', bit, t, 0, 0.5); A.op('BFLOOR', bit, bit); A.op('BMULI', bit, bit, 0, -2); A.op('BADD', bit, bit, t);
-    // the odd steps swung: shut until SWING, the rest of the step stretched over what is left
-    const odd = A.b();
-    A.op('BMULI', odd, si, 0, 0.5); A.op('BFLOOR', odd, odd); A.op('BMULI', odd, odd, 0, -2); A.op('BADD', odd, odd, si); A.free(si);
-    const s = A.bk(sw);
-    A.op('BGT', t, s, fr); A.op('BAND', t, t, odd);
-    const fs = A.b(); A.op('BSUB', fs, fr, s); A.op('BMULK', fs, fs, isw); A.op('BSEL', fr, fs, fr, odd); A.free(fs, odd);
-    A.op('BSET', s, 0, 0, 0.72); A.op('BGT', s, fr, s); A.op('BOR', t, t, s); A.free(s, fr);
-    A.op('BMULI', t, t, 0, -1); A.op('BADDI', t, t, 0, 1); A.op('BAND', t, t, bit); A.free(bit); // (open)
-    // the level: 1 open, 1 - DEPTH shut, smoothed
-    A.op('KMULI', nd, P2, 0, -1); A.op('BMULI', t, t, 0, -1); A.op('BADDI', t, t, 0, 1); A.op('BMULK', t, t, nd); A.op('BADDI', t, t, 0, 1);
-    A.op('BENV', t, t, env, 0);
-    A.op('BMUL', 0, 0, t); A.op('BMUL', 1, 1, t);
-  }));
-
-// TREMOLO: the amp's (a slightly squared sine taking the level down to 1 - DEPTH); HARMONIC, the lows and highs (split at
-// 700 Hz) moved against each other; VIBRATO, the pitch (a line swept up to 40 cents). RATE 0.5 .. 12 Hz, or SYNC
-PORTS.push(prog('TREMOLO', 'The TREMOLO in microcode: the level on a rounded sine, or the lows against the highs (HARMONIC), or the pitch (VIBRATO); free or synced. P1 MODE, P2 RATE, P3 DEPTH, P4 SYNC (FREE, 4 BARS .. 1/32).',
-  ['MODE', 'RATE', 'DEPTH', 'SYNC'], [0, 45, 50, 0], A => {
-    const lpl = A.k(), lpr = A.k(), ph = A.k(), mode = A.place(P1, 3), sync = A.place(P4, 9);
-    const hz = A.k(), isy = A.k(), len = A.k(), inc = A.k(), t = A.k(), u = A.k(), rate = A.k();
-    A.kexp(hz, P2, 24); A.op('KMULI', hz, hz, 0, 0.5);
-    A.op('KMIN', isy, sync, A.kc(1)); // (1 synced, 0 free)
-    A.op('KMULI', len, sync, 0, -1); A.op('KADDI', len, len, 0, 7); A.op('KFN', len, len, 0, 1); // (4 x 2^(5 - sync) sixteenths)
-    const i16 = A.inc16();
-    // the phase: free, it runs on; synced, it is put where the song is each chunk
-    A.op('KDIV', u, i16, len); A.op('KMUL', t, hz, ISR); A.op('KSUB', u, u, t); A.op('KMUL', u, u, isy); A.op('KADD', inc, t, u);
-    A.op('KDIV', t, POS, len); A.op('KSUB', t, t, inc); A.op('KFLOOR', u, t); A.op('KSUB', t, t, u); A.op('KSUB', t, t, ph); A.op('KMUL', t, t, isy); A.op('KADD', ph, ph, t);
-    // the vibrato's sweep: 40 cents of DEPTH at its rate
-    A.op('KDIV', t, A.kc(1), len); A.op('KMUL', t, t, i16); A.op('KMUL', t, t, SR); A.op('KSUB', t, t, hz); A.op('KMUL', t, t, isy); A.op('KADD', rate, hz, t);
-    A.op('KMAX', rate, rate, A.kc(0.3));
-    const D = A.k(), dl = A.k(); A.op('KMULI', D, P3, 0, 40 / 1200); A.op('KFN', D, D, 0, 1); A.op('KADDI', D, D, 0, -1); A.op('KMUL', D, D, SR);
-    A.op('KMULI', t, rate, 0, 2 * Math.PI); A.op('KDIV', D, D, t); A.op('KMULI', t, SR, 0, 0.006); A.op('KMIN', D, D, t); A.op('KMULI', D, D, 0, 0.5);
-    A.op('KMULI', dl, SR, 0, 0.0015); A.op('KADDI', dl, dl, 0, -1); // (read before this sample is written: one less)
-    const isH = A.k(), isV = A.k(); A.op('KMOV', isH, mode); A.op('KMIN', isH, isH, A.kc(1)); A.op('KADDI', isV, mode, 0, -1); A.op('KMAX', isV, isV, A.kc(0)); A.op('KSUB', isH, isH, isV);
-    const nd = A.k(); A.op('KMULI', nd, P3, 0, -0.5);
-    const w = A.b(), gA = A.b(), gB = A.b(), mH = A.bk(isH), mV = A.bk(isV);
-    A.op('BPHASE', w, ph, inc); A.op('BFN', w, w, 0, 4);
-    A.op('BMULI', gA, w, 0, 1.8); A.op('BTANH', gA, gA); A.op('BMULI', gA, gA, 0, 1 / Math.tanh(1.8)); // (a little squared)
-    A.op('BMULI', gB, gA, 0, -1); A.op('BADDI', gB, gB, 0, 1); A.op('BMULK', gB, gB, nd); A.op('BADDI', gB, gB, 0, 1);
-    A.op('BADDI', gA, gA, 0, 1); A.op('BMULK', gA, gA, nd); A.op('BADDI', gA, gA, 0, 1);
-    A.op('BADDI', w, w, 0, 1); A.op('BMULK', w, w, D); A.op('BADDK', w, w, dl); // (the vibrato's tap, samples back)
-    for (const [c, line, lp] of [[0, 0, lpl], [1, 1, lpr]]) {
-      const lo = A.b(), y = A.b(), v = A.b();
-      A.op('BLAG', lo, c, lp, 1 - Math.exp(-2 * Math.PI * 700 / 48000)); // (the split: a one-pole at 700 Hz (at 48 kHz), the highs the rest)
-      A.op('BSUB', v, c, lo); A.op('BMUL', v, v, gB); A.op('BMUL', y, lo, gA); A.op('BADD', y, y, v); // HARMONIC
-      A.op('BMUL', lo, c, gA); A.op('BSEL', y, y, lo, mH); // TREMOLO
-      A.op('DTAP', v, w, line); A.op('DWRITE', line, c); A.op('BSEL', c, v, y, mV); // VIBRATO
-      A.free(lo, y, v);
-    }
-    A.free(w, gA, gB, mH, mV);
-    return [0.02, 0.02];
-  }));
-
-// CHOPPER: the song cut into slices; at each, by CHANCE, the slice before (or the one before that) again instead,
-// played backwards by REVERSE, an octave down by PITCH DOWN
-PORTS.push(prog('CHOPPER', 'The CHOPPER in microcode: at each slice, by CHANCE, a slice just gone again, backwards by REVERSE or an octave down by PITCH DOWN. P1 SLICE (1/32 .. 1/4), P2 CHANCE, P3 REVERSE, P4 PITCH DOWN.',
-  ['SLICE', 'CHANCE', 'REVERSE', 'PITCH DOWN'], [33, 40, 25, 15], A => {
-    const n = A.k(0x5338), h1 = A.run(2), h2 = A.run(2), h3 = A.run(2), h4 = A.run(2);
-    const idx = A.place(P1, 4), len = A.k(), smp = A.k(), i16 = A.inc16(), t = A.k();
-    A.op('KADDI', len, idx, 0, -1); A.op('KFN', len, len, 0, 1); // (0.5 .. 4 sixteenths)
-    A.op('KDIV', smp, len, i16); A.op('KMULI', t, SR, 0, 1.5); A.op('KMIN', smp, smp, t); // (its samples, as long as the line allows)
-    const ph = A.synced(len), trig = A.b(), r = A.b(), x = A.b();
-    A.op('BSET', x, 0, 0, 0.5); A.op('BGT', trig, x, ph); // (high in the slice's first half: rises at its start)
-    const pick = (mem, p) => { const o = A.b(); A.op('BNOISE', r, n); A.op('BSH', o, r, mem, trig); A.op('BMULI', o, o, 0, 0.5); A.op('BADDI', o, o, 0, 0.5); A.op('BK', x, p); A.op('BGT', o, x, o); return o; };
-    const rep = pick(h1, P2), rev = pick(h2, P3), down = pick(h3, P4);
-    const two = A.b(); A.op('BNOISE', r, n); A.op('BSH', two, r, h4, trig); A.op('BSET', x, 0, 0, 0); A.op('BGT', two, two, x); A.op('BADDI', two, two, 0, 1); // (1 or 2 slices back)
-    // how far back to read: a slice (or two) back, going away at twice the speed backwards, at half the speed an octave down
-    const D = A.b(); A.op('BMULK', ph, ph, smp); A.op('BMULK', D, two, smp); // (ph now the place in the slice, in samples)
-    A.op('BMULI', x, ph, 0, 0.5); A.op('BADD', x, x, D); A.op('BSEL', x, x, D, down);
-    A.op('BMULI', r, ph, 0, 2); A.op('BADD', r, r, D);
-    const ns = A.k(); A.op('KMULI', ns, smp, 0, -1); A.op('KADDI', ns, ns, 0, 1); A.op('BADDK', r, r, ns); A.op('BSEL', D, r, x, rev);
-    for (const c of [0, 1]) { A.op('DTAP', x, D, c); A.op('DWRITE', c, c); A.op('BSEL', c, x, c, rep); }
-    A.free(ph, trig, r, x, rep, rev, down, two, D);
-    return [3.1, 3.1];
-  }));
-
 const OWN = [];
 
 // ---------------------------------------------------------------- written out
 const fileOf = name => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-const fmt = p => '{' + Object.keys(p).filter(k => k !== 'code').map(k => JSON.stringify(k) + ': ' + JSON.stringify(p[k]).replace(/,/g, ', ')).join(', ') + ', "code": [\n' + p.code.map(c => '  ' + JSON.stringify(c).replace(/,/g, ', ')).join(',\n') + ']}\n';
 // Build editable effects with the same compiler as Script. Numbered slots
 // keep design.open commands stable when a file is added or renamed.
 const chip=createContext({window:{}});
@@ -174,7 +21,7 @@ for (const name of ['micro','spl','spl-bands','spl-effect']) {
   runInContext(readFileSync(filename,'utf8'),chip,{filename});
 }
 const effects=join(UI,'spl/effects'), slots=new Map();
-const taken=new Set(['echo',...chip.window.S88Micro.NATIVES.map(([name])=>fileOf(name)),...PORTS.map(p=>fileOf(p.name))]);
+const taken=new Set(['echo',...chip.window.S88Micro.NATIVES.map(([name])=>fileOf(name))]);
 for (const file of readdirSync(effects).filter(f=>f.endsWith('.spl')).sort()) {
   const src=readFileSync(join(effects,file),'utf8');
   const fail=msg=>{ throw Error('effects/'+file+': '+msg); };
@@ -210,7 +57,7 @@ const read = p => {
   while (p.init.length > 8 && p.init[p.init.length - 1] === 0) p.init.pop();
   // The assembler formatter adds spaces after commas, including inside
   // strings. Preserve SPL exactly, including its comments and whitespace.
-  const text=p.spl?JSON.stringify(p)+'\n':fmt(p);
+  const text=JSON.stringify(p)+'\n';
   output(join(UI,'micro',fileOf(p.name)+'.json'),text);
   return JSON.parse(text);
 };

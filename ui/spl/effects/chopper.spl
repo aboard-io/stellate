@@ -1,0 +1,57 @@
+# @title Chopper
+# @insert CHOPPER
+# @icon fx:CHOPPER
+# @about Raise Chance to repeat earlier slices. Set Reverse to zero before trying Pitch down. Listen for a slower, lower copy.
+effect CHOPPER
+  about "Repeat a slice from one or two steps back. Play it forward, in reverse or at half speed."
+  knob SLICE = 33
+  knob CHANCE = 40
+  knob REVERSE = 25
+  knob DOWN = 15
+  faceplate "Chopper"
+  meter level
+  signal hit
+  control SLICE "Slice" powers 0.125 1 "beat" "Choose how often to make a new decision."
+  control CHANCE "Chance" linear 0 100 "%" "Set the chance of hearing an earlier slice."
+  control REVERSE "Reverse" linear 0 100 "%" "Choose how often a repeat plays backwards."
+  control DOWN "Pitch down" linear 0 100 "%" "Play some forward repeats an octave lower."
+  line historyL = 3.1
+  line historyR = 3.1
+
+  let beats = scaled(SLICE)
+  let phase = syncPhase(beats, 0)
+  let start = phase < 0.5
+  # Four draws from the same stream. Keep each decision for one slice.
+  let dice = 21304
+  let a = noiseBlock(dice)
+  let b = noiseBlock(dice)
+  let c = noiseBlock(dice)
+  let d = noiseBlock(dice)
+  let playAgain = sampleHold(a, start)
+  let backwards = sampleHold(b, start)
+  let lower = sampleHold(c, start)
+  let earlier = sampleHold(d, start)
+
+  let size = min((beats * 4) / (bpm * (1 / sr) * (1 / 15)), 1.5 * sr)
+  let offset = size
+  if earlier > 0
+    offset = size * 2
+  end
+  let elapsed = phase * size
+  let distance = offset
+  if REVERSE > backwards * 0.5 + 0.5
+    distance = offset + elapsed * 2 + (1 - size)
+  else
+    if DOWN > lower * 0.5 + 0.5
+      distance = offset + elapsed * 0.5
+    end
+  end
+  let oldL = blockTap(historyL, distance)
+  let oldR = blockTap(historyR, distance)
+  write(historyL, left)
+  write(historyR, right)
+  if CHANCE > playAgain * 0.5 + 0.5
+    left = oldL
+    right = oldR
+  end
+end

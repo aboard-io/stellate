@@ -158,7 +158,7 @@ module.exports = (H, assert) => {
       assert.deepStrictEqual(editable.slice(0,OWN.length),OWN);
       OWN.push(...editable.slice(OWN.length));
       const inserts=MC.NATIVES.map(([name])=>name).filter(name=>MC.PORTED[name]?.spl);
-      for (const name of ['DRIVE','EXCITER','COMPRESSOR','NOISE GATE','DE-ESSER','AUTOPAN','FILTER','WAH','CRUSHER','RING MOD','LO-FI']) assert(inserts.includes(name),name+' has editable source');
+      for (const name of ['DRIVE','EXCITER','COMPRESSOR','NOISE GATE','DE-ESSER','AUTOPAN','FILTER','WAH','CRUSHER','RING MOD','LO-FI','TRANCE GATE','CHOPPER','TREMOLO']) assert(inserts.includes(name),name+' has editable source');
       editable.unshift(...inserts);
       const motion=V.effectFace(MC.PORTED.WAH).controls[0];
       const cycle=V.effectFace(MC.PORTED.FILTER).controls[3];
@@ -216,7 +216,7 @@ module.exports = (H, assert) => {
       assert.deepStrictEqual(x.p, t.params.slice(0, 4).map(q => Math.round((q.def - q.min) / (q.max - q.min) * 100)), 'its knobs where the PHASER starts');
       // the TREMOLO, ported: on a track as a USER insert, its knobs where the insert starts (MODE TREMOLO, RATE 45, DEPTH 50, FREE)
       const tk = M.song.micro.findIndex(p => p.name === 'TREMOLO'); C.exec('design.prog', { value: tk }); H.frames(1); lints('the TREMOLO open: its listing');
-      assert(!C.when('design.add', { type: 'GAIN' }), 'the TREMOLO is hand-written: no patch');
+      assert(!C.when('design.add', { type: 'GAIN' }), 'TREMOLO has SPL source and no patch');
       U.track = M.song.tracks.findIndex(q => A.inserts(q).length < 3); // (another track: the PHASER's may be full)
       assert(U.track >= 0 && C.when('design.use'), 'USE: ' + C.whyNot('design.use'));
       const n1 = A.inserts(M.song.tracks[U.track]).length; C.exec('design.use');

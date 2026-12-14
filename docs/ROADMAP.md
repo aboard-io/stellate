@@ -92,7 +92,9 @@ The ten tools share [listening comparisons](../ui/spl/studios/README.md) across 
 
 [Second String](../ui/spl/effects/string.spl) reads the latest MIDI note with `trackNote` (KNOTE 2). Both Script displays offer a temporary Test note. [The example](../ui/spl/README.md#let-the-track-tune-an-effect) uses a fixed pitch before the first note arrives.
 
-Eleven of the 15 ported inserts now open as editable SPL. Echo, Trance Gate, Tremolo and Chopper still open as microcode.
+Fourteen of the 15 ported inserts now open as editable SPL. Echo still opens as microcode.
+
+[Trance Gate](../ui/spl/effects/trance-gate.spl) reads its pattern from a string. [Chopper](../ui/spl/effects/chopper.spl) shares a seeded stream across four decisions. [Amp Tremolo](../ui/spl/effects/amp-tremolo.spl) switches between a free rate and the song clock. Each matched the previous microcode across 2,482,176 samples at three sample rates. Costs rose from 100 to 122, 127 to 166 and 119 to 139 cycles respectively. The build tool no longer contains a separate assembler.
 
 [Crusher](../ui/spl/effects/crusher.spl) holds samples on a rising edge. [Ring Mod](../ui/spl/effects/ring-mod.spl) uses separate clocks for drift and the carrier. [Lo-Fi](../ui/spl/effects/lo-fi.spl) uses three seeded noise streams. Each matched the previous microcode across 2,482,176 samples at three sample rates. Costs rose from 103 to 114, 49 to 59 and 121 to 128 cycles respectively.
 

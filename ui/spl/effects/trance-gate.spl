@@ -1,0 +1,46 @@
+# @title Trance Gate
+# @insert TRANCE GATE
+# @icon fx:TRANCE GATE
+# @about Turn Depth up and listen to the gaps. Raise Swing to delay every other opening. In Source, replace an x with a dot to skip that step.
+effect "TRANCE GATE"
+  about "Chop a sustained sound into pulses. Each x opens the gate and each dot keeps it shut."
+  knob RATE = 0
+  knob DEPTH = 100
+  knob SMOOTH = 20
+  knob SWING = 0
+  faceplate "Trance Gate"
+  meter level
+  signal buzz
+  control RATE "Step" choice 0 2 "" "Choose how long each mark lasts."
+  mark RATE 0 "1/16"
+  mark RATE 50 "1/8"
+  mark RATE 100 "1/32"
+  control DEPTH "Depth" linear 0 100 "%" "At full depth a closed gate fades to silence."
+  control SMOOTH "Smooth" linear 0 100 "%" "Soften the start and end of each pulse."
+  control SWING "Swing" linear 0 33 "%" "Delay every second opening by up to a third of a step."
+
+  let beats = 0.25
+  if scaled(RATE) == 1
+    beats = 0.5
+  end
+  if scaled(RATE) == 2
+    beats = 0.125
+  end
+  let position = beatPhase(beats * 16) * 16
+  let index = floor(position)
+  let phase = position - index
+  let open = stepMask("xxxxxxxxxxxxxxxx", index)
+
+  # Delay alternate steps and close each gate after 72% of its time.
+  let shift = SWING * 0.33
+  if index % 2 > 0
+    phase = (phase - shift) * (1 / (1 - shift))
+  end
+  if phase < 0 or phase > 0.72
+    open = 0
+  end
+  let cut = follow((1 - open) * DEPTH, 2 + 40 * SMOOTH, 0.5 + 12 * SMOOTH)
+  let gain = 1 - cut
+  left = left * gain
+  right = right * gain
+end

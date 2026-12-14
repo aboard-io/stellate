@@ -437,11 +437,21 @@ To hear how it works, turn **Sense** to zero and lower **Base**. Then raise **Se
 
 Now select the last assignment to `left`. Look below `END`. The chip still has the original sound in B0 and the filtered sound in B2. It subtracts the original, scales the difference by **Mix**, adds the original back and sets the output level. These four steps work on a whole block at a time. The filters above them need the previous sample, so they stay inside the loop.
 
+## Edit a gate or a repeating slice
+
+Open [Trance Gate](effects/trance-gate.spl) and choose **Source**. Find `stepMask`. Each `x` opens the gate. Replace one with a dot and preview the gap. The first step is zero. The mask repeats after its last mark and accepts 1 to 32 marks. The example resets the index after 16 steps. To change that cycle, change both 16s on the `position` line to the length you want.
+
+[Amp Tremolo](effects/amp-tremolo.spl) uses `syncPhase(beats, freeHz)`. A positive beat length aligns the wave to the song at the start of each chip block. Set beats to zero to keep the wave moving at the free rate through a seek.
+
+[Chopper](effects/chopper.spl) makes four decisions at the start of a slice. Each `noiseBlock(seed)` with the same seed draws the next block from one stream in declaration order. Use `noise(seed)` for independent generators that start alike.
+
+Use `blockTap(line, samples)` to read the delay as it stood before the block's writes. Read each line before writing it. For short delays that need to hear writes from earlier in the same block, use `tapSamples` throughout the effect. The chip processes up to 64 samples in a block.
+
 ## Add a factory effect
 
 Copy [Line Enhancer](effects/line-enhancer.spl) into a new file in `ui/spl/effects/`. Give the file a lowercase name with hyphens and the effect a unique name starting with a letter. Keep the title, icon and listening tip directly above the effect. Use the next free `# @factory` number (15 after Look Comp). Existing numbers keep saved commands pointing at the same design. Leave out that line to publish a Script example alone.
 
-To replace a hand-assembled insert, use `# @insert DRIVE` with the exact machine name in place of DRIVE. Remove its assembler definition from `tools/make_micro_ports.mjs`. Keep the four controls in their original order with their original defaults. Check the generated program against the previous one and the native insert. An insert already has a place in the machine menu, so leave out `@factory`.
+To edit a machine insert, find its `@insert` line in `ui/spl/effects/`. Keep the exact machine name in both the declaration and the effect header. Keep the four controls in their original order with their original defaults. Check the generated program against the previous one and the native insert. An insert already has a place in the machine menu, so leave out `@factory`.
 
 Run `npm run spl:index` and `npm run spl:check`. Open your effect under **Design → Music Effect → Factory**, change a value and press **Apply**. Open a fresh copy to check its starting settings. Include the generated catalogue, microcode table and JSON program with your SPL file.
 
