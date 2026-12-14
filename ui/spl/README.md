@@ -442,6 +442,14 @@ Copy the address to share a factory effect, for example [Stiff String](https://3
 
 Open **ZDF Ladder** in **Design → Music Effect → Factory**. Compare **Dry** and **Effect**. Drag **Cutoff** left and watch the sharp corners round off in the lower trace. Switch **Buzz** to **Hit** and raise **Resonance** to hear the filter ring. The knobs update the SPL defaults in your draft. **Apply** keeps them and **Revert** restores the saved design. Once the effect is in the mix, its live knobs control the selected insert.
 
+## Follow a decision
+
+Open [Wavefolder](https://3.stellate.app/?boot=off#design/script/effects/folder). Choose **Loop**. Set **Drive** to 1× and **Bias** to zero. The amber wave follows the green ramp. Slowly turn up **Drive**. Each time the amber line turns back, listen for a change in brightness.
+
+Find `if t > 2` near the bottom of the script. Before that line, `t` climbs from 0 to 4. Above 2 the program takes `4 - t`, so the second half travels downhill. Try changing `4 - t` to `2`. Choose **Preview** and start **Loop** again. What shape replaces the downhill slope? Compare the two sounds at the same Drive setting.
+
+In a microcode listing, **BGT** tests which samples are above the threshold and **BSEL** chooses the result for each sample. **BCMP** handles other comparisons such as equality. Inside a feedback loop, **KCMP** tests one pair of values and **KSEL** chooses which value to keep. Both branches still run. Keep delay writes outside the decision so the line advances once per sample.
+
 ## Follow an effect into the DSP
 
 Open [ZDF Ladder](https://3.stellate.app/?boot=off#design/effects/zdf-ladder) and choose **Loop**. Raise **Drive**. What happens to the sharp corners of the buzz? Hover over the slider. Blue marks the starting value and yellow marks the lines that read it.

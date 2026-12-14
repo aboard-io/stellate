@@ -481,7 +481,7 @@ bool access(const Ins& in, int* rd, int& nr, int* wr, int& nw) {
     const Kind k[3] = { o.d, o.a, o.b };
     for (int q = 0; q < 3; ++q) {
         if (k[q] == K_K) rd[nr++] = v[q];
-        else if (k[q] == K_KW) { if (!o.scalar || q > 0 || in.op == KIFNEG) rd[nr++] = v[q]; wr[nw++] = v[q]; }
+        else if (k[q] == K_KW) { if (!o.scalar || q > 0 || in.op == KIFNEG || in.op == KSEL) rd[nr++] = v[q]; wr[nw++] = v[q]; }
         else if (k[q] == K_Q && q == 0) wr[nw++] = NK + v[q];
         else if (k[q] == K_Q) rd[nr++] = NK + v[q];
     }
@@ -494,7 +494,7 @@ bool access(const Ins& in, int* rd, int& nr, int* wr, int& nw) {
 bool pure(int op) {
     switch (op) {
     case KSET: case KMOV: case KADD: case KSUB: case KMUL: case KDIV: case KMIN: case KMAX: case KADDI: case KMULI:
-    case KPOW: case KSIN: case KFLOOR: case KLEN: case KNOTE: case QLP: case QHP: case QAP: case KFN: case QBP: case QVAR: return true;
+    case KCMP: case KPOW: case KSIN: case KFLOOR: case KLEN: case KNOTE: case QLP: case QHP: case QAP: case KFN: case QBP: case QVAR: return true;
     default: return false;
     }
 }
@@ -699,7 +699,7 @@ void Machine::decode() {
         const auto plain = [](int op) {
             switch (op) {
             case BSET: case BK: case BMOV: case BADD: case BSUB: case BMUL: case BADDK: case BMULK: case BADDI: case BMULI:
-            case BMIN: case BMAX: case BCLIP: case BABS: case BTANH: case BSAT: case BSIN: case BAND: case BOR: case BGT:
+            case BMIN: case BMAX: case BCLIP: case BABS: case BTANH: case BSAT: case BSIN: case BAND: case BOR: case BGT: case BCMP:
             case BDIV: case BFLOOR: case BROUND: case BSEL: case BFN: return true;
             default: return false;
             }
@@ -814,6 +814,16 @@ void Machine::decode() {
     fresh = true;
 }
 
+// SPL compares the actual register values, including exact equality on switches.
+static inline double compareValues(double a, double b, int mode) {
+    switch (mode) {
+    case 0: return a < b;
+    case 1: return a <= b;
+    case 2: return a == b;
+    default: return a != b;
+    }
+}
+
 // the program's instructions over a chunk of M samples (M 0: m of them). M is 1 for a voice run LIVE (a sample a call:
 // every loop gone), CHUNK for a whole chunk (the loops a known length, vectorised), and 0 for the rest
 template <int M>
@@ -898,6 +908,9 @@ void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, do
         case KPOW: kd = ka < 0 ? 0 : s88m::pow(ka, kb); break;
         case KSIN: kd = sin2pi(ka); break;
         case KFLOOR: kd = std::floor(ka); break;
+        case KCMP: kd = compareValues(ka, kb, int(im)); break;
+        case BCMP: for (int i = 0; i < m; ++i) d[i] = compareValues(a[i], b[i], int(im)); break;
+        case KSEL: if (kb > 0.5) kd = ka; break;
         case KIFNEG: if (kd < 0) kd = ka; break;
         case KLEN: kd = double(L[in.a].buf.size()); break;
         case KLAST: if (m > 0) kd = a[m - 1]; break;

@@ -1667,6 +1667,9 @@ function explainStep(op, args, p) {
     case 'KLAST': return out + ' = latest sample from ' + a;
     case 'KMIN': return out + ' = smaller of ' + a + ' and ' + b;
     case 'KMAX': return out + ' = larger of ' + a + ' and ' + b;
+    case 'KCMP': case 'BCMP': case 'BGT': return out+' = 1 if '+a+' '+(args[3]||'>')+' '+b+', else 0';
+    case 'KSEL': return 'If '+b+' is true, replace '+out+' with '+a+'. Otherwise keep '+out+'.';
+    case 'BSEL': return out+' = '+a+' where B'+(args[3]||0)+' is true, else '+b;
     case 'KIFNEG': return 'If ' + out + ' is negative, replace it with ' + a;
     case 'KPOW': return out + ' = ' + a + ' raised to the power ' + b;
     case 'KFLOOR': return 'Round ' + a + ' down into ' + out;
@@ -1693,8 +1696,11 @@ function instructionTable(id, p, x, y, w, h) {
   const room = (steps || origin ? scopeX : w - K.SB()) - argX - 6;
   if (h < head + rowH + 2 || room < 24) return;
   const rows = data.flatMap((item, index) => {
-    const operands = item.args.join(' ');
-    const lines = operands ? G.wrap(operands, room, 'ui') : [''];
+    const [dest,a,b,mode]=item.args;
+    const operands = !formula && ['KCMP','BCMP','BGT'].includes(item.op)
+      ? dest+' '+a+(mode||'>')+b : item.args.join(' ');
+    const lines = !operands || (!formula && G.tw(operands,'small')<=room)
+      ? [operands] : G.wrap(operands,room,'ui');
     const scope = steps?.[index]?.scope;
     const line = origin?.lines[index];
     const prefix = line ? 'Go to SPL ' + line + '   ' + origin?.source[line-1]?.trim() + '   ·   ' : '';

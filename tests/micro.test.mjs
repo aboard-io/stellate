@@ -21,6 +21,12 @@ vm.runInContext(readFileSync(ui('os/core/micro-frame.js'), 'utf8'), ctx);
 vm.runInContext(readFileSync(ui('os/core/micro-ported.js'), 'utf8'), ctx);
 const MC = ctx.S88Micro;
 {
+  const rows=MC.instructionRows({code:[['KSET',8,0,0,20],['KSET',9,0,0,60],
+    ['KCMP',10,0,1,1],['KSEL',8,9,10],['BK',0,8]]});
+  check(rows[2].args[3]==='<=' && rows[3].sources.slice().sort().join(',')==='0,1,2' && rows[4].sources.join(',')==='3',
+    'selection traces the fallback, alternative and condition before writing its result');
+}
+{
   const rows = MC.instructionRows({ code: [
     ['KSET', 9, 0, 0, 4], ['KMUL', 9, 9, 9], ['KADD', 10, 9, 1], ['KSET', 9, 0, 0, 1], ['KSUB', 11, 10, 9]
   ] });

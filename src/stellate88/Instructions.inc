@@ -105,3 +105,6 @@
     { "END", K_NONE, K_NONE, K_NONE, 0, false, false, 0, 0, 4 },
     { "QVAR", K_Q, K_K, K_K, 1, true, true, 0, 3, 4 },
     { "BSLIDE", K_B, K_KW, K_K, 4, false, false, 0, 0, 4 },
+    { "KCMP", K_KW, K_K, K_K, 1, true, true, 0, 3, 4 },
+    { "BCMP", K_B, K_B, K_B, 2, false, true, 0, 3, 4 },
+    { "KSEL", K_KW, K_K, K_K, 1, true, false, 0, 0, 4 },

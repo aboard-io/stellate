@@ -2,13 +2,14 @@
 # @icon fx:DRIVE
 # @about Raise Drive slowly. Listen for new harmonics each time the wave folds back.
 effect FOLDER
-  about "A WAVEFOLDER: DRIVE FOLDS THE WAVE BACK ON ITSELF"
+  about "Each time the wave reaches the limit, it turns back. Raise Drive and count the new peaks."
   knob DRIVE = 40
   knob SYMMETRY = 50
   knob MIX = 100
   faceplate "Wavefolder"
   meter level
   signal buzz
+  scope wave 16 ms
   control DRIVE "Drive" linear 1 10 "x" "Push the wave past its limits to fold it back."
   control SYMMETRY "Bias" linear -0.5 0.5 "" "Move the centre of the wave to change the balance of harmonics."
   control MIX "Fold" linear 0 100 "%" "Blend the folded wave with the original."

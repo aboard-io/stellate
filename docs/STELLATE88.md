@@ -7238,6 +7238,8 @@ bit. Nothing fuses (`-ffp-contract=off`, as the engine) and the maths is the eng
 | KADD KSUB KMUL KDIV KMIN KMAX d a b | d = a op b (KDIV by 0 is 0) |
 | KADDI KMULI d a imm | d = a + imm, a x imm |
 | KPOW d a b, KSIN d a, KFLOOR d a | a^b (0 for a < 0), sin(2 pi a), floor |
+| KCMP d a b mode | Set d to 1 if a and b pass the comparison, otherwise 0. Modes 0 to 3 mean <, <=, == and !=. |
+| KSEL d a b | Replace d with a when b > 0.5. Otherwise keep d. |
 | KIFNEG d a | d = a if d < 0 (a register's first value: -1 in `init`) |
 | KLEN d line | the line's length in samples (the seconds asked x SR, and 4) |
 | KLAST d b | block b's last sample: a signal read as a control (an envelope steering a filter) |
@@ -7284,6 +7286,7 @@ time, as a voice's machine runs, they play as on the whole block.
 | BSH d a b imm | 6 | a held when the trigger rises over a half | the held, the last trigger | trigger |
 | BSLEW d a b | 6 | a followed no faster than K b+1 up, K b+2 down, a sample | value, up, down | |
 | BQUANT d a imm | 8 | a pitch in octaves to the nearest note of a scale | | a bit a semitone above the key + 4096 key; no bits: the song's (`Machine::setScale`) |
+| BCMP d a b mode | 2 | Compare each pair of samples with the same modes as KCMP. | | |
 | BAND BOR BGT d a b | 2 | 1 where a and b, a or b are over a half; where a > b | | |
 | BDRIFT d b | 8 | a slow random wander, -1..1: a new aim every K b+4 samples, smoothed; seeded apart in each voice (`Machine::setVoice`) | generator, countdown (-1 at first), aim, value, samples, smoothing | |
 
@@ -7746,25 +7749,25 @@ these (and 49.4's) to the engine, to the bit where no maths function is called, 
 | PING-PONG | 167 | 68 | within 0.1% at all nine time positions |
 | FLANGER | 64 | 36 | within 0.1% at three free-running rates |
 | DOUBLER | 124 | 72 | within 0.1% with the same seed |
-| TAPE | 842 | 60 | within 0.1% at fixed settings and through braking, restart and automation |
+| TAPE | 688 | 60 | within 0.1% at fixed settings and through braking, restart and automation |
 | FORMANT | 140 | 60 | within 0.1% at the vowel extremes and during a full sweep |
 | ENSEMBLE | 213 B, 267 C | 192 | within 0.1% at three settings on each revision |
-| SPONSOR DUCK | 45 | 12 | within 0.1% across all periods and lengths, seeks and stops |
+| SPONSOR DUCK | 43 | 12 | within 0.1% across all periods and lengths, seeks and stops |
 | TRANSIENT | 156 | 40 | within 0.1% at four fixed settings and under automation |
 | WIDER | 51 | 32 | within 0.1% including mono |
-| TRANCE GATE | 121 | 20 | its rounding |
-| CHOPPER | 166 | 40 | its level (its own slices) |
+| TRANCE GATE | 113 | 20 | its rounding |
+| CHOPPER | 135 | 40 | its level (its own slices) |
 | FILTER | 80 | 24 | its rounding |
 | DRIVE | 81 | 24 | its rounding |
-| CRUSHER | 114 | 32 | its rounding |
+| CRUSHER | 107 | 32 | its rounding |
 | AUTOPAN | 78 | 40 | its rounding |
 | COMPRESSOR | 111 | 44 | 2 to 4% (its peak follower falls as a peak, not as the C++'s mix) |
-| NOISE GATE | 70 | 32 | its rounding (its hold a falling peak, its threshold one) |
-| WAH | 168 | 40 | 1% (its level read every sample, not every 16) |
-| TREMOLO | 139 | 40 | its rounding (its split's one-pole set at 48 kHz) |
+| NOISE GATE | 68 | 32 | its rounding (its hold a falling peak, its threshold one) |
+| WAH | 166 | 40 | 1% (its level read every sample, not every 16) |
+| TREMOLO | 124 | 40 | its rounding (its split's one-pole set at 48 kHz) |
 | EXCITER | 118 | 40 | its rounding |
-| DE-ESSER | 116 | 40 | 10 to 14% (the band taken off, not a shelf moved) |
-| RING MOD | 59 | 40 | its rounding without DRIFT; with it, its level (its drift moves a chunk at a time) |
+| DE-ESSER | 109 | 40 | 10 to 14% (the band taken off, not a shelf moved) |
+| RING MOD | 57 | 40 | its rounding without DRIFT; with it, its level (its drift moves a chunk at a time) |
 | LO-FI | 128 | 60 | under 1%; the MEGAPHONE 19% (its horn a band-pass added, not a peaking EQ) |
 
 The mixer keeps the lower-cost C++ inserts. Designers can edit the SPL versions.
@@ -9929,7 +9932,7 @@ defaults):
 - ZDF LADDER (220): four trapezoidal one-poles, the feedback solved without delay (y4 = G^4 u + S, u = (x - k S) /
   (1 + k G^4), S the states carried down); POLES from the second stage's output (12 dB) to the fourth's (24).
   CUTOFF, RES, DRIVE, POLES.
-- DIODE WDF (318): a diode clipper as a wave-digital circuit: the source's resistor and the capacitor in a parallel
+- DIODE WDF (270): a diode clipper as a wave-digital circuit: the source's resistor and the capacitor in a parallel
   adaptor, the antiparallel diodes at its root solved explicitly through the omega function (a cubic and x - ln x,
   then a Newton step). DRIVE (0.1 to 10 V), TONE (the corner, 1 to 15 kHz), LEVEL, MIX.
 - DIFFUSER (337): on each side a damped feedback comb and three allpasses on short lines (1.7 to 7.9 ms times
@@ -10005,7 +10008,7 @@ language (53.1's `numeric`) is the audio back end's. `ui/os/core/spl-effect.js` 
   Assignments to `left` and `right` remain independent.
 - **The program** (version 4): what depends only on the knobs, `sr` and `bpm` (and constants, set by KSET once a chunk)
   is worked out once per chunk. The SAMPLE ... END region (72) reads each sample from B0 and
-  B1 (KLAST), computes on scalar registers (comparisons by KIFNEG, KMIN and a sign, functions by KFN, KPOW,
+  B1 (KLAST), computes on scalar registers (comparisons by KCMP, choices by KSEL, functions by KFN, KPOW,
   KFLOOR) and taps and writes through a block register (BK, DTAP, DWRITE). Outputs go into B2 and B3 (BK)
   before the final state stores. After END, single-use output arithmetic can run on whole blocks.
   B0 and B1 keep the dry inputs until the last operation on each channel writes its output. A sample-local result can go directly into

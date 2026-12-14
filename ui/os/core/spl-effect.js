@@ -122,10 +122,10 @@
   // single-assignment arithmetic, envelopes and saturation.
   // If the graph needs feedback, an unsupported op or too many buffers,
   // keep the original SAMPLE program unchanged.
-  /** @param {(string|number)[][]} pre @param {(string|number)[][]} body @param {number[]} lines @param {Map<number,number>} consts */
-  function feedForwardBlocks(pre,body,lines,consts) {
+  /** @param {(string|number)[][]} pre @param {(string|number)[][]} body @param {number[]} lines */
+  function feedForwardBlocks(pre,body,lines) {
     const clocked=pre.some(ins=>ins[0]==='BCLOCK' || ins[0]==='BPHASE');
-    if (!body.some(([op])=>blockOps.has(String(op)) || op==='DTAP' || (op==='KFN' && clocked))) return;
+    if (!body.some(([op])=>blockOps.has(String(op)) || op==='DTAP' || op==='KCMP' || (op==='KFN' && clocked))) return;
     const fixed=new Set(pre.filter(c=>operands.get(c[0])?.[1]==='W').map(c=>+c[1]));
     const scalar=(/** @type {number} */ r)=>MC.isInput(r)||fixed.has(r);
     /** @type {Map<number,number>} */ const last=new Map(), slots=new Map();
@@ -189,8 +189,24 @@
         i=end+1;
         continue;
       }
-      // abs(x) is max(x, -x) in scalar code. Its negation is private.
       const next=body[i+1];
+      if (op==='KMOV' && next?.[0]==='KSEL' && next[1]===d) {
+        // BSEL takes the fallback explicitly. Read all three inputs before
+        // recycling any slot, including a condition shared by both channels.
+        const yes=read(+next[2]), condition=read(+next[3]);
+        if (yes<0 || condition<0) return;
+        for (const id of new Set([a,+next[2],+next[3]])) {
+          const slot=slots.get(id);
+          if (slot!=null && !inputs.has(slot) && (last.get(id)??Infinity)<=i+1) pool.push(slot);
+        }
+        const dest=pool.pop();
+        if (dest==null) return;
+        push(['BSEL',dest,yes,x,condition]);
+        slots.set(d,dest);
+        i++;
+        continue;
+      }
+      // abs(x) is max(x, -x) in scalar code. Its negation is private.
       if (op==='KMULI' && c[4]===-1 && next?.[0]==='KMAX' && next[2]===a && next[3]===d && last.get(d)===i+1) {
         const dest=pool.pop();
         if (dest==null) return;
@@ -216,14 +232,9 @@
       if (op==='BK' && (d===2 || d===3)) { push(['BMOV',d,x,0]); continue; }
       const dest=pool.pop();
       if (dest==null) return;
-      // A < B compiles to ltz(A - B). The block comparison takes B first.
-      const min=body[i+2], flip=body[i+3];
-      if (op==='KSUB' && next?.[0]==='KIFNEG' && next[1]===d && next[2]===consts.get(-1) &&
-          min?.[0]==='KMIN' && min[1]===d && min[2]===d && min[3]===consts.get(0) &&
-          flip?.[0]==='KMULI' && flip[1]===d && flip[2]===d && flip[4]===-1) {
-        push(['BGT',dest,y,x]);
+      if (op==='KCMP') {
+        push(c[4]===0 ? ['BGT',dest,y,x] : ['BCMP',dest,x,y,c[4]]);
         slots.set(d,dest);
-        i+=3;
       } else if (op==='BK' && d===4) {
         const env=body[i+1], result=body[i+2];
         if (env?.[0]==='DTAP' && result?.[0]==='KLAST' && result[2]===5) {
@@ -268,7 +279,7 @@
     code.forEach((ins,i)=>{
       const op=operands.get(ins[0]);
       // Resolve both reads before recycling either operand. The same
-      // temporary can occur twice, or be updated in place by KIFNEG.
+      // temporary can occur twice, or be updated in place by KIFNEG or KSEL.
       const d=op?.[1]==='W'?+ins[1]:-1;
       const a=op?.[2]==='K'?+ins[2]:-1, b=op?.[3]==='K'?+ins[3]:-1;
       if (a>=MC.NK) ins[2]=slots.get(a)??a;
@@ -605,16 +616,12 @@
     /** an instruction of two values into a new register @param {string} op @param {Val} a @param {Val} [b] @param {number} [imm] @returns {Val} */
     const op2 = (op, a, b, imm) => { const ch = b ? chOf(a, b) : chOf(a), ra = reg(a), rb = b ? reg(b) : { r: 0 }, d = alloc(); emit(ch, op, d, ra.r, rb.r, imm); return { r: d, ch }; };
     const opI = (/** @type {string} */ op, /** @type {Val} */ a, /** @type {number} */ imm) => op2(op, a, undefined, imm);
-    // (a value 1 where x is below 0, else 0: x's sign, -1 where below, then 0 or -1, then 1 or 0)
-    /** @param {Val} x a register this may change */
-    const ltz = x => {
-      const v = /** @type {{ r: number, ch: boolean }} */ (x), m1 = reg({ c: -1 }), z = reg({ c: 0 });
-      emit(v.ch, 'KIFNEG', v.r, m1.r); emit(v.ch, 'KMIN', v.r, v.r, z.r); emit(v.ch, 'KMULI', v.r, v.r, 0, -1); return { r: v.r, ch: v.ch, b: true };
+    /** @param {Val} a @param {Val} b @param {number} mode @returns {Val} */
+    const compare = (a,b,mode) => {
+      if (isC(a) && isC(b)) return {c:+(mode===0?a.c<b.c:mode===1?a.c<=b.c:mode===2?a.c===b.c:a.c!==b.c),b:true};
+      return Object.assign(op2('KCMP',a,b,mode),{b:true});
     };
-    const lt = (/** @type {Val} */ a, /** @type {Val} */ b) => isC(a) && isC(b) ? { c: +(a.c < b.c), b: true } : ltz(op2('KSUB', a, b));
-    const nz = (/** @type {Val} */ x) => { if (isC(x)) return { c: +(x.c !== 0 && !Number.isNaN(x.c)), b: true }; const n = opI('KMULI', x, -1); const v = /** @type {{ r: number, ch: boolean }} */ (n); emit(v.ch, 'KMIN', v.r, v.r, reg(x).r); return ltz(n); }; // (-|x| below 0)
-    const not = (/** @type {Val} */ x) => { const t = x.b ? x : nz(x); return isC(t) ? { c: 1 - t.c, b: true } : Object.assign(add(neg(t), { c: 1 }), { b: true }); };
-    const bool = (/** @type {Val} */ x) => x.b ? x : nz(x);
+    const bool = (/** @type {Val} */ x) => x.b ? x : compare(x,{c:0},3);
     /** @param {Val} a @param {Val} b @returns {Val} */
     const add = (a, b) => isC(a) && isC(b) ? { c: a.c + b.c } : isC(b) ? opI('KADDI', a, b.c) : isC(a) ? opI('KADDI', b, a.c) : op2('KADD', a, b);
     const neg = (/** @type {Val} */ a) => isC(a) ? { c: -a.c } : opI('KMULI', a, -1);
@@ -627,11 +634,17 @@
       const q = op2('KDIV', a, b), v = /** @type {{ r: number, ch: boolean }} */ (q); emit(v.ch, 'KFLOOR', v.r, v.r); return sub(a, mul(q, b));
     };
     const floor = (/** @type {Val} */ a) => isC(a) ? { c: Math.floor(a.c) } : opI('KFLOOR', a, 0);
-    /** a choice: c 1 or 0 between a and b, exactly (c a + (1 - c) b) @param {Val} c @param {()=>Val} nc 1 - c @param {Val} a @param {Val} b */
-    const pick = (c, nc, a, b) => {
+    // Select the active value directly. Zero times an overflowing alternative
+    // would contaminate a valid sample and any feedback derived from it.
+    /** @param {Val} c @param {Val} a @param {Val} b @returns {Val} */
+    const pick = (c,a,b) => {
       if (isC(c)) return c.c ? a : b;
-      const mix=isC(b) && b.c===0 ? mul(a,c) : isC(a) && a.c===0 ? mul(b,nc()) : add(mul(a,c),mul(b,nc()));
-      return Object.assign(mix,a.b && b.b ? {b:true} : {});
+      const flag=a.b && b.b ? true : undefined;
+      if (isC(a) && isC(b) && a.c===1 && b.c===0) return {...c,b:flag};
+      const ch=chOf(c,a,b), yes=reg(a).r, no=reg(b).r, d=alloc();
+      emit(ch,'KMOV',d,no);
+      emit(ch,'KSEL',d,yes,c.r);
+      return {r:d,ch,b:flag};
     };
     const fn = (/** @type {Val} */ a, /** @type {number} */ k, /** @type {number} */ scale) => { const x = scale === 1 ? a : mul(a, { c: scale }); return opI('KFN', x, k); };
     const want = (/** @type {Val} */ v, /** @type {string} */ o) => { if (v.b) throw bad(line, o + ' WANTS NUMBERS'); return v; };
@@ -724,7 +737,7 @@
           return sum;
         }
         case 'neg': return neg(want(ex(e.a, env), 'MINUS'));
-        case 'not': return not(ex(e.a, env));
+        case 'not': return compare(ex(e.a,env),{c:0},2);
         case 'bin': {
           const o = e.o, a = ex(e.a, env);
           // Plain SPL can skip the right operand. A delay write there
@@ -735,13 +748,16 @@
           if (conditional) --inIf;
           if (o === 'and') { const x = bool(a), y = bool(b); return isC(x) && isC(y) ? { c: x.c * y.c, b: true } : Object.assign(op2('KMIN', x, y), { b: true }); }
           if (o === 'or') { const x = bool(a), y = bool(b); return isC(x) && isC(y) ? { c: Math.max(x.c, y.c), b: true } : Object.assign(op2('KMAX', x, y), { b: true }); }
-          if (o === '==' || o === '!=') { if (a.b !== b.b) return { c: o === '!=' ? 1 : 0, b: true }; const d = isC(a) && isC(b) ? { c: +(a.c !== b.c), b: true } : nz(sub(a, b)); return o === '!=' ? d : not(d); }
+          if (o==='==' || o==='!=') {
+            if (!!a.b !== !!b.b) return {c:+(o==='!='),b:true};
+            return compare(a,b,o==='=='?2:3);
+          }
           want(a, o); want(b, o);
           switch (o) {
-            case '<': return lt(a, b);
-            case '>': return lt(b, a);
-            case '<=': return not(lt(b, a));
-            case '>=': return not(lt(a, b));
+            case '<': return compare(a,b,0);
+            case '>': return compare(b,a,0);
+            case '<=': return compare(a,b,1);
+            case '>=': return compare(b,a,1);
             case '+': return add(a, b);
             case '-': return sub(a, b);
             case '*': return mul(a, b);
@@ -1106,7 +1122,7 @@
               const isr={r:6,ch:true};
               let advance=div(mul(mul({r:READS.bpm,ch:true},isr),{c:1/15}),length);
               const acc=bank(1,'syncPhase'), current={r:acc,ch:true};
-              const sync=lt({c:0},beats);
+              const sync=compare({c:0},beats,0);
               const free=op2('KMIN',mul(op2('KMAX',control(args[1],env),{c:0}),isr),{c:1});
               advance=add(free,mul(sub(advance,free),sync));
               const base=sub(div({r:READS.pos,ch:true},length),advance);
@@ -1217,9 +1233,10 @@
             if (isC(c)) { const own = new Map(env); ++inIf; sts(c.c ? s.yes : s.no, own); --inIf; for (const k of env.keys()) env.set(k, /** @type {Ent} */ (own.get(k))); break; }
             const yes = new Map(env), no = new Map(env); ++inIf; sts(s.yes, yes); sts(s.no, no); --inIf;
             line = lineOf(s.line);
-            /** @type {Val|undefined} */ let inverse;
-            const nc = () => inverse??=sub({ c: 1 }, c);
-            for (const [k, e0] of env) { const a = /** @type {Ent} */ (yes.get(k)), b = /** @type {Ent} */ (no.get(k)); if (a.v !== b.v) env.set(k, Object.assign({}, e0, { assigned:line, v: pick(c, nc, a.v, b.v) })); }
+            for (const [k, e0] of env) {
+              const a = /** @type {Ent} */ (yes.get(k)), b = /** @type {Ent} */ (no.get(k));
+              if (a.v !== b.v) env.set(k,{...e0,assigned:line,v:pick(c,a.v,b.v)});
+            }
             break;
           }
           case 'for': {
@@ -1421,7 +1438,7 @@
         written.add(ins[1]);
       }
     }
-    const blocks=direct ? {code:[],source:[]} : !states.length && (!lns.length || blockRead || (delays.size && !sampleRead)) ? feedForwardBlocks(pre,body,bodyLines,consts) : undefined;
+    const blocks=direct ? {code:[],source:[]} : !states.length && (!lns.length || blockRead || (delays.size && !sampleRead)) ? feedForwardBlocks(pre,body,bodyLines) : undefined;
     if (blockRead && !blocks) throw bad(blockRead,'This effect needs a sample loop. Use tapSamples instead of blockTap.');
     if (blocks && post.length===2 && [0,1].every(ch=>{
       const move=blocks.code[blocks.code.length-2+ch];
@@ -1445,6 +1462,14 @@
     // do the rounding. Keep separate source lines independently traceable.
     for (let i=code.length-1;i>0;i--) {
       const move=code[i], op=code[i-1];
+      // A selection often inherits its fallback's register. KSEL reads
+      // the old destination, so copying that value to itself is redundant.
+      if (move[0]==='KMOV' && move[1]===move[2] && !move[5] &&
+          code[i+1]?.[0]==='KSEL' && code[i+1][1]===move[1]) {
+        code.splice(i,1);
+        sourceLines.splice(i,1);
+        continue;
+      }
       if (!move[5] || move[1]!==move[2] || op[1]!==move[1] || sourceLines[i]!==sourceLines[i-1]) continue;
       if (!(move[0]==='KMOV' && /^K(ADD|MUL|SUB|DIV)I?$/.test(String(op[0]))) &&
           !(move[0]==='BMOV' && /^B(ADD|MUL|SUB|DIV)[IK]?$/.test(String(op[0])))) continue;

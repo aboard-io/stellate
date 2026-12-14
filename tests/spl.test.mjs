@@ -347,7 +347,7 @@ end`);
       const e = call('microRun', p, inL, inR, knobs, sr, null,null,null,null,null,null,null,null,[120,0,8/sr]);
       if (!(e && o.L.every((x, i) => x === Math.fround(e[0][i])) && o.R.every((x, i) => x === Math.fround(e[1][i])))) eng1 = false;
     }
-    check(v.ok && p.mc === 4 && p.code.some(c => c[0] === 'SAMPLE')===(!['tremolo','look-comp','fuzz-2x','folder-2x','drive','exciter','compressor','noise-gate','de-esser','autopan','filter','wah','crusher','ring-mod','lo-fi','trance-gate','chopper','amp-tremolo','machine-echo','wider','ping-pong','flanger','doubler','transient','sponsor-duck','ensemble','ensemble-c'].includes(f)) && refOk && worst < 1e-6 && eng1 && /^effect/m.test(p.spl) && p.spl.includes('#'),
+    check(v.ok && p.mc === 4 && p.code.some(c => c[0] === 'SAMPLE')===(!['folder','tremolo','look-comp','fuzz-2x','folder-2x','drive','exciter','compressor','noise-gate','de-esser','autopan','filter','wah','crusher','ring-mod','lo-fi','trance-gate','chopper','amp-tremolo','machine-echo','wider','ping-pong','flanger','doubler','transient','sponsor-duck','ensemble','ensemble-c'].includes(f)) && refOk && worst < 1e-6 && eng1 && /^effect/m.test(p.spl) && p.spl.includes('#'),
       f.toUpperCase() + ': compiles (' + p.code.length + ' steps, ' + v.cost + ' cycles), the program matches the block run as SPL at four settings (worst ' + worst.toExponential(1) + '), the engine plays it to the bit, the block kept with its comments');
   }
   // More temporary results than physical registers. The coefficient must
@@ -515,6 +515,33 @@ end`);
     const flags=MC.machine(compare.prog,sr).run(a,b,[]), wasm=call('microRun',compare.prog,a,b,[],sr);
     check(compare.prog.code.some(c=>c[0]==='BGT') && a.every((v,i)=>flags.L[i]===+(v>0) && wasm[0][i]===flags.L[i]),
       'block comparison keeps strict equality, operand order and a partial final block');
+  }
+  // Exercise both compiler paths. Each branch writes both channels from
+  // shared values, including equality and the last partial chunk.
+  for (const [op,cmp] of [['<',(a,b)=>a<b],['<=',(a,b)=>a<=b],['>',(a,b)=>a>b],
+      ['>=',(a,b)=>a>=b],['==',(a,b)=>a===b],['!=',(a,b)=>a!==b]]) {
+    for (const feedback of [false,true]) {
+      const source=['effect CHOOSE',...(feedback?['state memory = 0','memory = left + memory * 0.5']:[]),
+        'let a = left','let b = right','if a '+op+' b','  left = a + 1','  right = a - 1',
+        'else','  left = b + 2','  right = b - 2','end',...(feedback?['right = right + memory']:[]),'end'];
+      const r=E.from(source.join('\n')), p=r.prog;
+      const x=Array.from({length:137},(_,i)=>(i%5-2)/4), y=x.map((v,i)=>i%2?v:0);
+      const js=MC.machine(p,sr).run(x,y,[]), wasm=call('microRun',p,x,y,[],sr);
+      const line=source.findIndex(s=>s.startsWith('if '))+1;
+      const branches=p.code.flatMap((c,i)=>c[0]===(feedback?'KSEL':'BSEL')?[r.sourceLines[i]]:[]);
+      let memory=0;
+      check(branches.length===2 && branches.every(n=>n===line) && x.every((a,i)=>{
+        const b=y[i], take=cmp(a,b);
+        memory=feedback?a+memory*0.5:0;
+        return js.L[i]===(take?a+1:b+2) && js.R[i]===Math.fround((take?a-1:b-2)+memory)
+          && js.L[i]===Math.fround(wasm[0][i]) && js.R[i]===Math.fround(wasm[1][i]);
+      }),op+' selects both outputs and traces to IF in '+(feedback?'a feedback loop':'block code'));
+    }
+  }
+  {
+    const r=E.from('effect GUARD\nstate history = 0\nif left < 2\n  history = pow(left, 1000)\nelse\n  history = history + 1\nend\nleft = history\nend');
+    const x=[10,10,1,10], js=MC.machine(r.prog,sr).run(x,x,[]), wasm=call('microRun',r.prog,x,x,[],sr);
+    check([1,2,1,2].every((v,i)=>js.L[i]===v && wasm[0][i]===v),'an unused branch cannot poison the feedback state');
   }
   const header='effect PRESS\nknob LOOK\ncontrol LOOK "Time" linear 1 20 "ms"\nlookahead LOOK\n';
   for (const [body,loop] of [

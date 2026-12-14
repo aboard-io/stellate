@@ -230,7 +230,7 @@ const db = x => 20 * Math.log10(x + 1e-12);
 }
 {
   let seed = 7272; const rnd = k => { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return (seed >>> 8) % k; };
-  const OPSR = ['BADD', 'BSUB', 'BMUL', 'BMULI', 'BADDK', 'BMULK', 'BTANH', 'BSAT', 'BMOV', 'BK', 'BCLIP', 'BMIN', 'BLAG', 'BSVF', 'BQ', 'KADD', 'KMULI', 'KLAST', 'BSEL', 'BENV', 'BPHASE'];
+  const OPSR = ['BADD', 'BSUB', 'BMUL', 'BMULI', 'BADDK', 'BMULK', 'BTANH', 'BSAT', 'BMOV', 'BK', 'BCLIP', 'BMIN', 'BLAG', 'BSVF', 'BQ', 'KADD', 'KMULI', 'KLAST', 'BSEL', 'BENV', 'BPHASE', 'KCMP', 'BCMP', 'KSEL'];
   const exactly = (x, y) => (!Number.isFinite(x) && y == null) || x === Math.fround(y);
   let n = 0, bad = '';
   for (let t = 0; t < 150 && !bad; ++t) {

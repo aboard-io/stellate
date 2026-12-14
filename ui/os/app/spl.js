@@ -358,15 +358,17 @@ function renderEffect(d) {
   if (!dsp.ok) { d.error='The DSP could not load this program.'; return; }
   const bpm=d.bpm, inc=bpm/(15*testRate);
   const left=new Float32Array(d.dry.length), right=new Float32Array(left.length);
-  let i=0, peak=0;
+  let i=0, peak=0, liveSize=256;
   // Yield between blocks. A newer knob movement retires the old render.
   function block() {
     if ((d.design?bench:A.effectDraft())!==d) return;
     // Split at the simulated key release, even within a render block.
     if (i===release) dsp.note(0,velocity);
     // Leave time for the live audition while preparing the offline comparison.
-    const playing=test.loop && test.draft===d;
-    const size=playing ? 256 : (d.read.prog.cost??0)>400 ? 1024 : 4096;
+    // A knob can replace the draft before the next screen refresh.
+    const playing=test.loop;
+    const start=playing ? performance.now() : 0;
+    const size=playing ? liveSize : (d.read.prog.cost??0)>400 ? 1024 : 4096;
     const part=d.dry.subarray(i,Math.min(i+size,i<release?release:d.dry.length));
     if (d.side) dsp.setSide(d.side.subarray(i,i+part.length));
     const {L,R}=dsp.run(part,part,d.values,bpm,4*((d.read.face.startBeat??1)-1)+inc*i,inc);
@@ -377,8 +379,16 @@ function renderEffect(d) {
     if (i-part.length<d.scopeSamples && d.read.face.wave && i>=d.scopeSamples) {
       d.wave=[left,right]; d.peak=peak;
     }
-    if (i<left.length) setTimeout(block,playing?24:0);
-    else { d.wet=[left,right]; d.peak=peak; d.spectrum=previewSpectrum(d); }
+    if (i<left.length) {
+      // Scale up cheap block programs without stealing a frame from a
+      // running feedback loop. Keep chunk boundaries aligned to the chip.
+      const ms=playing ? performance.now()-start : 0;
+      if (playing && part.length===size) {
+        if (ms<1) liveSize=Math.min(4096,2*size);
+        if (ms>4) liveSize=Math.max(256,size/2);
+      }
+      setTimeout(block,playing ? Math.min(24,ms*5) : 0);
+    } else { d.wet=[left,right]; d.peak=peak; d.spectrum=previewSpectrum(d); }
   }
   block();
 }

@@ -106,7 +106,10 @@
     ["SAMPLE","-","-","-",4,0,0,0,0,4],
     ["END","-","-","-",0,0,0,0,0,4],
     ["QVAR","Q","K","K",1,1,1,0,3,4],
-    ["BSLIDE","B","W","K",4,0,0,0,0,4]
+    ["BSLIDE","B","W","K",4,0,0,0,0,4],
+    ["KCMP","W","K","K",1,1,1,0,3,4],
+    ["BCMP","B","B","B",2,0,1,0,3,4],
+    ["KSEL","W","K","K",1,1,0,0,0,4]
   ]/*END*/;
   // the native blocks a program may call (NATIVE): the machine's own inserts, each at its price, in the engine's order
   // (USER and MULTIMODE left out; Model.cpp INSERT_NAMES and INS_COST, held to them by tests/s88micro.cpp). A name may end in ":m", the slot's mode.
@@ -363,7 +366,7 @@
       const fields = [1, 2, 3].map(q => reg(o[q], c[q] || 0));
       const args = fields.filter(Boolean);
       const inputs = fields.filter((name, j) => name && (o[j + 1] === 'K' || (j > 0 && (o[j + 1] === 'B' || o[j + 1] === 'Q' || o[j + 1] === 'V'))));
-      if (o[0] === 'KIFNEG') inputs.push(fields[0]);
+      if (o[0] === 'KIFNEG' || o[0] === 'KSEL') inputs.push(fields[0]);
       // BCLOCK reads the first register of its writable timing bank.
       if (o[0] === 'BCLOCK') inputs.push(fields[2]);
       if (o[1]==='V') lanes.set(c[1],o[0]==='VBANK' ? c[4]&63 : lanes.get(c[2]));
@@ -383,6 +386,7 @@
       if (o[0]==='VMIX' && c[4]) writers.set('B'+(c[1]+1),i);
       if (o[0]==='BCLOCK') for (let k=1;k<=3;k++) writers.set(kName(c[3]+k),i);
       if (o[0] === 'NATIVE') args.push(String((p.natives || [])[c[4] || 0] || 'N' + (c[4] || 0)));
+      else if (o[0]==='KCMP' || o[0]==='BCMP') args.push(['<','<=','==','!='][c[4]||0]);
       else if (o[6]) args.push(String(+(c[4] || 0).toPrecision(6)));
       return { address: String(i + 1).padStart(3, '0'), op: o[0] + (c[5] ? '.F' : ''), args, nested, sources };
     });
@@ -1467,6 +1471,7 @@
       return f32(a + f32(f32(b - a) * fr));
     };
     // one instruction over a chunk of m0 samples (in a SAMPLE region: one, and B is the region's RB)
+    const compareValues = (a,b,mode) => +(mode===0 ? a<b : mode===1 ? a<=b : mode===2 ? a===b : a!==b);
     let renderLength = 0;
     const step = (ci, m0, i0, bpm, pos16, inc16) => {
         const [op, di, ai, bi, im, fl] = code[ci], cc = memo[ci], ip = ci; // (cc: what it worked out last, kept from call to call, as the engine's)
@@ -1479,6 +1484,9 @@
           case 'KMUL': K[kd] = ka * kb; break; case 'KDIV': K[kd] = kb === 0 ? 0 : ka / kb; break; case 'KMIN': K[kd] = mn(ka, kb); break;
           case 'KMAX': K[kd] = mx(ka, kb); break; case 'KADDI': K[kd] = ka + im; break; case 'KMULI': K[kd] = ka * im; break;
           case 'KPOW': K[kd] = ka < 0 ? 0 : Math.pow(ka, kb); break; case 'KSIN': K[kd] = sin2pi(ka); break; case 'KFLOOR': K[kd] = Math.floor(ka); break;
+          case 'KCMP': K[kd]=compareValues(ka,kb,im); break;
+          case 'BCMP': for (let i=0;i<m;i++) d[i]=compareValues(a[i],b[i],im); break;
+          case 'KSEL': if (kb>0.5) K[kd]=ka; break;
           case 'KIFNEG': if (K[kd] < 0) K[kd] = ka; break; case 'KLEN': K[kd] = L[ai] ? L[ai].buf.length : 0; break; case 'KLAST': if (m > 0) K[kd] = B[ai][m - 1]; break;
           case 'QLP': design(Q[di], 0, ka, im, sr); break; case 'QHP': design(Q[di], 1, ka, im, sr); break; case 'QAP': design(Q[di], 2, ka, im, sr); break;
           case 'BSET': for (let i = 0; i < m; ++i) d[i] = im; break;
