@@ -53,7 +53,8 @@ C.defs('arrange', [
   
 ]);
 
-// The video chip already follows playback. Request a still when stopped.
+// Use the Video page's clock even before a song has saved video settings.
+// pump only advances frames that are due, including during playback.
 /** @param {number} x @param {number} y @param {number} w @param {number} h @param {number} at @param {number[]} starts */
 function monitorPanel(x,y,w,h,at,starts) {
   const s=M.song, section=s.sections[at], vid=V.vid;
@@ -61,15 +62,14 @@ function monitorPanel(x,y,w,h,at,starts) {
   x+=5; w-=10; y+=5; h-=10;
   const cycle=window.S88App.sectionCycle(s,at);
   const bottom=y+h-155-(cycle?23:0);
-  const active=vid.inUse(s);
   K.label('mon.title',x,y+7,w,'VIDEO','ink','head');
   const vh=Math.round(w*vid.H/vid.W);
   G.well(x,y+18,w,vh,'well');
-  if (active && !vid.ready() && vid.state==='OFF') vid.load();
-  if (active && vid.ready() && !vid.playing()) vid.pump(K.now());
-  const frame=active && vid.canvas();
+  if (!vid.ready() && vid.state!=='NONE') vid.load();
+  vid.pump(K.now());
+  const frame=vid.canvas();
   if (frame) G.imageSoft(frame,x+2,y+20,w-4,vh-4);
-  else K.label('mon.empty',x,y+18+vh/2,w,active?'LOADING':'OPEN VIDEO','g10','small','center');
+  else K.label('mon.empty',x,y+18+vh/2,w,vid.state==='NONE'?'NO VIDEO CHIP':'LOADING','g10','small','center');
   K.region(x,y+18,w,vh,{id:'mon.video',cmd:'go.vid',cursor:'hand',tip:'Open the video sequence',click:()=>C.exec('go.vid')});
   const top=y+vh+40, height=bottom-top-89;
   K.label('mon.master',x,top-10,w,'MASTER','ink','head');

@@ -9,6 +9,27 @@ module.exports = (H, assert) => {
   const T = {};
   const UI = path.join(__dirname, '..', '..', 'ui');
 
+  T['vid: Arrange draws the live default picture before the first video edit'] = async () => {
+    const vid=V.vid, saved=V.clone(M.song), canvas=vid.canvas, image=H.G.imageSoft;
+    try {
+      await C.exec('song.init',{}, {confirmed:true});
+      assert(!vid.inUse(M.song));
+      vid.useFactory(require(path.join(UI,'vse88.js')));
+      vid.wasmBinary=fs.readFileSync(path.join(UI,'vse88.wasm'));
+      await vid.load();
+      const frame={}, calls=[];
+      vid.canvas=()=>frame;
+      H.G.imageSoft=(source,...args)=>{if (source===frame) calls.push(args); else image(source,...args);};
+      H.page('arrange'); H.frames(2);
+      const h=H.hit('mon.video');
+      assert.deepStrictEqual(calls.at(-1),[h.x+2,h.y+2,h.w-4,h.h-4]);
+      assert(!H.texts.some(t=>t.s==='OPEN VIDEO'));
+      assert(!vid.inUse(M.song));
+      H.clickId('mon.video'); H.frames(1);
+      assert.strictEqual(U.page,'vid');
+    } finally { vid.canvas=canvas; H.G.imageSoft=image; V.setSong(saved); }
+  };
+
   T['vid: picture controls explain hidden layers and restore them without changing faders'] = async () => {
     const vid=V.vid, saved=V.clone(M.song), ui={...vid.ui()};
     try {

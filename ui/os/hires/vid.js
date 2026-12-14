@@ -370,7 +370,7 @@ const push = (/** @type {Song} */ s0) => {
   const inspect=span && selected ? selected : null;
   const progress=inspect ? tryNow(inspect.ch)?.pos ?? 128 : 0;
   const preview = inspect ? inspect.bar*16+span*progress/256 : vid.previewStep();
-  const resting=U.page==='vid' && vid.timelineVisible() && !playing() &&
+  const resting=(U.page==='arrange' || (U.page==='vid' && vid.timelineVisible())) && !playing() &&
     !vid.override && preview==null && vid.exportStep==null && vid.cues(s).some(q=>(q.slot??-1)>=0 || (q.generator??-1)>=0);
   const v = vid.of(s), play = playing() || !!vid.override || preview != null || resting;
   const pos = resting ? 0 : preview ?? posNow();
