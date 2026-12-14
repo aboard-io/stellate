@@ -164,9 +164,46 @@ A.designPreview=(p,src)=>{
 const testRate=32000;
 let session=0;
 const test=/** @type {S88AppApi['testSound']} */ (A.testSound={
-  draft:null,loop:false,sweep:false,dry:false,key:null,
+  draft:null,voice:null,loop:false,sweep:false,dry:false,key:null,
   stop(){session++; test.plot=undefined; test.loop=test.sweep=test.dry=false; test.key=null;}
 });
+// Audition the exact printed cycle without installing an operator. Remove
+// DC and harmonics above Nyquist before transposing the table.
+const cycleFft=()=>window.S88MicroFrame.makeFft(window.S88Micro.VOICE_PTS);
+/** @type {ReturnType<typeof cycleFft>|undefined} */ let voiceFft;
+function startVoiceTest() {
+  const id=++session, slot=U.design.prog, tool=U.design.tool, source=test.voice;
+  const hz=440*2**(((test.key??60)-69)/12);
+  const fft=voiceFft??=cycleFft(), n=fft.n;
+  const re=new Float64Array(n), im=new Float64Array(n);
+  let phase=0, age=0;
+  /** @type {MicroProg|undefined} */ let prior;
+  const ok=window.S88L.streamTest(size=>{
+    if (session!==id) return null;
+    const v=test.voice;
+    if (!v || (tool===SCRIPT && v!==source) || slot!==U.design.prog || tool!==U.design.tool || U.page!=='design' ||
+        U.lo?.on || (typeof document!=='undefined' && document.hidden) ||
+        (!test.loop && age>=testRate)) {test.stop();return null;}
+    if (prior!==v.program) {
+      prior=v.program;
+      re.set(A.voiceCycle(v)); im.fill(0);
+      fft.run(re,im,false);
+      const end=Math.min(n/2,Math.ceil(testRate/(2*hz)));
+      re[0]=im[0]=0;
+      re.fill(0,end,n-end+1); im.fill(0,end,n-end+1);
+      fft.run(re,im,true);
+    }
+    const out=new Float32Array(size);
+    for (let i=0;i<size;i++,age++) {
+      const j=Math.floor(phase), mix=phase-j;
+      const value=re[j]*(1-mix)+re[(j+1)%n]*mix;
+      out[i]=value/n*.22*Math.min(1,age/128,test.loop?1:Math.max(0,testRate-age)/1024);
+      phase=(phase+n*hz/testRate)%n;
+    }
+    return [out,out];
+  },testRate);
+  if (!ok) {test.stop();Host.say('Audio preview unavailable.');}
+}
 // One private DSP per audition. Only the control values change during a drag.
 // Play a pitched exciter or retune the string's declared MIDI control.
 function startTest() {
@@ -237,7 +274,7 @@ function startTest() {
   if (!ok) {test.stop();Host.say('Audio preview unavailable.');}
 }
 Doc.listeners.push((why,ops)=>{
-  if (why==='load' || ops.some(op=>!op.path.length)) bench=null;
+  if (why==='load' || ops.some(op=>!op.path.length)) {bench=null;test.stop();}
   if (!effect) return;
   if (why==='load' || ops.some(op=>!op.path.length)) { effect=null; return; }
   effect.base=M.song;
@@ -492,6 +529,7 @@ async function previewVoice(/** @type {CommandArgs} */ a) {
   const d=A.voiceDraft();
   if (a.hear) {
     if (!d) return;
+    test.stop();
     const wave=A.voiceCycle(d);
     if (!wave.some(v=>Math.abs(v)>1e-6)) return Host.say('This wave is silent. Raise a control.');
     // One second at 125 Hz, with a short fade at both ends.
@@ -1131,7 +1169,22 @@ A.splFind = name => {
   return a ? '' : 'genres/' + b;
 };
 // An unchanged factory tool can be reopened without risking an author's edits.
-let factoryPanel='';
+let factoryPanel='', openedSource='';
+const shippedPaths=new Set(SHIPPED.flatMap(folder=>folder.files.map(file=>pathOf(folder.kind,file))));
+A.scriptAddress=()=>shippedPaths.has(U.spl.name)?U.spl.name:'';
+// Links may open shipped text, never run arbitrary commands or replace a draft.
+A.openScriptAddress=async(path,wanted)=>{
+  if (!shippedPaths.has(path)) return;
+  if (U.spl.src && U.spl.src!==openedSource) {
+    Host.say('Keep this draft open. Open the script link in a new tab.');
+    return;
+  }
+  const original=U.spl.src;
+  const o=await A.splOpen(path,()=>wanted() && U.spl.src===original);
+  if (!o.ok) { if (wanted()) Host.say('Could not open '+path); return; }
+  if (path.startsWith('voices/') && A.voiceScript(o.src)) await C.exec('spl.voice',{});
+  if (path.startsWith('effects/') && A.effectPlan(o.src)) C.exec('spl.effect',{});
+};
 A.factoryPanelOpen = () => !!factoryPanel && U.spl.src===factoryPanel && U.spl.name.startsWith('panels/');
 /** one of the machine's scripts, into SCRIPT (U.spl.src) to read and RUN @param {string} name
  * @param {()=>boolean} [stillWanted]
@@ -1150,6 +1203,8 @@ A.splOpen = (name,stillWanted) => { const p = A.splFind(name); if (!p) return Pr
     if (family && src!=null) src=window.S88Pix.wipeVariants(src)[id-parseInt(family,10)];
     if ((stillWanted && !stillWanted()) || src == null || (patch && !src)) return { ok: false, path: p, src: '' };
     A.closePanel(); revision++; picture=null; pixel=null; voice=null; effect=null; pending=null; U.spl.out = []; U.spl.ran = 0; U.spl.src = String(src).slice(0, 20000); U.spl.err = ''; U.spl.line = 0; U.spl.name = p; if (U.design) U.design.tool = SCRIPT;
+    if (test.voice || test.draft) test.stop();
+    openedSource=U.spl.src;
     factoryPanel=p.startsWith('panels/') ? U.spl.src : '';
     savedVideo=null; destination=null;
     recalledScene=scene; recalledPixel=installed; recalledBackdrop=backdrop;
@@ -1778,7 +1833,7 @@ async function runPicture(/** @type {string} */ src) {
 C.defs('global', [
   { id:'design.signal',args:{n:'int?',sweep:'bool?'},label:'LOOP',icon:'loop',
     tip:'Repeat the test sound through the chip. Play a key to change its pitch.',
-    when:()=>!!test.draft,whyNot:'Open a test signal',gen:()=>({}),
+    when:()=>!!(test.draft || test.voice),whyNot:'Open a test signal',gen:()=>({}),
     run:(c,a)=>{
       if (A.aud.on) A.auditionStop(false);
       if (a.n!=null) {
@@ -1787,7 +1842,7 @@ C.defs('global', [
         test.sweep=a.sweep; test.loop=true; test.key=null;
       } else if (test.loop) {test.stop();return;}
       else test.loop=true;
-      startTest();
+      if (test.voice) startVoiceTest(); else startTest();
     } },
   { id:'design.listen',args:{},label:'TEST',icon:'speaker',
     tip:'Switch between the live insert and a separate SPL test signal.',

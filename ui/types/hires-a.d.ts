@@ -87,7 +87,7 @@ interface S88AppApi {
 interface S88ScreenApi {
   pixelView(d:PixelDraft,frame:PixelFrame,x:number,y:number,w:number,h:number):void;
   pixelChannel(plan:PixelPlan):ButtonOpts;
-  draftControl(id:string,r:Rect,c:FaceControl,j:number,value:number,def:number,cmd?:'spl.voice'|'spl.picture'|'spl.effect'|'design.preview'):void;
+  draftControl(id:string,r:Rect,c:FaceControl,j:number,value:number,def:number,cmd?:'spl.voice'|'spl.picture'|'spl.effect'|'design.preview'|'design.setting'):void;
   effectScope(d:EffectDraft,x:number,y:number,w:number,h:number):void;
   effectSettings(d:EffectDraft):{k:number;heading:string;control:FaceControl;value:number;def:number}[];
   effectButton(d:EffectDraft,dry:boolean):ButtonOpts;
@@ -95,8 +95,8 @@ interface S88ScreenApi {
   testInputs(d:EffectDraft):Array<Bound<SliderOpts,'get'|'set'>&{key:string,label:string}>;
   sideButton(d:EffectDraft):ButtonOpts;
   signalButton(d:EffectDraft):ButtonOpts;
-  voiceScope(d:VoiceDraft,x:number,y:number,w:number,h:number):void;
-  voiceSettings(d:VoiceDraft):{k:number;heading:string;control:FaceControl;value:number}[];
+  voiceScope(d:VoicePrint,x:number,y:number,w:number,h:number):void;
+  voiceSettings(d:VoicePrint):{k:number;heading:string;control:FaceControl;value:number}[];
   titleField(id:string,d:PixelDraft,x:number,y:number,w:number,h:number):void;
   pixelSettings(d:PixelDraft):{j:number;opts?:string[];fmt?:(v:number)=>string;control?:FaceControl;heading?:string;min:number;max:number;label:string;tip:string;get:()=>number;set:(v:number)=>void}[];
   /** (os/hires/course-card.js) a course's card over any page; the roll's overlay while it shows its voices */

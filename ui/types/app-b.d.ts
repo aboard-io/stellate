@@ -411,11 +411,11 @@ interface S88AppApi {
   listenTransition(draft: boolean): Promise<void>;
   effectPlan(src:string):S88EffectRead|null;
   effectDraft():EffectDraft|null;
-  testSound:{plot?:Partial<EffectDraft>;draft:EffectDraft|null;loop:boolean;sweep:boolean;dry:boolean;key:number|null;stop:()=>void};
+  testSound:{voice:VoicePrint|null;plot?:Partial<EffectDraft>;draft:EffectDraft|null;loop:boolean;sweep:boolean;dry:boolean;key:number|null;stop:()=>void};
   designPreview(p:MicroProg,src:string):EffectDraft|null;
   voiceScript(src:string):boolean;
   voiceDraft():VoiceDraft|null;
-  voiceCycle(d:VoiceDraft):Float32Array;
+  voiceCycle(d:VoicePrint):Float32Array;
   buildVoice(src:string):Promise<{program?:MicroProg;result:SplResult}>;
   installEffect(c:CommandCtx,p:MicroProg):boolean;
   voiceTargetError(c:CommandCtx,index?:number):string;
@@ -465,6 +465,8 @@ interface S88AppApi {
   SPL_SHIPPED: { kind: string, name: string, about: string, files: string[] }[];
   tutorials: HelpTutorial[];
   studies: [string, string, string][];
+  scriptAddress():string;
+  openScriptAddress(path:string,wanted:()=>boolean):Promise<void>;
   splFind(name: string): string;
   splOpenHint(path: string, src: string): string;
   factoryPanelOpen(): boolean;

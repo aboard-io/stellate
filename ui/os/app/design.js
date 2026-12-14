@@ -126,6 +126,7 @@ const editGraph = (c, fn) => {
   const i = U.design.prog, p = progs(c.s)[i], g = /** @type {MicroGraph} */ (JSON.parse(JSON.stringify(graphOf(c.s, i) || IO())));
   fn(g);
   const e = A.designEntry(g, p ? p.name : 'EFFECT', p && p.about, toolOfProg(p));
+  if (p?.tool==='VOICE' && p.ported) e.ported=p.ported;
   return [O.set(['micro', i], e)].concat(toolOfProg(p) === 'VOICE' ? reprint(c.s, i, e) : []);
 };
 // ---- VOICE DESIGN (section 49): a design printed into a wavetable set of the song's, its frames as the core's DSP-88
@@ -465,7 +466,7 @@ C.defs('design', [
     run: (c, a) => {
       if (a.tool != null && TOOL_OF[a.tool]) U.design.tool = a.tool | 0; // (a tool named: the walk's way in, from VID)
       const tool = toolNow(), i = Math.max(0, a.value | 0);
-      if (tool === 'VOICE') { const k = VOICE_OWN[Math.min(i, VOICE_OWN.length - 1)], o = MC.VOICES[k]; return addDesign(c, A.designEntry(JSON.parse(JSON.stringify(o.graph)), 'X', o.about, 'VOICE'), k); }
+      if (tool === 'VOICE') { const k = VOICE_OWN[Math.min(i, VOICE_OWN.length - 1)], o = MC.VOICES[k]; return addDesign(c, {...A.designEntry(JSON.parse(JSON.stringify(o.graph)), 'X', o.about, 'VOICE'),ported:k}, k); }
       if (tool === 'MANGLER') { const k = MANGLE_OWN[Math.min(i, MANGLE_OWN.length - 1)], o = MANGLE_FACTORY[k], g = JSON.parse(JSON.stringify(o.graph)); g.defaults = o.defaults.slice(); const e = A.designEntry(g, 'X', o.about, 'MANGLER'); if (o.spl) e.spl = o.spl; return addDesign(c, e, k); } // (one written in SPL: its script, comments and all)
       if (tool === 'WIPE') {
         const families=A.designWipeFamilies(), patch=wipePatches[i-families.length];

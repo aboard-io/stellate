@@ -97,7 +97,9 @@ Choose the pencil in the Script title bar or **Open → Choose script icon** on 
 
 ## Hear a voice before you use it
 
-Choose **Script → Open → Voices → Drawbar organ**. On the small display, tap **Preview**. Press **Hear** to try the displayed cycle at 125 Hz. Lower the 8-foot drawbar and listen again. Watch the second bar under the wave. Raise **Upper** and look for bars 4, 6 and 8.
+Open the [organ board](https://3.stellate.app/?boot=off#design/voices/organ). Click **Hold** next to the piano, then play a low key. Lower the drawbars one by one. Which numbered bar disappears when you lower the 8-foot drawbar? Choose **Stop** to release the sound. You can do this with Drums selected.
+
+For a private copy, open the [organ script](https://3.stellate.app/?boot=off#design/script/voices/organ) or choose **Script → Open → Voices → Drawbar organ**. On the small display, tap **Preview**. Press **Hear** to try the displayed cycle at 125 Hz. Lower the 8-foot drawbar and listen again. Watch the second bar under the wave. Raise **Upper** and look for bars 4, 6 and 8.
 
 The [organ](voices/organ.spl) builds six oscillators in a loop. Try replacing 6 with 7 in the harmonics list, preview again and raise **Upper**. Compare the spacing of the bars and the colour of the sound. Each bar shows one of the first sixteen harmonics relative to the strongest of those sixteen.
 
@@ -436,7 +438,7 @@ These inputs describe the whole track. If two notes overlap and you release the 
 
 In Design, **Loop** beside the piano repeats the test signal. **Sweep** moves a buzz from 40 Hz to 10 kHz and back. Play a piano key to hold a pitch, or to strike a string at that pitch. Compare **Dry** and **Effect** while turning a knob. Escape stops the loop. On a live insert, choose **Test** first and **Live** to return. **Hide** folds the microcode table.
 
-Copy the address to share a factory effect, for example [Stiff String](https://3.stellate.app/?boot=off#design/effects/stiff-string). The link opens a copy in Design if the song has none. It carries no edits or song data. The browser tab title shows the build.
+Copy the address to share a factory effect, for example [Stiff String](https://3.stellate.app/?boot=off#design/effects/stiff-string). The link opens a copy in Design if the song has none. Script addresses use `#design/script/folder/file` for programs in the shipped catalog. They open the original text without running the script. Open a link in a new tab to keep another draft in view. It carries no edits or song data. The browser tab title shows the build.
 
 Open **ZDF Ladder** in **Design → Music Effect → Factory**. Compare **Dry** and **Effect**. Drag **Cutoff** left and watch the sharp corners round off in the lower trace. Switch **Buzz** to **Hit** and raise **Resonance** to hear the filter ring. The knobs update the SPL defaults in your draft. **Apply** keeps them and **Revert** restores the saved design. Once the effect is in the mix, its live knobs control the selected insert.
 

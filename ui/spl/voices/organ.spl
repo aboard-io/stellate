@@ -17,7 +17,7 @@ design.control k=2 label="5 1/3'" group="Drawbars" unit="%" tip="Add a fifth abo
 design.control k=0 label="Upper" group="Drawbars" unit="%" tip="Bring in the fourth, sixth and eighth harmonics together."
 
 # The first three drawbars start open. The playing hand controls the upper three.
-design.move id="in" x=30 y=150
+design.move id="in" x=30 y=300
 for k in [1, 2, 3]
   let knob = "k" + str(k)
   design.setting k=k value=100

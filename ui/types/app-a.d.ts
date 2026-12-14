@@ -158,9 +158,12 @@ interface EffectDraft {
   src:string; base:Song; read:S88EffectRead; values:number[]; source:boolean; scroll:number;
   dry:Float32Array; note?:number; hold?:number; velocity?:number; side?:Float32Array|null; wet?:Float32Array[]; error?:string; hit:boolean; peak?:number;
 }
-interface VoiceDraft {
+interface VoicePrint {
+  program:MicroProg; frames:Float32Array[];
+}
+interface VoiceDraft extends VoicePrint {
   scroll?:number;
-  src:string; base:Song; program:MicroProg; frames:Float32Array[]; source:boolean; result:SplResult;
+  src:string; base:Song; source:boolean; result:SplResult;
 }
 type PixelDraft = PixelPlan & {
   original?:number[]; originalText?:string; scroll?:number;

@@ -222,7 +222,7 @@ V.trackTools = (x, y, h, ink = 'g11') => {
 function keyboard() {
   const y = 580, h = 40, live = M.status?.heldNotes?.[U.track];
   const test=window.S88App.testSound;
-  const down = (/** @type {number} */ n) => test.draft ? U.keys.held['k'+n]!=null : live ? live.includes(n) : U.keys.held['k' + n] != null;
+  const down = (/** @type {number} */ n) => test.draft || test.voice ? U.keys.held['k'+n]!=null : live ? live.includes(n) : U.keys.held['k' + n] != null;
   // Include the bass octave of the chord audition. Keep exact pitches as the keyboard scrolls.
   const study = U.page === 'chords' || U.page === 'arrange';
   const ch = study && M.song.progs[U.chords.p]?.chords[U.chords.sel];
@@ -257,7 +257,10 @@ function keyboard() {
   const wheel = (/** @type {number} */ b) => C.exec('keys.modwheel', { value: Host.clamp((y + h - b) / h, 0, 1) });
   K.region(mx, y, 14, h, { id: 'kb.mod', cursor: 'ns', cmd: 'keys.modwheel', tip: C.tipOf('keys.modwheel'), down: (a, b) => wheel(b), move: (a, b) => wheel(b), dbl: () => C.exec('keys.modwheel', { value: 0 }) });
   // AUDITION (os/app/shell.js): LOOP plays a phrase on the track over and over while you edit; under it, what it plays
-  if (test.draft) {
+  if (test.voice) {
+    K.button('kb.loop',78,y,56,18,{cmd:'design.signal',label:test.loop?'STOP':'HOLD',icon:null,on:test.loop,col:'play',tip:'Sustain a note while you adjust the voice.'});
+    K.label('kb.voice',78,y+30,56,test.key!=null?M.noteName(test.key):'VOICE','white','small');
+  } else if (test.draft) {
     K.button('kb.loop',78,y,56,18,{cmd:'design.signal',label:test.loop?'STOP':'LOOP',icon:null,on:test.loop,col:'play'});
     K.button('kb.sweep',78,y+22,56,18,{cmd:'design.signal',args:{sweep:!test.sweep},label:'SWEEP',icon:null,on:test.sweep,
       tip:'Sweep a buzz from 40 Hz to 10 kHz and back. A piano key holds a single pitch.'});
@@ -291,9 +294,10 @@ const keyTip = (/** @type {number} */ n) => { const o = sampleOpShown(), tr = /*
   return M.noteName(n) + (n === r ? ', the sample\'s root' : '') + (ns && n >= r && n < r + ns ? ', slice ' + (n - r + 1) : ''); };
 /** @param {string} id @param {number} x @param {number} y @param {number} w @param {number} h @param {number} n @param {number} [vy] @param {number} [vh] @param {string} [key] */
 function keyHit(id, x, y, w, h, n, vy = y, vh = h, key = id) {
-  const test=window.S88App.testSound.draft;
-  if (test) {
-    K.region(x,y,w,h,{id,cursor:'finger',cmd:'design.signal',tip:'Test '+test.read.name+' at '+M.noteName(n),
+  const {draft,voice}=window.S88App.testSound;
+  const name=voice?.program.name || draft?.read.name;
+  if (name) {
+    K.region(x,y,w,h,{id,cursor:'finger',cmd:'design.signal',tip:'Test '+name+' at '+M.noteName(n),
       down:()=>{U.keys.held[key]=n; C.exec('design.signal',{n});},up:()=>{delete U.keys.held[key];}});
     return;
   }
@@ -522,6 +526,7 @@ V.saveSong = async (name) => {
 let lastFrame = 0;
 function draw() {
   window.S88App.testSound.draft=null;
+  window.S88App.testSound.voice=null;
   K.hits = []; K.panels = []; K.bars = []; K.transient = null;
   consoleTabOff();
   if (BS && BS.draw()) return; // the start-up screen, while the machine starts (ui/os/hires/boot.js)
@@ -719,7 +724,7 @@ window.addEventListener('keydown', e => {
   if (e.repeat) { if (C.keyOf(e) !== 'left' && C.keyOf(e) !== 'right' && !/^(shift\+)?(up|down|left|right)$/.test(C.keyOf(e))) return; }
   const k = String(e.key || '').toLowerCase();
   if (QW.includes(k) && U.keys.typed[k] != null && !(e.metaKey || e.ctrlKey)) return; // held already
-  if (window.S88App.testSound.draft && QW.includes(k) && !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey) {
+  if ((window.S88App.testSound.draft || window.S88App.testSound.voice) && QW.includes(k) && !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey) {
     if (!e.repeat) C.exec('design.signal',{n:60+U.oct*12+QW.indexOf(k)});
     e.preventDefault(); return;
   }
@@ -737,17 +742,29 @@ window.addEventListener('resize', () => G.resize());
 // ======================================================================= starting up
 // Public factory identities only. Never put custom titles, patches or drafts in a link.
 const factorySlug = (/** @type {string} */ name) => name.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+let pendingScript='';
 const fromHash = () => {
   const hash=location.hash;
-  const link=/^#design\/effects\/([a-z0-9-]+)$/.exec(hash);
+  pendingScript='';
+  const script=/^#design\/script\/([a-z0-9_-]+\/[a-z0-9_-]+)$/.exec(hash);
+  if (script) {
+    V.go('design');
+    pendingScript=hash;
+    const tool=U.design.tool, prog=U.design.prog;
+    const wanted=()=>pendingScript===hash && U.page==='design' && U.design.tool===tool && U.design.prog===prog && !K.edit;
+    void window.S88App.openScriptAddress(script[1],wanted).finally(()=>{if (pendingScript===hash) pendingScript='';});
+    return;
+  }
+  const link=/^#design\/(effects|voices)\/([a-z0-9-]+)$/.exec(hash);
   if (link) {
-    const bank=window.S88App.DESIGN_MACHINE;
-    const i=bank.findIndex(m=>m.ported && factorySlug(m.name)===link[1]);
+    const voice=link[1]==='voices';
+    const bank=voice ? Object.keys(window.S88Micro.VOICES) : window.S88App.DESIGN_MACHINE.map(m=>m.ported?m.name:'');
+    const i=bank.findIndex(name=>name && factorySlug(name)===link[2]);
     if (i<0 || !M.song) return;
     V.go('design');
-    const existing=M.song.micro?.findIndex(p=>p.ported===bank[i].name) ?? -1;
+    const existing=M.song.micro?.findIndex(p=>p.ported===bank[i] && (p.tool==='VOICE')===voice) ?? -1;
     if (existing>=0) C.exec('design.prog',{value:existing});
-    else C.exec('design.open',{tool:2,value:i});
+    else C.exec('design.open',{tool:voice?5:2,value:i});
     return;
   }
   const m=/^#([a-z]+)(\d+)?$/i.exec(hash);
@@ -758,9 +775,12 @@ const fromHash = () => {
 };
 function designLink() {
   if (typeof location==='undefined' || typeof history==='undefined') return;
-  const name=window.S88App.designProg(M.song)?.ported;
+  if (pendingScript) return;
+  const script=window.S88App.DESIGN_TOOLS[U.design.tool]?.name==='SCRIPT' && window.S88App.scriptAddress();
+  const p=window.S88App.designProg(M.song), name=p?.ported;
+  const voice=name && p?.tool==='VOICE' && Object.hasOwn(window.S88Micro.VOICES,name);
   const factory=name && window.S88App.DESIGN_MACHINE.some(m=>m.ported && m.name===name);
-  const hash=factory?'#design/effects/'+factorySlug(name):'#design';
+  const hash=script?'#design/script/'+script:voice?'#design/voices/'+factorySlug(name):factory?'#design/effects/'+factorySlug(name):'#design';
   if (location.hash!==hash) try {history.replaceState(history.state,'',hash);} catch { /* embedded host */ }
 }
  // the engine and the library: if they take longer, the screen starts without them and says so

@@ -2107,6 +2107,61 @@ end`);
       assert.strictEqual(slot().p[15],90);
     } finally { Doc.load(start); H.frames(1); }
   };
+  T['design: script links only open shipped files and preserve edits'] = async () => {
+    const saved={...U.spl}, design={...U.design};
+    try {
+      H.page('design'); U.spl.src='';
+      const before=json(M.song);
+      await A.openScriptAddress('voices/organ',()=>false);
+      assert.equal(U.spl.src,'');
+      await A.openScriptAddress('voices/organ',()=>true); H.frames(2);
+      assert.equal(A.scriptAddress(),'voices/organ'); assert.equal(A.testSound.voice.program.name,'ORGAN');
+      await A.openScriptAddress('macros/private',()=>true);
+      assert.equal(A.scriptAddress(),'voices/organ');
+      await A.openScriptAddress('effects/zdf-ladder',()=>true); H.frames(2);
+      assert.equal(A.testSound.draft.read.name,'ZDF LADDER');
+      C.exec('spl.text',{value:'# keep this draft'});
+      await A.openScriptAddress('voices/organ',()=>true);
+      assert.equal(U.spl.src,'# keep this draft');
+      assert.equal(json(M.song),before);
+    } finally { Object.assign(U.design,design);Object.assign(U.spl,saved);H.frames(1); }
+  };
+  T['design: voice keys sustain the printed wave across edits without a track or operator'] = async () => {
+    const start=V.clone(M.song), design={...U.design}, stream=L.streamTest, script={...U.spl};
+    let read;
+    try {
+      L.streamTest=(fn,rate)=>{assert.equal(rate,32000);read=fn;return true;};
+      await C.exec('song.init',{}, {confirmed:true}); H.page('design');
+      U.design.view=0;
+      const open=name=>{
+        C.exec('design.open',{tool:5,value:Object.keys(window.S88Micro.VOICES).indexOf(name)});
+        H.frames(2);
+      };
+      open('SINE');
+      const before=json(M.song), history=Doc.history.length;
+      H.clickId('kb.loop'); H.frames(1); H.clickId('k69'); H.frames(1);
+      const buffer=read(1024)[0];
+      const peak=Math.max(...buffer);
+      assert(peak>0.21 && peak<=0.221,'normalised test level '+peak);
+      assert.equal(buffer.filter((v,i)=>i && v>=0 && buffer[i-1]<0).length,14,'440 Hz');
+      assert.equal(json(M.song),before);
+      assert.equal(Doc.history.length,history);
+      open('ORGAN'); assert.equal(read(1024),null);
+      assert(H.hit('dz.s3').y<H.hit('dz.s2').y,'SPL drawbar order');
+      const tracks=json(M.song.tracks);
+      H.clickId('kb.loop'); H.frames(1);
+      const plain=read(1024)[0];
+      H.hit('dz.s0').set(100); H.frames(2);
+      assert(A.testSound.loop && A.testSound.voice.program.defaults[0]===100);
+      assert(read(1024)[0].some(x=>x!==0) && plain.some(x=>x!==0));
+      assert.equal(json(M.song.tracks),tracks);
+      C.exec('aud.stop'); H.frames(1); assert.equal(read(1024),null);
+      await C.exec('spl.open',{name:'voices/pulse'}); H.frames(2);
+      H.clickId('k60'); H.frames(1);
+      assert(read(1024)[0].some(x=>x!==0) && A.testSound.voice.program.name==='PULSE');
+      H.page('mix'); H.frames(1); assert.equal(read(1024),null);
+    } finally {A.testSound.stop();L.streamTest=stream;Doc.load(start);Object.assign(U.design,design);Object.assign(U.spl,script);H.frames(1);}
+  };
   T['design: Stiff String keyboard and test loop bypass the selected drum track'] = async () => {
     const start=V.clone(M.song), saved={...U.design}, stream=L.streamTest;
     let next;

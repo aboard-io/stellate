@@ -777,9 +777,13 @@ function designEffect(d,p,edited,x,y,w,h) {
   const cy=y+height+6;
   if (!U.design.foldCode) readPanel('dz.code',edited?'DRAFT MICROCODE':'MICROCODE','mMEMORY',p,
     x,cy,w,h-height-6,'ink');
+  foldCode(x,cy,w,p.cost||0);
+}
+/** @param {number} x @param {number} cy @param {number} w @param {number} cost */
+function foldCode(x,cy,w,cost) {
   K.panels.push({stop:true,at:K.hits.length});
   K.button('dz.fold',U.design.foldCode?x:x+w-54,cy+2,U.design.foldCode?w:50,16,
-    {cmd:'design.code',label:U.design.foldCode?'MICROCODE  '+p.cost+' CYCLES':'HIDE',icon:null,font:'small'});
+    {cmd:'design.code',label:U.design.foldCode?'MICROCODE  '+cost+' CYCLES':'HIDE',icon:null,font:'small'});
 }
 /** @param {Rect} r @param {EffectDraft|null} d */
 function effectPanel(r,d) {
@@ -852,6 +856,7 @@ V.voiceSettings=d=>{
 };
 /** @param {Rect} r @param {VoiceDraft|null} d */
 function voicePanel(r,d) {
+  A.testSound.voice=d;
   const x=r.x+4,w=r.w-8,bottom=r.y+r.h;
   const rows=d ? V.voiceSettings(d).flatMap(o=>o.heading ? [o.heading,o] : [o]) : [];
   const scopeH=clamp(r.h-rows.length*22-148,84,142);
@@ -1782,6 +1787,10 @@ function side(p, x, y, w, h, active) {
   const top = K.panel(x, y, w, TOPH, n ? n.type : 'NODE', { icon: 'hand' });
   if (!n || !T) G.text(top.x, top.y + 6, 'NONE', 'g5', 'small');
   else {
+    if (voc() && n.type==='KNOB') {
+      const k=Math.round(n.p?.knob || 0);
+      K.button('dz.renameKnob',x+w-76,y+2,72,16,{cmd:'design.knob',args:{k},label:'RENAME',font:'small'});
+    }
     if (!rows && !extra) G.text(top.x, top.y + 6, 'NO SETTINGS', 'g5', 'small');
     T.params.slice(0, 6).forEach((q, i) => {
       const yy = top.y + i * 19, log = q[2] > 0 && q[3] / q[2] >= 100, fx = n.type === 'NATIVE' && q[0] === 'fx';
@@ -1961,6 +1970,8 @@ function side3(p, x, y, w, h) {
     K.meter(lp.x, lp.y + 14, lp.w, 4, Math.min(1, n / window.S88Note.MAX), { bg: 'g8', pad: 0 }); } : undefined);
 }
 // ======================================================================= a voice (section 49, VOICE DESIGN): its wave
+/** @type {WeakMap<MicroProg,Float32Array[]>} */
+const prints=new WeakMap();
 const wv = { key: '', fr: /** @type {Float32Array[]} */ ([]) }; // (the frames, printed again when the design changes)
 /** its frames as they print, drawn over each other (the first in grey, those between darker, the last in amber)
  * @param {MicroProg} p @param {number} x @param {number} y @param {number} w @param {number} h */
@@ -1982,6 +1993,33 @@ function wave(p, x, y, w, h) {
 }
 /** @param {MicroProg | null} p @param {number} x @param {number} y @param {number} w @param {number} h */
 function side4(p, x, y, w, h) {
+  if (p?.wave && !p.error && ![0,1,2,3].some(k=>A.liveDesignOf(k)===p)) {
+    const frames=prints.get(p) || A.designVoiceFrames(p);
+    prints.set(p,frames);
+    const d=A.testSound.voice={program:p,frames};
+    const rows=V.voiceSettings(d);
+    const bh=rows.length*22+rows.filter(o=>o.heading).length*14;
+    const scope=clamp(h-bh-(U.design.foldCode?90:174),60,210);
+    const ph=scope+bh+56;
+    const box=K.panel(x,y,w,ph,'WAVE  /  HARMONICS',{icon:'pSound'});
+    K.button('dz.voice.hear',x+w-66,y+2,62,16,{cmd:'design.signal',args:{n:60},label:'HEAR',icon:'speaker',font:'small',
+      tip:'Play middle C. The keyboard below plays this voice.'});
+    V.voiceScope(d,box.x,box.y,box.w,scope);
+    let at=box.y+scope+4;
+    for (const {k,heading,control,value} of rows) {
+      if (heading) {
+        K.label('dz.group.'+k,box.x,at+6,box.w,heading,'g4','small');
+        at+=14;
+      }
+      V.draftControl('dz.s'+k,{x:box.x,y:at,w:box.w,h:20},control,k,value,k?50:0,'design.setting');
+      at+=22;
+    }
+    K.elide('dz.keys',box.x,at+10,box.w,'Play the keys below. Hold sustains.','ink','small');
+    const cy=y+ph+6;
+    if (!U.design.foldCode) readPanel('dz.code','MICROCODE','mMEMORY',p,x,cy,w,y+h-cy,'ink');
+    foldCode(x,cy,w,p.cost||0);
+    return;
+  }
   const ph = 100, pp = K.panel(x, y, w, ph, 'WAVE', { icon: 'pSound' });
   if (p) wave(p, pp.x, pp.y, pp.w, pp.h - 4); else G.fill(pp.x, pp.y, pp.w, pp.h - 4, 'black');
   let yy = y + ph + 10;
