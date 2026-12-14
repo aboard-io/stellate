@@ -36,7 +36,7 @@ function draw(r) {
     G.fill(x + 46, y + 36, tgw, 11, tc); G.text(x + 51, y + 41.5, tag, 'black', 'small');
     const done = t.kind === 'room' ? A.roomProgress(t.id) : 0;
     const take = t.kind === 'room' && A.roomTakes(t.id) ? ' · YOUR TAKE' : '';
-    if (done || take) K.label('st.done' + i, x + 52 + tgw, y + 41.5, tw - 60 - tgw, (done ? done + ' STEPS DONE' : '') + (done ? take : take.slice(3)), 'g11', 'small');
+    if (done || take) K.label('st.done' + i, x + 52 + tgw, y + 41.5, tw - 92 - tgw, (done ? done + ' DONE' : '') + (done ? take : take.slice(3)), 'g11', 'small');
     G.wrap(t.about, tw - 20, 'ui').slice(0, Math.max(1, Math.floor((th - 70) / 14))).forEach((line, j) => G.text(x + 10, y + 68 + j * 14, line, 'ink', 'ui'));
     K.region(x, y, tw, th, { id: 'st.tile.' + t.id, cursor: 'hand', cmd: 'room.open', args: { name: t.id }, tip: t.title + ': ' + t.about,
       click: () => C.exec('room.open', { name: t.id }) });
