@@ -25,6 +25,7 @@
 'use strict';
 (function () {
   const MC = window.S88Micro;
+  const operands = new Map(MC.OPS.map(op=>[op[0],op]));
   /** @param {number} line @param {string} m */
   const bad = (line, m) => { const e = /** @type {Error & { line: number }} */ (new Error(m)); e.line = line; return e; };
   /** @param {FaceControl} c */
@@ -370,6 +371,14 @@
     /** @type {Set<number>} */ const written = new Set();
     sts(prog, env);
     line = at;
+    // Output expressions can still name an old state. Capture them
+    // before committing any assignments for the following sample.
+    for (const [i, n] of IO.entries()) {
+      const {v,assigned} = /** @type {Ent} */ (env.get(n));
+      line = assigned ?? at;
+      if (v.b) throw bad(line, n.toUpperCase() + ' IS A NUMBER, NOT A COMPARISON');
+      emit(false, 'BK', 2 + i, reg(v).r);
+    }
     // the states set for the next sample: each its new value, through a copy where it is another state's old one
     const olds = new Set(sreg.values());
     // Read every old state before overwriting any. Keep the assignment line
@@ -382,16 +391,26 @@
       const value = !isC(v) && olds.has(v.r) ? opI('KMULI', v, 1) : v;
       return [{r,value,assigned}];
     });
+    // Give a temporary its final state register when the old value is
+    // dead by the first write. Only sample-local temporaries qualify.
+    // A destination can also be a source in the same instruction.
+    /** @type {Map<number, number>} */ const firstWrite=new Map(), lastRead=new Map(), into=new Map();
+    body.forEach((ins,i)=>{
+      const op=operands.get(ins[0]);
+      if (op?.[1]==='W' && !firstWrite.has(+ins[1])) firstWrite.set(+ins[1],i);
+      for (let j=2;j<=3;j++) if (op?.[j]==='K') lastRead.set(+ins[j],i);
+    });
     for (const {r,value,assigned} of moved) {
       line = assigned ?? at;
       if (isC(value)) emit(false, 'KSET', r, 0, 0, value.c);
+      else if (!value.ch && !into.has(value.r) && (firstWrite.get(value.r)??-1)>=(lastRead.get(r)??0))
+        into.set(value.r,r);
       else emit(false, 'KMOV', r, value.r);
     }
-    for (const [i, n] of IO.entries()) {
-      const {v,assigned} = /** @type {Ent} */ (env.get(n));
-      line = assigned ?? at;
-      if (v.b) throw bad(line, n.toUpperCase() + ' IS A NUMBER, NOT A COMPARISON');
-      emit(false, 'BK', 2 + i, reg(v).r);
+    for (const ins of body) {
+      const op=operands.get(ins[0]);
+      for (let j=1;j<=3;j++) if (op?.[j]==='K' || op?.[j]==='W')
+        ins[j]=into.get(+ins[j])??ins[j];
     }
     const code = pre.concat([['SAMPLE', 0, 0, 0]], body, [['END', 0, 0, 0], ['BMOV', 0, 2], ['BMOV', 1, 3]]);
     const names = knobs.map(k => k.toUpperCase().slice(0, 10)); while (names.length < 4) names.push('P' + (names.length + 1));

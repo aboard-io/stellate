@@ -9972,8 +9972,10 @@ language (53.1's `numeric`) is the audio back end's. `ui/os/core/spl-effect.js` 
 - **The program** (version 4): what depends only on the knobs, `sr` and `bpm` (and constants, set by KSET once a chunk)
   is worked out before the region, once a chunk; everything else in one SAMPLE ... END (72): the sample read from B0 and
   B1 (KLAST), the arithmetic on scalar registers (a comparison by KIFNEG, KMIN and a sign; the functions by KFN, KPOW,
-  KFLOOR), a tap and a write through a block register (BK, DTAP, DWRITE), the states written back at the end through a
-  copy where one takes another's old value, the outputs into B2 and B3 (BK) and after the region into B0 and B1. A knob
+  KFLOOR) and a tap and a write through a block register (BK, DTAP, DWRITE). Outputs go into B2 and B3 (BK)
+  before the final state stores and into B0 and B1 after the region. A sample-local result can go directly into
+  its state register if the last read of the old value happens by the first write. Otherwise the old value stays
+  available through the output instructions. This lets a one-sample delay return the previous input correctly. A knob
   past four is P5..P16 (K128 on). Checked by the verifier; one too big says so (`IT DOES NOT FIT THE DSP-88`).
 - **In the song**: SPL runs the block as a call of the `effects` library (ui/spl/libraries/effects.spl: `effect_build`), which
   calls `design.program` (internal: a program given whole, checked as the engine checks it, added to the song's designs

@@ -84,6 +84,8 @@ The ten tools share [listening comparisons](../ui/spl/studios/README.md) across 
 
 [Note edit diagnostics](SPL-PANELS.md#find-a-broken-control) mark the SPL line that created a bad edit and identify its position in the list. [Editor checks](../tests/ui/design.js) cover constructors, handwritten maps, helpers and loop variations.
 
+[SPL Smoother](../ui/spl/effects/smoother.spl) matches the factory chip output in the [sample comparisons](../tests/spl.test.mjs) at 44.1, 48 and 96 kHz. The verifier prices the editable version at 120 cycles and the factory version at 110. Keep the factory path for now. The compiler now checks when a state register can safely hold its next value. This saves 12 cycles in Lowpass, six in Echo and three in Tremolo.
+
 ## Video library decisions
 
 [FFmpeg comparison and host adapter](ARCHITECTURE.md#movie-export) · tested at 25 and 30 fps.

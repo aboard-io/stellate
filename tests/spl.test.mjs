@@ -284,7 +284,23 @@ end`);
       return ch.every((v,i)=>v===expected[i] && v===Math.fround(wasm[k][i]) && v===Math.fround(plain[i]));
     }), 'SPL, JS and wasm agree across chunks with input B '+(!side?'unplugged':side[0]?'connected':'silent'));
   }
-  for (const f of ['lowpass', 'folder', 'echo', 'tremolo', 'string']) {
+  // An output can still refer to the previous sample after the state
+  // variable has been assigned a new register.
+  for (const [name,body] of [
+    ['delay','state a = 0\nright = a\na = left'],
+    ['swap','state a = 1\nstate b = 2\nlet old = a\na = b\nb = old\nleft = old\nright = a'],
+    ['alias','state a = 1\nlet old = a\na = a + left\nright = old\nleft = a'],
+    ['shared','state a = 1\nstate b = 2\nlet v = a + b\na = v\nb = v\nleft = a\nright = b']
+  ]) {
+    const r=E.from('effect TEST\n'+body+'\nend'), x=l.slice(0,70), y=rr.slice(0,70);
+    const ref=await S.run(E.reference(r,x,y,{sr}),quiet);
+    const actual=MC.machine(r.prog,sr).run(x,y,[],120), wasm=call('microRun',r.prog,x,y,[],sr);
+    check(ref.ok && [actual.L,actual.R].every((channel,k)=>{
+      const expected=JSON.parse(ref.out[k]);
+      return channel.every((v,i)=>v===Math.fround(expected[i]) && v===Math.fround(wasm[k][i]));
+    }),name+' preserves the old state through both outputs and across the chunk boundary');
+  }
+  for (const f of ['lowpass', 'folder', 'echo', 'tremolo', 'string', 'smoother']) {
     const src = readFileSync(join(root, 'ui/spl/effects', f + '.spl'), 'utf8'), r = E.from(src), p = r.prog, v = MC.verify(p);
     let worst = 0, refOk = true, eng1 = true;
     for (const knobs of [p.defaults, p.defaults.map((_, i) => (i * 37 + 13) % 101), p.defaults.map(() => 0), p.defaults.map(() => 100)]) {
@@ -297,6 +313,19 @@ end`);
     }
     check(v.ok && p.mc === 4 && p.code.some(c => c[0] === 'SAMPLE') && refOk && worst < 1e-6 && eng1 && /^effect/m.test(p.spl) && p.spl.includes('#'),
       f.toUpperCase() + ': compiles (' + p.code.length + ' steps, ' + v.cost + ' cycles), the program matches the block run as SPL at four settings (worst ' + worst.toExponential(1) + '), the engine plays it to the bit, the block kept with its comments');
+  }
+  const smooth=E.from(readFileSync(join(root,'ui/spl/effects/smoother.spl'),'utf8'));
+  const factory=JSON.parse(readFileSync(join(root,'ui/micro/smoother.json'),'utf8'));
+  check(!smooth.prog.code.some(c=>c[0]==='KMOV') && MC.verify(smooth.prog).cost<=120 &&
+    smooth.sourceLines.length===smooth.prog.code.length,'SMOOTHER writes four states directly and retains its source map');
+  for (const rate of [44100,48000,96000]) {
+    let worst=0;
+    for (const knobs of [factory.defaults,[0,0,100,100],[100,100,100,70],[21,77,59,90]]) {
+      const results=[factory,smooth.prog].map(p=>call('microRun',p,inL,inR,knobs,rate));
+      for (const side of [0,1]) for (let i=0;i<N;i++)
+        worst=Math.max(worst,Math.abs(results[0][side][i]-results[1][side][i]));
+    }
+    check(worst<1e-6,'SMOOTHER against factory DSP at '+rate+' Hz, worst sample difference '+worst);
   }
   const tremoloSource = readFileSync(join(root, 'ui/spl/effects/tremolo.spl'), 'utf8');
   const face = E.from(tremoloSource).face;

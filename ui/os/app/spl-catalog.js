@@ -575,6 +575,7 @@ window.S88App.splFiles = {
     "echo",
     "folder",
     "lowpass",
+    "smoother",
     "string",
     "tremolo"
   ],
@@ -943,6 +944,11 @@ window.S88App.splMetadata = {
     "title": "Low pass",
     "icon": "fx:FILTER",
     "about": "Lower Cutoff until the buzz sounds soft. Raise the resonance and listen for a whistle."
+  },
+  "effects/smoother": {
+    "title": "Smoother",
+    "icon": "fx:FILTER",
+    "about": "Lower Base, then raise Sense. Listen for the attack returning as the tail stays soft."
   },
   "effects/string": {
     "title": "Second string",
