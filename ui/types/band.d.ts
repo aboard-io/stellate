@@ -11,7 +11,7 @@ type BandMemberRole = 'drums' | 'bass' | 'keys' | 'lead';
 /** a track's role in the mix (B.roleOfMember; SMART MIX's) */
 type BandMixRole = 'drums' | 'bass' | 'keys' | 'pad' | 'lead' | 'voice';
 /** 4/4, 3/4, 12/8 */
-type BandMeter = '44' | '34' | '128' | '24' | '68' | '54' | '58' | '78' | '98';
+type BandMeter = '44' | '34' | '128' | '24' | '68' | '54' | '58' | '78' | '98' | '38';
 interface BandPulse { id: BandMeter; name: string; steps: number; beat: number; starts: number[]; block: number; transport: number }
 /** Stellate's modes (B.MODES) */
 type BandModeName = 'ION' | 'DOR' | 'PHR' | 'LYD' | 'MIX' | 'AEO' | 'HAR' | 'PENT' | 'BLUES' | 'PMAJ' | 'HIJAZ' | 'PELOG' | 'SHUR' | 'HOMAYUN' | 'CHAHARGAH';
@@ -43,7 +43,8 @@ type BandColour = [string, number, number, number, number, number, string, numbe
 interface BandFeel { swing: number; div: number }
 /** a genre (ui/genres.json), with what the arranger lays over it (B.genre, section 28) */
 interface BandGenre {
-  tradition?: string; tuning?: Tuning; practice?: string;
+  motion?: { m: number; type: string; low: number; high: number }[];
+  tradition?: string; score?: string; tuning?: Tuning; practice?: string;
   name: string; family: string; bpm: number; swing: number; key: number; meter: BandMeter; mode: string; subj: string;
   follow: string; chord: string; plan: string; secbars: number; hold: number; anchor: number; keys: string; walk: number;
   sent: string; kit: string;
@@ -244,7 +245,16 @@ interface BandKept {
   genre: string; themes: string[]; members: number[]; seed: number; words: string[][]; lift: BandLift | null;
 }
 /** song.band: what built it and what was done to it since (all of it optional: MORE LIKE marks any song) */
+type BandScoreHold = { part: 0 | 1; seed: number };
+type BandScoreBar = [number[][], number[][]];
+interface BandDiceScore {
+  id: string; source: string; patch: string; key: number; scale: string; bpm: number; meter: BandMeter; columns: number;
+  order: { name: string; part: 0 | 1; second?: boolean }[];
+  table: number[][]; bars: BandScoreBar[]; endings: Record<number, BandScoreBar>;
+}
+interface BandScoreRun { id: string; source: string; seeds: number[]; picks: number[][] }
 interface BandRecord extends Partial<BandKept> {
+  score?: BandScoreRun;
   text?: BandChantText; cast?: { voice: string; sing: Record<string, number> };
   units?: { start: number; bars: number; si: number }[]; style?: string;
   produced?: { density: number; reverbScale: number }; mixProfile?: string;
@@ -350,6 +360,14 @@ interface BandAddOpts {
 }
 
 /** ui/stellate.js: window.S88.band */
+interface BandBarPrint {
+  drums: number | null; rhythm: number | null; harmony: number; bass: number | null;
+  lead: number | null; shape: number | null; texture: number;
+}
+interface BandSeedProfile {
+  genre: string; meter: BandMeter; seed: number; form: string; rows: Map<string, BandBarPrint>;
+}
+type BandSeedDifference = { form: boolean } & Record<keyof BandBarPrint, { compared: number; changed: number }>;
 interface BandApi {
   meters: BandPulse[];
   pulse(meter?: string): BandPulse;
@@ -465,6 +483,9 @@ interface BandApi {
   flatten(song: BandSong, t: number): BandNote[][];
   addMember(song: BandSong, o?: BandAddOpts | null): BandBuiltSong;
   // reading a song back
+  rollScore(g: BandGenre, score: BandDiceScore, seed: number, hold?: BandScoreHold): BandSong;
+  seedProfile(song: BandBuiltSong): BandSeedProfile;
+  seedDifference(before: BandSeedProfile, after: BandSeedProfile): BandSeedDifference | null;
   chordInfo(song: BandBuiltSong): (bar: number, step: number) => number[];
   describe(song: BandBuiltSong, bars?: number, from?: number): string;
   // an empty song

@@ -846,6 +846,39 @@ module.exports = (H, assert) => {
     assert(!C.when('band.undo', {}), 'nothing more to undo here');
     H.clickId('bd.arrange'); assert.strictEqual(U.page, 'arrange', 'OPEN IN ARRANGE'); C.exec('transport.stop');
   };
+  T['COMPOSE: queued seeds keep their own numbers and compare corresponding bars'] = async () => {
+    H.page('band'); C.exec('band.pick', { name: 'HOUSE' });
+    U.band.seed = 7;
+    await C.exec('band.newSong', { genre: 'HOUSE' });
+    const a = C.exec('band.another'), b = C.exec('band.another');
+    await Promise.all([a, b]); H.frames(1);
+    assert.strictEqual(M.song.band.seed, 9);
+    assert.match(U.band.said, /Seed 9 vs 8 .*bars changed.*lead shape/);
+    C.exec('band.undo'); assert.strictEqual(M.song.band.seed, 8); assert.strictEqual(U.band.seed, 8);
+    C.exec('band.undo'); assert.strictEqual(M.song.band.seed, 7); assert.strictEqual(U.band.seed, 7);
+    C.exec('band.undo'); C.exec('transport.stop');
+  };
+  T['COMPOSE: Waltz dice score can keep either part, switch back to the band and undo'] = async () => {
+    H.page('band'); C.exec('band.search', { value: 'mozart' }); U.band.seed = 7; H.frames(2);
+    assert.strictEqual(U.band.genre, 'WALTZ');
+    assert(H.hit('bd.diceGame')); H.clickId('bd.diceGame'); H.frames(2);
+    assert(!H.hit('bd.mem0') && H.hit('bd.keep0'));
+    assert(!C.when('band.hold', { part: 0 }));
+    H.clickId('bd.new'); await H.tick(8); H.frames(1);
+    assert(M.song.band?.score, U.band.said);
+    assert.deepStrictEqual(M.song.band.score.seeds, [7, 7]);
+    assert.deepStrictEqual(M.song.tracks.map(t => t.patch.name), ['CONCERT GRAND', 'CONCERT GRAND']);
+    assert.deepStrictEqual(M.song.sections.map(s => s.bars), [3, 3, 3]);
+    const first = json();
+    H.clickId('bd.keep0'); H.frames(1); await C.exec('band.another');
+    assert.deepStrictEqual(M.song.band.score.seeds, [7, 8]);
+    H.frames(1); H.clickId('bd.keep1'); H.frames(1); await C.exec('band.another');
+    assert.deepStrictEqual(M.song.band.score.seeds, [9, 8]);
+    C.exec('band.undo'); assert.deepStrictEqual(U.band.hold, { part: 0, seed: 7 });
+    C.exec('band.undo'); assert.strictEqual(json(), first);
+    C.exec('band.dice'); H.frames(1); assert(H.hit('bd.mem0')); assert(!U.band.hold);
+    C.exec('band.undo'); C.exec('transport.stop'); C.exec('band.search', { value: '' });
+  };
   T['COMPOSE: MIX IN while playing swaps at the next bar (replaceSong, no stop), stays, stacks a step each; UNDO the same way; stopped, it plays'] = async () => {
     V.setSong(require('fs').readFileSync(require('path').join(__dirname, '../../ui/songs/river.json'), 'utf8')); V.resetHistory(); const river = json();
     H.page('band'); C.exec('band.pick', { name: 'DUB' }); H.frames(1); H.clickId('bd.amt1'); assert.strictEqual(U.band.amount, 50);

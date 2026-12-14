@@ -21,6 +21,9 @@ def beats(g)
 end
 
 def meter_words(g)
+  if g.meter == "38"
+    return "three eighth notes a bar"
+  end
   if g.meter == "68"
     return "two beats, each divided into three"
   end
@@ -419,7 +422,7 @@ def genre_room(g)
     "The lead " + sent_names()[g.sent] + ". The song's form is " + plan_names()[g.plan] + format(", in sections of {b} bars.", {b: g.secbars})))
   push(lesson, step("Make another",
     [another(), listen(5000)],
-    "Choose ANOTHER for a new song from the same rules. Listen: what stayed the same?",
+    "Tap the lead rhythm. Choose ANOTHER and try tapping it again. Where does it change?",
     ran("room.another"),
     "Listen for the same instruments in a different phrase. Which sound helped you recognize the style?"))
   return {title: name, surface: "band", genre: name, track: 0, lesson: lesson}

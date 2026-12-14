@@ -6,6 +6,8 @@ use "grooves"
 
 genre("WALTZ", "")
 tradition("SOCIAL DANCE")
+dice_score("waltz-1793")
+tags(["DICE GAME", "MOZART", "WÜRFELSPIEL", "WURFELSPIEL"])
 tempo(150, 0)
 meter("3/4")                            # say it before the drums and the themes: their bars are 12 steps
 key("D", "ION", "ION")

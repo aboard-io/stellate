@@ -27,6 +27,17 @@ def tempo(bpm, swing)
   design.genre.num f="swing" value=swing
 end
 
+# Mix a built-in insert with the part's sweep or swell. Member 0..3, mix in percent.
+# Use "OFF" to remove it. Swap the two percentages to fade the effect out as the part opens.
+def motion_insert(m, device, low, high)
+  design.genre.motion m=m type=device low=low high=high
+end
+
+# An optional historical score game available in Compose.
+def dice_score(id)
+  design.genre.score value=id
+end
+
 # A named tuning from Chords, resolved when compiling the genre.
 def temperament(name)
   design.genre.tuning value=name

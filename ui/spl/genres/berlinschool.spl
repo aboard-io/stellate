@@ -25,6 +25,7 @@ colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
 colour(2, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", -8)
 colour(3, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 8)
+motion_insert(2, "BBD", 12, 26)
 rules(0, 0, 2, ["LEAN", "SQUARE", "NOKIT"])
 
 began(1972, "Berlin", "stellate")

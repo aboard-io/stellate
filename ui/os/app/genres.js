@@ -58,8 +58,8 @@ const genreRec = name => {
 };
 const famCol = (/** @type {string} */ f) => FAM_COL[(GS.famIdx[f] || 0) % FAM_COL.length];
 // a whole new song for the genre at a seed (its own tracks and sounds, effects, tempo, scenes and chords)
-/** @param {string} name @param {number} seed @param {boolean} [lesson] @returns {Promise<SongData>} */
-async function makeSong(name, seed, lesson = false) {
+/** @param {string} name @param {number} seed @param {ReturnType<typeof buildOpts> | null} options @returns {Promise<SongData>} */
+async function makeSong(name, seed, options) {
   const band = bandApi();
   // a blank song of just the band (drums, bass, keys, lead) for the composer to fill: nothing of the old one stays
   const blank = A.INIT.song(); blank.tracks = [blank.tracks[0], blank.tracks[1], blank.tracks[2], blank.tracks[5]].map((t, i) => Object.assign(t, { name: ROLES[i], midiCh: i + 1 }));
@@ -70,32 +70,76 @@ async function makeSong(name, seed, lesson = false) {
   if (gr?.error) throw new Error((gr.line ? 'Line ' + gr.line + ': ' : '') + gr.error);
   const rules = gr || undefined;
   /** @type {SongData | null} */
-  let out = band.stub ? null : await band.build(fresh, Object.assign({ genre: name, seed, rules }, lesson ? {} : buildOpts()));
+  let out = band.stub ? null : await band.build(fresh, Object.assign({ genre: name, seed, rules }, options || {}));
   if (!out) out = stubBuild(name, seed);
   /** @type {SongData} */
   let song = typeof out === 'string' ? JSON.parse(out) : out;
   song.band = Object.assign({}, song.band || {}, { genre: name, seed });
   return smartMixBuilt(song, name);
 }
+/** @param {SongData} before @param {SongData} after */
+function compare(before, after) {
+  const a = before.band, b = after.band, api = bandApi();
+  if (!a?.form || !b?.form || a.genre !== b.genre || a.seed === b.seed ||
+      !a.harm || !b.harm || !api.seedProfile || !api.seedDifference) return null;
+  return api.seedDifference(api.seedProfile(/** @type {BandBuiltSong} */ (before)), api.seedProfile(/** @type {BandBuiltSong} */ (after)));
+}
+// Only compare consecutive builds. Editing the song breaks that chain.
+/** @param {SongData} before @param {SongData} after */
+function seedMessage(before, after) {
+  const a = before.band, b = after.band;
+  if (!b || lastStep() !== 'NEW ' + b.genre + ' SONG') return '';
+  const diff = compare(before, after);
+  if (!diff) return '';
+  const parts = [];
+  /** @param {string} label @param {{changed:number, compared:number}} v */
+  const show = (label, v) => {
+    if (!v.compared) return;
+    const p = Math.round(100 * v.changed / v.compared);
+    parts.push(label + ' ' + (v.changed && !p ? '<1' : p) + '%');
+  };
+  if (diff.drums.compared) show('drums', diff.drums);
+  else show('rhythm', diff.rhythm);
+  show('chords', diff.harmony);
+  show('lead shape', diff.shape);
+  return 'Seed ' + b.seed + ' vs ' + a.seed + ' · bars changed · ' + parts.join(', ');
+}
 // NEW SONG: the genre's song at the seed replaces this one (one undo step) and plays from the top. o.play false: just
 // made (tools); o.arrange: then ARRANGE (a double-click)
 /** @param {string} name @param {{ play?: boolean, arrange?: boolean }} [o] */
 function newSong(name, o = {}) {
+  // Snapshot controls at the click. Several ANOTHER requests can be in
+  // the queue while the first mix or score file is still loading.
+  const seed = U.band.seed, options = buildOpts(), hold = U.band.hold;
+  const game = U.band.dice && name === U.band.genre && genreRec(name)?.score;
   return serial(async () => {
-    const seed = U.band.seed;
     try {
-      const song = await makeSong(name, seed);
+      const band = bandApi();
+      let song;
+      if (game) {
+        const g = band.genre(name);
+        if (!band.rollScore || !g || !/^[a-z0-9-]+$/.test(game)) throw Error('Check the historical score');
+        const data = /** @type {BandDiceScore} */ (await L.fetchJSON('scores/' + game + '.json'));
+        song = band.rollScore(g, data, seed, hold);
+      } else song = await makeSong(name, seed, options);
+      const comparison = game ? '' : seedMessage(M.song, song);
       if (o.play !== false && A.chart().state !== 'STOPPED') A.transport('STOP');
       A.setSong(song, null, { label: 'NEW ' + name + ' SONG' });
       U.arrange.at = 0;
       if (o.play !== false) { if (M.flush) M.flush(); if (M.locate) M.locate({ bar: 0 }); A.transport('PLAY'); }
       if (o.arrange) A.toArrange();
-      tell(line('New ' + name + ' song, seed ' + seed + ': ', [M.song.bpm + ' BPM', ((M.song.key != null && M.NOTE_NAMES[M.song.key]) || '') + ' ' + M.song.scale, M.song.tracks.length + ' tracks']));
+      if (game) {
+        const parts = /** @type {BandScoreRun} */ (song.band?.score).seeds;
+        tell('Dice game · A seed ' + parts[0] + ', B seed ' + parts[1] + '. Hear the left hand change on the return.');
+      } else tell(comparison || line('New ' + name + ' song, seed ' + seed + ': ', [M.song.bpm + ' BPM', ((M.song.key != null && M.NOTE_NAMES[M.song.key]) || '') + ' ' + M.song.scale, M.song.tracks.length + ' tracks']));
     } catch (e) { tell("Couldn't make it: " + /** @type {Error} */ (e).message); }
   });
 }
 A.bandBuild = (/** @type {string} */ name) => newSong(name, { play: false });
-A.bandMake = (/** @type {string} */ name, /** @type {number} */ seed, lesson = false) => serial(() => makeSong(name, seed, lesson));
+A.bandMake = (/** @type {string} */ name, /** @type {number} */ seed, lesson = false) => {
+  const options = lesson ? null : buildOpts();
+  return serial(() => makeSong(name, seed, options));
+};
 // Gallery browsing runs only the players hook. Each result belongs to one
 // immutable genre record and seed, so a late reply cannot replace a newer cast.
 /** @type {WeakMap<GenreRow, {seed: number, cast: BandLineup}>} */
@@ -120,11 +164,23 @@ function lineup(rec) {
   }
   return cast;
 }
-A.band = { lineup, genres, shownOf, COLS, famCol, genreRec, select, ROLES, AMOUNTS, amount, aboutOf, bandOf, lastStep, LENGTHS, bandMembers, bandLength, yearText: (/** @type {GenreRow} */ g) => yearText(g) };
+A.band = { compare, lineup, genres, shownOf, COLS, famCol, genreRec, select, ROLES, AMOUNTS, amount, aboutOf, bandOf, lastStep, LENGTHS, bandMembers, bandLength, yearText: (/** @type {GenreRow} */ g) => yearText(g) };
 const known = (/** @type {string | null | undefined} */ n) => !!n && !!genres().find(g => g.name === n);
 C.defs('band', [
-  { id: 'band.search', args: { value: 'str' }, label: 'SEARCH A GENRE', noIcon: 'text', tip: 'Search by genre, place, family, scale or instrument', gen: (c, r) => ({ value: ['HOUSE', 'DUB', 'GREG', 'X'][rnd(r, 4)] }),
-    run: (c, a) => { U.band.q = String(a.value || ''); const v = U.band.q.toUpperCase(), list = genres(), hit = v && (list.find(g => g.name.startsWith(v)) || list.find(g => g.name.includes(v))); if (hit) select(hit.name); } },
+  { id: 'band.dice', args: {}, label: 'DICE GAME', icon: 'dice', on: () => !!U.band.dice,
+    when: () => !!U.band.genre && !!genreRec(U.band.genre)?.score, whyNot: () => 'Pick a genre with a score game',
+    tip: 'Use the historical keyboard score for this genre. Switch off to return to the band.',
+    needs: () => ['band.pick', { name: 'WALTZ' }], gen: () => ({}),
+    run: () => { U.band.dice = !U.band.dice; delete U.band.hold; } },
+  { id: 'band.hold', args: { part: 'int' }, label: 'KEEP PART', icon: 'link',
+    when: (c, a) => !!U.band.dice && (a.part === 0 || a.part === 1) && M.song.band?.genre === U.band.genre && !!M.song.band?.score?.seeds,
+    whyNot: () => 'Play the dice score first', on: (c, a) => U.band.hold?.part === a.part,
+    tip: 'Keep this part on the next roll. Tap again to release it.',
+    gen: () => ({ part: 0 }),
+    run: (c, a) => { if (U.band.hold?.part === a.part) delete U.band.hold;
+      else U.band.hold = { part: a.part, seed: M.song.band.score.seeds[a.part] }; } },
+  { id: 'band.search', args: { value: 'str' }, label: 'SEARCH A GENRE', noIcon: 'text', tip: 'Search by genre, place, family, meter, scale, instrument or score', gen: (c, r) => ({ value: ['HOUSE', 'DUB', 'GREG', 'X'][rnd(r, 4)] }),
+    run: (c, a) => { U.band.q = String(a.value || ''); const v = U.band.q.toUpperCase(), list = genres(), hit = v && (list.find(g => g.name.startsWith(v)) || list.find(g => g.name.includes(v)) || shownOf(list)[0]); if (hit) select(hit.name); } },
   { id: 'band.any', args: {}, label: 'ANY GENRE', icon: 'dice', tip: 'A random genre', gen: () => ({}), run: () => { const list = genres(), g = list[Math.floor(Math.random() * list.length)]; if (g) select(g.name); } },
   { id: 'band.pick', args: { name: 'str' }, label: 'A GENRE', icon: 'star', when: (c, a) => known(a.name), tip: 'Pick this genre', gen: pickArgs,
     run: (c, a) => { select(a.name); U.band.reveal = null; } },

@@ -21,14 +21,14 @@ const MINORISH = ['MINOR', 'PHRYGIAN', 'HARMONIC MIN', 'DORIAN', 'PENTA MINOR', 
 
 // what a built song is, as the rules read it
 function facts(s) {
-  const g = band.genre(s.band.genre), BN = g.meter === '44' ? 16 : 12, BT = g.meter === '128' ? 3 : 4, mem = s.band.members;
+  const g = band.genre(s.band.genre), { steps: BN, beat: BT, starts } = band.pulse(g.meter), mem = s.band.members;
   const notes = m => mem[m] >= 0 ? band.flatten(s, mem[m]) : [];
   const chords = [].concat(...(s.progs || []).map(p => p.chords));
   const seq = []; (s.sections || []).forEach(x => { const sc = s.scenes.find(q => q.id === x.scene), p = sc && (s.progs || []).find(q => q.id === sc.prog); if (p) p.chords.forEach(c => seq.push(c)); });
-  const lead = [].concat(...notes(3).filter(Boolean)), keys = notes(2), bass = [].concat(...notes(1).filter(Boolean)), drums = notes(0);
+  const lead = notes(3).flatMap((ns, bar) => ns.map(x => ({ ...x, bar }))), keys = notes(2), bass = [].concat(...notes(1).filter(Boolean)), drums = notes(0);
   const words = s.band.words || [];
   const groove = drums.map((b, i) => ['GROOVE', 'BUSIER'].includes((words[i] || [])[0]) ? b || [] : null).filter(Boolean);
-  const onBeats = (bars, pad) => { let a = 0, n = 0; bars.forEach(b => { for (let i = 0; i < BN; i += BT) { n++; if (b.some(x => x.s === i && x.n === pad)) a++; } }); return n ? a / n : 0; };
+  const onBeats = (bars, pad) => { let a = 0, n = 0; bars.forEach(b => { for (const i of starts) { n++; if (b.some(x => x.s === i && x.n === pad)) a++; } }); return n ? a / n : 0; };
   const keysOn = [].concat(...Array.from(keys).map((b, i) => ['THEME', 'AGAIN', 'GROWS', 'LANDS', 'CARRIES', 'SPARSER', 'ANSWER'].includes((words[i] || [])[2]) ? b || [] : [])).map(x => x.s);
   const stacks = []; keys.forEach(b => { const at = {}; (b || []).forEach(x => (at[x.s] = at[x.s] || []).push(x.n)); Object.values(at).forEach(v => { if (v.length > 1) stacks.push(v.sort((p, q) => p - q)); }); });
   return { g, s, BN, BT, chords, seq, lead, bass, keys, drums, groove, words,
@@ -81,24 +81,41 @@ const RULES = [
   ['chant', (st, n) => st === 'chant', [['no drummer', f => f.s.band.members[0] < 0 || !f.drums.some(b => b && b.length)]]],
   ['changes', (st, n) => !(band.ONE_IS_RIGHT || /^$/).test(n) && !['chant', 'techno'].includes(st), [['more than one chord', f => !f.ones]]],
 ];
-const t0 = Date.now(), misses = [], byRule = {};
-let checked = 0;
-for (const { name } of band.genres()) {
+// Share the same tests with the multi-seed audit. A genre covered only by
+// the fallback chord-count rule has no style-specific test.
+function familiesFor(name) {
   const st = band.styleOf(name);
-  const fams = RULES.filter(([, ap]) => ap(st, name));
-  if (!fams.length) continue;
-  let s; try { s = band.build(null, { genre: name, seed }); } catch (e) { misses.push([name, 'build', e.message]); continue; }
-  const f = facts(s); checked++;
-  for (const [fam, , rules] of fams) for (const [rule, test] of rules) {
-    const k = fam + ': ' + rule; byRule[k] = byRule[k] || { n: 0, miss: [] }; byRule[k].n++;
-    if (!test(f)) { byRule[k].miss.push(name); misses.push([name, fam, rule]); }
-  }
+  return RULES.filter(([, applies]) => applies(st, name));
 }
-console.log('idiom check: ' + checked + ' genres held to their families\' rules (seed ' + seed + ')');
-for (const [k, v] of Object.entries(byRule)) console.log('  ' + (v.miss.length ? 'MISS ' : 'ok   ') + k.padEnd(60) + ' ' + (v.n - v.miss.length) + '/' + v.n + (v.miss.length ? '  ' + v.miss.slice(0, all ? 999 : 8).join(', ') + (v.miss.length > 8 && !all ? ' ...' : '') : ''));
-const worst = {}; misses.forEach(([n]) => { worst[n] = (worst[n] || 0) + 1; });
-const w = Object.entries(worst).sort((a, b) => b[1] - a[1]).slice(0, 15);
-if (w.length) console.log('the worst: ' + w.map(([n, k]) => n + ' (' + k + ')').join(', '));
-console.log((misses.length ? misses.length + ' misses' : 'every genre keeps its idiom') + ', ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s');
-console.log(misses.length ? 'IDIOM CHECK FAILED' : 'IDIOM CHECK PASSED');
-process.exit(misses.length ? 1 : 0);
+function check(s, families = familiesFor(s.band.genre)) {
+  const f = facts(s), failed = [], tests = [];
+  for (const [family, , rules] of families) for (const [label, test] of rules) {
+    const kept = test(f);
+    tests.push({ family, label, kept });
+    if (!kept) failed.push(family + ' / ' + label);
+  }
+  return { families: families.map(([name]) => name), failed, tests };
+}
+module.exports = { check };
+if (require.main === module) {
+  const t0 = Date.now(), misses = [], byRule = {};
+  let checked = 0;
+  for (const { name } of band.genres()) {
+    const fams = familiesFor(name);
+    if (!fams.length) continue;
+    let s; try { s = band.build(null, { genre: name, seed }); } catch (e) { misses.push([name, 'build', e.message]); continue; }
+    checked++;
+    for (const { family, label, kept } of check(s, fams).tests) {
+      const k = family + ': ' + label; byRule[k] = byRule[k] || { n: 0, miss: [] }; byRule[k].n++;
+      if (!kept) { byRule[k].miss.push(name); misses.push([name, family, label]); }
+    }
+  }
+  console.log('idiom check: ' + checked + ' genres held to their families\' rules (seed ' + seed + ')');
+  for (const [k, v] of Object.entries(byRule)) console.log('  ' + (v.miss.length ? 'MISS ' : 'ok   ') + k.padEnd(60) + ' ' + (v.n - v.miss.length) + '/' + v.n + (v.miss.length ? '  ' + v.miss.slice(0, all ? 999 : 8).join(', ') + (v.miss.length > 8 && !all ? ' ...' : '') : ''));
+  const worst = {}; misses.forEach(([n]) => { worst[n] = (worst[n] || 0) + 1; });
+  const w = Object.entries(worst).sort((a, b) => b[1] - a[1]).slice(0, 15);
+  if (w.length) console.log('the worst: ' + w.map(([n, k]) => n + ' (' + k + ')').join(', '));
+  console.log((misses.length ? misses.length + ' misses' : 'all applicable checks passed') + ', ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s');
+  console.log(misses.length ? 'IDIOM CHECK FAILED' : 'IDIOM CHECK PASSED');
+  process.exitCode = misses.length ? 1 : 0;
+}

@@ -35,7 +35,10 @@ function aboutOf(rec) {
   try { scale = band.scaleOfGenre && !band.stub ? band.scaleOfGenre(rec.name) || '' : ''; } catch (e) { scale = ''; }
   return (rec.bpm || '?') + ' BPM · ' + (M.NOTE_NAMES[rec.key || 0] || '') + ' ' + (scale || rec.mode || '') + (rec.swing ? ' · SWUNG' : '');
 }
-function select(/** @type {string} */ name) { U.band.genre = name; U.band.reveal = name; }
+function select(/** @type {string} */ name) {
+  if (name !== U.band.genre) { delete U.band.dice; delete U.band.hold; }
+  U.band.genre = name; U.band.reveal = name;
+}
 const amount = () => AMOUNTS.includes(U.band.amount) ? U.band.amount : 50;
 // NEW SONG's members (drums, bass, keys, lead: on or off), length (LOOP: the peak alone; SHORT: 32 bars at most; FULL)
 // and lyric (empty: the style's words), as B.build's options (section 28.8)
@@ -126,6 +129,16 @@ function mixIn(/** @type {string} */ name) {
 function undo() {
   const st = lastStep(); if (!st) return;
   A.undo();
+  const restored = M.song.band;
+  if (NEW_RX.test(st) && restored?.genre === U.band.genre && restored?.seed >= 1 && restored.seed <= 9999) {
+    U.band.seed = restored.seed;
+    U.band.dice = !!restored.score;
+    delete U.band.hold;
+    if (restored.score?.seeds) {
+      const part = restored.score.seeds.findIndex((/** @type {number} */ n) => n !== restored.seed);
+      if (part === 0 || part === 1) U.band.hold = { part, seed: restored.score.seeds[part] };
+    }
+  }
   if (M.flush) M.flush();
   tell('Undone: ' + st + '.');
 }

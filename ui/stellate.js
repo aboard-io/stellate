@@ -123,7 +123,7 @@ function pulse(id, beat, groups) {
 B.meters = [
   pulse('44', 4, [4,4,4,4]), pulse('34', 4, [4,4,4]), pulse('128', 3, [3,3,3,3]),
   pulse('24', 4, [4,4]), pulse('68', 6, [6,6]), pulse('54', 4, [4,4,4,4,4]),
-  pulse('58', 2, [4,6]), pulse('78', 2, [4,4,6]), pulse('98', 6, [6,6,6])
+  pulse('58', 2, [4,6]), pulse('78', 2, [4,4,6]), pulse('98', 6, [6,6,6]), pulse('38', 2, [2,2,2])
 ];
 B.pulse = meter => B.meters.find(p => p.id === meter) || B.meters[0];
 B.parseTheme = (text, bar) => {
@@ -259,7 +259,7 @@ B.themePattern = (text, role, key, scale, name, bar) => {
 // (its feel, to browse by: IN 3 a genre in 3/4, 6/8, 9/8 or 12/8, SWUNG one that swings, STRAIGHT the rest; and its tempo: SLOW
 // below 95 BPM, FAST above 125, MID between; its member's colour, trim and tone as the genre sets them)
 /** @param {BandGenre} g */
-const libFeel = g => ({ feel: ['34', '68', '98', '128'].includes(g.meter) ? 'IN 3' : g.swing > 0 ? 'SWUNG' : 'STRAIGHT', tempo: g.bpm < 95 ? 'SLOW' : g.bpm > 125 ? 'FAST' : 'MID' });
+const libFeel = g => ({ feel: ['34', '38', '68', '98', '128'].includes(g.meter) ? 'IN 3' : g.swing > 0 ? 'SWUNG' : 'STRAIGHT', tempo: g.bpm < 95 ? 'SLOW' : g.bpm > 125 ? 'FAST' : 'MID' });
 /** @param {BandGenre} g @param {number} m */
 const libLook = (g, m) => { const c = (g.colour || [])[m]; return { colour: Array.isArray(c) && typeof c[0] === 'string' ? c[0] : '', trim: (g.trim || [])[m] || 0, tone: (g.tone || [])[m] || 0 }; };
 B.LIB_FEELS = ['STRAIGHT', 'SWUNG', 'IN 3', 'SLOW', 'MID', 'FAST'];
@@ -1780,13 +1780,13 @@ function dress(song, t, m, g, gx, o, sound) {
 /** @type {Record<string, RegExp>} */
 const KINDS = {
   amb: /AMBIENT|DRONE|NEW AGE|DREAM|SHOEGAZE|CHORALE|GREGORIAN|ORGANUM|HYMN|REQUIEM|ANTIPHON|PLAINSONG/,
-  dub: /DUB|REGGAE|ROCKSTEADY|LOVERS/,
+  dub: /\bDUB\b|\bREGGAE\b|ROCKSTEADY|LOVERS/,
   dance: /HOUSE|TECHNO|TRANCE|RAVE|EURODANCE|GARAGE|ELECTRO|IDM|BREAKBEAT|BIG BEAT|DRUM\+BASS|JUNGLE|DISCO|HI-NRG|ITALO|SYNTHWAVE/,
   rock: /ROCK|PUNK|METAL|GRUNGE|KRAUT|SURF|ROCKABILLY/,
   jazz: /JAZZ|SWING|BEBOP|BOSSA|BLUES|EXOTICA/,
   soul: /SOUL|GOSPEL|TAMBOURINE|R&B|FUNK|NEW JACK|DOO-WOP/,
-  dark: /DUB|TRIP HOP|LO-FI|LOFI|BOOM BAP|VAPOR/,
-  worn: /LO-FI|LOFI|BOOM BAP|VAPOR|TRIP HOP|DUB/,
+  dark: /\bDUB\b|TRIP HOP|LO-FI|LOFI|BOOM BAP|VAPOR/,
+  worn: /LO-FI|LOFI|BOOM BAP|VAPOR|TRIP HOP|\bDUB\b/,
 };
 /** @param {BandGenreRef} g @returns {BandKinds} */
 const kindsOf = g => { const n = kindName(g), k = /** @type {Record<string, boolean | string>} */ ({}); for (const x in KINDS) k[x] = KINDS[x].test(n); k.n = n; return /** @type {BandKinds} */ (/** @type {unknown} */ (k)); };   // (each kind, and n)
@@ -2014,7 +2014,7 @@ B.MIX_PROFILES = [
     note: 'the voices with air over a drone, compressed gently, nothing else touched',
     eq: { air: { voice: 3, pad: 1.5 }, airHz: { voice: 10000 }, presence: { voice: 1 }, clear: { pad: 0, keys: 0 }, scale: 0.8 },
     dyn: { drums: { parallel: 0, punch: 0 }, comp: { voice: 1 }, add: { voice: 1 }, squeeze: { voice: 0.6 } } },
-  { id: 'DUB', eqOnly: true, match: /DUB|REGGAE|ROCKSTEADY|LOVERS|SKA/, src: 'ours',
+  { id: 'DUB', eqOnly: true, match: /\bDUB\b|\bREGGAE\b|ROCKSTEADY|LOVERS|SKA/, src: 'ours',
     note: 'the bass deep and owning the bottom, the highs dark, the drums dry and unsquashed',
     eq: { lowOwner: 'bass', low: { bass: 3 }, lowHz: { bass: 80 }, air: { drums: -1, bass: -2, keys: -2.5, pad: -3, lead: -2, voice: 0 }, presence: { voice: 1 }, clear: { keys: 4, pad: 5 } },
     dyn: { drums: { parallel: 0, punch: 20 }, comp: { bass: 1, voice: 1 }, add: { bass: 1, voice: 1 } } },
@@ -2280,6 +2280,15 @@ B.styleSound = g => B.STYLE_SOUND[B.styleOf(g)] || B.STYLE_SOUND.pop;
 /** @type {Record<BandMixRole, number>} */
 const ROLE_I = { drums: 0, bass: 1, keys: 2, pad: 3, lead: 4, voice: 5 };
 // the space: the reverb by style, each role's send, send C a chorus (not a drive), the keys and lead apart
+/** @param {BandGenre} g */
+function singleSpace(g) {
+  if (g.own) return false; // Personal scores keep their explicit colour sends.
+  return ['classical', 'early', 'chant', 'choral', 'opera'].includes(B.styleOf(g)) ||
+    ['SYMPHONIC', 'BALLET', 'HINDUSTANI', 'CARNATIC', 'CHINESE', 'CHINESE OPERA', 'ARAB MAQAM',
+      'JAPANESE COURT', 'STRING BAND', 'CELTIC DANCE', 'IRISH', 'IBERIAN', 'BALKAN'].includes(g.tradition || '') ||
+    ['GAMELAN', 'DASTGAH', 'TASNIF', 'SEA SHANTY', 'POLKA', 'TANGO', 'CHORO', 'SON CUBANO',
+      'KLEZMER', 'HARDINGFELE', 'SCOTSFIDDLE', 'NORDIC FOLK', 'MENTO', 'FURNITURE'].includes(g.name);
+}
 /** @param {BandBuiltSong} out @param {BandGenre} g */
 function spaceSong(out, g) {
   const S = B.styleSound(g), prof = B.mixProfile(g), members = (out.band && out.band.members) || [], chant = B.isChant(g.name);
@@ -2308,6 +2317,12 @@ function spaceSong(out, g) {
     if (m === 2) tr.pan = -S.spread;
     if (m === 3) tr.pan = role === 'voice' ? 0 : Math.round(S.spread * 0.7);
   });
+  // Give acoustic ensembles one shared space. The other two slots cost DSP
+  // even when their sends are zero, so leave them available for the player.
+  if (!prof && singleSpace(g)) {
+    for (const tr of out.tracks) tr.sends[1] = tr.sends[2] = 0;
+    for (const i of [1, 2]) out.fx[i] = { type: 'OFF', p: [0, 0, 0, 0], ret: 0, sync: 0 };
+  }
   out.band = Object.assign(out.band || {}, { style: B.styleOf(g) });
 }
 B.spaceSong = spaceSong;
@@ -2376,6 +2391,7 @@ B.TOO_DARK = new Set([
   "TORCH BREAKS", "TRAILER", "TRANCE", "TRAP", "TRIP HOP", "TROMSO", "TROUBADOUR", "UK GARAGE", "VAPORWAVE",
   "VERISMO", "VERSAILLES", "WEST FILM", "WHISPER RAP", "WITCH HOUSE"
 ]);
+const ECHO_TYPES = ['ECHO', 'PING-PONG', 'TAPE ECHO'];
 const packM = () => (typeof window !== 'undefined' && window.S88) || (typeof global !== 'undefined' && global.window && global.window.S88) || null;
 /** @param {string} type @param {number[]} p @param {number} mix @returns {BandInsert} */
 const packPreset = (type, p, mix) => ({ type, p: p.slice(), steps: 0xFFFF, mix, on: 1 });
@@ -2391,7 +2407,7 @@ function packAdd(out, t, ins, first, light) {
   const to = [t].concat(((out.band && out.band.layers) || []).filter(L => L.of === t).map(L => L.track));
   for (const u of to) {
     const x = out.tracks[u];
-    if (!x) continue;
+    if (!x || (x.inserts || []).length >= 3) continue;
     x.inserts = Array.isArray(x.inserts) ? x.inserts : [];
     if (first) x.inserts.unshift(clone(ins)); else x.inserts.push(clone(ins));
     (out.band.pack = out.band.pack || []).push({ t: u, type: ins.type });
@@ -2409,7 +2425,7 @@ const packSinger = out => out.tracks.findIndex(tr => voiceOp(tr && tr.patch));
 // dub and surf: the spring on the space's slot, a tape machine on the chords (dub) or a short tank on the guitar (surf)
 /** @param {BandBuiltSong} out @param {BandGenre} g */
 function packDubSurf(out, g) {
-  const k = kindsOf(g), surf = /SURF/.test(k.n), dub = k.dub || packStyle(g) === 'dub' || packStyle(g) === 'reggae';
+  const k = kindsOf(g), surf = /SURF/.test(k.n), dub = k.dub || packStyle(g) === 'dub';
   if (!surf && !dub) return;
   const r0 = out.fx && out.fx[0], M = packM();
   if (r0 && M && M.FX_TYPES && M.FX_TYPES.includes('SPRING') && (!r0.type || r0.type === 'OFF' || M.isReverbFx(r0.type)))
@@ -2470,10 +2486,88 @@ function packSpace(out, g) {
   if (!/NEW WAVE|NEWWAVE|SYNTHPOP|SYNTH-POP|ITALO|CITY POP|SOPHISTI|NEW POP|FM POP|TECHNO-POP|EURODISCO|HI-NRG|SYNTHWAVE|OUTRUN/.test(kindsOf(g).n)) return;
   packAdd(out, packMember(out, 2), packPreset('SPACE', [1, 100, 60, 50], 100), false, true);
 }
+// The pack prepends devices and may then remove them for DSP cost. Resolve by
+// identity once the chain is final. The doubled part has its own copy of each slot.
+/** @param {BandTrack} tr @param {BandInsert[]} before */
+function followInserts(tr, before) {
+  /** @param {{dst: string}} route */
+  const move = route => {
+    const match = route && /^INSERT ([123]) (P\d+|MIX|KEY HP)$/.exec(route.dst);
+    if (!match) return;
+    const slot = tr.inserts.indexOf(before[Number(match[1]) - 1]);
+    if (slot >= 0) route.dst = 'INSERT ' + (slot + 1) + ' ' + match[2];
+  };
+  for (const p of tr.patterns) (p.lanes || []).forEach(move);
+  (tr.patch?.mod || []).forEach(move);
+}
+
+// Translate the part's existing automation to wet mix. Keep a multi-pattern
+// sweep continuous by using the same endpoints across the whole track.
+/** @param {BandTrack} tr @param {string} from @param {string} to @param {number} low @param {number} high */
+function followLane(tr, from, to, low, high) {
+  /** @param {BandPattern} p */
+  const read = p => (p.lanes || []).find(l => l.dst === from && l.on !== 0);
+  let min = 128, max = -1;
+  for (const p of tr.patterns) for (const v of read(p)?.vals || []) {
+    if (v >= 0) { min = Math.min(v, min); max = Math.max(v, max); }
+  }
+  if (min >= max) return;
+  for (const p of tr.patterns) {
+    const src = read(p);
+    if (!src || p.lanes.some(l => l.dst === to)) continue;
+    const values = src.vals.map(v => v < 0 ? -1 : clamp(Math.round(low + (high - low) * (v - min) / (max - min)), 0, 127));
+    setLane(p, to, values);
+  }
+}
+/** @param {BandBuiltSong} out @param {BandGenre} g */
+function mixMotion(out, g) {
+  const st = packStyle(g), delay = out.fx?.[1];
+  const echo = delay?.sync && delay.ret && ECHO_TYPES.includes(delay.type);
+  const dance = DANCE_STYLES.has(st), space = ['shoegaze', 'post-rock', 'ambient'].includes(st);
+  const lead = packMember(out, 3);
+  const pct = (/** @type {number} */ v) => Math.round(v * 1.27);
+  out.tracks.forEach((tr, t) => {
+    const original = tr.band?.layer?.of ?? t, m = out.band.members.indexOf(original);
+    const spec = g.motion?.find(x => x.m === m);
+    if (spec) {
+      const i = tr.inserts.findIndex(x => x.band === 'motion' && x.type === spec.type);
+      if (i >= 0) {
+        const dst = 'INSERT ' + (i + 1) + ' MIX';
+        followLane(tr, 'CUTOFF', dst, pct(spec.low), pct(spec.high));
+        followLane(tr, 'LEVEL', dst, pct(spec.low), pct(spec.high));
+      }
+    }
+    if (dance && (m === 1 || m === 3) && tr.patch?.filter && tr.sound !== 'SUB BASS') {
+      const res = tr.patch.res ?? 10;
+      followLane(tr, 'CUTOFF', 'RESONANCE', Math.max(0, res - 6), Math.min(100, res + (tr.sound === 'ACID BOX' ? 18 : 9)));
+    }
+    if (m !== 2 && m !== 3) return;
+    if (echo && (dance || st === 'synthpop' || space)) {
+      const base = tr.sends[1];
+      if (base > 0) {
+        followLane(tr, 'CUTOFF', 'SEND B', pct(base * 0.55), pct(Math.min(80, base + 18)));
+        followLane(tr, 'LEVEL', 'SEND B', pct(base * 0.65), pct(Math.min(80, base + (space ? 14 : 8))));
+      }
+    }
+    if (space && tr.sends[0] && out.fx?.[0]?.ret && packM()?.isReverbFx(out.fx[0].type))
+      followLane(tr, 'LEVEL', 'SEND A', pct(tr.sends[0] * 0.65), pct(tr.sends[0]));
+    // FX moves add across tracks. Only the original lead controls feedback.
+    if (echo && t === lead && (st === 'dub' || st === 'chill' || kindsOf(g).dub))
+      followLane(tr, 'SEND B', 'FX B P2', pct(Math.min(64, delay.p[1])), pct(Math.min(80, delay.p[1] + 12)));
+  });
+}
 /** @param {BandBuiltSong} out @param {BandGenre} g */
 function fxPackSong(out, g) {
   if (!out || !out.tracks || B.isChant(g.name)) return;
   out.band = out.band || /** @type {BandBuiltSong['band']} */ ({});
+  const before = out.tracks.map(tr => (tr.inserts || []).slice());
+  for (const x of g.motion || []) {
+    const device = packM()?.INSERT_TYPES?.find(d => d.name === x.type);
+    if (!device || x.type === 'OFF' || x.type === 'USER') continue;
+    const ins = packPreset(x.type, device.params.map(p => p.def), x.low);
+    ins.band = 'motion';
+    packAdd(out, packMember(out, x.m), ins);
+  }
   packDeEsser(out); packDubSurf(out, g); packWahTrem(out, g); packHarmonizer(out, g); packRotary(out, g); packVocoder(out, g); packExciter(out, g); packSpace(out, g);
   // the DSP-88's budget: what would push an insert off goes, the last added first
   const M = packM(), added = out.band.pack || [];
@@ -2482,6 +2576,8 @@ function fxPackSong(out, g) {
     if (i >= 0) tr.inserts.splice(i, 1);
   }
   if (!added.length) delete out.band.pack;
+  out.tracks.forEach((tr, t) => followInserts(tr, before[t]));
+  mixMotion(out, g);
 }
 B.fxPackSong = fxPackSong;
 // what BUILD hands SMART MIX (src/stellate88/SmartMix.h): the style's loudness and limiting, the wet against the dry, the
@@ -2650,7 +2746,7 @@ function keepBand(song, K, form, H, extra) {
 function fxFor(g) {
   const n = kindName(g);
   const amb = /AMBIENT|DRONE|NEW AGE|DREAM|SHOEGAZE|CHORALE|GREGORIAN|ORGANUM|HYMN|REQUIEM|ANTIPHON|PLAINSONG/.test(n);
-  const dub = g.plan === 'DUB' || /DUB|REGGAE|ROCKSTEADY|LOVERS/.test(n);
+  const dub = g.plan === 'DUB' || /\bDUB\b|\bREGGAE\b|ROCKSTEADY|LOVERS/.test(n);
   const dance = g.plan === 'DANCE' || /HOUSE|TECHNO|TRANCE|RAVE|EURODANCE|GARAGE|ELECTRO|IDM|BREAKBEAT|BIG BEAT|DRUM\+BASS|JUNGLE/.test(n);
   const rock = /ROCK|PUNK|METAL|GRUNGE|KRAUT|SURF|ROCKABILLY/.test(n);
   const jazz = /JAZZ|SWING|BEBOP|BOSSA|BLUES|EXOTICA/.test(n);
@@ -2820,6 +2916,54 @@ B.formOf = (g0, seed, rules) => {
   const form = shapeForm(sectionsOf(gx, sd, undefined), sd, g.meter !== '44'), lift = liftOf(gx, form, sd);
   return { bpm: B.bpmOf(g, sd), total: form.total, lift, secs: form.secs.map(s => ({ role: s.role, start: s.start, bars: s.bars, level: s.level, roots: s.roots, parts: s.parts, vars: s.vars ? (s.vars[3] ? s.vars.slice() : s.vars.slice(0, 3)) : [0, 0, 0], vb: s.vb ? s.vb.map(l => l.slice()) : null })) };
 };
+// A score game lives inside a genre. Select complete bars for both hands
+// together. Each part uses independent dice so either can be held across seeds.
+// The order, bar choices and alternative endings all come from the edition.
+B.rollScore = (g, score, seed, hold) => {
+  if (!g.score || !score || score.id !== g.score) throw Error('Check the score for ' + g.name);
+  const patch = PRESETS.patches.find(p => p.name === score.patch);
+  if (!patch) throw Error('Missing ' + score.patch);
+  const N = B.pulse(score.meter).steps, L = score.columns;
+  if (!Number.isInteger(L) || L < 1 || N * L % 16 || N * L > 1024 ||
+      score.table.length !== 11 || !score.table.every(row => row.length === 2 * L)) throw Error('Check the dice table');
+  const song = B.initSong(0), seeds = [seed, seed];
+  if (hold) seeds[hold.part] = hold.seed;
+  const picks = seeds.map((sd, part) => {
+    const r = rng(hash(sd, part));
+    return Array.from({ length: L }, (_, i) => {
+      const sum = Math.floor(r() * 6) + Math.floor(r() * 6);
+      return score.table[sum][part * L + i];
+    });
+  });
+  song.name = (g.name + ' ' + seed).slice(0, 16);
+  song.key = score.key; song.scale = score.scale; song.bpm = score.bpm;
+  song.band = { genre: g.name, seed, meter: score.meter, members: [-1, 0, -1, 1], bars: score.order.length * L,
+    score: { id: score.id, source: score.source, seeds, picks },
+    units: score.order.map((_, i) => ({ start: i * L, bars: L, si: i })) };
+  for (const [hand, name] of ['LEFT HAND', 'RIGHT HAND'].entries()) {
+    newTrack(song, { name, mode: 0, patch: clone(patch.patch), sound: score.patch, level: 74, follow: 'OFF',
+      patterns: score.order.map(section => {
+        const notes = /** @type {BandPatternNote[]} */ ([]);
+        picks[section.part].forEach((id, i) => {
+          const bar = section.second && score.endings[id] || score.bars[id - 1];
+          if (!bar || !bar[hand]) throw Error('Missing score measure ' + id);
+          for (const [step, n, l] of bar[hand]) {
+            if (![step, n, l].every(Number.isInteger) || n < 0 || n > 127 || step < 0 || l <= 0 || step + l > N)
+              throw Error('Check score measure ' + id);
+            notes.push({ s: i * N + step, n, l, v: hand ? 86 : 74, p: 100, c: 0, r: 1, o: 0 });
+          }
+        });
+        return { name: section.name, len: N * L, notes, mangles: [], lanes: [] };
+      }) });
+  }
+  song.scenes = score.order.map((section, i) => ({ id: 's' + (i + 1), name: section.name,
+    color: section.part ? 'SKY' : 'ORANGE', pats: [i, i] }));
+  song.sections = song.scenes.map(scene => ({ scene: scene.id, bars: N * L / 16 }));
+  finishV3(song);
+  B.moveSlots(song, B.BAND_SLOTS);
+  B.chainFx(song);
+  return song;
+};
 B.build = (song, o) => {
   o = o || {};
   const g = B.genre(o.genre);
@@ -2953,7 +3097,7 @@ function barsOfTrack(song, K, t) {
   (song.sections || []).forEach((sec, si) => {
     const sc = (song.scenes || []).find(x => x.id === sec.scene), f = form[si];
     if (!sc || !f) return;
-    const pat = tr.patterns[(sc.pats || [])[t]]; if (!pat) return;
+    const pat = tr.patterns[(sc.pats || [])[t]]; if (!pat || !(pat.len > 0)) return;
     const pr = (song.progs || []).find(p => p.id === sc.prog) || (song.progs || [])[0];
     // as it sounds: a following track's notes moved from the home chord to the chord at their beat (the engine's way)
     /** @param {number} b */
@@ -3017,6 +3161,7 @@ B.addMember = (song, o) => {
   const mine = writeMember(out, K, units, t, res.bars[m]);
   dress(out, t, m, g, gx, o);
   { const pr = out.band && out.band.produced; if (pr && pr.reverbScale < 1 && tr.sends) tr.sends[0] = Math.round(tr.sends[0] * pr.reverbScale); } // (the song's reverb budget)
+  if (singleSpace(g)) tr.sends[1] = tr.sends[2] = 0;
   if (Array.isArray(tr.sends) && tr.sends.length === 3) tr.sends = B.BAND_SLOTS.map(k => tr.sends[k]); // (written as the band writes them: to the song's slots, the reverb in C)
   tr.follow = 'OFF'; // (written as it sounds over the song's chords)
   tr.cur = Math.max(0, mine.find(p => p >= 0) || 0);
@@ -3035,6 +3180,65 @@ B.addMember = (song, o) => {
   return out;
 };
 // ======================================================================= reading a song back
+// Compare structural variation at matching musical positions. A longer intro
+// should never make every bar of the verse look different. Compare written
+// attacks after SUB expansion and following, before probability and audio FX.
+/** @param {BandNote[]} notes */
+function attacks(notes) {
+  return [...new Set(notes.map(x => x.s))].sort((a, b) => a - b);
+}
+/** Top note per onset, relative to the first one. A key change alone leaves
+ * the shape intact. One attack has no interval to measure. @param {BandNote[]} notes */
+function lineShape(notes) {
+  const top = new Map();
+  for (const x of notes) top.set(x.s, Math.max(top.get(x.s) ?? -1, x.n));
+  if (top.size < 2) return null;
+  const ns = [...top.keys()].sort((a, b) => a - b).map(s => /** @type {number} */ (top.get(s)));
+  return strHash(ns.map(n => n - ns[0]).join(','));
+}
+B.seedProfile = song => {
+  const b = song.band;
+  const [drums, bass, keys, lead] = b.members.map(t => B.flatten(song, t));
+  const rows = /** @type {BandSeedProfile['rows']} */ (new Map());
+  const occurrences = /** @type {Map<string, number>} */ (new Map());
+  for (const f of b.form) {
+    const nth = occurrences.get(f.role) || 0;
+    occurrences.set(f.role, nth + 1);
+    for (let k = 0; k < f.bars; k++) {
+      const i = f.start + k, d = drums[i] || [], l = lead[i] || [];
+      const parts = [bass[i] || [], keys[i] || [], l];
+      const grid = parts.map(p => attacks(p).join(','));
+      rows.set([f.role, nth, k].join('/'), {
+        drums: d.length ? strHash(d.map(x => x.s * 128 + x.n).sort((a, b) => a - b).join(',')) : null,
+        rhythm: grid.some(Boolean) ? strHash(grid.join('/')) : null,
+        harmony: strHash(b.harm[i].join(',') + '/' + b.chords[i]),
+        bass: grid[0] ? strHash(grid[0]) : null,
+        lead: grid[2] ? strHash(grid[2]) : null,
+        shape: lineShape(l),
+        texture: [d, ...parts].reduce((mask, p, j) => mask | (p.length ? 1 << j : 0), 0)
+      });
+    }
+  }
+  return { rows, genre: b.genre, meter: b.meter, seed: b.seed, form: b.form.map(f => f.role + '/' + f.bars).join(' ') };
+};
+B.seedDifference = (before, after) => {
+  if (before.genre !== after.genre || before.meter !== after.meter) return null;
+  /** @param {keyof BandBarPrint} field */
+  const changes = field => {
+    let compared = 0, changed = 0;
+    for (const [slot, row] of after.rows) {
+      const a = before.rows.get(slot)?.[field], b = row[field];
+      if (a == null || b == null) continue;
+      compared++;
+      if (a !== b) changed++;
+    }
+    return { compared, changed };
+  };
+  const texture = changes('texture');
+  if (!texture.compared) return null;
+  return { form: before.form !== after.form, texture, drums: changes('drums'), rhythm: changes('rhythm'),
+    harmony: changes('harmony'), bass: changes('bass'), lead: changes('lead'), shape: changes('shape') };
+};
 B.chordInfo = song => {
   const b = song.band, BN = B.pulse(b.meter).steps;
   return (bar, step) => { const c = (b.chords[bar] || b.chords[0]).split('|'); return (step >= BN / 2 && c[1] ? c[1] : c[0]).split('.').map(Number); };
@@ -3071,11 +3275,11 @@ B.describe = (song, bars, from) => {
 B.ECHO_FEED = 30;
 B.chainFx = song => {
   if (!song || !Array.isArray(song.fx)) return song;
-  const REV = ['HALL', 'PLATE', 'ROOM', 'GATED', 'SHIMMER', 'REVERSE'], DELAY = ['ECHO', 'PING-PONG', 'TAPE ECHO'], isRev = /** @param {BandFx | null | undefined} f */ f => REV.includes(/** @type {string} */ (/** @type {Partial<BandFx>} */ (f || {}).type));
+  const REV = ['HALL', 'PLATE', 'ROOM', 'GATED', 'SHIMMER', 'REVERSE', 'SPRING'], isRev = /** @param {BandFx | null | undefined} f */ f => REV.includes(/** @type {string} */ (/** @type {Partial<BandFx>} */ (f || {}).type));
   const fx = /** @type {BandFx[]} */ (song.fx);   // (fxFor's: three)
   const o = song.fxOrder, order = Array.isArray(o) && o.length === 3 && [0, 1, 2].every(k => o.includes(k)) ? o : [0, 1, 2];
   order.forEach((k, i) => {
-    const f = fx[k]; if (!f || f.feed != null || !DELAY.includes(f.type)) return;
+    const f = fx[k]; if (!f || f.feed != null || !ECHO_TYPES.includes(f.type)) return;
     const next = order.slice(i + 1).map(q => fx[q]).find(x => x && x.type && x.type !== 'OFF');
     f.feed = next && isRev(next) ? B.ECHO_FEED : 0;
   });
@@ -3286,6 +3490,37 @@ function moveDrums(p, D, a, seed, salt) {
   q.notes.sort((x, y) => x.s - y.s || x.n - y.n);
   return q;
 }
+// MIX IN can replace a chain independently of the patch or the sends. Keep
+// the player's curve, but switch it off if the new device has no matching control.
+/** @param {BandSong} before @param {BandSong} after */
+function matchMixLanes(before, after) {
+  after.tracks.forEach((tr, t) => {
+    const src = before.tracks[tr.band?.layer?.of ?? t];
+    if (!src) return;
+    const slots = tr.inserts || [], used = new Set();
+    const to = (src.inserts || []).map(old => {
+      const i = slots.findIndex((x, k) => !used.has(k) && x && old && x.type === old.type && (x.mode || 0) === (old.mode || 0));
+      used.add(i);
+      return i;
+    });
+    for (const p of tr.patterns || []) for (const l of p.lanes || []) {
+      const slot = /^INSERT ([123]) (.+)$/.exec(l.dst);
+      if (slot) {
+        const i = to[Number(slot[1]) - 1];
+        if (i >= 0) l.dst = 'INSERT ' + (i + 1) + ' ' + slot[2];
+        else l.on = 0;
+      }
+      if (['CUTOFF', 'RESONANCE'].includes(l.dst) && src.patch?.filter && !tr.patch?.filter) l.on = 0;
+      const bus = /^(FX|SEND) ([ABC])/.exec(l.dst);
+      if (!bus) continue;
+      const i = 'ABC'.indexOf(bus[2]), a = before.fx?.[i]?.type, b = after.fx?.[i]?.type;
+      if (!a || a === b) continue;
+      const sameDelay = ECHO_TYPES.includes(a) && !!b && ECHO_TYPES.includes(b);
+      const sameSpace = packM()?.isReverbFx(a) && packM()?.isReverbFx(b);
+      if (!((sameDelay && (l.dst.endsWith(' P2') || bus[1] === 'SEND')) || (sameSpace && bus[1] === 'SEND'))) l.on = 0;
+    }
+  });
+}
 B.moreLike = (song0, o) => {
   o = o || {};
   const song = clone(song0), a = clamp(+(/** @type {number} */ (o.amount)) || 0, 0, 100) / 100, seed = (/** @type {number} */ (o.seed) | 0) || 1;
@@ -3404,6 +3639,7 @@ B.moreLike = (song0, o) => {
   // (MORE LIKE again and again can stretch a note past what a song holds, 256 steps: the kernel refused the song)
   for (const tr of song.tracks || []) for (const q of tr.patterns || []) for (const n of q.notes || []) if (n.l > 256) n.l = 256;
   relayer(song); // (a doubled chair plays its source's moved part)
+  matchMixLanes(song0, song);
   B.fitBudget(song);
   if (typeof B.smartMix === 'function') B.smartMix(song);
   return song;
@@ -3806,8 +4042,9 @@ function arrangeSong(out, g, gx, units, lanesAt) {
         setLane(pat, 'CUTOFF', ramp(L, low + (top - low) * a, low + (top - low) * b, 1.6)); done.lanes++;
       }
       if (m === 0) { const e = (tr.eq && tr.eq.high) || 64; setLane(pat, 'EQ HIGH', ramp(L, e - 10 + 14 * a, e - 10 + 14 * b)); done.lanes++; }
-      if ((m === 1 || m === 2) && (tr.inserts || []).length < 3) {
+      if (m === 1 || m === 2) {
         let q = (tr.inserts || []).findIndex(x => x.type === 'FILTER' && x.mode === 2 && x.band);
+        if (q < 0 && (tr.inserts || []).length >= 3) return;
         if (q < 0) { tr.inserts = (tr.inserts || []).concat([{ type: 'FILTER', p: [0, 10, 0, 2], steps: 0xFFFF, mix: 0, on: 1, mode: 2, band: 'hp' }]); q = tr.inserts.length - 1; }
         setLane(pat, 'INSERT ' + (q + 1) + ' P1', ramp(L, 70 * a, 70 * b, 1.4)); setLane(pat, 'INSERT ' + (q + 1) + ' MIX', new Array(L).fill(127)); done.hp++;
       }
@@ -3829,7 +4066,7 @@ function arrangeSong(out, g, gx, units, lanesAt) {
   });
   // echo throws (dub, reggae, chill: the delay on send B thrown up at a phrase's end, for a beat), on the lead and the
   // keys' last beat of a section's patterns, the snare's on a fourth bar
-  if (['dub', 'reggae', 'chill'].includes(st)) {
+  if ((st === 'dub' || st === 'chill' || kindsOf(g).dub) && out.fx?.[1]?.sync && ECHO_TYPES.includes(out.fx[1].type)) {
     units.secs.forEach((u, i) => {
       if (!['VERSE', 'CHORUS', 'BREAK', 'DROP', 'HEAD'].includes(u.role)) return;
       [3, 2].forEach(m => {
@@ -4016,7 +4253,7 @@ B.notesAtPass = (pat, pass) => {
     const inside = n => n.s >= u.s && n.s < u.s + u.len && n.n >= u.lo && n.n <= u.hi;
     notes = notes.filter(n => !inside(n)).concat(u.vars[vi].notes.map(n => Object.assign({}, n, { s: n.s + u.s, n: n.n + u.lo })));
   });
-  return notes.sort((a, b) => a.s - b.s || a.n - b.n);
+  return (notes === pat.notes ? notes.slice() : notes).sort((a, b) => a.s - b.s || a.n - b.n);
 };
 
 // a feel's swing by name (a groove's 'BLUES', 'HIP HOP'): the genre's where one is called so, else the name's, else the style's

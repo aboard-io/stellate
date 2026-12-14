@@ -25,6 +25,7 @@ colour(0, "CRUSH", 70, 50, 0, 0, 20, "NONE", 0, "FREE", 0)
 colour(1, "SOFT", 40, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(2, "OFF", 0, 0, 0, 20, 50, "NONE", 0, "FREE", -12)
 colour(3, "OFF", 0, 0, 20, 30, 55, "WOB", 10, "2BAR", 10)
+motion_insert(2, "VINYL", 6, 16)
 rules(0, 0, 4, ["HUMAN", "LOCK", "SQUARE"])
 
 began(1991, "Bristol", "stellate")

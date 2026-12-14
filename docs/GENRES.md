@@ -14,6 +14,7 @@ The comparison with 3ff63185 found 176 changes of pitched instrumentation and 64
 - Compare **Varnam** with **Kriti**. Both use a tanpura patch, violin and voice. The five-note Varnam choice draws on [a Darbar performance in Mohanam](https://player.darbar.org/carnatic-tradition/videos/jyotsna-srikanth-varnam-mohanam). The shared percussion kit cannot reproduce that ensemble. A scale alone cannot teach a raga.
 - **Taqsim** uses one possible Hijaz outline. [Maqam World](https://www.maqamworld.com/en/maqam/hijaz.php) describes alternatives above the first jins. The grid cannot capture the full intonation or the unfolding of a maqam.
 - **Gamelan** uses the machine's five-note pelog approximation. It has no ensemble-specific tuning. [The Met's slendro saron](https://www.metmuseum.org/art/collection/search/501374) provides a useful counterexample to treating one tuning as universal.
+- **Hiplife** now names the Finger Bass the player actually hears. Try isolating the guitar and programmed drums, then listen to the vocal rhythm. For context see [research on Ghanaian hiplife](https://jlupub.ub.uni-giessen.de/server/api/core/bitstreams/d2bf0234-9ffb-4df2-8092-8e2cb62a06ba/content#page=2).
 
 ## Concert Grand
 
@@ -28,6 +29,44 @@ The test measures isolated strikes through the shipped WASM engine at 48 kHz wit
 | C8 | 6.3 dB | 11.4 dB | 51.8 dB |
 
 Keep the patch intact. It gives a useful dynamic range and the bass rings longer. At C4 the hardest attack is also about 4 dB louder than the old one. Level-match before judging by ear. Listen next for transitions between sample zones, rapid repeated notes, sustain pedal behavior and treble decay. These measurements do not cover those listening judgments.
+
+## Hear the mix change
+
+Start in **Compose** with seed **7**. In the pattern editor, switch the named lane off for one pass, then back on. The notes will stay the same.
+
+| Genre | Where to listen | What moves |
+|---|---|---|
+| Acid House | Bass during Build | Resonance rises with the cutoff. The high-pass sweep spans both patterns, even in the third slot. The other Acid Box has a separate Diode Clip mix. |
+| Electro Body | Soft Pad | The sweep controls the filter after the vocoder and crusher. Moving a device to the front used to leave both filter lanes pointing at the wrong slot. |
+| Dub | Melodica | The send to Tape Echo jumps at the end of the phrase. Feedback rises with it. Only the lead controls feedback because the engine adds moves from different tracks. |
+| Ambient | FM Pad | The swell controls Cloud, tape delay and hall sends. |
+| Synthpop | Drum pads | The kick has a transient shaper. The snare has its own noise gate. |
+| Piano Sonata | All three piano parts | The parts share a hall. The two spare effects slots are off. |
+
+The [effects table](GENRE-EFFECTS.tsv) follows the scenes in the arrangement, counts an insert with dry mix when a lane turns it up and reports pad processors separately. It includes active modulation destinations, sends with a source and a return, and DSP cost before Smart Mix. A blank bus means no route was counted. These are routing checks. They cannot tell whether a listener hears a delay tail in a dense mix.
+
+Across the 516 entries at seed 7, track chains use 23 of 58 available insert types, up from 15. In all, 48 entries have processors on played drum pads, including 23 with a noise gate. There are 89 entries with delay-send automation, 16 with feedback, 14 with reverb-send automation, 69 with cutoff and 22 with resonance. Some overlap. Eleven have no pattern automation. Re-run with `node tools/genre-effects.js 7 > docs/GENRE-EFFECTS.tsv`. Add a quoted genre name after the seed for a single entry.
+
+**In SPL**, `motion_insert(2, "CLOUD", 8, 24)` on [Ambient](../ui/spl/genres/ambient.spl) sets the middle part's insert mix to 8% and lets it reach 24%. Members 0–3 are drums, bass, middle and lead. The insert follows the part's cutoff sweep where present, otherwise its level curve. Reverse the percentages to pull the effect back as the part rises. Use `"OFF"` to clear it. Each member can request one built-in processor with its default parameters. The request needs a free slot and DSP headroom. A part without either curve keeps the first mix value.
+
+Mix In follows matching insert types and modes. It disables curves for missing or incompatible targets and retains their values. Check the assignment before re-enabling the lane. The [routing tests](../tests/genre-effects.test.mjs) exercise full chains, layers and rollback. The [signal test](../tests/genre-signal.test.mjs) compares isolated key strikes through the shipped engine with one lane switched on and off.
+
+## What changes with the seed
+
+**Another** compares matching bars of the previous build with the new one. It matches by section role, occurrence and offset. A longer introduction will not make the verse look different. The [seed table](GENRE-SEEDS.tsv) compares all 28 pairs of seeds 1, 2, 7, 8, 87, 88, 9998 and 9999 for each entry. Regenerate it with `node tools/genre-seeds.js > docs/GENRE-SEEDS.tsv`.
+
+The comparison expands SUB patterns and follows the chord track. It measures written events before playback probability, effects and human timing. Drums compare hit positions and pads. Rhythm compares attack positions across the three pitched parts. Bass and lead count attack positions separately. Shape measures the top attack at each position relative to the first pitch in the bar. It needs two attacks in each bar. Harmony compares planned roots, split changes and chord tones. Texture compares which parts play. A blank means there was nothing to compare.
+
+- 406 entries keep the same lead attacks and 175 keep the same relative shape in comparable bars. **166 keep both even as the form changes.** 317 keep the same harmonic plan. Repetition can be the point. Check what varies around a fixed line before changing it.
+- 93 entries share a resolved lead theme with another entry. No factory script currently uses the optional variation, custom section or rules-code fields. The default selection of lead patterns is doing much of the work. Review the transformations available to each tradition before adding more random choices.
+- Only 226 entries have specific idiom checks. Five raised questions. Jubilee Qt and Spirituals missed the passing diminished check at 9999. Nationalism missed the V–I check at 88. Rocksteady and Ska missed the one-drop check at 9998 and 9999. Review whether those expectations fit the individual entries.
+- At seed 7, Piano Sonata uses verse, bridge, chorus, solo and outro. Fugue has no later exact match in another part for the opening five intervals. Serial reaches six distinct pitch classes before repetition at best. Isorhythm has no exact repeating bass pitch or spacing cycle in this test. These probes can miss tonal answers, ornamented returns and cycles split across voices.
+
+## A score you can roll
+
+In **Compose → Waltz**, turn on **1793 Dice Game**. Roll seed 7, choose **Keep A**, then **Another**. A plays twice with different endings. B changes. Try keeping B instead. Turn the game off to return to the regular 3/4 band.
+
+The [score data](../ui/scores/waltz-1793.json) adapts the public-domain [Simrock print of Musikalisches Würfelspiel, Bonn, 1793](https://s9.imslp.org/files/imglnks/usimg/b/bc/IMSLP20432-PMLP47543-mozart_-_dice_waltz.pdf), pp. 2–6, attributed to Mozart. The attribution is uncertain. The table selects from 176 measures by the sum of two dice, with eleven alternative endings for A. The [Humdrum encoding by Craig Stuart Sapp, Daniel Shanahan and Mauricio Rodriguez](https://github.com/craigsapp/Musikalisches-Wuerfelspiel) aided transcription. Measures 123 and 127 follow the print. The playback adaptation uses pitch and duration, omits trills, fixes the velocity per hand and plays 24 bars of 3/8 on Concert Grand at 80 BPM. The rolls for A and B have independent seeds. The SPL declaration is `dice_score("waltz-1793")`.
 
 ## How to edit a genre
 
@@ -47,14 +86,14 @@ The editor offers twelve form plans. A personal genre keeps the form its author 
 
 ## Remaining limits
 
-- **Time.** 503 entries use 4/4, six use 3/4, three use 12/8, two use 6/8, one uses 2/4 and one uses 7/8. Also available in the editor are 5/4, 5/8 and 9/8. Arrange still counts 16-step blocks. The engine rounds a section up to complete groups of bars that fit those blocks. Eight bars of 7/8 occupy seven blocks. A request for four bars of 7/8 therefore becomes eight. Independent cycle lengths, other groupings and unmetered phrases remain open.
+- **Time.** 503 entries use 4/4, six use 3/4, three use 12/8, two use 6/8, one uses 2/4 and one uses 7/8. Also available in the editor are 3/8, 5/4, 5/8 and 9/8. Arrange still counts 16-step blocks. The engine rounds a section up to complete groups of bars that fit those blocks. Eight bars of 7/8 occupy seven blocks. A request for four bars of 7/8 therefore becomes eight. Independent cycle lengths, other groupings and unmetered phrases remain open.
 - **Pitch and players.** Distinguish the tuning of each instrument from the way a player approaches or leaves a pitch. The existing ORN variation adds neighbors. Approach, emphasis and phrase direction need repertoire-specific review. Prioritize mridangam, pakhawaj, guqin and pipa. Check the instrument proxies in the table.
 - **Form.** The resolved plans still include 234 SONG and 129 ARC entries. The form column reports the plan before any script changes. For Piano Sonata, compare the material and key at each return. For Fugue, track subject entries and voice independence. Serial and Isorhythm need separate tests of order and recurrence.
 - **History.** The year and source columns report the map's reference points. They cannot establish when a tradition began. Distinguish works, recordings, regional scenes and editorial estimates. Review numbered duplicates, truncated names and broad community labels with practitioners.
 
 ## Missing repertoire
 
-These are gaps in the 516 named entries. They are research priorities. No new songs or entries were added in this pass.
+These are gaps in the 516 named entries. They are research priorities. The historical game is an option within Waltz. The catalogue still has 516 entries.
 
 | Candidate | What to check before adding it |
 |---|---|

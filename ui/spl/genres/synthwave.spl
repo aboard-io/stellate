@@ -25,6 +25,7 @@ colour(0, "SOFT", 35, 60, 0, 20, 45, "NONE", 0, "FREE", 0)
 colour(1, "SOFT", 40, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(2, "CHOR", 60, 90, 40, 30, 55, "NONE", 0, "FREE", -12)
 colour(3, "CHOR", 40, 60, 0, 45, 50, "VIB", 1, "FREE", 12)
+motion_insert(3, "BBD", 8, 19)
 rules(1, 0, 4, ["LOCK"])
 
 began(2010, "Paris", "stellate")

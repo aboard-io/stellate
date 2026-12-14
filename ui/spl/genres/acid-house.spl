@@ -25,6 +25,7 @@ colour(0, "SOFT", 50, 90, 0, 0, 10, "NONE", 0, "FREE", 0)
 colour(1, "HARD", 55, 70, 0, 25, 0, "WOB", 45, "4BAR", 0)
 colour(2, "OFF", 0, 0, 0, 20, 25, "NONE", 0, "FREE", -12)
 colour(3, "OFF", 0, 0, 0, 40, 40, "NONE", 0, "FREE", 10)
+motion_insert(3, "DIODE CLIP", 5, 16)
 rules(1, 0, 5, ["ACID"])
 
 began(1987, "Chicago", "stellate")

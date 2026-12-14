@@ -190,6 +190,7 @@ module.exports = (H, assert) => {
       await C.exec('room.next'); C.exec('room.try'); C.exec('song.bpm', { value: 150 }); A.roomTick(); assert.strictEqual(U.room.phase, 'recap', 'pushed past the tempo');
       await C.exec('room.step', { k: 6 }); C.exec('room.try');
       await C.exec('room.another'); A.roomTick(); assert.strictEqual(U.room.phase, 'recap', 'ANOTHER, a new song');
+      assert.match(A.roomStep().recap, /^The lead (starts|rhythm)/);
       await C.exec('room.genre', { name: 'BIGROOM' }); H.frames(1);
       assert.strictEqual(U.room.genre, 'BIGROOM'); assert.strictEqual(U.room.step, 0, 'a new lesson'); assert.strictEqual(A.room().title, 'BIGROOM');
       await C.exec('room.genre', { name: 'PIANO SONATA' }); H.frames(1);

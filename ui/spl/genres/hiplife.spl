@@ -18,7 +18,7 @@ drums({K: "x.....x...x.....", S: backbeat(), H: "x.xxx.xxx.xxx.xx", R: "x..x..x.
 themes(themes_highlife())
 
 drummer("DRUM:TIGHT KIT", "TIGHT", 11, 1)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 20, 0)
+bass("PATCH:FINGER BASS", "FINGER BASS", 0, 20, 0)
 chair3("PATCH:CLEAN GUITAR", "CLEAN GUITAR", "GUITAR", "STAB", -1, 1)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "HOLD", "NONE", -10, 0)
 colour(0, "SOFT", 30, 60, 0, 0, 20, "NONE", 0, "FREE", 0)
@@ -29,3 +29,5 @@ rules(1, 0, 4, ["HUMAN", "LOCK", "HARM"])
 
 began(1998, "Accra", "stellate")
 placed(0.4828, 0.5539, "parents", ["HIGHLIFE"])
+
+notes("Listen for the guitar against the programmed drums. In Ghanaian hiplife, listen also for how the rapper places words against that pulse.")

@@ -328,6 +328,8 @@ const scriptOf = (g, o = {}) => {
     ...(g.tradition ? ['tradition(' + Q(g.tradition) + ')'] : []),
     'tempo(' + g.bpm + ', ' + g.swing + ')',
     'meter(' + Q(m) + ')',
+    ...(g.motion || []).map(x => 'motion_insert(' + [x.m, Q(x.type), x.low, x.high].join(', ') + ')'),
+    ...(g.score ? ['dice_score(' + Q(g.score) + ')'] : []),
     ...(g.tuning ? ['temperament(' + Q(g.tuning.name) + ')'] : []),
     ...(g.practice ? ['practice(' + Q(g.practice) + ')'] : []),
     'key(' + Q(KEYS[g.key | 0]) + ', ' + Q(g.mode) + ', ' + Q(g.subj) + ')',
@@ -428,6 +430,9 @@ C.defs('design', [
     run: (c, a) => edit(g => { const l = soundsOf(a.m | 0); const v = l[clamp(a.value | 0, 0, l.length - 1)]; if (v) { g.sounds = g.sounds.slice(); g.sounds[a.m | 0] = v; } }) },
   // ---- the whole of a genre by plain arguments (roadmap 5, spec 54 step 6): what a genre's script says (ui/spl/libraries/genres.spl,
   // ui/spl/genres/*.spl; tools/genres.js writes ui/genres.json from them). A script and the screen share these.
+  { id: 'design.genre.score', args: { value: 'str' }, label: 'HISTORICAL SCORE', noIcon: 'typed',
+    when: (c, a) => has() && ['', 'waltz-1793'].includes(String(a.value)), whyNot: () => 'Choose a score from the scores folder',
+    gen: () => ({ value: 'waltz-1793' }), run: (c, a) => edit(g => { if (a.value) g.score = String(a.value); else delete g.score; }) },
   { id: 'design.genre.tuning', args: { value: 'int' }, label: 'GENRE TUNING', noIcon: 'a choice', when: has, whyNot: () => 'Open a genre first',
     tip: 'Tune the whole song using a preset from Chords',
     get: () => Math.max(0, window.S88D.tuningIndex(draft()?.tuning || null)),
@@ -473,6 +478,17 @@ C.defs('design', [
       if (a.look !== undefined) { g.look = (g.look || []).slice(); g.look[m - 2] = String(a.look).toUpperCase(); }
       if (a.trim !== undefined) { g.trim = four(g.trim); g.trim[m] = clamp(a.trim | 0, -60, 60); }
       if (a.tone !== undefined) { g.tone = four(g.tone); g.tone[m] = clamp(a.tone | 0, 0, 3); } }) },
+  { id: 'design.genre.motion', args: { m: 'int', type: 'str', low: 'int', high: 'int' }, label: 'INSERT MOTION', noIcon: 'typed',
+    when: (c, a) => has() && a.m >= 0 && a.m < 4 && a.low >= 0 && a.low <= 100 && a.high >= 0 && a.high <= 100 &&
+      a.type !== 'USER' && band().hasInsert(String(a.type)),
+    whyNot: () => 'Choose a member from 0 to 3, a built-in insert and two mix amounts from 0 to 100',
+    tip: 'The insert mix follows the filter sweep or level of this part. OFF removes the extra insert.',
+    gen: () => ({ m: 2, type: 'BBD', low: 8, high: 24 }),
+    run: (c, a) => edit(g => {
+      const motion = (g.motion || []).filter(x => x.m !== a.m);
+      if (a.type !== 'OFF') motion.push({ m: a.m, type: String(a.type), low: a.low, high: a.high });
+      if (motion.length) g.motion = motion; else delete g.motion;
+    }) },
   { id: 'design.genre.colour', args: { m: 'int', insert: 'str', amount: 'int', mix: 'int', chorus: 'int', delay: 'int', reverb: 'int', lfo: 'str', depth: 'int', sync: 'str', pan: 'int' },
     label: (c, a) => (a.m === undefined ? 'A MEMBER\'S' : ['THE DRUMS\'', 'THE BASS\'S', 'THE KEYS\'', 'THE LEAD\'S'][a.m | 0] || 'A MEMBER\'S') + ' COLOUR', noIcon: 'typed',
     when: (c, a) => has() && a.m >= 0 && a.m < 4 && COL_INSERTS.includes(String(a.insert)) && COL_LFOS.includes(String(a.lfo)) && COL_SYNCS.includes(String(a.sync)),

@@ -1213,7 +1213,7 @@ module.exports = (H, assert) => {
   T['design: a factory GENRE is its SPL script: run, it makes the genre; the typed commands; SCRIPT opens it, and yours as it stands'] = async () => {
     const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..', '..', 'ui'), band = L.band(), g = () => U.design.g;
     const same = (a, b) => { const x = Object.assign({}, a), y = Object.assign({}, b); delete x.order; delete y.order; delete x.own; delete y.own; assert.deepStrictEqual(x, y); };
-    for (const name of ['BULGARIAN', 'KHYAL', 'TASNIF', 'POLKA', 'STRING QT', 'HOUSE', 'WALTZ', 'MUSIC-HALL']) { // (a family, a genre in 3, a name with a hyphen)
+    for (const name of ['BULGARIAN', 'KHYAL', 'TASNIF', 'POLKA', 'STRING QT', 'HOUSE', 'WALTZ', 'AMBIENT', 'MUSIC-HALL']) { // (a family, a genre in 3, a name with a hyphen)
       const file = A.designGenreFile(name); U.design.g = null;
       const r = await window.S88Spl.run(fs.readFileSync(path.join(root, 'spl', 'genres', file + '.spl'), 'utf8'), A.splHost);
       assert(r.ok, file + '.spl, line ' + r.line + ': ' + r.error); same(g(), band.stellateGenre(name));
@@ -1232,6 +1232,12 @@ module.exports = (H, assert) => {
     assert.strictEqual(C.exec('design.genre.member', { m: 0, who: 'NOBODY' }), false, 'the drummer has no chair to name');
     C.exec('design.genre.colour', { m: 3, insert: 'CHOR', amount: 60, mix: 100, chorus: 0, delay: 45, reverb: 35, lfo: 'NONE', depth: 0, sync: 'FREE', pan: 12 });
     assert.deepStrictEqual([g().colour.length, g().colour[3], g().colour[0][0]], [4, ['CHOR', 60, 100, 0, 45, 35, 'NONE', 0, 'FREE', 12], 'OFF'], 'a colour, the others plain');
+    const motion = { m: 2, type: 'BBD', low: 25, high: 10 };
+    assert.strictEqual(C.exec('design.genre.motion', { ...motion, type: 'UNKNOWN' }), false);
+    C.exec('design.genre.motion', motion);
+    assert.deepStrictEqual(g().motion, [motion]);
+    C.exec('design.genre.motion', { ...motion, type: 'OFF' }); assert(!g().motion);
+    C.exec('design.genre.motion', motion);
     C.exec('design.genre.rule', { f: 'glue', value: 6 }); C.exec('design.genre.rule', { f: 'walk', value: 5 }); assert.deepStrictEqual([g().glue, g().walk], [6, 1]);
     C.exec('design.genre.flag', { name: 'ACID', on: true }); C.exec('design.genre.flag', { name: 'ACID', on: true }); C.exec('design.genre.flag', { name: 'ROLLS' }); assert.deepStrictEqual(g().flags, ['ACID', 'ROLLS']);
     C.exec('design.genre.flag', { name: 'ACID' }); assert.deepStrictEqual(g().flags, ['ROLLS'], 'a habit off again');

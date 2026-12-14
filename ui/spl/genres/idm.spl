@@ -25,6 +25,7 @@ colour(0, "CRUSH", 60, 50, 0, 25, 20, "NONE", 0, "FREE", 0)
 colour(1, "SOFT", 40, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(2, "OFF", 0, 0, 20, 40, 40, "NONE", 0, "FREE", -14)
 colour(3, "FLANG", 40, 60, 0, 45, 40, "VIB", 1, "FREE", 14)
+motion_insert(2, "FIR ECHO", 4, 17)
 rules(0, 0, 4, ["ROLLS"])
 
 began(1992, "Sheffield", "stellate")

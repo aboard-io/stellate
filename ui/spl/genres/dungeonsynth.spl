@@ -25,6 +25,7 @@ colour(0, "OFF", 0, 0, 0, 60, 90, "NONE", 0, "FREE", 0)
 colour(1, "CHOR", 60, 100, 0, 0, 60, "NONE", 0, "FREE", 0)
 colour(2, "FLANG", 30, 80, 40, 30, 90, "WOB", 25, "4BAR", -15)
 colour(3, "OFF", 0, 0, 0, 75, 100, "VIB", 1, "FREE", 15)
+motion_insert(3, "HALL 16", 8, 20)
 rules(1, 0, 2, ["NOKIT"])
 
 began(1994, "Notodden", "stellate")

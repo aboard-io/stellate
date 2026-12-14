@@ -56,7 +56,7 @@ for (const { name } of genres) {
 // a scene boundary must contain complete musical bars, even in 7/8.
 assert.deepEqual(B.pulse('78').starts, [0, 4, 8]);
 assert.deepEqual(B.pulse('68').starts, [0, 6]);
-assert.equal(B.meters.length, 9);
+assert.equal(B.meters.length, 10);
 for (const { id, steps } of B.meters) {
   B.setOwnGenres([{ ...B.stellateGenre('HOUSE'), name: 'METER CHECK', meter: id }]);
   const song = B.build(null, { genre: 'METER CHECK', seed: 7 });
@@ -96,4 +96,4 @@ for (const { name, practice, tuning } of genres.filter(g => g.practice || g.tuni
     }
   }
 }
-console.log('All nine meters align with Arrange. Ensemble and tuning examples checked across two seeds.');
+console.log('All ten meters align with Arrange. Ensemble and tuning examples checked across two seeds.');

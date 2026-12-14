@@ -288,7 +288,7 @@ interface UiState {
   };
   band: {
     genre: string | null; seed: number; amount: number; said: string; sort: string; desc: number; q: string; reveal: string | null;
-    members: number[]; length: string; lyric: string;
+    members: number[]; length: string; lyric: string; dice?: boolean; hold?: BandScoreHold;
   };
   files: { tab: number; kind: string; cat: string; q: string; feel: string; sel: number; songs: SongEntry[] | null; loading: boolean };
   design: { hear: number; hearNote: number; test?: MicroProg; foldCode?: boolean; tool: number; prog: number; sel: string; wire: { from: string; out: number } | null; view: number;

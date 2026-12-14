@@ -58,7 +58,24 @@ const genreOf = name => {
 };
 A.roomGenre = () => spec && spec.surface === 'band' ? genreOf(U.room.genre) : null;
 /** a new song in the room's genre, at the band's seed @param {string} label */
-const bandSong = async label => { const song = await A.bandMake(U.room.genre, U.band.seed, true); A.setSong(song, null, { label }); };
+const bandSong = async label => {
+  const song = await A.bandMake(U.room.genre, U.band.seed, true);
+  const step = spec?.lesson.find(s => s.check?.ran === 'room.another');
+  if (label === 'ANOTHER' && step && U.room.phase === 'do') {
+    const d = A.band.compare(M.song, song);
+    if (d) {
+      const { compared, changed } = d.lead;
+      if (compared && !changed) {
+        step.recap = d.shape.changed
+          ? 'The lead starts on the same steps. Listen for a change in the distance between notes.'
+          : 'The lead starts on the same steps in matching bars. Listen for changes underneath it.';
+      } else if (compared) {
+        step.recap = 'The lead rhythm changed in ' + changed + ' of ' + compared + ' matching bars. Tap along with its entrances.';
+      } else step.recap = 'Listen for the pulse when the players take turns.';
+    }
+  }
+  A.setSong(song, null, { label });
+};
 
 // ---- the studios, as tiles: rooms first, then the loop studios and the editor studios
 /** @typedef {{ id: string, kind: 'room' | 'loop' | 'editor', title: string, about: string, icon: string, tag: string }} RoomTile */

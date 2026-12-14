@@ -49,8 +49,10 @@ const undoRow = () => { const st = Bd().lastStep(); return { row: [B('band.undo'
 function newSong(r, p) {
   const b = LO.header(r, p), name = genre(), rec = name ? Bd().genreRec(name) : null;
   if (!rec) { K.label('lo.bd.none', b.x + 6, b.y + 14, b.w - 12, 'PICK A GENRE FIRST', 'g5', 'small'); return; }
-  const cast = Bd().lineup(rec), members = Bd().bandMembers();
+  const cast = Bd().lineup(rec), members = Bd().bandMembers(), game = rec.score && U.band.dice;
   LO.form('lo.bd.n', b, wfix([
+    ...(rec.score ? [{ row: [B('band.dice', {}, '1793 DICE GAME', 'dice', { on: !!game })] }] : []),
+    ...(game ? [] : [
     { text: name + ' · ' + Bd().aboutOf(rec), col: 'ink' },
     { h: 11 * Math.ceil(cast.players.length / 2), draw: (x, y, w) => {
       const cw = Math.floor(w / 2);
@@ -61,14 +63,15 @@ function newSong(r, p) {
         K.elide('lo.bd.player' + i, left + 7, top + 5, cw - 9, text, members[role] ? 'ink' : 'g7', 'small');
       });
     } },
-    ...(cast.notice ? [{ text: cast.notice, col: 'g5' }] : []),
+    ...(cast.notice ? [{ text: cast.notice, col: 'g5' }] : [])]),
     { h: 30, row: [{ draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => LO.num('lo.bd.seed', x, y, w, h, { cmd: 'band.seed', get: () => U.band.seed, set: v => C.exec('band.seed', { value: v }), min: 1, max: 9999, step: 1, def: 1, tip: C.tipOf('band.seed'), label: 'SEED' }) }, B('band.another', {}, 'ANOTHER', 'dice')] },
-    { h: 30, row: [B('band.newSong', { genre: name }, 'NEW ' + name + ' SONG', 'play', { primary: true })] },
+    { h: game ? 26 : 30, row: [B('band.newSong', { genre: name }, game ? 'ROLL THE DICE' : 'NEW ' + name + ' SONG', 'play', { primary: true })] },
+    ...(game ? [{ row: [0, 1].map(part => B('band.hold', { part }, part ? 'KEEP B' : 'KEEP A', 'link', { on: U.band.hold?.part === part })) }] : []),
     undoRow(),
-    { head: 'WHO PLAYS, HOW LONG, THE LYRIC' },
+    ...(game ? [{ text: 'WALTZ · 3/8 · CONCERT GRAND' }, { text: 'Attributed to Mozart · Simrock 1793' }] : [{ head: 'WHO PLAYS, HOW LONG, THE LYRIC' },
     { row: Bd().ROLES.map((role, m) => B('band.member', { m }, role, null, { col: 'select', on: !!Bd().bandMembers()[m] })) },
     { row: Bd().LENGTHS.map(L => B('band.length', { value: L }, L, null, { col: 'select', on: Bd().bandLength() === L })) },
-    { row: [{ label: 'LYRIC', w: 44 }, { draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => K.textField('lo.bd.lyric', x, y, w, h, { cmd: 'band.lyric', get: () => U.band.lyric || '', set: v => C.exec('band.lyric', { value: v }), upper: false, allowEmpty: true, max: 240, font: 'small', elide: true, placeholder: 'THE STYLE\'S WORDS', title: 'THE LYRIC', tip: C.tipOf('band.lyric') }) }] },
+    { row: [{ label: 'LYRIC', w: 44 }, { draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => K.textField('lo.bd.lyric', x, y, w, h, { cmd: 'band.lyric', get: () => U.band.lyric || '', set: v => C.exec('band.lyric', { value: v }), upper: false, allowEmpty: true, max: 240, font: 'small', elide: true, placeholder: 'THE STYLE\'S WORDS', title: 'THE LYRIC', tip: C.tipOf('band.lyric') }) }] }]),
     ...said(),
   ]));
 }
@@ -89,7 +92,7 @@ function mixIn(r, p) {
 
 LO.add({ key: 'band', name: 'COMPOSE', icon: 'pBand', tab: 'more', hi: 'band', tip: 'Make a song from a genre, or mix a genre into this one',
   views: [{ key: 'genres', name: 'GENRES', covers: ['band.search', 'band.any', 'band.sort', 'band.pick', 'band.play'] },
-    { key: 'new', name: 'NEW SONG', covers: ['band.newSong', 'band.another', 'band.seed', 'band.member', 'band.length', 'band.lyric', 'band.undo', 'band.toArrange'] },
+    { key: 'new', name: 'NEW SONG', covers: ['band.dice', 'band.hold', 'band.newSong', 'band.another', 'band.seed', 'band.member', 'band.length', 'band.lyric', 'band.undo', 'band.toArrange'] },
     { key: 'mix', name: 'MIX IN', covers: ['band.mixAmount', 'band.mixIn', 'band.undo', 'band.toArrange'] }],
   draw(r, p) { const v = LO.viewOf('band'); if (v === 'new') newSong(r, p); else if (v === 'mix') mixIn(r, p); else genres(r, p); } });
 })();
