@@ -1,6 +1,7 @@
 // STELLATE 88: LO-RES SOUND (spec 13.6, 13.7; HI-RES's SOUND, a finger's way). SOUND: the sound's name, presets, INIT,
 // SAVE (a user preset), the track's kind; on a drum track its eight pads and a drum sound for the pad. OPERATOR: one operator at a time
-// (A B C D): its kind, its main control, its level, everything else as bars, its envelope drawn and its four times.
+// (A B C D): a TABLE operator's cube first (LO.cube, docs/HIG.md 13), then its kind, its main control, its level,
+// everything else as bars, its envelope drawn and its four times.
 // ALGORITHM: the twelve, a tile each. VOICE: glide, the filter, the DAC, age. Everything is the selected track's sound
 // (on a drum track, the selected pad's).
 (function () {
@@ -121,6 +122,11 @@ const gmSheet = (/** @type {LoItem[]} */ items) => {
 LO.SHEETS.soundPresets = () => presetSheet(V.drum() ? { for: 'kit' } : { for: 'patch' })();
 LO.SHEETS.padSounds = () => presetSheet({ for: 'pad', pad: U.pad })();
 
+// a TABLE operator's cube: HI-RES SOUND's own (V.opCubeDesc), SLICES only: the view is CUBE's to turn (docs/HIG.md 13:
+// one view strip a page, the cube's page)
+/** @param {Partial<Operator>} op @param {number} k @returns {CubeDesc} */
+const cubeOf = (op, k) => Object.assign(V.opCubeDesc(/** @type {Operator} */ (op), k), { views: /** @type {CubeViewName[]} */ (['slices']) });
+
 // ======================================================================= OPERATOR: one at a time
 /** @param {Rect} r @param {LoPage} p */
 function operator(r, p) {
@@ -130,6 +136,9 @@ function operator(r, p) {
     { row: [B('lo.sheet', { kind: 'opKind', k }, 'KIND ' + t, 'T_' + t, { w: '2fr' }), B('op.init', { k }, '', 'init', { w: 30 }), B('op.copy', { k }, '', 'dup', { w: 30 })] },
   ]);
   const layers = M.opLayers ? M.opLayers(pt, V.tr().mode) : [], lifted = layers.find(l => l.op === k), cx = window.S88C.ctx();
+  // (docs/HIG.md 13) a TABLE operator is a place in its set: its cube is its face, first, its paths under it
+  const cube = t === 'TABLE' && !op.live && (V.opTabOf ? V.opTabOf(cx, k) : 'SOUND') !== 'MANGLE' ? cubeOf(op, k) : null;
+  if (cube) { const kind = rows.pop(); LO.cube('lo.op.k', cube, { h: b.h - 2 * LO.ROW - 3 * LO.GAP, mark: LO.markPath(k), after: [LO.pathRow(k, 'lo.op.k', cube.col || 'opTABLE')] }).forEach(x => rows.push(x)); rows.push(kind); }
   rows.push({ text: t === 'OFF' ? 'OFF' : lifted ? 'A LAYER: IT PLAYS ITS OWN MANGLES OF THE NOTES' : heard ? 'YOU HEAR IT' : 'MODULATOR', col: 'g5' });
   // its two tabs (docs/STELLATE88.md 30): SOUND, and MANGLE (its own chain), as HI-RES's card has them
   const mg = op.mangles || [], tab = V.opTabOf ? V.opTabOf(cx, k) : 'SOUND';
@@ -139,7 +148,7 @@ function operator(r, p) {
     LO.mangleRows(mg, { op: k }, 'lo.op.mp.').forEach(x => rows.push(x));
   } else if (t !== 'OFF') {
     // the main control
-    if (t === 'TABLE') rows.push({ row: /** @type {any[]} */ ([{ pick: 'op.table', args: { k }, label: 'SET', w: '2fr' }]).concat(C.when('op.live', { k }) ? [B('op.live', { k }, 'LIVE', 'play', { tip: 'Play its voice design per voice' })] : [], [B('op.toTable', { k }, 'TABLE', 'opentable', { tip: 'Open TABLE' })]) });
+    if (t === 'TABLE') rows.push({ row: /** @type {any[]} */ ([{ pick: 'op.table', args: { k }, label: 'SET', w: '2fr' }]).concat(C.when('op.live', { k }) ? [B('op.live', { k }, 'LIVE', 'play', { tip: 'Play its voice design per voice' })] : [], [B('op.toTable', { k }, 'CUBE', 'opentable', { tip: 'Open CUBE: the set every way, its frames and the automorph' })]) });
     else if (t === 'SAMPLE') rows.push(B('lo.sheet', { kind: 'opSample', k }, 'SAMPLE ' + D.sampleLabel(op), 'oSAMPLE'));
     else if (t === 'VOICE') rows.push({ row: (LO.VOICE_VIEWS || []).map(vw => B('lo.view', { page: 'sound', v: vw.key }, vw.name, 'pVoice')) });
     else if (t === 'FM') rows.push(op.fixed ? opRow(k, 'hz', 'HZ') : opRow(k, 'ratio', 'RATIO'));
@@ -162,10 +171,6 @@ function operator(r, p) {
         else rows.push(n ? LO.faceRow(controls[n], 'op.rackKnob', { k, n }, 100, 50, 'opTABLE')
           : LO.faceRow(controls[n], 'op.value', { k, key: 'pos' }, 127, 0, 'opTABLE'));
       }
-    } else if (t === 'TABLE') { // X, Y and Z named for the cube's axes, what moves each in the label (14.8); MORPH: OFF, ENV or AUTO
-      const d = V.morph.dims(op), cube = d[1] > 1 || d[2] > 1, drv = V.morph.drivers(pt, k);
-      (cube ? [0, 1, 2] : [0]).forEach(a => rows.push(opRow(k, ['pos', 'posY', 'posZ'][a], (cube ? V.morph.axisName(op, a) : 'X') + (drv[a] ? ' · ' + drv[a] : ''))));
-      rows.push({ pick: 'op.morphMode', args: { k }, label: 'MORPH' });
     }
     more.forEach(key => rows.push(opRow(k, key, t === 'PD' && key === 'pos' ? 'DCW' : (t === 'DRUM' || t === 'PLUCK') && key === 'pos' ? (t === 'DRUM' ? 'TONE' : 'BRIGHT') : t === 'FM' && key === 'pos' ? 'SHAPE' : t === 'OSC' && key === 'pos' ? (noise ? 'TONE' : 'SHAPE') : null)));
     // (spec 57) a kind's fields, from the engine's table (M.KINDS)
@@ -190,6 +195,12 @@ function operator(r, p) {
       rows.push({ bar: 'op.chorus', args: { k }, label: 'CHORUS', col: 'op' + t, o: {} });
     }
     rows.push(opRow(k, 'pan')); rows.push(opRow(k, 'vel', 'VELOCITY'));
+    if (t === 'TABLE' && !controls) { // X, Y and Z by number, named for the cube's axes, what moves each in the label (14.8); MORPH: OFF, ENV or AUTO
+      const d = V.morph.dims(op), many = d[1] > 1 || d[2] > 1, drv = V.morph.drivers(pt, k);
+      rows.push(/** @type {any} */ ({ fold: 'lo.op.k', head: 'THE CUBE BY NUMBER, MORPH' }));
+      (many ? [0, 1, 2] : [0]).forEach(a => rows.push(opRow(k, ['pos', 'posY', 'posZ'][a], (many ? V.morph.axisName(op, a) : 'X') + (drv[a] ? ' · ' + drv[a] : ''))));
+      rows.push({ pick: 'op.morphMode', args: { k }, label: 'MORPH' });
+    }
     rows.push({ head: 'ITS ENVELOPE' });
     envRows('op', k, op.env || {}).forEach(x => rows.push(x));
     if (t === 'TABLE' && !controls && V.morph.mode(op) === 1) { // MORPH as an envelope: its depth and axis, and its own A D S R
@@ -304,7 +315,7 @@ function voice(r, p) {
 
 LO.add({ key: 'sound', name: 'SOUND', icon: 'pSound', tab: 'more', hi: 'sound', tip: 'Operators, algorithm, filter',
   views: [{ key: 'main', name: 'SOUND', covers: ['sound.name', 'sound.init', 'sound.keep', 'track.mode', 'sound.pad', 'preset.load', 'sound.gm', 'lo.sheet', 'sound.add', 'sound.edit', 'sound.remove'] },
-    { key: 'op', name: 'OPERATOR', covers: ['op.*', 'env.value', 'lo.sheet', 'lo.card', 'mangle.*', 'aud.loop', 'aud.kind'] }, // (mangle.*: an operator's MANGLE tab)
+    { key: 'op', name: 'OPERATOR', covers: ['op.*', 'env.value', 'lo.sheet', 'lo.card', 'mangle.*', 'aud.loop', 'aud.kind', 'cube.rec', 'cube.wander', 'cube.path', 'paths.record', 'path.addPlace', 'path.remove'] }, // (mangle.*: an operator's MANGLE tab)
     { key: 'algo', name: 'ALGO', covers: ['sound.algo'] },
     { key: 'fm', name: 'FM', linked: true, parent: 'op', covers: ['fm.*', 'op.kind', 'aud.loop', 'aud.kind'] }, // (spec 70: an FM6 or FM4 operator's voice)
     { key: 'fmbank', name: 'BANK', linked: true, parent: 'fm', covers: ['fm.slot', 'fm.slotHear', 'fm.slotSend', 'fm.slotMove', 'fm.slotName', 'fm.slotStore', 'fm.bankSave', 'fm.import'] }, // (70.3: the bank page)

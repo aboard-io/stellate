@@ -34,6 +34,11 @@
       "cmds": ["paths.record", "cube.rec"]
     },
     {
+      "name": "ON LO-RES",
+      "where": "SOUND, CUBE, NOTES, MOD, CHIP on the small screen",
+      "text": "On LO-RES every cube is one screen: its slices under your finger, its named places as big buttons beside it (tap one to go there, hold it to add it to the path), REC and WANDER under them, and the sound's paths in a row below: tap one to walk it, tap it again to stop. MOD's PATHS view keeps the song's paths."
+    },
+    {
       "name": "THE PATHS",
       "where": "PATHS on CUBE and MOD",
       "text": "Every path is kept in the song with a name and a colour. Drag one onto a cube and it walks it; lay it on several and they all walk it. Change it on any cube and it changes everywhere. MAKE gives a new path from the chosen one: mirrored, backwards, slid, stretched, late or snapped to the corners. KEEP puts a sound's own path in the list.",
@@ -81,6 +86,18 @@
       "where": "NOTES, RHYTHM",
       "text": "Each place is a bar of one drum row. DENSITY is how many hits, SYNCOPATION how far they lean off the beat, TURN where the bar starts. Adding density keeps the hits already there, so a groove grows without falling apart.",
       "pic": "rhythm"
+    },
+    {
+      "name": "THE COLOUR CUBE",
+      "where": "PAINT, PALETTE",
+      "text": "The drawing colour is a point in a cube: RED across, GREEN up, BLUE deep, 0 to 15 each. Its corners are black, the three colours, their mixes and white. Drag the point to mix the colour; one drag, one undo. The line through it is the run of colours to the background colour: a ramp is a straight line, a cycle goes round it. MORE gives the three bars instead.",
+      "pic": "colour"
+    },
+    {
+      "name": "THE FEEL OF A GENRE",
+      "where": "DESIGN, GENRE, PARTS",
+      "text": "A genre is a place: TEMPO across, SWING up, DENSITY (drum hits a bar) deep. The dots are the genres nearest it, the line its tradition through the years. Drag the point to set the tempo and swing; along DENSITY it takes the drums of the genre nearest that place, so a point you pick is a new genre. The strip names the genre under the pointer.",
+      "pic": "genre"
     },
     {
       "name": "THE CHIP",

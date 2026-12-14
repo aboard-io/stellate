@@ -434,4 +434,83 @@ LO.list = (id, r, items, o = {}) => {
 // A HI-RES drawing (an envelope, the cube, the star map) drawn at LO-RES's size with its own small targets taken away:
 // LO-RES puts its own finger-sized ones on it
 LO.look = f => { const h0 = K.hits.length, p0 = K.panels.length; try { f(); } finally { K.hits.length = h0; K.panels.length = p0; } };
+// ======================================================================= the cube, a finger's way (docs/HIG.md 13, "LO-RES")
+// LO-RES is a cube, a point and a path. LO.cube(id, desc, o) is its one cube screen, as rows of a form: the kit's cube
+// (K.cube, bare: no small strip) at the left, SLICES unless the page says (each pad two axes under the finger, the third
+// the next pad's), and at its right the named places as big buttons (a tap goes there; a hold adds the place to the
+// path, o.mark), then REC (the next drag of the point is recorded: a path that loops), WANDER, and on the page that
+// shows the cube every way (o.views) its view. o.h: the cube's height; o.places: [{name, at}], each button its name
+// (else the cube's marks, else the corners of its X-Y face where the point stands, each what is read there); o.after:
+// rows under it (LO.pathRow: the sound's paths)
+/** a place on axis a (0..127) as the point's bound value there @param {any} b @param {number} at */
+const placeVal = (b, at) => { const step = b.step || 1; return clamp(Math.round((b.min + clamp(at, 0, 127) / 127 * (b.max - b.min)) / step) * step, b.min, b.max); };
+/** the point to a place: its three bound values, one undo @param {CubeDesc} desc @param {number[]} at */
+LO.cubeJump = (desc, at) => { const mg = 'lo.jump:' + K.now();
+  (desc.point || []).forEach((b, a) => { if (!b || b.disabled) return; const v = placeVal(b, at[a]); if (v === b.get()) return;
+    if (b.put) b.put(v, mg); else if (b.cmd) C.exec(b.cmd, Object.assign({}, b.args, { value: v }), { merge: mg }); else b.set(v); }); };
+/** @param {CubeDesc} desc @returns {{ name: string, at: number[] }[]} */
+const cubePlaces = desc => {
+  const marks = (desc.marks || []).filter(m => !m.drop); if (marks.length) return marks.map(m => ({ name: m.name, at: m.at }));
+  if (!desc.point) return [];
+  const d = [0, 1, 2].map(a => Math.max(1, (desc.dims || [])[a] | 0)), p = desc.point.map(b => b ? clamp((b.get() - b.min) / ((b.max - b.min) || 1), 0, 1) * 127 : 0);
+  const ax = (desc.axes || ['X', 'Y', 'Z']).map(s => String(s).split(/[ ,]/)[0]);
+  const xs = d[0] > 1 ? [0, 127] : [p[0]], ys = d[1] > 1 ? [0, 127] : [p[1]];
+  return ys.flatMap(y => xs.map(x => ({ name: (d[0] > 1 ? (x ? 'MOST ' : 'LEAST ') + ax[0] : '') + (d[1] > 1 ? (d[0] > 1 ? ', ' : '') + (y ? 'MOST ' : 'LEAST ') + ax[1] : ''), at: [x, y, p[2]] })));
+};
+/** a named place, a big button: what is read there (a wave, a name), a tap goes there, a hold marks it @param {string} id @param {number} x @param {number} y @param {number} w @param {number} h @param {CubeDesc} desc @param {{ name: string, at: number[] }} pl @param {((at: number[]) => void) | undefined} mark @param {Colour} col @param {boolean} [named] its name, not what is read there */
+function placeButton(id, x, y, w, h, desc, pl, mark, col, named) {
+  const d = K.drag, held = !!d && d.h && d.h.id === id && !d.moved;
+  if (held && mark && !d.long && K.now() - d.t0 >= 400) { d.long = true; mark(pl.at); } // (held: marked, before the long press's card)
+  const rd = desc.read ? desc.read(pl.at[0], pl.at[1], pl.at[2]) : null, here = (desc.point || []).every((b, a) => !b || Math.abs(placeVal(b, pl.at[a]) - b.get()) <= (b.step || 1));
+  K.bevel3(x, y, w, h, held, here ? 'white' : 'g12'); if (here) G.frame(x, y, w, h, col, 2);
+  if (rd && rd.wave && w >= 30 && !named) { const fn = rd.wave; G.waveArt(q => fn(q), x + 4, y + 3, w - 8, h - 6, here ? col : 'g4', 1); }
+  else K.elide(id + '.n', x + 3, y + h / 2, w - 6, rd && rd.label && !named ? rd.label : pl.name, 'ink', 'small', 'center');
+  const b0 = (desc.point || []).find(Boolean);
+  K.region(x, y, w, h, { id, cursor: 'finger', cmd: b0 ? b0.cmd : 'cube.view', args: b0 ? b0.args : { id }, tip: pl.name + ': tap to go there' + (mark ? ', hold to add it to the path' : ''),
+    click: (/** @type {number} */ mx, /** @type {number} */ my, /** @type {KitDrag | undefined} */ dd) => { if (dd && dd.moved) return; LO.cubeJump(desc, pl.at); } });
+}
+/** @param {string} id @param {CubeDesc} desc @param {{ edit?: boolean, h?: number, places?: { name: string, at: number[] }[], mark?: (at: number[]) => void, views?: boolean, after?: LoRow[] }} [o] @returns {LoRow[]} */
+LO.cube = (id, desc, o = {}) => {
+  const recKey = desc.recKey || id, col = /** @type {Colour} */ (desc.col || 'select');
+  // (SLICES unless the page shows the cube every way, o.views: a HI-RES description's other views are HI-RES's)
+  if (!o.views && (desc.views || K.cube.VIEWS).includes('slices')) desc = Object.assign({}, desc, { views: /** @type {CubeViewName[]} */ (['slices']) });
+  const draw = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => {
+    const pls = o.places || (K.cube.viewOf(id, desc, 999, 999) === 'frames' ? [] : cubePlaces(desc)), tools = /** @type {ButtonOpts[]} */ ([]);
+    if (desc.record && desc.point) tools.push({ cmd: 'cube.rec', args: { id: recKey }, label: 'REC', icon: 'rec', on: !!U.cubeRec[recKey], col: 'rec', tip: 'Then drag the point: the gesture is a path that loops' });
+    if (desc.wander) tools.push({ cmd: desc.wander.cmd, args: desc.wander.args, label: 'WANDER', icon: 'random' });
+    const all = K.cube.viewsOf(desc), now = K.cube.viewOf(id, desc, 999, 999);
+    if (o.views && all.length > 1) { const next = all[(all.indexOf(now) + 1) % all.length]; tools.push({ cmd: 'cube.view', args: { id, v: next }, label: K.cube.NAMES[now], icon: 'cube16', tip: 'Seen as ' + K.cube.NAMES[now] + '. Tap for ' + K.cube.NAMES[next] }); }
+    const side = pls.length || tools.length ? clamp(Math.round(w * 0.36), 84, 150) : 0, cw = side ? w - side - LO.GAP : w;
+    // (a path is made by a gesture, a hold, WANDER: its places are not a finger's to drag one by one, unless o.edit;
+    // by touch, the kit's handles are a finger's size and a wheel on an axis's name no target)
+    K.cube(id, x, y, cw, h, Object.assign({}, desc, { bare: true, recKey, touch: LO.MIN }, o.edit ? {} : { edit: null, pathEdit: null }));
+    if (!side) return;
+    const sx = x + cw + LO.GAP, th = tools.length ? LO.ROW : 0, ph = h - (th ? th + LO.GAP : 0), pc = pls.length > 2 || side >= 120 ? 2 : 1;
+    const rows = Math.max(1, Math.min(Math.ceil(pls.length / pc), Math.floor((ph + LO.GAP) / (LO.MIN + LO.GAP)))), cellH = Math.floor((ph - (rows - 1) * LO.GAP) / rows), cs = K.cols(sx, side, Array(pc).fill('1fr'), LO.GAP);
+    pls.slice(0, rows * pc).forEach((pl, i) => placeButton(id + '.at' + i, cs[i % pc][0], y + Math.floor(i / pc) * (cellH + LO.GAP), cs[i % pc][1], cellH, desc, pl, o.mark, col, !!o.places));
+    if (th) { const ts = K.cols(sx, side, tools.map(() => '1fr'), LO.GAP); tools.forEach((t, i) => { const lbl = String(t.label || ''), tw = G.tw(lbl, 'small'), bw = ts[i][1]; // (its words and picture; else its words; else its picture alone, the tip saying)
+      LO.btn(id + '.t' + i, ts[i][0], y + h - th, bw, th, Object.assign({}, t, tw + 19 <= bw ? {} : tw + 6 <= bw ? { icon: null } : t.icon ? { label: '' } : { label: G.fit(lbl, bw - 6, 'small') })); }); }
+  };
+  return /** @type {LoRow[]} */ ([{ h: Math.max(48, o.h || 96), draw }]).concat(o.after || []);
+};
+// a hold on a named place of operator k's cube: the place added to the path the point walks (none: a path from where the
+// point stands to there), one undo
+/** @param {number} k @returns {(at: number[]) => void} */
+/** the path operator k walks, 1 up (0: none) @param {number} k */
+const driveOf = k => (/** @type {any} */ ((V.patch().ops || [])[k]) || {}).drive | 0;
+LO.markPath = k => at => { const d = driveOf(k), mg = 'lo.mark:' + K.now(), pl = { x: Math.round(at[0]), y: Math.round(at[1]), z: Math.round(at[2]) };
+  if (d > 0) { C.exec('path.addPlace', Object.assign({ n: d - 1 }, pl), { merge: mg }); return; }
+  C.exec('cube.path', { k }, { merge: mg }); const n = driveOf(k) - 1; if (n >= 0) C.exec('path.addPlace', Object.assign({ n, time: 1000 }, pl), { merge: mg }); };
+// the sound's paths, a row: each a button (a tap: the operator's point walks it; again: it stands still), CLEAR (the
+// path walked, gone), RETRACE (where the point has been, of cube id); none yet: A PATH, where the point stands
+/** @param {number} k @param {string} id @param {Colour} col @returns {LoRow} */
+LO.pathRow = (k, id, col) => {
+  const pt = V.patch(), ps = /** @type {SoundPath[]} */ (/** @type {any} */ (pt).paths || []), d = driveOf(k);
+  const B = (/** @type {string} */ cmd, /** @type {CommandArgs} */ args, /** @type {string} */ label, /** @type {string | null} */ icon, /** @type {ButtonOpts} */ bo = {}) => /** @type {LoCell} */ ({ btn: Object.assign({ cmd, args, label, icon }, bo) });
+  const out = ps.length ? ps.map((p, n) => B('op.value', { k, key: 'drive', value: d === n + 1 ? 0 : n + 1 }, (p.lib || 'PATH ' + (n + 1)), null, { on: d === n + 1, col, ink: 'ink', tip: d === n + 1 ? 'The point walks ' + (p.lib || 'path ' + (n + 1)) + '. Tap to stop it' : 'Tap: the point walks ' + (p.lib || 'path ' + (n + 1)) }))
+    : [B('cube.path', { k }, 'A PATH', 'plus')];
+  if (d > 0) out.push(B('path.remove', { n: d - 1 }, 'CLEAR', 'trash', { tip: 'Take the path walked off the sound' }));
+  out.push(B('paths.record', { k, places: K.cube.retrace(id) }, 'RETRACE', 'loop'));
+  return { row: out };
+};
 })();

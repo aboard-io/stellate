@@ -659,15 +659,15 @@ function pattern(r) {
   const pats = []; for (let i = 0; i < tr.patterns.length; i += 4) pats.push({ row: tr.patterns.slice(i, i + 4).map((p, k) => B('pattern.launch', { i: i + k }, p.name, null, { on: V.patternIndex(U.track) === i + k, col: G.TRACK[U.track % 8], ink: 'ink' })).concat(Array(Math.max(0, 4 - (tr.patterns.length - i))).fill({ draw() {} })) });
   LO.form('lo.n.pt', { x: r.x + 2, y: r.y + 29, w: r.w - 4, h: r.h - 30 }, [
     { h: 34, row: [{ num: 'pattern.len', label: 'STEPS' }, { pick: 'track.div', label: 'A STEP IS' }] },
+    // the rhythm cube (docs/CUBE.md part two, HIG 13): the row's bar as a place, its named places big; the feel and the clock
+    ...LO.cube('lo.n.rc', rhythmCube(), { h: r.h - 30 - 34 - LO.ROW - 3 * LO.GAP }),
+    { row: [B('lo.sheet', { kind: 'rhythmCube' }, 'FEEL', 'steps'), { pick: 'track.clock', label: 'AT A SECTION', w: '2fr' }] },
     ...(drum ? [{h:34,row:[{draw:(/** @type {number} */ x,/** @type {number} */ y,/** @type {number} */ w,/** @type {number} */ h)=>
       LO.num('lo.n.padLength',x,y,w,h,{cmd:'drum.length',args:{pad:U.pad},label:V.padName(tr,U.pad)+' STEPS',
         min:0,max:256,def:0,get:()=>V.pattern().padSteps?.[U.pad]||0,fmt:v=>v?String(v):'KIT',
         set:value=>C.exec('drum.length',{pad:U.pad,value}),tip:C.tipOf('drum.length',{pad:U.pad})})},
       B('drum.length',{pad:U.pad,value:0},'FOLLOW KIT','steps',{on:!V.pattern().padSteps?.[U.pad]})]}] : []),
     { h: 34, row: [{ num: 'track.human', label: 'HUMAN' }, { num: 'track.groove', label: 'LATE' }] },
-    // the rhythm cube (docs/CUBE.md part two): the row's density swept, the cube's sheet, the clock at a section
-    { row: [B('rhythm.density', { d: -1 }, 'FEWER', 'down'), B('rhythm.density', { d: 1 }, 'MORE', 'up'), B('lo.sheet', { kind: 'rhythmCube' }, 'RHYTHM', 'steps')] },
-    { row: [{ pick: 'track.clock', label: 'AT A SECTION' }] },
     { head: tr.name + ' PATTERNS' }, ...pats,
     { row: [B('pattern.new', {}, 'NEW', 'plus'), B('pattern.dup', {}, 'DUPLICATE', 'dup'), B('pattern.clear', {}, 'INIT', 'init'), B('pattern.delete', {}, '', 'trash')] },
     { row: [B('lo.sheet', { kind: 'grooves' }, 'GROOVES', 'star'), B('groove.save', {}, 'SAVE AS GROOVE', 'save')] },
@@ -676,7 +676,26 @@ function pattern(r) {
     drum ? null : { row: [{ pick: 'roll.fold', label: 'FOLD', showIcon:true }, { pick: 'roll.chord', label: 'DRAW', showIcon:true }] },
   ]);
 }
-LO.SHEETS.rhythmCube = () => ({ title: 'THE RHYTHM CUBE', items: window.S88App.rhythmItems(C.ctx()).map(it => 'cmd' in it ? { label: it.label, hint: it.hint, cmd: it.cmd, args: it.args } : { head: it.head }) });
+// the rhythm cube of the row (the lowest note's, the pad's), HI-RES NOTES's: DENSITY, SYNCOPATION, TURN; a place is a bar
+// written over the row's (rhythm.make, one undo a drag); Euclid's, the beat and the 3-3-2 its named places
+const RS = { key: '', at: [0, 0, 0] }; // (the place last set: it stands while the row's bar is the one it made)
+/** @returns {CubeDesc} */
+function rhythmCube() {
+  const app = window.S88App, c = C.ctx(), drum = V.drum(), rw = app.rhythmRow(c), keyOf = (/** @type {{ row: number, n: number, hits: number[] }} */ q) => q.row + ':' + q.n + ':' + q.hits.join(',') + ':' + U.track + ':' + c.p;
+  if (RS.key !== keyOf(rw)) { RS.key = keyOf(rw); RS.at = app.rhythmPlace(c, {}).at.slice(); }
+  const pad = drum ? { pad: rw.row } : { n: rw.row }, want = RS.at.slice();
+  const put = (/** @type {number} */ a) => (/** @type {number} */ v, /** @type {string | undefined} */ mg) => { want[a] = v;
+    C.exec('rhythm.make', Object.assign({ x: want[0], y: want[1], z: want[2] }, pad), mg ? { merge: mg } : {}); RS.key = keyOf(app.rhythmRow(C.ctx())); RS.at = want.slice(); };
+  const pb = (/** @type {number} */ a) => ({ get: () => RS.at[a], set: (/** @type {number} */ v) => put(a)(v, undefined), min: 0, max: 127, cmd: 'rhythm.make', args: pad, put: put(a) });
+  const places = app.rhythmItems(c).filter(it => 'cmd' in it && it.cmd === 'rhythm.make').map(it => { const a = /** @type {any} */ (it).args; return { name: /** @type {any} */ (it).label, at: [a.x, a.y | 0, a.z | 0] }; });
+  return { dims: [5, 3, 4], wrap: [false, false, true], axes: ['DENSITY', 'SYNCOPATION', 'TURN'], col: G.TRACK[U.track % 8], views: ['slices'], point: [pb(0), pb(1), pb(2)],
+    marks: places.map(q => ({ name: q.name, at: q.at })), title: rw.hits.length + ' IN ' + rw.n,
+    read: (px, py, pz) => { const b = app.rhythmBar(c, [px, py, pz]), set = new Set(b.hits), n = Math.max(1, b.n);
+      return { label: b.hits.length + ' IN ' + n, wave: q => set.has(Math.min(n - 1, Math.floor(q * n))) && (q * n) % 1 < 0.55 ? 0.9 : -0.9 }; } };
+}
+// what the cube does not: the feel (the clock at a section is the row's pick beside it)
+LO.SHEETS.rhythmCube = () => ({ title: 'THE FEEL', items: window.S88App.rhythmItems(C.ctx()).filter(it => 'cmd' in it && it.cmd === 'rhythm.feel').map(it => ({ label: /** @type {any} */ (it).label, cmd: /** @type {any} */ (it).cmd, args: /** @type {any} */ (it).args })) });
+LO.EXCLUDE['rhythm.density'] = "a hit fewer or more: LO-RES PATTERN's rhythm cube moves the row's bar along DENSITY under a finger";
 LO.opts['track.clock'] = () => ['RESET', 'FREE'];
 LO.opts['track.follow'] = () => V.FOLLOWS.slice();
 LO.gets['track.follow'] = a => Math.max(0, V.FOLLOWS.indexOf((M.song.tracks[a.t] || {}).follow || 'DEGREE'));

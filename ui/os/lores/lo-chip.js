@@ -29,11 +29,15 @@ function macros(r, p) {
     for (let i = 0; i < STARTS.length; i += 2) rows.push({ row: STARTS.slice(i, i + 2).map((/** @type {any} */ q) => B('chip.start', { name: q.name }, q.name, 'star')) });
     return LO.form('lo.chip.none', b, rows);
   }
-  const k = clamp(U.chip.mac | 0, 0, MNAME.length - 1), m = macOf(c, k), tick = liveTick(c);
-  rows.push({ row: MNAME.map((/** @type {string} */ n, /** @type {number} */ q) => B('chip.mac', { mac: q }, n, null, { on: k === q, col: 'select' })).concat([B('sound.audition', {}, '', 'speaker', { w: 30, hold: (/** @type {boolean} */ on) => C.exec('sound.audition', { on }), on: !!U.drv.held, col: 'amber', ink: 'ink' })]) });
-  rows.push({ h: 96, draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => V.chip.bars(ch, k, x, y, w, h, { id: 'lo.chip.bars', tick, small: w < 200 }) });
+  // (the cube registers, CUBE, CUBE Y and CUBE Z, are one tab, as HI-RES's: their ticks one path through the cube
+  // (V.chip.tickDesc), the tick playing its point; each register's bars under it, the cube's places set a register at a time)
+  const k = Math.min(5, clamp(U.chip.mac | 0, 0, MNAME.length - 1)), cube = k === 5, m = macOf(c, k), n = cube ? P.cubeLen(c) : m.v.length, tick = liveTick(c);
+  rows.push({ row: MNAME.slice(0, 6).map((/** @type {string} */ nm, /** @type {number} */ q) => B('chip.mac', { mac: q }, nm, null, { on: k === q, col: 'select' })).concat([B('sound.audition', {}, '', 'speaker', { w: 30, hold: (/** @type {boolean} */ on) => C.exec('sound.audition', { on }), on: !!U.drv.held, col: 'amber', ink: 'ink' })]) });
+  if (cube) { if (n) rows.push(...LO.cube('lo.chip.k', V.chip.tickDesc(c, ch, tick), { h: 96 }));
+    [5, 6, 7].forEach(q => { rows.push({ text: MNAME[q], col: 'g5' }); rows.push({ h: 40, draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => V.chip.bars(ch, q, x, y, w, h, { id: 'lo.chip.bars' + q, tick, small: true }) }); }); }
+  else rows.push({ h: 96, draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => V.chip.bars(ch, k, x, y, w, h, { id: 'lo.chip.bars', tick, small: w < 200 }) });
   rows.push({ row: [B('chip.tick', { mac: k, d: 1 }, 'TICK', 'plus'), B('chip.tick', { mac: k, d: -1 }, '', 'del', { w: 30 }), B('chip.clear', { mac: k }, '', 'init', { w: 30 })] });
-  if (m.v.length) rows.push({ h: 34, row: [{ num: 'chip.point', args: { mac: k, key: 'loop' }, label: 'LOOP' }, { num: 'chip.point', args: { mac: k, key: 'rel' }, label: 'REL' }] });
+  if (n) rows.push({ h: 34, row: [{ num: 'chip.point', args: { mac: k, key: 'loop' }, label: 'LOOP' }, { num: 'chip.point', args: { mac: k, key: 'rel' }, label: 'REL' }] });
   if (k < 2) rows.push(B('chip.mode', { mac: k, value: (m.mode | 0) ? 0 : 1 }, MODES[k][m.mode | 0], null, { tip: 'Tap for ' + MODES[k][(m.mode | 0) ? 0 : 1] }));
   rows.push({ head: 'START AGAIN FROM' });
   rows.push(B('lo.sheet', { kind: 'chipStarts' }, 'STARTS', 'star'));

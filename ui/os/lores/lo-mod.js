@@ -1,7 +1,7 @@
 // STELLATE 88: LO-RES MOD (spec 13.6, 13.7; HI-RES's MOD, a finger's way). LFO: the four LFOs one at a time, the shape
 // drawn, its shape, sync, rate, delay, KEY SYNC and UNI. ROUTES: the matrix a route at a time (its source, what it
 // moves, how much), a route added to a group, INIT; MODULATE and AUTOMATE anything from a list. ENVELOPE: the mod
-// envelope. The selected track's sound (on a drum track, the selected pad's).
+// envelope. PATHS: the song's library of paths. The selected track's sound (on a drum track, the selected pad's).
 (function () {
 'use strict';
 const Host = window.S88Host;
@@ -25,8 +25,10 @@ function lfo(r, p) {
   const pic = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => drawn ? V.lfoStepsBox('lo.md.draw', L, k, x, y, w, h, 't3') : V.lfoPic(L, x, y, w, h, 't3');
   const rows = [
     { row: Array.from({ length: ML().NL() }, (_, j) => B('lo.lfo', { k: j }, 'LFO ' + (j + 1), null, { on: k === j, col: 't3', ink: 'ink' })) },
-    { h: drawn ? 44 : 30, draw: pic },
+    ...((L.shape | 0) === 13 ? [] : [{ h: drawn ? 44 : 30, draw: pic }]), // (a CUBE LFO's picture is its cube)
     { row: [{ pick: 'lfo.shape', args: A, label: 'SHAPE' }, { pick: 'lfo.sync', args: A, label: 'SYNC' }] },
+    // CUBE (docs/HIG.md 13): the set it reads its shape from, and where it stands in it, a point a finger drags
+    ...((L.shape | 0) === 13 ? [{ pick: 'lfo.table', args: A, label: 'SET' }, ...LO.cube('lo.md.k', V.lfoCube(L, k, true), { h: 64 })] : []),
     ML().divOf(L) ? { text: 'IT FOLLOWS THE TEMPO: ' + (window.S88D.LFO_DIVS[ML().divOf(L)] || ''), col: 'g5' } : { bar: 'lfo.rate', args: A, label: 'RATE', col: 't3' },
     { bar: 'lfo.delay', args: A, label: 'DELAY', col: 't3' },
     { bar: 'lfo.depth', args: A, label: 'DEPTH', col: 't3' },
@@ -72,9 +74,36 @@ function envelope(r, p) {
   LO.form('lo.md.env', b, /** @type {LoRow[]} */ ([{ text: 'MOD ENVELOPE', col: 'g5' }]).concat(LO.soundEnvRows('menv', 0, pt.menv || {})));
 }
 
-LO.add({ key: 'mod', name: 'MOD', icon: 'pMod', tab: 'more', hi: 'mod', tip: 'LFOs, the mod envelope and routes',
+// ======================================================================= PATHS: the song's library (docs/CUBE.md, "Paths are first-class")
+// HI-RES's PATHS panel a finger's way: a path a row (its ribbon, its name; a tap chooses it, LAY puts it on the
+// operator chosen); the one chosen: its name, RESET or FREE, its clock, MAKE (a new one from it), DUP, DELETE. NEW; the
+// sound's own paths after, KEEP puts one in the library
+/** a path's ribbon: where it goes along X and Y, left to right, in its colour @param {{ places: CubePlace[] }} lp @param {Colour} c */
+const ribbon = (lp, c) => (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => { G.well(x, y, w, h, 'well');
+  const pl = lp.places || [], n = Math.max(1, pl.length - 1), px = (/** @type {number} */ i) => x + 3 + i / n * (w - 6), py = (/** @type {number} */ v) => y + h - 3 - (v || 0) / 127 * (h - 6);
+  if (pl.length > 1) { G.poly(pl.map((q, i) => [px(i), py(q.y)]), 'wellDim', 1, false); G.poly(pl.map((q, i) => [px(i), py(q.x)]), c, 1, false); } };
+/** @param {Rect} r @param {LoPage} p */
+function paths(r, p) {
+  const b = LO.header(r, p), A = window.S88App, lib = A.pathLib(), sel = A.pathSel(), k = U.op | 0, own = /** @type {SoundPath[]} */ (/** @type {any} */ (V.patch()).paths || []);
+  const rows = /** @type {LoRow[]} */ ([]);
+  lib.forEach((lp, i) => { const c = /** @type {Colour} */ (M.PATH_COLS[lp.col & 7] || 'selectHi');
+    rows.push({ row: [{ w: 44, draw: ribbon(lp, c) }, B('paths.pick', { i }, lp.name, null, { on: i === sel, col: 'amber', ink: 'ink', w: '2fr' }), B('paths.lay', { i, k }, 'LAY ' + 'ABCD'[k], 'link', { tip: 'Lay ' + lp.name + ' on operator ' + 'ABCD'[k] })] }); });
+  rows.push({ row: [B('paths.new', {}, 'NEW', 'plus', { primary: !lib.length })].concat(sel >= 0 ? [B('lo.sheet', { kind: 'pathMake', i: sel }, 'MAKE', 'dup'), B('paths.copy', { i: sel }, 'DUP', 'dup'), B('paths.delete', { i: sel }, '', 'trash', { w: 30 })] : []) });
+  if (sel >= 0) { const lp = lib[sel], a = { i: sel };
+    rows.push({ head: lp.name });
+    rows.push({ row: [{ field: 'paths.name', args: a, max: 16, w: '2fr' }, B('paths.free', a, lp.free ? 'FREE' : 'RESET', 'loop', { on: !!lp.free, col: 'select' })] });
+    rows.push({ h: 34, row: [{ num: 'paths.clock', args: { i: sel, key: 'bars' }, label: 'BARS' }, { num: 'paths.clock', args: { i: sel, key: 'ratio' }, label: 'RATIO' }, { num: 'paths.colour', args: a, label: 'COLOUR' }] }); }
+  const loose = own.map((q, n) => /** @type {[SoundPath, number]} */ ([q, n])).filter(([q]) => !q.lib);
+  if (loose.length) { rows.push({ head: 'THE SOUND\'S OWN' }); loose.forEach(([q, n]) => rows.push({ row: [{ w: 44, draw: ribbon(/** @type {any} */ (q), 'wellText') }, { label: 'PATH ' + (n + 1), w: '2fr' }, B('paths.keep', { n }, 'KEEP', 'save')] })); }
+  LO.form('lo.md.pa', b, rows.map(wide));
+}
+LO.SHEETS.pathMake = sh => ({ title: 'A NEW PATH FROM ' + ((window.S88App.pathLib()[sh.i] || {}).name || 'IT'), items: /** @type {[string, CommandArgs][]} */ ([['mirror', { axes: 'y' }], ['reverse', {}], ['slide', { by: [16, 0, 0] }], ['stretch', { k: 2 }], ['delay', {}], ['quantise', { n: 4 }]])
+  .map(([how, ex]) => { const args = Object.assign({ i: sh.i, how }, ex); return { label: C.labelOf('paths.derive', args), cmd: 'paths.derive', args }; }) });
+
+LO.add({ key: 'mod', name: 'MOD', icon: 'pMod', tab: 'more', hi: 'mod', tip: 'LFOs, the mod envelope, routes and the song\'s paths',
   views: [{ key: 'lfo', name: 'LFO', covers: ['lo.lfo', 'lfo.*'] },
     { key: 'routes', name: 'ROUTES', covers: ['mod.*', 'lane.automate', 'lo.sheet'] },
-    { key: 'env', name: 'ENVELOPE', covers: ['env.*'] }],
-  draw(r, p) { const v = LO.viewOf('mod'); if (v === 'routes') routes(r, p); else if (v === 'env') envelope(r, p); else lfo(r, p); } });
+    { key: 'env', name: 'ENVELOPE', covers: ['env.*'] },
+    { key: 'paths', name: 'PATHS', covers: ['paths.new', 'paths.name', 'paths.colour', 'paths.copy', 'paths.delete', 'paths.clock', 'paths.free', 'paths.derive', 'paths.lay', 'paths.keep', 'paths.pick', 'lo.sheet'] }],
+  draw(r, p) { const v = LO.viewOf('mod'); if (v === 'routes') routes(r, p); else if (v === 'env') envelope(r, p); else if (v === 'paths') paths(r, p); else lfo(r, p); } });
 })();

@@ -124,6 +124,14 @@ interface S88LoApi {
   drawMenu(): void;
   list(id: string, r: Rect, items: LoItem[], o?: LoListOpts): FingerScroll;
   look(f: () => void): void;
+  /** the point of a cube to a place (0..127 each), its three bound values in one undo */
+  cubeJump(desc: CubeDesc, at: number[]): void;
+  /** LO-RES's one cube screen (docs/HIG.md 13): the cube bare, its named places, REC, WANDER (and the view), as rows of a form */
+  cube(id: string, desc: CubeDesc, o?: { edit?: boolean, h?: number, places?: { name: string, at: number[] }[], mark?: (at: number[]) => void, views?: boolean, after?: LoRow[] }): LoRow[];
+  /** a hold on operator k's named place: the place added to the path walked (none: a path from the point) */
+  markPath(k: number): (at: number[]) => void;
+  /** the sound's paths as a row: walk one, stop it, CLEAR, RETRACE (cube id's trail) */
+  pathRow(k: number, id: string, col: Colour): LoRow;
 
   // ----------------------------------------------------------------- lo-frame.js: the frame, the pages, the sheets
   /** the page's rect; the grid (logical px) */

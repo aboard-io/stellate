@@ -1,8 +1,8 @@
 // STELLATE 88: LO-RES CUBE (spec 13.6, 13.7; HI-RES's CUBE, a finger's way). FRAMES: the set (choose, new, copy,
 // rename, delete, play it on the operator) and its frames as tiles (a tap chooses one, or aims at it); what to do with
 // the frame chosen. WAVE: the frame drawn with a finger, its brushes, plain waves, NORM INV REV, sixteen harmonics.
-// GRID: the frames flat, X by Y and a layer of Z, a tap to move there or aim (spec 38). CUBE: the set as the kit's cube
-// (K.cube, HI-RES CUBE's), its views, its paths, or the waterfall; the operator's place along each axis, named. MORPH: the automorph, its
+// GRID: the frames flat, X by Y and a layer of Z, a tap to move there or aim (spec 38). CUBE: the set as LO-RES has every
+// cube (LO.cube: HI-RES CUBE's own, its places, REC, WANDER, one VIEW button, the paths); by number and 3D under MORE. MORPH: the automorph, its
 // legs, AIM. On a track whose operator is not a TABLE operator, it says so and offers to make it one.
 (function () {
 'use strict';
@@ -116,31 +116,21 @@ function gridView(r, p) {
 }
 
 // ======================================================================= CUBE: the set as a cube (K.cube), the operator's place in it
-// HI-RES CUBE's own cube (one description, V.tableLo.cubeDesc), bare: a finger drags the point, turns WIRE, adds a
-// place to the path edited; the views, WANDER, RETRACE, REC (the next drag of the point is a path that loops: a held
-// gesture) and a new path are buttons under it, finger-sized. 3D is the
-// waterfall. Then the operator's place along each axis, named.
+// HI-RES CUBE's own cube (one description, V.tableLo.cubeDesc) as LO-RES has every cube (LO.cube): a finger drags the
+// point, the named places are big buttons (a hold adds one to the path), REC, WANDER and the view beside it; the
+// sound's paths under it. By number (X, Y, Z) and the waterfall (3D) are folded under MORE
 const CUBE_ID = 'lo.tb.k';
 /** @param {Rect} r @param {LoPage} p */
 function cubeView(r, p) {
   const b = LO.header(r, p), S = state(); if (!S) return;
   const { set, d, op, plays } = S, live = S.ok && plays ? TL().livePos(op, d) : [T.frame % d[0], 0, 0], k = U.op | 0, fall = T.view === 1;
-  const desc = Object.assign(TL().cubeDesc(set, d, op, plays)('wire'), { bare: true });
-  const views = K.cube.viewsOf(desc), now = K.cube.viewOf(CUBE_ID, desc, 999, 999);
-  const pic = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => {
-    if (fall) look(() => TL().waterfall(set, d, op, plays, live, x, y, w, h)); else K.cube(CUBE_ID, x, y, w, h, desc); };
-  /** a view of the cube: K.cube's (and off the waterfall), or 3D @param {CubeViewName | null} v */
-  const viewBtn = v => v ? B('cube.view', { id: CUBE_ID, v }, K.cube.NAMES[v], null, { on: !fall && now === v, col: 'select', click: () => { if (fall) C.exec('table.view', { v: 2 }); C.exec('cube.view', { id: CUBE_ID, v }); } })
-    : B('table.view', { v: 1 }, '3D', null, { on: fall, col: 'select', click: () => C.exec('table.view', { v: fall ? 2 : 1 }) });
-  const rows = /** @type {any[]} */ ([
-    { h: 150, draw: pic },
-    { row: /** @type {(CubeViewName | null)[]} */ (views).concat([null]).map(viewBtn) },
-  ]);
-  if (S.ok && plays) {
-    rows.push({ row: [B('cube.wander', { k }, 'WANDER', 'random'), B('paths.record', { k, places: K.cube.retrace(CUBE_ID) }, 'RETRACE', 'loop'), B('cube.rec', { id: CUBE_ID }, 'REC', 'rec', { on: !!U.cubeRec[CUBE_ID], col: 'rec' }), B('cube.path', { k }, 'A PATH', 'plus')] });
-    /** @type {[string, number][]} */ ([['pos', 0], ['posY', 1], ['posZ', 2]]).forEach(([key, a]) => { if (d[a] > 1 || !a) rows.push({ bar: 'op.value', args: { k, key }, label: TL().axisName(set, a) + ' (' + 'XYZ'[a] + ')', col: 'opTABLE', o: { min: 0, max: 127, def: 0 } }); });
-  } else rows.push({ text: S.ok ? 'OPERATOR ' + 'ABCD'[k] + ' PLAYS ' + op.table + ': FRAMES CAN SWITCH IT' : 'NO TABLE OPERATOR ON THIS TRACK', col: 'g5' });
-  rows.push({ text: set.frames.length + ' FRAMES, ' + d.join(' X ') + (fall ? '' : '. DRAG THE POINT. TAP WIRE TWICE TO SQUARE IT ON'), col: 'g5' });
+  const desc = TL().cubeDesc(set, d, op, plays)(/** @type {any} */ (undefined));
+  const rows = LO.cube(CUBE_ID, desc, { h: b.h - LO.ROW - 2 * LO.GAP, views: true, mark: plays ? LO.markPath(k) : undefined,
+    after: [S.ok && plays ? LO.pathRow(k, CUBE_ID, 'opTABLE') : { text: S.ok ? 'OPERATOR ' + 'ABCD'[k] + ' PLAYS ' + op.table + ': FRAMES CAN SWITCH IT' : 'NO TABLE OPERATOR ON THIS TRACK', col: 'g5' }] });
+  if (fall) rows[0] = { h: rows[0].h, draw: (x, y, w, h) => look(() => TL().waterfall(set, d, op, plays, live, x, y, w, h)) };
+  rows.push(/** @type {any} */ ({ fold: 'lo.tb.k', head: 'BY NUMBER, IN 3D' }));
+  if (S.ok && plays) /** @type {[string, number][]} */ ([['pos', 0], ['posY', 1], ['posZ', 2]]).forEach(([key, a]) => { if (d[a] > 1 || !a) rows.push({ bar: 'op.value', args: { k, key }, label: TL().axisName(set, a) + ' (' + 'XYZ'[a] + ')', col: 'opTABLE', o: { min: 0, max: 127, def: 0 } }); });
+  rows.push({ row: [B('table.view', { v: fall ? 2 : 1 }, fall ? 'THE CUBE' : '3D', 'cube16', { on: fall, col: 'select', click: () => C.exec('table.view', { v: fall ? 2 : 1 }) })] });
   LO.form('lo.tb.cb', b, rows.map(wide));
 }
 
@@ -178,7 +168,7 @@ LO.add({ key: 'table', name: 'CUBE', icon: 'pTable', tab: 'more', hi: 'table', t
   views: [{ key: 'frames', name: 'FRAMES', covers: ['table.back', 'table.set', 'table.new', 'table.copy', 'table.cube', 'table.rename', 'table.delete', 'table.use', 'table.newCube', 'table.frame', 'table.aimAt', 'table.addFrame', 'table.dupFrame', 'table.delFrame', 'table.moveFrame', 'table.drawFrame', 'table.playFrom', 'table.morphTo'] },
     { key: 'grid', name: 'GRID', covers: ['table.place', 'table.layer', 'table.aim', 'morph.aimPoint', 'table.aimAt', 'sound.audition', 'op.value'] },
     { key: 'wave', name: 'WAVE', covers: ['table.draw', 'table.tool', 'table.shape', 'table.frameOp', 'table.harmonics', 'lo.sheet'] },
-    { key: 'cube', name: 'CUBE', covers: ['table.view', 'cube.view', 'cube.wander', 'paths.record', 'cube.rec', 'cube.path', 'op.value'] },
+    { key: 'cube', name: 'CUBE', covers: ['table.view', 'cube.view', 'cube.wander', 'paths.record', 'cube.rec', 'cube.path', 'op.value', 'path.addPlace', 'path.remove'] },
     { key: 'morph', name: 'MORPH', covers: ['table.aim', 'morph.*'] }],
   draw(r, p) { const b0 = { x: r.x, y: r.y, w: r.w, h: r.h };
     if (!state() || !/** @type {NonNullable<ReturnType<typeof state>>} */ (state()).ok && LO.viewOf('table') !== 'frames') { const b = LO.header(b0, p); return noTable(b); }

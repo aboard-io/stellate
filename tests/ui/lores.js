@@ -2347,24 +2347,101 @@ module.exports = (H, assert) => {
     });
   };
 
-  T['lo-res: by touch, CUBE: the kit\'s cube (K.cube, HI-RES CUBE\'s), its views a tap each, the point dragged, WANDER a path, RETRACE where it went'] = async () => {
+  T['lo-res: by touch, CUBE: the kit\'s cube (LO.cube), its view a tap, the point dragged in one undo, a place a tap, a hold adds it to the path, WANDER, RETRACE, REC, 3D under MORE; lints empty'] = async () => {
     await lores(async () => {
       const before = json(), p = trackOfMode(0); V.selectTrack(p); U.op = 0; C.exec('op.kind', { k: 0, type: 'TABLE' }); C.exec('table.newCube', {}); await H.tick(4); H.frames(1); C.exec('table.use', {});
       C.exec('lo.card', { card: 'table' }); view('table', 'cube'); U.table.view = 2; delete U.cubeView['lo.tb.k']; H.frames(2);
       assert(LO.pages.find(q => q.key === 'table').name === 'CUBE', 'the page is CUBE, as on HI-RES');
-      const pic = K.hits.find(h => /^lo\.tb\.k\./.test(h.id)); assert(pic, 'the kit\'s cube, drawn bare');
-      assert(!K.hits.some(h => /^lo\.tb\.k\.(view|wander|retrace)$/.test(h.id)), 'no small strip buttons: its own are finger-sized');
+      assert(K.hits.some(h => /^lo\.tb\.k\./.test(h.id)), 'the kit\'s cube, drawn bare');
+      assert(!K.hits.some(h => /^lo\.tb\.k\.(view|wander|retrace|rec)$/.test(h.id)), 'no small strip: its own buttons are finger-sized');
       const tapCmd = (cmd, ok = () => true) => { let h = null; for (let k = 0; k < 30 && !h; ++k) { U.lo.scr['lo.tb.cb'] = { y: k * 20, v: 0 }; H.frames(1); h = K.hits.find(q => q.cmd === cmd && ok(q.args || {}) && q.h >= 20 && q.y >= LO.R.y && q.y + q.h <= LO.R.y + LO.R.h); }
         assert(h, 'a control for ' + cmd); const r0 = C.reached.get(cmd) || 0; tap(...H.center(h)); assert(C.reached.get(cmd) > r0, cmd + ' by a tap'); assert(H.touched.has(cmd), cmd + ' by a finger'); };
-      for (const v of ['slices', 'frames', 'ribbon', 'wire']) { tapCmd('cube.view', a => a.v === v); assert.strictEqual(K.cube.state('lo.tb.k').view, v, 'seen as ' + v); }
-      tapCmd('table.view', a => a.v === 1); assert.strictEqual(U.table.view, 1, '3D: the waterfall'); tapCmd('cube.view', a => a.v === 'slices'); assert(U.table.view === 2 && K.cube.state('lo.tb.k').view === 'slices', 'and back to the cube');
-      U.lo.scr['lo.tb.cb'] = { y: 0, v: 0 }; H.frames(1);
-      const xy = H.hit('lo.tb.k.xy'); assert(xy && xy.h >= 30, 'the X-Y slice, finger-sized'); const x0 = V.patch().ops[0].pos;
-      const tch = { pointerType: 'touch', pointerId: 2, isPrimary: true }; H.drag(xy.x + xy.w * 0.2, xy.y + xy.h * 0.5, xy.x + xy.w * 0.8, xy.y + xy.h * 0.3, 6, tch);
-      assert(V.patch().ops[0].pos !== x0, 'the point dragged by a finger: X ' + x0 + ' to ' + V.patch().ops[0].pos); H.frames(10);
-      const paths = () => (V.patch().paths || []).length, n0 = paths();
-      tapCmd('cube.wander'); assert(paths() === n0 + 1 && V.patch().ops[0].drive === n0 + 1, 'WANDER: a path, walked');
-      tapCmd('paths.record'); assert(paths() >= n0 + 1, 'RETRACE: where the point went');
+      // (one view button: a tap turns it to the next view, every view in turn)
+      const seen = new Set(); for (let k = 0; k < 6; ++k) { seen.add(K.cube.state('lo.tb.k').view); tapCmd('cube.view'); }
+      for (const v of ['slices', 'frames', 'ribbon', 'wire']) assert(seen.has(v), 'seen as ' + v + ': ' + [...seen]);
+      C.exec('cube.view', { id: 'lo.tb.k', v: 'slices' }); U.lo.scr['lo.tb.cb'] = { y: 0, v: 0 }; H.frames(2);
+      const lint = () => { K.lint.clear(); K.overlaps.clear(); H.frames(1); LO.targetLint(); return [...K.lint.keys(), ...K.overlapCheck()].filter(q => /lo\.tb/.test(q)); };
+      assert.deepStrictEqual(lint(), [], 'no lint on the cube');
+      const xy = H.hit('lo.tb.k.xy'); assert(xy && xy.h >= 30, 'the X-Y slice, finger-sized'); const x0 = V.patch().ops[0].pos, u0 = window.S88Doc.undoDepth ? window.S88Doc.undoDepth() : null;
+      H.drag(xy.x + xy.w * 0.2, xy.y + xy.h * 0.5, xy.x + xy.w * 0.8, xy.y + xy.h * 0.3, 6, touch);
+      assert(V.patch().ops[0].pos !== x0, 'the point dragged by a finger: X ' + x0 + ' to ' + V.patch().ops[0].pos);
+      V.undo(); assert.strictEqual(V.patch().ops[0].pos, x0, 'the drag one undo step'); void u0;
+      // a named place: a tap goes there; a hold adds it to the path (none walked: a path from the point to there)
+      const at0 = H.hit('lo.tb.k.at0'); assert(at0 && at0.h >= LO.MIN && at0.w >= LO.MIN, 'a named place, a big button');
+      tap(...H.center(at0)); assert.strictEqual(V.patch().ops[0].pos, 0, 'tapped: the point at the place');
+      const paths = () => (V.patch().paths || []).length, n0 = paths(), at3 = H.hit('lo.tb.k.at3') || at0;
+      H.frames(1); H.down(...H.center(at3), touch); H.wait(450); H.frames(2); H.up(...H.center(at3), touch); H.frames(1);
+      assert(paths() === n0 + 1 && (V.patch().ops[0].drive | 0) === n0 + 1 && V.patch().paths[n0].places.length === 2, 'held: a path from the point to the place');
+      assert(!U.lo.tip, 'held: no card over it');
+      tapCmd('cube.wander'); assert((V.patch().ops[0].drive | 0) > 0, 'WANDER: a path, walked');
+      tapCmd('op.value', a => a.key === 'drive' && a.value === 0); assert.strictEqual(V.patch().ops[0].drive | 0, 0, 'the path walked tapped: it stands still');
+      H.frames(10); tapCmd('paths.record'); assert((V.patch().ops[0].drive | 0) > 0, 'RETRACE: where the point went');
+      tapCmd('cube.rec'); assert(U.cubeRec['lo.tb.k'], 'REC armed'); const n1 = paths(), xy2 = H.hit('lo.tb.k.xy');
+      H.drag(xy2.x + xy2.w * 0.3, xy2.y + xy2.h * 0.6, xy2.x + xy2.w * 0.7, xy2.y + xy2.h * 0.2, 8, touch);
+      assert(paths() >= n1 && !U.cubeRec['lo.tb.k'], 'REC: the gesture a path, REC let go');
+      U.more['lo.tb.k'] = 1; tapCmd('table.view', a => a.v === 1); assert.strictEqual(U.table.view, 1, '3D under MORE: the waterfall'); tapCmd('table.view', a => a.v === 2); delete U.more['lo.tb.k'];
+      while (window.S88Doc.canUndo() && json() !== before) V.undo();
+    });
+  };
+
+  // (docs/HIG.md 13, LO-RES: every card that has a cube on HI-RES has LO.cube) it draws; the point drags in one undo; no lint
+  const cubeLint = re => { K.lint.clear(); K.overlaps.clear(); H.frames(1); LO.targetLint(); return [...K.lint.keys(), ...K.overlapCheck()].filter(q => re.test(q)); };
+  const padDrag = (id, val, what) => { H.frames(1); const pad = H.hit(id + '.xy'); assert(pad && pad.h >= 30 && pad.w >= 30, what + ': the X-Y slice, finger-sized'); const v0 = val();
+    H.drag(pad.x + pad.w * 0.15, pad.y + pad.h * 0.8, pad.x + pad.w * 0.85, pad.y + pad.h * 0.2, 6, touch); assert.notStrictEqual(val(), v0, what + ': the point dragged by a finger');
+    V.undo(); assert.strictEqual(val(), v0, what + ': the drag one undo step'); };
+  T['lo-res: SOUND: a TABLE operator\'s cube is its face (LO.cube), first; the point drags in one undo; its paths under it; X, Y, Z under MORE; lints empty'] = async () => {
+    await lores(async () => {
+      const before = json(), p = trackOfMode(0); V.selectTrack(p); U.op = 0; C.exec('op.kind', { k: 0, type: 'TABLE' }); C.exec('table.newCube', {}); await H.tick(4); C.exec('table.use', {});
+      C.exec('lo.card', { card: 'sound' }); view('sound', 'op'); U.lo.scr['lo.op'] = { y: 0, v: 0 }; H.frames(2);
+      const pad = H.hit('lo.op.k.xy'); assert(pad && pad.y + pad.h <= LO.R.y + LO.R.h, 'the cube on the first screen');
+      assert.deepStrictEqual(cubeLint(/lo\.op/), [], 'no lint');
+      padDrag('lo.op.k', () => V.patch().ops[0].pos + ',' + V.patch().ops[0].posY, 'SOUND');
+      assert(K.hits.some(h => (h.cmd === 'cube.path' || (h.cmd === 'op.value' && (h.args || {}).key === 'drive')) && h.h >= LO.MIN), 'its paths under it (none yet: A PATH)');
+      assert(!K.hits.some(h => h.cmd === 'op.value' && (h.args || {}).key === 'posY'), 'Y by number is folded');
+      U.more['lo.op.k'] = 1; let y = null; for (let k = 0; k < 40 && !y; ++k) { U.lo.scr['lo.op'] = { y: k * 26, v: 0 }; H.frames(1); y = K.hits.find(h => h.cmd === 'op.value' && (h.args || {}).key === 'posY'); }
+      assert(y, 'under MORE: Y by number'); delete U.more['lo.op.k'];
+      while (window.S88Doc.canUndo() && json() !== before) V.undo();
+    });
+  };
+  T['lo-res: NOTES PATTERN: the rhythm cube (LO.cube): the point drags the row\'s bar in one undo; a named place a tap; THE FEEL; lints empty'] = async () => {
+    await lores(async () => {
+      const before = json(), p = trackOfMode(0); V.selectTrack(p); LO.go('notes'); view('notes', 'pattern'); H.frames(2);
+      assert.deepStrictEqual(cubeLint(/lo\.n\.rc/), [], 'no lint');
+      const notes = () => JSON.stringify(V.pattern().notes.map(n => [n.n, n.s]));
+      padDrag('lo.n.rc', notes, 'RHYTHM');
+      const at = H.hit('lo.n.rc.at0'); assert(at && at.h >= LO.MIN, 'a named place (Euclid\'s)'); const n0 = notes(); tap(...H.center(at)); assert.notStrictEqual(notes(), n0, 'a place tapped: the row\'s bar is it');
+      assert(!K.hits.some(h => h.cmd === 'rhythm.density'), 'FEWER and MORE are the cube\'s');
+      tapId(K.hits.find(h => h.cmd === 'lo.sheet' && (h.args || {}).kind === 'rhythmCube').id); assert(LO.sheetDef(U.lo.sheet).items.every(it => it.cmd === 'rhythm.feel'), 'THE FEEL: the feels');
+      U.lo.sheet = null; while (window.S88Doc.canUndo() && json() !== before) V.undo();
+    });
+  };
+  T['lo-res: MOD: a CUBE LFO\'s set as a cube (LO.cube): the point drags in one undo; CHIP\'s CUBE registers drawn as a path; lints empty'] = async () => {
+    await lores(async () => {
+      const before = json(), p = trackOfMode(0); V.selectTrack(p); C.exec('lfo.shape', { k: 0, value: 13 }); C.exec('lo.lfo', { k: 0 });
+      C.exec('lo.card', { card: 'mod' }); view('mod', 'lfo'); H.frames(2);
+      assert.deepStrictEqual(cubeLint(/lo\.md/), [], 'no lint');
+      const frames = K.hits.filter(h => /^lo\.md\.k\.c\d+$/.test(h.id)); assert(frames.length > 1 && frames.every(h => h.h >= LO.MIN), 'its frames, finger-sized');
+      const p0 = V.patch().lfo[0].pos | 0; tap(...H.center(frames[frames.length - 1])); assert.notStrictEqual(V.patch().lfo[0].pos | 0, p0, 'a frame tapped: the LFO there');
+      C.exec('chip.add', {}); C.exec('chip.mac', { mac: 5 }); C.exec('chip.tick', { mac: 5, d: 1 }); C.exec('chip.tick', { mac: 5, d: 1 }); C.exec('lo.card', { card: 'chip' }); view('chip', 'macros'); H.frames(1);
+      let k = null; for (let i = 0; i < 20 && !k; ++i) { U.lo.scr['lo.chip.m'] = { y: i * 20, v: 0 }; H.frames(1); k = K.hits.find(h => /^lo\.chip\.k\./.test(h.id)); }
+      assert(k, 'CHIP: the CUBE registers\' cube'); assert.deepStrictEqual(cubeLint(/lo\.chip/), [], 'no lint on CHIP');
+      while (window.S88Doc.canUndo() && json() !== before) V.undo();
+    });
+  };
+  T['lo-res: MOD PATHS by touch: NEW, a path chosen, laid on the operator, MAKE a mirror, FREE, DUP, DELETE; the sound\'s own kept'] = async () => {
+    await lores(async () => {
+      const before = json(), p = trackOfMode(0); V.selectTrack(p); U.op = 0; C.exec('op.kind', { k: 0, type: 'TABLE' }); C.exec('path.add', {});
+      C.exec('lo.card', { card: 'mod' }); view('mod', 'paths'); H.frames(2);
+      const lib = () => window.S88App.pathLib().length, n0 = lib(), tapCmd = (cmd, ok = () => true) => { let h = null; for (let k = 0; k < 30 && !h; ++k) { U.lo.scr['lo.md.pa'] = { y: k * 20, v: 0 }; H.frames(1); h = K.hits.find(q => q.cmd === cmd && ok(q.args || {}) && q.h >= 20 && q.y >= LO.R.y && q.y + q.h <= LO.R.y + LO.R.h); }
+        assert(h, 'a control for ' + cmd); const r0 = C.reached.get(cmd) || 0; tap(...H.center(h)); assert(C.reached.get(cmd) > r0, cmd + ' by a tap'); assert(H.touched.has(cmd), cmd + ' by a finger'); };
+      tapCmd('paths.keep'); assert.strictEqual(lib(), n0 + 1, 'KEEP: the sound\'s own path in the library');
+      tapCmd('paths.new'); assert.strictEqual(lib(), n0 + 2, 'NEW');
+      tapCmd('paths.pick', a => a.i === n0); assert.strictEqual(window.S88App.pathSel(), n0, 'a path chosen');
+      tapCmd('paths.lay', a => a.i === n0); assert((V.patch().paths || []).some(q => q.lib === window.S88App.pathLib()[n0].name), 'laid on the operator');
+      tapCmd('paths.free'); assert(window.S88App.pathLib()[n0].free, 'FREE');
+      tapCmd('lo.sheet', a => a.kind === 'pathMake'); row('MIRRORED'); assert.strictEqual(lib(), n0 + 3, 'MAKE: a mirror');
+      tapCmd('paths.copy'); assert.strictEqual(lib(), n0 + 4, 'DUP'); tapCmd('paths.delete'); assert.strictEqual(lib(), n0 + 3, 'DELETE');
+      assert.deepStrictEqual(cubeLint(/lo\.md/), [], 'no lint');
       while (window.S88Doc.canUndo() && json() !== before) V.undo();
     });
   };
@@ -2932,7 +3009,7 @@ module.exports = (H, assert) => {
       assert(V.patch().lfo[0].glide > 0, 'GLIDE dragged up');
       C.exec('lo.card', { card: 'sound' }); view('sound', 'op'); U.op = 0; H.frames(1);
       // (docs/CUBE.md) OSC is the one oscillator now (a TABLE on BASICS); an OSC on ADDITIVE comes only from a kept sound
-      tapCmd('lo.sheet', a => a.kind === 'opKind'); row('OSC'); H.frames(1); assert(V.patch().ops[0].type === 'TABLE' && V.patch().ops[0].table === 'BASICS', 'OSC: the oscillator, on BASICS');
+      LO.scrollBy('lo.op', 90); H.frames(1); tapCmd('lo.sheet', a => a.kind === 'opKind'); row('OSC'); LO.scrollBy('lo.op', -600); H.frames(1); assert(V.patch().ops[0].type === 'TABLE' && V.patch().ops[0].table === 'BASICS', 'OSC: the oscillator, on BASICS');
       window.S88Doc.dispatch([window.S88Ops.set(['tracks', M.song.tracks.indexOf(V.tr()), 'patch', 'ops', 0], M.op({ type: 'OSC', wave: 28 }))], { label: 'ADDITIVE' }); H.frames(2); assert.strictEqual(V.patch().ops[0].wave, 28, 'ADDITIVE');
       LO.scrollBy('lo.op', 80); H.frames(1); const pb = hit('op0.parts'); drag(pb, pb.x + 3, pb.y + 4, pb.x + pb.w * 0.5, pb.y + 4);
       assert(V.patch().ops[0].partials.slice(1, 8).some(v => v > 50), 'partials drawn with a finger: ' + JSON.stringify(V.patch().ops[0].partials) + ' ' + JSON.stringify([pb.x, pb.y, pb.w, pb.h, !!pb.down, !!pb.move]));
