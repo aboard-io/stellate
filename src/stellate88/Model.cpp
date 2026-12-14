@@ -596,16 +596,17 @@ NoteEv noteFrom(const Json& j) {
     NoteEv n;
     if (j.isArray()) { // the compact form engine.js's pattern() takes: [s, n, l, v, p, c, r, o]
         n.s = j[0].integer(0); n.n = j[1].integer(60);
-        n.l = j[2].integer(0) ? j[2].integer(1) : 1; n.v = j[3].integer(0) ? j[3].integer(100) : 100;
+        n.l = float(j[2].num(1)); n.v = j[3].integer(0) ? j[3].integer(100) : 100;
         n.p = j[4].isNull() ? 100 : j[4].integer(100); n.c = j[5].integer(0); n.r = j[6].integer(0) ? j[6].integer(1) : 1; n.o = float(j[7].num(0));
     } else {
-        n.s = inum(j, "s", 0); n.n = inum(j, "n", 60); n.l = std::max(1, inum(j, "l", 1)); n.v = inum(j, "v", 100);
+        n.s = inum(j, "s", 0); n.n = inum(j, "n", 60); n.l = num(j, "l", 1); n.v = inum(j, "v", 100);
         n.p = inum(j, "p", 100); n.c = inum(j, "c", 0); n.r = std::max(1, inum(j, "r", 1)); n.o = num(j, "o", 0);
         n.g = inum(j, "g", 0) ? 1 : 0; n.a = inum(j, "a", 0) ? 1 : 0;
     }
     if (j.isObject()) { n.g = inum(j, "g", 0) ? 1 : 0; n.a = inum(j, "a", 0) ? 1 : 0; n.lead = int16_t(std::clamp(inum(j, "cl", -1), -1, 400)); n.rv = std::clamp(inum(j, "rv", 64), 0, 127); }
     n.v = std::clamp(n.v, 1, 127);
     n.r = std::clamp(n.r, 1, 16);
+    if (n.l <= 0) n.l = 1;
     n.o = clampf(n.o, -50, 50);
     return n;
 }
@@ -1052,6 +1053,7 @@ Patch patchFromJson(const Json& j) {
         p.note = inum(j, "note", 60); p.choke = inum(j, "choke", 0);
         p.board = clampf(num(j, "board", 0), 0, 100);
         p.sympathy = clampf(num(j, "sympathy", 0), 0, 100);
+        p.hammerNoise = clampf(num(j, "hammerNoise", 0), 0, 100);
         p.slop = clampf(num(j, "slop", 15), 0, 100);
         const Json& sp = j["speech"];
         if (sp.isObject()) p.speech = { num(sp, "rate", 100), num(sp, "size", 100), num(sp, "vib", 30), num(sp, "glide", 35) };

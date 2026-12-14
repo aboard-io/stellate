@@ -51,6 +51,7 @@ function newSong(r, p) {
   if (!rec) { K.label('lo.bd.none', b.x + 6, b.y + 14, b.w - 12, 'PICK A GENRE FIRST', 'g5', 'small'); return; }
   const cast = Bd().lineup(rec), members = Bd().bandMembers(), game = rec.score && U.band.dice;
   LO.form('lo.bd.n', b, wfix([
+    ...(rec.references || []).map(target => ({ row: [B('band.pick', { name: target }, 'STUDY · ' + target, 'link')] })),
     ...(rec.score ? [{ row: [B('band.dice', {}, '1793 DICE GAME', 'dice', { on: !!game })] }] : []),
     ...(rec.study ? [{ text: rec.title + ' · ' + rec.author, col: 'ink' },
       { text: window.S88L.band().pulse(rec.meter).name + ' · ' + Bd().aboutOf(rec) + ' · ' + rec.instrument }] : game ? [] : [
@@ -67,6 +68,7 @@ function newSong(r, p) {
     ...(cast.notice ? [{ text: cast.notice, col: 'g5' }] : [])]),
     { h: 30, row: [{ draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => LO.num('lo.bd.seed', x, y, w, h, { cmd: 'band.seed', get: () => U.band.seed, set: v => C.exec('band.seed', { value: v }), min: 1, max: 9999, step: 1, def: 1, tip: C.tipOf('band.seed'), label: 'SEED' }) }, B('band.another', {}, rec.study ? 'ANOTHER TAKE' : 'ANOTHER', 'dice')] },
     { h: game ? 26 : 30, row: [B('band.newSong', { genre: name }, rec.study ? 'PLAY ' + name : game ? 'ROLL THE DICE' : 'NEW ' + name + ' SONG', 'play', { primary: true })] },
+    ...(rec.hands ? [{ row: [1, 0].map(staff => B('band.hand', { staff }, staff ? 'LEFT ALONE' : 'RIGHT ALONE', 'play')) }] : []),
     ...(game ? [{ row: [0, 1].map(part => B('band.hold', { part }, part ? 'KEEP B' : 'KEEP A', 'link', { on: U.band.hold?.part === part })) }] : []),
     undoRow(),
     ...(rec.study ? G.wrap(rec.listen || '', b.w - 12, 'small').map(text => ({ text })) : game ? [{ text: 'WALTZ · 3/8 · CONCERT GRAND' }, { text: 'Attributed to Mozart · Simrock 1793' }] : [{ head: 'WHO PLAYS, HOW LONG, THE LYRIC' },
@@ -96,7 +98,7 @@ function mixIn(r, p) {
 
 LO.add({ key: 'band', name: 'COMPOSE', icon: 'pBand', tab: 'more', hi: 'band', tip: 'Make a song from a genre, or mix a genre into this one',
   views: [{ key: 'genres', name: 'GENRES', covers: ['band.search', 'band.any', 'band.sort', 'band.pick', 'band.play'] },
-    { key: 'new', name: 'NEW SONG', covers: ['band.dice', 'band.hold', 'band.newSong', 'band.another', 'band.seed', 'band.member', 'band.length', 'band.lyric', 'band.undo', 'band.toArrange'] },
+    { key: 'new', name: 'NEW SONG', covers: ['band.hand', 'band.dice', 'band.hold', 'band.newSong', 'band.another', 'band.seed', 'band.member', 'band.length', 'band.lyric', 'band.undo', 'band.toArrange'] },
     { key: 'mix', name: 'MIX IN', covers: ['band.mixAmount', 'band.mixIn', 'band.undo', 'band.toArrange'] }],
   draw(r, p) { const v = LO.viewOf('band'); if (v === 'new') newSong(r, p); else if (v === 'mix') mixIn(r, p); else genres(r, p); } });
 })();

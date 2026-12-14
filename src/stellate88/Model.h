@@ -408,7 +408,7 @@ struct Patch {
     float glide = 0;    // ms
     int glideMode = GM_ALWAYS;
     float accent = 50;  // what an accented note does, 0..100
-    float board = 0, sympathy = 0; // shared body and open strings, percent
+    float board = 0, sympathy = 0, hammerNoise = 0; // shared body and open strings, percent
     int panMode = 0;
     float width = 30;
     int bits = 16, rate = 0; // the voice's word: 8..16 bits, rate 0 FULL | 1 32K | 2 22K | 3 11K (its own clock)
@@ -441,7 +441,7 @@ constexpr int maxOpMangles = 2, maxLayers = numOps;
 // g slide, a accent; u the syllable it sings (an index into Track::words, set when the song is read), lead how many ms
 // before the beat its consonants start (-1: as long as they are)
 // rv: its release velocity (JSON "rv", 0..127; 64 as a keyboard without one sends: section 57.3)
-struct NoteEv { int s = 0, n = 60, l = 1, v = 100, p = 100, c = 0, r = 1; float o = 0; int g = 0, a = 0; int16_t u = -1, lead = -1; int rv = 64; };
+struct NoteEv { int s = 0, n = 60; float l = 1; int v = 100, p = 100, c = 0, r = 1; float o = 0; int g = 0, a = 0; int16_t u = -1, lead = -1; int rv = 64; };
 
 // speech (Phonemes.cpp): a segment is one Klatt target. kind: V vowel, G the glide of a diphthong, S semivowel,
 // N nasal, F fricative, C stop closure, B burst, A aspiration, P pause

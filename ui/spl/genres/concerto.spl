@@ -24,7 +24,7 @@ lead("PATCH:CONCERT GRAND", "CONCERT GRAND", "KEYS", "LONG", "NONE", -15, 0)
 colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
 colour(2, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 0, 10, 40, "VIB", 2, "FREE", 10)
+colour(3, "OFF", 0, 0, 0, 0, 40, "NONE", 0, "FREE", 10)
 rules(0, 1, 3, ["HUMAN", "LEAN", "NOKIT"])
 
 began(1725, "Venice", "stellate")

@@ -14,7 +14,8 @@
 - [ ] Support independent cycles and unmetered phrases. Let the player choose groupings within a meter.
 - [ ] Distinguish instrumental tuning, melodic intonation and ornament. Review substitutes and historical labels with practitioners.
 - [ ] Add technique-specific form checks. Start with the gap between the Piano Sonata label and the form it actually uses.
-- [x] Add [four dance scores](GENRES.md#dance-scores), a MIDI and MusicXML import tool, and separate soundboard, string and room controls.
+- [x] Add [seven repertoire studies](GENRES.md#dance-scores), MIDI and MusicXML import, hands apart and listening cues that start near the change.
+- [x] Give Concert Grand separate hammer, string, board and room controls. Model unison strings and remove inherited pitch vibrato from nine piano leads.
 - [ ] Compare the solo keyboard studies with more examples of each dance. Review cross-track piano resonance and repeated strikes.
 - [ ] Research [candombe and Azerbaijani mugham](GENRES.md#missing-repertoire) before adding entries.
 

@@ -127,7 +127,7 @@ one value per active step. Shorter independent loops store later values
 in `tail` so extending the lane can restore them. Linking to the pattern
 fits the values to its current length and discards any excess. Undo restores them.
 
-`s` step, `n` MIDI note (or pad 0..7 on a drum track), `l` length in steps, `v` velocity, `p` chance %,
+`s` step, `n` MIDI note (or pad 0..7 on a drum track), `l` length in steps (positive, including fractional gates for ornaments), `v` velocity, `p` chance %,
 `c` condition, `r` ratchet, `o` offset; new: **`g` slide** (1 = glide into this note from the one
 before, acid style; on a drum track, nothing) and **`a` accent** (1 = accent).
 
@@ -147,6 +147,7 @@ New or changed fields over version 1, defaults in brackets:
 - `filter` 0 OFF | 1 LOW 12 | 2 LOW 24 | 3 BAND | 4 HIGH | 5 NOTCH | 6 ACID 24 [1] (section 12: ACID 24 is the nonlinear ladder); 7..34 the library's
   types (section 50).
 - `fshape` 0..127 [64]: the filter type's SHAPE (section 50); a type without one ignores it.
+- `board`, `sympathy` and `hammerNoise` each range from 0 to 100 and default to 0. They control the shared body, the strings and the short noise after a hammer strike. The hammer needs active strings. [Concert Grand](GENRES.md#concert-grand) uses 32, 38 and 56.
 - `slop` 0..100 [15]: how far the voice cards' tolerances go (section 12); 0 is an exact digital chip.
 - `gain` dB -24..24 [0]: the preset's loudness trim, set by the leveller (section 12), applied per track by the
   MXA-88. `level` stays the player's.
@@ -4327,6 +4328,8 @@ four ways. All of it is in the toolkit (ui/os/toolkit/kit.js); the views only sw
 - **Gone**: `K.vslider` (nothing used it: the STELLATE 88 has no knobs and no faders).
 
 ## 34. COMPOSE: a new song from a genre, a genre mixed in; JOURNEY removed (2026-12-06, branch s88-compose2)
+
+[Repertoire](GENRES.md#dance-scores) adds editable scores beside the band entries. Each SPL study in `ui/spl/repertoire` defines its source edition, meter, instrument, named parts and repeat order. The seed varies touch, tempo and room. Both staves use one instrument. The optional `staff` selects upper (0) or lower (1) alone. The lesson cue gives a one-based measure in played order, including repeats. The studio starts playback one transport block before the block containing the cue.
 
 Paul: *"The compose interface is very confusing. The stuff up top with the drum pattern and textual patterns is
 baffling and no one wants it. I think you should get rid of journeys entirely. I do like the ability to push a song

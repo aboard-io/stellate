@@ -51,7 +51,7 @@ interface Route { src: number; dst: string; amt: number; via: number; [k: string
 interface Patch {
   name: string; algo: number; filter: number; cut: number; res: number; drive: number; grit: number; keytrack: number; fenv: number;
   menv: Env; glide: number; glideMode: number; accent: number; panMode: number; width: number; bits: number; rate: number; law: number;
-  crush: number; age: number; level: number; gain: number; note: number; choke: number; slop: number; board?: number; sympathy?: number; fshape: number;
+  crush: number; age: number; level: number; gain: number; note: number; choke: number; slop: number; board?: number; sympathy?: number; hammerNoise?: number; fshape: number;
   speech: { rate: number; size: number; vib: number; glide: number };
   ops: Operator[]; lfo: Lfo[]; mod: Route[]; drv?: any;
   [k: string]: any;

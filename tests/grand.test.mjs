@@ -70,14 +70,14 @@ for (const name of ['GRAND PIANO', 'CONCERT GRAND']) {
 
 // Hold the very same key throughout. The pedal can change the sound only
 // by opening other strings. A note-off here would test ordinary sustain too.
-async function strike(board, sympathy, pedal) {
+async function strike(board, sympathy, pedal, hammerNoise = 0, key = 48) {
   const { m, call } = await piano();
   const grand = patches.find(p => p.name === 'CONCERT GRAND').patch;
-  const patch = { ...grand, board, sympathy };
+  const patch = { ...grand, board, sympathy, hammerNoise };
   call('setSong', JSON.stringify({ tracks: [{ patch, midiCh: 1, sends: [0, 0, 0] }] }));
   m._s88_process(block);
   m._s88_midi(0, 176, 64, pedal ? 127 : 0);
-  m._s88_midi(0, 144, 48, 96);
+  m._s88_midi(0, 144, key, 96);
   const out = new Float32Array(block * 192);
   for (let i = 0; i < out.length; i += block) {
     m._s88_process(block);
@@ -100,3 +100,20 @@ function difference(name, a, b) {
 difference('board', board, dry);
 difference('held strings', strings, dry);
 difference('other open strings', open, strings);
+
+// Measure the residual with pitch, samples, sends and touch held fixed.
+// Its level should drop quickly while the long pitched sound continues.
+const clean = await strike(32, 38, false);
+const felt = await strike(32, 38, false, 56);
+assert.deepEqual(felt, await strike(32, 38, false, 56));
+const residual = felt.map((x, i) => x - clean[i]);
+const early = power(residual.subarray(2400, 9600));
+const late = power(residual.subarray(16800, 24000));
+console.log('Hammer wash, 50 to 200 ms', (10 * Math.log10(early / power(clean.subarray(2400, 9600)))).toFixed(1), 'dB relative to held note');
+assert(early > 10 * late && late > 0);
+difference('hammer wash', felt, clean);
+const treble = await strike(32, 38, false, 0, 84);
+const highFelt = await strike(32, 38, false, 56, 84);
+const highResidual = highFelt.map((x, i) => x - treble[i]);
+assert(power(highResidual) > 0 && power(highResidual) / power(treble) < power(residual) / power(clean),
+  'the hammer wash recedes in the treble');

@@ -46,9 +46,12 @@ function genres() {
   });
   for (const s of band.studies || []) {
     if (out.some(g => g.name === s.name)) continue;
-    const { parts, ...meta } = s;
-    out.push({ ...meta, study: true, scale: band.SCALE_NAME?.[s.mode], sounds: ['', '', '', s.instrument],
-      tags: [s.title, s.author, 'REPERTOIRE', 'SCORE'], swing: 0 });
+    const { parts, melody, ...meta } = s;
+    const hands = Object.values(parts).some(p => p.notes.some(n => n[3] === 1));
+    const related = out.find(g => g.name === s.related);
+    if (related) (related.references ||= []).push(s.name);
+    out.push({ ...meta, hands, study: true, scale: band.SCALE_NAME?.[s.mode], sounds: ['', '', '', s.instrument],
+      tags: [s.title, s.author, s.related || '', 'REPERTOIRE', 'SCORE'], swing: 0 });
   }
   GS.famList = [...new Set(out.map(g => g.family))].sort(); GS.famIdx = {}; GS.famList.forEach((f, i) => { GS.famIdx[f] = i; });
   GS.byName = new Map(out.map(g => [g.name, g])); recCache.clear();
@@ -60,16 +63,18 @@ const genreRec = name => {
   const had = recCache.get(name); if (had) return had;
   const band = bandApi(); /** @type {GenreRow | null} */ let r = null;
   if (!band.stub) { try { r = band.genre(name); } catch (e) { r = null; } }
-  if (!r) genres();
+  if (!r || !GS.G0) genres();
+  const references = GS.byName.get(name)?.references;
+  if (r && references) r = { ...r, references };
   r = r || GS.byName.get(name) || null; if (r) recCache.set(name, r); return r;
 };
 const famCol = (/** @type {string} */ f) => FAM_COL[(GS.famIdx[f] || 0) % FAM_COL.length];
 // a whole new song for the genre at a seed (its own tracks and sounds, effects, tempo, scenes and chords)
-/** @param {string} name @param {number} seed @param {ReturnType<typeof buildOpts> | null} options @returns {Promise<SongData>} */
-async function makeSong(name, seed, options) {
+/** @param {string} name @param {number} seed @param {ReturnType<typeof buildOpts> | null} options @param {number} [staff] @returns {Promise<SongData>} */
+async function makeSong(name, seed, options, staff) {
   const band = bandApi();
   const study = band.studies?.find(s => s.name === name);
-  if (study && band.playStudy && genreRec(name)?.study) return band.playStudy(study, seed);
+  if (study && band.playStudy && genreRec(name)?.study) return band.playStudy(study, seed, staff);
   // a blank song of just the band (drums, bass, keys, lead) for the composer to fill: nothing of the old one stays
   const blank = A.INIT.song(); blank.tracks = [blank.tracks[0], blank.tracks[1], blank.tracks[2], blank.tracks[5]].map((t, i) => Object.assign(t, { name: ROLES[i], midiCh: i + 1 }));
   blank.scenes[0].pats = [0, 0, 0, 0];
@@ -115,7 +120,7 @@ function seedMessage(before, after) {
 }
 // NEW SONG: the genre's song at the seed replaces this one (one undo step) and plays from the top. o.play false: just
 // made (tools); o.arrange: then ARRANGE (a double-click)
-/** @param {string} name @param {{ play?: boolean, arrange?: boolean }} [o] */
+/** @param {string} name @param {{ play?: boolean, arrange?: boolean, staff?: number }} [o] */
 function newSong(name, o = {}) {
   // Snapshot controls at the click. Several ANOTHER requests can be in
   // the queue while the first mix or score file is still loading.
@@ -130,7 +135,7 @@ function newSong(name, o = {}) {
         if (!band.rollScore || !g || !/^[a-z0-9-]+$/.test(game)) throw Error('Check the historical score');
         const data = /** @type {BandDiceScore} */ (await L.fetchJSON('scores/' + game + '.json'));
         song = band.rollScore(g, data, seed, hold);
-      } else song = await makeSong(name, seed, options);
+      } else song = await makeSong(name, seed, options, o.staff);
       const comparison = game ? '' : seedMessage(M.song, song);
       if (o.play !== false && A.chart().state !== 'STOPPED') A.transport('STOP');
       A.setSong(song, null, { label: 'NEW ' + name + ' SONG' });
@@ -141,7 +146,8 @@ function newSong(name, o = {}) {
         const parts = /** @type {BandScoreRun} */ (song.band?.score).seeds;
         tell('Dice game · A seed ' + parts[0] + ', B seed ' + parts[1] + '. Hear the left hand change on the return.');
       } else if (song.band?.study) {
-        tell(song.band.study.title + ' · Take ' + seed + ' · ' + song.bpm + ' BPM. Another take changes the touch, tempo and room.');
+        const part = o.staff == null ? '' : o.staff ? ' · Left hand' : ' · Right hand';
+        tell(song.band.study.title + part + ' · Take ' + seed + ' · ' + song.bpm + ' BPM. Another take changes the touch, tempo and room.');
       } else tell(comparison || line('New ' + name + ' song, seed ' + seed + ': ', [M.song.bpm + ' BPM', ((M.song.key != null && M.NOTE_NAMES[M.song.key]) || '') + ' ' + M.song.scale, M.song.tracks.length + ' tracks']));
     } catch (e) { tell("Couldn't make it: " + /** @type {Error} */ (e).message); }
   });
@@ -178,6 +184,11 @@ function lineup(rec) {
 A.band = { compare, lineup, genres, shownOf, COLS, famCol, genreRec, select, ROLES, AMOUNTS, amount, aboutOf, bandOf, lastStep, LENGTHS, bandMembers, bandLength, yearText: (/** @type {GenreRow} */ g) => yearText(g) };
 const known = (/** @type {string | null | undefined} */ n) => !!n && !!genres().find(g => g.name === n);
 C.defs('band', [
+  { id: 'band.hand', args: { staff: 'int' }, label: (c, a) => a.staff ? 'PLAY LEFT HAND' : 'PLAY RIGHT HAND', icon: 'play',
+    when: (c, a) => !!U.band.genre && !!genreRec(U.band.genre)?.hands && (a.staff === 0 || a.staff === 1),
+    needs: () => ['band.pick', { name: 'MAZURKA' }], gen: () => ({ staff: 1 }),
+    tip: 'Open just this hand as an editable song. Play the full score to hear both hands again.',
+    run: (c, a) => newSong(/** @type {string} */ (U.band.genre), { staff: a.staff }).then(() => null) },
   { id: 'band.dice', args: {}, label: 'DICE GAME', icon: 'dice', on: () => !!U.band.dice,
     when: () => !!U.band.genre && !!genreRec(U.band.genre)?.score, whyNot: () => 'Pick a genre with a score game',
     tip: 'Use the historical keyboard score for this genre. Switch off to return to the band.',

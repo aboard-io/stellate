@@ -24,7 +24,7 @@ lead("PATCH:CONCERT GRAND", "CONCERT GRAND", "KEYS", "VARY", "NONE", -8, 0)
 colour(0, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
 colour(1, "SOFT", 25, 50, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(2, "CHOR", 35, 50, 0, 0, 35, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 0, 15, 45, "VIB", 2, "FREE", 12)
+colour(3, "OFF", 0, 0, 0, 15, 45, "NONE", 0, "FREE", 12)
 rules(0, 1, 3, ["HUMAN", "LEAN", "SPLIT"])
 
 began(1974, "Tokyo", "stellate")

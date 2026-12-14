@@ -121,6 +121,12 @@ function panel(x, y, w, h) {
     yy += Math.ceil(cast.players.length / 2) * 15 + 5;
     if (cast.notice) { K.elide('bd.notice', r.x, yy + 5, r.w, cast.notice, 'g4', 'small'); yy += 13; }
   }
+  if (rec?.references) {
+    const refs = rec.references, width = (r.w + 4) / refs.length;
+    refs.forEach((target, i) => K.button('bd.reference' + i, r.x + i * width, yy, width - 4, 20,
+      { cmd: 'band.pick', args: { name: target }, icon: 'link', label: (refs.length === 1 ? 'STUDY · ' : '') + target, font: 'small' }));
+    yy += 26;
+  }
   if (rec?.score) {
     K.button('bd.diceGame', r.x, yy, r.w, 20, { cmd: 'band.dice', icon: 'dice', label: '1793 DICE GAME', on: !!game });
     yy += 26;
@@ -148,6 +154,12 @@ function panel(x, y, w, h) {
   }
   K.button('bd.new', r.x, yy, r.w, 30, { cmd: 'band.newSong', args: { genre: name }, icon: 'play', label: rec?.study ? 'PLAY ' + name : game ? 'ROLL THE DICE' : name ? 'NEW ' + name + ' SONG' : 'NEW SONG', primary: true, font: 'head', iconSize: 12 });
   yy += 40;
+  if (rec?.hands) {
+    const half = (r.w - 4) / 2;
+    for (const staff of [1, 0]) K.button('bd.hand' + staff, r.x + (1 - staff) * (half + 4), yy, half, 22,
+      { cmd: 'band.hand', args: { staff }, icon: 'play', label: staff ? 'LEFT ALONE' : 'RIGHT ALONE' });
+    yy += 29;
+  }
   // MIX IN: how far, then this song pushed toward the genre
   if (!rec?.study) {
     K.section(r.x, yy, r.w, 'MIX IT INTO THIS SONG'); yy += 12;

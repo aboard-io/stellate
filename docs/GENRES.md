@@ -18,14 +18,25 @@ The comparison with 3ff63185 found 176 changes of pitched instrumentation and 64
 
 ## Dance scores
 
-Search **repertoire** in Compose. **Play** opens the score as editable scenes. Change a note in a repeated scene to hear the edit on every return. **Another take** changes the tempo, touch and room. The written pitches and entrances stay fixed. Each score also has a listening lesson in the Genres studio. Dates and cities on these entries identify print editions.
+Search **repertoire** in Compose for seven studies. On a keyboard score, play the left hand alone, then the right, then both together. Each opens an editable song. **Play** opens the score as editable scenes. Change a note in a repeated scene to hear the edit on every return. **Another take** changes the tempo, touch and room. The written pitches and entrances stay fixed. In the Genres studio, **Hear the change** starts just before the passage being discussed. Dates and cities on these entries identify print editions.
 
-| Dance | What to listen for | Edition and encoding |
+| Score | What to listen for | Edition and encoding |
 |---|---|---|
+| Maple Leaf Rag · A-flat major · 2/4 | Count through A A B B A C C D D. When the tune moves to D-flat major in C, keep tapping the same two beats. | [Scott Joplin, John Stark & Son, 1899](https://blogs.loc.gov/loc/2024/11/scott-joplin-the-magical-maple-leaf-rag/) · [PDMX 168936, public-domain MusicXML](https://pianosoloist.app/songs/scott-joplin-maple-leaf-rag) |
+| The Wild Rider · A minor · 6/8 | Hear the opening as two groups of three. The quick notes change hands in F major. | [Robert Schumann, Album for the Young, Op. 68 No. 8, Schuberth, c. 1848](https://imslp.org/wiki/Album_f%C3%BCr_die_Jugend_Op.68_%28Schumann%2C_Robert%29) · [PDMX 58798, CC0 MusicXML](https://pianosoloist.app/songs/schumann-wild-rider) |
+| Sarabande · A minor · 3/4 | In the first bar E and F sound together on beat two. Follow E down to D while F stays in place. The moving voice gives the beat its weight. | [J. S. Bach, English Suite No. 2, BWV 807, Bach-Gesellschaft 45.1, 1895](https://imslp.org/wiki/English_Suite_No.2%2C_BWV_807_%28Bach%2C_Johann_Sebastian%29) · [PDMX 26387, CC0 MusicXML](https://pianosoloist.app/songs/bach-english-suite2-sarabande) |
 | Mazurka · D minor · 3/4 | In Tchaikovsky's opening, hear the left hand leave beat two empty and land on three. Follow the bass as it climbs. | [Children's Album, Op. 39 No. 10, Jurgenson, 1878, pp. 15–16](https://s9.imslp.org/files/imglnks/usimg/5/5a/IMSLP1052567-PMLP19418-ChildrensAlbum_F.pdf#page=21) · [PDMX 181597, CC0 MusicXML via Piano Soloist](https://pianosoloist.app/songs/tchaikovsky-childrens-album-no10-mazurka) |
 | Polonaise · G minor · 3/4 | The dotted entrance pulls toward beat two. The second strain is three times as long as the first. | [Notebook for Anna Magdalena Bach, BWV Anh. 119, 1894, p. 30](https://s9.imslp.org/files/imglnks/usimg/9/97/IMSLP02320-Bach-AnnaMagdalena1725.pdf#page=25) · [Mutopia 1016, public-domain MIDI](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1016) |
 | Musette · D major · 2/4 | Listen to the change of drone under the top line. Try muting operator B to remove the higher register. | [Same notebook, BWV Anh. 126, p. 35](https://s9.imslp.org/files/imglnks/usimg/9/97/IMSLP02320-Bach-AnnaMagdalena1725.pdf#page=30) · [Mutopia 79, public-domain MIDI](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=79) |
 | Slip Jig · C major · 9/8 | Tap three groups of three. Compare the dotted first group with the even notes that follow. | A. Gunn, Teetotal, [Ryan's Mammoth Collection, 1883, p. 136](https://s9.imslp.org/files/imglnks/usimg/a/a6/IMSLP893209-PMLP1405808-ryans-mammoth-collection.pdf#page=136). Transcribed from print with AABB repeats for playback. |
+
+### What changes between strains?
+
+In Joplin, try clapping just the treble attacks that arrive between beats and sustain across the next beat. In the first 16 bars there are seven. In the first pass through the trio there are twelve. The lower staff does this zero times in either strain. The bass gives you a reference for hearing just how far the treble leans forward. Compare this example with the [Library of Congress account of ragtime](https://www.loc.gov/collections/ragtime/articles-and-essays/history-of-ragtime/).
+
+In Schumann, play the left hand through the change of key. The lower staff goes from 22 to 46 attacks in eight bars. The upper staff goes from 46 to 23. When the tune returns, so does the opening division of labor. The player follows the tune with a little extra weight, even when it moves below the chords.
+
+These counts use the encoded scores. A chord counts as one attack per staff. The figures describe these passages only. The checks live in `tests/repertoire.test.mjs`.
 
 ### Import a score
 
@@ -35,11 +46,12 @@ From the project root, run the following with a local source. The optional impor
 
 ```sh
 uv run tools/import_study.py mazurka.mxl --update ui/spl/repertoire/mazurka.spl
+uv run tools/import_study.py maple_leaf.mxl --measures 0-16,1-15,17-33,18-32,34-66,51-65,67-83,68-82,84 --update ui/spl/repertoire/maple-leaf-rag.spl
 node tools/genres.js
 node tests/repertoire.test.mjs
 ```
 
-Without `--update` the importer prints the bars. Each row is one measure, with events in the order `[start, MIDI pitch, length, staff, optional accent]`. Time is in sixteenths. Ties are joined, staccato shortens gates and fractional onsets use the note offset. Gates round to whole steps. The importer expects a single meter and complete measures. Check pickup bars, ornaments and repeats by ear. A repeat written out in the input should only play once in SPL. The score adaptations use an editorial performance and omit some details of the print.
+Without `--update` the importer prints the bars. Each row is one measure, with events in the order `[start, MIDI pitch, length, staff, optional accent]`. Time is in sixteenths. Ties are joined, staccato shortens gates and fractional onsets use the note offset. Fractional lengths survive playback. The importer expects one meter. The optional measure list selects the order of the written measures, including the pickup and alternate endings. Check pickup bars, ornaments and repeats by ear. A repeat written out in the input should only play once in SPL. The score adaptations use an editorial performance and omit some details of the print.
 
 ## Concert Grand
 
@@ -47,15 +59,17 @@ The test measures isolated strikes through the shipped WASM engine at 48 kHz wit
 
 | Key | Old grand attack span | Concert Grand attack span | Concert Grand decay at velocity 127 |
 |---|---:|---:|---:|
-| A0 | 6.3 dB | 11.3 dB | 6.0 dB |
-| C2 | 6.6 dB | 11.7 dB | 9.8 dB |
-| C4 | 6.3 dB | 11.3 dB | 14.7 dB |
-| C6 | 6.3 dB | 11.1 dB | 41.8 dB |
-| C8 | 6.3 dB | 11.3 dB | 50.2 dB |
+| A0 | 6.3 dB | 14.0 dB | 6.1 dB |
+| C2 | 6.6 dB | 13.8 dB | 9.8 dB |
+| C4 | 6.3 dB | 10.5 dB | 12.5 dB |
+| C6 | 6.3 dB | 10.1 dB | 32.2 dB |
+| C8 | 6.3 dB | 11.3 dB | 33.4 dB |
 
-In **Sound**, **Board** controls four short coupled delay paths. **Strings** controls 88 tuned resonators. Held keys and the undamped treble respond to the sum of the voices. MIDI sustain opens all dampers. The body feeds the desk, where send C adds the room on the dance scores. Compare the opening of Mazurka with both controls at zero, then Board at 32 and Strings at 38, then add send C at 24.
+In **Sound**, start with **Board** at 32 and **Strings** at 38. Turn room send C off. Hold C3 and take **Hammer** from 0 to 56 between strikes. Listen just after contact. A short wash of noise excites the bridge and strings, following the energy of the samples and fading faster than the pitched sound. At velocity 96, the difference over 50–200 ms is about 31 dB below the held note. The wash recedes in the treble. Setting Strings to zero also disables new hammer excitation.
 
-The model shares a body within one track. Separate tracks each have their own body. Each key has one resonant mode. This approximates sympathetic vibration and leaves string partials, multiple strings per key and a measured soundboard response for future work. For background on physical piano models see [Balázs Bank's thesis](https://home.mit.bme.hu/~bank/thesis/thesabs.html).
+The sampled piano drives a bank of tuned resonators. Struck keys have one fundamental in the lowest ten keys, two in the next thirteen and three above that, plus two slightly stretched partials. The unisons drift in phase and decay at different rates. Sustain opens the other dampers for sympathetic vibration. The top 19 keys always ring freely. **Board** controls four coupled delay paths. Bring send C back up to hear the room around the instrument.
+
+One track shares one body. The scale breaks and decay rates are approximations. The model does not measure a particular grand or couple instruments across tracks. For the acoustics behind the design see [Cheng, Dixon and Mauch on partial decay](https://webspace.eecs.qmul.ac.uk/s.e.dixon/pub/2015/ChengDixonMauch-ICASSP2015-Decay.pdf) and [this review of piano acoustics](https://www.jstage.jst.go.jp/article/ast/25/6/25_6_413/_article/-char/en).
 
 ## Hear the mix change
 

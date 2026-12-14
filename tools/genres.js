@@ -34,6 +34,8 @@ function compileStudy(study, band) {
   if (study.accents?.length !== starts.length || id !== study.meter || transport !== steps ||
       !band.SCALE_NAME[study.mode] || !band.presets().patches.some(p => p.name === study.instrument))
     throw Error('Check meter, accents, mode and patch for ' + study.name);
+  if (!Number.isInteger(study.pickup ?? 0) || study.pickup < 0 || study.pickup >= steps ||
+      (study.related && !band.stellateGenre(study.related))) throw Error('Check pickup or related genre for ' + study.name);
   const { bars, sections, dynamics, ...entry } = study;
   entry.parts = {};
   let first = 0;
@@ -44,20 +46,24 @@ function compileStudy(study, band) {
     const notes = [];
     for (let i = 0; i < length; ++i) {
       for (const [at, key, len, staff, accent = 0] of bars[first + i]) {
-        if (!Number.isFinite(at) || at < 0 || Math.round(at) >= steps ||
-            ![key, len, staff].every(Number.isInteger) || key < 0 || key > 127 || staff < 0 ||
-            len < 1 || Math.round(at) + len > (length - i) * steps || ![0, 1].includes(accent))
+        if (!Number.isFinite(at) || at < 0 || at > steps - 0.5 ||
+            ![key, staff].every(Number.isInteger) || !Number.isFinite(len) || key < 0 || key > 127 || staff < 0 ||
+            len < 0.01 || at + len > (length - i) * steps + 0.0001 || ![0, 1].includes(accent))
           throw Error('Check event in ' + where + ', bar ' + (i + 1));
         const note = [i * steps + at, key, len, staff];
         if (accent) note.push(accent);
         notes.push(note);
       }
     }
+    if (study.melody && !notes.some(n => n[3] === study.melody[name])) throw Error('Missing melody staff in ' + where);
     entry.parts[name] = { bars: length, notes, dynamics: dynamics?.[name] };
     first += length;
   }
   if (first !== bars.length || !entry.order.length || entry.order.some(k => !Object.hasOwn(entry.parts, k)))
     throw Error('Check sections and repeats in ' + study.name);
+  const measures = entry.order.reduce((n, k) => n + sections[k], 0);
+  if (!Number.isInteger(entry.cue) || entry.cue < 1 || entry.cue > measures)
+    throw Error('Check listening cue in ' + study.name);
   return entry;
 }
 

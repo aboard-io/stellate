@@ -199,13 +199,20 @@ module.exports = (H, assert) => {
       await C.exec('room.step', { k: 1 }); C.exec('room.try');
       for (const m of [1, 2]) C.exec('track.mute', { t: M.song.band.members[m] });
       A.roomTick(); assert.strictEqual(U.room.phase, 'recap', 'the upper part alone on a drumless piano');
-      for (const genre of ['MAZURKA', 'POLONAISE', 'MUSETTE', 'SLIP JIG']) {
+      for (const genre of ['MAZURKA', 'POLONAISE', 'MUSETTE', 'SLIP JIG', 'SARABANDE', 'WILD RIDER', 'MAPLE LEAF RAG']) {
         await C.exec('room.genre', { name: genre }); H.frames(1);
         assert.strictEqual(M.song.band.genre, genre);
         assert(H.hit('room.band.play') && !H.hit('room.band.mute0'));
         assert.strictEqual(M.song.tracks.length, 1);
         assert.deepStrictEqual(window.S88Schema.validate(M.song), []);
       }
+      await C.exec('room.step', { k: 4 }); C.exec('room.try');
+      if (!U.room.lesson) C.exec('room.lesson');
+      H.calls.length = 0;
+      C.exec('room.play');
+      assert(H.calls.some(c => c[0] === 'locate' && c[1]?.bar === 39), 'lead into the trio after the return of A');
+      A.roomTick(); assert.strictEqual(U.room.phase, 'recap');
+      C.exec('transport.stop');
       assert(A.roomProgress('genres') >= 1, 'the genres begun counted on the tile');
       C.exec('room.leave'); assert.strictEqual(M.song.name, name, 'the song put back');
     } finally { if (U.room.id) C.exec('room.leave'); if (typeof localStorage !== 'undefined') localStorage.removeItem('s88.room.genre'); A.setSong(JSON.stringify(start)); H.frames(1); }

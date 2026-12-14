@@ -130,8 +130,8 @@ function sequencer(x, y, w, h) {
 
 // Show the actual two bars under the playhead. A study can have several
 // independent voices on one sound, so a single theme row would hide notes.
-/** @param {number} x @param {number} y @param {number} w @param {number} h @param {BandPulse} pulse */
-function studyBars(x, y, w, h, pulse) {
+/** @param {number} x @param {number} y @param {number} w @param {number} h @param {BandPulse} pulse @param {number} pickup */
+function studyBars(x, y, w, h, pulse, pickup) {
   const tr = M.song.tracks[0], pattern = tr?.patterns[M.status?.cur?.[0] ?? tr.cur ?? 0] || tr?.patterns[0];
   if (!pattern?.notes.length || h < 55) return;
   const play = A.playStep(0), span = 2 * pulse.steps, first = Math.floor((play || 0) / span) * span;
@@ -148,7 +148,7 @@ function studyBars(x, y, w, h, pulse) {
   }
   for (let bar = 0; bar < 2; ++bar) {
     for (const step of pulse.starts) {
-      const bx = left + (bar * pulse.steps + step) * dx;
+      const bx = left + (bar * pulse.steps + step + pickup) * dx;
       G.fill(bx, top, 1, h - 28, step ? 'g3' : 'g8');
       if (!step) G.text(bx, y + 10, pattern.name + ' · BAR ' + (first / pulse.steps + bar + 1), 'paper', 'small');
     }
@@ -179,7 +179,7 @@ function band(x, y, w, h) {
   K.label('room.band.from', x + 16, y + 50, w - 260, g.study ? g.author + ' · ' + g.year + ' edition' : g.family + (g.place ? ' · ' + String(g.place).toUpperCase() : '') + (g.year ? ', ' + g.year : ''), 'g10', 'small');
   K.button('room.band.play', x + w - 236, y + 12, 110, 36, { cmd: 'room.play', label: A.playing() ? 'STOP' : 'PLAY', icon: A.playing() ? 'stop' : 'play', primary: !A.playing(), font: 'ui' });
   K.button('room.band.another', x + w - 120, y + 12, 110, 36, { cmd: 'room.another', label: 'ANOTHER', icon: 'dice', font: 'ui' });
-  if (g.study) return studyBars(x, y + 60, w, h - 60, g.pulse);
+  if (g.study) return studyBars(x, y + 60, w, h - 60, g.pulse, g.pickup || 0);
   const steps = g.pulse.steps;
   const lanes = Object.keys(g.drums || {}), rows = [Math.max(2, lanes.length), 1, 1, 1], unit = Math.max(12, Math.min(22, Math.floor((h - 72) / (rows.reduce((a, b) => a + b, 0) + 4))));
   const who = /** @type {string[]} */ (g.who || []), lx = x + 216, cw = Math.floor((w - 226) / steps);

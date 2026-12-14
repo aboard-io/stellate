@@ -86,6 +86,7 @@ const PF = {
   law: ['LAW', 0, 1, 0, null, 'COMPAND keeps quiet tails clean at low BITS, as the old 8 bit samplers did'],
   choke: ['CHOKE', 0, 4, 0, null, 'Pads in the same choke group cut each other off'], age: trackField('age','AGE','Drift, wobble and noise'),
   board: ['BOARD', 0, 100, 0, C.fmt.pct, 'The short resonance of the instrument body, before room reverb'],
+  hammerNoise: ['HAMMER', 0, 100, 0, C.fmt.pct, 'Short wash after a piano strike. Raise Board and Strings to hear it'],
   sympathy: ['STRINGS', 0, 100, 0, C.fmt.pct, 'Open strings ring together. Hold a key or press the sustain pedal to lift dampers'],
   slop: ['CARDS', 0, 100, 15, null, 'How much each voice differs from the others. 0 is exact'],
 };

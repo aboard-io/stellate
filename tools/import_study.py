@@ -11,6 +11,7 @@ The SPL file owns the section boundaries and repeats. Only its final bars
 field is replaced. Keep descriptive metadata separate from the encoding.
 """
 import argparse
+import copy
 import json
 import re
 from pathlib import Path
@@ -18,14 +19,42 @@ from pathlib import Path
 from music21 import converter, meter
 
 
-def read_score(source):
+def measure_order(text):
+    """Written measure numbers in playback order, including alternate endings."""
+    result = []
+    for span in text.split(','):
+        pair = span.split('-')
+        if len(pair) > 2 or not all(v.isdigit() for v in pair):
+            raise argparse.ArgumentTypeError(f'Bad measure range {span}')
+        a, b = int(pair[0]), int(pair[-1])
+        if b < a or b - a > 1024:
+            raise argparse.ArgumentTypeError(f'Bad measure range {span}')
+        result.extend(range(a, b + 1))
+    return result
+
+
+def read_score(source, order=None):
     score = converter.parse(source, forceSource=True)
     signatures = {m.ratioString for m in score.recurse().getElementsByClass(meter.TimeSignature)}
     if len(signatures) != 1:
         raise ValueError(f'Expected one time signature, found {signatures}')
     signature = signatures.pop()
     width = meter.TimeSignature(signature).barDuration.quarterLength * 4
+    if order:
+        # Keep the pickup at the front. An incomplete last beat may
+        # contain rests only. Check every note before trimming the rest.
+        for part in score.parts:
+            measures = list(part.getElementsByClass('Measure'))
+            by_id = {m.number: m for m in measures}
+            if len(by_id) != len(measures) or set(order) != set(by_id):
+                raise ValueError('Check measure numbers and repeat endings')
+            for m in measures:
+                part.remove(m)
+            for number in order:
+                part.append(copy.deepcopy(by_id[number]))
     size = score.highestTime * 4 / width
+    if order:
+        size = int(size)
     if not float(size).is_integer() or not size:
         raise ValueError('Check pickup and final measure lengths before importing')
     bars = [[] for _ in range(int(size))]
@@ -33,15 +62,19 @@ def read_score(source):
         for note in part.stripTies().flatten().notes:
             start = note.offset * 4
             bar = int(start // width)
-            # Preserve triplet attack timing. The engine stores gate lengths
-            # as whole steps and onset offsets in hundredths of a step.
+            # A printed ornament can be much shorter than a grid step.
+            # Preserve its actual gate as well as its onset.
             offset = round(float(start - bar * width), 4)
-            duration = round(note.quarterLength * 4)
-            if duration < 1 or round(offset) >= width:
+            duration = round(float(note.quarterLength * 4), 4)
+            if start + note.quarterLength * 4 > len(bars) * width:
+                raise ValueError('Measure order would trim a sounding note')
+            if duration < 0.01 or offset > width - 0.5:
                 raise ValueError(f'Check short note on staff {staff + 1}, measure {bar + 1}')
             marks = {a.name for a in note.articulations}
             if 'staccato' in marks:
-                duration = max(1, duration // 2)
+                duration *= 0.5
+            if duration.is_integer():
+                duration = int(duration)
             for pitch in note.pitches:
                 entry = [int(offset) if offset.is_integer() else offset, pitch.midi, duration, staff]
                 if 'accent' in marks:
@@ -57,8 +90,9 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument('source', type=Path)
     cli.add_argument('--update', type=Path)
+    cli.add_argument('--measures', type=measure_order, help='All written measures in playback order, e.g. 0-8,1-7,9-16')
     args = cli.parse_args()
-    signature, field = read_score(args.source)
+    signature, field = read_score(args.source, args.measures)
     if args.update is None:
         print(field)
         return

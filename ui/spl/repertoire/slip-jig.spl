@@ -6,7 +6,10 @@ let study = {
   year: 1883, place: "Boston", key: 0, mode: "ION", meter: "98", bpm: 138, instrument: "FIDDLE",
   accents: [8, 3, 3],
   listen: "Count ONE two three, TWO two three, THREE two three. The dotted figure starts each descent.",
-  returnCue: "The high phrase starts in a new register. Both halves settle on the same rising figure.",
+  cue: 17, returnCue: "The high phrase starts in a new register. Both halves settle on the same rising figure.",
+  related: "JIG", room: 14,
+  question: "How many eighth notes fit in a bar if you tap the three big pulses?",
+  answer: "Each pulse splits into three. Nine eighth notes fill a bar, compared with six in a double jig.",
   order: ["A", "A", "B", "B"],
   sections: { A: 8, B: 8 },
   bars: [

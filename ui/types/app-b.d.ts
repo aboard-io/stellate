@@ -214,7 +214,7 @@ interface BudgetNow { slots: number; pool: number; expanded: boolean; rom: numbe
 type BandOrStub = Partial<BandApi> & Pick<BandApi, 'genres' | 'genre' | 'build' | 'parseTheme' | 'themeText'> & { stub?: boolean };
 /** a genre as COMPOSE lists it: the composer's row over ui/genres.json's (genres.js) */
 interface GenreRow {
-  study?: boolean; title?: string; author?: string; instrument?: string; listen?: string; returnCue?: string;
+  study?: boolean; hands?: boolean; related?: string; references?: string[]; title?: string; author?: string; instrument?: string; listen?: string; returnCue?: string;
   score?: string; tags?: string[]; meter?: string; practice?: string; tuning?: Tuning;
   tradition?: string; subj?: string; scale?: string; melody?: string;
   code?: string;

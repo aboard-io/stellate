@@ -340,20 +340,20 @@ end
 
 def study_room(g)
   let lesson = []
+  let slow = max(40, g.bpm - 24)
   push(lesson, step("Hear " + g.title, [listen(6000)],
     "Press PLAY. " + g.listen, played(1), g.author + ". This reading uses " + g.instrument + "."))
-  push(lesson, step("Count one bar", [tempo(g.bpm - 24), listen(6000)],
-    format("Lower TEMPO below {b}. Count {m}.", {b: g.bpm - 15, m: meter_words(g)}),
-    slower(g.bpm - 15), "Tap the start of each bar. Keep tapping through the gaps."))
-  push(lesson, step("Find the first note", [listen(5000)],
-    "Play again slowly. Hum the first pitch. Can you hold it as the tune moves away?",
-    played(1), "That pitch gives you a reference for the next phrase."))
-  push(lesson, step("Feel the dance", [tempo(g.bpm + 12), listen(4500)],
+  push(lesson, step("Count one bar", [tempo(slow), listen(6000)],
+    format("Lower TEMPO below {b}. Count {m}.", {b: slow + 6, m: meter_words(g)}),
+    slower(slow + 6), "Tap the start of each bar. Keep tapping through the gaps."))
+  push(lesson, step("Follow one part", [listen(8000)],
+    "Play again slowly. " + g.question, played(1), g.answer))
+  push(lesson, step("Feel the pulse", [tempo(g.bpm + 12), listen(4500)],
     format("Raise TEMPO past {b}. Tap just the strongest beats.", {b: g.bpm + 5}),
     faster(g.bpm + 5), "The tempo changes how many details you can follow in one beat."))
-  push(lesson, step("Follow the return", [listen(16000)],
-    "Press PLAY and let the piece run. " + g.returnCue, played(1),
-    "Try singing the start again just before it comes back."))
+  push(lesson, step("Hear the change", [passage(g.cue, bar_steps(g), 8000)],
+    "Press PLAY. " + g.returnCue, played(1),
+    "Press PLAY again. Can you hear the change coming a beat early?"))
   push(lesson, step("Compare two takes", [another(), listen(6000)],
     "Choose ANOTHER. Listen for a change in touch, pace or distance.",
     ran("room.another"), "The pitches and rhythms come from the same edition. The performance changes."))

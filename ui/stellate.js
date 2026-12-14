@@ -2971,7 +2971,7 @@ B.rollScore = (g, score, seed, hold) => {
 };
 // One instrument, even when two hands play. Repeated sections reference
 // the same editable scene. A seed changes the reading of a printed score.
-B.playStudy = (study, seed) => {
+B.playStudy = (study, seed, staff) => {
   const sound = study.instrument, patch = PRESETS.patches.find(p => p.name === sound);
   if (!patch) throw Error('Missing ' + sound);
   const song = B.initSong(0), pulse = B.pulse(study.meter), names = Object.keys(study.parts);
@@ -2980,16 +2980,22 @@ B.playStudy = (study, seed) => {
   song.key = study.key;
   song.scale = SCALE_NAME[study.mode];
   song.bpm = study.bpm + (seed === 1 ? 0 : Math.round(take() * 12 - 6));
-  const room = seed === 1 ? 24 : Math.round(12 + take() * 22);
+  const room = Math.max(0, Math.min(100, (study.room ?? 24) + (seed === 1 ? 0 : Math.round(take() * 14 - 7))));
   const contrast = 0.85 + take() * 0.35;
   const patterns = names.map(name => {
     const part = study.parts[name];
-    const notes = part.notes.map(([at, n, l, hand, accent]) => {
-      const s = Math.round(at), o = Math.round((at - s) * 10000) / 100;
-      const beat = pulse.starts.indexOf(s % pulse.steps);
-      const weight = accent ? 10 : beat < 0 ? -5 : study.accents[beat];
-      const marking = part.dynamics?.[Math.floor(s / pulse.steps)] ?? 83;
-      const v = Math.round(80 + (marking - 80 + weight) * contrast - hand * 8 + touch() * 6 - 3);
+    // Phrase-level touch travels with the line. A chord shares one
+    // gesture and isolating a staff never changes the other's dynamics.
+    const lead = study.melody?.[name] ?? 0, pickup = study.pickup || 0;
+    const shape = Array.from({ length: part.bars }, () => touch() * 5 - 2.5);
+    const notes = part.notes.filter(e => staff == null || e[3] === staff).map(([at, n, l, hand, accent]) => {
+      const s = Math.ceil(at - 0.5), o = Math.round((at - s) * 10000) / 100;
+      const phase = (at + pulse.steps - pickup) % pulse.steps;
+      const bar = Math.max(0, Math.floor((at - pickup) / pulse.steps));
+      const beat = pulse.starts.indexOf(phase);
+      const weight = accent ? 10 : at < pickup ? -7 : beat < 0 ? -4 : study.accents[beat];
+      const marking = part.dynamics?.[bar] ?? 83;
+      const v = Math.round(80 + (marking - 80 + weight) * contrast + shape[bar] - (hand === lead ? 0 : 8));
       return { s, n, l, v: Math.max(1, Math.min(127, v)), p: 100, c: 0, r: 1, o };
     });
     return { name, len: part.bars * pulse.steps, notes, mangles: [], lanes: [] };
@@ -3004,7 +3010,7 @@ B.playStudy = (study, seed) => {
   });
   song.sections = units.map(u => ({ scene: song.scenes[u.si].id, bars: u.bars * pulse.transport / 16 }));
   const { title, author, edition, url, encoding, source } = study;
-  song.band = { genre: study.name, seed, meter: study.meter, members: [-1, -1, -1, 0], bars, units, study: { title, author, edition, url, encoding, source } };
+  song.band = { genre: study.name, seed, meter: study.meter, members: [-1, -1, -1, 0], bars, units, study: { title, author, edition, url, encoding, source, staff } };
   song.fx = [{ type: 'OFF', p: [0, 0, 0, 0] }, { type: 'OFF', p: [0, 0, 0, 0] }, { type: 'HALL', p: [34, 8, 50, 75], ret: 62, sync: 0 }];
   finishV3(song);
   B.chainFx(song);
@@ -3952,7 +3958,10 @@ function deriveOne(g, P, used) {
       if (S.cho) c[3] = clamp(Math.round((c[3] + S.cho[m]) / 2), 0, 60);
       if (S.ins && S.ins[m] && st !== pst) [c[0], c[1], c[2]] = S.ins[m];
       if (m >= 2) c[9] = clamp((c[9] | 0) + j(7, 14), -60, 60);
-      return c;
+      // Inherit the style mix only where the score kept the template.
+      // An explicitly disabled insert, send or modulation stays off.
+      const own = g.colour?.[m];
+      return own ? /** @type {BandColour} */ (c.map((value, i) => own[i] !== c0[i] ? own[i] : value)) : c;
     });
     why.push('colour toward ' + st);
   }

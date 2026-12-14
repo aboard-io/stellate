@@ -858,6 +858,20 @@ module.exports = (H, assert) => {
     C.exec('band.undo'); assert.strictEqual(M.song.band.seed, 7); assert.strictEqual(U.band.seed, 7);
     C.exec('band.undo'); C.exec('transport.stop');
   };
+  T['COMPOSE: compare the printed hands and change the grand hammer wash'] = async () => {
+    H.page('band'); C.exec('band.pick', { name: 'CHARACTER' }); H.frames(2);
+    H.clickId('bd.reference0'); H.frames(2); assert.strictEqual(U.band.genre, 'WILD RIDER');
+    H.clickId('bd.hand1'); await H.tick(8); H.frames(1);
+    assert.strictEqual(M.song.band.study.staff, 1, U.band.said);
+    assert(!M.song.tracks[0].patterns[0].notes.some(n => n.s === 0));
+    H.clickId('bd.hand0'); await H.tick(8); H.frames(1);
+    assert.strictEqual(M.song.band.study.staff, 0);
+    assert(M.song.tracks[0].patterns[0].notes.some(n => n.s === 0));
+    H.page('sound'); H.frames(2); assert(H.hit('v.hammerNoise'));
+    C.exec('patch.value', { key: 'hammerNoise', value: 19 }); H.frames(1);
+    assert.strictEqual(M.song.tracks[0].patch.hammerNoise, 19);
+    V.undo(); C.exec('transport.stop'); H.page('band'); C.exec('band.undo'); C.exec('band.undo');
+  };
   T['COMPOSE: repertoire searches, loads and repeats the same editable score'] = async () => {
     H.page('band'); C.exec('band.search', { value: 'tchaikovsky' }); U.band.seed = 1; H.frames(2);
     assert.strictEqual(U.band.genre, 'MAZURKA');

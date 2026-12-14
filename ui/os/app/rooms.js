@@ -13,7 +13,7 @@
 const A = window.S88App, C = window.S88C, M = window.S88, U = window.S88State.U, Doc = window.S88Doc, Host = window.S88Host;
 const L = window.S88L, P = window.S88Spl;
 
-/** @typedef {{ do: string, members?: number[], from?: string, to?: string, module?: string, knob?: string, value?: number, n?: number, s?: number, ms?: number, text?: string }} RoomAction */
+/** @typedef {{ do: string, members?: number[], from?: string, to?: string, module?: string, knob?: string, value?: number, n?: number, s?: number, ms?: number, bar?: number, text?: string }} RoomAction */
 /** @typedef {{ hearing?: number[], bpm?: [string, number], swing?: [string, number], ran?: string, tuning?: string, cable?: string[], free?: string, knob?: string[], way?: string, value?: number, played?: number, passes?: boolean, slides?: number, accents?: number, changed?: number, all?: RoomCheck[] }} RoomCheck */
 /** @typedef {{ goal: string, show?: RoomAction[], ask?: string, check?: RoomCheck, recap: string, phase?: number }} RoomStep */
 /** @typedef {{ title: string, surface: string, genre?: string, tuning?: string, setup?: string, course?: string, track?: number, tempo?: number, steps?: boolean, start?: RoomAction[], knobs?: { module: string, knob: string, label: string }[], lesson: RoomStep[] }} RoomSpec */
@@ -138,6 +138,14 @@ const stepsOf = () => { const p = A.roomPattern(); return p ? p.notes.map((/** @
 let base = /** @type {string[]} */ ([]);
 const selectRack = () => { const k = rackProg(); if (k < 0) return; U.design.tool = 5; U.design.prog = k; };
 
+/** @param {RoomAction | undefined} x */
+function playPassage(x) {
+  if (M.song.band?.study && x) {
+    if (A.playing()) C.exec('transport.stop');
+    C.exec('arrange.locate', { bar: x.bar ?? 0 });
+  } else C.exec('transport.play');
+}
+
 // ---- actions: a demonstration's, and a room's start
 /** @param {RoomAction} x */
 async function act(x) {
@@ -169,7 +177,7 @@ async function act(x) {
   if (x.do === 'note' || x.do === 'play') {
     const ms = Math.max(100, Math.min(8000, +(x.ms || 800)));
     if (x.do === 'note') { const t = U.room.track, n = x.n | 0; try { if (M.start) M.start(); M.noteOn(t, n, 104); } catch (e) { /* no engine */ } await wait(ms); try { M.noteOff(t, n); } catch (e) { /* no engine */ } }
-    else { C.exec('transport.play'); await wait(ms); C.exec('transport.stop'); }
+    else { playPassage(x); await wait(ms); C.exec('transport.stop'); }
     return;
   }
   if (x.do === 'step' || x.do === 'slide' || x.do === 'accent') {
@@ -216,7 +224,7 @@ C.watchers.push((/** @type {string} */ id, /** @type {CommandArgs} */ a) => {
   if (!U.room.id || U.room.busy) return;
   if (U.room.phase !== 'do') { if (!/^(room\.|go\.|transport\.|menu\.|view\.|keys\.)/.test(id)) U.room.moves++; return; } // (a move made off your turn: the room may name what you found)
   if (id === 'keys.play') { if (a && (a.on || a.tap)) U.room.keys++; return; }
-  if (id === 'transport.play') { U.room.keys++; return; }
+  if (id === 'transport.play' || (id === 'arrange.locate' && M.song.band?.study)) { U.room.keys++; return; }
   if (!U.room.ran.includes(id)) U.room.ran.push(id); // (the check `ran`: a command you used this turn)
   if (/^(room\.|go\.|transport\.|menu\.|view\.)/.test(id) || id === 'step.velocity') return; // (an accent's velocity rides with it: one touch)
   U.room.touches++; if (id === 'edit.undo') U.room.undos++;
@@ -410,7 +418,7 @@ C.defs('studios', [
     when: (c, a) => !!spec && Number.isInteger(a.k) && a.k >= 0 && a.k < spec.lesson.length && !U.room.busy, whyNot: () => 'No such step', gen: () => ({ k: 0 }),
     run: async (c, a) => { U.room.finished = 0; await goStep(a.k | 0); return null; } },
   { id: 'room.play', args: {}, label: () => A.playing() ? 'STOP' : 'PLAY', icon: 'play', tip: 'Play the room\'s pattern round and round, or stop it', when: () => !!U.room.id, whyNot: () => 'No studio open', gen: () => ({}),
-    run: () => { if (A.playing()) C.exec('transport.stop'); else { if (U.track !== U.room.track) A.selectTrack(U.room.track); C.exec('transport.play'); } } },
+    run: () => { if (A.playing()) C.exec('transport.stop'); else { if (U.track !== U.room.track) A.selectTrack(U.room.track); playPassage(U.room.lesson ? A.roomStep()?.show?.find(x => x.do === 'play') : undefined); } } },
   { id: 'room.genre', args: { name: 'str' }, label: (c, a) => String(a.name || 'A GENRE'), icon: 'pBand', tip: (c, a) => 'Learn ' + String(a.name || 'a genre') + ' here: a new lesson, written from its rules',
     when: (c, a) => !!spec && spec.surface === 'band' && !U.room.busy && !!A.band.genres().find(g => g.name === a.name), whyNot: () => 'Open the Genres studio and name a genre',
     gen: () => { const list = A.band.genres(); return list.length ? { name: list[Math.floor(Math.random() * list.length)].name } : null; },

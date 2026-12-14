@@ -40,6 +40,11 @@ def listen(ms)
   return {do: "play", ms: ms}
 end
 
+# Start one transport block before a musical measure, counting repeats.
+def passage(measure, steps, ms)
+  return {do: "play", bar: max(0, floor((measure - 1) * steps / 16) - 1), ms: ms}
+end
+
 # say something while the demonstration runs
 def note(text)
   return {do: "say", text: text}

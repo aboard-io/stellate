@@ -618,7 +618,9 @@ V.envBox = envBox;
 // ======================================================================= the voice
 /** @param {Track} tr @param {Patch} pt @param {number} x @param {number} y @param {number} w @param {number} h @param {boolean} drum */
 function voice(tr, pt, x, y, w, h, drum) {
-  const r = K.panel(x, y, w, h, 'VOICE · GLIDE · FILTER · DAC', { col: 'g3', icon: 'pSound', right: drum ? 190 : 394 });
+  const piano = !drum && ((pt.sympathy || 0) > 0 || (pt.hammerNoise || 0) > 0);
+  const r = K.panel(x, y, w, h, piano ? 'VOICE · RESONANCE' : 'VOICE · GLIDE · FILTER · DAC', { col: 'g3', icon: 'pSound', right: drum ? 190 : piano ? 510 : 394 });
+  if (piano) K.field('v.hammerNoise', x + w - 508, y + 2, 112, 15, pBind('hammerNoise', { lw: 50 }));
   if (!drum) { // the track's tuning (2b.4), in the panel's title bar: SONG, a built-in, or a Scala file
     const tt = tr.tuning, song = (M.song.tuning || {}).name || (M.mts ? 'MTS-ESP' : 'EQUAL');
     const topts = V.tuningOpts(tt, { label: 'SONG: ' + song, tip: 'The song\'s tuning (on CHORDS)' });
