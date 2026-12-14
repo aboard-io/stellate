@@ -73,7 +73,7 @@ module.exports = (H, assert) => {
     assert(vid.ready(), 'the chip loaded: ' + vid.state + ' ' + vid.why);
     for (const id of ['vid.pic', 'vid.meter', 'vid.full', 'vid.gen0', 'vid.blend3', 'vid.mute2', 'vid.solo1', 'vid.fader0', 'vid.from3', 'vid.seed0', 'vid.move0', 'vid.env0'])
       assert(H.hit(id), 'on the page: ' + id);
-    assert(H.texts.some(x => x.s === 'CHANNEL 1 · WORDS'), 'the card of channel 1: WORDS, the top (43.2)');
+    assert(H.texts.some(x => x.s === 'LAYER 1 · WORDS'), 'the card of layer 1: WORDS, the top (43.2)');
     // a new song has no video; the picture is a PLASMA at full all the same, under channel 1's WORDS (the defaults)
     assert.strictEqual(M.song.video, undefined, 'no video until it is edited');
     vid.step(1); const c0 = vid.checksum(); assert(c0 !== 0, 'the picture drawn');
@@ -85,7 +85,7 @@ module.exports = (H, assert) => {
     V.redo(); assert.strictEqual(M.song.video.channels[1].gen, 'CYCLE', 'redo');
     C.exec('vid.fader', { ch: 1, value: 200 }); C.exec('vid.blend', { ch: 1, value: 2 });
     vid.step(1); assert.notStrictEqual(vid.checksum(), c0, 'the CYCLE in the PLASMA\'s place');
-    C.exec('vid.sel', { ch: 2 }); H.page('vid'); assert(H.texts.some(x => x.s === 'CHANNEL 3 · CYCLE'), 'the card follows the strip picked');
+    C.exec('vid.sel', { ch: 2 }); H.page('vid'); assert(H.texts.some(x => x.s === 'LAYER 3 · CYCLE'), 'the card follows the strip picked');
     C.exec('vid.env', { ch: 2 }); assert.strictEqual(M.song.video.channels[2].env.on, 1, 'the envelope on');
     C.exec('vid.a', { ch: 2, value: 4 }); assert.strictEqual(M.song.video.channels[2].env.a, 4, 'its attack');
     // a track sent to a channel; another sent there lets the first go

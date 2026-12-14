@@ -1277,9 +1277,10 @@ module.exports = (H, assert) => {
       assert(heard[1][0].slice(beat).some(v=>Math.abs(v)>0.001));
       H.clickId('sp.effect.signal'); assert(!d().hit); H.frames(1);
       H.clickId('sp.effect'); assert(d().hit); H.frames(1);
-      H.clickId('sp.effect.0'); const obsolete=d();
-      assert.notStrictEqual(obsolete.values[0],20);
-      C.exec('spl.effect',{k:0,value:20}); C.exec('spl.effect',{k:1,value:64});
+      H.clickId('sp.effect.0'); assert.notStrictEqual(d().values[0],20);
+      // A click moves the clock, so the slider's own draft may finish. The one
+      // the next knob replaces before any timer runs must not.
+      C.exec('spl.effect',{k:0,value:20}); const obsolete=d(); C.exec('spl.effect',{k:1,value:64});
       H.wait(150); assert(!obsolete.wet && d().wet);
       assert.strictEqual(json(M.song),before); assert.strictEqual(Doc.history.length,h);
       await C.exec('spl.run',{});

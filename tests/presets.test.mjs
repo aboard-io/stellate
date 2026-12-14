@@ -39,7 +39,7 @@ try {
   const c = spawnSync('node', [join(root, 'tools/presets.js'), '--check'], { cwd: root, encoding: 'utf8', env: Object.assign({}, env, { S88_PRESETS_OUT: join(root, 'ui/presets') }) });
   check(c.status === 1 && /patches\.json is not what its scripts make/.test(c.stderr), '--check says which file the scripts no longer make');
   const patchLine = src.split('\n').findIndex(line => line.includes('push(presets, patch({')) + 1;
-  writeFileSync(f, src.replace('push(presets, patch({', 'push(presets, patch({ nope'));
+  writeFileSync(f, src.replace('push(presets, patch({', 'push(presets, patch({ :'));
   const bad = spawnSync('node', [join(root, 'tools/presets.js'), 'patches'], { cwd: root, encoding: 'utf8', env });
   check(bad.status === 2 && bad.stderr.includes('patches/bass.spl:' + patchLine + ': '), 'a script that fails says its file and line: ' + bad.stderr.trim());
 } finally { rmSync(tmp, { recursive: true, force: true }); }
