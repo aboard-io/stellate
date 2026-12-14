@@ -58,6 +58,19 @@ const libs = { euclid: 'def hits(steps, n, rot)\n  let out = []\n  for i in rang
   twice: 'use "euclid"\ndef twice(x)\n  return x * 2\nend', bad: 'say 1', loop: 'use "loop"\ndef f()\n  return 1\nend' };
 const host2 = Object.assign({}, host, { lib: n => libs[n] ?? null });
 const run2 = src => P.run(src, host2);
+// call(f, ...): a function given by its name, a script's or a library's; a def's name alone is the function (as its
+// name); one that runs a command is refused, as is a name that is no function; call itself is reserved
+{
+  const libs3 = Object.assign({}, libs, { each: 'def each(f, xs)\n  let o = []\n  for x in xs\n    push(o, call(f, x))\n  end\n  return o\nend\ndef dbl(x)\n  return x * 2\nend' });
+  const host3 = Object.assign({}, host, { lib: n => libs3[n] ?? null });
+  const r = await P.run('use "each"\ndef sq(x)\n  return x * x\nend\nsay each(sq, [1, 2, 3])\nsay each(dbl, [4])\nlet g = sq\nsay call(g, 5)\nsay g\nrepeat 2 as i\n  say call("sq", i)\nend', host3);
+  check(r.ok && r.out.join('|') === '[1, 4, 9]|[8]|25|sq|0|1', 'call(): a script\'s function passed to a library\'s, a library\'s passed back, by a name held in a variable, in a loop: ' + (r.error || r.out.join('|')));
+  for (const [src, line, want] of [['say call("nope", 1)', 1, 'CALL WANTS A FUNCTION'], ['def f(a)\n  return a\nend\nsay call(f)', 4, 'F TAKES 1, GOT 0'],
+    ['def f()\n  song.bpm value=3\nend\nsay call(f)', 4, 'RUNS A COMMAND'], ['say call()', 1, 'CALL WANTS A FUNCTION'], ['def call(x)\nend', 1, 'CALL IS RESERVED'], ['say nothing_here', 1, 'NO NAME NOTHING_HERE']]) {
+    const b = await P.run(src, host3);
+    check(!b.ok && b.line === line && b.error.includes(want), JSON.stringify(src).slice(0, 40) + ': line ' + line + ', ' + want + ' (' + b.line + ': ' + b.error + ')');
+  }
+}
 {
   const r = await run2(`use "twice"
 def fib(n)

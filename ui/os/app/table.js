@@ -201,6 +201,20 @@ const morphNow = () => /** @type {MorphEdit} */ (morphOf());
 const legArgs = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const m = morphOf(); return m && m.stages.length ? { k: rnd(r, m.stages.length) } : null; };
 const fArgs = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => ({ f: rnd(r, curSet().frames.length) });
 const userSet = () => !curSet().rom && !isCube(dimsOf(curSet()));
+// table.put's set: its sides (a row of frames without them), and what is wrong with it, or ''
+const putDims = (/** @type {CommandArgs} */ a) => { const n = Array.isArray(a.frames) ? a.frames.length : 0; return Array.isArray(a.dims) && a.dims.length === 3 ? a.dims.map((/** @type {any} */ v) => Math.max(1, v | 0)) : [n, 1, 1]; };
+const putIssue = (/** @type {Song} */ s, /** @type {CommandArgs} */ a) => {
+  const name = typeof a.name === 'string' ? a.name : '', fr = Array.isArray(a.frames) ? a.frames : [], d = putDims(a);
+  if (!name || name.length > 10) return 'A set\'s name is 1 to 10 letters';
+  if (D.tableSets(s).some(t => t.rom && t.name === name) || name === 'CHIP RAM' || !!(M.GEN && M.GEN[name])) return name + ' is a factory set\'s name: pick another';
+  if (fr.length < 1 || fr.length > 64) return 'A set holds 1 to 64 frames';
+  if (d[0] * d[1] * d[2] !== fr.length) return 'The sides ' + d.join(' x ') + ' make ' + d[0] * d[1] * d[2] + ' frames, not ' + fr.length;
+  if (isCube(d) && d.some(v => v > 4)) return 'A cube is 4 frames a side at most';
+  const bad = fr.findIndex(f => typeof f !== 'string' && !(Array.isArray(f) && f.length === 256 && f.every(v => typeof v === 'number' && Number.isFinite(v))));
+  if (bad >= 0) return 'Frame ' + bad + ' is not 256 numbers';
+  if (!TB(s).some(t => t && t.name === name) && TB(s).length >= 64) return 'The song has sixty-four sets: no room for another';
+  return '';
+};
 const fitsUser = (/** @type {TableSetView | undefined} */ set) => !!set && set.frames.length <= 64 && dimsOf(set).every(v => v <= 4);
 C.defs('table', [
   { id: 'table.set', args: { value: 'int' }, label: 'A WAVETABLE SET', noIcon: 'a choice', tip: 'Wavetable set', gen: (c, r) => ({ value: rnd(r, sets().length) }), run: (c, a) => { T.set = clamp(a.value | 0, 0, sets().length - 1); T.frame = 0; T.page = 0; } },
@@ -243,6 +257,13 @@ C.defs('table', [
     run: (c, a) => { const set = editable(curSet()), i = userIdx(set); T.harm = a.hs.slice(); return i < 0 ? [] : [O.set(['tables', i, 'frames', a.f], D.frameToB64(build(a.hs)))]; } },
   { id: 'table.turn', args: { pitch: 'num', yaw: 'num' }, label: 'TURN THE CUBE', icon: 'rotate16', tip: 'Turn the cube', gen: (c, r) => ({ yaw: r() - 0.5, pitch: r() - 0.5 }), run: (c, a) => { T.rot.yaw += a.yaw || 0; T.rot.pitch = clamp(T.rot.pitch + (a.pitch || 0), -1.45, 1.45); } },
   { id: 'table.squareOn', args: {}, label: 'SQUARE ON', icon: 'rotate16', tip: 'Reset the cube\'s angle', gen: () => ({}), run: () => { T.rot = { yaw: -0.65, pitch: 0.42 }; } },
+  // a whole set from a script (the SPL library cube: docs/CUBE.md "Cubes in SPL"): its frames, 256 numbers each from -1 to
+  // 1, and its sides; the song's set of that name replaced, else a new one. One op, so one undo step
+  { id: 'table.put', args: { name: 'str', frames: 'list', dims: 'list?' }, label: 'PUT A SET', noIcon: 'a script', when: (c, a) => !putIssue(c.s, a), whyNot: (c, a) => putIssue(c.s, a),
+    tip: 'A whole set at once, from a script: its frames and its sides. The song\'s set of that name is replaced', gen: (c, r) => ({ name: 'PUT ' + rnd(r, 9), frames: [Array.from({ length: 256 }, (_, i) => Math.sin(i / 128 * Math.PI))], dims: [1, 1, 1] }),
+    run: (c, a) => { const d = putDims(a), u = /** @type {{ name: string, frames: string[], dims?: number[] }} */ ({ name: String(a.name), frames: /** @type {any[]} */ (a.frames).map(f => typeof f === 'string' ? f : D.frameToB64(f)) });
+      if (isCube(d)) u.dims = d; const i = TB(c.s).findIndex(t => t && t.name === u.name);
+      return i >= 0 ? [O.set(['tables', i], u)] : [O.insert(['tables'], TB(c.s).length, u)]; } },
   { id: 'table.newCube', args: { size: 'int?' }, label: 'NEW CUBE', icon: 'cube16', when: c => TB(c.s).length < 64, tip: 'New 2 x 2 x 2 cube from the first eight frames', gen: (c, r) => ({ size: 2 + rnd(r, 3) }),
     run: (c, a) => { const set = curSet(), op = curOp(), z = clamp(a.size || 2, 2, 4), made = cubeFrom(c.s, set, z), name = made.name;
       const ops = [made.op];

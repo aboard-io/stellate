@@ -16,6 +16,7 @@ The [interval table](libraries/intervals.spl) comes from [Tonal](https://github.
 | Teach something by ear | [Lessons](lessons) · [One note](lessons/one.spl) · [Courses](courses) |
 | Bring a melody back over a different chord | [River Form](libraries/river-form.spl) · [Try it in Design → Genre → Code](../../docs/RIVER.md) |
 | Compose a piece | [Songs](songs) · [Studio pieces](studios) |
+| Make a cube of waves and draw paths through it | [Cube](libraries/cube.spl) · [Growl](examples/cube-growl.spl) · [A cube of waves](lessons/cube.spl) |
 | Build a factory voice | [Voices](voices) · [Sine](voices/sine.spl) · [Drawbar organ](voices/organ.spl) |
 | Design a rack or effect | [Give a voice its own controls](../../docs/SPL-PANELS.md#give-a-voice-its-own-controls) · [Racks](racks) · [Effects](effects) · [Tremolo](effects/modulation/tremolo.spl.spl) |
 | Lead into the next section | [Transitions](../transitions) · [Breath](../transitions/breath.json) |

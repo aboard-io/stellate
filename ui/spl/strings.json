@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 2175,
+ "count": 2266,
  "strings": [
   {
    "id": "0047937377",
@@ -410,6 +410,13 @@
    ]
   },
   {
+   "id": "062633e496",
+   "text": "The far corner: a saw folded three times over. Is it brighter, or only rougher?",
+   "at": [
+    "lessons/cube:29 say"
+   ]
+  },
+  {
    "id": "0667009bfd",
    "text": "NINE SOURCES TUNED BY HAND: FIVE SINES, THREE SQUARES AND NOISE, ADDED. KEYED, THEY SOUND ONLY WHILE THE TRACK DOES",
    "at": [
@@ -547,6 +554,13 @@
    ]
   },
   {
+   "id": "084225eedf",
+   "text": "cube: ",
+   "at": [
+    "libraries/cube:96 fail"
+   ]
+  },
+  {
    "id": "0848869191",
    "text": "Snare on two and four.",
    "at": [
@@ -560,6 +574,20 @@
     "studios/pulse:3 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "08c92926d2",
+   "text": " BPM; a minute at most",
+   "at": [
+    "libraries/cube-paths:150 fail"
+   ]
+  },
+  {
+   "id": "08f7ef405d",
+   "text": ": point ",
+   "at": [
+    "libraries/cube:59 fail"
+   ]
   },
   {
    "id": "090824d8fc",
@@ -616,6 +644,13 @@
     "loss/room:52 map:label"
    ],
    "max": 12
+  },
+  {
+   "id": "09b62626d7",
+   "text": "Clap the jumps. Can you hear the rhythm in the colour alone?",
+   "at": [
+    "lessons/cube:57 say"
+   ]
   },
   {
    "id": "09b8fb982d",
@@ -823,6 +858,14 @@
    ]
   },
   {
+   "id": "0e04b380f7",
+   "text": ", not a number",
+   "at": [
+    "libraries/cube-frames:116 fail",
+    "libraries/cube:59 fail"
+   ]
+  },
+  {
    "id": "0e29328dd0",
    "text": "A STEEL PLATE ON SPRINGS, DRIVEN AND HEARD: THE MACHINE'S PLATE BETWEEN TWO FILTERS",
    "at": [
@@ -895,6 +938,13 @@
    "text": "Choose COPY SCENE to make the middle section. You can silence a part here and keep it in the opening.",
    "at": [
     "tutorials/return:59 watch(text)"
+   ]
+  },
+  {
+   "id": "0eef0b0b4a",
+   "text": "Draw a path",
+   "at": [
+    "lessons/cube:38 step(title)"
    ]
   },
   {
@@ -1069,6 +1119,13 @@
    "text": "Follow Am, F, C and G. Hold each root for 16 steps. Start near A1.",
    "at": [
     "courses/bass:40 guide(prompt)"
+   ]
+  },
+  {
+   "id": "113960b2c3",
+   "text": ": no place called ",
+   "at": [
+    "libraries/cube:224 fail"
    ]
   },
   {
@@ -1392,6 +1449,13 @@
    "text": "Keep tapping the threes. Can you carry the high part through its silence?",
    "at": [
     "lessons/three:44 say"
+   ]
+  },
+  {
+   "id": "15eb13cdd0",
+   "text": "wrap: the axes are letters x, y and z, not ",
+   "at": [
+    "libraries/cube:381 fail"
    ]
   },
   {
@@ -1744,6 +1808,13 @@
    ]
   },
   {
+   "id": "1a97c4e310",
+   "text": " frames; a set holds 64",
+   "at": [
+    "libraries/cube:96 fail"
+   ]
+  },
+  {
    "id": "1aa2d42fac",
    "text": "Alternate original and orbit",
    "at": [
@@ -1824,6 +1895,14 @@
     "wipes/96-pointed-star:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "1cc68132ff",
+   "text": "path: ",
+   "at": [
+    "libraries/cube-paths:66 fail",
+    "libraries/cube-paths:369 fail"
+   ]
   },
   {
    "id": "1cc7820a08",
@@ -2250,6 +2329,13 @@
    ]
   },
   {
+   "id": "22c0408517",
+   "text": "origin_at: each axis -127 to 127, not ",
+   "at": [
+    "libraries/cube:412 fail"
+   ]
+  },
+  {
    "id": "22fb76e46f",
    "text": "Travel",
    "at": [
@@ -2319,6 +2405,13 @@
    ]
   },
   {
+   "id": "23ab143de4",
+   "text": "cube: the kind is \"wave\" or \"lfo\", not ",
+   "at": [
+    "libraries/cube:47 fail"
+   ]
+  },
+  {
    "id": "23da21c989",
    "text": "Stack a perfect fifth.",
    "at": [
@@ -2383,6 +2476,13 @@
    "text": "Sing C, D, E, F with the cello. Trace its climb with one hand.",
    "at": [
     "lessons/voices:19 say"
+   ]
+  },
+  {
+   "id": "24bbbd17fa",
+   "text": "chip_ticks: a list of 1 to 64 values or places",
+   "at": [
+    "libraries/cube:481 fail"
    ]
   },
   {
@@ -2507,6 +2607,13 @@
    "text": "Write I, ii6, V7, I. Let the seventh fall and the leading tone rise.",
    "at": [
     "courses/harmony:146 guide(prompt)"
+   ]
+  },
+  {
+   "id": "278b02f323",
+   "text": "Change corner(): try noise_wave(z, 1) in a cube [4, 4, 2], or harmonics([1, 0, 0.5]). Run the lesson again to hear it.",
+   "at": [
+    "lessons/cube:60 say"
    ]
   },
   {
@@ -3074,6 +3181,20 @@
    ]
   },
   {
+   "id": "3131c65783",
+   "text": "drive: play the cube first: play_on(",
+   "at": [
+    "libraries/cube:497 fail"
+   ]
+  },
+  {
+   "id": "313b57b83c",
+   "text": " point ",
+   "at": [
+    "libraries/cube-paths:384 fail"
+   ]
+  },
+  {
    "id": "314f91bc0a",
    "text": "Regeneration feeds the filter back into itself, so it rings at its cutoff. Near the top it sings on its own.",
    "at": [
@@ -3408,6 +3529,14 @@
    "max": 12
   },
   {
+   "id": "35aa73f82e",
+   "text": ": a frame is 256 numbers, not ",
+   "at": [
+    "libraries/cube-frames:184 fail",
+    "libraries/cube:124 fail"
+   ]
+  },
+  {
    "id": "35b12f3c7b",
    "text": "Play once. Listen to what comes back.",
    "at": [
@@ -3462,6 +3591,13 @@
    "max": 80
   },
   {
+   "id": "3657630367",
+   "text": "steps_path: a list of places, one a step",
+   "at": [
+    "libraries/cube-paths:249 fail"
+   ]
+  },
+  {
    "id": "367d42657c",
    "text": "Bloom fall",
    "at": [
@@ -3488,6 +3624,13 @@
    "text": "Three strings ring together. Which notes linger under the last?",
    "at": [
     "lessons/string:29 say"
+   ]
+  },
+  {
+   "id": "36b95f542f",
+   "text": "A cube from a function",
+   "at": [
+    "lessons/cube:13 step(title)"
    ]
   },
   {
@@ -3942,6 +4085,13 @@
    ]
   },
   {
+   "id": "3cd247f2e0",
+   "text": ", not a frame",
+   "at": [
+    "libraries/cube:127 fail"
+   ]
+  },
+  {
    "id": "3cf1aba261",
    "text": "The violin plays the same line one octave higher. Can you sing just the lower part?",
    "at": [
@@ -4099,6 +4249,13 @@
    "max": 180
   },
   {
+   "id": "3ff89986b0",
+   "text": "Backwards and slower",
+   "at": [
+    "lessons/cube:47 step(title)"
+   ]
+  },
+  {
    "id": "4021f220ce",
    "text": "Both choruses at once: wide, and hardly moving",
    "at": [
@@ -4139,6 +4296,14 @@
    "text": "Patch COMPLEX OSC FINAL into GATE IN, and STRIKE OUT into GATE CV. Play a key: it should ring like a struck bar.",
    "at": [
     "studios/west-coast:20 step(ask)"
+   ]
+  },
+  {
+   "id": "40e09d2424",
+   "text": "path: the ",
+   "at": [
+    "libraries/cube-paths:378 fail",
+    "libraries/cube-paths:384 fail"
    ]
   },
   {
@@ -4535,6 +4700,20 @@
     "pictures/shutters:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "47f267f8d0",
+   "text": ": a place is [x, y, z], each 0 to 127, not ",
+   "at": [
+    "libraries/cube-paths:14 fail"
+   ]
+  },
+  {
+   "id": "47f6f8c326",
+   "text": "stretch_path: a number, 0 or more",
+   "at": [
+    "libraries/cube-paths:209 fail"
+   ]
   },
   {
    "id": "480e27d91c",
@@ -5139,6 +5318,13 @@
    ]
   },
   {
+   "id": "51caf8807f",
+   "text": "Mirror it",
+   "at": [
+    "lessons/cube:43 step(title)"
+   ]
+  },
+  {
    "id": "51eb45a76d",
    "text": "MINOR",
    "at": [
@@ -5531,6 +5717,13 @@
    "max": 40
   },
   {
+   "id": "581ea52445",
+   "text": "mark ",
+   "at": [
+    "libraries/cube:211 fail"
+   ]
+  },
+  {
    "id": "582c5ab688",
    "text": "Turn FALL on STRIKE up past 600 so each note rings out before the gate closes.",
    "at": [
@@ -5670,6 +5863,13 @@
     "clip-mangles/08-bar:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "5a974d2f5a",
+   "text": "axis: \"x\", \"y\" or \"z\", not ",
+   "at": [
+    "libraries/cube:464 fail"
+   ]
   },
   {
    "id": "5af5690cd7",
@@ -5902,6 +6102,13 @@
    "text": "LADDER FILTER",
    "at": [
     "libraries/east:46 @module"
+   ]
+  },
+  {
+   "id": "5e0f45d3c2",
+   "text": " is ",
+   "at": [
+    "libraries/cube:59 fail"
    ]
   },
   {
@@ -6188,6 +6395,13 @@
    ]
   },
   {
+   "id": "634674aabd",
+   "text": ": gave ",
+   "at": [
+    "libraries/cube:127 fail"
+   ]
+  },
+  {
    "id": "6374fa61d0",
    "text": "Alternate squares start halfway through. The sum of two remainders sweeps across each square.",
    "at": [
@@ -6306,6 +6520,13 @@
     "studios/east-coast:3 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "64d2f058b2",
+   "text": " in ",
+   "at": [
+    "libraries/cube:224 fail"
+   ]
   },
   {
    "id": "64d625a11e",
@@ -6577,6 +6798,13 @@
    "max": 40
   },
   {
+   "id": "68056e25ce",
+   "text": "mark: a place's name is a word, not starting with a number",
+   "at": [
+    "libraries/cube:206 fail"
+   ]
+  },
+  {
    "id": "685bf48df5",
    "text": "Shift alternate rows by half a brick at 16. At zero the seams line up.",
    "at": [
@@ -6648,6 +6876,13 @@
    "text": "Mix a moving delay with the original to sweep a comb of notches through the sound.",
    "at": [
     "effects/flanger:6 about"
+   ]
+  },
+  {
+   "id": "6a20d919ef",
+   "text": "bite",
+   "at": [
+    "examples/cube-growl:19 say"
    ]
   },
   {
@@ -6808,6 +7043,13 @@
    "text": "Ripple every other loop",
    "at": [
     "panels/ripple:34 loopbutton(label)"
+   ]
+  },
+  {
+   "id": "6bdc6052db",
+   "text": "by_lfo: LFO 1 to 4, not ",
+   "at": [
+    "libraries/cube:472 fail"
    ]
   },
   {
@@ -7015,6 +7257,13 @@
    "text": "Velocity controls how hard each hit lands. In the lane below the hats, try strong, soft, medium, soft.",
    "at": [
     "courses/drums:68 card(text)"
+   ]
+  },
+  {
+   "id": "6f1b91e600",
+   "text": ": two times in a row",
+   "at": [
+    "libraries/cube-paths:317 fail"
    ]
   },
   {
@@ -7443,6 +7692,20 @@
    ]
   },
   {
+   "id": "7532e5471a",
+   "text": "mirror_path: the axes are letters x, y and z, not ",
+   "at": [
+    "libraries/cube-paths:175 fail"
+   ]
+  },
+  {
+   "id": "7565d0e75e",
+   "text": "curve: breakpoints, as \"0 .5 1\", or a function's name",
+   "at": [
+    "libraries/cube-frames:129 fail"
+   ]
+  },
+  {
    "id": "758b5a6b7c",
    "text": "Deck seed",
    "at": [
@@ -7495,6 +7758,13 @@
    "text": "Make room for a radio announcement at the end of a phrase. Stop playback to bring the sound back.",
    "at": [
     "effects/sponsor-duck:6 about"
+   ]
+  },
+  {
+   "id": "7624272081",
+   "text": "Four places with names: hum, buzz, grit and glass. The sound stands nearest ",
+   "at": [
+    "lessons/cube:36 say"
    ]
   },
   {
@@ -7837,6 +8107,14 @@
    ]
   },
   {
+   "id": "7ba118a35a",
+   "text": "path, item ",
+   "at": [
+    "libraries/cube-paths:59 fail",
+    "libraries/cube-paths:317 fail"
+   ]
+  },
+  {
    "id": "7bac0cbf11",
    "text": "Light six GATE switches anywhere. Put two side by side and leave some gaps for the drums.",
    "at": [
@@ -7977,6 +8255,13 @@
    "max": 180
   },
   {
+   "id": "7df702c1e2",
+   "text": " at ",
+   "at": [
+    "libraries/cube-frames:116 fail"
+   ]
+  },
+  {
    "id": "7e10f5df49",
    "text": "Follow the line joining the two pitches. Switch SLIDE off and on to hear the difference.",
    "at": [
@@ -8010,6 +8295,13 @@
    "text": "Hear the line",
    "at": [
     "studios/acid-line:19 step(goal)"
+   ]
+  },
+  {
+   "id": "7f4c345e5b",
+   "text": "drive: an LFO's cube moves along X only (its SHAPE)",
+   "at": [
+    "libraries/cube:502 fail"
    ]
   },
   {
@@ -8233,6 +8525,13 @@
    "max": 16
   },
   {
+   "id": "82e9c7d633",
+   "text": "path: a list of places and times, as [\"low\", 1, \"high\", 2]",
+   "at": [
+    "libraries/cube-paths:47 fail"
+   ]
+  },
+  {
    "id": "83039c1542",
    "text": "Three against two",
    "at": [
@@ -8386,6 +8685,13 @@
    "text": "The clap marks the backbeat.",
    "at": [
     "tutorials/acid:48 map:done"
+   ]
+  },
+  {
+   "id": "854ba19aae",
+   "text": "A CUBE OF WAVES",
+   "at": [
+    "lessons/cube:6 lesson(title)"
    ]
   },
   {
@@ -8559,6 +8865,13 @@
    ]
   },
   {
+   "id": "88bed77fc3",
+   "text": "Backwards, two bars a place. A tune run backwards is a retrograde; one played slower is augmented.",
+   "at": [
+    "lessons/cube:49 say"
+   ]
+  },
+  {
    "id": "88d4ea70e4",
    "text": "This test oscillator sweeps above and below a central pitch. When does the sweep become a wobble?",
    "at": [
@@ -8617,6 +8930,13 @@
    ]
   },
   {
+   "id": "89debdfc02",
+   "text": "drive: a path (a list), by_lfo(n), chip_ticks(list) or none, not ",
+   "at": [
+    "libraries/cube:559 fail"
+   ]
+  },
+  {
    "id": "89e5aef336",
    "text": "Write sixteenths under Cm, Ab, Fm and G. Begin each bar on the root. Add at least two slides and two accents.",
    "at": [
@@ -8642,6 +8962,13 @@
    "text": "VCA",
    "at": [
     "libraries/east:164 @module"
+   ]
+  },
+  {
+   "id": "8a4e60471b",
+   "text": "Your turn",
+   "at": [
+    "lessons/cube:59 step(title)"
    ]
   },
   {
@@ -8766,6 +9093,13 @@
    ]
   },
   {
+   "id": "8bf82d115b",
+   "text": " ms at ",
+   "at": [
+    "libraries/cube-paths:150 fail"
+   ]
+  },
+  {
    "id": "8c25a32593",
    "text": "Let the colours drift behind a still drawing.",
    "at": [
@@ -8831,6 +9165,13 @@
    "text": "NIGHT WATCH",
    "at": [
     "pictures/title-card:5 vid.title text="
+   ]
+  },
+  {
+   "id": "8d5a94bf8a",
+   "text": "cube: a side is a whole number, 1 or more, not ",
+   "at": [
+    "libraries/cube:88 fail"
    ]
   },
   {
@@ -8958,6 +9299,13 @@
    "max": 80
   },
   {
+   "id": "8ec827a54b",
+   "text": "path: a time at both ends; one is the way back to the first place",
+   "at": [
+    "libraries/cube-paths:343 fail"
+   ]
+  },
+  {
    "id": "8ed29ccb03",
    "text": "THE TRACK TIMES A SINE, FOR BELLS AND ROBOTS",
    "at": [
@@ -9046,6 +9394,13 @@
    "max": 30
   },
   {
+   "id": "902e5f9c18",
+   "text": "The sound walks the four corners, a bar to each, and comes round. Count the bars and say each place's name as it arrives.",
+   "at": [
+    "lessons/cube:41 say"
+   ]
+  },
+  {
    "id": "905bd45c00",
    "text": "Follow the top note. Can you hear the lower parts change beneath it?",
    "at": [
@@ -9107,6 +9462,13 @@
     "loss/room:2 @title"
    ],
    "max": 16
+  },
+  {
+   "id": "9100cf1ab6",
+   "text": "cube: the corners are a function's name, a map of places or a list of frames",
+   "at": [
+    "libraries/cube:116 fail"
+   ]
   },
   {
    "id": "9107801eda",
@@ -9180,6 +9542,13 @@
    "text": "Opposite directions",
    "at": [
     "lessons/voices:29 step(title)"
+   ]
+  },
+  {
+   "id": "920d83a4e8",
+   "text": "Now the chip sets X a sixteenth at a time: it jumps between hum and buzz on five hits spread over the bar.",
+   "at": [
+    "lessons/cube:56 say"
    ]
   },
   {
@@ -9317,6 +9686,13 @@
    ]
   },
   {
+   "id": "93b1addcec",
+   "text": "euclid_walk: a list of places to go round",
+   "at": [
+    "libraries/cube-paths:232 fail"
+   ]
+  },
+  {
    "id": "93cbbae95a",
    "text": "Give ",
    "at": [
@@ -9376,6 +9752,13 @@
    ]
   },
   {
+   "id": "94258b1788",
+   "text": ": each axis 0 to 127, not ",
+   "at": [
+    "libraries/cube:211 fail"
+   ]
+  },
+  {
    "id": "942ba00979",
    "text": "Let the string follow your track or tune it to a fixed pitch.",
    "at": [
@@ -9419,6 +9802,13 @@
     "effects/zdf-ladder:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "952d66caa7",
+   "text": " point is a place, 0 to ",
+   "at": [
+    "libraries/cube-paths:378 fail"
+   ]
   },
   {
    "id": "952f375412",
@@ -9613,6 +10003,13 @@
    "text": "FOUR GRAINS AT ONCE FROM THE TRACK'S LAST SECONDS: THEIR SIZE, THEIR PITCH, HOW FAR BACK, AND HOW SCATTERED",
    "at": [
     "studios/tool-grain-cloud:144 design.dsp about="
+   ]
+  },
+  {
+   "id": "980cfdf4f2",
+   "text": "Hear a corner",
+   "at": [
+    "lessons/cube:26 step(title)"
    ]
   },
   {
@@ -10139,6 +10536,13 @@
    ]
   },
   {
+   "id": "a0f4e014b2",
+   "text": "play_on: LFO 1 to LFO 4",
+   "at": [
+    "libraries/cube:175 fail"
+   ]
+  },
+  {
    "id": "a11313d371",
    "text": "Twice as fast",
    "at": [
@@ -10210,6 +10614,13 @@
     "wipes/24-wave:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "a26fe7bc83",
+   "text": "Make a cube of waves from a function, name places in it and send the sound along a path.",
+   "at": [
+    "lessons/cube:1 @study"
+   ]
   },
   {
    "id": "a29213b716",
@@ -10443,6 +10854,13 @@
    ]
   },
   {
+   "id": "a5d527d00c",
+   "text": "an LFO's cube has no wrap, rule or origin: those are an operator's",
+   "at": [
+    "libraries/cube:427 fail"
+   ]
+  },
+  {
    "id": "a5d5b46a77",
    "text": "Slide",
    "at": [
@@ -10545,6 +10963,13 @@
     "voices/organ:15 design.control tip="
    ],
    "max": 140
+  },
+  {
+   "id": "a7b89a6373",
+   "text": ": a time is bars (a number), \"3 beats\", \"500 ms\" or a division as \"1/8 T\", not ",
+   "at": [
+    "libraries/cube-paths:124 fail"
+   ]
   },
   {
    "id": "a7b93d2128",
@@ -10697,6 +11122,13 @@
     "pictures/kaleidoscope:3 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "aa95289d4b",
+   "text": ": nothing given for it",
+   "at": [
+    "libraries/cube:121 fail"
+   ]
   },
   {
    "id": "aaaa154c01",
@@ -10865,6 +11297,13 @@
    ]
   },
   {
+   "id": "ad7d5141c1",
+   "text": " gave ",
+   "at": [
+    "libraries/cube-frames:116 fail"
+   ]
+  },
+  {
    "id": "ada6fd3be7",
    "text": "Tonight",
    "at": [
@@ -10906,6 +11345,13 @@
    "text": "Shape a sound with the resonances of a singing voice. Move sweeps across the vowels once a bar.",
    "at": [
     "effects/formant:6 about"
+   ]
+  },
+  {
+   "id": "ae50c6f2ce",
+   "text": "point: play the cube first: play_on(c, \"A\")",
+   "at": [
+    "libraries/cube:348 fail"
    ]
   },
   {
@@ -11687,6 +12133,13 @@
    ]
   },
   {
+   "id": "b957469431",
+   "text": ". Mark it first",
+   "at": [
+    "libraries/cube:224 fail"
+   ]
+  },
+  {
    "id": "b960e2f6e5",
    "text": "Name the interval",
    "at": [
@@ -11938,6 +12391,13 @@
    "max": 12
   },
   {
+   "id": "bd3e877d65",
+   "text": "harmonics: a list of 1 to 64 levels, the fundamental first",
+   "at": [
+    "libraries/cube-frames:95 fail"
+   ]
+  },
+  {
    "id": "bd65de95e6",
    "text": "DIODE FILTER",
    "at": [
@@ -11967,6 +12427,13 @@
    ]
   },
   {
+   "id": "be8d5bfde5",
+   "text": ": a frame, a wave's name (\"saw\") or a function's name, not ",
+   "at": [
+    "libraries/cube-frames:186 fail"
+   ]
+  },
+  {
    "id": "be9b13af82",
    "text": " song by the studio's band. Listen to what the drums, the bass, the keys and the lead each do.",
    "at": [
@@ -11978,6 +12445,13 @@
    "text": "NOTES TURNED INTO ROLLS WHERE THE DICE FALL UNDER CHANCE: COUNT HITS IN A STEP, RISING TO THE LAST",
    "at": [
     "mangles/roll:5 about"
+   ]
+  },
+  {
+   "id": "beb290e31c",
+   "text": "The same walk, mirrored top to bottom: where it rose it falls. Musicians call a mirrored tune an inversion.",
+   "at": [
+    "lessons/cube:45 say"
    ]
   },
   {
@@ -12001,6 +12475,14 @@
     "clip-mangles/10-skip:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "bf1628edc4",
+   "text": ": a leg of ",
+   "at": [
+    "libraries/cube-paths:137 fail",
+    "libraries/cube-paths:150 fail"
+   ]
   },
   {
    "id": "bf2f89ceef",
@@ -12202,6 +12684,13 @@
    "text": "Tap your foot on one and three. Clap on two and four. The snare plays those claps, the backbeat.",
    "at": [
     "courses/drums:51 card(text)"
+   ]
+  },
+  {
+   "id": "c1e9f26f23",
+   "text": "cube: the sides are a list of one to three numbers, as [4, 4, 2]",
+   "at": [
+    "libraries/cube:83 fail"
    ]
   },
   {
@@ -12445,6 +12934,13 @@
    ]
   },
   {
+   "id": "c646699001",
+   "text": "Listen to the plain hum. Every other corner is a step away from it.",
+   "at": [
+    "lessons/cube:24 say"
+   ]
+  },
+  {
    "id": "c650fbd9c9",
    "text": "Choose FINISH, then SAVE AS. Give your piece a name you will recognise in Files.",
    "at": [
@@ -12456,6 +12952,13 @@
    "text": "BASS LINES",
    "at": [
     "courses/bass:9 course(title)"
+   ]
+  },
+  {
+   "id": "c68123b747",
+   "text": "play_on: choose a POLY or MONO track, one with a sound of its own",
+   "at": [
+    "libraries/cube:161 fail"
    ]
   },
   {
@@ -12772,6 +13275,13 @@
    ]
   },
   {
+   "id": "cc44d2de50",
+   "text": "drive: none stops a whole cube's path; take a route off on MOD",
+   "at": [
+    "libraries/cube:514 fail"
+   ]
+  },
+  {
    "id": "cc548509ff",
    "text": "Fast wobble",
    "at": [
@@ -13009,6 +13519,13 @@
    "max": 180
   },
   {
+   "id": "cf61a00f39",
+   "text": "path: no places in it",
+   "at": [
+    "libraries/cube-paths:63 fail"
+   ]
+  },
+  {
    "id": "cf93f5ab91",
    "text": "FOUR ON THE FLOOR",
    "at": [
@@ -13121,6 +13638,13 @@
     "loss/machines:37 map:hint"
    ],
    "max": 104
+  },
+  {
+   "id": "d1c57a76ec",
+   "text": "cube: 4 frames a side at most (a row may have 64)",
+   "at": [
+    "libraries/cube:99 fail"
+   ]
   },
   {
    "id": "d1c66bae7c",
@@ -13244,6 +13768,13 @@
    "text": "Turn MOD RATIO away from 2. Whole numbers ring in tune; in between, it clangs like a gong.",
    "at": [
     "studios/west-coast:30 step(ask)"
+   ]
+  },
+  {
+   "id": "d32412f940",
+   "text": "drive: the sound has four paths, its most",
+   "at": [
+    "libraries/cube:581 fail"
    ]
   },
   {
@@ -13396,6 +13927,13 @@
    "max": 40
   },
   {
+   "id": "d4aaef200f",
+   "text": "curve: ",
+   "at": [
+    "libraries/cube-frames:116 fail"
+   ]
+  },
+  {
    "id": "d4acdcc300",
    "text": "amount (harmonics a unit), and a third at full depth. REGEN past 1 and it sings on its own.",
    "at": [
@@ -13414,6 +13952,13 @@
    "text": "Click SOLO below the layers. The moving background disappears so you can see the drawing clearly.",
    "at": [
     "tutorials/mirror:50 watch(text)"
+   ]
+  },
+  {
+   "id": "d4e157e22d",
+   "text": "Name places",
+   "at": [
+    "lessons/cube:31 step(title)"
    ]
   },
   {
@@ -13444,6 +13989,14 @@
    "text": "Use a whole number from 0 to 100.",
    "at": [
     "libraries/effects:21 fail"
+   ]
+  },
+  {
+   "id": "d54bd9e1be",
+   "text": " places; a path holds 16",
+   "at": [
+    "libraries/cube-paths:66 fail",
+    "libraries/cube-paths:369 fail"
    ]
   },
   {
@@ -13537,12 +14090,26 @@
    ]
   },
   {
+   "id": "d6c00b3357",
+   "text": ": a place is [x, y, z], each 0 to 127",
+   "at": [
+    "libraries/cube-paths:9 fail"
+   ]
+  },
+  {
    "id": "d6d04cfa17",
    "text": "Slit",
    "at": [
     "loss/film:8 map:label"
    ],
    "max": 12
+  },
+  {
+   "id": "d73cb88057",
+   "text": "rule: \"mix\" or \"step\", not ",
+   "at": [
+    "libraries/cube:394 fail"
+   ]
   },
   {
    "id": "d77ea13296",
@@ -13823,6 +14390,13 @@
    ]
   },
   {
+   "id": "dac0069fbe",
+   "text": ": a time is 0 or more",
+   "at": [
+    "libraries/cube-paths:102 fail"
+   ]
+  },
+  {
    "id": "daced2cdef",
    "text": "Waves sets the number of crests. Depth sets how far they reach. Way 0 to 3 travels right, left, down or up.",
    "at": [
@@ -14038,6 +14612,13 @@
    "text": "Save a disk picture.",
    "at": [
     "tutorials/rock:149 map:touch"
+   ]
+  },
+  {
+   "id": "dd7ee3221e",
+   "text": ": wants a cube, made by cube()",
+   "at": [
+    "libraries/cube:197 fail"
    ]
   },
   {
@@ -14303,6 +14884,13 @@
    ]
   },
   {
+   "id": "e17af7556d",
+   "text": "play_on: an operator, \"A\" to \"D\", or an LFO, \"LFO 1\" to \"LFO 4\"",
+   "at": [
+    "libraries/cube:184 fail"
+   ]
+  },
+  {
    "id": "e181c91afb",
    "text": "Four groups of three meet the next section on ONE.",
    "at": [
@@ -14323,6 +14911,16 @@
    "text": "THE CLAVE",
    "at": [
     "courses/drums:133 phase(title)"
+   ]
+  },
+  {
+   "id": "e217aaaa93",
+   "text": "corner ",
+   "at": [
+    "libraries/cube:59 fail",
+    "libraries/cube:121 fail",
+    "libraries/cube:124 fail",
+    "libraries/cube:127 fail"
    ]
   },
   {
@@ -14630,6 +15228,13 @@
    ]
   },
   {
+   "id": "e6a972c598",
+   "text": " is no place, time or setting",
+   "at": [
+    "libraries/cube-paths:59 fail"
+   ]
+  },
+  {
    "id": "e70a24d476",
    "text": "Set TEMPO on the top bar to 132.",
    "at": [
@@ -14767,6 +15372,14 @@
    ]
   },
   {
+   "id": "ea0b3bbacf",
+   "text": "A cube of waves",
+   "at": [
+    "lessons/cube:3 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "ea1f2b3586",
    "text": "Try BACK and compare the tail of the same E.",
    "at": [
@@ -14868,6 +15481,13 @@
    "text": "Listen for a slide between pitches and a brighter sound on accents.",
    "at": [
     "courses/bass:150 card(text)"
+   ]
+  },
+  {
+   "id": "eb170318a7",
+   "text": "drive: the chip's registers move oscillators, not an LFO",
+   "at": [
+    "libraries/cube:542 fail"
    ]
   },
   {
@@ -15160,6 +15780,13 @@
    ]
   },
   {
+   "id": "efc5937055",
+   "text": " ms; a minute at most",
+   "at": [
+    "libraries/cube-paths:137 fail"
+   ]
+  },
+  {
    "id": "efc74dfd90",
    "text": "Two notes. An octave, a fifth, or a third?",
    "at": [
@@ -15201,6 +15828,13 @@
    "text": "The bass starts on A. Hear G7 lead to A minor seventh instead of C major.",
    "at": [
     "lessons/home:29 say"
+   ]
+  },
+  {
+   "id": "f11020a9d2",
+   "text": "The chip's register",
+   "at": [
+    "lessons/cube:51 step(title)"
    ]
   },
   {
@@ -15448,6 +16082,13 @@
    "max": 40
   },
   {
+   "id": "f4fe544a9a",
+   "text": "Sixteen waves, worked out by one function, sit at the corners of a square. Operator A reads the one at 0, 0: a sine.",
+   "at": [
+    "lessons/cube:23 say"
+   ]
+  },
+  {
    "id": "f50389320a",
    "text": "The ratio between the two sines decides which overtones appear. Whole numbers are harmonic; the rest are bells.",
    "at": [
@@ -15466,6 +16107,13 @@
    "text": "Choose CHIP to find FEEDBACK in the two write lines.",
    "at": [
     "lessons/echo:27 say"
+   ]
+  },
+  {
+   "id": "f55de44265",
+   "text": " is not a place on it",
+   "at": [
+    "libraries/cube-paths:384 fail"
    ]
   },
   {

@@ -14,6 +14,8 @@
 //   while n < 10 ... end                 a loop while it holds; break and continue in any loop
 //   if n > 2 ... else ... end            a choice
 //   def f(a, b) ... return a + b end     a function; called as f(1, 2), alone on a line or in an expression
+//   let g = f                            a function's name alone is the function, as a value (the string "f")
+//   call(g, 1, 2)                        a function called by its name: f(1, 2) (one that runs no command)
 //   use "euclid"                         a library's functions, from the host (ui/spl/libraries/euclid.spl)
 //   say "BARS " + n                      a line to the output
 //   fail "WHY"                           stop here, with why
@@ -182,7 +184,8 @@
     // format("Turn {knob} up", {knob: "CUTOFF"}): a sentence with its values in place, which translates as one sentence
     format: (l, s, m) => { if (typeof s !== 'string' || !isMap(m)) throw spErr(l, 'FORMAT WANTS A STRING AND A MAP'); return s.replace(/\{([A-Za-z][A-Za-z0-9]*)\}/g, (a, k) => Object.prototype.hasOwnProperty.call(m, k) ? (typeof m[k] === 'string' ? m[k] : show(m[k])) : a); },
   };
-  const FUNCS = new Set(Object.keys(NUMS).concat(Object.keys(MORE)));
+  // (call(f, ...): a function given by its name, so a library can take a script's function: docs/CUBE.md's corners)
+  const FUNCS = new Set(Object.keys(NUMS).concat(Object.keys(MORE), ['call']));
   /** @param {number} l @param {any[]} x */
   const cap = (l, x) => { if (x.length > MAX_LEN) throw spErr(l, 'A LIST OF ' + MAX_LEN + ' AT MOST'); return x; };
   /** a value as words: what SAY prints @param {any} x @returns {string} */
@@ -252,6 +255,7 @@
         if (is('(')) { // a function: one of FUNCS, or the script's own
           ++p; const args = []; if (!is(')')) { args.push(bin(0)); while (is(',')) { ++p; args.push(bin(0)); } } want(')');
           if (t.v.includes('.') || KEYWORDS.has(t.v)) throw spErr(t?.line || line, 'NO FUNCTION ' + t.v.toUpperCase());
+          if (t.v === 'call') { if (!args.length) throw spErr(t?.line || line, 'CALL WANTS A FUNCTION: call(f, ...)'); return postfix({ k: 'dcall', f: args[0], args: args.slice(1) }); }
           if (FUNCS.has(t.v)) return postfix({ k: 'fn', f: t.v, args });
           return postfix({ k: 'call', f: t.v, args });
         }
@@ -435,6 +439,7 @@
         case 'get': add(ex(e.a)); segs(e.path); e.ty = 'dyn'; break;
         case 'fn': for (const x of e.args) add(ex(x)); e.ty = NUM_FNS.has(e.f) ? 'num' : STR_FNS.has(e.f) ? 'str' : 'dyn'; break;
         case 'call': for (const x of e.args) add(ex(x)); add(new Set([e.f])); e.ty = 'dyn'; break;
+        case 'dcall': add(ex(e.f)); for (const x of e.args) add(ex(x)); add(new Set(['*'])); e.ty = 'dyn'; break; // ('*': it may call any)
         case 'bin': {
           add(ex(e.a)); add(ex(e.b)); const o = e.o;
           e.ty = o === 'and' || o === 'or' || o === '==' || o === '!=' || o === '<' || o === '<=' || o === '>' || o === '>=' ? 'bool'
@@ -511,7 +516,16 @@
   const H = {
     U, part, copy, show, cap, NUMS, MORE, err: spErr,
     fail: (/** @type {number} */ line, /** @type {string} */ message) => Object.assign(spErr(line, message), { explicit: true }),
-    nn: (/** @type {number} */ L, /** @type {string} */ n) => { throw spErr(L, 'NO NAME ' + n.toUpperCase()); },
+    // (a name that is no variable but a function's: the function, as its name, for call())
+    nn: (/** @type {any} */ R, /** @type {number} */ L, /** @type {string} */ n) => { if (R.defs[n]) return n; throw spErr(L, 'NO NAME ' + n.toUpperCase()); },
+    // call(f, ...): the function named f (a script's or a library's), checked as a call by name is; one that may wait
+    // on a command is refused, as a call made by name at run time cannot be awaited where it was not foreseen
+    dc: (/** @type {any} */ R, /** @type {number} */ L, /** @type {any} */ f, /** @type {any[]} */ a) => {
+      if (typeof f !== 'string' || R.N[f] === undefined) throw spErr(L, 'CALL WANTS A FUNCTION\'S NAME, NOT ' + show(f).slice(0, 40).toUpperCase());
+      if (R.N[f] !== a.length) H.bad(R, L, f, a.length);
+      if (R.W[f]) throw spErr(L, 'CALL RUNS NO FUNCTION THAT RUNS A COMMAND: ' + f.toUpperCase());
+      return R.F[f](R, L, ...a);
+    },
     too: (/** @type {any} */ R, /** @type {number} */ L) => spErr(L, 'MORE THAN ' + R.m + ' STEPS'),
     neg: (/** @type {number} */ L, /** @type {any} */ a) => { if (typeof a !== 'number') throw spErr(L, 'MINUS WANTS A NUMBER'); return -a; },
     eq: (/** @type {any} */ a, /** @type {any} */ b) => a === b || (a == null && b == null),
@@ -599,7 +613,7 @@
       L=e.line || L;
       switch (e.k) {
         case 'lit': return lit(e.v);
-        case 'var': { const x = V(e.n); return '(' + x + ' === U ? nn(' + L + ', ' + Q(e.n) + ') : ' + x + ')'; }
+        case 'var': { const x = V(e.n); return '(' + x + ' === U ? nn(R, ' + L + ', ' + Q(e.n) + ') : ' + x + ')'; }
         case 'neg': return e.a.ty === 'num' ? '(-' + ex(e.a, L) + ')' : 'neg(' + L + ', ' + ex(e.a, L) + ')';
         case 'not': return '(!' + ex(e.a, L) + ')';
         case 'list': return 'cap(' + L + ', [' + e.items.map((/** @type {any} */ x) => ex(x, L)).join(', ') + '])';
@@ -626,6 +640,7 @@
           const f = Q(e.f), a = e.args.map((/** @type {any} */ x) => ex(x, L));
           return '(R.N[' + f + '] === ' + a.length + ' || bad(R, ' + L + ', ' + f + ', ' + a.length + '), ' + (o.waits(e.f) ? 'await ' : '') + 'R.F[' + f + '](' + ['R', String(L)].concat(a).join(', ') + '))';
         }
+        case 'dcall': return 'dc(R, ' + L + ', ' + ex(e.f, L) + ', [' + e.args.map((/** @type {any} */ x) => ex(x, L)).join(', ') + '])';
         case 'bin': {
           const a = ex(e.a, L), b = ex(e.b, L), op = e.o, nums = e.a.ty === 'num' && e.b.ty === 'num';
           if (op === 'and') return '(!!' + a + ' && !!' + b + ')';
@@ -689,7 +704,7 @@
       + (temps.length ? '\nlet ' + temps.join(', ') + ';' : '');
     if (o.top) inner = 'try {\n' + inner + '\n} finally {\n' + locals.map(n => 'if (v_' + n + ' === U) M.delete(' + Q(n) + '); else M.set(' + Q(n) + ', v_' + n + ');').join('\n') + '\n}';
     else inner = 'if (++R.d > ' + MAX_DEPTH + ') throw deep(L);\ntry {\n' + inner + '\nreturn null;\n}' + (o.lib ? ' catch (x) { throw wrap(R, x, ' + Q(o.lib) + ', L); }' : '') + ' finally { --R.d; }';
-    const head = '"use strict";\nconst { U, part, copy, show, cap, NUMS, MORE, err, nn, too, neg, eq, add, sub, mul, div, mod, lt, le, gt, ge, n1, n2, nN, lenRead, read, say, rep, items, at, place, bad, deep, wrap, cmd0, cmd1 } = H;\n';
+    const head = '"use strict";\nconst { U, part, copy, show, cap, NUMS, MORE, err, nn, dc, too, neg, eq, add, sub, mul, div, mod, lt, le, gt, ge, n1, n2, nN, lenRead, read, say, rep, items, at, place, bad, deep, wrap, cmd0, cmd1 } = H;\n';
     // (a def: a function made by a function, the helpers held in its closure, as it is called many times; the top, run
     // once, the function itself)
     if (o.top) return { K, params: ['H', 'K', 'R', 'M'], src: head + decl + '\n' + inner };
@@ -723,7 +738,7 @@
       const all = (F, f) => !w ? (/** @type {any} */ v) => f(F.map(x => x(v))) : mark(async (/** @type {any} */ v) => { const a = []; for (const x of F) a.push(x.w ? await x(v) : x(v)); return f(a); });
       switch (e.k) {
         case 'lit': { const val = e.v; return () => val; }
-        case 'var': { const n = e.n; return (/** @type {Map<string, any>} */ v) => { const x = v.get(n); if (x === undefined && !v.has(n)) throw spErr(L, 'NO NAME ' + n.toUpperCase()); return x; }; }
+        case 'var': { const n = e.n; return (/** @type {Map<string, any>} */ v) => { const x = v.get(n); if (x === undefined && !v.has(n)) return H.nn(R, L, n); return x; }; }
         case 'neg': return all([cx(e.a, L)], a => H.neg(L, a[0]));
         case 'not': return all([cx(e.a, L)], a => !a[0]);
         case 'list': return all(e.items.map((/** @type {any} */ x) => cx(x, L)), a => cap(L, a));
@@ -751,6 +766,7 @@
           if (!w) return (/** @type {any} */ v) => { chk(); return R.F[f](R, L, ...F.map((/** @type {any} */ x) => x(v))); };
           return mark(async (/** @type {any} */ v) => { chk(); const a = []; for (const x of F) a.push(x.w ? await x(v) : x(v)); return wt ? await R.F[f](R, L, ...a) : R.F[f](R, L, ...a); });
         }
+        case 'dcall': return all([cx(e.f, L)].concat(e.args.map((/** @type {any} */ x) => cx(x, L))), a => H.dc(R, L, a[0], a.slice(1)));
         case 'bin': {
           const A = cx(e.a, L), B = cx(e.b, L), o = e.o;
           if (o === 'and') return w ? mark(async (/** @type {any} */ v) => !!(A.w ? await A(v) : A(v)) && !!(B.w ? await B(v) : B(v))) : (/** @type {any} */ v) => !!A(v) && !!B(v);
@@ -853,7 +869,8 @@
     // or call one that may (worked out over those until nothing changes)
     const prog = pr.prog || [];
     /** @type {string[]} */ const reach = []; /** @type {Record<string, boolean>} */ const seen = Object.create(null);
-    /** @param {string[] | null} cs */ const visit = cs => { if (cs) for (const g of cs) if (!seen[g] && defs[g]) { seen[g] = true; reach.push(g); } };
+    // (call(f, ...) may call any: then every def is in reach)
+    /** @param {string[] | null} cs */ const visit = cs => { if (cs) for (const g of cs) if (g === '*') { for (const h of Object.keys(defs)) if (!seen[h]) { seen[h] = true; reach.push(h); } } else if (!seen[g] && defs[g]) { seen[g] = true; reach.push(g); } };
     for (const s of prog) visit(s.cs);
     for (let i = 0; i < reach.length; ++i) visit(defs[reach[i]].cs);
     /** @type {Record<string, boolean>} */ const waits = Object.create(null);
@@ -864,7 +881,7 @@
     const wf = (/** @type {string} */ f) => !!waits[f];
     // the run: its steps (R.s, to R.m: a program's bound, or a typed line's), commands, depth, output, and the table of
     // its functions by name (each made on its first call; a name not there is no function)
-    /** @type {any} */ const R = { l: 0, s: 0, m: host.steps || (sess ? MAX_STEPS_LIVE : MAX_STEPS), c: 0, d: 0, out, h: host, defs, F: Object.create(null), N: Object.create(null) };
+    /** @type {any} */ const R = { l: 0, s: 0, m: host.steps || (sess ? MAX_STEPS_LIVE : MAX_STEPS), c: 0, d: 0, out, h: host, defs, F: Object.create(null), N: Object.create(null), W: waits };
     // Both execution paths keep preview source locations outside SPL values.
     const origins=sess?.origins;
     R.mapAt=(/** @type {number} */ line, /** @type {object} */ value)=>{

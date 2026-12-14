@@ -1,0 +1,60 @@
+# @study 130 Make a cube of waves from a function, name places in it and send the sound along a path.
+# @icon cube16
+# @title A cube of waves
+use "lesson"
+use "cube"
+lesson("A CUBE OF WAVES")
+
+# each corner of the cube: from a sine (x 0) to a saw (x 1), folded more as y goes up
+def corner(x, y, z)
+  return fold(blend("sine", "saw", x), y * 3)
+end
+
+step("A cube from a function")
+song.init
+song.name value="CUBE"
+song.bpm value=96
+track.select t=2
+track.rename t=2 value="CUBE"
+sound.init
+let c = cube_as("LESSON", "wave", [4, 4, 1], corner)
+play_on(c, "A")
+note.add notes=[{s: 0, n: 48, l: 16, v: 96}]
+say "Sixteen waves, worked out by one function, sit at the corners of a square. Operator A reads the one at 0, 0: a sine."
+say "Listen to the plain hum. Every other corner is a step away from it."
+
+step("Hear a corner")
+op.value k=0 key="pos" value=127
+op.value k=0 key="posY" value=127
+say "The far corner: a saw folded three times over. Is it brighter, or only rougher?"
+
+step("Name places")
+mark(c, "hum", [0, 0, 0])
+mark(c, "buzz", [127, 0, 0])
+mark(c, "grit", [127, 127, 0])
+mark(c, "glass", [0, 127, 0])
+say "Four places with names: hum, buzz, grit and glass. The sound stands nearest " + near(c) + "."
+
+step("Draw a path")
+let walk = path(["hum", 1, "buzz", 1, "grit", 1, "glass", 1, {loop: "hum"}])
+drive(c, walk)
+say "The sound walks the four corners, a bar to each, and comes round. Count the bars and say each place's name as it arrives."
+
+step("Mirror it")
+drive(c, mirror_path(walk, "y"))
+say "The same walk, mirrored top to bottom: where it rose it falls. Musicians call a mirrored tune an inversion."
+
+step("Backwards and slower")
+drive(c, stretch_path(reverse(walk), 2))
+say "Backwards, two bars a place. A tune run backwards is a retrograde; one played slower is augmented."
+
+step("The chip's register")
+drive(c, none)
+drive(axis(c, "x"), chip_ticks(euclid_walk([0, 127], 16, 5, 0)))
+chip.value key="rate" value=4
+chip.value key="sync" value=1
+say "Now the chip sets X a sixteenth at a time: it jumps between hum and buzz on five hits spread over the bar."
+say "Clap the jumps. Can you hear the rhythm in the colour alone?"
+
+step("Your turn")
+say "Change corner(): try noise_wave(z, 1) in a cube [4, 4, 2], or harmonics([1, 0, 0.5]). Run the lesson again to hear it."

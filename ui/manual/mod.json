@@ -55,6 +55,12 @@
       "where": "no panel yet: a script (SPL) or the console",
       "text": "A path moves a point through a cube by itself, from place to place, each reached in its time, along a straight or smooth leg. With a loop point it goes round; with a release point a held note waits there. A sound has up to four; each is three sources, PATH n X, Y and Z. A cube oscillator's PATH setting takes all three to its point at once. Set them from a script or the console for now.",
       "cmds": ["path.add", "path.remove", "path.place", "path.addPlace", "path.delPlace", "path.point", "path.set"]
+    },
+    {
+      "name": "A ROUTE FROM A SCRIPT",
+      "where": "no control: a script (SPL) or the console",
+      "text": "mod.wire joins a source to a destination by an amount in one step: src=\"LFO 1\" dst=\"CUTOFF\" amt=60. If a route already joins the two, its amount changes; else the first free route is used. The cube library's drive() wires LFOs and paths to a cube's point this way.",
+      "cmds": ["mod.wire"]
     }
   ],
   "howto": [

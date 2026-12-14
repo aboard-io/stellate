@@ -847,3 +847,32 @@ Not done: AUTOMORPH is not a path inside. It runs from the note on its own clock
 frames of its own set as well as points, and has BACK AND FORTH, which a path does not; folding it in means a path
 per operator or a loss of those, so it stays as it is until the screen shows paths and AUTOMORPH as one. RANK and
 CHANCE, the per-part clock and the harmony cube are later steps.
+
+## What is built for part two: step 0, the cube library in SPL (2026-12-14)
+
+`use "cube"` (ui/spl/libraries/cube.spl, with cube-frames.spl and cube-paths.spl, each under the editor's 20000
+characters). It needed one addition to the language: **`call(f, ...)`**, a function given by its name, and a def's
+name alone as a value (the string of its name), so a library can take a script's function. A function that runs a
+command cannot be called this way (it could not be awaited where it was not foreseen); a corner function never needs to.
+
+| Word | Does | Through |
+|---|---|---|
+| `cube(kind, dims, corners)`, `cube_as(name, ...)` | "wave" or "lfo"; up to 4 a side (a row up to 64); corners from a function of (x, y, z) 0..1, a map `{"i j k": frame}` or a list; the set scaled by one number if a frame passes 1 | `table.put` (new: a whole set, written over by name) |
+| `sine`, `saw`, `triangle`, `square`, `pulse_wave(w)`, `noise_wave(amount, dice)`, `blend`, `fold`, `harmonics`, `curve(fn or "0 .5 1")`, `layer`, `gain` | frames of 256 points | |
+| `play_on(c, "A")`, `play_on(c, "LFO 2")` | an operator plays it, or an LFO reads its shape from it | `op.shape`; `lfo.shape`, `lfo.table` |
+| `mark`, `nearest(c, place)`, `near(c)`, `point(c)`, `read(c, place)` | names; the wave a place gives, read as the engine would (wrap, rule, origin) | |
+| `path(list)` | places (names or [x, y, z]) and the times between (bars, "3 beats", "500 ms", "1/8 T"; a division stays synced); a map sets loop, release, smooth | `path.set` |
+| `slide_path`, `mirror_path`, `stretch_path`, SPL's own `reverse`, `+` | transposition, inversion (across the middle), augmentation, retrograde, a sequence | |
+| `drive(c or axis(c, "y"), mover)` | a path (all three axes by the operator's PATH, one by a route), `by_lfo(n)`, `chip_ticks(list)` (X chip.cube, Y chip.cubeY, Z chip.cubeZ), `none` | `op.value drive`, `mod.wire` (new: a route in one step), `chip.set` |
+| `wrap(c, "xz")`, `rule(c, "step")`, `origin_at(c, place)` | the operator's settings | `op.value` |
+| `euclid_walk(places, steps, hits, rot)`, `steps_path(list, "1/16")` | Euclid's recipe as a list of places, a step each; a path that jumps on the hits (two places a change, so eight) | euclid.spl |
+
+Names that would have met other libraries' are changed: `pulse_wave`, `noise_wave`, `slide_path`, `stretch_path`,
+`origin_at` (music, racks, songs and genre-room own `pulse`, `noise`, `slide`, `stretch`, `origin`, and a script may use
+both). Paths are plain lists, so `reverse` is SPL's. No CHANCE read for patterns (case 1 above). The same script gives
+the same song; RUN (and a console line) is one undo step; a corner that gives a bad frame is named. A lesson
+(`lesson cube`, eight steps) and three examples (ui/spl/examples/cube-*.spl). Tests: tests/ui/spl-cube.js, and
+call() in tests/spl.test.mjs.
+
+Not done: `orbit`, `walk`, `cascade` and the other kinds (harmony, rhythm, setting, form) wait for their engine steps;
+marks live in the script, not the song; a path's places are clamped to the cube (a wrapped axis goes round).

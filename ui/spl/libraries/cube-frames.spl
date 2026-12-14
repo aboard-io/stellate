@@ -1,0 +1,203 @@
+# CUBE FRAMES: one cycle of a wave, 256 points from -1 to 1, made and mixed: the corners of a cube (use "cube", which
+# uses this). A library: functions only (use "cube-frames").
+
+# ---------------------------------------------------------------- frames: a cycle of 256 points, -1 to 1
+def sine()
+  let out = []
+  for i in range(256)
+    push(out, sin(i * 6.283185307179586 / 256))
+  end
+  return out
+end
+
+def saw()
+  let out = []
+  for i in range(256)
+    push(out, 1 - i / 128)
+  end
+  return out
+end
+
+def triangle()
+  let out = []
+  for i in range(256)
+    if i < 64
+      push(out, i / 64)
+    else
+      if i < 192
+        push(out, 2 - i / 64)
+      else
+        push(out, i / 64 - 4)
+      end
+    end
+  end
+  return out
+end
+
+def square()
+  return pulse_wave(0.5)
+end
+
+# a pulse: high for WIDTH of the cycle (0 to 1), low for the rest
+def pulse_wave(width)
+  let w = clamp(width, 0.01, 0.99) * 256
+  let out = []
+  for i in range(256)
+    if i < w
+      push(out, 1)
+    else
+      push(out, -1)
+    end
+  end
+  return out
+end
+
+# noise as loud as AMOUNT (0 to 1), the same for the same DICE (a whole number) every time
+def noise_wave(amount, dice)
+  let s = abs(floor(dice)) % 2147483646 + 1
+  let out = []
+  for i in range(256)
+    s = (s * 16807) % 2147483647
+    push(out, (s / 2147483647 * 2 - 1) * amount)
+  end
+  return out
+end
+
+# T of the way from frame A to frame B (0 is A, 1 is B)
+def blend(a, b, t)
+  let fa = cube_frame(a, "blend")
+  let fb = cube_frame(b, "blend")
+  let out = []
+  for i in range(256)
+    push(out, fa[i] + (fb[i] - fa[i]) * t)
+  end
+  return out
+end
+
+# the frame W turned up by 1 + AMOUNT and folded back each time it passes 1 or -1, as a wavefolder does
+def fold(w, amount)
+  let f = cube_frame(w, "fold")
+  let g = 1 + max(0, amount)
+  let out = []
+  for i in range(256)
+    let v = (f[i] * g + 1) % 4
+    if v > 2
+      v = 4 - v
+    end
+    push(out, v - 1)
+  end
+  return out
+end
+
+# a frame from the levels of its harmonics: LEVELS[0] the fundamental, LEVELS[1] the second, and so on (up to 64)
+def harmonics(levels)
+  if type(levels) != "list" or len(levels) == 0 or len(levels) > 64
+    fail "harmonics: a list of 1 to 64 levels, the fundamental first"
+  end
+  let out = list(256, 0)
+  for a in levels as h
+    if a != 0
+      for i in range(256)
+        out[i] = out[i] + a * sin((h + 1) * i * 6.283185307179586 / 256)
+      end
+    end
+  end
+  return cube_scaled(out)
+end
+
+# a frame (a kernel's curve) from breakpoints "0 .2 .8 1", spread evenly and joined by straight lines, or from a
+# function of T (0 to 1 across the frame) given by its name
+def curve(spec)
+  let out = []
+  if type(spec) == "string" and not has(spec, " ") and len(spec) > 0 and index("-.0123456789", spec[0]) < 0
+    for i in range(256)
+      let v = call(spec, i / 256)
+      if type(v) != "number"
+        fail "curve: " + spec + " gave " + str(v) + " at " + str(i / 256) + ", not a number"
+      end
+      push(out, v)
+    end
+    return out
+  end
+  let pts = []
+  for w in split(trim(str(spec)), " ")
+    if w != ""
+      push(pts, num(w))
+    end
+  end
+  if len(pts) == 0
+    fail "curve: breakpoints, as \"0 .5 1\", or a function's name"
+  end
+  if len(pts) == 1
+    return list(256, pts[0])
+  end
+  for i in range(256)
+    let u = i / 255 * (len(pts) - 1)
+    let k = min(floor(u), len(pts) - 2)
+    push(out, pts[k] + (pts[k + 1] - pts[k]) * (u - k))
+  end
+  return out
+end
+
+# two frames added (the cube scales the whole set down if a frame goes past 1)
+def layer(a, b)
+  let fa = cube_frame(a, "layer")
+  let fb = cube_frame(b, "layer")
+  let out = []
+  for i in range(256)
+    push(out, fa[i] + fb[i])
+  end
+  return out
+end
+
+# a frame turned up or down
+def gain(w, k)
+  let f = cube_frame(w, "gain")
+  let out = []
+  for v in f
+    push(out, v * k)
+  end
+  return out
+end
+
+# (a frame from what was given: a frame, a wave's name, or a function's name that gives one)
+def cube_frame(v, where)
+  if type(v) == "list" and len(v) == 256
+    return v
+  end
+  if type(v) == "string"
+    if v == "sine"
+      return sine()
+    end
+    if v == "saw"
+      return saw()
+    end
+    if v == "triangle"
+      return triangle()
+    end
+    if v == "square"
+      return square()
+    end
+    return cube_frame(call(v), where)
+  end
+  if type(v) == "list"
+    fail where + ": a frame is 256 numbers, not " + str(len(v))
+  end
+  fail where + ": a frame, a wave's name (\"saw\") or a function's name, not " + slice(str(v), 0, 40)
+end
+
+# (a frame scaled to a peak of 1, unless silent)
+def cube_scaled(f)
+  let peak = 0
+  for v in f
+    peak = max(peak, abs(v))
+  end
+  if peak == 0
+    return f
+  end
+  let out = []
+  for v in f
+    push(out, v / peak)
+  end
+  return out
+end

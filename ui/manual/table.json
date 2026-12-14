@@ -68,6 +68,12 @@
       "where": "the list inside the AUTOMORPH panel",
       "text": "One line a leg of the path. Its time is in milliseconds; the metronome button syncs it to the tempo instead. The last button removes the leg. On a cube, FROM sets where the path starts and each leg's three numbers where it goes. The times are also written on the path in the picture: drag one across to change it.",
       "cmds": ["morph.time", "morph.sync", "morph.delLeg", "morph.from", "morph.point", "morph.leg"]
+    },
+    {
+      "name": "FROM A SCRIPT",
+      "where": "no control: a script (SPL) or the console",
+      "text": "table.put writes a whole set at once: its name, its frames (256 numbers each, -1 to 1) and its sides. A set of the song's with that name is written over. The cube library does this for you: use \"cube\", then cube(\"wave\", [4, 4, 2], a_function) works out every corner and puts the set in the song.",
+      "cmds": ["table.put"]
     }
   ],
   "howto": [

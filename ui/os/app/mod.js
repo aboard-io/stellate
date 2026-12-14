@@ -47,6 +47,16 @@ const GSHORT = { 'OP A': 'OP A', 'OP B': 'OP B', 'OP C': 'OP C', 'OP D': 'OP D',
 // where a new route goes: the first free slot, else a new one (twelve at most)
 const freeSlot = (/** @type {CommandCtx} */ c) => { const mod = patchOf(c).mod || []; const k = mod.findIndex(m => !assigned(m)); return k >= 0 ? k : mod.length < NR() ? mod.length : -1; };
 
+// mod.wire's source: a number, or its name (LFO 1, PATH 2 Y ...); -1 none
+const wireSrc = (/** @type {unknown} */ v) => typeof v === 'number' ? (Number.isInteger(v) && v > 0 && v < M.MOD_SRCS.length ? v : -1) : M.MOD_SRCS.indexOf(String(v).toUpperCase());
+const wireIssue = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => {
+  if (!c.tr || c.tr.mode === 4) return 'Only a track with a sound has routes';
+  if (wireSrc(a.src) <= 0) return 'No source ' + a.src + ': ' + M.MOD_SRCS.slice(1, 5).join(', ') + ' ...';
+  if (!(M.destOf && M.destOf(a.dst))) return 'No destination ' + a.dst;
+  if (typeof a.amt !== 'number' || !Number.isFinite(a.amt)) return 'The amount is a number, -100 to 100';
+  const src = wireSrc(a.src), have = (patchOf(c).mod || []).some(m => !!m && m.src === src && dstId(m) === a.dst);
+  return have || freeSlot(c) >= 0 ? '' : 'Every route is taken';
+};
 // ======================================================================= the commands (the page's)
 C.need('mod.lfo', hasLfo, 'an LFO of the sound (k)');
 // HIG 11: a step drawn on an LFO of another shape makes it DRAWN (shape 11), in the same undo step
@@ -108,6 +118,14 @@ C.defs('mod', [
       const r = { src: 2, dst: groupDests(a.g)[0] || 'OFF', amt: 0 };
       return k < mod.length ? [O.set(P.concat(k), r)] : [O.insert(P, k, r)];
     } },
+  // a route from a script (the SPL library cube's drive): a source to a destination by an amount; the route already
+  // joining the two takes the amount, else the first free one. One op, one undo step
+  { id: 'mod.wire', args: { src: 'int|str', dst: 'str', amt: 'num' }, label: 'WIRE A ROUTE', noIcon: 'a script', when: (c, a) => !wireIssue(c, a), whyNot: (c, a) => wireIssue(c, a),
+    tip: 'A route at once, from a script: a source (its name or number), a destination and an amount. The route joining the two is changed, else a free one is used',
+    gen: (c, r) => ({ src: 'LFO ' + (1 + rnd(r, 2)), dst: M.DESTS[1 + rnd(r, M.DESTS.length - 1)].id, amt: rnd(r, 201) - 100 }),
+    run: (c, a) => { const src = wireSrc(a.src), mod = patchOf(c).mod || [], have = mod.findIndex(m => !!m && m.src === src && dstId(m) === a.dst), k = have >= 0 ? have : freeSlot(c), P = PP(c).concat('mod');
+      const r = Object.assign({ via: 0 }, mod[k] || {}, { src, dst: a.dst, amt: Math.max(-100, Math.min(100, +a.amt)) });
+      return k < mod.length ? [O.set(P.concat(k), r)] : [O.insert(P, k, r)]; } },
   { id: 'mod.remove', args: { k: 'int' }, label: 'REMOVE THE ROUTE', icon: 'trash', when: (c, a) => assigned((patchOf(c).mod || [])[a.k]), tip: (c, a) => 'Remove route ' + (a.k + 1),
     gen: (c, r) => { const mod = patchOf(c).mod || []; const ks = mod.map((m, k) => assigned(m) ? k : -1).filter(k => k >= 0); return { k: ks.length ? ks[rnd(r, ks.length)] : 0 }; },
     run: (c, a) => [O.set(PP(c).concat('mod', a.k), { src: 0, dst: 'OFF', amt: 0 })] },
