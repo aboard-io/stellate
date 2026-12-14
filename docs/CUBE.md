@@ -562,9 +562,11 @@ different length: the cube and circle picture covers polymetre without a special
 | TEXTURE, DRIP | wide leaps high up: D A F C, A E D | 7 |
 | PAD, SWELL | two held places | 2 |
 
-The hook's second half is close to its first half mirrored: down a fourth then settling, up a third then
-settling. As SPL it is one short path and `mirror`, not ten notes. The bass is the harmony path's root with one
-rule (leap the octave on the off-beat) and a few passing places.
+The hook is a fall answered by an arch: in scale steps, down 1, down 2, down 1, up 1; then up 1, up 1, down 1,
+down 1. (An earlier draft of this page called the second half the first mirrored. Checked, it is not: the
+mirror would be up 1, up 2, up 1, down 1. Same direction of travel, different tune. `mirror` would not write
+it; it is ten places.) The bass is the harmony path's root with one rule (leap the octave on the off-beat) and
+a few passing places.
 
 **The sound cubes.** PAD is already one: a wave cube with two LFOs on its X, which is a slow orbit. BASS, KEYS
 and LEAD are oscillator cubes standing still, with a filter each. TEXTURE is a sample with a wave under it.
@@ -592,19 +594,217 @@ About a dozen cubes and seven paths holding some sixty places.
 **The remainder, as predicted.** The words ("listen to the rhythm of the river in the night"); the samples
 (the drum hits, the kalimba, the gong); and the motifs' exact places, which are the tune and live in the paths.
 
-**What the exercise shows.** Three things fell out that were not put in: the chord loop is nearly all smallest
-moves; the hook is a path and its mirror; the arrangement is one line. And one honest limit: RIVER is sixteen
+**What the exercise shows.** Two things fell out that were not put in: the chord loop is nearly all smallest
+moves, and the arrangement is one line. One thing hoped for did not: the hook is not a transformation of itself. And one honest limit: RIVER is sixteen
 bars that only rise. A song with a verse it returns to, a key change, or a part that drops out and comes back
 changed would test the form cube harder, and is the better second proof.
+
+## Where it stops working
+
+Harder cases, worked before anything is built. Numbers are from `node tools/cube_limits.mjs`, which anyone can
+run. Each case ends in a verdict: **holds**, **holds with a change**, or **does not hold**.
+
+### 1. Euclidean rhythms: CHANCE is the wrong rule for patterns
+
+A Euclidean bar spreads k hits as evenly as n steps allow. Take two as corners and read halfway by CHANCE:
+
+| Corners (16 steps) | Mean hits | Exactly the middle count | As even as a Euclidean bar | Next bar differs by |
+|---|---|---|---|---|
+| 3 hits and 5 | 3.98 (want 4) | 31 % | 4.7 % | 3.0 steps |
+| 4 and 8 | 6.00 | 38 % | 12.4 % | 2.0 steps |
+| 5 and 7 | 6.01 | 31 % | 6.0 % | 3.0 steps |
+
+Three failures, all plain. The density is right only on average. The evenness, which is the whole idea of the
+pattern, survives one time in twenty. And every bar is different from the last by a few steps, so there is no
+groove: a groove is the same bar again.
+
+Nor can a threshold sweep fix it for Euclid: the bar of k hits sits inside the bar of k + 1 in only 2 of 14
+cases, so the patterns are not a ladder you climb.
+
+What does work, and both are already in the design:
+
+- **A generator at the corner.** Euclid is a recipe with three numbers: hits, steps, turn. Put the recipe at the
+  corner (a meta cube), move the numbers, STEP the whole ones. Between 3 hits and 5 is 4 hits, exactly.
+- **A rank read.** Give each step of the bar a rank; density d plays the d lowest. Ranked by metric weight
+  (downbeat, half, quarters, eighths) it is maximally even at 12 of 16 densities, each density contains the one
+  below, and it is the same every bar. Corners hold rankings; between two, the ranks mix.
+
+CHANCE keeps one honest job: ornament. Ghost notes and ratchets on top of a fixed bar, with the dice **held for
+a phrase**, not thrown each bar.
+
+**Verdict: does not hold as designed. The rhythm cube changes from CHANCE to RANK, with generators at corners.**
+
+### 2. A key change: the axes are circles, and the key is not a place
+
+Two findings.
+
+**The lattice wraps.** Pitch classes do not sit on a segment. Major thirds come round after three, minor thirds
+after four, and three by four is the twelve roots, each once; with major and minor, all 24 triads. So the
+harmony cube is exactly [3, 4, 2], and two of its axes are circles. A cube with ends cannot hold a circle of
+fifths: it runs off the edge after a few chords. (The fifth is not a third axis: it is one step along each of
+the other two.)
+
+**A key is a frame, not a point.** A chord is a place on the lattice. A key is where you stand to name it:
+which place is home and which seven are the scale. A modulation moves the frame and leaves the places alone,
+which is why a pivot chord works: one place, two names. So:
+
+- the progression is a path written relative to home (i, VI, VII, v);
+- a key change is a move of the frame: to the fifth above, one step; to the relative, none (the same seven
+  notes, a new home); to the parallel minor, a flip of the mode;
+- every motif path, written in scale degrees, follows without being touched.
+
+A cube has no frame today. It needs an **origin** (and for a scale, an orientation) that a path can move.
+
+**Verdict: holds with two changes. An axis may be declared a circle (WRAP), and a cube has a movable origin.**
+
+There is no "halfway through a key change" to mix: it is STEP, softened in practice by a stretch where the path
+keeps to places both keys share.
+
+### 3. Parts of different lengths
+
+The cube and circle picture holds for one part: its circle is as long as it likes. Trouble starts between parts.
+
+| Lengths, in steps | Line up again after |
+|---|---|
+| 16 and 7 | 7 bars |
+| 16 and 12 | 3 bars |
+| 16 and 15 | 15 bars |
+| 16, 7 and 5 | 35 bars |
+| 16, 12, 10 and 7 | 105 bars |
+
+- **No common bar.** "Seeded by bar and step" has no meaning when parts disagree about the bar. Each part
+  counts its own cycles and seeds from them.
+- **Section changes cut cycles.** When the form path arrives at the chorus, a seven-step part is mid-cycle. It
+  must be told: start again, or carry on. That is a setting per part (RESET or FREE), not something a cube
+  decides.
+- **Phasing.** Two parts playing one pattern at slightly different speeds (drift, not a different length) needs
+  a clock ratio that is any number, not a divider.
+
+**Verdict: holds with a change. Every part has its own clock: a length, a ratio, and RESET or FREE at a
+section.** The chip design's "three dividers of one clock" was too tidy.
+
+### 4. An arrangement that does not just rise
+
+RIVER switches parts on in order, which any line through a cube can do. A real arrangement drops the bass for
+the breakdown and brings it back, mutes drums under the second verse, and so on: a table of parts against
+sections with no pattern. Can one point in a cube produce any such table? One part, a random on/off choice a
+section:
+
+| Sections | A cube's eight corners can do it | Three plain thresholds can |
+|---|---|---|
+| 4 | 100 % | 100 % |
+| 6 | 100 % | 79 % |
+| 8 | 99 % | 46 % |
+| 10 | 96 % | 27 % |
+| 12 | 85 % | 9 % |
+| 16 | 39 % | 0 % |
+
+(For all eight parts at once, raise the figure to the eighth power: at 12 sections about one arrangement in
+four; at 16, none.)
+
+So three bare axes (density, brightness, depth) stop at **four** distinct section states. A cube with levels at
+its eight corners reaches **eight**, which is the trivial case of a section at each corner. Past eight the
+lattice has to grow, to as many as 64 places, and at that point the form cube is a list of scenes with one new
+thing: the journey between two scenes is defined.
+
+That is still worth having. But it is a smaller claim than "the arrangement is a point in a space", and the
+axes stop meaning density or brightness once every corner is an arbitrary scene.
+
+**Verdict: holds up to eight section states as a real cube; beyond that it is a scene list with transitions,
+and should be drawn as one.**
+
+### 5. Tunes
+
+Checked on RIVER's hook above: the hoped-for transformation was not there. This will be common. Sequences,
+inversions and canons are real and the path functions fit them; but most tunes are mostly themselves. A piece
+with no repetition (through-composed) gets nothing from paths: they are a piano roll with a third axis.
+
+**Verdict: holds as a way to write and vary; gives no saving unless the music repeats.**
+
+### 6. Rules between parts
+
+Counterpoint is about two lines at once: no parallel fifths, contrary motion at a cadence, a dissonance
+prepared and resolved. A cube is read at one point by one part. Nothing in the model can say "this path
+against that one". The app already has the right tool, a checker that reads the notes (the Fux studio); it
+stays a checker.
+
+What cubes can do between parts is copy: a canon is one path driven twice, late and slid.
+
+**Verdict: does not hold. Rules between parts stay outside, as rules over the finished notes.**
+
+### 7. Feel
+
+Swing as one number is too little; a groove is an offset and a weight for each step of the bar. That is a
+curve over the bar: a kernel. Two feels mix honestly (offsets in time, weights in decibels).
+
+**Verdict: holds, as a kernel cube. Not a new idea, just one the rhythm section needs.**
+
+### 8. Tempo and metre
+
+Tempo is a value the form cube can hold, mixed in log (a ritardando is a leg of the path). A change of metre
+(4/4 to 6/8) is a change of the circle's length for every part at once: a STEP, and the same RESET or FREE
+question as in case 3.
+
+**Verdict: holds with the per-part clock.**
+
+### 9. The person
+
+A dozen cubes is thirty-six axes. If they are not named in words a musician uses, a slider called CUTOFF was
+better. And a cube's point hides what it does: the reason the test (a small move, a small change) matters is
+that it is the only thing that makes an unnamed space learnable.
+
+**Verdict: a risk, not a break. Every axis gets a name from the field's own vocabulary or the cube is not
+shipped.**
+
+### What changes in the design
+
+| Was | Becomes | From case |
+|---|---|---|
+| three read rules: MIX, STEP, CHANCE | four: **RANK** added; CHANCE kept for ornament, dice held a phrase | 1 |
+| rhythm corners are bars | rhythm corners are **recipes** (Euclid's three numbers) or rankings | 1 |
+| every axis has two ends | an axis may be a **circle** (WRAP) | 2 |
+| a cube has a point | a cube has a point and an **origin** a path can move | 2 |
+| harmony on a 4 x 4 x 4 lattice | harmony is exactly **[3, 4, 2]**, wrapped | 2 |
+| one clock, three dividers | a **clock a part**: length, ratio, RESET or FREE | 3, 8 |
+| the form cube is a space | a space up to **eight** states; past that, scenes with journeys | 4 |
+| motifs compress tunes | motifs **vary** tunes; no saving promised | 5 |
+| (unsaid) | rules between parts are **outside** the model | 6 |
+| swing is a number | feel is a **kernel** over the bar | 7 |
+
+### Where the idea is strongest, and weakest
+
+Strongest where the thing is continuous and the ear's units are known: waves, settings, kernels, gains, feel,
+tempo. There MIX is honest and three axes are close to what hearing uses.
+
+Sound where the structure is given by theory and the rule is STEP: harmony, once the lattice wraps and the key
+is a frame.
+
+Weakest where the thing is combinatorial: which parts play, which notes a tune has, what two lines may do
+together. There a cube is at best a tidy list with defined journeys, and at worst the wrong tool.
+
+So the honest sentence is narrower than part two's first draft: **a song's sound, feel, harmony and mix are
+cubes and paths; its arrangement is scenes joined by paths; its tunes are paths that cubes help you vary; and
+its counterpoint is not in the model.**
+
+### Still untested
+
+- Whether a rank read sounds like a drummer adding hits or like a machine filling slots.
+- Whether moving a key's frame under a held chord sounds like a modulation or a mistake.
+- Whether anyone can learn a form cube with scenes at its corners faster than a list of scenes.
+- MIX between two impulse responses, two reverbs, two unlike kernels: by ear only.
+- A long piece (a hundred bars, a return, a key change) rebuilt and played beside the original.
 
 ## Order of work for part two
 
 0. **The `cube` library in SPL**, its first slice: wave cubes, marks, paths as AUTOMORPH's legs, the chip's
    register. It runs on the engine as it stands, and every later step adds a kind to it, not a screen.
 1. **The path**, with PATH X, Y, Z as sources. Every cube needs it; AUTOMORPH becomes one.
-2. **Y and Z registers and the rule register** in the chip, so a path can drive any slot.
-3. **The harmony cube** on CHORDS (STEP). First cube outside sound; the lattice is given by theory.
-4. **The rhythm cube** on NOTES (CHANCE, seeded), then the pitch cube and motif paths.
+2. **Y and Z registers, the rule register (MIX, STEP, RANK, CHANCE), WRAP and an origin** in the chip, so a path
+   can drive any slot.
+3. **The harmony cube** on CHORDS (STEP): [3, 4, 2], two axes wrapped, a movable origin for the key. First cube
+   outside sound; the lattice is given by theory.
+4. **The rhythm cube** on NOTES: RANK read, Euclid and its relatives as recipes at the corners, feel as a kernel;
+   CHANCE only for ornament. With it the **per-part clock**. Then the pitch cube and motif paths.
 5. **The setting cube**, for sounds, effects and mangles at once.
    Then **kernel cubes**: the shaper first (SHAPER reads a curve already), then the vocoder's five curves.
 6. **The form cube and cascade**, then the genre cube from the catalog.
