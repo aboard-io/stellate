@@ -141,8 +141,16 @@ function draw(r) {
   // ---- the pop-overs, over everything
   for (let k = 0; k < 4; ++k) {
     const [x] = oc[k], op = pt.ops[k];
-    const rows = Math.ceil(D.OPTYPES.length / 3);
+    const racks = window.S88App.modularRacks ? window.S88App.modularRacks() : [], rows = Math.ceil((D.OPTYPES.length + (racks.length ? 1 : 0)) / 3);
     V.popover('kind' + k, x, y + 44, 3 * 72 + 16, rows * 62 + 34, 'OPERATOR ' + OPN[k] + ' IS…', p => {
+      // MODULAR, after the kinds: a rack built and played on this operator LIVE (os/app/modular.js), chosen next
+      if (racks.length) {
+        const i = D.OPTYPES.length, tx = p.x + (i % 3) * 72, tyy = p.y + Math.floor(i / 3) * 62, h2 = K.isHover('op' + k + '.modular');
+        K.bevel3(tx, tyy, 68, 58, false, h2 ? 'white' : 'g12');
+        G.icon('studioEast', tx + 18, tyy + 5, 'ink', 'amber', 32);
+        K.label('op' + k + '.modularl', tx + 2, tyy + 48, 64, 'MODULAR', 'ink', 'small', 'center');
+        K.region(tx, tyy, 68, 58, { id: 'op' + k + '.modular', cursor: 'finger', tip: 'A modular synth: oscillators, filters and envelopes as modules, patched with cables', click: () => { U.pop = 'modular' + k; } });
+      }
       D.OPTYPES.forEach((ty, i) => {
         const tx = p.x + (i % 3) * 72, tyy = p.y + Math.floor(i / 3) * 62, on = (op.type || 'OFF') === ty, h2 = K.isHover('op' + k + '.type' + i);
         K.bevel3(tx, tyy, 68, 58, false, on ? 'g13' : h2 ? 'white' : 'g12'); if (on) K.selFrame(tx, tyy, 68, 58);
@@ -151,6 +159,17 @@ function draw(r) {
         const cost = (M.OP_COST || {})[ty] || 0; // (what it takes from the pool: section 22)
         if (cost) K.label('op' + k + '.tyc' + i, tx + 44, tyy + 9, 20, String(cost), 'g4', 'small', 'right');
         K.region(tx, tyy, 68, 58, { id: 'op' + k + '.type' + i, cursor: 'finger', cmd: 'op.kind', tip: C.tipOf('op.kind', { k, type: ty }), click: () => C.exec('op.kind', { k, type: ty }) });
+      });
+    });
+    V.popover('modular' + k, x, y + 44, 300, racks.length * 52 + 34, 'OPERATOR ' + OPN[k] + ' IS A MODULAR', p => {
+      racks.forEach((rk, i) => {
+        const ry = p.y + i * 52, h2 = K.isHover('op' + k + '.rack' + i);
+        K.bevel3(p.x, ry, p.w, 48, false, h2 ? 'white' : 'g12');
+        G.icon(rk.icon, p.x + 8, ry + 8, 'ink', 'amber', 32);
+        K.label('op' + k + '.rackt' + i, p.x + 48, ry + 12, p.w - 54, rk.title, 'ink', 'ui');
+        G.wrap(rk.about, p.w - 54, 'small').slice(0, 2).forEach((l, j) => G.text(p.x + 48, ry + 26 + j * 9, l, 'g5', 'small'));
+        K.region(p.x, ry, p.w, 48, { id: 'op' + k + '.rack' + i, cursor: 'finger', cmd: 'op.modular', args: { k, name: rk.id }, tip: C.tipOf('op.modular', { k, name: rk.id }),
+          click: () => { C.exec('pop.close'); C.exec('op.modular', { k, name: rk.id }); } });
       });
     });
   }

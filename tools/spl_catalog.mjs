@@ -90,7 +90,7 @@ const folders = ['songs','examples','panels','lessons','tutorials','courses','st
 const files = Object.fromEntries(folders.map(kind => [kind, []]));
 const artwork = loadG(), metadata = {}, libraries = {}, paths = {};
 const editorStudios = [];
-const studios = [], rooms = [], tutorials = [], backdrops = [], lossPanels = {}, clipTools = [], wipeCode = [], wipeFiles = {}, pixels = [], panels = [], studies = [], errors = [], imports = [];
+const studios = [], rooms = [], modules = [], tutorials = [], backdrops = [], lossPanels = {}, clipTools = [], wipeCode = [], wipeFiles = {}, pixels = [], panels = [], studies = [], errors = [], imports = [];
 for (const path of programs) {
   const parts = path.split(sep), kind = parts[0], file = parts.at(-1), name = file.slice(0,-4);
   const source = read(join(root,path));
@@ -114,6 +114,21 @@ for (const path of programs) {
   if (!/^[a-z0-9][a-z0-9-]*\.spl$/.test(file)) fail('Use lowercase letters, digits and hyphens');
   if (source.length > 20000) fail('Script exceeds the editor limit of 20000 characters');
   if (kind === 'libraries' && (name.length > 32 || parsed.prog.length)) fail('A library needs a name of at most 32 characters and only functions and imports');
+  // A library's modules for a rack's ADD MODULE menu: "# @module TITLE NUMBERS" over the def that makes one, its
+  // comment the module's description (libraries/modular/east.spl)
+  if (kind === 'libraries') {
+    const lines = source.split('\n');
+    lines.forEach((line, i) => {
+      const m = /^# @module ([A-Z][A-Z0-9 ]*?)((?: -?[0-9.]+)*)$/.exec(line); if (!m) return;
+      const about = []; let j = i + 1;
+      for (; j < lines.length && lines[j].startsWith('#'); j++) about.push(lines[j].replace(/^# ?/, ''));
+      const def = /^def ([a-z_][a-z0-9_]*)\(r, name/.exec(lines[j] || '');
+      if (!def) { fail('line ' + (i + 1) + ' — Put @module over a def taking (r, name, …)'); return; }
+      const args = m[2].trim() ? m[2].trim().split(' ').map(Number) : [];
+      if (args.length !== parsed.defs[def[1]].ps.length - 2) { fail('line ' + (i + 1) + ' — Give @module one number for each of ' + def[1] + '\'s settings'); return; }
+      modules.push({ lib: name, fn: def[1], title: m[1], args, about: about.join(' ') });
+    });
+  }
   if (kind === 'libraries') libraries[name] = {
     funcs: Object.fromEntries(Object.entries(parsed.defs).map(([fn,def])=>[fn,def.ps])),
     // A direct map return describes its own completion list. No library code runs.
@@ -365,6 +380,7 @@ const text = [
   'window.S88App.splWipes = ' + JSON.stringify(wipeFiles,null,2) + ';',
   'window.S88App.splFiles = ' + JSON.stringify(files,null,2) + ';',
   'window.S88App.splRooms = ' + JSON.stringify(rooms) + ';',
+  'window.S88App.splModules = ' + JSON.stringify(modules,null,2) + ';',
   'window.S88App.splPaths = ' + JSON.stringify(paths,null,2) + ';',
   'if (window.S88L) window.S88L.splPaths = window.S88App.splPaths;',
   'window.S88App.splLibraries = {\n' + Object.entries(libraries).map(([name,lib]) =>

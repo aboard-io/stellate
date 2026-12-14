@@ -770,6 +770,165 @@ window.S88App.splFiles = {
   ]
 };
 window.S88App.splRooms = ["east-coast","fux"];
+window.S88App.splModules = [
+  {
+    "lib": "east",
+    "fn": "oscillator",
+    "title": "OSCILLATOR",
+    "args": [
+      1
+    ],
+    "about": "A saw, pulse, triangle and sine at TUNE times the key, drifting a few cents the way a warm oscillator does. Jacks in: PITCH (octaves: an LFO here is vibrato), FM (through-zero, FM AMT deep), SYNC (hard sync), PWM. Knobs: TUNE, FINE (octaves), WIDTH, FM AMT."
+  },
+  {
+    "lib": "east",
+    "fn": "ladder",
+    "title": "LADDER FILTER",
+    "args": [],
+    "about": "The four-pole low-pass ladder, 24 dB an octave. CUTOFF is a harmonic of the note. Two CV inputs, each with its own amount (harmonics a unit), and a third at full depth. REGEN past 1 and it sings on its own. Jacks in: IN, CV 1, CV 2, CV 3. Out: OUT. Knobs: CUTOFF, REGEN, DRIVE, CV 1 AMT, CV 2 AMT."
+  },
+  {
+    "lib": "east",
+    "fn": "highpass",
+    "title": "HIGH PASS",
+    "args": [],
+    "about": "A two-pole high-pass to thin the bottom out before the ladder, or to make a band with it. CUTOFF a harmonic. Jacks: IN; OUT. Knobs: CUTOFF, PEAK."
+  },
+  {
+    "lib": "east",
+    "fn": "filterbank",
+    "title": "FILTER BANK",
+    "args": [],
+    "about": "The fixed filter bank: four bands at fixed harmonics (the body, the nose, the presence, the air), a level each. Push one up to give a plain wave a formant. Jacks: IN; OUT. Knobs: LOW, MID, HIGH, AIR."
+  },
+  {
+    "lib": "east",
+    "fn": "adsr",
+    "title": "ENVELOPE",
+    "args": [
+      2,
+      300,
+      0.6
+    ],
+    "about": "ADSR: up over ATTACK ms while the key is held, down over DECAY to SUSTAIN, then RELEASE once it is let go. Jacks: OUT. Knobs: ATTACK, DECAY, SUSTAIN, RELEASE."
+  },
+  {
+    "lib": "east",
+    "fn": "amp",
+    "title": "VCA",
+    "args": [],
+    "about": "The amplifier: the signal times its CV. Patch an envelope into CV, or nothing comes out. Jacks: IN, CV; OUT. Knobs: LEVEL."
+  },
+  {
+    "lib": "east",
+    "fn": "mixer4",
+    "title": "MIXER",
+    "args": [],
+    "about": "Four signals, a level each. Jacks: IN 1 to IN 4; OUT. Knobs: LEVEL 1 to LEVEL 4."
+  },
+  {
+    "lib": "east",
+    "fn": "noisesource",
+    "title": "NOISE",
+    "args": [],
+    "about": "White noise, and a coloured noise darkened by a low-pass at COLOR (a harmonic). Jacks: WHITE, COLOR. Knobs: COLOR, LEVEL."
+  },
+  {
+    "lib": "east",
+    "fn": "lfo2",
+    "title": "LFO",
+    "args": [
+      5,
+      0.3
+    ],
+    "about": "A slow oscillator in real time (RATE cycles a second, the same at every pitch): a triangle and a square. Jacks: TRI, SQUARE. Knobs: RATE (Hz), DEPTH."
+  },
+  {
+    "lib": "east",
+    "fn": "ringmod",
+    "title": "RING MOD",
+    "args": [],
+    "about": "Two signals multiplied: the sum and difference of their pitches, bells and metal. Jacks: X, Y; OUT. Knobs: LEVEL."
+  },
+  {
+    "lib": "east",
+    "fn": "samplehold",
+    "title": "SAMPLE HOLD",
+    "args": [
+      20,
+      2
+    ],
+    "about": "Noise caught eight times a second, each step smoothed over SLEW ms. Into a cutoff: the classic burbling. Jacks: OUT. Knobs: SLEW, DEPTH."
+  },
+  {
+    "lib": "east",
+    "fn": "lag",
+    "title": "LAG",
+    "args": [],
+    "about": "A slew limiter: the input followed no faster than RISE seconds up and FALL seconds down. On a pitch, a glide; on a gate, a soft envelope. Jacks: IN; OUT. Knobs: RISE, FALL."
+  },
+  {
+    "lib": "east",
+    "fn": "attenuator",
+    "title": "ATTENUATOR",
+    "args": [],
+    "about": "A level for a cable: turn it down, or past 0 upside down. Jacks: IN; OUT. Knobs: AMOUNT."
+  },
+  {
+    "lib": "west",
+    "fn": "complexosc",
+    "title": "COMPLEX OSC",
+    "args": [],
+    "about": "The complex oscillator: a modulation oscillator (MOD RATIO times the key) pushes the principal oscillator's pitch through zero, INDEX deep, and its triangle is folded by TIMBRE. Jacks in: INDEX (more FM), TIMBRE (more fold), PITCH (octaves). Out: FINAL (folded), SINE (the principal, round), MOD (the modulator alone). Knobs: MOD RATIO, INDEX, TIMBRE, SYMMETRY."
+  },
+  {
+    "lib": "west",
+    "fn": "gate",
+    "title": "LOW PASS GATE",
+    "args": [],
+    "about": "The vactrol gate: a CV opens a filter and the level together and lets go slowly. A short pulse into CV and the signal is plucked, the way a struck wooden bar sounds. Jacks: IN, CV; OUT. Knobs: LAG, RANGE, OFFSET, RES."
+  },
+  {
+    "lib": "west",
+    "fn": "function",
+    "title": "FUNCTION",
+    "args": [
+      2,
+      400
+    ],
+    "about": "A function generator: fired by the key or by TRIG, it rises over RISE ms and falls over FALL ms. Turn CYCLE to 1 and it fires itself again and again, an LFO whose two halves you set apart. Jacks in: TRIG. Out: OUT, END (high while it rests: chain it into another function's TRIG). Knobs: RISE, FALL, CYCLE, SHAPE."
+  },
+  {
+    "lib": "west",
+    "fn": "uncertainty",
+    "title": "UNCERTAINTY",
+    "args": [
+      6
+    ],
+    "about": "The source of uncertainty: NOISE, a SMOOTH random voltage that wanders, and a STEPPED one that jumps RATE times a second. Patch STEPPED into a pitch for melodies nobody wrote. Jacks: NOISE, SMOOTH, STEPPED. Knobs: RATE, WANDER."
+  },
+  {
+    "lib": "west",
+    "fn": "wavefolder",
+    "title": "WAVEFOLDER",
+    "args": [],
+    "about": "A folder on its own, for any signal: past 1 the peaks turn back, a new harmonic each turn. Jacks: IN, CV; OUT. Knobs: FOLD, DEPTH."
+  },
+  {
+    "lib": "west",
+    "fn": "balanced",
+    "title": "BALANCED MOD",
+    "args": [],
+    "about": "The balanced modulator: carrier times signal, so only their sum and difference are heard. Jacks: CARRIER, SIGNAL; OUT. Knobs: LEVEL."
+  },
+  {
+    "lib": "west",
+    "fn": "mix3",
+    "title": "MIXER",
+    "args": [],
+    "about": "Three signals, a level each: the preset mixer that ends most West Coast patches. Jacks: IN 1 to IN 3; OUT."
+  }
+];
 window.S88App.splPaths = {
   "libraries/east": "libraries/modular/east",
   "libraries/racks": "libraries/modular/racks",
@@ -1681,11 +1840,18 @@ window.S88App.splMetadata = {
   },
   "racks/east-coast": {
     "icon": "studioEast",
-    "title": "East Coast cabinet"
+    "title": "East Coast cabinet",
+    "about": "Three oscillators, a ladder filter, two envelopes, an LFO and sample and hold."
   },
   "racks/east": {
     "icon": "T_OSC",
-    "title": "East bass"
+    "title": "East bass",
+    "about": "Two oscillators and noise through a swept four-pole filter: a classic bass."
+  },
+  "racks/west": {
+    "icon": "studioWest",
+    "title": "West pluck",
+    "about": "A complex sine folded for harmonics and struck through a low-pass gate."
   },
   "songs/necklaces": {
     "icon": "mg:EUCLID"

@@ -1317,6 +1317,15 @@ function soon(t, x, y, w, h) {
 
 // your blocks first in ADD A NODE (a sound design's), then SAVE AS A BLOCK (roadmap 4)
 /** @returns {MenuItem[]} */
+/** the rack's ADD MODULE menu: the modules ui/spl/libraries/modular offers, grouped by library (os/app/modular.js) */
+function moduleItems() {
+  /** @type {MenuItem[]} */ const out = []; let lib = '';
+  for (const m of A.modularModules()) {
+    if (m.lib !== lib) { if (lib) out.push({ sep: true }); lib = m.lib; }
+    out.push({ cmd: 'design.module', args: { lib: m.lib, fn: m.fn }, label: m.title, hint: m.lib.toUpperCase(), tip: m.about });
+  }
+  return out;
+}
 function blockItems() {
   if (KIT() !== window.S88Micro) return [];
   const bs = A.designBlocks(), at = () => ({ x: pan.x + 120 + Math.floor(Math.random() * 12) * 8, y: pan.y + 40 + Math.floor(Math.random() * 16) * 8 });
@@ -1331,7 +1340,7 @@ function patch(p, x, y, w, h) {
   if (!g) { if (p && p.spl) asSpl(p, r.x, r.y, r.w, r.h); else if (p && p.ported) { G.text(r.x + 10, r.y + 20, 'HAND-WRITTEN MICROCODE', 'g5', 'ui'); listing(r, r.y + 40); } return; } // (written in SPL, spec 74: its block, to edit)
   // the add-a-node menu, by group
   const types = A.designNodeTypes();
-  K.menuButton('dz.add', r.x, r.y, 110, 18, { cmd: 'design.addMenu', label: 'ADD', icon: 'plus', menuW: 200, items: () => blockItems().concat(types.map(t => ({ cmd: 'design.add', args: { type: t, x: pan.x + 120 + Math.floor(Math.random() * 12) * 8, y: pan.y + 40 + Math.floor(Math.random() * 16) * 8 }, label: t, hint: KIT().NODES[t].group, tip: KIT().NODES[t].about }))) });
+  K.menuButton('dz.add', r.x, r.y, 110, 18, { cmd: 'design.addMenu', label: KIT() === MC && U.design.view === 1 ? 'ADD MODULE' : 'ADD', icon: 'plus', menuW: 200, items: () => KIT() === MC && U.design.view === 1 ? moduleItems() : blockItems().concat(types.map(t => ({ cmd: 'design.add', args: { type: t, x: pan.x + 120 + Math.floor(Math.random() * 12) * 8, y: pan.y + 40 + Math.floor(Math.random() * 16) * 8 }, label: t, hint: KIT().NODES[t].group, tip: KIT().NODES[t].about }))) });
   K.button('dz.rm', r.x + 114, r.y, 22, 18, { cmd: 'design.removeNode', args: { id: U.design.sel }, label: '' });
   // the same patch two ways (roadmap 6, THE RACKS): the board, every node and cable; the rack, its modules' faceplates
   const sound = KIT() === MC, asRack = sound && U.design.view === 1, asText = U.design.view === 2, vw = sound ? 150 : 96;

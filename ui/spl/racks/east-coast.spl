@@ -4,6 +4,7 @@
 # Run from an empty machine: node tools/spl.js ui/spl/racks/east-coast.spl
 # @icon studioEast
 # @title East Coast cabinet
+# @about Three oscillators, a ladder filter, two envelopes, an LFO and sample and hold.
 use "east"
 
 track.select t=1

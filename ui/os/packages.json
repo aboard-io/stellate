@@ -232,6 +232,7 @@
     "course.js",
     "studios.js",
     "rooms.js",
+    "modular.js",
     "gm.js",
     "archive.js"
    ]
