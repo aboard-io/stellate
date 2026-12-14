@@ -909,7 +909,8 @@ module.exports = (H, assert) => {
         const rows = K.hits.filter(h => (view ? /^pf\.tn\d+$/ : /^song\.trk\d+$/).test(h.id)), last = rows[rows.length - 1], hh = rows.map(h => h.h);
         assert.strictEqual(rows.length, n, n + ' rows');
         const bar = view && H.hit('pf.sb.lt') ? K.SB() + 2 : 0; // (PERFORM's ALL: its scroll bar under the rows)
-        if (Math.max(...hh) + 1 < 96) assert(foot - (last.y + last.h) <= 6 + bar, n + ' tracks, view ' + view + ': no gap under the rows (' + (foot - last.y - last.h) + ')');
+        const guide = !view && H.texts.some(x => /\d+ SECTIONS?   \d+ BARS?|plays in section|This track rests/.test(x.s)) ? 42 : 0; // (ARRANGE's strip under the rows: the song's length, the pattern in focus)
+        if (Math.max(...hh) + 1 < 96) assert(foot - (last.y + last.h) <= 6 + bar + guide, n + ' tracks, view ' + view + ': no gap under the rows (' + (foot - last.y - last.h) + ')');
         assert(Math.max(...hh) <= 96, 'a row at most 96: ' + hh); if (n === 8) assert(Math.min(...hh) > 40, 'eight rows taller than the 40 they were: ' + hh); assert(Math.max(...hh) - Math.min(...hh) <= 1, 'the rows alike: ' + hh);
       }
     }
