@@ -39,7 +39,7 @@ try {
   }
   console.log('ok   a translation too long for its place, or without its placeholder, is refused');
   run([tool, '--pseudo', join(tmp, 'spl')]);
-  const out = run([join(root, 'tools/spl_catalog.mjs')], { S88_SPL: join(tmp, 'spl'), S88_WIPES: join(tmp, 'wipes'), S88_TRANSITIONS: join(tmp, 'transitions'), S88_BACKDROPS: join(tmp, 'backdrops'), S88_SPL_CATALOG: join(tmp, 'cat/spl-catalog.js') });
+  const out = run([join(root, 'tools/spl_catalog.mjs')], { S88_SPL: join(tmp, 'spl'), S88_WIPES: join(tmp, 'wipes'), S88_TRANSITIONS: join(tmp, 'transitions'), S88_BACKDROPS: join(tmp, 'backdrops'), S88_LOSS: join(tmp, 'loss'), S88_TUTORIALS: join(tmp, 'tutorials'), S88_SPL_CATALOG: join(tmp, 'cat/spl-catalog.js') });
   const cat = readFileSync(join(tmp, 'cat/spl-catalog.js'), 'utf8'), mine = readFileSync(join(root, 'ui/os/app/spl-catalog.js'), 'utf8');
   assert(cat.includes('"[Hàlf špééd') && !cat.includes('"Half speed"'), 'the catalog carries the translated words');
   assert(cat.includes('"title": "[Léft ~~]"') && !cat.includes('"title": "Left"'), 'and the wipes\' (ui/wipes, beside it)');

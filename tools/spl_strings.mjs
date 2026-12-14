@@ -31,8 +31,12 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SPL = path.join(ROOT, 'ui', 'spl'), OUT = path.join(SPL, 'strings.json');
 /** the kinds that are data, not scripts: where each is, and its words ([text, line, how]) */
-/** @type {Record<string, { dir: string, words: (d: any) => [string, number, string][] }>} */
+/** @type {Record<string, { dir: string, words: (d: any, src: string) => [string, number, string][], view?: boolean }>} */
 const DATA = {
+  // a Loss Studio panel and a tutorial: the words of the script Script shows for it, found as a script's are, each on the
+  // line of the JSON file that holds it
+  loss: { dir: path.join(ROOT, 'ui', 'loss'), words: (d, src) => viewWords(S.lossScript(d), 'loss', src), view: true },
+  tutorials: { dir: path.join(ROOT, 'ui', 'tutorials'), words: (d, src) => viewWords(S.tutorialScript(d), 'tutorials', src), view: true },
   wipes: { dir: path.join(ROOT, 'ui', 'wipes'), words: d => [[d.title, 1, '@title'], [d.about, 2, '@about']] },
   transitions: { dir: path.join(ROOT, 'ui', 'transitions'), words: d => [[d.about, 2, '@about']] },
   backdrops: { dir: path.join(ROOT, 'ui', 'backdrops'), words: d => [[d.about, d.preset != null ? 3 : 2, '@about']] },
@@ -76,7 +80,16 @@ function scripts() {
 /** every wipe, transition and backdrop: [id (kind/name), path] */
 const data = () => Object.entries(DATA).flatMap(([kind, { dir }]) => fs.readdirSync(dir).filter(f => f.endsWith('.json')).sort().map(f => /** @type {[string, string]} */ ([kind + '/' + f.slice(0, -5), path.join(dir, f)])));
 /** a data file's words: [text, line, how] */
-const dataWords = (/** @type {string} */ id, /** @type {string} */ src) => DATA[id.split('/')[0]].words(JSON.parse(src));
+const dataWords = (/** @type {string} */ id, /** @type {string} */ src) => DATA[id.split('/')[0]].words(JSON.parse(src), src);
+/** the words of a script view, each on the line of SRC (its JSON) that holds it: the first from the last word's line on */
+function viewWords(/** @type {string} */ script, /** @type {string} */ kind, /** @type {string} */ src) {
+  const lines = src.split('\n'); let from = 0;
+  return wordsOf(script, kind).map(([text, , how]) => {
+    const q = JSON.stringify(text), find = (/** @type {number} */ start) => lines.findIndex((l, k) => k >= start && l.includes(q));
+    const k = find(from) >= 0 ? find(from) : find(0); if (k < 0) throw Error('cannot find ' + q + ' on a line of its own');
+    from = k; return /** @type {[string, number, string]} */ ([text, k + 1, how]);
+  });
+}
 const libPath = new Map(scripts().filter(([id]) => id.startsWith('libraries/')).map(([id, p]) => [id.slice(10), p]));
 /** @type {Map<string, any>} */ const parsedCache = new Map();
 const parsed = (/** @type {string} */ p) => { if (!parsedCache.has(p)) parsedCache.set(p, S.parse(fs.readFileSync(p, 'utf8'))); return parsedCache.get(p); };
@@ -164,10 +177,28 @@ function apply(/** @type {Record<string, string>} */ table, /** @type {string} *
     if (!check.ok) throw Error(path.relative(SPL, p) + ' no longer reads after translation: line ' + check.line + ': ' + check.error);
     fs.writeFileSync(to, res);
   }
-  // the wipes, transitions and backdrops, beside the copy of ui/spl: every one, its title and about translated in place
+  // the wipes, transitions, backdrops, loss panels and tutorials, beside the copy of ui/spl: their words translated in place
   for (const kind of Object.keys(DATA)) fs.mkdirSync(path.join(path.dirname(path.resolve(out)), kind), { recursive: true });
   for (const [id, p] of data()) {
     let src = fs.readFileSync(p, 'utf8'); const own = JSON.parse(src);
+    if (DATA[id.split('/')[0]].view) {
+      // as a script's: on the line it was found, every quoted copy there (a tag's words on one line)
+      const lines = src.split('\n'), found = dataWords(id, src), words = new Set(found.map(([text]) => text));
+      for (const [text, line, how] of found) {
+        const t = table[idOf(text)]; if (t == null) continue;
+        const q = JSON.stringify(text), tq = JSON.stringify(how.startsWith('@') ? t.replace(/\n/g, ' ') : t);
+        if (lines[line - 1].includes(q)) { lines[line - 1] = lines[line - 1].split(q).join(tq); n++; }
+      }
+      src = lines.join('\n');
+      /** the same shape, every string that changed one of the words @param {any} a @param {any} b @returns {boolean} */
+      const same = (a, b) => typeof a === 'string' ? typeof b === 'string' && (a === b || words.has(a)) :
+        !a || typeof a !== 'object' ? a === b : !!b && typeof b === 'object' && Array.isArray(a) === Array.isArray(b) &&
+          Object.keys(a).join() === Object.keys(b).join() && Object.keys(a).every(k => same(a[k], b[k]));
+      let res; try { res = JSON.parse(src); } catch (e) { throw Error(id + ' no longer reads after translation: ' + /** @type {Error} */ (e).message); }
+      if (!same(own, res)) throw Error(id + ': the translation reached past its words');
+      fs.writeFileSync(path.join(path.dirname(path.resolve(out)), id.split('/')[0], path.basename(p)), src);
+      continue;
+    }
     for (const [text, , how] of dataWords(id, src)) {
       const t = table[idOf(text)], key = how.slice(1); if (t == null) continue;
       src = src.replace(new RegExp('("' + key + '"\\s*:\\s*)"(?:[^"\\\\]|\\\\.)*"'), (_, k) => k + JSON.stringify(t.replace(/\n/g, ' '))); own[key] = t.replace(/\n/g, ' '); n++;
@@ -184,7 +215,7 @@ if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import
 function main(/** @type {string[]} */ argv) {
 const [mode, a1, a2, a3] = argv;
 if (mode === '--build') {
-  const spl = path.join(a3, 'spl'), n = apply(JSON.parse(fs.readFileSync(a2, 'utf8')), spl), env = { ...process.env, S88_SPL: spl, S88_WIPES: path.join(a3, 'wipes'), S88_TRANSITIONS: path.join(a3, 'transitions'), S88_BACKDROPS: path.join(a3, 'backdrops') };
+  const spl = path.join(a3, 'spl'), n = apply(JSON.parse(fs.readFileSync(a2, 'utf8')), spl), env = { ...process.env, S88_SPL: spl, S88_WIPES: path.join(a3, 'wipes'), S88_TRANSITIONS: path.join(a3, 'transitions'), S88_BACKDROPS: path.join(a3, 'backdrops'), S88_LOSS: path.join(a3, 'loss'), S88_TUTORIALS: path.join(a3, 'tutorials') };
   const node = (/** @type {string} */ tool, /** @type {Record<string, string>} */ more) => execFileSync(process.execPath, [path.join(ROOT, 'tools', tool)], { env: { ...env, ...more }, stdio: 'inherit' });
   node('spl_catalog.mjs', { S88_SPL_CATALOG: path.join(a3, 'os/app/spl-catalog.js') });
   fs.mkdirSync(path.join(a3, 'os/core'), { recursive: true }); fs.renameSync(path.join(a3, 'os/app/micro-pictures.js'), path.join(a3, 'os/core/micro-pictures.js'));
