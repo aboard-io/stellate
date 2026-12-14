@@ -730,7 +730,8 @@ declare var S88MicroFrame: S88MicroFrameApi;
 interface S88PixApi {
   inspectPictures(parsed:ReturnType<S88SplApi['parse']>,hints?:Map<number,string>):{line:number;error:string}|null;
   starts(p:MicroProg):Record<number,number>;
-  wipeVariants(src:string):string[];
+  backdropScript(d:{name:string;about?:string;gen:string;speed:number;knobs:number[];seed?:number}):string;
+  wipeScripts(w:{title:string;about:string;family?:string;name:string;tiles?:string[];variants?:Record<string,number[]>;nodes:any[][]}):string[];
   schedule(p:Partial<MicroProg>,detail?:boolean):{cost:number;steps:{scope:string;sources:number[]}[]};
   patch(args:Record<string,any>):MicroGraph;
   registerError(args:Record<string,any>):string;
@@ -775,6 +776,7 @@ interface SplScope { bindings:Map<string,{fn:string;literals:unknown[]}>; parame
 type StudyGoal = {kind:'pitch';count:number} | {kind:'time'} | {kind:'pad';pad:number};
 interface StudyAction { source:string;cmd:string;args:CommandArgs }
 interface S88SplApi {
+  transitionScript(d:{name:string;about?:string;steps:{op:string;parts:number}[]}):string;
   controlNumber(c:FaceControl,t:number):number;
   knobUnits(unit:string):string[];
   knobValue(c:FaceControl,text:string):{value:number;error?:undefined}|{error:string;value?:undefined};

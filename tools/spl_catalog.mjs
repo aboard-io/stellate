@@ -8,7 +8,8 @@ import { loadG } from './icons/lib.mjs';
 import { createContext, runInContext } from 'node:vm';
 
 const ui = resolve(dirname(fileURLToPath(import.meta.url)), '../ui');
-// (S88_SPL and S88_SPL_CATALOG index another copy, a translated one: tools/spl_strings.mjs --apply)
+// (S88_SPL, S88_WIPES and S88_SPL_CATALOG index another copy, a translated one: tools/spl_strings.mjs --apply)
+const wipesDir = process.env.S88_WIPES ? resolve(process.env.S88_WIPES) : join(ui, 'wipes');
 const root = process.env.S88_SPL ? resolve(process.env.S88_SPL) : join(ui, 'spl'), out = process.env.S88_SPL_CATALOG ? resolve(process.env.S88_SPL_CATALOG) : join(ui, 'os/app/spl-catalog.js');
 const read = file => readFileSync(file, 'utf8');
 const ctx = createContext({ window: {} });
@@ -19,7 +20,8 @@ for (const mod of ['micro','micro-frame','micro-pix','micro-note','spl','spl-man
 
 // Studio commands depend on the cards and tools. Read those literals first,
 // before loading the host that checks calls to tool() in other scripts.
-const programs = readdirSync(root, { recursive: true }).filter(f => /\.spl$/i.test(f)).sort();
+// ROM wipes are data, not scripts: ui/wipes/NN-name.json (read below), never ui/spl/wipes.
+const programs = readdirSync(root, { recursive: true }).filter(f => /\.spl$/i.test(f) && f.split(sep)[0] !== 'wipes').sort();
 const {S88Spl:S,S88Pix:X,S88Micro:MC}=ctx.window;
 const templates=new Map(), studioPatches={}, patchNames=new Set();
 const sourceOf=path=>{
@@ -195,35 +197,15 @@ for (const path of programs) {
     else studios.push(name);
   }
   const pixel = /^# @pixel (\d+)\s*$/m.exec(source);
-  if (pixel || kind==='wipes') {
-    const X=ctx.window.S88Pix, cmd=parsed.prog[1], order=Number(pixel?.[1]);
-    if ((pixel ? kind!=='pictures' : !info.title) || parsed.prog[0]?.id!=='design.tool' || cmd?.id!=='design.pixel' || !info.about) fail('Supply a pixel design and @about. ROM wipes also need @title.');
+  if (pixel) {
+    const X=ctx.window.S88Pix, cmd=parsed.prog[1], order=Number(pixel[1]);
+    if (kind!=='pictures' || parsed.prog[0]?.id!=='design.tool' || cmd?.id!=='design.pixel' || !info.about) fail('Supply a pixel design and @about.');
     else try {
       const args=X.literalArgs(cmd.args), graph=X.patch(args);
       if (X.literalArgs(parsed.prog[0].args).value!==(args.wipe?4:1)) fail('Use tool 4 for wipes and 1 for pictures');
       const {ok,prog,error,cost}=X.compile(graph,args.name,args.wipe?'WIPE':undefined);
       if (!ok) fail(error);
-      else if (kind==='wipes') {
-        const first=Number(/^(\d{2,3})-/.exec(name)?.[1]);
-        const variants=X.wipeVariants(source);
-        const family=/^# @family ([A-Z]+)\s*$/m.exec(source)?.[1];
-        const labels=[...source.matchAll(/^# @tiles (.+)$/gm)].flatMap(m=>m[1].split('|').map(x=>x.trim()));
-        if (!family || labels.length!==variants.length) throw Error('Supply @family and one @tiles name per variant');
-        for (const [offset,src] of variants.entries()) {
-          const id=first+offset;
-          if (!Number.isInteger(id) || id>=372 || wipeCode[id]) throw Error('Invalid or duplicate wipe slot '+id);
-          const design=X.literalArgs(ctx.window.S88Spl.parse(src).prog[1].args);
-          const compiled=X.compile(X.patch(design),design.name,'WIPE');
-          if (!compiled.ok) throw Error(compiled.error);
-          if (design.wipe!==true || compiled.prog.px.some(q=>X.OPS[q[0]][0]==='WIPE'))
-            throw Error('ROM wipes must be self-contained wipe graphs');
-          const label=labels[offset];
-          if (!/^[A-Z0-9+ /]{1,14}$/.test(label) || wipeCode.some(w=>w.label===label))
-            throw Error('Duplicate or invalid wipe name '+label);
-          wipeFiles[id]=name;
-          wipeCode[id]={family,label,px:compiled.prog.px};
-        }
-      } else {
+      else {
         if (pixels.some(p=>p.order===order || p.name===args.name)) fail('Duplicate pixel name or order');
         const controls={};
         for (const statement of parsed.prog.filter(s=>s.id==='design.control')) {
@@ -351,6 +333,40 @@ for (const path of programs) {
     else studies.push({ order: Number(meta[1]), entry: [name,title,meta[2].trim()] });
   }
 }
+// ROM wipes: one JSON file a family, its slots from the file's leading number, one tile a variant. Each variant is the
+// script Script opens (S88Pix.wipeScripts), parsed and compiled here as the machine will.
+for (const file of readdirSync(wipesDir).filter(f => /\.json$/i.test(f)).sort()) {
+  const name = file.slice(0,-5), fail = message => errors.push('ui/wipes/' + file + ': ' + message);
+  if (!/^[a-z0-9][a-z0-9-]*\.json$/.test(file)) { fail('Use lowercase letters, digits and hyphens'); continue; }
+  let wipe;
+  try { wipe = JSON.parse(read(join(wipesDir,file))); } catch (e) { fail(e.message); continue; }
+  const text = (v,max) => typeof v==='string' && v.trim()===v && v.length>0 && v.length<=max;
+  if (!text(wipe.title,40) || !text(wipe.about,180)) { fail('Give a title of 1 to 40 characters and an about of 1 to 180'); continue; }
+  files.wipes.push(name);
+  metadata['wipes/'+name] = { title: wipe.title, about: wipe.about };
+  try {
+    const X=ctx.window.S88Pix, first=Number(/^(\d{2,3})-/.exec(name)?.[1]);
+    const variants=X.wipeScripts(wipe), family=wipe.family, labels=wipe.tiles || [];
+    if (typeof family!=='string' || !/^[A-Z]+$/.test(family) || labels.length!==variants.length) throw Error('Supply a family and one tile name per variant');
+    for (const [offset,src] of variants.entries()) {
+      const id=first+offset;
+      if (!Number.isInteger(id) || id>=372 || wipeCode[id]) throw Error('Invalid or duplicate wipe slot '+id);
+      if (src.length > 20000) throw Error('Script exceeds the editor limit of 20000 characters');
+      const parsed=ctx.window.S88Spl.parse(src);
+      if (!parsed.ok) throw Error('line '+parsed.line+' — '+parsed.error);
+      const design=X.literalArgs(parsed.prog[1].args);
+      const compiled=X.compile(X.patch(design),design.name,'WIPE');
+      if (!compiled.ok) throw Error(compiled.error);
+      if (design.wipe!==true || compiled.prog.px.some(q=>X.OPS[q[0]][0]==='WIPE'))
+        throw Error('ROM wipes must be self-contained wipe graphs');
+      const label=labels[offset];
+      if (!/^[A-Z0-9+ /]{1,14}$/.test(label) || wipeCode.some(w=>w.label===label))
+        throw Error('Duplicate or invalid wipe name '+label);
+      wipeFiles[id]=name;
+      wipeCode[id]={family,label,px:compiled.prog.px};
+    }
+  } catch (e) { fail(e.message); }
+}
 if (!editorStudios.length || editorStudios.some(c=>studios.includes(c.id))) errors.push('Editor studios need distinct launch names');
 if (!backdrops.length) errors.push('Include at least one video backdrop');
 for (const id of ['machines','motion','digital','tape','room','film','disc'])
@@ -404,7 +420,7 @@ const romFile=join(ui,'../src/vse88/WipeRom.inc');
 // Store each graph once. NUMBER nodes compile to constants, so each tile
 // needs only its label and the literal values that change between variants.
 const families=[...new Set(wipeCode.map(w=>w.family))];
-const rom=['// Generated by npm run spl:index from ui/spl/wipes. Slot numbers belong to saved cues.',
+const rom=['// Generated by npm run spl:index from ui/wipes. Slot numbers belong to saved cues.',
   'static constexpr const char *families[] = {'+families.map(s=>JSON.stringify(s)).join(', ')+'};',
   'static void load(WipeRom &rom) {'];
 for (let first=0;first<wipeCode.length;) {

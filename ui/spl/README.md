@@ -759,18 +759,18 @@ Each of these effects adds two cycles per pixel. To see where the time goes, ope
 
 ### Change the blades on Pinwheel
 
-From a wipe cue in **Vid**, choose **Classic → Pinwheel** and press **Script**. The preview opens on that cue’s channel. To explore without changing a cue, open **Script → Open → Wipes → [Pinwheel](wipes/27-pinwheel.spl)**. Choose **Preview** and pause halfway. An empty **Words** channel shows test bars here so you can see the shape before you add a title. Count the four wedges. In the line named `hands`, change `"b": 4` to `"b": 3` and preview again. Three wider wedges now sweep across the same picture in the same time. Try one blade. Where does it start?
+From a wipe cue in **Vid**, choose **Classic → Pinwheel** and press **Script**. The preview opens on that cue’s channel. To explore without changing a cue, open **Script → Open → Wipes → [Pinwheel](../wipes/27-pinwheel.json)**. Choose **Preview** and pause halfway. An empty **Words** channel shows test bars here so you can see the shape before you add a title. Count the four wedges. In the line named `hands`, change `"b": 4` to `"b": 3` and preview again. Three wider wedges now sweep across the same picture in the same time. Try one blade. Where does it start?
 
 **Run** gives the channel your version. Choose **Its own** on a wipe cue to use it. Cues that call the original Pinwheel still have four blades. Press **Try** to see the cue’s direction and border. With **Its own** selected, **Script** reopens the version installed on that channel.
 
 ### Turn an edge or a clock
 
-In **Vid → Wipes**, try **Linear 90**. Choose **Script**. The first NUMBER sets the phase to 64, a quarter of the way around a dial with 256 marks. Change it to 32 and preview again. The picture now enters on a diagonal. The [Bar](wipes/48-bar.spl) family opens two edges from a seam. In [Clock hands](wipes/146-clock.spl), try 4 and then -4. Watch which way the hands travel.
+In **Vid → Wipes**, try **Linear 90**. Choose **Script**. The first NUMBER sets the phase to 64, a quarter of the way around a dial with 256 marks. Change it to 32 and preview again. The picture now enters on a diagonal. The [Bar](../wipes/48-bar.json) family opens two edges from a seam. In [Clock hands](../wipes/146-clock.json), try 4 and then -4. Watch which way the hands travel.
 
-The [wipe folder](wipes) holds 372 tiles in 17 families. The 63 scripts include 32 individual classics. Each graph has a title and an editing tip. ROM graphs must be self-contained. To build a family, put a list after one NUMBER node, as in [Linear](wipes/32-linear.spl).
+The ROM wipes are data, not scripts: [ui/wipes](../wipes) holds 372 tiles in 17 families, a JSON file each family (63 files, 32 of them the single classics). Each file has a `title`, an `about` (the editing tip), its `family`, the `tiles` names in cue order, and the graph's `nodes`. Script shows a wipe as the script that puts it on a channel, so you edit and run it like any other. ROM graphs must be self-contained. To build a family, give one or more NUMBER nodes a list of `variants`, as in [Linear](../wipes/32-linear.json).
 
-```spl
-  ["phase", "NUMBER", 20, 20, {"v": 0}],  # @variants 0 16 32 48
+```json
+  "variants": {"phase": [0, 16, 32, 48]},
 ```
 
 The file number gives the first slot. The values fill consecutive slots, starting with the value on the node. Keep the order for saved cues. Script opens the chosen value as an ordinary number. Run `npm run spl:index` to regenerate [the chip table](../../src/vse88/WipeRom.inc), then `sh wasm/build_vse88.sh` to rebuild the browser chip. Add new shapes in Pictures as described below.
@@ -787,13 +787,13 @@ To make a slider, give a NUMBER row a label and its lowest and highest values. P
 
 Moving the slider edits `v` in the script and recompiles the preview. On the small display, tap the code icon to see the change. The song keeps its previous wipe until you run the script.
 
-In [Angled blinds](wipes/162-angled-blinds.spl), two `@variants` lists make 64 tiles. For each slat count, the compiler goes through every angle before moving to the next count. The final list always changes fastest. The `@family` line puts the tiles on the right page. Each `@tiles` line adds names in cue order, separated by vertical bars. Keep each name unique and at most 14 characters long.
+In [Angled blinds](../wipes/162-angled-blinds.json), two `variants` lists make 64 tiles. For each slat count, the compiler goes through every angle before moving to the next count. The list of the later node always changes fastest. `family` puts the tiles on the right page, and `tiles` names them in cue order. Keep each name unique and at most 14 characters long.
 
 Three nodes are useful when drawing a new shape.
 
-- **FIT** measures the lowest and highest values across the picture. Connect it directly to OUT. The lowest value appears first, the highest last. A constant map switches all at once. [Circle](wipes/56-circle.spl) uses it to reach the far corner from any starting point.
-- **RAMP** starts at zero, rises by an amount over a span and holds that value. A negative rise makes it fall. [Heart](wipes/91-heart.spl) adds sixteen ramps to trace the outline.
-- **HASHMOD** gives each pair of coordinates a repeatable number from zero to one below the limit. [Rain strips](wipes/339-rain-strips.spl) uses it to stagger the leading edge.
+- **FIT** measures the lowest and highest values across the picture. Connect it directly to OUT. The lowest value appears first, the highest last. A constant map switches all at once. [Circle](../wipes/56-circle.json) uses it to reach the far corner from any starting point.
+- **RAMP** starts at zero, rises by an amount over a span and holds that value. A negative rise makes it fall. [Heart](../wipes/91-heart.json) adds sixteen ramps to trace the outline.
+- **HASHMOD** gives each pair of coordinates a repeatable number from zero to one below the limit. [Rain strips](../wipes/339-rain-strips.json) uses it to stagger the leading edge.
 
 ### Take the next shot with a wipe
 

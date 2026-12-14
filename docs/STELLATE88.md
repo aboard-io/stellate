@@ -5241,8 +5241,8 @@ track's move, LEVEL, and the chip running on NOTES while the song plays.
 
 ### 43.9 The wipe pattern generator (2026-12-08, as built)
 
-The 32 ramps of 43.8 became the first family of a pattern generator. The [SPL source files](../ui/spl/wipes)
-define every shape, its variations and the names in the chooser. The catalog compiler stores each graph once
+The 32 ramps of 43.8 became the first family of a pattern generator. The [wipe files](../ui/wipes) (JSON: a graph,
+its variants and its tile names; Script shows each as a script) define every shape, its variations and the names in the chooser. The catalog compiler stores each graph once
 in `src/vse88/WipeRom.inc`, with one set of constants per tile. `Wipes.cpp` loads those graphs in saved cue
 order. The VSE-88 draws 372 shapes in 17 families.
 CLASSIC (the 32), LINEAR (16 angles), BAR (a bar out from a line, 8 angles), SHAPE (18 shapes: CIRCLE, ELLIPSE,

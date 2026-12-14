@@ -1,0 +1,22 @@
+{
+  "title": "Diag R",
+  "about": "Reverse the horizontal sweep before averaging it with the vertical one.",
+  "family": "CLASSIC",
+  "name": "DIAG R",
+  "tiles": ["DIAG R"],
+  "nodes": [
+    ["x", "X", 20, 20],
+    ["spanx", "MULT", 144, 20, {"a": "x", "b": 255}],
+    ["w", "WIDTH", 20, 110],
+    ["lastx", "SUB", 144, 110, {"a": "w", "b": 1}],
+    ["sweepx", "DIV", 268, 110, {"a": "spanx", "b": "lastx"}],
+    ["reverse", "SUB", 392, 110, {"a": 255, "b": "sweepx"}],
+    ["y", "Y", 20, 200],
+    ["spany", "MULT", 144, 200, {"a": "y", "b": 255}],
+    ["h", "HEIGHT", 20, 290],
+    ["lasty", "SUB", 144, 290, {"a": "h", "b": 1}],
+    ["sweepy", "DIV", 268, 290, {"a": "spany", "b": "lasty"}],
+    ["edge", "AVG", 516, 290, {"a": "reverse", "b": "sweepy"}],
+    ["out", "OUT", 640, 290, {"v": "edge"}]
+  ]
+}

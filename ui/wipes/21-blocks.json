@@ -1,0 +1,15 @@
+{
+  "title": "Blocks",
+  "about": "Each square shares one time. Double both divisors for larger blocks.",
+  "family": "CLASSIC",
+  "name": "BLOCKS",
+  "tiles": ["BLOCKS"],
+  "nodes": [
+    ["x", "X", 20, 20],
+    ["column", "DIV", 144, 20, {"a": "x", "b": 8}],
+    ["y", "Y", 20, 110],
+    ["row", "DIV", 144, 110, {"a": "y", "b": 8}],
+    ["grain", "HASHLOW", 268, 110, {"a": "column", "b": "row"}],
+    ["out", "OUT", 392, 110, {"v": "grain"}]
+  ]
+}

@@ -999,9 +999,9 @@ module.exports = (H, assert) => {
         await C.exec('spl.open',{name:A.wipePath(200),preview:true,ch:2}); H.frames(2);
         assert(hit('lo.sp.pixel.0') && hit('lo.sp.pixel.1'));
         tapId('lo.sp.pixel.0'); assert(await H.until(()=>A.pixelDraft()?.busy===false));
-        assert(!U.spl.src.includes('{"v":8}'));
+        assert(!U.spl.src.includes('{"v": 8}'));
         tapId('lo.sp.source'); H.frames(2); assert(A.pixelDraft().source);
-        tapId('lo.sp.picture'); assert(await H.until(()=>U.spl.src.includes('{"v":8}')));
+        tapId('lo.sp.picture'); assert(await H.until(()=>U.spl.src.includes('{"v": 8}')));
         assert.strictEqual(json(),base);
       });
     } finally {

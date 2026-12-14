@@ -1,0 +1,13 @@
+{
+  "title": "Dissolve",
+  "about": "Every pixel gets its own time. Try HASH for a different scattering.",
+  "family": "CLASSIC",
+  "name": "DISSOLVE",
+  "tiles": ["DISSOLVE"],
+  "nodes": [
+    ["x", "X", 20, 20],
+    ["y", "Y", 20, 110],
+    ["grain", "HASHLOW", 144, 110, {"a": "x", "b": "y"}],
+    ["out", "OUT", 268, 110, {"v": "grain"}]
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "title": "Block dissolve",
+  "about": "Try 8 for speckles and 16 for tiles. Feed a different size to each axis for rectangles.",
+  "family": "DISSOLVE",
+  "name": "BLOCK DISSOLVE",
+  "tiles": ["DISSOLVE 1", "DISSOLVE 2", "DISSOLVE 4", "DISSOLVE 8", "DISSOLVE 16"],
+  "variants": {"size": [1, 2, 4, 8, 16]},
+  "nodes": [
+    ["size", "NUMBER", 20, 20, {"v": 1}],
+    ["x", "X", 20, 114],
+    ["y", "Y", 20, 208],
+    ["column", "DIV", 144, 20, {"a": "x", "b": "size"}],
+    ["row", "DIV", 144, 114, {"a": "y", "b": "size"}],
+    ["grain", "HASHLOW", 268, 20, {"a": "column", "b": "row"}],
+    ["fit", "FIT", 392, 20, {"a": "grain"}],
+    ["out", "OUT", 516, 20, {"v": "fit"}]
+  ]
+}

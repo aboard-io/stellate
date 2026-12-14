@@ -39,9 +39,10 @@ try {
   }
   console.log('ok   a translation too long for its place, or without its placeholder, is refused');
   run([tool, '--pseudo', join(tmp, 'spl')]);
-  const out = run([join(root, 'tools/spl_catalog.mjs')], { S88_SPL: join(tmp, 'spl'), S88_SPL_CATALOG: join(tmp, 'cat/spl-catalog.js') });
+  const out = run([join(root, 'tools/spl_catalog.mjs')], { S88_SPL: join(tmp, 'spl'), S88_WIPES: join(tmp, 'wipes'), S88_SPL_CATALOG: join(tmp, 'cat/spl-catalog.js') });
   const cat = readFileSync(join(tmp, 'cat/spl-catalog.js'), 'utf8'), mine = readFileSync(join(root, 'ui/os/app/spl-catalog.js'), 'utf8');
   assert(cat.includes('"[Hàlf špééd') && !cat.includes('"Half speed"'), 'the catalog carries the translated words');
+  assert(cat.includes('"title": "[Léft ~~]"') && !cat.includes('"title": "Left"'), 'and the wipes\' (ui/wipes, beside it)');
   const files = (/** @type {string} */ s) => s.split('\n').filter(l => /^window\.S88App\.(splFiles|splPaths) = /.test(l) || /^  "[a-z-]+\/[^"]+": "/.test(l)).join('\n');
   assert.strictEqual(files(cat), files(mine), 'the same scripts, by the same names, in the same folders');
   console.log('ok   pseudo-translated, every script reads and passes the catalog: ' + out.trim());

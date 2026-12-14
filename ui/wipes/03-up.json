@@ -1,0 +1,16 @@
+{
+  "title": "Up",
+  "about": "The last row becomes the first. Connect sweep straight to out to reverse it.",
+  "family": "CLASSIC",
+  "name": "UP",
+  "tiles": ["UP"],
+  "nodes": [
+    ["y", "Y", 20, 20],
+    ["spany", "MULT", 144, 20, {"a": "y", "b": 255}],
+    ["h", "HEIGHT", 20, 110],
+    ["lasty", "SUB", 144, 110, {"a": "h", "b": 1}],
+    ["sweepy", "DIV", 268, 110, {"a": "spany", "b": "lasty"}],
+    ["reverse", "SUB", 392, 110, {"a": 255, "b": "sweepy"}],
+    ["out", "OUT", 516, 110, {"v": "reverse"}]
+  ]
+}

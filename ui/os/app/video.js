@@ -29,7 +29,7 @@ vid.BLENDS = ['ADD', 'MULTIPLY', 'SCREEN', 'DIFFERENCE', 'KEY'];
 vid.FPS = [30, 25];
 vid.TRIGS = ['NOTES', 'SYLLABLES'];
 vid.CUE_DO = ['CUT IN', 'CUT OUT', 'WIPE IN', 'WIPE OUT', 'WORDS'];
-// the wipe ROM's 32 ramps (ui/spl/wipes), by name
+// the wipe ROM's 32 ramps (ui/wipes), by name
 vid.WIPES = ['LEFT', 'RIGHT', 'DOWN', 'UP', 'DIAG L', 'DIAG R', 'BOX OUT', 'BOX IN', 'IRIS OUT', 'IRIS IN', 'DIAMOND', 'CLOCK',
   'ANTICLOCK', 'BLINDS', 'BLINDS V', 'CHECKER', 'DOORS OUT', 'DOORS IN', 'SPLIT OUT', 'SPLIT IN', 'DISSOLVE', 'BLOCKS', 'SLANT',
   'CROSS', 'WAVE', 'SPIRAL', 'STAR', 'PINWHEEL', 'TEETH', 'RAIN', 'BANDS', 'BRICKS'];

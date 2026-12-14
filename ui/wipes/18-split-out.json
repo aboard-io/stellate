@@ -1,0 +1,17 @@
+{
+  "title": "Split Out",
+  "about": "Two edges move up and down from the horizon.",
+  "family": "CLASSIC",
+  "name": "SPLIT OUT",
+  "tiles": ["SPLIT OUT"],
+  "nodes": [
+    ["y", "Y", 20, 20],
+    ["h", "HEIGHT", 20, 110],
+    ["halfy", "SHIFT", 144, 110, {"a": "h", "n": -1}],
+    ["dy", "SUB", 268, 110, {"a": "y", "b": "halfy"}],
+    ["gapy", "ABS", 392, 110, {"a": "dy"}],
+    ["spany", "MULT", 516, 110, {"a": "gapy", "b": 255}],
+    ["edgey", "DIV", 640, 110, {"a": "spany", "b": "halfy"}],
+    ["out", "OUT", 764, 110, {"v": "edgey"}]
+  ]
+}

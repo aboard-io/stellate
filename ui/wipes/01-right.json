@@ -1,0 +1,16 @@
+{
+  "title": "Right",
+  "about": "Subtract the sweep from 255 to bring the right edge in first.",
+  "family": "CLASSIC",
+  "name": "RIGHT",
+  "tiles": ["RIGHT"],
+  "nodes": [
+    ["x", "X", 20, 20],
+    ["spanx", "MULT", 144, 20, {"a": "x", "b": 255}],
+    ["w", "WIDTH", 20, 110],
+    ["lastx", "SUB", 144, 110, {"a": "w", "b": 1}],
+    ["sweepx", "DIV", 268, 110, {"a": "spanx", "b": "lastx"}],
+    ["reverse", "SUB", 392, 110, {"a": 255, "b": "sweepx"}],
+    ["out", "OUT", 516, 110, {"v": "reverse"}]
+  ]
+}

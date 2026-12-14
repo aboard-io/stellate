@@ -4,12 +4,15 @@
 //
 //   node tools/spl_strings.mjs            write ui/spl/strings.json (the words, an id each, where each is used)
 //   node tools/spl_strings.mjs --check    fail if it is stale (a script's words changed without it)
-//   node tools/spl_strings.mjs --apply LANG TABLE OUT   copy ui/spl to OUT with TABLE's words ({id: text}) in place
-//   node tools/spl_strings.mjs --build LANG TABLE OUT   all a translated deploy needs, as files to lay over ui/: OUT/spl
-//                                         and the screen's catalog, pictures and voices made from it
+//   node tools/spl_strings.mjs --apply LANG TABLE OUT   copy ui/spl to OUT with TABLE's words ({id: text}) in place,
+//                                         and ui/wipes beside it (OUT/../wipes: index both with S88_SPL and S88_WIPES)
+//   node tools/spl_strings.mjs --build LANG TABLE OUT   all a translated deploy needs, as files to lay over ui/: OUT/spl,
+//                                         OUT/wipes and the screen's catalog, pictures and voices made from them
 //   node tools/spl_strings.mjs --pseudo OUT   a pseudo-translated copy (every word bracketed and lengthened by a
 //                                         third), to see that the scripts still read and run with other words
 //
+// A ROM wipe (ui/wipes/NN-name.json) is data: its words are its title and about, kept as wipes/NN-name:1 @title and
+// :2 @about, the lines they stood on when wipes were scripts.
 // What counts as words, by where a string stands (a name is not words: a module, a jack, a command, a note):
 //   say and fail; the @title, @about and @module tags; a map's value under a key in WORDS (title:, ask:, tip: ...);
 //   an argument to a def (in the script or a library it uses) whose parameter is named in WORDS; a command's
@@ -22,7 +25,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SPL = path.join(ROOT, 'ui', 'spl'), OUT = path.join(SPL, 'strings.json');
+const SPL = path.join(ROOT, 'ui', 'spl'), WIPES = path.join(ROOT, 'ui', 'wipes'), OUT = path.join(SPL, 'strings.json');
 export const WORDS = new Set(['title', 'about', 'goal', 'ask', 'recap', 'done', 'miss', 'late', 'linked', 'added', 'removed', 'label', 'tip',
   'text', 'hint', 'message', 'prompt', 'task', 'intro', 'finish', 'why', 'fix', 'caption', 'question', 'answer', 'summary', 'detail', 'help',
   'guide', 'listen', 'listenFor', 'play', 'left', 'right', 'touch']);
@@ -54,11 +57,15 @@ const S = ctx.window.S88Spl;
 function scripts() {
   /** @type {[string, string][]} */ const out = [];
   for (const p of fs.readdirSync(SPL, { recursive: true }).map(String).filter(f => f.endsWith('.spl')).sort()) {
-    const parts = p.split(path.sep); if (parts[0] === 'mangles' && parts[1] === 'patched') continue;
+    const parts = p.split(path.sep); if ((parts[0] === 'mangles' && parts[1] === 'patched') || parts[0] === 'wipes') continue;
     out.push([parts[0] + '/' + parts.at(-1).slice(0, -4), path.join(SPL, p)]);
   }
   return out;
 }
+/** every ROM wipe: [id (wipes/name), path] */
+const wipes = () => fs.readdirSync(WIPES).filter(f => f.endsWith('.json')).sort().map(f => /** @type {[string, string]} */ (['wipes/' + f.slice(0, -5), path.join(WIPES, f)]));
+/** a wipe's words: [text, line, how] */
+const wipeWords = (/** @type {string} */ src) => { const w = JSON.parse(src); return /** @type {[string, number, string][]} */ ([[w.title, 1, '@title'], [w.about, 2, '@about']]); };
 const libPath = new Map(scripts().filter(([id]) => id.startsWith('libraries/')).map(([id, p]) => [id.slice(10), p]));
 /** @type {Map<string, any>} */ const parsedCache = new Map();
 const parsed = (/** @type {string} */ p) => { if (!parsedCache.has(p)) parsedCache.set(p, S.parse(fs.readFileSync(p, 'utf8'))); return parsedCache.get(p); };
@@ -108,8 +115,8 @@ export const idOf = (/** @type {string} */ text) => crypto.createHash('sha1').up
 
 function catalog() {
   /** @type {Map<string, { id: string, text: string, vars?: string[], max?: number, at: string[] }>} */ const words = new Map();
-  for (const [id, p] of scripts()) {
-    let found; try { found = wordsOf(fs.readFileSync(p, 'utf8'), id.split('/')[0]); } catch (e) { throw Error(id + ': ' + /** @type {Error} */ (e).message); }
+  for (const [id, p] of [...scripts(), ...wipes()]) {
+    let found; try { const src = fs.readFileSync(p, 'utf8'); found = p.endsWith('.json') ? wipeWords(src) : wordsOf(src, id.split('/')[0]); } catch (e) { throw Error(id + ': ' + /** @type {Error} */ (e).message); }
     for (const [text, line, how] of found) {
       const w = words.get(text) || { id: idOf(text), text, at: [] };
       const vars = [...text.matchAll(/\{([a-z][a-z0-9]*)\}/gi)].map(m => m[1]); if (vars.length) w.vars = vars;
@@ -144,8 +151,19 @@ function apply(/** @type {Record<string, string>} */ table, /** @type {string} *
     if (!check.ok) throw Error(path.relative(SPL, p) + ' no longer reads after translation: line ' + check.line + ': ' + check.error);
     fs.writeFileSync(to, res);
   }
+  // the wipes, beside the copy of ui/spl: every one, its title and about translated in place
+  const wipesOut = path.join(path.dirname(path.resolve(out)), 'wipes'); fs.mkdirSync(wipesOut, { recursive: true });
+  for (const [id, p] of wipes()) {
+    let src = fs.readFileSync(p, 'utf8'); const own = JSON.parse(src);
+    for (const [text, , how] of wipeWords(src)) {
+      const t = table[idOf(text)], key = how.slice(1); if (t == null) continue;
+      src = src.replace(new RegExp('("' + key + '"\\s*:\\s*)"(?:[^"\\\\]|\\\\.)*"'), (_, k) => k + JSON.stringify(t.replace(/\n/g, ' '))); own[key] = t.replace(/\n/g, ' '); n++;
+    }
+    if (JSON.stringify(JSON.parse(src)) !== JSON.stringify(own)) throw Error(id + ': the translation reached past its title and about');
+    fs.writeFileSync(path.join(wipesOut, path.basename(p)), src);
+  }
   const done = new Set(scripts().map(([, p]) => p)); // (everything else as it is: README, json, mangles/patched)
-  for (const f of fs.readdirSync(SPL, { recursive: true }).map(String).filter(f => !done.has(path.join(SPL, f)))) { const from = path.join(SPL, f); if (fs.statSync(from).isFile()) { fs.mkdirSync(path.dirname(path.join(out, f)), { recursive: true }); fs.copyFileSync(from, path.join(out, f)); } }
+  for (const f of fs.readdirSync(SPL, { recursive: true }).map(String).filter(f => !done.has(path.join(SPL, f)) && f.split(path.sep)[0] !== 'wipes')) { const from = path.join(SPL, f); if (fs.statSync(from).isFile()) { fs.mkdirSync(path.dirname(path.join(out, f)), { recursive: true }); fs.copyFileSync(from, path.join(out, f)); } }
   return n;
 }
 
@@ -153,13 +171,13 @@ if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import
 function main(/** @type {string[]} */ argv) {
 const [mode, a1, a2, a3] = argv;
 if (mode === '--build') {
-  const spl = path.join(a3, 'spl'), n = apply(JSON.parse(fs.readFileSync(a2, 'utf8')), spl), env = { ...process.env, S88_SPL: spl };
+  const spl = path.join(a3, 'spl'), n = apply(JSON.parse(fs.readFileSync(a2, 'utf8')), spl), env = { ...process.env, S88_SPL: spl, S88_WIPES: path.join(a3, 'wipes') };
   const node = (/** @type {string} */ tool, /** @type {Record<string, string>} */ more) => execFileSync(process.execPath, [path.join(ROOT, 'tools', tool)], { env: { ...env, ...more }, stdio: 'inherit' });
   node('spl_catalog.mjs', { S88_SPL_CATALOG: path.join(a3, 'os/app/spl-catalog.js') });
   fs.mkdirSync(path.join(a3, 'os/core'), { recursive: true }); fs.renameSync(path.join(a3, 'os/app/micro-pictures.js'), path.join(a3, 'os/core/micro-pictures.js'));
   node('spl_voices.mjs', { S88_VOICES: path.join(a3, 'os/core/micro-voices.js') });
   console.log('spl strings: ' + n + ' put in (' + a1 + '); lay ' + a3 + ' over ui/');
-} else if (mode === '--apply') { const n = apply(JSON.parse(fs.readFileSync(a2, 'utf8')), a3); console.log('spl strings: ' + n + ' put in (' + a1 + ') -> ' + a3); }
+} else if (mode === '--apply') { const n = apply(JSON.parse(fs.readFileSync(a2, 'utf8')), a3); console.log('spl strings: ' + n + ' put in (' + a1 + ') -> ' + a3 + ' and ' + path.join(path.dirname(path.resolve(a3)), 'wipes')); }
 else if (mode === '--pseudo') {
   const { strings } = JSON.parse(catalog());
   /** @type {Record<string, string>} */ const table = {};
