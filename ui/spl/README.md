@@ -390,6 +390,10 @@ Open [Tremolo](effects/tremolo.spl) in Script and choose **Preview** on the smal
 
 `beatPhase(beats)` tells you how far the song has travelled through a repeating cycle. It starts at zero, rises towards one, then returns to zero. Try replacing the phase line with `let phase = beatPhase(3)`. The next swell lands on beat four. Apply the effect to hear how a three-beat pulse moves through four-beat bars.
 
+[Sponsor Duck](effects/sponsor-duck.spl) uses `songPhase(beats)` to lower the volume at the end of a phrase. During playback it works like `beatPhase`. Before the song starts or when you stop, it returns −1. That lets the volume recover. Use `beatPhase` when you want the pulse to continue while stopped.
+
+Try `signal buzz 7 beats from beat 28`. The preview shows beats 28 through 34, so you can see the dip at the end of bar eight and hear the return. Count the first beat as 1. The preview starts with empty effect memory and leaves the song playhead alone.
+
 | Expression | One cycle lasts |
 | --- | --- |
 | `beatPhase(0.25)` | A sixteenth note |

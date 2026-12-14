@@ -1473,7 +1473,7 @@ void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, do
             const double p0 = running ? pos16 + inc16 * i0 : k[3], st = go ? inc16 : 0;
             for (int i = 0; i < m; ++i) {
                 const double c = (p0 + st * i) / (4 * nb);
-                d[i] = c - std::floor(c);
+                d[i] = im == 2 && (!running || c < 0) ? -1 : c - std::floor(c);
             }
             const double pos = p0 + st * (m - 1), c = pos / (4 * nb);
             k[1] = std::floor(c); k[2] = std::floor(pos / 4);

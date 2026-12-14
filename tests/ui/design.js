@@ -163,7 +163,7 @@ module.exports = (H, assert) => {
       }
       assert.strictEqual(D.length, MC.NATIVES.length + OWN.length, 'every insert of the machine is there to open, and the factory\'s own after them: ' + D.length);
       assert.deepStrictEqual(D.slice(MC.NATIVES.length).map(m => m.name), OWN, 'the factory\'s own (49.4) last');
-      const PORTS = ['TRANCE GATE', 'CHOPPER', 'FILTER', 'DRIVE', 'CRUSHER', 'AUTOPAN', 'COMPRESSOR', 'NOISE GATE', 'WAH', 'TREMOLO', 'EXCITER', 'DE-ESSER', 'RING MOD', 'LO-FI', 'ECHO', 'PING-PONG', 'WIDER', 'DOUBLER', 'FLANGER', 'TRANSIENT'].concat(OWN);
+      const PORTS = ['TRANCE GATE', 'CHOPPER', 'FILTER', 'DRIVE', 'CRUSHER', 'AUTOPAN', 'COMPRESSOR', 'NOISE GATE', 'WAH', 'TREMOLO', 'EXCITER', 'DE-ESSER', 'RING MOD', 'LO-FI', 'ECHO', 'PING-PONG', 'WIDER', 'DOUBLER', 'FLANGER', 'TRANSIENT', 'SPONSOR DUCK'].concat(OWN);
       assert.deepStrictEqual(D.filter(m => m.ported).map(m => m.name).sort(), PORTS.slice().sort(), 'the ECHO and the simple inserts are ported to microcode, the others open as native blocks');
       assert.deepStrictEqual(A.designOpenOpts().map(o=>o.hint),D.map(m=>m.ported?'SPL':'NATIVE'));
       // (the screen's prices for the DSP-88's budget are the engine's: S88Micro.NATIVES is held to Model.cpp by s88micro)
@@ -1424,6 +1424,27 @@ module.exports = (H, assert) => {
       assert.strictEqual(d.wet[0].length,d.dry.length);
       assert(d.wet[0].some((v,i)=>i>d.scopeSamples && v!==0));
       lints('Diffuser preview');
+    } finally { Doc.load(original); Object.assign(U.spl,saved); Object.assign(U.design,design); H.frames(1); }
+  };
+  T['design: Sponsor Duck previews the eighth bar without playing seven bars first'] = async () => {
+    const original=V.clone(M.song), saved={...U.spl}, design={...U.design};
+    try {
+      await C.exec('song.init',{}, {confirmed:true}); H.page('design');
+      C.exec('song.bpm',{value:120});
+      await C.exec('spl.open',{name:'effects/sponsor-duck'});
+      C.exec('spl.effect',{k:0,value:100});
+      for (const bpm of [120,160]) {
+        if (bpm!==120) C.exec('song.bpm',{value:bpm});
+        assert(await H.until(()=>A.effectDraft()?.wet));
+        const d=A.effectDraft();
+        assert.strictEqual(d.wet[0].length,7*60*32000/bpm);
+        const gain=beat=>{
+          const i=Math.round((beat-28)*d.samplesPerBeat)+23;
+          return d.wet[0][i]/d.dry[i];
+        };
+        assert(gain(30)>0.99 && gain(32)<0.15 && gain(34)>0.98);
+        lints('Sponsor Duck '+bpm);
+      }
     } finally { Doc.load(original); Object.assign(U.spl,saved); Object.assign(U.design,design); H.frames(1); }
   };
   T['design: Ping-Pong previews two long repeats across tempo changes'] = async () => {

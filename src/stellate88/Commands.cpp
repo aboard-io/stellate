@@ -636,7 +636,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         for (size_t i = 0; i < n; ++i) { inL[i] = float(a[1][i].num(0)); inR[i] = float(a[2][i].num(0)); }
         std::vector<float> side;
         if (a[10].isArray()) { side.resize(n); for (size_t i = 0; i < n; ++i) side[i] = float(a[10][i].num(0)); m.setSide(side.data()); }
-        if (a[11].isNumber()) m.setTrack(a[11].integer(-1), !a[12].isNumber() || a[12].num(1) != 0);
+        if (a[11].isNumber() || a[12].isNumber()) m.setTrack(a[11].integer(-1), a[12].num(1) != 0);
         float k[mc::NKNOB];
         for (int q = 0; q < mc::NKNOB; ++q) k[q] = float(a[3][size_t(q)].num(q < 4 ? 0 : 50)); // (P5..P16 left out: 50, as a slot's)
         const bool tr = a[13].isArray();

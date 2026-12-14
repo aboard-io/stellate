@@ -233,7 +233,7 @@ function renderEffect(d) {
     if (i===release) dsp.note(0,velocity);
     const part=d.dry.subarray(i,Math.min(i+4096,i<release?release:d.dry.length));
     if (d.side) dsp.setSide(d.side.subarray(i,i+part.length));
-    const {L,R}=dsp.run(part,part,d.values,bpm,inc*i,inc);
+    const {L,R}=dsp.run(part,part,d.values,bpm,4*((d.read.face.startBeat??1)-1)+inc*i,inc);
     for (let j=0;j<part.length;j++) peak=Math.max(peak,Math.abs(L[j]),Math.abs(R[j]));
     if (!Number.isFinite(peak)) { d.error='Check the output level.'; return; }
     left.set(L,i); right.set(R,i);

@@ -84,7 +84,7 @@
     ["BENV","B","B","W",4,0,1,3,1,2],
     ["QBP","Q","K","-",1,1,1,0,0,2],
     ["BSIDE","B","-","-",2,0,1,0,1,2],
-    ["BCLOCK","B","-","W",4,0,1,4,1,2],
+    ["BCLOCK","B","-","W",4,0,1,4,2,2],
     ["VBANK","V","B","K",10,0,1,3,127,2],
     ["VENV","V","V","K",3,0,0,2,0,2],
     ["VMUL","V","V","V",2,0,0,0,0,2],
@@ -1917,7 +1917,7 @@
           case 'BCLOCK': {
             const nb = mx(K[bi], 1 / 16), go = running || im === 0;
             const p0 = running ? pos16 + inc16 * i0 : K[bi + 3], st = go ? inc16 : 0, pos = p0 + st * (m - 1);
-            for (let i = 0; i < m; ++i) { const c = (p0 + st * i) / (4 * nb); d[i] = c - Math.floor(c); }
+            for (let i = 0; i < m; ++i) { const c = (p0 + st * i) / (4 * nb); d[i] = im === 2 && (!running || c < 0) ? -1 : c - Math.floor(c); }
             K[bi + 1] = Math.floor(pos / (4 * nb)); K[bi + 2] = Math.floor(pos / 4); K[bi + 3] = go ? pos + inc16 : pos; break;
           }
           case 'VBANK': {

@@ -659,6 +659,44 @@ int main() {
         }
     }
 
+    // Seek across both sides of the final beat, then stop while ducking.
+    {
+        const auto p = mc::fromJson(Json::parse(slurp(std::string(S88_UI_DIR) + "/micro/sponsor-duck.json")));
+        const double inc = 8 / double(SR);
+        double energy = 0, error = 0;
+        bool released = true;
+        for (int period = 0; period < 4; ++period) for (int length = 0; length < 3; ++length) {
+            InsertProc ref;
+            ref.prepare(SR); ref.provision(INS_SPONSOR);
+            InsertSlot slot;
+            slot.type = INS_SPONSOR; slot.mix = 100;
+            slot.p[0] = float(period); slot.p[1] = 60; slot.p[2] = float(length); slot.p[3] = 0;
+            const float knobs[] = { float(std::round(period * 100.0 / 3)), 60, float(length * 50), 0 };
+            mc::Machine dsp;
+            dsp.load(p, SR);
+            for (int step = 0; step < 5; ++step) {
+                Clock c;
+                c.running = step != 4; c.bpm = 120; c.sr = SR; c.inc16 = inc;
+                dsp.setTrack(-1, c.running);
+                const double positions[] = { -2, 128 - (4 << length) - 61 * inc, 128 - 61 * inc, 126, 126 };
+                for (int i = 0; i < 8192; i += 128) {
+                    c.pos16 = positions[step] + i * inc;
+                    float in[128], l[128], r[128], x[128], y[128];
+                    std::fill_n(in, 128, 0.25f);
+                    std::copy_n(in, 128, l); std::copy_n(in, 128, r);
+                    ref.process(slot, l, r, 128, c, 1);
+                    dsp.run4(in, in, x, y, 128, knobs, c.bpm, c.pos16, inc);
+                    for (int j = 0; j < 128; ++j) {
+                        energy += l[j] * l[j];
+                        error += (l[j] - x[j]) * (l[j] - x[j]);
+                    }
+                    if (i == 8064 && (step == 3 || step == 4)) released = released && (step == 3 ? x[127] < 0.04f : x[127] > 0.249f);
+                }
+            }
+        }
+        check(p.ok && released && energy > 0 && error < 1e-6 * energy, "SPONSOR DUCK all periods and lengths, seek and stop, relative RMS " + std::to_string(std::sqrt(error / energy)));
+    }
+
     // Exercise the actual mixer ramp, including gain changes between blocks.
     {
         Song song;

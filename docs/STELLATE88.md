@@ -7709,8 +7709,8 @@ sustain)` is the same, so scripts that call it run unchanged. Tests: tests/ui/ra
 SUSTAIN, RELEASE; RELEASE starting at DECAY; turned to 15 ms by `design.param`, the note gone 0.1 s after the key
 where the 500 ms release still sounds, and the held note the same).
 
-**49.3 The simple inserts in microcode**. In Music Effect Design, 20 machine inserts open as editable
-SPL with a faceplate, source and microcode listing. The other 36 open as native blocks. Opening a program
+**49.3 The simple inserts in microcode**. In Music Effect Design, 21 machine inserts open as editable
+SPL with a faceplate, source and microcode listing. The other 35 open as native blocks. Opening a program
 copies it into the song. USE puts it on a track as a USER insert with its initial knob settings.
 
 The `@insert` declarations bind them to existing machine names.
@@ -7745,6 +7745,7 @@ these (and 49.4's) to the engine, to the bit where no maths function is called, 
 | PING-PONG | 167 | 68 | within 0.1% at all nine time positions |
 | FLANGER | 64 | 36 | within 0.1% at three free-running rates |
 | DOUBLER | 124 | 72 | within 0.1% with the same seed |
+| SPONSOR DUCK | 45 | 12 | within 0.1% across all periods and lengths, seeks and stops |
 | TRANSIENT | 156 | 40 | within 0.1% at four fixed settings and under automation |
 | WIDER | 51 | 32 | within 0.1% including mono |
 | TRANCE GATE | 121 | 20 | its rounding |
@@ -7782,7 +7783,8 @@ pack's programs have it, so a program can make its own carrier at the track's pi
 (not counted up), so "every N beats" falls on the downbeat however long the song has played; K b+1 the cycles so far,
 K b+2 the beats (whole numbers, at the chunk's end), K b+3 its place in sixteenths. A bar is four beats (the machine has
 no other metre). Stopped, imm 0 runs on at the tempo from where the song stopped (the effect keeps moving while you
-tweak), imm 1 holds still; PLAY takes it back to the song's place.
+tweak). Mode 1 holds still. Mode 2 returns −1 while stopped and before the first beat, allowing a gain envelope
+to recover during a pause. All three follow the song position when playback resumes.
 
 *The band bank: vector registers.* V0..V3, each up to 32 lanes of a chunk (made when a program that uses one loads; a
 voice's LIVE machine has none). The verifier counts each register's lanes from the instruction that last wrote it,

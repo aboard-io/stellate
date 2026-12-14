@@ -108,7 +108,7 @@ enum Op : uint8_t {
     // the second input, the song's clock, the band bank (49.4)
     BSIDE,   // d = the insert's KEY, mono (imm 0; 0 with none), or imm 1: 1 while it has one, else 0
     BCLOCK,  // d = the phase 0..1 over K b beats, locked to the song; K b+1 the cycles, K b+2 the beats (whole), K b+3 its
-             // place (sixteenths). Stopped: imm 0 runs on at the tempo, imm 1 holds
+             // place (sixteenths). Stopped: imm 0 runs on at the tempo, imm 1 holds, imm 2 outputs -1 (also before zero)
     VBANK,   // V d = B a through imm & 63 band-passes (1..32 lanes) spaced evenly in octaves from K b Hz to K b+1, Q K b+2;
              // imm + 64: each band two band-passes in cascade (steeper)
     VENV,    // V d = each lane of V a's envelope: rising by K b, falling by K b+1 a sample

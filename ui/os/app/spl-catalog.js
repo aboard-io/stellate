@@ -630,6 +630,7 @@ window.S88App.splFiles = {
     "plucked-string",
     "ring-mod",
     "smoother",
+    "sponsor-duck",
     "stiff-string",
     "string",
     "trance-gate",
@@ -1257,6 +1258,12 @@ window.S88App.splMetadata = {
     "factory": "12",
     "icon": "fx:FILTER",
     "about": "Lower Base, then raise Sense. Listen for the attack returning as the tail stays soft."
+  },
+  "effects/sponsor-duck": {
+    "title": "Sponsor Duck",
+    "insert": "SPONSOR DUCK",
+    "icon": "fx:SPONSOR DUCK",
+    "about": "Listen for the dip at the end of bar eight. Switch Length to one beat, then raise Fade to soften the return."
   },
   "effects/stiff-string": {
     "title": "Stiff string",

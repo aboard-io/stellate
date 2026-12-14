@@ -94,7 +94,9 @@ The ten tools share [listening comparisons](../ui/spl/studios/README.md) across 
 
 [17 graph templates](../ui/spl/README.md#wire-a-dsp-patch) and [10 studio tools](../ui/spl/studios/README.md#wire-a-studio-tool) are built from `design.dsp` scripts. [Round-trip checks](../tests/dsp-patches.test.mjs) compare each script with its board and verify diagnostics for broken connections. [Studio checks](../tests/studio-patches.test.mjs) cover defaults, installation and Undo.
 
-20 of 56 machine inserts now open as editable SPL. [Flanger](../ui/spl/effects/flanger.spl) uses DLOOP for stereo feedback and [Doubler](../ui/spl/effects/doubler.spl) uses BDRIFT for repeatable tape drift. Both run in blocks. Across 101 fixed settings at 44.1, 48 and 96 kHz, relative RMS error stayed below 0.003% for both and for [Transient](../ui/spl/effects/transient.spl). The mixer keeps the cheaper native versions. Flanger uses a free-running oscillator and Doubler has a fixed seed.
+21 of 56 machine inserts now open as editable SPL. [Sponsor Duck](../ui/spl/effects/sponsor-duck.spl) uses the DSP clock to release the gain when playback stops. Its seven-beat preview starts on beat 28 and shows the end of bar eight at every setting. [Mixer tests](../tests/s88micro.cpp) cover all twelve period and length combinations, seeks, negative positions and stops.
+
+[Flanger](../ui/spl/effects/flanger.spl) uses DLOOP for stereo feedback and [Doubler](../ui/spl/effects/doubler.spl) uses BDRIFT for repeatable tape drift. Both run in blocks. Across 101 fixed settings at 44.1, 48 and 96 kHz, relative RMS error stayed below 0.003% for both and for [Transient](../ui/spl/effects/transient.spl). The mixer keeps the cheaper native versions. Flanger uses a free-running oscillator and Doubler has a fixed seed.
 
 [Transient](../ui/spl/effects/transient.spl) declares `automation 16` to match native knob timing. Changing all four controls every 4,096 samples now gives 0.0017% relative RMS error across 44.1, 48 and 96 kHz, down from 7.2%. Its budget rises from 125 to 156 cycles. The [mixer regression](../tests/s88micro.cpp) also changes all four controls every 128 samples.
 

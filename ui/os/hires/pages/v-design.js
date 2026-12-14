@@ -613,13 +613,22 @@ V.effectScope=(d,x,y,w,h)=>{
     return;
   }
   const stereo=d.read.face.stereo;
-  const rows=!stereo && d.side ? 3 : 2, left=stereo?16:w<150?26:42, width=w-left-4;
+  const rows=!stereo && d.side ? 3 : 2, left=d.read.face.startBeat!=null?42:stereo?16:w<150?26:42, width=w-left-4;
   const count=d.scopeSamples, ms=d.scopeMs;
-  const axis=ms!=null;
+  const start=ms==null ? d.read.face.startBeat : undefined;
+  const axis=ms!=null || start!=null;
   const plot=h-(axis?11:0), height=Math.floor((plot-2)/rows)-2;
   G.fill(x,y,w,h,'well');
   const beat=width*d.samplesPerBeat/count;
-  if (axis) {
+  if (start!=null) {
+    const n=d.read.face.beats??1, labelWidth=G.tw(String(start+n-1),'small');
+    const stride=Math.max(1,Math.ceil((labelWidth+3)/beat));
+    if (G.tw('Beat','small')+4<=left) G.text(x+4,y+h-6,'Beat','wellText','small');
+    for (let k=0;k<n;k+=stride) {
+      const label=String(start+k), span=Math.min(stride,n-k)*beat;
+      if (span>=labelWidth) G.text(x+left+2+Math.round(k*beat+Math.max(0,(beat-G.tw(label,'small'))/2)),y+h-6,label,'wellText','small');
+    }
+  } else if (ms!=null) {
     const end=ms+' ms';
     G.text(x+left+2,y+h-6,'0','wellText','small');
     G.text(x+w-3-G.tw(end,'small'),y+h-6,end,'wellText','small');
@@ -1555,7 +1564,7 @@ function explainStep(op, args, p) {
     case 'VMIX': return Number(args[3])?'Pan each band of '+a+' using positions starting at '+b+'.':'Sum the bands of '+a+' into '+out+'.';
     case 'VLANE': return 'Take band '+(Number(b)+1)+' from '+a+' into '+out+'.';
     case 'BSIDE': return Number(a)?'Check whether Input B is connected.':'Read the sound from Input B.';
-    case 'BCLOCK': return out + ' = phase over ' + a + ' beats, aligned with the song';
+    case 'BCLOCK': return out + ' = phase over ' + a + ' beats' + (b==='2'?', −1 before playback or when stopped':b==='1'?', held when stopped':', continuing when stopped');
     case 'KNOTE': return out + ' = ' + (a==='2'?'latest track note (−1 before the first note)':a==='1'?'latest strike velocity (0 to 1)':'gate (1 while a key is held)');
     case 'DLOOP': return out+' = '+((Number(args[3])&256)?'delay tap':'feedback mix')+' on line '+(Number(args[3])&3)+', time in B'+((Number(args[3])>>4)&15);
     case 'BENV': return out+' = '+(Number(args[3])?'peak of ':'envelope of ')+a+' using '+b;

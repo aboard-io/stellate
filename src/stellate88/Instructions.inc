@@ -79,7 +79,7 @@
     { "QBP", K_Q, K_K, K_NONE, 1, true, true, 0, 0, 2 },               // biquad d a band-pass at a Hz, Q imm
     // the second input, the clock, the band bank (49.4). A vector instruction's price is a lane's (verify counts the lanes)
     { "BSIDE", K_B, K_NONE, K_NONE, 2, false, true, 0, 1, 2 },   // d = the KEY (imm 0) or 1 while there is one (imm 1)
-    { "BCLOCK", K_B, K_NONE, K_KW, 4, false, true, 4, 1, 2 },    // d = the phase over K b beats; K b.. beats, cycles, beat, place; imm 1 holds when stopped
+    { "BCLOCK", K_B, K_NONE, K_KW, 4, false, true, 4, 2, 2 },    // phase over K b beats. 1 holds when stopped, 2 returns -1 before playback or when stopped
     { "VBANK", K_V, K_B, K_K, 10, false, true, 3, 127, 2 },      // V d = B a through imm & 63 band-passes, K b.. low Hz, high Hz, Q; imm + 64 two in cascade (a lane a stage)
     { "VENV", K_V, K_V, K_K, 3, false, false, 2, 0, 2 },         // V d = V a's envelopes; K b rise, K b+1 fall a sample
     { "VMUL", K_V, K_V, K_V, 2, false, false, 0, 0, 2 },               // V d = V a x V b

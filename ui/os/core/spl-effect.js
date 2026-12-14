@@ -39,7 +39,7 @@
   const bandOps=Object.keys(bandCalls);
   const phaseCalls={syncPhase:['beats','freeHz'],phaseHz:['rateHz'],phaseStep:['turnsPerSample'],blockPhaseHz:['rateHz']};
   const signatures={glide:['target','amount'],fastSinTurns:['turns'],cubicSat:['signal'],...bandCalls,...phaseCalls,stepMask:['pattern','step'],noiseBlock:['seed'],noise:['seed'],noiseHz:['seed','rateHz'],lag:['signal','amount'],sampleHold:['signal','trigger'],roundAway:['signal'],softLimit:['signal'],
-    beatCycle:['beats'],beatPhase:['beats'],blockPhase:['beats'],tickHz:['rate'],
+    beatCycle:['beats'],beatPhase:['beats'],songPhase:['beats'],blockPhase:['beats'],tickHz:['rate'],
     saturate:['signal'],prewarp:['cutoffHz'],scaled:['knob'],softClip:['gain','bias','rate'],waveFold:['gain','bias','rate'],
     sinTurns:['turns'],cosTurns:['turns'],exp2:['exponent'],
     toDb:['amplitude'],fromDb:['decibels'],peakHold:['signal','releaseMs'],follow:['signal','attackMs','releaseMs'],mono:[],
@@ -417,7 +417,7 @@
       if (/^(faceplate|meter|control|switch|group|signal|scope|mark)\s+/i.test(t) && !/^[a-z]+\s*=/i.test(t)) {
         if (started) throw bad(l.line, 'Put the faceplate before the signal code.');
         const title = /^faceplate\s+"([^"]{1,24})"$/i.exec(t);
-        const signal = /^signal\s+(hit|buzz)(?:\s+(\d+)\s+beats?)?$/i.exec(t);
+        const signal = /^signal\s+(hit|buzz)(?:\s+(\d+)\s+beats?(?:\s+from\s+beat\s+(\d+))?)?$/i.exec(t);
         const section = /^group\s+"([^"]{0,16})"$/i.exec(t);
         const spec = /^(control|switch)\s+(\w+)\s+"([^"]{1,16})"(?:\s+(linear|exp|steps|choice|powers)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+"([^"]{0,5})")?(?:\s+"([^"]{1,140})")?$/i.exec(t);
         if (title && !face.title) face.title = title[1];
@@ -428,6 +428,10 @@
             throw bad(l.line,'Use signal hit or signal buzz. Add 1 to 16 beats for a timed preview.');
           face.signal=signal[1].toLowerCase()==='hit'?'hit':'buzz';
           if (signal[2]!=null) face.beats=+signal[2];
+          if (signal[3]!=null) {
+            if (!(+signal[3]>=1 && Number.isSafeInteger(+signal[3]*4))) throw bad(l.line,'Count the first beat as 1.');
+            face.startBeat=+signal[3];
+          }
         }
         else if (/^mark\b/i.test(t)) {
           const mark=/^mark\s+(\w+)\s+(\d+)\s+"([^"]{1,8})"$/i.exec(t);
@@ -547,7 +551,7 @@
     /** @type {(string | number)[][]} */ const pre = [], body = [];
     /** @type {number[]} */ const init = [0, 0, 0, 0, 0, 0, 0, 0];
     // B0..B7 belong to stereo I/O, delay lines and Input B.
-    /** @type {Map<number,Val>} */ const clocks = new Map();
+    /** @type {Map<string,Val>} */ const clocks = new Map();
     /** @type {Map<number,number>} */ const noiseBlocks=new Map();
     let nextClock=8, blockRead=0, sampleRead=0;
     const tapped=new Set(), delays=new Set();
@@ -786,22 +790,22 @@
             emit(true,'BCLOCK',3,0,clock,0);
             return {r:e.f==='beatCycle'?clock+1:emit(true,'KLAST',alloc(),3),ch:true};
           }
-          if (e.f === 'beatPhase') {
-            if (e.args.length!==1) throw bad(line,'Use beatPhase(1) for one cycle per beat.');
-            const beats=want(ex(e.args[0],env),'beatPhase');
-            if (!chOf(beats)) throw bad(line,'Give beatPhase a number or a control. Audio and state change within a beat.');
+          if (e.f === 'beatPhase' || e.f==='songPhase') {
+            if (e.args.length!==1) throw bad(line,'Use '+e.f+'(1) for one cycle per beat.');
+            const beats=want(ex(e.args[0],env),e.f);
+            if (!chOf(beats)) throw bad(line,'Give '+e.f+' a number or a control. Audio and state change within a beat.');
             if (isC(beats) && !(beats.c>=1/16 && Number.isFinite(beats.c)))
-              throw bad(line,'The shortest clock period is 1/16 of a beat. Try beatPhase(0.25) for sixteenth notes.');
-            const period=reg(beats).r, prior=clocks.get(period);
+              throw bad(line,'The shortest clock period is 1/16 of a beat. Try '+e.f+'(0.25) for sixteenth notes.');
+            const period=reg(beats).r, key=e.f+period, prior=clocks.get(key);
             if (prior) return prior;
             const buf=clockBuffer();
             // BCLOCK reads the period and retains three counters. Reserve a
             // contiguous run, skipping the extended knob input addresses.
-            const k=bank(4,'beatPhase');
+            const k=bank(4,e.f);
             emit(true,'KMOV',k,period);
-            emit(true,'BCLOCK',buf,0,k,0);
+            emit(true,'BCLOCK',buf,0,k,e.f==='songPhase'?2:0);
             const phase={r:emit(false,'KLAST',alloc(),buf),ch:false};
-            clocks.set(period,phase);
+            clocks.set(key,phase);
             return phase;
           }
           if (e.f==='sinTurns' || e.f==='cosTurns' || e.f==='exp2') {
@@ -1439,7 +1443,7 @@
   /**
    * The block as a plain SPL script over a list of samples: what the program is held to. A run says the left
    * samples, then the right, each a list. knobs 0 to 100 (as an insert's), sr, bpm, pos in sixteenths.
-   * @param {ReturnType<typeof read>} r @param {number[]} inL @param {number[]} inR @param {{ knobs?: number[], sr?: number, bpm?: number, pos?: number, note?: number, gate?: number, vel?: number, side?: ArrayLike<number> }} [o]
+   * @param {ReturnType<typeof read>} r @param {number[]} inL @param {number[]} inR @param {{ knobs?: number[], sr?: number, bpm?: number, pos?: number, running?: boolean, note?: number, gate?: number, vel?: number, side?: ArrayLike<number> }} [o]
    */
   function reference(r, inL, inR, o = {}) {
     if (r.prog.code?.some(c=>c[0]==='VBANK')) throw Error('Test vector banks on DSP-88. Plain SPL has no band registers.');
@@ -1462,7 +1466,7 @@
       return !clock?s:s.replace(/\b(\w+)\s*\(\s*(\)?)/g,
       (match,name,close)=>{
         const context=helpers.has(name) ? (blockTiming?'clock_, end_, block_':'clock_') :
-          name==='beatPhase'?'clock_':name==='tickHz'?'block_':name==='beatCycle'||name==='blockPhase'?'end_':'';
+          (name==='beatPhase'||name==='songPhase')?'clock_':name==='tickHz'?'block_':name==='beatCycle'||name==='blockPhase'?'end_':'';
         return context?name+'('+context+(close?')':', '):match;
       });
     };
@@ -1608,6 +1612,8 @@ end`);
       '  return min(1, floor((block_ + 1) * step_) - floor(block_ * step_))', 'end');
     if (clock) out.push('def beatPhase(clock_, beats)', '  let cycles_ = clock_ / (4 * max(beats, 0.0625))',
       '  return cycles_ - floor(cycles_)', 'end');
+    if (clock) out.push('def songPhase(clock_, beats)', '  if clock_ < 0 or '+(o.running===false?1:0),
+      '    return -1', '  end', '  return beatPhase(clock_, beats)', 'end');
     r.knobs.forEach((k,i)=>out.push('let '+k+' = '+num(knobAt(i))));
     for (const [n, s] of r.lines) out.push('let ' + n + ' = {b: list(' + (Math.max(Math.floor(s * sr), MC.CHUNK) + 4) + ', 0), old: list('+MC.CHUNK+', 0), count: 0, w: 0, z: 0, sr: sr}');
     for (const [n, v] of r.states) out.push('let ' + n + ' = ' + num(v));
