@@ -141,6 +141,9 @@ A.splBuilt = () => built && U.spl.ran && !U.spl.err && built.src === U.spl.src &
 // Keep its test signal and delay memory off the song's audio path.
 let effectSrc='', effectPlan=/** @type {S88EffectRead|null} */ (null);
 let effect=/** @type {EffectDraft|null} */ (null);
+// The text field owns uncommitted changes. Keep its audition separate so
+// Escape restores the previous controls and Apply only sees committed text.
+let typing=/** @type {EffectDraft|null} */ (null);
 A.effectPlan=src=>{
   if (src===effectSrc) return effectPlan;
   effectSrc=src; effectPlan=null;
@@ -156,16 +159,22 @@ let bench=/** @type {EffectDraft|null} */ (null);
 A.designPreview=(p,src)=>{
   if (bench?.design===p && bench.src===src && bench.bpm===(M.song.bpm||120)) return bench;
   const read=A.effectPlan(src);
-  if (!read) return bench=null;
+  if (!read) return test.loop && bench?.design===p ? bench : null;
   const same=bench?.design===p;
   previewEffect(same?{hit:bench?.hit}:{},p,src);
   return bench;
+};
+A.scriptAudition=src=>{
+  const saved=A.effectDraft();
+  if (!test.loop || !saved || src===saved.src) {typing=null;return null;}
+  if (typing?.src!==src && A.effectPlan(src)) previewEffect({},undefined,src,true);
+  return typing || saved;
 };
 const testRate=32000;
 let session=0;
 const test=/** @type {S88AppApi['testSound']} */ (A.testSound={
   draft:null,voice:null,loop:false,sweep:false,sweepHz:40,dry:false,key:null,
-  stop(){session++; test.plot=undefined; test.loop=test.sweep=test.dry=false; test.key=null;}
+  stop(){session++; typing=null; test.plot=undefined; test.loop=test.sweep=test.dry=false; test.key=null;}
 });
 // Audition the exact printed cycle without installing an operator. Remove
 // DC and harmonics above Nyquist before transposing the table.
@@ -204,28 +213,44 @@ function startVoiceTest() {
   },testRate);
   if (!ok) {test.stop();Host.say('Audio preview unavailable.');}
 }
-// One private DSP per audition. Only the control values change during a drag.
+// Knobs and comments leave the chip's memory intact. A line length or
+// initial state can change the sound without changing any instructions.
+/** @param {MicroProg} p */
+const circuit=p=>JSON.stringify([p.code,p.init,p.lines,p.automation,p.late]);
 // Play a pitched exciter or retune the string's declared MIDI control.
 function startTest() {
   const first=test.draft;
   if (!first) return;
   test.plot=undefined;
   const id=++session;
-  const dsp=window.S88Micro.machine(first.read.prog,testRate);
+  let dsp=window.S88Micro.machine(first.read.prog,testRate);
   if (!dsp.ok) { test.stop(); return; }
-  const pitch=first.read.face.controls.findIndex(c=>c.unit==='MIDI');
+  let previousValues=first.values;
   let phase=0, pos=0, elapsed=0, step=0, peak=1, read=first.read;
-  const face=first.read.face;
-  const bins=face.spectrumHz?2048:face.partialKnob!=null?16384:0;
-  const analysis=bins?[new Float32Array(bins),new Float32Array(bins)]:null;
+  let analysis=/** @type {Float32Array[]|null} */ (null), cursor=0;
   const ok=window.S88L.streamTest(size=>{
     const d=test.draft;
     if (id!==session) return null;
-    // Recompiling a knob default leaves the running program intact.
-    if (d && d.read!==read && JSON.stringify(read.prog.code)===JSON.stringify(d.read.prog.code)) read=d.read;
-    if (!d || d.design!==first.design || d.read!==read ||
+    if (!d || d.design!==first.design ||
         U.page!=='design' || U.lo?.on || (typeof document!=='undefined' && document.hidden) ||
         (!test.loop && elapsed>=first.dry.length)) {test.stop();return null;}
+    let prior=null;
+    if (d.read!==read) {
+      if (circuit(read.prog)!==circuit(d.read.prog)) {
+        if (!test.loop) {test.stop();return null;}
+        prior=dsp;
+        dsp=window.S88Micro.machine(d.read.prog,testRate);
+        if (!dsp.ok) {test.stop();return null;}
+      }
+      const a=read.face, b=d.read.face;
+      if (prior || a.spectrumHz!==b.spectrumHz || a.partialKnob!==b.partialKnob || a.wave!==b.wave) {
+        test.plot=undefined;
+        analysis=null; cursor=0;
+      } else if (test.plot) test.plot.read=d.read;
+      read=d.read;
+    }
+    const face=read.face, pitch=face.controls.findIndex(c=>c.unit==='MIDI');
+    const bins=face.spectrumHz?2048:face.partialKnob!=null?16384:0;
     const input=new Float32Array(size), values=d.values.slice();
     const key=test.key;
     const freq=key==null?125:440*2**((key-69)/12);
@@ -251,18 +276,36 @@ function startTest() {
     dsp.setTrack(note,true);
     const gate=(note!==-1 || d.note==null) && elapsed%span<span*(d.hold??100)/100;
     dsp.note(+gate,(d.velocity??100)/127);
-    if (d.side) dsp.setSide(Float32Array.from(input,(_,i)=>d.side?.[(elapsed+i)%d.side.length]||0));
+    dsp.setSide(d.side?Float32Array.from(input,(_,i)=>d.side?.[(elapsed+i)%d.side.length]||0):null);
     const inc=d.bpm/(15*testRate);
     const {L,R}=dsp.run(input,input,values,d.bpm,4*((d.read.face.startBeat??1)-1)+step,inc);
+    // Blend four milliseconds of the previous chip into the replacement.
+    // The exciter, tempo and Web Audio queue keep running across edits.
+    if (prior && elapsed) {
+      const n=Math.min(128,size), head=input.subarray(0,n);
+      const prev=prior.run(head,head,previousValues,d.bpm,4*((d.read.face.startBeat??1)-1)+step,inc);
+      for (let i=0;i<n;i++) {
+        const t=(i+1)/n;
+        L[i]=prev.L[i]*(1-t)+L[i]*t;
+        R[i]=prev.R[i]*(1-t)+R[i]*t;
+      }
+    }
+    previousValues=values;
     step+=inc*size;
     if (d.read.face.wave && d.scopeSamples<=size) {
-      test.plot={dry:input,wet:[L.slice(),R.slice()],peak};
-    } else if (analysis) {
-      const offset=elapsed%bins;
-      analysis[0].set(L,offset);
-      analysis[1].set(R,offset);
-      if (offset+size===bins)
-        test.plot={spectrum:previewSpectrum({...d,values,wet:analysis})};
+      test.plot={read,dry:input,wet:[L.slice(),R.slice()],peak};
+    } else if (bins) {
+      analysis??=[new Float32Array(bins),new Float32Array(bins)];
+      for (let i=0;i<size;) {
+        const n=Math.min(size-i,bins-cursor);
+        analysis[0].set(L.subarray(i,i+n),cursor);
+        analysis[1].set(R.subarray(i,i+n),cursor);
+        cursor+=n; i+=n;
+        if (cursor===bins) {
+          test.plot={read,spectrum:previewSpectrum({...d,values,wet:analysis})};
+          cursor=0;
+        }
+      }
     }
     const out=test.dry?[input,input.slice()]:[L,R];
     for (let i=0;i<size;i++) {
@@ -346,7 +389,8 @@ function previewSpectrum(d) {
 /** @type {Map<number,ReturnType<S88MicroFrameApi['makeFft']>>} */ const previewFfts=new Map();
 /** @param {EffectDraft} d */
 function renderEffect(d) {
-  if ((d.design?bench:A.effectDraft())!==d) return;
+  const current=()=>d===typing || (d.design?bench:A.effectDraft())===d;
+  if (!current()) return;
   const silent=d.note===-1;
   const release=silent ? 0 : Math.round(d.dry.length*(d.hold??100)/100);
   const velocity=silent ? 0 : Math.fround((d.velocity??100)/127);
@@ -361,7 +405,7 @@ function renderEffect(d) {
   let i=0, peak=0, liveSize=256;
   // Yield between blocks. A newer knob movement retires the old render.
   function block() {
-    if ((d.design?bench:A.effectDraft())!==d) return;
+    if (!current()) return;
     // Split at the simulated key release, even within a render block.
     if (i===release) dsp.note(0,velocity);
     // Leave time for the live audition while preparing the offline comparison.
@@ -393,7 +437,7 @@ function renderEffect(d) {
   block();
 }
 /** @param {CommandArgs} a @param {MicroProg} [design] @param {string} [src] */
-function previewEffect(a,design,src=U.spl.src) {
+function previewEffect(a,design,src=U.spl.src,editing=false) {
   const prior=design?(bench?.design===design?bench:null):A.effectDraft(), read=A.effectPlan(src);
   if (!read) return;
   if (a.source!=null) { if (prior) prior.source=a.source; return; }
@@ -427,12 +471,19 @@ function previewEffect(a,design,src=U.spl.src) {
   if (a.note!=null && (!inputs.has(2) || !Number.isInteger(a.note) || a.note< -1 || a.note>127)) return;
   if (a.hold!=null && (!inputs.has(0) || !Number.isInteger(a.hold) || a.hold<0 || a.hold>100)) return;
   if (a.velocity!=null && (!inputs.has(1) || !Number.isInteger(a.velocity) || a.velocity<1 || a.velocity>127)) return;
-  const edit=a.k!=null || a.hit!=null || a.side!=null || a.note!=null || a.hold!=null || a.velocity!=null;
+  const edit=editing || a.k!=null || a.hit!=null || a.side!=null || a.note!=null || a.hold!=null || a.velocity!=null;
   const note=inputs.has(2) ? a.note ?? (edit ? prior?.note : inputs.size>1 ? 60 : -1) : undefined;
   const hold=inputs.has(0) ? a.hold ?? (edit ? prior?.hold : 50) : undefined;
   const velocity=inputs.has(1) ? a.velocity ?? (edit ? prior?.velocity : 100) : undefined;
   if (edit && !prior) return;
   const values=(edit && prior && prior.src===src ? prior.values : read.prog.defaults || []).slice();
+  if (editing && prior) {
+    // Carry a slider adjustment by name unless its declared default changed.
+    read.knobs.forEach((name,i)=>{
+      const k=prior.read.knobs.indexOf(name);
+      if (k>=0 && prior.read.prog.defaults?.[k]===values[i]) values[i]=prior.values[k];
+    });
+  }
   if (a.k!=null) {
     if (!Number.isInteger(a.k) || !read.face.controls[a.k] || !Number.isInteger(a.value) || a.value<0 || a.value>100) return;
     if (prior===test.draft && read.face.controls[a.k].unit==='MIDI') test.key=null;
@@ -452,11 +503,12 @@ function previewEffect(a,design,src=U.spl.src) {
       d.src=text;
     }
     bench=d;
-  } else effect=d;
+  } else if (editing) typing=d;
+  else effect=d;
   // Short oscilloscopes can draw from the first block during the drag.
   // Coalesce the longer renders until the pointer settles.
   const quick=read.face.wave && d.scopeSamples<=4096;
-  setTimeout(()=>renderEffect(d),a.k==null || quick?0:40);
+  setTimeout(()=>renderEffect(d),editing?120:a.k==null || quick?0:40);
 }
 // Only the compiler's knob declaration lines may change. Keep comments,
 // spacing, implicit defaults and the author's signal code intact.
@@ -1928,7 +1980,11 @@ C.defs('global', [
       await pending;
     } },
   { id: 'spl.text', args: { value: 'str' }, label: 'SCRIPT', noIcon: 'typed', tip: 'The script',
-    gen: () => ({ value: U.spl.src }), run: (c, a) => { A.closePanel(); savedVideo=null; recalledScene=null; if (!String(a.value).trim()) { recalledPixel=null; recalledBackdrop=null; } revision++; picture=null; pixel=null; voice=null; effect=null; pending=null; U.spl.out = []; U.spl.ran = 0; U.spl.src = String(a.value).slice(0, 20000); U.spl.err = ''; U.spl.line = 0; } },
+    gen: () => ({ value: U.spl.src }), run: (c, a) => { A.closePanel(); savedVideo=null; recalledScene=null; if (!String(a.value).trim()) { recalledPixel=null; recalledBackdrop=null; }
+      revision++; picture=null; pixel=null; voice=null; pending=null;
+      effect=test.loop && typing?.src===a.value && A.effectDraft() ? typing : null;
+      typing=null;
+      U.spl.out = []; U.spl.ran = 0; U.spl.src = String(a.value).slice(0, 20000); U.spl.err = ''; U.spl.line = 0; } },
   { id: 'spl.icon', args: { name: 'str' }, label: 'SCRIPT ICON', icon: 'pencil',
     tip: 'Choose a picture for the script. Its name stays in the source.',
     when: (c,a) => a.name === '' || fits(a.name), gen: () => ({name:'pencil'}),

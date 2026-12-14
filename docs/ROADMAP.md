@@ -74,6 +74,8 @@ The ten tools share [listening comparisons](../ui/spl/studios/README.md) across 
 
 ## Build tools in SPL
 
+[Effect auditions](../ui/spl/README.md#follow-a-decision) keep the input and sweep running while you edit SPL in Script or Design. Knob and comment edits preserve chip memory. Changes to the circuit crossfade into a fresh chip over four milliseconds. Incomplete lines keep the last working sound.
+
 All eight [factory voices](../ui/spl/voices) play from the keyboard before installation. Hold a key while changing the controls to compare the printed waveform with its first sixteen harmonics. Factory boards and shipped scripts have separate links. [Editor tests](../tests/ui/design.js) check pitch, gain, control order, draft protection and release when leaving the page.
 
 [Drum panels](SPL-PANELS.md#follow-each-drum) use each hit’s row length. [Panel tests](../tests/ui/design.js) compare the audition with rendered SUB events across four kit passes, including a twenty-step pad, and restore selections across 64-step boundaries.

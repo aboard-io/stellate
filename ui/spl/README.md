@@ -446,7 +446,9 @@ Open **ZDF Ladder** in **Design → Music Effect → Factory**. Compare **Dry** 
 
 Open [Wavefolder](https://3.stellate.app/?boot=off#design/script/effects/folder). Choose **Loop**. Set **Drive** to 1× and **Bias** to zero. The amber wave follows the green ramp. Slowly turn up **Drive**. Each time the amber line turns back, listen for a change in brightness.
 
-Find `if t > 2` near the bottom of the script. Before that line, `t` climbs from 0 to 4. Above 2 the program takes `4 - t`, so the second half travels downhill. Try changing `4 - t` to `2`. Choose **Preview** and start **Loop** again. What shape replaces the downhill slope? Compare the two sounds at the same Drive setting.
+Find `if t > 2` near the bottom of the script. Before that line, `t` climbs from 0 to 4. Above 2 the program takes `4 - t`, so the second half travels downhill. Try changing `4 - t` to `2`. Leave **Loop** on as you type. When the line is incomplete, **Last valid sound** means you’re still hearing the previous version. Once the line works, listen for the change. What shape replaces the downhill slope? Compare the two sounds at the same Drive setting.
+
+Press **Esc** while editing to undo the experiment, or click outside the editor to keep the text. Your track stays as it was until you apply the effect. Changing the circuit starts a fresh chip. Moving a knob or editing a comment keeps the sound in its memory.
 
 In a microcode listing, **BGT** tests which samples are above the threshold and **BSEL** chooses the result for each sample. **BCMP** handles other comparisons such as equality. Inside a feedback loop, **KCMP** tests one pair of values and **KSEL** chooses which value to keep. Both branches still run. Keep delay writes outside the decision so the line advances once per sample.
 

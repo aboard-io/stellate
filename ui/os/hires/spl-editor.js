@@ -84,7 +84,11 @@ V.splField = (mode, saved, previous, preview) => {
   const opts = {
     cmd, max, multi: true, upper: false, allowEmpty: true, font: 'ui', tip: C.tipOf(cmd, {}),
     title: mode === 'script' ? U.spl.name || 'SPL' : 'SPL',
-    get: () => saved, set: value => C.exec(cmd, { value }),
+    get: () => saved, set: value => {
+      // The user can commit the last keystroke before the next draw.
+      if (mode==='script' && A.testSound.loop) A.scriptAudition(value);
+      C.exec(cmd, { value });
+    },
     code: {
       kinds: window.S88Spl.paint, inks, marks,
       hint:(value,caret)=>value===saved && previous?.error ? '' : A.splCallHint(value,caret,mode),

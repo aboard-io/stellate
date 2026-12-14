@@ -2165,6 +2165,58 @@ end`);
       H.page('mix'); H.frames(1); assert.equal(read(1024),null);
     } finally {A.testSound.stop();L.streamTest=stream;Doc.load(start);Object.assign(U.design,design);Object.assign(U.spl,script);H.frames(1);}
   };
+  T['design: live effect edits keep the last valid chip until commit or Escape'] = async () => {
+    const start=V.clone(M.song), saved={...U.design}, script={...U.spl}, stream=L.streamTest;
+    let next, streams=0;
+    try {
+      L.streamTest=read=>{next=read;streams++;return true;};
+      await C.exec('song.init',{},{confirmed:true}); H.page('design');
+      const before=json(M.song), history=Doc.history.length;
+      const src='effect PROBE\n  knob X = 50\n  state count = 0\n  scope wave 16 ms\n  count = count + 0.00001\n  left = count\n  right = X\nend';
+      C.exec('design.tool',{value:6}); C.exec('spl.text',{value:src}); C.exec('spl.effect',{});
+      C.exec('spl.effect',{k:0,value:65}); H.frames(2);
+      const original=A.effectDraft();
+      H.clickId('kb.loop'); H.frames(1);
+      const read=()=>{assert(next(1024));return A.testSound.plot.wet;};
+      const edit=value=>{K.edit.value=value; K.edit.anchor=K.edit.caret=value.length;H.frames(2);};
+      const a=read();
+      V.scriptField().goToLine(5); edit(src+'\n# keep counting');
+      assert(read()[0][0]>a[0][1023],'comment edits preserve feedback memory');
+      assert(H.hit('sp.effect.0') && !H.hit('sp.effect.apply'));
+      const revised=src.replace('count = 0','count = 0.25');
+      edit(revised);
+      const b=read();
+      assert(b[0][0]<0.04 && b[0][128]>0.25,'initial state changes blend in over four milliseconds');
+      assert.equal(b[1][500],Math.fround(.65),'keep the auditioned knob');
+      edit(revised.replace('left = count','left = '));
+      assert(read()[0][0]>b[0][1023]); assert(!H.hit('sp.effect.0'));
+      assert(H.texts.some(t=>t.s==='LAST VALID SOUND')); lints('incomplete loop');
+      assert.strictEqual(A.effectDraft(),original); assert.equal(U.spl.src,src);
+      K.cancelEdit(); H.frames(2);
+      assert(read()[0][500]<0.01); assert.strictEqual(A.effectDraft(),original);
+      V.scriptField().goToLine(5);
+      edit(src.replace('left = count','left = 0.5'));
+      assert.equal(read()[0][500],0.5);
+      K.edit.value=src.replace('X = 50','X = 75').replace('left = count','left = 0.125');
+      K.commitEdit(); H.frames(2);
+      const c=read();
+      assert.equal(c[0][500],0.125); assert.equal(c[1][500],0.75);
+      assert.equal(A.effectDraft().src,U.spl.src); assert.equal(streams,1);
+      assert.equal(json(M.song),before); assert.equal(Doc.history.length,history);
+      await C.exec('spl.open',{name:'effects/tape'}); H.frames(2);
+      assert(!next(1024) && !A.testSound.loop,'opening another effect stops the old loop');
+      C.exec('design.open',{tool:2,value:A.DESIGN_MACHINE.findIndex(m=>m.name==='ZDF LADDER')});
+      H.frames(2); H.clickId('kb.sweep'); H.frames(1);
+      const design=json(M.song), p=A.designProg(M.song), text=A.designText(p);
+      read(); const hz=A.testSound.sweepHz;
+      C.exec('design.textDraft',{value:text.replace('let level =','let level = )')}); H.frames(2);
+      read(); assert(A.testSound.sweepHz>hz && !H.hit('sp.design.0'));
+      C.exec('design.textDraft',{value:text.replace('let level =','let level = 0 * ')}); H.frames(2);
+      assert(read()[0].slice(128).every(v=>v===0));
+      assert(A.testSound.sweep && streams===2 && H.hit('sp.design.0'));
+      assert.equal(json(M.song),design); lints('recovered sweep');
+    } finally {K.cancelEdit(); A.testSound.stop();L.streamTest=stream;Doc.load(start);Object.assign(U.design,saved);Object.assign(U.spl,script);H.frames(1);}
+  };
   T['design: Tape brake coasts and restarts on the same loop without applying'] = async () => {
     const start=V.clone(M.song), saved={...U.design}, stream=L.streamTest;
     let next;

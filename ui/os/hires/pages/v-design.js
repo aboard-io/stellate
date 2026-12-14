@@ -97,6 +97,7 @@ function draw(r) {
   const source=/** @type {SplField|null} */ (effectField);
   if (p && source && standalone) {
     const d=A.designPreview(p,source.src);
+    if (d && d.src!==source.src) return heldEffect(d,sx,c.y+dy,sw,height-dy);
     if (d) return designEffect(d,trace?.prog || d.read.prog,!!draft,sx,c.y+dy,sw,height-dy);
   }
   if (p && draft) draftSide(p, draft, sx, c.y + dy, sw, height - dy, active);
@@ -556,7 +557,7 @@ const envelopes=new WeakMap();
 const previewCommand=d=>d.design?'design.preview':'spl.effect';
 V.effectScope=(d,x,y,w,h)=>{
   const live=A.testSound.draft===d && A.testSound.plot;
-  if (live) d={...d,...live};
+  if (live && live.read===d.read) d={...d,...live};
   if (d.read.face.bands) {
     G.fill(x,y,w,h,'well');
     if (!d.wet || !d.bandMeter?.[0].length) {
@@ -815,6 +816,18 @@ function foldCode(x,cy,w,cost) {
   K.button('dz.fold',U.design.foldCode?x:x+w-54,cy+2,U.design.foldCode?w:50,16,
     {cmd:'design.code',label:U.design.foldCode?'MICROCODE  '+cost+' CYCLES':'HIDE',icon:null,font:'small'});
 }
+// A running chip can outlive an incomplete line. Keep its scope visible,
+// but hide stale controls and links until the source compiles again.
+/** @param {EffectDraft} d @param {number} x @param {number} y @param {number} w @param {number} h */
+function heldEffect(d,x,y,w,h) {
+  A.testSound.draft=d;
+  const r=K.panel(x,y,w,h,'LAST VALID SOUND',{icon:'speaker'});
+  const left=r.x+4, width=r.w-8;
+  G.text(left,r.y+12,G.fit(d.read.name,width,'ui'),'ink','ui');
+  V.effectScope(d,left,r.y+26,width,128);
+  const note='The loop is playing the last working version. Finish the effect to hear your changes.';
+  G.wrap(note,width,'ui').forEach((s,i)=>G.text(left,r.y+172+i*15,s,'ink','ui'));
+}
 /** @param {Rect} r @param {EffectDraft|null} d @param {SplField} field */
 function effectPanel(r,d,field) {
   A.testSound.draft=d;
@@ -848,6 +861,10 @@ function effectPanel(r,d,field) {
   for (const line of G.wrap(text,w,'ui')) {
     if (y+36>bottom) break;
     G.text(x,y+10,line,d.error || U.spl.err?'rec':'ink','ui'); y+=15;
+  }
+  if (!field.current) {
+    K.elide('sp.effect.edit',x,bottom-12,w,'Click outside to keep. Esc cancels.','g4','small');
+    return;
   }
   const cmd='spl.applyEffect', reason=C.whyNot(cmd,{}), name=M.song.tracks[U.track]?.name || '';
   K.button('sp.effect.apply',x,bottom-23,w,22,{cmd,primary:true,
@@ -1028,6 +1045,10 @@ function pixelPanel(plan,r) {
 /** @param {number} x @param {number} y @param {number} w @param {number} h @param {SplField} field */
 function scriptSide(x, y, w, h, field) {
   const { parsed, src, current } = field;
+  const audition=A.scriptAudition(src);
+  if (audition) return audition.src===src
+    ? effectPanel(K.panel(x,y,w,h,'LIVE DRAFT',{icon:'speaker'}),audition,field)
+    : heldEffect(audition,x,y,w,h);
   const view = current && A.scriptPanel(); if (view) return V.scriptPreview(view, x, y, w, h);
   if (A.transitionScript(parsed) && h >= 410) {
     const score = A.readTransition(src) || window.S88Spl.transition(parsed);
