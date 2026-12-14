@@ -187,27 +187,45 @@ function side(g, x, y, w, h) {
   }
 }
 /** FEEL, the genre cube (docs/HIG.md 13): TEMPO across, SWING up, DENSITY deep; the point is this genre (a drag sets its
- * tempo and swing; along DENSITY it takes the drums of the genre nearest); the factory's genres are its marks, and the
- * genre's tradition through the years its path
+ * tempo and swing, and along DENSITY thins or fills its own drum bar a hit at a time); the factory's genres are its
+ * marks, the only places a set list stands on (a click on one adds it after the chosen place, a double-click on a place
+ * takes it off, a place dragged goes from genre to genre); the set list is a path of the song's PATHS library (WANDER
+ * walks one, REC and RETRACE take the genres the point passed); the genre's tradition through the years a second path
  * @param {BandGenre} g @param {number} x @param {number} y @param {number} w @param {number} h */
 function feel(g, x, y, w, h) {
-  const GC = A.designGenreCube, N = A.DESIGN_GENRE.NUMS, all = GC.places(), hits = GC.density(g);
+  const GC = A.designGenreCube, all = GC.places(), hits = GC.density(g), lib = A.pathLib(), li = lib.findIndex(p => p.name === U.design.gset), set = li >= 0 ? lib[li] : null;
   const r = K.panel(x, y, w, h, 'FEEL · ' + hits + ' HITS A BAR', { icon: 'cube16' });
-  const pos = (/** @type {number} */ bpm, /** @type {number} */ swing, /** @type {number} */ dens) => [(bpm - N.bpm.min) / (N.bpm.max - N.bpm.min) * 127, (swing - N.swing.min) / (N.swing.max - N.swing.min) * 127, dens / GC.D16 * 127].map(v => Math.max(0, Math.min(127, v)));
-  const back = (/** @type {number} */ px, /** @type {number} */ py, /** @type {number} */ pz) => [N.bpm.min + px / 127 * (N.bpm.max - N.bpm.min), N.swing.min + py / 127 * (N.swing.max - N.swing.min), pz / 127 * GC.D16];
   const fam = String(g.tradition || g.family || ''), kin = all.filter(p => fam && p.fam === fam && p.year).sort((a, b) => a.year - b.year);
-  // the marks: the genre's tradition and its twelve nearest neighbours, none on the point itself (the point is this genre)
-  const at = pos(g.bpm, g.swing, hits), far = (/** @type {number[]} */ q) => Math.hypot(q[0] - at[0], q[1] - at[1], q[2] - at[2]) > 2;
-  const near = all.map(p => ({ p, q: pos(p.bpm, p.swing, p.dens) })).filter(o => far(o.q)).sort((a, b) => Math.hypot(a.q[0] - at[0], a.q[1] - at[1], a.q[2] - at[2]) - Math.hypot(b.q[0] - at[0], b.q[1] - at[1], b.q[2] - at[2]));
-  // (unnamed: they crowd round the point, so the strip names the nearest as the pointer passes, HERE NEAR ...)
-  const marks = near.slice(0, 12).concat(near.filter(o => o.p.fam === fam && near.indexOf(o) >= 12)).map(o => ({ name: '', at: o.q }));
-  K.cube('dg.feel', r.x, r.y, r.w, r.h, { dims: [5, 4, 5], axes: ['TEMPO', 'SWING', 'DENSITY'], views: ['wire'],
-    marks,
-    paths: kin.length > 1 ? [{ places: kin.map((p, i) => { const [px, py, pz] = pos(p.bpm, p.swing, p.dens); return { x: px, y: py, z: pz, time: i ? (p.year - kin[i - 1].year) * 100 : 0 }; }) }] : [],
-    read: (px, py, pz) => { const [bpm, swing, dens] = back(px, py, pz), p = GC.nearest(bpm, swing, dens); return p ? { label: 'NEAR ' + p.name } : null; },
-    point: [Object.assign(C.bind('design.genre.num', { f: 'bpm' }), { min: N.bpm.min, max: N.bpm.max, step: 1 }),
-      Object.assign(C.bind('design.genre.num', { f: 'swing' }), { min: N.swing.min, max: N.swing.max, step: 1 }),
-      Object.assign(C.bind('design.genre.density'), { min: 0, max: GC.D16, step: 1 })], fmt: [v => Math.round(back(v, 0, 0)[0]) + ' BPM', null, null] });
+  /** the genre standing at a place of the cube (a mark's own place: that genre) @param {number[]} at */
+  const genreAt = at => all.reduce((b, p) => { const q = GC.cubeAt(p), d = Math.hypot(q[0] - at[0], q[1] - at[1], q[2] - at[2]); return d < b.d ? { p, d } : b; }, { p: all[0], d: Infinity }).p;
+  // the set list edited: each change one undo step, the whole list written again (paths.save); none yet, the first click makes it
+  const list = set ? set.places.map(q => genreAt([q.x, q.y, q.z])) : [];
+  // the marks: the set list's genres, the tradition's, and genres spread through the cube (each the farthest from those
+  // shown), 40 in all: 516 stones of 7 px in a panel of 250 are a grey wall, and the nearest crowd the point's handle.
+  // None by the point itself (the genre it was opened from stands there); the hover names the nearest genre anywhere
+  const here = GC.cubeAt({ bpm: g.bpm, swing: g.swing, dens: hits }), d3 = (/** @type {number[]} */ a, /** @type {number[]} */ b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  const shown = list.concat(kin.filter(p => !list.includes(p))), seen = shown.map(p => GC.cubeAt(p)).concat([here]), rest = all.filter(p => !shown.includes(p) && d3(GC.cubeAt(p), here) > 12);
+  const gap = rest.map(p => Math.min(...seen.map(q => d3(GC.cubeAt(p), q))));
+  while (shown.length < 40 && rest.length) { let b = 0; gap.forEach((v, i) => { if (v > gap[b]) b = i; }); const p = rest.splice(b, 1)[0], q = GC.cubeAt(p); gap.splice(b, 1); shown.push(p); gap.forEach((v, i) => { gap[i] = Math.min(v, d3(GC.cubeAt(rest[i]), q)); }); }
+  const marks = shown.map(p => ({ name: p.name, at: GC.cubeAt(p) }));
+  /** @param {GenrePlace[]} l @param {string} [mg] */
+  const save = (l, mg) => { if (!l.length) { if (li >= 0) C.exec('paths.delete', { i: li }); U.design.gset = ''; return; }
+    let name = set ? set.name : 'SET LIST', k = 1; if (!set) while (lib.some(p => p.name === name)) name = 'SET LIST ' + ++k;
+    const places = l.map((p, i) => { const [px, py, pz] = GC.cubeAt(p); return { x: Math.round(px), y: Math.round(py), z: Math.round(pz), time: i ? Math.round(32 * 60000 / Math.max(40, l[i - 1].bpm)) : 0, smooth: 1 }; });
+    C.exec('paths.save', { name, places, loop: -1 }, mg ? { merge: mg } : {}); U.design.gset = name; };
+  /** @type {CubePathEdit} */
+  const pe = { cmds: ['paths.save', 'paths.save', 'paths.save'],
+    add: (i, p, mg) => save(list.slice(0, i).concat([genreAt(p)], list.slice(i)), mg),
+    move: (i, p, mg) => { const l = list.slice(); l[i] = genreAt(p); if (l[i] !== list[i]) save(l, mg); },
+    del: i => save(list.filter((_, k) => k !== i)),
+    order: (i, to, mg) => { const l = list.slice(), [q] = l.splice(i, 1); l.splice(to, 0, q); save(l, mg); } };
+  const N = A.DESIGN_GENRE.NUMS, num = (/** @type {string} */ f) => Object.assign(C.bind('design.genre.num', { f }), { min: /** @type {any} */ (N)[f].min, max: /** @type {any} */ (N)[f].max, step: 1 });
+  K.cube('dg.feel', r.x, r.y, r.w, r.h, { dims: [5, 4, 5], axes: ['TEMPO', 'SWING', 'DENSITY'], views: ['wire', 'ribbon'], lattice: 'marks', marks,
+    paths: [{ places: set ? set.places : [], name: set ? set.name : 'SET LIST' }].concat(kin.length > 1 ? [{ places: kin.map((p, i) => { const [px, py, pz] = GC.cubeAt(p); return { x: px, y: py, z: pz, time: i ? (p.year - kin[i - 1].year) * 100 : 0 }; }), name: fam }] : []),
+    edit: 0, pathEdit: pe, wander: { cmd: 'design.genre.wander' }, record: { cmd: 'design.genre.record' },
+    read: (px, py, pz) => ({ label: genreAt([px, py, pz]).name }),
+    point: [num('bpm'), num('swing'), Object.assign(C.bind('design.genre.density'), { min: 0, max: GC.D16, step: 1 })],
+    fmt: [v => Math.round(N.bpm.min + v / 127 * (N.bpm.max - N.bpm.min)) + ' BPM', v => 'SWING ' + Math.round(N.swing.min + v / 127 * (N.swing.max - N.swing.min)), v => Math.round(v / 127 * GC.D16) + ' HITS'] });
 }
 
 // ======================================================================= THEMES: the sequences, one large to edit

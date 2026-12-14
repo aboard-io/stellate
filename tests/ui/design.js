@@ -836,7 +836,7 @@ module.exports = (H, assert) => {
   // command it names is one SPL may run, with arguments of names the command takes (the native machine is not built here)
   // GENRE DESIGN's THEMES (section 49): a theme or a variation large on a grid, edited with the mouse; variations added
   // from the menu, worked out from the theme until edited by hand
-  T['design: GENRE FEEL is a cube: TEMPO, SWING, DENSITY; the point is the genre, a drag sets its tempo and swing, DENSITY takes the nearest genre\'s drums; its tradition a path; the bars under MORE; the lints holding'] = async () => {
+  T['design: GENRE FEEL is a cube: TEMPO, SWING, DENSITY; the point is the genre, a drag sets its tempo and swing, DENSITY thins or fills its own bar a hit at a time; a set list made by WANDER and by clicks on genres; the bars under MORE; the lints holding'] = async () => {
     const GC = A.designGenreCube, start = V.clone(M.song), hist = Doc.history.length;
     try {
       H.page('design'); C.exec('design.tool', { value: 0 }); C.exec('design.genre.open', { name: 'DISCO' }); U.design.gview = 0; delete U.more['dg.set']; H.frames(2);
@@ -849,18 +849,36 @@ module.exports = (H, assert) => {
       H.drag(pt.x + 6, pt.y + 6, pt.x + 46, pt.y - 30, 8); H.frames(1);
       assert(g().bpm !== b0 || g().swing !== s0, 'the drag moved the genre: ' + json([b0, s0, g().bpm, g().swing]));
       assert.strictEqual(U.design.gdirty, 1, 'the genre is changed'); assert.strictEqual(Doc.history.length, hist, 'a draft, not the song: no undo step');
-      // DENSITY: the drums of the nearest genre with that many hits
-      const want = GC.nearest(g().bpm, g().swing, 40, 16, A.DESIGN_GENRE.stepsOf(g()));
-      C.exec('design.genre.density', { value: 40 });
-      assert.strictEqual(GC.density(g()), want.dens, 'DENSITY took ' + want.name + '\'s drums');
-      assert(Math.abs(GC.density(g()) - 40) <= 8, 'near the density asked: ' + GC.density(g()));
-      C.exec('design.genre.density', { value: 0 }); assert(GC.density(g()) <= 4, 'a sparse place, sparse drums: ' + GC.density(g()));
+      // DENSITY: the genre's own bar swept by rank: a step of one is one hit, every hit kept a hit, and back as it was
+      const hitsOf = dr => Object.keys(dr).flatMap(l => [...dr[l]].map((ch, i) => /[xX]/.test(ch) ? l + i : null).filter(Boolean));
+      const own = JSON.stringify(g().drums), d0 = GC.density(g()), set0 = new Set(hitsOf(g().drums));
+      C.exec('design.genre.density', { value: d0 - 1 }); const fewer = hitsOf(g().drums);
+      assert.strictEqual(fewer.length, set0.size - 1, 'one fewer: one hit taken away'); assert(fewer.every(h => set0.has(h)), 'the rest of its own bar kept');
+      assert(!set0.has('K0') || fewer.includes('K0'), 'the kick on the one is the last to go');
+      C.exec('design.genre.density', { value: d0 + 2 }); const more = hitsOf(g().drums);
+      assert.strictEqual(more.length, set0.size + 2, 'two more: two hits added'); assert([...set0].every(h => more.includes(h)), 'over its own bar');
+      C.exec('design.genre.density', { value: d0 }); assert.strictEqual(JSON.stringify(g().drums), own, 'back to its own bar exactly');
+      C.exec('design.genre.density', { value: 0 }); assert.strictEqual(GC.density(g()), 0, 'none');
+      C.exec('design.genre.density', { value: d0 }); assert.strictEqual(JSON.stringify(g().drums), own, 'from none, its own bar again');
+      assert.strictEqual(Doc.history.length, hist, 'a draft, not the song: no undo step');
       H.frames(1); lints('GENRE FEEL after a drag');
+      // a set list: a path of the song's library standing on genres. WANDER walks one from here (one undo step)
+      const lib0 = (M.song.paths || []).length;
+      C.exec('design.genre.wander', { seed: 7 }); H.frames(2);
+      const sl = M.song.paths[lib0]; assert(sl && sl.places.length === 6 && U.design.gset === sl.name, 'WANDER: six genres in the library: ' + json(sl && sl.name));
+      assert.strictEqual(Doc.history.length, hist + 1, 'one undo step');
+      const GP = GC.places(), on = q => GP.some(p => { const a = GC.cubeAt(p); return Math.abs(a[0] - q.x) <= 1 && Math.abs(a[1] - q.y) <= 1 && Math.abs(a[2] - q.z) <= 1; });
+      assert(sl.places.every(on), 'each place a genre\'s');
+      // a click on a genre adds it after the chosen place (once the double-click's wait is over)
+      const mk = K.hits.find(h => /^dg\.feel\.wire\.k\d+$/.test(h.id)); assert(mk, 'the genres are places to click');
+      H.click(...H.center(mk)); H.frames(14);
+      assert.strictEqual(M.song.paths[lib0].places.length, 7, 'a click on a genre: one more in the set list');
+      assert(M.song.paths[lib0].places.every(on), 'still each a genre\'s'); lints('GENRE FEEL with a set list');
       // MORE: every choice and the bars, FEEL folded away
       U.more['dg.set'] = 1; H.frames(2);
       assert(H.hit('dg.num.bpm') && H.hit('dg.num.swing') && H.hit('dg.pick.amp') && !H.hit('dg.feel.wire'), 'MORE: the bars and every choice');
       lints('GENRE SETTINGS, MORE');
-    } finally { delete U.more['dg.set']; U.design.g = null; U.design.gdirty = 0; Doc.load(start); }
+    } finally { delete U.more['dg.set']; U.design.g = null; U.design.gdirty = 0; U.design.gset = ''; U.design.gdref = null; Doc.load(start); }
   };
   T['design: GENRE THEMES: a theme edited on the large grid by click and drag, a variation added and edited, the lints holding'] = async () => {
     const D = A.DESIGN_GENRE, S = A.DESIGN_GENRE && A.designGenreSeq, g = () => U.design.g, rows = D.ROWS.length + 1;

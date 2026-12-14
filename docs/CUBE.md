@@ -1169,20 +1169,8 @@ the view. Used on SOUND (a TABLE operator's own cube, `V.opCubeDesc`), CUBE, NOT
 LFO), CHIP and PLACE (`V.placeCube`, AHEAD, LEFT, RIGHT, BEHIND its places). MOD has a PATHS view (LAY on the
 operator, MAKE, DUP, DELETE, the clock, KEEP).
 
-**Not built.** Paths and cubes still apart in places:
-
-- PLACE's other tracks are still marks: the kit now holds several points (below), the page has not taken them up; MIX's
-  stage likewise.
-- The filter envelope on the filter cube is drawn, not edited: the kit has paths along one axis that edit beside the
-  point (below); the page has not bound the envelope's stages to one yet.
-- A recorded gesture that needs no operator: `paths.record` lays on an operator, so DJ's BLEND and FORM have no REC,
-  and GENRE's and PALETTE's paths are read-only (no library path lays on a page's own cube without an operator).
-- The LFO as a loop path and the envelope as a one-shot path are not built.
-- FORM: two scenes at one place are reached through the first; a library path dropped on it does nothing. The kit has
-  fixed places (`lattice: 'marks'`) and RIBBON reordering for it (below); FORM has not moved to them.
-- VOICE's sung vowel cube is a picture (no point to set); the panel opens on the vowel SQUARE, the X-Y it is edited by.
-- LO-RES CHORDS (cells under a finger's size at 320 by 200) and MIX have no cube; SLICES has no option to draw the
-  X-Y pad alone, larger.
+**Not built.** The list this section had is done or moved: what is still not built is listed at the end of "the
+pages on the kit", below.
 
 ## What is built for part two: the kit the pages wait on (2026-12-14)
 
@@ -1194,7 +1182,7 @@ All in `K.cube`, `K.cubeBar` and `K.paths` (ui/os/toolkit/cube.js), tested in te
   chosen one is the cube's point: its handle, the arrow keys, the strip. `o.point` stays the one-point form.
 - **Fixed places, an edited path.** `o.lattice: 'marks'`: the marks are the only places a path stands on, drawn as
   stones. A click on a mark adds it after the selected place (once a double-click's time has passed: a double-click on a
-  place takes it off); a place dragged goes from mark to mark; a click on a place adds its mark again after it; no leg
+  place takes it off); a place dragged goes from mark to mark; a click on a place adds its mark after the selected one; no leg
   handles; FRAMES' mark tags do not drag; on the RIBBON a place dragged along goes earlier or later
   (`pathEdit.order(i, to)`). No point is needed: none is drawn.
 - **Edit beside drag.** With a path edited, the point keeps its own handle in every view and the places theirs; empty
@@ -1215,3 +1203,54 @@ All in `K.cube`, `K.cubeBar` and `K.paths` (ui/os/toolkit/cube.js), tested in te
   song's tempo) as M.pathStep does, kept by key and stepped on, begun again on a seek back; null while stopped. A path
   marked `song: true` is walked so by the kit.
 - **Coast.** A turn let go eases out within 400 ms, its speed capped, however fast the drag.
+
+## What is built for part two: the pages on the kit (2026-12-14)
+
+The page stages took up the kit (SOUND and the CUBE page; ARRANGE, PERFORM, MIX, PLACE, DJ, NOTES and CHORDS; GENRE,
+PALETTE and LO-RES), and the kit took the changes they asked for, each page's workaround then removed.
+
+**The kit, again** (ui/os/toolkit/cube.js, tests/ui/cube-kit.js):
+
+- **A path of fixed length.** `pathEdit.fixed` (an envelope's stages): no place added or taken off, no leg handles, no
+  add cursor or tip; empty space is the point's, as with no path edited. `add` and `del` are optional.
+- **Drops on an edited cube.** Empty space keeps the first axis's drop target (`dest`) and `lay` with a path edited, so
+  an LFO dropped there moves it (HIG 10).
+- **A path along one axis** spreads its places over a quarter of the space, up to 120 px; in a space under 60 px the
+  point's handle is over the places. Its time names give way to leg handles too.
+- **Fixed places, finished.** The marks' handles go under the point's (a genre under the point is the point's), and the
+  mark nearest the pointer takes a click, not the last drawn. A click on a place adds its mark after the selected
+  place (a drag chooses it). Marks are taken space, so axis names give way. On the RIBBON each place is a block named by
+  its mark (whole or not at all), and a grip over its line drags its time (`pathEdit.time`) beside the reorder handle.
+- **A take on the strip.** `o.take: { cmd, args, on }`: REC on the strip of a cube with no point, the page's own take.
+- **FRAMES** draws the weight tags (53%) over the paths. **SLICES** draws a set one layer deep whose depth no hand
+  sets as its X-Y pad alone, larger, with what is read beside it.
+- `K.paths` says "No paths yet" whole, on as many lines as it needs.
+
+**The pages:**
+
+- SOUND's filter envelope is a fixed path along CUT, edited in every view (the voice panel's small WIRE and pads
+  too); REC, RETRACE and WANDER make the path the filter walks (`filter.record`, `filter.wander`, `filter.lay`,
+  `filter.wide`), routed by MOD to CUTOFF, RESONANCE and ENV. `V.filterCube` is the one description; LO-RES VOICE
+  draws it.
+- The CUBE page's AUTOMORPH is a path (KEEP: `paths.fromMorph`). FM was tested as a cube and fails (docs/SIMPLIFY.md).
+- FORM: scenes as fixed places, the form the path, walked by `K.cube.songAt`; its RIBBON names the sections and drags
+  their bars. PERFORM: the same map, REC on its strip a take (`form.go`, `form.take`).
+- MIX's STAGE (`mix.view`, `U.mix.view`): every track a point (pan, level, send A; a placed track's azimuth and
+  distance), the chosen track's lanes its path (`mix.path`). PLACE: every placed track a point.
+- DJ's BLEND has a move (`dj.blendWander`, `dj.blendPath`, `dj.blendGo`). NOTES' rhythm cube has a path over the bars
+  (`rhythm.path`). CHORDS' third axis is KIND; `V.harmonyDesc` is its description (LO-RES CHORDS draws it).
+- GENRE's FEEL: DENSITY a real value, the genres marks, the SET LIST a library path (`design.genre.wander`,
+  `design.genre.record`). PALETTE's run is an edited gradient path.
+- CHIP: the newest tick is the point, REC and WANDER (`chip.record`, `chip.wander`, now in os/app/chip.js) on HI-RES and
+  LO-RES alike. LO-RES MIX ends with THE STAGE; LO-RES ARRANGE has FORM; `LO.cube` places may run a command.
+
+**Not built, still:**
+
+- MOD's LFO as a looping path, its envelope as a one-shot path and MSEG as a drawn path, one family in `K.paths`.
+- VOICE's vowel cube: no point to set (REGISTER is the note sung) and no phrase path.
+- CHIP's other macros as one-axis paths over ticks.
+- FORM's own strip has no WANDER or REC (PERFORM's map takes the take). MIX's STAGE has no WANDER.
+- LO-RES CHORDS edits its path only by WALK: by touch the FRAMES place handles (26 px) cross the triads' names.
+- PAINT's GRADIENT tool fills over its RANGE from the drawing colour, not to the background: not yet the run edited.
+- One-axis paths in FRAMES (their places still stand at raw x, y, z there).
+- The walks were not run on this work.

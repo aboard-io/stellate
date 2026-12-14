@@ -89,7 +89,8 @@ const picture = () => { const u = PT.ui(); return PT.clip(M.song, u.slot); };
 // corners black, the three guns, their mixes and white. A drag of the point sets it (one undo step a drag); the run of
 // colours from the drawing colour to the background is the path through it (as TRY shows it: a ramp is a straight
 // line, a cycle goes round it). Beside it: the run, TRY, SPREAD (KEEP what TRY shows), COPY and SWAP, the ready-made
-// palettes; RED, GREEN and BLUE as bars under MORE (the cube folds away for them)
+// palettes; RED, GREEN and BLUE as bars under MORE (the cube folds away for them). The run is a gradient, edited as a
+// path: each of its places a colour of the palette, dragged, clicked one after another, straightened
 /** a 12-bit colour as a place in the colour cube (0..127 each) @param {number} c */
 const placeOf = c => [(c >> 8) & 15, (c >> 4) & 15, c & 15].map(v => v / 15 * 127);
 V.paintPanels.PALETTE = (x, y, w, h) => {
@@ -99,8 +100,18 @@ V.paintPanels.PALETTE = (x, y, w, h) => {
     ['RED', 'GREEN', 'BLUE'].forEach((name, k) => bar('paint.pl.g' + k, 'paint.gun', { gun: k }, x, y + k * 22, cw, 18, { label: name, col: GUN[k] })); }
   else { const lo = Math.min(u.fg, u.bg), hi = Math.max(u.fg, u.bg), run = [];
     for (let k = u.fg; ; k += u.fg <= u.bg ? 1 : -1) { const [px, py, pz] = placeOf(shown[k] | 0); run.push({ x: px, y: py, z: pz, time: 120 }); if (k === u.bg || run.length > 256) break; }
+    // the gradient edited as a path (ORIGINAL only: TRY shows a preview, not the colours): a place dragged is that colour
+    // of the run (one undo step a drag), a click colours the next one after the chosen place, a double-click on a place
+    // takes its bend out (the colour between its neighbours'). Its places are the run's entries, fixed in number
+    const dir = u.fg <= u.bg ? 1 : -1, n = run.length, entry = (/** @type {number} */ i) => u.fg + dir * clamp(i, 0, n - 1);
+    const rgb = (/** @type {number[]} */ p) => p.map(v => clamp(Math.round(v / 127 * 15), 0, 15)).reduce((a, v) => a * 16 + v, 0);
+    const put = (/** @type {number} */ i, /** @type {number} */ v, /** @type {string | undefined} */ mg) => { if ((pal[entry(i)] | 0) !== v) C.exec('paint.colour', { k: entry(i), value: v }, mg ? { merge: mg } : {}); };
+    /** @type {CubePathEdit} */
+    const pe = { cmds: ['paint.colour', 'paint.colour', 'paint.colour'],
+      add: (i, p, mg) => put(Math.min(i, n - 1), rgb(p), mg), move: (i, p, mg) => put(i, rgb(p), mg),
+      del: i => { if (i <= 0 || i >= n - 1) return; const a = pal[entry(i - 1)] | 0, b = pal[entry(i + 1)] | 0; put(i, [8, 4, 0].reduce((o, sh) => o + (Math.round((((a >> sh) & 15) + ((b >> sh) & 15)) / 2) << sh), 0)); } };
     K.cube('paint.pl.cube', x, y, cw, h, { dims: [2, 2, 2], axes: ['RED', 'GREEN', 'BLUE'], views: ['wire', 'slices'],
-      paths: hi - lo >= 1 ? [{ places: run, loop: mode === 2 ? 0 : undefined }] : [],
+      paths: hi - lo >= 1 ? [{ places: run, loop: mode === 2 ? 0 : undefined, name: lo + ' TO ' + hi }] : [], edit: hi - lo >= 1 && !mode ? 0 : null, pathEdit: hi - lo >= 1 && !mode ? pe : null,
       read: (px, py, pz) => ({ label: '#' + [px, py, pz].map(v => Math.round(v / 127 * 15).toString(16).toUpperCase()).join('') }),
       point: [0, 1, 2].map(gun => C.bind('paint.gun', { gun })) }); }
   // the run and MORE; TRY; SPREAD, COPY and SWAP; the ready-made palettes (the colour itself is the toolbox's, over the swatches)

@@ -90,13 +90,13 @@
     {
       "name": "THE COLOUR CUBE",
       "where": "PAINT, PALETTE",
-      "text": "The drawing colour is a point in a cube: RED across, GREEN up, BLUE deep, 0 to 15 each. Its corners are black, the three colours, their mixes and white. Drag the point to mix the colour; one drag, one undo. The line through it is the run of colours to the background colour: a ramp is a straight line, a cycle goes round it. MORE gives the three bars instead.",
+      "text": "The drawing colour is a point in a cube: RED across, GREEN up, BLUE deep, 0 to 15 each. Its corners are black, the three colours, their mixes and white. Drag the point to mix the colour; one drag, one undo. The line through it is the gradient, the run of colours to the background colour: drag a place to change that colour, double-click one to even it out. MORE gives the three bars.",
       "pic": "colour"
     },
     {
       "name": "THE FEEL OF A GENRE",
       "where": "DESIGN, GENRE, PARTS",
-      "text": "A genre is a place: TEMPO across, SWING up, DENSITY (drum hits a bar) deep. The dots are the genres nearest it, the line its tradition through the years. Drag the point to set the tempo and swing; along DENSITY it takes the drums of the genre nearest that place, so a point you pick is a new genre. The strip names the genre under the pointer.",
+      "text": "A genre is a place: TEMPO across, SWING up, DENSITY (drum hits a bar) deep. The stones are other genres, a line its tradition through the years. Drag the point to set the tempo and swing; along DENSITY its own drums lose their weakest hit or gain one, a hit a step. A path through the genres is a set list: click genres, or WANDER. The strip names the genre under the pointer.",
       "pic": "genre"
     },
     {

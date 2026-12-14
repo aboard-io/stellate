@@ -439,7 +439,7 @@ LO.look = f => { const h0 = K.hits.length, p0 = K.panels.length; try { f(); } fi
 // (K.cube, bare: no small strip) at the left, SLICES unless the page says (each pad two axes under the finger, the third
 // the next pad's), and at its right the named places as big buttons (a tap goes there; a hold adds the place to the
 // path, o.mark), then REC (the next drag of the point is recorded: a path that loops), WANDER, and on the page that
-// shows the cube every way (o.views) its view. o.h: the cube's height; o.places: [{name, at}], each button its name
+// shows the cube every way (o.views) its view. o.h: the cube's height; o.places: [{name, at, cmd?, args?, tip?}], each button its name (a tap runs cmd, if it has one, else goes to at)
 // (else the cube's marks, else the corners of its X-Y face where the point stands, each what is read there); o.after:
 // rows under it (LO.pathRow: the sound's paths)
 /** a place on axis a (0..127) as the point's bound value there @param {any} b @param {number} at */
@@ -457,7 +457,9 @@ const cubePlaces = desc => {
   const xs = d[0] > 1 ? [0, 127] : [p[0]], ys = d[1] > 1 ? [0, 127] : [p[1]];
   return ys.flatMap(y => xs.map(x => ({ name: (d[0] > 1 ? (x ? 'MOST ' : 'LEAST ') + ax[0] : '') + (d[1] > 1 ? (d[0] > 1 ? ', ' : '') + (y ? 'MOST ' : 'LEAST ') + ax[1] : ''), at: [x, y, p[2]] })));
 };
-/** a named place, a big button: what is read there (a wave, a name), a tap goes there, a hold marks it @param {string} id @param {number} x @param {number} y @param {number} w @param {number} h @param {CubeDesc} desc @param {{ name: string, at: number[] }} pl @param {((at: number[]) => void) | undefined} mark @param {Colour} col @param {boolean} [named] its name, not what is read there */
+/** a named place, a big button: what is read there (a wave, a name), a tap goes there (or runs the place's own command:
+ * a track on MIX's stage is chosen, a scene on FORM added), a hold marks it
+ * @param {string} id @param {number} x @param {number} y @param {number} w @param {number} h @param {CubeDesc} desc @param {LoCubePlace} pl @param {((at: number[]) => void) | undefined} mark @param {Colour} col @param {boolean} [named] its name, not what is read there */
 function placeButton(id, x, y, w, h, desc, pl, mark, col, named) {
   const d = K.drag, held = !!d && d.h && d.h.id === id && !d.moved;
   if (held && mark && !d.long && K.now() - d.t0 >= 400) { d.long = true; mark(pl.at); } // (held: marked, before the long press's card)
@@ -465,11 +467,11 @@ function placeButton(id, x, y, w, h, desc, pl, mark, col, named) {
   K.bevel3(x, y, w, h, held, here ? 'white' : 'g12'); if (here) G.frame(x, y, w, h, col, 2);
   if (rd && rd.wave && w >= 30 && !named) { const fn = rd.wave; G.waveArt(q => fn(q), x + 4, y + 3, w - 8, h - 6, here ? col : 'g4', 1); }
   else K.elide(id + '.n', x + 3, y + h / 2, w - 6, rd && rd.label && !named ? rd.label : pl.name, 'ink', 'small', 'center');
-  const b0 = (desc.point || []).find(Boolean);
-  K.region(x, y, w, h, { id, cursor: 'finger', cmd: b0 ? b0.cmd : 'cube.view', args: b0 ? b0.args : { id }, tip: pl.name + ': tap to go there' + (mark ? ', hold to add it to the path' : ''),
-    click: (/** @type {number} */ mx, /** @type {number} */ my, /** @type {KitDrag | undefined} */ dd) => { if (dd && dd.moved) return; LO.cubeJump(desc, pl.at); } });
+  const b0 = (desc.point || []).find(Boolean), own = pl.cmd ? { cmd: pl.cmd, args: pl.args || {} } : null;
+  K.region(x, y, w, h, { id, cursor: 'finger', cmd: own ? own.cmd : b0 ? b0.cmd : 'cube.view', args: own ? own.args : b0 ? b0.args : { id }, tip: pl.tip || pl.name + ': tap to go there' + (mark ? ', hold to add it to the path' : ''),
+    click: (/** @type {number} */ mx, /** @type {number} */ my, /** @type {KitDrag | undefined} */ dd) => { if (dd && dd.moved) return; if (own) C.exec(own.cmd, own.args); else LO.cubeJump(desc, pl.at); } });
 }
-/** @param {string} id @param {CubeDesc} desc @param {{ edit?: boolean, h?: number, places?: { name: string, at: number[] }[], mark?: (at: number[]) => void, views?: boolean, after?: LoRow[] }} [o] @returns {LoRow[]} */
+/** @param {string} id @param {CubeDesc} desc @param {{ edit?: boolean, h?: number, places?: LoCubePlace[], mark?: (at: number[]) => void, views?: boolean, after?: LoRow[] }} [o] @returns {LoRow[]} */
 LO.cube = (id, desc, o = {}) => {
   const recKey = desc.recKey || id, col = /** @type {Colour} */ (desc.col || 'select');
   // (SLICES unless the page shows the cube every way, o.views: a HI-RES description's other views are HI-RES's)

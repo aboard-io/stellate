@@ -66,9 +66,11 @@
     {
       "name": "FEEL, SETTINGS AND SOUNDS",
       "where": "the right",
-      "text": "FEEL is a cube: TEMPO across, SWING up, DENSITY deep. The point is this genre; the dots are its nearest genres, the line its tradition by year. Drag across for tempo and swing; along DENSITY it takes the drums of the genre nearest. SETTINGS: KEY, MODE, CHORDS, KIT; under MORE the rest, and TEMPO and SWING as bars. SOUNDS: what each member plays.",
+      "text": "FEEL is a cube: TEMPO, SWING, DENSITY. The point is this genre; DENSITY thins or fills its own drums a hit at a time. The stones are genres: click one to add it to the set list, a path in PATHS; WANDER walks one, REC takes the genres a drag passes. SETTINGS: KEY, MODE, CHORDS, KIT; under MORE the rest, TEMPO and SWING as bars. SOUNDS: what each member plays.",
       "cmds": [
         "design.genre.density",
+        "design.genre.wander",
+        "design.genre.record",
         "design.genre.num",
         "design.genre.pick",
         "design.genre.sound"

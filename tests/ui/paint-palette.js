@@ -96,6 +96,17 @@ module.exports = (H, assert) => {
     assert.notStrictEqual(pal()[40], was, 'the drag moved the drawing colour: ' + pal()[40].toString(16));
     assert(Doc.history[Doc.history.length - 2] === top0, 'the drag: one undo step');
     V.undo(); assert.strictEqual(pal()[40], was, 'undone'); V.redo();
+    // the run is a gradient edited as a path: a place dragged is its colour of the palette, one undo step a drag; a
+    // double-click on a place takes its bend out (the colour between its neighbours')
+    H.frames(1); const p3 = H.hit('paint.pl.cube.wire.p3'); assert(p3, 'the run\'s fourth colour, a place to drag');
+    const top1 = Doc.history[Doc.history.length - 1], was3 = pal()[43], rest = pal().filter((v, k) => k !== 43);
+    H.drag(p3.x + p3.w / 2, p3.y + p3.h / 2, p3.x + p3.w / 2 + 30, p3.y + p3.h / 2 - 24, 8); H.frames(1);
+    assert.notStrictEqual(pal()[43], was3, 'the drag moved colour 43: ' + pal()[43].toString(16)); assert.deepStrictEqual(pal().filter((v, k) => k !== 43), rest, 'and no other');
+    assert(Doc.history[Doc.history.length - 2] === top1, 'the drag: one undo step');
+    const mid = (a, b) => [8, 4, 0].reduce((o, sh) => o + (Math.round((((pal()[a] >> sh) & 15) + ((pal()[b] >> sh) & 15)) / 2) << sh), 0);
+    const q3 = H.hit('paint.pl.cube.wire.p3'); H.click(...H.center(q3)); H.click(...H.center(q3)); H.frames(14);
+    assert.strictEqual(pal()[43], mid(42, 44), 'a double-click: the colour between its neighbours\'');
+    lints('PALETTE, the run edited');
     // the run from the drawing colour to the background is the path: a ramp is a straight line from black to white
     C.exec('paint.rampPreview', { value: 1 }); H.frames(2); lints('PALETTE, TRY RAMP');
     C.exec('paint.rampPreview', { value: 0 });

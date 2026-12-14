@@ -2234,9 +2234,11 @@ module.exports = (H, assert) => {
     H.clickId('pf.cube' + t); assert.strictEqual(U.page, 'table', 'a click opens CUBE'); assert.strictEqual(U.track, t); assert.strictEqual(U.table.view, 2, 'on the cube, every view of it');
     U.arrange.view = 0; H.frames(1);
     const from = M.song.tracks[t].patch.ops[U.op].morph.from;
-    assert(H.texts.some(x => /^FROM X\d+ Y\d+ Z\d+$/.test(x.s)), 'FROM a point, in words'); U.more['table.legs'] = 1; H.frames(1); // (its numbers under NUMBERS)
-    for (const [k, v] of [['x', from.x], ['y', from.y], ['z', from.z]]) { const f = H.hit('tb.mf' + k); assert(f, 'FROM ' + k); assert(H.texts.some(x => x.s === String(Math.round(v)) && x.x >= f.x && x.x < f.x + f.w), 'FROM ' + k + ' shows ' + v); }
-    assert(!H.texts.some(x => /^FROM FRAME/.test(x.s)), 'not "FROM FRAME 1"'); delete U.more['table.legs'];
+    // (the automorph a path on the cube, named on its strip, its first place where it starts from: a point, not frame 1)
+    assert(H.texts.some(x => x.s === 'AUTOMORPH') && H.hit('tb.k.keep'), 'the automorph, a path on the cube, to KEEP in PATHS');
+    const L = V.tableLo, op3 = M.song.tracks[t].patch.ops[U.op], set3 = L.sets().find(q => q.name === op3.table), d3 = L.dimsOf(set3);
+    const am = L.cubeDesc(set3, d3, op3, true)('wire').paths.find(p => p.name === 'AUTOMORPH'), p0 = am && am.places[0], fz = L.fromXYZ(op3.morph, d3);
+    assert(p0 && [p0.x, p0.y, p0.z].join() === fz.join() && fz.some(v => v > 0), 'its first place is the point it starts from: ' + JSON.stringify(p0) + ' ' + fz);
     C.exec('morph.from', { axis: 1, value: 30 }); assert.strictEqual(M.song.tracks[t].patch.ops[U.op].morph.from.y, 30); V.undo(); assert.strictEqual(M.song.tracks[t].patch.ops[U.op].morph.from.y, from.y, 'undo');
   };
   T['SMOOTH: a drag ramps over the SMOOTH length (not the drag\'s own time); JUMP lands at once; LOOP stretches; RECORD writes what you heard; MIX the same'] = async () => {

@@ -147,9 +147,9 @@ A.designGenreLibItems = () => { const g = draft(); if (!g) return []; /** @type 
 A.DESIGN_GENRE = { LANES, LANE_NAMES, THEMES, MEMBERS, ROWS, KEYS, DEGREES, SECTIONS, CHOICES, NUMS, stepsOf, soundsOf, isOwn };
 // ======================================================================= the genre cube (docs/HIG.md 13, docs/CUBE.md "Genre")
 // A genre's feel is a place: TEMPO, SWING and DENSITY (drum hits a bar of 16 steps). The factory's genres are marks in
-// it; a genre's tradition, by year, is a path through it. Tempo and swing are the genre's own numbers; DENSITY steps: a
-// place on it takes the drums of the factory genre nearest it (of the same steps a bar), so picking a point makes a
-// genre of that tempo and swing with that beat.
+// it; a genre's tradition, by year, is a path through it, and a set list (a lesson order) is a path of the song's PATHS
+// library standing on them. Tempo and swing are the genre's own numbers; DENSITY is its own drum bar thinned or filled a
+// hit at a time (sweep, below).
 const D16 = 48; // DENSITY's top
 /** drum hits a bar of 16 steps @param {Partial<BandGenre> | null | undefined} g */
 const density = g => { if (!g) return 0; const n = stepsOf(g); let h = 0; for (const k of Object.keys(g.drums || {})) h += (fit(String((/** @type {Record<string, string>} */ (g.drums))[k]), n).match(/[xX]/g) || []).length; return Math.round(h * 16 / n); };
@@ -164,7 +164,45 @@ const places = () => { if (PLACES) return PLACES; /** @type {GenrePlace[]} */ co
 const nearest = (bpm, swing, dens, wd = 1, steps = 0) => { let best = /** @type {GenrePlace | null} */ (null), bd = Infinity;
   for (const p of places()) { if (steps && p.steps !== steps) continue; const d = ((p.bpm - bpm) / 200) ** 2 + ((p.swing - swing) / 90) ** 2 + wd * ((p.dens - dens) / D16) ** 2; if (d < bd) { bd = d; best = p; } }
   return best; };
-A.designGenreCube = { D16, density, places, nearest };
+// DENSITY is the genre's own drum bar swept by rank (the rhythm cube's RANK read, ui/os/music/rhythm.js): each lane's
+// steps ranked by S88Rhythm.fromHits (its hits first, in metric order, then its empty steps, the strongest first), every
+// cell of every lane in one order: the bar's own hits first, the weakest last (an off-beat hat before the kick on the
+// one), then the steps it leaves empty, a hat's long before a kick's. Density d plays the d lowest, so a move of one
+// adds or takes away one hit and the bar comes back as it was. The ranking is of the drums as they were when the sweep
+// began (U.design.gdref), kept while only DENSITY changes them: drums edited any other way are the next sweep's bar.
+const LANE_KEEP = 'KSCTRBOH', LANE_ADD = /** @type {Record<string, number>} */ ({ H: 1, O: 2, R: 3, B: 3, C: 4, T: 5, S: 6, K: 8 });
+/** every cell of the bar's lanes, lowest rank first @param {Record<string, string>} drums @param {number} n @returns {{ l: string, i: number, ch: string }[]} */
+const sweepOrder = (drums, n) => {
+  const R = window.S88Rhythm, m = R.metric(n), cells = /** @type {{ l: string, i: number, ch: string, k: number[] }[]} */ ([]);
+  for (const l of Object.keys(drums)) { const s = fit(String(drums[l]), n), hits = []; for (let i = 0; i < n; ++i) if (/[xX]/.test(s[i])) hits.push(i);
+    if (!hits.length) continue; const rk = R.fromHits(hits, n), cnt = hits.length, p = LANE_KEEP.indexOf(l);
+    for (let i = 0; i < n; ++i) cells.push(rk[i] < cnt ? { l, i, ch: s[i], k: [0, m[i], p] } : { l, i, ch: 'x', k: [1, (rk[i] - cnt + 1) * (LANE_ADD[l] || 4), -p] }); }
+  return cells.sort((a, b) => a.k[0] - b.k[0] || a.k[1] - b.k[1] || a.k[2] - b.k[2] || a.i - b.i);
+};
+/** the drums at a density (hits a bar of 16), swept from the reference bar @param {BandGenre} g @param {number} v */
+const sweep = (g, v) => {
+  const n = stepsOf(g), now = JSON.stringify(g.drums || {}), ref0 = D().gdref;
+  const ref = ref0 && ref0.key === now && ref0.n === n ? ref0 : { key: now, n, drums: /** @type {Record<string, string>} */ (clone(g.drums || {})) };
+  const cells = sweepOrder(ref.drums, n), d = clamp(Math.round(clamp(v, 0, D16) * n / 16), 0, cells.length);
+  /** @type {Record<string, string[]>} */ const lanes = {};
+  cells.slice(0, d).forEach(c => { (lanes[c.l] = lanes[c.l] || Array(n).fill('.'))[c.i] = c.ch; });
+  /** @type {Record<string, string>} */ const out = {}; for (const l of Object.keys(ref.drums).concat(LANES.split(''))) if (lanes[l] && !out[l]) out[l] = lanes[l].join(''); // (the lanes in the bar's own order)
+  D().gdref = Object.assign(ref, { key: JSON.stringify(out) }); return out;
+};
+/** a genre's place in the cube, 0..127 on each axis (TEMPO, SWING, DENSITY) @param {{ bpm: number, swing: number, dens: number }} p */
+const cubeAt = p => [(p.bpm - NUMS.bpm.min) / (NUMS.bpm.max - NUMS.bpm.min) * 127, (p.swing - NUMS.swing.min) / (NUMS.swing.max - NUMS.swing.min) * 127, p.dens / D16 * 127].map(v => clamp(v, 0, 127));
+const far3 = (/** @type {number[]} */ a, /** @type {number[]} */ b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+// a set list's places: each genre where it stands, eight bars of it (at its own tempo) to reach the next
+const SET_BARS = 8;
+/** @param {GenrePlace[]} list @returns {CubePlace[]} */
+const setPlaces = list => list.map((p, i) => { const [x, y, z] = cubeAt(p); return { x, y, z, time: i ? Math.round(SET_BARS * 4 * 60000 / Math.max(40, list[i - 1].bpm)) : 0, smooth: 1 }; });
+const setRoom = (/** @type {Song} */ s) => (s.paths || []).length < window.S88.LIB_PATHS;
+let wanders = 0;
+/** a set list into the song's PATHS library (one undo step), chosen on the cube @param {Song} s @param {GenrePlace[]} list @param {string} name0 */
+const setList = (s, list, name0) => { const M = window.S88, all = s.paths || [], base = name0.toUpperCase().slice(0, 12); let name = base, k = 1; while (all.some(q => q.name === name)) name = base + ' ' + ++k;
+  D().gset = name; U.pathSel = all.length; Host.say(name + ': ' + list.map(p => p.name).join(', '));
+  return [window.S88Ops.set(['paths'], all.concat([M.libPath({ name, col: all.length % 8, places: setPlaces(list), loop: -1 })]))]; };
+A.designGenreCube = { D16, density, places, nearest, sweep, cubeAt };
 
 // ======================================================================= themes and their variations; the song's rules
 // A sequence is a theme (v 0) or one of its variations (v k: vars[t][k - 1]). A variation worked out from the theme
@@ -443,11 +481,30 @@ C.defs('design', [
     gen: (c, r) => has() ? { f: rnd(r, 2) ? 'bpm' : 'swing', value: 60 + rnd(r, 80) } : null,
     run: (c, a) => edit(g => { const q = /** @type {Record<string, { min: number, max: number }>} */ (NUMS)[String(a.f)]; /** @type {Record<string, any>} */ (g)[String(a.f)] = Math.round(clamp(+a.value || 0, q.min, q.max)); }) },
   { id: 'design.genre.density', args: { value: 'int' }, label: 'DENSITY', noIcon: 'a place in the genre cube', when: has, whyNot: () => 'Open a genre first',
-    tip: (c, a) => { const g = draft(), p = g && a.value !== undefined ? nearest(g.bpm, g.swing, +a.value, 16, stepsOf(g)) : null; return p ? 'The drums of ' + p.name + ', ' + p.dens + ' hits a bar' : 'Drum hits a bar: the drums of the genre nearest'; },
+    tip: 'Drum hits a bar: the genre\'s own bar, its weakest hits taken away first, its strongest empty steps filled first',
     get: () => density(draft()),
     gen: (c, r) => has() ? { value: rnd(r, D16 + 1) } : null,
-    run: (c, a) => { const g = draft(); if (!g) return; const p = nearest(g.bpm, g.swing, clamp(+a.value || 0, 0, D16), 16, stepsOf(g)), r = p && factory(p.name); if (!r) return;
-      edit(d => { const n = stepsOf(d); d.drums = {}; for (const k of Object.keys(r.drums || {})) { const s = fit(String((/** @type {Record<string, string>} */ (r.drums))[k]), n); if (/[xX]/.test(s)) d.drums[k] = s; } }); } },
+    run: (c, a) => edit(g => { g.drums = sweep(g, +a.value || 0); }) },
+  // ---- a set list (or a lesson order): a path of the song's PATHS library standing on the factory's genres in the
+  // cube, a genre a place, eight bars of each (docs/HIG.md 13). WANDER walks one from here; REC and RETRACE take the
+  // genres the point passed; a click on a genre in the cube adds it (paths.save, the page's)
+  { id: 'design.genre.wander', args: { seed: 'int?' }, label: 'WANDER', short: 'WANDER', icon: 'random', when: (c, a) => has() && setRoom(c.s),
+    whyNot: (c, a) => has() ? 'The library holds ' + window.S88.LIB_PATHS + ' paths' : 'Open a genre first',
+    tip: 'A set list walked from this genre: six genres, each one of the nearest not yet played. Again: another',
+    gen: (c, r) => has() ? { seed: rnd(r, 9999) } : null,
+    run: (c, a) => { let n = (a.seed != null ? a.seed | 0 : ++wanders * 7919) % 2147483646 + 1; const r = () => { n = (n * 16807) % 2147483647; return (n & 0xffff) / 65536; };
+      const g = /** @type {BandGenre} */ (draft()), all = places(), from = nearest(g.bpm, g.swing, density(g)); if (!from) return [];
+      const list = [from]; while (list.length < 6) { const last = cubeAt(list[list.length - 1]), near = all.filter(p => !list.includes(p)).sort((p, q) => far3(cubeAt(p), last) - far3(cubeAt(q), last)).slice(0, 4);
+        if (!near.length) break; list.push(near[Math.floor(r() * near.length)]); }
+      return setList(c.s, list, 'SET ' + from.name.split(' ')[0]); } },
+  { id: 'design.genre.record', args: { places: 'list' }, label: 'A SET LIST FROM A GESTURE', short: 'RETRACE', icon: 'rec', when: (c, a) => has() && setRoom(c.s) && Array.isArray(a.places) && a.places.length >= 2,
+    whyNot: (c, a) => !has() ? 'Open a genre first' : 'Move the point first: the genres it passed are the set list',
+    tip: 'The genres the point passed, in order, a set list in the library',
+    gen: (c, r) => has() ? { places: [{ x: rnd(r, 128), y: rnd(r, 128), z: rnd(r, 128), t: 0 }, { x: rnd(r, 128), y: rnd(r, 128), z: rnd(r, 128), t: 500 }] } : null,
+    run: (c, a) => { const all = places(), list = /** @type {GenrePlace[]} */ ([]);
+      for (const q of /** @type {any[]} */ (a.places)) { const at = [+q.x || 0, +q.y || 0, +q.z || 0], p = all.reduce((b, o) => !b || far3(cubeAt(o), at) < far3(cubeAt(b), at) ? o : b, /** @type {GenrePlace | null} */ (null));
+        if (p && list[list.length - 1] !== p) list.push(p); }
+      return list.length >= 2 ? setList(c.s, list.slice(0, window.S88.PATH_MAX), 'SET') : []; } },
   { id: 'design.genre.sound', args: { m: 'int', value: 'int' }, label: (c, a) => a.m === undefined ? 'A MEMBER\'S SOUND' : MEMBERS[a.m | 0] || 'A SOUND', noIcon: 'a choice', when: (c, a) => has() && a.m >= 0 && a.m < 4 && soundsOf(a.m | 0).length > 0,
     tip: (c, a) => (a.m === undefined ? 'A member\'s' : ['The drums\'', 'The bass\'s', 'The keys\'', 'The lead\'s'][a.m | 0] || 'A member\'s') + ' sound: the engine, then its preset',
     get: (c, a) => { const g = draft(); return g ? Math.max(0, soundsOf(a.m | 0).indexOf(g.sounds[a.m | 0])) : 0; },

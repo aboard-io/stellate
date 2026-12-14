@@ -821,7 +821,8 @@ module.exports = (H, assert) => {
   T['table: the automorph tool adds legs by clicking frames'] = async () => {
     keys(trackOfMode(0)); U.op = 0; const op0 = V.patch().ops[0]; op0.type = 'TABLE'; op0.table = 'SAW'; op0.pos = 0; op0.morph = D.newMorph(); const opNow = () => V.patch().ops[0];
     U.table.set = 0; U.table.view = 1; H.page('table');
-    H.clickId('tb.aim'); assert(U.table.aim, 'aiming'); H.frames(1);
+    assert(!H.hit('tb.aim') && H.hit('tb.paths.new'), 'one set of path tools beside the set: the song\'s PATHS, no AUTOMORPH panel of its own (docs/HIG.md 13)');
+    C.exec('table.aim'); assert(U.table.aim, 'aiming (the command, typed or LO-RES\'s AIM)'); H.frames(1);
     assert.strictEqual(H.hit('tb.f3').cursor, 'bullseye', 'the pointer is a bullseye over a frame');
     H.clickId('tb.f3'); H.clickId('tb.wf5'); H.clickId('tb.f7');
     assert.deepStrictEqual(opNow().morph.stages.map(s => s.to), [3, 5, 7], 'three legs, from the strip and the waterfall'); assert.strictEqual(opNow().morph.on, 1); assert.strictEqual(opNow().morph.from, 0, 'from where it was');
@@ -829,7 +830,7 @@ module.exports = (H, assert) => {
     const leg = H.hit('tb.sp.leg0'); assert(leg, 'the time of a leg, on the path'); const t0 = opNow().morph.stages[0].time;
     H.drag(leg.x + 4, leg.y + 5, leg.x + 60, leg.y + 5); assert(opNow().morph.stages[0].time > t0, 'drag a leg longer: ' + t0 + ' -> ' + opNow().morph.stages[0].time);
     H.key('Escape'); assert(!U.table.aim, 'Escape ends the tool');
-    H.clickId('tb.mloop'); H.frames(1); assert.deepStrictEqual(K.menu.opts, ['ONCE', 'LOOP', 'BACK AND FORTH']); closeAll();
+    C.exec('morph.loop', { value: 2 }); assert.strictEqual(opNow().morph.loop, 2, 'BACK AND FORTH, a command (LO-RES MORPH draws it)'); V.undo(); assert.strictEqual(opNow().morph.loop | 0, 0); closeAll();
     // a frame's own menu: MORPH TO HERE
     H.page('table'); const f2 = H.hit('tb.f2'); H.frames(1); H.down(...H.center(f2), { button: 2 }); H.up(...H.center(f2)); H.frames(1);
     assert(K.menu && K.menu.opts.some(o => o.label === 'MORPH TO HERE'), 'right-click a frame: its menu');
@@ -891,17 +892,17 @@ module.exports = (H, assert) => {
     H.drag(c.x + 8, c.y + 8, c.x + 88, c.y + 38);
     assert(wv().yaw !== r0.yaw && wv().pitch !== r0.pitch, 'it turned: ' + JSON.stringify(wv()));
     H.dbl(c.x + 8, c.y + 8); assert(Math.abs(wv().yaw - -0.6) < 1e-9 && Math.abs(wv().pitch - 0.42) < 1e-9, 'and square on again: ' + JSON.stringify(wv()));
-    // AIM: the cube edits the automorph's legs; a click in the X-Y slice is a leg to a point, Z where the operator is
-    H.clickId('tb.aim'); H.frames(1); const xy = H.hit('tb.k.slices.xy'); assert(xy && xy.cursor === 'cross', 'aiming, the slice adds a place');
+    // the cube edits the automorph's legs (no PATH chosen); a click in the X-Y slice is a leg to a point, Z where the operator is
+    C.exec('table.aim'); C.exec('morph.aimPoint', { x: 10, y: 10, z: opNow().posZ | 0 }); C.exec('table.aim'); H.frames(1); const xy = H.hit('tb.k.slices.xy'); assert(xy && xy.cursor === 'cross', 'the automorph edited, the slice adds a place');
     const legs0 = opNow().morph.stages.length; H.click(xy.x + xy.w * 0.3, xy.y + xy.h * 0.4); const st = opNow().morph.stages[opNow().morph.stages.length - 1];
     assert.strictEqual(opNow().morph.stages.length, legs0 + 1, 'a leg'); assert(st && st.x != null && st.to == null && st.z === opNow().posZ && st.x > 0 && st.x < 127 && st.y > 0 && st.y < 127, 'to a point in the cube: ' + JSON.stringify(st));
-    const k = opNow().morph.stages.length - 1; H.frames(1); assert(!H.hit('tb.sp' + k + 'y') && H.hit('more.table.legs'), 'the point in words; its numbers under NUMBERS');
-    U.more['table.legs'] = 1; H.frames(1); assert(H.hit('tb.sp' + k + 'y'), 'its Y, to set by hand');
-    C.exec('morph.point', { k, axis: 1, value: 100 }); assert.strictEqual(opNow().morph.stages[k].y, 100);
-    K.lint.clear(); C.exec('morph.point', { k, axis: 0, value: 127 }); H.frames(1); const f = H.hit('tb.sp' + k + 'x');
-    assert(H.texts.some(t => t.s === '127' && t.x >= f.x && t.x < f.x + f.w), 'X 127, shown whole'); assert.deepStrictEqual([...K.lint.keys()].filter(x => /^tb\.sp/.test(x)), [], 'not cut short'); delete U.more['table.legs']; V.undo(); V.undo(); assert.strictEqual(opNow().morph.stages[k].y, st.y);
-    V.undo(); assert(!M.song.tables[n] || M.song.tables.length <= n + 1, 'the cube is an undo step'); V.redo();
-    H.clickId('tb.aim');
+    const k = opNow().morph.stages.length - 1; H.frames(1); assert(!H.hit('tb.sp' + k + 'y'), 'no numbers beside the cube: the path is its places');
+    C.exec('morph.point', { k, axis: 1, value: 100 }); assert.strictEqual(opNow().morph.stages[k].y, 100); V.undo(); assert.strictEqual(opNow().morph.stages[k].y, st.y);
+    // the automorph is a path like any other: KEEP on the strip puts it in the song's PATHS, the operator walking it, one undo step
+    assert(H.texts.some(t => t.s === 'AUTOMORPH'), 'the strip names the path edited'); const lib0 = (M.song.paths || []).length, h0 = window.S88Doc.history.length;
+    H.clickId('tb.k.keep'); H.frames(1); assert.strictEqual((M.song.paths || []).length, lib0 + 1, 'kept in the library'); assert(!opNow().morph.on && opNow().drive > 0, 'the automorph off, the operator walks the path');
+    assert.strictEqual(window.S88Doc.history.length, h0 + 1, 'one undo step'); assert(H.hit('tb.paths.p' + lib0), 'in PATHS beside the cube'); V.undo(); assert(opNow().morph.on, 'undo: the automorph again');
+    V.undo(); V.undo(); assert(!M.song.tables[n] || M.song.tables.length <= n + 1, 'the cube is an undo step'); V.redo(); V.redo();
   };
   T['COMPOSE: NEW SONG from a genre at the seed plays from the top and stays; ANOTHER the next seed; UNDO; OPEN IN ARRANGE'] = async () => {
     H.page('band'); assert(K.hits.some(h => /^bd\.list\.\d/.test(h.id)), 'the list');
@@ -1505,7 +1506,7 @@ module.exports = (H, assert) => {
     // Z: the layer it plays, a bar named by its axis
     assert(H.hit('tb.g.z'), 'Z, a bar'); C.exec('op.value', { k: 0, key: 'posZ', value: 127 }); H.frames(1);
     // AIM: clicks add points at the layer's Z
-    H.clickId('tb.aim'); H.frames(1); assert.strictEqual(H.hit('tb.g.hit').cursor, 'bullseye');
+    C.exec('table.aim'); H.frames(1); assert.strictEqual(H.hit('tb.g.hit').cursor, 'bullseye');
     H.click(g.x + 4, g.y + g.h - 4); H.click(g.x + g.w - 4, g.y + g.h - 4);
     const st = opNow().morph.stages; assert.strictEqual(st.length, 2, 'two points'); assert.deepStrictEqual([st[0].x, st[0].y, st[0].z], [0, 0, 127], 'the near corner, on the top layer'); assert.strictEqual(st[1].x, 127);
     assert(opNow().morph.on, 'the automorph on'); H.key('Escape'); assert(!U.table.aim);

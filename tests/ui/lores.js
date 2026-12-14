@@ -202,10 +202,10 @@ module.exports = (H, assert) => {
         tapId(flag.id);tapId('lo.t.undo');assert(!help.stepReady());tapId(flag.id);next();
       }
       guide();const cut=field('patch.value',{key:'cut'}),[cx,cy]=H.center(cut);
-      tapId('lo.t.stop');drag(cut,cx,cy,cx+28,cy);
+      tapId('lo.t.stop');drag(cut,cx,cy,cx-14,cy); // (CUT across THE FILTER's cube, a pad: a press goes where it is pressed)
       assert(!help.stepReady() && help.sweepGoal().hint.includes('Play'));
       tapId('lo.t.play');H.frames(2);
-      drag(cut,cx,cy,cx+84,cy);
+      drag(cut,cx-14,cy,cx+84,cy); // (from where the point is now)
       assert.equal(help.sweepGoal().direction,1,JSON.stringify(help.sweepGoal()));
       assert(!help.stepReady() && H.texts.some(t=>t.s.includes('Brighter')));
       drag(cut,cx+84,cy,cx,cy);next();
@@ -2405,6 +2405,80 @@ module.exports = (H, assert) => {
       while (window.S88Doc.canUndo() && json() !== before) V.undo();
     });
   };
+  T['lo-res: SOUND VOICE: the filter is HI-RES\'s cube (LO.cube): CUT, RES, ENV dragged in one undo; a place a tap; REC and WANDER make the path it walks; CUT, RES and ENV under MORE; lints empty'] = async () => {
+    await lores(async () => {
+      const before = json(), p = trackOfMode(0); V.selectTrack(p); C.exec('patch.value', { key: 'filter', value: 1 });
+      C.exec('lo.card', { card: 'sound' }); view('sound', 'voice'); U.lo.scr['lo.vc'] = { y: 0, v: 0 }; H.frames(2);
+      const pad = H.hit('lo.vc.k.xy'); assert(pad && pad.y + pad.h <= LO.R.y + LO.R.h, 'the filter\'s cube, on the first screen'); assert.deepStrictEqual(cubeLint(/lo\.vc/), [], 'no lint');
+      const cr = () => V.patch().cut + ',' + V.patch().res; padDrag('lo.vc.k', cr, 'THE FILTER');
+      const at = H.hit('lo.vc.k.at0'); assert(at && at.h >= LO.MIN, 'a named place, finger-sized'); const c0 = cr(); tap(...H.center(at)); assert.notStrictEqual(cr(), c0, 'a place tapped: the filter there'); V.undo();
+      const paths = () => (V.patch().paths || []).length, n0 = paths();
+      tapId(K.hits.find(h => h.cmd === 'filter.wander').id); assert.strictEqual(paths(), n0 + 1, 'WANDER: a path the filter walks');
+      assert(K.hits.some(h => h.cmd === 'cube.rec' && h.h >= LO.MIN), 'REC by a finger');
+      assert(!K.hits.some(h => h.cmd === 'patch.value' && (h.args || {}).key === 'res'), 'RESONANCE by number is folded');
+      while (window.S88Doc.canUndo() && json() !== before) V.undo();
+    });
+  };
+  T['lo-res: CHIP CUBE: the newest tick is the point, dragged in one undo; a place a tap moves it, a hold adds a tick; WANDER walks the ticks; REC by a finger; lints empty'] = async () => {
+    await lores(async () => {
+      const before = json(), p = trackOfMode(0); V.selectTrack(p); C.exec('chip.add', {}); C.exec('chip.mac', { mac: 5 }); C.exec('chip.tick', { mac: 5, d: 1 }); C.exec('chip.tick', { mac: 5, d: 1 });
+      C.exec('lo.card', { card: 'chip' }); view('chip', 'macros'); U.lo.scr['lo.chip.m'] = { y: 0, v: 0 }; H.frames(2);
+      const ticks = () => { const ch = V.patch().chip; return [ch.cube.v, ch.cubeY.v, ch.cubeZ.v].map(v => v.join(' ')).join(' / '); };
+      assert.deepStrictEqual(cubeLint(/lo\.chip/), [], 'no lint');
+      padDrag('lo.chip.k', ticks, 'CHIP');
+      const at = H.hit('lo.chip.k.at3'); assert(at && at.h >= LO.MIN, 'a named place, finger-sized'); const t0 = ticks(); tap(...H.center(at)); assert.notStrictEqual(ticks(), t0, 'a place tapped: the newest tick there');
+      const n = () => V.patch().chip.cube.v.length, n0 = n(); H.down(...H.center(at), touch); H.wait(450); H.frames(2); H.up(...H.center(at), touch); H.frames(1);
+      assert.strictEqual(n(), n0 + 1, 'a place held: a tick more there');
+      tapId(K.hits.find(h => h.cmd === 'chip.wander').id); assert.strictEqual(n(), 16, 'WANDER: sixteen ticks'); assert.strictEqual(V.patch().chip.cube.loop, 0, 'looping');
+      assert(K.hits.some(h => h.cmd === 'cube.rec' && h.h >= LO.MIN), 'REC by a finger');
+      C.exec('chip.record', { places: [{ x: 0, y: 0, z: 0, t: 0 }, { x: 127, y: 127, z: 127, t: 1000 }] }); const v = V.patch().chip.cube.v;
+      assert(v.length > 2 && v[0] === 0 && v[v.length - 1] > v[1], 'REC: the gesture a tick at a time: ' + v.join(' '));
+      while (window.S88Doc.canUndo() && json() !== before) V.undo();
+    });
+  };
+  T['lo-res: MIX STRIP ends with THE STAGE (LO.cube, PLACE\'s cube): the track the point, dragged in one undo; a place a tap; WANDER its motion; the arrows choose another track; lints empty'] = async () => {
+    await lores(async () => {
+      const before = json(), p = trackOfMode(0); V.selectTrack(p); LO.go('mix'); view('mix', 'strip'); H.frames(2);
+      let pad = null; for (let k = 0; k < 40 && !(pad && pad.h >= 30); ++k) { U.lo.scr['lo.mx.st'] = { y: k * 28, v: 0 }; H.frames(1); pad = H.hit('lo.mx.k.xy'); }
+      assert(pad, 'THE STAGE at the strip\'s foot'); assert.deepStrictEqual(cubeLint(/lo\.mx/), [], 'no lint');
+      const where = () => { const q = window.S88App.placeOf(V.tr()); return [q.az, q.dist, q.el].join(','); };
+      padDrag('lo.mx.k', where, 'THE STAGE');
+      const at = H.hit('lo.mx.k.at3'); assert(at && at.h >= LO.MIN, 'BEHIND, finger-sized'); tap(...H.center(at)); assert.strictEqual(Math.abs(window.S88App.placeOf(V.tr()).az), 180, 'BEHIND tapped: the track behind');
+      tapId(K.hits.find(h => h.cmd === 'place.orbit').id); assert(window.S88App.placePath(M.song, U.track), 'WANDER: the track moves round');
+      const t0 = U.track; tapId('lo.next'); assert.notStrictEqual(U.track, t0, 'the arrows: another track the point');
+      while (window.S88Doc.canUndo() && json() !== before) V.undo(); V.selectTrack(p);
+    });
+  };
+  T['lo-res: ARRANGE FORM: the scenes a map (the cube, its marks), a button each that adds a section after the chosen one; the form a row of sections, EARLIER and TAKE OUT; one undo each; lints empty'] = async () => {
+    await lores(async () => {
+      const before = json(), s = () => M.song; LO.go('arrange'); view('arrange', 'form'); U.arrange.at = 0; U.lo.scr['lo.ar.f'] = { y: 0, v: 0 }; H.frames(2);
+      assert(H.hit('lo.ar.fm.xy'), 'the map on the first screen'); assert.deepStrictEqual(cubeLint(/lo\.ar/), [], 'no lint');
+      const n0 = s().sections.length, last = s().scenes.length - 1, sc = s().scenes[last];
+      const btn = () => K.hits.find(h => h.cmd === 'section.scene' && h.args && h.args.i === last);
+      for (let k = 0; k < 40 && !(btn() && btn().h >= LO.MIN); ++k) { U.lo.scr['lo.ar.f'] = { y: k * 20, v: 0 }; H.frames(1); }
+      tapId(btn().id); assert.strictEqual(s().sections.length, n0 + 1, 'a scene tapped: a section more'); assert.strictEqual(s().sections[1].scene, sc.id, 'after the chosen one, of that scene');
+      V.undo(); assert.strictEqual(s().sections.length, n0, 'one undo step');
+      U.arrange.at = 1; H.frames(1); const sec1 = s().sections[1].scene;
+      const ear = () => K.hits.find(h => h.cmd === 'section.move'); for (let k = 0; k < 80 && !(ear() && ear().h >= LO.MIN); ++k) { U.lo.scr['lo.ar.f'] = { y: k * 20, v: 0 }; H.frames(1); }
+      tapId(ear().id); assert.strictEqual(s().sections[0].scene, sec1, 'EARLIER: the chosen section first'); V.undo();
+      const pick = () => K.hits.find(h => h.cmd === 'section.select' && h.args && h.args.k === s().sections.length - 1); assert(pick() && pick().h >= LO.MIN, 'the form a row of sections, the last a finger\'s size beside EARLIER');
+      tapId(pick().id); assert.strictEqual(U.arrange.at, s().sections.length - 1, 'a section tapped: chosen');
+      while (window.S88Doc.canUndo() && json() !== before) V.undo();
+    });
+  };
+  T['lo-res: CHORDS SEQUENCE held upright shows the harmony cube, the sequence its path; WANDER and KEEP a finger each; on its side, the tiles alone; lints empty'] = async () => {
+    await lores(async () => {
+      const before = json(), g0 = LO.grid, chords = () => M.song.progs[U.chords.p].chords;
+      try {
+        C.exec('lo.card', { card: 'chords' }); view('chords', 'seq'); U.chords.p = 0; U.chords.sel = 0; U.lo.scr['lo.ch.s'] = { y: 0, v: 0 };
+        LO.grid = { w: 320, h: 200, d: 2 }; H.frames(2); assert(!K.hits.some(h => /^lo\.ch\.k/.test(h.id)), 'on its side: no cube, the tiles');
+        LO.grid = { w: 320, h: 480, d: 2 }; H.frames(2); assert.deepStrictEqual(cubeLint(/lo\.ch/), [], 'no lint upright');
+        assert(K.hits.some(h => /^lo\.ch\.k/.test(h.id)), 'upright: the harmony cube'); assert(!K.hits.some(h => /^lo\.ch\.k\.fp/.test(h.id)), 'its path to see, no handle across a triad\'s name');
+        const w = K.hits.find(h => h.cmd === 'prog.wander'), k = K.hits.find(h => h.cmd === 'prog.keep'); assert(w && w.h >= LO.MIN && k && k.h >= LO.MIN, 'WANDER and KEEP, a finger each');
+        const c0 = JSON.stringify(chords()); tapId(w.id); assert.notStrictEqual(JSON.stringify(chords()), c0, 'WANDER: the sequence walked');
+      } finally { LO.grid = g0; H.frames(1); while (window.S88Doc.canUndo() && json() !== before) V.undo(); }
+    });
+  };
   T['lo-res: NOTES PATTERN: the rhythm cube (LO.cube): the point drags the row\'s bar in one undo; a named place a tap; THE FEEL; lints empty'] = async () => {
     await lores(async () => {
       const before = json(), p = trackOfMode(0); V.selectTrack(p); LO.go('notes'); view('notes', 'pattern'); H.frames(2);
@@ -2941,7 +3015,7 @@ module.exports = (H, assert) => {
       const d0 = M.song.fx[1].div, rows = LO.sheetDef(U.lo.sheet).items.filter(x => !x.head), pickRow = rows.find((x, i) => i !== d0); row(pickRow.label);
       assert.notStrictEqual(M.song.fx[1].div, d0, 'a TIME picked'); assert(H.touched.has('fx.div'), 'the TIME by a finger');
       LO.scrollBy('lo.mx.fx', 1000); H.frames(1); const rv = K.hits.find(h => h.cmd === 'machine.dsp'); assert(rv, 'the revision'); const r0 = (M.song.machine || {}).dsp || 'B'; tap(...H.center(rv)); assert.notStrictEqual(M.song.machine.dsp, r0);
-      view('mix', 'strip'); H.frames(1); LO.scrollBy('lo.mx.st', 400); H.frames(1); assert(K.hits.some(h => h.cmd === 'track.width'), 'WIDTH on the strip');
+      view('mix', 'strip'); H.frames(1); for (let k = 0; k < 30 && !K.hits.some(h => h.cmd === 'track.width' && h.h > 0); ++k) { LO.scrollBy('lo.mx.st', 20); H.frames(1); } assert(K.hits.some(h => h.cmd === 'track.width' && h.h > 0), 'WIDTH on the strip (THE STAGE under it)');
     });
     V.setSong(saved);
   };
