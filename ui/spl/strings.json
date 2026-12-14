@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 2302,
+ "count": 2348,
  "strings": [
   {
    "id": "0047937377",
@@ -456,7 +456,7 @@
    "id": "06cd279df0",
    "text": "The tempo changes how many details you can follow in one beat.",
    "at": [
-    "libraries/genre-room:453 step(recap)"
+    "libraries/genre-room:454 step(recap)"
    ]
   },
   {
@@ -466,6 +466,13 @@
     "pictures/brickwork:72 design.control tip="
    ],
    "max": 140
+  },
+  {
+   "id": "074cc90a93",
+   "text": ". Listen for a note that the melody returns to.",
+   "at": [
+    "libraries/genre-ears:31 step(recap)"
+   ]
   },
   {
    "id": "075b9f1345",
@@ -615,7 +622,7 @@
    "id": "094b0a442c",
    "text": "Raise TEMPO past {b}. Tap just the strongest beats.",
    "at": [
-    "libraries/genre-room:452 step(ask)"
+    "libraries/genre-room:453 step(ask)"
    ],
    "vars": [
     "b"
@@ -794,6 +801,13 @@
    ]
   },
   {
+   "id": "0c1a64af04",
+   "text": " and hum the lowest note of each chord.",
+   "at": [
+    "libraries/genre-ears:76 let ask"
+   ]
+  },
+  {
    "id": "0c3451cd55",
    "text": "The backbeat stays steady. Which sounds bigger, the opening or the next section?",
    "at": [
@@ -929,8 +943,8 @@
    "id": "0ea1b4f400",
    "text": "Press PLAY. ",
    "at": [
-    "libraries/genre-room:445 step(ask)",
-    "libraries/genre-room:455 step(ask)"
+    "libraries/genre-room:446 step(ask)",
+    "libraries/genre-room:456 step(ask)"
    ]
   },
   {
@@ -1213,6 +1227,17 @@
    "max": 80
   },
   {
+   "id": "120b048afd",
+   "text": "{n} lives near {b}. Push it far enough and it turns into something else: a genre is partly a speed.",
+   "at": [
+    "libraries/genre-ears:44 step(recap)"
+   ],
+   "vars": [
+    "n",
+    "b"
+   ]
+  },
+  {
    "id": "121551e590",
    "text": "In this style, double the root in root position. Keep the third and avoid doubling B, the leading tone in C major.",
    "at": [
@@ -1366,6 +1391,13 @@
    ]
   },
   {
+   "id": "14487eb47c",
+   "text": "Hear the response",
+   "at": [
+    "libraries/genre-ears:81 step(goal)"
+   ]
+  },
+  {
    "id": "1472bf746f",
    "text": "through zero, INDEX deep, and its triangle is folded by TIMBRE. Jacks in: INDEX (more FM), TIMBRE (more fold),",
    "at": [
@@ -1411,7 +1443,7 @@
    "id": "152390cd77",
    "text": "Play again slowly. ",
    "at": [
-    "libraries/genre-room:450 step(ask)"
+    "libraries/genre-room:451 step(ask)"
    ]
   },
   {
@@ -2040,7 +2072,7 @@
    "id": "1e2719ddc4",
    "text": "Press PLAY: every section is yours now. Choose HEAR THE BAND to compare.",
    "at": [
-    "libraries/genre-room:516 step(ask)"
+    "libraries/genre-room:517 step(ask)"
    ]
   },
   {
@@ -2568,6 +2600,13 @@
    "max": 180
   },
   {
+   "id": "25e4a7dcb2",
+   "text": "Trace the lead",
+   "at": [
+    "libraries/genre-ears:27 step(goal)"
+   ]
+  },
+  {
    "id": "2601d09081",
    "text": "One frame changed. Does the same kick sound heavier?",
    "at": [
@@ -2650,6 +2689,13 @@
    "text": "The lead is what you hum on the way home. It sits on top, as loud as the beat.",
    "at": [
     "studios/mix:24 mixstep(recap)"
+   ]
+  },
+  {
+   "id": "280ccea2bb",
+   "text": "Mute only LEAD. Listen to the ",
+   "at": [
+    "libraries/genre-ears:76 let ask"
    ]
   },
   {
@@ -2900,6 +2946,13 @@
    "text": "Mazurka in D minor",
    "at": [
     "repertoire/mazurka:3 map:title"
+   ]
+  },
+  {
+   "id": "2b869a5990",
+   "text": "Leave only KEYS on. Listen to the ",
+   "at": [
+    "libraries/genre-ears:69 step(ask)"
    ]
   },
   {
@@ -3656,6 +3709,13 @@
    ]
   },
   {
+   "id": "3677ffd453",
+   "text": "Leave only LEAD on. Follow the ",
+   "at": [
+    "libraries/genre-ears:29 step(ask)"
+   ]
+  },
+  {
    "id": "367d42657c",
    "text": "Bloom fall",
    "at": [
@@ -3692,10 +3752,24 @@
    ]
   },
   {
+   "id": "36e836f616",
+   "text": " through the other sounds.",
+   "at": [
+    "libraries/genre-ears:90 step(ask)"
+   ]
+  },
+  {
    "id": "370639e901",
    "text": "Kick on one and three, snare on two and four, hats every two steps.",
    "at": [
     "courses/drums:58 guide(prompt)"
+   ]
+  },
+  {
+   "id": "374dc9b439",
+   "text": "Unmute every part. Follow the ",
+   "at": [
+    "libraries/genre-ears:90 step(ask)"
    ]
   },
   {
@@ -3992,6 +4066,13 @@
    ]
   },
   {
+   "id": "3ab7294230",
+   "text": "Mute everything but the DRUMS. Count along out loud: ",
+   "at": [
+    "libraries/genre-ears:23 step(ask)"
+   ]
+  },
+  {
    "id": "3aca24027f",
    "text": "Channel 8",
    "at": [
@@ -4191,7 +4272,7 @@
    "id": "3cff7ffb46",
    "text": "Try the opening again",
    "at": [
-    "libraries/genre-room:460 step(goal)"
+    "libraries/genre-room:461 step(goal)"
    ]
   },
   {
@@ -4467,7 +4548,7 @@
    "id": "42047d670e",
    "text": "Count one bar",
    "at": [
-    "libraries/genre-room:446 step(goal)"
+    "libraries/genre-room:447 step(goal)"
    ]
   },
   {
@@ -4545,7 +4626,7 @@
    "id": "43a7c06cc9",
    "text": "The pitches and rhythms come from the same edition. The performance changes.",
    "at": [
-    "libraries/genre-room:459 step(recap)"
+    "libraries/genre-room:460 step(recap)"
    ]
   },
   {
@@ -4610,6 +4691,13 @@
    "text": "Use a positive time scale.",
    "at": [
     "libraries/music:75 fail"
+   ]
+  },
+  {
+   "id": "44aa9cb51e",
+   "text": "This example uses ",
+   "at": [
+    "libraries/genre-ears:31 step(recap)"
    ]
   },
   {
@@ -4854,6 +4942,13 @@
    "max": 40
   },
   {
+   "id": "490ee3cfa3",
+   "text": "Leave DRUMS and BASS on. Listen for the notes that land with the kick.",
+   "at": [
+    "libraries/genre-ears:63 step(ask)"
+   ]
+  },
+  {
    "id": "4938cb0fd8",
    "text": " BPM; ten minutes at most",
    "at": [
@@ -4935,6 +5030,13 @@
    ]
   },
   {
+   "id": "4aa71d151b",
+   "text": "Tap the lead rhythm. Choose ANOTHER and try tapping it again. Where does it change?",
+   "at": [
+    "libraries/genre-ears:95 step(ask)"
+   ]
+  },
+  {
    "id": "4ac973b852",
    "text": "Sponsor Duck",
    "at": [
@@ -4980,6 +5082,13 @@
     "studios/tool-wow-and-flutter:3 @about"
    ],
    "max": 80
+  },
+  {
+   "id": "4b5e350c18",
+   "text": "Push the tempo",
+   "at": [
+    "libraries/genre-ears:40 step(goal)"
+   ]
   },
   {
    "id": "4b92049af2",
@@ -5360,7 +5469,7 @@
    "id": "50bf00b4ef",
    "text": ". Open it in the editor to keep going.",
    "at": [
-    "libraries/genre-room:518 step(recap)"
+    "libraries/genre-room:519 step(recap)"
    ]
   },
   {
@@ -5555,6 +5664,14 @@
     "wipes/16-doors-out:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "536c1bd4a0",
+   "text": "melody",
+   "at": [
+    "libraries/genre-ears:29 step(ask)",
+    "libraries/genre-ears:90 step(ask)"
+   ]
   },
   {
    "id": "537e761c4d",
@@ -5901,6 +6018,13 @@
    ]
   },
   {
+   "id": "59188c6d63",
+   "text": "Find the pulse",
+   "at": [
+    "libraries/genre-ears:21 step(goal)"
+   ]
+  },
+  {
    "id": "594b0cae53",
    "text": "Whichever edge arrives first wins. Try MAX to make a box.",
    "at": [
@@ -5913,6 +6037,13 @@
    "text": "The missing kick now lands halfway between two and three. Keep your foot steady.",
    "at": [
     "lessons/space:21 say"
+   ]
+  },
+  {
+   "id": "597b8a1c01",
+   "text": "Hear the bass against the kick",
+   "at": [
+    "libraries/genre-ears:61 step(goal)"
    ]
   },
   {
@@ -6390,6 +6521,13 @@
    "max": 180
   },
   {
+   "id": "6136589d3c",
+   "text": ". Where does it pause?",
+   "at": [
+    "libraries/genre-ears:69 step(ask)"
+   ]
+  },
+  {
    "id": "616595fd13",
    "text": "WEST COAST: ",
    "at": [
@@ -6713,6 +6851,13 @@
    ]
   },
   {
+   "id": "653766bb35",
+   "text": "Leave only LEAD on. Listen for the end of the cantor's phrase.",
+   "at": [
+    "libraries/genre-ears:81 step(ask)"
+   ]
+  },
+  {
    "id": "65457bc9a4",
    "text": "is up. CUTOFF is a harmonic of the note. ENV MOD is how far CV opens it, ACCENT how far an accented note opens it",
    "at": [
@@ -6816,6 +6961,17 @@
     "libraries/studios:155 map:labels"
    ],
    "max": 14
+  },
+  {
+   "id": "6664a23957",
+   "text": "Raise the TEMPO past {b}. Does it still sound like {n}?",
+   "at": [
+    "libraries/genre-ears:42 step(ask)"
+   ],
+   "vars": [
+    "b",
+    "n"
+   ]
   },
   {
    "id": "6669d57133",
@@ -7228,6 +7384,16 @@
    ]
   },
   {
+   "id": "6cc45d1404",
+   "text": ", in sections of {b} bars.",
+   "at": [
+    "libraries/genre-ears:92 step(recap)"
+   ],
+   "vars": [
+    "b"
+   ]
+  },
+  {
    "id": "6ccdd134fe",
    "text": "Listen for the jumps of an octave. Tap the pulse under the faster notes.",
    "at": [
@@ -7473,6 +7639,13 @@
    ]
   },
   {
+   "id": "6fd2a3cc2a",
+   "text": "Listen to the middle part",
+   "at": [
+    "libraries/genre-ears:67 step(goal)"
+   ]
+  },
+  {
    "id": "700adee472",
    "text": "Two waves tug the outline. Shift the slower one by changing 40 and watch the lobes move.",
    "at": [
@@ -7492,7 +7665,7 @@
    "id": "70716730c0",
    "text": "Choose HEAR THE BAND: a ",
    "at": [
-    "libraries/genre-room:491 step(ask)"
+    "libraries/genre-room:492 step(ask)"
    ]
   },
   {
@@ -7567,7 +7740,7 @@
    "id": "7163c3adca",
    "text": ". This reading uses ",
    "at": [
-    "libraries/genre-room:445 step(recap)"
+    "libraries/genre-room:446 step(recap)"
    ]
   },
   {
@@ -7758,6 +7931,14 @@
    ]
   },
   {
+   "id": "74421bebf6",
+   "text": "Move a point through a cube of waves, then of chords and of drums",
+   "at": [
+    "studios/cubes:3 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "7476f39f1a",
    "text": "Swap the bass",
    "at": [
@@ -7917,6 +8098,13 @@
    "text": "PAINT 1 starts a clip.",
    "at": [
     "tutorials/mirror:66 map:touch"
+   ]
+  },
+  {
+   "id": "7640428ae1",
+   "text": "Make another",
+   "at": [
+    "libraries/genre-ears:93 step(goal)"
    ]
   },
   {
@@ -8579,7 +8767,7 @@
    "id": "816df32f74",
    "text": "Use whole numbers of beat parts and a positive denominator.",
    "at": [
-    "libraries/rhythm:49 fail"
+    "libraries/rhythm:50 fail"
    ]
   },
   {
@@ -8594,6 +8782,13 @@
    "text": "How many eighth notes fit in a bar if you tap the three big pulses?",
    "at": [
     "repertoire/slip-jig:11 map:question"
+   ]
+  },
+  {
+   "id": "81f57d12af",
+   "text": "Hear the chords",
+   "at": [
+    "libraries/genre-ears:75 let goal"
    ]
   },
   {
@@ -8651,7 +8846,7 @@
    "id": "822947f5da",
    "text": "{o}. It runs at {b} beats a minute, {t}, in {m}. Now you write one.",
    "at": [
-    "libraries/genre-room:493 step(recap)"
+    "libraries/genre-room:494 step(recap)"
    ],
    "vars": [
     "o",
@@ -8877,6 +9072,14 @@
    "max": 40
   },
   {
+   "id": "85ce6bf788",
+   "text": "middle part",
+   "at": [
+    "libraries/genre-ears:69 step(ask)",
+    "libraries/genre-ears:76 let ask"
+   ]
+  },
+  {
    "id": "85f6e52aef",
    "text": "Key swell",
    "at": [
@@ -9078,7 +9281,7 @@
    "id": "89abd9e6f8",
    "text": "Press PLAY. Can you tap the pulse and hum the tune together?",
    "at": [
-    "libraries/genre-room:461 step(ask)"
+    "libraries/genre-room:462 step(ask)"
    ]
   },
   {
@@ -9475,7 +9678,7 @@
    "id": "8f34ff3a53",
    "text": "Hear your ",
    "at": [
-    "libraries/genre-room:514 step(goal)"
+    "libraries/genre-room:515 step(goal)"
    ]
   },
   {
@@ -9737,6 +9940,13 @@
    "text": "dm7 g7 cmaj7 cmaj7",
    "at": [
     "courses/bass:124 changes(text)"
+   ]
+  },
+  {
+   "id": "92a643a705",
+   "text": "Press PLAY and listen to a new ",
+   "at": [
+    "libraries/genre-ears:16 step(ask)"
    ]
   },
   {
@@ -10226,7 +10436,7 @@
    "id": "9910ecc40d",
    "text": "Simplify this rhythm before combining more subdivisions.",
    "at": [
-    "libraries/rhythm:62 fail"
+    "libraries/rhythm:63 fail"
    ]
   },
   {
@@ -10461,6 +10671,13 @@
     "libraries/studios:150 map:hint"
    ],
    "max": 160
+  },
+  {
+   "id": "9d55ea0ecd",
+   "text": "Find the drone",
+   "at": [
+    "libraries/genre-ears:47 step(goal)"
+   ]
   },
   {
    "id": "9d80af9930",
@@ -10895,7 +11112,20 @@
    "id": "a3e40474ad",
    "text": "Compare two takes",
    "at": [
-    "libraries/genre-room:457 step(goal)"
+    "libraries/genre-room:458 step(goal)"
+   ]
+  },
+  {
+   "id": "a3f26977f0",
+   "text": "{o}. It runs at {b} beats a minute, {t}, in {m}.",
+   "at": [
+    "libraries/genre-ears:18 step(recap)"
+   ],
+   "vars": [
+    "o",
+    "b",
+    "t",
+    "m"
    ]
   },
   {
@@ -11014,7 +11244,7 @@
    "id": "a5a2ef3f44",
    "text": " song",
    "at": [
-    "libraries/genre-room:514 step(goal)"
+    "libraries/genre-room:515 step(goal)"
    ]
   },
   {
@@ -11144,6 +11374,13 @@
    "max": 30
   },
   {
+   "id": "a77dc14b50",
+   "text": "A pause leaves space for another part. Listen for what fills it when the players come back.",
+   "at": [
+    "libraries/genre-ears:71 step(recap)"
+   ]
+  },
+  {
    "id": "a7a112e5ee",
    "text": "Add the octave above the lowest tone.",
    "at": [
@@ -11244,7 +11481,7 @@
    "id": "a98595dabf",
    "text": "Choose ANOTHER. Listen for a change in touch, pace or distance.",
    "at": [
-    "libraries/genre-room:458 step(ask)"
+    "libraries/genre-room:459 step(ask)"
    ]
   },
   {
@@ -11651,7 +11888,14 @@
    "id": "af4010c2a2",
    "text": " song, written by you. The song's form is ",
    "at": [
-    "libraries/genre-room:518 step(recap)"
+    "libraries/genre-room:519 step(recap)"
+   ]
+  },
+  {
+   "id": "af41141779",
+   "text": "The lead ",
+   "at": [
+    "libraries/genre-ears:92 step(recap)"
    ]
   },
   {
@@ -11793,6 +12037,13 @@
    "text": "An answer",
    "at": [
     "lessons/one:51 step(title)"
+   ]
+  },
+  {
+   "id": "b15278547f",
+   "text": "Straighten the swing",
+   "at": [
+    "libraries/genre-ears:34 step(goal)"
    ]
   },
   {
@@ -12027,7 +12278,14 @@
    "id": "b45b37f29c",
    "text": "That is a ",
    "at": [
-    "libraries/genre-room:518 step(recap)"
+    "libraries/genre-room:519 step(recap)"
+   ]
+  },
+  {
+   "id": "b46047d0ac",
+   "text": "Listen for the same instruments in a different phrase. Which sound helped you recognize the style?",
+   "at": [
+    "libraries/genre-ears:97 step(recap)"
    ]
   },
   {
@@ -12078,8 +12336,9 @@
    "id": "b4d059d0e0",
    "text": "Hear ",
    "at": [
-    "libraries/genre-room:444 step(goal)",
-    "libraries/genre-room:489 step(goal)"
+    "libraries/genre-ears:14 step(goal)",
+    "libraries/genre-room:445 step(goal)",
+    "libraries/genre-room:490 step(goal)"
    ]
   },
   {
@@ -12148,6 +12407,13 @@
    "text": "compare",
    "at": [
     "libraries/studio:71 map:goal"
+   ]
+  },
+  {
+   "id": "b654b99a0d",
+   "text": ". The song's form is ",
+   "at": [
+    "libraries/genre-ears:92 step(recap)"
    ]
   },
   {
@@ -12408,7 +12674,7 @@
    "id": "ba19ed1774",
    "text": "Hear the change",
    "at": [
-    "libraries/genre-room:454 step(goal)"
+    "libraries/genre-room:455 step(goal)"
    ]
   },
   {
@@ -12620,6 +12886,13 @@
    ]
   },
   {
+   "id": "bd99c87cd9",
+   "text": "Turn SWING down to 50, straight, and listen for the change in timing.",
+   "at": [
+    "libraries/genre-ears:36 step(ask)"
+   ]
+  },
+  {
    "id": "bda729bd15",
    "text": "Write four against one",
    "at": [
@@ -12652,7 +12925,7 @@
    "id": "be9b13af82",
    "text": " song by the studio's band. Listen to what the drums, the bass, the keys and the lead each do.",
    "at": [
-    "libraries/genre-room:491 step(ask)"
+    "libraries/genre-room:492 step(ask)"
    ]
   },
   {
@@ -12801,6 +13074,17 @@
    ]
   },
   {
+   "id": "c0880c65f5",
+   "text": "{n} swings at {s}%: the second half of each pair comes late. At 50 the two halves are equal.",
+   "at": [
+    "libraries/genre-ears:38 step(recap)"
+   ],
+   "vars": [
+    "n",
+    "s"
+   ]
+  },
+  {
    "id": "c0962dfe7b",
    "text": "Listen for the new ending. Save this version, then try a shorter middle.",
    "at": [
@@ -12928,6 +13212,13 @@
    "text": "All of it, from A to B. Follow the line under the beats: it says what comes next.",
    "at": [
     "studios/dj:49 djstep(ask)"
+   ]
+  },
+  {
+   "id": "c247898a18",
+   "text": " with your hand as it rises and falls.",
+   "at": [
+    "libraries/genre-ears:29 step(ask)"
    ]
   },
   {
@@ -13205,6 +13496,13 @@
    ]
   },
   {
+   "id": "c6fa5022b6",
+   "text": "Try tapping along with just one part, then switch to the other.",
+   "at": [
+    "libraries/genre-ears:58 step(recap)"
+   ]
+  },
+  {
    "id": "c712353fc6",
    "text": "Clock hands",
    "at": [
@@ -13221,6 +13519,13 @@
    "vars": [
     "drum",
     "step"
+   ]
+  },
+  {
+   "id": "c74904f7c3",
+   "text": " song. What moves first: your foot, your head, or nothing yet?",
+   "at": [
+    "libraries/genre-ears:16 step(ask)"
    ]
   },
   {
@@ -13342,6 +13647,13 @@
    "text": "Four kicks, evenly spaced. Count along to hear the pulse.",
    "at": [
     "tutorials/acid:40 map:done"
+   ]
+  },
+  {
+   "id": "c9abb451ec",
+   "text": "Trade places",
+   "at": [
+    "libraries/genre-ears:56 step(goal)"
    ]
   },
   {
@@ -13628,6 +13940,14 @@
    "max": 40
   },
   {
+   "id": "cdbb2e9cc0",
+   "text": "Hear the band play any genre, a part at a time",
+   "at": [
+    "studios/genre-ears:3 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "cdbc1704be",
    "text": "Reflections",
    "at": [
@@ -13718,6 +14038,14 @@
    ]
   },
   {
+   "id": "cf206c01e5",
+   "text": "Genre ears",
+   "at": [
+    "studios/genre-ears:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "cf2fa786b6",
    "text": "Copy a loop through a slower clock or a narrower word. Compare the first copy with the latest.",
    "at": [
@@ -13729,7 +14057,7 @@
    "id": "cf41e0162e",
    "text": "Source edition · ",
    "at": [
-    "libraries/genre-room:462 step(recap)"
+    "libraries/genre-room:463 step(recap)"
    ]
   },
   {
@@ -14031,7 +14359,7 @@
    "id": "d36d49ed15",
    "text": "Lower TEMPO below {b}. Count {m}.",
    "at": [
-    "libraries/genre-room:447 step(ask)"
+    "libraries/genre-room:448 step(ask)"
    ],
    "vars": [
     "b",
@@ -14451,6 +14779,13 @@
    "text": "The left hand jumps between two Ds an octave apart. Listen for the switch to A in the middle.",
    "at": [
     "repertoire/musette:9 map:listen"
+   ]
+  },
+  {
+   "id": "d8415d8e58",
+   "text": "Leave only KEYS and LEAD on. ",
+   "at": [
+    "libraries/genre-ears:57 step(ask)"
    ]
   },
   {
@@ -14926,6 +15261,13 @@
    "max": 40
   },
   {
+   "id": "dde73b4f7b",
+   "text": "Hear the lead",
+   "at": [
+    "libraries/genre-ears:88 step(goal)"
+   ]
+  },
+  {
    "id": "de0003631e",
    "text": "Tap COPY for a new scene.",
    "at": [
@@ -15330,7 +15672,7 @@
    "id": "e3eb624d55",
    "text": "This beat fraction exceeds the exact integer range.",
    "at": [
-    "libraries/rhythm:52 fail"
+    "libraries/rhythm:53 fail"
    ]
   },
   {
@@ -15409,7 +15751,7 @@
    "id": "e5af838589",
    "text": "Press PLAY again. Can you hear the change coming a beat early?",
    "at": [
-    "libraries/genre-room:456 step(recap)"
+    "libraries/genre-room:457 step(recap)"
    ]
   },
   {
@@ -15789,7 +16131,7 @@
    "id": "ebd2a2ba2c",
    "text": "Write the ",
    "at": [
-    "libraries/genre-room:505 let goal"
+    "libraries/genre-room:506 let goal"
    ]
   },
   {
@@ -15823,7 +16165,7 @@
    "id": "ec15ee093a",
    "text": "Tap the start of each bar. Keep tapping through the gaps.",
    "at": [
-    "libraries/genre-room:448 step(recap)"
+    "libraries/genre-room:449 step(recap)"
    ]
   },
   {
@@ -16146,6 +16488,13 @@
    ]
   },
   {
+   "id": "f25cf2d929",
+   "text": "The low part keeps returning to the tonic. Compare its pitch with the last note of each phrase.",
+   "at": [
+    "libraries/genre-ears:49 step(recap)"
+   ]
+  },
+  {
    "id": "f26cee20dd",
    "text": "Without a third, the chord leaves major or minor open. Listen to how the bass changes its color.",
    "at": [
@@ -16224,7 +16573,7 @@
    "id": "f33613ec13",
    "text": "Follow one part",
    "at": [
-    "libraries/genre-room:449 step(goal)"
+    "libraries/genre-room:450 step(goal)"
    ]
   },
   {
@@ -16232,6 +16581,13 @@
    "text": "Move the snare to beat three. The tempo stays put. Does the music feel half as fast?",
    "at": [
     "courses/drums:118 card(text)"
+   ]
+  },
+  {
+   "id": "f34d1fc32b",
+   "text": "Leave only BASS and LEAD on. Hum the steady note while the voice above it moves.",
+   "at": [
+    "libraries/genre-ears:48 step(ask)"
    ]
   },
   {
@@ -16530,7 +16886,7 @@
    "id": "f7cb5fbdbe",
    "text": "Feel the pulse",
    "at": [
-    "libraries/genre-room:451 step(goal)"
+    "libraries/genre-room:452 step(goal)"
    ]
   },
   {
@@ -17032,14 +17388,6 @@
    "at": [
     "lessons/bell:29 say"
    ]
-  },
-  {
-   "id": "fe18f189ab",
-   "text": "A cube is a place in three directions. Move the point and hear the wave change, draw a path, then walk the chords and sweep a drum bar.",
-   "at": [
-    "studios/cubes:3 @about"
-   ],
-   "max": 180
   },
   {
    "id": "fe27cbd9e7",

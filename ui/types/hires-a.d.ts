@@ -75,7 +75,8 @@ interface HiTableLo {
   LOOPS: HiTableParts['LOOPS']; SHAPES: HiTableParts['SHAPES']; TOOLS: HiTableParts['TOOLS'];
   /** where the operator reads now: the engine's, else the morph played here */
   livePos(op: Operator, d: number[]): number[];
-  cube: HiTableView;
+  /** the set as a cube (K.cube): its description for a view, the same on HI-RES CUBE and LO-RES CUBE */
+  cubeDesc(set: TableSetView, d: number[], op: Operator, plays: boolean): (view: CubeViewName) => CubeDesc;
   waterfall: HiTableView;
   grid(set: TableSetView, d: number[], op: Operator, plays: boolean, live: number[], x: number, y: number, w: number, h: number, o?: HiTableGridOpts): void;
   /** a wave, a point a logical pixel */
@@ -137,9 +138,11 @@ interface S88ScreenApi {
   /** an LFO's cube (a CUBE LFO): its set and where it stands; hands: the point dragged (MOD) */
   lfoCube(L: Lfo, k: number, hands?: boolean): CubeDesc;
   /** an oscillator's cube (K.cube) of the selected track's sound, operator k; wide: EXPAND's */
-  opCube(op: Operator, k: number, x: number, y: number, w: number, h: number, wide?: boolean): void;
+  opCube(op: Operator, k: number, x: number, y: number, w: number, h: number, wide?: boolean, tabbed?: boolean): void;
   /** (v-chords.js) the harmony cube of progression p: the 24 triads, the sequence a path, HOME a mark, the moves as arrows */
   harmonyCube(id: string, x: number, y: number, w: number, h: number, p: number): void;
+  /** (v-chords.js) the harmony cube's description for K.cube in song s: the lattice, its axes, each place read as its chord */
+  harmonyLook(s: { key?: number, scale?: string }, rel: (pt: number[]) => number[]): CubeDesc;
   /** (v-notes.js) the rhythm cube's panel for the selected track's row: the cube and the feel under it */
   rhythmPanel(x: number, y: number, w: number, h: number): void;
   /** the pop-over open (U.pop) */

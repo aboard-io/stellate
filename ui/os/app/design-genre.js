@@ -482,7 +482,7 @@ C.defs('design', [
     when: (c, a) => has() && a.m >= 0 && a.m < 4 && a.low >= 0 && a.low <= 100 && a.high >= 0 && a.high <= 100 &&
       a.type !== 'USER' && band().hasInsert(String(a.type)),
     whyNot: () => 'Choose a member from 0 to 3, a built-in insert and two mix amounts from 0 to 100',
-    tip: 'The insert mix follows the filter sweep or level of this part. OFF removes the extra insert.',
+    tip: 'The insert mix follows this part\'s filter sweep or level. OFF removes it',
     gen: () => ({ m: 2, type: 'BBD', low: 8, high: 24 }),
     run: (c, a) => edit(g => {
       const motion = (g.motion || []).filter(x => x.m !== a.m);

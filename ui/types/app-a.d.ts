@@ -587,9 +587,6 @@ interface TableParts {
   morphOf(): MorphEdit | null;
   paint(buf: Float32Array, i0: number, v0: number, i1: number, v1: number): void;
   build(hs: number[]): Float32Array;
-  pickInCube(proj: (x: number, y: number, z: number) => number[], lastU: number[], held: number, mx: number, my: number): number[] | null;
-  /** the drawing's: the live point's last places */
-  trail: { key: string; p: number[] }[];
 }
 
 // ======================================================================= notes.js: NOTES

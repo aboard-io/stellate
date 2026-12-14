@@ -211,7 +211,8 @@ function band(x, y, w, h) {
     K.button('room.band.another', x + w - 120, y + 21, 110, 18, { cmd: 'room.another', label: 'ANOTHER', icon: 'dice' });
     return studyBars(x, y + 60, w, h - 60, g.pulse, g.pickup || 0);
   }
-  K.button('room.band.example', x + w - 236, y + 18, 110, 24, { cmd: 'room.example', label: 'HEAR THE BAND', primary: true, font: 'small' });
+  if (A.room()?.listen) K.button('room.band.play', x + w - 236, y + 18, 110, 24, { cmd: 'room.play', label: A.playing() ? 'STOP' : 'PLAY', icon: A.playing() ? 'stop' : 'play', primary: !A.playing(), font: 'small' }); // (GENRE EARS: the band's song is the one here)
+  else K.button('room.band.example', x + w - 236, y + 18, 110, 24, { cmd: 'room.example', label: 'HEAR THE BAND', primary: true, font: 'small' });
   K.button('room.band.another', x + w - 120, y + 21, 110, 18, { cmd: 'room.another', label: 'ANOTHER', icon: 'dice' });
   const lanes = Object.keys(g.drums || {}), rows = [Math.max(2, lanes.length), 1, 1, 1], unit = Math.max(12, Math.min(22, Math.floor((h - 72) / (rows.reduce((a, b) => a + b, 0) + 4))));
   const who = /** @type {string[]} */ (g.who || []), lx = x + 216, steps = g.pulse.steps;

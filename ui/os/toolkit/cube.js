@@ -40,6 +40,7 @@ const STRIP = 16; // the strip over the cube: what is at the point, and the view
 /** @type {Record<string, CubeState & { walk?: any, wkey?: string, wt?: number }>} */
 const ST = {};
 const XYZ = ['X', 'Y', 'Z'];
+const SQUARE = [-0.6, 0.42]; // WIRE's own angle (yaw, pitch): where a double-click puts it back
 
 /** @param {CubeDesc} o */
 const viewsOf = o => VIEWS.filter(v => (v !== 'torus' || (o.wrap || []).some(Boolean)) && (!o.views || o.views.includes(v)));
@@ -62,7 +63,7 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
   const view = viewOf(id, o, w, h), paths = o.paths || [], pe = o.pathEdit || null;
   const ed = o.edit != null && paths[o.edit] && pe ? paths[o.edit] : null, places = ed ? ed.places : [];
   const st = ST[id] = ST[id] || { at: [0, 0, 0], trail: [], key: '', view, phase: 0, sel: -1, hover: null };
-  st.view = view; st.phase = t; st.hover = null;
+  st.view = view; st.phase = t; st.hover = null; st.drawn = null;
   const sel = ed ? clamp(U().cubeSel[id] == null ? places.length - 1 : U().cubeSel[id], -1, places.length - 1) : -1; st.sel = sel;
   const select = (/** @type {number} */ i) => { U().cubeSel[id] = i; if (pe && pe.select) pe.select(i); };
   const pointNow = o.point ? o.point.map((b, a) => b ? norm(b) : st.at[a]) : null;
@@ -97,12 +98,12 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
   let bx = x + w;
   // (each where it fits, in this order: the view's, EXPAND, WANDER, RETRACE)
   const put = (/** @type {string} */ bid, /** @type {string} */ label, /** @type {any} */ bo) => { const bw = Math.ceil(G.tw(label, 'small')) + 10; if (bx - bw - x < 4) return; bx -= bw; K.button(id + '.' + bid, bx, y, bw, 14, Object.assign({}, btn, { label }, bo)); bx -= 2; };
-  if (!o.bare) put('view', NAMES[view], { cmd: 'cube.view', args: { id, v: next }, tip: 'Seen as ' + NAMES[view] + '. Click for ' + NAMES[next] });
+  if (!o.bare && all.length > 1) put('view', NAMES[view], { cmd: 'cube.view', args: { id, v: next }, tip: 'Seen as ' + NAMES[view] + '. Click for ' + NAMES[next] }); // (one view: no button)
   if (o.expand && !o.bare) put('expand', o.expand.label, { cmd: o.expand.cmd, args: o.expand.args || {} });
   if (o.wander && !o.bare) put('wander', 'WANDER', { cmd: o.wander.cmd, args: o.wander.args || {} });
   if (o.retrace && !o.bare) put('retrace', 'RETRACE', { cmd: o.retrace.cmd, args: Object.assign({}, o.retrace.args || {}, { [o.retrace.key || 'places']: retrace(T) }) });
   const r0 = readAt(at), here = (r0 && r0.label ? r0.label + '  ' : '') + [0, 1, 2].filter(a => dims[a] > 1 || a === 0).map(a => axes[a] + ' ' + Math.round(at[a])).join(' ');
-  if (!o.bare) K.elide(id + '.here', x + 1, y + 7, bx - x - 4, o.title ? o.title + '  ' + here : here, o.live ? 'ink' : 'g4', 'small');
+  if (!o.bare && bx - x >= 44) K.elide(id + '.here', x + 1, y + 7, bx - x - 4, o.name || (o.title ? o.title + '  ' + here : here), o.live && !o.name ? 'ink' : 'g4', 'small');
   const by = o.bare ? y : y + STRIP, bh = o.bare ? h : h - STRIP; // (bare: the picture alone, no strip: LO-RES, where its buttons would be too small to touch)
   G.well(x, by, w, bh);
   if (K.focus === id) G.frame(x, by, w, bh, 'amber');
@@ -152,9 +153,11 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
     // the trail: where the point has been, fading
     const tr = T.slice(-24); tr.forEach((q, i) => { const s = sp.proj(q.at); G.alpha((i + 1) / (tr.length + 1) * 0.8); G.fill(Math.round(s[0]), Math.round(s[1]), 1, 1, 'white'); }); G.alpha(1);
     if (ghostAt) { const s = sp.proj(ghostAt); G.ring(s[0], s[1], 3, pcol, 1); }
-    const s = sp.proj(at);
+    const s = sp.proj(at); if (sp.main) st.drawn = [Math.round(s[0]), Math.round(s[1])];
     if (so.drop) { const f = sp.proj([at[0], 0, at[2]]); G.dots([s, f], o.live ? 'amber' : 'wellDim', 1, 2, 1); G.fill(Math.round(f[0]) - 1, Math.round(f[1]), 3, 1, 'wellDim'); }
-    G.ring(s[0], s[1], 4, o.live ? 'amber' : col, 1); G.disc(s[0], s[1], 2, 'white');
+    const big = sp.r.w >= 150 && sp.r.h >= 110; // (a big space: a point a finger finds, and sees)
+    if (big) { G.disc(s[0], s[1], 7, 'black'); G.ring(s[0], s[1], 7, o.live ? 'amber' : col, 2); G.disc(s[0], s[1], 3, 'white'); }
+    else { G.ring(s[0], s[1], 4, o.live ? 'amber' : col, 1); G.disc(s[0], s[1], 2, 'white'); }
   }
   /** @param {Space} sp @param {CubePath} pa @param {boolean} mine */
   function drawPath(sp, pa, mine) {
@@ -179,14 +182,15 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
     K.region(r.x, r.y, r.w, r.h, { id: bid, focus: id, cursor: so.turn ? 'rotate' : ed ? 'cross' : 'hand', kind: ed ? undefined : 'slider',
       cmds: ed ? [pe ? pe.cmds[0] : 'path.addPlace'].concat(so.turn ? ['cube.view'] : []) : (o.point || []).filter(Boolean).map(b => b.cmd).concat(so.turn ? ['cube.view'] : []).slice(0, 4),
       cmd: ed || !b0 ? undefined : b0.cmd, args: ed || !b0 ? undefined : b0.args, dest: ed || so.turn || !b0 ? null : b0.dest,
-      tip: (ed ? 'Click to add a place after the selected one' : so.turn ? 'Drag to turn the cube, click to put the point there' : 'Drag the point: ' + sp.pair.map(a => axes[a]).join(' across, ') + ' up') + (so.turn ? '' : '. Arrow keys move it'),
+      tip: (ed ? 'Click to add a place after the selected one' : so.turn ? 'Drag to turn the cube, double-click to square it on' : 'Drag the point: ' + sp.pair.map(a => axes[a]).join(' across, ') + ' up') + (so.turn ? '' : '. Arrow keys move it'),
       down: (mx, my, e) => { if (e && e.button === 2) return; if (!ed && !so.turn && o.point) setPoint(snap(sp, sp.solve(mx, my, at, sp.pair), sp.pair), merge()); },
       move: (mx, my, dx, dy) => { const d = K.drag; if (!d || !d.moved) return;
-        if (so.turn) { const v = U().cubeView[id] || {}; C().exec('cube.view', { id, yaw: (v.yaw == null ? -0.6 : v.yaw) + dx * 0.012, pitch: (v.pitch == null ? 0.42 : v.pitch) + dy * 0.012 }); return; }
+        if (so.turn) { const v = U().cubeView[id] || {}; C().exec('cube.view', { id, yaw: (v.yaw == null ? SQUARE[0] : v.yaw) + dx * 0.012, pitch: (v.pitch == null ? SQUARE[1] : v.pitch) + dy * 0.012 }); return; }
         if (!ed && o.point) setPoint(snap(sp, sp.solve(mx, my, at, sp.pair), sp.pair), merge()); },
       up: (mx, my, d) => { if (!d || d.moved || (d.h && d.h.id !== bid)) return; const mg = 'cube:' + id + ':' + d.t0, pr = pairNow();
         if (ed) { const base = sel >= 0 ? [places[sel].x, places[sel].y, places[sel].z] : at, p = snap(sp, sp.solve(mx, my, base, pr), pr); if (pe) pe.add(sel + 1, p, mg); select(sel + 1); }
         else if (so.turn && o.point) setPoint(snap(sp, sp.solve(mx, my, at, pr), pr), mg); },
+      dbl: so.turn && !ed ? () => C().exec('cube.view', { id, yaw: SQUARE[0], pitch: SQUARE[1] }) : undefined, // (WIRE: square on again)
       wheel: dd => wheelThird(sp, dd) });
     if (ed && pe) pathHands(sp, pairNow);
     else if (so.turn && o.point && pointNow) pointHand(sp, pairNow);
@@ -296,6 +300,24 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
     }
   }
 
+  // the wave read at each place of the lattice on a flat space's plane (the third axis where the point is), faint
+  // behind the point: what is where, before a finger goes there. Only where there is room for a wave to be seen
+  /** @param {Space} sp */
+  function waves(sp) {
+    if (!o.read) return;
+    const [a, b] = sp.pair, r = sp.r, na = dims[a], nb = dims[b], cwid = (r.w - 6) / Math.max(1, wrap[a] ? na : na - 1), chgt = (r.h - 6) / Math.max(1, wrap[b] ? nb : nb - 1);
+    if (Math.min(cwid, chgt) < 22 || na * nb > 64) return;
+    const ww = Math.min(48, Math.round(cwid * 0.62)), wh = Math.min(30, Math.round(chgt * 0.5));
+    G.alpha(0.5);
+    for (let j = 0; j < nb; ++j) for (let i = 0; i < na; ++i) {
+      const p = at.slice(); p[a] = lattice(i, na, wrap[a]); p[b] = lattice(j, nb, wrap[b]);
+      const rd = readAt(p); if (!rd || !rd.wave) continue;
+      const s0 = sp.proj(p), wx = clamp(Math.round(s0[0] - ww / 2), r.x + 2, r.x + r.w - ww - 2), wy = clamp(Math.round(s0[1] - wh / 2), r.y + 2, r.y + r.h - wh - 2);
+      G.waveArt(rd.wave, wx, wy, ww, wh, rd.col || pcol);
+    }
+    G.alpha(1);
+  }
+
   // ======================================================================= the glyph: the cube at its smallest
   // (a 16 to 39 px box: a wire cube square on, its back up and right, the paths a line, the point; a click its o.click)
   function glyph() {
@@ -314,7 +336,7 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
 
   // ======================================================================= WIRE
   function wire() {
-    const v = U().cubeView[id] || {}, yaw = v.yaw == null ? -0.6 : v.yaw, pitch = v.pitch == null ? 0.42 : v.pitch;
+    const v = U().cubeView[id] || {}, yaw = v.yaw == null ? SQUARE[0] : v.yaw, pitch = v.pitch == null ? SQUARE[1] : v.pitch;
     const r = { x: x + 1, y: by + 1, w: w - 2, h: bh - 2 }, S = Math.min(r.w, r.h) / 1.85, cx = r.x + r.w / 2, cy = r.y + r.h / 2;
     const cyw = Math.cos(yaw), syw = Math.sin(yaw), cp = Math.cos(pitch), sp0 = Math.sin(pitch);
     const rot = (/** @type {number[]} */ p) => { const u = p[0] / 127 - 0.5, vv = p[1] / 127 - 0.5, z = p[2] / 127 - 0.5, x1 = u * cyw + z * syw, z1 = -u * syw + z * cyw; return [x1, vv * cp - z1 * sp0, vv * sp0 + z1 * cp]; };
@@ -351,7 +373,7 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
   // ======================================================================= SLICES
   function slices() {
     // in a row when the box is wide (with what is read at the point fourth, when it fits as large), else two by two
-    const r = { x: x + 2, y: by + 2, w: w - 4, h: bh - 4 }, row = r.w / r.h >= 1.6, gap = 4, s3 = Math.min(r.h, (r.w - 2 * gap) / 3), s4 = Math.min(r.h, (r.w - 3 * gap) / 4), four = !row || s4 >= s3 * 0.8;
+    const r = { x: x + 2, y: by + 2, w: w - 4, h: bh - 4 }, row = r.w / r.h >= 1.6, gap = 4, s3 = Math.min(r.h, (r.w - 2 * gap) / 3), s4 = Math.min(r.h, (r.w - 3 * gap) / 4), four = !row || !!o.read || s4 >= s3 * 0.8;
     const nr = four ? 4 : 3, side = Math.floor(row ? (four ? s4 : s3) : Math.min((r.w - gap) / 2, (r.h - gap) / 2));
     const ox = r.x + Math.floor((r.w - (row ? nr * side + (nr - 1) * gap : 2 * side + gap)) / 2), oy = r.y + Math.floor((r.h - (row ? side : 2 * side + gap)) / 2);
     const cell = (/** @type {number} */ i) => row ? { x: ox + i * (side + gap), y: oy, w: side, h: side } : { x: ox + (i % 2) * (side + gap), y: oy + Math.floor(i / 2) * (side + gap), w: side, h: side };
@@ -361,9 +383,10 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
       const c = cell(i), sp = flat(String(key), c, /** @type {number} */ (a), /** @type {number} */ (b), i === 0);
       G.fill(c.x, c.y, c.w, c.h, 'well2'); G.frame(c.x, c.y, c.w, c.h, K.isHover(id + '.' + key) ? 'white' : 'wellLine2');
       grid(sp);
-      G.clip(c.x, c.y, c.w, c.h); scene(sp); G.unclip();
+      G.clip(c.x, c.y, c.w, c.h); waves(sp); scene(sp); G.unclip();
       hands(sp);
-      if (side >= 44) { axisName(id + '.' + key + '.a', /** @type {number} */ (a), c.x + c.w - 30, c.y + c.h - 7, 28, c); axisName(id + '.' + key + '.b', /** @type {number} */ (b), c.x + 2, c.y + 7, 28, c); }
+      const nw = Math.max(28, Math.floor(side / 2) - 6); // (a big slice: the axes' names whole)
+      if (side >= 44) { axisName(id + '.' + key + '.a', /** @type {number} */ (a), c.x + c.w - nw - 2, c.y + c.h - 7, nw, c); axisName(id + '.' + key + '.b', /** @type {number} */ (b), c.x + 2, c.y + 7, nw, c); }
     });
     if (four) { const c = cell(3), rd = readAt(at); G.fill(c.x, c.y, c.w, c.h, 'black'); G.frame(c.x, c.y, c.w, c.h, 'wellLine2');
       if (rd && rd.wave) { const fn = rd.wave; G.waveArt(q => fn((q + t * 0.6) % 1), c.x + 3, c.y + 3, c.w - 6, c.h - 6, rd.col || col, side >= 60 ? 2 : 1); }
@@ -394,7 +417,8 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
         const mk = (o.marks || []).find(m => Math.abs(m.at[0] - p[0]) < 1 && Math.abs(m.at[1] - p[1]) < 1 && Math.abs(m.at[2] - p[2]) < 1);
         if (mk && !mk.drop && c.w >= 30 && c.h >= 22) K.elide(cid + '.mk', c.x + 2, c.y + c.h - 5, c.w - 4, mk.name, 'wellDim', 'small');
         G.alpha(1);
-        if (wt > 0.01) { G.alpha(Math.max(0.3, wt)); G.frame(c.x - 1, c.y - 1, c.w + 2, c.h + 2, 'amber'); G.alpha(1); G.fill(c.x, c.y + c.h - 2, Math.max(1, Math.round(c.w * wt)), 2, 'amber'); }
+        if (wt > 0.01) { G.alpha(Math.max(0.3, wt)); G.frame(c.x - 1, c.y - 1, c.w + 2, c.h + 2, 'amber'); G.alpha(1); G.fill(c.x, c.y + c.h - 2, Math.max(1, Math.round(c.w * wt)), 2, 'amber');
+          if (c.w >= 34 && c.h >= 26) { const s = Math.round(wt * 100) + '%', sw = Math.ceil(G.tw(s, 'small')) + 4; G.fill(c.x + c.w - sw, c.y + c.h - 12, sw, 9, 'amber'); K.label(cid + '.wt', c.x + c.w - sw + 2, c.y + c.h - 8, sw, s, 'ink', 'small'); } } // (how much of the sound it is)
         if (ghost) continue; // (the wrapped axis: its first place again, after the last)
         const where = XYZ.map((n, a) => dims[a] > 1 ? axes[a] + ' ' + (a ? a === 1 ? lj : k : li) : '').filter(Boolean).join(' '), ctip = short((rd && rd.label ? rd.label + ' at ' : 'At ') + where, rd && rd.label ? String(rd.label) : 'A corner of the cube');
         if (!ed && !o.point) { K.region(c.x, c.y, c.w, c.h, { id: cid, tip: ctip }); continue; } // (nothing moves by hand here: a picture)
@@ -527,9 +551,11 @@ function retrace(T) {
   return idx.map((k, i) => ({ x: Math.round(T[k].at[0]), y: Math.round(T[k].at[1]), z: Math.round(T[k].at[2]), time: i ? Math.max(20, Math.round(T[k].t - T[idx[i - 1]].t)) : 0 }));
 }
 K.cube.VIEWS = VIEWS;
+K.cube.NAMES = NAMES;
 K.cube.viewsOf = viewsOf;
 K.cube.viewOf = viewOf;
 K.cube.state = id => ST[id];
 K.cube.light = light;
 K.cube.lattice = lattice;
+K.cube.retrace = id => retrace(ST[id] ? ST[id].trail : []);
 })();

@@ -273,7 +273,7 @@ interface UiState {
   words: { pick: number; edit?: WordEdit | null };
   arrange: { zoom: number; scroll: number; follow: number; manualAt: number; at: number; view: number };
   table: {
-    set: number; frame: number; tool: number; harm: number[]; view: number; rot: { yaw: number; pitch: number }; aim: boolean;
+    set: number; frame: number; tool: number; harm: number[]; view: number; aim: boolean;
     page: number; fresh: boolean; layer: number; zNow: number;
   };
   sample: { loops: { start: number, end: number, score: number }[]; loopsOf: number; loopAt: number; cat: string | null; sel: string | number | null; q: string; audition: string | null; last: number; chopBy: number };

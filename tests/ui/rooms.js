@@ -225,6 +225,52 @@ module.exports = (H, assert) => {
       C.exec('room.leave'); assert.strictEqual(M.song.name, name, 'the song put back');
     } finally { if (U.room.id) C.exec('room.leave'); A.setSong(JSON.stringify(start)); H.frames(1); }
   };
+  T['rooms: GENRE EARS writes a listening lesson from every genre in the catalogue, its words from the genre\'s own rules'] = async () => {
+    const src = await window.S88L.fetchText('spl/studios/genre-ears.spl'), list = A.band.genres();
+    assert(src && list.length > 500, 'the studio and the catalogue');
+    for (const g of list) {
+      const room = await A.readRoom(src, g.name);
+      assert.strictEqual(room.surface, 'band'); assert.strictEqual(room.genre, g.name);
+      assert(room.lesson.length >= 7 && room.lesson.every((/** @type {any} */ st) => st.goal && st.ask && st.recap && st.check), g.name + ': a whole lesson');
+      if (!g.study) assert(room.listen && room.lesson.every((/** @type {any} */ st) => !st.section), g.name + ': a lesson to listen to, nothing to write');
+    }
+    const blues = await A.readRoom(src, 'SLOW BLUES'), house = await A.readRoom(src, 'HOUSE');
+    assert(/I7 IV7 I7 I7 IV7 IV7 I7 I7 V7 IV7 I7 V7/.test(blues.lesson[4].recap), 'the twelve-bar changes, as numerals');
+    assert.strictEqual(house.lesson[1].goal, 'Find the pulse'); assert.deepStrictEqual(house.lesson[1].check.hearing, [0], 'the drums alone');
+    assert(/four on the floor/.test(house.lesson[1].recap) && /clap comes on 2 and 4/.test(house.lesson[1].recap), 'the drums, read from the lanes');
+    assert(/None lands with the kick/.test(house.lesson[3].recap), 'the bass against the kick');
+    const piano = await A.readRoom(src, 'PIANO SONATA'), gamelan = await A.readRoom(src, 'GAMELAN');
+    assert.strictEqual(piano.lesson[1].goal, 'Trace the lead'); assert.deepStrictEqual(piano.lesson[1].check.hearing, [3], 'no drums: the lead alone');
+    assert(/concert grand/i.test(piano.lesson[1].ask), 'the instrument named: ' + piano.lesson[1].ask);
+    assert(/pelog/i.test(gamelan.lesson[4].recap), 'a gamelan\'s keys: its pelog');
+    const g2 = list.find(g => g.practice === 'DRONE'), g3 = list.find(g => g.practice === 'RESPONSE' || g.practice === 'INTERLOCK');
+    if (g2) assert((await A.readRoom(src, g2.name)).lesson.some((/** @type {any} */ st) => st.goal === 'Find the drone'), g2.name + ': the drone');
+    if (g3) assert((await A.readRoom(src, g3.name)).lesson.some((/** @type {any} */ st) => st.goal === 'Trade places'), g3.name + ': the parts trade places');
+    const swung = list.find(g => !g.study && g.swingPercent >= 55);
+    if (swung) assert((await A.readRoom(src, swung.name)).lesson.some((/** @type {any} */ st) => st.goal === 'Straighten the swing' && st.check.swing), swung.name + ': SWING to 50');
+  };
+  T['rooms: GENRE EARS plays the genre\'s band; the drums alone, a tempo pushed and ANOTHER complete their steps; the upper part alone on a drumless piano'] = async () => {
+    const start = V.clone(M.song);
+    try {
+      await C.exec('room.open', { name: 'genre-ears' }); H.page('studios'); H.frames(1);
+      if (U.room.genre !== 'HOUSE') await C.exec('room.genre', { name: 'HOUSE' });
+      H.page('studios'); H.frames(1);
+      assert.strictEqual(U.room.genre, 'HOUSE'); assert.strictEqual(M.song.bpm, 122, 'the genre\'s tempo'); assert(M.song.band && M.song.tracks.some(t => t.patterns.some(p => p.notes.length)), 'the band\'s song, to hear');
+      assert(H.hit('room.band.mute0') && H.hit('room.band.another') && H.hit('room.band.play') && !H.hit('room.band.example'), 'the members, PLAY and ANOTHER');
+      await C.exec('room.step', { k: 1 }); C.exec('room.try');
+      for (const t of [1, 2, 3]) C.exec('track.mute', { t: M.song.band.members[t] ?? t });
+      A.roomTick(); assert.strictEqual(U.room.phase, 'recap', 'the drums alone');
+      await C.exec('room.next'); C.exec('room.try'); C.exec('song.bpm', { value: 160 }); A.roomTick(); assert.strictEqual(U.room.phase, 'recap', 'pushed past the tempo');
+      await C.exec('room.step', { k: A.room().lesson.length - 1 }); C.exec('room.try');
+      await C.exec('room.another'); A.roomTick(); assert.strictEqual(U.room.phase, 'recap', 'ANOTHER, a new song');
+      assert.match(A.roomStep().recap, /^The lead (starts|rhythm)|^Listen for the pulse/, 'what changed, said');
+      await C.exec('room.genre', { name: 'PIANO SONATA' }); H.frames(1);
+      assert.strictEqual(U.room.genre, 'PIANO SONATA'); assert.strictEqual(U.room.step, 0, 'a new lesson');
+      await C.exec('room.step', { k: 1 }); C.exec('room.try');
+      for (const m of [0, 1, 2]) { const t = M.song.band.members[m]; if (t != null && t >= 0 && M.song.tracks[t]) C.exec('track.mute', { t }); }
+      A.roomTick(); assert.strictEqual(U.room.phase, 'recap', 'the upper part alone on a drumless piano');
+    } finally { if (U.room.id) C.exec('room.leave'); if (typeof localStorage !== 'undefined') localStorage.removeItem('s88.room.genre'); A.setSong(JSON.stringify(start)); H.frames(1); }
+  };
   T['rooms: EAR TRAINING asks with big buttons, from the standard library: a pick right counts, a pick wrong names it, enough right and the step is done'] = async () => {
     const start = V.clone(M.song);
     try {

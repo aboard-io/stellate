@@ -866,20 +866,34 @@ module.exports = (H, assert) => {
     const cubeSet = M.song.tables[n]; assert(cubeSet && cubeSet.dims.join() === '2,2,2' && cubeSet.frames.length === 8, 'a 2x2x2 cube');
     assert.strictEqual(opNow().table, cubeSet.name, 'the operator plays it'); H.page('table'); assert.strictEqual(U.table.view, 3, 'a NEW CUBE opens on GRID (38)'); U.table.view = 2; H.page('table');
     for (const id of ['tb.pos', 'tb.posY', 'tb.posZ']) assert(H.hit(id), 'X Y Z: ' + id);
-    const oo = opNow(); oo.pos = 64; oo.posY = 64; oo.posZ = 64; oo.morph = { on: 0, from: 0, stages: [], loop: 0 }; H.statusPatch = { tablePos: null }; H.page('table'); // (where the patch puts it, not the fake engine's moving point)
-    const cb = H.hit('tb.cube'), ws = H.texts.filter(t => /^\d+%$/.test(t.s) && t.x >= cb.x && t.x <= cb.x + cb.w && t.y >= cb.y && t.y <= cb.y + cb.h); assert.strictEqual(ws.length, 8, 'eight weights at the centre: ' + ws.map(t => t.s)); H.statusPatch = null; H.frames(1);
-    const r0 = Object.assign({}, U.table.rot), c = H.hit('tb.cube');
-    H.drag(c.x + c.w / 2, c.y + c.h / 2, c.x + c.w / 2 + 80, c.y + c.h / 2 + 30);
-    assert(U.table.rot.yaw !== r0.yaw && U.table.rot.pitch !== r0.pitch, 'it turned');
-    H.clickId('tb.reset'); assert.strictEqual(U.table.rot.yaw, r0.yaw, 'and back');
-    H.clickId('tb.aim'); H.frames(1); const lat = K.hits.find(h => h.id === 'tb.cube'); assert.strictEqual(lat.cursor, 'bullseye');
-    // the live point: where the engine says (status tablePos), labelled; it moves with the status
-    const lpos = () => (H.texts.find(t => /^[\d.]+ [\d.]+ [\d.]+$/.test(t.s) && t.x >= lat.x && t.x <= lat.x + lat.w) || {}).s;
-    H.frames(1); const p1 = lpos(); H.frames(1); const p2 = lpos(); assert(p1 && p2 && p1 !== p2, 'the live point moves: ' + p1 + ' then ' + p2);
-    // aiming in the cube: a click between the frames is a point (X Y Z), not a frame; its fields edit it
-    const legs0 = opNow().morph.stages.length, cx = lat.x + lat.w / 2 + 20 + 9, cy = lat.y - 18 + (lat.h + 18) / 2 + 6 + 5;
-    H.click(cx, cy); const st = opNow().morph.stages[opNow().morph.stages.length - 1];
-    assert.strictEqual(opNow().morph.stages.length, legs0 + 1, 'a leg'); assert(st.x != null && st.to == null && st.z === 64 && st.x > 0 && st.x < 127, 'to a point in the cube: ' + JSON.stringify(st));
+    // the four views, each once: WANDER and RETRACE on WIRE alone, no view button to turn one into another
+    assert(H.hit('tb.k.wire.wire'), 'the cube in WIRE'); for (const v of ['FRAMES', 'SLICES', 'RIBBON']) assert.strictEqual(H.texts.filter(t => t.s === v).length, 1, 'and seen as ' + v + ', named once');
+    assert.deepStrictEqual(K.hits.filter(h => /\.wander$/.test(h.id)).map(h => h.id), ['tb.k.wire.wander'], 'WANDER once');
+    assert(!K.hits.some(h => /^tb\.k\.\w+\.view$/.test(h.id)), 'no view buttons: each picture is its view');
+    // the eight corners weighed: at the middle of a 2x2x2 cube each is an eighth of the sound, its share written in FRAMES
+    const oo = opNow(); oo.pos = 64; oo.posY = 64; oo.posZ = 64; oo.morph = { on: 0, from: 0, stages: [], loop: 0 }; H.statusPatch = { cubePos: Array.from({ length: 8 }, () => [[63.5, 63.5, 63.5], null, null, null]) }; H.frames(8);
+    const fr = K.hits.filter(h => /^tb\.k\.frames\.c\d+$/.test(h.id));
+    assert.strictEqual(fr.length, 8, 'eight corners in FRAMES');
+    const box = { x: Math.min(...fr.map(h => h.x)), y: Math.min(...fr.map(h => h.y)), x1: Math.max(...fr.map(h => h.x + h.w)), y1: Math.max(...fr.map(h => h.y + h.h)) };
+    const ws = H.texts.filter(t => /^\d+%$/.test(t.s) && t.x >= box.x && t.x <= box.x1 && t.y >= box.y && t.y <= box.y1);
+    assert(ws.length === 8 && ws.every(t => t.s === '12%' || t.s === '13%'), 'eight weights at the centre, an eighth each: ' + ws.map(t => t.s));
+    // and off the middle, the near corner takes most: at X 127 Y 0 Z 0 one corner alone, the whole sound
+    H.statusPatch = { cubePos: Array.from({ length: 8 }, () => [[127, 0, 0], null, null, null]) }; H.frames(12);
+    const one = H.texts.filter(t => /^\d+%$/.test(t.s) && t.x >= box.x && t.x <= box.x1 && t.y >= box.y && t.y <= box.y1).map(t => t.s);
+    assert.deepStrictEqual(one, ['100%'], 'on a corner, that corner alone: ' + one);
+    // what is read at the point is the engine's: the strip's readout follows it
+    const wr = H.hit('tb.k.wire.wire'), said = () => (H.texts.find(t => t.y < wr.y && t.y > wr.y - 18 && t.x >= wr.x - 2 && t.x < wr.x + 60 && /\d+ .*\d+ .*\d+/.test(t.s)) || {}).s;
+    const p1 = said(); H.statusPatch = { cubePos: Array.from({ length: 8 }, () => [[20, 90, 40], null, null, null]) }; H.frames(12); const p2 = said();
+    assert(p1 && p2 && p1 !== p2 && / 20 .* 90 .* 40$/.test(p2), 'the live point read: ' + p1 + ' then ' + p2); H.statusPatch = null; H.frames(1);
+    // WIRE turns by a drag of its empty space; a double-click squares it on
+    const wv = () => Object.assign({ yaw: -0.6, pitch: 0.42 }, U.cubeView['tb.k.wire'] || {}), r0 = wv(), c = H.hit('tb.k.wire.wire');
+    H.drag(c.x + 8, c.y + 8, c.x + 88, c.y + 38);
+    assert(wv().yaw !== r0.yaw && wv().pitch !== r0.pitch, 'it turned: ' + JSON.stringify(wv()));
+    H.dbl(c.x + 8, c.y + 8); assert(Math.abs(wv().yaw - -0.6) < 1e-9 && Math.abs(wv().pitch - 0.42) < 1e-9, 'and square on again: ' + JSON.stringify(wv()));
+    // AIM: the cube edits the automorph's legs; a click in the X-Y slice is a leg to a point, Z where the operator is
+    H.clickId('tb.aim'); H.frames(1); const xy = H.hit('tb.k.slices.xy'); assert(xy && xy.cursor === 'cross', 'aiming, the slice adds a place');
+    const legs0 = opNow().morph.stages.length; H.click(xy.x + xy.w * 0.3, xy.y + xy.h * 0.4); const st = opNow().morph.stages[opNow().morph.stages.length - 1];
+    assert.strictEqual(opNow().morph.stages.length, legs0 + 1, 'a leg'); assert(st && st.x != null && st.to == null && st.z === opNow().posZ && st.x > 0 && st.x < 127 && st.y > 0 && st.y < 127, 'to a point in the cube: ' + JSON.stringify(st));
     const k = opNow().morph.stages.length - 1; H.frames(1); assert(!H.hit('tb.sp' + k + 'y') && H.hit('more.table.legs'), 'the point in words; its numbers under NUMBERS');
     U.more['table.legs'] = 1; H.frames(1); assert(H.hit('tb.sp' + k + 'y'), 'its Y, to set by hand');
     C.exec('morph.point', { k, axis: 1, value: 100 }); assert.strictEqual(opNow().morph.stages[k].y, 100);

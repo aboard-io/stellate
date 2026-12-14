@@ -77,7 +77,8 @@ await fails('numeral_root("X", 0, "MAJOR")', 'numeral from I to VII');
 // ---- rhythm
 await expect('grid_hits("x..X|x--.")', [0, 3, 4]);
 await expect('[count_aloud(0, 4), count_aloud(1, 4), count_aloud(6, 4), count_aloud(15, 4)]', ['1', '1 e', '2 and', '4 a']);
-await expect('[count_aloud(4, 3), count_aloud(5, 3), count_aloud(3, 2), count_aloud(5, 6)]', ['2 trip', '2 let', '2 and', '1.6']);
+await expect('[count_aloud(4, 3), count_aloud(5, 3), count_aloud(3, 2), count_aloud(5, 6), count_aloud(8, 6)]', ['2 trip', '2 let', '2 and', '1 let and', '2 trip'], 'sixths are counted in words');
+await expect('[count_aloud(4, 5), count_aloud(7, 5)]', ['1.5', '2.3'], 'other divisions count by number');
 await expect('fraction_add(fraction(1, 3), fraction(1, 6))', { count: 1, parts: 2 });
 await expect('[fraction(4, 8), fraction_steps(fraction(3, 4))]', [{ count: 1, parts: 2 }, 3]);
 await expect('[onsets(8, 3, 0), picture(8, 3, 0)]', [[0, 3, 6], 'X..X..X.'], 'the euclid library comes along');

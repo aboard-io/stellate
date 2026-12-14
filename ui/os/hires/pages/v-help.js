@@ -50,8 +50,7 @@ const PICS = {
   ribbon: (id, x, y, w, h) => { const at = walkAt(); K.cube(id, x, y, w, h, { dims: [4, 4, 2], axes: WAVE_AXES, read: waveAt, live: at, bare: true, view: 'ribbon', col: 'opFM', paths: [{ places: PATH, loop: 0, live: [at[0], at[1], at[2], 0, 1, 0] }] }); },
   harmony: (id, x, y, w, h) => { const HC = window.S88Chords, s = { key: 0, scale: 'MAJOR' }, prog = [[0, 0, 0], [0, 3, 1], [2, 0, 0], [1, 0, 0]].map(at => ({ at, beats: 4 }));
     const places = prog.map(e => { const p = HC.placePoint(e.at); return { x: p[0], y: p[1], z: p[2], time: 600 }; }), k = Math.floor(tNow() / 1.2) % places.length;
-    K.cube(id, x, y, w, h, { dims: HC.LATTICE, wrap: [true, true, false], axes: ['MAJOR 3RDS', 'MINOR 3RDS', 'MAJOR, MINOR'], depthNames: ['MAJOR TRIADS', 'MINOR TRIADS'], col: 'amber', bare: true, view: 'frames',
-      read: (px, py, pz) => ({ label: HC.name(HC.chordAt({ at: HC.pointPlace([px, py, pz]), beats: 4 }, /** @type {any} */ (s)), /** @type {any} */ (s)) }), live: [places[k].x, places[k].y, places[k].z], paths: [{ places, loop: 0, col: 'amber' }] }); },
+    K.cube(id, x, y, w, h, Object.assign(V.harmonyLook(s, HC.pointPlace), { bare: true, live: [places[k].x, places[k].y, places[k].z], paths: [{ places, loop: 0, col: 'amber' }] })); },
   rhythm: (id, x, y, w, h) => { const RH = window.S88Rhythm, cube = { n: 16, a: 'METRIC', b: 'SYNC' };
     K.cube(id, x, y, w, h, { dims: [5, 3, 4], wrap: [false, false, true], axes: ['DENSITY', 'SYNCOPATION', 'TURN'], col: 'amber', bare: true, view: 'frames', live: [swing(0.5), 30, 0],
       read: (px, py, pz) => { const hits = new Set(RH.read(/** @type {any} */ (cube), [px, py, pz])); return { label: hits.size + ' IN 16', wave: q => hits.has(Math.min(15, Math.floor(q * 16))) && (q * 16) % 1 < 0.55 ? 0.9 : -0.9 }; } }); },

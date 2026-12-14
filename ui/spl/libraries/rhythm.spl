@@ -19,7 +19,8 @@ def grid_hits(text)
 end
 
 # step I as it is counted aloud, PER_BEAT steps a beat: sixteenths "1", "1 e", "1 and", "1 a"; triplets "1", "1 trip",
-# "1 let"; eighths "1", "1 and". Other divisions give the beat and the step in it, "1.3"
+# "1 let"; sixths (compound time, two triplets of eighths) "1 and", "1 trip", "1 let and"; eighths "1", "1 and". Other
+# divisions give the beat and the step in it, "1.3"
 def count_aloud(i, per_beat)
   let beat = floor(i / per_beat)
   let sub = i - beat * per_beat

@@ -1,6 +1,6 @@
 # @title Cubes
 # @icon cube16
-# @about A cube is a place in three directions. Move the point and hear the wave change, draw a path, then walk the chords and sweep a drum bar.
+# @about Move a point through a cube of waves, then of chords and of drums
 use "room"
 
 # one cube at a time, drawn big in the view the step is about; a house band plays under it. The keys play a cube of

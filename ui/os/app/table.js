@@ -256,12 +256,10 @@ C.defs('table', [
     run: (c, a) => { const set = editable(curSet()), i = userIdx(set); return i < 0 ? [] : [O.set(['tables', i, 'frames', a.f], a.data)]; } },
   { id: 'table.harmonics', args: { f: 'int', hs: 'list' }, label: 'HARMONICS', noIcon: 'bars', when: (c, a) => Array.isArray(a.hs) && a.f >= 0 && a.f < curSet().frames.length, tip: 'Build the frame from harmonics 1 to 16', gen: (c, r) => ({ f: T.frame, hs: Array.from({ length: 16 }, () => r()) }),
     run: (c, a) => { const set = editable(curSet()), i = userIdx(set); T.harm = a.hs.slice(); return i < 0 ? [] : [O.set(['tables', i, 'frames', a.f], D.frameToB64(build(a.hs)))]; } },
-  { id: 'table.turn', args: { pitch: 'num', yaw: 'num' }, label: 'TURN THE CUBE', icon: 'rotate16', tip: 'Turn the cube', gen: (c, r) => ({ yaw: r() - 0.5, pitch: r() - 0.5 }), run: (c, a) => { T.rot.yaw += a.yaw || 0; T.rot.pitch = clamp(T.rot.pitch + (a.pitch || 0), -1.45, 1.45); } },
-  { id: 'table.squareOn', args: {}, label: 'SQUARE ON', icon: 'rotate16', tip: 'Reset the cube\'s angle', gen: () => ({}), run: () => { T.rot = { yaw: -0.65, pitch: 0.42 }; } },
   // a whole set from a script (the SPL library cube: docs/CUBE.md "Cubes in SPL"): its frames, 256 numbers each from -1 to
   // 1, and its sides; the song's set of that name replaced, else a new one. One op, so one undo step
   { id: 'table.put', args: { name: 'str', frames: 'list', dims: 'list?' }, label: 'PUT A SET', noIcon: 'a script', when: (c, a) => !putIssue(c.s, a), whyNot: (c, a) => putIssue(c.s, a),
-    tip: 'A whole set at once, from a script: its frames and its sides. The song\'s set of that name is replaced', gen: (c, r) => ({ name: 'PUT ' + rnd(r, 9), frames: [Array.from({ length: 256 }, (_, i) => Math.sin(i / 128 * Math.PI))], dims: [1, 1, 1] }),
+    tip: 'A whole set from a script, its frames and sides, in place of the one so named', gen: (c, r) => ({ name: 'PUT ' + rnd(r, 9), frames: [Array.from({ length: 256 }, (_, i) => Math.sin(i / 128 * Math.PI))], dims: [1, 1, 1] }),
     run: (c, a) => { const d = putDims(a), u = /** @type {{ name: string, frames: string[], dims?: number[] }} */ ({ name: String(a.name), frames: /** @type {any[]} */ (a.frames).map(f => typeof f === 'string' ? f : D.frameToB64(f)) });
       if (isCube(d)) u.dims = d; const i = TB(c.s).findIndex(t => t && t.name === u.name);
       return i >= 0 ? [O.set(['tables', i], u)] : [O.insert(['tables'], TB(c.s).length, u)]; } },
@@ -362,21 +360,7 @@ function aimPoint(px, py, pz) {
   else putMorph(m);
   Host.say((made ? 'Made ' + name + '. ' : '') + 'Morph to X ' + q(px) + ' Y ' + q(py) + ' Z ' + q(pz) + ' in ' + C.fmt.ms(t));
 }
-// the point a click in the cube means: on the plane through the last point of the path (Z held; shift: X held;
-// option: Y held), found by search on the projection; [x, y, z] 0..127
-/** @type {TableParts['pickInCube']} */
-function pickInCube(proj, lastU, held, mx, my) {
-  /** @type {{ d: number, u: number[] | null, a: number, b: number }} */
-  const best = { d: 1e9, u: null, a: 0, b: 0 };
-  const at = (/** @type {number} */ a, /** @type {number} */ b) => held === 0 ? [lastU[0], a, b] : held === 1 ? [a, lastU[1], b] : [a, b, lastU[2]];
-  const look = (/** @type {number} */ a0, /** @type {number} */ a1, /** @type {number} */ b0, /** @type {number} */ b1, /** @type {number} */ n) => { for (let i = 0; i <= n; ++i) for (let j = 0; j <= n; ++j) { const a = a0 + (a1 - a0) * i / n, b = b0 + (b1 - b0) * j / n, u = at(a, b), p = proj(u[0], u[1], u[2]), dd = Math.hypot(p[0] - mx, p[1] - my); if (dd < best.d) { best.d = dd; best.u = u; best.a = a; best.b = b; } } };
-  look(-1, 1, -1, 1, 32);
-  for (let r = 0.0625, k = 0; k < 4; ++k, r /= 4) look(best.a - r, best.a + r, best.b - r, best.b + r, 8);
-  return best.d < 12 ? /** @type {number[]} */ (best.u).map(v => clamp(Math.round((v + 1) / 2 * 127), 0, 127)) : null;
-}
-/** @type {TableParts['trail']} */
-const trail = [];
 // what the page's drawing reads
 /** @type {TableParts} */
-A.tableParts = { clamp, TOOLS, SHAPES, VIEWS, LOOPS, T, sets, curOp, isTableOp, dimsOf, isCube, axesOf, axisName, fIndex, fCoord, editable, corners, waveAt, basePos, stagePoint, fromXYZ, pathOf, isAuto, curSet, playsSet, morphOf, paint, build, pickInCube, trail };
+A.tableParts = { clamp, TOOLS, SHAPES, VIEWS, LOOPS, T, sets, curOp, isTableOp, dimsOf, isCube, axesOf, axisName, fIndex, fCoord, editable, corners, waveAt, basePos, stagePoint, fromXYZ, pathOf, isAuto, curSet, playsSet, morphOf, paint, build };
 })();

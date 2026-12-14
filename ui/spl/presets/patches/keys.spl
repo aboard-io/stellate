@@ -378,7 +378,7 @@ push(presets, patch({
   note: "a sampled breath, then a plain saw: the ear hears one instrument",
 }))
 
-# The four-dynamic Kawai recording carries the body of the sound.
+# The grand recorded at four dynamics carries the body of the sound.
 # The ROM piano keeps the softest attacks clear. The bridge opens the
 # other strings and carries a short wash of noise after the hammer.
 push(presets, patch({

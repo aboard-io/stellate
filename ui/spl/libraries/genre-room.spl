@@ -4,7 +4,8 @@
 # in the song's order ({name: "VERSE", lead: true, parts: [0, 1, 2, 3]}). genre_room(genre, form) writes the lesson: hear the band's song,
 # then write it yourself, the most important section first (where the melody lives), a part at a time on NOTES, each
 # checked against the genre's rules, until every section is yours. Every genre in the catalogue makes one; change the
-# words here and every lesson changes.
+# words here and every lesson changes. genre-ears.spl writes the other lesson (GENRE EARS): the band's song, heard
+# a part at a time.
 use "room"
 use "theory"
 use "rhythm"

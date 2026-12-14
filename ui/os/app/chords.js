@@ -242,7 +242,7 @@ C.defs('global', [
   { id: 'song.modulate', args: { key: 'int?', move: 'str?', scale: 'str?' }, label: (c, a) => a.move ? KEY_MOVES[a.move] || 'CHANGE KEY' : 'CHANGE KEY', icon: (c, a) => a.move === 'DOWN' ? 'down' : a.move === 'UP' ? 'up' : 'chord',
     when: (c, a) => a.move ? !!KEY_MOVES[a.move] : a.key != null || a.scale != null ? (a.key == null || (a.key >= 0 && a.key < 12)) && (a.scale == null || !!M.SCALES[a.scale]) : false,
     whyNot: 'A move (UP, DOWN, RELATIVE, PARALLEL), or a key 0..11 and a scale the machine knows',
-    tip: (c, a) => { const to = frameTo(c.s, a); return 'Move the song to ' + M.NOTE_NAMES[to.key] + ' ' + to.scale + ': every chord and every note written in the key goes with it'; },
+    tip: (c, a) => { const to = frameTo(c.s, a); return 'Move the song to ' + M.NOTE_NAMES[to.key] + ' ' + to.scale + ', every chord and note with it'; },
     gen: (c, r) => ({ move: Object.keys(KEY_MOVES)[rnd(r, 4)] }),
     run: (c, a) => { const from = { key: c.s.key || 0, scale: c.s.scale || 'MAJOR' }, to = frameTo(c.s, a);
       if (to.key === from.key && to.scale === from.scale) return [];

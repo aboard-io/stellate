@@ -890,6 +890,8 @@ interface CubeDesc {
   col?: Colour;
   view?: CubeViewName;
   title?: string;
+  /** the strip says only this (a view's name, where another cube beside it says what is at the point) */
+  name?: string;
   /** the two commands every cube gets: a slow walk of its own, and a path of where it has been */
   wander?: { cmd: string, args?: CommandArgs } | null;
   retrace?: { cmd: string, args?: CommandArgs, key?: string } | null;
@@ -897,10 +899,13 @@ interface CubeDesc {
   expand?: { cmd: string, args?: CommandArgs, label: string } | null;
   still?: boolean;
 }
-interface CubeState { at: number[]; trail: { at: number[], t: number }[]; key: string; view: CubeViewName; phase: number; sel: number; hover: number[] | null }
+/** a cube's own state between frames; drawn: where the point was drawn last, on the view's main space (x, y) */
+interface CubeState { at: number[]; trail: { at: number[], t: number }[]; key: string; view: CubeViewName; phase: number; sel: number; hover: number[] | null; drawn?: number[] | null }
 interface CubeKit {
   (id: string, x: number, y: number, w: number, h: number, o: CubeDesc): void;
   VIEWS: CubeViewName[];
+  /** each view's name, as its button says it */
+  NAMES: Record<string, string>;
   /** the views a cube can show (TORUS only with an axis wrapped) */
   viewsOf(o: CubeDesc): CubeViewName[];
   /** the view it shows at a size (remembered per cube, else SLICES when small, else its own) */
@@ -910,4 +915,6 @@ interface CubeKit {
   light(c: Colour): Colour;
   /** lattice place k of n along an axis, 0..127 (a wrapped axis: one turn is 128) */
   lattice(k: number, n: number, wrap?: boolean): number;
+  /** where a cube's point has been (its trail), as places to walk again: at most sixteen, the time between each */
+  retrace(id: string): CubePlace[];
 }

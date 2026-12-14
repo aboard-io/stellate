@@ -149,7 +149,7 @@ function surface(spec, st) {
         hint: ph === 'goal' ? 'Hear it once, or start: tap the grid.' : ph === 'show' ? '' : fit.ok ? '✓ IT FITS ' + g.name : missing ? missing.slice(2) : '', hintCol: fit.ok && ph !== 'goal' ? 'plusDk' : 'recDk' };
     }
     rows.push({ text: g.name + ' · ' + M.song.bpm + ' BPM · ' + g.chord + ' CHORDS · ' + g.plan + ' FORM', col: 'ink' },
-      { row: [B('room.example', {}, 'HEAR THE BAND', 'play', { primary: true }), B('room.another', {}, 'ANOTHER', 'dice')] },
+      { row: [spec.listen ? B('room.play', {}, A.playing() ? 'STOP' : 'PLAY', A.playing() ? 'stop' : 'play', { primary: !A.playing() }) : B('room.example', {}, 'HEAR THE BAND', 'play', { primary: true }), B('room.another', {}, 'ANOTHER', 'dice')] }, // (GENRE EARS: the band's song is the one here)
       { row: [0, 1, 2, 3].filter(m => M.song.tracks[m]).map(m => B('track.mute', { t: m }, A.band.ROLES[m], null, { on: !!M.song.tracks[m].mute, col: 'rec' })) });
     return { rows, mine: [again], start: 'room.try' };
   }

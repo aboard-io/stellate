@@ -2347,6 +2347,28 @@ module.exports = (H, assert) => {
     });
   };
 
+  T['lo-res: by touch, CUBE: the kit\'s cube (K.cube, HI-RES CUBE\'s), its views a tap each, the point dragged, WANDER a path, RETRACE where it went'] = async () => {
+    await lores(async () => {
+      const before = json(), p = trackOfMode(0); V.selectTrack(p); U.op = 0; C.exec('op.kind', { k: 0, type: 'TABLE' }); C.exec('table.newCube', {}); await H.tick(4); H.frames(1); C.exec('table.use', {});
+      C.exec('lo.card', { card: 'table' }); view('table', 'cube'); U.table.view = 2; delete U.cubeView['lo.tb.k']; H.frames(2);
+      assert(LO.pages.find(q => q.key === 'table').name === 'CUBE', 'the page is CUBE, as on HI-RES');
+      const pic = K.hits.find(h => /^lo\.tb\.k\./.test(h.id)); assert(pic, 'the kit\'s cube, drawn bare');
+      assert(!K.hits.some(h => /^lo\.tb\.k\.(view|wander|retrace)$/.test(h.id)), 'no small strip buttons: its own are finger-sized');
+      const tapCmd = (cmd, ok = () => true) => { let h = null; for (let k = 0; k < 30 && !h; ++k) { U.lo.scr['lo.tb.cb'] = { y: k * 20, v: 0 }; H.frames(1); h = K.hits.find(q => q.cmd === cmd && ok(q.args || {}) && q.h >= 20 && q.y >= LO.R.y && q.y + q.h <= LO.R.y + LO.R.h); }
+        assert(h, 'a control for ' + cmd); const r0 = C.reached.get(cmd) || 0; tap(...H.center(h)); assert(C.reached.get(cmd) > r0, cmd + ' by a tap'); assert(H.touched.has(cmd), cmd + ' by a finger'); };
+      for (const v of ['slices', 'frames', 'ribbon', 'wire']) { tapCmd('cube.view', a => a.v === v); assert.strictEqual(K.cube.state('lo.tb.k').view, v, 'seen as ' + v); }
+      tapCmd('table.view', a => a.v === 1); assert.strictEqual(U.table.view, 1, '3D: the waterfall'); tapCmd('cube.view', a => a.v === 'slices'); assert(U.table.view === 2 && K.cube.state('lo.tb.k').view === 'slices', 'and back to the cube');
+      U.lo.scr['lo.tb.cb'] = { y: 0, v: 0 }; H.frames(1);
+      const xy = H.hit('lo.tb.k.xy'); assert(xy && xy.h >= 30, 'the X-Y slice, finger-sized'); const x0 = V.patch().ops[0].pos;
+      const tch = { pointerType: 'touch', pointerId: 2, isPrimary: true }; H.drag(xy.x + xy.w * 0.2, xy.y + xy.h * 0.5, xy.x + xy.w * 0.8, xy.y + xy.h * 0.3, 6, tch);
+      assert(V.patch().ops[0].pos !== x0, 'the point dragged by a finger: X ' + x0 + ' to ' + V.patch().ops[0].pos); H.frames(10);
+      const paths = () => (V.patch().paths || []).length, n0 = paths();
+      tapCmd('cube.wander'); assert(paths() === n0 + 1 && V.patch().ops[0].drive === n0 + 1, 'WANDER: a path, walked');
+      tapCmd('cube.retrace'); assert(paths() >= n0 + 1, 'RETRACE: where the point went');
+      while (window.S88Doc.canUndo() && json() !== before) V.undo();
+    });
+  };
+
   // (the frames of a set of one's own, below the fold on a small screen: the walk reaches the view, a finger the tools)
   T['lo-res: by touch, a set of one\'s own: its frames added, copied, moved, deleted; MORPH TO HERE and PLAY FROM on the frame'] = async () => {
     await lores(async () => {

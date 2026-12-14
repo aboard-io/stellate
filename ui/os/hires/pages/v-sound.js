@@ -273,18 +273,23 @@ const cubeRead = (op, d) => {
     const at = (/** @type {number} */ i, /** @type {number} */ j, /** @type {number} */ k, /** @type {number} */ q) => { const f = fr[i + d[0] * (j + d[1] * k)]; return f ? f[Math.min(255, Math.floor(q * 256))] : 0; };
     return { wave: q => { let v = 0; for (const [i, wi] of [[X[0], 1 - X[2]], [X[1], X[2]]]) for (const [j, wj] of [[Y[0], 1 - Y[2]], [Y[1], Y[2]]]) for (const [k, wk] of [[Z[0], 1 - Z[2]], [Z[1], Z[2]]]) { const wt = wi * wj * wk; if (wt > 1e-4) v += at(i, j, k, q) * wt; } return v; } }; };
 };
-/** @param {Operator} op @param {number} k @param {number} x @param {number} y @param {number} w @param {number} h @param {boolean} [wide] */
-function opCube(op, k, x, y, w, h, wide) {
+// tabbed: its views are tabs over it (EXPAND's, the CUBES studio's), so it shows the one chosen and has no view button
+// of its own; the studio has no EXPAND either (SOUND is another page)
+/** @param {Operator} op @param {number} k @param {number} x @param {number} y @param {number} w @param {number} h @param {boolean} [wide] @param {boolean} [tabbed] */
+function opCube(op, k, x, y, w, h, wide, tabbed) {
   const pt = V.patch(), d = cubeDims(op), gen = !!M.GEN[op.table], paths = /** @type {SoundPath[]} */ (/** @type {any} */ (pt).paths || []), drive = (op.drive | 0) - 1;
   const live = (M.cubePos && M.cubePos[U.track] || [])[k], plive = (M.pathPos && M.pathPos[U.track]) || [];
   const names = gen ? ['SHAPE', M.GEN_Y[op.table], (M.GEN_Z || {})[op.table] || 'Z'] : [0, 1, 2].map(a => G.fit(axisNameOf(op, a), 54, 'small'));
   const marks = gen ? M.GEN[op.table].map((n, i, all) => ({ name: n, at: [all.length > 1 ? 127 * i / (all.length - 1) : 0, 0, 0] })) : [];
-  K.cube('op' + k + '.cube', x, y, w, h, { dims: d, wrap: [!!op.wrapX, !!op.wrapY, !!op.wrapZ], axes: names, origin: [op.originX | 0, op.originY | 0, op.originZ | 0],
+  /** @type {CubeDesc} */
+  const desc = { dims: d, wrap: [!!op.wrapX, !!op.wrapY, !!op.wrapZ], axes: names, origin: [op.originX | 0, op.originY | 0, op.originZ | 0],
     point: ['pos', 'posY', 'posZ'].map(key => opBind(k, key)), live: live ? [live[0], live[1], live[2] || 0] : null, read: cubeRead(op, d), marks,
     paths: paths.map((p, n) => ({ places: p.places || [], loop: p.loop, rel: p.rel, live: plive[n] || null, col: n === drive ? undefined : 'wellDim' })),
     edit: drive >= 0 && drive < paths.length ? drive : null, pathEdit: drive >= 0 && drive < paths.length ? V.cubePathEdit(drive) : null,
     col: CUBE_COL[k & 3], view: wide ? 'wire' : undefined,
-    wander: { cmd: 'cube.wander', args: { k } }, retrace: { cmd: 'cube.retrace', args: { k } }, expand: { cmd: 'cube.wide', args: { k }, label: wide ? 'NARROW' : 'EXPAND' } });
+    wander: { cmd: 'cube.wander', args: { k } }, retrace: { cmd: 'cube.retrace', args: { k } }, expand: tabbed ? null : { cmd: 'cube.wide', args: { k }, label: wide ? 'NARROW' : 'EXPAND' } };
+  if (tabbed || wide) desc.views = [K.cube.viewOf('op' + k + '.cube', desc, w, h)];
+  K.cube('op' + k + '.cube', x, y, w, h, desc);
 }
 // (docs/CUBE.md, HIG 6) an oscillator's cube expanded: over the operators and the voice, a focused state of SOUND (not a
 // page): the cube large in any of its views, its paths drawn through it; down the left the wave set, the path it walks

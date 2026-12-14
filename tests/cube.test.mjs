@@ -44,7 +44,12 @@ const songOf = (op, more = {}) => {
   Object.assign(p, more);
   return s;
 };
-const diff = (a, b) => { let d = 0, e = 0; for (let i = 0; i < a.length; ++i) { d = Math.max(d, Math.abs(a[i] - b[i])); e += a[i] * a[i]; } return { max: d, rms: Math.sqrt(e / a.length) }; };
+// how far apart two renders are: the largest gap, the RMS of the difference; and how loud the first is, its level
+const diff = (a, b) => {
+  let d = 0, e = 0, l = 0;
+  for (let i = 0; i < a.length; ++i) { d = Math.max(d, Math.abs(a[i] - b[i])); e += (a[i] - b[i]) ** 2; l += a[i] * a[i]; }
+  return { max: d, rms: Math.sqrt(e / a.length), level: Math.sqrt(l / a.length) };
+};
 const fine = a => a.every(Number.isFinite);
 
 // ---- standing still: the same samples as the oscillator it names
@@ -59,7 +64,7 @@ for (const [name, osc, cube] of [
 ]) {
   const a = await render(songOf(osc)), b = await render(songOf(Object.assign({ type: 'TABLE' }, cube)));
   const d = diff(a, b);
-  check(fine(b) && d.rms > 0.005 && d.max === 0, `${name}: a cube standing on its frame is the oscillator, sample for sample (rms ${d.rms.toFixed(3)}, apart ${d.max.toExponential(1)})`);
+  check(fine(b) && d.level > 0.005 && d.max === 0, `${name}: a cube standing on its frame is the oscillator, sample for sample (level ${d.level.toFixed(3)}, apart ${d.max.toExponential(1)})`);
 }
 // ---- a frame worked out by the cube itself (an envelope on X of no depth keeps it off the lowered path): the same wave
 {
@@ -71,12 +76,12 @@ for (const [name, osc, cube] of [
 {
   const saw = await render(songOf({ wave: 2 })), pul = await render(songOf({ wave: 3 }));
   const mv = await render(songOf({ type: 'TABLE', table: 'BASICS', pos: 85, morph: { on: 1, mode: 'ENV', depth: 33, axis: 0, env: { a: 300, d: 300, s: 50, r: 100 } } }));
-  check(fine(mv) && diff(mv, saw).rms > 0.005 && diff(mv, saw).max > 0.01 && diff(mv, pul).max > 0.01, 'SAW to PULSE by MORPH ENV on X: sounding, and neither end');
+  check(fine(mv) && diff(mv, saw).level > 0.005 && diff(mv, saw).max > 0.01 && diff(mv, pul).max > 0.01, 'SAW to PULSE by MORPH ENV on X: sounding, and neither end');
   const still = await render(songOf({ type: 'TABLE', table: 'BASICS', pos: 127, posY: 64 }));
   const pwm = await render(songOf({ type: 'TABLE', table: 'BASICS', pos: 127, posY: 64, morph: { on: 1, mode: 'ENV', depth: -40, axis: 1, env: { a: 200, d: 400, s: 30, r: 100 } } }));
   check(fine(pwm) && diff(pwm, still).max > 0.01, 'the pulse\'s width by MORPH ENV on Y: the square narrows');
   const pd = await render(songOf({ type: 'TABLE', table: 'PD', pos: 0, posY: 20, morph: { on: 1, mode: 'ENV', depth: 70, axis: 1, env: { a: 0, d: 500, s: 10, r: 100 } } }));
-  check(fine(pd) && diff(pd, pd).rms > 0.005, 'a PD saw with its DCW on an envelope: sounding');
+  check(fine(pd) && diff(pd, pd).level > 0.005, 'a PD saw with its DCW on an envelope: sounding');
 }
 // ---- a meta cube: NOISE at one end (a generator), SINE at the other; between, both; Y the noise's TONE
 {
@@ -108,7 +113,7 @@ for (const [name, osc, cube] of [
   const ramp = Array.from({ length: 32 }, (_, i) => Math.round(i * 15 / 31)), sq = Array.from({ length: 32 }, (_, i) => i < 16 ? 15 : 0);
   const ram = pos => render(withChip({ type: 'TABLE', table: 'CHIP RAM', pos, posY: 0 }, { nw: 2, wram: [ramp, sq] }));
   const r0 = await ram(0), r1 = await ram(127), other = await render(withChip({ type: 'TABLE', table: 'CHIP RAM', pos: 0, posY: 0 }, { nw: 2, wram: [sq, ramp] }));
-  check(fine(r0) && diff(r0, r0).rms > 0.003 && diff(r0, r1).max > 0.02, 'CHIP RAM as a set: its waves are frames, X moves between them');
+  check(fine(r0) && diff(r0, r0).level > 0.003 && diff(r0, r1).max > 0.02, 'CHIP RAM as a set: its waves are frames, X moves between them');
   check(diff(other, r1).max < 1e-6, 'and they are the chip\'s own: the waves swapped, the frames swap');
 }
 // ---- the LFO cube: a CUBE LFO reads its shape from a set's frames; LFO n SHAPE moves it between them
@@ -119,7 +124,7 @@ for (const [name, osc, cube] of [
     [{ src: 2, dst: 'CUTOFF', amt: 60, via: 0 }].concat(routes).forEach((r, i) => { p.mod[i] = r; }); return s; };
   const sine = await render(lfoSong({ shape: 0 })), cube0 = await render(lfoSong({ shape: 13, table: 'LFO SHAPES', pos: 0 }));
   const d0 = diff(sine, cube0);
-  check(fine(cube0) && d0.rms > 0.003 && d0.max < 0.05, `a CUBE LFO on the SINE frame moves the filter as the SINE LFO does (apart ${d0.max.toExponential(1)})`);
+  check(fine(cube0) && d0.level > 0.003 && d0.max < 0.05, `a CUBE LFO on the SINE frame moves the filter as the SINE LFO does (apart ${d0.max.toExponential(1)})`);
   const cube8 = await render(lfoSong({ shape: 13, table: 'LFO SHAPES', pos: 127 }));
   check(fine(cube8) && diff(cube8, cube0).max > 0.02, 'on the last frame (EXPO RISE): another shape');
   const moved = await render(lfoSong({ shape: 13, table: 'LFO SHAPES', pos: 0 }, [{ src: 3, dst: 'LFO 1 SHAPE', amt: 100, via: 0 }]));

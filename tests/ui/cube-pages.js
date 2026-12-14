@@ -37,7 +37,9 @@ module.exports = (H, assert) => {
     try {
       const t = setup(); C.exec('table.open', { t }); H.frames(1);
       assert.strictEqual(U.page, 'table'); assert.strictEqual(U.table.view, 2, 'a cube opens on CUBE');
-      for (const v of ['wire', 'frames', 'slices', 'ribbon']) assert(H.hit('tb.k.' + v + '.view'), 'CUBE: the ' + v.toUpperCase() + ' picture');
+      for (const v of ['wire', 'frames', 'slices', 'ribbon']) assert.strictEqual((K.cube.state('tb.k.' + v) || {}).view, v, 'CUBE: the ' + v.toUpperCase() + ' picture');
+      assert(!K.hits.some(q => /^tb\.k\.\w+\.view$/.test(q.id)), 'each picture its own view: no button turns one into another');
+      assert.deepStrictEqual(K.hits.filter(q => /^tb\.k\.\w+\.(wander|retrace)$/.test(q.id)).map(q => q.id), ['tb.k.wire.wander', 'tb.k.wire.retrace'], 'WANDER and RETRACE once, on WIRE');
       lints('CUBE, every view');
       // AUTOMORPH's legs, a path in it: a leg aimed, then its end moved (morph.move), one undo step
       C.exec('morph.aimPoint', { x: 100, y: 127, z: 0 }); H.frames(1);

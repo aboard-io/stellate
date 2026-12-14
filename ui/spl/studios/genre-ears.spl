@@ -1,0 +1,9 @@
+# @title Genre ears
+# @icon pBand
+# @about Hear the band play any genre, a part at a time
+use "room"
+use "genre-ears"
+
+# `genre` is the genre you picked, its record from the catalogue. The band plays a song of it; the lesson is written
+# from its rules (genre-ears.spl), so every genre has one. GENRES is the other half: you write one.
+let room = listen_room(genre)

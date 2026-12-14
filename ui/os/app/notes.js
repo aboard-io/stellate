@@ -482,11 +482,11 @@ C.defs('notes', [
   { id: 'rhythm.feel', args: { a: 'str', b: 'str?', f: 'int?' }, writes: ['tracks.*.patterns'], label: (c, a) => a.b && a.b !== a.a && a.f ? 'FEEL ' + a.a + ' TO ' + a.b : 'FEEL ' + (a.a || ''), icon: 'hand',
     when: (c, a) => RH.FEELS.includes(a.a) && (a.b == null || RH.FEELS.includes(a.b)) && c.pat.notes.length > 0,
     whyNot: (c, a) => !RH.FEELS.includes(a.a) || (a.b != null && !RH.FEELS.includes(a.b)) ? 'A feel is one of ' + RH.FEELS.join(', ') : 'The pattern has no notes',
-    tip: (c, a) => 'Each note\'s timing and level from a feel over the bar' + (a.b && a.b !== a.a ? ', ' + (a.f || 0) + '% of the way from ' + a.a + ' to ' + a.b : ': ' + (a.a || '')) + '. SWING and LATE still play on top',
+    tip: (c, a) => 'Timing and level from a feel' + (a.b && a.b !== a.a ? ', ' + (a.f || 0) + '% from ' + a.a + ' to ' + a.b : ', ' + (a.a || '')) + '. SWING plays on top',
     gen: (c, r) => ({ a: RH.FEELS[rnd(r, RH.FEELS.length)], b: RH.FEELS[rnd(r, RH.FEELS.length)], f: rnd(r, 101) }),
     run: (c, a) => { /** @type {Record<number, ReturnType<S88RhythmApi['feel']>>} */ const by = {};
       return E.setNotes(c.s, c.t, c.p, c.pat.notes.map((_, i) => i), q => { const n = rowLength(c, q.n), k = by[n] || (by[n] = RH.feel(a.a, a.b || a.a, (a.f || 0) / 100, n)), f = RH.feelNote(k, Math.round(q.s), q.a); return { o: f.o, v: f.v }; }); } },
-  { id: 'track.clock', args: {}, label: 'AT A SECTION', noIcon: 'a choice', tip: 'At a new section the track\'s patterns start again (RESET), or carry on counting from the song\'s start (FREE): a 7-step part keeps its own cycle',
+  { id: 'track.clock', args: {}, label: 'AT A SECTION', noIcon: 'a choice', tip: 'At a new section, RESET starts the patterns again. FREE keeps counting',
     value: { path: c => ['tracks', c.t, 'clock'], choices: () => ['RESET', 'FREE'], show: v => v === 'FREE' ? 1 : 0, unshow: i => i ? 'FREE' : 'RESET' }, gen: (c, r) => ({ value: rnd(r, 2) ? 'FREE' : 'RESET' }) },
   { id:'drum.length', args:{pad:'int',value:'int'}, label:'DRUM STEPS', icon:'steps',
     when:(c,a)=>c.drum && a.pad>=0 && a.pad<8 && a.value>=0 && a.value<=256,

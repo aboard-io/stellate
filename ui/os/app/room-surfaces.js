@@ -199,7 +199,7 @@ A.roomKinds.cube = {
     const src = await window.S88L.fetchText('spl/examples/cube-glass.spl'); if (src) await A.splRun(src); // (GLASS: bell-like waves, X the upper partials, Y odd over even, Z a fold)
     if (A.selectTrack) A.selectTrack(KEYS); U.op = 0;
     if (C.can('op.shape', { k: 0, table: 'GLASS' })) C.exec('op.shape', { k: 0, table: 'GLASS' });
-    for (const [key, value] of /** @type {[string, number][]} */ ([['pos', 0], ['posY', 0], ['posZ', 0], ['drive', 0], ['rule', 0], ['wrapX', 0]])) if (C.can('op.value', { k: 0, key, value })) C.exec('op.value', { k: 0, key, value });
+    for (const [key, value] of /** @type {[string, number][]} */ ([['pos', 64], ['posY', 64], ['posZ', 32], ['drive', 0], ['rule', 0], ['wrapX', 0]])) if (C.can('op.value', { k: 0, key, value })) C.exec('op.value', { k: 0, key, value });
     U.room.track = KEYS; U.chords.p = 0; U.chords.sel = 0;
   },
   step() { cubeTrack(); cubeView(); cb.base = ptOf(); cb.lo = cb.hi = rowNow();

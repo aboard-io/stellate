@@ -856,10 +856,12 @@ module.exports = (H, assert) => {
       assert.strictEqual(V.cubeRegister(40), 0); assert.strictEqual(V.cubeRegister(84), 7); assert.strictEqual(V.cubeRegister(100), 7); assert.strictEqual(V.cubeRegister(56), 2.5);
       const q0 = V.tractQ(rest); assert(Math.abs(q0[0]) < 0.01 && Math.abs(q0[1]) < 0.01, 'the neutral tube is (0, 0): ' + q0);
       // a tract made from a (q1, q2) is read back as it: the singer's vowel moves the point up the cube (IY low, UW high)
-      const cubeAt = sh => { H.statusPatch = { speechNow: { k: 'IY', word: 'see', f1: 300, f2: 2300, t: 1, area: sh, velum: 0, voice: 0.8 } }; H.frames(30); return V.cubeView.at; };
+      const cubeAt = sh => { H.statusPatch = { speechNow: { k: 'IY', word: 'see', f1: 300, f2: 2300, t: 1, area: sh, velum: 0, voice: 0.8 } }; H.frames(30); const st = K.cube.state('vc.cube.k'); return Object.assign({ p: st && st.drawn, k: st && st.at.slice() }, V.cubeView.at); };
       const ce = cubeAt(ee), ca = cubeAt(ah);
       assert(ce.y < 1 && ca.y > 1.5 && ca.y < 2.6, 'EE near IY, AH near AA: ' + ce.y + ' ' + ca.y);
-      assert(K.cube.state('vc.cube.k').at[1] > 32, 'and the cube\'s point up for AH: ' + K.cube.state('vc.cube.k').at);
+      assert(ca.k[1] > ce.k[1] + 16, 'the cube\'s point up the vowel axis for AH: ' + ce.k + ' then ' + ca.k);
+      assert(ce.p && ca.p && ca.p[1] < ce.p[1], 'and drawn higher for AH: ' + ce.p + ' then ' + ca.p);
+      { const r = H.hit('vc.cube.k.wire'); for (const q of [ce.p, ca.p]) assert(q[0] > r.x && q[0] < r.x + r.w && q[1] > r.y && q[1] < r.y + r.h, 'the point inside the box: ' + q + ' in ' + [r.x, r.y, r.w, r.h]); }
       K.lint.clear(); K.overlaps.clear(); K.bounds.clear(); H.frames(2);
       assert.deepStrictEqual([[...K.lint.keys()], [...K.overlapCheck()], [...K.boundsCheck()]], [[], [], []], 'the lints hold on THE CUBE');
       H.clickId('vc.show0'); H.frames(1); assert(H.hit('vc.square') && !U.voiceThroat, 'back to the square');

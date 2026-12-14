@@ -16,7 +16,7 @@ const L = window.S88L, P = window.S88Spl;
 /** @typedef {{ do: string, members?: number[], section?: string, part?: number, from?: string, to?: string, module?: string, knob?: string, value?: number, n?: number, s?: number, ms?: number, bar?: number, text?: string }} RoomAction */
 /** @typedef {{ fits?: [string, number], heard?: number, hearing?: number[], bpm?: [string, number], swing?: [string, number], ran?: string, tuning?: string, cable?: string[], free?: string, knob?: string[], way?: string, value?: number, played?: number, passes?: boolean, slides?: number, accents?: number, changed?: number, all?: RoomCheck[] }} RoomCheck */
 /** @typedef {{ goal: string, show?: RoomAction[], ask?: string, check?: RoomCheck, recap: string, phase?: number, section?: string, part?: number, choices?: { label: string, alts?: number[][], together?: boolean, pad?: number }[] }} RoomStep */
-/** @typedef {{ title: string, surface: string, genre?: string, tuning?: string, setup?: string, course?: string, track?: number, tempo?: number, steps?: boolean, start?: RoomAction[], knobs?: { module: string, knob: string, label: string }[], lesson: RoomStep[] }} RoomSpec */
+/** @typedef {{ title: string, surface: string, genre?: string, tuning?: string, setup?: string, course?: string, track?: number, tempo?: number, steps?: boolean, listen?: boolean, start?: RoomAction[], knobs?: { module: string, knob: string, label: string }[], lesson: RoomStep[] }} RoomSpec */
 
 /** @type {RoomSpec | null} */
 let spec = null;
@@ -27,7 +27,7 @@ let spec = null;
  * @type {Record<string, { open: (room: any) => Promise<void>, met?: (c: any) => boolean | undefined, act?: (x: any) => Promise<boolean>, step?: () => void }>} */
 A.roomKinds = A.roomKinds || {};
 // the libraries a room may use: its own words, and the standard library (theory, rhythm, notes, lists, with what they bring)
-const ROOM_LIBS = ['room', 'genre-room', 'ear-room', 'theory', 'theory-tables', 'pitch', 'intervals', 'rhythm', 'euclid', 'notes', 'lists'];
+const ROOM_LIBS = ['room', 'genre-room', 'genre-ears', 'ear-room', 'theory', 'theory-tables', 'pitch', 'intervals', 'rhythm', 'euclid', 'notes', 'lists'];
 /** @param {string} src @returns {Promise<RoomSpec>} */
 A.readRoom = async (src, genre, form) => {
   const parsed = P.parse(src);
@@ -546,7 +546,7 @@ async function open(id, fresh = false) {
       Object.assign(U.room, { track: room.track || 0, prog: (M.song.micro || []).length - 1 });
       for (const x of room.start || []) await act(x);
       if (A.selectTrack) A.selectTrack(U.room.track);
-    } else if (room.surface === 'band' && genreOf(U.room.genre)?.study) { // (a study: its score, whole, to listen to)
+    } else if (room.surface === 'band' && (genreOf(U.room.genre)?.study || room.listen)) { // (a study: its score, whole, to listen to; GENRE EARS: the band's song)
       await bandSong('THE ' + U.room.genre); Object.assign(U.room, { track: room.track || 0, prog: -1 });
       for (const x of room.start || []) await act(x);
     } else if (room.surface === 'band') {
@@ -673,7 +673,7 @@ C.defs('studios', [
   { id: 'room.another', args: {}, label: 'ANOTHER', icon: 'dice', tip: () => 'The band writes another ' + U.room.genre + ' song from the same rules: a new example to hear. Yours stays',
     when: () => !!spec && spec.surface === 'band' && !U.room.busy, whyNot: () => 'No genre studio open', gen: () => ({}),
     run: async () => { if (U.room.phase === 'do' && !U.room.ran.includes('room.another')) U.room.ran.push('room.another');
-      if (M.song.band?.study) { U.band.seed = U.band.seed % 9999 + 1; await bandSong('ANOTHER'); if (U.room.phase === 'do') C.exec('transport.play'); return null; } // (a study: another take of the same score)
+      if (M.song.band?.study || spec?.listen) { U.band.seed = U.band.seed % 9999 + 1; await bandSong('ANOTHER'); if (U.room.phase === 'do') C.exec('transport.play'); return null; } // (a study: another take of the same score)
       await anotherExample(); return C.exec('room.example'); } },
   { id: 'room.check', args: {}, label: 'CHECK', icon: 'check', tip: 'Check your line against the rules', when: () => !!spec && spec.surface === 'counterpoint' && U.room.phase === 'do', whyNot: () => 'Nothing to check', gen: () => ({}),
     run: () => { U.room.tries++; C.exec('course.check'); U.course.open = 0; } },

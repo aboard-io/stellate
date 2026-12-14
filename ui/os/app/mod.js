@@ -121,7 +121,7 @@ C.defs('mod', [
   // a route from a script (the SPL library cube's drive): a source to a destination by an amount; the route already
   // joining the two takes the amount, else the first free one. One op, one undo step
   { id: 'mod.wire', args: { src: 'int|str', dst: 'str', amt: 'num' }, label: 'WIRE A ROUTE', noIcon: 'a script', when: (c, a) => !wireIssue(c, a), whyNot: (c, a) => wireIssue(c, a),
-    tip: 'A route at once, from a script: a source (its name or number), a destination and an amount. The route joining the two is changed, else a free one is used',
+    tip: 'A route from a script: a source, a destination and an amount, in a free slot',
     gen: (c, r) => ({ src: 'LFO ' + (1 + rnd(r, 2)), dst: M.DESTS[1 + rnd(r, M.DESTS.length - 1)].id, amt: rnd(r, 201) - 100 }),
     run: (c, a) => { const src = wireSrc(a.src), mod = patchOf(c).mod || [], have = mod.findIndex(m => !!m && m.src === src && dstId(m) === a.dst), k = have >= 0 ? have : freeSlot(c), P = PP(c).concat('mod');
       const r = Object.assign({ via: 0 }, mod[k] || {}, { src, dst: a.dst, amt: Math.max(-100, Math.min(100, +a.amt)) });

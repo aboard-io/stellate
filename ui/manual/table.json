@@ -42,8 +42,8 @@
     {
       "name": "CUBE",
       "where": "the four pictures, in the CUBE view",
-      "text": "The set four ways at once, one point and one set of paths in all four. Drag the point, or a place of a path; click to add a place. The path the operator's PATH names is edited; with none, the AUTOMORPH's legs are: a click adds a leg, a drag moves its end, a double-click takes it off. On LO-RES, drag to turn the cube; SQUARE ON resets it.",
-      "cmds": ["table.turn", "table.squareOn", "morph.move"]
+      "text": "The set four ways at once: WIRE, FRAMES, SLICES, RIBBON. Drag the point or a place of a path; click to add a place. The PATH the operator names is edited; with none, AIM edits the AUTOMORPH's legs: a click adds one, a drag moves its end. Drag WIRE to turn it, double-click to square it on. LO-RES shows one view at a time, its buttons under it.",
+      "cmds": ["morph.move"]
     },
     {
       "name": "GALLERY",
