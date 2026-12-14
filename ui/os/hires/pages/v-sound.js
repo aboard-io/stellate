@@ -131,17 +131,14 @@ function draw(r) {
   const offs = pt.ops.map(o => (o.type || 'OFF') === 'OFF'), oc = K.cols(c.x + 6, c.w - 12, offs.every(Boolean) ? ['1fr', '1fr', '1fr', '1fr'] : offs.map(f => f ? 46 : '1fr'), 8); // (an empty slot: its tile alone)
   const fmw = V.fmWideOp ? V.fmWideOp() : -1; // (an FM6 or FM4 operator's editor, all four wide: v-fm.js)
   const wide = fmw >= 0 ? fmw : V.voiceWideOp && V.voiceWideOp(pt) >= 0 ? V.voiceWideOp(pt) : -1; // (a VOICE operator expanded: the choir director, all four wide)
-  const focus = wide < 0 ? V.cubeWideOp(pt) : -1; // (a cube expanded: over the operators and the voice, the cube's own view of the page)
   const an = (pt.algo + 1) + ' · ' + A0.name + (layers.length ? ' · ' + layers.map(l => OPN[l.op]).join(' ') + ' LIFTED OUT' : ''), mx = sx0 + sw0 - hw - 60, aw = Math.min(Math.ceil(G.tw(an, 'ui')) + 4, mx - sx0 - 8);
   K.label('snd.algn', sx0, y + 7, aw, an, 'ink', 'ui');
   K.more('ops', mx, y, 54, { tip: 'Each operator\'s unison, sub, pitch mod, pan and velocity, and its envelope as numbers' }); // (docs/HIG.md 4: set once a sound)
   K.label('snd.algo.h', sx0 + sw0 - hw, y + 7, hw, hd, 'g5', 'small', 'right');
-  const fc = filterCube(pt), ffocus = wide < 0 && focus < 0 && !!fc && window.S88App.filterWide(); // (the filter's cube expanded the same way)
-  if (focus < 0 && !ffocus) pageStrip(pt, sx0 + aw + 12, y + 1, mx - 8 - (sx0 + aw + 12), wide < 0 ? oc : null, fc);
+  const fc = filterCube(pt);
+  pageStrip(pt, sx0 + aw + 12, y + 1, mx - 8 - (sx0 + aw + 12), wide < 0 ? oc : null, fc);
   y += 16;
   const voiceH = wide >= 0 ? 112 : 132, oh = c.y + c.h - voiceH - 8 - y; // (an operator expanded keeps the room: the filter's cube still WIRE at 112)
-  if (focus >= 0) { cubeFocus(pt, focus, c.x + 6, y, c.w - 12, c.y + c.h - 4 - y); return; }
-  if (ffocus && fc) { filterFocus(fc, c.x + 6, y, c.w - 12, c.y + c.h - 4 - y); return; }
   if (wide >= 0) opCard(tr, pt, wide, c.x + 6, y, c.w - 12, oh, A, layers);
   else oc.forEach(([x, w], k) => opCard(tr, pt, k, x, y, w, oh, A, layers));
   voice(tr, pt, c.x + 6, c.y + c.h - voiceH, c.w - 12, voiceH, drum);
@@ -262,7 +259,7 @@ const genFn = op => { const n = M.GEN[op.table].length, fx = Math.max(0, Math.mi
 // (docs/CUBE.md, HIG 9) an oscillator's cube: the kit's (K.cube), described. Its lattice (the set's dims), its wrapped
 // axes, the point (X, Y and Z, each its op.value), where the engine reads it now (M.cubePos), the wave at any place
 // (read), the set's named shapes (marks), the sound's paths (the one its PATH setting names is edited: the point is
-// then the path's), in the operator's own colour; WANDER, RETRACE, and EXPAND to the whole width
+// then the path's), in the operator's own colour; WANDER, RETRACE, and its corner's EXPAND over the page
 const CUBE_COL = /** @type {Colour[]} */ (['opOSC', 'opTABLE', 'opFM', 'opPD']);
 /** @param {Operator} op @returns {number[]} */
 const cubeDims = op => { const gen = !!M.GEN[op.table], set = D.tableSets(M.song).find(q => q.name === op.table);
@@ -278,54 +275,37 @@ const cubeRead = (op, d) => {
     return { wave: q => { let v = 0; for (const [i, wi] of [[X[0], 1 - X[2]], [X[1], X[2]]]) for (const [j, wj] of [[Y[0], 1 - Y[2]], [Y[1], Y[2]]]) for (const [k, wk] of [[Z[0], 1 - Z[2]], [Z[1], Z[2]]]) { const wt = wi * wj * wk; if (wt > 1e-4) v += at(i, j, k, q) * wt; } return v; } }; };
 };
 // an oscillator's cube, described (the page's one strip speaks for it: snd.k, docs/HIG.md 13 "Sizes"). tabbed: its views
-// are tabs over it (EXPAND's, the CUBES studio's), so it shows the one chosen and has no view button of its own; the
-// studio has no EXPAND either (SOUND is another page)
-/** @param {Operator} op @param {number} k @param {boolean} [wide] @param {boolean} [tabbed] @returns {CubeDesc} */
-function opCubeDesc(op, k, wide, tabbed) {
+// are tabs over it (the CUBES studio's), so it shows the one chosen and has no view button of its own. Laid over the
+// page large (its corner's EXPAND, K.cube.overlay), its own rows beside it: opExtra
+/** @param {Operator} op @param {number} k @param {boolean} [tabbed] @returns {CubeDesc} */
+function opCubeDesc(op, k, tabbed) {
   const pt = V.patch(), d = cubeDims(op), gen = !!M.GEN[op.table], paths = /** @type {SoundPath[]} */ (/** @type {any} */ (pt).paths || []), drive = (op.drive | 0) - 1;
   const live = (M.cubePos && M.cubePos[U.track] || [])[k], plive = (M.pathPos && M.pathPos[U.track]) || [];
   const names = gen ? ['SHAPE', M.GEN_Y[op.table], (M.GEN_Z || {})[op.table] || 'Z'] : [0, 1, 2].map(a => G.fit(axisNameOf(op, a), 54, 'small'));
   const marks = gen ? M.GEN[op.table].map((n, i, all) => ({ name: n, at: [all.length > 1 ? 127 * i / (all.length - 1) : 0, 0, 0] })) : [];
+  void tabbed;
   return { dims: d, wrap: [!!op.wrapX, !!op.wrapY, !!op.wrapZ], axes: names, origin: [op.originX | 0, op.originY | 0, op.originZ | 0],
     point: ['pos', 'posY', 'posZ'].map(key => opBind(k, key)), live: live ? [live[0], live[1], live[2] || 0] : null, read: cubeRead(op, d), marks,
     paths: paths.map((p, n) => ({ places: p.places || [], loop: p.loop, rel: p.rel, live: plive[n] || null, col: n === drive ? undefined : 'wellDim' })),
     edit: drive >= 0 && drive < paths.length ? drive : null, pathEdit: drive >= 0 && drive < paths.length ? V.cubePathEdit(drive) : null,
-    col: CUBE_COL[k & 3], view: wide ? 'wire' : undefined, lay: { k }, audition: { cmd: 'sound.audition' }, title: OPN[k],
-    wander: { cmd: 'cube.wander', args: { k } }, record: { cmd: 'paths.record', args: { k } }, expand: tabbed ? null : { cmd: 'cube.wide', args: { k }, label: wide ? 'NARROW' : 'EXPAND' } };
+    col: CUBE_COL[k & 3], lay: { k }, audition: { cmd: 'sound.audition' }, title: OPN[k],
+    wander: { cmd: 'cube.wander', args: { k } }, record: { cmd: 'paths.record', args: { k } }, extra: opExtra(k), library: { sound: true } };
 }
-// bar: false on SOUND's cards (the page's strip is theirs); a page of its own (the CUBES studio, EXPAND) gives it its own
-/** @param {Operator} op @param {number} k @param {number} x @param {number} y @param {number} w @param {number} h @param {boolean} [wide] @param {boolean} [tabbed] @param {boolean} [bar] */
-function opCube(op, k, x, y, w, h, wide, tabbed, bar = true) {
-  const desc = opCubeDesc(op, k, wide, tabbed);
-  if (tabbed || wide) desc.views = [K.cube.viewOf('op' + k + '.cube', desc, w, h)];
-  if (!bar) Object.assign(desc, { bar: false, recKey: 'snd.k' });
-  K.cube('op' + k + '.cube', x, y, w, h, desc);
-}
-// does operator k's card show its cube (and so not SHAPE and WIDTH as bars: the cube is the point, docs/HIG.md 9, 13)
-/** @param {Patch} pt @param {number} k @param {number} w */
-const cardCube = (pt, k, w) => { const op = pt.ops[k]; if (!op || op.type !== 'TABLE') return false; const gen = !!M.GEN[op.table];
-  return !((U.tableFace[k] | 0) && !gen) && !(gen && morphMode(op) === 1) && !K.isMore('ops') && V.cubeWideOp(pt) !== k && w >= 150; };
-// (docs/CUBE.md, HIG 6) an oscillator's cube expanded: over the operators and the voice, a focused state of SOUND (not a
-// page): the cube large in any of its views, its paths drawn through it; down the left the wave set, the path it walks
-// (WANDER, RETRACE and REC are the cube's own strip), how it is read: MIX or STEP, which axes are circles, where the
-// whole cube is moved to (ORIGIN); then the song's PATHS (NEW, MAKE, DUP, DEL: the one set of path tools). NARROW goes back
-/** @param {Patch} pt @param {number} k @param {number} x @param {number} y @param {number} w @param {number} h */
-function cubeFocus(pt, k, x, y, w, h) {
-  const op = pt.ops[k], col = CUBE_COL[k & 3], paths = /** @type {SoundPath[]} */ (/** @type {any} */ (pt).paths || []), drive = op.drive | 0;
-  const r = K.panel(x, y, w, h, 'OPERATOR ' + OPN[k] + ' · THE CUBE · ' + (op.table || 'SAW'), { own: col, icon: 'cube16', right: 84 });
-  K.button('op' + k + '.narrow', x + w - 80, y + 2, 76, 14, { cmd: 'cube.wide', args: { k }, label: 'NARROW', icon: null, font: 'small', flat: true, face: 'faceLo', inkOff: 'white' });
-  const lw = Math.min(250, Math.floor(r.w * 0.3)), lx = r.x;
-  let yy = r.y;
+// (docs/CUBE.md, HIG 6) an oscillator's own rows beside its cube laid over the page: the wave set and the level, the path
+// it walks (making, naming, copying and deleting paths is the PATHS panel's alone: docs/HIG.md 7), how it is read (MIX
+// or STEP), which axes are circles, where the whole cube is moved to (ORIGIN). Where it stands is the point and its fields
+/** @param {number} k @returns {(x: number, y: number, w: number) => number} */
+const opExtra = k => (lx, y0, lw) => {
+  const op = V.patch().ops[k], col = CUBE_COL[k & 3], paths = /** @type {SoundPath[]} */ (/** @type {any} */ (V.patch()).paths || []);
+  let yy = y0;
   const head = (/** @type {string} */ id, /** @type {string} */ s) => { K.label('op' + k + '.fh.' + id, lx, yy + 6, lw, s, 'g4', 'small'); yy += 12; };
   head('set', 'THE WAVE SET');
   mainControl(V.tr(), op, k, lx, yy, lw); yy += K.ROW;
   K.slider('op' + k + '.flevel', lx, yy, lw, 18, opBind(k, 'level', { lw: 44, vw: 28, col })); yy += K.ROW + 4;
-  // (the path it walks, chosen; making, naming, copying and deleting paths is the PATHS panel's alone, under: docs/HIG.md 7)
   head('path', 'ITS PATH');
   const pname = (/** @type {number} */ v) => v ? (paths[v - 1] && paths[v - 1].lib) || 'PATH ' + v : 'NONE'; // (a library path by its name)
   K.pick('op' + k + '.drive', lx, yy, lw, 18, opBind(k, 'drive', { label: 'PATH', lw: 36, opts: ['NONE'].concat(paths.map((_, n) => pname(n + 1))), short: pname }));
-  yy += K.ROW;
-  yy += 4; head('read', 'HOW IT IS READ');
+  yy += K.ROW + 4; head('read', 'HOW IT IS READ');
   const rc = K.cols(lx, lw, ['1fr', '1fr'], 4);
   ['MIX', 'STEP'].forEach((lab, v) => K.button('op' + k + '.rule' + v, rc[v][0], yy, rc[v][1], 18, { cmd: 'op.value', args: { k, key: 'rule', value: v }, label: lab, icon: null, on: (op.rule | 0) === v, font: 'small',
     tip: v ? 'Play the nearest frame alone, a step at a time' : 'Blend the frames round the point' })); yy += K.ROW;
@@ -336,35 +316,30 @@ function cubeFocus(pt, k, x, y, w, h) {
   yy += K.ROW;
   K.label('op' + k + '.origl', wc[0][0], yy + 9, wc[0][1], 'ORIGIN', 'ink', 'small');
   ['originX', 'originY', 'originZ'].forEach((key, a) => K.field('op' + k + '.' + key, wc[a + 1][0], yy, wc[a + 1][1], 18, opBind(k, key, { label: undefined, bare: true })));
-  yy += K.ROW + 4;
-  // the views, all of them a click away; the cube the rest of the panel
-  const cx = r.x + lw + 12, cwid = r.x + r.w - cx, cid = 'op' + k + '.cube', views = K.cube.VIEWS.filter(v => v !== 'torus' || op.wrapX || op.wrapY || op.wrapZ), now = (K.cube.state(cid) || {}).view;
-  K.tabs('op' + k + '.views', cx, r.y, Math.min(cwid, views.length * 70), 14, views.map(v => ({ id: 'op' + k + '.view.' + v, cmd: 'cube.view', args: { id: cid, v }, label: v.toUpperCase(), icon: null, on: now === v })), { font: 'small', col });
-  opCube(op, k, cx, r.y + 22, cwid, r.y + r.h - (r.y + 22), true, true); // (tabbed: NARROW is the panel's)
-  // (where it stands is the cube's point: no bars for it, docs/HIG.md 9. The song's paths under, to drag onto the cube;
-  // drawn last, a panel of its own: one line with NEW while there are none, else as tall as its chips and the chosen one's tools)
-  const A = window.S88App, np = (A.pathLib ? A.pathLib().length : 0) + paths.filter(p => p && !p.lib).length, ph = Math.min(r.y + r.h - yy - 4, np ? 18 + 12 + Math.ceil(np / Math.max(1, Math.floor((lw - 8) / 132))) * 24 + K.ROW : 40);
-  if (ph >= 36) K.paths('op' + k + '.paths', lx, yy + 4, lw, ph, { sound: true, col });
+  yy += K.ROW;
+  return yy - y0;
+};
+// bar: false on SOUND's cards (the page's strip is theirs); a page of its own (the CUBES studio) gives it its own
+/** @param {Operator} op @param {number} k @param {number} x @param {number} y @param {number} w @param {number} h @param {boolean} [tabbed] @param {boolean} [bar] */
+function opCube(op, k, x, y, w, h, tabbed, bar = true) {
+  const desc = opCubeDesc(op, k, tabbed);
+  if (tabbed) desc.views = [K.cube.viewOf('op' + k + '.cube', desc, w, h)];
+  if (!bar) Object.assign(desc, { bar: false, recKey: 'snd.k' });
+  K.cube('op' + k + '.cube', x, y, w, h, desc);
 }
-// (docs/HIG.md 13, "One main cube a page") THE FILTER's cube expanded: over the operators and the voice, as an
-// oscillator's: down the left the filter's kind and shape, then the song's PATHS (drag one onto the cube: the filter walks
-// it); the cube large in any of its views with its own strip, the envelope edited on it. NARROW goes back
-/** @param {CubeDesc} fc @param {number} x @param {number} y @param {number} w @param {number} h */
-function filterFocus(fc, x, y, w, h) {
-  const col = G.TRACK[U.track % 8], r = K.panel(x, y, w, h, 'THE FILTER · ITS CUBE', { own: col, icon: 'cube16', right: 84 });
-  K.button('v.narrow', x + w - 80, y + 2, 76, 14, { cmd: 'filter.wide', label: 'NARROW', icon: null, font: 'small', flat: true, face: 'faceLo', inkOff: 'white' });
-  const lw = Math.min(250, Math.floor(r.w * 0.3)), lx = r.x;
-  let yy = r.y;
+// does operator k's card show its cube (and so not SHAPE and WIDTH as bars: the cube is the point, docs/HIG.md 9, 13)
+/** @param {Patch} pt @param {number} k @param {number} w */
+const cardCube = (pt, k, w) => { const op = pt.ops[k]; if (!op || op.type !== 'TABLE') return false; const gen = !!M.GEN[op.table];
+  return !((U.tableFace[k] | 0) && !gen) && !(gen && morphMode(op) === 1) && !K.isMore('ops') && w >= 150; };
+// (docs/HIG.md 13, "One main cube a page") THE FILTER's own rows beside its cube laid over the page: its kind, shape and
+// drive; the song's PATHS there drop onto it (the filter walks the path)
+/** @type {(x: number, y: number, w: number) => number} */
+const filterExtra = (lx, y0, lw) => {
+  let yy = y0;
   K.label('v.fh.kind', lx, yy + 6, lw, 'THE FILTER', 'g4', 'small'); yy += 12;
   for (const key of ['filter', 'fshape', 'drive']) { K.control('v.f.' + key, lx, yy, lw, K.H, 'patch.value', { key }, { lw: 50 }); yy += K.ROW; }
-  yy += 4;
-  const views = /** @type {CubeViewName[]} */ (fc.views || ['wire']), now = (K.cube.state('v.cube') || /** @type {any} */ ({})).view, cx = r.x + lw + 12, cwid = r.x + r.w - cx;
-  K.tabs('v.views', cx, r.y, Math.min(cwid, views.length * 70), 14, views.map(v => ({ id: 'v.view.' + v, cmd: 'cube.view', args: { id: 'v.cube', v }, label: v.toUpperCase(), icon: null, on: now === v })), { font: 'small', col });
-  K.cube('v.cube', cx, r.y + 22, cwid, r.y + r.h - (r.y + 22), Object.assign({}, fc, { views: [K.cube.viewOf('v.cube', fc, cwid, r.h - 22)], expand: null }));
-  // (the song's paths, to drag onto the cube; one line with NEW while there are none)
-  const A = window.S88App, np = A.pathLib ? A.pathLib().length : 0, ph = Math.min(r.y + r.h - yy - 4, np ? 18 + 12 + Math.ceil(np / Math.max(1, Math.floor((lw - 8) / 132))) * 24 + K.ROW : 40);
-  if (ph >= 36) K.paths('v.paths', lx, yy, lw, ph, { col, drop: (i, dest) => { if (dest && dest.k === -1) C.exec('filter.lay', { i }); } });
-}
+  return yy - y0;
+};
 V.opCube = opCube; // (the CUBES studio draws the keys' cube big)
 V.opCubeDesc = opCubeDesc; // (LO-RES SOUND draws the same cube, LO.cube)
 V.filterCube = pt => filterCube(pt); // (LO-RES SOUND's THE FILTER: the same cube, LO.cube)
@@ -519,7 +494,7 @@ function front(tr, op, k, x, y, w, h, heard, tc, al) {
     envBox(morphEnvOf(op).env, 'op' + k + '.menv', x + hw + 6, ry + 2, w - hw - 6, eh, 'amber', 'morph', k, true, eh);
   } else if (cube) { // (its cube, moving, beside its envelope: the point is SHAPE, WIDTH and Z, so no bars for them)
     const eh = Math.min(150, y + h - ry - 2), cw = Math.min(Math.floor(w * 0.6), Math.round(eh * 1.15));
-    opCube(op, k, x, ry + 2, cw, eh, false, false, false);
+    opCube(op, k, x, ry + 2, cw, eh, false, false);
     envBox(op.env, 'op' + k + '.env', x + cw + 6, ry + 2, w - cw - 6, y + h - ry - 2, tc, 'op', k);
   } else { envBox(op.env, 'op' + k + '.env', x, ry + 2, w, y + h - ry - 2, tc, 'op', k); if (!heard && al && op.type !== 'OFF' && y + h - ry - 2 >= 60) modNote(k, al, x, ry + 2, w); }
 }
@@ -816,7 +791,7 @@ V.envBox = envBox;
 // ======================================================================= the page's one cube strip (docs/HIG.md 13, "Sizes")
 // The cards' cubes and the filter's draw none of their own: this strip speaks for the cube under the pointer, else the
 // selected operator's (else the first card's, else the filter's): what is there, its view, WANDER, RETRACE, REC (one
-// REC for all of them, snd.k) and EXPAND
+// REC for all of them, snd.k); each cube's EXPAND is its own corner's
 /** @param {Patch} pt @param {number} x @param {number} y @param {number} w @param {number[][] | null} oc the cards' columns (null: one card wide) @param {CubeDesc | null} filt */
 function pageStrip(pt, x, y, w, oc, filt) {
   if (w < 60) return;
@@ -857,7 +832,8 @@ function filterCube(pt) {
   return Object.assign(desc, {
     read: (/** @type {number} */ px, /** @type {number} */ py, /** @type {number} */ pz) => { const e = envOf(pz), to = Math.round(clamp(px + e, 0, 127)); return { wave: D.filterArt(type, to, py, sh), label: to !== Math.round(px) ? 'OPENS TO ' + to : '' }; },
     paths: /** @type {CubePath[]} */ ([{ places: [place(at[0], 0), place(peak, me.a || 0), place(held, me.d || 0), place(at[0], me.r || 0)], rel: 2, loop: -1, axis: 'x', name: 'ENVELOPE' }]).concat(walked),
-    edit: 0, pathEdit: filterEnvEdit(b, at), record: { cmd: 'filter.record' }, wander: { cmd: 'filter.wander' }, expand: { cmd: 'filter.wide', label: 'EXPAND' }, lay: { k: -1 } }); // (lay: a library path dropped on it, filter.lay)
+    edit: 0, pathEdit: filterEnvEdit(b, at), record: { cmd: 'filter.record' }, wander: { cmd: 'filter.wander' }, lay: { k: -1 }, // (lay: a library path dropped on it, filter.lay)
+    extra: filterExtra, library: { drop: (/** @type {number} */ i, /** @type {any} */ dest) => { if (dest && dest.k === -1) C.exec('filter.lay', { i }); } } });
 }
 // the filter envelope edited as a path along CUT (docs/HIG.md 13): place 0 and 3 are the filter at rest (CUT), place 1
 // the envelope's height (ENV, from CUT), place 2 its sustain (S, a share of the height); the times are A, D and R of the

@@ -13,26 +13,97 @@ module.exports = (H, assert) => {
     assert.deepStrictEqual([[...K.lint.keys()], [...K.cmdless], [...K.tipless], [...K.overlapCheck()], [...K.boundsCheck()]], [[], [], [], [], []], 'the lints hold on ' + what); };
   const op0 = () => V.patch().ops[0];
   const setup = () => { const t = M.song.tracks.findIndex(x => x.mode === 0); V.selectTrack(t); U.op = 0;
-    Object.assign(op0(), { type: 'TABLE', table: 'BASICS', pos: 0, posY: 0, posZ: 0, drive: 0, rule: 0, wrapX: 0 }); delete V.patch().paths; Doc.sync(); Doc.seal(); U.cubeView = {}; U.cubeSel = {}; U.cubeWide = -1; return t; };
+    Object.assign(op0(), { type: 'TABLE', table: 'BASICS', pos: 0, posY: 0, posZ: 0, drive: 0, rule: 0, wrapX: 0 }); delete V.patch().paths; Doc.sync(); Doc.seal(); U.cubeView = {}; U.cubeSel = {}; U.cubeFocus = null; return t; };
   const steps = () => Doc.history.length;
 
-  T['cube pages: SOUND, a cube expanded over the page: every view, its set, its PATH, MIX or STEP, WRAP, the PATHS (NEW, DEL: the one set of path tools); one undo each'] = async () => {
+  T['cube pages: SOUND, a cube laid over the page (EXPAND): its views, its set, its PATH, MIX or STEP, WRAP, the PATHS (NEW, DEL: the one set of path tools); one undo each'] = async () => {
     const start = V.clone(M.song);
     try {
-      setup(); H.page('sound'); H.frames(1); C.exec('cube.wide', { k: 0 }); H.frames(2);
-      for (const id of ['op0.narrow', 'op0.view.wire', 'op0.view.frames', 'op0.drive', 'op0.paths.new', 'op0.rule0', 'op0.rule1', 'op0.wrapX', 'op0.originX', 'op0.flevel']) assert(H.hit(id), 'the focused cube has ' + id);
-      assert(!H.hit('op0.fpos') && !H.hit('op0.cube.expand') && !H.hit('op0.newpath'), 'where it stands is the point (no bars), one NARROW, NEW the PATHS panel\'s alone (docs/HIG.md 7)');
-      assert(!H.hit('op1.cube.view') && !H.hit('op1.face0'), 'over the page: the other cards are not drawn');
+      setup(); H.page('sound'); H.frames(1); H.clickId('op0.cube.expand'); H.frames(2);
+      for (const id of ['op0.cube.expand', 'op0.cube.view', 'op0.cube.fx.f0', 'op0.cube.fx.f1', 'op0.drive', 'op0.cube.fx.paths.new', 'op0.rule0', 'op0.rule1', 'op0.wrapX', 'op0.originX', 'op0.flevel']) assert(H.hit(id), 'the focused cube has ' + id);
+      assert(!H.hit('op0.fpos') && !H.hit('op0.newpath') && !H.hit('op0.narrow'), 'where it stands is the point and its fields (no bars), one control to close, NEW the PATHS panel\'s alone (docs/HIG.md 7)');
+      { const o1 = H.hit('op1.cube.wire'), at = o1 && K.find(o1.x + o1.w / 2, o1.y + o1.h / 2); assert(!o1 || (at && !/^op1\./.test(at.id)), 'over the page: the other cards out of reach: ' + (at && at.id)); }
       lints('SOUND, a cube expanded');
+      // the keys go to it: an arrow a single step of the value, Shift with up the third axis
+      { assert.strictEqual(K.focus, 'op0.cube', 'it takes the keys'); const p0 = op0().pos, z0 = op0().posZ, n = steps();
+        H.key('ArrowRight'); assert.strictEqual(op0().pos, p0 + 1, 'right: one step of SHAPE'); H.key('ArrowUp', { shiftKey: true }); assert.strictEqual(op0().posZ, z0 + 1, 'Shift up: one step along Z');
+        assert.strictEqual(steps(), n + 2, 'one undo step each'); V.undo(); V.undo(); H.frames(1); }
       delete M.song.paths; Doc.sync(); Doc.seal(); H.frames(1);
-      let h = steps(); H.clickId('op0.paths.new'); assert.strictEqual((M.song.paths || []).length, 1, 'NEW: a path in the library'); assert.strictEqual(steps(), h + 1, 'one undo step');
+      let h = steps(); H.clickId('op0.cube.fx.paths.new'); assert.strictEqual((M.song.paths || []).length, 1, 'NEW: a path in the library'); assert.strictEqual(steps(), h + 1, 'one undo step');
       C.exec('paths.lay', { i: 0, k: 0 }); assert(V.patch().paths && V.patch().paths.length === 1 && op0().drive === 1, 'laid on the operator: it walks it');
       H.frames(1); assert(H.hit('op0.cube.wander') && !H.hit('op0.rmpath') && !H.hit('op0.wander'), 'with a path: no REMOVE of its own (DEL is the PATHS panel\'s); WANDER on the cube\'s strip alone');
-      assert(H.hit('op0.paths.new') && H.hit('op0.paths.p0') && H.hit('op0.paths.del'), 'the song\'s PATHS under the left column, the new one a chip, its tools'); lints('SOUND, a cube expanded with its PATHS');
+      assert(H.hit('op0.cube.fx.paths.new') && H.hit('op0.cube.fx.paths.p0') && H.hit('op0.cube.fx.paths.del'), 'the song\'s PATHS down the right, the new one a chip, its tools'); lints('SOUND, a cube expanded with its PATHS');
       h = steps(); H.clickId('op0.rule1'); assert.strictEqual(op0().rule, 1, 'STEP'); H.clickId('op0.wrapX'); assert(op0().wrapX, 'WRAP X'); assert.strictEqual(steps(), h + 2, 'one undo each');
-      H.frames(1); C.exec('cube.view', { id: 'op0.cube', v: 'torus' }); H.frames(1); assert(H.hit('op0.view.torus'), 'wrapped: TORUS among the views'); lints('SOUND, the focused cube wrapped, as a TORUS');
-      H.clickId('op0.narrow'); assert.strictEqual(V.cubeWideOp(V.patch()), -1, 'NARROW: back to the cards');
-    } finally { U.cubeWide = -1; V.setSong(start); H.frames(1); }
+      H.frames(1); C.exec('cube.view', { id: 'op0.cube.fx', v: 'torus' }); H.frames(1); assert.strictEqual(K.cube.state('op0.cube').view, 'torus', 'wrapped: TORUS among the views'); lints('SOUND, the focused cube wrapped, as a TORUS');
+      H.clickId('op0.cube.expand'); H.frames(1); assert(!U.cubeFocus && H.hit('op1.cube.wire'), 'back to the cards');
+      assert.strictEqual(K.cube.state('op0.cube').view, 'wire', 'the card\'s view as it was');
+    } finally { U.cubeFocus = null; V.setSong(start); H.frames(1); }
+  };
+
+  // (docs/HIG.md 13, "EXPAND") every page's cube: its corner's EXPAND lays it over the page with the lints holding (the
+  // text lint too: nothing of the page under it counts); a value typed in an axis's field moves the point, one undo
+  // step; a Shift-drag of the point in SLICES moves about a tenth as far as a plain one; Escape closes it, the song as it was
+  const textLint = () => { const G = window.S88G; G.texts = []; G.clips = []; H.frames(1); const t = G.texts; G.texts = null; return K.textCheck(t, K.hits); };
+  const PAGES = [
+    ['SOUND', () => { setup(); H.page('sound'); }],
+    ['the filter', () => { setup(); Object.assign(V.patch(), { filter: 1 }); H.page('sound'); }, 'v.cube'],
+    ['MOD', () => { setup(); C.exec('lfo.shape', { k: 1, value: 13 }); H.page('mod'); }],
+    ['CHIP', () => { setup(); if (!V.patch().chip) C.exec('chip.add'); C.exec('chip.mac', { mac: 5 }); C.exec('chip.tick', { mac: 5, d: 1 }); H.page('chip'); }],
+    ['CHORDS', () => { C.exec('chords.view', { v: 0 }); U.chords.sel = 0; H.page('chords'); }],
+    ['NOTES', () => { V.selectTrack(M.song.tracks.findIndex(x => x.mode === 3)); U.pad = 0; H.page('notes'); U.roll.rhythm = false; C.exec('rhythm.show', {}); }],
+    ['PLACE', () => { [1, 0].forEach(t => { V.selectTrack(t); C.exec('place.render', { value: 'PHONES' }); }); H.page('place'); }],
+    ['MIX', () => { V.selectTrack(0); H.page('mix'); C.exec('mix.view', { v: 1 }); }],
+    ['FORM', () => { C.exec('section.select', { k: 0 }); H.page('arrange'); C.exec('arrange.view', { v: 2 }); }],
+    ['PERFORM', () => { C.exec('section.select', { k: 0 }); H.page('perform'); }],
+    ['DJ', () => { H.page('dj'); }, null, 'the decks, not the song'],
+    ['GENRE', () => { H.page('design'); C.exec('design.tool', { value: 0 }); C.exec('design.genre.open', { name: 'DISCO' }); U.design.gview = 0; }, null, 'a draft genre, not the song'],
+    ['PALETTE', () => { H.page('vid'); C.exec('vid.view', { value: 8 }); C.exec('paint.slot', { value: 0 }); C.exec('paint.panel', { key: 'PALETTE' }); }],
+  ];
+  T['cube pages: every page\'s cube has EXPAND at its corner; it lays the cube over the page, the lints hold; a typed value one undo step, Shift drags a tenth, Escape closes'] = async () => {
+    const start = V.clone(M.song), was = K.still; K.still = true;
+    try {
+      for (const [name, open, want, noUndo] of PAGES) try {
+        V.setSong(V.clone(start)); U.cubeView = {}; U.cubeSel = {}; U.cubeFocus = null; open(); H.frames(2);
+        const ex = want ? H.hit(want + '.expand') : K.hits.find(h => /\.expand$/.test(h.id) && h.cmd === 'cube.focus'); assert(ex, name + ': an EXPAND');
+        const id = ex.id.replace(/\.expand$/, ''), box = K.cube.state(id).box;
+        assert(ex.w >= 13 && ex.x + ex.w <= box.x + box.w && ex.x + ex.w >= box.x + box.w - 4 && ex.y <= box.y + 20, name + ': at the top right corner');
+        const song0 = JSON.stringify(M.song);
+        H.clickId(ex.id); H.frames(1); assert.strictEqual(U.cubeFocus, id, name + ': laid over the page');
+        lints(name + ', its cube laid over the page'); assert.deepStrictEqual(textLint(), [], name + ': the text lint over the page');
+        // a field per axis: a value typed, the point there, one undo step
+        const f = H.hit(id + '.fx.f0');
+        if (f) { const v0 = f.get(), want0 = v0 === f.min ? f.max : f.min, n = steps();
+          H.clickId(id + '.fx.f0'); H.key('a', { metaKey: true }); H.type(String(want0)); H.key('Enter'); H.frames(1);
+          assert.strictEqual(H.hit(id + '.fx.f0').get(), want0, name + ': typed, ' + v0 + ' to ' + want0);
+          assert.strictEqual(steps(), noUndo ? n : n + 1, name + ': ' + (noUndo || 'one undo step')); if (!noUndo) V.undo(); H.frames(1);
+          if (!noUndo) assert.strictEqual(H.hit(id + '.fx.f0').get(), v0, name + ': undone'); }
+        // Shift: a tenth of the speed (SLICES beside WIRE: its X-Y pad's point)
+        const pt = H.hit(id + '.fx.sl.xy.pt'), pad = H.hit(id + '.fx.sl.xy'), b = f && H.hit(id + '.fx.f0');
+        if (pt && pad && b && !b.disabled) { const [cx, cy] = H.center(pt), at0 = K.cube.state(id).at[0], n = steps(), d = Math.round(pad.w * 0.5);
+          H.drag(cx, cy, cx + d, cy, 10, { shiftKey: true }); H.frames(2);
+          const moved = K.cube.state(id).at[0] - at0, plain = d / (pad.w - 8) * 127, q = (b.step || 1) / ((b.max - b.min) || 1) * 127;
+          assert(Math.abs(moved - plain / 10) <= Math.max(plain / 20, q), name + ': Shift moved ' + moved.toFixed(1) + ', a plain drag ' + plain.toFixed(1));
+          if (steps() > n) V.undo(); H.frames(1); }
+        H.key('Escape'); H.frames(1); assert.strictEqual(U.cubeFocus, null, name + ': Escape closes it');
+        assert.strictEqual(JSON.stringify(M.song), song0, name + ': the song as it was'); assert(H.hit(ex.id), name + ': the page as it was');
+      } catch (e) { if (e instanceof assert.AssertionError) throw e; throw new Error(name + ': ' + (e && e.stack || e)); }
+    } finally { K.still = was; U.cubeFocus = null; V.setSong(start); H.frames(1); }
+  };
+  T['cube pages: on LO-RES a cube\'s EXPAND makes it fill the screen, its fields a finger\'s size; the lints hold; back as it was'] = async () => {
+    const start = V.clone(M.song), LO = V.lo;
+    try {
+      C.exec('view.lores', { on: 1 }); H.frames(2);
+      for (const [name, open] of [['SOUND', () => { setup(); C.exec('lo.card', { card: 'sound' }); C.exec('lo.view', { page: 'sound', v: 'op' }); U.lo.scr['lo.op'] = { y: 0, v: 0 }; }],
+        ['CHIP', () => { setup(); if (!V.patch().chip) C.exec('chip.add', {}); C.exec('chip.mac', { mac: 5 }); C.exec('chip.tick', { mac: 5, d: 1 }); C.exec('lo.card', { card: 'chip' }); C.exec('lo.view', { page: 'chip', v: 'macros' }); U.lo.scr['lo.chip.m'] = { y: 0, v: 0 }; }]]) {
+        U.cubeFocus = null; open(); H.frames(2);
+        const ex = K.hits.find(h => h.cmd === 'cube.focus'); assert(ex && ex.w >= LO.MIN && ex.h >= LO.MIN, name + ': EXPAND a finger\'s size, among the cube\'s tools');
+        const id = String(ex.args.id); H.clickId(ex.id); H.frames(1); assert.strictEqual(U.cubeFocus, id, name + ': the cube fills the screen');
+        { const fx = K.cube.state(id).box; assert(fx.w >= LO.R.w * 0.5 && fx.h >= LO.R.h * 0.8, name + ': the cube the screen\'s height: ' + JSON.stringify(fx)); }
+        const f = H.hit(id + '.fx.f0'); assert(f && f.h >= LO.MIN, name + ': its fields a finger\'s size');
+        K.lint.clear(); K.overlaps.clear(); H.frames(1); LO.targetLint(); assert.deepStrictEqual([...K.lint.keys(), ...K.overlapCheck()], [], name + ': LO-RES lints'); assert.deepStrictEqual(textLint(), [], name + ': the text lint');
+        const back = H.hit(id + '.expand'); assert(back && back.w >= LO.MIN, name + ': the way back a finger\'s size'); H.clickId(id + '.expand'); H.frames(1); assert.strictEqual(U.cubeFocus, null, name + ': it closes');
+      }
+    } finally { U.cubeFocus = null; C.exec('view.lores', { on: 0 }); H.frames(2); V.setSong(start); H.frames(1); }
   };
 
   T['cube pages: CUBE shows the set every way at once, AUTOMORPH\'s legs a path; the GALLERY draws each cube and tries it; each gallery script runs'] = async () => {

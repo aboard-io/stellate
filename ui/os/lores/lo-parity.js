@@ -82,7 +82,6 @@ LO.EXCLUDE = Object.assign(LO.EXCLUDE || {}, { // (a page's file may add its own
   'chip.unplace': "HI-RES CHIP's cube, a place taken off its path; on LO-RES a tick comes off each cube register's bars (chip.tick)",
   'cube.try': "the GALLERY's cubes, tried with a click: HI-RES CUBE's GALLERY view; LO-RES CUBE's FRAMES chooses a set (table.set) and plays it (table.use)",
   'cube.make': "the GALLERY's script-made cubes, made with a click: HI-RES CUBE's GALLERY; on LO-RES, the script runs in SCRIPT",
-  'cube.wide': "HI-RES SOUND's EXPAND, one cube across the page: LO-RES CUBE is that page",
 });
 
 // what a HI-RES page shows that is not a command (a picture, a reading), and where LO-RES shows it: a page key, or a

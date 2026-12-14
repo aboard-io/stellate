@@ -1269,3 +1269,29 @@ PALETTE and LO-RES), and the kit took the changes they asked for, each page's wo
 - PAINT's GRADIENT tool fills over its RANGE from the drawing colour, not to the background: not yet the run edited.
 - One-axis paths in FRAMES (their places still stand at raw x, y, z there).
 - The walks were not run on this work.
+
+## What is built: the cube made sturdy, and EXPAND on every cube (2026-12-14)
+
+**Sturdy.** `K.cube` draws by the pixel rules (docs/HIG.md 13, "Pixel rules", `K.cube.PIX`): no alpha and no dotted
+lattice; near edges 2 px, far 1 px, the 8 corners and at most 9 strong ticks an axis; the point a 7 px white disc,
+outlined, ringed 2 px in its colour, outlined again (15 px); a path's moving point ringed in its colour; the edited path
+2 px, the others 1 px, the leg under the pointer white; places 7 px squares outlined; one flat `well` behind every cube
+and pad with a 1 px frame; what is read 2 px; names on a dark backing, whole or not drawn, outside SLICES' pads; every
+handle grabbed at least 13 px and 4 px past what is drawn; WIRE turns only after a 4 px drag. The size ladder
+(`K.cube.LADDER`: glyph under 40, the point on one face to 70, two pads to 110, else full) is `K.cube.state(id).step`,
+and `K.cube.state(id).m` holds what the frame drew, read back by the tests.
+
+**EXPAND.** Every cube 40 px or larger (not the CUBE page's four views, which are the cube large) has a 13 px EXPAND
+square at its top right; it, or Enter, runs `cube.focus {id}`. On LO-RES it is a button beside REC and WANDER in
+`LO.cube` (a column of squares beside the places when the row is too low for both), not on the cube. The page still draws its cube, which leaves a place
+holder and its description; `K.cube.overlay(R)`, called by the screen after the page (main.js, and LO.frame with
+finger sizes), lays that cube over the page as a modal layer: WIRE (its own view and turn, under `id.fx`, so the page's
+come back as they were), SLICES and the RIBBON; down the right a K.field per axis bound as the point is (`LO.num` on
+LO-RES), what is read large, `o.extra(x, y, w)` (SOUND's oscillator: the set, level, PATH, MIX or STEP, WRAP, ORIGIN;
+the filter: its kind, shape and drive) and `K.paths` with `o.library` (the filter's drop). Shift drags at a tenth;
+arrows step the bound value. Escape (`K.cubeKey`, before the keys go to the focused control), the same square or a
+click outside closes it. `cube.wide`, `filter.wide`, `A.cubeWideOp`, `A.filterWide`, `U.cubeWide` and SOUND's
+`cubeFocus`/`filterFocus` are gone. The text and overlap lints treat a modal region as hiding what was drawn under it.
+
+Left: on LO-RES MIX's STAGE a typed place for a track not yet placed is two undo steps (PLACE's own render, then the
+place), as a drag of it already was. GENRE's and DJ's cubes set values the song's history does not keep.

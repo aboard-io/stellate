@@ -729,6 +729,8 @@ interface S88KitApi {
   /** what takes the keys: the id of what was pressed last (a region's focus), and each one's keys, set as it draws */
   focus: string | null;
   keyFor: Record<string, { fn: (e: KeyInfo) => boolean, hits: Region[] }>;
+  /** Escape closes the cube laid over the page (cube.js) */
+  cubeKey?: (e: KeyInfo) => boolean;
   /** the smart controls (toolkit/form.js, docs/HIG.md) */
   control(id: string, x: number, y: number, w: number, h: number, cmd: string, args?: CommandArgs, o?: any): unknown;
   cellId(c: any, n?: number): string;
@@ -938,8 +940,16 @@ interface CubeDesc {
   /** K.cubeBar: the cube (or cubes) whose point, trail and hover it speaks for; viewButton: false, no view's button */
   of?: string | string[];
   viewButton?: boolean;
-  /** a button to show it larger (or smaller again) */
-  expand?: { cmd: string, args?: CommandArgs, label: string } | null;
+  /** laid over the page large (EXPAND, K.cube.overlay): the page's own rows down the right (it returns their height),
+   * and the PATHS panel's options there (false: none) */
+  extra?: (x: number, y: number, w: number) => number;
+  library?: PathsOpts | false;
+  /** false: no EXPAND at its corner (a page that is the cube large already: the CUBE page's four views) */
+  expand?: false;
+  /** a drag with Shift moves a tenth of the speed; the arrow keys step the bound value by its step (the overlay's) */
+  fine?: boolean;
+  /** drawn by the overlay: its main view (the page's cube of: its strip, its view kept apart) or a view beside it */
+  fx?: { part: 'main' | 'sub', of: string };
   /** KEEP on the strip: what the cube shows (a sequence, a motion) kept as a library path */
   keep?: { cmd: string, args?: CommandArgs, label?: string, tip?: string } | null;
   /** each axis said in the field's units on the strip (else through the point's bound value: its min, max and fmt) */
@@ -957,10 +967,22 @@ interface CubeState { at: number[]; trail: { at: number[], t: number }[]; key: s
   /** editing a path: a click's place (WIRE's empty space, a mark), waiting out a double-click (which squares the cube on, or takes a place off) */
   pend?: { p: number[], t: number, mg: string, at: number, view: CubeViewName } | null;
   /** of several points, the chosen; drawn as a flat set's sheet (WIRE), and how many of its frames stood on it */
-  psel?: number; flat?: boolean; ridges?: number; fields?: Record<string, { t: number, v: { v: number, col: Colour | null }[] }> }
+  psel?: number; flat?: boolean; ridges?: number;
+  /** where it was drawn (its box), the step of the ladder, and what the frame drew (docs/HIG.md 13, "Pixel rules") */
+  box?: Rect; step?: CubeStep; m?: CubeMetrics }
+/** the size ladder's step a cube drew at (docs/HIG.md 13): glyph, the point on one face, two pads, the full view */
+type CubeStep = 'glyph' | 'face' | 'two' | 'full';
+/** what a cube's frame drew, in px (0: none drawn): read back by the tests of the pixel rules */
+interface CubeMetrics { step: CubeStep; point: number; near: number; far: number; pathSel: number; path: number; read: number; place: number; grab: number; ticks: number; corners: number; lattice: number; names: number }
 interface CubeKit {
   (id: string, x: number, y: number, w: number, h: number, o: CubeDesc): void;
   VIEWS: CubeViewName[];
+  /** the pixel rules (docs/HIG.md 13) and the size ladder's thresholds, by the shorter side */
+  PIX: Record<string, number>;
+  LADDER: { glyph: number, face: number, two: number };
+  /** lay the cube over the page (again, or none: close); drawn by the screen after the page, over R */
+  focus(id: string | null): void;
+  overlay(R: Rect, opt?: { touch?: number, row?: number, num?: (id: string, x: number, y: number, w: number, h: number, o: any) => void }): boolean;
   /** each view's name, as its button says it */
   NAMES: Record<string, string>;
   /** the views a cube can show (TORUS only with an axis wrapped) */

@@ -37,9 +37,10 @@ says what is under the pointer in the field's units, never cut short, the edited
 and REC (armed, or Cmd held, a drag of the point is recorded as a looping path); NEW, a path's name and clock, MAKE, DUP
 and DEL are `K.paths` alone. A drag of empty WIRE turns it, coasting briefly to a stop when let go (still under
 `K.still`); the point and a path's places each drag by their own handle; a press held still on a place plays it. The
-song's paths are `K.paths`, ribbons to drag onto a cube; `K.cube.songAt` walks one by the song's time. It works from 60 px
-to the whole page; under 40 px it is a glyph (ARRANGE's rows), a click its `o.click`. A page that shows a cube bigger
-gives it the page: EXPAND lays it over SOUND, CUBE shows four views at once. No page keeps a cube picture of its own.
+song's paths are `K.paths`, ribbons to drag onto a cube; `K.cube.songAt` walks one by the song's time. It works at any
+size by the ladder (rule 13, "Pixel rules"); under 40 px it is a glyph (ARRANGE's rows), a click its `o.click`. Any cube
+40 px or larger is shown bigger by its corner's EXPAND, which lays it over the page (`K.cube.overlay`); CUBE shows four
+views at once. No page keeps a cube picture of its own.
 
 `K.control(id, x, y, w, h, cmd, args)` picks the element from the command itself (`C.describe`): an action is a
 button, a switch a lit button, up to three choices are segments and more a pick, a counted number a field, any other
@@ -197,7 +198,8 @@ morph, automation, a chord progression, a scene order, a tune. A path is a named
 PATHS library; it belongs to no one cube and is laid on a cube by dragging it there. It is drawn (click places),
 played (hold and move: the gesture is recorded and loops) or made (WANDER, a recipe, another path mirrored).
 
-**Sizes.** Under 40 px a glyph. To 110 px SLICES. Above, WIRE. Given the page, four views at once. One view
+**Sizes.** By the ladder (below, "Pixel rules"): a glyph, the point on one face, two pads, the full view. Given the
+page, four views at once. One view
 strip and one set of path tools a page, not one a cube (`K.cubeBar`): it speaks for the cube under the pointer, says
 each axis in the field's own units (BPM, metres, 0 to 15), never cut short (what fits least is dropped), names the
 path being edited, and holds WANDER, RETRACE, REC, KEEP and the view (REC on a cube with no point is the page's take:
@@ -213,8 +215,32 @@ the cube's first axis, a path edited or not. Hover shows what is there; hold pla
 
 **Colour.** A cube takes its owner's colour (rule 4): an operator's, the track's (PLACE, the filter, the chip, the
 rhythm, the singer), none on a page about the song (grey). Its paths are that colour lighter, the selected path full.
-The point is white in the cube's colour; the live point, where the engine is now, and the chosen place are amber. No
-other colour on a cube.
+The point is white in the cube's colour; the live point, where the engine is now, is white ringed amber, and the chosen
+place is amber. No other colour on a cube.
+
+**Pixel rules.** A cube is drawn on few pixels, so each thing has one size, in logical px (`K.cube.PIX`), and no
+alpha: near edges (those in front of the middle) 2 px in the cube's light colour, far edges 1 px; no dotted lattice, but
+the 8 corners as 3 px squares and at most 9 strong ticks an axis, 2 px wide and 7 long. The point is a solid white disc
+7 px across, outlined 1 px dark, ringed 2 px in its colour, outlined again: 15 px (13 on a space under 60 px); its drop
+line and floor shadow 1 px solid. The path edited is 2 px, the others 1 px; a place is a 7 px square outlined 1 px dark;
+the leg under the pointer is drawn white. Behind every cube one flat dark panel colour (`well`) and a 1 px frame. What
+is read (a wave, a response) is drawn 2 px in the cube's colour. Text is the small pixel font only, on a dark backing;
+an axis's name is whole or not drawn, outside the pad (in a band over it and under it). Every handle is grabbed at
+least 13 px square (26 px on LO-RES, `LO.MIN`) and 4 px past what is drawn; a drag of empty WIRE turns it only after
+4 px. The **ladder**, by the picture's size (the shorter side, or a wide box's mean side, at most half again the
+shorter): under 40 px a glyph; to 70 px the point on one face (X across, Y up), no lattice, no names; to 110 px SLICES as
+two pads (X-Y and Z-Y; FRAMES, RIBBON and TORUS stay, unnamed); above, the view in full. Nothing jitters: a still cube
+draws the same pixels frame after frame. `K.cube.state(id).m` says what was drawn, for the tests.
+
+**EXPAND.** Every cube 40 px or larger has a 13 px EXPAND square at its top right (the CUBE page excepted: it is the
+cube large already). It, or Enter on the cube last touched (`cube.focus`), lays that cube over the page: a large WIRE
+with SLICES beside it and the RIBBON of its paths under them; down the right a field per axis in the field's own units
+(the chosen point's, of several), bound to the same command, so a typed value is one undo step and a right-click still
+modulates; what is read there drawn large; the page's own rows (`o.extra`) in one column; the song's PATHS. A drag with
+Shift moves a tenth of the speed; arrow keys step the value (Shift with up and down: the third axis). The same square,
+Escape or a click outside closes it, and the page behind is as it was (its view and turn kept apart). On LO-RES EXPAND
+is a finger's button among the cube's own (REC, WANDER: a square on the cube would cover it) and makes the cube fill the
+screen, SLICES with finger-sized fields; the square at its corner then goes back.
 
 **One main cube a page.** Other cubes on the page are small and open onto it.
 

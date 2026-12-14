@@ -45,6 +45,45 @@ module.exports = (H, assert) => {
     });
   };
 
+  // (docs/HIG.md 13, "Pixel rules") what a cube's frame drew, read back (K.cube.state(id).m): the point, the lines, the
+  // grabs and the size ladder; a handle grabbed from 4 px past what is drawn; WIRE turns only after 4 px; a still cube
+  // draws the same pixels frame after frame
+  T['cube kit: the pixel rules: the point 15 px, near edges 2 and far 1, the edited path 2 and the others 1, grabs at least 13 px, the size ladder; still, the same pixels each frame'] = async () => {
+    setup(); const was = K.still; K.still = true; const P = K.cube.PIX;
+    try { await withCube(async () => {
+      C.exec('path.add', {}); C.exec('path.add', {}); C.exec('op.value', { k: 0, key: 'drive', value: 1 }); make = () => pathed();
+      U.cubeView = { kt: { v: 'wire' } }; H.frames(2);
+      const m = K.cube.state('kt').m;
+      assert.strictEqual(m.step, 'full', 'full at 420 by 300');
+      assert(P.core >= 7 && m.point >= P.core + 8, 'the point a 7 px disc, outlined, ringed and outlined again: ' + m.point);
+      assert.deepStrictEqual([m.near, m.far], [2, 1], 'near edges 2 px, far 1');
+      assert.deepStrictEqual([m.pathSel, m.path], [2, 1], 'the edited path 2 px, another 1');
+      assert(m.place >= 7, 'a place a 7 px square: ' + m.place); assert.strictEqual(m.read, 2, 'what is read 2 px');
+      assert.strictEqual(m.lattice, 0, 'no dotted lattice'); assert.strictEqual(m.corners, 8, 'the eight corners'); assert(m.ticks > 0 && m.ticks <= 3 * P.ticks, 'a few strong ticks: ' + m.ticks);
+      assert(m.grab >= 13 && P.grab >= 13, 'every handle grabbed at least 13 px: ' + m.grab);
+      // near misses grab: 4 px past the point's drawn edge
+      const pt = H.hit('kt.wire.pt'), [px, py] = H.center(pt), r = Math.floor(m.point / 2);
+      for (const [dx, dy] of [[r + 3, 0], [-(r + 3), 0], [0, r + 3], [0, -(r + 3)]]) assert.strictEqual((K.find(px + dx, py + dy) || {}).id, 'kt.wire.pt', 'grabbed ' + (r + 3) + ' px out');
+      // a drag of empty WIRE under 4 px does not turn it
+      const wr = H.hit('kt.wire'), free = (() => { for (let fy = 0.1; fy < 0.95; fy += 0.05) for (let fx = 0.05; fx < 0.5; fx += 0.05) { const x = wr.x + wr.w * fx, y = wr.y + wr.h * fy; if ((K.find(x, y) || {}).id === 'kt.wire' && (K.find(x + 3, y) || {}).id === 'kt.wire') return [x, y]; } return null; })();
+      assert(free, 'empty WIRE'); const v0 = JSON.stringify(U.cubeView.kt); H.drag(free[0], free[1], free[0] + 3, free[1], 3); assert.strictEqual(JSON.stringify(U.cubeView.kt), v0, 'a 3 px drag does not turn it');
+      // still: the same pixels, frame after frame
+      const bx = K.cube.state('kt').box, inBox = (/** @type {any[]} */ a) => a[0] >= bx.x && a[1] >= bx.y && a[0] < bx.x + bx.w && a[1] < bx.y + bx.h; // (the cube's own pixels: the page's meters move)
+      const rec = () => { const out = [], f0 = G.fill, l0 = G.line, d0 = G.disc; G.fill = (...a) => { if (inBox(a)) out.push(['f', ...a]); return f0(...a); }; G.line = (...a) => { if (inBox(a)) out.push(['l', ...a]); return l0(...a); }; G.disc = (...a) => { if (inBox(a)) out.push(['d', ...a]); return d0(...a); };
+        try { H.frames(1); } finally { G.fill = f0; G.line = l0; G.disc = d0; } return JSON.stringify(out); };
+      H.move(-50, -50); H.frames(2); const r1 = rec(); assert(r1.length > 100, 'its pixels recorded'); assert.strictEqual(rec(), r1, 'a still cube draws the same pixels each frame');
+      // the ladder, by size: a glyph, the point on one face, two pads, the full view; EXPAND from 40 px
+      make = () => desc(); U.cubeView = {};
+      for (const [s, step, pads] of [[30, 'glyph', []], [60, 'face', ['kt.xy']], [90, 'two', ['kt.xy', 'kt.zy']], [160, 'full', null]]) {
+        box = { w: s, h: s }; H.frames(1); assert.strictEqual(K.cube.state('kt').step, step, step + ' at ' + s + ' px');
+        if (pads) assert.deepStrictEqual(['kt.xy', 'kt.zy', 'kt.xz'].filter(id => H.hit(id)), pads, 'the pads at ' + s);
+        assert.strictEqual(!!H.hit('kt.expand'), s >= K.cube.LADDER.glyph, 'EXPAND from 40 px, at ' + s);
+        if (step === 'face') assert.strictEqual(K.cube.state('kt').m.ticks, 0, 'the face: no lattice');
+        if (s >= 60) lints('the ladder at ' + s);
+      }
+    }); } finally { K.still = was; }
+  };
+
   T['cube kit: a drag moves the point through its command, one undo step; the keys move it, Shift along Z; WIRE turns by a drag'] = async () => {
     setup();
     await withCube(async () => {
@@ -141,17 +180,18 @@ module.exports = (H, assert) => {
     K.still = was;
   };
 
-  T['cube kit: on SOUND an oscillator card shows its cube; EXPAND gives it the width, WIRE; the lints hold'] = async () => {
+  T['cube kit: on SOUND an oscillator card shows its cube; its EXPAND lays it over the page, WIRE; the lints hold'] = async () => {
     setup(); H.page('sound'); H.frames(2);
     assert(H.hit('op0.cube.wire') && !H.hit('op0.cube.view'), 'the cube on the card, no strip of its own: ' + K.hits.filter(h => /^op0\./.test(h.id)).map(h => h.id + ' ' + h.w).join(', ')); lints('SOUND with a cube oscillator');
     assert(!H.hit('op0.pos') && !H.hit('op0.posY'), 'the point is SHAPE and WIDTH: no bars for them');
-    assert(H.hit('snd.k.view') && H.hit('snd.k.wander') && H.hit('snd.k.expand') && !K.hits.some(h => /^op[1-3]\.cube\.(view|wander|expand)$/.test(h.id)), 'one strip on the page (docs/HIG.md 13)');
-    H.clickId('snd.k.expand'); H.frames(1);
-    assert.strictEqual(V.cubeWideOp(V.patch()), 0, 'expanded'); assert.strictEqual(K.cube.state('op0.cube').view, 'wire', 'WIRE when wide');
-    const wr = H.hit('op0.cube.wire'); assert(wr && wr.w > 400, 'the width of the page');
+    assert(H.hit('snd.k.view') && H.hit('snd.k.wander') && !K.hits.some(h => /^op[1-3]\.cube\.(view|wander)$/.test(h.id)), 'one strip on the page (docs/HIG.md 13)');
+    { const c = K.cube.state('op0.cube').box, e = H.hit('op0.cube.expand'); assert(e && e.x + e.w <= c.x + c.w && e.x + e.w >= c.x + c.w - 4 && e.y <= c.y + 4, 'EXPAND at the cube\'s top right corner'); }
+    H.clickId('op0.cube.expand'); H.frames(1);
+    assert.strictEqual(U.cubeFocus, 'op0.cube', 'laid over the page'); assert.strictEqual(K.cube.state('op0.cube').view, 'wire', 'WIRE, large');
+    const wr = H.hit('op0.cube.wire'); assert(wr && wr.w > 400, 'most of the page: ' + (wr && wr.w));
     lints('SOUND with the cube expanded');
     C.exec('path.add', {}); C.exec('op.value', { k: 0, key: 'drive', value: 1 }); H.frames(1); lints('SOUND, the cube on a path');
-    H.clickId('op0.narrow'); assert.strictEqual(V.cubeWideOp(V.patch()), -1, 'narrow again');
+    H.clickId('op0.cube.expand'); H.frames(1); assert.strictEqual(U.cubeFocus, null, 'the same control closes it'); assert(H.hit('op1.cube.wire'), 'the cards again');
   };
 
   // (docs/HIG.md 13) the filter's cube on SOUND: CUT, RES and ENV one place, the voice's face (ui/spl/faces/voice.spl)
@@ -211,7 +251,7 @@ module.exports = (H, assert) => {
       let n0 = steps(); const t1 = H.hit('v.cube.rt1'); assert(t1, 'place 2\'s time a handle'); H.drag(t1.x + 4, t1.y + 4, t1.x + 34, t1.y + 4); H.frames(1);
       assert(V.patch().menv.a > 100, 'its time is A: ' + V.patch().menv.a); assert.strictEqual(steps(), n0 + 1, 'one undo step'); V.undo();
       const t3 = H.hit('v.cube.rt3'); n0 = steps(); H.drag(t3.x + 4, t3.y + 4, t3.x - 10, t3.y + 4); H.frames(1); assert(V.patch().menv.r < 400, 'the last is R: ' + V.patch().menv.r); V.undo();
-      H.frames(3); assert(H.hit('snd.k.rec') && H.hit('snd.k.wander') && H.hit('snd.k.retrace') && H.hit('snd.k.expand'), 'REC, RETRACE, WANDER, EXPAND on the strip for the filter');
+      H.frames(3); assert(H.hit('snd.k.rec') && H.hit('snd.k.wander') && H.hit('snd.k.retrace') && H.hit('v.cube.expand'), 'REC, RETRACE, WANDER on the strip for the filter, EXPAND at its corner');
       // REC armed, a drag of the filter's point is a path the filter walks: PATH n to CUTOFF, RESONANCE and ENV at 100,
       // CUT, RES and ENV where the gesture was lowest, the path the motion above them; one undo step
       C.exec('cube.view', { id: 'v.cube', v: 'slices' }); H.frames(1); H.clickId('snd.k.rec'); assert(U.cubeRec['snd.k'], 'armed');
@@ -228,8 +268,9 @@ module.exports = (H, assert) => {
       // WANDER: a loop round the point, the same way
       C.exec('filter.wander', { seed: 7 }); const m2 = window.S88App.filterPath(); assert(m2 >= 0 && V.patch().paths[m2].loop === 0, 'WANDER loops on the filter');
       V.undo();
-      // EXPAND (the strip's): the filter's cube over the page, the song's PATHS beside it; a path dropped on it, the filter walks it
-      C.exec('filter.wide'); C.exec('cube.view', { id: 'v.cube', v: 'wire' }); H.frames(2); assert(H.hit('v.narrow') && H.hit('v.paths.new') && !H.hit('op0.cube.wire'), 'the filter the width of SOUND');
+      // EXPAND (its corner's): the filter's cube over the page, the song's PATHS beside it; a path dropped on it, the filter walks it
+      H.clickId('v.cube.expand'); H.frames(2); { const o0 = H.hit('op0.cube.wire'), cov = o0 && K.find(o0.x + o0.w / 2, o0.y + o0.h / 2);
+        assert(H.hit('v.cube.expand') && H.hit('v.cube.fx.paths.new') && H.hit('v.f.filter') && cov && !/^op0\./.test(cov.id), 'the filter over SOUND, the page under it out of reach: ' + (cov && cov.id)); }
       lints('SOUND, the filter\'s cube expanded');
       // expanded, WIRE edits the envelope beside the point: four places, each a handle, the point its own
       const ps = [0, 1, 2, 3].map(i => H.hit('v.cube.wire.p' + i)); assert(ps.every(Boolean) && H.hit('v.cube.wire.pt'), 'four places and the point, each a handle: ' + ps.map(Boolean));
@@ -245,12 +286,12 @@ module.exports = (H, assert) => {
       H.frames(1); n0 = steps(); const a2 = mid(H.hit('v.cube.wire.p2')), b0 = mid(H.hit('v.cube.wire.p0'));
       H.drag(a2[0], a2[1], a2[0] + (b0[0] - a2[0]) * 0.5, a2[1] + (b0[1] - a2[1]) * 0.5); H.frames(1);
       assert(V.patch().menv.s < 50 && V.patch().fenv === 40, 'the sustain is S: ' + V.patch().menv.s); assert.strictEqual(steps(), n0 + 1, 'one undo step'); V.undo(); H.frames(1);
-      C.exec('paths.new', {}); H.frames(2); const chip = H.hit('v.paths.p0'), big = H.hit('v.cube.wire'); assert(chip && big, 'a path to drag, the cube to drop it on');
+      C.exec('paths.new', {}); H.frames(2); const chip = H.hit('v.cube.fx.paths.p0'), big = H.hit('v.cube.wire'); assert(chip && big, 'a path to drag, the cube to drop it on');
       const spot = (() => { for (let fy = 0.2; fy < 0.95; fy += 0.1) for (let fx = 0.2; fx < 0.95; fx += 0.1) { const t = K.find(big.x + big.w * fx, big.y + big.h * fy); if (t && t.id === 'v.cube.wire') return [big.x + big.w * fx, big.y + big.h * fy]; } return null; })();
       assert(spot, 'empty space on the cube'); n0 = steps(); H.drag(chip.x + 8, chip.y + 8, spot[0], spot[1]); H.frames(1);
       assert(window.S88App.filterPath() >= 0 && V.patch().paths[window.S88App.filterPath()].lib === M.song.paths[0].name, 'dropped: the filter walks it'); assert.strictEqual(steps(), n0 + 1, 'one undo step');
       lints('SOUND, the filter expanded, walking a path');
-      H.clickId('v.narrow'); H.frames(1); assert(!window.S88App.filterWide() && H.hit('op0.cube.wire'), 'NARROW: the cards again');
+      H.key('Escape'); H.frames(1); assert(!U.cubeFocus && H.hit('op0.cube.wire') && K.find(H.hit('op0.cube.wire').x + 20, H.hit('op0.cube.wire').y + 20).id !== 'v.cube.fx.away', 'Escape: the cards again');
     } finally { V.setSong(start); U.cubeView = {}; U.cubeRec = {}; H.frames(1); }
   };
 

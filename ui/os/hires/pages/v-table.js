@@ -162,7 +162,7 @@ function cubeDesc(set, d, op, plays) {
 const VIEW_IDS = ['tb.k.wire', 'tb.k.frames', 'tb.k.slices', 'tb.k.ribbon'];
 /** @param {TableSetView} set @param {number[]} d @param {Operator} op @param {boolean} plays @param {number} x @param {number} y @param {number} w @param {number} h */
 function allViews(set, d, op, plays, x, y, w, h) {
-  const desc = cubeDesc(set, d, op, plays), one = (/** @type {CubeViewName} */ v) => Object.assign(desc(v), { views: [v], bar: false, recKey: 'tb.k' });
+  const desc = cubeDesc(set, d, op, plays), one = (/** @type {CubeViewName} */ v) => Object.assign(desc(v), { views: [v], bar: false, recKey: 'tb.k', expand: false }); // (no EXPAND: the page is the cube large)
   K.cubeBar('tb.k', x, y, w, Object.assign(desc('wire'), { of: VIEW_IDS, viewButton: false })); y += 18; h -= 18;
   const g = 6, th = Math.round((h - g) * 0.6), bh = h - g - th, ww = Math.round((w - g) * 0.56), sw = Math.round((w - g) * 0.5);
   K.cube('tb.k.wire', x, y, ww, th, one('wire'));

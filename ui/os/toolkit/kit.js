@@ -279,9 +279,15 @@ const destTip = o => { const t = o.tip || o.label || ''; if (!o.dest || !K.destH
 // on one layer overlap, and no string runs across the edge of a control of its layer (a label inside its control, or
 // wholly beside it, is fine). A layer: the screen's, or an overlay's (a menu, the number pad, a card), which is drawn
 // over the screen and is not held against what it covers. Its record is the strings G.text drew while G.texts was an
-// array, each cut by the clip it was drawn in. Returns "where: what" lines.
+// array, each cut by the clip it was drawn in. Returns "where: what" lines. As the overlap lint: a modal region (a cube
+// laid over the page, a popover's click-away) hides the strings and the controls drawn under it before
 K.textCheck = (texts, hits) => {
   const out = [], E = 1;
+  let m = -1; (hits || []).forEach((h, i) => { if (h.modal && !h.layer) m = i; });
+  const md = m >= 0 ? /** @type {Region[]} */ (hits)[m] : null, under = /** @type {(r: Rect, i: number) => boolean | null} */ (r, i) => md && i < m && r.x >= md.x && r.y >= md.y && r.x + r.w <= md.x + md.w && r.y + r.h <= md.y + md.h;
+  // (a string's at: how many regions there were when it was drawn)
+  texts = texts.filter(t => (t.layer || 0) || !under(t, t.at == null ? Infinity : t.at - 1));
+  hits = (hits || []).filter((h, i) => h.layer || !under(h, i));
   /** @param {TextRecord} t @returns {{ x: number, y: number, w: number, h: number, s: string, layer: number } | null} */
   const cut = t => { const c = t.clip, layer = t.layer || 0; if (!c) return { x: t.x, y: t.y, w: t.w, h: t.h, s: t.s, layer }; const x0 = Math.max(t.x, c.x), y0 = Math.max(t.y, c.y), x1 = Math.min(t.x + t.w, c.x + c.w), y1 = Math.min(t.y + t.h, c.y + c.h); return x1 - x0 > E && y1 - y0 > E ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0, s: t.s, layer } : null; };
   const ts = /** @type {{ x: number, y: number, w: number, h: number, s: string, layer: number }[]} */ (texts.map(cut).filter(Boolean));
@@ -1296,6 +1302,7 @@ K.key = e => {
     dialogEdit(/** @type {InputDialog} */ (d));
   }
   const ed = K.edit;
+  if (!ed && !K.menu && !K.dialog && K.cubeKey && K.cubeKey(e)) return true; // (Escape: the cube laid over the page closes, cube.js)
   if (!ed) { const f = K.focus && !K.menu && !K.dialog ? K.keyFor[K.focus] : null; return !!(f && f.hits === K.hits && f.fn(e)); } // (a control that takes keys, pressed last and drawn this frame: K.cube's arrows)
   if (ed.o && ed.o.onKey && ed.o.onKey(e, ed)) return true; // (a field that takes some keys first: the words typed above the notes)
   return K.editKey(ed, e);

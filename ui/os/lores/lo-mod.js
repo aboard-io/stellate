@@ -101,7 +101,7 @@ LO.SHEETS.pathMake = sh => ({ title: 'A NEW PATH FROM ' + ((window.S88App.pathLi
   .map(([how, ex]) => { const args = Object.assign({ i: sh.i, how }, ex); return { label: C.labelOf('paths.derive', args), cmd: 'paths.derive', args }; }) });
 
 LO.add({ key: 'mod', name: 'MOD', icon: 'pMod', tab: 'more', hi: 'mod', tip: 'LFOs, the mod envelope, routes and the song\'s paths',
-  views: [{ key: 'lfo', name: 'LFO', covers: ['lo.lfo', 'lfo.*'] },
+  views: [{ key: 'lfo', name: 'LFO', covers: ['lo.lfo', 'lfo.*', 'cube.focus'] },
     { key: 'routes', name: 'ROUTES', covers: ['mod.*', 'lane.automate', 'lo.sheet'] },
     { key: 'env', name: 'ENVELOPE', covers: ['env.*'] },
     { key: 'paths', name: 'PATHS', covers: ['paths.new', 'paths.name', 'paths.colour', 'paths.copy', 'paths.delete', 'paths.clock', 'paths.free', 'paths.derive', 'paths.lay', 'paths.keep', 'paths.pick', 'lo.sheet'] }],

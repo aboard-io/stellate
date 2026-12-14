@@ -125,10 +125,6 @@ C.defs('path', [
         if (!r.ok) { Host.say(r.error || 'The script stopped'); return null; }
         if (C.can('cube.try', { name: g.name })) C.exec('cube.try', { name: g.name }); return null; }); } },
   { id: 'menu.cubeMake', args: { open: 'fn?' }, label: 'GENERATE', icon: 'plus', tip: 'A new set: made by a script of the cube library, or resampled from the sound', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
-  { id: 'cube.wide', args: { k: 'int' }, label: (c, a) => A.cubeWideOp(patchOf(c)) === (a.k | 0) ? 'NARROW' : 'EXPAND', short: (c, a) => A.cubeWideOp(patchOf(c)) === (a.k | 0) ? 'NARROW' : 'EXPAND', icon: 'cube16', noIcon: 'a word',
-    when: (c, a) => !!cubeOp(c, a) && !c.drum, on: (c, a) => A.cubeWideOp(patchOf(c)) === (a.k | 0), gen: (c, r) => ({ k: rnd(r, 4) }),
-    tip: (c, a) => A.cubeWideOp(patchOf(c)) === (a.k | 0) ? 'Back to four operators side by side' : 'Show this cube across the whole of SOUND, every view a click away',
-    run: (c, a) => { const U = window.S88State.U, on = A.cubeWideOp(patchOf(c)) === (a.k | 0); U.cubeWide = on ? -1 : a.k | 0; U.cubeWideT = U.track; U.op = a.k | 0; if (U.page !== 'sound') Host.go('sound'); } },
 ]);
 const A = window.S88App;
 const D = window.S88D;
@@ -152,8 +148,6 @@ A.cubeGallery = () => {
     { head: 'THE HARMONY CUBE', items: [{ name: 'HARMONY', cmd: 'cube.try', args: { name: 'HARMONY' } }] }];
 };
 const OPN = (/** @type {unknown} */ k) => 'ABCD'[(+(k || 0)) & 3];
-/** the operator shown the whole width (cube.wide), on this track, while it is still a cube; else -1 */
-A.cubeWideOp = (/** @type {Partial<Patch>} */ pt) => { const U = window.S88State.U, k = U.cubeWide; return k != null && k >= 0 && U.cubeWideT === U.track && pt === A.patch() && pt.ops && pt.ops[k] && pt.ops[k].type === 'TABLE' ? k : -1; };
 // a path edited by K.cube: each change its command, a drag's many one undo step (the merge K.cube gives)
 /** @param {number} n @returns {CubePathEdit} */
 A.cubePathEdit = n => {
@@ -394,16 +388,10 @@ C.defs('path', [
     tip: 'The filter walks the path: PATH n to CUTOFF, RESONANCE and ENV on MOD, rising from where they are set',
     gen: (c, r) => libOf(c.s).length ? { i: rnd(r, libOf(c.s).length) } : null,
     run: (c, a) => { const lp = /** @type {LibPath} */ (libAt(c.s, a.i)), out = layFilter(c, lp, null); if (!out) return []; Host.say('The filter walks ' + lp.name); return out; } },
-  { id: 'filter.wide', args: {}, label: () => A.filterWide() ? 'NARROW' : 'EXPAND', short: () => A.filterWide() ? 'NARROW' : 'EXPAND', icon: 'cube16', noIcon: 'a word', when: c => filterOk(c), on: () => A.filterWide(),
-    whyNot: () => 'The filter is OFF: choose a FILTER first', gen: () => ({}),
-    tip: () => A.filterWide() ? 'Back to the operators and the voice' : 'Show the filter\'s cube across the whole of SOUND, its envelope and paths large',
-    run: () => { const U = window.S88State.U, on = A.filterWide(); U.cubeWide = on ? -1 : 4; U.cubeWideT = U.track; if (U.page !== 'sound') Host.go('sound'); } },
 ]);
 /** an operator's AUTOMORPH as places of a path (0..127 an axis, each leg's time), or null @param {CommandCtx} c @param {CommandArgs} a @returns {PathPlace[] | null} */
 const morphPath = (c, a) => { const op = cubeOp(c, a), TP = A.tableParts; if (!op || !TP || !TP.isAuto(op.morph)) return null;
   const set = TP.sets().find(q => q.name === op.table); if (!set) return null; const d = TP.dimsOf(set), p = TP.pathOf(op, d); if (!p || p.pts.length < 2) return null;
   return p.pts.map((q, i) => M.place({ x: d[0] > 1 ? Math.round(q[0] / (d[0] - 1) * 127) : 0, y: d[1] > 1 ? Math.round(q[1] / (d[1] - 1) * 127) : 0, z: d[2] > 1 ? Math.round(q[2] / (d[2] - 1) * 127) : 0, time: i ? Math.round(p.ms[i - 1]) : 0 })); };
-/** the filter's cube shown the whole width of SOUND, on this track (cube.wide's slot after the four operators) */
-A.filterWide = () => { const U = window.S88State.U; return U.cubeWide === 4 && U.cubeWideT === U.track; };
 window.S88App.pathParts = { PLACE, SYNCS, pathsOf, placesOf, toCopy, fromCopy, copiesOf, CLOCK, DERIVE, FKEY, fspan };
 })();

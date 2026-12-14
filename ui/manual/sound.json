@@ -123,11 +123,8 @@
     },
     {
       "name": "THE CUBE",
-      "where": "an OSC card, beside its envelope; EXPAND for the whole page",
-      "text": "Where the oscillator reads its set, in X, Y and Z: the point is SHAPE and WIDTH, so the card shows no bars for them. Drag the point; the arrow keys move it. One strip over the cards speaks for the cube under the pointer: its view, WANDER, RETRACE, REC, EXPAND. EXPAND opens it over the page: every view, its PATH, MIX or STEP, WRAP, ORIGIN and the song's PATHS.",
-      "cmds": [
-        "cube.wide"
-      ]
+      "where": "an OSC card, beside its envelope; its corner's EXPAND for the whole page",
+      "text": "Where the oscillator reads its set, in X, Y and Z: the point is SHAPE and WIDTH, so the card shows no bars for them. Drag the point; the arrow keys move it. One strip over the cards speaks for the cube under the pointer: its view, WANDER, RETRACE, REC. Its corner's EXPAND lays it over the page with its wave set, PATH, MIX or STEP, WRAP, ORIGIN and the song's PATHS."
     },
     {
       "name": "A RACK PLAYED LIVE",
@@ -319,13 +316,12 @@
     },
     {
       "name": "THE FILTER'S PATHS",
-      "where": "the filter's cube; EXPAND for the whole page",
-      "text": "The filter envelope is a path along CUT: rest, its height, its sustain, rest. Drag the height to set ENV, the sustain to set S, the ends to set CUT; the RIBBON drags A, D and R. REC, RETRACE and WANDER on the strip make a path the filter walks round: PATH to CUTOFF, RESONANCE and ENV on MOD. EXPAND shows it large beside the song's PATHS; drag one onto it.",
+      "where": "the filter's cube; its corner's EXPAND for the whole page",
+      "text": "The filter envelope is a path along CUT: rest, its height, its sustain, rest. Drag the height to set ENV, the sustain to set S, the ends to set CUT; the RIBBON drags A, D and R. REC, RETRACE and WANDER on the strip make a path the filter walks round: PATH to CUTOFF, RESONANCE and ENV on MOD. EXPAND lays it over the page beside the song's PATHS; drag one onto it.",
       "cmds": [
         "filter.record",
         "filter.wander",
-        "filter.lay",
-        "filter.wide"
+        "filter.lay"
       ]
     },
     {

@@ -555,7 +555,7 @@ function draw() {
     G.fill(PR.x, PR.y, PR.w, PR.h, 'face');
     G.clip(PR.x, PR.y, PR.w, PR.h);
     const h0 = K.hits.length;
-    try { page.draw(PR); } finally { K.panels.push({ stop: true, at: K.hits.length }); } // (the page's panels end here)
+    try { page.draw(PR); K.cube.overlay(PR); } finally { K.panels.push({ stop: true, at: K.hits.length }); } // (the page's panels end here; a cube laid over it, EXPAND, last)
     for (let i = h0; i < K.hits.length; ++i) { const h = K.hits[i]; if (h.layer || h.id === 'menu.bg') continue; if (h.x < PR.x - 1 || h.y < PR.y - 1 || h.x + h.w > PR.x + PR.w + 1 || h.y + h.h > PR.y + PR.h + 1) K.lint.set('bounds:' + h.id, { id: h.id, text: '(outside the page: ' + Math.round(h.x) + ',' + Math.round(h.y) + ' ' + Math.round(h.w) + 'x' + Math.round(h.h) + ')', need: Math.round(h.x + h.w), have: PR.x + PR.w }); }
     G.unclip();
   } catch (err) { typeof G.unclip === 'function' && G.g && G.g.restore && G.g.restore(); G.text(CR.x + 10, CR.y + 40, 'ERROR: ' + /** @type {Error} */ (err).message, 'rec'); V.errors.push(String(err && /** @type {Error} */ (err).stack || err)); if (typeof console !== 'undefined') console.error(err); }

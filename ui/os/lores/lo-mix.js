@@ -357,7 +357,7 @@ function master(r, p) {
 }
 
 LO.add({ key: 'mix', name: 'MIX', icon: 'pMix', tab: 'mix', hi: 'mix', covers: ['lo.track', 'track.mute', 'track.solo', 'track.select', 'lo.sheet'],
-  views: [{ key: 'strip', name: 'STRIP', covers: ['perform.gesture', 'track.eqOn', 'track.eqCut', 'track.role', 'track.width', 'track.out', 'track.phase', 'track.sendPre', 'place.value', 'place.orbit', 'place.path', 'cube.rec'] },
+  views: [{ key: 'strip', name: 'STRIP', covers: ['cube.focus', 'perform.gesture', 'track.eqOn', 'track.eqCut', 'track.role', 'track.width', 'track.out', 'track.phase', 'track.sendPre', 'place.value', 'place.orbit', 'place.path', 'cube.rec'] },
     { key: 'inserts', name: 'INSERTS', covers: ['mix.slot', 'insert.*', 'preset.load'] },
     { key: 'source', name: 'EFFECT SOURCE', linked:true, parent:'inserts', covers:['design.prog','design.textDraft','design.text','design.textRevert'] },
     { key: 'pads', name: 'PADS', covers: ['pad.level', 'pad.pan', 'pad.send', 'pad.sendPre', 'pad.eq', 'pad.eqOn', 'pad.select', 'pad.reset', 'pad.mute', 'pad.solo'] },

@@ -438,8 +438,8 @@ LO.look = f => { const h0 = K.hits.length, p0 = K.panels.length; try { f(); } fi
 // LO-RES is a cube, a point and a path. LO.cube(id, desc, o) is its one cube screen, as rows of a form: the kit's cube
 // (K.cube, bare: no small strip) at the left, SLICES unless the page says (each pad two axes under the finger, the third
 // the next pad's), and at its right the named places as big buttons (a tap goes there; a hold adds the place to the
-// path, o.mark), then REC (the next drag of the point is recorded: a path that loops), WANDER, and on the page that
-// shows the cube every way (o.views) its view. o.h: the cube's height; o.places: [{name, at, cmd?, args?, tip?}], each button its name (a tap runs cmd, if it has one, else goes to at)
+// path, o.mark), then REC (the next drag of the point is recorded: a path that loops), WANDER, EXPAND (the cube on the
+// whole screen, K.cube.overlay), and on the page that shows the cube every way (o.views) its view. o.h: the cube's height; o.places: [{name, at, cmd?, args?, tip?}], each button its name (a tap runs cmd, if it has one, else goes to at)
 // (else the cube's marks, else the corners of its X-Y face where the point stands, each what is read there); o.after:
 // rows under it (LO.pathRow: the sound's paths)
 /** a place on axis a (0..127) as the point's bound value there @param {any} b @param {number} at */
@@ -480,6 +480,7 @@ LO.cube = (id, desc, o = {}) => {
     const pls = o.places || (K.cube.viewOf(id, desc, 999, 999) === 'frames' ? [] : cubePlaces(desc)), tools = /** @type {ButtonOpts[]} */ ([]);
     if (desc.record && desc.point) tools.push({ cmd: 'cube.rec', args: { id: recKey }, label: 'REC', icon: 'rec', on: !!U.cubeRec[recKey], col: 'rec', tip: 'Then drag the point: the gesture is a path that loops' });
     if (desc.wander) tools.push({ cmd: desc.wander.cmd, args: desc.wander.args, label: 'WANDER', icon: 'random' });
+    if (desc.expand !== false && !o.views) tools.push({ cmd: 'cube.focus', args: { id }, label: 'EXPAND', icon: 'full', tip: 'The cube on the whole screen, its values a finger\'s size' }); // (HI-RES's corner square)
     const all = K.cube.viewsOf(desc), now = K.cube.viewOf(id, desc, 999, 999);
     if (o.views && all.length > 1) { const next = all[(all.indexOf(now) + 1) % all.length]; tools.push({ cmd: 'cube.view', args: { id, v: next }, label: K.cube.NAMES[now], icon: 'cube16', tip: 'Seen as ' + K.cube.NAMES[now] + '. Tap for ' + K.cube.NAMES[next] }); }
     const side = pls.length ? clamp(Math.round(w * 0.36), 84, 150) : tools.length ? 76 : 0, cw = side ? w - side - LO.GAP : w; // (no places: a narrow column of its tools)
@@ -488,8 +489,11 @@ LO.cube = (id, desc, o = {}) => {
     K.cube(id, x, y, cw, h, Object.assign({}, desc, { bare: true, recKey, touch: LO.MIN }, o.edit ? {} : { edit: null, pathEdit: null }));
     if (!side) return;
     if (!pls.length) { tools.forEach((t, i) => LO.btn(id + '.t' + i, x + cw + LO.GAP, y + i * (LO.ROW + LO.GAP), side, LO.ROW, t)); return; } // (from the top, one under another)
-    const sx = x + cw + LO.GAP, th = tools.length ? LO.ROW : 0, ph = h - (th ? th + LO.GAP : 0), pc = pls.length > 2 || side >= 120 ? 2 : 1;
-    const rows = Math.max(1, Math.min(Math.ceil(pls.length / pc), Math.floor((ph + LO.GAP) / (LO.MIN + LO.GAP)))), cellH = Math.floor((ph - (rows - 1) * LO.GAP) / rows), cs = K.cols(sx, side, Array(pc).fill('1fr'), LO.GAP);
+    // (the tools a row under the places; too low for both, a column of squares beside them)
+    const low = tools.length > 0 && h - LO.ROW - LO.GAP < LO.MIN, tc = low ? tools.length * (LO.MIN + LO.GAP) : 0;
+    if (low) tools.forEach((t, i) => LO.btn(id + '.t' + i, x + w - (tools.length - i) * (LO.MIN + LO.GAP) + LO.GAP, y, LO.MIN, h, Object.assign({}, t, { label: '' })));
+    const sx = x + cw + LO.GAP, th = tools.length && !low ? LO.ROW : 0, ph = h - (th ? th + LO.GAP : 0), pc = pls.length > 2 || side - tc >= 120 ? 2 : 1;
+    const rows = Math.max(1, Math.min(Math.ceil(pls.length / pc), Math.floor((ph + LO.GAP) / (LO.MIN + LO.GAP)))), cellH = Math.floor((ph - (rows - 1) * LO.GAP) / rows), cs = K.cols(sx, side - tc, Array(pc).fill('1fr'), LO.GAP);
     pls.slice(0, rows * pc).forEach((pl, i) => placeButton(id + '.at' + i, cs[i % pc][0], y + Math.floor(i / pc) * (cellH + LO.GAP), cs[i % pc][1], cellH, desc, pl, o.mark, col, !!o.places));
     if (th) { const ts = K.cols(sx, side, tools.map(() => '1fr'), LO.GAP); tools.forEach((t, i) => { const lbl = String(t.label || ''), tw = G.tw(lbl, 'small'), bw = ts[i][1]; // (its words and picture; else its words; else its picture alone, the tip saying)
       LO.btn(id + '.t' + i, ts[i][0], y + h - th, bw, th, Object.assign({}, t, tw + 19 <= bw ? {} : tw + 6 <= bw ? { icon: null } : t.icon ? { label: '' } : { label: G.fit(lbl, bw - 6, 'small') })); }); }

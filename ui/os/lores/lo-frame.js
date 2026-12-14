@@ -425,7 +425,7 @@ LO.frame = () => {
       G.fill(R.x, R.y, R.w, R.h, 'face');
       G.clip(R.x, R.y, R.w, R.h);
       const h0 = K.hits.length;
-      try { page.draw(R, page); } finally { G.unclip(); }
+      try { page.draw(R, page); K.cube.overlay(R, { touch: LO.MIN, row: LO.ROW, num: LO.num }); } finally { G.unclip(); } // (a cube laid over it, EXPAND: the screen)
       boundsLint(h0, R);
       if (!window.S88App.help.tut()?.steps.every(s=>s.touch)) tabBar();
       else G.fill(0,TABY,W,H-TABY,'g2');

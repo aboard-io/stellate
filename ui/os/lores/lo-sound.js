@@ -324,7 +324,7 @@ function voice(r, p) {
 
 LO.add({ key: 'sound', name: 'SOUND', icon: 'pSound', tab: 'more', hi: 'sound', tip: 'Operators, algorithm, filter',
   views: [{ key: 'main', name: 'SOUND', covers: ['sound.name', 'sound.init', 'sound.keep', 'track.mode', 'sound.pad', 'preset.load', 'sound.gm', 'lo.sheet', 'sound.add', 'sound.edit', 'sound.remove'] },
-    { key: 'op', name: 'OPERATOR', covers: ['op.*', 'env.value', 'lo.sheet', 'lo.card', 'mangle.*', 'aud.loop', 'aud.kind', 'cube.rec', 'cube.wander', 'cube.path', 'paths.record', 'path.addPlace', 'path.remove'] }, // (mangle.*: an operator's MANGLE tab)
+    { key: 'op', name: 'OPERATOR', covers: ['op.*', 'cube.focus', 'env.value', 'lo.sheet', 'lo.card', 'mangle.*', 'aud.loop', 'aud.kind', 'cube.rec', 'cube.wander', 'cube.path', 'paths.record', 'path.addPlace', 'path.remove'] }, // (mangle.*: an operator's MANGLE tab)
     { key: 'algo', name: 'ALGO', covers: ['sound.algo'] },
     { key: 'fm', name: 'FM', linked: true, parent: 'op', covers: ['fm.*', 'op.kind', 'aud.loop', 'aud.kind'] }, // (spec 70: an FM6 or FM4 operator's voice)
     { key: 'fmbank', name: 'BANK', linked: true, parent: 'fm', covers: ['fm.slot', 'fm.slotHear', 'fm.slotSend', 'fm.slotMove', 'fm.slotName', 'fm.slotStore', 'fm.bankSave', 'fm.import'] }, // (70.3: the bank page)

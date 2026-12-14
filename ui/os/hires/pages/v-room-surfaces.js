@@ -169,7 +169,7 @@ function cube(spec, x, y, w, h) {
     else { say(q.chip.n + ' TICKS', 'white'); say(q.chip.n >= need ? 'IT STEPS THROUGH THE CUBE' : 'CLICK IN THE CUBE FOR A TICK', q.chip.n >= need ? 'plus' : 'amber'); }
   }
   const qy = cy + 26, qh = ch - 26;
-  if (q.kind === 'wave' && q.op) V.opCube(q.op, 0, cx, qy, cw, qh, false, true);
+  if (q.kind === 'wave' && q.op) V.opCube(q.op, 0, cx, qy, cw, qh, true);
   else if (q.kind === 'harmony') V.harmonyCube('rm.harm', cx, qy, cw, qh, 0);
   else if (q.kind === 'rhythm') V.rhythmPanel(cx, qy, cw, qh);
   else if (q.kind === 'chip' && q.op) {

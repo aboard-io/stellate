@@ -138,9 +138,9 @@ interface S88ScreenApi {
   /** an LFO's cube (a CUBE LFO): its set and where it stands; hands: the point dragged (MOD) */
   lfoCube(L: Lfo, k: number, hands?: boolean): CubeDesc;
   /** an oscillator's cube (K.cube) of the selected track's sound, operator k; wide: EXPAND's */
-  opCube(op: Operator, k: number, x: number, y: number, w: number, h: number, wide?: boolean, tabbed?: boolean, bar?: boolean): void;
+  opCube(op: Operator, k: number, x: number, y: number, w: number, h: number, tabbed?: boolean, bar?: boolean): void;
   /** an oscillator's cube, described (v-sound.js): LO-RES SOUND draws the same */
-  opCubeDesc(op: Operator, k: number, wide?: boolean, tabbed?: boolean): CubeDesc;
+  opCubeDesc(op: Operator, k: number, tabbed?: boolean): CubeDesc;
   /** PLACE's stage, described (v-place.js): LO-RES PLACE draws the same */
   placeCube(): CubeDesc;
   /** (v-chords.js) the harmony cube of progression p: the 24 triads, the sequence a path, HOME a mark, the moves as arrows */

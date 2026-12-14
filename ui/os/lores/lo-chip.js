@@ -71,7 +71,7 @@ function voices(r, p) {
 }
 
 LO.add({ key: 'chip', name: 'CHIP', icon: 'driver', tab: 'more', hi: 'chip', tip: 'Chip voices and macros, a tick at a time',
-  views: [{ key: 'macros', name: 'MACROS', covers: ['chip.add', 'chip.start', 'chip.mac', 'chip.bar', 'chip.tick', 'chip.point', 'chip.mode', 'chip.clear', 'sound.audition', 'lo.sheet', 'chip.place', 'chip.record', 'chip.wander', 'cube.rec'] },
+  views: [{ key: 'macros', name: 'MACROS', covers: ['cube.focus', 'chip.add', 'chip.start', 'chip.mac', 'chip.bar', 'chip.tick', 'chip.point', 'chip.mode', 'chip.clear', 'sound.audition', 'lo.sheet', 'chip.place', 'chip.record', 'chip.wander', 'cube.rec'] },
     { key: 'voices', name: 'VOICES', covers: ['chip.op', 'chip.voice', 'chip.value', 'chip.ratio', 'chip.wave', 'chip.wram', 'chip.remove', 'chip.bus'] }],
   draw(r, p) { if (LO.viewOf('chip') === 'voices') voices(r, p); else macros(r, p); } });
 LO.FEATURES.chip = { 'the tick playing': 'chip' };

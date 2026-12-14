@@ -34,6 +34,14 @@
       "cmds": ["paths.record", "cube.rec"]
     },
     {
+      "name": "LARGER",
+      "where": "the square at the top right of a cube; on LO-RES, EXPAND beside it",
+      "text": "EXPAND, or Enter on a cube you last touched, lays the cube over the page large: WIRE to turn, SLICES beside it to place the point, the RIBBON of its paths under them. Down the right a field for each direction to type a value, what is read there, the page's own settings and the song's PATHS. Hold Shift to drag at a tenth of the speed. The same square, Escape or a click outside closes it.",
+      "cmds": [
+        "cube.focus"
+      ]
+    },
+    {
       "name": "ON LO-RES",
       "where": "SOUND, CUBE, NOTES, MOD, CHIP on the small screen",
       "text": "On LO-RES every cube is one screen: its slices under your finger, its named places as big buttons beside it (tap one to go there, hold it to add it to the path), REC and WANDER under them, and the sound's paths in a row below: tap one to walk it, tap it again to stop. MOD's PATHS view keeps the song's paths."
