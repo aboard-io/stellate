@@ -159,53 +159,6 @@ PORTS.push(prog('FILTER', 'The FILTER in microcode: a resonant state-variable lo
     A.op('BSVF', 0, 0, sl, ph + 16 * res + 2048); A.op('BSVF', 1, 1, sr, ph + 16 * res + 2048); A.free(ph, res);
   }));
 
-// COMPRESSOR: feed-forward and linked; the detector half a peak and half a 5 ms mean square, in dB; a 6 dB soft knee;
-// the reduction smoothed by ATTACK down and RELEASE back; the makeup what it would take off -18 dBFS
-PORTS.push(prog('COMPRESSOR', 'The COMPRESSOR in microcode: a peak and mean-square detector in dB, a soft knee, auto makeup. P1 THRESHOLD, P2 RATIO, P3 ATTACK, P4 RELEASE.',
-  ['THRESHOLD', 'RATIO', 'ATTACK', 'RELEASE'], [60, 46, 50, 50], A => {
-    const pk = A.run(3), ms = A.run(3), gr = A.run(3), thr = A.k(), sl = A.k(), mk = A.k(), t = A.k(), ta = A.k(), tr = A.k();
-    A.op('KMULI', thr, P1, 0, 60); A.op('KADDI', thr, thr, 0, -60);
-    A.kexp(sl, P2, 20); A.op('KDIV', sl, A.kc(1), sl); A.op('KADDI', sl, sl, 0, -1); // (1 / ratio - 1)
-    A.kexp(ta, P3, 1000); A.op('KMULI', ta, ta, 0, 0.1); A.kexp(tr, P4, 100); A.op('KMULI', tr, tr, 0, 10);
-    A.op('KMOV', gr + 2, A.coefMs(ta)); A.op('KMOV', gr + 1, A.coefMs(tr)); // (the reduction falls over ATTACK, comes back over RELEASE)
-    const rel = A.coefMs(tr); A.op('KMULI', pk + 2, rel, 0, -1); A.op('KADDI', pk + 2, pk + 2, 0, 1);
-    const five = A.kc(5); const mc = A.coefMs(five); A.op('KMOV', ms + 1, mc); A.op('KMOV', ms + 2, mc);
-    // the makeup: the gain at -18 dB, turned round
-    const o = A.k(), y = A.k(), z = A.kc(0);
-    A.op('KSUB', o, A.kc(-18), thr); A.op('KADDI', y, o, 0, 3); A.op('KMAX', y, y, z); A.op('KMIN', y, y, A.kc(6)); A.op('KMUL', y, y, y); A.op('KMULI', y, y, 0, 1 / 12);
-    A.op('KADDI', t, o, 0, -3); A.op('KMAX', t, t, z); A.op('KADD', y, y, t); A.op('KMUL', mk, y, sl); A.op('KMULI', mk, mk, 0, -1);
-    // the detector
-    const x = A.b(), m = A.b();
-    A.op('BABS', x, 0); A.op('BABS', m, 1); A.op('BMAX', x, x, m); A.op('BENV', x, x, pk, 1); A.op('BADDI', x, x, 0, 1e-9); A.op('BMUL', x, x, x);
-    A.op('BMUL', m, 0, 0); const r2 = A.b(); A.op('BMUL', r2, 1, 1); A.op('BADD', m, m, r2); A.op('BMULI', m, m, 0, 0.5); A.op('BENV', m, m, ms, 0); A.op('BADDI', m, m, 0, 1e-12);
-    A.op('BMUL', x, x, m); A.op('BFN', x, x, 0, 0); A.op('BMULI', x, x, 0, 5 / Math.log2(10)); // (5 log10(pk^2 ms))
-    // the gain computer: (1/r - 1) (y^2 / 12 + max(o - 3, 0)), y the level over the knee's start, 0 .. 6
-    const tb = A.bk(thr); A.op('BSUB', x, x, tb); A.op('BSET', tb, 0, 0, 0);
-    A.op('BADDI', m, x, 0, 3); A.op('BMAX', m, m, tb); A.op('BSET', r2, 0, 0, 6); A.op('BMIN', m, m, r2); A.op('BMUL', m, m, m); A.op('BMULI', m, m, 0, 1 / 12);
-    A.op('BADDI', x, x, 0, -3); A.op('BMAX', x, x, tb); A.op('BADD', x, x, m); A.op('BMULK', x, x, sl);
-    A.op('BENV', x, x, gr, 0); A.op('BADDK', x, x, mk); A.op('BMULI', x, x, 0, 1 / 20 * Math.log2(10)); A.op('BFN', x, x, 0, 1);
-    A.op('BMUL', 0, 0, x); A.op('BMUL', 1, 1, x); A.free(x, m, r2, tb);
-  }));
-
-// NOISE GATE: a peak follower in dB; open over THRESHOLD, held 15 ms after; opening over ATTACK, closing over RELEASE
-// down to RANGE
-PORTS.push(prog('NOISE GATE', 'The NOISE GATE in microcode: a peak follower in dB, open over THRESHOLD and held 15 ms, closing as far as RANGE. P1 THRESHOLD, P2 RANGE, P3 ATTACK, P4 RELEASE.',
-  ['THRESHOLD', 'RANGE', 'ATTACK', 'RELEASE'], [50, 100, 30, 45], A => {
-    const pk = A.run(3), hold = A.run(3), g = A.run(3, [1]), thr = A.k(), fl = A.k(), nfl = A.k(), ta = A.k(), tr = A.k(), t = A.k();
-    A.op('KMULI', thr, P1, 0, 80); A.op('KADDI', thr, thr, 0, -80);
-    A.op('KMULI', fl, P2, 0, -4); A.kexp(fl, fl, 10); A.op('KMULI', nfl, fl, 0, -1); A.op('KADDI', nfl, nfl, 0, 1); // (10^(-RANGE/20), RANGE 0..80 dB)
-    A.kexp(ta, P3, 1000); A.op('KMULI', ta, ta, 0, 0.05); A.kexp(tr, P4, 400); A.op('KMULI', tr, tr, 0, 5);
-    A.op('KMOV', g + 1, A.coefMs(ta)); A.op('KMOV', g + 2, A.coefMs(tr));
-    A.op('KMUL', t, A.kc(-1 / 0.010), ISR); A.op('KMULI', t, t, 0, Math.LOG2E); A.op('KFN', pk + 2, t, 0, 1); // (e^(-1 / 10 ms))
-    A.op('KMUL', t, A.kc(-1 / 0.015), ISR); A.op('KFN', hold + 2, t, 0, 1); // (a half in 15 ms)
-    const x = A.b(), y = A.b();
-    A.op('BABS', x, 0); A.op('BABS', y, 1); A.op('BMAX', x, x, y); A.op('BENV', x, x, pk, 1); A.op('BADDI', x, x, 0, 1e-9);
-    A.op('BFN', x, x, 0, 2); A.op('BMULI', x, x, 0, 20); A.op('BK', y, thr); A.op('BGT', x, x, y); A.op('BENV', x, x, hold, 1);
-    A.op('BSET', y, 0, 0, 0.5); A.op('BGT', x, x, y);
-    A.op('BMULK', x, x, nfl); A.op('BADDK', x, x, fl); A.op('BENV', x, x, g, 0);
-    A.op('BMUL', 0, 0, x); A.op('BMUL', 1, 1, x); A.free(x, y);
-  }));
-
 // WAH: a resonant band-pass (with a little of the low) swept 250 Hz .. 3 kHz by POSITION; ENV UP and ENV DOWN move it by
 // the track's level (4 ms up, 90 ms down, over 40 dB) as far as RANGE
 PORTS.push(prog('WAH', 'The WAH in microcode: a state-variable band-pass swept by POSITION, or by the track\'s level (ENV UP, ENV DOWN) as far as RANGE. P1 MODE, P2 POSITION, P3 RANGE, P4 Q.',
@@ -266,26 +219,6 @@ PORTS.push(prog('TREMOLO', 'The TREMOLO in microcode: the level on a rounded sin
     }
     A.free(w, gA, gB, mH, mV);
     return [0.02, 0.02];
-  }));
-
-// DE-ESSER: the band over FREQ the detector; over THRESHOLD the highs turned down 4:1, at most RANGE (24 dB); LISTEN the
-// band alone
-PORTS.push(prog('DE-ESSER', 'The DE-ESSER in microcode: the band over FREQ heard; over THRESHOLD it is turned down 4:1, at most RANGE. P1 FREQ, P2 THRESHOLD, P3 RANGE, P4 LISTEN.',
-  ['FREQ', 'THRESHOLD', 'RANGE', 'LISTEN'], [40, 45, 50, 0], A => {
-    const env = A.run(3), gr = A.run(3), hz = A.k(), thr = A.k(), rng = A.k(), lis = A.place(P4, 2);
-    A.kexp(hz, P1, 2.5); A.op('KMULI', hz, hz, 0, 4000); A.op('QHP', 0, hz, 0, 0.707);
-    A.op('KMULI', thr, P2, 0, 50); A.op('KADDI', thr, thr, 0, -50); A.op('KMULI', rng, P3, 0, 24);
-    A.op('KMOV', env + 1, A.coefMs(A.kc(0.5))); A.op('KMOV', env + 2, A.coefMs(A.kc(60)));
-    A.op('KMOV', gr + 1, A.coefMs(A.kc(1))); A.op('KMOV', gr + 2, A.coefMs(A.kc(60)));
-    const hl = A.b(), hr = A.b(), x = A.b(), y = A.b();
-    A.op('BQ', hl, 0, 0, 0); A.op('BQ', hr, 1, 0, 1);
-    A.op('BABS', x, hl); A.op('BABS', y, hr); A.op('BMAX', x, x, y); A.op('BENV', x, x, env, 0); A.op('BADDI', x, x, 0, 1e-9);
-    A.op('BFN', x, x, 0, 2); A.op('BMULI', x, x, 0, 20); A.op('BK', y, thr); A.op('BSUB', x, x, y); A.op('BMULI', x, x, 0, 0.75);
-    A.op('BSET', y, 0, 0, 0); A.op('BMAX', x, x, y); A.op('BK', y, rng); A.op('BMIN', x, x, y); A.op('BENV', x, x, gr, 0);
-    A.op('BMULI', x, x, 0, -0.05); A.op('BFN', x, x, 0, 3); A.op('BMULI', x, x, 0, -1); A.op('BADDI', x, x, 0, 1); // (how much of the band comes off)
-    const m = A.bk(lis);
-    for (const [c, h] of [[0, hl], [1, hr]]) { A.op('BMUL', y, h, x); A.op('BSUB', y, c, y); A.op('BSEL', c, h, y, m); }
-    A.free(hl, hr, x, y, m);
   }));
 
 // RING MOD: the track times a carrier at FREQ (30 Hz .. 3 kHz), DRIFT wobbling it up to a semitone at RATE, SHAPE from a

@@ -92,7 +92,9 @@ The ten tools share [listening comparisons](../ui/spl/studios/README.md) across 
 
 [Second String](../ui/spl/effects/string.spl) reads the latest MIDI note with `trackNote` (KNOTE 2). Both Script displays offer a temporary Test note. [The example](../ui/spl/README.md#let-the-track-tune-an-effect) uses a fixed pitch before the first note arrives.
 
-Two of the 15 ported inserts now open as editable SPL. [Drive](../ui/spl/effects/drive.spl) filters the clipped wave. [Exciter](../ui/spl/effects/exciter.spl) filters a parallel signal before and after distortion. Each matched its previous program across 2,482,176 samples at 44.1, 48 and 96 kHz. Drive rose from 71 to 85 cycles and Exciter from 114 to 126. Thirteen inserts still open as microcode.
+Five of the 15 ported inserts now open as editable SPL. [Compressor](../ui/spl/effects/compressor.spl), [Noise Gate](../ui/spl/effects/noise-gate.spl) and [De-esser](../ui/spl/effects/de-esser.spl) use decibel conversions and block processing. Each matched the previous microcode across 2,482,176 samples. Costs rose from 103 to 111, 55 to 70 and 103 to 116 cycles respectively. Ten inserts still open as microcode.
+
+[Drive](../ui/spl/effects/drive.spl) filters the clipped wave. [Exciter](../ui/spl/effects/exciter.spl) filters a parallel signal before and after distortion. Each matched its previous program across 2,482,176 samples at 44.1, 48 and 96 kHz. Drive rose from 71 to 85 cycles and Exciter from 114 to 126.
 
 All 14 DSP-88 factory designs now come from editable SPL files. [Chaos Vocoder](../ui/spl/effects/chaos-vocoder.spl) and [Band Shuffle](../ui/spl/effects/band-shuffle.spl) use the [band compiler and stereo meter](../ui/spl/README.md#change-the-number-of-bands). Both compile with 1 through 32 bands. At 16 bands, each matched all 2,482,176 samples in native comparisons across three sample rates with and without Input B. Costs rose from 876 to 889 and 829 to 834 cycles. At 48 kHz native medians rose from 219 to 222 and 197 to 200 ns per stereo sample. The separate ported inserts and graph designs remain distinct from this set.
 

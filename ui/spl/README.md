@@ -259,6 +259,18 @@ Both programs use `scope wave 16 ms`. The traces show the first 16 milliseconds 
 
 Place `waveFold(gain, bias, rate)` or `softClip(gain, bias, rate)` on its own line before the first calculation. You can put filters on either side. Gain and bias can follow controls. For rate, choose a fixed multiplier of 1, 2, 4 or 8. Try changing the last argument from 2 to 1, then 4. Higher rates can reduce aliasing. Watch the cycle count as you go. Only the shaper runs at the higher rate.
 
+## Hear what a decibel does
+
+In [Compressor](effects/compressor.spl), set **Ratio** to 1:1. Find `let gain = fromDb(change + makeup)`. Try `let gain = fromDb(-6)` instead. The output wave is about half as tall. At 0 dB it returns to its original height.
+
+`fromDb` turns a gain in decibels into a multiplier. `toDb` measures the size of a signal. Both `toDb(-0.5)` and `toDb(0.5)` give about −6.02 dB. Silence reads −600 dB so you can keep calculating with a finite number.
+
+Restore the original gain line. Raise Ratio to 4:1 and listen to the start of each hit. Compare three ways to use the same level measurement.
+
+- [Compressor](effects/compressor.spl) turns down loud peaks. Increase Attack to let the first click through.
+- [Noise Gate](effects/noise-gate.spl) turns down quiet tails. Raise Threshold to hear the gate close sooner.
+- [De-esser](effects/de-esser.spl) turns down only the high band. Switch on Listen to hear what the detector hears.
+
 ## Catch a peak before it arrives
 
 Open [Look Comp](effects/look-comp.spl) in Script. Set **Ratio** to 1:1. Move **Look ahead** from 1.5 to 10 ms. The amber hit moves to the right. Its height stays the same.

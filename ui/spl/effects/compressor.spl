@@ -1,0 +1,41 @@
+# @title Compressor
+# @insert COMPRESSOR
+# @icon fx:COMPRESSOR
+# @about Start at 1:1. Raise Ratio, then lengthen Attack to let the start of the hit through.
+effect COMPRESSOR
+  about "Tame loud peaks on both channels together. A soft knee eases into compression."
+  knob THRESHOLD = 60
+  knob RATIO = 46
+  knob ATTACK = 50
+  knob RELEASE = 50
+  faceplate "Compressor"
+  meter level
+  signal hit
+  scope 50 ms
+  control THRESHOLD "Threshold" linear -60 0 "dB" "Lower the threshold to compress quieter sounds too."
+  control RATIO "Ratio" exp 1 20 ":1" "At 4:1, a rise of 4 dB above the knee becomes 1 dB."
+  control ATTACK "Attack" exp 0.1 100 "ms" "Give the start of the hit time to pass."
+  control RELEASE "Release" exp 10 1000 "ms" "Set how slowly the gain comes back."
+
+  let threshold = scaled(THRESHOLD)
+  let slope = 1 / scaled(RATIO) - 1
+  let release = scaled(RELEASE)
+  # Give the peak and the recent average equal weight in decibels.
+  let peak = peakHold(max(abs(left), abs(right)), release)
+  let power = follow((left * left + right * right) * 0.5, 5, 5)
+  let p = peak + 0.000000001
+  let level = toDb(p * p * (power + 0.000000000001)) * 0.25
+  let target = knee(level - threshold) * slope
+
+  # The gain falls during attack and rises during release.
+  let change = follow(target, release, scaled(ATTACK))
+  let makeup = -knee(-18 - threshold) * slope
+  let gain = fromDb(change + makeup)
+  left = left * gain
+  right = right * gain
+
+  def knee(over)
+    let x = clamp(over + 3, 0, 6)
+    return x * x * (1 / 12) + max(over - 3, 0)
+  end
+end

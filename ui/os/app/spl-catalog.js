@@ -573,6 +573,8 @@ window.S88App.splFiles = {
   "effects": [
     "band-shuffle",
     "chaos-vocoder",
+    "compressor",
+    "de-esser",
     "diffuser",
     "diode-wdf",
     "drive",
@@ -586,6 +588,7 @@ window.S88App.splFiles = {
     "line-enhancer",
     "look-comp",
     "lowpass",
+    "noise-gate",
     "ota-filter",
     "plucked-string",
     "smoother",
@@ -953,6 +956,18 @@ window.S88App.splMetadata = {
     "icon": "fx:VOCODER",
     "about": "Set Every to two beats. Raise Chaos and listen in stereo. The bands scatter, then meet in the centre every other beat."
   },
+  "effects/compressor": {
+    "title": "Compressor",
+    "insert": "COMPRESSOR",
+    "icon": "fx:COMPRESSOR",
+    "about": "Start at 1:1. Raise Ratio, then lengthen Attack to let the start of the hit through."
+  },
+  "effects/de-esser": {
+    "title": "De-esser",
+    "insert": "DE-ESSER",
+    "icon": "fx:DE-ESSER",
+    "about": "Turn on Listen to isolate the hiss. Move Frequency until you hear the sharp edge, then turn Listen off and lower Threshold."
+  },
   "effects/diffuser": {
     "title": "Diffuser",
     "factory": "10",
@@ -1025,6 +1040,12 @@ window.S88App.splMetadata = {
     "title": "Low pass",
     "icon": "fx:FILTER",
     "about": "Lower Cutoff until the buzz sounds soft. Raise the resonance and listen for a whistle."
+  },
+  "effects/noise-gate": {
+    "title": "Noise Gate",
+    "insert": "NOISE GATE",
+    "icon": "fx:NOISE GATE",
+    "about": "Raise Threshold until the tail goes quiet. Lengthen Release to bring back a gentler fade."
   },
   "effects/ota-filter": {
     "title": "OTA filter",

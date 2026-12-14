@@ -38,10 +38,10 @@
   const bandOps=Object.keys(bandCalls);
   const signatures={...bandCalls,beatCycle:['beats'],beatPhase:['beats'],blockPhase:['beats'],tickHz:['rate'],
     saturate:['signal'],prewarp:['cutoffHz'],scaled:['knob'],softClip:['gain','bias','rate'],waveFold:['gain','bias','rate'],
-    peakHold:['signal','releaseMs'],follow:['signal','attackMs','releaseMs'],mono:[],
+    toDb:['amplitude'],fromDb:['decibels'],peakHold:['signal','releaseMs'],follow:['signal','attackMs','releaseMs'],mono:[],
     tap:['line','seconds'],tapSamples:['line','samples'],write:['line','signal'],
     ...Object.fromEntries([...filters.keys()].map(name=>[name,['frequency','Q']]))};
-  const chipOps = [...shapers,...bandOps,'beatCycle','blockPhase','tickHz','saturate','prewarp','scaled','peakHold','follow','mono','tap','tapSamples','write', ...filters.keys()];
+  const chipOps = Object.keys(signatures);
   const operands = new Map(MC.OPS.map(op=>[op[0],op]));
   const writable=Array.from({length:MC.NK},(_,i)=>i).filter(i=>!MC.isInput(i));
 
@@ -116,8 +116,8 @@
   // single-assignment arithmetic, envelopes and saturation.
   // If the graph needs feedback, an unsupported op or too many buffers,
   // keep the original SAMPLE program unchanged.
-  /** @param {(string|number)[][]} pre @param {(string|number)[][]} body @param {number[]} lines */
-  function feedForwardBlocks(pre,body,lines) {
+  /** @param {(string|number)[][]} pre @param {(string|number)[][]} body @param {number[]} lines @param {Map<number,number>} consts */
+  function feedForwardBlocks(pre,body,lines,consts) {
     if (!body.some(c=>c[0]==='BENV' || c[0]==='BTANH' || c[0]==='BQ')) return;
     const fixed=new Set(pre.filter(c=>operands.get(c[0])?.[1]==='W').map(c=>+c[1]));
     const scalar=(/** @type {number} */ r)=>MC.isInput(r)||fixed.has(r);
@@ -169,7 +169,15 @@
       if (op==='BK' && (d===2 || d===3)) { push(['BMOV',d,x,0]); continue; }
       const dest=pool.pop();
       if (dest==null) return;
-      if (op==='BK' && d===4) {
+      // A < B compiles to ltz(A - B). The block comparison takes B first.
+      const min=body[i+2], flip=body[i+3];
+      if (op==='KSUB' && next?.[0]==='KIFNEG' && next[1]===d && next[2]===consts.get(-1) &&
+          min?.[0]==='KMIN' && min[1]===d && min[2]===d && min[3]===consts.get(0) &&
+          flip?.[0]==='KMULI' && flip[1]===d && flip[2]===d && flip[4]===-1) {
+        push(['BGT',dest,y,x]);
+        slots.set(d,dest);
+        i+=3;
+      } else if (op==='BK' && d===4) {
         const env=body[i+1], result=body[i+2];
         if (result?.[0]!=='KLAST' || result[2]!==4) return;
         if (env?.[0]==='BENV' || env?.[0]==='BQ') push([env[0],dest,x,env[3],env[4]]);
@@ -331,7 +339,7 @@
     const taken = (/** @type {string} */ n) => knobs.includes(n) || lns.some(l => l[0] === n) || states.some(s => s[0] === n);
     const word = (/** @type {string} */ n, /** @type {number} */ line) => {
       if (!NAME.test(n)) throw bad(line, 'A NAME IS A WORD');
-      if (SP.KEYWORDS.includes(n) || SP.FUNCS.includes(n) || READS[n] != null || IO.includes(n) || LOOK.includes(n) || SIDE.includes(n) || TRACK.includes(n) || n === 'beatPhase' || chipOps.includes(n)) throw bad(line, n.toUpperCase() + ' IS A WORD OF SPL\'S: ANOTHER NAME');
+      if (SP.KEYWORDS.includes(n) || SP.FUNCS.includes(n) || READS[n] != null || IO.includes(n) || LOOK.includes(n) || SIDE.includes(n) || TRACK.includes(n) || chipOps.includes(n)) throw bad(line, n.toUpperCase() + ' IS A WORD OF SPL\'S: ANOTHER NAME');
       if (taken(n)) throw bad(line, n.toUpperCase() + ' TWICE');
       return n;
     };
@@ -439,9 +447,9 @@
     const r = SP.parse(body.join('\n'));
     const lineOf = (/** @type {number} */ k) => (lines[k - 1] || { line: at }).line;
     if (!r.ok) throw bad(lineOf(r.line || 1), r.error || 'ERROR');
+    if (r.defs?.beatPhase) throw bad(lineOf(r.defs.beatPhase.line),'beatPhase is the song clock. Choose another function name.');
     for (const name of chipOps) if (r.defs?.[name])
       throw bad(lineOf(r.defs[name].line),name+' is a chip operation. Choose another function name.');
-    if (r.defs?.beatPhase) throw bad(lineOf(r.defs.beatPhase.line),'beatPhase is the song clock. Choose another function name.');
     if (r.uses && r.uses.length) throw bad(at, 'AN EFFECT USES NO LIBRARY');
     const {prog,sourceLines,registers} = compile(String(name).toUpperCase().slice(0, 24), about, knobs, defaults, lns, states, r.prog || [], r.defs || {}, lineOf, at, look, face.controls);
     if (face.bands && !prog.code?.some(c=>c[0]==='VMIX'))
@@ -691,6 +699,12 @@
             const phase={r:emit(false,'KLAST',alloc(),buf),ch:false};
             clocks.set(period,phase);
             return phase;
+          }
+          if (e.f==='toDb' || e.f==='fromDb') {
+            if (e.args.length!==1) throw bad(line,'Use '+(e.f==='toDb'?'toDb(amplitude).':'fromDb(decibels).'));
+            const x=want(ex(e.args[0],env),e.f);
+            if (e.f==='fromDb') return fn(x,1,0.05*Math.log2(10));
+            return mul(fn(op2('KMAX',x,neg(x)),0,1),{c:20/Math.log2(10)});
           }
           if (e.f==='saturate') {
             if (e.args.length!==1) throw bad(line,'Use saturate(signal).');
@@ -1115,7 +1129,7 @@
         written.add(ins[1]);
       }
     }
-    const blocks=direct ? {code:[],source:[]} : !states.length && !lns.length ? feedForwardBlocks(pre,body,bodyLines) : undefined;
+    const blocks=direct ? {code:[],source:[]} : !states.length && !lns.length ? feedForwardBlocks(pre,body,bodyLines,consts) : undefined;
     if (blocks && post.length===2 && [0,1].every(ch=>{
       const move=blocks.code[blocks.code.length-2+ch];
       // Both outputs are already in scratch buffers, and neither needs
@@ -1179,6 +1193,8 @@
       });
     };
     const out = r.defs.map(timed).concat([
+      'def toDb(x)', '  return 20 * log(max(abs(x), pow(10, -30))) / log(10)', 'end',
+      'def fromDb(x)', '  return pow(2, clamp(x * 0.05 * log2(10), -1000, 1000))', 'end',
       'def prewarp(hz)', '  return tan(3.141592653589793 * clamp(hz / '+num(sr)+', 0, 0.45))', 'end',
       'def tap(ln, secs)', '  return tapSamples(ln, secs * ln.sr)', 'end',
       'def tapSamples(ln, samples)', '  let n = len(ln.b)', '  let d = clamp(samples, 1, n - 2)', '  let i = floor(d)', '  let a = ln.b[(ln.w - i) % n]',
@@ -1347,7 +1363,7 @@ end`);
   // SPL's block: effect NAME ... end, its body SPL
   if (window.S88Spl && window.S88Spl.block) window.S88Spl.block('effect', {
     nests: true,
-    vocabulary: () => ({ names: IO.concat(SIDE, TRACK, LOOK, Object.keys(READS)), funcs: Object.keys(FNS).concat('beatPhase', ...chipOps),
+    vocabulary: () => ({ names: IO.concat(SIDE, TRACK, LOOK, Object.keys(READS)), funcs: Object.keys(FNS).concat(chipOps),
       words: ['about', 'knob', 'line', 'state', 'faceplate', 'meter', 'signal', 'scope', 'lookahead', 'control', 'mark', 'switch', 'group', 'let', 'if', 'else', 'repeat', 'for', 'in', 'stereo', 'def', 'return', 'end'] }),
     read: (/** @type {any[]} */ head, /** @type {{ line: number, text: string }[]} */ lines, /** @type {number} */ line, /** @type {string} */ text) => {
       if (head.length !== 1 || (head[0].t === 'id' && head[0].v.includes('.'))) throw bad(line, 'EFFECT NAME');

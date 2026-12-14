@@ -158,7 +158,7 @@ module.exports = (H, assert) => {
       assert.deepStrictEqual(editable.slice(0,OWN.length),OWN);
       OWN.push(...editable.slice(OWN.length));
       const inserts=MC.NATIVES.map(([name])=>name).filter(name=>MC.PORTED[name]?.spl);
-      assert(inserts.includes('DRIVE') && inserts.includes('EXCITER'));
+      for (const name of ['DRIVE','EXCITER','COMPRESSOR','NOISE GATE','DE-ESSER']) assert(inserts.includes(name),name+' has editable source');
       editable.unshift(...inserts);
       assert.strictEqual(D.length, MC.NATIVES.length + OWN.length, 'every insert of the machine is there to open, and the factory\'s own after them: ' + D.length);
       assert.deepStrictEqual(D.slice(MC.NATIVES.length).map(m => m.name), OWN, 'the factory\'s own (49.4) last');

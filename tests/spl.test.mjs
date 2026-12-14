@@ -336,7 +336,7 @@ end`);
       return channel.every((v,i)=>v===Math.fround(expected[i]) && v===Math.fround(wasm[k][i]));
     }),name+' preserves the old state through both outputs and across the chunk boundary');
   }
-  for (const f of ['lowpass', 'folder', 'echo', 'tremolo', 'string', 'smoother', 'line-enhancer', 'plucked-string', 'diffuser', 'stiff-string', 'look-comp', 'fuzz-2x', 'folder-2x', 'zdf-filter', 'zdf-ladder', 'ota-filter', 'diode-wdf', 'drive', 'exciter']) {
+  for (const f of ['lowpass', 'folder', 'echo', 'tremolo', 'string', 'smoother', 'line-enhancer', 'plucked-string', 'diffuser', 'stiff-string', 'look-comp', 'fuzz-2x', 'folder-2x', 'zdf-filter', 'zdf-ladder', 'ota-filter', 'diode-wdf', 'drive', 'exciter', 'compressor', 'noise-gate', 'de-esser']) {
     const src = readFileSync(join(root, 'ui/spl/effects', f + '.spl'), 'utf8'), r = E.from(src), p = r.prog, v = MC.verify(p);
     let worst = 0, refOk = true, eng1 = true;
     for (const knobs of [p.defaults, p.defaults.map((_, i) => (i * 37 + 13) % 101), p.defaults.map(() => 0), p.defaults.map(() => 100)]) {
@@ -347,7 +347,7 @@ end`);
       const e = call('microRun', p, inL, inR, knobs, sr, null,null,null,null,null,null,null,null,[120,0,8/sr]);
       if (!(e && o.L.every((x, i) => x === Math.fround(e[0][i])) && o.R.every((x, i) => x === Math.fround(e[1][i])))) eng1 = false;
     }
-    check(v.ok && p.mc === 4 && p.code.some(c => c[0] === 'SAMPLE')===(!['look-comp','fuzz-2x','folder-2x','drive','exciter'].includes(f)) && refOk && worst < 1e-6 && eng1 && /^effect/m.test(p.spl) && p.spl.includes('#'),
+    check(v.ok && p.mc === 4 && p.code.some(c => c[0] === 'SAMPLE')===(!['look-comp','fuzz-2x','folder-2x','drive','exciter','compressor','noise-gate','de-esser'].includes(f)) && refOk && worst < 1e-6 && eng1 && /^effect/m.test(p.spl) && p.spl.includes('#'),
       f.toUpperCase() + ': compiles (' + p.code.length + ' steps, ' + v.cost + ' cycles), the program matches the block run as SPL at four settings (worst ' + worst.toExponential(1) + '), the engine plays it to the bit, the block kept with its comments');
   }
   // More temporary results than physical registers. The coefficient must
@@ -486,6 +486,23 @@ end`);
         })),'Look Comp unity ratio arrives at the declared '+lag+' samples at '+rate+' Hz, knob '+k);
     }
   }
+  {
+    const units=E.from('effect DB\nleft = toDb(left)\nright = fromDb(right)\nend');
+    const x=[1,-1,0.5,-0.5,0,0.1], y=[0,-20,20,-40,-60,6];
+    const db=MC.machine(units.prog,sr).run(x,y,[]), engine=call('microRun',units.prog,x,y,[],sr);
+    const ref=await S.run(E.reference(units,x,y,{sr}),quiet);
+    check(ref.ok && x.every((v,i)=>Math.abs(db.L[i]-20*Math.log10(Math.max(1e-30,Math.abs(v))))<1e-5 &&
+      Math.abs(db.R[i]-10**(y[i]/20))<1e-6 && db.L[i]===Math.fround(engine[0][i]) &&
+      db.R[i]===Math.fround(engine[1][i]) && Math.abs(db.L[i]-JSON.parse(ref.out[0])[i])<1e-5),
+      'dB uses absolute amplitude, a finite floor for silence and unity at 0 dB');
+    const gate=E.from(readFileSync(join(root,'ui/spl/effects/noise-gate.spl'),'utf8')).prog;
+    check(gate.code.filter(c=>c[0]==='BGT').length===2,'both gate decisions use DSP block comparisons');
+    const compare=E.from('effect TEST\nlet level = follow(left, 1, 1)\nlet flag = 0\nif left > right\n  flag = 1\nend\nleft = flag\nright = level\nend');
+    const a=Array.from({length:137},(_,i)=>(i%3-1)/4), b=a.map(()=>0);
+    const flags=MC.machine(compare.prog,sr).run(a,b,[]), wasm=call('microRun',compare.prog,a,b,[],sr);
+    check(compare.prog.code.some(c=>c[0]==='BGT') && a.every((v,i)=>flags.L[i]===+(v>0) && wasm[0][i]===flags.L[i]),
+      'block comparison keeps strict equality, operand order and a partial final block');
+  }
   const header='effect PRESS\nknob LOOK\ncontrol LOOK "Time" linear 1 20 "ms"\nlookahead LOOK\n';
   for (const [body,loop] of [
     ['let env = follow(abs(left), 1, 12)\nleft = delayedLeft * env\nright = delayedRight * env',false],
@@ -500,7 +517,7 @@ end`);
       return ch.every((v,i)=>v===Math.fround(engine[k][i]) && Math.abs(v-expected[i])<1e-6);
     }),'envelope and short delay '+(loop?'sample fallback':'block dispatch')+' '+body.split('\n').at(-1)+' '+(ref.error||''));
   }
-  for (const [body,at] of [['lookahead UNKNOWN',2],['left = delayedLeft',2],['left = scaled(1)',2],
+  for (const [body,at] of [['left = toDb()',2],['left = fromDb(left,right)',2],['lookahead UNKNOWN',2],['left = delayedLeft',2],['left = scaled(1)',2],
     ['let v = follow(left, right, 20)',2],['let v = peakHold(left, 0)',2],['left = follow(left, 1, 20)',2],
     ['knob L\ncontrol L "L" linear 1 51 "ms"\nlookahead L',4]]) {
     let issue;
