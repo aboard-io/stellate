@@ -143,6 +143,23 @@ module.exports = (H, assert) => {
   // where the insert starts; the rest as a native block, the insert's four settings on the four knobs and set where the
   // insert starts, at the insert's price. Each plays as a USER insert; a FILTER's mode reaches a native block's name;
   // the lints hold on the page throughout.
+  T['design: with nothing open, DESIGN offers EMPTY and the machine\'s own as tiles; one opens on its rack, patch cables first'] = async () => {
+    const start = V.clone(M.song);
+    try {
+      await C.exec('song.init', {}, { confirmed: true }); H.page('design'); C.exec('design.tool', { value: 2 }); H.frames(2);
+      assert.strictEqual(A.designProg(M.song), null, 'nothing open');
+      assert(H.hit('dz.start0') && H.hit('dz.start1'), 'EMPTY and the first of the machine\'s own, to open'); lints('DESIGN with nothing open');
+      const shown = A.designOpenOpts().filter((_, k) => H.hit('dz.start' + (k + 1))); assert(shown.length >= 8, 'a screenful of them');
+      const h = H.hit('dz.start1'); H.click(h.x + h.w / 2, h.y + h.h / 2); H.frames(2);
+      const p = A.designProg(M.song); assert(p, 'a tile opens a design');
+      if (p.graph) { assert.strictEqual(U.design.view, 1, 'on its rack'); assert(H.hit('dz.view1') && !H.hit('dz.start0'), 'RACK lit, the tiles gone'); }
+      lints('the design opened from a tile');
+      await C.exec('song.init', {}, { confirmed: true }); H.page('design'); C.exec('design.tool', { value: 2 }); H.frames(2);
+      const e = H.hit('dz.start0'); H.click(e.x + e.w / 2, e.y + e.h / 2); H.frames(2);
+      assert(A.designProg(M.song)?.graph && U.design.view === 1 && H.hit('dz.view1') && H.hit('dz.add'), 'EMPTY: a patch, on the rack, ADD MODULE to begin');
+      C.exec('design.view', { value: 0 }); H.frames(1); assert.strictEqual(U.design.view, 0, 'BOARD when asked');
+    } finally { U.design.view = 1; Doc.load(start); H.frames(1); }
+  };
   T['design: MUSIC EFFECT DESIGN opens the machine\'s own effects: the ported in SPL, the rest as native blocks'] = async () => {
     const start = V.clone(M.song), MC = window.S88Micro, D = A.DESIGN_MACHINE, at = n => D.findIndex(m => m.name === n);
     try {
@@ -250,7 +267,7 @@ module.exports = (H, assert) => {
     try {
       for (const b of (L.user.blocks || []).slice()) await C.exec('design.block.remove', { name: b.name }, { confirmed: true });
       M.song.micro = []; U.design.prog = 0; U.design.sel = '';
-      H.page('design'); C.exec('design.tool', { value: 2 }); H.frames(2);
+      H.page('design'); C.exec('design.tool', { value: 2 }); C.exec('design.view', { value: 0 }); H.frames(2); // (the board's ADD A NODE)
       assert(!C.when('design.block.add', { name: NAME }), 'no block yet');
       C.exec('design.new', { factory: A.DESIGN_FACTORY.findIndex(f => f.name === 'TREMOLO') }); H.frames(1);
       const trem = M.song.micro[U.design.prog]; assert(!trem.error, 'the TREMOLO compiles');

@@ -1332,11 +1332,29 @@ function blockItems() {
   return /** @type {MenuItem[]} */ (bs.map(b => ({ cmd: 'design.block.add', args: Object.assign({ name: b.name }, at()), label: b.name, hint: 'YOURS' })))
     .concat([{ cmd: 'design.block.save' }, { sep: true }]);
 }
+// ======================================================================= the start
+// No design yet: something to open and hear at once, rather than an empty board. EMPTY and the machine's own for the
+// tool, as tiles; each the command its menu runs (design.new, design.open), so the page needs nothing of its own.
+/** @param {{x: number, y: number, w: number, h: number}} r */
+function start(r) {
+  G.fill(r.x, r.y, r.w, r.h, 'g2');
+  const sound = !pic() && !mang();
+  G.text(r.x + 12, r.y + 12, sound ? 'START FROM ONE OF THE MACHINE\'S OWN. TURN ITS KNOBS AND LISTEN.' : 'START FROM ONE OF THE MACHINE\'S OWN, THEN CHANGE IT.', 'g6', 'small');
+  G.text(r.x + 12, r.y + 24, 'USE PUTS IT ON THE TRACK. SPL SHOWS IT AS A SCRIPT.', 'g5', 'small');
+  const opts = A.designOpenOpts(), cols = Math.max(1, Math.floor((r.w - 16) / 150)), tw = Math.floor((r.w - 16 - (cols - 1) * 6) / cols), th = 34;
+  const rows = Math.max(1, Math.floor((r.h - 44) / (th + 6))), n = Math.min(opts.length + 1, cols * rows);
+  for (let i = 0; i < n; i++) {
+    const x = r.x + 8 + (i % cols) * (tw + 6), y = r.y + 40 + Math.floor(i / cols) * (th + 6), o = i ? opts[i - 1] : null;
+    K.button('dz.start' + i, x, y, tw, th, o ? { cmd: 'design.open', args: { value: i - 1 }, label: o.label, icon: null, tip: o.tip || o.hint || 'Open ' + o.label }
+      : { cmd: 'design.new', args: {}, label: 'EMPTY', icon: 'plus', tip: 'Start with nothing and add modules' });
+  }
+}
 // ======================================================================= the patch
 /** @param {MicroProg | null} p @param {number} x @param {number} y @param {number} w @param {number} h */
 function patch(p, x, y, w, h) {
   const r = K.panel(x, y, w, h, p ? p.name + (p.error ? '  ·  ERROR' : mang() ? '' : '  ·  ' + A.designCost(p) + ' CYCLES') : 'NO DESIGN', { icon: 'link', col: p && p.error ? 'rec' : 'g3' });
   const g = p && p.graph;
+  if (!p) { start(r); return; }
   if (!g) { if (p && p.spl) asSpl(p, r.x, r.y, r.w, r.h); else if (p && p.ported) { G.text(r.x + 10, r.y + 20, 'HAND-WRITTEN MICROCODE', 'g5', 'ui'); listing(r, r.y + 40); } return; } // (written in SPL, spec 74: its block, to edit)
   // the add-a-node menu, by group
   const types = A.designNodeTypes();
