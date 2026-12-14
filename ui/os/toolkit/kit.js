@@ -437,15 +437,21 @@ K.grid = (x, y, w, h, cols, rows, gap = 4) => {
 K.flow = (x, y, gap = 4) => { const f = { x, y, gap, take: /** @param {number} w */ w => { const at = f.x; f.x += w + gap; return at; } }; return f; };
 
 // ======================================================================= chrome pieces
+// A panel's owner colour (docs/HIG.md 4): what the panel's things belong to (a track, an operator, a send). The bars,
+// lit buttons, segments and shapes drawn after it take that colour unless told another; the next panel, or the next
+// frame, ends it. K.owner(col) says it where there is no panel (a strip of a mixer).
+K.own = null;
+K.owner = col => { K.own = col || null; };
 K.panels = []; // this frame's panels, in order, with where their regions start (K.boundsCheck)
 K.panel = (x, y, w, h, title, o = {}) => {
-  K.panels.push({ x, y, w, h, title: String(title || ''), at: K.hits.length, layer });
+  K.panels.push({ x, y, w, h, title: String(title || ''), at: K.hits.length, layer }); K.own = o.own || null;
   G.fill(x + 3, y + 3, w, h, 'black'); G.alpha(1);
   G.bevel(x, y, w, h, true, o.face || 'face');
   G.frame(x - 1, y - 1, w + 2, h + 2, 'ink');
   if (title != null) {
     const th = 18, hc = o.col || 'g3';
     G.fill(x + 1, y + 1, w - 2, th, hc);
+    if (o.own && !o.col) G.fill(x + 1, y + 1, K.STRIPE, th, o.own); // (whose it is: a stripe of the owner's colour)
     G.fill(x + 1, y + th + 1, w - 2, 1, 'ink');
     let tx = x + 6;
     if (o.icon) { G.icon(o.icon, x + 5, y + 4, o.ink || 'white', o.acc); tx += 16; }
@@ -507,7 +513,7 @@ K.button = (id, x, y, w, h, o) => {
   if (o.cmd && C()) o = Object.assign(C().buttonOpts(o.cmd, o.args), o);
   if (o.primary) o = Object.assign({ face: K.PRIMARY.face, inkOff: K.PRIMARY.ink }, o);
   const hv = K.isHover(id) && !o.disabled, pressed = K.isDrag(id) && K.over(x, y, w, h) && !o.disabled, on = !!o.on;
-  const face = on ? (o.col || 'select') : o.face ? o.face : pressed ? 'g11' : hv ? 'g13' : 'g12';
+  const face = on ? (o.col || K.own || 'select') : o.face ? o.face : pressed ? 'g11' : hv ? 'g13' : 'g12';
   if (o.disabled) { if (o.flat) G.fill(x, y, w, h, o.face || 'g12'); else K.ghostBox(x, y, w, h, on ? 'g10' : K.GHOST.face); }
   else if (o.flat) { G.fill(x, y, w, h, hv || pressed ? 'g13' : face); if (hv) G.frame(x, y, w, h, 'ink'); }
   else K.bevel3(x, y, w, h, pressed, face, on ? (o.colHi || 'white') : 'white', on ? 'g4' : 'g6');
@@ -557,7 +563,7 @@ K.seg = (id, x, y, w, h, o) => {
 // 'view' (a page's views: K.seg's segments, the one on lit o.col). A tab whose command cannot run now is a ghost, and
 // says why. Returns the x after the last.
 K.tabs = (id, x, y, w, h, items, o = {}) => {
-  if (o.style !== 'page') { K.seg(id, x, y, w, h, Object.assign({ items, col: o.col || 'select', font: o.font }, o, { idOf: /** @param {number} i */ i => items[i].id || id + '.' + i, widths: items.map(it => it.w || '1fr') })); return x + w; }
+  if (o.style !== 'page') { K.seg(id, x, y, w, h, Object.assign({ items, col: o.col, font: o.font }, o, { idOf: /** @param {number} i */ i => items[i].id || id + '.' + i, widths: items.map(it => it.w || '1fr') })); return x + w; }
   let tx = x;
   items.forEach((it, i) => {
     const tid = it.id || id + '.' + i, tw = /** @type {number} */ (it.w), on = !!it.on, off = !on && it.cmd && C() && !C().can(it.cmd, it.args), hv = K.isHover(tid) && !off, ty = y;
@@ -895,7 +901,7 @@ const routed = dest => !!(dest && K.destHook && K.destHook.routes(dest).length);
 //     disabled, hit: [x, y, w, h] (the region, when it is not the bar's rect), kind, extra}
 K.bar = (id, x, y, w, h, /** @type {Bound<BarOpts, 'get' | 'set' | 'min' | 'max'>} */ o) => {
   const v = o.get(), span = (o.max - o.min) || 1, step = o.step || 1, frac = /** @param {number} val */ val => clamp((val - o.min) / span, 0, 1), off = ghosted(o);
-  const hv = !off && (K.isHover(id) || K.isDrag(id)), col = off ? K.GHOST.bar : o.col || 'select';
+  const hv = !off && (K.isHover(id) || K.isDrag(id)), col = off ? K.GHOST.bar : o.col || K.own || 'select';
   G.fill(x, y, w, h, 'well'); G.frame(x, y, w, h, hv ? 'white' : 'wellLine2');
   const ix = x + 1, iw = w - 2, e = ix + iw * frac(v), zero = o.min < 0 && o.max > 0 ? 0 : o.mid ? (o.def != null ? o.def : (o.min + o.max) / 2) : o.min;
   if (zero > o.min) { const z = Math.round(ix + (iw - 1) * frac(zero)); G.fill(Math.min(z, e), y + 1, Math.max(1, Math.abs(e - z)), h - 2, col); G.fill(z, y + 1, 1, h - 2, 'wellText'); }

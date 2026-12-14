@@ -616,43 +616,53 @@ function msegBox(e, id, x, y, w, gh, col, where, k) {
 V.envBox = envBox;
 
 // ======================================================================= the voice
+// (docs/HIG.md 6, 9) What is touched every session is drawn as two shapes and a few choices: the filter's cutoff and
+// resonance one point, six amounts one radar. What is set once a song (the converter, the tuning, the wear, PARA) is
+// under MORE, in the same panel.
 /** @param {Track} tr @param {Patch} pt @param {number} x @param {number} y @param {number} w @param {number} h @param {boolean} drum */
 function voice(tr, pt, x, y, w, h, drum) {
-  const r = K.panel(x, y, w, h, 'VOICE · GLIDE · FILTER · DAC', { col: 'g3', icon: 'pSound', right: drum ? 190 : 394 });
-  if (!drum) { // the track's tuning (2b.4), in the panel's title bar: SONG, a built-in, or a Scala file
-    const tt = tr.tuning, song = (M.song.tuning || {}).name || (M.mts ? 'MTS-ESP' : 'EQUAL');
-    const topts = V.tuningOpts(tt, { label: 'SONG: ' + song, tip: 'The song\'s tuning (on CHORDS)' });
-    K.pick('v.tuning', x + w - 190, y + 2, 150, 15, Object.assign(C.bind('track.tuning', {}, { label: 'TUNING', lw: 48 }), { opts: topts, menuW: 160, short: (/** @type {number} */ v) => v === 0 ? 'SONG' : topts[v].label })); // (a long one: its name, small)
-    K.button('v.scl', x + w - 36, y + 2, 30, 15, { cmd: 'tuning.import', args: { where: 'track' }, label: 'SCL', icon: null, font: 'small' });
-    // PARAPHONIC (section 65): every key through one filter and one amp; its trigger
-    K.pick('v.para', x + w - 392, y + 2, 104, 15, /** @type {PickOpts} */ (Object.assign(C.bind('track.para', {}, { label: 'PARA', lw: 34 }), { opts: [{ label: 'OFF', tip: 'A voice a key, each its own filter' }, { label: 'PARA', tip: 'Every key through one filter and amp' }, { label: 'DIVIDE', tip: 'An organ: one top octave, divided down' }] })));
-    K.pick('v.paraTrig', x + w - 284, y + 2, 92, 15, /** @type {PickOpts} */ (Object.assign(C.bind('track.paraTrig', {}, { label: 'TRIG', lw: 32 }), { opts: [{ label: 'ANY', tip: 'Each new key starts the envelopes' }, { label: 'FIRST', tip: 'Only the first key starts them' }] })));
+  const more = K.isMore('voice');
+  const r = K.panel(x, y, w, h, more ? 'VOICE · ONCE A SONG' : 'VOICE', { icon: 'pSound', own: G.TRACK[U.track % 8], right: 64 });
+  K.more('voice', x + w - 60, y + 2, 54, { tip: 'The converter, the tuning, the wear and PARA' });
+  const P = (/** @type {string} */ key, /** @type {object} */ extra) => Object.assign(pBind(key), extra);
+  // the filter: cutoff across, resonance up
+  const xw = Math.min(170, Math.floor(r.w * 0.22));
+  K.xy('v.filt', r.x, r.y, xw, r.h, P('cut', {}), P('res', {}), { ids: ['v.cut', 'v.res'] });
+  const gx = r.x + xw + 12, gw = r.w - xw - 12;
+  /** @param {string} id @param {Rect} cc @param {string} key @param {object} [extra] */
+  const Fd = (id, cc, key, extra) => K.field('v.' + id, cc.x, cc.y, cc.w, K.H, pBind(key, Object.assign({ lw: 50 }, extra)));
+  /** @param {string} id @param {Rect} cc @param {string} key @param {object} [extra] */
+  const Pk = (id, cc, key, extra) => K.pick('v.' + id, cc.x, cc.y, cc.w, K.H, pBind(key, Object.assign({ lw: 50 }, extra)));
+  if (!more) {
+    // six amounts, one shape: each point drags along its spoke (the wheel for a fine step)
+    const rw = Math.min(230, Math.floor(gw * 0.4));
+    K.radar('v.amounts', gx, r.y, rw, r.h, [P('fenv', { id: 'v.fenv' }), P('keytrack', { id: 'v.key' }), P('drive', { id: 'v.drive' }), P('width', { id: 'v.width' }), P('accent', { id: 'v.accent' }), P('glide', { id: 'v.glide', step: 5 })]);
+    const g = K.grid(gx + rw + 12, r.y, gw - rw - 12, r.h, 2, 3, 10);
+    // the filter's type (section 50); SHAPE named for what it does in the type picked, a ghost where it does nothing
+    Pk('filter', g(0, 0), 'filter', { opts: D.filterOpts(), menuW: 110, short: (/** @type {number} */ v) => D.FILTERS[v].replace(/ /g, '') });
+    const shp = D.filterShape(pt.filter);
+    Fd('fshape', g(0, 1), 'fshape', { label: shp || 'SHAPE', dim: !shp });
+    K.slider('v.level', g(0, 2).x, g(0, 2).y, g(0, 2).w, K.H, pBind('level', { lw: 50, vw: 28 }));
+    Pk('gmode', g(1, 0), 'glideMode', { label: 'GLIDE', opts: D.GLIDE_MODES.map((s, i) => ({ label: s, icon: i === 2 ? 'slide' : 'smooth' })) });
+    Pk('panmode', g(1, 1), 'panMode', { opts: M.PANMODES || ['CENTRE'] });
+    if (drum) Fd('choke', g(1, 2), 'choke');
+    return;
   }
-  const g = K.grid(r.x, r.y, r.w, r.h, 7, 3, 10);
-  /** @param {string} id @param {Rect} cc @param {string} key @param {object} [extra] */
-  const Fd = (id, cc, key, extra) => K.field('v.' + id, cc.x, cc.y, cc.w, 18, pBind(key, Object.assign({ lw: 50 }, extra)));
-  /** @param {string} id @param {Rect} cc @param {string} key @param {object} [extra] */
-  const Pk = (id, cc, key, extra) => K.pick('v.' + id, cc.x, cc.y, cc.w, 18, pBind(key, Object.assign({ lw: 50 }, extra)));
-  /** @param {string} id @param {Rect} cc @param {string} key @param {object} [extra] */
-  const S = (id, cc, key, extra) => K.slider('v.' + id, cc.x, cc.y, cc.w, 18, pBind(key, extra));
-  Fd('glide', g(0, 0), 'glide', { step: 5 });
-  Pk('gmode', g(0, 1), 'glideMode', { opts: D.GLIDE_MODES.map((s, i) => ({ label: s, icon: i === 2 ? 'slide' : 'smooth' })), short: (/** @type {number} */ v) => D.GLIDE_MODES[v].slice(0, 4) }); // (seven columns: short, as PAN and LAW are)
-  Fd('accent', g(0, 2), 'accent');
-  // the filter (section 50): its types by group; SHAPE named for what it does in the type picked, a ghost where it does nothing
-  Pk('filter', g(1, 0), 'filter', { opts: D.filterOpts(), menuW: 110, short: (/** @type {number} */ v) => D.FILTERS[v].replace(/ /g, '') });
-  S('cut', g(1, 1), 'cut', { lw: 34, vw: 28, col: 'amber' });
-  S('res', g(1, 2), 'res', { lw: 34, vw: 28, col: 'amber' });
-  const shp = D.filterShape(pt.filter);
-  Fd('fshape', g(2, 0), 'fshape', { label: shp || 'SHAPE', dim: !shp });
-  Fd('fenv', g(2, 1), 'fenv'); Fd('key', g(2, 2), 'keytrack');
-  Fd('drive', g(3, 0), 'drive'); S('level', g(3, 1), 'level', { lw: 42, vw: 28 }); Fd('width', g(3, 2), 'width');
-  Pk('panmode', g(4, 0), 'panMode', { opts: M.PANMODES || ['CENTRE'], short: (/** @type {number} */ v) => (M.PANMODES || ['CENTRE'])[v].slice(0, 4) });
-  if (drum) Fd('choke', g(4, 1), 'choke'); else Fd('age', g(4, 1), 'age');
-  Fd('slop', g(4, 2), 'slop');
-  Fd('bits', g(5, 0), 'bits'); Pk('rate', g(5, 1), 'rate', { opts: D.DAC_RATES });
-  Pk('law', g(5, 2), 'law', { opts: D.DAC_LAWS.map(n => ({ label: n, tip: n === 'LINEAR' ? 'Even steps' : 'Fine steps near silence, coarse ones when loud' })), short: (/** @type {number} */ v) => D.DAC_LAWS[v].slice(0, 4), dim: (pt.bits || 16) >= 16 });
-  { const song = ((M.song.machine || {}).dac) || 'CLEAN';
-    K.pick('v.dac', g(6, 0).x, g(6, 0).y, g(6, 0).w, 18, /** @type {PickOpts} */ (Object.assign(C.bind('track.dac'), { lw: 50, opts: [{ label: 'SONG: ' + song, tip: 'The song\'s converter (on MIX, the master\'s CHIPS)' }].concat(D.DAC_MODES.map(n => ({ label: n, tip: D.DAC_TIP[n] }))), short: (/** @type {number} */ v) => v === 0 ? 'SONG' : D.DAC_MODES[v - 1] }))); } // (its label: its short, DAC)
+  const g = K.grid(gx, r.y, gw, r.h, 4, 3, 10);
+  // the wear and the voice's own converter
+  Fd('age', g(0, 0), 'age'); Fd('slop', g(0, 1), 'slop'); Fd('bits', g(0, 2), 'bits');
+  Pk('rate', g(1, 0), 'rate', { opts: D.DAC_RATES });
+  Pk('law', g(1, 1), 'law', { opts: D.DAC_LAWS.map(n => ({ label: n, tip: n === 'LINEAR' ? 'Even steps' : 'Fine steps near silence, coarse ones when loud' })), dim: (pt.bits || 16) >= 16 });
+  { const song = ((M.song.machine || {}).dac) || 'CLEAN', cc = g(1, 2);
+    K.pick('v.dac', cc.x, cc.y, cc.w, K.H, /** @type {PickOpts} */ (Object.assign(C.bind('track.dac'), { lw: 50, opts: [{ label: 'SONG: ' + song, tip: 'The song\'s converter (on MIX, the master\'s CHIPS)' }].concat(D.DAC_MODES.map(n => ({ label: n, tip: D.DAC_TIP[n] }))), short: (/** @type {number} */ v) => v === 0 ? 'SONG' : D.DAC_MODES[v - 1] }))); } // (its label: its short, DAC)
+  if (!drum) { // the track's tuning (2b.4): SONG, a built-in, or a Scala file; PARAPHONIC (section 65) and its trigger
+    const tt = tr.tuning, song = (M.song.tuning || {}).name || (M.mts ? 'MTS-ESP' : 'EQUAL'), a = g(2, 0), b = g(2, 1), c = g(2, 2), d = g(3, 0);
+    const topts = V.tuningOpts(tt, { label: 'SONG: ' + song, tip: 'The song\'s tuning (on CHORDS)' });
+    K.pick('v.tuning', a.x, a.y, a.w, K.H, Object.assign(C.bind('track.tuning', {}, { label: 'TUNING', lw: 50 }), { opts: topts, menuW: 160, short: (/** @type {number} */ v) => v === 0 ? 'SONG' : topts[v].label }));
+    K.button('v.scl', d.x, d.y, d.w, K.H, { cmd: 'tuning.import', args: { where: 'track' }, label: 'LOAD A SCALA FILE', icon: null });
+    K.pick('v.para', b.x, b.y, b.w, K.H, /** @type {PickOpts} */ (Object.assign(C.bind('track.para', {}, { label: 'PARA', lw: 50 }), { opts: [{ label: 'OFF', tip: 'A voice a key, each its own filter' }, { label: 'PARA', tip: 'Every key through one filter and amp' }, { label: 'DIVIDE', tip: 'An organ: one top octave, divided down' }] })));
+    K.pick('v.paraTrig', c.x, c.y, c.w, K.H, /** @type {PickOpts} */ (Object.assign(C.bind('track.paraTrig', {}, { label: 'TRIG', lw: 50 }), { opts: [{ label: 'ANY', tip: 'Each new key starts the envelopes' }, { label: 'FIRST', tip: 'Only the first key starts them' }] })));
+  }
 }
  // (LO-RES's SOUND lists the same fields)
 })();

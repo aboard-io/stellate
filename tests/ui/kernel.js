@@ -2568,6 +2568,7 @@ module.exports = (H, assert) => {
     assert.deepStrictEqual(S.validate(M.song).filter(e => /tuning/.test(e)), [], 'the tuning valid');
     V.undo(); assert.strictEqual(json(M.song), start, 'one undo');
     const t = M.song.tracks.findIndex(x => x.mode !== 3); V.selectTrack(t); U.pop = null; K.menu = null; H.page('sound'); H.wait(400); H.frames(2);
+    window.S88State.U.more.voice = 1; H.frames(1); // (TUNING is under the voice panel's MORE)
     const sp = H.hit('v.tuning'); assert(sp, 'TUNING on SOUND');
     H.click(...H.center(sp)); assert(K.menu && /^SONG/.test(K.menu.opts[0].label), 'SONG first');
     const e19 = K.menu.opts.findIndex(o => o.label === '19 EQUAL'); H.click(...H.center(K.hits.find(h => h.menuItem === e19)));
@@ -2577,6 +2578,7 @@ module.exports = (H, assert) => {
     V.undo(); assert.strictEqual(json(M.song), start, 'one undo');
     const d = M.song.tracks.findIndex(x => x.mode === 3);
     if (d >= 0) { V.selectTrack(d); H.frames(1); assert(!H.hit('v.tuning'), 'a DRUMS track has no tuning'); }
+    delete window.S88State.U.more.voice;
   };
   return T;
 };

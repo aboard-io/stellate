@@ -274,6 +274,7 @@
     "iconpack.js",
     "text.js",
     "kit.js",
+    "form.js",
     "studio.js"
    ]
   },

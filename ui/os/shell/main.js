@@ -527,7 +527,7 @@ let lastFrame = 0;
 function draw() {
   window.S88App.testSound.draft=null;
   window.S88App.testSound.voice=null;
-  K.hits = []; K.panels = []; K.bars = []; K.transient = null;
+  K.hits = []; K.panels = []; K.bars = []; K.transient = null; K.own = null;
   consoleTabOff();
   if (BS && BS.draw()) return; // the start-up screen, while the machine starts (ui/os/hires/boot.js)
   if (V.channel && V.channel.on()) V.channel.step(K.now()); // CHANNEL: the next slot when this one has run (43.12)

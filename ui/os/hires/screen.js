@@ -27,14 +27,50 @@ K.onEdit = () => { Doc.sync(); Doc.seal(); };
 // (V.INIT: the core's, os/app/song.js, read through)
 
 
-// a header strip at the top of a page: a title with an icon, then controls laid out from the right
-V.header = (/** @type {Rect} */ r, /** @type {string} */ title, /** @type {string | null | undefined} */ icon, /** @type {Colour | null | undefined} */ col) => {
+// The header at the top of every page (docs/HIG.md 5): the page's icon and name, then what it is given, laid out
+// here and nowhere else. V.header(r, title, icon, o): o a colour (the old way: the strip's), or
+//   col      the strip's colour: the selected track's on a page about a track, grey (g2) on one about the song
+//   back     the page this one came from (a page with no tab of its own): a button back to it, before the name
+//   views    the page's views, as tabs after the name: [{ cmd, args, label, icon, on, id }]
+//   actions  the page's few actions, from the right in the order given: [{ id, cmd, args, label, icon, w, ... }]
+//            (K.button's options; { menu: [...items] } makes it a menu button). At most five are drawn; those that
+//            do not fit, and any past five, go under MORE in the same order.
+// Returns the page's rect under the strip, with hx and hw: the strip's free span between the views and the actions.
+const HDR = 26, HB = 18;
+V.header = (/** @type {Rect} */ r, /** @type {string} */ title, /** @type {string | null | undefined} */ icon, /** @type {any} */ o) => {
+  if (o == null || typeof o === 'string') o = { col: o };
+  const col = o.col;
   V.headerCol = col || 'g2';
-  G.fill(r.x, r.y, r.w, 26, col || 'g2');
-  G.fill(r.x, r.y + 26, r.w, 1, 'ink');
-  if (icon) G.icon(icon, r.x + 8, r.y + 1, 'white', col ? 'white' : 'amber', 24);
-  K.label('hdr:' + title, r.x + (icon ? 38 : 10), r.y + 13, 180, title, 'white', 'title');
-  return { x: r.x, y: r.y + 32, w: r.w, h: r.h - 32 };
+  G.fill(r.x, r.y, r.w, HDR, col || 'g2');
+  G.fill(r.x, r.y + HDR, r.w, 1, 'ink');
+  const by = r.y + (HDR - HB) / 2;
+  let x = r.x;
+  if (o.back) { K.button('hdr.back', x + 4, by, 22, HB, { cmd: 'go.' + o.back, label: '', tip: 'Back to ' + String((V.page(o.back) || {}).name || o.back) }); x += 24; }
+  if (icon) G.icon(icon, x + 8, r.y + 1, 'white', col ? 'white' : 'amber', 24);
+  const tx = x + (icon ? 38 : 10), tw = Math.min(180, Math.ceil(G.tw(title, 'title')));
+  K.label('hdr:' + title, tx, r.y + 13, 180, title, 'white', 'title');
+  x = tx + tw + 12;
+  if (o.views && o.views.length) {
+    const items = o.views.map((/** @type {any} */ v) => Object.assign({}, v, { w: v.w || Math.ceil(G.tw(String(v.label || ''), 'ui')) + (v.icon ? 30 : 16) })), total = items.reduce((/** @type {number} */ a, /** @type {any} */ v) => a + v.w + 2, -2);
+    K.tabs('hdr.views', x, by, total, HB, items, { col: o.viewCol || 'amber', ink: 'ink' });
+    x += total + 12;
+  }
+  // the actions, from the right; what does not fit, and any past five, under MORE
+  const acts = /** @type {any[]} */ ((o.actions || []).filter(Boolean)), wOf = (/** @type {any} */ a) => a.w || (a.label === '' ? 24 : Math.ceil(G.tw(String(a.label != null ? a.label : (a.cmd && C.get(a.cmd) ? C.buttonOpts(a.cmd, a.args).label : '') || ''), 'ui')) + (a.icon === null ? 14 : 30));
+  let shown = acts.slice(0, 5), room = r.x + r.w - 8 - x;
+  const need = (/** @type {any[]} */ l) => l.reduce((/** @type {number} */ n, /** @type {any} */ a) => n + wOf(a) + 4, 0) + (l.length < acts.length ? 64 : 0);
+  while (shown.length && need(shown) > room) shown = shown.slice(0, -1);
+  const rest = acts.slice(shown.length);
+  let ax = r.x + r.w - 8;
+  if (rest.length) { ax -= 60; K.menuButton('hdr.more', ax, by, 60, HB, { cmd: 'menu.more', label: 'MORE', icon: null, menuW: 200, items: () => rest.flatMap((/** @type {any} */ a) => a.menu ? (typeof a.menu === 'function' ? a.menu() : a.menu) : [a.cmd ? { cmd: a.cmd, args: a.args } : a]) }); ax -= 4; }
+  for (const a of shown.slice().reverse()) {
+    const w = wOf(a); ax -= w;
+    const id = a.id || 'hdr.' + (a.cmd || a.label);
+    if (a.menu) K.menuButton(id, ax, by, w, HB, Object.assign({}, a, { items: a.menu, menu: undefined, id: undefined, w: undefined }));
+    else K.button(id, ax, by, w, HB, Object.assign({}, a, { id: undefined, w: undefined }));
+    ax -= 4;
+  }
+  return { x: r.x, y: r.y + HDR + 6, w: r.w, h: r.h - HDR - 6, hx: x, hw: Math.max(0, ax - x) };
 };
 
 

@@ -555,7 +555,11 @@ interface ScrollbarHandle { by(n: number): void; to(v: number): void; wheel(d: n
 /** a scroll bar drawn this frame (the scroll lint) */
 interface BarRecord { id: string; axis: 'x' | 'y'; x: number; y: number; w: number; h: number; area: Rect; pos: number; view: number; total: number }
 interface MeterOpts { up?: boolean; segs?: number; dim?: boolean | number; bg?: Colour; unlit?: Colour; pad?: number }
-interface PanelOpts { face?: Colour; col?: Colour; icon?: string; ink?: Colour; acc?: Colour | null; right?: number }
+interface PanelOpts { face?: Colour; col?: Colour; /** what the panel's things belong to: its bars, lit buttons and shapes take this colour */ own?: Colour | null; icon?: string; ink?: Colour; acc?: Colour | null; right?: number }
+/** a cell of K.form: a command's name, or the command with its own options, a caption, a shape, a fold */
+type FormCell = string | { cmd?: string; args?: CommandArgs; w?: string | number; h?: number; id?: string; label?: string | null; as?: 'bar' | 'field' | 'pick' | 'seg'; head?: string; gap?: number; text?: string; col?: Colour;
+  radar?: FormCell[]; xy?: FormCell[]; title?: string; more?: string; rows?: (FormCell | FormCell[])[]; tip?: string; [k: string]: unknown };
+interface FormOpts { args?: CommandArgs; lw?: number; h?: number; gap?: number; headCol?: Colour }
 /** a panel drawn this frame and where its regions start */
 interface PanelBox extends Rect { title: string; at: number; layer: number; stop?: false }
 /** where a page's panels end */
@@ -706,6 +710,14 @@ interface S88KitApi {
   panels: PanelRecord[];
   /** a panel; returns its inside */
   panel(x: number, y: number, w: number, h: number, title: string | null | undefined, o?: PanelOpts): Rect;
+  /** the owner colour the controls drawn now take (a panel's own; K.owner sets it where there is no panel) */
+  own: Colour | null; owner(col: Colour | null | undefined): void;
+  /** the smart controls (toolkit/form.js, docs/HIG.md) */
+  control(id: string, x: number, y: number, w: number, h: number, cmd: string, args?: CommandArgs, o?: any): unknown;
+  form(id: string, r: Rect, rows: (FormCell | FormCell[])[], o?: FormOpts): number; formHeight(rows: (FormCell | FormCell[])[], o?: FormOpts): number;
+  more(id: string, x: number, y: number, w: number, o?: { label?: string, less?: string, tip?: string, face?: Colour }): boolean; isMore(id: string): boolean;
+  radar(id: string, x: number, y: number, w: number, h: number, axes: any[], o?: { title?: string, col?: Colour }): void;
+  xy(id: string, x: number, y: number, w: number, h: number, a: any, b: any, o?: { title?: string, col?: Colour, ids?: [string, string], draw?: (x: number, y: number, w: number, h: number) => void }): void;
   section(x: number, y: number, w: number, title: string, c?: Colour): void;
   bevel3(x: number, y: number, w: number, h: number, pressed: boolean | null | undefined, face: Colour, hi?: Colour, lo?: Colour): void;
   sunken(x: number, y: number, w: number, h: number, face: Colour): void;

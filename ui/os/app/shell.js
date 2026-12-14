@@ -64,7 +64,13 @@ A.unfollowing = (/** @type {Song} */ s) => s.tracks.map((t, i) => t.mode !== 3 &
 const keyDown = (t, n, vel) => { if (M.keyIn) M.keyIn(t, n, vel); else M.liveNoteOn(t, n, vel); };
 /** @param {number} t @param {number} n */
 const keyUp = (t, n) => { if (M.keyIn) M.keyIn(t, n, 0); else M.liveNoteOff(t, n); };
+// a fold opened or shut (K.more, docs/HIG.md 6): what a panel keeps out of the way, remembered on this machine
+const MORE_KEY = 's88.more';
+try { Object.assign(U.more, JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem(MORE_KEY)) || '{}') || {}); } catch (e) { /* private mode */ }
 C.defs('global', [
+  { id: 'view.more', args: { id: 'str' }, label: (c, a) => U.more[a.id] ? 'LESS' : 'MORE', noIcon: 'a word', on: (c, a) => !!U.more[a.id], tip: (c, a) => U.more[a.id] ? 'Fold these away' : 'Show what is set less often',
+    when: (c, a) => typeof a.id === 'string' && !!a.id, whyNot: () => 'Name the fold', gen: () => ({ id: 'test' }),
+    run: (c, a) => { if (U.more[a.id]) delete U.more[a.id]; else U.more[a.id] = 1; try { localStorage.setItem(MORE_KEY, JSON.stringify(U.more)); } catch (e) { /* private mode */ } } },
   { id: 'transport.toggle', args: {}, label: 'PLAY OR STOP', noIcon: 'the space bar', keys: ['space'], tip: 'Play or stop', gen: () => ({}), run: () => { A.transport('TOGGLE'); } },
   { id: 'transport.play', args: {}, label: 'PLAY', icon: 'play', on: () => chart().state === 'PLAYING', gen: () => ({}),
     tip: () => chart().state === 'PLAYING' ? 'Stop the song' : X.looping(chart()) ? 'Back to the song at the next bar, from this scene' : 'Play the song from here',
@@ -79,6 +85,7 @@ C.defs('global', [
     tip: () => chart().state === 'RECORDING' ? 'Stop recording' : 'Record into the looping scene', run: () => { A.transport('REC'); } },
   { id: 'transport.metro', args: {}, label: 'METRONOME', icon: 'metro', on: () => !!(M.transport && M.transport.metro), tip: 'Metronome on or off', gen: () => ({}), run: () => { M.transport.metro = !M.transport.metro; } },
   { id: 'transport.fill', args: { on: 'bool' }, label: 'FILL', icon: 'fill', on: () => !!M.fill, tip: 'Hold to play the fill steps', gen: (c, r) => ({ on: r() < 0.5 }), run: (c, a) => { M.fill = !!a.on; } },
+  { id: 'menu.more', args: { open: 'fn?' }, label: 'MORE', noIcon: 'a word', tip: 'The rest of this page\'s actions', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
   { id: 'menu.song', args: { open: 'fn?' }, label: 'SONGS', icon: 'pFiles', tip: 'New, open, save as, export, import', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
   { id: 'file.rename', args: {}, label: 'RENAME…', icon: 'rename', tip: 'Rename the song', prompt: { title: 'RENAME SONG', text: "The song's name:", value: c => c.s.name || '', max: 20 }, gen: (c, r) => ({ value: 'NAME ' + Math.floor(r() * 9) }), run: (c, a) => [O.set(['name'], a.value)] },
   { id: 'file.export', args: {}, label: 'EXPORT PNG', icon: 'export', tip: 'Export the song as a floppy PNG', gen: () => ({}), run: () => A.help.watchWrite('file.export',A.exportSong()) },
