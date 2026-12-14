@@ -13,13 +13,14 @@ try {
     await S88C.exec('song.init',{}, {confirmed:true});
     S88C.exec('track.select',{t:1});
     S88C.exec('patch.value',{key:'cut',value:40});
+    S88C.exec('cube.view',{id:'v.cube',v:'slices'}); // (the filter's cube in pads: CUT across the first)
     const acid=S88App.help.tuts.find(t=>t.key==='acid');
     S88App.help.preview({...acid,page:'sound',steps:acid.steps.filter(s=>s.sweep)});
     S88C.exec('transport.play');
   });
-  await p.waitForFunction(()=>S88App.playing() && S88K.byId('v.cut'),null,{timeout:8000});
+  await p.waitForFunction(()=>S88App.playing() && S88K.byId('v.cube.xy'),null,{timeout:8000});
   const {x,y,w}=await p.evaluate(()=>{
-    const h=S88K.byId('v.cut'), box=document.querySelector('#scr').getBoundingClientRect();
+    const h=S88K.byId('v.cube.xy'), box=document.querySelector('#scr').getBoundingClientRect();
     return {x:box.left+h.x*box.width/1024,y:box.top+(h.y+h.h/2)*box.height/640,w:h.w*box.width/1024};
   });
   await p.mouse.move(x+w*.43,y);

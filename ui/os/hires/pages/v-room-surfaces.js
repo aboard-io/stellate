@@ -176,9 +176,10 @@ function cube(spec, x, y, w, h) {
     const name = q.op.table || 'SAW', d = V.cubeOfSet.dims(name), c = q.chip, cp = /** @type {any} */ (M).cubePos, live = ((cp && cp[U.track]) || [])[0];
     const at = (/** @type {number[]} */ v, /** @type {number} */ i) => v.length ? v[Math.min(i, v.length - 1)] | 0 : 0;
     const places = c ? Array.from({ length: Math.min(16, c.n) }, (_, i) => ({ x: at(c.ms[0], i), y: at(c.ms[1], i), z: at(c.ms[2], i), time: i ? 120 : 0 })) : [];
-    K.cube(q.id, cx, qy, cw, qh, { dims: d, axes: ['CUBE', 'CUBE Y', 'CUBE Z'], col: 'opTABLE', title: name + ' · THE CHIP', read: V.cubeOfSet.read(name, d, q.op),
+    // (the track's chip: its colour, as CHIP's)
+    K.cube(q.id, cx, qy, cw, qh, { dims: d, axes: ['CUBE', 'CUBE Y', 'CUBE Z'], col: G.TRACK[U.track % 8], title: name + ' · THE CHIP', read: V.cubeOfSet.read(name, d, q.op),
       live: live ? [live[0], live[1], live[2] || 0] : null, view: 'frames', views: ['frames', 'wire', 'slices'],
-      paths: c ? [{ places: places.length ? places : [{ x: 0, y: 0, z: 0, time: 0 }], loop: c.loop, col: 'opTABLE' }] : [], edit: c ? 0 : null, pathEdit: c ? A.roomChipEdit() : null });
+      paths: c ? [{ places: places.length ? places : [{ x: 0, y: 0, z: 0, time: 0 }], loop: c.loop }] : [], edit: c ? 0 : null, pathEdit: c ? A.roomChipEdit() : null });
   }
   K.owner(null); K.panels.push({ stop: true, at: K.hits.length }); // (the room's buttons are no panel's)
 }

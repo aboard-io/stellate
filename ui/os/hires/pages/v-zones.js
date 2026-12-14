@@ -43,7 +43,8 @@ function draw(r) {
   const tab = U.midi.tab | 0;
   const b = V.header(r, 'MIDI', 'piano', {
     views: [0, 1, 2].map(v => ({ id: 'zn.tab.' + v, cmd: 'midi.tab', args: { v }, label: A.MIDI_TABS[v] })),
-    actions: [{ id: 'zn.midi', cmd: 'midi.web', icon: null, w: 88 }, !tab && { id: 'zn.clear', cmd: 'zone.clear', w: 88 }, !tab && { id: 'zn.add', cmd: 'zone.add', primary: true, label: 'ADD ZONE', w: 90 }] });
+    // (docs/HIG.md 8: CLEAR only with a zone to clear; WEB MIDI by name, it was a blank button)
+    actions: [{ id: 'zn.midi', cmd: 'midi.web', icon: null, label: 'WEB MIDI', w: 88 }, !tab && A.zones().length > 0 && { id: 'zn.clear', cmd: 'zone.clear', w: 88 }, !tab && { id: 'zn.add', cmd: 'zone.add', primary: true, label: 'ADD ZONE', w: 90 }] });
   if (tab === 1) out(b);
   else if (tab === 2) clock(b);
   else zones(b);

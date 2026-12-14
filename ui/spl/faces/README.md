@@ -8,8 +8,8 @@ a bar, a field, a choice.
 use "faces"
 let face = {
   title: "VOICE",
-  point: [setting("cut"), setting("res")],
-  radar: [setting("fenv"), setting("keytrack"), setting("drive")],
+  cube: [setting("cut"), setting("res"), setting("fenv")],
+  radar: [setting("keytrack"), setting("drive"), setting("glide")],
   rows: [[setting("filter"), setting("level")]],
   more: [[setting("bits"), command("track.dac")]]
 }
@@ -19,6 +19,7 @@ let face = {
 | --- | --- |
 | `rows` | Always on the panel. Each row holds up to six commands, side by side. |
 | `more` | Folded away until you press MORE. |
+| `cube` | Three settings as one place: across, up, in depth. Cutoff, resonance and the envelope's amount make the filter's cube, its response read at every place and its envelope drawn through it. |
 | `point` | Two settings as one dot: the first across, the second up. |
 | `radar` | Three to eight settings as one shape. Drag a corner. |
 

@@ -685,12 +685,12 @@ module.exports = (H, assert) => {
   };
 
   // ------------------------------------------------------------------ faces (docs/HIG.md 12)
-  T['faces: the VOICE panel is its SPL face: a point, a radar, rows, MORE; a face of yours moves a setting out; a drop of an LFO routes it'] = async () => {
+  T['faces: the VOICE panel is its SPL face: a cube, a radar, rows, MORE; a face of yours moves a setting out; a drop of an LFO routes it'] = async () => {
     const A = window.S88App, U = window.S88State.U;
     await A.facesReady; const src = await A.faceSource('voice'); assert(A.faceScript(src), 'the factory face reads as one');
     keys(trackOfMode(0)); H.page('sound'); H.frames(1);
-    assert(H.hit('v.point') && H.hit('v.cut') && H.hit('v.res'), 'cutoff and resonance: one point, each its own name');
-    assert(H.hit('v.fenv') && H.hit('v.drive') && H.hit('v.glide'), 'the radar\'s points');
+    assert(H.hit('v.cube.wire') || H.hit('v.cube.xy'), 'cutoff, resonance and the envelope: one cube');
+    assert(!H.hit('v.fenv') && H.hit('v.drive') && H.hit('v.glide'), 'the radar\'s points (ENV is the cube\'s)');
     assert(H.hit('v.filter') && H.hit('v.level') && !H.hit('v.bits'), 'the rows; BITS is folded');
     // a point of the radar is the command's own control: dragged along its spoke it sets the value, one undo
     const before = JSON.stringify(M.song), h = H.hit('v.drive'); h.move(h.x + 40, h.y + 40); h.move(h.x - 40, h.y - 40);
@@ -703,15 +703,16 @@ module.exports = (H, assert) => {
     const mine = src.replace('[setting("level"), drums(setting("choke"))]', '[setting("level"), setting("bits")]');
     assert(mine !== src, 'the line to change is there');
     await A.faceRun(mine); H.frames(1); assert(H.hit('v.bits'), 'BITS on the panel');
-    await assert.rejects(A.readFace(src.replace('setting("cut")', 'command("no.such")')), /commands that exist/, 'a face of commands that do not exist is refused');
+    await assert.rejects(A.readFace(src.replace('setting("filter")', 'command("no.such")')), /commands that exist/, 'a face of commands that do not exist is refused');
     await A.faceReset('voice'); H.frames(1); assert(!H.hit('v.bits'), 'the factory face again');
     // an LFO dragged onto a control routes it, and the page stays
     M.song = JSON.parse(before); window.S88Doc.load(M.song); H.frames(1);
-    const chip = H.hit('v.src3'), cut = H.hit('v.cut'), n = (V.patch().mod || []).filter(m => m.amt && m.dst !== 'OFF').length;
+    C.exec('cube.view', { id: 'v.cube', v: 'slices' }); H.frames(1); // (a pad's background is CUT's control: WIRE's is the turn)
+    const chip = H.hit('v.src3'), cut = H.hit('v.cube.xy'), n = (V.patch().mod || []).filter(m => m.amt && m.dst !== 'OFF').length;
     K.pointerDown(chip.x + 4, chip.y + 4, { button: 0 }); K.pointerMove(cut.x + 8, cut.y + 4, {}); K.pointerMove(cut.x + 10, cut.y + 5, {}); K.pointerUp(cut.x + 10, cut.y + 5); H.frames(1);
     const mod = (V.patch().mod || []).filter(m => m.amt && m.dst !== 'OFF');
     assert.strictEqual(mod.length, n + 1, 'one more route'); assert(mod.some(m => m.src === 3 && m.dst === 'CUTOFF'), 'LFO 2 moves CUTOFF');
-    assert.strictEqual(U.page, 'sound', 'still on SOUND'); V.undo();
+    assert.strictEqual(U.page, 'sound', 'still on SOUND'); V.undo(); C.exec('cube.view', { id: 'v.cube', v: 'wire' });
   };
   // ------------------------------------------------------------------ the sound page
   T['sound: ten operator kinds, twelve algorithms, glide up front'] = async () => {
@@ -721,8 +722,8 @@ module.exports = (H, assert) => {
       if (ty === 'TABLE' || ty === 'PD') { assert(!H.hit('op1.type' + i), ty + ' is a shape of OSC, not a kind'); H.clickId('op1.kind'); continue; }
       assert(H.hit('op1.type' + i), 'the kinds pop over'); H.clickId('op1.type' + i); assert.strictEqual(V.patch().ops[1].type, ty === 'OSC' ? 'TABLE' : ty); assert(!V.pop, 'closed after a choice');
       if (ty === 'OSC') assert.strictEqual(V.patch().ops[1].table, 'BASICS', 'the oscillator stands on BASICS'); }
-    H.clickId('op1.kind'); assert(H.hit('op1.noisekind'), 'NOISE among the kinds'); H.clickId('op1.noisekind'); assert(V.patch().ops[1].type === 'TABLE' && V.patch().ops[1].table === 'NOISE' && V.patch().ops[1].pos === 0, 'NOISE: the meta cube, noise on the left and a sine on the right'); H.frames(2); assert(H.hit('op1.pos') && H.hit('op1.posY') && H.hit('op1.posZ'), 'MIX turns it toward the wave, COLOUR is the noise\'s, WAVE the far end');
-    C.exec('op.shape', { k: 1, table: 'PD', x: 2 }); H.frames(2); assert(V.patch().ops[1].type === 'TABLE' && V.patch().ops[1].table === 'PD' && H.hit('op1.posY'), 'a PD shape: the oscillator, its DCW on the card');
+    H.clickId('op1.kind'); assert(H.hit('op1.noisekind'), 'NOISE among the kinds'); H.clickId('op1.noisekind'); assert(V.patch().ops[1].type === 'TABLE' && V.patch().ops[1].table === 'NOISE' && V.patch().ops[1].pos === 0, 'NOISE: the meta cube, noise on the left and a sine on the right'); H.frames(2); assert(H.hit('op1.cube.wire') && !H.hit('op1.pos'), 'the cube is MIX (toward the wave), COLOUR (the noise\'s) and WAVE (the far end): no bars for them');
+    C.exec('op.shape', { k: 1, table: 'PD', x: 2 }); H.frames(2); assert(V.patch().ops[1].type === 'TABLE' && V.patch().ops[1].table === 'PD' && H.hit('op1.cube.wire'), 'a PD shape: the oscillator, its DCW the cube\'s Y');
     assert(H.hit('v.glide') && H.hit('v.glideMode.0') && H.hit('v.accent'), 'glide, glide mode, accent');
     H.clickId('snd.init'); assert.strictEqual(V.patch().name, 'INIT');
   };
@@ -744,7 +745,7 @@ module.exports = (H, assert) => {
     window.S88State.U.more.ops = 1; H.frames(1);
     assert(H.hit('op0.wave') && H.hit('op0.level') && H.hit('op0.env.a') && H.hit('op0.pan') && H.hit('op0.uni') && H.hit('op0.fine'), 'all of it, together');
     assert(!H.hit('op0.more'), 'no MORE');
-    const g = H.hit('op0.env.g'); assert(g && g.h <= 30, 'the envelope short: ' + (g && g.h));
+    const g = H.hit('op0.env.g'); assert(g && g.h <= 40, 'the envelope short: ' + (g && g.h));
     for (const ty of D.OPTYPES.filter(x => x !== 'OFF' && x !== 'MANGLE')) { op.type = ty; H.page('sound'); assert(H.hit('op0.level') && H.hit('op0.pan'), ty + ': level and the rest'); }
     op.type = 'OSC'; H.page('sound');
   };

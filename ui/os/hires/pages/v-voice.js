@@ -102,11 +102,12 @@ V.cubeView = (id, x, y, w, h) => {
   K.label(id + '.x0', x + 4, Math.round(y + 8 + sm * 6 + 8), tws(lo) + 1, lo, 'wellDim', 'small'); K.label(id + '.x1', x + ml - 4 - tws(hi) - 1, Math.round(y + 8 + sm * 6 + 8), tws(hi) + 1, hi, 'wellDim', 'small');
   K.region(x, y, ml, h, { id, cursor: 'arrow', tip: 'The sung vowels as a cube, and where the singer is in it now' });
   const q = (/** @type {number} */ v, /** @type {number} */ n) => Math.round(v / n * 127);
-  K.cube(id + '.k', x + ml + 4, y, w - ml - 4 - (side ? sw + 6 : 0), ch, { dims: [8, 5, 5], axes: SC.axes, col: 'amber', view: 'wire', bare: id.startsWith('lo.'), views: ['wire', 'slices', 'frames'],
+  // (the track's singer: the track's colour, docs/HIG.md 13)
+  K.cube(id + '.k', x + ml + 4, y, w - ml - 4 - (side ? sw + 6 : 0), ch, { dims: [8, 5, 5], axes: SC.axes, col: G.TRACK[U.track % 8], view: 'wire', bare: id.startsWith('lo.'), views: ['wire', 'slices', 'frames'],
     title: SC.vowels[clamp(near, 0, 4)] + (note ? ' ' + note : '') + ' ' + eff,
     read: (px, py, pz) => ({ label: SC.vowels[clamp(Math.round(py / 127 * 4), 0, 4)] + ' ' + M.noteName(SC.notes[clamp(Math.round(px / 127 * 7), 0, 7)]) }),
     live: [q(CUBE.x, 7), q(CUBE.y, 4), q(CUBE.z, 4)],
-    paths: T.length > 1 ? [{ places: T.map(p => ({ x: q(p[0], 7), y: q(p[1], 4), z: q(p[2], 4) })), col: at.live ? 'amberDk' : 'wellDim' }] : [] });
+    paths: T.length > 1 ? [{ places: T.map(p => ({ x: q(p[0], 7), y: q(p[1], 4), z: q(p[2], 4) })), col: at.live ? undefined : 'wellDim' }] : [] });
   // what is sung: the phoneme and the word, the note and how hard
   if (side) readout(id, x + w - sw, y + 4, sw, h - 8, [note, eff].filter(Boolean));
   else { const sp = M.speechNow || {}, k = sp.k ? String(sp.k) : '';
@@ -239,10 +240,10 @@ V.voicePanel = (op, k, x, y, w, h) => {
     else rows.unshift([['vc.effort', 'voice.effort'], ['vc.ring', 'voice.ring'], ['vc.open', 'voice.open']], [['vc.tongue', 'voice.tongue'], ['vc.nasal', 'voice.nasal'], ['vc.growl', 'voice.growl']], [['vc.vib', 'voice.vib'], ['vc.vibRate', 'voice.vibRate']]);
     if (smore || rh < 76) fields(rows, srr.x, cy, srr.w, sb, 68); }
   // ---- THE VOWEL SQUARE
-  // (three tabs for its title: THROAT, CUBE, SQUARE; the one lit is what the panel shows)
+  // (three tabs for its title: CUBE, the main picture of the singer (docs/HIG.md 13), SQUARE, THROAT; the one lit is what the panel shows)
   const show = U.voiceThroat | 0, vr = K.panel(x3, sy, w3, sh, '', { own: tcol, icon: 'pVoice' });
   const tabW = Math.min(w3 - 26, 168), wide = (tabW - 4) / 3 >= G.tw('SQUARE', 'small') + 6;
-  K.tabs('vc.show', x3 + w3 - 4 - tabW, sy + 3, tabW, 14, [1, 2, 0].map(v => ({ id: 'vc.show' + v, cmd: 'voice.show', args: { v }, icon: null, label: wide ? ['SQUARE', 'THROAT', 'CUBE'][v] : ['SQ', 'THR', 'CUBE'][v] })), { font: 'small' });
+  K.tabs('vc.show', x3 + w3 - 4 - tabW, sy + 3, tabW, 14, [2, 0, 1].map(v => ({ id: 'vc.show' + v, cmd: 'voice.show', args: { v }, icon: null, label: wide ? ['SQUARE', 'THROAT', 'CUBE'][v] : ['SQ', 'THR', 'CUBE'][v] })), { font: 'small' });
   if (show === 1) { V.tractView('vc.tract', vr.x, vr.y + 2, vr.w, vr.h - 4); return; }
   if (show === 2) { V.cubeView('vc.cube', vr.x, vr.y + 2, vr.w, vr.h - 4); return; }
   const side = Math.max(40, Math.min(vr.w, vr.h - 46));

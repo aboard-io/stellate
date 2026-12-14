@@ -57,6 +57,10 @@ const hasChip = (/** @type {CommandCtx} */ c) => !!chipOf(c);
 const CP = (/** @type {CommandCtx} */ c, /** @type {(string | number)[]} */ ...rest) => PP(c).concat('chip', ...rest);
 const macOf = (/** @type {CommandCtx} */ c, /** @type {number} */ k) => { const ch = chipOf(c), m = ch && ch[MACS[k]]; return m && Array.isArray(m.v) ? m : mac(); };
 const okMac = (/** @type {CommandArgs} */ a) => Number.isInteger(a.mac) && a.mac >= 0 && a.mac < MACS.length;
+// the cube registers (CUBE, CUBE Y, CUBE Z): one path, its length the longest's; a shorter one holds its last value
+const CUBE = [5, 6, 7];
+const cubeLen = (/** @type {CommandCtx} */ c) => Math.max(0, ...CUBE.map(q => macOf(c, q).v.length));
+const held = (/** @type {number[]} */ v, /** @type {number} */ n) => { const o = v.slice(0, n); while (o.length < n) o.push(o.length ? o[o.length - 1] : 0); return o; };
 const wramOf = (/** @type {CommandCtx} */ c) => { const ch = chipOf(c); return ch && Array.isArray(ch.wram) && ch.wram.length ? ch.wram : [SINE32]; };
 const waveSel = (/** @type {CommandCtx} */ c) => clamp(U.chip.wave | 0, 0, wramOf(c).length - 1);
 /** @returns {[string, CommandArgs]} */
@@ -122,12 +126,14 @@ C.defs('chip', [
   { id: 'chip.tick', args: { mac: 'int', d: 'int' }, label: (c, a) => a.d < 0 ? 'DROP A TICK' : 'ADD A TICK', short: (c, a) => a.d < 0 ? '-' : '+', icon: (c, a) => a.d < 0 ? 'del' : 'plus',
     when: (c, a) => hasChip(c) && okMac(a) && (a.d < 0 ? macOf(c, a.mac).v.length > 0 : macOf(c, a.mac).v.length < MAXLEN), needs,
     tip: (c, a) => a.d < 0 ? 'The last tick off the macro' : 'A tick more on the macro, as the last', gen: (c, r) => hasChip(c) ? { mac: rnd(r, MACS.length), d: r() < 0.3 ? -1 : 1 } : null,
-    run: (c, a) => { const m = macOf(c, a.mac); U.chip.mac = a.mac; return [O.set(CP(c, MACS[a.mac]), resized(Object.assign(mac(), m), clamp(m.v.length + (a.d < 0 ? -1 : 1), 0, MAXLEN), a.mac))]; } },
+    run: (c, a) => { const m = macOf(c, a.mac), n = clamp(m.v.length + (a.d < 0 ? -1 : 1), 0, MAXLEN); U.chip.mac = a.mac;
+      return (a.mac >= 5 ? CUBE : [a.mac]).map(q => O.set(CP(c, MACS[q]), resized(Object.assign(mac(), macOf(c, q)), n, q))); } }, // (the cube registers, one path: as long as each other)
   { id: 'chip.point', args: { mac: 'int', key: 'str' }, label: (c, a) => a.key === 'rel' ? 'RELEASE POINT' : 'LOOP POINT', short: (c, a) => a.key === 'rel' ? 'REL' : 'LOOP', noIcon: 'a field',
     when: (c, a) => hasChip(c) && okMac(a) && (a.key === 'loop' || a.key === 'rel') && macOf(c, a.mac).v.length > 0, needs: c => hasChip(c) ? ['chip.tick', { mac: U.chip.mac | 0, d: 1 }] : needChip(),
     tip: (c, a) => a.key === 'rel' ? 'Where a held note waits: let go, the macro goes on' : 'Where the macro goes back to at its end',
     value: { path: (c, a) => CP(c, MACS[a.mac], a.key), min: -1, max: (c, a) => macOf(c, a.mac).v.length - 1, def: -1,
-      map: (/** @type {number} */ v, /** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => clamp(Math.round(v), -1, macOf(c, a.mac).v.length - 1), fmt: (/** @type {number} */ v) => v < 0 ? 'OFF' : String(v) },
+      map: (/** @type {number} */ v, /** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => clamp(Math.round(v), -1, macOf(c, a.mac).v.length - 1), fmt: (/** @type {number} */ v) => v < 0 ? 'OFF' : String(v),
+      also: (c, a, v) => a.mac >= 5 ? CUBE.filter(q => q !== a.mac && macOf(c, q).v.length).map(q => O.set(CP(c, MACS[q], a.key), clamp(v, -1, macOf(c, q).v.length - 1))) : [] }, // (the cube registers: one loop, one release)
     gen: (c, r) => { const k = rnd(r, MACS.length), n = macOf(c, k).v.length; return hasChip(c) && n ? { mac: k, key: r() < 0.5 ? 'loop' : 'rel', value: rnd(r, n + 1) - 1 } : null; } },
   { id: 'chip.mode', args: { mac: 'int' }, label: 'MACRO MODE', noIcon: 'its label', when: (c, a) => hasChip(c) && (a.mac === 0 || a.mac === 1), needs,
     tip: (c, a) => a.mac === 1 ? 'Cents added up each tick, or set outright' : 'Semitones over the note, or a fixed note',
@@ -140,7 +146,23 @@ C.defs('chip', [
       const pt = (/** @type {any} */ x) => Number.isInteger(x) && x >= 0 && x < n ? x : -1;
       return [O.set(CP(c, MACS[a.mac]), mac(v.map(x => clamp(x, lo, hi)), pt(a.loop), pt(a.rel), mode))]; } },
   { id: 'chip.clear', args: { mac: 'int' }, label: 'CLEAR THE MACRO', short: 'CLEAR', icon: 'init', when: (c, a) => hasChip(c) && okMac(a) && macOf(c, a.mac).v.length > 0, needs: c => hasChip(c) ? ['chip.tick', { mac: U.chip.mac | 0, d: 1 }] : needChip(),
-    tip: (c, a) => 'Clear ' + MNAME[clamp(a.mac | 0, 0, MACS.length - 1)] + ': no ticks', gen: (c, r) => ({ mac: rnd(r, MACS.length) }), run: (c, a) => [O.set(CP(c, MACS[a.mac]), mac())] },
+    tip: (c, a) => a.mac >= 5 ? 'Clear the cube\'s path: CUBE, CUBE Y and CUBE Z' : 'Clear ' + MNAME[clamp(a.mac | 0, 0, MACS.length - 1)] + ': no ticks', gen: (c, r) => ({ mac: rnd(r, MACS.length) }),
+    run: (c, a) => (a.mac >= 5 ? CUBE : [a.mac]).map(q => O.set(CP(c, MACS[q]), mac())) },
+  // the cube registers as one path (docs/HIG.md 13): tick i is the place [CUBE, CUBE Y, CUBE Z]; a place set, added or
+  // dropped is the three at once, one undo step (a drag of a place, merged)
+  { id: 'chip.place', args: { i: 'int', x: 'num', y: 'num', z: 'num', add: 'bool?' }, label: (c, a) => a.add ? 'ADD A PLACE' : 'A PLACE OF THE PATH', short: (c, a) => a.add ? '+' : 'PLACE', icon: 'plus',
+    when: (c, a) => { const n = cubeLen(c); return hasChip(c) && Number.isInteger(a.i) && a.i >= 0 && (a.add ? a.i <= n && n < MAXLEN : a.i < n); }, needs,
+    whyNot: c => hasChip(c) ? 'No tick there: click in the cube to add one' : 'Add a chip first',
+    tip: (c, a) => a.add ? 'A tick more on the cube\'s path, here: CUBE, CUBE Y and CUBE Z at once' : 'Move the tick\'s place in the cube: CUBE, CUBE Y and CUBE Z at once',
+    gen: (c, r) => hasChip(c) ? { i: rnd(r, Math.max(1, cubeLen(c))), x: rnd(r, 128), y: rnd(r, 128), z: rnd(r, 128), add: r() < 0.4 || !cubeLen(c) } : null,
+    run: (c, a) => { const n = cubeLen(c), i = a.i | 0, at = [a.x, a.y, a.z].map(v => clamp(Math.round(+v || 0), 0, 127)); U.chip.mac = 5;
+      return CUBE.map((q, j) => { const m = macOf(c, q), v = held(m.v, n); if (a.add) v.splice(i, 0, at[j]); else v[i] = at[j];
+        const up = (/** @type {number} */ p) => p < 0 ? -1 : a.add && p >= i && i < n ? p + 1 : p; return O.set(CP(c, MACS[q]), mac(v, up(m.loop), up(m.rel), 0)); }); } },
+  { id: 'chip.unplace', args: { i: 'int' }, label: 'DROP THE PLACE', short: 'DEL', icon: 'del', when: (c, a) => hasChip(c) && Number.isInteger(a.i) && a.i >= 0 && a.i < cubeLen(c) && cubeLen(c) > 1, needs,
+    whyNot: () => 'The cube\'s path keeps one place at least', tip: 'Take the tick off the cube\'s path: CUBE, CUBE Y and CUBE Z at once',
+    gen: (c, r) => cubeLen(c) > 1 ? { i: rnd(r, cubeLen(c)) } : null,
+    run: (c, a) => { const n = cubeLen(c), i = a.i | 0, fix = (/** @type {number} */ p) => p < 0 || p === i ? -1 : p > i ? p - 1 : p;
+      return CUBE.map(q => { const m = macOf(c, q), v = held(m.v, n); v.splice(i, 1); return O.set(CP(c, MACS[q]), mac(v, fix(m.loop), fix(m.rel), 0)); }); } },
   { id: 'chip.wram', args: { i: 'int', value: 'num' }, label: 'A WAVE RAM STEP', noIcon: 'a bar', when: (c, a) => hasChip(c) && a.i >= 0 && a.i < 32, needs,
     tip: 'Draw the wave: 32 steps, 0 to 15', gen: (c, r) => hasChip(c) ? { i: rnd(r, 32), value: rnd(r, 16) } : null,
     run: (c, a) => { const w = waveSel(c), wr = wramOf(c).map((/** @type {number[]} */ x) => x.slice()), v = clamp(Math.round(a.value), 0, 15); while (wr[w].length < 32) wr[w].push(8); if (wr[w][a.i] === v && chipOf(c).wram) return []; wr[w][a.i] = v; return [O.set(CP(c, 'wram'), wr)]; } },
@@ -169,5 +191,5 @@ const said = (/** @type {number} */ k, /** @type {number} */ mode, /** @type {nu
 const tickMs = (/** @type {any} */ ch) => { const hz = (ch.rate | 0) === 4 ? (M.song.bpm || 120) / 15 * (ch.sync || 6) : [50, 60, 100, 200][ch.rate | 0]; return (1000 / hz).toFixed(1); };
 // the cents a pitch is out on the period register (A4 shown on the page)
 const centsOut = (/** @type {number} */ hz, /** @type {number} */ clock, /** @type {number} */ voice) => Math.round(1200 * Math.log2(M.chip.quantHz(hz, clock, voice) / hz));
-A.chipParts = { MACS, MNAME, MTIP, RANGE, MODES, VOICES, VTIP, CLOCKS, RATES, BUZZ, MIXES, BLEPS, DUTIES, NOISES, OPN, STARTS, patchOf, chipOf, macOf, wramOf, waveSel, sim, liveTick, posAt, said, tickMs, centsOut, clamp };
+A.chipParts = { MACS, CUBE, cubeLen, MNAME, MTIP, RANGE, MODES, VOICES, VTIP, CLOCKS, RATES, BUZZ, MIXES, BLEPS, DUTIES, NOISES, OPN, STARTS, patchOf, chipOf, macOf, wramOf, waveSel, sim, liveTick, posAt, said, tickMs, centsOut, clamp };
 })();

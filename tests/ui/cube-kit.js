@@ -142,13 +142,42 @@ module.exports = (H, assert) => {
 
   T['cube kit: on SOUND an oscillator card shows its cube; EXPAND gives it the width, WIRE; the lints hold'] = async () => {
     setup(); H.page('sound'); H.frames(2);
-    assert(H.hit('op0.cube.view'), 'the cube on the card: ' + K.hits.filter(h => /^op0\./.test(h.id)).map(h => h.id + ' ' + h.w).join(', ')); lints('SOUND with a cube oscillator');
-    H.clickId('op0.cube.expand'); H.frames(1);
+    assert(H.hit('op0.cube.wire') && !H.hit('op0.cube.view'), 'the cube on the card, no strip of its own: ' + K.hits.filter(h => /^op0\./.test(h.id)).map(h => h.id + ' ' + h.w).join(', ')); lints('SOUND with a cube oscillator');
+    assert(!H.hit('op0.pos') && !H.hit('op0.posY'), 'the point is SHAPE and WIDTH: no bars for them');
+    assert(H.hit('snd.k.view') && H.hit('snd.k.wander') && H.hit('snd.k.expand') && !K.hits.some(h => /^op[1-3]\.cube\.(view|wander|expand)$/.test(h.id)), 'one strip on the page (docs/HIG.md 13)');
+    H.clickId('snd.k.expand'); H.frames(1);
     assert.strictEqual(V.cubeWideOp(V.patch()), 0, 'expanded'); assert.strictEqual(K.cube.state('op0.cube').view, 'wire', 'WIRE when wide');
     const wr = H.hit('op0.cube.wire'); assert(wr && wr.w > 400, 'the width of the page');
     lints('SOUND with the cube expanded');
     C.exec('path.add', {}); C.exec('op.value', { k: 0, key: 'drive', value: 1 }); H.frames(1); lints('SOUND, the cube on a path');
-    H.clickId('op0.cube.expand'); assert.strictEqual(V.cubeWideOp(V.patch()), -1, 'narrow again');
+    H.clickId('op0.narrow'); assert.strictEqual(V.cubeWideOp(V.patch()), -1, 'narrow again');
+  };
+
+  // (docs/HIG.md 13) the filter's cube on SOUND: CUT, RES and ENV one place, the voice's face (ui/spl/faces/voice.spl)
+  T['cube kit: SOUND\'s filter is a cube: it draws, the point drags in one undo, the envelope a path through it, the page\'s strip speaks for it, lints clean'] = async () => {
+    const start = V.clone(M.song);
+    try {
+      await window.S88App.facesReady; setup(); Object.assign(V.patch(), { filter: 1, cut: 64, res: 20, fenv: 0, menv: { a: 10, d: 300, s: 40, r: 200 } }); Doc.sync(); Doc.seal();
+      H.page('sound'); H.frames(2);
+      const w = H.hit('v.cube.wire'); assert(w, 'the filter\'s cube, WIRE'); assert(!H.hit('v.cut') && !H.hit('v.fenv'), 'no bars nor a point for CUT, RES, ENV beside it');
+      assert.deepStrictEqual(K.cube.state('v.cube') && (K.cube.state('v.cube').trail || []).length > 0, true, 'drawn'); lints('SOUND, the filter\'s cube');
+      // the point dragged in a pad: CUT and RES, one undo step
+      C.exec('cube.view', { id: 'v.cube', v: 'slices' }); H.frames(1);
+      const xy = H.hit('v.cube.xy'), h0 = steps(); assert(xy, 'SLICES: CUT across RES');
+      H.drag(xy.x + xy.w * 0.25, xy.y + xy.h * 0.75, xy.x + xy.w * 0.8, xy.y + xy.h * 0.3); H.frames(1);
+      assert(V.patch().cut > 64 && V.patch().res > 20, 'CUT and RES followed: ' + V.patch().cut + ' ' + V.patch().res); assert.strictEqual(steps(), h0 + 1, 'one undo step a drag');
+      V.undo(); assert.deepStrictEqual([V.patch().cut, V.patch().res], [64, 20], 'undo puts it back');
+      lints('SOUND, the filter\'s cube in pads');
+      // ENV: its envelope drawn as a path along CUT: rest, its height, its sustain, rest
+      C.exec('patch.value', { key: 'fenv', value: 40 }); C.exec('cube.view', { id: 'v.cube', v: 'wire' }); H.frames(2);
+      const fc = K.hits.find(q => q.id === 'v.cube.wire'); assert(fc, 'WIRE again');
+      U.cubeView['v.cube'] = { v: 'ribbon' }; H.frames(1); lints('SOUND, the filter\'s envelope as a path, RIBBON'); U.cubeView['v.cube'] = { v: 'wire' };
+      // the strip over the cards speaks for the cube under the pointer
+      H.move(fc.x + fc.w / 2, fc.y + fc.h / 2); H.frames(4); // (the strip draws before the cube: it reads the hover a frame later than the cube)
+      const said = H.texts.filter(t => Math.abs(t.y - H.hit('snd.k.view').y - 7) <= 4).sort((a, b) => a.x - b.x).map(t => t.s).join(' '); // (the strip's words, as drawn)
+      assert(/HERE OPENS TO \d+ +CUT \d+ RES \d+ ENV [+-]?\d+/.test(said), 'HERE: the cutoff and where the envelope takes it, each in its own units: ' + said);
+      H.move(-100, -100); H.frames(2);
+    } finally { V.setSong(start); U.cubeView = {}; H.frames(1); }
   };
 
   // (docs/HIG.md 13, "Hands"; docs/CUBE.md, "Paths are first-class")

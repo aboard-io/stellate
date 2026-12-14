@@ -1,5 +1,6 @@
-// STELLATE 88 page: CHIP (spec section 63). The old sound chips' ways on a sound: the five MACROS, a value a tick drawn
-// as bars (ARP, PITCH, VOL, DUTY, NOISE; a loop point and a release point marked on them, the tick a note is on lit),
+// STELLATE 88 page: CHIP (spec section 63). The old sound chips' ways on a sound: the MACROS, a value a tick drawn as
+// bars (ARP, PITCH, VOL, DUTY, NOISE; a loop point and a release point marked on them, the tick a note is on lit) and
+// the cube registers as one path through the cube (CUBE: the cube is the face, its three registers' bars under MORE),
 // the CHIP VOICES (each operator a PULSE, TRI, WAVE, NOISE or BUZZ channel), the period register's CLOCK and the MIX,
 // WAVE RAM drawn in 32 steps of 4 bits, the BUZZER's shape and period. No tab: SOUND opens it (its parent).
 (function () {
@@ -63,7 +64,7 @@ function buzzArt(ch, x, y, w, h) {
   for (let i = 0; i <= 64; ++i) { const e = i / 32 * 1.999, q = M.chip.VOL[M.chip.buzzStep(ch.buzz | 0, e)]; pts.push([Math.round(x + 3 + i / 64 * (w - 6)), Math.round(y + h - 4 - q * (h - 8))]); }
   G.poly(pts, 'amber', 1);
 }
-V.chip = { bars, waveBars, buzzArt };
+V.chip = { bars, waveBars, buzzArt, tickDesc }; // (tickDesc: LO-RES CHIP's cube is this one)
 
 // ======================================================================= the page
 /** @param {Rect} r */
@@ -84,17 +85,23 @@ function draw(r) {
   if (hasWave) wave(c0, ch, cols[0][0], by, hasBuzz ? cols[0][1] : c.w - 12, BH);
   if (hasBuzz) buzzer(ch, hasWave ? cols[1][0] : cols[0][0], by, hasWave ? cols[1][1] : c.w - 12, BH);
 }
-// the five macros: a tab each, the one in focus as bars, its length, loop, release and mode under them
+// the macros: a tab each, the one in focus as bars, its length, loop, release and mode under them. The cube registers
+// (CUBE, CUBE Y, CUBE Z) are one tab: their ticks one path through the cube, which is the face; their bars under MORE
 /** @param {CommandCtx} c0 @param {any} ch @param {number} x @param {number} y @param {number} w @param {number} h */
 function macros(c0, ch, x, y, w, h) {
-  const k = clamp(U.chip.mac | 0, 0, MACS.length - 1), m = macOf(c0, k), tick = liveTick(c0);
-  const p = K.panel(x, y, w, h, 'MACROS · A TICK IS ' + tickMs(ch) + ' MS', { own: G.TRACK[U.track % 8], icon: 'stairs' });
-  const tb = K.cols(p.x, p.w, MACS.map(() => '1fr'), 3);
-  MACS.forEach((/** @type {string} */ _, /** @type {number} */ q) => K.button('chip.m' + q, tb[q][0], p.y, tb[q][1], 18, { cmd: 'chip.mac', args: { mac: q }, label: MNAME[q] + ' ' + macOf(c0, q).v.length, font: 'small' }));
-  if (!m.v.length) { K.button('chip.more', p.x, p.y + 24, 200, 24, { cmd: 'chip.tick', args: { mac: k, d: 1 }, label: 'ADD A TICK', primary: true, tip: P.MTIP[k] }); return; } // (nothing to draw yet: the button that adds the first)
-  const bh = p.h - 22 - 46, cubeW = k >= 5 && p.w >= 400 ? Math.min(220, Math.round(p.w * 0.36)) : 0; // (CUBE, CUBE Y, CUBE Z: their ticks as places in a cube, beside the bars)
-  bars(ch, k, p.x, p.y + 22, p.w - (cubeW ? cubeW + 8 : 0), bh, { id: 'chip.bars', tick });
-  if (cubeW) tickCube(c0, ch, k, tick, p.x + p.w - cubeW, p.y + 22, cubeW, bh);
+  const k = Math.min(5, clamp(U.chip.mac | 0, 0, MACS.length - 1)), m = macOf(c0, k), tick = liveTick(c0), cube = k === 5, n = cube ? P.cubeLen(c0) : m.v.length, more = cube && K.isMore('chip.cube');
+  const p = K.panel(x, y, w, h, 'MACROS · A TICK IS ' + tickMs(ch) + ' MS', { own: G.TRACK[U.track % 8], icon: 'stairs', right: cube ? 64 : 0 });
+  if (cube) K.more('chip.cube', x + w - 58, y + 2, 54, { tip: 'CUBE, CUBE Y and CUBE Z as bars, a tick each' });
+  const tb = K.cols(p.x, p.w, MACS.slice(0, 6).map(() => '1fr'), 3);
+  MACS.slice(0, 6).forEach((/** @type {string} */ _, /** @type {number} */ q) => K.button('chip.m' + q, tb[q][0], p.y, tb[q][1], 18, { cmd: 'chip.mac', args: { mac: q }, label: MNAME[q] + ' ' + (q === 5 ? P.cubeLen(c0) : macOf(c0, q).v.length), font: 'small', on: q === k }));
+  if (!n) { K.button('chip.more', p.x, p.y + 24, 200, 24, { cmd: 'chip.tick', args: { mac: k, d: 1 }, label: 'ADD A TICK', primary: true, tip: P.MTIP[k] }); return; } // (nothing to draw yet: the button that adds the first)
+  const bh = p.h - 22 - 46 + (cube ? 20 : 0);
+  if (cube) { // the cube the face; under MORE its three registers as bars beside it
+    const bw = more ? Math.min(260, Math.round(p.w * 0.4)) : 0, cw = p.w - (bw ? bw + 8 : 0);
+    tickCube(c0, ch, tick, p.x, p.y + 22, cw, bh);
+    if (bw) { const rh = Math.floor((bh - 8) / 3); [5, 6, 7].forEach((q, j) => { const by = p.y + 22 + j * (rh + 4);
+      bars(ch, q, p.x + p.w - bw, by, bw, rh, { id: 'chip.bars' + q, tick, small: true }); K.label('chip.bn' + q, p.x + p.w - bw + 4, by + rh - 7, 60, MNAME[q], 'wellText', 'small'); }); }
+  } else bars(ch, k, p.x, p.y + 22, p.w, bh, { id: 'chip.bars', tick });
   const ry = p.y + 26 + bh, g = K.cols(p.x, p.w, [30, 30, '1fr', '1fr', '1fr', 60], 4);
   K.button('chip.less', g[0][0], ry, g[0][1], 18, { cmd: 'chip.tick', args: { mac: k, d: -1 }, label: '', iconSize: 12 });
   K.button('chip.more', g[1][0], ry, g[1][1], 18, { cmd: 'chip.tick', args: { mac: k, d: 1 }, label: '', iconSize: 12 });
@@ -102,6 +109,7 @@ function macros(c0, ch, x, y, w, h) {
   K.field('chip.rel', g[3][0], ry, g[3][1], 18, Object.assign(C.bind('chip.point', { mac: k, key: 'rel' }), { label: 'REL', lw: 30 }));
   K.button('chip.clear', g[5][0], ry, g[5][1], 18, { cmd: 'chip.clear', args: { mac: k }, font: 'small' });
   if (k < 2) K.pick('chip.mode', g[4][0], ry, g[4][1], 18, /** @type {PickOpts} */ (Object.assign(C.bind('chip.mode', { mac: k }), { label: 'MODE', lw: 36, opts: MODES[k] })));
+  if (cube) return; // (the cube says its places)
   const tip = MNAME[k] + ': ' + m.v.slice(0, 16).map((/** @type {number} */ q) => said(k, m.mode | 0, q)).join(' ') + (m.v.length > 16 ? ' ...' : '');
   K.elide('chip.vals', p.x, ry + 30, p.w, tip, 'g4', 'small');
 }
@@ -133,19 +141,29 @@ function voices(c0, pt, ch, x, y, w, h) {
   yy += 22;
   K.pick('chip.step', p.x, yy, p.w, 18, /** @type {PickOpts} */ (Object.assign(C.bind('chip.value', { key: 'step' }), { label: 'CUBE', lw: 52, opts: ['MIXED', 'STEPPED'] }))); // (docs/CUBE.md: a cube read on a frame)
 }
-// the cube registers' ticks as places (docs/CUBE.md, the chip and the cube): tick i is the place [CUBE, CUBE Y, CUBE Z]
-// at i (a macro shorter than the others holds its last value), drawn as a path through the cube of the operator the
-// chip reads it with; the tick a note is on, the point. STEPPED: each tick a frame alone
-/** @param {CommandCtx} c0 @param {any} ch @param {number} k @param {number} tick @param {number} x @param {number} y @param {number} w @param {number} h */
-function tickCube(c0, ch, k, tick, x, y, w, h) {
+// the cube registers' ticks as places (docs/CUBE.md, the chip and the cube; docs/HIG.md 13): tick i is the place [CUBE,
+// CUBE Y, CUBE Z] at i (a register shorter than the others holds its last value), one path through the cube of the
+// operator the chip reads it with, a tick a place. It is edited as a path: a click in the cube adds a tick after the one
+// chosen, a place drags, Delete drops it, the LOOP and REL flags drag onto places (chip.place, chip.unplace, chip.point:
+// the three registers at once). The tick a note is on is the live point. STEPPED: each tick a frame alone
+/** @param {CommandCtx} c0 @param {any} ch @param {number} tick @returns {CubeDesc} */
+function tickDesc(c0, ch, tick) {
   const pt = /** @type {Patch} */ (patchOf(c0)), op = (pt.ops || []).find(o => o.type === 'TABLE'), name = op ? op.table || 'SAW' : 'BASICS', d = V.cubeOfSet.dims(name);
-  const ms = [5, 6, 7].map(q => macOf(c0, q)), n = Math.max(1, ...ms.map(m => m.v.length)), at = (/** @type {any} */ m, /** @type {number} */ i) => m.v.length ? clamp(m.v[Math.min(i, m.v.length - 1)] | 0, 0, 127) : 0;
-  const pl = Array.from({ length: Math.min(16, n) }, (_, i) => ({ x: at(ms[0], i), y: at(ms[1], i), z: at(ms[2], i), time: i ? +tickMs(ch) : 0 }));
-  const m = ms[k - 5], cur = tick >= 0 ? posAt(m, tick) : -1;
-  K.cube('chip.cube', x, y, w, h, { dims: d, axes: ['CUBE', 'CUBE Y', 'CUBE Z'], col: 'opTABLE', title: name + ((ch.step | 0) ? ' · STEPPED' : ''), read: V.cubeOfSet.read(name, d, op),
-    live: cur >= 0 ? [pl[Math.min(cur, pl.length - 1)].x, pl[Math.min(cur, pl.length - 1)].y, pl[Math.min(cur, pl.length - 1)].z] : null,
-    paths: [{ places: pl, loop: m.loop, rel: m.rel, col: 'opTABLE' }], view: 'frames', views: ['frames', 'wire', 'slices'] });
+  const ms = [5, 6, 7].map(q => macOf(c0, q)), n = Math.max(1, P.cubeLen(c0)), at = (/** @type {any} */ m, /** @type {number} */ i) => m.v.length ? clamp(m.v[Math.min(i, m.v.length - 1)] | 0, 0, 127) : 0;
+  const pl = Array.from({ length: n }, (_, i) => ({ x: at(ms[0], i), y: at(ms[1], i), z: at(ms[2], i), time: i ? +tickMs(ch) : 0 }));
+  const cur = tick >= 0 ? posAt(ms[0], tick) : -1, lp = cur >= 0 ? pl[Math.min(cur, pl.length - 1)] : null;
+  const r = (/** @type {number} */ v) => Math.round(clamp(v, 0, 127)), mg = (/** @type {string | undefined} */ m) => m ? { merge: m } : {};
+  /** @type {CubePathEdit} */
+  const pe = { cmds: ['chip.place', 'chip.place', 'chip.unplace', 'chip.point'],
+    add: (i, p, m) => C.exec('chip.place', { i, x: r(p[0]), y: r(p[1]), z: r(p[2]), add: true }, mg(m)),
+    move: (i, p, m) => C.exec('chip.place', { i, x: r(p[0]), y: r(p[1]), z: r(p[2]) }, mg(m)),
+    del: i => C.exec('chip.unplace', { i }),
+    point: (key, i, m) => C.exec('chip.point', { mac: 5, key, value: i }, mg(m)) };
+  return { dims: d, axes: ['CUBE', 'CUBE Y', 'CUBE Z'], col: G.TRACK[U.track % 8], title: name + ((ch.step | 0) ? ' · STEPPED' : ''), read: V.cubeOfSet.read(name, d, op),
+    live: lp ? [lp.x, lp.y, lp.z] : null, paths: [{ places: pl, loop: ms[0].loop, rel: ms[0].rel }], edit: 0, pathEdit: pe, view: 'wire', views: ['wire', 'frames', 'slices', 'ribbon'] };
 }
+/** @param {CommandCtx} c0 @param {any} ch @param {number} tick @param {number} x @param {number} y @param {number} w @param {number} h */
+const tickCube = (c0, ch, tick, x, y, w, h) => K.cube('chip.cube', x, y, w, h, tickDesc(c0, ch, tick));
 const fmtC = (/** @type {number} */ q) => (q > 0 ? '+' : '') + q + 'C';
 // wave RAM: the waves (a tab each, + for another), the one picked drawn as 32 bars
 /** @param {CommandCtx} c0 @param {any} ch @param {number} x @param {number} y @param {number} w @param {number} h */

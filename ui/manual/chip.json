@@ -29,13 +29,22 @@
     {
       "name": "MACROS",
       "where": "the large panel at the left",
-      "text": "A tab for each macro. The one picked is drawn as bars, a tick each: drag across them to draw. The arrow along the top is the loop; the white bar is the release point. The tick a note is on is lit amber. + and - add or drop a tick at the end; CLEAR empties it. A script writes one with chip.set. CUBE is the cube register: where the sound's cube oscillators stand on SHAPE, a tick each.",
+      "text": "A tab for each macro. The one picked is drawn as bars, a tick each: drag across them to draw. The arrow along the top is the loop; the white bar is the release point. The tick a note is on is lit amber. + and - add or drop a tick at the end; CLEAR empties it. A script writes one with chip.set.",
       "cmds": [
         "chip.mac",
         "chip.bar",
         "chip.tick",
         "chip.clear",
         "chip.set"
+      ]
+    },
+    {
+      "name": "CUBE",
+      "where": "the last macro tab",
+      "text": "CUBE, CUBE Y and CUBE Z are one path through the sound's cube, a tick a place: where its cube oscillators stand, tick by tick. Click in the cube to add a tick after the one chosen, drag a place, Delete drops it; LOOP and REL go on all three. MORE shows the three as bars.",
+      "cmds": [
+        "chip.place",
+        "chip.unplace"
       ]
     },
     {

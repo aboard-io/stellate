@@ -235,18 +235,18 @@ A.roomKinds.cube = {
     return true;
   },
 };
-/** the chip's ticks edited as a path through the keys' cube: a place added is a tick added on all three registers */
+/** the chip's ticks edited as a path through the keys' cube: a place is a tick of all three cube registers at once
+ * (chip.place, chip.unplace: one command, one undo step) */
+let chipAdds = 0; // (a merge key a tick added: its one undo step)
 A.roomChipEdit = () => {
-  /** @param {(ms: number[][]) => void} f @param {string | undefined} [m] */
-  const put = (f, m) => { const t = chipTicks(); if (!t) return; const ms = t.ms.map(v => v.slice()), n = Math.max(1, t.n);
-    ms.forEach(v => { while (v.length < n) v.push(v.length ? v[v.length - 1] : 0); }); // (a register shorter than the others holds its last value: written out)
-    f(ms); ms.forEach((v, a) => C.exec('chip.set', { mac: 5 + a, v, loop: t.loop >= 0 && t.loop < v.length ? t.loop : 0 }, m ? { merge: m + ':' + a } : {}));
-    if (U.room.phase === 'goal') C.exec('room.try'); };
-  const r = (/** @type {number} */ v) => Math.round(Math.max(0, Math.min(127, v)));
-  return /** @type {CubePathEdit} */ ({ cmds: ['chip.set', 'chip.set', 'chip.set'],
-    add: (at, p) => put(ms => ms.forEach((v, a) => v.splice(Math.max(0, Math.min(v.length, at)), 0, r(p[a])))),
-    move: (i, p, m) => put(ms => ms.forEach((v, a) => { if (i < v.length) v[i] = r(p[a]); }), m),
-    del: i => put(ms => { if (ms[0].length > 1) ms.forEach(v => v.splice(i, 1)); }) });
+  const r = (/** @type {number} */ v) => Math.round(Math.max(0, Math.min(127, v))), tried = () => { if (U.room.phase === 'goal') C.exec('room.try'); };
+  const xyz = (/** @type {number[]} */ p) => ({ x: r(p[0]), y: r(p[1]), z: r(p[2]) });
+  return /** @type {CubePathEdit} */ ({ cmds: ['chip.place', 'chip.place', 'chip.unplace'],
+    add: (at, p, m) => { const t = chipTicks(); if (!t) return; const mg = m || 'room.chip:' + (++chipAdds);
+      if (!t.n && at > 0) C.exec('chip.place', { i: 0, x: 0, y: 0, z: 0, add: true }, { merge: mg }); // (no tick yet: the place drawn at the start is the first, in the same step)
+      C.exec('chip.place', Object.assign({ i: Math.max(0, Math.min(t.n || (at > 0 ? 1 : 0), at)), add: true }, xyz(p)), { merge: mg }); tried(); },
+    move: (i, p, m) => { const t = chipTicks(); if (!t || i >= t.n) return; C.exec('chip.place', Object.assign({ i }, xyz(p)), m ? { merge: m } : {}); tried(); },
+    del: i => { if (C.can('chip.unplace', { i })) C.exec('chip.unplace', { i }); tried(); } });
 };
 
 C.defs('studios', [

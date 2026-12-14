@@ -16,16 +16,18 @@ module.exports = (H, assert) => {
     Object.assign(op0(), { type: 'TABLE', table: 'BASICS', pos: 0, posY: 0, posZ: 0, drive: 0, rule: 0, wrapX: 0 }); delete V.patch().paths; Doc.sync(); Doc.seal(); U.cubeView = {}; U.cubeSel = {}; U.cubeWide = -1; return t; };
   const steps = () => Doc.history.length;
 
-  T['cube pages: SOUND, a cube expanded over the page: every view, its set, a new PATH, MIX or STEP, WRAP, where it stands; one undo each'] = async () => {
+  T['cube pages: SOUND, a cube expanded over the page: every view, its set, a new PATH, MIX or STEP, WRAP, the PATHS; one undo each'] = async () => {
     const start = V.clone(M.song);
     try {
       setup(); H.page('sound'); H.frames(1); C.exec('cube.wide', { k: 0 }); H.frames(2);
-      for (const id of ['op0.narrow', 'op0.view.wire', 'op0.view.frames', 'op0.drive', 'op0.newpath', 'op0.rule0', 'op0.rule1', 'op0.wrapX', 'op0.originX', 'op0.fpos', 'op0.flevel']) assert(H.hit(id), 'the focused cube has ' + id);
+      for (const id of ['op0.narrow', 'op0.view.wire', 'op0.view.frames', 'op0.drive', 'op0.newpath', 'op0.rule0', 'op0.rule1', 'op0.wrapX', 'op0.originX', 'op0.flevel']) assert(H.hit(id), 'the focused cube has ' + id);
+      assert(!H.hit('op0.fpos') && !H.hit('op0.cube.expand') && !H.hit('op0.paths.new'), 'where it stands is the point (no bars), one NARROW, no PATHS panel over nothing');
       assert(!H.hit('op1.cube.view') && !H.hit('op1.face0'), 'over the page: the other cards are not drawn');
       lints('SOUND, a cube expanded');
       let h = steps(); H.clickId('op0.newpath'); assert(V.patch().paths && V.patch().paths.length === 1 && op0().drive === 1, 'NEW: a path, the operator on it'); assert.strictEqual(steps(), h + 1, 'one undo step');
       assert.deepStrictEqual([op0().pos | 0, op0().posY | 0], [V.patch().paths[0].places[0].x, V.patch().paths[0].places[0].y], 'it starts where the point stands');
       H.frames(1); assert(H.hit('op0.cube.wander') && H.hit('op0.rmpath') && !H.hit('op0.wander'), 'with a path: REMOVE; WANDER on the cube\'s strip alone');
+      assert(H.hit('op0.paths.new') && H.hit('op0.paths.p0'), 'the song\'s PATHS under the left column, the new one a chip'); lints('SOUND, a cube expanded with its PATHS');
       h = steps(); H.clickId('op0.rule1'); assert.strictEqual(op0().rule, 1, 'STEP'); H.clickId('op0.wrapX'); assert(op0().wrapX, 'WRAP X'); assert.strictEqual(steps(), h + 2, 'one undo each');
       H.frames(1); C.exec('cube.view', { id: 'op0.cube', v: 'torus' }); H.frames(1); assert(H.hit('op0.view.torus'), 'wrapped: TORUS among the views'); lints('SOUND, the focused cube wrapped, as a TORUS');
       H.clickId('op0.narrow'); assert.strictEqual(V.cubeWideOp(V.patch()), -1, 'NARROW: back to the cards');
@@ -81,9 +83,18 @@ module.exports = (H, assert) => {
       setup(); C.exec('path.add', {}); C.exec('lfo.shape', { k: 1, value: 13 }); H.page('mod'); H.frames(2);
       assert(H.hit('md.paths.s0') && H.hit('md.paths.new'), 'MOD: PATHS, the sound\'s own a source, NEW a path in the library'); assert(K.hits.some(q => /^md\.l1\.cube\./.test(q.id)), 'the CUBE LFO\'s cube');
       lints('MOD, the paths and a CUBE LFO');
-      // CHIP: CUBE, CUBE Y, CUBE Z against a cube
+      // CHIP: CUBE, CUBE Y, CUBE Z one path through a cube, edited there (docs/HIG.md 13)
       C.exec('chip.add', {}); H.page('chip'); C.exec('chip.mac', { mac: 5 }); C.exec('chip.tick', { mac: 5, d: 1 }); C.exec('chip.tick', { mac: 5, d: 1 }); H.frames(2);
       assert(K.hits.some(q => /^chip\.cube\./.test(q.id)), 'CHIP: the cube registers in a cube'); lints('CHIP, the cube macro');
+      const cr = () => ['cube', 'cubeY', 'cubeZ'].map(q => V.patch().chip[q].v.length);
+      assert.deepStrictEqual(cr(), [2, 2, 2], '+ is a tick on all three registers: one path');
+      assert(!H.hit('chip.m6') && !H.hit('chip.m7') && !H.hit('chip.bars'), 'one CUBE tab; the bars under MORE');
+      const hc = steps(); C.exec('chip.place', { i: 1, x: 127, y: 64, z: 32 }, { merge: 'drag:t' }); C.exec('chip.place', { i: 1, x: 120, y: 60, z: 30 }, { merge: 'drag:t' });
+      assert.deepStrictEqual(['cube', 'cubeY', 'cubeZ'].map(q => V.patch().chip[q].v[1]), [120, 60, 30], 'a place is the three registers at once'); assert.strictEqual(steps(), hc + 1, 'a drag of a place, one undo');
+      C.exec('chip.place', { i: 1, x: 10, y: 20, z: 30, add: true }); assert.deepStrictEqual(cr(), [3, 3, 3], 'a place added on all three');
+      C.exec('chip.point', { mac: 5, key: 'loop', value: 1 }); assert.deepStrictEqual(['cube', 'cubeY', 'cubeZ'].map(q => V.patch().chip[q].loop), [1, 1, 1], 'one loop for the three');
+      C.exec('chip.unplace', { i: 0 }); assert.deepStrictEqual(cr(), [2, 2, 2], 'a place dropped from all three'); assert.strictEqual(V.patch().chip.cube.loop, 0, 'the loop stays on its place');
+      U.more['chip.cube'] = 1; H.frames(1); assert(H.hit('chip.bars5.r') && H.hit('chip.bars7.r'), 'MORE: the three registers as bars'); lints('CHIP, the cube with its bars'); delete U.more['chip.cube'];
       // ARRANGE: the row's glyph, the cube at its smallest
       const tt = M.song.tracks.findIndex((x, i) => V.tableOpOf(i) >= 0); H.page('arrange'); H.frames(1); const g = H.hit('song.cube' + tt);
       assert(g && g.w === 16 && g.h === 16, 'ARRANGE: the glyph, 16 x 16');
