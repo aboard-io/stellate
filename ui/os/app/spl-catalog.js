@@ -580,6 +580,7 @@ window.S88App.splFiles = {
     "lowpass",
     "plucked-string",
     "smoother",
+    "stiff-string",
     "string",
     "tremolo"
   ],
@@ -977,6 +978,12 @@ window.S88App.splMetadata = {
     "factory": "12",
     "icon": "fx:FILTER",
     "about": "Lower Base, then raise Sense. Listen for the attack returning as the tail stays soft."
+  },
+  "effects/stiff-string": {
+    "title": "Stiff string",
+    "factory": "11",
+    "icon": "oPLUCK",
+    "about": "Set Pitch to E4. Raise Stiffness and watch the upper peaks move right of the numbered lines."
   },
   "effects/string": {
     "title": "Second string",

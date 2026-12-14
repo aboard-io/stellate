@@ -336,7 +336,7 @@ end`);
       return channel.every((v,i)=>v===Math.fround(expected[i]) && v===Math.fround(wasm[k][i]));
     }),name+' preserves the old state through both outputs and across the chunk boundary');
   }
-  for (const f of ['lowpass', 'folder', 'echo', 'tremolo', 'string', 'smoother', 'line-enhancer', 'plucked-string', 'diffuser']) {
+  for (const f of ['lowpass', 'folder', 'echo', 'tremolo', 'string', 'smoother', 'line-enhancer', 'plucked-string', 'diffuser', 'stiff-string']) {
     const src = readFileSync(join(root, 'ui/spl/effects', f + '.spl'), 'utf8'), r = E.from(src), p = r.prog, v = MC.verify(p);
     let worst = 0, refOk = true, eng1 = true;
     for (const knobs of [p.defaults, p.defaults.map((_, i) => (i * 37 + 13) % 101), p.defaults.map(() => 0), p.defaults.map(() => 100)]) {
@@ -450,6 +450,35 @@ end`);
     const js=MC.machine(delay.prog,sr).run(l,rr,[]), engine=call('microRun',delay.prog,l,rr,[],sr);
     check((code[tap][2]>=8)===hoist && write[2]===2 && js.R.every((v,i)=>Math.abs(v-expected[i])<1e-6 &&
       v===Math.fround(engine[1][i]) && js.L[i]===Math.fround(l[i])),name+' delay shares output safely and respects clock buffers '+(ref.error||''));
+  }
+  const folded=E.from('effect FOLD\nmono()\nhighpass(100,0.7)\nlowpass(1800,1)\nlet dry = right\nleft = left * 0.25\nright = right + dry * 0.5\nend');
+  const foldOps=folded.prog.code;
+  check(foldOps.filter(c=>c[0]==='BQ').length===2 && foldOps.filter(c=>c[0]==='KLAST').length===1 &&
+    foldOps[0][0]==='BADD' && folded.sourceLines[0]===2 && folded.sourceLines[1]===2,
+    'mono shares one filtered input and traces the downmix to its declaration');
+  for (const other of [rr,l.map(x=>-x)]) {
+    const js=MC.machine(folded.prog,sr).run(l,other,[]);
+    const ref=await S.run(E.reference(folded,l,other,{sr}),quiet);
+    const engine=call('microRun',folded.prog,l,other,[],sr);
+    check(ref.ok && [js.L,js.R].every((ch,k)=>{
+      const expected=JSON.parse(ref.out[k]);
+      return ch.every((v,i)=>v===Math.fround(engine[k][i]) && Math.abs(v-expected[i])<1e-6 &&
+        (other===rr?Math.abs(js.R[i]-6*js.L[i])<1e-6:v===0));
+    }),'mono averages before filtering, cancels opposite inputs and allows separate stereo outputs');
+  }
+  for (const [body,at] of [['mono(1)',2],['left = mono()',2],['mono()\nmono()',3],
+    ['highpass(100,1)\nmono()',3],['if left > 0\n  mono()\nend',3]]) {
+    let error;
+    try { E.from('effect BAD\n'+body+'\nend'); } catch(e) { error=e; }
+    check(error?.line===at && /mono\(\)/.test(error.message),'mono diagnostic for '+body.split('\n')[0]);
+  }
+  const partials=E.from('effect LENS\nknob F\nscope partials F\ncontrol F "Pitch" exp 110 440 "Hz"\nend');
+  check(partials.face.partialKnob===0,'partial spectrum can use a frequency control declared later');
+  for (const [text,at] of [['scope partials Y',3],['scope partials X',3],
+    ['scope 100 ms\nscope partials X',4],['scope partials X\nscope 100 ms',4]]) {
+    let error;
+    try { E.from('effect LENS\nknob X\n'+text+'\nend'); } catch(e) { error=e; }
+    check(error?.line===at,'partial spectrum requires one view and a tuned control');
   }
   const scoped=E.from('effect LENS\nscope 160 ms\nleft = left * 0.5\nend');
   check(scoped.face.scopeMs===160 && JSON.stringify(scoped.prog.code)===

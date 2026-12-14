@@ -155,7 +155,7 @@ Doc.listeners.push((why,ops)=>{
   if (effect.bpm===M.song.bpm) return;
   const bpm=M.song.bpm || 120;
   const d=effect={...effect,...testBuffers(effect.read,bpm,effect.hit,!!effect.side,effect),
-    wet:undefined,peak:undefined,error:undefined};
+    wet:undefined,peak:undefined,spectrum:undefined,error:undefined};
   setTimeout(()=>renderEffect(d),60);
 });
 /** @param {boolean} hit */
@@ -183,6 +183,34 @@ function testBuffers(read,bpm,hit,connected,prior) {
   return {bpm,samplesPerBeat,scopeSamples,scopeMs:read.face.scopeMs && Math.round(1000*scopeSamples/testRate),hit,dry,side};
 }
 /** @param {EffectDraft} d */
+function partialSpectrum(d) {
+  const k=d.read.face.partialKnob;
+  if (k==null || !d.wet) return;
+  const c=d.read.face.controls[k], pitch=P.controlNumber(c,d.values[k]/100);
+  const hz=c.unit==='MIDI'?440*Math.pow(2,(pitch-69)/12):pitch;
+  // Share the DSP frame transform. Retain only the first ten partials
+  // and take the stronger channel at each frequency to avoid cancellation.
+  const n=16384, binHz=testRate/n;
+  const levels=new Float32Array(Math.min(n/2+1,Math.floor(hz*10.5/binHz)+1));
+  const re=new Float64Array(n), im=new Float64Array(n);
+  const fft=previewFft ??= window.S88MicroFrame.makeFft(n);
+  let peak=0;
+  for (const channel of d.wet) {
+    const len=Math.min(n,channel.length);
+    for (let i=0;i<len;i++) re[i]=channel[i]*(0.5-0.5*Math.cos(2*Math.PI*i/len));
+    re.fill(0,len); im.fill(0);
+    fft.run(re,im,false);
+    for (let i=1;i<levels.length;i++) {
+      levels[i]=Math.max(levels[i],Math.hypot(re[i],im[i]));
+      peak=Math.max(peak,levels[i]);
+    }
+  }
+  // A relative 60 dB scale keeps faint overtones visible.
+  if (peak>0) for (let i=1;i<levels.length;i++) levels[i]=Math.max(0,1+Math.log10(levels[i]/peak)/3);
+  return {hz,binHz,levels,limit:Math.min(10.5,testRate/(2*hz))};
+}
+/** @type {ReturnType<S88MicroFrameApi['makeFft']>|undefined} */ let previewFft;
+/** @param {EffectDraft} d */
 function renderEffect(d) {
   if (A.effectDraft()!==d) return;
   const silent=d.note===-1;
@@ -206,7 +234,7 @@ function renderEffect(d) {
     left.set(L,i); right.set(R,i);
     i+=part.length;
     if (i<left.length) setTimeout(block,0);
-    else { d.wet=[left,right]; d.peak=peak; }
+    else { d.wet=[left,right]; d.peak=peak; d.spectrum=partialSpectrum(d); }
   }
   block();
 }

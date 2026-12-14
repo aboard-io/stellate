@@ -151,6 +151,7 @@ type PixelPlan = {title?:string;ch:number;knobs:Record<number,number>} & (
   {backdrop:string;seed:number;program:{kind:'BACKDROP';name:string;graph?:never;knobs?:never;about?:never}}
 );
 interface EffectDraft {
+  spectrum?:{hz:number; binHz:number; limit:number; levels:Float32Array};
   bpm:number; samplesPerBeat:number; scopeSamples:number; scopeMs?:number;
   src:string; base:Song; read:S88EffectRead; values:number[]; source:boolean; scroll:number;
   dry:Float32Array; note?:number; hold?:number; velocity?:number; side?:Float32Array|null; wet?:Float32Array[]; error?:string; hit:boolean; peak?:number;

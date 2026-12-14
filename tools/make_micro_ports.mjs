@@ -656,41 +656,8 @@ OWN.push(prog('DIODE WDF', 'Two diodes clipping a resistor and capacitor, modell
     for (const c of [0, 1]) { A.op('BMULK', o[c], o[c], og); A.op('BSUB', o[c], o[c], c); A.op('BMULK', o[c], o[c], P4); A.op('BADD', c, c, o[c]); }
   }, 4));
 
-OWN.push(null); // Slot 10 comes from SPL.
-
-// STIFF STRING: a string from a line tuned to the sample by a first-order allpass (its fraction of a sample), with
-// three more allpasses in its loop that delay the highs less than the lows (STIFF: a piano's or a bar's partials sharp), its
-// last two samples averaged (TONE) and fed back (DECAY); the track excites it, both sides together
-OWN.push(prog('STIFF STRING', 'A string whose partials go sharp as it stiffens, like a piano\'s or a bar\'s: a line, a fractional-delay allpass and three dispersing allpasses, a sample at a time. P1 PITCH, P2 DECAY, P3 STIFF, P4 TONE.',
-  ['PITCH', 'DECAY', 'STIFF', 'TONE'], [40, 70, 50, 60], A => {
-    const pit = kline(A, P1, 28, 88), hz = A.k(), aK = A.k(), bK = A.k(), R = A.k(), og = A.k(), a = A.k(), disp = A.k(), Dl = A.k(), N = A.k(), fr = A.k(), eta = A.k(), t = A.k(), one = A.kc(1);
-    A.op('KADDI', hz, pit, 0, -69); A.op('KMULI', hz, hz, 0, 1 / 12); A.op('KFN', hz, hz, 0, 1); A.op('KMULI', hz, hz, 0, 440);
-    A.op('KMULI', aK, P4, 0, -0.45); A.op('KADDI', aK, aK, 0, 0.5); A.op('KMULI', bK, aK, 0, -1); A.op('KADDI', bK, bK, 0, 1);
-    A.op('KMULI', R, P2, 0, Math.log2(0.0005 / 0.05)); A.op('KFN', R, R, 0, 1); A.op('KMULI', R, R, 0, -0.05); A.op('KADDI', R, R, 0, 1);
-    A.op('KMULI', og, R, 0, -1); A.op('KADDI', og, og, 0, 1); A.op('KFN', og, og, 0, 6); A.op('KMULI', og, og, 0, 6);
-    // the allpasses' coefficient (0 .. -0.7), their delay at the bottom 3 (1 - a) / (1 + a); the line what is left, its fraction the first allpass's
-    A.op('KMULI', a, P3, 0, -0.7); A.op('KADDI', t, a, 0, 1); A.op('KMULI', disp, a, 0, -3); A.op('KADDI', disp, disp, 0, 3); A.op('KDIV', disp, disp, t);
-    A.op('KDIV', Dl, SR, hz); A.op('KSUB', Dl, Dl, disp); A.op('KSUB', Dl, Dl, aK); A.op('KMAX', Dl, Dl, A.kc(2));
-    A.op('KADDI', N, Dl, 0, -0.5); A.op('KFLOOR', N, N); A.op('KSUB', fr, Dl, N);
-    A.op('KMULI', eta, fr, 0, -1); A.op('KADDI', eta, eta, 0, 1); A.op('KADDI', t, fr, 0, 1); A.op('KDIV', eta, eta, t);
-    // the excitation: both sides, the lows out
-    A.op('QHP', 0, A.kc(40), 0, 0.7); A.op('BADD', 0, 0, 1); A.op('BMULI', 0, 0, 0, 0.5); A.op('BQ', 0, 0, 0, 0);
-    const dl = A.b(), tp = A.b(), v = A.b(), lp = A.b(), u = A.b(), xs = [A.b(), A.b(), A.b(), A.b()], ys = [A.b(), A.b(), A.b(), A.b()];
-    A.op('SAMPLE');
-    A.op('BK', dl, N); A.op('DTAP', tp, dl, 0);
-    for (let i = 0; i < 4; ++i) { // (y = c (x - y') + x'; x' = x: the first the fraction, the rest dispersing)
-      const x = i ? ys[i - 1] : tp;
-      A.op('BSUB', u, x, ys[i]); A.op('BMULK', u, u, i ? a : eta); A.op('BADD', ys[i], u, xs[i]); A.op('BMOV', xs[i], x);
-    }
-    A.op('BMULK', u, lp, aK); A.op('BMOV', lp, ys[3]); A.op('BMULK', v, ys[3], bK); A.op('BADD', v, v, u); A.op('BMULK', v, v, R); A.op('BADD', v, v, 0); A.op('DWRITE', 0, v);
-    A.op('END');
-    A.op('BMULK', 0, v, og); A.op('BMOV', 1, 0);
-    return [0.06];
-  }, 4));
-
-// ---------------------------------------------------------------- the library's rest (spec 74)
-// Factory slots 12 and 13 are supplied by SPL. Keep LOOK COMP at 14.
-OWN.push(null, null);
+// Factory slots 10 through 13 come from SPL. Keep LOOK COMP at 14.
+OWN.push(null, null, null, null);
 // LOOK COMP: a look-ahead compressor. The level is read LOOK ahead of what is heard: the louder side's peak (up at once,
 // down over RELEASE), its excess over THRESHOLD in octaves of level, times 1 - 1 / RATIO, the gain that asks; its
 // reduction eased in over a third of LOOK (and out over RELEASE), so the gain is down before the peak arrives; the track

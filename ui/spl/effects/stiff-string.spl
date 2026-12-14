@@ -1,0 +1,64 @@
+# @title Stiff string
+# @factory 11
+# @icon oPLUCK
+# @about Set Pitch to E4. Raise Stiffness and watch the upper peaks move right of the numbered lines.
+effect "STIFF STRING"
+  about "A single string. Stiffness pushes its upper partials sharp, giving the sound a metallic edge."
+  knob PITCH = 40
+  knob DECAY = 70
+  knob STIFF = 50
+  knob TONE = 60
+  faceplate "Stiff string"
+  meter level
+  signal hit
+  scope partials PITCH
+  control PITCH "Pitch" linear 28 88 "MIDI" "Tune the fundamental, the lowest vibration of the string."
+  control DECAY "Decay" linear 0 100 "%" "Let each hit ring longer."
+  control STIFF "Stiffness" linear 0 100 "%" "Make high frequencies travel faster around the loop."
+  control TONE "Tone" linear 0 100 "%" "Raise this to keep the high overtones audible."
+
+  line string = 0.06
+  state lastTap = 0
+  state lastTuned = 0
+  state lastFirst = 0
+  state lastSecond = 0
+  state lastThird = 0
+
+  mono()
+  highpass(40, 0.7)
+  let pitch = 28 + 60 * PITCH
+  let hz = 440 * pow(2, (pitch - 69) * (1 / 12))
+  let sustain = 1 - 0.05 * pow(2, log2(0.01) * DECAY)
+  let gain = 6 * sqrt(1 - sustain)
+  let older = 0.5 - 0.45 * TONE
+
+  # Shorten the string by the delay added by the three stages and tone control.
+  let a = -0.7 * STIFF
+  let dispersion = (3 - 3 * a) / (1 + a)
+  let period = max(2, sr / hz - dispersion - older)
+  let whole = floor(period - 0.5)
+  let fraction = period - whole
+  let tune = (1 - fraction) / (1 + fraction)
+
+  # The first all-pass supplies the fraction of a sample left over.
+  # The next three shift the upper partials. Each shares a sample with its neighbour.
+  def shift(x, previousIn, previousOut, amount)
+    return (x - previousOut) * amount + previousIn
+  end
+  let wave = tapSamples(string, whole)
+  let tuned = shift(wave, lastTap, lastTuned, tune)
+  let first = shift(tuned, lastTuned, lastFirst, a)
+  let second = shift(first, lastFirst, lastSecond, a)
+  let third = shift(second, lastSecond, lastThird, a)
+  let body = third * (1 - older) + lastThird * older
+  lastTap = wave
+  lastTuned = tuned
+  lastFirst = first
+  lastSecond = second
+  lastThird = third
+
+  let ring = left + body * sustain
+  write(string, ring)
+  left = ring * gain
+  right = left
+end

@@ -9983,7 +9983,13 @@ language (53.1's `numeric`) is the audio back end's. `ui/os/core/spl-effect.js` 
   Strings, lists, maps, reads of the song, commands, FOR and WHILE are not in an effect.
 - **Preview.** `scope 160 ms` displays the first 160 milliseconds of the test signal on both screens.
   Choose an integer from 1 through 1500. The view ends at the last available sample if the signal is shorter.
-  Audition and chip instructions are unchanged.
+  Alternatively, `scope partials PITCH` uses a MIDI or Hz control as the reference for a harmonic grid.
+  Script uses the frame chip's 16,384-point FFT on the first 512 ms of output at 32 kHz, with a Hann window.
+  It takes the larger channel magnitude at each frequency and shows the top 60 dB up to 10.5 times
+  the reference or Nyquist, whichever is lower. Audition and chip instructions are unchanged.
+- **Mono input.** Optional `mono()` comes before filters and calculations. BADD and BMULI average the two
+  channel buffers into B0. Each input filter runs once. Both input names read that one sample through KLAST.
+  Assignments to `left` and `right` remain independent.
 - **The program** (version 4): what depends only on the knobs, `sr` and `bpm` (and constants, set by KSET once a chunk)
   is worked out once per chunk. The SAMPLE ... END region (72) reads each sample from B0 and
   B1 (KLAST), computes on scalar registers (comparisons by KIFNEG, KMIN and a sign, functions by KFN, KPOW,

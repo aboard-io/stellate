@@ -155,8 +155,8 @@ module.exports = (H, assert) => {
       assert.strictEqual(V.faceValue(pitch,41,100),'F3-40c');
       assert.strictEqual(A.faceValue(pitch,41,100),'52.6MIDI');
       const editable=Object.keys(MC.OWN).filter(name=>MC.OWN[name].spl);
-      assert.deepStrictEqual(editable.slice(0,4),['PLUCKED STRING','DIFFUSER','SMOOTHER','LINE ENHANCER']);
-      OWN.push(...editable.slice(4));
+      assert.deepStrictEqual(editable.slice(0,5),['PLUCKED STRING','DIFFUSER','STIFF STRING','SMOOTHER','LINE ENHANCER']);
+      OWN.push(...editable.slice(5));
       assert.strictEqual(D.length, MC.NATIVES.length + OWN.length, 'every insert of the machine is there to open, and the factory\'s own after them: ' + D.length);
       assert.deepStrictEqual(D.slice(MC.NATIVES.length).map(m => m.name), OWN, 'the factory\'s own (49.4) last');
       const PORTS = ['TRANCE GATE', 'CHOPPER', 'FILTER', 'DRIVE', 'CRUSHER', 'AUTOPAN', 'COMPRESSOR', 'NOISE GATE', 'WAH', 'TREMOLO', 'EXCITER', 'DE-ESSER', 'RING MOD', 'LO-FI', 'ECHO'].concat(OWN);
@@ -1288,6 +1288,30 @@ module.exports = (H, assert) => {
       assert.deepStrictEqual(A.inserts(M.song.tracks[1])[0].p.slice(0,4),[20,64,60,35]);
       Doc.undo(); Doc.undo(); assert.strictEqual(json(M.song),before);
     } finally { L.playBuffer=play; Doc.load(original); Object.assign(U.design,design); Object.assign(U.spl,saved); H.frames(1); }
+  };
+  T['design: Stiff String shows the measured partials against the selected pitch'] = async () => {
+    const original=V.clone(M.song), saved={...U.spl}, design={...U.design};
+    try {
+      await C.exec('song.init',{}, {confirmed:true}); H.page('design');
+      await C.exec('spl.open',{name:'effects/stiff-string'});
+      const before=json(M.song);
+      const partial=(k)=>{
+        const {hz,binHz,levels}=A.effectDraft().spectrum;
+        assert(Math.abs(hz-329.628)<0.01);
+        let peak=0;
+        for (let i=1;i<levels.length;i++)
+          if (Math.abs(i*binHz/hz-k)<0.4 && levels[i]>levels[peak]) peak=i;
+        return peak*binHz/hz;
+      };
+      C.exec('spl.effect',{k:0,value:60});
+      for (const stiff of [0,100]) {
+        C.exec('spl.effect',{k:2,value:stiff}); H.wait(300); H.frames(2);
+        assert(Math.abs(partial(1)-1)<0.01);
+        assert(Math.abs(partial(6)-(stiff?6.275:6))<0.025);
+        lints('partial spectrum');
+      }
+      assert.strictEqual(json(M.song),before);
+    } finally { Doc.load(original); Object.assign(U.spl,saved); Object.assign(U.design,design); H.frames(1); }
   };
   T['design: Diffuser magnifies early reflections and keeps the full audition'] = async () => {
     const original=V.clone(M.song), saved={...U.spl}, design={...U.design};

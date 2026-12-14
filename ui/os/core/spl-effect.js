@@ -27,7 +27,7 @@
 (function () {
   const MC = window.S88Micro;
   const filters = new Map([['lowpass','QLP'],['highpass','QHP'],['allpass','QAP'],['bandpass','QBP']]);
-  const delayOps = ['tap','tapSamples','write'];
+  const chipOps = ['mono','tap','tapSamples','write', ...filters.keys()];
   const operands = new Map(MC.OPS.map(op=>[op[0],op]));
   const writable=Array.from({length:MC.NK},(_,i)=>i).filter(i=>!MC.isInput(i));
 
@@ -181,6 +181,7 @@
     /** @type {string[]} */ const knobs = []; /** @type {number[]} */ const defaults = [], knobLines = [];
     /** @type {[string, number][]} */ const lns = []; /** @type {[string, number][]} */ const states = [];
     let about = '', started = false;
+    /** @type {{name:string,line:number}|undefined} */ let partials;
     /** @type {EffectFace} */
     const face = { title: '', meter: false, controls: [] };
     const assigned = new Set();
@@ -188,7 +189,7 @@
     const taken = (/** @type {string} */ n) => knobs.includes(n) || lns.some(l => l[0] === n) || states.some(s => s[0] === n);
     const word = (/** @type {string} */ n, /** @type {number} */ line) => {
       if (!NAME.test(n)) throw bad(line, 'A NAME IS A WORD');
-      if (SP.KEYWORDS.includes(n) || SP.FUNCS.includes(n) || READS[n] != null || IO.includes(n) || SIDE.includes(n) || TRACK.includes(n) || n === 'beatPhase' || delayOps.includes(n) || filters.has(n)) throw bad(line, n.toUpperCase() + ' IS A WORD OF SPL\'S: ANOTHER NAME');
+      if (SP.KEYWORDS.includes(n) || SP.FUNCS.includes(n) || READS[n] != null || IO.includes(n) || SIDE.includes(n) || TRACK.includes(n) || n === 'beatPhase' || chipOps.includes(n)) throw bad(line, n.toUpperCase() + ' IS A WORD OF SPL\'S: ANOTHER NAME');
       if (taken(n)) throw bad(line, n.toUpperCase() + ' TWICE');
       return n;
     };
@@ -209,10 +210,14 @@
         else if (/^meter level$/i.test(t) && !face.meter) face.meter = true;
         else if (signal && !face.signal) face.signal=signal[1].toLowerCase()==='hit'?'hit':'buzz';
         else if (/^scope\b/i.test(t)) {
-          const ms=Number(/^scope\s+(\d+)\s+ms$/i.exec(t)?.[1]);
-          if (!(ms>=1 && ms<=1500)) throw bad(l.line,'Use scope 160 ms to show the first 160 milliseconds. Choose 1 to 1500 ms.');
-          if (face.scopeMs!=null) throw bad(l.line,'Choose one scope duration.');
-          face.scopeMs=ms;
+          if (face.scopeMs!=null || partials) throw bad(l.line,'Choose one scope view.');
+          const pitch=/^scope\s+partials\s+(\w+)$/i.exec(t);
+          if (pitch) partials={name:pitch[1],line:l.line};
+          else {
+            const ms=Number(/^scope\s+(\d+)\s+ms$/i.exec(t)?.[1]);
+            if (!(ms>=1 && ms<=1500)) throw bad(l.line,'Use scope 160 ms (1 to 1500 ms) or scope partials PITCH.');
+            face.scopeMs=ms;
+          }
         } else if (section) group = section[1].trim();
         else if (spec) {
           const k = knobs.indexOf(spec[2]);
@@ -254,12 +259,18 @@
       if (t) started = true;
       body.push(l.text);
     }
+    if (partials) {
+      const k=knobs.indexOf(partials.name), c=face.controls[k];
+      if (!c || !(c.unit==='MIDI' && c.low>=0 && c.high<=127 || c.unit==='Hz' && c.low>0 && c.high<=16000))
+        throw bad(partials.line,'Give scope partials a pitch control in MIDI (0 to 127) or Hz (above 0 to 16000).');
+      face.partialKnob=k;
+    }
     const secs = lns.reduce((a, l) => a + l[1], 0);
     if (secs > MC.LINE_SECS + 1e-9) throw bad(at, 'LINES OF ' + MC.LINE_SECS + ' SECONDS IN ALL AT MOST');
     const r = SP.parse(body.join('\n'));
     const lineOf = (/** @type {number} */ k) => (lines[k - 1] || { line: at }).line;
     if (!r.ok) throw bad(lineOf(r.line || 1), r.error || 'ERROR');
-    for (const name of [...filters.keys(), ...delayOps]) if (r.defs?.[name])
+    for (const name of chipOps) if (r.defs?.[name])
       throw bad(lineOf(r.defs[name].line),name+' is a chip operation. Choose another function name.');
     if (r.defs?.beatPhase) throw bad(lineOf(r.defs.beatPhase.line),'beatPhase is the song clock. Choose another function name.');
     if (r.uses && r.uses.length) throw bad(at, 'AN EFFECT USES NO LIBRARY');
@@ -450,6 +461,7 @@
             clocks.set(period,phase);
             return phase;
           }
+          if (e.f==='mono') throw bad(line,'Put mono() on its own line before the first filter or calculation.');
           if (filters.has(e.f)) throw bad(line,'Put '+e.f+'(frequency, Q) on its own line before the first calculation.');
           if (e.f === 'tap' || e.f === 'tapSamples') {
             const usage=e.f==='tap'?'TAP(LINE, SECONDS)':'tapSamples(line, samples)';
@@ -482,6 +494,8 @@
       calls.push(keep);
       try { sts(d.body.slice(0, -1), own); line = lineOf(last.line); return ex(last.e, own); } finally { calls.pop(); line = keep; }
     }
+    const first=prog[0];
+    const mono=first?.k==='expr' && first.e.k==='call' && first.e.f==='mono';
     let filterCount = 0;
     /** statements @param {any[]} list @param {Map<string, Ent>} env */
     function sts(list, env) {
@@ -516,10 +530,16 @@
           }
           case 'expr': {
             const e = s.e;
+            if (e.k==='call' && e.f==='mono') {
+              if (list!==prog || s!==prog[0] || e.args.length) throw bad(line,'Use mono() once before the first filter or calculation.');
+              emit(true,'BADD',0,0,1);
+              emit(true,'BMULI',0,0,0,0.5);
+              break;
+            }
             const filter = e.k === 'call' && filters.get(e.f);
             if (filter) {
               // Filtering B0/B1 after a read would also change earlier aliases.
-              if (list!==prog || prog[filterCount]!==s) throw bad(line,'Put input filters before the first calculation.');
+              if (list!==prog || prog[filterCount+Number(mono)]!==s) throw bad(line,'Put input filters before the first calculation.');
               if (filterCount>=MC.NBQ) throw bad(line,'DSP-88 has room for '+MC.NBQ+' stereo filters.');
               if (e.args.length!==2) throw bad(line,'Use '+e.f+'(frequency, Q).');
               const hz=want(ex(e.args[0],env),e.f), q=want(ex(e.args[1],env),e.f);
@@ -527,7 +547,7 @@
               if (!isC(q) || !(q.c>=0.1 && q.c<=40)) throw bad(line,'Use a constant Q between 0.1 and 40.');
               const index=filterCount++;
               emit(true,filter,index,reg(hz).r,0,q.c);
-              for (const channel of [0,1]) emit(true,'BQ',channel,channel,index,channel);
+              for (const channel of mono?[0]:[0,1]) emit(true,'BQ',channel,channel,index,channel);
               break;
             }
             if (e.k === 'call' && e.f === 'write') {
@@ -561,8 +581,11 @@
       init[r] = v; sreg.set(n, r); env.set(n, { kind: 'state', v: { r, ch: false } });
     }
     const inL = alloc(), inR = alloc();
-    emit(false, 'KLAST', inL, 0); emit(false, 'KLAST', inR, 1);
-    env.set('left', { kind: 'io', v: { r: inL, ch: false } }); env.set('right', { kind: 'io', v: { r: inR, ch: false } });
+    emit(false, 'KLAST', inL, 0);
+    // Both names read the same sample. Keep B1 out of the output mix
+    // optimization since it still contains the original right channel.
+    if (!mono) emit(false, 'KLAST', inR, 1);
+    env.set('left', { kind: 'io', v: { r: inL, ch: false } }); env.set('right', { kind: 'io', v: { r: mono?inL:inR, ch: false } });
     /** @type {Map<number,number>} */ const written = new Map();
     sts(prog, env);
     line = at;
@@ -710,14 +733,18 @@
       'let out_l_ = []', 'let out_r_ = []', 'for left in in_l_ as n_', '  let right = in_r_[n_]');
     if (side) out.push('  let inputB = in_b_[n_]');
     if (clock) out.push('  let clock_ = pos + n_ * (bpm / (15 * sr))');
-    let history=0;
+    let history=0, mono=false;
     for (const l of r.main) {
       const call=timed(l), m=call.match(/^\s*(\w+)\s*\((.*)$/);
-      if (m && filters.has(m[1])) {
-        for (const channel of IO) {
+      if (m?.[1]==='mono') {
+        mono=true;
+        out.push('  left = (left + right) * 0.5', '  right = left');
+      } else if (m && filters.has(m[1])) {
+        for (const channel of mono?['left']:IO) {
           out.push('  '+channel+' = filter_(history_, '+history+', '+channel+', sr, "'+m[1]+'", '+m[2]);
           history+=2;
         }
+        if (mono) out.push('  right = left');
       } else out.push('  '+call);
     }
     out.push('  push(out_l_, left)', '  push(out_r_, right)', 'end', 'say out_l_', 'say out_r_');
@@ -746,7 +773,7 @@
   // SPL's block: effect NAME ... end, its body SPL
   if (window.S88Spl && window.S88Spl.block) window.S88Spl.block('effect', {
     nests: true,
-    vocabulary: () => ({ names: IO.concat(SIDE, TRACK, Object.keys(READS)), funcs: Object.keys(FNS).concat('beatPhase', ...delayOps, ...filters.keys()),
+    vocabulary: () => ({ names: IO.concat(SIDE, TRACK, Object.keys(READS)), funcs: Object.keys(FNS).concat('beatPhase', ...chipOps),
       words: ['about', 'knob', 'line', 'state', 'faceplate', 'meter', 'signal', 'scope', 'control', 'switch', 'group', 'let', 'if', 'else', 'repeat', 'def', 'return', 'end'] }),
     read: (/** @type {any[]} */ head, /** @type {{ line: number, text: string }[]} */ lines, /** @type {number} */ line, /** @type {string} */ text) => {
       if (head.length !== 1 || (head[0].t === 'id' && head[0].v.includes('.'))) throw bad(line, 'EFFECT NAME');

@@ -92,6 +92,8 @@ The ten tools share [listening comparisons](../ui/spl/studios/README.md) across 
 
 [Second String](../ui/spl/effects/string.spl) reads the latest MIDI note with `trackNote` (KNOTE 2). Both Script displays offer a temporary Test note. [The example](../ui/spl/README.md#let-the-track-tune-an-effect) uses a fixed pitch before the first note arrives.
 
+[Stiff String](../ui/spl/effects/stiff-string.spl) supplies slot 11. Its `mono()` input and shared filter histories bring the cost from 135 to 121 cycles. The native comparison matched 2,482,176 samples at three rates and measured 91 ns per stereo sample against 101 ns at 48 kHz. The [partials display](../ui/spl/README.md#see-a-string-go-sharp) uses the frame chip's FFT. The preview test checks that the first peak holds while the sixth moves with stiffness.
+
 [Diffuser](../ui/spl/effects/diffuser.spl) uses one [delay function](../ui/spl/README.md#reuse-a-delay-circuit) for six stages. DSP-88 dispatches adjacent delay and transfer instructions together inside SAMPLE. The new program matched 2,482,176 samples across three rates and took 169–170 ns per stereo sample against 205 ns in the 48 kHz native comparison. The published instruction prices give 337 cycles, up from 317. The scope shows the first 160 ms of the full audition.
 
 [Plucked String](../ui/spl/effects/plucked-string.spl) supplies factory slot 4. Its [input filter](../ui/spl/README.md#filter-the-input) and fractional delay taps compile to DSP-88 instructions. A comparison across 101 settings at 44.1, 48 and 96 kHz matched all 2,482,176 output samples. At 48 kHz the native median was 68 ns per stereo sample against 69 ns for the previous version. The chip budget rose from 118 to 120 cycles.

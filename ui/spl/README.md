@@ -156,6 +156,20 @@ the knob declarations and saves the program in Design. Choose **Use** to
 insert it separately. This two-step route also works on the small display.
 Each step has its own Undo.
 
+## See a string go sharp
+
+Open [Stiff string](effects/stiff-string.spl). Set **Pitch** to E4 and **Stiffness** to zero. Choose **Effect**. The amber peaks show frequencies in the ringing string. The numbered lines show where they would fall if every frequency were an exact multiple of the pitch.
+
+1. Find line 1 at about 330 Hz. That is the fundamental.
+2. Find line 6 at about 1,980 Hz. Listen again with **Stiffness** at 100%.
+3. Compare the two peaks. The first stays near its line. The sixth moves to the right. The upper partials have gone sharp, giving the string a metallic sound. This is called *inharmonicity*.
+
+The preview runs at 32 kHz. The filter stages delay the signal by fractions of a sample, so the amount of stretch changes with sample rate. Try the same comparison on a track.
+
+To use this view in another effect, add `scope partials PITCH` near the faceplate. Replace `PITCH` with the name of a knob whose control reads MIDI or Hz. The grid follows that control. The peaks come from the rendered output. Height shows level relative to the strongest visible frequency, over a 60 dB range.
+
+The first instruction in Stiff string is `mono()`. It averages left and right before filtering. Both names then start with that same sound. You can still change them independently. Delete `right = left` at the end to compare the filtered hit on the right with the ringing string on the left.
+
 ## Tune a delay by ear
 
 Open [Plucked string](effects/plucked-string.spl). Leave **Follow** off and raise **Decay**. Move **Pitch** one step from E3. The display reads **F3-40c**, forty cents below F3. A hundred cents make a semitone. Turn **Follow** on and move **Test note** to hear how a track will tune the effect.

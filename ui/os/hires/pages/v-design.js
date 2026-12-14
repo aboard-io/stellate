@@ -540,6 +540,39 @@ V.pixelView=(d,frame,x,y,w,h)=>{
 // Use one scale for all traces so changes in gain and delay stay visible.
 const envelopes=new WeakMap();
 V.effectScope=(d,x,y,w,h)=>{
+  if (d.read.face.partialKnob!=null) {
+    G.fill(x,y,w,h,'well');
+    if (!d.spectrum) {
+      G.text(x+4,y+Math.floor(h/2),d.error?'CHECK LEVEL':'RENDERING','wellText','small');
+      return;
+    }
+    const {hz,binHz,levels,limit}=d.spectrum;
+    const top=y+12, base=y+h-12, width=w-6, scale=width/limit;
+    const label=w<150?'1='+Math.round(hz)+'Hz':'1 = '+Math.round(hz)+' Hz';
+    G.text(x+3,y+6,'PARTIALS','wellText','small');
+    G.text(x+w-3-G.tw(label,'small'),y+6,label,'amber','small');
+    let next=x;
+    for (let k=1;k<=limit;k++) {
+      const col=x+2+Math.round(k*scale);
+      G.fill(col,top,1,base-top,'wellLine');
+      const num=String(k), tw=G.tw(num,'small'), start=Math.min(x+w-tw-1,col-Math.floor(tw/2));
+      if (start>=next) { G.text(start,base+6,num,'wellText','small'); next=start+tw+2; }
+    }
+    let bars=envelopes.get(levels);
+    if (bars?.length!==width+1) {
+      bars=new Float32Array(width+1);
+      for (let i=1;i<levels.length;i++) {
+        const col=Math.round(i*binHz/hz*scale);
+        bars[col]=Math.max(bars[col],levels[i]);
+      }
+      envelopes.set(levels,bars);
+    }
+    for (let i=0;i<bars.length;i++) {
+      const height=Math.round(bars[i]*(base-top));
+      if (height) G.fill(x+2+i,base-height,1,height,'amber');
+    }
+    return;
+  }
   const rows=d.side ? 3 : 2, left=w<150?26:42, width=w-left-4;
   const count=d.scopeSamples, ms=d.scopeMs;
   const axis=ms!=null;
