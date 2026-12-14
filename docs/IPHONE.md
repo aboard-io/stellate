@@ -327,12 +327,13 @@ Choose a saved song and tap **Copy into** followed by the part name.
 land on the beat? Tap the power button to compare with your original steps.
 The Mangle changes how this part plays in the copy. Your steps stay put.
 
-**Transition** changes how the whole section ends. Choose a transition,
-then choose its length. The bar and beat above **Hear ending** tell you
-when the change starts. Tap **Hear ending** to listen from just before
-the change. Playback continues into the next section. If a loop is playing,
-the switch to the song happens on the next bar. **Earlier** and **Later**
-move a section.
+**Transition** affects all parts in this section. Pick a move, then drag
+**Duration** to choose how many beats it lasts. Drag **Start beat** to
+move it earlier. The amber strip under the pattern shows where you’ll
+hear it. Slide all the way right to pin it to the end. Tap **Listen from
+bar** to play from just before the change and into the next section.
+If a loop is playing, the song starts on the next bar. **Earlier** and
+**Later** move a section with its transition.
 
 Acid keeps a draft on this device. **Save** makes a separate copy in Files.
 Choose **Files** and tap a copy to reopen it or insert one section with

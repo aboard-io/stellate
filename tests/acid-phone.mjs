@@ -185,6 +185,19 @@ try {
   await tap('undo');await tap('section0');await tap('transition');await tap('tx1');await tap('length0');
   assert(await p.evaluate(()=>S88.song.sections[0].transition?.mode===S88.REMIX_MODES[0]));
   assert.match(await p.locator('#section0').getAttribute('aria-label'),/STUTTER .*Bar 7, beat 4/);
+  // Seven bars, one beat pinned to the end. Move the strip and resize it
+  // without disturbing the original beats or the next section.
+  const timing=()=>p.evaluate(()=>S88App.transitionControls(0).map(o=>o.get()));
+  assert.deepEqual(await timing(),[28,1]);
+  await p.locator('#txStart').focus();
+  await p.keyboard.press('ArrowLeft');
+  await wait(()=>S88.song.sections[0].transition.beat===26);
+  await arrow('txDuration');
+  await wait(()=>S88App.transitionWindow(0).span===.5);
+  assert.deepEqual(await timing(),[27,2]);
+  await tap('undo');assert.deepEqual(await timing(),[27,1]);
+  await arrow('txStart');await wait(()=>S88.song.sections[0].transition.beat==null);
+  assert.deepEqual(await timing(),[28,1]);
   const savedSections=await p.evaluate(()=>JSON.stringify(S88.song.sections));
   await tap('hearEnding');
   await wait(()=>S88.transport.posSteps>=80 && S88.status.remix?.state==='ARMED');

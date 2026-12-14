@@ -221,6 +221,27 @@ A.transitionWindow=(k,start=E.sectionStart(M.song,k),draftOp)=>{
     tip:span?'Play from bar '+(cue+1)+' through the end of section '+(k+1):where};
   return {first,cue,span,lead,where,hear};
 };
+// The controls count from one within this section. The transport and the
+// saved offset count from zero. A pinned transition grows toward the start.
+A.transitionControls=k=>{
+  const section=M.song.sections[k], tr=section?.transition;
+  if (!tr) return [];
+  const {first,span,lead}=A.transitionWindow(k,0);
+  if (!span) return [];
+  const size=section.bars*(section.repeat||1)*4, beats=span*4, start=first*4;
+  const min=lead*4+1, max=size-beats+1;
+  const pinned=tr.beat==null;
+  return [
+    {id:'txStart',label:'Start beat',min,max,get:()=>start+1,
+      fmt:n=>n===max?n+' · End':String(n),
+      tip:'Start beat in this section. Move all the way right to follow the section end.',
+      set:n=>C.exec('section.txLen',{k,beat:n>=max?-1:Math.max(min,n)-1,beats},{merge:'tx.start.'+k})},
+    {id:'txDuration',label:'Duration',min:1,max:size-(pinned?lead*4:start),get:()=>beats,
+      fmt:n=>n+(n===1?' beat':' beats'),
+      tip:pinned?'Duration in beats. The end stays fixed.':'Duration in beats. The start stays fixed.',
+      set:n=>C.exec('section.txLen',{k,beat:pinned?-1:start,beats:n},{merge:'tx.duration.'+k})}
+  ];
+};
 // Both displays choose the transition on this particular use of the scene.
 A.transitionChoices=k=>{
   const tr=M.song.sections[k]?.transition;

@@ -1174,9 +1174,12 @@ window.studioReady=(async () => {
         row([btn('hearEnding','Listen from bar '+(hear.args.bar+1),()=>{
           M.start(); disarm(); C.exec(hear.cmd,hear.args); pin();
         },null,false,{icon:hear.icon,tip:hear.tip,primary:true})]);
+        for (const control of A.transitionControls(k)) {
+          row([{...control,disabled:control.min===control.max}],38);
+        }
         grid(lengths.map((o,i)=>button('length'+i,o)),3);
       }
-    } else text('Choose how all parts end section '+(k+1)+'.');
+    } else text('Choose a transition for all parts in section '+(k+1)+'.');
     grid(modes.map((o,i)=>button('tx'+i,o)),2);
   }
   function mangles() {
@@ -1348,10 +1351,12 @@ window.studioReady=(async () => {
       const bars=part.bars*(part.repeat||1);
       const range=bars===1?'Bar '+start:'Bars '+start+' - '+(start+bars-1);
       const tr=part.transition, name=tr?.title || tr?.mode;
+      const timing=tr && A.transitionWindow(i,start-1);
+      const marker=timing && {label:name+' / '+timing.where,from:(timing.first-start+1)/bars,span:timing.span/bars};
       if (!firstUse.has(part.scene)) firstUse.set(part.scene,i);
       const first=firstUse.get(part.scene);
       surface.section('section'+i,'Section '+(i+1)+(first<i?' = '+(first+1):''),()=>select(i),active,
-        score(M.song,i,playing===i),playing===i?M.playSteps:null,tr?name+' / '+A.transitionWindow(i,start-1).where:null,false,range,parts.length===1);
+        score(M.song,i,playing===i),playing===i?M.playSteps:null,marker,false,range,parts.length===1);
       start+=bars;
       if (!active) return;
       sectionControls();
@@ -1365,7 +1370,7 @@ window.studioReady=(async () => {
         tip:label+', '+partLen(track)+' steps'})));
       if (expanded) {
         const actions=[btn('mangles','Mangles '+pattern().mangles.length,()=>{panel=panel==='mg'?'':'mg';surface.closePicker();},panel==='mg',false,{icon:'pMangle',font:'small',help:'Transform this pattern as it plays. The steps stay editable.'}),
-          btn('transition','Transition',()=>{panel='tx';expanded=false;disarm();surface.closePicker();surface.reveal('transition');},false,false,{icon:'shCurve',font:'small',help:'Change how this section leads into the next'})];
+          btn('transition','Transition',()=>{panel='tx';expanded=false;disarm();surface.closePicker();surface.reveal('transition');},false,false,{icon:'shCurve',font:'small',help:'Place an effect on all parts of this section'})];
         actions.unshift(btn('copyPart','Copy from',()=>{
           readId++; disarm(); surface.closePicker(); message='';
           if (panel==='sources') panel='';

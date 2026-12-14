@@ -2143,6 +2143,14 @@ module.exports = (H, assert) => {
       assert(!H.calls.slice(c0).some(c=>c[0]==='locate'));
       row('SLOWDOWN'); assert.strictEqual(M.song.sections[1].transition.mode,'SLOWDOWN');
       tapId('lo.ar.s1'); row('LENGTH'); row('2 BARS'); assert.strictEqual(M.song.sections[1].transition.length,'2 BARS');
+      tapId('lo.ar.s1'); row('LENGTH'); row('DURATION');
+      tapId('lo.np.3'); tapId('lo.np.OK');
+      assert.strictEqual(M.song.sections[1].transition.beats,3);
+      tapId('lo.ar.s1'); row('LENGTH'); row('START BEAT');
+      tapId('lo.np.1'); tapId('lo.np.OK');
+      assert.strictEqual(M.song.sections[1].transition.beat,0);
+      V.undo(); V.undo(); H.frames(2);
+      assert.strictEqual(M.song.sections[1].transition.length,'2 BARS');
       const cue=window.S88App.transitionWindow(1).cue;
       tapId('lo.ar.s1'); row('HEAR ENDING');
       assert(H.calls.slice(c0).some(c=>c[0]==='locate' && c[1]?.bar===cue));

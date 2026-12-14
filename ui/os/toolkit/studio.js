@@ -579,7 +579,7 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
   }
   // The same pattern miniature opens a section or imports its patterns.
   function section(id,label,click,active,parts,pos,transition,disabled=false,detail='',compact=false) {
-    const top=y, w=compact?100:142, plot=compact?77:160, tip=label+(detail?', '+detail:'')+(transition?' / '+transition:'');
+    const top=y, w=compact?100:142, plot=compact?77:160, tip=label+(detail?', '+detail:'')+(transition?' / '+transition.label:'');
     mirror(id,5,w+4+plot,40,{label,tip,click,on:active,disabled},top);
     y+=44;
     if (top+40<offset || top>offset+G.H) return;
@@ -614,7 +614,11 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
         if (tick!=null) G.fill(edge(tick%n),yy,3,3,'white');
       }
     });
-    if (transition) G.icon('right',x+plot-13,top+1,'amber',null,12);
+    if (transition?.span) {
+      const width=plot-2, left=Math.min(width-1,Math.round(transition.from*width));
+      const right=Math.round((transition.from+transition.span)*width);
+      G.fill(x+1+left,top+37,Math.max(1,right-left),3,'amber');
+    }
   }
   // One key per pitch class. The stepped white-key hits use the same
   // geometry as the note keyboard, with separate ids for changing a root.
