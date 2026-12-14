@@ -599,6 +599,40 @@ moves, and the arrangement is one line. One thing hoped for did not: the hook is
 bars that only rise. A song with a verse it returns to, a key change, or a part that drops out and comes back
 changed would test the form cube harder, and is the better second proof.
 
+## Paths are first-class
+
+A cube is a place to be. A path is what you do there. The piece is its paths; they are not a patch over what
+cubes cannot do. Where the next section says a cube alone "does not hold", read: this is a path's job.
+
+**What a path is.** A named thing in the song, with a colour, kept in a library beside the cubes:
+
+- places (lattice places, marks by name, or free points), a time to each, a curve for each leg;
+- a loop mark, a release mark, and its own clock (length, ratio, RESET or FREE);
+- no cube of its own: the same path can be laid through any cube, and through several at once.
+
+**Where paths come from.** Drawn (click places in a cube). Played (hold and move: the gesture is recorded, and
+loops on release). Generated (wander, orbit, a Euclid recipe, a walk on the chord lattice). Derived from
+another path (mirror, reverse, slide, stretch, delay, quantise to the lattice).
+
+**What paths already are.** An envelope is a path on one axis. AUTOMORPH is a path. A chord progression is a
+path on the harmony lattice. A tune is a path through pitch. A scene list is a path through the form cube
+whose places are scenes: the list was always a path, now with its journeys defined. A canon is one path laid
+twice, late and slid. Automation is a path through a setting cube.
+
+**Paths together.** Rules between parts are relations between paths: follow, mirror, answer, stay apart. A
+checker (parallel fifths, a clash) reads two paths, not two cubes.
+
+**What paths need.**
+
+- UX: a PATHS library; drawing and playing in every cube view; the RIBBON view as the path editor; drag a path
+  onto a cube to lay it there; see every path through a cube at once, each in its colour, each with its moving
+  point.
+- SPL: a path is a value. `path(...)`, `mirror`, `reverse`, `slide`, `stretch`, `delay`, `then` (join),
+  `along(cube, path)`, `record`, `wander`, and relations (`follow`, `answer`). A song reads as paths laid
+  through cubes.
+- Strategy: build the cube and the path together, never a cube without a way to move through it.
+- LO-RES: a cube, a point, a path. Touch plays the point; a held gesture is a path.
+
 ## Where it stops working
 
 Harder cases, worked before anything is built. Numbers are from `node tools/cube_limits.mjs`, which anyone can
