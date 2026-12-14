@@ -298,12 +298,12 @@ const factoryGraph = f => ({ knobs: f.knobs.slice(), nodes: f.nodes.map(([id, ty
 const MACHINE = MC.NATIVES.map(([name]) => {
   const ported = !!(MC.PORTED && MC.PORTED[name]);
   return { name, ported, about: ported ? 'MICROCODE' : 'NATIVE BLOCK' };
-}).concat(Object.keys(MC.OWN || {}).map(name => ({ name, ported: true, about: 'MICROCODE' }))); // (49.4: the factory's own, after the machine's)
+}).concat(Object.keys(MC.OWN || {}).map(name => ({ name, ported: true, about: MC.OWN[name].spl && MC.OWN[name].about || 'MICROCODE' }))); // (49.4: the factory's own, after the machine's)
 A.DESIGN_MACHINE = MACHINE;
 /** @type {(i: number) => MicroProg} */
 const machineEntry = i => {
   const m = MACHINE[i];
-  if (m.ported) { // (hand-written: its program as it is, no patch)
+  if (m.ported) { // Copy the program and its editable source, when available.
     const p = /** @type {MicroProg} */ (JSON.parse(JSON.stringify((MC.PORTED && MC.PORTED[m.name]) || MC.OWN[m.name])));
     return Object.assign(p, { tool: 'MUSIC EFFECT', about: m.about, cost: MC.verify(p).cost, ported: m.name });
   }
@@ -382,7 +382,7 @@ const openOpts = () => toolNow() === 'VOICE' ? Object.keys(MC.VOICES).map(k => (
   : toolNow() === 'MANGLER' ? MANGLE_OWN.map(k => ({ label: k, hint: MANGLE_FACTORY[k].graph.nodes.some(n => n.type === 'MAKE') ? 'MAKES' : 'CHANGES', tip: D_(MANGLE_FACTORY[k]) }))
   : toolNow() === 'WIPE' ? A.designWipeFamilies().map(([name, , n]) => ({ label: name, hint: String(n), tip: name + ', ' + n })).concat(wipePatches.map(([label,o])=>({label,hint:'SPL',tip:o.about})))
   : toolNow() === 'VIDEO EFFECT' ? PIC_OWN.map(o => ({ label: o.name, hint: o.kind, tip: D_(o.own) }))
-  : MACHINE.map(m => ({ label: m.name, hint: m.ported ? 'MICROCODE' : 'NATIVE', tip: D_(m) }));
+  : MACHINE.map(m => ({ label: m.name, hint: MC.OWN?.[m.name]?.spl ? 'SPL' : m.ported ? 'MICROCODE' : 'NATIVE', tip: D_(m) }));
 A.designOpenOpts = openOpts;
 // a design with a patch to edit (a ported program is hand-written microcode: its listing, no patch)
 const patchOf = (/** @type {CommandCtx} */ c) => c.voiceGraph || graphOf(c.s, U.design.prog);

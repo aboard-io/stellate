@@ -9924,8 +9924,10 @@ defaults):
 - STIFF STRING (135): a line tuned to the fraction of a sample by a first-order allpass, three more allpasses in the
   loop delaying the highs less than the lows (STIFF: the partials go sharp), the last two samples averaged (TONE),
   fed back (DECAY); the line's length is the period less the allpasses' delay at the bottom. PITCH, DECAY, STIFF, TONE.
-- SMOOTHER (110): dynamic smoothing: two one-poles whose cutoff rises with the difference between them, so a slow
-  wander is smoothed and a jump followed. BASE, SENSE, MIX, LEVEL.
+- [SMOOTHER](../ui/spl/effects/smoother.spl) (108) uses two one-pole filters. Their cutoff rises as their outputs
+  diverge, so a slow change is smoothed and a jump followed. BASE, SENSE, MIX, LEVEL.
+  DSP-88 dispatches consecutive KSUB, KMUL and KADD inside SAMPLE together when none requests float rounding.
+  The three instructions retain their individual writes, costs and SPL source locations.
 - LINE ENHANCER (139): an adaptive filter (normalised LMS): four taps predict each sample from the four before and
   learn from the error a sample at a time; MODE from the prediction (the tones) to the error (the noise). SPEED,
   MODE, MIX, LEVEL.

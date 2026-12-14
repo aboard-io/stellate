@@ -154,7 +154,8 @@ module.exports = (H, assert) => {
       assert.deepStrictEqual(D.slice(MC.NATIVES.length).map(m => m.name), OWN, 'the factory\'s own (49.4) last');
       const PORTS = ['TRANCE GATE', 'CHOPPER', 'FILTER', 'DRIVE', 'CRUSHER', 'AUTOPAN', 'COMPRESSOR', 'NOISE GATE', 'WAH', 'TREMOLO', 'EXCITER', 'DE-ESSER', 'RING MOD', 'LO-FI', 'ECHO'].concat(OWN);
       assert.deepStrictEqual(D.filter(m => m.ported).map(m => m.name).sort(), PORTS.slice().sort(), 'the ECHO and the simple inserts are ported to microcode, the others open as native blocks');
-      assert(K.menu == null && A.designOpenOpts().filter(o => o.hint === 'MICROCODE').length === PORTS.length, 'and the menu says which: MICROCODE');
+      assert(K.menu == null && A.designOpenOpts().filter(o => o.hint === 'MICROCODE').length === PORTS.length-1, 'the menu identifies hand-written programs');
+      assert.deepStrictEqual(A.designOpenOpts().filter(o=>o.hint==='SPL').map(o=>o.label),['SMOOTHER']);
       // (the screen's prices for the DSP-88's budget are the engine's: S88Micro.NATIVES is held to Model.cpp by s88micro)
       assert.deepStrictEqual(MC.NATIVES.filter(([n, c]) => M.INS_COST[n] !== c), [], 'M.INS_COST prices every insert as the engine does');
       // the menu: every one of them, by a click
@@ -173,6 +174,12 @@ module.exports = (H, assert) => {
         assert(!p.error && (p.code || []).length > 0, m.name + ' compiles: ' + (p.error || ''));
         if (m.ported) {
           const src = MC.PORTED[m.name] || MC.OWN[m.name], own = MC.verify(src);
+          if (m.name==='SMOOTHER') {
+            H.frames(2);
+            assert(p.spl && A.designText(p).trimEnd()===src.spl && p.about===src.about && H.hit('dz.text') && H.hit('dz.apply'),
+              'factory Smoother opens its editable SPL with its description and Apply');
+            lints('factory Smoother');
+          }
           assert(!p.graph && p.ported === m.name && own.ok && p.cost === own.cost && json(p.code) === json(src.code) && (m.name !== 'ECHO' || p.cost === 139), m.name + ': its own program, at its price (' + p.cost + ')');
           continue;
         }

@@ -18,6 +18,10 @@ const OpInfo OPS[OP_COUNT] = {
 #include "Instructions.inc"
 };
 
+// Internal dispatch only. The three instructions retain their own operands,
+// register writes, cycle prices and source locations in the program.
+constexpr uint8_t SUB_MUL_ADD = OP_COUNT;
+
 float sat3(float y) {
     const float v = y < -1.5f ? -1.5f : y > 1.5f ? 1.5f : y;
     return v - v * v * v * (4.f / 27);
@@ -734,6 +738,17 @@ void Machine::decode() {
             ++ncold;
         }
     }
+    // SPL filters often update state with y + (x - y) * gain. Dispatch
+    // the arithmetic together inside SAMPLE, keeping explicit float
+    // rounding and independently triggered cold instructions separate.
+    for (size_t j = size_t(ncold); j + 2 < dec.size(); ++j) {
+        Dec& sub = dec[j];
+        const Dec& mul = dec[j + 1];
+        const Dec& add = dec[j + 2];
+        if (sub.op == KSUB && mul.op == KMUL && add.op == KADD &&
+            inReg[sub.in - pr.code.data()] && !sub.f && !mul.f && !add.f)
+            sub.op = SUB_MUL_ADD;
+    }
     fresh = true;
 }
 
@@ -759,6 +774,14 @@ void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, do
         case KMOV: kd = ka; break;
         case KADD: kd = ka + kb; break;
         case KSUB: kd = ka - kb; break;
+        case SUB_MUL_ADD: {
+            kd = ka - kb;
+            const Dec& mul = *++it;
+            *mul.kd = *mul.ka * *mul.kb;
+            const Dec& add = *++it;
+            *add.kd = *add.ka + *add.kb;
+            break;
+        }
         case KMUL: kd = ka * kb; break;
         case KDIV: kd = kb == 0 ? 0 : ka / kb; break;
         case KMIN: kd = std::min(ka, kb); break;

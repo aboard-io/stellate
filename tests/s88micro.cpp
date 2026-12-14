@@ -819,6 +819,20 @@ int main() {
         for (size_t i = 0; i < x.size(); ++i) { z = z * 0.5 + double(x[i]); same = same && y[i] == float(z); }
         check(fb.ok && fb.region && !mc::liveOk(fb) && fb.cost == 4 + (2 + mc::REGION_STEP) * 2 + 2 * 2 && same,
               "a SAMPLE region: a register read before it is written is its last sample (a one-pole, to the bit, across chunks of 37); each step priced +2 (" + std::to_string(fb.cost) + " cycles)");
+        // The decoder groups subtract/multiply/add. Every intermediate
+        // write is observable, and any float flag must round at its own step.
+        for (int roundAt = 0; roundAt <= 3; ++roundAt) {
+            auto flag = [roundAt](int i) { return roundAt == i ? ",0,1]" : "]"; };
+            const auto p = p4(std::string("[\"KSET\",8,0,0,1],[\"SAMPLE\"],[\"KLAST\",9,0],[\"KSUB\",9,8,9") + flag(1)
+                + ",[\"KMUL\",10,9,8" + flag(2) + ",[\"KADD\",11,10,7" + flag(3)
+                + ",[\"KSUB\",12,11,8],[\"BK\",2,12],[\"BK\",3,9],[\"END\"],[\"BMOV\",0,2],[\"BMOV\",1,3]");
+            mc::Machine m; m.load(p, SR);
+            const float k[mc::NKNOB] = {}, tiny = 0x1p-26f;
+            float left = 0, right = 0;
+            m.run(&tiny, &tiny, &left, &right, 1, k, 120, 0, 0);
+            check(p.ok && left == (roundAt ? 0 : -tiny) && right == 1,
+                  "SAMPLE filter arithmetic preserves register writes and rounding at step " + std::to_string(roundAt));
+        }
         // sixteen knobs: P16 is K139, read; written, refused; not in version 3
         const mc::Prog k16 = p4("[\"BK\",0,139],[\"BK\",1,128]");
         float kn[mc::NKNOB]; for (int q = 0; q < mc::NKNOB; ++q) kn[q] = float(q * 6);

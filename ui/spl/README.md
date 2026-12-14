@@ -164,7 +164,9 @@ Change `15.99` to `14.99`. Look for the new value under **Draft Microcode**. You
 
 The effect preview shows two DSP-88 limits. **Cycles** measure processing cost. **REG** counts the most writable scalar registers the program needs at once. The chip has 172 available after reserving the inputs. A long chain of calculations can reuse a handful of registers. If the compiler reports that the registers are full, move a calculation closer to where you use it or combine partial results earlier.
 
-Open [Smoother](effects/smoother.spl) to follow a filter from SPL into DSP-88 instructions. Turn **Sense** to zero and lower **Base**. Then raise **Sense** and listen to the start of each hit. The two filters open when their outputs differ. Find the assignments to `firstL` and `secondL` in the listing. The chip can write each result directly into its state register once the old value is no longer needed.
+Choose **Design → Music Effect → Factory → Smoother**. The SPL label means you can edit the factory design in your song. Its [source file](effects/smoother.spl) defines the filter and its controls. If you change the file in the repository, run `npm run spl:index` to regenerate the factory program and `npm run spl:check` to check it.
+
+To hear how it works, turn **Sense** to zero and lower **Base**. Then raise **Sense** and listen to the start of each hit. The two filters open when their outputs differ. Find the assignments to `firstL` and `secondL` in the listing. The chip can write each result directly into its state register once the old value is no longer needed.
 
 Now select the last assignment to `left`. Look below `END`. The chip still has the original sound in B0 and the filtered sound in B2. It subtracts the original, scales the difference by **Mix**, adds the original back and sets the output level. These four steps work on a whole block at a time. The filters above them need the previous sample, so they stay inside the loop.
 

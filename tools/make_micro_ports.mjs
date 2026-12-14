@@ -4,6 +4,7 @@
 //   node tools/make_micro_ports.mjs
 // A program is assembled here: registers by name (K8 up, B2..B15 given back when done with), an instruction a call.
 import { readFileSync, writeFileSync } from 'node:fs';
+import { createContext, runInContext } from 'node:vm';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -738,22 +739,15 @@ OWN.push(prog('STIFF STRING', 'A string whose partials go sharp as it stiffens, 
     return [0.06];
   }, 4));
 
-// SMOOTHER: dynamic smoothing: two one-poles in a row whose cutoff rises with how fast the signal moves (the difference of
-// the two, the band), so a slow wander is smoothed hard and a jump followed at once
-OWN.push(prog('SMOOTHER', 'A low-pass that opens as the signal moves fast: noise and fizz smoothed, jumps kept. P1 BASE (2 HZ .. 2 KHZ), P2 SENSE, P3 MIX, P4 LEVEL.',
-  ['BASE', 'SENSE', 'MIX', 'LEVEL'], [40, 50, 100, 70], A => {
-    const fc = kexpRange(A, P1, 2, 2000), g0 = A.k(), sense = kexpRange(A, P2, 1, 1001), lvl = kline(A, P4, 0, 1.4);
-    A.op('KMULI', g0, fc, 0, 2 * Math.PI); A.op('KDIV', g0, g0, SR); A.op('KMIN', g0, g0, A.kc(1)); A.op('KADDI', sense, sense, 0, -1);
-    const l1 = [A.b(), A.b()], l2 = [A.b(), A.b()], g = A.b(), t = A.b();
-    A.op('SAMPLE');
-    for (const c of [0, 1]) {
-      A.op('BSUB', g, l1[c], l2[c]); A.op('BABS', g, g); A.op('BMULK', g, g, sense); A.op('BADDK', g, g, g0); A.op('BCLIP', g, g, 0, 1);
-      A.op('BSUB', t, c, l1[c]); A.op('BMUL', t, t, g); A.op('BADD', l1[c], l1[c], t);
-      A.op('BSUB', t, l1[c], l2[c]); A.op('BMUL', t, t, g); A.op('BADD', l2[c], l2[c], t);
-    }
-    A.op('END');
-    for (const c of [0, 1]) { A.op('BSUB', t, l2[c], c); A.op('BMULK', t, t, P3); A.op('BADD', c, c, t); A.op('BMULK', c, c, lvl); }
-  }, 4));
+// Use the player's compiler. Keep the source in the factory design so
+// opening it in DESIGN exposes the same controls and editable listing.
+const chip=createContext({window:{}});
+for (const name of ['micro','spl','spl-effect']) {
+  const filename=join(UI,'os/core',name+'.js');
+  runInContext(readFileSync(filename,'utf8'),chip,{filename});
+}
+const effect=name=>chip.window.S88Effect.from(readFileSync(join(UI,'spl/effects',name+'.spl'),'utf8'),true).prog;
+OWN.push(effect('smoother'));
 
 // LINE ENHANCER: an adaptive filter (normalised LMS): four taps predict each sample from the four before it and learn from
 // their error a sample at a time. What can be predicted (tones) is the prediction; what cannot (noise) is the error. MODE
@@ -803,15 +797,19 @@ OWN.push(Object.assign(prog('LOOK COMP', 'A compressor that hears ahead: the gai
 // ---------------------------------------------------------------- written out
 const fileOf = name => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 const fmt = p => '{' + Object.keys(p).filter(k => k !== 'code').map(k => JSON.stringify(k) + ': ' + JSON.stringify(p[k]).replace(/,/g, ', ')).join(', ') + ', "code": [\n' + p.code.map(c => '  ' + JSON.stringify(c).replace(/,/g, ', ')).join(',\n') + ']}\n';
-for (const p of PORTS) {
-  while (p.init.length > 8 && p.init[p.init.length - 1] === 0) p.init.pop();
-  writeFileSync(join(UI, 'micro', fileOf(p.name) + '.json'), fmt(p));
+function output(file,text) {
+  if (process.argv.includes('--check')) {
+    if (readFileSync(file,'utf8')!==text) throw Error(file+' is stale. Run npm run spl:index');
+  } else writeFileSync(file,text);
 }
-for (const p of OWN) {
+const read = p => {
   while (p.init.length > 8 && p.init[p.init.length - 1] === 0) p.init.pop();
-  writeFileSync(join(UI, 'micro', fileOf(p.name) + '.json'), fmt(p));
-}
-const read = p => JSON.parse(readFileSync(join(UI, 'micro', fileOf(p.name) + '.json'), 'utf8'));
+  // The assembler formatter adds spaces after commas, including inside
+  // strings. Preserve SPL exactly, including its comments and whitespace.
+  const text=p.spl?JSON.stringify(p)+'\n':fmt(p);
+  output(join(UI,'micro',fileOf(p.name)+'.json'),text);
+  return JSON.parse(text);
+};
 const all = [JSON.parse(readFileSync(join(UI, 'micro', 'echo.json'), 'utf8'))].concat(PORTS.map(read)), own = OWN.map(read);
 const js = `// S88Micro.PORTED: the machine's own effects ported to its microcode (docs/STELLATE88.md section 49), by name. The ECHO is
 // held bit for bit to its C++, the inserts (49.3, written by tools/make_micro_ports.mjs) to sound as theirs, by
@@ -830,5 +828,5 @@ ${own.map(p => '    ' + JSON.stringify(p.name) + ': ' + JSON.stringify(p) + ',')
   };
 })();
 `;
-writeFileSync(join(UI, 'os', 'core', 'micro-ported.js'), js);
+output(join(UI, 'os', 'core', 'micro-ported.js'), js);
 console.log(all.concat(own).map(p => p.name + ' ' + p.code.length).join(', '));

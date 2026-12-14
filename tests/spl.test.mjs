@@ -355,16 +355,28 @@ end`);
   check(limit?.line===4 && limit.message.includes('1024 instructions'),'stop unrolling at the chip instruction limit on the source line');
   const smooth=E.from(readFileSync(join(root,'ui/spl/effects/smoother.spl'),'utf8'));
   const factory=JSON.parse(readFileSync(join(root,'ui/micro/smoother.json'),'utf8'));
+  check(factory.spl===smooth.prog.spl && JSON.stringify(factory.code)===JSON.stringify(smooth.prog.code),
+    'the factory design contains the editable Smoother source and its compiled instructions');
   check(!smooth.prog.code.some(c=>c[0]==='KMOV') && MC.verify(smooth.prog).cost<=108 &&
     smooth.sourceLines.length===smooth.prog.code.length,'SMOOTHER writes four states directly and retains its source map');
   for (const rate of [44100,48000,96000]) {
     let worst=0;
     for (const knobs of [factory.defaults,[0,0,100,100],[100,100,100,70],[21,77,59,90]]) {
-      const results=[factory,smooth.prog].map(p=>call('microRun',p,inL,inR,knobs,rate));
-      for (const side of [0,1]) for (let i=0;i<N;i++)
-        worst=Math.max(worst,Math.abs(results[0][side][i]-results[1][side][i]));
+      const output=call('microRun',factory,inL,inR,knobs,rate);
+      const [base,sense,mix,level]=knobs.map(k=>Math.fround(k/100));
+      const cutoff=4*Math.PI*1000**base/rate, sensitivity=1001**sense-1;
+      for (const [side,input] of [inL,inR].entries()) {
+        let a=0,b=0;
+        for (const [i,x] of input.entries()) {
+          const g=Math.min(1,cutoff+Math.abs(a-b)*sensitivity);
+          a+=(x-a)*g;
+          b+=(a-b)*g;
+          const expected=Math.fround((x+(b-x)*mix)*(level*1.4));
+          worst=Math.max(worst,Math.abs(expected-Math.fround(output[side][i])));
+        }
+      }
     }
-    check(worst===0,'SMOOTHER against factory DSP at '+rate+' Hz, worst sample difference '+worst);
+    check(worst===0,'factory SMOOTHER against independent filter equations at '+rate+' Hz, worst sample difference '+worst);
   }
   const tremoloSource = readFileSync(join(root, 'ui/spl/effects/tremolo.spl'), 'utf8');
   const face = E.from(tremoloSource).face;

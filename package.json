@@ -4,8 +4,8 @@
   "description": "Development tools for Stellate 88. TypeScript checks the screen and Tonal supplies SPL interval data.",
   "license": "GPL-3.0-or-later",
   "scripts": {
-    "spl:index": "node tools/spl_intervals.mjs && node tools/spl_catalog.mjs && node tools/spl_voices.mjs && node tools/spl_transitions.mjs",
-    "spl:check": "node tools/spl_intervals.mjs --check && node tools/spl_catalog.mjs --check && node tools/spl_voices.mjs --check && node tools/spl_transitions.mjs --check",
+    "spl:index": "node tools/spl_intervals.mjs && node tools/spl_catalog.mjs && node tools/spl_voices.mjs && node tools/spl_transitions.mjs && node tools/make_micro_ports.mjs",
+    "spl:check": "node tools/spl_intervals.mjs --check && node tools/spl_catalog.mjs --check && node tools/spl_voices.mjs --check && node tools/spl_transitions.mjs --check && node tools/make_micro_ports.mjs --check",
     "typecheck": "node tools/instructions.mjs && tsc -p tsconfig.json && tsc -p tsconfig.worklet.json && node tools/tsc_ui.mjs && node tools/cache_tags.mjs && node tools/os_packages.mjs --check"
   },
   "devDependencies": {
