@@ -408,6 +408,38 @@ int main() {
         }
     }
 
+    // Read the two note inputs through a real track insert. Encode both
+    // into its meter so the test observes the track-to-chip connection.
+    {
+        Studio st;
+        st.prepare(SR, 256);
+        st.setSong(std::string(R"({"v":3,"micro":[{"mc":4,"name":"KEY","code":[["KNOTE",8,0,0,0],["KNOTE",9,0,0,1],
+            ["KMULI",9,9,0,0.25],["KADD",8,8,9],["BK",0,8],["BK",1,8]]}],
+            "tracks":[{"name":"A","mode":0,"inserts":[{"type":"USER","prog":0,"mix":100}],
+            "patch":{"name":"P","level":0,"ops":[{"type":"OSC","level":0,"env":{"s":100,"r":500}}]}}]})"));
+        auto& engine = st.engine();
+        auto level = [&](int blocks) {
+            float l[256], r[256];
+            for (int b = 0; b < blocks; ++b) { engine.process(l, r, nullptr, 256); st.idle(); }
+            return engine.status().mix.userLevels[0][0];
+        };
+        const auto empty = level(8);
+        engine.noteOn(0, 60, 32);
+        const float first = level(32).output;
+        engine.noteOn(0, 67, 96);
+        const float overlap = level(8).output;
+        engine.noteOff(0, 67);
+        const float older = level(12).output;
+        engine.noteOff(0, 60);
+        const float tail = level(140).output; // allow the peak meter to fall
+        check(empty.prog == 0 && empty.output == 0 && std::abs(first - (1 + 8.f/127)) < 0.001f &&
+              std::abs(overlap - (1 + 24.f/127)) < 0.001f && std::abs(older - overlap) < 0.001f &&
+              std::abs(tail - 24.f/127) < 0.001f,
+              "track gate holds until the final key lifts and keeps the latest strike velocity: " +
+              std::to_string(empty.output) + ", " + std::to_string(first) + ", " + std::to_string(overlap) +
+              ", " + std::to_string(older) + ", " + std::to_string(tail));
+    }
+
     // ---- a song's USER insert: its price, and its sound against the C++ ECHO's
     {
         Json songJ = Json::parse(slurp(std::string(S88_UI_DIR) + "/songs/init.json"));
@@ -611,6 +643,22 @@ int main() {
             m.run4(k0, k0, l, r, 4, changeA, 120, 0, 0);
             check(p.ok && m.hoistedCount() == 3 && l[0] == 1 && r[0] == 0,
                   "changing one knob restores a reused coefficient before reading and overwriting it");
+        }
+        // A replacement program needs its note inputs on the first block.
+        {
+            Song song;
+            song.micro.push_back(prog("[\"KNOTE\",8,0,0,2],[\"KMULI\",8,8,0,0.01],[\"KNOTE\",9,0,0,1],[\"BK\",0,8],[\"BK\",1,9]"));
+            InsertSlot slot;
+            slot.type = INS_USER; slot.prog = 0; slot.mix = 100;
+            InsertProc ip;
+            ip.prepare(SR);
+            ip.provisionMicro(slot, song);
+            FxCtx ctx;
+            ctx.note = 50; ctx.velocity = 0.25f;
+            float l[16] = {}, r[16] = {};
+            ip.process(slot, l, r, 16, Clock{}, 1, &ctx);
+            check(l[0] > 0 && r[0] > 0 && l[0] == 2 * r[0],
+                  "a new insert sees the track note and strike on its very first sample");
         }
         // BSIDE: the KEY, and whether there is one; KNOTE 2: the track's note
         {

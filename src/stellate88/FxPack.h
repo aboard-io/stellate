@@ -37,6 +37,8 @@ struct FxCtx {
     uint16_t scale = 0xAB5;                 // the scale: bit i, i semitones above the key (MAJOR when unknown)
     int chordRoot = -1;                     // the chord track now: its root (a pitch class), -1 none
     uint16_t chord = 0;                     // its tones: bit i, pitch class i
+    bool held = false;                      // any held track voice, excluding stolen voices
+    float velocity = 0;                     // newest note's strike velocity, retained through release
     int note = -1;                          // the track's newest note (-1: none; a send has none)
     const float* tune = nullptr;            // the tuning (2b.4): each key's pitch as a fractional note, or nullptr (equal)
     const float* side = nullptr;            // the key, mono (a VOCODER's modulator), or nullptr: the track itself

@@ -1285,6 +1285,30 @@ module.exports = (H, assert) => {
       Doc.undo(); Doc.undo(); assert.strictEqual(json(M.song),before);
     } finally { L.playBuffer=play; Doc.load(original); Object.assign(U.design,design); Object.assign(U.spl,saved); H.frames(1); }
   };
+  T['design: Key swell simulates a release and velocity without installing test data'] = async () => {
+    const original=V.clone(M.song), saved={...U.spl}, design={...U.design}, mix={...U.mix};
+    try {
+      await C.exec('song.init',{}, {confirmed:true}); H.page('design'); V.selectTrack(1);
+      const before=json(M.song), draft=()=>A.effectDraft();
+      await C.exec('spl.open',{name:'effects/key-swell'}); H.wait(200); H.frames(2);
+      lints('Key swell');
+      const first=draft();
+      assert(first?.wet && first.hold===50 && first.velocity===100 && !H.hit('sp.effect.note'));
+      const level=(d,i)=>d.wet[0][i]/d.dry[i];
+      assert(level(first,24000)>0.75 && level(first,44000)<0.01);
+      H.hit('sp.effect.hold').set(100); H.wait(200); H.frames(2);
+      assert(level(draft(),44000)>0.75);
+      H.hit('sp.effect.velocity').set(25); H.wait(200); H.frames(2);
+      assert.strictEqual(draft().hold,100);
+      assert(Math.abs(level(draft(),44000)-25/127)<0.001);
+      H.hit('sp.effect.hold').set(0); H.wait(200); H.frames(2);
+      assert(draft().wet[0].every(v=>v===0));
+      assert.strictEqual(json(M.song),before);
+      H.clickId('sp.effect.apply'); H.frames(2);
+      assert.strictEqual(M.song.micro[0].spl,first.read.prog.spl);
+      Doc.undo(); assert.strictEqual(json(M.song),before);
+    } finally { Doc.load(original); Object.assign(U.spl,saved); Object.assign(U.design,design); Object.assign(U.mix,mix); H.frames(1); }
+  };
   T['design: Second string previews a track note without changing the insert or song'] = async () => {
     const original=V.clone(M.song), saved={...U.spl}, design={...U.design}, mix={...U.mix};
     try {

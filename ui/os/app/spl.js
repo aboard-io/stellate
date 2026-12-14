@@ -170,7 +170,10 @@ function testSignal(hit, length=testRate*(hit?2.5:1.5), offset=0) {
 /** @param {EffectDraft} d */
 function renderEffect(d) {
   if (A.effectDraft()!==d) return;
-  const dsp=window.S88Micro.machine(d.read.prog,testRate,{note:d.note});
+  const silent=d.note===-1;
+  const release=silent ? 0 : Math.round(d.dry.length*(d.hold??100)/100);
+  const velocity=silent ? 0 : Math.fround((d.velocity??100)/127);
+  const dsp=window.S88Micro.machine(d.read.prog,testRate,{note:d.note,gate:+(release>0),vel:velocity});
   if (!dsp.ok) { d.error='The DSP could not load this program.'; return; }
   const bpm=d.bpm, inc=bpm/(15*testRate);
   const left=new Float32Array(d.dry.length), right=new Float32Array(left.length);
@@ -178,7 +181,9 @@ function renderEffect(d) {
   // Yield between blocks. A newer knob movement retires the old render.
   function block() {
     if (A.effectDraft()!==d) return;
-    const part=d.dry.subarray(i,i+4096);
+    // Split at the simulated key release, even within a render block.
+    if (i===release) dsp.note(0,velocity);
+    const part=d.dry.subarray(i,Math.min(i+4096,i<release?release:d.dry.length));
     if (d.side) dsp.setSide(d.side.subarray(i,i+part.length));
     const {L,R}=dsp.run(part,part,d.values,bpm,inc*i,inc);
     for (let j=0;j<part.length;j++) peak=Math.max(peak,Math.abs(L[j]),Math.abs(R[j]));
@@ -206,10 +211,14 @@ function previewEffect(a) {
   }
   const dual=window.S88Micro.readsSide(read.prog);
   if (a.side!=null && !dual) return;
-  const follows=read.prog.code?.some(c=>c[0]==='KNOTE' && c[4]===2);
-  if (a.note!=null && (!follows || !Number.isInteger(a.note) || a.note< -1 || a.note>127)) return;
-  const edit=a.k!=null || a.hit!=null || a.side!=null || a.note!=null;
-  const note=follows ? a.note ?? (edit ? prior?.note : -1) : undefined;
+  const inputs=new Set(read.prog.code?.filter(c=>c[0]==='KNOTE').map(c=>c[4]));
+  if (a.note!=null && (!inputs.has(2) || !Number.isInteger(a.note) || a.note< -1 || a.note>127)) return;
+  if (a.hold!=null && (!inputs.has(0) || !Number.isInteger(a.hold) || a.hold<0 || a.hold>100)) return;
+  if (a.velocity!=null && (!inputs.has(1) || !Number.isInteger(a.velocity) || a.velocity<1 || a.velocity>127)) return;
+  const edit=a.k!=null || a.hit!=null || a.side!=null || a.note!=null || a.hold!=null || a.velocity!=null;
+  const note=inputs.has(2) ? a.note ?? (edit ? prior?.note : inputs.size>1 ? 60 : -1) : undefined;
+  const hold=inputs.has(0) ? a.hold ?? (edit ? prior?.hold : 50) : undefined;
+  const velocity=inputs.has(1) ? a.velocity ?? (edit ? prior?.velocity : 100) : undefined;
   if (edit && !prior) return;
   const values=(edit && prior ? prior.values : read.prog.defaults || []).slice();
   if (a.k!=null) {
@@ -225,7 +234,7 @@ function previewEffect(a) {
   const side=!dual ? undefined : !connected ? null : prior?.side?.length===dry.length ?
     prior.side : testSignal(true,dry.length,testRate/2);
   const d=effect={bpm,samplesPerBeat:60*testRate/bpm,src:U.spl.src,base:M.song,read,values,source:prior?.source||false,scroll:prior?.scroll||0,
-    hit,dry,side,note};
+    hit,dry,side,note,hold,velocity};
   setTimeout(()=>renderEffect(d),a.k==null?0:60);
 }
 // Only the compiler's knob declaration lines may change. Keep comments,
@@ -1597,7 +1606,7 @@ async function runPicture(/** @type {string} */ src) {
   return r;
 }
 C.defs('global', [
-  { id:'spl.effect',args:{k:'int?',value:'int?',source:'bool?',hit:'bool?',side:'bool?',note:'int?',dry:'bool?'},label:'PREVIEW',icon:'pMix',
+  { id:'spl.effect',args:{k:'int?',value:'int?',source:'bool?',hit:'bool?',side:'bool?',note:'int?',hold:'int?',velocity:'int?',dry:'bool?'},label:'PREVIEW',icon:'pMix',
     tip:'Compare a test sound before and after this effect.',when:()=>!!A.effectPlan(U.spl.src),
     whyNot:'Open a single effect block',gen:()=>({}),run:(c,a)=>previewEffect(a) },
   { id:'spl.applyEffect',args:{},label:'ADD EFFECT',icon:'link',

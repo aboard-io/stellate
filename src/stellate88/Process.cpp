@@ -582,7 +582,15 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         tctx.tune = tr.retuned ? tr.tune.data() : tr.mode == 3 ? nullptr : songCtx.tune;
         if (tr.nInserts > 0) {
             uint64_t best = 0;
-            for (int i = 0; i < numVoices; ++i) { const Voice& v = voices[size_t(t * numVoices + i)]; if (v.age > best) { best = v.age; tctx.note = v.note; } }
+            for (int i = 0; i < numVoices; ++i) {
+                const Voice& v = voices[size_t(t * numVoices + i)];
+                if (v.on && v.held && v.fadeStep <= 0) tctx.held = true;
+                if (v.age > best) {
+                    best = v.age;
+                    tctx.note = v.note;
+                    tctx.velocity = v.vel;
+                }
+            }
         }
         unsigned metered = 0;
         int late = pdc.padLat[t]; // (PDC: how late the insert's input is, for its KEY)

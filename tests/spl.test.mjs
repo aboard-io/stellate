@@ -280,6 +280,19 @@ end`);
   check(ops.filter(c=>c[0]==='KNOTE').length===1 && noteOp<ops.findIndex(c=>c[0]==='SAMPLE') &&
     ops[noteOp][4]===2 && probe.sourceLines[noteOp]===2 && !dual.prog.code.some(c=>c[0]==='KNOTE'),
     'trackNote reads the newest track note once per chunk on its first SPL line');
+  const swell=E.from(readFileSync(join(root,'ui/spl/effects/key-swell.spl'),'utf8'));
+  const keys=swell.prog.code.filter(c=>c[0]==='KNOTE');
+  check(keys.length===2 && keys[0][4]===0 && keys[1][4]===1,'Key swell shares its gate and velocity reads');
+  for (const [gate,vel] of [[0,0],[1,0.25],[1,1],[0,0.75]]) {
+    const knobs=[20,30,100], input=Array(137).fill(1);
+    const ref=await S.run(E.reference(swell,input,input,{sr,knobs,gate,vel}),quiet);
+    const js=MC.machine(swell.prog,sr,{gate,vel}).run(input,input,knobs);
+    const engine=call('microRun',swell.prog,input,input,knobs,sr,null,null,null,gate,vel);
+    const expected=JSON.parse(ref.out[0]);
+    check(ref.ok && Math.abs(js.L.at(-1)-gate*vel)<0.02 &&
+      js.L.every((v,i)=>Math.abs(v-expected[i])<1e-6 && v===Math.fround(engine[0][i]) && v===js.R[i]),
+      'Key swell gate '+gate+', velocity '+vel+' agrees in SPL, preview and engine');
+  }
   const machine=MC.machine(probe.prog,sr);
   for (const note of [-1,0,69,127,-1]) {
     machine.setTrack(note,true);

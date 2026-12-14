@@ -160,7 +160,7 @@ Each step has its own Undo.
 
 Open [Second string](effects/string.spl) in Script. On the small display, tap **Preview**. Leave **Test note** at **None** and listen to **Effect**. The string starts at 220 Hz. Move **Test note** to A4 and listen again. The ringing moves up an octave. Switch **Follow** off to compare with the fixed pitch.
 
-`trackNote` is the latest MIDI note number on the track. It starts at −1 and can keep its value after a key is released. Use it for pitch. Key releases need a separate signal. A send has no track note. The test setting stays in the preview. When you apply the effect, the track supplies the note.
+`trackNote` is the latest MIDI note number on the track. It starts at −1 and can keep its value after a key is released. Use it for pitch and read `trackGate` for key releases. A send has no track note. The test setting stays in the preview. When you apply the effect, the track supplies the note.
 
 ```spl
 let pitch = 220
@@ -170,6 +170,20 @@ end
 ```
 
 Select the `if` line in the effect listing to find `KNOTE`. DSP-88 reads the note once for both channels. The formula uses equal temperament with A4 at 440 Hz.
+
+## Shape a sound with a key
+
+Open [Key swell](effects/key-swell.spl) in Script and choose **Preview** on the small display. Set **Test hold** to 50%. The top trace shows a steady buzz. The lower trace rises while the key is down, then falls halfway through the preview. Raise **Release** and listen for a longer tail. Lower **Velocity** and try again with **Touch** at zero. How much difference does a softer strike make now?
+
+Only the preview uses Test hold and Velocity. Apply Key swell to a track with held notes. Drum hits leave the gate closed.
+
+| SPL input | What it reads |
+| --- | --- |
+| `trackGate` | 1 while any voice on the track is held, 0 after the last release |
+| `trackVelocity` | The newest strike from 0 to 1, retained during release |
+| `trackNote` | The newest MIDI note, or −1 before the first note |
+
+These inputs describe the whole track. If two notes overlap and you release the newer key, the gate stays open and the latest strike still sets the level. Each input compiles to one `KNOTE` instruction, even when several expressions use it.
 
 ## Follow an effect into the DSP
 

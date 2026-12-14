@@ -578,9 +578,24 @@ V.effectSettings=d=>{
 };
 V.effectButton=(d,dry)=>({cmd:'spl.effect',args:{dry},label:dry?'DRY':'EFFECT',icon:'speaker',
   disabled:!dry && !d.wet,tip:dry?'Hear the test sound alone':'Hear the same sound through this effect'});
-V.testNote=d=>({cmd:'spl.effect',label:'Test note',min:-1,max:127,step:1,def:-1,
-  get:()=>d.note??-1,set:note=>C.exec('spl.effect',{note}),
-  fmt:n=>n<0?'None':M.noteName(n),tip:'Simulate the latest track note for this preview. Slide fully left for no note.'});
+V.effectTip=d=>{
+  if (d.hold!=null && M.song.tracks[U.track]?.mode===3)
+    return 'Drum hits leave the gate closed. Choose a track with held notes to hear the gate open.';
+  return window.S88Spl.metadata(d.src).about || d.read.about || d.read.name;
+};
+V.testInputs=d=>{
+  const rows=/** @type {ReturnType<typeof V.testInputs>} */ ([]);
+  if (d.note!=null) rows.push({key:'note',cmd:'spl.effect',label:'Test note',min:-1,max:127,step:1,def:-1,
+    get:()=>d.note??-1,set:note=>C.exec('spl.effect',{note}),
+    fmt:n=>n<0?'None':M.noteName(n),tip:'Simulate the latest track note. Slide fully left for no note.'});
+  if (d.hold!=null) rows.push({key:'hold',cmd:'spl.effect',label:'Test hold',min:0,max:100,step:1,def:50,
+    get:()=>d.hold??50,set:hold=>C.exec('spl.effect',{hold}),
+    fmt:n=>n+'%',tip:'Choose how far through the preview to release the test key. At 100% it stays held.'});
+  if (d.velocity!=null) rows.push({key:'velocity',cmd:'spl.effect',label:'Velocity',min:1,max:127,step:1,def:100,
+    get:()=>d.velocity??100,set:velocity=>C.exec('spl.effect',{velocity}),
+    tip:'Try a soft or firm key strike in the preview.'});
+  return rows;
+};
 V.sideButton=d=>({cmd:'spl.effect',args:{side:!d.side},label:d.side?'B HIT':'B OFF',on:!!d.side,icon:null,
   tip:d.side?'Disconnect the test hit from Input B':'Send one hit to Input B half a second into the preview'});
 V.signalButton=d=>({cmd:'spl.effect',args:{hit:!d.hit},label:d.hit?'HIT':'BUZZ',icon:'right',
@@ -624,8 +639,8 @@ function effectPanel(r,d) {
   if (dual) K.button('sp.effect.side',x+74,y,w-104,22,V.sideButton(d));
   else K.label('sp.effect.bpm',x+88,y+11,w-118,d.bpm+' BPM','ink','small');
   y+=28;
-  if (d.note!=null) {
-    K.slider('sp.effect.note',x,y,w,20,{...V.testNote(d),lw:68,vw:40});
+  for (const row of V.testInputs(d)) {
+    K.slider('sp.effect.'+row.key,x,y,w,20,{...row,lw:68,vw:40});
     y+=22;
   }
   V.effectScope(d,x,y,w,92); y+=97;
@@ -640,7 +655,7 @@ function effectPanel(r,d) {
   y+=14;
   const rows=V.effectSettings(d).flatMap(o=>o.heading ? [o.heading,o] : [o]);
   y=audioControls('effect',d,{x,y,w,h:bottom-y-26},rows);
-  const text=d.error || U.spl.err || window.S88Spl.metadata(d.src).about || d.read.about;
+  const text=d.error || U.spl.err || V.effectTip(d);
   for (const line of G.wrap(text,w,'ui')) {
     if (y+36>bottom) break;
     G.text(x,y+10,line,d.error || U.spl.err?'rec':'ink','ui'); y+=15;
@@ -1424,7 +1439,7 @@ function explainStep(op, args, p) {
     case 'KSUB': case 'BSUB': return out + ' = ' + a + ' - ' + b;
     case 'KMUL': case 'KMULI': case 'BMUL': case 'BMULK': case 'BMULI': return out + ' = ' + a + ' × ' + b;
     case 'KDIV': return out + ' = ' + a + ' / ' + b + ' (zero if the divisor is zero)';
-    case 'KNOTE': return out + ' = ' + (a==='2'?'latest track note (−1 before the first note)':a==='1'?'key velocity':'key gate');
+    case 'KNOTE': return out + ' = ' + (a==='2'?'latest track note (−1 before the first note)':a==='1'?'latest strike velocity (0 to 1)':'gate (1 while a key is held)');
     case 'KPOW': return out + ' = ' + a + ' raised to the power ' + b;
     case 'KFLOOR': return 'Round ' + a + ' down into ' + out;
     case 'KFN': {

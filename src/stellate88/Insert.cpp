@@ -519,7 +519,7 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
 void InsertProc::pack(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, const FxCtx& c, float target, float wk) {
     const float* p = s.p;
     switch (type) {
-    case INS_USER: if (mcm) { mcm->setScale(c.scale, c.keyPc); mcm->setTrack(c.note, c.running); } user(s, L, R, n, clk, target, wk, c.side); return; // (QUANT: the song's scale)
+    case INS_USER: user(s, L, R, n, clk, target, wk, c); return;
     case INS_MULTIMODE: multimode(s, L, R, n, target, wk); return;
     case INS_CONVOLVER: convolver(s, L, R, n, target, wk); return;
     case INS_FIRECHO: if (pks) pks->echo.process(s, L, R, n, target, wet); return; // (section 62)
@@ -605,7 +605,7 @@ void InsertProc::lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx
 
 // USER (section 49): the song's program on the track, in pieces of 256, against the track by MIX. The engine owns the
 // output: a NaN or an infinity is silence, and the level is held to +-4 (+12 dBFS), whatever the program does.
-void InsertProc::user(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, float target, float wk, const float* side) {
+void InsertProc::user(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, float target, float wk, const FxCtx& c) {
     if (mc::Machine* m = mcNew.load(std::memory_order_acquire)) { // (a new program: taken up when the old one can be handed back)
         if (mcOld.load(std::memory_order_acquire) == nullptr && mcNew.compare_exchange_strong(m, nullptr, std::memory_order_acq_rel)) {
             m->reset();
@@ -614,6 +614,10 @@ void InsertProc::user(const InsertSlot& s, float* L, float* R, int n, const Cloc
         }
     }
     if (!mcm || !mcm->ready()) return; // (none yet: dry)
+    // Set the inputs after picking up a new program, including its first block.
+    mcm->setScale(c.scale, c.keyPc);
+    mcm->setTrack(c.note, c.running);
+    mcm->setNote(c.held ? 1 : 0, c.velocity);
     // (1r) the knobs K1..K4: a change since the last block glides across this one, a chunk at a time (the machine
     // loads its knobs once a chunk); held still, the block runs as ever, bit for bit
     if (!uHave) { for (int q = 0; q < mc::NKNOB; ++q) uLast[q] = s.p[q]; uHave = true; }
@@ -631,7 +635,7 @@ void InsertProc::user(const InsertSlot& s, float* L, float* R, int n, const Cloc
         float* xr = R + i0;
         float* yl = tw[0];
         float* yr = tw[1];
-        mcm->setSide(side ? side + i0 : nullptr); // (its KEY, the second input: BSIDE)
+        mcm->setSide(c.side ? c.side + i0 : nullptr); // (its KEY, the second input: BSIDE)
         if (moving) { const float f = float(i0 + m) / float(n); for (int q = 0; q < mc::NKNOB; ++q) kp[q] = uLast[q] + (s.p[q] - uLast[q]) * f; }
         mcm->run(xl, xr, yl, yr, m, kp, clk.bpm, clk.pos16 + clk.inc16 * i0, clk.inc16);
         for (int j = 0; j < m; ++j) {

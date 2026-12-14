@@ -126,7 +126,7 @@ private:
     std::atomic<PackSet*> packStore { nullptr }; // (made off the audio thread, taken up by process())
     bool packLazy = false;
     std::atomic<bool> packAsked { false };
-    void user(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, float target, float wk, const float* side = nullptr);
+    void user(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, float target, float wk, const FxCtx& c);
     void lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx& c, float target, float wk);
     std::unique_ptr<fxl::Fx> libs[fxl::COUNT];
     std::atomic<fxl::Fx*> libNew[fxl::COUNT] {};

@@ -86,6 +86,8 @@ The ten tools share [listening comparisons](../ui/spl/studios/README.md) across 
 
 [DSP register allocation](../ui/spl/README.md#follow-an-effect-into-the-dsp) keeps state and per-chunk controls available across samples. The [compiler checks](../tests/spl.test.mjs) compare a 64-pass calculation with both engines, check the reserved addresses for knobs 5 through 16 and check source locations for register and instruction limits.
 
+[Key Swell](../ui/spl/effects/key-swell.spl) uses `trackGate` and `trackVelocity` to shape the volume. [Engine tests](../tests/s88micro.cpp) cover overlapping notes, release and first-block inputs. Both Script displays simulate the release and strike strength without saving them in the song.
+
 [Second String](../ui/spl/effects/string.spl) reads the latest MIDI note with `trackNote` (KNOTE 2). Both Script displays offer a temporary Test note. [The example](../ui/spl/README.md#let-the-track-tune-an-effect) uses a fixed pitch before the first note arrives.
 
 [Smoother](../ui/spl/effects/smoother.spl) now supplies the factory program, panel and editable source. DSP-88 groups subtract, multiply and add in the sample loop. In a native timing check at 48 kHz with 128-sample buffers, SPL took 67 ns per stereo sample and the retired hand-written program took 81 ns. Changing four controls across 101 settings at three sample rates produced identical samples. [Regression tests](../tests/spl.test.mjs) check the factory output against independent filter equations at 44.1, 48 and 96 kHz.

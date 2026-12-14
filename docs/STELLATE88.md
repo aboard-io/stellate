@@ -7673,7 +7673,7 @@ roadmap 1.6).
 - **GATE and VELOCITY** (nodes, CONTROL; VOICE DESIGN only, `nodeTypesOf`): the key that plays the voice, read as a
   control by one new scalar instruction, `KNOTE d imm` (1 cycle in eight; imm 0 the gate, 1 the velocity). The engine
   tells a voice's machine at the note (`Machine::setNote(1, vel)`, after `bindLive`) and at its release (`setNote(0,
-  vel)`, Engine::release); a machine not told (an insert, the print, THE BLOCKS' sounds) reads 1 and 1, so a print is
+  vel)`, Engine::release). Track inserts receive their track’s gate and velocity. An unconnected machine reads 1 and 1, so a print is
   the key held at full velocity. The core's `machine` takes `{ gate, vel }` and `note(g, v)`.
 - **Microcode version 2** (`mc::VERSION`, `S88Micro.VERSION`): KNOTE, and 128 scalar registers (`NK`; a version 1
   program K0..K63, `nkOf(version)`): a rack's blocks each keep their memory in a run of them, and EAST and WEST needed
@@ -9965,8 +9965,10 @@ language (53.1's `numeric`) is the audio back end's. `ui/os/core/spl-effect.js` 
 
 - **The body** runs once a sample. `left` and `right` are the sample in and what goes out; `sr`, `bpm` and `pos` (the
   song's sixteenths, at the chunk) are read. `trackNote` reads the newest MIDI note on the insert's track
-  with KNOTE 2. It returns −1 before a note arrives or on a send. The compiler shares one read across
-  both channels. Script supplies a temporary Test note only when the program reads it. LET makes this sample's values, `=` sets a state for the next sample (or a
+  with KNOTE 2. It returns −1 before a note arrives or on a send. `trackGate` (KNOTE 0) reads 1 while any
+  track voice is held, excluding stolen voices. `trackVelocity` (KNOTE 1) keeps the newest strike divided by
+  127 through release. Both read zero without a track voice. The insert samples these inputs per processing
+  block, including the first block of a replacement program. Script exposes only the test inputs the effect reads. LET makes this sample's values, `=` sets a state for the next sample (or a
   value again), IF works out both sides and chooses each name either sets between them exactly (c a + (1 - c) b),
   REPEAT by a number (0 to 64) is written out, a DEF of numbers is written in where it is called (its inputs its only
   names, its last line RETURN). Numbers, `+ - * / %` (`%` floored), the comparisons, AND OR NOT, and SPL's functions of

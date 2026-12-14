@@ -1,0 +1,27 @@
+# @title Key swell
+# @icon fx:TRANSIENT
+# @about Shorten Test hold to hear the release. Lower Velocity to hear a softer strike.
+effect "KEY SWELL"
+  about "Fade in as you press a key and fade out when you release the last one."
+  knob ATTACK = 65
+  knob RELEASE = 70
+  knob TOUCH = 100
+  faceplate "Key swell"
+  signal buzz
+  meter level
+  control ATTACK "Attack" exp 1 1000 "ms" "How quickly a held note opens the sound."
+  control RELEASE "Release" exp 1 1000 "ms" "How long the sound takes to fade after the last key lifts."
+  control TOUCH "Touch" linear 0 100 "%" "Raise Touch to hear more difference between soft and firm strikes."
+
+  state level = 0
+  let target = trackGate * (1 + TOUCH * (trackVelocity - 1))
+  let time = RELEASE
+  if trackGate > 0
+    time = ATTACK
+  end
+  let seconds = 0.001 * pow(1000, time)
+  let rate = 1 - exp(-1 / (sr * seconds))
+  level = level + (target - level) * rate
+  left = left * level
+  right = right * level
+end

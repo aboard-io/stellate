@@ -574,6 +574,7 @@ window.S88App.splFiles = {
     "duck",
     "echo",
     "folder",
+    "key-swell",
     "line-enhancer",
     "lowpass",
     "smoother",
@@ -940,6 +941,11 @@ window.S88App.splMetadata = {
     "title": "Wavefolder",
     "icon": "fx:DRIVE",
     "about": "Raise Drive slowly. Listen for new harmonics each time the wave folds back."
+  },
+  "effects/key-swell": {
+    "title": "Key swell",
+    "icon": "fx:TRANSIENT",
+    "about": "Shorten Test hold to hear the release. Lower Velocity to hear a softer strike."
   },
   "effects/line-enhancer": {
     "title": "Line enhancer",

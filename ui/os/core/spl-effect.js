@@ -16,7 +16,8 @@
 // The body runs once a sample: `let` a value of this sample's, a state set for the next, IF (both sides worked out,
 // the names each sets chosen between), REPEAT by a number (unrolled), a DEF of numbers (written in where it is called);
 // numbers, + - * / %, comparisons, AND OR NOT, and SPL's functions of numbers but ATAN2; sr, bpm and pos (the song's
-// sixteenths) and trackNote (latest MIDI note, -1 before the first) read. tap(LINE, SECONDS) is the line that far back (between samples, the two either side), write(LINE,
+// sixteenths), trackNote, trackGate and trackVelocity read the transport and track.
+// tap(LINE, SECONDS) is the line that far back (between samples, the two either side), write(LINE,
 // X) puts this sample's into it, once a sample. Anything else (strings, lists, reads of the song, commands) is not in an
 // effect. What depends only on the knobs, sr and bpm is worked out once a chunk, before the region; the rest in it.
 // SPL runs the block (S88Spl.block) as a call of the `effects` library (ui/spl/libraries/effects.spl): design.program puts the
@@ -159,7 +160,7 @@
   const READS = /** @type {Record<string, number>} */ ({ sr: 4, bpm: 5, pos: 7 });
   const IO = ['left', 'right'];
   const SIDE = ['inputB', 'hasInputB'];
-  const TRACK = 'trackNote';
+  const TRACK = ['trackGate', 'trackVelocity', 'trackNote']; // KNOTE selector order
   // SPL's functions of numbers an effect has, [fewest arguments, most]
   const FNS = /** @type {Record<string, [number, number]>} */ ({ min: [2, 8], max: [2, 8], floor: [1, 1], round: [1, 1], ceil: [1, 1], abs: [1, 1], sign: [1, 1], sqrt: [1, 1],
     sin: [1, 1], cos: [1, 1], tan: [1, 1], exp: [1, 1], log: [1, 1], log2: [1, 1], pow: [2, 2], clamp: [3, 3] });
@@ -185,7 +186,7 @@
     const taken = (/** @type {string} */ n) => knobs.includes(n) || lns.some(l => l[0] === n) || states.some(s => s[0] === n);
     const word = (/** @type {string} */ n, /** @type {number} */ line) => {
       if (!NAME.test(n)) throw bad(line, 'A NAME IS A WORD');
-      if (SP.KEYWORDS.includes(n) || SP.FUNCS.includes(n) || READS[n] != null || IO.includes(n) || SIDE.includes(n) || n === TRACK || n === 'tap' || n === 'write') throw bad(line, n.toUpperCase() + ' IS A WORD OF SPL\'S: ANOTHER NAME');
+      if (SP.KEYWORDS.includes(n) || SP.FUNCS.includes(n) || READS[n] != null || IO.includes(n) || SIDE.includes(n) || TRACK.includes(n) || n === 'tap' || n === 'write') throw bad(line, n.toUpperCase() + ' IS A WORD OF SPL\'S: ANOTHER NAME');
       if (taken(n)) throw bad(line, n.toUpperCase() + ' TWICE');
       return n;
     };
@@ -347,7 +348,7 @@
           if (n.kind === 'line') throw bad(line, 'A LINE IS READ BY TAP(' + e.n.toUpperCase() + ', SECONDS)');
           if (n.kind === 'track') {
             // One read per chunk, shared across branches and both channels.
-            n.v = { r: emit(true, 'KNOTE', alloc(), 0, 0, 2), ch: true };
+            n.v = { r: emit(true, 'KNOTE', alloc(), 0, 0, TRACK.indexOf(e.n)), ch: true };
             n.kind = 'read';
           }
           // BSIDE reads a whole block outside SAMPLE. B4/B5 belong to delay
@@ -485,7 +486,7 @@
     // states (each its register, kept), left and right (the sample, from B0 and B1)
     /** @type {Map<string, Ent>} */ const env = new Map();
     knobs.forEach((k, i) => env.set(k, { kind: 'knob', v: { r: i < 4 ? i : MC.KP5 + i - 4, ch: true } }));
-    env.set(TRACK, { kind: 'track', v: { c: 0 } });
+    for (const k of TRACK) env.set(k, { kind: 'track', v: { c: 0 } });
     for (const k of SIDE) env.set(k, { kind: 'side', v: { c: 0 } });
     for (const k of Object.keys(READS)) env.set(k, { kind: 'read', v: { r: READS[k], ch: true } });
     lns.forEach(([n], i) => env.set(n, { kind: 'line', v: { c: 0 }, at: i }));
@@ -571,7 +572,7 @@
   /**
    * The block as a plain SPL script over a list of samples: what the program is held to. A run says the left
    * samples, then the right, each a list. knobs 0 to 100 (as an insert's), sr, bpm; pos is 0.
-   * @param {ReturnType<typeof read>} r @param {number[]} inL @param {number[]} inR @param {{ knobs?: number[], sr?: number, bpm?: number, note?: number, side?: ArrayLike<number> }} [o]
+   * @param {ReturnType<typeof read>} r @param {number[]} inL @param {number[]} inR @param {{ knobs?: number[], sr?: number, bpm?: number, note?: number, gate?: number, vel?: number, side?: ArrayLike<number> }} [o]
    */
   function reference(r, inL, inR, o = {}) {
     const sr = o.sr || 48000, num = (/** @type {number} */ x) => String(x), f32 = Math.fround;
@@ -579,7 +580,8 @@
       'def tap(ln, secs)', '  let n = len(ln.b)', '  let d = clamp(secs * ln.sr, 1, n - 2)', '  let i = floor(d)', '  let a = ln.b[(ln.w - i) % n]',
       '  return a + (ln.b[(ln.w - i - 1) % n] - a) * (d - i)', 'end',
       'def write(ln, x)', '  ln.b[ln.w] = x', '  ln.w = (ln.w + 1) % len(ln.b)', 'end',
-      'let sr = ' + num(sr), 'let bpm = ' + num(o.bpm || 120), 'let pos = 0', 'let trackNote = ' + num(o.note ?? -1)]);
+      'let sr = ' + num(sr), 'let bpm = ' + num(o.bpm || 120), 'let pos = 0', 'let trackNote = ' + num(o.note ?? -1),
+      'let trackGate = ' + num(o.gate ?? 0), 'let trackVelocity = ' + num(o.vel ?? 0)]);
     r.knobs.forEach((k, i) => out.push('let ' + k + ' = ' + num(f32(f32(Math.min(100, Math.max(0, o.knobs && o.knobs[i] != null ? o.knobs[i] : r.prog.defaults ? /** @type {number[]} */ (r.prog.defaults)[i] : 50))) / 100))));
     for (const [n, s] of r.lines) out.push('let ' + n + ' = {b: list(' + (Math.max(Math.floor(s * sr), MC.CHUNK) + 4) + ', 0), w: 0, sr: sr}');
     for (const [n, v] of r.states) out.push('let ' + n + ' = ' + num(v));
