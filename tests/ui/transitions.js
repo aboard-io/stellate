@@ -40,6 +40,40 @@ module.exports = (H, assert) => {
       C.exec('section.transition', { k: 0, mode: '' }); assert.strictEqual(M.song.sections[0].transition, null, 'NONE takes it away');
     } finally { V.setSong(start); H.frames(1); }
   };
+  T['transitions: move, stretch either edge, undo and pin at every zoom'] = async () => {
+    const saved=V.clone(M.song), u=V.U.arrange, before={...u};
+    try {
+      H.page('arrange');
+      C.exec('section.bars',{k:0,bars:4});
+      for (const [zoom,bw] of [8,16,32].entries()) {
+        Object.assign(u,{zoom,scroll:0,follow:0,view:0});
+        C.exec('section.transition',{k:0,mode:''});
+        C.exec('section.transition',{k:0,mode:'BREATH'});
+        H.frames(2);
+        const move=(x,dx)=>{
+          const row=H.hit('song.tx'), y=row.y+9;
+          H.wait(500); H.drag(row.x+x,y,row.x+x+dx,y); H.frames(2);
+          assert(!H.K.menu);
+        };
+        const range=()=>{
+          const {first,span}=window.S88App.transitionWindow(0);
+          return [first*4,span*4];
+        };
+        move(3.5*bw,-2*bw); assert.deepStrictEqual(range(),[4,4]);
+        move(bw+1,-bw/2); assert.deepStrictEqual(range(),[2,6]);
+        move(2*bw-1,bw/2); assert.deepStrictEqual(range(),[2,8]);
+        V.undo(); H.frames(2); assert.deepStrictEqual(range(),[2,6]);
+        assert.deepStrictEqual(window.S88Schema.validate(M.song),[]);
+        V.setSong(JSON.parse(JSON.stringify(M.song)));
+        Object.assign(u,{zoom,scroll:0,follow:0,view:0}); H.frames(2);
+        assert.deepStrictEqual(range(),[2,6]);
+        move(bw,3*bw); assert.deepStrictEqual(range(),[10,6]);
+        assert.strictEqual(M.song.sections[0].transition.beat,undefined);
+        C.exec('section.bars',{k:0,bars:6}); assert.deepStrictEqual(range(),[18,6]);
+        C.exec('section.bars',{k:0,bars:4});
+      }
+    } finally { V.setSong(saved); Object.assign(u,before); H.frames(1); }
+  };
   T['transitions: the SPL sequences reach the pads and the engine, with a rest on the third beat of BREATH'] = async () => {
     const song = V.clone(M.song);
     song.sections[0].bars = 2; song.sections[0].repeat = 1; song.bpm = 120;

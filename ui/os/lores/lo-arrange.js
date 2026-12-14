@@ -96,11 +96,11 @@ LO.SHEETS.sceneActions=({k})=>{
     {cmd:'section.launch',args:{k},icon:'play',label:'PLAY FROM HERE'},
     {cmd:'lo.view',args:{page:'arrange',v:'section'},icon:'pencil',label:'EDIT SECTION'},
     {head:'TRANSITION OUT'},
-    ...(tr?[window.S88App.transitionWindow(k).hear,{cmd:'lo.sheet',args:{kind:'sceneLength',k},label:'LENGTH',hint:tr.length}]:[]),
+    ...(tr?[window.S88App.transitionWindow(k).hear,{cmd:'lo.sheet',args:{kind:'sceneLength',k},label:'LENGTH',hint:tr.beats?tr.beats+" BEATS":tr.length}]:[]),
     ...choices.modes
   ]};
 };
-LO.SHEETS.sceneLength=({k})=>({title:'OVER THE LAST',items:window.S88App.transitionChoices(k).lengths});
+LO.SHEETS.sceneLength=({k})=>({title:'DURATION',items:window.S88App.transitionChoices(k).lengths});
 LO.SHEETS.append = () => ({ title: 'ADD A SCENE TO THE SONG', items: M.song.scenes.map((sc, i) => ({ label: sc.name, hint: M.song.sections.some(x => x.scene === sc.id) ? '' : 'NOT IN SONG', col: /** @type {Colour} */ (sc.color && G.C[sc.color] ? sc.color : null), cmd: 'section.append', args: { i } })) });
 
 // ======================================================================= SECTION: the chosen one

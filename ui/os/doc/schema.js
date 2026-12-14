@@ -192,7 +192,7 @@ function build(M) {
   S.scene = obj({ id: str(16, 's1'), name: str(16, 'SCENE'), pats: arr(int(-1, 63, 0), 0, 16), padMute: arr(int(0, 255, 0), 0, 16), color: str(12, ''), lanes: arr(S.lane, 0, 32), prog: str(16, '') }, { req: ['id', 'pats'] });
   // pc: a sound change per track at the section's start (-1 none; 0 the track's own sound; k its sound k)
   // a section's TRANSITION (the transition track): the DSP-88 TRANSITION run over its last bars into the next
-  S.transition = obj({ mode: oneOf(M.REMIX_MODES.concat('SPL'), 'STUTTER'),
+  S.transition = obj({ beat:int(0,65535,0), beats:int(1,65536,4), mode: oneOf(M.REMIX_MODES.concat('SPL'), 'STUTTER'),
     title: str(15, 'SPL'), source: str(20000, ''), steps: arr(obj({ op: oneOf(M.TX_OPS, 'DRY'), parts: int(1, 16, 1) }, { req: ['op','parts'] }), 1, 16),
     length: oneOf(M.REMIX_LENGTHS || ['1 BAR'], '1 BAR'), mix: num(0, 100, 100), seed: int(0, 0xFFFFFF, 1),
     slice: oneOf(M.REMIX_SLICES || ['SHRINK'], 'SHRINK'), edit: oneOf(M.REMIX_EDITS || ['RANDOM'], 'RANDOM'), amount: num(0, 100, 50) }, { req: ['mode'] });

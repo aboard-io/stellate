@@ -1554,6 +1554,8 @@ Song songFromJson(const Json& j0) {
                 x.transition = transitionFromJson(tj["steps"]);
                 if (x.transition.count) x.tMode = 0; // armed, with the section's own score
             }
+            x.tBeat = std::clamp(tj["beat"].integer(-1), -1, 65535);
+            x.tBeats = std::clamp(tj["beats"].integer(0), 0, 65536);
             x.tLen = tj["length"].isNumber() ? std::clamp(tj["length"].integer(2), 0, numRemixLen - 1) : remixIndex(REMIX_LENGTHS, numRemixLen, tj["length"].str(""), 2);
             x.tSlice = remixIndex(REMIX_SLICES, numRemixSlice, tj["slice"].str(""), 0);
             x.tEdit = tj["edit"].isNumber() ? std::clamp(tj["edit"].integer(0), 0, numRemixEdit - 1) : remixIndex(REMIX_EDITS, numRemixEdit, tj["edit"].str(""), 0);

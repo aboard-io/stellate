@@ -39,10 +39,12 @@ struct Press { double bar; std::string mode, length; bool hold = false; };
 struct Seen { std::vector<float> out; std::vector<int> state; std::vector<double> startIn; };
 
 // the song from bar 0 in SONG (1) or PATTERN (0), the presses at their bars (on a block's start), `bars` long
-Seen render(int transport, int patLen, const std::vector<Press>& presses, double bars) {
+Seen render(int transport, int patLen, const std::vector<Press>& presses, double bars, const std::string& tx = "") {
     Studio st;
     st.prepare(SR, BLOCK);
-    st.setSong(song(patLen));
+    auto data = song(patLen);
+    if (!tx.empty()) data.insert(data.find("}", data.find("\"sections\"")), ",\"transition\":" + tx);
+    st.setSong(data);
     st.setTransport(transport, 0, 0, -1);
     std::vector<float> L(BLOCK), R(BLOCK);
     st.engine().process(L.data(), R.data(), nullptr, BLOCK);
@@ -92,6 +94,12 @@ int main() {
     { Engine probe; probe.prepare(SR, BLOCK); LAT = probe.latencySamples(); }
     const double LEN = 12;
     const Seen ref = render(1, 16, {}, LEN);
+    {
+        const Seen placed = render(1, 16, {}, LEN, R"({"mode":"REVERSE","beat":3,"beats":5})");
+        check(between(span(ref.out, placed.out), .75, 2, "placed"), "a five-beat transition leaves two dry bars");
+        const Seen pinned = render(1, 16, {}, LEN, R"({"mode":"REVERSE","beats":5})");
+        check(between(span(ref.out, pinned.out), 2.75, 4, "pinned"), "an odd length snaps to the end");
+    }
     { // 2 BARS, pressed half a bar into the first (4-bar) section: bars 2..4 (from 0), i.e. bars 3 and 4
         const Seen s = render(1, 16, { { 0.5, "REVERSE", "2 BARS" } }, LEN);
         check(between(span(ref.out, s.out), 2, 4, "2 BARS from bar 0.5"), "SONG: 2 BARS in a 4-bar section: the last 2 bars, starting at bar 3, the next section at bar 5 clean");

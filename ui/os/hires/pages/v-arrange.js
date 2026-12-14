@@ -6,7 +6,7 @@
 // playhead. Left and right on a wheel or a trackpad (or shift and the wheel) scroll the timeline, always; everything
 // along it is drawn inside it, never over the names or past its edge. Two views (14.3): ARRANGE, and PERFORM, where each
 // track's row is its header and its performance bars (the SET) beside the patterns going by, a row opens to all of its
-// controls, and the scenes are tiles to launch. ARRANGE shows the song order. PERFORM keeps the live controls.
+// controls, and the scenes are tiles to launch. ARRANGE monitors the master output. PERFORM keeps the live controls.
 (function () {
 'use strict';
 const Host = window.S88Host;
@@ -53,69 +53,88 @@ C.defs('arrange', [
   
 ]);
 
-// The order list addresses sections, including each linked use of a scene.
-let lastSection=-1;
-/** @param {number} x @param {number} y @param {number} w @param {number} h
- * @param {number} at @param {number[]} starts @param {number} playing */
-function orderPanel(x,y,w,h,at,starts,playing) {
-  const s=M.song, rows=s.sections, section=rows[at];
+// The video chip already follows playback. Request a still when stopped.
+/** @param {number} x @param {number} y @param {number} w @param {number} h @param {number} at @param {number[]} starts */
+function monitorPanel(x,y,w,h,at,starts) {
+  const s=M.song, section=s.sections[at], vid=V.vid;
   G.bevel(x,y,w,h,true,'g12');
-  G.frame(x-1,y-1,w+2,h+2,'g5');
   x+=5; w-=10; y+=5; h-=10;
-  K.label('order.title',x,y+7,w,'SONG ORDER','ink','head');
-  K.label('order.total',x,y+24,w,E.songBars(s)+' BARS','g4','small');
-  K.label('order.bars',x,y+24,w,'START','g4','small','right');
   const cycle=window.S88App.sectionCycle(s,at);
-  const rowH=19, visible=Math.floor((h-178-(cycle?23:0))/rowH), lh=visible*rowH+1;
-  const scroll=K.scrolls['order.list'] ||= {v:0};
-  if (lastSection!==at) {
-    if (at<scroll.v || at>=scroll.v+visible) scroll.v=Math.max(0,at-Math.floor(visible/2));
-    lastSection=at;
+  const bottom=y+h-155-(cycle?23:0);
+  const active=vid.inUse(s);
+  K.label('mon.title',x,y+7,w,'VIDEO','ink','head');
+  const vh=Math.round(w*vid.H/vid.W);
+  G.well(x,y+18,w,vh,'well');
+  if (active && !vid.ready() && vid.state==='OFF') vid.load();
+  if (active && vid.ready() && !vid.playing()) vid.pump(K.now());
+  const frame=active && vid.canvas();
+  if (frame) G.imageSoft(frame,x+2,y+20,w-4,vh-4);
+  else K.label('mon.empty',x,y+18+vh/2,w,active?'LOADING':'OPEN VIDEO','g10','small','center');
+  K.region(x,y+18,w,vh,{id:'mon.video',cmd:'go.vid',cursor:'hand',tip:'Open the video sequence',click:()=>C.exec('go.vid')});
+  const top=y+vh+40, height=bottom-top-89;
+  K.label('mon.master',x,top-10,w,'MASTER','ink','head');
+  const samples=window.S88Web?.masterScope?.(), mix=M.status?.mix;
+  G.well(x,top,w,height,'well');
+  const mid=top+Math.floor(height/2);
+  for (let i=1;i<8;i++) G.fill(x+Math.round(i*w/8),top+2,1,height-4,'wellLine');
+  G.fill(x+2,mid,w-4,1,'wellLine2');
+  if (samples) {
+    let prev=mid;
+    for (let i=0;i<w-4;i++) {
+      const j=Math.floor(i*samples.length/(w-4)), end=Math.floor((i+1)*samples.length/(w-4));
+      let lo=prev, hi=prev;
+      for (let n=j;n<end;n++) {
+        prev=mid-Math.round(clamp(samples[n],-1,1)*(height/2-3));
+        lo=Math.min(lo,prev); hi=Math.max(hi,prev);
+      }
+      G.fill(x+2+i,lo,1,hi-lo+1,'lcdText');
+    }
   }
-  K.list('order.list',x,y+34,w,lh,{n:rows.length,rowH,sel:at,scroll,cmd:'section.select',
-    tip:k=>'Go to '+(E.sceneOf(s,k)?.name || 'scene')+' at bar '+(starts[k]+1),
-    click:k=>C.exec('section.select',{k,show:true}),
-    draw:(k,l,t,width,height,hv,sel)=>{
-      const scene=E.sceneOf(s,k), ink=sel?'white':'ink', mid=t+height/2;
-      const colour=scene?.color && G.C[scene.color]?scene.color:'select';
-      const live=playing>=starts[k] && playing<(starts[k+1]??E.songBars(s));
-      if (live) G.icon('play',l+2,t+3,ink,null,12);
-      else if (E.isGhost(s,k)) G.frame(l+4,t+5,8,9,colour,2);
-      else G.fill(l+4,t+5,8,9,colour);
-      K.elide('order.name'+k,l+16,mid,width-51,scene?.name || 'SCENE',ink,'small');
-      K.elide('order.start'+k,l+width-34,mid,31,String(starts[k]+1),ink,'small','right');
-    }});
+  K.region(x,top,w,height,{id:'mon.scope',tip:'Master waveform, left and right summed to mono'});
+  /** @param {number} i @param {string} label @param {number|undefined} value @param {string} tip */
+  function row(i,label,value,tip) {
+    const yy=top+height+4+i*16;
+    const ok=value!=null && Number.isFinite(value) && value>-100;
+    K.label('mon.name'+i,x,yy+7,w-43,label,'ink','small');
+    K.label('mon.val'+i,x+w-43,yy+7,43,ok?value.toFixed(i===3?2:1):'--',ok && ((i===0 && value>=0)||(i===3 && value<0))?'rec':'ink','small','right');
+    K.region(x,yy,w,16,{id:'mon.row'+i,tip});
+  }
+  row(0,'TRUE PEAK',mix?.truePeak,'True peak in dBTP. Red means zero or higher.');
+  row(1,'LUFS M',mix?.lufsM,'Momentary loudness over 400 milliseconds');
+  row(2,'LIMITER',mix?.limiter,'Limiter gain reduction in dB');
+  row(3,'PHASE',mix && (mix.mid>-100 || mix.side>-100)?mix.corr:undefined,'Stereo correlation. Negative values warn of cancellation in mono.');
+  row(4,'LUFS I',mix?.lufsI,'Integrated loudness since the meter reset');
   if (!section) return;
   const i=E.sceneIndex(s,section.scene), uses=E.sceneSections(s,at).length;
-  let top=y+lh+41;
-  K.elide('order.current',x,top+6,w,(at+1)+'  '+(s.scenes[i]?.name || 'SCENE'),'ink','ui');
-  top+=19;
-  K.button('order.play',x,top,w,21,{cmd:'section.launch',args:{k:at},label:'PLAY FROM HERE',iconSize:12,primary:true,font:'small'});
-  top+=25;
+  let controlY=bottom;
+  K.elide('order.current',x,controlY+6,w,(at+1)+'  '+(s.scenes[i]?.name || 'SCENE'),'ink','ui');
+  controlY+=19;
+  K.button('order.play',x,controlY,w,21,{cmd:'section.launch',args:{k:at},label:'PLAY FROM HERE',iconSize:12,primary:true,font:'small'});
+  controlY+=25;
   const half=(w-2)/2;
   for (const d of [-1,1]) {
     const to=at+d;
-    K.button(d<0?'order.earlier':'order.later',x+(d<0?0:half+2),top,half,19,
+    K.button(d<0?'order.earlier':'order.later',x+(d<0?0:half+2),controlY,half,19,
       {cmd:'section.move',args:{k:at,to},label:d<0?'EARLIER':'LATER',font:'small',icon:null,
         click:()=>{ C.exec('section.move',{k:at,to}); C.exec('section.select',{k:to,show:true}); }});
   }
-  top+=23;
-  K.label('order.length',x,top+9,35,'BARS','ink','small');
+  controlY+=23;
+  K.label('order.length',x,controlY+9,35,'BARS','ink','small');
   const size=Math.floor((w-35)/4);
-  [1,2,4,8].forEach((bars,j)=>K.button('order.len'+bars,x+35+j*size,top,size-2,18,
+  [1,2,4,8].forEach((bars,j)=>K.button('order.len'+bars,x+35+j*size,controlY,size-2,18,
     {cmd:'section.bars',args:{k:at,bars},label:String(bars),icon:null,on:section.bars===bars,tip:'Set this section to '+bars+(bars===1?' bar':' bars')}));
-  top+=23;
+  controlY+=23;
   if (cycle) {
     if (cycle.aligned || cycle.bars>256)
-      K.elide('order.cycle',x,top+9,w,cycle.aligned?'LOOPS FIT':'OVER 256 BARS','g4','small');
-    else K.button('order.fit',x,top,w,19,{cmd:'section.bars',args:{k:at,bars:cycle.bars},
+      K.elide('order.cycle',x,controlY+9,w,cycle.aligned?'LOOPS FIT':'OVER 256 BARS','g4','small');
+    else K.button('order.fit',x,controlY,w,19,{cmd:'section.bars',args:{k:at,bars:cycle.bars},
       label:cycle.label,icon:null,font:'small',tip:cycle.tip});
-    top+=23;
+    controlY+=23;
   }
-  K.button('order.rename',x,top,half,19,{cmd:'scene.rename',args:{i},label:'RENAME',font:'small',icon:null});
-  K.button('order.colour',x+half+2,top,half,19,{cmd:'scene.color',args:{i},label:'COLOR',font:'small',icon:null});
+  K.button('order.rename',x,controlY,half,19,{cmd:'scene.rename',args:{i},label:'RENAME',font:'small',icon:null});
+  K.button('order.colour',x+half+2,controlY,half,19,{cmd:'scene.color',args:{i},label:'COLOR',font:'small',icon:null});
   const end=starts[at]+section.bars*(section.repeat||1);
-  K.elide('order.shared',x,top+30,w,(uses>1?'LINKED  ':'')+(end===starts[at]+1?'BAR '+end:'BARS '+(starts[at]+1)+'–'+end),'g4','small');
+  K.elide('order.shared',x,controlY+30,w,(uses>1?'LINKED  ':'')+(end===starts[at]+1?'BAR '+end:'BARS '+(starts[at]+1)+'–'+end),'g4','small');
 }
 
 /** @param {Rect} r */
@@ -149,7 +168,7 @@ function draw(r) {
   let pb = M.heardSteps() / 16; // (as heard: the PDC's delay behind the transport)
   if (songPlaying && T.mode !== 'SONG') { const sc = s.scenes[M.status && M.status.scene >= 0 ? M.status.scene : s.curScene] || {}, k = s.sections.findIndex(x => x.scene === sc.id);
     pb = k < 0 ? -1 : starts0[k] + pb % Math.max(1, s.sections[k].bars * (s.sections[k].repeat || 1)); }
-  if (!perf) orderPanel(c0.x+c0.w-SIDE+2,c.y,SIDE-8,c.h-6,at,starts0,songPlaying?pb:-1);
+  if (!perf) monitorPanel(c0.x+c0.w-SIDE+2,c.y,SIDE-8,c.h-6,at,starts0);
   if (songPlaying && U.arrange.follow && K.now() - (U.arrange.manualAt || -1e9) > 2000 && (pb < U.arrange.scroll || pb > U.arrange.scroll + visBars - 1)) scrollTo(Math.floor(pb) - 1);
   U.arrange.scroll = clamp(U.arrange.scroll, 0, Math.max(0, total - visBars));
   const b0 = U.arrange.scroll, bx = (/** @type {number} */ b) => gx + (b - b0) * bw, first = Math.floor(b0), last = Math.ceil(b0 + visBars);
@@ -223,9 +242,9 @@ function draw(r) {
   const txMenu = (/** @type {number} */ k, /** @type {number} */ mx) => {
     const tr=s.sections[k].transition, choices=window.S88App.transitionChoices(k);
     /** @type {MenuItem[]} */
-    const items=[{sep:true,label:'TRANSITION OUT'},...choices.modes];
+    const items=[{sep:true,label:'TRANSITION'},...choices.modes];
     if (tr) items.splice(1, 0, window.S88App.transitionWindow(k).hear, { cmd: 'spl.open', args: { name: 'transitions/' + (tr.steps ? 'current' : tr.mode.toLowerCase().replace(/ /g, '-')) }, label: 'EDIT SPL', icon: 'pencil' });
-    if (tr) items.push({sep:true,label:'OVER THE LAST'},...choices.lengths);
+    if (tr) items.push({sep:true,label:'DURATION'},...choices.lengths);
     items.unshift({cmd:'section.launch',args:{k},label:'PLAY FROM HERE',icon:'play'},
       {cmd:'scene.rename',args:{i:E.sceneIndex(s,s.sections[k].scene)},label:'RENAME SCENE',icon:'rename'});
     // Keep the two menu columns balanced even when the duration group appears.
@@ -267,26 +286,74 @@ function draw(r) {
     dbl: mx => { const k = secAt(/** @type {number} */ (mx)); if (k >= 0) { K.menu=null; C.exec('scene.rename', { i: E.sceneIndex(s, s.sections[k].scene) }); } },
     wheel: vwheel, hwheel });
   y += sh + 2;
-  // the transition track: each section's TRANSITION over its last bars, into the next; a click on a section's place in
-  // it picks one, its length, or none
+  // Beat positions belong to this occurrence of the scene. Reordering
+  // moves the clip with it. An omitted beat follows the section end.
   if (!perf) {
-    const ty = y, th = 16;
-    G.fill(gx, ty, gw, th, 'g2'); G.clip(gx, ty, gw, th);
-    s.sections.forEach((x, k) => {
-      const end = starts[k] + x.bars * (x.repeat || 1), xe = bx(end) - 1; if (xe < gx || bx(starts[k]) > gx + gw) return;
-      const tr = x.transition;
-      if (!tr) { if (K.over(bx(Math.max(starts[k], end - 1)), ty, bw, th)) { G.fill(xe - 14, ty + 3, 12, th - 6, 'g4'); K.label('song.txadd' + k, xe - 11, ty + th / 2, 10, '+', 'g11', 'small'); } return; }
-      const len = window.S88App.transitionWindow(k,starts[k]).span, x0 = bx(end - len) + 1, w0 = xe - x0;
-      if (!len) { G.icon('rx:SPLICER',xe-13,ty+2,'g7',null,12); return; }
-      G.fill(x0, ty + 2, w0, th - 4, 'amber'); G.frame(x0, ty + 2, w0, th - 4, 'black');
-      for (let q = 0; q < Math.min(6, Math.floor(w0 / 8)); ++q) G.fill(xe - 4 - q * 6, ty + 5, 1, th - 10, 'amberd'); // (a ramp into the next section)
-      const ic = (tr.source && window.S88App.splIcon(tr.source)) || window.S88App.txIcon(tr.mode); if (w0 >= 18) G.icon(ic, x0 + 3, ty + 2, 'ink', null, 12);
-      if (w0 > 40) K.elide('song.txn' + k, x0 + 18, ty + th / 2, w0 - 22, tr.title || tr.mode, 'ink', 'small');
+    const ty=y, th=20;
+    const app=window.S88App;
+    G.fill(gx,ty,gw,th,'g2'); G.clip(gx,ty,gw,th);
+    s.sections.forEach((section,k)=>{
+      const end=starts[k]+section.bars*(section.repeat||1), right=bx(end);
+      if (right<gx || bx(starts[k])>gx+gw) return;
+      G.fill(right-1,ty,1,th,'g6');
+      const tr=section.transition;
+      if (!tr) {
+        if (K.over(bx(starts[k]),ty,right-bx(starts[k]),th)) G.icon('plus',right-14,ty+4,'g10',null,12);
+        return;
+      }
+      const {span,first}=app.transitionWindow(k,starts[k]);
+      if (!span) { G.icon('rx:SPLICER',right-14,ty+4,'g7',null,12); return; }
+      const l=bx(first), width=span*bw;
+      G.fill(l,ty+2,width,th-4,'amber');
+      if (width>=6) {
+        G.frame(l,ty+2,width,th-4,'black');
+        for (const xx of [l+2,l+width-3]) G.fill(xx,ty+6,1,th-12,'amberd');
+      }
+      const ic=(tr.source && app.splIcon(tr.source)) || app.txIcon(tr.mode);
+      if (width>=22) G.icon(ic,l+5,ty+4,'ink',null,12);
+      if (width>40) K.elide('song.txn'+k,l+20,ty+th/2,width-25,tr.title || tr.mode,'ink','small');
     });
     G.unclip();
-    K.button('song.autotx', c.x + 2, ty, gx - c.x - 6, th, { cmd: 'section.autoTx', label: 'TRANSITIONS', icon: null, font: 'small', flat: true });
-    K.region(gx, ty, gw, th, { id: 'song.tx', cursor: 'finger', cmds: ['section.transition', 'section.txLen', 'spl.open', 'section.select', 'go.design'], tip: 'Transitions: click a section to run one over its last bars into the next',
-      click: mx => { const k = secAt(/** @type {number} */ (mx)); if (k >= 0) { C.exec('section.select',{k}); txMenu(k, /** @type {number} */ (mx)); } } });
+    const drag=K.drag?.moved && K.drag.tx;
+    const windowNow=drag && s.sections[drag.k] && app.transitionWindow(drag.k,starts[drag.k]);
+    const caption=windowNow?'BAR '+(Math.floor(windowNow.first)+1)+'.'+(windowNow.first%1*4+1)+'  /  '+windowNow.span*4+(windowNow.span===.25?' BEAT':' BEATS'):'TRANSITIONS';
+    K.button('song.autotx',c.x+2,ty,gx-c.x-6,th,{cmd:'section.autoTx',label:caption,icon:null,font:'small',flat:true});
+    const target=(/** @type {number} */ mx)=>{
+      const k=secAt(mx), section=s.sections[k];
+      if (!section?.transition) return null;
+      const {first,span,lead}=app.transitionWindow(k,starts[k]);
+      const dx=mx-bx(first), width=span*bw, grip=Math.min(6,width/3);
+      const pad=width<12?3:0;
+      if (!span || dx < -pad || dx>width+pad) return null;
+      return {k,mode:dx<grip?'left':dx>=width-grip?'right':'move',from:(first-starts[k])*4,
+        beats:span*4,min:lead*4,max:section.bars*(section.repeat||1)*4};
+    };
+    const hover=target(K.mouse.x);
+    K.region(gx,ty,gw,th,{id:'song.tx',cursor:hover && hover.mode!=='move'?'ew':'hand',
+      cmds:['section.transition','section.txLen','spl.open','section.select','go.design'],
+      tip:(hover?app.transitionWindow(hover.k,starts[hover.k]).where+'. ':'')+'Click to choose. Drag to move or pull either edge by beats. The right edge snaps to the section end.',
+      down:mx=>{
+        const d=/** @type {KitDrag} */ (K.drag);
+        d.tx=target(mx); d.sec=secAt(mx);
+        if (d.sec>=0) C.exec('section.select',{k:d.sec});
+      },
+      move:mx=>{
+        const d=/** @type {KitDrag} */ (K.drag), t=d.tx;
+        if (!t) return;
+        // At minimum zoom a beat is only two pixels.
+        if (Math.abs(mx-d.x0)>=bw/4) d.moved=true;
+        if (!d.moved) return;
+        const delta=Math.round((mx-d.x0)*4/bw);
+        let a=t.from,b=a+t.beats;
+        if (t.mode==='left') a=clamp(a+delta,t.min,b-1);
+        else {
+          b=clamp(b+delta,t.mode==='move'?t.min+t.beats:a+1,t.max);
+          if (t.mode==='move') a=b-t.beats;
+        }
+        C.exec('section.txLen',{k:t.k,beat:b===t.max?-1:a,beats:b-a},{merge:'drag:'+d.t0});
+      },
+      up:(mx,my,d)=>{ if (d && !d.moved && d.sec>=0) txMenu(d.sec,mx); },
+      wheel:vwheel,hwheel });
     y += th + 2;
   }
   // the chord lane: each section's scene's chords; a chord picked opens its editor under the lane (ARRANGE view)

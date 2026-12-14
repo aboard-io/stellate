@@ -1882,8 +1882,12 @@ DESIGN with the RACK view up and on no other page or view.
 - In ARRANGE, click a scene heading to choose the transition out of that section, its length or PLAY FROM HERE.
   On the small display, tap the name and choose EDIT SECTION to work with patterns. A transition belongs to one
   occurrence of the scene, even when several sections share that scene.
-- SONG ORDER lists the starting bar of each section. Choose a row to bring it into view. EARLIER and LATER move
-  the section with its transition. The length shortcuts set one, two, four or eight bars.
+- Drag the middle of an amber transition to move it inside its section. Pull either edge to change its length
+  by beats. The lane shows the start bar, beat and duration while you drag. Snap the right edge to the end
+  to keep it there when the section grows. Splicer needs one bar before the effect to record its input.
+- The right panel shows the song’s video. Click it to open Video. The browser scope shows the mono sum of
+  the master output. Below it, check true peak, momentary and integrated loudness, limiter gain reduction
+  and stereo correlation. A negative correlation warns that parts may disappear when heard in mono.
 - PERFORM keeps the live transition pads, recording, playback modes, smoothing and master controls on the right.
 - This is the first step of 13.5's layout idea: the track header and its lane are one row, so the separate track list is
   not repeated beside ARRANGE.

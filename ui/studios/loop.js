@@ -1171,7 +1171,7 @@ window.studioReady=(async () => {
         row([btn('extendEnding','Add one bar',()=>C.exec('section.bars',{k,bars:2}),null,false,{icon:'plus'})]);
       } else {
         if (tip) text(tip);
-        row([btn('hearEnding','Hear ending from bar '+(hear.args.bar+1),()=>{
+        row([btn('hearEnding','Listen from bar '+(hear.args.bar+1),()=>{
           M.start(); disarm(); C.exec(hear.cmd,hear.args); pin();
         },null,false,{icon:hear.icon,tip:hear.tip,primary:true})]);
         grid(lengths.map((o,i)=>button('length'+i,o)),3);

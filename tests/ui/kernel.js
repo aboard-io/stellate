@@ -421,7 +421,7 @@ module.exports = (H, assert) => {
       assert.strictEqual(cycle(song,0).bars,10);
     } finally { V.setSong(saved); V.selectTrack(track); Object.assign(U.arrange,before); }
   };
-  T['arrange: Song Order moves a section with its own transition and keeps linked uses independent'] = async () => {
+  T['arrange: moving a section carries its transition and leaves linked uses independent'] = async () => {
     const saved=V.clone(M.song), before={...U.arrange};
     const click=id=>{H.wait(450); H.clickId(id); H.frames(2);};
     const popup=()=>{
@@ -437,7 +437,7 @@ module.exports = (H, assert) => {
       H.page('arrange'); U.arrange.follow=0; U.arrange.scroll=0; U.arrange.at=0; U.arrange.zoom=2;
       C.exec('section.transition',{k:0,mode:''});
       C.exec('section.ghost',{k:0}); H.frames(2);
-      click('order.list.1'); assert.strictEqual(U.arrange.at,1);
+      C.exec('section.select',{k:1,show:true}); H.frames(2); assert.strictEqual(U.arrange.at,1);
       assert.strictEqual(M.song.sections[0].scene,M.song.sections[1].scene);
       popup(); choose('section.transition','BREATH');
       assert.strictEqual(M.song.sections[1].transition.mode,'BREATH');
@@ -2144,7 +2144,7 @@ module.exports = (H, assert) => {
     for (const k of V.PERF.map(P => P.k)) assert(H.hit('pfx.' + k + '.1'), 'opened: ' + k);
     assert(H.hit('pf.eq1'), 'and the EQ switch'); C.exec('perform.expand', { t: 1 }); H.frames(1); assert(!H.hit('pfx.LEVEL.1'), 'closed');
     C.exec('arrange.view',{v:0}); H.frames(1);
-    assert(!H.hit('pf.rx0') && H.hit('order.play') && H.hit('order.list.0'));
+    assert(!H.hit('pf.rx0') && H.hit('order.play') && H.hit('mon.scope') && H.hit('mon.video'));
     C.exec('arrange.view',{v:1}); H.frames(1);
     for (const id of ['pf.rec', 'pf.play2', 'pf.smooth.3', 'pf.rx0', 'pf.rx12', 'pf.rxlen', 'pf.rxl', 'pf.rxtg', 'pf.rxmix', 'pf.m0']) assert(H.hit(id), 'PERFORM view has ' + id);
     // no track list beside ARRANGE (its rows are the tracks): the page takes the width; + TRACK and the rest in its header

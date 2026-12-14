@@ -563,6 +563,7 @@ struct Scene { std::string id, name; int pats[numTracks]; int prog = -1; uint8_t
 // over its last bars into the next (as a pad pressed in it, quant END); tMode -1 none
 struct Section { int scene = 0, bars = 1, repeat = 1; int8_t pc[numTracks];
     TxProgram transition;
+    int tBeat = -1, tBeats = 0; // -1 pins the end, 0 duration uses the named length
     int tMode = -1, tLen = 2, tSlice = 0, tEdit = 0; float tMix = 100, tAmount = 50; uint32_t tSeed = 1;
     Section() { for (auto& p : pc) p = -1; } };
 struct ChordSeq { std::string id, name; std::vector<Chord> chords; std::vector<double> beats; double total = 0; Chord home; bool hasHome = false; };

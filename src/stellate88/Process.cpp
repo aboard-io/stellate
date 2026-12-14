@@ -865,8 +865,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     const float mg = S.master / 100 * float(MASTER_GAIN), mg0 = masterPrev < 0 ? mg : masterPrev, dm = (mg - mg0) / float(n); // (a ramp glides across the block)
     masterPrev = mg;
     for (int i = 0; i < n; ++i) { const float g = mg0 + dm * float(i + 1); mainL[i] *= g; mainR[i] *= g; }
-    // the transition track: a section that has a TRANSITION arms it as it starts playing (SONG), as a pad pressed in it
-    // does, so it runs over the section's last bars into the next
+    // Arm once on entry. A placed transition uses the same transport clock as a pinned ending.
     if (playing && mode == 1 && !S.sections.empty()) {
         long into = 0;
         const int sec = S.sectionAt(long(std::floor(pos16 / 16 + 1e-9)), into);
@@ -879,7 +878,13 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 o.preview = preview;
                 o.program = preview ? arrivingPreview : se->transition; o.mode = std::max(0, se->tMode); o.length = se->tLen; o.quant = RQ_END; o.mix = se->tMix / 100; o.slice = se->tSlice; o.edit = se->tEdit;
                 o.amount = se->tAmount / 100; o.seed = preview && se->tMode < 0 ? uint32_t(sec + 1) : se->tSeed; o.endAt16 = sceneEnd16();
-                remixer.trigger(o);
+                const double lead = o.score().steps[0].op == RM_SPLICER ? 16 : 0;
+                const double size = 16.0 * se->bars * se->repeat;
+                const double duration = se->tBeats ? se->tBeats * 4 : REMIX_LEN16[o.length];
+                o.duration16 = std::min(size - lead, duration);
+                if (se->tBeat >= 0)
+                    o.endAt16 -= std::max(0.0, size - std::max(lead, 4.0 * se->tBeat) - o.duration16);
+                if (o.duration16 > 0 && o.endAt16 > pos16) remixer.trigger(o);
             }
         }
     } else autoTxSec = -1;

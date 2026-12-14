@@ -420,7 +420,21 @@ async function offline(/** @type {number} */ rate) {
   };
 }
 
+// A read-only tap. The worklet still feeds the speakers directly.
+/** @type {{source:AudioWorkletNode, meter:AnalyserNode, samples:Float32Array}|null} */
+let scope=null;
 window.S88Web = {
+  masterScope(){
+    if (!node || !ctx || ctx.state!=='running' || !ctx.createAnalyser) return null;
+    if (scope?.source!==node) {
+      const meter=ctx.createAnalyser();
+      meter.fftSize=1024;
+      node.connect(meter);
+      scope={source:node,meter,samples:new Float32Array(meter.fftSize)};
+    }
+    scope.meter.getFloatTimeDomainData(/** @type {any} */ (scope.samples));
+    return scope.samples;
+  },
   offline,
   budgetRaw: null, // (the memory budget as the screen last read it: os/hires/budget.js puts it in; the engine calls up to no screen)
   call,

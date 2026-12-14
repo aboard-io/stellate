@@ -347,7 +347,7 @@ void Remix::process(float* L, float* R, int n, const Clock& clk) {
                     opts = pendingOpts;
                     trans = true;
                     restart = false;
-                    startAt = std::max(pos, end - REMIX_LEN16[opts.length] - lead);
+                    startAt = std::max(pos, end - (opts.duration16 > 0 ? opts.duration16 : REMIX_LEN16[opts.length]) - lead);
                     endAt = end;
                     runLen16 = endAt - startAt;
                     state = 1;

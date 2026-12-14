@@ -59,6 +59,7 @@ struct RemixOpts {
     int mode = RM_STUTTER, length = 2, quant = 2, target = -1, slice = 0, curve = 1, hold = 0, edit = 0;
     float mix = 1, amount = 0.5f; // amount: CHOPPER's, 0..1
     uint32_t seed = 1;
+    double duration16 = 0; // placed transitions may span any whole number of beats
     double endAt16 = -1; // quant END: the scene's end on the transport (-1: none, stopped; then the next bar)
 };
 

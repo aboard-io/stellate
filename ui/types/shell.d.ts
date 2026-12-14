@@ -95,6 +95,7 @@ interface S88BootScreenApi {
 
 // ======================================================================= the browser's backend (ui/web-backend.js; the native machine's src/machine/js/host.js): window.S88Web
 interface S88WebApi {
+  masterScope?():Float32Array|null;
   loadStudioBanks?():Promise<void>;
   call: EngineCall;
   addEventListener(name: string, fn: (json: string) => void): void;

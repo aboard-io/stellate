@@ -861,6 +861,8 @@ inside the quotes at the end of an operation name. Replace it with
 **Tab** for choices. **Draft** tries the edit once. **Song** plays the
 saved version. **Run** keeps the change.
 
+In **Arrange**, drag the amber strip to move the transition or pull an edge to resize it. The same placement works in SPL. With a transition already on the section, `section.txLen k=here.section beat=3 beats=5` starts on the fourth beat and runs for five beats. Use `beat=-1` to pin its end to the section boundary.
+
 The editor checks literal steps before Run, including their weights, names
 and position. A mistake points to the step that needs work. Calculated
 values are checked when the script runs. **Splicer** records one bar before

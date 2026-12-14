@@ -468,12 +468,12 @@ function transitionSide(score, r, info) {
     G.wrap(message,w,'ui').forEach((line,i) => G.text(x,y+8+i*14,line,'rec','ui'));
     return;
   }
-  const tr = section.transition, steps = score.steps, length = tr?.length || '1 BAR';
+  const tr = section.transition, steps = score.steps, length = tr?.beats ? tr.beats+' BEATS' : tr?.length || '1 BAR';
   const total = steps.reduce((n,s)=>n+s.parts,0);
-  const {span:wet,lead}=A.transitionWindow(k,undefined,steps[0].op);
+  const {first,span:wet,lead}=A.transitionWindow(k,undefined,steps[0].op);
   const span=wet+lead, beats=span*4;
   const recordWidth=Math.round(w*lead/span);
-  const end = E.sectionStart(M.song,k+1);
+  const end = first+wet;
   const applied = (!tr?.source || tr.source === (K.edit?.id === 'sp.src' ? K.edit.value : U.spl.src)) && tr?.title === score.mode && steps.length === tr.steps?.length &&
     steps.every((s,i)=>s.op===tr.steps?.[i].op && s.parts===tr.steps?.[i].parts);
   K.elide('sp.tx.name',x,y+7,w,info.title || score.mode,'ink','head');

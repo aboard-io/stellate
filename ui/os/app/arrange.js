@@ -180,7 +180,7 @@ A.sceneGuide = (s,k) => {
   };
 };
 const SIDE = 152;
- // width of SONG ORDER and the PERFORM panel
+ // width of the monitor and the PERFORM panel
 const BW = [8, 16, 32];
 const view = { gw: 600, total: 64 };
  // the timeline's width and length, from the last frame (the scroll commands keep to them)
@@ -207,17 +207,19 @@ A.txIcon = (/** @type {string} */ m) => TX_ICON[m] || 'right';
 // the song ruler. Leave a bar to fill the rolling buffer when possible.
 A.transitionWindow=(k,start=E.sectionStart(M.song,k),draftOp)=>{
   const section=M.song.sections[k], end=start+section.bars*(section.repeat||1);
-  const requested=M.REMIX_BARS[M.REMIX_LENGTHS.indexOf(section.transition?.length || '1 BAR')] || 1;
+  const requested=section.transition?.beats ? section.transition.beats/4 : M.REMIX_BARS[M.REMIX_LENGTHS.indexOf(section.transition?.length || '1 BAR')] || 1;
   // The chip records one dry bar before SPLICER can play any slices.
   const tr=section.transition;
   const lead=(draftOp ?? tr?.steps?.[0]?.op ?? tr?.mode)==='SPLICER'?1:0;
-  const span=Math.min(end-start-lead,requested), first=end-span;
+  const span=Math.min(end-start-lead,requested);
+  const first=tr?.beat==null ? end-span : clamp(start+tr.beat/4,start+lead,end-span);
   const cue=Math.max(start,Math.floor(first)-1);
-  const where=!span?'Splicer needs at least two bars':span<1?'Bar '+end+', beat '+(1+(1-span)*4):
+  const placed=first+span<end;
+  const where=placed || span>1 && !Number.isInteger(span)?'Bar '+(Math.floor(first)+1)+', beat '+(1+first%1*4)+' / '+span*4+(span===.25?' beat':' beats'):!span?'Splicer needs at least two bars':span<1?'Bar '+end+', beat '+(1+(1-span)*4):
     span===1?'Bar '+end:'Bars '+(first+1)+' - '+end;
-  const hear={cmd:'arrange.locate',args:{bar:cue},label:'HEAR ENDING',icon:'play',
+  const hear={cmd:'arrange.locate',args:{bar:cue},label:placed?'HEAR TRANSITION':'HEAR ENDING',icon:'play',
     tip:span?'Play from bar '+(cue+1)+' through the end of section '+(k+1):where};
-  return {cue,span,lead,where,hear};
+  return {first,cue,span,lead,where,hear};
 };
 // Both displays choose the transition on this particular use of the scene.
 A.transitionChoices=k=>{
@@ -225,16 +227,16 @@ A.transitionChoices=k=>{
   return {
     modes:[{cmd:'section.transition',args:{k,mode:''},label:'NONE',icon:'del',on:!tr},
       ...M.TRANSITIONS.map(({name:mode,tip})=>({cmd:'section.transition',args:{k,mode},label:mode,icon:A.txIcon(mode),tip,on:tr?.mode===mode}))],
-    lengths:tr?M.REMIX_LENGTHS.map((label,value)=>({cmd:'section.txLen',args:{k,value},label,icon:null,on:tr.length===label})):[]
+    lengths:tr?M.REMIX_LENGTHS.map((label,value)=>({cmd:'section.txLen',args:{k,value},label,icon:null,on:!tr.beats && tr.length===label})):[]
   };
 };
 C.defs('arrange', [
   // the transition track (Paul, 2026-12-12: "I think you should have a transition track where transitions can be added
-  // to arrangements"): a section's TRANSITION, the DSP-88's, run over its last bars into the next as the song plays
+  // to arrangements"): each section owns its DSP-88 transition.
   { id: 'section.transition', args: { k: 'int', mode: 'str', steps: 'list?', source: 'str?' }, requires: ['arrange.section'], label: (c, a) => a.mode ? String(a.mode) : 'NO TRANSITION', icon: (c, a) => a.mode ? TX_ICON[String(a.mode)] || 'right' : 'del',
     when: (c, a) => hasSec(c, a) && (a.steps !== undefined ? validScore(a) : !a.mode || M.REMIX_MODES.includes(String(a.mode))),
     whyNot: 'Use a short uppercase name and 1 to 16 steps. Each needs a chip operation and 1 to 16 parts. AUTO and SPLICER play alone.',
-    tip: (c, a) => a.mode ? 'Into the next section by ' + String(a.mode) + ', over the last bars of ' + sceneName(c.s, a.k) : 'No transition at the end of ' + sceneName(c.s, a.k),
+    tip: (c, a) => a.mode ? String(a.mode) + ' in ' + sceneName(c.s, a.k) : 'No transition in ' + sceneName(c.s, a.k),
     gen: (c, r) => c.s.sections.length ? { k: rnd(r, c.s.sections.length), mode: r() < 0.2 ? '' : M.REMIX_MODES[rnd(r, M.REMIX_MODES.length)] } : null,
     run: (c, a) => {
       const next = { length: '1 BAR', mix: 100, seed: 1 + (a.k | 0), ...c.s.sections[a.k].transition, mode: String(a.mode) };
@@ -266,11 +268,24 @@ C.defs('arrange', [
       }
       Host.say(ops.length ? 'Transitions into ' + ops.length + (ops.length === 1 ? ' section' : ' sections') : 'No section wanted one');
       return ops; } },
-  { id: 'section.txLen', args: { k: 'int', value: 'int' }, requires: ['arrange.section'], label: (c, a) => a.value != null ? M.REMIX_LENGTHS[clamp(a.value | 0, 0, 5)] : 'TRANSITION LENGTH', noIcon: 'a length',
-    when: (c, a) => hasSec(c, a) && !!c.s.sections[a.k].transition, whyNot: 'Give the section a transition first',
-    tip: (c, a) => 'The transition over the last ' + (a.value != null ? M.REMIX_LENGTHS[clamp(a.value | 0, 0, 5)].toLowerCase() : 'bars') + ' of the section',
+  { id: 'section.txLen', args: { k: 'int', value: 'int?', beat:'int?', beats:'int?' }, requires: ['arrange.section'], label: (c, a) => a.value != null ? M.REMIX_LENGTHS[clamp(a.value | 0, 0, 5)] : 'TRANSITION LENGTH', noIcon: 'a length',
+    when: (c, a) => hasSec(c, a) && !!c.s.sections[a.k].transition && (a.value!=null || a.beats>0), whyNot: 'Give the section a transition first',
+    tip: (c, a) => a.beats ? 'Place a transition lasting '+a.beats+' beats' : a.value!=null ? 'Set the duration to '+M.REMIX_LENGTHS[clamp(a.value|0,0,5)].toLowerCase() : 'Set the duration of this transition',
     gen: (c, r) => { const k = c.s.sections.findIndex(x => !!x.transition); return k >= 0 ? { k, value: rnd(r, 6) } : null; },
-    run: (c, a) => [O.set(['sections', a.k, 'transition', 'length'], M.REMIX_LENGTHS[clamp(a.value | 0, 0, M.REMIX_LENGTHS.length - 1)])] },
+    run: (c, a) => {
+      const next={...c.s.sections[a.k].transition};
+      if (a.beat!=null) {
+        if (a.beat<0) delete next.beat;
+        else next.beat=clamp(a.beat,0,65535);
+      }
+      const beats=clamp(a.beats || 0,0,65536), preset=M.REMIX_BARS.indexOf(beats/4);
+      if (beats && preset<0) { next.beats=beats; delete next.length; }
+      else {
+        delete next.beats;
+        next.length=M.REMIX_LENGTHS[preset>=0?preset:clamp(a.value|0,0,M.REMIX_LENGTHS.length-1)];
+      }
+      return [O.set(['sections',a.k,'transition'],next)];
+    } },
   { id: 'arrange.view', args: { v: 'int' }, label: 'VIEW', noIcon: 'its label', short: (c, a) => (VIEWS[a.v] || VIEWS[0])[0], icon: (c, a) => (VIEWS[a.v] || VIEWS[0])[1], on: (c, a) => (U.arrange.view | 0) === a.v, tip: (c, a) => (VIEWS[a.v] || VIEWS[0])[2], gen: (c, r) => ({ v: rnd(r, 2) }), run: (c, a) => { U.arrange.view = a.v ? 1 : 0; } },
   { id: 'arrange.zoom', args: { d: 'int' }, whyNot: (c, a) => a.d > 0 ? 'Zoomed in all the way' : 'Zoomed out all the way', label: 'ZOOM', noIcon: 'its label is the zoom', short: (c, a) => a.d < 0 ? '−' : '+', tip: (c, a) => a.d < 0 ? 'Zoom out: more of the song' : 'Zoom in: wider bars', when: (c, a) => U.arrange.zoom + a.d >= 0 && U.arrange.zoom + a.d < BW.length,
     gen: (c, r) => ({ d: r() < 0.5 ? -1 : 1 }), run: (c, a) => { U.arrange.zoom = clamp(U.arrange.zoom + a.d, 0, BW.length - 1); scrollTo(U.arrange.scroll); } },

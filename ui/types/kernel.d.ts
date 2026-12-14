@@ -40,7 +40,7 @@ interface Track {
   lang?: string; wordsFrom?: number; eq?: any; out?: number; sendPre?: number[]; phase?: number; vid?: number; clips?: any[];
 }
 interface Scene { id: string; name?: string; pats: number[]; padMute?: number[]; color?: string; lanes?: Lane[]; prog?: string }
-interface Section { transition?: { mode: string; title?: string; source?: string; steps?: {op:string; parts:number}[]; seed: number; length: string; mix: number } | null; scene: string; bars: number; repeat?: number; pc?: number[] }
+interface Section { transition?: { beat?:number; beats?:number; mode: string; title?: string; source?: string; steps?: {op:string; parts:number}[]; seed: number; length?: string; mix: number } | null; scene: string; bars: number; repeat?: number; pc?: number[] }
 interface Chord { deg?: string; root?: string; q: string; inv?: number; bass?: string; beats: number; tr?: number }
 interface Prog { id: string; name?: string; chords: Chord[]; home?: Chord | null }
 interface Group { name?: string; level?: number; pan?: number; sends?: number[]; sendPre?: number[]; [k: string]: any }
