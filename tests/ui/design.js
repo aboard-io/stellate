@@ -368,7 +368,11 @@ module.exports = (H, assert) => {
         ['let panel=[slider("turn","Rotation",-8,8,1),\npresetbutton("turn","Reset",20)]',4,/Reset.*Rotation.*-8 to 8/],
         ['let panel=[steps("gate","Switches",[0,1,1]),\npresetbutton("gate","Clear",[0,0])]',4,/Clear.*Switches.*3 switches/],
         ['let panel=[choice("mode","Shape",["A","B"],0),\npresetbutton("mode","Next",2)]',4,/Next.*Shape.*index.*0 to 1/],
-        ['let panel=[\nslider("n","Size",5,2,3)]',4,/Size.*minimum below/]
+        ['let panel=[\nslider("n","Size",5,2,3)]',4,/Size.*minimum below/],
+        ['let panel=[caption("Check")]\nlet changes=[\nnewnote(0,0,1,130)]',5,/velocity.*130.*1 to 127/],
+        ['let panel=[caption("Check")]\nlet changes=[\n{add:1,s:0,n:0,velocity:90}]',5,/Use v for velocity/],
+        ['def edit(x)\n  return {add:1,s:0,n:0,v:x}\nend\nlet panel=[caption("Check")]\nlet changes=[edit(1),edit(1.5)]',4,/Edit 2.*velocity.*whole number/],
+        ['let panel=[loopbutton("Try",1,[{rep:1,changes:[\nnewnote(0,0,0,90)]}])]',4,/duration.*0.01 to 256/]
       ]) {
         U.spl.src=top+body;
         const bad=await A.splRun(U.spl.src);

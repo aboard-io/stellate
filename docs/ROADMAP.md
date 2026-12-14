@@ -80,6 +80,8 @@ The ten tools share [listening comparisons](../ui/spl/studios/README.md) across 
 - [ ] Extend SPL-defined panels across notes, voices, effects and video. Keep selection, audition, apply and undo consistent. Make a new transformation possible with a text file and documented examples.
 - [ ] Review the [chip and language plan](archive/2026-12-12/PLAN-MICROCODE-SPL.md) against the running engine. Move remaining suitable native effects and picture operations onto the chips. Compare cost, timing and output for each. [Lava and native Plasma](ARCHITECTURE.md#comparing-picture-programs) match across both display sizes. Keep native Plasma for its lower chip cost and wider range of settings.
 
+[Note edit diagnostics](SPL-PANELS.md#find-a-broken-control) mark the SPL line that created a bad edit and identify its position in the list. [Editor checks](../tests/ui/design.js) cover constructors, handwritten maps, helpers and loop variations.
+
 ## Video library decisions
 
 [FFmpeg comparison and host adapter](ARCHITECTURE.md#movie-export) · tested at 25 and 30 fps.

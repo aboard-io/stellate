@@ -162,42 +162,56 @@ function readPanel(vars, t, p, pat, selected, inputs, order, origins) {
     /** @type {Note[]} */ const added = [];
     /** @type {Note[]} */ const ghosts = [];
     check(Array.isArray(list), 'Changes must be a list');
-    for (const change of list) {
-      check(change && typeof change === 'object' && !Array.isArray(change), 'Each change needs a note map');
+    for (const [position,change] of list.entries()) {
+      /** @param {unknown} ok @param {string} message */
+      function requireEdit(ok,message) {
+        if (!ok) throw Object.assign(Error('Edit '+(position+1)+' — '+message),{line:origins.get(change)});
+      }
+      requireEdit(change && typeof change === 'object' && !Array.isArray(change), 'Each change needs a note map');
       const { i: index, add, remove, ...fields } = change;
       const inserting = add === 1;
-      check(add === undefined || inserting, 'Use newnote to add a note');
-      check(remove === undefined || remove === 1, 'Use omitnote to remove a note');
+      requireEdit(add === undefined || inserting, 'Use newnote to add a note');
+      requireEdit(remove === undefined || remove === 1, 'Use omitnote to remove a note');
       if (inserting) {
-        check(index === undefined && remove === undefined && fields.s != null && fields.n != null, 'A new note needs a step and pitch');
+        requireEdit(index === undefined && remove === undefined && fields.s != null && fields.n != null, 'A new note needs a step and pitch');
       } else {
-        check(Number.isInteger(index) && index >= 0 && index < inputs.length && !seen.has(index), 'Choose each note once by its index');
+        requireEdit(inputs.length, 'No notes to edit. Add a note first.');
+        requireEdit(Number.isInteger(index) && index >= 0 && index < inputs.length, 'Use a note index i from 0 to '+(inputs.length-1)+'.');
+        requireEdit(!seen.has(index), 'Combine the changes to note '+index+' in one map.');
         seen.add(index);
       }
       const i = inputs[index], base = notes[i];
       if (remove === 1) {
-        check(!Object.keys(fields).length, 'A removed note cannot also change');
-        check(!base.w && !base.ph, 'Keep notes that carry words');
+        requireEdit(!Object.keys(fields).length, 'A removed note cannot also change');
+        requireEdit(!base.w && !base.ph, 'Keep notes that carry words');
         removed.add(i);
         continue;
       }
       const entries = Object.entries(fields);
-      check(entries.length, 'Give each change at least one field');
+      requireEdit(entries.length, 'Give each change at least one field');
       for (const [field, value] of entries) {
-        check(typeof value === 'number' && Number.isFinite(value), 'Use numbers for note fields');
-        if (field === 'n' && M.song.tracks[t].mode === 3)
-          check(inserting && value < 8, 'New drum hits need a pad from 0 to 7. Existing hits keep their pad.');
-        if (field==='s' && M.song.tracks[t].mode===3) {
+        const spec = limits.get(field);
+        if (!spec) {
+          const key = [...limits].find(([,v]) => v[0] === field)?.[0];
+          requireEdit(false, key ? 'Use '+key+' for '+field+'.' : 'Unknown note field '+field+'. Use '+[...limits.keys()].join(', ')+'.');
+          continue;
+        }
+        if (field === 'n' && drum)
+          requireEdit(inserting, 'Existing hits keep their pad. Add a new hit to change pads.');
+        if (field==='s' && drum) {
           const pad=inserting?fields.n:base.n, length=window.S88Edits.padLength(pat,pad);
-          check(Number.isInteger(value) && value>=0 && value<length,
+          requireEdit(Number.isInteger(value) && value>=0 && value<length,
             'Pad '+(pad+1)+' has '+length+' steps. Choose a start from 0 to '+(length-1)+'.');
           continue;
         }
-        const spec = limits.get(field);
-        check(spec && value >= spec[0] && value <= spec[1] && (spec[2] || Number.isInteger(value)), 'Check the note field ' + field);
+        const [name,min,max,fractional] = spec;
+        if (typeof value !== 'number' || !Number.isFinite(value) || value < min || value > max || (!fractional && !Number.isInteger(value))) {
+          const actual = typeof value === 'number' ? value : Array.isArray(value) ? 'list' : typeof value;
+          requireEdit(false, name+' ('+field+') got '+actual+'. Use '+(fractional?'':'a whole number from ')+min+' to '+max+'.');
+        }
       }
       if (inserting) {
-        check(added.length < 4096, 'Too many new notes');
+        requireEdit(added.length < 4096, 'Too many new notes');
         added.push(M.note(fields));
       } else if (entries.some(([k,v]) => base[/** @type {keyof Note} */ (k)] !== v)) {
         notes[i] = { ...base, ...fields };
@@ -208,8 +222,14 @@ function readPanel(vars, t, p, pat, selected, inputs, order, origins) {
     return { indexed: notes, notes: notes.filter((_,i) => !removed.has(i)).concat(added), ghosts: ghosts.concat(added), removed, added: added.length };
   }
   // Each pass is relative to the same source, never the preceding preview.
-  const limits = new Map(Object.entries({ n: [0,127], v: [1,127], s: [0,pat.len - 1], l: [0.01,256,1],
-    o: [-100,100,1], p: [0,100], r: [1,8], a: [0,1], g: [0,1] }));
+  const drum = M.song.tracks[t].mode === 3;
+  /** @type {Map<string,[string,number,number,boolean?]>} */
+  const limits = new Map([
+    ['n', drum ? ['pad',0,7] : ['pitch',0,127]], ['v',['velocity',1,127]],
+    ['s',['step',0,pat.len-1]], ['l',['duration',0.01,256,true]],
+    ['o',['offset',-100,100,true]], ['p',['probability',0,100]],
+    ['r',['ratchets',1,8]], ['a',['accent',0,1]], ['g',['slide',0,1]]
+  ]);
   const { indexed, notes: preview, ghosts, removed, added } = transform(changes);
   // Surviving notes stay in storage order. Insertions follow them even
   // when they share the pitch and step of another note.

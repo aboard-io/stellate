@@ -599,7 +599,7 @@
         case 'neg': return e.a.ty === 'num' ? '(-' + ex(e.a, L) + ')' : 'neg(' + L + ', ' + ex(e.a, L) + ')';
         case 'not': return '(!' + ex(e.a, L) + ')';
         case 'list': return 'cap(' + L + ', [' + e.items.map((/** @type {any} */ x) => ex(x, L)).join(', ') + '])';
-        case 'map': return '({' + e.kv.map((/** @type {any} */ kv) => Q(kv[0]) + ': ' + ex(kv[1], L)).join(', ') + '})';
+        case 'map': return 'R.mapAt(' + L + ', {' + e.kv.map((/** @type {any} */ kv) => Q(kv[0]) + ': ' + ex(kv[1], L)).join(', ') + '})';
         case 'read': case 'get': {
           const base = e.k === 'get' ? ex(e.a, L) : 'read(R, ' + !!e.here + ')', fin = e.k === 'read' && !bare ? 'copy' : '';
           if (!e.path.length) return fin + '(' + base + ')';
@@ -723,7 +723,7 @@
         case 'neg': return all([cx(e.a, L)], a => H.neg(L, a[0]));
         case 'not': return all([cx(e.a, L)], a => !a[0]);
         case 'list': return all(e.items.map((/** @type {any} */ x) => cx(x, L)), a => cap(L, a));
-        case 'map': return all(e.kv.map((/** @type {any} */ kv) => cx(kv[1], L)), a => { /** @type {Record<string, any>} */ const o = {}; e.kv.forEach((/** @type {any} */ kv, /** @type {number} */ i) => { o[kv[0]] = a[i]; }); return o; });
+        case 'map': return all(e.kv.map((/** @type {any} */ kv) => cx(kv[1], L)), a => { /** @type {Record<string, any>} */ const o = {}; e.kv.forEach((/** @type {any} */ kv, /** @type {number} */ i) => { o[kv[0]] = a[i]; }); return R.mapAt(L,o); });
         case 'read': case 'get': {
           const P = e.path.map((/** @type {any} */ s) => typeof s === 'string' ? s : cx(s, L)), base = e.k === 'get' ? cx(e.a, L) : () => H.read(R, !!e.here), fin = e.k === 'read' ? copy : (/** @type {any} */ x) => x;
           if (!w) return (/** @type {any} */ v) => {
@@ -861,6 +861,12 @@
     // the run: its steps (R.s, to R.m: a program's bound, or a typed line's), commands, depth, output, and the table of
     // its functions by name (each made on its first call; a name not there is no function)
     /** @type {any} */ const R = { l: 0, s: 0, m: host.steps || (sess ? MAX_STEPS_LIVE : MAX_STEPS), c: 0, d: 0, out, h: host, defs, F: Object.create(null), N: Object.create(null) };
+    // Both execution paths keep preview source locations outside SPL values.
+    const origins=sess?.origins;
+    R.mapAt=(/** @type {number} */ line, /** @type {object} */ value)=>{
+      origins?.set(value,line);
+      return value;
+    };
     for (const f of reach) {
       const d = defs[f]; R.N[f] = d.ps.length;
       R.F[f] = (/** @type {any[]} */ ...a) => {
@@ -869,7 +875,6 @@
         let fn = memo.get(sig); if (!fn) { fn = makeJs(d.body, { top: false, ps: d.ps, lib: d.lib || null, again: false, waits: wf, async: !!waits[f] }); memo.set(sig, fn); }
         // Preview sessions can locate maps returned by synchronous library
         // constructors. Keep the shared compiled function and SPL data clean.
-        const origins=sess?.origins;
         if (origins && d.lib && !waits[f]) {
           const make=fn;
           fn=(/** @type {any[]} */ ...args)=>{

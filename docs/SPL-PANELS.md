@@ -24,6 +24,8 @@ let panel = [
 
 Change the last zero to `2` and press **Run**. The editor names **Gate** and marks line 4, where you made the switches. A switch can be on (`1`) or off (`0`). Correct the value and press **Run** again. If you build a control inside a helper function, the mark takes you to the constructor inside that function. Picture controls use the same checks.
 
+To try a note error, add `let changes = [newnote(0, 0, 1, 130)]` below the panel. Press **Run**. The editor marks the line and tells you that velocity runs from 1 to 127. Change the last argument to `100` and run again. The preview leaves your pattern untouched. If several edits come from one loop, **Edit 2** means the second item in the changes list.
+
 ## Light up the keys
 
 Choose **Notes → Tools → Name the interval**. Count C, D, E, F. The fourth letter tells you why C to F♯ is a fourth. Choose **Spell as Gb4**. The count now reaches G, the fifth letter. The same two keys stay lit, six semitone steps apart.
