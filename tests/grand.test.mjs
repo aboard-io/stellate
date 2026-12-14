@@ -4,25 +4,29 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 
 const engine = createRequire(import.meta.url)('../ui/s88engine.js');
-const m = await engine({ wasmBinary: readFileSync(new URL('../ui/s88engine.wasm', import.meta.url)) });
-const block = 128;
-m._s88_init(48000, block);
-function str(s) {
-  const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n);
-  m.stringToUTF8(s, p, n);
-  return p;
-}
-function call(cmd, ...args) {
-  const a = str(cmd), b = str(JSON.stringify(args));
-  m._s88_call(a, b);
-  m._free(a); m._free(b);
-}
 const read = file => readFileSync(new URL('../ui/' + file, import.meta.url));
-const samples = read('samples.wav'), data = m._malloc(samples.length), info = str(read('samples.json').toString());
-m.HEAPU8.set(samples, data);
-m._s88_load_library(info, data, samples.length);
-m._free(data); m._free(info);
+const wasmBinary = read('s88engine.wasm'), samples = read('samples.wav'), block = 128;
 const patches = JSON.parse(read('presets/patches.json'));
+async function piano() {
+  const m = await engine({ wasmBinary });
+  m._s88_init(48000, block);
+  function str(s) {
+    const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n);
+    m.stringToUTF8(s, p, n);
+    return p;
+  }
+  function call(cmd, ...args) {
+    const a = str(cmd), b = str(JSON.stringify(args));
+    m._s88_call(a, b);
+    m._free(a); m._free(b);
+  }
+  const data = m._malloc(samples.length), info = str(read('samples.json').toString());
+  m.HEAPU8.set(samples, data);
+  m._s88_load_library(info, data, samples.length);
+  m._free(data); m._free(info);
+  return { m, call };
+}
+const { m, call } = await piano();
 function measure(blocks) {
   let sum = 0, peak = 0;
   for (let i = 0; i < blocks; ++i) {
@@ -60,6 +64,39 @@ for (const name of ['GRAND PIANO', 'CONCERT GRAND']) {
       if (key <= 36) assert(decay < 12);
       if (key >= 84) assert(decay > 30);
     }
-    console.log(name, key, span.toFixed(1), 'dB dynamic span');
+    console.log(name, key, span.toFixed(1), 'dB dynamic span, decay', (levels[3][0] - levels[3][1]).toFixed(1));
   }
 }
+
+// Hold the very same key throughout. The pedal can change the sound only
+// by opening other strings. A note-off here would test ordinary sustain too.
+async function strike(board, sympathy, pedal) {
+  const { m, call } = await piano();
+  const grand = patches.find(p => p.name === 'CONCERT GRAND').patch;
+  const patch = { ...grand, board, sympathy };
+  call('setSong', JSON.stringify({ tracks: [{ patch, midiCh: 1, sends: [0, 0, 0] }] }));
+  m._s88_process(block);
+  m._s88_midi(0, 176, 64, pedal ? 127 : 0);
+  m._s88_midi(0, 144, 48, 96);
+  const out = new Float32Array(block * 192);
+  for (let i = 0; i < out.length; i += block) {
+    m._s88_process(block);
+    const p = m._s88_out_left() >> 2;
+    out.set(m.HEAPF32.subarray(p, p + block), i);
+  }
+  return out;
+}
+const dry = await strike(0, 0, false);
+assert.deepEqual(dry, await strike(0, 0, true));
+const board = await strike(32, 0, false), strings = await strike(0, 38, false);
+const open = await strike(0, 38, true);
+const power = a => a.reduce((s, x) => s + x*x, 0);
+assert(power(dry) > 0);
+function difference(name, a, b) {
+  const db = 10 * Math.log10(power(a.map((x, i) => x - b[i])) / power(b));
+  console.log(name, db.toFixed(1), 'dB relative to reference');
+  assert(db > -55 && db < 0, name);
+}
+difference('board', board, dry);
+difference('held strings', strings, dry);
+difference('other open strings', open, strings);

@@ -294,6 +294,7 @@ function voice(r, p) {
     { head: 'GLIDE AND ACCENT' }, pRow('glide'), pRow('glideMode', 'GLIDE WHEN'), pRow('accent'),
     { head: 'THE FILTER' }, pRow('filter'), pRow('cut', 'CUTOFF'), pRow('res', 'RESONANCE'), ...(D.filterShape(V.patch().filter) ? [pRow('fshape', D.filterShape(V.patch().filter))] : []), pRow('fenv', 'ENVELOPE'), pRow('drive'), pRow('keytrack', 'KEY TRACKING'),
     { head: 'THE VOICE' }, pRow('level'), pRow('width'), pRow('panMode', 'SPREAD'), drum ? pRow('choke') : pRow('age'), pRow('slop', 'VOICE CARDS'),
+    ...(drum ? [] : [pRow('board', 'SOUNDBOARD'), pRow('sympathy', 'OPEN STRINGS')]),
     { head: 'THE DAC' }, pRow('bits'), pRow('rate'), pRow('law'), { pick: 'track.dac', label: 'DAC' }, { pick: 'machine.dac', label: 'SONG DAC' },
     { row: [B('machine.led', {}, 'LED FILTER', null, { col: 'amber', ink: 'ink' })] },
     ...(V.tr().mode === 0 ? [{ head: 'PARAPHONIC' }, { pick: 'track.para', label: 'PARA' }, { pick: 'track.paraTrig', label: 'TRIGGER' }] : []),

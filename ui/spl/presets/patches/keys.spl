@@ -382,6 +382,7 @@ push(presets, patch({
 push(presets, patch({
   name: "CONCERT GRAND", cat: "KEYS",
   patch: {
+    board: 32, sympathy: 38,
     filter: 1,
     cut: 68,
     res: 5,
@@ -391,8 +392,25 @@ push(presets, patch({
     panMode: 3,
     width: 45,
     slop: 0,
-    ops: [{type: "SAMPLE", sample: "GRAND PIANO", vel: 100, level: 100, env: {a: 0, d: 14000, s: 0, r: 380}}, {type: "SAMPLE", sample: "GRAND PIANO", vel: 100, level: 80, fine: 2, env: {a: 0, d: 1600, s: 0, r: 300}}, {type: "SAMPLE", sample: "GRAND STRIKE", vel: 100, level: 70, env: {a: 0, d: 140, s: 0, r: 60}}, {type: "OFF"}],
+    ops: [{type: "SAMPLE", sample: "GRAND PIANO", vel: 100, level: 100, env: {a: 0, d: 14000, s: 0, r: 380}}, {type: "SAMPLE", sample: "GRAND PIANO", vel: 100, level: 80, fine: 2, env: {a: 0, d: 1600, s: 0, r: 300}}, {type: "SAMPLE", sample: "GRAND STRIKE", vel: 100, level: 52, env: {a: 0, d: 140, s: 0, r: 60}}, {type: "OFF"}],
     mod: [{src: 5, dst: "CUTOFF", amt: 70}, {src: 6, dst: "OP A ENV D", amt: -20}, {src: 6, dst: "OP B ENV D", amt: -20}],
   },
+  card: "PIANO",
+}))
+
+# Two choirs of strings. A is the long 8-foot register, B the 4-foot.
+# Solo A for one register. Both sets of dampers follow the keys.
+push(presets, patch({
+  name: "DOUBLE HARPSI", cat: "KEYS",
+  patch: {
+    cut: 115, keytrack: 42, res: 0, slop: 0, panMode: 3, width: 26,
+    board: 44, sympathy: 0,
+    ops: [
+      {type: "SAMPLE", sample: "HARPSICHORD", vel: 6, level: 93, env: {a: 0, d: 3500, s: 0, r: 106}},
+      {type: "SAMPLE", sample: "HARPSICHORD", ratio: 5, fine: -2, vel: 5, level: 42, pan: 9, env: {a: 2, d: 1450, s: 0, r: 68}},
+    ],
+    mod: [{src: 6, dst: "OP A ENV D", amt: -12}],
+  },
+  flat: {vel: "Both registers pluck at nearly the same level at every touch."},
   card: "PIANO",
 }))

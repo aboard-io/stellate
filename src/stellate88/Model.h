@@ -408,6 +408,7 @@ struct Patch {
     float glide = 0;    // ms
     int glideMode = GM_ALWAYS;
     float accent = 50;  // what an accented note does, 0..100
+    float board = 0, sympathy = 0; // shared body and open strings, percent
     int panMode = 0;
     float width = 30;
     int bits = 16, rate = 0; // the voice's word: 8..16 bits, rate 0 FULL | 1 32K | 2 22K | 3 11K (its own clock)

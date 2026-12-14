@@ -651,6 +651,7 @@ function voice(tr, pt, x, y, w, h, drum) {
   Fd('slop', g(4, 2), 'slop');
   Fd('bits', g(5, 0), 'bits'); Pk('rate', g(5, 1), 'rate', { opts: D.DAC_RATES });
   Pk('law', g(5, 2), 'law', { opts: D.DAC_LAWS.map(n => ({ label: n, tip: n === 'LINEAR' ? 'Even steps' : 'Fine steps near silence, coarse ones when loud' })), short: (/** @type {number} */ v) => D.DAC_LAWS[v].slice(0, 4), dim: (pt.bits || 16) >= 16 });
+  if (!drum) { Fd('board', g(6, 1), 'board'); Fd('sympathy', g(6, 2), 'sympathy'); }
   { const song = ((M.song.machine || {}).dac) || 'CLEAN';
     K.pick('v.dac', g(6, 0).x, g(6, 0).y, g(6, 0).w, 18, /** @type {PickOpts} */ (Object.assign(C.bind('track.dac'), { lw: 50, opts: [{ label: 'SONG: ' + song, tip: 'The song\'s converter (on MIX, the master\'s CHIPS)' }].concat(D.DAC_MODES.map(n => ({ label: n, tip: D.DAC_TIP[n] }))), short: (/** @type {number} */ v) => v === 0 ? 'SONG' : D.DAC_MODES[v - 1] }))); } // (its label: its short, DAC)
 }
