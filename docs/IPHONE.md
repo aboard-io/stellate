@@ -231,9 +231,11 @@ stripe follow the sound. Drag a handle to change its height or timing.
 Double tap a handle to remove it. **Reset** clears just this curve and
 reveals the part setting again. **Undo** brings the curve back.
 
-Swipe the empty grid or a label between controls to scroll. A drag that
-starts on a slider stays on that slider until you lift your finger, even
-if you cross the next row. Dragging a handle shows its step and value. For precise edits with a keyboard, focus the graph and press
+Swipe the envelope diagram, an empty part of the grid or a label between
+controls to scroll. A slider keeps your finger until you lift it, even
+if you cross the next row. Look at the opposite edge of the screen for
+the larger value. Dragging a handle shows its step and value. For precise
+edits with a keyboard, focus the graph and press
 **Enter** to add a handle. Use **Left** and **Right** to choose a step,
 **Up** and **Down** to change its value, and **Delete** to remove the
 handle. Hold **Shift** to change the value in larger jumps.

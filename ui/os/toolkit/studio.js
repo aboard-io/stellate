@@ -42,6 +42,27 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
     for (const pointer of held.keys()) release(pointer);
     cancelSlider();
   }
+  // Use the widget's formatter for the large touch readout and screen
+  // readers. A curved control can have different pointer and display units.
+  let readout=null, readoutAbove=false;
+  function dragValue() {
+    const d=K.drag;
+    if (!readout || !d?.moved || sliderPointer===null) return;
+    const {label,value}=readout;
+    const h=38, width=144, x=(W-width)/2;
+    // Keep the digits steady. Move to the other edge only if the finger
+    // reaches the readout, leaving the transport and active row visible.
+    const finger=d.ly-(head.contains(nodes.get(d.h.id))?0:offset);
+    if (G.H-top<h+64) return;
+    if (finger<top+h+28) readoutAbove=false;
+    else if (finger>G.H-h-28) readoutAbove=true;
+    const at=Math.round(offset+(readoutAbove?top+4:G.H-h-6));
+    G.fill(x+2,at+2,width,h,'black');
+    G.fill(x,at,width,h,'well');
+    G.frame(x,at,width,h,'amber');
+    K.elide('drag.label',x+5,at+10,width-10,label,'white','small','center');
+    K.elide('drag.value',x+5,at+25,width-10,value,'amber','title','center');
+  }
   function mirror(id,x,w,h,o,yy=y) {
     const parent=top?body:head;
     let el=nodes.get(id);
@@ -74,8 +95,11 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
       for (const [k,v] of Object.entries({min:value.min,max:value.max,now:value.get()})) el.setAttribute('aria-value'+k,v);
       if (o.locked) el.setAttribute('aria-readonly','true');
       else el.removeAttribute('aria-readonly');
-      if (o.valueText) el.setAttribute('aria-valuetext',o.valueText);
+      const display=o.valueText || o.fmt?.(o.get());
+      if (display) el.setAttribute('aria-valuetext',display);
       else el.removeAttribute('aria-valuetext');
+      if (K.isDrag(id) && !o.disabled && (!o.zones || !o.take))
+        readout={label:o.label||label,value:String(o.recording?value.get():display??value.get())};
       el.onblur=o.sketchKey?()=>{cursor=null;invalidate();}:null;
       el.onkeydown=e=>{
         if (o.sketchKey?.(e)) {
@@ -651,7 +675,7 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
     const height=Math.max(200,Math.ceil(root.clientHeight/scale));
     G.setLores(W,1,height);
     offset=root.scrollTop/scale;
-    seen=new Set(); topMessage=false; y=5; top=0;
+    seen=new Set(); topMessage=false; readout=null; y=5; top=0;
     K.hits=[]; K.lint.clear();
     G.begin(); G.fill(0,0,W,G.H,'desk');
     if (question) {
@@ -695,6 +719,7 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
         root.scrollTop=Math.max(0,target.offsetTop-head.offsetHeight);
       revealId=null;
     }
+    dragValue();
     if (offset!==root.scrollTop/scale) invalidate();
   }
   /** @returns {[number,number]} */
@@ -708,6 +733,7 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
     if (!(e.target instanceof HTMLElement)) return;
     const control=e.target.closest('[role=slider]');
     if (!control || sliderPointer!==null) return;
+    readoutAbove=e.clientY-root.getBoundingClientRect().top>(root.clientHeight+head.offsetHeight)/2;
     cursor=null;sliderPointer=e.pointerId;
     control.setPointerCapture(e.pointerId);
     K.pointerDown(...point(e),e);

@@ -78,6 +78,14 @@ try {
   assert.deepEqual((await read()).handles,[0]);
   // A finger can start downwards, cross a neighbouring row, then turn
   // sideways. The original parameter owns that gesture until release.
+  await p.evaluate(()=>{
+    const draw=S88K.elide;
+    window.dragLabels=[];
+    S88K.elide=(id,x,y,w,text,...args)=>{
+      if (id==='drag.value') window.dragLabels.push([text,y]);
+      return draw(id,x,y,w,text,...args);
+    };
+  });
   const diagonal=async id=>{
     const bar=p.locator('#'+id);
     await bar.evaluate(el=>el.scrollIntoView({block:'center'}));await frame();
@@ -88,10 +96,18 @@ try {
       ]});
       await frame();
     };
+    await p.evaluate(()=>window.dragLabels=[]);
     await touch('touchStart',.25,0);
     await touch('touchMove',.26,27);
     await touch('touchMove',.5,50);
     await touch('touchMove',.90,52);
+    const labels=await p.evaluate(()=>window.dragLabels);
+    assert(labels.length>1);
+    assert.equal(new Set(labels.map(l=>l[1])).size,1,'Keep digits steady across adjacent rows');
+    const expected=await bar.getAttribute('aria-valuetext') || await bar.getAttribute('aria-valuenow');
+    assert.equal(labels.at(-1)[0],expected);
+    assert.deepEqual(await p.evaluate(()=>[...S88K.lint.keys()]),[]);
+    if (process.env.REVIEW) await p.screenshot({path:'build/review/drag-'+id+'.png'});
     await touch('touchEnd');
     assert.equal(await top(),before,id+' drag scrolled the page');
     assert.notEqual(await bar.getAttribute('aria-valuenow'),old,id+' did not change');
@@ -99,6 +115,18 @@ try {
   };
   await diagonal('filtera');
   await diagonal('level');
+  // The envelope diagram is a generous scroll target among dense faders.
+  const envelope=await p.locator('#filtera').boundingBox();
+  const initial=await top(), song=await p.evaluate(()=>JSON.stringify(S88.song));
+  for(let i=0;i<=6;i++){
+    await finger.send('Input.dispatchTouchEvent',{type:i?'touchMove':'touchStart',
+      touchPoints:[{x:160,y:envelope.y-24+i*14}]});
+    await frame();
+  }
+  await finger.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await frame();
+  assert(await top()<initial-30,'Swipe the envelope to scroll back up');
+  assert.equal(await p.evaluate(()=>JSON.stringify(S88.song)),song);
   assert.deepEqual(errors,[]);
   console.log('Background swipes scroll. Line and handle drags edit without scrolling.');
 } finally {await browser.close()}

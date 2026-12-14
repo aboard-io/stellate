@@ -34,6 +34,8 @@ The [SPL icon picker](../ui/spl/studios/README.md) groups the six studio drawing
 
 [Acid](../ui/spl/studios/acid.spl) runs from one SPL file on the phone and in the desktop web player. [Studio authoring](../ui/spl/studios/README.md) covers the first layout.
 
+[Studio gestures](../tests/acid-gestures.mjs) keep a drag on its original slider across rows and display the value away from the finger. The empty grid and envelope diagram scroll without changing the song.
+
 [Parameter sketches](../tests/acid-sketch.mjs) cover adding and dragging handles, separate loop lengths, section copies, recording, reset and undo. Each SPL `takebar` uses the same automation lane as Notes. [Gesture tests](../tests/acid-gestures.mjs) check scrolling, off-center drags and keyboard edits on a 64-step curve.
 
 [Acid controls](../tests/acid-controls.mjs) cover pitch stripes, restoring rests, mute and solo, the filter and volume envelopes, and recording filter depth. [Chord checks](../tests/acid-chords.mjs) exercise in-key triads, note spellings and the Quality menu. [Editor tests](../tests/ui/kernel.js) cover the same choices in the full editor. [Touch tests](../tests/ui/lores.js) check all twelve keys at 320 × 200 and verify the bass pitch in a flat key.
