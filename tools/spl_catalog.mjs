@@ -227,7 +227,7 @@ for (const path of programs) {
         disc:{rpm:[333,780,333],groove:[0,100,20],eccentric:[0,100,10],bleed:[0,100,0],scratch:[0,100,0],crackle:[0,100,10]},
         machines:{medium:[0,4,0],copy:[0,2,0],listen:[0,4,0]},
         digital:{hz:[0,192000,0],bits:[2,16,16],linear:[0,1,1]},
-        motion:{target:[0,5,0],amount:[0,100,40],period:[-800,64,4],shape:[0,3,0],offset:[0,360,0]},
+        motion:{target:[0,6,0],amount:[0,100,40],period:[-800,64,4],shape:[0,3,0],offset:[0,360,0]},
         room:{depth:[100,3000,600],width:[100,3000,400],height:[100,3000,300],
           axis:[0,3,0],reflections:[0,100,40],damping:[0,100,40]},
         tape:{playback:[25,400,100],stock:[0,2,0],speed:[188,3000,750],bias:[-100,100,0],wear:[0,100,15],drive:[0,100,25],

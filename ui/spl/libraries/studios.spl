@@ -188,7 +188,7 @@ def editorstudios()
       tabs: [
         {id: "sends", label: "Tracks", hint: "Raise a track send to feed this loop."},
         {id: "machine", label: "Machine", hint: "Choose Machine to change how the loop copies itself."},
-        {id: "motion", label: "LFO", hint: "Choose a target. Set Copy to Recopy in Machine to hear the movement on each pass."}
+        {id: "motion", label: "LFO", hint: "Playback bends pitch live, even on Freeze. For other targets, choose Recopy in Machine."}
       ]}
   ]
 end

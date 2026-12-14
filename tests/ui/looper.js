@@ -272,6 +272,12 @@ module.exports = (H, assert) => {
       }
       H.engAudio(.1,0); await H.tick(4);
       lints('Loop LFO'); H.clickId('motion.restart'); H.frames(2);
+      const live=await A.splRun('loss.set k=0 key="target" value=6');
+      assert(live.ok && M.song.loss[0].target===6,live.error);
+      H.engAudio(.1,0); H.frames(2);
+      assert.strictEqual(A.loopCycle(),null,'a moving playback rate has no fixed shared period');
+      lints('Live playback bend');
+      await run('loss.set',{k:0,key:'target',value:3});
       H.clickId('loss.lfo0'); H.frames(2);
       lints('Loss Studio playing');
       const recorded=M.looper.loops.map(l=>l.frames), generation=A.loopOf(2).generation;

@@ -1125,4 +1125,13 @@ loss.set k=0 key="target" value=1
 loss.set k=0 key="copy" value=2
 ```
 
+To hear a live change without making new copies, set **Target** to **Playback**. At 40% amount the speed moves 20% above and below the deck speed. Try this on a four-beat loop and listen for the bend to land on a different beat each turn.
+
+~~~spl
+loss.set k=0 key="copy" value="Freeze"
+loss.set k=0 key="target" value="Playback"
+loss.set k=0 key="amount" value="40%"
+loss.set k=0 key="period" value="3 beats"
+~~~
+
 Positive periods count sixteenths. A negative period gives hundredths of a hertz, so `-50` takes two seconds per cycle. Choose a value from the panel. Zero is invalid. Phase offset is in degrees. Use `loss.phase k=0` to restart the clock without losing a pass.

@@ -356,6 +356,45 @@ static void returnChecks() {
     std::puts("Loss return: DC decay, linked stereo overload, invalid input, dry mix and block invariance passed");
 }
 
+// A ramp makes the read position observable at the audio output.
+static std::vector<float> liveBend(int block,int percent,int amount) {
+    constexpr int frames=8192;
+    Looper lp;
+    std::vector<uint64_t> mem(Looper::bytes(frames)/8+1);
+    lp.setBuffers(0,mem.data(),frames);
+    std::vector<int16_t> dry(2*frames);
+    for(int i=0;i<frames;i++) dry[2*i]=i*3;
+    assert(lp.load(0,dry.data(),frames,4,0,false,1));
+    Looper::Ctx c;
+    c.lossPass=c.playing=c.bus[0].active=true;
+    c.sps=frames/4; c.sr=48000;
+    auto& copy=c.bus[0].copy;
+    copy.medium=1; copy.tape.playback=percent;
+    copy.motion={6,amount,4,3,0};
+    const auto& l=lp.loop(0);
+    std::vector<float> left(6*frames),right(left.size());
+    auto run=[&](int begin,int end) {
+        for(int i=begin;i<end;i+=c.n) {
+            c.n=std::min(block,end-i);
+            float* a[numLoops]={left.data()+i}, *b[numLoops]={right.data()+i};
+            lp.process(c,nullptr,nullptr,a,b);
+            c.p0+=c.n/c.sps;
+        }
+    };
+    run(0,frames);
+    assert(!l.memory.generation && l.memory.motion.position()==0);
+    const double base=percent*.01*3/32768;
+    const double first=(left[1256]-left[1000])/256.;
+    const double second=(left[5256]-left[5000])/256.;
+    assert(std::abs(first/base-(1+.005*amount))<.001);
+    assert(std::abs(second/base-(1-.005*amount))<.001);
+    copy.mode=2;
+    run(frames,6*frames);
+    assert(l.memory.generation>=percent/50);
+    assert(std::equal(dry.begin(),dry.end(),l.buf));
+    return left;
+}
+
 static void varispeed() {
     constexpr int frames=256;
     Looper lp;
@@ -391,6 +430,8 @@ static void varispeed() {
 
 int main() {
     varispeed();
+    for(int speed:{50,100,200}) for(int depth:{0,40,100})
+        assert(liveBend(7,speed,depth)==liveBend(128,speed,depth));
     surfaceChecks();
     returnChecks();
     const auto live=longRun(128), film=longRun(73);

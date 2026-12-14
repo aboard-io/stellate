@@ -381,7 +381,11 @@ void Looper::process(const Ctx& c, const float* inL, const float* inR, float* co
             if (std::min(q, l.steps - q) * c.sps < 1e-4) q = 0;
             if (bus.active && l.state == LP_PLAY && l.job < 0) {
                 l.memory.motion.advance(bus.copy.motion, 1 / c.sps, c.sr);
-                l.memory.tick(bus.copy, l.buf, l.len, q / l.steps, speed / (c.sps * l.steps), c.sr);
+                // Keep the oscillator on the song clock. Integrate its rate
+                // into the next sample's position for both read and copy.
+                const double bend = speed * l.memory.motion.playbackDelta();
+                l.headOffset += bend / c.sps;
+                l.memory.tick(bus.copy, l.buf, l.len, q / l.steps, (speed + bend) / (c.sps * l.steps), c.sr);
             }
             double f = q / l.steps * double(l.len);
             if (std::fabs(f - std::round(f)) < 1e-4) f = std::round(f);

@@ -17,6 +17,9 @@ public:
     void restart() { phase = 0; }
     double position() const { return phase; }
     double value() const { return signal; }
+    // Playback bends the running transport, even with the write head off.
+    // At full depth the tape still travels forward at half speed or faster.
+    double playbackDelta() const { return target == 6 ? .5 * amount * signal : 0.; }
 
     void advance(const MotionSettings& m, double step, double sr) {
         if (m.target == 0 && target == 0) return;

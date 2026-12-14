@@ -1460,7 +1460,7 @@ Song songFromJson(const Json& j0) {
         r.hz = entry["hz"].integer(0);
         if (r.hz) r.hz = std::clamp(r.hz, 4000, 192000);
         r.bits = std::clamp(entry["bits"].integer(16), 2, 16);
-        r.motion.target = std::clamp(entry["target"].integer(0), 0, 5);
+        r.motion.target = std::clamp(entry["target"].integer(0), 0, 6);
         r.motion.amount = std::clamp(entry["amount"].integer(40), 0, 100);
         r.motion.period = std::clamp(entry["period"].integer(4), -800, 64);
         if (!r.motion.period) r.motion.period = 4;

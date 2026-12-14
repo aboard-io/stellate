@@ -103,6 +103,7 @@ A.loopCycle=(loops=M.looper.loops)=>{
   let period=1, next=0, offset=false;
   for (const [i,l] of active.entries()) {
     const route=M.song.loss?.[M.looper.loops.indexOf(l)];
+    if (route?.on && route.target===6 && (route.amount??40)>0) return null;
     const n=route?.on && route.medium===1 ? l.steps*100/(route.playback??100) : l.steps;
     if (!Number.isInteger(n) || n<1 || n>1024 || !Number.isFinite(l.pos)) return null;
     const wait=(l.rev?l.pos:1-l.pos)*n;

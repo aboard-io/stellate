@@ -104,15 +104,19 @@ bring the song you're editing. Opening the link directly starts in **Files**.
    Try three beats against one bar. The pattern repeats every three bars.
    **Starts stay apart** means the loops repeat without a shared start.
    The count includes soloed and muted loops while their clocks run.
-3. Open **Machine** and change **Digital** to **Tape**. Tap **Solo loop**
-   to hear just the recording. Under **Copy**, change **Freeze** to
-   **Recopy**. Each pass through the deck becomes the input to the next.
+3. Tap **Age tape** to hear the recording alone. Each pass through the deck
+   becomes the input to the next. If the take is silent, check the Input
+   meter, erase the take and capture a track that moves the meter.
    The reels follow the loop. The meters show the incoming mix and the copy.
-   Drag **Speed** left for a softer top end. Raise **Wow** for slow pitch drift.
+   Open **Machine**. Drag **Playback** to 50% to hear the loop an octave
+   lower and twice as long. Try 200% for the opposite effect. The other
+   tracks hold their tempo. Lower **Copy ips** to soften each new copy.
    Compare **Original**, **First** and **Latest**. **Match 1** and **Match now** bring the first and latest copies closer to the original volume. Choose **Freeze** to
    keep the pass you like. **Discard copies** takes you back to the recording.
-4. Try a different length on loop **2**. In **LFO**, choose a target
-   and a cycle in beats to move a control in time with the song.
+4. On **LFO**, choose **Playback** and **3 beats**. Listen for the pitch
+   to rise and fall against the beat. This works on **Freeze**, so the
+   sound can move while you keep your favourite copy. The shared countdown
+   hides while the speed moves. The other targets need **Recopy**.
 5. Stop at the top and tap **Save**. Open **Files** to recall the recording,
    copies and settings. Save before leaving or reloading. Audio experiments
    have no automatic draft. The original Acid or Pulse draft stays separate.

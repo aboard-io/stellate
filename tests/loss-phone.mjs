@@ -79,7 +79,10 @@ try {
   assert.equal(await p.locator('#set-speed').getAttribute('aria-valuetext'),'15 ips');
   await shot('deck');
   await tap('set-stock');await tap('set-stock2');await tap('set-copy');await tap('set-copy2');
-  await tap('motion');await tap('set-target');await tap('set-target1');
+  await tap('motion');await tap('set-target');await tap('set-target6');
+  assert.equal(await p.evaluate(()=>S88.song.loss[0].target),6);
+  await shot('bend');
+  await tap('set-target');await tap('set-target1');
   await shot('wave');
   await tap('sends');
   await p.evaluate(()=>{

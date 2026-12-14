@@ -295,7 +295,7 @@ function build(M) {
       slit:int(0,160,60), contrast:int(0,100,20), filmRate:int(16,30,24), weave:int(0,100,10), grain:int(0,100,10), dust:int(0,100,0),
       rpm:int(333,780,333), groove:int(0,100,20), eccentric:int(0,100,10), bleed:int(0,100,0), scratch:int(0,100,0), crackle:int(0,100,10),
       depth:int(100,3000,600), width:int(100,3000,400), height:int(100,3000,300),
-      target:int(0,5,0), amount:int(0,100,40), period:int(-800,64,4), shape:int(0,3,0), offset:int(0,360,0),
+      target:int(0,6,0), amount:int(0,100,40), period:int(-800,64,4), shape:int(0,3,0), offset:int(0,360,0),
       reflections:int(0,100,40), damping:int(0,100,40), axis:int(0,3,0), stock:int(0,2,0), playback:int(25,400,100), speed:int(188,3000,750), bias:int(-100,100,0),
       wear:int(0,100,15), drive:int(0,100,25), hiss:int(0,100,10), wow:int(0,100,10), flutter:int(0,100,10),
       dropout:int(0,100,0), seed:int(0,65535,88), copy:int(0,2,0), listen:int(0,4,0), hz:int(0,192000,0), bits:int(2,16,16), linear:bit(1),

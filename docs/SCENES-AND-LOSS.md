@@ -91,8 +91,8 @@ Use a short recording with a steady sound. A fan or running water makes a good t
 
 1. Open **Deck**. On the small display, scroll below **Machine**. Set **Hiss**, **Wow** and **Flutter** to Off and **Dropouts** to 50%. Choose **Once**. If the loop already has copies, press **Reset**. Listen for a brief dip and watch the loop position.
 2. Select **Recopy**. Damage follows the same stretch of tape each time. Raise **Hiss** to 25%. The noise changes on every pass. **Wow** bends the pitch slowly and **Flutter** adds faster movement. Both channels share the same transport.
-3. Choose **Freeze**. Compare **Match 1** with **Match now**. Which details survived? Try **Ferric** at **3.75 ips** and then **Metal** at **15 ips**. Press **Reset** between trials to start with the same recording. Tape speed changes the amount of detail the head can pick up. The loop stays on the beat.
-4. Keep the same **Deck seed** to repeat the experiment. A different seed moves the damaged spots and changes the pattern of drift and hiss. Settings take effect at the next full pass. **Sends** returns to routing.
+3. Choose **Freeze**. Compare **Match 1** with **Match now**. Which details survived? Try **Ferric** at **3.75 ips** and then **Metal** at **15 ips**. Press **Reset** between trials to start with the same recording. **Copy ips** changes the amount of detail the head can pick up. **Playback** sets the speed you hear. At 50% the loop takes twice as long and sounds an octave lower.
+4. Keep the same **Deck seed** to repeat the experiment. A different seed moves the damaged spots and changes the pattern of drift and hiss. Copy settings take effect at the next full pass. Playback changes immediately. **Sends** returns to routing.
 
 These are models for listening experiments. The names describe broad differences in noise, headroom and high-frequency loss. The percentages are relative controls. **Saturation** softens peaks. **Bias** changes the balance of compression and high-frequency loss. **Head wear** widens the effective gap, softening detail over successive passes.
 
@@ -134,7 +134,7 @@ The moving strip is a diagram of the reader. Its frame counter follows the loop 
 3. Choose **Recopy**. Listen for the softest part of each new pass. On the fourth pass, the clock returns to its first starting point. The changes from the first three passes remain in the recording you hear.
 4. **Freeze** holds the sound while the clock keeps running. Compare **First** and **Latest**. **Restart clock** returns the LFO to the chosen phase and keeps the copies. **Reset** takes you back to the original.
 
-Each loop has its own clock. Beats follow tempo changes. Hertz holds a constant rate while the loop plays. **Head** moves the read position. **Speed** changes how quickly the head travels. **Filter** softens high frequencies. **Colour** changes a different quality on each machine. Try digital grit, tape saturation, softer reflections, film contrast or groove wear. Motion fades at the splice. The first pass has its own memory so you can change machines and still hear exactly what happened on that pass.
+Each loop has its own clock. Beats follow tempo changes. Hertz holds a constant rate while the loop plays. **Head** moves the read position. **Drift** records a slight pitch wobble into each new copy. **Playback** bends the speed of the loop you hear, even on **Freeze**. Try **Square** at **40%** for alternating speeds of 80% and 120% of the running rate. **Filter** softens high frequencies. **Colour** changes a different quality on each machine. Try digital grit, tape saturation, softer reflections, film contrast or groove wear. Recorded modulation fades at the splice. Live playback bends carry across it. The first pass has its own memory so you can change machines and still hear exactly what happened on that pass.
 
 ### Put the experiment in a film
 

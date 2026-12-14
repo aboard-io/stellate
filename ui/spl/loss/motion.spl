@@ -1,8 +1,8 @@
 # @title Loop LFO
 # @about Move one control as each new pass is recorded. A beat follows the song tempo. Hertz keeps its own time.
 let panel = [
-  {key: "target", label: "Target", initial: 0, tip: "Choose what moves on each pass. Colour follows the selected machine",
-   values: [0, 1, 2, 3, 4, 5], options: ["Off", "Feedback", "Head", "Speed", "Filter", "Colour"]},
+  {key: "target", label: "Target", initial: 0, tip: "Playback bends the running loop. Other targets change the next copy.",
+   values: [0, 1, 2, 3, 4, 5, 6], options: ["Off", "Feedback", "Head", "Drift", "Filter", "Colour", "Playback"]},
   {key: "amount", widget: "bar", label: "Amount", initial: 40, tip: "How far the LFO moves the control",
    values: [0, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100], options: ["0%", "5%", "10%", "20%", "30%", "40%", "50%", "60%", "70%", "80%", "90%", "100%"]},
   {key: "period", label: "Cycle", initial: 4, tip: "Beats follow tempo. Hertz runs at a constant rate",

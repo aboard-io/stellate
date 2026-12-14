@@ -152,7 +152,7 @@ function studio(b) {
 
   });
   const focus=M.song.loss?.[M.looper.sel]?.on ? M.looper.sel : M.song.loss?.findIndex(r=>r.on)??-1;
-  const help=lfo!=null?'Choose a target and Recopy. Try a three-beat cycle on a four-beat loop. Freeze holds the last copy.':
+  const help=lfo!=null?'Playback bends pitch live. Use Recopy for the other targets. Try a three-beat cycle on four beats.':
     machine?.detail || (focus>=0?A.lossMachine(focus).hint:'Raise a send to connect a track. Choose Input and Solo to hear the blend. Turn Input off to hear the loop.');
   const age=deck!=null && C.can('loss.age',{k:deck});
   if (age) K.button('loss.age',x+w-108,foot+231,108,20,{cmd:'loss.age',args:{k:deck},font:'small'});
@@ -212,8 +212,8 @@ function motionView(x,y,w,h,k) {
   const left=x+12, span=display-24;
   G.well(x,y,display,h,'ink');
   K.lossWave(left,mid,span,amp,route,l);
-  const hint=['Choose a target','Fade each pass','Move the read head','Vary playback speed','Soften the highs',
-    A.lossMachine(k).colour][route?.target||0];
+  const hint=['Choose a target','Fade each pass','Move the read head','Print speed drift','Soften the highs',
+    A.lossMachine(k).colour,'Bend playback live'][route?.target||0];
   K.elide('motion.hint',left,y+13,span,hint,'white','ui');
   K.elide('motion.clock',left,y+h-13,span,(route?.period??4)>0?'FOLLOWS TEMPO':'FREE CLOCK','amber','small');
   const cols=K.cols(x+display+10,w-display-10,['1fr','1fr'],8), dy=Math.floor(h/3);
