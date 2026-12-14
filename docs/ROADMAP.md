@@ -68,6 +68,8 @@ The ten tools share [listening comparisons](../ui/spl/studios/README.md) across 
 
 ## Build tools in SPL
 
+[Drum panels](SPL-PANELS.md#follow-each-drum) use each hit’s row length. [Panel tests](../tests/ui/design.js) compare the audition with rendered SUB events across four kit passes, including a twenty-step pad, and restore selections across 64-step boundaries.
+
 [Studio scripts](../ui/spl/studios/README.md#type-what-you-hear) accept measurements and show the nearest available setting. [Editor tests](../tests/ui/spl.js) check that each displayed value returns to the same position across 33 controls.
 
 [Transition editing](../ui/spl/README.md) connects pad names, listening tips and chip operations through Tab. [Script checks](../tests/ui/spl.js) cover the single-operation pads, line errors and cancelled edits. [Splicer checks](../tests/ui/transitions.js) separate recording from playback in the preview and verify the two-bar edit and Undo.

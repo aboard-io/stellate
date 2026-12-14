@@ -621,7 +621,7 @@ A.splComplete = (src, caret, mode = 'script') => {
       if (match) return {insert:match,replace:part.length,list:[]};
       pool.push(...fields);
     } else if (word.startsWith('here.')) {
-      const fields = seen.has('panels') ? ['notes', 'order', 'track', 'pattern', 'length', 'values'] : Object.keys(host.here?.() || {});
+      const fields = seen.has('panels') ? ['notes', 'order', 'track', 'pattern', 'length', 'lengths', 'values'] : Object.keys(host.here?.() || {});
       pool = fields.map(f => 'here.' + f);
     } else if (/\s$/.test(head)) pool.push(...A.splRemainingArgs(head, head.trim().split(/\s+/)[0]));
   }

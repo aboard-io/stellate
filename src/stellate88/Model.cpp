@@ -658,13 +658,17 @@ Pattern patternFrom(const Json& j, int key, const std::string& scale, bool drums
         NoteEv e = noteFrom(n);
         if (e.s >= 0 && e.s < p.loopSteps(e.n) && p.notes.size() < 4096) { p.notes.push_back(e); p.w.push_back(n["w"].str("")); p.ph.push_back(n["ph"].str("")); }
     }
-    for (const auto& sj : j["subs"].items()) { // (section 19) at most 8, none over another, none outside the pattern
+    // A SUB covers editable steps, including hits beyond the kit wrap.
+    // Its variation still advances once per pass of the kit.
+    int grid = p.len;
+    for (int length : p.padSteps) grid = std::max(grid, length);
+    for (const auto& sj : j["subs"].items()) { // (section 19) at most 8, none over another
         if (!sj.isObject() || p.subs.size() >= 8 || sj["vars"].size() < 1) continue;
         Sub u;
         u.s = inum(sj, "s", 0); u.len = std::max(1, inum(sj, "len", 1));
         u.lo = std::clamp(inum(sj, "lo", 0), 0, 127); u.hi = std::clamp(inum(sj, "hi", 127), u.lo, 127);
-        if (u.s < 0 || u.s >= p.len) continue;
-        u.len = std::min(u.len, p.len - u.s);
+        if (u.s < 0 || u.s >= grid) continue;
+        u.len = std::min(u.len, grid - u.s);
         bool clash = false;
         for (const Sub& o : p.subs) clash = clash || (u.s < o.s + o.len && o.s < u.s + u.len && u.lo <= o.hi && o.lo <= u.hi);
         if (clash) continue;

@@ -98,10 +98,22 @@ Change `note.s % 2 == 1` to `note.s % 3 == 0`. Run again. Where does the accent 
 
 ## What the script can see
 
-- `here.notes` contains the selected notes, or the whole pattern when nothing is selected. Each note has a step `s` and pitch `n`. The preview always plays the whole pattern on the current track.
+- `here.notes` contains the selected notes, or all visible notes when nothing is selected. Each note has a step `s` and pitch or drum pad `n`. Notes hidden by shortening a row stay in the pattern and out of the tool.
+- `here.lengths[i]` gives the loop length for `here.notes[i]`. On drums, this follows the pad. On pitched tracks, it equals `here.length`.
 - `here.order` lists the indices of those notes sorted by step and then pitch. Loop through it when the order matters.
 - `here.track`, `here.pattern` and `here.length` identify the current track, pattern and its length in steps.
 - `here.values` holds the values the player has changed. A control reads its own key. Every gesture runs the script again. Run starts over with the defaults.
+
+## Follow each drum
+
+Set one pad to five steps and another to twenty. Select a hit on the
+last step of each and open **Drifting rhythm**. With Step shift at 1,
+both hits move to the first step of their own row. Try a negative shift.
+
+[Drift](../ui/spl/panels/drift.spl) reads `here.lengths[i]` inside the
+loop. [Ripple](../ui/spl/panels/ripple.spl) uses the same length to
+stop echoes at the end of the pad. **Hear the cycle** advances the SUB
+once per kit pass. The five-step pad keeps counting across that boundary.
 
 ## What the script returns
 
@@ -154,7 +166,7 @@ A panel cannot run machine commands or change the pad of an existing hit. A patt
 | --- | --- |
 | `n` pitch | 0 to 127 |
 | `v` velocity | 1 to 127 |
-| `s` start step | 0 to `here.length - 1` |
+| `s` start step | 0 to `here.lengths[i] - 1` for hit `i`. New hits must fit their destination pad. |
 | `l` duration in steps | 0.01 to 256 |
 | `o` onset offset in hundredths of a step | -100 to 100 |
 | `p` probability | 0 to 100 |

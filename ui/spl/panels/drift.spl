@@ -10,8 +10,9 @@ repeat count.value as lap
   let delta = []
   let distance = (lap + 1) * stride.value
   for note in here.notes as i
-    let start = note.s + distance % here.length
-    push(delta, {i: i, s: (start + here.length) % here.length})
+    let span = here.lengths[i]
+    let start = note.s + distance % span
+    push(delta, {i: i, s: (start + span) % span})
   end
   push(passes, {rep: hold.value, changes: delta})
 end

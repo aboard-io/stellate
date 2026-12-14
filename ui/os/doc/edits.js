@@ -209,9 +209,10 @@ function stretchSketch(lane,len) {
 }
 E.setPatternLength = (s, t, p, len) => {
   const q = s.tracks[t].patterns[p];
+  const grid=s.tracks[t].mode===3 && q.padSteps?Math.max(len,...q.padSteps):len;
   // a SUB past the new end is cut there; one that starts past it goes (its shown notes stay, past the end)
   /** @type {Op[]} */ const subs = [];
-  (q.subs || []).forEach((u, k) => { if (u.s >= len) subs.push(O.remove(T(t, 'patterns', p, 'subs'), k)); else if (u.s + u.len > len) subs.push(O.set(T(t, 'patterns', p, 'subs', k, 'len'), len - u.s)); });
+  (q.subs || []).forEach((u, k) => { if (u.s >= grid) subs.push(O.remove(T(t, 'patterns', p, 'subs'), k)); else if (u.s + u.len > grid) subs.push(O.set(T(t, 'patterns', p, 'subs', k, 'len'), grid - u.s)); });
   return [O.set(T(t, 'patterns', p, 'len'), len)].concat(q.lanes.flatMap((l,j)=>{
     if (l.steps) return [];
     const sketch=stretchSketch(l,len), path=T(t,'patterns',p,'lanes',j);
@@ -225,7 +226,9 @@ E.replacePattern = (s, t, p, q) => {
   const ops = [O.set(T(t, 'patterns', p, 'notes'), q.notes.map(n => M().note(n)))].concat(had ? [O.set(T(t, 'patterns', p, 'subs'), undefined)] : []);
   if (s.tracks[t].mode===3 && (q.padSteps || s.tracks[t].patterns[p].padSteps))
     ops.push(O.set(T(t,'patterns',p,'padSteps'),q.padSteps?.slice()));
-  const d = O.applyAll(s, ops), subs = (q.subs || []).filter(u => u.s + u.len <= len);
+  const d = O.applyAll(s, ops);
+  const grid=s.tracks[t].mode===3 && q.padSteps?Math.max(len,...q.padSteps):len;
+  const subs = (q.subs || []).filter(u => u.s + u.len <= grid);
   return ops.concat(E.setPatternLength(d, t, p, len), subs.length ? [O.set(T(t, 'patterns', p, 'subs'), clone(subs))] : []);
 };
 
@@ -397,7 +400,7 @@ E.subsOverlap = (a, b) => a.s < b.s + b.len && b.s < a.s + a.len && a.lo <= b.hi
 E.noteStart = n => Math.max(0, n.s + (n.o || 0) / 100);
 E.subInside = (u, n) => n.s >= u.s && n.s < u.s + u.len && n.n >= u.lo && n.n <= u.hi;
 // where a rectangle can go in pattern q (skip: a SUB of its own to leave out): inside the pattern, over no other SUB
-E.subFits = (q, r, skip = -1) => r.len >= 1 && r.s >= 0 && r.s + r.len <= q.len && r.lo >= 0 && r.hi <= 127 && r.lo <= r.hi && !(q.subs || []).some((u, k) => k !== skip && E.subsOverlap(u, r));
+E.subFits = (q, r, skip = -1) => r.len >= 1 && r.s >= 0 && r.s + r.len <= E.gridLength(q,true) && r.lo >= 0 && r.hi <= 127 && r.lo <= r.hi && !(q.subs || []).some((u, k) => k !== skip && E.subsOverlap(u, r));
 /** @param {SubRect} u @param {Note} n @returns {Note} */
 const toVar = (u, n) => Object.assign({}, n, { s: n.s - u.s, n: n.n - u.lo });
 /** @param {SubRect} u @param {Note} n @returns {Note} */
@@ -422,7 +425,7 @@ E.makeCycle = (q, passes, target = -1) => {
   const prior = q.subs?.[target];
   if (prior?.sel) return 'Show A in Notes to revise this SUB';
   if (!prior && (q.subs || []).length >= E.SUB_MAX) return 'All eight SUBs are in use';
-  let s = q.len, last = -1, lo = 127, hi = 0;
+  let s = E.gridLength(q,true), last = -1, lo = 127, hi = 0;
   // Unchanged notes keep their object identity even when an insertion or removal
   // moves them in the list. Compare membership, never the new array positions.
   const original = new Set(q.notes);

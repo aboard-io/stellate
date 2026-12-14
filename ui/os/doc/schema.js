@@ -146,7 +146,7 @@ function build(M) {
   S.subVar = obj({ rep: int(1, 16, 1), notes: arr(S.note, 0, 1024) }, { req: ['rep', 'notes'] });
   const panelInt = int(Number.MIN_SAFE_INTEGER, Number.MAX_SAFE_INTEGER, 0);
   const panelControl = obj({ key: str(64, ''), value: either(panelInt, arr(bit(0), 1, 12), str(24, '')) });
-  const subPanel = obj({ src: str(20000, ''), controls: arr(panelControl, 0, 16), input: arr(int(0, 33554431, 0), 0, 4096) }, { req: ['src', 'controls'] });
+  const subPanel = obj({ src: str(20000, ''), controls: arr(panelControl, 0, 16), input: arr(int(0, 167772159, 0), 0, 4096) }, { req: ['src', 'controls'] });
   S.sub = obj({ panel: subPanel, s: int(0, 255, 0), len: int(1, 256, 1), lo: int(0, 127, 0), hi: int(0, 127, 127), sel: int(0, 15, 0), vars: arr(S.subVar, 1, 16) }, { req: ['s', 'len', 'lo', 'hi', 'vars'] });
   S.pattern = obj({ padSteps: arr(int(0, 256, 0), 0, 8), name: str(16, 'A'), len: int(1, 256, 16), notes: arr(S.note, 0, 4096), mangles: arr(S.mangle, 0, 16), lanes: arr(S.lane, 0, 32), subs: arr(S.sub, 0, 8) }, { req: ['name', 'len', 'notes'] });
   // two SUBs overlap when their steps and their rows both meet
@@ -378,7 +378,9 @@ function build(M) {
       t.patterns.forEach((/** @type {any} */ p, /** @type {any} */ k) => (p && Array.isArray(p.subs) ? p.subs : []).forEach((/** @type {any} */ u, /** @type {any} */ j) => {
         if (!u || !Array.isArray(u.vars)) return;
         const at = `tracks.${i}.patterns.${k}.subs.${j}`;
-        if (u.s + u.len > p.len) errs.push(`${at}: steps ${u.s} to ${u.s + u.len - 1} past the pattern's ${p.len}`);
+        // Shortening a pad hides its tail until it is lengthened again.
+        const limit=Array.isArray(p.padSteps)?256:p.len;
+        if (u.s + u.len > limit) errs.push(`${at}: steps ${u.s} to ${u.s + u.len - 1} past the pattern's ${limit}`);
         if (u.lo > u.hi) errs.push(`${at}: rows ${u.lo} to ${u.hi}`);
         if ((u.sel || 0) >= u.vars.length) errs.push(`${at}.sel: ${u.sel} of ${u.vars.length} variants`);
         p.subs.forEach((/** @type {any} */ o, /** @type {any} */ m) => { if (m > j && o && S.subsOverlap(u, o)) errs.push(`${at}: over SUB ${m}`); });

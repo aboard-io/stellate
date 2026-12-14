@@ -19,7 +19,7 @@ for i in here.order
   repeat 3 as j
     let at = note.s + (j + 1) * space.value
     let key = at * 128 + note.n
-    if taps.value[j + 1] == 1 and at < here.length and not has(claimed, key)
+    if taps.value[j + 1] == 1 and at < here.lengths[i] and not has(claimed, key)
       let velocity = max(1, level.value - 12 * j)
       push(changes, newnote(at, note.n, 1, velocity))
       claimed[key] = 1

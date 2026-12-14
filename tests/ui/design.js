@@ -466,6 +466,70 @@ module.exports = (H, assert) => {
     assert.match(E.makeCycle({...pat,subs:pat.subs.concat(neighbor)},passes,0),/overlap/);
   };
 
+  T['design: SPL drum tools follow each pad clock in the preview and engine'] = async () => {
+    const saved=V.clone(M.song), track=U.track, roll=V.clone(U.roll), script={...U.spl}, hear=A.hearPattern;
+    try {
+      await H.ready;
+      await C.exec('song.init',{}, {confirmed:true});
+      V.selectTrack(0); H.page('notes'); C.exec('spl.text',{value:''});
+      const pat=()=>V.pattern();
+      pat().padSteps=[5,20];
+      pat().notes=[{s:7,n:0},{s:4,n:0},{s:17,n:1}].map(n=>M.note({...n,l:1}));
+      Doc.load(V.clone(M.song)); C.exec('sel.set',{idxs:[]});
+      const before=json(pat());
+      await C.exec('spl.tool',{name:'drift'});
+      const view=A.scriptPanel();
+      assert(view,U.spl.err);
+      assert.deepEqual(view.preview.map(n=>n.s),[7,0,18]);
+      assert.equal(A.panelRoll(view).to,20);
+      assert.deepEqual(A.panelRoll(view).notes.map(n=>n.s),[4,17]);
+      assert.equal(view.cycle.len,20);
+      let heard;
+      A.hearPattern=(_,p)=>{heard=p;};
+      await C.exec('spl.action',{action:'sequence'});
+      const steps=notes=>notes.map(n=>n.s).sort((a,b)=>a-b);
+      assert.equal(heard.len,64);
+      assert.deepEqual(steps(heard.notes.filter(n=>n.n===1)),[18,39,60]);
+      assert.equal(json(pat()),before);
+      await C.exec('spl.action',{action:'loop'});
+      assert.deepEqual(S.validate(M.song),[]);
+      assert.deepEqual(steps(H.eng('render',[0,0,4])),steps(heard.notes));
+      Doc.undo(); assert.equal(json(pat()),before);
+      await C.exec('spl.tool',{name:'ripple'});
+      assert(A.scriptPanel(),U.spl.err);
+      await C.exec('spl.action',{action:'after'});
+      assert.equal(heard.len,20);
+      assert.deepEqual(steps(heard.notes.filter(n=>n.n===0)),[4,9,14,19]);
+      assert.deepEqual(steps(heard.notes.filter(n=>n.n===1)),[17,18]);
+      await C.exec('spl.action',{action:'apply'});
+      assert.equal(pat().notes[0].s,7,'hidden hit unchanged');
+      Doc.undo(); assert.equal(json(pat()),before);
+    } finally {
+      A.closePanel(); A.hearPattern=hear; Doc.load(saved); V.selectTrack(track);
+      Object.assign(U.roll,roll); Object.assign(U.spl,script);
+    }
+  };
+  T['design: SPL recall distinguishes unisons from hits 64 steps later'] = async () => {
+    const saved=V.clone(M.song), track=U.track, roll=V.clone(U.roll), script={...U.spl};
+    try {
+      await C.exec('song.init',{}, {confirmed:true});
+      V.selectTrack(0); H.page('notes'); C.exec('spl.text',{value:''});
+      const p=V.pattern();
+      p.padSteps=[128];
+      p.notes=[0,0,64].map(s=>M.note({s,n:0,l:1}));
+      Doc.load(V.clone(M.song)); C.exec('sel.set',{idxs:[1,2]});
+      await C.exec('spl.tool',{name:'drift'});
+      assert(A.scriptPanel()?.cycle,U.spl.err);
+      await C.exec('spl.action',{action:'loop'});
+      assert.deepEqual(S.validate(M.song),[]);
+      Doc.load(S.migrate(JSON.parse(json(M.song)))); C.exec('sel.set',{idxs:[]});
+      await C.exec('spl.recall',{k:0},{confirmed:true});
+      assert.deepEqual(A.notesSel(),[1,2]);
+    } finally {
+      A.closePanel(); Doc.load(saved); V.selectTrack(track);
+      Object.assign(U.roll,roll); Object.assign(U.spl,script);
+    }
+  };
   T['design: SPL cycles keep the original, play each variation, save the source and undo together'] = async () => {
     const start = V.clone(M.song), original = { ...U.spl }, oldTrack = U.track, hear = A.hearPattern, E = window.S88Edits;
     try {

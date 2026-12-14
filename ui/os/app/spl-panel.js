@@ -42,12 +42,14 @@ A.scriptPanel = () => {
 // A selection must survive a switch of variations, which reorders the note array.
 // Store step, pitch and occurrence among unisons, independent of array position.
 /** @param {Pattern} pat */
-function inputKeys(pat) {
+function inputKeys(pat,legacy=false) {
   const counts = new Map();
   return pat.notes.map(n => {
     const key = n.s * 128 + n.n, at = counts.get(key) || 0;
     counts.set(key, at + 1);
-    return key + at * 8192;
+    // Reserve the old range for 64-step recipes. A unison at step zero
+    // and a single note at step 64 otherwise share the same identifier.
+    return legacy ? key+at*8192 : 33554432+key+at*32768;
   });
 }
 
@@ -148,8 +150,8 @@ A.checkControls = (widgets,picture,origins)=>{
   }
   return height;
 };
-/** @param {Map<string, any>} vars @param {number} t @param {number} p @param {Pattern} pat @param {number[]} selected @param {number[]} order @param {WeakMap<object,number>} origins */
-function readPanel(vars, t, p, pat, selected, order, origins) {
+/** @param {Map<string, any>} vars @param {number} t @param {number} p @param {Pattern} pat @param {number[]} selected @param {number[]} inputs @param {number[]} order @param {WeakMap<object,number>} origins */
+function readPanel(vars, t, p, pat, selected, inputs, order, origins) {
   const title = vars.get('title'), widgets = vars.get('panel'), changes = vars.get('changes') ?? [];
   check(typeof title === 'string' && title.trim(), 'Give the panel a title');
   check(Array.isArray(widgets) && widgets.length, 'Set panel to a list of controls');
@@ -169,10 +171,10 @@ function readPanel(vars, t, p, pat, selected, order, origins) {
       if (inserting) {
         check(index === undefined && remove === undefined && fields.s != null && fields.n != null, 'A new note needs a step and pitch');
       } else {
-        check(Number.isInteger(index) && index >= 0 && index < (selected.length || notes.length) && !seen.has(index), 'Choose each note once by its index');
+        check(Number.isInteger(index) && index >= 0 && index < inputs.length && !seen.has(index), 'Choose each note once by its index');
         seen.add(index);
       }
-      const i = selected.length ? selected[index] : index, base = notes[i];
+      const i = inputs[index], base = notes[i];
       if (remove === 1) {
         check(!Object.keys(fields).length, 'A removed note cannot also change');
         check(!base.w && !base.ph, 'Keep notes that carry words');
@@ -185,6 +187,12 @@ function readPanel(vars, t, p, pat, selected, order, origins) {
         check(typeof value === 'number' && Number.isFinite(value), 'Use numbers for note fields');
         if (field === 'n' && M.song.tracks[t].mode === 3)
           check(inserting && value < 8, 'New drum hits need a pad from 0 to 7. Existing hits keep their pad.');
+        if (field==='s' && M.song.tracks[t].mode===3) {
+          const pad=inserting?fields.n:base.n, length=window.S88Edits.padLength(pat,pad);
+          check(Number.isInteger(value) && value>=0 && value<length,
+            'Pad '+(pad+1)+' has '+length+' steps. Choose a start from 0 to '+(length-1)+'.');
+          continue;
+        }
         const spec = limits.get(field);
         check(spec && value >= spec[0] && value <= spec[1] && (spec[2] || Number.isInteger(value)), 'Check the note field ' + field);
       }
@@ -223,7 +231,7 @@ function readPanel(vars, t, p, pat, selected, order, origins) {
   // Pair notes before deletions change their indices. Keep the original order
   // even when the panel also moves a note or changes its pitch.
   const levels = widgets.some((/** @type {ScriptWidget} */ w) => w.kind === 'levels') ? order.map(index => {
-    const i = selected.length ? selected[index] : index;
+    const i = inputs[index];
     return { before: pat.notes[i].v ?? 100, after: removed.has(i) ? 0 : indexed[i].v ?? 100 };
   }) : [];
   const edits = added || removed.size ? [window.S88Ops.set(['tracks', t, 'patterns', p, 'notes'], preview)] : preview.flatMap((n,i) => n === pat.notes[i] ? [] : window.S88Edits.setNote(M.song, t, p, i, n));
@@ -253,6 +261,26 @@ function readPanel(vars, t, p, pat, selected, order, origins) {
   return { title, widgets, study, levels, resultSelection, t, p, pat, preview, ghosts, removed, added, edits, cycle, review, revising: target >= 0 && !!loop, problem, selection: selected.join(',') };
 }
 
+// The kit chooses the variation. Each drum counts continuously from the
+// beginning of the audition, even when the next variation has different hits.
+/** @param {ScriptPanel} view @param {Note[]} pass @param {number} from @param {number} to @param {Note[]} out */
+function appendPass(view,pass,from,to,out) {
+  const drum=M.song.tracks[view.t].mode===3;
+  for (const n of pass) {
+    const span=drum?window.S88Edits.padLength(view.pat,n.n):view.pat.len;
+    if (span<1 || n.s>=span) continue;
+    const first=n.s+Math.max(0,Math.ceil((from-n.s)/span))*span;
+    for (let s=first;s<to;s+=span) {
+      if (out.length>=8192) {
+        window.S88Host.say('Preview too long. Try fewer repeats.');
+        return false;
+      }
+      out.push({...n,s});
+    }
+  }
+  return true;
+}
+
 /** @param {ScriptPanel} view @param {Sub} cycle */
 function hearCycle(view, cycle) {
   const E = window.S88Edits, length = view.pat.len;
@@ -263,8 +291,7 @@ function hearCycle(view, cycle) {
   for (let i = 0; i < cycle.vars.length; ++i) {
     const pass = outside.concat(E.variantNotes(pattern, 0, i));
     for (let j = 0; j < cycle.vars[i].rep; ++j) {
-      if (notes.length + pass.length > 8192) return window.S88Host.say('Cycle too long to preview. Try fewer repeats.');
-      for (const n of pass) notes.push({ ...n, s: n.s + offset });
+      if (!appendPass(view,pass,offset,offset+length,notes)) return;
       offset += length;
     }
   }
@@ -275,10 +302,16 @@ A.runPanel = async src => {
   const id = ++generation, t = U.track, tr = M.song.tracks[t], p = A.patternIndex(t), pat = tr.patterns[p];
   const section=sectionFor(t,p), {only,target}=A.scriptPanel() || {};
   busy = true;
-  const selected = A.notesSel(), notes = selected.length ? selected.map(i => pat.notes[i]) : pat.notes;
+  const selected=A.notesSel(), drum=tr.mode===3;
+  const inputs=(selected.length?selected:pat.notes.map((_,i)=>i)).filter(i=>{
+    const n=pat.notes[i];
+    return n && n.s<(drum?window.S88Edits.padLength(pat,n.n):pat.len);
+  });
+  const notes=inputs.map(i=>pat.notes[i]);
+  const lengths=notes.map(n=>drum?window.S88Edits.padLength(pat,n.n):pat.len);
   const order = notes.map((_,i) => i).sort((a,b) => notes[a].s - notes[b].s || notes[a].n - notes[b].n);
   const defaults = recalled && U.spl.name === 'SUB' ? Object.fromEntries(recalled.controls.map(o => [o.key, o.value])) : {};
-  const here = { order, notes: notes.map(n => ({ ...n, v: n.v ?? 100 })), length: pat.len, values: { ...defaults, ...values }, track: t, pattern: p };
+  const here = { order, lengths, notes: notes.map(n => ({ ...n, v: n.v ?? 100 })), length: pat.len, values: { ...defaults, ...values }, track: t, pattern: p };
   const session = { origins:new WeakMap(), vars: new Map(), defs: Object.create(null), loaded: new Set(), rng: 88 };
   const r = await window.S88Spl.run(src, { song: () => ({}), here: () => here, lib: A.splHost.lib,
     has: () => false, check: () => [], exec: () => false, whyNot: () => 'Panels cannot run commands' }, session);
@@ -287,16 +320,24 @@ A.runPanel = async src => {
   if (section!==sectionFor(t,p) || U.spl.src !== src || selected.join(',') !== A.notesSel().join(',') || t !== U.track || M.song.tracks[t]?.patterns[p] !== pat || A.patternIndex(t) !== p)
     return { ...r, ok: false, error: 'Pattern or script changed. Run again.' };
   source = src;
-  if (r.ok) try { current = {...readPanel(session.vars, t, p, pat, selected, order, session.origins),section,only,target}; }
+  if (r.ok) try { current = {...readPanel(session.vars, t, p, pat, selected, inputs, order, session.origins),section,only,target}; }
   catch (e) { r.ok = false; r.error = String(/** @type {Error} */ (e).message); r.line=/** @type {{line?:number}} */ (e).line; }
   U.spl.out = r.out.slice(-200); U.spl.err = r.error || ''; U.spl.line = r.line || 0; U.spl.ran = 0;
   return r;
 };
 
 A.panelRoll = view => {
-  const { pat, ghosts, removed } = view;
-  const notes = (/** @type {Note[]} */ ns) => ns.map(n => ({ s: n.s, n: n.n, l: Math.min(n.l || 1, pat.len - n.s) }));
-  return { from: 0, to: pat.len, notes: notes(pat.notes), ghost: notes(ghosts), removed, cursor: -1, sel: null, span: [], drum: M.song.tracks[view.t].mode === 3, unit: '', error: '' };
+  const {pat,ghosts}=view, drum=M.song.tracks[view.t].mode===3;
+  const span=window.S88Edits.gridLength(pat,drum);
+  const removed=new Set(/** @type {number[]} */ ([]));
+  const notes=/** @type {{s:number,n:number,l:number}[]} */ ([]);
+  const draw=(/** @type {Note} */ n)=>({s:n.s,n:n.n,l:Math.min(n.l||1,span-n.s)});
+  pat.notes.forEach((n,i)=>{
+    if (n.s>=(drum?window.S88Edits.padLength(pat,n.n):pat.len)) return;
+    if (view.removed.has(i)) removed.add(notes.length);
+    notes.push(draw(n));
+  });
+  return {from:0,to:span,notes,ghost:ghosts.map(draw),removed,cursor:-1,sel:null,span:[],drum,unit:'',error:''};
 };
 // A panel opened directly in Notes has no Arrange cell. Keep the chosen
 // section by identity. A removed target must never redirect an edit.
@@ -416,7 +457,9 @@ C.defs('global', [
       A.closePanel(); recalled = panel;
       if (c.pat.subs?.[a.k]?.sel) window.S88Host.say('Show A in Notes to revise this SUB');
       else if (panel.input) {
-        const indices = new Map(inputKeys(c.pat).map((key,i) => [key,i]));
+        const legacy=panel.input.some(key=>key<33554432);
+        const indices=new Map();
+        inputKeys(c.pat,legacy).forEach((key,i)=>indices.set(key,indices.has(key)?undefined:i));
         const idxs = panel.input.map(key => indices.get(key));
         if (idxs.every(i => i != null)) C.exec('sel.set', { idxs });
         else window.S88Host.say('The notes changed. Select the phrase again.');
@@ -518,7 +561,12 @@ C.defs('global', [
         if (ops.length) A.closePanel();
         return ops;
       }
-      if (a.action === 'before' || a.action === 'after') A.hearPattern(view.t, { len: view.pat.len, notes: a.action === 'before' ? view.pat.notes : view.preview });
+      if (a.action === 'before' || a.action === 'after') {
+        const len=window.S88Edits.gridLength(view.pat,c.drum);
+        const notes=/** @type {Note[]} */ ([]);
+        if (appendPass(view,a.action==='before'?view.pat.notes:view.preview,0,len,notes))
+          A.hearPattern(view.t,{len,notes});
+      }
     } },
 ]);
 })();
