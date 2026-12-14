@@ -1,0 +1,133 @@
+# STELLATE 88: interface rules
+
+These rules are strict. `node tools/hig.mjs` counts the breaches it can see in the source and fails when any file's
+count rises; the kit's lints catch the rest while a page draws. A rule that cannot be kept is changed here first.
+
+The aim is the fewest kinds of thing on screen. Many things on a screen is fine when they are clearly grouped; many
+*kinds* of thing is not.
+
+## 1. Eight elements
+
+Everything on screen is one of these, drawn by the toolkit (`ui/os/toolkit/kit.js`). A page never draws its own.
+
+| Element | For | Call |
+|---|---|---|
+| Header | the page: its name, its views, its few actions | `V.header` |
+| Panel | a group of controls that belong to one thing | `K.panel` |
+| Button | an action, a switch, one of a few choices, a tab, a menu | `K.button`, `K.seg`, `K.tabs`, `K.menuButton` |
+| Bar | a value you sweep by ear (level, cutoff, depth) | `K.bar` |
+| Field | a value you set by number (steps, semitones, BPM) | `K.field` |
+| Pick | one of many | `K.pick` |
+| List | rows of the same kind of thing | `K.list` |
+| Text | a name, a search, a script | `K.textField` |
+
+A meter is a bar nobody can move. A **shape** is a picture that is its own control (an envelope, a radar, an X-Y
+point, a note grid): every handle on it is a bar's value drawn another way (rule 9).
+
+`K.control(id, x, y, w, h, cmd, args)` picks the element from the command itself (`C.describe`): an action is a
+button, a switch a lit button, up to four choices are segments and more a pick, a counted number a field, any other
+number a bar. New code uses it, or `K.form` for rows of them, so the choice is made in one place.
+
+## 2. Sizes
+
+- A control is `K.H` (18) high. The one primary action of a panel may be 24. Inside a grid or a dense table, 14.
+  No other heights.
+- Rows are `K.ROW` (22) apart. Gaps are 4 inside a panel, 6 at its edge, 8 between panels.
+- A header is 26 high, a panel's title 18.
+- Positions come from the layout helpers (`K.cols`, `K.flow`, `K.form`, the header's own layout), never from a
+  number added to `r.x`.
+
+## 3. Type
+
+Four roles, and nothing else:
+
+| Role | Font | Used for |
+|---|---|---|
+| `title` | 16 | the page's name; a lesson's step |
+| `ui` | 11 | every label, value, button and list row |
+| `small` | 8 | captions, text inside bars, tags |
+| `big` | 22 | one readout a page is about; a lesson's sentence |
+
+Labels are capitals and at most 12 characters. Sentences (lessons, help, tips) are sentence case. An action's label
+is a verb. `head` and `label` are old names for `ui` and `small`; new code does not use them.
+
+## 4. Colour says what a thing belongs to
+
+Colour is never decoration and never the page's.
+
+| Colour | Means |
+|---|---|
+| a track's colour (`G.TRACK`) | this is that track's |
+| an operator's colour | this is that operator's |
+| a send's colour | this goes to that effect |
+| `select` (blue) | the song's, or nobody's in particular |
+| `plusDk` (green) | go: the primary action, what is playing |
+| `rec` (red) | recording; destroys something |
+| `amber` | the thing chosen; where a move is going |
+| cyan M, red L badges | a route moves it; a lane moves it |
+
+A panel is given its owner's colour (`K.panel(..., { col })`). Its bars, lit buttons and tabs take that colour by
+themselves. A call site does not pass `col` unless the control belongs to something other than its panel. No hex
+colours outside the palette (`gfx.js`). At most one green button in a panel.
+
+## 5. The header
+
+Every page starts with `V.header(r, title, icon, { col, back, views, actions })`.
+
+- `back`: the page it came from, for a page with no tab of its own.
+- `views`: the page's views, as tabs. A page's views are never buttons, never a toggle that renames the page.
+- `actions`: at most five, laid out from the right. What does not fit goes in MORE, in order. An action is a
+  command; values do not live in headers, except the name of the thing the page shows.
+- The strip is the selected track's colour on a page about a track, grey on a page about the song.
+
+## 6. Three depths
+
+| Depth | Where | What goes there |
+|---|---|---|
+| Always | on the page | what you touch every session |
+| MORE | folded in its panel, or the header's MORE | what you set once a song |
+| Deep | SPL, the console, the manual | what you set once a studio: eras, codecs, bit depths, machine settings |
+
+Everything is a command, so nothing pushed down is lost: it can be typed, scripted, and found in the manual. A
+panel's fold is `K.more(id)`; it remembers. When in doubt, push it down.
+
+## 7. One home
+
+A command has one home screen. Elsewhere it may appear only as a link that goes there. The exceptions are the
+transport, undo and redo, and a track's mute and solo.
+
+## 8. Nothing for nothing
+
+What is not there is not drawn. No empty panel, no row of empty slots, no caption over nothing: one button that
+adds the first one. A control that cannot be used now is a ghost only when it will be usable on this screen in a
+moment; otherwise it is absent.
+
+## 9. The picture is the control
+
+Where a picture of the thing exists, you move the picture: an envelope's corners, an EQ's curve, a radar's points, a
+filter's cutoff and resonance as one point. Each handle is bound to its command like any bar: it shows the M and L
+badges, and a right-click offers MODULATE and AUTOMATE. A shape replaces the bars it stands for; it does not sit
+beside them.
+
+Use a radar for four to eight values of one thing that share a scale (an operator's levels, a voice's character).
+Use an X-Y point for two values turned together. Use bars for everything else.
+
+## 10. Modulate from where you are
+
+Any bound control: right-click, MODULATE. Or drag a source (an LFO's title, the mod envelope's) onto the control.
+The MOD page is for looking at routes, not the only way to make them.
+
+## 11. Fewer steps
+
+- A command that needs something first makes it, with a default (a table operator, a group, a selection of
+  everything). It does not send the person away to make it.
+- No confirmation for what undo puts back.
+- A prompt comes filled in with a good answer.
+- A list's first row is the likely choice; a double-click does the obvious thing.
+
+## 12. Declared, not drawn
+
+A panel of ordinary controls is a list of commands, not layout code. `K.form` lays out rows of them. A page's
+folded panels are **faces**: SPL scripts in `ui/spl/faces` that name the commands, their rows and their shapes
+(`use "faces"`). A face is in the library like everything else, so a person can open it and change what their
+machine shows. New controls go in a face before they go in JavaScript.

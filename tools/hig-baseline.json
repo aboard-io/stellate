@@ -1,0 +1,179 @@
+{
+ "os/hires/boot.js": {
+  "colour": 1,
+  "text": 13
+ },
+ "os/hires/course-card.js": {
+  "height": 2,
+  "colour": 2,
+  "font": 2,
+  "text": 4
+ },
+ "os/hires/pages/v-arrange.js": {
+  "height": 1,
+  "offset": 7,
+  "colour": 1,
+  "font": 4
+ },
+ "os/hires/pages/v-audio.js": {
+  "height": 20,
+  "offset": 1
+ },
+ "os/hires/pages/v-band.js": {
+  "height": 8,
+  "offset": 2,
+  "colour": 4,
+  "font": 3
+ },
+ "os/hires/pages/v-chip.js": {
+  "height": 1,
+  "offset": 1,
+  "colour": 2
+ },
+ "os/hires/pages/v-chords.js": {
+  "height": 3,
+  "offset": 2,
+  "font": 3,
+  "text": 2
+ },
+ "os/hires/pages/v-design-genre.js": {
+  "height": 4,
+  "text": 15
+ },
+ "os/hires/pages/v-design.js": {
+  "height": 48,
+  "offset": 10,
+  "colour": 5,
+  "font": 2,
+  "text": 83
+ },
+ "os/hires/pages/v-desk.js": {
+  "height": 5,
+  "colour": 5
+ },
+ "os/hires/pages/v-dj.js": {
+  "height": 14,
+  "text": 15
+ },
+ "os/hires/pages/v-driver.js": {
+  "height": 3,
+  "offset": 1,
+  "colour": 3
+ },
+ "os/hires/pages/v-faceplate.js": {
+  "colour": 1
+ },
+ "os/hires/pages/v-files.js": {
+  "height": 5,
+  "offset": 2
+ },
+ "os/hires/pages/v-fm.js": {
+  "height": 8,
+  "colour": 4,
+  "text": 1
+ },
+ "os/hires/pages/v-help.js": {
+  "height": 4,
+  "colour": 1,
+  "font": 5,
+  "text": 3
+ },
+ "os/hires/pages/v-icon-editor.js": {
+  "colour": 16,
+  "font": 1,
+  "text": 4
+ },
+ "os/hires/pages/v-looper.js": {
+  "height": 10,
+  "colour": 1
+ },
+ "os/hires/pages/v-memory.js": {
+  "text": 1
+ },
+ "os/hires/pages/v-mix.js": {
+  "height": 13,
+  "offset": 7,
+  "colour": 4,
+  "font": 1
+ },
+ "os/hires/pages/v-mod.js": {
+  "height": 5,
+  "offset": 1
+ },
+ "os/hires/pages/v-motion.js": {
+  "height": 27,
+  "font": 2,
+  "text": 2
+ },
+ "os/hires/pages/v-notes.js": {
+  "height": 12,
+  "offset": 3,
+  "text": 2
+ },
+ "os/hires/pages/v-paint-brush.js": {
+  "height": 3
+ },
+ "os/hires/pages/v-paint-palette.js": {
+  "height": 7
+ },
+ "os/hires/pages/v-paint.js": {
+  "height": 12,
+  "text": 1
+ },
+ "os/hires/pages/v-perform.js": {
+  "height": 16,
+  "colour": 3,
+  "font": 1
+ },
+ "os/hires/pages/v-place.js": {
+  "offset": 1,
+  "colour": 2
+ },
+ "os/hires/pages/v-room-surfaces.js": {
+  "height": 1,
+  "text": 15
+ },
+ "os/hires/pages/v-sample.js": {
+  "offset": 2
+ },
+ "os/hires/pages/v-sound.js": {
+  "height": 13,
+  "offset": 1,
+  "colour": 7,
+  "font": 2,
+  "text": 1
+ },
+ "os/hires/pages/v-studios.js": {
+  "height": 17,
+  "colour": 2,
+  "text": 24
+ },
+ "os/hires/pages/v-table.js": {
+  "height": 10,
+  "offset": 11,
+  "colour": 1
+ },
+ "os/hires/pages/v-vid.js": {
+  "height": 28,
+  "text": 2
+ },
+ "os/hires/pages/v-voice.js": {
+  "height": 3
+ },
+ "os/hires/pages/v-zones.js": {
+  "offset": 1,
+  "colour": 5
+ },
+ "os/hires/words.js": {
+  "colour": 1,
+  "text": 1
+ },
+ "os/shell/drop.js": {
+  "text": 2
+ },
+ "os/shell/main.js": {
+  "height": 10,
+  "colour": 3,
+  "text": 16
+ }
+}
