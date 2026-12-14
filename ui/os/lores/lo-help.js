@@ -112,7 +112,7 @@ LO.tutorial = (x,y,w,h) => {
     if (setup) U.lo.scr['lo.s']={y:0,v:0};
     else if (s?.page) LO.go(s.page);
     if (s?.hits) U.lo.page=0;
-    if (s?.cmd==='patch.value' && args.key==='cut') U.lo.scr['lo.vc']={y:100,v:0};
+    if (s?.cmd==='patch.value' && args.key==='cut') U.lo.scr['lo.vc']={y:0,v:0}; // (THE FILTER's cube leads VOICE: CUT across it)
     if (s?.page==='files') U.lo.scr['lo.fl.s']={y:0,v:0};
     if (s?.page==='mix') U.lo.scr['lo.mx.ms']={y:0,v:0};
     if (s?.loopTrack!=null || s?.cmd==='section.unlink') U.lo.scr['lo.ar.sec']={y:0,v:0};

@@ -300,12 +300,18 @@ function algorithm(r, p) {
 }
 
 // ======================================================================= VOICE: glide, filter, DAC
+// THE FILTER is HI-RES's cube (docs/HIG.md 13, LO.cube): CUT across, RES up, ENV deep, in the track's colour, the
+// response read at each corner of the face the point is on (a tap goes there, a hold adds it to the path the filter
+// walks), REC and WANDER (filter.record, filter.wander: a path the filter walks); CUT, RES and ENV as bars under MORE
 /** @param {Rect} r @param {LoPage} p */
 function voice(r, p) {
-  const b = LO.header(r, p), drum = V.drum();
+  const b = LO.header(r, p), drum = V.drum(), fc = V.filterCube(V.patch()); // (HI-RES's, the envelope its path drawn; null: FILTER OFF)
+  const filt = fc ? [...LO.cube('lo.vc.k', fc, { h: 96 }), pRow('filter'), ...(D.filterShape(V.patch().filter) ? [pRow('fshape', D.filterShape(V.patch().filter))] : []), pRow('drive'), pRow('keytrack', 'KEY TRACKING'),
+    /** @type {any} */ ({ fold: 'lo.vc.f', head: 'CUT, RES AND ENV' }), pRow('cut', 'CUTOFF'), pRow('res', 'RESONANCE'), pRow('fenv', 'ENVELOPE')]
+    : [{ h: 30, row: [/** @type {any} */ ({ art: D.filterArt(V.patch().filter, V.patch().cut, V.patch().res, V.patch().fshape) })] }, pRow('filter'), pRow('cut', 'CUTOFF'), pRow('res', 'RESONANCE'), ...(D.filterShape(V.patch().filter) ? [pRow('fshape', D.filterShape(V.patch().filter))] : []), pRow('fenv', 'ENVELOPE'), pRow('drive'), pRow('keytrack', 'KEY TRACKING')];
   LO.form('lo.vc', b, [
+    { head: 'THE FILTER' }, ...filt, // (first: its cube is the view's face)
     { head: 'GLIDE AND ACCENT' }, pRow('glide'), pRow('glideMode', 'GLIDE WHEN'), pRow('accent'),
-    { head: 'THE FILTER' }, { h: 30, row: [/** @type {any} */ ({ art: D.filterArt(V.patch().filter, V.patch().cut, V.patch().res, V.patch().fshape) })] }, pRow('filter'), pRow('cut', 'CUTOFF'), pRow('res', 'RESONANCE'), ...(D.filterShape(V.patch().filter) ? [pRow('fshape', D.filterShape(V.patch().filter))] : []), pRow('fenv', 'ENVELOPE'), pRow('drive'), pRow('keytrack', 'KEY TRACKING'),
     { head: 'THE VOICE' }, pRow('level'), pRow('width'), pRow('panMode', 'SPREAD'), drum ? pRow('choke') : pRow('age'), pRow('slop', 'VOICE CARDS'),
     ...(drum ? [] : [pRow('board', 'SOUNDBOARD'), pRow('sympathy', 'OPEN STRINGS'), pRow('hammerNoise', 'HAMMER NOISE')]),
     // set once a song: the converter, the paraphonic voice, the tuning, behind one MORE (HIG: a fold)
@@ -322,7 +328,7 @@ LO.add({ key: 'sound', name: 'SOUND', icon: 'pSound', tab: 'more', hi: 'sound', 
     { key: 'algo', name: 'ALGO', covers: ['sound.algo'] },
     { key: 'fm', name: 'FM', linked: true, parent: 'op', covers: ['fm.*', 'op.kind', 'aud.loop', 'aud.kind'] }, // (spec 70: an FM6 or FM4 operator's voice)
     { key: 'fmbank', name: 'BANK', linked: true, parent: 'fm', covers: ['fm.slot', 'fm.slotHear', 'fm.slotSend', 'fm.slotMove', 'fm.slotName', 'fm.slotStore', 'fm.bankSave', 'fm.import'] }, // (70.3: the bank page)
-    { key: 'voice', name: 'VOICE', covers: ['patch.value', 'machine.dac', 'machine.led', 'track.dac', 'track.tuning', 'track.para', 'track.paraTrig'] },
+    { key: 'voice', name: 'VOICE', covers: ['patch.value', 'machine.dac', 'machine.led', 'track.dac', 'track.tuning', 'track.para', 'track.paraTrig', 'filter.record', 'filter.wander'] },
     ...(LO.VOICE_VIEWS || [])], // (a VOICE operator's choir director: lo-voice.js)
   draw(r, p) { const v = LO.viewOf('sound'); if (v === 'op') operator(r, p); else if (v === 'algo') algorithm(r, p); else if (v === 'fm') fmView(r, p); else if (v === 'fmbank') fmBankView(r, p); else if (v === 'voice') voice(r, p); else if (LO.voiceView && LO.voiceView(r, p, v)) { /* the choir director's */ } else main(r, p); } });
 })();

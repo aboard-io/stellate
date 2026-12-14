@@ -83,6 +83,9 @@ const resized = (/** @type {{ v: number[], loop: number, rel: number, mode: numb
   return Object.assign({}, m, { v, loop: m.loop < n ? m.loop : -1, rel: m.rel < n ? m.rel : -1 });
 };
 C.need('chip.on', hasChip, 'a chip on the sound');
+/** the three cube registers from places, looping from the first @param {CommandCtx} c @param {number[][]} pl */
+const putTicks = (c, pl) => { U.chip.mac = 5; return CUBE.map((q, a) => O.set(CP(c, MACS[q]), mac(pl.map(p => clamp(Math.round(p[a]), 0, 127)), 0, -1, 0))); };
+let wanders = 0;
 C.defs('chip', [
   { id: 'chip.add', args: {}, label: 'ADD A CHIP', short: 'ADD', icon: 'plus', when: c => !hasChip(c), tip: 'Give this sound a chip: macros and chip voices', gen: () => ({}),
     run: c => { Host.say('A chip for ' + (patchOf(c).name || 'the sound')); return [O.set(CP(c), newChip())]; } },
@@ -163,6 +166,25 @@ C.defs('chip', [
     gen: (c, r) => cubeLen(c) > 1 ? { i: rnd(r, cubeLen(c)) } : null,
     run: (c, a) => { const n = cubeLen(c), i = a.i | 0, fix = (/** @type {number} */ p) => p < 0 || p === i ? -1 : p > i ? p - 1 : p;
       return CUBE.map(q => { const m = macOf(c, q), v = held(m.v, n); v.splice(i, 1); return O.set(CP(c, MACS[q]), mac(v, fix(m.loop), fix(m.rel), 0)); }); } },
+  // the cube registers as a path made by hand (docs/HIG.md 13), on the cube's strip in HI-RES and LO-RES: REC, a gesture of
+  // the point played back at the chip's tick (each tick where the hand was then), up to 64 ticks; WANDER, sixteen ticks
+  // walked from the newest, round and back to where they began. Each the three registers at once, looping, one undo step
+  { id: 'chip.record', args: { places: 'list' }, label: 'THE CUBE\'S PATH FROM A GESTURE', short: 'REC', icon: 'rec', when: (c, a) => hasChip(c) && Array.isArray(a.places) && a.places.length >= 2, needs,
+    whyNot: c => hasChip(c) ? 'Drag the point: where it went is the path' : 'Add a chip first',
+    tip: 'Where the point went, a tick at a time at the chip\'s tick: CUBE, CUBE Y and CUBE Z, looping',
+    gen: (c, r) => hasChip(c) ? { places: [{ x: rnd(r, 128), y: 0, z: 0, t: 0 }, { x: rnd(r, 128), y: rnd(r, 128), z: 64, t: 300 }] } : null,
+    run: (c, a) => { const g = /** @type {any[]} */ (a.places).map(q => ({ at: [+q.x || 0, +q.y || 0, +q.z || 0], t: +(q.t == null ? q.time : q.t) || 0 })), ms = Math.max(1, +tickMs(chipOf(c)) || 20);
+      const n = clamp(Math.floor(g[g.length - 1].t / ms) + 1, 2, MAXLEN), pl = [];
+      for (let k = 0, j = 0; k < n; ++k) { const t = k * ms; while (j < g.length - 2 && g[j + 1].t < t) ++j; const p = g[j], q = g[j + 1], f = q.t > p.t ? clamp((t - p.t) / (q.t - p.t), 0, 1) : 1; pl.push(p.at.map((v, i) => v + (q.at[i] - v) * f)); }
+      return putTicks(c, pl); } },
+  { id: 'chip.wander', args: { seed: 'int?' }, label: 'WANDER THE CUBE', short: 'WANDER', icon: 'random', when: c => hasChip(c), needs, whyNot: () => 'Add a chip first',
+    tip: 'Sixteen ticks walked from the newest place and back, CUBE, CUBE Y and CUBE Z, looping. Again: another walk',
+    gen: (c, r) => hasChip(c) ? { seed: rnd(r, 9999) } : null,
+    run: (c, a) => { let s = (a.seed != null ? a.seed | 0 : ++wanders * 7919) % 2147483646 + 1; const r = () => { s = (s * 16807) % 2147483647; return (s & 0xffff) / 65536; };
+      const m = CUBE.map(q => macOf(c, q).v), n0 = cubeLen(c), from = m.map(v => v.length ? +v[Math.min(n0, v.length) - 1] || 0 : 64);
+      const pl = [from.slice()]; for (let k = 1; k < 12; ++k) pl.push(pl[k - 1].map(v => clamp(v + (r() - 0.5) * 40, 0, 127)));
+      for (let k = 1; k <= 4; ++k) pl.push(pl[11].map((v, i) => v + (from[i] - v) * k / 5)); // (and back toward where it began, so the loop closes)
+      return putTicks(c, pl); } },
   { id: 'chip.wram', args: { i: 'int', value: 'num' }, label: 'A WAVE RAM STEP', noIcon: 'a bar', when: (c, a) => hasChip(c) && a.i >= 0 && a.i < 32, needs,
     tip: 'Draw the wave: 32 steps, 0 to 15', gen: (c, r) => hasChip(c) ? { i: rnd(r, 32), value: rnd(r, 16) } : null,
     run: (c, a) => { const w = waveSel(c), wr = wramOf(c).map((/** @type {number[]} */ x) => x.slice()), v = clamp(Math.round(a.value), 0, 15); while (wr[w].length < 32) wr[w].push(8); if (wr[w][a.i] === v && chipOf(c).wram) return []; wr[w][a.i] = v; return [O.set(CP(c, 'wram'), wr)]; } },

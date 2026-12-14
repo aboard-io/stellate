@@ -41,10 +41,12 @@
     {
       "name": "CUBE",
       "where": "the last macro tab",
-      "text": "CUBE, CUBE Y and CUBE Z are one path through the sound's cube, a tick a place: where its cube oscillators stand, tick by tick. Click in the cube to add a tick after the one chosen, drag a place, Delete drops it; LOOP and REL go on all three. MORE shows the three as bars.",
+      "text": "CUBE, CUBE Y and CUBE Z are one path through the sound's cube, a tick a place: where its cube oscillators stand, tick by tick. Click in the cube to add a tick after the one chosen, drag a place, Delete drops it; LOOP and REL go on all three. The newest tick is the point: REC takes a drag of it as ticks, WANDER walks sixteen. MORE shows the three as bars.",
       "cmds": [
         "chip.place",
-        "chip.unplace"
+        "chip.unplace",
+        "chip.record",
+        "chip.wander"
       ]
     },
     {

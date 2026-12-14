@@ -16,6 +16,7 @@ LO.PATHS = LO.PATHS || {};
 LO.PATHS['chip.op'] = [['chip.remove', {}]]; // (its buttons are VOICES' with no chip: one there, away first)
 ['chip.remove', 'chip.value', 'chip.voice', 'chip.tick', 'chip.set', 'chip.wram', 'chip.wave', 'chip.ratio', 'chip.mode', 'chip.bus'].forEach(id => { LO.PATHS[id] = LO.PATHS[id] || [['chip.add', {}]]; });
 ['chip.bar', 'chip.point', 'chip.clear'].forEach(id => { LO.PATHS[id] = LO.PATHS[id] || [['chip.add', {}], ['chip.tick', { mac: 0, d: 1 }]]; });
+['chip.place', 'chip.record', 'chip.wander', 'cube.rec'].forEach(id => { LO.PATHS[id] = LO.PATHS[id] || [['chip.add', {}], ['chip.mac', { mac: 5 }], ['chip.tick', { mac: 5, d: 1 }]]; }); // (the CUBE tab, a tick on it)
 LO.opts['chip.voice'] = () => VOICES.slice();
 LO.SHEETS.chipStarts = () => ({ title: 'START THE CHIP FROM', items: STARTS.map((/** @type {any} */ q) => ({ label: q.name, cmd: 'chip.start', args: { name: q.name } })) });
 
@@ -33,7 +34,10 @@ function macros(r, p) {
   // (V.chip.tickDesc), the tick playing its point; each register's bars under it, the cube's places set a register at a time)
   const k = Math.min(5, clamp(U.chip.mac | 0, 0, MNAME.length - 1)), cube = k === 5, m = macOf(c, k), n = cube ? P.cubeLen(c) : m.v.length, tick = liveTick(c);
   rows.push({ row: MNAME.slice(0, 6).map((/** @type {string} */ nm, /** @type {number} */ q) => B('chip.mac', { mac: q }, nm, null, { on: k === q, col: 'select' })).concat([B('sound.audition', {}, '', 'speaker', { w: 30, hold: (/** @type {boolean} */ on) => C.exec('sound.audition', { on }), on: !!U.drv.held, col: 'amber', ink: 'ink' })]) });
-  if (cube) { if (n) rows.push(...LO.cube('lo.chip.k', V.chip.tickDesc(c, ch, tick), { h: 96 }));
+  // (the cube's point is the newest tick: a place tapped moves it there, a place held adds a tick there; REC records a
+  // gesture of it as the ticks, WANDER walks them)
+  if (cube) { if (n) rows.push(...LO.cube('lo.chip.k', V.chip.tickDesc(c, ch, tick), { h: Math.min(96, b.h - LO.ROW - 2 * LO.GAP), // (on the first screen under the tabs: its REC and WANDER a finger's size)
+      mark: at => C.exec('chip.place', { i: P.cubeLen(C.ctx()), x: Math.round(at[0]), y: Math.round(at[1]), z: Math.round(at[2]), add: true }) }));
     [5, 6, 7].forEach(q => { rows.push({ text: MNAME[q], col: 'g5' }); rows.push({ h: 40, draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => V.chip.bars(ch, q, x, y, w, h, { id: 'lo.chip.bars' + q, tick, small: true }) }); }); }
   else rows.push({ h: 96, draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => V.chip.bars(ch, k, x, y, w, h, { id: 'lo.chip.bars', tick, small: w < 200 }) });
   rows.push({ row: [B('chip.tick', { mac: k, d: 1 }, 'TICK', 'plus'), B('chip.tick', { mac: k, d: -1 }, '', 'del', { w: 30 }), B('chip.clear', { mac: k }, '', 'init', { w: 30 })] });
@@ -67,7 +71,7 @@ function voices(r, p) {
 }
 
 LO.add({ key: 'chip', name: 'CHIP', icon: 'driver', tab: 'more', hi: 'chip', tip: 'Chip voices and macros, a tick at a time',
-  views: [{ key: 'macros', name: 'MACROS', covers: ['chip.add', 'chip.start', 'chip.mac', 'chip.bar', 'chip.tick', 'chip.point', 'chip.mode', 'chip.clear', 'sound.audition', 'lo.sheet'] },
+  views: [{ key: 'macros', name: 'MACROS', covers: ['chip.add', 'chip.start', 'chip.mac', 'chip.bar', 'chip.tick', 'chip.point', 'chip.mode', 'chip.clear', 'sound.audition', 'lo.sheet', 'chip.place', 'chip.record', 'chip.wander', 'cube.rec'] },
     { key: 'voices', name: 'VOICES', covers: ['chip.op', 'chip.voice', 'chip.value', 'chip.ratio', 'chip.wave', 'chip.wram', 'chip.remove', 'chip.bus'] }],
   draw(r, p) { if (LO.viewOf('chip') === 'voices') voices(r, p); else macros(r, p); } });
 LO.FEATURES.chip = { 'the tick playing': 'chip' };

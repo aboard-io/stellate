@@ -96,7 +96,7 @@ function draw(r) {
   const live = useOk && plays ? livePos(op, d) : [T.frame % d[0], 0, 0];
   // ---- the strip of frames (not in CUBE, whose FRAMES shows each)
   const sh = T.view === 2 ? -8 : strip(set, d, op, plays, live, c.x + 6, c.y, c.w - 12, 52);
-  // ---- the left: the view and its tools (DRAW's brushes); the right: the operator's position and the automorph
+  // ---- the left: the view and its tools (DRAW's brushes); the right: the operator's position and the song's PATHS
   const rw = 252, lx = c.x + 6, lw = c.w - 12 - rw - 10, ty = c.y + sh + 8, tools = T.view === 0, vy = ty + (tools ? K.ROW + 2 : 0), vh = c.y + c.h - 6 - vy;
   if (T.view === 0) {
     const tb = K.flow(lx, ty, 4);
@@ -109,14 +109,11 @@ function draw(r) {
   } else if (T.view === 1) waterfall(set, d, op, plays, live, lx, vy, lw, vh);
   else if (T.view === 3) grid(set, d, op, plays, live, lx, vy, lw, vh);
   else allViews(set, d, op, plays, lx, ty, lw, c.y + c.h - 6 - ty); // (the cube, every way at once)
-  if (T.view === 2) { // (the cube is the point: its bars are the other views'; beside it, the song's paths to lay on it)
-    const pah = plays ? Math.round((c.y + c.h - 6 - ty) * 0.55) : c.y + c.h - 6 - ty;
-    K.paths('tb.paths', lx + lw + 10, ty, rw, pah, { sound: true });
-    if (plays) automorph(set, d, op, plays, lx + lw + 10, ty + pah + 8, rw, c.y + c.h - 6 - (ty + pah + 8));
-    K.owner(null); return;
-  }
+  // (beside it the song's PATHS, the one set of path tools: an automorph is a path like the others, kept into them by the
+  // strip's KEEP; docs/HIG.md 13)
+  if (T.view === 2) { K.paths('tb.paths', lx + lw + 10, ty, rw, c.y + c.h - 6 - ty, { sound: true, col: 'opTABLE' }); K.owner(null); return; } // (the cube is the point: its bars are the other views')
   const ph = position(set, d, op, plays, live, lx + lw + 10, ty, rw);
-  if (plays) automorph(set, d, op, plays, lx + lw + 10, ty + ph + 8, rw, c.y + c.h - 6 - (ty + ph + 8)); // (nothing to aim until the operator plays this set)
+  if (plays) K.paths('tb.paths', lx + lw + 10, ty + ph + 8, rw, c.y + c.h - 6 - (ty + ph + 8), { sound: true, col: 'opTABLE' }); // (nothing to lay until the operator plays this set)
   K.owner(null);
 }
 
@@ -128,13 +125,13 @@ const genItems = () => /** @type {MenuItem[]} */ ([{ sep: true, label: 'MADE BY 
 // ======================================================================= CUBE: the set every way at once (K.cube)
 // WIRE and FRAMES above, SLICES and RIBBON under them: one point (the operator's, when it plays the set), one set of
 // paths: the sound's (the one the operator's PATH names is edited in place) and AUTOMORPH's legs as a path (edited
-// when no PATH is: a click adds a leg, a drag moves one's end, a double-click takes it off)
+// when no PATH is: a click adds a leg, a drag moves one's end, a double-click takes it off; KEEP on the strip puts it in
+// the song's PATHS, where every other path is)
 /** @param {Operator} op @param {number[]} d @returns {CubePath | null} */
 function autoPath(op, d) {
   const to = (/** @type {number[]} */ q) => q.map((v, a) => d[a] > 1 ? Math.round(v / (d[a] - 1) * 127) : 0);
-  const p = isAuto(op.morph) ? pathOf(op, d) : null;
-  if (!p) { if (!T.aim) return null; const v = to(basePos(op, d)); return { places: [{ x: v[0], y: v[1], z: v[2], time: 0 }], loop: -1, col: 'amber' }; } // (aiming, no legs yet: it starts where the operator is)
-  return { places: p.pts.map((q, i) => { const v = to(q); return { x: v[0], y: v[1], z: v[2], time: i ? p.ms[i - 1] : 0 }; }), loop: (op.morph.loop | 0) === 1 ? 0 : -1, col: 'amber' };
+  const p = isAuto(op.morph) ? pathOf(op, d) : null; if (!p) return null;
+  return { places: p.pts.map((q, i) => { const v = to(q); return { x: v[0], y: v[1], z: v[2], time: i ? p.ms[i - 1] : 0 }; }), loop: (op.morph.loop | 0) === 1 ? 0 : -1, name: 'AUTOMORPH' };
 }
 /** AUTOMORPH's legs, edited as a path: each change its morph command @returns {CubePathEdit} */
 const morphEdit = () => { const mo = (/** @type {string | undefined} */ m) => m ? { merge: m } : {}, q = (/** @type {number} */ v) => clamp(Math.round(v), 0, 127);
@@ -157,7 +154,8 @@ function cubeDesc(set, d, op, plays) {
   const read = V.cubeOfSet.read(set.name, d, plays ? op : undefined);
   return view => ({ dims: d, wrap, axes, origin: plays ? [op.originX | 0, op.originY | 0, op.originZ | 0] : null, read, paths: cps, edit, pathEdit: pe, col: 'opTABLE', view,
     point: plays ? ['pos', 'posY', 'posZ'].map(key => C.bind('op.value', { k, key })) : null, live: cl ? [cl[0], cl[1], cl[2] || 0] : null, lay: plays ? { k } : null,
-    wander: plays ? { cmd: 'cube.wander', args: { k } } : null, record: plays ? { cmd: 'paths.record', args: { k } } : null, audition: plays ? { cmd: 'sound.audition' } : null });
+    wander: plays ? { cmd: 'cube.wander', args: { k } } : null, record: plays ? { cmd: 'paths.record', args: { k } } : null, audition: plays ? { cmd: 'sound.audition' } : null,
+    keep: am ? { cmd: 'paths.fromMorph', args: { k }, tip: 'Keep the automorph in the song\'s PATHS: the operator walks it there' } : null });
 }
 // one strip over all four (K.cubeBar: what is at the point or under the pointer, WANDER, RETRACE, REC), then WIRE and
 // FRAMES above, SLICES and RIBBON under them: each a view of its own, no strip of its own (docs/HIG.md 13, "Sizes")
@@ -422,40 +420,6 @@ function position(set, d, op, plays, live, x, y, w) {
   return h;
 }
 
-// ======================================================================= the automorph: aim, and what's left in one menu
-/** @param {TableSetView} set @param {number[]} d @param {Operator} op @param {boolean} plays @param {number} x @param {number} y @param {number} w @param {number} h */
-function automorph(set, d, op, plays, x, y, w, h) {
-  const cubic = isCube(d), nums = cubic && K.isMore('table.legs'); // (a cube's points are aimed in the cube; their numbers, to set by hand, under MORE)
-  const r = K.panel(x, y, w, h, 'AUTOMORPH', { own: 'opTABLE', icon: 'bullseye', right: cubic ? 64 : 0 });
-  if (cubic) K.more('table.legs', x + w - 58, y + 2, 54, { label: 'NUMBERS', less: 'WORDS', tip: 'Each point\'s X, Y and Z, to set by hand' });
-  const m = op.morph || D.newMorph();
-  K.button('tb.aim', r.x, r.y, r.w, 24, { cmd: 'table.aim', iconSize: 16, label: T.aim ? (T.view === 3 ? 'AIMING: CLICK THE GRID' : isCube(d) && T.view === 2 ? 'AIMING: CLICK IN THE CUBE' : 'AIMING: CLICK FRAMES') : 'AIM', col: 'amber', ink: 'ink' });
-  const mc = K.cols(r.x, r.w, [70, '1fr'], 6);
-  K.button('tb.mon', mc[0][0], r.y + 30, mc[0][1], K.H, { cmd: 'morph.on', label: isAuto(m) ? 'ON' : m.on ? 'ENV' : 'OFF' }); // (ENV: MORPH is the envelope, on SOUND)
-  K.pick('tb.mloop', mc[1][0], r.y + 30, mc[1][1], K.H, { cmd: 'morph.loop', args: {}, opts: LOOPS, get: () => Math.min(2, m.loop || 0), set: v => C.exec('morph.loop', { value: v }), def: 0, tip: C.tipOf('morph.loop') });
-  // the legs, as words
-  const ly = r.y + 30 + K.ROW + 2, rowH = 20, rows = Math.floor((r.h - 54 - 24) / rowH);
-  if (nums) { // on a cube it starts from a point (a frame is a corner of it): X, Y and Z, set by hand like the legs
-    const p = fromXYZ(m, d), pt = m.from && typeof m.from === 'object';
-    K.label('tb.mfrom', r.x, ly + 9, 34, 'FROM', 'ink', 'small');
-    ['x', 'y', 'z'].forEach((key, axis) => K.field('tb.mf' + key, r.x + 36 + axis * 38, ly, 37, 18, { cmd: 'morph.from', get: () => p[axis], set: v => C.exec('morph.from', { axis, value: v }), min: 0, max: 127, step: 1, def: 0, bare: true, col: ['mR', 'mG', 'mB'][axis], tip: C.tipOf('morph.from', { axis }) }));
-    K.elide('tb.mfromk', r.x + 154, ly + 9, r.w - 154, pt ? 'A POINT' : 'FRAME ' + ((/** @type {number} */ (m.from) | 0) + 1), 'g3', 'small');
-  } else if (cubic) { const p = fromXYZ(m, d); K.elide('tb.mfrom', r.x, ly + 9, r.w, 'FROM X' + Math.round(p[0]) + ' Y' + Math.round(p[1]) + ' Z' + Math.round(p[2]), 'ink', 'small'); }
-  else K.elide('tb.mfrom', r.x, ly + 9, r.w, 'FROM FRAME ' + ((/** @type {number} */ (m.from) | 0) + 1), 'ink', 'small');
-  m.stages.slice(0, rows - 1).forEach((st, k) => {
-    const yy = ly + (k + 1) * rowH, p = stagePoint(st, d), name = st.x != null ? 'X' + p[0].toFixed(1) + ' Y' + p[1].toFixed(1) + ' Z' + p[2].toFixed(1) : 'FRAME ' + (((st.to || 0) | 0) + 1);
-    const tx0 = st.x != null && cubic ? 125 : 100;
-    if (st.x != null && nums) { // a point in the cube: X, Y and Z to set by hand
-      K.label('tb.sn' + k, r.x, yy + 9, 12, String(k + 1), 'ink', 'small');
-      /** @type {('x' | 'y' | 'z')[]} */ (['x', 'y', 'z']).forEach((key, axis) => K.field('tb.sp' + k + key, r.x + 10 + axis * 38, yy, 37, 18, { cmd: 'morph.point', get: () => st[key] || 0, set: v => C.exec('morph.point', { k, axis, value: v }), min: 0, max: 127, step: 1, def: 0, bare: true, col: ['mR', 'mG', 'mB'][axis], tip: C.tipOf('morph.point', { k, axis }) }));
-    } else K.elide('tb.sn' + k, r.x, yy + 9, tx0 - 4, (k + 1) + ' TO ' + name, 'ink', 'small'); // (a point's X Y Z take a little more room than a frame's name)
-    if (st.sync) K.pick('tb.sst' + k, r.x + tx0, yy, r.w - tx0 - 46, 18, { cmd: 'morph.time', args: { k }, opts: D.SYNCS, get: () => st.sync, set: v => C.exec('morph.time', { k, sync: Math.max(1, v) }), tip: 'Leg time, in beats' });
-    else K.field('tb.stm' + k, r.x + tx0, yy, r.w - tx0 - 46, 18, { cmd: 'morph.time', args: { k }, get: () => st.time, set: v => C.exec('morph.time', { k, time: v }), min: 10, max: 20000, step: 10, def: 400, fmt: K.ms, tip: 'Leg time' });
-    K.button('tb.ssy' + k, r.x + r.w - 42, yy, 20, 18, { cmd: 'morph.sync', args: { k }, label: '' });
-    K.button('tb.sdel' + k, r.x + r.w - 20, yy, 20, 18, { cmd: 'morph.delLeg', args: { k }, label: '' });
-  });
-  K.button('tb.mclr', r.x, r.y + r.h - 18, r.w, 18, { cmd: 'morph.clear', label: 'CLEAR THE PATH' });
-}
 /** @param {ArrayLike<number>} f */
 function harmonicLevels(f) {
     const n=16, mags = /** @type {number[]} */ ([]);

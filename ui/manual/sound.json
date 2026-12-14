@@ -318,6 +318,17 @@
       ]
     },
     {
+      "name": "THE FILTER'S PATHS",
+      "where": "the filter's cube; EXPAND for the whole page",
+      "text": "The filter envelope is a path along CUT: rest, its height, its sustain, rest. Drag the height to set ENV, the sustain to set S, the ends to set CUT; the RIBBON drags A, D and R. REC, RETRACE and WANDER on the strip make a path the filter walks round: PATH to CUTOFF, RESONANCE and ENV on MOD. EXPAND shows it large beside the song's PATHS; drag one onto it.",
+      "cmds": [
+        "filter.record",
+        "filter.wander",
+        "filter.lay",
+        "filter.wide"
+      ]
+    },
+    {
       "name": "DAC",
       "where": "the last box of the bottom panel",
       "text": "The track's converter: PERIOD (the machine's own, a little warm and grainy), CLEAN (a spotless card) or 8-BIT. SONG uses the song's converter, which is chosen as CHIPS on MIX.",

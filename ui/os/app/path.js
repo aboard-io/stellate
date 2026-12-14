@@ -330,5 +330,80 @@ C.defs('paths', [
       const put = makeLaid(c, a.k | 0, { places: pl, loop: 0, rel: -1 }, a.name ? String(a.name) : 'TAKE', false); if (!put) return [];
       window.S88State.U.pathSel = put.i; Host.say(put.name + ': ' + pl.length + ' places, round and round on ' + OPN(a.k)); return put.out; } },
 ]);
-window.S88App.pathParts = { PLACE, SYNCS, pathsOf, placesOf, toCopy, fromCopy, copiesOf, CLOCK, DERIVE };
+// ======================================================================= THE FILTER's path (docs/HIG.md 13)
+// The filter has no operator to lay a path on. What it walks is a sound path that MOD routes to CUTOFF, RESONANCE and
+// ENV (PATH n X, Y and Z, sources the engine has: no engine change). A route only adds (amount 100: the path's 0..127
+// is 127 of CUTOFF or RESONANCE, 127 of ENV's 254), so the filter's own CUT, RES and ENV are set to where the gesture
+// is lowest on each axis, and the path, kept in the library, is the motion above that: laid again, it is the same
+// sound. ENV moved more than half its range is held to half (a route of 100 reaches no further).
+const FKEY = ['cut', 'res', 'fenv'], FDST = ['CUTOFF', 'RESONANCE', 'ENV'];
+const fspan = (/** @type {number} */ a) => { const r = C.range('patch.value', { key: FKEY[a] }); return { lo: +r.min, span: (+r.max - +r.min) || 1 }; };
+/** the sound path the filter walks: the one whose X is routed to CUTOFF, else -1 @param {CommandCtx} c */
+const filterPath = c => { const ml = A.modLo, mod = /** @type {Route[]} */ (patchOf(c).mod || []);
+  for (let n = 0; n < pathsOf(c).length; ++n) if (mod.some(m => ml.assigned(m) && m.src === M.PATH_SRC(n, 0) && ml.dstId(m) === 'CUTOFF')) return n; return -1; };
+A.filterPath = () => filterPath(C.ctx());
+/** places on the filter's cube (0..127 an axis) as the filter's settings and its path: where each axis is lowest, the rest above it in the destination's units @param {PathPlace[]} pl */
+const filterOf = pl => { const lo = [0, 1, 2].map(a => Math.min(...pl.map(q => [q.x, q.y, q.z][a]))), sp = [0, 1, 2].map(fspan);
+  const base = lo.map((v, a) => Math.round(sp[a].lo + v / 127 * sp[a].span)), up = (/** @type {number} */ v, /** @type {number} */ a) => clamp(Math.round((v - lo[a]) / 127 * sp[a].span), 0, 127);
+  return { base, places: pl.map(q => M.place(Object.assign({}, q, { x: up(q.x, 0), y: up(q.y, 1), z: up(q.z, 2) }))) }; };
+/** a library path laid on the filter: in the slot the filter walks, else a new one; its three routes at 100; CUT, RES and ENV set to BASE
+ * @param {CommandCtx} c @param {LibPath} lp @param {number[] | null} base @returns {Op[] | null} */
+const layFilter = (c, lp, base) => {
+  const ml = A.modLo, all = pathsOf(c).slice(), was = filterPath(c), had = all.findIndex(q => q && q.lib === lp.name), n = was >= 0 ? was : had >= 0 ? had : all.length; if (n >= M.NUM_PATHS) return null;
+  all[n] = toCopy(lp, bpmOf(c.s)); const out = [O.set(PPATH(c), all)];
+  const mod = /** @type {Route[]} */ ((patchOf(c).mod || []).slice()), P = PP(c).concat('mod');
+  for (let a = 0; a < 3; ++a) { const src = M.PATH_SRC(n, a), have = mod.findIndex(m => ml.assigned(m) && m.src === src && ml.dstId(m) === FDST[a]), free = mod.findIndex(m => !ml.assigned(m));
+    const k = have >= 0 ? have : free >= 0 ? free : mod.length; if (k >= ml.NR()) return null;
+    mod[k] = { via: 0, src, dst: FDST[a], amt: 100 }; }
+  out.push(O.set(P, mod));
+  if (base) FKEY.forEach((key, a) => out.push(O.set(PP(c).concat(key), base[a])));
+  return out; };
+/** a new library path from places on the filter's cube, laid on the filter @param {CommandCtx} c @param {PathPlace[]} pl @param {string} name @param {number} loop */
+const makeFilter = (c, pl, name, loop) => { const all = libOf(c.s); if (all.length >= M.LIB_PATHS) return null;
+  const f = filterOf(pl), np = M.libPath({ name: freeName(c.s, name), col: all.length % 8, places: f.places, loop, rel: -1 }), lay = layFilter(c, np, f.base); if (!lay) return null;
+  window.S88State.U.pathSel = all.length; return { name: np.name, out: [O.set(['paths'], all.concat([np]))].concat(lay) }; };
+const filterOk = (/** @type {CommandCtx} */ c) => !!c.tr && c.tr.mode !== 4 && ((patchOf(c).filter == null ? 1 : patchOf(c).filter) !== 0);
+const filterFull = (/** @type {CommandCtx} */ c) => libOf(c.s).length >= M.LIB_PATHS || filterPath(c) < 0 && pathsOf(c).length >= M.NUM_PATHS;
+const FWHY = (/** @type {CommandCtx} */ c) => !filterOk(c) ? 'The filter is OFF: choose a FILTER first' : 'Four paths or a full library: remove one first';
+C.defs('path', [
+  { id: 'filter.record', args: { places: 'list', name: 'str?' }, label: 'RECORD THE FILTER', short: 'RETRACE', icon: 'rec', when: (c, a) => filterOk(c) && !filterFull(c) && Array.isArray(a.places) && a.places.length >= 2, whyNot: FWHY,
+    tip: 'A path of where the filter\'s point went, its times kept: the filter walks it, round and round',
+    gen: (c, r) => ({ places: [{ x: rnd(r, 128), y: rnd(r, 128), z: 64, t: 0 }, { x: rnd(r, 128), y: rnd(r, 128), z: rnd(r, 128), t: 300 + rnd(r, 900) }, { x: rnd(r, 128), y: rnd(r, 128), z: 64, t: 1400 }] }),
+    run: (c, a) => { const pl = takePlaces(Array.isArray(a.places) ? /** @type {any[]} */ (a.places) : []); if (pl.length < 2) return [];
+      const put = makeFilter(c, pl, a.name ? String(a.name) : 'FILTER', 0); if (!put) return [];
+      Host.say(put.name + ': the filter walks it, PATH to CUTOFF, RESONANCE and ENV on MOD'); return put.out; } },
+  { id: 'filter.wander', args: { seed: 'int?' }, label: 'WANDER THE FILTER', short: 'WANDER', icon: 'random', when: c => filterOk(c) && !filterFull(c), whyNot: FWHY,
+    tip: 'A looping path that wanders round the filter\'s point. Again for another',
+    gen: (c, r) => ({ seed: 1 + rnd(r, 9999) }),
+    run: (c, a) => { const p = patchOf(c), sp = [0, 1, 2].map(fspan), home = FKEY.map((key, q) => clamp(Math.round((+(/** @type {any} */ (p)[key] ?? 0) - sp[q].lo) / sp[q].span * 127), 0, 127));
+      let r = (a.seed == null ? Math.floor(Host.now()) : a.seed | 0) >>> 0 || 1; const rand = () => { r ^= r << 13; r >>>= 0; r ^= r >>> 17; r ^= r << 5; r >>>= 0; return r / 4294967296; };
+      const at = home.slice(), bounce = (/** @type {number} */ v) => clamp(Math.round(v < 0 ? -v : v > 127 ? 254 - v : v), 0, 127), places = [M.place({ x: home[0], y: home[1], z: home[2], time: 0, smooth: 1 })];
+      for (let i = 1; i < 8; ++i) { for (let q = 0; q < 3; ++q) at[q] = bounce(at[q] + (rand() - 0.5) * 40 + (home[q] - at[q]) * 0.25); places.push(M.place({ x: at[0], y: at[1], z: at[2], time: 1400 + Math.round(rand() * 1600), smooth: 1 })); }
+      places.push(M.place({ x: home[0], y: home[1], z: home[2], time: 2000, smooth: 1 }));
+      const put = makeFilter(c, places, 'WANDER', 0); if (!put) return [];
+      Host.say('The filter wanders: ' + put.name + ', eight places, round and round'); return put.out; } },
+  // AUTOMORPH (an older way an operator walked its set: legs between frames) is a path like any other: KEEP puts its legs
+  // in the song's PATHS, laid on the operator in its place, and turns the automorph off; one undo step
+  { id: 'paths.fromMorph', args: { k: 'int' }, label: 'KEEP THE AUTOMORPH', short: 'KEEP', icon: 'save', when: (c, a) => !!morphPath(c, a) && libOf(c.s).length < M.LIB_PATHS && !full(c, a),
+    whyNot: (c, a) => !morphPath(c, a) ? 'An operator on a cube with an AUTOMORPH of its own' : 'Four paths or a full library: remove one first', tip: 'Put the automorph\'s legs in the song\'s PATHS, the operator walking it there',
+    gen: (c, r) => ({ k: rnd(r, 4) }),
+    run: (c, a) => { const pl = /** @type {PathPlace[]} */ (morphPath(c, a)), op = /** @type {Operator} */ (cubeOp(c, a)), loop = (op.morph.loop | 0) === 1 ? 0 : -1;
+      const put = makeLaid(c, a.k | 0, { places: pl, loop, rel: -1 }, 'AUTOMORPH', false); if (!put) return [];
+      window.S88State.U.pathSel = put.i; Host.say(put.name + ': the automorph, kept; ' + OPN(a.k) + ' walks it'); return put.out.concat([O.set(opPath(c, a.k | 0).concat('morph', 'on'), 0)]); } },
+  { id: 'filter.lay', args: { i: 'int' }, label: 'LAY ON THE FILTER', short: 'LAY', icon: 'link', when: (c, a) => okLib(c, a) && filterOk(c) && !(filterPath(c) < 0 && pathsOf(c).length >= M.NUM_PATHS), needs: needLib, whyNot: FWHY,
+    tip: 'The filter walks the path: PATH n to CUTOFF, RESONANCE and ENV on MOD, rising from where they are set',
+    gen: (c, r) => libOf(c.s).length ? { i: rnd(r, libOf(c.s).length) } : null,
+    run: (c, a) => { const lp = /** @type {LibPath} */ (libAt(c.s, a.i)), out = layFilter(c, lp, null); if (!out) return []; Host.say('The filter walks ' + lp.name); return out; } },
+  { id: 'filter.wide', args: {}, label: () => A.filterWide() ? 'NARROW' : 'EXPAND', short: () => A.filterWide() ? 'NARROW' : 'EXPAND', icon: 'cube16', noIcon: 'a word', when: c => filterOk(c), on: () => A.filterWide(),
+    whyNot: () => 'The filter is OFF: choose a FILTER first', gen: () => ({}),
+    tip: () => A.filterWide() ? 'Back to the operators and the voice' : 'Show the filter\'s cube across the whole of SOUND, its envelope and paths large',
+    run: () => { const U = window.S88State.U, on = A.filterWide(); U.cubeWide = on ? -1 : 4; U.cubeWideT = U.track; if (U.page !== 'sound') Host.go('sound'); } },
+]);
+/** an operator's AUTOMORPH as places of a path (0..127 an axis, each leg's time), or null @param {CommandCtx} c @param {CommandArgs} a @returns {PathPlace[] | null} */
+const morphPath = (c, a) => { const op = cubeOp(c, a), TP = A.tableParts; if (!op || !TP || !TP.isAuto(op.morph)) return null;
+  const set = TP.sets().find(q => q.name === op.table); if (!set) return null; const d = TP.dimsOf(set), p = TP.pathOf(op, d); if (!p || p.pts.length < 2) return null;
+  return p.pts.map((q, i) => M.place({ x: d[0] > 1 ? Math.round(q[0] / (d[0] - 1) * 127) : 0, y: d[1] > 1 ? Math.round(q[1] / (d[1] - 1) * 127) : 0, z: d[2] > 1 ? Math.round(q[2] / (d[2] - 1) * 127) : 0, time: i ? Math.round(p.ms[i - 1]) : 0 })); };
+/** the filter's cube shown the whole width of SOUND, on this track (cube.wide's slot after the four operators) */
+A.filterWide = () => { const U = window.S88State.U; return U.cubeWide === 4 && U.cubeWideT === U.track; };
+window.S88App.pathParts = { PLACE, SYNCS, pathsOf, placesOf, toCopy, fromCopy, copiesOf, CLOCK, DERIVE, FKEY, fspan };
 })();

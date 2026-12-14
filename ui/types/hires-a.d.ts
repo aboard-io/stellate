@@ -145,6 +145,10 @@ interface S88ScreenApi {
   placeCube(): CubeDesc;
   /** (v-chords.js) the harmony cube of progression p: the 24 triads, the sequence a path, HOME a mark, the moves as arrows */
   harmonyCube(id: string, x: number, y: number, w: number, h: number, p: number): void;
+  /** the harmony cube of sequence p as K.cube takes it (LO-RES CHORDS draws it bare) */
+  harmonyDesc(id: string, p: number): CubeDesc;
+  /** SOUND's filter as a cube (CUT, RES, ENV; the envelope its path), null when FILTER is OFF or the face's cube is another */
+  filterCube(pt: Patch): CubeDesc | null;
   /** (v-chords.js) the harmony cube's description for K.cube in song s: the lattice, its axes, each place read as its chord */
   harmonyLook(s: { key?: number, scale?: string }, rel: (pt: number[]) => number[]): CubeDesc;
   /** (v-notes.js) the rhythm cube's panel for the selected track's row: the cube and the feel under it */

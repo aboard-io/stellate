@@ -136,10 +136,12 @@ function draw(r) {
   K.label('snd.algn', sx0, y + 7, aw, an, 'ink', 'ui');
   K.more('ops', mx, y, 54, { tip: 'Each operator\'s unison, sub, pitch mod, pan and velocity, and its envelope as numbers' }); // (docs/HIG.md 4: set once a sound)
   K.label('snd.algo.h', sx0 + sw0 - hw, y + 7, hw, hd, 'g5', 'small', 'right');
-  if (focus < 0) pageStrip(pt, sx0 + aw + 12, y + 1, mx - 8 - (sx0 + aw + 12), wide < 0 ? oc : null, filterCube(pt));
+  const fc = filterCube(pt), ffocus = wide < 0 && focus < 0 && !!fc && window.S88App.filterWide(); // (the filter's cube expanded the same way)
+  if (focus < 0 && !ffocus) pageStrip(pt, sx0 + aw + 12, y + 1, mx - 8 - (sx0 + aw + 12), wide < 0 ? oc : null, fc);
   y += 16;
   const voiceH = wide >= 0 ? 112 : 132, oh = c.y + c.h - voiceH - 8 - y; // (an operator expanded keeps the room: the filter's cube still WIRE at 112)
   if (focus >= 0) { cubeFocus(pt, focus, c.x + 6, y, c.w - 12, c.y + c.h - 4 - y); return; }
+  if (ffocus && fc) { filterFocus(fc, c.x + 6, y, c.w - 12, c.y + c.h - 4 - y); return; }
   if (wide >= 0) opCard(tr, pt, wide, c.x + 6, y, c.w - 12, oh, A, layers);
   else oc.forEach(([x, w], k) => opCard(tr, pt, k, x, y, w, oh, A, layers));
   voice(tr, pt, c.x + 6, c.y + c.h - voiceH, c.w - 12, voiceH, drum);
@@ -344,8 +346,28 @@ function cubeFocus(pt, k, x, y, w, h) {
   const A = window.S88App, np = (A.pathLib ? A.pathLib().length : 0) + paths.filter(p => p && !p.lib).length, ph = Math.min(r.y + r.h - yy - 4, np ? 18 + 12 + Math.ceil(np / Math.max(1, Math.floor((lw - 8) / 132))) * 24 + K.ROW : 40);
   if (ph >= 36) K.paths('op' + k + '.paths', lx, yy + 4, lw, ph, { sound: true, col });
 }
+// (docs/HIG.md 13, "One main cube a page") THE FILTER's cube expanded: over the operators and the voice, as an
+// oscillator's: down the left the filter's kind and shape, then the song's PATHS (drag one onto the cube: the filter walks
+// it); the cube large in any of its views with its own strip, the envelope edited on it. NARROW goes back
+/** @param {CubeDesc} fc @param {number} x @param {number} y @param {number} w @param {number} h */
+function filterFocus(fc, x, y, w, h) {
+  const col = G.TRACK[U.track % 8], r = K.panel(x, y, w, h, 'THE FILTER · ITS CUBE', { own: col, icon: 'cube16', right: 84 });
+  K.button('v.narrow', x + w - 80, y + 2, 76, 14, { cmd: 'filter.wide', label: 'NARROW', icon: null, font: 'small', flat: true, face: 'faceLo', inkOff: 'white' });
+  const lw = Math.min(250, Math.floor(r.w * 0.3)), lx = r.x;
+  let yy = r.y;
+  K.label('v.fh.kind', lx, yy + 6, lw, 'THE FILTER', 'g4', 'small'); yy += 12;
+  for (const key of ['filter', 'fshape', 'drive']) { K.control('v.f.' + key, lx, yy, lw, K.H, 'patch.value', { key }, { lw: 50 }); yy += K.ROW; }
+  yy += 4;
+  const views = /** @type {CubeViewName[]} */ (fc.views || ['wire']), now = (K.cube.state('v.cube') || /** @type {any} */ ({})).view, cx = r.x + lw + 12, cwid = r.x + r.w - cx;
+  K.tabs('v.views', cx, r.y, Math.min(cwid, views.length * 70), 14, views.map(v => ({ id: 'v.view.' + v, cmd: 'cube.view', args: { id: 'v.cube', v }, label: v.toUpperCase(), icon: null, on: now === v })), { font: 'small', col });
+  K.cube('v.cube', cx, r.y + 22, cwid, r.y + r.h - (r.y + 22), Object.assign({}, fc, { views: [K.cube.viewOf('v.cube', fc, cwid, r.h - 22)], expand: null }));
+  // (the song's paths, to drag onto the cube; one line with NEW while there are none)
+  const A = window.S88App, np = A.pathLib ? A.pathLib().length : 0, ph = Math.min(r.y + r.h - yy - 4, np ? 18 + 12 + Math.ceil(np / Math.max(1, Math.floor((lw - 8) / 132))) * 24 + K.ROW : 40);
+  if (ph >= 36) K.paths('v.paths', lx, yy, lw, ph, { col, drop: (i, dest) => { if (dest && dest.k === -1) C.exec('filter.lay', { i }); } });
+}
 V.opCube = opCube; // (the CUBES studio draws the keys' cube big)
 V.opCubeDesc = opCubeDesc; // (LO-RES SOUND draws the same cube, LO.cube)
+V.filterCube = pt => filterCube(pt); // (LO-RES SOUND's THE FILTER: the same cube, LO.cube)
 // a set's cube, for any page: its lattice and the wave at a place (an LFO's set, the gallery's)
 V.cubeOfSet = { dims: (/** @type {string} */ name) => cubeDims(/** @type {Operator} */ (/** @type {unknown} */ ({ table: name }))), read: (/** @type {string} */ name, /** @type {number[]} */ d, /** @type {Operator | undefined} */ op) => cubeRead(/** @type {Operator} */ (/** @type {unknown} */ (Object.assign({}, op || {}, { table: name }))), d) };
 // an LFO's cube, as a glyph on its chip or a cube on MOD: its set, where it stands (SHAPE, and Y when the set has it)
@@ -807,8 +829,11 @@ function pageStrip(pt, x, y, w, oc, filt) {
 }
 // THE FILTER as a cube (docs/HIG.md 13): CUTOFF across, RESONANCE up, ENV (how far the filter envelope opens it) in
 // depth. At any place the response is read (where the envelope takes the cutoff at its height), so each corner shows
-// closed, open, ringing; the point is three bound values, dragged in one undo step. The filter envelope is drawn on it
-// as a path along CUTOFF: from the point to the envelope's height, down to its sustain, held, home at the release
+// closed, open, ringing; the point is three bound values, dragged by its handle in one undo step. The filter envelope is
+// its path, edited on it: a path along CUTOFF (rest, the envelope's height, its sustain, rest again), each place dragged
+// along CUT (the height sets ENV, the sustain S, the ends CUT) and its time on the RIBBON (A, D, R), each a drag one undo
+// step; its four places are fixed, so empty space still moves the point, and an LFO dropped there moves CUT. The path the filter walks (REC, RETRACE, WANDER on the page's
+// strip, or a library path laid on it: PATH n routed to CUTOFF, RESONANCE and ENV, os/app/path.js) is drawn beside it
 /** @param {Patch} pt @returns {CubeDesc | null} */
 function filterCube(pt) {
   const face = window.S88App.face('voice'); if (!face || !face.cube || face.cube.length !== 3) return null;
@@ -823,9 +848,32 @@ function filterCube(pt) {
   const at = b.map((/** @type {any} */ q) => K.cube.norm(q)), envOf = (/** @type {number} */ z) => z / 127 * 254 - 127, type = pt.filter == null ? 1 : pt.filter, sh = pt.fshape == null ? 64 : pt.fshape;
   const me = pt.menv || { a: 5, d: 300, s: 0, r: 300 }, env = envOf(at[2]), peak = clamp(at[0] + env, 0, 127), held = clamp(at[0] + env * (me.s || 0) / 100, 0, 127);
   const place = (/** @type {number} */ x, /** @type {number} */ t) => ({ x, y: at[1], z: at[2], time: t, smooth: 1 });
+  // the path the filter walks: its places are the motion above the filter's own CUT, RES and ENV, in their units
+  const fn = window.S88App.filterPath(), sp = fn >= 0 ? (/** @type {SoundPath[]} */ (/** @type {any} */ (pt).paths || []))[fn] : null, plive = (M.pathPos && M.pathPos[U.track]) || [];
+  const up = (/** @type {number[]} */ v) => v.map((q, a) => clamp(at[a] + q * 127 / ((b[a].max - b[a].min) || 1), 0, 127));
+  /** @type {CubePath[]} */
+  const walked = sp && (sp.places || []).length ? [{ places: sp.places.map(q => { const u = up([q.x, q.y, q.z]); return { x: u[0], y: u[1], z: u[2], time: q.time, sync: q.sync, smooth: q.smooth }; }),
+    loop: sp.loop, rel: sp.rel, live: plive[fn] ? up(plive[fn].slice(0, 3)) : null, name: sp.lib || 'PATH ' + (fn + 1) }] : [];
   return Object.assign(desc, {
     read: (/** @type {number} */ px, /** @type {number} */ py, /** @type {number} */ pz) => { const e = envOf(pz), to = Math.round(clamp(px + e, 0, 127)); return { wave: D.filterArt(type, to, py, sh), label: to !== Math.round(px) ? 'OPENS TO ' + to : '' }; },
-    paths: Math.abs(env) >= 1 ? [{ places: [place(at[0], 0), place(peak, me.a || 0), place(held, me.d || 0), place(at[0], me.r || 0)], rel: 2, loop: -1 }] : [] });
+    paths: /** @type {CubePath[]} */ ([{ places: [place(at[0], 0), place(peak, me.a || 0), place(held, me.d || 0), place(at[0], me.r || 0)], rel: 2, loop: -1, axis: 'x', name: 'ENVELOPE' }]).concat(walked),
+    edit: 0, pathEdit: filterEnvEdit(b, at), record: { cmd: 'filter.record' }, wander: { cmd: 'filter.wander' }, expand: { cmd: 'filter.wide', label: 'EXPAND' }, lay: { k: -1 } }); // (lay: a library path dropped on it, filter.lay)
+}
+// the filter envelope edited as a path along CUT (docs/HIG.md 13): place 0 and 3 are the filter at rest (CUT), place 1
+// the envelope's height (ENV, from CUT), place 2 its sustain (S, a share of the height); the times are A, D and R of the
+// envelope that opens it. Four places always (fixed): none is added or taken off, and empty space is the point's
+/** @param {any[]} b CUT, RES and ENV, bound @param {number[]} at where they are, 0..127 @returns {CubePathEdit} */
+function filterEnvEdit(b, at) {
+  const mo = (/** @type {string | undefined} */ m) => m ? { merge: m } : {}, put = (/** @type {any} */ q, /** @type {number} */ v, /** @type {string | undefined} */ m) => { v = clamp(Math.round(v), q.min, q.max); if (v !== q.get()) C.exec(q.cmd, Object.assign({}, q.args, { value: v }), mo(m)); };
+  const EK = ['', 'a', 'd', 'r'], cur = () => V.patch().menv || { a: 5, d: 300, s: 0, r: 300 };
+  /** @param {number} i @param {number[]} p @param {string} [m] */
+  const move = (i, p, m) => { const x = clamp(p[0], 0, 127), env = (b[2].get() - b[2].min) / ((b[2].max - b[2].min) || 1) * 254 - 127;
+    if (i === 0 || i === 3) put(b[0], b[0].min + x / 127 * (b[0].max - b[0].min), m); // (the filter at rest)
+    else if (i === 1) put(b[2], x - at[0], m); // (the height: how far the envelope opens it, in CUT's own steps)
+    else if (i === 2 && Math.abs(env) >= 1) { const s = clamp(Math.round((x - at[0]) / env * 100), 0, 100); if (s !== (cur().s | 0)) C.exec('env.value', { where: 'menv', k: 0, key: 's', value: s }, mo(m)); } };
+  return { cmds: ['patch.value', 'env.value'], fixed: true, move,
+    time: (i, ms, m) => { const key = EK[i]; if (!key) return; const v = clamp(Math.round(ms), key === 'a' ? 0 : 1, 10000); if (v !== (/** @type {any} */ (cur()))[key]) C.exec('env.value', { where: 'menv', k: 0, key, value: v }, mo(m)); },
+    ms: q => +(q.time || 0) };
 }
 
 // ======================================================================= the voice

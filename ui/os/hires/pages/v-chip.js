@@ -141,11 +141,19 @@ function voices(c0, pt, ch, x, y, w, h) {
   yy += 22;
   K.pick('chip.step', p.x, yy, p.w, 18, /** @type {PickOpts} */ (Object.assign(C.bind('chip.value', { key: 'step' }), { label: 'CUBE', lw: 52, opts: ['MIXED', 'STEPPED'] }))); // (docs/CUBE.md: a cube read on a frame)
 }
+/** the newest tick's place as the cube's point: three bound values, each set through chip.place (the other two kept)
+ * @param {CommandCtx} c @param {number} n */
+const lastTick = (c, n) => [0, 1, 2].map(a => { const i = n - 1, get = () => { const v = macOf(C.ctx(), [5, 6, 7][a]).v; return v.length ? clamp(+v[Math.min(i, v.length - 1)] | 0, 0, 127) : 0; };
+  return { cmd: 'chip.place', args: { i }, min: 0, max: 127, step: 1, get, label: MNAME[[5, 6, 7][a]],
+    put: (/** @type {number} */ v, /** @type {string | undefined} */ mg) => { const at = [0, 1, 2].map(b => { const w = macOf(C.ctx(), [5, 6, 7][b]).v; return b === a ? v : w.length ? +w[Math.min(i, w.length - 1)] | 0 : 0; });
+      C.exec('chip.place', { i, x: at[0], y: at[1], z: at[2] }, mg ? { merge: mg } : {}); } }; });
+
 // the cube registers' ticks as places (docs/CUBE.md, the chip and the cube; docs/HIG.md 13): tick i is the place [CUBE,
 // CUBE Y, CUBE Z] at i (a register shorter than the others holds its last value), one path through the cube of the
 // operator the chip reads it with, a tick a place. It is edited as a path: a click in the cube adds a tick after the one
 // chosen, a place drags, Delete drops it, the LOOP and REL flags drag onto places (chip.place, chip.unplace, chip.point:
-// the three registers at once). The tick a note is on is the live point. STEPPED: each tick a frame alone
+// the three registers at once). The newest tick is the point (a drag moves it, REC records a gesture of it as the ticks,
+// WANDER walks them: chip.record, chip.wander). The tick a note is on is the live point. STEPPED: each tick a frame alone
 /** @param {CommandCtx} c0 @param {any} ch @param {number} tick @returns {CubeDesc} */
 function tickDesc(c0, ch, tick) {
   const pt = /** @type {Patch} */ (patchOf(c0)), op = (pt.ops || []).find(o => o.type === 'TABLE'), name = op ? op.table || 'SAW' : 'BASICS', d = V.cubeOfSet.dims(name);
@@ -160,6 +168,7 @@ function tickDesc(c0, ch, tick) {
     del: i => C.exec('chip.unplace', { i }),
     point: (key, i, m) => C.exec('chip.point', { mac: 5, key, value: i }, mg(m)) };
   return { dims: d, axes: ['CUBE', 'CUBE Y', 'CUBE Z'], col: G.TRACK[U.track % 8], title: name + ((ch.step | 0) ? ' · STEPPED' : ''), read: V.cubeOfSet.read(name, d, op),
+    point: P.cubeLen(c0) ? lastTick(c0, P.cubeLen(c0)) : null, record: { cmd: 'chip.record' }, wander: { cmd: 'chip.wander' },
     live: lp ? [lp.x, lp.y, lp.z] : null, paths: [{ places: pl, loop: ms[0].loop, rel: ms[0].rel }], edit: 0, pathEdit: pe, view: 'wire', views: ['wire', 'frames', 'slices', 'ribbon'] };
 }
 /** @param {CommandCtx} c0 @param {any} ch @param {number} tick @param {number} x @param {number} y @param {number} w @param {number} h */
