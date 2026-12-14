@@ -1,0 +1,27 @@
+# @title Form
+# @icon pSong
+# @about A song's sections as big blocks. Put them in order a step at a time, intro to outro, and hear why the chorus lands.
+use "room"
+
+# the blocks are the band's own sections; the song you build stays from step to step until it is whole
+let room = {
+  title: "FORM",
+  surface: "form",
+  sound: "GIRL GROUP",
+  lesson: [
+    formstep("Start", "A song starts by setting the scene. Tap INTRO.", ["INTRO"], [starts("INTRO")],
+      "The intro tells you where you are: the tempo, the sound, the key. Then the song can begin."),
+    formstep("A verse, then the chorus", "A verse tells the story; the chorus says the big thing. Add VERSE, then CHORUS.",
+      ["INTRO", "VERSE", "CHORUS"], [opens(["INTRO", "VERSE", "CHORUS"])],
+      "The verse is thinner and changes its words; the chorus is bigger and keeps them. That is why the chorus lands."),
+    formstep("Say it again", "Another verse, another chorus. The chorus coming back is what people remember.",
+      ["INTRO", "VERSE", "CHORUS", "VERSE", "CHORUS"], [opens(["INTRO", "VERSE", "CHORUS"]), twice("VERSE"), twice("CHORUS")],
+      "Repetition is the hook. By the second chorus the listener sings along."),
+    formstep("Somewhere new", "Add a BRIDGE, then the CHORUS again: somewhere the song has not been, then home.",
+      ["INTRO", "VERSE", "CHORUS", "VERSE", "CHORUS", "BRIDGE", "CHORUS"], [twice("CHORUS"), before("BRIDGE", "CHORUS")],
+      "The bridge is new chords and a new feeling. After it, the last chorus sounds like coming home."),
+    formstep("The end", "Finish with the OUTRO. Then press PLAY THE SONG and hear the whole of it.",
+      ["INTRO", "VERSE", "CHORUS", "VERSE", "CHORUS", "BRIDGE", "CHORUS", "OUTRO"], [starts("INTRO"), ends("OUTRO"), blocks(8)],
+      "Intro, verse, chorus, verse, chorus, bridge, chorus, outro: the shape of most songs you know.")
+  ]
+}

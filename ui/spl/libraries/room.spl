@@ -202,6 +202,92 @@ def earstep(goal, ask, choices, need, recap)
   return {goal: goal, show: [hearchoices()], ask: ask, check: heard(need), recap: recap, choices: choices}
 end
 
+# ---- mixing: a band's song playing, one control at a time (the "mix" surface). Tracks: 0 DRUMS, 1 BASS, 2 KEYS, 3 LEAD
+
+# set a track's fader (0 to 100), its pan (-100 left to 100 right), or its send to the reverb (0 to 100)
+def fader(t, value)
+  return {do: "level", t: t, value: value}
+end
+def panto(t, value)
+  return {do: "pan", t: t, value: value}
+end
+def spacing(t, value)
+  return {do: "space", t: t, value: value}
+end
+# SHOW: the step's own control moved slowly to VALUE, the song playing
+def slowly(value)
+  return {do: "glide", value: value}
+end
+# done when track T's fader is between LO and HI
+def between(t, lo, hi)
+  return {level: [t, lo, hi]}
+end
+# done when track T sits under track REF: its fader LO to HI below REF's
+def under(t, ref, lo, hi)
+  return {under: [t, ref, lo, hi]}
+end
+# done when track T is panned at least AMOUNT, either way
+def panned(t, amount)
+  return {panned: [t, amount]}
+end
+# done when track T's reverb send is between LO and HI
+def spaced(t, lo, hi)
+  return {spaced: [t, lo, hi]}
+end
+# a mixing step: one CONTROL ("level", "pan" or "send") of track T, shown moved to TO, then yours
+def mixstep(goal, t, control, to, ask, check, recap)
+  return {goal: goal, show: [slowly(to), listen(2500)], ask: ask, check: check, recap: recap, track: t, control: control}
+end
+
+# ---- chords: four places, a chord each, from numerals (the "chords" surface)
+
+# SHOW: these four chords put in and played
+def progression(chords)
+  return {do: "progression", chords: chords}
+end
+# a chord step: find WANT, four numerals ("" any chord); ENDS, if not empty, the numerals the fourth may be
+def chordstep(goal, ask, want, ends, recap)
+  let shown = []
+  for w in want
+    if w == ""
+      push(shown, "I")
+    else
+      push(shown, w)
+    end
+  end
+  return {goal: goal, show: [progression(shown)], ask: ask, check: {chords: want, ends: ends}, recap: recap}
+end
+
+# ---- form: the band's sections as blocks, your song an order of them (the "form" surface)
+
+# SHOW: an order shown for a moment, then yours back
+def arrange(order)
+  return {do: "arrange", order: order, ms: 3500}
+end
+# what the order must be: rules, all of them
+def starts(name)
+  return {first: name}
+end
+def opens(names)
+  return {prefix: names}
+end
+def twice(name)
+  return {twice: name}
+end
+def before(first, then)
+  return {before: [first, then]}
+end
+def ends(name)
+  return {last: name}
+end
+def blocks(n)
+  return {min: n}
+end
+# a form step: the song so far must keep RULES (a list); EXAMPLE an order that does, shown
+def formstep(goal, ask, example, rules, recap)
+  return {goal: goal, show: [arrange(example)], ask: ask, check: {form: rules}, recap: recap}
+end
+
 # ---- a step, and the controls a room shows big
 
 # GOAL: a short line, what you are after. SHOW: a list of actions. ASK: what to do, in your hands. CHECK: when it is

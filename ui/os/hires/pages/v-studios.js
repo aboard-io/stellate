@@ -52,6 +52,11 @@ function room(r) {
   const c = V.header(r, spec.title, icon, 'ink');
   const hy = r.y + 4;
   const st0 = /** @type {any} */ (A.roomStep()), writing = spec.surface === 'band' && !!st0 && !!st0.section && st0.part != null;
+  if (V.roomViews && V.roomViews[spec.surface] && !U.room.finished) { // (mix, chords, form: v-room-surfaces.js)
+    K.button('room.leave', r.x + r.w - 100, hy, 94, 18, { cmd: 'room.leave', label: 'LEAVE', font: 'small' });
+    V.spot = r;
+    return V.roomViews[spec.surface](spec, c.x, c.y, c.w, c.h);
+  }
   if (spec.surface === 'ear' && !U.room.finished) { // (listening: the question, big buttons, nothing else)
     K.button('room.leave', r.x + r.w - 100, hy, 94, 18, { cmd: 'room.leave', label: 'LEAVE', font: 'small' });
     V.spot = r;

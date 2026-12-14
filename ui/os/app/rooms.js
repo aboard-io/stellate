@@ -22,6 +22,10 @@ const L = window.S88L, P = window.S88Spl;
 let spec = null;
 
 // ---- reading a room: as data, with no commands (its own library only)
+/** surfaces kept in their own files (os/app/room-surfaces.js): each opens its room, reads its own checks (true or
+ * false; undefined: not its check) and runs its own SHOW actions (true when it ran one)
+ * @type {Record<string, { open: (room: any) => Promise<void>, met?: (c: any) => boolean | undefined, act?: (x: any) => Promise<boolean>, step?: () => void }>} */
+A.roomKinds = A.roomKinds || {};
 // the libraries a room may use: its own words, and the standard library (theory, rhythm, notes, lists, with what they bring)
 const ROOM_LIBS = ['room', 'genre-room', 'ear-room', 'theory', 'theory-tables', 'pitch', 'intervals', 'rhythm', 'euclid', 'notes', 'lists'];
 /** @param {string} src @returns {Promise<RoomSpec>} */
@@ -37,7 +41,8 @@ A.readRoom = async (src, genre, form) => {
   if (!result.ok) throw Object.assign(Error(result.error || 'Check the room source.'), { line: result.line });
   const room = /** @type {RoomSpec} */ (session.vars.get('room'));
   if (!room || typeof room.title !== 'string' || !Array.isArray(room.lesson)) throw Error('Declare let room with a title and a lesson.');
-  if (!['rack', 'counterpoint', 'band', 'ear'].includes(room.surface)) throw Error('Choose the surface "rack", "counterpoint", "band" or "ear".');
+  const kinds = ['rack', 'counterpoint', 'band', 'ear', ...Object.keys(A.roomKinds)];
+  if (!kinds.includes(room.surface)) throw Error('Choose the surface ' + kinds.map(k => '"' + k + '"').join(', ') + '.');
   return room;
 };
 
@@ -305,6 +310,7 @@ const selectRack = () => { const k = rackProg(); if (k < 0) return; U.design.too
 /** @param {RoomAction} x */
 async function act(x) {
   if (x.do === 'say') { U.room.said = String(x.text || ''); return; }
+  for (const k of Object.values(A.roomKinds)) if (k.act && await k.act(x)) return;
   if (x.do === 'choices') { // (each choice once, named, its button lit)
     const st = A.roomStep(); for (const ch of (st && st.choices) || []) { U.room.said = ch.label; U.room.focus = [ch.label]; await sound(ch, 60, 0); await wait(700); }
     U.room.focus = []; return;
@@ -384,6 +390,7 @@ const met = c => {
   if (c.slides != null || c.accents != null) { const p = A.roomPattern(), ns = p ? p.notes : []; return c.slides != null ? ns.filter((/** @type {Note} */ q) => q.g).length >= c.slides : ns.filter((/** @type {Note} */ q) => q.a).length >= +(c.accents || 0); }
   if (c.changed != null) { const now = new Set(stepsOf()), was = new Set(base), at = new Set(); for (const k of [...now, ...was]) if (now.has(k) !== was.has(k)) at.add(k.split(':')[0]); return at.size >= c.changed; }
   if (c.passes) { const co = A.course && A.course(); return !!co && !!co.passed; }
+  for (const k of Object.values(A.roomKinds)) { const r = k.met ? k.met(c) : undefined; if (r !== undefined) return r; }
   return false;
 };
 A.roomMet = () => { const s = A.roomStep(); return !!s && met(s.check || (s.phase ? { passes: true } : undefined)); };
@@ -460,6 +467,7 @@ async function goStep(k) {
   U.room.step = Math.max(0, Math.min(spec.lesson.length - 1, k)); U.room.phase = 'goal'; U.room.said = ''; U.room.found = 0; U.room.hDo = Doc.history.length;
   const s = spec.lesson[U.room.step];
   if (s.section && s.part != null) focusPart(s.section, s.part);
+  const kind = A.roomKinds[spec.surface]; if (kind && kind.step) kind.step();
   if (spec.surface === 'counterpoint' && s.phase) {
     const co = A.course && A.course();
     if (co && co.at !== s.phase - 1) { try { U.room.busy++; await C.exec('course.visit', { phase: s.phase, cantus: 1 }); } finally { U.room.busy--; } }
@@ -503,6 +511,7 @@ async function open(id, fresh = false) {
       room = await A.readRoom(src, U.room.genre, form.map(f => ({ name: f.name, lead: f.lead, parts: f.pats.slice(0, 4).map((p, t) => p >= 0 ? t : -1).filter(t => t >= 0) }))); // (the lesson, written now that the song's sections are known)
       Object.assign(U.room, { track: room.track || 0, prog: -1 });
       for (const x of room.start || []) await act(x);
+    } else if (A.roomKinds[room.surface]) { await A.roomKinds[room.surface].open(room); Object.assign(U.room, { prog: -1 }); for (const x of room.start || []) await act(x);
     } else if (room.surface === 'ear') { // (a band's song, for its sounds: the kit and the keys)
       A.setSong(JSON.stringify(await A.bandMake(String(room.sound || 'HOUSE'), 1)), null, { label: 'EAR TRAINING' });
       Object.assign(U.room, { track: 2, prog: -1 });

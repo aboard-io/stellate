@@ -433,12 +433,15 @@ window.S88App.splFiles = {
   "studios": [
     "acid",
     "acid-line",
+    "chords",
     "ear",
     "east-coast",
+    "form",
     "fux",
     "genres",
     "grain-keys",
     "grain-study",
+    "mix",
     "oscillator-study",
     "pulse",
     "splice-study",
@@ -781,7 +784,7 @@ window.S88App.splFiles = {
     "96-pointed-star"
   ]
 };
-window.S88App.splRooms = ["acid-line","ear","east-coast","fux","genres","west-coast"];
+window.S88App.splRooms = ["acid-line","chords","ear","east-coast","form","fux","genres","mix","west-coast"];
 window.S88App.splModules = [
   {
     "lib": "east",
@@ -1051,7 +1054,7 @@ window.S88App.splLibraries = {
   "presets": {"funcs":{"operator":[],"lfo":["shape","rate"],"route":[],"voice":["name"],"patch":["p"],"op":["p"],"pad":["i"],"hat_choke":["i"],"kit":["k"],"fx":["f"],"insert":["i"],"steps":["s"],"chain":["c"],"mangles":["m"],"groove":["g"],"lanes":["m"],"bass_line":["spec"],"macro":["v","loop","rel"],"chip_of":["c"]},"fields":{"operator":["type","wave","pos","ratio","fine","fixed","hz","level","fb","unison","detune","pan","pw","bend","sample","rrMode","slice","start","rev","keytrack","vel","env","table","morph","damp","snap","choir","harmony","voiceType","vowel","cons","breath"],"lfo":["shape","rate","sync","delay","retrig","uni"],"route":["src","dst","amt"],"voice":["name","algo","filter","cut","res","drive","grit","keytrack","fenv","menv","glide","glideMode","accent","panMode","width","bits","rate","crush","age","level","note","choke","speech","ops","lfo","mod"],"macro":["v","loop","rel","mode"]},"uses":[]},
   "rhythm": {"funcs":{"grid_hits":["text"],"count_aloud":["i","per_beat"],"fraction":["count","parts"],"fraction_add":["a","b"],"fraction_steps":["f"]},"fields":{},"uses":["euclid"]},
   "river-form": {"funcs":{"players":[],"sections":["form"]},"fields":{},"uses":[]},
-  "room": {"funcs":{"cable":["from","to"],"uncable":["to"],"turn":["module","knob","value"],"tune":["name"],"hold":["note","ms"],"listen":["ms"],"note":["text"],"setstep":["s","n"],"slideon":["s"],"accenton":["s"],"slides":["n"],"accents":["n"],"changed":["n"],"hear":["members"],"tempo":["bpm"],"swing":["percent"],"another":[],"example":["ms"],"write":["section","part"],"patched":["from","to"],"unpatched":["to"],"turned":["module","knob","way","value"],"played":["n"],"tuned":["name"],"hearing":["members"],"faster":["bpm"],"slower":["bpm"],"swung":["way","percent"],"fits":["section","part"],"ran":["command"],"passes":[],"both":["a","b"],"together":["label","tones"],"oneafter":["label","alts"],"drumhit":["label","pad"],"hearchoices":[],"heard":["n"],"earstep":["goal","ask","choices","need","recap"],"step":["goal","show","ask","check","recap"],"writestep":["section","part","goal","ask","recap"],"phasestep":["phase","goal","recap"],"bigknob":["module","knob","label"]},"fields":{"cable":["do","from","to"],"uncable":["do","to"],"turn":["do","module","knob","value"],"tune":["do","text"],"hold":["do","n","ms"],"listen":["do","ms"],"note":["do","text"],"setstep":["do","s","n"],"slideon":["do","s"],"accenton":["do","s"],"slides":["slides"],"accents":["accents"],"changed":["changed"],"hear":["do","members"],"tempo":["do","value"],"swing":["do","value"],"another":["do"],"example":["do","ms"],"write":["do","section","part"],"patched":["cable"],"unpatched":["free"],"turned":["knob","way","value"],"played":["played"],"tuned":["tuning"],"hearing":["hearing"],"faster":["bpm"],"slower":["bpm"],"swung":["swing"],"fits":["fits"],"ran":["ran"],"passes":["passes"],"both":["all"],"together":["label","alts","together"],"oneafter":["label","alts","together"],"drumhit":["label","pad"],"hearchoices":["do"],"heard":["heard"],"earstep":["goal","show","ask","check","recap","choices"],"step":["goal","show","ask","check","recap"],"writestep":["goal","show","ask","check","recap","section","part"],"phasestep":["phase","goal","recap"],"bigknob":["module","knob","label"]},"uses":[]},
+  "room": {"funcs":{"cable":["from","to"],"uncable":["to"],"turn":["module","knob","value"],"tune":["name"],"hold":["note","ms"],"listen":["ms"],"note":["text"],"setstep":["s","n"],"slideon":["s"],"accenton":["s"],"slides":["n"],"accents":["n"],"changed":["n"],"hear":["members"],"tempo":["bpm"],"swing":["percent"],"another":[],"example":["ms"],"write":["section","part"],"patched":["from","to"],"unpatched":["to"],"turned":["module","knob","way","value"],"played":["n"],"tuned":["name"],"hearing":["members"],"faster":["bpm"],"slower":["bpm"],"swung":["way","percent"],"fits":["section","part"],"ran":["command"],"passes":[],"both":["a","b"],"together":["label","tones"],"oneafter":["label","alts"],"drumhit":["label","pad"],"hearchoices":[],"heard":["n"],"earstep":["goal","ask","choices","need","recap"],"fader":["t","value"],"panto":["t","value"],"spacing":["t","value"],"slowly":["value"],"between":["t","lo","hi"],"under":["t","ref","lo","hi"],"panned":["t","amount"],"spaced":["t","lo","hi"],"mixstep":["goal","t","control","to","ask","check","recap"],"progression":["chords"],"chordstep":["goal","ask","want","ends","recap"],"arrange":["order"],"starts":["name"],"opens":["names"],"twice":["name"],"before":["first","then"],"ends":["name"],"blocks":["n"],"formstep":["goal","ask","example","rules","recap"],"step":["goal","show","ask","check","recap"],"writestep":["section","part","goal","ask","recap"],"phasestep":["phase","goal","recap"],"bigknob":["module","knob","label"]},"fields":{"cable":["do","from","to"],"uncable":["do","to"],"turn":["do","module","knob","value"],"tune":["do","text"],"hold":["do","n","ms"],"listen":["do","ms"],"note":["do","text"],"setstep":["do","s","n"],"slideon":["do","s"],"accenton":["do","s"],"slides":["slides"],"accents":["accents"],"changed":["changed"],"hear":["do","members"],"tempo":["do","value"],"swing":["do","value"],"another":["do"],"example":["do","ms"],"write":["do","section","part"],"patched":["cable"],"unpatched":["free"],"turned":["knob","way","value"],"played":["played"],"tuned":["tuning"],"hearing":["hearing"],"faster":["bpm"],"slower":["bpm"],"swung":["swing"],"fits":["fits"],"ran":["ran"],"passes":["passes"],"both":["all"],"together":["label","alts","together"],"oneafter":["label","alts","together"],"drumhit":["label","pad"],"hearchoices":["do"],"heard":["heard"],"earstep":["goal","show","ask","check","recap","choices"],"fader":["do","t","value"],"panto":["do","t","value"],"spacing":["do","t","value"],"slowly":["do","value"],"between":["level"],"under":["under"],"panned":["panned"],"spaced":["spaced"],"mixstep":["goal","show","ask","check","recap","track","control"],"progression":["do","chords"],"arrange":["do","order","ms"],"starts":["first"],"opens":["prefix"],"twice":["twice"],"before":["before"],"ends":["last"],"blocks":["min"],"formstep":["goal","show","ask","check","recap"],"step":["goal","show","ask","check","recap"],"writestep":["goal","show","ask","check","recap","section","part"],"phasestep":["phase","goal","recap"],"bigknob":["module","knob","label"]},"uses":[]},
   "songs": {"funcs":{"setup":["t","mode","name","level","sends"],"tracks":["n"],"sequence":["p","chords"],"beat":["name","lines","level","hat","loud","accent"],"part":["k","name","bars","pats"],"again":["k","i","bars"],"lane":["dst","vals"],"sub":["s","steps","lo","hi","rep","vars"],"fade":["dst","vals"],"ramp":["n","a","b"],"n":["s","p","l","v"],"slide":["s","p","l","v"],"line":["notes","v"],"kit":["bar","lines"],"drumbars":["bars"],"bassline":["roots","figure"],"comp":["chords","hits","up"],"four":["notes","from"],"pattern":["name","steps","notes"],"sing":["notes","words"],"arp":[],"drums":["t","name","kit","level","sends"],"singer":["t","name","who","level","pan","sends"],"changes":["k","p"],"cue":["bar","ch","what","wipe","beats"],"lane_levels":["vals","level"]},"fields":{"slide":["s","n","l","v","g"]},"uses":["notes"]},
   "studio": {"funcs":{"part":["track","label"],"looppart":["track","label","steps"],"padbutton":["pad","label"],"looppad":["pad","label","steps"],"stepbutton":["action","label"],"manglebutton":["kind","label"],"envpanel":["target","label"],"tone":["key","label"],"takebar":["key","label"],"sendbar":["slot","label"],"timebar":["key","label"],"variation":[]},"fields":{"part":["track","label"],"looppart":["track","label","steps"],"padbutton":["pad","label"],"looppad":["pad","label","steps"],"stepbutton":["action","label"],"manglebutton":["type","label"],"envpanel":["target","label"],"tone":["key","label"],"takebar":["key","label","record"],"sendbar":["slot","label"],"timebar":["key","label"],"variation":["title","steps"]},"uses":[]},
   "studios": {"funcs":{"tool":["t","name","knobs"],"recording":["t","name","group","level","ring"],"keyboard":["t","name","group"],"backwards":["t","on"],"score":["name","steps","notes"],"sweep":["slot","k","a","b"],"glide":["dst","a","b"],"stage":["n","bars"],"editorstudios":[]},"fields":{},"uses":[]},
@@ -1975,6 +1978,11 @@ window.S88App.splMetadata = {
     "icon": "studioAcid",
     "about": "Edit two bass lines, tap in drums and record filter moves as you play."
   },
+  "studios/chords": {
+    "title": "Chords",
+    "icon": "chord",
+    "about": "Four chords from big numerals: I, IV, V, vi. Find the oldest progression, the four chords of pop, then write your own."
+  },
   "studios/ear": {
     "title": "Ear Training",
     "icon": "speaker",
@@ -1985,6 +1993,11 @@ window.S88App.splMetadata = {
     "icon": "studioEast",
     "about": "A big black cabinet modular. Patch oscillators through the ladder filter, shape them with envelopes and hear every cable."
   },
+  "studios/form": {
+    "title": "Form",
+    "icon": "pSong",
+    "about": "A song's sections as big blocks. Put them in order a step at a time, intro to outro, and hear why the chorus lands."
+  },
   "studios/fux": {
     "title": "Fux",
     "icon": "studioFux",
@@ -1994,6 +2007,11 @@ window.S88App.splMetadata = {
     "title": "Genres",
     "icon": "pBand",
     "about": "Pick any genre in the catalogue. The studio reads its rules and teaches them: the pulse, the feel, the bass, the chords, the lead."
+  },
+  "studios/mix": {
+    "title": "Mix",
+    "icon": "pMix",
+    "about": "A band's song playing, every fader down. Bring it up one thing at a time: drums, bass, lead, keys, then a side and a room."
   },
   "studios/pulse": {
     "title": "Pulse",

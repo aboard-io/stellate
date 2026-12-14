@@ -55,6 +55,20 @@ picks each time. SHOW ME plays each choice once, named; then each pick counts, a
 was, and `heard(need)` right finishes the step. Rooms may `use` the standard library (theory, rhythm, notes, lists), so
 the chords come from `chord_tones("7")`, the scales from `scale("MINOR")`.
 
+### Mix, Chords and Form
+
+Three more surfaces, each one thing at a time, kept in their own files (logic `os/app/room-surfaces.js`, drawing
+`os/hires/pages/v-room-surfaces.js`; a surface registers itself in `A.roomKinds` and `V.roomViews`).
+
+- [Mix](mix.spl) (`mix`): a band's song playing, every fader down. `mixstep(goal, track, control, to, ask, check,
+  recap)` names one control, "level", "pan" or "send" (to the reverb), drawn big; `between`, `under`, `panned` and
+  `spaced` check it.
+- [Chords](chords.spl) (`chords`): four places and seven numerals in the song's key. `chordstep(goal, ask, want, ends,
+  recap)`: WANT the numerals asked ("" any chord), ENDS the numerals the fourth may be.
+- [Form](form.spl) (`form`): the band's sections as blocks; your song an order of them, kept from step to step.
+  `formstep(goal, ask, example, rules, recap)`, the rules `starts`, `opens`, `twice`, `before`, `ends`, `blocks`; the
+  first one missing is named under the blocks. PLAY THE SONG plays the band's song in your order.
+
 ## Wire a studio tool
 
 Open [Tape Loop](tool-tape-loop.spl) in Script. Find the three `Cx` nodes. Their values put the first three playback heads a quarter, a half and three quarters of the way around the tape. Try moving the first head to `0.125`. **Run** creates a separate patch in Music Effect Design. The original tool stays in the studio.

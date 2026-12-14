@@ -220,5 +220,42 @@ module.exports = (H, assert) => {
       H.frames(1); assert(H.hit('room.nextBtn'), 'NEXT');
     } finally { if (U.room.id) C.exec('room.leave'); A.setSong(JSON.stringify(start)); H.frames(1); }
   };
+  /** a room opened, its lesson run by commands, and the song put back after @param {string} name @param {() => Promise<void>} body */
+  const inRoom = async (name, body) => {
+    const start = V.clone(M.song);
+    try { await C.exec('room.open', { name }); H.page('studios'); H.frames(1); await body(); }
+    finally { if (U.room.id) C.exec('room.leave'); C.exec('transport.stop'); A.setSong(JSON.stringify(start)); H.frames(1); }
+  };
+  T['rooms: MIX brings a band up one control at a time: the drums, the bass under them, the lead on top, the keys behind and aside, a room for the lead'] = () => inRoom('mix', async () => {
+    assert.deepStrictEqual(M.song.tracks.slice(0, 4).map(t => t.level), [0, 0, 0, 0], 'every fader down');
+    assert(H.hit('room.showBtn') && V.spot, 'SHOW ME, the rest dimmed');
+    /** @param {number} k @param {number} value */
+    const set = (k, value) => { C.exec('room.step', { k }); C.exec('room.mix.start'); C.exec('room.mix.set', { value }); A.roomTick(); return U.room.phase; };
+    assert.strictEqual(set(0, 40), 'do', 'drums too low: not yet'); C.exec('room.mix.set', { value: 80 }); A.roomTick(); assert.strictEqual(U.room.phase, 'recap', 'drums strong');
+    assert.strictEqual(set(1, 75), 'recap', 'the bass just under'); assert.strictEqual(set(2, 82), 'recap', 'the lead as loud as the drums');
+    assert.strictEqual(set(3, 82), 'do', 'keys as loud as the lead: not yet'); C.exec('room.mix.set', { value: 55 }); A.roomTick(); assert.strictEqual(U.room.phase, 'recap', 'keys behind');
+    assert.strictEqual(set(4, -45), 'recap', 'the keys aside'); assert(M.song.tracks[2].pan <= -40);
+    assert.strictEqual(set(5, 35), 'recap', 'some reverb on the lead');
+  });
+  T['rooms: CHORDS puts a numeral in the next place; the progression asked closes the step, and your own must end on I or V'] = () => inRoom('chords', async () => {
+    assert(H.hit('room.s.chord0') && H.hit('room.s.chord6'), 'the seven numerals, big');
+    C.exec('room.step', { k: 2 }); for (const d of [0, 4, 3]) C.exec('room.chord', { d }); assert.strictEqual(U.room.phase, 'do', 'I V IV: not the four of pop');
+    C.exec('room.chord.clear', { i: 2 }); C.exec('room.chord', { d: 5 }); C.exec('room.chord', { d: 3 }); assert.strictEqual(U.room.phase, 'recap', 'I V vi IV');
+    C.exec('room.step', { k: 5 }); for (const d of [0, 1, 2, 3]) C.exec('room.chord', { d }); assert.strictEqual(U.room.phase, 'do', 'ending on IV: not yet');
+    C.exec('room.chord.clear', { i: 3 }); C.exec('room.chord', { d: 4 }); assert.strictEqual(U.room.phase, 'recap', 'ending on V');
+    assert.strictEqual(A.roomChords().names.length, 7);
+  });
+  T['rooms: FORM builds a song from the band\'s sections, a step at a time, naming the rule still missing; PLAY plays it in your order'] = () => inRoom('form', async () => {
+    assert.deepStrictEqual(A.roomBlocks().blocks, ['INTRO', 'VERSE', 'CHORUS', 'BRIDGE', 'SOLO', 'OUTRO'], 'the band\'s sections');
+    const put = (/** @type {string[]} */ ks) => { for (const name of ks) C.exec('room.block', { name }); };
+    put(['INTRO']); assert.strictEqual(U.room.phase, 'recap'); C.exec('room.next');
+    put(['VERSE', 'CHORUS']); assert.strictEqual(U.room.phase, 'recap'); C.exec('room.next');
+    put(['VERSE']); assert.strictEqual(A.roomBlocks().missing, 'THE CHORUS TWICE'); put(['CHORUS']); assert.strictEqual(U.room.phase, 'recap'); C.exec('room.next');
+    put(['BRIDGE', 'CHORUS']); assert.strictEqual(U.room.phase, 'recap'); C.exec('room.next');
+    put(['SOLO']); assert.strictEqual(A.roomBlocks().missing, 'END WITH THE OUTRO'); C.exec('room.block.take', { i: 7 }); put(['OUTRO']); assert.strictEqual(U.room.phase, 'recap', 'intro to outro, eight sections');
+    C.exec('room.form.play');
+    const kinds = M.song.sections.map(x => String((M.song.scenes.find(sc => sc.id === x.scene) || { name: '' }).name).replace(/\s*\d*\/\d+$/, ''));
+    assert.deepStrictEqual(kinds.filter((k, i) => k !== kinds[i - 1]), ['INTRO', 'VERSE', 'CHORUS', 'VERSE', 'CHORUS', 'BRIDGE', 'CHORUS', 'OUTRO'], 'the song, in your order');
+  });
   return T;
 };

@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 2031,
+ "count": 2089,
  "strings": [
   {
    "id": "004f15d109",
@@ -42,6 +42,13 @@
    "text": "Fold the melody",
    "at": [
     "panels/fold:5 let title"
+   ]
+  },
+  {
+   "id": "0102daff5b",
+   "text": "Say it again",
+   "at": [
+    "studios/form:17 formstep(goal)"
    ]
   },
   {
@@ -176,10 +183,24 @@
    ]
   },
   {
+   "id": "0336ed0586",
+   "text": "The bass and the kick share the bottom. The bass a little lower, and the two lock together.",
+   "at": [
+    "studios/mix:20 mixstep(recap)"
+   ]
+  },
+  {
    "id": "03557d5519",
    "text": "HITS SPREAD AS EVENLY AS THEY GO OVER A LENGTH OF STEPS, TURNED: THE RHYTHMS OF THE WORLD",
    "at": [
     "mangles/euclid:5 about"
+   ]
+  },
+  {
+   "id": "035c776fa2",
+   "text": "Finish with the OUTRO. Then press PLAY THE SONG and hear the whole of it.",
+   "at": [
+    "studios/form:23 formstep(ask)"
    ]
   },
   {
@@ -624,6 +645,13 @@
    "max": 40
   },
   {
+   "id": "0b322d6773",
+   "text": "The bass under them",
+   "at": [
+    "studios/mix:17 mixstep(goal)"
+   ]
+  },
+  {
    "id": "0b46562892",
    "text": "One edge crosses the picture. Phase turns it clockwise from up. Try 64 for a sweep to the right.",
    "at": [
@@ -684,6 +712,13 @@
     "effects/folder:3 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "0c15fd8ef4",
+   "text": "Every key has a home chord, numeral one. Tap I.",
+   "at": [
+    "studios/chords:12 chordstep(ask)"
+   ]
   },
   {
    "id": "0c3451cd55",
@@ -1476,6 +1511,13 @@
    ]
   },
   {
+   "id": "18df1a71a9",
+   "text": "IV steps away; V pulls hard back to I. Folk, blues and rock and roll are built on these three.",
+   "at": [
+    "studios/chords:15 chordstep(recap)"
+   ]
+  },
+  {
    "id": "18ec33ea94",
    "text": "Choose the background colour. Zero lets another layer through in Key mode.",
    "at": [
@@ -1567,6 +1609,13 @@
    "text": "Choose Write. Change one pitch where the perfect intervals repeat. Listen again.",
    "at": [
     "courses/counterpoint:109 task(text)"
+   ]
+  },
+  {
+   "id": "19fe7da0ba",
+   "text": "Another verse, another chorus. The chorus coming back is what people remember.",
+   "at": [
+    "studios/form:17 formstep(ask)"
    ]
   },
   {
@@ -1958,6 +2007,13 @@
    ]
   },
   {
+   "id": "20ed40ab21",
+   "text": "A verse, then the chorus",
+   "at": [
+    "studios/form:14 formstep(goal)"
+   ]
+  },
+  {
    "id": "20f067e5ed",
    "text": "Echo level",
    "at": [
@@ -2061,6 +2117,13 @@
    "text": "The filter takes away high frequencies. Can you still sing the same tune?",
    "at": [
     "lessons/one:44 say"
+   ]
+  },
+  {
+   "id": "22209b423e",
+   "text": "Four chords of your own. End on I to finish, or on V to want more.",
+   "at": [
+    "studios/chords:22 chordstep(ask)"
    ]
   },
   {
@@ -2197,6 +2260,13 @@
    "text": "Make two oscillators beat",
    "at": [
     "studios/east-coast:38 step(goal)"
+   ]
+  },
+  {
+   "id": "248a64d7b6",
+   "text": "vi is the minor one, the bittersweet chord in the middle. These four, round and round, are half the radio.",
+   "at": [
+    "studios/chords:17 chordstep(recap)"
    ]
   },
   {
@@ -2342,6 +2412,13 @@
    "text": "Can you hear the bass?",
    "at": [
     "tutorials/rock:143 map:touch"
+   ]
+  },
+  {
+   "id": "27da9f2780",
+   "text": "The lead is what you hum on the way home. It sits on top, as loud as the beat.",
+   "at": [
+    "studios/mix:24 mixstep(recap)"
    ]
   },
   {
@@ -2784,6 +2861,14 @@
    ]
   },
   {
+   "id": "2fa228fb6e",
+   "text": "Four chords from big numerals: I, IV, V, vi. Find the oldest progression, the four chords of pop, then write your own.",
+   "at": [
+    "studios/chords:3 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "2fe96ab46e",
    "text": "Go from half speed to a tightening drum roll.",
    "at": [
@@ -2955,6 +3040,13 @@
    "max": 40
   },
   {
+   "id": "32969fc55f",
+   "text": "The middle is crowded: kick, bass and lead. Turn the keys to one side.",
+   "at": [
+    "studios/mix:30 mixstep(ask)"
+   ]
+  },
+  {
    "id": "32d43622bd",
    "text": "Orbit patch",
    "at": [
@@ -3074,6 +3166,13 @@
    "max": 180
   },
   {
+   "id": "345b32f5c4",
+   "text": "I, V, vi, IV: the four chords of a hundred hits.",
+   "at": [
+    "studios/chords:16 chordstep(ask)"
+   ]
+  },
+  {
    "id": "34690a37a7",
    "text": "Jacks: IN; OUT. Knobs: CUTOFF, PEAK.",
    "at": [
@@ -3118,6 +3217,14 @@
    "at": [
     "lessons/echo:22 say"
    ]
+  },
+  {
+   "id": "34ec58a8e1",
+   "text": "Chords",
+   "at": [
+    "studios/chords:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "351c3ec3c6",
@@ -4294,6 +4401,13 @@
    "max": 14
   },
   {
+   "id": "49b71cfc6d",
+   "text": "FORM",
+   "at": [
+    "studios/form:8 map:title"
+   ]
+  },
+  {
    "id": "4a0e3959c2",
    "text": "Blinds V",
    "at": [
@@ -4308,6 +4422,13 @@
     "wipes/61-ellipse:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "4a633df236",
+   "text": "The intro tells you where you are: the tempo, the sound, the key. Then the song can begin.",
+   "at": [
+    "studios/form:13 formstep(recap)"
+   ]
   },
   {
    "id": "4a6c11ab81",
@@ -5425,6 +5546,13 @@
    "max": 180
   },
   {
+   "id": "5ca880692d",
+   "text": "The same four, starting on the minor one: vi, IV, I, V.",
+   "at": [
+    "studios/chords:18 chordstep(ask)"
+   ]
+  },
+  {
    "id": "5cd88e45e1",
    "text": "First species: one note against each cantus note, every pair a consonance. Start and end on a perfect interval.",
    "at": [
@@ -5983,6 +6111,13 @@
    ]
   },
   {
+   "id": "655a808288",
+   "text": "Intro, verse, chorus, verse, chorus, bridge, chorus, outro: the shape of most songs you know.",
+   "at": [
+    "studios/form:25 formstep(recap)"
+   ]
+  },
+  {
    "id": "65816802ce",
    "text": "Tremolo patch",
    "at": [
@@ -6526,6 +6661,20 @@
    ]
   },
   {
+   "id": "6e210180cc",
+   "text": "Start sad",
+   "at": [
+    "studios/chords:18 chordstep(goal)"
+   ]
+  },
+  {
+   "id": "6e2263b60b",
+   "text": "The bridge is new chords and a new feeling. After it, the last chorus sounds like coming home.",
+   "at": [
+    "studios/form:22 formstep(recap)"
+   ]
+  },
+  {
    "id": "6e3ba229dd",
    "text": "COUNTERPOINT",
    "at": [
@@ -6574,6 +6723,13 @@
    "text": "Velocity controls how hard each hit lands. In the lane below the hats, try strong, soft, medium, soft.",
    "at": [
     "courses/drums:68 card(text)"
+   ]
+  },
+  {
+   "id": "6f32411ee6",
+   "text": "Away and home",
+   "at": [
+    "studios/chords:14 chordstep(goal)"
    ]
   },
   {
@@ -6703,7 +6859,8 @@
    "id": "70f8bb9a8a",
    "text": "Home",
    "at": [
-    "lessons/home:7 step(title)"
+    "lessons/home:7 step(title)",
+    "studios/chords:12 chordstep(goal)"
    ]
   },
   {
@@ -6870,6 +7027,20 @@
    "text": "Listen to the last note and the first. They share a name, an octave apart.",
    "at": [
     "lessons/one:40 say"
+   ]
+  },
+  {
+   "id": "73d37670a4",
+   "text": "I is home. A song can wander anywhere, and it sounds finished when it comes back here.",
+   "at": [
+    "studios/chords:13 chordstep(recap)"
+   ]
+  },
+  {
+   "id": "73e47d4a5a",
+   "text": "The end",
+   "at": [
+    "studios/form:23 formstep(goal)"
    ]
   },
   {
@@ -7561,6 +7732,14 @@
    "max": 180
   },
   {
+   "id": "80446347ed",
+   "text": "Form",
+   "at": [
+    "studios/form:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "8076fc9de0",
    "text": "Keep clapping on two and four while the kick skips beats and lands between them.",
    "at": [
@@ -7951,6 +8130,13 @@
    ]
   },
   {
+   "id": "8735f19a61",
+   "text": "Bring in the keys, well under the lead. They fill the room; they do not talk over the tune.",
+   "at": [
+    "studios/mix:26 mixstep(ask)"
+   ]
+  },
+  {
    "id": "875771aab4",
    "text": "Hear your new ending.",
    "at": [
@@ -8243,6 +8429,13 @@
    ]
   },
   {
+   "id": "8c91e46a62",
+   "text": "The keys behind",
+   "at": [
+    "studios/mix:25 mixstep(goal)"
+   ]
+  },
+  {
    "id": "8c92baaa6f",
    "text": "In ARRANGE, choose ADD SECTION. The current patterns will play for four more bars.",
    "at": [
@@ -8328,6 +8521,20 @@
    "text": "Tap a step, then a pitch on a key.",
    "at": [
     "studios/acid:30 map:hints"
+   ]
+  },
+  {
+   "id": "8dfbf4db2b",
+   "text": "Four chords of pop",
+   "at": [
+    "studios/chords:16 chordstep(goal)"
+   ]
+  },
+  {
+   "id": "8e0bf45335",
+   "text": "Repetition is the hook. By the second chorus the listener sings along.",
+   "at": [
+    "studios/form:19 formstep(recap)"
    ]
   },
   {
@@ -8499,6 +8706,14 @@
     "pictures/80-rally:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "90b0cae046",
+   "text": "A band's song playing, every fader down. Bring it up one thing at a time: drums, bass, lead, keys, then a side and a room.",
+   "at": [
+    "studios/mix:3 @about"
+   ],
+   "max": 180
   },
   {
    "id": "90cc018084",
@@ -8823,6 +9038,13 @@
    "max": 180
   },
   {
+   "id": "952f375412",
+   "text": "Start",
+   "at": [
+    "studios/form:12 formstep(goal)"
+   ]
+  },
+  {
    "id": "9549122f3a",
    "text": "em7 a7 dm7 g7",
    "at": [
@@ -8954,6 +9176,13 @@
    ]
   },
   {
+   "id": "97396dcc33",
+   "text": "Reverb puts a sound in a space. A little makes it sing; too much pushes it far away.",
+   "at": [
+    "studios/mix:36 mixstep(recap)"
+   ]
+  },
+  {
    "id": "977c85b1d8",
    "text": "Choose a key from C-1 to G9. Check ",
    "at": [
@@ -9076,6 +9305,13 @@
    ]
   },
   {
+   "id": "9987781eb8",
+   "text": "Low things and the lead stay in the middle. The rest moves to the sides, and everything gets its own place.",
+   "at": [
+    "studios/mix:32 mixstep(recap)"
+   ]
+  },
+  {
    "id": "9992ac727a",
    "text": "An accent opens the filter and adds force. Hear how a bright note shifts the emphasis in this faster C minor line.",
    "at": [
@@ -9126,6 +9362,13 @@
    "text": "FIFTH SPECIES",
    "at": [
     "courses/counterpoint:175 phase(title)"
+   ]
+  },
+  {
+   "id": "9a82378468",
+   "text": "Bring up the bass until it sits just under the drums. Feel it with the kick, not over it.",
+   "at": [
+    "studios/mix:18 mixstep(ask)"
    ]
   },
   {
@@ -9278,6 +9521,7 @@
    "id": "9d9affaedb",
    "text": "MIX",
    "at": [
+    "studios/mix:8 map:title",
     "tutorials/acid:137 map:touch"
    ]
   },
@@ -9335,6 +9579,13 @@
    "text": "CHANGE AN ACCENT",
    "at": [
     "tutorials/acid:177 map:touch"
+   ]
+  },
+  {
+   "id": "9e7e2e2033",
+   "text": "Every fader is down. Bring up the drums until they are strong: about three quarters of the way.",
+   "at": [
+    "studios/mix:14 mixstep(ask)"
    ]
   },
   {
@@ -9415,6 +9666,13 @@
    ]
   },
   {
+   "id": "9fd7ff1c91",
+   "text": "A song starts by setting the scene. Tap INTRO.",
+   "at": [
+    "studios/form:12 formstep(ask)"
+   ]
+  },
+  {
    "id": "a01e65cfd6",
    "text": "Pass the echo between two delay lines in time with the song.",
    "at": [
@@ -9459,6 +9717,13 @@
     "effects/autopan:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "a082151be1",
+   "text": "A verse tells the story; the chorus says the big thing. Add VERSE, then CHORUS.",
+   "at": [
+    "studios/form:14 formstep(ask)"
+   ]
   },
   {
    "id": "a0829295e0",
@@ -9821,6 +10086,13 @@
    "text": "A FUGUE IN ",
    "at": [
     "examples/fugue:23 say"
+   ]
+  },
+  {
+   "id": "a6bda86d1a",
+   "text": "The same chords in another order make another song. Start on vi and it sounds sadder.",
+   "at": [
+    "studios/chords:19 chordstep(recap)"
    ]
   },
   {
@@ -10411,6 +10683,13 @@
    "text": "ACID JAM: ",
    "at": [
     "songs/acid-jam:131 say"
+   ]
+  },
+  {
+   "id": "b0601a634b",
+   "text": "The verse is thinner and changes its words; the chorus is bigger and keeps them. That is why the chorus lands.",
+   "at": [
+    "studios/form:16 formstep(recap)"
    ]
   },
   {
@@ -11092,10 +11371,24 @@
    ]
   },
   {
+   "id": "bb5ff73bae",
+   "text": "Add a BRIDGE, then the CHORUS again: somewhere the song has not been, then home.",
+   "at": [
+    "studios/form:20 formstep(ask)"
+   ]
+  },
+  {
    "id": "bb75e972d8",
    "text": "Hear a string machine chorus. Four moving copies on each side combine a slow sweep with a quick vibrato.",
    "at": [
     "effects/ensemble-c:7 about"
+   ]
+  },
+  {
+   "id": "bb7b9b993d",
+   "text": "The lead on top",
+   "at": [
+    "studios/mix:21 mixstep(goal)"
    ]
   },
   {
@@ -11141,6 +11434,13 @@
     "effects/diode-wdf:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "bc373e62db",
+   "text": "Ending on V asks a question; ending on I answers it. That pull is what makes chords move.",
+   "at": [
+    "studios/chords:23 chordstep(recap)"
+   ]
   },
   {
    "id": "bc64e96e85",
@@ -11914,6 +12214,13 @@
    ]
   },
   {
+   "id": "cac5c51651",
+   "text": "A whole decade of slow dances. V at the end wants to go round again.",
+   "at": [
+    "studios/chords:21 chordstep(recap)"
+   ]
+  },
+  {
    "id": "cac7deef11",
    "text": "Select KEYS. This track will play the guitar.",
    "at": [
@@ -12512,6 +12819,14 @@
    ]
   },
   {
+   "id": "d3f3244f65",
+   "text": "A song's sections as big blocks. Put them in order a step at a time, intro to outro, and hear why the chorus lands.",
+   "at": [
+    "studios/form:3 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "d406889525",
    "text": "Same notes, different emphasis. Which version would you use for the opening?",
    "at": [
@@ -12664,6 +12979,13 @@
     "effects/patch-spectral-morph:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "d5d8448090",
+   "text": "Your own",
+   "at": [
+    "studios/chords:22 chordstep(goal)"
+   ]
   },
   {
    "id": "d603713ac7",
@@ -12898,6 +13220,13 @@
    "max": 40
   },
   {
+   "id": "d9232b9b8f",
+   "text": "A mix starts with the drums. They are the floor; everything else stands on them.",
+   "at": [
+    "studios/mix:16 mixstep(recap)"
+   ]
+  },
+  {
    "id": "d935734969",
    "text": "OSCILLATOR",
    "at": [
@@ -13119,6 +13448,13 @@
    ]
   },
   {
+   "id": "dc6a31a287",
+   "text": "The fifties",
+   "at": [
+    "studios/chords:20 chordstep(goal)"
+   ]
+  },
+  {
    "id": "dc7a957217",
    "text": "Five waves around a circle draw five points. Change the multiplier to try another star.",
    "at": [
@@ -13175,10 +13511,24 @@
    "max": 180
   },
   {
+   "id": "dd54675f3b",
+   "text": "Move the keys aside",
+   "at": [
+    "studios/mix:29 mixstep(goal)"
+   ]
+  },
+  {
    "id": "dd695797cc",
    "text": "Save a disk picture.",
    "at": [
     "tutorials/rock:149 map:touch"
+   ]
+  },
+  {
+   "id": "dd8e44e0d4",
+   "text": "CHORDS",
+   "at": [
+    "studios/chords:8 map:title"
    ]
   },
   {
@@ -13584,6 +13934,13 @@
    ]
   },
   {
+   "id": "e3d8403e01",
+   "text": "The oldest progression: I, then IV, then V, then home to I.",
+   "at": [
+    "studios/chords:14 chordstep(ask)"
+   ]
+  },
+  {
    "id": "e3d8a45d0c",
    "text": "Distance between the front and back walls",
    "at": [
@@ -13679,6 +14036,13 @@
    "max": 40
   },
   {
+   "id": "e60a924c23",
+   "text": "Somewhere new",
+   "at": [
+    "studios/form:20 formstep(goal)"
+   ]
+  },
+  {
    "id": "e60cbf4076",
    "text": "Swing delays alternate steps. Listen for long and short gaps.",
    "at": [
@@ -13764,6 +14128,20 @@
    "max": 24
   },
   {
+   "id": "e77098a4e6",
+   "text": "A room for the lead",
+   "at": [
+    "studios/mix:33 mixstep(goal)"
+   ]
+  },
+  {
+   "id": "e78a616f0b",
+   "text": "Chords fill in behind. Too loud and they bury the lead; just under, and the song feels full.",
+   "at": [
+    "studios/mix:28 mixstep(recap)"
+   ]
+  },
+  {
    "id": "e7f61791f2",
    "text": "Tilt",
    "at": [
@@ -13784,6 +14162,13 @@
     "original",
     "copy",
     "copy"
+   ]
+  },
+  {
+   "id": "e8f1356b16",
+   "text": "I, vi, IV, V: the doo-wop changes.",
+   "at": [
+    "studios/chords:20 chordstep(ask)"
    ]
   },
   {
@@ -14298,6 +14683,13 @@
    ]
   },
   {
+   "id": "f24e28ccee",
+   "text": "Send the lead to the reverb: a little, until it sounds like a room and not a cave.",
+   "at": [
+    "studios/mix:34 mixstep(ask)"
+   ]
+  },
+  {
    "id": "f26cee20dd",
    "text": "Without a third, the chord leaves major or minor open. Listen to how the bass changes its color.",
    "at": [
@@ -14666,6 +15058,13 @@
    "max": 140
   },
   {
+   "id": "f7ed65d69e",
+   "text": "Drums first",
+   "at": [
+    "studios/mix:13 mixstep(goal)"
+   ]
+  },
+  {
    "id": "f82071116c",
    "text": "Contrary motion keeps two voices apart and easy to follow. Similar motion into a fifth or octave hides one of them.",
    "at": [
@@ -14854,6 +15253,13 @@
    "text": "Play hats in eighths and a loud backbeat. Add at least two quiet snare hits per bar away from two and four.",
    "at": [
     "courses/drums:91 task(text)"
+   ]
+  },
+  {
+   "id": "fa30b2989d",
+   "text": "Bring up the lead until it is about as loud as the drums. The tune is the part people sing.",
+   "at": [
+    "studios/mix:22 mixstep(ask)"
    ]
   },
   {
@@ -15046,6 +15452,14 @@
     "pictures/pulse:3 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "fd7391b672",
+   "text": "Mix",
+   "at": [
+    "studios/mix:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "fd768f31d3",

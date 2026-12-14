@@ -1,0 +1,129 @@
+(() => {
+'use strict';
+// The MIX, CHORDS and FORM rooms drawn (their logic: os/app/room-surfaces.js). Each shows one thing at a time, big:
+// the step and how far along, one sentence, the one control or the few buttons this step is about, and the buttons
+// for now. The STUDIOS page (v-studios.js) dims the rest of the window and hands the room's rect here.
+const G = window.S88G, K = window.S88K, V = window.S88V, A = window.S88App, C = window.S88C, U = window.S88State.U;
+
+/** the top of a room: its step and progress, BACK, and the one sentence for now. Returns where the sentence ends
+ * @param {any} spec @param {number} x @param {number} y @param {number} w */
+function top(spec, x, y, w) {
+  const steps = /** @type {any[]} */ (spec.lesson), k = U.room.step, s = steps[k], phase = U.room.phase;
+  K.label('room.s.goal', x + 20, y + 18, w - 300, (k + 1) + ' OF ' + steps.length + ' · ' + String(s.goal).toUpperCase(), 'white', 'title');
+  G.fill(x + w - 260, y + 16, 150, 4, 'g3'); G.fill(x + w - 260, y + 16, Math.round(150 * U.room.done.filter(Boolean).length / steps.length), 4, 'plus');
+  if (k > 0) K.button('room.backBtn', x + w - 100, y + 8, 84, 22, { cmd: 'room.back', label: 'BACK', font: 'small' });
+  const say = phase === 'recap' ? s.recap : phase === 'show' ? (U.room.said || 'Watch and listen.') : s.ask;
+  const lines = G.wrap(say, w - 40, 'big').slice(0, 3);
+  lines.forEach((l, i) => G.text(x + 20, y + 54 + i * 26, l, phase === 'show' ? 'g10' : 'white', 'big'));
+  return y + 54 + lines.length * 26;
+}
+
+/** the buttons for now, bottom right: SHOW ME and START; the step's own while it is your turn; NEXT after
+ * @param {any} spec @param {number} x @param {number} y @param {number} w @param {number} h @param {string} start
+ * @param {{ id: string, cmd: string, label: string, icon?: string }[]} mine */
+function buttons(spec, x, y, w, h, start, mine) {
+  const steps = /** @type {any[]} */ (spec.lesson), k = U.room.step, phase = U.room.phase, bw = 180, bh = 48, by = y + h - bh - 16;
+  let bx = x + w - 20 - bw;
+  const put = (/** @type {string} */ id, /** @type {any} */ o) => { K.button(id, bx, by, bw, bh, Object.assign({ font: 'ui' }, o)); bx -= bw + 12; };
+  if (phase === 'goal') { put('room.showBtn', { cmd: 'room.show', label: 'SHOW ME', primary: true }); put('room.s.start', { cmd: start, label: 'START', icon: 'play' }); }
+  else if (phase === 'do') mine.forEach((b, i) => put(b.id, { cmd: b.cmd, label: b.label, icon: b.icon, primary: i === 0 }));
+  else if (phase === 'recap') { // (and the step's own PLAY: hear what you made)
+    put('room.nextBtn', { cmd: 'room.next', primary: true, label: k >= steps.length - 1 ? 'FINISH' : 'NEXT' }); put('room.redo', { cmd: 'room.step', args: { k }, label: 'AGAIN' });
+    if (mine[0]) put(mine[0].id, { cmd: mine[0].cmd, label: mine[0].label, icon: mine[0].icon });
+  }
+  return by;
+}
+
+const clamp = (/** @type {number} */ v, /** @type {number} */ a, /** @type {number} */ b) => Math.max(a, Math.min(b, v));
+
+// ---- MIX: the step's control big, the other faders small and dim beside it
+/** @param {any} spec @param {number} x @param {number} y @param {number} w @param {number} h */
+function mix(spec, x, y, w, h) {
+  G.fill(x, y - 6, w, h + 6, 'ink');
+  const k = A.roomMixControl(); if (!k) return;
+  const ty = top(spec, x, y, w), by = buttons(spec, x, y, w, h, 'room.mix.start', [
+    { id: 'room.s.play', cmd: 'room.play', label: A.playing() ? 'STOP' : 'PLAY', icon: A.playing() ? 'stop' : 'play' }, { id: 'room.showAgain', cmd: 'room.show', label: 'SHOW ME' }]);
+  const live = U.room.phase !== 'show', ay = ty + 24, ah = by - ay - 30;
+  if (k.what === 'pan') {
+    // a pan: one wide bar, left to right, the middle marked
+    const bx = x + 140, bw = w - 280, cy = ay + ah / 2, at = bx + (k.get() + 100) / 200 * bw;
+    G.ctext(x, cy - 52, w, k.names[k.t], 'amber', 'title');
+    G.fill(bx, cy - 22, bw, 44, 'g2'); G.fill(bx + bw / 2 - 1, cy - 30, 2, 60, 'g6');
+    G.fill(at - 14, cy - 30, 28, 60, 'paper');
+    G.ctext(bx - 60, cy, 50, 'L', 'g10', 'big'); G.ctext(bx + bw + 10, cy, 50, 'R', 'g10', 'big');
+    G.ctext(x, cy + 54, w, k.get() === 0 ? 'THE MIDDLE' : Math.abs(Math.round(k.get())) + (k.get() < 0 ? ' LEFT' : ' RIGHT'), 'white', 'title');
+    if (live) K.region(bx - 20, cy - 34, bw + 40, 68, { id: 'room.s.fader', kind: 'slider', cursor: 'ew', cmd: 'room.mix.set', tip: 'Drag left or right',
+      get: () => k.get(), set: (/** @type {number} */ v) => C.exec('room.mix.set', { value: v }), min: -100, max: 100, def: 0,
+      down: (qx) => C.exec('room.mix.set', { value: clamp((qx - bx) / bw * 200 - 100, -100, 100) }), move: (qx) => C.exec('room.mix.set', { value: clamp((qx - bx) / bw * 200 - 100, -100, 100) }) });
+    return;
+  }
+  // a level or a send: the four tracks as faders, this one big and lit, the others narrow and dim
+  const big = 150, small = 56, gap = 40, total = big + 3 * small + 3 * gap, x0 = x + Math.floor((w - total) / 2);
+  let cx = x0;
+  for (let t = 0; t < 4; ++t) {
+    const on = t === k.t, cw = on ? big : small, v = on ? k.get() : k.levels[t], fy = ay + 20, fh = ah - 40;
+    G.fill(cx, fy, cw, fh, on ? 'g2' : 'g1');
+    G.fill(cx + (on ? 10 : 4), fy + fh - fh * v / 100, cw - (on ? 20 : 8), fh * v / 100, on ? (k.what === 'send' ? 'mB' : 'amber') : 'g4');
+    if (on) G.fill(cx - 6, fy + fh - fh * v / 100 - 5, cw + 12, 10, 'paper');
+    G.ctext(cx - 20, fy + fh + 16, cw + 40, k.names[t], on ? 'white' : 'g6', on ? 'title' : 'small');
+    if (on) G.ctext(cx, fy - 12, cw, (k.what === 'send' ? 'REVERB ' : '') + Math.round(v), 'white', 'title');
+    if (on && live) {
+      const val = (/** @type {number} */ qy) => clamp((fy + fh - qy) / fh * 100, 0, 100);
+      K.region(cx - 10, fy - 10, cw + 20, fh + 20, { id: 'room.s.fader', kind: 'slider', cursor: 'ns', cmd: 'room.mix.set', tip: 'Drag up or down',
+        get: () => k.get(), set: (/** @type {number} */ q) => C.exec('room.mix.set', { value: q }), min: 0, max: 100, def: 0,
+        down: (qx, qy) => C.exec('room.mix.set', { value: val(qy) }), move: (qx, qy) => C.exec('room.mix.set', { value: val(qy) }) });
+    }
+    cx += cw + gap;
+  }
+}
+
+// ---- CHORDS: your four chords big along the top, the numerals to tap below
+/** @param {any} spec @param {number} x @param {number} y @param {number} w @param {number} h */
+function chords(spec, x, y, w, h) {
+  G.fill(x, y - 6, w, h + 6, 'ink');
+  const c = A.roomChords(), st = /** @type {any} */ (A.roomStep()), want = /** @type {string[]} */ ((st && st.check && st.check.chords) || []);
+  const ty = top(spec, x, y, w), by = buttons(spec, x, y, w, h, 'room.try', [
+    { id: 'room.s.play', cmd: 'room.chords.play', label: c.busy ? 'STOP' : 'PLAY THE CHORDS', icon: c.busy ? 'stop' : 'play' }, { id: 'room.showAgain', cmd: 'room.show', label: 'SHOW ME' }]);
+  // the four places
+  const sw = 150, sh = 96, sg = 20, sx0 = x + Math.floor((w - (4 * sw + 3 * sg)) / 2), sy = ty + 26;
+  for (let i = 0; i < 4; ++i) {
+    const d = c.slots[i], sx = sx0 + i * (sw + sg), asked = i < want.length, right = d >= 0 && asked && (!want[i] || c.nums[d] === want[i]);
+    G.fill(sx, sy, sw, sh, c.at === i ? 'amber' : d < 0 ? 'g2' : U.room.phase === 'do' && asked && want[i] ? (right ? 'plusDk' : 'g5') : 'g4');
+    if (d >= 0) { G.ctext(sx, sy + 38, sw, c.nums[d], 'white', 'big'); G.ctext(sx, sy + 70, sw, c.names[d], 'g12', 'big'); }
+    else G.ctext(sx, sy + sh / 2, sw, String(i + 1), 'g6', 'title');
+    if (d >= 0 && U.room.phase === 'do') K.region(sx, sy, sw, sh, { id: 'room.s.slot' + i, cursor: 'hand', cmd: 'room.chord.clear', args: { i }, tip: 'Take this chord out', click: () => C.exec('room.chord.clear', { i }) });
+  }
+  // the numerals
+  const nb = 7, bw = Math.min(130, Math.floor((w - 40 - 12 * (nb - 1)) / nb)), bh = 84, bx0 = x + Math.floor((w - (nb * bw + (nb - 1) * 12)) / 2), ny = Math.max(sy + sh + 40, Math.floor((sy + sh + by) / 2) - bh / 2);
+  c.nums.forEach((n, d) => {
+    const bx = bx0 + d * (bw + 12);
+    K.button('room.s.chord' + d, bx, ny, bw, bh, { cmd: 'room.chord', args: { d }, label: n, icon: null, font: 'big', tip: c.names[d] + ': ' + n });
+    G.ctext(bx, ny + bh + 16, bw, c.names[d], 'g10', 'big');
+  });
+}
+
+// ---- FORM: your song as a row of blocks along the top, the band's sections to add below
+const KIND_COL = /** @type {Record<string, Colour>} */ ({ INTRO: 'g8', VERSE: 'mB', CHORUS: 'mO', BRIDGE: 'mP', SOLO: 'mG', OUTRO: 'g8', BREAK: 'g10', BUILD: 'mG', DROP: 'mO', HEAD: 'mO', TAG: 'g8' });
+/** @param {any} spec @param {number} x @param {number} y @param {number} w @param {number} h */
+function form(spec, x, y, w, h) {
+  G.fill(x, y - 6, w, h + 6, 'ink');
+  const f = A.roomBlocks();
+  const ty = top(spec, x, y, w), by = buttons(spec, x, y, w, h, 'room.try', [
+    { id: 'room.s.play', cmd: 'room.form.play', label: A.playing() ? 'STOP' : 'PLAY THE SONG', icon: A.playing() ? 'stop' : 'play' }, { id: 'room.showAgain', cmd: 'room.show', label: 'SHOW ME' }]);
+  // your song, in order: a block each, a tap takes it out
+  const oy = ty + 40, ow = Math.min(130, Math.floor((w - 40 - 8 * 11) / 12)), oh = 64;
+  G.text(x + 20, oy - 14, 'YOUR SONG', 'g10', 'title');
+  if (!f.order.length) { G.fill(x + 20, oy, w - 40, oh, 'g1'); G.text(x + 36, oy + oh / 2, 'Nothing yet: tap a section below.', 'g6', 'big'); }
+  f.order.forEach((k, i) => {
+    const bx = x + 20 + i * (ow + 8);
+    G.fill(bx, oy, ow, oh, KIND_COL[k] || 'amber'); G.ctext(bx, oy + oh / 2, ow, G.fit(k, ow - 6, 'ui'), 'black', 'ui');
+    if (U.room.phase === 'do') K.region(bx, oy, ow, oh, { id: 'room.s.placed' + i, cursor: 'hand', cmd: 'room.block.take', args: { i }, tip: 'Take ' + k + ' out', click: () => C.exec('room.block.take', { i }) });
+  });
+  // the sections to add
+  const n = f.blocks.length, bw = Math.min(170, Math.floor((w - 40 - 14 * (n - 1)) / Math.max(1, n))), bh = 90, bx0 = x + Math.floor((w - (n * bw + (n - 1) * 14)) / 2), ny = Math.floor((oy + oh + by) / 2) - bh / 2;
+  f.blocks.forEach((k, i) => K.button('room.s.block' + i, bx0 + i * (bw + 14), ny, bw, bh, { cmd: 'room.block', args: { name: k }, label: k, icon: null, font: 'big', col: KIND_COL[k] || 'amber', on: true }));
+  if (U.room.phase === 'do' && f.missing) G.text(x + 20, by + 24, f.missing, 'amber', 'big');
+}
+
+V.roomViews = { mix, chords, form };
+})();

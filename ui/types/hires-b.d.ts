@@ -28,6 +28,8 @@ interface S88ScreenApi {
   studyStrip():void;
   /** the one rect left lit this frame: the rest of the window dimmed, the chrome too */
   spot: Rect | null;
+  /** the rooms drawn in their own file (v-room-surfaces.js), by surface */
+  roomViews: Record<string, (spec: any, x: number, y: number, w: number, h: number) => void>;
   rollHint(x:number,y:number,w:number,h:number,mx:number,my:number,pitches:number[]):void;
   studyTarget(x:number,y:number,w:number,h:number,first:boolean):void;
   tutorialPointer(x:number,y:number,size:number):void;
