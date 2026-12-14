@@ -136,6 +136,7 @@ enum Op : uint8_t {
     // nowhere else. Each instruction inside costs its price plus REGION_STEP a sample, a scalar one too (it runs each sample)
     SAMPLE,
     END,
+    QVAR,    // biquad d at K a Hz and K b Q, imm 0 low, 1 high, 2 all, 3 band
     OP_COUNT
 };
 

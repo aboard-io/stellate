@@ -492,7 +492,7 @@ bool access(const Ins& in, int* rd, int& nr, int* wr, int& nw) {
 bool pure(int op) {
     switch (op) {
     case KSET: case KMOV: case KADD: case KSUB: case KMUL: case KDIV: case KMIN: case KMAX: case KADDI: case KMULI:
-    case KPOW: case KSIN: case KFLOOR: case KLEN: case KNOTE: case QLP: case QHP: case QAP: case KFN: case QBP: return true;
+    case KPOW: case KSIN: case KFLOOR: case KLEN: case KNOTE: case QLP: case QHP: case QAP: case KFN: case QBP: case QVAR: return true;
     default: return false;
     }
 }
@@ -559,7 +559,7 @@ void Machine::decode() {
         uint16_t m = maskOf[wr[0]]; // (rerun whenever an earlier writer of its register is)
         for (int j = 0; j < nrd; ++j) m |= rd[j] < KIN ? uint16_t(1u << rd[j]) : isInput(rd[j]) ? uint16_t(1u << KX) : maskOf[rd[j]];
         if (in.op == KNOTE) m |= uint16_t(in.imm == 2 ? 1u << (KIN + 2) : in.imm != 0 ? 1u << (KIN + 1) : 1u << KIN);
-        if (in.op == QLP || in.op == QHP || in.op == QAP || in.op == QBP) m |= uint16_t(1u << 4); // (designed at the rate)
+        if (in.op == QLP || in.op == QHP || in.op == QAP || in.op == QBP || in.op == QVAR) m |= uint16_t(1u << 4); // (designed at the rate)
         if (m == 0) m = ONCE;
         // A reused register retains only its last value between chunks. If
         // a reader can run without the writer of its intermediate value,
@@ -598,7 +598,7 @@ void Machine::decode() {
         switch (in.op) {
         case BPHASE: case BGLIDE: case BNOISE: x.k = &K[in.a]; break;
         case BLAG: x.k = &K[in.b]; break;
-        case QLP: case QHP: case QAP: case QBP: x.p = &Q[in.d]; break;
+        case QLP: case QHP: case QAP: case QBP: case QVAR: x.p = &Q[in.d]; break;
         case BQ: x.p = &Q[in.b]; break;
         case DTAP: x.p = &L[in.b]; break;
         case DWRITE: x.p = &L[in.d]; break;
@@ -1456,6 +1456,14 @@ void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, do
             if (im != 0) for (int i = 0; i < m; ++i) { e = a[i] > e ? a[i] : e * dn; d[i] = e; }
             else for (int i = 0; i < m; ++i) { e += (a[i] - e) * (a[i] > e ? up : dn); d[i] = e; }
             k[0] = std::fabs(e) < 1e-30 ? 0 : e;
+            break;
+        }
+        case QVAR: {
+            const double q = std::clamp(kb, .1, 128.);
+            if (im == 0) Q[in.d].lowpass(ka, q, sr);
+            else if (im == 1) Q[in.d].highpass(ka, q, sr);
+            else if (im == 2) Q[in.d].allpass(ka, q, sr);
+            else bandpass(Q[in.d], ka, q, sr);
             break;
         }
         case QBP: bandpass(Q[in.d], ka, im, sr); break;

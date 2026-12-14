@@ -104,7 +104,8 @@
     ["FVOCODE","F","F","K",0,0,1,0,7,3],
     ["CONV","B","B","-",0,0,1,0,1,3],
     ["SAMPLE","-","-","-",4,0,0,0,0,4],
-    ["END","-","-","-",0,0,0,0,0,4]
+    ["END","-","-","-",0,0,0,0,0,4],
+    ["QVAR","Q","K","K",1,1,1,0,3,4]
   ]/*END*/;
   // the native blocks a program may call (NATIVE): the machine's own inserts, each at its price, in the engine's order
   // (USER and MULTIMODE left out; Model.cpp INSERT_NAMES and INS_COST, held to them by tests/s88micro.cpp). A name may end in ":m", the slot's mode.
@@ -1512,6 +1513,7 @@
             else for (let i = 0; i < m; ++i) { e += (a[i] - e) * (a[i] > e ? up : dn); d[i] = e; }
             K[bi] = Math.abs(e) < 1e-30 ? 0 : e; break;
           }
+          case 'QVAR': design(Q[di], im, ka, Math.max(.1,Math.min(128,kb)), sr); break;
           case 'QBP': design(Q[di], 3, ka, im, sr); break;
           case 'NATIVE': { const a1 = B[ai + 1], d1 = B[di + 1]; for (let i = 0; i < m; ++i) { const x = f32(a[i]), y = f32(a1[i]); d[i] = x; d1[i] = y; } break; }
           case 'BVCO': {

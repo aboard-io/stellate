@@ -421,6 +421,19 @@ end`);
     }
     check(worst===0,'factory SMOOTHER against independent filter equations at '+rate+' Hz, worst sample difference '+worst);
   }
+  for (const [mode,kind] of ['lowpass','highpass','allpass','bandpass'].entries()) {
+    const stage=E.from('effect SWEEP\nknob WIDTH = 50\n'+kind+'(1700, WIDTH * 200)\nend');
+    const row=stage.prog.code.find(c=>c[0]==='QVAR');
+    check(row && row[4]===mode && MC.verify(stage.prog).ok,kind+' accepts control-rate Q');
+    const x=Array(137).fill(0), y=x.slice(); x[0]=1;
+    for (const value of [0,8,100]) {
+      const ref=await S.run(E.reference(stage,x,y,{sr,knobs:[value]}),quiet);
+      const js=MC.machine(stage.prog,sr).run(x,y,[value]), engine=call('microRun',stage.prog,x,y,[value],sr);
+      const expected=ref.ok?JSON.parse(ref.out[0]):[];
+      check(ref.ok && js.L.some(v=>v!==0) && js.L.every((v,i)=>Math.abs(v-expected[i])<1e-6 &&
+        js.R[i]===0 && engine[1][i]===0 && v===Math.fround(engine[0][i])),kind+' variable Q at '+value+'% '+(ref.error||''));
+    }
+  }
   for (const [kind,op] of [['highpass','QHP'],['lowpass','QLP'],['bandpass','QBP'],['allpass','QAP']]) {
     const stage=E.from('effect FILTERS\nknob F = 50\n'+kind+'(2000 * F, 0.7)\nlowpass(8000, 1)\nend');
     const rows=MC.instructionRows(stage.prog), index=rows.findIndex(row=>row.op===op);
@@ -448,7 +461,7 @@ end`);
         v===Math.fround(engine[0][i])), 'named filters share coefficients and isolate histories '+(feedback?'in feedback':'in blocks'));
   }
   for (const [body,msg] of [['highpass(left,1)',/frequency/],
-    ['let wet = lowpass(left, right, 1)',/frequency/],['let wet = highpass(left, 200)',/signal/],['lowpass(20,0)',/constant Q/],
+    ['let wet = lowpass(left, right, 1)',/frequency/],['let wet = highpass(left, 200)',/signal/],['lowpass(20,0)',/constant Q/],['lowpass(20,129)',/constant Q/],['bandpass(200,left)',/filter Q/],
     ['let x = left\nallpass(50,1)',/first calculation/],['left = bandpass(200,1)',/own line/],
     ['highpass(20,1)\n'.repeat(17),/16 stereo/]]) {
     let failure;

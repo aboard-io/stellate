@@ -1007,9 +1007,10 @@
       if (e.args.length!==start+2) throw bad(line,'Use '+e.f+'('+(named?'signal, ':'')+'frequency, Q).');
       const hz=want(ex(e.args[start],env),e.f), q=want(ex(e.args[start+1],env),e.f);
       if (!chOf(hz)) throw bad(line,'Use a number or control for the filter frequency.');
-      if (!isC(q) || !(q.c>=0.1 && q.c<=40)) throw bad(line,'Use a constant Q between 0.1 and 40.');
+      if (!chOf(q)) throw bad(line,'Use a number or control for filter Q. Audio changes within the block.');
+      if (isC(q) && !(q.c>=0.1 && q.c<=128)) throw bad(line,'Use a constant Q between 0.1 and 128.');
       const frequency=reg(hz).r;
-      const key=[e.f,frequency,q.c].join('/');
+      const key=[e.f,frequency,isC(q)?q.c:'K'+q.r].join('/');
       const other=halfFilters.get(key);
       if (named && other!=null) {
         halfFilters.delete(key);
@@ -1018,7 +1019,8 @@
       if (filterCount>=MC.NBQ) throw bad(line,'DSP-88 has room for '+MC.NBQ+' stereo filters.');
       const index=filterCount++;
       if (named) halfFilters.set(key,index);
-      emit(true,/** @type {string} */ (filters.get(e.f)),index,frequency,0,q.c);
+      if (isC(q) && q.c<=40) emit(true,/** @type {string} */ (filters.get(e.f)),index,frequency,0,q.c);
+      else emit(true,'QVAR',index,frequency,reg(q).r,[...filters.keys()].indexOf(e.f));
       return {index,channel:0};
     }
     /** statements @param {any[]} list @param {Map<string, Ent>} env */
@@ -1598,7 +1600,7 @@ end`);
       'def filter_(z, i, sr, kind, x, hz, q)',
       '  let w = 6.283185307179586 * clamp(hz, 10, sr * 0.45) / sr',
       '  let c = cos(w)',
-      '  let alpha = sin(w) / (2 * q)',
+      '  let alpha = sin(w) / (2 * clamp(q, 0.1, 128))',
       '  let norm = 1 + alpha',
       '  let a1 = -2 * c / norm',
       '  let a2 = (1 - alpha) / norm',

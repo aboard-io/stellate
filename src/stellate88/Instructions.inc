@@ -103,3 +103,4 @@
     // ---- (version 4, spec 72) a per-sample region: SAMPLE's price the copies in and out each sample
     { "SAMPLE", K_NONE, K_NONE, K_NONE, 4, false, false, 0, 0, 4 },
     { "END", K_NONE, K_NONE, K_NONE, 0, false, false, 0, 0, 4 },
+    { "QVAR", K_Q, K_K, K_K, 1, true, true, 0, 3, 4 },
