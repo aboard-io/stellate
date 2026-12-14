@@ -556,14 +556,26 @@ V.effectScope=(d,x,y,w,h)=>{
       const start=Math.floor(i*width/n);
       const bar=Math.max(1,Math.floor((i+1)*width/n)-start-1);
       const l=Math.round(span*Math.sqrt(left[i]/peak)), r=Math.round(span*Math.sqrt(right[i]/peak));
+      if (i===d.heardBand) G.fill(x+12+start,y+1,bar,h-12,'wellLine');
       if (l) G.fill(x+12+start,mid-l,bar,l,'opTABLE');
       if (r) G.fill(x+12+start,mid+1,bar,r,'amber');
     }
-    const label=n+(n===1?' BAND':' BANDS');
+    const lanes=d.bandPreview?.lanes;
+    const selected=d.heardBand;
+    const count=n+(n===1?' BAND':' BANDS');
+    const label=selected!=null && lanes?.[selected] ?
+      (w<150?'':'BAND ')+(selected+1)+'/'+n+'  '+Math.round(lanes[selected].hz)+' Hz' :
+      !lanes ? count : w<150 ? 'TAP A BAND ('+n+')' : count+'  TAP TO HEAR';
     G.text(x+Math.floor((w-G.tw(label,'small'))/2),y+h-6,label,'wellText','small');
-    if (n>1 && w>=112) {
-      G.text(x+3,y+h-6,'LOW','wellText','small');
-      G.text(x+w-3-G.tw('HIGH','small'),y+h-6,'HIGH','wellText','small');
+    if (lanes?.length===n) {
+      K.region(x+12,y,width,h-10,{id:'sp.effect.bands',cmd:'spl.effect',cursor:'finger',
+        tip:'Hear one band before the dry mix. Effect plays the full sound.',
+        click:mx=>{
+          // Invert the rounded bar edges, including the last pixel.
+          const pixel=Math.floor(mx)-(x+12);
+          const band=Math.ceil((pixel+1)*n/width)-1;
+          C.exec('spl.effect',{band:Math.max(0,Math.min(n-1,band))});
+        }});
     }
     return;
   }

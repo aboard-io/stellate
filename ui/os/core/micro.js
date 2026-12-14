@@ -1378,6 +1378,11 @@
     // (49.4) the vector registers and each vector instruction's memory: a bank's design and filters, an envelope, last gains
     const vec = ok ? vecLanes(code, nkOf(prog.mc == null ? VERSION : prog.mc)) : { lanes: [] }, vn = vec.lanes || [];
     const V = vn.some(n => n > 0) ? Array.from({ length: NVEC }, () => Array.from({ length: NLANE }, () => new Float64Array(CHUNK))) : [];
+    // Only Script asks for individual bands. Track the first block's
+    // filter centres through the same physical registers as their signals.
+    const preview=opt?.bandPreview;
+    const centres=preview ? Array.from({length:NVEC},()=>new Float64Array(NLANE)) : null;
+    let captured=0;
     const vst = code.map((c, i) => { const nm = OPS[c[0]][0], n = vn[i] || 0; return new Float64Array(nm === 'VBANK' ? 4 + 3 * n + 2 * n * (c[4] >= 64 ? 2 : 1) : nm === 'VENV' ? n : nm === 'VMIX' && c[4] ? 2 * n : 0); });
     const L = (ok ? prog.lines || [] : []).map(s => ({ buf: new Float32Array(Math.max(Math.floor(s * srate), CHUNK) + 4), w: 0 })); // (a chunk long at least, as the engine's)
     const FR = window.S88MicroFrame, fm = ok && FR ? FR.makeFrames(prog, code.map(c => [OPS[c[0]][0], c[1], c[2], c[3], c[4], c[5]]), srate, opt && opt.impulse) : null; // (49.6)
@@ -1854,6 +1859,7 @@
               s0[0] = lo; s0[1] = hi; s0[2] = q; s0[3] = sr;
               for (let l = 0; l < n; ++l) {
                 const hz = n > 1 ? lo * Math.pow(hi / lo, l / (n - 1)) : lo, w = 2 * Math.PI * hz / sr, al = Math.sin(w) / (2 * q), a0 = 1 + al;
+                if (centres && !captured) centres[di][l]=hz;
                 s0[4 + 3 * l] = al / a0; s0[5 + 3 * l] = -2 * Math.cos(w) / a0; s0[6 + 3 * l] = (1 - al) / a0;
               }
             }
@@ -1869,6 +1875,7 @@
             break;
           }
           case 'VENV': {
+            if (centres && !captured) centres[di].set(centres[ai]);
             const e = vst[ip], up = K[bi], dn = K[bi + 1];
             for (let l = 0; l < vn[ip]; ++l) {
               const x = V[ai][l], y = V[di][l]; let v = e[l];
@@ -1877,9 +1884,13 @@
             }
             break;
           }
-          case 'VMUL': for (let l = 0; l < vn[ip]; ++l) { const x = V[ai][l], w = V[bi][l], y = V[di][l]; for (let i = 0; i < m; ++i) y[i] = x[i] * w[i]; } break;
+          case 'VMUL':
+            // The first input carries the sound, the second its gain.
+            if (centres && !captured) centres[di].set(centres[ai]);
+            for (let l = 0; l < vn[ip]; ++l) { const x = V[ai][l], w = V[bi][l], y = V[di][l]; for (let i = 0; i < m; ++i) y[i] = x[i] * w[i]; } break;
           case 'VROT': {
             const n = vn[ip], r = Math.round(K[bi]), sh = Number.isFinite(r) ? ((r % n) + n) % n : 0;
+            if (centres && !captured) for (let l=0;l<n;l++) centres[di][l]=centres[ai][(l+sh)%n];
             for (let l = 0; l < n; ++l) V[di][l].set(V[ai][(l + sh) % n].subarray(0, m));
             break;
           }
@@ -1890,20 +1901,24 @@
             for (let l = 0; l < n; ++l) {
               const pv = K[bi + l], pn = cl(Number.isFinite(pv) ? pv : 0, -1, 1), th = (pn + 1) * Math.PI / 4;
               const gl = Math.cos(th) * Math.SQRT2, gr = Math.sin(th) * Math.SQRT2, gl0 = g[2 * l], gr0 = g[2 * l + 1], dl = (gl - gl0) / m, dg = (gr - gr0) / m, x = V[ai][l];
-              for (let i = 0; i < m; ++i) { tl[i] += x[i] * (gl0 + dl * (i + 1)); tr[i] += x[i] * (gr0 + dg * (i + 1)); }
-              // Script's optional meter reads the same per-band pan ramp
-              // as the mix, before the dry signal and high-pass are added.
-              if (opt?.bandMeter) {
-                const [left,right]=opt.bandMeter;
-                let pl=left[l]||0, pr=right[l]||0;
+              // Listen before the dry signal and high-pass are added.
+              if (opt?.bandMeter || preview) {
+                const lane=preview && centres && captured<preview.length ?
+                  (preview.lanes[l]??={hz:centres[ai][l],left:new Float32Array(preview.length),right:new Float32Array(preview.length)}) : null;
+                let pl=opt.bandMeter?.[0][l]||0, pr=opt.bandMeter?.[1][l]||0;
                 for (let i=0;i<m;i++) {
-                  pl=Math.max(pl,Math.abs(x[i]*(gl0+dl*(i+1))));
-                  pr=Math.max(pr,Math.abs(x[i]*(gr0+dg*(i+1))));
+                  const a=x[i]*(gl0+dl*(i+1)), b=x[i]*(gr0+dg*(i+1));
+                  tl[i]+=a; tr[i]+=b;
+                  pl=Math.max(pl,Math.abs(a)); pr=Math.max(pr,Math.abs(b));
+                  if (lane && captured+i<lane.left.length) {
+                    lane.left[captured+i]=a; lane.right[captured+i]=b;
+                  }
                 }
-                left[l]=pl; right[l]=pr;
-              }
+                if (opt.bandMeter) { opt.bandMeter[0][l]=pl; opt.bandMeter[1][l]=pr; }
+              } else for (let i = 0; i < m; ++i) { tl[i] += x[i] * (gl0 + dl * (i + 1)); tr[i] += x[i] * (gr0 + dg * (i + 1)); }
               g[2 * l] = gl; g[2 * l + 1] = gr;
             }
+            if (preview) captured+=m;
             for (let i = 0; i < m; ++i) { d[i] = tl[i]; dr[i] = tr[i]; }
             break;
           }

@@ -547,7 +547,11 @@ end`);
       const rate=32000, bpm=127, pos=31.98, step=bpm/(15*rate);
       for (const side of [null,inR]) {
         const bandMeter=[[],[]], note=side?-1:57;
-        const js=MC.machine(p,rate,{side,note,bandMeter}).run(inL,inR,p.defaults,bpm,pos,step);
+        const bandPreview={length:137,lanes:[]};
+        const js=MC.machine(p,rate,{side,note,bandMeter,bandPreview}).run(inL,inR,p.defaults,bpm,pos,step);
+        check(bandPreview.lanes.length===count && bandPreview.lanes.every(({hz,left,right},i)=>
+          Math.abs(hz-120*60**(i/Math.max(1,count-1)))<1e-6 && left.length===137 && right.length===137),
+          name+' captures the carrier frequencies and a bounded stereo excerpt');
         const wasm=call('microRun',p,inL,inR,p.defaults,rate,null,null,null,null,null,side,note,1,[bpm,pos,step]);
         const worst=Math.max(...[js.L,js.R].map((ch,k)=>Math.max(...ch.map((v,i)=>Math.abs(v-wasm[k][i])))));
         check(worst<1e-6 && bandMeter.every(ch=>ch.length===count && ch.every(Number.isFinite) && ch.some(v=>v>0)),
@@ -645,6 +649,16 @@ end`);
   let fullBank;
   try { E.from(crowded.join('\n')); } catch(e) { fullBank=e; }
   check(fullBank?.line===6 && /four live banks/.test(fullBank.message),'vector pressure identifies the fifth live bank');
+  {
+    const r=E.from('effect TEST\n'+makeBank+'let moved = rotateBands(bank, 2)\nmixBands(moved,1,1)\nend');
+    const bandPreview={length:137,lanes:[]}, m=MC.machine(r.prog,sr,{bandPreview});
+    const a=m.run(l.slice(0,71),rr.slice(0,71),[]), b=m.run(l.slice(71,155),rr.slice(71,155),[]);
+    const lanes=bandPreview.lanes;
+    check(lanes.length===5 && lanes[3].hz===120 && Math.abs(lanes[2].hz-sr*0.45)<1e-6 &&
+      ['left','right'].every((key,k)=>[...a[k?'R':'L'],...b[k?'R':'L']].slice(0,137).every((v,i)=>
+        Math.abs(v-lanes.reduce((sum,lane)=>sum+lane[key][i],0))<1e-6)),
+      'rotated bands follow clamped filter centres and sum to the output across partial calls');
+  }
   const panTest=E.from('effect PAN\n'+makeBank+'for i in bank\npan = -1\nend\nmixBands(bank,1,1)\nend');
   const hardLeft=MC.machine(panTest.prog,sr).run(l,rr,[]);
   check(hardLeft.L.some(v=>v!==0) && hardLeft.R.every(v=>v===0),'band pan reaches hard left without leaking into right');

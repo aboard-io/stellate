@@ -1700,6 +1700,26 @@ module.exports = (H, assert) => {
       });
     } finally { V.setSong(original); Object.assign(U.design,design); Object.assign(U.spl,saved); H.frames(1); }
   };
+  T['lo-res: SCRIPT auditions a single band by touch'] = async () => {
+    const saved={...U.spl}, design={...U.design}, L=window.S88L, play=L.playBuffer;
+    let sound;
+    try {
+      L.playBuffer=buf=>{ sound=buf; return true; };
+      await lores(async()=>{
+        LO.go('script'); await C.exec('spl.open',{name:'effects/band-shuffle'}); H.frames(2);
+        const before=json(), d=()=>window.S88App.effectDraft();
+        tapId('lo.sp.effect'); assert(await H.until(()=>d()?.wet)); H.frames(2);
+        const h=hit('sp.effect.bands');
+        tap(h.x+1,h.y+3);
+        assert.strictEqual(d().heardBand,0);
+        assert(sound[0].some(v=>v!==0));
+        assert(H.texts.some(t=>t.s.includes('120 Hz')));
+        tapId('lo.sp.effect.dry');
+        assert.strictEqual(d().heardBand,undefined);
+        assert.strictEqual(json(),before);
+      });
+    } finally { L.playBuffer=play; Object.assign(U.design,design); Object.assign(U.spl,saved); H.frames(1); }
+  };
   T['lo-res: SCRIPT previews Duck with an independent Input B switch'] = async () => {
     const original=V.clone(M.song), saved={...U.spl}, design={...U.design}, A=window.S88App;
     try {

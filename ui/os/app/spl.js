@@ -155,7 +155,7 @@ Doc.listeners.push((why,ops)=>{
   if (effect.bpm===M.song.bpm) return;
   const bpm=M.song.bpm || 120;
   const d=effect={...effect,...testBuffers(effect.read,bpm,effect.hit,!!effect.side,effect),
-    wet:undefined,peak:undefined,spectrum:undefined,error:undefined};
+    wet:undefined,peak:undefined,spectrum:undefined,error:undefined,bandPreview:undefined,bandMeter:undefined,heardBand:undefined};
   setTimeout(()=>renderEffect(d),60);
 });
 /** @param {boolean} hit */
@@ -217,7 +217,10 @@ function renderEffect(d) {
   const release=silent ? 0 : Math.round(d.dry.length*(d.hold??100)/100);
   const velocity=silent ? 0 : Math.fround((d.velocity??100)/127);
   const bandMeter=d.read.face.bands ? d.bandMeter=[[],[]] : undefined;
-  const dsp=window.S88Micro.machine(d.read.prog,testRate,{bandMeter,note:d.note,gate:+(release>0),vel:velocity});
+  // A one-second excerpt caps storage at 8 MB for 32 stereo lanes,
+  // even when a slow tempo stretches the full preview over several seconds.
+  const bandPreview=bandMeter ? d.bandPreview={length:Math.min(testRate,d.dry.length),lanes:[]} : undefined;
+  const dsp=window.S88Micro.machine(d.read.prog,testRate,{bandMeter,bandPreview,note:d.note,gate:+(release>0),vel:velocity});
   if (!dsp.ok) { d.error='The DSP could not load this program.'; return; }
   const bpm=d.bpm, inc=bpm/(15*testRate);
   const left=new Float32Array(d.dry.length), right=new Float32Array(left.length);
@@ -244,11 +247,22 @@ function previewEffect(a) {
   const prior=A.effectDraft(), read=A.effectPlan(U.spl.src);
   if (!read) return;
   if (a.source!=null) { if (prior) prior.source=a.source; return; }
-  if (a.dry!=null) {
-    const signal=prior && (a.dry ? [prior.dry,prior.dry] : prior.wet);
+  if (a.dry!=null || a.band!=null) {
+    if (!prior) return;
+    let signal=a.dry ? [prior.dry,prior.dry] : prior.wet;
+    let gain=0.28/Math.max(1,a.dry?1:prior.peak||0);
+    if (a.band!=null) {
+      const lane=prior.bandPreview?.lanes[a.band];
+      if (!Number.isInteger(a.band) || !lane || !prior.wet) return;
+      signal=[lane.left,lane.right];
+      // Bring a quiet band into earshot without changing its stereo balance.
+      let peak=0;
+      for (const ch of signal) for (const v of ch) peak=Math.max(peak,Math.abs(v));
+      if (!Number.isFinite(peak)) return;
+      gain=0.18/Math.max(0.00001,peak);
+    }
     if (!signal) return;
-    // Keep a common listening gain. Attenuate only peaks above full scale.
-    const gain=0.28/Math.max(1,a.dry?1:prior?.peak||0);
+    prior.heardBand=a.band;
     const out=signal.map(ch=>ch.map((v,i)=>v*gain*Math.min(1,i/32,(ch.length-1-i)/256)));
     if (!window.S88L.playBuffer(out,testRate)) Host.say('Use this effect on a track to hear it here.');
     return;
@@ -1645,7 +1659,7 @@ async function runPicture(/** @type {string} */ src) {
   return r;
 }
 C.defs('global', [
-  { id:'spl.effect',args:{k:'int?',value:'int?',source:'bool?',hit:'bool?',side:'bool?',note:'int?',hold:'int?',velocity:'int?',dry:'bool?'},label:'PREVIEW',icon:'pMix',
+  { id:'spl.effect',args:{k:'int?',value:'int?',source:'bool?',hit:'bool?',side:'bool?',note:'int?',hold:'int?',velocity:'int?',dry:'bool?',band:'int?'},label:'PREVIEW',icon:'pMix',
     tip:'Compare a test sound before and after this effect.',when:()=>!!A.effectPlan(U.spl.src),
     whyNot:'Open a single effect block',gen:()=>({}),run:(c,a)=>previewEffect(a) },
   { id:'spl.applyEffect',args:{},label:'ADD EFFECT',icon:'link',

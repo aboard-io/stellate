@@ -665,6 +665,10 @@ interface MicroProg { mc: number; name: string; about?: string; knobs?: string[]
 interface MicroNodeType { group: string; ins: [string, 'a' | 'c' | 's' | 'v'][]; outs: [string, 'a' | 'c' | 's' | 'v'][]; params: [string, number, number, number][]; about: string }
 /** (spec 74) a filter's sections: each a pole pair at w0, Q and a zero at wz (0: none), and a real pole when odd */
 interface MicroFilterDesign { secs: { w0: number; Q: number; wz: number }[]; real: number; gain: number }
+interface BandPreview {
+  length:number;
+  lanes:{hz:number; left:Float32Array; right:Float32Array}[];
+}
 interface S88MicroApi {
   halfBand:readonly number[];
   knobRange(n:MicroNode):{k:number;lo:number;hi:number;exp:boolean};
@@ -678,7 +682,7 @@ interface S88MicroApi {
   listing(p: Partial<MicroProg>): string[];
   compile(g: MicroGraph, name?: string): { ok: boolean; error: string; prog: MicroProg | null; cost: number };
   /** a program loaded at a rate, run as the engine's mc::Machine runs it (p: its four knobs, 0..100) */
-  machine(p: Partial<MicroProg>, sr: number, opt?: { bandMeter?: [number[],number[]]; scale?: number; key?: number; voice?: number; gate?: number; vel?: number; side?: ArrayLike<number> | null; note?: number; running?: boolean; impulse?: (name: string) => ({ data: ArrayLike<number>; rate: number } | null | undefined) }): { ok: boolean; latency: number; run(inL: ArrayLike<number>, inR: ArrayLike<number>, p: number[], bpm?: number, pos16?: number, inc16?: number): { L: Float32Array; R: Float32Array }; /** (THE RACKS) the voice's key from here on: gate, velocity */ note(g: number, v: number): void; /** (49.4) the KEY for the next run, the track's note and whether the song plays */ setSide(s: ArrayLike<number> | null): void; setTrack(note: number, running: boolean): void };
+  machine(p: Partial<MicroProg>, sr: number, opt?: { bandMeter?: [number[],number[]]; bandPreview?: BandPreview; scale?: number; key?: number; voice?: number; gate?: number; vel?: number; side?: ArrayLike<number> | null; note?: number; running?: boolean; impulse?: (name: string) => ({ data: ArrayLike<number>; rate: number } | null | undefined) }): { ok: boolean; latency: number; run(inL: ArrayLike<number>, inR: ArrayLike<number>, p: number[], bpm?: number, pos16?: number, inc16?: number): { L: Float32Array; R: Float32Array }; /** (THE RACKS) the voice's key from here on: gate, velocity */ note(g: number, v: number): void; /** (49.4) the KEY for the next run, the track's note and whether the song plays */ setSide(s: ArrayLike<number> | null): void; setTrack(note: number, running: boolean): void };
   /** (VOICE DESIGN) the machine's own waves as voice designs */
   VOICES: Record<string, { about: string; graph: MicroGraph }>;
   VOICE_PTS: number; VOICE_FRAMES: number;

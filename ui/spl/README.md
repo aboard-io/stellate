@@ -175,6 +175,8 @@ Each named filter remembers its own samples. Use the same cutoff variable and Q 
 
 Open [Band Shuffle](effects/band-shuffle.spl) in Script. Choose **1 beat** under Every, then raise Spread. The green bars show the left channel and the amber bars show the right, from low frequencies to high. Each bar records that band's peak over the preview. The meter reads the band mix before the dry sound and high frequencies come back in.
 
+Tap a bar to hear the first second of that band in stereo. The readout shows the band number and its starting centre frequency. The preview lifts quiet bands so you can hear them. Compare their levels using the bars. Press **Effect** to hear the full mix again. Auditioning a band leaves your program alone.
+
 Choose **Source**. Change `let count = 16` to `let count = 7`. Preview again. The meter now has seven columns. With fewer bands, each turn moves a larger part of the spectrum. Try 24 next. In both factory programs you can choose any whole number from 1 to 32. Above 24, the examples use one filter stage per band to leave room for the rest of the circuit. At one band there is nowhere to shuffle.
 
 [Chaos Vocoder](effects/chaos-vocoder.spl) uses the same count setting. A vocoder takes the changing loudness of each band in one sound and applies it to the matching band in a second sound, the **carrier**. In the preview, disconnect Input B to hear two saw waves take over as the carrier. On a track, the saws follow its latest note.

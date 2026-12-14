@@ -1305,8 +1305,9 @@ module.exports = (H, assert) => {
     } finally { Object.assign(U.spl,saved); Object.assign(U.design,design); H.frames(1); }
   };
   T['design: Band meters follow the SPL bank count and second input'] = async () => {
-    const saved={...U.spl}, design={...U.design};
+    const saved={...U.spl}, design={...U.design}, play=L.playBuffer, heard=[];
     try {
+      L.playBuffer=(buf,hz)=>{assert.strictEqual(hz,32000); heard.push(buf); return true;};
       H.page('design');
       for (const [name,count] of [['band-shuffle',7],['chaos-vocoder',32]]) {
         await C.exec('spl.open',{name:'effects/'+name});
@@ -1320,9 +1321,19 @@ module.exports = (H, assert) => {
         const own=A.effectDraft();
         assert.ok(!own.side && own.wet && own.bandMeter.every(ch=>ch.length===count && ch.some(v=>v>0)));
         assert.notStrictEqual(d.bandMeter,own.bandMeter);
+        H.frames(2);
+        const area=H.hit('sp.effect.bands'), wet=own.wet, src=U.spl.src;
+        H.click(area.x+area.w-1,area.y+1); H.frames(2);
+        assert.strictEqual(own.heardBand,count-1);
+        assert.ok(heard.at(-1).every(ch=>ch.length===32000 && ch.some(v=>v!==0) && ch.every(v=>Math.abs(v)<0.181)));
+        assert.strictEqual(own.wet,wet);
+        assert.strictEqual(U.spl.src,src);
         lints(name);
+        H.click(...H.center(H.hit('sp.effect.wet')));
+        assert.strictEqual(own.heardBand,undefined);
+        assert.strictEqual(heard.at(-1)[0].length,wet[0].length);
       }
-    } finally { Object.assign(U.spl,saved); Object.assign(U.design,design); H.frames(1); }
+    } finally { L.playBuffer=play; Object.assign(U.spl,saved); Object.assign(U.design,design); H.frames(1); }
   };
   T['design: SPL labels exact positions on a continuous filter control'] = async () => {
     const saved={...U.spl}, design={...U.design};
