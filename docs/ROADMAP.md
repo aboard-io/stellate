@@ -34,7 +34,9 @@ All five SPL tutorials now run on both displays. [Rock](../ui/spl/tutorials/rock
   touches and seconds per step) and rewrite those steps.
 - [ ] Give the East Coast and West Coast rooms a sequencer like ACID LINE's, so a patch can become a part of a song
   without leaving the room.
-- [ ] Hear a patched (graph) design on DESIGN without putting it on a track, as an SPL effect is heard over BUZZ.
+- [ ] Commission rooms from players of other musics (maqam, dastgah, gamelan, tala), written with them in their own
+  terms. The room language has what they need: [a tuning, `tune` and `tuned`](../ui/spl/studios/README.md#rooms-from-other-musics).
+- [ ] Two people in one studio: one plays the line, one rides the filter, on two machines or one.
 
 [STUDIOS](../ui/os/hires/pages/v-studios.js) is a page of its own: big tiles, each a room written in SPL
 ([room words](../ui/spl/libraries/room.spl)) that chooses its instruments and its surface. A room's lesson is a loop:
@@ -42,6 +44,13 @@ GOAL, SHOW ME (the machine does it once and undoes it), MY TURN (every touch and
 move not counted as done) and RECAP. Progress is kept between visits; LESSON hides it to just play. OPEN IN EDITOR
 keeps the room's song in the full machine (a line made in ACID LINE opens on NOTES, in view); LEAVE puts back the song
 you had. [Room checks](../tests/ui/rooms.js) cover each.
+
+What you make in a room is never thrown away: LEAVE keeps it as a take and the room opens on it next time (START
+FRESH builds it anew). The recap leads with listening, HEAR BEFORE and HEAR AFTER; the touches and seconds a step
+took show only on HOW IT WENT. A step met by your own moves, before the lesson asks, is named: YOU FOUND THIS
+YOURSELF. MAKE YOUR OWN copies a room's script into the editor; RUN opens the copy as a studio of yours, kept with the
+others. HEAR on DESIGN plays a patched design with no track (a voice run LIVE, an effect over the test buzz), and AS I
+TURN plays it again after each knob or cable.
 
 [East Coast](../ui/spl/studios/east-coast.spl) and [West Coast](../ui/spl/studios/west-coast.spl) teach patching on
 racks built in SPL from the [modules](../ui/spl/libraries/modular) (a big black cabinet and a cream one).

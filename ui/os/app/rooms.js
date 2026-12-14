@@ -14,9 +14,9 @@ const A = window.S88App, C = window.S88C, M = window.S88, U = window.S88State.U,
 const L = window.S88L, P = window.S88Spl;
 
 /** @typedef {{ do: string, from?: string, to?: string, module?: string, knob?: string, value?: number, n?: number, s?: number, ms?: number, text?: string }} RoomAction */
-/** @typedef {{ cable?: string[], free?: string, knob?: string[], way?: string, value?: number, played?: number, passes?: boolean, slides?: number, accents?: number, changed?: number, all?: RoomCheck[] }} RoomCheck */
+/** @typedef {{ tuning?: string, cable?: string[], free?: string, knob?: string[], way?: string, value?: number, played?: number, passes?: boolean, slides?: number, accents?: number, changed?: number, all?: RoomCheck[] }} RoomCheck */
 /** @typedef {{ goal: string, show?: RoomAction[], ask?: string, check?: RoomCheck, recap: string, phase?: number }} RoomStep */
-/** @typedef {{ title: string, surface: string, setup?: string, course?: string, track?: number, tempo?: number, steps?: boolean, start?: RoomAction[], knobs?: { module: string, knob: string, label: string }[], lesson: RoomStep[] }} RoomSpec */
+/** @typedef {{ title: string, surface: string, tuning?: string, setup?: string, course?: string, track?: number, tempo?: number, steps?: boolean, start?: RoomAction[], knobs?: { module: string, knob: string, label: string }[], lesson: RoomStep[] }} RoomSpec */
 
 /** @type {RoomSpec | null} */
 let spec = null;
@@ -101,6 +101,11 @@ const selectRack = () => { const k = rackProg(); if (k < 0) return; U.design.too
 /** @param {RoomAction} x */
 async function act(x) {
   if (x.do === 'say') { U.room.said = String(x.text || ''); return; }
+  if (x.do === 'tune') { // (a tuning by name: the song's, as TUNING on CHORDS sets it; its name said while shown)
+    const k = tuningIndex(x.text); if (k < 0) return;
+    if (U.room.phase === 'show') U.room.said = 'Tuning the song to ' + window.S88D.TUNINGS[k].name + '. Listen.';
+    C.exec('song.tuning', { value: k }); return;
+  }
   const names = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
   if (U.room.phase === 'show') U.room.said = x.do === 'patch' ? 'Patching ' + x.from + ' into ' + x.to + '.' : x.do === 'unpatch' ? 'Pulling the cable out of ' + x.to + '.' :
     x.do === 'knob' ? 'Turning ' + x.module + ' ' + x.knob + ' to ' + x.value + '.' : x.do === 'note' ? 'Playing ' + names[(x.n | 0) % 12] + (((x.n | 0) / 12 | 0) - 1) + '. Listen.' : x.do === 'play' ? 'Playing the pattern. Listen.' : x.do === 'step' ? (x.n ? 'Step ' + ((x.s | 0) + 1) + ': ' + names[(x.n | 0) % 12] + (((x.n | 0) / 12 | 0) - 1) + '.' : 'A rest on step ' + ((x.s | 0) + 1) + '.') :
@@ -127,11 +132,15 @@ async function act(x) {
 }
 const wait = (/** @type {number} */ ms) => new Promise(res => setTimeout(res, ms));
 
+/** a built-in tuning by name (EQUAL the first), -1 if none @param {unknown} name */
+const tuningIndex = name => window.S88D.TUNINGS.findIndex((/** @type {{ name: string }} */ t) => t.name === String(name || '').toUpperCase());
+
 // ---- checks
 /** @param {RoomCheck | undefined} c @returns {boolean} */
 const met = c => {
   if (!c) return true;
   if (c.all) return c.all.every(met);
+  if (c.tuning != null) { const want = String(c.tuning).toUpperCase(), t = /** @type {{ name?: string } | null} */ (M.song.tuning); return want === 'EQUAL' ? !t : !!t && String(t.name || '').toUpperCase() === want; }
   if (c.cable) return hasCable(c.cable[0], c.cable[1]);
   if (c.free) { const b = jackOf(c.free, 'in'); return !!b && !A.rackOf(rackGraph(), 'VOICE').cables.some(x => x.to.node === b.node && x.to.port === b.port); }
   if (c.knob) { const k = knobOf(c.knob[0], c.knob[1]); return !!k && (c.way === 'below' ? k.value < +(c.value || 0) : k.value > +(c.value || 0)); }
@@ -242,6 +251,7 @@ async function open(id, fresh = false) {
       await C.exec('song.init', {}, { confirmed: true });
       if (setup) { const r = await A.splRun(setup); if (!r.ok) throw Error(room.setup + ', line ' + r.line + ': ' + r.error); }
       if (room.tempo) C.exec('song.bpm', { value: room.tempo });
+      if (room.tuning) { const k = tuningIndex(room.tuning); if (k < 0) throw Error('No tuning called ' + room.tuning); C.exec('song.tuning', { value: k }); }
       Object.assign(U.room, { track: room.track || 0, prog: (M.song.micro || []).length - 1 });
       for (const x of room.start || []) await act(x);
       if (A.selectTrack) A.selectTrack(U.room.track);

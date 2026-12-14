@@ -97,6 +97,19 @@ module.exports = (H, assert) => {
       assert.strictEqual(U.room.id, '', 'not opened'); assert(/surface/.test(U.spl.err), 'says why: ' + U.spl.err);
     } finally { if (U.room.id) C.exec('room.leave'); A.roomDropMine('my-acid-line'); for (const id of ['acid-line', 'my-acid-line']) A.roomDropTakes(id); A.setSong(JSON.stringify(start)); H.frames(1); }
   };
+  T['rooms: a room lays its own tuning on the song; tune() shows another and puts it back, tuned() checks it; a tuning not known is refused'] = async () => {
+    const start = V.clone(M.song), src = (t) => ['# @title My Rast', 'use "room"', 'let room = {', '  title: "MY RAST", surface: "rack", setup: "racks/acid-box", track: 1, tuning: "' + t + '", steps: true, knobs: [],',
+      '  lesson: [step("Hear the equal third", [tune("EQUAL"), listen(600)], "Set TUNING on CHORDS to EQUAL and listen to the third.", tuned("EQUAL"), "Equal, the third is a semitone wider or narrower than the three quarters of a tone in Rast.")]', '}'].join('\n');
+    try {
+      await A.roomRun(src('RAST')); H.frames(1);
+      assert.strictEqual(U.room.id, 'my-rast'); assert.strictEqual(M.song.tuning && M.song.tuning.name, 'RAST', 'the room in its tuning');
+      const shown = C.exec('room.show'); for (let i = 0; i < 40 && U.room.phase === 'show'; ++i) { H.wait(250); await H.tick(1); } await shown;
+      assert.strictEqual(M.song.tuning && M.song.tuning.name, 'RAST', 'shown in EQUAL, put back');
+      C.exec('song.tuning', { value: 0 }); A.roomTick(); assert.strictEqual(U.room.phase, 'recap', 'EQUAL: done'); assert.strictEqual(M.song.tuning, null);
+      C.exec('room.leave');
+      await assert.rejects(() => A.roomRun(src('NOPE')), /No tuning called NOPE/, 'a tuning not known refused');
+    } finally { if (U.room.id) C.exec('room.leave'); A.roomDropMine('my-rast'); A.roomDropTakes('my-rast'); A.setSong(JSON.stringify(start)); H.frames(1); }
+  };
   T['rooms: OPEN IN EDITOR from ACID LINE keeps the line and opens it on NOTES, in view; LEAVE puts back the song you had'] = async () => {
     const start = V.clone(M.song);
     try {

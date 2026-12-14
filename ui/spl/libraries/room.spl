@@ -24,6 +24,12 @@ def turn(module, knob, value)
   return {do: "knob", module: module, knob: knob, value: value}
 end
 
+# lay a tuning on the song, by name (EQUAL, JUST, PYTHAGOREAN, MEANTONE, RAST, BAYATI, SHUR, HOMAYUN, CHAHARGAH,
+# SLENDRO, PELOG, 19 EQUAL, 24 EQUAL): tune("RAST"). A room declares its own as `tuning: "RAST"`
+def tune(name)
+  return {do: "tune", text: name}
+end
+
 # hold a key for MS milliseconds (a MIDI note number)
 def hold(note, ms)
   return {do: "note", n: note, ms: ms}
@@ -90,6 +96,11 @@ end
 # N keys played, or the pattern played, since the step began
 def played(n)
   return {played: n}
+end
+
+# The song is in the tuning NAME
+def tuned(name)
+  return {tuning: name}
 end
 
 # a counterpoint course's phase passes its check (Fux)

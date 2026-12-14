@@ -4,6 +4,34 @@
 
 [Pulse](pulse.spl) is a [drum studio](https://3.stellate.app/?studio=pulse). It uses the same player with a single part. Tap a pad to audition it. Choose **Hit** to enter hits, **Accent** to emphasize a hit or **Velocity** to change its strength. Swing applies to the whole song.
 
+## Write a room
+
+A room is a studio with a lesson: [East Coast](east-coast.spl), [West Coast](west-coast.spl),
+[Acid Line](acid-line.spl) and [Fux](fux.spl). The file is data. It says `use "room"` and declares `let room = {...}`
+with the constructors in the [room library](../libraries/room.spl):
+
+- `title`, and `surface`: `"rack"` (a rack built by a `setup` script, played from its faceplates) or `"counterpoint"`.
+- `tuning`, if the music needs one: `"RAST"`, `"BAYATI"`, `"SHUR"`, `"HOMAYUN"`, `"CHAHARGAH"`, `"SLENDRO"`, `"PELOG"`,
+  `"JUST"`, `"PYTHAGOREAN"`, `"MEANTONE"`, `"19 EQUAL"` or `"24 EQUAL"`. The room opens in it.
+- `steps: true` for a sixteen-step sequencer under the rack, `knobs` for the few controls drawn big, `tempo`, `track`.
+- `lesson`, a list of `step(goal, show, ask, check, recap)`. SHOW is what the room does once while you watch:
+  `cable`, `uncable`, `turn`, `hold`, `listen`, `tune`, `setstep`, `slideon`, `accenton`. CHECK is what it waits for:
+  `patched`, `unpatched`, `turned`, `played`, `tuned`, `slides`, `accents`, `changed`, or `both` of two.
+
+To try one, open a room and press **Make your own**. The room's script opens in the editor as *My ...*. Change it
+and press **Run**: it opens as your studio and stays on STUDIOS, tagged MINE. A mistake names its line.
+
+Write a check as a result you can hear, not a single control. A player who gets there their own way, before the
+lesson asks, is told *You found this yourself*, and the step counts. The recap offers **Hear before** and
+**Hear after**. It shows the touches and seconds only when the player asks for them (**How it went**).
+
+### Rooms from other musics
+
+The machine has the tunings above, and samples such as darbuka, koto, sitar, shakuhachi and kalimba. A room in one of
+those traditions should be written with someone who plays in it: their goals, their way of teaching, their words for
+what you hear. Write it as a room like the others. The text is collected for translation like all script text
+(`npm run spl:index`).
+
 ## Wire a studio tool
 
 Open [Tape Loop](tool-tape-loop.spl) in Script. Find the three `Cx` nodes. Their values put the first three playback heads a quarter, a half and three quarters of the way around the tape. Try moving the first head to `0.125`. **Run** creates a separate patch in Music Effect Design. The original tool stays in the studio.
