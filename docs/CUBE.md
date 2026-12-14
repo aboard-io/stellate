@@ -120,6 +120,7 @@ the first ROM set; the native build and ctest were not run (wasm only).
 ## Meta cubes
 
 A meta cube has a generator at a corner, not a stored wave, and mixes it with the waves at its other corners. The
-first is NOISE: noise on the left, a sine on the right, both between; Y is the noise's TONE. The NOISE kind on SOUND
-makes it. Standing on the sine it is the plain sine, sample for sample. Next corners worth having: the other noise
-colours along Y, a pluck or a formant as a generator, and any wave set as the far end.
+first is NOISE, a cube of [2, 4, 4]: X is noise on the left and a wave on the right, both between; Y is the noise's
+colour (brown, pink, white, violet, and between); Z is the wave at the far end (sine, triangle, saw, pulse, and
+between). The NOISE kind on SOUND makes it, with MIX, WAVE and COLOUR bars. Standing on a wave it is that plain
+oscillator, sample for sample. Not yet: any wave set as the far end; a pluck or a formant as a generator.

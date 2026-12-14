@@ -721,7 +721,7 @@ module.exports = (H, assert) => {
       if (ty === 'TABLE' || ty === 'PD') { assert(!H.hit('op1.type' + i), ty + ' is a shape of OSC, not a kind'); H.clickId('op1.kind'); continue; }
       assert(H.hit('op1.type' + i), 'the kinds pop over'); H.clickId('op1.type' + i); assert.strictEqual(V.patch().ops[1].type, ty === 'OSC' ? 'TABLE' : ty); assert(!V.pop, 'closed after a choice');
       if (ty === 'OSC') assert.strictEqual(V.patch().ops[1].table, 'BASICS', 'the oscillator stands on BASICS'); }
-    H.clickId('op1.kind'); assert(H.hit('op1.noisekind'), 'NOISE among the kinds'); H.clickId('op1.noisekind'); assert(V.patch().ops[1].type === 'TABLE' && V.patch().ops[1].table === 'NOISE' && V.patch().ops[1].pos === 0, 'NOISE: the meta cube, noise on the left and a sine on the right'); H.frames(2); assert(H.hit('op1.pos') && H.hit('op1.posY'), 'SHAPE turns it toward the sine, TONE darkens it');
+    H.clickId('op1.kind'); assert(H.hit('op1.noisekind'), 'NOISE among the kinds'); H.clickId('op1.noisekind'); assert(V.patch().ops[1].type === 'TABLE' && V.patch().ops[1].table === 'NOISE' && V.patch().ops[1].pos === 0, 'NOISE: the meta cube, noise on the left and a sine on the right'); H.frames(2); assert(H.hit('op1.pos') && H.hit('op1.posY') && H.hit('op1.posZ'), 'MIX turns it toward the wave, COLOUR is the noise\'s, WAVE the far end');
     C.exec('op.shape', { k: 1, table: 'PD', x: 2 }); H.frames(2); assert(V.patch().ops[1].type === 'TABLE' && V.patch().ops[1].table === 'PD' && H.hit('op1.posY'), 'a PD shape: the oscillator, its DCW on the card');
     assert(H.hit('v.glide') && H.hit('v.glideMode.0') && H.hit('v.accent'), 'glide, glide mode, accent');
     H.clickId('snd.init'); assert.strictEqual(V.patch().name, 'INIT');

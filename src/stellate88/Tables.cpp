@@ -263,6 +263,20 @@ namespace {
 // glottis): each shape at Y's two ends (a lattice of [shapes, 2, 1]). The oscillator itself works them out (VoiceDsp.h)
 WaveSet genSet(const char* name, int gen, int shapes) {
     std::vector<std::vector<float>> fr;
+    if (gen == GEN_NOISE) { // a meta cube, [2, 4, 4]: X noise to the wave, Y the noise's colour (BROWN, PINK, WHITE, VIOLET), Z the wave (BASICS's four)
+        for (int z = 0; z < 4; ++z) for (int y = 0; y < 4; ++y) for (int x = 0; x < 2; ++x) {
+            std::vector<float> f(256);
+            for (int i = 0; i < 256; ++i) {
+                const double p = (i + 0.5) / 256, n = s88m::sin(double((i / (8 >> y)) * 7 + 1) * 12.9898) * 43758.5453; // (a picture of noise: finer as it brightens)
+                f[size_t(i)] = float(x == 0 ? (n - std::floor(n)) * 2 - 1 : z == 0 ? s88m::sin(2 * PI_ * p) : z == 1 ? (p < 0.5 ? 4 * p - 1 : 3 - 4 * p) : z == 2 ? 2 * p - 1 : (p < 0.5 ? 1 : -1));
+            }
+            fr.push_back(std::move(f));
+        }
+        const int nd[3] = { 2, 4, 4 };
+        WaveSet w = makeWaveSet(name, "OSC", fr, nd);
+        w.gen = gen;
+        return w;
+    }
     for (int y = 0; y < 2; ++y)
         for (int x = 0; x < shapes; ++x) {
             std::vector<float> f(256);
@@ -270,8 +284,7 @@ WaveSet genSet(const char* name, int gen, int shapes) {
             for (int i = 0; i < 256; ++i) {
                 const double p = (i + 0.5) / 256, tri = p < 0.5 ? 4 * p - 1 : 3 - 4 * p, saw = 2 * p - 1, pul = p < wd ? 1 : -1;
                 double v = 0;
-                if (gen == GEN_NOISE) { const double n = s88m::sin(double((i / (y ? 1 : 6)) * 7 + 1) * 12.9898) * 43758.5453; v = x == 0 ? (n - std::floor(n)) * 2 - 1 : s88m::sin(2 * PI_ * p); } // (a picture of noise: dark at Y's near end)
-                else if (gen == GEN_BASICS) v = x == 0 ? s88m::sin(2 * PI_ * p) : x == 1 ? tri : x == 2 ? saw : pul;
+                if (gen == GEN_BASICS) v = x == 0 ? s88m::sin(2 * PI_ * p) : x == 1 ? tri : x == 2 ? saw : pul;
                 else if (gen == GEN_COMBINED) v = x == 0 ? std::min(tri, saw) : x == 1 ? std::min(pul, saw) : x == 2 ? std::min(pul, tri) : std::min(pul, std::min(tri, saw));
                 else { const double a = y ? 0.9 : 0.4, k = 1 + (x % 4) + a * 3; v = s88m::sin(2 * PI_ * (p < 0.5 / k ? p * k : 0.5 + (p - 0.5 / k) / (1 - 0.5 / k) * 0.5)); } // (a phase bent, as the PD shapes are)
                 f[size_t(i)] = float(v);

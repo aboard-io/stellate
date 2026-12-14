@@ -251,7 +251,8 @@ const kindName = op => isNoise(op) ? 'NOISE' : op.type === 'TABLE' ? 'OSC' : op.
 // a generated set's wave where the operator stands: the two shapes around X mixed, at Y
 /** @param {Operator} op */
 const genFn = op => { const n = M.GEN[op.table].length, fx = Math.max(0, Math.min(1, (op.pos || 0) / 127)) * (n - 1), x0 = Math.min(n - 1, Math.floor(fx)), a = Math.abs(fx - Math.round(fx)) <= 0.03 ? 0 : fx - x0, xa = a ? x0 : Math.round(fx), y = op.posY == null ? 64 : op.posY;
-  return (/** @type {number} */ q) => M.genWave(op.table, xa, y, q) * (1 - a) + (a ? M.genWave(op.table, Math.min(n - 1, xa + 1), y, q) * a : 0); };
+  const z = op.posZ || 0;
+  return (/** @type {number} */ q) => M.genWave(op.table, xa, y, q, z) * (1 - a) + (a ? M.genWave(op.table, Math.min(n - 1, xa + 1), y, q, z) * a : 0); };
 const chipVoice = (pt, k) => { const ch = /** @type {any} */ (pt).chip, op = pt.ops[k] || {}; return ch && op.type === 'OSC' && Array.isArray(ch.voice) ? ch.voice[k] | 0 : 0; };
 function opCard(tr, pt, k, x, y, w, h, A, layers = []) {
   const op = pt.ops[k], t = op.type || 'OFF', heard = A.out.includes(k), sel = U.op === k;
@@ -346,7 +347,8 @@ function mainControl(tr, op, k, x, y, w) {
     case 'TABLE': { // the one oscillator: its shape (a generated set's, or a wave set), and its picture where it stands
       const gen = !!M.GEN[op.table], sets = D.tableSets(M.song), set = sets.find(q => q.name === (op.table || 'SAW')) || sets[0];
       const lv = C.when('op.live', { k }) ? 42 : 0; // (52: LIVE beside the set printed from a voice design)
-      const name = gen ? (Math.abs((op.pos || 0) / 127 * (M.GEN[op.table].length - 1) - M.genFrame(op.table, op.pos)) <= 0.03 ? M.GEN[op.table][M.genFrame(op.table, op.pos)] : op.table + ' BETWEEN') : op.table || 'SAW';
+      const zw = op.table === 'NOISE' ? M.GEN.BASICS[Math.round((op.posZ || 0) / 127 * 3)] : '';
+      const name = zw ? ((op.pos || 0) < 2 ? 'NOISE' : (op.pos || 0) > 125 ? zw : 'NOISE + ' + zw) : gen ? (Math.abs((op.pos || 0) / 127 * (M.GEN[op.table].length - 1) - M.genFrame(op.table, op.pos)) <= 0.03 ? M.GEN[op.table][M.genFrame(op.table, op.pos)] : op.table + ' BETWEEN') : op.table || 'SAW';
       K.menuButton(id + 'table', x, y, w - 44 - lv, 18, { cmd: 'menu.opWave', label: G.fit(name, w - 44 - lv - 22, 'ui'), icon: null, menuW: 600, cols: 3, items: () => window.S88App.shapeItems(k, op) });
       if (lv) K.button(id + 'live', x + w - 44 - lv + 2, y, lv - 4, 18, { cmd: 'op.live', args: { k }, label: 'LIVE', icon: null, on: !!op.live, col: 'select' });
       const fr = !gen && set && set.frames.length ? set.frames[Math.min(set.frames.length - 1, Math.round((op.pos || 0) / 127 * (set.frames.length - 1)))] : null;
@@ -468,21 +470,25 @@ function back(op, k, x, y, w, heard, tc) {
       if (M.GEN[op.table]) { // a generated set: SHAPE between its shapes, and the setting of them (a pulse's width, the DCW)
         const drv = axisDrivers(V.patch(), k), yn = M.GEN_Y[op.table];
         const sfmt = (/** @type {number} */ v) => { const n = M.GEN[op.table].length, f = v / 127 * (n - 1); return Math.abs(f - Math.round(f)) <= 0.03 ? String(Math.round(f) + 1) : f.toFixed(1); };
-        const wfmt = yn === 'DCW' || yn === 'TONE' ? undefined : (/** @type {number} */ v) => Math.round(M.genWidth(v) * 100) + '%';
+        const named = (/** @type {string[]} */ ns) => (/** @type {number} */ v) => { const f = v / 127 * (ns.length - 1); return Math.abs(f - Math.round(f)) <= 0.05 ? ns[Math.round(f)] : f.toFixed(1); };
+        const zn = (M.GEN_Z || {})[op.table];
+        const wfmt = yn === 'COLOUR' ? named(M.NOISE_COLOURS) : yn === 'DCW' ? undefined : (/** @type {number} */ v) => Math.round(M.genWidth(v) * 100) + '%';
         const stip = 'From ' + M.GEN[op.table].join(' to ').toLowerCase() + ': between two, both at once' + (drv[0] ? '. Moved by ' + drv[0] : '');
-        const wtip = (yn === 'TONE' ? 'The noise\'s tone: darker as it falls' : yn === 'DCW' ? 'How far the phase is bent: brighter as it rises' : 'The pulse\'s width: 50% is the square') + (drv[1] ? '. Moved by ' + drv[1] : '');
-        if (more) { F('pos', g(row, 0), 'pos', { label: 'SHAPE', fmt: sfmt, tip: stip }); F('posY', g(row, 1), 'posY', { label: yn, def: yn === 'TONE' ? 127 : yn === 'DCW' ? 80 : 64, fmt: wfmt, tip: wtip }); row++; } // (as numbers, a row: the fold open holds six)
+        const wtip = (yn === 'COLOUR' ? 'The noise\'s colour: brown, pink, white, violet, and between' : yn === 'DCW' ? 'How far the phase is bent: brighter as it rises' : 'The pulse\'s width: 50% is the square') + (drv[1] ? '. Moved by ' + drv[1] : '');
+        if (more) { F('pos', g(row, 0), 'pos', { label: 'SHAPE', fmt: sfmt, tip: stip }); F('posY', g(row, 1), 'posY', { label: yn, def: yn === 'COLOUR' ? 85 : yn === 'DCW' ? 80 : 64, fmt: wfmt, tip: wtip }); row++; } // (as numbers, a row: the fold open holds six)
         else {
-          K.slider('op' + k + '.pos', x, g(row).y, w, 18, opBind(k, 'pos', { label: 'SHAPE', lw: 44, vw: 26, col: tc, fmt: sfmt, tip: stip })); row++;
-          K.slider('op' + k + '.posY', x, g(row).y, w, 18, opBind(k, 'posY', { label: yn, lw: 44, vw: 26, col: tc, def: yn === 'TONE' ? 127 : yn === 'DCW' ? 80 : 64, fmt: wfmt, tip: wtip })); row++;
+          const vw = zn ? 38 : 26; // (a meta cube's values are names)
+          K.slider('op' + k + '.pos', x, g(row).y, w, 18, opBind(k, 'pos', { label: zn ? 'MIX' : 'SHAPE', lw: zn ? 52 : 44, vw, col: tc, fmt: zn ? (/** @type {number} */ v) => Math.round(v / 1.27) + '%' : sfmt, tip: zn ? 'Noise at the left, the wave at the right; between, both' : stip })); row++;
+          if (zn) { K.slider('op' + k + '.posZ', x, g(row).y, w, 18, opBind(k, 'posZ', { label: zn, lw: 52, vw, col: tc, def: 0, fmt: named(M.GEN.BASICS), tip: 'The wave at the far end: sine, triangle, saw, pulse, and between' + (drv[2] ? '. Moved by ' + drv[2] : '') })); row++; }
+          K.slider('op' + k + '.posY', x, g(row).y, w, 18, opBind(k, 'posY', { label: yn, lw: zn ? 52 : 44, vw: zn ? 38 : 26, col: tc, def: yn === 'COLOUR' ? 85 : yn === 'DCW' ? 80 : 64, fmt: wfmt, tip: wtip })); row++;
         }
         ratio();
-        if (more) { F('fb', g(row, 0), 'fb'); F('sub', g(row, 1), 'sub'); row++; F('pmod', g(row, 0), 'pmod', { label: 'P MOD' }); F('pan', g(row, 1), 'pan'); row++; uni(false); break; } // (five rows: the envelope keeps its numbers and MSEG)
+        if (more) { if (zn) F('posZ', g(row, 0), 'posZ', { label: zn, def: 0, fmt: named(M.GEN.BASICS) }); else F('fb', g(row, 0), 'fb'); F('sub', g(row, 1), 'sub'); row++; F('pmod', g(row, 0), 'pmod', { label: 'P MOD' }); F('pan', g(row, 1), 'pan'); row++; uni(false); break; } // (five rows: the envelope keeps its numbers and MSEG)
         // what moves the shape by itself: MORPH's mode; as an envelope, how far and along which (X the shape, Y the width)
         if (morphMode(op) === 1) { const c0 = g(row, 0), c1 = g(row, 1), hw = Math.floor(c1.w / 2) - 2;
           mpickG(c0);
           K.field('op' + k + '.mdepth', c1.x, c1.y, hw, 18, Object.assign(C.bind('op.morphDepth', { k }), { label: undefined, min: -100, max: 100, def: 100, fmt: K.signed }));
-          K.pick('op' + k + '.maxis', c1.x + hw + 4, c1.y, c1.w - hw - 4, 18, /** @type {PickOpts} */ (Object.assign(C.bind('op.morphAxis', { k }), { label: undefined, opts: ['SHAPE', yn], def: 0, short: (/** @type {number} */ v) => ['SHAPE', yn, 'SHAPE'][v] })));
+          K.pick('op' + k + '.maxis', c1.x + hw + 4, c1.y, c1.w - hw - 4, 18, /** @type {PickOpts} */ (Object.assign(C.bind('op.morphAxis', { k }), { label: undefined, opts: zn ? ['MIX', yn, zn] : ['SHAPE', yn], def: 0, short: (/** @type {number} */ v) => [zn ? 'MIX' : 'SHAPE', yn, zn || 'SHAPE'][v] })));
         } else mpickG(g(row));
         row++;
         break;

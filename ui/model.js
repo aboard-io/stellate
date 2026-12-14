@@ -1044,14 +1044,17 @@ M.TABLE_ROM = ['SAW', 'SQUARE', 'DRAWN'].map((name, k) => ({ name, cat: 'BASIC',
 // it (a pulse's width, a PD wave's DCW). Their frames here are pictures (each shape at Y's two ends: dims [shapes, 2, 1]);
 // and LFO SHAPES, the row a CUBE LFO starts from. Tables.cpp's builtinTableRom makes the same
 // NOISE is a meta cube: a generator (noise) at one end, a wave at the other, and both between
-M.GEN = { BASICS: ['SINE', 'TRIANGLE', 'SAW', 'PULSE'], COMBINED: ['TRI&SAW', 'PULSE&SAW', 'PULSE&TRI', 'PULSE&TRI&SAW'], PD: M.PD_SHAPES, NOISE: ['NOISE', 'SINE'] };
-M.GEN_Y = { BASICS: 'WIDTH', COMBINED: 'WIDTH', PD: 'DCW', NOISE: 'TONE' };
+M.GEN = { BASICS: ['SINE', 'TRIANGLE', 'SAW', 'PULSE'], COMBINED: ['TRI&SAW', 'PULSE&SAW', 'PULSE&TRI', 'PULSE&TRI&SAW'], PD: M.PD_SHAPES, NOISE: ['NOISE', 'WAVE'] };
+M.GEN_Y = { BASICS: 'WIDTH', COMBINED: 'WIDTH', PD: 'DCW', NOISE: 'COLOUR' };
+M.GEN_Z = { NOISE: 'WAVE' }; // (a meta cube's third axis: which wave is at its far end)
+M.NOISE_COLOURS = ['BROWN', 'PINK', 'WHITE', 'VIOLET'];
 M.genPos = (name, i) => Math.round(i * 127 / (M.GEN[name].length - 1));                 // a shape's X, 0..127
 M.genFrame = (name, pos) => Math.round((pos || 0) / 127 * (M.GEN[name].length - 1));    // the shape X stands nearest
 M.genWidth = y => Math.max(2, Math.min(98, 50 + ((y == null ? 64 : y) - 64) * 0.75)) / 100; // Y as a pulse's width: 64 is the square
-M.genWave = (name, x, y, p) => { // one shape of a generated set at phase p (0..1), Y 0..127: its picture
+M.genWave = (name, x, y, p, z = 0) => { // one shape of a generated set at phase p (0..1), Y 0..127: its picture
   const wd = M.genWidth(y), tri = p < 0.5 ? 4 * p - 1 : 3 - 4 * p, saw = 2 * p - 1, pul = p < wd ? 1 : -1;
-  if (name === 'NOISE') { if (x) return Math.sin(2 * Math.PI * p); const n = Math.sin((Math.floor(p * (8 + (y == null ? 127 : y) / 127 * 56)) + 1) * 12.9898) * 43758.5453; return ((n - Math.floor(n)) * 2 - 1) * 0.9; } // (coarser as TONE falls)
+  if (name === 'NOISE') { if (x) { const fz = Math.max(0, Math.min(3, z / 127 * 3)), z0 = Math.min(2, Math.floor(fz)), a = fz - z0; return M.genWave('BASICS', z0, 64, p) * (1 - a) + M.genWave('BASICS', z0 + 1, 64, p) * a; }
+    const n = Math.sin((Math.floor(p * (8 + (y == null ? 85 : y) / 127 * 56)) + 1) * 12.9898) * 43758.5453; return ((n - Math.floor(n)) * 2 - 1) * 0.9; } // (coarser as TONE falls)
   if (name === 'BASICS') return x === 0 ? Math.sin(2 * Math.PI * p) : x === 1 ? tri : x === 2 ? saw : pul;
   if (name === 'COMBINED') return x === 0 ? Math.min(tri, saw) : x === 1 ? Math.min(pul, saw) : x === 2 ? Math.min(pul, tri) : Math.min(pul, tri, saw);
   const a = Math.max(0, Math.min(1, (y || 0) / 127)), k = 1 + a * (2 + (x % 4)), b = 0.5 / k; // (PD: the phase bent more as the DCW rises)
@@ -1059,6 +1062,7 @@ M.genWave = (name, x, y, p) => { // one shape of a generated set at phase p (0..
 };
 { const frame = (/** @type {(p: number) => number} */ fn) => Float32Array.from({ length: 256 }, (_, i) => fn((i + 0.5) / 256));
   M.GEN_SETS = Object.keys(M.GEN).map(name => { const n = M.GEN[name].length;
+    if (name === 'NOISE') return { name, cat: 'OSC', gen: name, dims: [2, 4, 4], axes: ['SHAPE', 'COLOUR', 'WAVE'], frames: [0, 1, 2, 3].flatMap(z => [0, 1, 2, 3].flatMap(y => [0, 1].map(x => frame(p => M.genWave(name, x, y * 127 / 3, p, z * 127 / 3))))) };
     return { name, cat: 'OSC', gen: name, dims: [n, 2, 1], axes: ['SHAPE', M.GEN_Y[name], ''], frames: [0, 1].flatMap(y => M.GEN[name].map((_, x) => frame(p => M.genWave(name, x, y ? 127 : 0, p)))) }; });
   const st = [-1, 0.33, -0.33, 1, 0, -0.66, 0.66, -0.2];
   M.GEN_SETS.push({ name: 'LFO SHAPES', cat: 'LFO', dims: [9, 1, 1], axes: ['SHAPE', '', ''], frames: [

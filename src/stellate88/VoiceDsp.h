@@ -313,10 +313,28 @@ inline float opWave(OpState& s, const Op& o, int wv, int k, int u, const VoiceBl
             const int nx = std::max(1, ws->dims[0]), g = b.gen[k];
             const double wd = b.gw[k];
             float nz = 0; // (a meta cube's generator: one sample of noise, toned, whichever corners ask for it)
-            if (g == GEN_NOISE) { nz = nwhite(s.nrng); const float gk = float(wd); if (gk < 0.999f) { s.nlp += (nz - s.nlp) * gk; nz = s.nlp * (1 + (1 - gk) * 2); } }
+            float fw = 0; // (and its far end: one of BASICS's four waves, or two of them mixed)
+            if (g == GEN_NOISE) {
+                const float x = nwhite(s.nrng), cy = b.gpd[k][0], cz = b.gpd[k][1];
+                const float pk = npink(s.pk, x) * 1.6f, vi = (x - s.nprev) * 0.6f; s.nprev = x;
+                s.nbr = (s.nbr + 0.02f * x) / 1.02f;
+                const float col[4] = { s.nbr * 6.f, pk, x, vi }; // BROWN, PINK, WHITE, VIOLET
+                const int y0 = std::min(2, int(cy)); const float ay = cy - float(y0);
+                nz = col[y0] + (col[y0 + 1] - col[y0]) * ay;
+                auto basic = [&](int z) -> float {
+                    switch (z) {
+                    case 0: return fsin(p);
+                    case 1: return float(p < 0.5 ? 4 * p - 1 : 3 - 4 * p);
+                    case 2: return float(2 * p - 1) - 2 * blep4(p, dtp);
+                    default: { double t2 = p - 0.5; if (t2 < 0) t2 += 1; return (p < 0.5 ? 1.f : -1.f) + 2 * blep4(p, dtp) - 2 * blep4(t2, dtp); }
+                    }
+                };
+                const int z0 = std::min(2, int(cz)); const float az = cz - float(z0);
+                fw = az < 0.001f ? basic(z0) : az > 0.999f ? basic(z0 + 1) : basic(z0) + (basic(z0 + 1) - basic(z0)) * az;
+            }
             auto rd = [&](int frame) -> float {
                 const int x = frame % nx;
-                if (g == GEN_NOISE) return x == 0 ? nz : fsin(p);
+                if (g == GEN_NOISE) return x == 0 ? nz : fw;
                 if (g == GEN_PD) return pdWave(x, p, b.gpd[k][x]);
                 const int tri = int((p < 0.5 ? p * 2 : 2 - p * 2) * 4095), saw = int(p * 4095), pul = p < wd ? 4095 : 0;
                 if (g == GEN_COMBINED) return float(x == 0 ? (tri & saw) : x == 1 ? (pul & saw) : x == 2 ? (pul & tri) : (pul & tri & saw)) / 2047.5f - 1;

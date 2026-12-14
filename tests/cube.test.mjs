@@ -77,12 +77,17 @@ for (const [name, osc, cube] of [
 }
 // ---- a meta cube: NOISE at one end (a generator), SINE at the other; between, both; Y the noise's TONE
 {
-  const at = (pos, posY = 127) => render(songOf({ type: 'TABLE', table: 'NOISE', pos, posY }));
-  const sine = await render(songOf({ wave: 0 })), n0 = await at(0), n1 = await at(127), mid = await at(64), dark = await at(0, 20);
+  const at = (pos, posY = 85, posZ = 0) => render(songOf({ type: 'TABLE', table: 'NOISE', pos, posY, posZ }));
+  const sine = await render(songOf({ wave: 0 })), n0 = await at(0), n1 = await at(127), mid = await at(64), dark = await at(0, 0);
+  const saw = await render(songOf({ wave: 2 })), nsaw = await at(127, 85, 85), ntw = await at(127, 85, 64), half = await at(64, 85, 85), viol = await at(0, 127);
+  check(diff(nsaw, saw).max === 0, 'its far end on Z: the saw, sample for sample');
+  check(fine(ntw) && diff(ntw, saw).max > 0.01 && diff(ntw, sine).max > 0.01, 'Z between two waves: both');
+  check(fine(half) && diff(half, mid).max > 0.01, 'noise and the saw is not noise and the sine');
+  check(fine(viol) && diff(viol, n0).max > 0.01, 'COLOUR up: violet, not white');
   check(diff(n1, sine).max === 0, 'NOISE cube on its right: the sine, sample for sample');
   check(fine(n0) && diff(n0, sine).rms > 0.003 && diff(n0, sine).max > 0.05, 'on its left: noise, sounding, not the sine');
   check(fine(mid) && diff(mid, sine).rms > 0.003 && diff(mid, n0).rms > 0.003, 'between: neither end');
-  check(fine(dark) && diff(dark, n0).rms > 0.003, 'TONE down: a darker noise');
+  check(fine(dark) && diff(dark, n0).rms > 0.003, 'COLOUR down: brown, a darker noise');
 }
 // ---- the LFO cube: a CUBE LFO reads its shape from a set's frames; LFO n SHAPE moves it between them
 {

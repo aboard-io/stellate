@@ -1115,7 +1115,15 @@ void resolveTables(Song& s, const TableRom* rom) {
         if (std::fabs(x - f) > genSnap) return;
         static const int WV[2][4] = { { W_SINE, W_TRIANGLE, W_SAW, W_PULSE }, { W_TRISAW, W_PULSESAW, W_PULSETRI, W_PTS } };
         const int fr = int(f);
-        if (o.gen == GEN_NOISE) { if (fr != 1) return; o.type = OP_OSC; o.wave = W_SINE; o.gen = GEN_NONE; return; } // (on its wave: the sine; the noise is worked out where it is)
+        if (o.gen == GEN_NOISE) { // on its wave, and Z on one of the four and still: that oscillator. The noise is worked out where it is
+            if (fr != 1) return;
+            for (const auto& r : P.mod) if (r.dst == 22 && r.src != 0 && r.amt != 0) return;
+            for (const auto& p : tr.patterns) for (const auto& l : p.lanes) if (l.dst == LD_TABLEZ) return;
+            const float z = clampf(o.posZ, 0, 127) / 127 * 3, zf = std::round(z);
+            if (std::fabs(z - zf) > genSnap) return;
+            static const int BW[4] = { W_SINE, W_TRIANGLE, W_SAW, W_PULSE };
+            o.type = OP_OSC; o.wave = BW[std::clamp(int(zf), 0, 3)]; o.pw = 50; o.gen = GEN_NONE; return;
+        }
         if (o.gen == GEN_PD) { o.type = OP_PD; o.wave = std::clamp(fr, 0, int(PD_COUNT) - 1); o.pos = clampf(o.posY, 0, 127); }
         else { o.type = OP_OSC; o.wave = WV[o.gen - 1][std::clamp(fr, 0, 3)]; o.pw = genWidth(clampf(o.posY, 0, 127)) * 100; }
         o.lowY = true;
