@@ -678,7 +678,7 @@ interface S88MicroApi {
   listing(p: Partial<MicroProg>): string[];
   compile(g: MicroGraph, name?: string): { ok: boolean; error: string; prog: MicroProg | null; cost: number };
   /** a program loaded at a rate, run as the engine's mc::Machine runs it (p: its four knobs, 0..100) */
-  machine(p: Partial<MicroProg>, sr: number, opt?: { scale?: number; key?: number; voice?: number; gate?: number; vel?: number; side?: ArrayLike<number> | null; note?: number; running?: boolean; impulse?: (name: string) => ({ data: ArrayLike<number>; rate: number } | null | undefined) }): { ok: boolean; latency: number; run(inL: ArrayLike<number>, inR: ArrayLike<number>, p: number[], bpm?: number, pos16?: number, inc16?: number): { L: Float32Array; R: Float32Array }; /** (THE RACKS) the voice's key from here on: gate, velocity */ note(g: number, v: number): void; /** (49.4) the KEY for the next run, the track's note and whether the song plays */ setSide(s: ArrayLike<number> | null): void; setTrack(note: number, running: boolean): void };
+  machine(p: Partial<MicroProg>, sr: number, opt?: { bandMeter?: [number[],number[]]; scale?: number; key?: number; voice?: number; gate?: number; vel?: number; side?: ArrayLike<number> | null; note?: number; running?: boolean; impulse?: (name: string) => ({ data: ArrayLike<number>; rate: number } | null | undefined) }): { ok: boolean; latency: number; run(inL: ArrayLike<number>, inR: ArrayLike<number>, p: number[], bpm?: number, pos16?: number, inc16?: number): { L: Float32Array; R: Float32Array }; /** (THE RACKS) the voice's key from here on: gate, velocity */ note(g: number, v: number): void; /** (49.4) the KEY for the next run, the track's note and whether the song plays */ setSide(s: ArrayLike<number> | null): void; setTrack(note: number, running: boolean): void };
   /** (VOICE DESIGN) the machine's own waves as voice designs */
   VOICES: Record<string, { about: string; graph: MicroGraph }>;
   VOICE_PTS: number; VOICE_FRAMES: number;
@@ -806,10 +806,11 @@ interface FaceControl {
   marks?: Record<number,string>;
   start?: number;
   group?: string; order?: number;
-  label: string; tip: string; unit: string; scale: 'linear' | 'exp' | 'steps' | 'switch'; low: number; high: number;
+  label: string; tip: string; unit: string; scale: 'linear' | 'exp' | 'steps' | 'powers' | 'switch'; low: number; high: number;
 }
-interface EffectFace { wave?:boolean; partialKnob?:number; scopeMs?:number; signal?:'hit'|'buzz'; title: string; meter: boolean; controls: FaceControl[] }
+interface EffectFace { bands?:boolean; wave?:boolean; partialKnob?:number; scopeMs?:number; signal?:'hit'|'buzz'; title: string; meter: boolean; controls: FaceControl[] }
 interface S88EffectRead { registers:{used:number,capacity:number}; sourceLines:number[]; knobLines:number[]; face: EffectFace; name: string; about: string; prog: MicroProg; knobs: string[]; lines: [string, number][]; states: [string, number][]; main: string[]; defs: string[] }
-interface S88EffectApi { panelControl(a:CommandArgs,count:number,program?:{kind?:string,px?:number[][]}|null):FaceControl|null; validControl(c: FaceControl): boolean; FNS: Record<string, [number, number]>; READS: Record<string, number>; read(name: string, lines: { line: number, text: string }[], at: number, text?: string): S88EffectRead; from(src: string, alone?:boolean): S88EffectRead;
+interface S88EffectApi { signatures:Record<string,string[]>; panelControl(a:CommandArgs,count:number,program?:{kind?:string,px?:number[][]}|null):FaceControl|null; validControl(c: FaceControl): boolean; FNS: Record<string, [number, number]>; READS: Record<string, number>; read(name: string, lines: { line: number, text: string }[], at: number, text?: string): S88EffectRead; from(src: string, alone?:boolean): S88EffectRead;
   reference(r: S88EffectRead, inL: ArrayLike<number>, inR: ArrayLike<number>, o?: { knobs?: number[], sr?: number, bpm?: number, pos?: number, note?: number, gate?: number, vel?: number, side?: ArrayLike<number> }): string }
 declare var S88Effect: S88EffectApi;
+declare var S88SplBands: typeof splBandCompiler;

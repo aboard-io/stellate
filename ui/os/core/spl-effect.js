@@ -28,7 +28,20 @@
   const MC = window.S88Micro;
   const filters = new Map([['lowpass','QLP'],['highpass','QHP'],['allpass','QAP'],['bandpass','QBP']]);
   const shapers = ['softClip','waveFold'];
-  const chipOps = [...shapers,'saturate','prewarp','scaled','peakHold','follow','mono','tap','tapSamples','write', ...filters.keys()];
+  const bandCalls={
+    bands:['count','lowHz','highHz','Q','stages'], keyBands:['bank','fallback'],
+    rotateBands:['bank','shift'], bandLevels:['bank','attackMs','releaseMs'],
+    multiplyBands:['first','second'], mixBands:['bank','mix','gain','highpassHz?','level?'],
+    levelled:['timeMs','floor','gain'], sawPair:['fallbackNote','detuneRatio','noise','gain'],
+    bandState:['initial']
+  };
+  const bandOps=Object.keys(bandCalls);
+  const signatures={...bandCalls,beatCycle:['beats'],beatPhase:['beats'],blockPhase:['beats'],tickHz:['rate'],
+    saturate:['signal'],prewarp:['cutoffHz'],scaled:['knob'],softClip:['gain','bias','rate'],waveFold:['gain','bias','rate'],
+    peakHold:['signal','releaseMs'],follow:['signal','attackMs','releaseMs'],mono:[],
+    tap:['line','seconds'],tapSamples:['line','samples'],write:['line','signal'],
+    ...Object.fromEntries([...filters.keys()].map(name=>[name,['frequency','Q']]))};
+  const chipOps = [...shapers,...bandOps,'beatCycle','blockPhase','tickHz','saturate','prewarp','scaled','peakHold','follow','mono','tap','tapSamples','write', ...filters.keys()];
   const operands = new Map(MC.OPS.map(op=>[op[0],op]));
   const writable=Array.from({length:MC.NK},(_,i)=>i).filter(i=>!MC.isInput(i));
 
@@ -218,9 +231,10 @@
   const validControl = ({ label, tip, scale, low, high, unit }) =>
     typeof label === 'string' && !!label.trim() && label.length <= 16 &&
     typeof tip === 'string' && tip.length <= 140 && typeof unit === 'string' && unit.length <= 5 &&
-    !/[\r\n]/.test(label + tip + unit) && ['linear','exp','steps','switch'].includes(scale) &&
+    !/[\r\n]/.test(label + tip + unit) && ['linear','exp','steps','powers','switch'].includes(scale) &&
     Number.isFinite(low) && Number.isFinite(high) && Number.isFinite(high - low) && high > low &&
     (scale !== 'exp' || (low > 0 && Number.isFinite(high / low))) &&
+    (scale !== 'powers' || (low>0 && Number.isInteger(Math.log2(high/low)) && high/low<=2**100)) &&
     (scale !== 'steps' || (Number.isInteger(low) && Number.isInteger(high)));
   // Shared by Script, Design and the offline SPL catalogue.
   /** @param {CommandArgs} a @param {number} count @param {{kind?:string,px?:number[][]}|null|undefined} program */
@@ -339,7 +353,7 @@
         const title = /^faceplate\s+"([^"]{1,24})"$/i.exec(t);
         const signal = /^signal\s+(hit|buzz)$/i.exec(t);
         const section = /^group\s+"([^"]{0,16})"$/i.exec(t);
-        const spec = /^(control|switch)\s+(\w+)\s+"([^"]{1,16})"(?:\s+(linear|exp|steps)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+"([^"]{0,5})")?(?:\s+"([^"]{1,140})")?$/i.exec(t);
+        const spec = /^(control|switch)\s+(\w+)\s+"([^"]{1,16})"(?:\s+(linear|exp|steps|powers)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+"([^"]{0,5})")?(?:\s+"([^"]{1,140})")?$/i.exec(t);
         if (title && !face.title) face.title = title[1];
         else if (/^meter level$/i.test(t) && !face.meter) face.meter = true;
         else if (signal && !face.signal) face.signal=signal[1].toLowerCase()==='hit'?'hit':'buzz';
@@ -353,13 +367,14 @@
           marks[+mark[2]]=mark[3].trim();
         }
         else if (/^scope\b/i.test(t)) {
-          if (face.scopeMs!=null || partials) throw bad(l.line,'Choose one scope view.');
+          if (face.scopeMs!=null || face.bands || partials) throw bad(l.line,'Choose one scope view.');
           const pitch=/^scope\s+partials\s+(\w+)$/i.exec(t);
-          if (pitch) partials={name:pitch[1],line:l.line};
+          if (/^scope\s+bands$/i.test(t)) face.bands=true;
+          else if (pitch) partials={name:pitch[1],line:l.line};
           else {
             const time=/^scope\s+(?:(wave)\s+)?(\d+)\s+ms$/i.exec(t);
             const ms=Number(time?.[2]);
-            if (!(ms>=1 && ms<=1500)) throw bad(l.line,'Use scope 160 ms, scope wave 16 ms (1 to 1500 ms) or scope partials PITCH.');
+            if (!(ms>=1 && ms<=1500)) throw bad(l.line,'Use scope 160 ms, scope wave 16 ms (1 to 1500 ms), scope bands or scope partials PITCH.');
             face.scopeMs=ms;
             if (time?.[1]) face.wave=true;
           }
@@ -375,6 +390,7 @@
           const low = Number(spec[5] ?? 0), high = Number(spec[6] ?? 100);
           face.controls[k] = { group, order: assigned.size - 1, label: spec[3], scale: /** @type {FaceControl['scale']} */ (scale),
             low, high, unit: spec[7] || '', tip: spec[8] || '' };
+          if (scale==='powers' && !validControl(face.controls[k])) throw bad(l.line,'Use a positive range of doublings, like powers 1 16.');
           if (!validControl(face.controls[k])) throw bad(l.line, 'Check the control range. Exponential scales start above zero.');
         } else throw bad(l.line, 'Check the title, meter, signal or control. Use signal hit or signal buzz.');
         body.push(''); continue;
@@ -428,6 +444,8 @@
     if (r.defs?.beatPhase) throw bad(lineOf(r.defs.beatPhase.line),'beatPhase is the song clock. Choose another function name.');
     if (r.uses && r.uses.length) throw bad(at, 'AN EFFECT USES NO LIBRARY');
     const {prog,sourceLines,registers} = compile(String(name).toUpperCase().slice(0, 24), about, knobs, defaults, lns, states, r.prog || [], r.defs || {}, lineOf, at, look, face.controls);
+    if (face.bands && !prog.code?.some(c=>c[0]==='VMIX'))
+      throw bad(lines.find(l=>/^\s*scope\s+bands\b/i.test(l.text))?.line??at,'Use scope bands with mixBands.');
     if (text) prog.spl = text.slice(0, 20000);
     // the body apart from its DEFs (each to its END), for the reference script
     /** @type {string[]} */ const main = [], defs = []; let depth = 0, inDef = false;
@@ -536,6 +554,7 @@
       // can affect a resonant stage after many trips around its loop.
       const value=scale==='exp'?mul({c:low},high/low<=2**1000?
         fn(knob,1,Math.log2(high/low)):op2('KPOW',{c:high/low},knob)):
+        scale==='powers'?mul({c:low},fn(floor(add(mul(knob,{c:Math.log2(high/low)}),{c:0.5})),1,1)):
         scale==='steps'?add({c:low},floor(mul(knob,{c:high-low+0.99}))):
         scale==='switch'?floor(add(knob,{c:0.5})):add(mul(knob,{c:high-low}),{c:low});
       scaled.set(k,value);
@@ -550,6 +569,9 @@
           throw bad(line, 'AN EFFECT IS NUMBERS ONLY');
         case 'var': {
           const n = env.get(e.n);
+          if (n?.kind==='io' && !vectors.mixed && usesBands)
+            throw bad(line,'Read left and right after mixBands. The bank uses the stereo input.');
+          if (n?.kind==='bands') throw bad(line,'Use a band operation on '+e.n+', then mixBands to return to stereo.');
           if (n?.kind==='delayed') readsDelay=true;
           if (!n && LOOK.includes(e.n)) throw bad(line,'Declare lookahead LOOK before using '+e.n+'.');
           if (!n) throw bad(line, 'NO NAME ' + e.n.toUpperCase());
@@ -631,6 +653,26 @@
           throw bad(line, 'NO ' + e.f.toUpperCase() + ' IN AN EFFECT');
         }
         case 'call': {
+          if (bandOps.includes(e.f)) throw bad(line,'Use '+e.f+' in a band bank declaration, pan loop or mix.');
+          if (e.f==='tickHz') {
+            if (e.args.length!==1) throw bad(line,'Use tickHz(rate).');
+            const rate=op2('KMAX',control(e.args[0],env),{c:0});
+            const acc=bank(1,e.f);
+            const advance=mul(mul(rate,{r:6,ch:true}),{c:MC.CHUNK});
+            emit(true,'KADD',acc,acc,reg(advance).r);
+            const trigger=floor({r:acc,ch:true});
+            emit(true,'KSUB',acc,acc,reg(trigger).r);
+            return op2('KMIN',trigger,{c:1});
+          }
+          if (e.f==='beatCycle' || e.f==='blockPhase') {
+            if (e.args.length!==1) throw bad(line,'Use '+e.f+'(beats).');
+            const beats=control(e.args[0],env);
+            if (isC(beats) && !(beats.c>=1/16)) throw bad(line,'The shortest clock period is 1/16 of a beat.');
+            const clock=bank(4,e.f);
+            emit(true,'KMOV',clock,reg(beats).r);
+            emit(true,'BCLOCK',3,0,clock,0);
+            return {r:e.f==='beatCycle'?clock+1:emit(true,'KLAST',alloc(),3),ch:true};
+          }
           if (e.f === 'beatPhase') {
             if (e.args.length!==1) throw bad(line,'Use beatPhase(1) for one cycle per beat.');
             const beats=want(ex(e.args[0],env),'beatPhase');
@@ -742,6 +784,64 @@
         if (up) emit(true,'BDOWN',ch,buf,bank(13,e.f),mode);
       }
     }
+    const usesBands=prog.some(s=>s.k==='let' && s.e.k==='call' && s.e.f==='bands');
+    const vectors=window.S88SplBands({emit:(...args)=>emit(true,...args),alloc,bank,init,
+      constant:c=>reg({c}).r,fail:msg=>bad(line,msg)});
+    /** @param {any} e @param {Map<string,Ent>} env */
+    function control(e,env) {
+      const v=want(ex(e,env),'Band control');
+      if (!chOf(v)) throw bad(line,'Use a number or a control here. Audio changes inside each block.');
+      return v;
+    }
+    /** @param {any} e @param {Map<string,Ent>} env */
+    function literal(e,env) {
+      const v=control(e,env);
+      if (!isC(v) || !Number.isFinite(v.c)) throw bad(line,'Use a fixed number here.');
+      return v.c;
+    }
+    /** @param {any} s @param {Map<string,Ent>} env */
+    function panLoop(s,env) {
+      const v=vectors.lookup(s.e);
+      if (v.pan!=null || vectors.mixed || s.as || env.has(s.v) || env.has('pan') || s.v==='pan')
+        throw bad(line,'Use one loop per bank before mixBands. Try for i in wet, then set pan.');
+      const pan=v.pan=bank(v.count,'pan');
+      for (let i=0;i<v.count;i++) {
+        const local=new Map(env), memory=new Map();
+        for (const [n,entry] of env) if (['state','let','io'].includes(entry.kind))
+          local.set(n,{...entry,kind:'shared'});
+        local.set(s.v,{kind:'index',v:{c:i}});
+        local.set('pan',{kind:'let',v:{c:0}});
+        for (const part of s.body) {
+          line=lineOf(part.line);
+          if (part.k==='let' && part.e.k==='call' && part.e.f==='bandState') {
+            if (part.e.args.length!==1 || local.has(part.n)) throw bad(line,'Start each band with let x = bandState(number).');
+            const r=bank(1,'bandState');
+            init[r]=literal(part.e.args[0],local);
+            memory.set(part.n,r);
+            local.set(part.n,{kind:'let',v:{r,ch:true}});
+          } else {
+            const samples=body.length;
+            sts([part],local);
+            if (body.length!==samples) throw bad(lineOf(part.line),'Band pans update once per block. Use controls or bandState here.');
+          }
+        }
+        const output=local.get('pan');
+        if (!output?.assigned) throw bad(lineOf(s.line),'Set pan between -1 and 1 inside your band loop.');
+        // Capture the pan before updating state. Snapshot any direct
+        // state-to-state copies so swapping two memories is safe.
+        line=output.assigned;
+        emit(true,'KMOV',pan+i,reg(control({k:'var',n:'pan'},local)).r);
+        const copies=[];
+        for (const [n,r] of memory) {
+          const entry=local.get(n);
+          if (!entry?.assigned) continue;
+          line=entry.assigned;
+          const value=reg(control({k:'var',n},local)).r;
+          copies.push([r,[...memory.values()].includes(value)?emit(true,'KMOV',alloc(),value):value,line]);
+        }
+        for (const [r,value,origin] of copies) { line=origin; emit(true,'KMOV',r,value); }
+      }
+    }
     /** statements @param {any[]} list @param {Map<string, Ent>} env */
     function sts(list, env) {
       for (const s of list) {
@@ -749,7 +849,12 @@
         switch (s.k) {
           case 'let':
             if (env.has(s.n)) throw bad(line, s.n.toUpperCase() + ' IS ALREADY MADE');
-            if (list===prog && s.e.k==='call' && (s.e.f==='peakHold'||s.e.f==='follow')) {
+            if (list===prog && s.e.k==='call' && vectors.vectorOps.includes(s.e.f)) {
+              if (mono || body.length!==2 || env.get('left')?.assigned || env.get('right')?.assigned)
+                throw bad(line,'Build the band bank before editing individual samples.');
+              vectors.define(s.n,s.e,arg=>reg(control(arg,env)).r,arg=>literal(arg,env));
+              env.set(s.n,{kind:'bands',v:{c:0}});
+            } else if (list===prog && s.e.k==='call' && (s.e.f==='peakHold'||s.e.f==='follow')) {
               const {f,args}=s.e, peak=f==='peakHold';
               if (args.length!==(peak?2:3)) throw bad(line,peak?'Use peakHold(signal, releaseMs).':'Use follow(signal, attackMs, releaseMs).');
               const x=reg(want(ex(args[0],env),f)), k=bank(3,f);
@@ -781,6 +886,11 @@
             for (const [k, e0] of env) { const a = /** @type {Ent} */ (yes.get(k)), b = /** @type {Ent} */ (no.get(k)); if (a.v !== b.v) env.set(k, Object.assign({}, e0, { assigned:line, v: pick(c, nc, a.v, b.v) })); }
             break;
           }
+          case 'for': {
+            if (list!==prog) throw bad(line,'Put a band loop at the top level.');
+            panLoop(s,env);
+            break;
+          }
           case 'repeat': {
             const n = ex(s.e, env);
             if (!isC(n) || n.b || !(n.c >= 0) || n.c > MAX_UNROLL) throw bad(line, 'REPEAT IN AN EFFECT: A NUMBER, 0 TO ' + MAX_UNROLL + ' (IT IS WRITTEN OUT)');
@@ -792,6 +902,13 @@
           }
           case 'expr': {
             const e = s.e;
+            if (e.k==='call' && e.f==='mixBands') {
+              if (list!==prog || body.length!==2 || env.get('left')?.assigned || env.get('right')?.assigned)
+                throw bad(line,'Use mixBands before the first sample calculation.');
+              if (e.args.length===5 && filterCount>=MC.NBQ) throw bad(line,'No filter left for the high-pass.');
+              vectors.mix(e,arg=>reg(control(arg,env)).r,filterCount++);
+              break;
+            }
             if (e.k==='call' && e.f==='mono') {
               if (list!==prog || s!==prog[0] || e.args.length) throw bad(line,'Use mono() once before the first filter or calculation.');
               emit(true,'BADD',0,0,1);
@@ -872,6 +989,7 @@
     }
     /** @type {Map<number,number>} */ const written = new Map();
     sts(prog, env);
+    vectors.finish(pre,preLines,bad);
     if (look && lookPeriod!=null) {
       if (!readsDelay) throw bad(look.line,'Use delayedLeft or delayedRight in the output, or remove lookahead.');
       // Keep the delayed inputs read-only in SAMPLE. A buffer written
@@ -959,7 +1077,7 @@
     }
     // A stereo input chain followed by independent gain controls needs
     // no sample loop. The block arithmetic already has the original input.
-    const direct=inputStages>Number(mono) && !mono && !states.length && body.length===4 &&
+    const direct=(inputStages>0 || vectors.mixed) && !mono && !states.length && body.length===4 &&
       body[0][0]==='KLAST' && body[1][0]==='KLAST' &&
       [inL,inR].every((r,ch)=>body[2+ch][0]==='BK' && body[2+ch][1]===2+ch && body[2+ch][2]===r);
     if (direct) {
@@ -986,6 +1104,10 @@
     }
     const code=blocks ? pre.concat(blocks.code,post) : pre.concat([['SAMPLE',0,0,0]],body,[['END',0,0,0]],post);
     const sourceLines=blocks ? preLines.concat(blocks.source,postLines) : preLines.concat(0,bodyLines,0,postLines);
+    if (direct) for (let i=code.length-1;i>=pre.length;i--) {
+      const c=code[i];
+      if (c[0]==='BMOV' && c[1]===c[2]) { code.splice(i,1); sourceLines.splice(i,1); }
+    }
     const registers=assignRegisters(code,sourceLines,blocks?code.length:pre.length,free,at);
     const names = knobs.map(k => k.toUpperCase().slice(0, 10)); while (names.length < 4) names.push('P' + (names.length + 1));
     const dflt = defaults.slice(); while (dflt.length < names.length) dflt.push(50);
@@ -1008,10 +1130,12 @@
    * @param {ReturnType<typeof read>} r @param {number[]} inL @param {number[]} inR @param {{ knobs?: number[], sr?: number, bpm?: number, pos?: number, note?: number, gate?: number, vel?: number, side?: ArrayLike<number> }} [o]
    */
   function reference(r, inL, inR, o = {}) {
+    if (r.prog.code?.some(c=>c[0]==='VBANK')) throw Error('Test vector banks on DSP-88. Plain SPL has no band registers.');
     const sr = o.sr || 48000, num = (/** @type {number} */ x) => String(x), f32 = Math.fround;
     // Plain SPL functions have local scope. Thread the sample position
     // through helpers in the reference script when it uses the song clock.
-    const clock=r.prog.code?.some(c=>c[0]==='BCLOCK');
+    const blockTiming=[...r.main,...r.defs].some(s=>/\b(beatCycle|blockPhase|tickHz)\s*\(/.test(s));
+    const clock=blockTiming || r.prog.code?.some(c=>c[0]==='BCLOCK');
     const helpers=new Set(r.defs.flatMap(s=>s.match(/^\s*def\s+(\w+)/)?.slice(1) || []));
     const knobAt=(/** @type {number} */ i)=>f32(f32(Math.min(100,Math.max(0,o.knobs?.[i]??r.prog.defaults?.[i]??50)))/100);
     const timed=(/** @type {string} */ s)=>{
@@ -1024,7 +1148,11 @@
         return '('+num(n)+')';
       });
       return !clock?s:s.replace(/\b(\w+)\s*\(\s*(\)?)/g,
-      (match,name,close)=>name==='beatPhase'||helpers.has(name)?name+'(clock_'+(close?')':', '):match);
+      (match,name,close)=>{
+        const context=helpers.has(name) ? (blockTiming?'clock_, end_, block_':'clock_') :
+          name==='beatPhase'?'clock_':name==='tickHz'?'block_':name==='beatCycle'||name==='blockPhase'?'end_':'';
+        return context?name+'('+context+(close?')':', '):match;
+      });
     };
     const out = r.defs.map(timed).concat([
       'def prewarp(hz)', '  return tan(3.141592653589793 * clamp(hz / '+num(sr)+', 0, 0.45))', 'end',
@@ -1109,6 +1237,11 @@ end`);
       '  z[i] = b1 * x - a1 * y + z[i + 1]',
       '  z[i + 1] = b2 * x - a2 * y',
       '  return y', 'end');
+    if (blockTiming) out.push(
+      'def blockPhase(end_, beats)', '  let cycles_ = end_ / (4 * max(beats, 0.0625))', '  return cycles_ - floor(cycles_)', 'end',
+      'def beatCycle(end_, beats)', '  return floor(end_ / (4 * max(beats, 0.0625)))', 'end',
+      'def tickHz(block_, rate)', '  let step_ = max(0, rate) * '+num(MC.CHUNK/sr),
+      '  return min(1, floor((block_ + 1) * step_) - floor(block_ * step_))', 'end');
     if (clock) out.push('def beatPhase(clock_, beats)', '  let cycles_ = clock_ / (4 * max(beats, 0.0625))',
       '  return cycles_ - floor(cycles_)', 'end');
     r.knobs.forEach((k,i)=>out.push('let '+k+' = '+num(knobAt(i))));
@@ -1130,6 +1263,8 @@ end`);
       'let out_l_ = []', 'let out_r_ = []', 'for left in in_l_ as n_', '  let right = in_r_[n_]');
     if (side) out.push('  let inputB = in_b_[n_]');
     if (clock) out.push('  let clock_ = pos + n_ * (bpm / (15 * sr))');
+    if (blockTiming) out.push('  let block_ = floor(n_ / '+MC.CHUNK+')',
+      '  let end_ = pos + (min(len(in_l_), (block_ + 1) * '+MC.CHUNK+') - 1) * (bpm / (15 * sr))');
     let history=0, path=0, mono=false, delayed=false, envelope=0;
     for (const l of r.main) {
       const call=timed(l), m=call.match(/^\s*(\w+)\s*\((.*)$/);
@@ -1180,7 +1315,7 @@ end`);
     return read(m[1] != null ? m[1] : m[2], lines, i + 1, ls.slice(a, n + 1).map(l => l.replace(/\s+$/, '')).join('\n'));
   }
 
-  window.S88Effect = { validControl, panelControl, FNS, READS, read, from, reference };
+  window.S88Effect = { signatures, validControl, panelControl, FNS, READS, read, from, reference };
   // SPL's block: effect NAME ... end, its body SPL
   if (window.S88Spl && window.S88Spl.block) window.S88Spl.block('effect', {
     nests: true,

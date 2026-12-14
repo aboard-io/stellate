@@ -216,7 +216,8 @@ function renderEffect(d) {
   const silent=d.note===-1;
   const release=silent ? 0 : Math.round(d.dry.length*(d.hold??100)/100);
   const velocity=silent ? 0 : Math.fround((d.velocity??100)/127);
-  const dsp=window.S88Micro.machine(d.read.prog,testRate,{note:d.note,gate:+(release>0),vel:velocity});
+  const bandMeter=d.read.face.bands ? d.bandMeter=[[],[]] : undefined;
+  const dsp=window.S88Micro.machine(d.read.prog,testRate,{bandMeter,note:d.note,gate:+(release>0),vel:velocity});
   if (!dsp.ok) { d.error='The DSP could not load this program.'; return; }
   const bpm=d.bpm, inc=bpm/(15*testRate);
   const left=new Float32Array(d.dry.length), right=new Float32Array(left.length);

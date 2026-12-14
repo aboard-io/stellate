@@ -1,0 +1,42 @@
+# @title Band shuffle
+# @factory 2
+# @icon fx:VOCODER
+# @about Set Every to one beat. Listen for a different part of the buzz to jump forward each beat. Raise Spread to pull neighbouring bands apart.
+effect "BAND SHUFFLE"
+  about "Hand the loudness of each frequency band to a different band on every turn of the clock."
+  knob EVERY = 75
+  knob RELEASE = 30
+  knob SPREAD = 50
+  knob MIX = 100
+  faceplate "Band shuffle"
+  meter level
+  signal buzz
+  scope bands
+  control EVERY "Every" powers 1 16 "beat" "Choose 1, 2, 4, 8 or 16 beats between turns."
+  control RELEASE "Release" exp 8 248 "ms" "Let the old bands fade into the new ones."
+  control SPREAD "Spread" linear 0 100 "%" "Move odd and even bands to opposite sides."
+  control MIX "Mix" linear 0 100 "%" "Blend the changing spectrum with the original."
+  mark MIX 0 "Dry"
+  mark MIX 100 "Wet"
+
+  # Try 1 to 32 bands. Wider banks use one filter per band to fit the chip.
+  let count = 16
+  let stages = 2
+  if count > 24
+    stages = 1
+  end
+  let sound = bands(count, 120, 7200, 2.6, stages)
+  let beats = scaled(EVERY)
+  let turn = beatCycle(beats) * 0.6180339887498949
+  let shift = 1 + floor((turn - floor(turn)) * (count - 1))
+  let moved = rotateBands(sound, shift)
+  let levels = bandLevels(moved, 1.5, scaled(RELEASE))
+
+  # Use Input B when connected. Otherwise follow the track's own level.
+  let carrier = keyBands(sound, levelled(50, 0.01, 0.08))
+  let wet = multiplyBands(carrier, levels)
+  for i in wet
+    pan = (2 * (i % 2) - 1) * SPREAD
+  end
+  mixBands(wet, MIX, 30, 5000, 0.3)
+end

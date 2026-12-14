@@ -25,6 +25,10 @@ V.effectFace = p => {
 V.faceValue = (c,value,max) => {
   const mark=c.marks?.[value*100/max];
   if (mark) return mark;
+  if (c.unit==='beat') {
+    const beats=window.S88Spl.controlNumber(c,value/max);
+    return beats+(beats===1?' beat':' beats');
+  }
   if (c.unit==='MIDI') {
     const pitch=window.S88Spl.controlNumber(c,value/max);
     const note=Math.round(pitch), cents=Math.round((pitch-note)*100);

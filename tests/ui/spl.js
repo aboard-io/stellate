@@ -194,6 +194,11 @@ module.exports = (H, assert) => {
     const hint=src=>A.splCallHint(src,src.length);
     const use='use "panels"\n';
     try {
+      const fx='effect TEST\nlet voice = bands(16, 120, ';
+      assert.match(hint(fx),/^3\/5 highHz/);
+      assert.match(hint('effect TEST\nlet x = keyBands(voice, sawPair(45, '),/^2\/4 detuneRatio/);
+      assert.match(hint('effect TEST\nlet x = waveFold(2, 0, '),/^3\/3 rate/);
+      assert.strictEqual(hint('effect TEST\n# bands('),'');
       assert.match(hint('say pitch('),/use "pitch"/);
       assert.match(hint('use "music"\nsay pitch('),/^1\/1 word/);
       assert.match(hint(use+'let x=slider("a,b", "label", '),/^3\/5 low/);

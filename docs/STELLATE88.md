@@ -7803,7 +7803,7 @@ them, and prices each instruction by its lanes:
 The VOCODER's sixteen bands two deep are 320 cycles a bank; a vocoder's two banks, envelopes, product and stereo mix
 come to 673 of the 1536.
 
-*The CHAOS VOCODER* (factory, OPEN THE MACHINE'S, after the machine's own; 876 cycles, 250 instructions). The VOCODER's
+*[CHAOS VOCODER](../ui/spl/effects/chaos-vocoder.spl)* (889 cycles, 355 instructions at 16 bands). The VOCODER's
 layout (16 bands 120 Hz to 7.2 kHz, Q 2.6 two deep, envelopes 1.5 ms up and 25 ms down, its gain 42, 30% of the
 modulator's highs over 5 kHz let through) the other way about: the track is the modulator, the KEY the carrier, and
 with no KEY two saws a few cents apart at the track's newest note (A2 until one plays) with a little noise. Each band
@@ -7812,9 +7812,9 @@ place in the stereo field (the odd bands' turned over, as the map leans to 1; as
 2, 4, 8, 16) the bands all come to the middle on the downbeat, eased in and out over SNAP of the cycle, and scatter
 again. MIX the vocoder against the track. On a KEY it is within a dB of the VOCODER's level.
 
-*BAND SHUFFLE* (829 cycles). The same bank; every EVERY beats the track's band envelopes are handed round, turned by 1
+*[BAND SHUFFLE](../ui/spl/effects/band-shuffle.spl)* (834 cycles at 16 bands). The same bank; every EVERY beats the track's band envelopes are handed round, turned by 1
 to 15 bands (the cycle's count times the golden ratio: a new turn each time, never none), the envelopes taken after the
-turn so a band moves in at its attack and out at its RELEASE (8 to 250 ms); on the KEY, or with none the track's own
+turn so a band moves in at its attack and out at its RELEASE (8 to 248 ms); on the KEY, or with none the track's own
 bands (its level held, so the shuffle is as loud as the track): its spectrum scrambled a bar at a time. SPREAD the bands
 left and right in turn.
 
@@ -9902,26 +9902,26 @@ CLOCK, UP, DOWN and the bank's nodes are refused on a one-sample loop (72). VOIC
 the RATE or BANK nodes (a LIVE voice has no lines, vectors or oversampling).
 
 The factory gains **BANK VOCODER** (a patch): the track's sixteen bands' levels on the KEY's bands (the track's own
-with no KEY), RELEASE into ENVS' FALL, SPREAD, LEVEL; 777 cycles. CHAOS VOCODER stays hand-assembled: its
-per-band chaotic maps are scalar arithmetic a patch would spell out node by node.
+with no KEY), RELEASE into ENVS' FALL, SPREAD, LEVEL; 777 cycles. The separate SPL design CHAOS VOCODER uses
+a loop with independent state for each band (§74).
 
 **The library's factory designs, a sample at a time** (OWN, tools/make_micro_ports.mjs, version 4; cycles at the
 defaults):
 
-- OTA FILTER (263): four stages, each a one-pole whose input and state pass through tanh (every stage
+- OTA FILTER (285): four stages, each a one-pole whose input and state pass through tanh (every stage
   saturating), the last fed back a sample late by RES; BASS gives back the lows resonance takes. CUTOFF, RES, DRIVE, BASS.
 - FUZZ 2X (190): gain into an offset tanh between BUP and BDOWN (each side in turn), the offset's DC taken out, a DC
   high-pass and a TONE low-pass after. FUZZ, TONE, BIAS (asymmetry: the even harmonics), LEVEL.
 - FOLDER (130): BFOLD at twice the rate, a low-pass after. FOLD, BIAS, TONE, LEVEL.
-- ZDF LADDER (272): four trapezoidal one-poles, the feedback solved without delay (y4 = G^4 u + S, u = (x - k S) /
+- ZDF LADDER (220): four trapezoidal one-poles, the feedback solved without delay (y4 = G^4 u + S, u = (x - k S) /
   (1 + k G^4), S the states carried down); POLES from the second stage's output (12 dB) to the fourth's (24).
   CUTOFF, RES, DRIVE, POLES.
-- DIODE WDF (358): a diode clipper as a wave-digital circuit: the source's resistor and the capacitor in a parallel
+- DIODE WDF (318): a diode clipper as a wave-digital circuit: the source's resistor and the capacitor in a parallel
   adaptor, the antiparallel diodes at its root solved explicitly through the omega function (a cubic and x - ln x,
   then a Newton step). DRIVE (0.1 to 10 V), TONE (the corner, 1 to 15 kHz), LEVEL, MIX.
-- DIFFUSER (317): on each side a damped feedback comb and three allpasses on short lines (1.7 to 7.9 ms times
+- DIFFUSER (337): on each side a damped feedback comb and three allpasses on short lines (1.7 to 7.9 ms times
   SIZE, whole samples), a sample at a time. SIZE, DIFFUSE, RING, MIX.
-- STIFF STRING (135): a line tuned to the fraction of a sample by a first-order allpass, three more allpasses in the
+- STIFF STRING (121): a line tuned to the fraction of a sample by a first-order allpass, three more allpasses in the
   loop delaying the highs less than the lows (STIFF: the partials go sharp), the last two samples averaged (TONE),
   fed back (DECAY); the line's length is the period less the allpasses' delay at the bottom. PITCH, DECAY, STIFF, TONE.
 - [SMOOTHER](../ui/spl/effects/smoother.spl) (108) uses two one-pole filters. Their cutoff rises as their outputs
@@ -10021,6 +10021,17 @@ language (53.1's `numeric`) is the audio back end's. `ui/os/core/spl-effect.js` 
   preserving intermediate register writes, prices and explicit float rounding.
 - **Control marks.** After a control, `mark MODE 50 "Band"` labels one integer position from 0 to
   100 with up to eight characters. Only the faceplate readout changes. Script values stay numeric.
+- **Filter banks.** `bands(count, lowHz, highHz, Q, stages)` selects 1 through 32 lanes and one or two
+  stages at compile time. `keyBands` copies that configuration for Input B. `rotateBands`, `bandLevels`
+  and `multiplyBands` map to VROT, VENV and VMUL. The compiler assigns four vector registers by
+  last use. VROT needs a distinct destination. The stereo VMIX reads one pan value per lane,
+  computed in a zero-based `for i in bank` loop. `bandState` allocates persistent memory per lane.
+  `scope bands` observes the peaks after the pan ramp, before output gain, high-pass and dry blend.
+  [The two examples](../ui/spl/README.md#change-the-number-of-bands) use 16 bands by default.
+- **Block timing.** `beatCycle(beats)` and `blockPhase(beats)` return the cycle number and fractional
+  position at the last sample in each block. `tickHz(rate)` advances by 64 samples at a time and
+  signals at most one step per block. Use `beatPhase` for sample timing. A `powers 1 16 "beat"`
+  control selects 1, 2, 4, 8 or 16 beats with rounded base-two steps.
 - **Saturation.** `saturate(x)` uses BTANH within an expression. Feed-forward arithmetic can use a
   block directly. A feedback path uses BK, BTANH and KLAST inside SAMPLE. The engine dispatches
   that sequence together when the buffers match and no rounding flags intervene. `float32(x)`

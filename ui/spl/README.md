@@ -156,6 +156,42 @@ the knob declarations and saves the program in Design. Choose **Use** to
 insert it separately. This two-step route also works on the small display.
 Each step has its own Undo.
 
+## Change the number of bands
+
+Open [Band Shuffle](effects/band-shuffle.spl) in Script. Choose **1 beat** under Every, then raise Spread. The green bars show the left channel and the amber bars show the right, from low frequencies to high. Each bar records that band's peak over the preview. The meter reads the band mix before the dry sound and high frequencies come back in.
+
+Choose **Source**. Change `let count = 16` to `let count = 7`. Preview again. The meter now has seven columns. With fewer bands, each turn moves a larger part of the spectrum. Try 24 next. In both factory programs you can choose any whole number from 1 to 32. Above 24, the examples use one filter stage per band to leave room for the rest of the circuit. At one band there is nowhere to shuffle.
+
+[Chaos Vocoder](effects/chaos-vocoder.spl) uses the same count setting. A vocoder takes the changing loudness of each band in one sound and applies it to the matching band in a second sound, the **carrier**. In the preview, disconnect Input B to hear two saw waves take over as the carrier. On a track, the saws follow its latest note.
+
+Try a bank on its own. This example sends alternate bands to opposite sides.
+
+```spl
+effect "BAND PAIRS"
+  knob WIDTH = 70
+  signal buzz
+  scope bands
+  let sound = bands(8, 120, 7200, 2.6, 1)
+  for i in sound
+    pan = (2 * (i % 2) - 1) * WIDTH
+  end
+  mixBands(sound, 1, 1)
+end
+```
+
+The chip numbers the bands from zero. Replace the pan line with `pan = (2 * i / 7 - 1) * WIDTH` to spread those eight bands from left to right in pitch order.
+
+| SPL | What you hear |
+| --- | --- |
+| `bands(count, lowHz, highHz, Q, stages)` | A bank of band-pass filters on the stereo input averaged to mono. The centres are evenly spaced in octaves. A second stage narrows each band. |
+| `keyBands(sound, fallback)` | The same filters applied to Input B. With no connection, `levelled(50, 0.01, 0.08)` steadies the track's level or `sawPair(45, 1.0046, 0.4, 0.09)` supplies detuned saws and noise. |
+| `bandLevels(sound, attackMs, releaseMs)` | A separate loudness envelope per band. |
+| `rotateBands(sound, shift)` | The bands move around a ring. The highest wraps back to the lowest. |
+| `multiplyBands(carrier, levels)` | Each carrier band follows its matching envelope. Both banks need the same count. |
+| `mixBands(sound, mix, gain)` | The result returns to stereo. Mix ranges from 0 for dry to 1 for wet. Two optional arguments add some of the original highs, for example `mixBands(sound, MIX, 30, 5000, 0.3)`. |
+
+Use `let x = bandState(initial)` inside a band loop to give each band its own memory. Set `pan` from −1 to 1. A bank without a pan loop plays in the centre. The chip holds four banks at once and reuses their space as soon as the last reader finishes.
+
 ## Hear saturation inside a filter
 
 Open [OTA filter](effects/ota-filter.spl) in Script. Set Cutoff near 400 Hz and Resonance near 50%. Raise Drive slowly. Watch the amber wave change shape where the green ramp is loudest. Turn Bass up and down. It changes the output level, so you can bring the low end forward again after raising Resonance.

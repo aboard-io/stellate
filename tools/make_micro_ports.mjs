@@ -385,120 +385,7 @@ PORTS.push(prog('CHOPPER', 'The CHOPPER in microcode: at each slice, by CHANCE, 
     return [3.1, 3.1];
   }));
 
-// ---------------------------------------------------------------- the factory's own (49.4): effects the machine never had
-// Built on the second input (BSIDE: the insert's KEY), the song's clock (BCLOCK) and the band bank (VBANK and the
-// vector instructions). Not ports: nothing to hold them to but their sound.
 const OWN = [];
-
-// the bank of 16 the VOCODER's (120 Hz .. 7.2 kHz, Q 2.6, two in cascade), its envelopes 1.5 ms up and 25 ms down: the
-// track's bands' envelopes in V0; the carrier (the KEY, or the saws at the track's note) through the same bands in V1
-function vocoderCore(A, keyOrSelf) {
-  const bank = A.run(3, [120, 7200, 2.6]), env = A.run(2), mono = A.b();
-  A.op('BADD', mono, 0, 1); A.op('BMULI', mono, mono, 0, 0.5);
-  A.op('VBANK', 0, mono, bank, 16 + 64);
-  A.op('KDIV', env, A.k(1 / 0.0015), SR); A.op('KDIV', env + 1, A.k(1 / 0.025), SR);
-  A.op('VENV', 0, 0, env);
-  const has = A.b(), car = A.b();
-  A.op('BSIDE', has, 0, 0, 1); A.op('BSIDE', car, 0, 0, 0);
-  if (keyOrSelf) A.op('BSEL', car, car, mono, has); // (no KEY: the track itself)
-  else {
-    // no KEY: two saws a few cents apart at the track's newest note (A2 until one plays), a little noise in them
-    const nt = A.k(-1), hz = A.k(), v1 = A.run(5), v2 = A.run(5), z = A.bset(0), s1 = A.b(), s2 = A.b();
-    A.op('KNOTE', nt, 0, 0, 2); A.op('KIFNEG', nt, A.k(45));
-    A.op('KADDI', hz, nt, 0, -69); A.op('KMULI', hz, hz, 0, 1 / 12); A.op('KFN', hz, hz, 0, 1);
-    A.op('KMULI', v1 + 3, hz, 0, 440); A.op('KMULI', v2 + 3, hz, 0, 440 * 1.0046);
-    const vimm = 16 * z + 256 * z + 4096 * z;
-    A.op('BVCO', s1, z, v1, vimm); A.op('BVCO', s2, z, v2, vimm); A.free(z);
-    A.op('BADD', s1, s1, s2); A.op('BNOISE', s2, A.k(0x5EED));
-    A.op('BMULI', s2, s2, 0, 0.4); A.op('BADD', s1, s1, s2); A.op('BMULI', s1, s1, 0, 0.09);
-    A.op('BSEL', car, car, s1, has); A.free(s1, s2);
-  }
-  A.free(has);
-  A.op('VBANK', 1, car, bank, 16 + 64); A.free(car);
-  A.op('VMUL', 1, 1, 0);
-  return mono;
-}
-// the wet (B2, B3, VMIX'd, unscaled) against the dry by MIX, the bank's gain the VOCODER's 42; the track's highs over 5
-// kHz let through (the VOCODER's SIBILANCE at 30%) so its consonants are heard
-function vocoderOut(A, mono, wl, wr, mix, gain = 42) {
-  const wg = A.k(), dg = A.k(), sg = A.k(), sib = A.b();
-  A.op('KMULI', wg, mix, 0, gain); A.op('KMULI', dg, mix, 0, -1); A.op('KADDI', dg, dg, 0, 1); A.op('KMULI', sg, mix, 0, 0.3);
-  A.op('QHP', 0, A.k(5000), 0, 0.7); A.op('BQ', sib, mono, 0, 0); A.op('BMULK', sib, sib, sg);
-  A.op('BMULK', wl, wl, wg); A.op('BMULK', wr, wr, wg); A.op('BADD', wl, wl, sib); A.op('BADD', wr, wr, sib);
-  A.op('BMULK', 0, 0, dg); A.op('BMULK', 1, 1, dg); A.op('BADD', 0, 0, wl); A.op('BADD', 1, 1, wr);
-  A.free(sib, mono);
-}
-
-// CHAOS VOCODER: the track's bands speak through the KEY (or saws at the track's note); each band's place in the stereo
-// field wanders on its own logistic map (r 3.5 .. 3.99 by CHAOS, a step at 4 .. 40 Hz, glided; as wide as CHAOS), and every EVERY beats
-// (1 .. 16, on the song's downbeat) they all come back to the middle, SNAP the width of the coming-together
-OWN.push(prog('CHAOS VOCODER', 'Sixteen bands: the track speaks through its KEY (or saws at its note). Each band wanders the stereo field on a logistic map; every EVERY beats they meet in the middle, on the downbeat. P1 CHAOS, P2 EVERY (1 .. 16 BEATS), P3 SNAP, P4 MIX.',
-  ['CHAOS', 'EVERY', 'SNAP', 'MIX'], [60, 75, 30, 100], A => {
-    const mono = vocoderCore(A, false);
-    // the map: r, how often it steps (a step a chunk at most), the glide, the width
-    const r = A.k(), rate = A.k(), acc = A.k(), trig = A.k(), amt = A.k();
-    A.op('KMULI', r, P1, 0, 0.49); A.op('KADDI', r, r, 0, 3.5);
-    A.op('KMULI', rate, P1, 0, 36); A.op('KADDI', rate, rate, 0, 4); A.op('KMUL', rate, rate, ISR); A.op('KMULI', rate, rate, 0, 64);
-    A.op('KADD', acc, acc, rate); A.op('KFLOOR', trig, acc); A.op('KSUB', acc, acc, trig); // (1 the chunk it steps, else 0)
-    A.op('KMULI', amt, P1, 0, 0.7); A.op('KADDI', amt, amt, 0, 0.3);
-    // the clock: EVERY beats a cycle; how far the song is from its downbeat (0 there, 1 a SNAP away or more), eased
-    const clk = A.run(4), ph = A.b(), w = A.k(), t = A.k(), sn = A.k(), w2 = A.k(), wn = A.k(), w2n = A.k();
-    A.op('KFN', clk, A.place(P2, 5), 0, 1);
-    A.op('BCLOCK', ph, 0, clk, 0); A.op('KLAST', t, ph); A.free(ph);
-    A.op('KMULI', w, t, 0, -1); A.op('KADDI', w, w, 0, 1); A.op('KMIN', w, w, t); A.op('KMULI', w, w, 0, 2);
-    A.op('KMAX', sn, P3, A.k(0.03)); A.op('KDIV', w, w, sn); A.op('KMIN', w, w, A.k(1));
-    A.op('KMULI', t, w, 0, -2); A.op('KADDI', t, t, 0, 3); A.op('KMUL', t, t, w); A.op('KMUL', w, t, w); // (3w^2 - 2w^3)
-    A.op('KMUL', w, w, amt); A.op('KMULI', w2, w, 0, 2); A.op('KMULI', wn, w, 0, -1); A.op('KMULI', w2n, w, 0, -2);
-    // each band: x its map, p its glide toward x, its pan (2p - 1) x the width (the odd bands' turned over), in the run VMIX reads
-    const pan = A.run(16), x = A.run(16, Array.from({ length: 16 }, (_, k) => 0.13 + k * 0.047)), pg = A.run(16, Array(16).fill(0.5)), g = A.k(0.06);
-    for (let k = 0; k < 16; ++k) {
-      A.op('KMUL', t, x + k, x + k); A.op('KSUB', t, x + k, t); A.op('KMUL', t, t, r); A.op('KSUB', t, t, x + k); A.op('KMUL', t, t, trig); A.op('KADD', x + k, x + k, t);
-      A.op('KSUB', t, x + k, pg + k); A.op('KMUL', t, t, g); A.op('KADD', pg + k, pg + k, t);
-      if (k & 1) { A.op('KMUL', pan + k, pg + k, w2n); A.op('KADD', pan + k, pan + k, w); } // (the odd bands the other way: the map leans to 1)
-      else { A.op('KMUL', pan + k, pg + k, w2); A.op('KADD', pan + k, pan + k, wn); }
-    }
-    const wl = A.b(), wr = A.b();
-    if (wr !== wl - 1 && wr !== wl + 1) throw new Error('VMIX wants a pair');
-    const lo = Math.min(wl, wr);
-    A.op('VMIX', lo, 1, pan, 1);
-    vocoderOut(A, mono, lo, lo + 1, P4);
-  }));
-
-// BAND SHUFFLE: the track's sixteen bands' envelopes handed round to other bands every EVERY beats (a new turn of the
-// bank each time, never none), on the KEY's bands (or the track's own: its spectrum scrambled); SPREAD the bands out
-// left and right in turn
-OWN.push(prog('BAND SHUFFLE', 'Sixteen bands: every EVERY beats each band\'s envelope moves to another band, on the KEY (or the track\'s own spectrum). P1 EVERY (1 .. 16 BEATS), P2 RELEASE, P3 SPREAD, P4 MIX.',
-  ['EVERY', 'RELEASE', 'SPREAD', 'MIX'], [75, 30, 50, 100], A => {
-    const bank = A.run(3, [120, 7200, 2.6]), env = A.run(2), mono = A.b();
-    A.op('BADD', mono, 0, 1); A.op('BMULI', mono, mono, 0, 0.5);
-    A.op('VBANK', 0, mono, bank, 16 + 64);
-    // the turn: the cycle's count times the golden ratio, its fraction over 15 places, 1 .. 15
-    const clk = A.run(4), ph = A.b(), sh = A.k();
-    A.op('KFN', clk, A.place(P1, 5), 0, 1);
-    A.op('BCLOCK', ph, 0, clk, 0); A.free(ph);
-    A.op('KMULI', sh, clk + 1, 0, 0.6180339887498949); A.op('KFLOOR', clk + 1, sh); A.op('KSUB', sh, sh, clk + 1);
-    A.op('KMULI', sh, sh, 0, 15); A.op('KFLOOR', sh, sh); A.op('KADDI', sh, sh, 0, 1);
-    A.op('VROT', 2, 0, sh);
-    // the envelopes after the turn (so a band's moves in at its attack, out at its release): RELEASE 8 .. 250 ms
-    const rel = A.k(); A.op('KMULI', rel, P2, 0, Math.log2(31)); A.op('KFN', rel, rel, 0, 1); A.op('KMULI', rel, rel, 0, 0.008);
-    A.op('KMUL', rel, rel, SR); A.op('KDIV', env + 1, A.k(1), rel); A.op('KDIV', env, A.k(1 / 0.0015), SR);
-    A.op('VENV', 2, 2, env);
-    const has = A.b(), car = A.b();
-    // the carrier: the KEY, or the track itself held to about -22 dB (its level 50 ms up and down: the shuffle then as
-    // loud as the track, not as its square)
-    const lv = A.run(3, [0, 0, 0]), self = A.b();
-    A.op('KDIV', lv + 1, A.k(1 / 0.05), SR); A.op('KMOV', lv + 2, lv + 1);
-    A.op('BABS', self, mono); A.op('BENV', self, self, lv, 0); A.op('BADDI', self, self, 0, 0.01); A.op('BDIV', self, mono, self); A.op('BMULI', self, self, 0, 0.08);
-    A.op('BSIDE', has, 0, 0, 1); A.op('BSIDE', car, 0, 0, 0); A.op('BSEL', car, car, self, has); A.free(has, self);
-    A.op('VBANK', 1, car, bank, 16 + 64); A.free(car);
-    A.op('VMUL', 1, 1, 2);
-    const pan = A.run(16);
-    for (let k = 0; k < 16; ++k) A.op('KMULI', pan + k, P3, 0, k & 1 ? 1 : -1);
-    const wl = A.b(), wr = A.b(), lo = Math.min(wl, wr);
-    A.op('VMIX', lo, 1, pan, 1);
-    vocoderOut(A, mono, lo, lo + 1, P4, 30);
-  }));
-
 
 // ---------------------------------------------------------------- written out
 const fileOf = name => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
@@ -506,12 +393,12 @@ const fmt = p => '{' + Object.keys(p).filter(k => k !== 'code').map(k => JSON.st
 // Build editable effects with the same compiler as Script. Numbered slots
 // keep design.open commands stable when a file is added or renamed.
 const chip=createContext({window:{}});
-for (const name of ['micro','spl','spl-effect']) {
+for (const name of ['micro','spl','spl-bands','spl-effect']) {
   const filename=join(UI,'os/core',name+'.js');
   runInContext(readFileSync(filename,'utf8'),chip,{filename});
 }
 const effects=join(UI,'spl/effects'), slots=new Map();
-const taken=new Set(['echo',...chip.window.S88Micro.NATIVES.map(([name])=>fileOf(name)),...PORTS.concat(OWN).map(p=>fileOf(p.name))]);
+const taken=new Set(['echo',...chip.window.S88Micro.NATIVES.map(([name])=>fileOf(name)),...PORTS.map(p=>fileOf(p.name))]);
 for (const file of readdirSync(effects).filter(f=>f.endsWith('.spl')).sort()) {
   const src=readFileSync(join(effects,file),'utf8');
   const fail=msg=>{ throw Error('effects/'+file+': '+msg); };

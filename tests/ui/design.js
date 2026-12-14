@@ -155,9 +155,8 @@ module.exports = (H, assert) => {
       assert.strictEqual(V.faceValue(pitch,41,100),'F3-40c');
       assert.strictEqual(A.faceValue(pitch,41,100),'52.6MIDI');
       const editable=Object.keys(MC.OWN).filter(name=>MC.OWN[name].spl);
-      const builtIn=OWN.slice(2);
-      assert.deepStrictEqual(editable.slice(0,builtIn.length),builtIn);
-      OWN.push(...editable.slice(builtIn.length));
+      assert.deepStrictEqual(editable.slice(0,OWN.length),OWN);
+      OWN.push(...editable.slice(OWN.length));
       assert.strictEqual(D.length, MC.NATIVES.length + OWN.length, 'every insert of the machine is there to open, and the factory\'s own after them: ' + D.length);
       assert.deepStrictEqual(D.slice(MC.NATIVES.length).map(m => m.name), OWN, 'the factory\'s own (49.4) last');
       const PORTS = ['TRANCE GATE', 'CHOPPER', 'FILTER', 'DRIVE', 'CRUSHER', 'AUTOPAN', 'COMPRESSOR', 'NOISE GATE', 'WAH', 'TREMOLO', 'EXCITER', 'DE-ESSER', 'RING MOD', 'LO-FI', 'ECHO'].concat(OWN);
@@ -1289,6 +1288,26 @@ module.exports = (H, assert) => {
       assert.deepStrictEqual(A.inserts(M.song.tracks[1])[0].p.slice(0,4),[20,64,60,35]);
       Doc.undo(); Doc.undo(); assert.strictEqual(json(M.song),before);
     } finally { L.playBuffer=play; Doc.load(original); Object.assign(U.design,design); Object.assign(U.spl,saved); H.frames(1); }
+  };
+  T['design: Band meters follow the SPL bank count and second input'] = async () => {
+    const saved={...U.spl}, design={...U.design};
+    try {
+      H.page('design');
+      for (const [name,count] of [['band-shuffle',7],['chaos-vocoder',32]]) {
+        await C.exec('spl.open',{name:'effects/'+name});
+        U.spl.src=U.spl.src.replace('let count = 16','let count = '+count);
+        C.exec('spl.effect',{}); H.wait(600);
+        const d=A.effectDraft(), k=d.read.knobs.indexOf('EVERY');
+        assert.strictEqual(V.faceValue(d.read.face.controls[k],0,100),'1 beat');
+        assert.strictEqual(V.faceValue(d.read.face.controls[k],75,100),'8 beats');
+        assert.ok(d.side && d.wet && d.bandMeter.every(ch=>ch.length===count && ch.some(v=>v>0)));
+        C.exec('spl.effect',{side:false}); H.wait(600);
+        const own=A.effectDraft();
+        assert.ok(!own.side && own.wet && own.bandMeter.every(ch=>ch.length===count && ch.some(v=>v>0)));
+        assert.notStrictEqual(d.bandMeter,own.bandMeter);
+        lints(name);
+      }
+    } finally { Object.assign(U.spl,saved); Object.assign(U.design,design); H.frames(1); }
   };
   T['design: SPL labels exact positions on a continuous filter control'] = async () => {
     const saved={...U.spl}, design={...U.design};

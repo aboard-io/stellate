@@ -253,7 +253,7 @@ say transpose(pitches(60, [0, 4, 7]), -12)`);
 // microcode program (version 4: one SAMPLE region, 16 knobs) a USER insert plays; held to the same block run as SPL
 {
   const ctx2 = vm.createContext({ console }); ctx2.window = ctx2;
-  for (const f of ['micro.js', 'micro-frame.js', 'spl.js', 'spl-effect.js']) vm.runInContext(readFileSync(join(root, 'ui/os/core/' + f), 'utf8'), ctx2);
+  for (const f of ['micro.js', 'micro-frame.js', 'spl.js', 'spl-bands.js', 'spl-effect.js']) vm.runInContext(readFileSync(join(root, 'ui/os/core/' + f), 'utf8'), ctx2);
   const S = ctx2.S88Spl, E = ctx2.S88Effect, MC = ctx2.S88Micro;
   const { createRequire } = await import('node:module');
   const eng = await createRequire(import.meta.url)(join(root, 'ui/s88engine.js'))({ wasmBinary: readFileSync(join(root, 'ui/s88engine.wasm')), print() {}, printErr() {} });
@@ -501,6 +501,62 @@ end`);
   let unused;
   try { E.from(header+'left = left * 0.5\nend'); } catch(e) { unused=e; }
   check(unused?.line===4 && /delayedLeft/.test(unused.message),'flag an unused mixer delay at its declaration');
+  for (const name of ['chaos-vocoder','band-shuffle']) {
+    const src=readFileSync(join(root,'ui/spl/effects',name+'.spl'),'utf8');
+    for (let count=1;count<=32;count++) {
+      const text=src.replace('let count = 16','let count = '+count);
+      const r=E.from(text), p=r.prog, rows=MC.instructionRows(p), mix=rows.find(row=>row.op==='VMIX');
+      const banks=p.code.filter(c=>c[0]==='VBANK');
+      check(banks.length===2 && banks.every(c=>c[4]===count+(count<=24?64:0)) &&
+        r.face.bands && mix.sources.length===count+1 && mix.sources.some(k=>rows[k].op==='VMUL') &&
+        p.code.length===r.sourceLines.length && !rows.some(row=>row.op==='SAMPLE') && S.parse(text).ok,
+        name+' compiles both banks, pan positions and sources for '+count+' bands');
+      if (![1,7,16,24,25,32].includes(count)) continue;
+      const rate=32000, bpm=127, pos=31.98, step=bpm/(15*rate);
+      for (const side of [null,inR]) {
+        const bandMeter=[[],[]], note=side?-1:57;
+        const js=MC.machine(p,rate,{side,note,bandMeter}).run(inL,inR,p.defaults,bpm,pos,step);
+        const wasm=call('microRun',p,inL,inR,p.defaults,rate,null,null,null,null,null,side,note,1,[bpm,pos,step]);
+        const worst=Math.max(...[js.L,js.R].map((ch,k)=>Math.max(...ch.map((v,i)=>Math.abs(v-wasm[k][i])))));
+        check(worst<1e-6 && bandMeter.every(ch=>ch.length===count && ch.every(Number.isFinite) && ch.some(v=>v>0)),
+          name+' '+count+' bands with '+(side?'Input B':'fallback')+' at the clock boundary, worst '+worst);
+      }
+    }
+  }
+  const power=E.from('effect TIME\nknob P\ncontrol P "Period" powers 1 16 "beat"\nleft = scaled(P)\nend');
+  for (let k=0;k<=100;k++) {
+    const n=2**Math.round(k*4/100);
+    check(S.controlNumber(power.face.controls[0],k/100)===n && MC.machine(power.prog,sr).run(l,rr,[k]).L[0]===n,
+      'power scale at '+k+' matches its beat readout');
+  }
+  const timing=E.from('effect CLOCK\nleft = readCycle(1) + blockPhase(1)\nright = tickHz(80)\ndef readCycle(n)\nreturn beatCycle(n)\nend\nend');
+  const sim=await S.run(E.reference(timing,l,rr,{sr,bpm:120,pos:3.96}),quiet);
+  const timed=MC.machine(timing.prog,sr).run(l,rr,[],120,3.96,8/sr);
+  check(sim.ok && [timed.L,timed.R].every((ch,k)=>{
+    const expected=JSON.parse(sim.out[k]);
+    return ch.every((v,i)=>v===Math.fround(expected[i]));
+  }),'cycle count, end phase and ticks in a scalar effect match the chip across a short block '+(sim.error||''));
+  const makeBank='let bank = bands(5,120,7200,2.6,1)\n';
+  const crowded=['effect FULL',...['a','b','c','d','e'].map(n=>makeBank.trim().replace('bank =',n+' =')),
+    'let ab = multiplyBands(a,b)','let cd = multiplyBands(c,d)','let four = multiplyBands(ab,cd)',
+    'let five = multiplyBands(four,e)','mixBands(five,1,1)','end'];
+  let fullBank;
+  try { E.from(crowded.join('\n')); } catch(e) { fullBank=e; }
+  check(fullBank?.line===6 && /four live banks/.test(fullBank.message),'vector pressure identifies the fifth live bank');
+  const panTest=E.from('effect PAN\n'+makeBank+'for i in bank\npan = -1\nend\nmixBands(bank,1,1)\nend');
+  const hardLeft=MC.machine(panTest.prog,sr).run(l,rr,[]);
+  check(hardLeft.L.some(v=>v!==0) && hardLeft.R.every(v=>v===0),'band pan reaches hard left without leaking into right');
+  for (const [body,at] of [['let a = bands(33,10,500,1,1)',2],['let a = bands(2,10,500,1,3)',2],
+    [makeBank+'let bad = rotateBands(bank,left)',3],[makeBank+'for i in bank\nlet a = 1\nend',3],
+    [makeBank+'let b = bands(4,100,500,1,1)\nlet c = multiplyBands(bank,b)',4],
+    [makeBank+'for i in bank\npan = beatPhase(1)\nend',4],
+    [makeBank+'let a = 0\nfor i in bank\na = i\nend',5],
+    [makeBank+'let out = keyBands(bank,3)',3],[makeBank+'mixBands(bank,1,1)\nmixBands(bank,1,1)',4],
+    ['scope bands\nleft = 0',2],['knob X\ncontrol X "Bad" powers 1 3 "beat"',3]]) {
+    let error;
+    try { E.from('effect BAD\n'+body+'\nend'); } catch(e) { error=e; }
+    check(error?.line===at,'band diagnostic on line '+at+' for '+body.split('\n').at(-1));
+  }
   const clipInput=[-10,-4.97,-1,-0.1,0,0.1,1,4.97,10,...l].map(Math.fround);
   for (const state of [false,true]) {
     const r=E.from('effect SAT\n'+(state?'state last = 0\n':'')+

@@ -571,6 +571,8 @@ window.S88App.splFiles = {
     "velocity"
   ],
   "effects": [
+    "band-shuffle",
+    "chaos-vocoder",
     "diffuser",
     "diode-wdf",
     "duck",
@@ -936,6 +938,18 @@ window.S88App.splMetadata = {
     "section": "Edit",
     "icon": "vidAdjust",
     "about": "Start with this clip's settings. Try a change, then compare with Before."
+  },
+  "effects/band-shuffle": {
+    "title": "Band shuffle",
+    "factory": "2",
+    "icon": "fx:VOCODER",
+    "about": "Set Every to one beat. Listen for a different part of the buzz to jump forward each beat. Raise Spread to pull neighbouring bands apart."
+  },
+  "effects/chaos-vocoder": {
+    "title": "Chaos vocoder",
+    "factory": "1",
+    "icon": "fx:VOCODER",
+    "about": "Set Every to two beats. Raise Chaos and listen in stereo. The bands scatter, then meet in the centre every other beat."
   },
   "effects/diffuser": {
     "title": "Diffuser",

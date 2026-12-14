@@ -11,7 +11,7 @@ const ui = resolve(dirname(fileURLToPath(import.meta.url)), '../ui');
 const root = join(ui, 'spl'), out = join(ui, 'os/app/spl-catalog.js');
 const read = file => readFileSync(file, 'utf8');
 const ctx = createContext({ window: {} });
-for (const mod of ['micro','micro-pix','micro-note','spl','spl-mangle','spl-effect']) {
+for (const mod of ['micro','micro-pix','micro-note','spl','spl-mangle','spl-bands','spl-effect']) {
   const filename = join(ui, 'os/core', mod + '.js');
   runInContext(read(filename), ctx, { filename });
 }

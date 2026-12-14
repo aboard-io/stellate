@@ -122,6 +122,7 @@
   /** @param {FaceControl} c @param {number} t */
   function controlNumber(c,t) {
     return c.scale==='exp'?c.low*Math.pow(c.high/c.low,t):
+      c.scale==='powers'?c.low*2**Math.round(t*Math.log2(c.high/c.low)):
       c.scale==='steps'?c.low+Math.floor(t*(c.high-c.low+0.99)):c.low+t*(c.high-c.low);
   }
   /** @param {string} unit */
@@ -970,7 +971,10 @@
       } else if (w === 'if' || w === 'repeat' || w === 'for' || w === 'while') {
         stack.push({ kind: w, outer: s });
         s = { ...s, names: s.names.slice(), bindings:new Map(s.bindings) };
-        if (w === 'for' && name) { s.names.push(name); s.bindings.delete(name); }
+        if (w === 'for' && name) {
+          s.names.push(name); s.bindings.delete(name);
+          if (s.block==='effect' && t[3]?.v!=='stereo') s.names.push('pan');
+        }
         if (t[t.length - 2]?.v === 'as' && t[t.length - 1].t === 'id') { s.names.push(t[t.length - 1].v); s.bindings.delete(t[t.length - 1].v); }
       } else if (w === 'else' && stack[stack.length - 1]?.kind === 'if') {
         s.names = stack[stack.length - 1].outer.names.slice();

@@ -347,7 +347,7 @@
   function instructionRows(p) {
     const reg = (k, x) => k === 'B' ? 'B' + x : k === 'K' || k === 'W' ? kName(x) : k === 'Q' ? 'Q' + x : k === 'L' ? 'L' + x : k === 'V' ? 'V' + x : '';
     let inSample = false;
-    const writers = new Map();
+    const writers = new Map(), lanes = new Map();
     return (p.code || []).map((c, i) => {
       const o = OPS[typeof c[0] === 'string' ? IDX[c[0]] : c[0]] || OPS[0];
       if (o[0] === 'END') inSample = false;
@@ -355,10 +355,15 @@
       if (o[0] === 'SAMPLE') inSample = true;
       const fields = [1, 2, 3].map(q => reg(o[q], c[q] || 0));
       const args = fields.filter(Boolean);
-      const inputs = fields.filter((name, j) => name && (o[j + 1] === 'K' || (j > 0 && (o[j + 1] === 'B' || o[j + 1] === 'Q'))));
+      const inputs = fields.filter((name, j) => name && (o[j + 1] === 'K' || (j > 0 && (o[j + 1] === 'B' || o[j + 1] === 'Q' || o[j + 1] === 'V'))));
       if (o[0] === 'KIFNEG') inputs.push(fields[0]);
       // BCLOCK reads the first register of its writable timing bank.
       if (o[0] === 'BCLOCK') inputs.push(fields[2]);
+      if (o[1]==='V') lanes.set(c[1],o[0]==='VBANK' ? c[4]&63 : lanes.get(c[2]));
+      const span=o[0]==='VBANK'?3:o[0]==='VENV'?2:o[0]==='VMIX' && c[4]?lanes.get(c[2]):0;
+      for (let k=1;k<span;k++) inputs.push(kName(c[3]+k));
+      if (o[0]==='BSEL') inputs.push('B'+(c[4]||0));
+      if (o[0]==='BVCO') inputs.push(kName(c[3]+3));
       if (o[0] === 'BFOLD') inputs.push('B'+(c[4]||0),kName(c[3]+1));
       if (o[0] === 'DLOOP') inputs.push('B'+(((c[4]||0)>>4)&15));
       if (o[0] === 'BENV' || o[0] === 'DLOOP') {
@@ -366,7 +371,9 @@
         inputs.push(kName(c[3]+2));
       }
       const sources = [...new Set(inputs.map(name => writers.get(name)).filter(k => k != null))];
-      if (o[1] === 'W' || o[1] === 'Q' || (o[1] === 'B' && !o[5])) writers.set(fields[0], i);
+      if (o[1] === 'W' || o[1] === 'Q' || o[1]==='V' || (o[1] === 'B' && !o[5])) writers.set(fields[0], i);
+      if (o[0]==='VMIX' && c[4]) writers.set('B'+(c[1]+1),i);
+      if (o[0]==='BCLOCK') for (let k=1;k<=3;k++) writers.set(kName(c[3]+k),i);
       if (o[0] === 'NATIVE') args.push(String((p.natives || [])[c[4] || 0] || 'N' + (c[4] || 0)));
       else if (o[6]) args.push(String(+(c[4] || 0).toPrecision(6)));
       return { address: String(i + 1).padStart(3, '0'), op: o[0] + (c[5] ? '.F' : ''), args, nested, sources };
@@ -1883,6 +1890,17 @@
               const pv = K[bi + l], pn = cl(Number.isFinite(pv) ? pv : 0, -1, 1), th = (pn + 1) * Math.PI / 4;
               const gl = Math.cos(th) * Math.SQRT2, gr = Math.sin(th) * Math.SQRT2, gl0 = g[2 * l], gr0 = g[2 * l + 1], dl = (gl - gl0) / m, dg = (gr - gr0) / m, x = V[ai][l];
               for (let i = 0; i < m; ++i) { tl[i] += x[i] * (gl0 + dl * (i + 1)); tr[i] += x[i] * (gr0 + dg * (i + 1)); }
+              // Script's optional meter reads the same per-band pan ramp
+              // as the mix, before the dry signal and high-pass are added.
+              if (opt?.bandMeter) {
+                const [left,right]=opt.bandMeter;
+                let pl=left[l]||0, pr=right[l]||0;
+                for (let i=0;i<m;i++) {
+                  pl=Math.max(pl,Math.abs(x[i]*(gl0+dl*(i+1))));
+                  pr=Math.max(pr,Math.abs(x[i]*(gr0+dg*(i+1))));
+                }
+                left[l]=pl; right[l]=pr;
+              }
               g[2 * l] = gl; g[2 * l + 1] = gr;
             }
             for (let i = 0; i < m; ++i) { d[i] = tl[i]; dr[i] = tr[i]; }

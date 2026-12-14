@@ -473,7 +473,9 @@ function callHint(src,caret,mode) {
     return rule.fn+'   '+choices.join('  ');
   }
   const atDot=src[caret-1]==='.' && parsed.line===src.slice(0,caret).split('\n').length;
-  if (!parsed.ok && !parsed.continuation && !atDot) return '';
+  const editingEffect=mode==='script' && /^\s*effect\s+/m.test(src) &&
+    P.scope(src.slice(0,src.lastIndexOf('\n',caret-1)+1)).block==='effect';
+  if (!editingEffect && !parsed.ok && !parsed.continuation && !atDot) return '';
   const before=src.slice(0,caret), kinds=P.paint(before);
   if (kinds[caret-1]===4) return '';
   // The label in the declaration can differ from the variable, e.g. pitch controls Tilt.
@@ -506,20 +508,22 @@ function callHint(src,caret,mode) {
     if (depth) { depth--; continue; }
     if (ch!=='(') { arg=0; continue; }
     const line=before.lastIndexOf('\n',i)+1;
-    if (!parsed.ok && parsed.continuation!==before.slice(0,line).split('\n').length) return '';
+    if (!editingEffect && !parsed.ok && parsed.continuation!==before.slice(0,line).split('\n').length) return '';
     const head=before.slice(line,i);
     const name=/(?:^|[^\w.])([a-z_]\w*)\s*$/i.exec(head)?.[1];
     if (!name || /^\s*def\s+/.test(head)) return '';
     const scope=P.scope(before.slice(0,line));
-    if (scope.block) return '';
+    if (scope.block && scope.block!=='effect') return '';
+    if (scope.block==='effect' && !Object.hasOwn(window.S88Effect.signatures,name) && !Object.hasOwn(scope.parameters,name)) return '';
     if (mode==='script' && name==='watch' && tutorialSource(before)) {
       const id=/^\s*"([\w.]+)"/.exec(before.slice(i+1))?.[1];
       if (!id || !host.has(id)) return '';
       const fields=A.splArgs(id).map(([k])=>k+':').join(' ');
       return id+(fields ? '   args: { '+fields+' }' : '   No arguments');
     }
-    includeLibraries(scope,mode);
-    const params=/** @type {string[]|undefined} */ (parsed.defs?.[name]?.ps ?? scope.parameters[name]);
+    if (!scope.block) includeLibraries(scope,mode);
+    const params=/** @type {string[]|undefined} */ (scope.block==='effect' ?
+      scope.parameters[name] ?? window.S88Effect.signatures[name] : parsed.defs?.[name]?.ps ?? scope.parameters[name]);
     if (!params) {
       if (scope.funcs.includes(name)) return '';
       const libs=Object.keys(A.splLibraries).filter(k=>Object.hasOwn(A.splLibraries[k].funcs,name));
@@ -611,7 +615,7 @@ A.splComplete = (src, caret, mode = 'script') => {
   const seen=includeLibraries(scope,mode);
   let pool = scope.names.concat(scope.funcs);
   if (first) pool.push(...(mode === 'genre' ? P.KEYWORDS : scope.words));
-  if (scope.block === 'effect' && /^\s*(control|switch)\s+$/i.test(head)) pool = scope.knobs;
+  if (scope.block === 'effect' && /^\s*(control|switch|mark)\s+$/i.test(head)) pool = scope.knobs;
   if (!scope.block && mode !== 'genre') {
     if (first) pool.push(...A.splCommands());
     else if (/^\w+\.\w*$/.test(word) && !word.startsWith('here.')) {

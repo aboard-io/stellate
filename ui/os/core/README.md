@@ -37,9 +37,10 @@ headless (`tests/core.test.mjs`).
   core's commands by id with LET, REPEAT, IF, SAY and reads of the song; the host gives the commands and the song.
 - **`S88Mangle`**: a mangle written in SPL (spec 55): `read`, a `mangle NAME ... end` block of formulas into MANGLER
   DESIGN's graph (the FORMULA node's parser, the note's words); `text`, a design's graph back as its block.
-- **`S88Effect`**: an insert effect written in SPL (spec 74): `read` and `from`, an `effect NAME ... end` block (numbers,
-  a sample at a time) compiled to a microcode program (one SAMPLE region, 16 knobs); `reference`, the same block as a
-  plain SPL script over a list of samples, what the program is held to.
+- **`S88SplBands`** allocates vector registers for SPL filter banks, level followers, rotations and stereo mixes.
+- **`S88Effect`** compiles an `effect NAME ... end` block to DSP-88 microcode (spec 74). Programs can use
+  block operations, one SAMPLE region and up to 16 knobs. Tests compare scalar programs with plain SPL
+  through `reference` and vector programs with the engine through `microRun`.
 - **`S88PNG`**: the song as a floppy PNG: `exportSong`, `importSong`, the picture, `deflate` and `inflate`.
 - **`S88Fm`**: FM6 and FM4's voices as bank files (spec 70): `parse(bytes)` (a six-operator bank (.syx) or one voice, a
   four-operator bank or one voice with its additional numbers; checksums checked), `bank`, `single`, `pack`, `unpack`, the

@@ -540,6 +540,33 @@ V.pixelView=(d,frame,x,y,w,h)=>{
 // Use one scale for all traces so changes in gain and delay stay visible.
 const envelopes=new WeakMap();
 V.effectScope=(d,x,y,w,h)=>{
+  if (d.read.face.bands) {
+    G.fill(x,y,w,h,'well');
+    if (!d.wet || !d.bandMeter?.[0].length) {
+      G.text(x+4,y+Math.floor(h/2),d.error?'CHECK LEVEL':'RENDERING','wellText','small');
+      return;
+    }
+    const [left,right]=d.bandMeter, n=left.length;
+    const peak=Math.max(1e-12,...left,...right), width=w-16;
+    const mid=y+Math.floor((h-10)/2), span=Math.max(1,mid-y-2);
+    G.text(x+3,mid-6,'L','opTABLE','small');
+    G.text(x+3,mid+6,'R','amber','small');
+    G.fill(x+12,mid,width,1,'wellLine');
+    for (let i=0;i<n;i++) {
+      const start=Math.floor(i*width/n);
+      const bar=Math.max(1,Math.floor((i+1)*width/n)-start-1);
+      const l=Math.round(span*Math.sqrt(left[i]/peak)), r=Math.round(span*Math.sqrt(right[i]/peak));
+      if (l) G.fill(x+12+start,mid-l,bar,l,'opTABLE');
+      if (r) G.fill(x+12+start,mid+1,bar,r,'amber');
+    }
+    const label=n+(n===1?' BAND':' BANDS');
+    G.text(x+Math.floor((w-G.tw(label,'small'))/2),y+h-6,label,'wellText','small');
+    if (n>1 && w>=112) {
+      G.text(x+3,y+h-6,'LOW','wellText','small');
+      G.text(x+w-3-G.tw('HIGH','small'),y+h-6,'HIGH','wellText','small');
+    }
+    return;
+  }
   if (d.read.face.partialKnob!=null) {
     G.fill(x,y,w,h,'well');
     if (!d.spectrum) {
@@ -1499,6 +1526,13 @@ function explainStep(op, args, p) {
     case 'KSUB': case 'BSUB': return out + ' = ' + a + ' - ' + b;
     case 'KMUL': case 'KMULI': case 'BMUL': case 'BMULK': case 'BMULI': return out + ' = ' + a + ' × ' + b;
     case 'KDIV': return out + ' = ' + a + ' / ' + b + ' (zero if the divisor is zero)';
+    case 'VBANK': return 'Split '+a+' into '+(Number(args[3])&63)+' frequency bands in '+out+'.';
+    case 'VROT': return 'Shift '+a+' by '+b+' bands, wrapping around into '+out+'.';
+    case 'VENV': return 'Follow the level of each band in '+a+' separately.';
+    case 'VMUL': return 'Multiply matching bands of '+a+' and '+b+' into '+out+'.';
+    case 'VMIX': return Number(args[3])?'Pan each band of '+a+' using positions starting at '+b+'.':'Sum the bands of '+a+' into '+out+'.';
+    case 'VLANE': return 'Take band '+(Number(b)+1)+' from '+a+' into '+out+'.';
+    case 'BSIDE': return Number(a)?'Check whether Input B is connected.':'Read the sound from Input B.';
     case 'BCLOCK': return out + ' = phase over ' + a + ' beats, aligned with the song';
     case 'KNOTE': return out + ' = ' + (a==='2'?'latest track note (−1 before the first note)':a==='1'?'latest strike velocity (0 to 1)':'gate (1 while a key is held)');
     case 'DLOOP': return out+' = '+((Number(args[3])&256)?'delay tap':'feedback mix')+' on line '+(Number(args[3])&3)+', time in B'+((Number(args[3])>>4)&15);
