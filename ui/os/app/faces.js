@@ -1,5 +1,5 @@
 // STELLATE 88: faces (docs/HIG.md 12). A face is what a panel shows, declared in SPL (ui/spl/faces, use "faces"): a
-// title, rows of commands, the rows folded under MORE, and the shapes. A page asks for its face (A.face) and hands the
+// title, rows of commands, the rows folded under MORE, and the shapes (a cube: three settings; a point: two; a radar). A page asks for its face (A.face) and hands the
 // rows to the toolkit (K.form), which draws each command as the control it is. So what a panel shows, and what it
 // folds away, is a script in the library: a person opens it, moves a line, and RUN keeps their own (A.faceRun).
 (function () {
@@ -27,7 +27,8 @@ A.readFace = async src => {
   if (!id) throw Error('Name the face: # @face voice');
   if (!face || typeof face.title !== 'string') throw Error('Declare let face with a title and rows.');
   for (const k of ['rows', 'more']) if (face[k] != null && !rowsOk(face[k])) throw Error('In ' + k + ', each row is a list of up to six commands that exist.');
-  for (const k of ['point', 'radar']) if (face[k] != null && !(Array.isArray(face[k]) && face[k].every(cellOk))) throw Error('In ' + k + ', list commands that exist.');
+  for (const k of ['cube', 'point', 'radar']) if (face[k] != null && !(Array.isArray(face[k]) && face[k].every(cellOk))) throw Error('In ' + k + ', list commands that exist.');
+  if (face.cube && face.cube.length !== 3) throw Error('A cube is three settings.');
   if (face.point && face.point.length !== 2) throw Error('A point is two settings.');
   if (face.radar && (face.radar.length < 3 || face.radar.length > 8)) throw Error('A radar is three to eight settings.');
   return Object.assign({ id, rows: [], more: [] }, face);

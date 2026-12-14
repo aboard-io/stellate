@@ -915,6 +915,13 @@ interface CubeDesc {
   viewButton?: boolean;
   /** a button to show it larger (or smaller again) */
   expand?: { cmd: string, args?: CommandArgs, label: string } | null;
+  /** KEEP on the strip: what the cube shows (a sequence, a motion) kept as a library path */
+  keep?: { cmd: string, args?: CommandArgs, label?: string, tip?: string } | null;
+  /** each axis said in the field's units on the strip (else through the point's bound value: its min, max and fmt) */
+  fmt?: (((v: number) => string) | null | undefined)[];
+  /** by touch (LO-RES): the least a handle is, in px; a region only a wheel moves is no target */
+  touch?: number;
+  /** stands still (what is read is not a wave that runs) */
   still?: boolean;
 }
 /** a cube's own state between frames; drawn: where the point was drawn last, on the view's main space (x, y) */
@@ -938,6 +945,8 @@ interface CubeKit {
   lattice(k: number, n: number, wrap?: boolean): number;
   /** where a cube's point has been (its trail), as places to walk again: at most sixteen, the time between each */
   retrace(id: string): CubePlace[];
+  /** a bound value (C.bind's) as the cube's own 0..127 */
+  norm(b: any): number;
 }
 
 /** K.paths: where a path dropped goes (o.drop(i, dest) for a control; a cube oscillator's region: its PATH), the paths

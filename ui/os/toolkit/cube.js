@@ -23,8 +23,8 @@
 // a press held still on the point plays it (o.audition) until let go. With REC armed (cube.rec) or Cmd held, a drag of
 // the point is recorded: let go, the gesture (thinned to sixteen places, its times kept) is o.record's path, looping on
 // the cube, in the drag's one undo step. The strip (what is at the point, the view's button, the path tools) is
-// K.cubeBar: a page with several views of one cube draws one, and its cubes bar: false. Adds K.cube and K.cubeBar to
-// window.S88K.
+// K.cubeBar: a page with several views of one cube draws one, and its cubes bar: false. By touch (o.touch, LO-RES) a
+// handle is a finger's size and a wheel-only region no target. Adds K.cube and K.cubeBar to window.S88K.
 (function () {
 'use strict';
 const G = window.S88G, K = window.S88K;
@@ -68,7 +68,9 @@ const denorm = (b, v) => { const step = b.step || 1; return clamp(Math.round((b.
 // K.cubeBar(id, x, y, w, o): one a page (docs/HIG.md 13, "Sizes"). o is the cube's description; o.of the cube (or the
 // cubes) whose point, trail and hover it reads. What is under the pointer first, else what is at the point; the view's
 // button (one view: none); EXPAND; WANDER; RETRACE (o.record with the trail); REC (cube.rec: the next drag of the point
-// is recorded). Each where it fits, from the right. Its buttons' ids are id + '.view', '.expand', '.wander', '.retrace', '.rec'
+// is recorded); KEEP (o.keep: what the cube shows kept as a library path). Each where it fits, from the right. Its
+// buttons' ids are id + '.view', '.expand', '.keep', '.wander', '.retrace', '.rec'. Each axis is said in the field's
+// units: o.fmt[a], else through the point's bound value (its min, max and fmt)
 /** @param {string} id @param {number} x @param {number} y @param {number} w @param {CubeDesc & { of?: string | string[] }} o */
 function bar(id, x, y, w, o) {
   const ofs = o.of == null ? [id] : Array.isArray(o.of) ? o.of : [o.of], st = ST[ofs[0]];
@@ -79,14 +81,23 @@ function bar(id, x, y, w, o) {
   const put = (/** @type {string} */ bid, /** @type {string} */ label, /** @type {any} */ bo) => { const bw = Math.ceil(G.tw(label, 'small')) + 10; if (bx - bw - x < 4) return; bx -= bw; K.button(id + '.' + bid, bx, y, bw, 14, Object.assign({}, btn, { label }, bo)); bx -= 2; };
   if (all.length > 1 && o.viewButton !== false) put('view', NAMES[view], { cmd: 'cube.view', args: { id: ofs[0], v: next }, tip: 'Seen as ' + NAMES[view] + '. Click for ' + NAMES[next] }); // (one view: no button)
   if (o.expand) put('expand', o.expand.label, { cmd: o.expand.cmd, args: o.expand.args || {} });
+  if (o.keep) put('keep', o.keep.label || 'KEEP', { cmd: o.keep.cmd, args: o.keep.args || {}, tip: o.keep.tip || 'Keep it in the song\'s PATHS, to lay on another cube' });
   if (o.wander) put('wander', 'WANDER', { cmd: o.wander.cmd, args: o.wander.args || {} });
   if (o.record) { const tr = st ? st.trail : [];
     put('retrace', 'RETRACE', { cmd: o.record.cmd, args: Object.assign({}, o.record.args || {}, { places: retrace(tr) }), tip: 'Make a path of where the point has been, to walk it again' });
     if (o.point) put('rec', 'REC', { cmd: 'cube.rec', args: { id: key }, on: !!U().cubeRec[key], onCol: 'rec' }); }
   // what is there: under the pointer (any of the cubes it speaks for), else at the point
   const hov = ofs.map(q => ST[q] && ST[q].seen).find(Boolean), at = hov || (st ? st.at : [0, 0, 0]), rd = o.read ? o.read(at[0], at[1], at[2]) : null;
-  const here = (hov ? 'HERE ' : '') + (rd && rd.label ? rd.label + '  ' : '') + [0, 1, 2].filter(a => dims[a] > 1 || a === 0).map(a => axes[a] + ' ' + Math.round(at[a])).join(' ');
+  const here = (hov ? 'HERE ' : '') + (rd && rd.label ? rd.label + '  ' : '') + [0, 1, 2].filter(a => dims[a] > 1 || a === 0).map(a => axes[a] + ' ' + said(o, a, at[a])).join(' ');
   if (bx - x >= 44) K.elide(id + '.here', x + 1, y + 7, bx - x - 4, o.name || (o.title ? o.title + '  ' + here : here), hov ? 'white' : o.live && !o.name ? 'ink' : 'g4', 'small');
+}
+// a place along axis a in the field's own units: o.fmt[a], else the point's bound value there (its fmt, or its number)
+/** @param {CubeDesc} o @param {number} a @param {number} v 0..127 */
+function said(o, a, v) {
+  const f = (o.fmt || [])[a], b = o.point && o.point[a];
+  if (f) return f(v);
+  if (!b || b.min == null || b.max == null || (b.min === 0 && b.max === 127 && !b.fmt)) return String(Math.round(v));
+  const q = denorm(b, v); return b.fmt ? String(b.fmt(q)) : String(Math.round(q * 100) / 100);
 }
 K.cubeBar = (id, x, y, w, o) => bar(id, Math.round(x), Math.round(y), Math.round(w), o);
 
@@ -204,12 +215,25 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
   K.keyFor[id] = { hits: K.hits, fn: keys };
 
   // ---- the views
+  const h0 = K.hits.length;
   if (view === 'wire') wire();
   else if (view === 'slices') slices();
   else if (view === 'frames') frames();
   else if (view === 'ribbon') ribbon();
   else torus();
+  if (o.touch) fingers(h0, o.touch);
   return;
+
+  // ======================================================================= by touch (o.touch: the least a finger finds)
+  // A handle drawn small (the point in WIRE) is given a finger's size to press, round where it is drawn and kept inside
+  // the cube; what only a mouse can do (a wheel on an axis's name) is no finger's target. A pad the edge cuts is the page's
+  /** @param {number} from the first of the cube's hits @param {number} min */
+  function fingers(from, min) {
+    for (let i = from; i < K.hits.length; ++i) { const q = /** @type {any} */ (K.hits[i]); if (Math.min(q.w, q.h) >= min || Math.min(q.w, q.h) <= 0) continue;
+      if (q.wheel && !q.down && !q.click && !q.move && !q.dbl) { q.small = true; continue; }
+      if (Math.max(q.w, q.h) >= min) continue;
+      const nw = Math.max(q.w, min), nh = Math.max(q.h, min); q.x = clamp(q.x - (nw - q.w) / 2, x, x + w - nw); q.y = clamp(q.y - (nh - q.h) / 2, by, by + bh - nh); q.w = nw; q.h = nh; }
+  }
 
   // ======================================================================= spaces: where the point and the paths are drawn
   // A space maps a place (0..127 each) to the screen, and back on two axes (pair) holding the third.
@@ -239,10 +263,16 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
   }
   /** what a space shows: the marks, the paths, the trail, the point; then its handles @param {Space} sp @param {{ drop?: boolean }} [so] */
   function scene(sp, so = {}) {
-    const handles = ed ? places.map(q => sp.proj([q.x, q.y, q.z])) : []; // (a name is not written under a place's handle)
+    const handles = ed ? places.map(q => sp.proj([q.x, q.y, q.z])) : []; // (a name is not written under a place's handle, nor a leg's)
+    const legs = handles.slice(1).map((q, i) => [(handles[i][0] + q[0]) / 2, (handles[i][1] + q[1]) / 2, Math.hypot(q[0] - handles[i][0], q[1] - handles[i][1])]).filter(q => q[2] >= 16);
+    { const s = sp.proj(at); taken.push([Math.round(s[0]) - 7, Math.round(s[1]) - 7, 15, 15]); } // (nor over the point, drawn after)
     for (const m of o.marks || []) { const s = sp.proj(m.at); G.fill(Math.round(s[0]) - 1, Math.round(s[1]) - 1, 3, 3, 'wellText');
-      const lx = Math.round(s[0]) - 2, ly = Math.round(s[1]) + 7, lw = Math.min(48, Math.ceil(G.tw(m.name, 'small')) + 2);
-      if (sp.r.w >= 150 && sp.main && !handles.some(([hx, hy]) => hx + 6 > lx && hx - 6 < lx + lw && hy + 6 > ly - 5 && hy - 6 < ly + 5) && !taken.some(([tx, ty, tw, th]) => tx < lx + lw && tx + tw > lx && ty < ly + 5 && ty + th > ly - 5)) { K.elide(id + '.' + sp.key + '.m' + m.name, lx, ly, 48, m.name, 'wellDim', 'small'); taken.push([lx, ly - 5, lw, 10]); } } // (under it: the axis's name is past its end)
+      if (!m.name || sp.r.w < 150 || !sp.main) continue;
+      const lw = Math.min(48, Math.ceil(G.tw(m.name, 'small')) + 2), free = (/** @type {number} */ lx, /** @type {number} */ ly) => lx >= sp.r.x + 1 && lx + lw <= sp.r.x + sp.r.w - 1 && ly - 5 >= sp.r.y + 1 && ly + 5 <= sp.r.y + sp.r.h - 1
+        && !handles.some(([hx, hy]) => hx + 6 > lx && hx - 6 < lx + lw && hy + 6 > ly - 5 && hy - 6 < ly + 5) && !legs.some(([hx, hy]) => hx + 5 > lx && hx - 5 < lx + lw && hy + 5 > ly - 5 && hy - 5 < ly + 5) && !taken.some(([tx, ty, tw, th]) => tx < lx + lw && tx + tw > lx && ty < ly + 5 && ty + th > ly - 5);
+      // (under it; where a handle or the point is, over it; then beside it. The axis's name is past its end)
+      const sx = Math.round(s[0]), sy = Math.round(s[1]), spot = [[sx - 2, sy + 7], [sx - 2, sy + 12], [sx - 2, sy - 12], [sx - 2, sy + 14], [sx - 2, sy - 14], [sx + 9, sy], [sx - lw - 9, sy]].find(([lx, ly]) => free(lx, ly));
+      if (spot) { K.elide(id + '.' + sp.key + '.m' + m.name, spot[0], spot[1], 48, m.name, 'wellDim', 'small'); taken.push([spot[0], spot[1] - 5, lw, 10]); } }
     paths.forEach((pa, n) => drawPath(sp, pa, n === o.edit));
     // the trail: where the point has been, fading
     const tr = T.slice(-24); tr.forEach((q, i) => { const s = sp.proj(q.at); G.alpha((i + 1) / (tr.length + 1) * 0.8); G.fill(Math.round(s[0]), Math.round(s[1]), 1, 1, 'white'); }); G.alpha(1);
@@ -693,6 +723,7 @@ function retrace(T) {
 }
 K.cube.VIEWS = VIEWS;
 K.cube.NAMES = NAMES;
+K.cube.norm = norm; // (a bound value as the cube's 0..127)
 K.cube.viewsOf = viewsOf;
 K.cube.viewOf = viewOf;
 K.cube.state = id => ST[id];
