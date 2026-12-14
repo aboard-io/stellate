@@ -392,8 +392,12 @@ window.S88App.splFiles = {
   "examples": [
     "answer",
     "cube-euclid",
+    "cube-glass",
+    "cube-gravel",
     "cube-growl",
     "cube-lfo",
+    "cube-pipe",
+    "cube-tide",
     "first",
     "fugue"
   ],

@@ -113,12 +113,58 @@ C.defs('path', [
       const put = drivePath(c, a.k | 0, M.path({ places: pl, loop: 0, rel: -1 })); if (!put) return [];
       Host.say(OPN(a.k) + ' retraces its last ' + pl.length + ' places: path ' + (put.n + 1)); return put.out;
     } },
+  { id: 'cube.path', args: { k: 'int' }, label: 'A NEW PATH', short: 'NEW', icon: 'plus', when: (c, a) => !!cubeOp(c, a) && pathsOf(c).length < M.NUM_PATHS,
+    whyNot: (c, a) => cubeOp(c, a) ? 'Four paths already: remove one first' : 'A cube oscillator has a path',
+    tip: 'A new path for the point, starting where it stands: then each click in the cube adds a place', gen: (c, r) => ({ k: rnd(r, 4) }),
+    run: (c, a) => { const o = /** @type {Operator} */ (cubeOp(c, a)), all = pathsOf(c), n = all.length;
+      Host.say(OPN(a.k) + ' walks path ' + (n + 1) + ': click in the cube to add places');
+      return [O.set(PPATH(c), all.concat([M.path({ places: [M.place({ x: o.pos || 0, y: o.posY || 0, z: o.posZ || 0, time: 0 })], loop: -1, rel: -1 })])), O.set(opPath(c, a.k | 0).concat('drive'), n + 1)]; } },
+  { id: 'cube.try', args: { name: 'str', lfo: 'bool?' }, label: (c, a) => a.name ? 'TRY ' + String(a.name) : 'TRY A CUBE', short: 'TRY', icon: 'play',
+    when: (c, a) => !!c.tr && c.tr.mode !== 4 && (a.name === 'HARMONY' || !!setNamed(c, String(a.name))), whyNot: (c, a) => c.tr && c.tr.mode === 4 ? 'An AUDIO track has no sound to play a cube' : 'No set called ' + a.name,
+    tip: (c, a) => a.name === 'HARMONY' ? 'The harmony cube: CHORDS, the song\'s chords as a path over the 24 triads' : a.lfo ? 'LFO 1 reads its shape from ' + a.name + ', and a note plays' : 'The operator you are on plays ' + (a.name || 'a set') + ', and a note plays',
+    gen: (c, r) => { const all = D.tableSets(c.s).filter(q => !q.cube); return all.length ? { name: all[rnd(r, all.length)].name } : null; },
+    run: (c, a) => {
+      const name = String(a.name), U = window.S88State.U;
+      if (name === 'HARMONY') { U.chords.lattice = true; U.chords.circle = false; Host.go('chords'); return []; }
+      const k = clamp(U.op | 0, 0, 3), out = a.lfo ? [O.set(PP(c).concat('lfo', 0), Object.assign({}, (patchOf(c).lfo || [])[0] || M.lfo(), { shape: 13, table: name }))]
+        : [O.set(opPath(c, k), Object.assign({}, (patchOf(c).ops || [])[k] || {}, { type: 'TABLE', table: name }))];
+      const n = 48 + ((c.s.key || 0) % 12), t = c.t; setTimeout(() => { if (M.start) M.start(); if (M.noteOn) M.noteOn(t, n, 100); setTimeout(() => { if (M.noteOff) M.noteOff(t, n); }, 900); }, 0);
+      Host.say(a.lfo ? 'LFO 1 reads ' + name : OPN(k) + ' plays ' + name); return out; } },
+  { id: 'cube.make', args: { script: 'str' }, label: (c, a) => a.script ? 'MAKE ' + String(a.script).replace(/^.*cube-/, '').toUpperCase() : 'MAKE A CUBE', short: 'MAKE', icon: 'studyCode',
+    when: (c, a) => !!c.tr && c.tr.mode !== 4 && GALLERY_SCRIPTS.some(g => g.script === a.script), whyNot: () => 'One of the gallery\'s scripts: ' + GALLERY_SCRIPTS.map(g => g.script).join(', '),
+    tip: (c, a) => { const g = GALLERY_SCRIPTS.find(q => q.script === a.script); return g ? g.tip + '. A script (ui/spl/' + g.script + '.spl) makes it with the cube library; then the operator you are on plays it' : 'A cube made by a script'; },
+    gen: (c, r) => ({ script: GALLERY_SCRIPTS[rnd(r, GALLERY_SCRIPTS.length)].script }),
+    run: (c, a) => { const g = /** @type {{ script: string, name: string }} */ (GALLERY_SCRIPTS.find(q => q.script === a.script));
+      return Promise.resolve(window.S88L.fetchText('spl/' + g.script + '.spl')).then(src => src ? A.splRun(src) : { ok: false, error: 'No script ' + g.script }).then((/** @type {any} */ r) => {
+        if (!r.ok) { Host.say(r.error || 'The script stopped'); return null; }
+        if (C.can('cube.try', { name: g.name })) C.exec('cube.try', { name: g.name }); return null; }); } },
+  { id: 'menu.cubeMake', args: { open: 'fn?' }, label: 'GENERATE', icon: 'plus', tip: 'A new set: made by a script of the cube library, or resampled from the sound', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
   { id: 'cube.wide', args: { k: 'int' }, label: (c, a) => A.cubeWideOp(patchOf(c)) === (a.k | 0) ? 'NARROW' : 'EXPAND', short: (c, a) => A.cubeWideOp(patchOf(c)) === (a.k | 0) ? 'NARROW' : 'EXPAND', icon: 'cube16', noIcon: 'a word',
     when: (c, a) => !!cubeOp(c, a) && !c.drum, on: (c, a) => A.cubeWideOp(patchOf(c)) === (a.k | 0), gen: (c, r) => ({ k: rnd(r, 4) }),
     tip: (c, a) => A.cubeWideOp(patchOf(c)) === (a.k | 0) ? 'Back to four operators side by side' : 'The cube the whole width of SOUND: its paths drawn through it, five ways to see it',
     run: (c, a) => { const U = window.S88State.U, on = A.cubeWideOp(patchOf(c)) === (a.k | 0); U.cubeWide = on ? -1 : a.k | 0; U.cubeWideT = U.track; U.op = a.k | 0; if (U.page !== 'sound') Host.go('sound'); } },
 ]);
 const A = window.S88App;
+const D = window.S88D;
+/** a set of the song's or the machine's, by name @param {CommandCtx} c @param {string} name */
+const setNamed = (c, name) => D.tableSets(c.s).find(q => q.name === name) || (M.GEN[name] ? { name } : null);
+// the cubes the gallery's scripts make (ui/spl/examples/cube-*.spl, with the cube library): what each is called
+const GALLERY_SCRIPTS = [
+  { script: 'examples/cube-glass', name: 'GLASS', tip: 'Bell-like waves: X the upper partials, Y the odd over the even, Z folds the top' },
+  { script: 'examples/cube-pipe', name: 'PIPE', tip: 'Thin buzzing waves: X narrows the pulse, Y leans it to a saw, Z a breath of noise' },
+  { script: 'examples/cube-tide', name: 'TIDE', tip: 'A row of eight: a sine folded more at each' },
+  { script: 'examples/cube-gravel', name: 'GRAVEL', tip: 'Sine to square across, dirtier up: four corners named in a map' }];
+// the gallery (the CUBE page's GALLERY): each section a heading and its cubes, each a set's name (or HARMONY), how a
+// click tries it, and, for a script's, the script that makes it
+A.cubeScripts = () => GALLERY_SCRIPTS.slice();
+A.cubeGallery = () => {
+  const s = M.song, sets = D.tableSets(s), rom = sets.filter(q => q.rom && !q.cube && q.name !== 'LFO SHAPES' && !M.GEN[q.name]).map(q => q.name);
+  return [{ head: 'THE MACHINE\'S SETS', items: rom.map(name => ({ name, cmd: 'cube.try', args: { name } })) },
+    { head: 'MADE AS THEY PLAY', items: Object.keys(M.GEN).map(name => ({ name, cmd: 'cube.try', args: { name } })) },
+    { head: 'SLOW SHAPES, FOR AN LFO', items: ['LFO SHAPES'].filter(n => sets.some(q => q.name === n)).map(name => ({ name, cmd: 'cube.try', args: { name, lfo: true } })) },
+    { head: 'MADE BY SCRIPTS', items: GALLERY_SCRIPTS.map(g => ({ name: g.name, script: g.script, cmd: sets.some(q => q.name === g.name) ? 'cube.try' : 'cube.make', args: sets.some(q => q.name === g.name) ? { name: g.name } : { script: g.script } })) },
+    { head: 'THE HARMONY CUBE', items: [{ name: 'HARMONY', cmd: 'cube.try', args: { name: 'HARMONY' } }] }];
+};
 const OPN = (/** @type {unknown} */ k) => 'ABCD'[(+(k || 0)) & 3];
 /** the operator shown the whole width (cube.wide), on this track, while it is still a cube; else -1 */
 A.cubeWideOp = (/** @type {Partial<Patch>} */ pt) => { const U = window.S88State.U, k = U.cubeWide; return k != null && k >= 0 && U.cubeWideT === U.track && pt === A.patch() && pt.ops && pt.ops[k] && pt.ops[k].type === 'TABLE' ? k : -1; };

@@ -125,6 +125,12 @@ tip, and is reachable in at most three presses from its page. Fix what the walk 
 | HELP, FILES, MIDI, LOOPER, MEMORY | tabs are the header's; ICONS under MORE; LOOPER's CC and LEARN in the body |
 | CHIP, DRIVER, PLACE | back to their parent in the header; an empty page is one ADD button; the track's colour |
 | STUDIOS, DJ, FM, VOICE, PAINT | one header; heights on the scale (lesson buttons were 44 and 48); empty captions gone |
+| SOUND, cubes | an expanded cube is laid over the page (the four cards and the voice panel not drawn under it): its set, path, rule, wrap, origin and axes down the left, every view as tabs; a CUBE LFO's chip is its cube |
+| CUBE (was TABLE) | the CUBE view is four of the kit's views at once instead of its own turned picture; GALLERY a view of its own; GENERATE one menu for the ways a set is made |
+| CHORDS | three views as tabs (CUBE, VOICES, FIFTHS); under CUBE the chord row's WALK buttons fold away, the arrows in the cube are them |
+| NOTES | the RHYTHM menu becomes a panel (its menu kept as the panel's MORE) |
+| MOD | the CUBE LFO's SHAPE and Y bars become its cube; PATHS one row of sources |
+| CHIP, VOICE, ARRANGE, PERFORM | their own cube drawings (the tick bars alone, V.cubeView's wire, V.cubeGlyph) are K.cube |
 
 ### Workflows
 - `table.place`, `table.playFrom`, `table.morphTo`, `table.aimAt`, `morph.on`, `morph.aimPoint`, `morph.from` make

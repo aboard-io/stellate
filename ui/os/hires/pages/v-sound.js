@@ -135,7 +135,9 @@ function draw(r) {
   const voiceH = 112, oh = c.y + c.h - voiceH - 8 - y;
   const offs = pt.ops.map(o => (o.type || 'OFF') === 'OFF'), oc = K.cols(c.x + 6, c.w - 12, offs.every(Boolean) ? ['1fr', '1fr', '1fr', '1fr'] : offs.map(f => f ? 46 : '1fr'), 8); // (an empty slot: its tile alone)
   const fmw = V.fmWideOp ? V.fmWideOp() : -1; // (an FM6 or FM4 operator's editor, all four wide: v-fm.js)
-  const wide = fmw >= 0 ? fmw : V.voiceWideOp && V.voiceWideOp(pt) >= 0 ? V.voiceWideOp(pt) : V.cubeWideOp(pt); // (a VOICE operator expanded: the choir director, all four wide; a cube, EXPAND)
+  const wide = fmw >= 0 ? fmw : V.voiceWideOp && V.voiceWideOp(pt) >= 0 ? V.voiceWideOp(pt) : -1; // (a VOICE operator expanded: the choir director, all four wide)
+  const focus = wide < 0 ? V.cubeWideOp(pt) : -1; // (a cube expanded: over the operators and the voice, the cube's own view of the page)
+  if (focus >= 0) { cubeFocus(pt, focus, c.x + 6, y, c.w - 12, c.y + c.h - 4 - y); return; }
   if (wide >= 0) opCard(tr, pt, wide, c.x + 6, y, c.w - 12, oh, A, layers);
   else oc.forEach(([x, w], k) => opCard(tr, pt, k, x, y, w, oh, A, layers));
   voice(tr, pt, c.x + 6, c.y + c.h - voiceH, c.w - 12, voiceH, drum);
@@ -284,6 +286,56 @@ function opCube(op, k, x, y, w, h, wide) {
     col: CUBE_COL[k & 3], view: wide ? 'wire' : undefined,
     wander: { cmd: 'cube.wander', args: { k } }, retrace: { cmd: 'cube.retrace', args: { k } }, expand: { cmd: 'cube.wide', args: { k }, label: wide ? 'NARROW' : 'EXPAND' } });
 }
+// (docs/CUBE.md, HIG 6) an oscillator's cube expanded: over the operators and the voice, a focused state of SOUND (not a
+// page): the cube large in any of its views, its paths drawn through it; down the left the wave set, the path it walks
+// (or a new one drawn from the point, WANDER, RETRACE), and how it is read: MIX or STEP, which axes are circles, where
+// the whole cube is moved to (ORIGIN). NARROW goes back to the four cards
+/** @param {Patch} pt @param {number} k @param {number} x @param {number} y @param {number} w @param {number} h */
+function cubeFocus(pt, k, x, y, w, h) {
+  const op = pt.ops[k], col = CUBE_COL[k & 3], paths = /** @type {SoundPath[]} */ (/** @type {any} */ (pt).paths || []), drive = op.drive | 0;
+  const r = K.panel(x, y, w, h, 'OPERATOR ' + OPN[k] + ' · THE CUBE · ' + (op.table || 'SAW'), { own: col, icon: 'cube16', right: 84 });
+  K.button('op' + k + '.narrow', x + w - 80, y + 2, 76, 14, { cmd: 'cube.wide', args: { k }, label: 'NARROW', icon: null, font: 'small', flat: true, face: 'faceLo', inkOff: 'white' });
+  const lw = Math.min(250, Math.floor(r.w * 0.3)), lx = r.x;
+  let yy = r.y;
+  const head = (/** @type {string} */ id, /** @type {string} */ s) => { K.label('op' + k + '.fh.' + id, lx, yy + 6, lw, s, 'g4', 'small'); yy += 12; };
+  head('set', 'THE WAVE SET');
+  mainControl(V.tr(), op, k, lx, yy, lw); yy += K.ROW;
+  K.slider('op' + k + '.flevel', lx, yy, lw, 18, opBind(k, 'level', { lw: 44, vw: 28, col })); yy += K.ROW + 4;
+  head('path', 'ITS PATH');
+  const pc = K.cols(lx, lw, ['1fr', 70], 4);
+  K.pick('op' + k + '.drive', pc[0][0], yy, pc[0][1], 18, opBind(k, 'drive', { label: 'PATH', lw: 36, opts: ['NONE'].concat(paths.map((_, n) => 'PATH ' + (n + 1))), short: (/** @type {number} */ v) => v ? 'PATH ' + v : 'NONE' }));
+  K.button('op' + k + '.newpath', pc[1][0], yy, pc[1][1], 18, { cmd: 'cube.path', args: { k }, label: 'NEW', icon: 'plus', font: 'small' }); yy += K.ROW;
+  if (drive) { const pg = K.cols(lx, lw, ['1fr', '1fr'], 4), n = drive - 1;
+    K.button('op' + k + '.wander', pg[0][0], yy, pg[0][1], 18, { cmd: 'cube.wander', args: { k }, label: 'WANDER', icon: null, font: 'small' });
+    K.button('op' + k + '.rmpath', pg[1][0], yy, pg[1][1], 18, { cmd: 'path.remove', args: { n }, label: 'REMOVE', icon: null, font: 'small' }); yy += K.ROW;
+    K.elide('op' + k + '.phelp', lx, yy + 6, lw, 'CLICK IN THE CUBE TO ADD A PLACE', 'g5', 'small'); yy += 14; }
+  else { K.button('op' + k + '.wander', lx, yy, lw, 18, { cmd: 'cube.wander', args: { k }, label: 'WANDER', icon: null, font: 'small' }); yy += K.ROW; }
+  yy += 4; head('read', 'HOW IT IS READ');
+  const rc = K.cols(lx, lw, ['1fr', '1fr'], 4);
+  ['MIX', 'STEP'].forEach((lab, v) => K.button('op' + k + '.rule' + v, rc[v][0], yy, rc[v][1], 18, { cmd: 'op.value', args: { k, key: 'rule', value: v }, label: lab, icon: null, on: (op.rule | 0) === v, font: 'small',
+    tip: v ? 'STEP: the nearest frame alone, a step at a time' : 'MIX: the frames around the point blended' })); yy += K.ROW;
+  const wc = K.cols(lx, lw, [44, '1fr', '1fr', '1fr'], 4), names = [0, 1, 2].map(a => G.fit(axisNameOf(op, a), wc[1][1] - 8, 'small'));
+  K.label('op' + k + '.wrapl', wc[0][0], yy + 9, wc[0][1], 'WRAP', 'ink', 'small');
+  ['wrapX', 'wrapY', 'wrapZ'].forEach((key, a) => { const on = !!(/** @type {any} */ (op))[key];
+    K.button('op' + k + '.' + key, wc[a + 1][0], yy, wc[a + 1][1], 18, { cmd: 'op.value', args: { k, key, value: on ? 0 : 1 }, label: 'XYZ'[a], icon: null, on, font: 'small', tip: names[a] + (on ? ' is a circle: click for two ends' : ' has two ends: click to make it a circle') }); });
+  yy += K.ROW;
+  K.label('op' + k + '.origl', wc[0][0], yy + 9, wc[0][1], 'ORIGIN', 'ink', 'small');
+  ['originX', 'originY', 'originZ'].forEach((key, a) => K.field('op' + k + '.' + key, wc[a + 1][0], yy, wc[a + 1][1], 18, opBind(k, key, { label: undefined, bare: true })));
+  yy += K.ROW + 4;
+  head('point', 'WHERE IT STANDS');
+  ['pos', 'posY', 'posZ'].forEach((key, a) => { K.slider('op' + k + '.f' + key, lx, yy, lw, 18, opBind(k, key, { label: G.fit(axisNameOf(op, a), 54, 'ui'), lw: 58, vw: 26, col })); yy += K.ROW; });
+  // the views, all of them a click away; the cube the rest of the panel
+  const cx = r.x + lw + 12, cwid = r.x + r.w - cx, cid = 'op' + k + '.cube', views = K.cube.VIEWS.filter(v => v !== 'torus' || op.wrapX || op.wrapY || op.wrapZ), now = (K.cube.state(cid) || {}).view;
+  K.tabs('op' + k + '.views', cx, r.y, Math.min(cwid, views.length * 70), 14, views.map(v => ({ id: 'op' + k + '.view.' + v, cmd: 'cube.view', args: { id: cid, v }, label: v.toUpperCase(), icon: null, on: now === v })), { font: 'small', col });
+  opCube(op, k, cx, r.y + 22, cwid, r.y + r.h - (r.y + 22), true);
+}
+// a set's cube, for any page: its lattice and the wave at a place (an LFO's set, the gallery's)
+V.cubeOfSet = { dims: (/** @type {string} */ name) => cubeDims(/** @type {Operator} */ (/** @type {unknown} */ ({ table: name }))), read: (/** @type {string} */ name, /** @type {number[]} */ d, /** @type {Operator | undefined} */ op) => cubeRead(/** @type {Operator} */ (/** @type {unknown} */ (Object.assign({}, op || {}, { table: name }))), d) };
+// an LFO's cube, as a glyph on its chip or a cube on MOD: its set, where it stands (SHAPE, and Y when the set has it)
+/** @param {Lfo} L @param {number} k @param {boolean} [hands] the point dragged (MOD) */
+V.lfoCube = (L, k, hands) => { const name = L.table || 'LFO SHAPES', d = cubeDims(/** @type {Operator} */ (/** @type {unknown} */ ({ table: name })));
+  return /** @type {CubeDesc} */ ({ dims: d, axes: ['SHAPE', 'Y', 'Z'], col: 't3', title: name, read: cubeRead(/** @type {Operator} */ (/** @type {unknown} */ ({ table: name })), d),
+    point: hands ? [C.bind('lfo.pos', { k }), d[1] > 1 && C.can('lfo.posY', { k }) ? C.bind('lfo.posY', { k }) : null, null] : null, live: hands ? null : [L.pos || 0, L.posY || 0, 0], view: 'frames', views: d[1] > 1 || d[2] > 1 ? ['slices', 'frames', 'wire'] : ['frames', 'wire'] }); }; // (a row: its frames, the point lighting the two it is between)
 const chipVoice = (pt, k) => { const ch = /** @type {any} */ (pt).chip, op = pt.ops[k] || {}; return ch && op.type === 'OSC' && Array.isArray(ch.voice) ? ch.voice[k] | 0 : 0; };
 function opCard(tr, pt, k, x, y, w, h, A, layers = []) {
   const op = pt.ops[k], t = op.type || 'OFF', heard = A.out.includes(k), sel = U.op === k;
@@ -330,11 +382,6 @@ function opCard(tr, pt, k, x, y, w, h, A, layers = []) {
   if (t === 'VOICE' && V.voiceWideOp && V.voiceWideOp(pt) === k) { // (the choir director: v-voice.js)
     K.button('op' + k + '.wide', x + w - 150, y + 14, 100, 18, { cmd: 'voice.wide', args: { k }, label: 'NARROW', font: 'small' });
     V.voicePanel(op, k, bx, by - 4, bw, y + h - 6 - (by - 4)); return;
-  }
-  if (t === 'TABLE' && V.cubeWideOp(pt) === k) { // (EXPAND: the card's controls down the left, the cube the rest of the width and all the height)
-    const lw = Math.min(300, Math.floor(bw * 0.34));
-    front(tr, op, k, bx, by, lw, y + h - 6 - by, heard, tc, A);
-    opCube(op, k, bx + lw + 10, by - 4, bw - lw - 10, y + h - 6 - (by - 4), true); return;
   }
   // everything at once (no MORE): the main control and the level, the rest, then the envelope, short
   front(tr, op, k, bx, by, bw, y + h - 6 - by, heard, tc, A);
@@ -737,8 +784,10 @@ function voice(tr, pt, x, y, w, h, drum) {
   K.more('voice', x + w - 60, y + 2, 54, { tip: 'The converter, the tuning, the wear and PARA' });
   // what can move a value, as chips: drag one onto any control of this page and it moves it (docs/HIG.md 10)
   { const t = U.track, srcs = [2, 3, 12, 13, 1], used = new Set((pt.mod || []).filter(m => m.amt && m.dst && m.dst !== 'OFF').map(m => m.src)), cw = 44;
-    srcs.forEach((src, i) => K.source('v.src' + src, x + w - 70 - (srcs.length + 2 - i) * (cw + 3), y + 3, cw, 13, { label: M.MOD_SRCS[src].replace('MOD ', '').replace('LFO ', 'L'), art: src === 1 ? D.envFn(pt.menv || {}) : D.lfoArt(((pt.lfo || [])[[2, 3, 12, 13].indexOf(src)] || {}).shape | 0, (pt.lfo || [])[[2, 3, 12, 13].indexOf(src)]), on: used.has(src), cmds: ['mod.modulate', 'go.mod'],
-      tip: 'Drag onto a control: ' + M.MOD_SRCS[src] + ' moves it. Click for MOD', click: () => C.exec('go.mod'), drop: dest => C.exec('mod.modulate', { dst: dest.id, t: dest.t != null ? dest.t : t, src, stay: true }) }));
+    srcs.forEach((src, i) => { const lk = [2, 3, 12, 13].indexOf(src), L = (pt.lfo || [])[lk], cube = !!L && (L.shape | 0) === 13; // (a CUBE LFO: its cube, at its smallest)
+      K.source('v.src' + src, x + w - 70 - (srcs.length + 2 - i) * (cw + 3), y + 3, cw, 13, { label: M.MOD_SRCS[src].replace('MOD ', '').replace('LFO ', 'L'), art: src === 1 ? D.envFn(pt.menv || {}) : D.lfoArt((L || {}).shape | 0, L),
+      pic: cube ? (/** @type {number} */ px, /** @type {number} */ py, /** @type {number} */ pw, /** @type {number} */ ph) => K.cube('v.src' + src + '.cube', px, py, pw, ph, V.lfoCube(/** @type {Lfo} */ (L), lk)) : undefined, on: used.has(src), cmds: ['mod.modulate', 'go.mod'],
+      tip: 'Drag onto a control: ' + M.MOD_SRCS[src] + ' moves it. Click for MOD', click: () => C.exec('go.mod'), drop: dest => C.exec('mod.modulate', { dst: dest.id, t: dest.t != null ? dest.t : t, src, stay: true }) }); });
     // the tick tables, which move the pitch, the wave, the pulse and the filter a tick at a time: beside what else moves a value; a click draws them
     const steps = (/** @type {number[]} */ v) => (/** @type {number} */ q) => v[Math.min(v.length - 1, Math.floor(q * v.length))];
     [['snd.chip', 'CHIP', 'sound.toChip', !!(/** @type {any} */ (pt)).chip, [0, 0.5, 1, 0, 0.5, 1, 0, 0.5]], ['snd.driver', 'DRV', 'sound.toDriver', !!pt.drv, [1, 1, 0.3, 0.3, -0.4, -0.4, -1, -1]]].forEach(([id, label, cmd, on, v], i) =>

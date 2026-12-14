@@ -248,9 +248,8 @@ function draw(r) {
       K.control('pat.human', g.take(82), sy, 82, H, 'track.human');
       K.control('pat.late', g.take(82), sy, 82, H, 'track.groove');
       K.menuButton('pat.groove', g.take(70), sy, 70, H, { cmd: 'menu.groove', menuW: 200, items: () => grooveItems() });
-      // the rhythm cube (docs/CUBE.md part two): the row's place, the density swept, bars from places, feels, the clock
-      K.menuButton('pat.cube', g.take(70), sy, 70, H, { cmd: 'menu.rhythm', label: 'RHYTHM', icon: null, menuW: 230,
-        items: () => window.S88App.rhythmItems(C.ctx()).map(it => 'cmd' in it ? /** @type {MenuItem} */ (Object.assign(C.itemOpts(it.cmd, it.args), it, { icon: null })) : /** @type {MenuItem} */ ({ sep: true, label: it.head })) });
+      // the rhythm cube (docs/CUBE.md part two): its panel beside the notes (the row's place, every place its bar, the feel)
+      K.button('pat.cube', g.take(70), sy, 70, H, { cmd: 'rhythm.show', icon: null });
       if (!drum) { K.button('pat.tdn', g.take(22), sy, 22, H, { cmd: 'notes.transpose', args: { d: -1 }, label: '' }); K.button('pat.tup', g.take(22), sy, 22, H, { cmd: 'notes.transpose', args: { d: 1 }, label: '' }); }
       // FOLLOW: amber when the chords move the notes; OFF in red (the menu has FOLLOW, KEEPING THE SOUND)
       if (!drum) { const fo = tr.follow || 'DEGREE', on = fo !== 'OFF';
@@ -265,7 +264,8 @@ function draw(r) {
   U.roll.xs = clamp(U.roll.xs, 0, Math.max(0, gridSteps - vis));
   const subH = !panel && subsOf(ctx).length ? 24 : 0;
   const score = !panel && !U.course.lanes && window.S88App.courseScore();
-  const gx = c.x, gy = hasRow ? sy + 24 + strip : sy, gw = c.w - (panel ? 236 : 0), lowerH = panel ? 0 : score ? 160 : [116, 156, 206][U.roll.lz] || 116, gh = c.h - (gy - c.y) - lowerH - 6 - subH, xs = U.roll.xs;
+  const rc = !panel && U.roll.rhythm ? Math.min(280, Math.round(c.w * 0.32)) : 0; // (the rhythm cube's panel, at the right)
+  const gx = c.x, gy = hasRow ? sy + 24 + strip : sy, gw = c.w - (panel ? 236 : 0) - rc, lowerH = panel ? 0 : score ? 160 : [116, 156, 206][U.roll.lz] || 116, gh = c.h - (gy - c.y) - lowerH - 6 - subH, xs = U.roll.xs;
   // the scroll bars (the machine's, K.scrollbar): the piano roll's rows down its right (the lanes keep that width free,
   // so their steps stay under the roll's), the steps along the foot of the grid when they do not all show
   const SB = K.SB(), rows = !drum && !(mono && U.roll.view === 1), rr = rows ? SB + 2 : 0, hb = vis < gridSteps ? SB + 2 : 0;
@@ -278,6 +278,50 @@ function draw(r) {
   else if (score) V.courseStaff(score,gx,gy+gh+6+subH,gw);
   else lower(tr, p, gx, gy + gh + 6 + subH, gw, lowerH, xs, vis, rr);
   K.owner(null);
+  if (rc) { rhythmPanel(c.x + c.w - rc + 6, gy, rc - 6, c.y + c.h - gy - 4); K.owner(null); }
+}
+// ======================================================================= the rhythm cube's panel (docs/CUBE.md part two)
+// The row's bar as a place in the rhythm cube: DENSITY across, SYNCOPATION up, TURN going back (wrapped), each place in
+// FRAMES drawn as the bar it makes; the point where the row's bar stands; drag it and the bar is rewritten, one undo a
+// drag. Under it the feel: each step's timing (above the line late, under it early) and its level, the notes' own; a
+// feel's curve over them while its button is under the mouse
+const RS = { key: '', at: [0, 0, 0] }; // (the place last set: it stands while the row's bar is the one it made)
+/** @param {number} x @param {number} y @param {number} w @param {number} h */
+function rhythmPanel(x, y, w, h) {
+  const app = window.S88App, RH = window.S88Rhythm, c = C.ctx(), drum = V.drum(), rw = app.rhythmRow(c), key = rw.row + ':' + rw.n + ':' + rw.hits.join(',') + ':' + U.track + ':' + c.p;
+  if (RS.key !== key) { RS.key = key; RS.at = app.rhythmPlace(c, {}).at.slice(); }
+  const pad = drum ? { pad: rw.row } : { n: rw.row }, rowName = drum ? 'PAD ' + (rw.row + 1) : M.noteName(rw.row);
+  const r = K.panel(x, y, w, h, 'RHYTHM · ' + rowName + ' · ' + rw.hits.length + ' IN ' + rw.n, { icon: 'steps', right: 66 });
+  K.menuButton('pat.rmenu', x + w - 64, y + 2, 62, 14, { cmd: 'menu.rhythm', label: 'MORE', icon: null, font: 'small', menuW: 230, flat: true,
+    items: () => app.rhythmItems(C.ctx()).map(it => 'cmd' in it ? /** @type {MenuItem} */ (Object.assign(C.itemOpts(it.cmd, it.args), it, { icon: null })) : /** @type {MenuItem} */ ({ sep: true, label: it.head })) });
+  const fh = Math.min(96, Math.round(r.h * 0.3)), ch = r.h - fh - 6, want = RS.at.slice();
+  const put = (/** @type {number} */ a) => (/** @type {number} */ v, /** @type {string | undefined} */ mg) => { want[a] = v;
+    C.exec('rhythm.make', Object.assign({ x: want[0], y: want[1], z: want[2] }, pad), mg ? { merge: mg } : {});
+    const now = app.rhythmRow(C.ctx()); RS.key = now.row + ':' + now.n + ':' + now.hits.join(',') + ':' + U.track + ':' + c.p; RS.at = want.slice(); };
+  const pb = (/** @type {number} */ a) => ({ get: () => RS.at[a], set: (/** @type {number} */ v) => put(a)(v, undefined), min: 0, max: 127, cmd: 'rhythm.make', args: pad, put: put(a) });
+  K.cube('pat.rc', r.x, r.y, r.w, ch, { dims: [5, 3, 4], wrap: [false, false, true], axes: ['DENSITY', 'SYNCOPATION', 'TURN'], col: 'amber', view: 'frames', views: ['frames', 'wire', 'slices'],
+    title: rw.hits.length + ' IN ' + rw.n,
+    read: (px, py, pz) => { const b = app.rhythmBar(c, [px, py, pz]), set = new Set(b.hits), n = Math.max(1, b.n);
+      return { label: b.hits.length + ' IN ' + n, wave: q => set.has(Math.min(n - 1, Math.floor(q * n))) && (q * n) % 1 < 0.55 ? 0.9 : -0.9 }; },
+    point: [pb(0), pb(1), pb(2)] });
+  feelCurve(c, rw, r.x, r.y + ch + 6, r.w, fh, RH);
+}
+/** the row's feel: each step's offset as a curve (late above the line), its level as a bar; a feel's under the mouse
+ * @param {CommandCtx} c @param {{ row: number, hits: number[], n: number }} rw @param {number} x @param {number} y @param {number} w @param {number} h @param {S88RhythmApi} RH */
+function feelCurve(c, rw, x, y, w, h, RH) {
+  const n = Math.max(1, rw.n), bh = 14, gh = h - bh - 4, notes = c.pat.notes.filter(q => q.n === rw.row && q.s < n), mid = y + Math.round(gh / 2), sx = (/** @type {number} */ i) => x + 2 + (i + 0.5) * (w - 4) / n;
+  G.well(x, y, w, gh, 'well'); G.fill(x + 1, mid, w - 2, 1, 'wellLine2');
+  K.label('pat.rf.t', x + 4, y + 6, 60, 'FEEL', 'wellDim', 'small');
+  const oy = (/** @type {number} */ o) => clamp(Math.round(mid - o / 50 * (gh / 2 - 3)), y + 2, y + gh - 2);
+  for (const q of notes) { const i = Math.round(q.s), vh = Math.round((q.v != null ? q.v : 100) / 127 * (gh / 2 - 3)); G.alpha(0.45); G.fill(Math.round(sx(i)) - 1, y + gh - 1 - vh, 3, vh, 'wellText'); G.alpha(1); }
+  const pts = notes.map(q => [sx(Math.round(q.s)), oy(q.o || 0)]).sort((a, b) => a[0] - b[0]);
+  if (pts.length > 1) G.poly(pts, 'white', 1, false);
+  pts.forEach(p => G.fill(Math.round(p[0]) - 1, Math.round(p[1]) - 1, 3, 3, 'white'));
+  const hv = RH.FEELS.findIndex((/** @type {string} */ f, /** @type {number} */ i) => K.isHover('pat.rf' + i));
+  if (hv >= 0) { const f = RH.feel(RH.FEELS[hv], RH.FEELS[hv], 0, n), fp = f.off.map((o, i) => [sx(i), oy(o)]); G.alpha(0.9); G.poly(fp, 'amber', 1, false); G.alpha(1); }
+  K.region(x, y, w, gh, { id: 'pat.rf.c', cursor: 'arrow', tip: 'The row\'s feel: each note early or late (late above the line) and how loud. Hover a feel to see its curve' });
+  const fw = (w - 4 * (RH.FEELS.length - 1)) / RH.FEELS.length;
+  RH.FEELS.forEach((/** @type {string} */ f, /** @type {number} */ i) => K.button('pat.rf' + i, Math.round(x + i * (fw + 4)), y + gh + 4, Math.round(fw), bh, { cmd: 'rhythm.feel', args: { a: f }, label: G.tw(f, 'small') + 8 <= fw ? f : ({ STRAIGHT: 'EVEN', SWING: 'SWING', PUSH: 'PUSH', 'LAID BACK': 'LAID', ACCENT: 'ACC' })[f] || f, icon: null, font: 'small', flat: true, face: 'faceLo', inkOff: 'white' }));
 }
 // the steps' bar drawn last (a trackpad's left and right, a pixel a pixel; before it is drawn, a step a gesture)
 /** @type {ScrollbarHandle | null} */

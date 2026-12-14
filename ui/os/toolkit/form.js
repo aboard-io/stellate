@@ -20,8 +20,8 @@ const clamp = K.clamp;
 K.source = (id, x, y, w, h, o) => {
   const drag = K.isDrag(id), hv = K.isHover(id), d = K.drag, far = drag && d && d.moved;
   G.fill(x, y, w, h, o.on ? (o.col || 't3') : hv || drag ? 'g13' : 'g12'); G.frame(x, y, w, h, hv || drag ? 'white' : 'g5');
-  const aw = o.art && w >= 40 ? 14 : 0; // (its shape, in small: docs/HIG.md 9)
-  if (aw) G.waveArt(o.art, x + 2, y + 2, aw - 2, h - 4, 'ink');
+  const aw = (o.art || o.pic) && w >= 40 ? o.picW || 14 : 0; // (its shape, in small: docs/HIG.md 9; or its own picture, o.pic, o.picW wide: a CUBE LFO's cube, a path's)
+  if (aw && o.pic) o.pic(x + 2, y + 1, aw - 2, h - 2); else if (aw && o.art) G.waveArt(o.art, x + 2, y + 2, aw - 2, h - 4, 'ink');
   K.elide(id + '.l', x + 3 + aw, y + h / 2, w - 6 - aw, o.label, 'ink', 'small');
   if (far) { const m = K.mouse, ok = !!K.dropDest; G.line(x + w / 2, y + h / 2, m.x, m.y, ok ? 'plus' : 'white', 2); G.fill(m.x - 3, m.y - 3, 7, 7, 'black'); G.fill(m.x - 2, m.y - 2, 5, 5, ok ? 'plus' : 'white'); }
   K.region(x, y, w, h, { id, cursor: 'hand', cmds: o.cmds, tip: o.tip,

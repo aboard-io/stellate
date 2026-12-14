@@ -1,0 +1,8 @@
+# PIPE: a cube of thin buzzing waves. X narrows the pulse, Y leans it towards a saw, Z adds a breath of noise.
+# The CUBE page's GALLERY makes it and plays it on the operator you are on. RUN it here to make it in your song.
+use "cube"
+def reed(x, y, z)
+  return layer(blend(pulse_wave(0.5 - x * 0.4), "saw", y * 0.7), noise_wave(z * 0.25, 3))
+end
+let c = cube_as("PIPE", "wave", [4, 3, 2], reed)
+say "PIPE: a cube of " + str(len(c.frames)) + " waves"

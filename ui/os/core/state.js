@@ -26,7 +26,7 @@ const SHAPE = {
   files: { tab: 0, kind: 'patches', cat: 'ALL', q: '', feel: 'ALL', sel: -1, songs: null, loading: false },
   // DESIGN (section 49): the tool on the left, the program (song.micro) being designed, the node selected, a cable being drawn
   design: { tool: 2, prog: 0, sel: '', wire: null, view: 1, text: null, terr: '', tline: 0, g: null, gdirty: 0, gq: '', gsel: '', gview: 0, gt: 0, gv: 0, gz: 2, gseed: 1, gsec: 0, grow: 2, hear: 0, hearNote: 48 }, // g: GENRE DESIGN's genre being designed
-  cubeView: /** @type {Record<string, { v?: string, yaw?: number, pitch?: number }>} */ ({}), cubeSel: /** @type {Record<string, number>} */ ({}), cubeWide: -1, cubeWideT: -1, // (K.cube: each cube's view and turn, kept between visits; its path's selected place; SOUND's wide cube)
+  cubeView: /** @type {Record<string, { v?: string, yaw?: number, pitch?: number }>} */ ({}), cubeSel: /** @type {Record<string, number>} */ ({}), cubeWide: -1, cubeWideT: -1, cubeGallery: 0, // (K.cube: each cube's view and turn, kept between visits; its path's selected place; SOUND's wide cube)
   more: /** @type {Record<string, number>} */ ({}), // the folds that are open (K.more, docs/HIG.md 6), by id; kept between visits
   spl: { src: '', out: [], err: '', line: 0, ran: 0, name: '', find: '', seek: 0 }, // SPL (53): the script being written, its last run's output, the line that failed and why, the commands it ran, the shipped script opened (spl.open)
   console: { open: 0, log: /** @type {{ k: 'in' | 'out' | 'err' | 'say', s: string }[]} */ ([]), hist: /** @type {string[]} */ ([]), at: /** @type {any[]} */ ([]), more: /** @type {string[]} */ ([]), draft: '', hi: -1, focus: 0, scroll: 0, n: 0, cur: /** @type {any} */ (null), links: /** @type {{ label: string, line: string }[] | null} */ (null), clip: /** @type {any} */ (null), prefill: '', tab: null }, // THE CONSOLE (54): open, what it showed, the lines typed, the part worked in, a block being gathered
@@ -43,7 +43,7 @@ const SHAPE = {
   scrolls: {}, // lists' scroll positions, by list id
   tapeSel: null,
   pop: null, // the pop-over open (SOUND's algorithms and kinds, TABLE's)
-  chords: { p: 0, sel: -1 },
+  chords: { p: 0, sel: -1, lattice: true },
   drv: { tab: 0, row: [0, 0, 0, 0], scroll: [0, 0, 0, 0], lo: 0, held: null },
   chip: { mac: 0, wave: 0, lo: 0 }, // CHIP (section 63): the macro in focus, the wave RAM's wave, LO-RES's view of it // DRIVER (sections 24, 38): the table in focus, each table's selected row and scroll; LO-RES's table; the note AUDITION holds
   tableFace: [0, 0, 0, 0], // SOUND: a TABLE operator's card shows its TONE (0) or its MORPH (1): X, Y, Z and MORPH's envelope (14.8)

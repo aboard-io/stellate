@@ -772,6 +772,8 @@ interface S88AppApi {
   playingChord(p: number): number;
   /** the rhythm cube's place nearest the row's hits (os/app/notes.js): DENSITY, SYNCOPATION, TURN 0..127, the steps missed, the row's steps and the row */
   rhythmPlace(c: CommandCtx, a: CommandArgs): { at: number[]; miss: number; n: number; row: number };
+  rhythmBar(c: CommandCtx, at: number[]): { hits: number[]; n: number };
+  rhythmRow(c: CommandCtx): { row: number; hits: number[]; n: number };
   /** the rhythm cube's choices for the row: a caption, or a command to run */
   rhythmItems(c: CommandCtx): RhythmItem[];
   progOfScene(s: Song, sc: Scene | null | undefined): Prog;

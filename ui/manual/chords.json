@@ -9,13 +9,16 @@
   ],
   "areas": [
     {
+      "name": "THE HARMONY CUBE",
+      "where": "CUBE, the first of the page's views",
+      "text": "The 24 major and minor chords on their lattice: major thirds across, minor thirds up, major then minor. The sequence is a path over them. Click a chord to add it after the one chosen; drag one to another; double-click to take it out. From the chosen chord, P, L, R and the fifths are arrows: click one to add it. Drag HOME and the song changes key. VOICES and FIFTHS are the other views.",
+      "cmds": ["chords.view"]
+    },
+    {
       "name": "ONE STEP AROUND THE CIRCLE",
       "where": "FIFTHS above the keyboard",
       "text": "How far can you travel by changing one note? Open FIFTHS. Move one place clockwise and look for the six notes the two major scales share. In C major, the move to G replaces F with F sharp. Move another place and find the new note. Click the centre to come home. Your song stays in its original key. Choose VOICES to return to the keyboard.",
-      "cmds": [
-        "chords.circle",
-        "chords.inspect"
-      ]
+      "cmds": ["chords.inspect"]
     },
     {
       "name": "THE HEADER",
@@ -49,7 +52,7 @@
     },
     {
       "name": "WALK THE LATTICE",
-      "where": "the right of the chord's NEXT row",
+      "where": "the arrows in the harmony cube; under VOICES, the right of the chord's NEXT row",
       "text": "Every major and minor chord has a place on the harmony cube: major thirds across, minor thirds up, major or minor deep. P, L and R flip the chord to its neighbour that keeps two notes (C to C minor, E minor, A minor); the arrows slide a fifth. Each adds the chord it reaches after this one. A script reads a sequence as a path of places and writes one back.",
       "cmds": ["chord.walk", "prog.path"]
     },

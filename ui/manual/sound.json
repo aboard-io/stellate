@@ -123,13 +123,14 @@
     },
     {
       "name": "THE CUBE",
-      "where": "an OSC card, beside its envelope; EXPAND for the whole width",
-      "text": "Where the oscillator reads its set, in X, Y and Z. Drag the point; the arrow keys move it, Shift with up and down along Z. The button at its top right turns the view: WIRE, SLICES, FRAMES, RIBBON, and TORUS when an axis wraps. WANDER makes a slow path of its own; RETRACE makes one of where the point has been. On a path, a click adds a place.",
+      "where": "an OSC card, beside its envelope; EXPAND for the whole page",
+      "text": "Where the oscillator reads its set, in X, Y and Z. Drag the point; the arrow keys move it. The button at its top right turns the view. EXPAND opens it over the page: every view, the set, its PATH (NEW starts one at the point), MIX or STEP, WRAP and ORIGIN. WANDER makes a slow path; RETRACE one of where the point has been.",
       "cmds": [
         "cube.view",
         "cube.wide",
         "cube.wander",
-        "cube.retrace"
+        "cube.retrace",
+        "cube.path"
       ]
     },
     {

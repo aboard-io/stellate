@@ -29,7 +29,9 @@ the sung vowels, the harmony lattice, the rhythm cube. A page describes it (its 
 bound values, what is read at a place, named places, paths) and never draws one of its own. One small button on it turns
 its view, remembered per cube: WIRE (turned by a drag), SLICES (three pads; the default when small), FRAMES (each corner's
 picture, the point lighting the corners it mixes), RIBBON (a path in time), TORUS (a wrapped plane tiled). Paths are
-drawn and edited in every view of space; WANDER and RETRACE are on every cube. It works from 60 px to the whole page.
+drawn and edited in every view of space; WANDER and RETRACE are on every cube. It works from 60 px to the whole page;
+under 40 px it is a glyph (ARRANGE's rows), a click its `o.click`. A page that shows a cube bigger gives it the page:
+EXPAND lays it over SOUND, CUBE shows four views at once. No page keeps a cube picture of its own.
 
 `K.control(id, x, y, w, h, cmd, args)` picks the element from the command itself (`C.describe`): an action is a
 button, a switch a lit button, up to three choices are segments and more a pick, a counted number a field, any other

@@ -728,7 +728,7 @@ interface S88KitApi {
   tiny(x: number, y: number, w: number, h: number, fn: (p: number, t: number) => number, col?: Colour): void;
   form(id: string, r: Rect, rows: (FormCell | FormCell[])[], o?: FormOpts): number; formHeight(rows: (FormCell | FormCell[])[], o?: FormOpts): number;
   /** a chip dragged onto a control that can be moved (HIG 10) */
-  source(id: string, x: number, y: number, w: number, h: number, o: { label: string, art?: (p: number) => number, on?: boolean, col?: Colour, tip?: string, cmds?: string[], drop: (dest: any) => void, click?: () => void }): void; dropDest: any;
+  source(id: string, x: number, y: number, w: number, h: number, o: { label: string, art?: (p: number) => number, pic?: (x: number, y: number, w: number, h: number) => void, picW?: number, on?: boolean, col?: Colour, tip?: string, cmds?: string[], drop: (dest: any) => void, click?: () => void }): void; dropDest: any;
   more(id: string, x: number, y: number, w: number, o?: { label?: string, less?: string, tip?: string, face?: Colour }): boolean; isMore(id: string): boolean;
   /** a named control's name width: the widest among those at the same left edge (docs/HIG.md 2, tabular) */
   labelW(x: number, w: number, label: string, lw?: number): number;
@@ -848,9 +848,13 @@ interface CubePathEdit {
   add(at: number, p: number[], merge?: string): void;
   move(i: number, p: number[], merge?: string): void;
   del(i: number): void;
-  point(key: 'loop' | 'rel', i: number, merge?: string): void;
-  time(i: number, ms: number, merge?: string): void;
-  smooth(i: number, on: boolean): void;
+  /** the loop and release points (none: no flags drawn) */
+  point?(key: 'loop' | 'rel', i: number, merge?: string): void;
+  /** a place's time (none: the ribbon's times are not dragged) */
+  time?(i: number, ms: number, merge?: string): void;
+  smooth?(i: number, on: boolean): void;
+  /** told when a place is selected (a page that keeps its own selection: CHORDS' chord) */
+  select?(i: number): void;
   /** the place's time in ms, its note length read at the tempo */
   ms?(p: CubePlace): number;
 }
@@ -865,7 +869,18 @@ interface CubeDesc {
   /** where the engine has it now, 0..127 */
   live?: number[] | null;
   read?: ((x: number, y: number, z: number) => CubeRead | null) | null;
-  marks?: { name: string, at: number[] }[];
+  /** named places; one with drop is a tag dragged to another place (FRAMES), drop.to(the place) when let go */
+  marks?: { name: string, at: number[], drop?: { cmd: string, args?: CommandArgs, tip?: string, to(p: number[]): void } }[];
+  /** the moves from the selected place (FRAMES): an arrow to where each lands, a button there that runs it */
+  moves?: { label: string, to: number[], cmd: string, args?: CommandArgs, tip?: string }[];
+  /** the picture alone: no strip (its words, its buttons) over it */
+  bare?: boolean;
+  /** in FRAMES, a name under each depth's block (MAJOR, MINOR) */
+  depthNames?: string[];
+  /** the views it offers (all it can, else) */
+  views?: CubeViewName[];
+  /** a glyph's click (under 40 px: the cube at its smallest) */
+  click?: { cmd: string, args?: CommandArgs, tip?: string } | null;
   paths?: CubePath[];
   /** the path a click in space edits (an index of paths): while one is, the point is the path's */
   edit?: number | null;

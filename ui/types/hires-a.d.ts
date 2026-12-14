@@ -132,6 +132,10 @@ interface S88ScreenApi {
   cubeGlyph(t: number, x: number, y: number, id: string): void;
   tableLo: HiTableLo;
   // (v-sound.js)
+  /** a set's cube for any page: its lattice, the wave at a place */
+  cubeOfSet: { dims(name: string): number[]; read(name: string, d: number[], op?: Operator): (x: number, y: number, z: number) => CubeRead };
+  /** an LFO's cube (a CUBE LFO): its set and where it stands; hands: the point dragged (MOD) */
+  lfoCube(L: Lfo, k: number, hands?: boolean): CubeDesc;
   /** the pop-over open (U.pop) */
   pop: string | null;
   /** a pop-over (shared with TABLE), when it is the one open: body draws in it; returns its inside, or null */

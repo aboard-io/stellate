@@ -1,0 +1,8 @@
+# TIDE: a row of eight waves, a sine folded more at each, so a path along X sounds like a wave coming in.
+# The CUBE page's GALLERY makes it and plays it on the operator you are on. RUN it here to make it in your song.
+use "cube"
+def tide(x, y, z)
+  return fold("sine", x * 5)
+end
+let c = cube_as("TIDE", "wave", [8], tide)
+say "TIDE: a row of " + str(len(c.frames)) + " waves"

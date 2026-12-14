@@ -29,7 +29,7 @@
     {
       "name": "CUBE",
       "where": "an LFO panel whose SHAPE is CUBE",
-      "text": "CUBE reads the LFO's shape from a set of waves. SET chooses the set; LFO SHAPES holds nine plain ones, sine to expo rise. SHAPE moves between the set's frames, and the picture on the bar shows where it lands. A set with a second side adds Y. A route to LFO 1 SHAPE moves SHAPE as the LFO runs, so one LFO can bend another.",
+      "text": "CUBE reads the LFO's shape from a set of waves. SET chooses the set; LFO SHAPES holds nine plain ones, sine to expo rise. Under it the set as a cube: click or drag to where the LFO reads, SHAPE (and Y, on a set with a second side). A route to LFO 1 SHAPE moves it as the LFO runs, so one LFO can bend another.",
       "cmds": ["lfo.table", "lfo.pos", "lfo.posY"]
     },
     {
@@ -52,8 +52,8 @@
     },
     {
       "name": "PATHS",
-      "where": "drawn through an oscillator's cube on SOUND; a script (SPL) or the console",
-      "text": "A path moves a point through a cube by itself, from place to place, each reached in its time, along a straight or eased leg. With a loop point it goes round; with a release point a held note waits there. A sound has up to four; each is three sources, PATH n X, Y and Z. A cube oscillator's PATH setting takes all three to its point. Drag places on its cube; RIBBON drags their times.",
+      "where": "PATHS under the LFOs; drawn through an oscillator's cube on SOUND; a script",
+      "text": "A path moves a point through a cube by itself, place to place, each in its time. With a loop point it goes round; with a release point a held note waits. A sound has four; each is three sources, PATH n X, Y and Z. PATHS lists them, each with its cube: drag one onto a control and its X moves it, onto a cube oscillator's cube and the point walks it.",
       "cmds": ["path.add", "path.remove", "path.place", "path.addPlace", "path.delPlace", "path.point", "path.set"]
     },
     {

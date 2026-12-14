@@ -260,6 +260,7 @@ interface UiState {
     editCell?: { t: number; k: number; p: number; existing?: boolean;
       pendingCopy?:Op; copies?:WeakMap<Op,{source:number; target:number; from:number; to:number}> };
     scroll: number; fscroll: number; fold: number; chord: number; view: number; tool: number; sel: number[]; selKey: string;
+    rhythm?: boolean;
     /** the notes copied */
     clip: { notes: Note[]; span: number; drum: boolean } | null;
     band: DragBox | null; lane: number; ltool: number; lline: DragBox | null; mangle: number;
@@ -310,7 +311,7 @@ interface UiState {
   /** the selected place of each cube's path, by the cube's id */
   cubeSel: Record<string, number>;
   /** a cube operator shown the whole width of SOUND (cube.wide): which, on which track */
-  cubeWide?: number; cubeWideT?: number;
+  cubeWide?: number; cubeWideT?: number; cubeGallery?: number;
   room: { id: string; title: string; genre: string; ran: string[]; step: number; phase: string; lesson: number; t0: number; touches: number; undos: number; keys: number; tries: number; done: boolean[]; stats: { touches: number; secs: number }[]; busy: number; said: string; focus: string[]; prev: string | null; track: number; prog: number; finished: number; take: number; moves: number; hDo: number; found: number; counts: number };
   course: { demoAt?:number; staffTouch?: boolean; lanes?: boolean; open: number; shown: string; mark: number; target: { at: number; pitch: number; pending: boolean } | null; marks: { at: number, voice: string, rule: string, text: string, unit: number }[]; mends: (CPMend | null)[]; lines: string[]; ok: number; checked: number; hearing: string };
   ui: UiToolkitState;
@@ -326,7 +327,7 @@ interface UiState {
   tapeSel: [number, number] | null;
   /** the pop-over open, by id */
   pop: string | null;
-  chords: { p: number; sel: number; circle?: boolean; fifth?: number };
+  chords: { p: number; sel: number; circle?: boolean; lattice?: boolean; fifth?: number };
   /** DRIVER: the table in focus, each table's row and scroll, LO-RES's table, the note AUDITION holds */
   drv: { tab: number; row: number[]; scroll: number[]; lo: number; held: { t: number; n: number } | null };
   chip: { mac: number; wave: number; lo: number }; // CHIP (section 63)

@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 2274,
+ "count": 2279,
  "strings": [
   {
    "id": "0047937377",
@@ -2718,6 +2718,13 @@
    "max": 40
   },
   {
+   "id": "2971b5c28d",
+   "text": "TIDE: a row of ",
+   "at": [
+    "examples/cube-tide:8 say"
+   ]
+  },
+  {
    "id": "298dd89c72",
    "text": "Exciter",
    "at": [
@@ -4085,6 +4092,13 @@
    "max": 180
   },
   {
+   "id": "3c8f9873ba",
+   "text": "PIPE: a cube of ",
+   "at": [
+    "examples/cube-pipe:8 say"
+   ]
+  },
+  {
    "id": "3cc65f6b83",
    "text": "signal is plucked, the way a struck wooden bar sounds. Jacks: IN, CV; OUT. Knobs: LAG, RANGE, OFFSET, RES.",
    "at": [
@@ -4103,6 +4117,16 @@
    "text": ", not a frame",
    "at": [
     "libraries/cube:133 fail"
+   ]
+  },
+  {
+   "id": "3ce8a09a8c",
+   "text": " waves",
+   "at": [
+    "examples/cube-glass:10 say",
+    "examples/cube-gravel:6 say",
+    "examples/cube-pipe:8 say",
+    "examples/cube-tide:8 say"
    ]
   },
   {
@@ -12131,6 +12155,13 @@
    ]
   },
   {
+   "id": "b85482654f",
+   "text": "GLASS: a cube of ",
+   "at": [
+    "examples/cube-glass:10 say"
+   ]
+  },
+  {
    "id": "b85b249d76",
    "text": "Build a beat and choose where the bass slips between notes. Then play the filter like an instrument.",
    "at": [
@@ -12378,6 +12409,13 @@
     "effects/diode-wdf:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "bc1a8a8988",
+   "text": "GRAVEL: a cube of ",
+   "at": [
+    "examples/cube-gravel:6 say"
+   ]
   },
   {
    "id": "bc373e62db",

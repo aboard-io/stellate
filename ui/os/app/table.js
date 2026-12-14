@@ -16,8 +16,9 @@ const TOOLS = [{ icon: 'smooth16', tip: 'Smooth brush' }, { icon: 'step16', tip:
 /** @type {Record<string, (i: number) => number>} */
 const SHAPES = { SINE: i => Math.sin(i / 256 * 2 * Math.PI), SAW: i => 1 - i / 128, SQUARE: i => i < 128 ? 1 : -1, TRIANGLE: i => i < 64 ? i / 64 : i < 192 ? 2 - i / 64 : i / 64 - 4, NOISE: () => Math.random() * 2 - 1 };
 /** @type {TableView[]} */
-const VIEWS = [{ label: 'DRAW', icon: 'pencil16', tip: 'Draw a frame, or build it from harmonics' }, { label: '3D', icon: 'waterfall16', tip: 'All frames as a waterfall' }, { label: 'CUBE', icon: 'cube16', tip: 'The frames as a cube you turn' },
-  { label: 'GRID', icon: 'grid16', tip: 'The frames flat, a layer at a time: click to move, aim to add a point' }];
+const VIEWS = [{ label: 'DRAW', icon: 'pencil16', tip: 'Draw a frame, or build it from harmonics' }, { label: '3D', icon: 'waterfall16', tip: 'All frames as a waterfall' }, { label: 'CUBE', icon: 'cube16', tip: 'The set as a cube, every way to see it at once, and the paths through it' },
+  { label: 'GRID', icon: 'grid16', tip: 'The frames flat, a layer at a time: click to move, aim to add a point' },
+  { label: 'GALLERY', icon: 'star', tip: 'Ready cubes to try: the machine\'s sets, the LFO shapes, the harmony lattice and cubes made by scripts. Click one to hear it' }];
 const LOOPS = ['ONCE', 'LOOP', 'BACK AND FORTH'];
 const SYNC_BEATS = [0, 16, 8, 4, 2, 1, 0.5, 0.25, 0.125, 2 / 3, 1 / 3, 1 / 6, 0.75];
 const T = U.table;
@@ -231,7 +232,7 @@ C.defs('table', [
   { id: 'table.delete', args: {}, label: 'DELETE THE SET', icon: 'trash', when: () => !curSet().rom, tip: 'Delete this set', gen: () => ({}), run: () => { const i = userIdx(curSet()); T.set = 0; return [O.remove(['tables'], i)]; } },
   { id: 'table.use', args: {}, label: 'PLAY ON THE OPERATOR', icon: 'link', on: () => playsSet(), tip: () => 'Use this set on operator ' + 'ABCD'[U.op] + ' of ' + A.patch().name, gen: () => ({}),
     run: () => { Host.say('Operator ' + 'ABCD'[U.op] + ' plays ' + curSet().name); return [O.set(opPath(), asTable())]; } },
-  { id: 'table.view', args: { v: 'int' }, label: 'A VIEW', noIcon: 'its label', short: (c, a) => VIEWS[a.v].label, icon: (c, a) => VIEWS[a.v].icon, on: (c, a) => T.view === a.v, tip: (c, a) => VIEWS[a.v].tip, gen: (c, r) => ({ v: rnd(r, 4) }), run: (c, a) => { T.view = a.v; } },
+  { id: 'table.view', args: { v: 'int' }, label: 'A VIEW', noIcon: 'its label', short: (c, a) => VIEWS[a.v].label, icon: (c, a) => VIEWS[a.v].icon, on: (c, a) => T.view === a.v, tip: (c, a) => VIEWS[a.v].tip, gen: (c, r) => ({ v: rnd(r, VIEWS.length) }), run: (c, a) => { T.view = a.v; } },
   { id: 'table.tool', args: { v: 'int' }, label: 'A BRUSH', icon: (c, a) => TOOLS[a.v].icon, on: (c, a) => T.tool === a.v, tip: (c, a) => TOOLS[a.v].tip, gen: (c, r) => ({ v: rnd(r, 3) }), run: (c, a) => { T.tool = a.v; } },
   { id: 'menu.tableShape', args: {}, label: 'NEW WAVE', icon: 'plus', tip: 'Replace the frame with a plain wave', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
   { id: 'table.shape', args: { name: 'str' }, label: (c, a) => a.name || 'A WAVE', icon: 'pencil', when: (c, a) => !!SHAPES[a.name], tip: (c, a) => 'Replace the frame with a ' + String(a.name).toLowerCase(), gen: (c, r) => ({ name: Object.keys(SHAPES)[rnd(r, 4)] }),
@@ -296,6 +297,12 @@ C.defs('table', [
   { id: 'morph.point', args: { axis: 'int', k: 'int', value: 'int' }, label: 'A LEG\'S POINT', noIcon: 'a field', needs: () => C.when('morph.aimPoint', { x: 64, y: 64, z: 64 }) ? ['morph.aimPoint', { x: 64, y: 64, z: 64 }] : null, when: (c, a) => !!morphOf() && !!morphNow().stages[a.k] && morphNow().stages[a.k].x != null && a.axis >= 0 && a.axis < 3,
     tip: (c, a) => 'Leg ' + (a.k + 1) + ': where it goes along ' + axisName(curSet(), a.axis || 0), gen: (c, r) => { const x = legArgs(c, r); return x && morphNow().stages[x.k].x != null ? Object.assign(x, { axis: rnd(r, 3), value: rnd(r, 128) }) : null; },
     run: (c, a) => { const st = morphNow().stages[a.k], key = /** @type {'x' | 'y' | 'z'} */ ('xyz'[a.axis]), v = clamp(Math.round(a.value), 0, 127); return (st[key] || 0) === v ? [] : [O.set(morphPath().concat('stages', a.k, key), v)]; } },
+  { id: 'morph.move', args: { k: 'int', x: 'int', y: 'int', z: 'int' }, label: 'MOVE A LEG\'S END', noIcon: 'a drag', when: (c, a) => !!morphOf() && !!morphNow().stages[a.k] && isCube(dimsOf(curSet())) && [a.x, a.y, a.z].every(v => v >= 0 && v <= 127),
+    whyNot: () => isCube(dimsOf(curSet())) ? 'No such leg' : 'A leg ends at a point in a cube: on a row it ends on a frame',
+    tip: (c, a) => 'Leg ' + ((a.k | 0) + 1) + ' ends here: a point in the cube (a frame it ended on becomes the point)', gen: (c, r) => { const x = legArgs(c, r); return x ? Object.assign(x, { x: rnd(r, 128), y: rnd(r, 128), z: rnd(r, 128) }) : null; },
+    run: (c, a) => { const st = morphNow().stages[a.k], q = (/** @type {number} */ v) => clamp(Math.round(v), 0, 127), nx = { x: q(a.x), y: q(a.y), z: q(a.z) };
+      if (st.x != null && st.x === nx.x && (st.y || 0) === nx.y && (st.z || 0) === nx.z) return [];
+      const ns = /** @type {MorphStage} */ (Object.assign({}, st, nx)); delete ns.to; return [O.set(morphPath().concat('stages', a.k), ns)]; } },
   { id: 'morph.from', args: { axis: 'int', value: 'int' }, label: 'WHERE IT STARTS', noIcon: 'a field', when: (c, a) => isCube(dimsOf(curSet())) && a.axis >= 0 && a.axis < 3,
     tip: (c, a) => 'Where it starts along ' + axisName(curSet(), a.axis || 0), gen: (c, r) => isCube(dimsOf(curSet())) ? { axis: rnd(r, 3), value: rnd(r, 128) } : null, needs: () => isCube(dimsOf(curSet())) ? null : ['table.newCube', { size: 2 }],
     run: (c, a) => { const own = playsSet() ? morphOf() : null, m = own || /** @type {MorphEdit} */ (asTable().morph), d = dimsOf(curSet()), p = fromXYZ(m, d), v = clamp(Math.round(a.value), 0, 127); if (own && typeof m.from === 'object' && p[a.axis] === v) return []; p[a.axis] = v;
@@ -318,10 +325,10 @@ Doc.listeners.push(why => { if (why === 'inplace') return; const f = after; afte
 // ======================================================================= a track's cube, small (14.4: on its row in ARRANGE)
 // the track's first TABLE operator (its patch's; a drum track has none of its own), or -1
 A.tableOpOf = t => { const tr = M.song.tracks[t], ops = tr && tr.mode !== 3 && tr.patch ? tr.patch.ops || [] : []; return ops.findIndex((/** @type {Operator} */ o) => o && o.type === 'TABLE'); };
-C.def({ id: 'table.open', args: { t: 'int' }, label: 'ITS TABLE', icon: 'cube16', when: (c, a) => A.tableOpOf(a.t) >= 0,
-  tip: (c, a) => { const k = A.tableOpOf(a.t), tr = c.s.tracks[a.t] || c.tr, op = k >= 0 ? tr.patch.ops[k] : {}; return 'Open ' + tr.name + '\'s wavetable, ' + (op.table || 'TABLE'); },
+C.def({ id: 'table.open', args: { t: 'int' }, label: 'ITS CUBE', icon: 'cube16', when: (c, a) => A.tableOpOf(a.t) >= 0,
+  tip: (c, a) => { const k = A.tableOpOf(a.t), tr = c.s.tracks[a.t] || c.tr, op = k >= 0 ? tr.patch.ops[k] : {}; return 'Open ' + tr.name + '\'s wave set in CUBE, ' + (op.table || 'TABLE'); },
   gen: (c, r) => { const ts = c.s.tracks.map((t, i) => i).filter(i => A.tableOpOf(i) >= 0); return ts.length ? { t: ts[rnd(r, ts.length)] } : null; },
-  run: (c, a) => { A.selectTrack(a.t); U.op = A.tableOpOf(a.t); const op = c.s.tracks[a.t].patch.ops[U.op], i = sets().findIndex(x => x.name === op.table); if (i >= 0) T.set = i; T.view = i >= 0 && isCube(dimsOf(sets()[i])) ? 3 : 1; Host.go('table'); } });
+  run: (c, a) => { A.selectTrack(a.t); U.op = A.tableOpOf(a.t); const op = c.s.tracks[a.t].patch.ops[U.op], i = sets().findIndex(x => x.name === op.table); if (i >= 0) T.set = i; T.view = i >= 0 && isCube(dimsOf(sets()[i])) ? 2 : 1; Host.go('table'); } });
 /** @param {Float32Array} buf @param {number} i0 @param {number} v0 @param {number} i1 @param {number} v1 */
 function paint(buf, i0, v0, i1, v1) {
   const tool = T.tool, a = Math.min(i0, i1), b = Math.max(i0, i1);

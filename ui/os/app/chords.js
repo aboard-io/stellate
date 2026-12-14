@@ -199,8 +199,13 @@ C.defs('global', [
     run: (c, a) => [O.set(a.where === 'track' ? ['tracks', c.t, 'tuning'] : ['tuning'], a.t)] },
   { id: 'tuning.import', args: { where: 'str' }, label: 'IMPORT SCALA', short: 'SCL', icon: 'import', tip: 'A Scala file: a scale, or a keyboard map over the tuning there', gen: (c, r) => ({ where: r() < 0.5 ? 'track' : 'song' }),
     run: (c, a) => { A.importTuning(a.where); } },
-  { id:'chords.circle',args:{},label:'FIFTHS',icon:'chord',tip:'Explore major and relative minor keys beside your chords',
-    on:()=>!!U.chords.circle,gen:()=>({}),run:()=>{ U.chords.circle=!U.chords.circle; U.chords.fifth=0; } },
+  // the page's three views: THE CUBE (the harmony cube, the sequence a path over the 24 triads), VOICES (each chord's
+  // notes and how the voices move), FIFTHS (the circle of fifths)
+  { id:'chords.view',args:{v:'int'},label:(c,a)=>['THE CUBE','VOICES','FIFTHS'][a.v]||'A VIEW',short:(c,a)=>['CUBE','VOICES','FIFTHS'][a.v]||'VIEW',noIcon:'its label',
+    when:(c,a)=>a.v>=0 && a.v<3,
+    tip:(c,a)=>['The harmony cube: the sequence as a path over the 24 triads, the key\'s home marked. Click a triad to add it','Each chord\'s notes, and how the voices move','Explore major and relative minor keys beside your chords'][a.v]||'',
+    on:(c,a)=>(U.chords.lattice?0:U.chords.circle?2:1)===a.v,gen:(c,r)=>({v:rnd(r,3)}),
+    run:(c,a)=>{ U.chords.lattice=a.v===0; U.chords.circle=a.v===2; U.chords.fifth=0; } },
   { id:'chords.inspect',args:{step:'int'},label:'INSPECT KEY',noIcon:'on the circle of fifths',
     tip:'Compare this key signature with the song. The song stays as it is.',
     gen:()=>({step:1}),run:(c,a)=>{ U.chords.fifth=((a.step%12)+12)%12; } },

@@ -113,6 +113,10 @@ A.rhythmItems = c => { const row = rhythmRow(c, {}), pl = A.rhythmPlace(c, {}), 
   out.push({ label: 'HALF SWING', hint: 'FEEL', cmd: 'rhythm.feel', args: { a: 'STRAIGHT', b: 'SWING', f: 50 } }, { head: 'AT A SECTION' },
     { label: 'START AGAIN (RESET)', hint: 'CLOCK', cmd: 'track.clock', args: { value: 'RESET' } }, { label: 'CARRY ON (FREE)', hint: 'CLOCK', cmd: 'track.clock', args: { value: 'FREE' } });
   return out; };
+// the row's bar at a place of the cube (what FRAMES draws a place as), and the row's hits now with its length (what a
+// drag compares against: the place last set stands while the bar is still its)
+A.rhythmBar = (c, at) => { const q = rhythmCube(c, {}); return { hits: RH.read(q, at), n: q.n }; };
+A.rhythmRow = c => { const row = rhythmRow(c, {}); return { row, hits: rowHits(c, row), n: rowLength(c, row) }; };
 A.rhythmPlace = (c, a) => { const row = rhythmRow(c, a), q = rhythmCube(c, a); return Object.assign(RH.nearest(rowHits(c, row), q), { n: q.n, row }); };
 function pasteStep(/** @type {CommandCtx} */ c) {
   const playing=playStepNow(c);
@@ -369,6 +373,7 @@ C.defs('notes', [
   { id: 'pattern.clear', args: {}, label: 'INIT PATTERN', icon: 'init', tip: 'Clear every note and lane', gen: () => ({}), run: c => { Host.say('Cleared ' + c.pat.name); U.roll.sel = []; return E.clearPattern(c.s, c.t, c.p); } },
   { id:'menu.patterns',args:{open:'fn?'},label:'ALL PATTERNS',icon:'pPattern',tip:'Choose any pattern on this track',gen:()=>({}),run:(c,a)=>a.open?.() },
   { id:'menu.places',args:{open:'fn?'},label:'PATTERN USES',icon:'pSong',tip:'Show where this pattern plays, share it with another section or make a private copy',gen:()=>({}),run:(c,a)=>a.open?.() },
+  { id: 'rhythm.show', args: {}, label: 'RHYTHM', icon: 'steps', on: () => !!U.roll.rhythm, tip: 'The rhythm cube beside the notes: the row\'s bar a place in it, every place drawn as its bar; drag the point and the bar is rewritten. The feel as a curve', gen: () => ({}), run: () => { U.roll.rhythm = !U.roll.rhythm; } },
   { id: 'menu.rhythm', args: { open: 'fn?' }, label: 'THE RHYTHM CUBE', short: 'RHYTHM', icon: 'steps', tip: 'The row in the rhythm cube: where its bar stands, fewer or more hits, a bar from a place, a feel, the clock at a section', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
   { id: 'menu.groove', args: { open: 'fn?' }, label: 'GROOVES', short: 'PRESET', icon: 'star', tip: 'Load a groove preset', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
   { id: 'groove.save', args: {}, label: 'SAVE AS GROOVE…', icon: 'save', tip: 'Keep this pattern as a groove preset', prompt: { title: 'SAVE GROOVE', text: 'A name for this groove:', value: c => c.pat.name }, gen: (c, r) => ({ value: 'G' + rnd(r, 99) }),

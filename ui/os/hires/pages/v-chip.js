@@ -7,7 +7,7 @@
 const M = window.S88, G = window.S88G, K = window.S88K, V = window.S88V, U = V.U, C = window.S88C;
 const P = window.S88App.chipParts; // (os/app/chip.js)
 const { MACS, MNAME, RANGE, MODES, VOICES, CLOCKS, RATES, BUZZ, MIXES, BLEPS, OPN, STARTS, patchOf, chipOf, macOf, wramOf, waveSel, liveTick, posAt, said, tickMs, centsOut, clamp } = P;
-const MCOL = ['plus', 'link', 'opOSC', 'warn', 'opDRUM'];
+const MCOL = ['plus', 'link', 'opOSC', 'warn', 'opDRUM', 'opTABLE', 'opTABLE', 'opTABLE'];
 V.add({ key: 'chip', name: 'CHIP', icon: 'driver', parent: 'sound', tip: 'Chip voices and tracker macros, a tick at a time', draw });
 
 /** @type {{ mac: number, i: number, value: number } | null} */
@@ -92,8 +92,9 @@ function macros(c0, ch, x, y, w, h) {
   const tb = K.cols(p.x, p.w, MACS.map(() => '1fr'), 3);
   MACS.forEach((/** @type {string} */ _, /** @type {number} */ q) => K.button('chip.m' + q, tb[q][0], p.y, tb[q][1], 18, { cmd: 'chip.mac', args: { mac: q }, label: MNAME[q] + ' ' + macOf(c0, q).v.length, font: 'small' }));
   if (!m.v.length) { K.button('chip.more', p.x, p.y + 24, 200, 24, { cmd: 'chip.tick', args: { mac: k, d: 1 }, label: 'ADD A TICK', primary: true, tip: P.MTIP[k] }); return; } // (nothing to draw yet: the button that adds the first)
-  const bh = p.h - 22 - 46;
-  bars(ch, k, p.x, p.y + 22, p.w, bh, { id: 'chip.bars', tick });
+  const bh = p.h - 22 - 46, cubeW = k >= 5 && p.w >= 400 ? Math.min(220, Math.round(p.w * 0.36)) : 0; // (CUBE, CUBE Y, CUBE Z: their ticks as places in a cube, beside the bars)
+  bars(ch, k, p.x, p.y + 22, p.w - (cubeW ? cubeW + 8 : 0), bh, { id: 'chip.bars', tick });
+  if (cubeW) tickCube(c0, ch, k, tick, p.x + p.w - cubeW, p.y + 22, cubeW, bh);
   const ry = p.y + 26 + bh, g = K.cols(p.x, p.w, [30, 30, '1fr', '1fr', '1fr', 60], 4);
   K.button('chip.less', g[0][0], ry, g[0][1], 18, { cmd: 'chip.tick', args: { mac: k, d: -1 }, label: '', iconSize: 12 });
   K.button('chip.more', g[1][0], ry, g[1][1], 18, { cmd: 'chip.tick', args: { mac: k, d: 1 }, label: '', iconSize: 12 });
@@ -131,6 +132,19 @@ function voices(c0, pt, ch, x, y, w, h) {
   K.button('chip.bus', g[1][0], yy, g[1][1], 18, { cmd: 'chip.bus' });
   yy += 22;
   K.pick('chip.step', p.x, yy, p.w, 18, /** @type {PickOpts} */ (Object.assign(C.bind('chip.value', { key: 'step' }), { label: 'CUBE', lw: 52, opts: ['MIXED', 'STEPPED'] }))); // (docs/CUBE.md: a cube read on a frame)
+}
+// the cube registers' ticks as places (docs/CUBE.md, the chip and the cube): tick i is the place [CUBE, CUBE Y, CUBE Z]
+// at i (a macro shorter than the others holds its last value), drawn as a path through the cube of the operator the
+// chip reads it with; the tick a note is on, the point. STEPPED: each tick a frame alone
+/** @param {CommandCtx} c0 @param {any} ch @param {number} k @param {number} tick @param {number} x @param {number} y @param {number} w @param {number} h */
+function tickCube(c0, ch, k, tick, x, y, w, h) {
+  const pt = /** @type {Patch} */ (patchOf(c0)), op = (pt.ops || []).find(o => o.type === 'TABLE'), name = op ? op.table || 'SAW' : 'BASICS', d = V.cubeOfSet.dims(name);
+  const ms = [5, 6, 7].map(q => macOf(c0, q)), n = Math.max(1, ...ms.map(m => m.v.length)), at = (/** @type {any} */ m, /** @type {number} */ i) => m.v.length ? clamp(m.v[Math.min(i, m.v.length - 1)] | 0, 0, 127) : 0;
+  const pl = Array.from({ length: Math.min(16, n) }, (_, i) => ({ x: at(ms[0], i), y: at(ms[1], i), z: at(ms[2], i), time: i ? +tickMs(ch) : 0 }));
+  const m = ms[k - 5], cur = tick >= 0 ? posAt(m, tick) : -1;
+  K.cube('chip.cube', x, y, w, h, { dims: d, axes: ['CUBE', 'CUBE Y', 'CUBE Z'], col: 'opTABLE', title: name + ((ch.step | 0) ? ' · STEPPED' : ''), read: V.cubeOfSet.read(name, d, op),
+    live: cur >= 0 ? [pl[Math.min(cur, pl.length - 1)].x, pl[Math.min(cur, pl.length - 1)].y, pl[Math.min(cur, pl.length - 1)].z] : null,
+    paths: [{ places: pl, loop: m.loop, rel: m.rel, col: 'opTABLE' }], view: 'frames', views: ['frames', 'wire', 'slices'] });
 }
 const fmtC = (/** @type {number} */ q) => (q > 0 ? '+' : '') + q + 'C';
 // wave RAM: the waves (a tab each, + for another), the one picked drawn as 32 bars

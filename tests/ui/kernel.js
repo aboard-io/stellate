@@ -846,7 +846,7 @@ module.exports = (H, assert) => {
         assert(all.length > 80 && Math.min(...xs) >= r.x && Math.max(...xs) <= r.x + r.w && Math.min(...ys) >= r.y && Math.max(...ys) <= r.y + r.h, what + ': the tract inside its box: ' + JSON.stringify([r.x, r.y, r.w, r.h, Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]));
         assert(Math.max(...ys) - Math.min(...ys) >= 0.75 * r.h || Math.max(...xs) - Math.min(...xs) >= 0.75 * r.w, what + ': and filling it'); };
       inBox('vc.tract', 'HI-RES');
-      // THE CUBE (47.3): the wire cube, its three axes and five vowels named, the singer a point in it
+      // THE CUBE (47.3): the kit's cube, its three axes and five vowels named, the singer a point in it
       C.exec('voice.show', { v: 2 }); H.frames(2);
       assert(H.hit('vc.cube') && !H.hit('vc.tract') && !H.hit('vc.square') && U.voiceThroat === 2, 'CUBE: the cube instead');
       for (const w of ['REGISTER', 'VOWEL', 'EFFORT', 'IY', 'EH', 'AA', 'AO', 'UW', 'E2', 'C6']) assert(H.texts.some(x => x.s === w), 'the cube names ' + w + ': ' + H.texts.map(x => x.s).filter(x => x.length < 9).join(' '));
@@ -859,8 +859,7 @@ module.exports = (H, assert) => {
       const cubeAt = sh => { H.statusPatch = { speechNow: { k: 'IY', word: 'see', f1: 300, f2: 2300, t: 1, area: sh, velum: 0, voice: 0.8 } }; H.frames(30); return V.cubeView.at; };
       const ce = cubeAt(ee), ca = cubeAt(ah);
       assert(ce.y < 1 && ca.y > 1.5 && ca.y < 2.6, 'EE near IY, AH near AA: ' + ce.y + ' ' + ca.y);
-      assert(ca.p[1] < ce.p[1], 'and the point drawn higher for AH');
-      { const r = H.hit('vc.cube'); assert(ca.p[0] > r.x && ca.p[0] < r.x + r.w && ca.p[1] > r.y && ca.p[1] < r.y + r.h, 'the point inside the box'); }
+      assert(K.cube.state('vc.cube.k').at[1] > 32, 'and the cube\'s point up for AH: ' + K.cube.state('vc.cube.k').at);
       K.lint.clear(); K.overlaps.clear(); K.bounds.clear(); H.frames(2);
       assert.deepStrictEqual([[...K.lint.keys()], [...K.overlapCheck()], [...K.boundsCheck()]], [[], [], []], 'the lints hold on THE CUBE');
       H.clickId('vc.show0'); H.frames(1); assert(H.hit('vc.square') && !U.voiceThroat, 'back to the square');
@@ -1922,7 +1921,7 @@ module.exports = (H, assert) => {
     const n0 = M.song.progs[0].chords.length; C.exec('chord.add', { p: 0, i: 0 }); assert.strictEqual(M.song.progs[0].chords.length, n0 + 1); C.exec('chord.remove', { p: 0, i: 1 }); assert.strictEqual(M.song.progs[0].chords.length, n0);
     C.exec('prog.library', { lib: 0 }); const id = M.song.progs[M.song.progs.length - 1].id; C.exec('scene.prog', { k: 1, p: M.song.progs.length - 1 }); assert.strictEqual(M.song.scenes[1].prog, id, 'a scene plays its own sequence');
     assert.deepStrictEqual(S.validate(M.song), []);
-    H.page('chords'); assert(H.hit('ch.blocks') && H.hit('ch.keys'), 'the CHORDS page');
+    C.exec('chords.view', { v: 1 }); H.page('chords'); assert(H.hit('ch.blocks') && H.hit('ch.keys'), 'the CHORDS page, VOICES'); C.exec('chords.view', { v: 0 });
     while (json(M.song) !== start && Doc.canUndo()) V.undo(); assert.strictEqual(json(M.song), start, 'undo all the way');
     U.chords.sel = -1;
   };
@@ -2139,26 +2138,27 @@ module.exports = (H, assert) => {
   T['mod: a CUBE LFO reads its shape from a set: the set and SHAPE appear, SHAPE dragged is one undo step, a route can move it'] = async () => {
     const t = M.song.tracks.findIndex(x => x.mode !== 3); V.selectTrack(t); H.page('mod');
     const lfoNow = () => M.song.tracks[t].patch.lfo[0], before = JSON.stringify(lfoNow());
-    assert(!H.hit('md.l0.table') && !H.hit('md.l0.pos') && !C.can('lfo.pos', { k: 0 }), 'no set and no SHAPE on an LFO of another shape');
+    assert(!H.hit('md.l0.table') && !H.hit('md.l0.cube.c0') && !C.can('lfo.pos', { k: 0 }), 'no set and no cube on an LFO of another shape');
     C.exec('lfo.shape', { k: 0, value: M.LFO_SHAPES.indexOf('CUBE') }); H.frames(1);
     assert.strictEqual(lfoNow().shape, 13, 'CUBE is picked');
-    assert(H.hit('md.l0.table') && H.hit('md.l0.pos') && !H.hit('md.l0.posY'), 'its set and SHAPE are drawn; LFO SHAPES has no second side, so no Y');
-    assert(!H.hit('md.l1.pos'), 'only on the LFO that is CUBE');
+    const nf = V.cubeOfSet.dims('LFO SHAPES')[0];
+    assert(H.hit('md.l0.table') && H.hit('md.l0.cube.c0') && H.hit('md.l0.cube.c' + (nf - 1)) && !C.can('lfo.posY', { k: 0 }), 'its set and its cube (K.cube, FRAMES: a frame a place) are drawn; LFO SHAPES has no second side, so no Y');
+    assert(!H.hit('md.l1.cube.c0'), 'only on the LFO that is CUBE');
     const sy = H.hit('md.l0.sync'), last = H.hit('md.l0.retrig'), add = H.hit('md.addroute');
-    assert(sy.y > H.hit('md.l0.pos').y && last.y + last.h <= add.y, 'the rows below move down and the panel grows to hold them: ' + JSON.stringify([last.y + last.h, add.y]));
+    assert(sy.y > H.hit('md.l0.cube.c0').y && last.y + last.h <= add.y, 'the rows below move down and the panel grows to hold them: ' + JSON.stringify([last.y + last.h, add.y]));
     assert(H.hit('md.lfo0.g'), 'the picture is drawn');
     // the picture is the set's, at SHAPE: frame 0 a sine, the last EXPO RISE
     const pic = () => JSON.stringify(M.lfoPicture(lfoNow(), 1, 16).map(v => Math.round(v * 100)));
     const p0 = pic(); assert.strictEqual(Math.round(M.lfoPicture(lfoNow(), 1, 16)[4] * 100), 100, 'at 0 the set\'s first frame, a sine: ' + p0);
-    const b = H.hit('md.l0.pos'); H.drag(b.x + b.w / 2, b.y + b.h / 2, b.x + b.w - 2, b.y + b.h / 2, 6); H.frames(1);
-    assert(lfoNow().pos > 64, 'SHAPE dragged moves lfo.pos: ' + lfoNow().pos); assert.notStrictEqual(pic(), p0, 'and the picture');
+    H.clickId('md.l0.cube.c' + (nf - 1)); H.frames(1);
+    assert(lfoNow().pos > 64, 'its last frame clicked in the cube moves lfo.pos: ' + lfoNow().pos); assert.notStrictEqual(pic(), p0, 'and the picture');
     V.undo(); assert.strictEqual(lfoNow().pos, 0, 'one undo step takes the drag back'); assert.strictEqual(lfoNow().shape, 13, 'and only the drag');
     // the set, by name; a set with a second side adds Y
     const sets = D.tableSets(M.song), d = C.describe('lfo.table', { k: 0 });
     assert(d.kind === 'choice' && d.text === 'LFO SHAPES' && d.opts.length === sets.length, 'the set is a choice among the sets: ' + d.text);
     assert(C.bind('lfo.table', { k: 0 }).opts.every(o => typeof o.art === 'function'), 'each with its first frame');
     const yi = sets.findIndex(s => window.S88App.tableDims(s)[1] > 1);
-    if (yi >= 0) { C.act('lfo.table', { k: 0 }, yi); H.frames(1); assert.strictEqual(lfoNow().table, sets[yi].name, 'kept by name'); assert(H.hit('md.l0.posY'), 'a set with a second side: Y'); V.undo(); H.frames(1); }
+    if (yi >= 0) { C.act('lfo.table', { k: 0 }, yi); H.frames(1); assert.strictEqual(lfoNow().table, sets[yi].name, 'kept by name'); assert(C.can('lfo.posY', { k: 0 }), 'a set with a second side: Y'); V.undo(); H.frames(1); }
     assert.strictEqual(lfoNow().table, 'LFO SHAPES');
     // SHAPE is a destination: the bar says so, and the route menu's LFOS group offers it
     assert.deepStrictEqual(C.bind('lfo.pos', { k: 0 }).dest, { id: 'LFO 1 SHAPE', t }, 'the bar can be modulated and automated');
@@ -2213,12 +2213,12 @@ module.exports = (H, assert) => {
     H.clickId('song.trk2'); assert.strictEqual(U.track, 2, 'a row selects its track');
     H.page('notes'); assert(H.hit('trk.0'), 'the other pages keep the list');
   };
-  T['RIVER on a cube (14.4): its little cube on the row (both views) opens TABLE; the automorph starts from a point you can edit'] = async () => {
+  T['RIVER on a cube (14.4): its little cube on the row (both views) opens CUBE; the automorph starts from a point you can edit'] = async () => {
     const t = M.song.tracks.findIndex((x, i) => V.tableOpOf(i) >= 0 && (x.patch.ops[V.tableOpOf(i)].morph || {}).from && typeof x.patch.ops[V.tableOpOf(i)].morph.from === 'object');
     assert(t >= 0, 'RIVER has a track on a cube, from a point');
     H.page('arrange'); assert(H.hit('song.cube' + t), 'ARRANGE: the cube on its row'); H.page('perform'); assert(H.hit('pf.cube' + t), 'PERFORM: and there');
     assert(!H.hit('song.cube' + M.song.tracks.findIndex(x => x.mode === 3)), 'not on a drum row');
-    H.clickId('pf.cube' + t); assert.strictEqual(U.page, 'table', 'a click opens TABLE'); assert.strictEqual(U.track, t); assert.strictEqual(U.table.view, 3, 'on the cube, laid flat as GRID (38)');
+    H.clickId('pf.cube' + t); assert.strictEqual(U.page, 'table', 'a click opens CUBE'); assert.strictEqual(U.track, t); assert.strictEqual(U.table.view, 2, 'on the cube, every view of it');
     U.arrange.view = 0; H.frames(1);
     const from = M.song.tracks[t].patch.ops[U.op].morph.from;
     assert(H.texts.some(x => /^FROM X\d+ Y\d+ Z\d+$/.test(x.s)), 'FROM a point, in words'); U.more['table.legs'] = 1; H.frames(1); // (its numbers under NUMBERS)

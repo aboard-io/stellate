@@ -16,7 +16,9 @@ LO.FRAME = ['transport.play', 'transport.loop', 'transport.stop', 'transport.rec
 /** @type {Record<string, string>} */
 const LATER_PAGES = { design: "DESIGN, the patch editor: HI-RES's for now (LO-RES's own is with LO-RES, at the roadmap's end)" };
 LO.EXCLUDE = Object.assign(LO.EXCLUDE || {}, { // (a page's file may add its own: LO.EXCLUDE[id] = 'why')
-  'chords.circle': 'The small display opens FIFTHS as its own view in CHORDS.',
+  'chords.view': 'The small display has its own CHORDS views (FIFTHS among them); the harmony cube drawn is HI-RES\'s for now, its walks and key moves are LO-RES buttons',
+  'morph.move': "a leg's end dragged in the cube (K.cube) on HI-RES CUBE; LO-RES sets a leg's numbers (morph.point)",
+  'rhythm.show': "HI-RES NOTES's rhythm cube panel; LO-RES PATTERN has the same cube as a sheet (RHYTHM) and FEWER, MORE",
   'loss.lfo': 'The small display keeps LOOP LFO in the scrolling machine controls.',
   'loss.deck': 'The small display keeps TRACK SENDS below the machine controls.',
   'console.open': "HI-RES's ` key; LO-RES opens THE CONSOLE as a card of MORE (lo.card)",
@@ -63,7 +65,7 @@ LO.EXCLUDE = Object.assign(LO.EXCLUDE || {}, { // (a page's file may add its own
   'mod.wire': "a route from a script (the SPL cube library's drive): no control on either display; MOD adds a route and sets it a field at a time",
   'prog.path': "a sequence from a path through the harmony cube (docs/CUBE.md part two): a list of places a script (SPL) writes; CHORD's WALK steps on the lattice by touch",
   'path.*': "a sound's paths (docs/CUBE.md part two) are drawn through the cube (K.cube) on HI-RES SOUND; LO-RES has no cube yet: a script (SPL) or the console sets them there; PATH n X Y Z are on LO-RES MOD's sources",
-  'cube.*': "the cube (K.cube: its views, WANDER, RETRACE, EXPAND) is HI-RES SOUND's for now; LO-RES's sound card gets it with the cube's next stage",
+  'cube.*': "the cube (K.cube: its views, WANDER, RETRACE, EXPAND, a path begun, the GALLERY's cubes tried and made) is HI-RES's (SOUND, CUBE) for now; LO-RES gets it with the cube's next stage",
 });
 
 // what a HI-RES page shows that is not a command (a picture, a reading), and where LO-RES shows it: a page key, or a

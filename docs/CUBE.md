@@ -968,3 +968,25 @@ Not done: V.cubeView (the sung vowels), V.cubeGlyph (ARRANGE and PERFORM's 16 px
 AUTOMORPH path, the LFO cube, the harmony and rhythm cubes and LO-RES do not use K.cube yet. Hearing a place before
 clicking it (an audition at the cursor) is not built: the picture under the cursor is. Legs cannot bend in space: the
 engine's legs are straight.
+
+## What is built for part two: a cube on every page (2026-12-14)
+
+Every cube the machine has is now drawn by `K.cube`, and the old pictures are gone.
+
+| Page | The cube | You do |
+|---|---|---|
+| SOUND | each cube oscillator's card, in its own colour (A to D); EXPAND opens it over the page (not a page of its own): every view as tabs, the set, ITS PATH (`cube.path`: a new path from where the point stands), MIX or STEP, WRAP X Y Z, ORIGIN, the three axes as bars | drag the point; draw the path; NARROW goes back. An LFO chip whose shape is CUBE shows its set as a small cube |
+| CUBE (was TABLE) | the CUBE view: WIRE and FRAMES above, SLICES and RIBBON under, one point and one set of paths in all four; the path the operator's PATH names is edited, or else AUTOMORPH's legs (a click adds a leg, a drag moves a leg's end: `morph.move`, a double-click takes one off). GENERATE (`menu.cubeMake`): a script's cube, NEW CUBE, RESAMPLE. GALLERY: the ROM's sets, the generated ones, LFO SHAPES, the scripts' cubes (ui/spl/examples/cube-glass, -pipe, -tide, -gravel) and the harmony cube, each drawn live | PLAY (`cube.try`) puts one on the operator (an LFO shape on LFO 1) and plays a note; MAKE (`cube.make`) runs a script first |
+| CHORDS | CUBE, the first view (`chords.view`): the 24 triads in FRAMES where they are (C at the corner), the sequence a path, HOME a mark; P, L, R and the fifths as arrows from the chord chosen | click a triad to add it, drag a chord to move it, double-click to take it out, click an arrow (`chord.walk`), drag HOME (`song.modulate`). VOICES and FIFTHS are the other views; under CUBE the chord row's WALK buttons fold away |
+| NOTES | RHYTHM (`rhythm.show`): a panel at the right, DENSITY x SYNCOPATION x TURN [5, 3, 4], each place drawn as its bar; the feel under it as a curve (the row's notes early or late, their levels; a FEEL button's curve shown while the mouse is on it) | drag the point: `rhythm.make` merged, one undo a drag; MORE keeps the old menu |
+| MOD | PATHS under the LFOs: each path a source with its cube glyph; a CUBE LFO's set as a cube under SET | drag a path onto a control (PATH n X moves it) or onto a cube oscillator's cube (its PATH set); click or drag in the LFO's cube for SHAPE and Y |
+| CHIP | CUBE, CUBE Y and CUBE Z: their ticks as a path through the operator's set, the tick sounding the point | (a picture beside the bars) |
+| VOICE | THE CUBE: the sung vowels [8, 5, 5], the singer the live point, its last places a dim path; the vowels and registers beside it | turn its view |
+| ARRANGE, PERFORM | the row's glyph is `K.cube` at 16 px (`o.click`), the paths drawn in it | a click opens CUBE on the set, every view |
+
+The kit grew: `views` (the views a cube offers), `click` (a glyph's click), `bare` (no strip: LO-RES's vowel cube),
+`depthNames` (a name under each FRAMES block), marks with `drop` (dragged to another place), `moves` (arrows from the
+selected place), and in FRAMES a path's places drawn and dragged cell to cell. Under 40 px a cube is a glyph.
+
+Not done: LO-RES has no K.cube of its own pages (its vowel cube is bare); the rhythm cube's frames are small at 32
+steps; hearing a place before clicking it is still not built.

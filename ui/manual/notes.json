@@ -27,9 +27,9 @@
     },
     {
       "name": "THE RHYTHM CUBE",
-      "where": "RHYTHM, under MORE beside GROOVES",
-      "text": "A row's bar is a place in a cube: DENSITY (how many hits), SYNCOPATION (from the strong beats toward the 3-3-2 and the off-beats) and TURN. Each step has a rank and density plays the lowest, so a hit more keeps the others and a place is the same bar every time. Make a bar from a place or Euclid's rhythm, sweep the density, or time the notes by a FEEL.",
-      "cmds": ["menu.rhythm", "rhythm.make", "rhythm.density", "rhythm.feel"]
+      "where": "RHYTHM, under MORE beside GROOVES: a panel at the right",
+      "text": "A row's bar is a place in a cube: DENSITY (how many hits), SYNCOPATION (toward the off-beats) and TURN. RHYTHM shows it at the right, every place drawn as its bar: drag the point and the bar is rewritten, one undo a drag. Under it the feel as a curve; a feel button retimes the notes. MORE has Euclid, the density swept and the clock.",
+      "cmds": ["rhythm.show", "menu.rhythm", "rhythm.make", "rhythm.density", "rhythm.feel"]
     },
     {
       "name": "A PART'S OWN CLOCK",
