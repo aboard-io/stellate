@@ -1103,12 +1103,17 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
                     if (std::fabs(own[a] - s.tbase[a]) < 1e-3f && std::fabs(own[a] - s.tmid[a]) < 1e-3f) s.tmid[a] = s.tbase[a] = own[a];
                 }
             }
-            const float axis[3] = { s.tbase[0] + tRoute[0] + envAdd[0], s.tbase[1] + tRoute[1] + envAdd[1], s.tbase[2] + tRoute[2] + envAdd[2] };
+            // (docs/CUBE.md) a chip's cube register: X set a tick, at once (no glide: a register has none)
+            const float axis[3] = { (cOn && cs.cube >= 0 ? float(cs.cube) : s.tbase[0]) + tRoute[0] + envAdd[0], s.tbase[1] + tRoute[1] + envAdd[1], s.tbase[2] + tRoute[2] + envAdd[2] };
             float pt[3];
             for (int a = 0; a < 3; ++a) {
                 const float span = float(std::max(1, ws->dims[a]) - 1);
                 pt[a] = clampf((morphing ? s.mp[a] : 0.f) + axis[a] / 127 * span, 0, span);
                 s.tpos[a] = span > 0 ? pt[a] / span * 127 : 0.f; // (the status: 0..127, as pos)
+            }
+            if (cOn && P.chip.step && !morphing) { // a chip's stepped read: on a frame. A generated set's Y is a setting (a width), not frames
+                pt[0] = std::round(pt[0]);
+                if (ws->gen == GEN_NONE || ws->gen == GEN_NOISE) { pt[1] = std::round(pt[1]); pt[2] = std::round(pt[2]); }
             }
             b.gen[k] = ws->gen;
             if (ws->gen != GEN_NONE) { // a generated set: X between its shapes (on one, when near); Y is a setting of them, not a frame

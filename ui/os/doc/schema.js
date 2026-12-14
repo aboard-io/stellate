@@ -93,7 +93,7 @@ function build(M) {
   const macro = (/** @type {number} */ lo, /** @type {number} */ hi, /** @type {number} */ def) => obj({ v: arr(int(lo, hi, def), 0, 64), loop: int(-1, 63, -1), rel: int(-1, 63, -1), mode: int(0, 1, 0) });
   S.chip = obj({ rate: int(0, 4, 0), sync: int(1, 48, 6), voice: arr(int(0, 5, 0), 0, 4), clock: int(0, 4, 0), mix: int(0, 1, 0), buzz: int(0, 7, 0),
     ratio: num(0.125, 8, 1), sq: num(0, 100, 0), semi: num(-24, 24, 0), blep: int(0, 1, 0), wram: arr(arr(int(0, 15, 8), 0, 32), 0, 8),
-    arp: macro(-96, 127, 0), pitch: macro(-4800, 4800, 0), vol: macro(0, 15, 15), duty: macro(0, 7, 2), noise: macro(0, 2, 0) });
+    arp: macro(-96, 127, 0), pitch: macro(-4800, 4800, 0), vol: macro(0, 15, 15), duty: macro(0, 7, 2), noise: macro(0, 2, 0), cube: macro(0, 127, 0), step: int(0, 1, 0) });
   // an LFO (section 31): div M.LFO_DIVS (an older song's sync is read as its division), depth LFO n AMOUNT's base, glide (GLIDE S&H,
   // DRAWN), steps DRAWN's drawn table (16 or 32, -100..100; none: the old curve)
   // table, pos, posY: a CUBE LFO's set and where it stands in it (docs/CUBE.md)

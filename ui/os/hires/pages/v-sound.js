@@ -352,7 +352,8 @@ function mainControl(tr, op, k, x, y, w) {
       K.menuButton(id + 'table', x, y, w - 44 - lv, 18, { cmd: 'menu.opWave', label: G.fit(name, w - 44 - lv - 22, 'ui'), icon: null, menuW: 600, cols: 3, items: () => window.S88App.shapeItems(k, op) });
       if (lv) K.button(id + 'live', x + w - 44 - lv + 2, y, lv - 4, 18, { cmd: 'op.live', args: { k }, label: 'LIVE', icon: null, on: !!op.live, col: 'select' });
       const fr = !gen && set && set.frames.length ? set.frames[Math.min(set.frames.length - 1, Math.round((op.pos || 0) / 127 * (set.frames.length - 1)))] : null;
-      thumb(gen ? genFn(op) : fr ? p => fr[Math.floor(p * 255.99)] : null);
+      const cram = op.table === 'CHIP RAM' ? ((/** @type {any} */ (V.patch()).chip || {}).wram || []) : null, cw = cram && cram.length ? cram[Math.min(cram.length - 1, Math.round((op.pos || 0) / 127 * (cram.length - 1)))] : null;
+      thumb(cw ? p => ((cw[Math.min(31, Math.floor(p * 32))] || 0) - 7.5) / 7.5 : gen ? genFn(op) : fr ? p => fr[Math.floor(p * 255.99)] : null);
       if (!gen) K.region(x + w - 38, y, 38, 18, { id: id + 'totable', cursor: 'finger', cmd: 'op.toTable', tip: 'Open the wavetable on the TABLE page', click: () => C.exec('op.toTable', { k }) });
       else K.region(x + w - 38, y, 38, 18, { id: id + 'look', tip: 'The wave where SHAPE and ' + M.GEN_Y[op.table] + ' stand' });
       break; }

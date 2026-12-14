@@ -124,3 +124,34 @@ first is NOISE, a cube of [2, 4, 4]: X is noise on the left and a wave on the ri
 colour (brown, pink, white, violet, and between); Z is the wave at the far end (sine, triangle, saw, pulse, and
 between). The NOISE kind on SOUND makes it, with MIX, WAVE and COLOUR bars. Standing on a wave it is that plain
 oscillator, sample for sample. Not yet: any wave set as the far end; a pluck or a formant as a generator.
+
+## The chip and the cube (2026-12-14)
+
+- **A cube register.** The chip has a sixth macro, CUBE: a place on X (0..127), set a tick, for every cube oscillator
+  of the sound. It moves the point, so it works on any cube: stored frames, generated shapes (sine to pulse), a meta
+  cube (noise, then a wave, by turns). A register has no glide: it jumps.
+- **A stepped read.** The chip's CUBE setting, MIXED or STEPPED. Stepped plays the nearest frame, never two mixed.
+  On a generated set it steps X (the shape); Y stays a setting (a width, a DCW). On NOISE it steps all three.
+- **Wave RAM as a set.** An oscillator on CHIP RAM reads the sound's own chip waves as frames along X, each of its
+  32 steps held. It is in the shape menu when the sound has a chip.
+
+Not built: Y and Z registers; capturing a generator's output into RAM; a chip voice (the period register, the
+console mixer) playing a cube; the wave RAM's frames are band-limited and levelled as any set's are, not raw.
+
+## Vectors: a place in the cube as data (a design, not built)
+
+A cube holds waves today: a place in it yields one cycle. The same lattice can hold anything a place should yield.
+
+- **A mix cube.** Each corner holds a set of gains (four or eight speakers, or sends). A place yields the gains
+  between its corners. X, Y and Z are then left-right, front-back and height: quad or 3-D panning is a point moved
+  in a cube, and every route, lane, MORPH envelope, chip register and LFO that moves a cube point moves a sound in
+  the room. The engine has two outputs now, so this needs output buses first.
+- **A setting cube.** Each corner holds a snapshot of a sound's settings (cutoff, drive, levels). A place morphs
+  between eight snapshots. This is VECTOR synthesis generalised, and it needs no new outputs.
+- **A 3-D MSEG.** A path through the lattice: points with X, Y, Z and a time, a curve between them, a loop and a
+  release point. AUTOMORPH is already this with straight legs on one cube; lifted out it becomes a modulator with
+  three outputs (PATH X, PATH Y, PATH Z) that any three destinations can take, and one picture: the path drawn in
+  the cube, dragged by its points.
+- **3-D modulators.** A source that gives a vector, not a number: the PATH above, an orbit (three LFOs locked in
+  phase: circle, lissajous, spiral), a walk (smooth random in three), a joystick or pad. One route takes all three
+  axes to a cube point at once.

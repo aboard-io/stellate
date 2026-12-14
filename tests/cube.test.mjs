@@ -89,6 +89,25 @@ for (const [name, osc, cube] of [
   check(fine(mid) && diff(mid, sine).rms > 0.003 && diff(mid, n0).rms > 0.003, 'between: neither end');
   check(fine(dark) && diff(dark, n0).rms > 0.003, 'COLOUR down: brown, a darker noise');
 }
+// ---- the chip and the cube: a cube register stepped a tick, a stepped read, wave RAM as a set
+{
+  const mac = (v = [], loop = -1) => ({ v, loop, rel: -1, mode: 0 });
+  const chip = more => Object.assign({ on: 1, rate: 0, sync: 6, voice: [0, 0, 0, 0], clock: 0, mix: 0, nw: 1, wram: [], arp: mac(), pitch: mac(), vol: mac(), duty: mac(), noise: mac(), cube: mac(), step: 0 }, more);
+  const withChip = (op, c) => { const s = songOf(op); s.tracks[1].patch.chip = chip(c); return s; };
+  const saw = { type: 'TABLE', table: 'BASICS', pos: 85, posY: 64 }, still = await render(withChip(saw, {}));
+  const swept = await render(withChip(saw, { cube: mac([0, 42, 85, 127], 0) }));
+  check(fine(swept) && diff(swept, still).max > 0.02, 'a CUBE macro steps a generated cube through its shapes, a tick each');
+  const noise = { type: 'TABLE', table: 'NOISE', pos: 0, posY: 85, posZ: 85 };
+  const nsw = await render(withChip(noise, { cube: mac([0, 127], 0) })), n0 = await render(withChip(noise, {}));
+  check(fine(nsw) && diff(nsw, n0).max > 0.02, 'and a meta cube: noise, then the saw, by turns');
+  const between = { type: 'TABLE', table: 'BASICS', pos: 100, posY: 64 }, mixed = await render(withChip(between, {})), stepped = await render(withChip(between, { step: 1 }));
+  check(diff(mixed, still).max > 0.01 && diff(stepped, still).max < 1e-6, 'STEP: between saw and pulse it plays the nearer, the saw, not a mix');
+  const ramp = Array.from({ length: 32 }, (_, i) => Math.round(i * 15 / 31)), sq = Array.from({ length: 32 }, (_, i) => i < 16 ? 15 : 0);
+  const ram = pos => render(withChip({ type: 'TABLE', table: 'CHIP RAM', pos, posY: 0 }, { nw: 2, wram: [ramp, sq] }));
+  const r0 = await ram(0), r1 = await ram(127), other = await render(withChip({ type: 'TABLE', table: 'CHIP RAM', pos: 0, posY: 0 }, { nw: 2, wram: [sq, ramp] }));
+  check(fine(r0) && diff(r0, r0).rms > 0.003 && diff(r0, r1).max > 0.02, 'CHIP RAM as a set: its waves are frames, X moves between them');
+  check(diff(other, r1).max < 1e-6, 'and they are the chip\'s own: the waves swapped, the frames swap');
+}
 // ---- the LFO cube: a CUBE LFO reads its shape from a set's frames; LFO n SHAPE moves it between them
 {
   const lfoSong = (lfo0, routes = []) => { const s = songOf({ wave: 2 }); const p = s.tracks[1].patch; p.cut = 50; p.res = 40;

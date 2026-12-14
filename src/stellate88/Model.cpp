@@ -1109,6 +1109,7 @@ void resolveTables(Song& s, const TableRom* rom) {
     auto lower = [&](Op& o, const Patch& P, const Track& tr) {
         o.gen = o.type == OP_TABLE && o.tab != nullptr ? o.tab->gen : 0;
         if (o.gen == GEN_NONE || o.live || o.morph.on) return;
+        if (P.chip.on && P.chip.mac[MAC_CUBE].n > 0) return; // (the chip's cube register moves its X)
         for (const auto& r : P.mod) if (r.dst == 5 && r.src != 0 && r.amt != 0) return;
         for (const auto& p : tr.patterns) for (const auto& l : p.lanes) if (l.dst == LD_TABLEX) return;
         const float span = float(std::max(1, o.tab->dims[0]) - 1), x = clampf(o.pos, 0, 127) / 127 * span, f = std::round(x);
@@ -1129,6 +1130,22 @@ void resolveTables(Song& s, const TableRom* rom) {
         o.lowY = true;
         o.gen = GEN_NONE;
     };
+    // (docs/CUBE.md) CHIP RAM: the sound's own chip's wave RAM as a set, a frame a wave, its 32 steps held (a row along X)
+    s.chipSets.clear();
+    auto chipRam = [&](Patch& P) {
+        const WaveSet* made = nullptr;
+        for (auto& o : P.ops) if (o.type == OP_TABLE && o.table == "CHIP RAM") {
+            if (made == nullptr) {
+                const int nw = std::clamp(P.chip.nw, 1, wramWaves);
+                std::vector<std::vector<float>> fr;
+                for (int w = 0; w < nw; ++w) { std::vector<float> f(256); for (int i = 0; i < 256; ++i) f[size_t(i)] = (float(P.chip.wram[size_t(w)][size_t(i / 8)]) - 7.5f) / 7.5f; fr.push_back(std::move(f)); }
+                const int d[3] = { nw, 1, 1 };
+                s.chipSets.push_back(makeWaveSet("CHIP RAM", "CHIP", fr, d));
+                made = &s.chipSets.back();
+            }
+            o.tab = made;
+        }
+    };
     for (auto& tr : s.tracks)
         for (int g = 0; g <= int(tr.sounds.size()); ++g) {
             for (auto& l : tr.sound(g).lfo) if (l.shape == LFO_CUBE) l.tab = find(l.table); // (a CUBE LFO's set)
@@ -1137,6 +1154,7 @@ void resolveTables(Song& s, const TableRom* rom) {
             for (auto& p : tr.kitOf(g)) for (auto& o : p.ops) if (o.type == OP_TABLE || (o.type == OP_VOICE && o.glottis == 1)) { o.tab = find(o.table); live(o); lower(o, p, tr); }
             for (auto& o : tr.sound(g).ops) if (o.type == OP_VECTOR) o.tab = find(o.table); // (section 57: VECTOR's sources are a set's frames)
             for (auto& p : tr.kitOf(g)) for (auto& o : p.ops) if (o.type == OP_VECTOR) o.tab = find(o.table);
+            chipRam(tr.sound(g)); for (auto& p : tr.kitOf(g)) chipRam(p); // (after the sets by name: a chip's own RAM)
             for (const auto& L : tr.layersOf(g)) if (L.type == OP_TABLE || (L.type == OP_VOICE && tr.sound(g).ops[size_t(L.op)].glottis == 1)) { Op& o = tr.sound(g).ops[size_t(L.op)]; o.tab = find(o.table); live(o); } // (OFF in the track's patch)
         }
     // CUBE (section 47): a VOICE whose singers sing it reads the SUNG VOWEL CUBE (on the VOICES card), by its name only

@@ -11,6 +11,7 @@
 #include "Json.h"
 #include "Words.h" // (the words side: PhonemeStream.h, the stream to VOICE)
 #include "Tables.h"
+#include <deque>
 #include <algorithm>
 #include <array>
 #include <map>
@@ -826,6 +827,7 @@ struct Song {
     std::vector<std::pair<int, double>> tempo; // the tempo map: from bar, bpm (SONG mode, when not synced to the host)
     double bpmAt(int bar) const { double b = bpm; for (const auto& t : tempo) { if (t.first <= bar) b = t.second; else break; } return b; }
     std::vector<WaveSet> tables; // song.tables: drawn wavetable sets
+    std::deque<WaveSet> chipSets; // (docs/CUBE.md) each chip's wave RAM as a set, for an operator on CHIP RAM (made by resolveTables)
     MixSettings mix;             // ---- MXA-88
     int expanded = 0;            // song.machine.expanded: the EXPANDED card (section 22): the larger pool, RAM and a disk
     MachineSettings machine;     // the converter (section 20)

@@ -176,7 +176,7 @@ C.defs('sound', [
         M.cubeOps({ ops: [o] }); return [O.set(PP(c).concat('ops', a.k), o)]; }
       return op.type === a.type ? [] : [O.set(PP(c).concat('ops', a.k), withKind(op, a.type))]; } },
   // the oscillator's shape: a set, and (x: a frame of it) where on its X. From any kind: the operator becomes the oscillator
-  { id: 'op.shape', args: { k: 'int', table: 'str', x: 'int?' }, label: 'THE SHAPE', short: 'SHAPE', icon: 'T_OSC', when: (c, a) => !!opOf(c, a.k) && D.tableSets(M.song).some(t => t.name === a.table),
+  { id: 'op.shape', args: { k: 'int', table: 'str', x: 'int?' }, label: 'THE SHAPE', short: 'SHAPE', icon: 'T_OSC', when: (c, a) => !!opOf(c, a.k) && (a.table === 'CHIP RAM' || D.tableSets(M.song).some(t => t.name === a.table)),
     tip: (c, a) => M.GEN[a.table] && a.x != null ? (M.GEN[a.table][a.x] || a.table) + ': worked out exactly at any pitch. Move SHAPE to turn it into the next' : 'The wave set ' + a.table + ': SHAPE moves through its frames',
     gen: (c, r) => { const g = Object.keys(M.GEN), t = g[rnd(r, g.length)]; return { k: rnd(r, 4), table: t, x: rnd(r, M.GEN[t].length) }; },
     run: (c, a) => { U.op = a.k; const op = opOf(c, a.k), o = op.type === 'TABLE' ? O.clone(op) : withKind(op, 'TABLE'), set = D.tableSets(M.song).find(t => t.name === a.table), n = M.GEN[a.table] ? M.GEN[a.table].length : set ? set.frames.length : 1;
@@ -332,6 +332,8 @@ A.shapeItems = (/** @type {number} */ k, /** @type {Operator} */ op) => {
   Object.keys(M.GEN).forEach(name => { items.push({ sep: true, label: name === 'PD' ? 'PHASE DISTORTION' : name === 'NOISE' ? 'NOISE AND A WAVE' : name });
     M.GEN[name].forEach((/** @type {string} */ w, /** @type {number} */ x) => items.push({ cmd: 'op.shape', args: { k, table: name, x }, label: w, icon: null, on: cur === name && at === x, art: (/** @type {number} */ q) => M.genWave(name, x, name === 'PD' ? 90 : name === 'NOISE' ? 85 : 64, q, op.table === 'NOISE' ? op.posZ || 0 : 0) })); });
   const sets = D.romTables().filter((/** @type {any} */ t) => !M.GEN[t.name] && t.cat !== 'LFO').map((/** @type {any} */ t) => ({ name: t.name, cat: t.cat || 'ROM', frames: t.frames })).concat((M.song.tables || []).map((/** @type {any} */ t) => ({ name: t.name, cat: 'YOURS', frames: (t.frames || []).map(D.b64ToFrame) })));
+  { const ch = /** @type {any} */ (A.patch()).chip; // (docs/CUBE.md) a sound with a chip: its wave RAM, a frame a wave
+    if (ch && ch.on) { const w0 = (ch.wram || [])[0] || []; items.push({ sep: true, label: 'CHIP' }, { cmd: 'op.shape', args: { k, table: 'CHIP RAM' }, label: 'CHIP RAM', icon: null, on: cur === 'CHIP RAM', tip: 'The chip\'s own drawn waves as frames: SHAPE moves through them', art: (/** @type {number} */ q) => ((w0[Math.min(31, Math.floor(q * 32))] == null ? 8 : w0[Math.min(31, Math.floor(q * 32))]) - 7.5) / 7.5 }); } }
   let cat = '';
   sets.forEach((/** @type {any} */ t) => { if (t.cat !== cat) { cat = t.cat; items.push({ sep: true, label: cat }); }
     const fr = t.frames[0]; items.push({ cmd: 'op.shape', args: { k, table: t.name }, label: t.name, icon: null, on: cur === t.name, art: fr ? (/** @type {number} */ q) => fr[Math.min(255, Math.floor(q * 256))] : undefined }); });

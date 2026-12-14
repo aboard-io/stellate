@@ -29,7 +29,7 @@ function macros(r, p) {
     for (let i = 0; i < STARTS.length; i += 2) rows.push({ row: STARTS.slice(i, i + 2).map((/** @type {any} */ q) => B('chip.start', { name: q.name }, q.name, 'star')) });
     return LO.form('lo.chip.none', b, rows);
   }
-  const k = clamp(U.chip.mac | 0, 0, 4), m = macOf(c, k), tick = liveTick(c);
+  const k = clamp(U.chip.mac | 0, 0, MNAME.length - 1), m = macOf(c, k), tick = liveTick(c);
   rows.push({ row: MNAME.map((/** @type {string} */ n, /** @type {number} */ q) => B('chip.mac', { mac: q }, n, null, { on: k === q, col: 'select' })).concat([B('sound.audition', {}, '', 'speaker', { w: 30, hold: (/** @type {boolean} */ on) => C.exec('sound.audition', { on }), on: !!U.drv.held, col: 'amber', ink: 'ink' })]) });
   rows.push({ h: 96, draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => V.chip.bars(ch, k, x, y, w, h, { id: 'lo.chip.bars', tick, small: w < 200 }) });
   rows.push({ row: [B('chip.tick', { mac: k, d: 1 }, 'TICK', 'plus'), B('chip.tick', { mac: k, d: -1 }, '', 'del', { w: 30 }), B('chip.clear', { mac: k }, '', 'init', { w: 30 })] });

@@ -87,9 +87,9 @@ function draw(r) {
 // the five macros: a tab each, the one in focus as bars, its length, loop, release and mode under them
 /** @param {CommandCtx} c0 @param {any} ch @param {number} x @param {number} y @param {number} w @param {number} h */
 function macros(c0, ch, x, y, w, h) {
-  const k = clamp(U.chip.mac | 0, 0, 4), m = macOf(c0, k), tick = liveTick(c0);
+  const k = clamp(U.chip.mac | 0, 0, MACS.length - 1), m = macOf(c0, k), tick = liveTick(c0);
   const p = K.panel(x, y, w, h, 'MACROS · A TICK IS ' + tickMs(ch) + ' MS', { own: G.TRACK[U.track % 8], icon: 'stairs' });
-  const tb = K.cols(p.x, p.w, ['1fr', '1fr', '1fr', '1fr', '1fr'], 3);
+  const tb = K.cols(p.x, p.w, MACS.map(() => '1fr'), 3);
   MACS.forEach((/** @type {string} */ _, /** @type {number} */ q) => K.button('chip.m' + q, tb[q][0], p.y, tb[q][1], 18, { cmd: 'chip.mac', args: { mac: q }, label: MNAME[q] + ' ' + macOf(c0, q).v.length, font: 'small' }));
   if (!m.v.length) { K.button('chip.more', p.x, p.y + 24, 200, 24, { cmd: 'chip.tick', args: { mac: k, d: 1 }, label: 'ADD A TICK', primary: true, tip: P.MTIP[k] }); return; } // (nothing to draw yet: the button that adds the first)
   const bh = p.h - 22 - 46;
@@ -129,6 +129,8 @@ function voices(c0, pt, ch, x, y, w, h) {
   const g = K.cols(p.x, p.w, ['1fr', '1fr'], 6);
   K.pick('chip.blep', g[0][0], yy, g[0][1], 18, /** @type {PickOpts} */ (Object.assign(C.bind('chip.value', { key: 'blep' }), { label: 'BLEP', lw: 34, opts: BLEPS })));
   K.button('chip.bus', g[1][0], yy, g[1][1], 18, { cmd: 'chip.bus' });
+  yy += 22;
+  K.pick('chip.step', p.x, yy, p.w, 18, /** @type {PickOpts} */ (Object.assign(C.bind('chip.value', { key: 'step' }), { label: 'CUBE', lw: 52, opts: ['MIXED', 'STEPPED'] }))); // (docs/CUBE.md: a cube read on a frame)
 }
 const fmtC = (/** @type {number} */ q) => (q > 0 ? '+' : '') + q + 'C';
 // wave RAM: the waves (a tab each, + for another), the one picked drawn as 32 bars
