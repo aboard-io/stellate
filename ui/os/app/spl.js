@@ -14,6 +14,11 @@ const P = window.S88Spl;
 /** @param {string} id @param {Record<string, any>} a */
 const named = (id, a) => {
   if (typeof a.value !== 'string') return a;
+  const times=A.durationWords.get(id);
+  if (times) {
+    const key=a.value.trim().toLowerCase();
+    return Object.hasOwn(times,key)?{...a,value:times[key]}:a;
+  }
   const c = /** @type {any} */ (C.get(id)); if (!c || (c.value && (c.value.unshow || !c.value.choices))) return a;
   let opts = null; try { opts = c.value && c.value.choices ? c.value.choices(C.ctx(), a) : c.opts ? c.opts(C.ctx(), a) : null; } catch (e) { opts = null; }
   if (!Array.isArray(opts)) return a;
@@ -44,9 +49,13 @@ const host = {
       return hint ? 'Try ' + hint + '= instead of ' + key + '= on ' + id : id + ' takes no ' + key;
     }
   },
-  check: (id, args) => C.checkArgs(id, named(id, args)),
+  check: (id, args) => {
+    const values=named(id,args);
+    if (typeof values.value==='string' && A.durationWords.has(id)) return [A.durationError(id)];
+    return C.checkArgs(id,values);
+  },
   exec: (id, args) => C.exec(id, named(id, args), { confirmed: true }),
-  whyNot: (id, args) => C.whyNot(id, args),
+  whyNot: (id, args) => C.whyNot(id, named(id,args)),
   // where the machine is: what a script may ask of the screen (the chosen track, its pattern, the page, the operator)
   here: () => { return { values:{},
     get tapeTimes() {return {...A.tapeTimes};},
@@ -634,7 +643,7 @@ A.readStudio = async (src,iconSizes) => {
 // a run: what it ran, as one undo step labelled RUN
 /** @param {string} src */
 A.splRun = async src => {
-  const parsedTools=src.includes('studios') || src.includes('design.pixel') || src.includes('section.transition') ? P.parse(src) : null;
+  const parsedTools=[...A.durationWords.keys()].some(id=>src.includes(id)) || src.includes('studios') || src.includes('design.pixel') || src.includes('section.transition') ? P.parse(src) : null;
   const issue=parsedTools && (P.transitionIssue(parsedTools,M.TX_OPS,M.TRANSITIONS) ||
     A.studioToolIssue(parsedTools) ||
     (src.includes('design.pixel') && window.S88Pix.inspectPictures(parsedTools)));

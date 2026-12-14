@@ -630,6 +630,8 @@ interface S88AppApi {
   /** a loop's length in bars or beats ('' when empty) */
   loopLen(l: LoopState): string;
   durationName(n:number):string;
+  durationError(id:string):string;
+  durationWords:Map<string,Record<string,number>>;
   durationSteps:number[];
 }
 interface S88AppApi {

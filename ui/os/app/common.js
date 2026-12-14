@@ -22,10 +22,22 @@ A.durationName=n=>{
   if (n%8===0 && n>16) return n/16+' bars';
   return n===4?'1 beat':n/4+' beats';
 };
-A.tapeTimes={
-  ...Object.fromEntries(Array.from({length:16},(_,i)=>[A.durationName(i+1).toLowerCase(),i+1])),
+// SPL and the Record picker share the same sixteenth-note clock. Accept
+// equivalent units too, so "4 beats" still works when the picker says "1 bar".
+const times=/** @type {Record<string,number>} */ ({
   '1/4':4,'dotted 1/4':6,'1/2':8,'dotted 1/2':12
-};
+});
+for (let n=1;n<=64;n++) {
+  times[A.durationName(n).toLowerCase()]=n;
+  times[n/4+(n===4?' beat':' beats')]=n;
+  times[n+(n===1?' step':' steps')]=n;
+}
+A.tapeTimes=Object.fromEntries(Object.entries(times).filter(([,n])=>n<=16));
+A.durationWords=new Map([
+  ['loop.length',{...times,free:0}],
+  ['loss.length',times],
+  ['insert.duration',{...A.tapeTimes,'free ms':0}]
+]);
 A.pages = [];
  // {key, name, icon, tip, draw(r)}
 A.add = p => { A.pages.push(p); return p; };

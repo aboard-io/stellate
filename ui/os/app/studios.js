@@ -231,15 +231,21 @@ A.studioControlsOf=tool=>{
 };
 // A study can clear the song before it gets to its first tool. Check literal
 // calls first. Leave computed names and settings to the SPL interpreter.
+A.durationError=id=>id==='insert.duration'?'Tape Loop takes up to one bar. Try "1 beat", "1 bar" or "Free ms".':
+  'Choose 1 to 64 steps. Try "1/8", "3 beats" or "2 bars".'+(id==='loop.length'?' Use "Free" to stop by hand.':'');
 A.studioToolIssue=parsed=>{
-  if (!parsed.ok || !parsed.uses?.includes('studios') || parsed.defs?.tool) return null;
+  if (!parsed.ok) return null;
+  const checkTools=parsed.uses?.includes('studios') && !parsed.defs?.tool;
   const tools=STUDIOS.flatMap(c=>c.tools);
   const pending=[...(parsed.prog || []),...Object.values(parsed.defs || {})].reverse();
   while (pending.length) {
     const s=pending.pop();
     for (const block of [s.no,s.yes,s.body]) if (Array.isArray(block))
       for (let i=block.length-1;i>=0;i--) pending.push(block[i]);
-    if (s.e?.k!=='call' || s.e.f!=='tool') continue;
+    const times=A.durationWords.get(s.id), value=s.args?.value;
+    if (times && value?.k==='lit' && typeof value.v==='string' && !Object.hasOwn(times,value.v.trim().toLowerCase()))
+      return {line:value.line || s.line,error:A.durationError(s.id)};
+    if (!checkTools || s.e?.k!=='call' || s.e.f!=='tool') continue;
     const [,name,settings]=s.e.args;
     if (name?.k!=='lit' || typeof name.v!=='string') continue;
     const tool=tools.find(t=>t.name===name.v.toUpperCase()), line=name.line || s.line;

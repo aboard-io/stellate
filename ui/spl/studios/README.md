@@ -112,8 +112,28 @@ In **Mix → Inserts**, open **Loop** to change the length. **Free ms**
 brings back the length slider. These choices apply to the factory Tape
 Loop design. Editing its wiring leaves timing in your hands.
 
-To change an existing Tape Loop, use `insert.duration t=0 slot=0 value=8`.
-The value counts sixteenths from 1 to 16. Zero returns to milliseconds.
+To change an existing Tape Loop, use `insert.duration t=0 slot=0 value="2 beats"`.
+The tape holds up to one bar. Choose `"Free ms"` to return to milliseconds.
+A number from 1 to 16 counts sixteenths. Zero returns to milliseconds.
+
+### Set capture lengths in Loss
+
+Set two loop lengths before recording. In Script, run the following on empty loops.
+
+```spl
+loss.length k=0 tracks=1 value="3 beats"
+loss.length k=1 tracks=1 value="1 bar"
+```
+
+Open Loss. Loop 1 now takes three beats and loop 2 takes four. Choose
+a track send for each. If you start both on the same beat, count how many
+beats pass before the two beginnings meet again. Undo reverses both length
+settings together if you use it immediately after Run.
+
+Type `"2 ba` and press Tab to finish `"2 bars"`. For an uneven loop try
+`"7 steps"`. One step is a sixteenth. Loss accepts 1 to 64 steps. The
+start grid stays where you set it. For an external input use
+`loop.length k=2 value="dotted 1/8"` or choose `"Free"` to stop by hand.
 
 To find a setting without adding an effect, ask the control directly.
 

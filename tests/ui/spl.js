@@ -421,6 +421,34 @@ module.exports = (H, assert) => {
       Doc.undo();assert.notStrictEqual(M.song.swing,65);
     } finally {host.lib=lib;Doc.load(song);Object.assign(U.spl,saved);H.frames(1);}
   };
+  T['spl-editor: capture lengths use the Record labels and catch mistakes before edits'] = async () => {
+    const U=editor(), saved={...U.spl}, song=V.clone(M.song);
+    const lead='loss.length k=0 tracks=1 value="';
+    const tab=s=>A.splComplete(s,s.length);
+    try {
+      await C.exec('song.init',{},{confirmed:true});
+      const before=JSON.stringify(M.song);
+      assert.equal(tab(lead+'2 ba').insert,'rs');
+      assert.equal(tab(lead+'5 bars').insert,'');
+      assert.equal(tab('insert.duration t=0 slot=0 value="1 ba').insert,'r');
+      for (let n=1;n<=64;n++) assert.equal(A.durationWords.get('loss.length')[A.durationName(n).toLowerCase()],n);
+      assert.equal(tab(lead+'dotted 1/8').insert,'');
+      assert.equal(tab('# '+lead+'2 ba').insert,'');
+      assert.match(A.splCallHint(lead+'2 bars"',lead.length+7),/Loss +2 bars +32 steps/);
+      for (const invalid of [lead+'5 bars"',lead+'Free"','insert.duration t=0 slot=0 value="2 bars"']) {
+        const src='song.bpm value=72\nif 1\n  '+invalid+'\nend';
+        assert.equal(A.splInspect(src).line,3);
+        const r=await A.splRun(src);
+        assert(!r.ok && r.line===3 && !r.cmds,r.error);
+        assert.equal(JSON.stringify(M.song),before);
+      }
+      const r=await A.splRun('let length="Dotted 1/8"\n'+lead+'2 bars"\nloop.length k=1 value=length');
+      assert(r.ok,r.error);
+      assert.equal(M.song.loss[0].length,32);
+      assert.equal(M.song.loss[1].inputSteps,3);
+      Doc.undo(); assert.equal(JSON.stringify(M.song),before);
+    } finally {Doc.load(song);Object.assign(U.spl,saved);}
+  };
   T['spl-editor: studio measurements match every displayed setting and reject invalid units before edits'] = async () => {
     const U=editor(), saved={...U.spl}, song=V.clone(M.song), track=U.track, design={...U.design};
     const top='use "studios"\n', lead=top+'tool(1, "TAPE LOOP", ';

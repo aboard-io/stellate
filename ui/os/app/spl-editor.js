@@ -406,8 +406,29 @@ A.splIconHint=(src,caret)=>{
   return {word,hits,match,hint,icon};
 };
 
+/** @param {string} src @param {number} caret */
+function durationArgument(src,caret,complete=false) {
+  const line=src.lastIndexOf('\n',caret-1)+1, before=src.slice(line,caret);
+  const m=/^\s*([\w.]+)\s+.*?\bvalue\s*=\s*"([^"\\]*)("?)$/.exec(before);
+  if (!m || (complete && (m[3] || src[caret] && !/["\n]/.test(src[caret])))) return null;
+  const times=A.durationWords.get(m[1]);
+  if (!times || P.paint(before)[before.indexOf('value')]===4) return null;
+  const word=m[2], key=word.toLowerCase(), n=Object.hasOwn(times,key)?times[key]:undefined;
+  const hits=Object.keys(times).filter(s=>s.startsWith(key) && (key || A.durationSteps.includes(times[s]) && A.durationName(times[s]).toLowerCase()===s));
+  // Never correct a number. A typo in the unit can be completed safely.
+  const amount=key.match(/^[0-9./]+ /)?.[0];
+  const match=hits.length ? A.splCommonPrefix(hits) :
+    amount ? P.nearby(key,Object.keys(times).filter(label=>label.startsWith(amount))) : '';
+  const name=m[1]==='insert.duration'?'Tape Loop':m[1]==='loop.length'?'External input':'Loss';
+  const hint=n===undefined ? hits.length?'Tab   '+hits.slice(0,5).join('   '):A.durationError(m[1]) :
+    name+'   '+(n?A.durationName(n)+'   '+n+(n===1?' step':' steps'):key);
+  return {word,hits,match,hint};
+}
+
 /** @param {string} src @param {number} caret @param {SplEditorMode} mode */
 function callHint(src,caret,mode) {
+  const duration=mode==='script' && durationArgument(src,caret);
+  if (duration) return duration.hint;
   const icon=mode==='script' && A.splIconHint(src,caret);
   if (icon) return icon.hint;
   const op=mode==='script' && transitionArgument(src,caret);
@@ -549,7 +570,7 @@ A.splComplete = (src, caret, mode = 'script') => {
   const word = /[a-z_]\w*(?:\.\w*)*$/i.exec(before)?.[0];
   const none = { insert: '', list: [] };
   if (mode==='script') {
-    const option=A.splIconHint(src,caret) || transitionArgument(src,caret) || studioKey(src,caret) || toolArgument(src,caret,true) || ((!src[caret] || /["\n]/.test(src[caret])) &&
+    const option=durationArgument(src,caret,true) || A.splIconHint(src,caret) || transitionArgument(src,caret) || studioKey(src,caret) || toolArgument(src,caret,true) || ((!src[caret] || /["\n]/.test(src[caret])) &&
       (studioPreset(src,caret) || panelArgument(src.slice(0,caret))));
     if (option) {
       const {match,hits,word}=option;
@@ -627,7 +648,7 @@ A.splChange = (src, a, b, key, shift, mode) => {
     const text = src.slice(line, to).split('\n').map(s => shift ? s.replace(/^ {1,2}/, '') : '  ' + s).join('\n');
     return { from: line, to, text, select: true };
   }
-  if (a === b && (/\S/.test(src[a - 1] || '') || (mode==='script' && (A.splIconHint(src,a) || studioPreset(src,a) || toolArgument(src,a,true)?.word)))) {
+  if (a === b && (/\S/.test(src[a - 1] || '') || (mode==='script' && (durationArgument(src,a,true) || A.splIconHint(src,a) || studioPreset(src,a) || toolArgument(src,a,true)?.word)))) {
     const { insert, list, replace=0 } = A.splComplete(src, a, mode);
     return { from: a-replace, to: a, text: insert, list };
   }

@@ -17,9 +17,11 @@ for (const mod of ['micro','micro-pix','micro-note','spl','spl-mangle','spl-effe
 }
 
 // Read the same DSP patches as the player. No command host is needed.
-Object.assign(ctx.window,{S88App:{},S88State:{U:{}},S88C:{defs(){}}});
-const studioFile=join(ui,'os/app/studios.js');
-runInContext(read(studioFile),ctx,{filename:studioFile});
+Object.assign(ctx.window,{S88App:{},S88Doc:{},S88State:{U:{}},S88C:{defs(){}}});
+for (const file of ['common','studios']) {
+  const filename=join(ui,'os/app',file+'.js');
+  runInContext(read(filename),ctx,{filename});
+}
 const app=ctx.window.S88App;
 
 // Read literal data only. Never execute code from a contributed library.
