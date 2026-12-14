@@ -51,20 +51,26 @@ function room(r) {
   const icon = (A.roomTiles().find(t => t.id === U.room.id) || { icon: 'studioEast' }).icon;
   const c = V.header(r, spec.title, icon, 'ink');
   const hy = r.y + 4;
+  const st0 = /** @type {any} */ (A.roomStep()), writing = spec.surface === 'band' && !!st0 && !!st0.section && st0.part != null;
+  if (writing && lessonOn && !U.room.finished) { // (writing a part: that alone, big, and the rest of the window dimmed)
+    K.button('room.leave', r.x + r.w - 196, hy, 90, 18, { cmd: 'room.leave', label: 'LEAVE', font: 'small' });
+    K.button('room.lesson', r.x + r.w - 100, hy, 94, 18, { cmd: 'room.lesson', label: 'ALL TOOLS', font: 'small', tip: 'Every tool of NOTES, and the lesson put away' });
+    V.spot = r;
+    return write(spec, st0, c.x, c.y, c.w, c.h);
+  }
   K.button('room.leave', r.x + r.w - 380, hy, 90, 18, { cmd: 'room.leave', label: 'LEAVE', font: 'small' });
   K.button('room.copyBtn', r.x + r.w - (spec.surface === 'rack' ? 604 : 500), hy, 116, 18, { cmd: 'room.copy', label: 'MAKE YOUR OWN', font: 'small' });
   if (spec.surface === 'rack') K.button('room.freshBtn', r.x + r.w - 484, hy, 100, 18, { cmd: 'room.fresh', label: 'START FRESH', font: 'small' });
   K.button('room.lesson', r.x + r.w - 286, hy, 90, 18, { cmd: 'room.lesson', label: 'LESSON', font: 'small', col: 'select' });
   K.button('room.edit', r.x + r.w - 192, hy, 186, 18, { cmd: 'room.edit', label: 'OPEN IN EDITOR', font: 'small', primary: true });
-  const st0 = /** @type {any} */ (A.roomStep()), writing = spec.surface === 'band' && !!st0 && !!st0.section && st0.part != null;
-  const strip = lessonOn ? 118 : 0, side = writing ? 214 : spec.surface === 'rack' || spec.surface === 'band' ? 170 : 0;
+  const strip = lessonOn ? 118 : 0, side = writing ? 0 : spec.surface === 'rack' || spec.surface === 'band' ? 170 : 0;
   const sx = c.x + 4, sy = c.y, sw = c.w - 8 - side - (side ? 6 : 0), sh = c.h - strip - (strip ? 6 : 0) - 4;
   if (spec.surface === 'rack') {
     const g = A.roomRack(), seqH = spec.steps ? 112 : 0, rh = sh - seqH - (seqH ? 6 : 0);
     if (g) V.rackView(g, sx, sy, sw, rh, { big: true, tool: 'VOICE', focus: U.room.phase === 'show' ? U.room.focus : [] });
     if (seqH) sequencer(sx, sy + rh + 6, sw, seqH);
     knobs(spec, sx + sw + 6, sy, side, sh);
-  } else if (writing) { roll(sx, sy, sw, sh); guide(st0, sx + sw + 6, sy, side, sh); } // (writing a part: NOTES, the whole surface; the guide beside it)
+  } else if (writing) roll(sx, sy, sw, sh); // (the lesson put away: NOTES, with all its tools)
   else if (spec.surface === 'band') { band(sx, sy, sw, sh); kin(sx + sw + 6, sy, side, sh); }
   else roll(sx, sy, sw, sh);
   if (lessonOn) lesson(spec, c.x + 4, c.y + c.h - strip - 2, c.w - 8, strip);
@@ -184,28 +190,64 @@ function band(x, y, w, h) {
   }
 }
 
-/** beside NOTES while you write a part: which part of which section, how yours fits (each rule, met or not), the
- * genre's own part for reference, and HEAR THE BAND, PLAY and ANOTHER
- * @param {any} st @param {number} x @param {number} y @param {number} w @param {number} h */
-function guide(st, x, y, w, h) {
-  G.fill(x, y, w, h, 'ink');
-  const g = A.roomGenre(); if (!g) return;
-  const part = st.part | 0, fit = A.roomFit() || { ok: false, says: [] };
-  K.label('room.write.what', x + 8, y + 12, w - 16, 'THE ' + st.section, 'white', 'title');
-  K.label('room.write.part', x + 8, y + 30, w - 16, (A.band.ROLES[part] || '') + (part && (g.who || [])[part - 1] && g.who[part - 1] !== A.band.ROLES[part] ? ' · ' + g.who[part - 1] : ''), 'amber', 'small');
-  K.button('room.write.example', x + 6, y + 42, w - 12, 22, { cmd: 'room.example', label: 'HEAR THE BAND', font: 'small' });
-  K.button('room.write.play', x + 6, y + 68, Math.floor((w - 16) / 2), 22, { cmd: 'room.play', label: A.playing() ? 'STOP' : 'PLAY', icon: A.playing() ? 'stop' : 'play', primary: !A.playing(), font: 'small' });
-  K.button('room.write.another', x + 10 + Math.floor((w - 16) / 2), y + 68, Math.floor((w - 16) / 2), 22, { cmd: 'room.another', label: 'ANOTHER', icon: 'dice', font: 'small' });
-  let yy = y + 104;
-  K.label('room.write.verdict', x + 8, yy, w - 16, fit.ok ? 'IT FITS ' + g.name : 'WHAT ' + g.name + ' ASKS', fit.ok ? 'plus' : 'amber', 'small');
-  yy += 8;
-  fit.says.forEach((t, i) => { for (const l of G.wrap(t, w - 16, 'small').slice(0, 2)) { yy += 12; K.label('room.write.rule' + i + '.' + yy, x + 8, yy, w - 16, l, t.startsWith('✓') ? 'plus' : 'g10', 'small'); } });
-  if (fit.ok) { yy += 16; K.label('room.write.next', x + 8, yy, w - 16, 'NEXT IS OPEN BELOW', 'plus', 'small'); }
-  // the genre's own part, as its rules write it
-  yy += 22;
-  K.label('room.write.ref', x + 8, yy, w - 16, 'HOW ' + g.name + ' DOES IT', 'g10', 'small');
-  const lanes = part === 0 ? Object.keys(g.drums || {}).length : 1, unit = 12;
-  if (yy + 8 + Math.max(1, lanes) * unit < y + h) partRows(g, part, x + (part === 0 ? 58 : 8), yy + 8, w - (part === 0 ? 64 : 14), unit, true, -1);
+/** writing a part: one sentence, one big grid, the buttons for now. The grid is the part's bar: the drummer's lanes
+ * the genre uses (a faint mark where the genre puts its hits), or the notes of its scale where the part lives, the
+ * key's note marked. A tap puts a note in or takes it out. Below, the one thing still missing, or that it fits
+ * @param {any} spec @param {any} st @param {number} x @param {number} y @param {number} w @param {number} h */
+function write(spec, st, x, y, w, h) {
+  G.fill(x, y - 6, w, h + 6, 'ink');
+  const g = A.roomGenre(), pad = A.roomPad(); if (!g || !pad) return;
+  const part = st.part | 0, phase = U.room.phase, k = U.room.step, steps = /** @type {any[]} */ (spec.lesson), fit = A.roomFit() || { ok: false, says: [] };
+  const col = /** @type {Colour} */ (['paper', 'mO', 'mB', 'mG'][part]);
+  // where you are: the section and the part, and how far through the song
+  K.label('room.write.what', x + 20, y + 18, w - 300, 'THE ' + st.section + ' · ' + A.band.ROLES[part], 'white', 'title');
+  const writes = steps.filter(s => s.section), at = writes.indexOf(steps[k]);
+  K.label('room.write.count', x + w - 260, y + 18, 150, 'PART ' + (at + 1) + ' OF ' + writes.length, 'g10', 'small');
+  G.fill(x + w - 260, y + 30, 150, 4, 'g3'); G.fill(x + w - 260, y + 30, Math.round(150 * (at + (U.room.done[k] ? 1 : 0)) / Math.max(1, writes.length)), 4, 'plus');
+  if (k > 0) K.button('room.backBtn', x + w - 100, y + 8, 84, 22, { cmd: 'room.back', label: 'BACK', font: 'small' });
+  // the one sentence for now
+  const say = phase === 'recap' ? steps[k].recap : phase === 'show' ? (U.room.said || 'Listen: this is how the band plays it.') : st.ask;
+  const font = G.wrap(say, w - 40, 'big').length <= 3 ? 'big' : 'ui', lines = G.wrap(say, w - 40, font).slice(0, 5), lh = font === 'big' ? 26 : 15;
+  lines.forEach((l, i) => G.text(x + 20, y + 54 + i * lh, l, phase === 'show' ? 'g10' : 'white', font));
+  // the grid, below the words
+  const gx = x + 20 + 120, gy = y + 54 + lines.length * lh + 14, gw = w - 40 - 120, foot = 76, rows = pad.rows.length;
+  const rh = Math.max(18, Math.min(60, Math.floor((h - (gy - y) - foot - 10) / Math.max(1, rows)))), cw = Math.floor(gw / pad.steps);
+  const live = phase === 'goal' || phase === 'do' || phase === 'recap', ps = A.playStep(part), play = ps == null ? -1 : Math.floor(ps) % pad.steps;
+  pad.rows.forEach((row, i) => {
+    const ry = gy + i * rh;
+    G.text(gx - 12 - G.tw(row.label, 'title'), ry + rh / 2, row.label, row.root ? 'amber' : 'g11', 'title');
+    for (let s = 0; s < pad.steps; ++s) {
+      const cx = gx + s * cw;
+      G.fill(cx + 2, ry + 2, cw - 4, rh - 4, s === play ? 'g5' : s % pad.beat === 0 ? 'g3' : 'g2');
+      const r0 = row.ref[s % row.ref.length];
+      if (r0 && r0 !== '.' && r0 !== '-') G.fill(cx + cw / 2 - 3, ry + rh / 2 - 3, 6, 6, 'g6'); // (where the genre puts a hit)
+      if (live) K.region(cx, ry, cw, rh, { id: 'room.pad.' + i + '.' + s, cursor: 'hand', tip: row.label + ', step ' + (s + 1),
+        click: () => { if (U.room.phase === 'goal') C.exec('room.try'); A.roomTap(row.n, s); } });
+    }
+    for (const q of pad.notes) if (q.n === row.n && q.s < pad.steps) {
+      const len = pad.drum ? 1 : Math.max(1, Math.min(q.l || 1, pad.steps - q.s));
+      G.fill(gx + q.s * cw + 4, ry + 4, len * cw - 8, rh - 8, col);
+    }
+  });
+  // the beats, numbered under the grid
+  for (let s = 0; s < pad.steps; s += pad.beat) G.text(gx + s * cw + 6, gy + rows * rh + 10, String(s / pad.beat + 1), 'g8', 'ui');
+  // below: the one thing missing, or that it fits; and the buttons for now
+  const by = y + h - foot + 14, missing = fit.says.find(t => t.startsWith('·'));
+  const hint = phase === 'goal' ? 'Hear it once, or start: tap the grid.' : phase === 'show' ? '' : fit.ok ? '✓ IT FITS ' + g.name : missing ? missing.slice(2) : '';
+  if (hint) G.wrap(hint, w - 520, 'big').slice(0, 2).forEach((l, i) => G.text(x + 20, by + 12 + i * 26, l, fit.ok && phase !== 'goal' ? 'plus' : 'amber', 'big'));
+  const bw = 150, bh = 44, bx = x + w - 20 - bw;
+  if (phase === 'goal') {
+    K.button('room.showBtn', bx, by, bw, bh, { cmd: 'room.show', label: 'SHOW ME', primary: true, font: 'ui' });
+    K.button('room.tryBtn', bx - bw - 10, by, bw, bh, { cmd: 'room.try', label: 'MY TURN', font: 'ui' });
+  } else if (phase === 'do') {
+    K.button('room.write.play', bx, by, bw, bh, { cmd: 'room.play', label: A.playing() ? 'STOP' : 'PLAY', icon: A.playing() ? 'stop' : 'play', primary: !A.playing(), font: 'ui' });
+    K.button('room.write.example', bx - bw - 10, by, bw, bh, { cmd: 'room.example', label: 'HEAR THE BAND', font: 'ui' });
+    K.button('room.showAgain', bx - 2 * (bw + 10), by, bw, bh, { cmd: 'room.show', label: 'SHOW ME', font: 'ui' });
+  } else if (phase === 'recap') {
+    K.button('room.nextBtn', bx, by, bw, bh, { cmd: 'room.next', primary: true, label: k >= steps.length - 1 ? 'FINISH' : 'NEXT', font: 'ui' });
+    K.button('room.write.play', bx - bw - 10, by, bw, bh, { cmd: 'room.play', label: A.playing() ? 'STOP' : 'PLAY', icon: A.playing() ? 'stop' : 'play', font: 'ui' });
+    K.button('room.redo', bx - 2 * (bw + 10), by, bw, bh, { cmd: 'room.step', args: { k }, label: 'AGAIN', font: 'ui' });
+  }
 }
 
 /** beside the band: the genre's kin and parents, a button each, to learn one of them next; and any genre at all

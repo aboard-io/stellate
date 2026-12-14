@@ -184,9 +184,14 @@ module.exports = (H, assert) => {
       const k = A.room().lesson.findIndex((/** @type {any} */ st) => st.part === 1);
       assert(k > 0, 'a bass to write');
       await C.exec('room.step', { k }); const st = A.roomStep(); H.frames(1);
-      assert.strictEqual(U.track, 1, 'the bass on NOTES'); assert(H.hit('room.write.example') && H.hit('room.write.play'), 'the guide beside NOTES');
+      assert.strictEqual(U.track, 1, 'the bass up'); assert(H.hit('room.showBtn') && H.hit('room.pad.0.0') && !H.hit('room.dot0'), 'one sentence, the big grid, SHOW ME: nothing else');
+      assert(V.spot, 'the rest of the window dimmed');
       assert(!A.roomFit().ok, 'empty: not yet');
-      C.exec('room.try');
+      C.exec('room.try'); H.frames(1);
+      assert(H.hit('room.write.example') && H.hit('room.write.play'), 'your turn: PLAY and HEAR THE BAND');
+      const pad = A.roomPad(); assert(pad && !pad.drum && pad.rows.length === 8, 'the scale\'s notes, low');
+      A.roomTap(pad.rows[7].n, 2); assert.strictEqual(M.song.tracks[1].patterns[M.song.tracks[1].cur].notes.length, 1, 'a tap: a note'); A.roomTap(pad.rows[7].n, 2);
+      assert.strictEqual(M.song.tracks[1].patterns[M.song.tracks[1].cur].notes.length, 0, 'again: gone');
       const g = A.roomGenre(), tr = M.song.tracks[1], p = tr.patterns[tr.cur], song = V.clone(M.song);
       song.tracks[1].patterns[tr.cur].notes = [2, 6, 10, 14].map(s => ({ s, n: 36 + (M.song.key | 0) % 12, l: 2, v: 96, p: 100, c: 0, r: 1, o: 0 })); // (the root, low, four times)
       A.setSong(JSON.stringify(song)); U.room.touches++; A.roomTick();

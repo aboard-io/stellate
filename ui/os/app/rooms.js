@@ -140,7 +140,7 @@ function fit(k, part) {
   const scale = SCALES[part === 2 ? g.mode : g.subj] || SCALES[g.mode] || SCALES.ION, key = M.song.key | 0;
   const inn = notes.filter(q => scale.includes((((q.n - key) % 12) + 12) % 12)).length, frac = notes.length ? inn / notes.length : 0;
   if (part === 1) {
-    const want = Math.max(2, Math.ceil(placesOf((g.themes || [])[0], bar).length / 2));
+    const want = Math.max(2, Math.ceil(placesOf((g.themes || [])[0], bar).length * 0.75)); // (near what the genre plays: three of its four)
     rule(notes.length >= want, notes.length + ' NOTES (' + want + ' OR MORE)');
     rule(notes.length > 0 && frac >= 0.8, 'IN THE SCALE: ' + inn + ' OF ' + notes.length);
     rule(notes.length > 0 && Math.min(...notes.map(q => q.n)) < 52, 'DOWN LOW, WHERE A BASS SITS');
@@ -161,6 +161,44 @@ function fit(k, part) {
 }
 A.roomFit = () => { const s = A.roomStep(); return s && s.section && s.part != null ? fit(s.section, s.part) : null; };
 A.roomForm = () => form;
+const LANE_WORDS = /** @type {Record<string, string>} */ ({ K: 'KICK', S: 'SNARE', C: 'CLAP', H: 'HAT', O: 'OPEN HAT', T: 'TOM', R: 'RIM', B: 'BELL' });
+const NOTE_WORDS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+/** the part you write, as a few big rows to tap: the drummer's lanes the genre uses, or the notes of its scale where
+ * the part lives (a bass low, chords in the middle, a melody above), the key's own note marked. Each row's notes, the
+ * steps of a bar, and the genre's own part beside it
+ * @returns {{ drum: boolean, steps: number, beat: number, rows: { label: string, n: number, root: boolean, ref: string }[], notes: Note[] } | null} */
+A.roomPad = () => {
+  const st = A.roomStep(), g = genreOf(U.room.genre); if (!st || !st.section || st.part == null || !g) return null;
+  const part = st.part | 0, m = mineOf(st.section, part); if (!m.pat) return null;
+  const bar = g.meter === '34' || g.meter === '128' ? 12 : 16, beat = g.meter === '128' ? 3 : 4, notes = /** @type {Note[]} */ (m.pat.notes || []);
+  if (part === 0) {
+    const kit = /** @type {{ name?: string }[]} */ (M.song.tracks[0].kit || []), rows = [];
+    for (const ln of Object.keys(g.drums || {})) {
+      const n = kit.findIndex(q => laneOf(String(q.name || '').toUpperCase()) === ln);
+      if (n >= 0) rows.push({ label: LANE_WORDS[ln] || ln, n, root: ln === 'K', ref: String(g.drums[ln]) });
+    }
+    return { drum: true, steps: Math.min(bar, m.pat.len || bar), beat, rows, notes };
+  }
+  const scale = SCALES[part === 2 ? g.mode : g.subj] || SCALES[g.mode] || SCALES.ION, key = M.song.key | 0, base = [0, 36, 48, 60][part] + key % 12;
+  const count = part === 3 ? 10 : 8, rows = [], theme = String((g.themes || [])[part - 1] || '').slice(0, bar);
+  for (let i = 0; i < count; ++i) {
+    const n = base + Math.floor(i / scale.length) * 12 + scale[i % scale.length];
+    const ref = [...theme].map(c => /[1-9]/.test(c) && Number(c) - 1 === i ? 'x' : '.').join(''); // (where the genre's own line plays this degree)
+    rows.push({ label: NOTE_WORDS[n % 12] + (Math.floor(n / 12) - 1), n, root: i % scale.length === 0, ref });
+  }
+  rows.reverse(); // (high notes on top)
+  return { drum: false, steps: Math.min(bar, m.pat.len || bar), beat, rows, notes };
+};
+/** a tap on the big grid: a hit or a note there, or not; one touch @param {number} n @param {number} s */
+A.roomTap = (n, s) => {
+  const pad = A.roomPad(), st = A.roomStep(); if (!pad || !st) return;
+  focusPart(st.section, st.part); // (the tap goes to this part of this section, whatever NOTES showed last)
+  const t = st.part | 0, hear = () => { if (A.playing()) return; try { if (M.start) M.start(); M.noteOn(t, n, 100); setTimeout(() => M.noteOff(t, n), 200); } catch (e) { /* no engine */ } };
+  if (pad.drum) { const had = pad.notes.some(q => q.n === n && q.s === s); C.exec('drum.hit', { pad: n, s }); if (!had) hear(); return; }
+  const i = pad.notes.findIndex(q => q.n === n && q.s <= s && s < q.s + (q.l || 1));
+  if (i >= 0) { C.exec('note.remove', { i }); return; }
+  C.exec('note.add', { notes: [{ s, n, l: t === 3 ? 1 : 2 }] }); hear();
+};
 
 // ---- the studios, as tiles: rooms first, then the loop studios and the editor studios
 /** @typedef {{ id: string, kind: 'room' | 'loop' | 'editor', title: string, about: string, icon: string, tag: string }} RoomTile */

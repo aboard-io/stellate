@@ -547,6 +547,7 @@ function draw() {
   V.headerCol = null;
   // ARRANGE, MIX, CHORDS and COMPOSE have no track list beside it (V.WIDE): the page takes that width too
   const PR = V.pageRect();
+  V.spot = null; // (a page that wants one thing seen sets the rect to keep lit: everything else is dimmed, over the chrome too)
   try {
     if (PR === CR) sidebar(); else G.fill(0, 58, PR.x, H - 120, 'g3');
     G.fill(PR.x - 4, PR.y - 4, PR.w + 8, PR.h + 8, 'g2');
@@ -559,6 +560,7 @@ function draw() {
   } catch (err) { typeof G.unclip === 'function' && G.g && G.g.restore && G.g.restore(); G.text(CR.x + 10, CR.y + 40, 'ERROR: ' + /** @type {Error} */ (err).message, 'rec'); V.errors.push(String(err && /** @type {Error} */ (err).stack || err)); if (typeof console !== 'undefined') console.error(err); }
   try { if (!U.help.tut && !window.S88App.studyVisible()) keyboard(); frontPanel(); tabRow(); statusBar(); consoleStrip(); } catch (err) { V.errors.push(String(err && /** @type {Error} */ (err).stack || err)); if (typeof console !== 'undefined') console.error(err); }
   V.studyStrip();
+  if (V.spot) { const r = V.spot; G.alpha(0.78); G.fill(0, 0, G.W, r.y, 'black'); G.fill(0, r.y + r.h, G.W, G.H - r.y - r.h, 'black'); G.fill(0, r.y, r.x, r.h, 'black'); G.fill(r.x + r.w, r.y, G.W - r.x - r.w, r.h, 'black'); G.alpha(1); }
   if (V.courseCard) V.courseCard(); // a course's card, over any page (os/hires/course-card.js)
   K.drawMenu();
   K.drawDialog();
