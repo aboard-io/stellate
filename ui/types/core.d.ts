@@ -166,6 +166,7 @@ interface LocalStandIns {
 }
 
 interface S88LibApi {
+  /** an SPL script filed in a subfolder: its id (kind/name) to its path (kind/folder/name) */ splPaths: Record<string, string>;
   /** every api call, for the tests */
   calls: unknown[][];
   local: LocalStandIns;
@@ -300,6 +301,7 @@ interface UiState {
   /** SPL (53): the script, its last run's output, the line that failed and why, the commands it ran */
   spl: { src: string; out: string[]; err: string; line: number; ran: number; name: string; find: string; seek: number };
   console: { open: number; log: { k: 'in' | 'out' | 'err' | 'say', s: string }[]; hist: string[]; at: { kind: 'section' | 'scene' | 'track' | 'pattern', i: number }[]; more: string[]; draft: string; hi: number; focus: number; scroll: number; n: number; cur: { at: number, unit: string, sel: number[] | null, style: string } | null; links: { label: string, line: string }[] | null; clip: { steps: number, notes: { s: number, n: number, l: number }[] } | null; prefill: string; tab: { stem: string | null, i: number, at: string } | null };
+  room: { id: string; title: string; step: number; phase: string; lesson: number; t0: number; touches: number; undos: number; keys: number; tries: number; done: boolean[]; stats: { touches: number; secs: number }[]; busy: number; said: string; focus: string[]; prev: string | null; track: number; prog: number; finished: number };
   course: { demoAt?:number; staffTouch?: boolean; lanes?: boolean; open: number; shown: string; mark: number; target: { at: number; pitch: number; pending: boolean } | null; marks: { at: number, voice: string, rule: string, text: string, unit: number }[]; mends: (CPMend | null)[]; lines: string[]; ok: number; checked: number; hearing: string };
   ui: UiToolkitState;
   /** KEY ZONES (59): the zone end the next key sets (LEARN; seen: the engine's last key when it was armed), Web MIDI on */
@@ -648,7 +650,7 @@ declare var S88Drums: S88DrumsApi;
 interface MicroNode { slider?: [string,number,number]; id: string; type: string; x?: number; y?: number; p?: Record<string, number>; /** a FORMULA's (EXPR) formula */ f?: string; /** (49.6) a CONV's impulse: a sample's name */ ir?: string; /** a BLOCK's: the design inside it */ block?: { name: string; graph: MicroGraph } }
 /** (THE RACKS) a module's node: the module's name, and its sockets and settings shown on the faceplate, each by its name there */
 interface RackJackT { name: string; dir: 'in' | 'out'; node: string; port: number; kind: string; wired: boolean }
-interface RackModuleT { name: string; nodes: string[]; jacks: RackJackT[]; knobs: { name: string; node: string; param: string; value: number; min: number; max: number; def: number }[] }
+interface RackModuleT { name: string; face?: string; nodes: string[]; jacks: RackJackT[]; knobs: { name: string; node: string; param: string; value: number; min: number; max: number; def: number }[] }
 interface MicroNode { mod?: string; face?: string; jin?: Record<string, string>; jout?: Record<string, string>; knobs?: Record<string, string> }
 /** a cable: from a node's output to another's input (a port's name or its place) */
 interface MicroWire { from: string; out: string | number; to: string; in: string | number }

@@ -115,6 +115,44 @@ def filterbank(r, name)
   return {input: jack(input, 0), out: jack(s3, 0)}
 end
 
+# @module DIODE FILTER
+# The diode ladder of the little silver bass boxes: thinner and squelchier than the ladder, and it screams when REGEN
+# is up. CUTOFF is a harmonic of the note. ENV MOD is how far CV opens it, ACCENT how far an accented note opens it
+# more. Jacks in: IN, CV, ACCENT. Out: OUT. Knobs: CUTOFF, REGEN, ENV MOD, ACCENT.
+def diode(r, name)
+  role(r, "filter")
+  let m = module(r, name)
+  let c1 = node(m, "c1", "CONTROL", "in=CV", "", "")
+  let a1 = node(m, "a1", "Cx", "", "", "b=ENV MOD")
+  let c2 = node(m, "c2", "CONTROL", "in=ACCENT", "", "")
+  let a2 = node(m, "a2", "Cx", "", "", "b=ACCENT")
+  let cut = node(m, "cut", "C+", "", "", "b=CUTOFF")
+  let sum = node(m, "sum", "ADD", "", "", "")
+  let f = node(m, "diode", "DIODE", "in=IN", "out=OUT", "res=REGEN")
+  set(a1, "b", 16)
+  set(a2, "b", 10)
+  set(cut, "b", 3)
+  set(f, "res", 0.55)
+  set(f, "drive", 1.8)
+  wire(c1, a1, 0)
+  wire(a1, cut, 0)
+  wire(c2, a2, 0)
+  wire(cut, sum, 0)
+  wire(a2, sum, 1)
+  wire(sum, f, 1)
+  return {input: jack(f, 0), cv: jack(c1, 0), accent: jack(c2, 0), out: jack(f, 0)}
+end
+
+# @module VELOCITY
+# How hard each key was struck, 0 to 1: an accented step strikes hardest. Into a filter's CV it opens accented notes
+# further; into a VCA's CV, they are louder. Jacks: OUT.
+def velocity(r, name)
+  role(r, "mod")
+  let m = module(r, name)
+  let v = node(m, "v", "VELOCITY", "", "v=OUT", "")
+  return {out: jack(v, 0)}
+end
+
 # @module ENVELOPE 2 300 0.6
 # ADSR: up over ATTACK ms while the key is held, down over DECAY to SUSTAIN, then RELEASE once it is let go.
 # Jacks: OUT. Knobs: ATTACK, DECAY, SUSTAIN, RELEASE.

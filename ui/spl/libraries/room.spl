@@ -39,8 +39,41 @@ def note(text)
   return {do: "say", text: text}
 end
 
+# ---- the sequencer's (a room with steps: its track's pattern, sixteen steps a bar)
+
+# Put note N on step S (0 is the first), or a rest when N is 0
+def setstep(s, n)
+  return {do: "step", s: s, n: n}
+end
+
+# Slide into step S from the note before it
+def slideon(s)
+  return {do: "slide", s: s}
+end
+
+# Accent step S: struck harder, the filter opened further
+def accenton(s)
+  return {do: "accent", s: s}
+end
+
+# The pattern has at least N slides
+def slides(n)
+  return {slides: n}
+end
+
+# The pattern has at least N accents
+def accents(n)
+  return {accents: n}
+end
+
+# The pattern differs from where the step began in at least N steps (a note, a rest, a slide or an accent)
+def changed(n)
+  return {changed: n}
+end
+
 # ---- checks: what the machine watches for while you try
 
+# a cable from FROM into TO, by faceplate names
 def patched(from, to)
   return {cable: [from, to]}
 end

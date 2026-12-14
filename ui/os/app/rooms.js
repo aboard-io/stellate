@@ -13,10 +13,10 @@
 const A = window.S88App, C = window.S88C, M = window.S88, U = window.S88State.U, Doc = window.S88Doc, Host = window.S88Host;
 const L = window.S88L, P = window.S88Spl;
 
-/** @typedef {{ do: string, from?: string, to?: string, module?: string, knob?: string, value?: number, n?: number, ms?: number, text?: string }} RoomAction */
-/** @typedef {{ cable?: string[], free?: string, knob?: string[], way?: string, value?: number, played?: number, passes?: boolean, all?: RoomCheck[] }} RoomCheck */
+/** @typedef {{ do: string, from?: string, to?: string, module?: string, knob?: string, value?: number, n?: number, s?: number, ms?: number, text?: string }} RoomAction */
+/** @typedef {{ cable?: string[], free?: string, knob?: string[], way?: string, value?: number, played?: number, passes?: boolean, slides?: number, accents?: number, changed?: number, all?: RoomCheck[] }} RoomCheck */
 /** @typedef {{ goal: string, show?: RoomAction[], ask?: string, check?: RoomCheck, recap: string, phase?: number }} RoomStep */
-/** @typedef {{ title: string, surface: string, setup?: string, course?: string, track?: number, tempo?: number, start?: RoomAction[], knobs?: { module: string, knob: string, label: string }[], lesson: RoomStep[] }} RoomSpec */
+/** @typedef {{ title: string, surface: string, setup?: string, course?: string, track?: number, tempo?: number, steps?: boolean, start?: RoomAction[], knobs?: { module: string, knob: string, label: string }[], lesson: RoomStep[] }} RoomSpec */
 
 /** @type {RoomSpec | null} */
 let spec = null;
@@ -65,6 +65,10 @@ const knobOf = (module, knob) => { const m = A.rackOf(rackGraph(), 'VOICE').modu
 A.roomKnob = knobOf;
 /** @param {string} from @param {string} to */
 const hasCable = (from, to) => { const a = jackOf(from, 'out'), b = jackOf(to, 'in'); return !!a && !!b && A.rackOf(rackGraph(), 'VOICE').cables.some(c => c.from.node === a.node && c.from.port === a.port && c.to.node === b.node && c.to.port === b.port); };
+/** the pattern the room's sequencer plays: its track's own */
+A.roomPattern = () => { const t = U.room.track, tr = M.song.tracks[t]; return tr ? tr.patterns[A.patternIndex(t)] : null; };
+const stepsOf = () => { const p = A.roomPattern(); return p ? p.notes.map((/** @type {Note} */ q) => q.s + ':' + q.n + ':' + (q.g ? 1 : 0) + ':' + (q.a ? 1 : 0)) : []; };
+let base = /** @type {string[]} */ ([]);
 const selectRack = () => { const k = rackProg(); if (k < 0) return; U.design.tool = 5; U.design.prog = k; };
 
 // ---- actions: a demonstration's, and a room's start
@@ -73,12 +77,21 @@ async function act(x) {
   if (x.do === 'say') { U.room.said = String(x.text || ''); return; }
   const names = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
   if (U.room.phase === 'show') U.room.said = x.do === 'patch' ? 'Patching ' + x.from + ' into ' + x.to + '.' : x.do === 'unpatch' ? 'Pulling the cable out of ' + x.to + '.' :
-    x.do === 'knob' ? 'Turning ' + x.module + ' ' + x.knob + ' to ' + x.value + '.' : x.do === 'note' ? 'Playing ' + names[(x.n | 0) % 12] + (((x.n | 0) / 12 | 0) - 1) + '. Listen.' : x.do === 'play' ? 'Playing the pattern. Listen.' : U.room.said;
-  U.room.focus = x.do === 'patch' ? [String(x.from), String(x.to)] : x.do === 'unpatch' ? [String(x.to)] : x.do === 'knob' ? [String(x.module) + ' ' + String(x.knob)] : U.room.focus;
+    x.do === 'knob' ? 'Turning ' + x.module + ' ' + x.knob + ' to ' + x.value + '.' : x.do === 'note' ? 'Playing ' + names[(x.n | 0) % 12] + (((x.n | 0) / 12 | 0) - 1) + '. Listen.' : x.do === 'play' ? 'Playing the pattern. Listen.' : x.do === 'step' ? (x.n ? 'Step ' + ((x.s | 0) + 1) + ': ' + names[(x.n | 0) % 12] + (((x.n | 0) / 12 | 0) - 1) + '.' : 'A rest on step ' + ((x.s | 0) + 1) + '.') :
+    x.do === 'slide' ? 'Sliding into step ' + ((x.s | 0) + 1) + '.' : x.do === 'accent' ? 'Accenting step ' + ((x.s | 0) + 1) + '.' : U.room.said;
+  U.room.focus = x.do === 'patch' ? [String(x.from), String(x.to)] : x.do === 'unpatch' ? [String(x.to)] : x.do === 'knob' ? [String(x.module) + ' ' + String(x.knob)] : x.do === 'step' || x.do === 'slide' || x.do === 'accent' ? ['STEP ' + (x.s | 0)] : U.room.focus;
   if (x.do === 'note' || x.do === 'play') {
     const ms = Math.max(100, Math.min(8000, +(x.ms || 800)));
     if (x.do === 'note') { const t = U.room.track, n = x.n | 0; try { if (M.start) M.start(); M.noteOn(t, n, 104); } catch (e) { /* no engine */ } await wait(ms); try { M.noteOff(t, n); } catch (e) { /* no engine */ } }
     else { C.exec('transport.play'); await wait(ms); C.exec('transport.stop'); }
+    return;
+  }
+  if (x.do === 'step' || x.do === 'slide' || x.do === 'accent') {
+    if (U.track !== U.room.track) A.selectTrack(U.room.track);
+    const s = x.s | 0, p = A.roomPattern(), has = !!p && p.notes.some((/** @type {Note} */ q) => q.s === s);
+    if (x.do === 'step') { if (!x.n) { if (has) C.exec('step.gate', { s }); } else C.exec('step.pitch', { s, n: x.n | 0 }); }
+    else if (x.do === 'slide') C.exec('step.slide', { s });
+    else { C.exec('step.accent', { s }); const on = A.roomPattern().notes.find((/** @type {Note} */ q) => q.s === s); if (on) C.exec('step.velocity', { s, v: on.a ? 127 : 92 }); }
     return;
   }
   selectRack();
@@ -97,6 +110,8 @@ const met = c => {
   if (c.free) { const b = jackOf(c.free, 'in'); return !!b && !A.rackOf(rackGraph(), 'VOICE').cables.some(x => x.to.node === b.node && x.to.port === b.port); }
   if (c.knob) { const k = knobOf(c.knob[0], c.knob[1]); return !!k && (c.way === 'below' ? k.value < +(c.value || 0) : k.value > +(c.value || 0)); }
   if (c.played != null) return U.room.keys >= c.played;
+  if (c.slides != null || c.accents != null) { const p = A.roomPattern(), ns = p ? p.notes : []; return c.slides != null ? ns.filter((/** @type {Note} */ q) => q.g).length >= c.slides : ns.filter((/** @type {Note} */ q) => q.a).length >= +(c.accents || 0); }
+  if (c.changed != null) { const now = new Set(stepsOf()), was = new Set(base), at = new Set(); for (const k of [...now, ...was]) if (now.has(k) !== was.has(k)) at.add(k.split(':')[0]); return at.size >= c.changed; }
   if (c.passes) { const co = A.course && A.course(); return !!co && !!co.passed; }
   return false;
 };
@@ -106,7 +121,8 @@ A.roomMet = () => { const s = A.roomStep(); return !!s && met(s.check || (s.phas
 C.watchers.push((/** @type {string} */ id, /** @type {CommandArgs} */ a) => {
   if (!U.room.id || U.room.phase !== 'do' || U.room.busy) return;
   if (id === 'keys.play') { if (a && (a.on || a.tap)) U.room.keys++; return; }
-  if (/^(room\.|go\.|transport\.|menu\.|view\.)/.test(id)) return;
+  if (id === 'transport.play') { U.room.keys++; return; }
+  if (/^(room\.|go\.|transport\.|menu\.|view\.)/.test(id) || id === 'step.velocity') return; // (an accent's velocity rides with it: one touch)
   U.room.touches++; if (id === 'edit.undo') U.room.undos++;
 });
 
@@ -141,7 +157,7 @@ async function goStep(k) {
   }
   save();
 }
-function beginDo() { Object.assign(U.room, { phase: 'do', t0: Date.now(), touches: 0, undos: 0, keys: 0, said: '' }); if (spec && spec.surface === 'counterpoint') { C.exec('course.show', { which: 'task' }); U.course.open = 0; } }
+function beginDo() { Object.assign(U.room, { phase: 'do', t0: Date.now(), touches: 0, undos: 0, keys: 0, said: '' }); base = stepsOf(); if (spec && spec.surface === 'counterpoint') { C.exec('course.show', { which: 'task' }); U.course.open = 0; } }
 
 // ---- opening and leaving
 /** @param {string} id */
@@ -217,6 +233,8 @@ C.defs('studios', [
   { id: 'room.step', args: { k: 'int' }, label: (c, a) => 'STEP ' + ((a.k | 0) + 1), icon: 'right', tip: (c, a) => { const s = spec && spec.lesson[a.k | 0]; return s ? s.goal : 'A step'; },
     when: (c, a) => !!spec && Number.isInteger(a.k) && a.k >= 0 && a.k < spec.lesson.length && !U.room.busy, whyNot: () => 'No such step', gen: () => ({ k: 0 }),
     run: async (c, a) => { U.room.finished = 0; await goStep(a.k | 0); return null; } },
+  { id: 'room.play', args: {}, label: () => A.playing() ? 'STOP' : 'PLAY', icon: 'play', tip: 'Play the room\'s pattern round and round, or stop it', when: () => !!U.room.id, whyNot: () => 'No studio open', gen: () => ({}),
+    run: () => { if (A.playing()) C.exec('transport.stop'); else { if (U.track !== U.room.track) A.selectTrack(U.room.track); C.exec('transport.play'); } } },
   { id: 'room.check', args: {}, label: 'CHECK', icon: 'check', tip: 'Check your line against the rules', when: () => !!spec && spec.surface === 'counterpoint' && U.room.phase === 'do', whyNot: () => 'Nothing to check', gen: () => ({}),
     run: () => { U.room.tries++; C.exec('course.check'); U.course.open = 0; } },
 ]);

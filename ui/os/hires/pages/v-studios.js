@@ -55,8 +55,9 @@ function room(r) {
   const strip = lessonOn ? 118 : 0, side = spec.surface === 'rack' ? 170 : 0;
   const sx = c.x + 4, sy = c.y, sw = c.w - 8 - side - (side ? 6 : 0), sh = c.h - strip - (strip ? 6 : 0) - 4;
   if (spec.surface === 'rack') {
-    const g = A.roomRack();
-    if (g) V.rackView(g, sx, sy, sw, sh, { big: true, tool: 'VOICE', focus: U.room.phase === 'show' ? U.room.focus : [] });
+    const g = A.roomRack(), seqH = spec.steps ? 112 : 0, rh = sh - seqH - (seqH ? 6 : 0);
+    if (g) V.rackView(g, sx, sy, sw, rh, { big: true, tool: 'VOICE', focus: U.room.phase === 'show' ? U.room.focus : [] });
+    if (seqH) sequencer(sx, sy + rh + 6, sw, seqH);
     knobs(spec, sx + sw + 6, sy, side, sh);
   } else roll(sx, sy, sw, sh);
   if (lessonOn) lesson(spec, c.x + 4, c.y + c.h - strip - 2, c.w - 8, strip);
@@ -88,6 +89,38 @@ function knobs(spec, x, y, w, h) {
       down: () => { if (K.drag) /** @type {any} */ (K.drag).turn0 = t; }, move: (qx, qy) => { const d = /** @type {any} */ (K.drag); if (d && d.moved && d.turn0 != null) set(to(d.turn0 + (d.y0 - qy) / 140)); },
       dbl: () => set(k.def), wheel: d => set(to(t + d / 60)) });
   });
+}
+
+const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+/** the room's sequencer: sixteen big steps of its track's pattern, each a note (drag it up or down), a rest, a slide
+ * and an accent, the way the little bass boxes are programmed; PLAY runs it round
+ * @param {number} x @param {number} y @param {number} w @param {number} h */
+function sequencer(x, y, w, h) {
+  G.fill(x, y, w, h, 'ink');
+  const p = A.roomPattern(); if (!p) return;
+  const t = U.room.track, len = Math.min(16, p.len || 16), ps = V.playStep ? V.playStep(t) : null, at = A.playing() && ps != null ? Math.floor(ps) % (p.len || 16) : -1;
+  K.button('room.playSeq', x + 6, y + 6, 64, h - 12, { cmd: 'room.play', label: A.playing() ? 'STOP' : 'PLAY', icon: A.playing() ? 'stop' : 'play', primary: !A.playing(), font: 'ui' });
+  const cx0 = x + 78, cw = Math.floor((w - 84) / len), focus = U.room.phase === 'show' ? U.room.focus : [];
+  for (let s = 0; s < len; ++s) {
+    const nx = cx0 + s * cw, n = p.notes.find((/** @type {Note} */ q) => q.s === s), beat = s % 4 === 0;
+    const lit = focus.includes('STEP ' + s) && Math.floor(K.now() / 250) % 2 === 0;
+    G.fill(nx + 1, y + 4, cw - 2, h - 8, s === at ? 'amber' : lit ? 'select' : beat ? 'g3' : 'g2');
+    G.ctext(nx, y + 11, cw, String(s + 1), s === at ? 'black' : 'g8', 'small');
+    // the note: its name, dragged up or down a semitone at a time; a click on a rest puts the last note back
+    const label = n ? NAMES[n.n % 12] + (Math.floor(n.n / 12) - 1) : '—';
+    G.fill(nx + 3, y + 18, cw - 6, 34, n ? 'paper' : 'g4');
+    G.ctext(nx, y + 35, cw, label, n ? 'ink' : 'g8', 'ui');
+    K.region(nx + 3, y + 18, cw - 6, 34, { id: 'room.seq.n' + s, kind: 'slider', cursor: 'ns', cmd: 'step.pitch', args: { s }, tip: 'Step ' + (s + 1) + ': drag up or down for the note, click for a note or a rest',
+      down: () => { if (K.drag) /** @type {any} */ (K.drag).n0 = n ? n.n : 36; },
+      move: (qx, qy) => { const d = /** @type {any} */ (K.drag); if (d && d.moved && d.n0 != null) { const v = Math.max(24, Math.min(84, d.n0 + Math.round((d.y0 - qy) / 8))); if (!n || v !== n.n) C.exec('step.pitch', { s, n: v }); } },
+      click: () => C.exec('step.gate', { s }) });
+    // slide and accent, a chunky switch each
+    const sw2 = cw - 6, by = y + 56;
+    const sl = !!(n && n.g), ac = !!(n && n.a);
+    K.button('room.seq.g' + s, nx + 3, by, sw2, 22, { cmd: 'step.slide', args: { s }, label: 'SL', icon: null, on: sl, col: 'mO', font: 'small', tip: 'Slide into step ' + (s + 1) + ' from the note before' });
+    K.button('room.seq.a' + s, nx + 3, by + 26, sw2, 22, { label: 'AC', icon: null, on: ac, col: 'rec', font: 'small', tip: 'Accent step ' + (s + 1) + ': harder, brighter',
+      click: () => { C.exec('step.accent', { s }); const q = A.roomPattern().notes.find((/** @type {Note} */ o) => o.s === s); if (q) C.exec('step.velocity', { s, v: q.a ? 127 : 92 }); } });
+  }
 }
 
 /** the counterpoint roll: the Notes page, with the course's figures over it, drawn in the room

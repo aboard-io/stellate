@@ -52,6 +52,22 @@ module.exports = (H, assert) => {
       }
     } finally { if (U.room.id) C.exec('room.leave'); A.setSong(JSON.stringify(start)); }
   };
+  T['rooms: ACID LINE plays its own pattern; the sequencer slides, accents (struck harder) and changes steps'] = async () => {
+    const start = V.clone(M.song);
+    try {
+      await C.exec('room.open', { name: 'acid-line' });
+      assert(A.room().steps && A.roomPattern(), 'a sequencer'); H.frames(1); assert(H.hit('room.seq.g6') && H.hit('room.seq.a0') && H.hit('room.playSeq'));
+      await C.exec('room.step', { k: 4 }); C.exec('room.try');
+      H.clickId('room.seq.g6'); H.clickId('room.seq.g11'); A.roomTick();
+      assert.strictEqual(U.room.phase, 'recap', 'two slides'); assert.strictEqual(U.room.stats[4].touches, 2);
+      await C.exec('room.step', { k: 5 }); C.exec('room.try');
+      H.clickId('room.seq.a0'); assert.strictEqual(A.roomPattern().notes.find(q => q.s === 0).v, 127, 'an accent is struck harder');
+      H.clickId('room.seq.a2'); A.roomTick(); assert.strictEqual(U.room.phase, 'recap'); assert.strictEqual(U.room.stats[5].touches, 2, 'one touch an accent');
+      await C.exec('room.step', { k: 6 }); C.exec('room.try');
+      C.exec('step.gate', { s: 0 }); C.exec('step.gate', { s: 1 }); A.roomTick(); assert.strictEqual(U.room.phase, 'do', 'two changes are not three');
+      C.exec('step.pitch', { s: 3, n: 50 }); A.roomTick(); assert.strictEqual(U.room.phase, 'recap');
+    } finally { if (U.room.id) C.exec('room.leave'); A.setSong(JSON.stringify(start)); if (typeof localStorage !== 'undefined') localStorage.removeItem('s88.rooms'); }
+  };
   T['rooms: MODULAR puts a rack on the operator LIVE, and ADD MODULE adds one from the libraries'] = async () => {
     const start = V.clone(M.song), design = { ...U.design };
     try {

@@ -432,6 +432,7 @@ window.S88App.splFiles = {
   ],
   "studios": [
     "acid",
+    "acid-line",
     "east-coast",
     "fux",
     "grain-keys",
@@ -463,6 +464,7 @@ window.S88App.splFiles = {
     "triangle"
   ],
   "racks": [
+    "acid-box",
     "east",
     "east-coast",
     "west",
@@ -771,7 +773,7 @@ window.S88App.splFiles = {
     "96-pointed-star"
   ]
 };
-window.S88App.splRooms = ["east-coast","fux","west-coast"];
+window.S88App.splRooms = ["acid-line","east-coast","fux","west-coast"];
 window.S88App.splModules = [
   {
     "lib": "east",
@@ -802,6 +804,20 @@ window.S88App.splModules = [
     "title": "FILTER BANK",
     "args": [],
     "about": "The fixed filter bank: four bands at fixed harmonics (the body, the nose, the presence, the air), a level each. Push one up to give a plain wave a formant. Jacks: IN; OUT. Knobs: LOW, MID, HIGH, AIR."
+  },
+  {
+    "lib": "east",
+    "fn": "diode",
+    "title": "DIODE FILTER",
+    "args": [],
+    "about": "The diode ladder of the little silver bass boxes: thinner and squelchier than the ladder, and it screams when REGEN is up. CUTOFF is a harmonic of the note. ENV MOD is how far CV opens it, ACCENT how far an accented note opens it more. Jacks in: IN, CV, ACCENT. Out: OUT. Knobs: CUTOFF, REGEN, ENV MOD, ACCENT."
+  },
+  {
+    "lib": "east",
+    "fn": "velocity",
+    "title": "VELOCITY",
+    "args": [],
+    "about": "How hard each key was struck, 0 to 1: an accented step strikes hardest. Into a filter's CV it opens accented notes further; into a VCA's CV, they are louder. Jacks: OUT."
   },
   {
     "lib": "east",
@@ -949,7 +965,7 @@ window.S88App.splLibraries = {
   "intervals": {"funcs":{"tonalquality":["steps","span"]},"fields":{},"uses":[]},
   "lesson": {"funcs":{"lesson":["title"],"step":["title"],"play":["how"],"notesof":["t"]},"fields":{},"uses":["pitch"]},
   "mangles": {"funcs":{"mangle_new":["name","makes","about"],"mangle_knob":["k","name","start"],"mangle_node":["id","kind","x","y"],"mangle_set":["id","name","value"],"mangle_socket":["kind","input"],"mangle_wire":["from","to","input"],"mangle_build":["name","g"]},"fields":{},"uses":[]},
-  "east": {"funcs":{"oscillator":["r","name","tune"],"ladder":["r","name"],"highpass":["r","name"],"filterbank":["r","name"],"adsr":["r","name","attack","decay","sustain"],"amp":["r","name"],"mixer4":["r","name"],"noisesource":["r","name"],"lfo2":["r","name","rate","depth"],"ringmod":["r","name"],"samplehold":["r","name","slew","depth"],"lag":["r","name"],"attenuator":["r","name"]},"fields":{},"uses":["racks"]},
+  "east": {"funcs":{"oscillator":["r","name","tune"],"ladder":["r","name"],"highpass":["r","name"],"filterbank":["r","name"],"diode":["r","name"],"velocity":["r","name"],"adsr":["r","name","attack","decay","sustain"],"amp":["r","name"],"mixer4":["r","name"],"noisesource":["r","name"],"lfo2":["r","name","rate","depth"],"ringmod":["r","name"],"samplehold":["r","name","slew","depth"],"lag":["r","name"],"attenuator":["r","name"]},"fields":{},"uses":["racks"]},
   "racks": {"funcs":{"rack":["name"],"style":["r","name"],"patch":["a","b"],"play":["r","hold"],"module":["r","name"],"role":["r","name"],"node":["m","part","kind","ins","outs","knobs"],"formula":["m","part","f","outs"],"set":["id","name","value"],"wire":["from","to","port"],"jack":["id","port"],"panel":["r","names","start"],"vco":["r","name"],"vco_free":["r","name","tune"],"vcf":["r","name"],"env":["r","name","attack","decay","sustain"],"vca":["r","name"],"mixer":["r","name"],"noise":["r","name"],"lfo":["r","name","rate","depth"],"random":["r","name","slew","depth"],"complex":["r","name"],"folder":["r","name"],"lpg":["r","name"],"func":["r","name","rise","fall"]},"fields":{"jack":["id","port"]},"uses":[]},
   "west": {"funcs":{"complexosc":["r","name"],"gate":["r","name"],"function":["r","name","rise","fall"],"uncertainty":["r","name","rate"],"wavefolder":["r","name"],"balanced":["r","name"],"mix3":["r","name"]},"fields":{},"uses":["racks"]},
   "music": {"funcs":{"firstpitch":["notes","fallback"],"pitches":["root","offsets"],"transpose":["line","semitones"],"pulse":["line","start","spacing","duration","velocity"],"beats":["count","parts"],"plusbeats":["a","b"],"melody":["line","lengths"],"stretch":["phrase","count","parts"],"score":["phrase","start","velocity"]},"fields":{},"uses":["pitch"]},
@@ -959,7 +975,7 @@ window.S88App.splLibraries = {
   "pitch": {"funcs":{"spelling":["word"],"pitch":["word"],"interval":["first","second"],"notename":["n"]},"fields":{},"uses":["intervals"]},
   "presets": {"funcs":{"operator":[],"lfo":["shape","rate"],"route":[],"voice":["name"],"patch":["p"],"op":["p"],"pad":["i"],"hat_choke":["i"],"kit":["k"],"fx":["f"],"insert":["i"],"steps":["s"],"chain":["c"],"mangles":["m"],"groove":["g"],"lanes":["m"],"bass_line":["spec"],"macro":["v","loop","rel"],"chip_of":["c"]},"fields":{"operator":["type","wave","pos","ratio","fine","fixed","hz","level","fb","unison","detune","pan","pw","bend","sample","rrMode","slice","start","rev","keytrack","vel","env","table","morph","damp","snap","choir","harmony","voiceType","vowel","cons","breath"],"lfo":["shape","rate","sync","delay","retrig","uni"],"route":["src","dst","amt"],"voice":["name","algo","filter","cut","res","drive","grit","keytrack","fenv","menv","glide","glideMode","accent","panMode","width","bits","rate","crush","age","level","note","choke","speech","ops","lfo","mod"],"macro":["v","loop","rel","mode"]},"uses":[]},
   "river-form": {"funcs":{"players":[],"sections":["form"]},"fields":{},"uses":[]},
-  "room": {"funcs":{"cable":["from","to"],"uncable":["to"],"turn":["module","knob","value"],"hold":["note","ms"],"listen":["ms"],"note":["text"],"patched":["from","to"],"unpatched":["to"],"turned":["module","knob","way","value"],"played":["n"],"passes":[],"both":["a","b"],"step":["goal","show","ask","check","recap"],"phasestep":["phase","goal","recap"],"bigknob":["module","knob","label"]},"fields":{"cable":["do","from","to"],"uncable":["do","to"],"turn":["do","module","knob","value"],"hold":["do","n","ms"],"listen":["do","ms"],"note":["do","text"],"patched":["cable"],"unpatched":["free"],"turned":["knob","way","value"],"played":["played"],"passes":["passes"],"both":["all"],"step":["goal","show","ask","check","recap"],"phasestep":["phase","goal","recap"],"bigknob":["module","knob","label"]},"uses":[]},
+  "room": {"funcs":{"cable":["from","to"],"uncable":["to"],"turn":["module","knob","value"],"hold":["note","ms"],"listen":["ms"],"note":["text"],"setstep":["s","n"],"slideon":["s"],"accenton":["s"],"slides":["n"],"accents":["n"],"changed":["n"],"patched":["from","to"],"unpatched":["to"],"turned":["module","knob","way","value"],"played":["n"],"passes":[],"both":["a","b"],"step":["goal","show","ask","check","recap"],"phasestep":["phase","goal","recap"],"bigknob":["module","knob","label"]},"fields":{"cable":["do","from","to"],"uncable":["do","to"],"turn":["do","module","knob","value"],"hold":["do","n","ms"],"listen":["do","ms"],"note":["do","text"],"setstep":["do","s","n"],"slideon":["do","s"],"accenton":["do","s"],"slides":["slides"],"accents":["accents"],"changed":["changed"],"patched":["cable"],"unpatched":["free"],"turned":["knob","way","value"],"played":["played"],"passes":["passes"],"both":["all"],"step":["goal","show","ask","check","recap"],"phasestep":["phase","goal","recap"],"bigknob":["module","knob","label"]},"uses":[]},
   "songs": {"funcs":{"setup":["t","mode","name","level","sends"],"tracks":["n"],"sequence":["p","chords"],"beat":["name","lines","level","hat","loud","accent"],"part":["k","name","bars","pats"],"again":["k","i","bars"],"lane":["dst","vals"],"sub":["s","steps","lo","hi","rep","vars"],"fade":["dst","vals"],"ramp":["n","a","b"]},"fields":{},"uses":[]},
   "studio": {"funcs":{"part":["track","label"],"looppart":["track","label","steps"],"padbutton":["pad","label"],"looppad":["pad","label","steps"],"stepbutton":["action","label"],"manglebutton":["kind","label"],"envpanel":["target","label"],"tone":["key","label"],"takebar":["key","label"],"sendbar":["slot","label"],"timebar":["key","label"],"variation":[]},"fields":{"part":["track","label"],"looppart":["track","label","steps"],"padbutton":["pad","label"],"looppad":["pad","label","steps"],"stepbutton":["action","label"],"manglebutton":["type","label"],"envpanel":["target","label"],"tone":["key","label"],"takebar":["key","label","record"],"sendbar":["slot","label"],"timebar":["key","label"],"variation":["title","steps"]},"uses":[]},
   "studios": {"funcs":{"tool":["t","name","knobs"],"recording":["t","name","group","level","ring"],"keyboard":["t","name","group"],"backwards":["t","on"],"score":["name","steps","notes"],"sweep":["slot","k","a","b"],"glide":["dst","a","b"],"stage":["n","bars"],"editorstudios":[]},"fields":{},"uses":[]},
@@ -1840,6 +1856,11 @@ window.S88App.splMetadata = {
     "icon": "eqBands",
     "about": "Three slanted ribbons sweep together. Change 768 to 512 for two."
   },
+  "racks/acid-box": {
+    "icon": "studioAcid",
+    "title": "Acid box",
+    "about": "A saw through a diode filter, a short envelope and accents: the talking bass."
+  },
   "racks/east-coast": {
     "icon": "studioEast",
     "title": "East Coast cabinet",
@@ -1865,6 +1886,11 @@ window.S88App.splMetadata = {
   },
   "songs/new-river": {
     "icon": "pSong"
+  },
+  "studios/acid-line": {
+    "title": "Acid Line",
+    "icon": "studioAcid",
+    "about": "One saw, one squelchy filter and sixteen steps. Learn the slides, accents and sweeps that make a bass talk."
   },
   "studios/acid": {
     "title": "Acid",

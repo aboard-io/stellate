@@ -706,3 +706,21 @@ interface ScriptPanel {
   ghosts: Note[]; removed: Set<number>; added: number;
   cycle?: Sub; problem: string; title: string; selection: string; resultSelection: number[]; widgets: ScriptWidget[]; t: number; p: number; pat: Pattern; preview: Note[]; edits: Op[];
 }
+
+// STUDIOS as rooms (os/app/rooms.js) and MODULAR (os/app/modular.js)
+interface RoomTile { id: string; kind: 'room' | 'loop' | 'editor'; title: string; about: string; icon: string; tag: string }
+interface RoomKnob { name: string; node: string; param: string; value: number; min: number; max: number; def: number }
+interface S88AppApi {
+  splRooms: string[]; splPaths: Record<string, string>;
+  splModules: { lib: string; fn: string; title: string; args: number[]; about: string }[];
+  readRoom(src: string): Promise<any>; roomTiles(): RoomTile[]; room(): any; roomStep(): any;
+  roomRack(): MicroGraph | null; roomKnob(module: string, knob: string): RoomKnob | null; roomPattern(): Pattern | null;
+  roomMet(): boolean; roomTick(): void; roomProgress(id: string): number; openEditorStudio(id: string): void;
+  modularRacks(): { id: string; title: string; icon: string; about: string }[];
+  modularBuild(src: string): { src: string; hold: number } | null;
+  modularModules(): { lib: string; fn: string; title: string; args: number[]; about: string }[];
+}
+interface S88ScreenApi {
+  /** the rack view (os/hires/pages/v-design.js): big for a studio, its demonstration's jacks and knobs lit */
+  rackView(g: MicroGraph, x: number, y: number, w: number, h: number, o?: { big?: boolean; tool?: string; focus?: string[] }): void;
+}
