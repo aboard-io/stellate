@@ -157,6 +157,9 @@ module.exports = (H, assert) => {
       const editable=Object.keys(MC.OWN).filter(name=>MC.OWN[name].spl);
       assert.deepStrictEqual(editable.slice(0,OWN.length),OWN);
       OWN.push(...editable.slice(OWN.length));
+      const inserts=MC.NATIVES.map(([name])=>name).filter(name=>MC.PORTED[name]?.spl);
+      assert(inserts.includes('DRIVE') && inserts.includes('EXCITER'));
+      editable.unshift(...inserts);
       assert.strictEqual(D.length, MC.NATIVES.length + OWN.length, 'every insert of the machine is there to open, and the factory\'s own after them: ' + D.length);
       assert.deepStrictEqual(D.slice(MC.NATIVES.length).map(m => m.name), OWN, 'the factory\'s own (49.4) last');
       const PORTS = ['TRANCE GATE', 'CHOPPER', 'FILTER', 'DRIVE', 'CRUSHER', 'AUTOPAN', 'COMPRESSOR', 'NOISE GATE', 'WAH', 'TREMOLO', 'EXCITER', 'DE-ESSER', 'RING MOD', 'LO-FI', 'ECHO'].concat(OWN);

@@ -336,7 +336,7 @@ end`);
       return channel.every((v,i)=>v===Math.fround(expected[i]) && v===Math.fround(wasm[k][i]));
     }),name+' preserves the old state through both outputs and across the chunk boundary');
   }
-  for (const f of ['lowpass', 'folder', 'echo', 'tremolo', 'string', 'smoother', 'line-enhancer', 'plucked-string', 'diffuser', 'stiff-string', 'look-comp', 'fuzz-2x', 'folder-2x', 'zdf-filter', 'zdf-ladder', 'ota-filter', 'diode-wdf']) {
+  for (const f of ['lowpass', 'folder', 'echo', 'tremolo', 'string', 'smoother', 'line-enhancer', 'plucked-string', 'diffuser', 'stiff-string', 'look-comp', 'fuzz-2x', 'folder-2x', 'zdf-filter', 'zdf-ladder', 'ota-filter', 'diode-wdf', 'drive', 'exciter']) {
     const src = readFileSync(join(root, 'ui/spl/effects', f + '.spl'), 'utf8'), r = E.from(src), p = r.prog, v = MC.verify(p);
     let worst = 0, refOk = true, eng1 = true;
     for (const knobs of [p.defaults, p.defaults.map((_, i) => (i * 37 + 13) % 101), p.defaults.map(() => 0), p.defaults.map(() => 100)]) {
@@ -347,7 +347,7 @@ end`);
       const e = call('microRun', p, inL, inR, knobs, sr, null,null,null,null,null,null,null,null,[120,0,8/sr]);
       if (!(e && o.L.every((x, i) => x === Math.fround(e[0][i])) && o.R.every((x, i) => x === Math.fround(e[1][i])))) eng1 = false;
     }
-    check(v.ok && p.mc === 4 && p.code.some(c => c[0] === 'SAMPLE')===(!['look-comp','fuzz-2x','folder-2x'].includes(f)) && refOk && worst < 1e-6 && eng1 && /^effect/m.test(p.spl) && p.spl.includes('#'),
+    check(v.ok && p.mc === 4 && p.code.some(c => c[0] === 'SAMPLE')===(!['look-comp','fuzz-2x','folder-2x','drive','exciter'].includes(f)) && refOk && worst < 1e-6 && eng1 && /^effect/m.test(p.spl) && p.spl.includes('#'),
       f.toUpperCase() + ': compiles (' + p.code.length + ' steps, ' + v.cost + ' cycles), the program matches the block run as SPL at four settings (worst ' + worst.toExponential(1) + '), the engine plays it to the bit, the block kept with its comments');
   }
   // More temporary results than physical registers. The coefficient must
@@ -433,7 +433,22 @@ end`);
     check(ref.ok && js.L.some(v=>v!==0) && js.L.every((v,i)=>Math.abs(v-expected[i])<1e-6 &&
       js.R[i]===0 && engine[1][i]===0 && v===Math.fround(engine[0][i])),kind+' stereo isolation and reference '+(ref.error||''));
   }
-  for (const [body,msg] of [['highpass(left,1)',/frequency/],['lowpass(20,0)',/constant Q/],
+  for (const feedback of [false,true]) {
+    const stage=E.from('effect PATHS\n'+(feedback?'state last = 0\n':'')+
+      'let a = highpass(left'+(feedback?' + last * 0.5':'')+', 1200, 0.7)\n'+
+      'let b = highpass(right, 1200, 0.7)\n'+(feedback?'last = a\n':'')+'left = a\nright = b\nend');
+    const code=stage.prog.code;
+    const x=Array(137).fill(0), y=x.slice(); x[0]=1;
+    const ref=await S.run(E.reference(stage,x,y,{sr}),quiet);
+    const js=MC.machine(stage.prog,sr).run(x,y,[]), engine=call('microRun',stage.prog,x,y,[],sr);
+    const expected=ref.ok?JSON.parse(ref.out[0]):[];
+    check(ref.ok && code.some(c=>c[0]==='SAMPLE')===feedback && code.filter(c=>c[0]==='QHP').length===1 &&
+      code.filter(c=>c[0]==='BQ').map(c=>c[4]).join()==='0,1' && js.L.some(v=>v!==0) &&
+      js.L.every((v,i)=>Math.abs(v-expected[i])<1e-6 && js.R[i]===0 && engine[1][i]===0 &&
+        v===Math.fround(engine[0][i])), 'named filters share coefficients and isolate histories '+(feedback?'in feedback':'in blocks'));
+  }
+  for (const [body,msg] of [['highpass(left,1)',/frequency/],
+    ['let wet = lowpass(left, right, 1)',/frequency/],['let wet = highpass(left, 200)',/signal/],['lowpass(20,0)',/constant Q/],
     ['let x = left\nallpass(50,1)',/first calculation/],['left = bandpass(200,1)',/own line/],
     ['highpass(20,1)\n'.repeat(17),/16 stereo/]]) {
     let failure;
@@ -476,7 +491,7 @@ end`);
     ['let env = follow(abs(left), 1, 12)\nleft = delayedLeft * env\nright = delayedRight * env',false],
     ['state old = 0\nlet env = follow(abs(left), 1, 12)\nleft = delayedLeft * env\nright = delayedRight * env + old\nold = left',true],
     ['line d = 0.01\nlet env = peakHold(abs(left), 2)\nleft = delayedLeft * env\nright = tapSamples(d, 1)\nwrite(d, delayedRight)',true],
-    ['let env = follow(abs(left), 1, 12)\nleft = delayedLeft * sqrt(env)\nright = delayedRight / (1 + env)',true]]) {
+    ['let env = follow(abs(left), 1, 12)\nleft = delayedLeft * sqrt(env)\nright = delayedRight / (1 + env)',false]]) {
     const r=E.from(header+body+'\nend'), knobs=[0], rate=32000;
     const ref=await S.run(E.reference(r,l,rr,{knobs,sr:rate}),quiet);
     const js=MC.machine(r.prog,rate).run(l,rr,knobs), engine=call('microRun',r.prog,l,rr,knobs,rate);

@@ -114,22 +114,6 @@ PORTS.push(prog('TRANCE GATE', 'The TRANCE GATE in microcode: a gate on the song
     A.op('BMUL', 0, 0, t); A.op('BMUL', 1, 1, t);
   }));
 
-// DRIVE: into the soft clip, BITE an offset (its DC taken back off), TONE a low-pass after, LEVEL
-PORTS.push(prog('DRIVE', 'The DRIVE in microcode: a soft clip, BITE its asymmetry, TONE a low-pass after it. P1 DRIVE, P2 TONE, P3 BITE, P4 LEVEL.',
-  ['DRIVE', 'TONE', 'BITE', 'LEVEL'], [40, 60, 20, 60], A => {
-    const drive = A.k(), bias = A.k(), g = A.k(), hz = A.k();
-    A.op('KMULI', drive, P1, 0, 24); A.op('KADDI', drive, drive, 0, 1);
-    A.op('KMULI', bias, P3, 0, 0.4);
-    const sb = A.kSoftClip(bias), nsb = A.k(); A.op('KMULI', nsb, sb, 0, -1);
-    A.op('KFN', g, drive, 0, 6); A.op('KDIV', g, A.kc(1.6), g); A.op('KMUL', g, g, P4); A.op('KMULI', g, g, 0, 1.6); // (1 / sqrt(drive) x 1.6, LEVEL x 1.6)
-    A.op('KMULI', hz, P2, 0, 16000); A.op('KADDI', hz, hz, 0, 800); A.op('QLP', 0, hz, 0, 0.7);
-    for (const c of [0, 1]) {
-      const x = A.b();
-      A.op('BMULK', x, c, drive); A.op('BADDK', x, x, bias); A.softClip(x, x); A.op('BADDK', x, x, nsb); A.op('BMULK', x, x, g);
-      A.op('BQ', c, x, 0, c); A.free(x);
-    }
-  }));
-
 // CRUSHER: fewer bits (a step of 2^-1 .. 2^-15), the rate down (a sample held 1 .. 32), DRIVE into the clip first, TONE
 PORTS.push(prog('CRUSHER', 'The CRUSHER in microcode: a soft clip, the level rounded to BITS, each sample held over RATE, a low-pass. P1 BITS, P2 RATE, P3 DRIVE, P4 TONE.',
   ['BITS', 'RATE', 'DRIVE', 'TONE'], [50, 30, 20, 70], A => {
@@ -284,21 +268,6 @@ PORTS.push(prog('TREMOLO', 'The TREMOLO in microcode: the level on a rounded sin
     return [0.02, 0.02];
   }));
 
-// EXCITER: the track over FREQ driven into a soft limit (COLOUR from odd harmonics to even), high-passed again, added
-PORTS.push(prog('EXCITER', 'The EXCITER in microcode: the highs over FREQ driven into a soft limit (COLOUR to even harmonics), high-passed and added back by AMOUNT. P1 FREQ, P2 DRIVE, P3 AMOUNT, P4 COLOUR.',
-  ['FREQ', 'DRIVE', 'AMOUNT', 'COLOUR'], [40, 40, 40, 30], A => {
-    const hz = A.k(), drive = A.k(), amt = A.k(), col = A.k(), ncol = A.k();
-    A.kexp(hz, P1, 10); A.op('KMULI', hz, hz, 0, 1000); A.op('QHP', 0, hz, 0, 0.707); A.op('QHP', 1, hz, 0, 0.707);
-    A.op('KMULI', drive, P2, 0, 27); A.op('KADDI', drive, drive, 0, 3); A.op('KMULI', amt, P3, 0, 0.3);
-    A.op('KMULI', col, P4, 0, 1.5); A.op('KMULI', ncol, P4, 0, -1); A.op('KADDI', ncol, ncol, 0, 1);
-    for (const c of [0, 1]) {
-      const h = A.b(), s = A.b(), e = A.b();
-      A.op('BQ', h, c, 0, c); A.op('BMULK', h, h, drive); A.softClip(s, h); A.op('BMULK', s, s, ncol);
-      A.op('BMUL', e, h, h); A.op('BADDI', h, e, 0, 1); A.op('BDIV', e, e, h); A.op('BMULK', e, e, col); A.op('BADD', s, s, e);
-      A.op('BQ', s, s, 1, c); A.op('BMULK', s, s, amt); A.op('BADD', c, c, s); A.free(h, s, e);
-    }
-  }));
-
 // DE-ESSER: the band over FREQ the detector; over THRESHOLD the highs turned down 4:1, at most RANGE (24 dB); LISTEN the
 // band alone
 PORTS.push(prog('DE-ESSER', 'The DE-ESSER in microcode: the band over FREQ heard; over THRESHOLD it is turned down 4:1, at most RANGE. P1 FREQ, P2 THRESHOLD, P3 RANGE, P4 LISTEN.',
@@ -402,13 +371,20 @@ const taken=new Set(['echo',...chip.window.S88Micro.NATIVES.map(([name])=>fileOf
 for (const file of readdirSync(effects).filter(f=>f.endsWith('.spl')).sort()) {
   const src=readFileSync(join(effects,file),'utf8');
   const fail=msg=>{ throw Error('effects/'+file+': '+msg); };
-  const {factory}=chip.window.S88Spl.metadata(src,fail);
-  if (!factory) continue;
+  const {factory,insert}=chip.window.S88Spl.metadata(src,fail);
+  if (!factory && !insert) continue;
   const slot=Number(factory);
-  if (!/^[1-9]\d*$/.test(factory) || slots.has(slot)) fail('Choose a unique positive @factory number');
+  if (factory && (!/^[1-9]\d*$/.test(factory) || slots.has(slot))) fail('Choose a unique positive @factory number');
   let p;
   try { p=chip.window.S88Effect.from(src,true).prog; }
   catch (e) { fail('line '+e.line+' — '+e.message); }
+  if (insert) {
+    if (factory || p.name!==insert || !chip.window.S88Micro.NATIVES.some(([name])=>name===insert))
+      fail('Use the exact insert name in @insert and effect, without @factory');
+    if (insert==='ECHO' || PORTS.some(other=>other.name===insert)) fail('Duplicate insert '+insert);
+    PORTS.push(p);
+    continue;
+  }
   const id=fileOf(p.name);
   if (!/^[A-Z][A-Z0-9 ]*$/.test(p.name) || taken.has(id)) fail('Choose a unique effect name using letters, numbers and spaces');
   taken.add(id);

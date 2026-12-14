@@ -575,8 +575,10 @@ window.S88App.splFiles = {
     "chaos-vocoder",
     "diffuser",
     "diode-wdf",
+    "drive",
     "duck",
     "echo",
+    "exciter",
     "folder",
     "folder-2x",
     "fuzz-2x",
@@ -963,6 +965,12 @@ window.S88App.splMetadata = {
     "icon": "fx:DRIVE",
     "about": "Raise Drive and watch the peaks flatten. Lower Tone, then blend some of the sharp edge back with Mix."
   },
+  "effects/drive": {
+    "title": "Drive",
+    "insert": "DRIVE",
+    "icon": "fx:DRIVE",
+    "about": "Raise Drive and watch the peaks flatten. Turn Bite up to clip one side sooner, then soften the edge with Tone."
+  },
   "effects/duck": {
     "title": "Duck",
     "icon": "mixSidechain",
@@ -972,6 +980,12 @@ window.S88App.splMetadata = {
     "title": "Echo",
     "icon": "mg:ECHO",
     "about": "Each line marks a beat. Try Delay at 4/16, then 3/16. Where does the first repeat land?"
+  },
+  "effects/exciter": {
+    "title": "Exciter",
+    "insert": "EXCITER",
+    "icon": "fx:EXCITER",
+    "about": "Start with Amount at zero. Bring it up slowly and sweep Frequency to hear which part of the sound brightens."
   },
   "effects/folder-2x": {
     "title": "Folder 2X",

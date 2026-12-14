@@ -522,13 +522,15 @@ function callHint(src,caret,mode) {
       return id+(fields ? '   args: { '+fields+' }' : '   No arguments');
     }
     if (!scope.block) includeLibraries(scope,mode);
-    const params=/** @type {string[]|undefined} */ (scope.block==='effect' ?
+    let params=/** @type {string[]|undefined} */ (scope.block==='effect' ?
       scope.parameters[name] ?? window.S88Effect.signatures[name] : parsed.defs?.[name]?.ps ?? scope.parameters[name]);
     if (!params) {
       if (scope.funcs.includes(name)) return '';
       const libs=Object.keys(A.splLibraries).filter(k=>Object.hasOwn(A.splLibraries[k].funcs,name));
       return libs.length===1 ? 'Add use "'+libs[0]+'" for '+name+'().' : '';
     }
+    if (scope.block==='effect' && /^(low|high|band|all)pass$/.test(name) && /^\s*let\s+\w+\s*=/.test(head))
+      params=['signal',...params];
     const sig=name+'('+params.join(', ')+')';
     if (!params.length) return sig;
     return (arg<params.length ? (arg+1)+'/'+params.length+' '+params[arg] : 'Too many arguments')+'   '+sig;

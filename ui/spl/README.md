@@ -156,6 +156,21 @@ the knob declarations and saves the program in Design. Choose **Use** to
 insert it separately. This two-step route also works on the small display.
 Each step has its own Undo.
 
+## Filter a copy of the sound
+
+Try [Exciter](effects/exciter.spl). Turn Amount down to hear the original. Bring it up to add the brightened copy. To hear the copy alone, change the last two output lines to `left = brightL` and `right = brightR`.
+
+A filter on its own line processes the stereo input. Give it a signal in a `let` statement to process just that signal, even after other calculations.
+
+```spl
+let highL = highpass(left, 1200, 0.7)
+let highR = highpass(right, 1200, 0.7)
+left = left + highL * 0.2
+right = right + highR * 0.2
+```
+
+Each named filter remembers its own samples. Use the same cutoff variable and Q on both sides to share a stereo filter slot. Keep the `let` outside functions, loops and branches so the filter runs every sample.
+
 ## Change the number of bands
 
 Open [Band Shuffle](effects/band-shuffle.spl) in Script. Choose **1 beat** under Every, then raise Spread. The green bars show the left channel and the amber bars show the right, from low frequencies to high. Each bar records that band's peak over the preview. The meter reads the band mix before the dry sound and high frequencies come back in.
@@ -367,6 +382,8 @@ Now select the last assignment to `left`. Look below `END`. The chip still has t
 ## Add a factory effect
 
 Copy [Line Enhancer](effects/line-enhancer.spl) into a new file in `ui/spl/effects/`. Give the file a lowercase name with hyphens and the effect a unique name starting with a letter. Keep the title, icon and listening tip directly above the effect. Use the next free `# @factory` number (15 after Look Comp). Existing numbers keep saved commands pointing at the same design. Leave out that line to publish a Script example alone.
+
+To replace a hand-assembled insert, use `# @insert DRIVE` with the exact machine name in place of DRIVE. Remove its assembler definition from `tools/make_micro_ports.mjs`. Keep the four controls in their original order with their original defaults. Check the generated program against the previous one and the native insert. An insert already has a place in the machine menu, so leave out `@factory`.
 
 Run `npm run spl:index` and `npm run spl:check`. Open your effect under **Design → Music Effect → Factory**, change a value and press **Apply**. Open a fresh copy to check its starting settings. Include the generated catalogue, microcode table and JSON program with your SPL file.
 

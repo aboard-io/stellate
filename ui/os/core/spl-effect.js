@@ -118,7 +118,7 @@
   // keep the original SAMPLE program unchanged.
   /** @param {(string|number)[][]} pre @param {(string|number)[][]} body @param {number[]} lines */
   function feedForwardBlocks(pre,body,lines) {
-    if (!body.some(c=>c[0]==='BENV' || c[0]==='BTANH')) return;
+    if (!body.some(c=>c[0]==='BENV' || c[0]==='BTANH' || c[0]==='BQ')) return;
     const fixed=new Set(pre.filter(c=>operands.get(c[0])?.[1]==='W').map(c=>+c[1]));
     const scalar=(/** @type {number} */ r)=>MC.isInput(r)||fixed.has(r);
     /** @type {Map<number,number>} */ const last=new Map(), slots=new Map();
@@ -172,13 +172,13 @@
       if (op==='BK' && d===4) {
         const env=body[i+1], result=body[i+2];
         if (result?.[0]!=='KLAST' || result[2]!==4) return;
-        if (env?.[0]==='BENV') push(['BENV',dest,x,env[3],env[4]]);
+        if (env?.[0]==='BENV' || env?.[0]==='BQ') push([env[0],dest,x,env[3],env[4]]);
         else if (env?.[0]==='BTANH') push(['BTANH',dest,x,0]);
         else return;
         slots.set(+result[1],dest);
         i+=2;
       } else {
-        if (!['KADD','KSUB','KMUL','KMAX','KMIN','KFN','KMULI','KADDI'].includes(String(op))) return;
+        if (!['KADD','KSUB','KMUL','KDIV','KMAX','KMIN','KFN','KMULI','KADDI'].includes(String(op))) return;
         const ins=['B'+String(op).slice(1)+(byKnob?'K':''),dest,x,byKnob?b:y];
         if (c.length>4) ins.push(c[4]);
         push(ins);
@@ -715,7 +715,7 @@
           if (e.f==='peakHold' || e.f==='follow') throw bad(line,'Use let level = '+e.f+'(signal, '+(e.f==='follow'?'attackMs, ':'')+'releaseMs) outside a branch or function.');
           if (e.f==='mono') throw bad(line,'Put mono() on its own line before the first filter or calculation.');
           if (shapers.includes(e.f)) throw bad(line,'Put '+e.f+'(gain, bias, rate) on its own line before the first calculation.');
-          if (filters.has(e.f)) throw bad(line,'Put '+e.f+'(frequency, Q) on its own line before the first calculation.');
+          if (filters.has(e.f)) throw bad(line,'Use let wet = '+e.f+'(signal, frequency, Q) outside a branch or function. For stereo input put '+e.f+'(frequency, Q) on its own line first.');
           if (e.f === 'tap' || e.f === 'tapSamples') {
             const usage=e.f==='tap'?'TAP(LINE, SECONDS)':'tapSamples(line, samples)';
             if (e.args.length !== 2) throw bad(line, usage);
@@ -842,6 +842,30 @@
         for (const [r,value,origin] of copies) { line=origin; emit(true,'KMOV',r,value); }
       }
     }
+    // Two signals with identical settings can use the two independent
+    // histories of one stereo slot. Match virtual registers before allocation.
+    /** @type {Map<string,number>} */
+    const halfFilters=new Map();
+    /** @param {any} e @param {Map<string, Ent>} env @param {boolean} named */
+    function configureFilter(e,env,named) {
+      const start=Number(named);
+      if (e.args.length!==start+2) throw bad(line,'Use '+e.f+'('+(named?'signal, ':'')+'frequency, Q).');
+      const hz=want(ex(e.args[start],env),e.f), q=want(ex(e.args[start+1],env),e.f);
+      if (!chOf(hz)) throw bad(line,'Use a number or control for the filter frequency.');
+      if (!isC(q) || !(q.c>=0.1 && q.c<=40)) throw bad(line,'Use a constant Q between 0.1 and 40.');
+      const frequency=reg(hz).r;
+      const key=[e.f,frequency,q.c].join('/');
+      const other=halfFilters.get(key);
+      if (named && other!=null) {
+        halfFilters.delete(key);
+        return {index:other,channel:1};
+      }
+      if (filterCount>=MC.NBQ) throw bad(line,'DSP-88 has room for '+MC.NBQ+' stereo filters.');
+      const index=filterCount++;
+      if (named) halfFilters.set(key,index);
+      emit(true,/** @type {string} */ (filters.get(e.f)),index,frequency,0,q.c);
+      return {index,channel:0};
+    }
     /** statements @param {any[]} list @param {Map<string, Ent>} env */
     function sts(list, env) {
       for (const s of list) {
@@ -854,6 +878,12 @@
                 throw bad(line,'Build the band bank before editing individual samples.');
               vectors.define(s.n,s.e,arg=>reg(control(arg,env)).r,arg=>literal(arg,env));
               env.set(s.n,{kind:'bands',v:{c:0}});
+            } else if (list===prog && s.e.k==='call' && filters.has(s.e.f)) {
+              const {index,channel}=configureFilter(s.e,env,true);
+              const x=reg(want(ex(s.e.args[0],env),s.e.f));
+              emit(false,'BK',4,x.r);
+              emit(false,'BQ',4,4,index,channel);
+              env.set(s.n,{kind:'let',v:{r:emit(false,'KLAST',alloc(),4),ch:false}});
             } else if (list===prog && s.e.k==='call' && (s.e.f==='peakHold'||s.e.f==='follow')) {
               const {f,args}=s.e, peak=f==='peakHold';
               if (args.length!==(peak?2:3)) throw bad(line,peak?'Use peakHold(signal, releaseMs).':'Use follow(signal, attackMs, releaseMs).');
@@ -925,14 +955,8 @@
             if (filter) {
               // Filtering B0/B1 after a read would also change earlier aliases.
               if (list!==prog || prog[inputStages]!==s) throw bad(line,'Put input filters before the first calculation.');
-              if (filterCount>=MC.NBQ) throw bad(line,'DSP-88 has room for '+MC.NBQ+' stereo filters.');
-              if (e.args.length!==2) throw bad(line,'Use '+e.f+'(frequency, Q).');
-              const hz=want(ex(e.args[0],env),e.f), q=want(ex(e.args[1],env),e.f);
-              if (!chOf(hz)) throw bad(line,'Use a number or control for the filter frequency.');
-              if (!isC(q) || !(q.c>=0.1 && q.c<=40)) throw bad(line,'Use a constant Q between 0.1 and 40.');
+              const {index}=configureFilter(e,env,false);
               ++inputStages;
-              const index=filterCount++;
-              emit(true,filter,index,reg(hz).r,0,q.c);
               for (const channel of mono?[0]:[0,1]) emit(true,'BQ',channel,channel,index,channel);
               break;
             }
@@ -1220,7 +1244,7 @@ end`);
     const stages=r.prog.code?.filter(c=>c[0]==='BQ').length || 0;
     if (stages) out.push(
       'let history_ = list('+2*stages+', 0)',
-      'def filter_(z, i, x, sr, kind, hz, q)',
+      'def filter_(z, i, sr, kind, x, hz, q)',
       '  let w = 6.283185307179586 * clamp(hz, 10, sr * 0.45) / sr',
       '  let c = cos(w)',
       '  let alpha = sin(w) / (2 * q)',
@@ -1279,7 +1303,7 @@ end`);
         if (mono) out.push('  right = left');
       } else if (m && filters.has(m[1])) {
         for (const channel of mono?['left']:IO) {
-          out.push('  '+channel+' = filter_(history_, '+history+', '+channel+', sr, "'+m[1]+'", '+m[2]);
+          out.push('  '+channel+' = filter_(history_, '+history+', sr, "'+m[1]+'", '+channel+', '+m[2]);
           history+=2;
         }
         if (mono) out.push('  right = left');
@@ -1289,8 +1313,12 @@ end`);
             '  pastL_[n_ % lag_] = left', '  pastR_[n_ % lag_] = right');
           delayed=true;
         }
-        out.push('  '+call.replace(/^(\s*let\s+\w+\s*=\s*)(peakHold|follow)\s*\(/,
-          (_,prefix,name)=>prefix+name+'_(env_, '+(envelope++)+', sr, '));
+        out.push('  '+call.replace(/^(\s*let\s+\w+\s*=\s*)(\w+)\s*\(/, (full,prefix,name)=>{
+          if (name==='peakHold' || name==='follow') return prefix+name+'_(env_, '+(envelope++)+', sr, ';
+          if (!filters.has(name)) return full;
+          history+=2;
+          return prefix+'filter_(history_, '+(history-2)+', sr, "'+name+'", ';
+        }));
       }
     }
     out.push('  push(out_l_, left)', '  push(out_r_, right)', 'end', 'say out_l_', 'say out_r_');

@@ -7712,14 +7712,13 @@ where the 500 ms release still sounds, and the held note the same).
 **49.3 The simple inserts in microcode** (2026-12-12, roadmap DESIGN 1). OPEN THE MACHINE'S opens fifteen of the
 machine's effects as their programs now, the ECHO and fourteen inserts: TRANCE GATE, CHOPPER, FILTER, DRIVE, CRUSHER,
 AUTOPAN, COMPRESSOR, NOISE GATE, WAH, TREMOLO, EXCITER, DE-ESSER, RING MOD and LO-FI (`ui/micro/<name>.json`, the
-screens' copies in `S88Micro.PORTED`); the rest still open as native blocks. Opened, each is a design of the song's,
-hand-written (its listing, no patch), to change and keep; USE puts it on the track as a USER insert with its knobs
-where the insert starts (a program's `defaults`). Paul (2026-12-12): "Don't worry about legacy, we haven't launched
-yet": a port sounds as its insert does, not to the bit, and the microcode's version stays 2 (the instructions below
-are in it).
+screens' copies in `S88Micro.PORTED`); the rest still open as native blocks. Opening a program copies it into the song.
+USE puts it on a track as a USER insert with its initial knob settings.
 
-They are written by **the porter**, `tools/make_micro_ports.mjs` (an assembler: registers by name, a block register
-given back when done with), which writes each file and `ui/os/core/micro-ported.js`. A knob that is a list's place in
+Drive and Exciter open as editable SPL with a faceplate, source and microcode listing. Their
+`@insert` declarations bind them to existing machine names. The other thirteen open as microcode.
+`tools/make_micro_ports.mjs` builds the library from the SPL compiler, the assembler and Echo's JSON.
+A knob that is a list's place in
 the insert (a RATE, a MODE) takes the whole turn over the list. What each leaves out: the TRANCE GATE's pattern is its
 K8 (sixteen bits, all open), not the slot's steps; the FILTER is its low-pass (the slot's mode is not a knob; a native
 FILTER block keeps all three); the RING MOD is FIXED alone (it cannot hear the track's note or the song's key) and its
@@ -7748,14 +7747,14 @@ these (and 49.4's) to the engine, to the bit where no maths function is called, 
 | TRANCE GATE | 100 | 20 | its rounding |
 | CHOPPER | 127 | 40 | its level (its own slices) |
 | FILTER | 67 | 24 | its rounding |
-| DRIVE | 71 | 24 | its rounding |
+| DRIVE | 85 | 24 | its rounding |
 | CRUSHER | 103 | 32 | its rounding |
 | AUTOPAN | 66 | 40 | its rounding |
 | COMPRESSOR | 103 | 44 | 2 to 4% (its peak follower falls as a peak, not as the C++'s mix) |
 | NOISE GATE | 55 | 32 | its rounding (its hold a falling peak, its threshold one) |
 | WAH | 141 | 40 | 1% (its level read every sample, not every 16) |
 | TREMOLO | 119 | 40 | its rounding (its split's one-pole set at 48 kHz) |
-| EXCITER | 114 | 40 | its rounding |
+| EXCITER | 126 | 40 | its rounding |
 | DE-ESSER | 103 | 40 | 10 to 14% (the band taken off, not a shelf moved) |
 | RING MOD | 49 | 40 | its rounding without DRIFT; with it, its level (its drift moves a chunk at a time) |
 | LO-FI | 121 | 60 | under 1%; the MEGAPHONE 19% (its horn a band-pass added, not a peaking EQ) |

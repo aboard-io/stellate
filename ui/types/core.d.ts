@@ -760,7 +760,7 @@ declare var S88Note: S88NoteApi;
 interface SplHost { inspect?:SplCommandCheck; tutorial?(t:HelpTutorial):void; suggest?(id: string): string; song(): any; has(id: string): boolean; check(id: string, args: any): string[]; exec(id: string, args: any): any; whyNot(id: string, args: any): string; lib?(name: string): string | null | Promise<string | null>; here?(): Record<string, any>; /** the work a run may do, in steps (MAX_STEPS, or MAX_STEPS_LIVE in a session) */ steps?: number }
 interface SplResult { studio?:boolean; tutorial?:boolean; ok: boolean; error?: string; line?: number; out: string[]; cmds: number; steps: number }
 interface SplTransition { mode:string; steps:{op:string; parts:number}[] }
-interface SplMetadata { title?: string; icon?: string; about?: string; author?: string; pad?: string; gallery?: string; section?: string; factory?: string }
+interface SplMetadata { title?: string; icon?: string; about?: string; author?: string; pad?: string; gallery?: string; section?: string; factory?: string; insert?: string }
 type SplEditorMode = 'script' | 'design' | 'genre';
 type SplCommandCheck = (id: string, keys: string[], field?: "args"|"try") => string | undefined;
 interface SplScope { bindings:Map<string,{fn:string;literals:unknown[]}>; parameters: Record<string,string[]>; block: string; names: string[]; funcs: string[]; words: string[]; knobs: string[]; imports: string[]; local: boolean }

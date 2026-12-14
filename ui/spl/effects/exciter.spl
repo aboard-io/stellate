@@ -1,0 +1,40 @@
+# @title Exciter
+# @insert EXCITER
+# @icon fx:EXCITER
+# @about Start with Amount at zero. Bring it up slowly and sweep Frequency to hear which part of the sound brightens.
+effect EXCITER
+  about "Add harmonics above a chosen frequency while keeping the original sound."
+  knob FREQ = 40
+  knob DRIVE = 40
+  knob AMOUNT = 40
+  knob COLOUR = 30
+  faceplate "Exciter"
+  meter level
+  signal buzz
+  scope wave 16 ms
+  control FREQ "Frequency" exp 1000 10000 "Hz" "Only the highs above this point feed the exciter."
+  control DRIVE "Drive" linear 3 30 "x" "Push the highs into saturation."
+  control AMOUNT "Amount" linear 0 30 "%" "Add the brightened signal to the original."
+  control COLOUR "Colour" linear 0 100 "%" "Move from odd harmonics to even ones."
+
+  let cutoff = scaled(FREQ)
+  let gain = scaled(DRIVE)
+  let mix = AMOUNT * 0.3
+  let highL = highpass(left, cutoff, 0.707)
+  let highR = highpass(right, cutoff, 0.707)
+  # Filter again to remove any low frequencies created by distortion.
+  let brightL = highpass(colour(highL * gain, COLOUR), cutoff, 0.707)
+  let brightR = highpass(colour(highR * gain, COLOUR), cutoff, 0.707)
+  left = left + brightL * mix
+  right = right + brightR * mix
+
+  def colour(x, blend)
+    let square = x * x
+    return soft(x) * (1 - blend) + square / (square + 1) * (1.5 * blend)
+  end
+  def soft(input)
+    let x = clamp(input, -3, 3)
+    let q = x * x
+    return (q + 27) * x / (9 * q + 27)
+  end
+end
