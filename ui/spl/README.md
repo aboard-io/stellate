@@ -17,7 +17,7 @@ The [interval table](libraries/intervals.spl) comes from [Tonal](https://github.
 | Bring a melody back over a different chord | [River Form](libraries/river-form.spl) · [Try it in Design → Genre → Code](../../docs/RIVER.md) |
 | Compose a piece | [Songs](songs) · [Studio pieces](studios) |
 | Build a factory voice | [Voices](voices) · [Sine](voices/sine.spl) · [Drawbar organ](voices/organ.spl) |
-| Design a rack or effect | [Give a voice its own controls](../../docs/SPL-PANELS.md#give-a-voice-its-own-controls) · [Racks](racks) · [Effects](effects) · [Tremolo](effects/tremolo.spl) |
+| Design a rack or effect | [Give a voice its own controls](../../docs/SPL-PANELS.md#give-a-voice-its-own-controls) · [Racks](racks) · [Effects](effects) · [Tremolo](effects/modulation/tremolo.spl.spl) |
 | Lead into the next section | [Transitions](transitions) · [Breath](transitions/breath.spl) |
 | Transform a phrase | [Mangles](mangles) · [Echo](mangles/echo.spl) |
 | Edit a loop machine | [Digital memory](loss/digital.spl) · [Tape](loss/tape.spl) · [Room](loss/room.spl) · [Optical film](loss/film.spl) · [Worn disc](loss/disc.spl) · [Listening exercise](../../docs/SCENES-AND-LOSS.md#how-much-of-a-sound-survives-ten-copies) |
@@ -60,7 +60,7 @@ Open [Spinning solid](pictures/solid.spl) and find `solid.cam key="pitch" value=
 
 In **Genre → Code**, type `def sec` and press **Tab**. You get `def sections(form)`. Press **Enter** to start the first indented line. Try `def var` to see the inputs to `variation`. Genre rules return values to the players. Song commands belong in Script.
 
-In [Tremolo](effects/tremolo.spl), shorten `speed` to `spe` on the `beatPhase` line. Press **Tab** just after the e. Try misspelling `DEPTH` as `DETPH` and look at the highlighted line. The editor suggests a spelling when the match is clear. You decide whether to change it.
+In [Tremolo](effects/modulation/tremolo.spl.spl), shorten `speed` to `spe` on the `beatPhase` line. Press **Tab** just after the e. Try misspelling `DEPTH` as `DETPH` and look at the highlighted line. The editor suggests a spelling when the match is clear. You decide whether to change it.
 
 Tab looks for names declared above the cursor, including loop variables, function inputs and knobs. A script with `use "panels"` also knows `slider` because panels imports controls. To make your own library functions available, run `npm run spl:index` after editing the file and reload Stellate.
 
@@ -126,7 +126,7 @@ Setting 0 chooses a position along the printed waves. Stellate maps 0–100 to t
 
 ## Preview an effect
 
-Open [Echo](effects/echo.spl) in Script. On the small display tap Preview.
+Open [Echo](effects/delay/echo.spl.spl) in Script. On the small display tap Preview.
 Play Dry, then Effect. The upper trace shows the hit. Below it, the first
 repeat lines up with the first vertical beat line. Move Delay from 4/16 to
 3/16 and watch the repeats cross the beat. Where do they meet it again?
@@ -140,7 +140,7 @@ Use `signal hit 8 beats` to hear a long delay through two bars of 4/4.
 Either signal accepts 1 to 16 beats. Changing tempo resizes the preview.
 A shorter `scope` in milliseconds zooms the picture while the sound plays in full.
 
-Open [Duck](effects/duck.spl) and compare **B Hit** with **B Off**. The
+Open [Duck](effects/dynamics/duck.spl.spl) and compare **B Hit** with **B Off**. The
 middle trace shows a single hit half a second in. Listen for the buzz to
 dip, then raise Release and watch how long the bottom trace takes to recover.
 The test hit stays in the preview. After installing Duck, select a drum
@@ -163,7 +163,7 @@ Each step has its own Undo.
 
 ## Filter a copy of the sound
 
-Try [Exciter](effects/exciter.spl). Turn Amount down to hear the original. Bring it up to add the brightened copy. To hear the copy alone, change the last two output lines to `left = brightL` and `right = brightR`.
+Try [Exciter](effects/drive/exciter.spl.spl). Turn Amount down to hear the original. Bring it up to add the brightened copy. To hear the copy alone, change the last two output lines to `left = brightL` and `right = brightR`.
 
 A filter on its own line processes the stereo input. Give it a signal in a `let` statement to process just that signal, even after other calculations.
 
@@ -178,13 +178,13 @@ Each named filter remembers its own samples. Use the same cutoff variable and Q 
 
 ## Change the number of bands
 
-Open [Band Shuffle](effects/band-shuffle.spl) in Script. Choose **1 beat** under Every, then raise Spread. The green bars show the left channel and the amber bars show the right, from low frequencies to high. Each bar records that band's peak over the preview. The meter reads the band mix before the dry sound and high frequencies come back in.
+Open [Band Shuffle](effects/spectral/band-shuffle.spl.spl) in Script. Choose **1 beat** under Every, then raise Spread. The green bars show the left channel and the amber bars show the right, from low frequencies to high. Each bar records that band's peak over the preview. The meter reads the band mix before the dry sound and high frequencies come back in.
 
 Tap a bar to hear the first second of that band in stereo. The readout shows the band number and its starting centre frequency. The preview lifts quiet bands so you can hear them. Compare their levels using the bars. Press **Effect** to hear the full mix again. Auditioning a band leaves your program alone.
 
 Choose **Source**. Change `let count = 16` to `let count = 7`. Preview again. The meter now has seven columns. With fewer bands, each turn moves a larger part of the spectrum. Try 24 next. In both factory programs you can choose any whole number from 1 to 32. Above 24, the examples use one filter stage per band to leave room for the rest of the circuit. At one band there is nowhere to shuffle.
 
-[Chaos Vocoder](effects/chaos-vocoder.spl) uses the same count setting. A vocoder takes the changing loudness of each band in one sound and applies it to the matching band in a second sound, the **carrier**. In the preview, disconnect Input B to hear two saw waves take over as the carrier. On a track, the saws follow its latest note.
+[Chaos Vocoder](effects/spectral/chaos-vocoder.spl.spl) uses the same count setting. A vocoder takes the changing loudness of each band in one sound and applies it to the matching band in a second sound, the **carrier**. In the preview, disconnect Input B to hear two saw waves take over as the carrier. On a track, the saws follow its latest note.
 
 Try a bank on its own. This example sends alternate bands to opposite sides.
 
@@ -216,17 +216,17 @@ Use `let x = bandState(initial)` inside a band loop to give each band its own me
 
 ## Hear saturation inside a filter
 
-Open [OTA filter](effects/ota-filter.spl) in Script. Set Cutoff near 400 Hz and Resonance near 50%. Raise Drive slowly. Watch the amber wave change shape where the green ramp is loudest. Turn Bass up and down. It changes the output level, so you can bring the low end forward again after raising Resonance.
+Open [OTA filter](effects/filter/ota-filter.spl.spl) in Script. Set Cutoff near 400 Hz and Resonance near 50%. Raise Drive slowly. Watch the amber wave change shape where the green ramp is loudest. Turn Bass up and down. It changes the output level, so you can bring the low end forward again after raising Resonance.
 
 Choose Source and find `let first = saturate(a)`. The chip rounds off the peaks of the first stage before passing its signal to the second. Try changing that one line to `let first = a`. Lower Drive before comparing the two versions. Leave the other stages in place.
 
 Use `saturate(x)` anywhere in an effect equation, including inside a feedback loop. Use `softClip(gain, bias, rate)` at the input when you want to set the bias and oversampling rate. Both use the same clipper. `float32(x)` lets a script round a calculation to single precision at a specific step.
 
-For a different curve, open [Diode WDF](effects/diode-wdf.spl). Set Mix to **Wet**. Raise Drive until the peaks flatten, then lower Tone. The capacitor in this model remembers the previous sample. Its interaction with the two diodes changes how quickly the voltage can follow the input. Try **Dry** to hear what the circuit removed.
+For a different curve, open [Diode WDF](effects/filter/diode-wdf.spl.spl). Set Mix to **Wet**. Raise Drive until the peaks flatten, then lower Tone. The capacitor in this model remembers the previous sample. Its interaction with the two diodes changes how quickly the voltage can follow the input. Try **Dry** to hear what the circuit removed.
 
 ## Build a stereo filter
 
-Open [ZDF filter](effects/zdf-filter.spl). Raise Resonance, then sweep Mode. At **Low** the buzz loses its edge. Stop at **Band** to hear a narrow region around Cutoff. At **High** the bottom drops away. Move Cutoff with each setting and listen for what stays.
+Open [ZDF filter](effects/filter/zdf-filter.spl.spl). Raise Resonance, then sweep Mode. At **Low** the buzz loses its edge. Stop at **Band** to hear a narrow region around Cutoff. At **High** the bottom drops away. Move Cutoff with each setting and listen for what stays.
 
 Choose Source. The three `mark` lines give names to positions on a continuous control. For example, `mark MODE 50 "Band"` changes the readout at the midpoint. The positions on either side still read 49% and 51%.
 
@@ -254,13 +254,13 @@ Turn Cutoff down and watch the sharp drop in the green wave become a curve in am
 
 Write the calculation once. SPL runs it for the left sample and the right sample. Each has its own `memory`. Assigning to `x` sets the output for that channel. A state declared above the loop is shared.
 
-The [ZDF ladder](effects/zdf-ladder.spl) connects four of these stages. Set Poles to 2 to listen halfway along the chain, then turn it to 4 to hear all four stages.
+The [ZDF ladder](effects/filter/zdf-ladder.spl.spl) connects four of these stages. Set Poles to 2 to listen halfway along the chain, then turn it to 4 to hear all four stages.
 
 ## Watch a wave fold
 
-Open [Folder 2X](effects/folder-2x.spl) in Script. Turn **Fold** all the way down. Follow the green ramp from left to right. Now raise **Fold** slowly. Each time the amber line turns back on itself, listen for a change in brightness. Move **Bias** to shift where the turns happen.
+Open [Folder 2X](effects/drive/folder-2x.spl.spl) in Script. Turn **Fold** all the way down. Follow the green ramp from left to right. Now raise **Fold** slowly. Each time the amber line turns back on itself, listen for a change in brightness. Move **Bias** to shift where the turns happen.
 
-Open [Fuzz 2X](effects/fuzz-2x.spl). Raise **Fuzz** and watch the peaks flatten. Match the level with **Dry** before comparing the sounds.
+Open [Fuzz 2X](effects/drive/fuzz-2x.spl.spl). Raise **Fuzz** and watch the peaks flatten. Match the level with **Dry** before comparing the sounds.
 
 Both programs use `scope wave 16 ms`. The traces show the first 16 milliseconds of the left channel on the same scale. The centre line is silence. For longer sounds use `scope 160 ms` to see the peaks from both channels.
 
@@ -268,19 +268,19 @@ Place `waveFold(gain, bias, rate)` or `softClip(gain, bias, rate)` on its own li
 
 ## Hear what a decibel does
 
-In [Compressor](effects/compressor.spl), set **Ratio** to 1:1. Find `let gain = fromDb(change + makeup)`. Try `let gain = fromDb(-6)` instead. The output wave is about half as tall. At 0 dB it returns to its original height.
+In [Compressor](effects/dynamics/compressor.spl.spl), set **Ratio** to 1:1. Find `let gain = fromDb(change + makeup)`. Try `let gain = fromDb(-6)` instead. The output wave is about half as tall. At 0 dB it returns to its original height.
 
 `fromDb` turns a gain in decibels into a multiplier. `toDb` measures the size of a signal. Both `toDb(-0.5)` and `toDb(0.5)` give about −6.02 dB. Silence reads −600 dB so you can keep calculating with a finite number.
 
 Restore the original gain line. Raise Ratio to 4:1 and listen to the start of each hit. Compare three ways to use the same level measurement.
 
-- [Compressor](effects/compressor.spl) turns down loud peaks. Increase Attack to let the first click through.
-- [Noise Gate](effects/noise-gate.spl) turns down quiet tails. Raise Threshold to hear the gate close sooner.
-- [De-esser](effects/de-esser.spl) turns down only the high band. Switch on Listen to hear what the detector hears.
+- [Compressor](effects/dynamics/compressor.spl.spl) turns down loud peaks. Increase Attack to let the first click through.
+- [Noise Gate](effects/dynamics/noise-gate.spl.spl) turns down quiet tails. Raise Threshold to hear the gate close sooner.
+- [De-esser](effects/dynamics/de-esser.spl.spl) turns down only the high band. Switch on Listen to hear what the detector hears.
 
 ## Catch a peak before it arrives
 
-Open [Look Comp](effects/look-comp.spl) in Script. Set **Ratio** to 1:1. Move **Look ahead** from 1.5 to 10 ms. The amber hit moves to the right. Its height stays the same.
+Open [Look Comp](effects/dynamics/look-comp.spl.spl) in Script. Set **Ratio** to 1:1. Move **Look ahead** from 1.5 to 10 ms. The amber hit moves to the right. Its height stays the same.
 
 Now raise **Ratio** and lower **Threshold**. The green trace is what the detector hears. The amber trace is what reaches the output. The detector has a few milliseconds to turn the sound down before the loudest part arrives. Raise **Release** to hear the volume come back more slowly.
 
@@ -294,7 +294,7 @@ In the chip listing, select a DLOOP to trace its delay time or a BENV to trace i
 
 ## See a string go sharp
 
-Open [Stiff string](effects/stiff-string.spl). Set **Pitch** to E4 and **Stiffness** to zero. Choose **Effect**. The amber peaks show frequencies in the ringing string. The numbered lines show where they would fall if every frequency were an exact multiple of the pitch.
+Open [Stiff string](effects/string/stiff-string.spl.spl). Set **Pitch** to E4 and **Stiffness** to zero. Choose **Effect**. The amber peaks show frequencies in the ringing string. The numbered lines show where they would fall if every frequency were an exact multiple of the pitch.
 
 1. Find line 1 at about 330 Hz. That is the fundamental.
 2. Find line 6 at about 1,980 Hz. Listen again with **Stiffness** at 100%.
@@ -308,7 +308,7 @@ The first instruction in Stiff string is `mono()`. It averages left and right be
 
 ## Tune a delay by ear
 
-Open [Plucked string](effects/plucked-string.spl). Leave **Follow** off and raise **Decay**. Move **Pitch** one step from E3. The display reads **F3-40c**, forty cents below F3. A hundred cents make a semitone. Turn **Follow** on and move **Test note** to hear how a track will tune the effect.
+Open [Plucked string](effects/string/plucked-string.spl.spl). Leave **Follow** off and raise **Decay**. Move **Pitch** one step from E3. The display reads **F3-40c**, forty cents below F3. A hundred cents make a semitone. Turn **Follow** on and move **Test note** to hear how a track will tune the effect.
 
 Find `4 / 1200` in the right string. Change the 4 to 0, then try 8. Listen for the slow rise and fall as the strings drift in and out of phase.
 
@@ -316,7 +316,7 @@ Find `4 / 1200` in the right string. Change the 4 to 0, then try 8. Listen for t
 
 ## Reuse a delay circuit
 
-Open [Diffuser](effects/diffuser.spl) and try **Mix** at 100% with **Ring** at zero. Move **Diffuse** from zero to 100%. Watch the amber trace spread beyond the green one. The line `scope 160 ms` zooms in on the first 160 milliseconds. Change it to `scope 80 ms` to see the first reflections more closely. You still hear the full tail. Omit the line to see the whole audition.
+Open [Diffuser](effects/space/diffuser.spl.spl) and try **Mix** at 100% with **Ring** at zero. Move **Diffuse** from zero to 100%. Watch the amber trace spread beyond the green one. The line `scope 160 ms` zooms in on the first 160 milliseconds. Change it to `scope 80 ms` to see the first reflections more closely. You still hear the full tail. Omit the line to see the whole audition.
 
 The function `scatter` takes a delay line as its first argument. The two calls below use the same calculation, each with its own memory.
 
@@ -342,7 +342,7 @@ Both frequency and Q can follow knobs. Try `lowpass(200 + 4000 * TONE, 0.7 + 8 *
 
 ## Hold a sample
 
-Open [Crusher](effects/crusher.spl). Start with Crush and Hold at zero. Raise Crush to change the height of the steps in the amber wave. Lower Crush again, then raise Hold. The flat parts now last longer. Tone softens the edges.
+Open [Crusher](effects/drive/crusher.spl.spl). Start with Crush and Hold at zero. Raise Crush to change the height of the steps in the amber wave. Lower Crush again, then raise Hold. The flat parts now last longer. Tone softens the edges.
 
 Try this in a new effect. Each time the phase wraps, the chip takes another reading of the input. Both sides use the same trigger and remember separate values.
 
@@ -360,9 +360,9 @@ end
 
 `sampleHold` takes a reading when a condition becomes true or a numeric trigger rises above 0.5. It starts at zero. `phaseStep` advances by a fraction of a turn each sample. Replace `phaseStep(1 / 16)` with `phaseHz(1000)` for a thousand readings per second at any supported sample rate. Both clocks advance before reporting their first position. They run independently of the song.
 
-[Ring Mod](effects/ring-mod.spl) uses `phaseHz` for a fast wave and `blockPhaseHz` for slow drift. The latter advances by 64 samples once per DSP block. `softLimit` rounds the peaks and reaches full scale at ±3. `roundAway` rounds to the nearest integer, taking half steps away from zero.
+[Ring Mod](effects/modulation/ring-mod.spl.spl) uses `phaseHz` for a fast wave and `blockPhaseHz` for slow drift. The latter advances by 64 samples once per DSP block. `softLimit` rounds the peaks and reaches full scale at ±3. `roundAway` rounds to the nearest integer, taking half steps away from zero.
 
-[Lo-Fi](effects/lo-fi.spl) gives `noise` a different whole number from 0 to 4294967295 for each stream. Keep the seeds to reproduce the same crackle. Change one to move the clicks without changing the hiss. `lag(burst, 0.4)` moves 40% of the way to the new value on each sample. Use a fixed fraction from 0 to 1.
+[Lo-Fi](effects/drive/lo-fi.spl.spl) gives `noise` a different whole number from 0 to 4294967295 for each stream. Keep the seeds to reproduce the same crackle. Change one to move the clicks without changing the hiss. `lag(burst, 0.4)` moves 40% of the way to the new value on each sample. Use a fixed fraction from 0 to 1.
 
 Open [VHS](https://3.stellate.app/?boot=off#design/effects/vhs) and choose **Loop**. Turn Tracking and Dropouts down. Raise Ticks to hear the heads switch nearly 30 times a second. Now turn Ticks down and raise Tracking. Watch the amber wave move relative to the input. Can you hear both the slow bend and the faster flutter?
 
@@ -372,13 +372,13 @@ Declare each clock, noise stream, lag and sample hold in a top-level `let`. Shar
 
 ## Watch a sound move
 
-Open [Autopan](effects/autopan.spl) and choose a one-beat cycle. The `scope stereo` display puts the left channel above the right. Follow the green and amber shapes across the four beats. At zero Depth they match. At full Depth each side falls silent in turn. Raise Shape to shorten the trip between the speakers.
+Open [Autopan](effects/modulation/autopan.spl.spl) and choose a one-beat cycle. The `scope stereo` display puts the left channel above the right. Follow the green and amber shapes across the four beats. At zero Depth they match. At full Depth each side falls silent in turn. Raise Shape to shorten the trip between the speakers.
 
 `beatPhase(1)` measures one beat in turns from 0 to 1. `sinTurns(phase)` starts at zero and reaches its peak a quarter turn later. `cosTurns(phase)` starts at its peak. A `powers 16 0.125 "beat"` control halves the duration at each step, from sixteen beats to an eighth of a beat.
 
 ## Sweep a filter
 
-Open [Sweeping filter](effects/filter.spl). Set Sweep to one octave. The cutoff moves from its centre up to twice that frequency, back through the centre and down to half. `exp2(octaves)` converts the distance in octaves to a frequency multiplier.
+Open [Sweeping filter](effects/filter/filter.spl.spl). Set Sweep to one octave. The cutoff moves from its centre up to twice that frequency, back through the centre and down to half. `exp2(octaves)` converts the distance in octaves to a frequency multiplier.
 
 Replace both `svfLow` calls with `svfHigh` to hear the other side of the cutoff. Try `svfBand` to isolate the moving band or `svfNotch` to remove it.
 
@@ -388,15 +388,15 @@ let wet = svfLow(left, hz, resonance)
 
 Each call needs its own top-level `let` and keeps its own filter history. Cutoff in Hz and resonance from 0 to 1 can change on every sample. Select the BSVF instruction in the listing to trace both controls.
 
-[Wah](effects/wah.spl) uses the strength of a hit to move the cutoff. Its `choice 0 2` control selects the nearest of three positions. The `mark` lines label them Manual, Up and Down.
+[Wah](effects/filter/wah.spl.spl) uses the strength of a hit to move the cutoff. Its `choice 0 2` control selects the nearest of three positions. The `mark` lines label them Manual, Up and Down.
 
 ## Follow the beat
 
-Open [Tremolo](effects/tremolo.spl) in Script and choose **Preview** on the small display. Raise **Depth** to 100%. The graph shows one bar. At **Pulse** 1×, each beat begins loud and goes quiet halfway through. Turn Pulse to 2× and listen for the extra swell between beats.
+Open [Tremolo](effects/modulation/tremolo.spl.spl) in Script and choose **Preview** on the small display. Raise **Depth** to 100%. The graph shows one bar. At **Pulse** 1×, each beat begins loud and goes quiet halfway through. Turn Pulse to 2× and listen for the extra swell between beats.
 
 `beatPhase(beats)` tells you how far the song has travelled through a repeating cycle. It starts at zero, rises towards one, then returns to zero. Try replacing the phase line with `let phase = beatPhase(3)`. The next swell lands on beat four. Apply the effect to hear how a three-beat pulse moves through four-beat bars.
 
-[Sponsor Duck](effects/sponsor-duck.spl) uses `songPhase(beats)` to lower the volume at the end of a phrase. During playback it works like `beatPhase`. Before the song starts or when you stop, it returns −1. That lets the volume recover. Use `beatPhase` when you want the pulse to continue while stopped.
+[Sponsor Duck](effects/dynamics/sponsor-duck.spl.spl) uses `songPhase(beats)` to lower the volume at the end of a phrase. During playback it works like `beatPhase`. Before the song starts or when you stop, it returns −1. That lets the volume recover. Use `beatPhase` when you want the pulse to continue while stopped.
 
 Try `signal buzz 7 beats from beat 28`. The preview shows beats 28 through 34, so you can see the dip at the end of bar eight and hear the return. Count the first beat as 1. The preview starts with empty effect memory and leaves the song playhead alone.
 
@@ -411,7 +411,7 @@ Use a number, a knob or a calculation that stays constant through a processing b
 
 ## Let the track tune an effect
 
-Open [Second string](effects/string.spl) in Script. On the small display, tap **Preview**. Leave **Test note** at **None** and listen to **Effect**. The string starts at 220 Hz. Move **Test note** to A4 and listen again. The ringing moves up an octave. Switch **Follow** off to compare with the fixed pitch.
+Open [Second string](effects/string/string.spl.spl) in Script. On the small display, tap **Preview**. Leave **Test note** at **None** and listen to **Effect**. The string starts at 220 Hz. Move **Test note** to A4 and listen again. The ringing moves up an octave. Switch **Follow** off to compare with the fixed pitch.
 
 `trackNote` is the latest MIDI note number on the track. It starts at −1 and can keep its value after a key is released. Use it for pitch and read `trackGate` for key releases. A send has no track note. The test setting stays in the preview. When you apply the effect, the track supplies the note.
 
@@ -426,7 +426,7 @@ Select the `if` line in the effect listing to find `KNOTE`. DSP-88 reads the not
 
 ## Shape a sound with a key
 
-Open [Key swell](effects/key-swell.spl) in Script and choose **Preview** on the small display. Set **Test hold** to 50%. The top trace shows a steady buzz. The lower trace rises while the key is down, then falls halfway through the preview. Raise **Release** and listen for a longer tail. Lower **Velocity** and try again with **Touch** at zero. How much difference does a softer strike make now?
+Open [Key swell](effects/dynamics/key-swell.spl.spl) in Script and choose **Preview** on the small display. Set **Test hold** to 50%. The top trace shows a steady buzz. The lower trace rises while the key is down, then falls halfway through the preview. Raise **Release** and listen for a longer tail. Lower **Velocity** and try again with **Touch** at zero. How much difference does a softer strike make now?
 
 Only the preview uses Test hold and Velocity. Apply Key swell to a track with held notes. Drum hits leave the gate closed.
 
@@ -462,13 +462,13 @@ Open [ZDF Ladder](https://3.stellate.app/?boot=off#design/effects/zdf-ladder) an
 
 Click the number beside **Drive**. The first line softens the peaks. Click again to see how the effect turns down the output as you add drive. A third click takes you to the starting value. The number always shows where the next click will go. Press Escape to leave the text field before playing a note with the computer keyboard.
 
-Run [Echo](effects/echo.spl) and open its SPL in **Design → Music Effect** on the large display. Put the cursor on the line beginning with `let secs`. The amber numbers in the **SPL** column show where the chip calculates the delay. Click a numbered step to return to its formula. Blank cells mark work the chip does automatically.
+Run [Echo](effects/delay/echo.spl.spl) and open its SPL in **Design → Music Effect** on the large display. Put the cursor on the line beginning with `let secs`. The amber numbers in the **SPL** column show where the chip calculates the delay. Click a numbered step to return to its formula. Blank cells mark work the chip does automatically.
 
 Change `15.99` to `14.99`. Look for the new value under **Draft Microcode**. You can inspect the instructions and cycle count before changing the sound. **Revert** discards the edit. **Apply** updates the effect.
 
 The effect preview shows two DSP-88 limits. **Cycles** measure processing cost. **REG** counts the most writable scalar registers the program needs at once. The chip has 172 available after reserving the inputs. A long chain of calculations can reuse a handful of registers. If the compiler reports that the registers are full, move a calculation closer to where you use it or combine partial results earlier.
 
-Choose **Design → Music Effect → Factory → Smoother**. The SPL label means you can edit the factory design in your song. Its [source file](effects/smoother.spl) defines the filter and its controls. If you change the file in the repository, run `npm run spl:index` to regenerate the factory program and `npm run spl:check` to check it.
+Choose **Design → Music Effect → Factory → Smoother**. The SPL label means you can edit the factory design in your song. Its [source file](effects/dynamics/smoother.spl.spl) defines the filter and its controls. If you change the file in the repository, run `npm run spl:index` to regenerate the factory program and `npm run spl:check` to check it.
 
 To hear how it works, turn **Sense** to zero and lower **Base**. Then raise **Sense** and listen to the start of each hit. The two filters open when their outputs differ. Find the assignments to `firstL` and `secondL` in the listing. The chip can write each result directly into its state register once the old value is no longer needed.
 
@@ -476,7 +476,7 @@ Now select the last assignment to `left`. Look below `END`. The chip still has t
 
 ## Wire a DSP patch
 
-Open [Tremolo patch](effects/patch-tremolo.spl) in Script. Press **Run** to build it, then choose **Board** in Music Effect Design. Follow the wire from `rate` to `lfo`. Change the upper limit of the rate knob from 12 Hz to 6 Hz. Open **SPL** to see the new limit beside the knob. **Apply** sends text edits back to the board.
+Open [Tremolo patch](effects/modulation/patch-tremolo.spl.spl) in Script. Press **Run** to build it, then choose **Board** in Music Effect Design. Follow the wire from `rate` to `lfo`. Change the upper limit of the rate knob from 12 Hz to 6 Hz. Open **SPL** to see the new limit beside the knob. **Apply** sends text edits back to the board.
 
 A small patch can use the same source format. This one trades the left and right channels.
 
@@ -497,17 +497,17 @@ To contribute a template, copy an `effects/patch-*.spl` file. Give it a new name
 
 ## Give a knob a list of values
 
-[Trance Gate](effects/trance-gate.spl) offers three step lengths. This line converts the knob position into beats.
+[Trance Gate](effects/modulation/trance-gate.spl.spl) offers three step lengths. This line converts the knob position into beats.
 
 ```spl
 let beats = [0.25, 0.5, 0.125][scaled(RATE)]
 ```
 
-Use a `choice` or `steps` control starting at zero, or a switch. Give each position one fixed number. Fractions like `1/3` work too. The compiler checks the length against the control and evaluates the selection once per chip block. [Ping-Pong](effects/ping-pong.spl) maps nine positions to straight, dotted and triplet delays.
+Use a `choice` or `steps` control starting at zero, or a switch. Give each position one fixed number. Fractions like `1/3` work too. The compiler checks the length against the control and evaluates the selection once per chip block. [Ping-Pong](effects/delay/ping-pong.spl.spl) maps nine positions to straight, dotted and triplet delays.
 
 ## Follow an echo around the loop
 
-Open [Machine Echo](effects/machine-echo.spl) in Script. Set **Time** near 250 ms and raise **Feedback**. Each orange peak in the preview is another trip through the delay. Turn **Tone** down. The first repeat still sounds bright compared with the last because every trip passes through the filter again.
+Open [Machine Echo](effects/delay/machine-echo.spl.spl) in Script. Set **Time** near 250 ms and raise **Feedback**. Each orange peak in the preview is another trip through the delay. Turn **Tone** down. The first repeat still sounds bright compared with the last because every trip passes through the filter again.
 
 Choose **Source**. Find `let wetL = cubicSat(darkL)` and the matching line for the right channel. Try replacing the two calls with `darkL` and `darkR`. This removes the soft bend that rounds off loud peaks. Use **Revert** to restore the original.
 
@@ -516,39 +516,39 @@ Choose **Source**. Find `let wetL = cubicSat(darkL)` and the matching line for t
 - `cubicSat(signal)` rounds peaks with a cubic curve and limits the output to ±1.
 - `float32(value)` rounds a result to single precision. In the feedback loop even small rounding differences can accumulate.
 
-The separate [Echo](effects/echo.spl) example measures delay in sixteenths and includes a dry/wet mix.
+The separate [Echo](effects/delay/echo.spl.spl) example measures delay in sixteenths and includes a dry/wet mix.
 
 ## Edit a gate or a repeating slice
 
-Open [Trance Gate](effects/trance-gate.spl) and choose **Source**. Find `stepMask`. Each `x` opens the gate. Replace one with a dot and preview the gap. The first step is zero. The mask repeats after its last mark and accepts 1 to 32 marks. The example resets the index after 16 steps. To change that cycle, change both 16s on the `position` line to the length you want.
+Open [Trance Gate](effects/modulation/trance-gate.spl.spl) and choose **Source**. Find `stepMask`. Each `x` opens the gate. Replace one with a dot and preview the gap. The first step is zero. The mask repeats after its last mark and accepts 1 to 32 marks. The example resets the index after 16 steps. To change that cycle, change both 16s on the `position` line to the length you want.
 
-[Amp Tremolo](effects/amp-tremolo.spl) uses `syncPhase(beats, freeHz)`. A positive beat length aligns the wave to the song at the start of each chip block. Set beats to zero to keep the wave moving at the free rate through a seek.
+[Amp Tremolo](effects/modulation/amp-tremolo.spl.spl) uses `syncPhase(beats, freeHz)`. A positive beat length aligns the wave to the song at the start of each chip block. Set beats to zero to keep the wave moving at the free rate through a seek.
 
-[Chopper](effects/chopper.spl) makes four decisions at the start of a slice. Each `noiseBlock(seed)` with the same seed draws the next block from one stream in declaration order. Use `noise(seed)` for independent generators that start alike.
+[Chopper](effects/modulation/chopper.spl.spl) makes four decisions at the start of a slice. Each `noiseBlock(seed)` with the same seed draws the next block from one stream in declaration order. Use `noise(seed)` for independent generators that start alike.
 
 Try [Tape](https://3.stellate.app/?boot=off#design/effects/tape). Choose **Loop**, play a high key and raise **Wow**. Listen for two speeds of pitch change. Turn on **Brake** and release it before the sound dies. Now let it stop completely before you release it. How does the restart sound different?
 
-In [the source](effects/tape.spl), change the fast oscillator from 6.3 Hz to 3 Hz. The longer bend stays the same. Look for `let motion = slideKnob(WOW)`. With `automation step`, ordinary knob reads take the new value at the start of the audio block. `slideKnob` spreads that change evenly across the block. It starts at the first setting and reaches each new setting on the last sample. Give it a knob name and use the result in as many calculations as you like. The chip uses one BSLIDE instruction per ramp.
+In [the source](effects/delay/tape.spl.spl), change the fast oscillator from 6.3 Hz to 3 Hz. The longer bend stays the same. Look for `let motion = slideKnob(WOW)`. With `automation step`, ordinary knob reads take the new value at the start of the audio block. `slideKnob` spreads that change evenly across the block. It starts at the first setting and reaches each new setting on the last sample. Give it a knob name and use the result in as many calculations as you like. The chip uses one BSLIDE instruction per ramp.
 
-[Ensemble B](effects/ensemble.spl) uses `phaseFrom(rateHz, initialTurns)` to start each oscillator at a different point. Changing the rate leaves the phase continuous. A `blockTap` can read a distant head before `delaySamples` records a nearer one on the same line. [Ensemble C](effects/ensemble-c.spl) adds `@revision C` to the same `@insert` name. Design selects the revision when you open the effect. Existing copies keep their code. Both versions use `automation step` to take knob changes immediately at the next audio block.
+[Ensemble B](effects/modulation/ensemble.spl.spl) uses `phaseFrom(rateHz, initialTurns)` to start each oscillator at a different point. Changing the rate leaves the phase continuous. A `blockTap` can read a distant head before `delaySamples` records a nearer one on the same line. [Ensemble C](effects/modulation/ensemble-c.spl.spl) adds `@revision C` to the same `@insert` name. Design selects the revision when you open the effect. Existing copies keep their code. Both versions use `automation step` to take knob changes immediately at the next audio block.
 
-[Transient](effects/transient.spl) uses `automation 16` to follow quick knob moves. Put the declaration above the signal code. During a change the mixer reads the ramp at the first sample of each group of 16. Try `automation 32` to spend fewer cycles. Omit the line for the default timing, which reads the end of each group of 64. The interval limits block length even when the knobs stay still. That keeps a clock-driven sweep steady.
+[Transient](effects/dynamics/transient.spl.spl) uses `automation 16` to follow quick knob moves. Put the declaration above the signal code. During a change the mixer reads the ramp at the first sample of each group of 16. Try `automation 32` to spend fewer cycles. Omit the line for the default timing, which reads the end of each group of 64. The interval limits block length even when the knobs stay still. That keeps a clock-driven sweep steady.
 
-Try [Formant](effects/formant.spl). Click **Loop** with a buzz selected and slide Vowel from EE to OO. Three resonances move together while the buzz keeps the same pitch. Start from AH and raise Move to sweep through the vowels every four beats. Each channel keeps its own filter history inside the stereo loop.
+Try [Formant](effects/filter/formant.spl.spl). Click **Loop** with a buzz selected and slide Vowel from EE to OO. Three resonances move together while the buzz keeps the same pitch. Start from AH and raise Move to sweep through the vowels every four beats. Each channel keeps its own filter history inside the stereo loop.
 
 Use `scope spectrum 5000 Hz` in another faceplate to see the same graph. The numbers under the bars are frequencies. The tallest bar marks the strongest frequency in the output. The display covers 60 dB below that peak. Choose an upper limit between 500 and 16000 Hz.
 
-[Flanger](effects/flanger.spl) uses `let echo = feedbackDelay(tape, left, distance, gain, 0)`. The result is the delayed signal. Mix in the original yourself. Try changing the last argument to 0.5 to darken each repeat. Feedback ranges from −1 to 1 and damping from 0 to 1. Use a separate line per channel among the first four lines. Keep feedback below unity in magnitude for a fading echo.
+[Flanger](effects/modulation/flanger.spl.spl) uses `let echo = feedbackDelay(tape, left, distance, gain, 0)`. The result is the delayed signal. Mix in the original yourself. Try changing the last argument to 0.5 to darken each repeat. Feedback ranges from −1 to 1 and damping from 0 to 1. Use a separate line per channel among the first four lines. Keep feedback below unity in magnitude for a fading echo.
 
-[Doubler](effects/doubler.spl) uses `let target = noiseHz(21305, 4)` to pick a new value four times a second. The first draw happens immediately. The chip rounds each period up to a whole sample. Give it a fixed positive rate and an integer seed from 0 to 4294967295. Follow with `let drift = lag(target, 0.000015)` to turn the jumps into gradual changes.
+[Doubler](effects/delay/doubler.spl.spl) uses `let target = noiseHz(21305, 4)` to pick a new value four times a second. The first draw happens immediately. The chip rounds each period up to a whole sample. Give it a fixed positive rate and an integer seed from 0 to 4294967295. Follow with `let drift = lag(target, 0.000015)` to turn the jumps into gradual changes.
 
-[Wider](effects/wider.spl) uses `delaySamples(line, signal, samples)` to hear a short copy of the signal. The chip reads each sample before writing the next, even when the delay is shorter than a block. Reserve a dedicated line among the first four. Lookahead takes the first two when enabled.
+[Wider](effects/space/wider.spl.spl) uses `delaySamples(line, signal, samples)` to hear a short copy of the signal. The chip reads each sample before writing the next, even when the delay is shorter than a block. Reserve a dedicated line among the first four. Lookahead takes the first two when enabled.
 
 Use `blockTap(line, samples)` to read the delay as it stood before the block's writes. Read each line before writing it. For short delays that need to hear writes from earlier in the same block, use `tapSamples` throughout the effect. The chip processes up to 64 samples in a block.
 
 ## Add a factory effect
 
-Copy [Line Enhancer](effects/line-enhancer.spl) into a new file in `ui/spl/effects/`. Give the file a lowercase name with hyphens and the effect a unique name starting with a letter. Keep the title, icon and listening tip directly above the effect. Use the next free `# @factory` number (15 after Look Comp). Existing numbers keep saved commands pointing at the same design. Leave out that line to publish a Script example alone.
+Copy [Line Enhancer](effects/filter/line-enhancer.spl.spl) into a new file in `ui/spl/effects/`. Give the file a lowercase name with hyphens and the effect a unique name starting with a letter. Keep the title, icon and listening tip directly above the effect. Use the next free `# @factory` number (15 after Look Comp). Existing numbers keep saved commands pointing at the same design. Leave out that line to publish a Script example alone.
 
 To edit a machine insert, find its `@insert` line in `ui/spl/effects/`. Keep the exact machine name in both the declaration and the effect header. Keep the four controls in their original order with their original defaults. Check the generated program against the previous one and the native insert. An insert already has a place in the machine menu, so leave out `@factory`.
 
@@ -558,7 +558,7 @@ For a listening exercise, open **Line Enhancer**, set Mix to 100 and start with 
 
 ## Switch effects in Mix
 
-Run [Echo](effects/echo.spl) and [Tremolo](effects/tremolo.spl) in Script. Open **Mix → Inserts** and add **USER**. Choose a program under **Design**. The icon comes from its `@icon` line and the knobs from its faceplate. Switching programs loads their starting settings and keeps the slot’s mix and bypass. Undo restores the previous program and knob values. Choose **Dry** to disconnect a program, or bypass it to keep the settings.
+Run [Echo](effects/delay/echo.spl.spl) and [Tremolo](effects/modulation/tremolo.spl.spl) in Script. Open **Mix → Inserts** and add **USER**. Choose a program under **Design**. The icon comes from its `@icon` line and the knobs from its faceplate. Switching programs loads their starting settings and keeps the slot’s mix and bypass. Undo restores the previous program and knob values. Choose **Dry** to disconnect a program, or bypass it to keep the settings.
 
 ## Edit a shared effect
 
@@ -1177,3 +1177,11 @@ loss.set k=0 key="period" value="3 beats"
 ~~~
 
 Positive periods count sixteenths. A negative period gives hundredths of a hertz, so `-50` takes two seconds per cycle. Choose a value from the panel. Zero is invalid. Phase offset is in degrees. Use `loss.phase k=0` to restart the clock without losing a pass.
+
+## Where the files go
+
+Each kind of script has a folder (effects, racks, studios, libraries and so on), and a kind may file its scripts one
+folder down by family: `effects/filter/wah.spl`, `effects/delay/echo.spl`, `libraries/modular/east.spl`. A script's
+name is still its id wherever it is filed (`effects/wah`, `use "east"`), so names are unique across a kind's folders,
+and moving a file between folders changes nothing that uses it. Folder names are lowercase. `node tools/spl_catalog.mjs`
+checks this and writes where each one is.

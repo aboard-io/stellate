@@ -5,6 +5,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { splRead, splNames } from '../tools/spl_files.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ctx = vm.createContext({ window: {}, console });
@@ -124,7 +125,7 @@ for (const [src, line, want] of fails2) {
 // demo song's generator (tools/make_songs.js bj) makes them
 {
   const dir = join(root, 'ui/spl/libraries'), files = readdirSync(dir).filter(f => f.endsWith('.spl'));
-  const hostL = Object.assign({}, host, { lib: n => { try { return readFileSync(join(dir, n + '.spl'), 'utf8'); } catch (e) { return null; } } });
+  const hostL = Object.assign({}, host, { lib: n => { try { return splRead('libraries', n); } catch (e) { return null; } } });
   const music = src => P.run('use "music"\n' + src, hostL);
   for (const v of [0, 128, 2.5]) {
     const bad = await music('say score(melody([60], [beats(1, 1)]), beats(0, 1), ' + v + ')');
@@ -280,7 +281,7 @@ end`);
   check(ops.filter(c=>c[0]==='KNOTE').length===1 && noteOp<ops.findIndex(c=>c[0]==='SAMPLE') &&
     ops[noteOp][4]===2 && probe.sourceLines[noteOp]===2 && !dual.prog.code.some(c=>c[0]==='KNOTE'),
     'trackNote reads the newest track note once per chunk on its first SPL line');
-  const swell=E.from(readFileSync(join(root,'ui/spl/effects/key-swell.spl'),'utf8'));
+  const swell=E.from(splRead('effects','key-swell'));
   const keys=swell.prog.code.filter(c=>c[0]==='KNOTE');
   check(keys.length===2 && keys[0][4]===0 && keys[1][4]===1,'Key swell shares its gate and velocity reads');
   for (const [gate,vel] of [[0,0],[1,0.25],[1,1],[0,0.75]]) {
@@ -337,7 +338,7 @@ end`);
     }),name+' preserves the old state through both outputs and across the chunk boundary');
   }
   for (const f of ['lowpass', 'folder', 'echo', 'tremolo', 'string', 'smoother', 'line-enhancer', 'plucked-string', 'diffuser', 'stiff-string', 'look-comp', 'fuzz-2x', 'folder-2x', 'zdf-filter', 'zdf-ladder', 'ota-filter', 'diode-wdf', 'drive', 'exciter', 'compressor', 'noise-gate', 'de-esser', 'autopan', 'filter', 'wah', 'crusher', 'ring-mod', 'lo-fi', 'trance-gate', 'chopper', 'amp-tremolo', 'machine-echo', 'wider', 'ping-pong', 'flanger', 'doubler', 'transient', 'sponsor-duck', 'ensemble', 'ensemble-c']) {
-    const src = readFileSync(join(root, 'ui/spl/effects', f + '.spl'), 'utf8'), r = E.from(src), p = r.prog, v = MC.verify(p);
+    const src = splRead('effects',f), r = E.from(src), p = r.prog, v = MC.verify(p);
     let worst = 0, refOk = true, eng1 = true;
     for (const knobs of [p.defaults, p.defaults.map((_, i) => (i * 37 + 13) % 101), p.defaults.map(() => 0), p.defaults.map(() => 100)]) {
       const ref = await S.run(E.reference(r, inL, inR, { knobs, sr }), quiet);
@@ -386,7 +387,7 @@ end`);
   let limit;
   try { E.from('effect HUGE\nrepeat 64\nrepeat 64\nleft = left * 0.99\nend\nend\nend'); } catch(e) { limit=e; }
   check(limit?.line===4 && limit.message.includes('1024 instructions'),'stop unrolling at the chip instruction limit on the source line');
-  const enhancer=E.from(readFileSync(join(root,'ui/spl/effects/line-enhancer.spl'),'utf8'));
+  const enhancer=E.from(splRead('effects','line-enhancer'));
   const mono=enhancer.prog.code;
   check(mono.filter(c=>c[0]==='BK').length===1 && mono.at(-1).join()==='BMOV,1,0,0' &&
     enhancer.prog.spl.split('\n')[enhancer.sourceLines.at(-1)-1].trim()==='right = left' &&
@@ -396,7 +397,7 @@ end`);
     check(out.every((v,i)=>Math.abs(v)<2 && v===other[i]) && out.some(v=>Math.abs(v)>0.1),
       'a sharp attack at full Speed stays finite on both channels in mode '+mode);
   }
-  const smooth=E.from(readFileSync(join(root,'ui/spl/effects/smoother.spl'),'utf8'));
+  const smooth=E.from(splRead('effects','smoother'));
   const factory=JSON.parse(readFileSync(join(root,'ui/micro/smoother.json'),'utf8'));
   check(factory.spl===smooth.prog.spl && JSON.stringify(factory.code)===JSON.stringify(smooth.prog.code),
     'the factory design contains the editable Smoother source and its compiled instructions');
@@ -479,7 +480,7 @@ end`);
     check((code[tap][2]>=8)===hoist && write[2]===2 && js.R.every((v,i)=>Math.abs(v-expected[i])<1e-6 &&
       v===Math.fround(engine[1][i]) && js.L[i]===Math.fround(l[i])),name+' delay shares output safely and respects clock buffers '+(ref.error||''));
   }
-  const look=E.from(readFileSync(join(root,'ui/spl/effects/look-comp.spl'),'utf8'));
+  const look=E.from(splRead('effects','look-comp'));
   const lookRows=MC.instructionRows(look.prog);
   check(lookRows.filter(row=>row.op==='DLOOP' && row.sources.some(i=>lookRows[i].op==='BK')).length===2 &&
     lookRows.filter(row=>row.op==='BENV' && row.sources.some(i=>lookRows[i].op==='KMOV')).length===2 &&
@@ -508,7 +509,7 @@ end`);
       Math.abs(db.R[i]-10**(y[i]/20))<1e-6 && db.L[i]===Math.fround(engine[0][i]) &&
       db.R[i]===Math.fround(engine[1][i]) && Math.abs(db.L[i]-JSON.parse(ref.out[0])[i])<1e-5),
       'dB uses absolute amplitude, a finite floor for silence and unity at 0 dB');
-    const gate=E.from(readFileSync(join(root,'ui/spl/effects/noise-gate.spl'),'utf8')).prog;
+    const gate=E.from(splRead('effects','noise-gate')).prog;
     check(gate.code.filter(c=>c[0]==='BGT').length===2,'both gate decisions use DSP block comparisons');
     const compare=E.from('effect TEST\nlet level = follow(left, 1, 1)\nlet flag = 0\nif left > right\n  flag = 1\nend\nleft = flag\nright = level\nend');
     const a=Array.from({length:137},(_,i)=>(i%3-1)/4), b=a.map(()=>0);
@@ -574,7 +575,7 @@ end`);
   try { E.from(header+'left = left * 0.5\nend'); } catch(e) { unused=e; }
   check(unused?.line===4 && /delayedLeft/.test(unused.message),'flag an unused mixer delay at its declaration');
   for (const name of ['chaos-vocoder','band-shuffle']) {
-    const src=readFileSync(join(root,'ui/spl/effects',name+'.spl'),'utf8');
+    const src=splRead('effects',name);
     for (let count=1;count<=32;count++) {
       const text=src.replace('let count = 16','let count = '+count);
       const r=E.from(text), p=r.prog, rows=MC.instructionRows(p), mix=rows.find(row=>row.op==='VMIX');
@@ -653,7 +654,7 @@ end`);
       'equal noise seeds reproduce the same stream on two independent generators');
   }
   {
-    const src=readFileSync(join(root,'ui/spl/effects/transient.spl'),'utf8');
+    const src=splRead('effects','transient');
     const make=header=>E.from(src.replace('automation 16',header)).prog;
     const normal=make(''), fine=make('automation 16'), medium=make('automation 32'), stepped=make('automation step');
     check(!normal.automation && fine.automation===16 && medium.automation===32 &&
@@ -700,7 +701,7 @@ end`);
     }),'nextSeed preserves all 32 bits across chunks and seedNoise reads the sign bit '+(ref.error||''));
   }
   {
-    const r=E.from(readFileSync(join(root,'ui/spl/effects/tape.spl'),'utf8'));
+    const r=E.from(splRead('effects','tape'));
     const l=Array.from({length:211},(_,i)=>+(i===0)), right=l.map(()=>0), knobs=[40,90,80,0];
     const ref=await S.run(E.reference(r,l,right,{sr,knobs}),quiet);
     const js=MC.machine(r.prog,sr).run(l,right,knobs);
@@ -711,7 +712,7 @@ end`);
     }),'Tape record head, fractional delay and independent hiss in SPL, JavaScript and WASM '+(ref.error||''));
   }
   {
-    const r=E.from(readFileSync(join(root,'ui/spl/effects/formant.spl'),'utf8'));
+    const r=E.from(splRead('effects','formant'));
     const bpm=117,pos=0.5,inc=bpm/(15*sr),knobs=[45,92,60,100];
     const l=Array.from({length:137},(_,i)=>+(i===0)), right=l.map(()=>0);
     const ref=await S.run(E.reference(r,l,right,{sr,bpm,pos,knobs}),quiet);
@@ -1021,7 +1022,7 @@ end`);
     try { E.from('effect BAD\n'+body+'\nend'); } catch(e) { err=e; }
     check(err?.line===body.split('\n').length+1 && msg.test(err.message),'clock mistake explained on the correct line: '+msg);
   }
-  const tremoloSource = readFileSync(join(root, 'ui/spl/effects/tremolo.spl'), 'utf8');
+  const tremoloSource = splRead('effects','tremolo');
   const face = E.from(tremoloSource).face;
   check(face.signal==='buzz' && JSON.stringify(E.from(tremoloSource.replace('signal buzz','signal hit')).prog.code)===
     JSON.stringify(E.from(tremoloSource).prog.code), 'the preview signal leaves DSP code unchanged');
@@ -1050,7 +1051,7 @@ end`);
   const stores = E.from('effect STORE\n  state n = 0\n  n = 2\n  left = 0\nend');
   check(stores.prog.code.every(([op,r],i)=>op==='KSET' ? stores.sourceLines[i]===(r===8 ? 3 : 4)
     : op!=='BK' || stores.sourceLines[i]===(r===2 ? 4 : 0)), 'folded state and output stores retain their assignment lines');
-  const prog = f => E.from(readFileSync(join(root, 'ui/spl/effects', f + '.spl'), 'utf8')).prog;
+  const prog = f => E.from(splRead('effects',f)).prog;
   const SR = 48000, sine = hz => Float32Array.from({ length: 9600 }, (_, i) => 0.5 * Math.sin(2 * Math.PI * hz * i / SR));
   const rms = (y, from = 4800) => { let a = 0; for (let i = from; i < y.length; ++i) a += y[i] * y[i]; return Math.sqrt(a / (y.length - from)); };
   const steady = new Float32Array(SR).fill(1), tremolo = prog('tremolo');

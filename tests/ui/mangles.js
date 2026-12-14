@@ -10,6 +10,8 @@ module.exports = (H, assert) => {
   const T = {}, { M, K, V, U } = H, A = window.S88App, C = window.S88C, Doc = window.S88Doc, NT = window.S88Note, S = window.S88Schema;
   const dir = path.join(__dirname, '..', '..', 'ui', 'spl', 'mangles');
   const scripts = d => fs.readdirSync(d).filter(f => f.endsWith('.spl')).map(f => f.replace(/\.spl$/, '')).sort();
+  // (a kind filed in folders, effects/filter/wah.spl: each script's path below the kind, without .spl)
+  const filed = d => fs.readdirSync(d).flatMap(f => fs.statSync(path.join(d, f)).isDirectory() ? scripts(path.join(d, f)).map(g => f + '/' + g) : f.endsWith('.spl') ? [f.replace(/\.spl$/, '')] : []).sort();
   const lints = what => { K.lint.clear(); K.cmdless.clear(); K.tipless.clear(); H.frames(1); K.overlaps.clear(); K.bounds.clear(); H.frames(1);
     assert.deepStrictEqual([[...K.lint.keys()], [...K.cmdless], [...K.tipless], [...K.overlapCheck()], [...K.boundsCheck()]], [[], [], [], [], []], 'the lints hold on ' + what + ' ' + JSON.stringify([...K.lint.values()])); };
   // a graph, whatever order its nodes were added in: the nodes by name, the cables as they are
@@ -88,7 +90,8 @@ module.exports = (H, assert) => {
   T['mangle-spl: an EFFECT written in SPL, run through the real commands, is a design a USER insert plays; its SPL view the block as written'] = async () => {
     const start = V.clone(M.song), edir = path.join(__dirname, '..', '..', 'ui', 'spl', 'effects');
     try {
-      for (const f of scripts(edir)) {
+      const all = filed(edir); assert(all.length >= 60, 'the effects, in their folders');
+      for (const f of all) {
         const p = await made(path.join(edir, f + '.spl')), r = window.S88Micro.verify(p);
         assert(p.tool === 'MUSIC EFFECT' && r.ok && p.cost === r.cost && p.code.some(c => c[0] === 'SAMPLE') && /^effect /m.test(p.spl || '') && !p.graph, f + ': a program, checked, the block kept: ' + JSON.stringify([p.tool, r, (p.spl || '').slice(0, 40)]));
         H.page('design'); C.exec('design.tool', { value: 2 }); U.design.prog = 0; H.frames(2); lints(f + ' open on DESIGN');

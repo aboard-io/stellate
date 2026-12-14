@@ -948,6 +948,70 @@ window.S88App.splModules = [
   }
 ];
 window.S88App.splPaths = {
+  "effects/doubler": "effects/delay/doubler",
+  "effects/echo": "effects/delay/echo",
+  "effects/machine-echo": "effects/delay/machine-echo",
+  "effects/patch-tape-delay": "effects/delay/patch-tape-delay",
+  "effects/ping-pong": "effects/delay/ping-pong",
+  "effects/tape": "effects/delay/tape",
+  "effects/crusher": "effects/drive/crusher",
+  "effects/drive": "effects/drive/drive",
+  "effects/exciter": "effects/drive/exciter",
+  "effects/folder-2x": "effects/drive/folder-2x",
+  "effects/folder": "effects/drive/folder",
+  "effects/fuzz-2x": "effects/drive/fuzz-2x",
+  "effects/lo-fi": "effects/drive/lo-fi",
+  "effects/patch-bass-split": "effects/drive/patch-bass-split",
+  "effects/patch-cab-sim": "effects/drive/patch-cab-sim",
+  "effects/patch-dirt-box": "effects/drive/patch-dirt-box",
+  "effects/compressor": "effects/dynamics/compressor",
+  "effects/de-esser": "effects/dynamics/de-esser",
+  "effects/duck": "effects/dynamics/duck",
+  "effects/key-swell": "effects/dynamics/key-swell",
+  "effects/look-comp": "effects/dynamics/look-comp",
+  "effects/noise-gate": "effects/dynamics/noise-gate",
+  "effects/smoother": "effects/dynamics/smoother",
+  "effects/sponsor-duck": "effects/dynamics/sponsor-duck",
+  "effects/transient": "effects/dynamics/transient",
+  "effects/diode-wdf": "effects/filter/diode-wdf",
+  "effects/filter": "effects/filter/filter",
+  "effects/formant": "effects/filter/formant",
+  "effects/line-enhancer": "effects/filter/line-enhancer",
+  "effects/lowpass": "effects/filter/lowpass",
+  "effects/ota-filter": "effects/filter/ota-filter",
+  "effects/patch-auto-wah": "effects/filter/patch-auto-wah",
+  "effects/patch-isolator": "effects/filter/patch-isolator",
+  "effects/patch-steep-band": "effects/filter/patch-steep-band",
+  "effects/wah": "effects/filter/wah",
+  "effects/zdf-filter": "effects/filter/zdf-filter",
+  "effects/zdf-ladder": "effects/filter/zdf-ladder",
+  "effects/amp-tremolo": "effects/modulation/amp-tremolo",
+  "effects/autopan": "effects/modulation/autopan",
+  "effects/chopper": "effects/modulation/chopper",
+  "effects/ensemble-c": "effects/modulation/ensemble-c",
+  "effects/ensemble": "effects/modulation/ensemble",
+  "effects/flanger": "effects/modulation/flanger",
+  "effects/patch-orbit": "effects/modulation/patch-orbit",
+  "effects/patch-ring-mod": "effects/modulation/patch-ring-mod",
+  "effects/patch-tremolo": "effects/modulation/patch-tremolo",
+  "effects/ring-mod": "effects/modulation/ring-mod",
+  "effects/trance-gate": "effects/modulation/trance-gate",
+  "effects/tremolo": "effects/modulation/tremolo",
+  "effects/vhs": "effects/modulation/vhs",
+  "effects/diffuser": "effects/space/diffuser",
+  "effects/patch-fdn-4": "effects/space/patch-fdn-4",
+  "effects/wider": "effects/space/wider",
+  "effects/band-shuffle": "effects/spectral/band-shuffle",
+  "effects/chaos-vocoder": "effects/spectral/chaos-vocoder",
+  "effects/patch-bank-vocoder": "effects/spectral/patch-bank-vocoder",
+  "effects/patch-escalator": "effects/spectral/patch-escalator",
+  "effects/patch-spectral-blur": "effects/spectral/patch-spectral-blur",
+  "effects/patch-spectral-freeze": "effects/spectral/patch-spectral-freeze",
+  "effects/patch-spectral-morph": "effects/spectral/patch-spectral-morph",
+  "effects/patch-whisper-robot": "effects/spectral/patch-whisper-robot",
+  "effects/plucked-string": "effects/string/plucked-string",
+  "effects/stiff-string": "effects/string/stiff-string",
+  "effects/string": "effects/string/string",
   "libraries/east": "libraries/modular/east",
   "libraries/racks": "libraries/modular/racks",
   "libraries/west": "libraries/modular/west"
@@ -1185,41 +1249,39 @@ window.S88App.splMetadata = {
     "icon": "vidAdjust",
     "about": "Start with this clip's settings. Try a change, then compare with Before."
   },
-  "effects/amp-tremolo": {
-    "title": "Amp Tremolo",
-    "insert": "TREMOLO",
-    "icon": "fx:TREMOLO",
-    "about": "Turn up Depth. Switch from Amp to Harmonic to hear the bass and treble take turns. Vibrato bends the pitch."
+  "effects/doubler": {
+    "title": "Doubler",
+    "insert": "DOUBLER",
+    "icon": "fx:DOUBLER",
+    "about": "Turn Spread up on headphones. The original moves left. Raise Depth and listen to the pitch of the copy on the right."
   },
-  "effects/autopan": {
-    "title": "Autopan",
-    "insert": "AUTOPAN",
-    "icon": "fx:AUTOPAN",
-    "about": "Use headphones. Raise Depth and listen to the sound cross the centre. Turn Shape up to make it jump between sides."
+  "effects/echo": {
+    "title": "Echo",
+    "icon": "mg:ECHO",
+    "about": "Each line marks a beat. Try Delay at 4/16, then 3/16. Where does the first repeat land?"
   },
-  "effects/band-shuffle": {
-    "title": "Band shuffle",
-    "factory": "2",
-    "icon": "fx:VOCODER",
-    "about": "Set Every to one beat. Listen for a different part of the buzz to jump forward each beat. Raise Spread to pull neighbouring bands apart."
+  "effects/machine-echo": {
+    "title": "Machine Echo",
+    "insert": "ECHO",
+    "icon": "fx:ECHO",
+    "about": "Raise Feedback to hear several repeats. Lower Tone and listen to the high frequencies fade with each trip around the loop."
   },
-  "effects/chaos-vocoder": {
-    "title": "Chaos vocoder",
-    "factory": "1",
-    "icon": "fx:VOCODER",
-    "about": "Set Every to two beats. Raise Chaos and listen in stereo. The bands scatter, then meet in the centre every other beat."
+  "effects/patch-tape-delay": {
+    "title": "Tape Delay patch",
+    "icon": "link",
+    "about": "Raise Feedback to hear the repeats. Lower Tone to take a little more treble away on each pass."
   },
-  "effects/chopper": {
-    "title": "Chopper",
-    "insert": "CHOPPER",
-    "icon": "fx:CHOPPER",
-    "about": "Raise Chance to repeat earlier slices. Set Reverse to zero before trying Pitch down. Listen for a slower, lower copy."
+  "effects/ping-pong": {
+    "title": "Ping-Pong",
+    "insert": "PING-PONG",
+    "icon": "fx:PING-PONG",
+    "about": "Turn up Feedback. Follow the repeats from left to right, then bring Spread down to hear them meet in the middle."
   },
-  "effects/compressor": {
-    "title": "Compressor",
-    "insert": "COMPRESSOR",
-    "icon": "fx:COMPRESSOR",
-    "about": "Start at 1:1. Raise Ratio, then lengthen Attack to let the start of the hit through."
+  "effects/tape": {
+    "title": "Tape",
+    "insert": "TAPE",
+    "icon": "fx:TAPE",
+    "about": "Hold a pitch and raise Wow. Listen for a slow bend with a quicker tremble riding on it. Turn on Brake and let the reel coast."
   },
   "effects/crusher": {
     "title": "Crusher",
@@ -1227,76 +1289,17 @@ window.S88App.splMetadata = {
     "icon": "fx:CRUSHER",
     "about": "Raise Crush to see steps in the height of the wave. Raise Hold to stretch each step in time."
   },
-  "effects/de-esser": {
-    "title": "De-esser",
-    "insert": "DE-ESSER",
-    "icon": "fx:DE-ESSER",
-    "about": "Turn on Listen to isolate the hiss. Move Frequency until you hear the sharp edge, then turn Listen off and lower Threshold."
-  },
-  "effects/diffuser": {
-    "title": "Diffuser",
-    "factory": "10",
-    "icon": "fx:HALL",
-    "about": "Set Mix to 100 and Ring to zero. Raise Diffuse to scatter a single hit into a cloud of echoes."
-  },
-  "effects/diode-wdf": {
-    "title": "Diode WDF",
-    "factory": "9",
-    "icon": "fx:DRIVE",
-    "about": "Raise Drive and watch the peaks flatten. Lower Tone, then blend some of the sharp edge back with Mix."
-  },
-  "effects/doubler": {
-    "title": "Doubler",
-    "insert": "DOUBLER",
-    "icon": "fx:DOUBLER",
-    "about": "Turn Spread up on headphones. The original moves left. Raise Depth and listen to the pitch of the copy on the right."
-  },
   "effects/drive": {
     "title": "Drive",
     "insert": "DRIVE",
     "icon": "fx:DRIVE",
     "about": "Raise Drive and watch the peaks flatten. Turn Bite up to clip one side sooner, then soften the edge with Tone."
   },
-  "effects/duck": {
-    "title": "Duck",
-    "icon": "mixSidechain",
-    "about": "Hear the dip as B hits. Raise Release."
-  },
-  "effects/echo": {
-    "title": "Echo",
-    "icon": "mg:ECHO",
-    "about": "Each line marks a beat. Try Delay at 4/16, then 3/16. Where does the first repeat land?"
-  },
-  "effects/ensemble-c": {
-    "title": "Ensemble C",
-    "insert": "ENSEMBLE",
-    "revision": "C",
-    "icon": "fx:ENSEMBLE",
-    "about": "Start with Width at zero. Raise Width on headphones, then slow the movement with Rate."
-  },
-  "effects/ensemble": {
-    "title": "Ensemble B",
-    "insert": "ENSEMBLE",
-    "icon": "fx:ENSEMBLE",
-    "about": "Start with Width at zero. Raise Width on headphones, then slow the movement with Rate."
-  },
   "effects/exciter": {
     "title": "Exciter",
     "insert": "EXCITER",
     "icon": "fx:EXCITER",
     "about": "Start with Amount at zero. Bring it up slowly and sweep Frequency to hear which part of the sound brightens."
-  },
-  "effects/filter": {
-    "title": "Sweeping filter",
-    "insert": "FILTER",
-    "icon": "fx:FILTER",
-    "about": "Set Cycle to four beats. Raise Sweep to hear the sound brighten and soften. Resonance brings out the moving edge."
-  },
-  "effects/flanger": {
-    "title": "Flanger",
-    "insert": "FLANGER",
-    "icon": "fx:FLANGER",
-    "about": "Start with Depth at its lowest. Move Manual to hear the notches shift, then raise Depth to widen the sweep."
   },
   "effects/folder-2x": {
     "title": "Folder 2X",
@@ -1309,73 +1312,17 @@ window.S88App.splMetadata = {
     "icon": "fx:DRIVE",
     "about": "Raise Drive slowly. Listen for new harmonics each time the wave folds back."
   },
-  "effects/formant": {
-    "title": "Formant",
-    "insert": "FORMANT",
-    "icon": "fx:FORMANT",
-    "about": "Drag Vowel from EE to OO. The pitch stays put. Three peaks in the sound move together."
-  },
   "effects/fuzz-2x": {
     "title": "Fuzz 2X",
     "factory": "6",
     "icon": "fx:FUZZ",
     "about": "Lower Fuzz, then raise Bias. Listen for a brighter edge as the two halves of the wave become uneven."
   },
-  "effects/key-swell": {
-    "title": "Key swell",
-    "icon": "fx:TRANSIENT",
-    "about": "Shorten Test hold to hear the release. Lower Velocity to hear a softer strike."
-  },
-  "effects/line-enhancer": {
-    "title": "Line enhancer",
-    "factory": "13",
-    "icon": "fx:FILTER",
-    "about": "Turn Mode from tones to noise. What can the filter predict?"
-  },
   "effects/lo-fi": {
     "title": "Lo-Fi",
     "insert": "LO-FI",
     "icon": "fx:LO-FI",
     "about": "Turn Noise down and compare Phone, Radio and Horn. Now bring the hiss back and listen for the occasional crackle."
-  },
-  "effects/look-comp": {
-    "title": "Look Comp",
-    "factory": "14",
-    "icon": "fx:COMPRESSOR",
-    "about": "Set Ratio to 1:1 and move Look ahead. Watch the hit shift. Raise Ratio to hear the peak soften."
-  },
-  "effects/lowpass": {
-    "title": "Low pass",
-    "icon": "fx:FILTER",
-    "about": "Lower Cutoff until the buzz sounds soft. Raise the resonance and listen for a whistle."
-  },
-  "effects/machine-echo": {
-    "title": "Machine Echo",
-    "insert": "ECHO",
-    "icon": "fx:ECHO",
-    "about": "Raise Feedback to hear several repeats. Lower Tone and listen to the high frequencies fade with each trip around the loop."
-  },
-  "effects/noise-gate": {
-    "title": "Noise Gate",
-    "insert": "NOISE GATE",
-    "icon": "fx:NOISE GATE",
-    "about": "Raise Threshold until the tail goes quiet. Lengthen Release to bring back a gentler fade."
-  },
-  "effects/ota-filter": {
-    "title": "OTA filter",
-    "factory": "5",
-    "icon": "fx:FILTER",
-    "about": "Set Cutoff near 400 Hz. Raise Resonance until the buzz whistles, then turn up Bass to bring back the bottom."
-  },
-  "effects/patch-auto-wah": {
-    "title": "Auto-Wah patch",
-    "icon": "link",
-    "about": "Play a soft sound followed by a loud one. Raise Range and listen for the filter opening wider."
-  },
-  "effects/patch-bank-vocoder": {
-    "title": "Bank Vocoder patch",
-    "icon": "link",
-    "about": "Choose a second input. Increase Release and listen to each band hold its level longer."
   },
   "effects/patch-bass-split": {
     "title": "Bass Split patch",
@@ -1392,20 +1339,162 @@ window.S88App.splMetadata = {
     "icon": "link",
     "about": "Raise Drive for a rougher edge. Bring Tone down until the high frequencies soften."
   },
-  "effects/patch-escalator": {
-    "title": "Escalator patch",
-    "icon": "link",
-    "about": "Choose how many strong frequencies to keep. Raise Climb and listen for them to move upwards."
+  "effects/compressor": {
+    "title": "Compressor",
+    "insert": "COMPRESSOR",
+    "icon": "fx:COMPRESSOR",
+    "about": "Start at 1:1. Raise Ratio, then lengthen Attack to let the start of the hit through."
   },
-  "effects/patch-fdn-4": {
-    "title": "Fdn 4 patch",
+  "effects/de-esser": {
+    "title": "De-esser",
+    "insert": "DE-ESSER",
+    "icon": "fx:DE-ESSER",
+    "about": "Turn on Listen to isolate the hiss. Move Frequency until you hear the sharp edge, then turn Listen off and lower Threshold."
+  },
+  "effects/duck": {
+    "title": "Duck",
+    "icon": "mixSidechain",
+    "about": "Hear the dip as B hits. Raise Release."
+  },
+  "effects/key-swell": {
+    "title": "Key swell",
+    "icon": "fx:TRANSIENT",
+    "about": "Shorten Test hold to hear the release. Lower Velocity to hear a softer strike."
+  },
+  "effects/look-comp": {
+    "title": "Look Comp",
+    "factory": "14",
+    "icon": "fx:COMPRESSOR",
+    "about": "Set Ratio to 1:1 and move Look ahead. Watch the hit shift. Raise Ratio to hear the peak soften."
+  },
+  "effects/noise-gate": {
+    "title": "Noise Gate",
+    "insert": "NOISE GATE",
+    "icon": "fx:NOISE GATE",
+    "about": "Raise Threshold until the tail goes quiet. Lengthen Release to bring back a gentler fade."
+  },
+  "effects/smoother": {
+    "title": "Smoother",
+    "factory": "12",
+    "icon": "fx:FILTER",
+    "about": "Lower Base, then raise Sense. Listen for the attack returning as the tail stays soft."
+  },
+  "effects/sponsor-duck": {
+    "title": "Sponsor Duck",
+    "insert": "SPONSOR DUCK",
+    "icon": "fx:SPONSOR DUCK",
+    "about": "Listen for the dip at the end of bar eight. Switch Length to one beat, then raise Fade to soften the return."
+  },
+  "effects/transient": {
+    "title": "Transient",
+    "insert": "TRANSIENT",
+    "icon": "fx:TRANSIENT",
+    "about": "Turn Attack below zero to soften the click. Raise Sustain to bring out the tail. Set both to zero to hear the original shape."
+  },
+  "effects/diode-wdf": {
+    "title": "Diode WDF",
+    "factory": "9",
+    "icon": "fx:DRIVE",
+    "about": "Raise Drive and watch the peaks flatten. Lower Tone, then blend some of the sharp edge back with Mix."
+  },
+  "effects/filter": {
+    "title": "Sweeping filter",
+    "insert": "FILTER",
+    "icon": "fx:FILTER",
+    "about": "Set Cycle to four beats. Raise Sweep to hear the sound brighten and soften. Resonance brings out the moving edge."
+  },
+  "effects/formant": {
+    "title": "Formant",
+    "insert": "FORMANT",
+    "icon": "fx:FORMANT",
+    "about": "Drag Vowel from EE to OO. The pitch stays put. Three peaks in the sound move together."
+  },
+  "effects/line-enhancer": {
+    "title": "Line enhancer",
+    "factory": "13",
+    "icon": "fx:FILTER",
+    "about": "Turn Mode from tones to noise. What can the filter predict?"
+  },
+  "effects/lowpass": {
+    "title": "Low pass",
+    "icon": "fx:FILTER",
+    "about": "Lower Cutoff until the buzz sounds soft. Raise the resonance and listen for a whistle."
+  },
+  "effects/ota-filter": {
+    "title": "OTA filter",
+    "factory": "5",
+    "icon": "fx:FILTER",
+    "about": "Set Cutoff near 400 Hz. Raise Resonance until the buzz whistles, then turn up Bass to bring back the bottom."
+  },
+  "effects/patch-auto-wah": {
+    "title": "Auto-Wah patch",
     "icon": "link",
-    "about": "Begin with a short hit. Raise Decay and listen to four lines of echoes merge into a room."
+    "about": "Play a soft sound followed by a loud one. Raise Range and listen for the filter opening wider."
   },
   "effects/patch-isolator": {
     "title": "Isolator patch",
     "icon": "link",
     "about": "Turn Mid down. Move Split and listen for which frequencies disappear between the bass and treble."
+  },
+  "effects/patch-steep-band": {
+    "title": "Steep Band patch",
+    "icon": "link",
+    "about": "Raise Low to cut the bass. Lower High until only a narrow band remains."
+  },
+  "effects/wah": {
+    "title": "Wah",
+    "insert": "WAH",
+    "icon": "fx:WAH",
+    "about": "Start in Manual and sweep Position. Switch to Up and listen to the filter open with each hit."
+  },
+  "effects/zdf-filter": {
+    "title": "ZDF filter",
+    "factory": "3",
+    "icon": "fx:FILTER",
+    "about": "Raise Resonance and sweep Mode. At 50% the narrow band around Cutoff comes through on its own."
+  },
+  "effects/zdf-ladder": {
+    "title": "ZDF ladder",
+    "factory": "8",
+    "icon": "fx:FILTER",
+    "about": "Set Cutoff near 500 Hz. Sweep Poles from 2 to 4 and listen for the top of the buzz to soften."
+  },
+  "effects/amp-tremolo": {
+    "title": "Amp Tremolo",
+    "insert": "TREMOLO",
+    "icon": "fx:TREMOLO",
+    "about": "Turn up Depth. Switch from Amp to Harmonic to hear the bass and treble take turns. Vibrato bends the pitch."
+  },
+  "effects/autopan": {
+    "title": "Autopan",
+    "insert": "AUTOPAN",
+    "icon": "fx:AUTOPAN",
+    "about": "Use headphones. Raise Depth and listen to the sound cross the centre. Turn Shape up to make it jump between sides."
+  },
+  "effects/chopper": {
+    "title": "Chopper",
+    "insert": "CHOPPER",
+    "icon": "fx:CHOPPER",
+    "about": "Raise Chance to repeat earlier slices. Set Reverse to zero before trying Pitch down. Listen for a slower, lower copy."
+  },
+  "effects/ensemble-c": {
+    "title": "Ensemble C",
+    "insert": "ENSEMBLE",
+    "revision": "C",
+    "icon": "fx:ENSEMBLE",
+    "about": "Start with Width at zero. Raise Width on headphones, then slow the movement with Rate."
+  },
+  "effects/ensemble": {
+    "title": "Ensemble B",
+    "insert": "ENSEMBLE",
+    "icon": "fx:ENSEMBLE",
+    "about": "Start with Width at zero. Raise Width on headphones, then slow the movement with Rate."
+  },
+  "effects/flanger": {
+    "title": "Flanger",
+    "insert": "FLANGER",
+    "icon": "fx:FLANGER",
+    "about": "Start with Depth at its lowest. Move Manual to hear the notches shift, then raise Depth to widen the sweep."
   },
   "effects/patch-orbit": {
     "title": "Orbit patch",
@@ -1416,6 +1505,73 @@ window.S88App.splMetadata = {
     "title": "Ring Mod patch",
     "icon": "link",
     "about": "Move Pitch slowly. Listen for the two new tones spreading away from the original pitch."
+  },
+  "effects/patch-tremolo": {
+    "title": "Tremolo patch",
+    "icon": "link",
+    "about": "Turn Depth up and notice how far the level falls between pulses. Rate sets their speed."
+  },
+  "effects/ring-mod": {
+    "title": "Ring Mod",
+    "insert": "RING MOD",
+    "icon": "fx:RING MOD",
+    "about": "Sweep Frequency slowly. Each pitch splits into two. Raise Drift to hear the pair move, then raise Shape to add more pairs."
+  },
+  "effects/trance-gate": {
+    "title": "Trance Gate",
+    "insert": "TRANCE GATE",
+    "icon": "fx:TRANCE GATE",
+    "about": "Turn Depth up and listen to the gaps. Raise Swing to delay every other opening. In Source, replace an x with a dot to skip that step."
+  },
+  "effects/tremolo": {
+    "title": "Tremolo",
+    "icon": "pMod",
+    "about": "Set Depth to full. Double the pulse and count the swells between beat lines."
+  },
+  "effects/vhs": {
+    "title": "VHS",
+    "insert": "VHS",
+    "icon": "fx:VHS",
+    "about": "Hold a key and raise Tracking. Listen for the pitch to drift. Turn Tracking down and raise Ticks to hear the rotating heads switch."
+  },
+  "effects/diffuser": {
+    "title": "Diffuser",
+    "factory": "10",
+    "icon": "fx:HALL",
+    "about": "Set Mix to 100 and Ring to zero. Raise Diffuse to scatter a single hit into a cloud of echoes."
+  },
+  "effects/patch-fdn-4": {
+    "title": "Fdn 4 patch",
+    "icon": "link",
+    "about": "Begin with a short hit. Raise Decay and listen to four lines of echoes merge into a room."
+  },
+  "effects/wider": {
+    "title": "Wider",
+    "insert": "WIDER",
+    "icon": "fx:WIDER",
+    "about": "Raise Width with headphones on. Switch Mono on and listen for what disappears when the channels meet."
+  },
+  "effects/band-shuffle": {
+    "title": "Band shuffle",
+    "factory": "2",
+    "icon": "fx:VOCODER",
+    "about": "Set Every to one beat. Listen for a different part of the buzz to jump forward each beat. Raise Spread to pull neighbouring bands apart."
+  },
+  "effects/chaos-vocoder": {
+    "title": "Chaos vocoder",
+    "factory": "1",
+    "icon": "fx:VOCODER",
+    "about": "Set Every to two beats. Raise Chaos and listen in stereo. The bands scatter, then meet in the centre every other beat."
+  },
+  "effects/patch-bank-vocoder": {
+    "title": "Bank Vocoder patch",
+    "icon": "link",
+    "about": "Choose a second input. Increase Release and listen to each band hold its level longer."
+  },
+  "effects/patch-escalator": {
+    "title": "Escalator patch",
+    "icon": "link",
+    "about": "Choose how many strong frequencies to keep. Raise Climb and listen for them to move upwards."
   },
   "effects/patch-spectral-blur": {
     "title": "Spectral Blur patch",
@@ -1432,55 +1588,16 @@ window.S88App.splMetadata = {
     "icon": "link",
     "about": "Choose a second input. Move Levels first, then Phases, and compare what each takes from that sound."
   },
-  "effects/patch-steep-band": {
-    "title": "Steep Band patch",
-    "icon": "link",
-    "about": "Raise Low to cut the bass. Lower High until only a narrow band remains."
-  },
-  "effects/patch-tape-delay": {
-    "title": "Tape Delay patch",
-    "icon": "link",
-    "about": "Raise Feedback to hear the repeats. Lower Tone to take a little more treble away on each pass."
-  },
-  "effects/patch-tremolo": {
-    "title": "Tremolo patch",
-    "icon": "link",
-    "about": "Turn Depth up and notice how far the level falls between pulses. Rate sets their speed."
-  },
   "effects/patch-whisper-robot": {
     "title": "Whisper/Robot patch",
     "icon": "link",
     "about": "Turn Whisper up. Listen for the pitched robot voice turning into breath."
-  },
-  "effects/ping-pong": {
-    "title": "Ping-Pong",
-    "insert": "PING-PONG",
-    "icon": "fx:PING-PONG",
-    "about": "Turn up Feedback. Follow the repeats from left to right, then bring Spread down to hear them meet in the middle."
   },
   "effects/plucked-string": {
     "title": "Plucked string",
     "factory": "4",
     "icon": "oPLUCK",
     "about": "Raise Decay to hear the two strings ring together. Turn on Follow and move Test note."
-  },
-  "effects/ring-mod": {
-    "title": "Ring Mod",
-    "insert": "RING MOD",
-    "icon": "fx:RING MOD",
-    "about": "Sweep Frequency slowly. Each pitch splits into two. Raise Drift to hear the pair move, then raise Shape to add more pairs."
-  },
-  "effects/smoother": {
-    "title": "Smoother",
-    "factory": "12",
-    "icon": "fx:FILTER",
-    "about": "Lower Base, then raise Sense. Listen for the attack returning as the tail stays soft."
-  },
-  "effects/sponsor-duck": {
-    "title": "Sponsor Duck",
-    "insert": "SPONSOR DUCK",
-    "icon": "fx:SPONSOR DUCK",
-    "about": "Listen for the dip at the end of bar eight. Switch Length to one beat, then raise Fade to soften the return."
   },
   "effects/stiff-string": {
     "title": "Stiff string",
@@ -1492,59 +1609,6 @@ window.S88App.splMetadata = {
     "title": "Second string",
     "icon": "oPLUCK",
     "about": "Move Test note to hear the string retune. Turn Follow off to use the fixed pitch."
-  },
-  "effects/tape": {
-    "title": "Tape",
-    "insert": "TAPE",
-    "icon": "fx:TAPE",
-    "about": "Hold a pitch and raise Wow. Listen for a slow bend with a quicker tremble riding on it. Turn on Brake and let the reel coast."
-  },
-  "effects/trance-gate": {
-    "title": "Trance Gate",
-    "insert": "TRANCE GATE",
-    "icon": "fx:TRANCE GATE",
-    "about": "Turn Depth up and listen to the gaps. Raise Swing to delay every other opening. In Source, replace an x with a dot to skip that step."
-  },
-  "effects/transient": {
-    "title": "Transient",
-    "insert": "TRANSIENT",
-    "icon": "fx:TRANSIENT",
-    "about": "Turn Attack below zero to soften the click. Raise Sustain to bring out the tail. Set both to zero to hear the original shape."
-  },
-  "effects/tremolo": {
-    "title": "Tremolo",
-    "icon": "pMod",
-    "about": "Set Depth to full. Double the pulse and count the swells between beat lines."
-  },
-  "effects/vhs": {
-    "title": "VHS",
-    "insert": "VHS",
-    "icon": "fx:VHS",
-    "about": "Hold a key and raise Tracking. Listen for the pitch to drift. Turn Tracking down and raise Ticks to hear the rotating heads switch."
-  },
-  "effects/wah": {
-    "title": "Wah",
-    "insert": "WAH",
-    "icon": "fx:WAH",
-    "about": "Start in Manual and sweep Position. Switch to Up and listen to the filter open with each hit."
-  },
-  "effects/wider": {
-    "title": "Wider",
-    "insert": "WIDER",
-    "icon": "fx:WIDER",
-    "about": "Raise Width with headphones on. Switch Mono on and listen for what disappears when the channels meet."
-  },
-  "effects/zdf-filter": {
-    "title": "ZDF filter",
-    "factory": "3",
-    "icon": "fx:FILTER",
-    "about": "Raise Resonance and sweep Mode. At 50% the narrow band around Cutoff comes through on its own."
-  },
-  "effects/zdf-ladder": {
-    "title": "ZDF ladder",
-    "factory": "8",
-    "icon": "fx:FILTER",
-    "about": "Set Cutoff near 500 Hz. Sweep Poles from 2 to 4 and listen for the top of the buzz to soften."
   },
   "lessons/bell": {
     "icon": "oFM",

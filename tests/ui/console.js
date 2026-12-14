@@ -802,9 +802,10 @@ module.exports = (H, assert) => {
     const errs = () => U.console.log.filter(e => e.k === 'err').map(e => e.s);
     try {
       // the lists are the folders
-      for (const k of A.SPL_SHIPPED) assert.deepStrictEqual(k.files, fs.readdirSync(path.join(dir, k.kind)).filter(f => f.endsWith('.spl')).map(f => f.replace(/\.spl$/, '')).sort(), 'the ' + k.name + ' listed are ui/spl/' + k.kind + '\'s');
+      const filed = (/** @type {string} */ kind) => fs.readdirSync(path.join(dir, kind)).flatMap(f => fs.statSync(path.join(dir, kind, f)).isDirectory() ? fs.readdirSync(path.join(dir, kind, f)).filter(g => A.splPaths[kind + '/' + g.replace(/\.spl$/, '')] === kind + '/' + f + '/' + g.replace(/\.spl$/, '')) : [f]).filter(f => f.endsWith('.spl')).map(f => f.replace(/\.spl$/, '')).sort(); // (one folder down too, effects/filter; not mangles/patched, the alternatives the catalog leaves out)
+      for (const k of A.SPL_SHIPPED) assert.deepStrictEqual(k.files, filed(k.kind), 'the ' + k.name + ' listed are ui/spl/' + k.kind + '\'s');
       await run('open'); assert(U.console.links.some(l => l.line === 'open songs') && U.console.links.some(l => l.line === 'open studios'), 'open: the kinds as links: ' + U.console.links.map(l => l.line).join('|'));
-      await run('open studies'); assert(U.console.links.some(l => l.line === 'open studios/tape-study'), 'a kind: its scripts as links');
+      await run('open studies'); assert(U.console.links.some(l => l.line === 'open studios/' + A.SPL_SHIPPED.find(k => k.kind === 'studios').files[0]), 'a kind: its scripts as links');
       const genres = JSON.parse(fs.readFileSync(path.join(dir, 'genres/index.json'), 'utf8')).genres;
       await run('open genres'); assert(said().some(s => s.startsWith(genres.length + ' GENRES')) && U.console.links.some(l => l.line === 'open genres/house'), 'the genres, from their index: ' + said().join('|'));
       await run('open examples/fugue');
