@@ -75,6 +75,15 @@ for (const [name, osc, cube] of [
   const pd = await render(songOf({ type: 'TABLE', table: 'PD', pos: 0, posY: 20, morph: { on: 1, mode: 'ENV', depth: 70, axis: 1, env: { a: 0, d: 500, s: 10, r: 100 } } }));
   check(fine(pd) && diff(pd, pd).rms > 0.005, 'a PD saw with its DCW on an envelope: sounding');
 }
+// ---- a meta cube: NOISE at one end (a generator), SINE at the other; between, both; Y the noise's TONE
+{
+  const at = (pos, posY = 127) => render(songOf({ type: 'TABLE', table: 'NOISE', pos, posY }));
+  const sine = await render(songOf({ wave: 0 })), n0 = await at(0), n1 = await at(127), mid = await at(64), dark = await at(0, 20);
+  check(diff(n1, sine).max === 0, 'NOISE cube on its right: the sine, sample for sample');
+  check(fine(n0) && diff(n0, sine).rms > 0.003 && diff(n0, sine).max > 0.05, 'on its left: noise, sounding, not the sine');
+  check(fine(mid) && diff(mid, sine).rms > 0.003 && diff(mid, n0).rms > 0.003, 'between: neither end');
+  check(fine(dark) && diff(dark, n0).rms > 0.003, 'TONE down: a darker noise');
+}
 // ---- the LFO cube: a CUBE LFO reads its shape from a set's frames; LFO n SHAPE moves it between them
 {
   const lfoSong = (lfo0, routes = []) => { const s = songOf({ wave: 2 }); const p = s.tracks[1].patch; p.cut = 50; p.res = 40;

@@ -721,6 +721,8 @@ interface S88KitApi {
   /** a chip dragged onto a control that can be moved (HIG 10) */
   source(id: string, x: number, y: number, w: number, h: number, o: { label: string, art?: (p: number) => number, on?: boolean, col?: Colour, tip?: string, cmds?: string[], drop: (dest: any) => void, click?: () => void }): void; dropDest: any;
   more(id: string, x: number, y: number, w: number, o?: { label?: string, less?: string, tip?: string, face?: Colour }): boolean; isMore(id: string): boolean;
+  /** a named control's name width: the widest among those at the same left edge (docs/HIG.md 2, tabular) */
+  labelW(x: number, w: number, label: string, lw?: number): number;
   radar(id: string, x: number, y: number, w: number, h: number, axes: any[], o?: { title?: string, col?: Colour }): void;
   xy(id: string, x: number, y: number, w: number, h: number, a: any, b: any, o?: { title?: string, col?: Colour, ids?: [string, string], curve?: (x: number) => number, draw?: (x: number, y: number, w: number, h: number) => void }): void;
   section(x: number, y: number, w: number, title: string, c?: Colour): void;

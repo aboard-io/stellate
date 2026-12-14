@@ -1043,13 +1043,15 @@ M.TABLE_ROM = ['SAW', 'SQUARE', 'DRAWN'].map((name, k) => ({ name, cat: 'BASIC',
 // (docs/CUBE.md) the generated sets: frames the oscillator works out (exact at any pitch). X is the shape, Y a setting of
 // it (a pulse's width, a PD wave's DCW). Their frames here are pictures (each shape at Y's two ends: dims [shapes, 2, 1]);
 // and LFO SHAPES, the row a CUBE LFO starts from. Tables.cpp's builtinTableRom makes the same
-M.GEN = { BASICS: ['SINE', 'TRIANGLE', 'SAW', 'PULSE'], COMBINED: ['TRI&SAW', 'PULSE&SAW', 'PULSE&TRI', 'PULSE&TRI&SAW'], PD: M.PD_SHAPES };
-M.GEN_Y = { BASICS: 'WIDTH', COMBINED: 'WIDTH', PD: 'DCW' };
+// NOISE is a meta cube: a generator (noise) at one end, a wave at the other, and both between
+M.GEN = { BASICS: ['SINE', 'TRIANGLE', 'SAW', 'PULSE'], COMBINED: ['TRI&SAW', 'PULSE&SAW', 'PULSE&TRI', 'PULSE&TRI&SAW'], PD: M.PD_SHAPES, NOISE: ['NOISE', 'SINE'] };
+M.GEN_Y = { BASICS: 'WIDTH', COMBINED: 'WIDTH', PD: 'DCW', NOISE: 'TONE' };
 M.genPos = (name, i) => Math.round(i * 127 / (M.GEN[name].length - 1));                 // a shape's X, 0..127
 M.genFrame = (name, pos) => Math.round((pos || 0) / 127 * (M.GEN[name].length - 1));    // the shape X stands nearest
 M.genWidth = y => Math.max(2, Math.min(98, 50 + ((y == null ? 64 : y) - 64) * 0.75)) / 100; // Y as a pulse's width: 64 is the square
 M.genWave = (name, x, y, p) => { // one shape of a generated set at phase p (0..1), Y 0..127: its picture
   const wd = M.genWidth(y), tri = p < 0.5 ? 4 * p - 1 : 3 - 4 * p, saw = 2 * p - 1, pul = p < wd ? 1 : -1;
+  if (name === 'NOISE') { if (x) return Math.sin(2 * Math.PI * p); const n = Math.sin((Math.floor(p * (8 + (y == null ? 127 : y) / 127 * 56)) + 1) * 12.9898) * 43758.5453; return ((n - Math.floor(n)) * 2 - 1) * 0.9; } // (coarser as TONE falls)
   if (name === 'BASICS') return x === 0 ? Math.sin(2 * Math.PI * p) : x === 1 ? tri : x === 2 ? saw : pul;
   if (name === 'COMBINED') return x === 0 ? Math.min(tri, saw) : x === 1 ? Math.min(pul, saw) : x === 2 ? Math.min(pul, tri) : Math.min(pul, tri, saw);
   const a = Math.max(0, Math.min(1, (y || 0) / 127)), k = 1 + a * (2 + (x % 4)), b = 0.5 / k; // (PD: the phase bent more as the DCW rises)

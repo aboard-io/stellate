@@ -359,6 +359,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
         s.vary = 1;
         s.gain = 1;
         s.nlp = 0;
+        if (o.type == OP_TABLE && o.gen == GEN_NOISE) { oscStart(s, o, v.age * 4 + uint64_t(i)); s.nlp = 0; } // (a meta cube's noise: seeded from the note)
         if (o.type == OP_OSC) { if (o.wave >= W_LIB0) oscStart(s, o, v.age * 4 + uint64_t(i)); else for (uint8_t& f : s.sflip) f = 0; } // (section 31: seeded from the note, no dice; SUB from the note's start)
         switch (o.type) {
         case OP_SAMPLE: {
@@ -1112,7 +1113,8 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
             b.gen[k] = ws->gen;
             if (ws->gen != GEN_NONE) { // a generated set: X between its shapes (on one, when near); Y is a setting of them, not a frame
                 const float y = ws->dims[1] > 1 ? pt[1] / float(ws->dims[1] - 1) * 127 : 64.f;
-                b.gw[k] = clampf(genWidth(y) * 100 + pw, 2, 98) / 100; // (and PULSE WIDTH's routes, as an OSC's)
+                b.gw[k] = ws->gen == GEN_NOISE ? float(s88m::exp(-(127 - clampf(y, 0, 127)) / 127 * 5)) // (the noise's TONE: a one-pole's coefficient, open at the top)
+                    : clampf(genWidth(y) * 100 + pw, 2, 98) / 100; // (and PULSE WIDTH's routes, as an OSC's)
                 b.sub[k] = clampf(o.sub, 0, 100) / 100;
                 if (ws->gen == GEN_PD) for (int x = 0; x < int(PD_COUNT); ++x) { float a = clampf(y / 127, 0, 1); if (opHz[k] > 1200) a *= float(1200 / opHz[k]); b.gpd[k][x] = isd::pdLimit(x, a, opHz[k] / sr); }
                 if (std::fabs(pt[0] - std::round(pt[0])) <= genSnap) pt[0] = std::round(pt[0]);

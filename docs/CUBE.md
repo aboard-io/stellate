@@ -116,3 +116,10 @@ Not built: VECTOR on the lattice; chip waves through the cube; the chip and driv
 own type in the engine (it is an OSC on a noise wave); the library waves and OSC ADDITIVE still play in kept sounds
 but are in no menu; the closed-form LFO shapes are still there beside CUBE; a song's own set as an LFO's set draws as
 the first ROM set; the native build and ctest were not run (wasm only).
+
+## Meta cubes
+
+A meta cube has a generator at a corner, not a stored wave, and mixes it with the waves at its other corners. The
+first is NOISE: noise on the left, a sine on the right, both between; Y is the noise's TONE. The NOISE kind on SOUND
+makes it. Standing on the sine it is the plain sine, sample for sample. Next corners worth having: the other noise
+colours along Y, a pluck or a formant as a generator, and any wave set as the far end.

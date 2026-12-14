@@ -170,7 +170,7 @@ C.defs('sound', [
     // (docs/CUBE.md) OSC is the one oscillator: a TABLE on BASICS, standing on SAW. PD is a shape of it too. NOISE is the
     // OSC that plays a noise. So the three name what a person asks for, not a type of the engine's
     run: (c, a) => { U.op = a.k; U.pop = null; const op = opOf(c, a.k), cube = op.type === 'TABLE', noise = op.type === 'OSC' && M.isNoiseWave(op.wave | 0);
-      if (a.type === 'NOISE') { if (noise) return []; const o = withKind(op, 'OSC'); o.wave = 6; return [O.set(PP(c).concat('ops', a.k), o)]; }
+      if (a.type === 'NOISE') { if (noise || (cube && op.table === 'NOISE')) return []; const o = withKind(op, 'TABLE'); o.table = 'NOISE'; o.pos = 0; o.posY = 127; o.posZ = 0; o.morph = Object.assign(D.newMorph(), { axis: 'X' }); return [O.set(PP(c).concat('ops', a.k), o)]; } // (the meta cube: noise, with a sine to turn toward)
       if (a.type === 'OSC' || a.type === 'PD') { if (cube && (a.type === 'OSC' || op.table === 'PD')) return [];
         const o = withKind(op, a.type); if (a.type === 'OSC' && ![0, 1, 2, 3, 4, 5, 11, 12].includes(o.wave | 0)) { o.wave = 2; } if (a.type === 'OSC' && op.type !== 'OSC') o.wave = 2;
         M.cubeOps({ ops: [o] }); return [O.set(PP(c).concat('ops', a.k), o)]; }
@@ -181,7 +181,7 @@ C.defs('sound', [
     gen: (c, r) => { const g = Object.keys(M.GEN), t = g[rnd(r, g.length)]; return { k: rnd(r, 4), table: t, x: rnd(r, M.GEN[t].length) }; },
     run: (c, a) => { U.op = a.k; const op = opOf(c, a.k), o = op.type === 'TABLE' ? O.clone(op) : withKind(op, 'TABLE'), set = D.tableSets(M.song).find(t => t.name === a.table), n = M.GEN[a.table] ? M.GEN[a.table].length : set ? set.frames.length : 1;
       o.table = a.table; if (a.x != null) o.pos = n > 1 ? Math.round(Math.max(0, Math.min(n - 1, a.x)) * 127 / (n - 1)) : 0;
-      if (op.type !== 'TABLE') { o.posY = M.GEN[a.table] ? 64 : 0; o.posZ = 0; o.morph = D.newMorph(); }
+      if (op.type !== 'TABLE' || (a.table === 'NOISE') !== (op.table === 'NOISE')) { o.posY = a.table === 'NOISE' ? 127 : M.GEN[a.table] ? 64 : 0; o.posZ = 0; o.morph = D.newMorph(); }
       if (M.GEN[a.table] && (!o.morph || !o.morph.on)) o.morph = Object.assign({}, o.morph || D.newMorph(), { axis: 'X' }); // (a generated set has no Z: its envelope moves the shape)
       return JSON.stringify(o) === JSON.stringify(op) ? [] : [O.set(PP(c).concat('ops', a.k), o)]; } },
   { id: 'op.tab', args: { k: 'int', tab: 'str' }, label: 'OPERATOR TAB', noIcon: 'its label', short: (c, a) => a.tab === 'MANGLE' ? 'MANGLE' : 'SOUND', on: (c, a) => tabOf(c, a.k) === a.tab,
@@ -329,8 +329,8 @@ A.waveItems = (/** @type {number} */ k, /** @type {Operator} */ op) => (M.WAVE_F
 // the oscillator's shapes as a menu: each generated set's shapes with their pictures, then the wave sets by kind
 A.shapeItems = (/** @type {number} */ k, /** @type {Operator} */ op) => {
   const items = /** @type {MenuItem[]} */ ([]), cur = op.type === 'TABLE' ? op.table : '', at = cur && M.GEN[cur] ? M.genFrame(cur, op.pos) : -1;
-  Object.keys(M.GEN).forEach(name => { items.push({ sep: true, label: name === 'PD' ? 'PHASE DISTORTION' : name });
-    M.GEN[name].forEach((/** @type {string} */ w, /** @type {number} */ x) => items.push({ cmd: 'op.shape', args: { k, table: name, x }, label: w, icon: null, on: cur === name && at === x, art: (/** @type {number} */ q) => M.genWave(name, x, name === 'PD' ? 90 : 64, q) })); });
+  Object.keys(M.GEN).forEach(name => { items.push({ sep: true, label: name === 'PD' ? 'PHASE DISTORTION' : name === 'NOISE' ? 'NOISE AND A WAVE' : name });
+    M.GEN[name].forEach((/** @type {string} */ w, /** @type {number} */ x) => items.push({ cmd: 'op.shape', args: { k, table: name, x }, label: w, icon: null, on: cur === name && at === x, art: (/** @type {number} */ q) => M.genWave(name, x, name === 'PD' ? 90 : name === 'NOISE' ? 127 : 64, q) })); });
   const sets = D.romTables().filter((/** @type {any} */ t) => !M.GEN[t.name] && t.cat !== 'LFO').map((/** @type {any} */ t) => ({ name: t.name, cat: t.cat || 'ROM', frames: t.frames })).concat((M.song.tables || []).map((/** @type {any} */ t) => ({ name: t.name, cat: 'YOURS', frames: (t.frames || []).map(D.b64ToFrame) })));
   let cat = '';
   sets.forEach((/** @type {any} */ t) => { if (t.cat !== cat) { cat = t.cat; items.push({ sep: true, label: cat }); }

@@ -312,8 +312,11 @@ inline float opWave(OpState& s, const Op& o, int wv, int k, int u, const VoiceBl
         if (b.gen[k] != GEN_NONE) { // a generated set: each frame worked out as the oscillator it is, mixed as stored frames are
             const int nx = std::max(1, ws->dims[0]), g = b.gen[k];
             const double wd = b.gw[k];
+            float nz = 0; // (a meta cube's generator: one sample of noise, toned, whichever corners ask for it)
+            if (g == GEN_NOISE) { nz = nwhite(s.nrng); const float gk = float(wd); if (gk < 0.999f) { s.nlp += (nz - s.nlp) * gk; nz = s.nlp * (1 + (1 - gk) * 2); } }
             auto rd = [&](int frame) -> float {
                 const int x = frame % nx;
+                if (g == GEN_NOISE) return x == 0 ? nz : fsin(p);
                 if (g == GEN_PD) return pdWave(x, p, b.gpd[k][x]);
                 const int tri = int((p < 0.5 ? p * 2 : 2 - p * 2) * 4095), saw = int(p * 4095), pul = p < wd ? 4095 : 0;
                 if (g == GEN_COMBINED) return float(x == 0 ? (tri & saw) : x == 1 ? (pul & saw) : x == 2 ? (pul & tri) : (pul & tri & saw)) / 2047.5f - 1;

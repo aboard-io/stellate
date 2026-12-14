@@ -34,6 +34,10 @@ number a bar. New code uses it, or `K.form` for rows of them, so the choice is m
   No other heights.
 - Rows are `K.ROW` (22) apart. Gaps are 4 inside a panel, 6 at its edge, 8 between panels.
 - A header is 26 high, a panel's title 18.
+- **Tabular.** Named fields, bars and choices that share a left edge share a name width: the widest name's. So
+  their boxes start on one line and end on one line, like a table's column, whatever each is called. The kit does it
+  (`K.labelW`); a page does not pass `lw` to make one control differ from its neighbours. Two to a row is two columns,
+  each lined up by itself. Values at the right of bars share a width too (`vw`, 40 unless the whole column says otherwise).
 - Positions come from the layout helpers (`K.cols`, `K.flow`, `K.form`, the header's own layout), never from a
   number added to `r.x`.
 

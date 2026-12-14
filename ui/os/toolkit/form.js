@@ -60,7 +60,7 @@ K.control = (id, x, y, w, h, cmd, args = {}, /** @type {any} */ o = {}) => {
   if (d.kind === 'text') return K.textField(id, x, y, w, h, Object.assign(b, o));
   if (d.kind === 'choice') {
     const opts = b.opts || d.opts || [], names = opts.map((/** @type {any} */ q) => q && typeof q === 'object' ? q.label : String(q));
-    const lw = o.lw != null ? o.lw : label ? Math.ceil(G.tw(label, 'ui')) + 6 : 0, each = (w - lw) / Math.max(1, names.length);
+    const lw = label ? K.labelW(x, w, label, o.lw) : o.lw != null ? o.lw : 0, each = (w - lw) / Math.max(1, names.length);
     const seg = o.as ? o.as === 'seg' : names.length <= 3 && names.every((/** @type {string} */ n) => G.tw(n, 'small') <= each - 6);
     if (!seg) return K.pick(id, x, y, w, h, Object.assign(b, { label, opts }, o));
     if (label) K.label(id + '.l', x, y + h / 2, lw - 4, label, b.disabled ? K.GHOST.ink : 'ink');

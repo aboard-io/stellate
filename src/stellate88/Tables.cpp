@@ -256,7 +256,7 @@ const WaveSet* TableRom::find(const std::string& name) const {
     return nullptr;
 }
 
-int genOf(const std::string& name) { return name == "BASICS" ? GEN_BASICS : name == "COMBINED" ? GEN_COMBINED : name == "PD" ? GEN_PD : GEN_NONE; }
+int genOf(const std::string& name) { return name == "BASICS" ? GEN_BASICS : name == "COMBINED" ? GEN_COMBINED : name == "PD" ? GEN_PD : name == "NOISE" ? GEN_NOISE : GEN_NONE; }
 
 namespace {
 // a generated set's frames as stored, for the screen and for a kind that reads a set's frames (VECTOR, a singer's
@@ -270,7 +270,8 @@ WaveSet genSet(const char* name, int gen, int shapes) {
             for (int i = 0; i < 256; ++i) {
                 const double p = (i + 0.5) / 256, tri = p < 0.5 ? 4 * p - 1 : 3 - 4 * p, saw = 2 * p - 1, pul = p < wd ? 1 : -1;
                 double v = 0;
-                if (gen == GEN_BASICS) v = x == 0 ? s88m::sin(2 * PI_ * p) : x == 1 ? tri : x == 2 ? saw : pul;
+                if (gen == GEN_NOISE) { const double n = s88m::sin(double((i / (y ? 1 : 6)) * 7 + 1) * 12.9898) * 43758.5453; v = x == 0 ? (n - std::floor(n)) * 2 - 1 : s88m::sin(2 * PI_ * p); } // (a picture of noise: dark at Y's near end)
+                else if (gen == GEN_BASICS) v = x == 0 ? s88m::sin(2 * PI_ * p) : x == 1 ? tri : x == 2 ? saw : pul;
                 else if (gen == GEN_COMBINED) v = x == 0 ? std::min(tri, saw) : x == 1 ? std::min(pul, saw) : x == 2 ? std::min(pul, tri) : std::min(pul, std::min(tri, saw));
                 else { const double a = y ? 0.9 : 0.4, k = 1 + (x % 4) + a * 3; v = s88m::sin(2 * PI_ * (p < 0.5 / k ? p * k : 0.5 + (p - 0.5 / k) / (1 - 0.5 / k) * 0.5)); } // (a phase bent, as the PD shapes are)
                 f[size_t(i)] = float(v);
@@ -296,6 +297,7 @@ std::shared_ptr<const TableRom> builtinTableRom() {
         r->sets.push_back(genSet("BASICS", GEN_BASICS, 4));
         r->sets.push_back(genSet("COMBINED", GEN_COMBINED, 4));
         r->sets.push_back(genSet("PD", GEN_PD, 8));
+        r->sets.push_back(genSet("NOISE", GEN_NOISE, 2));
         { // LFO SHAPES: the shapes a CUBE LFO starts from, a row to move along (docs/CUBE.md)
             std::vector<std::vector<float>> fr;
             static const float st[8] = { -1, 0.33f, -0.33f, 1, 0, -0.66f, 0.66f, -0.2f };

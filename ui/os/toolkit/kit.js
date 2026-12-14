@@ -598,8 +598,20 @@ K.parseNum = (t, fmt) => {
   const m = /[-+]?(\d+\.?\d*|\.\d+)/.exec(t); if (!m) return NaN;
   const n = parseFloat(m[0]); return fmt === K.ms && /\dS$/.test(t) && !/MS$/.test(t) ? n * 1000 : n;
 };
+// (docs/HIG.md 2, tabular) a named control's name is as wide as the widest name among the named controls that start at
+// the same left edge, so the fields, bars and choices of a column line up whatever they are called. The widths are the
+// frame before's (an immediate-mode kit cannot know the rows still to come); a column settles in one frame.
+/** @type {{ of: any, was: Map<number, number>, now: Map<number, number> }} */
+const LW = { of: null, was: new Map(), now: new Map() };
+K.labelW = (/** @type {number} */ x, /** @type {number} */ w, /** @type {string} */ label, /** @type {number | undefined} */ lw) => {
+  if (LW.of !== K.hits) { LW.of = K.hits; LW.was = LW.now; LW.now = new Map(); }
+  const own = lw != null ? lw : Math.ceil(G.tw(label, 'ui')) + 6, key = Math.round(x);
+  if (own > (LW.now.get(key) || 0)) LW.now.set(key, own);
+  if (lw != null) return lw; // (a width the page gave: a column it already lined up; it still counts toward its neighbours')
+  return Math.max(own, Math.min(LW.was.get(key) || 0, Math.max(own, Math.floor(w * 0.45)))); // (never so wide the control itself has no room: under half of it)
+};
 K.field = (id, x, y, w, h, /** @type {Bound<FieldOpts, 'get' | 'set' | 'min' | 'max'>} */ o) => {
-  const lw = o.label ? (o.lw != null ? o.lw : Math.ceil(G.tw(o.label, 'ui')) + 6) : 0, off = ghosted(o);
+  const lw = o.label ? K.labelW(x, w, o.label, o.lw) : 0, off = ghosted(o);
   if (o.label) K.label(id + '.l', x, y + h / 2, lw - 4, o.label, off ? K.GHOST.ink : o.lc || (o.dim ? 'g6' : 'ink'));
   const bx = x + lw, bw = w - lw, v = o.get(), step = o.step || 1, dec = decimals(step), range = o.max - o.min;
   /** @param {number} nv */
@@ -658,7 +670,7 @@ K.field = (id, x, y, w, h, /** @type {Bound<FieldOpts, 'get' | 'set' | 'min' | '
 // ======================================================================= pop-up menu
 // o: {label, lw, opts: [string | {label, icon, tip, col}], get, set, def, tip, menuW, cols, ink}
 K.pick = (id, x, y, w, h, /** @type {Bound<PickOpts, 'opts' | 'get' | 'set'>} */ o) => {
-  const lw = o.label ? (o.lw != null ? o.lw : Math.ceil(G.tw(o.label, 'ui')) + 6) : 0, off = ghosted(o);
+  const lw = o.label ? K.labelW(x, w, o.label, o.lw) : 0, off = ghosted(o);
   if (o.label) K.label(id + '.l', x, y + h / 2, lw - 4, o.label, off ? K.GHOST.ink : o.lc || 'ink');
   const bx = x + lw, bw = w - lw, v = o.get(), hv = K.isHover(id), open = K.menu && K.menu.id === id;
   const it = o.opts[v]; let lab = /** @type {string} */ (it == null ? (o.none || '—') : typeof it === 'string' ? it : it.label);
@@ -957,7 +969,7 @@ K.onChange = /** @type {S88KitApi['onChange']} */ (onChange); // (its control ha
 K.slider = (id, x, y, w, h, /** @type {Bound<SliderOpts, 'get' | 'set' | 'min' | 'max'>} */ o) => {
   const bo = Object.assign({}, o, { set: onChange(o), kind: 'slider' });
   if (o.inside) return K.bar(id, x, y, w, h, bo);
-  const lw = o.label ? (o.lw != null ? o.lw : Math.ceil(G.tw(o.label, 'ui')) + 6) : 0, vw = o.vw === 0 ? 0 : (o.vw || 40), off = ghosted(o), v = o.get();
+  const lw = o.label ? K.labelW(x, w, o.label, o.lw) : 0, vw = o.vw === 0 ? 0 : (o.vw || 40), off = ghosted(o), v = o.get();
   if (o.label) K.label(id + '.l', x, y + h / 2, lw - 4, o.label, off ? K.GHOST.ink : 'ink');
   const sx = x + lw, sw = w - lw - (vw ? vw + 4 : 0), bh = Math.min(12, h - 2), ty = y + Math.round((h - bh) / 2);
   if (vw && o.typed && !off) typedValue(id + '.t', x + w - vw, y, vw, h, o, v);

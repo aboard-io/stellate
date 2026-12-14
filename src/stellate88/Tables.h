@@ -85,7 +85,7 @@ struct WaveSet {
 
 // The generated sets (WaveSet::gen), by name: BASICS (SINE TRIANGLE SAW PULSE; Y the width), COMBINED (the AND-ed
 // waves; Y the width), PD (the eight phase-distortion shapes; Y the DCW). 0: a set of stored frames
-enum { GEN_NONE, GEN_BASICS, GEN_COMBINED, GEN_PD };
+enum { GEN_NONE, GEN_BASICS, GEN_COMBINED, GEN_PD, GEN_NOISE }; // (GEN_NOISE, a meta cube: a generator, noise, at one end and a wave at the other)
 int genOf(const std::string& name);
 // a generated set's Y (0..127) as a pulse's width, 0..1: 64 is the square
 inline float genWidth(float y) { return std::clamp(50 + (y - 64) * 0.75f, 2.f, 98.f) / 100; }
