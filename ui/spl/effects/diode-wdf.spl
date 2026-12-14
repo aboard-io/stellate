@@ -1,0 +1,56 @@
+# @title Diode WDF
+# @factory 9
+# @icon fx:DRIVE
+# @about Raise Drive and watch the peaks flatten. Lower Tone, then blend some of the sharp edge back with Mix.
+effect "DIODE WDF"
+  about "A resistor and a capacitor feed two opposing diodes. Each diode limits one half of the wave."
+  knob DRIVE = 50
+  knob TONE = 60
+  knob LEVEL = 70
+  knob MIX = 100
+  faceplate "Diode WDF"
+  meter level
+  signal buzz
+  scope wave 16 ms
+  control DRIVE "Drive" exp 0.1 10 "x" "Push the voltage past the point where the diodes start to conduct."
+  control TONE "Tone" exp 1000 15000 "Hz" "Lower the corner frequency to soften the buzz."
+  control LEVEL "Level" linear 0 1.2 "x" "Match the clipped signal to the original before blending."
+  control MIX "Mix" linear 0 100 "%" "Blend the clipped circuit output with the original wave."
+  mark MIX 0 "Dry"
+  mark MIX 100 "Wet"
+
+  # Estimate the Wright omega function, then refine it with one Newton step.
+  def omega(z)
+    let y = 0
+    if z > 8
+      y = z - log(z)
+    else
+      if z > -3.341459552768620
+        y = ((-0.0013142931498778 * z + 0.04775931364975583) * z + 0.3631952663804445) * z + 0.6313183464296682
+      end
+    end
+    return y - (y - exp(z - y)) / (y + 1)
+  end
+
+  let resistance = 2200
+  let thermal = 0.02585
+  let leakage = 2.52e-9
+  let port = scaled(TONE) * (3.141592653589793 * resistance) / sr
+  let source = port / (port + resistance)
+  let memory = 1 - source
+  let drop = source * resistance * leakage
+  let twiceDrop = 2 * drop
+  let offset = log(drop * (1 / thermal))
+  let gain = scaled(LEVEL) / min(scaled(DRIVE), 0.6) * (1 / 0.7 * 0.6)
+
+  for x in stereo
+    state capacitor = 0
+    let incoming = capacitor * memory + x * scaled(DRIVE) * source
+    let current = omega(abs(incoming) * (1 / thermal) + offset)
+    let reflected = (current * (-2 * thermal) + twiceDrop) * sign(incoming) + incoming
+    let total = reflected + incoming
+    capacitor = total - capacitor
+    let wet = total * 0.5 * gain
+    x = x + (wet - x) * MIX
+  end
+end

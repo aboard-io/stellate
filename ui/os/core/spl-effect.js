@@ -28,7 +28,7 @@
   const MC = window.S88Micro;
   const filters = new Map([['lowpass','QLP'],['highpass','QHP'],['allpass','QAP'],['bandpass','QBP']]);
   const shapers = ['softClip','waveFold'];
-  const chipOps = [...shapers,'prewarp','scaled','peakHold','follow','mono','tap','tapSamples','write', ...filters.keys()];
+  const chipOps = [...shapers,'saturate','prewarp','scaled','peakHold','follow','mono','tap','tapSamples','write', ...filters.keys()];
   const operands = new Map(MC.OPS.map(op=>[op[0],op]));
   const writable=Array.from({length:MC.NK},(_,i)=>i).filter(i=>!MC.isInput(i));
 
@@ -99,13 +99,13 @@
     return {post,postLines};
   }
 
-  // A feed-forward envelope chain can run one instruction per block.
-  // Translate only single-assignment arithmetic and explicit BENV transfers.
+  // Feed-forward chains run one instruction per block. Translate
+  // single-assignment arithmetic, envelopes and saturation.
   // If the graph needs feedback, an unsupported op or too many buffers,
   // keep the original SAMPLE program unchanged.
   /** @param {(string|number)[][]} pre @param {(string|number)[][]} body @param {number[]} lines */
-  function envelopeBlocks(pre,body,lines) {
-    if (!body.some(c=>c[0]==='BENV')) return;
+  function feedForwardBlocks(pre,body,lines) {
+    if (!body.some(c=>c[0]==='BENV' || c[0]==='BTANH')) return;
     const fixed=new Set(pre.filter(c=>operands.get(c[0])?.[1]==='W').map(c=>+c[1]));
     const scalar=(/** @type {number} */ r)=>MC.isInput(r)||fixed.has(r);
     /** @type {Map<number,number>} */ const last=new Map(), slots=new Map();
@@ -158,8 +158,10 @@
       if (dest==null) return;
       if (op==='BK' && d===4) {
         const env=body[i+1], result=body[i+2];
-        if (env?.[0]!=='BENV' || result?.[0]!=='KLAST' || result[2]!==4) return;
-        push(['BENV',dest,x,env[3],env[4]]);
+        if (result?.[0]!=='KLAST' || result[2]!==4) return;
+        if (env?.[0]==='BENV') push(['BENV',dest,x,env[3],env[4]]);
+        else if (env?.[0]==='BTANH') push(['BTANH',dest,x,0]);
+        else return;
         slots.set(+result[1],dest);
         i+=2;
       } else {
@@ -241,11 +243,11 @@
   const TRACK = ['trackGate', 'trackVelocity', 'trackNote']; // KNOTE selector order
   // SPL's functions of numbers an effect has, [fewest arguments, most]
   const FNS = /** @type {Record<string, [number, number]>} */ ({ min: [2, 8], max: [2, 8], floor: [1, 1], round: [1, 1], ceil: [1, 1], abs: [1, 1], sign: [1, 1], sqrt: [1, 1],
-    sin: [1, 1], cos: [1, 1], tan: [1, 1], exp: [1, 1], log: [1, 1], log2: [1, 1], pow: [2, 2], clamp: [3, 3] });
+    float32: [1, 1], sin: [1, 1], cos: [1, 1], tan: [1, 1], exp: [1, 1], log: [1, 1], log2: [1, 1], pow: [2, 2], clamp: [3, 3] });
   const NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
   // (each worked out at once where every argument is a number: as SPL's own)
   const CF = /** @type {Record<string, (...a: number[]) => number>} */ ({ min: Math.min, max: Math.max, floor: Math.floor, round: Math.round, ceil: Math.ceil, abs: Math.abs, sign: Math.sign,
-    sqrt: Math.sqrt, sin: Math.sin, cos: Math.cos, tan: Math.tan, exp: Math.exp, log: Math.log, log2: Math.log2, pow: Math.pow, clamp: (x, lo, hi) => Math.max(lo, Math.min(hi, x)) });
+    float32: Math.fround, sqrt: Math.sqrt, sin: Math.sin, cos: Math.cos, tan: Math.tan, exp: Math.exp, log: Math.log, log2: Math.log2, pow: Math.pow, clamp: (x, lo, hi) => Math.max(lo, Math.min(hi, x)) });
 
   // Lower a stereo loop to two local scopes before parsing. The normal
   // state allocator, source map and plain SPL reference all see the same
@@ -515,8 +517,12 @@
       const q = op2('KDIV', a, b), v = /** @type {{ r: number, ch: boolean }} */ (q); emit(v.ch, 'KFLOOR', v.r, v.r); return sub(a, mul(q, b));
     };
     const floor = (/** @type {Val} */ a) => isC(a) ? { c: Math.floor(a.c) } : opI('KFLOOR', a, 0);
-    /** a choice: c 1 or 0 between a and b, exactly (c a + (1 - c) b) @param {Val} c @param {Val} nc 1 - c @param {Val} a @param {Val} b */
-    const pick = (c, nc, a, b) => isC(c) ? (c.c ? a : b) : Object.assign(add(mul(a, c), mul(b, nc)), a.b && b.b ? { b: true } : {});
+    /** a choice: c 1 or 0 between a and b, exactly (c a + (1 - c) b) @param {Val} c @param {()=>Val} nc 1 - c @param {Val} a @param {Val} b */
+    const pick = (c, nc, a, b) => {
+      if (isC(c)) return c.c ? a : b;
+      const mix=isC(b) && b.c===0 ? mul(a,c) : isC(a) && a.c===0 ? mul(b,nc()) : add(mul(a,c),mul(b,nc()));
+      return Object.assign(mix,a.b && b.b ? {b:true} : {});
+    };
     const fn = (/** @type {Val} */ a, /** @type {number} */ k, /** @type {number} */ scale) => { const x = scale === 1 ? a : mul(a, { c: scale }); return opI('KFN', x, k); };
     const want = (/** @type {Val} */ v, /** @type {string} */ o) => { if (v.b) throw bad(line, o + ' WANTS NUMBERS'); return v; };
 
@@ -526,7 +532,10 @@
       const prior=scaled.get(k);
       if (prior) return prior;
       const {scale,low,high}=controls[k];
-      const value=scale==='exp'?mul({c:low},op2('KPOW',{c:high/low},knob)):
+      // Follow the chip's octave curve exactly. Even the last bit
+      // can affect a resonant stage after many trips around its loop.
+      const value=scale==='exp'?mul({c:low},high/low<=2**1000?
+        fn(knob,1,Math.log2(high/low)):op2('KPOW',{c:high/low},knob)):
         scale==='steps'?add({c:low},floor(mul(knob,{c:high-low+0.99}))):
         scale==='switch'?floor(add(knob,{c:0.5})):add(mul(knob,{c:high-low}),{c:low});
       scaled.set(k,value);
@@ -602,7 +611,14 @@
             case 'round': return floor(add(a[0], { c: 0.5 }));
             case 'ceil': return neg(floor(neg(a[0])));
             case 'abs': return op2('KMAX', a[0], neg(a[0]));
-            case 'sign': return sub(Object.assign({}, lt({ c: 0 }, a[0]), { b: false }), Object.assign({}, lt(a[0], { c: 0 }), { b: false }));
+            // KDIV returns zero at zero, including the origin of sign.
+            case 'sign': return div(a[0],op2('KMAX',a[0],neg(a[0])));
+            case 'float32': {
+              const value=opI('KMOV',a[0],0);
+              const ops=chOf(value)?pre:body;
+              ops[ops.length-1].push(1); // KMOV.F
+              return value;
+            }
             case 'sqrt': return fn(a[0], 6, 1);
             case 'sin': return fn(a[0], 4, 1 / (2 * Math.PI));
             case 'cos': return fn(a[0], 5, 1 / (2 * Math.PI));
@@ -633,6 +649,15 @@
             const phase={r:emit(false,'KLAST',alloc(),buf),ch:false};
             clocks.set(period,phase);
             return phase;
+          }
+          if (e.f==='saturate') {
+            if (e.args.length!==1) throw bad(line,'Use saturate(signal).');
+            const v=reg(want(ex(e.args[0],env),e.f));
+            // B4 is scratch. A delay or envelope only needs it during
+            // its own transfer. Read the result before evaluating more SPL.
+            emit(v.ch,'BK',4,v.r);
+            emit(v.ch,'BTANH',4,4);
+            return {r:emit(v.ch,'KLAST',alloc(),4),ch:v.ch};
           }
           if (e.f==='prewarp') {
             if (e.args.length!==1) throw bad(line,'Use prewarp(cutoffHz).');
@@ -751,7 +776,8 @@
             if (isC(c)) { const own = new Map(env); ++inIf; sts(c.c ? s.yes : s.no, own); --inIf; for (const k of env.keys()) env.set(k, /** @type {Ent} */ (own.get(k))); break; }
             const yes = new Map(env), no = new Map(env); ++inIf; sts(s.yes, yes); sts(s.no, no); --inIf;
             line = lineOf(s.line);
-            const nc = sub({ c: 1 }, c);
+            /** @type {Val|undefined} */ let inverse;
+            const nc = () => inverse??=sub({ c: 1 }, c);
             for (const [k, e0] of env) { const a = /** @type {Ent} */ (yes.get(k)), b = /** @type {Ent} */ (no.get(k)); if (a.v !== b.v) env.set(k, Object.assign({}, e0, { assigned:line, v: pick(c, nc, a.v, b.v) })); }
             break;
           }
@@ -947,7 +973,7 @@
         written.add(ins[1]);
       }
     }
-    const blocks=direct ? {code:[],source:[]} : !states.length && !lns.length ? envelopeBlocks(pre,body,bodyLines) : undefined;
+    const blocks=direct ? {code:[],source:[]} : !states.length && !lns.length ? feedForwardBlocks(pre,body,bodyLines) : undefined;
     if (blocks && post.length===2 && [0,1].every(ch=>{
       const move=blocks.code[blocks.code.length-2+ch];
       // Both outputs are already in scratch buffers, and neither needs
@@ -992,7 +1018,10 @@
       s=s.replace(/\bscaled\s*\(\s*(\w+)\s*\)/g,(match,name)=>{
         const i=r.knobs.indexOf(name), c=r.face.controls[i];
         if (!c) return match;
-        return '('+num(c.scale==='switch'?+(knobAt(i)>=0.5):window.S88Spl.controlNumber(c,knobAt(i)))+')';
+        const t=knobAt(i);
+        const n=c.scale==='exp' && c.high/c.low<=2**1000 ? c.low*2**(t*Math.log2(c.high/c.low)) :
+          c.scale==='switch'?+(t>=0.5):window.S88Spl.controlNumber(c,t);
+        return '('+num(n)+')';
       });
       return !clock?s:s.replace(/\b(\w+)\s*\(\s*(\)?)/g,
       (match,name,close)=>name==='beatPhase'||helpers.has(name)?name+'(clock_'+(close?')':', '):match);
@@ -1005,6 +1034,19 @@
       'def write(ln, x)', '  ln.b[ln.w] = x', '  ln.w = (ln.w + 1) % len(ln.b)', 'end',
       'let sr = ' + num(sr), 'let bpm = ' + num(o.bpm || 120), 'let pos = ' + num(o.pos ?? 0), 'let trackNote = ' + num(o.note ?? -1),
       'let trackGate = ' + num(o.gate ?? 0), 'let trackVelocity = ' + num(o.vel ?? 0)]);
+    // Feedback can magnify one rounding difference. Model BTANH's
+    // single-precision polynomial independently of the preview machine.
+    if (r.prog.code?.some(c=>c[0]==='BTANH')) out.push(`
+def saturate(value)
+  let x = float32(value)
+  if abs(x) > float32(4.97)
+    return sign(x)
+  end
+  let q = float32(x * x)
+  let top = float32(17325 + float32(q * float32(378 + q)))
+  let bottom = float32(62370 + float32(q * float32(3150 + float32(q * 28))))
+  return float32(float32(x * float32(135135 + float32(q * top))) / float32(135135 + float32(q * bottom)))
+end`);
     // Independent SPL model of the chip's two half-band paths. Each
     // channel owns 25 samples per rate change plus one previous fold input.
     const shapes=r.main.filter(s=>/^\s*(softClip|waveFold)\s*\(/.test(s)).length;
@@ -1018,13 +1060,6 @@ def half_(s, base, coeff, phase, x)
     x = y
   end
   return x
-end
-def clip_(x)
-  if abs(x) > 4.97
-    return sign(x)
-  end
-  let q = x * x
-  return x * (135135 + q * (17325 + q * (378 + q))) / (135135 + q * (62370 + q * (3150 + q * 28)))
 end
 def area_(x)
   let t = ((x + 1) / 4) % 1
@@ -1043,7 +1078,7 @@ def shape_(s, i, coeff, kind, x, gain, bias, rate)
   end
   let v = x * gain + bias
   if kind == "softClip"
-    return clip_(v) - clip_(bias)
+    return saturate(v) - saturate(bias)
   end
   let last = s[i]
   s[i] = v

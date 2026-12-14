@@ -155,8 +155,9 @@ module.exports = (H, assert) => {
       assert.strictEqual(V.faceValue(pitch,41,100),'F3-40c');
       assert.strictEqual(A.faceValue(pitch,41,100),'52.6MIDI');
       const editable=Object.keys(MC.OWN).filter(name=>MC.OWN[name].spl);
-      assert.deepStrictEqual(editable.slice(0,10),['ZDF FILTER','PLUCKED STRING','FUZZ 2X','FOLDER','ZDF LADDER','DIFFUSER','STIFF STRING','SMOOTHER','LINE ENHANCER','LOOK COMP']);
-      OWN.push(...editable.slice(10));
+      const builtIn=OWN.slice(2);
+      assert.deepStrictEqual(editable.slice(0,builtIn.length),builtIn);
+      OWN.push(...editable.slice(builtIn.length));
       assert.strictEqual(D.length, MC.NATIVES.length + OWN.length, 'every insert of the machine is there to open, and the factory\'s own after them: ' + D.length);
       assert.deepStrictEqual(D.slice(MC.NATIVES.length).map(m => m.name), OWN, 'the factory\'s own (49.4) last');
       const PORTS = ['TRANCE GATE', 'CHOPPER', 'FILTER', 'DRIVE', 'CRUSHER', 'AUTOPAN', 'COMPRESSOR', 'NOISE GATE', 'WAH', 'TREMOLO', 'EXCITER', 'DE-ESSER', 'RING MOD', 'LO-FI', 'ECHO'].concat(OWN);

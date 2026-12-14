@@ -500,77 +500,6 @@ OWN.push(prog('BAND SHUFFLE', 'Sixteen bands: every EVERY beats each band\'s env
   }));
 
 
-OWN.push(null, null); // Slots 3 and 4 come from SPL.
-
-// ---------------------------------------------------------------- the library's, a sample at a time (spec 73)
-// cutoff: 20 Hz .. 20 kHz on a knob, g = tan(pi fc / SR) (capped at 0.45 SR)
-const gOf = (A, knob) => {
-  const t0 = A.k(), fc = A.k(), w = A.k(), g = A.k();
-  A.op('KMULI', t0, knob, 0, Math.log2(1000)); A.op('KFN', t0, t0, 0, 1); A.op('KMULI', fc, t0, 0, 20);
-  A.op('KDIV', w, fc, SR); A.op('KMIN', w, w, A.kc(0.45)); A.op('KFN', g, w, 0, 7); return g;
-};
-// a knob from lo to hi exponentially
-const kexpRange = (A, knob, lo, hi) => { const d = A.k(); A.op('KMULI', d, knob, 0, Math.log2(hi / lo)); A.op('KFN', d, d, 0, 1); A.op('KMULI', d, d, 0, lo); return d; };
-const kline = (A, knob, lo, hi) => { const d = A.k(); A.op('KMULI', d, knob, 0, hi - lo); A.op('KADDI', d, d, 0, lo); return d; };
-
-// OTA FILTER: four transconductance stages in a row, each a one-pole whose input and state go through tanh (every stage
-// saturating), the last fed back a sample late by RES; BASS gives back the lows the resonance takes
-OWN.push(prog('OTA FILTER', 'Four saturating stages, 24 dB an octave, the last fed back: a sample at a time. P1 CUTOFF, P2 RESONANCE, P3 DRIVE, P4 BASS (the lows resonance takes, given back).',
-  ['CUTOFF', 'RES', 'DRIVE', 'BASS'], [60, 40, 20, 0], A => {
-    const g = gOf(A, P1), G = A.k(), one = A.kc(1), kr = kline(A, P2, 0, 4.2), dr = kexpRange(A, P3, 1, 8), og = A.k(), t2 = A.k();
-    A.op('KADDI', G, g, 0, 1); A.op('KDIV', G, g, G); // (G = g / (1 + g))
-    A.op('KMULI', og, P4, 0, 0.6); A.op('KADDI', og, og, 0, 0.4); A.op('KMUL', og, og, kr); A.op('KADDI', og, og, 0, 1); // (1 + k (0.4 + 0.6 BASS)) A.op('KFN', t2, dr, 0, 6); A.op('KDIV', og, og, t2);
-    const y = [[A.b(), A.b(), A.b(), A.b()], [A.b(), A.b(), A.b(), A.b()]], t = A.b(), u = A.b(), th = A.b();
-    A.op('SAMPLE');
-    for (const c of [0, 1]) {
-      A.op('BMULK', t, y[c][3], kr); A.op('BSUB', t, c, t); A.op('BMULK', t, t, dr); A.op('BTANH', u, t); // (the input less the last stage, a sample ago)
-      for (let i = 0; i < 4; ++i) { A.op('BTANH', th, y[c][i]); A.op('BSUB', t, u, th); A.op('BMULK', t, t, G); A.op('BADD', y[c][i], y[c][i], t); A.op('BMOV', u, th); }
-    }
-    A.op('END');
-    for (const c of [0, 1]) A.op('BMULK', c, y[c][3], og);
-  }, 4));
-
-OWN.push(null, null); // Slots 6 and 7 come from SPL.
-
-OWN.push(null); // Slot 8 comes from SPL.
-
-// DIODE WDF: a diode clipper as a wave-digital circuit: the input through a resistor into a capacitor and two diodes back to
-// back. The source and the capacitor meet in a parallel adaptor; the diode pair at its root is solved explicitly, its
-// reflected wave b = a + 2 sgn(a) (R Is - Vt w(ln(R Is / Vt) + |a| / Vt)), w the omega function (w e^w = e^x) (a cubic and
-// x - ln x, then one Newton step). TONE the capacitor (the corner 1 to 15 kHz)
-OWN.push(prog('DIODE WDF', 'Two diodes clipping a resistor and capacitor, modelled as a wave-digital circuit a sample at a time. P1 DRIVE, P2 TONE, P3 LEVEL, P4 MIX.',
-  ['DRIVE', 'TONE', 'LEVEL', 'MIX'], [50, 60, 70, 100], A => {
-    const IS = 2.52e-9, VT = 0.02585, RS = 2200;
-    const drive = kexpRange(A, P1, 0.1, 10), fc = kexpRange(A, P2, 1000, 15000), lvl = kline(A, P3, 0, 1.2), one = A.kc(1);
-    // Rc = pi Rs fc / SR (the capacitor's port at this rate), Rp their parallel, gs the source's share; L = ln(Rp Is / Vt); RIs
-    const Rc = A.k(), Rp = A.k(), gs = A.k(), gc = A.k(), L = A.k(), RIs = A.k(), RIs2 = A.k(), og = A.k(), t2 = A.k();
-    A.op('KMULI', Rc, fc, 0, Math.PI * RS); A.op('KDIV', Rc, Rc, SR);
-    A.op('KADDI', gs, Rc, 0, RS); A.op('KDIV', gs, Rc, gs); A.op('KMULI', gc, gs, 0, -1); A.op('KADDI', gc, gc, 0, 1);
-    A.op('KMULI', Rp, gs, 0, RS); // (Rs Rc / (Rs + Rc))
-    A.op('KMULI', RIs, Rp, 0, IS); A.op('KMULI', L, RIs, 0, 1 / VT); A.op('KFN', L, L, 0, 0); A.op('KMULI', L, L, 0, Math.LN2); A.op('KMULI', RIs2, RIs, 0, 2);
-    A.op('KMIN', t2, drive, A.kc(0.6)); A.op('KDIV', og, lvl, t2); A.op('KMULI', og, og, 0, 1 / 0.7 * 0.6);
-    const b8 = A.bset(8), bm = A.bset(-3.341459552768620), bL = A.b(); A.op('BK', bL, L);
-    const ac = [A.b(), A.b()], o = [A.b(), A.b()], b0 = A.b(), x = A.b(), y = A.b(), t = A.b(), u = A.b(), lam = A.b();
-    A.op('SAMPLE');
-    for (const c of [0, 1]) {
-      A.op('BMULK', t, c, drive); A.op('BMULK', t, t, gs); A.op('BMULK', b0, ac[c], gc); A.op('BADD', b0, b0, t); // (b0 = gs Vin + gc b_c, b_c the capacitor's last)
-      A.op('BABS', x, b0); A.op('BDIV', lam, b0, x); A.op('BMULI', x, x, 0, 1 / VT); A.op('BADD', x, x, bL);
-      // w3: the cubic under 8, x - ln x over, 0 under -3.34; then a Newton step
-      A.op('BMULI', y, x, 0, -1.314293149877800e-3); A.op('BADDI', y, y, 0, 4.775931364975583e-2); A.op('BMUL', y, y, x); A.op('BADDI', y, y, 0, 3.631952663804445e-1);
-      A.op('BMUL', y, y, x); A.op('BADDI', y, y, 0, 6.313183464296682e-1);
-      A.op('BFN', t, x, 0, 0); A.op('BMULI', t, t, 0, Math.LN2); A.op('BSUB', t, x, t);
-      A.op('BGT', u, x, b8); A.op('BSEL', y, t, y, u); A.op('BGT', u, x, bm); A.op('BMUL', y, y, u);
-      A.op('BSUB', t, x, y); A.op('BMULI', t, t, 0, Math.LOG2E); A.op('BFN', t, t, 0, 1); A.op('BSUB', t, y, t); A.op('BADDI', u, y, 0, 1); A.op('BDIV', t, t, u); A.op('BSUB', y, y, t);
-      // the diode's wave back: a0 = b0 + 2 sgn (R Is - Vt w); the capacitor's next = a0 + b0 - b_c; the voltage (a0 + b0) / 2
-      A.op('BMULI', y, y, 0, -2 * VT); A.op('BADDK', y, y, RIs2); A.op('BMUL', y, y, lam); A.op('BADD', y, y, b0);
-      A.op('BADD', o[c], y, b0); A.op('BSUB', ac[c], o[c], ac[c]); A.op('BMULI', o[c], o[c], 0, 0.5);
-    }
-    A.op('END');
-    for (const c of [0, 1]) { A.op('BMULK', o[c], o[c], og); A.op('BSUB', o[c], o[c], c); A.op('BMULK', o[c], o[c], P4); A.op('BADD', c, c, o[c]); }
-  }, 4));
-
-// Slots 10 onward come from SPL.
-
 // ---------------------------------------------------------------- written out
 const fileOf = name => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 const fmt = p => '{' + Object.keys(p).filter(k => k !== 'code').map(k => JSON.stringify(k) + ': ' + JSON.stringify(p[k]).replace(/,/g, ', ')).join(', ') + ', "code": [\n' + p.code.map(c => '  ' + JSON.stringify(c).replace(/,/g, ', ')).join(',\n') + ']}\n';
@@ -582,7 +511,7 @@ for (const name of ['micro','spl','spl-effect']) {
   runInContext(readFileSync(filename,'utf8'),chip,{filename});
 }
 const effects=join(UI,'spl/effects'), slots=new Map();
-const taken=new Set(['echo',...chip.window.S88Micro.NATIVES.map(([name])=>fileOf(name)),...PORTS.concat(OWN).filter(Boolean).map(p=>fileOf(p.name))]);
+const taken=new Set(['echo',...chip.window.S88Micro.NATIVES.map(([name])=>fileOf(name)),...PORTS.concat(OWN).map(p=>fileOf(p.name))]);
 for (const file of readdirSync(effects).filter(f=>f.endsWith('.spl')).sort()) {
   const src=readFileSync(join(effects,file),'utf8');
   const fail=msg=>{ throw Error('effects/'+file+': '+msg); };
@@ -599,10 +528,9 @@ for (const file of readdirSync(effects).filter(f=>f.endsWith('.spl')).sort()) {
   slots.set(slot,p);
 }
 for (const [slot,p] of [...slots].sort(([a],[b])=>a-b)) {
-  if (OWN[slot-1] || slot>OWN.length+1) throw Error(p.name+': next available @factory number is '+(OWN.length+1));
-  OWN[slot-1]=p;
+  if (slot!==OWN.length+1) throw Error(p.name+': next available @factory number is '+(OWN.length+1));
+  OWN.push(p);
 }
-if (OWN.includes(null)) throw Error('Missing SPL effect for @factory '+(OWN.indexOf(null)+1));
 function output(file,text) {
   if (process.argv.includes('--check')) {
     if (readFileSync(file,'utf8')!==text) throw Error(file+' is stale. Run npm run spl:index');

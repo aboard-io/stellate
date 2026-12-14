@@ -156,6 +156,16 @@ the knob declarations and saves the program in Design. Choose **Use** to
 insert it separately. This two-step route also works on the small display.
 Each step has its own Undo.
 
+## Hear saturation inside a filter
+
+Open [OTA filter](effects/ota-filter.spl) in Script. Set Cutoff near 400 Hz and Resonance near 50%. Raise Drive slowly. Watch the amber wave change shape where the green ramp is loudest. Turn Bass up and down. It changes the output level, so you can bring the low end forward again after raising Resonance.
+
+Choose Source and find `let first = saturate(a)`. The chip rounds off the peaks of the first stage before passing its signal to the second. Try changing that one line to `let first = a`. Lower Drive before comparing the two versions. Leave the other stages in place.
+
+Use `saturate(x)` anywhere in an effect equation, including inside a feedback loop. Use `softClip(gain, bias, rate)` at the input when you want to set the bias and oversampling rate. Both use the same clipper. `float32(x)` lets a script round a calculation to single precision at a specific step.
+
+For a different curve, open [Diode WDF](effects/diode-wdf.spl). Set Mix to **Wet**. Raise Drive until the peaks flatten, then lower Tone. The capacitor in this model remembers the previous sample. Its interaction with the two diodes changes how quickly the voltage can follow the input. Try **Dry** to hear what the circuit removed.
+
 ## Build a stereo filter
 
 Open [ZDF filter](effects/zdf-filter.spl). Raise Resonance, then sweep Mode. At **Low** the buzz loses its edge. Stop at **Band** to hear a narrow region around Cutoff. At **High** the bottom drops away. Move Cutoff with each setting and listen for what stays.

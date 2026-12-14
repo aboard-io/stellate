@@ -336,7 +336,7 @@ end`);
       return channel.every((v,i)=>v===Math.fround(expected[i]) && v===Math.fround(wasm[k][i]));
     }),name+' preserves the old state through both outputs and across the chunk boundary');
   }
-  for (const f of ['lowpass', 'folder', 'echo', 'tremolo', 'string', 'smoother', 'line-enhancer', 'plucked-string', 'diffuser', 'stiff-string', 'look-comp', 'fuzz-2x', 'folder-2x', 'zdf-filter', 'zdf-ladder']) {
+  for (const f of ['lowpass', 'folder', 'echo', 'tremolo', 'string', 'smoother', 'line-enhancer', 'plucked-string', 'diffuser', 'stiff-string', 'look-comp', 'fuzz-2x', 'folder-2x', 'zdf-filter', 'zdf-ladder', 'ota-filter', 'diode-wdf']) {
     const src = readFileSync(join(root, 'ui/spl/effects', f + '.spl'), 'utf8'), r = E.from(src), p = r.prog, v = MC.verify(p);
     let worst = 0, refOk = true, eng1 = true;
     for (const knobs of [p.defaults, p.defaults.map((_, i) => (i * 37 + 13) % 101), p.defaults.map(() => 0), p.defaults.map(() => 100)]) {
@@ -501,6 +501,21 @@ end`);
   let unused;
   try { E.from(header+'left = left * 0.5\nend'); } catch(e) { unused=e; }
   check(unused?.line===4 && /delayedLeft/.test(unused.message),'flag an unused mixer delay at its declaration');
+  const clipInput=[-10,-4.97,-1,-0.1,0,0.1,1,4.97,10,...l].map(Math.fround);
+  for (const state of [false,true]) {
+    const r=E.from('effect SAT\n'+(state?'state last = 0\n':'')+
+      'left = saturate(left'+(state?' + last * 0.2':'')+')\nright = saturate(right) - saturate(0.25)\n'+(state?'last = left\n':'')+'end');
+    const p=r.prog, js=MC.machine(p,sr).run(clipInput,clipInput,[]), wasm=call('microRun',p,clipInput,clipInput,[],sr);
+    const ref=await S.run(E.reference(r,clipInput,clipInput,{sr}),quiet);
+    check(ref.ok && p.code.some(c=>c[0]==='SAMPLE')===state && [js.L,js.R].every((ch,k)=>{
+      const expected=JSON.parse(ref.out[k]);
+      return ch.every((v,i)=>v===Math.fround(expected[i]) && v===Math.fround(wasm[k][i]));
+    }),'saturate matches single precision in '+(state?'a feedback loop':'block arithmetic'));
+  }
+  const reduced=E.from('effect ROUND\nleft = float32(1 + left) - 1\nright = sign(right)\nend');
+  const tiny=[2**-26,0,-(2**-26)], rounded=call('microRun',reduced.prog,tiny,tiny,[],sr);
+  check(rounded[0].every(v=>v===0) && rounded[1].every((v,i)=>v===Math.sign(tiny[i])),
+    'float32 rounds inside the equation and sign handles silence');
   const marked='effect LABEL\nknob MODE\ncontrol MODE "Sweep"\n';
   for (const mark of ['mark OTHER 0 "Low"','mark MODE 101 "High"','mark MODE 0 "Too many letters"',
     'mark MODE 1 "One"\nmark MODE 01 "Again"']) {

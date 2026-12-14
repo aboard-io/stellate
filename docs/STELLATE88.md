@@ -10021,6 +10021,11 @@ language (53.1's `numeric`) is the audio back end's. `ui/os/core/spl-effect.js` 
   preserving intermediate register writes, prices and explicit float rounding.
 - **Control marks.** After a control, `mark MODE 50 "Band"` labels one integer position from 0 to
   100 with up to eight characters. Only the faceplate readout changes. Script values stay numeric.
+- **Saturation.** `saturate(x)` uses BTANH within an expression. Feed-forward arithmetic can use a
+  block directly. A feedback path uses BK, BTANH and KLAST inside SAMPLE. The engine dispatches
+  that sequence together when the buffers match and no rounding flags intervene. `float32(x)`
+  rounds a single value in plain SPL and compiles to KMOV.F for a variable in an effect.
+  Exponential controls use KFN 1 with a base-two exponent within its range, and KPOW beyond it.
 - **Input shaping.** `softClip(gain, bias, rate)` computes tanh(gain × input + bias) − tanh(bias) with
   BTANH. `waveFold(gain, bias, rate)` uses BFOLD with independent input history per channel. These
   stages can alternate with filters after optional `mono()`. A fixed rate of 1 runs directly. Rates

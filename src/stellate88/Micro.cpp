@@ -23,6 +23,7 @@ const OpInfo OPS[OP_COUNT] = {
 constexpr uint8_t SUB_MUL_ADD = OP_COUNT, MUL_ADD = OP_COUNT + 1;
 constexpr uint8_t TAP_LAST = OP_COUNT + 2, FILL_WRITE = OP_COUNT + 3;
 constexpr uint8_t MUL_SUB_SUB_MUL = OP_COUNT + 4, MUL_ADD_ADD = OP_COUNT + 5;
+constexpr uint8_t SATURATE = OP_COUNT + 6, COMPARE = OP_COUNT + 7, POLY_STEP = OP_COUNT + 8;
 
 float sat3(float y) {
     const float v = y < -1.5f ? -1.5f : y > 1.5f ? 1.5f : y;
@@ -760,6 +761,25 @@ void Machine::decode() {
             ++j;
             continue;
         }
+        // Saturation on a scalar takes one trip through the block clipper.
+        if (first.op == BK && !next.f && next.op == BTANH && next.a == first.d &&
+            j + 2 < dec.size() && !dec[j + 2].f && dec[j + 2].op == KLAST && dec[j + 2].a == next.d) {
+            first.op = SATURATE;
+            j += 2;
+            continue;
+        }
+        // The SPL comparison converts a difference to a numeric flag.
+        if (first.op == KSUB && next.op == KIFNEG && !next.f && j + 3 < dec.size() &&
+            dec[j + 2].op == KMIN && !dec[j + 2].f && dec[j + 3].op == KMULI && !dec[j + 3].f) {
+            first.op = COMPARE;
+            j += 3;
+            continue;
+        }
+        if (first.op == KMUL && next.op == KADDI && !next.f) {
+            first.op = POLY_STEP;
+            ++j;
+            continue;
+        }
         // Solve the high-pass residual, then advance an integrator.
         // These are adjacent instructions, with arbitrary register aliases.
         if (first.op == KMUL && !next.f && j + 2 < dec.size() && !dec[j + 2].f) {
@@ -807,6 +827,30 @@ void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, do
         case KMOV: kd = ka; break;
         case KADD: kd = ka + kb; break;
         case KSUB: kd = ka - kb; break;
+        case SATURATE: {
+            *d = ka;
+            const Dec& clip = *++it;
+            *clip.d = padeTanh(float(*clip.a));
+            const Dec& read = *++it;
+            *read.kd = *read.a;
+            break;
+        }
+        case COMPARE: {
+            kd = ka - kb;
+            const Dec& test = *++it;
+            if (*test.kd < 0) *test.kd = *test.ka;
+            const Dec& cap = *++it;
+            *cap.kd = std::min(*cap.ka, *cap.kb);
+            const Dec& scale = *++it;
+            *scale.kd = *scale.ka * scale.imm;
+            break;
+        }
+        case POLY_STEP: {
+            kd = ka * kb;
+            const Dec& add = *++it;
+            *add.kd = *add.ka + add.imm;
+            break;
+        }
         case MUL_SUB_SUB_MUL: {
             kd = ka * kb;
             const Dec& first = *++it;

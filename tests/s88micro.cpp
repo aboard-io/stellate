@@ -900,6 +900,25 @@ int main() {
             check(p.ok && left == (roundAt ? 0 : tiny) && right == (roundAt && roundAt <= 2 ? 0 : tiny),
                   std::string(residual ? "residual" : "integrator") + " rounding at step " + std::to_string(roundAt));
         }
+        // Splitting a group with NOP must leave the intermediate results
+        // unchanged, including writes to two different block registers.
+        {
+            auto circuit = [&](std::string gap) {
+                return p4(std::string("[\"KSET\",8,0,0,-1],[\"KSET\",9,0,0,0],[\"SAMPLE\"],[\"KLAST\",10,0],")
+                    + "[\"BK\",4,10]," + gap + "[\"BTANH\",5,4],[\"KLAST\",11,5],"
+                    + "[\"KSUB\",12,10,9]," + gap + "[\"KIFNEG\",12,8],[\"KMIN\",13,12,9],[\"KMULI\",13,13,0,-1],"
+                    + "[\"KMUL\",14,11,13]," + gap + "[\"KADDI\",14,14,0,0.125],[\"BK\",2,14],"
+                    + "[\"BADD\",3,4,5],[\"END\"],[\"BMOV\",0,2],[\"BMOV\",1,3]");
+            };
+            auto grouped = circuit(""), separate = circuit("[\"NOP\"],");
+            mc::Machine a, b; a.load(grouped, SR); b.load(separate, SR);
+            const float knobs[mc::NKNOB] = {};
+            std::vector<float> l(x.size()), r(x.size()), other(x.size());
+            a.run(x.data(), x.data(), l.data(), r.data(), int(x.size()), knobs, 120, 0, 0);
+            b.run(x.data(), x.data(), y.data(), other.data(), int(x.size()), knobs, 120, 0, 0);
+            check(grouped.ok && separate.ok && l == y && r == other && l[0] == 0.125f && r[3] > 1,
+                  "SAMPLE saturation, comparison and polynomial groups preserve scalar and buffer writes");
+        }
         // Delay pairs preserve both buffers and the scalar result across
         // chunks. The neighbouring copy can also refer to a different buffer.
         for (bool paired : {false, true}) {

@@ -572,6 +572,7 @@ window.S88App.splFiles = {
   ],
   "effects": [
     "diffuser",
+    "diode-wdf",
     "duck",
     "echo",
     "folder",
@@ -581,6 +582,7 @@ window.S88App.splFiles = {
     "line-enhancer",
     "look-comp",
     "lowpass",
+    "ota-filter",
     "plucked-string",
     "smoother",
     "stiff-string",
@@ -941,6 +943,12 @@ window.S88App.splMetadata = {
     "icon": "fx:HALL",
     "about": "Set Mix to 100 and Ring to zero. Raise Diffuse to scatter a single hit into a cloud of echoes."
   },
+  "effects/diode-wdf": {
+    "title": "Diode WDF",
+    "factory": "9",
+    "icon": "fx:DRIVE",
+    "about": "Raise Drive and watch the peaks flatten. Lower Tone, then blend some of the sharp edge back with Mix."
+  },
   "effects/duck": {
     "title": "Duck",
     "icon": "mixSidechain",
@@ -989,6 +997,12 @@ window.S88App.splMetadata = {
     "title": "Low pass",
     "icon": "fx:FILTER",
     "about": "Lower Cutoff until the buzz sounds soft. Raise the resonance and listen for a whistle."
+  },
+  "effects/ota-filter": {
+    "title": "OTA filter",
+    "factory": "5",
+    "icon": "fx:FILTER",
+    "about": "Set Cutoff near 400 Hz. Raise Resonance until the buzz whistles, then turn up Bass to bring back the bottom."
   },
   "effects/plucked-string": {
     "title": "Plucked string",

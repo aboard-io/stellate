@@ -1,0 +1,43 @@
+# @title OTA filter
+# @factory 5
+# @icon fx:FILTER
+# @about Set Cutoff near 400 Hz. Raise Resonance until the buzz whistles, then turn up Bass to bring back the bottom.
+effect "OTA FILTER"
+  about "Four low-pass stages soften loud peaks. The last stage feeds back into the first one sample later."
+  knob CUTOFF = 60
+  knob RES = 40
+  knob DRIVE = 20
+  knob BASS = 0
+  faceplate "OTA filter"
+  meter level
+  signal buzz
+  scope wave 16 ms
+  control CUTOFF "Cutoff" exp 20 20000 "Hz" "Lower the cutoff to take the edge off the buzz."
+  control RES "Resonance" linear 0 100 "%" "Feed the last stage back into the input. High settings can ring on their own."
+  control DRIVE "Drive" exp 1 8 "x" "Push the input harder into the first stage."
+  control BASS "Bass" linear 0 100 "%" "Raise the output to compensate for the bass lost at high resonance."
+
+  let g = prewarp(scaled(CUTOFF))
+  let amount = g / (1 + g)
+  let feedback = RES * 4.2
+  let level = 1 + (0.4 + 0.6 * BASS) * feedback
+
+  for x in stereo
+    state a = 0
+    state b = 0
+    state c = 0
+    state d = 0
+
+    # Each stage hears its neighbour as it was one sample ago.
+    let input = saturate((x - d * feedback) * scaled(DRIVE))
+    let first = saturate(a)
+    let second = saturate(b)
+    let third = saturate(c)
+    let fourth = saturate(d)
+    a = a + (input - first) * amount
+    b = b + (first - second) * amount
+    c = c + (second - third) * amount
+    d = d + (third - fourth) * amount
+    x = d * level
+  end
+end
