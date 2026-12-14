@@ -336,7 +336,7 @@ end`);
       return channel.every((v,i)=>v===Math.fround(expected[i]) && v===Math.fround(wasm[k][i]));
     }),name+' preserves the old state through both outputs and across the chunk boundary');
   }
-  for (const f of ['lowpass', 'folder', 'echo', 'tremolo', 'string', 'smoother', 'line-enhancer', 'plucked-string']) {
+  for (const f of ['lowpass', 'folder', 'echo', 'tremolo', 'string', 'smoother', 'line-enhancer', 'plucked-string', 'diffuser']) {
     const src = readFileSync(join(root, 'ui/spl/effects', f + '.spl'), 'utf8'), r = E.from(src), p = r.prog, v = MC.verify(p);
     let worst = 0, refOk = true, eng1 = true;
     for (const knobs of [p.defaults, p.defaults.map((_, i) => (i * 37 + 13) % 101), p.defaults.map(() => 0), p.defaults.map(() => 100)]) {
@@ -450,6 +450,36 @@ end`);
     const js=MC.machine(delay.prog,sr).run(l,rr,[]), engine=call('microRun',delay.prog,l,rr,[],sr);
     check((code[tap][2]>=8)===hoist && write[2]===2 && js.R.every((v,i)=>Math.abs(v-expected[i])<1e-6 &&
       v===Math.fround(engine[1][i]) && js.L[i]===Math.fround(l[i])),name+' delay shares output safely and respects clock buffers '+(ref.error||''));
+  }
+  const scoped=E.from('effect LENS\nscope 160 ms\nleft = left * 0.5\nend');
+  check(scoped.face.scopeMs===160 && JSON.stringify(scoped.prog.code)===
+    JSON.stringify(E.from('effect LENS\nleft = left * 0.5\nend').prog.code),'scope only affects the preview');
+  for (const [text,at] of [['scope 0 ms',2],['scope 1501 ms',2],['scope 1.5 ms',2],
+    ['scope 100 ms\nscope 200 ms',3],['left = right\nscope 5 ms',3]]) {
+    let error;
+    try { E.from('effect LENS\n'+text+'\nend'); } catch(e) { error=e; }
+    check(error?.line===at,'invalid scope declaration points at line '+at);
+  }
+  const nestedDelay=['effect PAIR','line a = 0.01','line b = 0.01',
+    'def stepDelay(d, x)','  let y = tapSamples(d, 1)','  write(d, x)','  return y','end',
+    'def send(d, x)','  return stepDelay(d, x)','end','left = send(a, left)'];
+  const pair=E.from([...nestedDelay,'right = send(b, right)','end'].join('\n'));
+  const pairJS=MC.machine(pair.prog,sr).run(l,rr,[]), pairEngine=call('microRun',pair.prog,l,rr,[],sr);
+  const pairRef=await S.run(E.reference(pair,l,rr,{sr}),quiet);
+  check(pairRef.ok && [l,rr].every((samples,k)=>{
+    const ref=JSON.parse(pairRef.out[k]);
+    return samples.every((_,i)=>{
+      const want=i?Math.fround(samples[i-1]):0;
+      return want===(k?pairJS.R:pairJS.L)[i] && want===Math.fround(pairEngine[k][i]) && want===Math.fround(ref[i]);
+    });
+  }),'nested line arguments retain independent channel histories');
+  for (const [stmt,at,msg] of [['right = send(a, right)',13,/already written on line 12/],
+    ['if left > 0\n  right = send(b, right)\nend',14,/OUTSIDE AN IF/],
+    ['if left > 0 and send(b, right) > 0\n  right = 0\nend',13,/SHORT-CIRCUIT/],
+    ['if left > 0 or send(b, right) > 0\n  right = 0\nend',13,/SHORT-CIRCUIT/]]) {
+    let failure;
+    try { E.from([...nestedDelay,stmt,'end'].join('\n')); } catch(e) { failure=e; }
+    check(failure?.line===at && msg.test(failure.message),'delay write diagnostic on caller line '+at+' for '+stmt.split('\n')[0]);
   }
   const sync=E.from('effect SYNC\nknob SPAN = 50\nleft = cycle(SPAN)\nright = beatPhase(SPAN)\ndef cycle(period)\n  return beatPhase(period)\nend\nend');
   const clockCode=sync.prog.code, clockIndex=clockCode.findIndex(c=>c[0]==='BCLOCK');

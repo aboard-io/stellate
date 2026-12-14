@@ -881,6 +881,24 @@ int main() {
             check(p.ok && left == (roundAt ? 0 : -tiny) && right == 1,
                   "SAMPLE filter arithmetic preserves register writes and rounding at step " + std::to_string(roundAt));
         }
+        // Delay pairs preserve both buffers and the scalar result across
+        // chunks. The neighbouring copy can also refer to a different buffer.
+        for (bool paired : {false, true}) {
+            const std::string read = paired ? "5" : "1", write = paired ? "4" : "1";
+            const auto p = p4("[\"BSET\",2,0,0,1],[\"SAMPLE\"],[\"KLAST\",8,0],[\"DTAP\",5,2,0],[\"KLAST\",9," + read +
+                "],[\"BK\",4,8],[\"DWRITE\",0," + write +
+                "],[\"BK\",6,9],[\"END\"],[\"BADD\",0,5,4],[\"BMOV\",1,6]", ",\"lines\":[0.001]");
+            mc::Machine m; m.load(p, SR);
+            const float knobs[mc::NKNOB] = {};
+            std::vector<float> other(x.size(), 0.25f), right(x.size());
+            m.run(x.data(), other.data(), y.data(), right.data(), int(x.size()), knobs, 120, 0, 0);
+            bool exact = p.ok;
+            for (size_t i = 0; i < x.size(); ++i) {
+                const float back = i ? (paired ? x[i-1] : other[i-1]) : 0;
+                exact = exact && y[i] == back + x[i] && right[i] == (paired ? back : other[i]);
+            }
+            check(exact, paired ? "SAMPLE keeps both delay transfer buffers" : "SAMPLE respects unrelated delay operands");
+        }
         // sixteen knobs: P16 is K139, read; written, refused; not in version 3
         const mc::Prog k16 = p4("[\"BK\",0,139],[\"BK\",1,128]");
         float kn[mc::NKNOB]; for (int q = 0; q < mc::NKNOB; ++q) kn[q] = float(q * 6);

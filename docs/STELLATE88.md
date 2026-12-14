@@ -9970,16 +9970,20 @@ language (53.1's `numeric`) is the audio back end's. `ui/os/core/spl-effect.js` 
   127 through release. Both read zero without a track voice. The insert samples these inputs per processing
   block, including the first block of a replacement program. Script exposes only the test inputs the effect reads. LET makes this sample's values, `=` sets a state for the next sample (or a
   value again), IF works out both sides and chooses each name either sets between them exactly (c a + (1 - c) b),
-  REPEAT by a number (0 to 64) is written out, a DEF of numbers is written in where it is called (its inputs its only
+  REPEAT by a number (0 to 64) is written out, a DEF with number or delay-line arguments is written in where it is called (its inputs its only
   names, its last line RETURN). Numbers, `+ - * / %` (`%` floored), the comparisons, AND OR NOT, and SPL's functions of
   numbers but ATAN2: MIN and MAX of any number, FLOOR ROUND CEIL ABS SIGN SQRT SIN COS TAN EXP LOG LOG2 POW CLAMP. A
   comparison is not a number (as SPL says it: `+ WANTS NUMBERS`), only a condition. `tap(LINE, SECONDS)` is the line
   that far back. `tapSamples(LINE, SAMPLES)` uses sample units with the same fractional interpolation.
   A fixed period uses a spare block buffer after the clocks. Modulated periods and full buffer banks
   use B4 inside SAMPLE. A delay write can share B2 or B3 with an identical output value.
-  `write(LINE, X)` puts this sample's in, once a sample, not inside
-  an IF or a function. Strings, lists, maps, reads of the song, commands, FOR and WHILE are not in an effect, each said
-  at its line.
+  `write(LINE, X)` stores a sample. A function can take a line by name and forward it to another
+  function. Each hardware line allows at most one write per sample across all calls. Keep writes
+  outside IF branches and the right operand of AND or OR, where evaluation can be skipped.
+  Strings, lists, maps, reads of the song, commands, FOR and WHILE are not in an effect.
+- **Preview.** `scope 160 ms` displays the first 160 milliseconds of the test signal on both screens.
+  Choose an integer from 1 through 1500. The view ends at the last available sample if the signal is shorter.
+  Audition and chip instructions are unchanged.
 - **The program** (version 4): what depends only on the knobs, `sr` and `bpm` (and constants, set by KSET once a chunk)
   is worked out once per chunk. The SAMPLE ... END region (72) reads each sample from B0 and
   B1 (KLAST), computes on scalar registers (comparisons by KIFNEG, KMIN and a sign, functions by KFN, KPOW,

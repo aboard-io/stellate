@@ -656,27 +656,7 @@ OWN.push(prog('DIODE WDF', 'Two diodes clipping a resistor and capacitor, modell
     for (const c of [0, 1]) { A.op('BMULK', o[c], o[c], og); A.op('BSUB', o[c], o[c], c); A.op('BMULK', o[c], o[c], P4); A.op('BADD', c, c, o[c]); }
   }, 4));
 
-// DIFFUSER: short lines a sample at a time: a damped feedback comb (RING), then three allpasses (DIFFUSE), each side its own
-// lengths, SIZE scaling them all
-OWN.push(prog('DIFFUSER', 'A short comb and three allpasses on each side, a sample at a time: a metallic ring, a smear, the start of a reverb. P1 SIZE, P2 DIFFUSE, P3 RING, P4 MIX.',
-  ['SIZE', 'DIFFUSE', 'RING', 'MIX'], [50, 60, 40, 50], A => {
-    const size = kexpRange(A, P1, 0.25, 2), gd = kline(A, P2, 0, 0.75), fb = kline(A, P3, 0, 0.95), dm = A.kc(0.6);
-    const ms = [[7.3, 4.1, 2.9, 1.7], [7.9, 4.4, 3.1, 1.9]], D = ms.map(r => r.map(m => { const d = A.k(); A.op('KMULI', d, size, 0, m * 0.001); A.op('KMUL', d, d, SR); A.op('KADDI', d, d, 0, 0.5); A.op('KFLOOR', d, d); return d; })); // (whole samples: an allpass interpolated is not all-pass)
-    const zf = [A.b(), A.b()], o = [A.b(), A.b()], dl = A.b(), d = A.b(), w = A.b(), v = A.b(), t = A.b();
-    A.op('SAMPLE');
-    for (const c of [0, 1]) {
-      const L0 = 4 * c;
-      A.op('BK', dl, D[c][0]); A.op('DTAP', d, dl, L0); A.op('BSUB', t, d, zf[c]); A.op('BMULK', t, t, dm); A.op('BADD', zf[c], zf[c], t);
-      A.op('BMULK', v, zf[c], fb); A.op('BADD', v, v, c); A.op('DWRITE', L0, v);
-      for (let k = 1; k < 4; ++k) { // (an allpass: w = v + g d; out d - g w)
-        A.op('BK', dl, D[c][k]); A.op('DTAP', d, dl, L0 + k); A.op('BMULK', w, d, gd); A.op('BADD', w, w, v); A.op('DWRITE', L0 + k, w);
-        A.op('BMULK', t, w, gd); A.op('BSUB', k === 3 ? o[c] : v, d, t);
-      }
-    }
-    A.op('END');
-    for (const c of [0, 1]) { A.op('BSUB', o[c], o[c], c); A.op('BMULK', o[c], o[c], P4); A.op('BADD', c, c, o[c]); }
-    return [0.04, 0.03, 0.03, 0.03, 0.04, 0.03, 0.03, 0.03];
-  }, 4));
+OWN.push(null); // Slot 10 comes from SPL.
 
 // STIFF STRING: a string from a line tuned to the sample by a first-order allpass (its fraction of a sample), with
 // three more allpasses in its loop that delay the highs less than the lows (STIFF: a piano's or a bar's partials sharp), its

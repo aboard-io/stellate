@@ -164,6 +164,19 @@ Find `4 / 1200` in the right string. Change the 4 to 0, then try 8. Listen for t
 
 `tapSamples(stringL, 2.5)` reads halfway between the samples two and three places back. Use `tap(stringL, 0.02)` for a delay in seconds. `write(stringL, ringL)` feeds the result back into the string.
 
+## Reuse a delay circuit
+
+Open [Diffuser](effects/diffuser.spl) and try **Mix** at 100% with **Ring** at zero. Move **Diffuse** from zero to 100%. Watch the amber trace spread beyond the green one. The line `scope 160 ms` zooms in on the first 160 milliseconds. Change it to `scope 80 ms` to see the first reflections more closely. You still hear the full tail. Omit the line to see the whole audition.
+
+The function `scatter` takes a delay line as its first argument. The two calls below use the same calculation, each with its own memory.
+
+```spl
+l = scatter(firstL, l, size * 0.0041 * sr, amount)
+r = scatter(firstR, r, size * 0.0044 * sr, amount)
+```
+
+Try changing `firstR` to `firstL`. The compiler points at the second call and tells you where the first write happened. Restore `firstR` to give each side its own reflections. A line can be read many times and written once per sample. To switch an echo off, keep the write running and change the value you feed it.
+
 ## Filter the input
 
 Try replacing `highpass(40, 0.7)` with `lowpass(1200, 0.7)` in the same file. Listen to the beginning of the hit. Stack filters by putting one on each line after the declarations and before the first calculation.

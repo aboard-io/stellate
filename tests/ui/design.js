@@ -155,8 +155,8 @@ module.exports = (H, assert) => {
       assert.strictEqual(V.faceValue(pitch,41,100),'F3-40c');
       assert.strictEqual(A.faceValue(pitch,41,100),'52.6MIDI');
       const editable=Object.keys(MC.OWN).filter(name=>MC.OWN[name].spl);
-      assert.deepStrictEqual(editable.slice(0,3),['PLUCKED STRING','SMOOTHER','LINE ENHANCER']);
-      OWN.push(...editable.slice(3));
+      assert.deepStrictEqual(editable.slice(0,4),['PLUCKED STRING','DIFFUSER','SMOOTHER','LINE ENHANCER']);
+      OWN.push(...editable.slice(4));
       assert.strictEqual(D.length, MC.NATIVES.length + OWN.length, 'every insert of the machine is there to open, and the factory\'s own after them: ' + D.length);
       assert.deepStrictEqual(D.slice(MC.NATIVES.length).map(m => m.name), OWN, 'the factory\'s own (49.4) last');
       const PORTS = ['TRANCE GATE', 'CHOPPER', 'FILTER', 'DRIVE', 'CRUSHER', 'AUTOPAN', 'COMPRESSOR', 'NOISE GATE', 'WAH', 'TREMOLO', 'EXCITER', 'DE-ESSER', 'RING MOD', 'LO-FI', 'ECHO'].concat(OWN);
@@ -1288,6 +1288,20 @@ module.exports = (H, assert) => {
       assert.deepStrictEqual(A.inserts(M.song.tracks[1])[0].p.slice(0,4),[20,64,60,35]);
       Doc.undo(); Doc.undo(); assert.strictEqual(json(M.song),before);
     } finally { L.playBuffer=play; Doc.load(original); Object.assign(U.design,design); Object.assign(U.spl,saved); H.frames(1); }
+  };
+  T['design: Diffuser magnifies early reflections and keeps the full audition'] = async () => {
+    const original=V.clone(M.song), saved={...U.spl}, design={...U.design};
+    try {
+      await C.exec('song.init',{}, {confirmed:true}); H.page('design');
+      await C.exec('spl.open',{name:'effects/diffuser'});
+      C.exec('spl.effect',{k:3,value:100}); H.wait(300); H.frames(2);
+      const d=A.effectDraft();
+      assert.strictEqual(d.scopeSamples,5120);
+      assert.strictEqual(d.dry.length,80000);
+      assert.strictEqual(d.wet[0].length,d.dry.length);
+      assert(d.wet[0].some((v,i)=>i>d.scopeSamples && v!==0));
+      lints('Diffuser preview');
+    } finally { Doc.load(original); Object.assign(U.spl,saved); Object.assign(U.design,design); H.frames(1); }
   };
   T['design: Tremolo follows tempo edits across preview blocks'] = async () => {
     const original=V.clone(M.song), saved={...U.spl}, design={...U.design};

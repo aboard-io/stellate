@@ -571,6 +571,7 @@ window.S88App.splFiles = {
     "velocity"
   ],
   "effects": [
+    "diffuser",
     "duck",
     "echo",
     "folder",
@@ -927,6 +928,12 @@ window.S88App.splMetadata = {
     "section": "Edit",
     "icon": "vidAdjust",
     "about": "Start with this clip's settings. Try a change, then compare with Before."
+  },
+  "effects/diffuser": {
+    "title": "Diffuser",
+    "factory": "10",
+    "icon": "fx:HALL",
+    "about": "Set Mix to 100 and Ring to zero. Raise Diffuse to scatter a single hit into a cloud of echoes."
   },
   "effects/duck": {
     "title": "Duck",

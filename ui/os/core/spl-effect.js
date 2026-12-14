@@ -14,7 +14,7 @@
 //   end
 //
 // The body runs once a sample: `let` a value of this sample's, a state set for the next, IF (both sides worked out,
-// the names each sets chosen between), REPEAT by a number (unrolled), a DEF of numbers (written in where it is called);
+// the names each sets chosen between), REPEAT by a number (unrolled), a DEF of numbers or lines (written in where it is called);
 // numbers, + - * / %, comparisons, AND OR NOT, and SPL's functions of numbers but ATAN2; sr, bpm and pos (the song's
 // sixteenths), trackNote, trackGate and trackVelocity read the transport and track.
 // tap(LINE, SECONDS) is the line that far back (between samples, the two either side), write(LINE,
@@ -199,7 +199,7 @@
       if (m && !started) { about = m[1].toUpperCase().slice(0, 160); body.push(''); continue; }
       // Interface declarations are part of the source. They consume no DSP
       // instructions and leave the knob order and automation addresses intact.
-      if (/^(faceplate|meter|control|switch|group|signal)\s+/i.test(t) && !/^[a-z]+\s*=/i.test(t)) {
+      if (/^(faceplate|meter|control|switch|group|signal|scope)\s+/i.test(t) && !/^[a-z]+\s*=/i.test(t)) {
         if (started) throw bad(l.line, 'Put the faceplate before the signal code.');
         const title = /^faceplate\s+"([^"]{1,24})"$/i.exec(t);
         const signal = /^signal\s+(hit|buzz)$/i.exec(t);
@@ -208,7 +208,12 @@
         if (title && !face.title) face.title = title[1];
         else if (/^meter level$/i.test(t) && !face.meter) face.meter = true;
         else if (signal && !face.signal) face.signal=signal[1].toLowerCase()==='hit'?'hit':'buzz';
-        else if (section) group = section[1].trim();
+        else if (/^scope\b/i.test(t)) {
+          const ms=Number(/^scope\s+(\d+)\s+ms$/i.exec(t)?.[1]);
+          if (!(ms>=1 && ms<=1500)) throw bad(l.line,'Use scope 160 ms to show the first 160 milliseconds. Choose 1 to 1500 ms.');
+          if (face.scopeMs!=null) throw bad(l.line,'Choose one scope duration.');
+          face.scopeMs=ms;
+        } else if (section) group = section[1].trim();
         else if (spec) {
           const k = knobs.indexOf(spec[2]);
           if (k < 0) throw bad(l.line, 'Declare knob ' + spec[2] + ' first.');
@@ -290,7 +295,8 @@
     // State occupies fixed registers across samples. Temporary IDs live
     // outside the register file until chunk and sample code are scheduled.
     const free = writable.slice().reverse();
-    let next = MC.NK, line = at, inIf = 0, inlined = 0;
+    let next = MC.NK, line = at, inIf = 0;
+    /** @type {number[]} */ const calls = [];
     const alloc = () => next++;
     /** @param {boolean} ch @param {string} op @param {number} d @param {number} [a] @param {number} [b] @param {number} [imm] */
     const emit = (ch, op, d, a = 0, b = 0, imm) => {
@@ -374,7 +380,13 @@
         case 'neg': return neg(want(ex(e.a, env), 'MINUS'));
         case 'not': return not(ex(e.a, env));
         case 'bin': {
-          const o = e.o, a = ex(e.a, env), b = ex(e.b, env);
+          const o = e.o, a = ex(e.a, env);
+          // Plain SPL can skip the right operand. A delay write there
+          // would advance a line only on some samples.
+          const conditional = o==='and' || o==='or';
+          if (conditional) ++inIf;
+          const b = ex(e.b, env);
+          if (conditional) --inIf;
           if (o === 'and') { const x = bool(a), y = bool(b); return isC(x) && isC(y) ? { c: x.c * y.c, b: true } : Object.assign(op2('KMIN', x, y), { b: true }); }
           if (o === 'or') { const x = bool(a), y = bool(b); return isC(x) && isC(y) ? { c: Math.max(x.c, y.c), b: true } : Object.assign(op2('KMAX', x, y), { b: true }); }
           if (o === '==' || o === '!=') { if (a.b !== b.b) return { c: o === '!=' ? 1 : 0, b: true }; const d = isC(a) && isC(b) ? { c: +(a.c !== b.c), b: true } : nz(sub(a, b)); return o === '!=' ? d : not(d); }
@@ -457,13 +469,18 @@
     function inline(e, env) {
       const d = defs[e.f]; if (!d) throw bad(line, 'NO FUNCTION ' + e.f.toUpperCase());
       if (d.ps.length !== e.args.length) throw bad(line, e.f.toUpperCase() + ' TAKES ' + d.ps.length);
-      if (inlined >= MAX_INLINE) throw bad(line, 'CALLS ' + MAX_INLINE + ' DEEP AT MOST IN AN EFFECT');
-      const args = e.args.map((/** @type {any} */ x) => ex(x, env)), own = /** @type {Map<string, Ent>} */ (new Map()), keep = line, keepIf = inIf;
-      d.ps.forEach((/** @type {string} */ p, /** @type {number} */ i) => own.set(p, { kind: 'let', v: args[i] }));
+      if (calls.length >= MAX_INLINE) throw bad(line, 'CALLS ' + MAX_INLINE + ' DEEP AT MOST IN AN EFFECT');
+      const own = /** @type {Map<string, Ent>} */ (new Map()), keep = line;
+      d.ps.forEach((/** @type {string} */ p, /** @type {number} */ i) => {
+        const arg=e.args[i], entry=arg.k==='var' ? env.get(arg.n) : null;
+        // A line argument names the original hardware slot, even through
+        // nested calls. All callers share the same write check.
+        own.set(p,entry?.kind==='line' ? entry : {kind:'let',v:ex(arg,env)});
+      });
       const last = d.body[d.body.length - 1];
       if (!last || last.k !== 'return' || !last.e) throw bad(lineOf(d.line), 'A FUNCTION OF AN EFFECT ENDS IN RETURN AND A VALUE');
-      ++inlined; inIf = 1; // (inside a function, no WRITE: its line is not its to see)
-      try { sts(d.body.slice(0, -1), own); line = lineOf(last.line); return ex(last.e, own); } finally { --inlined; inIf = keepIf; line = keep; }
+      calls.push(keep);
+      try { sts(d.body.slice(0, -1), own); line = lineOf(last.line); return ex(last.e, own); } finally { calls.pop(); line = keep; }
     }
     let filterCount = 0;
     /** statements @param {any[]} list @param {Map<string, Ent>} env */
@@ -516,9 +533,11 @@
             if (e.k === 'call' && e.f === 'write') {
               if (e.args.length !== 2) throw bad(line, 'WRITE(LINE, X)');
               const ln = e.args[0].k === 'var' ? env.get(e.args[0].n) : null; if (!ln || ln.kind !== 'line') throw bad(line, 'WRITE(LINE, X): A LINE OF THE EFFECT\'S');
-              if (inIf) throw bad(line, 'WRITE A LINE OUTSIDE AN IF OR A FUNCTION, ONCE A SAMPLE');
-              if (written.has(/** @type {number} */ (ln.at))) throw bad(line, 'A LINE IS WRITTEN ONCE A SAMPLE');
-              written.add(/** @type {number} */ (ln.at));
+              const slot=/** @type {number} */ (ln.at), origin=calls[0] ?? line;
+              if (inIf) throw bad(origin, 'WRITE A LINE OUTSIDE AN IF OR A SHORT-CIRCUIT CONDITION, ONCE A SAMPLE');
+              const prior=written.get(slot);
+              if (prior!=null) throw bad(origin, lns[slot][0]+' is already written on line '+prior+'. Write each line ONCE A SAMPLE.');
+              written.set(slot, origin);
               const x = reg(want(ex(e.args[1], env), 'WRITE')); emit(false, 'BK', 4, x.r); emit(false, 'DWRITE', /** @type {number} */ (ln.at), 4); break;
             }
             ex(e, env); break;
@@ -544,7 +563,7 @@
     const inL = alloc(), inR = alloc();
     emit(false, 'KLAST', inL, 0); emit(false, 'KLAST', inR, 1);
     env.set('left', { kind: 'io', v: { r: inL, ch: false } }); env.set('right', { kind: 'io', v: { r: inR, ch: false } });
-    /** @type {Set<number>} */ const written = new Set();
+    /** @type {Map<number,number>} */ const written = new Map();
     sts(prog, env);
     line = at;
     // Output expressions can still name an old state. Capture them
@@ -728,7 +747,7 @@
   if (window.S88Spl && window.S88Spl.block) window.S88Spl.block('effect', {
     nests: true,
     vocabulary: () => ({ names: IO.concat(SIDE, TRACK, Object.keys(READS)), funcs: Object.keys(FNS).concat('beatPhase', ...delayOps, ...filters.keys()),
-      words: ['about', 'knob', 'line', 'state', 'faceplate', 'meter', 'signal', 'control', 'switch', 'group', 'let', 'if', 'else', 'repeat', 'def', 'return', 'end'] }),
+      words: ['about', 'knob', 'line', 'state', 'faceplate', 'meter', 'signal', 'scope', 'control', 'switch', 'group', 'let', 'if', 'else', 'repeat', 'def', 'return', 'end'] }),
     read: (/** @type {any[]} */ head, /** @type {{ line: number, text: string }[]} */ lines, /** @type {number} */ line, /** @type {string} */ text) => {
       if (head.length !== 1 || (head[0].t === 'id' && head[0].v.includes('.'))) throw bad(line, 'EFFECT NAME');
       return { lib: 'effects', calls: [['effect_build', read(String(head[0].v), lines, line, text).prog]] };

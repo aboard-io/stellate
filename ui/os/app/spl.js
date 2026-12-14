@@ -178,7 +178,9 @@ function testBuffers(read,bpm,hit,connected,prior) {
   const dry=prior && prior.hit===hit && prior.dry.length===length ? prior.dry : testSignal(hit,length);
   const side=!window.S88Micro.readsSide(read.prog) ? undefined : !connected ? null :
     prior?.side?.length===length ? prior.side : testSignal(true,length,testRate/2);
-  return {bpm,samplesPerBeat,hit,dry,side};
+  // Zoom only the drawing. The ear still gets the complete tail.
+  const scopeSamples=read.face.scopeMs ? Math.min(length,Math.round(testRate*read.face.scopeMs/1000)) : length;
+  return {bpm,samplesPerBeat,scopeSamples,scopeMs:read.face.scopeMs && Math.round(1000*scopeSamples/testRate),hit,dry,side};
 }
 /** @param {EffectDraft} d */
 function renderEffect(d) {

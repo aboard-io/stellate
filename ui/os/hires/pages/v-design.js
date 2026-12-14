@@ -540,9 +540,18 @@ V.pixelView=(d,frame,x,y,w,h)=>{
 // Use one scale for all traces so changes in gain and delay stay visible.
 const envelopes=new WeakMap();
 V.effectScope=(d,x,y,w,h)=>{
-  const rows=d.side ? 3 : 2, left=w<150?26:42, width=w-left-4, height=Math.floor((h-2)/rows)-2;
+  const rows=d.side ? 3 : 2, left=w<150?26:42, width=w-left-4;
+  const count=d.scopeSamples, ms=d.scopeMs;
+  const axis=ms!=null;
+  const plot=h-(axis?11:0), height=Math.floor((plot-2)/rows)-2;
   G.fill(x,y,w,h,'well');
-  const beat=width*d.samplesPerBeat/d.dry.length;
+  const beat=width*d.samplesPerBeat/count;
+  if (axis) {
+    const end=ms+' ms';
+    G.text(x+left+2,y+h-6,'0','wellText','small');
+    G.text(x+w-3-G.tw(end,'small'),y+h-6,end,'wellText','small');
+    for (let k=1;k<=3;k++) G.fill(x+left+2+Math.round(width*k/4),y+plot-2,1,2,'wellLine');
+  }
   const full=Math.max(1,d.peak||0);
   for (let row=0;row<rows;row++) {
     const out=row===rows-1, channels=out ? d.wet : [row && d.side || d.dry];
@@ -553,14 +562,15 @@ V.effectScope=(d,x,y,w,h)=>{
       G.text(x+left+5,mid,d.error?'CHECK LEVEL':'RENDERING','wellText','small');
       continue;
     }
-    let trace=envelopes.get(channels[0]);
-    if (trace?.length!==width) {
+    const cached=envelopes.get(channels[0]);
+    let trace=cached?.trace;
+    if (trace?.length!==width || cached.count!==count) {
       trace=new Float32Array(width);
-      for (let i=0;i<channels[0].length;i++) {
-        const col=Math.floor(i*width/channels[0].length);
+      for (let i=0;i<count;i++) {
+        const col=Math.floor(i*width/count);
         trace[col]=Math.max(trace[col],Math.abs(channels[0][i]),Math.abs(channels[1]?.[i] || 0));
       }
-      envelopes.set(channels[0],trace);
+      envelopes.set(channels[0],{count,trace});
     }
     for (let i=0;i<width;i++) {
       const dy=Math.round((height/2-1)*trace[i]/full);
@@ -569,7 +579,7 @@ V.effectScope=(d,x,y,w,h)=>{
   }
   // Draw on top so the dry trace cannot hide the beat divisions.
   if (d.wet) for (let pos=beat;beat>=1 && pos<width-0.5;pos+=beat)
-    G.fill(x+left+2+Math.round(pos),y+1,1,h-2,'wellLine');
+    G.fill(x+left+2+Math.round(pos),y+1,1,plot-2,'wellLine');
 };
 V.effectSettings=d=>{
   const controls=d.read.face.controls;

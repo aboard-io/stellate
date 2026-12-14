@@ -21,6 +21,7 @@ const OpInfo OPS[OP_COUNT] = {
 // Internal dispatch only. The instructions retain their own operands,
 // register writes, cycle prices and source locations in the program.
 constexpr uint8_t SUB_MUL_ADD = OP_COUNT, MUL_ADD = OP_COUNT + 1;
+constexpr uint8_t TAP_LAST = OP_COUNT + 2, FILL_WRITE = OP_COUNT + 3;
 
 float sat3(float y) {
     const float v = y < -1.5f ? -1.5f : y > 1.5f ? 1.5f : y;
@@ -744,6 +745,20 @@ void Machine::decode() {
     for (size_t j = size_t(ncold); j + 1 < dec.size(); ++j) {
         Dec& first = dec[j];
         if (first.f || !inReg[first.in - pr.code.data()]) continue;
+        // SPL delay reads and writes cross from block to scalar or back.
+        // Inside SAMPLE each block is one value. Dispatch the transfer
+        // with its line operation, keeping the buffer visible to later uses.
+        const Dec& next = dec[j + 1];
+        if (!next.f && first.op == DTAP && next.op == KLAST && next.a == first.d) {
+            first.op = TAP_LAST;
+            ++j;
+            continue;
+        }
+        if (!next.f && first.op == BK && next.op == DWRITE && next.a == first.d) {
+            first.op = FILL_WRITE;
+            ++j;
+            continue;
+        }
         const bool sub = first.op == KSUB;
         const size_t k = j + (sub ? 1 : 0);
         if (k + 1 >= dec.size() || dec[k].op != KMUL || dec[k + 1].op != KADD ||
@@ -843,16 +858,18 @@ void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, do
             break;
         }
         case BQ: { Biquad& q = Q[in.b]; const int c = im != 0 ? 1 : 0; for (int i = 0; i < m; ++i) d[i] = q.run(float(a[i]), c); break; }
+        case TAP_LAST:
+            *d = L[in.b].tap(*a, 0);
+            *(++it)->kd = *d;
+            break;
+        case FILL_WRITE:
+            *d = ka;
+            lineWrite(L[(++it)->in->d], ka);
+            break;
         case DTAP: { const Line& l = L[in.b]; for (int i = 0; i < m; ++i) d[i] = l.tap(a[i], size_t(i)); break; }
         case DWRITE: {
             Line& l = L[in.d];
-            const size_t len = l.buf.size();
-            for (int i = 0; i < m; ++i) {
-                float x = float(a[i]);
-                if (!(std::fabs(x) <= 1e30f)) x = 0; // (a NaN or an infinity never kept: the line would ring with it)
-                l.buf[l.w] = x;
-                if (++l.w == len) l.w = 0;
-            }
+            for (int i = 0; i < m; ++i) lineWrite(l, a[i]);
             break;
         }
         case NATIVE: {
