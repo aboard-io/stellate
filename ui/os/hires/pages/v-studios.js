@@ -13,7 +13,7 @@ K.SCROLL_EXEMPT['^room\\.surface$'] = 'a studio surface: the rack scrolls itself
 // the editor studios live on LO-RES (the phone's): open one there, as the phone player's hand-back does
 A.openEditorStudio = (/** @type {string} */ id) => { if (!U.lo.on) C.exec('view.lores', { on: 1 }); V.lo.openStudio(id); };
 
-const TAG_COL = /** @type {Record<string, Colour>} */ ({ LESSON: 'mG', LOOPS: 'mO', TOOLS: 'mB' });
+const TAG_COL = /** @type {Record<string, Colour>} */ ({ LESSON: 'mG', LOOPS: 'mO', TOOLS: 'mB', MINE: 'mP' });
 /** @param {Rect} r */
 function draw(r) {
   if (A.room()) return room(r);
@@ -21,7 +21,8 @@ function draw(r) {
   G.fill(c.x, c.y - 6, c.w, c.h + 6, 'desk');
   const intro = 'A studio is a small room: a few instruments chosen for you, a surface to play them and a lesson. Switch the lesson off to just play.';
   G.wrap(intro, c.w - 28, 'ui').slice(0, 2).forEach((l, i) => G.text(c.x + 14, c.y + 8 + i * 13, l, 'g12', 'ui'));
-  const tiles = A.roomTiles(), cols = 4, gap = 12, tw = Math.floor((c.w - 28 - gap * (cols - 1)) / cols), th = 168;
+  const tiles = A.roomTiles(), cols = 4, gap = 12, tw = Math.floor((c.w - 28 - gap * (cols - 1)) / cols), rows = Math.max(1, Math.ceil(tiles.length / cols));
+  const th = Math.max(96, Math.min(168, Math.floor((c.h - 40 - gap * (rows - 1)) / rows))); // (your own studios make a third row: the tiles shrink to fit)
   tiles.forEach((t, i) => {
     const x = c.x + 14 + (i % cols) * (tw + gap), y = c.y + 34 + Math.floor(i / cols) * (th + gap);
     if (y + th > c.y + c.h) return;
@@ -36,7 +37,7 @@ function draw(r) {
     const done = t.kind === 'room' ? A.roomProgress(t.id) : 0;
     const take = t.kind === 'room' && A.roomTakes(t.id) ? ' · YOUR TAKE' : '';
     if (done || take) K.label('st.done' + i, x + 52 + tgw, y + 41.5, tw - 60 - tgw, (done ? done + ' STEPS DONE' : '') + (done ? take : take.slice(3)), 'g11', 'small');
-    G.wrap(t.about, tw - 20, 'ui').slice(0, 7).forEach((line, j) => G.text(x + 10, y + 68 + j * 14, line, 'ink', 'ui'));
+    G.wrap(t.about, tw - 20, 'ui').slice(0, Math.max(1, Math.floor((th - 70) / 14))).forEach((line, j) => G.text(x + 10, y + 68 + j * 14, line, 'ink', 'ui'));
     K.region(x, y, tw, th, { id: 'st.tile.' + t.id, cursor: 'hand', cmd: 'room.open', args: { name: t.id }, tip: t.title + ': ' + t.about,
       click: () => C.exec('room.open', { name: t.id }) });
   });
@@ -51,6 +52,7 @@ function room(r) {
   const c = V.header(r, spec.title, icon, 'ink');
   const hy = r.y + 4;
   K.button('room.leave', r.x + r.w - 380, hy, 90, 18, { cmd: 'room.leave', label: 'LEAVE', font: 'small' });
+  K.button('room.copyBtn', r.x + r.w - (spec.surface === 'rack' ? 604 : 500), hy, 116, 18, { cmd: 'room.copy', label: 'MAKE YOUR OWN', font: 'small' });
   if (spec.surface === 'rack') K.button('room.freshBtn', r.x + r.w - 484, hy, 100, 18, { cmd: 'room.fresh', label: 'START FRESH', font: 'small' });
   K.button('room.lesson', r.x + r.w - 286, hy, 90, 18, { cmd: 'room.lesson', label: 'LESSON', font: 'small', col: 'select' });
   K.button('room.edit', r.x + r.w - 192, hy, 186, 18, { cmd: 'room.edit', label: 'OPEN IN EDITOR', font: 'small', primary: true });

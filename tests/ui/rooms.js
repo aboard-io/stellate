@@ -80,6 +80,23 @@ module.exports = (H, assert) => {
       assert.strictEqual(notes(), after, 'back as you left it'); assert.strictEqual(Doc.history.length, hn, 'the history as it was');
     } finally { if (U.room.id) C.exec('room.leave'); for (const id of ['acid-line', 'east-coast', 'west-coast', 'modular']) A.roomDropTakes(id); A.setSong(JSON.stringify(start)); H.frames(1); }
   };
+  T['rooms: MAKE YOUR OWN copies ACID LINE into the editor as MY ACID LINE; RUN opens it as a studio of yours, a tile tagged MINE; a mistake says its line'] = async () => {
+    const start = V.clone(M.song);
+    try {
+      await C.exec('room.open', { name: 'acid-line' }); H.frames(1); assert(H.hit('room.copyBtn'), 'MAKE YOUR OWN on offer');
+      await C.exec('room.copy'); H.frames(1);
+      assert.strictEqual(U.room.id, '', 'out of the studio'); assert.strictEqual(U.page, 'design', 'in the editor');
+      assert(/title: "MY ACID LINE"/.test(U.spl.src) && /@title My Acid Line/.test(U.spl.src), 'yours, by its title');
+      U.spl.src = U.spl.src.replace('tempo: 126', 'tempo: 100');
+      await C.exec('spl.run'); H.frames(1);
+      assert.strictEqual(U.room.id, 'my-acid-line', 'your studio open'); assert.strictEqual(M.song.bpm, 100, 'as you changed it');
+      const t = A.roomTiles().find(x => x.id === 'my-acid-line'); assert(t && t.tag === 'MINE' && t.title === 'MY ACID LINE', 'a tile of yours');
+      C.exec('room.leave'); H.frames(1); assert(H.hit('st.tile.my-acid-line'), 'its tile on STUDIOS');
+      // a mistake in your copy: the editor says the line, the studio stays shut
+      U.spl.src = U.spl.src.replace('surface: "rack"', 'surface: "bench"'); await C.exec('spl.run');
+      assert.strictEqual(U.room.id, '', 'not opened'); assert(/surface/.test(U.spl.err), 'says why: ' + U.spl.err);
+    } finally { if (U.room.id) C.exec('room.leave'); A.roomDropMine('my-acid-line'); for (const id of ['acid-line', 'my-acid-line']) A.roomDropTakes(id); A.setSong(JSON.stringify(start)); H.frames(1); }
+  };
   T['rooms: OPEN IN EDITOR from ACID LINE keeps the line and opens it on NOTES, in view; LEAVE puts back the song you had'] = async () => {
     const start = V.clone(M.song);
     try {

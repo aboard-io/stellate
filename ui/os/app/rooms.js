@@ -43,11 +43,37 @@ A.roomTiles = () => {
   const meta = (/** @type {string} */ id) => A.splMetadata['studios/' + id] || {};
   /** @type {RoomTile[]} */ const out = [];
   for (const id of A.splRooms || []) { const m = meta(id); out.push({ id, kind: 'room', title: String(m.title || id).toUpperCase(), about: String(m.about || ''), icon: String(m.icon || 'studioEast'), tag: 'LESSON' }); }
+  for (const id of Object.keys(mine)) {
+    const head = (/** @type {string} */ k) => { const m = new RegExp('^#\\s*@' + k + '\\s+(.*)$', 'm').exec(mine[id]); return m ? m[1].trim() : ''; };
+    out.push({ id, kind: 'room', title: (head('title') || id).toUpperCase(), about: head('about'), icon: head('icon') || 'studioEast', tag: 'MINE' });
+  }
   for (const id of A.splStudios || []) { const m = meta(id); out.push({ id, kind: 'loop', title: String(m.title || id).toUpperCase(), about: String(m.about || ''), icon: String(m.icon || 'studioAcid'), tag: 'LOOPS' }); }
   for (const c of A.editorStudios || []) out.push({ id: c.id, kind: 'editor', title: String(c.title).toUpperCase(), about: String(c.about || ''), icon: String(c.icon), tag: 'TOOLS' });
   return out;
 };
 A.room = () => spec && U.room.id ? spec : null;
+
+// ---- your own studios: MAKE YOUR OWN copies a room's script into the SPL editor; RUN there opens it as a studio of
+// yours, kept on this machine with the others (tagged MINE). A studio is the same stuff as everything else: a script
+const MINE = 's88.room.mine';
+/** @type {Record<string, string>} */
+let mine = {};
+try { mine = JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem(MINE)) || '{}') || {}; } catch (e) { mine = {}; }
+const keepMine = () => { try { localStorage.setItem(MINE, JSON.stringify(mine)); } catch (e) { /* full or private: kept till reload */ } };
+const mineId = (/** @type {string} */ title) => 'my-' + String(title).toLowerCase().replace(/^my\s+/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 32);
+/** the script of a room, the machine's or yours @param {string} id */
+const roomSource = async id => mine[id] != null ? mine[id] : L.fetchText('spl/studios/' + id + '.spl');
+/** a room's script made yours: its title MY ..., in the header and the room @param {string} src */
+const yours = src => /^\s*title:\s*"MY /m.test(src) ? src : src.replace(/^(#\s*@title\s+)(.*)$/m, (m, a, t) => a + 'My ' + t).replace(/^(\s*title:\s*")([^"]*)"/m, (m, a, t) => a + 'MY ' + t + '"');
+/** RUN on a room's script (use "room"): keep it as yours and open it, from its start @param {string} src */
+A.roomRun = async src => {
+  const room = await A.readRoom(src), id = mineId(room.title);
+  mine[id] = src; keepMine();
+  if (U.room.id) leave(false);
+  await open(id, true);
+  return id;
+};
+A.roomDropMine = (/** @type {string} */ id) => { delete mine[id]; keepMine(); };
 A.roomStep = () => spec && U.room.id ? spec.lesson[U.room.step] || null : null;
 
 // ---- the rack the room plays (its design, its graph read as modules)
@@ -201,7 +227,7 @@ async function open(id, fresh = false) {
   const tile = A.roomTiles().find(t => t.id === id); if (!tile) return;
   if (tile.kind === 'loop') { const src = await L.fetchText('spl/studios/' + id + '.spl'); if (src && Host.openStudio) { const s = await A.readStudio(src); Host.openStudio(s.title, src); } return; }
   if (tile.kind === 'editor') { A.openEditorStudio?.(id); return; }
-  const src = await L.fetchText('spl/studios/' + id + '.spl'); if (!src) { Host.say('NO STUDIO ' + id.toUpperCase()); return; }
+  const src = await roomSource(id); if (!src) { Host.say('NO STUDIO ' + id.toUpperCase()); return; }
   const room = await A.readRoom(src);
   const prev = U.room.id ? U.room.prev : JSON.stringify(M.song);
   const take = !fresh && room.surface === 'rack' ? (takes[id] || [])[0] : null;
@@ -270,6 +296,14 @@ C.defs('studios', [
       return null; } },
   { id: 'room.counts', args: {}, label: 'HOW IT WENT', icon: 'check', on: () => !!U.room.counts, tip: 'Show or hide the touches and seconds each step took. Nobody else sees them.',
     when: () => !!U.room.id, whyNot: () => 'No studio open', gen: () => ({}), run: () => { U.room.counts = U.room.counts ? 0 : 1; } },
+  { id: 'room.copy', args: {}, label: 'MAKE YOUR OWN', icon: 'pencil', tip: 'Copy this studio\'s script into the editor. Change it, then RUN to open it as a studio of yours',
+    when: () => !!U.room.id && !U.room.busy, whyNot: () => 'No studio open', gen: () => ({}),
+    run: async () => {
+      const src = await roomSource(U.room.id); if (!src) return null;
+      leave(false);
+      if (!A.splEdit) return null;
+      A.splEdit(yours(src), 'studios/' + mineId(yours(src).match(/^\s*title:\s*"([^"]*)"/m)?.[1] || 'mine'));
+      Host.say('YOUR COPY: CHANGE IT, THEN RUN TO OPEN IT AS YOUR STUDIO'); return null; } },
   { id: 'room.lesson', args: {}, label: 'LESSON', icon: 'mCOURSE', on: () => !!U.room.lesson, tip: 'Show or hide the lesson. The studio stays as it is.', when: () => !!U.room.id, whyNot: () => 'No studio open', gen: () => ({}),
     run: () => { U.room.lesson = U.room.lesson ? 0 : 1; } },
   { id: 'room.show', args: {}, label: 'SHOW ME', icon: 'play', tip: 'Watch and listen while the studio does this step once', when: () => !!A.roomStep() && !U.room.busy, whyNot: () => 'Nothing to show', gen: () => ({}),

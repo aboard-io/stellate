@@ -715,7 +715,7 @@ interface S88AppApi {
   splModules: { lib: string; fn: string; title: string; args: number[]; about: string }[];
   readRoom(src: string): Promise<any>; roomTiles(): RoomTile[]; room(): any; roomStep(): any;
   roomRack(): MicroGraph | null; roomKnob(module: string, knob: string): RoomKnob | null; roomPattern(): Pattern | null;
-  roomMet(): boolean; roomTick(): void; roomProgress(id: string): number; roomTakes(id: string): number; roomDropTakes(id: string): void; openEditorStudio(id: string): void;
+  roomMet(): boolean; roomTick(): void; roomProgress(id: string): number; roomTakes(id: string): number; roomDropTakes(id: string): void; roomRun(src: string): Promise<string>; roomDropMine(id: string): void; splEdit(src: string, name: string): void; openEditorStudio(id: string): void;
   modularRacks(): { id: string; title: string; icon: string; about: string }[];
   modularBuild(src: string): { src: string; hold: number } | null;
   modularModules(): { lib: string; fn: string; title: string; args: number[]; about: string }[];
