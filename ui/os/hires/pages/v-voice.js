@@ -235,8 +235,8 @@ V.voicePanel = (op, k, x, y, w, h) => {
   const own = !!U.voiceValues; // THE VOICE: the voice's own values in THE SINGER's place
   const wv = own ? x3 + w3 - x2 : w2; // (THE VOICE takes the square's room too: its values in four columns)
   const srr = K.panel(x2, sy, wv, sh, own ? 'THE VOICE' : 'THE SINGER', { col: 'g3', icon: 'pVoice' });
-  K.button('vc.values', x2 + wv - 64, sy + 2, 60, 16, { cmd: 'voice.values', label: own ? 'SINGER' : 'VOICE', font: 'small', icon: null });
-  if (own) K.menuButton('vc.presets', x2 + wv - 134, sy + 2, 66, 16, { cmd: 'menu.voicePreset', label: 'VOICES', font: 'small', icon: 'star', menuW: 220, items: () => window.S88App.voiceItems() });
+  K.button('vc.values', x2 + wv - 64, sy + 3, 60, 14, { cmd: 'voice.values', label: own ? 'SINGER' : 'VOICE', font: 'small', icon: null });
+  if (own) K.menuButton('vc.presets', x2 + wv - 134, sy + 3, 66, 14, { cmd: 'menu.voicePreset', label: 'VOICES', font: 'small', icon: 'star', menuW: 220, items: () => window.S88App.voiceItems() });
   const rows = Math.max(1, Math.floor((srr.h - 2) / 22));
   const sg = K.grid(srr.x, srr.y + 2, srr.w, 22 * rows, 3, rows, 6);
   if (own) { // every value of the voice it sings with (its own once one is changed; choosing a VOICE writes them), the square's room too
@@ -258,7 +258,7 @@ V.voicePanel = (op, k, x, y, w, h) => {
   // (three tabs for its title: THROAT, CUBE, SQUARE; the one lit is what the panel shows)
   const show = U.voiceThroat | 0, vr = K.panel(x3, sy, w3, sh, '', { col: 'g3', icon: 'pVoice' });
   const tabW = Math.min(w3 - 26, 168), wide = (tabW - 4) / 3 >= G.tw('SQUARE', 'small') + 6;
-  K.tabs('vc.show', x3 + w3 - 4 - tabW, sy + 2, tabW, 16, [1, 2, 0].map(v => ({ id: 'vc.show' + v, cmd: 'voice.show', args: { v }, icon: null, label: wide ? ['SQUARE', 'THROAT', 'CUBE'][v] : ['SQ', 'THR', 'CUBE'][v] })), { font: 'small' });
+  K.tabs('vc.show', x3 + w3 - 4 - tabW, sy + 3, tabW, 14, [1, 2, 0].map(v => ({ id: 'vc.show' + v, cmd: 'voice.show', args: { v }, icon: null, label: wide ? ['SQUARE', 'THROAT', 'CUBE'][v] : ['SQ', 'THR', 'CUBE'][v] })), { font: 'small' });
   if (show === 1) { V.tractView('vc.tract', vr.x, vr.y + 2, vr.w, vr.h - 4); return; }
   if (show === 2) { V.cubeView('vc.cube', vr.x, vr.y + 2, vr.w, vr.h - 4); return; }
   const side = Math.max(40, Math.min(vr.w, vr.h - 46));

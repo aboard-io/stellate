@@ -20,8 +20,8 @@ function close(x, y, w, h) {
   const a = A.dj.deck(0), secs = 8 * 60 / Math.max(60, a.state === 'READY' ? a.tempo : 120), pps = w / secs, cx = x + w / 2, rh = Math.floor((h - 6) / 2);
   for (let k = 0; k < 2; ++k) {
     const d = A.dj.deck(k), ry = y + 2 + k * (rh + 2), mid = ry + rh / 2;
-    G.text(x + 6, ry + 10, 'AB'[k], DECK_COL[k], 'title');
-    if (d.state !== 'READY') { G.ctext(x, mid, w, d.state === 'LOADING' ? 'LOADING ' + Math.round(d.progress * 100) + '%' : 'EMPTY', 'g6', 'ui'); continue; }
+    K.label('dj.close.n' + k, x + 6, ry + 10, 20, 'AB'[k], DECK_COL[k], 'title');
+    if (d.state !== 'READY') { if (d.state === 'LOADING') K.elide('dj.close.s' + k, x, mid, w, 'LOADING ' + Math.round(d.progress * 100) + '%', 'g6', 'ui', 'center'); continue; }
     const perSec = d.tempo / 60; // (its beats a second, as it plays)
     for (let px = 0; px < w; px += 2) {
       const b = d.beat + (px - w / 2) / pps * perSec, i = Math.floor(b * d.fineRate);
@@ -39,17 +39,16 @@ function close(x, y, w, h) {
 function deck(k, x, y, w, h) {
   const d = A.dj.deck(k), col = DECK_COL[k], ready = d.state === 'READY';
   G.fill(x, y, w, h, 'g1'); G.fill(x, y, w, 4, col);
-  G.text(x + 10, y + 24, 'AB'[k], col, 'big');
+  K.label('dj.deck.n' + k, x + 10, y + 24, 24, 'AB'[k], col, 'big');
   K.label('dj.name' + k, x + 36, y + 22, w - 46, d.name || 'NOTHING LOADED', 'white', 'title');
-  G.text(x + 10, y + 54, ready ? d.tempo.toFixed(1) : '---.-', 'white', 'big'); G.text(x + 92, y + 58, 'BPM', 'g10', 'small');
+  if (ready) { K.elide('dj.bpm' + k, x + 10, y + 54, 80, d.tempo.toFixed(1), 'white', 'big'); K.label('dj.bpm.l' + k, x + 92, y + 58, 28, 'BPM', 'g10', 'small'); }
   if (ready) K.label('dj.where' + k, x + 124, y + 54, w - 134 - 84, 'BAR ' + Math.floor(d.beat / 4 + 1) + '.' + (Math.floor(d.beat) % 4 + 1), 'g10', 'ui');
-  K.menuButton('dj.load' + k, x + w - 84, y + 42, 74, 24, { cmd: 'dj.load', args: { deck: k, genre: 'HOUSE' }, label: 'LOAD', font: 'small', menuW: 220,
+  K.menuButton('dj.load' + k, x + w - 84, y + 45, 74, K.H, { cmd: 'dj.load', args: { deck: k, genre: 'HOUSE' }, label: 'LOAD', font: 'small', menuW: 220,
     items: () => [{ cmd: 'dj.load', args: { deck: k, genre: '' }, label: 'THE SONG YOU ARE WRITING' }, ...A.dj.genres().map(g => ({ cmd: 'dj.load', args: { deck: k, genre: g }, label: g }))] });
   // the whole song, small: where it is, the cue; a click moves there
-  const oy = y + 76, oh = Math.max(36, Math.min(70, h - 76 - 150)), ow = w - 20;
+  const oy = y + 76, oh = Math.max(36, Math.min(120, h - 76 - 100)), ow = w - 20;
   G.fill(x + 10, oy, ow, oh, 'black');
-  if (d.state === 'LOADING') { G.fill(x + 10, oy + oh - 6, ow * d.progress, 6, col); G.ctext(x + 10, oy + oh / 2, ow, 'LOADING ' + Math.round(d.progress * 100) + '%', 'g10', 'ui'); }
-  if (d.state === 'EMPTY') G.ctext(x + 10, oy + oh / 2, ow, 'LOAD A SONG', 'g6', 'ui');
+  if (d.state === 'LOADING') { G.fill(x + 10, oy + oh - 6, ow * d.progress, 6, col); K.elide('dj.loading' + k, x + 10, oy + oh / 2, ow, 'LOADING ' + Math.round(d.progress * 100) + '%', 'g10', 'ui', 'center'); }
   if (ready) {
     const n = d.peaks.length, mid = oy + oh / 2;
     for (let i = 0; i < ow; ++i) { const v = (d.peaks[Math.floor(i / ow * n)] || 0) * (oh / 2 - 2); G.fill(x + 10 + i, mid - v, 1, Math.max(1, v * 2), i / ow < d.pos / d.secs ? 'g6' : col); }
@@ -59,36 +58,35 @@ function deck(k, x, y, w, h) {
   }
   // PLAY big, CUE and SYNC; under them the nudges; then the PITCH
   const by = oy + oh + 10, half = Math.floor((ow - 8) / 2), q = Math.floor((half - 8) / 2);
-  K.button('dj.play' + k, x + 10, by, half, 36, { cmd: 'dj.play', args: { deck: k }, label: d.playing ? 'STOP' : 'PLAY', icon: d.playing ? 'stop' : 'play', primary: !d.playing, font: 'ui' });
-  K.button('dj.cue' + k, x + 10 + half + 8, by, q, 36, { cmd: 'dj.cue', args: { deck: k }, label: 'CUE', icon: null, font: 'small' });
-  K.button('dj.sync' + k, x + 10 + half + 8 + q + 8, by, q, 36, { cmd: 'dj.sync', args: { deck: k }, label: 'SYNC', icon: null, font: 'small' });
-  K.button('dj.back' + k, x + 10, by + 44, half, 30, { cmd: 'dj.nudge', args: { deck: k, dir: -1 }, label: 'BACK', icon: 'left', font: 'small' });
-  K.button('dj.ahead' + k, x + 10 + half + 8, by + 44, half, 30, { cmd: 'dj.nudge', args: { deck: k, dir: 1 }, label: 'AHEAD', icon: 'right', font: 'small' });
-  K.slider('dj.pitch' + k, x + 10, by + 84, ow, 26, { inside: true, label: 'PITCH', cmd: 'dj.pitch', args: { deck: k }, get: () => A.dj.deck(k).pitch, set: v => C.exec('dj.pitch', { deck: k, value: v }),
+  K.button('dj.play' + k, x + 10, by, half, 24, { cmd: 'dj.play', args: { deck: k }, label: d.playing ? 'STOP' : 'PLAY', icon: d.playing ? 'stop' : 'play', primary: !d.playing });
+  K.button('dj.cue' + k, x + 10 + half + 8, by + 3, q, K.H, { cmd: 'dj.cue', args: { deck: k }, label: 'CUE', icon: null, font: 'small' });
+  K.button('dj.sync' + k, x + 10 + half + 8 + q + 8, by + 3, q, K.H, { cmd: 'dj.sync', args: { deck: k }, label: 'SYNC', icon: null, font: 'small' });
+  K.button('dj.back' + k, x + 10, by + 30, half, K.H, { cmd: 'dj.nudge', args: { deck: k, dir: -1 }, label: 'BACK', icon: 'left', font: 'small' });
+  K.button('dj.ahead' + k, x + 10 + half + 8, by + 30, half, K.H, { cmd: 'dj.nudge', args: { deck: k, dir: 1 }, label: 'AHEAD', icon: 'right', font: 'small' });
+  K.slider('dj.pitch' + k, x + 10, by + 54, ow, K.H, { inside: true, label: 'PITCH', cmd: 'dj.pitch', args: { deck: k }, get: () => A.dj.deck(k).pitch, set: v => C.exec('dj.pitch', { deck: k, value: v }),
     min: -8, max: 8, def: 0, step: 0.1, mid: true, fmt: v => sign(v) + '%', col, tip: 'The record\'s speed: its tempo and its key' });
 }
 
 /** the mixer: each deck's EQ and fader, the crossfader under them @param {number} x @param {number} y @param {number} w @param {number} h */
 function mixer(x, y, w, h) {
   G.fill(x, y, w, h, 'g2');
-  const cw = Math.floor((w - 30) / 2), rh = Math.max(22, Math.min(30, Math.floor((h - 100) / 4) - 6));
+  const cw = Math.floor((w - 30) / 2), rh = K.H;
   for (let k = 0; k < 2; ++k) {
     const cx = x + 10 + k * (cw + 10);
-    G.ctext(cx, y + 14, cw, 'AB'[k], DECK_COL[k], 'title');
+    K.label('dj.mix.n' + k, cx, y + 14, cw, 'AB'[k], DECK_COL[k], 'title', 'center');
     /** @type {['hi' | 'mid' | 'low', string][]} */ const bands = [['hi', 'HI'], ['mid', 'MID'], ['low', 'LOW']];
     bands.forEach(([b, lab], i) => K.slider('dj.eq' + k + b, cx, y + 30 + i * (rh + 6), cw, rh, { inside: true, label: lab, cmd: 'dj.eq', args: { deck: k, band: b },
       get: () => A.dj.deck(k).eq[b] - A.dj.EQ_MIN, set: v => C.exec('dj.eq', { deck: k, band: b, value: v + A.dj.EQ_MIN }), min: 0, max: A.dj.EQ_MAX - A.dj.EQ_MIN, def: -A.dj.EQ_MIN, step: 1, col: DECK_COL[k],
       fmt: eqText, tip: 'Deck ' + 'AB'[k] + "'s " + lab + ': all the way down, gone' }));
     K.slider('dj.fader' + k, cx, y + 30 + 3 * (rh + 6) + 6, cw, rh, { inside: true, label: 'VOL', cmd: 'dj.fader', args: { deck: k }, get: () => A.dj.deck(k).vol, set: v => C.exec('dj.fader', { deck: k, value: v }), min: 0, max: 100, def: 80, step: 1 });
   }
-  G.text(x + 10, y + h - 46, 'CROSSFADER', 'g10', 'small');
-  K.slider('dj.xf', x + 10, y + h - 38, w - 20, 28, { inside: true, label: 'A', cmd: 'dj.xfade', get: () => A.dj.xf(), set: v => C.exec('dj.xfade', { value: v }), min: 0, max: 100, def: 0, step: 1, fmt: () => 'B' });
+  K.label('dj.xf.l', x + 10, y + h - 36, w - 20, 'CROSSFADER', 'g10', 'small');
+  K.slider('dj.xf', x + 10, y + h - 28, w - 20, K.H, { inside: true, label: 'A', cmd: 'dj.xfade', get: () => A.dj.xf(), set: v => C.exec('dj.xfade', { value: v }), min: 0, max: 100, def: 0, step: 1, fmt: () => 'B' });
 }
 
 /** @param {Rect} r */
 function draw(r) {
-  const c = V.header(r, 'DJ', 'clipSpin', 'ink');
-  K.button('dj.toStudios', c.x + c.w - 110, r.y + 2, 102, 22, { cmd: 'go.studios', label: 'STUDIOS', icon: 'left', font: 'small' });
+  const c = V.header(r, 'DJ', 'clipSpin', { back: 'studios' });
   G.fill(c.x, c.y - 6, c.w, c.h + 6, 'ink');
   const top = Math.min(130, Math.floor(c.h * 0.26)), mw = Math.min(260, Math.floor(c.w * 0.3)), dw = Math.floor((c.w - 16 - mw - 16) / 2), y = c.y + top + 8, h = c.h - top - 12;
   close(c.x + 8, c.y, c.w - 16, top);
@@ -100,28 +98,28 @@ V.djClose = close; // (the training draws the beats the same way)
 // ======================================================================= DJ TRAINING drawn (the room surface "dj")
 // One thing at a time: the sentence, both decks' beats close and big, what to do next in a line, and under it only
 // the controls this step is about. The records load first (a bar each).
-/** a control of the training, as a cell: its width, and its drawing at (x, y) 56 high @type {Record<string, { w: number, name: string, draw: (x: number, y: number, w: number, live: boolean) => void }>} */
+/** a control of the training, as a cell: its width, and its drawing at (x, y) 24 high @type {Record<string, { w: number, name: string, draw: (x: number, y: number, w: number, live: boolean) => void }>} */
 const CELLS = {};
 const playCell = (/** @type {number} */ k) => ({ w: 250, name: 'DECK ' + 'AB'[k], draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {boolean} */ live) => {
   const d = A.dj.deck(k), back = k === 1 && d.playing; // (the record coming in: stopped is back to its start, to drop it again)
-  K.button('room.s.play' + k, x, y, w, 56, { cmd: back ? 'dj.cue' : 'dj.play', args: { deck: k }, label: back ? 'BACK TO THE START' : d.playing ? 'STOP ' + 'AB'[k] : 'PLAY ' + 'AB'[k], icon: back ? 'left' : d.playing ? 'stop' : 'play', primary: !d.playing, font: 'ui', disabled: !live });
+  K.button('room.s.play' + k, x, y, w, 24, { cmd: back ? 'dj.cue' : 'dj.play', args: { deck: k }, label: back ? 'BACK TO THE START' : d.playing ? 'STOP ' + 'AB'[k] : 'PLAY ' + 'AB'[k], icon: back ? 'left' : d.playing ? 'stop' : 'play', primary: !d.playing, disabled: !live });
 } });
 const nudgeCell = (/** @type {number} */ k) => ({ w: 330, name: 'NUDGE ' + 'AB'[k], draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {boolean} */ live) => {
   const bw = Math.floor((w - 10) / 2);
-  K.button('room.s.back' + k, x, y, bw, 56, { cmd: 'dj.nudge', args: { deck: k, dir: -1 }, label: 'BACK', icon: 'left', font: 'ui', disabled: !live });
-  K.button('room.s.ahead' + k, x + bw + 10, y, bw, 56, { cmd: 'dj.nudge', args: { deck: k, dir: 1 }, label: 'AHEAD', icon: 'right', font: 'ui', disabled: !live });
+  K.button('room.s.back' + k, x, y + 3, bw, K.H, { cmd: 'dj.nudge', args: { deck: k, dir: -1 }, label: 'BACK', icon: 'left', disabled: !live });
+  K.button('room.s.ahead' + k, x + bw + 10, y + 3, bw, K.H, { cmd: 'dj.nudge', args: { deck: k, dir: 1 }, label: 'AHEAD', icon: 'right', disabled: !live });
 } });
 const pitchCell = (/** @type {number} */ k) => ({ w: 420, name: 'PITCH ' + 'AB'[k] + ': SLOWER  ←  →  FASTER', draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {boolean} */ live) => {
-  K.slider('room.s.pitch' + k, x, y, w, 56, { inside: true, label: A.dj.deck(k).tempo.toFixed(1) + ' BPM', cmd: 'dj.pitch', args: { deck: k }, get: () => A.dj.deck(k).pitch, set: v => C.exec('dj.pitch', { deck: k, value: v }),
+  K.slider('room.s.pitch' + k, x, y + 3, w, K.H, { inside: true, label: A.dj.deck(k).tempo.toFixed(1) + ' BPM', cmd: 'dj.pitch', args: { deck: k }, get: () => A.dj.deck(k).pitch, set: v => C.exec('dj.pitch', { deck: k, value: v }),
     min: -8, max: 8, def: 0, step: 0.1, mid: true, fmt: v => sign(v) + '%', col: DECK_COL[k], disabled: !live });
 } });
 const lowCell = (/** @type {number} */ k) => ({ w: 300, name: 'DECK ' + 'AB'[k] + ': THE LOW (THE BASS)', draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {boolean} */ live) => {
-  K.slider('room.s.low' + k, x, y, w, 56, { inside: true, label: 'LOW ' + 'AB'[k], cmd: 'dj.eq', args: { deck: k, band: 'low' }, get: () => A.dj.deck(k).eq.low - A.dj.EQ_MIN, set: v => C.exec('dj.eq', { deck: k, band: 'low', value: v + A.dj.EQ_MIN }),
+  K.slider('room.s.low' + k, x, y + 3, w, K.H, { inside: true, label: 'LOW ' + 'AB'[k], cmd: 'dj.eq', args: { deck: k, band: 'low' }, get: () => A.dj.deck(k).eq.low - A.dj.EQ_MIN, set: v => C.exec('dj.eq', { deck: k, band: 'low', value: v + A.dj.EQ_MIN }),
     min: 0, max: A.dj.EQ_MAX - A.dj.EQ_MIN, def: -A.dj.EQ_MIN, step: 1, fmt: eqText, col: DECK_COL[k], disabled: !live });
 } });
 Object.assign(CELLS, { play0: playCell(0), play1: playCell(1), nudge1: nudgeCell(1), nudge0: nudgeCell(0), pitch1: pitchCell(1), pitch0: pitchCell(0), low0: lowCell(0), low1: lowCell(1),
   xf: { w: 460, name: 'THE CROSSFADER:  A  ←  →  B', draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {boolean} */ live) => {
-    K.slider('room.s.xf', x, y, w, 56, { inside: true, label: 'A', cmd: 'dj.xfade', get: () => A.dj.xf(), set: v => C.exec('dj.xfade', { value: v }), min: 0, max: 100, def: 0, step: 1, fmt: () => 'B', disabled: !live });
+    K.slider('room.s.xf', x, y + 3, w, K.H, { inside: true, label: 'A', cmd: 'dj.xfade', get: () => A.dj.xf(), set: v => C.exec('dj.xfade', { value: v }), min: 0, max: 100, def: 0, step: 1, fmt: () => 'B', disabled: !live });
   } } });
 
 /** @param {any} spec @param {number} x @param {number} y @param {number} w @param {number} h */
@@ -131,13 +129,13 @@ function training(spec, x, y, w, h) {
   const ty = V.roomTop(spec, x, y, w);
   if (!r.ready) { // the records, loading
     const cy = y + Math.floor(h / 2);
-    G.ctext(x, cy - 40, w, 'LOADING THE RECORDS', 'white', 'big');
-    r.progress.forEach((p, k) => { const bx = x + Math.floor(w / 2) - 200, by = cy + k * 34; G.text(bx - 30, by + 9, 'AB'[k], DECK_COL[k], 'title'); G.fill(bx, by, 400, 18, 'g2'); G.fill(bx, by, 400 * p, 18, DECK_COL[k]); });
+    K.elide('room.dj.wait', x, cy - 40, w, 'LOADING THE RECORDS', 'white', 'big', 'center');
+    r.progress.forEach((p, k) => { const bx = x + Math.floor(w / 2) - 200, by = cy + k * 34; K.label('room.dj.n' + k, bx - 30, by + 9, 24, 'AB'[k], DECK_COL[k], 'title'); G.fill(bx, by, 400, 18, 'g2'); G.fill(bx, by, 400 * p, 18, DECK_COL[k]); });
     return;
   }
   const by = V.roomButtons(spec, x, y, w, h, 'room.try', [{ id: 'room.showAgain', cmd: 'room.show', label: 'SHOW ME' }]);
   // the controls of this step, in rows from the bottom up; the beats take the room left over them
-  const all = r.controls.map(c => CELLS[c]).filter(Boolean), gap = 24, rowH = 80;
+  const all = r.controls.map(c => CELLS[c]).filter(Boolean), gap = 24, rowH = 48;
   /** @type {{ w: number, name: string, draw: (x: number, y: number, w: number, live: boolean) => void }[][]} */ let rows = [[]];
   for (const scale of [1, 0.8, 0.66, 0.56, 0.48]) { // (many controls, the last step: narrower, until two rows hold them)
     rows = [[]]; let used = 0;
@@ -149,12 +147,12 @@ function training(spec, x, y, w, h) {
   V.djClose(x + 20, ay, w - 40, ah);
   // the tempos, big, either side; what to do next, between them
   const a = A.dj.deck(0), b = A.dj.deck(1), hy = ay + ah + 20;
-  G.text(x + 20, hy, 'A ' + a.tempo.toFixed(1), DECK_COL[0], 'big'); G.text(x + w - 20 - G.tw('B ' + b.tempo.toFixed(1), 'big'), hy, 'B ' + b.tempo.toFixed(1), DECK_COL[1], 'big');
-  if (phase !== 'recap') G.ctext(x + 180, hy, w - 360, phase === 'show' ? '' : r.hint, r.ok ? 'plus' : 'amber', 'title');
+  K.elide('room.dj.a', x + 20, hy, 150, 'A ' + a.tempo.toFixed(1), DECK_COL[0], 'big'); K.elide('room.dj.b', x + w - 170, hy, 150, 'B ' + b.tempo.toFixed(1), DECK_COL[1], 'big', 'right');
+  if (phase !== 'recap' && phase !== 'show') K.elide('room.dj.hint', x + 180, hy, w - 360, r.hint, r.ok ? 'plus' : 'amber', 'title', 'center');
   rows.forEach((row, i) => {
     const total = row.reduce((n, c) => n + c.w, 0) + gap * (row.length - 1);
     let cx = x + Math.floor((w - total) / 2); const cy = cy0 + i * rowH;
-    for (const c of row) { G.text(cx, cy + 8, c.name, live ? 'g12' : 'g6', 'small'); c.draw(cx, cy + 18, c.w, live); cx += c.w + gap; }
+    for (const c of row) { K.elide('room.dj.c.' + c.name, cx, cy + 8, c.w, c.name, live ? 'g12' : 'g6', 'small'); c.draw(cx, cy + 18, c.w, live); cx += c.w + gap; }
   });
 }
 V.roomViews.dj = training;

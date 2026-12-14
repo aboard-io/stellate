@@ -36,6 +36,7 @@ LO.EXCLUDE = Object.assign(LO.EXCLUDE || {}, { // (a page's file may add its own
   'list.choose': "HI-RES's list rows: each row of LO-RES's lists names the command it runs",
   'keys.note': "the computer keyboard's piano (A to K): KEYS plays the same notes with a finger",
   'aud.stop': 'Escape: LOOP again, or STOP, stops it with a finger',
+  'view.more': "a HI-RES fold (MORE on a panel): a LO-RES page shows one thing, and what is folded has its own card",
   'menu.*': 'a HI-RES pop-up: LO-RES lists the same items on its pages, each its own command',
   'go.*': "HI-RES's page tabs: LO-RES's tabs and MORE's cards open the same pages (lo.tab, lo.card)",
   'pop.open': "SOUND's HI-RES pop-overs: LO-RES shows the choices as lists",

@@ -258,7 +258,9 @@ C.defs('mix', [
     tip:'Choose which tracks play through this group',gen:()=>({}),run:(c,a)=>a.open?.() },
   // ---- a track's strip
   { id: 'track.out', args: { t: 'int' }, label: 'OUTPUT', short: 'OUT', icon: 'mixRoute', requires: ['track.at'], tip: (c, a) => (c.s.tracks[a.t] || c.tr).name + ' goes to ' + outName(c.s, ((c.s.tracks[a.t] || {}).out || 0) | 0),
-    value: { path: (c, a) => ['tracks', a.t, 'out'], choices: c => ['MASTER'].concat(groups((c || C.ctx()).s).map(g => /** @type {string} */ (g.name))) }, gen: (c, r) => ({ t: rnd(r, c.s.tracks.length), value: rnd(r, groups(c.s).length + 1) }) },
+    // (HIG 11: the choice after the last group is a new one: the group is made and the track sent to it, one undo step)
+    value: { path: (c, a) => ['tracks', a.t, 'out'], choices: c => { const gs = groups((c || C.ctx()).s); return ['MASTER'].concat(gs.map(g => /** @type {string} */ (g.name)), gs.length < (M.MAX_GROUPS || 2) ? ['A NEW GROUP'] : []); },
+      prep: (c, a) => { const n = groups(c.s).length; return a.value === n + 1 && n < (M.MAX_GROUPS || 2) ? [O.set(['groups'], groups(c.s).concat([M.GROUP_DEFAULTS(n)]))] : []; } }, gen: (c, r) => ({ t: rnd(r, c.s.tracks.length), value: rnd(r, groups(c.s).length + 1) }) },
   { id: 'track.phase', args: { t: 'int' }, label: 'POLARITY', short: 'INVERT', icon: 'mixPolarity', on: (c, a) => !!(c.s.tracks[a.t] || {}).phase, requires: ['track.at'], tip: (c, a) => ((c.s.tracks[a.t] || {}).phase ? 'Put back the polarity of ' : 'Invert the polarity of ') + (c.s.tracks[a.t] || c.tr).name,
     gen: (c, r) => ({ t: rnd(r, c.s.tracks.length) }), run: (c, a) => [O.set(['tracks', a.t, 'phase'], c.s.tracks[a.t].phase ? 0 : 1)] },
   { id: 'track.sendPre', args: { k: 'int', t: 'int' }, label: 'PRE-FADER SEND', ...sendSwitch((c, a) => sendsPre(c.s.tracks[a.t], a.k)), when: (c, a) => !!c.s.tracks[a.t] && a.k >= 0 && a.k < 3,
@@ -276,7 +278,7 @@ C.defs('mix', [
       return c.s.tracks.map((tr, t) => { const o = (tr.out || 0) | 0; return o === a.g + 1 ? O.set(['tracks', t, 'out'], 0) : o > a.g + 1 ? O.set(['tracks', t, 'out'], o - 1) : null; }).filter(x => x !== null)
         .concat([O.set(['groups'], groups(c.s).filter((_, i) => i !== a.g))]); } },
   { id: 'group.rename', args: { g: 'int' }, writes: ['groups.*.name'], label: 'RENAME THE GROUP', icon: 'rename', requires: ['desk.group'], tip: 'Rename the group', gen: (c, r) => { const x = groupGen(c, r); return x ? Object.assign(x, { value: 'BUS ' + rnd(r, 9) }) : null; }, needs: groupNeeds,
-    prompt: { title: 'RENAME GROUP', text: "The group's name:", value: (c, a) => (groupOf(c.s, a.g) || {}).name || '', max: 16 }, run: (c, a) => [O.set(['groups', a.g, 'name'], String(a.value).toUpperCase().slice(0, 16) || 'GROUP')] },
+    prompt: { title: 'RENAME GROUP', text: "The group's name:", value: (c, a) => (groupOf(c.s, a.g) || {}).name || 'GROUP ' + (a.g + 1), max: 16 }, run: (c, a) => [O.set(['groups', a.g, 'name'], String(a.value).toUpperCase().slice(0, 16) || 'GROUP')] },
   { id: 'group.select', args: { g: 'int' }, label: 'EDIT THE GROUP', icon: 'hand', requires: ['desk.group'], on: (c, a) => !!U.mix.sel && U.mix.sel.g === a.g, tip: (c, a) => 'Edit the inserts of ' + ((groupOf(c.s, a.g) || {}).name || 'the group'), gen: groupGen, needs: groupNeeds,
     run: (c, a) => { U.mix.sel = { g: a.g }; U.mix.slot = 0; } },
   { id: 'group.level', args: { g: 'int' }, label: 'GROUP LEVEL', short: 'LEV', noIcon: 'a bar', requires: ['desk.group'], tip: (c, a) => ((groupOf(c.s, a.g) || {}).name || 'Group') + ' level (host parameter g' + (a.g + 1) + '_level)', value: { path: (c, a) => ['groups', a.g, 'level'] }, gen: (c, r) => { const x = groupGen(c, r); return x ? Object.assign(x, { value: rnd(r, 101) }) : null; }, needs: groupNeeds },

@@ -85,7 +85,7 @@
     },
     {
       "title": "Try another tuning",
-      "steps": ["Open the TUNING list above the chords.", "Choose one, and play the keyboard to hear it.", "Or click SCL to load a Scala file."]
+      "steps": ["Click MORE on the chords panel, and open the TUNING list.", "Choose one, and play the keyboard to hear it.", "Or click LOAD SCALA to load a Scala file."]
     }
   ]
 }

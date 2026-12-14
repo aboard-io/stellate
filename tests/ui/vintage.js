@@ -30,7 +30,7 @@ module.exports = (H, assert) => {
     H.page('sound'); await run('track.para', { value: 'PARA' }); assert.strictEqual(M.song.tracks[t].para, 'PARA', 'PARA');
     await run('track.paraTrig', { value: 'FIRST' }); assert.strictEqual(M.song.tracks[t].paraTrig, 'FIRST', 'FIRST');
     window.S88State.U.more.voice = 1; H.frames(1); // (PARA is under the voice panel's MORE)
-    assert(H.hit('v.para') && H.hit('v.paraTrig'), 'PARA and TRIG'); lints('SOUND, PARA'); delete window.S88State.U.more.voice;
+    assert(H.hit('v.track.para.0') && H.hit('v.track.paraTrig.0'), 'PARA and TRIG'); lints('SOUND, PARA'); delete window.S88State.U.more.voice;
     // PLACE: from MIX's header
     H.page('mix'); H.clickId('mx.place'); assert.strictEqual(U.page, 'place', 'PLACE opens its page');
     await run('place.render', { value: 'PHONES' }); await run('place.value', { key: 'az', value: 90 });

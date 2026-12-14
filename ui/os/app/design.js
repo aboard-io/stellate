@@ -16,7 +16,7 @@ const TOOLS = [
   { name: 'VIDEO EFFECT DESIGN', icon: 'pMix', ready: true, about: 'VIDEO SOURCES AND EFFECTS' },
   { name: 'MUSIC EFFECT DESIGN', icon: 'link', ready: true, about: 'INSERT EFFECTS' },
   { name: 'MANGLER DESIGN', icon: 'pMangle', ready: true, about: 'NOTE MANGLES' },
-  { name: 'WIPE DESIGN', icon: 'pMix', ready: true, about: 'VIDEO WIPES' },
+  { name: 'WIPE DESIGN', icon: 'vidSplice', ready: true, about: 'VIDEO WIPES' },
   { name: 'VOICE DESIGN', icon: 'pSound', ready: true, about: 'WAVETABLES' },
   { name: 'SCRIPT', icon: 'shText', ready: true, about: 'SCRIPTS' }, // (53: os/app/spl.js)
 ];
@@ -488,7 +488,7 @@ C.defs('design', [
     run: (c, a) => {
       const e = effectEntry(a.prog, MC.verify(a.prog).cost);
       return addDesign(c, e, e.name); } },
-  { id: 'design.rename', args: { about: 'str?' }, label: 'RENAME', icon: 'rename', when: okProg, tip: 'Rename', prompt: { title: 'RENAME', text: 'Name:', value: c => (A.designProg(c.s) || { name: '' }).name, max: 24 },
+  { id: 'design.rename', args: { about: 'str?' }, label: 'RENAME', icon: 'rename', when: okProg, tip: 'Rename', prompt: { title: 'RENAME', text: 'Name:', value: c => (A.designProg(c.s) || { name: '' }).name || 'DESIGN', max: 24 },
     gen: () => ({ value: 'FX ' + Math.floor(Math.random() * 100) }), run: (c, a) => [O.set(['micro', U.design.prog, 'name'], String(a.value).toUpperCase().slice(0, 24))].concat(a.about != null ? [O.set(['micro', U.design.prog, 'about'], String(a.about).toUpperCase().slice(0, 160))] : []) }, // (about: what it is, in a line; a script's, ui/spl/libraries/mangles.spl)
   { id: 'design.remove', args: {}, label: 'DELETE', icon: 'trash', when: okProg, tip: 'Delete design', gen: () => ({}),
     run: c => {

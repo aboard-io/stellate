@@ -50,13 +50,12 @@ function step(d) {
 /** @param {Rect} r */
 function draw(r) {
   const cats = D.sampleCats(), groups = D.sampleGroups();
-  const c = V.header(r, 'SAMPLE', 'pSample');
-  K.textField('sm.q', r.x + 140, r.y + 4, 200, 18, Object.assign(C.bind('sample.search'), { set: (/** @type {string} */ v) => C.exec('sample.search', { value: v }), allowEmpty: true, placeholder: 'search the library…', max: 24 }));
-  if (U.sample.q) K.button('sm.qx', r.x + 344, r.y + 4, 22, 18, { cmd: 'sample.clearSearch', label: '' });
-  K.button('sm.cube', r.x + r.w - 436, r.y + 4, 138, 18, { cmd: 'table.cube', font: 'small', on: !!(M.cubeJob && M.cubeJob.state === 1), label: M.cubeJob && M.cubeJob.state === 1 ? 'RESAMPLING ' + (M.cubeJob.done | 0) + '/32' : 'RESAMPLE TO CUBE' }); // (section 46)
-  K.button('sm.audio', r.x + r.w - 294, r.y + 4, 92, 18, { cmd: 'go.audio', label: 'AUDIO', icon: 'mAUDIO' });
-  K.button('sm.import', r.x + r.w - 196, r.y + 4, 92, 18, { cmd: 'sample.import' });
-  K.button('sm.resample', r.x + r.w - 98, r.y + 4, 92, 18, { cmd: 'sample.resample', acc: 'rec' });
+  const cubing = !!(M.cubeJob && M.cubeJob.state === 1);
+  const c = V.header(r, 'SAMPLE', 'pSample', { actions: [
+    { id: 'sm.cube', cmd: 'table.cube', font: 'small', on: cubing, label: cubing ? 'RESAMPLING ' + (M.cubeJob.done | 0) + '/32' : 'RESAMPLE TO CUBE' }, // (section 46)
+    { id: 'sm.audio', cmd: 'go.audio', label: 'AUDIO', icon: 'mAUDIO' },
+    { id: 'sm.import', cmd: 'sample.import', label: 'IMPORT' },
+    { id: 'sm.resample', cmd: 'sample.resample', label: 'RESAMPLE', acc: 'rec' }] });
   if (typeof U.sample.cat !== 'string' || !cats.includes(U.sample.cat)) U.sample.cat = cats[0];
   const q = (U.sample.q || '').toUpperCase().trim();
   const cw = 112;
@@ -65,13 +64,15 @@ function draw(r) {
     click: k => C.exec('sample.cat', { cat: cats[k] }), tip: k => C.tipOf('sample.cat', { cat: cats[k] }) });
   const list = listNow();
   if (U.sample.sel == null || typeof U.sample.sel !== 'string' || !groups.some(g => g.group === U.sample.sel)) U.sample.sel = list.length ? list[0].group : null;
-  const lx = c.x + 6 + cw + 6, lw = 246;
-  K.list('sm.list', lx, c.y, lw, c.h - 6, { n: list.length, rowH: 30, sel: list.findIndex((/** @type {SampleGroup} */ g) => g.group === U.sample.sel), cmds: ['sample.audition', 'sample.use'],
+  const lx = c.x + 6 + cw + 6, lw = 246, qw = U.sample.q ? lw - 26 : lw;
+  K.textField('sm.q', lx, c.y, qw, K.H, Object.assign(C.bind('sample.search'), { set: (/** @type {string} */ v) => C.exec('sample.search', { value: v }), allowEmpty: true, placeholder: 'search the library…', max: 24 }));
+  if (U.sample.q) K.button('sm.qx', lx + lw - 22, c.y, 22, K.H, { cmd: 'sample.clearSearch', label: '' });
+  K.list('sm.list', lx, c.y + K.ROW, lw, c.h - 6 - K.ROW, { n: list.length, rowH: 30, sel: list.findIndex((/** @type {SampleGroup} */ g) => g.group === U.sample.sel), cmds: ['sample.audition', 'sample.use'],
     draw: (k, x, y, w, h, hv, sel) => { const g = list[k]; G.icon(U.sample.audition === g.group ? 'speaker' : 'oSAMPLE', x + 4, y + 9, sel ? 'white' : 'g4');
       K.elide('sm.n' + k, x + 20, y + 10, w - 26, g.group, sel ? 'white' : 'ink');
       K.elide('sm.d' + k, x + 20, y + 22, w - 26, (q ? g.cat + ' · ' : '') + (g.zones > 1 ? g.zones + ' ZONES · ' : '1 ZONE · ') + D.keyRange(g), sel ? 'white' : 'g5', 'small'); },
     click: k => C.exec('sample.audition', { group: list[k].group }), dbl: k => C.exec('sample.use', { group: list[k].group }), tip: k => C.tipOf('sample.audition', { group: list[k].group }) });
-  if (!list.length) K.label('sm.empty', lx + 10, c.y + 20, lw - 20, q ? 'No matches' : U.sample.cat === 'USER' ? 'Import, or cut the tape' : 'None here', 'g5');
+  if (!list.length) K.label('sm.empty', lx + 10, c.y + K.ROW + 20, lw - 20, q ? 'No matches' : U.sample.cat === 'USER' ? 'Import, or cut the tape' : 'None here', 'g5');
   const grp = groups.find(g => g.group === U.sample.sel), si = grp ? zoneFor(grp, U.sample.last || 60) : -1, s = M.samples[si], wx = lx + lw + 10, ww = c.x + c.w - 6 - wx;
   const wh = 230; G.well(wx, c.y, ww, wh, 'well'); V.sampleShown = si; // (the zone the waveform shows)
   if (s && grp) {
@@ -94,33 +95,42 @@ function draw(r) {
     K.elide('sm.t2', wx + 8, c.y + 26, ww - 16, s.name + ' · ROOT ' + M.noteName(s.root || 60) + ' · ' + (s.rate || 32000) + ' HZ · ' + (s.data.length / (s.rate || 32000)).toFixed(2) + ' S', 'wellDim', 'small');
   }
   K.region(wx, c.y, ww, wh, { id: 'sm.wave', cmd: 'sample.audition', tip: 'Click to listen. Amber lines mark slices', click: () => grp && C.exec('sample.audition', { group: grp.group }) });
-  const ay = c.y + wh + 10, ac = K.cols(wx, ww, ['3fr', '2fr', '2fr'], 4);
+  // what is done with it, on this track: USE, the chop, the loop; the vintage path (section 62) under MORE, set once
+  // a song; then the track's SAMPLE operators, when it has any
+  const top = V.patch(), tk = V.drum() ? 0 : U.op, top2 = top && top.ops && top.ops[tk], isS = !!(top2 && top2.type === 'SAMPLE');
+  /** @type {string[]} */ const lines = [];
+  (V.drum() ? (V.tr().kit || []) : [V.tr().patch]).forEach((p, k) => p && p.ops.forEach((/** @type {Operator} */ o, /** @type {number} */ j) => { if (o.type === 'SAMPLE') lines.push((V.drum() ? 'PAD ' + (k + 1) + ' ' + p.name : p.name) + ' · ' + 'ABCD'[j] + ' · ' + D.sampleLabel(o) + ' · ROOT ' + M.noteName(V.sampleRoot(o)) + ((o.slices || []).length && o.slice !== -1 ? ' · ' + o.slices.length + ' SLICES' + (o.slice === -2 ? ' BY KEY' : '') : '')); }));
+  const more = K.isMore('sample.era'), py = c.y + wh + 8, tapeY = c.y + c.h - 50, rowsH = 28 + K.ROW * (more ? 3 : 2);
+  const shown = lines.slice(0, Math.max(0, Math.floor((tapeY - 8 - py - 30 - rowsH) / 14))), ph = 30 + rowsH + shown.length * 14;
+  const pr = K.panel(wx, py, ww, ph, 'ON THIS TRACK', { own: G.TRACK[U.track % 8], right: 64 });
+  K.more('sample.era', wx + ww - 60, py + 2, 54, { tip: 'The vintage path: era, interpolation, codec, and the era imports take' });
+  const ay = pr.y, ac = K.cols(pr.x, pr.w, ['3fr', '2fr', '2fr'], 4);
   K.button('sm.use', ac[0][0], ay, ac[0][1], 24, { cmd: 'sample.use', args: {}, primary: true });
-  K.button('sm.play', ac[1][0], ay, ac[1][1], 24, { cmd: 'sample.play' });
+  K.button('sm.play', ac[1][0], ay + 3, ac[1][1], K.H, { cmd: 'sample.play' });
   // ROOT: the key the operator (or pad) plays the sample at its own pitch, shown on the keyboard
-  const top = V.patch(), tk = V.drum() ? 0 : U.op, top2 = top && top.ops && top.ops[tk];
-  if (top2 && top2.type === 'SAMPLE') K.field('sm.root', ac[2][0], ay + 3, ac[2][1], 18, Object.assign(C.bind('op.value', { k: tk, key: 'root' }), { label: 'ROOT', get: () => V.sampleRoot(top2), fmt: M.noteName, def: -1, min: -1, max: 127 }));
-  const by = ay + 30, bc = K.cols(wx, ww, ['2.2fr', '1.2fr', '1.4fr', '1.4fr'], 4);
-  K.pick('sm.chopBy', bc[0][0], by, bc[0][1], 24, Object.assign(C.bind('sample.chopBy'), { label: 'CHOP BY', opts: CHOP_BY.map((/** @type {{ id: string }} */ x) => x.id), set: (/** @type {number} */ i) => C.exec('sample.chopBy', { value: i }), cols: 2 }));
-  K.button('sm.chop', bc[1][0], by, bc[1][1], 24, { cmd: 'sample.chop', args: {} });
-  K.button('sm.keys', bc[2][0], by, bc[2][1], 24, { cmd: 'sample.toKeys' });
-  K.button('sm.kit', bc[3][0], by, bc[3][1], 24, { cmd: 'sample.toKit' });
-  // (section 62) the vintage path: an ERA at once, or INTERP, CODEC and XFADE apart; the loop finder
-  const VT = window.S88App.VINTAGE, vy = by + 30, vc = K.cols(wx, ww, ['1.6fr', '1.2fr', '1.2fr', '1fr'], 4);
-  K.pick('sm.era', vc[0][0], vy, vc[0][1], 24, Object.assign(C.bind('sample.era'), { label: 'ERA', opts: VT.ERAS.map((/** @type {{ id: string, tip: string }} */ x) => ({ label: x.id, tip: x.tip })), set: (/** @type {number} */ i) => C.exec('sample.era', { value: i }) }));
-  K.pick('sm.interp', vc[1][0], vy, vc[1][1], 24, Object.assign(C.bind('sample.interp'), { label: 'INTERP', opts: VT.INTERPS.map((/** @type {{ id: string, tip: string }} */ x) => ({ label: x.id, tip: x.tip })), set: (/** @type {number} */ i) => C.exec('sample.interp', { value: i }) }));
-  K.pick('sm.codec', vc[2][0], vy, vc[2][1], 24, Object.assign(C.bind('sample.codec'), { label: 'CODEC', opts: VT.CODECS.map((/** @type {{ id: string, tip: string }} */ x) => ({ label: x.id, tip: x.tip })), set: (/** @type {number} */ i) => C.exec('sample.codec', { value: i }) }));
-  if (top2 && top2.type === 'SAMPLE') K.field('sm.xfade', vc[3][0], vy + 3, vc[3][1], 18, Object.assign(C.bind('op.value', { k: tk, key: 'xfade' }), { label: 'XFADE', get: () => top2.xfade || 0, fmt: C.fmt.ms, def: 0, min: 0, max: 1000 }));
-  const ly = vy + 30, lc = K.cols(wx, ww, ['1fr', '1fr', '1.6fr'], 4);
-  K.button('sm.loopFind', lc[0][0], ly, lc[0][1], 24, { cmd: 'sample.loopFind' });
-  K.button('sm.loopNext', lc[1][0], ly, lc[1][1], 24, { cmd: 'sample.loopNext' });
-  // (62.5) the ERA an imported sample takes as it goes on
-  K.pick('sm.impEra', lc[2][0], ly, lc[2][1], 24, Object.assign(C.bind('sample.importEra'), { label: 'IMPORT ERA', opts: [{ label: 'NONE', tip: 'Imports go on as they are' }].concat(VT.ERAS.map((/** @type {{ id: string }} */ x) => ({ label: x.id, tip: 'Imports go on as ' + x.id }))), set: (/** @type {number} */ i) => C.exec('sample.importEra', { value: i }) }));
-  tape(wx, c.y + c.h - 50, ww, 44);
-  const uy = ly + 34, uh = c.y + c.h - 60 - uy;
-  if (uh > 40) { G.fill(wx, uy, ww, uh, 'g12'); G.frame(wx, uy, ww, uh, 'g6'); K.label('sm.ul', wx + 8, uy + 10, ww - 16, 'ON THIS TRACK', 'g4', 'small');
-    const pts = V.drum() ? (V.tr().kit || []) : [V.tr().patch];
-    let yy = uy + 22; pts.forEach((p, k) => p && p.ops.forEach((/** @type {Operator} */ o, /** @type {number} */ j) => { if (o.type !== 'SAMPLE' || yy > uy + uh - 12) return; K.elide('sm.u' + k + j, wx + 8, yy, ww - 16, (V.drum() ? 'PAD ' + (k + 1) + ' ' + p.name : p.name) + ' · ' + 'ABCD'[j] + ' · ' + D.sampleLabel(o) + ' · ROOT ' + M.noteName(V.sampleRoot(o)) + ((o.slices || []).length && o.slice !== -1 ? ' · ' + o.slices.length + ' SLICES' + (o.slice === -2 ? ' BY KEY' : '') : ''), 'ink'); yy += 14; })); }
+  if (isS) K.field('sm.root', ac[2][0], ay + 3, ac[2][1], K.H, Object.assign(C.bind('op.value', { k: tk, key: 'root' }), { label: 'ROOT', get: () => V.sampleRoot(top2), fmt: M.noteName, def: -1, min: -1, max: 127 }));
+  const by = ay + 28, bc = K.cols(pr.x, pr.w, ['2.2fr', '1.2fr', '1.4fr', '1.4fr'], 4);
+  K.pick('sm.chopBy', bc[0][0], by, bc[0][1], K.H, Object.assign(C.bind('sample.chopBy'), { label: 'CHOP BY', opts: CHOP_BY.map((/** @type {{ id: string }} */ x) => x.id), set: (/** @type {number} */ i) => C.exec('sample.chopBy', { value: i }), cols: 2 }));
+  K.button('sm.chop', bc[1][0], by, bc[1][1], K.H, { cmd: 'sample.chop', args: {} });
+  K.button('sm.keys', bc[2][0], by, bc[2][1], K.H, { cmd: 'sample.toKeys' });
+  K.button('sm.kit', bc[3][0], by, bc[3][1], K.H, { cmd: 'sample.toKit' });
+  // (section 62) the loop finder, and the loop's XFADE
+  const ly = by + K.ROW, lc = K.cols(pr.x, pr.w, ['1fr', '1fr', '1fr'], 4);
+  K.button('sm.loopFind', lc[0][0], ly, lc[0][1], K.H, { cmd: 'sample.loopFind' });
+  K.button('sm.loopNext', lc[1][0], ly, lc[1][1], K.H, { cmd: 'sample.loopNext' });
+  if (isS) K.field('sm.xfade', lc[2][0], ly, lc[2][1], K.H, Object.assign(C.bind('op.value', { k: tk, key: 'xfade' }), { label: 'XFADE', get: () => top2.xfade || 0, fmt: C.fmt.ms, def: 0, min: 0, max: 1000 }));
+  let yy = ly + K.ROW;
+  if (more) { // an ERA at once, or INTERP and CODEC apart; (62.5) the ERA an imported sample takes as it goes on
+    const VT = window.S88App.VINTAGE, vc = K.cols(pr.x, pr.w, ['1.3fr', '1.5fr', '1.2fr', '1.7fr'], 4), tips = (/** @type {{ id: string, tip: string }[]} */ l) => l.map(x => ({ label: x.id, tip: x.tip }));
+    K.pick('sm.era', vc[0][0], yy, vc[0][1], K.H, Object.assign(C.bind('sample.era'), { label: 'ERA', opts: tips(VT.ERAS), set: (/** @type {number} */ i) => C.exec('sample.era', { value: i }) }));
+    K.pick('sm.interp', vc[1][0], yy, vc[1][1], K.H, Object.assign(C.bind('sample.interp'), { label: 'INTERP', opts: tips(VT.INTERPS), set: (/** @type {number} */ i) => C.exec('sample.interp', { value: i }) }));
+    K.pick('sm.codec', vc[2][0], yy, vc[2][1], K.H, Object.assign(C.bind('sample.codec'), { label: 'CODEC', opts: tips(VT.CODECS), set: (/** @type {number} */ i) => C.exec('sample.codec', { value: i }) }));
+    K.pick('sm.impEra', vc[3][0], yy, vc[3][1], K.H, Object.assign(C.bind('sample.importEra'), { label: 'IMPORT ERA', opts: [{ label: 'NONE', tip: 'Imports go on as they are' }].concat(VT.ERAS.map((/** @type {{ id: string }} */ x) => ({ label: x.id, tip: 'Imports go on as ' + x.id }))), set: (/** @type {number} */ i) => C.exec('sample.importEra', { value: i }) }));
+    yy += K.ROW;
+  }
+  shown.forEach((l, k) => K.elide('sm.u' + k, pr.x, yy + 5 + k * 14, pr.w, l, 'ink'));
+  K.owner(null); K.panels.push({ stop: true, at: K.hits.length }); // (the tape is no panel's)
+  tape(wx, tapeY, ww, 44);
 }
 // IMPORT: one file or several (an instrument: WAVs named by note, an SFZ with its samples, a SoundFont), the way a
 // drop takes them (ui/os/shell/drop.js); a platform without importFiles picks one

@@ -314,7 +314,7 @@ C.defs('mix', [
   ...MIXV.map(([k, label, short, tip, fmt]) => ({ id: 'mix.' + k, args: {}, label, short, noIcon: 'a slider', tip, value: { path: () => ['mix', k], fmt }, gen: (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const n = /** @type {NumNode} */ (S.at(['mix', k])); return { value: n.min + rnd(r, n.max - n.min + 1) }; } })),
   ...MIXB.map(([k, label, icon, tip]) => ({ id: 'mix.' + k, args: {}, label, short:label, icon, tip, on: (/** @type {CommandCtx} */ c) => mixOf(c.s)[k] !== 0, gen: () => ({}), run: (/** @type {CommandCtx} */ c) => [O.set(['mix', k], mixOf(c.s)[k] !== 0 ? 0 : 1)] })),
   { id: 'song.master', args: {}, label: 'MASTER', short: 'MASTER', noIcon: 'a number', tip: 'Master level', value: { path: () => ['master'] }, gen: (c, r) => ({ value: rnd(r, 101) }) },
-  { id: 'mix.flat', args: {}, label: 'FLAT MIX', short: 'FLAT MIX', icon: 'init', tip: 'Every level 80, centred, no sends', confirm: { title: 'FLAT MIX', text: 'Set every track to level 80, centred, with no sends?', ok: 'FLAT' }, gen: () => ({}),
+  { id: 'mix.flat', args: {}, label: 'FLAT MIX', short: 'FLAT MIX', icon: 'init', tip: 'Every level 80, centred, no sends', gen: () => ({}),
     run: c => c.s.tracks.flatMap((q, i) => [O.set(['tracks', i, 'level'], 80), O.set(['tracks', i, 'pan'], 0), O.set(['tracks', i, 'sends'], [0, 0, 0])]) },
   { id: 'mix.scroll', args: { by: 'int' }, label: 'SCROLL THE STRIPS', icon: 'right', tip: 'Scroll the strips', gen: (c, r) => ({ by: rnd(r, 5) - 2 }), run: (c, a) => { U.mix.scroll = clamp(U.mix.scroll + a.by, 0, Math.max(0, mixCols(c.s).length - 1)); } },
   // the effects

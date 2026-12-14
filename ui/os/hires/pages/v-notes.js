@@ -147,122 +147,114 @@ function subStrip(c, x0, y0, w) {
 function draw(r) {
   const tr = V.tr(), p = /** @type {HiPattern} */ (V.pattern()), drum = V.drum(), mono = V.mono(), ctx = C.ctx();
   if (U.roll.selKey !== selKey(ctx)) { U.roll.sel = []; U.roll.selKey = selKey(ctx); }
-  const c = V.header(r, 'NOTES', 'pPattern', G.tc(U.track, 'd'));
-  const panel = window.S88App.scriptPanel();
-  if (panel) K.button('pat.spl', r.x + 100, r.y + 4, 54, 18, { cmd: 'spl.panel', label: 'CLOSE', icon: null, tip:'Close without changing the notes' });
-  else K.menuButton('pat.spl', r.x + 100, r.y + 4, 54, 18, { cmd: 'spl.tools', label: 'TOOLS', icon: null, menuW: 178, items: window.S88App.panelItems });
-  // ---- the patterns of this track, along the header
-  let x = r.x + 160;
+  const panel = window.S88App.scriptPanel(), own = G.TRACK[U.track % 8];
   const app=window.S88App, t=U.track, pattern=ctx.p, places=app.patternPlaces(M.song,t,pattern);
-  const right=r.x+r.w-368, maxX=right-108;
-  const {origin,copy,back,reach}=app.patternFocus(places,t,pattern);
+  const {origin,copy,back}=app.patternFocus(places,t,pattern);
   const uses=places.length, title=uses ? uses+' USE'+(uses===1?'':'S') : 'PLACE…';
-  K.menuButton('pat.all',maxX,r.y+4,24,18,{cmd:'menu.patterns',label:'',icon:'caret',menuW:204,
-    items:()=>tr.patterns.map((q,i)=>({cmd:'pattern.launch',args:{i},label:(i+1)+'  '+q.name,hint:q.len+' STEPS',on:pattern===i}))});
+  const variation=origin && !copy ? app.variation(origin.k,t) : null;
   const chooseSection=(share=false)=>{
     const rows=share ? app.patternDestinations(M.song,t,pattern) : app.placeItems(places,t,true);
     const list=rows.map(it=>({...C.itemOpts(it.cmd,it.args),...it}));
     const items=/** @type {MenuItem[]} */ ([{sep:true,label:share?'SHARE NOTES WITH ONE SECTION':'COPY NOTES FOR ONE SECTION'},...list]);
-    K.openMenu(share?'pat.share':'pat.copyFor',maxX+28,r.y+23,268,items,-1,i=>{
+    K.openMenu(share?'pat.share':'pat.copyFor',clamp(K.mouse.x-134,r.x+4,r.x+r.w-272),r.y+23,268,items,-1,i=>{
       const it=items[i]; if (it?.cmd) C.exec(it.cmd,it.args);
     },undefined,share?'cell.set':'cell.copyNotes');
   };
-  K.menuButton('pat.uses',maxX+28,r.y+4,76,18,{cmd:'menu.places',label:title,font:'small',menuW:268,
-    col:'amber',ink:'ink',on:uses>1,items:()=>{
+  // ---- the header: this track's patterns as its views; the section these notes came from, where they play, every
+  // pattern, the script tools, new and copy; the rest (delete, clear) under MORE
+  /** @type {any[]} */
+  const actions = [
+    back && { id: 'pat.arrange', ...back, font: 'small', w: 88 },
+    copy ? { id: 'pat.copyHere', ...copy, font: 'small', w: 132 } : variation && { id: 'pat.vary', ...variation, font: 'small', w: 100 },
+    { id: 'pat.uses', cmd: 'menu.places', label: title, font: 'small', menuW: 268, col: 'amber', ink: 'ink', on: uses > 1, w: 76, menu: () => {
       const items=/** @type {MenuItem[]} */ ([]);
       if (copy) items.push(copy);
       if (uses) items.push({label:'COPY NOTES FOR…',icon:'dup',act:()=>chooseSection(),tip:'Make a private pattern for one section'});
       if (uses<M.song.sections.length) items.push({label:'USE IN…',icon:'pPattern',act:()=>chooseSection(true),tip:'Share these notes with one more section. Later edits play in both.'});
       items.push({cmd:'section.add',label:'ADD SECTION',hint:'4 BARS · ALL UNMUTED'});
-      const variation=app.variation(origin?.k ?? (uses===1 ? places[0].k : undefined),t);
-      if (variation) items.push(variation);
+      const vary=app.variation(origin?.k ?? (uses===1 ? places[0].k : undefined),t);
+      if (vary) items.push(vary);
       if (uses) items.push({sep:true,label:'SHOW IN ARRANGE'},...app.placeItems(places,t,false));
       else items.push({cmd:'go.arrange',label:'OPEN ARRANGE',hint:'NO USES'});
       return items;
-    }});
-  // Keep the selected tab visible even when its neighbours have long names.
+    } },
+    { id: 'pat.all', cmd: 'menu.patterns', label: '', icon: 'caret', menuW: 204, w: 24,
+      menu: () => tr.patterns.map((q,i)=>({cmd:'pattern.launch',args:{i},label:(i+1)+'  '+q.name,hint:q.len+' STEPS',on:pattern===i})) },
+    panel ? { id: 'pat.spl', cmd: 'spl.panel', label: 'CLOSE', icon: null, tip: 'Close without changing the notes', w: 54 }
+      : { id: 'pat.spl', cmd: 'spl.tools', label: 'TOOLS', icon: null, menuW: 178, menu: app.panelItems, w: 54 },
+    { id: 'pat.new', cmd: 'pattern.new', label: '', w: 26 },
+    { id: 'pat.dup', cmd: 'pattern.dup', label: '', w: 26 },
+    { id: 'pat.del', cmd: 'pattern.delete', label: '', w: 26 },
+    { id: 'pat.init', cmd: 'pattern.clear', label: '', w: 26 },
+  ].filter(Boolean);
+  // the tabs that fit beside them, the selected one always among them (the caret lists every pattern)
+  const shown = actions.slice(0, 5), room = r.w - 8 - (38 + Math.min(180, Math.ceil(G.tw('NOTES', 'title'))) + 12) - shown.reduce((n, a) => n + a.w + 4, 0) - (actions.length > shown.length ? 64 : 0) - 12;
   const tabWidth = (/** @type {number} */ i) => Math.max(34, Math.ceil(G.tw(tr.patterns[i].name)) + 16);
-  let first = clamp(pattern, 0, tr.patterns.length - 1);
-  let spare = maxX - x - 2 - tabWidth(first);
-  while (first > 0 && spare >= tabWidth(first - 1) + 3) {
-    first--;
-    spare -= tabWidth(first) + 3;
-  }
-  for (let i = first; i < tr.patterns.length; i++) {
-    const w = tabWidth(i);
-    if (x + w + 2 > maxX) break;
+  let first = clamp(pattern, 0, tr.patterns.length - 1), spare = room - tabWidth(first);
+  while (first > 0 && spare >= tabWidth(first - 1) + 2) { first--; spare -= tabWidth(first) + 2; }
+  const views = [];
+  for (let i = first, used = -2; i < tr.patterns.length; i++) {
+    const w = tabWidth(i); if ((used += w + 2) > room) break;
     const queued = M.trackState && M.trackState[U.track] && M.trackState[U.track].queued === i;
-    K.button('pat.' + i, x, r.y + 4, w, 18, { cmd: 'pattern.launch', args: { i }, on: pattern === i || (queued && Math.floor(K.now() / 200) % 2), col: G.TRACK[U.track % 8], ink: 'ink' });
-    x += w + 3;
+    views.push({ id: 'pat.' + i, cmd: 'pattern.launch', args: { i }, w, on: pattern === i || !!(queued && Math.floor(K.now() / 200) % 2) });
   }
-  const bx = r.x + r.w - 190;
-  // the track's feel: HUMAN and GROOVE (the engine's humanize and groove)
-  K.field('pat.human', bx - 170, r.y + 4, 82, 18, C.bind('track.human'));
-  K.field('pat.late', bx - 86, r.y + 4, 82, 18, C.bind('track.groove'));
-  K.button('pat.new', bx, r.y + 4, 26, 18, { cmd: 'pattern.new', label: '' });
-  K.button('pat.dup', bx + 30, r.y + 4, 26, 18, { cmd: 'pattern.dup', label: '' });
-  K.button('pat.del', bx + 60, r.y + 4, 26, 18, { cmd: 'pattern.delete', label: '' });
-  K.button('pat.init', bx + 90, r.y + 4, 26, 18, { cmd: 'pattern.clear', label: '' });
-  K.menuButton('pat.groove', bx + 118, r.y + 4, 70, 18, { cmd: 'menu.groove', menuW: 200, items: () => grooveItems() });
+  const c = V.header(r, 'NOTES', 'pPattern', { col: G.tc(U.track, 'd'), views, viewCol: own, actions });
+  K.owner(own); // (the page is this track's: what is lit is its colour)
 
-  // ---- the tools (DRAW, SELECT and SUB each with its word; the row fits a MONO track's, the widest: ROLL and STEPS too)
-  const ty = c.y, f = K.flow(c.x + 6, ty, 5);
-  K.button('roll.draw', f.take(54), ty, 54, 20, { cmd: 'roll.draw' });
-  K.button('roll.sel', f.take(70), ty, 70, 20, { cmd: 'roll.select' });
-  K.button('roll.sub', f.take(46), ty, 46, 20, { cmd: 'roll.sub' });
-  K.textField('pat.name', f.take(60), ty, 60, 20, Object.assign(C.bind('pattern.name'), { max: 10, elide: true }));
-  K.field('pat.len', f.take(76), ty, 76, 20, C.bind('pattern.len'));
-  K.pick('pat.div', f.take(80), ty, 80, 20, /** @type {PickOpts} */ (Object.assign(C.bind('track.div'), { short: (/** @type {number} */ v) => D.DIVS[v].replace(' ', '') }))); // (its label: its short, STEP)
+  // ---- the one row of tools: DRAW, SELECT and SUB, the pattern's name, length and step, the view, the fold, snap;
+  // from the right: MORE (the fold: the mangles, the track's feel, transpose, FOLLOW, the lane's tools) and the zoom
+  const ty = c.y, f = K.flow(c.x + 6, ty, 5), H = K.H, more = K.isMore('notes.tools');
+  K.button('roll.draw', f.take(54), ty, 54, H, { cmd: 'roll.draw' });
+  K.button('roll.sel', f.take(70), ty, 70, H, { cmd: 'roll.select' });
+  K.button('roll.sub', f.take(46), ty, 46, H, { cmd: 'roll.sub' });
+  K.textField('pat.name', f.take(60), ty, 60, H, Object.assign(C.bind('pattern.name'), { max: 10, elide: true }));
+  K.field('pat.len', f.take(76), ty, 76, H, C.bind('pattern.len'));
+  K.pick('pat.div', f.take(80), ty, 80, H, /** @type {PickOpts} */ (Object.assign(C.bind('track.div'), { short: (/** @type {number} */ v) => D.DIVS[v].replace(' ', '') }))); // (its label: its short, STEP)
   if (!drum) {
-    if (mono) { const vx = f.take(126); K.tabs('pat.view', vx, ty, 126, 20, [0, 1].map(v => ({ id: 'pat.view.' + v, cmd: 'notes.view', args: { v } }))); }
+    if (mono) { const vx = f.take(126); K.tabs('pat.view', vx, ty, 126, H, [0, 1].map(v => ({ id: 'pat.view.' + v, cmd: 'notes.view', args: { v } }))); }
     if (!mono || U.roll.view === 0) {
-      K.pick('pat.fold', f.take(98), ty, 98, 20, Object.assign(C.bind('roll.fold'), { label: 'FOLD', menuW: 116, def: 0, short: (/** @type {number} */ v) => D.FOLDS[v].slice(0, 3) }));
-      if (!mono) K.pick('pat.chord', f.take(98), ty, 98, 20, C.bind('roll.chord',{}, {label:undefined,menuW:188,def:0}));
+      K.pick('pat.fold', f.take(98), ty, 98, H, Object.assign(C.bind('roll.fold'), { label: 'FOLD', menuW: 116, def: 0, short: (/** @type {number} */ v) => D.FOLDS[v].slice(0, 3) }));
+      if (!mono) K.pick('pat.chord', f.take(98), ty, 98, H, C.bind('roll.chord',{}, {label:undefined,menuW:188,def:0}));
     }
-    K.button('pat.snap', f.take(24), ty, 24, 20, { cmd: 'track.snap', label: '' });
-    K.button('pat.tdn', f.take(22), ty, 22, 20, { cmd: 'notes.transpose', args: { d: -1 }, label: '' });
-    K.button('pat.tup', f.take(22), ty, 22, 20, { cmd: 'notes.transpose', args: { d: 1 }, label: '' });
+    K.button('pat.snap', f.take(24), ty, 24, H, { cmd: 'track.snap', label: '' });
   }
+  let rx = c.x + c.w - 4 - 44;
+  K.more('notes.tools', rx, ty + 2, 44, { tip: 'Show the mangles, the feel, transpose, FOLLOW and the lane tools' });
+  const zf = K.flow(rx -= 4 * 21 + 3, ty, 1);
+  K.button('roll.zxo', zf.take(20), ty, 20, H, { cmd: 'roll.zoom', label: '', args: { axis: 'x', d: -1 } });
+  K.button('roll.zxi', zf.take(20), ty, 20, H, { cmd: 'roll.zoom', label: '', args: { axis: 'x', d: 1 } });
+  K.button('roll.zyo', zf.take(20), ty, 20, H, { cmd: 'roll.zoom', label: '', args: { axis: 'y', d: -1 } });
+  K.button('roll.zyi', zf.take(20), ty, 20, H, { cmd: 'roll.zoom', label: '', args: { axis: 'y', d: 1 } });
+
+  // ---- a second row only when there is something on it: a script's scope, a singing track's WORDS (and the word
+  // picked: its sounds, where they came from, how early, SAY IT AS), the pattern's mangles, or the fold, opened
+  const sy = ty + 24, hasRow = !!panel || W.shows(tr) || !!p.mangles?.length || more;
+  let strip = 0;
   if (panel) {
     const scope = panel.study ? 'Study' : panel.selection ? sel(ctx).length + ' selected' : 'Whole pattern';
     const choices=app.panelScope(panel);
-    G.text(c.x+6,ty+35,choices.length?scope:scope+'   ·   Choose Close to return to the lanes.','ink','ui');
+    K.elide('pat.scope',c.x+6,sy+9,choices.length?114:c.w-250,choices.length?scope:scope+'   ·   Choose Close to return to the lanes.','ink','ui');
     choices.forEach((choice,i)=>{
       const id='pat.scope'+i, left=c.x+124+112*i;
-      if (choice.cmd==='menu.places') K.menuButton(id,left,ty+26,110,18,{...choice,font:'small',menuW:268,items:app.panelPlaces});
-      else K.button(id,left,ty+26,110,18,{...choice,font:'small'});
+      if (choice.cmd==='menu.places') K.menuButton(id,left,sy,110,H,{...choice,font:'small',menuW:268,items:app.panelPlaces});
+      else K.button(id,left,sy,110,H,{...choice,font:'small'});
     });
+  } else if (hasRow) {
+    const feelW = more ? 82 * 2 + 70 + (drum ? 0 : 48 + 124) + 4 * 4 + 6 : 0, sw = c.w - feelW;
+    const wbw = W.shows(tr) ? W.bar(c.x, sy, sw) : 0;
+    if (wbw < sw) strip = mangleStrip(tr, p.mangles, c.x + wbw, sy, sw - wbw, {}, /** @type {any} */ ({ wide: c.w - wbw }));
+    if (more) { // the track's feel (HUMAN and LATE: the engine's humanize and groove, and the grooves), and transpose
+      const g = K.flow(c.x + sw + 6, sy, 4);
+      K.control('pat.human', g.take(82), sy, 82, H, 'track.human');
+      K.control('pat.late', g.take(82), sy, 82, H, 'track.groove');
+      K.menuButton('pat.groove', g.take(70), sy, 70, H, { cmd: 'menu.groove', menuW: 200, items: () => grooveItems() });
+      if (!drum) { K.button('pat.tdn', g.take(22), sy, 22, H, { cmd: 'notes.transpose', args: { d: -1 }, label: '' }); K.button('pat.tup', g.take(22), sy, 22, H, { cmd: 'notes.transpose', args: { d: 1 }, label: '' }); }
+      // FOLLOW: amber when the chords move the notes; OFF in red (the menu has FOLLOW, KEEPING THE SOUND)
+      if (!drum) { const fo = tr.follow || 'DEGREE', on = fo !== 'OFF';
+        K.menuButton('pat.follow', g.take(120), sy, 120, H, { cmd: 'menu.follow', label: 'FOLLOW ' + V.FOLLOW_SHORT[Math.max(0, V.FOLLOWS.indexOf(fo))], icon: 'chord', on, col: 'amber', ink: 'ink', inkOff: 'recDk', font: 'small', menuW: 210,
+          tip: tr.name + (on ? ' follows the chords: ' + fo : ' does not follow the chords'), items: () => V.followItems(U.track) }); }
+    }
   }
-  // the zoom
-  const zf = K.flow(c.x + c.w - (panel ? 236 : 0) - 4 * 21, ty + 26, 1), zy = ty + 26;
-  K.button('roll.zxo', zf.take(20), zy, 20, 18, { cmd: 'roll.zoom', label: '', args: { axis: 'x', d: -1 } });
-  K.button('roll.zxi', zf.take(20), zy, 20, 18, { cmd: 'roll.zoom', label: '', args: { axis: 'x', d: 1 } });
-  K.button('roll.zyo', zf.take(20), zy, 20, 18, { cmd: 'roll.zoom', label: '', args: { axis: 'y', d: -1 } });
-  K.button('roll.zyi', zf.take(20), zy, 20, 18, { cmd: 'roll.zoom', label: '', args: { axis: 'y', d: 1 } });
-  // the pattern's mangles, then the notes, then velocity and the lanes
-  // a singing track: WORDS (a menu), and the word picked (its sounds, where they came from, how early, SAY IT AS) in place
-  // of the mangles' chain while it is picked
-  const wbw = !panel && W.shows(tr) ? W.bar(c.x, ty + 26, c.w - 214) : 0, picked = wbw >= c.w - 214;
-  const strip = panel || picked ? 0 : mangleStrip(tr, p.mangles, c.x + wbw, ty + 26, c.w - 214 - wbw);
-  // Show the reach of this edit while there is space beside the pattern tools.
-  if (!panel && !wbw && !p.mangles?.length && c.w >= 630) {
-    const variation=origin && !copy ? app.variation(origin.k,t) : null;
-    const extra=copy?136:variation?104:0;
-    const space=c.w-432-extra;
-    const status = !uses ? 'Choose PLACE to add this pattern to the song.'
-      : uses===1 ? 'Section '+(places[0].k+1)+'  '+places[0].name+'  ·  bar '+places[0].first
-      : copy ? 'Edits change '+uses+' sections.' : 'Edits reach '+uses+' sections. Choose '+title+' to change one.';
-    K.button('pat.arrange', c.x + 118, ty + 26, 88, 18, back
-      ? {...back,font:'small'}
-      : { cmd: 'go.arrange', label: 'ARRANGE', icon: 'pSong', tip: 'See which scenes play this pattern' });
-    if (copy) K.button('pat.copyHere',c.x+212,ty+26,132,18,{...copy,font:'small'});
-    if (variation) K.button('pat.vary',c.x+212,ty+26,100,18,{...variation,font:'small'});
-    K.elide('pat.places', c.x + 214 + extra, ty + 35, space, reach && G.tw(status,'small')>space ? reach : status, 'ink', 'small');
-  }
-  // FOLLOW, where you see the notes: amber when the chords move them; OFF in red (the menu has FOLLOW, KEEPING THE SOUND)
-  if (!panel && !drum) { const fo = tr.follow || 'DEGREE', on = fo !== 'OFF';
-    K.menuButton('pat.follow', c.x + c.w - 210, ty + 26, 120, 18, { cmd: 'menu.follow', label: 'FOLLOW ' + V.FOLLOW_SHORT[Math.max(0, V.FOLLOWS.indexOf(fo))], icon: 'chord', on, col: 'amber', ink: 'ink', inkOff: 'recDk', font: 'small', menuW: 210,
-      tip: tr.name + (on ? ' follows the chords: ' + fo : ' does not follow the chords'), items: () => V.followItems(U.track) }); }
   const gridSteps=E.gridLength(p,drum);
   const vis = Math.max(1, Math.ceil(gridSteps / ZX[U.roll.zx]));
   if (U.course.target?.pending) U.roll.xs = U.course.target.at - Math.floor(vis/2);
@@ -270,7 +262,7 @@ function draw(r) {
   U.roll.xs = clamp(U.roll.xs, 0, Math.max(0, gridSteps - vis));
   const subH = !panel && subsOf(ctx).length ? 24 : 0;
   const score = !panel && !U.course.lanes && window.S88App.courseScore();
-  const gx = c.x, gy = ty + 50 + strip, gw = c.w - (panel ? 236 : 0), lowerH = panel ? 0 : score ? 160 : [116, 156, 206][U.roll.lz] || 116, gh = c.h - (gy - c.y) - lowerH - 6 - subH, xs = U.roll.xs;
+  const gx = c.x, gy = hasRow ? sy + 24 + strip : sy, gw = c.w - (panel ? 236 : 0), lowerH = panel ? 0 : score ? 160 : [116, 156, 206][U.roll.lz] || 116, gh = c.h - (gy - c.y) - lowerH - 6 - subH, xs = U.roll.xs;
   // the scroll bars (the machine's, K.scrollbar): the piano roll's rows down its right (the lanes keep that width free,
   // so their steps stay under the roll's), the steps along the foot of the grid when they do not all show
   const SB = K.SB(), rows = !drum && !(mono && U.roll.view === 1), rr = rows ? SB + 2 : 0, hb = vis < gridSteps ? SB + 2 : 0;
@@ -279,9 +271,10 @@ function draw(r) {
     set: v => C.exec('roll.scrollx', { by: v - U.roll.xs }), tip: 'Scroll along the pattern' });
   else stepsBar = null;
   if (subH) subStrip(C.ctx(), gx, gy + gh + 6, gw);
-  if (panel) V.scriptPreview(panel, c.x + c.w - 230, ty + 26, 230, c.h - 30);
+  if (panel) V.scriptPreview(panel, c.x + c.w - 230, sy, 230, c.h - 28);
   else if (score) V.courseStaff(score,gx,gy+gh+6+subH,gw);
   else lower(tr, p, gx, gy + gh + 6 + subH, gw, lowerH, xs, vis, rr);
+  K.owner(null);
 }
 // the steps' bar drawn last (a trackpad's left and right, a pixel a pixel; before it is drawn, a step a gesture)
 /** @type {ScrollbarHandle | null} */
@@ -705,13 +698,13 @@ function mangleStrip(tr, list, x0, y0, w, at = {}, opts = {}) {
   list.forEach((m, i) => {
     const d = D.mangleDef(m.type) || { kind: 'rew' }, w2 = Math.min(Math.ceil(G.tw(m.type, 'small')) + 30, w - 4); if (f.x + w2 > x0 + w - 4) return;
     const x = f.take(w2);
-    K.button(pre + '.chip' + i, x, y0, w2, 18, { cmd: 'mangle.select', args: A({ i }), font: 'small', col: d.kind === 'gen' ? 'plusDk' : 'select', face: m.on ? null : 'g9', inkOff: m.on ? 'ink' : 'g6', icon: d.kind === 'gen' ? 'plus' : 'pMangle' });
+    K.button(pre + '.chip' + i, x, y0, w2, 18, { cmd: 'mangle.select', args: A({ i }), font: 'small', col: d.kind === 'gen' ? 'plusDk' : undefined, face: m.on ? null : 'g9', inkOff: m.on ? 'ink' : 'g6', icon: d.kind === 'gen' ? 'plus' : 'pMangle' });
   });
   const i = mselGet(at), m = list[i];
   if (!m) return 0;
   // the selected mangle's settings, in a row under the strip (or a row each)
-  const d = D.mangleDef(m.type) || { p: [] }, y = y0 + 24, g = K.flow(x0, y, 4), pp = m.p || {};
-  G.fill(x0, y - 2, w, 24, 'g12');
+  const d = D.mangleDef(m.type) || { p: [] }, y = y0 + 24, g = K.flow(x0, y, 4), pp = m.p || {}, sw = opts.rows ? w : /** @type {any} */ (opts).wide || w; // (the settings' row may be wider than the chain's)
+  G.fill(x0, y - 2, sw, 24, 'g12');
   K.button(pre + '.on', g.take(22), y, 22, 18, { cmd: 'mangle.bypass', args: A({ i }), label: '', col: 'play', ink: 'ink' });
   K.button(pre + '.l', g.take(20), y, 20, 18, { cmd: 'mangle.left', args: A({ i }), label: '' });
   K.button(pre + '.r', g.take(20), y, 20, 18, { cmd: 'mangle.right', args: A({ i }), label: '' });
@@ -724,7 +717,7 @@ function mangleStrip(tr, list, x0, y0, w, at = {}, opts = {}) {
     /** @type {number} */
     let fw;
     if (opts.rows) { if (ry + 44 > (opts.bottom || 1e9)) break; ry += 22; x = x0; fw = w; }
-    else { fw = kind === 't' ? 150 : kind === 'o' ? lw + 74 : lw + 46; if (g.x + fw > x0 + w) break; x = g.take(fw); }
+    else { fw = kind === 't' ? 150 : kind === 'o' ? lw + 74 : lw + 46; if (g.x + fw > x0 + sw) break; x = g.take(fw); }
     const yy = opts.rows ? ry : y, args = A({ i, k }), get = () => pp[k] === undefined ? def : pp[k], set = (/** @type {unknown} */ v) => C.exec('mangle.param', Object.assign({ value: v }, args));
     const o = { cmd: 'mangle.param', args, get, set, tip: label + (kind === 'n' ? ' (' + a + ' to ' + b + ')' : ''), label, lw, lc: 'ink' };
     if (kind === 'n') K.field(pre + '.p.' + k, x, yy, fw, 18, Object.assign(o, { min: a, max: b, def }));
@@ -781,8 +774,10 @@ function lower(tr, p, x0, y0, w, h, xs, vis, rr = 0) {
     label:'STEPS',fmt:(/** @type {number} */ n)=>n?String(n):'PART'}));
   K.menuButton('lane.add', f.take(56), y0, 56, 18, { cmd: 'menu.laneAdd', menuW: 220, items: () => destItems(C.ctx(), 'lane.add', {}) });
   K.button('lane.zo', f.take(20), y0, 20, 18, { cmd: 'lane.zoom', label: '', args: { d: -1 } }); K.button('lane.zi', f.take(20), y0, 20, 18, { cmd: 'lane.zoom', label: '', args: { d: 1 } });
-  // the tools for the tab
-  const y1 = y0 + 21, g = K.flow(x0, y1, 3), A = { j };
+  // the tools for the tab, under the fold (MORE, in the row of tools): what a lane moves, how it plays, its shape,
+  // LINE, and the ramps (GLIDE and ACCENT are the sound's: SOUND has them)
+  const tools = K.isMore('notes.tools'), y1 = y0 + (tools ? 21 : 0), A = { j };
+  if (tools) { const g = K.flow(x0, y1, 3);
   if (j >= 0) {
     { const lab = dstLabel(ctx, p.lanes[j].dst); K.menuButton('lane.dst', g.take(112), y1, 112, 18, { cmd: 'menu.laneDst', icon: null, label: G.fit(lab, 100, 'small'), font: 'small', menuW: 220, tip: 'This lane moves ' + lab, items: () => destItems(C.ctx(), 'lane.dst', { j }) }); }
     [0, 1, 2].forEach(v => K.button('lane.play' + v, g.take(v === 2 ? 74 : 46), y1, v === 2 ? 74 : 46, 18, { cmd: 'lane.play', args: { j, v }, font: 'small' }));
@@ -793,10 +788,7 @@ function lower(tr, p, x0, y0, w, h, xs, vis, rr = 0) {
   [0, 1].forEach(v => K.button('lane.tool' + v, g.take(40), y1, 40, 18, { cmd: 'lane.tool', args: { v }, font: 'small', icon: null }));
   for (const k of ['ramp', 'smooth', 'invert', 'randomize', 'humanize', 'clear']) { if (j < 0 && (k === 'ramp' || k === 'smooth' || k === 'invert')) continue; const bw = Math.ceil(G.tw(/** @type {string | undefined} */ (/** @type {CommandSpec} */ (C.get('lane.' + k)).short) || '', 'small')) + 12; /* (each a command with a short in words) */ K.button('lane.' + k, g.take(bw), y1, bw, 18, { cmd: 'lane.' + k, args: k === 'randomize' || k === 'humanize' ? Object.assign({ seed: 1 + Math.floor(K.now()) % 997 }, A) : A, font: 'small', icon: null }); }
   if (j >= 0) K.button('lane.del', g.take(22), y1, 22, 18, { cmd: 'lane.remove', args: A, label: '' });
-  // the acid workflow: glide, when it glides, and the accent, beside the steps (on a MONO track)
-  if (V.mono() && !sideW && g.x + 4 <= x0 + lw - 300) { const gf = K.flow(x0 + lw - 300, y1, 4); /* (where the lane's tools leave room) */ K.field('pat.glide', gf.take(104), y1, 104, 18, Object.assign(C.bind('patch.value', { key: 'glide' }), { label: 'GLIDE', min: 0, max: 1000, step: 5, def: 0, fmt: K.ms }));
-    K.pick('pat.gmode', gf.take(86), y1, 86, 18, Object.assign(C.bind('patch.value', { key: 'glideMode' }), { label: undefined, opts: D.GLIDE_MODES.map((s2, i) => ({ label: s2, icon: i === 2 ? 'slide' : 'smooth' })), min: 0, max: 2, def: 0, short: (/** @type {number} */ v) => D.GLIDE_MODES[v].slice(0, 4) }));
-    K.field('pat.acc', gf.take(98), y1, 98, 18, Object.assign(C.bind('patch.value', { key: 'accent' }), { label: 'ACCENT', min: 0, max: 100, def: 50, fmt: K.pct })); }
+  }
   if (selecting) {
     // A fixed position for clipboard, repeat/delete, mirrors/grid and split/join.
     const sf=K.flow(toolsX,y0,3);
@@ -838,6 +830,7 @@ function lower(tr, p, x0, y0, w, h, xs, vis, rr = 0) {
     /** @template {object} X @param {'v' | 'p' | 'c' | 'r' | 'g' | 'a' | 'rv'} k @param {X} extra */
     const fb = (k, extra) => ({ cmd: 'sel.field', args: { k }, get: () => first[k] == null ? /** @type {Record<string, number>} */ ({ c: 0, r: 1, g: 0, a: 0, rv: 64 })[k] : first[k], set: (/** @type {number} */ v) => C.exec('sel.field', { k, value: v }), tip: C.tipOf('sel.field', { k }), ...extra });
     const sx = x0 + lw + 8;
+    const y1 = y0 + 21; // (under the selection's tools, whether the lane's tools show or not)
     G.fill(sx, y1, sideW, y0 + h - y1, 'g12'); G.frame(sx, y1, sideW, y0 + h - y1, 'g6');
     const status=window.S88App.pasteStatus(ctx), room=sideW-12;
     const summary=selIdx.length>1 ? window.S88App.readSelection(ctx) : M.noteName(first.n)+' · STEP '+(first.s+1);

@@ -130,10 +130,13 @@ V.perfColHeads = (x, y, w, h) => {
 let slideBar = null;
 V.perfSlideBar = (x, y, w, area) => { slideBar = K.scrollbar('pf.sb', x, y, w, K.SB(), { pos: U.perform.slide | 0, view: V.PERF_COLS, total: PERF.length, cmd: 'perform.slide', tip: 'Scroll the controls', area,
   set: v => C.exec('perform.slide', { by: v - (U.perform.slide | 0) }) }); };
-V.perfRow = (ti, x, y, w, h, base) => {
+// (a row is its track's: its lit buttons take the colour, K.owner)
+V.perfRow = (ti, x, y, w, h, base) => { K.owner(G.TRACK[ti % 8]); perfRow(ti, x, y, w, h, base); K.owner(null); };
+/** @param {number} ti @param {number} x @param {number} y @param {number} w @param {number} h @param {number} base */
+function perfRow(ti, x, y, w, h, base) {
   // (every row's controls one size, whatever the row's height: a taller row, fewer tracks sharing ARRANGE's height, is
   // grey above them, the controls at its foot)
-  const s = M.song, t = s.tracks[ti], col = G.TRACK[ti % 8], sel = ti === U.track, hw = V.PERF_HEAD, bh = Math.min(base - 5, V.PERF_BH), by = V.rowFoot(y, base, bh);
+  const s = M.song, t = s.tracks[ti], col = G.TRACK[ti % 8], sel = ti === U.track, hw = V.PERF_HEAD, bh = Math.min(base - 5, K.H), by = V.rowFoot(y, base, bh);
   const silent = window.S88App.trackListen(s,t).silent;
   G.fill(x, y, w, h - 1, sel ? 'g13' : 'g11'); G.fill(x, y, K.STRIPE, h - 1, col);
   const f = K.flow(x + 7, by, 2);
@@ -157,8 +160,8 @@ V.perfRow = (ti, x, y, w, h, base) => {
   if (U.perform.open !== ti) return;
   // opened: every control, named, five a line; the strip EQ's switch
   const gy = y + base + 2, per = 5, gw = (w - 8 - 34) / per;
-  K.button('pf.eq' + ti, x + 6, gy, 30, 16, { cmd: 'track.eqOn', args: { t: ti }, font: 'small', col: 'select', icon: null });
-  PERF.forEach((P, j) => { if (j >= 15) return; V.perfCell(ti, P.k, Math.round(x + 40 + (j % per) * gw), gy + Math.floor(j / per) * 18, Math.round(gw) - 4, 16, { idp: 'pfx', label: P.short + ' ' }); });
+  K.button('pf.eq' + ti, x + 6, gy, 30, 14, { cmd: 'track.eqOn', args: { t: ti }, font: 'small', icon: null });
+  PERF.forEach((P, j) => { if (j >= 15) return; V.perfCell(ti, P.k, Math.round(x + 40 + (j % per) * gw), gy + Math.floor(j / per) * 18, Math.round(gw) - 4, 14, { idp: 'pfx', label: P.short + ' ' }); });
   if (t.mode !== 3) return;
   // a drum track: every pad, to mute (its name) or solo (S); a pad silent now is dimmed
   const py = gy + 3 * 18, pw = (w - 8 - 40) / 4;
@@ -167,28 +170,29 @@ V.perfRow = (ti, x, y, w, h, base) => {
     const px = Math.round(x + 40 + (k % 4) * pw), ww = Math.round(pw) - 4, off = V.padOff(t, k), yy = py + (k >> 2) * 18;
     const face=V.drumFace(t,k), icon=V.padBit(t,'padMute',k)?'mixMute':face.icon;
     const room=ww-15-(icon?19:6), name=V.padName(t,k);
-    K.button('pf.pm' + ti + '.' + k, px, yy, ww - 15, 16, { cmd: 'pad.mute', args: { t: ti, pad: k }, label: G.fit(G.tw(name,'small')<=room?name:face.label,room,'small'), icon, font: 'small', inkOff: off ? 'g3' : 'ink', on: false, face: off ? 'g10' : null });
-    K.button('pf.ps' + ti + '.' + k, px + ww - 14, yy, 14, 16, { cmd: 'pad.solo', args: { t: ti, pad: k }, label: '', icon: 'mixSolo', col: 'amber', ink: 'ink' });
+    K.button('pf.pm' + ti + '.' + k, px, yy, ww - 15, 14, { cmd: 'pad.mute', args: { t: ti, pad: k }, label: G.fit(G.tw(name,'small')<=room?name:face.label,room,'small'), icon, font: 'small', inkOff: off ? 'g3' : 'ink', on: false, face: off ? 'g10' : null });
+    K.button('pf.ps' + ti + '.' + k, px + ww - 14, yy, 14, 14, { cmd: 'pad.solo', args: { t: ti, pad: k }, label: '', icon: 'mixSolo', col: 'amber', ink: 'ink' });
   }
-};
+}
 
 // how moves are timed (PERFORM's bars, MIX's, the master): RECORD, ONCE / LOOP / PING-PONG, STOP, SMOOTH (a beat to eight
-// bars), LATCH or HOLD. One state for every page that shows it; returns the height used
-V.movesBlock = (ix, yy, iw, compact) => {
-  const y0 = yy;
-  K.button('pf.rec', ix, yy, iw - 26, 18, { cmd: 'perform.record', col: 'rec', acc: 'rec', ink: 'white', font: 'small' });
-  K.button('pf.stop', ix + iw - 22, yy, 22, 18, { cmd: 'perform.stop', label: '' }); yy += 21;
+// bars), LATCH or HOLD. One state, and one home: PERFORM's panel. Returns the height used
+V.movesBlock = (ix, yy, iw) => {
+  const y0 = yy, DH = 14, DR = DH + 3; // (under RECORD a dense table: 14 high)
+  K.button('pf.rec', ix, yy, iw - 26, K.H, { cmd: 'perform.record', col: 'rec', acc: 'rec', ink: 'white', font: 'small' });
+  K.button('pf.stop', ix + iw - 22, yy, 22, K.H, { cmd: 'perform.stop', label: '' }); yy += K.H + 3;
   const plw = [Math.floor((iw - 62) / 2), Math.floor((iw - 62) / 2), 58];
-  K.seg('pf.play', ix, yy, iw, 16, { items: [0, 1, 2].map(v => ({ cmd: 'perform.play', args: { v } })), widths: plw, idOf: v => 'pf.play' + v, col: 'select', font: 'small' }); yy += 19;
-  const per = compact ? 8 : 4, sw = (iw - 2 * (per - 1)) / per; // (compact: SMOOTH in one row)
-  D.SMOOTH.forEach((sm, v) => K.button('pf.smooth.' + v, Math.round(ix + (v % per) * (sw + 2)), yy + Math.floor(v / per) * 18, Math.round(sw) - 1, 16, { cmd: 'perform.smooth', args: { v }, label: (compact ? ['JMP', 'STP', '1/4', '1/2', '1', '2', '4', '8'] : (D.SMOOTH_SHORT || D.SMOOTH))[v], col: 'amber', ink: 'ink', font: 'small', icon: null, dbl: () => C.exec('perform.smooth', { v: 1 }) }));
-  yy += compact ? 19 : 38;
+  K.seg('pf.play', ix, yy, iw, DH, { items: [0, 1, 2].map(v => ({ cmd: 'perform.play', args: { v } })), widths: plw, idOf: v => 'pf.play' + v, font: 'small' }); yy += DR;
+  const per = 4, sw = (iw - 2 * (per - 1)) / per;
+  D.SMOOTH.forEach((sm, v) => K.button('pf.smooth.' + v, Math.round(ix + (v % per) * (sw + 2)), yy + Math.floor(v / per) * (DH + 2), Math.round(sw) - 1, DH, { cmd: 'perform.smooth', args: { v }, label: (D.SMOOTH_SHORT || D.SMOOTH)[v], col: 'amber', ink: 'ink', font: 'small', icon: null, dbl: () => C.exec('perform.smooth', { v: 1 }) }));
+  yy += 2 * (DH + 2) + 1;
   const hw = (iw - 2) / 2;
-  K.seg('pf.mhold', ix, yy, iw, 16, { items: [0, 1].map(v => ({ cmd: 'perform.hold', args: { v } })), widths: [Math.floor(hw), Math.floor(hw)], idOf: v => v ? 'pf.mhold' : 'pf.mlatch', col: 'select', font: 'small' }); yy += 19;
+  K.seg('pf.mhold', ix, yy, iw, DH, { items: [0, 1].map(v => ({ cmd: 'perform.hold', args: { v } })), widths: [Math.floor(hw), Math.floor(hw)], idOf: v => v ? 'pf.mhold' : 'pf.mlatch', font: 'small' }); yy += DR;
   return yy - y0;
 };
 // ======================================================================= the live panel in PERFORM
 V.perfPanel = (x, y, w, h) => {
+  K.owner(null); // (the song's)
   G.bevel(x, y, w, h, true, 'g12'); G.frame(x - 1, y - 1, w + 2, h + 2, 'g5');
   const ix = x + 5, iw = w - 10; let yy = y + 5;
   yy += V.movesBlock(ix, yy, iw) + 2;
@@ -203,7 +207,7 @@ V.perfPanel = (x, y, w, h) => {
 function remix(x, y, w, h) {
   const R = RX(), cols = Math.ceil(REMIX.length / 6), pw = Math.floor((w - (cols - 1) * 2) / cols), ph = 18;
   const was = rxState();
-  K.label('pf.rxt', x, y + 5, w, 'TRANSITION', 'ink', 'head');
+  K.label('pf.rxt', x, y + 5, w, 'TRANSITION', 'ink', 'ui');
   if (was.text) K.label('pf.rxst', x, y + 5, w, was.text, was.armed ? 'rec' : 'g5', 'small', 'right');
   REMIX.forEach(([mode, icon, col], k) => {
     const px = x + (k % cols) * (pw + 2), py = y + 12 + Math.floor(k / cols) * (ph + 2);
@@ -214,16 +218,16 @@ function remix(x, y, w, h) {
   G.fill(x, yy, w, 5, 'well'); if (R.mode && was.f > 0) G.fill(x + 1, yy + 1, (w - 2) * was.f, 3, 'rec');
   K.region(x, yy, w, 5, { id: 'pf.rxbar', tip: was.tip });
   yy += 8;
-  K.pick('pf.rxlen', x, yy, w, 16, Object.assign(C.bind('remix.len'), { label: 'LEN', opts: LENS.map(l => l + (l === '1' ? ' BAR' : l.includes('/') ? '' : ' BARS')), def: 2 })); yy += 19;
-  K.button('pf.rxl', x, yy, w / 2 - 1, 16, { cmd: 'remix.hold', args: { v: 0 }, font: 'small' }); K.button('pf.rxh', x + w / 2 + 1, yy, w / 2 - 1, 16, { cmd: 'remix.hold', args: { v: 1 }, font: 'small' }); yy += 19;
-  K.pick('pf.rxtg', x, yy, w, 16, Object.assign(C.bind('remix.target'), { label: 'ON', opts: ['MASTER'].concat(M.song.tracks.map(t => t.name)), short: (/** @type {number} */ v) => v ? String(v) : 'MST' })); yy += 19;
-  K.slider('pf.rxmix', x, yy, w, 16, Object.assign(C.bind('remix.mix'), { label: 'MIX', lw: 30, vw: 26, min: 0, max: 100, def: 100, col: 'rec' })); yy += 19;
+  K.pick('pf.rxlen', x, yy, w, 14, Object.assign(C.bind('remix.len'), { label: 'LEN', opts: LENS.map(l => l + (l === '1' ? ' BAR' : l.includes('/') ? '' : ' BARS')), def: 2 })); yy += 17;
+  K.button('pf.rxl', x, yy, w / 2 - 1, 14, { cmd: 'remix.hold', args: { v: 0 }, font: 'small' }); K.button('pf.rxh', x + w / 2 + 1, yy, w / 2 - 1, 14, { cmd: 'remix.hold', args: { v: 1 }, font: 'small' }); yy += 17;
+  K.pick('pf.rxtg', x, yy, w, 14, Object.assign(C.bind('remix.target'), { label: 'ON', opts: ['MASTER'].concat(M.song.tracks.map(t => t.name)), short: (/** @type {number} */ v) => v ? String(v) : 'MST' })); yy += 17;
+  K.slider('pf.rxmix', x, yy, w, 14, Object.assign(C.bind('remix.mix'), { label: 'MIX', lw: 30, vw: 26, min: 0, max: 100, def: 100, col: 'rec' })); yy += 17;
   // CHOPPER's and SPLICER's: the slice, the edit, how chopped
   // (each its own row, its name whole: side by side, SL and ED read as one word, SLED)
-  K.pick('pf.rxsl', x, yy, w, 16, Object.assign(C.bind('remix.slice'), { label: 'SLICE', opts: SLICES, short: (/** @type {number} */ v) => ['SHR', '1/4', '1/8', '1/16', '1/32'][v], def: 0 })); yy += 19;
-  K.pick('pf.rxed', x, yy, w, 16, Object.assign(C.bind('remix.edit'), { label: 'EDIT', opts: M.REMIX_EDITS, short: (/** @type {number} */ v) => ['RND', '2+4', 'PUSH', 'LAST', 'HREV', '1x2'][v], def: 0 })); yy += 19;
-  K.slider('pf.rxamt', x, yy, w, 16, Object.assign(C.bind('remix.amount'), { label: 'CHOP', lw: 32, vw: 26, min: 0, max: 100, def: 50, col: 'rec' })); yy += 19;
-  if (yy + 16 <= y + h + 4) { K.field('pf.rxseed', x, yy, w - 24, 16, Object.assign(C.bind('remix.seed'), { label: 'SEED', min: 1, max: 999, def: 1 })); K.button('pf.rxdice', x + w - 20, yy, 20, 16, { cmd: 'remix.dice', label: '' }); }
+  K.pick('pf.rxsl', x, yy, w, 14, Object.assign(C.bind('remix.slice'), { label: 'SLICE', opts: SLICES, short: (/** @type {number} */ v) => ['SHR', '1/4', '1/8', '1/16', '1/32'][v], def: 0 })); yy += 17;
+  K.pick('pf.rxed', x, yy, w, 14, Object.assign(C.bind('remix.edit'), { label: 'EDIT', opts: M.REMIX_EDITS, short: (/** @type {number} */ v) => ['RND', '2+4', 'PUSH', 'LAST', 'HREV', '1x2'][v], def: 0 })); yy += 17;
+  K.slider('pf.rxamt', x, yy, w, 14, Object.assign(C.bind('remix.amount'), { label: 'CHOP', lw: 32, vw: 26, min: 0, max: 100, def: 50, col: 'rec' })); yy += 17;
+  if (yy + 14 <= y + h + 4) { K.field('pf.rxseed', x, yy, w - 24, 14, Object.assign(C.bind('remix.seed'), { label: 'SEED', min: 1, max: 999, def: 1 })); K.button('pf.rxdice', x + w - 20, yy, 20, 14, { cmd: 'remix.dice', label: '' }); }
 }
 
 })();

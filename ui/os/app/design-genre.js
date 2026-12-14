@@ -635,7 +635,7 @@ C.defs('design', [
     tip: () => 'A song at seed ' + D().gseed + ', played', gen: () => ({}),
     run: () => { const g = /** @type {BandGenre} */ (draft()); if (isFactory(g.name)) g.name = mine(g.name); sync(clone(g)); U.band.seed = D().gseed; return C.exec('band.newSong', { genre: g.name }); } },
   { id: 'design.genre.save', args: {}, label: 'SAVE THE GENRE…', icon: 'save', when: has, whyNot: () => 'Open a genre first', tip: 'Save as yours',
-    prompt: { title: 'SAVE A GENRE', text: 'Its name:', value: () => (draft() || { name: '' }).name, max: 24 }, gen: (c, r) => ({ value: 'MINE ' + rnd(r, 99) }),
+    prompt: { title: 'SAVE A GENRE', text: 'Its name:', value: () => { const n = (draft() || { name: '' }).name || 'GENRE'; return (isFactory(n) ? mine(n) : n).slice(0, 24); }, max: 24 }, gen: (c, r) => ({ value: 'MINE ' + rnd(r, 99) }),
     run: (c, a) => { const g = /** @type {BandGenre} */ (draft()), name = String(a.value || '').toUpperCase().trim().slice(0, 24);
       if (!name) return; if (isFactory(name)) { Host.say(name + ' is taken'); return; }
       g.name = name; g.own = 1; D().gsel = name; D().gdirty = 0;

@@ -49,9 +49,9 @@ V.memSlot = slot;
 /** @param {{ x: number, y: number, w: number, h: number }} r */
 function draw(r) {
   const R = /** @type {Partial<EngineBudget>} */ (V.budgetRaw()), ex = !!(M.song && M.song.machine && M.song.machine.expanded);
-  const b = V.header(r, 'MEMORY', 'mMEMORY', 'g2');
-  K.seg('mem.view', r.x + r.w - 344, r.y + 4, 210, 18, Object.assign(C.bind('memory.view'), { opts: VIEWS, col: 'amber', ink: 'black', font: 'small' }));
-  K.button('mem.card', r.x + r.w - 128, r.y + 4, 122, 18, { cmd: 'machine.expanded', on: ex, label: ex ? 'CARD IN' : 'CARD OUT', font: 'small' });
+  const b = V.header(r, 'MEMORY', 'mMEMORY', {
+    views: VIEWS.map((/** @type {string} */ label, /** @type {number} */ value) => ({ id: 'mem.view.' + value, cmd: 'memory.view', args: { value }, label, on: (MS.view | 0) === value })),
+    actions: [{ id: 'mem.card', cmd: 'machine.expanded', on: ex, label: ex ? 'CARD IN' : 'CARD OUT', w: 100 }] });
   if (MS.view) { window.S88App.memPoll(); if (MS.view === 1) cpuView(b); else systemView(b, R, ex); return; }
   const x0 = b.x + 6, w0 = b.w - 12;
   // ---- the stores
@@ -116,7 +116,7 @@ function cpuView(b) {
   const L = load(r), pk = peakPct(r), lt = late(r);
   G.well(x0, y, w0, 58, 'well');
   K.label('cpu.h', x0 + 8, y + 9, 300, 'AUDIO THREAD  ·  ' + (r.engine === 'wasm' ? 'THE BROWSER\'S AUDIOWORKLET' : 'THE PLUGIN\'S AUDIO THREAD'), 'wellDim', 'small');
-  G.text(x0 + 8, y + 31, P(L), heat(L), 'big');
+  K.label('cpu.load.n', x0 + 8, y + 31, 86, P(L), heat(L), 'big');
   K.label('cpu.of', x0 + 96, y + 26, 150, 'OF REAL TIME, ON AVERAGE', 'wellText', 'small');
   K.label('cpu.of2', x0 + 96, y + 36, 150, 'OVER THE LAST SECOND', 'wellDim', 'small');
   meter('cpu.load', x0 + 250, y + 20, w0 - 258, 12, L, 'How much of each block\'s time the work takes, on average');

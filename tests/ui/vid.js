@@ -9,7 +9,7 @@ module.exports = (H, assert) => {
   const T = {};
   const UI = path.join(__dirname, '..', '..', 'ui');
 
-  T['vid: Arrange draws the live default picture before the first video edit'] = async () => {
+  T['vid: Arrange draws no copy of the picture (VID is its home)'] = async () => {
     const vid=V.vid, saved=V.clone(M.song), canvas=vid.canvas, image=H.G.imageSoft;
     try {
       await C.exec('song.init',{}, {confirmed:true});
@@ -21,12 +21,9 @@ module.exports = (H, assert) => {
       vid.canvas=()=>frame;
       H.G.imageSoft=(source,...args)=>{if (source===frame) calls.push(args); else image(source,...args);};
       H.page('arrange'); H.frames(2);
-      const h=H.hit('mon.video');
-      assert.deepStrictEqual(calls.at(-1),[h.x+2,h.y+2,h.w-4,h.h-4]);
+      assert(!H.hit('mon.video') && !calls.length);
       assert(!H.texts.some(t=>t.s==='OPEN VIDEO'));
       assert(!vid.inUse(M.song));
-      H.clickId('mon.video'); H.frames(1);
-      assert.strictEqual(U.page,'vid');
     } finally { vid.canvas=canvas; H.G.imageSoft=image; V.setSong(saved); }
   };
 
@@ -71,7 +68,7 @@ module.exports = (H, assert) => {
     vid.useFactory(require(path.join(UI, 'vse88.js'))); vid.wasmBinary = fs.readFileSync(path.join(UI, 'vse88.wasm'));
     C.exec('vid.view', { value: 0 }); H.page('vid'); await vid.load(); await H.tick(3); H.page('vid'); // (the picture's view: a test before may have left PAINT up)
     assert(vid.ready(), 'the chip loaded: ' + vid.state + ' ' + vid.why);
-    for (const id of ['vid.pic', 'vid.meter', 'vid.full', 'vid.gen0', 'vid.blend3', 'vid.mute2', 'vid.solo1', 'vid.fader0', 'vid.from3', 'vid.seed0', 'vid.move0', 'vid.env0'])
+    for (const id of ['vid.pic', 'vid.meter', 'vid.full', 'vid.gen0', 'vid.mute2', 'vid.solo1', 'vid.fader0', 'vid.from3', 'vid.seed0', 'vid.move0', 'vid.env0'])
       assert(H.hit(id), 'on the page: ' + id);
     assert(H.texts.some(x => x.s === 'LAYER 1 · WORDS'), 'the card of layer 1: WORDS, the top (43.2)');
     // a new song has no video; the picture is a PLASMA at full all the same, under channel 1's WORDS (the defaults)
@@ -131,10 +128,12 @@ module.exports = (H, assert) => {
     // ---- the views: each one's controls on the page
     const view = (k, ids) => { C.exec('vid.view', { value: k }); H.page('vid'); for (const id of ids) assert(H.hit(id), vid.VIEWS[k] + ': ' + id); };
     C.exec('vid.sel', { ch: 0 }); view(0, ['vid.view.0', 'vid.gen0', 'vid.trig0.0', 'vid.level0']);
-    view(1, ['vid.fps.0', 'vid.screen', 'vid.aa', 'vid.trails', 'vid.echo', 'vid.echoMix', 'vid.pulse', 'vid.depth', 'vid.scan', 'vid.cartSlot', 'vid.cart', 'vid.kara', 'vid.karaFrom']);
+    window.S88State.U.more['vid.setup'] = 1; view(1, ['vid.fps.0', 'vid.screen', 'vid.aa']); delete window.S88State.U.more['vid.setup']; // (the fold: what is set once a song)
+    view(1, ['vid.trails', 'vid.echo', 'vid.echoMix', 'vid.pulse', 'vid.depth', 'vid.scan', 'vid.cartSlot', 'vid.cart', 'vid.kara', 'vid.karaFrom']);
     view(5, ['vid.blocksAir', 'vid.box0', 'vid.boxMusic', 'vid.boxLen', 'vid.boxWipe']); // (LENGTH, drawn whatever the box picked is timed by: its SECONDS, BARS or ITS MUSIC'S OWN beside it)
+    window.S88State.U.more['vid.source'] = 1; view(6, ['vid.blends', 'vid.as']); delete window.S88State.U.more['vid.source']; // (the fold: the blend, the envelope's numbers)
     view(6, ['vid.srcGen', 'vid.srcCh0', 'vid.random', 'vid.seeds', 'vid.moves']); // (its place, size and turn: MOVE, to MOTION's CHANNEL)
-    view(2, ['vid.clipImport0', 'vid.clipImport7']);
+    view(2, ['vid.clipAdd']); // (one ADD for the first empty slot, not a row a slot)
     view(3, ['vid.cueAdd']);
     // ---- a source's own controls: WORDS its text, CLIP its slot and loop
     C.exec('vid.view', { value: 0 }); C.exec('vid.sel', { ch: 1 }); C.exec('vid.gen', { ch: 1, value: vid.GENS.indexOf('WORDS') });
@@ -167,8 +166,9 @@ module.exports = (H, assert) => {
     const lib = JSON.parse(fs.readFileSync(path.join(UI, 'clips', 'index.json'), 'utf8'));
     assert(lib.length >= 12 && lib.every(f => (f.source === 'STELLATE 88' ? /^S88-/.test(f.item) : /^https:\/\/archive\.org\/details\//.test(f.url)) && f.item && f.title && f.year && f.licence && f.note && fs.existsSync(path.join(UI, 'clips', f.file))), 'the library: every film with its page, title, year, licence, a note and its file');
     assert(lib.filter(f => f.source === 'STELLATE 88').length === 9 && lib[0].id === 'f-clock', 'our own clips at its head');
-    vid.setLibrary(lib); C.exec('vid.view', { value: 7 }); H.page('vid');
+    vid.setLibrary(lib); C.exec('vid.view', { value: 7 }); window.S88State.U.more['vid.library'] = 1; H.page('vid');
     for (const id of ['vid.libPick0', 'vid.libPick' + (lib.length - 1), 'vid.libName', 'vid.libNote', 'vid.libTitle', 'vid.libYear', 'vid.libCat', 'vid.libLicence', 'vid.libSlot', 'vid.libPut']) assert(H.hit(id), 'LIBRARY: ' + id);
+    delete window.S88State.U.more['vid.library'];
     const P = lib.findIndex(f => f.source !== 'STELLATE 88') + 3; // (a Prelinger film)
     C.exec('vid.libPick', { k: P }); C.exec('vid.libNote', { k: P, value: 'for the bridge' });
     C.exec('vid.libYear', { k: P, value: 'c. 1950' }); C.exec('vid.libCat', { k: P, value: 'pa-114' }); C.exec('vid.libLicence', { k: P, value: 'Public domain (mine)' });
@@ -181,8 +181,9 @@ module.exports = (H, assert) => {
     assert.strictEqual(sc.n, 32, 'as many frames as fit: 32 (64 would not, with clip 3 in)');
     const fr = vid.clipFrames(sc); assert(sc.pal[fr[31][0]] === 0xF00 && sc.pal[fr[0][0]] === 0, 'its frames taken across the loop: the last is frame 62');
     assert.deepStrictEqual(S.validate(M.song), [], 'valid with a film');
-    C.exec('vid.view', { value: 2 }); C.exec('vid.clipPick', { slot: 5 }); H.page('vid');
+    C.exec('vid.view', { value: 2 }); C.exec('vid.clipPick', { slot: 5 }); window.S88State.U.more['vid.clips'] = 1; H.page('vid');
     for (const id of ['vid.clipName', 'vid.clipNote', 'vid.clipTitle', 'vid.clipYear', 'vid.clipCat', 'vid.clipLicence']) assert(H.hit(id), 'CLIPS: ' + id);
+    delete window.S88State.U.more['vid.clips'];
     C.exec('vid.clipTitle', { slot: 5, value: 'My Cat' }); C.exec('vid.clipYear', { slot: 5, value: '1988' }); C.exec('vid.clipCat', { slot: 5, value: 'x1' }); C.exec('vid.clipLicence', { slot: 5, value: 'Mine' }); C.exec('vid.clipName', { slot: 5, value: 'kitty' });
     { const q = M.song.video.clips[5]; assert.deepStrictEqual([q.title, q.year, q.cat, q.licence, q.name], ['My Cat', '1988', 'x1', 'Mine', 'KITTY'], 'every field of a slot\'s clip its own to change'); }
     for (let u = 0; u < 5; ++u) V.undo();
@@ -305,7 +306,7 @@ module.exports = (H, assert) => {
     // with no cue, the sheet's edge row says whose it is, and nothing reads undefined
     const cues0 = M.song.video ? M.song.video.cues.length : 0;
     if (!cues0) { C.exec('vid.view', { value: 4 }); H.page('vid');
-      assert(!H.hit('vid.cueSoft') && H.texts.some(x => /BELONG TO A CUE/.test(x.s)), 'no cue: no edge fields, a line saying why');
+      assert(!H.hit('vid.cueSoft'), 'no cue: no edge fields');
       assert(!H.texts.some(x => /undefin/i.test(x.s)), 'nothing reads undefined'); }
     // ---- WORDS: its font and look, on the card and in the chip
     C.exec('vid.view', { value: 0 }); C.exec('vid.sel', { ch: 1 }); C.exec('vid.gen', { ch: 1, value: vid.GENS.indexOf('WORDS') });
@@ -522,7 +523,7 @@ module.exports = (H, assert) => {
       H.drag(knee.x + 6, knee.y + 6, knee.x + 6, knee.y + 16); assert(vid.chan(M.song, 0).env.s < s0, 'SUSTAIN down: ' + s0 + ' to ' + vid.chan(M.song, 0).env.s);
       H.page('vid'); const end2 = H.hit('vid.envR'); H.drag(end2.x + 6, end2.y + 6, end2.x + 30, end2.y + 6); assert(vid.chan(M.song, 0).env.r > r0, 'RELEASE longer: ' + r0 + ' to ' + vid.chan(M.song, 0).env.r);
       // ---- WIDE (43.16): 384 x 216, the chip started again at it; a clip fills it; STUTTER given up; and back
-      C.exec('vid.view', { value: 1 }); H.page('vid'); assert(H.hit('vid.wide.1'), 'SETUP: WIDE');
+      C.exec('vid.view', { value: 1 }); window.S88State.U.more['vid.setup'] = 1; H.page('vid'); assert(H.hit('vid.wide.1'), 'SETUP: WIDE'); delete window.S88State.U.more['vid.setup'];
       C.exec('vid.gen', { ch: 0, value: vid.GENS.indexOf('CLIP') }); C.exec('vid.clip', { ch: 0, value: 0 }); for (let q = 0; q < 8; ++q) C.exec('vid.knob', { ch: 0, j: q, value: 0 });
       if (vid.chan(M.song, 0).env.on) C.exec('vid.env', { ch: 0 }); C.exec('vid.fader', { ch: 0, value: 255 }); C.exec('vid.wide', { value: 1 }); vid.step(2);
       assert(vid.W === 384 && vid.H === 216 && vid.rgba().length === 384 * 216 * 4, 'WIDE: ' + vid.W + ' x ' + vid.H);

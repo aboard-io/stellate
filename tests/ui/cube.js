@@ -42,7 +42,7 @@ module.exports = (H, assert) => {
     assert(set.frames.some(f => f.some(v => Math.abs(v) > 0.2)), 'its pictures from the engine');
     assert.deepStrictEqual(V.tableDims(set), [8, 4, 8], 'its shape');
     U.table.set = D.tableSets(M.song).findIndex(s => s.name === cb.name); V.selectTrack(nt); U.op = 0; H.page('sound'); C.exec('go.table'); assert.strictEqual(U.page, 'table');
-    H.frames(1); assert(H.hit('tb.resample'), 'and on TABLE'); lints('TABLE with the cube');
+    H.frames(1); lints('TABLE with the cube'); // (RESAMPLE TO CUBE has one home: SAMPLE)
     // undo takes both out; redo puts both back
     V.undo(); assert.strictEqual(json(M.song), before, 'one undo takes the cube and its track out');
     V.redo(); assert.strictEqual(M.song.cubes.length, 1); assert.strictEqual(M.song.tracks.length, nt + 1);

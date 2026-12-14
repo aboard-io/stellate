@@ -234,9 +234,10 @@ module.exports = (H, assert) => {
     try {
       V.selectTrack(t); H.page('sound'); C.exec('track.mode', { v: 3 }); H.page('audio');
       M.song.tracks[t].clips = []; U.audio.clip = 0; U.audio.sel = null; U.sample.sel = 'GONG';
-      assert(H.hit('au.sample') && H.hit('au.cut') && H.hit('au.join') && H.hit('au.angle'), 'SAMPLE, CUT HERE, SPLICE and ANGLE on the page'); lints('AUDIO with the razor blade');
+      assert(H.hit('au.sample') && !H.hit('au.cut'), 'SAMPLE on the page; the blade waits for a clip'); lints('AUDIO with no clip');
       assert(!C.when('audio.split', {}) && !C.when('audio.join', {}), 'nothing to cut or splice yet');
       H.click(...H.center(H.hit('au.sample'))); await settle();
+      H.frames(1); assert(H.hit('au.cut') && H.hit('au.join') && H.hit('au.angle'), 'CUT HERE, SPLICE and ANGLE once there is a clip'); lints('AUDIO with the razor blade');
       const cl = () => M.song.tracks[t].clips;
       assert(cl().length === 1 && M.takes.some(x => x.id === cl()[0].media && x.name === 'GONG' && x.frames === 88200), 'the GONG chosen on SAMPLE is a take, two seconds at 44.1 kHz, a clip on the track');
       C.exec('audio.select', { from: 22050, to: 30000 }); H.frames(1); H.click(...H.center(H.hit('au.cut'))); await settle();

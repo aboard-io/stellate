@@ -1,7 +1,7 @@
 // STELLATE 88 page: PLACE (docs/STELLATE88.md 67, 68). Where each track sits around the listener: the room from above,
 // the head in the middle, a dot a placed track (its colour); the selected track's dot dragged round the head (its
 // azimuth) and in or out (its distance). Beside it the selected track's PLACE: OFF, PHONES or SPEAKERS, AZIMUTH, HEIGHT,
-// DISTANCE, DOPPLER, AIR, CENTRE; under them the master's LED filter. No tab: MIX's page list opens it. The commands
+// DISTANCE, DOPPLER, AIR; CENTRE in the header. No tab: MIX's page list opens it. The commands
 // are the core's (os/app/vintage.js).
 (function () {
 'use strict';
@@ -12,8 +12,8 @@ const FAR = 20; // (the edge of the room, in metres)
 
 /** @param {{ x: number, y: number, w: number, h: number }} r */
 function draw(r) {
-  const b = V.header(r, 'PLACE', 'bullseye', 'g2'), tr = V.tr(), p = A.placeOf(tr);
-  K.label('pl.track', r.x + 120, r.y + 13, 200, tr.name, 'white', 'ui');
+  const b = V.header(r, 'PLACE', 'bullseye', { col: G.tc(U.track, 'd'), back: 'mix', actions: [{ id: 'pl.reset', cmd: 'place.reset' }] }), tr = V.tr(), p = A.placeOf(tr);
+  K.elide('pl.track', b.hx, r.y + 13, b.hw, tr.name, 'white', 'ui');
   const side = Math.min(b.h - 16, b.w - 280), cx = b.x + 8 + side / 2, cy = b.y + 8 + side / 2, R = side / 2 - 6;
   // ---- the room from above: rings a few metres apart, the speakers at +-30 degrees, the head
   G.well(b.x + 8, b.y + 8, side, side, 'well');
@@ -31,19 +31,15 @@ function draw(r) {
     C.exec('place.value', { key: 'az', value: az }); C.exec('place.value', { key: 'dist', value: Math.round(d * 10) / 10 });
   }
   // ---- the track's settings
-  const x0 = b.x + side + 24, w0 = Math.min(240, b.x + b.w - x0 - 8), RH = 18;
+  const x0 = b.x + side + 24, w0 = Math.min(240, b.x + b.w - x0 - 8), RH = K.H;
+  K.owner(G.TRACK[U.track % 8]);
   let y = b.y + 8;
   K.pick('pl.render', x0, y, w0, RH, /** @type {PickOpts} */ (Object.assign(C.bind('place.render', {}, { label: 'PLACE', lw: 70 }), { opts: [{ label: 'OFF', tip: 'Where its pan puts it' }, { label: 'PHONES', tip: 'Round a head, for headphones' }, { label: 'SPEAKERS', tip: 'Wider than the two speakers' }] })));
   y += RH + 6;
   for (const key of ['az', 'el', 'dist']) { const F = A.PLACE_FIELDS[key];
     K.field('pl.' + key, x0, y, w0, RH, Object.assign(C.bind('place.value', { key }), { label: F[0], lw: 70, min: F[1], max: F[2], def: F[3], step: key === 'dist' ? 0.5 : 1, fmt: (/** @type {number} */ v) => key === 'dist' ? v + ' M' : String(v), dim: p.render === 'OFF' })); y += RH + 6; }
-  const cs = K.cols(x0, w0, ['1fr', '1fr', '1fr'], 6);
-  K.button('pl.doppler', cs[0][0], y, cs[0][1], RH, { cmd: 'place.doppler', font: 'small', col: 'select' });
-  K.button('pl.air', cs[1][0], y, cs[1][1], RH, { cmd: 'place.air', font: 'small', col: 'select' });
-  K.button('pl.reset', cs[2][0], y, cs[2][1], RH, { cmd: 'place.reset', font: 'small' });
-  y += RH + 18;
-  K.label('pl.out', x0, y, w0, 'THE OUTPUT', 'g4', 'small');
-  y += 10;
-  K.button('pl.led', x0, y, cs[0][1], RH, { cmd: 'machine.led', font: 'small', col: 'amber', ink: 'ink' });
+  const cs = K.cols(x0, w0, ['1fr', '1fr'], 6);
+  K.button('pl.doppler', cs[0][0], y, cs[0][1], RH, { cmd: 'place.doppler' });
+  K.button('pl.air', cs[1][0], y, cs[1][1], RH, { cmd: 'place.air' });
 }
 })();

@@ -924,7 +924,7 @@ module.exports = (H, assert) => {
         press('spl.compare','saved'); assert.strictEqual(heard.len,112);
         press('spl.compare','mix'); assert.strictEqual(heard.len,80);
         assert.strictEqual(json(),base);
-        press('spl.update'); assert(K.dialog); tapId('dlg.b1'); H.frames(2);
+        press('spl.update'); assert(!K.dialog,'no question: undo restores the SUB'); H.frames(2);
         assert.strictEqual(LO.viewOf('notes'),'subs');
         assert.deepStrictEqual(sub().vars.map(v=>v.rep),[1,2,1,1]);
         assert.strictEqual(Doc.history.length,n+1);

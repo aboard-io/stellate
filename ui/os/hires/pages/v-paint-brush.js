@@ -48,16 +48,16 @@ V.paintPanels.BRUSH = (x, y, w, h) => {
   } else K.label('paint.br.none', x + 2, y + P / 2, P - 4, 'NONE', 'g8', 'small', 'center');
   // the changes, two rows of four, then its size and where it is held
   const rx = x + P + 6, rw = w - P - 6, bw = Math.floor((rw + 2) / 4);
-  [ROW1, ROW2].forEach((row, r) => row.forEach((id, i) => K.button('paint.br.' + id.slice(11), rx + i * bw, y + r * 24, bw - 2, 20, { cmd: id, args: {}, font: 'small', icon: bw >= 64 ? ({ 'paint.brushTurn': 'quarterTurn', 'paint.brushFlipX': 'flip', 'paint.brushColour': 'dropper' }[id] || null) : null })));
+  [ROW1, ROW2].forEach((row, r) => row.forEach((id, i) => K.button('paint.br.' + id.slice(11), rx + i * bw, y + r * 24, bw - 2, 18, { cmd: id, args: {}, font: 'small', icon: bw >= 64 ? ({ 'paint.brushTurn': 'quarterTurn', 'paint.brushFlipX': 'flip', 'paint.brushColour': 'dropper' }[id] || null) : null })));
   // (CLIP ART: the clip art disk on LIBRARY, whose STAMP IN PAINT makes an icon the brush, 43.37)
   K.button('paint.br.art', rx + rw - 72, y + 49, 70, 18, { cmd: 'vid.libOpen', args: { value: 1 }, label: 'CLIP ART', font: 'small' });
   K.label('paint.br.size', rx, y + 58, rw - 76, br ? br.w + ' X ' + br.h + ', HELD BY ' + PT.HOLDS[PT.hold()] : 'PICK ONE UP WITH BRUSH', br ? 'ink' : 'g5', 'small');
   // MAGNIFY: how much, the arrows (a quarter of the view a press), where the view's corner is
   const my = y + Math.max(P, 64) + 6, z = PT.zoomOf();
   K.label('paint.br.mag', x, my + 10, 50, 'MAGNIFY', 'ink', 'small');
-  K.seg('paint.br.zoom', x + 52, my, 84, 20, { items: PT.ZOOMS.map(v => ({ cmd: 'paint.zoom', args: { value: v }, label: v + 'X' })), col: 'amber', ink: 'black', font: 'small' });
+  K.seg('paint.br.zoom', x + 52, my, 84, 18, { items: PT.ZOOMS.map(v => ({ cmd: 'paint.zoom', args: { value: v }, label: v + 'X' })), col: 'amber', ink: 'black', font: 'small' });
   const sx = Math.round(PT.W / z / 4), sy = Math.round(PT.H / z / 4), ax = x + 144;
-  /** @type {[string, number, number][]} */ ([['l', -sx, 0], ['u', 0, -sy], ['d', 0, sy], ['r', sx, 0]]).forEach(([k, dx, dy], i) => K.button('paint.br.pan.' + k, ax + i * 22, my, 20, 20, { cmd: 'paint.pan', args: { dx, dy } }));
+  /** @type {[string, number, number][]} */ ([['l', -sx, 0], ['u', 0, -sy], ['d', 0, sy], ['r', sx, 0]]).forEach(([k, dx, dy], i) => K.button('paint.br.pan.' + k, ax + i * 22, my, 20, 18, { cmd: 'paint.pan', args: { dx, dy } }));
   K.label('paint.br.at', ax + 92, my + 10, x + w - ax - 92, z > 1 ? 'AT ' + u.zx + ',' + u.zy : 'ALL OF IT', 'g5', 'small');
 };
 // ======================================================================= the brush under the pointer

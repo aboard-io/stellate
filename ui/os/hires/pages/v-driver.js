@@ -113,7 +113,7 @@ function targets(c0, pt, k, x, y, w, h, idp, lo) {
   K.label(idp + '.to', x + 2, y + h / 2, lw, 'TO', 'ink', 'small');
   for (let q = 0; q < 4; ++q) { const op = /** @type {Partial<Operator>} */ ((pt.ops || [])[q] || {}), ty = op.type || 'OFF';
     K.button(idp + '.op' + q, x + lw + q * (bw + 2), y, bw, h, { cmd: 'drv.ops', args: { tab: k, k: q }, label: G.tw(OPN[q] + ' ' + ty.slice(0, 3), 'small') <= bw - 8 ? OPN[q] + ' ' + ty.slice(0, 3) : OPN[q], font: 'small', col: 'op' + ty, ink: 'ink' }); }
-  K.button(idp + '.all', x + w - 30, y, 30, h, { cmd: 'drv.ops', args: { tab: k, k: 4 }, label: 'ALL', font: 'small', col: 'select' });
+  K.button(idp + '.all', x + w - 30, y, 30, h, { cmd: 'drv.ops', args: { tab: k, k: 4 }, label: 'ALL', font: 'small' });
   void c0; void lo;
 }
 V.drv = { sim, picture, targets, waveFn, liveOf, TNAME, TCOL, DRIVES, drivable,
@@ -125,31 +125,19 @@ V.drv = { sim, picture, targets, waveFn, liveOf, TNAME, TCOL, DRIVES, drivable,
 /** @param {Rect} r */
 function draw(r) {
   const c0 = C.ctx(), pt = /** @type {Patch} */ (patchOf(c0)), drv = /** @type {Driver | undefined} */ (pt.drv);
-  const c = V.header(r, 'DRIVER', 'driver', G.tc(U.track, 'd'));
-  const hx = r.x + 140, hy = r.y + 4;
-  K.elide('drv.name', hx, hy + 9, 140, (c0.drum ? 'PAD ' + (U.pad + 1) + ' · ' : '') + (pt.name || 'INIT'), 'white', 'ui');
-  K.menuButton('drv.presets', hx + 146, hy, 92, 18, { cmd: 'menu.drvPreset', menuW: 200, items: () => D.DRV_PRESETS.map(p => ({ cmd: 'drv.preset', args: { name: p.name } })) });
-  K.button('drv.hear', hx + 244, hy, 108, 18, { cmd: 'sound.audition', hold: on => C.exec('sound.audition', { on }), on: !!U.drv.held, col: 'amber', ink: 'ink' });
-  if (drv) K.button('drv.remove', hx + 358, hy, 90, 18, { cmd: 'drv.remove' });
-  K.button('drv.back', r.x + r.w - 96, hy, 90, 18, { cmd: 'go.sound', label: 'SOUND', icon: 'pSound' });
-  if (!drv) return empty(c, pt);
+  const c = V.header(r, 'DRIVER', 'driver', { col: G.tc(U.track, 'd'), back: 'sound', actions: [
+    { id: 'drv.hear', cmd: 'sound.audition', hold: (/** @type {boolean} */ on) => C.exec('sound.audition', { on }), on: !!U.drv.held, col: 'amber', ink: 'ink', w: 108 },
+    { id: 'drv.presets', cmd: 'menu.drvPreset', w: 92, menuW: 200, menu: () => D.DRV_PRESETS.map(p => ({ cmd: 'drv.preset', args: { name: p.name } })) },
+    drv && { id: 'drv.remove', cmd: 'drv.remove', w: 90 }] });
+  K.elide('drv.name', c.hx, r.y + 13, c.hw, (c0.drum ? 'PAD ' + (U.pad + 1) + ' · ' : '') + (pt.name || 'INIT'), 'white', 'ui');
+  // no driver yet: nothing but the button that adds one (STARTS, in the header, adds one ready made)
+  if (!drv) { K.button('drv.add', c.x + 6, c.y, 200, 24, { cmd: 'drv.add', primary: true }); return; }
   const BH = 120, by = c.y + c.h - BH, th = by - c.y - 8;
   const cols = K.cols(c.x + 6, c.w - 12, ['1fr', '1fr', '1fr', '1fr'], 8);
   cols.forEach(([x, w], k) => tablePanel(c0, pt, drv, k, x, c.y, w, th));
   const bc = K.cols(c.x + 6, c.w - 12, ['1fr', 250], 8);
   settings(c0, drv, bc[0][0], by, bc[0][1], BH);
   tricks(c0, pt, bc[1][0], by, bc[1][1], BH);
-}
-/** @param {Rect} c @param {Patch} pt */
-function empty(c, pt) {
-  const w = 460, x = c.x + (c.w - w) / 2, y = c.y + 60;
-  const p = K.panel(x, y, w, 170, 'NO DRIVER YET', { col: 'g3', icon: 'driver' });
-  const lines = ['The driver plays this sound a tick at a time, as a STELLATE 84 player did.', 'Fast arps fake chords on one voice. A wave table makes drums.',
-    'Pulse and filter tables sweep. Vibrato waits, notes slide and always attack.'];
-  lines.forEach((s, i) => K.elide('drv.none' + i, p.x, p.y + 10 + i * 16, p.w, s, 'ink'));
-  K.button('drv.add', p.x, p.y + 70, 200, 24, { cmd: 'drv.add' });
-  K.menuButton('drv.presets2', p.x + 210, p.y + 70, 200, 24, { cmd: 'menu.drvPreset', label: 'START FROM A PRESET', menuW: 200, items: () => D.DRV_PRESETS.map(q => ({ cmd: 'drv.preset', args: { name: q.name } })) });
-  K.label('drv.none.s', p.x, p.y + 116, p.w, 'Without a driver the sound plays exactly as before.', 'g4', 'small');
 }
 
 // a table: its toolbar, what it drives, its picture, the column heads, the rows (the one picked framed, the one playing
@@ -158,7 +146,7 @@ function empty(c, pt) {
 function tablePanel(c0, pt, drv, k, x, y, w, h) {
   const T = drv[TABS[k]] || table(), rows = T.rows || [], sel = selOf(c0, k);
   const live = liveOf(c0), playing = live ? live[k] : -1, tick = live && live.length > 5 ? live[5] : -1;
-  const p = K.panel(x, y, w, h, TNAME[k] + ' · ' + rows.length + (rows.length === 1 ? ' ROW' : ' ROWS'), { col: 'g3', icon: ['mg:ARP', 'loop', 'stairs', 'pSound'][k] });
+  const p = K.panel(x, y, w, h, TNAME[k] + ' · ' + rows.length + (rows.length === 1 ? ' ROW' : ' ROWS'), { own: G.TRACK[U.track % 8], icon: ['mg:ARP', 'loop', 'stairs', 'pSound'][k] });
   K.region(x, y, w, 19, { id: 'drv.t' + k + '.title', tip: TTIP[k] });
   // the toolbar
   const tb = K.cols(p.x, p.w, ['1fr', '1fr', '1fr', '1fr'], 3);
@@ -195,10 +183,10 @@ function tablePanel(c0, pt, drv, k, x, y, w, h) {
   // scroll, when the rows run past the panel
   const sy = p.y + p.h - 18;
   if (rows.length > vis) {
-    K.button('drv.t' + k + '.up', p.x, sy, 30, 16, { cmd: 'drv.scroll', args: { tab: k, d: -1 }, label: '' });
-    K.button('drv.t' + k + '.dn', p.x + 34, sy, 30, 16, { cmd: 'drv.scroll', args: { tab: k, d: 1 }, label: '' });
+    K.button('drv.t' + k + '.up', p.x, sy + 2, 30, 14, { cmd: 'drv.scroll', args: { tab: k, d: -1 }, label: '' });
+    K.button('drv.t' + k + '.dn', p.x + 34, sy + 2, 30, 14, { cmd: 'drv.scroll', args: { tab: k, d: 1 }, label: '' });
   }
-  K.button('drv.t' + k + '.clear', p.x + p.w - 60, sy, 60, 16, { cmd: 'drv.clear', args: { tab: k }, font: 'small' });
+  K.button('drv.t' + k + '.clear', p.x + p.w - 60, sy + 2, 60, 14, { cmd: 'drv.clear', args: { tab: k }, font: 'small' });
 }
 // a row's fields: its ticks, then by the table (LOOP and END rows: what they do)
 /** @param {CommandCtx} c0 @param {number} k @param {number} i @param {DriverRow} rw @param {number} x @param {number} y @param {number} w @param {number} h */
@@ -215,7 +203,7 @@ function rowFields(c0, k, i, rw, x, y, w, h) {
   if (k === 1) { // the wave, and the flags
     const names = waveNames(c0), vals = waveVals(c0), fw = 14, ww = vw - FLAGS.length * (fw + 2) - 2, b = C.bind('drv.row.value', { tab: 1, i, key: 'v' });
     K.pick(id + '.w', vx, y, ww, h, /** @type {PickOpts} */ (Object.assign(b, { opts: names.map((/** @type {string} */ s) => SHORTW[s] || s), get: () => Math.max(0, vals.indexOf(rw.v)), set: (/** @type {number} */ j) => C.exec('drv.row.value', { tab: 1, i, key: 'v', value: vals[j] }), short: (/** @type {number} */ j) => (SHORTW[names[j]] || names[j]).slice(0, 4), def: 0 })));
-    FLAGS.forEach(([s, bit], /** @type {number} */ q) => K.button(id + '.f' + bit, vx + ww + 2 + q * (fw + 2), y, fw, h, { cmd: 'drv.row.flag', args: { i, bit }, label: s, font: 'small', col: 'select' }));
+    FLAGS.forEach(([s, bit], /** @type {number} */ q) => K.button(id + '.f' + bit, vx + ww + 2 + q * (fw + 2), y, fw, h, { cmd: 'drv.row.flag', args: { i, bit }, label: s, font: 'small' }));
     return;
   }
   // ARP, PULSE, FILTER: the mode, then the value (FILTER: and the resonance)
@@ -228,14 +216,14 @@ function rowFields(c0, k, i, rw, x, y, w, h) {
 // the driver's own settings
 /** @param {CommandCtx} c0 @param {Driver} drv @param {number} x @param {number} y @param {number} w @param {number} h */
 function settings(c0, drv, x, y, w, h) {
-  const p = K.panel(x, y, w, h, 'TICKS · VIBRATO · GLIDE · TRICKS', { col: 'g3', icon: 'smooth' });
+  const p = K.panel(x, y, w, h, 'TICKS · VIBRATO · GLIDE · TRICKS', { own: G.TRACK[U.track % 8], icon: 'smooth' });
   const g = K.grid(p.x, p.y, p.w, 20 * 4, 4, 4, 8);
   /** @param {string} id @param {Rect} cell @param {string} key @param {string} label @param {Partial<FieldOpts>} [extra] */
   const Fd = (id, cell, key, label, extra) => K.field('drv.s.' + id, cell.x, cell.y, cell.w, 18, Object.assign(C.bind('drv.value', { key }), { label, lw: 74 }, extra || {}));
   K.pick('drv.s.rate', g(0, 0).x, g(0, 0).y, g(0, 0).w, 18, Object.assign(C.bind('drv.value', { key: 'rate' }), { label: 'RATE', lw: 40, opts: RATES }));
   Fd('sync', g(1, 0), 'sync', 'A 16TH', { dim: drv.rate !== 4 });
   Fd('speed', g(2, 0), 'speed', 'SPEED', { fmt: K.pct });
-  K.toggle('drv.s.digi', g(3, 0).x, g(3, 0).y, g(3, 0).w, 18, Object.assign(C.bind('drv.value', { key: 'digi' }), { label: 'DIGI 4 BIT', col: 'select' }));
+  K.toggle('drv.s.digi', g(3, 0).x, g(3, 0).y, g(3, 0).w, 18, Object.assign(C.bind('drv.value', { key: 'digi' }), { label: 'DIGI 4 BIT' }));
   Fd('vd', g(0, 1), 'vib.depth', 'VIBRATO', { fmt: (/** @type {number} */ v) => v + 'C' });
   Fd('vs', g(1, 1), 'vib.speed', 'VIB SPEED');
   Fd('vl', g(2, 1), 'vib.delay', 'VIB DELAY');
@@ -247,7 +235,7 @@ function settings(c0, drv, x, y, w, h) {
 // hard sync and STELLATE 84 ring, from another operator
 /** @param {CommandCtx} c0 @param {Patch} pt @param {number} x @param {number} y @param {number} w @param {number} h */
 function tricks(c0, pt, x, y, w, h) {
-  const p = K.panel(x, y, w, h, 'CHIP TRICKS', { col: 'g3', icon: 'link' });
+  const p = K.panel(x, y, w, h, 'CHIP TRICKS', { own: G.TRACK[U.track % 8], icon: 'link' });
   const opts = ['OFF'].concat(OPN);
   const cs = K.cols(p.x, p.w, [28, '1fr', '1fr'], 6);
   K.label('drv.k.h1', cs[1][0], p.y + 4, cs[1][1], 'SYNC FROM', 'g4', 'small');

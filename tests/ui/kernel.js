@@ -523,7 +523,7 @@ module.exports = (H, assert) => {
     // a section that starts left of the view: its names are drawn at the view's edge, not over the track names
     U.arrange.scroll = 1.5; H.frames(1);
     const names = new Set(M.song.tracks.flatMap(t => t.patterns.map(p => p.name)));
-    const side = H.hit('mon.song').x - 4, inGrid = H.texts.filter(t => names.has(t.s.replace(/…$/, '')) && t.y > g.y && t.y < g.y + g.h && t.x < side); // (not the panel beside: its HOLD is no pattern)
+    const side = g.x + g.w, inGrid = H.texts.filter(t => names.has(t.s.replace(/…$/, '')) && t.y > g.y && t.y < g.y + g.h && t.x < side); // (not the panel beside: its HOLD is no pattern)
     assert(inGrid.length > 0, 'cells drawn');
     for (const t of inGrid) assert(t.x >= g.x && t.x < g.x + g.w, 'a cell name inside the timeline: ' + t.s + ' at ' + t.x + ' (the timeline is ' + g.x + '..' + (g.x + g.w) + ')');
     U.arrange.zoom = 1; U.arrange.scroll = 0;
@@ -765,7 +765,7 @@ module.exports = (H, assert) => {
   T['notes: lane shapes: a lane\'s SHAPE picked and its INTENSITY dragged, one undo each; the curve drawn; the song carries them'] = async () => {
     H.page('notes'); const p = () => V.pattern(), n0 = p().lanes.length, start = json(M.song);
     C.exec('lane.add', { dst: 'CUTOFF' }); const j = n0; U.roll.lane = j;
-    C.exec('lane.line', { j, s0: 0, v0: 0, s1: p().len - 1, v1: 127 }); H.frames(2);
+    C.exec('lane.line', { j, s0: 0, v0: 0, s1: p().len - 1, v1: 127 }); window.S88State.U.more['notes.tools'] = 1; H.frames(2); // (a lane's tools are under MORE)
     // a new lane (and an old song's) is STEP: no key written, INTENSITY ghosted
     assert.strictEqual(p().lanes[j].shape, undefined, 'no shape written for a STEP lane');
     assert.strictEqual(H.hit('lane.shape').get(), 0, 'shown as STEP');
@@ -808,6 +808,7 @@ module.exports = (H, assert) => {
     assert(JSON.parse(json(M.song)).tracks.some(t => (t.patterns || []).some(q => (q.lanes || []).some(l => l.shape === 'FALL' && l.intensity === 100))), 'the song carries shape and intensity');
     assert.deepStrictEqual(S.validate(M.song), []);
     { const bad = JSON.parse(json(M.song)); bad.tracks.forEach(t => (t.patterns || []).forEach(q => (q.lanes || []).forEach(l => { if (l.shape === 'FALL') l.shape = 'WOBBLE'; }))); assert(S.validate(bad).length > 0, 'a shape not in the list is refused'); }
+    delete window.S88State.U.more['notes.tools'];
     while (p().lanes.length > n0) V.undo();
     assert.strictEqual(json(M.song), start, 'all of it undone');
   };
@@ -839,7 +840,7 @@ module.exports = (H, assert) => {
       assert(mean(fe, 2, 14, 0) > mean(fa, 2, 14, 0), 'EE: the throat open, the tongue forward');
       assert(H.texts.some(x => x.s === 'IY') && H.texts.some(x => x.s === 'SEE'), 'the phoneme and the word');
       // fitted to its box: the walls, the tongue and the nose all inside it (it ran off the top), and filling it (most of its height or its width)
-      const inBox = (id, what) => { const r = H.hit(id), all = []; const p0 = G.poly; G.poly = (pts, c, wd, close, fillc) => { all.push(...pts); return p0(pts, c, wd, close, fillc); };
+      const inBox = (id, what) => { const r = H.hit(id), all = []; const p0 = G.poly; G.poly = (pts, c, wd, close, fillc) => { if (pts.some(q => q[0] >= r.x && q[0] <= r.x + r.w && q[1] >= r.y && q[1] <= r.y + r.h)) all.push(...pts); return p0(pts, c, wd, close, fillc); }; // (the lines that touch the box: the page draws other pictures now, each sound's on its track)
         try { H.frames(1); } finally { G.poly = p0; }
         const xs = all.map(p => p[0]), ys = all.map(p => p[1]);
         assert(all.length > 80 && Math.min(...xs) >= r.x && Math.max(...xs) <= r.x + r.w && Math.min(...ys) >= r.y && Math.max(...ys) <= r.y + r.h, what + ': the tract inside its box: ' + JSON.stringify([r.x, r.y, r.w, r.h, Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]));
@@ -1888,7 +1889,7 @@ module.exports = (H, assert) => {
       });
     }
     try {
-      U.chords.circle=false; U.chords.sel=0; H.page('chords'); H.clickId('ch.circle'); H.frames(2);
+      U.chords.circle=false; U.chords.sel=0; H.page('chords'); H.clickId('ch.fifths'); H.frames(2);
       const wheel=H.hit('ch.wheel'), x=wheel.x+wheel.w/2, y=wheel.y+wheel.h/2;
       for (let i=0;i<12;i++) {
         H.click(x+Math.sin(i*Math.PI/6)*wheel.w*.4,y-Math.cos(i*Math.PI/6)*wheel.h*.4);
@@ -1901,7 +1902,7 @@ module.exports = (H, assert) => {
       H.clickId('ch.f.nav2'); assert.strictEqual(U.chords.fifth,0);
       H.clickId('ch.f.nav0'); assert.strictEqual(U.chords.fifth,11);
       H.click(x,y); assert.strictEqual(U.chords.fifth,0);
-      H.clickId('ch.circle'); H.frames(1); assert(H.hit('ch.keys'));
+      H.clickId('ch.voices'); H.frames(1); assert(H.hit('ch.keys'));
       assert.strictEqual(json(M.song),start);
     } finally { U.chords=old; }
   };
@@ -1927,14 +1928,15 @@ module.exports = (H, assert) => {
   };
   T['follow: each pitched track says how it follows the chords, on its header and on NOTES'] = async () => {
     const t = M.song.tracks.findIndex(x => x.mode === 1); V.selectTrack(t); H.page('notes');
-    assert(H.hit('trk.f' + t) && H.hit('pat.follow'), 'a FOLLOW control on the header and on NOTES'); U.roll.lane = -1; H.page('notes'); assert(H.hit('pat.glide') && H.hit('pat.acc'), 'GLIDE and ACCENT beside the steps (MONO)');
+    window.S88State.U.more['notes.tools'] = 1; H.frames(1); // (on NOTES it is under MORE)
+    assert(H.hit('trk.f' + t) && H.hit('pat.follow'), 'a FOLLOW control on the header and on NOTES'); delete window.S88State.U.more['notes.tools']; U.roll.lane = -1; H.page('notes'); assert(!H.hit('pat.glide') && !H.hit('pat.acc'), 'GLIDE and ACCENT are SOUND\'s, not copied beside the steps');
     assert(!H.hit('trk.f' + M.song.tracks.findIndex(x => x.mode === 3)), 'not on a drum track');
     const had = M.song.tracks[t].follow; // (a demo track whose notes cannot be written against the home chord stays OFF: the engine's adoptFollow)
     assert(['DEGREE', 'OFF'].includes(had), 'a pitched track follows by degree, or not at all');
     C.exec('track.follow', { t, value: 3 }); assert.strictEqual(M.song.tracks[t].follow, 'CHORD TONES'); assert(/CHORD TONES/.test(C.tipOf('track.follow', { t })));
     V.undo(); assert.strictEqual(M.song.tracks[t].follow, had, 'undo brings back how it followed');
     // visible where the notes are: on ARRANGE a chip a pitched track, on CHORDS who follows and MAKE THEM FOLLOW
-    H.page('arrange'); assert(H.hit('song.f' + t), 'FOLLOW on the arranger\'s track'); H.page('chords'); assert(H.hit('ch.f' + t), 'and on CHORDS');
+    H.page('arrange'); assert(!H.hit('song.f' + t), 'no FOLLOW on the arranger\'s track: CHORDS is its home'); H.page('chords'); assert(H.hit('ch.f' + t), 'FOLLOW on CHORDS');
     // FOLLOW, KEEPING THE SOUND: the engine's adoptFollow, as ops (follow, the notes written against the home chord); one undo
     C.exec('track.follow', { t, value: 0 }); H.page('chords'); assert(H.hit('ch.adopt'), 'MAKE THEM FOLLOW, when one does not');
     const before = JSON.stringify(M.song.tracks[t]), p0 = M.song.tracks[t].patterns.findIndex(q => q.notes.length);
@@ -1983,7 +1985,7 @@ module.exports = (H, assert) => {
   T['mix: master switches show their state and keep separate identities from monitor mono'] = async () => {
     const original=V.clone(M.song);
     try {
-      await C.exec('song.init',{}, {confirmed:true}); H.page('mix'); H.frames(2);
+      await C.exec('song.init',{}, {confirmed:true}); H.page('mix'); window.S88State.U.more['mix.master'] = 1; H.frames(2); // (under the master's fold)
       for(const [id,key,icon] of [['comp','comp','mixGainMatch'],['mono','monoBass','mixBassCentre'],
         ['lim','limiter','mixLimit'],['dith','dither','mixDither']]) {
         const cmd='mix.'+key;
@@ -1996,7 +1998,7 @@ module.exports = (H, assert) => {
         }
       }
       assert.strictEqual(C.iconOf('mix.mono'),'mixMono');
-    } finally { V.setSong(original); H.frames(1); }
+    } finally { delete window.S88State.U.more['mix.master']; V.setSong(original); H.frames(1); }
   };
   T['icons: each mixer effect has distinct artwork at every shared size'] = () => {
     const ids = Object.keys(G.ICONS).filter(id => id.startsWith('fx:'));
@@ -2145,11 +2147,11 @@ module.exports = (H, assert) => {
     for (const k of V.PERF.map(P => P.k)) assert(H.hit('pfx.' + k + '.1'), 'opened: ' + k);
     assert(H.hit('pf.eq1'), 'and the EQ switch'); C.exec('perform.expand', { t: 1 }); H.frames(1); assert(!H.hit('pfx.LEVEL.1'), 'closed');
     C.exec('arrange.view',{v:0}); H.frames(1);
-    assert(!H.hit('pf.rx0') && H.hit('mon.song') && H.hit('mon.row.t0') && H.hit('mon.scope') && H.hit('mon.video'));
+    assert(!H.hit('pf.rx0') && !H.hit('mon.song') && !H.hit('mon.scope') && !H.hit('mon.video'), 'ARRANGE: no panel beside, no copies of VID and MIX');
     C.exec('arrange.view',{v:1}); H.frames(1);
     for (const id of ['pf.rec', 'pf.play2', 'pf.smooth.3', 'pf.rx0', 'pf.rx12', 'pf.rxlen', 'pf.rxl', 'pf.rxtg', 'pf.rxmix', 'pf.m0']) assert(H.hit(id), 'PERFORM view has ' + id);
     // no track list beside ARRANGE (its rows are the tracks): the page takes the width; + TRACK and the rest in its header
-    for (const v of [0, 1]) { C.exec('arrange.view', { v }); H.frames(1); assert(!H.hit('trk.0') && H.hit('trk.add') && H.hit('trk.dup') && H.hit('trk.del'), 'no list; the track tools in the header');
+    for (const v of [0, 1]) { C.exec('arrange.view', { v }); H.frames(1); assert(!H.hit('trk.0') && H.hit('trk.add') && H.hit('hdr.more'), 'no list; + TRACK in the header, the rest under MORE');
       assert(H.hit('song.grid').x < 600 && H.hit('song.grid').w > 300, 'the timeline has the room: ' + H.hit('song.grid').x + '+' + H.hit('song.grid').w); }
     U.arrange.view = 0; H.frames(1); assert(H.hit('song.m0') && H.hit('song.s0') && H.hit('song.trk0'), 'an ARRANGE row: name, mute, solo');
     H.clickId('song.trk2'); assert.strictEqual(U.track, 2, 'a row selects its track');
@@ -2202,7 +2204,7 @@ module.exports = (H, assert) => {
     H.clickId('op' + k + '.edit'); assert.strictEqual(U.page, 'table', 'OPEN TABLE on the operator card'); assert.strictEqual(V.patch().ops[U.op].type, 'TABLE');
     H.frames(1); const tab = K.hits.find(h => h.id === 'page.sound'); assert(tab, 'the tabs'); assert.strictEqual(V.tabOn, 'sound', 'SOUND lit as its parent');
     H.key('Escape'); assert.strictEqual(U.page, 'sound', 'Esc: back to SOUND');
-    C.exec('go.table'); assert.strictEqual(U.page, 'table', 'go.table still works'); H.clickId('tb.back'); assert.strictEqual(U.page, 'sound', 'and its back button');
+    C.exec('go.table'); assert.strictEqual(U.page, 'table', 'go.table still works'); H.clickId('hdr.back'); assert.strictEqual(U.page, 'sound', 'and its back button');
     C.exec('go.table'); C.exec('track.select', { t: noTab }); H.frames(1); assert.strictEqual(U.page, 'sound', 'a track without one: to SOUND');
   };
   T['the sound playing, seen: SAMPLE\'s playhead from the engine\'s playPos, its loop shaded, no hit region'] = async () => {
@@ -2386,7 +2388,7 @@ module.exports = (H, assert) => {
     const t = M.song.tracks.findIndex(x => x.mode === 0); V.selectTrack(t);
     if (!V.inserts(V.tr()).length) C.exec('insert.add', { t, type: 'TRANCE GATE' }); U.mix.slot = 0; H.page('mix'); check('MIX');
     H.clickId('mx.itype'); check('insert TYPE'); H.clickId('fx.type0'); check('send TYPE'); H.clickId('mx.ipre'); check('insert presets');
-    H.page('notes'); H.clickId('mg.add'); check('mangles');
+    H.page('notes'); window.S88State.U.more['notes.tools'] = 1; H.frames(1); H.clickId('mg.add'); check('mangles'); delete window.S88State.U.more['notes.tools']; // (ADD is under MORE until there is a mangle)
     U.roll.lane = -1; H.page('notes'); H.clickId('lane.add'); H.frames(1); const g = K.hits.filter(h => h.menuItem != null); H.click(...H.center(g[0])); check('lane picker: OP A');
     H.page('sound'); H.clickId('snd.preset'); check('sound presets'); H.clickId('op0.kind'); check('operator kinds');
     C.exec('mod.modulate', { dst: 'OP A LEVEL', t }); H.page('mod'); const dp = K.hits.find(h => /^md\.dst\d/.test(h.id)); if (dp) { H.click(...H.center(dp)); check('route destination'); } V.undo();
@@ -2409,15 +2411,16 @@ module.exports = (H, assert) => {
     U.perform.record = 0; U.perform.play = 0;
     const t = 1, P = M.paramIndex(t, 'LEVEL'), after = n => H.calls.slice(n).filter(c => c[0] === 'ramp');
     try {
-      V.selectTrack(t); H.page('mix'); assert(H.hit('pf.smooth.7') && H.hit('pf.mhold') && H.hit('pf.rec'), 'the moves panel on MIX');
-      H.clickId('pf.smooth.7'); assert.strictEqual(M.song.perform.smooth, '8 BARS'); H.page('perform'); assert(H.hit('pf.smooth.7'), 'and on ARRANGE / PERFORM, the same');
+      V.selectTrack(t); H.page('mix'); assert(!H.hit('pf.smooth.7') && !H.hit('pf.rec'), 'MOVES is not drawn on MIX: PERFORM is its home');
+      H.page('perform'); assert(H.hit('pf.smooth.7') && H.hit('pf.mhold') && H.hit('pf.rec'), 'the moves on ARRANGE / PERFORM');
+      H.clickId('pf.smooth.7'); assert.strictEqual(M.song.perform.smooth, '8 BARS');
       H.page('mix'); const b = H.hit('mx.LEVEL.' + t), was = M.song.tracks[t].level; let n0 = H.calls.length; H.wait(500);
       H.drag(b.x + b.w * 0.2, b.y + b.h / 2, b.x + b.w * 0.9, b.y + b.h / 2); await H.tick(1);
       let r = after(n0); assert(r.length && r[r.length - 1][1] === P && r[r.length - 1][3] === '8 BARS' && r[r.length - 1][2] > was, 'LATCH: a ramp over 8 BARS to where it was let go');
-      H.clickId('pf.mhold'); assert.strictEqual(U.perform.hold, 1); n0 = H.calls.length; H.wait(500); const b2 = H.hit('mx.LEVEL.' + t), song0 = JSON.stringify(M.song);
+      C.exec('perform.hold', { v: 1 }); H.frames(1); assert.strictEqual(U.perform.hold, 1); n0 = H.calls.length; H.wait(500); const b2 = H.hit('mx.LEVEL.' + t), song0 = JSON.stringify(M.song);
       H.down(b2.x + b2.w * 0.3, b2.y + b2.h / 2); H.move(b2.x + b2.w * 0.95, b2.y + b2.h / 2); r = after(n0); assert(r.length && r[r.length - 1][2] > 90, 'HOLD: heard while held');
       H.up(b2.x + b2.w * 0.95, b2.y + b2.h / 2); r = after(n0); assert.strictEqual(r[r.length - 1][2], M.song.tracks[t].level, 'HOLD: back to where it was on release'); assert.strictEqual(JSON.stringify(M.song), song0, 'the song unchanged');
-      H.clickId('pf.mlatch');
+      C.exec('perform.hold', { v: 0 });
     } finally { C.exec('perform.smooth', { v: 1 }); U.perform.hold = 0; }
   };
 
@@ -2553,11 +2556,12 @@ module.exports = (H, assert) => {
     assert.deepStrictEqual(kbm.map.slice(0, 5), [0, -1, 1, -1, 2], 'x is unmapped');
     assert.strictEqual(readMap('12\n0\n127\n60\n69\n440\n12\n', null), null, 'a map needs a scale');
     const start = json(M.song);
-    U.pop = null; K.menu = null; H.page('chords'); H.wait(400); H.frames(2);
+    U.pop = null; K.menu = null; H.page('chords'); H.wait(400); window.S88State.U.more['chords.tuning'] = 1; H.frames(2); // (the song's TUNING is under the sequence panel's MORE)
     const ch = H.hit('ch.tuning'); assert(ch, 'TUNING on CHORDS');
     H.click(...H.center(ch)); assert(K.menu, 'its menu');
     const just = K.menu.opts.findIndex(o => o.label === 'JUST'); assert(just > 0, 'JUST listed');
     H.click(...H.center(K.hits.find(h => h.menuItem === just)));
+    delete window.S88State.U.more['chords.tuning'];
     assert(M.song.tuning && M.song.tuning.name === 'JUST' && M.song.tuning.keyed === 1, 'the song in just intonation');
     // the keys on screen: each key's pitch against equal temperament, in its tooltip and as a dot (D.tuningTable, as the engine's)
     { V.selectTrack(M.song.tracks.findIndex(x => x.mode !== 3)); await H.until(()=>window.S88App.tuningTable(M.song.tuning,M.song.key)); const tab = pitches(M.song.tuning, M.song.key), e = (M.song.key + 4) % 12 + 60; H.frames(1);
@@ -2569,7 +2573,7 @@ module.exports = (H, assert) => {
     V.undo(); assert.strictEqual(json(M.song), start, 'one undo');
     const t = M.song.tracks.findIndex(x => x.mode !== 3); V.selectTrack(t); U.pop = null; K.menu = null; H.page('sound'); H.wait(400); H.frames(2);
     window.S88State.U.more.voice = 1; H.frames(1); // (TUNING is under the voice panel's MORE)
-    const sp = H.hit('v.tuning'); assert(sp, 'TUNING on SOUND');
+    const sp = H.hit('v.track.tuning'); assert(sp, 'TUNING on SOUND');
     H.click(...H.center(sp)); assert(K.menu && /^SONG/.test(K.menu.opts[0].label), 'SONG first');
     const e19 = K.menu.opts.findIndex(o => o.label === '19 EQUAL'); H.click(...H.center(K.hits.find(h => h.menuItem === e19)));
     assert(M.song.tracks[t].tuning && M.song.tracks[t].tuning.scale.length === 19, 'the track in 19 equal');
@@ -2577,7 +2581,7 @@ module.exports = (H, assert) => {
     assert.deepStrictEqual(S.validate(M.song).filter(e => /tuning/.test(e)), [], 'the tuning valid');
     V.undo(); assert.strictEqual(json(M.song), start, 'one undo');
     const d = M.song.tracks.findIndex(x => x.mode === 3);
-    if (d >= 0) { V.selectTrack(d); H.frames(1); assert(!H.hit('v.tuning'), 'a DRUMS track has no tuning'); }
+    if (d >= 0) { V.selectTrack(d); H.frames(1); assert(!H.hit('v.track.tuning'), 'a DRUMS track has no tuning'); }
     delete window.S88State.U.more.voice;
   };
   return T;

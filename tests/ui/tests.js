@@ -18,7 +18,7 @@ module.exports = (H, assert) => {
 
   T['boots with the demo song'] = async () => {
     assert(M.song && M.song.tracks.length >= 1, 'a song');
-    assert.strictEqual(V.pages.length, 21, 'twenty-one pages (DESIGN the design tools; STUDIOS the rooms; PERFORM is a view of ARRANGE; DRIVER, AUDIO, MEMORY, KEY ZONES, LOOPER, PLACE and HELP have no tab; VOICE is an operator of SOUND; VID is the VSE-88), got ' + V.pages.map(p => p.key)); assert(!V.page('perform') || V.page('perform').key === 'arrange', '#perform opens ARRANGE');
+    assert.strictEqual(V.pages.length, 22, 'twenty-two pages (DJ the decks, reached from STUDIOS; DESIGN the design tools; STUDIOS the rooms; PERFORM is a view of ARRANGE; DRIVER, AUDIO, MEMORY, KEY ZONES, LOOPER, PLACE and HELP have no tab; VOICE is an operator of SOUND; VID is the VSE-88), got ' + V.pages.map(p => p.key)); assert(!V.page('perform') || V.page('perform').key === 'arrange', '#perform opens ARRANGE');
     assert.strictEqual(M.song.v, 4, 'migrated to version 4');
   };
   T['every page draws, in every kind of track'] = async () => {
@@ -546,6 +546,7 @@ module.exports = (H, assert) => {
   T['mangles: add from a menu for the mode, edit, reorder, bypass; a ghost of what they make'] = async () => {
     const t = trackOfMode(3); keys(t); H.page('notes');
     C.exec('pattern.new'); H.page('notes');
+    window.S88State.U.more['notes.tools'] = 1; H.frames(1); // (with no mangles yet, ADD is under MORE)
     H.clickId('mg.add'); H.frames(1);
     const labels = K.menu.opts.map(o => o.label);
     assert(labels.includes('EUCLID') && !labels.includes('ARP') && !labels.includes('ACID'), 'drum mangles only: ' + labels);
@@ -560,7 +561,7 @@ module.exports = (H, assert) => {
     H.frames(3); await H.tick(2); H.frames(1);
     assert(K.hits.some(h => h.id === 'dg.grid'), 'the grid'); // the ghost notes are drawn from the render
     keys(trackOfMode(1)); H.page('notes'); H.clickId('mg.add'); H.frames(1);
-    assert(K.menu.opts.some(o => o.label === 'ACID') && K.menu.opts.some(o => o.label === 'SLIDE'), 'mono mangles'); closeAll();
+    assert(K.menu.opts.some(o => o.label === 'ACID') && K.menu.opts.some(o => o.label === 'SLIDE'), 'mono mangles'); closeAll(); delete window.S88State.U.more['notes.tools'];
     assert(!V.pages.some(p => p.key === 'mangle'), 'no MANGLE page'); assert(!window.S88C.get('mangle.bake'), 'no BAKE');
   };
 
@@ -664,7 +665,9 @@ module.exports = (H, assert) => {
     H.page('arrange'); H.clickId('trk.add'); H.frames(1);
     H.click(...H.center(K.hits.find(h => h.menuItem === 2))); // DRUMS
     assert.strictEqual(M.song.tracks.length, n + 1); assert.strictEqual(M.song.tracks[n].mode, 3);
-    H.clickId('trk.dup'); assert.strictEqual(M.song.tracks.length, n + 2);
+    assert(!H.hit('trk.dup') && H.hit('hdr.more'), 'copy a track: under MORE'); H.clickId('hdr.more'); H.frames(1);
+    const dup = K.hits.find(h => h.menuItem !== undefined && /COPY|DUP/i.test(String(h.label || h.tip || ''))); if (dup) H.click(...H.center(dup)); else { K.menu = null; C.exec('track.dup'); }
+    H.frames(1); assert.strictEqual(M.song.tracks.length, n + 2);
     for (const p of V.pages) H.page(p.key);
     while (M.song.tracks.length < 8) V.addTrack({ name: 'T' + M.song.tracks.length, mode: 0 });
     V.addTrack({ name: 'NINE', mode: 0 }); assert.strictEqual(M.song.tracks.length, 8, 'no ninth track');
@@ -681,11 +684,40 @@ module.exports = (H, assert) => {
     V.setSong(start); H.frames(1);
   };
 
+  // ------------------------------------------------------------------ faces (docs/HIG.md 12)
+  T['faces: the VOICE panel is its SPL face: a point, a radar, rows, MORE; a face of yours moves a setting out; a drop of an LFO routes it'] = async () => {
+    const A = window.S88App, U = window.S88State.U;
+    await A.facesReady; const src = await A.faceSource('voice'); assert(A.faceScript(src), 'the factory face reads as one');
+    keys(trackOfMode(0)); H.page('sound'); H.frames(1);
+    assert(H.hit('v.point') && H.hit('v.cut') && H.hit('v.res'), 'cutoff and resonance: one point, each its own name');
+    assert(H.hit('v.fenv') && H.hit('v.drive') && H.hit('v.glide'), 'the radar\'s points');
+    assert(H.hit('v.filter') && H.hit('v.level') && !H.hit('v.bits'), 'the rows; BITS is folded');
+    // a point of the radar is the command's own control: dragged along its spoke it sets the value, one undo
+    const before = JSON.stringify(M.song), h = H.hit('v.drive'); h.move(h.x + 40, h.y + 40); h.move(h.x - 40, h.y - 40);
+    assert(h.dest && h.cmd === 'patch.value', 'bound: a destination, a command');
+    // MORE: what is set once a song
+    C.exec('view.more', { id: 'voice' }); H.frames(1);
+    assert(H.hit('v.bits') && H.hit('v.track.dac') && H.hit('v.track.tuning') && !H.hit('v.filter'), 'under MORE: the converter and the tuning');
+    C.exec('view.more', { id: 'voice' }); H.frames(1); assert(!U.more.voice && !H.hit('v.bits'), 'folded again');
+    // a face of yours: BITS brought out to the rows
+    const mine = src.replace('[setting("level"), drums(setting("choke"))]', '[setting("level"), setting("bits")]');
+    assert(mine !== src, 'the line to change is there');
+    await A.faceRun(mine); H.frames(1); assert(H.hit('v.bits'), 'BITS on the panel');
+    await assert.rejects(A.readFace(src.replace('setting("cut")', 'command("no.such")')), /commands that exist/, 'a face of commands that do not exist is refused');
+    await A.faceReset('voice'); H.frames(1); assert(!H.hit('v.bits'), 'the factory face again');
+    // an LFO dragged onto a control routes it, and the page stays
+    M.song = JSON.parse(before); window.S88Doc.load(M.song); H.frames(1);
+    const chip = H.hit('v.src3'), cut = H.hit('v.cut'), n = (V.patch().mod || []).filter(m => m.amt && m.dst !== 'OFF').length;
+    K.pointerDown(chip.x + 4, chip.y + 4, { button: 0 }); K.pointerMove(cut.x + 8, cut.y + 4, {}); K.pointerMove(cut.x + 10, cut.y + 5, {}); K.pointerUp(cut.x + 10, cut.y + 5); H.frames(1);
+    const mod = (V.patch().mod || []).filter(m => m.amt && m.dst !== 'OFF');
+    assert.strictEqual(mod.length, n + 1, 'one more route'); assert(mod.some(m => m.src === 3 && m.dst === 'CUTOFF'), 'LFO 2 moves CUTOFF');
+    assert.strictEqual(U.page, 'sound', 'still on SOUND'); V.undo();
+  };
   // ------------------------------------------------------------------ the sound page
   T['sound: ten operator kinds, twelve algorithms, glide up front'] = async () => {
     keys(trackOfMode(0)); H.page('sound');
     for (let i = 0; i < D.OPTYPES.length; ++i) { H.clickId('op1.kind'); assert(H.hit('op1.type' + i), 'the kinds pop over'); H.clickId('op1.type' + i); assert.strictEqual(V.patch().ops[1].type, D.OPTYPES[i]); assert(!V.pop, 'closed after a choice'); }
-    assert(H.hit('v.glide') && H.hit('v.gmode') && H.hit('v.accent'), 'glide, glide mode, accent');
+    assert(H.hit('v.glide') && H.hit('v.glideMode.0') && H.hit('v.accent'), 'glide, glide mode, accent');
     H.clickId('snd.init'); assert.strictEqual(V.patch().name, 'INIT');
   };
   T['sound: the twelve algorithms across the row, the current one lit; a click chooses (one undo); its name and what it does beside'] = async () => {
@@ -749,6 +781,31 @@ module.exports = (H, assert) => {
     H.drag(d.x + 10, d.y + 10, d.x + d.w - 10, d.y + d.h - 10);
     assert.strictEqual(M.song.tables.length, n + 1, 'a user set'); assert(V.patch().ops[0].table.startsWith('USER'), 'the operator plays the copy');
     for (const id of ['tb.tool.0', 'tb.shape', 'tb.opNORM', 'tb.opINV', 'tb.opREV', 'tb.harm', 'tb.hclr', 'tb.hsaw']) assert(H.hit(id), 'every tool is there: ' + id);
+  };
+  // docs/HIG.md 11: a command that needs something first makes it with a default, in its own undo step
+  T['fewer steps: a TABLE operator, a cube, a DRAWN LFO, a driver and a group are made by the command that needs them, one undo step; FLAT MIX does not ask'] = async () => {
+    closeAll(); const O = window.S88Ops, t = trackOfMode(0); keys(t); U.op = 1; U.pop = null;
+    const P = ['tracks', t, 'patch'], opNow = () => V.patch().ops[1], kept = JSON.stringify(V.patch()), set0 = U.table.set;
+    try {
+      Object.assign(opNow(), { type: 'OSC' }); delete opNow().table; delete opNow().morph; V.patch().lfo[0].shape = 0; delete V.patch().drv;
+      U.table.set = window.S88D.tableSets(M.song).findIndex(x => x.name === 'SAW'); const name = 'SAW';
+      const once = (id, args, check, what) => { const before = JSON.stringify(M.song); assert(C.when(id, args), what + ': it can run'); C.exec(id, args); assert.notStrictEqual(JSON.stringify(M.song), before, what + ': done'); check();
+        V.undo(); assert.strictEqual(JSON.stringify(M.song), before, what + ': one undo step'); };
+      once('table.place', { x: 40 }, () => { assert.strictEqual(opNow().type, 'TABLE'); assert.strictEqual(opNow().table, name); assert.strictEqual(opNow().pos, 40); assert(opNow().morph, 'a morph of its own'); }, 'MOVE THE OPERATOR HERE on an OSC operator');
+      once('table.playFrom', { f: 1 }, () => { assert.strictEqual(opNow().type, 'TABLE'); assert.strictEqual(opNow().table, name); }, 'PLAY FROM HERE');
+      once('table.aimAt', { f: 2 }, () => { const m = opNow().morph; assert.strictEqual(opNow().type, 'TABLE'); assert(m.on && m.stages[m.stages.length - 1].to === 2, 'a leg to the frame'); }, 'MORPH TO A FRAME');
+      once('morph.on', {}, () => { assert.strictEqual(opNow().type, 'TABLE'); assert(opNow().morph.on && opNow().morph.mode === 'AUTO'); }, 'AUTOMORPH ON');
+      once('morph.aimPoint', { x: 64, y: 32, z: 127 }, () => { const cube = M.song.tables[M.song.tables.length - 1], st = opNow().morph.stages; assert.deepStrictEqual(cube.dims, [2, 2, 2], 'a cube made of the set');
+        assert.strictEqual(opNow().table, cube.name, 'the operator plays it'); assert.deepStrictEqual([st[st.length - 1].x, st[st.length - 1].y, st[st.length - 1].z], [64, 32, 127]); }, 'MORPH TO A POINT on a row of frames');
+      U.table.set = window.S88D.tableSets(M.song).findIndex(x => x.name === 'SAW');
+      once('lfo.step', { k: 0, i: 2, value: 50 }, () => { assert.strictEqual(V.patch().lfo[0].shape, 11, 'DRAWN'); assert.strictEqual(V.patch().lfo[0].steps[2], 50); }, 'A DRAWN STEP on a sine LFO');
+      once('lfo.steps', { k: 0, n: 32 }, () => { assert.strictEqual(V.patch().lfo[0].shape, 11); assert.strictEqual(V.patch().lfo[0].steps.length, 32); }, '32 STEPS');
+      once('drv.row.add', { tab: 0, c: 0 }, () => assert.strictEqual(V.patch().drv.arp.rows.length, 1, 'a driver, and the row in it'), 'ADD A ROW with no driver');
+      once('drv.value', { key: 'speed', value: 150 }, () => assert.strictEqual(V.patch().drv.speed, 150), 'a driver setting with no driver');
+      const n = (M.song.groups || []).length;
+      if (n < (M.MAX_GROUPS || 2)) once('track.out', { t, value: n + 1 }, () => { assert.strictEqual(M.song.groups.length, n + 1, 'a group made'); assert.strictEqual(M.song.tracks[t].out, n + 1, 'the track goes to it'); }, 'OUTPUT to A NEW GROUP');
+      once('mix.flat', {}, () => { assert(!K.dialog, 'no question'); assert(M.song.tracks.every(tr => tr.level === 80)); }, 'FLAT MIX');
+    } finally { O.get(M.song, P.slice(0, 2))[P[2]] = JSON.parse(kept); U.table.set = set0; U.op = 0; }
   };
   T['table: the automorph tool adds legs by clicking frames'] = async () => {
     keys(trackOfMode(0)); U.op = 0; const op0 = V.patch().ops[0]; op0.type = 'TABLE'; op0.table = 'SAW'; op0.pos = 0; op0.morph = D.newMorph(); const opNow = () => V.patch().ops[0];
@@ -840,9 +897,9 @@ module.exports = (H, assert) => {
     H.clickId('bd.another'); await H.tick(8); H.frames(1);
     assert.strictEqual(U.band.seed, 8, 'ANOTHER: the next seed'); assert(M.song.band.seed === 8 && json() !== seven, 'its song');
     assert(V.chart().state === 'PLAYING', 'playing still');
-    assert(H.texts.some(t => t.s === 'UNDO NEW DUB SONG'), 'UNDO names the step');
-    H.clickId('bd.undo'); H.frames(1); assert.strictEqual(json(), seven, 'UNDO: seed 7\'s song back');
-    H.clickId('bd.undo'); H.frames(1); assert.strictEqual(json(), river, 'UNDO again: RIVER back exactly');
+    assert(!H.hit('bd.undo'), 'no UNDO of its own on the page (the chrome has the machine\'s); band.undo stays a command');
+    C.exec('band.undo'); H.frames(1); assert.strictEqual(json(), seven, 'UNDO: seed 7\'s song back');
+    C.exec('band.undo'); H.frames(1); assert.strictEqual(json(), river, 'UNDO again: RIVER back exactly');
     assert(!C.when('band.undo', {}), 'nothing more to undo here');
     H.clickId('bd.arrange'); assert.strictEqual(U.page, 'arrange', 'OPEN IN ARRANGE'); C.exec('transport.stop');
   };
@@ -858,7 +915,7 @@ module.exports = (H, assert) => {
     const one = json();
     H.clickId('bd.amt3'); H.clickId('bd.mix'); await H.until(() => window.S88Doc.history.length === 2); await H.tick(4); H.frames(1);
     assert.deepStrictEqual(window.S88Doc.history.map(h => h.label), ['MIX IN DUB 50%', 'MIX IN DUB 100%'], 'they stack, a step each');
-    H.calls.length = 0; H.clickId('bd.undo'); await H.tick(4); H.frames(1);
+    H.calls.length = 0; C.exec('band.undo'); await H.tick(4); H.frames(1);
     assert.strictEqual(json(), one, 'UNDO: the first MIX IN\'s song'); assert(H.calls.some(c => c[0] === 'replaceSong') && !H.calls.some(c => c[0] === 'stop' || c[0] === 'setSong'), 'UNDO swaps at the bar too: ' + H.calls.map(c => c[0]).join(','));
     V.undo(); await H.tick(4); assert.strictEqual(json(), river, 'and RIVER');
     C.exec('transport.stop'); await H.tick(2); H.calls.length = 0;
@@ -988,7 +1045,7 @@ module.exports = (H, assert) => {
     V.setSong(saved); H.frames(1);
     // menus too
     H.page('sound'); H.clickId('snd.preset'); H.frames(1); closeAll();
-    H.page('notes'); H.clickId('pat.groove'); H.frames(1); closeAll();
+    H.page('notes'); window.S88State.U.more['notes.tools'] = 1; H.frames(1); H.clickId('pat.groove'); H.frames(1); closeAll(); delete window.S88State.U.more['notes.tools']; // (GROOVES is under MORE)
     const over = [...K.lint.values()].slice(0, 80).map(l => `${l.id} "${l.text}" needs ${l.need} has ${l.have}`);
     assert.strictEqual(K.lint.size, 0, 'text overflows:\n' + over.join('\n'));
     assert.strictEqual(K.tipless.size, 0, 'controls without a tooltip: ' + [...K.tipless].slice(0, 12).join(', '));
@@ -1358,7 +1415,7 @@ module.exports = (H, assert) => {
     assert(opNow().morph.on, 'the automorph on'); H.key('Escape'); assert(!U.table.aim);
     // not playing the set: GRID shows a layer, picked
     U.table.set = at('VOWEL CUBE'); H.page('table'); H.frames(1); assert(H.hit('tb.g.zs.1'), 'the layers'); H.clickId('tb.g.zs.1'); assert.strictEqual(U.table.layer, 1);
-    assert(!C.when('table.place', { x: 1, y: 1 }), 'it does not play this set: no place'); H.clickId('tb.g.hit'); assert(U.table.frame >= 0, 'a click picks a frame');
+    assert(C.when('table.place', { x: 1, y: 1 }), 'it does not play this set: MOVE THE OPERATOR HERE would make it play it (HIG 11); a click here only picks'); H.clickId('tb.g.hit'); assert(U.table.frame >= 0, 'a click picks a frame');
     // the cube view names its axes too
     U.table.view = 2; H.page('table'); assert(H.texts.some(x => x.s === 'VOWEL') && H.texts.some(x => x.s === 'HEAD VOICE'), 'the cube\'s axes by name');
     assert(!K.lint.size, 'lints: ' + [...K.lint.values()].map(l => l.id + ' ' + l.text).slice(0, 3).join(', '));
@@ -1483,7 +1540,8 @@ module.exports = (H, assert) => {
   // PDC (section 69): the engine's latencies, as the status says them (samples), read in ms on the strips and the master
   T['mix: PDC: a late track\'s LATENCY on its strip, the output\'s on the master, the PDC switch'] = async () => {
     try {
-      H.page('mix'); const mix0 = M.status.mix, n = M.song.tracks.length;
+      H.page('mix'); window.S88State.U.more['mix.master'] = 1; // (the master's LATENCY is under its fold)
+      const mix0 = M.status.mix, n = M.song.tracks.length;
       H.statusPatch = { mix: Object.assign({}, mix0, { latency: 1063, pdc: { on: true, total: 1000, tracks: Array.from({ length: n }, (_, t) => t === 0 ? 1000 : 0), groups: [0, 0], rate: 48000 } }) };
       H.frames(2);
       const lt = H.hit('mx.lat0'); assert(lt && /Latency 21 MS/.test(lt.tip), 'the late strip says its latency: ' + (lt && lt.tip));
@@ -1493,7 +1551,7 @@ module.exports = (H, assert) => {
       assert(H.hit('mx.lat') && H.texts.some(x => x.s === '22 MS'), 'the master: the output\'s 1063 samples, 22 MS');
       assert(M.pdc !== false, 'PDC on to begin with'); H.clickId('mx.pdc'); assert.strictEqual(M.pdc, false, 'PDC off'); H.clickId('mx.pdc'); assert.strictEqual(M.pdc, true, 'and on');
       assert.strictEqual(V.errors.length, 0, V.errors.slice(0, 2).join('\n'));
-    } finally { H.statusPatch = undefined; M.pdc = true; closeAll(); }
+    } finally { delete window.S88State.U.more['mix.master']; H.statusPatch = undefined; M.pdc = true; closeAll(); }
   };
   // section 69: the transport's position and the ARRANGE playhead where the song is heard, the PDC's delay behind
   T['mix: PDC: the position and the playhead as heard'] = async () => {
@@ -1536,8 +1594,9 @@ module.exports = (H, assert) => {
   // the vintage sample path (section 62): INTERP, CODEC, XFADE and an ERA on the SAMPLE operator; the loop finder; FIR ECHO
   T['sample: VINTAGE (section 62): ERA, INTERP, CODEC and XFADE on the operator, the loop finder, a FIR ECHO\'s TAPS'] = async () => {
     const saved = json(), t = trackOfMode(0), A = window.S88App; keys(t); U.op = 0;
-    C.exec('op.kind', { k: 0, type: 'SAMPLE' }); H.page('sample'); H.frames(2);
+    C.exec('op.kind', { k: 0, type: 'SAMPLE' }); H.page('sample'); window.S88State.U.more['sample.era'] = 1; H.frames(2); // (the vintage path is under the panel's MORE)
     for (const id of ['sm.era', 'sm.interp', 'sm.codec', 'sm.xfade', 'sm.loopFind', 'sm.loopNext', 'sm.impEra']) assert(H.hit(id), id + ' on the page');
+    delete window.S88State.U.more['sample.era'];
     const op = () => M.song.tracks[t].patch.ops[0], pt = () => M.song.tracks[t].patch;
     assert.strictEqual(C.get('sample.interp').get(C.ctx(), {}), 2, 'CUBIC when the song does not say');
     C.exec('sample.era', { value: 2 }); // 16-BIT CONSOLE

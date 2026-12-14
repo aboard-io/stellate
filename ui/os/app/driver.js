@@ -54,6 +54,8 @@ const rowsOf = (/** @type {CommandCtx} */ c, /** @type {number} */ k) => { const
 const DP = (/** @type {CommandCtx} */ c, /** @type {(string | number)[]} */ ...rest) => PP(c).concat('drv', ...rest);
 /** @returns {[string, CommandArgs]} */
 const needDrv = () => ['drv.add', {}];
+// HIG 11: a row added, a setting moved or an operator chosen on a sound with no driver gives it one first, in the same undo step
+const addDrv = (/** @type {CommandCtx} */ c) => hasDrv(c) ? [] : [O.set(DP(c), D.newDriver())];
 const selOf = (/** @type {CommandCtx} */ c, /** @type {number} */ k) => clamp(U.drv.row[k] | 0, 0, Math.max(0, rowsOf(c, k).length - 1));
 const maskOf = (/** @type {CommandCtx} */ c, /** @type {number} */ tab) => { const d = drvOf(c); return d && d[TABS[tab]] ? d[TABS[tab]].ops | 0 : 1; };
 // the waves a WAVE row can name: those of the first operator it drives (an OSC's, or a PD's shapes)
@@ -98,29 +100,29 @@ C.defs('driver', [
       [1, 2].forEach(tab => { if (d[TABS[tab]].rows.length && allMask(pt, tab)) d[TABS[tab]].ops = allMask(pt, tab); }); // (on the operators it can drive)
       Host.say('Driver: ' + p.name); return [O.set(DP(c), d)];
     } },
-  { id: 'drv.value', args: { key: 'str' }, label: 'A DRIVER SETTING', noIcon: 'a field', when: (c, a) => hasDrv(c) && !!DRV_KEYS[a.key], needs: needDrv, tip: (c, a) => DRV_KEYS[a.key] || 'A driver setting',
-    value: { path: (c, a) => DP(c, ...String(a.key).split('.')), min: (c, a) => (DRV_RANGE[a.key] || [0])[0], max: (c, a) => (DRV_RANGE[a.key] || [0, 1])[1], def: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => (DRV_RANGE[a.key] || [0, 1, 0])[2] },
-    gen: (c, r) => { if (!hasDrv(c)) return null; const keys = Object.keys(DRV_KEYS), key = keys[rnd(r, keys.length)], [lo, hi] = DRV_RANGE[key]; return { key, value: lo + rnd(r, hi - lo + 1) }; } },
-  { id: 'drv.ops', args: { k: 'int', tab: 'int' }, label: 'THE OPERATORS IT DRIVES', noIcon: 'its letter', needs: needDrv,
-    when: (c, a) => hasDrv(c) && (a.tab === 1 || a.tab === 2) && (a.k === 4 ? allMask(patchOf(c), a.tab) > 0 : a.k >= 0 && a.k < 4 && (drivable(patchOf(c), a.tab, a.k) || !!((maskOf(c, a.tab) >> a.k) & 1))),
+  { id: 'drv.value', args: { key: 'str' }, label: 'A DRIVER SETTING', noIcon: 'a field', when: (c, a) => !!DRV_KEYS[a.key], tip: (c, a) => DRV_KEYS[a.key] || 'A driver setting',
+    value: { path: (c, a) => DP(c, ...String(a.key).split('.')), prep: addDrv, min: (c, a) => (DRV_RANGE[a.key] || [0])[0], max: (c, a) => (DRV_RANGE[a.key] || [0, 1])[1], def: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => (DRV_RANGE[a.key] || [0, 1, 0])[2] },
+    gen: (c, r) => { const keys = Object.keys(DRV_KEYS), key = keys[rnd(r, keys.length)], [lo, hi] = DRV_RANGE[key]; return { key, value: lo + rnd(r, hi - lo + 1) }; } },
+  { id: 'drv.ops', args: { k: 'int', tab: 'int' }, label: 'THE OPERATORS IT DRIVES', noIcon: 'its letter',
+    when: (c, a) => (a.tab === 1 || a.tab === 2) && (a.k === 4 ? allMask(patchOf(c), a.tab) > 0 : a.k >= 0 && a.k < 4 && (drivable(patchOf(c), a.tab, a.k) || !!((maskOf(c, a.tab) >> a.k) & 1))),
     whyNot: (c, a) => { const op = (patchOf(c).ops || [])[a.k] || {}; return a.k === 4 ? 'No operator here has a ' + (a.tab === 1 ? 'wave' : 'pulse') + ' for it to drive'
       : 'Operator ' + OPN[a.k | 0] + ' is ' + (op.type || 'OFF') + '. ' + TNAME[a.tab | 0] + ' drives ' + DRIVES[a.tab === 2 ? 2 : 1].join(' and ') + ' operators'; },
     on: (c, a) => { const m = maskOf(c, a.tab); return a.k === 4 ? m === allMask(patchOf(c), a.tab) && m > 0 : !!((m >> a.k) & 1); },
     tip: (c, a) => a.k === 4 ? TNAME[a.tab] + ' drives every operator it can' : TNAME[a.tab] + ' drives operator ' + OPN[a.k] + ', ' + (((patchOf(c).ops || [])[a.k] || {}).type || 'OFF'),
-    gen: (c, r) => hasDrv(c) ? { tab: 1 + rnd(r, 2), k: rnd(r, 5) } : null,
-    run: (c, a) => { const cur = maskOf(c, a.tab), nv = a.k === 4 ? allMask(patchOf(c), a.tab) : cur ^ (1 << a.k); return nv === cur ? [] : [O.set(DP(c, TABS[a.tab], 'ops'), nv)]; } },
+    gen: (c, r) => ({ tab: 1 + rnd(r, 2), k: rnd(r, 5) }),
+    run: (c, a) => { const cur = maskOf(c, a.tab), nv = a.k === 4 ? allMask(patchOf(c), a.tab) : cur ^ (1 << a.k); return nv === cur ? [] : addDrv(c).concat([O.set(DP(c, TABS[a.tab], 'ops'), nv)]); } },
   { id: 'drv.row.sel', args: { i: 'int', tab: 'int' }, label: 'A ROW', noIcon: 'its number', when: (c, a) => a.i >= 0 && a.i < rowsOf(c, a.tab).length, needs: (c) => hasDrv(c) ? ['drv.row.add', { tab: 0, c: 0 }] : needDrv(),
     tip: (c, a) => 'Row ' + hex(a.i | 0) + ' of ' + TNAME[a.tab | 0] + ': click to pick it', gen: (c, r) => { const k = rnd(r, 4), n = rowsOf(c, k).length; return n ? { tab: k, i: rnd(r, n) } : null; },
     run: (c, a) => { U.drv.row[a.tab] = a.i; U.drv.tab = a.tab; } },
   { id: 'drv.row.add', args: { c: 'int', tab: 'int' }, label: (c, a) => ['ADD A ROW', 'ADD A LOOP', 'ADD AN END'][a.c | 0], short: (c, a) => ['ROW', 'LOOP', 'END'][a.c | 0], icon: (c, a) => ['plus', 'loop', 'stop'][a.c | 0],
-    when: (c, a) => hasDrv(c) && a.tab >= 0 && a.tab < 4 && rowsOf(c, a.tab).length < MAXROWS, needs: needDrv,
+    when: (c, a) => a.tab >= 0 && a.tab < 4 && rowsOf(c, a.tab).length < MAXROWS,
     tip: (c, a) => ['A row after the one picked: a tick of the same', 'Go back to a row from here: the table loops', 'Stop here and hold the last row'][a.c | 0],
-    gen: (c, r) => hasDrv(c) ? { tab: rnd(r, 4), c: rnd(r, 3) } : null,
+    gen: (c, r) => ({ tab: rnd(r, 4), c: rnd(r, 3) }),
     run: (c, a) => {
       const rows = rowsOf(c, a.tab), at = rows.length ? selOf(c, a.tab) + 1 : 0, prev = rows[at - 1];
       const it = a.c === 1 ? loop(0) : a.c === 2 ? end() : prev && !prev.c ? O.clone(prev) : row(1, a.tab === 1 ? ((patchOf(c).ops || [])[0] || /** @type {Partial<Operator>} */ ({})).wave || 0 : a.tab === 2 ? 2048 : a.tab === 3 ? 64 : 0);
       U.drv.row[a.tab] = at; U.drv.tab = a.tab;
-      return [O.insert(DP(c, TABS[a.tab], 'rows'), at, it)];
+      return addDrv(c).concat([O.insert(DP(c, TABS[a.tab], 'rows'), at, it)]);
     } },
   { id: 'drv.row.del', args: { tab: 'int' }, label: 'DELETE THE ROW', short: 'DEL', icon: 'del', when: (c, a) => hasDrv(c) && a.tab >= 0 && a.tab < 4 && rowsOf(c, a.tab).length > 0,
     needs: (c) => hasDrv(c) ? ['drv.row.add', { tab: 0, c: 0 }] : needDrv(), tip: 'Delete the row picked', gen: (c, r) => { const k = rnd(r, 4); return rowsOf(c, k).length ? { tab: k } : null; },

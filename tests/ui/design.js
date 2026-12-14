@@ -656,10 +656,7 @@ module.exports = (H, assert) => {
       C.exec('spl.compare',{action:'mix'});
       assert.strictEqual(heard.len,144);
       assert.strictEqual(json(pat()),edited);
-      assert.strictEqual(C.exec('spl.update',{token:review().token}),'asked');
-      H.frames(1); H.clickId('dlg.b0');
-      assert.strictEqual(json(pat()),edited,'cancel leaves the old cycle intact');
-      C.exec('spl.update',{token:review().token},{confirmed:true});
+      assert.strictEqual(C.exec('spl.update',{token:review().token}),true,'no question: undo restores the previous SUB (HIG 11)');
       assert.deepStrictEqual(pat().subs[0].vars.map(v=>v.rep),[2,3,2,2]);
       assert.strictEqual(E.variantNotes(pat(),0,2).find(n=>n.v===84).s,3,'C takes the proposed shift');
       assert.strictEqual(E.variantNotes(pat(),0,3)[0].s,2,'D keeps the saved shift');
@@ -3452,7 +3449,10 @@ end`);
       const p = M.song.micro[U.design.prog], lines = window.S88Mangle.text(p.graph, p.name, p.about, p.defaults);
       const sb = K.bars.find(b => b.id === 'dz.spl.sb'), shown = H.hit('dz.spl.bgw');
       assert(shown && (sb ? sb.total : Math.floor(shown.h / 10)) >= lines.length, 'every line of the SPL there, scrolled: ' + (sb && sb.total) + ' rows for ' + lines.length + ' lines');
-      assert(H.hit('dz.code.bgw'), 'the microcode, its own scroll');
+      assert(!H.hit('dz.code.bgw'), 'the microcode: under MORE');
+      window.S88State.U.more.design = 1; H.frames(1); lints('ACID, MORE open');
+      assert(H.hit('dz.code.bgw') && H.hit('dz.k0'), 'MORE: the knobs\' names and the microcode, its own scroll');
+      delete window.S88State.U.more.design; H.frames(1);
       assert(!H.texts.some(t => t.s.includes('…')), 'nothing cut with an ellipsis');
       H.clickId('dz.edit'); H.frames(1); assert.strictEqual(U.design.view, 2, 'EDIT: the SPL view'); assert(H.hit('dz.text') && H.hit('dz.apply'), 'the text and APPLY'); lints('ACID as SPL');
     } finally { U.design.view = 0; K.edit = null; Doc.load(start); H.frames(1); }

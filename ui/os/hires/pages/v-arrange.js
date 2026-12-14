@@ -6,7 +6,7 @@
 // playhead. Left and right on a wheel or a trackpad (or shift and the wheel) scroll the timeline, always; everything
 // along it is drawn inside it, never over the names or past its edge. Two views (14.3): ARRANGE, and PERFORM, where each
 // track's row is its header and its performance bars (the SET) beside the patterns going by, a row opens to all of its
-// controls, and the scenes are tiles to launch. ARRANGE monitors the master output. PERFORM keeps the live controls.
+// controls, and the scenes are tiles to launch. PERFORM keeps the live controls in a panel beside; ARRANGE has the width.
 (function () {
 'use strict';
 const Host = window.S88Host;
@@ -16,7 +16,7 @@ const { eachHit, stepsPerBar, VIEWS, SIDE, BW, view, scrollTo, rnd, soundName } 
 V.add({ key: 'arrange', name: 'ARRANGE', icon: 'pSong', tip: 'Arrange the song as a chain of scenes, or perform it live', draw });
 // the timeline has no scroll bar (the scroll lint, tests/ui/scroll.js, is told why): it is a canvas a person pans
 // directly, by the wheel and a trackpad, and the playhead pans it when it follows; the ruler numbers the bars it shows
-K.SCROLL_EXEMPT['^song\\.(ruler|scenes|grid|chords)$'] = "ARRANGE's timeline: panned directly by the wheel, a trackpad and the playhead; the ruler numbers the bars shown";
+K.SCROLL_EXEMPT['^song\\.(ruler|scenes|tx|grid|chords)$'] = "ARRANGE's timeline: panned directly by the wheel, a trackpad and the playhead; the ruler numbers the bars shown";
 
 C.defs('arrange', [
   
@@ -53,116 +53,19 @@ C.defs('arrange', [
   
 ]);
 
-// Use the Video page's clock even before a song has saved video settings.
-// pump only advances frames that are due, including during playback.
-/** @param {number} x @param {number} y @param {number} w @param {number} h */
-function monitorPanel(x,y,w,h) {
-  const vid=V.vid;
-  G.bevel(x,y,w,h,true,'g12');
-  x+=5; w-=10; y+=5; h-=10;
-  const bottom=y+h-Math.max(168,92+M.song.tracks.length*11);
-  K.label('mon.title',x,y+7,w,'VIDEO','ink','head');
-  const vh=Math.round(w*vid.H/vid.W);
-  G.well(x,y+18,w,vh,'well');
-  if (!vid.ready() && vid.state!=='NONE') vid.load();
-  vid.pump(K.now());
-  const frame=vid.canvas();
-  if (frame) G.imageSoft(frame,x+2,y+20,w-4,vh-4);
-  else K.label('mon.empty',x,y+18+vh/2,w,vid.state==='NONE'?'NO VIDEO CHIP':'LOADING','g10','small','center');
-  K.region(x,y+18,w,vh,{id:'mon.video',cmd:'go.vid',cursor:'hand',tip:'Open the video sequence',click:()=>C.exec('go.vid')});
-  const top=y+vh+40, height=bottom-top-89;
-  K.label('mon.master',x,top-10,w,'MASTER','ink','head');
-  const samples=window.S88Web?.masterScope?.(), mix=M.status?.mix;
-  G.well(x,top,w,height,'well');
-  const mid=top+Math.floor(height/2);
-  for (let i=1;i<8;i++) G.fill(x+Math.round(i*w/8),top+2,1,height-4,'wellLine');
-  G.fill(x+2,mid,w-4,1,'wellLine2');
-  if (samples) {
-    let prev=mid;
-    for (let i=0;i<w-4;i++) {
-      const j=Math.floor(i*samples.length/(w-4)), end=Math.floor((i+1)*samples.length/(w-4));
-      let lo=prev, hi=prev;
-      for (let n=j;n<end;n++) {
-        prev=mid-Math.round(clamp(samples[n],-1,1)*(height/2-3));
-        lo=Math.min(lo,prev); hi=Math.max(hi,prev);
-      }
-      G.fill(x+2+i,lo,1,hi-lo+1,'lcdText');
-    }
-  }
-  K.region(x,top,w,height,{id:'mon.scope',tip:'Master waveform, left and right summed to mono'});
-  /** @param {number} i @param {string} label @param {number|undefined} value @param {string} tip */
-  function row(i,label,value,tip) {
-    const yy=top+height+4+i*16;
-    const ok=value!=null && Number.isFinite(value) && value>-100;
-    K.label('mon.name'+i,x,yy+7,w-43,label,'ink','small');
-    K.label('mon.val'+i,x+w-43,yy+7,43,ok?value.toFixed(i===3?2:1):'--',ok && ((i===0 && value>=0)||(i===3 && value<0))?'rec':'ink','small','right');
-    K.region(x,yy,w,16,{id:'mon.row'+i,tip});
-  }
-  row(0,'TRUE PEAK',mix?.truePeak,'True peak in dBTP. Red means zero or higher.');
-  row(1,'LUFS M',mix?.lufsM,'Momentary loudness over 400 milliseconds');
-  row(2,'LIMITER',mix?.limiter,'Limiter gain reduction in dB');
-  row(3,'PHASE',mix && (mix.mid>-100 || mix.side>-100)?mix.corr:undefined,'Stereo correlation. Negative values warn of cancellation in mono.');
-  row(4,'LUFS I',mix?.lufsI,'Integrated loudness since the meter reset');
-  songSummary(x,bottom,w,y+h-bottom);
-}
-
-// The song at a glance: its length, tempo and key, then every track's level and what it plays through. Section
-// commands live on the section itself (click it, or right-click for the menu).
-/** @param {number} x @param {number} y @param {number} w @param {number} h */
-function songSummary(x,y,w,h) {
-  const s=M.song, bars=E.songBars(s), secs=Math.round(bars*4*60/Math.max(1,s.bpm||120));
-  K.region(x,y,w,h,{id:'mon.song',tip:'The song at a glance. Click a track to open it in Mix.'});
-  K.label('mon.songHead',x,y+7,w,'SONG','ink','head');
-  /** @param {number} i @param {string} label @param {string} value */
-  const fact=(i,label,value)=>{
-    const yy=y+16+i*13;
-    K.label('mon.fact'+i,x,yy+6,48,label,'g4','small');
-    K.elide('mon.factv'+i,x+48,yy+6,w-48,value,'ink','small','right');
-  };
-  fact(0,'LENGTH',bars+(bars===1?' BAR':' BARS')+' · '+Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0'));
-  fact(1,'TEMPO',((s.bpm||0)|0)+' BPM'+((s.swing||50)>50?' · SWING '+Math.round(s.swing)+'%':''));
-  fact(2,'KEY',window.S88App.keyName());
-  fact(3,'FORM',s.sections.length+' SECTIONS · '+s.scenes.length+' SCENES');
-  const top=y+16+4*13+4, n=s.tracks.length, any=s.tracks.some(t=>t.solo);
-  K.label('mon.mixHead',x,top+7,w,'MIX','ink','head');
-  const rowH=Math.max(8,Math.min(13,Math.floor((y+h-top-16)/Math.max(1,n))));
-  s.tracks.forEach((t,i)=>{
-    const yy=top+16+i*rowH; if (yy+rowH>y+h) return;
-    const silent=!!t.mute || (any && !t.solo), lev=Math.max(0,Math.min(100,t.level==null?80:t.level));
-    G.fill(x,yy+1,3,rowH-2,G.TRACK[i%8]);
-    const nw=Math.min(54,Math.floor(w*0.38));
-    K.elide('mon.trk'+i,x+5,yy+rowH/2,nw-5,t.name,silent?'g6':'ink','small');
-    const bx=x+nw, bw=w-nw-(t.inserts?.length?14:0);
-    G.fill(bx,yy+2,bw,rowH-4,'well');
-    G.fill(bx,yy+2,Math.round(bw*lev/100),2,silent?'g6':'g4');
-    K.meter(bx,yy+4,bw,rowH-6,silent?0:M.meters && M.meters[i],{dim:silent,pad:0});
-    if (t.inserts?.length) K.label('mon.fx'+i,x+w-12,yy+rowH/2,12,String(t.inserts.length),'g4','small','right');
-    K.region(x,yy,w,rowH,{id:'mon.row.t'+i,cmd:'track.select',args:{t:i},cursor:'hand',tip:t.name+(silent?', silent':'')+', level '+C.fmt.db(lev)+(t.inserts?.length?', '+t.inserts.length+' inserts':''),
-      click:()=>{ C.exec('track.select',{t:i}); C.exec('go.mix'); }});
-  });
-}
-
 /** @param {Rect} r */
 function draw(r) {
   const s = M.song;
   const perf = (U.arrange.view | 0) === 1;
-  const c0 = V.header(r, perf ? 'PERFORM' : 'ARRANGE', perf ? 'pPerform' : 'pSong'), c = { x: c0.x, y: c0.y, w: c0.w - SIDE, h: c0.h };
-  const hy = r.y + 4, at = U.arrange.at = clamp(U.arrange.at | 0, 0, Math.max(0, s.sections.length - 1)), A = { k: at };
-  if (!perf) {
-    K.button('song.add', r.x + 140, hy, 106, 18, { cmd: 'section.add', primary: true });
-    K.button('song.ghost', r.x + 250, hy, 74, 18, { cmd: 'section.ghost', args: A });
-    K.button('song.copy', r.x + 328, hy, 100, 18, { cmd: 'section.copy', args: A, label: 'COPY SCENE' });
-    K.button('song.unlink', r.x + 432, hy, 74, 18, { cmd: 'section.unlink', args: A });
-    K.button('song.del', r.x + 510, hy, 26, 18, { cmd: 'section.remove', args: A, label: '' });
-    // the chosen section's length, to type (or drag its grip in the SCENES row)
-    if (s.sections[at]) K.field('song.bars', r.x + 540, hy, 70, 18, { cmd: 'section.bars', args: { k: at, bars: (s.sections[at] || {}).bars || 1 }, get: () => (s.sections[at] || {}).bars || 1, set: v => C.exec('section.bars', { k: at, bars: v }), min: 1, max: 256, step: 1, def: 4, fmt: v => v + (v === 1 ? ' BAR' : ' BARS'), tip: 'Length of the chosen section, in bars' });
-  } else V.PERF_SETS.forEach((/** @type {unknown} */ st, /** @type {number} */ v) => K.button('pf.set.' + v, r.x + 150 + v * 56, hy, 54, 18, { cmd: 'perform.set', args: { v }, col: 'amber', ink: 'ink', font: 'small' }));
-  const zx = perf ? 382 : 618;
-  K.button('song.zoomout', r.x + zx, hy, 22, 18, { cmd: 'arrange.zoom', args: { d: -1 } });
-  K.button('song.zoomin', r.x + zx + 24, hy, 22, 18, { cmd: 'arrange.zoom', args: { d: 1 } });
-  K.button('song.follow', r.x + zx + 52, hy, 26, 18, { cmd: 'arrange.follow', label: '' });
-  V.trackTools(r.x + zx + 90, hy, 18); // (the tracks are the rows: no list beside the page)
-  K.tabs('song.view', r.x + r.w - 126, hy, VIEWS.length * 60 - 2, 18, VIEWS.map((vw, v) => ({ id: 'song.view.' + v, cmd: 'arrange.view', args: { v }, icon: null })), { col: 'select', font: 'small' });
+  const at = U.arrange.at = clamp(U.arrange.at | 0, 0, Math.max(0, s.sections.length - 1)), A = { k: at };
+  // the header: the two views; the section's actions (ARRANGE) or the sets of bars (PERFORM), + TRACK; the rest (the
+  // zoom, FOLLOW, the track's COPY and DELETE) under MORE. A section's own menu (right-click) has its actions too.
+  const acts = perf ? V.PERF_SETS.map((/** @type {unknown} */ st, /** @type {number} */ v) => ({ id: 'pf.set.' + v, cmd: 'perform.set', args: { v }, col: 'amber', ink: 'ink', font: 'small', w: 54 }))
+    : [{ id: 'song.add', cmd: 'section.add', primary: true, w: 106 }, { id: 'song.copy', cmd: 'section.copy', args: A, label: 'COPY SCENE', w: 100 }, { id: 'song.ghost', cmd: 'section.ghost', args: A, w: 74 }, { id: 'song.unlink', cmd: 'section.unlink', args: A, w: 74 }];
+  const c0 = V.header(r, 'ARRANGE', 'pSong', { views: VIEWS.map((/** @type {string[]} */ vw, /** @type {number} */ v) => ({ id: 'song.view.' + v, cmd: 'arrange.view', args: { v }, label: vw[0], icon: null })),
+    actions: acts.slice(0, 4).concat([{ id: 'trk.add', cmd: 'menu.addTrack', disabled: !C.when('menu.addTrack'), menu: () => V.addTrackItems(), w: 64 }], acts.slice(4), perf ? [] : [{ id: 'song.del', cmd: 'section.remove', args: A }],
+      [{ id: 'song.zoomout', cmd: 'arrange.zoom', args: { d: -1 } }, { id: 'song.zoomin', cmd: 'arrange.zoom', args: { d: 1 } }, { id: 'song.follow', cmd: 'arrange.follow' }, { id: 'trk.dup', cmd: 'track.dup' }, { id: 'trk.del', cmd: 'track.remove' }]) });
+  const c = { x: c0.x, y: c0.y, w: perf ? c0.w - SIDE : c0.w, h: c0.h }; // (PERFORM keeps its panel beside; ARRANGE has the width)
   if (perf) V.perfPanel(c0.x + c0.w - SIDE + 2, c.y, SIDE - 8, c.h - 6);
   // ---- the timeline: its viewport is gx..gx+gw; everything along it is clipped to that
   const labW = perf ? 6 + V.PERF_HEAD + V.PERF_W : 168, gx = c.x + labW, gw = c.w - labW - 6, bw = BW[U.arrange.zoom], visBars = gw / bw;
@@ -173,7 +76,6 @@ function draw(r) {
   let pb = M.heardSteps() / 16; // (as heard: the PDC's delay behind the transport)
   if (songPlaying && T.mode !== 'SONG') { const sc = s.scenes[M.status && M.status.scene >= 0 ? M.status.scene : s.curScene] || {}, k = s.sections.findIndex(x => x.scene === sc.id);
     pb = k < 0 ? -1 : starts0[k] + pb % Math.max(1, s.sections[k].bars * (s.sections[k].repeat || 1)); }
-  if (!perf) monitorPanel(c0.x+c0.w-SIDE+2,c.y,SIDE-8,c.h-6);
   if (songPlaying && U.arrange.follow && K.now() - (U.arrange.manualAt || -1e9) > 2000 && (pb < U.arrange.scroll || pb > U.arrange.scroll + visBars - 1)) scrollTo(Math.floor(pb) - 1);
   U.arrange.scroll = clamp(U.arrange.scroll, 0, Math.max(0, total - visBars));
   const b0 = U.arrange.scroll, bx = (/** @type {number} */ b) => gx + (b - b0) * bw, first = Math.floor(b0), last = Math.ceil(b0 + visBars);
@@ -184,6 +86,8 @@ function draw(r) {
   // the ruler
   G.fill(c.x + 6, y, c.w - 12, 16, 'g12'); G.frame(c.x + 6, y, c.w - 12, 16, 'g6');
   if (perf) { K.label('song.rl', c.x + 12, y + 8, 60, 'TRACKS', 'g4', 'small'); V.perfColHeads(c.x + 6 + V.PERF_HEAD, y, V.PERF_W, 16); }
+  // the chosen section's length, to type (or drag its grip in the SCENES row), in the ruler's own cell
+  else if (s.sections[at]) K.field('song.bars', c.x + 8, y + 1, labW - 12, 14, { cmd: 'section.bars', args: { k: at, bars: (s.sections[at] || {}).bars || 1 }, label: 'SECTION ' + (at + 1), get: () => (s.sections[at] || {}).bars || 1, set: v => C.exec('section.bars', { k: at, bars: v }), min: 1, max: 256, step: 1, def: 4, fmt: v => v + (v === 1 ? ' BAR' : ' BARS'), tip: 'Length of the chosen section, in bars' });
   else K.label('song.rl', c.x + 12, y + 8, labW - 10, 'BAR', 'g4', 'small');
   G.clip(gx, y, gw, 16);
   for (let b = first; b <= last; ++b) { const xx = bx(b); if (b % 4 === 0) { G.fill(xx, y + 1, 1, 14, 'g5'); if (bw * 4 >= 24) K.elide('song.bar' + b, xx + 3, y + 7, bw * 4 - 4, String(b + 1), 'ink', 'small'); } else G.fill(xx, y + 11, 1, 4, 'g8'); }
@@ -444,7 +348,7 @@ function draw(r) {
     } else {
       const step = !window.S88App.help.tut() && window.S88App.sceneGuide(s,at);
       const textW = gw - 8 - (step && step.action ? 114 : 0);
-      if (step && step.action) K.button('song.step',gx+gw-110,top+6,106,26,step.action);
+      if (step && step.action) K.button('song.step',gx+gw-110,top+7,106,24,step.action);
       let map='A scene picks a pattern per track. A section sets how many bars.';
       if (typeof goal?.k==='number' && s.sections[goal.k]) {
         const k=goal.k, targetScene=E.sceneOf(s,k);
@@ -545,19 +449,15 @@ function draw(r) {
   else s.tracks.forEach((t, ti) => {
     const ty = rowYs[ti], rowH = rowHs[ti], col = G.TRACK[ti % 8], sel = ti === U.track;
     G.fill(c.x + 6, ty, labW - 8, rowH - 1, sel ? 'g13' : 'g11'); G.fill(c.x + 6, ty, K.STRIPE, rowH - 1, col);
-    // the row is the track: name, mute, solo, FOLLOW, each its one size at the row's foot (a taller row is grey above
-    // them, as PERFORM's: V.rowFoot)
-    const fw = 36, bh = Math.min(18, rowH - 3), by = V.rowFoot(ty, rowH, bh), silent = window.S88App.trackListen(s,t).silent;
+    // the row is the track: name, mute, solo, each its one size at the row's foot (a taller row is grey above them, as
+    // PERFORM's: V.rowFoot). What it follows of the chords is CHORDS's.
+    const fw = 0, bh = Math.min(18, rowH - 3), by = V.rowFoot(ty, rowH, bh), silent = window.S88App.trackListen(s,t).silent;
     G.icon(D.MODE_ICON[t.mode] || 'mPOLY', c.x + 13, by + (bh - 12) / 2, silent ? 'g7' : 'ink');
     const cg = V.tableOpOf(ti) >= 0 && rowH >= 17 ? 20 : 0; // a TABLE operator: its little cube, the live point in it
     if (cg) V.cubeGlyph(ti, c.x + labW - 2 - fw - 40 - cg, by + Math.round((bh - 16) / 2), 'song.cube' + ti);
     K.elide('song.tn' + ti, c.x + 29, by + bh / 2, labW - 37 - fw - 40 - cg, t.name, silent ? 'g6' : 'ink');
     K.region(c.x + 6, ty, labW - 8 - fw - 40 - cg, rowH - 1, { id: 'song.trk' + ti, cursor: 'finger', cmds: ['track.select', 'track.rename'], tip: 'Select ' + t.name + ', ' + D.MODE_NAME(t.mode) + ' on MIDI channel ' + (t.midiCh || ti + 1), click: () => C.exec('track.select', { t: ti }), dbl: () => C.exec('track.rename', { t: ti }) });
     K.muteSolo(['song.m' + ti, 'song.s' + ti], ti, c.x + labW - 2 - fw - 40, by, K.MS_ROW, bh, { iconSize: 12 });
-    if (t.mode === 3 || t.mode === 4) return;
-    { const fo = t.follow || 'DEGREE', on = fo !== 'OFF';
-      K.menuButton('song.f' + ti, c.x + labW - 2 - fw, by, fw, bh, { cmd: 'menu.follow', icon: null, label: V.FOLLOW_SHORT[Math.max(0, V.FOLLOWS.indexOf(fo))], on, col: 'amber', ink: 'ink', inkOff: 'recDk', font: 'small', menuW: 210,
-        tip: t.name + (on ? ' follows the chords: ' + fo : ' does not follow the chords'), items: () => V.followItems(ti) }); }
   });
   // a click on a cell: the patterns of that track, to play in that section (option: for this section alone)
   K.region(gx, y, gw, gridH, { id: 'song.grid', cursor: 'finger', cmds: ['menu.cell', 'cell.editNotes', 'cell.set', 'section.pc', 'arrange.scroll', 'go.audio'],

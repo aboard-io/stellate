@@ -569,7 +569,7 @@ module.exports = (H, assert) => {
       click('visible1'); assert(vid.chan(M.song,1).solo);assert(layer().solo);
       C.exec('vid.fader',{ch:2,value:0}); H.frames(2);
       click('visible2'); assert.strictEqual(layer().fader,255);
-      assert.strictEqual(H.hit('vid.tl.blend').args.ch,2);
+      assert.strictEqual(H.hit('vid.tl.opacity').args.ch,2);
       assert.strictEqual(vid.cues(M.song)[1].bar,4);
     } finally { V.setSong(start);H.U.vid=old; H.frames(2); }
   };

@@ -92,4 +92,55 @@ tip, and is reachable in at most three presses from its page. Fix what the walk 
 
 ## Record
 
-Filled in as each stage lands.
+### Institutions
+- `docs/HIG.md`, and `tools/hig.mjs` with its baseline, run with the type check (`npm run` typecheck chain).
+- Kit (`ui/os/toolkit/form.js`): `K.control`, `K.form`, `K.more`, `K.radar`, `K.xy`, `K.source`. A panel's `own`
+  colour reaches its bars, lit buttons and shapes. `V.header` lays out back, views and actions, with MORE.
+- Commands that know themselves: a value command may give `choices` and `fmtOf` by its arguments, so
+  `patch.value` knows FILTER is a list and GLIDE reads in ms. `track.tuning` lists its tunings.
+- Faces (`ui/os/app/faces.js`, `ui/spl/faces`, `use "faces"`): the VOICE panel is `faces/voice.spl`. RUN on a face
+  keeps yours. The catalog checks every face.
+- Pictures (`ui/os/core/defs.js`): `D.filterCurve`, `D.envFn`, `D.soundArt`, `D.lfoArt`. Drawn under the filter's
+  point, in the filter, LFO and preset menus, on the LFO chips, beside the sound's name, on every track row, and
+  (`D.eqArt`) beside each MIX strip's EQ switch.
+- Moving pictures: `D.settingArt(key, value)` gives a setting's effect on a wave as a function of place and
+  time (BITS in steps, RATE held, LAW, AGE, CARDS, DRIVE, GLIDE, ACCENT and more); the `patch.value` command
+  carries it as `art`, so `K.control` draws it (`K.tiny`) in any cell wide enough, and the radar shows the point
+  in hand. Still for a person who asks for less motion.
+
+### Screens
+| Page | What changed |
+|---|---|
+| Chrome | one output meter (the status line's); each track row shows its sound |
+| SOUND | header through `V.header`, KIND one menu; VOICE is a face: cutoff and resonance one point over the filter's curve, six amounts a radar, the converter, tuning, wear and PARA under MORE; LFO chips to drag onto controls |
+| MOD | only groups with a route are drawn; one ADD ROUTE; header through `V.header` |
+| MIX | header actions; strips in their track's colour; the master's once-a-song settings under MORE; MOVES lives on PERFORM only |
+| NOTES | one header (patterns as tabs), one tool row, one fold; glide and accent left to SOUND |
+| VID | five views as tabs, the rest under MORE; one fold a panel; BLEND has one home; CLIPS lists what is there, with one ADD |
+| SAMPLE, AUDIO, CHORDS, TABLE | headers through `V.header`; era and codec, tuning, under folds; empty rows and boxes gone; VOICES and FIFTHS are tabs |
+| DESIGN | the seven tools are the header's tabs; NEW, USE, FACTORY, STUDIOS in the header; empty DESIGNS and NODE panels not drawn; knob names and microcode under one fold |
+| ARRANGE | the monitor column removed, the timeline takes the width; ARRANGE and PERFORM as tabs; zoom, follow, track copy and delete under MORE |
+| COMPOSE | its own UNDO button removed (the command stays); search over the list; one primary a panel |
+| HELP, FILES, MIDI, LOOPER, MEMORY | tabs are the header's; ICONS under MORE; LOOPER's CC and LEARN in the body |
+| CHIP, DRIVER, PLACE | back to their parent in the header; an empty page is one ADD button; the track's colour |
+| STUDIOS, DJ, FM, VOICE, PAINT | one header; heights on the scale (lesson buttons were 44 and 48); empty captions gone |
+
+### Workflows
+- `table.place`, `table.playFrom`, `table.morphTo`, `table.aimAt`, `morph.on`, `morph.aimPoint`, `morph.from` make
+  the TABLE operator or the cube they need.
+- `lfo.step` and `lfo.steps` set the shape to DRAWN. `drv.row.add`, `drv.value`, `drv.ops` add the driver.
+- `track.out` offers A NEW GROUP. Audio COPY, SILENCE and the fades take the whole take when nothing is selected.
+- `mix.flat` and `spl.update` no longer ask (undo restores them). Five rename prompts come filled in.
+- Drag an LFO onto a control (SOUND): `mod.modulate` with `src` and `stay`.
+
+### Left for a later pass
+- The walks were not run: folded controls may need their fold opened there.
+- Families that could fold into one command with an argument: the 43 `menu.*` openers, the room players, the
+  hear-once commands. Each is named in key bindings, scripts and the manual, so it is its own change.
+- `init.part` still asks for all parts; only SONG needs to (needs `confirm` as a function in the registry).
+- `v-desk.js` (shared by MIX's foot) and the LO-RES pages have not had this pass. LO-RES has no pages for the
+  rooms or the decks (`room.*`, `dj.*`), so the parity test fails as it did before the pass.
+- Stage 4 (every command: one home, a tip, three presses) was not walked as a whole.
+- `V.header` cannot put an action under MORE on purpose (HELP makes its own); DESIGN has two microcode folds.
+- Breaches left, by `tools/hig.mjs`: colour 31, text 62, height 23, font 6, offset 5 (673 at the start).
+- Insert filters and the master EQ on MIX, and LO-RES, do not draw their curves yet (HIG 9). A strip's EQ does.

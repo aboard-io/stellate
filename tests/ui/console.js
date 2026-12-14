@@ -882,7 +882,7 @@ module.exports = (H, assert) => {
   T['console: Design opens a live SPL prompt and the window button closes it'] = async () => {
     A.consoleReset();
     try {
-      H.page('design'); H.clickId('dz.console'); H.frames(2);
+      H.page('design'); H.clickId('t.console'); H.frames(2);
       assert.strictEqual(K.edit.id, 'console.field');
       for (const line of ['let bars = 4', 'say bars * 2']) {
         type(line); key('Enter'); await settle(); H.frames(1);

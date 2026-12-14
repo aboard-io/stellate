@@ -1,8 +1,10 @@
-// STELLATE 88 page: DESIGN (docs/STELLATE88.md section 49), the design tools. Down the left, the six tools and the
-// song's designs (GENRE DESIGN: the genres, and its own page, v-design-genre.js); in the middle the patch, in the machine's manner: boxes for the nodes, cables between their
-// sockets (a signal's amber, a control's blue), the track in at the left and out at the right; on the right, the node
-// picked (what it is, its settings), the insert's four knobs as the design names them, its price in the DSP-88's
-// cycles and the program it compiles to, listed. The logic and the commands: the core's, os/app/design.js.
+// STELLATE 88 page: DESIGN (docs/STELLATE88.md section 49), the design tools. The tools are the header's views, a
+// design's own commands its actions. Down the left, the song's designs when it has any (GENRE DESIGN: the genres, and
+// its own page, v-design-genre.js); in the middle the patch, in the machine's manner: boxes for the nodes, cables
+// between their sockets (a signal's amber, a control's blue), the track in at the left and out at the right; on the
+// right, only when there is something for it, the node picked (its settings) and, under the patch's MORE, the knobs as
+// the design names them, its price in the DSP-88's cycles and the program it compiles to, listed. The logic and the
+// commands: the core's, os/app/design.js.
 (function () {
 'use strict';
 const Host = window.S88Host;
@@ -59,35 +61,62 @@ function routedPreview(target,x,y,w) {
   });
 }
 
+// What is set less often, folded (HIG 6): the names of a design's knobs and the microcode it compiles to. The fold is
+// MORE in the patch's title (K.more).
+const MORE = 'design';
+/** the node picked, when it has something to set (else nothing is drawn for it: HIG 8)
+ * @param {MicroProg | null} p */
+function nodeNow(p) {
+  const g = p && p.graph, n = g ? g.nodes.find(q => q.id === U.design.sel) : null, T = n ? KIT().NODES[n.type] : null;
+  if (!n || !T) return null;
+  const rows = Math.min(6, T.params.length), yours = n.type === 'BLOCK' && !!n.block && A.designBlocks().some(b => b.name === n.block.name);
+  const extra = n.type === 'EXPR' ? 54 : yours ? 22 : 0, rename = voc() && n.type === 'KNOB';
+  return rows || extra || rename ? { n, T, rows, extra, yours, rename } : null;
+}
+/** whether there is anything for the column beside the patch; when not, the patch has the space
+ * @param {MicroProg | null} p @param {EffectTarget | undefined} active @param {boolean} picker */
+function sideHas(p, active, picker) {
+  if (!p) return false;
+  if (picker || pic() || mang() || voc() || U.design.view === 2) return true;
+  if (!p.graph) return !!p.spl;
+  return !!nodeNow(p) || K.isMore(MORE) || !!(active && p.graph.controls && V.effectFace(p));
+}
+
 /** @param {Rect} r */
 function draw(r) {
-  const c = V.header(r, 'DESIGN', 'pencil');
-  K.button('dz.console',r.x+r.w-122,r.y+3,116,20,{cmd:'console.open',label:'SPL CONSOLE',col:'select'});
+  const made = U.design.tool !== 0 && U.design.tool !== SCRIPT; // (a tool whose designs are patches)
+  const c = V.header(r, 'DESIGN', 'pencil', {
+    views: A.DESIGN_TOOLS.map((t, i) => ({ id: 'dz.tool' + i, cmd: 'design.tool', args: { value: i }, label: t.name.replace(/ DESIGN$/, '').replace(' EFFECT', ' FX'), on: U.design.tool === i })),
+    actions: made ? designActions() : [] });
   // Leave the rack its full height so the bottom row of jacks stays reachable.
   const p = A.designProg(M.song);
   const voice = p && voc() ? [U.op, 0, 1, 2, 3].find(k => A.liveDesignOf(k) === p) : undefined;
   const besideRack = voice != null && U.design.view === 1;
-  tools(c.x + 6, c.y, LEFT - 10, c.h - 6 - (besideRack ? 123 : 0));
-  const tool = A.DESIGN_TOOLS[U.design.tool] || A.DESIGN_TOOLS[2];
-  const mx = c.x + LEFT, mw = c.w - LEFT - RIGHT - 6;
-  if (!tool.ready) { soon(tool, mx, c.y, mw + RIGHT, c.h - 6); return; }
-  if (U.design.tool === 0) { V.designGenre.draw(mx, c.y, mw + RIGHT, c.h - 6); return; } // GENRE DESIGN: v-design-genre.js
-  if (U.design.tool === SCRIPT) { const field = script(mx, c.y, mw, c.h - 6); scriptSide(mx + mw + 6, c.y, RIGHT - 6, c.h - 6, field); return; } // SCRIPT (53)
+  const here = made ? A.designsHere(M.song) : [], left = !made || here.length ? LEFT : 0; // (no designs yet: no list)
+  const lx = c.x + 6, lw = LEFT - 10, mx = c.x + (left || 6), all = c.x + c.w - 6 - mx;
+  if (U.design.tool === 0) { V.designGenre.list(lx, c.y, lw, c.h - 6); V.designGenre.draw(mx, c.y, all, c.h - 6); return; } // GENRE DESIGN: v-design-genre.js
+  if (U.design.tool === SCRIPT) { // SCRIPT (53): the commands to insert, the script, what it makes
+    scriptList(lx, c.y, lw, c.h - 6);
+    const field = script(mx, c.y, all - RIGHT, c.h - 6); scriptSide(mx + all - RIGHT + 6, c.y, RIGHT - 6, c.h - 6, field); return;
+  }
+  if (left) designs(lx, c.y, lw, c.h - 6 - (besideRack ? 123 : 0), here);
   const effect = p && A.designTool() === 'MUSIC EFFECT';
   const targets = effect ? A.effectTargets() : null, active = targets?.active;
   const routed = active && (active.where.g != null || active.where.pad != null || M.song.tracks[U.track]?.mode === 4);
   const testable=effect && p.spl && !p.graph;
   const standalone=testable && (!active || U.design.test===p);
   const preview = !standalone && ((voice != null && !besideRack) || effect && (p.spl || U.design.view === 2) && (routed || M.song.tracks[U.track]?.mode !== 4));
-  const height = c.h - 6;
+  const height = c.h - 6, dy = targets?.list.length ? 24 : 0;
+  const mw = sideHas(p, active, !!dy) ? all - RIGHT : all;
   draft = null;
   trace = null;
   effectField = null;
   patch(p, mx, c.y, mw, height - (preview ? 100 : 0));
-  if (besideRack) instrumentPreview(c.x + 6, c.y + height - 117, LEFT - 10, voice);
+  if (besideRack) instrumentPreview(lx, c.y + height - 117, lw, voice);
   else if (preview && routed) routedPreview(active,mx,c.y+height-94,mw);
   else if (preview) instrumentPreview(mx, c.y + height - 94, mw, voice, active);
-  const sx = mx + mw + 6, sw = RIGHT - 6, dy = targets?.list.length ? 24 : 0;
+  if (mw === all) return;
+  const sx = mx + mw + 6, sw = RIGHT - 6;
   if (targets && dy) {
     const toggle=testable && active;
     targetPicker(targets.list,active,sx,c.y,sw-(toggle?66:0));
@@ -124,7 +153,7 @@ function instrumentPreview(x, y, w, voice, active) {
   if (voice != null) {
     const live = !!A.patch().ops[voice].live;
     const width = narrow ? 62 : 96;
-    K.button('dz.voice.live', x + w - width - 4, y + 2, width, 16, { ...(narrow ? { icon: null } : {}), cmd: 'op.live', args: { k: voice }, label: live ? 'LIVE' : 'PRINTED',
+    K.button('dz.voice.live', x + w - width - 4, y + 3, width, 14, { ...(narrow ? { icon: null } : {}), cmd: 'op.live', args: { k: voice }, label: live ? 'LIVE' : 'PRINTED',
       on: live, col: 'play', tip: live ? 'Play the saved wavetable' : 'Run this voice on the chip and show its playing controls' });
   }
   const slot = active?.where.slot ?? -1;
@@ -136,12 +165,12 @@ function instrumentPreview(x, y, w, voice, active) {
   const columns = narrow ? 2 : 4, width = Math.floor((bw + 4) / columns) - 4;
   ['NOTE', 'ARP', 'PHRASE'].forEach((label, i) => {
     const active = aud.on && aud.kind === i;
-    K.button('dz.preview.' + i, bx + i % columns * (width + 4), by + Math.floor(i / columns) * 23, width, 19, {
+    K.button('dz.preview.' + i, bx + i % columns * (width + 4), by + Math.floor(i / columns) * 23, width, 18, {
       cmd: 'aud.loop', args: { kind: i, on: !active }, label, icon: null, on: active, col: 'play',
       tip: active ? 'Stop preview' : 'Pause the song and loop ' + (i === 0 ? 'a held note' : i === 1 || !hasNotes ? 'an arpeggio' : 'the written phrase') + ' on ' + tr.name
     });
   });
-  K.button('dz.preview.stop', bx + 3 % columns * (width + 4), by + (narrow ? 23 : 0), width, 19, { cmd: 'aud.stop', label: 'STOP', icon: 'stop', tip: 'Release the preview notes' });
+  K.button('dz.preview.stop', bx + 3 % columns * (width + 4), by + (narrow ? 23 : 0), width, 18, { cmd: 'aud.stop', label: 'STOP', icon: 'stop', tip: 'Release the preview notes' });
   const gy = by + (narrow ? 46 : 23), gh = 28;
   G.fill(bx, gy, bw, gh, 'black');
   const roll = voice == null ? bw : bw - 44;
@@ -188,50 +217,43 @@ function instrumentPreview(x, y, w, voice, active) {
   if (!narrow) K.elide('dz.preview.status', bx, cy, right - bx, status, 'ink', 'small');
 }
 
-// ======================================================================= the tools and the designs
-/** @param {number} x @param {number} y @param {number} w @param {number} h */
-function tools(x, y, w, h) {
-  const NTOOLS = A.DESIGN_TOOLS.length, r = K.panel(x, y, w, NTOOLS * 20 + 24, 'TOOLS', { icon: 'pencil' });
-  A.DESIGN_TOOLS.forEach((t, i) => {
-    const yy = r.y + i * 20, on = U.design.tool === i;
-    K.button('dz.tool' + i, r.x, yy, r.w, 18, { cmd: 'design.tool', args: { value: i }, label: t.name.replace(/ DESIGN$/, ''), icon: t.icon, align: 'left', on, col: 'select', tip: C.tipOf('design.tool', { value: i }) });
-    if (!t.ready) K.label('dz.soon' + i, r.x + r.w - 34, yy + 9, 30, 'SOON', on ? 'ink' : 'g6', 'small', 'right');
-  });
-  const tool = A.DESIGN_TOOLS[U.design.tool];
-  if (!tool || !tool.ready) return;
-  if (U.design.tool === 0) { V.designGenre.list(x, y + NTOOLS * 20 + 34, w, h - (NTOOLS * 20 + 34)); return; } // (its genres, where an effect's designs are)
-  if (U.design.tool === SCRIPT) { scriptList(x, y + NTOOLS * 20 + 34, w, h - (NTOOLS * 20 + 34)); return; } // (the commands to insert)
-  const y2 = y + NTOOLS * 20 + 34, here = A.designsHere(M.song), list = here.map(([, p]) => p), at = here.findIndex(([i]) => i === U.design.prog);
-  const q = K.panel(x, y2, w, h - (y2 - y), 'DESIGNS', { icon: 'link' });
-  if (pic() || voc()) K.button('dz.new', q.x, q.y, 38, 18, { icon: null, cmd: 'design.new', args: {}, label: 'NEW', primary: true });
-  else if (mang()) K.menuButton('dz.new', q.x, q.y, 38, 18, { icon: null, cmd: 'design.newMenu', label: 'NEW', primary: true, menuW: 220, items: () => [{ cmd: 'design.new', args: { factory: 0 }, label: 'CHANGER' }, { cmd: 'design.new', args: { factory: 1 }, label: 'MAKER' }] });
-  else K.menuButton('dz.new', q.x, q.y, 38, 18, { icon: null, cmd: 'design.newMenu', label: 'NEW', primary: true, menuW: 220, items: () => [{ cmd: 'design.new', args: {}, label: 'EMPTY' }].concat(A.DESIGN_FACTORY.map((f, i) => ({ cmd: 'design.new', args: { factory: i }, label: f.name }))) });
-  K.button('dz.ren', q.x + 41, q.y, 18, 18, { cmd: 'design.rename', label: '' });
-  K.button('dz.del', q.x + 62, q.y, 18, 18, { cmd: 'design.remove', label: '' });
-  K.button('dz.use', q.x + 83, q.y, q.w - 83, 18, { cmd: 'design.use', label: 'USE', icon: null });
+// ======================================================================= the designs
+// The tools are the page's views, in its header (draw). A design's own commands are the header's actions: NEW, the
+// machine's own to open (FACTORY, and the studios' tools for a music effect), USE, and its name and removal.
+/** @returns {any[]} */
+function designActions() {
+  const fresh = pic() || voc() ? { id: 'dz.new', cmd: 'design.new', args: {}, label: 'NEW', icon: null, primary: true }
+    : { id: 'dz.new', cmd: 'design.newMenu', label: 'NEW', icon: null, primary: true, menuW: 220,
+      menu: mang() ? () => [{ cmd: 'design.new', args: { factory: 0 }, label: 'CHANGER' }, { cmd: 'design.new', args: { factory: 1 }, label: 'MAKER' }]
+        : () => [{ cmd: 'design.new', args: {}, label: 'EMPTY' }].concat(A.DESIGN_FACTORY.map((f, i) => ({ cmd: 'design.new', args: { factory: i }, label: f.name }))) };
   // the machine's own, opened as designs of yours: its effects (in microcode where ported, a native block where not
   // yet); its sources and the clip's effects (VIDEO EFFECT); the wipe ROM's families (WIPE)
-  K.menuButton('dz.open', q.x, q.y + 22, q.w, 18, { cmd: 'design.openMenu', label: 'FACTORY', icon: 'folder', align: 'left', menuW: 220,
-    items: () => A.designOpenOpts().map((o, i) => ({ cmd: 'design.open', args: { value: i }, label: o.label, hint: o.hint, tip: o.tip })) });
+  const factory = { id: 'dz.open', cmd: 'design.openMenu', label: 'FACTORY', icon: null, menuW: 220,
+    menu: () => A.designOpenOpts().map((o, i) => ({ cmd: 'design.open', args: { value: i }, label: o.label, hint: o.hint, tip: o.tip })) };
   // THE STUDIOS (roadmap 1b), with the music effects: each card's tools (designs), its keyboards (the track's sound: the
   // recording chosen on SAMPLE from the keys) and its pieces (scripts, opened in SCRIPT)
-  const st = U.design.tool === 2 ? 22 : 0;
-  if (st) K.menuButton('dz.studio', q.x, q.y + 44, q.w, 18, { cmd: 'design.studioMenu', label: 'STUDIOS', icon: 'folder', align: 'left', menuW: 230,
-    items: () => [
+  const studios = U.design.tool === 2 && { id: 'dz.studio', cmd: 'design.studioMenu', label: 'STUDIOS', icon: null, menuW: 230,
+    menu: () => [
       ...A.splStudios.map(name=>({cmd:'spl.open',args:{name:'studios/'+name,preview:true},
         label:A.splMetadata['studios/'+name].title?.toUpperCase() || name, hint:'OPEN',icon:A.splMetadata['studios/'+name].icon})),
-      ...A.STUDIOS.flatMap((cd, card) => /** @type {any[]} */ ([{ sep: true, label: cd.name }]).concat(cd.tools.map((f, tool) => ({ cmd: 'design.studio', args: { card, tool }, label: f.name, hint: 'TOOL' })), cd.keys.map((f, k) => ({ cmd: 'studio.keys', args: { card, k }, label: f.name, hint: 'KEYS' })), cd.pieces.map((pc, k) => ({ cmd: 'design.studioPiece', args: { card, k }, label: pc.name, hint: 'SCRIPT' }))))] });
-  const ly = q.y + 44 + st, rows = Math.max(1, Math.floor((q.h - 48 - st) / 18));
-  if (!list.length) { G.text(q.x, ly + 8, 'EMPTY', 'g5', 'small'); return; }
+      ...A.STUDIOS.flatMap((cd, card) => /** @type {any[]} */ ([{ sep: true, label: cd.name }]).concat(cd.tools.map((f, tool) => ({ cmd: 'design.studio', args: { card, tool }, label: f.name, hint: 'TOOL' })), cd.keys.map((f, k) => ({ cmd: 'studio.keys', args: { card, k }, label: f.name, hint: 'KEYS' })), cd.pieces.map((pc, k) => ({ cmd: 'design.studioPiece', args: { card, k }, label: pc.name, hint: 'SCRIPT' }))))] };
+  return [fresh, { id: 'dz.use', cmd: 'design.use', label: 'USE', icon: null }, factory, studios,
+    { id: 'dz.ren', cmd: 'design.rename', label: '' }, { id: 'dz.del', cmd: 'design.remove', label: '' }];
+}
+/** the song's designs for this tool, a list (drawn only when there is one: HIG 8)
+ * @param {number} x @param {number} y @param {number} w @param {number} h @param {[number, MicroProg][]} here */
+function designs(x, y, w, h, here) {
+  const list = here.map(([, p]) => p), at = here.findIndex(([i]) => i === U.design.prog);
+  const q = K.panel(x, y, w, h, 'DESIGNS', { icon: 'link' }), rows = Math.max(1, Math.floor(q.h / K.H));
   const unit = mang() ? ' steps' : ' cycles';
-  K.list('dz.list', q.x, ly, q.w, rows * 18, { n: list.length, rowH: 18, sel: at, cmd: 'design.prog',
+  K.list('dz.list', q.x, q.y, q.w, rows * K.H, { n: list.length, rowH: K.H, sel: at, cmd: 'design.prog',
     tip: i => list[i].error ? list[i].name + ': error' : list[i].name + ', ' + (mang() ? (list[i].nm || []).length : A.designCost(list[i])) + unit,
     click: i => C.exec('design.prog', { value: here[i][0] }),
     draw: (i, rx, ry, rw, rh, hv, sel) => {
       const pr = list[i], cost = pr.error ? '!' : String(mang() ? (pr.nm || []).length : A.designCost(pr));
       const width = rw - 12 - G.tw(cost, 'small');
       const font = G.tw(pr.name, 'ui') <= width ? 'ui' : 'small';
-      G.text(rx + 4, ry + rh / 2, G.fit(pr.name, width, font), sel ? 'white' : 'ink', font);
+      K.elide('dz.t234', rx + 4, ry + rh / 2, width, pr.name, sel ? 'white' : 'ink', font);
       G.rtext(rx + rw - 4, ry + rh / 2, cost, pr.error ? 'rec' : sel ? 'white' : 'g5', 'small');
     } });
 }
@@ -302,7 +324,7 @@ V.pictureAction = current => {
 function script(x, y, w, h) {
   const field = V.scriptField(), srcNow = field.src;
   const meta = window.S88Spl.metadata(srcNow), title = meta.title || A.backdropEdit()?.scene.name || U.spl.name;
-  const r = K.panel(x, y, w, h, G.fit('SPL' + (title ? '  ·  ' + title.toUpperCase() : ''),w-64,'head'), { icon: A.splIcon(srcNow) || 'studyCode', right:28 });
+  const r = K.panel(x, y, w, h, G.fit('SPL' + (title ? '  ·  ' + title.toUpperCase() : ''),w-64,'ui'), { icon: A.splIcon(srcNow) || 'studyCode', right:28 });
   const pick = (/** @type {string} */ group) => {
     const items = icons(pick,group);
     K.openMenu('sp.icon',x+w-190,y+20,190,items,-1,i=>{
@@ -311,19 +333,21 @@ function script(x, y, w, h) {
     },1,'spl.openMenu');
   };
   K.menuButton('sp.icon',x+w-25,y+1,24,18,{cmd:'spl.openMenu',label:'',icon:'pencil',font:'small',items:()=>icons(pick,''),menuW:190,tip:'Attach an icon to this script'});
-  K.button('sp.run', r.x, r.y, 60, 18, V.pictureAction(field.current));
-  K.button('sp.example', r.x + 64, r.y, 74, 18, { cmd: 'spl.example', label: 'EXAMPLE' });
+  const row = K.flow(r.x, r.y);
+  K.button('sp.run', row.take(60), r.y, 60, 18, V.pictureAction(field.current));
+  K.button('sp.example', row.take(74), r.y, 74, 18, { cmd: 'spl.example', label: 'EXAMPLE' });
+  const ox = row.take(64);
   const browse = (/** @type {string=} */ kind) => {
     const items = A.splOpenItems(browse, kind);
-    K.openMenu('sp.open', r.x + 142, r.y + 19, 220, items, -1, i => {
+    K.openMenu('sp.open', ox, r.y + 19, 220, items, -1, i => {
       const item = items[i];
       if (item.cmd) C.exec(item.cmd, item.args); else item.act?.();
     }, kind ? null : 2, 'spl.openMenu');
   };
-  K.menuButton('sp.open', r.x + 142, r.y, 64, 18, { cmd: 'spl.openMenu', label: 'OPEN', icon: 'open', menuW: 220, cols: 2, items: () => A.splOpenItems(browse) });
+  K.menuButton('sp.open', ox, r.y, 64, 18, { cmd: 'spl.openMenu', label: 'OPEN', icon: 'open', menuW: 220, cols: 2, items: () => A.splOpenItems(browse) });
   const video=field.current && A.hasSavedVideo();
-  if (video) K.button('sp.video',r.x+212,r.y,84,18,{cmd:'spl.video',label:'IN VIDEO'});
-  const fx = r.x + (video?300:212), fw = Math.max(40, r.x+r.w-fx-28);
+  if (video) K.button('sp.video',row.take(84),r.y,84,18,{cmd:'spl.video',label:'IN VIDEO'});
+  const fx = row.x + 2, fw = Math.max(40, r.x+r.w-fx-28);
   K.textField('sp.find', fx, r.y, fw, 18, V.splFindOpts);
   K.button('sp.next', fx + fw + 4, r.y, 24, 18, { cmd: 'spl.find', args: { value: U.spl.find }, label: '', icon: 'studyNext', tip: 'Find next match' });
   const pr = field.parsed, runError = pr.ok && field.message;
@@ -334,28 +358,28 @@ function script(x, y, w, h) {
   if (field.hint) {
     const icon=ed && A.splIconHint(src,ed.caret)?.icon, inset=icon?16:0;
     if (icon) G.icon(icon,r.x,hy-6,'ink');
-    G.text(r.x+inset,hy,G.fit(field.hint,r.w-inset,'ui'),'ink','ui');
+    K.elide('dz.t337', r.x+inset, hy, r.w-inset, field.hint, 'ink', 'ui');
   }
-  else if (!pr.ok) G.text(r.x, hy, G.fit('× ' + field.message, r.w, 'small'), 'rec', 'small');
-  else if (meta.icon && !A.splIcon(srcNow)) G.text(r.x,hy,G.fit('Choose a 12 and 24 pixel drawing with ICON.',r.w,'small'),'rec','small');
+  else if (!pr.ok) K.elide('dz.t339', r.x, hy, r.w, '× ' + field.message, 'rec', 'small');
+  else if (meta.icon && !A.splIcon(srcNow)) K.elide('dz.t340', r.x, hy, r.w, 'Choose a 12 and 24 pixel drawing with ICON.', 'rec', 'small');
   else if (ed) { const at = src.lastIndexOf('\n', ed.caret - 1) + 1, nl = src.indexOf('\n', ed.caret), hh = window.S88App.consoleHint(src.slice(at, nl < 0 ? src.length : nl));
-    if (hh.sig) G.text(r.x, hy, G.fit(hh.sig + (hh.tip ? '   ' + hh.tip : ''), r.w, 'small'), 'g5', 'small'); }
-  if (runError) G.wrap(field.message, r.w, 'small').slice(0, 2).forEach((q, i) => G.text(r.x, ey + eh + 14 + 8 + i * 11, q, 'rec', 'small'));
+    if (hh.sig) K.elide('dz.t342', r.x, hy, r.w, hh.sig + (hh.tip ? '   ' + hh.tip : ''), 'g5', 'small'); }
+  if (runError) G.wrap(field.message, r.w, 'small').slice(0, 2).forEach((q, i) => K.elide('dz.t343', r.x, ey + eh + 14 + 8 + i * 11, r.w, q, 'rec', 'small'));
   return field;
 }
 /** @param {string} id @param {ScriptWidget} o @param {number} x @param {number} y @param {number} w */
 function stepRow(id, o, x, y, w, scene=false) {
   if (!Array.isArray(o.value)) return;
-  G.text(x, y + 6, G.fit(o.label, w, 'small'), 'g6', 'small');
+  K.elide('dz.t349', x, y + 6, w, o.label, 'g6', 'small');
   const width = w / o.value.length;
-  o.value.forEach((on, j) => K.button(id + '.' + j, x + Math.floor(j * width), y + 15, Math.floor(width) - 2, 20,
+  o.value.forEach((on, j) => K.button(id + '.' + j, x + Math.floor(j * width), y + 15, Math.floor(width) - 2, 18,
     { cmd: 'spl.control', args: { key:o.key, value:j, scene }, label: String(j + 1), on: !!on, col: 'amber', ink:'ink', tip: o.label + ' · ' + (j + 1), font: 'small' }));
 }
 // Keep text as panel data. Only the explicit Run or Update writes to the scene.
 /** @param {string} id @param {ScriptWidget} o @param {number} x @param {number} y @param {number} w @param {number} lw */
 function fieldRow(id,o,x,y,w,lw,scene=false) {
   K.elide(id+'.label',x,y+9,lw-4,o.label,'ink','ui');
-  K.textField(id,x+lw,y,w-lw,19,{cmd:'spl.field',max:o.limit,upper:false,allowEmpty:true,
+  K.textField(id,x+lw,y,w-lw,18,{cmd:'spl.field',max:o.limit,upper:false,allowEmpty:true,
     tip:o.label+' · up to '+o.limit+' characters',title:o.label,elide:true,
     get:()=>o.value,set:value=>C.exec('spl.field',{key:o.key,value,scene})});
 }
@@ -363,7 +387,7 @@ function fieldRow(id,o,x,y,w,lw,scene=false) {
 /** @param {string} id @param {ScriptWidget} o @param {number} x @param {number} y @param {number} w @param {number} lw */
 function choiceRow(id,o,x,y,w,lw,scene=false) {
   const key=o.key, opts=o.options || [];
-  K.pick(id,x,y,w,19,{cmd:'spl.control',args:{key,scene},label:G.fit(o.label,lw-4,'ui'),lw,
+  K.pick(id,x,y,w,18,{cmd:'spl.control',args:{key,scene},label:G.fit(o.label,lw-4,'ui'),lw,
     tip:o.label+' · '+opts[Number(o.value)], opts, menuW:280,
     short:i=>G.fit(opts[i],w-lw-21,'small'), get:()=>Number(o.value),
     set:value=>C.exec('spl.control',{key,value,scene})});
@@ -379,7 +403,7 @@ V.pictureControls=(d,left,top,width,scene=false)=>{
     }
     if (o.kind === 'field') fieldRow(prefix+key,o,left,top,width,lw,scene);
     else if (o.kind === 'choice') choiceRow(prefix+key,o,left,top,width,lw,scene);
-    else K.slider(prefix+key,left,top,width,19,{cmd:'spl.control',args:{key,scene},tip:o.label,
+    else K.slider(prefix+key,left,top,width,18,{cmd:'spl.control',args:{key,scene},tip:o.label,
       label:G.fit(o.label,lw-4,'ui'),lw,vw:30,min:o.low,max:o.high,step:1,
       get:()=>Number(o.value),set:value=>C.exec('spl.control',{key,value,scene})});
     top+=23;
@@ -389,7 +413,7 @@ V.pictureControls=(d,left,top,width,scene=false)=>{
 /** @param {ScriptPanel} view @param {number} x @param {number} y @param {number} w @param {number} h */
 V.scriptLevels = ({levels}, x, y, w, h) => {
   G.fill(x,y,w,h,'well');
-  if (!levels.length) { G.ctext(x,y+h/2,w,'Draw notes first','wellText','small'); return; }
+  if (!levels.length) { K.elide('dz.t392', x, y+h/2, w, 'Draw notes first', 'wellText', 'small', 'center'); return; }
   const bottom=y+h-2, height=h-4, width=w-4;
   for (let i=1;i<4;i++) G.fill(x+2,bottom-Math.round(height*i/4),width,1,'wellLine');
   // In a dense selection each pixel represents the loudest note in its group.
@@ -416,7 +440,7 @@ V.scriptKeys = (o,x,y,w,h) => {
   [0,2,4,5,7,9,11,12].forEach((step,i)=>{
     const n=o.low+step, left=edge(i)+1, width=edge(i+1)-left-1;
     G.fill(left,y+1,width,h-2,n===keys[0]?'amber':keys.includes(n)?'select':'paper');
-    G.ctext(left,y+h-10,width,'CDEFGABC'[i],n!==keys[0] && keys.includes(n)?'white':'ink','small');
+    K.elide('dz.t419', left, y+h-10, width, 'CDEFGABC'[i], n!==keys[0] && keys.includes(n)?'white':'ink', 'small', 'center');
   });
   [1,3,6,8,10].forEach((step,i)=>{
     const n=o.low+step, half=Math.floor(w/26), left=edge(i+1+(i>=2?1:0))-half;
@@ -436,28 +460,28 @@ V.scriptPreview = (view, x, y, w, h) => {
     if (o.kind === 'field') fieldRow(id,o,r.x,yy,r.w,96);
     else if (o.kind === 'choice') choiceRow(id,o,r.x,yy,r.w,96);
     else if (o.kind === 'slider') {
-      K.slider(id, r.x, yy, r.w, 19, { cmd: 'spl.control', args: { key }, label: G.fit(label, 90, 'ui'), lw: 96, vw: 28, min: o.low, max: o.high, step: 1,
+      K.slider(id, r.x, yy, r.w, 18, { cmd: 'spl.control', args: { key }, label: G.fit(label, 90, 'ui'), lw: 96, vw: 28, min: o.low, max: o.high, step: 1,
         tip: label, get: () => Number(o.value), set: value => C.exec('spl.control', { key, value }) });
     } else if (o.kind === 'steps' && Array.isArray(o.value)) {
       stepRow(id, o, r.x, yy, r.w);
       yy += 18;
     } else if (o.kind === 'roll' || o.kind === 'levels' || o.kind === 'keylights') {
-      G.text(r.x, yy + 6, G.fit(label, r.w, 'small'), 'g6', 'small');
+      K.elide('dz.t445', r.x, yy + 6, r.w, label, 'g6', 'small');
       G.clip(r.x, yy + 15, r.w, 72);
       if (o.kind === 'keylights') V.scriptKeys(o,r.x,yy+15,r.w,72);
       else if (o.kind === 'levels') V.scriptLevels(view,r.x,yy+15,r.w,72);
       else V.consoleRoll?.(r.x + 1, yy + 16, r.w - 2, 70, A.panelRoll(view));
       G.unclip();
       yy += 70;
-    } else if (o.kind === 'caption') G.text(r.x, yy + 9, G.fit(label, r.w, 'ui'), 'ink', 'ui');
-    else K.button(id, r.x, yy, r.w, 20, { ...A.panelAction(view,i), label:G.fit(label,r.w-30,'ui') });
+    } else if (o.kind === 'caption') K.elide('dz.t452', r.x, yy + 9, r.w, label, 'ink', 'ui');
+    else K.button(id, r.x, yy, r.w, 18, { ...A.panelAction(view,i), label:G.fit(label,r.w-30,'ui') });
     yy += 26;
   });
   if (view.study) return;
   const summary = view.added || view.removed.size ? view.added + ' added, ' + view.removed.size + ' removed' : edits.length ? edits.length + (edits.length === 1 ? ' edit' : ' edits') : 'No changes';
   const picks = view.review?.use.map((on,i) => on ? String.fromCharCode(65+i) : '').filter(Boolean).join(' ');
   const status = view.review ? (U.page !== 'design' ? 'Choose variations in Design.' : picks ? 'Using SPL for ' + picks : 'Keeping all saved variations') : !pat.notes.length && !preview.length ? 'Draw notes first, then run again.' : view.problem || (view.selection ? 'Selection' : 'Pattern') + ' · ' + summary;
-  G.text(r.x, yy + 8, G.fit(status, r.w, 'small'), 'ink', 'small');
+  K.elide('dz.t460', r.x, yy + 8, r.w, status, 'ink', 'small');
 };
 /** @param {SplTransition} score @param {Rect} r @param {SplMetadata} info */
 function transitionSide(score, r, info) {
@@ -465,7 +489,7 @@ function transitionSide(score, r, info) {
   const x = r.x+4, w = r.w-8, y = r.y+4;
   if (!section || !C.when('section.transition', {k,...score})) {
     const message = !section ? 'Choose a section in Arrange.' : C.whyNot('section.transition',{k,...score});
-    G.wrap(message,w,'ui').forEach((line,i) => G.text(x,y+8+i*14,line,'rec','ui'));
+    G.wrap(message,w,'ui').forEach((line,i) => K.elide('dz.t468', x, y+8+i*14, w, line, 'rec', 'ui'));
     return;
   }
   const tr = section.transition, steps = score.steps, length = tr?.beats ? tr.beats+' BEATS' : tr?.length || '1 BAR';
@@ -476,7 +500,7 @@ function transitionSide(score, r, info) {
   const end = first+wet;
   const applied = (!tr?.source || tr.source === (K.edit?.id === 'sp.src' ? K.edit.value : U.spl.src)) && tr?.title === score.mode && steps.length === tr.steps?.length &&
     steps.every((s,i)=>s.op===tr.steps?.[i].op && s.parts===tr.steps?.[i].parts);
-  K.elide('sp.tx.name',x,y+7,w,info.title || score.mode,'ink','head');
+  K.elide('sp.tx.name',x,y+7,w,info.title || score.mode,'ink','ui');
   K.elide('sp.tx.section',x,y+26,w,(k+1)+'  '+(E.sceneOf(M.song,k)?.name || 'SECTION')+'   /   '+length,'ink','ui');
   const colour = (/** @type {number} */ i) => steps[i].op==='REST' ? 'g10' : 't'+i%8;
   const boundary=(/** @type {number} */ parts)=>recordWidth+Math.round((w-recordWidth)*parts/total);
@@ -498,36 +522,36 @@ function transitionSide(score, r, info) {
     const px = x+Math.floor(f*(w-2));
     G.fill(px,y+40,2,36,'ink'); G.fill(px,y+41,1,34,'white');
   }
-  G.text(x,y+91,'MOVE','g5','small');
-  G.text(x+w-104,y+91,'BEATS','g5','small');
-  G.text(x+w-46,y+91,'PARTS','g5','small');
+  K.elide('dz.t501', x, y+91, w-108, 'MOVE', 'g5', 'small');
+  K.elide('dz.t502', x+w-104, y+91, 54, 'BEATS', 'g5', 'small');
+  K.elide('dz.t503', x+w-46, y+91, 46, 'PARTS', 'g5', 'small');
   const row = Math.min(22,Math.floor((r.h-185)/(steps.length+lead)));
   if (lead) {
     const cy=y+103+Math.floor(row/2);
     G.fill(x,cy-5,10,10,'g10'); G.frame(x,cy-5,10,10,'ink');
-    G.text(x+18,cy,'RECORD','ink','ui');
-    G.text(x+w-104,cy,'4','ink','ui');
+    K.elide('dz.t508', x+18, cy, w-126, 'RECORD', 'ink', 'ui');
+    K.elide('dz.t509', x+w-104, cy, 54, '4', 'ink', 'ui');
   }
   steps.forEach((step,i)=>{
     const cy = y+103+(i+lead)*row+Math.floor(row/2);
     G.fill(x,cy-5,10,10,colour(i)); G.frame(x,cy-5,10,10,'ink');
-    G.text(x+18,cy,step.op,'ink','ui');
+    K.elide('dz.t514', x+18, cy, w-126, step.op, 'ink', 'ui');
     const count = step.parts*wet*4/total;
-    G.text(x+w-104,cy,String(Number(count.toFixed(2))),'ink','ui');
-    G.text(x+w-38,cy,String(step.parts),'ink','ui');
+    K.elide('dz.t516', x+w-104, cy, 54, String(Number(count.toFixed(2))), 'ink', 'ui');
+    K.elide('dz.t517', x+w-38, cy, 38, String(step.parts), 'ink', 'ui');
   });
   const by = y+114+(steps.length+lead)*row;
   const status = applied ? 'IN THE SONG' : tr?.mode===score.mode ? 'RUN TO KEEP EDITS' : 'RUN TO APPLY';
   K.elide('sp.tx.status',x,by,w,wet?status:'Splicer needs 2 bars',!wet?'recDk':applied?'ink':'select','ui');
   listenButtons(x,by+14,w,!wet);
-  if (!wet) K.button('sp.tx.extend',x,by+70,w,22,{cmd:'section.bars',args:{k,bars:2},label:'SET SECTION TO 2 BARS',
+  if (!wet) K.button('sp.tx.extend',x,by+70,w,18,{cmd:'section.bars',args:{k,bars:2},label:'SET SECTION TO 2 BARS',
     tip:'Record the first bar and play slices in the second. Undo restores the original length.'});
-  K.button('sp.tx.back',x,by+42,w,22,{cmd:'go.arrange',label:'ARRANGE',icon:'pSong'});
+  K.button('sp.tx.back',x,by+42,w,18,{cmd:'go.arrange',label:'ARRANGE',icon:'pSong'});
   const note = [info.about,info.author && 'By '+info.author].filter(Boolean).join('  ');
   if (note && wet) {
     const lines = G.wrap(note,w,'ui');
     if (by+78+lines.length*14 <= r.y+r.h)
-      lines.forEach((line,i)=>G.text(x,by+84+i*14,line,'ink','ui'));
+      lines.forEach((line,i)=>K.elide('dz.t530', x, by+84+i*14, w, line, 'ink', 'ui'));
   }
 }
 /** @param {number} x @param {number} y @param {number} w */
@@ -561,14 +585,14 @@ V.effectScope=(d,x,y,w,h)=>{
   if (d.read.face.bands) {
     G.fill(x,y,w,h,'well');
     if (!d.wet || !d.bandMeter?.[0].length) {
-      G.text(x+4,y+Math.floor(h/2),d.error?'CHECK LEVEL':'RENDERING','wellText','small');
+      K.elide('dz.t564', x+4, y+Math.floor(h/2), w-8, d.error?'CHECK LEVEL':'RENDERING', 'wellText', 'small');
       return;
     }
     const [left,right]=d.bandMeter, n=left.length;
     const peak=Math.max(1e-12,...left,...right), width=w-16;
     const mid=y+Math.floor((h-10)/2), span=Math.max(1,mid-y-2);
-    G.text(x+3,mid-6,'L','opTABLE','small');
-    G.text(x+3,mid+6,'R','amber','small');
+    K.elide('dz.t570', x+3, mid-6, 10, 'L', 'opTABLE', 'small');
+    K.elide('dz.t571', x+3, mid+6, 10, 'R', 'amber', 'small');
     G.fill(x+12,mid,width,1,'wellLine');
     for (let i=0;i<n;i++) {
       const start=Math.floor(i*width/n);
@@ -584,7 +608,7 @@ V.effectScope=(d,x,y,w,h)=>{
     const label=selected!=null && lanes?.[selected] ?
       (w<150?'':'BAND ')+(selected+1)+'/'+n+'  '+Math.round(lanes[selected].hz)+' Hz' :
       !lanes ? count : w<150 ? 'TAP A BAND ('+n+')' : count+'  TAP TO HEAR';
-    G.text(x+Math.floor((w-G.tw(label,'small'))/2),y+h-6,label,'wellText','small');
+    K.elide('dz.t587',x,y+h-6,w,label,'wellText','small','center');
     if (lanes?.length===n) {
       K.region(x+12,y,width,h-10,{id:'sp.effect.bands',cmd:previewCommand(d),cursor:'finger',
         tip:'Hear one band before the dry mix. Effect plays the full sound.',
@@ -601,20 +625,20 @@ V.effectScope=(d,x,y,w,h)=>{
   if (range || d.read.face.partialKnob!=null) {
     G.fill(x,y,w,h,'well');
     if (!d.spectrum) {
-      G.text(x+4,y+Math.floor(h/2),d.error?'CHECK LEVEL':'RENDERING','wellText','small');
+      K.elide('dz.t604', x+4, y+Math.floor(h/2), w-8, d.error?'CHECK LEVEL':'RENDERING', 'wellText', 'small');
       return;
     }
     const {hz,binHz,levels,limit}=d.spectrum;
     const top=y+12, base=y+h-12, width=w-6, scale=width/limit;
     const label=range?'60 dB':w<150?'1='+Math.round(hz)+'Hz':'1 = '+Math.round(hz)+' Hz';
-    G.text(x+3,y+6,range?'FX   Hz':'PARTIALS','wellText','small');
-    G.text(x+w-3-G.tw(label,'small'),y+6,label,'amber','small');
+    K.elide('dz.t610', x+3, y+6, w-6, range?'FX   Hz':'PARTIALS', 'wellText', 'small');
+    K.elide('dz.t611',x+3,y+6,w-6,label,'amber','small','right');
     let next=x;
     for (let k=range?0:1;k<=limit;k++) {
       const col=x+2+Math.round(k*scale);
       G.fill(col,top,1,base-top,'wellLine');
       const num=String(range?Math.round(k*hz):k), tw=G.tw(num,'small'), start=Math.max(x+1,Math.min(x+w-tw-1,col-Math.floor(tw/2)));
-      if (start>=next) { G.text(start,base+6,num,'wellText','small'); next=start+tw+2; }
+      if (start>=next) { K.elide('dz.t617', start, base+6, tw+1, num, 'wellText', 'small'); next=start+tw+2; }
     }
     let bars=envelopes.get(levels);
     if (bars?.length!==width+1) {
@@ -642,15 +666,15 @@ V.effectScope=(d,x,y,w,h)=>{
   if (start!=null) {
     const n=d.read.face.beats??1, labelWidth=G.tw(String(start+n-1),'small');
     const stride=Math.max(1,Math.ceil((labelWidth+3)/beat));
-    if (G.tw('Beat','small')+4<=left) G.text(x+4,y+h-6,'Beat','wellText','small');
+    if (G.tw('Beat','small')+4<=left) K.elide('dz.t645', x+4, y+h-6, left-4, 'Beat', 'wellText', 'small');
     for (let k=0;k<n;k+=stride) {
       const label=String(start+k), span=Math.min(stride,n-k)*beat;
-      if (span>=labelWidth) G.text(x+left+2+Math.round(k*beat+Math.max(0,(beat-G.tw(label,'small'))/2)),y+h-6,label,'wellText','small');
+      if (span>=labelWidth) K.elide('dz.t648',x+left+2+Math.round(k*beat+Math.max(0,(beat-G.tw(label,'small'))/2)),y+h-6,labelWidth+1,label,'wellText','small');
     }
   } else if (ms!=null) {
     const end=ms+' ms';
-    G.text(x+left+2,y+h-6,'0','wellText','small');
-    G.text(x+w-3-G.tw(end,'small'),y+h-6,end,'wellText','small');
+    K.elide('dz.t652', x+left+2, y+h-6, 10, '0', 'wellText', 'small');
+    K.elide('dz.t653',x+left+14,y+h-6,w-left-17,end,'wellText','small','right');
     for (let k=1;k<=3;k++) G.fill(x+left+2+Math.round(width*k/4),y+plot-2,1,2,'wellLine');
   }
   const full=Math.max(1,d.peak||0);
@@ -658,10 +682,10 @@ V.effectScope=(d,x,y,w,h)=>{
     const sound=d.wet || d.wave;
     const out=row===rows-1, channels=stereo ? (sound && [sound[row]]) : out ? sound : [row && d.side || d.dry];
     const mid=y+2+Math.floor(height/2)+row*(height+2);
-    G.text(x+4,mid,stereo?(row?'R':'L'):out?'FX':row?'B':'DRY','wellText','small');
+    K.elide('dz.t661', x+4, mid, Math.max(8,left-4), stereo?(row?'R':'L'):out?'FX':row?'B':'DRY', 'wellText', 'small');
     G.fill(x+left+2,mid,width,1,'wellLine');
     if (!channels) {
-      G.text(x+left+5,mid,d.error?'CHECK LEVEL':'RENDERING','wellText','small');
+      K.elide('dz.t664', x+left+5, mid, w-left-8, d.error?'CHECK LEVEL':'RENDERING', 'wellText', 'small');
       continue;
     }
     if (d.read.face.wave) {
@@ -758,7 +782,7 @@ function audioControls(kind,d,r,rows,field=null) {
     if (i>=0 && (i<d.scroll || i>=d.scroll+visible)) d.scroll=Math.max(0,i-1);
   }
   return scrollControls(id,d,r,rows,(o,y,w)=>{
-    if (typeof o==='string') G.text(r.x,y+10,o,'g4','small');
+    if (typeof o==='string') K.elide('dz.t761', r.x, y+10, r.w, o, 'g4', 'small');
     else {
       const key=id+'.'+o.k;
       let inset=0;
@@ -770,7 +794,7 @@ function audioControls(kind,d,r,rows,field=null) {
         const tip='Find '+read.knobs[o.k]+(declaration?' default':'')+' on SPL line '+next+
           '   '+source[next-1]?.trim()+(lines.length>1?'   ·   Click again for the next line.':'');
         inset=next>=1000?34:28;
-        K.button(key+'.line',r.x,y,inset-3,20,{cmd:'view.scroll',icon:null,label:String(next),font:'small',
+        K.button(key+'.line',r.x,y,inset-3,18,{cmd:'view.scroll',icon:null,label:String(next),font:'small',
           flat:true,face:at>=0?'mYh':'paper2',inkOff:at>=0?'ink':'select',keepEdit:true,tip,click:()=>field.goToLine(next)});
       }
       V.draftControl(key,{x:r.x+inset,y,w:w-inset,h:20},o.control,o.k,o.value,o.def??(o.k?50:0),
@@ -792,7 +816,7 @@ function designEffect(d,p,edited,x,y,w,h) {
   const r=K.panel(x,y,w,height,edited?'SPL   KNOBS   /   DRAFT':'SPL   KNOBS',{});
   let top=audioControls('design',d,{x:r.x,y:r.y,w:r.w,h:count*22},rows,effectField);
   for (const row of inputs) {
-    K.slider('dz.test.'+row.key,r.x,top,r.w,20,{...row,lw:68,vw:40});
+    K.slider('dz.test.'+row.key,r.x,top,r.w,18,{...row,lw:68,vw:40});
     top+=22;
   }
   V.effectScope(d,r.x,top+2,r.w,scope);
@@ -801,10 +825,10 @@ function designEffect(d,p,edited,x,y,w,h) {
   const buttons=K.cols(r.x,r.w,dual?['*','*','*','*']:['*','*','*'],3);
   const opts=[V.signalButton(d),...(dual?[V.sideButton(d)]:[]),V.effectButton(d,true),V.effectButton(d,false)];
   const ids=dual?['signal','side','dry','wet']:['signal','dry','wet'];
-  opts.forEach((o,i)=>K.button('dz.test.'+ids[i],buttons[i][0],top,buttons[i][1],22,
+  opts.forEach((o,i)=>K.button('dz.test.'+ids[i],buttons[i][0],top,buttons[i][1],18,
     {...o,icon:dual?null:o.icon,font:'small',primary:i===opts.length-1}));
   const help=d.error || (A.testSound.loop?'Playing '+(A.testSound.sweep?'a sine sweep':A.testSound.key!=null?M.noteName(A.testSound.key):d.hit?'repeated hits':'a buzz')+'. Turn a knob or play the keys below.':edited?'Apply saves the defaults. Revert restores the design.':'Play the keys below. Loop repeats the sound. Sweep tests low to high.');
-  G.wrap(help,r.w,'small').slice(0,3).forEach((line,i)=>G.text(r.x,top+32+i*10,line,d.error?'rec':'ink','small'));
+  G.wrap(help,r.w,'small').slice(0,3).forEach((line,i)=>K.elide('dz.t807', r.x, top+32+i*10, r.w, line, d.error?'rec':'ink', 'small'));
   const cy=y+height+6;
   if (!U.design.foldCode) readPanel('dz.code',edited?'DRAFT MICROCODE':'MICROCODE','mMEMORY',p,
     x,cy,w,h-height-6,'ink');
@@ -813,7 +837,7 @@ function designEffect(d,p,edited,x,y,w,h) {
 /** @param {number} x @param {number} cy @param {number} w @param {number} cost */
 function foldCode(x,cy,w,cost) {
   K.panels.push({stop:true,at:K.hits.length});
-  K.button('dz.fold',U.design.foldCode?x:x+w-54,cy+2,U.design.foldCode?w:50,16,
+  K.button('dz.fold',U.design.foldCode?x:x+w-54,cy+3,U.design.foldCode?w:50,14,
     {cmd:'design.code',label:U.design.foldCode?'MICROCODE  '+cost+' CYCLES':'HIDE',icon:null,font:'small'});
 }
 // A running chip can outlive an incomplete line. Keep its scope visible,
@@ -823,32 +847,32 @@ function heldEffect(d,x,y,w,h) {
   A.testSound.draft=d;
   const r=K.panel(x,y,w,h,'LAST VALID SOUND',{icon:'speaker'});
   const left=r.x+4, width=r.w-8;
-  G.text(left,r.y+12,G.fit(d.read.name,width,'ui'),'ink','ui');
+  K.elide('dz.t826', left, r.y+12, width, d.read.name, 'ink', 'ui');
   V.effectScope(d,left,r.y+26,width,128);
   const note='The loop is playing the last working version. Finish the effect to hear your changes.';
-  G.wrap(note,width,'ui').forEach((s,i)=>G.text(left,r.y+172+i*15,s,'ink','ui'));
+  G.wrap(note,width,'ui').forEach((s,i)=>K.elide('dz.t829', left, r.y+172+i*15, width, s, 'ink', 'ui'));
 }
 /** @param {Rect} r @param {EffectDraft|null} d @param {SplField} field */
 function effectPanel(r,d,field) {
   A.testSound.draft=d;
   const x=r.x+4,w=r.w-8, bottom=r.y+r.h;
   let y=r.y+4;
-  K.button('sp.effect',d?x+w-26:x,y,d?26:w,22,{cmd:'spl.effect',icon:d?'studyAgain':'pMix',
+  K.button('sp.effect',d?x+w-26:x,y,d?26:w,18,{cmd:'spl.effect',icon:d?'studyAgain':'pMix',
     label:d?'':'PREVIEW',primary:!d,tip:d?'Restore the script settings':'Preview the controls on a private DSP-88'});
   if (!d) return;
   const dual=d.side!==undefined;
-  K.button('sp.effect.signal',x,y,dual?70:84,22,V.signalButton(d));
-  if (dual) K.button('sp.effect.side',x+74,y,w-104,22,V.sideButton(d));
+  K.button('sp.effect.signal',x,y,dual?70:84,18,V.signalButton(d));
+  if (dual) K.button('sp.effect.side',x+74,y,w-104,18,V.sideButton(d));
   else K.label('sp.effect.bpm',x+88,y+11,w-118,d.bpm+' BPM','ink','small');
   y+=28;
   for (const row of V.testInputs(d)) {
-    K.slider('sp.effect.'+row.key,x,y,w,20,{...row,lw:68,vw:40});
+    K.slider('sp.effect.'+row.key,x,y,w,18,{...row,lw:68,vw:40});
     y+=22;
   }
   V.effectScope(d,x,y,w,92); y+=97;
   const half=Math.floor((w-4)/2);
-  K.button('sp.effect.dry',x,y,half,22,V.effectButton(d,true));
-  K.button('sp.effect.wet',x+half+4,y,half,22,V.effectButton(d,false));
+  K.button('sp.effect.dry',x,y,half,18,V.effectButton(d,true));
+  K.button('sp.effect.wet',x+half+4,y,half,18,V.effectButton(d,false));
   y+=34;
   const {used,capacity}=d.read.registers;
   const cycles=d.read.prog.cost+'/'+MC.CAPACITY+' CYCLES';
@@ -859,15 +883,15 @@ function effectPanel(r,d,field) {
   y=audioControls('effect',d,{x,y,w,h:bottom-y-26},rows,field);
   const text=d.error || U.spl.err || V.effectTip(d);
   for (const line of G.wrap(text,w,'ui')) {
-    if (y+36>bottom) break;
-    G.text(x,y+10,line,d.error || U.spl.err?'rec':'ink','ui'); y+=15;
+    if (y+38>bottom) break;
+    K.elide('dz.t863', x, y+10, w, line, d.error || U.spl.err?'rec':'ink', 'ui'); y+=15;
   }
   if (!field.current) {
     K.elide('sp.effect.edit',x,bottom-12,w,'Click outside to keep. Esc cancels.','g4','small');
     return;
   }
   const cmd='spl.applyEffect', reason=C.whyNot(cmd,{}), name=M.song.tracks[U.track]?.name || '';
-  K.button('sp.effect.apply',x,bottom-23,w,22,{cmd,primary:true,
+  K.button('sp.effect.apply',x,bottom-25,w,24,{cmd,primary:true,
     label:reason ? reason.toUpperCase() : G.fit('ADD TO '+name,w-32,'ui')});
 }
 // Share Table's analysis with the two Script displays. A control change
@@ -890,7 +914,7 @@ V.voiceScope=(d,x,y,w,h)=>{
     const height=Math.round((h-wh-(small?5:16))*v);
     const left=x+2+Math.round(k*bw);
     if (height) G.fill(left,y+h-(small?2:13)-height,Math.round((k+1)*bw)-Math.round(k*bw)-1,height,k%2?'opTABLE':'plus');
-    if (!small && (k<8 || k===11 || k===15)) G.text(left,y+h-6,String(k+1),'wellText','small');
+    if (!small && (k<8 || k===11 || k===15)) K.elide('dz.t893', left, y+h-6, 14, String(k+1), 'wellText', 'small');
   });
 };
 V.voiceSettings=d=>{
@@ -910,10 +934,10 @@ function voicePanel(r,d) {
   let y=r.y+4;
   if (d) {
     K.elide('sp.voice.title',x,y+11,w-106,d.program.name,'ink','ui');
-    K.button('sp.voice.hear',x+w-102,y,72,22,{cmd:'spl.voice',args:{hear:true},icon:'speaker',label:'HEAR',tip:'Hear this cycle at 125 Hz'});
+    K.button('sp.voice.hear',x+w-102,y,72,18,{cmd:'spl.voice',args:{hear:true},icon:'speaker',label:'HEAR',tip:'Hear this cycle at 125 Hz'});
     V.voiceScope(d,x,y+28,w,scopeH);
   }
-  K.button('sp.voice',d?x+w-26:x,y,d?26:w,22,{cmd:'spl.voice',label:d?'':'PREVIEW',
+  K.button('sp.voice',d?x+w-26:x,y,d?26:w,18,{cmd:'spl.voice',label:d?'':'PREVIEW',
     icon:d?'studyAgain':'pSound',primary:!d,tip:d?'Restore the settings in the script':'See the wave and its first sixteen harmonics'});
   y+=28;
   if (d) {
@@ -925,7 +949,7 @@ function voicePanel(r,d) {
     const c=C.ctx(), cmd='spl.applyVoice', reason=C.whyNot(cmd,{});
     if (c.tr && c.tr.mode!==4) {
       const ops=A.patch()?.ops || [];
-      const grid=K.grid(x+72,bottom-49,w-72,21,4,1,3);
+      const grid=K.grid(x+72,bottom-47,w-72,18,4,1,3);
       K.label('sp.voice.op',x,bottom-39,70,'OPERATOR','g4','small');
       for (let k=0;k<4;k++) {
         const box=grid(k,0);
@@ -934,14 +958,14 @@ function voicePanel(r,d) {
       }
     }
     const target=c.drum ? 'PAD '+(U.pad+1) : c.tr?.name || '';
-    K.button('sp.voice.apply',x,bottom-23,w,22,{cmd,primary:true,label:reason ? reason.toUpperCase() :
+    K.button('sp.voice.apply',x,bottom-25,w,24,{cmd,primary:true,label:reason ? reason.toUpperCase() :
       'USE ON '+G.fit(target,w-120,'ui')+' · '+'ABCD'[U.op]});
   }
   const meta=window.S88Spl.metadata(U.spl.src);
   const tip=U.spl.err || meta.about || U.spl.src.match(/^# (?!@)(.+)/m)?.[1] || 'Preview the wave. Run saves the voice in Design.';
   for (const line of G.wrap(tip,w,'ui')) {
     if (y+18>bottom-(d?52:0)) break;
-    G.text(x,y+10,line,U.spl.err?'rec':'ink','ui'); y+=15;
+    K.elide('dz.t944', x, y+10, w, line, U.spl.err?'rec':'ink', 'ui'); y+=15;
   }
 }
 V.pixelChannel=plan=>({cmd:'spl.picture',args:{ch:(plan.ch+1)%4},icon:'right',
@@ -989,18 +1013,18 @@ function pixelPanel(plan,r) {
   const edit=A.pixelEdit(), scene=A.backdropEdit(), clip=A.backdropClip();
   if (scene && frame) {
     const split=clip ? Math.floor(w/2)+2 : 0;
-    if (clip) K.button('sp.pixel.only',x,y,split-4,23,{cmd:'spl.savePicture',args:{only:true},icon:'vidIndependent',label:'THIS CLIP'});
-    K.button('sp.pixel.copy',x+split,y,w-split,23,{cmd:'spl.savePicture',args:{copy:true},icon:'dup',label:'SAVE COPY'});
+    if (clip) K.button('sp.pixel.only',x,y,split-4,18,{cmd:'spl.savePicture',args:{only:true},icon:'vidIndependent',label:'THIS CLIP'});
+    K.button('sp.pixel.copy',x+split,y,w-split,18,{cmd:'spl.savePicture',args:{copy:true},icon:'dup',label:'SAVE COPY'});
     y+=27;
   } else if (!edit && !plan.backdrop && !scene) {
     const save=frame && plan.program.kind==='GEN';
-    K.button('sp.pixel.channel',x,y,save?w-106:w,23,V.pixelChannel(plan));
-    if (save) K.button('sp.pixel.save',x+w-102,y,102,23,{cmd:'spl.savePicture',label:'SAVE SCENE'});
+    K.button('sp.pixel.channel',x,y,save?w-106:w,18,V.pixelChannel(plan));
+    if (save) K.button('sp.pixel.save',x+w-102,y,102,18,{cmd:'spl.savePicture',label:'SAVE SCENE'});
     y+=27;
   }
-  if (frame && d) K.button('sp.pixel.play',x,y,w-31,23,{cmd:'spl.picture',args:{playing:!d.playing},
+  if (frame && d) K.button('sp.pixel.play',x,y,w-31,18,{cmd:'spl.picture',args:{playing:!d.playing},
     label:d.playing?'PAUSE':'PLAY',icon:d.playing?'stop':'play',tip:d.playing?'Pause the picture':'Play the picture'});
-  K.button('sp.picture',frame?x+w-27:x,y,frame?27:w,23,{cmd:'spl.picture',label:frame?'':d?.busy?'DRAWING':'PREVIEW',
+  K.button('sp.picture',frame?x+w-27:x,y,frame?27:w,18,{cmd:'spl.picture',label:frame?'':d?.busy?'DRAWING':'PREVIEW',
     icon:frame?'studyAgain':'pVid',primary:!frame,disabled:!!d?.busy,tip:frame?'Restore the settings in the script':'Draw the first frame on a separate VSE-88'});
   y+=34;
   if (frame && d && !d.error) {
@@ -1008,8 +1032,8 @@ function pixelPanel(plan,r) {
     V.pixelView(d,frame,x,y,w,h); y+=h+15;
     if (frame.compare) {
       const half=Math.floor((w-4)/2);
-      K.button('sp.pixel.before',x,y-4,half,22,{cmd:'spl.picture',args:{bypass:true},label:'SOURCE',icon:null,on:!!d.bypass,tip:'See the channel without a pixel effect'});
-      K.button('sp.pixel.after',x+half+4,y-4,half,22,{cmd:'spl.picture',args:{bypass:false},label:'EFFECT',icon:null,on:!d.bypass,tip:'See the effect from this script'});
+      K.button('sp.pixel.before',x,y-4,half,18,{cmd:'spl.picture',args:{bypass:true},label:'SOURCE',icon:null,on:!!d.bypass,tip:'See the channel without a pixel effect'});
+      K.button('sp.pixel.after',x+half+4,y-4,half,18,{cmd:'spl.picture',args:{bypass:false},label:'EFFECT',icon:null,on:!d.bypass,tip:'See the effect from this script'});
       y+=30;
     }
     const ink=frame.cost>frame.budget?'rec':'select';
@@ -1023,19 +1047,19 @@ function pixelPanel(plan,r) {
     // Scroll the controls independently so the live picture stays in sight.
     const rows=V.pixelSettings(d).flatMap(o=>o.heading ? [o.heading,o] : [o]);
     y=scrollControls('sp.pixel',d,{x,y,w,h:r.y+r.h-y-22},rows,(o,y,width)=>{
-      if (typeof o==='string') G.text(x,y+10,o,'g4','small');
-      else if (o.opts) K.pick('sp.pixel.'+o.j,x,y,width,20,{cmd:'spl.picture',args:{j:o.j},
+      if (typeof o==='string') K.elide('dz.t1026', x, y+10, width, o, 'g4', 'small');
+      else if (o.opts) K.pick('sp.pixel.'+o.j,x,y,width,18,{cmd:'spl.picture',args:{j:o.j},
         opts:o.opts,get:o.get,set:o.set,label:o.label,lw:64,tip:o.tip,
         short:i=>G.fit(o.opts?.[i] || '',width-86,'small')});
       else if (o.control) V.draftControl('sp.pixel.'+o.j,{x,y,w:width,h:20},o.control,o.j,o.get(),plan.knobs[o.j]);
-      else K.slider('sp.pixel.'+o.j,x,y,width,20,{...o,cmd:'spl.picture',args:{j:o.j},label:G.fit(o.label,85,'ui'),lw:o.fmt?74:88,vw:o.fmt?72:30,step:1});
+      else K.slider('sp.pixel.'+o.j,x,y,width,18,{...o,cmd:'spl.picture',args:{j:o.j},label:G.fit(o.label,85,'ui'),lw:o.fmt?74:88,vw:o.fmt?72:30,step:1});
     });
   }
   const links=scene?.links.length || 0;
   const text=d?.error || U.spl.err || (links>1?'Choose All to update every linked clip. Save Copy leaves the sequence alone.':'') || (edit?.copy?'Another channel uses this design. Copy keeps its version unchanged.':'') || window.S88Spl.metadata(U.spl.src).about || plan.program.about || '';
   for (const line of G.wrap(text,w,'ui')) {
     if (y+24>=r.y+r.h) break;
-    G.text(x,y+8,line,d?.error||U.spl.err?'rec':'ink','ui'); y+=15;
+    K.elide('dz.t1038', x, y+8, w, line, d?.error||U.spl.err?'rec':'ink', 'ui'); y+=15;
   }
   const action=edit ? edit.copy?'COPY':'UPDATE' : 'RUN';
   const target=!edit && plan.program.kind==='GEN' ? ' REPLACES '+A.vid.pictureLabel(M.song,A.vid.chan(M.song,plan.ch)) : '  >  LAYER '+((edit?.ch??plan.ch)+1);
@@ -1056,7 +1080,7 @@ function scriptSide(x, y, w, h, field) {
     if (score) return transitionSide(score,panel,window.S88Spl.metadata(src));
     const text = 'Choose Draft to calculate the steps and hear them once. Run keeps the change in the song.';
     const lines = G.wrap(text,panel.w-8,'ui');
-    lines.forEach((line,i) => G.text(panel.x+4,panel.y+10+i*14,line,'ink','ui'));
+    lines.forEach((line,i) => K.elide('dz.t1059', panel.x+4, panel.y+10+i*14, panel.w-8, line, 'ink', 'ui'));
     listenButtons(panel.x+4,panel.y+12+lines.length*14,panel.w-8);
     return;
   }
@@ -1082,7 +1106,7 @@ function scriptSide(x, y, w, h, field) {
       const frame=V.pictureFrame(d,left,top,width,height), budget=MA.budget(d.song);
       const len=MA.core.len(MA.scene(d.song,d.k));
       top+=height+6;
-      K.slider('sp.picture.time',left,top,width,20,{cmd:'spl.picture',label:'STEP',tip:'Pause at this sixteenth of the scene',lw:40,vw:28,
+      K.slider('sp.picture.time',left,top,width,18,{cmd:'spl.picture',label:'STEP',tip:'Pause at this sixteenth of the scene',lw:40,vw:28,
         min:0,max:len,step:1,get:()=>Math.floor(d.at),set:at=>C.exec('spl.picture',{at})});
       top+=26;
       top=V.pictureControls(d,left,top,width);
@@ -1095,7 +1119,7 @@ function scriptSide(x, y, w, h, field) {
     }
     const note=d?.error || U.spl.err || (d?.revision?.changed ? 'This scene has other edits. Copy previews the script in an empty scene. Run keeps both.' : '') || info.about || 'Watch the scene at song tempo. Drag Step to inspect a pose.';
     const lines=G.wrap(note,width,'ui');
-    lines.slice(0,Math.floor((r.y+r.h-top)/14)).forEach((line,i)=>G.text(left,top+i*14+7,line,d?.error?'rec':'ink','ui'));
+    lines.slice(0,Math.floor((r.y+r.h-top)/14)).forEach((line,i)=>K.elide('dz.t1098', left, top+i*14+7, width, line, d?.error?'rec':'ink', 'ui'));
     return;
   }
   const name = U.spl.name || '';
@@ -1104,10 +1128,10 @@ function scriptSide(x, y, w, h, field) {
   if (cue && !U.spl.ran && !U.spl.err && !U.spl.out.length) {
     const box = K.panel(x, y, w, h, 'LISTEN', { icon: 'studyNotes' });
     const lines = G.wrap(cue, box.w - 8, 'ui');
-    lines.slice(0, Math.floor(box.h / 14)).forEach((line, i) => G.text(box.x + 4, box.y + 8 + i * 14, line, 'ink', 'ui'));
+    lines.slice(0, Math.floor(box.h / 14)).forEach((line, i) => K.elide('dz.t1107', box.x + 4, box.y + 8 + i * 14, box.w-8, line, 'ink', 'ui'));
     const by = box.y + lines.length * 14 + 12;
     if (lesson && by + 22 <= box.y + box.h) {
-      K.button('sp.study', box.x + 4, by, box.w - 8, 22, { label: 'STEP BY STEP', icon: 'studyNotes',
+      K.button('sp.study', box.x + 4, by, box.w - 8, 18, { label: 'STEP BY STEP', icon: 'studyNotes',
         cmd: 'console.line', args: { value: 'lesson ' + lesson[0] }, click: () => V.startStudy(lesson[0]),
         tip: 'Play the original study in Notes. Your script stays here.' });
     }
@@ -1118,21 +1142,21 @@ function scriptSide(x, y, w, h, field) {
     const title=U.spl.line?'STOPPED AT LINE '+U.spl.line:'STOPPED';
     K.label('sp.stop',r.x+3,r.y+8,r.w-6,title,'recDk','ui');
     const lines=G.wrap(U.spl.err,r.w-6,'ui').slice(0,Math.max(0,Math.floor((r.h-56)/14)));
-    lines.forEach((line,i)=>G.text(r.x+3,r.y+27+i*14,line,'ink','ui'));
+    lines.forEach((line,i)=>K.elide('dz.t1121', r.x+3, r.y+27+i*14, r.w-6, line, 'ink', 'ui'));
     const top=r.y+40+lines.length*14;
     r.h-=top-r.y; r.y=top;
   }
   const lines = U.spl.out;
   const rows = Math.max(0,Math.floor((r.h - 16) / 11)), shown = rows?lines.slice(-rows):[];
-  shown.forEach((s, i) => G.text(r.x, r.y + 6 + i * 11, G.fit(s, r.w, 'small'), 'ink', 'small'));
-  if (U.spl.ran) G.text(r.x, r.y + r.h - 6, G.fit(U.spl.ran + (U.spl.ran===1?' COMMAND':' COMMANDS'), r.w, 'small'), 'g5', 'small');
+  shown.forEach((s, i) => K.elide('dz.t1127', r.x, r.y + 6 + i * 11, r.w, s, 'ink', 'small'));
+  if (U.spl.ran) K.elide('dz.t1128', r.x, r.y + r.h - 6, r.w, U.spl.ran + (U.spl.ran===1?' COMMAND':' COMMANDS'), 'g5', 'small');
 }
 /** @param {CycleReview} review @param {number} x @param {number} y @param {number} w @param {number} h */
 function compareCycles(review,x,y,w,h) {
   const r = K.panel(x,y,w,h,'SUB ' + (review.k + 1) + ' COMPARE', { icon: 'sub' });
   const { saved, proposed, use, different, token } = review;
   const chosen = use.some(Boolean), changed = different.some(Boolean);
-  G.text(r.x,r.y + 6,changed ? 'Click to switch' : 'All match', 'ink','small');
+  K.elide('dz.t1135', r.x, r.y + 6, r.w, changed ? 'Click to switch' : 'All match', 'ink', 'small');
   const listH = Math.floor((r.h - 117) / 19) * 19 + 1;
   K.list('sp.variants',r.x,r.y + 19,r.w,listH,{ n: use.length, rowH: 19, sel: -1, cmd: 'spl.compare',
     tip: i => different[i] ? 'Choose the saved or scripted version of ' + String.fromCharCode(65 + i) : 'The notes and repeat count match',
@@ -1141,8 +1165,8 @@ function compareCycles(review,x,y,w,h) {
       const v = (use[i] ? proposed : saved).vars[i], ink = 'ink';
       if (use[i]) G.fill(rx,ry,rw,rh,'amber');
       if (hv) G.frame(rx,ry,rw,rh,'ink');
-      G.text(rx + 5,ry + 9,String.fromCharCode(65+i),ink,'ui');
-      G.text(rx + 17,ry + 9,!different[i] ? 'SAME' : !v ? (use[i] ? 'REMOVE' : 'OMIT') : use[i] ? 'SPL' : 'SAVED',ink,'small');
+      K.elide('dz.t1144', rx + 5, ry + 9, 12, String.fromCharCode(65+i), ink, 'ui');
+      K.elide('dz.t1145', rx + 17, ry + 9, rw-20, !different[i] ? 'SAME' : !v ? (use[i] ? 'REMOVE' : 'OMIT') : use[i] ? 'SPL' : 'SAVED', ink, 'small');
       if (v) G.rtext(rx + rw - 4,ry + 9,(i ? v.notes.length + 'n ' : '') + 'x' + v.rep,ink,'small');
     } });
   const by = r.y + 25 + listH, half = Math.floor((r.w - 4) / 2);
@@ -1150,7 +1174,7 @@ function compareCycles(review,x,y,w,h) {
   K.button('sp.saved',r.x,by + 23,half,18,{cmd:'spl.compare',args:{action:'saved'},label:'SAVED',icon:null,tip:'Hear the saved cycle'});
   K.button('sp.mix',r.x + half + 4,by + 23,half,18,{cmd:'spl.compare',args:{action:'mix'},label:'CHOICE',icon:null,tip:'Hear your choices together'});
   K.button('sp.stop',r.x,by + 46,r.w,18,{cmd:'spl.compare',args:{action:'stop'},label:'STOP',icon:'stop'});
-  K.button('sp.update',r.x,by + 69,r.w,19,{cmd:'spl.update',args:{token},label:'UPDATE SUB',primary:true});
+  K.button('sp.update',r.x,by + 69,r.w,18,{cmd:'spl.update',args:{token},label:'UPDATE SUB',primary:true});
 }
 // Keep neighbouring choices visible while inspecting a command. The
 // lists own their scrolling, and only Insert or a double click writes SPL.
@@ -1226,7 +1250,7 @@ function commandBrowser(groups,start,x,y,h) {
     fields.forEach((list,col)=>{
       const [left,width]=cols[col], top=r.y+19;
       G.fill(left,r.y,width,17,col===active?'select':'g5');
-      G.text(left+5,r.y+8,headers[col],'white','small');
+      K.elide('dz.t1229', left+5, r.y+8, width-44, headers[col], 'white', 'small');
       K.label('sp.browse.total'+col,left+width-34,r.y+8,28,String(list.length),'white','small','right');
       K.list('sp.browse.'+col,left,top,width,height,{n:list.length,rowH:18,scroll:scroll[col],
         sel:col<3?pos[col]:-1,cmd:'spl.openMenu',
@@ -1246,14 +1270,14 @@ function commandBrowser(groups,start,x,y,h) {
           const hint=col===1?String(topic().sections.get(label)?.length):col===3?args[i][1]:'';
           const right=hint?G.tw(hint,'small')+12:4;
           K.elide('sp.browse.name'+col+'.'+i,rx+pad,mid,rw-pad-right,col<2?label.toUpperCase():label,ink,'ui');
-          if (hint) G.text(rx+rw-right+6,mid,hint,sel?'white':'g5','small');
+          if (hint) K.elide('dz.t1249', rx+rw-right+6, mid, right-6, hint, sel?'white':'g5', 'small');
         }});
-      if (col===3 && !list.length) G.text(left+6,top+10,'No arguments','g5','ui');
+      if (col===3 && !list.length) K.elide('dz.t1251', left+6, top+10, width-12, 'No arguments', 'g5', 'ui');
     });
     const by=r.y+height+27, tip=C.get(id)?.tip;
     K.elide('sp.browse.template',r.x+2,by+7,r.w-118,template,'ink','ui');
     K.elide('sp.browse.tip',r.x+2,by+23,r.w-118,typeof tip==='string'?tip:'Click an empty box to include an optional argument.','g4','small');
-    K.button('sp.browse.insert',r.x+r.w-104,by,104,26,{cmd:'spl.insert',args:{id,include:[...include]},label:'INSERT',primary:true,click:insert});
+    K.button('sp.browse.insert',r.x+r.w-104,by+1,104,24,{cmd:'spl.insert',args:{id,include:[...include]},label:'INSERT',primary:true,click:insert});
   };
   K.openMenu('sp.browser',x,y,w,[],-1,()=>{},null,'spl.openMenu');
   if (K.menu) { layout(); K.menu.browser={draw,key}; }
@@ -1304,15 +1328,8 @@ function scriptList(x, y, w, h) {
       const t=groups[i], mid=ry+rh/2;
       G.icon(t.icon,rx+4,mid-6,'ink');
       K.elide('sp.topic.'+i,rx+21,mid,rw-34,t.label.toUpperCase(),'ink','ui');
-      G.text(rx+rw-11,mid,'>',hv?'select':'g5','small');
+      K.elide('dz.t1307', rx+rw-11, mid, 10, '>', hv?'select':'g5', 'small');
     }});
-}
-
-/** a tool still to come: what it will make
- * @param {{ name: string, about: string }} t @param {number} x @param {number} y @param {number} w @param {number} h */
-function soon(t, x, y, w, h) {
-  const r = K.panel(x, y, w, 120, t.name, { icon: 'pencil' });
-  G.text(r.x + 4, r.y + 12, 'SOON', 'g5', 'ui');
 }
 
 // your blocks first in ADD A NODE (a sound design's), then SAVE AS A BLOCK (roadmap 4)
@@ -1337,44 +1354,46 @@ function blockItems() {
 // tool, as tiles; each the command its menu runs (design.new, design.open), so the page needs nothing of its own.
 /** @param {{x: number, y: number, w: number, h: number}} r */
 function start(r) {
-  G.fill(r.x, r.y, r.w, r.h, 'g2');
+  const { x, y, w, h } = r;
+  G.fill(x, y, w, h, 'g2');
   const sound = !pic() && !mang();
-  G.text(r.x + 12, r.y + 12, sound ? 'START FROM ONE OF THE MACHINE\'S OWN. TURN ITS KNOBS AND LISTEN.' : 'START FROM ONE OF THE MACHINE\'S OWN, THEN CHANGE IT.', 'g6', 'small');
-  G.text(r.x + 12, r.y + 24, 'USE PUTS IT ON THE TRACK. SPL SHOWS IT AS A SCRIPT.', 'g5', 'small');
-  const opts = A.designOpenOpts(), cols = Math.max(1, Math.floor((r.w - 16) / 150)), tw = Math.floor((r.w - 16 - (cols - 1) * 6) / cols), th = 34;
-  const rows = Math.max(1, Math.floor((r.h - 44) / (th + 6))), n = Math.min(opts.length + 1, cols * rows);
+  K.elide('dz.start.a', x + 12, y + 12, w - 24, sound ? 'START FROM ONE OF THE MACHINE\'S OWN. TURN ITS KNOBS AND LISTEN.' : 'START FROM ONE OF THE MACHINE\'S OWN, THEN CHANGE IT.', 'g6', 'small');
+  K.elide('dz.start.b', x + 12, y + 24, w - 24, 'USE PUTS IT ON THE TRACK. SPL SHOWS IT AS A SCRIPT.', 'g5', 'small');
+  const opts = A.designOpenOpts(), cols = Math.max(1, Math.floor((w - 16) / 150)), tw = Math.floor((w - 16 - (cols - 1) * 6) / cols), th = 24;
+  const rows = Math.max(1, Math.floor((h - 44) / (th + 6))), n = Math.min(opts.length + 1, cols * rows);
   for (let i = 0; i < n; i++) {
-    const x = r.x + 8 + (i % cols) * (tw + 6), y = r.y + 40 + Math.floor(i / cols) * (th + 6), o = i ? opts[i - 1] : null;
-    K.button('dz.start' + i, x, y, tw, th, o ? { cmd: 'design.open', args: { value: i - 1 }, label: o.label, icon: null, tip: o.tip || o.hint || 'Open ' + o.label }
+    const bx = x + 8 + (i % cols) * (tw + 6), by = y + 40 + Math.floor(i / cols) * (th + 6), o = i ? opts[i - 1] : null;
+    K.button('dz.start' + i, bx, by, tw, th, o ? { cmd: 'design.open', args: { value: i - 1 }, label: o.label, icon: null, tip: ((/** @type {string} */ t) => t.length > 80 && t.indexOf('. ') > 0 ? t.slice(0, t.indexOf('. ') + 1) : t)(String(o.tip || o.hint || 'Open ' + o.label)) }
       : { cmd: 'design.new', args: {}, label: 'EMPTY', icon: 'plus', tip: 'Start with nothing and add modules' });
   }
 }
 // ======================================================================= the patch
 /** @param {MicroProg | null} p @param {number} x @param {number} y @param {number} w @param {number} h */
 function patch(p, x, y, w, h) {
-  const r = K.panel(x, y, w, h, p ? p.name + (p.error ? '  ·  ERROR' : mang() ? '' : '  ·  ' + A.designCost(p) + ' CYCLES') : 'NO DESIGN', { icon: 'link', col: p && p.error ? 'rec' : 'g3' });
   const g = p && p.graph;
+  const r = K.panel(x, y, w, h, p ? p.name + (p.error ? '  ·  ERROR' : mang() ? '' : '  ·  ' + A.designCost(p) + ' CYCLES') : 'NO DESIGN', { icon: 'link', col: p && p.error ? 'rec' : 'g3', right: g ? 64 : 0 });
   if (!p) { start(r); return; }
-  if (!g) { if (p && p.spl) asSpl(p, r.x, r.y, r.w, r.h); else if (p && p.ported) { G.text(r.x + 10, r.y + 20, 'HAND-WRITTEN MICROCODE', 'g5', 'ui'); listing(r, r.y + 40); } return; } // (written in SPL, spec 74: its block, to edit)
-  // the add-a-node menu, by group
-  const types = A.designNodeTypes();
-  K.menuButton('dz.add', r.x, r.y, 110, 18, { cmd: 'design.addMenu', label: KIT() === MC && U.design.view === 1 ? 'ADD MODULE' : 'ADD', icon: 'plus', menuW: 200, items: () => KIT() === MC && U.design.view === 1 ? moduleItems() : blockItems().concat(types.map(t => ({ cmd: 'design.add', args: { type: t, x: pan.x + 120 + Math.floor(Math.random() * 12) * 8, y: pan.y + 40 + Math.floor(Math.random() * 16) * 8 }, label: t, hint: KIT().NODES[t].group, tip: KIT().NODES[t].about }))) });
-  K.button('dz.rm', r.x + 114, r.y, 22, 18, { cmd: 'design.removeNode', args: { id: U.design.sel }, label: '' });
-  // the same patch two ways (roadmap 6, THE RACKS): the board, every node and cable; the rack, its modules' faceplates
-  const sound = KIT() === MC, asRack = sound && U.design.view === 1, asText = U.design.view === 2, vw = sound ? 150 : 96;
-  if (sound) K.button('dz.view1', r.x + r.w - 146, r.y, 50, 18, { cmd: 'design.view', args: { value: 1 }, label: 'RACK', icon: null, on: asRack, col: 'select' });
-  K.button('dz.view0', r.x + r.w - 92, r.y, 50, 18, { cmd: 'design.view', args: { value: 0 }, label: 'BOARD', icon: null, on: !asRack && !asText, col: 'select' });
-  K.button('dz.view2', r.x + r.w - 38, r.y, 38, 18, { cmd: 'design.view', args: { value: 2 }, label: 'SPL', icon: null, on: asText, col: 'select' });
+  if (!g) { if (p && p.spl) asSpl(p, r.x, r.y, r.w, r.h); else if (p && p.ported) { K.elide('dz.ported', r.x + 6, r.y + 20, r.w - 12, 'HAND-WRITTEN MICROCODE', 'g5', 'ui'); listing(r, r.y + 40); } return; } // (written in SPL, spec 74: its block, to edit)
+  K.more(MORE, x + w - 60, y + 2, 54, { tip: 'The names of its knobs, and the microcode it compiles to' });
+  // the add-a-node menu, by group; the same patch two ways (roadmap 6, THE RACKS): the board, every node and cable;
+  // the rack, its modules' faceplates
+  const types = A.designNodeTypes(), sound = KIT() === MC, asRack = sound && U.design.view === 1, asText = U.design.view === 2, vw = sound ? 150 : 96;
+  const row = K.flow(r.x, r.y), right = r.x + r.w;
+  K.menuButton('dz.add', row.take(110), r.y, 110, 18, { cmd: 'design.addMenu', label: asRack ? 'ADD MODULE' : 'ADD', icon: 'plus', menuW: 200, items: () => KIT() === MC && U.design.view === 1 ? moduleItems() : blockItems().concat(types.map(t => ({ cmd: 'design.add', args: { type: t, x: pan.x + 120 + Math.floor(Math.random() * 12) * 8, y: pan.y + 40 + Math.floor(Math.random() * 16) * 8 }, label: t, hint: KIT().NODES[t].group, tip: KIT().NODES[t].about }))) });
+  if (U.design.sel) K.button('dz.rm', row.take(22), r.y, 22, 18, { cmd: 'design.removeNode', args: { id: U.design.sel }, label: '' });
+  if (sound) K.button('dz.view1', right - 146, r.y, 50, 18, { cmd: 'design.view', args: { value: 1 }, label: 'RACK', icon: null, on: asRack });
+  K.button('dz.view0', right - 92, r.y, 50, 18, { cmd: 'design.view', args: { value: 0 }, label: 'BOARD', icon: null, on: !asRack && !asText });
+  K.button('dz.view2', right - 38, r.y, 38, 18, { cmd: 'design.view', args: { value: 2 }, label: 'SPL', icon: null, on: asText });
   // HEAR: the design as it stands, with no track; HEAR AS I TURN plays it again after each knob or cable (A.designHeard)
   const hint = asRack ? G.tw('DRAG TO PATCH', 'small') + 6 : 0, space = r.w - 146 - vw; // (the hint first: HEAR narrows, then goes, before it)
   const hearable = sound && !asText && C.can('design.hear', {}) && space - hint >= 78, wide = space - hint >= 172, hw = !hearable ? 0 : wide ? 172 : 78, bw = wide ? 56 : 36;
   if (hearable) {
-    K.button('dz.hear', r.x + r.w - vw - hw, r.y, bw, 18, { cmd: 'design.hear', label: 'HEAR', icon: wide ? 'speaker' : null, primary: true, font: 'small' });
-    K.button('dz.hearOn', r.x + r.w - vw - hw + bw + 4, r.y, hw - bw - 8, 18, { cmd: 'design.hearOn', label: wide ? 'AS I TURN' : 'TURN', icon: null, on: !!U.design.hear, col: 'select', font: 'small' });
+    K.button('dz.hear', right - vw - hw, r.y, bw, 18, { cmd: 'design.hear', label: 'HEAR', icon: wide ? 'speaker' : null, primary: true, font: 'small' });
+    K.button('dz.hearOn', right - vw - hw + bw + 4, r.y, hw - bw - 8, 18, { cmd: 'design.hearOn', label: wide ? 'AS I TURN' : 'TURN', icon: null, on: !!U.design.hear, font: 'small' });
   }
-  const room = r.w - 146 - vw - hw; // (the hint between ADD and the switches, where it fits)
-  if (U.design.wire && !asText && room >= 40) K.label('dz.wiring', r.x + 142, r.y + 9, room, G.fit('PICK AN INPUT', room, 'small'), 'amber', 'small');
-  else if (asRack && room >= G.tw('DRAG TO PATCH', 'small')) K.label('dz.howto', r.x + 142, r.y + 9, r.w - 146 - vw - hw, G.fit('DRAG TO PATCH', r.w - 146 - vw - hw, 'small'), 'g5', 'small');
+  const room = right - vw - hw - row.x - 2; // (the hint between ADD and the switches, where it fits)
+  if (U.design.wire && !asText && room >= 40) K.elide('dz.wiring', row.x + 2, r.y + 9, room, 'PICK AN INPUT', 'amber', 'small');
+  else if (asRack && room >= G.tw('DRAG TO PATCH', 'small')) K.label('dz.howto', row.x + 2, r.y + 9, room, 'DRAG TO PATCH', 'g5', 'small');
   if (asText) { asSpl(p, r.x, r.y + 22, r.w, r.h - 22); return; }
   if (asRack) { rack(g, r.x, r.y + 22, r.w, r.h - 22); return; }
   // the board, and when the patch is bigger than it, a bar under it and beside it to pan
@@ -1500,7 +1519,7 @@ function asSpl(p, x, y, w, h) {
   if (edited && x+w-left>=296) K.label('dz.edited', left + 150, y + 9, x+w-left-246, 'EDITED', 'amber', 'small');
   const eh = h - 22 - 16;
   field.draw(x, y + 22, w, eh);
-  if (field.message) G.text(x, y + 22 + eh + 8, G.fit('× ' + field.message, w, 'small'), 'rec', 'small');
+  if (field.message) K.elide('dz.t1503', x, y + 22 + eh + 8, w, '× ' + field.message, 'rec', 'small');
   else if (field.hint) K.elide('dz.hint',x,y+22+eh+8,w,field.hint,'ink','small');
   else if (face?.warning) K.elide('dz.warning',x,y+22+eh+8,w,face.warning,'amberDk','small');
 }
@@ -1577,14 +1596,14 @@ function rack(g, x, y, w, h, o = {}) {
     G.fill(mx - 3, my + 4, mw + 6, 3, 'g4'); G.fill(mx - 3, my + RH - 7, mw + 6, 3, 'g4');
     if (F.plate === 'face') G.bevel(mx, my, mw, RH, true, 'face'); else G.fill(mx, my, mw, RH, F.plate);
     G.frame(mx - 1, my - 1, mw + 2, RH + 2, sel ? 'amber' : 'ink');
-    G.fill(mx, my, mw, RK.top, sel ? 'amber' : F.head); G.ctext(mx, my + RK.top / 2, mw, G.fit(m.name, mw - 4, RK.font), sel ? 'black' : F.headInk, RK.font);
+    G.fill(mx, my, mw, RK.top, sel ? 'amber' : F.head); K.elide('dz.rk.name', mx + 2, my + RK.top / 2, mw - 4, m.name, sel ? 'black' : F.headInk, RK.font, 'center');
     for (const [sx, sy] of [[mx + 2, my + RH - 5], [mx + mw - 5, my + RH - 5]]) { G.fill(sx, sy, 3, 3, 'g3'); G.fill(sx + 1, sy + 1, 1, 1, 'g13'); }
     if (shown(mx, my, mw, RK.top)) K.region(mx, my, mw, RK.top, { id: 'rk.m.' + m.name, cursor: 'hand', cmd: 'design.select', tip: m.name, click: () => C.exec('design.select', { id: m.nodes[0] }) });
     // its knobs: a setting each, turned by a drag up or down, or the wheel
     m.knobs.slice(0, cols * 2).forEach((k, i) => {
       const kx = mx + RK.pad + (i % cols) * RK.cell, ky = my + RK.top + 2 + Math.floor(i / cols) * RK.knob, ccx = kx + RK.cell / 2, ccy = ky + RK.knobR + 2, t = turnOf(k), a = (-135 + 270 * t) * Math.PI / 180;
       const kr = RK.knobR; if (focus.has(m.name + ' ' + k.name) && blink) G.disc(ccx, ccy, kr + 5, 'amber'); G.disc(ccx, ccy, kr + 1, 'black'); G.disc(ccx, ccy, kr, F.knob); G.disc(ccx, ccy, kr * 0.6, F.cap); G.line(ccx + Math.sin(a) * 2, ccy - Math.cos(a) * 2, ccx + Math.sin(a) * kr, ccy - Math.cos(a) * kr, F.pointer, 2);
-      G.ctext(kx, ky + RK.knob - 6, RK.cell, G.fit(k.name, RK.cell - 2, 'small'), F.ink, 'small');
+      K.elide('dz.rk.knob', kx + 1, ky + RK.knob - 6, RK.cell - 2, k.name, F.ink, 'small', 'center');
       const set = (/** @type {number} */ v) => { C.exec('design.param', { id: k.node, name: k.param, value: clamp(v, k.min, k.max) }); };
       if (shown(kx + 4, ky, RK.cell - 8, 2 * RK.knobR + 2)) K.region(kx + 4, ky, RK.cell - 8, 2 * RK.knobR + 2, { id: 'rk.k.' + k.node + '.' + k.param, kind: 'slider', cursor: 'ns', cmd: 'design.param', args: { id: k.node, name: k.param },
         tip: m.name + ' ' + k.name + ' ' + showNum(k.value),
@@ -1598,7 +1617,7 @@ function rack(g, x, y, w, h, o = {}) {
       const jx = mx + RK.pad + (i % cols) * RK.cell, jy = my + RK.top + 2 * RK.knob + 4 + Math.floor(i / cols) * RK.jack, hx = jx + RK.cell / 2, hy = jy + RK.jack - RK.jackR - 3, out = j.dir === 'out';
       const key = j.node + (out ? '>' : '<') + j.port, col = colOf.get(key), lit = out && !!U.design.wire && U.design.wire.from === j.node && U.design.wire.out === j.port;
       if (out) G.fill(jx + 1, jy, RK.cell - 2, RK.jack - 1, F.outPlate);
-      G.ctext(jx, jy + 5, RK.cell, G.fit(j.name, RK.cell - 4, 'small'), out ? F.outInk : F.ink, 'small');
+      K.elide('dz.rk.jack', jx + 2, jy + 5, RK.cell - 4, j.name, out ? F.outInk : F.ink, 'small', 'center');
       const jr = RK.jackR; if (focus.has(m.name + ' ' + j.name) && blink) G.disc(hx, hy, jr + 4, 'amber'); G.disc(hx, hy, jr, lit ? 'white' : F.jack); G.disc(hx, hy, jr * 0.75, 'g5'); G.disc(hx, hy, jr * 0.58, 'black'); if (col) G.disc(hx, hy, jr * 0.42, col);
       hole.set(key, { x: hx, y: hy });
       if (!shown(jx + 2, jy, RK.cell - 4, RK.jack - 1)) return;
@@ -1635,7 +1654,7 @@ V.rackView = rack; // (a studio's surface draws the same rack, bigger: os/hires/
  * @param {{ x: number, y: number, w: number, h: number }} r @param {number} y0 */
 function listing(r, y0) {
   const p = A.designProg(M.song);
-  if (p) instructionTable('dz.boardCode', p, r.x + 10, y0, r.w - 20, r.y + r.h - y0 - 6);
+  if (p) instructionTable('dz.boardCode', p, r.x + 6, y0, r.w - 12, r.y + r.h - y0 - 6);
 }
 /** a cable that sags a little between two sockets
  * @param {number} x0 @param {number} y0 @param {number} x1 @param {number} y1 @param {Colour} c */
@@ -1654,7 +1673,7 @@ function node(n, ox, oy, px, py, pw, ph) {
   G.fill(x + 2, y + 2, NW, h, 'black');
   G.bevel(x, y, NW, h, true, on ? 'g13' : 'face'); G.frame(x - 1, y - 1, NW + 2, h + 2, on ? 'amber' : 'ink');
   G.fill(x, y, NW, TH, io ? 'g3' : T.group === 'CONTROL' ? CTRL : 'g5');
-  G.text(x + 4, y + TH / 2, G.fit(title(n), NW - 8, 'small'), 'white', 'small');
+  K.elide('dz.t1657', x + 4, y + TH / 2, NW - 8, title(n), 'white', 'small');
   // its title: select, and drag to move
   if (shown(x, y, NW, TH)) K.region(x, y, NW, TH, { id: 'dz.n.' + n.id, float: true, cursor: 'hand', cursorDrag: 'grabbing', cmd: 'design.move', tip: n.type,
     down: (mx, my) => { C.exec('design.select', { id: n.id }); if (K.drag) /** @type {any} */ (K.drag).at = [mx - x, my - y]; },
@@ -1663,7 +1682,7 @@ function node(n, ox, oy, px, py, pw, ph) {
   T.ins.forEach((q, i) => {
     const s = sock(n, i, false, ox, oy), wired = /** @type {MicroGraph} */ ((A.designProg(M.song) || {}).graph).wires.some(w => w.to === n.id && (w.in === i || w.in === q[0]));
     G.fill(s.x - 3, s.y - 3, 6, 6, 'black'); G.fill(s.x - 2, s.y - 2, 4, 4, kindCol(q[1]));
-    G.text(s.x + 6, s.y, q[0].toUpperCase(), 'ink', 'small');
+    K.elide('dz.t1666', s.x + 6, s.y, NW/2-8, q[0].toUpperCase(), 'ink', 'small');
     if (shown(s.x - 4, s.y - 5, 44, 10)) K.region(s.x - 4, s.y - 5, 44, 10, { id: 'dz.i.' + n.id + '.' + i, float: true, cursor: 'finger', cmds: ['design.wire', 'design.unwire'], tip: q[0].toUpperCase() + (wired ? ' in: unplug' : U.design.wire ? ' in: plug' : ' in'),
       click: () => { const w = U.design.wire; if (w) C.exec('design.wire', { from: w.from, out: w.out, to: n.id, in: i }); else if (wired) C.exec('design.unwire', { to: n.id, in: i }); } });
   });
@@ -1785,10 +1804,10 @@ function instructionTable(id, p, x, y, w, h) {
   const hovered = K.hover?.id || '';
   const focus = hovered.startsWith(id + '.') ? rows[Number(hovered.slice(id.length + 1))] : undefined;
   G.fill(x, y, w, head - 1, 'g3');
-  G.text(x + 4, y + 7, 'STEP', 'g13', 'small');
-  G.text(x + opX, y + 7, formula ? 'OUT' : 'OPCODE', 'white', 'small');
-  if (steps || origin) G.text(x + scopeX, y + 7, origin ? 'SPL' : 'EACH', 'white', 'small');
-  G.text(x + argX, y + 7, formula ? 'EXPRESSION' : 'OPERANDS', 'white', 'small');
+  K.elide('dz.t1788', x + 4, y + 7, opX-10, 'STEP', 'g13', 'small');
+  K.elide('dz.t1789', x + opX, y + 7, argX-opX-2, formula ? 'OUT' : 'OPCODE', 'white', 'small');
+  if (steps || origin) K.elide('dz.t1790', x + scopeX, y + 7, 30, origin ? 'SPL' : 'EACH', 'white', 'small');
+  K.elide('dz.t1791', x + argX, y + 7, w-argX-4, formula ? 'EXPRESSION' : 'OPERANDS', 'white', 'small');
   if (origin && (follow.line !== origin.active || follow.program !== p)) {
     if (follow.program !== p && !origin.active) follow.scroll.v = 0;
     follow.program = p;
@@ -1815,14 +1834,14 @@ function instructionTable(id, p, x, y, w, h) {
       if (!part) {
         if (line) {
           if (line === origin?.active) G.fill(rx + scopeX - 3, ry, 32, rh, 'amber');
-          G.text(rx + scopeX, cy, String(line), line === origin?.active ? 'ink' : 'g5', 'ui');
+          K.elide('dz.t1818', rx + scopeX, cy, 30, String(line), line === origin?.active ? 'ink' : 'g5', 'ui');
         }
         const scope = steps?.[index]?.scope;
-        if (scope) G.text(rx + scopeX, cy, scope, scope==='PIXEL'?'ink':'g5', 'small');
+        if (scope) K.elide('dz.t1821', rx + scopeX, cy, 30, scope, scope==='PIXEL'?'ink':'g5', 'small');
         G.rtext(rx + opX - 10, cy, item.address, source || consumer ? 'ink' : 'g5', 'ui');
-        G.text(rx + opX, cy, item.op, boundary ? 'ink' : 'select', G.tw(item.op, 'ui') <= argX - opX - 4 ? 'ui' : 'small');
+        K.elide('dz.t1823', rx + opX, cy, argX-opX-2, item.op, boundary ? 'ink' : 'select', G.tw(item.op, 'ui') <= argX - opX - 4 ? 'ui' : 'small');
       }
-      G.text(rx + argX, cy, text, 'ink', G.tw(text,'ui')<=room?'ui':'small');
+      K.elide('dz.t1825', rx + argX, cy, room, text, 'ink', G.tw(text,'ui')<=room?'ui':'small');
     } });
 }
 /** lines to read in a panel, scrolled when they are more than it shows (wrapped to its width, never cut): a program's
@@ -1841,7 +1860,7 @@ function readPanel(id, title, icon, content, x, y, w, h, ink, headH = 0, head) {
   const lines = Array.isArray(content) ? content : content?.error ? [content.error] : [];
   const rows = lines.flatMap(l => { const pad = (/^\s*/.exec(l) || [''])[0]; return G.wrap(l.trim(), r.w - K.SB() - 8 - G.tw(pad, 'small'), 'small').map(t => pad + t); });
   K.list(id, r.x, ly, r.w, lh, { n: rows.length, rowH: 10, plain: true, sel: -1, cmd: 'view.scroll', tip: () => 'Scroll',
-    draw: (i, rx, ry, rw, rh) => G.text(rx + 3, ry + rh / 2, rows[i], ink, 'small') });
+    draw: (i, rx, ry, rw, rh) => K.elide('dz.t1844', rx + 3, ry + rh / 2, rw-6, rows[i], ink, 'small') });
   return r;
 }
 /** the four knobs (or eight) a design names, two to a row @param {MicroProg | null} p @param {number} x @param {number} y @param {number} w @param {number} n @param {string} d */
@@ -1862,7 +1881,8 @@ function liveEffect(p, x, y, w, active) {
   const inputB = MC.readsSide(p);
   const height = 52 + (inputB ? 20 : 0) + rows.length * 20 + (headings ? groups * 14 : 0);
   const title = face.title || p.name;
-  const panel = K.panel(x, y, w, height, G.fit(title, w - 56, 'ui'), { icon: 'pMix' });
+  const own = where.g != null ? V.GROUP_COL[where.g % 2] : G.TRACK[U.track % 8];
+  const panel = K.panel(x, y, w, height, G.fit(title, w - 56, 'ui'), { icon: 'pMix', own });
   const on = item.on !== 0;
   if (meter) K.meter(panel.x + panel.w - 72, panel.y + 5, 72, 8, insertLevel(U.track, where.slot)?.[4] || 0, { segs: 12 });
   K.button('dz.live.on', panel.x, panel.y, panel.w - (meter ? 80 : 0), 18, { cmd: 'insert.bypass', args: where,
@@ -1879,53 +1899,47 @@ function liveEffect(p, x, y, w, active) {
     const control = face.controls[k];
     const def = p.defaults?.[k] ?? 50;
     V.effectControl('dz.live.' + k, { x: panel.x, y: top, w: panel.w, h: 16 },
-      control, { ...where, k }, def, where.g != null ? V.GROUP_COL[where.g % 2] : G.TRACK[U.track % 8]);
+      control, { ...where, k }, def, own);
     top += 20;
   }
   return height;
 }
 /** @param {MicroProg | null} p @param {number} x @param {number} y @param {number} w @param {number} h @param {EffectTarget | undefined} active */
 function side(p, x, y, w, h, active) {
-  const g = p && p.graph, n = g ? g.nodes.find(q => q.id === U.design.sel) : null, T = n ? KIT().NODES[n.type] : null;
-  const rows = T ? Math.min(6, T.params.length) : 0, extra = n && n.type === 'EXPR' ? 54 : n && n.type === 'BLOCK' ? 20 : 0;
-  const TOPH = !n ? 44 : 30 + Math.max(14, rows * 19) + extra;
+  const at = nodeNow(p), n = at && at.n, more = K.isMore(MORE);
   const live = p?.tool === 'MUSIC EFFECT' && ((!p.graph && p.spl) || (!n && p.graph?.controls)) ? liveEffect(p, x, y, w, active) : 0;
   if (live) {
-    if (h - live >= 80) microcodePanel(p, x, y + live + 10, w, h - live - 10);
+    if (more && h - live >= 80) microcodePanel(p, x, y + live + 10, w, h - live - 10);
     return;
   }
-  if (!n && pic()) return side2(p, x, y, w, h);
-  if (!n && voc()) return side4(p, x, y, w, h);
-  const top = K.panel(x, y, w, TOPH, n ? n.type : 'NODE', { icon: 'hand' });
-  if (!n || !T) G.text(top.x, top.y + 6, 'NONE', 'g5', 'small');
-  else {
-    if (voc() && n.type==='KNOB') {
-      const k=Math.round(n.p?.knob || 0);
-      K.button('dz.renameKnob',x+w-76,y+2,72,16,{cmd:'design.knob',args:{k},label:'RENAME',font:'small'});
-    }
-    if (!rows && !extra) G.text(top.x, top.y + 6, 'NO SETTINGS', 'g5', 'small');
+  let ky = y;
+  if (at) { // the node picked: its settings (nothing picked, or nothing to set: no panel)
+    const { T, rows, extra } = at, TOPH = 30 + rows * K.ROW + extra;
+    const top = K.panel(x, y, w, TOPH, at.n.type, { icon: 'hand', right: at.rename ? 80 : 0 });
+    if (at.rename) K.button('dz.renameKnob', x + w - 76, y + 3, 72, 14, { cmd: 'design.knob', args: { k: Math.round(at.n.p?.knob || 0) }, label: 'RENAME', font: 'small' });
     T.params.slice(0, 6).forEach((q, i) => {
-      const yy = top.y + i * 19, log = q[2] > 0 && q[3] / q[2] >= 100, fx = n.type === 'NATIVE' && q[0] === 'fx';
+      const yy = top.y + i * K.ROW, log = q[2] > 0 && q[3] / q[2] >= 100, fx = at.n.type === 'NATIVE' && q[0] === 'fx', nd = at.n;
       // (a native block's effect shows its name: room for the longest, SPONSOR DUCK)
       const vw = fx ? Math.ceil(Math.max(...MC.NATIVES.map((/** @type {[string, number]} */ e) => G.tw(e[0], 'ui')))) + 2 : 52;
-      K.slider('dz.q' + i, top.x, yy, top.w, 16, C.bind('design.param', { id: n.id, name: q[0] }, { label: n.slider?.[0] || q[0].toUpperCase(), lw: n.slider ? 86 : 54, vw, min: n.slider?.[1] ?? q[2], max: n.slider?.[2] ?? q[3], def: q[1], typed: true,
-        step: n.slider || Number.isInteger(q[1]) && q[3] - q[2] <= 16 || (n.type === 'NATIVE' && q[0] === 'fx') ? 1 : undefined,
-        fmt: (/** @type {number} */ v) => n.type === 'NATIVE' && q[0] === 'fx' ? (MC.NATIVES[Math.round(v)] || ['?'])[0] : Math.abs(v) >= 1000 ? (v / 1000).toFixed(1) + 'K' : String(+(+v).toPrecision(3)), curve: log ? 'log' : undefined }));
+      K.slider('dz.q' + i, top.x, yy, top.w, K.H, C.bind('design.param', { id: nd.id, name: q[0] }, { label: nd.slider?.[0] || q[0].toUpperCase(), lw: nd.slider ? 86 : 54, vw, min: nd.slider?.[1] ?? q[2], max: nd.slider?.[2] ?? q[3], def: q[1], typed: true,
+        step: nd.slider || Number.isInteger(q[1]) && q[3] - q[2] <= 16 || fx ? 1 : undefined,
+        fmt: (/** @type {number} */ v) => fx ? (MC.NATIVES[Math.round(v)] || ['?'])[0] : Math.abs(v) >= 1000 ? (v / 1000).toFixed(1) + 'K' : String(+(+v).toPrecision(3)), curve: log ? 'log' : undefined }));
     });
+    const fy = top.y + rows * K.ROW;
     // a formula: its text, and FORMULA to write it (roadmap 5)
-    if (n.type === 'EXPR') {
-      const fy = top.y + rows * 19, f = String(/** @type {any} */ (n).f || '');
-      G.wrap(f.toUpperCase(), top.w, 'small').slice(0, 3).forEach((q, i) => G.text(top.x, fy + 4 + i * 10, q, 'ink', 'small'));
-      K.button('dz.formula', top.x, fy + 34, 100, 16, { cmd: 'design.formula', args: { id: n.id }, label: 'FORMULA', icon: 'studyCode' });
+    if (at.n.type === 'EXPR') {
+      const f = String(/** @type {any} */ (at.n).f || '');
+      G.wrap(f.toUpperCase(), top.w, 'small').slice(0, 3).forEach((q, i) => K.elide('dz.formula.t', top.x, fy + 4 + i * 10, top.w, q, 'ink', 'small'));
+      K.button('dz.formula', top.x, fy + 34, 100, K.H, { cmd: 'design.formula', args: { id: at.n.id }, label: 'FORMULA', icon: 'studyCode' });
     }
     // a block of yours: delete it from your blocks (this design keeps its copy)
-    if (n.type === 'BLOCK' && n.block && A.designBlocks().some(b => b.name === n.block.name))
-      K.button('dz.blockDel', top.x, top.y + rows * 19 + 2, 120, 16, { cmd: 'design.block.remove', args: { name: n.block.name }, label: 'DELETE BLOCK', icon: 'trash' });
+    if (at.yours) K.button('dz.blockDel', top.x, fy + 2, 120, K.H, { cmd: 'design.block.remove', args: { name: at.n.block.name }, label: 'DELETE BLOCK', icon: 'trash' });
+    ky = y + TOPH + 10;
   }
-  const ky = y + TOPH + 10;
   if (pic()) { side2(p, x, ky, w, y + h - ky); return; }
   if (mang()) { side3(p, x, ky, w, y + h - ky); return; }
   if (voc()) { side4(p, x, ky, w, y + h - ky); return; }
+  if (!more) return; // (the knobs' names and the microcode: under MORE)
   const ly = ky + knobsPanel(p, x, ky, w, 2 * Math.ceil(A.designKnobs(p && p.graph) / 2), 'P') + 10; // (spec 72: four to sixteen)
   microcodePanel(p, x, ly, w, y + h - ly);
 }
@@ -1997,7 +2011,7 @@ function picturePanel(p, x, y, w) {
   const title = wipe ? 'WIPE MAP' : frame ? 'OUTPUT   CH ' + (ch + 1) : p?.kind === 'FX' ? 'TEST CARD' : 'PREVIEW';
   const pp = K.panel(x, y, w, ph, title, { icon: 'pMix' });
   if (!wipe && p?.kind === 'GEN' && p.graph)
-    K.pick('dz.palette',x+w-88,y+2,84,17,C.bind('design.palette',{}, {label:'',lw:0,menuW:120}));
+    K.pick('dz.palette',x+w-88,y+3,84,14,C.bind('design.palette',{}, {label:'',lw:0,menuW:120}));
   if (frame) G.image(frame, pp.x, pp.y, pp.w, pp.h - 4);
   else if (p) preview(p, pp.x, pp.y, pp.w, pp.h - 4);
   else G.fill(pp.x, pp.y, pp.w, pp.h - 4, 'black');
@@ -2012,22 +2026,22 @@ function side2(p, x, y, w, h) {
     const list = A.vid.knobList(M.song, ch);
     const rows = V.faceRows(p?.graph?.controls || {}, [...used]);
     const groups = rows.filter(r => r.heading).length;
-    const headings = yy + 26 + used.size * 19 + groups * 14 <= y + h;
-    const hh = 26 + used.size * 19 + (headings ? groups * 14 : 0);
+    const headings = yy + 26 + used.size * K.ROW + groups * 14 <= y + h;
+    const hh = 26 + used.size * K.ROW + (headings ? groups * 14 : 0);
     const panel = K.panel(x, yy, w, hh, 'CHANNEL ' + (ch + 1), { icon: 'pMix' });
     let top = panel.y;
     for (const { k: j, heading } of rows) {
       if (heading && headings) { K.label('dz.pixel.group' + j, panel.x, top + 6, panel.w, heading, 'g4', 'small'); top += 14; }
       const d = list[j], label = p.knobs?.[j] || 'K' + (j + 1);
-      K.button('dz.k' + j, panel.x, top, 22, 16, { cmd: 'design.knob', args: { k: j }, label: '', tip: 'Rename ' + label });
-      const r = { x: panel.x + 26, y: top, w: panel.w - 26, h: 16 };
+      K.button('dz.k' + j, panel.x, top, 22, 18, { cmd: 'design.knob', args: { k: j }, label: '', tip: 'Rename ' + label });
+      const r = { x: panel.x + 26, y: top, w: panel.w - 26, h: K.H };
       if (d?.opts) K.pick('dz.pixel.' + j, r.x, r.y, r.w, r.h, C.bind('vid.knob', { ch, j }, { label, lw: 78, opts: d.opts }));
       else V.pixelControl('dz.pixel.' + j, r, ch, j, label);
-      top += 19;
+      top += K.ROW;
     }
     yy += hh + 10;
-  } else if (!wipe && !linked) yy += knobsPanel(p, x, yy, w, 8, 'K') + 10;
-  if (y + h - yy < 64) return;
+  } else if (!wipe && !linked && K.isMore(MORE)) yy += knobsPanel(p, x, yy, w, 8, 'K') + 10;
+  if (!p || !K.isMore(MORE) || y + h - yy < 64) return;
   const cost = p ? A.designCost(p) : 0;
   readPanel('dz.code', 'MICROCODE', 'mMEMORY', p, x, yy, w, y + h - yy, p && p.error ? 'rec' : 'ink', p ? 22 : 0, p ? lp => {
     K.label('dz.cost', lp.x, lp.y + 6, lp.w, p.error ? 'ERROR' : cost + ' / 8 CYCLES  ·  ' + (p.px || []).length + ' STEPS', p.error ? 'rec' : 'ink', 'small');
@@ -2051,7 +2065,7 @@ function bar(p, x, y, w, h) {
     if (gen) for (let st = 0; st < 16; ++st) got(st, NT.notes(p, [-1, 0, st * 12, 12, st, 16, 0, 16, key, 0].concat(k), NT.hash32(st, 0x47454E), key, sc, chord));
     else ins.forEach((n, i) => got(n.s, NT.notes(p, [n.n, n.v || 100, Math.round(n.s * 12), Math.round((n.l || 1) * 12), i, ins.length, 0, 16, key, n.a ? 1 : 0].concat(k), NT.hash32(Math.round(n.s * 12) * 131 + n.n, i), key, sc, chord)));
   }
-  const all = ins.concat(outs); if (!all.length) { G.text(x + 6, y + h / 2, 'NO NOTES', 'g5', 'small'); return; }
+  const all = ins.concat(outs); if (!all.length) { K.elide('dz.t2054', x + 6, y + h / 2, w-12, 'NO NOTES', 'g5', 'small'); return; }
   let lo = Math.min(...all.map(n => n.n)), hi = Math.max(...all.map(n => n.n)); if (hi - lo < 12) { lo -= 6; hi = lo + 12; }
   const sx = w / 16, ry = (h - 4) / (hi - lo + 1);
   for (let b = 0; b <= 16; b += 4) G.fill(x + b * sx, y, 1, h, 'g3');
@@ -2072,11 +2086,13 @@ function side3(p, x, y, w, h) {
   const ph = 76, pp = K.panel(x, y, w, ph, 'PREVIEW', { icon: 'pMangle' });
   if (p) bar(p, pp.x, pp.y, pp.w, pp.h - 4); else G.fill(pp.x, pp.y, pp.w, pp.h - 4, 'black');
   let yy = y + ph + 10;
-  yy += knobsPanel(p, x, yy, w, 4, 'K') + 10;
+  const more = K.isMore(MORE);
+  if (more) yy += knobsPanel(p, x, yy, w, 4, 'K') + 10;
   // the patch as it is written in SPL (spec 55: a `mangle` block of formulas, S88Mangle.text), scrolled; EDIT opens it
   const script = p && p.graph ? asWritten(p, w - 16) : [], n = p ? (p.nm || []).length : 0, rest = y + h - yy;
-  const sh = script.length ? Math.max(0, Math.min(rest - 124, Math.round(rest * 0.62), 56 + script.length * 10)) : 0;
+  const sh = !script.length ? 0 : more ? Math.max(0, Math.min(rest - 124, Math.round(rest * 0.62), 56 + script.length * 10)) : Math.min(rest, 56 + script.length * 10);
   if (sh) { readPanel('dz.spl', 'SPL', 'studyCode', script, x, yy, w, sh, 'ink', 22, r => K.button('dz.edit', r.x, r.y, 60, 18, { cmd: 'design.view', args: { value: 2 }, label: 'EDIT', icon: null })); yy += sh + 10; }
+  if (!p || !more) return;
   readPanel('dz.code', 'MICROCODE', 'mMEMORY', p, x, yy, w, y + h - yy, p && p.error ? 'rec' : 'ink', p ? 22 : 0, p ? lp => {
     K.label('dz.cost', lp.x, lp.y + 6, lp.w, p.error ? 'ERROR' : n + ' / ' + window.S88Note.MAX + ' STEPS', p.error ? 'rec' : 'ink', 'small');
     K.meter(lp.x, lp.y + 14, lp.w, 4, Math.min(1, n / window.S88Note.MAX), { bg: 'g8', pad: 0 }); } : undefined);
@@ -2093,7 +2109,7 @@ function wave(p, x, y, w, h) {
   if (key !== wv.key) { wv.key = key; wv.fr = A.designVoiceFrames(p); }
   const fr = wv.fr, mid = y + h / 2, amp = h / 2 - 3;
   G.fill(x, mid, w, 1, 'g3');
-  if (!fr.length) { G.text(x + 6, mid - 8, p.error ? 'ERROR' : 'NO WAVE', 'g5', 'small'); return; }
+  if (!fr.length) { K.elide('dz.t2096', x + 6, mid - 8, w-12, p.error ? 'ERROR' : 'NO WAVE', 'g5', 'small'); return; }
   fr.forEach((f, k) => {
     const col = fr.length === 1 || k === fr.length - 1 ? 'amber' : k === 0 ? 'g6' : 'g4';
     if (fr.length > 1 && k > 0 && k < fr.length - 1 && k % 3) return; // (every third between: enough to see it move)
@@ -2114,7 +2130,7 @@ function side4(p, x, y, w, h) {
     const scope=clamp(h-bh-(U.design.foldCode?90:174),60,210);
     const ph=scope+bh+56;
     const box=K.panel(x,y,w,ph,'WAVE  /  HARMONICS',{icon:'pSound'});
-    K.button('dz.voice.hear',x+w-66,y+2,62,16,{cmd:'design.signal',args:{n:60},label:'HEAR',icon:'speaker',font:'small',
+    K.button('dz.voice.hear',x+w-66,y+3,62,14,{cmd:'design.signal',args:{n:60},label:'HEAR',icon:'speaker',font:'small',
       tip:'Play middle C. The keyboard below plays this voice.'});
     V.voiceScope(d,box.x,box.y,box.w,scope);
     let at=box.y+scope+4;
@@ -2145,10 +2161,11 @@ function side4(p, x, y, w, h) {
     const kp = K.panel(x, yy, w, 5 * 20 + 24, 'KNOBS', { icon: 'pSound' });
     const knobs = (p && p.knobs) || ['SHAPE', 'K2', 'K3', 'K4'];
     for (let k = 0; k < 4; ++k) K.button('dz.k' + k, kp.x + (k % 2) * (kp.w / 2), kp.y + Math.floor(k / 2) * 20, kp.w / 2 - 2, 18, { cmd: 'design.knob', args: { k }, label: (k + 1) + ' ' + (knobs[k] || 'K' + (k + 1)), icon: null });
-    for (let k = 1; k < 4; ++k) K.slider('dz.s' + k, kp.x, kp.y + 40 + (k - 1) * 20, kp.w, 16, C.bind('design.setting', { k }, { label: knobs[k] || 'K' + (k + 1), lw: 54, vw: 30, min: 0, max: 100, step: 1, typed: true }));
+    for (let k = 1; k < 4; ++k) K.slider('dz.s' + k, kp.x, kp.y + 40 + (k - 1) * 20, kp.w, 18, C.bind('design.setting', { k }, { label: knobs[k] || 'K' + (k + 1), lw: 54, vw: 30, min: 0, max: 100, step: 1, typed: true }));
   }
   yy += controlsH + 10;
   const n = p && p.wave ? p.wave.code.length : 0;
+  if (!p || !K.isMore(MORE)) return;
   readPanel('dz.code', 'MICROCODE', 'mMEMORY', p, x, yy, w, y + h - yy, p && p.error ? 'rec' : 'ink', p ? 14 : 0, p ? lp => {
     K.label('dz.cost', lp.x, lp.y + 6, lp.w, p.error ? 'ERROR' : n + ' STEPS  ·  ' + (p.graph && MC.readsShape(p.graph) ? '16 FRAMES' : '1 FRAME'), p.error ? 'rec' : 'ink', 'small'); } : undefined);
 }

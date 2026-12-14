@@ -103,19 +103,20 @@ const cmdIcon = id => { const ic = C.iconOf(id, {}); return ic && rowSize(ic) ? 
 /** @param {string} id */
 const tipOf = id => { try { return C.tipOf(id, {}) || ''; } catch (e) { return ''; } };
 // ---- where the looked-up control is: scrolled to and lit, once a time it is asked for
-let shownVisit = -1;
+let shownVisit = ''; // (the visit shown: its count, with where it went, so a count that starts again is still a new visit)
 
 /** @param {Rect} r */
 function draw(r) {
   if (U.help.ch === 'icons' && window.S88App.iconEditor.current) return V.iconEditor(r, false);
-  const c = V.header(r, 'HELP', 'mHELP');
-  K.button('hp.icons', r.x + r.w - 222, r.y + 4, 84, 18, { cmd: 'help.chapter', args: { ch: 'icons' }, icon: 'pencil', label: 'ICONS' });
-  K.button('hp.back', r.x + r.w - 6 - 24, r.y + 4, 24, 18, { cmd: 'help.back', label: '' });
   const ch = U.help.ch;
-  if (C.when('help.show', { ch })) K.button('hp.show', r.x + r.w - 6 - 24 - 6 - 96, r.y + 4, 96, 18, { cmd: 'help.show', args: { ch }, label: 'SHOW ME' });
+  // (THE ICONS, drawn once a studio: under MORE, not in the chapters)
+  const c = V.header(r, 'HELP', 'mHELP', { actions: [
+    C.when('help.show', { ch }) && { id: 'hp.show', cmd: 'help.show', args: { ch }, label: 'SHOW ME', w: 96 },
+    { id: 'hp.more', cmd: 'menu.more', label: 'MORE', icon: null, menuW: 200, menu: [{ cmd: 'help.chapter', args: { ch: 'icons' }, label: 'THE ICONS', icon: 'pencil' }] },
+    { id: 'hp.back', cmd: 'help.back', label: '' }] });
   // the chapters
   // (LEARN second, under THE MACHINE: Paul, 2026-12-12, "I don't know how to do a tutorial or get one to work")
-  const keys = H.CHAPTERS.slice(0, 1).concat(['tutorials'], H.CHAPTERS.slice(1), H.EXTRA.filter(k => k !== 'tutorials')), lx = c.x + 8, ly = c.y, lh = c.h - 8;
+  const keys = H.CHAPTERS.slice(0, 1).concat(['tutorials'], H.CHAPTERS.slice(1), H.EXTRA.filter(k => k !== 'tutorials' && k !== 'icons')), lx = c.x + 8, ly = c.y, lh = c.h - 8;
   K.list('hp.ch', lx, ly, LEFT, lh, { n: keys.length, rowH: 20, sel: keys.indexOf(ch), cmd: 'help.chapter',
     tip: i => 'Read ' + titleOf(keys[i]), click: i => C.exec('help.chapter', { ch: keys[i] }),
     draw: (i, x, y, w, h, hv, sel) => { const ic = iconOf(keys[i]); if (rowSize(ic)) G.icon(ic, x + 5, y + (h - rowSize(ic)) / 2, sel ? 'white' : 'ink', null, rowSize(ic));
@@ -125,9 +126,10 @@ function draw(r) {
   const lines = layout(ch, ww), sc = K.scrolls['hp.text'] = K.scrolls['hp.text'] || { v: 0 };
   const lit = U.help.topic ? lines.findIndex(l => l.t === 'sub' && l.key === U.help.topic) :
     U.help.cmd ? lines.findIndex(l => l.t === 'cmd' && l.id === U.help.cmd) : -1;
-  if (shownVisit !== (U.help.visit ?? 0) && laid.key) {
+  const visit = (U.help.visit ?? 0) + '|' + ch + '|' + (U.help.topic || '') + '|' + (U.help.cmd || '');
+  if (shownVisit !== visit && laid.key) {
     sc.v = Math.max(0, lit - (U.help.topic ? 0 : 4));
-    shownVisit = U.help.visit ?? 0;
+    shownVisit = visit;
   }
   K.list('hp.text', tx, ly, tw, lh, { n: lines.length, rowH: ROW, plain: true, sel: lit, cmd: 'view.scroll',
     tip: i => { const l = lines[i]; return l.t === 'icon' ? 'Edit ' + l.icon : l.t === 'cmd' ? tipOf(String(l.id)) || labelOf(String(l.id)) : l.t === 'tut' ? ({ course: 'Start this course', lesson: 'Start this guided study', learn: 'Read LEARN' }[String(l.kind)] || 'Start this tutorial') : l.t === 'hear' ? C.tipOf('help.hear', { type: String(l.key) }) : 'The manual: scroll to read on'; },
@@ -150,7 +152,7 @@ V.startStudy = key => {
     buttons: [
       { label: 'CANCEL', act: () => {} },
       { label: 'START ONLY', act: () => start(false) },
-      { label: 'SAVE & START', col: 'select', act: () => start(true) }
+      { label: 'SAVE & START', primary: true, act: () => start(true) }
     ], enter: () => { K.dialog = null; start(true); } });
 };
 /** a LEARN line clicked: a tutorial, a course or a lesson started, or LEARN read @param {Line} l */
@@ -164,13 +166,13 @@ function learn(l) {
 /** @param {Line} l @param {number} i @param {number} x @param {number} y @param {number} w @param {number} h @param {boolean} sel */
 function row(l, i, x, y, w, h, sel) {
   const cy = y + h / 2, ink = sel ? 'white' : 'ink';
-  if (l.t === 'title') { G.fill(x - PAD + 1, y + 1, w + 2 * PAD - 2, h - 2, 'g3'); K.elide('hp.t', x, cy, w, String(l.s), 'white', 'head'); return; }
-  if (l.t === 'h') { K.elide('hp.h.' + i, x, cy, w, String(l.s), 'select', 'head'); G.fill(x, y + h - 2, Math.min(w, G.tw(String(l.s), 'head')), 1, 'select'); return; }
-  if (l.t === 'sub') { K.elide('hp.s.' + i, x, cy, w, String(l.s), sel ? 'white' : 'g3', 'head'); return; }
-  if (l.t === 'p' || l.t === 'dim') { const lx = x + (l.x || 0); if (l.key) G.text(x + 4, cy, l.key, 'g5', 'ui'); G.text(lx, cy, String(l.s), l.t === 'dim' ? 'g5' : ink, 'ui'); return; }
+  if (l.t === 'title') { G.fill(x - PAD + 1, y + 1, w + 2 * PAD - 2, h - 2, 'g3'); K.elide('hp.t', x, cy, w, String(l.s), 'white', 'ui'); return; }
+  if (l.t === 'h') { K.elide('hp.h.' + i, x, cy, w, String(l.s), 'select', 'ui'); G.fill(x, y + h - 2, Math.min(w, G.tw(String(l.s), 'ui')), 1, 'select'); return; }
+  if (l.t === 'sub') { K.elide('hp.s.' + i, x, cy, w, String(l.s), sel ? 'white' : 'g3', 'ui'); return; }
+  if (l.t === 'p' || l.t === 'dim') { const lx = x + (l.x || 0); if (l.key) G.text(x + 4, cy, l.key, 'g5', 'ui'); G.text(lx, cy, String(l.s), l.t === 'dim' ? 'g5' : ink, 'ui'); return; } // (a line of a paragraph, wrapped to its width already: drawn as it is)
   if (l.t === 'icon') { const n = String(l.icon), s = rowSize(n); if (s) G.icon(n, x + 2, y + (h - s) / 2, 'ink', 'amber', s); G.text(x + (l.x || 0), cy, String(l.s), ink, 'ui'); return; }
   if (l.t === 'hear') { const hx = x + (l.x || 0); G.icon('speaker', hx, y + (h - 12) / 2, ink, null, 12); K.elide('hp.hear.' + i, hx + 18, cy, w - 18 - (l.x || 0), String(l.s), sel ? 'white' : 'select', 'ui'); return; }
-  if (l.t === 'tut') { G.icon('play', x + 2, y + (h - 12) / 2, ink, null, 12); K.elide('hp.tut.' + i, x + 24, cy, w - 24, String(l.s), sel ? 'white' : 'select', 'head'); return; }
+  if (l.t === 'tut') { G.icon('play', x + 2, y + (h - 12) / 2, ink, null, 12); K.elide('hp.tut.' + i, x + 24, cy, w - 24, String(l.s), sel ? 'white' : 'select', 'ui'); return; }
   if (l.t === 'cmd') {
     const id = String(l.id), ic = cmdIcon(id), lx = x + (l.x || 0);
     if (ic) G.icon(ic, lx, y + (h - rowSize(ic)) / 2, ink, 'amber', rowSize(ic));
@@ -433,7 +435,7 @@ V.tutorialStrip = (y, w) => {
     const label=back && part ? copy?'COPY NOTES':window.S88.song.tracks[part.t].name.slice(0,8)+' · '+(part.k+1) : V.page(page || '')?.name;
     if (back && part) text=copy?'These notes are shared again. Choose COPY NOTES to change just section '+(part.k+1)+'.':
       'Open '+label+' to work on the pattern in section '+(part.k+1)+'.';
-    K.button('tut.go',4,y,116,30,{cmd:back?action:'go.'+page,args:back?args:{},
+    K.button('tut.go',4,y+3,116,24,{cmd:back?action:'go.'+page,args:back?args:{},
       label,icon:back?(copy?'dup':'pPattern'):V.page(page || '')?.icon,font:'small',primary:true,
       tip:back?text:'Go to '+label+' for this step'});
     K.label('tut.count',124,y+15,48,count,'white','small','center');
@@ -442,9 +444,9 @@ V.tutorialStrip = (y, w) => {
     K.elide('tut.where', 22, y + 15, 150, t.title+' '+count, 'white', 'small');
   }
   const bw = 78, bx = w - 38;
-  K.button('tut.stop', bx, y, 32, 30, { cmd: 'tutorial.stop', label: '', icon: 'windowClose', tip: s ? 'End tutorial' : 'Close tutorial' });
-  if (s) K.button('tut.skip', bx - 4 - bw, y, bw, 30, { cmd: 'tutorial.skip', label:ready?'NEXT':'SKIP', icon:null, primary:ready });
-  else K.button('tut.save', bx - 4 - bw, y, bw, 30, { cmd: 'file.saveAs', args: { checkName: true }, label: 'SAVE AS', icon: null, font: 'small', primary: true });
+  K.button('tut.stop', bx, y + 3, 32, 24, { cmd: 'tutorial.stop', label: '', icon: 'windowClose', tip: s ? 'End tutorial' : 'Close tutorial' });
+  if (s) K.button('tut.skip', bx - 4 - bw, y + 3, bw, 24, { cmd: 'tutorial.skip', label:ready?'NEXT':'SKIP', icon:null, primary:ready });
+  else K.button('tut.save', bx - 4 - bw, y + 3, bw, 24, { cmd: 'file.saveAs', args: { checkName: true }, label: 'SAVE AS', icon: null, font: 'small', primary: true });
   const tx = 176, tw = bx - 4 - bw - 8 - tx;
   const arrangement=H.arrangeGoal();
   const listen=H.listening(), sweep=H.sweepGoal();

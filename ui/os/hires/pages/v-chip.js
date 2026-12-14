@@ -69,37 +69,26 @@ V.chip = { bars, waveBars, buzzArt };
 /** @param {Rect} r */
 function draw(r) {
   const c0 = C.ctx(), pt = /** @type {Patch} */ (patchOf(c0)), ch = chipOf(c0);
-  const c = V.header(r, 'CHIP', 'driver', G.tc(U.track, 'd'));
-  const hx = r.x + 140, hy = r.y + 4;
-  K.elide('chip.name', hx, hy + 9, 140, (c0.drum ? 'PAD ' + (U.pad + 1) + ' · ' : '') + (pt.name || 'INIT'), 'white', 'ui');
-  K.menuButton('chip.starts', hx + 146, hy, 92, 18, { cmd: 'menu.chipStart', menuW: 200, items: () => STARTS.map((/** @type {any} */ p) => ({ cmd: 'chip.start', args: { name: p.name } })) });
-  K.button('chip.hear', hx + 244, hy, 108, 18, { cmd: 'sound.audition', hold: on => C.exec('sound.audition', { on }), on: !!U.drv.held, col: 'amber', ink: 'ink' });
-  if (ch) K.button('chip.remove', hx + 358, hy, 90, 18, { cmd: 'chip.remove' });
-  K.button('chip.back', r.x + r.w - 96, hy, 90, 18, { cmd: 'go.sound', label: 'SOUND', icon: 'pSound' });
-  if (!ch) return empty(c);
+  const c = V.header(r, 'CHIP', 'driver', { col: G.tc(U.track, 'd'), back: 'sound', actions: [
+    { id: 'chip.hear', cmd: 'sound.audition', hold: (/** @type {boolean} */ on) => C.exec('sound.audition', { on }), on: !!U.drv.held, col: 'amber', ink: 'ink', w: 108 },
+    { id: 'chip.starts', cmd: 'menu.chipStart', w: 92, menuW: 200, menu: () => STARTS.map((/** @type {any} */ p) => ({ cmd: 'chip.start', args: { name: p.name } })) },
+    ch && { id: 'chip.remove', cmd: 'chip.remove', w: 90 }] });
+  K.elide('chip.name', c.hx, r.y + 13, c.hw, (c0.drum ? 'PAD ' + (U.pad + 1) + ' · ' : '') + (pt.name || 'INIT'), 'white', 'ui');
+  // no chip yet: nothing but the button that adds one (STARTS, in the header, adds one ready made)
+  if (!ch) { K.button('chip.add', c.x + 6, c.y, 200, 24, { cmd: 'chip.add', primary: true }); return; }
   const BH = 132, by = c.y + c.h - BH, cols = K.cols(c.x + 6, c.w - 12, ['1fr', 300], 8);
   macros(c0, ch, cols[0][0], c.y, cols[0][1], by - c.y - 8);
   voices(c0, pt, ch, cols[1][0], c.y, cols[1][1], by - c.y - 8);
   wave(c0, ch, cols[0][0], by, cols[0][1], BH);
   buzzer(ch, cols[1][0], by, cols[1][1], BH);
 }
-/** @param {Rect} c */
-function empty(c) {
-  const w = 460, x = c.x + (c.w - w) / 2, y = c.y + 60;
-  const p = K.panel(x, y, w, 150, 'NO CHIP YET', { col: 'g3', icon: 'driver' });
-  ['Macros step a sound a tick at a time: arps, duty sweeps, noise drums.', 'Chip voices play the old chips: four duties, a stepped triangle,',
-    'wave RAM, the short noise and the buzzer, tuned by a period register.'].forEach((s, i) => K.elide('chip.none' + i, p.x, p.y + 10 + i * 16, p.w, s, 'ink'));
-  K.button('chip.add', p.x, p.y + 70, 200, 24, { cmd: 'chip.add' });
-  K.menuButton('chip.starts2', p.x + 210, p.y + 70, 200, 24, { cmd: 'menu.chipStart', menuW: 200, items: () => STARTS.map((/** @type {any} */ q) => ({ cmd: 'chip.start', args: { name: q.name } })) });
-  K.label('chip.none.s', p.x, p.y + 110, p.w, 'Without a chip the sound plays as before.', 'g4', 'small');
-}
 // the five macros: a tab each, the one in focus as bars, its length, loop, release and mode under them
 /** @param {CommandCtx} c0 @param {any} ch @param {number} x @param {number} y @param {number} w @param {number} h */
 function macros(c0, ch, x, y, w, h) {
   const k = clamp(U.chip.mac | 0, 0, 4), m = macOf(c0, k), tick = liveTick(c0);
-  const p = K.panel(x, y, w, h, 'MACROS · A TICK IS ' + tickMs(ch) + ' MS', { col: 'g3', icon: 'stairs' });
+  const p = K.panel(x, y, w, h, 'MACROS · A TICK IS ' + tickMs(ch) + ' MS', { own: G.TRACK[U.track % 8], icon: 'stairs' });
   const tb = K.cols(p.x, p.w, ['1fr', '1fr', '1fr', '1fr', '1fr'], 3);
-  MACS.forEach((/** @type {string} */ _, /** @type {number} */ q) => K.button('chip.m' + q, tb[q][0], p.y, tb[q][1], 18, { cmd: 'chip.mac', args: { mac: q }, label: MNAME[q] + ' ' + macOf(c0, q).v.length, font: 'small', col: 'select' }));
+  MACS.forEach((/** @type {string} */ _, /** @type {number} */ q) => K.button('chip.m' + q, tb[q][0], p.y, tb[q][1], 18, { cmd: 'chip.mac', args: { mac: q }, label: MNAME[q] + ' ' + macOf(c0, q).v.length, font: 'small' }));
   const bh = p.h - 22 - 46;
   bars(ch, k, p.x, p.y + 22, p.w, bh, { id: 'chip.bars', tick });
   const ry = p.y + 26 + bh, g = K.cols(p.x, p.w, [30, 30, '1fr', '1fr', '1fr', 60], 4);
@@ -117,7 +106,7 @@ function macros(c0, ch, x, y, w, h) {
 // each operator's chip voice; the clock, mix and tick rate; how far the clock puts A4 and C8 out
 /** @param {CommandCtx} c0 @param {Patch} pt @param {any} ch @param {number} x @param {number} y @param {number} w @param {number} h */
 function voices(c0, pt, ch, x, y, w, h) {
-  const p = K.panel(x, y, w, h, 'VOICES', { col: 'g3', icon: 'pSound' });
+  const p = K.panel(x, y, w, h, 'VOICES', { own: G.TRACK[U.track % 8], icon: 'pSound' });
   for (let k = 0; k < 4; ++k) {
     const yy = p.y + k * 22, op = /** @type {Partial<Operator>} */ ((pt.ops || [])[k] || {});
     K.label('chip.op' + k, p.x, yy + 9, 20, OPN[k], (op.type || 'OFF') === 'OFF' ? 'g6' : 'ink', 'ui');
@@ -137,14 +126,14 @@ const fmtC = (/** @type {number} */ q) => (q > 0 ? '+' : '') + q + 'C';
 // wave RAM: the waves (a tab each, + for another), the one picked drawn as 32 bars
 /** @param {CommandCtx} c0 @param {any} ch @param {number} x @param {number} y @param {number} w @param {number} h */
 function wave(c0, ch, x, y, w, h) {
-  const n = wramOf(c0).length, p = K.panel(x, y, w, h, 'WAVE RAM · 32 X 4 BITS', { col: 'g3', icon: 'stairs' });
-  for (let q = 0; q <= Math.min(7, n); ++q) K.button('chip.w' + q, p.x + q * 30, p.y, 28, 16, { cmd: 'chip.wave', args: { w: q }, font: 'small', col: 'select' });
+  const n = wramOf(c0).length, p = K.panel(x, y, w, h, 'WAVE RAM · 32 X 4 BITS', { own: G.TRACK[U.track % 8], icon: 'stairs' });
+  for (let q = 0; q <= Math.min(7, n); ++q) K.button('chip.w' + q, p.x + q * 30, p.y, 28, 14, { cmd: 'chip.wave', args: { w: q }, font: 'small' });
   waveBars(ch, p.x, p.y + 20, p.w, p.h - 20, 'chip.wram');
 }
 // the buzzer: its shape (drawn), its period's ratio, the square that gates it
 /** @param {any} ch @param {number} x @param {number} y @param {number} w @param {number} h */
 function buzzer(ch, x, y, w, h) {
-  const p = K.panel(x, y, w, h, 'BUZZER', { col: 'g3', icon: 'smooth' });
+  const p = K.panel(x, y, w, h, 'BUZZER', { own: G.TRACK[U.track % 8], icon: 'smooth' });
   buzzArt(ch, p.x, p.y, 90, p.h - 4);
   const bx = p.x + 96, bw = p.w - 96;
   K.pick('chip.buzz', bx, p.y, bw, 18, /** @type {PickOpts} */ (Object.assign(C.bind('chip.value', { key: 'buzz' }), { label: 'SHAPE', lw: 40, opts: BUZZ })));

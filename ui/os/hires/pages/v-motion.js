@@ -252,10 +252,10 @@ function gallery(x,y,w,h) {
   const page = Math.floor((loopIndex-start)/12), from = start+page*12;
   const names = loops.slice(from,Math.min(start+count,from+12));
   const suffix = count>12 ? '   '+(page+1)+' / '+Math.ceil(count/12) : '';
-  K.elide('motion.gallery',x+10,y+12,w-76,title+suffix,'white','head');
+  K.elide('motion.gallery',x+10,y+12,w-76,title+suffix,'white','ui');
   if (loops.length>names.length) for (const dir of [-1,1]) {
     const next = (from+(dir<0?-1:names.length)+loops.length)%loops.length;
-    K.button('motion.gallery.'+dir, x+w+(dir<0?-58:-30), y+2, 26, 19, {
+    K.button('motion.gallery.'+dir, x+w+(dir<0?-58:-30), y+2, 26, 18, {
       cmd:'spl.openMenu',label:'',icon:dir<0?'studyBack':'studyNext',
       tip:(dir<0?'Previous':'Next')+' pictures: '+group(loops[next]),click:()=>{loopIndex=next;}
     });
@@ -328,8 +328,8 @@ function library(x, y, w, h) {
   const cs = K.cols(x + 112, w - 118, ['1fr', 24, 24], 4);
   K.textField('solid.find', cs[0][0], y + 4, cs[0][1], 18, { cmd: 'solid.find', get: () => MA.ui().q || '', set: (/** @type {string} */ v) => C.exec('solid.find', { value: v }), upper: true, allowEmpty: true, max: 16,
     placeholder: 'find', tip: C.tipOf('solid.find'), font: 'ui' });
-  K.button('solid.import', cs[1][0], y + 3, cs[1][1], 20, { cmd: 'solid.import', label: '', icon: 'import', font: 'small' });
-  K.button('solid.close', cs[2][0], y + 3, cs[2][1], 20, { cmd: 'solid.lib', args: { on: 0 }, label: '', icon: 'windowClose', tip: 'Close the library and return to the stage' });
+  K.button('solid.import', cs[1][0], y + 3, cs[1][1], 18, { cmd: 'solid.import', label: '', icon: 'import', font: 'small' });
+  K.button('solid.close', cs[2][0], y + 3, cs[2][1], 18, { cmd: 'solid.lib', args: { on: 0 }, label: '', icon: 'windowClose', tip: 'Close the library and return to the stage' });
   // the folders
   const fw = 132, fy = y + 30, fh = Math.max(14, Math.min(20, Math.floor((h - 36) / LIB.FOLDERS.length)));
   LIB.FOLDERS.forEach((/** @type {string} */ f, /** @type {number} */ k) => K.button('solid.folder.' + k, x + 6, fy + k * fh, fw, fh - 2, { cmd: 'solid.folder', args: { value: k }, label: f, on: !u.q && (u.folder | 0) === k, font: 'small', tip: 'The ' + f.toLowerCase() + ': ' + LIB.inFolder(f).length }));
@@ -372,9 +372,9 @@ const LAYER = /** @type {[string, string, number, number][]} */ ([['vid.x', 'X',
 /** @param {number} x @param {number} y @param {number} w */
 function layer(x, y, w) {
   const s = M.song, i = vid.ui().sel | 0;
-  K.seg('motion.ch', x + 6, y, 4 * 30, 20, { items: [0, 1, 2, 3].map(k => ({ cmd: 'vid.sel', args: { ch: k }, label: String(k + 1) })), col: 'amber', ink: 'black', idOf: k => 'motion.ch' + k });
+  K.seg('motion.ch', x + 6, y, 4 * 30, 18, { items: [0, 1, 2, 3].map(k => ({ cmd: 'vid.sel', args: { ch: k }, label: String(k + 1) })), col: 'amber', ink: 'black', idOf: k => 'motion.ch' + k });
   K.elide('motion.chName', x + 6 + 4 * 30 + 8, y + 10, w - 4 * 30 - 100, 'LAYER ' + (i + 1) + ' · ' + vid.get(s, i, 'gen'), 'ink', 'ui');
-  K.button('motion.home', x + w - 6 - 76, y, 76, 20, { cmd: 'motion.home', args: { ch: i }, font: 'small' });
+  K.button('motion.home', x + w - 6 - 76, y, 76, 18, { cmd: 'motion.home', args: { ch: i }, font: 'small' });
   let yy = y + 26; const c2 = K.cols(x + 6, w - 12, ['1fr', '1fr'], 4);
   LAYER.forEach(([id, label, min, max], j) => { const b = C.bind(id, { ch: i }), c = j < 2 ? c2[j] : j < 4 ? c2[j - 2] : null;
     const at = c ? c : [x + 6, w - 12], ry = j < 2 ? yy : j < 4 ? yy + 22 : yy + 44 + (j - 4) * 22;
@@ -386,7 +386,7 @@ function layer(x, y, w) {
 /** @param {number} x @param {number} y @param {number} w @param {boolean} scene */
 function tabs(x, y, w, scene) {
   const keys = scene ? ['SCENE', 'SHAPE', 'CHANNEL'] : ['SCENE', 'CHANNEL'], tw = Math.floor((w - 12) / keys.length), now = MA.tabNow(M.song);
-  keys.forEach((key, k) => K.button('motion.tab.' + key, x + 6 + k * tw, y, tw - 2, 20, { cmd: 'motion.tab', args: { key }, label: key==='CHANNEL'?'LAYER':key, on: now === key, font: 'small' }));
+  keys.forEach((key, k) => K.button('motion.tab.' + key, x + 6 + k * tw, y, tw - 2, 18, { cmd: 'motion.tab', args: { key }, label: key==='CHANNEL'?'LAYER':key, on: now === key, font: 'small' }));
 }
 // ======================================================================= the panel, down the right
 const SHORT = /** @type {Record<string, string>} */ ({ SPRITE: 'SPRT', LETTER: 'LETR', TEAPOT: 'TPOT' });
@@ -410,12 +410,12 @@ function panel(solid, x, y, w, h) {
     K.button('motion.play',play[0],y+32,play[1],24,{cmd:'spl.picture',args:{scene:'play'},label:draft.playing?'PAUSE':'PLAY',icon:draft.playing?'stop':'play',tip:'Pause or play this preview'});
     K.button('motion.apply',apply[0],y+32,apply[1],24,{cmd:'spl.picture',args:{scene:'apply'},label:'UPDATE',icon:null,primary:true,tip:'Keep these controls in the scene'});
     K.button('motion.cancel',cancel[0],y+32,cancel[1],24,{cmd:'spl.picture',args:{scene:'cancel'},label:'CANCEL',icon:null,tip:'Leave the scene unchanged'});
-    K.slider('motion.seek',x+10,y+69,w-20,20,{cmd:'spl.picture',args:{scene:'play'},label:'STEP',
+    K.slider('motion.seek',x+10,y+69,w-20,18,{cmd:'spl.picture',args:{scene:'play'},label:'STEP',
       tip:'Pause at this sixteenth of the scene',lw:124,vw:30,min:0,max:MO.len(MA.scene(draft.song,draft.k)),step:1,
       get:()=>Math.floor(draft.at),set:at=>C.exec('spl.picture',{scene:'play',at})});
     const next=V.pictureControls(draft,x+10,y+102,w-20,true);
     const about=window.S88Spl.metadata(draft.src).about;
-    if (about) G.wrap(about,w-20,'ui').forEach((line,i)=>G.text(x+10,next+18+i*14,line,'ink','ui'));
+    if (about) G.wrap(about,w-20,'ui').forEach((line,i)=>K.elide('motion.about.'+i,x+10,next+18+i*14,w-20,line,'ink','ui'));
     return;
   }
   const meter=vid.meter(), end=x+w-6;
@@ -432,12 +432,12 @@ function panel(solid, x, y, w, h) {
   let yy = y + 26;
   if (MA.tabNow(s) === 'CHANNEL') { tabs(x, yy, w, !!sc); layer(x, yy + 28, w); return; }
   if (sc?.panel?.src) {
-    K.button('motion.controls',x+6,yy,w-12,20,{cmd:'spl.picture',args:{scene:'open'},icon:'pMix',label:'CONTROLS',
+    K.button('motion.controls',x+6,yy,w-12,18,{cmd:'spl.picture',args:{scene:'open'},icon:'pMix',label:'CONTROLS',
       tip:'Try the saved settings here. Update keeps them.'});
     yy+=24;
   }
   if (!sc) {
-    K.button('motion.new', x + 6, yy, 130, 20, { cmd: 'motion.new', args:{independent:1}, primary: true });
+    K.button('motion.new', x + 6, yy, 130, 18, { cmd: 'motion.new', args:{independent:1}, primary: true });
     K.label('motion.none1', x + 8, yy + 36, w - 16, 'POINT AT A LOOP TO WATCH IT MOVE.', 'g5', 'small');
     K.label('motion.none2', x + 8, yy + 50, w - 16, 'CLICK TO TRY IT IN SCRIPT. RUN TO KEEP IT.', 'g5', 'small');
     tabs(x, yy + 66, w, false);
@@ -447,22 +447,22 @@ function panel(solid, x, y, w, h) {
     const height=Math.min(200,Math.floor((w-16)/1.6),y+h-top-36-lines.length*14);
     if (height<64) return;
     const width=Math.floor(height*1.6), left=x+Math.floor((w-width)/2), image=tile(name,true);
-    K.elide('motion.preview.title',x+12,top+9,w-24,(info.title || name).toUpperCase(),'ink','head');
+    K.elide('motion.preview.title',x+12,top+9,w-24,(info.title || name).toUpperCase(),'ink','ui');
     G.fill(left-2,top+20,width+4,height+4,'black');
     if (image) G.image(image,left,top+22,width,height);
     K.region(left,top+22,width,height,{id:'motion.preview',cmd:'spl.open',args:{name,preview:true},cursor:'finger',
       tip:'Open this loop in Script',click:()=>V.openPictureScript(name)});
-    lines.forEach((line,i)=>G.text(x+12,top+height+35+i*14,line,'ink','ui'));
+    lines.forEach((line,i)=>K.elide('motion.preview.line.'+i,x+12,top+height+35+i*14,w-24,line,'ink','ui'));
     return;
   }
   // the shapes to add: MOTION's kinds; SOLID's LIBRARY (where the stage is) and a model of one's own
   if (solid) { const cs = K.cols(x + 6, w - 12, ['2fr', '1fr', '1fr'], 2);
-    K.button('motion.lib', cs[0][0], yy, cs[0][1], 20, { cmd: 'solid.lib', label: 'LIBRARY', on: !!u.lib, font: 'small', primary: !u.lib });
-    K.button('motion.chart', cs[1][0], yy, cs[1][1], 20, { cmd: 'solid.add', args: { kind: 'CHART' }, label: 'CHART', font: 'small' });
-    K.button('motion.import', cs[2][0], yy, cs[2][1], 20, { cmd: 'solid.import', label: 'IMPORT', font: 'small' });
+    K.button('motion.lib', cs[0][0], yy, cs[0][1], 18, { cmd: 'solid.lib', label: 'LIBRARY', on: !!u.lib, font: 'small', primary: !u.lib });
+    K.button('motion.chart', cs[1][0], yy, cs[1][1], 18, { cmd: 'solid.add', args: { kind: 'CHART' }, label: 'CHART', font: 'small' });
+    K.button('motion.import', cs[2][0], yy, cs[2][1], 18, { cmd: 'solid.import', label: 'IMPORT', font: 'small' });
     yy += 26; }
   else { const kinds = MO.KINDS, per = kinds.length, aw = Math.floor((w - 12) / per);
-    kinds.forEach((/** @type {string} */ kind, /** @type {number} */ i) => K.button('motion.add.' + kind, x + 6 + (i % per) * aw, yy + Math.floor(i / per) * 22, aw - 2, 20, { cmd: 'motion.add', args: { kind }, label: G.tw(kind, 'small') + 21 <= aw ? kind : '', font: 'small' }));
+    kinds.forEach((/** @type {string} */ kind, /** @type {number} */ i) => K.button('motion.add.' + kind, x + 6 + (i % per) * aw, yy + Math.floor(i / per) * 22, aw - 2, 18, { cmd: 'motion.add', args: { kind }, label: G.tw(kind, 'small') + 21 <= aw ? kind : '', font: 'small' }));
     yy += Math.ceil(kinds.length / per) * 22 + 4; }
   // the scene's shapes, eight a row (both programs' are on the one stage)
   const lw = Math.floor((w - 12) / 8);
@@ -470,18 +470,18 @@ function panel(solid, x, y, w, h) {
   sc.shapes.forEach((q, i) => K.button('motion.pick.' + i, x + 6 + (i % 8) * lw, yy + Math.floor(i / 8) * 20, lw - 2, 18, { cmd: 'motion.pick', args: { value: i }, label: shortOf(q).slice(0, 4), on: MA.sel(s) === i, font: 'small', tip: 'Shape ' + (i + 1) + ': ' + MA.nameOf(q).toLowerCase() }));
   yy += Math.max(1, Math.ceil(sc.shapes.length / 8)) * 20 + 2;
   { const cs = K.cols(x + 6, w - 12, [70, 24, 24, 8, '1fr', '1fr', '1fr'], 2);
-    K.button('motion.del', cs[0][0], yy, cs[0][1], 20, { cmd: 'motion.del', label: 'REMOVE', icon: undefined, font: 'small' });
-    K.button('motion.back', cs[1][0], yy, cs[1][1], 20, { cmd: 'motion.raise', args: { d: -1 }, label: '' });
-    K.button('motion.front', cs[2][0], yy, cs[2][1], 20, { cmd: 'motion.raise', args: { d: 1 }, label: '' });
-    MA.TOOLS.forEach((/** @type {string[]} */ t, /** @type {number} */ i) => K.button('motion.tool.' + t[0], cs[4 + i][0], yy, cs[4 + i][1], 20, { cmd: 'motion.tool', args: { key: t[0] }, label: t[1], font: 'small' })); }
+    K.button('motion.del', cs[0][0], yy, cs[0][1], 18, { cmd: 'motion.del', label: 'REMOVE', icon: undefined, font: 'small' });
+    K.button('motion.back', cs[1][0], yy, cs[1][1], 18, { cmd: 'motion.raise', args: { d: -1 }, label: '' });
+    K.button('motion.front', cs[2][0], yy, cs[2][1], 18, { cmd: 'motion.raise', args: { d: 1 }, label: '' });
+    MA.TOOLS.forEach((/** @type {string[]} */ t, /** @type {number} */ i) => K.button('motion.tool.' + t[0], cs[4 + i][0], yy, cs[4 + i][1], 18, { cmd: 'motion.tool', args: { key: t[0] }, label: t[1], font: 'small' })); }
   yy += 26;
   // the timeline: the cursor, its keys, the tween that leaves the key
   { const cs = K.cols(x + 6, w - 12, [22, 64, 22, '1fr', '1fr'], 2);
-    K.button('motion.kprev', cs[0][0], yy, cs[0][1], 20, { cmd: 'motion.keyGo', args: { d: -1 }, label: '' });
+    K.button('motion.kprev', cs[0][0], yy, cs[0][1], 18, { cmd: 'motion.keyGo', args: { d: -1 }, label: '' });
     K.label('motion.time', cs[1][0], yy + 10, cs[1][1], MA.timeText(vid.playing() ? MO.timeIn(sc, MA.songTime(s)) : MA.at(s)), 'ink', 'ui', 'center');
-    K.button('motion.knext', cs[2][0], yy, cs[2][1], 20, { cmd: 'motion.keyGo', args: { d: 1 }, label: '' });
-    K.button('motion.key', cs[3][0], yy, cs[3][1], 20, { cmd: 'motion.key', label: 'SET KEY', font: 'small' });
-    K.button('motion.keyDel', cs[4][0], yy, cs[4][1], 20, { cmd: 'motion.keyDel', label: 'DROP KEY', font: 'small' }); }
+    K.button('motion.knext', cs[2][0], yy, cs[2][1], 18, { cmd: 'motion.keyGo', args: { d: 1 }, label: '' });
+    K.button('motion.key', cs[3][0], yy, cs[3][1], 18, { cmd: 'motion.key', label: 'SET KEY', font: 'small' });
+    K.button('motion.keyDel', cs[4][0], yy, cs[4][1], 18, { cmd: 'motion.keyDel', label: 'DROP KEY', font: 'small' }); }
   yy += 24;
   { // a row a shape: its keys; the bars and beats ruled; the cursor. A press or a drag moves the cursor
     // (the camera's keys, 43.34, on a row of their own at the top: SOLID's, or a scene whose camera is keyed)
@@ -513,20 +513,20 @@ function panel(solid, x, y, w, h) {
     if (sh.kind === 'CHART') { // its numbers, typed; GROW: keys that build it up a piece at a time
       K.textField('motion.data', x + 6, yy, w - 12 - 74, 18, { cmd: 'solid.data', get: () => { const q = MA.shape(M.song); return q ? String(q.data == null ? '' : q.data) : ''; }, set: (/** @type {string} */ v) => C.exec('solid.data', { value: v }), upper: true, allowEmpty: true, max: 64,
         placeholder: 'the numbers', tip: C.tipOf('solid.data'), font: 'ui' });
-      K.button('motion.grow', x + w - 6 - 70, yy - 1, 70, 20, { cmd: 'solid.grow', label: 'GROW', icon: undefined, font: 'small' });
+      K.button('motion.grow', x + w - 6 - 70, yy, 70, 18, { cmd: 'solid.grow', label: 'GROW', icon: undefined, font: 'small' });
       yy += 22;
     }
     // the key at or before the cursor: how it leaves, whether it waits; then the pose at the cursor (a change is a key there)
     K.pick('motion.ease', x + 6, yy, w - 12 - 74, 18, Object.assign(C.bind('motion.ease', {}), { label: 'TWEEN', lw: 56, opts: MO.EASES }));
-    K.button('motion.wait', x + w - 6 - 70, yy - 1, 70, 20, { cmd: 'motion.wait', label: 'WAIT', font: 'small' });
+    K.button('motion.wait', x + w - 6 - 70, yy, 70, 18, { cmd: 'motion.wait', label: 'WAIT', font: 'small' });
     yy += 22;
     MA.poseOf(sh).forEach((/** @type {any} */ q, /** @type {number} */ i) => control('motion.pose', q, c3[i % 3][0], yy + Math.floor(i / 3) * 22, c3[i % 3][1]));
     return;
   }
   { const cs = K.cols(x + 6, w - 12, ['1fr', 70, 84], 4);
     bar('motion.bars', cs[0], 'motion.bars', {}, 'BARS', 1, MO.MAX_BARS);
-    K.button('motion.loop', cs[1][0], yy - 1, cs[1][1], 20, { cmd: 'motion.loop', label: 'LOOP', icon: undefined, font: 'small' });
-    K.button('motion.remove', cs[2][0], yy - 1, cs[2][1], 20, { cmd: 'motion.remove', label: 'REMOVE', icon: undefined, font: 'small' }); }
+    K.button('motion.loop', cs[1][0], yy, cs[1][1], 18, { cmd: 'motion.loop', label: 'LOOP', icon: undefined, font: 'small' });
+    K.button('motion.remove', cs[2][0], yy, cs[2][1], 18, { cmd: 'motion.remove', label: 'REMOVE', icon: undefined, font: 'small' }); }
   yy += 22;
   if (sc.slot>=vid.CLIP_SLOTS) {
     K.elide('motion.independent',x+8,yy+9,w-16,'Try in Sequence previews this scene before placement.', 'ink','small');
@@ -543,8 +543,8 @@ function panel(solid, x, y, w, h) {
   yy += 22;
   if (solid || MA.camKeyed(s)) { // the camera keyed (43.34): a key at the cursor, taken away, its tween
     const cs = K.cols(x + 6, w - 12, [64, 64, '1fr'], 4);
-    K.button('motion.camKey', cs[0][0], yy - 1, cs[0][1], 20, { cmd: 'solid.camKey', label: '+ CAM', icon: undefined, font: 'small' });
-    K.button('motion.camKeyDel', cs[1][0], yy - 1, cs[1][1], 20, { cmd: 'solid.camKeyDel', label: '- CAM', icon: undefined, font: 'small' });
+    K.button('motion.camKey', cs[0][0], yy, cs[0][1], 18, { cmd: 'solid.camKey', label: '+ CAM', icon: undefined, font: 'small' });
+    K.button('motion.camKeyDel', cs[1][0], yy, cs[1][1], 18, { cmd: 'solid.camKeyDel', label: '- CAM', icon: undefined, font: 'small' });
     K.pick('motion.camEase', cs[2][0], yy, cs[2][1], 18, Object.assign(C.bind('solid.camEase', {}), { label: 'CAM TWEEN', lw: 70, opts: MO.EASES }));
     yy += 22;
   }

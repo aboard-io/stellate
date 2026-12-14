@@ -15,7 +15,7 @@ module.exports = (H, assert) => {
     const bass = M.song.tracks.findIndex(t => t.mode !== 3), lead = M.song.tracks.findIndex((t, i) => i > bass && t.mode !== 3);
     assert(bass >= 0 && lead > bass && !A.zones().length, 'two melodic tracks, no zones');
     H.clickId('kb.zones'); assert.strictEqual(U.page, 'zones', 'ZONES by the keyboard opens the page');
-    assert(H.texts.some(x => /NO ZONES/.test(x.s)), 'it says the keys play the selected track'); lints('KEY ZONES, none');
+    assert(!H.texts.some(x => /^TRANSPOSE$/.test(x.s)) && H.hit('zn.add'), 'no zones: no heads over nothing, one ADD ZONE'); lints('KEY ZONES, none');
     // a split: BASS on every key, then LEAD from C4
     V.selectTrack(bass); const n0 = Doc.history.length; H.clickId('zn.add');
     assert.deepStrictEqual(A.zones(), [{ t: bass, lo: 0, hi: 127 }], 'the first zone: the whole keyboard');

@@ -47,7 +47,7 @@ V.padStripDraw = (t, p, x, y, w, h,source) => {
   }
   yy += 3 * 17;
   stage('mx.pst.eq' + t + '.' + p, x + 1, yy, w - 2, 'EQ'); yy += L.CAP;
-  K.button('mx.peq' + t + '.' + p, bx, yy, bw, L.BAR, { cmd: 'pad.eqOn', args: A, font: 'small', col: 'select', icon: null, label: 'EQ' }); yy += L.ROW;
+  K.button('mx.peq' + t + '.' + p, bx, yy, bw, L.BAR, { cmd: 'pad.eqOn', args: A, font: 'small', icon: null, label: 'EQ' }); yy += L.ROW;
   EQ_ORDER.forEach(([b, l]) => { K.slider('mx.pe' + b + t + '.' + p, bx, b === 'cut' ? yy - 1 : yy, bw, b === 'cut' ? L.BAR + 2 : L.BAR, bindRun('pad.eq', Object.assign({ band: b }, A), { label: l, inside: true, min: 0, max: 127, def: b === 'cut' ? 0 : EQ_DEF()[/** @type {keyof FullEq} */ (b)], fmt: eqFmt(b), col: eqOn ? col : 'g6' })); yy += L.ROW; });
   yy += L.CAP + (L.compact ? 12 : 20) + V.BAR_GAP; // (a pad has no trim of its own: the kit's, on the drum track's strip)
   stage('mx.pst.lev' + t + '.' + p, x + 1, yy, w - 2, 'LEVEL'); yy += L.CAP;
@@ -71,7 +71,7 @@ V.groupStripDraw = (g, x, y, w, h) => {
   const title=G.tw(name,font)<=w-22 ? name : /^GROUP [12]$/.test(name) ? 'BUS '+name.slice(-1) : (g+1)+' '+name;
   K.elide('mx.gn' + g, x + 4, y + 9, w - 22, title, 'ink', font);
   K.region(x, y, w - 16, 18, { id: 'mx.gsel' + g, cursor: 'finger', cmds: ['group.select', 'group.rename'], tip: gr.name + ', a group bus. Click to edit it, double-click to rename it', click: () => C.exec('group.select', A), dbl: () => C.exec('group.rename', A) });
-  K.button('mx.grm' + g, x + w - 15, y + 3, 12, 12, { cmd: 'group.remove', args: A, label: '', icon: 'del', flat: true, face: col, iconSize: 12 });
+  K.button('mx.grm' + g, x + w - 16, y + 2, 14, 14, { cmd: 'group.remove', args: A, label: '', icon: 'del', flat: true, face: col, iconSize: 12 });
   const n = s.tracks.filter(t => ((t.out || 0) | 0) === g + 1).length;
   K.menuButton('mx.gint'+g,x+2,y+19,w-4,14,{cmd:'menu.groupInputs',label:n?n+' IN':'ADD',font:'small',
     icon:'mixRoute',menuW:246,items:()=>App.deskLo.groupInputs(M.song,g),
@@ -97,7 +97,7 @@ V.groupStripDraw = (g, x, y, w, h) => {
   }
   yy += 3 * 17;
   stage('mx.gst.eq' + g, x + 1, yy, w - 2, 'EQ'); yy += L.CAP;
-  K.button('mx.geq' + g, bx, yy, bw, L.BAR, { cmd: 'group.eqOn', args: A, font: 'small', col: 'select', icon: null, label: 'EQ' }); yy += L.ROW;
+  K.button('mx.geq' + g, bx, yy, bw, L.BAR, { cmd: 'group.eqOn', args: A, font: 'small', icon: null, label: 'EQ' }); yy += L.ROW;
   EQ_ORDER.forEach(([b, l]) => { K.slider('mx.ge' + b + g, bx, b === 'cut' ? yy - 1 : yy, bw, b === 'cut' ? L.BAR + 2 : L.BAR, bindRun('group.eq', Object.assign({ band: b }, A), { label: l, inside: true, min: 0, max: 127, def: b === 'cut' ? 0 : EQ_DEF()[/** @type {keyof FullEq} */ (b)], fmt: eqFmt(b), col: eqOn ? col : 'g6' })); yy += L.ROW; });
   // its dynamics now (a bus compressor's reduction)
   const gs = ((M.status && M.status.mix && M.status.mix.groups) || [])[g] || {};
@@ -122,22 +122,22 @@ V.groupStripDraw = (g, x, y, w, h) => {
 V.keyRow = (A, it, x, y, w) => {
   const dyn=V.keyed(it), width=dyn?Math.floor((w-4)/2):w;
   const opts=App.keyOptions(M.song,A), lw=dyn?80:66;
-  K.pick('mx.ikey', x, y, width, 16, Object.assign(bindRun('insert.key', A, {
+  K.pick('mx.ikey', x, y + 1, width, 14, Object.assign(bindRun('insert.key', A, {
     label:App.keyCaption(M.song,it),lw,opts,def:0,menuW:188
   }), {short:(/** @type {number} */ i)=>G.fit(opts[i]?.label || '',width-lw-36,'small')}));
-  if (dyn) K.slider('mx.ikhp',x+width+4,y,w-width-4,16,bindRun('insert.keyHp',A,
+  if (dyn) K.slider('mx.ikhp',x+width+4,y+1,w-width-4,14,bindRun('insert.keyHp',A,
     {label:'LOW CUT',lw:60,vw:46,min:0,max:127,def:0,fmt:App.cutText,col:'g3'}));
 };
 // the master's rows: its EQ, MONO, A/B, and the phase meter (the correlation, the mid and the side)
 /** @param {number} x @param {number} y @param {number} w */
 V.masterDesk = (x, y, w) => {
   const m = (M.song.mix || {}), on = !!m.eq && m.eq.on !== 0, bw = Math.floor((w - 34 - 4 * 3) / 4);
-  K.button('mx.meq', x, y, 30, 16, { cmd: 'mix.eqOn', font: 'small', col: 'select', icon: null, label: 'EQ' });
-  [['low', 'LO'], ['mid', 'MID'], ['high', 'HI'], ['cut', 'LC']].forEach(([b, l], j) => K.slider('mx.me' + b, x + 34 + j * (bw + 3), y, bw, 16, bindRun('mix.eq', { band: b }, { label: l, inside: true, min: 0, max: 127, def: b === 'cut' ? 0 : EQ_DEF()[/** @type {keyof FullEq} */ (b)], fmt: b === 'cut' ? eqFmt(b) : (/** @type {number} */ v) => { const d = Math.round(M.eqDb(v)); return (d > 0 ? '+' : '') + d; }, col: on ? 'g3' : 'g6' }))); // (whole dB: four bars in a row)
+  K.button('mx.meq', x, y + 1, 30, 14, { cmd: 'mix.eqOn', font: 'small', icon: null, label: 'EQ' });
+  [['low', 'LO'], ['mid', 'MID'], ['high', 'HI'], ['cut', 'LC']].forEach(([b, l], j) => K.slider('mx.me' + b, x + 34 + j * (bw + 3), y + 1, bw, 14, bindRun('mix.eq', { band: b }, { label: l, inside: true, min: 0, max: 127, def: b === 'cut' ? 0 : EQ_DEF()[/** @type {keyof FullEq} */ (b)], fmt: b === 'cut' ? eqFmt(b) : (/** @type {number} */ v) => { const d = Math.round(M.eqDb(v)); return (d > 0 ? '+' : '') + d; }, col: on ? 'g3' : 'g6' }))); // (whole dB: four bars in a row)
   const y2 = y + 20;
   K.button('mx.monoL', x, y2, 64, 18, { cmd: 'mix.mono', font: 'small', col: 'amber', ink: 'ink', label: 'MONO' });
-  K.button('mx.abA', x + 68, y2, 54, 18, { cmd: 'mix.ab', args: { v: 0 }, font: 'small', col: 'select', icon: null, label: 'MIX A' });
-  K.button('mx.abB', x + 124, y2, 54, 18, { cmd: 'mix.ab', args: { v: 1 }, font: 'small', col: 'select', icon: null, label: 'MIX B' });
+  K.button('mx.abA', x + 68, y2, 54, 18, { cmd: 'mix.ab', args: { v: 0 }, font: 'small', icon: null, label: 'MIX A' });
+  K.button('mx.abB', x + 124, y2, 54, 18, { cmd: 'mix.ab', args: { v: 1 }, font: 'small', icon: null, label: 'MIX B' });
   K.button('mx.keep',x+182,y2,w-182,18,{cmd:'mix.abForget',label:'KEEP',icon:'check',font:'small'});
   V.stereoMeter(x,y2+23,w);
 };
