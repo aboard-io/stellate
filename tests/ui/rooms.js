@@ -201,5 +201,24 @@ module.exports = (H, assert) => {
       C.exec('room.leave'); assert.strictEqual(M.song.name, name, 'the song put back');
     } finally { if (U.room.id) C.exec('room.leave'); A.setSong(JSON.stringify(start)); H.frames(1); }
   };
+  T['rooms: EAR TRAINING asks with big buttons, from the standard library: a pick right counts, a pick wrong names it, enough right and the step is done'] = async () => {
+    const start = V.clone(M.song);
+    try {
+      await C.exec('room.open', { name: 'ear' }); H.page('studios'); H.frames(1);
+      const spec = A.room(); assert.strictEqual(spec.surface, 'ear'); assert.strictEqual(spec.lesson.length, 6);
+      assert.deepStrictEqual(spec.lesson[4].choices[2].alts[0], [0, 4, 7, 10], 'the seventh, from the theory library');
+      assert(H.hit('room.ear.pick0') && H.hit('room.showBtn') && V.spot, 'the choices, SHOW ME, the rest dimmed');
+      /** a command run while the room's time passes (its notes sound and stop, the next question comes) @param {string} id @param {any} [args] */
+      const run = async (id, args) => { const p = C.exec(id, args); for (let i = 0; i < 40; ++i) { H.wait(250); await H.tick(1); } await p; };
+      await run('room.ear.play'); assert.strictEqual(U.room.phase, 'do', 'START: your turn, the first question played');
+      let e = /** @type {any} */ (A.roomEar()); const wrong = 1 - e.c;
+      await run('room.ear.pick', { i: wrong }); e = A.roomEar();
+      assert.strictEqual(e.wrong, 1); assert.strictEqual(e.picked, wrong); assert.notStrictEqual(e.was, wrong, 'what it was, kept to show');
+      assert(e.c >= 0, 'the next question, asked by itself');
+      for (let k = 0; k < 8 && U.room.phase === 'do'; ++k) await run('room.ear.pick', { i: A.roomEar().c });
+      assert.strictEqual(U.room.phase, 'recap', 'four right'); assert.strictEqual(A.roomEar().right, 4);
+      H.frames(1); assert(H.hit('room.nextBtn'), 'NEXT');
+    } finally { if (U.room.id) C.exec('room.leave'); A.setSong(JSON.stringify(start)); H.frames(1); }
+  };
   return T;
 };

@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 1999,
+ "count": 2031,
  "strings": [
   {
    "id": "004f15d109",
@@ -893,6 +893,13 @@
    ]
   },
   {
+   "id": "0fd2d0d0da",
+   "text": "FIFTH",
+   "at": [
+    "studios/ear:25 oneafter(label)"
+   ]
+  },
+  {
    "id": "0fe7d82f25",
    "text": "Short",
    "at": [
@@ -1020,6 +1027,13 @@
     "pictures/marble:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "11a66854c0",
+   "text": "UP",
+   "at": [
+    "studios/ear:16 oneafter(label)"
+   ]
   },
   {
    "id": "11b9752085",
@@ -1175,6 +1189,14 @@
    "at": [
     "courses/drums:174 guide(prompt)"
    ]
+  },
+  {
+   "id": "1417559750",
+   "text": "Hear a sound, pick what it was. Up or down, kick or snare, major or minor, the intervals, the chords. Two or three big buttons, nothing else.",
+   "at": [
+    "studios/ear:3 @about"
+   ],
+   "max": 180
   },
   {
    "id": "1447dac386",
@@ -1787,7 +1809,7 @@
    "id": "1e2719ddc4",
    "text": "Press PLAY: every section is yours now. Choose HEAR THE BAND to compare.",
    "at": [
-    "libraries/genre-room:464 step(ask)"
+    "libraries/genre-room:431 step(ask)"
    ]
   },
   {
@@ -2427,6 +2449,14 @@
    ]
   },
   {
+   "id": "29eafff6e4",
+   "text": "Ear Training",
+   "at": [
+    "studios/ear:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "29fec1fa79",
    "text": "EACH NOTE A LITTLE EARLY OR LATE, A LITTLE LOUDER OR SOFTER: TIME IN TWELFTHS OF A STEP, BOTH WAYS",
    "at": [
@@ -2493,6 +2523,13 @@
    ]
   },
   {
+   "id": "2ad0fe6dc5",
+   "text": "Three chords",
+   "at": [
+    "studios/ear:27 earstep(goal)"
+   ]
+  },
+  {
    "id": "2ae143ec8e",
    "text": "Station ident",
    "at": [
@@ -2548,6 +2585,13 @@
    "text": "Sample and hold catches noise at a steady rate. Each step is a new random cutoff: the sound of a lab in 1970.",
    "at": [
     "studios/east-coast:52 step(recap)"
+   ]
+  },
+  {
+   "id": "2bb9584306",
+   "text": "An octave is the same note, higher. A fifth is open and strong, the power chord. A third is sweet, the middle of a chord.",
+   "at": [
+    "studios/ear:26 earstep(recap)"
    ]
   },
   {
@@ -2613,6 +2657,13 @@
    "text": "A SECOND VOICE IN THE SCALE, ABOVE OR BELOW, ON THE NOTES WHERE THE DICE FALL UNDER CHANCE",
    "at": [
     "mangles/harmony:5 about"
+   ]
+  },
+  {
+   "id": "2d133afb24",
+   "text": "Major or minor scale",
+   "at": [
+    "studios/ear:30 earstep(goal)"
    ]
   },
   {
@@ -2791,6 +2842,13 @@
    "text": "YOUR PIECE",
    "at": [
     "courses/counterpoint:193 phase(title)"
+   ]
+  },
+  {
+   "id": "30e504c829",
+   "text": "DOWN",
+   "at": [
+    "studios/ear:16 oneafter(label)"
    ]
   },
   {
@@ -4213,6 +4271,13 @@
    ]
   },
   {
+   "id": "4951f57d62",
+   "text": "One chord. Is it bright, or dark?",
+   "at": [
+    "studios/ear:21 earstep(ask)"
+   ]
+  },
+  {
    "id": "496e44cd4a",
    "text": "Auto-Wah patch",
    "at": [
@@ -4363,6 +4428,15 @@
    "text": "Make it squelch",
    "at": [
     "studios/acid-line:29 step(goal)"
+   ]
+  },
+  {
+   "id": "4c4ad772bb",
+   "text": "MAJOR",
+   "at": [
+    "studios/ear:22 together(label)",
+    "studios/ear:28 together(label)",
+    "studios/ear:31 oneafter(label)"
    ]
   },
   {
@@ -4661,7 +4735,7 @@
    "id": "50bf00b4ef",
    "text": ". Open it in the editor to keep going.",
    "at": [
-    "libraries/genre-room:466 step(recap)"
+    "libraries/genre-room:433 step(recap)"
    ]
   },
   {
@@ -4715,6 +4789,15 @@
    ]
   },
   {
+   "id": "51eb45a76d",
+   "text": "MINOR",
+   "at": [
+    "studios/ear:22 together(label)",
+    "studios/ear:28 together(label)",
+    "studios/ear:31 oneafter(label)"
+   ]
+  },
+  {
    "id": "5206d60428",
    "text": "Monitor wall",
    "at": [
@@ -4750,6 +4833,13 @@
    "text": "Knobs: COLOR, LEVEL.",
    "at": [
     "libraries/east:197 @module about"
+   ]
+  },
+  {
+   "id": "528b94613c",
+   "text": "Kick, snare or hat",
+   "at": [
+    "studios/ear:18 earstep(goal)"
    ]
   },
   {
@@ -5548,6 +5638,13 @@
    "max": 40
   },
   {
+   "id": "6072adde6d",
+   "text": "Major or minor",
+   "at": [
+    "studios/ear:21 earstep(goal)"
+   ]
+  },
+  {
    "id": "60878eac8a",
    "text": "Tap four beats to a bar. Now play the root on every tap. Can you hear the pulse more clearly?",
    "at": [
@@ -5869,6 +5966,13 @@
    "text": "An organ answers between the plucks. Try following just the lower voice.",
    "at": [
     "lessons/one:56 say"
+   ]
+  },
+  {
+   "id": "651788ddc1",
+   "text": "A scale, up. Major, or minor?",
+   "at": [
+    "studios/ear:30 earstep(ask)"
    ]
   },
   {
@@ -6553,7 +6657,7 @@
    "id": "70716730c0",
    "text": "Choose HEAR THE BAND: a ",
    "at": [
-    "libraries/genre-room:439 step(ask)"
+    "libraries/genre-room:406 step(ask)"
    ]
   },
   {
@@ -6695,6 +6799,13 @@
    "text": "Clap on two and four. Is the offbeat kick easier to place now?",
    "at": [
     "lessons/space:27 say"
+   ]
+  },
+  {
+   "id": "7213d8e791",
+   "text": "A seventh is a major chord with one more note on top. It leans: it wants to move to the next chord.",
+   "at": [
+    "studios/ear:29 earstep(recap)"
    ]
   },
   {
@@ -7168,6 +7279,13 @@
    ]
   },
   {
+   "id": "7a96046b68",
+   "text": "Two notes. Does the second go up, or down?",
+   "at": [
+    "studios/ear:15 earstep(ask)"
+   ]
+  },
+  {
    "id": "7aa8eb05af",
    "text": "The empty song is ready.",
    "at": [
@@ -7450,6 +7568,13 @@
    ]
   },
   {
+   "id": "80b3ddba0f",
+   "text": "EAR TRAINING",
+   "at": [
+    "studios/ear:11 map:title"
+   ]
+  },
+  {
    "id": "80b8828dd5",
    "text": "Patch LFO TRI into the PITCH of both oscillators, then hold a high note.",
    "at": [
@@ -7508,6 +7633,13 @@
    ]
   },
   {
+   "id": "816ff0987f",
+   "text": "How far apart",
+   "at": [
+    "studios/ear:24 earstep(goal)"
+   ]
+  },
+  {
    "id": "81f7a47eb9",
    "text": "Start each bar on its root. Use two slides and two accents.",
    "at": [
@@ -7562,7 +7694,7 @@
    "id": "822947f5da",
    "text": "{o}. It runs at {b} beats a minute, {t}, in {m}. Now you write one.",
    "at": [
-    "libraries/genre-room:441 step(recap)"
+    "libraries/genre-room:408 step(recap)"
    ],
    "vars": [
     "o",
@@ -7972,6 +8104,13 @@
    ]
   },
   {
+   "id": "8a9f34f94f",
+   "text": "The kick is low and round, the snare a crack in the middle, the hat a tick up high. A beat is these three taking turns.",
+   "at": [
+    "studios/ear:20 earstep(recap)"
+   ]
+  },
+  {
    "id": "8ab7b1a6d9",
    "text": "Click the outlined KEYS cell in section 3. Choose COPY NOTES.",
    "at": [
@@ -8214,6 +8353,13 @@
    ]
   },
   {
+   "id": "8e945b0a87",
+   "text": "SNARE",
+   "at": [
+    "studios/ear:19 drumhit(label)"
+   ]
+  },
+  {
    "id": "8e9d02c442",
    "text": "A big kit, smashed and punched, in a gated reverb and a big room",
    "at": [
@@ -8246,7 +8392,7 @@
    "id": "8f34ff3a53",
    "text": "Hear your ",
    "at": [
-    "libraries/genre-room:462 step(goal)"
+    "libraries/genre-room:429 step(goal)"
    ]
   },
   {
@@ -8923,6 +9069,13 @@
    ]
   },
   {
+   "id": "9976498bc5",
+   "text": "KICK",
+   "at": [
+    "studios/ear:19 drumhit(label)"
+   ]
+  },
+  {
    "id": "9992ac727a",
    "text": "An accent opens the filter and adds force. Hear how a bright note shifts the emphasis in this faster C minor line.",
    "at": [
@@ -9515,6 +9668,13 @@
    "max": 180
   },
   {
+   "id": "a50aba57a0",
+   "text": "THIRD",
+   "at": [
+    "studios/ear:25 oneafter(label)"
+   ]
+  },
+  {
    "id": "a523a93231",
    "text": "Find both marks again.",
    "at": [
@@ -9578,7 +9738,7 @@
    "id": "a5a2ef3f44",
    "text": " song",
    "at": [
-    "libraries/genre-room:462 step(goal)"
+    "libraries/genre-room:429 step(goal)"
    ]
   },
   {
@@ -10128,6 +10288,13 @@
    "max": 140
   },
   {
+   "id": "af23514c86",
+   "text": "Major sounds bright, minor darker. One note makes the difference: the middle one, the third, a half step lower in minor.",
+   "at": [
+    "studios/ear:23 earstep(recap)"
+   ]
+  },
+  {
    "id": "af29987f90",
    "text": "THIRD SPECIES",
    "at": [
@@ -10152,7 +10319,7 @@
    "id": "af4010c2a2",
    "text": " song, written by you. The song's form is ",
    "at": [
-    "libraries/genre-room:466 step(recap)"
+    "libraries/genre-room:433 step(recap)"
    ]
   },
   {
@@ -10352,6 +10519,13 @@
    ]
   },
   {
+   "id": "b2b7ea1545",
+   "text": "One drum. Which one?",
+   "at": [
+    "studios/ear:18 earstep(ask)"
+   ]
+  },
+  {
    "id": "b2d1453255",
    "text": "Play between beats. Bring one root in early and hold it into the next bar.",
    "at": [
@@ -10486,7 +10660,7 @@
    "id": "b45b37f29c",
    "text": "That is a ",
    "at": [
-    "libraries/genre-room:466 step(recap)"
+    "libraries/genre-room:433 step(recap)"
    ]
   },
   {
@@ -10537,7 +10711,7 @@
    "id": "b4d059d0e0",
    "text": "Hear ",
    "at": [
-    "libraries/genre-room:437 step(goal)"
+    "libraries/genre-room:404 step(goal)"
    ]
   },
   {
@@ -10842,6 +11016,13 @@
    ]
   },
   {
+   "id": "ba08bcd231",
+   "text": "One chord. Major, minor, or a seventh?",
+   "at": [
+    "studios/ear:27 earstep(ask)"
+   ]
+  },
+  {
    "id": "ba291f7551",
    "text": "Modulation is one module's output moving another's control. The same cable into CUTOFF would be a wah.",
    "at": [
@@ -11040,7 +11221,7 @@
    "id": "be9b13af82",
    "text": " song by the studio's band. Listen to what the drums, the bass, the keys and the lead each do.",
    "at": [
-    "libraries/genre-room:439 step(ask)"
+    "libraries/genre-room:406 step(ask)"
    ]
   },
   {
@@ -11605,6 +11786,13 @@
    "text": "QUARTERLY RESULTS: ",
    "at": [
     "songs/quarterly-results:201 say"
+   ]
+  },
+  {
+   "id": "c8225f1322",
+   "text": "HAT",
+   "at": [
+    "studios/ear:19 drumhit(label)"
    ]
   },
   {
@@ -12515,6 +12703,13 @@
    ]
   },
   {
+   "id": "d681c1faa2",
+   "text": "A melody is notes going up and down. You can hear which way before you can name how far.",
+   "at": [
+    "studios/ear:17 earstep(recap)"
+   ]
+  },
+  {
    "id": "d682d0f305",
    "text": " SECTIONS, ",
    "at": [
@@ -12802,6 +12997,13 @@
    "text": "Listen to the low C. Leave a little space after it and count four beats.",
    "at": [
     "lessons/acid:33 say"
+   ]
+  },
+  {
+   "id": "daeecc2426",
+   "text": "SEVENTH",
+   "at": [
+    "studios/ear:28 together(label)"
    ]
   },
   {
@@ -13491,6 +13693,13 @@
    ]
   },
   {
+   "id": "e63aba8585",
+   "text": "Up or down",
+   "at": [
+    "studios/ear:15 earstep(goal)"
+   ]
+  },
+  {
    "id": "e6615b9a01",
    "text": "Pick a depth that leaves room for a melody and play over the chord.",
    "at": [
@@ -13774,7 +13983,7 @@
    "id": "ebd2a2ba2c",
    "text": "Write the ",
    "at": [
-    "libraries/genre-room:453 let goal"
+    "libraries/genre-room:420 let goal"
    ]
   },
   {
@@ -13998,6 +14207,13 @@
    "text": "The outlined notes are chords. The solid line is the bass.",
    "at": [
     "courses/bass:34 card(text)"
+   ]
+  },
+  {
+   "id": "efc74dfd90",
+   "text": "Two notes. An octave, a fifth, or a third?",
+   "at": [
+    "studios/ear:24 earstep(ask)"
    ]
   },
   {
@@ -14487,6 +14703,13 @@
    ]
   },
   {
+   "id": "f837813a03",
+   "text": "OCTAVE",
+   "at": [
+    "studios/ear:25 oneafter(label)"
+   ]
+  },
+  {
    "id": "f843ad03eb",
    "text": "Try a station break. Turn Drift down to centre the picture, switch to squares and cut the colours into broad bands.",
    "at": [
@@ -14700,6 +14923,13 @@
    "text": "The drums enter after four bars. When do they drop out?",
    "at": [
     "lessons/acid:95 say"
+   ]
+  },
+  {
+   "id": "fae817418b",
+   "text": "The same idea as the chords, all the way up: the major scale is bright, the minor scale darker.",
+   "at": [
+    "studios/ear:32 earstep(recap)"
    ]
   },
   {

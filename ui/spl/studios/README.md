@@ -46,6 +46,15 @@ line, a melody with room to breathe. `writestep(section, part, ...)` shows the b
 `fits(section, part)` checks yours against the genre's rules as you write, each rule shown beside NOTES. Change a
 sentence in genre-room and five hundred lessons change.
 
+### A room that listens
+
+[Ear Training](ear.spl) is the `ear` surface: a question played, two or three big buttons, nothing else on screen.
+`earstep(goal, ask, choices, need, recap)` makes a step; a choice is `together(label, tones)` (a chord),
+`oneafter(label, lines)` (a line, any of several) or `drumhit(label, pad)`, its tones in semitones from a root the room
+picks each time. SHOW ME plays each choice once, named; then each pick counts, a wrong one names and plays what it
+was, and `heard(need)` right finishes the step. Rooms may `use` the standard library (theory, rhythm, notes, lists), so
+the chords come from `chord_tones("7")`, the scales from `scale("MINOR")`.
+
 ## Wire a studio tool
 
 Open [Tape Loop](tool-tape-loop.spl) in Script. Find the three `Cx` nodes. Their values put the first three playback heads a quarter, a half and three quarters of the way around the tape. Try moving the first head to `0.125`. **Run** creates a separate patch in Music Effect Design. The original tool stays in the studio.

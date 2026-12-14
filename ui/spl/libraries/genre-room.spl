@@ -6,6 +6,8 @@
 # checked against the genre's rules, until every section is yours. Every genre in the catalogue makes one; change the
 # words here and every lesson changes.
 use "room"
+use "theory"
+use "rhythm"
 
 # ---- reading the record
 
@@ -41,9 +43,8 @@ end
 # the steps of the first bar where a lane (or a theme) plays: "x...x..." -> [0, 4]
 def hits(s, n)
   let out = []
-  for i in range(min(n, len(s)))
-    let c = s[i]
-    if c != "." and c != "-"
+  for i in grid_hits(s)
+    if i < n
       push(out, i)
     end
   end
@@ -52,16 +53,7 @@ end
 
 # a step as it is counted aloud: 0 -> "1", 2 -> "1 and", 1 -> "1 e", 3 -> "1 a" (triplets: "1", "1 trip", "1 let")
 def counted(g, i)
-  let b = beat_steps(g)
-  let at = str(floor(i / b) + 1)
-  let sub = i - floor(i / b) * b
-  if sub == 0
-    return at
-  end
-  if b == 3
-    return at + [" ", " trip", " let"][sub]
-  end
-  return at + [" ", " e", " and", " a"][sub]
+  return count_aloud(i, beat_steps(g))
 end
 
 def counts_list(g, steps)
@@ -204,10 +196,6 @@ def bass_words(g)
   return words + format(" {w} land with the kick, the rest between.", {w: with})
 end
 
-def modes()
-  return {ION: [0, 2, 4, 5, 7, 9, 11], DOR: [0, 2, 3, 5, 7, 9, 10], PHR: [0, 1, 3, 5, 7, 8, 10], LYD: [0, 2, 4, 6, 7, 9, 11],
-    MIX: [0, 2, 4, 5, 7, 9, 10], AEO: [0, 2, 3, 5, 7, 8, 10], HAR: [0, 2, 3, 5, 7, 8, 11]}
-end
 def mode_names()
   return {ION: "major", DOR: "dorian, a minor with a bright sixth", PHR: "phrygian, a minor that falls a half step home",
     LYD: "lydian, a major with a raised fourth", MIX: "mixolydian, a major with a flat seventh", AEO: "natural minor",
@@ -218,30 +206,9 @@ def chord_names()
     DOM7: "dominant sevenths on every chord", JAZZ: "sevenths, with a dominant V"}
 end
 
-# a degree of the mode as a numeral: upper case major, lower case minor, a small circle diminished
-def numeral(mode, d)
-  let s = modes()[mode]
-  let third = s[(d + 2) - floor((d + 2) / 7) * 7] - s[d]
-  let fifth = s[(d + 4) - floor((d + 4) / 7) * 7] - s[d]
-  if third < 0
-    third = third + 12
-  end
-  if fifth < 0
-    fifth = fifth + 12
-  end
-  let n = ["I", "II", "III", "IV", "V", "VI", "VII"][d]
-  if third == 4
-    return n
-  end
-  if fifth == 6
-    return lower(n) + "°"
-  end
-  return lower(n)
-end
-
 def chord_words(g)
   let mode = g.mode
-  if not has(modes(), mode)
+  if not has(mode_names(), mode)
     mode = "AEO"
   end
   let ns = []

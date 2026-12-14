@@ -1,0 +1,34 @@
+# @title Ear Training
+# @icon speaker
+# @about Hear a sound, pick what it was. Up or down, kick or snare, major or minor, the intervals, the chords. Two or three big buttons, nothing else.
+use "room"
+use "theory"
+
+# each step plays its choices once, named (SHOW ME), then asks: a question played, you pick. Get NEED right and the
+# step is done. The tones come from the theory library, so a chord here is the chord the machine plays everywhere
+
+let room = {
+  title: "EAR TRAINING",
+  surface: "ear",
+  sound: "HOUSE",
+  lesson: [
+    earstep("Up or down", "Two notes. Does the second go up, or down?",
+      [oneafter("UP", [[0, 2], [0, 4], [0, 7], [0, 12]]), oneafter("DOWN", [[2, 0], [4, 0], [7, 0], [12, 0]])], 4,
+      "A melody is notes going up and down. You can hear which way before you can name how far."),
+    earstep("Kick, snare or hat", "One drum. Which one?",
+      [drumhit("KICK", 0), drumhit("SNARE", 1), drumhit("HAT", 3)], 4,
+      "The kick is low and round, the snare a crack in the middle, the hat a tick up high. A beat is these three taking turns."),
+    earstep("Major or minor", "One chord. Is it bright, or dark?",
+      [together("MAJOR", chord_tones("MAJ")), together("MINOR", chord_tones("MIN"))], 5,
+      "Major sounds bright, minor darker. One note makes the difference: the middle one, the third, a half step lower in minor."),
+    earstep("How far apart", "Two notes. An octave, a fifth, or a third?",
+      [oneafter("OCTAVE", [[0, 12]]), oneafter("FIFTH", [[0, 7]]), oneafter("THIRD", [[0, 4]])], 5,
+      "An octave is the same note, higher. A fifth is open and strong, the power chord. A third is sweet, the middle of a chord."),
+    earstep("Three chords", "One chord. Major, minor, or a seventh?",
+      [together("MAJOR", chord_tones("MAJ")), together("MINOR", chord_tones("MIN")), together("SEVENTH", chord_tones("7"))], 5,
+      "A seventh is a major chord with one more note on top. It leans: it wants to move to the next chord."),
+    earstep("Major or minor scale", "A scale, up. Major, or minor?",
+      [oneafter("MAJOR", [scale("MAJOR") + [12]]), oneafter("MINOR", [scale("MINOR") + [12]])], 4,
+      "The same idea as the chords, all the way up: the major scale is bright, the minor scale darker.")
+  ]
+}

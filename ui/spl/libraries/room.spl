@@ -175,6 +175,33 @@ def both(a, b)
   return {all: [a, b]}
 end
 
+# ---- listening: a question played, and you pick what you heard (the "ear" surface)
+
+# a choice heard as a chord: its tones together, in semitones from a root the room picks each time
+def together(label, tones)
+  return {label: label, alts: [tones], together: true}
+end
+# a choice heard as a line: its tones one after another. ALTS, a list of lines, any one of them
+def oneafter(label, alts)
+  return {label: label, alts: alts, together: false}
+end
+# a choice heard as one drum: the kit's pad (0 KICK, 1 SNARE, 2 CLAP, 3 HAT, 4 OPEN, 5 TOM, 6 RIM, 7 BELL)
+def drumhit(label, pad)
+  return {label: label, pad: pad}
+end
+# SHOW: each choice played once, named
+def hearchoices()
+  return {do: "choices"}
+end
+# done when you have picked right N times
+def heard(n)
+  return {heard: n}
+end
+# a listening step: the choices shown once, then questions until NEED are right
+def earstep(goal, ask, choices, need, recap)
+  return {goal: goal, show: [hearchoices()], ask: ask, check: heard(need), recap: recap, choices: choices}
+end
+
 # ---- a step, and the controls a room shows big
 
 # GOAL: a short line, what you are after. SHOW: a list of actions. ASK: what to do, in your hands. CHECK: when it is

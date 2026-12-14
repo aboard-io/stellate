@@ -52,6 +52,11 @@ function room(r) {
   const c = V.header(r, spec.title, icon, 'ink');
   const hy = r.y + 4;
   const st0 = /** @type {any} */ (A.roomStep()), writing = spec.surface === 'band' && !!st0 && !!st0.section && st0.part != null;
+  if (spec.surface === 'ear' && !U.room.finished) { // (listening: the question, big buttons, nothing else)
+    K.button('room.leave', r.x + r.w - 100, hy, 94, 18, { cmd: 'room.leave', label: 'LEAVE', font: 'small' });
+    V.spot = r;
+    return listen(spec, c.x, c.y, c.w, c.h);
+  }
   if (writing && lessonOn && !U.room.finished) { // (writing a part: that alone, big, and the rest of the window dimmed)
     K.button('room.leave', r.x + r.w - 196, hy, 90, 18, { cmd: 'room.leave', label: 'LEAVE', font: 'small' });
     K.button('room.lesson', r.x + r.w - 100, hy, 94, 18, { cmd: 'room.lesson', label: 'ALL TOOLS', font: 'small', tip: 'Every tool of NOTES, and the lesson put away' });
@@ -247,6 +252,46 @@ function write(spec, st, x, y, w, h) {
     K.button('room.nextBtn', bx, by, bw, bh, { cmd: 'room.next', primary: true, label: k >= steps.length - 1 ? 'FINISH' : 'NEXT', font: 'ui' });
     K.button('room.write.play', bx - bw - 10, by, bw, bh, { cmd: 'room.play', label: A.playing() ? 'STOP' : 'PLAY', icon: A.playing() ? 'stop' : 'play', font: 'ui' });
     K.button('room.redo', bx - 2 * (bw + 10), by, bw, bh, { cmd: 'room.step', args: { k }, label: 'AGAIN', font: 'ui' });
+  }
+}
+
+/** listening: one sentence, a big PLAY, the choices as big buttons, and how it went with the last one. SHOW ME
+ * plays each choice and lights its button; your turn: hear, pick, the next one plays itself
+ * @param {any} spec @param {number} x @param {number} y @param {number} w @param {number} h */
+function listen(spec, x, y, w, h) {
+  G.fill(x, y - 6, w, h + 6, 'ink');
+  const e = A.roomEar(), steps = /** @type {any[]} */ (spec.lesson), k = U.room.step, s = steps[k], phase = U.room.phase; if (!e || !s) return;
+  K.label('room.ear.goal', x + 20, y + 18, w - 300, (k + 1) + ' OF ' + steps.length + ' · ' + s.goal.toUpperCase(), 'white', 'title');
+  G.fill(x + w - 260, y + 16, 150, 4, 'g3'); G.fill(x + w - 260, y + 16, Math.round(150 * U.room.done.filter(Boolean).length / steps.length), 4, 'plus');
+  if (k > 0) K.button('room.backBtn', x + w - 100, y + 8, 84, 22, { cmd: 'room.back', label: 'BACK', font: 'small' });
+  const say = phase === 'recap' ? s.recap : phase === 'show' ? 'Each one, once: ' + (U.room.said || '') : s.ask;
+  G.wrap(say, w - 40, 'big').slice(0, 3).forEach((l, i) => G.text(x + 20, y + 54 + i * 26, l, phase === 'show' ? 'g10' : 'white', 'big'));
+  // the choices: big, side by side; lit while SHOW ME plays one, green or amber after a pick
+  const n = e.choices.length, gap = 24, bw = Math.min(260, Math.floor((w - 40 - gap * (n - 1)) / n)), bh = 110, total = n * bw + (n - 1) * gap;
+  const bx0 = x + Math.floor((w - total) / 2), by = y + Math.floor(h / 2) - 30;
+  const shown = e.mine && e.picked >= 0 && phase === 'do'; // (the last answer: your pick, and the right one)
+  e.choices.forEach((ch, i) => {
+    const lit = phase === 'show' && U.room.focus.includes(ch.label);
+    const col = lit ? 'amber' : shown && i === e.was ? 'plus' : shown && i === e.picked ? 'rec' : undefined;
+    K.button('room.ear.pick' + i, bx0 + i * (bw + gap), by, bw, bh, { cmd: 'room.ear.pick', args: { i }, label: ch.label, icon: null, font: 'big', col, on: !!col });
+  });
+  // under the choices: how the last went, and the count
+  const fy = by + bh + 40;
+  if (phase === 'do' && e.mine) {
+    if (shown) G.ctext(x, fy, w, e.ok ? '✓ YES: ' + e.choices[e.was].label : 'NO: THAT WAS ' + e.choices[e.was].label, e.ok ? 'plus' : 'amber', 'big');
+    G.ctext(x, fy + 32, w, e.right + ' OF ' + e.need + ' RIGHT', 'g10', 'title');
+  } else if (phase === 'goal') G.ctext(x, fy, w, 'Hear each one first, or start.', 'g10', 'big');
+  // the buttons for now
+  const b2 = 170, bb = 48, yb = y + h - bb - 16, xr = x + w - 20 - b2;
+  if (phase === 'goal') {
+    K.button('room.showBtn', xr, yb, b2, bb, { cmd: 'room.show', label: 'SHOW ME', primary: true, font: 'ui' });
+    K.button('room.ear.play', xr - b2 - 12, yb, b2, bb, { cmd: 'room.ear.play', label: 'START', icon: 'play', font: 'ui' });
+  } else if (phase === 'do') {
+    K.button('room.ear.play', xr, yb, b2, bb, { cmd: 'room.ear.play', label: 'PLAY IT AGAIN', icon: 'play', primary: true, font: 'ui' });
+    K.button('room.showAgain', xr - b2 - 12, yb, b2, bb, { cmd: 'room.show', label: 'HEAR EACH', font: 'ui' });
+  } else if (phase === 'recap') {
+    K.button('room.nextBtn', xr, yb, b2, bb, { cmd: 'room.next', primary: true, label: k >= steps.length - 1 ? 'FINISH' : 'NEXT', font: 'ui' });
+    K.button('room.redo', xr - b2 - 12, yb, b2, bb, { cmd: 'room.step', args: { k }, label: 'AGAIN', font: 'ui' });
   }
 }
 

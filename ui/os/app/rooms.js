@@ -14,14 +14,16 @@ const A = window.S88App, C = window.S88C, M = window.S88, U = window.S88State.U,
 const L = window.S88L, P = window.S88Spl;
 
 /** @typedef {{ do: string, members?: number[], section?: string, part?: number, from?: string, to?: string, module?: string, knob?: string, value?: number, n?: number, s?: number, ms?: number, text?: string }} RoomAction */
-/** @typedef {{ fits?: [string, number], hearing?: number[], bpm?: [string, number], swing?: [string, number], ran?: string, tuning?: string, cable?: string[], free?: string, knob?: string[], way?: string, value?: number, played?: number, passes?: boolean, slides?: number, accents?: number, changed?: number, all?: RoomCheck[] }} RoomCheck */
-/** @typedef {{ goal: string, show?: RoomAction[], ask?: string, check?: RoomCheck, recap: string, phase?: number, section?: string, part?: number }} RoomStep */
+/** @typedef {{ fits?: [string, number], heard?: number, hearing?: number[], bpm?: [string, number], swing?: [string, number], ran?: string, tuning?: string, cable?: string[], free?: string, knob?: string[], way?: string, value?: number, played?: number, passes?: boolean, slides?: number, accents?: number, changed?: number, all?: RoomCheck[] }} RoomCheck */
+/** @typedef {{ goal: string, show?: RoomAction[], ask?: string, check?: RoomCheck, recap: string, phase?: number, section?: string, part?: number, choices?: { label: string, alts?: number[][], together?: boolean, pad?: number }[] }} RoomStep */
 /** @typedef {{ title: string, surface: string, genre?: string, tuning?: string, setup?: string, course?: string, track?: number, tempo?: number, steps?: boolean, start?: RoomAction[], knobs?: { module: string, knob: string, label: string }[], lesson: RoomStep[] }} RoomSpec */
 
 /** @type {RoomSpec | null} */
 let spec = null;
 
 // ---- reading a room: as data, with no commands (its own library only)
+// the libraries a room may use: its own words, and the standard library (theory, rhythm, notes, lists, with what they bring)
+const ROOM_LIBS = ['room', 'genre-room', 'ear-room', 'theory', 'theory-tables', 'pitch', 'intervals', 'rhythm', 'euclid', 'notes', 'lists'];
 /** @param {string} src @returns {Promise<RoomSpec>} */
 A.readRoom = async (src, genre, form) => {
   const parsed = P.parse(src);
@@ -31,11 +33,11 @@ A.readRoom = async (src, genre, form) => {
   // (and the song's sections, `form`: a band room's song is made before the lesson is written, so it can follow it)
   const session = { vars: new Map(g ? [['genre', g], ['form', form || []]] : []), defs: Object.create(null), loaded: new Set(), rng: 88 };
   const result = await P.run(src, { song: () => ({}), has: () => false, check: () => [], exec: () => false, whyNot: () => 'A room declares; it runs no commands.',
-    lib: (/** @type {string} */ name) => name === 'room' || name === 'genre-room' ? A.splHost.lib(name) : null }, session);
+    lib: (/** @type {string} */ name) => ROOM_LIBS.includes(name) ? A.splHost.lib(name) : null }, session);
   if (!result.ok) throw Object.assign(Error(result.error || 'Check the room source.'), { line: result.line });
   const room = /** @type {RoomSpec} */ (session.vars.get('room'));
   if (!room || typeof room.title !== 'string' || !Array.isArray(room.lesson)) throw Error('Declare let room with a title and a lesson.');
-  if (!['rack', 'counterpoint', 'band'].includes(room.surface)) throw Error('Choose the surface "rack", "counterpoint" or "band".');
+  if (!['rack', 'counterpoint', 'band', 'ear'].includes(room.surface)) throw Error('Choose the surface "rack", "counterpoint", "band" or "ear".');
   return room;
 };
 
@@ -161,6 +163,44 @@ function fit(k, part) {
 }
 A.roomFit = () => { const s = A.roomStep(); return s && s.section && s.part != null ? fit(s.section, s.part) : null; };
 A.roomForm = () => form;
+
+// ---- listening (the ear surface): a question played, a choice picked. Each question picks a choice, a line of it
+// and a root at random; a pick right counts, a pick wrong names what it was and plays it again
+/** @typedef {{ label: string, alts?: number[][], together?: boolean, pad?: number }} EarChoice */
+const ear = { step: -1, t0: 0, right: 0, wrong: 0, c: -1, root: 60, alt: 0, picked: -1, was: -1, ok: false, busy: false };
+/** a choice sounded: a drum, a chord, or a line @param {EarChoice} ch @param {number} root @param {number} alt */
+const sound = async (ch, root, alt) => {
+  try { if (M.start) M.start(); } catch (e) { /* no engine */ }
+  const on = (/** @type {number} */ t, /** @type {number} */ n) => { try { M.noteOn(t, n, 104); } catch (e) { /* no engine */ } };
+  const off = (/** @type {number} */ t, /** @type {number} */ n) => { try { M.noteOff(t, n); } catch (e) { /* no engine */ } };
+  if (ch.pad != null) { on(0, ch.pad); await wait(500); off(0, ch.pad); return; }
+  const tones = (ch.alts || [[0]])[alt % Math.max(1, (ch.alts || []).length)] || [0];
+  if (ch.together) { for (const d of tones) on(2, root + d); await wait(1100); for (const d of tones) off(2, root + d); return; }
+  for (const d of tones) { on(2, root + d); await wait(ch.alts && tones.length > 3 ? 260 : 520); off(2, root + d); }
+};
+const earFresh = () => { if (ear.step !== U.room.step || ear.t0 !== U.room.t0) Object.assign(ear, { step: U.room.step, t0: U.room.t0, right: 0, wrong: 0, c: -1, picked: -1, was: -1 }); };
+const earAsk = async () => {
+  const st = A.roomStep(), chs = /** @type {EarChoice[]} */ ((st && st.choices) || []); if (!chs.length) return;
+  earFresh();
+  if (ear.c < 0) Object.assign(ear, { c: Math.floor(Math.random() * chs.length), root: 52 + Math.floor(Math.random() * 12), alt: Math.floor(Math.random() * 8) }); // (the last answer stays shown until the next pick)
+  ear.busy = true; try { await sound(chs[ear.c], ear.root, ear.alt); } finally { ear.busy = false; }
+};
+/** @param {number} i */
+const earPick = async i => {
+  const st = A.roomStep(), chs = /** @type {EarChoice[]} */ ((st && st.choices) || []); if (!chs[i]) return;
+  if (U.room.phase === 'goal') C.exec('room.try');
+  earFresh();
+  if (ear.c < 0) { await earAsk(); return; } // (nothing asked yet: the first question, played)
+  ear.picked = i; ear.was = ear.c; ear.ok = i === ear.c; U.room.touches++;
+  if (ear.ok) ear.right++; else ear.wrong++;
+  const was = ear.c; ear.c = -1;
+  A.roomTick();
+  if (U.room.phase !== 'do') return;
+  if (!ear.ok) { await wait(300); ear.busy = true; try { await sound(chs[was], ear.root, ear.alt); } finally { ear.busy = false; } } // (wrong: hear what it was)
+  await wait(700); if (U.room.phase === 'do' && ear.c < 0) await earAsk();
+};
+/** the question and how it goes: what was picked last, right or not, and what it was */
+A.roomEar = () => { const st = A.roomStep(); return st && st.choices ? { ...ear, mine: ear.step === U.room.step && ear.t0 === U.room.t0, need: st.check && st.check.heard || 0, choices: /** @type {EarChoice[]} */ (st.choices) } : null; };
 const LANE_WORDS = /** @type {Record<string, string>} */ ({ K: 'KICK', S: 'SNARE', C: 'CLAP', H: 'HAT', O: 'OPEN HAT', T: 'TOM', R: 'RIM', B: 'BELL' });
 const NOTE_WORDS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 /** the part you write, as a few big rows to tap: the drummer's lanes the genre uses, or the notes of its scale where
@@ -265,6 +305,10 @@ const selectRack = () => { const k = rackProg(); if (k < 0) return; U.design.too
 /** @param {RoomAction} x */
 async function act(x) {
   if (x.do === 'say') { U.room.said = String(x.text || ''); return; }
+  if (x.do === 'choices') { // (each choice once, named, its button lit)
+    const st = A.roomStep(); for (const ch of (st && st.choices) || []) { U.room.said = ch.label; U.room.focus = [ch.label]; await sound(ch, 60, 0); await wait(700); }
+    U.room.focus = []; return;
+  }
   if (x.do === 'hear') { // (the band's members, tracks 0 to 3: these play, the rest are muted)
     const on = (x.members || []).map(Number);
     if (U.room.phase === 'show') U.room.said = 'Now only ' + on.map(m => (A.band.ROLES[m] || '')).join(', ').toLowerCase() + '. Listen.';
@@ -330,6 +374,7 @@ const met = c => {
   if (c.bpm) return c.bpm[0] === 'below' ? M.song.bpm < c.bpm[1] : M.song.bpm > c.bpm[1];
   if (c.swing) { const sw = +(M.song.swing || 50); return c.swing[0] === 'below' ? sw < c.swing[1] : sw > c.swing[1]; }
   if (c.ran) return U.room.ran.includes(c.ran);
+  if (c.heard != null) return ear.step === U.room.step && ear.t0 === U.room.t0 && ear.right >= c.heard;
   if (c.fits) return fit(String(c.fits[0]), c.fits[1] | 0).ok;
   if (c.tuning != null) { const want = String(c.tuning).toUpperCase(), t = /** @type {{ name?: string } | null} */ (M.song.tuning); return want === 'EQUAL' ? !t : !!t && String(t.name || '').toUpperCase() === want; }
   if (c.cable) return hasCable(c.cable[0], c.cable[1]);
@@ -458,6 +503,9 @@ async function open(id, fresh = false) {
       room = await A.readRoom(src, U.room.genre, form.map(f => ({ name: f.name, lead: f.lead, parts: f.pats.slice(0, 4).map((p, t) => p >= 0 ? t : -1).filter(t => t >= 0) }))); // (the lesson, written now that the song's sections are known)
       Object.assign(U.room, { track: room.track || 0, prog: -1 });
       for (const x of room.start || []) await act(x);
+    } else if (room.surface === 'ear') { // (a band's song, for its sounds: the kit and the keys)
+      A.setSong(JSON.stringify(await A.bandMake(String(room.sound || 'HOUSE'), 1)), null, { label: 'EAR TRAINING' });
+      Object.assign(U.room, { track: 2, prog: -1 });
     } else {
       await C.exec('course.open', { name: room.course || 'counterpoint' });
       U.course.open = 0; Object.assign(U.room, { prog: -1 });
@@ -537,6 +585,10 @@ C.defs('studios', [
         }
       } finally { U.room.busy--; }
       beginDo(); return null; } },
+  { id: 'room.ear.play', args: {}, label: 'PLAY IT', icon: 'play', tip: 'Hear the question (again)', when: () => !!(A.roomStep() && A.roomStep().choices) && !ear.busy, whyNot: () => 'Nothing to hear here', gen: () => ({}),
+    run: async () => { if (U.room.phase === 'goal') C.exec('room.try'); await earAsk(); } },
+  { id: 'room.ear.pick', args: { i: 'int' }, label: 'THIS ONE', icon: 'ok', tip: 'What you heard', when: (c, a) => !!(A.roomStep() && A.roomStep().choices && A.roomStep().choices[a.i]) && !ear.busy && U.room.phase !== 'show' && U.room.phase !== 'recap', whyNot: () => 'Listen first', gen: () => ({ i: 0 }),
+    run: async (c, a) => { await earPick(a.i | 0); } },
   { id: 'room.try', args: {}, label: 'MY TURN', icon: 'hand', tip: 'Skip the demonstration and try it yourself', when: () => !!A.roomStep() && !U.room.busy && U.room.phase !== 'do', whyNot: () => 'Already your turn', gen: () => ({}),
     run: () => { beginDo(); } },
   { id: 'room.next', args: {}, label: 'NEXT', icon: 'right', tip: 'On to the next step', when: () => !!spec && !U.room.busy, whyNot: () => 'No studio open', gen: () => ({}),
