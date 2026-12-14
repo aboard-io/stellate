@@ -1,9 +1,10 @@
-# DREAM POP, a family of its own: 96 BPM, straight, 4/4, in E ION.
+# DREAM POP, SHOEGAZE · 96 BPM, straight, 4/4, in E ION.
 # Run from an empty machine: node tools/genres.js dream-pop
 use "genres"
 use "grooves"
 
 genre("DREAM POP", "")
+tradition("SHOEGAZE")
 tempo(96, 0)
 meter("4/4")
 key("E", "ION", "ION")

@@ -1,9 +1,10 @@
-# SOPHISTI-POP, of the ROCK family: 104 BPM, swung 38, 4/4, in E DOR.
+# SOPHISTI-POP, ART POP · 104 BPM, swung 38, 4/4, in E DOR.
 # Run from an empty machine: node tools/genres.js sophisti_pop
 use "genres"
 use "grooves"
 
 genre("SOPHISTI-POP", "ROCK")
+tradition("ART POP")
 tempo(104, 38)
 meter("4/4")
 key("E", "DOR", "DOR")

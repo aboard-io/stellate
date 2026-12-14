@@ -1,9 +1,10 @@
-# CAPE JAZZ, of the JAZZ family: 100 BPM, straight, 4/4, in F ION.
+# CAPE JAZZ, SOUTH AFRICAN · 100 BPM, straight, 4/4, in F ION.
 # Run from an empty machine: node tools/genres.js cape-jazz
 use "genres"
 use "grooves"
 
 genre("CAPE JAZZ", "JAZZ")
+tradition("SOUTH AFRICAN")
 tempo(100, 0)
 meter("4/4")
 key("F", "ION", "ION")
@@ -18,8 +19,8 @@ themes(themes_jazz())
 
 drummer("DRUM:DRUM KIT", "STD", -4, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 17, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", -15, 0)
-lead("FM6:SAX", "SAX", "HORN", "VARY", "NONE", 6, 0)
+chair3("PATCH:CONCERT GRAND", "CONCERT GRAND", "KEYS", "STAB", -15, 0)
+lead("PATCH:ALTO SAX PLAYED", "ALTO SAX", "HORN", "VARY", "NONE", 6, 0)
 colour(0, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
 colour(1, "SOFT", 25, 50, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(2, "CHOR", 35, 50, 0, 0, 35, "NONE", 0, "FREE", -12)

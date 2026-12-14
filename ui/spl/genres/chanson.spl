@@ -1,9 +1,10 @@
-# CHANSON, of the FADO family: 84 BPM, straight, 4/4, in E AEO.
+# CHANSON, POPULAR SONG · 84 BPM, straight, 4/4, in E AEO.
 # Run from an empty machine: node tools/genres.js chanson
 use "genres"
 use "grooves"
 
 genre("CHANSON", "FADO")
+tradition("POPULAR SONG")
 tempo(84, 0)
 meter("4/4")
 key("E", "AEO", "AEO")

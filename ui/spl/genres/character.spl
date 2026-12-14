@@ -1,12 +1,13 @@
-# CHARACTER, of the FADO family: 70 BPM, straight, 4/4, in E ION.
+# CHARACTER, PIANO MUSIC · 70 BPM, straight, 4/4, in E ION.
 # Run from an empty machine: node tools/genres.js character
 use "genres"
 use "grooves"
 
 genre("CHARACTER", "FADO")
+tradition("PIANO MUSIC")
 tempo(70, 0)
 meter("4/4")
-key("E", "ION", "AEO")
+key("E", "ION", "ION")
 harmony("PLAIN", "DEG")
 form("SONG", 8)
 verse("I IV V I VI II V I")
@@ -17,9 +18,9 @@ drums({})
 themes(themes_fado())
 
 drummer("DRUM:PERC KIT", "PERC", -4, 0)
-bass("PHYS:PLUCK", "BASS", 0, 15, 0)
-chair3("SAMPLE:PIANO", "PIANO", "KEYS", "LINE", -10, 0)
-lead("SAMPLE:PIANO", "PIANO", "KEYS", "LONG", "NONE", -6, 0)
+bass("PATCH:CONCERT GRAND", "CONCERT GRAND", 0, 15, 0)
+chair3("PATCH:CONCERT GRAND", "CONCERT GRAND", "KEYS", "LINE", -10, 0)
+lead("PATCH:CONCERT GRAND", "CONCERT GRAND", "KEYS", "LONG", "NONE", -6, 0)
 colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
 colour(2, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", -12)

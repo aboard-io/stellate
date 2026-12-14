@@ -119,7 +119,7 @@ module.exports = (H, assert) => {
     C.exec('design.genre.open', { name: 'DEEP HOUSE' }); H.frames(2); assert(H.hit('dg.lib'), 'the menu beside SAVE');
     const items = A.designGenreLibItems(), takes = items.filter(i => i.cmd === 'design.genre.take');
     for (let t = 0; t < 4; ++t) assert(takes.some(i => i.args.t === t), 'something for chair ' + t);
-    const lib = A.patternLibrary(), fam = g().family, first = takes.find(i => i.args.t === 1), rec = lib.find(r => r.name === first.args.name);
+    const lib = A.patternLibrary(), fam = g().tradition || g().family, first = takes.find(i => i.args.t === 1), rec = lib.find(r => r.name === first.args.name);
     assert.strictEqual(rec.family, fam, 'the family first: ' + rec.name);
     C.exec('design.genre.take', first.args); assert.strictEqual(g().themes[0], rec.text.slice(0, 16), 'the bass theme taken');
     const lead = lib.find(r => r.name === 'WALTZ LEAD'); if (lead) { C.exec('design.genre.take', { t: 3, name: 'WALTZ LEAD' }); assert.strictEqual(g().themes[2].length, 16, 'fitted to 16 steps'); }

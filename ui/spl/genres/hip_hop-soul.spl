@@ -1,9 +1,10 @@
-# HIP-HOP SOUL, of the GOSPEL family: 94 BPM, swung 25, 4/4, in F AEO.
+# HIP-HOP SOUL, R&B · 94 BPM, swung 25, 4/4, in F AEO.
 # Run from an empty machine: node tools/genres.js hip_hop-soul
 use "genres"
 use "grooves"
 
 genre("HIP-HOP SOUL", "GOSPEL")
+tradition("R&B")
 tempo(94, 25)
 meter("4/4")
 key("F", "AEO", "AEO")

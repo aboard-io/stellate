@@ -1,9 +1,10 @@
-# BRITPOP, of the BLUES family: 92 BPM, straight, 4/4, in G MIX.
+# BRITPOP, INDIE ROCK · 92 BPM, straight, 4/4, in G MIX.
 # Run from an empty machine: node tools/genres.js britpop
 use "genres"
 use "grooves"
 
 genre("BRITPOP", "BLUES")
+tradition("INDIE ROCK")
 tempo(92, 0)
 meter("4/4")
 key("G", "MIX", "MIX")

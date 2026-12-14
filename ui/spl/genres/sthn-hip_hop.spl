@@ -1,9 +1,10 @@
-# STHN HIP-HOP, of the BOOM BAP family: 92 BPM, swung 30, 4/4, in D MIX.
+# STHN HIP-HOP, SOUTHERN RAP · 92 BPM, swung 30, 4/4, in D MIX.
 # Run from an empty machine: node tools/genres.js sthn-hip_hop
 use "genres"
 use "grooves"
 
 genre("STHN HIP-HOP", "BOOM BAP")
+tradition("SOUTHERN RAP")
 tempo(92, 30)
 meter("4/4")
 key("D", "MIX", "MIX")

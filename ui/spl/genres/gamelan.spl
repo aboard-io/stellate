@@ -1,12 +1,13 @@
-# GAMELAN, a family of its own: 100 BPM, straight, 4/4, in C PMAJ.
+# GAMELAN, INDONESIAN · 100 BPM, straight, 4/4, in C PELOG.
 # Run from an empty machine: node tools/genres.js gamelan
 use "genres"
 use "grooves"
 
 genre("GAMELAN", "")
+tradition("INDONESIAN")
 tempo(100, 0)
 meter("4/4")
-key("C", "PMAJ", "PMAJ")
+key("C", "PELOG", "PELOG")
 harmony("PLAIN", "NONE")
 form("ARC", 8)
 verse(cycle("ONE"))

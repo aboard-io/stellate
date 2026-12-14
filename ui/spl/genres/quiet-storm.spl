@@ -1,9 +1,10 @@
-# QUIET STORM, of the GOSPEL family: 72 BPM, swung 25, 4/4, in F ION.
+# QUIET STORM, R&B · 72 BPM, swung 25, 4/4, in F ION.
 # Run from an empty machine: node tools/genres.js quiet-storm
 use "genres"
 use "grooves"
 
 genre("QUIET STORM", "GOSPEL")
+tradition("R&B")
 tempo(72, 25)
 meter("4/4")
 key("F", "ION", "ION")

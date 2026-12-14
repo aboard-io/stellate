@@ -6,6 +6,7 @@ use "genres"
 use "grooves"
 
 genre("BREAKBEAT", "")
+tradition("BREAKS")
 tempo(136, 0)
 meter("4/4")
 key("A", "DOR", "DOR")

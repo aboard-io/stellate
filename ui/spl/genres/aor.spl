@@ -1,9 +1,10 @@
-# AOR, of the YACHT ROCK family: 92 BPM, swung 20, 4/4, in D MIX.
+# AOR, SOFT ROCK · 92 BPM, swung 20, 4/4, in D MIX.
 # Run from an empty machine: node tools/genres.js aor
 use "genres"
 use "grooves"
 
 genre("AOR", "YACHT ROCK")
+tradition("SOFT ROCK")
 tempo(92, 20)
 meter("4/4")
 key("D", "MIX", "MIX")

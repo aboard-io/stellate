@@ -1,9 +1,10 @@
-# COUPE-DECALE, of the HOUSE family: 122 BPM, straight, 4/4, in A AEO.
+# COUPE-DECALE, IVORIAN DANCE · 122 BPM, straight, 4/4, in A AEO.
 # Run from an empty machine: node tools/genres.js coupe_decale
 use "genres"
 use "grooves"
 
 genre("COUPE-DECALE", "HOUSE")
+tradition("IVORIAN DANCE")
 tempo(122, 0)
 meter("4/4")
 key("A", "AEO", "AEO")
@@ -18,7 +19,7 @@ themes(themes_house())
 
 drummer("DRUM:TIGHT KIT", "TIGHT", 8, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 12, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", -1, 0)
+chair3("PATCH:POLY SYNTH", "POLY SYNTH", "KEYS", "STAB", -1, 0)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", 0, 0)
 colour(0, "SOFT", 45, 90, 0, 0, 10, "NONE", 0, "FREE", 0)
 colour(1, "SOFT", 55, 100, 0, 0, 0, "NONE", 0, "FREE", 0)

@@ -1,9 +1,10 @@
-# FM POP, of the SYNTHPOP family: 169 BPM, straight, 4/4, in D ION.
+# FM POP, SYNTHPOP · 169 BPM, straight, 4/4, in D ION.
 # Run from an empty machine: node tools/genres.js fm-pop
 use "genres"
 use "grooves"
 
 genre("FM POP", "SYNTHPOP")
+tradition("SYNTHPOP")
 tempo(169, 0)
 meter("4/4")
 key("D", "ION", "ION")

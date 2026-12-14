@@ -22,7 +22,7 @@ const recCache = new Map();
 function bandOf(rec) {
   if (!rec) return [];
   const band = bandApi();
-  try { const c = band.castOf && !band.stub ? band.castOf(rec.name) : null; if (c && c.sounds) return c.sounds.filter(Boolean).map(s => /** @type {string} */ (String(s).split(':').pop())); } catch (e) { /* the record's own */ }
+  try { const c = band.castOf && !band.stub ? band.castOf(rec.name) : null; if (c && c.sounds) return c.sounds.map(s => /** @type {string} */ (String(s).split(':').pop())); } catch (e) { /* the record's own */ }
   if (Array.isArray(rec.sounds)) return rec.sounds.map(s => /** @type {string} */ (String(s).split(':').pop()));
   if (rec.band && typeof rec.band === 'object') return Object.values(rec.band).map(String);
   return [];
@@ -60,7 +60,7 @@ const era = (/** @type {number | null} */ y) => y == null ? 'NO YEAR' : y < 0 ? 
 /** @param {GenreRow[]} list */
 function shownOf(list) {
   const q = String(U.band.q || '').toUpperCase().trim();
-  return q ? list.filter(g => [g.name, g.place, g.family, g.mode].some(v => v != null && String(v).toUpperCase().includes(q))) : list;
+  return q ? list.filter(g => [g.name, g.place, g.family, g.mode, g.subj, g.scale, g.melody, g.tag, ...(g.sounds || [])].some(v => v != null && String(v).toUpperCase().includes(q))) : list;
 }
 // ======================================================================= what a change did, in plain words
 const names = (/** @type {string[]} */ a) => a.length <= 1 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];

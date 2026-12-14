@@ -1,9 +1,10 @@
-# FM SOUL, of the SYNTHPOP family: 112 BPM, swung 25, 4/4, in D MIX.
+# FM SOUL, R&B · 112 BPM, swung 25, 4/4, in D MIX.
 # Run from an empty machine: node tools/genres.js fm-soul
 use "genres"
 use "grooves"
 
 genre("FM SOUL", "SYNTHPOP")
+tradition("R&B")
 tempo(112, 25)
 meter("4/4")
 key("D", "MIX", "MIX")

@@ -1,9 +1,10 @@
-# PEKING OPERA, of the GAMELAN family: 96 BPM, straight, 4/4, in C ION.
+# PEKING OPERA, CHINESE OPERA · 96 BPM, straight, 4/4, in C ION.
 # Run from an empty machine: node tools/genres.js peking-opera
 use "genres"
 use "grooves"
 
 genre("PEKING OPERA", "GAMELAN")
+tradition("CHINESE OPERA")
 tempo(96, 0)
 meter("4/4")
 key("C", "ION", "PMAJ")
@@ -18,7 +19,7 @@ themes(themes_gamelan())
 
 drummer("DRUM:DRUM KIT", "STD", -1, 0)
 bass("FM6:BELL", "GONG", 0, -2, 0)
-chair3("ANALOG:VIOLIN", "FIDDLE", "HORN", "LINE", -9, 1)
+chair3("PATCH:ERHU", "ERHU", "HORN", "LINE", -9, 1)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "LONG", "NONE", -10, 2)
 colour(0, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 40, "NONE", 0, "FREE", 0)

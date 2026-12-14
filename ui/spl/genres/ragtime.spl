@@ -1,9 +1,10 @@
-# RAGTIME, a family of its own: 100 BPM, straight, 4/4, in C ION.
+# RAGTIME · 100 BPM, straight, 4/4, in C ION.
 # Run from an empty machine: node tools/genres.js ragtime
 use "genres"
 use "grooves"
 
 genre("RAGTIME", "")
+tradition("RAGTIME")
 tempo(100, 0)
 meter("4/4")
 key("C", "ION", "ION")
@@ -17,9 +18,9 @@ drums({})
 themes(themes_ragtime())
 
 drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("SAMPLE:PIANO", "LEFT", 0, -14, 0)
-chair3("SAMPLE:PIANO", "CHORDS", "KEYS", "STAB", -2, 0)
-lead("SAMPLE:PIANO", "MELODY", "KEYS", "AABB", "NONE", -7, 0)
+bass("PATCH:UPRIGHT PIANO", "UPRIGHT PIANO", 0, -14, 0)
+chair3("PATCH:UPRIGHT PIANO", "UPRIGHT PIANO", "KEYS", "STAB", -2, 0)
+lead("PATCH:UPRIGHT PIANO", "UPRIGHT PIANO", "KEYS", "AABB", "NONE", -7, 0)
 colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
 colour(2, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", -8)

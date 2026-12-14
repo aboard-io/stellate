@@ -13,7 +13,7 @@ type BandMixRole = 'drums' | 'bass' | 'keys' | 'pad' | 'lead' | 'voice';
 /** 4/4, 3/4, 12/8 */
 type BandMeter = '44' | '34' | '128';
 /** Stellate's modes (B.MODES) */
-type BandModeName = 'ION' | 'DOR' | 'PHR' | 'LYD' | 'MIX' | 'AEO' | 'HAR' | 'PENT' | 'BLUES' | 'PMAJ';
+type BandModeName = 'ION' | 'DOR' | 'PHR' | 'LYD' | 'MIX' | 'AEO' | 'HAR' | 'PENT' | 'BLUES' | 'PMAJ' | 'HIJAZ' | 'PELOG' | 'SHUR' | 'HOMAYUN' | 'CHAHARGAH';
 /** a band section's role (the form's) */
 type BandRole = 'INTRO' | 'VERSE' | 'CHORUS' | 'BRIDGE' | 'BUILD' | 'DROP' | 'BREAK' | 'HEAD' | 'SOLO' | 'TAG' | 'OUTRO';
 /** a chant's sections (chantCompose) */
@@ -42,6 +42,7 @@ type BandColour = [string, number, number, number, number, number, string, numbe
 interface BandFeel { swing: number; div: number }
 /** a genre (ui/genres.json), with what the arranger lays over it (B.genre, section 28) */
 interface BandGenre {
+  tradition?: string;
   name: string; family: string; bpm: number; swing: number; key: number; meter: BandMeter; mode: string; subj: string;
   follow: string; chord: string; plan: string; secbars: number; hold: number; anchor: number; keys: string; walk: number;
   sent: string; kit: string;
@@ -361,7 +362,7 @@ interface BandApi {
   /** your own genres (GENRE DESIGN's) after the factory's; one with a factory genre's name is left out */
   setOwnGenres(list: BandGenre[] | null | undefined): number;
   isFactoryGenre(name: string): boolean;
-  genres(): { name: string; family: string; tag: string; bpm: number; x: number; y: number; year: number; place?: string }[];
+  genres(): { name: string; family: string; tradition?: string; mode: string; subj: string; tag: string; bpm: number; x: number; y: number; year: number; place?: string }[];
   genre(name: string | null | undefined): BandGenre | null;
   stellateGenre(name: string): BandGenre | null;
   usePresets(p: Partial<BandPresets> | null | undefined): void;

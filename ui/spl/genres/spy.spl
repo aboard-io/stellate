@@ -1,9 +1,10 @@
-# SPY, a family of its own: 132 BPM, straight, 4/4, in E HAR.
+# SPY, FILM SCORE · 132 BPM, straight, 4/4, in E HAR.
 # Run from an empty machine: node tools/genres.js spy
 use "genres"
 use "grooves"
 
 genre("SPY", "")
+tradition("FILM SCORE")
 tempo(132, 0)
 meter("4/4")
 key("E", "HAR", "HAR")

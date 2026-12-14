@@ -1,9 +1,10 @@
-# MBAQANGA, of the MERENGUE family: 116 BPM, straight, 4/4, in C ION.
+# MBAQANGA, SOUTH AFRICAN · 116 BPM, straight, 4/4, in C ION.
 # Run from an empty machine: node tools/genres.js mbaqanga
 use "genres"
 use "grooves"
 
 genre("MBAQANGA", "MERENGUE")
+tradition("SOUTH AFRICAN")
 tempo(116, 0)
 meter("4/4")
 key("C", "ION", "ION")
@@ -17,8 +18,8 @@ drums({K: "x.....x.x.....x.", S: backbeat(), H: "x.x.x.x.x.x.x.xx", R: offbeats(
 themes(themes_merengue())
 
 drummer("DRUM:DRUM KIT", "STD", -7, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 18, 0)
-chair3("ANALOG:ENSEMBLE", "STRINGS", "KEYS", "LINE", 7, 0)
+bass("PATCH:FINGER BASS", "FINGER BASS", 0, 18, 0)
+chair3("PATCH:CLEAN GUITAR", "CLEAN GUITAR", "GUITAR", "LINE", 7, 0)
 lead("VOICE:CHOIR AAH", "CHOIR", "SINGER", "VARY", "NONE", -26, 0)
 colour(0, "OFF", 0, 0, 0, 0, 15, "NONE", 0, "FREE", 0)
 colour(1, "SOFT", 30, 50, 0, 0, 0, "NONE", 0, "FREE", 0)

@@ -1,9 +1,10 @@
-# COUNTRY POP, of the SYNTHPOP family: 118 BPM, straight, 4/4, in D ION.
+# COUNTRY POP, COUNTRY · 118 BPM, straight, 4/4, in D ION.
 # Run from an empty machine: node tools/genres.js country-pop
 use "genres"
 use "grooves"
 
 genre("COUNTRY POP", "SYNTHPOP")
+tradition("COUNTRY")
 tempo(118, 0)
 meter("4/4")
 key("D", "ION", "ION")
@@ -17,7 +18,7 @@ drums({K: "x.....x.x.....x.", S: backbeat(), H: eighths(), R: sixteenths()})
 themes(themes_synthpop())
 
 drummer("DRUM:DRUM KIT", "STD", 0, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 19, 0)
+bass("PATCH:FINGER BASS", "FINGER BASS", 0, 19, 0)
 chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", -15, 0)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -11, 0)
 colour(0, "SOFT", 40, 80, 0, 0, 25, "NONE", 0, "FREE", 0)

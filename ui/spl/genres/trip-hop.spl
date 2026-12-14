@@ -1,9 +1,10 @@
-# TRIP HOP, a family of its own: 84 BPM, swung 30, 4/4, in D AEO.
+# TRIP HOP, DOWNTEMPO · 84 BPM, swung 30, 4/4, in D AEO.
 # Run from an empty machine: node tools/genres.js trip-hop
 use "genres"
 use "grooves"
 
 genre("TRIP HOP", "")
+tradition("DOWNTEMPO")
 tempo(84, 30)
 meter("4/4")
 key("D", "AEO", "AEO")

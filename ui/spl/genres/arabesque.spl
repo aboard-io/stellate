@@ -1,9 +1,10 @@
-# ARABESQUE, of the GAMELAN family: 88 BPM, straight, 4/4, in C PHR.
+# ARABESQUE, TURKISH · 88 BPM, straight, 4/4, in C PHR.
 # Run from an empty machine: node tools/genres.js arabesque
 use "genres"
 use "grooves"
 
 genre("ARABESQUE", "GAMELAN")
+tradition("TURKISH")
 tempo(88, 0)
 meter("4/4")
 key("C", "PHR", "PHR")

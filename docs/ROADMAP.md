@@ -1,5 +1,13 @@
 # Stellate 88 roadmap
 
+## Genre catalogue
+
+[Review and listening notes](GENRES.md) · [516 genre records](GENRES.tsv)
+
+- [ ] Extend meter and cycle grouping beyond 4/4, 3/4 and 12/8.
+- [ ] Link tuning and ornament to individual examples. Give drones and responses independent roles.
+- [ ] Check technique-specific forms, instrument substitutes and historical labels with practitioners.
+
 ## Learn by making a piece
 
 - [ ] Record the result of a first-time player completing a piece without coaching. Revise the steps where they hesitate.

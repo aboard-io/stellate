@@ -1,12 +1,13 @@
-# BERLINSCHOOL, of the RAGTIME family: 96 BPM, straight, 4/4, in C PHR.
+# BERLINSCHOOL, ELECTRONIC · 96 BPM, straight, 4/4, in C PHR.
 # Run from an empty machine: node tools/genres.js berlinschool
 use "genres"
 use "grooves"
 
 genre("BERLINSCHOOL", "RAGTIME")
+tradition("ELECTRONIC")
 tempo(96, 0)
 meter("4/4")
-key("C", "PHR", "AEO")
+key("C", "PHR", "PHR")
 harmony("PLAIN", "NONE")
 form("ARC", 8)
 verse(cycle("ONE"))
@@ -18,8 +19,8 @@ themes(themes_ragtime())
 
 drummer("DRUM:PERC KIT", "PERC", 0, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 19, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", -3, 0)
-lead("VOICE:CHOIR AAH", "CHOIR", "SINGER", "AABB", "NONE", -15, 0)
+chair3("PATCH:POLY SYNTH", "POLY SYNTH", "KEYS", "STAB", -3, 0)
+lead("PATCH:SAW LEAD", "SAW LEAD", "KEYS", "AABB", "NONE", -15, 0)
 colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
 colour(2, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", -8)

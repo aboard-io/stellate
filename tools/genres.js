@@ -14,7 +14,7 @@ const ROOT = path.join(__dirname, '..'), UI = path.join(ROOT, 'ui'), DIR = path.
 // ---------------------------------------------------------------- the file, as it has always been written
 // (a genre a line; x and y as decimals even when whole; letters past ASCII escaped; `place` before `yearSource` when
 // the date is Stellate's own, after it otherwise, and left out when nobody agrees where)
-const KEYS = ['name', 'family', 'bpm', 'swing', 'key', 'meter', 'mode', 'subj', 'follow', 'chord', 'plan', 'secbars', 'hold', 'anchor', 'keys', 'walk', 'sent', 'kit', 'cycles', 'cycleNames',
+const KEYS = ['name', 'family', 'tradition', 'bpm', 'swing', 'key', 'meter', 'mode', 'subj', 'follow', 'chord', 'plan', 'secbars', 'hold', 'anchor', 'keys', 'walk', 'sent', 'kit', 'cycles', 'cycleNames',
   'sounds', 'who', 'look', 'amp', 'flags', 'drums', 'themes', 'glue', 'trim', 'tone', 'colour', 'x', 'y', 'placed', 'order', 'parent', 'kin', 'year'];
 const dec = n => Number.isInteger(n) ? n + '.0' : String(n);
 const ascii = s => s.replace(/[\u0080-￿]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
@@ -50,7 +50,7 @@ async function build(only) {
 
 // ---------------------------------------------------------------- data to scripts (the port)
 // (the script's text is the screen's own: A.designGenreScript, what SCRIPT shows for a genre on GENRE DESIGN)
-const MADE = /^# [^\n]*: \d+ BPM, (straight|swung \d+), [0-9/]+, in [A-G]#? [A-Z]+\.\n# Run from an empty machine/; // (a script as the port writes it: its heading)
+const MADE = /^# [^\n]*(?::| ·) \d+ BPM, (straight|swung \d+), [0-9/]+, in [A-G]#? [A-Z]+\.\n# Run from an empty machine/; // (a script as the port writes it: its heading)
 async function port(force) {
   const { boot } = require('../tests/ui/harness');
   const H = boot(); await H.ready;

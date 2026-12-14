@@ -1,12 +1,13 @@
-# GOLDEN AGE, of the CITY POP family: 112 BPM, straight, 4/4, in E LYD.
+# GOLDEN AGE, FILM SCORE · 112 BPM, straight, 4/4, in E LYD.
 # Run from an empty machine: node tools/genres.js golden-age
 use "genres"
 use "grooves"
 
 genre("GOLDEN AGE", "CITY POP")
+tradition("FILM SCORE")
 tempo(112, 0)
 meter("4/4")
-key("E", "LYD", "ION")
+key("E", "LYD", "LYD")
 harmony("PLAIN", "DEG")
 form("ARC", 8)
 verse("I VI IV V I VI V I")

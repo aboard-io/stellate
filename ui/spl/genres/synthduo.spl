@@ -1,9 +1,10 @@
-# SYNTHDUO, of the SYNTHPOP family: 122 BPM, straight, 4/4, in D ION.
+# SYNTHDUO, SYNTHPOP · 122 BPM, straight, 4/4, in D ION.
 # Run from an empty machine: node tools/genres.js synthduo
 use "genres"
 use "grooves"
 
 genre("SYNTHDUO", "SYNTHPOP")
+tradition("SYNTHPOP")
 tempo(122, 0)
 meter("4/4")
 key("D", "ION", "ION")

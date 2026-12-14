@@ -1,9 +1,10 @@
-# SEANNOS, of the CHORALE family: 70 BPM, straight, 4/4, in G MIX.
+# SEANNOS, IRISH · 70 BPM, straight, 4/4, in G MIX.
 # Run from an empty machine: node tools/genres.js seannos
 use "genres"
 use "grooves"
 
 genre("SEANNOS", "CHORALE")
+tradition("IRISH")
 tempo(70, 0)
 meter("4/4")
 key("G", "MIX", "MIX")
@@ -17,8 +18,8 @@ drums({})
 themes(themes_chorale())
 
 drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("WHEEL:FULL ORGAN", "BASSES", 0, -12, 0)
-chair3("WHEEL:FULL ORGAN", "ORGAN", "KEYS", "STAB", -10, 0)
+bass("PATCH:BASS SINGERS", "BASS SINGERS", 0, -12, 0)
+chair3("PATCH:CHOIR 4", "CHOIR 4", "KEYS", "STAB", -10, 0)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "AABB", "NONE", -12, 0)
 colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 50, "NONE", 0, "FREE", 0)

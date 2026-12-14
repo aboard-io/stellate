@@ -1,9 +1,10 @@
-# NU JAZZ, of the HOUSE family: 120 BPM, swung 25, 4/4, in A AEO.
+# NU JAZZ, JAZZ FUSION · 120 BPM, swung 25, 4/4, in A AEO.
 # Run from an empty machine: node tools/genres.js nu-jazz
 use "genres"
 use "grooves"
 
 genre("NU JAZZ", "HOUSE")
+tradition("JAZZ FUSION")
 tempo(120, 25)
 meter("4/4")
 key("A", "AEO", "BLUES")

@@ -1,9 +1,10 @@
-# ANADOLUROCK, of the ROCK family: 106 BPM, straight, 4/4, in E PHR.
+# ANADOLUROCK, TURKISH · 106 BPM, straight, 4/4, in E PHR.
 # Run from an empty machine: node tools/genres.js anadolurock
 use "genres"
 use "grooves"
 
 genre("ANADOLUROCK", "ROCK")
+tradition("TURKISH")
 tempo(106, 0)
 meter("4/4")
 key("E", "PHR", "PHR")

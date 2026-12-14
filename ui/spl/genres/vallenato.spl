@@ -1,9 +1,10 @@
-# VALLENATO, of the CUMBIA family: 108 BPM, straight, 4/4, in G ION.
+# VALLENATO, COLOMBIAN · 108 BPM, straight, 4/4, in G ION.
 # Run from an empty machine: node tools/genres.js vallenato
 use "genres"
 use "grooves"
 
 genre("VALLENATO", "CUMBIA")
+tradition("COLOMBIAN")
 tempo(108, 0)
 meter("4/4")
 key("G", "ION", "ION")
@@ -18,7 +19,7 @@ themes(themes_cumbia())
 
 drummer("DRUM:DRUM KIT", "STD", -5, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 18, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", 6, 1)
+chair3("PATCH:ACCORDION", "ACCORDION", "KEYS", "STAB", 6, 1)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "HOLD", "NONE", -8, 0)
 colour(0, "OFF", 0, 0, 0, 0, 20, "NONE", 0, "FREE", 0)
 colour(1, "SOFT", 40, 70, 0, 0, 0, "NONE", 0, "FREE", 0)

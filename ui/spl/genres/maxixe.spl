@@ -1,9 +1,10 @@
-# MAXIXE, of the COUNTRY family: 100 BPM, swung 30, 4/4, in G ION.
+# MAXIXE, BRAZILIAN · 100 BPM, swung 30, 4/4, in G ION.
 # Run from an empty machine: node tools/genres.js maxixe
 use "genres"
 use "grooves"
 
 genre("MAXIXE", "COUNTRY")
+tradition("BRAZILIAN")
 tempo(100, 30)
 meter("4/4")
 key("G", "ION", "ION")
@@ -18,7 +19,7 @@ themes(themes_country())
 
 drummer("DRUM:DRUM KIT", "STD", -3, 1)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 12, 0)
-chair3("FM6:FLUTE", "FLUTE", "HORN", "STAB", -34, 1)
+chair3("PATCH:NYLON GUITAR PLAYED", "NYLON GUITAR", "GUITAR", "STAB", -34, 1)
 lead("FM6:FLUTE", "FLUTE", "HORN", "VARY", "NONE", -30, 1)
 colour(0, "OFF", 0, 0, 0, 0, 20, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)

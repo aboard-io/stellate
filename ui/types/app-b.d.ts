@@ -186,7 +186,7 @@ interface S88AppApi {
   sampleLoopOf(s: { name?: string; user?: boolean; loop?: number | null; loopEnd?: number | null } | null | undefined): { loop: number; loopEnd: number }; // (sample.js)
   band: BandList; // (genres.js)
   bandBuild(name: string): Promise<void>; // (genres.js)
-  bandMake(name: string, seed: number): Promise<SongData>; // (genres.js)
+  bandMake(name: string, seed: number, lesson?: boolean): Promise<SongData>; // (genres.js)
   genreParts: { GS: GenreList; genres(): GenreRow[]; genreRec(name: string): GenreRow | null; famCol(f: string): string }; // (genres.js)
   /** a cube being made (RESAMPLE TO CUBE) */
   cubeBusy: boolean; // (cube.js)
@@ -214,6 +214,7 @@ interface BudgetNow { slots: number; pool: number; expanded: boolean; rom: numbe
 type BandOrStub = Partial<BandApi> & Pick<BandApi, 'genres' | 'genre' | 'build' | 'parseTheme' | 'themeText'> & { stub?: boolean };
 /** a genre as COMPOSE lists it: the composer's row over ui/genres.json's (genres.js) */
 interface GenreRow {
+  tradition?: string; subj?: string; scale?: string; melody?: string;
   code?: string;
   name: string; family: string; place?: string; year?: number | number[]; bpm?: number; mode?: string; swing?: number; key?: number;
   parent?: unknown; plan?: string; tag?: string; sounds?: string[]; band?: Record<string, unknown>;

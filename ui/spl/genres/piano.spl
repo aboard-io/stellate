@@ -1,9 +1,10 @@
-# PIANO, of the GOSPEL family: 82 BPM, straight, 4/4, in F ION.
+# PIANO, SINGER-SONGWRITER · 82 BPM, straight, 4/4, in F ION.
 # Run from an empty machine: node tools/genres.js piano
 use "genres"
 use "grooves"
 
 genre("PIANO", "GOSPEL")
+tradition("SINGER-SONGWRITER")
 tempo(82, 0)
 meter("4/4")
 key("F", "ION", "ION")
@@ -18,7 +19,7 @@ themes(themes_gospel())
 
 drummer("DRUM:DRUM KIT", "STD", 7, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 1, 20, 0)
-chair3("SAMPLE:PIANO", "PIANO", "KEYS", "STAB", -5, 0)
+chair3("PATCH:CONCERT GRAND", "CONCERT GRAND", "KEYS", "STAB", -5, 0)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "HOLD", "NONE", -21, 1)
 colour(0, "SOFT", 30, 60, 0, 0, 30, "NONE", 0, "FREE", 0)
 colour(1, "SOFT", 35, 70, 0, 0, 0, "NONE", 0, "FREE", 0)

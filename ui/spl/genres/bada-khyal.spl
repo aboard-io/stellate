@@ -1,12 +1,13 @@
-# BADA KHYAL, of the CHORALE family: 76 BPM, straight, 4/4, in G HAR.
+# BADA KHYAL, HINDUSTANI · 76 BPM, straight, 4/4, in G DOR.
 # Run from an empty machine: node tools/genres.js bada-khyal
 use "genres"
 use "grooves"
 
 genre("BADA KHYAL", "CHORALE")
+tradition("HINDUSTANI")
 tempo(76, 0)
 meter("4/4")
-key("G", "HAR", "AEO")
+key("G", "DOR", "DOR")
 harmony("PLAIN", "NONE")
 form("ARC", 8)
 verse(cycle("ONE"))
@@ -17,14 +18,14 @@ drums({K: "x...x.......x.x.", H: four(), R: ".x....xxxx......"})
 themes(themes_chorale())
 
 drummer("DRUM:DRUM KIT", "STD", 1, 0)
-bass("WHEEL:FULL ORGAN", "BASSES", 0, -12, 0)
-chair3("PHYS:PLUCK", "SITAR", "GUITAR", "STAB", 24, 0)
+bass("PATCH:TANPURA", "TANPURA", 0, -12, 0)
+chair3("PATCH:SOLO VIOLIN", "SOLO VIOLIN", "HORN", "LINE", 24, 0)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "AABB", "NONE", -7, 0)
 colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 50, "NONE", 0, "FREE", 0)
 colour(2, "OFF", 0, 0, 0, 0, 55, "NONE", 0, "FREE", -12)
 colour(3, "OFF", 0, 0, 10, 0, 65, "VIB", 1, "FREE", 12)
-rules(0, 1, 2, ["LEAN", "HARM", "SQUARE"])
+rules(0, 1, 2, ["LEAN", "SQUARE"])
 
 began(1740, "Delhi", "stellate")
 placed(0.4417, 0.6138, "near CHORALE", ["CHORALE", "CONTENANCE", "SEANNOS", "OXYRHYNCHUS", "KHYAL", "COUNTERPOINT"])

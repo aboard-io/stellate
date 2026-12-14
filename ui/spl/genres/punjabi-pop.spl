@@ -1,9 +1,10 @@
-# PUNJABI POP, of the REGGAETON family: 100 BPM, straight, 4/4, in D MIX.
+# PUNJABI POP, SOUTH ASIAN · 100 BPM, straight, 4/4, in D MIX.
 # Run from an empty machine: node tools/genres.js punjabi-pop
 use "genres"
 use "grooves"
 
 genre("PUNJABI POP", "REGGAETON")
+tradition("SOUTH ASIAN")
 tempo(100, 0)
 meter("4/4")
 key("D", "MIX", "MIX")

@@ -1,9 +1,10 @@
-# RETRO HORROR, of the CITY POP family: 110 BPM, straight, 4/4, in E AEO.
+# RETRO HORROR, SYNTHWAVE · 110 BPM, straight, 4/4, in E AEO.
 # Run from an empty machine: node tools/genres.js retro-horror
 use "genres"
 use "grooves"
 
 genre("RETRO HORROR", "CITY POP")
+tradition("SYNTHWAVE")
 tempo(110, 0)
 meter("4/4")
 key("E", "AEO", "AEO")

@@ -1,9 +1,10 @@
-# CONSCIOUS, of the FUNK family: 105 BPM, straight, 4/4, in E AEO.
+# CONSCIOUS, HIP-HOP · 105 BPM, straight, 4/4, in E AEO.
 # Run from an empty machine: node tools/genres.js conscious
 use "genres"
 use "grooves"
 
 genre("CONSCIOUS", "FUNK")
+tradition("HIP-HOP")
 tempo(105, 0)
 meter("4/4")
 key("E", "AEO", "AEO")

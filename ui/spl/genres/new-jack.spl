@@ -1,9 +1,10 @@
-# NEW JACK, a family of its own: 106 BPM, swung 60, 4/4, in C AEO.
+# NEW JACK, R&B · 106 BPM, swung 60, 4/4, in C AEO.
 # Run from an empty machine: node tools/genres.js new-jack
 use "genres"
 use "grooves"
 
 genre("NEW JACK", "")
+tradition("R&B")
 tempo(106, 60)
 meter("4/4")
 key("C", "AEO", "AEO")

@@ -1,9 +1,10 @@
-# ACID HOUSE, a family of its own: 124 BPM, straight, 4/4, in A AEO.
+# ACID HOUSE, HOUSE · 124 BPM, straight, 4/4, in A AEO.
 # Run from an empty machine: node tools/genres.js acid-house
 use "genres"
 use "grooves"
 
 genre("ACID HOUSE", "")
+tradition("HOUSE")
 tempo(124, 0)
 meter("4/4")
 key("A", "AEO", "AEO")
@@ -19,7 +20,7 @@ themes(["1.18.1.13.1.6b1.", "..5...5...5..5..", "....5-------4---"])
 drummer("DRUM:DRUM KIT", "10", 6, 0)
 bass("ANALOG:ACID", "ACID", 0, 6, 0)
 chair3("SAMPLE:PIANO", "PIANO", "KEYS", "STAB", -15, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -18, 0)
+lead("PATCH:ACID BOX", "ACID BOX", "KEYS", "VARY", "NONE", -18, 0)
 colour(0, "SOFT", 50, 90, 0, 0, 10, "NONE", 0, "FREE", 0)
 colour(1, "HARD", 55, 70, 0, 25, 0, "WOB", 45, "4BAR", 0)
 colour(2, "OFF", 0, 0, 0, 20, 25, "NONE", 0, "FREE", -12)

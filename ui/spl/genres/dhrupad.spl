@@ -1,12 +1,13 @@
-# DHRUPAD, of the CHORALE family: 70 BPM, straight, 4/4, in G HAR.
+# DHRUPAD, HINDUSTANI · 70 BPM, straight, 4/4, in G PHR.
 # Run from an empty machine: node tools/genres.js dhrupad
 use "genres"
 use "grooves"
 
 genre("DHRUPAD", "CHORALE")
+tradition("HINDUSTANI")
 tempo(70, 0)
 meter("4/4")
-key("G", "HAR", "AEO")
+key("G", "PHR", "PHR")
 harmony("PLAIN", "NONE")
 form("ARC", 8)
 verse(cycle("ONE"))
@@ -17,14 +18,14 @@ drums({})
 themes(themes_chorale())
 
 drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("WHEEL:FULL ORGAN", "BASSES", 0, -12, 0)
-chair3("PHYS:PLUCK", "SITAR", "GUITAR", "STAB", 22, 0)
+bass("PATCH:TANPURA", "TANPURA", 0, -12, 0)
+chair3("PATCH:DRONE STRING", "DRONE STRING", "GUITAR", "LINE", 22, 0)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "AABB", "NONE", -11, 0)
 colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 50, "NONE", 0, "FREE", 0)
 colour(2, "OFF", 0, 0, 0, 0, 55, "NONE", 0, "FREE", -12)
 colour(3, "OFF", 0, 0, 10, 0, 65, "VIB", 1, "FREE", 12)
-rules(0, 1, 2, ["LEAN", "HARM", "SQUARE", "NOKIT"])
+rules(0, 1, 2, ["LEAN", "SQUARE", "NOKIT"])
 
 began(1501, "Gwalior", "stellate")
 placed(0.4239, 0.6037, "near CHORALE", ["CHORALE", "OXYRHYNCHUS", "GUQIN", "SEQUENCE", "TROUBADOUR", "BADA KHYAL"])

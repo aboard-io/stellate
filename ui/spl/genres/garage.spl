@@ -1,9 +1,10 @@
-# GARAGE, a family of its own: 150 BPM, straight, 4/4, in E MIX.
+# GARAGE, UK GARAGE · 150 BPM, straight, 4/4, in E MIX.
 # Run from an empty machine: node tools/genres.js garage
 use "genres"
 use "grooves"
 
 genre("GARAGE", "")
+tradition("UK GARAGE")
 tempo(150, 0)
 meter("4/4")
 key("E", "MIX", "PENT")
@@ -17,9 +18,9 @@ drums(drums_jangle_pop())
 themes(themes_garage())
 
 drummer("DRUM:DEEP KIT", "DEEP", 2, 0)
-bass("ANALOG:SQR BASS", "BASS", 0, 0, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 9, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "FUZZ", -15, 1)
+bass("PATCH:SUB BASS", "SUB BASS", 0, 0, 0)
+chair3("PATCH:TINE EP", "TINE EP", "KEYS", "STAB", 9, 0)
+lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -15, 1)
 colour(0, "HARD", 50, 70, 0, 0, 20, "NONE", 0, "FREE", 0)
 colour(1, "FUZZ", 50, 60, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(2, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)

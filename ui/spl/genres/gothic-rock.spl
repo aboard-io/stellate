@@ -1,12 +1,13 @@
-# GOTHIC ROCK, of the BLUES family: 96 BPM, straight, 4/4, in G PHR.
+# GOTHIC ROCK, GOTH · 96 BPM, straight, 4/4, in G PHR.
 # Run from an empty machine: node tools/genres.js gothic-rock
 use "genres"
 use "grooves"
 
 genre("GOTHIC ROCK", "BLUES")
+tradition("GOTH")
 tempo(96, 0)
 meter("4/4")
-key("G", "PHR", "AEO")
+key("G", "PHR", "PHR")
 harmony("DOM7", "NONE")
 form("BLUES", 12)
 verse(cycle("ONE"))

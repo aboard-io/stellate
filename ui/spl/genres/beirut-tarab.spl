@@ -1,12 +1,13 @@
-# BEIRUT TARAB, of the GAMELAN family: 92 BPM, straight, 4/4, in C PHR.
+# BEIRUT TARAB, ARAB MAQAM · 92 BPM, straight, 4/4, in C HIJAZ.
 # Run from an empty machine: node tools/genres.js beirut-tarab
 use "genres"
 use "grooves"
 
 genre("BEIRUT TARAB", "GAMELAN")
+tradition("ARAB MAQAM")
 tempo(92, 0)
 meter("4/4")
-key("C", "PHR", "PHR")
+key("C", "HIJAZ", "HIJAZ")
 harmony("PLAIN", "NONE")
 form("ARC", 8)
 verse(cycle("ONE"))

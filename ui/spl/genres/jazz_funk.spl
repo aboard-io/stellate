@@ -1,9 +1,10 @@
-# JAZZ-FUNK, of the FUNK family: 110 BPM, straight, 4/4, in E DOR.
+# JAZZ-FUNK, JAZZ FUSION · 110 BPM, straight, 4/4, in E DOR.
 # Run from an empty machine: node tools/genres.js jazz_funk
 use "genres"
 use "grooves"
 
 genre("JAZZ-FUNK", "FUNK")
+tradition("JAZZ FUSION")
 tempo(110, 0)
 meter("4/4")
 key("E", "DOR", "DOR")
@@ -19,7 +20,7 @@ themes(themes_funk())
 drummer("DRUM:DRUM KIT", "STD", 3, 0)
 bass("ANALOG:LADDER BASS", "BASS", 0, -4, 0)
 chair3("FM6:TINE EP", "TINES", "KEYS", "STAB", 4, 1)
-lead("FM6:SAX", "SAX", "HORN", "HOLD", "NONE", 6, 0)
+lead("PATCH:TENOR SAX PLAYED", "TENOR SAX", "HORN", "HOLD", "NONE", 6, 0)
 colour(0, "SOFT", 50, 90, 0, 0, 10, "NONE", 0, "FREE", 0)
 colour(1, "SOFT", 65, 100, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(2, "PHASR", 45, 90, 0, 0, 20, "TREM", 35, "8", -12)

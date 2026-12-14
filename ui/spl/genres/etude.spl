@@ -1,12 +1,13 @@
-# ETUDE, of the FADO family: 105 BPM, straight, 4/4, in E ION.
+# ETUDE, PIANO MUSIC · 105 BPM, straight, 4/4, in E ION.
 # Run from an empty machine: node tools/genres.js etude
 use "genres"
 use "grooves"
 
 genre("ETUDE", "FADO")
+tradition("PIANO MUSIC")
 tempo(105, 0)
 meter("4/4")
-key("E", "ION", "AEO")
+key("E", "ION", "ION")
 harmony("PLAIN", "DEG")
 form("ARC", 8)
 verse("I I VI VI IV IV V V")
@@ -17,9 +18,9 @@ drums({})
 themes(themes_fado())
 
 drummer("DRUM:PERC KIT", "PERC", -4, 0)
-bass("PHYS:PLUCK", "BASS", 0, 13, 0)
-chair3("SAMPLE:PIANO", "PIANO", "KEYS", "LINE", -10, 0)
-lead("SAMPLE:PIANO", "PIANO", "KEYS", "LONG", "NONE", -7, 0)
+bass("PATCH:CONCERT GRAND", "CONCERT GRAND", 0, 13, 0)
+chair3("PATCH:CONCERT GRAND", "CONCERT GRAND", "KEYS", "LINE", -10, 0)
+lead("PATCH:CONCERT GRAND", "CONCERT GRAND", "KEYS", "LONG", "NONE", -7, 0)
 colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
 colour(2, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", -12)

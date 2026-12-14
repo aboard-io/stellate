@@ -1,9 +1,10 @@
-# HOT SWING, of the SWING family: 184 BPM, swung 90, 4/4, in F AEO.
+# HOT SWING, EARLY JAZZ · 184 BPM, swung 90, 4/4, in F AEO.
 # Run from an empty machine: node tools/genres.js hot-swing
 use "genres"
 use "grooves"
 
 genre("HOT SWING", "SWING")
+tradition("EARLY JAZZ")
 tempo(184, 90)
 meter("4/4")
 key("F", "AEO", "AEO")

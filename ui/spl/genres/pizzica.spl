@@ -1,9 +1,10 @@
-# PIZZICA, of the POLKA family: 138 BPM, swung 75, 4/4, in A# AEO.
+# PIZZICA, FOLK · 138 BPM, swung 75, 4/4, in A# AEO.
 # Run from an empty machine: node tools/genres.js pizzica
 use "genres"
 use "grooves"
 
 genre("PIZZICA", "POLKA")
+tradition("FOLK")
 tempo(138, 75)
 meter("4/4")
 key("A#", "AEO", "AEO")

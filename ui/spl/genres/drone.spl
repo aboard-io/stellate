@@ -1,9 +1,10 @@
-# DRONE, of the AMBIENT family: 70 BPM, straight, 4/4, in D AEO.
+# DRONE, AMBIENT · 70 BPM, straight, 4/4, in D AEO.
 # Run from an empty machine: node tools/genres.js drone
 use "genres"
 use "grooves"
 
 genre("DRONE", "AMBIENT")
+tradition("AMBIENT")
 tempo(70, 0)
 meter("4/4")
 key("D", "AEO", "AEO")
@@ -17,7 +18,7 @@ drums({})
 themes(themes_ambient())
 
 drummer("DRUM:PERC KIT", "PERC", 9, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 33, 0)
+bass("PATCH:DRONE STRING", "DRONE STRING", 0, 33, 0)
 chair3("ANALOG:ENSEMBLE", "STRINGS", "KEYS", "STAB", -21, 0)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "LONG", "NONE", -25, 2)
 colour(0, "OFF", 0, 0, 0, 60, 90, "NONE", 0, "FREE", 0)

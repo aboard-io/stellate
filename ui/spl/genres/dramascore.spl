@@ -1,9 +1,10 @@
-# DRAMASCORE, of the AMBIENT family: 100 BPM, straight, 4/4, in D ION.
+# DRAMASCORE, FILM SCORE · 100 BPM, straight, 4/4, in D ION.
 # Run from an empty machine: node tools/genres.js dramascore
 use "genres"
 use "grooves"
 
 genre("DRAMASCORE", "AMBIENT")
+tradition("FILM SCORE")
 tempo(100, 0)
 meter("4/4")
 key("D", "ION", "PMAJ")
@@ -19,7 +20,7 @@ themes(themes_ambient())
 drummer("DRUM:DRUM KIT", "STD", 3, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 29, 0)
 chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", -19, 0)
-lead("SAMPLE:PIANO", "PIANO", "KEYS", "LONG", "NONE", -6, 2)
+lead("PATCH:CONCERT GRAND", "CONCERT GRAND", "KEYS", "LONG", "NONE", -6, 2)
 colour(0, "OFF", 0, 0, 0, 60, 90, "NONE", 0, "FREE", 0)
 colour(1, "CHOR", 60, 100, 0, 0, 60, "NONE", 0, "FREE", 0)
 colour(2, "FLANG", 30, 80, 40, 30, 90, "WOB", 25, "4BAR", -15)

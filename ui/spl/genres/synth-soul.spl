@@ -1,9 +1,10 @@
-# SYNTH SOUL, of the SYNTHPOP family: 126 BPM, straight, 4/4, in D AEO.
+# SYNTH SOUL, R&B · 126 BPM, straight, 4/4, in D AEO.
 # Run from an empty machine: node tools/genres.js synth-soul
 use "genres"
 use "grooves"
 
 genre("SYNTH SOUL", "SYNTHPOP")
+tradition("R&B")
 tempo(126, 0)
 meter("4/4")
 key("D", "AEO", "AEO")

@@ -1,9 +1,10 @@
-# ROOTS ROCK, of the BLUES family: 128 BPM, straight, 4/4, in G ION.
+# ROOTS ROCK, ROCK · 128 BPM, straight, 4/4, in G ION.
 # Run from an empty machine: node tools/genres.js roots-rock
 use "genres"
 use "grooves"
 
 genre("ROOTS ROCK", "BLUES")
+tradition("ROCK")
 tempo(128, 0)
 meter("4/4")
 key("G", "ION", "ION")

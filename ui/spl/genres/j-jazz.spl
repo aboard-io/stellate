@@ -1,9 +1,10 @@
-# J JAZZ, of the JAZZ family: 76 BPM, swung 90, 4/4, in F AEO.
+# J JAZZ, JAZZ · 76 BPM, swung 90, 4/4, in F AEO.
 # Run from an empty machine: node tools/genres.js j-jazz
 use "genres"
 use "grooves"
 
 genre("J JAZZ", "JAZZ")
+tradition("JAZZ")
 tempo(76, 90)
 meter("4/4")
 key("F", "AEO", "BLUES")
@@ -18,8 +19,8 @@ themes(themes_jazz())
 
 drummer("DRUM:DRUM KIT", "STD", 1, 1)
 bass("PHYS:PLUCK", "UPRIGHT", 1, 32, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", -14, 0)
-lead("SAMPLE:PIANO", "PIANO", "KEYS", "VARY", "NONE", -8, 0)
+chair3("PATCH:TINE EP", "TINE EP", "KEYS", "STAB", -14, 0)
+lead("PATCH:CONCERT GRAND", "CONCERT GRAND", "KEYS", "VARY", "NONE", -8, 0)
 colour(0, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
 colour(1, "SOFT", 25, 50, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(2, "CHOR", 35, 50, 0, 0, 35, "NONE", 0, "FREE", -12)

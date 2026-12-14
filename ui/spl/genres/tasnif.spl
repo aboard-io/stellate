@@ -1,12 +1,13 @@
-# TASNIF, of the FADO family: 78 BPM, straight, 4/4, in E PHR.
+# TASNIF, PERSIAN · 78 BPM, straight, 4/4, in E HOMAYUN.
 # Run from an empty machine: node tools/genres.js tasnif
 use "genres"
 use "grooves"
 
 genre("TASNIF", "FADO")
+tradition("PERSIAN")
 tempo(78, 0)
 meter("4/4")
-key("E", "PHR", "PHR")
+key("E", "HOMAYUN", "HOMAYUN")
 harmony("PLAIN", "NONE")
 form("SONG", 8)
 verse(cycle("ONE"))
@@ -17,14 +18,14 @@ drums({})
 themes(themes_fado())
 
 drummer("DRUM:PERC KIT", "PERC", -4, 0)
-bass("PHYS:PLUCK", "BASS", 0, 16, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "LINE", 22, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "LONG", "NYLON", -25, 0)
+bass("PATCH:DRONE STRING", "DRONE STRING", 0, 16, 0)
+chair3("PATCH:OUD", "OUD", "GUITAR", "LINE", 22, 0)
+lead("VOICE:VOX LEAD", "SINGER", "SINGER", "LONG", "NONE", -25, 0)
 colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
 colour(2, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", -12)
 colour(3, "OFF", 0, 0, 0, 10, 40, "VIB", 2, "FREE", 10)
-rules(0, 1, 3, ["HUMAN", "LEAN", "NOKIT"])
+rules(0, 1, 3, ["HUMAN", "NOKIT"])
 
 began(1924, "Tehran", "stellate")
 placed(0.4252, 0.5396, "parents", ["FADO", "REBETIKO", "ANDALUSI", "ABBASID", "DELTA BLUES", "OLD-TIME"])

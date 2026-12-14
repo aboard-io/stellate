@@ -1,12 +1,13 @@
-# BAL-MUSETTE, of the WALTZ family: 152 BPM, straight, 3/4, in D DOR.
+# BAL-MUSETTE, SOCIAL DANCE · 152 BPM, straight, 3/4, in D DOR.
 # Run from an empty machine: node tools/genres.js bal_musette
 use "genres"
 use "grooves"
 
 genre("BAL-MUSETTE", "WALTZ")
+tradition("SOCIAL DANCE")
 tempo(152, 0)
 meter("3/4")
-key("D", "DOR", "AEO")
+key("D", "DOR", "DOR")
 harmony("PLAIN", "DEG")
 form("SONG", 8)
 verse("I I V V I I V I")

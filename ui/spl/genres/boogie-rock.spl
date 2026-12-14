@@ -1,9 +1,10 @@
-# BOOGIE ROCK, of the BLUES family: 117 BPM, swung 35, 4/4, in G MIX.
+# BOOGIE ROCK, HARD-ROCK · 117 BPM, swung 35, 4/4, in G MIX.
 # Run from an empty machine: node tools/genres.js boogie-rock
 use "genres"
 use "grooves"
 
 genre("BOOGIE ROCK", "BLUES")
+tradition("HARD-ROCK")
 tempo(117, 35)
 meter("4/4")
 key("G", "MIX", "BLUES")

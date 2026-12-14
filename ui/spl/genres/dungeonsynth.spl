@@ -1,9 +1,10 @@
-# DUNGEONSYNTH, of the AMBIENT family: 80 BPM, straight, 4/4, in D AEO.
+# DUNGEONSYNTH, AMBIENT · 80 BPM, straight, 4/4, in D AEO.
 # Run from an empty machine: node tools/genres.js dungeonsynth
 use "genres"
 use "grooves"
 
 genre("DUNGEONSYNTH", "AMBIENT")
+tradition("AMBIENT")
 tempo(80, 0)
 meter("4/4")
 key("D", "AEO", "AEO")

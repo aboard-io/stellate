@@ -1,9 +1,10 @@
-# COUNTERPOINT, of the CHORALE family: 100 BPM, straight, 4/4, in G AEO.
+# COUNTERPOINT, RENAISSANCE · 100 BPM, straight, 4/4, in G AEO.
 # Run from an empty machine: node tools/genres.js counterpoint
 use "genres"
 use "grooves"
 
 genre("COUNTERPOINT", "CHORALE")
+tradition("RENAISSANCE")
 tempo(100, 0)
 meter("4/4")
 key("G", "AEO", "AEO")
@@ -17,7 +18,7 @@ drums({})
 themes(themes_chorale())
 
 drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("WHEEL:FULL ORGAN", "BASSES", 0, -12, 0)
+bass("PATCH:CELLO", "CELLO", 0, -12, 0)
 chair3("FM6:PLUCK", "HARPSI", "KEYS", "STAB", 8, 0)
 lead("FM6:PLUCK", "HARPSI", "KEYS", "AABB", "NONE", 11, 0)
 colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)

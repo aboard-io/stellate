@@ -1,9 +1,10 @@
-# PROG SOUL, of the FUNK family: 102 BPM, swung 35, 4/4, in E ION.
+# PROG SOUL, SOUL · 102 BPM, swung 35, 4/4, in E ION.
 # Run from an empty machine: node tools/genres.js prog-soul
 use "genres"
 use "grooves"
 
 genre("PROG SOUL", "FUNK")
+tradition("SOUL")
 tempo(102, 35)
 meter("4/4")
 key("E", "ION", "ION")

@@ -1,9 +1,10 @@
-# GAGAKU, of the AMBIENT family: 72 BPM, straight, 4/4, in D DOR.
+# GAGAKU, JAPANESE COURT · 72 BPM, straight, 4/4, in D DOR.
 # Run from an empty machine: node tools/genres.js gagaku
 use "genres"
 use "grooves"
 
 genre("GAGAKU", "AMBIENT")
+tradition("JAPANESE COURT")
 tempo(72, 0)
 meter("4/4")
 key("D", "DOR", "DOR")
@@ -18,7 +19,7 @@ themes(themes_ambient())
 
 drummer("DRUM:PERC KIT", "PERC", 9, 0)
 bass("ANALOG:SOFT PAD", "DRONE", 0, -12, 0)
-chair3("ANALOG:ACCORDION", "HARMONIUM", "KEYS", "STAB", -17, 0)
+chair3("ANALOG:ACCORDION", "HARMONIUM", "KEYS", "LINE", -17, 0)
 lead("ANALOG:CLARINET", "SHENAI", "HORN", "LONG", "NONE", -14, 2)
 colour(0, "OFF", 0, 0, 0, 60, 90, "NONE", 0, "FREE", 0)
 colour(1, "CHOR", 60, 100, 0, 0, 60, "NONE", 0, "FREE", 0)

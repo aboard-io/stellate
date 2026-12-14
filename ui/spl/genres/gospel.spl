@@ -1,9 +1,10 @@
-# GOSPEL, a family of its own: 76 BPM, swung 55, 4/4, in F ION.
+# GOSPEL · 76 BPM, swung 55, 4/4, in F ION.
 # Run from an empty machine: node tools/genres.js gospel
 use "genres"
 use "grooves"
 
 genre("GOSPEL", "")
+tradition("GOSPEL")
 tempo(76, 55)
 meter("4/4")
 key("F", "ION", "ION")

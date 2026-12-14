@@ -1,9 +1,10 @@
-# FOOTWORK, of the HOUSE family: 160 BPM, straight, 4/4, in A AEO.
+# FOOTWORK, CHICAGO CLUB · 160 BPM, straight, 4/4, in A AEO.
 # Run from an empty machine: node tools/genres.js footwork
 use "genres"
 use "grooves"
 
 genre("FOOTWORK", "HOUSE")
+tradition("CHICAGO CLUB")
 tempo(160, 0)
 meter("4/4")
 key("A", "AEO", "BLUES")
@@ -17,9 +18,9 @@ drums({K: spread(6, 16, 0), S: backbeat(), H: eighths(), T: ".xx..x.x.xx.x.xx"})
 themes(themes_house())
 
 drummer("DRUM:TIGHT KIT", "80", -4, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 12, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", -4, 0)
-lead("VOICE:WHISPER", "VOX", "SINGER", "VARY", "NONE", 0, 0)
+bass("PATCH:SUB BASS", "SUB BASS", 0, 12, 0)
+chair3("PATCH:POLY SYNTH", "POLY SYNTH", "KEYS", "STAB", -4, 0)
+lead("PATCH:SYNTH PLUCK", "SYNTH PLUCK", "KEYS", "VARY", "NONE", 0, 0)
 colour(0, "SOFT", 45, 90, 0, 0, 10, "NONE", 0, "FREE", 0)
 colour(1, "SOFT", 55, 100, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(2, "PHASR", 50, 80, 20, 0, 30, "TREM", 25, "8", -10)

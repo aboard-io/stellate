@@ -6,6 +6,7 @@ use "genres"
 use "grooves"
 
 genre("SWING", "")
+tradition("EARLY JAZZ")
 tempo(168, 60)
 meter("4/4")
 key("F", "ION", "ION")

@@ -875,6 +875,11 @@ module.exports = (H, assert) => {
     const all = K.hits.filter(h => /^bd\.list\.\d+$/.test(h.id)).length;
     C.exec('band.search', { value: 'dub' }); H.frames(1);
     const shown = V.band.shownOf(V.band.genres());
+    for (const [value, genre] of [['concert grand', 'PIANO SONATA'], ['hijaz', 'TAQSIM'], ['carnatic', 'VARNAM'], ['harmonic min', 'TANGO']]) {
+      C.exec('band.search', { value });
+      assert(V.band.shownOf(V.band.genres()).some(r => r.name === genre), value + ' finds ' + genre);
+    }
+    C.exec('band.search', { value: 'dub' });
     assert(shown.length > 0 && shown.length < V.band.genres().length, 'some genres, not all: ' + shown.length);
     assert(shown.every(g => [g.name, g.place, g.family, g.mode].some(v => v != null && String(v).toUpperCase().includes('DUB'))), 'each has DUB in it');
     assert(H.texts.some(x => new RegExp('^' + shown.length + ' OF ').test(x.s)), 'the count says N OF M');
@@ -917,7 +922,7 @@ module.exports = (H, assert) => {
   };
   T['band: after a BUILD the CHORDS library leads with the genre\'s sequences (its changes, its style\'s idioms) in the song\'s key and scale; the header shows the scale'] = async () => {
     const seed0 = U.band.seed; U.band.seed = 3; U.band.themes = null; const before = json();
-    for (const [genre, scale, want] of [['BLUES', 'BLUES', 'TWELVE'], ['METAL', 'PHRYGIAN', 'i bVI bVII'], ['FLAMENCO', 'PHRYGIAN', 'ANDALUSIAN'], ['JAZZ', 'MAJOR', 'II-V-I'], ['GAMELAN', 'PENTA MAJOR', 'DRONE']]) {
+    for (const [genre, scale, want] of [['BLUES', 'BLUES', 'TWELVE'], ['METAL', 'PHRYGIAN', 'i bVI bVII'], ['FLAMENCO', 'PHRYGIAN', 'ANDALUSIAN'], ['JAZZ', 'MAJOR', 'II-V-I'], ['GAMELAN', 'PELOG', 'DRONE']]) {
       await V.bandBuild(genre); H.frames(1);
       assert.strictEqual(M.song.band.genre, genre); assert.strictEqual(M.song.scale, scale, genre + ': the scale');
       assert(H.texts.some(t => t.s === scale), genre + ': the header shows ' + scale);

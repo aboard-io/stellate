@@ -1,9 +1,10 @@
-# ACID ROCK, of the BLUES family: 104 BPM, swung 30, 4/4, in G MIX.
+# ACID ROCK, PSYCHEDELIA · 104 BPM, swung 30, 4/4, in G MIX.
 # Run from an empty machine: node tools/genres.js acid-rock
 use "genres"
 use "grooves"
 
 genre("ACID ROCK", "BLUES")
+tradition("PSYCHEDELIA")
 tempo(104, 30)
 meter("4/4")
 key("G", "MIX", "BLUES")

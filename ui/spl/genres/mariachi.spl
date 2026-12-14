@@ -1,9 +1,10 @@
-# MARIACHI, a family of its own: 160 BPM, straight, 3/4, in D ION.
+# MARIACHI, MEXICAN · 160 BPM, straight, 3/4, in D ION.
 # Run from an empty machine: node tools/genres.js mariachi
 use "genres"
 use "grooves"
 
 genre("MARIACHI", "")
+tradition("MEXICAN")
 tempo(160, 0)
 meter("3/4")
 key("D", "ION", "ION")
@@ -17,8 +18,8 @@ drums({})
 themes(themes_mariachi())
 
 drummer("DRUM:PERC KIT", "PERC", -3, 0)
-bass("PHYS:PLUCK", "BASS", 0, 10, 0)
-chair3("PHYS:PLUCK", "VIHUELA", "GUITAR", "STAB", 23, 0)
+bass("PATCH:UPRIGHT BASS", "UPRIGHT BASS", 0, 10, 0)
+chair3("PATCH:NYLON GUITAR PLAYED", "NYLON GUITAR", "GUITAR", "STAB", 23, 0)
 lead("FM6:TRUMPET", "TRUMPETS", "HORN", "AABB", "NYLON", 0, 0)
 colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)

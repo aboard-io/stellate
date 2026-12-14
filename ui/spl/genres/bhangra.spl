@@ -1,9 +1,10 @@
-# BHANGRA, of the MERENGUE family: 120 BPM, straight, 4/4, in C ION.
+# BHANGRA, SOUTH ASIAN · 120 BPM, straight, 4/4, in C ION.
 # Run from an empty machine: node tools/genres.js bhangra
 use "genres"
 use "grooves"
 
 genre("BHANGRA", "MERENGUE")
+tradition("SOUTH ASIAN")
 tempo(120, 0)
 meter("4/4")
 key("C", "ION", "PMAJ")

@@ -1,9 +1,10 @@
-# SYMPHONY, of the FADO family: 138 BPM, straight, 4/4, in E ION.
+# SYMPHONY, SYMPHONIC · 138 BPM, straight, 4/4, in E ION.
 # Run from an empty machine: node tools/genres.js symphony
 use "genres"
 use "grooves"
 
 genre("SYMPHONY", "FADO")
+tradition("SYMPHONIC")
 tempo(138, 0)
 meter("4/4")
 key("E", "ION", "ION")

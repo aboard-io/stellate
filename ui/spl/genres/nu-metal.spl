@@ -1,9 +1,10 @@
-# NU METAL, of the PUNK family: 110 BPM, straight, 4/4, in G PHR.
+# NU METAL, EXTREME-METAL · 110 BPM, straight, 4/4, in G PHR.
 # Run from an empty machine: node tools/genres.js nu-metal
 use "genres"
 use "grooves"
 
 genre("NU METAL", "PUNK")
+tradition("EXTREME-METAL")
 tempo(110, 0)
 meter("4/4")
 key("G", "PHR", "PHR")

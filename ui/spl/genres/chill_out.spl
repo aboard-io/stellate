@@ -1,9 +1,10 @@
-# CHILL-OUT, of the TRIP HOP family: 80 BPM, swung 50, 4/4, in D AEO.
+# CHILL-OUT, DOWNTEMPO · 80 BPM, swung 50, 4/4, in D AEO.
 # Run from an empty machine: node tools/genres.js chill_out
 use "genres"
 use "grooves"
 
 genre("CHILL-OUT", "TRIP HOP")
+tradition("DOWNTEMPO")
 tempo(80, 50)
 meter("4/4")
 key("D", "AEO", "BLUES")

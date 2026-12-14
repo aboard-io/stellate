@@ -46,11 +46,17 @@ const pickedGenre = () => { try { return picked || (typeof localStorage !== 'und
 const genreOf = name => {
   const list = A.band ? A.band.genres() : []; if (!list.length) return null;
   const rec = list.find(g => g.name === String(name || '').toUpperCase()) || list[0];
-  return JSON.parse(JSON.stringify(rec));
+  const g = JSON.parse(JSON.stringify(A.band.genreRec(rec.name) || rec));
+  const b = L.band();
+  g.family = rec.family;
+  g.who = A.band.bandOf(g).slice(1);
+  g.chant = b.chantKind?.(g.name) || '';
+  g.swingPercent = g.feel?.swing || 50 + Math.round(g.swing / 4);
+  return g;
 };
 A.roomGenre = () => spec && spec.surface === 'band' ? genreOf(U.room.genre) : null;
 /** a new song in the room's genre, at the band's seed @param {string} label */
-const bandSong = async label => { const song = await A.bandMake(U.room.genre, U.band.seed); A.setSong(song, null, { label }); };
+const bandSong = async label => { const song = await A.bandMake(U.room.genre, U.band.seed, true); A.setSong(song, null, { label }); };
 
 // ---- the studios, as tiles: rooms first, then the loop studios and the editor studios
 /** @typedef {{ id: string, kind: 'room' | 'loop' | 'editor', title: string, about: string, icon: string, tag: string }} RoomTile */
@@ -117,10 +123,13 @@ const selectRack = () => { const k = rackProg(); if (k < 0) return; U.design.too
 /** @param {RoomAction} x */
 async function act(x) {
   if (x.do === 'say') { U.room.said = String(x.text || ''); return; }
-  if (x.do === 'hear') { // (the band's members, tracks 0 to 3: these play, the rest are muted)
+  if (x.do === 'hear') {
     const on = (x.members || []).map(Number);
     if (U.room.phase === 'show') U.room.said = 'Now only ' + on.map(m => (A.band.ROLES[m] || '')).join(', ').toLowerCase() + '. Listen.';
-    for (let t = 0; t < 4; ++t) if (M.song.tracks[t] && !!M.song.tracks[t].mute === on.includes(t)) C.exec('track.mute', { t });
+    for (let m = 0; m < 4; ++m) {
+      const t = M.song.band?.members?.[m] ?? m;
+      if (M.song.tracks[t] && !!M.song.tracks[t].mute === on.includes(m)) C.exec('track.mute', { t });
+    }
     return;
   }
   if (x.do === 'bpm' || x.do === 'swing') {
@@ -167,7 +176,7 @@ const tuningIndex = name => window.S88D.TUNINGS.findIndex((/** @type {{ name: st
 const met = c => {
   if (!c) return true;
   if (c.all) return c.all.every(met);
-  if (c.hearing) { const on = c.hearing.map(Number); for (let t = 0; t < 4; ++t) { const tr = M.song.tracks[t]; if (tr && !tr.mute !== on.includes(t)) return false; } return true; }
+  if (c.hearing) { const on = c.hearing.map(Number); for (let m = 0; m < 4; ++m) { const tr = M.song.tracks[M.song.band?.members?.[m] ?? m]; if (tr && !tr.mute !== on.includes(m)) return false; } return true; }
   if (c.bpm) return c.bpm[0] === 'below' ? M.song.bpm < c.bpm[1] : M.song.bpm > c.bpm[1];
   if (c.swing) { const sw = +(M.song.swing || 50); return c.swing[0] === 'below' ? sw < c.swing[1] : sw > c.swing[1]; }
   if (c.ran) return U.room.ran.includes(c.ran);

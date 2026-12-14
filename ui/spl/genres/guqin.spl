@@ -1,12 +1,13 @@
-# GUQIN, of the CHORALE family: 70 BPM, straight, 4/4, in G AEO.
+# GUQIN, CHINESE · 70 BPM, straight, 4/4, in G PMAJ.
 # Run from an empty machine: node tools/genres.js guqin
 use "genres"
 use "grooves"
 
 genre("GUQIN", "CHORALE")
+tradition("CHINESE")
 tempo(70, 0)
 meter("4/4")
-key("G", "AEO", "PMAJ")
+key("G", "PMAJ", "PMAJ")
 harmony("PLAIN", "NONE")
 form("ARC", 8)
 verse(cycle("ONE"))
@@ -17,14 +18,14 @@ drums({})
 themes(themes_chorale())
 
 drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("WHEEL:FULL ORGAN", "BASSES", 0, -13, 0)
-chair3("PHYS:PLUCK", "KOTO", "GUITAR", "STAB", 22, 0)
+bass("PATCH:DRONE STRING", "DRONE STRING", 0, -13, 0)
+chair3("PATCH:KOTO", "KOTO", "GUITAR", "LINE", 22, 0)
 lead("PHYS:PLUCK", "KOTO", "GUITAR", "AABB", "NONE", 28, 2)
 colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 50, "NONE", 0, "FREE", 0)
 colour(2, "OFF", 0, 0, 0, 0, 55, "NONE", 0, "FREE", -12)
 colour(3, "OFF", 0, 0, 10, 0, 65, "VIB", 1, "FREE", 12)
-rules(0, 1, 2, ["LEAN", "HARM", "SQUARE", "NOKIT", "LEADGTR"])
+rules(0, 1, 2, ["LEAN", "SQUARE", "NOKIT", "LEADGTR"])
 
 began(1956, "Beijing", "stellate")
 placed(0.4227, 0.5922, "near CHORALE", ["CHORALE", "SEQUENCE", "TROUBADOUR", "DHRUPAD", "OXYRHYNCHUS", "ORGANUM"])

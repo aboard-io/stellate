@@ -1,9 +1,10 @@
-# MUSIC HALL, of the RAGTIME family: 112 BPM, swung 30, 4/4, in C ION.
+# MUSIC HALL, POPULAR SONG · 112 BPM, swung 30, 4/4, in C ION.
 # Run from an empty machine: node tools/genres.js music-hall
 use "genres"
 use "grooves"
 
 genre("MUSIC HALL", "RAGTIME")
+tradition("POPULAR SONG")
 tempo(112, 30)
 meter("4/4")
 key("C", "ION", "ION")
@@ -18,7 +19,7 @@ themes(themes_ragtime())
 
 drummer("DRUM:PERC KIT", "PERC", 0, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 16, 0)
-chair3("SAMPLE:PIANO", "PIANO", "KEYS", "STAB", -4, 0)
+chair3("PATCH:UPRIGHT PIANO", "UPRIGHT PIANO", "KEYS", "STAB", -4, 0)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "AABB", "NONE", -15, 0)
 colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)

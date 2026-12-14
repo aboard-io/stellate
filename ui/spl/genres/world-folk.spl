@@ -1,9 +1,10 @@
-# WORLD FOLK, of the COUNTRY family: 116 BPM, straight, 4/4, in G MIX.
+# WORLD FOLK, FOLK · 116 BPM, straight, 4/4, in G MIX.
 # Run from an empty machine: node tools/genres.js world-folk
 use "genres"
 use "grooves"
 
 genre("WORLD FOLK", "COUNTRY")
+tradition("FOLK")
 tempo(116, 0)
 meter("4/4")
 key("G", "MIX", "MIX")

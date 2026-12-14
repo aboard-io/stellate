@@ -1,9 +1,10 @@
-# ESTAMPIE, of the GAMELAN family: 120 BPM, straight, 4/4, in C DOR.
+# ESTAMPIE, MEDIEVAL · 120 BPM, straight, 4/4, in C DOR.
 # Run from an empty machine: node tools/genres.js estampie
 use "genres"
 use "grooves"
 
 genre("ESTAMPIE", "GAMELAN")
+tradition("MEDIEVAL")
 tempo(120, 0)
 meter("4/4")
 key("C", "DOR", "DOR")
@@ -18,7 +19,7 @@ themes(themes_gamelan())
 
 drummer("DRUM:DRUM KIT", "STD", -2, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 19, 0)
-chair3("FM6:FLUTE", "RECORDER", "HORN", "LINE", -32, 1)
+chair3("PATCH:LUTE", "LUTE", "GUITAR", "LINE", -32, 1)
 lead("PHYS:PLUCK", "DULCIMER", "GUITAR", "LONG", "NONE", 16, 2)
 colour(0, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 40, "NONE", 0, "FREE", 0)

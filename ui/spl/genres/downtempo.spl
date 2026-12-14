@@ -1,9 +1,10 @@
-# DOWNTEMPO, of the DUB family: 84 BPM, swung 50, 4/4, in G AEO.
+# DOWNTEMPO · 84 BPM, swung 50, 4/4, in G AEO.
 # Run from an empty machine: node tools/genres.js downtempo
 use "genres"
 use "grooves"
 
 genre("DOWNTEMPO", "DUB")
+tradition("DOWNTEMPO")
 tempo(84, 50)
 meter("4/4")
 key("G", "AEO", "AEO")

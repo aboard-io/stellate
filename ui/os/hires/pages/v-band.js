@@ -89,7 +89,7 @@ function panel(x, y, w, h) {
   if (!rec) K.label('bd.none', r.x, yy + 10, r.w, 'Pick a genre in the list.', 'g4');
   else {
     // what helps decide: where it is from, its tempo, key and scale, who plays
-    K.elide('bd.fam', r.x, yy + 5, r.w, (g && g.family || '') + (rec.parent ? ' · FROM ' + String(rec.parent).toUpperCase() : '') + (g && yearOf(g) != null ? ' · ' + yearText(g) : '') + (g && g.place ? ' · ' + String(g.place).toUpperCase() : ''), 'g4', 'small');
+    K.elide('bd.fam', r.x, yy + 5, r.w, (g && g.family || '') + (!rec.tradition && rec.parent ? ' · FROM ' + String(rec.parent).toUpperCase() : '') + (g && yearOf(g) != null ? ' · ' + yearText(g) : '') + (g && g.place ? ' · ' + String(g.place).toUpperCase() : ''), 'g4', 'small');
     K.label('bd.meta', r.x, yy + 19, r.w, aboutOf(rec), 'ink');
     const cast = window.S88App.band.lineup(rec), members = bandMembers();
     yy += 31;

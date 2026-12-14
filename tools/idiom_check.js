@@ -48,7 +48,7 @@ function facts(s) {
 const share = (pcs, set) => pcs.length ? pcs.filter(p => set.includes(p)).length / pcs.length : 1;
 // [family, does it apply (style, name), [rule name, test(facts) -> true when kept]]
 const RULES = [
-  ['blues', (st, n) => (st === 'blues' || /BLUES|BOOGIE|SHUFFLE/.test(n)) && !/HAMBONE|FIELD HOLLER|ZYDECO|RHYTHM/.test(n), [
+  ['blues', (st, n) => (st === 'blues' || /BLUES|BOOGIE(?:WOOGIE| ROCK)|SHUFFLE/.test(n)) && !/HAMBONE|FIELD HOLLER|ZYDECO|RHYTHM/.test(n), [
     ['every chord a dominant seventh', f => f.chords.every(c => c.q === '7')],
     ['the twelve-bar: I7 IV7 V7', f => f.has('I', '7') && f.has('IV', '7') && f.has('V', '7')],
     ['the song in the BLUES scale', f => f.s.scale === 'BLUES'],
@@ -75,7 +75,7 @@ const RULES = [
   ['hip hop', (st, n) => st === 'hip-hop' && /BOOM BAP|HIP-HOP|HIP HOP|CONSCIOUS|G-FUNK|JAZZ RAP|INSTR HIP|GOLDEN/.test(n), [['the backbeat', f => !f.groove.length || f.snareBack >= 0.7], ['a swung or laid-back pocket', f => f.swing || f.drums.some(b => (b || []).some(x => x.o > 0))]]],
   ['trap', (st, n) => st === 'trap', [['hats in sixteenths or rolls', f => f.drums.some(b => (b || []).filter(x => x.n === 3).length >= 8 || (b || []).some(x => x.n === 3 && x.r > 1))]]],
   ['funk', (st, n) => st === 'funk' && /FUNK|GO-GO/.test(n), [['a sixteenth-note groove', f => [].concat(...f.groove).filter(x => x.s % 2 === 1).length + f.bass.filter(x => x.s % 2 === 1).length >= 8]]],
-  ['dub', (st, n) => st === 'dub', [['echo throws', f => f.s.tracks.some(t => t.patterns.some(q => (q.lanes || []).some(l => l.dst === 'SEND B')))], ['the bass up front of a one drop or steppers', f => f.bass.length > 0]]],
+  ['dub', (st, n) => st === 'dub', [['echo throws', f => f.s.tracks.some(t => t.patterns.some(q => (q.lanes || []).some(l => l.dst === 'SEND ' + 'ABC'[band.BAND_SLOTS.indexOf(1)])))], ['the bass up front of a one drop or steppers', f => f.bass.length > 0]]],
   ['classical', (st, n) => ['classical', 'orchestral'].includes(st) && !/SCORE|TRAILER|SUSPENSE|HORROR|DRAMA|EPIC|NEWS|STING/.test(n), [['a cadence (V to I)', f => f.seq.some((c, i) => /^V7?$/i.test(c.deg) && f.seq[i + 1] && /^I$/i.test(f.seq[i + 1].deg)) || f.seq.some((c, i) => /^V$/i.test(c.deg) && /^i$/.test((f.seq[i + 1] || {}).deg || ''))]]],
   ['synthpop', (st, n) => st === 'synthpop', [['a drum machine', f => ['BOOM', 'CLUB', '12-BIT', 'ELECTRO', 'ELECTRONIC', 'RHYTHM BOX', 'LO-FI', 'BOOM SAMPLES'].includes(f.s.tracks[f.s.band.members[0]] ? f.s.tracks[f.s.band.members[0]].sound : 'BOOM')]]],
   ['chant', (st, n) => st === 'chant', [['no drummer', f => f.s.band.members[0] < 0 || !f.drums.some(b => b && b.length)]]],

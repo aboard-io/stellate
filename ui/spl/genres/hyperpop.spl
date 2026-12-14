@@ -1,9 +1,10 @@
-# HYPERPOP, a family of its own: 160 BPM, straight, 4/4, in B ION.
+# HYPERPOP, CLUB POP · 160 BPM, straight, 4/4, in B ION.
 # Run from an empty machine: node tools/genres.js hyperpop
 use "genres"
 use "grooves"
 
 genre("HYPERPOP", "")
+tradition("CLUB POP")
 tempo(160, 0)
 meter("4/4")
 key("B", "ION", "ION")

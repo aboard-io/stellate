@@ -1,9 +1,10 @@
-# NWOBHM, of the PUNK family: 152 BPM, straight, 4/4, in G AEO.
+# NWOBHM, METAL · 152 BPM, straight, 4/4, in G AEO.
 # Run from an empty machine: node tools/genres.js nwobhm
 use "genres"
 use "grooves"
 
 genre("NWOBHM", "PUNK")
+tradition("METAL")
 tempo(152, 0)
 meter("4/4")
 key("G", "AEO", "AEO")

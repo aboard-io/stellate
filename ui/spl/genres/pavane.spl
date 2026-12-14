@@ -1,9 +1,10 @@
-# PAVANE, of the TANGO family: 76 BPM, straight, 4/4, in D AEO.
+# PAVANE, RENAISSANCE · 76 BPM, straight, 4/4, in D AEO.
 # Run from an empty machine: node tools/genres.js pavane
 use "genres"
 use "grooves"
 
 genre("PAVANE", "TANGO")
+tradition("RENAISSANCE")
 tempo(76, 0)
 meter("4/4")
 key("D", "AEO", "AEO")
@@ -17,7 +18,7 @@ drums({S: "x.......x...x..."})
 themes(themes_tango())
 
 drummer("DRUM:DRUM KIT", "STD", 3, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 19, 0)
+bass("PATCH:CELLO", "CELLO", 0, 19, 0)
 chair3("PHYS:PLUCK", "LUTE", "GUITAR", "STAB", 24, 1)
 lead("FM6:FLUTE", "RECORDER", "HORN", "AABB", "NONE", -20, 0)
 colour(0, "OFF", 0, 0, 0, 0, 20, "NONE", 0, "FREE", 0)

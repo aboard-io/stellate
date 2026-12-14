@@ -1,9 +1,10 @@
-# TROUBADOUR, of the CHORALE family: 76 BPM, swung 82, 4/4, in G DOR.
+# TROUBADOUR, MEDIEVAL · 76 BPM, swung 82, 4/4, in G DOR.
 # Run from an empty machine: node tools/genres.js troubadour
 use "genres"
 use "grooves"
 
 genre("TROUBADOUR", "CHORALE")
+tradition("MEDIEVAL")
 tempo(76, 82)
 meter("4/4")
 key("G", "DOR", "DOR")
@@ -18,7 +19,7 @@ themes(themes_chorale())
 
 drummer("DRUM:PERC KIT", "PERC", 0, 0)
 bass("WHEEL:FULL ORGAN", "BASSES", 0, -12, 0)
-chair3("PHYS:PLUCK", "LUTE", "GUITAR", "STAB", 19, 0)
+chair3("PATCH:LUTE", "LUTE", "GUITAR", "STAB", 19, 0)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "AABB", "NONE", -11, 0)
 colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 50, "NONE", 0, "FREE", 0)

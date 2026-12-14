@@ -1,9 +1,10 @@
-# JAM BAND, of the BLUES family: 108 BPM, swung 38, 4/4, in G AEO.
+# JAM BAND, ROCK · 108 BPM, swung 38, 4/4, in G AEO.
 # Run from an empty machine: node tools/genres.js jam-band
 use "genres"
 use "grooves"
 
 genre("JAM BAND", "BLUES")
+tradition("ROCK")
 tempo(108, 38)
 meter("4/4")
 key("G", "AEO", "AEO")

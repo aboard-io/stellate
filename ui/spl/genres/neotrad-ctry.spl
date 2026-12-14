@@ -1,9 +1,10 @@
-# NEOTRAD CTRY, of the COUNTRY family: 121 BPM, straight, 4/4, in G ION.
+# NEOTRAD CTRY, COUNTRY · 121 BPM, straight, 4/4, in G ION.
 # Run from an empty machine: node tools/genres.js neotrad-ctry
 use "genres"
 use "grooves"
 
 genre("NEOTRAD CTRY", "COUNTRY")
+tradition("COUNTRY")
 tempo(121, 0)
 meter("4/4")
 key("G", "ION", "ION")

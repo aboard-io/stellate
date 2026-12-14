@@ -1,9 +1,10 @@
-# ZODIAK, of the AMBIENT family: 84 BPM, straight, 4/4, in D PHR.
+# ZODIAK, STUDIO EXPERIMENTS · 84 BPM, straight, 4/4, in D PHR.
 # Run from an empty machine: node tools/genres.js zodiak
 use "genres"
 use "grooves"
 
 genre("ZODIAK", "AMBIENT")
+tradition("STUDIO EXPERIMENTS")
 tempo(84, 0)
 meter("4/4")
 key("D", "PHR", "PHR")

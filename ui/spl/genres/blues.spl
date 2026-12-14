@@ -1,9 +1,10 @@
-# BLUES, a family of its own: 100 BPM, swung 83, 4/4, in G MIX.
+# BLUES · 100 BPM, swung 83, 4/4, in G MIX.
 # Run from an empty machine: node tools/genres.js blues
 use "genres"
 use "grooves"
 
 genre("BLUES", "")
+tradition("BLUES")
 tempo(100, 83)
 meter("4/4")
 key("G", "MIX", "BLUES")

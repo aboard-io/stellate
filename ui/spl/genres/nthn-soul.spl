@@ -1,9 +1,10 @@
-# NTHN SOUL, of the DISCO family: 130 BPM, straight, 4/4, in D ION.
+# NTHN SOUL, SOUL · 130 BPM, straight, 4/4, in D ION.
 # Run from an empty machine: node tools/genres.js nthn-soul
 use "genres"
 use "grooves"
 
 genre("NTHN SOUL", "DISCO")
+tradition("SOUL")
 tempo(130, 0)
 meter("4/4")
 key("D", "ION", "ION")

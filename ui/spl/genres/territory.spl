@@ -1,9 +1,10 @@
-# TERRITORY, of the RAGTIME family: 132 BPM, swung 90, 4/4, in C ION.
+# TERRITORY, EARLY JAZZ · 132 BPM, swung 90, 4/4, in C ION.
 # Run from an empty machine: node tools/genres.js territory
 use "genres"
 use "grooves"
 
 genre("TERRITORY", "RAGTIME")
+tradition("EARLY JAZZ")
 tempo(132, 90)
 meter("4/4")
 key("C", "ION", "ION")

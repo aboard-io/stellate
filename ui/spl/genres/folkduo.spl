@@ -1,12 +1,13 @@
-# FOLKDUO, of the COUNTRY family: 96 BPM, straight, 4/4, in G AEO.
+# FOLKDUO, FOLK · 96 BPM, straight, 4/4, in G AEO.
 # Run from an empty machine: node tools/genres.js folkduo
 use "genres"
 use "grooves"
 
 genre("FOLKDUO", "COUNTRY")
+tradition("FOLK")
 tempo(96, 0)
 meter("4/4")
-key("G", "AEO", "PMAJ")
+key("G", "AEO", "PENT")
 harmony("PLAIN", "NONE")
 form("SONG", 8)
 verse(cycle("ONE"))
@@ -17,7 +18,7 @@ drums({})
 themes(themes_country())
 
 drummer("DRUM:DRUM KIT", "STD", -6, 1)
-bass("PHYS:PLUCK", "BASS", 0, 9, 0)
+bass("PATCH:FINGER BASS", "FINGER BASS", 0, 9, 0)
 chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 25, 1)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -19, 1)
 colour(0, "OFF", 0, 0, 0, 0, 20, "NONE", 0, "FREE", 0)

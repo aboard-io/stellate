@@ -1,9 +1,10 @@
-# NEW ORLEANS, of the FUNK family: 96 BPM, swung 50, 4/4, in E AEO.
+# NEW ORLEANS, PIANO BLUES · 96 BPM, swung 50, 4/4, in E AEO.
 # Run from an empty machine: node tools/genres.js new-orleans
 use "genres"
 use "grooves"
 
 genre("NEW ORLEANS", "FUNK")
+tradition("PIANO BLUES")
 tempo(96, 50)
 meter("4/4")
 key("E", "AEO", "BLUES")
@@ -18,8 +19,8 @@ themes(themes_funk())
 
 drummer("DRUM:DRUM KIT", "STD", 0, 0)
 bass("TRIO:FAT BASS", "BASS", 0, -1, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 31, 1)
-lead("PHYS:PLUCK", "LEAD GTR", "GUITAR", "HOLD", "CLEAN", 27, 2)
+chair3("PATCH:UPRIGHT PIANO", "UPRIGHT PIANO", "KEYS", "STAB", 31, 1)
+lead("PHYS:PLUCK", "LEAD GTR", "GUITAR", "HOLD", "NONE", 27, 2)
 colour(0, "SOFT", 50, 90, 0, 0, 10, "NONE", 0, "FREE", 0)
 colour(1, "SOFT", 65, 100, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(2, "PHASR", 45, 90, 0, 0, 20, "TREM", 35, "8", -12)

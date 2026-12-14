@@ -1,9 +1,10 @@
-# BALKAN BRASS, of the JAZZ family: 152 BPM, straight, 4/4, in F HAR.
+# BALKAN BRASS, BALKAN · 152 BPM, straight, 4/4, in F HAR.
 # Run from an empty machine: node tools/genres.js balkan-brass
 use "genres"
 use "grooves"
 
 genre("BALKAN BRASS", "JAZZ")
+tradition("BALKAN")
 tempo(152, 0)
 meter("4/4")
 key("F", "HAR", "AEO")
@@ -17,9 +18,9 @@ drums({K: "x.......x.......", S: "..xxx.xx..xxx.xx", T: "..............x."})
 themes(themes_jazz())
 
 drummer("DRUM:DRUM KIT", "STD", -7, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 17, 0)
+bass("PATCH:TUBA", "TUBA", 0, 17, 0)
 chair3("FM6:TRUMPET", "TRUMPET", "HORN", "STAB", 1, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -20, 0)
+lead("PATCH:TRUMPET", "TRUMPET", "HORN", "VARY", "NONE", -20, 0)
 colour(0, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
 colour(1, "SOFT", 25, 50, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(2, "CHOR", 35, 50, 0, 0, 35, "NONE", 0, "FREE", -12)

@@ -1,9 +1,10 @@
-# PROG METAL, of the PUNK family: 145 BPM, straight, 4/4, in G AEO.
+# PROG METAL, METAL · 145 BPM, straight, 4/4, in G AEO.
 # Run from an empty machine: node tools/genres.js prog-metal
 use "genres"
 use "grooves"
 
 genre("PROG METAL", "PUNK")
+tradition("METAL")
 tempo(145, 0)
 meter("4/4")
 key("G", "AEO", "AEO")

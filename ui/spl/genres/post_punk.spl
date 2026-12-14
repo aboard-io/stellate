@@ -1,9 +1,10 @@
-# POST-PUNK, of the PUNK family: 138 BPM, straight, 4/4, in G DOR.
+# POST-PUNK · 138 BPM, straight, 4/4, in G DOR.
 # Run from an empty machine: node tools/genres.js post_punk
 use "genres"
 use "grooves"
 
 genre("POST-PUNK", "PUNK")
+tradition("POST-PUNK")
 tempo(138, 0)
 meter("4/4")
 key("G", "DOR", "DOR")

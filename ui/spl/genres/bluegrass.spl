@@ -1,9 +1,10 @@
-# BLUEGRASS, a family of its own: 160 BPM, straight, 4/4, in G ION.
+# BLUEGRASS, STRING BAND · 160 BPM, straight, 4/4, in G ION.
 # Run from an empty machine: node tools/genres.js bluegrass
 use "genres"
 use "grooves"
 
 genre("BLUEGRASS", "")
+tradition("STRING BAND")
 tempo(160, 0)
 meter("4/4")
 key("G", "ION", "ION")
@@ -17,9 +18,9 @@ drums({})
 themes(themes_bluegrass())
 
 drummer("DRUM:PERC KIT", "PERC", -12, 1)
-bass("PHYS:PLUCK", "BASS", 0, 3, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 18, 1)
-lead("PHYS:PLUCK", "BANJO", "GUITAR", "AABB", "CLEAN", 12, 2)
+bass("PATCH:UPRIGHT BASS", "UPRIGHT BASS", 0, 3, 0)
+chair3("PATCH:STEEL GUITAR", "STEEL GUITAR", "GUITAR", "STAB", 18, 1)
+lead("PHYS:PLUCK", "BANJO", "GUITAR", "AABB", "NONE", 12, 2)
 colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 20, "NONE", 0, "FREE", 0)
 colour(2, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", -14)

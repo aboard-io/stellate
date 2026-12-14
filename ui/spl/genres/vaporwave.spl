@@ -1,9 +1,10 @@
-# VAPORWAVE, of the AMBIENT family: 88 BPM, straight, 4/4, in D AEO.
+# VAPORWAVE, CHILL · 88 BPM, straight, 4/4, in D AEO.
 # Run from an empty machine: node tools/genres.js vaporwave
 use "genres"
 use "grooves"
 
 genre("VAPORWAVE", "AMBIENT")
+tradition("CHILL")
 tempo(88, 0)
 meter("4/4")
 key("D", "AEO", "AEO")

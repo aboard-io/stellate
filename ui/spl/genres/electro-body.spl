@@ -1,9 +1,10 @@
-# ELECTRO BODY, of the TECHNO family: 134 BPM, straight, 4/4, in A PHR.
+# ELECTRO BODY, INDUSTRIAL · 134 BPM, straight, 4/4, in A PHR.
 # Run from an empty machine: node tools/genres.js electro-body
 use "genres"
 use "grooves"
 
 genre("ELECTRO BODY", "TECHNO")
+tradition("INDUSTRIAL")
 tempo(134, 0)
 meter("4/4")
 key("A", "PHR", "PHR")

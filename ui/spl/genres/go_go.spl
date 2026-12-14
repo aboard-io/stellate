@@ -1,9 +1,10 @@
-# GO-GO, of the FUNK family: 100 BPM, swung 62, 4/4, in E MIX.
+# GO-GO, FUNK · 100 BPM, swung 62, 4/4, in E MIX.
 # Run from an empty machine: node tools/genres.js go_go
 use "genres"
 use "grooves"
 
 genre("GO-GO", "FUNK")
+tradition("FUNK")
 tempo(100, 62)
 meter("4/4")
 key("E", "MIX", "MIX")

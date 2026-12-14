@@ -1,9 +1,10 @@
-# KRITI, of the COUNTRY family: 84 BPM, straight, 4/4, in G ION.
+# KRITI, CARNATIC · 84 BPM, straight, 4/4, in G ION.
 # Run from an empty machine: node tools/genres.js kriti
 use "genres"
 use "grooves"
 
 genre("KRITI", "COUNTRY")
+tradition("CARNATIC")
 tempo(84, 0)
 meter("4/4")
 key("G", "ION", "ION")
@@ -17,14 +18,14 @@ drums({K: "x.......x...x...", C: "x.......x...x...", R: "x.xxx.x.x.xxx.x."})
 themes(themes_country())
 
 drummer("DRUM:DRUM KIT", "STD", -3, 1)
-bass("PHYS:PLUCK", "BASS", 0, 12, 0)
-chair3("PHYS:PLUCK", "SITAR", "GUITAR", "STAB", 28, 1)
+bass("PATCH:TANPURA", "TANPURA", 0, 12, 0)
+chair3("PATCH:SOLO VIOLIN", "SOLO VIOLIN", "HORN", "LINE", 28, 1)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -14, 1)
 colour(0, "OFF", 0, 0, 0, 0, 20, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(2, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(3, "OFF", 0, 0, 0, 15, 35, "VIB", 1, "FREE", 8)
-rules(1, 0, 4, ["HUMAN", "LEAN", "HARM"])
+rules(1, 0, 4, ["HUMAN"])
 
 began(1810, "Thanjavur", "stellate")
 placed(0.2124, 0.8887, "parents", ["COUNTRY", "FILMI", "QAWWALI", "CARNATIC", "CHORO", "NUEVACANCION"])

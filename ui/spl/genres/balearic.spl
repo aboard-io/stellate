@@ -1,9 +1,10 @@
-# BALEARIC, of the DREAM POP family: 104 BPM, straight, 4/4, in E ION.
+# BALEARIC, DOWNTEMPO · 104 BPM, straight, 4/4, in E ION.
 # Run from an empty machine: node tools/genres.js balearic
 use "genres"
 use "grooves"
 
 genre("BALEARIC", "DREAM POP")
+tradition("DOWNTEMPO")
 tempo(104, 0)
 meter("4/4")
 key("E", "ION", "ION")
@@ -17,7 +18,7 @@ drums({K: "x.....x.x.......", S: backbeat(), H: "x.x.x.x.x.x.x.xx"})
 themes(themes_dream_pop())
 
 drummer("DRUM:DRUM KIT", "10", 7, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 18, 0)
+bass("PATCH:SUB BASS", "SUB BASS", 0, 18, 0)
 chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", -21, 0)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "LONG", "NONE", -22, 1)
 colour(0, "SOFT", 30, 60, 0, 20, 60, "NONE", 0, "FREE", 0)

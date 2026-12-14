@@ -1,12 +1,13 @@
-# WINCHESTER, of the CHORALE family: 72 BPM, straight, 4/4, in G DOR.
+# WINCHESTER, MEDIEVAL · 72 BPM, straight, 4/4, in G DOR.
 # Run from an empty machine: node tools/genres.js winchester
 use "genres"
 use "grooves"
 
 genre("WINCHESTER", "CHORALE")
+tradition("MEDIEVAL")
 tempo(72, 0)
 meter("4/4")
-key("G", "DOR", "AEO")
+key("G", "DOR", "DOR")
 harmony("PLAIN", "DEG")
 form("ARC", 8)
 verse(cycle("CLASSIC"))

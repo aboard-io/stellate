@@ -1,9 +1,10 @@
-# YAYUE, of the AMBIENT family: 70 BPM, straight, 4/4, in D ION.
+# YAYUE, CHINESE · 70 BPM, straight, 4/4, in D ION.
 # Run from an empty machine: node tools/genres.js yayue
 use "genres"
 use "grooves"
 
 genre("YAYUE", "AMBIENT")
+tradition("CHINESE")
 tempo(70, 0)
 meter("4/4")
 key("D", "ION", "PMAJ")
@@ -18,7 +19,7 @@ themes(themes_ambient())
 
 drummer("DRUM:DRUM KIT", "STD", 13, 0)
 bass("ANALOG:SOFT PAD", "DRONE", 0, -12, 0)
-chair3("FM6:FLUTE", "PANPIPE", "HORN", "STAB", -37, 0)
+chair3("FM6:FLUTE", "PANPIPE", "HORN", "LINE", -37, 0)
 lead("FM6:BELL", "BELLS", "KEYS", "LONG", "NONE", 11, 2)
 colour(0, "OFF", 0, 0, 0, 60, 90, "NONE", 0, "FREE", 0)
 colour(1, "CHOR", 60, 100, 0, 0, 60, "NONE", 0, "FREE", 0)

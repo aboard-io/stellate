@@ -1,9 +1,10 @@
-# TRAILER, of the CITY POP family: 128 BPM, straight, 4/4, in E PHR.
+# TRAILER, FILM SCORE · 128 BPM, straight, 4/4, in E PHR.
 # Run from an empty machine: node tools/genres.js trailer
 use "genres"
 use "grooves"
 
 genre("TRAILER", "CITY POP")
+tradition("FILM SCORE")
 tempo(128, 0)
 meter("4/4")
 key("E", "PHR", "PHR")
@@ -19,7 +20,7 @@ themes(themes_city_pop())
 drummer("DRUM:DEEP KIT", "DEEP", -2, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 24, 0)
 chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", 11, 0)
-lead("PHYS:PLUCK", "LEAD GTR", "GUITAR", "VARY", "NONE", 18, 2)
+lead("PATCH:BRASS SECTION", "BRASS SECTION", "HORN", "VARY", "NONE", 18, 2)
 colour(0, "SOFT", 30, 60, 0, 0, 20, "NONE", 0, "FREE", 0)
 colour(1, "SOFT", 40, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(2, "CHOR", 60, 90, 30, 10, 35, "TREM", 20, "8", -12)

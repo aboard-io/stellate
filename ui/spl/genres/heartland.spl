@@ -1,9 +1,10 @@
-# HEARTLAND, of the BLUES family: 120 BPM, straight, 4/4, in G MIX.
+# HEARTLAND, ROCK · 120 BPM, straight, 4/4, in G MIX.
 # Run from an empty machine: node tools/genres.js heartland
 use "genres"
 use "grooves"
 
 genre("HEARTLAND", "BLUES")
+tradition("ROCK")
 tempo(120, 0)
 meter("4/4")
 key("G", "MIX", "MIX")
@@ -18,7 +19,7 @@ themes(themes_blues())
 
 drummer("DRUM:DEEP KIT", "DEEP", 5, 0)
 bass("TRIO:FAT BASS", "BASS", 0, 13, 0)
-chair3("FM6:SAX", "SAX", "HORN", "STAB", -2, 0)
+chair3("PATCH:TENOR SAX PLAYED", "TENOR SAX", "HORN", "STAB", -2, 0)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -14, 0)
 colour(0, "SOFT", 35, 70, 0, 0, 20, "NONE", 0, "FREE", 0)
 colour(1, "SOFT", 30, 60, 0, 0, 0, "NONE", 0, "FREE", 0)

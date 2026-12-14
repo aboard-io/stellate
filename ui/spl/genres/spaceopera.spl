@@ -1,9 +1,10 @@
-# SPACEOPERA, of the CITY POP family: 116 BPM, straight, 4/4, in E ION.
+# SPACEOPERA, FILM SCORE · 116 BPM, straight, 4/4, in E ION.
 # Run from an empty machine: node tools/genres.js spaceopera
 use "genres"
 use "grooves"
 
 genre("SPACEOPERA", "CITY POP")
+tradition("FILM SCORE")
 tempo(116, 0)
 meter("4/4")
 key("E", "ION", "ION")
@@ -18,7 +19,7 @@ themes(themes_city_pop())
 
 drummer("DRUM:DRUM KIT", "STD", -2, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 22, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", 7, 0)
+chair3("PATCH:STRING SECTION", "STRING SECTION", "SYNTH", "STAB", 7, 0)
 lead("FM6:TRUMPET", "TRUMPET", "HORN", "VARY", "NONE", 5, 1)
 colour(0, "SOFT", 30, 60, 0, 0, 20, "NONE", 0, "FREE", 0)
 colour(1, "SOFT", 40, 70, 0, 0, 0, "NONE", 0, "FREE", 0)

@@ -1,9 +1,10 @@
-# IDM, a family of its own: 104 BPM, straight, 4/4, in D LYD.
+# IDM, ELECTRONIC · 104 BPM, straight, 4/4, in D LYD.
 # Run from an empty machine: node tools/genres.js idm
 use "genres"
 use "grooves"
 
 genre("IDM", "")
+tradition("ELECTRONIC")
 tempo(104, 0)
 meter("4/4")
 key("D", "LYD", "LYD")

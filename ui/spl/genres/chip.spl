@@ -1,9 +1,10 @@
-# CHIP, a family of its own: 150 BPM, straight, 4/4, in C ION.
+# CHIP · 150 BPM, straight, 4/4, in C ION.
 # Run from an empty machine: node tools/genres.js chip
 use "genres"
 use "grooves"
 
 genre("CHIP", "")
+tradition("CHIP")
 tempo(150, 0)
 meter("4/4")
 key("C", "ION", "ION")
@@ -17,7 +18,7 @@ drums(drums_chip())
 themes(themes_chip())
 
 drummer("DRUM:TIGHT KIT", "TIGHT", -1, 0)
-bass("LOFI:WAVE BASS", "TRIANGLE", 0, 7, 0)
+bass("PATCH:CHIP TRI BASS", "CHIP TRI BASS", 0, 7, 0)
 chair3("LOFI:ARP 8BIT", "ARP", "SYNTH", "LINE", -1, 0)
 lead("LOFI:PULSE LD", "SQUARE", "SYNTH", "VARY", "NONE", -6, 2)
 colour(0, "CRUSH", 80, 80, 0, 0, 0, "NONE", 0, "FREE", 0)

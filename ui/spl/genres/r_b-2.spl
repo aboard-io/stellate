@@ -1,9 +1,10 @@
-# R&B 2, of the GOSPEL family: 93 BPM, swung 25, 4/4, in F AEO.
+# R&B 2, R&B · 93 BPM, swung 25, 4/4, in F AEO.
 # Run from an empty machine: node tools/genres.js r_b-2
 use "genres"
 use "grooves"
 
 genre("R&B 2", "GOSPEL")
+tradition("R&B")
 tempo(93, 25)
 meter("4/4")
 key("F", "AEO", "AEO")

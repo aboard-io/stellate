@@ -1,12 +1,13 @@
-# DASTGAH, of the CHORALE family: 76 BPM, straight, 4/4, in G PHR.
+# DASTGAH, PERSIAN · 76 BPM, straight, 4/4, in G SHUR.
 # Run from an empty machine: node tools/genres.js dastgah
 use "genres"
 use "grooves"
 
 genre("DASTGAH", "CHORALE")
+tradition("PERSIAN")
 tempo(76, 0)
 meter("4/4")
-key("G", "PHR", "PHR")
+key("G", "SHUR", "SHUR")
 harmony("PLAIN", "NONE")
 form("ARC", 8)
 verse(cycle("ONE"))
@@ -17,14 +18,14 @@ drums({})
 themes(themes_chorale())
 
 drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("WHEEL:FULL ORGAN", "BASSES", 0, -13, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 23, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "AABB", "NYLON", -13, 0)
+bass("PATCH:DRONE STRING", "DRONE STRING", 0, -13, 0)
+chair3("PATCH:OUD", "OUD", "GUITAR", "LINE", 23, 0)
+lead("VOICE:VOX LEAD", "SINGER", "SINGER", "AABB", "NONE", -13, 0)
 colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 50, "NONE", 0, "FREE", 0)
 colour(2, "OFF", 0, 0, 0, 0, 55, "NONE", 0, "FREE", -12)
 colour(3, "OFF", 0, 0, 10, 0, 65, "VIB", 1, "FREE", 12)
-rules(0, 1, 2, ["LEAN", "HARM", "SQUARE", "NOKIT"])
+rules(0, 1, 2, ["LEAN", "SQUARE", "NOKIT"])
 
 began(1925, "Tehran", "stellate")
 placed(0.4252, 0.5396, "parents", ["CHORALE", "TAQSIM", "OTTOMAN", "DOINA", "ZEMA", "GREGORIAN"])

@@ -26,9 +26,22 @@ function genres() {
     const f = /** @type {Partial<GenreRow>} */ (file.get(String(g.name).toUpperCase()) || {});
     /** @type {GenreRow} */
     const rec = Object.assign({}, f, g);
-    rec.family = String(g.family || f.family || g.plan || 'OTHER').toUpperCase();
+    rec.family = String(rec.tradition || g.family || f.family || g.plan || 'OTHER').toUpperCase();
     rec.name = String(g.name).toUpperCase();
-    rec.parent = f.parent || g.parent || null; rec.mode = f.mode || g.mode;
+    rec.parent = rec.tradition ? null : f.parent || g.parent || null;
+    rec.mode = g.mode || f.mode;
+    if (!band.stub && band.castOf) {
+      const resolved = band.genre(rec.name);
+      if (resolved) {
+        rec.mode = resolved.mode;
+        rec.subj = resolved.subj;
+        rec.scale = band.scaleOfGenre?.(rec.name) || '';
+        rec.melody = band.SCALE_NAME?.[resolved.subj] || '';
+        rec.sounds = band.castOf(resolved)?.sounds?.slice() || rec.sounds;
+        if (rec.sounds && !Object.keys(resolved.drums || {}).length) rec.sounds[0] = '';
+        if (rec.sounds && band.chantKind?.(rec.name) === 'plain') rec.sounds[1] = '';
+      }
+    }
     return rec;
   });
   GS.famList = [...new Set(out.map(g => g.family))].sort(); GS.famIdx = {}; GS.famList.forEach((f, i) => { GS.famIdx[f] = i; });
@@ -45,8 +58,8 @@ const genreRec = name => {
 };
 const famCol = (/** @type {string} */ f) => FAM_COL[(GS.famIdx[f] || 0) % FAM_COL.length];
 // a whole new song for the genre at a seed (its own tracks and sounds, effects, tempo, scenes and chords)
-/** @param {string} name @param {number} seed @returns {Promise<SongData>} */
-async function makeSong(name, seed) {
+/** @param {string} name @param {number} seed @param {boolean} [lesson] @returns {Promise<SongData>} */
+async function makeSong(name, seed, lesson = false) {
   const band = bandApi();
   // a blank song of just the band (drums, bass, keys, lead) for the composer to fill: nothing of the old one stays
   const blank = A.INIT.song(); blank.tracks = [blank.tracks[0], blank.tracks[1], blank.tracks[2], blank.tracks[5]].map((t, i) => Object.assign(t, { name: ROLES[i], midiCh: i + 1 }));
@@ -57,7 +70,7 @@ async function makeSong(name, seed) {
   if (gr?.error) throw new Error((gr.line ? 'Line ' + gr.line + ': ' : '') + gr.error);
   const rules = gr || undefined;
   /** @type {SongData | null} */
-  let out = band.stub ? null : await band.build(fresh, Object.assign({ genre: name, seed, rules }, buildOpts()));
+  let out = band.stub ? null : await band.build(fresh, Object.assign({ genre: name, seed, rules }, lesson ? {} : buildOpts()));
   if (!out) out = stubBuild(name, seed);
   /** @type {SongData} */
   let song = typeof out === 'string' ? JSON.parse(out) : out;
@@ -82,7 +95,7 @@ function newSong(name, o = {}) {
   });
 }
 A.bandBuild = (/** @type {string} */ name) => newSong(name, { play: false });
-A.bandMake = (/** @type {string} */ name, /** @type {number} */ seed) => serial(() => makeSong(name, seed));
+A.bandMake = (/** @type {string} */ name, /** @type {number} */ seed, lesson = false) => serial(() => makeSong(name, seed, lesson));
 // Gallery browsing runs only the players hook. Each result belongs to one
 // immutable genre record and seed, so a late reply cannot replace a newer cast.
 /** @type {WeakMap<GenreRow, {seed: number, cast: BandLineup}>} */
@@ -110,7 +123,7 @@ function lineup(rec) {
 A.band = { lineup, genres, shownOf, COLS, famCol, genreRec, select, ROLES, AMOUNTS, amount, aboutOf, bandOf, lastStep, LENGTHS, bandMembers, bandLength, yearText: (/** @type {GenreRow} */ g) => yearText(g) };
 const known = (/** @type {string | null | undefined} */ n) => !!n && !!genres().find(g => g.name === n);
 C.defs('band', [
-  { id: 'band.search', args: { value: 'str' }, label: 'SEARCH A GENRE', noIcon: 'text', tip: 'Type part of a genre, a place, a family or a mode: the list shows only those', gen: (c, r) => ({ value: ['HOUSE', 'DUB', 'GREG', 'X'][rnd(r, 4)] }),
+  { id: 'band.search', args: { value: 'str' }, label: 'SEARCH A GENRE', noIcon: 'text', tip: 'Search by genre, place, family, scale or instrument', gen: (c, r) => ({ value: ['HOUSE', 'DUB', 'GREG', 'X'][rnd(r, 4)] }),
     run: (c, a) => { U.band.q = String(a.value || ''); const v = U.band.q.toUpperCase(), list = genres(), hit = v && (list.find(g => g.name.startsWith(v)) || list.find(g => g.name.includes(v))); if (hit) select(hit.name); } },
   { id: 'band.any', args: {}, label: 'ANY GENRE', icon: 'dice', tip: 'A random genre', gen: () => ({}), run: () => { const list = genres(), g = list[Math.floor(Math.random() * list.length)]; if (g) select(g.name); } },
   { id: 'band.pick', args: { name: 'str' }, label: 'A GENRE', icon: 'star', when: (c, a) => known(a.name), tip: 'Pick this genre', gen: pickArgs,
@@ -131,7 +144,7 @@ C.defs('band', [
   { id: 'band.toArrange', args: {}, label: 'OPEN IN ARRANGE', icon: 'pSong', tip: 'See this song on ARRANGE', gen: () => ({}), run: () => { A.toArrange(); } },
 ]);
 // without the composer: the genre's tempo, key and chords on an empty song
-/** @param {string} name @param {number} seed @returns {SongData} */
+/** @param {string} name @param {number} seed @param {boolean} [lesson] @returns {SongData} */
 function stubBuild(name, seed) {
   const rec = genreRec(name) || /** @type {Partial<GenreRow>} */ ({}), s = A.INIT.song();
   s.name = name.slice(0, 20); s.bpm = rec.bpm || 120; s.swing = rec.swing ? clamp(50 + rec.swing, 50, 75) : 50; s.key = rec.key || 0;

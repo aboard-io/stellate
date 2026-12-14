@@ -1,9 +1,10 @@
-# IRISH TRAD, of the GAMELAN family: 116 BPM, straight, 4/4, in C DOR.
+# IRISH TRAD, IRISH · 116 BPM, straight, 4/4, in C DOR.
 # Run from an empty machine: node tools/genres.js irish-trad
 use "genres"
 use "grooves"
 
 genre("IRISH TRAD", "GAMELAN")
+tradition("IRISH")
 tempo(116, 0)
 meter("4/4")
 key("C", "DOR", "DOR")
@@ -18,8 +19,8 @@ themes(themes_gamelan())
 
 drummer("DRUM:DRUM KIT", "STD", -3, 0)
 bass("FM6:BELL", "GONG", 0, -3, 0)
-chair3("PHYS:PLUCK", "BANJO", "GUITAR", "LINE", 28, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "LONG", "NONE", -11, 2)
+chair3("PATCH:HARP", "HARP", "GUITAR", "LINE", 28, 1)
+lead("PATCH:FIDDLE", "FIDDLE", "HORN", "LONG", "NONE", -11, 2)
 colour(0, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 40, "NONE", 0, "FREE", 0)
 colour(2, "OFF", 0, 0, 20, 10, 45, "TREM", 12, "8", -12)

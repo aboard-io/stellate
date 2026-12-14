@@ -1,9 +1,10 @@
-# SLOW BLUES, a family of its own: 60 BPM, straight, 12/8, in A MIX.
+# SLOW BLUES, BLUES · 60 BPM, straight, 12/8, in A MIX.
 # Run from an empty machine: node tools/genres.js slow-blues
 use "genres"
 use "grooves"
 
 genre("SLOW BLUES", "")
+tradition("BLUES")
 tempo(60, 0)
 meter("12/8")
 key("A", "MIX", "BLUES")

@@ -1,9 +1,10 @@
-# GREBO, of the PUNK family: 148 BPM, straight, 4/4, in G AEO.
+# GREBO, PUNK · 148 BPM, straight, 4/4, in G AEO.
 # Run from an empty machine: node tools/genres.js grebo
 use "genres"
 use "grooves"
 
 genre("GREBO", "PUNK")
+tradition("PUNK")
 tempo(148, 0)
 meter("4/4")
 key("G", "AEO", "AEO")

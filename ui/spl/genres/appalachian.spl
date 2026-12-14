@@ -1,9 +1,10 @@
-# APPALACHIAN, of the BALLAD family: 70 BPM, straight, 4/4, in D# ION.
+# APPALACHIAN, STRING BAND · 70 BPM, straight, 4/4, in D# ION.
 # Run from an empty machine: node tools/genres.js appalachian
 use "genres"
 use "grooves"
 
 genre("APPALACHIAN", "BALLAD")
+tradition("STRING BAND")
 tempo(70, 0)
 meter("4/4")
 key("D#", "ION", "PMAJ")
@@ -17,8 +18,8 @@ drums({})
 themes(themes_ballad())
 
 drummer("DRUM:DRUM KIT", "STD", 1, 0)
-bass("PHYS:PLUCK", "BASS", 0, 23, 0)
-chair3("SAMPLE:PIANO", "PIANO", "KEYS", "LINE", -11, 0)
+bass("PATCH:UPRIGHT BASS", "UPRIGHT BASS", 0, 23, 0)
+chair3("PATCH:BANJO", "BANJO", "GUITAR", "LINE", -11, 0)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "LONG", "NONE", -19, 1)
 colour(0, "OFF", 0, 0, 0, 0, 18, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)

@@ -1,9 +1,10 @@
-# G-FUNK, a family of its own: 92 BPM, swung 20, 4/4, in G DOR.
+# G-FUNK, HIP-HOP · 92 BPM, swung 20, 4/4, in G DOR.
 # Run from an empty machine: node tools/genres.js g_funk
 use "genres"
 use "grooves"
 
 genre("G-FUNK", "")
+tradition("HIP-HOP")
 tempo(92, 20)
 meter("4/4")
 key("G", "DOR", "DOR")

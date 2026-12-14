@@ -1,12 +1,13 @@
-# SACRED CONC, of the CHORALE family: 72 BPM, straight, 4/4, in G DOR.
+# SACRED CONC, BAROQUE · 72 BPM, straight, 4/4, in G DOR.
 # Run from an empty machine: node tools/genres.js sacred-conc
 use "genres"
 use "grooves"
 
 genre("SACRED CONC", "CHORALE")
+tradition("BAROQUE")
 tempo(72, 0)
 meter("4/4")
-key("G", "DOR", "AEO")
+key("G", "DOR", "DOR")
 harmony("PLAIN", "DEG")
 form("ARC", 8)
 verse("I IV I V I VI V I")

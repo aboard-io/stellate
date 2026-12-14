@@ -1,9 +1,10 @@
-# BACHATA, a family of its own: 128 BPM, straight, 4/4, in A AEO.
+# BACHATA, LATIN DANCE · 128 BPM, straight, 4/4, in A AEO.
 # Run from an empty machine: node tools/genres.js bachata
 use "genres"
 use "grooves"
 
 genre("BACHATA", "")
+tradition("LATIN DANCE")
 tempo(128, 0)
 meter("4/4")
 key("A", "AEO", "AEO")
@@ -18,7 +19,7 @@ themes(themes_bachata())
 
 drummer("DRUM:PERC KIT", "PERC", -12, 0)
 bass("PHYS:PLUCK", "BASS", 0, 13, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "LINE", 18, 0)
+chair3("PATCH:NYLON GUITAR PLAYED", "NYLON GUITAR", "GUITAR", "LINE", 18, 0)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "HOLD", "NYLON", -24, 0)
 colour(0, "OFF", 0, 0, 0, 0, 20, "NONE", 0, "FREE", 0)
 colour(1, "SOFT", 30, 50, 0, 0, 0, "NONE", 0, "FREE", 0)

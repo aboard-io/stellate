@@ -1,9 +1,10 @@
-# MOTORIK, of the KRAUT family: 144 BPM, straight, 4/4, in A MIX.
+# MOTORIK, KRAUTROCK · 144 BPM, straight, 4/4, in A MIX.
 # Run from an empty machine: node tools/genres.js motorik
 use "genres"
 use "grooves"
 
 genre("MOTORIK", "KRAUT")
+tradition("KRAUTROCK")
 tempo(144, 0)
 meter("4/4")
 key("A", "MIX", "MIX")

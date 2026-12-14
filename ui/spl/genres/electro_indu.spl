@@ -1,9 +1,10 @@
-# ELECTRO-INDU, of the SYNTHPOP family: 112 BPM, straight, 4/4, in D PHR.
+# ELECTRO-INDU, INDUSTRIAL · 112 BPM, straight, 4/4, in D PHR.
 # Run from an empty machine: node tools/genres.js electro_indu
 use "genres"
 use "grooves"
 
 genre("ELECTRO-INDU", "SYNTHPOP")
+tradition("INDUSTRIAL")
 tempo(112, 0)
 meter("4/4")
 key("D", "PHR", "PHR")

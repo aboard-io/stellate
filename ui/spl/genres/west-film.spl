@@ -1,12 +1,13 @@
-# WEST FILM, of the CITY POP family: 126 BPM, straight, 4/4, in E MIX.
+# WEST FILM, FILM SCORE · 126 BPM, straight, 4/4, in E MIX.
 # Run from an empty machine: node tools/genres.js west-film
 use "genres"
 use "grooves"
 
 genre("WEST FILM", "CITY POP")
+tradition("FILM SCORE")
 tempo(126, 0)
 meter("4/4")
-key("E", "MIX", "ION")
+key("E", "MIX", "MIX")
 harmony("PLAIN", "DEG")
 form("ARC", 8)
 verse("I IV I V I IV V I")
@@ -18,8 +19,8 @@ themes(themes_city_pop())
 
 drummer("DRUM:DRUM KIT", "STD", -4, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 24, 0)
-chair3("ANALOG:ENSEMBLE", "STRINGS", "KEYS", "STAB", -3, 0)
-lead("ANALOG:ENSEMBLE", "STRINGS", "KEYS", "VARY", "NONE", -14, 1)
+chair3("PATCH:STRING SECTION", "STRING SECTION", "KEYS", "STAB", -3, 0)
+lead("PATCH:FRENCH HORN", "FRENCH HORN", "HORN", "VARY", "NONE", -14, 1)
 colour(0, "SOFT", 30, 60, 0, 0, 20, "NONE", 0, "FREE", 0)
 colour(1, "SOFT", 40, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(2, "CHOR", 60, 90, 30, 10, 35, "TREM", 20, "8", -12)

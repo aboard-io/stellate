@@ -222,9 +222,12 @@ def numeral(mode, d)
 end
 
 def chord_words(g)
+  if g.follow == "NONE" or g.keys == "LINE" or g.chant != ""
+    return "This example uses " + pitch_words(g) + ". Listen for the pitch that feels like home when the line settles."
+  end
   let mode = g.mode
   if not has(modes(), mode)
-    mode = "AEO"
+    return "Listen for the home note. The melodic scale here is " + pitch_words(g) + "."
   end
   let ns = []
   let first = g.cycles[0][0]
@@ -266,15 +269,25 @@ def plan_names()
     DUB: "a mix that is itself the music: parts drop out and echo away", ARC: "one long rise and fall"}
 end
 
+# A map date is a reference point, not a claim about the birth of a tradition.
 def origin(g)
-  let w = lower(g.name)
-  if has(g, "year") and g.year
-    if has(g, "place") and g.place
-      return format("{n} began in {p} around {y}", {n: g.name, p: g.place, y: g.year})
-    end
-    return format("{n} began around {y}", {n: g.name, y: g.year})
+  if has(g, "place") and g.place
+    return g.family + " · " + g.place
   end
-  return g.name + " is in the " + g.family + " family"
+  return g.family
+end
+
+def pitch_words(g)
+  let colors = {PMAJ: "major pentatonic", PENT: "minor pentatonic", PELOG: "a five-note approximation of pelog",
+    HIJAZ: "a twelve-tone outline of Hijaz", HOMAYUN: "a twelve-tone outline of Homayun",
+    SHUR: "a twelve-tone outline of Shur", CHAHARGAH: "a twelve-tone outline of Chahargah", BLUES: "the blues scale"}
+  if has(colors, g.subj)
+    return colors[g.subj]
+  end
+  if has(mode_names(), g.subj)
+    return mode_names()[g.subj]
+  end
+  return lower(g.subj)
 end
 
 def tempo_words(g)
@@ -300,17 +313,26 @@ def genre_room(g)
     "Press PLAY and listen to a new " + name + " song. What moves first: your foot, your head, or nothing yet?",
     played(1),
     format("{o}. It runs at {b} beats a minute, {t}, in {m}.", {o: origin(g), b: g.bpm, t: tempo_words(g), m: meter_words(g)})))
-  push(lesson, step("Find the pulse",
-    [hear([0]), listen(4000)],
-    "Mute everything but the DRUMS. Count along out loud: " + counts(g, range(0, bar_steps(g), beat_steps(g))) + ".",
-    hearing([0]),
-    kick_words(g) + back_words(g) + hat_words(g)))
-  if g.swing > 0
+  let drums = len(keys(g.drums)) > 0 and g.chant == ""
+  if drums
+    push(lesson, step("Find the pulse",
+      [hear([0]), listen(4000)],
+      "Mute everything but the DRUMS. Count along out loud: " + counts(g, range(0, bar_steps(g), beat_steps(g))) + ".",
+      hearing([0]),
+      kick_words(g) + back_words(g) + hat_words(g)))
+  else
+    push(lesson, step("Trace the lead",
+      [hear([3]), listen(4000)],
+      "Leave only LEAD on. Follow the " + plays(g, 2, "melody") + " with your hand as it rises and falls.",
+      hearing([3]),
+      "This example uses " + pitch_words(g) + ". Listen for a note that the melody returns to."))
+  end
+  if g.swingPercent >= 55
     push(lesson, step("Straighten the swing",
       [swing(50), listen(4000)],
-      "Turn SWING down to 50, straight, and listen to the drums. Then put it back where it was.",
+      "Turn SWING down to 50, straight, and listen for the change in timing.",
       swung("below", 53),
-      format("{n} swings at {s}%: every second step comes late (50 is straight, 66 a triplet shuffle). Straight, the same notes sound stiff.", {n: name, s: 50 + g.swing})))
+      format("{n} swings at {s}%: the second half of each pair comes late. At 50 the two halves are equal.", {n: name, s: g.swingPercent})))
   else
     push(lesson, step("Push the tempo",
       [tempo(g.bpm + 30), listen(4000)],
@@ -318,25 +340,41 @@ def genre_room(g)
       faster(g.bpm + 20),
       format("{n} lives near {b}. Push it far enough and it turns into something else: a genre is partly a speed.", {n: name, b: g.bpm})))
   end
-  push(lesson, step("Hear the bass against the kick",
-    [hear([0, 1]), listen(4000)],
-    "Bring the BASS back in with the drums. Listen to where its notes fall against the kick.",
-    hearing([0, 1]),
-    bass_words(g)))
-  push(lesson, step("Hear the chords",
-    [hear([0, 1, 2]), listen(5000)],
-    "Bring in the KEYS, the " + plays(g, 1, "third part") + ". Hum the lowest note of each chord.",
-    hearing([0, 1, 2]),
-    chord_words(g)))
+  if drums and len(lane(g, "K")) > 0
+    push(lesson, step("Hear the bass against the kick",
+      [hear([0, 1]), listen(4000)],
+      "Leave DRUMS and BASS on. Listen for the notes that land with the kick.",
+      hearing([0, 1]),
+      bass_words(g)))
+  else
+    push(lesson, step("Listen to the middle part",
+      [hear([2]), listen(4000)],
+      "Leave only KEYS on. Listen to the " + plays(g, 1, "middle part") + ". Where does it pause?",
+      hearing([2]),
+      "A pause leaves space for another part. Listen for what fills it when the players come back."))
+  end
+  let goal = "Hear the chords"
+  let ask = "Mute only LEAD. Listen to the " + plays(g, 1, "middle part") + " and hum the lowest note of each chord."
+  if g.follow == "NONE" or g.keys == "LINE" or g.chant != ""
+    goal = "Compare the lines"
+    ask = "Leave only LEAD and KEYS on. Do the two parts move together or take turns?"
+    if g.chant == "plain"
+      push(lesson, step("Hear the response", [hear([3]), listen(5000)], "Leave only LEAD on. Listen for the end of the cantor's phrase.", hearing([3]), chord_words(g)))
+    else
+      push(lesson, step(goal, [hear([2, 3]), listen(5000)], ask, hearing([2, 3]), chord_words(g)))
+    end
+  else
+    push(lesson, step(goal, [hear([0, 1, 2]), listen(5000)], ask, hearing([0, 1, 2]), chord_words(g)))
+  end
   push(lesson, step("Hear the lead",
     [hear([0, 1, 2, 3]), listen(5000)],
-    "Bring in the LEAD, the " + plays(g, 2, "melody") + ". Everyone plays now.",
+    "Unmute every part. Follow the " + plays(g, 2, "melody") + " through the other sounds.",
     hearing([0, 1, 2, 3]),
     "The lead " + sent_names()[g.sent] + ". The song's form is " + plan_names()[g.plan] + format(", in sections of {b} bars.", {b: g.secbars})))
   push(lesson, step("Make another",
     [another(), listen(5000)],
     "Choose ANOTHER for a new song from the same rules. Listen: what stayed the same?",
     ran("room.another"),
-    "Every new song changes the notes. What stays is the genre: the tempo, the drums, where the bass falls and the chords' colour."))
+    "Listen for the same instruments in a different phrase. Which sound helped you recognize the style?"))
   return {title: name, surface: "band", genre: name, track: 0, lesson: lesson}
 end
