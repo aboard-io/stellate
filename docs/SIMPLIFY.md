@@ -145,7 +145,7 @@ tip, and is reachable in at most three presses from its page. Fix what the walk 
 | ART, FACEPLATE, ICON EDITOR | no cube: pixels and a faceplate's layout, places on a flat picture with no third value that is one place with them |
 | VID's MOTION and SOLID (v-motion.js) | no cube: the stage is already the picture of a shape's two axes, its path drawn and edited by the PATH tool; a third axis (size, depth) would cover the picture it moves on |
 | LO-RES (HIG 13) | one cube screen, `LO.cube` (lo-kit.js), for every card that has a cube on HI-RES: the kit's cube bare in SLICES (each pad two axes under a finger; the third is the next pad's, so no side strip says it again), its named places as big buttons (a tap goes there; a hold adds the place to the path walked, or starts one from the point), REC and WANDER under them, the sound's paths a row below (`LO.pathRow`: a tap walks one, again stops it; CLEAR; RETRACE). A path's places are not dragged one by one on LO-RES (11 px handles): a path is made by a gesture, a hold, WANDER |
-| LO-RES SOUND | a TABLE operator's face is its cube, first on OPERATOR, in the operator's colour, its paths under it; X, Y, Z by number and MORPH folded under MORE. Other operators stay bars: FM, PD, PLUCK, SAMPLE have no place in a set. VOICE's filter stays bars (HI-RES's is a point over the curve, two values, not a cube) |
+| LO-RES SOUND | a TABLE operator's face is its cube, first on OPERATOR, in the operator's colour, its paths under it; X, Y, Z by number and MORPH folded under MORE. Other operators stay bars: FM, PD, PLUCK, SAMPLE have no place in a set. VOICE's filter is still bars: HI-RES's is now a CUT, RES and ENV cube (`v.cube`), and LO-RES has not followed it (a breach, under "Left for a later pass") |
 | LO-RES CUBE | the CUBE view is `LO.cube` with one VIEW button that turns through the views (the five buttons gone), the named places, REC, WANDER, the paths row; X, Y, Z and the 3D waterfall under MORE; the line of instructions gone |
 | LO-RES NOTES | PATTERN leads with the rhythm cube (DENSITY, SYNCOPATION, TURN; the track's colour), Euclid's, the beat and the 3-3-2 its named places, each a picture of its bar; FEWER and MORE gone (they are the cube's X); the RHYTHM sheet is THE FEEL. No path yet: the engine has no rhythm path (a bar per place over a section would be one) |
 | LO-RES MOD | a CUBE LFO's set is its cube (FRAMES: each frame a tap), the shape picture gone for it; a PATHS view: the song's library a row each (its ribbon, its name, LAY on the operator), NEW, MAKE (a sheet of the derive), DUP, DELETE, the chosen path's name, RESET/FREE, BARS, RATIO, colour; the sound's own paths with KEEP. `paths.*` leaves LO.EXCLUDE (only `paths.save`, a script's, stays) |
@@ -181,7 +181,16 @@ tip, and is reachable in at most three presses from its page. Fix what the walk 
 ### Left for a later pass
 - HIG 13, not built (docs/CUBE.md, "cubes and paths on the pages"): a cube with several draggable points (MIX as a
   stage); the filter envelope edited on the filter cube; a recorded path with no operator (DJ's BLEND, FORM, GENRE and
-  PALETTE take no gesture or library path); one strip on MOD (a strip per CUBE LFO); LO-RES CHORDS and MIX.
+  PALETTE take no gesture or library path); one strip on MOD (a strip per CUBE LFO); LO-RES CHORDS and MIX. These are
+  breaches of HIG 13, not passes: DJ's BLEND, GENRE FEEL, PAINT's PALETTE and FORM have no WANDER or REC; GENRE,
+  PALETTE and the filter draw a path but make none (the filter has no engine path of its own, so REC on SOUND's strip
+  records the oscillators' cubes only); VOICE's vowel cube has no point and no path; LO-RES CHIP's cube has no named
+  places, REC or WANDER; LO-RES VOICE's filter is bars where HI-RES's is a cube.
+- HIG 13, forced cubes to decide: FORM's DENSITY, ENERGY and BRIGHTNESS are read from what scenes play, not set, so a
+  small drag of a section changes nothing and then a whole scene; GENRE FEEL's DENSITY swaps in the nearest factory
+  genre's drums. Each fails "a small move makes a small change"; to become bars (or go) unless their axes become values.
+- HIG 13, one set of path tools: SOUND's EXPAND has ITS PATH (the path walked, NEW from the point, REMOVE), the PATHS
+  library (NEW, MAKE, DUP, DEL) and the strip (WANDER, RETRACE, REC); the CUBE page has PATHS and AUTOMORPH's AIM.
 - The walks were not run: folded controls may need their fold opened there.
 - Families that could fold into one command with an argument: the 43 `menu.*` openers, the room players, the
   hear-once commands. Each is named in key bindings, scripts and the manual, so it is its own change.

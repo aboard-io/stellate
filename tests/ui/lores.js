@@ -2362,10 +2362,10 @@ module.exports = (H, assert) => {
       C.exec('cube.view', { id: 'lo.tb.k', v: 'slices' }); U.lo.scr['lo.tb.cb'] = { y: 0, v: 0 }; H.frames(2);
       const lint = () => { K.lint.clear(); K.overlaps.clear(); H.frames(1); LO.targetLint(); return [...K.lint.keys(), ...K.overlapCheck()].filter(q => /lo\.tb/.test(q)); };
       assert.deepStrictEqual(lint(), [], 'no lint on the cube');
-      const xy = H.hit('lo.tb.k.xy'); assert(xy && xy.h >= 30, 'the X-Y slice, finger-sized'); const x0 = V.patch().ops[0].pos, u0 = window.S88Doc.undoDepth ? window.S88Doc.undoDepth() : null;
+      const xy = H.hit('lo.tb.k.xy'); assert(xy && xy.h >= 30, 'the X-Y slice, finger-sized'); const x0 = V.patch().ops[0].pos;
       H.drag(xy.x + xy.w * 0.2, xy.y + xy.h * 0.5, xy.x + xy.w * 0.8, xy.y + xy.h * 0.3, 6, touch);
       assert(V.patch().ops[0].pos !== x0, 'the point dragged by a finger: X ' + x0 + ' to ' + V.patch().ops[0].pos);
-      V.undo(); assert.strictEqual(V.patch().ops[0].pos, x0, 'the drag one undo step'); void u0;
+      V.undo(); assert.strictEqual(V.patch().ops[0].pos, x0, 'the drag one undo step');
       // a named place: a tap goes there; a hold adds it to the path (none walked: a path from the point to there)
       const at0 = H.hit('lo.tb.k.at0'); assert(at0 && at0.h >= LO.MIN && at0.w >= LO.MIN, 'a named place, a big button');
       tap(...H.center(at0)); assert.strictEqual(V.patch().ops[0].pos, 0, 'tapped: the point at the place');
@@ -2376,9 +2376,11 @@ module.exports = (H, assert) => {
       tapCmd('cube.wander'); assert((V.patch().ops[0].drive | 0) > 0, 'WANDER: a path, walked');
       tapCmd('op.value', a => a.key === 'drive' && a.value === 0); assert.strictEqual(V.patch().ops[0].drive | 0, 0, 'the path walked tapped: it stands still');
       H.frames(10); tapCmd('paths.record'); assert((V.patch().ops[0].drive | 0) > 0, 'RETRACE: where the point went');
-      tapCmd('cube.rec'); assert(U.cubeRec['lo.tb.k'], 'REC armed'); const n1 = paths(), xy2 = H.hit('lo.tb.k.xy');
+      tapCmd('cube.rec'); assert(U.cubeRec['lo.tb.k'], 'REC armed'); const lib = () => window.S88App.pathLib().length, l1 = lib(), xy2 = H.hit('lo.tb.k.xy');
       H.drag(xy2.x + xy2.w * 0.3, xy2.y + xy2.h * 0.6, xy2.x + xy2.w * 0.7, xy2.y + xy2.h * 0.2, 8, touch);
-      assert(paths() >= n1 && !U.cubeRec['lo.tb.k'], 'REC: the gesture a path, REC let go');
+      { const L = window.S88App.pathLib(), take = L[L.length - 1], walked = V.patch().paths[(V.patch().ops[0].drive | 0) - 1];
+        assert(lib() === l1 + 1 && take.places.length >= 2 && !!walked && walked.lib === take.name, 'REC: the gesture a path of the library, walked: ' + l1 + ' -> ' + lib());
+        assert(!U.cubeRec['lo.tb.k'], 'REC let go'); }
       U.more['lo.tb.k'] = 1; tapCmd('table.view', a => a.v === 1); assert.strictEqual(U.table.view, 1, '3D under MORE: the waterfall'); tapCmd('table.view', a => a.v === 2); delete U.more['lo.tb.k'];
       while (window.S88Doc.canUndo() && json() !== before) V.undo();
     });

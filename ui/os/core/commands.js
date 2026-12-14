@@ -278,7 +278,7 @@ C.exec = (id, args = {}, o = {}) => {
   }
   C.reached.set(id, (C.reached.get(id) || 0) + 1);
   C.ran.push({ id, args: Object.assign({}, args, { open: undefined }) }); if (C.ran.length > 400) C.ran.shift();
-  for (const f of C.watchers) f(id, args);
+  for (const f of C.watchers) f(id, args, o);
   /** @type {any} */
   const r = c.value ? C.setValue(c, ctx, args) : c.run ? c.run(ctx, args) : null;
   let label = id; try { label = (typeof c.label === 'string' ? c.label : call(c.label, ctx, args, '') || id).replace(/…$/, ''); } catch (e) { /* the id, then */ }

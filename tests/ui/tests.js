@@ -707,12 +707,12 @@ module.exports = (H, assert) => {
     await A.faceReset('voice'); H.frames(1); assert(!H.hit('v.bits'), 'the factory face again');
     // an LFO dragged onto a control routes it, and the page stays
     M.song = JSON.parse(before); window.S88Doc.load(M.song); H.frames(1);
-    C.exec('cube.view', { id: 'v.cube', v: 'slices' }); H.frames(1); // (a pad's background is CUT's control: WIRE's is the turn)
-    const chip = H.hit('v.src3'), cut = H.hit('v.cube.xy'), n = (V.patch().mod || []).filter(m => m.amt && m.dst !== 'OFF').length;
+    C.exec('cube.view', { id: 'v.cube', v: 'wire' }); H.frames(1); // (WIRE, its default: anywhere on the cube takes the drop, not only its point)
+    const chip = H.hit('v.src3'), cut = H.hit('v.cube.wire'), n = (V.patch().mod || []).filter(m => m.amt && m.dst !== 'OFF').length;
     K.pointerDown(chip.x + 4, chip.y + 4, { button: 0 }); K.pointerMove(cut.x + 8, cut.y + 4, {}); K.pointerMove(cut.x + 10, cut.y + 5, {}); K.pointerUp(cut.x + 10, cut.y + 5); H.frames(1);
     const mod = (V.patch().mod || []).filter(m => m.amt && m.dst !== 'OFF');
     assert.strictEqual(mod.length, n + 1, 'one more route'); assert(mod.some(m => m.src === 3 && m.dst === 'CUTOFF'), 'LFO 2 moves CUTOFF');
-    assert.strictEqual(U.page, 'sound', 'still on SOUND'); V.undo(); C.exec('cube.view', { id: 'v.cube', v: 'wire' });
+    assert.strictEqual(U.page, 'sound', 'still on SOUND'); V.undo();
   };
   // ------------------------------------------------------------------ the sound page
   T['sound: ten operator kinds, twelve algorithms, glide up front'] = async () => {
@@ -741,11 +741,11 @@ module.exports = (H, assert) => {
     keys(trackOfMode(0)); H.page('sound'); const op = V.patch().ops[0]; op.type = 'OSC'; delete window.S88State.U.more.ops; H.page('sound');
     // (docs/HIG.md 4, 9) folded: the wave, the level, the pitch, and the envelope as a picture dragged; what is set once a sound under one MORE for all four cards
     assert(H.hit('op0.wave') && H.hit('op0.level') && H.hit('op0.fine') && H.hit('op0.env.g') && H.hit('more.ops') && !H.hit('op0.env.a') && !H.hit('op0.pan') && !H.hit('op0.uni'), 'folded: the picture, no numbers');
-    assert(H.hit('op0.env.g').h >= 60, 'the envelope takes the room');
+    const folded = H.hit('op0.env.g').h; assert(folded >= 60, 'the envelope takes the room');
     window.S88State.U.more.ops = 1; H.frames(1);
     assert(H.hit('op0.wave') && H.hit('op0.level') && H.hit('op0.env.a') && H.hit('op0.pan') && H.hit('op0.uni') && H.hit('op0.fine'), 'all of it, together');
     assert(!H.hit('op0.more'), 'no MORE');
-    const g = H.hit('op0.env.g'); assert(g && g.h <= 40, 'the envelope short: ' + (g && g.h));
+    const g = H.hit('op0.env.g'); assert(g && g.h <= 40 && g.h <= folded / 2, 'the envelope short: what is left once the rest is drawn, half what it has folded or less: ' + (g && g.h) + ' of ' + folded);
     for (const ty of D.OPTYPES.filter(x => x !== 'OFF' && x !== 'MANGLE')) { op.type = ty; H.page('sound'); assert(H.hit('op0.level') && H.hit('op0.pan'), ty + ': level and the rest'); }
     op.type = 'OSC'; H.page('sound');
   };

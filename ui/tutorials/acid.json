@@ -121,12 +121,12 @@
     },
     {
       "watch": "patch.value",
-      "say": "In SOUND, move CUT slowly and listen for a change in brightness. Sweep back until the bass sits with the kick.",
-      "touch": ["FILTER", "Drag CUTOFF slowly."],
+      "say": "In SOUND, drag the filter cube's point slowly along CUT and listen for a change in brightness. Sweep back until the bass sits with the kick.",
+      "touch": ["FILTER", "Slide CUT slowly."],
       "page": "sound",
       "args": {"key": "cut"},
       "sweep": {"track": 1, "left": "Brighter. Ease left again.", "right": "Darker. Ease right again."},
-      "focus": "v.cut",
+      "focus": "v.cube.xy|v.cube.wire.pt",
       "pointer": [0.38, 0.5, 0.73, 0.5],
       "miss": "Use CUT to open the filter.",
       "done": "Opening the filter lets more high harmonics through. Where does the bass sound best against the kick?"

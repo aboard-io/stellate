@@ -667,6 +667,13 @@
    ]
   },
   {
+   "id": "0a06ba7e25",
+   "text": "Slide CUT slowly.",
+   "at": [
+    "tutorials/acid:125 map:touch"
+   ]
+  },
+  {
    "id": "0a1a57d77d",
    "text": "Tap with the kick. Count one, two, three, four.",
    "at": [
@@ -7556,13 +7563,6 @@
    ]
   },
   {
-   "id": "6e40d86692",
-   "text": "In SOUND, move CUT slowly and listen for a change in brightness. Sweep back until the bass sits with the kick.",
-   "at": [
-    "tutorials/acid:124 watch(text)"
-   ]
-  },
-  {
    "id": "6e51fcd070",
    "text": "Layer the white flecks over a darker scene with Screen.",
    "at": [
@@ -8099,13 +8099,6 @@
     "libraries/studios:181 map:play"
    ],
    "max": 80
-  },
-  {
-   "id": "75f12b1d0b",
-   "text": "Drag CUTOFF slowly.",
-   "at": [
-    "tutorials/acid:125 map:touch"
-   ]
   },
   {
    "id": "760595b0ac",
@@ -12545,6 +12538,13 @@
    "text": "Listen to the life of a plucked note after the attack.",
    "at": [
     "lessons/string:1 @study"
+   ]
+  },
+  {
+   "id": "b79c4ee810",
+   "text": "In SOUND, drag the filter cube's point slowly along CUT and listen for a change in brightness. Sweep back until the bass sits with the kick.",
+   "at": [
+    "tutorials/acid:124 watch(text)"
    ]
   },
   {

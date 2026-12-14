@@ -480,11 +480,12 @@ LO.cube = (id, desc, o = {}) => {
     if (desc.wander) tools.push({ cmd: desc.wander.cmd, args: desc.wander.args, label: 'WANDER', icon: 'random' });
     const all = K.cube.viewsOf(desc), now = K.cube.viewOf(id, desc, 999, 999);
     if (o.views && all.length > 1) { const next = all[(all.indexOf(now) + 1) % all.length]; tools.push({ cmd: 'cube.view', args: { id, v: next }, label: K.cube.NAMES[now], icon: 'cube16', tip: 'Seen as ' + K.cube.NAMES[now] + '. Tap for ' + K.cube.NAMES[next] }); }
-    const side = pls.length || tools.length ? clamp(Math.round(w * 0.36), 84, 150) : 0, cw = side ? w - side - LO.GAP : w;
+    const side = pls.length ? clamp(Math.round(w * 0.36), 84, 150) : tools.length ? 76 : 0, cw = side ? w - side - LO.GAP : w; // (no places: a narrow column of its tools)
     // (a path is made by a gesture, a hold, WANDER: its places are not a finger's to drag one by one, unless o.edit;
     // by touch, the kit's handles are a finger's size and a wheel on an axis's name no target)
     K.cube(id, x, y, cw, h, Object.assign({}, desc, { bare: true, recKey, touch: LO.MIN }, o.edit ? {} : { edit: null, pathEdit: null }));
     if (!side) return;
+    if (!pls.length) { tools.forEach((t, i) => LO.btn(id + '.t' + i, x + cw + LO.GAP, y + i * (LO.ROW + LO.GAP), side, LO.ROW, t)); return; } // (from the top, one under another)
     const sx = x + cw + LO.GAP, th = tools.length ? LO.ROW : 0, ph = h - (th ? th + LO.GAP : 0), pc = pls.length > 2 || side >= 120 ? 2 : 1;
     const rows = Math.max(1, Math.min(Math.ceil(pls.length / pc), Math.floor((ph + LO.GAP) / (LO.MIN + LO.GAP)))), cellH = Math.floor((ph - (rows - 1) * LO.GAP) / rows), cs = K.cols(sx, side, Array(pc).fill('1fr'), LO.GAP);
     pls.slice(0, rows * pc).forEach((pl, i) => placeButton(id + '.at' + i, cs[i % pc][0], y + Math.floor(i / pc) * (cellH + LO.GAP), cs[i % pc][1], cellH, desc, pl, o.mark, col, !!o.places));

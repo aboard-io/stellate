@@ -816,6 +816,7 @@ function filterCube(pt) {
   const face = window.S88App.face('voice'); if (!face || !face.cube || face.cube.length !== 3) return null;
   const b = face.cube.map((/** @type {any} */ c) => Object.assign(C.bind(c.cmd, c.args || {}), c.label ? { label: c.label } : {}, { id: 'v.' + K.cellId(c) }));
   const keys = face.cube.map((/** @type {any} */ c) => String((c.args || {}).key || '')), filt = keys.join() === 'cut,res,fenv'; // (a face of yours may make another cube: then no response, no envelope)
+  if (filt && (pt.filter == null ? 1 : pt.filter) === 0) return null; // (FILTER OFF: nothing to place, so no cube, docs/HIG.md 8)
   // (still: what is read is a response, not a wave, so it does not run)
   /** @type {CubeDesc} */
   const desc = { dims: filt ? [5, 3, 3] : [5, 5, 5], axes: b.map((/** @type {any} */ q, /** @type {number} */ a) => String(q.label || 'XYZ'[a])),

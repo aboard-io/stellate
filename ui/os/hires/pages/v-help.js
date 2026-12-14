@@ -58,7 +58,7 @@ const PICS = {
     K.cube(id, x, y, w, h, { dims: [5, 4, 5], axes: ['TEMPO', 'SWING', 'DENSITY'], bare: true, view: 'wire', marks, live: all.length ? pos(all[(k * 37) % all.length]) : [64, 0, 64] }); },
   harmony: (id, x, y, w, h) => { const HC = window.S88Chords, s = { key: 0, scale: 'MAJOR' }, prog = [[0, 0, 0], [0, 3, 1], [2, 0, 0], [1, 0, 0]].map(at => ({ at, beats: 4 }));
     const places = prog.map(e => { const p = HC.placePoint(e.at); return { x: p[0], y: p[1], z: p[2], time: 600 }; }), k = Math.floor(tNow() / 1.2) % places.length;
-    K.cube(id, x, y, w, h, Object.assign(V.harmonyLook(s, HC.pointPlace), { bare: true, live: [places[k].x, places[k].y, places[k].z], paths: [{ places, loop: 0, col: 'amber' }] })); },
+    K.cube(id, x, y, w, h, Object.assign(V.harmonyLook(s, HC.pointPlace), { bare: true, live: [places[k].x, places[k].y, places[k].z], paths: [{ places, loop: 0 }] })); },
   rhythm: (id, x, y, w, h) => { const RH = window.S88Rhythm, cube = { n: 16, a: 'METRIC', b: 'SYNC' };
     K.cube(id, x, y, w, h, { dims: [5, 3, 4], wrap: [false, false, true], axes: ['DENSITY', 'SYNCOPATION', 'TURN'], col: 'amber', bare: true, view: 'frames', live: [swing(0.5), 30, 0],
       read: (px, py, pz) => { const hits = new Set(RH.read(/** @type {any} */ (cube), [px, py, pz])); return { label: hits.size + ' IN 16', wave: q => hits.has(Math.min(15, Math.floor(q * 16))) && (q * 16) % 1 < 0.55 ? 0.9 : -0.9 }; } }); },
@@ -316,6 +316,8 @@ V.tutorialFocus=(y,w,top)=>{
   const undo=H.arrangeGoal()?.undo;
   const arrange=!undo && !top && U.page==='arrange' && !s?.focus ? V.arrangeFocus : undefined;
   const prompt=top && steps ? V.lo?.stepPrompt(steps) : null;
+  // a focus may name alternatives, A|B: the first drawn (the filter's cube: its pad in SLICES, else its point in WIRE)
+  const focusId=s?.focus?.includes('|') ? s.focus.split('|').find(id=>K.byId(id)) ?? '' : s?.focus;
   const target=s && !K.dialog && !U.lo?.sheet && (arrange?.rect || K.hits.find(h=>{
     if (h.y<top || h.y+h.h>y+(top?4:0) || h.id.startsWith('tut.')) return false;
     if (undo) return h.cmd==='edit.undo';
@@ -336,7 +338,7 @@ V.tutorialFocus=(y,w,top)=>{
       const {zx,vw}=h.paintView, mid=window.S88App.paint.W/2;
       return s.mark.side==='left' ? zx<mid : zx+vw>mid;
     }
-    if (s.focus) return h.id===(top && s.focus==='roll.grid'?'lo.n.grid':s.focus);
+    if (s.focus) return h.id===(top && s.focus==='roll.grid'?'lo.n.grid':focusId);
     return ids.some(cmd=>cmd && (h.cmd===cmd || h.cmds?.includes(cmd))) &&
       Object.entries(s.args || {}).every(([k,v])=>h.args?.[k]==null || h.args[k]===v);
   }));
@@ -410,9 +412,10 @@ V.tutorialFocus=(y,w,top)=>{
     if (sweep?.wrongTrack) path=undefined;
     else if (sweep && path?.length===4) {
       // Keep the name and readout bright. The pointer travels only on the bar.
-      const px=(/** @type {number} */ f)=>(target.x-x+target.w*f)/tw;
-      const [a,b,c,d]=path;
-      path=sweep.direction*(c-a)>0?[px(c),d,px(a),b]:[px(a),b,px(c),d];
+      const [a,b,c,d]=path, px=(/** @type {number} */ f)=>(target.x-x+target.w*f)/tw, back=sweep.direction*(c-a)>0;
+      // (a small target, a cube's point: the pointer sets out from where it is, as far as along a bar, and back)
+      const mid=(target.x-x+target.w/2)/tw, far=(c-a)*160/tw;
+      path=target.w<48?[mid,(b+d)/2,mid+(back?-far:far),(b+d)/2]:back?[px(c),d,px(a),b]:[px(a),b,px(c),d];
     }
     if (prompt && steps?.focus==='st.notes' && prompt.id.startsWith("lo.n.sp")) path=[.5,.7,.5,.3];
     if (!tool && notes && !ready && grid && s?.focus==='roll.grid') {

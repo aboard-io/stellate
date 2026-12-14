@@ -921,14 +921,16 @@ interface CubeDesc {
   fmt?: (((v: number) => string) | null | undefined)[];
   /** by touch (LO-RES): the least a handle is, in px; a region only a wheel moves is no target */
   touch?: number;
-  /** stands still (what is read is not a wave that runs) */
+  /** what is read stands still (a response, not a wave that runs); the cube still turns and coasts */
   still?: boolean;
 }
 /** a cube's own state between frames; drawn: where the point was drawn last, on the view's main space (x, y) */
 interface CubeState { at: number[]; trail: { at: number[], t: number }[]; key: string; view: CubeViewName; phase: number; sel: number; hover: number[] | null; drawn?: number[] | null;
   /** the place under the pointer last frame; a press on the point (held: playing); a drag being recorded; a turn's last move and its coast; the fields read */
   seen?: number[] | null; press?: { t0: number, on: boolean } | null; rec?: { t0: number, g: { x: number, y: number, z: number, t: number }[] } | null;
-  spin?: { v: number[], t: number }; coast?: { v: number[], t: number } | null; fields?: Record<string, { t: number, v: { v: number, col: Colour | null }[] }> }
+  spin?: { v: number[], t: number }; coast?: { v: number[], t: number } | null;
+  /** WIRE, editing a path: a click's place, waiting out a double-click (which squares the cube on instead) */
+  pend?: { p: number[], t: number, mg: string, at: number } | null; fields?: Record<string, { t: number, v: { v: number, col: Colour | null }[] }> }
 interface CubeKit {
   (id: string, x: number, y: number, w: number, h: number, o: CubeDesc): void;
   VIEWS: CubeViewName[];

@@ -300,7 +300,6 @@ function rhythmPanel(x, y, w, h) {
     const now = app.rhythmRow(C.ctx()); RS.key = now.row + ':' + now.n + ':' + now.hits.join(',') + ':' + U.track + ':' + c.p; RS.at = want.slice(); };
   const pb = (/** @type {number} */ a) => ({ get: () => RS.at[a], set: (/** @type {number} */ v) => put(a)(v, undefined), min: 0, max: 127, cmd: 'rhythm.make', args: pad, put: put(a) });
   K.cube('pat.rc', r.x, r.y, r.w, ch, { dims: [5, 3, 4], wrap: [false, false, true], axes: ['DENSITY', 'SYNCOPATION', 'TURN'], view: 'frames', views: ['frames', 'wire', 'slices'],
-    title: rw.hits.length + ' IN ' + rw.n,
     read: (px, py, pz) => { const b = app.rhythmBar(c, [px, py, pz]), set = new Set(b.hits), n = Math.max(1, b.n);
       return { label: b.hits.length + ' IN ' + n, wave: q => set.has(Math.min(n - 1, Math.floor(q * n))) && (q * n) % 1 < 0.55 ? 0.9 : -0.9 }; },
     point: [pb(0), pb(1), pb(2)] });

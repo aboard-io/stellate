@@ -359,7 +359,11 @@ module.exports = (H, assert) => {
       for (const sign of [-1,1]) {
         V.selectTrack(1);set(64);
         guide.preview({...acid,page:'sound',steps:[step]}); H.frames(2);
-        assert(H.hit('v.cube.wire') || H.hit('v.cube.xy'), 'the filter\'s cube');
+        { const f0=H.G.frame, marks=[];
+          H.G.frame=(fx,fy,fw,fh,c,...r)=>{ if (c==='amber' || c==='plus') marks.push([fx,fy,fw,fh]); return f0(fx,fy,fw,fh,c,...r); };
+          try { H.frames(1); } finally { H.G.frame=f0; }
+          const pt=H.hit('v.cube.wire.pt'); assert(pt, 'the filter\'s cube in WIRE, its point'); // (where it was drawn that frame)
+          assert(marks.some(([fx,fy,fw,fh])=>fx<=pt.x && fx+fw>=pt.x+pt.w && fy<=pt.y && fy+fh>=pt.y+pt.h && fw<60), 'the guide marks the point: '+JSON.stringify(marks.slice(0,6))); }
         V.selectTrack(2);set(4);set(110);
         assert(guide.sweepGoal().wrongTrack && !guide.stepReady());
         V.selectTrack(1);set(32,'res');

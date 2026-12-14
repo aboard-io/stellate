@@ -404,10 +404,13 @@ H.sweepGoal=()=>{
     direction>0?left:direction<0?right:sweep?'Move a little farther.':'';
   return {track,wrongTrack,hint,direction,progress:sweep?.progress||0};
 };
-/** @param {HelpStep} s @param {CommandArgs} args */
-function moveSweep(s,args) {
+let sweepMerge=''; // (the gesture that last moved the swept setting)
+/** @param {HelpStep} s @param {CommandArgs} args @param {string | null | undefined} merge */
+function moveSweep(s,args,merge) {
   if (U.help.ready || !A.playing() || U.track!==s.sweep?.track) return;
-  if (args.key!==s.args?.key) {U.help.mistake=s.miss||'Use the marked control.';return;}
+  // (a cube's point dragged moves its other axes with it, RES with CUT, in one gesture: no mistake)
+  if (args.key!==s.args?.key) { if (!merge || merge!==sweepMerge) U.help.mistake=s.miss||'Use the marked control.'; return; }
+  sweepMerge=merge || '';
   U.help.mistake='';
   const {min,max}=C.range('patch.value',args);
   const before=C.getValue('patch.value',args);
@@ -588,7 +591,7 @@ const meets = (s, id, args) => {
   if (s.clipTool && A.clipTools[args.value-1]?.name!==s.clipTool) return false;
   return Object.entries(s.args || {}).every(([k,v])=>args[k]===v);
 };
-C.watchers.push((id, args) => {
+C.watchers.push((id, args, o) => {
   const s=H.step();
   if (!s || id.startsWith('tutorial.')) return;
   if (s.midFade) {
@@ -605,7 +608,7 @@ C.watchers.push((id, args) => {
   }
   if (s.mark) return;
   if (s.sweep) {
-    if (id==='patch.value') moveSweep(s,args);
+    if (id==='patch.value') moveSweep(s,args,o?.merge);
     if (id==='edit.undo' || id==='edit.redo' || id==='preset.load' || id==='song.init') {
       U.help.ready=false; sweep=null; U.help.mistake='';
     }

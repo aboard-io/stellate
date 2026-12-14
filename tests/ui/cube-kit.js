@@ -102,7 +102,8 @@ module.exports = (H, assert) => {
 
   T['cube kit: a wrapped axis is drawn joined: FRAMES shows its first column again after the last, TORUS tiles the plane'] = async () => {
     setup();
-    const ambers = () => { let k = 0; const f0 = G.fill; G.fill = (x, y, w, h, c) => { if (c === 'amber') ++k; return f0(x, y, w, h, c); }; try { H.frames(1); } finally { G.fill = f0; } return k; };
+    // (the seam in the cube's own colour, docs/HIG.md 13)
+    const ambers = () => { let k = 0; const f0 = G.fill; G.fill = (x, y, w, h, c) => { if (c === 'opOSC') ++k; return f0(x, y, w, h, c); }; try { H.frames(1); } finally { G.fill = f0; } return k; };
     const wells = () => { let k = 0; const f0 = G.fill; G.fill = (x, y, w, h, c) => { if (c === 'well2' && w > 40 && Math.abs(w - h) < 1) ++k; return f0(x, y, w, h, c); }; try { H.frames(1); } finally { G.fill = f0; } return k; };
     await withCube(async () => {
       U.cubeView = { kt: { v: 'frames' } };
@@ -195,7 +196,16 @@ module.exports = (H, assert) => {
         // asked for less motion: it stops where it is let go
         K.still = true; H.frames(1); H.drag(wr.x + 8, wr.y + 8, wr.x + 68, wr.y + 28); const d = turned(); H.frames(5);
         assert.deepStrictEqual(turned(), d, 'K.still: no coast'); assert(!K.cube.state('kt').coast);
-        H.dbl(wr.x + 8, wr.y + 8); assert(Math.abs(turned().yaw + 0.6) < 1e-9 && Math.abs(turned().pitch - 0.42) < 1e-9, 'a double-click: square on again: ' + JSON.stringify(turned()));
+        const song1 = JSON.stringify(M.song), n1 = steps(); H.dbl(wr.x + 8, wr.y + 8); assert(Math.abs(turned().yaw + 0.6) < 1e-9 && Math.abs(turned().pitch - 0.42) < 1e-9, 'a double-click: square on again: ' + JSON.stringify(turned()));
+        H.frames(12); assert.strictEqual(JSON.stringify(M.song), song1, 'the double-click edits nothing: the point stays'); assert.strictEqual(steps(), n1, 'no undo step');
+        H.click(wr.x + 8, wr.y + 8); H.frames(12); assert.strictEqual(JSON.stringify(M.song), song1, 'a click on empty space, no path: nothing'); assert.strictEqual(steps(), n1);
+        // a path edited: a double-click squares it on and adds no place; a click adds one, once a second click did not come
+        C.exec('path.add', {}); C.exec('path.set', { n: 0, places: [{ x: 10, y: 10, z: 0 }, { x: 110, y: 110, z: 0, time: 500 }], loop: -1, rel: -1 }); C.exec('op.value', { k: 0, key: 'drive', value: 1 });
+        make = pathed; H.frames(1); H.drag(wr.x + 8, wr.y + 8, wr.x + 68, wr.y + 28); H.frames(1);
+        const pn = () => V.patch().paths[0].places.length, n2 = steps(); H.dbl(wr.x + 8, wr.y + 8); H.frames(12);
+        assert(Math.abs(turned().yaw + 0.6) < 1e-9, 'squared on, editing a path'); assert.strictEqual(pn(), 2, 'no place added by the double-click'); assert.strictEqual(steps(), n2, 'no undo step');
+        H.click(wr.x + 8, wr.y + 8); assert.strictEqual(pn(), 2, 'a click waits out a double-click'); H.frames(12); assert.strictEqual(pn(), 3, 'then its place is added'); assert.strictEqual(steps(), n2 + 1, 'in one undo step');
+        make = () => desc(); H.frames(1);
         assert(K.hits.some(h => /^kt\.wire\.t0\.\d+$/.test(h.id)) || H.texts.some(t => t.s === '4'), 'the lattice ticked along X, numbered');
       });
     } finally { K.still = was; }

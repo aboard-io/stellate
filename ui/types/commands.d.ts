@@ -68,8 +68,8 @@ interface S88CApi {
   fmt: { pct(v: number): string; ms(v: number): string; db(v: number): string; signed(v: number): string; pan(v: number): string };
   reached: Map<string, number>;
   ran: { id: string; args: CommandArgs }[];
-  /** told of each command as it runs (a tutorial's steps) */
-  watchers: ((id: string, args: CommandArgs) => void)[];
+  /** told of each command as it runs (a tutorial's steps), with how it was run (o.merge: one gesture's) */
+  watchers: ((id: string, args: CommandArgs, o?: { confirmed?: boolean; merge?: string | null }) => void)[];
   all(): CommandSpec[];
   get(id: string): CommandSpec | undefined;
   def(spec: CommandSpec): CommandSpec;

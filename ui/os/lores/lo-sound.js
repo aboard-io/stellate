@@ -136,13 +136,16 @@ function operator(r, p) {
     { row: [B('lo.sheet', { kind: 'opKind', k }, 'KIND ' + t, 'T_' + t, { w: '2fr' }), B('op.init', { k }, '', 'init', { w: 30 }), B('op.copy', { k }, '', 'dup', { w: 30 })] },
   ]);
   const layers = M.opLayers ? M.opLayers(pt, V.tr().mode) : [], lifted = layers.find(l => l.op === k), cx = window.S88C.ctx();
+  // its two tabs (docs/STELLATE88.md 30): SOUND, and MANGLE (its own chain), as HI-RES's card has them. A view, so on
+  // the first screen: one button at the end of the operators' row, its picture (lit: a chain, or its chain shown; a
+  // tap: SOUND again), where a row of its own would push the cube's paths off the screen
+  const mg = op.mangles || [], tab = V.opTabOf ? V.opTabOf(cx, k) : 'SOUND';
+  if (V.opChainOk && V.opChainOk(cx, k)) rows[0].row.push(B('op.tab', { k, tab: tab === 'MANGLE' ? 'SOUND' : 'MANGLE' }, '', 'T_MANGLE',
+    { on: tab === 'MANGLE' || !!mg.length, col: 'op' + t, ink: 'ink', w: 30, tip: tab === 'MANGLE' ? 'Its mangles. Tap for its sound' : mg.length ? 'Its ' + mg.length + ' mangles of the notes' : 'Its own mangles of the notes' }));
   // (docs/HIG.md 13) a TABLE operator is a place in its set: its cube is its face, first, its paths under it
-  const cube = t === 'TABLE' && !op.live && (V.opTabOf ? V.opTabOf(cx, k) : 'SOUND') !== 'MANGLE' ? cubeOf(op, k) : null;
+  const cube = t === 'TABLE' && !op.live && tab !== 'MANGLE' ? cubeOf(op, k) : null;
   if (cube) { const kind = rows.pop(); LO.cube('lo.op.k', cube, { h: b.h - 2 * LO.ROW - 3 * LO.GAP, mark: LO.markPath(k), after: [LO.pathRow(k, 'lo.op.k', cube.col || 'opTABLE')] }).forEach(x => rows.push(x)); rows.push(kind); }
   rows.push({ text: t === 'OFF' ? 'OFF' : lifted ? 'A LAYER: IT PLAYS ITS OWN MANGLES OF THE NOTES' : heard ? 'YOU HEAR IT' : 'MODULATOR', col: 'g5' });
-  // its two tabs (docs/STELLATE88.md 30): SOUND, and MANGLE (its own chain), as HI-RES's card has them
-  const mg = op.mangles || [], tab = V.opTabOf ? V.opTabOf(cx, k) : 'SOUND';
-  if (V.opChainOk && V.opChainOk(cx, k)) rows.push({ row: ['SOUND', 'MANGLE'].map(tb => B('op.tab', { k, tab: tb }, tb === 'MANGLE' && mg.length ? 'MANGLE ' + mg.length : tb, tb === 'MANGLE' ? 'T_MANGLE' : 'T_' + t, { on: tab === tb, col: 'op' + t, ink: 'ink' })) });
   if (tab === 'MANGLE') { // its chain: the rows NOTES's MANGLES view shows a pattern's, on this operator's
     if (mg.length < (M.MAX_OP_MANGLES || 2)) rows.push(B('lo.sheet', { kind: 'mangleAdd', op: k }, 'ADD A MANGLE', 'plus'));
     LO.mangleRows(mg, { op: k }, 'lo.op.mp.').forEach(x => rows.push(x));
