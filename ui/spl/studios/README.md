@@ -34,13 +34,17 @@ what you hear. Write it as a room like the others. The text is collected for tra
 
 ### A room written from data
 
-[Genres](genres.spl) is one room for every genre in the catalogue. The machine hands it the genre you picked as
-`genre`, the genre's record, and [genre-room](../libraries/genre-room.spl) writes the lesson from it: the kick read
-from the drummer's lanes ("four on the floor"), the bass counted against the kick, the chords spelled as numerals in
-the genre's mode, its swing or its tempo, its form. Its surface is `"band"`: the genre's four members, each a mute
-and its part, with the genre's kin beside them to learn next. The band's words in `room.spl` are `hear([0, 1])` and
-`hearing([0, 1])` (only these members play), `tempo`, `swing`, `faster`, `slower`, `swung`, `another()` and
-`ran("room.another")` (you used a command this turn). Change a sentence in genre-room and five hundred lessons change.
+[Genres](genres.spl) is one room for every genre in the catalogue, and it has you write a song in the genre. The
+machine makes the band's song for the genre you picked, then empties it to a song to write: a scene group for each
+kind of section (its chords still change underneath, so a bar of bass follows them), the band's own parts kept aside.
+It hands the room two things: `genre`, the genre's record, and `form`, the song's sections
+(`{name: "VERSE", lead: true, parts: [0, 1, 2, 3]}`). [genre-room](../libraries/genre-room.spl) writes the lesson
+from them: hear the band, then the most important section first (the chorus, the drop, the head: where the melody
+lives), a part at a time on NOTES, then the next section, until every section is yours. What it asks comes from the
+genre: the kick read from the drummer's lanes ("put the kick on every beat"), the bass's degrees, chords stacked or a
+line, a melody with room to breathe. `writestep(section, part, ...)` shows the band's part once and puts yours back;
+`fits(section, part)` checks yours against the genre's rules as you write, each rule shown beside NOTES. Change a
+sentence in genre-room and five hundred lessons change.
 
 ## Wire a studio tool
 

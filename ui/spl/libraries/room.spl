@@ -94,9 +94,19 @@ def swing(percent)
   return {do: "swing", value: percent}
 end
 
-# a new song from the same genre, at the next seed
+# the band writes another song from the same genre, at the next seed, and plays it: a new example (yours stays)
 def another()
   return {do: "another"}
+end
+
+# hear the band's own song for MS milliseconds, every part; then yours comes back
+def example(ms)
+  return {do: "example", ms: ms}
+end
+
+# write the band's PART (0 drums, 1 bass, 2 keys, 3 lead) of SECTION ("CHORUS") into yours, to show how, and play it
+def write(section, part)
+  return {do: "write", section: section, part: part}
 end
 
 # ---- checks: what the machine watches for while you try
@@ -145,6 +155,11 @@ def swung(way, percent)
   return {swing: [way, percent]}
 end
 
+# your PART of SECTION fits the genre's rules: its kicks where the genre puts them, its notes in the scale...
+def fits(section, part)
+  return {fits: [section, part]}
+end
+
 # you used a command since the step began: ran("room.another")
 def ran(command)
   return {ran: command}
@@ -166,6 +181,12 @@ end
 # done. RECAP: the idea to keep. HINT (in a step's map, optional): said after a few tries that miss.
 def step(goal, show, ask, check, recap)
   return {goal: goal, show: show, ask: ask, check: check, recap: recap}
+end
+
+# a step that has you write PART of SECTION on NOTES: shown once (the band's own), then yours, checked as you go
+def writestep(section, part, goal, ask, recap)
+  return {goal: goal, show: [write(section, part), listen(4000)], ask: ask, check: fits(section, part), recap: recap,
+    section: section, part: part}
 end
 
 # a counterpoint phase, run as a step: the course's own card, example and check, with the room's recap

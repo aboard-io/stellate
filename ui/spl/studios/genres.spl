@@ -6,4 +6,4 @@ use "genre-room"
 
 # `genre` is the genre you picked, its record from the catalogue. The lesson is written from it (genre-room.spl), so
 # every genre has one. Change a word there and every genre's lesson changes with it.
-let room = genre_room(genre)
+let room = genre_room(genre, form)

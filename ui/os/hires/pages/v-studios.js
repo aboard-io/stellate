@@ -56,14 +56,16 @@ function room(r) {
   if (spec.surface === 'rack') K.button('room.freshBtn', r.x + r.w - 484, hy, 100, 18, { cmd: 'room.fresh', label: 'START FRESH', font: 'small' });
   K.button('room.lesson', r.x + r.w - 286, hy, 90, 18, { cmd: 'room.lesson', label: 'LESSON', font: 'small', col: 'select' });
   K.button('room.edit', r.x + r.w - 192, hy, 186, 18, { cmd: 'room.edit', label: 'OPEN IN EDITOR', font: 'small', primary: true });
-  const strip = lessonOn ? 118 : 0, side = spec.surface === 'rack' || spec.surface === 'band' ? 170 : 0;
+  const st0 = /** @type {any} */ (A.roomStep()), writing = spec.surface === 'band' && !!st0 && !!st0.section && st0.part != null;
+  const strip = lessonOn ? 118 : 0, side = writing ? 214 : spec.surface === 'rack' || spec.surface === 'band' ? 170 : 0;
   const sx = c.x + 4, sy = c.y, sw = c.w - 8 - side - (side ? 6 : 0), sh = c.h - strip - (strip ? 6 : 0) - 4;
   if (spec.surface === 'rack') {
     const g = A.roomRack(), seqH = spec.steps ? 112 : 0, rh = sh - seqH - (seqH ? 6 : 0);
     if (g) V.rackView(g, sx, sy, sw, rh, { big: true, tool: 'VOICE', focus: U.room.phase === 'show' ? U.room.focus : [] });
     if (seqH) sequencer(sx, sy + rh + 6, sw, seqH);
     knobs(spec, sx + sw + 6, sy, side, sh);
-  } else if (spec.surface === 'band') { band(sx, sy, sw, sh); kin(sx + sw + 6, sy, side, sh); }
+  } else if (writing) { roll(sx, sy, sw, sh); guide(st0, sx + sw + 6, sy, side, sh); } // (writing a part: NOTES, the whole surface; the guide beside it)
+  else if (spec.surface === 'band') { band(sx, sy, sw, sh); kin(sx + sw + 6, sy, side, sh); }
   else roll(sx, sy, sw, sh);
   if (lessonOn) lesson(spec, c.x + 4, c.y + c.h - strip - 2, c.w - 8, strip);
 }
@@ -131,8 +133,30 @@ function sequencer(x, y, w, h) {
 const MODE_NAMES = /** @type {Record<string, string>} */ ({ ION: 'MAJOR', DOR: 'DORIAN', PHR: 'PHRYGIAN', LYD: 'LYDIAN', MIX: 'MIXOLYDIAN', AEO: 'MINOR', HAR: 'HARMONIC MINOR' });
 const METERS = /** @type {Record<string, string>} */ ({ 44: '4/4', 34: '3/4', 128: '12/8' });
 const LANE_NAMES = /** @type {Record<string, string>} */ ({ K: 'KICK', S: 'SNARE', C: 'CLAP', H: 'HAT', O: 'OPEN HAT', T: 'TOM', R: 'RIM', B: 'BELL' });
-/** the band's surface: the genre's card, then its four members, each a mute and its part as the genre writes it
- * (the drummer's lanes, the themes by scale degree), with the step now playing lit
+/** a member's part as the genre writes it: the drummer's lanes, a row each, or a theme by scale degree; the step
+ * playing lit. Returns the height drawn
+ * @param {any} g @param {number} m @param {number} lx @param {number} y @param {number} gw @param {number} unit @param {boolean} on @param {number} at */
+function partRows(g, m, lx, y, gw, unit, on, at) {
+  const steps = g.meter === '34' || g.meter === '128' ? 12 : 16, beat = g.meter === '128' ? 3 : 4, cw = Math.floor(gw / steps);
+  /** @param {string} pat @param {number} ry @param {Colour} col */
+  const cells = (pat, ry, col) => {
+    for (let s = 0; s < steps; ++s) {
+      const c = pat[s] || '.', cx = lx + s * cw, hit = c !== '.' && c !== '-';
+      G.fill(cx + 1, ry, cw - 2, unit - 2, s === at && on ? 'amber' : hit ? (on ? col : 'g6') : c === '-' ? 'g4' : s % beat === 0 ? 'g3' : 'g1');
+      if (hit && m > 0 && cw > 14) G.ctext(cx, ry + unit / 2 - 1, cw, /[a-i]/.test(c) ? '-' + (c.charCodeAt(0) - 96) : c, 'black', 'small');
+    }
+  };
+  if (m === 0) {
+    const lanes = Object.keys(g.drums || {});
+    lanes.forEach((ln, i) => { const ry = y + i * unit; G.text(lx - 6 - G.tw(LANE_NAMES[ln] || ln, 'small'), ry + unit / 2, LANE_NAMES[ln] || ln, 'g10', 'small'); cells(String(g.drums[ln]), ry, 'paper'); });
+    return Math.max(1, lanes.length) * unit;
+  }
+  cells(String((g.themes || [])[m - 1] || ''), y, m === 1 ? 'mO' : m === 2 ? 'mB' : 'mG');
+  return unit;
+}
+
+/** the band's surface. Writing a part: that part of that section on NOTES, what the genre does with it above, and
+ * how yours fits so far. Otherwise the genre's card and its four members, each a mute and its part
  * @param {number} x @param {number} y @param {number} w @param {number} h */
 function band(x, y, w, h) {
   G.fill(x, y, w, h, 'ink');
@@ -143,11 +167,10 @@ function band(x, y, w, h) {
   const facts = [M.song.bpm + ' BPM', METERS[g.meter] || '4/4', (M.NOTE_NAMES[M.song.key] || '') + ' ' + (MODE_NAMES[g.mode] || g.mode), g.chord + ' CHORDS', g.plan + ' FORM'].join(' · ');
   K.label('room.band.facts', x + 16, y + 36, w - 260, facts, 'amber', 'small');
   K.label('room.band.from', x + 16, y + 50, w - 260, g.family + ' FAMILY' + (g.place ? ' · ' + String(g.place).toUpperCase() : '') + (g.year ? ', ' + g.year : ''), 'g10', 'small');
-  K.button('room.band.play', x + w - 236, y + 12, 110, 36, { cmd: 'room.play', label: A.playing() ? 'STOP' : 'PLAY', icon: A.playing() ? 'stop' : 'play', primary: !A.playing(), font: 'ui' });
+  K.button('room.band.example', x + w - 236, y + 12, 110, 36, { cmd: 'room.example', label: 'HEAR THE BAND', primary: true, font: 'small' });
   K.button('room.band.another', x + w - 120, y + 12, 110, 36, { cmd: 'room.another', label: 'ANOTHER', icon: 'dice', font: 'ui' });
-  const steps = g.meter === '34' || g.meter === '128' ? 12 : 16, beat = g.meter === '128' ? 3 : 4;
   const lanes = Object.keys(g.drums || {}), rows = [Math.max(2, lanes.length), 1, 1, 1], unit = Math.max(12, Math.min(22, Math.floor((h - 72) / (rows.reduce((a, b) => a + b, 0) + 4))));
-  const who = /** @type {string[]} */ (g.who || []), lx = x + 216, cw = Math.floor((w - 226) / steps);
+  const who = /** @type {string[]} */ (g.who || []), lx = x + 216, steps = g.meter === '34' || g.meter === '128' ? 12 : 16;
   let yy = y + 66;
   for (let m = 0; m < 4; ++m) {
     const tr = M.song.tracks[m], rh = rows[m] * unit + 8; if (!tr) continue;
@@ -156,18 +179,33 @@ function band(x, y, w, h) {
     K.button('room.band.mute' + m, x + 10, yy + 4, 132, Math.min(rh - 8, 34), { cmd: 'track.mute', args: { t: m }, label: A.band.ROLES[m], on: !on, col: 'rec', font: 'ui',
       tip: (on ? 'Mute the ' : 'Bring back the ') + A.band.ROLES[m].toLowerCase() + (m && who[m - 1] ? ', the ' + who[m - 1].toLowerCase() : '') });
     if (m && who[m - 1] && rh > 40) K.label('room.band.who' + m, x + 12, yy + rh - 8, 128, who[m - 1], 'g10', 'small');
-    /** @param {string} pat @param {number} ry @param {Colour} col */
-    const cells = (pat, ry, col) => {
-      for (let s = 0; s < steps; ++s) {
-        const c = pat[s] || '.', cx = lx + s * cw, hit = c !== '.' && c !== '-';
-        G.fill(cx + 1, ry, cw - 2, unit - 2, s === at && on ? 'amber' : hit ? (on ? col : 'g6') : c === '-' ? 'g4' : s % beat === 0 ? 'g3' : 'g1');
-        if (hit && m > 0 && cw > 14) G.ctext(cx, ry + unit / 2 - 1, cw, /[a-i]/.test(c) ? '-' + (c.charCodeAt(0) - 96) : c, 'black', 'small');
-      }
-    };
-    if (m === 0) lanes.forEach((ln, i) => { const ry = yy + 4 + i * unit; G.text(lx - 6 - G.tw(LANE_NAMES[ln] || ln, 'small'), ry + unit / 2, LANE_NAMES[ln] || ln, 'g10', 'small'); cells(String(g.drums[ln]), ry, 'paper'); });
-    else cells(String((g.themes || [])[m - 1] || ''), yy + 4, m === 1 ? 'mO' : m === 2 ? 'mB' : 'mG');
+    partRows(g, m, lx, yy + 4, w - 226, unit, on, at);
     yy += rh + 4;
   }
+}
+
+/** beside NOTES while you write a part: which part of which section, how yours fits (each rule, met or not), the
+ * genre's own part for reference, and HEAR THE BAND, PLAY and ANOTHER
+ * @param {any} st @param {number} x @param {number} y @param {number} w @param {number} h */
+function guide(st, x, y, w, h) {
+  G.fill(x, y, w, h, 'ink');
+  const g = A.roomGenre(); if (!g) return;
+  const part = st.part | 0, fit = A.roomFit() || { ok: false, says: [] };
+  K.label('room.write.what', x + 8, y + 12, w - 16, 'THE ' + st.section, 'white', 'title');
+  K.label('room.write.part', x + 8, y + 30, w - 16, (A.band.ROLES[part] || '') + (part && (g.who || [])[part - 1] && g.who[part - 1] !== A.band.ROLES[part] ? ' · ' + g.who[part - 1] : ''), 'amber', 'small');
+  K.button('room.write.example', x + 6, y + 42, w - 12, 22, { cmd: 'room.example', label: 'HEAR THE BAND', font: 'small' });
+  K.button('room.write.play', x + 6, y + 68, Math.floor((w - 16) / 2), 22, { cmd: 'room.play', label: A.playing() ? 'STOP' : 'PLAY', icon: A.playing() ? 'stop' : 'play', primary: !A.playing(), font: 'small' });
+  K.button('room.write.another', x + 10 + Math.floor((w - 16) / 2), y + 68, Math.floor((w - 16) / 2), 22, { cmd: 'room.another', label: 'ANOTHER', icon: 'dice', font: 'small' });
+  let yy = y + 104;
+  K.label('room.write.verdict', x + 8, yy, w - 16, fit.ok ? 'IT FITS ' + g.name : 'WHAT ' + g.name + ' ASKS', fit.ok ? 'plus' : 'amber', 'small');
+  yy += 8;
+  fit.says.forEach((t, i) => { for (const l of G.wrap(t, w - 16, 'small').slice(0, 2)) { yy += 12; K.label('room.write.rule' + i + '.' + yy, x + 8, yy, w - 16, l, t.startsWith('✓') ? 'plus' : 'g10', 'small'); } });
+  if (fit.ok) { yy += 16; K.label('room.write.next', x + 8, yy, w - 16, 'NEXT IS OPEN BELOW', 'plus', 'small'); }
+  // the genre's own part, as its rules write it
+  yy += 22;
+  K.label('room.write.ref', x + 8, yy, w - 16, 'HOW ' + g.name + ' DOES IT', 'g10', 'small');
+  const lanes = part === 0 ? Object.keys(g.drums || {}).length : 1, unit = 12;
+  if (yy + 8 + Math.max(1, lanes) * unit < y + h) partRows(g, part, x + (part === 0 ? 58 : 8), yy + 8, w - (part === 0 ? 64 : 14), unit, true, -1);
 }
 
 /** beside the band: the genre's kin and parents, a button each, to learn one of them next; and any genre at all
