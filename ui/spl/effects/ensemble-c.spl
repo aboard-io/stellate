@@ -1,0 +1,54 @@
+# @title Ensemble C
+# @insert ENSEMBLE
+# @revision C
+# @icon fx:ENSEMBLE
+# @about Start with Width at zero. Raise Width on headphones, then slow the movement with Rate.
+effect ENSEMBLE
+  about "Hear a string machine chorus. Four moving copies on each side combine a slow sweep with a quick vibrato."
+  knob RATE = 30
+  knob DEPTH = 50
+  knob WIDTH = 80
+  knob TONE = 60
+  faceplate "Ensemble C"
+  automation step
+  meter level
+  signal buzz
+  scope stereo
+  control RATE "Rate" linear 0.25 3 "Hz" "Set the speed of the slowest sweep."
+  control DEPTH "Depth" linear 0 100 "%" "Widen the pitch movement of each copy."
+  control WIDTH "Width" linear 0 100 "%" "Spread the copies across the stereo field."
+  control TONE "Tone" linear 2000 18000 "Hz" "Soften the high frequencies after the delay."
+  line tapeL = 0.03
+  line tapeR = 0.03
+
+  let slow = phaseStep((0.25 + RATE * 2.75) / sr)
+  let fast = phaseStep((5 + RATE * 3.5) / sr)
+  let sweep = (0.0006 + DEPTH * 0.0034) * sr
+  let vibrato = (0.00008 + DEPTH * 0.00022) * sr
+  let base = 0.0095 * sr + sweep + vibrato - 1
+  let spacing = 0.0009 * sr
+
+  # The right side starts an eighth of a turn later.
+  let a = sweep * sinTurns(slow) + vibrato * sinTurns(fast)
+  let b = sweep * cosTurns(slow) + vibrato * cosTurns(fast)
+  let sumL = chorus(tapeL, base, spacing, a, b)
+  let sumR = chorus(tapeR, base, spacing, (a + b) / sqrt(2), (b - a) / sqrt(2))
+  write(tapeL, left)
+  write(tapeR, right)
+
+  let cutoff = float32(2000 + float32(TONE * 16000))
+  let l = lowpass(sumL, cutoff, 0.75)
+  let r = lowpass(sumR, cutoff, 0.75)
+  let mid = (l + r) * 0.5
+  left = (mid + WIDTH * (l - mid)) * 1.19 * 0.45
+  right = (mid + WIDTH * (r - mid)) * 1.19 * 0.45
+
+  # A quarter turn separates each pair of neighbours.
+  def chorus(tape, delay, gap, x, y)
+    let one = blockTap(tape, delay + x)
+    let two = blockTap(tape, delay + gap + y)
+    let three = blockTap(tape, delay + 2 * gap - x)
+    let four = blockTap(tape, delay + 3 * gap - y)
+    return one + two + three + four
+  end
+end

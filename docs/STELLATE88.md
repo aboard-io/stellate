@@ -7709,8 +7709,8 @@ sustain)` is the same, so scripts that call it run unchanged. Tests: tests/ui/ra
 SUSTAIN, RELEASE; RELEASE starting at DECAY; turned to 15 ms by `design.param`, the note gone 0.1 s after the key
 where the 500 ms release still sounds, and the held note the same).
 
-**49.3 The simple inserts in microcode**. In Music Effect Design, 21 machine inserts open as editable
-SPL with a faceplate, source and microcode listing. The other 35 open as native blocks. Opening a program
+**49.3 The simple inserts in microcode**. In Music Effect Design, 22 machine inserts open as editable
+SPL with a faceplate, source and microcode listing. The other 34 open as native blocks. Opening a program
 copies it into the song. USE puts it on a track as a USER insert with its initial knob settings.
 
 The `@insert` declarations bind them to existing machine names.
@@ -7745,6 +7745,7 @@ these (and 49.4's) to the engine, to the bit where no maths function is called, 
 | PING-PONG | 167 | 68 | within 0.1% at all nine time positions |
 | FLANGER | 64 | 36 | within 0.1% at three free-running rates |
 | DOUBLER | 124 | 72 | within 0.1% with the same seed |
+| ENSEMBLE | 213 B, 267 C | 192 | within 0.1% at three settings on each revision |
 | SPONSOR DUCK | 45 | 12 | within 0.1% across all periods and lengths, seeks and stops |
 | TRANSIENT | 156 | 40 | within 0.1% at four fixed settings and under automation |
 | WIDER | 51 | 32 | within 0.1% including mono |
@@ -9609,6 +9610,8 @@ The track inserts' own types glide every setting across the block already (per s
 every 16); the strips, the sends, the returns, the master level and the strip EQ glide; the pack's programs glide
 by `PGlide`. A USER insert interpolates changed knobs across the host block. By default it takes the value at
 the end of each 64-sample chunk, including a shorter final chunk.
+
+Use `automation step` to take the new values immediately at the host block boundary. Ensemble uses this to keep the speed and phase of each head aligned with its native counterpart.
 
 An SPL effect can declare `automation 16` or `automation 32` once before its signal code. The compiled program
 stores the interval in `automation`. When a knob moves, the mixer samples the ramp at the first sample of each

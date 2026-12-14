@@ -627,6 +627,7 @@ void InsertProc::user(const InsertSlot& s, float* L, float* R, int n, const Cloc
     for (int q = 0; q < mc::NKNOB; ++q) moving = moving || s.p[q] != uLast[q];
 #pragma clang diagnostic pop
     const int interval = mcm->prog().automation;
+    if (interval == mc::Prog::STEP) moving = false;
     const int piece = moving ? (interval ? interval : mc::CHUNK) : 256;
     float kp[mc::NKNOB];
     for (int q = 0; q < mc::NKNOB; ++q) kp[q] = s.p[q];

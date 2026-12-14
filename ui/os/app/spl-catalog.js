@@ -595,6 +595,8 @@ window.S88App.splFiles = {
     "drive",
     "duck",
     "echo",
+    "ensemble",
+    "ensemble-c",
     "exciter",
     "filter",
     "flanger",
@@ -1068,6 +1070,19 @@ window.S88App.splMetadata = {
     "title": "Echo",
     "icon": "mg:ECHO",
     "about": "Each line marks a beat. Try Delay at 4/16, then 3/16. Where does the first repeat land?"
+  },
+  "effects/ensemble-c": {
+    "title": "Ensemble C",
+    "insert": "ENSEMBLE",
+    "revision": "C",
+    "icon": "fx:ENSEMBLE",
+    "about": "Start with Width at zero. Raise Width on headphones, then slow the movement with Rate."
+  },
+  "effects/ensemble": {
+    "title": "Ensemble B",
+    "insert": "ENSEMBLE",
+    "icon": "fx:ENSEMBLE",
+    "about": "Start with Width at zero. Raise Width on headphones, then slow the movement with Rate."
   },
   "effects/exciter": {
     "title": "Exciter",

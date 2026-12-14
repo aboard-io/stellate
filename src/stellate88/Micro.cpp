@@ -175,7 +175,7 @@ bool verify(Prog& p, int capacity) {
     p.cost = 0;
     auto fail = [&](const std::string& e) { p.error = e; return false; };
     if (p.version < 1 || p.version > VERSION) return fail("MICROCODE VERSION " + std::to_string(p.version) + " NOT KNOWN");
-    if (p.automation && p.automation != 16 && p.automation != 32) return fail("AUTOMATION NEEDS 16 OR 32 SAMPLES");
+    if (p.automation && p.automation != Prog::STEP && p.automation != 16 && p.automation != 32) return fail("AUTOMATION NEEDS STEP, 16 OR 32");
     if (p.code.size() > size_t(maxCodeOf(p.version))) return fail("TOO LONG");
     if (p.lines.size() > size_t(nlineOf(p.version))) return fail("TOO MANY LINES");
     double secs = 0;
@@ -309,7 +309,7 @@ bool verify(Prog& p, int capacity) {
     block += vc;
     p.vec = false;
     for (uint8_t n : lanes) p.vec = p.vec || n > 0;
-    if (p.automation) scalar *= CHUNK / p.automation;
+    if (p.automation > 0) scalar *= CHUNK / p.automation;
     p.cost = block + (scalar + SCALAR_PER_CYCLE - 1) / SCALAR_PER_CYCLE;
     if (p.cost > capacity) return fail("OVER BUDGET: " + std::to_string(p.cost) + " CYCLES");
     uint64_t h = 1469598103934665603ull;
@@ -334,7 +334,7 @@ Prog fromJson(const Json& j) {
     p.version = j["mc"].integer(VERSION);
     if (j.has("automation")) {
         const double step = j["automation"].num();
-        p.automation = step == 16 ? 16 : step == 32 ? 32 : -1;
+        p.automation = j["automation"].str("") == "step" ? Prog::STEP : step == 16 ? 16 : step == 32 ? 32 : -2;
     }
     p.name = j["name"].str("USER");
     if (p.name.size() > 24) p.name.resize(24);

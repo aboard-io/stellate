@@ -37,7 +37,7 @@
     bandState:['initial']
   };
   const bandOps=Object.keys(bandCalls);
-  const phaseCalls={syncPhase:['beats','freeHz'],phaseHz:['rateHz'],phaseStep:['turnsPerSample'],blockPhaseHz:['rateHz']};
+  const phaseCalls={syncPhase:['beats','freeHz'],phaseHz:['rateHz'],phaseFrom:['rateHz','initialTurns'],phaseStep:['turnsPerSample'],blockPhaseHz:['rateHz']};
   const signatures={glide:['target','amount'],fastSinTurns:['turns'],cubicSat:['signal'],...bandCalls,...phaseCalls,stepMask:['pattern','step'],noiseBlock:['seed'],noise:['seed'],noiseHz:['seed','rateHz'],lag:['signal','amount'],sampleHold:['signal','trigger'],roundAway:['signal'],softLimit:['signal'],
     beatCycle:['beats'],beatPhase:['beats'],songPhase:['beats'],blockPhase:['beats'],tickHz:['rate'],
     saturate:['signal'],prewarp:['cutoffHz'],scaled:['knob'],softClip:['gain','bias','rate'],waveFold:['gain','bias','rate'],
@@ -382,7 +382,8 @@
     /** @type {string[]} */ const knobs = []; /** @type {number[]} */ const defaults = [], knobLines = [];
     /** @type {[string, number][]} */ const lns = []; /** @type {[string, number][]} */ const states = [];
     /** @type {{name:string,line:number}|undefined} */ let ahead;
-    let about = '', started = false, automation = 0;
+    let about = '', started = false;
+    /** @type {number|'step'} */ let automation = 0;
     /** @type {{name:string,line:number}|undefined} */ let partials;
     /** @type {EffectFace} */
     const face = { title: '', meter: false, controls: [] };
@@ -401,9 +402,9 @@
       let m = /^about\s+"([^"]*)"$/i.exec(l.text.trim());
       if (m && !started) { about = m[1].toUpperCase().slice(0, 160); body.push(''); continue; }
       if (/^automation\b/i.test(t) && !/^automation\s*=/i.test(t)) {
-        const match=/^automation\s+(16|32)$/i.exec(t);
-        if (!match || started || automation) throw bad(l.line,'Use automation 16 or automation 32 once before the signal code.');
-        automation=Number(match[1]);
+        const match=/^automation\s+(16|32|step)$/i.exec(t);
+        if (!match || started || automation) throw bad(l.line,'Use automation 16, automation 32 or automation step once before the signal code.');
+        automation=match[1].toLowerCase()==='step'?'step':Number(match[1]);
         body.push(''); continue;
       }
       if (/^lookahead\b/i.test(t) && !/^lookahead\s*=/i.test(t)) {
@@ -542,7 +543,7 @@
    * @param {[string, number][]} states @param {any[]} prog @param {Record<string, any>} defs @param {(k: number) => number} lineOf @param {number} at
    * @param {{k:number,lo:number,hi:number,line:number}|undefined} look
    * @param {FaceControl[]} controls
-   * @param {number} automation
+   * @param {number|'step'} automation
    * @returns {{prog:MicroProg, sourceLines:number[], registers:{used:number,capacity:number}}}
    */
   function compile(name, about, knobs, defaults, lns, states, prog, defs, lineOf, at, look, controls, automation) {
@@ -869,11 +870,10 @@
             if (e.args.length !== 2) throw bad(line, usage);
             const ln = e.args[0].k === 'var' ? env.get(e.args[0].n) : null; if (!ln || ln.kind !== 'line') throw bad(line, usage+': A LINE OF THE EFFECT\'S');
             if (delays.has(ln.at)) throw bad(line,'Use a separate line for delaySamples.');
-            tapped.add(ln.at);
             if (e.f==='blockTap') {
               if (written.has(ln.at)) throw bad(line,'Read blockTap before writing its line.');
               blockRead=line;
-            } else sampleRead=line;
+            } else { sampleRead=line; tapped.add(ln.at); }
             if (blockRead && sampleRead) throw bad(line,'Use blockTap for every delay or keep every tap in the sample loop.');
             const delay = want(ex(e.args[1], env), e.f);
             const d = reg(e.f==='tap' ? mul(delay, { r: READS.sr, ch: true }) : delay), r = alloc();
@@ -1096,9 +1096,16 @@
               env.set(s.n,{kind:'let',v:{r:emit(false,'KLAST',alloc(),buf),ch:false}});
             } else if (list===prog && s.e.k==='call' && Object.hasOwn(phaseCalls,s.e.f)) {
               const {f,args}=s.e;
-              if (args.length!==1) throw bad(line,'Use '+f+(f==='phaseStep'?'(turnsPerSample).':'(rateHz).'));
+              if (f==='phaseFrom') {
+                if (args.length!==2) throw bad(line,'Use phaseFrom(rateHz, initialTurns).');
+              } else if (args.length!==1) throw bad(line,'Use '+f+(f==='phaseStep'?'(turnsPerSample).':'(rateHz).'));
               const rate=control(args[0],env), acc=bank(1,f);
-              const step=f==='phaseStep'?rate:mul(rate,{r:6,ch:true});
+              if (f==='phaseFrom') {
+                const start=control(args[1],env);
+                init[acc]=-1;
+                emit(true,'KIFNEG',acc,reg(sub(start,floor(start))).r);
+              }
+              const step=f==='phaseStep'?rate:f==='phaseFrom'?div(rate,{r:4,ch:true}):mul(rate,{r:6,ch:true});
               const inc=op2('KMAX',step,{c:0});
               if (f==='blockPhaseHz') {
                 emit(true,'KADD',acc,acc,reg(mul(inc,{c:MC.CHUNK})).r);
@@ -1617,12 +1624,15 @@ end`);
     r.knobs.forEach((k,i)=>out.push('let '+k+' = '+num(knobAt(i))));
     for (const [n, s] of r.lines) out.push('let ' + n + ' = {b: list(' + (Math.max(Math.floor(s * sr), MC.CHUNK) + 4) + ', 0), old: list('+MC.CHUNK+', 0), count: 0, w: 0, z: 0, sr: sr}');
     for (const [n, v] of r.states) out.push('let ' + n + ' = ' + num(v));
-    const phases=r.main.filter(s=>/^\s*let\s+\w+\s*=\s*(phaseStep|phaseHz|blockPhaseHz|syncPhase)\s*\(/.test(s)).length;
+    const phases=r.main.filter(s=>/^\s*let\s+\w+\s*=\s*(phaseStep|phaseHz|phaseFrom|blockPhaseHz|syncPhase)\s*\(/.test(s)).length;
     if (phases) out.push('let phases_ = list('+phases+', 0)',
       'def advance_(p, i, divisor, chunk, n, rate)',
       '  if n % chunk == 0', '    let step = max(0, rate / divisor)',
       '    if chunk == 1', '      step = min(step, 1)', '    end',
       '    let x = p[i] + step * chunk', '    p[i] = x - floor(x)', '  end', '  return p[i]', 'end');
+    if (phases) out.push('def phaseFrom_(p, i, n, sr, rate, start)',
+      '  if n == 0', '    p[i] = start - floor(start)', '  end',
+      '  return advance_(p, i, sr, 1, n, rate)', 'end');
     if (phases) out.push('def sync_(p, i, n, sr, bpm, pos, beats, hz)',
       '  let step = bpm * (1 / sr) * (1 / 15)', '  let length = 4 * max(beats, 0.0625)',
       '  let inc = step / length', '  if beats <= 0', '    inc = clamp(hz / sr, 0, 1)',
@@ -1705,6 +1715,7 @@ end`);
         }
         out.push('  '+call.replace(/^(\s*let\s+\w+\s*=\s*)(\w+)\s*\(/, (full,prefix,name)=>{
           if (name==='peakHold' || name==='follow') return prefix+name+'_(env_, '+(envelope++)+', sr, ';
+          if (name==='phaseFrom') return prefix+'phaseFrom_(phases_, '+(phaseIndex++)+', n_, sr, ';
           if (name==='syncPhase') return prefix+'sync_(phases_, '+(phaseIndex++)+', n_, sr, bpm, pos, ';
           if (Object.hasOwn(phaseCalls,name))
             return prefix+'advance_(phases_, '+(phaseIndex++)+', '+(name==='phaseStep'?1:sr)+', '+(name==='blockPhaseHz'?MC.CHUNK:1)+', n_, ';

@@ -163,7 +163,7 @@ module.exports = (H, assert) => {
       }
       assert.strictEqual(D.length, MC.NATIVES.length + OWN.length, 'every insert of the machine is there to open, and the factory\'s own after them: ' + D.length);
       assert.deepStrictEqual(D.slice(MC.NATIVES.length).map(m => m.name), OWN, 'the factory\'s own (49.4) last');
-      const PORTS = ['TRANCE GATE', 'CHOPPER', 'FILTER', 'DRIVE', 'CRUSHER', 'AUTOPAN', 'COMPRESSOR', 'NOISE GATE', 'WAH', 'TREMOLO', 'EXCITER', 'DE-ESSER', 'RING MOD', 'LO-FI', 'ECHO', 'PING-PONG', 'WIDER', 'DOUBLER', 'FLANGER', 'TRANSIENT', 'SPONSOR DUCK'].concat(OWN);
+      const PORTS = ['TRANCE GATE', 'CHOPPER', 'FILTER', 'DRIVE', 'CRUSHER', 'AUTOPAN', 'COMPRESSOR', 'NOISE GATE', 'WAH', 'TREMOLO', 'EXCITER', 'DE-ESSER', 'RING MOD', 'LO-FI', 'ECHO', 'PING-PONG', 'WIDER', 'DOUBLER', 'FLANGER', 'TRANSIENT', 'SPONSOR DUCK', 'ENSEMBLE'].concat(OWN);
       assert.deepStrictEqual(D.filter(m => m.ported).map(m => m.name).sort(), PORTS.slice().sort(), 'the ECHO and the simple inserts are ported to microcode, the others open as native blocks');
       assert.deepStrictEqual(A.designOpenOpts().map(o=>o.hint),D.map(m=>m.ported?'SPL':'NATIVE'));
       // (the screen's prices for the DSP-88's budget are the engine's: S88Micro.NATIVES is held to Model.cpp by s88micro)
@@ -183,7 +183,7 @@ module.exports = (H, assert) => {
         assert.strictEqual(p.name, m.name, m.name + ' opened as a design of its name');
         assert(!p.error && (p.code || []).length > 0, m.name + ' compiles: ' + (p.error || ''));
         if (m.ported) {
-          const src = MC.PORTED[m.name] || MC.OWN[m.name], own = MC.verify(src);
+          const src = (M.song.machine?.dsp==='C' && MC.REV_C[m.name]) || MC.PORTED[m.name] || MC.OWN[m.name], own = MC.verify(src);
           H.frames(2);
           assert(p.spl && A.designText(p).trimEnd()===src.spl && p.about===src.about && H.hit('dz.text') && H.hit('dz.apply'),
             m.name+' opens its editable SPL with its description and Apply');
@@ -1425,6 +1425,29 @@ module.exports = (H, assert) => {
       assert(d.wet[0].some((v,i)=>i>d.scopeSamples && v!==0));
       lints('Diffuser preview');
     } finally { Doc.load(original); Object.assign(U.spl,saved); Object.assign(U.design,design); H.frames(1); }
+  };
+  T['design: Ensemble opens the current DSP revision and preserves earlier copies'] = async () => {
+    const original=V.clone(M.song), saved={...U.design};
+    try {
+      await C.exec('song.init',{}, {confirmed:true}); H.page('design');
+      const value=A.DESIGN_MACHINE.findIndex(m=>m.name==='ENSEMBLE');
+      M.song.machine={dsp:'B'};
+      C.exec('design.tool',{value:2});
+      C.exec('design.open',{value});
+      const first=U.design.prog;
+      C.exec('machine.dsp',{});
+      C.exec('design.open',{value});
+      const second=U.design.prog;
+      assert.notStrictEqual(first,second);
+      C.exec('machine.dsp',{});
+      for (const [i,source] of [[first,window.S88Micro.PORTED.ENSEMBLE],[second,window.S88Micro.REV_C.ENSEMBLE]]) {
+        const p=M.song.micro[i];
+        assert.strictEqual(p.spl,source.spl);
+        assert.strictEqual(p.about,source.about);
+        assert.strictEqual(p.cost,source.cost);
+        assert.strictEqual(p.automation,'step');
+      }
+    } finally { Doc.load(original); Object.assign(U.design,saved); H.frames(1); }
   };
   T['design: Sponsor Duck previews the eighth bar without playing seven bars first'] = async () => {
     const original=V.clone(M.song), saved={...U.spl}, design={...U.design};

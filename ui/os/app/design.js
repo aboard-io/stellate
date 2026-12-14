@@ -191,19 +191,24 @@ A.designPatchIssue=(parsed,hints)=>{
 };
 // The generated SPL catalog fills these in @patch order after Design loads.
 const FACTORY = A.DESIGN_FACTORY = /** @type {S88AppApi['DESIGN_FACTORY']} */ ([]);
+/** @param {string} name */
+function insertProgram(name) {
+  const revision=M.song.machine?.dsp;
+  const variant=revision==='C' || revision===1 ? MC.REV_C?.[name] : undefined;
+  return variant || MC.PORTED?.[name];
+}
 // Factory effects open as editable SPL. Other inserts open as native
 // blocks wired to the insert's own control ranges and defaults.
 /** @type {{ name: string, about: string, ported: boolean }[]} */
 const MACHINE = MC.NATIVES.map(([name]) => {
-  const p=MC.PORTED?.[name];
-  return { name, ported: !!p, about: p?.about || 'NATIVE BLOCK' };
+  return { name, ported: !!MC.PORTED?.[name], get about() { return insertProgram(name)?.about || 'NATIVE BLOCK'; } };
 }).concat(Object.keys(MC.OWN || {}).map(name => ({ name, ported: true, about: MC.OWN[name].about || 'SPL' }))); // (49.4: the factory's own, after the machine's)
 A.DESIGN_MACHINE = MACHINE;
 /** @type {(i: number) => MicroProg} */
 const machineEntry = i => {
   const m = MACHINE[i];
   if (m.ported) { // Copy both source and microcode into the song.
-    const p = /** @type {MicroProg} */ (JSON.parse(JSON.stringify((MC.PORTED && MC.PORTED[m.name]) || MC.OWN[m.name])));
+    const p = /** @type {MicroProg} */ (JSON.parse(JSON.stringify(insertProgram(m.name) || MC.OWN[m.name])));
     return Object.assign(p, { tool: 'MUSIC EFFECT', about: m.about, cost: MC.verify(p).cost, ported: m.name });
   }
   const t = M.INSERT_TYPES.find(x => x.name === m.name) || { params: [] }, ps = /** @type {any[]} */ (t.params || []).slice(0, 4);

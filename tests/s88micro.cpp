@@ -571,8 +571,14 @@ int main() {
     // C++ moves a shelf, the MEGAPHONE's horn is a band-pass added where the C++ has a peaking EQ), at its defaults and elsewhere; the CHOPPER, whose slices are its own dice, by its level alone.
     {
         struct Set { float nat[4], knob[4]; double tol = 0; }; // (tol: the port's own unless said; under 0, its level alone)
-        struct Port { const char* file; const char* ins; double tol; std::vector<Set> sets; };
+        struct Port { const char* file; const char* ins; double tol; std::vector<Set> sets; int revision = DSP_REV_B; };
+        const std::vector<Set> ensemble = {
+            { { 30, 50, 80, 60 }, { 30, 50, 80, 60 } },
+            { { 0, 100, 0, 0 }, { 0, 100, 0, 0 } },
+            { { 100, 100, 100, 100 }, { 100, 100, 100, 100 } } };
         const std::vector<Port> ports = {
+            { "ensemble", "ENSEMBLE", 0.001, ensemble },
+            { "ensemble-c", "ENSEMBLE", 0.001, ensemble, DSP_REV_C },
             { "trance-gate", "TRANCE GATE", 0.01, { { { 0, 100, 20, 0 }, { 0, 100, 20, 0 } }, { { 1, 70, 50, 40 }, { 50, 70, 50, 40 } } } },
             { "drive", "DRIVE", 0.01, { { { 40, 60, 20, 60 }, { 40, 60, 20, 60 } }, { { 90, 30, 60, 80 }, { 90, 30, 60, 80 } } } },
             { "crusher", "CRUSHER", 0.01, { { { 50, 30, 20, 70 }, { 50, 30, 20, 70 } }, { { 80, 60, 50, 40 }, { 80, 60, 50, 40 } } } },
@@ -640,7 +646,10 @@ int main() {
                     m.run4(&inL[i0], &inR[i0], &bL[i0], &bR[i0], b, st.knob, bpm, double(i0) * inc16, inc16);
                     Clock c;
                     c.pos16 = double(i0) * inc16; c.inc16 = inc16; c.bpm = bpm; c.sr = SR; c.running = true;
-                    ref.process(sl, &aL[i0], &aR[i0], b, c, 0x5338u);
+                    FxCtx context;
+                    context.dspRev = pt.revision; context.pos16 = c.pos16; context.inc16 = inc16;
+                    context.bpm = bpm; context.running = true;
+                    ref.process(sl, &aL[i0], &aR[i0], b, c, 0x5338u, pt.revision == DSP_REV_C ? &context : nullptr);
                 }
                 double ea = 0, eb = 0, ed = 0;
                 bool finite = true;
@@ -741,7 +750,7 @@ int main() {
                   "changing one knob restores a reused coefficient before reading and overwriting it");
         }
         // The right channel carries a constant so the wet fade cancels.
-        for (int interval : { 0, 16, 32 }) {
+        for (int interval : { 0, 16, 32, mc::Prog::STEP }) {
             Song song;
             auto ramp = prog("[\"BK\",0,0],[\"BK\",1,1]");
             const auto original = ramp.hash;
@@ -761,7 +770,7 @@ int main() {
                 std::fill_n(l, n, 0.f); std::fill_n(r, n, 0.f);
                 ip.process(slot, l, r, n, Clock{}, 1);
                 for (int i = 0; i < n; ++i) {
-                    const int point = interval ? i / interval * interval + 1 : std::min(n, (i / 64 + 1) * 64);
+                    const int point = interval == mc::Prog::STEP ? n : interval ? i / interval * interval + 1 : std::min(n, (i / 64 + 1) * 64);
                     ok = ok && r[i] > 0 && std::fabs(l[i] / r[i] - float(point) / float(n)) < 1e-6f;
                 }
                 slot.p[0] = 0;

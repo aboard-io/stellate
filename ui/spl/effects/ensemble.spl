@@ -1,0 +1,55 @@
+# @title Ensemble B
+# @insert ENSEMBLE
+# @icon fx:ENSEMBLE
+# @about Start with Width at zero. Raise Width on headphones, then slow the movement with Rate.
+effect ENSEMBLE
+  about "Three copies drift at different speeds. The middle copy stays in place as the others move apart."
+  knob RATE = 30
+  knob DEPTH = 50
+  knob WIDTH = 80
+  knob TONE = 60
+  faceplate "Ensemble B"
+  automation step
+  meter level
+  signal buzz
+  scope stereo
+  control RATE "Rate" linear 0.2 5.2 "Hz" "Set the speed of the slowest sweep."
+  control DEPTH "Depth" linear 0 100 "%" "Widen the pitch movement of each copy."
+  control WIDTH "Width" linear 0 100 "%" "Spread the copies across the stereo field."
+  control TONE "Tone" linear 2000 18000 "Hz" "Soften the high frequencies after the delay."
+  line shortL = 0.02
+  line shortR = 0.02
+  line longL = 0.03
+  line longR = 0.03
+
+  # Start the three oscillators 300 ms apart. Later rate changes
+  # change the speed without moving the starting points.
+  let rate = 0.2 + float32(RATE * 5)
+  let first = phaseFrom(rate, 0)
+  let second = phaseFrom(rate + 0.13, (rate + 0.13) * 0.3)
+  let third = phaseFrom(rate + 0.26, (rate + 0.26) * 0.6)
+  let span = 0.001 + DEPTH * 0.006
+  let d1 = (0.010 + sinTurns(first) * span) * sr - 1
+  let d2 = (0.015 + sinTurns(second) * span) * sr - 1
+  let d3 = (0.020 + sinTurns(third) * span) * sr - 1
+
+  # Read the far tap before the middle tap records the input.
+  let cL = blockTap(longL, d3)
+  let cR = blockTap(longR, d3)
+  let bL = delaySamples(longL, left, d2)
+  let bR = delaySamples(longR, right, d2)
+  let aL = delaySamples(shortL, left, d1)
+  let aR = delaySamples(shortR, right, d1)
+
+  # Fold the opposite channel into each outer copy as it pans.
+  let cross = sinTurns(WIDTH * 0.25)
+  let keep = cosTurns(WIDTH * 0.25)
+  let cutoff = float32(2000 + float32(TONE * 16000))
+  # Only the fixed paths can share a filter when Width moves.
+  let fixedL = lowpass(aL + bL, cutoff, 0.75)
+  let fixedR = lowpass(bR + cR, cutoff, 0.75)
+  let panL = lowpass(aR, cutoff, 0.75)
+  let panR = lowpass(cL, cutoff, 0.75)
+  left = (fixedL + panL * cross + panR * keep) * 0.45
+  right = (fixedR + panL * keep + panR * cross) * 0.45
+end

@@ -336,7 +336,7 @@ end`);
       return channel.every((v,i)=>v===Math.fround(expected[i]) && v===Math.fround(wasm[k][i]));
     }),name+' preserves the old state through both outputs and across the chunk boundary');
   }
-  for (const f of ['lowpass', 'folder', 'echo', 'tremolo', 'string', 'smoother', 'line-enhancer', 'plucked-string', 'diffuser', 'stiff-string', 'look-comp', 'fuzz-2x', 'folder-2x', 'zdf-filter', 'zdf-ladder', 'ota-filter', 'diode-wdf', 'drive', 'exciter', 'compressor', 'noise-gate', 'de-esser', 'autopan', 'filter', 'wah', 'crusher', 'ring-mod', 'lo-fi', 'trance-gate', 'chopper', 'amp-tremolo', 'machine-echo', 'wider', 'ping-pong', 'flanger', 'doubler', 'transient', 'sponsor-duck']) {
+  for (const f of ['lowpass', 'folder', 'echo', 'tremolo', 'string', 'smoother', 'line-enhancer', 'plucked-string', 'diffuser', 'stiff-string', 'look-comp', 'fuzz-2x', 'folder-2x', 'zdf-filter', 'zdf-ladder', 'ota-filter', 'diode-wdf', 'drive', 'exciter', 'compressor', 'noise-gate', 'de-esser', 'autopan', 'filter', 'wah', 'crusher', 'ring-mod', 'lo-fi', 'trance-gate', 'chopper', 'amp-tremolo', 'machine-echo', 'wider', 'ping-pong', 'flanger', 'doubler', 'transient', 'sponsor-duck', 'ensemble', 'ensemble-c']) {
     const src = readFileSync(join(root, 'ui/spl/effects', f + '.spl'), 'utf8'), r = E.from(src), p = r.prog, v = MC.verify(p);
     let worst = 0, refOk = true, eng1 = true;
     for (const knobs of [p.defaults, p.defaults.map((_, i) => (i * 37 + 13) % 101), p.defaults.map(() => 0), p.defaults.map(() => 100)]) {
@@ -347,7 +347,7 @@ end`);
       const e = call('microRun', p, inL, inR, knobs, sr, null,null,null,null,null,null,null,null,[120,0,8/sr]);
       if (!(e && o.L.every((x, i) => x === Math.fround(e[0][i])) && o.R.every((x, i) => x === Math.fround(e[1][i])))) eng1 = false;
     }
-    check(v.ok && p.mc === 4 && p.code.some(c => c[0] === 'SAMPLE')===(!['tremolo','look-comp','fuzz-2x','folder-2x','drive','exciter','compressor','noise-gate','de-esser','autopan','filter','wah','crusher','ring-mod','lo-fi','trance-gate','chopper','amp-tremolo','machine-echo','wider','ping-pong','flanger','doubler','transient','sponsor-duck'].includes(f)) && refOk && worst < 1e-6 && eng1 && /^effect/m.test(p.spl) && p.spl.includes('#'),
+    check(v.ok && p.mc === 4 && p.code.some(c => c[0] === 'SAMPLE')===(!['tremolo','look-comp','fuzz-2x','folder-2x','drive','exciter','compressor','noise-gate','de-esser','autopan','filter','wah','crusher','ring-mod','lo-fi','trance-gate','chopper','amp-tremolo','machine-echo','wider','ping-pong','flanger','doubler','transient','sponsor-duck','ensemble','ensemble-c'].includes(f)) && refOk && worst < 1e-6 && eng1 && /^effect/m.test(p.spl) && p.spl.includes('#'),
       f.toUpperCase() + ': compiles (' + p.code.length + ' steps, ' + v.cost + ' cycles), the program matches the block run as SPL at four settings (worst ' + worst.toExponential(1) + '), the engine plays it to the bit, the block kept with its comments');
   }
   // More temporary results than physical registers. The coefficient must
@@ -615,12 +615,12 @@ end`);
   {
     const src=readFileSync(join(root,'ui/spl/effects/transient.spl'),'utf8');
     const make=header=>E.from(src.replace('automation 16',header)).prog;
-    const normal=make(''), fine=make('automation 16'), medium=make('automation 32');
+    const normal=make(''), fine=make('automation 16'), medium=make('automation 32'), stepped=make('automation step');
     check(!normal.automation && fine.automation===16 && medium.automation===32 &&
       fine.cost>=medium.cost && medium.cost>=normal.cost && fine.cost>normal.cost &&
-      [fine,medium,normal].every(p=>call('microVerify',p).cost===p.cost),
+      stepped.automation==='step' && stepped.cost===normal.cost && [fine,medium,normal,stepped].every(p=>call('microVerify',p).cost===p.cost),
       'the compiler and engine budget finer control intervals at the same price');
-    for (const automation of [0,1,16.5,64,'16',null]) {
+    for (const automation of [-1,0,1,16.5,64,'16','snap',null]) {
       const p={...fine,automation};
       check(!MC.verify(p).ok && !call('microVerify',p).ok,'invalid automation interval '+JSON.stringify(automation));
     }
@@ -630,7 +630,7 @@ end`);
       check(/automation 16/.test(failure?.message),'automation diagnostic for '+header);
     }
   }
-  for (const body of ['let x = phaseHz(left)','let x = phaseStep()', 'let x = glide(1, 0)', 'let x = glide(left, 0.1)', 'let x = glide(1, 1.1)', 'let x = syncPhase(0.01, 1)', 'let x = syncPhase(1)',
+  for (const body of ['let x = phaseHz(left)','let x = phaseStep()', 'let x = phaseFrom(2)', 'let x = phaseFrom(2, left)', 'let x = glide(1, 0)', 'let x = glide(left, 0.1)', 'let x = glide(1, 1.1)', 'let x = syncPhase(0.01, 1)', 'let x = syncPhase(1)',
       'left = stepMask("", left)', 'left = stepMask("x-x", left)', 'left = stepMask("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", left)','let x = noise(-1)','let x = noise(4294967296)',
       'let x = noise(1.5)','let x = noiseHz(0, 0)','let x = noiseHz(0, left)','let x = lag(left, 2)','let x = sampleHold(left)','left = sampleHold(left, right)']) {
     let failure;
@@ -877,6 +877,12 @@ end`);
     let failure;
     try { E.from('effect BAD\n'+body+'\nend'); } catch(e) { failure=e; }
     check(failure?.line===line && /resonance/.test(failure.message),'sweep diagnostic on line '+line);
+  }
+  {
+    const r=E.from('effect START\nknob OFFSET = 0\nlet p = phaseFrom(0, OFFSET - 0.5)\nleft = p\nright = p\nend');
+    const machine=MC.machine(r.prog,sr), input=Array(91).fill(0);
+    check([25,100,0].every(n=>machine.run(input,input,[n]).L.every(x=>x===0.75)),
+      'phaseFrom wraps a negative initial phase and keeps it when the control moves');
   }
   {
     const r=E.from('effect CLOCKS\nleft = songPhase(1)\nright = beatPhase(1)\nend');
