@@ -170,7 +170,7 @@ function testSignal(hit, length=testRate*(hit?2.5:1.5), offset=0) {
 /** @param {EffectDraft} d */
 function renderEffect(d) {
   if (A.effectDraft()!==d) return;
-  const dsp=window.S88Micro.machine(d.read.prog,testRate);
+  const dsp=window.S88Micro.machine(d.read.prog,testRate,{note:d.note});
   if (!dsp.ok) { d.error='The DSP could not load this program.'; return; }
   const bpm=d.bpm, inc=bpm/(15*testRate);
   const left=new Float32Array(d.dry.length), right=new Float32Array(left.length);
@@ -206,7 +206,10 @@ function previewEffect(a) {
   }
   const dual=window.S88Micro.readsSide(read.prog);
   if (a.side!=null && !dual) return;
-  const edit=a.k!=null || a.hit!=null || a.side!=null;
+  const follows=read.prog.code?.some(c=>c[0]==='KNOTE' && c[4]===2);
+  if (a.note!=null && (!follows || !Number.isInteger(a.note) || a.note< -1 || a.note>127)) return;
+  const edit=a.k!=null || a.hit!=null || a.side!=null || a.note!=null;
+  const note=follows ? a.note ?? (edit ? prior?.note : -1) : undefined;
   if (edit && !prior) return;
   const values=(edit && prior ? prior.values : read.prog.defaults || []).slice();
   if (a.k!=null) {
@@ -222,7 +225,7 @@ function previewEffect(a) {
   const side=!dual ? undefined : !connected ? null : prior?.side?.length===dry.length ?
     prior.side : testSignal(true,dry.length,testRate/2);
   const d=effect={bpm,samplesPerBeat:60*testRate/bpm,src:U.spl.src,base:M.song,read,values,source:prior?.source||false,scroll:prior?.scroll||0,
-    hit,dry,side};
+    hit,dry,side,note};
   setTimeout(()=>renderEffect(d),a.k==null?0:60);
 }
 // Only the compiler's knob declaration lines may change. Keep comments,
@@ -1594,7 +1597,7 @@ async function runPicture(/** @type {string} */ src) {
   return r;
 }
 C.defs('global', [
-  { id:'spl.effect',args:{k:'int?',value:'int?',source:'bool?',hit:'bool?',side:'bool?',dry:'bool?'},label:'PREVIEW',icon:'pMix',
+  { id:'spl.effect',args:{k:'int?',value:'int?',source:'bool?',hit:'bool?',side:'bool?',note:'int?',dry:'bool?'},label:'PREVIEW',icon:'pMix',
     tip:'Compare a test sound before and after this effect.',when:()=>!!A.effectPlan(U.spl.src),
     whyNot:'Open a single effect block',gen:()=>({}),run:(c,a)=>previewEffect(a) },
   { id:'spl.applyEffect',args:{},label:'ADD EFFECT',icon:'link',

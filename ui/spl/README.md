@@ -156,6 +156,21 @@ the knob declarations and saves the program in Design. Choose **Use** to
 insert it separately. This two-step route also works on the small display.
 Each step has its own Undo.
 
+## Let the track tune an effect
+
+Open [Second string](effects/string.spl) in Script. On the small display, tap **Preview**. Leave **Test note** at **None** and listen to **Effect**. The string starts at 220 Hz. Move **Test note** to A4 and listen again. The ringing moves up an octave. Switch **Follow** off to compare with the fixed pitch.
+
+`trackNote` is the latest MIDI note number on the track. It starts at −1 and can keep its value after a key is released. Use it for pitch. Key releases need a separate signal. A send has no track note. The test setting stays in the preview. When you apply the effect, the track supplies the note.
+
+```spl
+let pitch = 220
+if trackNote >= 0
+  pitch = 440 * pow(2, (trackNote - 69) / 12)
+end
+```
+
+Select the `if` line in the effect listing to find `KNOTE`. DSP-88 reads the note once for both channels. The formula uses equal temperament with A4 at 440 Hz.
+
 ## Follow an effect into the DSP
 
 Run [Echo](effects/echo.spl) and open its SPL in **Design → Music Effect** on the large display. Put the cursor on the line beginning with `let secs`. The amber numbers in the **SPL** column show where the chip calculates the delay. Click a numbered step to return to its formula. Blank cells mark work the chip does automatically.

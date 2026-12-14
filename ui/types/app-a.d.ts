@@ -153,7 +153,7 @@ type PixelPlan = {title?:string;ch:number;knobs:Record<number,number>} & (
 interface EffectDraft {
   bpm:number; samplesPerBeat:number;
   src:string; base:Song; read:S88EffectRead; values:number[]; source:boolean; scroll:number;
-  dry:Float32Array; side?:Float32Array|null; wet?:Float32Array[]; error?:string; hit:boolean; peak?:number;
+  dry:Float32Array; note?:number; side?:Float32Array|null; wet?:Float32Array[]; error?:string; hit:boolean; peak?:number;
 }
 interface VoiceDraft {
   scroll?:number;

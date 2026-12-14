@@ -91,6 +91,7 @@ interface S88ScreenApi {
   effectScope(d:EffectDraft,x:number,y:number,w:number,h:number):void;
   effectSettings(d:EffectDraft):{k:number;heading:string;control:FaceControl;value:number;def:number}[];
   effectButton(d:EffectDraft,dry:boolean):ButtonOpts;
+  testNote(d:EffectDraft):Bound<SliderOpts,'get'|'set'>;
   sideButton(d:EffectDraft):ButtonOpts;
   signalButton(d:EffectDraft):ButtonOpts;
   voiceScope(d:VoiceDraft,x:number,y:number,w:number,h:number):void;

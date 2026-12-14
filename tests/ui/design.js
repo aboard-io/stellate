@@ -1285,6 +1285,32 @@ module.exports = (H, assert) => {
       Doc.undo(); Doc.undo(); assert.strictEqual(json(M.song),before);
     } finally { L.playBuffer=play; Doc.load(original); Object.assign(U.design,design); Object.assign(U.spl,saved); H.frames(1); }
   };
+  T['design: Second string previews a track note without changing the insert or song'] = async () => {
+    const original=V.clone(M.song), saved={...U.spl}, design={...U.design}, mix={...U.mix};
+    try {
+      await C.exec('song.init',{}, {confirmed:true}); H.page('design'); V.selectTrack(1);
+      const before=json(M.song), history=Doc.history.length, draft=()=>A.effectDraft();
+      await C.exec('spl.open',{name:'effects/string'}); H.wait(200); H.frames(2);
+      lints('Second string preview');
+      const first=draft();
+      assert(first?.wet && first.note===-1 && first.values[3]===100);
+      H.hit('sp.effect.note').set(69); H.wait(200); H.frames(2);
+      assert.strictEqual(draft().note,69);
+      assert.notDeepStrictEqual(draft().wet,first.wet);
+      H.clickId('sp.effect.3'); H.wait(200); H.frames(2);
+      assert.strictEqual(draft().note,69);
+      assert.deepStrictEqual(draft().wet,first.wet);
+      H.clickId('sp.effect'); H.wait(200); H.frames(2);
+      assert.strictEqual(draft().note,-1);
+      assert.strictEqual(json(M.song),before); assert.strictEqual(Doc.history.length,history);
+      C.exec('spl.effect',{note:81}); H.wait(200); H.frames(2);
+      H.clickId('sp.effect.apply'); H.frames(2);
+      assert.strictEqual(U.page,'mix');
+      assert.strictEqual(M.song.micro[0].spl,first.read.prog.spl);
+      assert.strictEqual(M.song.micro[0].defaults[3],100);
+      Doc.undo(); assert.strictEqual(json(M.song),before);
+    } finally { Doc.load(original); Object.assign(U.spl,saved); Object.assign(U.design,design); Object.assign(U.mix,mix); H.frames(1); }
+  };
   T['design: Duck previews a separate hit across render blocks and installs without the test signal'] = async () => {
     const original=V.clone(M.song), saved={...U.spl}, design={...U.design}, mix={...U.mix};
     try {

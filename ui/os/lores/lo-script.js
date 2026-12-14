@@ -98,6 +98,8 @@ LO.add({ key: 'script', name: 'SCRIPT', icon: 'studyCode', tab: 'more', hi: null
       const d=field.current ? A.effectDraft() : null, width=132, left=right-width, by=r.y+r.h-27;
       if (d && !d.source) {
         const rows=audioRows('spl.effect',V.effectSettings(d));
+        if (d.note!=null) rows.unshift({draw:(xx,yy,ww,hh)=>
+          LO.bar('lo.sp.effect.note',xx,yy,ww,hh,V.testNote(d),'Test note','select')});
         if (d.side!==undefined || !rows.length)
           rows.push({text:window.S88Spl.metadata(d.src).about || d.read.about || d.read.name});
         LO.form('lo.sp.effects',{x,y:y+28,w:left-x-3,h:by-y-30},rows,{pair:false});

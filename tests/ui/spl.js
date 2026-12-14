@@ -147,6 +147,7 @@ module.exports = (H, assert) => {
       assert.strictEqual(tab('mangle TEST\n  vel = velo'), 'city ');
       assert.strictEqual(tab('mangle TEST makes\n  vel = velo'), '');
       assert.strictEqual(tab('effect TEST\n  song.bp'), '');
+      assert.strictEqual(tab('effect TEST\n  let pitch = trackN'), 'ote ');
       assert.strictEqual(tab('effect TEST\n  knob POWER = 50\n  control POW'), 'ER ');
       const src = fs.readFileSync(path.join(root, 'spl/effects/tremolo.spl'), 'utf8');
       const draft = src.replace('phase + speed', 'phase + spe');

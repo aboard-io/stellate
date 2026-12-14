@@ -275,6 +275,24 @@ end`);
     dual.sourceLines[dual.prog.code.findIndex(c=>c[0]==='BSIDE' && !c[4])]===3,
     'input B compiles one read per signal with its original line');
   const l=inL.slice(0,137), rr=inR.slice(0,137);
+  const probe=E.from('effect PROBE\nleft = trackNote\nright = trackNote + 1\nend');
+  const ops=probe.prog.code, noteOp=ops.findIndex(c=>c[0]==='KNOTE');
+  check(ops.filter(c=>c[0]==='KNOTE').length===1 && noteOp<ops.findIndex(c=>c[0]==='SAMPLE') &&
+    ops[noteOp][4]===2 && probe.sourceLines[noteOp]===2 && !dual.prog.code.some(c=>c[0]==='KNOTE'),
+    'trackNote reads the newest track note once per chunk on its first SPL line');
+  const machine=MC.machine(probe.prog,sr);
+  for (const note of [-1,0,69,127,-1]) {
+    machine.setTrack(note,true);
+    const js=machine.run(l,rr,[]), wasm=call('microRun',probe.prog,l,rr,[],sr,null,null,null,null,null,null,note);
+    const ref=await S.run(E.reference(probe,l,rr,{sr,note}),quiet);
+    check(ref.ok && [js.L,js.R].every((ch,k)=>{
+      const values=JSON.parse(ref.out[k]);
+      return ch.every((v,i)=>v===note+k && v===values[i] && v===wasm[k][i]);
+    }),'trackNote '+note+' agrees in SPL, the preview chip and the engine');
+  }
+  let readOnly;
+  try { E.from('effect BAD\ntrackNote = 1\nend'); } catch(e) { readOnly=e; }
+  check(readOnly?.line===2 && /READ ONLY/.test(readOnly.message),'trackNote cannot overwrite the song');
   for (const side of [null, l.map(()=>0), rr.slice().reverse()]) {
     const ref=await S.run(E.reference(dual,l,rr,{side}),quiet);
     const js=MC.machine(dual.prog,sr,{side}).run(l,rr,[],120);
@@ -424,13 +442,17 @@ end`);
     pulse.L.every((x,i) => x === pulse.R[i]) && dry.L.every(x => x === 1),
     'TREMOLO: one cycle per beat, stereo linked, zero depth leaves the signal alone');
   const string = prog('string');
-  const resonance = (hz, tune) => {
+  const resonance = (hz, tune, note=-1, follow=0) => {
     const signal = sine(hz);
-    const out = MC.machine(string, SR).run(signal, new Float32Array(signal.length), [tune, 85, 100]);
+    const out = MC.machine(string, SR, {note}).run(signal, new Float32Array(signal.length), [tune, 85, 100, follow]);
     return out.R.every(x => x === 0) ? rms(out.L) : NaN;
   };
   check(resonance(220, 50) > 8 * resonance(330, 50) && resonance(440, 100) > 8 * resonance(220, 100),
     'SECOND STRING: follows the selected fundamental and keeps the opposite channel silent');
+  check(resonance(440,50,69,100)===resonance(440,100) &&
+    resonance(220,50,69,0)===resonance(220,50,-1,100) &&
+    resonance(440,50,69,100)>8*resonance(220,50,69,100),
+    'Second String follows A4 at 440 Hz and returns to 220 Hz with Follow off or no note');
   const lp = prog('lowpass'), at = (hz, k) => rms(MC.machine(lp, SR).run(sine(hz), sine(hz), k).L) / rms(sine(hz));
   check(at(100, [40, 0]) > 0.9 && at(5000, [40, 0]) < 0.1 && at(317, [40, 100]) > at(317, [40, 0]) * 3, 'LOWPASS: 100 Hz through, 5 kHz stopped (at ' + at(5000, [40, 0]).toFixed(3) + '), RES rings at its corner');
   const fo = MC.machine(prog('folder'), SR).run(sine(220).map(x => 2 * x), sine(220), [100, 50, 100]);

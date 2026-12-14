@@ -9964,7 +9964,9 @@ language (53.1's `numeric`) is the audio back end's. `ui/os/core/spl-effect.js` 
     end
 
 - **The body** runs once a sample. `left` and `right` are the sample in and what goes out; `sr`, `bpm` and `pos` (the
-  song's sixteenths, at the chunk) are read. LET makes this sample's values, `=` sets a state for the next sample (or a
+  song's sixteenths, at the chunk) are read. `trackNote` reads the newest MIDI note on the insert's track
+  with KNOTE 2. It returns −1 before a note arrives or on a send. The compiler shares one read across
+  both channels. Script supplies a temporary Test note only when the program reads it. LET makes this sample's values, `=` sets a state for the next sample (or a
   value again), IF works out both sides and chooses each name either sets between them exactly (c a + (1 - c) b),
   REPEAT by a number (0 to 64) is written out, a DEF of numbers is written in where it is called (its inputs its only
   names, its last line RETURN). Numbers, `+ - * / %` (`%` floored), the comparisons, AND OR NOT, and SPL's functions of

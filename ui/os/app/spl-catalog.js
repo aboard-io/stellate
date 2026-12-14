@@ -961,7 +961,7 @@ window.S88App.splMetadata = {
   "effects/string": {
     "title": "Second string",
     "icon": "oPLUCK",
-    "about": "Turn up Ring. How long can you hear the string after the hit has faded?"
+    "about": "Move Test note to hear the string retune. Turn Follow off to use the fixed pitch."
   },
   "effects/tremolo": {
     "title": "Tremolo",

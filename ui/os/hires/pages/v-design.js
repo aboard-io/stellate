@@ -578,6 +578,9 @@ V.effectSettings=d=>{
 };
 V.effectButton=(d,dry)=>({cmd:'spl.effect',args:{dry},label:dry?'DRY':'EFFECT',icon:'speaker',
   disabled:!dry && !d.wet,tip:dry?'Hear the test sound alone':'Hear the same sound through this effect'});
+V.testNote=d=>({cmd:'spl.effect',label:'Test note',min:-1,max:127,step:1,def:-1,
+  get:()=>d.note??-1,set:note=>C.exec('spl.effect',{note}),
+  fmt:n=>n<0?'None':M.noteName(n),tip:'Simulate the latest track note for this preview. Slide fully left for no note.'});
 V.sideButton=d=>({cmd:'spl.effect',args:{side:!d.side},label:d.side?'B HIT':'B OFF',on:!!d.side,icon:null,
   tip:d.side?'Disconnect the test hit from Input B':'Send one hit to Input B half a second into the preview'});
 V.signalButton=d=>({cmd:'spl.effect',args:{hit:!d.hit},label:d.hit?'HIT':'BUZZ',icon:'right',
@@ -621,6 +624,10 @@ function effectPanel(r,d) {
   if (dual) K.button('sp.effect.side',x+74,y,w-104,22,V.sideButton(d));
   else K.label('sp.effect.bpm',x+88,y+11,w-118,d.bpm+' BPM','ink','small');
   y+=28;
+  if (d.note!=null) {
+    K.slider('sp.effect.note',x,y,w,20,{...V.testNote(d),lw:68,vw:40});
+    y+=22;
+  }
   V.effectScope(d,x,y,w,92); y+=97;
   const half=Math.floor((w-4)/2);
   K.button('sp.effect.dry',x,y,half,22,V.effectButton(d,true));
@@ -1417,6 +1424,7 @@ function explainStep(op, args, p) {
     case 'KSUB': case 'BSUB': return out + ' = ' + a + ' - ' + b;
     case 'KMUL': case 'KMULI': case 'BMUL': case 'BMULK': case 'BMULI': return out + ' = ' + a + ' × ' + b;
     case 'KDIV': return out + ' = ' + a + ' / ' + b + ' (zero if the divisor is zero)';
+    case 'KNOTE': return out + ' = ' + (a==='2'?'latest track note (−1 before the first note)':a==='1'?'key velocity':'key gate');
     case 'KPOW': return out + ' = ' + a + ' raised to the power ' + b;
     case 'KFLOOR': return 'Round ' + a + ' down into ' + out;
     case 'KFN': {
