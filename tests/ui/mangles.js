@@ -91,9 +91,11 @@ module.exports = (H, assert) => {
     const start = V.clone(M.song), edir = path.join(__dirname, '..', '..', 'ui', 'spl', 'effects');
     try {
       const all = filed(edir); assert(all.length >= 60, 'the effects, in their folders');
-      for (const f of all) {
+      // (a @patch file is a DESIGN graph, the factory list's, not an effect block)
+      for (const f of all.filter(f => !/^# @patch /m.test(fs.readFileSync(path.join(edir, f + '.spl'), 'utf8')))) {
         const p = await made(path.join(edir, f + '.spl')), r = window.S88Micro.verify(p);
-        assert(p.tool === 'MUSIC EFFECT' && r.ok && p.cost === r.cost && p.code.some(c => c[0] === 'SAMPLE') && /^effect /m.test(p.spl || '') && !p.graph, f + ': a program, checked, the block kept: ' + JSON.stringify([p.tool, r, (p.spl || '').slice(0, 40)]));
+        // a sample loop, or, for an effect that only feeds forward, block steps with none
+        assert(p.tool === 'MUSIC EFFECT' && r.ok && p.cost === r.cost && p.code.some(c => c[0] === 'SAMPLE' || /^B[A-Z]/.test(c[0])) && /^effect /m.test(p.spl || '') && !p.graph, f + ': a program, checked, the block kept: ' + JSON.stringify([p.tool, r, (p.spl || '').slice(0, 40)]));
         H.page('design'); C.exec('design.tool', { value: 2 }); U.design.prog = 0; H.frames(2); lints(f + ' open on DESIGN');
         assert(H.hit('dz.text') && H.hit('dz.apply'), f + ': shown as its SPL, to edit');
         const src = A.designText(M.song.micro[0]); assert(src.startsWith('# ') && src.includes('end'), f + ': its text the block with its comments');

@@ -265,6 +265,7 @@ function effectEntry(q, cost) {
   const e = { mc: q.mc, name: String(q.name || 'EFFECT').toUpperCase().slice(0, 24), knobs: (q.knobs || []).slice(0, MC.NKNOB).map(k => String(k).toUpperCase().slice(0, 10)), defaults: (q.defaults || []).slice(0, MC.NKNOB).map(x => clamp(Math.round(+x || 0), 0, 100)),
     lines: (q.lines || []).slice(), init: (q.init || []).slice(), code: JSON.parse(JSON.stringify(q.code || [])), tool: 'MUSIC EFFECT', cost };
   if (q.late!=null) e.late=typeof q.late==='object'?{...q.late}:q.late;
+  if (q.automation!=null) e.automation=q.automation;
   if (q.about) e.about = String(q.about).toUpperCase().slice(0, 160);
   if (q.spl) e.spl = String(q.spl).slice(0, 20000);
   return e;

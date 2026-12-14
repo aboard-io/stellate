@@ -823,7 +823,7 @@ module.exports = (H, assert) => {
       const before = Doc.history.length;
       await run('open chip');
       assert(said().some(s => /TREMOLO on DSP-88/.test(s)) && said().some(s => /RATE.*DEPTH/.test(s)) &&
-        said().some(s => /phase/.test(s)) && Doc.history.length === before, 'inspect without changing the song: ' + said().join('|'));
+        said().some(s => /^Instructions .*BCLOCK x1/.test(s)) && Doc.history.length === before, 'inspect without changing the song: ' + said().join('|'));
       await run('open nosuch'); assert(errs().some(s => /NO SCRIPT CALLED NOSUCH/.test(s)), 'a script there is not');
       await C.exec('spl.open', { name: 'east' }); assert(U.spl.name === 'racks/east' && /^# EAST/.test(U.spl.src), 'spl.open, by a rack\'s name');
       assert(!C.when('spl.open', { name: '../x' }), 'a name, not a path');

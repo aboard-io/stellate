@@ -3081,15 +3081,17 @@ module.exports = (H, assert) => {
   T['lo-res: SOUND VOICE: the DAC (the song\'s, and the track\'s own: 8-BIT) chosen by a finger, one undo'] = async () => {
     await lores(async () => {
       V.selectTrack(trackOfMode(0)); tapId('lo.tab.more'); tapId('lo.more.sound'); view('sound', 'voice');
+      // (short drags: a long one flings the short list past the row between looks)
       const find = () => K.hits.find(h => h.cmd === 'machine.dac' && h.h >= 20 && h.y >= 20 && h.y + h.h <= 190);
-      for (let k = 0; k < 20 && !find(); ++k) { H.drag(160, 160, 160, 60, 6, touch); H.wait(400); H.frames(2); }
+      for (let k = 0; k < 40 && !find(); ++k) { H.drag(160, 150, 160, 110, 6, touch); H.wait(400); H.frames(2); }
       const h = find(); assert(h, 'the DAC row');
       tap(...H.center(h)); row('CLEAN');
       assert.strictEqual((M.song.machine || {}).dac, 'CLEAN', 'CLEAN chosen');
       V.undo(); assert.notStrictEqual((M.song.machine || {}).dac, 'CLEAN', 'one undo');
       // the track's own converter, beside it: 8-BIT on this track only, SONG for the others
       const t = U.track, findT = () => K.hits.find(h => h.cmd === 'track.dac' && h.h >= 20 && h.y >= 20 && h.y + h.h <= 190);
-      for (let k = 0; k < 20 && !findT(); ++k) { H.drag(160, 160, 160, 60, 6, touch); H.wait(400); H.frames(2); }
+      // (the track's DAC is the row above the song's: back up the list)
+      for (let k = 0; k < 40 && !findT(); ++k) { H.drag(160, 110, 160, 150, 6, touch); H.wait(400); H.frames(2); }
       const ht = findT(); assert(ht, 'the track DAC row');
       tap(...H.center(ht)); row('8-BIT');
       assert.strictEqual(M.song.tracks[t].dac, '8-BIT', '8-BIT on the track');
