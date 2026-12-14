@@ -10,5 +10,6 @@ body.studio{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe
 .loop-studio section canvas{position:sticky;top:0;pointer-events:none}
 .loop-studio :is(button,[role=slider]){position:absolute;background:transparent;color:transparent;user-select:none;-webkit-user-select:none;border:0;padding:0;touch-action:pan-y;cursor:pointer;scroll-margin-top:var(--head)}
 .loop-studio [role=slider]{overflow:clip}
-.loop-studio [role=slider]>span{position:absolute;touch-action:none;cursor:grab}
+.loop-studio [data-drag],.loop-studio [role=slider]>span{touch-action:none;-webkit-touch-callout:none}
+.loop-studio [role=slider]>span{position:absolute;cursor:grab}
 .loop-studio :focus-visible{outline:2px solid white;outline-offset:-3px}

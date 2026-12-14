@@ -67,10 +67,14 @@ try {
   await p.locator('#set-speed').press('ArrowLeft');
   await wait(()=>S88.song.loss[0].speed===375);
   const speed=await p.locator('#set-speed').boundingBox();
-  await p.mouse.move(speed.x+speed.width*.25,speed.y+16);
-  await p.mouse.down();
-  await p.mouse.move(speed.x+speed.width*.76,speed.y+16,{steps:5});
-  await p.mouse.up();
+  const touch=await ctx.newCDPSession(p);
+  const scroll=()=>p.locator('#loss').evaluate(el=>el.scrollTop);
+  const top=await scroll();
+  for (const [type,x,y] of [['touchStart',.25,16],['touchMove',.28,44],['touchMove',.76,55],['touchEnd']]) {
+    await touch.send('Input.dispatchTouchEvent',{type,touchPoints:x==null?[]:[{x:speed.x+speed.width*x,y:speed.y+y}]});
+    await p.waitForTimeout(40);
+  }
+  assert.equal(await scroll(),top,'Changing tape speed must not scroll the deck');
   await wait(()=>S88.song.loss[0].speed===1500);
   assert.equal(await p.locator('#set-speed').getAttribute('aria-valuetext'),'15 ips');
   await shot('deck');

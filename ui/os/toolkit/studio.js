@@ -59,9 +59,10 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
     if (el.title!==title) el.title=title;
     const geometry='left:'+x/W*100+'%;width:'+w/W*100+'%;top:'+yy*scale+'px;height:'+h*scale+'px';
     if (el.geometry!==geometry) { el.style.cssText=geometry; el.geometry=geometry; }
+    // The browser chooses a pan target before pointer capture. A whole
+    // slider or playing key owns the touch. Sketch backgrounds still scroll.
+    el.toggleAttribute('data-drag',!!(o.hold || (o.get && !o.zones)) && !o.disabled);
     if (o.get) {
-      // The browser chooses pan or drag before pointerdown. Reserve only
-      // the line and handles for edits. Leave the grid available to scroll.
       const zones=o.zones||[];
       while(el.childElementCount>zones.length) el.lastElementChild.remove();
       zones.forEach(({x,y,w,h},i)=>{
@@ -144,7 +145,8 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
     G.fill(left,py(64),w-14,1,'g4');
     if (lane) K.laneCurve(math,lane,left,top,dx,height);
     const zones=[], flat=!lane?py((b.get()-b.min)*127/(b.max-b.min)):null;
-    const radius=13;
+    // Give fingers a wider target without changing the painted handles.
+    const radius=Math.max(13,20/scale);
     const zone=(cx,cy,width)=>zones.push({x:(cx-x-width/2)*100/w,y:(cy-y-radius)*100/h,w:width*100/w,h:2*radius*100/h});
     if (flat!=null) {
       G.fill(left,flat,w-14,2,'white');
@@ -733,6 +735,12 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
     document.body.append(root);
     document.body.classList.add('studio');
     G.setLores(W,1,640); G.setMode('lores'); G.setup(canvas);
+    // Some touch browsers still start a native pan despite pointer capture.
+    // Touch targets stay fixed for the gesture even when a handle moves.
+    root.addEventListener('touchmove',e=>{
+      if (e.cancelable && e.target instanceof Element && e.target.closest('[data-drag],[role=slider]>span'))
+        e.preventDefault();
+    },{passive:false});
     root.addEventListener('scroll',()=>{lastTap=null;invalidate();},{passive:true});
     new ResizeObserver(()=>{G.resize();invalidate();}).observe(root);
   }

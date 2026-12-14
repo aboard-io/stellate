@@ -62,7 +62,7 @@ try {
   const read=async()=> (await state())[1][0];
   assert.deepEqual((await read()).handles,[8]);
   // Begin well off-centre. A vertical drag must stay on step nine.
-  await swipe(54,19,52,false);
+  await swipe(61,19,52,false);
   assert.deepEqual((await read()).handles,[8]);
   const press=async key=>{await graph.press(key);await frame();};
   await center();
@@ -76,6 +76,29 @@ try {
   await press('Delete');assert.deepEqual((await read()).handles,[8]);
   await tap('resStepsReset');await press('Enter');
   assert.deepEqual((await read()).handles,[0]);
+  // A finger can start downwards, cross a neighbouring row, then turn
+  // sideways. The original parameter owns that gesture until release.
+  const diagonal=async id=>{
+    const bar=p.locator('#'+id);
+    await bar.evaluate(el=>el.scrollIntoView({block:'center'}));await frame();
+    const box=await bar.boundingBox(),before=await top(), old=await bar.getAttribute('aria-valuenow');
+    const touch=async(type,x,y)=>{
+      await finger.send('Input.dispatchTouchEvent',{type,touchPoints:x==null?[]:[
+        {x:box.x+x*box.width,y:box.y+box.height/2+y}
+      ]});
+      await frame();
+    };
+    await touch('touchStart',.25,0);
+    await touch('touchMove',.26,27);
+    await touch('touchMove',.5,50);
+    await touch('touchMove',.90,52);
+    await touch('touchEnd');
+    assert.equal(await top(),before,id+' drag scrolled the page');
+    assert.notEqual(await bar.getAttribute('aria-valuenow'),old,id+' did not change');
+    assert.equal(await p.evaluate(()=>!!S88K.drag),false);
+  };
+  await diagonal('filtera');
+  await diagonal('level');
   assert.deepEqual(errors,[]);
   console.log('Background swipes scroll. Line and handle drags edit without scrolling.');
 } finally {await browser.close()}
