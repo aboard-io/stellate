@@ -1,0 +1,56 @@
+# @title Generation Loss
+# @icon studioTape
+# @about A copy of a copy of a copy, each duller, noisier and less steady
+
+# Each copy is a fresh pass through Tape. Change one pair of
+# low-pass filters to make that pass darker than the others.
+design.tool value=2
+design.dsp name="GENERATION LOSS" knobs=[
+  "LEVEL", "WOW", "HISS", "TOP"
+] defaults=[45, 25, 30, 55] nodes=[
+  ["in", "IN", 12, 152],
+  ["out", "OUT", 796, 152],
+  ["drive", "KNOB", 12, 8, {"knob": 0, "lo": 0, "hi": 100}],
+  ["wow", "KNOB", 124, 8, {"knob": 1, "lo": 0, "hi": 100}],
+  ["hiss", "KNOB", 236, 8, {"knob": 2, "lo": 0, "hi": 100}],
+  ["top", "KNOB", 348, 8, {"knob": 3, "lo": 2500, "hi": 15000, "curve": 1}],
+  ["copy1", "NATIVE", 124, 104, {"fx": "TAPE", "p4": 0}],
+  ["l1", "LOWPASS", 236, 104],
+  ["r1", "LOWPASS", 236, 176],
+  ["copy2", "NATIVE", 348, 104, {"fx": "TAPE", "p4": 0}],
+  ["l2", "LOWPASS", 460, 104],
+  ["r2", "LOWPASS", 460, 176],
+  ["copy3", "NATIVE", 572, 104, {"fx": "TAPE", "p4": 0}],
+  ["l3", "LOWPASS", 684, 104],
+  ["r3", "LOWPASS", 684, 176]
+] wires=[
+  ["in", "L", "copy1", "L"],
+  ["in", "R", "copy1", "R"],
+  ["drive", 0, "copy1", "p1"],
+  ["wow", 0, "copy1", "p2"],
+  ["hiss", 0, "copy1", "p3"],
+  ["copy1", "L", "l1", "in"],
+  ["copy1", "R", "r1", "in"],
+  ["top", 0, "l1", "hz"],
+  ["top", 0, "r1", "hz"],
+  ["l1", "out", "copy2", "L"],
+  ["r1", "out", "copy2", "R"],
+  ["drive", 0, "copy2", "p1"],
+  ["wow", 0, "copy2", "p2"],
+  ["hiss", 0, "copy2", "p3"],
+  ["copy2", "L", "l2", "in"],
+  ["copy2", "R", "r2", "in"],
+  ["top", 0, "l2", "hz"],
+  ["top", 0, "r2", "hz"],
+  ["l2", "out", "copy3", "L"],
+  ["r2", "out", "copy3", "R"],
+  ["drive", 0, "copy3", "p1"],
+  ["wow", 0, "copy3", "p2"],
+  ["hiss", 0, "copy3", "p3"],
+  ["copy3", "L", "l3", "in"],
+  ["copy3", "R", "r3", "in"],
+  ["top", 0, "l3", "hz"],
+  ["top", 0, "r3", "hz"],
+  ["l3", "out", "out", "L"],
+  ["r3", "out", "out", "R"]
+] about="A COPY OF A COPY OF A COPY: THE MACHINE'S TAPE THREE TIMES OVER, THE TOP LOST AGAIN EACH TIME"

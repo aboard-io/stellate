@@ -1,0 +1,61 @@
+# @title Ping-Pong
+# @insert PING-PONG
+# @icon fx:PING-PONG
+# @about Turn up Feedback. Follow the repeats from left to right, then bring Spread down to hear them meet in the middle.
+effect "PING-PONG"
+  about "Pass the echo between two delay lines in time with the song."
+  knob TIME = 63
+  knob FEEDBACK = 35
+  knob TONE = 60
+  knob SPREAD = 80
+  faceplate "Ping-Pong"
+  meter level
+  signal hit 9 beats
+  scope stereo
+  control TIME "Time" choice 0 8 "" "Choose the gap between repeats. T means triplet and Dot adds half the length."
+  mark TIME 0 "1/16"
+  mark TIME 13 "1/8 T"
+  mark TIME 25 "1/8"
+  mark TIME 38 "1/8 Dot"
+  mark TIME 50 "1/4 T"
+  mark TIME 63 "1/4"
+  mark TIME 75 "1/4 Dot"
+  mark TIME 88 "1/2"
+  mark TIME 100 "1 bar"
+  control FEEDBACK "Feedback" linear 0 85 "%" "Send more of each echo to the other side."
+  control TONE "Tone" linear 1500 15500 "Hz" "Lower the cutoff to darken each repeat."
+  control SPREAD "Spread" linear 0 100 "%" "Move the repeats from the centre to opposite sides."
+  line ping = 3.1
+  line pong = 3.1
+
+  # Straight, triplet and dotted divisions in beats.
+  let beats = [0.25, 1/3, 0.5, 0.75, 2/3, 1, 1.5, 2, 4][scaled(TIME)]
+
+  # Leave room for the slight wander of both playback heads.
+  let limit = floor(3.1 * sr) - 4 - 0.02 * sr
+  let delay = glide(min(60 / bpm * beats * sr, limit), 0.0005)
+  let slow = phaseStep(0.3 / sr)
+  let fast = phaseStep(6.3 / sr)
+  let faster = phaseStep(9.7 / sr)
+  let wow = (1 + fastSinTurns(slow)) * (0.0003 * sr)
+  let flutter = fastSinTurns(fast) + fastSinTurns(faster) * 0.4
+  let distance = delay + wow + (1 + flutter) * (0.00003 * sr)
+
+  # The first line receives the input. The second hears only repeats.
+  let cutoff = float32(float32(TONE * 14000) + 1500)
+  let amount = float32(FEEDBACK * float32(0.85))
+  let darkL = lowpass(blockTap(ping, distance), cutoff, 0.75)
+  let darkR = lowpass(blockTap(pong, distance), cutoff, 0.75)
+  let a = cubicSat(darkL)
+  let b = cubicSat(darkR)
+  let centre = float32(left + right) * 0.5
+  write(ping, float32(centre + float32(b * amount)))
+  write(pong, float32(a * amount))
+
+  # Equal-power panning keeps each repeat audible as it moves.
+  let angle = (1 - SPREAD) * 0.125
+  let outer = cosTurns(angle)
+  let inner = sinTurns(angle)
+  left = (a * outer + b * inner) * 1.4
+  right = (a * inner + b * outer) * 1.4
+end

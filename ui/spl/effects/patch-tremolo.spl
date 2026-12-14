@@ -1,0 +1,28 @@
+# @title Tremolo patch
+# @patch 3
+# @icon link
+# @about Turn Depth up and notice how far the level falls between pulses. Rate sets their speed.
+
+design.tool value=2
+design.dsp name="TREMOLO" about="THE LEVEL SWUNG BY A SINE" knobs=["RATE", "DEPTH", "P3", "P4"] nodes=[
+  ["in", "IN", 30, 150],
+  ["out", "OUT", 600, 150],
+  ["rate", "KNOB", 30, 40, {"knob": 0, "lo": 0.5, "hi": 12, "curve": 1}],
+  ["dep", "KNOB", 150, 40, {"knob": 1, "lo": 0, "hi": 0.5}],
+  ["lfo", "LFO", 270, 40],
+  ["one", "NUMBER", 270, 300, {"v": 1}],
+  ["sum", "ADD", 390, 60],
+  ["ml", "MULT", 480, 130],
+  ["mr", "MULT", 480, 210]
+] wires=[
+  ["rate", 0, "lfo", "hz"],
+  ["dep", 0, "lfo", "depth"],
+  ["lfo", 0, "sum", "a"],
+  ["one", 0, "sum", "b"],
+  ["in", "L", "ml", "a"],
+  ["sum", 0, "ml", "b"],
+  ["in", "R", "mr", "a"],
+  ["sum", 0, "mr", "b"],
+  ["ml", 0, "out", "L"],
+  ["mr", 0, "out", "R"]
+]

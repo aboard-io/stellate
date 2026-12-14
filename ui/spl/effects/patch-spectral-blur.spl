@@ -1,0 +1,28 @@
+# @title Spectral Blur patch
+# @patch 7
+# @icon link
+# @about Raise Blur while playing short sounds. Listen to their edges melt into one another.
+
+design.tool value=2
+design.dsp name="SPECTRAL BLUR" about="EACH PARTIAL SMEARED INTO THE NEXT" knobs=["BLUR", "P2", "P3", "P4"] nodes=[
+  ["in", "IN", 30, 150],
+  ["out", "OUT", 600, 150],
+  ["amt", "KNOB", 30, 40, {"knob": 0, "lo": 0.5, "hi": 0.995}],
+  ["fl", "FFT", 150, 130, {"size": 2048}],
+  ["fr", "FFT", 150, 230, {"size": 2048}],
+  ["bl", "BLUR", 300, 130],
+  ["br", "BLUR", 300, 230],
+  ["il", "IFFT", 450, 130],
+  ["ir", "IFFT", 450, 230]
+] wires=[
+  ["in", "L", "fl", "in"],
+  ["in", "R", "fr", "in"],
+  ["fl", 0, "bl", "spec"],
+  ["fr", 0, "br", "spec"],
+  ["amt", 0, "bl", "amt"],
+  ["amt", 0, "br", "amt"],
+  ["bl", 0, "il", "spec"],
+  ["br", 0, "ir", "spec"],
+  ["il", 0, "out", "L"],
+  ["ir", 0, "out", "R"]
+]

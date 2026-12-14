@@ -736,6 +736,71 @@
     return {k:Math.round(P(n,'knob')),lo,hi,exp:P(n,'curve')>=0.5 && lo>0 && hi>0};
   }
 
+  // design.dsp uses compact rows so a patch still looks like a patch in
+  // Script. The catalog and Run both check it against the actual chip.
+  /** @param {Record<string,any>} a @param {{list:string,index:number}} [trace] @returns {MicroGraph} */
+  function patch(a,trace) {
+    const {name,about,knobs,defaults,nodes,wires}=a;
+    if (typeof name!=='string' || !name.trim() || name.length>24) throw Error('Give the patch a name of 1 to 24 characters.');
+    if (about!=null && (typeof about!=='string' || about.length>160)) throw Error('Keep the patch description within 160 characters.');
+    if (!Array.isArray(knobs) || knobs.length<4 || knobs.length>NKNOB || knobs.some(k=>typeof k!=='string' || !k.trim() || k.length>10))
+      throw Error('List 4 to 16 knob labels of 1 to 10 characters.');
+    if (defaults!=null && (!Array.isArray(defaults) || defaults.length!==knobs.length || defaults.some(k=>!Number.isInteger(k) || k<0 || k>100)))
+      throw Error('Give each knob one starting value from 0 to 100.');
+    if (!Array.isArray(nodes) || !Array.isArray(wires)) throw Error('Include a nodes list and a wires list.');
+    const types=new Map();
+    /** @type {MicroGraph} */
+    const graph={knobs:knobs.slice(),nodes:[],wires:[]};
+    if (defaults) graph.defaults=defaults.slice();
+    for (const [i,row] of nodes.entries()) {
+      if (trace) { trace.list='nodes'; trace.index=i; }
+      if (!Array.isArray(row) || row.length<4 || row.length>5)
+        throw Error('Node '+(i+1)+' needs [id, type, x, y] and optional settings.');
+      const [id,type,x,y,settings={}]=row;
+      if (typeof id!=='string' || !/^[A-Za-z0-9_.]{1,24}$/.test(id) || types.has(id))
+        throw Error('Node '+(i+1)+' needs a unique id. Check "'+id+'".');
+      if (typeof type!=='string' || !Object.hasOwn(NODES,type)) throw Error('Unknown DSP node "'+type+'" on '+id+'.');
+      if (![x,y].every(v=>Number.isInteger(v) && v>=0)) throw Error(id+' needs whole board coordinates at or above zero.');
+      if (!settings || typeof settings!=='object' || Array.isArray(settings)) throw Error('Use a map of settings for '+id+'.');
+      const def=NODES[type], p={};
+      for (const [key,value] of Object.entries(settings)) {
+        const range=def.params.find(([k])=>k===key);
+        if (!range) throw Error(id+' has no '+key+' setting. '+(def.params.length?'Choose '+def.params.map(r=>r[0]).join(', ')+'.':type+' has no settings.'));
+        let v=value;
+        if (type==='NATIVE' && key==='fx' && typeof v==='string') {
+          v=NATIVES.findIndex(([n])=>n===value);
+          if (v<0) throw Error('Unknown native insert "'+value+'" on '+id+'.');
+        }
+        if (!Number.isFinite(v) || v<range[2] || v>range[3])
+          throw Error('Set '+id+'.'+key+' between '+range[2]+' and '+range[3]+'.');
+        p[key]=v;
+      }
+      if (type==='KNOB' && p.knob!=null && (!Number.isInteger(p.knob) || p.knob>=knobs.length))
+        throw Error('Set '+id+'.knob to a label index from 0 to '+(knobs.length-1)+'.');
+      types.set(id,def);
+      graph.nodes.push({id,type,x,y,p});
+    }
+    const feeds=new Set();
+    for (const [i,row] of wires.entries()) {
+      if (trace) { trace.list='wires'; trace.index=i; }
+      const label='Wire '+(i+1);
+      if (!Array.isArray(row) || row.length!==4) throw Error(label+' needs [from, output, to, input].');
+      const [from,out,to,input]=row;
+      for (const [id,socket,side] of [[from,out,'outs'],[to,input,'ins']]) {
+        if (!types.has(id)) throw Error(label+' names an unknown node "'+id+'".');
+        const names=types.get(id)[side].map(([key])=>key);
+        if (!(Number.isInteger(socket) && socket>=0 && socket<names.length) && !names.includes(socket))
+          throw Error(label+' cannot use '+id+'.'+socket+'. '+(names.length?'Choose '+names.join(', ')+'.':'Check the cable direction.'));
+      }
+      const port=typeof input==='number' ? input : types.get(to).ins.findIndex(([name])=>name===input);
+      const key=to+':'+port;
+      if (feeds.has(key)) throw Error(label+' connects a second cable to '+to+'.'+input+'.');
+      feeds.add(key);
+      graph.wires.push({from,out,to,in:input});
+    }
+    return graph;
+  }
+
   /**
    * A graph compiled: { ok, prog, error, cost }. graph: { name, knobs, nodes: [{ id, type, x, y, p }], wires: [{ from, out,
    * to, in }] } (out and in: a port's name or its place). The program: { mc, name, knobs, lines, init, code }.
@@ -2105,5 +2170,5 @@
   /** @type {Record<string, { about: string; graph: MicroGraph }>} */
   const VOICES = {};
 
-  window.S88Micro = { halfBand:Object.freeze(HB), knobRange, butterOf, ellipticOf, RATES, ratePrice, VERSION, CHUNK, NBUF, NK, NK1, NK3, nkOf, KIN, KP5, NKNOB, isInput, kName, linePrice, blockAccess, MAXLIVE, REGION_STEP, NBQ, NLINE, LINE_SECS, LINE_FREE, NTAB, TAB_POINTS, MAXCODE, CAPACITY, NNAT, NVEC, NLANE, OPS, NATIVES, INPUTS, NODES, nativeCost, verify, lateOf, lateSamples, LATE_MS, instructionRows, listing, compile, machine, formula, FORMULA_FNS, VOICES, VOICE_PTS, flatten, demo, demoSound, DEMO_SECS, VOICE_FRAMES, voiceFrames, voiceGain, readsShape, readsSide };
+  window.S88Micro = { patch, halfBand:Object.freeze(HB), knobRange, butterOf, ellipticOf, RATES, ratePrice, VERSION, CHUNK, NBUF, NK, NK1, NK3, nkOf, KIN, KP5, NKNOB, isInput, kName, linePrice, blockAccess, MAXLIVE, REGION_STEP, NBQ, NLINE, LINE_SECS, LINE_FREE, NTAB, TAB_POINTS, MAXCODE, CAPACITY, NNAT, NVEC, NLANE, OPS, NATIVES, INPUTS, NODES, nativeCost, verify, lateOf, lateSamples, LATE_MS, instructionRows, listing, compile, machine, formula, FORMULA_FNS, VOICES, VOICE_PTS, flatten, demo, demoSound, DEMO_SECS, VOICE_FRAMES, voiceFrames, voiceGain, readsShape, readsSide };
 })();

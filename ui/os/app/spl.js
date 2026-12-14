@@ -174,10 +174,11 @@ function testSignal(hit, length, offset=0) {
 function testBuffers(read,bpm,hit,connected,prior) {
   const samplesPerBeat=60*testRate/bpm;
   const clock=read.prog.code?.some(c=>c[0]==='BCLOCK') || /\bsyncPhase\s*\(/.test(read.prog.spl||'');
-  const length=clock ? Math.round(4*samplesPerBeat) : testRate*(hit?2.5:1.5);
+  const beats=read.face.beats ?? (clock ? 4 : 0);
+  const length=beats ? Math.round(beats*samplesPerBeat) : testRate*(hit?2.5:1.5);
   const dry=prior && prior.hit===hit && prior.dry.length===length ? prior.dry : testSignal(hit,length);
   const side=!window.S88Micro.readsSide(read.prog) ? undefined : !connected ? null :
-    prior?.side?.length===length ? prior.side : testSignal(true,length,testRate/2);
+    prior?.side?.length===length ? prior.side : testSignal(true,length,Math.min(testRate/2,Math.floor(length/2)));
   // Zoom only the drawing. The ear still gets the complete tail.
   const scopeSamples=read.face.scopeMs ? Math.min(length,Math.round(testRate*read.face.scopeMs/1000)) : length;
   return {bpm,samplesPerBeat,scopeSamples,scopeMs:read.face.scopeMs && Math.round(1000*scopeSamples/testRate),hit,dry,side};
@@ -708,9 +709,10 @@ A.readStudio = async (src,iconSizes) => {
 // a run: what it ran, as one undo step labelled RUN
 /** @param {string} src */
 A.splRun = async src => {
-  const parsedTools=[...A.durationWords.keys()].some(id=>src.includes(id)) || src.includes('studios') || src.includes('design.pixel') || src.includes('section.transition') ? P.parse(src) : null;
+  const parsedTools=[...A.durationWords.keys()].some(id=>src.includes(id)) || src.includes('studios') || src.includes('design.pixel') || src.includes('design.dsp') || src.includes('section.transition') ? P.parse(src) : null;
   const issue=parsedTools && (P.transitionIssue(parsedTools,M.TX_OPS,M.TRANSITIONS) ||
     A.studioToolIssue(parsedTools) ||
+    (src.includes('design.dsp') && A.designPatchIssue?.(parsedTools)) ||
     (src.includes('design.pixel') && window.S88Pix.inspectPictures(parsedTools)));
   if (issue) {
     Object.assign(U.spl,{line:issue.line,err:issue.error,ran:0,out:[]});
@@ -1046,6 +1048,7 @@ A.splOpenHint = (path, src) => {
   const installed=installedPixel(path);
   if (installed) return 'Preview the '+installed.slot.label+' on channel '+(installed.ch+1)+'. Update keeps your changes.';
   if (P.parse(src).uses?.includes('panels')) return 'Run to preview the changes before applying them.';
+  if (!/^\s*song\.init\b/m.test(src) && /^\s*design\.dsp\b/m.test(src)) return 'Run opens the patch in Music Effect Design. Follow the cables or change a connection.';
   if (path.startsWith('lessons/')) return 'Run replaces your piece with the whole study. Save first.';
   if (/^(songs|studios)\//.test(path) || /^\s*song\.init\b/m.test(src)) return 'Run replaces the current piece. Save first.';
   if (backdropAt(path)) return 'Update changes the scene everywhere it appears.';

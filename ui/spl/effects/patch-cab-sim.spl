@@ -1,0 +1,31 @@
+# @title Cab Sim patch
+# @patch 10
+# @icon link
+# @about Turn Drive up and Level down. Listen to the speaker cabinet soften the top of the distorted sound.
+
+design.tool value=2
+design.dsp name="CAB SIM" about="DRIVEN INTO A SMALL CLOSED BOX" knobs=["DRIVE", "LEVEL", "P3", "P4"] nodes=[
+  ["in", "IN", 30, 150],
+  ["out", "OUT", 600, 150],
+  ["drv", "KNOB", 30, 40, {"knob": 0, "lo": 1, "hi": 30, "curve": 1}],
+  ["lvl", "KNOB", 300, 40, {"knob": 1, "lo": 0.02, "hi": 0.5}],
+  ["dl", "DRIVE", 150, 130],
+  ["dr", "DRIVE", 150, 230],
+  ["cl", "CONV", 300, 130, {"ir": 3, "ms": 20}],
+  ["cr", "CONV", 300, 230, {"ir": 3, "ms": 20}],
+  ["gl", "GAIN", 450, 130],
+  ["gr", "GAIN", 450, 230]
+] wires=[
+  ["in", "L", "dl", "in"],
+  ["in", "R", "dr", "in"],
+  ["drv", 0, "dl", "drive"],
+  ["drv", 0, "dr", "drive"],
+  ["dl", 0, "cl", "in"],
+  ["dr", 0, "cr", "in"],
+  ["cl", 0, "gl", "in"],
+  ["cr", 0, "gr", "in"],
+  ["lvl", 0, "gl", "amt"],
+  ["lvl", 0, "gr", "amt"],
+  ["gl", 0, "out", "L"],
+  ["gr", 0, "out", "R"]
+]

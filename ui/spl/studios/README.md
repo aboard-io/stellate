@@ -4,6 +4,12 @@
 
 [Pulse](pulse.spl) is a [drum studio](https://3.stellate.app/?studio=pulse). It uses the same player with a single part. Tap a pad to audition it. Choose **Hit** to enter hits, **Accent** to emphasize a hit or **Velocity** to change its strength. Swing applies to the whole song.
 
+## Wire a studio tool
+
+Open [Tape Loop](tool-tape-loop.spl) in Script. Find the three `Cx` nodes. Their values put the first three playback heads a quarter, a half and three quarters of the way around the tape. Try moving the first head to `0.125`. **Run** creates a separate patch in Music Effect Design. The original tool stays in the studio.
+
+For a new tool, copy a `studios/tool-*.spl` file, keep four knobs and four starting values, and follow the [patch format](../README.md#wire-a-dsp-patch). Add its name to the appropriate card in `editorstudios()` in [the studio library](../libraries/studios.spl). The card chooses the order, control and two settings to compare. Regenerate the library with `npm run spl:index` and verify it with `npm run spl:check`.
+
 ## Read a studio study
 
 Open **Design → Script → Open → Studios → Tape Study**. Find this call.

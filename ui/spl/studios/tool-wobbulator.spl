@@ -1,0 +1,39 @@
+# @title Wobbulator
+# @icon studioOsc
+# @about A sine swept up and down by a slower one
+
+# Width sets the sweep as a fraction of the centre frequency.
+# Rate controls how often the sweep repeats.
+design.tool value=2
+design.dsp name="WOBBULATOR" knobs=[
+  "CENTRE", "WIDTH", "RATE", "LEVEL"
+] defaults=[45, 60, 45, 50] nodes=[
+  ["in", "IN", 12, 200],
+  ["out", "OUT", 796, 104],
+  ["centre", "KNOB", 12, 8, {"knob": 0, "lo": 40, "hi": 4000, "curve": 1}],
+  ["width", "KNOB", 12, 56, {"knob": 1, "lo": 0, "hi": 0.9}],
+  ["rate", "KNOB", 12, 104, {"knob": 2, "lo": 0.05, "hi": 20, "curve": 1}],
+  ["level", "KNOB", 12, 152, {"knob": 3, "lo": 0, "hi": 0.8}],
+  ["sweep", "LFO", 124, 80],
+  ["one", "NUMBER", 124, 152, {"v": 1}],
+  ["about", "ADD", 236, 104],
+  ["read", "CONTROL", 348, 104],
+  ["hz", "Cx", 460, 56],
+  ["ramp", "RAMP", 572, 56],
+  ["osc", "SINE", 572, 104],
+  ["vol", "GAIN", 684, 104]
+] wires=[
+  ["rate", 0, "sweep", "hz"],
+  ["width", 0, "sweep", "depth"],
+  ["sweep", 0, "about", "a"],
+  ["one", 0, "about", "b"],
+  ["about", 0, "read", "in"],
+  ["centre", 0, "hz", "a"],
+  ["read", 0, "hz", "b"],
+  ["hz", 0, "ramp", "hz"],
+  ["ramp", 0, "osc", "in"],
+  ["osc", 0, "vol", "in"],
+  ["level", 0, "vol", "amt"],
+  ["vol", 0, "out", "L"],
+  ["vol", 0, "out", "R"]
+] about="A SINE SWEPT UP AND DOWN BY A SLOWER ONE: A TEST OSCILLATOR, PLAYED"

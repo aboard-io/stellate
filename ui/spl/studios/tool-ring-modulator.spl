@@ -1,0 +1,38 @@
+# @title Ring Modulator
+# @icon studioOsc
+# @about The track times an oscillator, or its left channel times its right
+
+# Turn L X R up to replace the sine wave with the right channel.
+# The left channel always goes into the other side of the multiplier.
+design.tool value=2
+design.dsp name="RING MODULATOR" knobs=[
+  "PITCH", "L X R", "DEPTH", "LEVEL"
+] defaults=[50, 0, 100, 50] nodes=[
+  ["in", "IN", 12, 152],
+  ["out", "OUT", 796, 152],
+  ["pitch", "KNOB", 12, 8, {"knob": 0, "lo": 20, "hi": 5000, "curve": 1}],
+  ["other", "KNOB", 236, 8, {"knob": 1, "lo": 0, "hi": 1}],
+  ["depth", "KNOB", 460, 8, {"knob": 2, "lo": 0, "hi": 1}],
+  ["level", "KNOB", 572, 8, {"knob": 3, "lo": 0, "hi": 2}],
+  ["ramp", "RAMP", 124, 56],
+  ["osc", "SINE", 236, 80],
+  ["with", "MIX", 348, 104],
+  ["ring", "MULT", 460, 128],
+  ["wet", "MIX", 572, 152],
+  ["vol", "GAIN", 684, 152]
+] wires=[
+  ["pitch", 0, "ramp", "hz"],
+  ["ramp", 0, "osc", "in"],
+  ["osc", 0, "with", "a"],
+  ["in", "R", "with", "b"],
+  ["other", 0, "with", "x"],
+  ["in", "L", "ring", "a"],
+  ["with", 0, "ring", "b"],
+  ["in", "L", "wet", "a"],
+  ["ring", 0, "wet", "b"],
+  ["depth", 0, "wet", "x"],
+  ["wet", 0, "vol", "in"],
+  ["level", 0, "vol", "amt"],
+  ["vol", 0, "out", "L"],
+  ["vol", 0, "out", "R"]
+] about="THE TRACK TIMES AN OSCILLATOR, OR ITS LEFT TIMES ITS RIGHT: THE SUMS AND DIFFERENCES OF THEIR PITCHES"

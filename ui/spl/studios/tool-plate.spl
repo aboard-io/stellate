@@ -1,0 +1,43 @@
+# @title Plate
+# @icon studioOsc
+# @about A steel plate on springs, driven and heard
+
+# Drive the plate through two high-pass filters. The Distance
+# knob blends the filtered return with the original stereo signal.
+design.tool value=2
+design.dsp name="PLATE" knobs=[
+  "DECAY", "DAMPING", "TONE", "DISTANCE"
+] defaults=[55, 35, 75, 30] nodes=[
+  ["in", "IN", 12, 152],
+  ["out", "OUT", 684, 152],
+  ["k1", "KNOB", 12, 8, {"knob": 0, "lo": 0, "hi": 100}],
+  ["k2", "KNOB", 124, 8, {"knob": 1, "lo": 0, "hi": 100}],
+  ["tone", "KNOB", 348, 8, {"knob": 2, "lo": 1200, "hi": 14000, "curve": 1}],
+  ["far", "KNOB", 460, 8, {"knob": 3, "lo": 0, "hi": 1}],
+  ["thinl", "HIGHPASS", 124, 128, {"hz": 160}],
+  ["thinr", "HIGHPASS", 124, 200, {"hz": 160}],
+  ["room", "NATIVE", 236, 128, {"fx": "PLATE", "p3": 40, "p4": 80}],
+  ["darkl", "LOWPASS", 348, 128],
+  ["darkr", "LOWPASS", 348, 200],
+  ["xl", "MIX", 572, 104],
+  ["xr", "MIX", 572, 200]
+] wires=[
+  ["in", "L", "thinl", "in"],
+  ["in", "R", "thinr", "in"],
+  ["thinl", 0, "room", "L"],
+  ["thinr", 0, "room", "R"],
+  ["k1", 0, "room", "p1"],
+  ["k2", 0, "room", "p2"],
+  ["room", "L", "darkl", "in"],
+  ["room", "R", "darkr", "in"],
+  ["tone", 0, "darkl", "hz"],
+  ["tone", 0, "darkr", "hz"],
+  ["in", "L", "xl", "a"],
+  ["darkl", 0, "xl", "b"],
+  ["far", 0, "xl", "x"],
+  ["in", "R", "xr", "a"],
+  ["darkr", 0, "xr", "b"],
+  ["far", 0, "xr", "x"],
+  ["xl", 0, "out", "L"],
+  ["xr", 0, "out", "R"]
+] about="A STEEL PLATE ON SPRINGS, DRIVEN AND HEARD: THE MACHINE'S PLATE BETWEEN TWO FILTERS"

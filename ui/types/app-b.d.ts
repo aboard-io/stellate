@@ -377,7 +377,8 @@ interface S88AppApi {
   /** the design tools, in the order the page shows them; ready is false for those still to come */
   DESIGN_TOOLS: { name: string; icon: string; ready: boolean; about: string }[];
   /** the factory patches NEW starts from */
-  DESIGN_FACTORY: { name: string; about: string; knobs: string[] }[];
+  DESIGN_FACTORY: { name:string; about:string; knobs:string[]; nodes:unknown[][]; wires:unknown[][]; defaults?:number[] }[];
+  studioPatches: Record<string,S88AppApi['STUDIOS'][number]['tools'][number]>;
   STUDIOS: { id:string; name: string; short: string; about: string; tools: { name: string; tip: string; about: string; knobs: string[]; defaults: number[]; nodes: [string, string, number, number, Record<string, number>][]; wires: [string, string | number, string, string | number][] }[]; keys: { name: string; tip: string; about: string; ops: (group: string) => [string, CommandArgs][] }[]; pieces: { name: string; file: string; about: string }[] }[]; studioGraph(f: S88AppApi['STUDIOS'][number]['tools'][number]): MicroGraph; // (THE STUDIOS, os/app/studios.js)
   tapeDuration(where:InsWhere):number|null;
   tapeLengths():number[];
@@ -424,6 +425,7 @@ interface S88AppApi {
   studioPresets(field:'kit'|'voice'):PresetRec[];
   studioPad(parsed:ReturnType<S88SplApi['parse']>,n:number):Init|undefined;
   studioControlsOf(tool:S88AppApi['STUDIOS'][number]['tools'][number]):FaceControl[];
+  designPatchIssue(parsed:ReturnType<S88SplApi['parse']>,hints?:Map<number,string>):{line:number;error:string}|null;
   studioToolIssue(parsed:ReturnType<S88SplApi['parse']>):{line:number;error:string}|null;
   studioIssue(parsed:ReturnType<S88SplApi['parse']>,spec?:Record<string,any>,iconSizes?:(name:string)=>number[]):{line:number;error:string}|null;
   readStudio(src:string,iconSizes?:(name:string)=>number[]):Promise<{title:string; [name:string]:any}>;

@@ -1,0 +1,28 @@
+# @title Spectral Freeze patch
+# @patch 6
+# @icon link
+# @about Move Hold above halfway during a sound, then stop playing. Listen to the captured spectrum.
+
+design.tool value=2
+design.dsp name="SPECTRAL FREEZE" about="HOLD PAST HALF: THE SOUND HELD STILL, STILL MOVING" knobs=["HOLD", "P2", "P3", "P4"] nodes=[
+  ["in", "IN", 30, 150],
+  ["out", "OUT", 600, 150],
+  ["hold", "KNOB", 30, 40, {"knob": 0, "lo": 0, "hi": 1}],
+  ["fl", "FFT", 150, 130, {"size": 2048}],
+  ["fr", "FFT", 150, 230, {"size": 2048}],
+  ["zl", "FREEZE", 300, 130],
+  ["zr", "FREEZE", 300, 230],
+  ["il", "IFFT", 450, 130],
+  ["ir", "IFFT", 450, 230]
+] wires=[
+  ["in", "L", "fl", "in"],
+  ["in", "R", "fr", "in"],
+  ["fl", 0, "zl", "spec"],
+  ["fr", 0, "zr", "spec"],
+  ["hold", 0, "zl", "hold"],
+  ["hold", 0, "zr", "hold"],
+  ["zl", 0, "il", "spec"],
+  ["zr", 0, "ir", "spec"],
+  ["il", 0, "out", "L"],
+  ["ir", 0, "out", "R"]
+]

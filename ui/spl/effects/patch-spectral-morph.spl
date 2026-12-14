@@ -1,0 +1,40 @@
+# @title Spectral Morph patch
+# @patch 8
+# @icon link
+# @about Choose a second input. Move Levels first, then Phases, and compare what each takes from that sound.
+
+design.tool value=2
+design.dsp name="SPECTRAL MORPH" about="THE TRACK BECOMING ITS KEY: LEVELS, THEN PHASES" knobs=["LEVELS", "PHASES", "P3", "P4"] nodes=[
+  ["in", "IN", 30, 150],
+  ["out", "OUT", 640, 150],
+  ["mag", "KNOB", 250, 30, {"knob": 0, "lo": 0, "hi": 1}],
+  ["ph", "KNOB", 370, 30, {"knob": 1, "lo": 0, "hi": 1}],
+  ["key", "KEY", 30, 260],
+  ["sum", "ADD", 110, 100],
+  ["mid", "GAIN", 170, 100, {"amt": 0.5}],
+  ["xa", "MIX", 250, 130],
+  ["xb", "MIX", 250, 230],
+  ["fl", "FFT", 340, 130, {"size": 2048}],
+  ["fr", "FFT", 340, 230, {"size": 2048}],
+  ["m", "MORPH", 440, 170],
+  ["i", "IFFT", 540, 170]
+] wires=[
+  ["in", "L", "sum", "a"],
+  ["in", "R", "sum", "b"],
+  ["sum", 0, "mid", "in"],
+  ["in", "L", "xa", "a"],
+  ["mid", 0, "xa", "b"],
+  ["key", "on", "xa", "x"],
+  ["in", "R", "xb", "a"],
+  ["key", "key", "xb", "b"],
+  ["key", "on", "xb", "x"],
+  ["xa", 0, "fl", "in"],
+  ["xb", 0, "fr", "in"],
+  ["fl", 0, "m", "a"],
+  ["fr", 0, "m", "b"],
+  ["mag", 0, "m", "mag"],
+  ["ph", 0, "m", "phase"],
+  ["m", 0, "i", "spec"],
+  ["i", 0, "out", "L"],
+  ["i", 0, "out", "R"]
+]

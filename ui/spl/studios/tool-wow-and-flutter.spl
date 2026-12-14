@@ -1,0 +1,39 @@
+# @title Wow and Flutter
+# @icon studioTape
+# @about A transport never quite steady, so the pitch wanders and shakes
+
+# The slow and fast LFOs share a delay offset. Keep the offset
+# larger than their combined excursion to avoid a clipped sweep.
+design.tool value=2
+design.dsp name="WOW AND FLUTTER" knobs=[
+  "WOW", "FLUTTER", "WOW RATE", "FLUT RATE"
+] defaults=[35, 30, 50, 50] nodes=[
+  ["in", "IN", 12, 200],
+  ["out", "OUT", 684, 200],
+  ["wow", "KNOB", 12, 8, {"knob": 0, "lo": 0, "hi": 0.006}],
+  ["flut", "KNOB", 12, 56, {"knob": 1, "lo": 0, "hi": 0.0004}],
+  ["wrate", "KNOB", 12, 104, {"knob": 2, "lo": 0.2, "hi": 2, "curve": 1}],
+  ["frate", "KNOB", 12, 152, {"knob": 3, "lo": 4, "hi": 14, "curve": 1}],
+  ["slow", "LFO", 124, 8],
+  ["quick", "LFO", 124, 80],
+  ["both", "ADD", 236, 32],
+  ["rest", "NUMBER", 236, 104, {"v": 0.008}],
+  ["time", "ADD", 348, 56],
+  ["tl", "TAPE", 460, 104, {"max": 0.05}],
+  ["tr", "TAPE", 460, 224, {"max": 0.05}]
+] wires=[
+  ["wrate", 0, "slow", "hz"],
+  ["wow", 0, "slow", "depth"],
+  ["frate", 0, "quick", "hz"],
+  ["flut", 0, "quick", "depth"],
+  ["slow", 0, "both", "a"],
+  ["quick", 0, "both", "b"],
+  ["both", 0, "time", "a"],
+  ["rest", 0, "time", "b"],
+  ["in", "L", "tl", "in"],
+  ["in", "R", "tr", "in"],
+  ["time", 0, "tl", "t1"],
+  ["time", 0, "tr", "t1"],
+  ["tl", "h1", "out", "L"],
+  ["tr", "h1", "out", "R"]
+] about="A TRANSPORT NEVER QUITE STEADY: A SLOW WOW AND A QUICK FLUTTER MOVE THE HEAD, SO THE PITCH"

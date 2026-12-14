@@ -1,0 +1,47 @@
+# @title Tape Delay patch
+# @patch 1
+# @icon link
+# @about Raise Feedback to hear the repeats. Lower Tone to take a little more treble away on each pass.
+
+design.tool value=2
+design.dsp name="TAPE DELAY" about="AN ECHO THROUGH A DARKENING LOOP" knobs=["TIME", "FEEDBACK", "TONE", "DRIVE"] nodes=[
+  ["in", "IN", 30, 150],
+  ["out", "OUT", 600, 150],
+  ["time", "KNOB", 30, 40, {"knob": 0, "lo": 0.05, "hi": 1.2, "curve": 1}],
+  ["fb", "KNOB", 150, 40, {"knob": 1, "lo": 0, "hi": 0.9}],
+  ["tone", "KNOB", 270, 40, {"knob": 2, "lo": 800, "hi": 12000, "curve": 1}],
+  ["drv", "KNOB", 390, 40, {"knob": 3, "lo": 1, "hi": 4}],
+  ["dl", "DELAY", 150, 260, {"secs": 0.3, "max": 1.3}],
+  ["dr", "DELAY", 150, 360, {"secs": 0.3, "max": 1.3}],
+  ["lp", "LOWPASS", 270, 260],
+  ["rp", "LOWPASS", 270, 360],
+  ["sl", "DRIVE", 390, 260],
+  ["sr", "DRIVE", 390, 360],
+  ["gl", "GAIN", 510, 260],
+  ["gr", "GAIN", 510, 360],
+  ["al", "ADD", 150, 170],
+  ["ar", "ADD", 270, 170]
+] wires=[
+  ["in", "L", "al", "a"],
+  ["in", "R", "ar", "a"],
+  ["gl", 0, "al", "b"],
+  ["gr", 0, "ar", "b"],
+  ["al", 0, "dl", "in"],
+  ["ar", 0, "dr", "in"],
+  ["time", 0, "dl", "secs"],
+  ["time", 0, "dr", "secs"],
+  ["dl", 0, "lp", "in"],
+  ["dr", 0, "rp", "in"],
+  ["tone", 0, "lp", "hz"],
+  ["tone", 0, "rp", "hz"],
+  ["lp", 0, "sl", "in"],
+  ["rp", 0, "sr", "in"],
+  ["drv", 0, "sl", "drive"],
+  ["drv", 0, "sr", "drive"],
+  ["sl", 0, "gl", "in"],
+  ["sr", 0, "gr", "in"],
+  ["fb", 0, "gl", "amt"],
+  ["fb", 0, "gr", "amt"],
+  ["sl", 0, "out", "L"],
+  ["sr", 0, "out", "R"]
+]

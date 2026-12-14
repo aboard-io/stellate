@@ -1,0 +1,38 @@
+# @title Wider
+# @insert WIDER
+# @icon fx:WIDER
+# @about Raise Width with headphones on. Switch Mono on and listen for what disappears when the channels meet.
+effect WIDER
+  about "Turn a short delay into stereo width. Check how much of the centre survives in mono."
+  knob WIDTH = 70
+  knob TIME = 40
+  knob MONO = 0
+  knob TONE = 30
+  faceplate "Wider"
+  meter level
+  signal buzz
+  scope stereo
+  control WIDTH "Width" linear 0 100 "%" "Move energy from the centre to the sides."
+  control TIME "Time" linear 1 30 "ms" "Set how late the copy arrives."
+  switch MONO "Mono" "Combine the channels to hear the centre alone."
+  control TONE "Tone" linear 40 400 "Hz" "Raise the cutoff to keep more bass out of the sides."
+  line history = 0.04
+
+  let amount = float32(WIDTH * float32(0.95))
+  let keep = float32(sqrt(float32(1 - amount)))
+  let add = float32(sqrt(amount))
+  let delay = float32(1 + float32(TIME * 29)) * sr / 1000
+  let cutoff = float32(40 + float32(TONE * 360))
+
+  # Delay the centre and remove its low end.
+  let centre = float32(left + right) * 0.5
+  let sides = float32(left - right) * 0.5
+  let copy = delaySamples(history, centre, delay - 1)
+  let late = highpass(copy, cutoff, 0.7071)
+
+  # The copy has opposite signs in the two channels. In mono it cancels.
+  let mid = float32(centre * keep)
+  let side = float32(sides + float32(late * add)) * (1 - scaled(MONO))
+  left = mid + side
+  right = mid - side
+end

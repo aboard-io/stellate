@@ -1,0 +1,31 @@
+# @title Ring Mod patch
+# @patch 4
+# @icon link
+# @about Move Pitch slowly. Listen for the two new tones spreading away from the original pitch.
+
+design.tool value=2
+design.dsp name="RING MOD" about="THE TRACK TIMES A SINE, FOR BELLS AND ROBOTS" knobs=["PITCH", "DEPTH", "P3", "P4"] nodes=[
+  ["in", "IN", 30, 150],
+  ["out", "OUT", 600, 150],
+  ["hz", "KNOB", 30, 40, {"knob": 0, "lo": 30, "hi": 2000, "curve": 1}],
+  ["lfo", "LFO", 150, 40],
+  ["ml", "MULT", 300, 130],
+  ["mr", "MULT", 300, 210],
+  ["dep", "KNOB", 300, 300, {"knob": 1, "lo": 0, "hi": 1}],
+  ["xl", "MIX", 450, 130],
+  ["xr", "MIX", 450, 210]
+] wires=[
+  ["hz", 0, "lfo", "hz"],
+  ["in", "L", "ml", "a"],
+  ["lfo", 0, "ml", "b"],
+  ["in", "R", "mr", "a"],
+  ["lfo", 0, "mr", "b"],
+  ["in", "L", "xl", "a"],
+  ["ml", 0, "xl", "b"],
+  ["in", "R", "xr", "a"],
+  ["mr", 0, "xr", "b"],
+  ["dep", 0, "xl", "x"],
+  ["dep", 0, "xr", "x"],
+  ["xl", 0, "out", "L"],
+  ["xr", 0, "out", "R"]
+]

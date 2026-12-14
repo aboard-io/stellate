@@ -1,0 +1,47 @@
+# @title Bass Split patch
+# @patch 15
+# @icon link
+# @about Raise Drive. Move Split to hear how much of the bass stays clean.
+
+design.tool value=2
+design.dsp name="BASS SPLIT" about="THE LOWS KEPT CLEAN UNDER SPLIT, THE REST DRIVEN" knobs=["SPLIT", "DRIVE", "LOW", "HIGH"] nodes=[
+  ["in", "IN", 30, 150],
+  ["out", "OUT", 750, 150],
+  ["sp", "KNOB", 30, 20, {"knob": 0, "lo": 60, "hi": 480, "curve": 1}],
+  ["dr", "KNOB", 150, 20, {"knob": 1, "lo": 1, "hi": 30, "curve": 1}],
+  ["lo", "KNOB", 270, 20, {"knob": 2, "lo": 0, "hi": 2}],
+  ["hi", "KNOB", 390, 20, {"knob": 3, "lo": 0, "hi": 2}],
+  ["xl", "XOVER", 150, 120, {"slope": 1}],
+  ["dl", "DRIVE", 270, 150],
+  ["gl", "GAIN", 390, 100],
+  ["hl", "GAIN", 390, 150],
+  ["al", "ADD", 510, 120],
+  ["xr", "XOVER", 150, 300, {"slope": 1}],
+  ["dR", "DRIVE", 270, 330],
+  ["gr", "GAIN", 390, 280],
+  ["hr", "GAIN", 390, 330],
+  ["ar", "ADD", 510, 300]
+] wires=[
+  ["in", "L", "xl", "in"],
+  ["sp", 0, "xl", "hz"],
+  ["xl", "low", "gl", "in"],
+  ["xl", "high", "dl", "in"],
+  ["dr", 0, "dl", "drive"],
+  ["dl", 0, "hl", "in"],
+  ["lo", 0, "gl", "amt"],
+  ["hi", 0, "hl", "amt"],
+  ["gl", 0, "al", "a"],
+  ["hl", 0, "al", "b"],
+  ["al", 0, "out", "L"],
+  ["in", "R", "xr", "in"],
+  ["sp", 0, "xr", "hz"],
+  ["xr", "low", "gr", "in"],
+  ["xr", "high", "dR", "in"],
+  ["dr", 0, "dR", "drive"],
+  ["dR", 0, "hr", "in"],
+  ["lo", 0, "gr", "amt"],
+  ["hi", 0, "hr", "amt"],
+  ["gr", 0, "ar", "a"],
+  ["hr", 0, "ar", "b"],
+  ["ar", 0, "out", "R"]
+]

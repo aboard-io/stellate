@@ -1,0 +1,51 @@
+# @title Orbit patch
+# @patch 17
+# @icon link
+# @about Use headphones. Turn Mix up and listen for the sound circling in time with the song.
+
+design.tool value=2
+design.dsp name="ORBIT" about="THE TRACK PLACED IN A SOUND FIELD AND TURNED ROUND THE LISTENER WITH THE SONG" knobs=["PLACE", "BEATS", "HEIGHT", "MIX"] nodes=[
+  ["in", "IN", 30, 150],
+  ["out", "OUT", 870, 150],
+  ["az", "KNOB", 150, 20, {"knob": 0, "lo": -180, "hi": 180}],
+  ["bt", "KNOB", 270, 20, {"knob": 1, "lo": 1, "hi": 32, "curve": 1}],
+  ["el", "KNOB", 390, 20, {"knob": 2, "lo": 0, "hi": 60}],
+  ["mx", "KNOB", 510, 20, {"knob": 3, "lo": 0, "hi": 1}],
+  ["sum", "ADD", 150, 150],
+  ["half", "GAIN", 270, 150, {"amt": 0.5}],
+  ["clk", "CLOCK", 270, 260],
+  ["cv", "CONTROL", 390, 260],
+  ["deg", "Cx", 510, 260, {"b": 360}],
+  ["enc", "ENCODE", 390, 150],
+  ["rot", "ROTATE", 510, 150],
+  ["dec", "DECODE", 630, 150, {"width": 60, "shape": 0.5}],
+  ["ml", "MIX", 750, 100],
+  ["mr", "MIX", 750, 200]
+] wires=[
+  ["in", "L", "sum", "a"],
+  ["in", "R", "sum", "b"],
+  ["sum", 0, "half", "in"],
+  ["half", 0, "enc", "in"],
+  ["az", 0, "enc", "az"],
+  ["el", 0, "enc", "el"],
+  ["bt", 0, "clk", "beats"],
+  ["clk", 0, "cv", "in"],
+  ["cv", 0, "deg", "a"],
+  ["deg", 0, "rot", "yaw"],
+  ["enc", "w", "rot", "w"],
+  ["enc", "x", "rot", "x"],
+  ["enc", "y", "rot", "y"],
+  ["enc", "z", "rot", "z"],
+  ["rot", "w", "dec", "w"],
+  ["rot", "x", "dec", "x"],
+  ["rot", "y", "dec", "y"],
+  ["rot", "z", "dec", "z"],
+  ["in", "L", "ml", "a"],
+  ["dec", "l", "ml", "b"],
+  ["mx", 0, "ml", "x"],
+  ["in", "R", "mr", "a"],
+  ["dec", "r", "mr", "b"],
+  ["mx", 0, "mr", "x"],
+  ["ml", 0, "out", "L"],
+  ["mr", 0, "out", "R"]
+]

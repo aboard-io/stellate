@@ -88,6 +88,8 @@ The first two expressions create lists of pitches. The command writes notes to t
 
 ## From source to the DSP
 
+[DSP patches](../ui/spl/README.md#wire-a-dsp-patch) use `design.dsp` in the [factory](../ui/spl/effects/patch-tremolo.spl) and [studios](../ui/spl/studios/tool-tape-loop.spl). The catalog generator validates their nodes and wires with `S88Micro.patch` and compiles them before publishing the definitions. The board, Script and studio cards use the same graph builder. Graphs with formulas, nested blocks or rack metadata retain their individual editing commands.
+
 Follow [Tremolo](../ui/spl/effects/tremolo.spl) from the editor to an insert.
 
 1. **Read the draft.** [The SPL reader](../ui/os/core/spl.js) splits statements into tokens. The editor passes a command check to the parser. [The editor](../ui/os/app/spl-editor.js) compares command and argument names with the registry without evaluating their values. The console, completion and command browser share the argument list. For Tab, the reader can recover names above the caret even before the last `end` exists. The [catalog builder](../tools/spl_catalog.mjs) indexes library definitions and imports.

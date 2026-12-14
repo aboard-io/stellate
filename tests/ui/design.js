@@ -163,7 +163,7 @@ module.exports = (H, assert) => {
       }
       assert.strictEqual(D.length, MC.NATIVES.length + OWN.length, 'every insert of the machine is there to open, and the factory\'s own after them: ' + D.length);
       assert.deepStrictEqual(D.slice(MC.NATIVES.length).map(m => m.name), OWN, 'the factory\'s own (49.4) last');
-      const PORTS = ['TRANCE GATE', 'CHOPPER', 'FILTER', 'DRIVE', 'CRUSHER', 'AUTOPAN', 'COMPRESSOR', 'NOISE GATE', 'WAH', 'TREMOLO', 'EXCITER', 'DE-ESSER', 'RING MOD', 'LO-FI', 'ECHO'].concat(OWN);
+      const PORTS = ['TRANCE GATE', 'CHOPPER', 'FILTER', 'DRIVE', 'CRUSHER', 'AUTOPAN', 'COMPRESSOR', 'NOISE GATE', 'WAH', 'TREMOLO', 'EXCITER', 'DE-ESSER', 'RING MOD', 'LO-FI', 'ECHO', 'PING-PONG', 'WIDER'].concat(OWN);
       assert.deepStrictEqual(D.filter(m => m.ported).map(m => m.name).sort(), PORTS.slice().sort(), 'the ECHO and the simple inserts are ported to microcode, the others open as native blocks');
       assert.deepStrictEqual(A.designOpenOpts().map(o=>o.hint),D.map(m=>m.ported?'SPL':'NATIVE'));
       // (the screen's prices for the DSP-88's budget are the engine's: S88Micro.NATIVES is held to Model.cpp by s88micro)
@@ -1424,6 +1424,25 @@ module.exports = (H, assert) => {
       assert.strictEqual(d.wet[0].length,d.dry.length);
       assert(d.wet[0].some((v,i)=>i>d.scopeSamples && v!==0));
       lints('Diffuser preview');
+    } finally { Doc.load(original); Object.assign(U.spl,saved); Object.assign(U.design,design); H.frames(1); }
+  };
+  T['design: Ping-Pong previews two long repeats across tempo changes'] = async () => {
+    const original=V.clone(M.song), saved={...U.spl}, design={...U.design};
+    try {
+      await C.exec('song.init',{}, {confirmed:true}); H.page('design');
+      C.exec('song.bpm',{value:120});
+      await C.exec('spl.open',{name:'effects/ping-pong'});
+      C.exec('spl.effect',{k:0,value:100});
+      for (const bpm of [120,160]) {
+        if (bpm!==120) C.exec('song.bpm',{value:bpm});
+        assert(await H.until(()=>A.effectDraft()?.wet));
+        const d=A.effectDraft(), step=Math.round(4*d.samplesPerBeat);
+        assert.strictEqual(d.wet[0].length,Math.round(9*60*32000/bpm));
+        assert.strictEqual(d.values[0],100);
+        const level=(c,i)=>d.wet[c].slice(i*step,i*step+1024).reduce((s,x)=>s+x*x,0);
+        assert(level(0,1)>level(1,1)*10 && level(1,2)>level(0,2)*10);
+        lints('Ping-Pong '+bpm);
+      }
     } finally { Doc.load(original); Object.assign(U.spl,saved); Object.assign(U.design,design); H.frames(1); }
   };
   T['design: Tremolo follows tempo edits across preview blocks'] = async () => {
@@ -3100,6 +3119,15 @@ end`);
       H.clickId('dz.q0.t'); assert(K.edit && K.edit.id === 'dz.q0.t', 'the value opens to type'); lints('a setting being typed');
       H.key('Backspace'); H.type('0.5'); H.key('Enter');
       assert.strictEqual(M.song.micro[k].graph.nodes.find(n => n.id === 'dl').p.secs, 0.5, 'typed: 0.5 s');
+      const patch=A.designText(M.song.micro[k]);
+      assert(patch.includes('design.dsp') && patch.includes('"secs":0.5'));
+      const error=await A.designFromText(patch.replace('"secs":0.5','"secs":-1'));
+      assert(!error.ok && error.line===patch.split('\n').findIndex(line=>line.includes('"secs":0.5'))+1);
+      assert.strictEqual(A.designText(M.song.micro[k]),patch,'invalid patch leaves the board intact');
+      const changed=await A.designFromText(patch.replace('"secs":0.5','"secs":0.75'));
+      assert(changed.ok && M.song.micro[k].graph.nodes.find(n=>n.id==='dl').p.secs===0.75);
+      Doc.undo();
+      assert.strictEqual(A.designText(M.song.micro[k]),patch);
     } finally { U.design.view = 0; U.design.text = null; U.design.terr = ''; K.edit = null; Doc.load(start); H.frames(1); }
   };
   return T;

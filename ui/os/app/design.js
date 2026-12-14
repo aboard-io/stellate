@@ -148,149 +148,49 @@ const faceNames = (/** @type {unknown} */ spec, /** @type {string[]} */ have) =>
   return Object.keys(o).length ? o : null; };
 const newId = (/** @type {MicroGraph} */ g, /** @type {string} */ type) => { const base = type.toLowerCase().replace(/[^a-z]/g, '') || 'n'; let k = 1; while (g.nodes.some(n => n.id === base + k)) ++k; return base + k; };
 
-// ---- the factory's designs: each a patch, to start from
-/** @type {{ name: string, about: string, knobs: string[], nodes: [string, string, number, number, Record<string, number>?][], wires: [string, string | number, string, string | number][] }[]} */
-const FACTORY = [
-  { name: 'TAPE DELAY', about: 'AN ECHO THROUGH A DARKENING LOOP', knobs: ['TIME', 'FEEDBACK', 'TONE', 'DRIVE'],
-    nodes: [['in', 'IN', 30, 150], ['out', 'OUT', 600, 150], ['time', 'KNOB', 30, 40, { knob: 0, lo: 0.05, hi: 1.2, curve: 1 }], ['fb', 'KNOB', 150, 40, { knob: 1, lo: 0, hi: 0.9 }],
-      ['tone', 'KNOB', 270, 40, { knob: 2, lo: 800, hi: 12000, curve: 1 }], ['drv', 'KNOB', 390, 40, { knob: 3, lo: 1, hi: 4 }],
-      ['dl', 'DELAY', 150, 260, { secs: 0.3, max: 1.3 }], ['dr', 'DELAY', 150, 360, { secs: 0.3, max: 1.3 }], ['lp', 'LOWPASS', 270, 260], ['rp', 'LOWPASS', 270, 360],
-      ['sl', 'DRIVE', 390, 260], ['sr', 'DRIVE', 390, 360], ['gl', 'GAIN', 510, 260], ['gr', 'GAIN', 510, 360], ['al', 'ADD', 150, 170], ['ar', 'ADD', 270, 170]],
-    wires: [['in', 'L', 'al', 'a'], ['in', 'R', 'ar', 'a'], ['gl', 0, 'al', 'b'], ['gr', 0, 'ar', 'b'], ['al', 0, 'dl', 'in'], ['ar', 0, 'dr', 'in'], ['time', 0, 'dl', 'secs'], ['time', 0, 'dr', 'secs'],
-      ['dl', 0, 'lp', 'in'], ['dr', 0, 'rp', 'in'], ['tone', 0, 'lp', 'hz'], ['tone', 0, 'rp', 'hz'], ['lp', 0, 'sl', 'in'], ['rp', 0, 'sr', 'in'], ['drv', 0, 'sl', 'drive'], ['drv', 0, 'sr', 'drive'],
-      ['sl', 0, 'gl', 'in'], ['sr', 0, 'gr', 'in'], ['fb', 0, 'gl', 'amt'], ['fb', 0, 'gr', 'amt'], ['sl', 0, 'out', 'L'], ['sr', 0, 'out', 'R']] },
-  { name: 'AUTO-WAH', about: 'A LOW-PASS OPENED BY HOW LOUD THE TRACK IS', knobs: ['FROM', 'RANGE', 'SPEED', 'PEAK'],
-    nodes: [['in', 'IN', 30, 150], ['out', 'OUT', 600, 150], ['env', 'FOLLOW', 130, 40, { ms: 30 }], ['ctl', 'CONTROL', 240, 40], ['from', 'KNOB', 30, 300, { knob: 0, lo: 200, hi: 2000, curve: 1 }],
-      ['rng', 'KNOB', 130, 300, { knob: 1, lo: 0, hi: 12000 }], ['amt', 'Cx', 340, 60], ['hz', 'C+', 340, 160], ['l', 'LOWPASS', 470, 120, { q: 4 }], ['r', 'LOWPASS', 470, 220, { q: 4 }]],
-    wires: [['in', 'L', 'env', 'in'], ['env', 0, 'ctl', 'in'], ['ctl', 0, 'amt', 'a'], ['rng', 0, 'amt', 'b'], ['amt', 0, 'hz', 'a'], ['from', 0, 'hz', 'b'],
-      ['in', 'L', 'l', 'in'], ['in', 'R', 'r', 'in'], ['hz', 0, 'l', 'hz'], ['hz', 0, 'r', 'hz'], ['l', 0, 'out', 'L'], ['r', 0, 'out', 'R']] },
-  { name: 'TREMOLO', about: 'THE LEVEL SWUNG BY A SINE', knobs: ['RATE', 'DEPTH', 'P3', 'P4'],
-    nodes: [['in', 'IN', 30, 150], ['out', 'OUT', 600, 150], ['rate', 'KNOB', 30, 40, { knob: 0, lo: 0.5, hi: 12, curve: 1 }], ['dep', 'KNOB', 150, 40, { knob: 1, lo: 0, hi: 0.5 }],
-      ['lfo', 'LFO', 270, 40], ['one', 'NUMBER', 270, 300, { v: 1 }], ['sum', 'ADD', 390, 60], ['ml', 'MULT', 480, 130], ['mr', 'MULT', 480, 210]],
-    wires: [['rate', 0, 'lfo', 'hz'], ['dep', 0, 'lfo', 'depth'], ['lfo', 0, 'sum', 'a'], ['one', 0, 'sum', 'b'], ['in', 'L', 'ml', 'a'], ['sum', 0, 'ml', 'b'], ['in', 'R', 'mr', 'a'], ['sum', 0, 'mr', 'b'], ['ml', 0, 'out', 'L'], ['mr', 0, 'out', 'R']] },
-  { name: 'RING MOD', about: 'THE TRACK TIMES A SINE, FOR BELLS AND ROBOTS', knobs: ['PITCH', 'DEPTH', 'P3', 'P4'],
-    nodes: [['in', 'IN', 30, 150], ['out', 'OUT', 600, 150], ['hz', 'KNOB', 30, 40, { knob: 0, lo: 30, hi: 2000, curve: 1 }], ['lfo', 'LFO', 150, 40], ['ml', 'MULT', 300, 130], ['mr', 'MULT', 300, 210],
-      ['dep', 'KNOB', 300, 300, { knob: 1, lo: 0, hi: 1 }], ['xl', 'MIX', 450, 130], ['xr', 'MIX', 450, 210]],
-    wires: [['hz', 0, 'lfo', 'hz'], ['in', 'L', 'ml', 'a'], ['lfo', 0, 'ml', 'b'], ['in', 'R', 'mr', 'a'], ['lfo', 0, 'mr', 'b'], ['in', 'L', 'xl', 'a'], ['ml', 0, 'xl', 'b'], ['in', 'R', 'xr', 'a'], ['mr', 0, 'xr', 'b'],
-      ['dep', 0, 'xl', 'x'], ['dep', 0, 'xr', 'x'], ['xl', 0, 'out', 'L'], ['xr', 0, 'out', 'R']] },
-  { name: 'DIRT BOX', about: 'DRIVEN, THEN TAMED', knobs: ['DRIVE', 'TONE', 'LEVEL', 'P4'],
-    nodes: [['in', 'IN', 30, 150], ['out', 'OUT', 600, 150], ['drv', 'KNOB', 30, 40, { knob: 0, lo: 1, hi: 30, curve: 1 }], ['tone', 'KNOB', 150, 40, { knob: 1, lo: 600, hi: 9000, curve: 1 }],
-      ['lvl', 'KNOB', 270, 40, { knob: 2, lo: 0.1, hi: 1 }], ['dl', 'DRIVE', 150, 130], ['dr', 'DRIVE', 150, 210], ['fl', 'LOWPASS', 300, 130], ['fr', 'LOWPASS', 300, 210], ['gl', 'GAIN', 450, 130], ['gr', 'GAIN', 450, 210]],
-    wires: [['in', 'L', 'dl', 'in'], ['in', 'R', 'dr', 'in'], ['drv', 0, 'dl', 'drive'], ['drv', 0, 'dr', 'drive'], ['dl', 0, 'fl', 'in'], ['dr', 0, 'fr', 'in'], ['tone', 0, 'fl', 'hz'], ['tone', 0, 'fr', 'hz'],
-      ['fl', 0, 'gl', 'in'], ['fr', 0, 'gr', 'in'], ['lvl', 0, 'gl', 'amt'], ['lvl', 0, 'gr', 'amt'], ['gl', 0, 'out', 'L'], ['gr', 0, 'out', 'R']] },
-  // (49.6) the spectral ones: each a frame late (an FFT of 2048: 43 ms at 48 kHz)
-  { name: 'SPECTRAL FREEZE', about: 'HOLD PAST HALF: THE SOUND HELD STILL, STILL MOVING', knobs: ['HOLD', 'P2', 'P3', 'P4'],
-    nodes: [['in', 'IN', 30, 150], ['out', 'OUT', 600, 150], ['hold', 'KNOB', 30, 40, { knob: 0, lo: 0, hi: 1 }], ['fl', 'FFT', 150, 130, { size: 2048 }], ['fr', 'FFT', 150, 230, { size: 2048 }],
-      ['zl', 'FREEZE', 300, 130], ['zr', 'FREEZE', 300, 230], ['il', 'IFFT', 450, 130], ['ir', 'IFFT', 450, 230]],
-    wires: [['in', 'L', 'fl', 'in'], ['in', 'R', 'fr', 'in'], ['fl', 0, 'zl', 'spec'], ['fr', 0, 'zr', 'spec'], ['hold', 0, 'zl', 'hold'], ['hold', 0, 'zr', 'hold'],
-      ['zl', 0, 'il', 'spec'], ['zr', 0, 'ir', 'spec'], ['il', 0, 'out', 'L'], ['ir', 0, 'out', 'R']] },
-  { name: 'SPECTRAL BLUR', about: 'EACH PARTIAL SMEARED INTO THE NEXT', knobs: ['BLUR', 'P2', 'P3', 'P4'],
-    nodes: [['in', 'IN', 30, 150], ['out', 'OUT', 600, 150], ['amt', 'KNOB', 30, 40, { knob: 0, lo: 0.5, hi: 0.995 }], ['fl', 'FFT', 150, 130, { size: 2048 }], ['fr', 'FFT', 150, 230, { size: 2048 }],
-      ['bl', 'BLUR', 300, 130], ['br', 'BLUR', 300, 230], ['il', 'IFFT', 450, 130], ['ir', 'IFFT', 450, 230]],
-    wires: [['in', 'L', 'fl', 'in'], ['in', 'R', 'fr', 'in'], ['fl', 0, 'bl', 'spec'], ['fr', 0, 'br', 'spec'], ['amt', 0, 'bl', 'amt'], ['amt', 0, 'br', 'amt'],
-      ['bl', 0, 'il', 'spec'], ['br', 0, 'ir', 'spec'], ['il', 0, 'out', 'L'], ['ir', 0, 'out', 'R']] },
-  // (the track becoming its KEY; with no KEY, the left becoming the right)
-  { name: 'SPECTRAL MORPH', about: 'THE TRACK BECOMING ITS KEY: LEVELS, THEN PHASES', knobs: ['LEVELS', 'PHASES', 'P3', 'P4'],
-    nodes: [['in', 'IN', 30, 150], ['out', 'OUT', 640, 150], ['mag', 'KNOB', 250, 30, { knob: 0, lo: 0, hi: 1 }], ['ph', 'KNOB', 370, 30, { knob: 1, lo: 0, hi: 1 }],
-      ['key', 'KEY', 30, 260], ['sum', 'ADD', 110, 100], ['mid', 'GAIN', 170, 100, { amt: 0.5 }], ['xa', 'MIX', 250, 130], ['xb', 'MIX', 250, 230],
-      ['fl', 'FFT', 340, 130, { size: 2048 }], ['fr', 'FFT', 340, 230, { size: 2048 }], ['m', 'MORPH', 440, 170], ['i', 'IFFT', 540, 170]],
-    wires: [['in', 'L', 'sum', 'a'], ['in', 'R', 'sum', 'b'], ['sum', 0, 'mid', 'in'], ['in', 'L', 'xa', 'a'], ['mid', 0, 'xa', 'b'], ['key', 'on', 'xa', 'x'],
-      ['in', 'R', 'xb', 'a'], ['key', 'key', 'xb', 'b'], ['key', 'on', 'xb', 'x'], ['xa', 0, 'fl', 'in'], ['xb', 0, 'fr', 'in'],
-      ['fl', 0, 'm', 'a'], ['fr', 0, 'm', 'b'], ['mag', 0, 'm', 'mag'], ['ph', 0, 'm', 'phase'], ['m', 0, 'i', 'spec'], ['i', 0, 'out', 'L'], ['i', 0, 'out', 'R']] },
-  { name: 'WHISPER/ROBOT', about: 'EVERY PHASE ZERO, OR EVERY PHASE AT RANDOM', knobs: ['WHISPER', 'P2', 'P3', 'P4'],
-    nodes: [['in', 'IN', 30, 150], ['out', 'OUT', 600, 150], ['x', 'KNOB', 30, 40, { knob: 0, lo: 0, hi: 1 }], ['fl', 'FFT', 130, 130], ['fr', 'FFT', 130, 270],
-      ['rl', 'ROBOT', 240, 100], ['wl', 'ROBOT', 240, 160, { whisper: 1 }], ['rr', 'ROBOT', 240, 240], ['wr', 'ROBOT', 240, 300, { whisper: 1 }],
-      ['al', 'IFFT', 350, 100], ['bl', 'IFFT', 350, 160], ['ar', 'IFFT', 350, 240], ['br', 'IFFT', 350, 300], ['ml', 'MIX', 470, 130], ['mr', 'MIX', 470, 270]],
-    wires: [['in', 'L', 'fl', 'in'], ['in', 'R', 'fr', 'in'], ['fl', 0, 'rl', 'spec'], ['fl', 0, 'wl', 'spec'], ['fr', 0, 'rr', 'spec'], ['fr', 0, 'wr', 'spec'],
-      ['rl', 0, 'al', 'spec'], ['wl', 0, 'bl', 'spec'], ['rr', 0, 'ar', 'spec'], ['wr', 0, 'br', 'spec'], ['al', 0, 'ml', 'a'], ['bl', 0, 'ml', 'b'], ['ar', 0, 'mr', 'a'], ['br', 0, 'mr', 'b'],
-      ['x', 0, 'ml', 'x'], ['x', 0, 'mr', 'x'], ['ml', 0, 'out', 'L'], ['mr', 0, 'out', 'R']] },
-  { name: 'CAB SIM', about: 'DRIVEN INTO A SMALL CLOSED BOX', knobs: ['DRIVE', 'LEVEL', 'P3', 'P4'],
-    nodes: [['in', 'IN', 30, 150], ['out', 'OUT', 600, 150], ['drv', 'KNOB', 30, 40, { knob: 0, lo: 1, hi: 30, curve: 1 }], ['lvl', 'KNOB', 300, 40, { knob: 1, lo: 0.02, hi: 0.5 }],
-      ['dl', 'DRIVE', 150, 130], ['dr', 'DRIVE', 150, 230], ['cl', 'CONV', 300, 130, { ir: 3, ms: 20 }], ['cr', 'CONV', 300, 230, { ir: 3, ms: 20 }], ['gl', 'GAIN', 450, 130], ['gr', 'GAIN', 450, 230]],
-    wires: [['in', 'L', 'dl', 'in'], ['in', 'R', 'dr', 'in'], ['drv', 0, 'dl', 'drive'], ['drv', 0, 'dr', 'drive'], ['dl', 0, 'cl', 'in'], ['dr', 0, 'cr', 'in'],
-      ['cl', 0, 'gl', 'in'], ['cr', 0, 'gr', 'in'], ['lvl', 0, 'gl', 'amt'], ['lvl', 0, 'gr', 'amt'], ['gl', 0, 'out', 'L'], ['gr', 0, 'out', 'R']] },
-  { name: 'ESCALATOR', about: 'THE LOUDEST PARTIALS, BY ROBOT, CLIMBING FOREVER', knobs: ['KEEP', 'CLIMB', 'HEIGHT', 'P4'],
-    nodes: [['in', 'IN', 30, 150], ['out', 'OUT', 600, 150], ['n', 'KNOB', 30, 40, { knob: 0, lo: 2, hi: 64 }], ['hz', 'KNOB', 130, 40, { knob: 1, lo: 0.05, hi: 2, curve: 1 }],
-      ['top', 'KNOB', 230, 40, { knob: 2, lo: 4, hi: 200 }], ['ramp', 'RAMP', 130, 300], ['ctl', 'CONTROL', 230, 300], ['up', 'Cx', 330, 300],
-      ['sum', 'ADD', 100, 150], ['f', 'FFT', 200, 150], ['k', 'KEEP', 300, 150], ['s', 'SHIFT', 400, 150], ['r', 'ROBOT', 470, 220], ['i', 'IFFT', 520, 150]],
-    wires: [['in', 'L', 'sum', 'a'], ['in', 'R', 'sum', 'b'], ['sum', 0, 'f', 'in'], ['f', 0, 'k', 'spec'], ['n', 0, 'k', 'n'], ['k', 0, 's', 'spec'],
-      ['hz', 0, 'ramp', 'hz'], ['ramp', 0, 'ctl', 'in'], ['ctl', 0, 'up', 'a'], ['top', 0, 'up', 'b'], ['up', 0, 's', 'bins'],
-      ['s', 0, 'r', 'spec'], ['r', 0, 'i', 'spec'], ['i', 0, 'out', 'L'], ['i', 0, 'out', 'R']] },
-  // a DJ's isolator: 4th-order Linkwitz-Riley crossovers (two Butterworth sections each), the low band through the upper
-  // crossover's allpass so the three add back flat (section 71)
-  { name: 'ISOLATOR', about: 'THREE BANDS ON CROSSOVERS THAT ADD BACK FLAT, EACH TURNED UP OR OFF', knobs: ['LOW', 'MID', 'HIGH', 'SPLIT'],
-    nodes: [['in', 'IN', 30, 230], ['out', 'OUT', 870, 230], ['low', 'KNOB', 30, 20, { knob: 0, lo: 0, hi: 2 }], ['mid', 'KNOB', 150, 20, { knob: 1, lo: 0, hi: 2 }], ['high', 'KNOB', 270, 20, { knob: 2, lo: 0, hi: 2 }], ['f1', 'KNOB', 390, 20, { knob: 3, lo: 100, hi: 800, curve: 1 }],
-      ['f2', 'Cx', 510, 20, { b: 8 }], ['llo1', 'LOWPASS', 150, 120], ['llo2', 'LOWPASS', 270, 120], ['lap', 'ALLPASS', 390, 120], ['lup1', 'HIGHPASS', 150, 180], ['lup2', 'HIGHPASS', 270, 180],
-      ['lmi1', 'LOWPASS', 390, 180], ['lmi2', 'LOWPASS', 510, 180], ['lhi1', 'HIGHPASS', 390, 240], ['lhi2', 'HIGHPASS', 510, 240], ['lgl', 'GAIN', 510, 120], ['lgm', 'GAIN', 630, 180],
-      ['lgh', 'GAIN', 630, 240], ['la1', 'ADD', 750, 120], ['la2', 'ADD', 750, 180], ['rlo1', 'LOWPASS', 150, 360], ['rlo2', 'LOWPASS', 270, 360], ['rap', 'ALLPASS', 390, 360],
-      ['rup1', 'HIGHPASS', 150, 420], ['rup2', 'HIGHPASS', 270, 420], ['rmi1', 'LOWPASS', 390, 420], ['rmi2', 'LOWPASS', 510, 420], ['rhi1', 'HIGHPASS', 390, 480], ['rhi2', 'HIGHPASS', 510, 480],
-      ['rgl', 'GAIN', 510, 360], ['rgm', 'GAIN', 630, 420], ['rgh', 'GAIN', 630, 480], ['ra1', 'ADD', 750, 360], ['ra2', 'ADD', 750, 420]],
-    wires: [['f1', 0, 'f2', 'a'], ['in', 'L', 'llo1', 'in'], ['llo1', 0, 'llo2', 'in'], ['llo2', 0, 'lap', 'in'], ['in', 'L', 'lup1', 'in'], ['lup1', 0, 'lup2', 'in'],
-      ['lup2', 0, 'lmi1', 'in'], ['lmi1', 0, 'lmi2', 'in'], ['lup2', 0, 'lhi1', 'in'], ['lhi1', 0, 'lhi2', 'in'], ['f1', 0, 'llo1', 'hz'], ['f1', 0, 'llo2', 'hz'],
-      ['f1', 0, 'lup1', 'hz'], ['f1', 0, 'lup2', 'hz'], ['f2', 0, 'lap', 'hz'], ['f2', 0, 'lmi1', 'hz'], ['f2', 0, 'lmi2', 'hz'], ['f2', 0, 'lhi1', 'hz'],
-      ['f2', 0, 'lhi2', 'hz'], ['lap', 0, 'lgl', 'in'], ['lmi2', 0, 'lgm', 'in'], ['lhi2', 0, 'lgh', 'in'], ['low', 0, 'lgl', 'amt'], ['mid', 0, 'lgm', 'amt'],
-      ['high', 0, 'lgh', 'amt'], ['lgl', 0, 'la1', 'a'], ['lgm', 0, 'la1', 'b'], ['la1', 0, 'la2', 'a'], ['lgh', 0, 'la2', 'b'], ['la2', 0, 'out', 'L'],
-      ['in', 'R', 'rlo1', 'in'], ['rlo1', 0, 'rlo2', 'in'], ['rlo2', 0, 'rap', 'in'], ['in', 'R', 'rup1', 'in'], ['rup1', 0, 'rup2', 'in'], ['rup2', 0, 'rmi1', 'in'],
-      ['rmi1', 0, 'rmi2', 'in'], ['rup2', 0, 'rhi1', 'in'], ['rhi1', 0, 'rhi2', 'in'], ['f1', 0, 'rlo1', 'hz'], ['f1', 0, 'rlo2', 'hz'], ['f1', 0, 'rup1', 'hz'],
-      ['f1', 0, 'rup2', 'hz'], ['f2', 0, 'rap', 'hz'], ['f2', 0, 'rmi1', 'hz'], ['f2', 0, 'rmi2', 'hz'], ['f2', 0, 'rhi1', 'hz'], ['f2', 0, 'rhi2', 'hz'],
-      ['rap', 0, 'rgl', 'in'], ['rmi2', 0, 'rgm', 'in'], ['rhi2', 0, 'rgh', 'in'], ['low', 0, 'rgl', 'amt'], ['mid', 0, 'rgm', 'amt'], ['high', 0, 'rgh', 'amt'],
-      ['rgl', 0, 'ra1', 'a'], ['rgm', 0, 'ra1', 'b'], ['ra1', 0, 'ra2', 'a'], ['rgh', 0, 'ra2', 'b'], ['ra2', 0, 'out', 'R']] },
-  // a feedback delay network of four lines: the Hadamard matrix of 4 in sums and differences, a damping low-pass in each
-  // loop; SIZE scales the four lines' times together, x0.5 .. x2 (section 71)
-  { name: 'FDN 4', about: 'FOUR DELAYS FED BACK THROUGH A MIXING MATRIX: A SMALL, DENSE ROOM', knobs: ['DECAY', 'TONE', 'SIZE', 'P4'],
-    nodes: [['in', 'IN', 30, 300], ['out', 'OUT', 990, 300], ['decay', 'KNOB', 150, 20, { knob: 0, lo: 0, hi: 0.49 }], ['tone', 'KNOB', 270, 20, { knob: 1, lo: 1000, hi: 16000, curve: 1 }], ['size', 'KNOB', 30, 60, { knob: 2, lo: 0.5, hi: 2, curve: 1 }], ['x1', 'ADD', 270, 150], ['d1', 'DELAY', 390, 150, { secs: 0.0446, max: 0.14 }], ['t1', 'Cx', 150, 190, { b: 0.0446 }],
-      ['lp1', 'LOWPASS', 750, 150], ['g1', 'GAIN', 870, 150], ['x2', 'ADD', 270, 240], ['d2', 'DELAY', 390, 240, { secs: 0.0557, max: 0.14 }], ['t2', 'Cx', 150, 280, { b: 0.0557 }], ['lp2', 'LOWPASS', 750, 240], ['g2', 'GAIN', 870, 240],
-      ['x3', 'ADD', 270, 330], ['d3', 'DELAY', 390, 330, { secs: 0.0617, max: 0.14 }], ['t3', 'Cx', 150, 370, { b: 0.0617 }], ['lp3', 'LOWPASS', 750, 330], ['g3', 'GAIN', 870, 330], ['x4', 'ADD', 270, 420], ['d4', 'DELAY', 390, 420, { secs: 0.0656, max: 0.14 }], ['t4', 'Cx', 150, 460, { b: 0.0656 }],
-      ['lp4', 'LOWPASS', 750, 420], ['g4', 'GAIN', 870, 420], ['n2', 'GAIN', 510, 150, { amt: -1 }], ['n4', 'GAIN', 510, 330, { amt: -1 }], ['s12', 'ADD', 510, 60], ['m12', 'ADD', 510, 240],
-      ['s34', 'ADD', 510, 420], ['m34', 'ADD', 510, 510], ['ns', 'GAIN', 630, 420, { amt: -1 }], ['nm', 'GAIN', 630, 510, { amt: -1 }], ['h1', 'ADD', 630, 60], ['h2', 'ADD', 630, 150],
-      ['h3', 'ADD', 630, 240], ['h4', 'ADD', 630, 330], ['ol', 'ADD', 870, 510], ['or', 'ADD', 990, 510]],
-    wires: [['size', 0, 't1', 'a'], ['size', 0, 't2', 'a'], ['size', 0, 't3', 'a'], ['size', 0, 't4', 'a'], ['t1', 0, 'd1', 'secs'], ['t2', 0, 'd2', 'secs'], ['t3', 0, 'd3', 'secs'], ['t4', 0, 'd4', 'secs'],
-      ['in', 'L', 'x1', 'a'], ['g1', 0, 'x1', 'b'], ['x1', 0, 'd1', 'in'], ['h1', 0, 'lp1', 'in'], ['tone', 0, 'lp1', 'hz'], ['lp1', 0, 'g1', 'in'],
-      ['decay', 0, 'g1', 'amt'], ['in', 'R', 'x2', 'a'], ['g2', 0, 'x2', 'b'], ['x2', 0, 'd2', 'in'], ['h2', 0, 'lp2', 'in'], ['tone', 0, 'lp2', 'hz'],
-      ['lp2', 0, 'g2', 'in'], ['decay', 0, 'g2', 'amt'], ['in', 'L', 'x3', 'a'], ['g3', 0, 'x3', 'b'], ['x3', 0, 'd3', 'in'], ['h3', 0, 'lp3', 'in'],
-      ['tone', 0, 'lp3', 'hz'], ['lp3', 0, 'g3', 'in'], ['decay', 0, 'g3', 'amt'], ['in', 'R', 'x4', 'a'], ['g4', 0, 'x4', 'b'], ['x4', 0, 'd4', 'in'],
-      ['h4', 0, 'lp4', 'in'], ['tone', 0, 'lp4', 'hz'], ['lp4', 0, 'g4', 'in'], ['decay', 0, 'g4', 'amt'], ['d2', 0, 'n2', 'in'], ['d4', 0, 'n4', 'in'],
-      ['d1', 0, 's12', 'a'], ['d2', 0, 's12', 'b'], ['d1', 0, 'm12', 'a'], ['n2', 0, 'm12', 'b'], ['d3', 0, 's34', 'a'], ['d4', 0, 's34', 'b'],
-      ['d3', 0, 'm34', 'a'], ['n4', 0, 'm34', 'b'], ['s34', 0, 'ns', 'in'], ['m34', 0, 'nm', 'in'], ['s12', 0, 'h1', 'a'], ['s34', 0, 'h1', 'b'],
-      ['m12', 0, 'h2', 'a'], ['m34', 0, 'h2', 'b'], ['s12', 0, 'h3', 'a'], ['ns', 0, 'h3', 'b'], ['m12', 0, 'h4', 'a'], ['nm', 0, 'h4', 'b'],
-      ['d1', 0, 'ol', 'a'], ['d3', 0, 'ol', 'b'], ['d2', 0, 'or', 'a'], ['d4', 0, 'or', 'b'], ['ol', 0, 'out', 'L'], ['or', 0, 'out', 'R']] },
-  // (spec 73) a vocoder from the bank's nodes: the track's sixteen bands' levels laid on the KEY's (no KEY: the track's own), spread
-  { name: 'BANK VOCODER', about: 'THE TRACK\'S BANDS\' LEVELS ON THE KEY\'S BANDS', knobs: ['RELEASE', 'SPREAD', 'LEVEL', 'P4'],
-    nodes: [['in', 'IN', 30, 150], ['out', 'OUT', 740, 150], ['key', 'KEY', 30, 300], ['sum', 'ADD', 130, 100], ['src', 'MIX', 250, 260], ['b1', 'BANK', 250, 100, { bands: 16, lo: 120, hi: 7200, q: 5, steep: 1 }],
-      ['e', 'ENVS', 370, 100, { rise: 2 }], ['b2', 'BANK', 370, 260, { bands: 16, lo: 120, hi: 7200, q: 5, steep: 1 }], ['x', 'TIMES', 490, 180], ['s', 'SPREAD', 610, 180],
-      ['g', 'GAIN', 650, 80], ['h', 'GAIN', 650, 280], ['rel', 'KNOB', 370, 20, { knob: 0, lo: 10, hi: 300, curve: 1 }], ['wid', 'KNOB', 490, 20, { knob: 1, lo: 0, hi: 1 }], ['lvl', 'KNOB', 610, 20, { knob: 2, lo: 0, hi: 4 }]],
-    wires: [['in', 'L', 'sum', 'a'], ['in', 'R', 'sum', 'b'], ['sum', 0, 'b1', 'in'], ['b1', 0, 'e', 'bands'], ['rel', 0, 'e', 'fall'], ['sum', 0, 'src', 'a'], ['key', 'key', 'src', 'b'], ['key', 'on', 'src', 'x'],
-      ['src', 0, 'b2', 'in'], ['e', 0, 'x', 'a'], ['b2', 0, 'x', 'b'], ['x', 0, 's', 'bands'], ['wid', 0, 's', 'width'], ['s', 'L', 'g', 'in'], ['s', 'R', 'h', 'in'],
-      ['lvl', 0, 'g', 'amt'], ['lvl', 0, 'h', 'amt'], ['g', 0, 'out', 'L'], ['h', 0, 'out', 'R']] },
-  // (spec 74) the library's blocks: crossovers, the steep filters, the sound field
-  { name: 'BASS SPLIT', about: 'THE LOWS KEPT CLEAN UNDER SPLIT, THE REST DRIVEN', knobs: ['SPLIT', 'DRIVE', 'LOW', 'HIGH'],
-    nodes: [['in', 'IN', 30, 150], ['out', 'OUT', 750, 150], ['sp', 'KNOB', 30, 20, { knob: 0, lo: 60, hi: 480, curve: 1 }], ['dr', 'KNOB', 150, 20, { knob: 1, lo: 1, hi: 30, curve: 1 }],
-      ['lo', 'KNOB', 270, 20, { knob: 2, lo: 0, hi: 2 }], ['hi', 'KNOB', 390, 20, { knob: 3, lo: 0, hi: 2 }],
-      ['xl', 'XOVER', 150, 120, { slope: 1 }], ['dl', 'DRIVE', 270, 150], ['gl', 'GAIN', 390, 100], ['hl', 'GAIN', 390, 150], ['al', 'ADD', 510, 120],
-      ['xr', 'XOVER', 150, 300, { slope: 1 }], ['dR', 'DRIVE', 270, 330], ['gr', 'GAIN', 390, 280], ['hr', 'GAIN', 390, 330], ['ar', 'ADD', 510, 300]],
-    wires: [['in', 'L', 'xl', 'in'], ['sp', 0, 'xl', 'hz'], ['xl', 'low', 'gl', 'in'], ['xl', 'high', 'dl', 'in'], ['dr', 0, 'dl', 'drive'], ['dl', 0, 'hl', 'in'], ['lo', 0, 'gl', 'amt'], ['hi', 0, 'hl', 'amt'],
-      ['gl', 0, 'al', 'a'], ['hl', 0, 'al', 'b'], ['al', 0, 'out', 'L'],
-      ['in', 'R', 'xr', 'in'], ['sp', 0, 'xr', 'hz'], ['xr', 'low', 'gr', 'in'], ['xr', 'high', 'dR', 'in'], ['dr', 0, 'dR', 'drive'], ['dR', 0, 'hr', 'in'], ['lo', 0, 'gr', 'amt'], ['hi', 0, 'hr', 'amt'],
-      ['gr', 0, 'ar', 'a'], ['hr', 0, 'ar', 'b'], ['ar', 0, 'out', 'R']] },
-  { name: 'STEEP BAND', about: 'A BAND CUT OUT STEEPLY: AN EIGHTH-ORDER BUTTERWORTH BELOW, AN ELLIPTIC ABOVE', knobs: ['LOW', 'HIGH', 'P3', 'P4'],
-    nodes: [['in', 'IN', 30, 150], ['out', 'OUT', 630, 150], ['lo', 'KNOB', 150, 20, { knob: 0, lo: 20, hi: 2000, curve: 1 }], ['hi', 'KNOB', 270, 20, { knob: 1, lo: 500, hi: 20000, curve: 1 }],
-      ['bl', 'BUTTER', 150, 120, { order: 8, high: 1 }], ['el', 'ELLIPTIC', 390, 120, { order: 6, ripple: 0.5, stop: 70 }], ['br', 'BUTTER', 150, 260, { order: 8, high: 1 }], ['er', 'ELLIPTIC', 390, 260, { order: 6, ripple: 0.5, stop: 70 }]],
-    wires: [['in', 'L', 'bl', 'in'], ['lo', 0, 'bl', 'hz'], ['bl', 0, 'el', 'in'], ['hi', 0, 'el', 'hz'], ['el', 0, 'out', 'L'],
-      ['in', 'R', 'br', 'in'], ['lo', 0, 'br', 'hz'], ['br', 0, 'er', 'in'], ['hi', 0, 'er', 'hz'], ['er', 0, 'out', 'R']] },
-  { name: 'ORBIT', about: 'THE TRACK PLACED IN A SOUND FIELD AND TURNED ROUND THE LISTENER WITH THE SONG', knobs: ['PLACE', 'BEATS', 'HEIGHT', 'MIX'],
-    nodes: [['in', 'IN', 30, 150], ['out', 'OUT', 870, 150], ['az', 'KNOB', 150, 20, { knob: 0, lo: -180, hi: 180 }], ['bt', 'KNOB', 270, 20, { knob: 1, lo: 1, hi: 32, curve: 1 }],
-      ['el', 'KNOB', 390, 20, { knob: 2, lo: 0, hi: 60 }], ['mx', 'KNOB', 510, 20, { knob: 3, lo: 0, hi: 1 }], ['sum', 'ADD', 150, 150], ['half', 'GAIN', 270, 150, { amt: 0.5 }],
-      ['clk', 'CLOCK', 270, 260], ['cv', 'CONTROL', 390, 260], ['deg', 'Cx', 510, 260, { b: 360 }], ['enc', 'ENCODE', 390, 150], ['rot', 'ROTATE', 510, 150], ['dec', 'DECODE', 630, 150, { width: 60, shape: 0.5 }],
-      ['ml', 'MIX', 750, 100], ['mr', 'MIX', 750, 200]],
-    wires: [['in', 'L', 'sum', 'a'], ['in', 'R', 'sum', 'b'], ['sum', 0, 'half', 'in'], ['half', 0, 'enc', 'in'], ['az', 0, 'enc', 'az'], ['el', 0, 'enc', 'el'],
-      ['bt', 0, 'clk', 'beats'], ['clk', 0, 'cv', 'in'], ['cv', 0, 'deg', 'a'], ['deg', 0, 'rot', 'yaw'],
-      ['enc', 'w', 'rot', 'w'], ['enc', 'x', 'rot', 'x'], ['enc', 'y', 'rot', 'y'], ['enc', 'z', 'rot', 'z'], ['rot', 'w', 'dec', 'w'], ['rot', 'x', 'dec', 'x'], ['rot', 'y', 'dec', 'y'], ['rot', 'z', 'dec', 'z'],
-      ['in', 'L', 'ml', 'a'], ['dec', 'l', 'ml', 'b'], ['mx', 0, 'ml', 'x'], ['in', 'R', 'mr', 'a'], ['dec', 'r', 'mr', 'b'], ['mx', 0, 'mr', 'x'], ['ml', 0, 'out', 'L'], ['mr', 0, 'out', 'R']] },
-];
-A.DESIGN_FACTORY = FACTORY;
-/** @type {(f: typeof FACTORY[number]) => MicroGraph} */
-const factoryGraph = f => ({ knobs: f.knobs.slice(), nodes: f.nodes.map(([id, type, x, y, p]) => ({ id, type, x, y, p: Object.assign({}, p || {}) })), wires: f.wires.map(([from, out, to, inp]) => ({ from, out, to, in: inp })) });
-
+/** @param {CommandCtx} c @param {CommandArgs} a */
+function patchIssue(c,a) {
+  if (progs(c.s).length>=64) return '64 designs at most';
+  try {
+    const r=MC.compile(MC.patch(a),a.name);
+    return r.ok ? '' : r.error;
+  } catch (e) { return String(/** @type {Error} */ (e).message); }
+}
+// Check literal patches in the editor without running the script. A
+// computed patch is checked at Run when its arguments become available.
+A.designPatchIssue=(parsed,hints)=>{
+  for (const cmd of parsed.prog || []) {
+    if (cmd.id!=='design.dsp') continue;
+    let args;
+    try { args=PX.literalArgs(cmd.args); } catch { continue; }
+    const trace={list:'',index:-1};
+    let graph;
+    try { graph=MC.patch(args,trace); }
+    catch (e) {
+      const row=cmd.args[trace.list]?.items?.[trace.index];
+      return {line:row?.line || cmd.line,error:/** @type {Error} */ (e).message};
+    }
+    const compiled=MC.compile(graph,args.name);
+    if (!compiled.ok) return {line:cmd.line,error:compiled.error};
+    if (!hints) continue;
+    const note=(/** @type {number} */ line,/** @type {string} */ hint)=>hints.set(line,hints.has(line)?'':hint);
+    for (const [i,n] of graph.nodes.entries()) {
+      const spec=MC.NODES[n.type];
+      const words=spec.params.map(([k])=>k).join(', ');
+      note(cmd.args.nodes.items[i].line,n.id+'  '+n.type+'  '+(words || spec.about));
+    }
+    for (const [i,w] of graph.wires.entries()) {
+      const socket=(/** @type {string|number} */ port,/** @type {string} */ id,/** @type {'ins'|'outs'} */ side)=>{
+        const node=graph.nodes.find(n=>n.id===id);
+        return id+'.'+(typeof port==='number' && node ? MC.NODES[node.type][side][port][0] : port);
+      };
+      note(cmd.args.wires.items[i].line,socket(w.out,w.from,'outs')+' to '+socket(w.in,w.to,'ins')+'  '+compiled.cost+' cycles');
+    }
+  }
+  return null;
+};
+// The generated SPL catalog fills these in @patch order after Design loads.
+const FACTORY = A.DESIGN_FACTORY = /** @type {S88AppApi['DESIGN_FACTORY']} */ ([]);
 // Factory effects open as editable SPL. Other inserts open as native
 // blocks wired to the insert's own control ranges and defaults.
 /** @type {{ name: string, about: string, ported: boolean }[]} */
@@ -529,6 +429,11 @@ C.defs('design', [
     opts: () => window.S88Pix.PALETTES, get: c => A.designProg(c.s)?.pal || 0,
     gen: (c,r) => ({value:rnd(r,window.S88Pix.PALETTES.length)}),
     run: (c,a) => editGraph(c,g => { g.pal=a.value; }) },
+  { id: 'design.dsp', args: { name:'str', about:'str?', knobs:'list', defaults:'list?', nodes:'list', wires:'list' }, label:'DSP PATCH', icon:'link',
+    tip:'Build an editable DSP patch from nodes and cables.',
+    gen:()=>({name:'THRU',knobs:['P1','P2','P3','P4'],nodes:[['in','IN',30,150],['out','OUT',240,150]],wires:[['in','L','out','L'],['in','R','out','R']]}),
+    when:(c,a)=>!patchIssue(c,a), whyNot:patchIssue,
+    run:(c,a)=>addDesign(c,A.designEntry(MC.patch(a),a.name,a.about),a.name.toUpperCase()) },
   { id: 'design.pixel', args: { name:'str', nodes:'list', palette:'int|str?', black:'bool?', knobs:'list?', wipe:'bool?' }, label:'PIXEL PATCH', icon:'pVid',
     tip:'Build a VSE pixel program from named nodes and sockets',
     gen:()=>({name:'STRIPES',nodes:[['x','X',30,30],['out','OUT',160,30,{v:'x'}]]}),
@@ -544,7 +449,7 @@ C.defs('design', [
       const tool = a.factory != null ? 'MUSIC EFFECT' : toolNow();
       if (tool !== 'MUSIC EFFECT') return addDesign(c, A.designEntry(picNew(tool), 'X', undefined, tool), tool === 'WIPE' ? 'WIPE 1' : 'PICTURE 1');
       const f = a.factory != null ? FACTORY[clamp(a.factory | 0, 0, FACTORY.length - 1)] : null;
-      return addDesign(c, A.designEntry(f ? factoryGraph(f) : Object.assign(IO(), { knobs: ['P1', 'P2', 'P3', 'P4'] }), 'X', f ? f.about : undefined), f ? f.name : 'EFFECT 1');
+      return addDesign(c, A.designEntry(f ? MC.patch(f) : Object.assign(IO(), { knobs: ['P1', 'P2', 'P3', 'P4'] }), 'X', f ? f.about : undefined), f ? f.name : 'EFFECT 1');
     } },
   // (the two menus on the page: a press opens the list, a pick runs design.new or design.open)
   { id: 'design.newMenu', args: { open: 'fn?' }, label: 'NEW', icon: 'plus', when: c => progs(c.s).length < 64, whyNot: () => '64 designs at most', tip: 'New design', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
@@ -799,6 +704,25 @@ function pixelText(g,name,wipe) {
   return 'design.pixel name='+JSON.stringify(name)+(wipe?' wipe=true':'')+(g.pal?' palette='+JSON.stringify(PX.PALETTES[g.pal]):'')+(g.black?' black=true':'')+' knobs='+JSON.stringify(g.knobs||[])+' nodes=[\n  '+
     rows.map(row=>JSON.stringify(row)).join(',\n  ')+'\n]';
 }
+// Keep the board's wire order and knob defaults. Racks with named jacks,
+// nested blocks and formulas still need their individual editing commands.
+/** @param {MicroGraph} g @param {MicroProg} p */
+function dspText(g,p) {
+  if (!g.knobs || g.nodes.some(n=>n.mod || n.jin || n.jout || n.knobs || n.block || n.ir || n.f || n.slider)) return '';
+  const nodes=g.nodes.map(n=>{
+    const settings=/** @type {Record<string,number|string>} */ ({...n.p});
+    const fx=n.p?.fx;
+    if (n.type==='NATIVE' && fx!=null && MC.NATIVES[fx]) settings.fx=MC.NATIVES[fx][0];
+    return [n.id,n.type,n.x??0,n.y??0,...(Object.keys(settings).length?[settings]:[])];
+  });
+  const wires=g.wires.map(w=>[w.from,w.out,w.to,w.in]);
+  try { MC.patch({name:p.name,about:p.about,knobs:g.knobs,defaults:g.defaults,nodes,wires}); }
+  catch { return ''; }
+  const rows=(/** @type {unknown[][]} */ list)=>'[\n  '+list.map(row=>JSON.stringify(row)).join(',\n  ')+'\n]';
+  return 'design.dsp name='+JSON.stringify(p.name)+(p.about?' about='+JSON.stringify(p.about):'')+
+    ' knobs='+JSON.stringify(g.knobs)+(g.defaults?' defaults='+JSON.stringify(g.defaults):'')+
+    ' nodes='+rows(nodes)+' wires='+rows(wires);
+}
 /** the patch written back as an SPL script (a hand re-patch kept: RUN makes it again, from nothing): each node with its
  * module, jacks and knobs, its settings, then the cables, each said in a comment
  * @type {(p: MicroProg | null | undefined) => string} */
@@ -808,19 +732,20 @@ A.rackScript = p => {
   const face = (/** @type {Record<string, string> | undefined} */ m) => m ? q(Object.keys(m).map(k => k + '=' + m[k]).join(',')) : '';
   const rem = (/** @type {string} */ t) => ['#', t].join(' '); // (an SPL comment: the script's, not the screen's copy)
   const pixel=tool==='VIDEO EFFECT' || tool==='WIPE' ? pixelText(g,p.name,tool==='WIPE') : '';
-  const heading=pixel ? p.name+' · '+(p.kind==='GEN'?'Picture':p.kind==='WIPE'?'Wipe':'Picture effect') :
+  const dsp=tool==='MUSIC EFFECT' ? dspText(g,p) : '';
+  const heading=dsp ? p.name+' · DSP patch' : pixel ? p.name+' · '+(p.kind==='GEN'?'Picture':p.kind==='WIPE'?'Wipe':'Picture effect') :
     p.name + ': a ' + (tool === 'VOICE' ? 'rack (a voice design)' : tool.toLowerCase() + ' design') + ', written back as the script that makes it.';
-  const out = [rem(heading), 'design.tool value=' + TOOL_AT[tool], pixel || 'design.new'];
+  const out = [rem(heading), 'design.tool value=' + TOOL_AT[tool], pixel || dsp || 'design.new'];
   if (tool === 'VOICE') out.push('design.removeNode id="s"');
-  if (tool === 'MUSIC EFFECT') out.push('design.unwire to="out" in=0', 'design.unwire to="out" in=1');
+  if (!dsp && tool === 'MUSIC EFFECT') out.push('design.unwire to="out" in=0', 'design.unwire to="out" in=1');
   if (!pixel && (tool === 'VIDEO EFFECT' || tool === 'WIPE')) out.push('for n in song.micro[len(song.micro) - 1].graph.nodes', '  if n.type != "OUT"', '    design.removeNode id=n.id', '  end', 'end');
-  out.push('design.rename value=' + q(p.name));
-  if (!pixel) (g.knobs || []).forEach((k, i) => { if (k !== (tool === 'VOICE' ? VOICE_KNOBS : ['P1', 'P2', 'P3', 'P4'])[i]) out.push('design.knob k=' + i + ' value=' + q(k)); });
+  if (!dsp) out.push('design.rename value=' + q(p.name));
+  if (!pixel && !dsp) (g.knobs || []).forEach((k, i) => { if (k !== (tool === 'VOICE' ? VOICE_KNOBS : ['P1', 'P2', 'P3', 'P4'])[i]) out.push('design.knob k=' + i + ' value=' + q(k)); });
   for (const [k, c] of Object.entries(g.controls || {}).sort((a,b) => (a[1].order ?? +a[0]) - (b[1].order ?? +b[0]))) {
     const range = c.scale === 'switch' ? '' : ' low=' + num(c.low) + ' high=' + num(c.high) + ' unit=' + q(c.unit);
     out.push('design.control k=' + k + ' label=' + q(c.label) + (c.group ? ' group=' + q(c.group) : '') + ' scale=' + q(c.scale) + range + (c.start==null?'':' start='+c.start) + ' tip=' + q(c.tip));
   }
-  if (pixel) return out.join('\n')+'\n';
+  if (pixel || dsp) return out.join('\n')+'\n';
   if (tool === 'VOICE') (g.defaults || []).forEach((v, i) => { if (v !== (i ? 50 : 0)) out.push('design.setting k=' + i + ' value=' + v); });
   let mod = '';
   for (const n of g.nodes) {
@@ -972,6 +897,10 @@ A.designFromText = async (src, only=false) => {
   if (!p0 || !(p0.graph || p0.spl)) return { ok: false, error: 'NO DESIGN', line: 0 };
   if (p0.spl && !p0.graph && toolOfProg(p0) === 'MUSIC EFFECT') return reviseEffect(src, i, p0, only);
   if (only) return {ok:false,error:'Pick an SPL effect.',line:0};
+  if (src.includes('design.dsp')) {
+    const issue=A.designPatchIssue(window.S88Spl.parse(src));
+    if (issue) return {ok:false,...issue};
+  }
   if (src.includes('design.pixel')) {
     const issue=PX.inspectPictures(window.S88Spl.parse(src));
     if (issue) return {ok:false,...issue};

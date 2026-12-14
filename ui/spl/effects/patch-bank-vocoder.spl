@@ -1,0 +1,44 @@
+# @title Bank Vocoder patch
+# @patch 14
+# @icon link
+# @about Choose a second input. Increase Release and listen to each band hold its level longer.
+
+design.tool value=2
+design.dsp name="BANK VOCODER" about="THE TRACK'S BANDS' LEVELS ON THE KEY'S BANDS" knobs=["RELEASE", "SPREAD", "LEVEL", "P4"] nodes=[
+  # Change both BANK counts together. Each band needs a matching level.
+  ["in", "IN", 30, 150],
+  ["out", "OUT", 740, 150],
+  ["key", "KEY", 30, 300],
+  ["sum", "ADD", 130, 100],
+  ["src", "MIX", 250, 260],
+  ["b1", "BANK", 250, 100, {"bands": 16, "lo": 120, "hi": 7200, "q": 5, "steep": 1}],
+  ["e", "ENVS", 370, 100, {"rise": 2}],
+  ["b2", "BANK", 370, 260, {"bands": 16, "lo": 120, "hi": 7200, "q": 5, "steep": 1}],
+  ["x", "TIMES", 490, 180],
+  ["s", "SPREAD", 610, 180],
+  ["g", "GAIN", 650, 80],
+  ["h", "GAIN", 650, 280],
+  ["rel", "KNOB", 370, 20, {"knob": 0, "lo": 10, "hi": 300, "curve": 1}],
+  ["wid", "KNOB", 490, 20, {"knob": 1, "lo": 0, "hi": 1}],
+  ["lvl", "KNOB", 610, 20, {"knob": 2, "lo": 0, "hi": 4}]
+] wires=[
+  ["in", "L", "sum", "a"],
+  ["in", "R", "sum", "b"],
+  ["sum", 0, "b1", "in"],
+  ["b1", 0, "e", "bands"],
+  ["rel", 0, "e", "fall"],
+  ["sum", 0, "src", "a"],
+  ["key", "key", "src", "b"],
+  ["key", "on", "src", "x"],
+  ["src", 0, "b2", "in"],
+  ["e", 0, "x", "a"],
+  ["b2", 0, "x", "b"],
+  ["x", 0, "s", "bands"],
+  ["wid", 0, "s", "width"],
+  ["s", "L", "g", "in"],
+  ["s", "R", "h", "in"],
+  ["lvl", 0, "g", "amt"],
+  ["lvl", 0, "h", "amt"],
+  ["g", 0, "out", "L"],
+  ["h", 0, "out", "R"]
+]

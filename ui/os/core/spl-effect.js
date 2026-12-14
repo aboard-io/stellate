@@ -18,8 +18,8 @@
 // numbers, + - * / %, comparisons, AND OR NOT, and SPL's functions of numbers but ATAN2; sr, bpm and pos (the song's
 // sixteenths), trackNote, trackGate and trackVelocity read the transport and track.
 // tap(LINE, SECONDS) is the line that far back (between samples, the two either side), write(LINE,
-// X) puts this sample's into it, once a sample. Anything else (strings, lists, reads of the song, commands) is not in an
-// effect. What depends only on the knobs, sr and bpm is worked out once a chunk, before the region; the rest in it.
+// X) puts this sample's into it, once a sample. A fixed list can map a choice knob to numbers.
+// Knobs, sr and bpm are evaluated once per chunk. The sample loop handles audio and feedback.
 // SPL runs the block (S88Spl.block) as a call of the `effects` library (ui/spl/libraries/effects.spl): design.program puts the
 // program in the song's designs, the block as written kept on it (its SPL view). reference() writes the same block as a
 // plain SPL script over a list of samples: what the program is held to (tests/spl.test.mjs).
@@ -43,7 +43,7 @@
     saturate:['signal'],prewarp:['cutoffHz'],scaled:['knob'],softClip:['gain','bias','rate'],waveFold:['gain','bias','rate'],
     sinTurns:['turns'],cosTurns:['turns'],exp2:['exponent'],
     toDb:['amplitude'],fromDb:['decibels'],peakHold:['signal','releaseMs'],follow:['signal','attackMs','releaseMs'],mono:[],
-    tap:['line','seconds'],tapSamples:['line','samples'],blockTap:['line','samples'],write:['line','signal'],
+    tap:['line','seconds'],delaySamples:['line','signal','samples'],tapSamples:['line','samples'],blockTap:['line','samples'],write:['line','signal'],
     ...Object.fromEntries(sweeps.map(name=>[name,['signal','cutoffHz','resonance']])),
     ...Object.fromEntries([...filters.keys()].map(name=>[name,['frequency','Q']]))};
   const chipOps = Object.keys(signatures);
@@ -117,7 +117,7 @@
     return {post,postLines};
   }
 
-  const blockOps=new Set(['BSIN','BSAT','BENV','BTANH','BQ','BSVF','BSH','BROUND','BCLIP','BNOISE','BLAG']);
+  const blockOps=new Set(['DLOOP','BSIN','BSAT','BENV','BTANH','BQ','BSVF','BSH','BROUND','BCLIP','BNOISE','BLAG']);
   // Feed-forward chains run one instruction per block. Translate
   // single-assignment arithmetic, envelopes and saturation.
   // If the graph needs feedback, an unsupported op or too many buffers,
@@ -167,12 +167,12 @@
       }
       const x=read(a);
       if (x<0) return;
-      // Sample and hold packs one extra buffer, the swept filter two.
+      // Sample and hold and the delay pack one extra buffer, the swept filter two.
       // Resolve all inputs before returning their buffers to the pool.
       if (op==='BK' && d===4 && body[i+1]?.[0]==='BK' && body[i+1][1]===5) {
-        const hold=body[i+2]?.[0]==='BSH', end=i+(hold?2:3);
+        const hold=body[i+2]?.[0]==='BSH', delay=body[i+2]?.[0]==='DLOOP', end=i+(hold||delay?2:3);
         const chip=body[end], result=body[end+1];
-        if (!hold && (chip?.[0]!=='BSVF' || body[i+2][0]!=='BK' || body[i+2][1]!==7)) return;
+        if (!hold && !delay && (chip?.[0]!=='BSVF' || body[i+2][0]!=='BK' || body[i+2][1]!==7)) return;
         if (result?.[0]!=='KLAST' || result[2]!==4) return;
         const ids=body.slice(i,end).map(ins=>+ins[2]);
         const extra=ids.slice(1).map(read);
@@ -183,7 +183,8 @@
         }
         const dest=pool.pop();
         if (dest==null) return;
-        push([chip[0],dest,x,chip[3],hold?extra[0]:(+chip[4]&~255)+extra[0]+16*extra[1]]);
+        const packed=hold ? extra[0] : delay ? (+chip[4]&~240)+16*extra[0] : (+chip[4]&~255)+extra[0]+16*extra[1];
+        push([chip[0],dest,x,chip[3],packed]);
         slots.set(+result[1],dest);
         i=end+1;
         continue;
@@ -410,12 +411,18 @@
       if (/^(faceplate|meter|control|switch|group|signal|scope|mark)\s+/i.test(t) && !/^[a-z]+\s*=/i.test(t)) {
         if (started) throw bad(l.line, 'Put the faceplate before the signal code.');
         const title = /^faceplate\s+"([^"]{1,24})"$/i.exec(t);
-        const signal = /^signal\s+(hit|buzz)$/i.exec(t);
+        const signal = /^signal\s+(hit|buzz)(?:\s+(\d+)\s+beats?)?$/i.exec(t);
         const section = /^group\s+"([^"]{0,16})"$/i.exec(t);
         const spec = /^(control|switch)\s+(\w+)\s+"([^"]{1,16})"(?:\s+(linear|exp|steps|choice|powers)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+"([^"]{0,5})")?(?:\s+"([^"]{1,140})")?$/i.exec(t);
         if (title && !face.title) face.title = title[1];
         else if (/^meter level$/i.test(t) && !face.meter) face.meter = true;
-        else if (signal && !face.signal) face.signal=signal[1].toLowerCase()==='hit'?'hit':'buzz';
+        else if (/^signal\b/i.test(t)) {
+          if (face.signal) throw bad(l.line,'Choose one preview signal.');
+          if (!signal || (signal[2]!=null && !(+signal[2]>=1 && +signal[2]<=16)))
+            throw bad(l.line,'Use signal hit or signal buzz. Add 1 to 16 beats for a timed preview.');
+          face.signal=signal[1].toLowerCase()==='hit'?'hit':'buzz';
+          if (signal[2]!=null) face.beats=+signal[2];
+        }
         else if (/^mark\b/i.test(t)) {
           const mark=/^mark\s+(\w+)\s+(\d+)\s+"([^"]{1,8})"$/i.exec(t);
           if (!mark || +mark[2]>100 || !mark[3].trim()) throw bad(l.line,'Use mark MODE 50 "Band" with a position from 0 to 100 and up to eight letters.');
@@ -536,6 +543,7 @@
     /** @type {Map<number,Val>} */ const clocks = new Map();
     /** @type {Map<number,number>} */ const noiseBlocks=new Map();
     let nextClock=8, blockRead=0, sampleRead=0;
+    const tapped=new Set(), delays=new Set();
     const clockBuffer=()=>{
       if (nextClock>=bufferLimit) throw bad(line,look?'Lookahead leaves room for six effect clocks.':'DSP-88 has eight effect clocks. Share a phase with let.');
       return nextClock++;
@@ -661,6 +669,37 @@
           }
           return n.v;
         }
+        case 'get': {
+          if (e.a.k!=='list' || e.path.length!==1 || typeof e.path[0]==='string')
+            throw bad(line,'Index a fixed list, like [0.25, 0.5, 1][scaled(RATE)].');
+          const items=e.a.items;
+          if (!items.length || items.length>32) throw bad(line,'Use 1 to 32 numbers in a control list.');
+          const index=want(ex(e.path[0],env),'List index');
+          const values=items.map((/** @type {any} */ item)=>literal(item,env));
+          if (isC(index)) {
+            if (!Number.isInteger(index.c) || index.c<0 || index.c>=values.length)
+              throw bad(line,'Choose a list position from 0 to '+(values.length-1)+'.');
+            return {c:values[index.c]};
+          }
+          const knob=Array.from(scaled).find(([,v])=>v===index)?.[0];
+          const c=knob!=null && controls[knob];
+          if (!c || !['steps','choice','switch'].includes(c.scale) || c.low!==0)
+            throw bad(line,'Index the list with scaled(NAME) on a choice, steps or switch control starting at zero.');
+          if (c.high+1!==values.length)
+            throw bad(line,c.label+' needs '+(c.high+1)+' values, one for each position from 0 to '+c.high+'.');
+          // The panel guarantees an integer index. Only the matching
+          // coefficient survives. No table or sample loop is needed.
+          let sum=/** @type {Val} */ ({c:0});
+          for (const [i,value] of values.entries()) {
+            if (!value) continue;
+            const d=i ? sub(index,{c:i}) : index;
+            const delta=i ? op2('KMIN',d,neg(d)) : neg(d);
+            const match=op2('KMAX',add(delta,{c:1}),{c:0});
+            const term=mul(match,{c:value});
+            sum=isC(sum)?term:add(sum,term);
+          }
+          return sum;
+        }
         case 'neg': return neg(want(ex(e.a, env), 'MINUS'));
         case 'not': return not(ex(e.a, env));
         case 'bin': {
@@ -778,7 +817,7 @@
             const shifted=floor(mul({c:bits},fn(bit,1,-1)));
             return mod(shifted,{c:2});
           }
-          if (Object.hasOwn(phaseCalls,e.f) || ['sampleHold','lag','noise','noiseBlock','glide'].includes(e.f))
+          if (Object.hasOwn(phaseCalls,e.f) || ['sampleHold','lag','noise','noiseBlock','glide','delaySamples'].includes(e.f))
             throw bad(line,'Use let value = '+e.f+'(...) outside a branch or function.');
           if (e.f==='softLimit') {
             if (e.args.length!==1) throw bad(line,'Use softLimit(signal).');
@@ -818,6 +857,8 @@
             const usage=e.f==='tap'?'TAP(LINE, SECONDS)':e.f+'(line, samples)';
             if (e.args.length !== 2) throw bad(line, usage);
             const ln = e.args[0].k === 'var' ? env.get(e.args[0].n) : null; if (!ln || ln.kind !== 'line') throw bad(line, usage+': A LINE OF THE EFFECT\'S');
+            if (delays.has(ln.at)) throw bad(line,'Use a separate line for delaySamples.');
+            tapped.add(ln.at);
             if (e.f==='blockTap') {
               if (written.has(ln.at)) throw bad(line,'Read blockTap before writing its line.');
               blockRead=line;
@@ -981,6 +1022,23 @@
                 throw bad(line,'Build the band bank before editing individual samples.');
               vectors.define(s.n,s.e,arg=>reg(control(arg,env)).r,arg=>literal(arg,env));
               env.set(s.n,{kind:'bands',v:{c:0}});
+            } else if (list===prog && s.e.k==='call' && s.e.f==='delaySamples') {
+              const args=s.e.args, ln=args[0]?.k==='var' ? env.get(args[0].n) : null;
+              if (args.length!==3 || ln?.kind!=='line' || ln.at==null)
+                throw bad(line,'Use delaySamples(line, signal, samples).');
+              const slot=ln.at;
+              if (slot>=4) throw bad(line,'Put delaySamples on one of the first four lines, including lookahead.');
+              const input=reg(want(ex(args[1],env),'delaySamples'));
+              const delay=reg(want(ex(args[2],env),'delaySamples'));
+              if (written.has(slot) || tapped.has(slot)) throw bad(line,'Use a separate line for delaySamples.');
+              written.set(slot,line);
+              delays.add(slot);
+              // DLOOP taps before writing each incoming sample, including
+              // short delays where a tap reads from inside this same block.
+              emit(false,'BK',4,input.r);
+              emit(false,'BK',5,delay.r);
+              emit(false,'DLOOP',4,4,bank(3,'delaySamples'),256+5*16+slot);
+              env.set(s.n,{kind:'let',v:{r:emit(false,'KLAST',alloc(),4),ch:false}});
             } else if (list===prog && s.e.k==='call' && s.e.f==='glide') {
               const args=s.e.args;
               if (args.length!==2) throw bad(line,'Use glide(target, amount).');
@@ -1305,7 +1363,7 @@
         written.add(ins[1]);
       }
     }
-    const blocks=direct ? {code:[],source:[]} : !states.length && (!lns.length || blockRead) ? feedForwardBlocks(pre,body,bodyLines,consts) : undefined;
+    const blocks=direct ? {code:[],source:[]} : !states.length && (!lns.length || blockRead || (delays.size && !sampleRead)) ? feedForwardBlocks(pre,body,bodyLines,consts) : undefined;
     if (blockRead && !blocks) throw bad(blockRead,'This effect needs a sample loop. Use tapSamples instead of blockTap.');
     if (blocks && post.length===2 && [0,1].every(ch=>{
       const move=blocks.code[blocks.code.length-2+ch];
@@ -1395,6 +1453,8 @@
       'def tap(ln, secs)', '  return tapSamples(ln, secs * ln.sr)', 'end',
       'def tapSamples(ln, samples)', '  let n = len(ln.b)', '  let d = clamp(samples, 1, n - 2)', '  let i = floor(d)', '  let a = ln.b[(ln.w - i) % n]',
       '  return a + (ln.b[(ln.w - i - 1) % n] - a) * (d - i)', 'end',
+      'def delaySamples(ln, signal, samples)', '  let delayed = tapSamples(ln, samples)',
+      '  write(ln, float32(signal))', '  return delayed', 'end',
       'def blockTap(ln, samples)', '  let length = len(ln.b)', '  let d = clamp(samples, 1, length - 2)',
       '  let i = floor(d)', '  let offset = ln.count % '+MC.CHUNK,
       '  let a = ln.b[(ln.w - i) % length]', '  let b = ln.b[(ln.w - i - 1) % length]',

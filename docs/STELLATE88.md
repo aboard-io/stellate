@@ -7709,14 +7709,11 @@ sustain)` is the same, so scripts that call it run unchanged. Tests: tests/ui/ra
 SUSTAIN, RELEASE; RELEASE starting at DECAY; turned to 15 ms by `design.param`, the note gone 0.1 s after the key
 where the 500 ms release still sounds, and the held note the same).
 
-**49.3 The simple inserts in microcode** (2026-12-12, roadmap DESIGN 1). OPEN THE MACHINE'S opens fifteen of the
-machine's effects as their programs now, the ECHO and fourteen inserts: TRANCE GATE, CHOPPER, FILTER, DRIVE, CRUSHER,
-AUTOPAN, COMPRESSOR, NOISE GATE, WAH, TREMOLO, EXCITER, DE-ESSER, RING MOD and LO-FI (`ui/micro/<name>.json`, the
-screens' copies in `S88Micro.PORTED`); the rest still open as native blocks. Opening a program copies it into the song.
-USE puts it on a track as a USER insert with its initial knob settings.
+**49.3 The simple inserts in microcode**. In Music Effect Design, 17 machine inserts open as editable
+SPL with a faceplate, source and microcode listing. The other 39 open as native blocks. Opening a program
+copies it into the song. USE puts it on a track as a USER insert with its initial knob settings.
 
-All 15 ported inserts open as editable SPL with a faceplate, source and microcode listing.
-Their `@insert` declarations bind them to existing machine names.
+The `@insert` declarations bind them to existing machine names.
 `tools/make_micro_ports.mjs` builds the library with the same SPL compiler as Script.
 A knob that is a list's place in
 the insert (a RATE, a MODE) takes the whole turn over the list. What each leaves out: TRANCE GATE reads its own
@@ -7744,7 +7741,10 @@ these (and 49.4's) to the engine, to the bit where no maths function is called, 
 
 | insert | microcode | C++ | how near |
 |---|---|---|---|
-| TRANCE GATE | 122 | 20 | its rounding |
+| ECHO | 140 | 56 | exact in the native comparison |
+| PING-PONG | 167 | 68 | within 0.1% at all nine time positions |
+| WIDER | 51 | 32 | within 0.1% including mono |
+| TRANCE GATE | 121 | 20 | its rounding |
 | CHOPPER | 166 | 40 | its level (its own slices) |
 | FILTER | 80 | 24 | its rounding |
 | DRIVE | 81 | 24 | its rounding |
@@ -7759,12 +7759,10 @@ these (and 49.4's) to the engine, to the bit where no maths function is called, 
 | RING MOD | 59 | 40 | its rounding without DRIFT; with it, its level (its drift moves a chunk at a time) |
 | LO-FI | 128 | 60 | under 1%; the MEGAPHONE 19% (its horn a band-pass added, not a peaking EQ) |
 
-Each costs two to four times its insert, so the songs keep the C++ inserts (one sound, at their prices); a port is
-what a design starts from. Tests: `tests/s88micro.cpp` (each port's level within 1.5 dB of its insert and its samples
-within its tolerance, at its defaults and elsewhere, every mode; the new instructions at a few values and their
-refusals), `tests/micro.test.mjs` (each its file, verified, four knobs and where they start, heard in the core),
-`tests/ui/design.js` (the menu marks fifteen MICROCODE; each opens at its own price; the TREMOLO on a track with its
-knobs where the insert starts; a FILTER, HIGH as a native block).
+The mixer keeps the lower-cost C++ inserts. Designers can edit the SPL versions.
+`tests/s88micro.cpp` compares each port with the corresponding native insert at multiple settings.
+`tests/micro.test.mjs` checks the files, knob defaults and core playback. `tests/ui/design.js` checks
+the menu, source editor, installation and native insert settings.
 
 **49.4 A second input, the song's clock, a band bank; the CHAOS VOCODER** (2026-12-12, roadmap DESIGN 1). Three
 additions to the chip, for effects the machine never had, and two factory programs that use them. The instruction set

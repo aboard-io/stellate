@@ -1,0 +1,66 @@
+# @title Tape Loop
+# @icon studioTape
+# @about A loop of tape past four playback heads, the last recorded again
+
+# The four heads read at 1/4, 1/2, 3/4 and one full turn.
+# The last head feeds the filter and saturator before recording again.
+design.tool value=2
+design.dsp name="TAPE LOOP" knobs=[
+  "LENGTH", "AGAIN", "TONE", "MIX"
+] defaults=[55, 60, 60, 50] nodes=[
+  ["in", "IN", 12, 200],
+  ["out", "OUT", 908, 200],
+  ["len", "KNOB", 12, 8, {"knob": 0, "lo": 0.08, "hi": 1.5, "curve": 1}],
+  ["fb", "KNOB", 460, 8, {"knob": 1, "lo": 0, "hi": 0.95}],
+  ["tone", "KNOB", 572, 8, {"knob": 2, "lo": 600, "hi": 12000, "curve": 1}],
+  ["mix", "KNOB", 684, 8, {"knob": 3, "lo": 0, "hi": 1}],
+  ["q1", "Cx", 124, 8, {"b": 0.25}],
+  ["q2", "Cx", 124, 56, {"b": 0.5}],
+  ["q3", "Cx", 124, 104, {"b": 0.75}],
+  ["sum", "ADD", 124, 200],
+  ["mono", "GAIN", 236, 200, {"amt": 0.5}],
+  ["rec", "ADD", 348, 200],
+  ["tape", "TAPE", 460, 152, {"max": 1.6}],
+  ["dull", "LOWPASS", 572, 296],
+  ["sat", "SATURATE", 460, 296],
+  ["again", "GAIN", 348, 296],
+  ["hl", "ADD", 572, 104],
+  ["hr", "ADD", 572, 200],
+  ["gl", "GAIN", 684, 104, {"amt": 0.7}],
+  ["gr", "GAIN", 684, 200, {"amt": 0.7}],
+  ["xl", "MIX", 796, 104],
+  ["xr", "MIX", 796, 200]
+] wires=[
+  ["len", 0, "q1", "a"],
+  ["len", 0, "q2", "a"],
+  ["len", 0, "q3", "a"],
+  ["in", "L", "sum", "a"],
+  ["in", "R", "sum", "b"],
+  ["sum", 0, "mono", "in"],
+  ["mono", 0, "rec", "a"],
+  ["rec", 0, "tape", "in"],
+  ["q1", 0, "tape", "t1"],
+  ["q2", 0, "tape", "t2"],
+  ["q3", 0, "tape", "t3"],
+  ["len", 0, "tape", "t4"],
+  ["tape", "h4", "dull", "in"],
+  ["tone", 0, "dull", "hz"],
+  ["dull", 0, "sat", "in"],
+  ["sat", 0, "again", "in"],
+  ["fb", 0, "again", "amt"],
+  ["again", 0, "rec", "b"],
+  ["tape", "h1", "hl", "a"],
+  ["tape", "h3", "hl", "b"],
+  ["tape", "h2", "hr", "a"],
+  ["tape", "h4", "hr", "b"],
+  ["hl", 0, "gl", "in"],
+  ["hr", 0, "gr", "in"],
+  ["in", "L", "xl", "a"],
+  ["gl", 0, "xl", "b"],
+  ["mix", 0, "xl", "x"],
+  ["in", "R", "xr", "a"],
+  ["gr", 0, "xr", "b"],
+  ["mix", 0, "xr", "x"],
+  ["xl", 0, "out", "L"],
+  ["xr", 0, "out", "R"]
+] about="A LOOP OF TAPE PAST FOUR PLAYBACK HEADS, A QUARTER OF IT APART; THE LAST HEAD RECORDED AGAIN"

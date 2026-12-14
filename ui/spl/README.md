@@ -134,6 +134,9 @@ knobs and signal calculations, add `signal hit` for a short noise burst or
 `signal buzz` for a steady test tone (the default). The player can switch
 between them. This choice costs no DSP instructions. The preview runs a
 private copy of the program at 32 kHz and follows the song tempo.
+Use `signal hit 8 beats` to hear a long delay through two bars of 4/4.
+Either signal accepts 1 to 16 beats. Changing tempo resizes the preview.
+A shorter `scope` in milliseconds zooms the picture while the sound plays in full.
 
 Open [Duck](effects/duck.spl) and compare **B Hit** with **B Off**. The
 middle trace shows a single hit half a second in. Listen for the buzz to
@@ -439,6 +442,37 @@ To hear how it works, turn **Sense** to zero and lower **Base**. Then raise **Se
 
 Now select the last assignment to `left`. Look below `END`. The chip still has the original sound in B0 and the filtered sound in B2. It subtracts the original, scales the difference by **Mix**, adds the original back and sets the output level. These four steps work on a whole block at a time. The filters above them need the previous sample, so they stay inside the loop.
 
+## Wire a DSP patch
+
+Open [Tremolo patch](effects/patch-tremolo.spl) in Script. Press **Run** to build it, then choose **Board** in Music Effect Design. Follow the wire from `rate` to `lfo`. Change the upper limit of the rate knob from 12 Hz to 6 Hz. Open **SPL** to see the new limit beside the knob. **Apply** sends text edits back to the board.
+
+A small patch can use the same source format. This one trades the left and right channels.
+
+```spl
+design.tool value=2
+design.dsp name="SWAP" knobs=["P1","P2","P3","P4"] nodes=[
+  ["input","IN",30,100],
+  ["output","OUT",240,100]
+] wires=[
+  ["input","L","output","R"],
+  ["input","R","output","L"]
+]
+```
+
+Each node row gives an ID, chip module, board coordinates and optional settings. Each cable row names the source, its output, the destination and its input. A socket accepts its name or its zero-based number. The editor marks broken connections on the cable row. A `NATIVE` node accepts the insert name in `{"fx":"ROOM"}`.
+
+To contribute a template, copy an `effects/patch-*.spl` file. Give it a new name, title, icon, listening tip and the next unused `# @patch` number. Keep existing slot numbers stable. Run `npm run spl:index` and `npm run spl:check`. The board and Script share the same chip compiler. See [studio tools](studios/README.md#wire-a-studio-tool) to put a graph on a studio card.
+
+## Give a knob a list of values
+
+[Trance Gate](effects/trance-gate.spl) offers three step lengths. This line converts the knob position into beats.
+
+```spl
+let beats = [0.25, 0.5, 0.125][scaled(RATE)]
+```
+
+Use a `choice` or `steps` control starting at zero, or a switch. Give each position one fixed number. Fractions like `1/3` work too. The compiler checks the length against the control and evaluates the selection once per chip block. [Ping-Pong](effects/ping-pong.spl) maps nine positions to straight, dotted and triplet delays.
+
 ## Follow an echo around the loop
 
 Open [Machine Echo](effects/machine-echo.spl) in Script. Set **Time** near 250 ms and raise **Feedback**. Each orange peak in the preview is another trip through the delay. Turn **Tone** down. The first repeat still sounds bright compared with the last because every trip passes through the filter again.
@@ -459,6 +493,8 @@ Open [Trance Gate](effects/trance-gate.spl) and choose **Source**. Find `stepMas
 [Amp Tremolo](effects/amp-tremolo.spl) uses `syncPhase(beats, freeHz)`. A positive beat length aligns the wave to the song at the start of each chip block. Set beats to zero to keep the wave moving at the free rate through a seek.
 
 [Chopper](effects/chopper.spl) makes four decisions at the start of a slice. Each `noiseBlock(seed)` with the same seed draws the next block from one stream in declaration order. Use `noise(seed)` for independent generators that start alike.
+
+[Wider](effects/wider.spl) uses `delaySamples(line, signal, samples)` to hear a short copy of the signal. The chip reads each sample before writing the next, even when the delay is shorter than a block. Reserve a dedicated line among the first four. Lookahead takes the first two when enabled.
 
 Use `blockTap(line, samples)` to read the delay as it stood before the block's writes. Read each line before writing it. For short delays that need to hear writes from earlier in the same block, use `tapSamples` throughout the effect. The chip processes up to 64 samples in a block.
 

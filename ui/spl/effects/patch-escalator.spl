@@ -1,0 +1,38 @@
+# @title Escalator patch
+# @patch 11
+# @icon link
+# @about Choose how many strong frequencies to keep. Raise Climb and listen for them to move upwards.
+
+design.tool value=2
+design.dsp name="ESCALATOR" about="THE LOUDEST PARTIALS, BY ROBOT, CLIMBING FOREVER" knobs=["KEEP", "CLIMB", "HEIGHT", "P4"] nodes=[
+  ["in", "IN", 30, 150],
+  ["out", "OUT", 600, 150],
+  ["n", "KNOB", 30, 40, {"knob": 0, "lo": 2, "hi": 64}],
+  ["hz", "KNOB", 130, 40, {"knob": 1, "lo": 0.05, "hi": 2, "curve": 1}],
+  ["top", "KNOB", 230, 40, {"knob": 2, "lo": 4, "hi": 200}],
+  ["ramp", "RAMP", 130, 300],
+  ["ctl", "CONTROL", 230, 300],
+  ["up", "Cx", 330, 300],
+  ["sum", "ADD", 100, 150],
+  ["f", "FFT", 200, 150],
+  ["k", "KEEP", 300, 150],
+  ["s", "SHIFT", 400, 150],
+  ["r", "ROBOT", 470, 220],
+  ["i", "IFFT", 520, 150]
+] wires=[
+  ["in", "L", "sum", "a"],
+  ["in", "R", "sum", "b"],
+  ["sum", 0, "f", "in"],
+  ["f", 0, "k", "spec"],
+  ["n", 0, "k", "n"],
+  ["k", 0, "s", "spec"],
+  ["hz", 0, "ramp", "hz"],
+  ["ramp", 0, "ctl", "in"],
+  ["ctl", 0, "up", "a"],
+  ["top", 0, "up", "b"],
+  ["up", 0, "s", "bins"],
+  ["s", 0, "r", "spec"],
+  ["r", 0, "i", "spec"],
+  ["i", 0, "out", "L"],
+  ["i", 0, "out", "R"]
+]

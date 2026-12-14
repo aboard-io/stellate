@@ -1,0 +1,27 @@
+# @title Steep Band patch
+# @patch 16
+# @icon link
+# @about Raise Low to cut the bass. Lower High until only a narrow band remains.
+
+design.tool value=2
+design.dsp name="STEEP BAND" about="A BAND CUT OUT STEEPLY: AN EIGHTH-ORDER BUTTERWORTH BELOW, AN ELLIPTIC ABOVE" knobs=["LOW", "HIGH", "P3", "P4"] nodes=[
+  ["in", "IN", 30, 150],
+  ["out", "OUT", 630, 150],
+  ["lo", "KNOB", 150, 20, {"knob": 0, "lo": 20, "hi": 2000, "curve": 1}],
+  ["hi", "KNOB", 270, 20, {"knob": 1, "lo": 500, "hi": 20000, "curve": 1}],
+  ["bl", "BUTTER", 150, 120, {"order": 8, "high": 1}],
+  ["el", "ELLIPTIC", 390, 120, {"order": 6, "ripple": 0.5, "stop": 70}],
+  ["br", "BUTTER", 150, 260, {"order": 8, "high": 1}],
+  ["er", "ELLIPTIC", 390, 260, {"order": 6, "ripple": 0.5, "stop": 70}]
+] wires=[
+  ["in", "L", "bl", "in"],
+  ["lo", 0, "bl", "hz"],
+  ["bl", 0, "el", "in"],
+  ["hi", 0, "el", "hz"],
+  ["el", 0, "out", "L"],
+  ["in", "R", "br", "in"],
+  ["lo", 0, "br", "hz"],
+  ["br", 0, "er", "in"],
+  ["hi", 0, "er", "hz"],
+  ["er", 0, "out", "R"]
+]

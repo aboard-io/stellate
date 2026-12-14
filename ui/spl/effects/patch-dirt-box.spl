@@ -1,0 +1,34 @@
+# @title Dirt Box patch
+# @patch 5
+# @icon link
+# @about Raise Drive for a rougher edge. Bring Tone down until the high frequencies soften.
+
+design.tool value=2
+design.dsp name="DIRT BOX" about="DRIVEN, THEN TAMED" knobs=["DRIVE", "TONE", "LEVEL", "P4"] nodes=[
+  ["in", "IN", 30, 150],
+  ["out", "OUT", 600, 150],
+  ["drv", "KNOB", 30, 40, {"knob": 0, "lo": 1, "hi": 30, "curve": 1}],
+  ["tone", "KNOB", 150, 40, {"knob": 1, "lo": 600, "hi": 9000, "curve": 1}],
+  ["lvl", "KNOB", 270, 40, {"knob": 2, "lo": 0.1, "hi": 1}],
+  ["dl", "DRIVE", 150, 130],
+  ["dr", "DRIVE", 150, 210],
+  ["fl", "LOWPASS", 300, 130],
+  ["fr", "LOWPASS", 300, 210],
+  ["gl", "GAIN", 450, 130],
+  ["gr", "GAIN", 450, 210]
+] wires=[
+  ["in", "L", "dl", "in"],
+  ["in", "R", "dr", "in"],
+  ["drv", 0, "dl", "drive"],
+  ["drv", 0, "dr", "drive"],
+  ["dl", 0, "fl", "in"],
+  ["dr", 0, "fr", "in"],
+  ["tone", 0, "fl", "hz"],
+  ["tone", 0, "fr", "hz"],
+  ["fl", 0, "gl", "in"],
+  ["fr", 0, "gr", "in"],
+  ["lvl", 0, "gl", "amt"],
+  ["lvl", 0, "gr", "amt"],
+  ["gl", 0, "out", "L"],
+  ["gr", 0, "out", "R"]
+]

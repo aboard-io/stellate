@@ -11,13 +11,67 @@ const ui = resolve(dirname(fileURLToPath(import.meta.url)), '../ui');
 const root = join(ui, 'spl'), out = join(ui, 'os/app/spl-catalog.js');
 const read = file => readFileSync(file, 'utf8');
 const ctx = createContext({ window: {} });
-for (const mod of ['micro','micro-pix','micro-note','spl','spl-mangle','spl-bands','spl-effect']) {
+for (const mod of ['micro','micro-frame','micro-pix','micro-note','spl','spl-mangle','spl-bands','spl-effect']) {
   const filename = join(ui, 'os/core', mod + '.js');
   runInContext(read(filename), ctx, { filename });
 }
 
+// Studio commands depend on the cards and tools. Read those literals first,
+// before loading the host that checks calls to tool() in other scripts.
+const programs = readdirSync(root, { recursive: true }).filter(f => /\.spl$/i.test(f)).sort();
+const {S88Spl:S,S88Pix:X,S88Micro:MC}=ctx.window;
+const templates=new Map(), studioPatches={}, patchNames=new Set();
+const sourceOf=path=>{
+  const source=read(join(root,path)), parsed=S.parse(source);
+  if (!parsed.ok) throw Error(path+' line '+parsed.line+' — '+parsed.error);
+  return {source,parsed};
+};
+for (const path of programs) {
+  const [kind,file]=path.split(sep), studio=kind==='studios' && file.startsWith('tool-');
+  if (!studio && !(kind==='effects' && file.startsWith('patch-'))) continue;
+  const {source,parsed}=sourceOf(path);
+  try {
+    const [tool,cmd]=parsed.prog;
+    if (parsed.uses.length || Object.keys(parsed.defs).length || parsed.prog.length!==2 ||
+        tool.id!=='design.tool' || X.literalArgs(tool.args).value!==2 || cmd.id!=='design.dsp')
+      throw Error('Use design.tool value=2 followed by one literal design.dsp patch.');
+    const patch=X.literalArgs(cmd.args), info=S.metadata(source);
+    if (!info.title || !info.icon || !info.about || !patch.about)
+      throw Error('Include @title, @icon, @about and a patch description.');
+    const graph=MC.patch(patch), result=MC.compile(graph,patch.name);
+    if (!result.ok) throw Error(result.error);
+    const key=kind+'/'+patch.name.toUpperCase();
+    if (patchNames.has(key)) throw Error('Duplicate patch '+patch.name);
+    patchNames.add(key);
+    if (studio) {
+      if (info.about.length>80) throw Error('Keep studio @about within 80 characters.');
+      if (!patch.defaults || patch.knobs.length!==4) throw Error('Studio tools need four controls and four defaults.');
+      // Resolve native insert names once, keeping the numeric chip format.
+      patch.nodes=graph.nodes.map(({id,type,x,y,p})=>[id,type,x,y,p]);
+      studioPatches[patch.name]={...patch,tip:info.about};
+    } else {
+      const marks=[...source.matchAll(/^# @patch (\d+)\s*$/gm)], order=Number(marks[0]?.[1]);
+      if (marks.length!==1 || !order || templates.has(order)) throw Error('Choose one unique positive @patch slot.');
+      templates.set(order,patch);
+    }
+  } catch (e) { throw Error('ui/spl/'+path+' — '+e.message); }
+}
+const patches=[...templates.keys()].sort((a,b)=>a-b).map((k,i)=>{
+  if (k!==i+1) throw Error('Missing @patch '+(i+1));
+  return templates.get(k);
+});
+const entry=sourceOf(join('libraries','studios.spl')).parsed.defs.editorstudios;
+if (!entry || entry.ps.length || entry.body.length!==1 || entry.body[0].k!=='return')
+  throw Error('editorstudios() must return a literal list');
+const {cards}=X.literalArgs({cards:entry.body[0].e});
+const needed=new Set(['TAPE LOOP',...cards.flatMap(c=>c.tools?.map(t=>t.name) || [])]);
+for (const name of needed)
+  if (!Object.hasOwn(studioPatches,name)) throw Error('Missing studio patch for '+name);
+for (const name of Object.keys(studioPatches))
+  if (!needed.has(name)) throw Error('Add '+name+' to editorstudios() in libraries/studios.spl');
+
 // Read the same DSP patches as the player. No command host is needed.
-Object.assign(ctx.window,{S88App:{},S88Doc:{},S88State:{U:{}},S88C:{defs(){}}});
+Object.assign(ctx.window,{S88App:{editorStudios:cards,studioPatches},S88Doc:{},S88State:{U:{}},S88C:{defs(){}}});
 for (const file of ['common','studios']) {
   const filename=join(ui,'os/app',file+'.js');
   runInContext(read(filename),ctx,{filename});
@@ -34,7 +88,6 @@ ctx.window.S88Pix.loadPalettes(paletteRows);
 
 const folders = ['songs','examples','panels','lessons','tutorials','courses','studios','voices','racks','pictures','backdrops','loss','clip-mangles','mangles','effects','transitions','libraries','wipes'];
 const files = Object.fromEntries(folders.map(kind => [kind, []]));
-const programs = readdirSync(root, { recursive: true }).filter(f => /\.spl$/i.test(f)).sort();
 const artwork = loadG(), metadata = {}, libraries = {};
 const editorStudios = [];
 const studios = [], tutorials = [], backdrops = [], lossPanels = {}, clipTools = [], wipeCode = [], wipeFiles = {}, pixels = [], panels = [], studies = [], errors = [], imports = [];
@@ -68,11 +121,6 @@ for (const path of programs) {
   files[kind].push(name);
   const info = ctx.window.S88Spl.metadata(source,fail);
   if (kind==='libraries' && name==='studios') {
-    const entry=parsed.defs.editorstudios;
-    if (!entry || entry.ps.length || entry.body.length!==1 || entry.body[0].k!=='return')
-      throw Error('editorstudios() must return a literal list');
-    const {cards}=ctx.window.S88Pix.literalArgs({cards:entry.body[0].e});
-    app.editorStudios=cards;
     const expected=new Set([...app.STUDIOS.map(c=>c.id),'loss']);
     for (const card of cards) {
       if (!expected.delete(card.id) || ![12,24].every(n=>artwork.iconSizes(card.icon).includes(n)) ||
@@ -306,6 +354,8 @@ const text = [
   'window.S88App.splLibraries = {\n' + Object.entries(libraries).map(([name,lib]) =>
     '  '+JSON.stringify(name)+': '+JSON.stringify(lib)).join(',\n') + '\n};',
   'window.S88App.splMetadata = ' + JSON.stringify(metadata,null,2) + ';',
+  'window.S88App.DESIGN_FACTORY?.push(...' + rows(patches) + ');',
+  'window.S88App.studioPatches = ' + JSON.stringify(studioPatches) + ';',
   'window.S88App.editorStudios = ' + JSON.stringify(editorStudios) + ';',
   'window.S88App.splStudios = ' + JSON.stringify(studios) + ';',
   'window.S88App.splPicks = ' + rows(picks) + ';',

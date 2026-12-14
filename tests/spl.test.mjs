@@ -336,7 +336,7 @@ end`);
       return channel.every((v,i)=>v===Math.fround(expected[i]) && v===Math.fround(wasm[k][i]));
     }),name+' preserves the old state through both outputs and across the chunk boundary');
   }
-  for (const f of ['lowpass', 'folder', 'echo', 'tremolo', 'string', 'smoother', 'line-enhancer', 'plucked-string', 'diffuser', 'stiff-string', 'look-comp', 'fuzz-2x', 'folder-2x', 'zdf-filter', 'zdf-ladder', 'ota-filter', 'diode-wdf', 'drive', 'exciter', 'compressor', 'noise-gate', 'de-esser', 'autopan', 'filter', 'wah', 'crusher', 'ring-mod', 'lo-fi', 'trance-gate', 'chopper', 'amp-tremolo', 'machine-echo']) {
+  for (const f of ['lowpass', 'folder', 'echo', 'tremolo', 'string', 'smoother', 'line-enhancer', 'plucked-string', 'diffuser', 'stiff-string', 'look-comp', 'fuzz-2x', 'folder-2x', 'zdf-filter', 'zdf-ladder', 'ota-filter', 'diode-wdf', 'drive', 'exciter', 'compressor', 'noise-gate', 'de-esser', 'autopan', 'filter', 'wah', 'crusher', 'ring-mod', 'lo-fi', 'trance-gate', 'chopper', 'amp-tremolo', 'machine-echo', 'wider', 'ping-pong']) {
     const src = readFileSync(join(root, 'ui/spl/effects', f + '.spl'), 'utf8'), r = E.from(src), p = r.prog, v = MC.verify(p);
     let worst = 0, refOk = true, eng1 = true;
     for (const knobs of [p.defaults, p.defaults.map((_, i) => (i * 37 + 13) % 101), p.defaults.map(() => 0), p.defaults.map(() => 100)]) {
@@ -347,7 +347,7 @@ end`);
       const e = call('microRun', p, inL, inR, knobs, sr, null,null,null,null,null,null,null,null,[120,0,8/sr]);
       if (!(e && o.L.every((x, i) => x === Math.fround(e[0][i])) && o.R.every((x, i) => x === Math.fround(e[1][i])))) eng1 = false;
     }
-    check(v.ok && p.mc === 4 && p.code.some(c => c[0] === 'SAMPLE')===(!['tremolo','look-comp','fuzz-2x','folder-2x','drive','exciter','compressor','noise-gate','de-esser','autopan','filter','wah','crusher','ring-mod','lo-fi','trance-gate','chopper','amp-tremolo','machine-echo'].includes(f)) && refOk && worst < 1e-6 && eng1 && /^effect/m.test(p.spl) && p.spl.includes('#'),
+    check(v.ok && p.mc === 4 && p.code.some(c => c[0] === 'SAMPLE')===(!['tremolo','look-comp','fuzz-2x','folder-2x','drive','exciter','compressor','noise-gate','de-esser','autopan','filter','wah','crusher','ring-mod','lo-fi','trance-gate','chopper','amp-tremolo','machine-echo','wider','ping-pong'].includes(f)) && refOk && worst < 1e-6 && eng1 && /^effect/m.test(p.spl) && p.spl.includes('#'),
       f.toUpperCase() + ': compiles (' + p.code.length + ' steps, ' + v.cost + ' cycles), the program matches the block run as SPL at four settings (worst ' + worst.toExponential(1) + '), the engine plays it to the bit, the block kept with its comments');
   }
   // More temporary results than physical registers. The coefficient must
@@ -559,6 +559,21 @@ end`);
       }
     }
   }
+  {
+    const choose='effect PICK\nknob RATE\ncontrol RATE "Spacing" choice 0 3 ""\nlet index = scaled(RATE)\n';
+    const r=E.from(choose+'left = [0, 1/3, -1, 2][index]\nright = [5, 4, 3][2]\nend');
+    const m=MC.machine(r.prog,sr);
+    check(Array.from({length:101},(_,k)=>k).every(k=>{
+      const out=m.run([0],[0],[k]);
+      return out.L[0]===Math.fround([0,1/3,-1,2][Math.round(3*k/100)]) && out.R[0]===3;
+    }),'fixed lists read zero-based choice positions and constant indices');
+    for (const [expr,reason] of [['[1,2][index]',/Spacing needs 4/],['[1,2][left]',/scaled/],
+        ['[1,2][2]',/0 to 1/],['[1,2][0.5]',/0 to 1/],['[1,RATE][1]',/fixed number/]]) {
+      let error;
+      try { E.from(choose+'left = '+expr+'\nend'); } catch(e) { error=e; }
+      check(error?.line===5 && reason.test(error.message),'list diagnostic for '+expr);
+    }
+  }
   const power=E.from('effect TIME\nknob P\ncontrol P "Period" powers 1 16 "beat"\nleft = scaled(P)\nend');
   for (let k=0;k<=100;k++) {
     const n=2**Math.round(k*4/100);
@@ -610,6 +625,7 @@ end`);
       ['step masks wrap through bit 31','left = stepMask("x..", left)\nright = stepMask("...............................x", right)'],
       ['two lanes share one random stream','let a = noiseBlock(77)\nlet b = noiseBlock(77)\nleft = a\nright = b'],
       ['sync follows a seek and a free ramp','let a = syncPhase(0.5, 0)\nlet b = syncPhase(0, 125)\nleft = a\nright = b'],
+      ['short delays include the current block','line buf = 0.01\nlet a = delaySamples(buf, left, 1.5)\nleft = a\nright = a'],
       ['short taps read the block snapshot','line buf = 0.01\nlet a = blockTap(buf, 1.5)\nwrite(buf, left)\nleft = a\nright = a']
     ]) {
       const r=E.from('effect TEST\n'+body+'\nend'), bpm=93, pos=3.125, inc=bpm/(15*sr);
@@ -634,6 +650,18 @@ end`);
     check(a.L.every(x=>x===0.25) && b.L[0]===0.5 && b.L[1]===0.625 && b.L[66]===0.75 &&
       a.R[0]===Math.fround(1-Math.fround(4/27)) && b.R[0]===0,
       'glide starts on target, then follows a control change across a short block');
+  }
+  {
+    const source='effect TEST\nline buf = 0.01\nlet a = delaySamples(buf, left, 1)\n';
+    const r=E.from(source+'left = a\nend'), sig=Array.from({length:135},(_,i)=>i%4);
+    const js=MC.machine(r.prog,sr).run(sig,sig,[]);
+    check(r.prog.code.some(c=>c[0]==='DLOOP') && !r.prog.code.some(c=>c[0]==='SAMPLE') &&
+      js.L.every((v,i)=>v===(sig[i-1]||0)), 'one sample of delay crosses chip blocks without a scalar loop');
+    for (const body of ['write(buf, right)','let b = delaySamples(buf, right, 10)','right = tap(buf, 0.001)']) {
+      let error;
+      try { E.from(source+body+'\nend'); } catch(e) { error=e; }
+      check(error?.line===4,'delaySamples owns its line: '+body);
+    }
   }
   const timing=E.from('effect CLOCK\nleft = readCycle(1) + blockPhase(1)\nright = tickHz(80)\ndef readCycle(n)\nreturn beatCycle(n)\nend\nend');
   const sim=await S.run(E.reference(timing,l,rr,{sr,bpm:120,pos:3.96}),quiet);
@@ -865,13 +893,18 @@ end`);
   const face = E.from(tremoloSource).face;
   check(face.signal==='buzz' && JSON.stringify(E.from(tremoloSource.replace('signal buzz','signal hit')).prog.code)===
     JSON.stringify(E.from(tremoloSource).prog.code), 'the preview signal leaves DSP code unchanged');
+  const timedHit=E.from(tremoloSource.replace('signal buzz','signal hit 8 beats'));
+  check(timedHit.face.beats===8 && timedHit.face.signal==='hit' &&
+    JSON.stringify(timedHit.prog.code)===JSON.stringify(E.from(tremoloSource).prog.code),
+    'a preview duration follows the song without changing the DSP program');
   check(face.title === 'Tremolo' && face.meter && face.controls[0].scale === 'exp' && face.controls[1].unit === '%', 'effect panel reads the scale, unit and meter');
   const grouped = E.from(tremoloSource.replace(/  (control RATE.*)\n  (control DEPTH.*)/, '  group "Level"\n  $2\n  group "Time"\n  $1'));
   check(grouped.face.controls[1].group === 'Level' && grouped.face.controls[0].order === 1 &&
     JSON.stringify(grouped.prog.code) === JSON.stringify(E.from(tremoloSource).prog.code), 'effect groups reorder the panel without moving the signal inputs');
   const toggle = tremoloSource.replace(/control DEPTH.*/, 'switch DEPTH "Deep" "Full depth"');
   check(E.from(toggle).face.controls[1].scale === 'switch' && JSON.stringify(E.from(toggle).prog.code) === JSON.stringify(E.from(tremoloSource).prog.code), 'switch leaves the DSP untouched');
-  for (const invalid of [tremoloSource.replace('signal buzz','signal noise'), tremoloSource.replace('signal buzz','signal buzz\n  signal hit'),
+  for (const invalid of [...['0 beats','17 beats','2.5 beats','3 bars'].map(t=>tremoloSource.replace('signal buzz','signal hit '+t)),
+    tremoloSource.replace('signal buzz','signal noise'), tremoloSource.replace('signal buzz','signal buzz\n  signal hit'),
     tremoloSource.replace('exp 0.5', 'exp 0'), tremoloSource.replace('control RATE', 'control UNKNOWN')]) {
     let refused = false;
     try { E.from(invalid); } catch { refused = true; }

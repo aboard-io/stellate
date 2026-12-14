@@ -11,15 +11,15 @@ const noCommands = id => id + ' cannot run in genre rules. Return a value instea
 /** @type {Map<SplEditorMode, {src:string, parsed:ReturnType<S88SplApi['parse']>}>} */
 const lastDraft = new Map();
 /** @type {WeakMap<object,Map<number,string>>} */
-const pixelHints=new WeakMap();
+const patchHints=new WeakMap();
 A.splInspect = (src, mode = 'script') => {
   const last = lastDraft.get(mode);
   if (last?.src === src) return last.parsed;
   const parsed = P.parse(src, mode === 'genre' ? noCommands : host.inspect);
-  if (mode!=='genre' && parsed.ok && src.includes('design.pixel')) {
-    const hints=new Map(), issue=window.S88Pix.inspectPictures(parsed,hints);
+  if (mode!=='genre' && parsed.ok && (src.includes('design.pixel') || src.includes('design.dsp'))) {
+    const hints=new Map(), issue=window.S88Pix.inspectPictures(parsed,hints) || A.designPatchIssue?.(parsed,hints);
     if (issue) Object.assign(parsed,{ok:false,...issue});
-    else pixelHints.set(parsed,hints);
+    else patchHints.set(parsed,hints);
   }
   if (mode==='script' && parsed.ok) {
     const problem=P.transitionIssue(parsed,window.S88.TX_OPS,window.S88.TRANSITIONS) || A.studioToolIssue(parsed);
@@ -435,7 +435,7 @@ function callHint(src,caret,mode) {
   const parsed=A.splInspect(src,mode);
   if (op && (parsed.ok || parsed.continuation || (parsed.error?.includes('Unknown operation') &&
       parsed.line===src.slice(0,caret).split('\n').length))) return op.hint;
-  const lines=pixelHints.get(parsed);
+  const lines=patchHints.get(parsed);
   if (lines) {
     const hint=lines.get(src.slice(0,caret).split('\n').length);
     if (hint) return hint;

@@ -1,0 +1,43 @@
+# @title Echo Chamber
+# @icon studioOsc
+# @about A loudspeaker and a microphone in a bare room
+
+# The high-pass filters thin the signal before it enters the room.
+# The low-pass filters darken the return before it meets the dry sound.
+design.tool value=2
+design.dsp name="ECHO CHAMBER" knobs=[
+  "SIZE", "DAMPING", "TONE", "DISTANCE"
+] defaults=[60, 40, 60, 35] nodes=[
+  ["in", "IN", 12, 152],
+  ["out", "OUT", 684, 152],
+  ["k1", "KNOB", 12, 8, {"knob": 0, "lo": 0, "hi": 100}],
+  ["k2", "KNOB", 124, 8, {"knob": 1, "lo": 0, "hi": 100}],
+  ["tone", "KNOB", 348, 8, {"knob": 2, "lo": 1200, "hi": 14000, "curve": 1}],
+  ["far", "KNOB", 460, 8, {"knob": 3, "lo": 0, "hi": 1}],
+  ["thinl", "HIGHPASS", 124, 128, {"hz": 160}],
+  ["thinr", "HIGHPASS", 124, 200, {"hz": 160}],
+  ["room", "NATIVE", 236, 128, {"fx": "ROOM", "p3": 40, "p4": 80}],
+  ["darkl", "LOWPASS", 348, 128],
+  ["darkr", "LOWPASS", 348, 200],
+  ["xl", "MIX", 572, 104],
+  ["xr", "MIX", 572, 200]
+] wires=[
+  ["in", "L", "thinl", "in"],
+  ["in", "R", "thinr", "in"],
+  ["thinl", 0, "room", "L"],
+  ["thinr", 0, "room", "R"],
+  ["k1", 0, "room", "p1"],
+  ["k2", 0, "room", "p2"],
+  ["room", "L", "darkl", "in"],
+  ["room", "R", "darkr", "in"],
+  ["tone", 0, "darkl", "hz"],
+  ["tone", 0, "darkr", "hz"],
+  ["in", "L", "xl", "a"],
+  ["darkl", 0, "xl", "b"],
+  ["far", 0, "xl", "x"],
+  ["in", "R", "xr", "a"],
+  ["darkr", 0, "xr", "b"],
+  ["far", 0, "xr", "x"],
+  ["xl", 0, "out", "L"],
+  ["xr", 0, "out", "R"]
+] about="A LOUDSPEAKER AND A MICROPHONE IN A BARE ROOM: THE MACHINE'S ROOM BETWEEN TWO FILTERS"
