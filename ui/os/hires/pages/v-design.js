@@ -1695,6 +1695,8 @@ function explainStep(op, args, p) {
     case 'KPOW': return out + ' = ' + a + ' raised to the power ' + b;
     case 'KFLOOR': return 'Round ' + a + ' down into ' + out;
     case 'BFN': case 'KFN': {
+      if (b==='8') return out+' = nextSeed('+a+')';
+      if (b==='9') return out+' = seedNoise('+a+')';
       const forms = ['log2(x)', '2 ^ x', 'log10(x)', '10 ^ x', 'sin(2 pi * x)', 'cos(2 pi * x)', 'sqrt(x)', 'tan(pi * x)'];
       return out + ' = ' + (forms[Number(b)] || 'fn(x)').replace('x', a);
     }

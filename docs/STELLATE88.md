@@ -7717,8 +7717,8 @@ sustain)` is the same, so scripts that call it run unchanged. Tests: tests/ui/ra
 SUSTAIN, RELEASE; RELEASE starting at DECAY; turned to 15 ms by `design.param`, the note gone 0.1 s after the key
 where the 500 ms release still sounds, and the held note the same).
 
-**49.3 The simple inserts in microcode**. In Music Effect Design, 24 machine inserts open as editable
-SPL with a faceplate, source and microcode listing. The other 32 open as native blocks. Opening a program
+**49.3 The simple inserts in microcode**. In Music Effect Design, 25 machine inserts open as editable
+SPL with a faceplate, source and microcode listing. The other 31 open as native blocks. Opening a program
 copies it into the song. USE puts it on a track as a USER insert with its initial knob settings.
 
 The `@insert` declarations bind them to existing machine names.
@@ -7736,6 +7736,7 @@ fourth knob the drift's RATE; the CHOPPER's slices are its own dice and it does 
 | BDIV d a b | 4 | a / b (0 where b is 0) |
 | BFLOOR d a, BROUND d a | 2 | floor; the nearest whole number, halves away from 0 (a quantiser: the CRUSHER's bits) |
 | BSEL d a b imm | 2 | a where block imm is over a half, else b (a switch) |
+| KFN d a 8 or 9 | 1 | 8 advances a 32-bit seed, 9 maps its signed value to the interval from −1 up to 1 without advancing it |
 | BFN d a imm, KFN d a imm | 12, 1 | a function of a, a sample or a chunk: 0 log2, 1 2^a, 2 log10, 3 10^a, 4 sin 2 pi a, 5 cos 2 pi a, 6 sqrt, 7 tan pi a (musl's; a log of 0 or less is the log of 1e-30) |
 | BENV d a b imm | 4 | an envelope in K b: toward a by K b+1 rising and K b+2 falling (imm 0); a peak, up at once, down x K b+2 (imm 1) |
 | QBP q a imm | 1 | biquad q a band-pass, 0 dB at its centre, at a Hz, Q imm |
@@ -7753,7 +7754,8 @@ these (and 49.4's) to the engine, to the bit where no maths function is called, 
 | PING-PONG | 167 | 68 | within 0.1% at all nine time positions |
 | FLANGER | 64 | 36 | within 0.1% at three free-running rates |
 | DOUBLER | 124 | 72 | within 0.1% with the same seed |
-| TAPE | 688 | 60 | within 0.1% at fixed settings and through braking, restart and automation |
+| VHS | 437 | 60 | within 0.005% at three settings, peak difference below 0.00001 under automation |
+| TAPE | 607 | 60 | within 0.1% at fixed settings and through braking, restart and automation |
 | FORMANT | 140 | 60 | within 0.1% at the vowel extremes and during a full sweep |
 | ENSEMBLE | 213 B, 267 C | 192 | within 0.1% at three settings on each revision |
 | SPONSOR DUCK | 43 | 12 | within 0.1% across all periods and lengths, seeks and stops |

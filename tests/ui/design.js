@@ -163,7 +163,7 @@ module.exports = (H, assert) => {
       }
       assert.strictEqual(D.length, MC.NATIVES.length + OWN.length, 'every insert of the machine is there to open, and the factory\'s own after them: ' + D.length);
       assert.deepStrictEqual(D.slice(MC.NATIVES.length).map(m => m.name), OWN, 'the factory\'s own (49.4) last');
-      const PORTS = ['TRANCE GATE', 'CHOPPER', 'FILTER', 'DRIVE', 'CRUSHER', 'AUTOPAN', 'COMPRESSOR', 'NOISE GATE', 'WAH', 'TREMOLO', 'EXCITER', 'DE-ESSER', 'RING MOD', 'LO-FI', 'ECHO', 'PING-PONG', 'WIDER', 'DOUBLER', 'FLANGER', 'TRANSIENT', 'SPONSOR DUCK', 'ENSEMBLE', 'FORMANT', 'TAPE'].concat(OWN);
+      const PORTS = ['TRANCE GATE', 'CHOPPER', 'FILTER', 'DRIVE', 'CRUSHER', 'AUTOPAN', 'COMPRESSOR', 'NOISE GATE', 'WAH', 'TREMOLO', 'EXCITER', 'DE-ESSER', 'RING MOD', 'LO-FI', 'ECHO', 'PING-PONG', 'WIDER', 'DOUBLER', 'FLANGER', 'TRANSIENT', 'SPONSOR DUCK', 'ENSEMBLE', 'FORMANT', 'TAPE', 'VHS'].concat(OWN);
       assert.deepStrictEqual(D.filter(m => m.ported).map(m => m.name).sort(), PORTS.slice().sort(), 'the ECHO and the simple inserts are ported to microcode, the others open as native blocks');
       assert.deepStrictEqual(A.designOpenOpts().map(o=>o.hint),D.map(m=>m.ported?'SPL':'NATIVE'));
       // (the screen's prices for the DSP-88's budget are the engine's: S88Micro.NATIVES is held to Model.cpp by s88micro)
@@ -2216,6 +2216,31 @@ end`);
       assert(A.testSound.sweep && streams===2 && H.hit('sp.design.0'));
       assert.equal(json(M.song),design); lints('recovered sweep');
     } finally {K.cancelEdit(); A.testSound.stop();L.streamTest=stream;Doc.load(start);Object.assign(U.design,saved);Object.assign(U.spl,script);H.frames(1);}
+  };
+  T['design: VHS shows a continuous live waveform across audio blocks'] = async () => {
+    const start=V.clone(M.song), saved={...U.design}, stream=L.streamTest;
+    let next;
+    try {
+      L.streamTest=read=>{next=read;return true;};
+      await C.exec('song.init',{},{confirmed:true}); H.page('design');
+      C.exec('design.open',{tool:2,value:A.DESIGN_MACHINE.findIndex(m=>m.name==='VHS')});
+      H.frames(2);
+      const before=json(M.song);
+      H.clickId('kb.loop'); H.frames(1);
+      next(1024);
+      const plot=A.testSound.plot;
+      assert.equal(plot.dry.length,1280);
+      const tails=[plot.dry,...plot.wet].map(ch=>ch.slice(-256));
+      H.hit('sp.design.1').set(95); H.frames(2);
+      next(1024);
+      const live=A.testSound.plot;
+      [live.dry,...live.wet].forEach((ch,i)=>{
+        assert.deepStrictEqual(ch.slice(0,256),tails[i]);
+        assert(ch.slice(256).some(v=>v>0.1));
+      });
+      assert.equal(A.testSound.draft.values[1],95);
+      assert.equal(json(M.song),before); lints('VHS live scope');
+    } finally {A.testSound.stop();L.streamTest=stream;Doc.load(start);Object.assign(U.design,saved);H.frames(1);}
   };
   T['design: Tape brake coasts and restarts on the same loop without applying'] = async () => {
     const start=V.clone(M.song), saved={...U.design}, stream=L.streamTest;

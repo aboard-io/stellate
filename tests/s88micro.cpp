@@ -577,6 +577,10 @@ int main() {
             { { 0, 100, 0, 0 }, { 0, 100, 0, 0 } },
             { { 100, 100, 100, 100 }, { 100, 100, 100, 100 } } };
         const std::vector<Port> ports = {
+            { "vhs", "VHS", 0.00005, {
+                { { 40, 30, 20, 40 }, { 40, 30, 20, 40 } },
+                { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } },
+                { { 100, 100, 100, 100 }, { 100, 100, 100, 100 } } } },
             { "tape", "TAPE", 0.001, {
                 { { 40, 20, 0, 0 }, { 40, 20, 0, 0 } },
                 { { 100, 100, 100, 0 }, { 100, 100, 100, 0 } } } },
@@ -711,6 +715,40 @@ int main() {
             }
         }
         check(p.ok && released && energy > 0 && error < 1e-6 * energy, "SPONSOR DUCK all periods and lengths, seek and stop, relative RMS " + std::to_string(std::sqrt(error / energy)));
+    }
+
+    // Match both mixer ramps so their residual dry signal cancels. Keep
+    // the seed running across dropout, tracking and bandwidth changes.
+    {
+        Song song;
+        song.micro.push_back(mc::fromJson(Json::parse(slurp(std::string(S88_UI_DIR) + "/micro/vhs.json"))));
+        InsertProc native, user;
+        native.prepare(SR, true, false, false); native.provision(INS_VHS);
+        user.prepare(SR, false, false, true);
+        InsertSlot a, b;
+        a.type = INS_VHS; b.type = INS_USER; b.prog = 0;
+        a.mix = b.mix = 100;
+        user.provisionMicro(b, song);
+        Clock clock; clock.sr = SR;
+        double peak = 0, energy = 0;
+        for (size_t k = 0; k < 1200; ++k) {
+            float l[127], r[127], x[127], y[127];
+            a.p[0] = b.p[0] = float((k * 13) % 101);
+            a.p[1] = b.p[1] = 80;
+            a.p[2] = b.p[2] = k < 40 ? 0.f : 100.f;
+            a.p[3] = b.p[3] = float((k * 27) % 101);
+            for (size_t i = 0; i < 127; ++i) {
+                l[i] = x[i] = inL[k * 127 + i];
+                r[i] = y[i] = inR[k * 127 + i];
+            }
+            native.process(a, l, r, 127, clock, 1);
+            user.process(b, x, y, 127, clock, 1);
+            for (int i = 0; i < 127; ++i) {
+                energy += x[i] * x[i] + y[i] * y[i];
+                peak = std::max({peak, std::abs(double(l[i]) - x[i]), std::abs(double(r[i]) - y[i])});
+            }
+        }
+        check(energy > 1 && peak < 0.00001, "VHS automation through the mixer, peak difference " + std::to_string(peak));
     }
 
     // Release the brake during a slowdown, then stop completely and restart.

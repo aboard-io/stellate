@@ -74,7 +74,7 @@
     { "BROUND", K_B, K_B, K_NONE, 2, false, false, 0, 0, 2 },          // d = a to the nearest whole number, halves away from 0
     { "BSEL", K_B, K_B, K_B, 2, false, true, 0, 15, 2 },         // d = a where B imm > 0.5, else b
     { "BFN", K_B, K_B, K_NONE, 12, false, true, 0, 7, 2 },       // d = fn imm of a: log2, 2^a, log10, 10^a, sin 2 pi a, cos 2 pi a, sqrt, tan pi a
-    { "KFN", K_KW, K_K, K_NONE, 1, true, true, 0, 7, 2 },        // the same, a scalar
+    { "KFN", K_KW, K_K, K_NONE, 1, true, true, 0, 9, 2 },        // scalar, also 8 next seed and 9 signed noise
     { "BENV", K_B, K_B, K_KW, 4, false, true, 3, 1, 2 },         // d = an envelope of a; K b.. its value, rise, fall; imm 1 a peak (up at once, down x fall)
     { "QBP", K_Q, K_K, K_NONE, 1, true, true, 0, 0, 2 },               // biquad d a band-pass at a Hz, Q imm
     // the second input, the clock, the band bank (49.4). A vector instruction's price is a lane's (verify counts the lanes)

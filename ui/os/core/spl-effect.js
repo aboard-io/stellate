@@ -41,7 +41,7 @@
   const signatures={slideKnob:['knob'],glide:['target','amount'],fastSinTurns:['turns'],cubicSat:['signal'],...bandCalls,...phaseCalls,stepMask:['pattern','step'],noiseBlock:['seed'],noise:['seed'],noiseHz:['seed','rateHz'],lag:['signal','amount'],sampleHold:['signal','trigger'],roundAway:['signal'],softLimit:['signal'],
     beatCycle:['beats'],beatPhase:['beats'],songPhase:['beats'],blockPhase:['beats'],tickHz:['rate'],
     saturate:['signal'],prewarp:['cutoffHz'],scaled:['knob'],softClip:['gain','bias','rate'],waveFold:['gain','bias','rate'],
-    sinTurns:['turns'],cosTurns:['turns'],exp2:['exponent'],
+    sinTurns:['turns'],cosTurns:['turns'],exp2:['exponent'],nextSeed:['seed'],seedNoise:['seed'],
     toDb:['amplitude'],fromDb:['decibels'],peakHold:['signal','releaseMs'],follow:['signal','attackMs','releaseMs'],mono:[],
     tap:['line','seconds'],delaySamples:['line','signal','samples'],feedbackDelay:['line','signal','samples','feedback','damping'],tapSamples:['line','samples'],blockTap:['line','samples'],write:['line','signal'],
     ...Object.fromEntries(sweeps.map(name=>[name,['signal','cutoffHz','resonance']])),
@@ -216,6 +216,8 @@
         i++;
         continue;
       }
+      // Seeds need all 32 bits. A sample buffer would round the low bits.
+      if (op==='KFN' && +c[4]>=8) return;
       const byKnob=(op==='KMUL'||op==='KADD') && scalar(b);
       const unary=byKnob||op==='KMOV'||op==='BK'||op==='KFN'||op==='KFLOOR'||op==='KMULI'||op==='KADDI';
       const y=unary?0:read(b);
@@ -835,6 +837,10 @@
             const phase={r:emit(false,'KLAST',alloc(),buf),ch:false};
             clocks.set(key,phase);
             return phase;
+          }
+          if (e.f==='nextSeed' || e.f==='seedNoise') {
+            if (e.args.length!==1) throw bad(line,'Use '+e.f+'(seed).');
+            return fn(want(ex(e.args[0],env),e.f),e.f==='nextSeed'?8:9,1);
           }
           if (e.f==='sinTurns' || e.f==='cosTurns' || e.f==='exp2') {
             if (e.args.length!==1) throw bad(line,'Use '+e.f+(e.f==='exp2'?'(exponent).':'(turns).'));
@@ -1529,6 +1535,10 @@
       'def softLimit(value)', '  let x = clamp(value, -3, 3)', '  let q = x * x',
       '  return (q + 27) * x / (9 * q + 27)', 'end',
       'def roundAway(x)', '  return sign(x) * floor(abs(x) + 0.5)', 'end',
+      'def nextSeed(s)', '  if s < 0 or s >= 4294967296', '    return 1013904223', '  end',
+      '  return (floor(s) * 1664525 + 1013904223) % 4294967296', 'end',
+      'def seedNoise(s)', '  if s < 0 or s >= 4294967296', '    return 0', '  end',
+      '  return (floor(s) + 2147483648) % 4294967296 / 2147483648 - 1', 'end',
       'def sinTurns(x)', '  return sin(6.283185307179586 * x)', 'end',
       'def cosTurns(x)', '  return cos(6.283185307179586 * x)', 'end',
       'def exp2(x)', '  return pow(2, clamp(x, -1000, 1000))', 'end',

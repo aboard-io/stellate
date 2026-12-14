@@ -688,6 +688,18 @@ end`);
       check(/CONTROL RAMP/.test(MC.verify({mc:4,code}).error),'reject a ramp outside the base clock');
   }
   {
+    const r=E.from('effect SEED\nstate bits = 4294967295\nbits = nextSeed(bits)\nleft = seedNoise(bits)\nright = seedNoise(2147483648)\nend');
+    const z=Array(257).fill(0), ref=await S.run(E.reference(r,z,z,{sr}),quiet);
+    const js=MC.machine(r.prog,sr).run(z,z,[]), wasm=call('microRun',r.prog,z,z,[],sr);
+    const expected=ref.ok && JSON.parse(ref.out[0]);
+    let seed=0xffffffff;
+    check(ref.ok && js.L.every((v,i)=>{
+      seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+      return v===Math.fround((seed|0)/2147483648) && v===Math.fround(expected[i]) &&
+        v===Math.fround(wasm[0][i]) && js.R[i]===-1;
+    }),'nextSeed preserves all 32 bits across chunks and seedNoise reads the sign bit '+(ref.error||''));
+  }
+  {
     const r=E.from(readFileSync(join(root,'ui/spl/effects/tape.spl'),'utf8'));
     const l=Array.from({length:211},(_,i)=>+(i===0)), right=l.map(()=>0), knobs=[40,90,80,0];
     const ref=await S.run(E.reference(r,l,right,{sr,knobs}),quiet);

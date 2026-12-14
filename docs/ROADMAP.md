@@ -102,7 +102,9 @@ All eight [factory voices](../ui/spl/voices) play from the keyboard before insta
 
 [17 graph templates](../ui/spl/README.md#wire-a-dsp-patch) and [10 studio tools](../ui/spl/studios/README.md#wire-a-studio-tool) are built from `design.dsp` scripts. [Round-trip checks](../tests/dsp-patches.test.mjs) compare each script with its board and verify diagnostics for broken connections. [Studio checks](../tests/studio-patches.test.mjs) cover defaults, installation and Undo.
 
-24 of 56 machine inserts now open as editable SPL. [Tape](../ui/spl/effects/tape.spl) uses `slideKnob` to smooth Wow and Hiss while Brake changes immediately. [Native comparisons](../tests/s88micro.cpp) cover a partial slowdown, a full stop, a restart and automation across uneven blocks. Native Tape remains available at 60 cycles per sample. The editable version costs 688.
+25 of 56 machine inserts now open as editable SPL. [VHS](../ui/spl/effects/vhs.spl) shares two scalar seed operations with Tape. The 40 ms live scope spans audio blocks. Across 101 settings at 44.1, 48 and 96 kHz, with and without resets, the port stayed below 0.00001% relative RMS error through the mixer. It costs 437 cycles per sample. The native insert costs 60.
+
+[Tape](../ui/spl/effects/tape.spl) uses `slideKnob` to smooth Wow and Hiss while Brake changes immediately. [Native comparisons](../tests/s88micro.cpp) cover a partial slowdown, a full stop, a restart and automation across uneven blocks. Native Tape remains available at 60 cycles per sample. The editable version costs 607.
 
 [Conditional expressions](../ui/spl/README.md#follow-a-decision) compile to direct comparisons and selections on DSP-88. Across 13 factory programs and 35 settings at each of 32, 48 and 96 kHz, the JavaScript chip matched every sample from the previous programs. Tape went from 330 instructions to 271 and from 842 cycles to 688. The [machine table](STELLATE88.md) gives the current cycle counts.
 

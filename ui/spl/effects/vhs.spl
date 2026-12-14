@@ -1,0 +1,87 @@
+# @title VHS
+# @insert VHS
+# @icon fx:VHS
+# @about Hold a key and raise Tracking. Listen for the pitch to drift. Turn Tracking down and raise Ticks to hear the rotating heads switch.
+effect VHS
+  about "Move a tape head, interrupt the signal and let hiss through the gaps."
+  knob TRACKING = 40
+  knob TICKS = 30
+  knob DROPOUTS = 20
+  knob TONE = 40
+  faceplate "VHS"
+  meter level
+  automation step
+  signal buzz
+  scope wave 40 ms
+  control TRACKING "Tracking" linear 0 100 "%" "Bend pitch with slow drift and quick flutter."
+  control TICKS "Ticks" linear 0 100 "%" "Hear the heads switch 29.97 times a second."
+  control DROPOUTS "Dropouts" linear 0 100 "%" "Trade brief pieces of the signal for hiss. At full strength expect a gap about every two seconds."
+  control TONE "Tone" linear 5000 14000 "Hz" "Raise the cutoff to hear more of the original high end."
+  line tapeL = 0.015
+  line tapeR = 0.015
+  state bits = 625341585
+  state untilMove = 0
+  state target = 0
+  state drift = 0
+  state elapsed = 0
+  state tickLevel = 0
+  state polarity = 1
+  state gap = 0
+  state volume = 1
+
+  # Each quarter second, drift toward a new position.
+  untilMove = untilMove - 1
+  if untilMove <= 0
+    untilMove = floor(sr / 4)
+    bits = nextSeed(bits)
+    target = float32(seedNoise(bits))
+  end
+  drift = drift + (target - drift) * float32(5 / sr)
+  let slow = phaseStep(0.35 / sr)
+  let flutter = phaseStep(6.5 / sr)
+  let motion = 3 * sinTurns(slow) + 2 * drift + 0.25 * sinTurns(flutter)
+  let distance = (7 + float32(TRACKING) * motion) * sr / 1000
+
+  # Alternate heads. Keep the fraction of a sample left over.
+  let period = sr / 29.97
+  elapsed = elapsed + 1
+  if elapsed >= period
+    elapsed = elapsed - period
+    tickLevel = 1
+    polarity = -polarity
+  end
+  let tick = polarity * tickLevel * 0.06 * TICKS
+  tickLevel = float32(tickLevel * float32(exp(-2500 / sr)))
+
+  # A dropout lasts 30 to 150 ms. Ease into and out of each gap.
+  if gap > 0
+    gap = gap - 1
+  else
+    if DROPOUTS > 0
+      bits = nextSeed(bits)
+      if (float32(seedNoise(bits)) + 1) * 0.5 < DROPOUTS * 0.5 / sr
+        bits = nextSeed(bits)
+        gap = (0.03 + 0.06 * (float32(seedNoise(bits)) + 1)) * sr
+      end
+    end
+  end
+  let level = 1
+  if gap > 0
+    level = 0.06
+  end
+  volume = float32(volume + (level - volume) * float32(1 - exp(-1 / (0.003 * sr))))
+  let hiss = 0.0015 * (0.5 + TONE) + 0.03 * (1 - volume)
+  let cutoff = 5000 + 9000 * TONE
+  let l = delaySamples(tapeL, record(left), distance)
+  let r = delaySamples(tapeR, record(right), distance)
+  bits = nextSeed(bits)
+  let filteredl = lowpass(l, cutoff, 0.6)
+  left = filteredl * volume + tick + float32(seedNoise(bits)) * hiss
+  bits = nextSeed(bits)
+  let filteredr = lowpass(r, cutoff, 0.6)
+  right = filteredr * volume + tick + float32(seedNoise(bits)) * hiss
+
+  def record(x)
+    return roundAway(clamp(x, -1.99, 1.99) * 16384) / 16384
+  end
+end

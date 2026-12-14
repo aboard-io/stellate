@@ -43,7 +43,7 @@ effect TAPE
   ticks = ticks - 1
   if ticks <= 0
     ticks = sr * 0.3
-    randomBits = advance(randomBits)
+    randomBits = nextSeed(randomBits)
   end
   let aim = floor(randomBits / 256) / 8388608 - 1
   let drift = lag(aim, 0.00002)
@@ -86,20 +86,13 @@ effect TAPE
   let noiseLevel = slideKnob(HISS)
   if noiseLevel > 0
     let level = fromDb(-78 + 36 * noiseLevel) * speed
-    randomBits = advance(randomBits)
-    let a = signedNoise(randomBits)
-    randomBits = advance(randomBits)
-    let b = signedNoise(randomBits)
+    randomBits = nextSeed(randomBits)
+    let a = seedNoise(randomBits)
+    randomBits = nextSeed(randomBits)
+    let b = seedNoise(randomBits)
     darkL = darkL + (a - darkL) * 0.35
     darkR = darkR + (b - darkR) * 0.35
     left = left + (a - darkL) * level
     right = right + (b - darkR) * level
-  end
-
-  def advance(s)
-    return (1664525 * s + 1013904223) % 4294967296
-  end
-  def signedNoise(s)
-    return (s + 2147483648) % 4294967296 / 2147483648 - 1
   end
 end

@@ -243,7 +243,7 @@ function startTest() {
         if (!dsp.ok) {test.stop();return null;}
       }
       const a=read.face, b=d.read.face;
-      if (prior || a.spectrumHz!==b.spectrumHz || a.partialKnob!==b.partialKnob || a.wave!==b.wave) {
+      if (prior || a.spectrumHz!==b.spectrumHz || a.partialKnob!==b.partialKnob || a.wave!==b.wave || a.scopeMs!==b.scopeMs) {
         test.plot=undefined;
         analysis=null; cursor=0;
       } else if (test.plot) test.plot.read=d.read;
@@ -294,6 +294,18 @@ function startTest() {
     step+=inc*size;
     if (d.read.face.wave && d.scopeSamples<=size) {
       test.plot={read,dry:input,wet:[L.slice(),R.slice()],peak};
+    } else if (face.wave) {
+      // A long scope straddles audio blocks. Retain the tail in display
+      // buffers only. The playback buffers get gain and fade below.
+      const count=d.scopeSamples;
+      if (analysis?.[0].length!==count || analysis.length!==3)
+        analysis=Array.from({length:3},()=>new Float32Array(count));
+      const channels=[input,L,R];
+      for (let ch=0;ch<3;ch++) {
+        analysis[ch].copyWithin(0,size);
+        analysis[ch].set(channels[ch],count-size);
+      }
+      test.plot={read,dry:analysis[0],wet:[analysis[1],analysis[2]],peak};
     } else if (bins) {
       analysis??=[new Float32Array(bins),new Float32Array(bins)];
       for (let i=0;i<size;) {

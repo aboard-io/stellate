@@ -90,6 +90,11 @@ double fn(int k, double x) {
     case 5: return s88m::cos(2 * RPI * x);
     case 6: return std::sqrt(std::max(x, 0.0));
     case 7: return s88m::tan(RPI * x);
+    case 8: case 9: {
+        const uint32_t seed = x >= 0 && x < 4294967296.0 ? uint32_t(x) : 0u;
+        if (k == 8) return seed * 1664525u + 1013904223u;
+        return (double(seed) - (seed >= 0x80000000u ? 4294967296.0 : 0.0)) / 2147483648.0;
+    }
     default: return 0;
     }
 }

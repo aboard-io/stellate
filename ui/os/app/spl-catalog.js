@@ -640,6 +640,7 @@ window.S88App.splFiles = {
     "trance-gate",
     "transient",
     "tremolo",
+    "vhs",
     "wah",
     "wider",
     "zdf-filter",
@@ -1321,6 +1322,12 @@ window.S88App.splMetadata = {
     "title": "Tremolo",
     "icon": "pMod",
     "about": "Set Depth to full. Double the pulse and count the swells between beat lines."
+  },
+  "effects/vhs": {
+    "title": "VHS",
+    "insert": "VHS",
+    "icon": "fx:VHS",
+    "about": "Hold a key and raise Tracking. Listen for the pitch to drift. Turn Tracking down and raise Ticks to hear the rotating heads switch."
   },
   "effects/wah": {
     "title": "Wah",

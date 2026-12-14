@@ -364,6 +364,10 @@ end
 
 [Lo-Fi](effects/lo-fi.spl) gives `noise` a different whole number from 0 to 4294967295 for each stream. Keep the seeds to reproduce the same crackle. Change one to move the clicks without changing the hiss. `lag(burst, 0.4)` moves 40% of the way to the new value on each sample. Use a fixed fraction from 0 to 1.
 
+Open [VHS](https://3.stellate.app/?boot=off#design/effects/vhs) and choose **Loop**. Turn Tracking and Dropouts down. Raise Ticks to hear the heads switch nearly 30 times a second. Now turn Ticks down and raise Tracking. Watch the amber wave move relative to the input. Can you hear both the slow bend and the faster flutter?
+
+For a repeatable decision, declare `state bits = 625341585`. Each `bits = nextSeed(bits)` advances one step. Read `seedNoise(bits)` twice and you get the same value, from −1 up to but excluding 1. In VHS, raise Dropouts all the way. Find the line that sets `gap` and change 0.06 to 0.12. Listen for how long the hiss takes over. Each new gap draws its own duration. Keep the seed between 0 and 4294967295. Outside that range the chip uses zero.
+
 Declare each clock, noise stream, lag and sample hold in a top-level `let`. Share its value wherever you need it.
 
 ## Watch a sound move

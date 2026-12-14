@@ -80,7 +80,7 @@
     ["BROUND","B","B","-",2,0,0,0,0,2],
     ["BSEL","B","B","B",2,0,1,0,15,2],
     ["BFN","B","B","-",12,0,1,0,7,2],
-    ["KFN","W","K","-",1,1,1,0,7,2],
+    ["KFN","W","K","-",1,1,1,0,9,2],
     ["BENV","B","B","W",4,0,1,3,1,2],
     ["QBP","Q","K","-",1,1,1,0,0,2],
     ["BSIDE","B","-","-",2,0,1,0,1,2],
@@ -1346,7 +1346,9 @@
   };
   /** BFN, KFN: log2, 2^a, log10, 10^a, sin 2 pi a, cos 2 pi a, sqrt, tan pi a (as the engine's mc fn) */
   const fn = (k, x) => k === 0 ? Math.log2(Math.max(x, 1e-30)) : k === 1 ? Math.pow(2, Math.min(1000, Math.max(-1000, x))) : k === 2 ? Math.log10(Math.max(x, 1e-30))
-    : k === 3 ? Math.pow(10, Math.min(300, Math.max(-300, x))) : k === 4 ? Math.sin(2 * Math.PI * x) : k === 5 ? Math.cos(2 * Math.PI * x) : k === 6 ? Math.sqrt(Math.max(x, 0)) : k === 7 ? Math.tan(Math.PI * x) : 0;
+    : k === 3 ? Math.pow(10, Math.min(300, Math.max(-300, x))) : k === 4 ? Math.sin(2 * Math.PI * x) : k === 5 ? Math.cos(2 * Math.PI * x) : k === 6 ? Math.sqrt(Math.max(x, 0)) : k === 7 ? Math.tan(Math.PI * x)
+    : k === 8 ? (Math.imul(x>=0 && x<4294967296 ? x : 0,1664525)+1013904223)>>>0
+    : k === 9 && x>=0 && x<4294967296 ? (x|0)/2147483648 : 0;
   const sin2pi = x => { x -= Math.floor(x); let y = x < 0.5 ? x : x - 0.5; const sg = x < 0.5 ? 1 : -1; y = y * 2; const t = y * (1 - y); return sg * 16 * t / (5 - 4 * t); };
   const sat3 = y => { y = f32(y); const v = y < -1.5 ? -1.5 : y > 1.5 ? 1.5 : y; return f32(v - f32(f32(f32(v * v) * v) * F427)); };
   // (std::min, std::max and std::clamp as C++ has them: a NaN goes where their comparisons send it, not everywhere)
