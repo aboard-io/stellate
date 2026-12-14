@@ -9,15 +9,8 @@
 # title wiped out and back by cues. Run from an empty machine: node tools/spl.js ui/spl/songs/new-river.spl
 # @icon pSong
 use "songs"
+# (n, slide, pattern and lane_levels are the songs library's)
 
-# a note: step, pitch, length, level
-def n(s, p, l, v)
-  return {s: s, n: p, l: l, v: v}
-end
-# the same, sliding into it
-def slide(s, p, l, v)
-  return {s: s, n: p, l: l, v: v, g: 1}
-end
 # a line of a tune: [step, pitch, length, the syllable sung], each at LEVEL, louder on the beat
 def line(notes, level)
   let out = []
@@ -44,20 +37,6 @@ def struck(steps, pitches, l, v)
       end
       push(out, o)
     end
-  end
-  return out
-end
-# the pattern shown, named and sized, its notes (a sung one's syllables on them: w, a hyphen going on into the next)
-def pattern(name, steps, notes)
-  pattern.name value=name
-  pattern.len value=steps
-  note.add notes=notes
-end
-# a LEVEL lane's values: a fraction of the track's level (0..100), as 0..127
-def levels(vals, level)
-  let out = []
-  for v in vals
-    push(out, round(min(127, level * v / 100 * 127 / 100)))
   end
   return out
 end
@@ -105,7 +84,7 @@ pattern.new
 beat("CLIMB", {T: "x...x...x...x.x.", S: "....x.x.x.xxXXXX", B: "x.x.x.x.x.x.x.x.", O: "..............x."}, 100, 72, 124, 1)
 pattern.new
 beat("LAST", {K: "x.......x.......", H: "x...x...x...x...", C: "............x..."}, 92, 64, 110, 0)
-fade("LEVEL", levels(ramp(16, 100, 55), 80))
+fade("LEVEL", lane_levels(ramp(16, 100, 55), 80))
 
 # ---- 2 the bass: mono, a slide into the last note; it follows the chords
 setup(1, 1, "BASS", 78, [0, 0, 0])
@@ -146,7 +125,7 @@ setup(4, 0, "STRINGS", 52, [0, 22, 30])
 preset.load for="patch" name="CUBE STRING SECTION" t=4
 track.width t=4 value=80
 pattern("SWELL", 16, [n(0, 50, 16, 80), n(0, 57, 16, 76), n(0, 62, 16, 76), n(0, 65, 16, 72)])
-fade("LEVEL", levels(ramp(16, 20, 100), 52))
+fade("LEVEL", lane_levels(ramp(16, 20, 100), 52))
 pattern.new
 pattern("HOLD", 16, [n(0, 50, 16, 84), n(0, 57, 16, 80), n(0, 65, 16, 80), n(0, 69, 16, 76), n(0, 74, 16, 70)])
 pattern.new
@@ -154,7 +133,7 @@ pattern("RISE", 16, [n(0, 62, 16, 84), n(0, 69, 16, 80), n(0, 74, 16, 80), n(0, 
 lane("EQ HIGH", ramp(16, 50, 110))
 pattern.new
 pattern("FALL", 16, [n(0, 50, 16, 80), n(0, 57, 16, 76), n(0, 62, 16, 76), n(0, 65, 16, 72)])
-fade("LEVEL", levels(ramp(16, 100, 10), 52))
+fade("LEVEL", lane_levels(ramp(16, 100, 10), 52))
 
 # ---- 6 the lead: the STELLATE 84's sync lead on the music driver, answering the singer in the gaps of the lines; in
 # the drop it has the chorus's tune, the second time climbing with its filter opening on a lane

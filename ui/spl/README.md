@@ -38,6 +38,28 @@ say notename(key + 12)
 
 B flat and A sharp share a key. The output uses sharps, so you’ll see `70` and `a#5`. Try `F♯3` or `C4`. The [pitch library](libraries/pitch.spl) accepts sharps and flats from C-1 to G9. Courses and lessons use it too. In the [first example](examples/first.spl), change the starting key by name and keep the same intervals.
 
+## Standard library
+
+Four libraries hold what many scripts need, so a script can say what it means in a line. Their names carry an underscore or a word of their own, so they rarely meet a script's names.
+
+| Library | What it offers | Try |
+| --- | --- | --- |
+| [theory](libraries/theory.spl) | `scale`, `scale_notes`, `scale_run`, `degree`, `in_scale`, `snap`, `chord_tones`, `chord`, `chord_quality`, `chord_symbol`, `triad`, `seventh`, `numeral`, `numeral_root`, `pc`, `pitch_class`, and `pitch`, `notename` and `interval` from [pitch](libraries/pitch.spl) | `say scale_notes("A3", "MINOR", 1)` |
+| [rhythm](libraries/rhythm.spl) | `grid_hits`, `count_aloud`, exact beat fractions (`fraction`, `fraction_add`, `fraction_steps`), and `euclid`, `onsets` and `picture` from [euclid](libraries/euclid.spl) | `say count_aloud(6, 4)` |
+| [notes](libraries/notes.spl) | `note_at`, `note_rows`, `shift_notes`, `transpose_notes`, `notes_between`, `drum_grid` (a line a pad, `KSCHOTRB`), `parse_line` (words like `c4/2 e4*2 ~`) | `say drum_grid({K: "x...x..."}, {x: 100}, 0)` |
+| [lists](libraries/lists.spl) | `unique`, `tally`, `wrap_at`, `rotate_list`, `flatten`, `lerp`, `pad_left`, `pad_right` | `say unique([3, 1, 3])` |
+
+The scales and chord qualities are the machine's own: [theory-tables](libraries/theory-tables.spl) is written from `ui/model.js` by [its generator](../../tools/spl_theory.mjs), so `npm run spl:check` fails if the two drift. A scale takes the machine's names (`MAJOR`, `HARMONIC MIN`, `BLUES` ...) or the genres' (`ION`, `DOR`, `AEO` ...). Degrees count from 0 and wrap by octaves both ways. A root may be a key number or a name.
+
+```spl
+use "theory"
+say triad("C4", "MAJOR", 4)        # [67, 71, 74]
+say numeral("MIX", 4)              # v: the fifth of mixolydian is minor
+say numeral_root("bVII", 60, "MAJOR")
+```
+
+The older libraries now read through these: [music](libraries/music.spl)'s `beats` is `fraction`, [course](libraries/course.spl)'s `voice` and [writing](libraries/writing.spl)'s parts read their words with `parse_line`, writing's `groove` and [songs](libraries/songs.spl)' `beat` play `drum_grid`. The demo songs share their score's words (`n`, `line`, `kit`, `drumbars`, `bassline`, `comp`, `four`, `pattern`, `sing`, `singer`, `cue` ...) from songs.
+
 ## Give one part a different ending
 
 In a song with a bass pattern on track 2, run `section.copy k=0 vary=1`.

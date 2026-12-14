@@ -1,5 +1,6 @@
 # Musical values. These functions leave the score and their arguments untouched.
 use "pitch"
+use "rhythm"
 
 # At a shared onset, keep the first voice in the supplied list.
 def firstpitch(notes, fallback)
@@ -43,32 +44,13 @@ def pulse(line, start, spacing, duration, velocity)
   return result
 end
 
-# A duration in quarter-note beats. Reduce each fraction before using it again.
-# The bound keeps both cross-products and their sum inside the exact integer range.
+# A duration in quarter-note beats, reduced: rhythm's fraction(). Reduce each fraction before using it again.
 def beats(count, parts)
-  if count < 0 or count != floor(count) or parts < 1 or parts != floor(parts)
-    fail "Use whole numbers of beat parts and a positive denominator."
-  end
-  if count > 9007199254740991 or parts > 9007199254740991
-    fail "This beat fraction exceeds the exact integer range."
-  end
-  let x = count
-  let y = parts
-  while y > 0
-    let rem = x % y
-    x = y
-    y = rem
-  end
-  if count / x > 67108863 or parts / x > 67108863
-    fail "Simplify this rhythm before combining more subdivisions."
-  end
-  return {count: count / x, parts: parts / x}
+  return fraction(count, parts)
 end
 
 def plusbeats(a, b)
-  let x = beats(a.count, a.parts)
-  let y = beats(b.count, b.parts)
-  return beats(x.count * y.parts + y.count * x.parts, x.parts * y.parts)
+  return fraction_add(a, b)
 end
 
 # Each pitch has one duration. none holds a space without playing a note.

@@ -4,6 +4,7 @@
 # off: switch one on to hear the wheel live. Run from an empty machine: node tools/spl.js ui/spl/songs/euclid.spl
 use "euclid"
 use "songs"
+use "theory"
 
 # a drum track: its name, kit, level, pan, sends and feel
 def drums(t, name, kit, level, pan, a, b, human)
@@ -105,10 +106,10 @@ track.send t=5 k=2 value=20
 track.send t=5 k=0 value=25
 pattern.name value="4 IN 9"
 pattern.len value=9
-let scale = [57, 60, 62, 64, 67, 69]
+let pent = scale_run("A3", "PENTA MINOR", 6)
 let logs = []
 for s in onsets(9, 4, 1)
-  push(logs, {s: s, n: scale[(s * 2) % len(scale)], l: 1, v: 100})
+  push(logs, {s: s, n: pent[(s * 2) % len(pent)], l: 1, v: 100})
 end
 note.add notes=logs
 spare(5, 9, 4, 1, 57, 100, 0)

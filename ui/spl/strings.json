@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 1992,
+ "count": 1999,
  "strings": [
   {
    "id": "004f15d109",
@@ -114,6 +114,13 @@
    "text": "Move the low C up an octave. E is now in the bass. This is first inversion. Put G lowest for second inversion.",
    "at": [
     "courses/harmony:37 card(text)"
+   ]
+  },
+  {
+   "id": "02645675b8",
+   "text": "Choose a scale the machine knows, such as MAJOR, MINOR or DORIAN. Check ",
+   "at": [
+    "libraries/theory:33 fail"
    ]
   },
   {
@@ -246,7 +253,7 @@
    "id": "043d18fe78",
    "text": " WHEELS",
    "at": [
-    "songs/euclid:155 say"
+    "songs/euclid:156 say"
    ]
   },
   {
@@ -599,6 +606,13 @@
    "text": "On NOTES, set STEPS to 12 for the cello too.",
    "at": [
     "tutorials/minuet:93 watch(text)"
+   ]
+  },
+  {
+   "id": "0aaaf19d57",
+   "text": "Start with A to G, as in C or F#. Check ",
+   "at": [
+    "libraries/theory:119 fail"
    ]
   },
   {
@@ -980,7 +994,7 @@
    "id": "115d35be03",
    "text": "Use a velocity from 1 to 127.",
    "at": [
-    "libraries/music:107 fail"
+    "libraries/music:89 fail"
    ]
   },
   {
@@ -1377,7 +1391,7 @@
    "id": "17cebf3398",
    "text": "EUCLID: ",
    "at": [
-    "songs/euclid:155 say"
+    "songs/euclid:156 say"
    ]
   },
   {
@@ -1472,7 +1486,7 @@
    "id": "196fcbbb7d",
    "text": "ACID LINE: ",
    "at": [
-    "songs/acid-line:181 say"
+    "songs/acid-line:143 say"
    ]
   },
   {
@@ -1837,7 +1851,7 @@
    "id": "1fc4ea1f3e",
    "text": "KARAOKE AT THE MALL: ",
    "at": [
-    "songs/karaoke-mall:424 say"
+    "songs/karaoke-mall:299 say"
    ]
   },
   {
@@ -2841,7 +2855,7 @@
    "id": "32025f38c4",
    "text": "NEW RIVER: ",
    "at": [
-    "songs/new-river:303 say"
+    "songs/new-river:282 say"
    ]
   },
   {
@@ -3206,7 +3220,7 @@
    "id": "37d1b4884e",
    "text": "FIFTY HERTZ: ",
    "at": [
-    "songs/fifty-hertz:218 say"
+    "songs/fifty-hertz:197 say"
    ]
   },
   {
@@ -3982,7 +3996,7 @@
    "id": "449cba4b7d",
    "text": "Use a positive time scale.",
    "at": [
-    "libraries/music:93 fail"
+    "libraries/music:75 fail"
    ]
   },
   {
@@ -4124,7 +4138,7 @@
    "id": "46cf1bc885",
    "text": "Give each note or rest one duration.",
    "at": [
-    "libraries/music:77 fail"
+    "libraries/music:59 fail"
    ]
   },
   {
@@ -4875,7 +4889,7 @@
    "id": "551f249580",
    "text": "A note or rest needs a positive duration.",
    "at": [
-    "libraries/music:83 fail"
+    "libraries/music:65 fail"
    ]
   },
   {
@@ -5548,6 +5562,13 @@
    ]
   },
   {
+   "id": "60fe8d300b",
+   "text": "Give wrap_at a list with something in it.",
+   "at": [
+    "libraries/lists:32 fail"
+   ]
+  },
+  {
    "id": "612ca7f998",
    "text": "Start earlier on each pass. Wrap around to the end of the scene.",
    "at": [
@@ -5735,6 +5756,13 @@
    "text": "Set tempo to 132.",
    "at": [
     "tutorials/rock:19 map:miss"
+   ]
+  },
+  {
+   "id": "6408783ee1",
+   "text": "Numerals need a scale of seven notes. Check ",
+   "at": [
+    "libraries/theory:156 fail"
    ]
   },
   {
@@ -6479,7 +6507,7 @@
    "id": "6f9d51be20",
    "text": "  THEN  ",
    "at": [
-    "songs/necklaces:137 say"
+    "songs/necklaces:132 say"
    ]
   },
   {
@@ -7476,7 +7504,7 @@
    "id": "816df32f74",
    "text": "Use whole numbers of beat parts and a positive denominator.",
    "at": [
-    "libraries/music:50 fail"
+    "libraries/rhythm:46 fail"
    ]
   },
   {
@@ -8027,6 +8055,14 @@
     "clip-mangles/23-adjust:17 slider(label)"
    ],
    "max": 12
+  },
+  {
+   "id": "8bbb16e953",
+   "text": "Pad with a letter, such as \"0\" or \" \".",
+   "at": [
+    "libraries/lists:67 fail",
+    "libraries/lists:78 fail"
+   ]
   },
   {
    "id": "8c25a32593",
@@ -8747,7 +8783,7 @@
    "id": "968a441ea8",
    "text": "Use a pitch from 0 to 127 and a start within the pattern grid.",
    "at": [
-    "libraries/music:117 fail"
+    "libraries/music:99 fail"
    ]
   },
   {
@@ -8862,7 +8898,7 @@
    "id": "9910ecc40d",
    "text": "Simplify this rhythm before combining more subdivisions.",
    "at": [
-    "libraries/music:63 fail"
+    "libraries/rhythm:59 fail"
    ]
   },
   {
@@ -8912,9 +8948,9 @@
    "id": "99ebf2d8b1",
    "text": " CUES",
    "at": [
-    "songs/channel-88:403 say",
-    "songs/karaoke-mall:424 say",
-    "songs/quarterly-results:227 say"
+    "songs/channel-88:278 say",
+    "songs/karaoke-mall:299 say",
+    "songs/quarterly-results:201 say"
    ]
   },
   {
@@ -9046,12 +9082,12 @@
    "text": " SECTIONS",
    "at": [
     "songs/acid-jam:131 say",
-    "songs/acid-line:181 say",
+    "songs/acid-line:143 say",
     "songs/band-river-road:32 say",
-    "songs/fifty-hertz:218 say",
+    "songs/fifty-hertz:197 say",
     "songs/fugue-stellate:62 say",
     "songs/fugue:170 say",
-    "songs/necklaces:217 say",
+    "songs/necklaces:212 say",
     "songs/trance-gate:98 say"
    ]
   },
@@ -9848,6 +9884,13 @@
    ],
    "vars": [
     "copy"
+   ]
+  },
+  {
+   "id": "abcf250118",
+   "text": "Choose a chord quality the machine knows, such as MAJ, MIN or 7. Check ",
+   "at": [
+    "libraries/theory:88 fail"
    ]
   },
   {
@@ -10892,7 +10935,7 @@
    "id": "bbd95f83af",
    "text": "CHANNEL 88 SIGN-OFF: ",
    "at": [
-    "songs/channel-88:403 say"
+    "songs/channel-88:278 say"
    ]
   },
   {
@@ -11561,7 +11604,7 @@
    "id": "c8125f4646",
    "text": "QUARTERLY RESULTS: ",
    "at": [
-    "songs/quarterly-results:227 say"
+    "songs/quarterly-results:201 say"
    ]
   },
   {
@@ -12185,7 +12228,7 @@
    "id": "d2beab97dd",
    "text": "TASK: ",
    "at": [
-    "libraries/course:52 say"
+    "libraries/course:53 say"
    ]
   },
   {
@@ -12475,10 +12518,10 @@
    "id": "d682d0f305",
    "text": " SECTIONS, ",
    "at": [
-    "songs/channel-88:403 say",
-    "songs/karaoke-mall:424 say",
-    "songs/new-river:303 say",
-    "songs/quarterly-results:227 say"
+    "songs/channel-88:278 say",
+    "songs/karaoke-mall:299 say",
+    "songs/new-river:282 say",
+    "songs/quarterly-results:201 say"
    ]
   },
   {
@@ -12611,6 +12654,13 @@
     "loss/digital:27 map:tip"
    ],
    "max": 80
+  },
+  {
+   "id": "d8855236f8",
+   "text": "Write a numeral from I to VII, as in V, ii or bVII. Check ",
+   "at": [
+    "libraries/theory:193 fail"
+   ]
   },
   {
    "id": "d8936e8109",
@@ -13295,7 +13345,7 @@
    "id": "e35530949a",
    "text": " TRACKS",
    "at": [
-    "songs/new-river:303 say",
+    "songs/new-river:282 say",
     "studios/grain-study:26 say",
     "studios/oscillator-study:40 say",
     "studios/tape-study:26 say"
@@ -13343,7 +13393,7 @@
    "id": "e3eb624d55",
    "text": "This beat fraction exceeds the exact integer range.",
    "at": [
-    "libraries/music:53 fail"
+    "libraries/rhythm:49 fail"
    ]
   },
   {
@@ -14221,7 +14271,7 @@
    "id": "f50d30714e",
    "text": "NECKLACES, SEED ",
    "at": [
-    "songs/necklaces:217 say"
+    "songs/necklaces:212 say"
    ]
   },
   {

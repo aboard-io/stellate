@@ -1,0 +1,194 @@
+# THEORY, part of SPL's standard library: scales, degrees, chords and numerals, with the machine's own tables
+# (theory-tables.spl, made from ui/model.js, so a scale here is the scale the song plays). It brings the pitch library
+# along: pitch("F#3"), notename(66), interval("C4", "E4"). A root is a key number or a name, 57 or "A3".
+#   use "theory"
+#   say scale_notes("A3", "MINOR", 1)        # [57, 59, 60, 62, 64, 65, 67]
+#   say chord("C4", "MAJ7")                  # [60, 64, 67, 71]
+#   say numeral("MIX", 4)                    # v
+use "pitch"
+use "theory-tables"
+
+# a key number from a number or a name: 60 or "C4"
+def note_number(x)
+  if type(x) == "string"
+    return pitch(x)
+  end
+  return x
+end
+
+# a pitch class: where a key sits in its octave, 0 for any C (also below C-1)
+def pc(p)
+  return note_number(p) % 12
+end
+
+# a scale's steps in semitones from its root, by name (MAJOR, MINOR, DORIAN, BLUES, ... or the genres' ION DOR PHR LYD
+# MIX AEO HAR PENT PMAJ). A list of steps is used as it is
+def scale(name)
+  if type(name) == "list"
+    return name
+  end
+  let all = scale_table()
+  let k = upper(str(name))
+  if not has(all, k)
+    fail "Choose a scale the machine knows, such as MAJOR, MINOR or DORIAN. Check " + str(name)
+  end
+  return all[k]
+end
+
+# the scales by name
+def scale_names()
+  return keys(scale_table())
+end
+
+# degree D of the scale up from ROOT, counted from 0: 0 the root, len(scale) an octave up, -1 the step below the root
+def degree(root, name, d)
+  let s = scale(name)
+  let o = floor(d / len(s))
+  return note_number(root) + s[d - o * len(s)] + 12 * o
+end
+
+# COUNT notes of the scale going up from ROOT
+def scale_run(root, name, count)
+  let out = []
+  for d in range(count)
+    push(out, degree(root, name, d))
+  end
+  return out
+end
+
+# the scale's notes over OCTAVES octaves from ROOT (the top root left off)
+def scale_notes(root, name, octaves)
+  return scale_run(root, name, octaves * len(scale(name)))
+end
+
+# whether key P is in the scale on ROOT (any octave)
+def in_scale(p, root, name)
+  return has(scale(name), pc(note_number(p) - note_number(root)))
+end
+
+# the nearest key to P in the scale on ROOT, the lower one when two are as near
+def snap(p, root, name)
+  let k = note_number(p)
+  for d in range(12)
+    if in_scale(k - d, root, name)
+      return k - d
+    end
+    if in_scale(k + d, root, name)
+      return k + d
+    end
+  end
+  return k
+end
+
+# a chord quality's tones in semitones from the root: MAJ MIN 7 MAJ7 M7 DIM M7B5 AUG SUS2 SUS4 6 M6 9 ADD9 MIN9 11 13 5
+def chord_tones(quality)
+  let all = chord_table()
+  let k = upper(str(quality))
+  if not has(all, k)
+    fail "Choose a chord quality the machine knows, such as MAJ, MIN or 7. Check " + str(quality)
+  end
+  return all[k]
+end
+
+# the quality a chord symbol names after its root: "" MAJ, "m" MIN, "m7" M7, "maj7" MAJ7; none for a symbol it lacks
+def chord_quality(symbol)
+  let all = chord_symbols()
+  for q in chord_qualities()
+    if all[q] == symbol
+      return q
+    end
+  end
+  return none
+end
+
+# a chord's keys: the root and its quality's tones above it
+def chord(root, quality)
+  let r = note_number(root)
+  let out = []
+  for t in chord_tones(quality)
+    push(out, r + t)
+  end
+  return out
+end
+
+# the pitch class of a note's name without an octave: "C" 0, "F#" 6, "Bb" 10, "eb" 3
+def pitch_class(name)
+  let w = lower(trim(name))
+  let n = index("c d ef g a b", slice(w, 0, 1))
+  if len(w) == 0 or n < 0
+    fail "Start with A to G, as in C or F#. Check " + str(name)
+  end
+  for mark in slice(w, 1)
+    if mark == "#" or mark == "♯"
+      n = n + 1
+    end
+    if mark == "b" or mark == "♭"
+      n = n - 1
+    end
+  end
+  return n % 12
+end
+
+# a chord symbol read: "Am7" is {root: 9, quality: "M7", symbol: "m7"}, "eb" {root: 3, quality: "MAJ", symbol: ""}
+# (quality none when the symbol after the root is not one the machine knows)
+def chord_symbol(word)
+  let w = trim(word)
+  let k = 1
+  let mark = slice(w, 1, 2)
+  if mark == "#" or mark == "b" or mark == "♯" or mark == "♭"
+    k = 2
+  end
+  return {root: pitch_class(slice(w, 0, k)), quality: chord_quality(slice(w, k)), symbol: slice(w, k)}
+end
+
+# the chord stacked in thirds on degree D of the scale: three notes, or four for a seventh
+def triad(root, name, d)
+  return [degree(root, name, d), degree(root, name, d + 2), degree(root, name, d + 4)]
+end
+
+def seventh(root, name, d)
+  return triad(root, name, d) + [degree(root, name, d + 6)]
+end
+
+# degree D (from 0) of a seven-note scale as a numeral: upper case major, lower case minor, ° diminished
+def numeral(name, d)
+  if len(scale(name)) != 7
+    fail "Numerals need a scale of seven notes. Check " + str(name)
+  end
+  let third = degree(0, name, d + 2) - degree(0, name, d)
+  let fifth = degree(0, name, d + 4) - degree(0, name, d)
+  let n = ["I", "II", "III", "IV", "V", "VI", "VII"][d % 7]
+  if third == 4
+    return n
+  end
+  if fifth == 6
+    return lower(n) + "°"
+  end
+  return lower(n)
+end
+
+# the root a numeral names in the scale on ROOT: "V" a fifth up, "bVII" a flat seventh, "ii" the second (its case is
+# the chord's, not the root's). A scale without seven notes counts in MAJOR, as the chord sequences do
+def numeral_root(text, root, name)
+  let s = scale(name)
+  if len(s) != 7
+    s = scale("MAJOR")
+  end
+  let w = trim(text)
+  let shift = 0
+  while slice(w, 0, 1) == "b" or slice(w, 0, 1) == "#"
+    if slice(w, 0, 1) == "#"
+      shift = shift + 1
+    else
+      shift = shift - 1
+    end
+    w = slice(w, 1)
+  end
+  let body = upper(w)
+  for r in ["VII", "III", "VI", "IV", "II", "V", "I"]
+    if slice(body, 0, len(r)) == r
+      return note_number(root) + s[index(["I", "II", "III", "IV", "V", "VI", "VII"], r)] + shift
+    end
+  end
+  fail "Write a numeral from I to VII, as in V, ii or bVII. Check " + str(text)
+end
