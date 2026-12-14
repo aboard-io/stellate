@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 2348,
+ "count": 2356,
  "strings": [
   {
    "id": "0047937377",
@@ -571,7 +571,7 @@
    "id": "084225eedf",
    "text": "cube: ",
    "at": [
-    "libraries/cube:102 fail"
+    "libraries/cube:107 fail"
    ]
   },
   {
@@ -593,7 +593,7 @@
    "id": "08f7ef405d",
    "text": ": point ",
    "at": [
-    "libraries/cube:65 fail"
+    "libraries/cube:70 fail"
    ]
   },
   {
@@ -883,7 +883,7 @@
    "text": ", not a number",
    "at": [
     "libraries/cube-frames:116 fail",
-    "libraries/cube:65 fail"
+    "libraries/cube:70 fail"
    ]
   },
   {
@@ -1147,7 +1147,7 @@
    "id": "113960b2c3",
    "text": ": no place called ",
    "at": [
-    "libraries/cube:230 fail"
+    "libraries/cube:235 fail"
    ]
   },
   {
@@ -1495,7 +1495,7 @@
    "id": "15eb13cdd0",
    "text": "wrap: the axes are letters x, y and z, not ",
    "at": [
-    "libraries/cube:387 fail"
+    "libraries/cube:392 fail"
    ]
   },
   {
@@ -1851,7 +1851,7 @@
    "id": "1a97c4e310",
    "text": " frames; a set holds 64",
    "at": [
-    "libraries/cube:102 fail"
+    "libraries/cube:107 fail"
    ]
   },
   {
@@ -2155,6 +2155,14 @@
    "max": 40
   },
   {
+   "id": "1fef9a4c5d",
+   "text": "record, place ",
+   "at": [
+    "libraries/cube-paths:436 fail",
+    "libraries/cube-paths:442 fail"
+   ]
+  },
+  {
    "id": "2003533f87",
    "text": "ADD SCENE",
    "at": [
@@ -2372,7 +2380,7 @@
    "id": "22c0408517",
    "text": "origin_at: each axis -127 to 127, not ",
    "at": [
-    "libraries/cube:418 fail"
+    "libraries/cube:423 fail"
    ]
   },
   {
@@ -2448,7 +2456,7 @@
    "id": "23ab143de4",
    "text": "cube: the kind is \"wave\" or \"lfo\", not ",
    "at": [
-    "libraries/cube:53 fail"
+    "libraries/cube:58 fail"
    ]
   },
   {
@@ -2522,7 +2530,7 @@
    "id": "24bbbd17fa",
    "text": "chip_ticks: a list of 1 to 64 values or places",
    "at": [
-    "libraries/cube:487 fail"
+    "libraries/cube:492 fail"
    ]
   },
   {
@@ -3288,7 +3296,7 @@
    "id": "3131c65783",
    "text": "drive: play the cube first: play_on(",
    "at": [
-    "libraries/cube:503 fail"
+    "libraries/cube:508 fail"
    ]
   },
   {
@@ -3469,6 +3477,13 @@
    ]
   },
   {
+   "id": "33567e3187",
+   "text": "path_named: no path called ",
+   "at": [
+    "libraries/cube-paths:558 fail"
+   ]
+  },
+  {
    "id": "3384e4489b",
    "text": "Try a lower mirror pitch.",
    "at": [
@@ -3644,7 +3659,7 @@
    "text": ": a frame is 256 numbers, not ",
    "at": [
     "libraries/cube-frames:184 fail",
-    "libraries/cube:130 fail"
+    "libraries/cube:135 fail"
    ]
   },
   {
@@ -4234,7 +4249,7 @@
    "id": "3cd247f2e0",
    "text": ", not a frame",
    "at": [
-    "libraries/cube:133 fail"
+    "libraries/cube:138 fail"
    ]
   },
   {
@@ -4477,6 +4492,13 @@
    ]
   },
   {
+   "id": "411f7d2a15",
+   "text": "record: two places or more, each [x, y, z, ms] or {at: [x, y, z], t: ms}",
+   "at": [
+    "libraries/cube-paths:425 fail"
+   ]
+  },
+  {
    "id": "4130d04342",
    "text": "A slide joins pitches. An accent sharpens the attack. Try each one.",
    "at": [
@@ -4670,6 +4692,13 @@
    "text": "Choose BACK to compare. The drummer never changes speed.",
    "at": [
     "lessons/bounce:48 say"
+   ]
+  },
+  {
+   "id": "445284a391",
+   "text": " in the song's library",
+   "at": [
+    "libraries/cube-paths:558 fail"
    ]
   },
   {
@@ -5954,7 +5983,7 @@
    "id": "581ea52445",
    "text": "mark ",
    "at": [
-    "libraries/cube:217 fail"
+    "libraries/cube:222 fail"
    ]
   },
   {
@@ -6116,7 +6145,7 @@
    "id": "5a974d2f5a",
    "text": "axis: \"x\", \"y\" or \"z\", not ",
    "at": [
-    "libraries/cube:470 fail"
+    "libraries/cube:475 fail"
    ]
   },
   {
@@ -6363,7 +6392,7 @@
    "id": "5e0f45d3c2",
    "text": " is ",
    "at": [
-    "libraries/cube:65 fail"
+    "libraries/cube:70 fail"
    ]
   },
   {
@@ -6667,7 +6696,7 @@
    "id": "634674aabd",
    "text": ": gave ",
    "at": [
-    "libraries/cube:133 fail"
+    "libraries/cube:138 fail"
    ]
   },
   {
@@ -6794,7 +6823,7 @@
    "id": "64d2f058b2",
    "text": " in ",
    "at": [
-    "libraries/cube:230 fail"
+    "libraries/cube:235 fail"
    ]
   },
   {
@@ -6924,6 +6953,13 @@
     "loss/machines:7 map:label"
    ],
    "max": 10
+  },
+  {
+   "id": "65c11d9be1",
+   "text": ": its time is a number of ms from the start",
+   "at": [
+    "libraries/cube-paths:442 fail"
+   ]
   },
   {
    "id": "65d8d451ee",
@@ -7088,7 +7124,7 @@
    "id": "68056e25ce",
    "text": "mark: a place's name is a word, not starting with a number",
    "at": [
-    "libraries/cube:212 fail"
+    "libraries/cube:217 fail"
    ]
   },
   {
@@ -7336,7 +7372,7 @@
    "id": "6bdc6052db",
    "text": "by_lfo: LFO 1 to 4, not ",
    "at": [
-    "libraries/cube:478 fail"
+    "libraries/cube:483 fail"
    ]
   },
   {
@@ -7792,6 +7828,13 @@
    "text": "Let peaks through and turn down the sound between them. Hold the gate open for 15 ms after a peak.",
    "at": [
     "effects/noise-gate:6 about"
+   ]
+  },
+  {
+   "id": "7204f4e497",
+   "text": " is a place's name: lay the path through its cube first, save_path(name, along(c, p))",
+   "at": [
+    "libraries/cube-paths:540 fail"
    ]
   },
   {
@@ -8634,7 +8677,7 @@
    "id": "7f4c345e5b",
    "text": "drive: an LFO's cube moves along X only (its SHAPE)",
    "at": [
-    "libraries/cube:508 fail"
+    "libraries/cube:513 fail"
    ]
   },
   {
@@ -9288,7 +9331,7 @@
    "id": "89debdfc02",
    "text": "drive: a path (a list), by_lfo(n), chip_ticks(list) or none, not ",
    "at": [
-    "libraries/cube:565 fail"
+    "libraries/cube:570 fail"
    ]
   },
   {
@@ -9526,7 +9569,7 @@
    "id": "8d5a94bf8a",
    "text": "cube: a side is a whole number, 1 or more, not ",
    "at": [
-    "libraries/cube:94 fail"
+    "libraries/cube:99 fail"
    ]
   },
   {
@@ -9836,7 +9879,7 @@
    "id": "9100cf1ab6",
    "text": "cube: the corners are a function's name, a map of places or a list of frames",
    "at": [
-    "libraries/cube:122 fail"
+    "libraries/cube:127 fail"
    ]
   },
   {
@@ -10131,7 +10174,7 @@
    "id": "94258b1788",
    "text": ": each axis 0 to 127, not ",
    "at": [
-    "libraries/cube:217 fail"
+    "libraries/cube:222 fail"
    ]
   },
   {
@@ -10936,7 +10979,7 @@
    "id": "a0f4e014b2",
    "text": "play_on: LFO 1 to LFO 4",
    "at": [
-    "libraries/cube:181 fail"
+    "libraries/cube:186 fail"
    ]
   },
   {
@@ -11274,7 +11317,7 @@
    "id": "a5d527d00c",
    "text": "an LFO's cube has no wrap, rule or origin: those are an operator's",
    "at": [
-    "libraries/cube:433 fail"
+    "libraries/cube:438 fail"
    ]
   },
   {
@@ -11341,6 +11384,13 @@
    "text": "The same chords in another order make another song. Start on vi and it sounds sadder.",
    "at": [
     "studios/chords:19 chordstep(recap)"
+   ]
+  },
+  {
+   "id": "a6fd0cb2ad",
+   "text": ": [x, y, z, ms] or {at: [x, y, z], t: ms}, not ",
+   "at": [
+    "libraries/cube-paths:436 fail"
    ]
   },
   {
@@ -11558,7 +11608,7 @@
    "id": "aa95289d4b",
    "text": ": nothing given for it",
    "at": [
-    "libraries/cube:127 fail"
+    "libraries/cube:132 fail"
    ]
   },
   {
@@ -11782,7 +11832,7 @@
    "id": "ae50c6f2ce",
    "text": "point: play the cube first: play_on(c, \"A\")",
    "at": [
-    "libraries/cube:354 fail"
+    "libraries/cube:359 fail"
    ]
   },
   {
@@ -12610,7 +12660,7 @@
    "id": "b957469431",
    "text": ". Mark it first",
    "at": [
-    "libraries/cube:230 fail"
+    "libraries/cube:235 fail"
    ]
   },
   {
@@ -13196,7 +13246,7 @@
    "id": "c1e9f26f23",
    "text": "cube: the sides are a list of one to three numbers, as [4, 4, 2]",
    "at": [
-    "libraries/cube:89 fail"
+    "libraries/cube:94 fail"
    ]
   },
   {
@@ -13471,7 +13521,7 @@
    "id": "c68123b747",
    "text": "play_on: choose a POLY or MONO track, one with a sound of its own",
    "at": [
-    "libraries/cube:167 fail"
+    "libraries/cube:172 fail"
    ]
   },
   {
@@ -13812,7 +13862,7 @@
    "id": "cc44d2de50",
    "text": "drive: none stops a whole cube's path; take a route off on MOD",
    "at": [
-    "libraries/cube:520 fail"
+    "libraries/cube:525 fail"
    ]
   },
   {
@@ -14200,7 +14250,7 @@
    "id": "d1c57a76ec",
    "text": "cube: 4 frames a side at most (a row may have 64)",
    "at": [
-    "libraries/cube:105 fail"
+    "libraries/cube:110 fail"
    ]
   },
   {
@@ -14338,7 +14388,7 @@
    "id": "d32412f940",
    "text": "drive: the sound has four paths, its most",
    "at": [
-    "libraries/cube:587 fail"
+    "libraries/cube:592 fail"
    ]
   },
   {
@@ -14672,7 +14722,7 @@
    "id": "d73cb88057",
    "text": "rule: \"mix\" or \"step\", not ",
    "at": [
-    "libraries/cube:400 fail"
+    "libraries/cube:405 fail"
    ]
   },
   {
@@ -15203,7 +15253,7 @@
    "id": "dd7ee3221e",
    "text": ": wants a cube, made by cube()",
    "at": [
-    "libraries/cube:203 fail"
+    "libraries/cube:208 fail"
    ]
   },
   {
@@ -15479,7 +15529,7 @@
    "id": "e17af7556d",
    "text": "play_on: an operator, \"A\" to \"D\", or an LFO, \"LFO 1\" to \"LFO 4\"",
    "at": [
-    "libraries/cube:190 fail"
+    "libraries/cube:195 fail"
    ]
   },
   {
@@ -15509,10 +15559,10 @@
    "id": "e217aaaa93",
    "text": "corner ",
    "at": [
-    "libraries/cube:65 fail",
-    "libraries/cube:127 fail",
-    "libraries/cube:130 fail",
-    "libraries/cube:133 fail"
+    "libraries/cube:70 fail",
+    "libraries/cube:132 fail",
+    "libraries/cube:135 fail",
+    "libraries/cube:138 fail"
    ]
   },
   {
@@ -16079,7 +16129,7 @@
    "id": "eb170318a7",
    "text": "drive: the chip's registers move oscillators, not an LFO",
    "at": [
-    "libraries/cube:548 fail"
+    "libraries/cube:553 fail"
    ]
   },
   {
@@ -17291,6 +17341,13 @@
     "pictures/lava:78 design.control label="
    ],
    "max": 16
+  },
+  {
+   "id": "fd50c6db42",
+   "text": "save_path: ",
+   "at": [
+    "libraries/cube-paths:540 fail"
+   ]
   },
   {
    "id": "fd583b8325",

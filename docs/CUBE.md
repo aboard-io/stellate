@@ -1128,8 +1128,60 @@ as a verb on a cube. Tests: `spl-cube: a path is a value ...`.
 **LO-RES.** The CUBE row is WANDER, RETRACE, REC, A PATH; REC arms the same take. The library itself is HI-RES's PATHS
 panel (excused in LO.EXCLUDE with that reason): on LO-RES a path is made on the cube and kept by script.
 
-**Not done.** The SOUND page's four oscillator cards each still draw their own strip (a card is a cube's owner there;
-one strip for four cards wants the cards redrawn, left to the screen stages); narrow cards drop RETRACE and REC from
-their strip. Every path through a cube at once, each with its moving point, is not drawn: a cube shows the operator's
-drive path and the selected one. Paths laid into kit pads sync, but no page lays one there yet. A path's own curve per
-leg is still the sound's (MIX or smooth), not the library's.
+**Not done** (at the time; what the screen stages that followed did is in the next section). Every path through a
+cube at once, each with its moving point, is not drawn: a cube shows the operator's drive path and the selected one.
+Paths laid into kit pads sync, but no page lays one there yet. A path's own curve per leg is still the sound's (MIX or
+smooth), not the library's.
+
+## What is built for part two: cubes and paths on the pages (2026-12-14)
+
+HIG rule 13 taken page by page. Where three values pass the test the cube became the face and the bars went under
+MORE; where they fail, docs/SIMPLIFY.md says why and the page keeps its bars.
+
+**New cubes.** SOUND's filter (`v.cube`: CUT, RES, ENV in the track's colour, declared by the VOICE face's `cube:`,
+the response read at each place, the filter envelope drawn as a path along CUT). CHIP's three cube registers are one
+path through one cube (`chip.place`, `chip.unplace`: a tick of all three, one undo), on HI-RES, on LO-RES (the same
+description, `V.chip.tickDesc`) and in the CUBES studio. PLACE is a stage (`pl.cube`: AZIMUTH wrapped, DISTANCE in log
+metres, HEIGHT; the other tracks named places): the track's motion is its pattern's three place lanes read as a path
+(`A.placePath`), made by WANDER (`place.orbit`), REC and RETRACE (`place.path`), taken away by STILL; while the song
+plays the point is where the lanes have it (`A.placeAt`, live). ARRANGE has a third view, FORM: each scene a place
+read from what it plays (`A.formOf`: DENSITY, ENERGY, BRIGHTNESS, its name a mark), the sections in order the path;
+a section's place dragged onto another scene's plays it (`section.scene`). DJ's mixer is THE BLEND (`dj.blend`:
+CROSSFADE, BASS, HIGHS, each from A to B). DESIGN's GENRE has FEEL (`dg.feel`: TEMPO, SWING, DENSITY, the factory's
+genres as dots, the tradition by year a path; `design.genre.density`). PAINT's PALETTE is the colour cube
+(`paint.pl.cube`: the 12-bit guns, the run to the background its path). CHORDS's sequence joins the library:
+`prog.wander`, `prog.keep` (KEEP on the strip), `prog.lay` (a library path dropped on the harmony cube).
+
+**One strip a page.** SOUND's cards draw no strip of their own; `snd.k`, in the algorithm's row, speaks for the cube
+under the pointer, else the chosen operator's (and the filter's). EXPAND keeps its cube's own strip. FORM has one,
+`song.form`, over its two views.
+
+**The kit** (ui/os/toolkit/cube.js). `K.cubeBar` says each axis in the field's units: `o.fmt[a]`, else the point's
+bound value (its min, max and fmt), so TEMPO reads in BPM, ENV as +40, PLACE in degrees and metres. It has a KEEP slot
+(`o.keep`). A mark's name is not written over the point, a place's handle or a leg's: it tries under, over, then
+beside (FORM's scene names show beside the path's places). `o.touch` (LO-RES: `LO.MIN`) makes every handle a
+finger's size and a wheel-only region no target, in the kit and not after it. faces.js refuses a face whose `cube` is
+not three settings.
+
+**LO-RES.** One cube screen, `LO.cube` (lo-kit.js): HI-RES's description, bare, in SLICES unless the page shows the
+cube every way; its named places big buttons (a tap goes there, a hold adds it to the path); REC, WANDER, and on CUBE
+the view. Used on SOUND (a TABLE operator's own cube, `V.opCubeDesc`), CUBE, NOTES (the rhythm cube), MOD (a CUBE
+LFO), CHIP and PLACE (`V.placeCube`, AHEAD, LEFT, RIGHT, BEHIND its places). MOD has a PATHS view (LAY on the
+operator, MAKE, DUP, DELETE, the clock, KEEP).
+
+**Not built.** Paths and cubes still apart in places:
+
+- A cube with several draggable points (MIX as a stage of every track): only the point drags; PLACE's other tracks
+  are marks.
+- The filter envelope on the filter cube is drawn, not edited: with a path edited the cube's background no longer
+  drags the point (an edit on a modifier, or an edit tab on the strip, would let CUT, RES and ENV and the envelope's
+  places both be dragged).
+- A recorded gesture that needs no operator: `paths.record` lays on an operator, so DJ's BLEND and FORM have no REC,
+  and GENRE's and PALETTE's paths are read-only (no library path lays on a page's own cube without an operator).
+- MOD draws a strip per CUBE LFO (one strip a page is not met there); the LFO as a loop path and the envelope as a
+  one-shot path are not built.
+- FORM: two scenes at one place are reached through the first; a library path dropped on it does nothing.
+- VOICE's sung vowel cube is a picture (no point to set); the panel opens on the vowel SQUARE, the X-Y it is edited by.
+- LO-RES CHORDS (cells under a finger's size at 320 by 200) and MIX have no cube; SLICES has no option to draw the
+  X-Y pad alone, larger.
+

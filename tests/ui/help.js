@@ -359,7 +359,7 @@ module.exports = (H, assert) => {
       for (const sign of [-1,1]) {
         V.selectTrack(1);set(64);
         guide.preview({...acid,page:'sound',steps:[step]}); H.frames(2);
-        assert(H.hit('v.cut'));
+        assert(H.hit('v.cube.wire') || H.hit('v.cube.xy'), 'the filter\'s cube');
         V.selectTrack(2);set(4);set(110);
         assert(guide.sweepGoal().wrongTrack && !guide.stepReady());
         V.selectTrack(1);set(32,'res');

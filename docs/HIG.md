@@ -193,19 +193,23 @@ PATHS library; it belongs to no one cube and is laid on a cube by dragging it th
 played (hold and move: the gesture is recorded and loops) or made (WANDER, a recipe, another path mirrored).
 
 **Sizes.** Under 40 px a glyph. To 110 px SLICES. Above, WIRE. Given the page, four views at once. One view
-strip and one set of path tools a page, not one a cube.
+strip and one set of path tools a page, not one a cube (`K.cubeBar`): it speaks for the cube under the pointer, says
+each axis in the field's own units (BPM, metres, 0 to 15), and holds WANDER, RETRACE, REC, KEEP and the view.
 
 **Hands.** A drag on the point moves it (one undo a drag). A drag on empty space turns a WIRE cube and edits
 nothing; a double-click squares it on. A click on empty space with a path selected adds a place. Hover shows
 what is there; hold plays it. Arrow keys move the point.
 
-**Colour.** A cube takes its owner's colour (rule 4). Its paths are that colour lighter, the selected path full.
-The live point, where the engine is now, is white. No other colour on a cube.
+**Colour.** A cube takes its owner's colour (rule 4): an operator's, the track's (PLACE, the filter, the chip, the
+rhythm, the singer), none on a page about the song (grey). Its paths are that colour lighter, the selected path full.
+The point is white in the cube's colour; the live point, where the engine is now, and the chosen place are amber. No
+other colour on a cube.
 
 **One main cube a page.** Other cubes on the page are small and open onto it.
 
-**LO-RES** is a cube, a point and a path: SLICES under the finger, the third axis on a strip, a held gesture
-recorded as a path. Lists and fields remain only for what is not a place: a name, a file, a lyric.
+**LO-RES** is a cube, a point and a path (`LO.cube`): SLICES under the finger (each pad two axes, the third the
+next pad's), its named places big buttons beside it (a tap goes there, a hold adds it to the path), REC and WANDER, a
+held gesture recorded as a path. Lists and fields remain only for what is not a place: a name, a file, a lyric.
 
 **Where no cube.** A page whose values fail the test says so in docs/SIMPLIFY.md and stays bars. A forced cube is
 worse than a slider.

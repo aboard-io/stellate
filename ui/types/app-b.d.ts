@@ -578,6 +578,8 @@ interface S88AppApi {
   designBuffer(p: MicroProg | null): { text:string|null; terr:string; tline:number };
   /** a design as the SPL that makes it, and made again from such a text in its place */ designText(p: MicroProg | null | undefined): string; effectTargets(): {list:EffectTarget[]; active:EffectTarget|undefined}; designFromText(src: string, only?: boolean): Promise<{ ok: boolean; error: string; line: number }>;
 }
+/** a factory genre as a place in GENRE DESIGN's cube: its tempo, swing, drum hits a bar of 16, steps a bar, year and tradition */
+interface GenrePlace { name: string; bpm: number; swing: number; dens: number; steps: number; year: number; fam: string }
 interface S88AppApi {
   // (design-genre.js: GENRE DESIGN)
   /** the genres GENRE DESIGN can open, yours first, those the search finds */
@@ -593,6 +595,8 @@ interface S88AppApi {
     NUMS: Record<string, { label: string; min: number; max: number; tip: string }>;
     stepsOf(g: Partial<BandGenre> | null | undefined): number; soundsOf(m: number): string[]; isOwn(name: string): boolean;
   };
+  /** GENRE DESIGN's cube (TEMPO, SWING, DENSITY): a genre's drum hits a bar of 16 steps, the factory's genres as places, the one nearest a place */
+  designGenreCube: { D16: number; density(g: Partial<BandGenre> | null | undefined): number; places(): GenrePlace[]; nearest(bpm: number, swing: number, dens: number, wd?: number, steps?: number): GenrePlace | null };
   /** GENRE DESIGN's themes and variations, its form: the lists, and a sequence's text and name (t a theme, v 0 it, k its variation k) */
   designGenreSeq: {
     VIEWS: string[]; SEQS: string[]; VAR_KINDS: string[]; DRUM_KINDS: string[]; kindsOf(t: number): string[]; EACH: number[]; EACH_NAMES: string[]; CURVES: string[]; LIFTS: string[]; VAR_N: Record<string, [number, number, number]>; ROLES: string[]; SEC_BARS: number[]; SEC_REPS: number[]; SEC_KEEP: number[];
@@ -667,6 +671,12 @@ interface S88AppApi {
   PLACE_FIELDS: Record<string, [string, number, number, number, number, string]>;
   /** a track's place, its defaults filled */
   placeOf(tr: Track | undefined): PlaceSettings;
+  /** (os/app/mix.js) the stage cube's axes, 0..127 each: X AZIMUTH (wrapped), Y DISTANCE (log metres), Z HEIGHT; and the lanes that move them */
+  placeAxes: { x(az: number): number; az(x: number): number; y(m: number): number; m(y: number): number; z(el: number): number; el(z: number): number; LANES: string[] };
+  /** (os/app/mix.js) track t's motion: its pattern's place lanes as a path through the stage, or null */
+  placePath(s: Song, t: number): { places: CubePlace[], steps: number } | null;
+  /** where a track is at a step of its pattern, as its place lanes put it (null: it does not move) */
+  placeAt(s: Song, t: number, step: number): number[] | null;
 }
 /** where a track sits around the listener (section 67) */
 interface PlaceSettings { render: string; az: number; el: number; dist: number; doppler: number; air: number }
