@@ -106,7 +106,7 @@
         "dj.fader",
         "dj.xfade"
       ],
-      "text": "Two decks and a mixer. LOAD puts a song on a deck: any dance genre, or the song you are writing. PLAY starts it. CUE marks a place, or goes back to it. PITCH is the speed of the record, 8 percent either way, and SYNC sets it to the other deck. BACK and AHEAD nudge the beat. HI, MID and LOW go all the way down to gone. The CROSSFADER runs from deck A to deck B."
+      "text": "Two decks and a mixer. LOAD puts any dance genre, or your song, on a deck. CUE marks a place, or goes back to it. PITCH is the record's speed, 8 percent either way; SYNC matches the other deck. BACK and AHEAD nudge the beat. The mixer is a cube: across, the crossfade from A to B; up, whose bass; deep, whose highs. Drag the point to mix. Each deck's EQ and fader are under MORE."
     }
   ],
   "howto": [

@@ -356,7 +356,7 @@ module.exports = (H, assert) => {
     try {
       assert(A.roomTiles().some(x => x.id === 'dj-decks' && x.tag === 'TOOLS'), 'the tile');
       await C.exec('room.open', { name: 'dj-decks' }); assert.strictEqual(U.page, 'dj'); H.frames(1);
-      assert(H.hit('dj.load0') && H.hit('dj.xf') && H.hit('dj.pitch1'), 'decks and mixer drawn');
+      assert(H.hit('dj.load0') && H.K.hits.some(h => /^dj\.blend\./.test(h.id)) && H.hit('dj.pitch1'), 'decks and mixer (THE BLEND, a cube) drawn');
       assert(!C.when('dj.play', { deck: 0 }) || A.dj.deck(0).state === 'READY', 'an empty deck cannot play');
       await A.dj.load(0, 'HOUSE'); await A.dj.load(1, 'TECHNO'); H.frames(1);
       C.exec('dj.play', { deck: 0 }); assert(A.dj.deck(0).playing);
@@ -410,7 +410,7 @@ module.exports = (H, assert) => {
     C.exec('rhythm.density', { d: 1 }); assert(done(), 'swept by four');
     // the chip: added, then three ticks clicked in, one undo each
     await go(6); assert.strictEqual(U.track, 2); assert(H.hit('room.s.chip'), 'ADD A CHIP'); H.clickId('room.s.chip'); H.frames(1); lints('CUBES, the chip');
-    const h0 = window.S88Doc.history.length, ed = A.roomChipEdit(); ed.add(1, [127, 0, 0]); assert.strictEqual(window.S88Doc.history.length, h0 + 3, 'a tick: a command a register');
+    const h0 = window.S88Doc.history.length, ed = A.roomChipEdit(); ed.add(1, [127, 0, 0]); assert.strictEqual(window.S88Doc.history.length, h0 + 1, 'a tick: one command (chip.place) for the three registers, one undo step');
     ed.add(2, [60, 127, 0]); assert(done(), 'three ticks: ' + JSON.stringify(q().chip));
     assert.deepStrictEqual(M.song.tracks[2].patch.chip.cube.v, [0, 127, 60]);
   });

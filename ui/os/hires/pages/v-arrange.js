@@ -56,7 +56,7 @@ C.defs('arrange', [
 /** @param {Rect} r */
 function draw(r) {
   const s = M.song;
-  const perf = (U.arrange.view | 0) === 1;
+  const perf = (U.arrange.view | 0) === 1, form = (U.arrange.view | 0) === 2;
   const at = U.arrange.at = clamp(U.arrange.at | 0, 0, Math.max(0, s.sections.length - 1)), A = { k: at };
   // the header: the two views; the section's actions (ARRANGE) or the sets of bars (PERFORM), + TRACK; the rest (the
   // zoom, FOLLOW, the track's COPY and DELETE) under MORE. A section's own menu (right-click) has its actions too.
@@ -175,11 +175,11 @@ function draw(r) {
   const nearEdge = (/** @type {number} */ mx) => { const b = (mx - gx) / bw + b0; return s.sections.some((x, k) => Math.abs(b - (starts[k] + x.bars * (x.repeat || 1))) * bw < 6); };
   const overEdge = K.mouse.y >= sy && K.mouse.y < sy + sh && K.mouse.x >= gx && K.mouse.x < gx + gw && nearEdge(K.mouse.x);
   K.region(gx, sy, gw, sh, { id: 'song.scenes', cursor: overEdge ? 'ew' : 'hand', cmds: ['section.select', 'section.move', 'section.bars', 'section.launch', 'scene.rename', 'menu.section', 'arrange.scroll', 'section.transition', 'section.txLen', 'spl.open', 'go.design'],
-    tip: perf ? 'Sections. Click one to play from it'
+    tip: perf || form ? 'Sections. Click one to play from it'
       : 'Click for transitions or playback. Drag to move, or drag the right edge to resize.',
     up: (mx, my, d) => {
       if (!d || d.moved || d.sec==null || d.mode!=='move') return;
-      if (perf) C.exec('section.launch',{k:d.sec});
+      if (perf || form) C.exec('section.launch',{k:d.sec});
       else {
         const k=d.sec, i=E.sceneIndex(s,s.sections[k].scene);
         txMenu(k,mx);
@@ -195,6 +195,8 @@ function draw(r) {
     dbl: mx => { const k = secAt(/** @type {number} */ (mx)); if (k >= 0) { K.menu=null; C.exec('scene.rename', { i: E.sceneIndex(s, s.sections[k].scene) }); } },
     wheel: vwheel, hwheel });
   y += sh + 2;
+  if (songPlaying) { const px = bx(pb); if (px >= gx && px <= gx + gw) { G.fill(px, sy, 2, sh, 'play'); G.fill(px - 3, sy, 8, 4, 'play'); } }
+  if (form) { formView(c.x + 6, y + 2, c.w - 12, c.y + c.h - y - 8, at, songPlaying ? pb : -1, starts); return; }
   // Beat positions belong to this occurrence of the scene. Reordering
   // moves the clip with it. An omitted beat follows the section end.
   if (!perf) {
@@ -444,7 +446,6 @@ function draw(r) {
   });
   if (songPlaying) { const px = bx(pb); if (px >= gx && px <= gx + gw) G.fill(px, y, 2, gridH, 'play'); }
   G.unclip();
-  if (songPlaying) { const px = bx(pb); if (px >= gx && px <= gx + gw) { G.fill(px, sy, 2, sh, 'play'); G.fill(px - 3, sy, 8, 4, 'play'); } }
   if (perf) { s.tracks.forEach((t, ti) => V.perfRow(ti, c.x + 6, rowYs[ti], labW - 8, rowHs[ti], bases[ti])); if (scH) V.perfSlideBar(c.x + 6 + V.PERF_HEAD, y + gridH + 2, V.PERF_W, { x: c.x + 6 + V.PERF_HEAD, y: c.y, w: V.PERF_W, h: y + gridH - c.y }); } // (the area: from the names in the ruler down)
   else s.tracks.forEach((t, ti) => {
     const ty = rowYs[ti], rowH = rowHs[ti], col = G.TRACK[ti % 8], sel = ti === U.track;
@@ -483,5 +484,36 @@ function draw(r) {
     },
     wheel: (d, sh) => { if (K.mouse.meta) return C.exec('arrange.zoom', { d }); vwheel(d, sh); }, hwheel });
   void zwheel;
+}
+// ======================================================================= FORM (docs/HIG.md 13; docs/CUBE.md, case 4)
+// The song's form as a path through its scenes: each scene a place read from what it plays (A.formOf: DENSITY, ENERGY,
+// BRIGHTNESS), its name a mark there; the sections in order are the path, each leg as long as the section before it.
+// The point is where the song is (the section playing, or the one chosen). Drag a section's place to another scene's
+// and that section plays it; click a place in the cube to add a section after the chosen one; double-click a place to
+// take its section out. WIRE and SLICES, one strip.
+const FORM_IDS = ['song.form.wire', 'song.form.slices'];
+/** @param {number} x @param {number} y @param {number} w @param {number} h @param {number} at @param {number} pb the bar playing (-1: stopped) @param {number[]} starts */
+function formView(x, y, w, h, at, pb, starts) {
+  const s = M.song, A = window.S88App, f = A.formOf(s);
+  let k = at; if (pb >= 0) s.sections.forEach((q, i) => { if (pb >= starts[i] && pb < starts[i] + q.bars * (q.repeat || 1)) k = i; });
+  const here = f.places[k], near = (/** @type {number[]} */ p) => { let best = -1, d0 = Infinity; f.at.forEach((q, i) => { const d = Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]); if (d < d0) { d0 = d; best = i; } }); return { i: best, d: d0 }; };
+  /** what is at a place: the scenes there, else the corner it leans to in the form's own words */
+  const read = (/** @type {number} */ px, /** @type {number} */ py, /** @type {number} */ pz) => { const n = near([px, py, pz]);
+    if (n.i >= 0 && n.d < 10) return { label: s.scenes.filter((_, i) => f.at[i].join() === f.at[n.i].join()).map(q => q.name).join(', ') };
+    return { label: (px < 64 ? 'FEW PARTS' : 'THE BAND') + ', ' + (py < 64 ? 'CALM' : 'BUSY') + ', ' + (pz < 64 ? 'DARK' : 'BRIGHT') }; };
+  /** @type {CubePathEdit} */
+  const pe = { cmds: ['section.scene', 'section.scene', 'section.remove'],
+    add: (i, p) => { const n = near(p); if (n.i >= 0) C.exec('section.scene', { k: i, i: n.i, add: true }); },
+    move: (i, p, mg) => { const n = near(p); if (n.i >= 0 && s.sections[i] && s.sections[i].scene !== s.scenes[n.i].id) C.exec('section.scene', { k: i, i: n.i }, mg ? { merge: mg } : {}); },
+    del: i => C.exec('section.remove', { k: i }),
+    select: i => { if (i >= 0 && i < s.sections.length && i !== U.arrange.at) C.exec('section.select', { k: i }); } };
+  FORM_IDS.forEach(id => { U.cubeSel[id] = at; });
+  const desc = (/** @type {CubeViewName} */ v) => /** @type {CubeDesc} */ ({ dims: [2, 2, 2], axes: ['DENSITY', 'ENERGY', 'BRIGHTNESS'], title: 'FORM', views: [v], bar: false, view: v,
+    marks: s.scenes.map((sc, i) => ({ name: sc.name, at: f.at[i] })), live: here ? [here.x, here.y, here.z] : null, read,
+    paths: [{ places: f.places, loop: -1, rel: -1 }], edit: 0, pathEdit: pe });
+  K.cubeBar('song.form', x, y, w, Object.assign(desc('wire'), { of: FORM_IDS, viewButton: false }));
+  const cy = y + 18, ch = h - 18, cw = w - 8 - Math.min(ch, Math.floor(w * 0.45));
+  K.cube(FORM_IDS[0], x, cy, cw, ch, desc('wire'));
+  K.cube(FORM_IDS[1], x + cw + 8, cy, w - cw - 8, ch, desc('slices'));
 }
 })();

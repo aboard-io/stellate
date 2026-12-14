@@ -38,7 +38,8 @@ function draw(r) {
     const done = t.kind === 'room' ? A.roomProgress(t.id) : 0;
     const take = t.kind === 'room' && A.roomTakes(t.id) ? ' · YOUR TAKE' : '';
     if (done || take) K.label('st.done' + i, x + 52 + tgw, y + 41.5, tw - 92 - tgw, (done ? done + ' DONE' : '') + (done ? take : take.slice(3)), 'g11', 'small');
-    G.wrap(t.about, tw - 20, 'ui').slice(0, Math.max(1, Math.floor((th - 70) / 14))).forEach((line, j) => K.elide('st.about' + i + '.' + j, x + 10, y + 68 + j * 14, tw - 18, line, 'ink', 'ui'));
+    { const all = G.wrap(t.about, tw - 20, 'ui'), n = Math.max(1, Math.floor((th - 70) / 14)), shown = all.slice(0, n); if (all.length > n) shown[n - 1] = G.fit(shown[n - 1] + '…', tw - 18, 'ui'); // (cut short: it says so)
+      shown.forEach((line, j) => K.elide('st.about' + i + '.' + j, x + 10, y + 68 + j * 14, tw - 18, line, 'ink', 'ui')); }
     K.region(x, y, tw, th, { id: 'st.tile.' + t.id, cursor: 'hand', cmd: 'room.open', args: { name: t.id }, tip: 'Open the ' + t.title + ' studio',
       click: () => C.exec('room.open', { name: t.id }) });
   });

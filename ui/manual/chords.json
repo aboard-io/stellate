@@ -57,6 +57,12 @@
       "cmds": ["chord.walk", "prog.path"]
     },
     {
+      "name": "THE SEQUENCE AS A PATH",
+      "where": "the harmony cube's strip, and PATHS under START FROM",
+      "text": "The sequence is a path, and the song keeps paths in its PATHS library. WANDER, over the cube, writes four chords walked from home, each a P, L, R or fifth from the last; again, another walk. KEEP puts the sequence in the library, a chord a place, to lay on any cube. Drag a path of the library onto the harmony cube and it becomes the sequence: each place the nearest chord, its time the beats.",
+      "cmds": ["prog.wander", "prog.keep", "prog.lay"]
+    },
+    {
       "name": "MOVE THE SONG",
       "where": "under FIFTHS",
       "text": "A key change moves the frame, not the chords: home moves a fifth down or up, to the relative (the same seven notes, a new home) or the parallel (the same home, the other mode). Every chord written as a degree and every note of a pitched track goes with it by its scale degree; fixed roots move with home. One undo takes it all back.",

@@ -83,6 +83,7 @@ const placeOf = (/** @type {any} */ e) => /** @type {HarmonyPlace} */ (Array.isA
 const pathProblem = (/** @type {any} */ path) => !Array.isArray(path) || !path.length ? 'A path is a list of places' : path.length > 512 ? 'A sequence holds 512 chords at most'
   : path.some(e => { const at = Array.isArray(e) ? e : e && e.at; return !Array.isArray(at) || at.length !== 3 || at.some(v => typeof v !== 'number' || !Number.isFinite(v)); }) ? 'Each place is [x, y, z] (or {at: [x, y, z], beats ...})'
   : path.some(e => !Array.isArray(e) && e.q != null && !H.OFF_LATTICE.includes(e.q)) ? 'A quality kept on a place is one off the lattice: ' + H.OFF_LATTICE.join(', ') : '';
+let wanders = 0; // (WANDER again: another walk)
 const okChord = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !!(PS(c.s)[a.p] && PS(c.s)[a.p].chords[a.i]);
 C.need('chords.chord', okChord, 'a chord of a sequence (p, i)');
 const chordArgs = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const ps = PS(c.s).map((x, p) => x.chords.length ? p : -1).filter(p => p >= 0); if (!ps.length) return null; const p = ps[rnd(r, ps.length)]; return { p, i: rnd(r, PS(c.s)[p].chords.length) }; };
@@ -239,6 +240,34 @@ C.defs('global', [
     tip: 'Set the chords from a path through the harmony cube, a chord a place',
     gen: (c, r) => ({ p: rnd(r, PS(c.s).length), path: Array.from({ length: 1 + rnd(r, 6) }, () => ({ at: [rnd(r, 3), rnd(r, 4), rnd(r, 2)], beats: 4 })) }),
     run: (c, a) => { const chords = H.chordsOf(a.path.map(placeOf), c.s); U.chords.sel = Math.min(U.chords.sel, chords.length - 1); return sync(c.s, [O.set(CP(a.p), chords)]); } },
+  // the sequence and the song's PATHS library (docs/HIG.md 13): a walk of the lattice, a progression kept as a path,
+  // a path of the library laid on the harmony cube as a progression (each place the nearest triad, its time the beats)
+  { id: 'prog.wander', args: { p: 'int', seed: 'int?' }, writes: ['progs', 'prog'], label: 'WANDER', short: 'WANDER', icon: 'random', when: (c, a) => !!PS(c.s)[a.p],
+    tip: 'Four chords walked from home, each a P, L, R or fifth from the last. Again: another walk',
+    gen: (c, r) => ({ p: rnd(r, PS(c.s).length), seed: rnd(r, 9999) }),
+    run: (c, a) => { let n = (a.seed != null ? a.seed | 0 : ++wanders * 7919) % 2147483646 + 1; const r = () => { n = (n * 16807) % 2147483647; return (n & 0xffff) / 65536; };
+      const sc = M.SCALES[c.s.scale || 'MAJOR'] || [], minor = sc.includes(3) && !sc.includes(4);
+      /** @type {HarmonyPlace[]} */ const path = [{ at: [0, 0, minor ? 1 : 0], beats: 4 }]; let last = '';
+      while (path.length < 4) { const ok = H.MOVES.filter(mv => mv !== last && !(last === 'UP' && mv === 'DOWN') && !(last === 'DOWN' && mv === 'UP')), mv = ok[Math.floor(r() * ok.length)];
+        const to = H.move(path[path.length - 1], mv); if (path.some(e => e.at.join() === to.at.join())) { last = mv; continue; } path.push(Object.assign(to, { beats: 4 })); last = mv; }
+      U.chords.sel = 0; return sync(c.s, [O.set(CP(a.p), H.chordsOf(path, c.s))]); } },
+  { id: 'prog.keep', args: { p: 'int' }, label: 'KEEP AS A PATH', short: 'KEEP', icon: 'save', when: (c, a) => !!PS(c.s)[a.p] && PS(c.s)[a.p].chords.length > 0 && (c.s.paths || []).length < M.LIB_PATHS,
+    whyNot: (c, a) => !PS(c.s)[a.p] || !PS(c.s)[a.p].chords.length ? 'A sequence with chords' : 'The library holds ' + M.LIB_PATHS + ' paths',
+    tip: 'The sequence as a path in the library, to lay on any cube: each chord a place, its beats the time',
+    gen: progArgs,
+    run: (c, a) => { const pr = PS(c.s)[a.p], all = c.s.paths || [], beatMs = 60000 / Math.max(20, c.s.bpm || 120), path = H.pathOf(pr.chords, c.s);
+      const places = path.slice(0, M.PATH_MAX).map((e, i, l) => { const q = H.placePoint(e.at); return M.place({ x: Math.min(127, q[0]), y: q[1], z: q[2], time: Math.round((i ? l[i - 1].beats : l[l.length - 1].beats) * beatMs), smooth: 0 }); });
+      let name = String(pr.name || 'CHORDS').toUpperCase().slice(0, 12), k = 1; while (all.some(q => q.name === name)) name = String(pr.name || 'CHORDS').toUpperCase().slice(0, 12) + ' ' + ++k;
+      U.pathSel = all.length; Host.say(name + ' is in the library: drag it onto a cube'); return [O.set(['paths'], all.concat([M.libPath({ name, col: all.length % 8, places, loop: 0 })]))]; } },
+  { id: 'prog.lay', args: { p: 'int', i: 'int' }, writes: ['progs', 'prog'], label: 'A SEQUENCE FROM A PATH OF THE LIBRARY', icon: 'link', when: (c, a) => !!PS(c.s)[a.p] && !!(c.s.paths || [])[a.i],
+    whyNot: (c, a) => PS(c.s)[a.p] ? 'No such path in the library' : 'No such sequence',
+    tip: (c, a) => 'The chords from ' + (((c.s.paths || [])[a.i] || {}).name || 'a path') + ': each place the nearest triad, its time the beats',
+    gen: (c, r) => (c.s.paths || []).length ? { p: rnd(r, PS(c.s).length), i: rnd(r, (c.s.paths || []).length) } : null,
+    run: (c, a) => { const pl = /** @type {LibPath} */ ((c.s.paths || [])[a.i]).places || [], beatMs = 60000 / Math.max(20, c.s.bpm || 120);
+      /** @type {HarmonyPlace[]} */ const path = [];
+      pl.forEach((q, i) => { const at = H.pointPlace([q.x, q.y, q.z]), nx = pl[i + 1] || (pl.length > 1 ? pl[0] : null), beats = clamp(Math.round((nx ? +(nx.time || 0) : 4 * beatMs) / beatMs), 1, 16);
+        const prev = path[path.length - 1]; if (prev && prev.at.join() === at.join()) prev.beats = Math.min(64, prev.beats + beats); else path.push({ at, beats }); });
+      if (!path.length) return []; U.chords.sel = 0; return sync(c.s, [O.set(CP(a.p), H.chordsOf(path, c.s))]); } },
   { id: 'song.modulate', args: { key: 'int?', move: 'str?', scale: 'str?' }, label: (c, a) => a.move ? KEY_MOVES[a.move] || 'CHANGE KEY' : 'CHANGE KEY', icon: (c, a) => a.move === 'DOWN' ? 'down' : a.move === 'UP' ? 'up' : 'chord',
     when: (c, a) => a.move ? !!KEY_MOVES[a.move] : a.key != null || a.scale != null ? (a.key == null || (a.key >= 0 && a.key < 12)) && (a.scale == null || !!M.SCALES[a.scale]) : false,
     whyNot: 'A move (UP, DOWN, RELATIVE, PARALLEL), or a key 0..11 and a scale the machine knows',

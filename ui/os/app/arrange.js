@@ -12,7 +12,8 @@ const X = window.S88Transport;
 const clamp = Host.clamp;
 const A = window.S88App;
 /** @type {[string, string, string][]} */
-const VIEWS = [['ARRANGE', 'pSong', 'The song: scenes, sections and the patterns each track plays'], ['PERFORM', 'pPerform', 'Play the song live: launch scenes, move each track\'s bars']];
+const VIEWS = [['ARRANGE', 'pSong', 'The song: scenes, sections and the patterns each track plays'], ['PERFORM', 'pPerform', 'Play the song live: launch scenes, move each track\'s bars'],
+  ['FORM', 'cube16', 'The song\'s form: each scene a place, the sections a path through them']];
 /** @param {number} k @param {number} t @param {number} [pattern] */
 function openNotes(k, t, pattern) {
   A.selectTrack(t);
@@ -307,7 +308,15 @@ C.defs('arrange', [
       }
       return [O.set(['sections',a.k,'transition'],next)];
     } },
-  { id: 'arrange.view', args: { v: 'int' }, label: 'VIEW', noIcon: 'its label', short: (c, a) => (VIEWS[a.v] || VIEWS[0])[0], icon: (c, a) => (VIEWS[a.v] || VIEWS[0])[1], on: (c, a) => (U.arrange.view | 0) === a.v, tip: (c, a) => (VIEWS[a.v] || VIEWS[0])[2], gen: (c, r) => ({ v: rnd(r, 2) }), run: (c, a) => { U.arrange.view = a.v ? 1 : 0; } },
+  { id: 'arrange.view', args: { v: 'int' }, label: 'VIEW', noIcon: 'its label', short: (c, a) => (VIEWS[a.v] || VIEWS[0])[0], icon: (c, a) => (VIEWS[a.v] || VIEWS[0])[1], on: (c, a) => (U.arrange.view | 0) === a.v, tip: (c, a) => (VIEWS[a.v] || VIEWS[0])[2], gen: (c, r) => ({ v: rnd(r, 3) }), run: (c, a) => { U.arrange.view = clamp(a.v | 0, 0, VIEWS.length - 1); } },
+  // FORM: a section's place on the form's path is its scene; moved to another scene's place, it plays that scene
+  { id: 'section.scene', args: { k: 'int', i: 'int', add: 'bool?' }, writes: ['sections'], label: (c, a) => a.add ? 'A SECTION OF THIS SCENE' : 'PLAY THIS SCENE HERE', icon: 'scene',
+    when: (c, a) => !!c.s.scenes[a.i] && (a.add ? a.k >= 0 && a.k <= c.s.sections.length && c.s.sections.length < 512 : hasSec(c, a)), whyNot: (c, a) => a.add ? 'The song holds 512 sections at most' : 'A section and a scene',
+    tip: (c, a) => a.add ? 'A section of ' + ((c.s.scenes[a.i] || {}).name || 'the scene') + ' here, as long as it is elsewhere' : 'Section ' + (a.k + 1) + ' plays ' + ((c.s.scenes[a.i] || {}).name || 'the scene') + ' instead',
+    gen: (c, r) => c.s.scenes.length && c.s.sections.length ? { k: rnd(r, c.s.sections.length), i: rnd(r, c.s.scenes.length), add: r() < 0.3 } : null,
+    run: (c, a) => { const sc = c.s.scenes[a.i]; U.arrange.at = a.k;
+      if (a.add) { const like = c.s.sections.find(x => x.scene === sc.id); return E.addSection(c.s, a.k, sc.id, like ? like.bars : 4); }
+      return c.s.sections[a.k].scene === sc.id ? [] : [O.set(['sections', a.k, 'scene'], sc.id)]; } },
   { id: 'arrange.zoom', args: { d: 'int' }, whyNot: (c, a) => a.d > 0 ? 'Zoomed in all the way' : 'Zoomed out all the way', label: 'ZOOM', noIcon: 'its label is the zoom', short: (c, a) => a.d < 0 ? '−' : '+', tip: (c, a) => a.d < 0 ? 'Zoom out: more of the song' : 'Zoom in: wider bars', when: (c, a) => U.arrange.zoom + a.d >= 0 && U.arrange.zoom + a.d < BW.length,
     gen: (c, r) => ({ d: r() < 0.5 ? -1 : 1 }), run: (c, a) => { U.arrange.zoom = clamp(U.arrange.zoom + a.d, 0, BW.length - 1); scrollTo(U.arrange.scroll); } },
   { id: 'arrange.follow', args: {}, label: 'FOLLOW', icon: 'right', on: () => !!U.arrange.follow, tip: 'Follow the playhead', gen: () => ({}), run: () => { U.arrange.follow = U.arrange.follow ? 0 : 1; } },
@@ -432,6 +441,29 @@ C.defs('arrange', [
     run: (c, a) => E.setPc(c.s, a.k, a.t, a.v) },
   { id: 'menu.cell', args: { open: 'fn?' }, label: 'CHOOSE THE PATTERN', icon: 'pPattern', tip: 'Choose the pattern this track plays in this section', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
 ]);
+// ======================================================================= THE FORM (docs/CUBE.md, case 4; docs/HIG.md 13)
+// Each scene is a place, read from what it plays: X DENSITY (how many parts play), Y ENERGY (notes a bar, against the
+// busiest scene), Z BRIGHTNESS (how high the tune sits, against the song's lowest and highest scene). The song's
+// sections are a path through those places, each leg as long as the section before it. Past eight scenes the axes
+// stop explaining every scene, so the scenes are marks with names and the path is the scene list with its journeys.
+/** @param {Song} s @returns {{ at: number[][], places: { x: number, y: number, z: number, time: number }[], barMs: number }} */
+A.formOf = s => {
+  const n = Math.max(1, s.tracks.filter(t => t.mode !== 4).length);
+  const raw = s.scenes.map(sc => { let parts = 0, notes = 0, pitch = 0, pn = 0;
+    s.tracks.forEach((t, ti) => { const p = t.mode === 4 ? null : t.patterns[(sc.pats || [])[ti]]; if (!p || !p.notes.length) return;
+      parts++; notes += p.notes.length / Math.max(1 / 16, p.len / stepsPerBar(t.div));
+      if (t.mode !== 3) for (const q of p.notes) { pitch += q.n; pn++; } });
+    return [parts / n, notes, pn ? pitch / pn : -1]; });
+  const top = Math.max(1, ...raw.map(v => v[1])), lit = raw.map(v => v[2]).filter(v => v >= 0), lo = Math.min(...lit), hi = Math.max(...lit);
+  const at = raw.map(v => [Math.round(v[0] * 127), Math.round(v[1] / top * 127), v[2] < 0 ? 0 : hi - lo < 1 ? 64 : Math.round(16 + (v[2] - lo) / (hi - lo) * 111)]);
+  const barMs = 4 * 60000 / Math.max(20, s.bpm || 120);
+  const places = s.sections.map((x, k) => { const i = E.sceneIndex(s, x.scene), q = at[i] || [0, 0, 0], prev = s.sections[k - 1];
+    return { x: q[0], y: q[1], z: q[2], time: prev ? Math.round(prev.bars * (prev.repeat || 1) * barMs) : 0 }; });
+  return { at, places, barMs };
+};
+/** the scene nearest a place of the form (its index) @param {Song} s @param {number[]} p */
+A.formScene = (s, p) => { const at = A.formOf(s).at; let best = -1, d0 = Infinity;
+  at.forEach((q, i) => { const d = Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]); if (d < d0) { d0 = d; best = i; } }); return best; };
 // what the page's drawing reads
 A.arrangeParts = { eachHit, stepsPerBar, VIEWS, SIDE, BW, view, scrollTo, rnd, soundName };
 })();

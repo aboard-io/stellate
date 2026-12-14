@@ -3,8 +3,8 @@
 // THE DJ DECKS drawn (the decks themselves: os/app/dj.js). Along the top both decks' sound, close, on one time scale
 // around now: when their tempos and beats match, their beat lines stand one over the other. Below, deck A, the mixer
 // and deck B. A deck: what it holds and its tempo, the whole song small (a click moves there), PLAY, CUE, SYNC, the
-// nudges and the PITCH; LOAD, a genre or the song you are writing. The mixer: each deck's HI, MID, LOW and fader, and
-// the crossfader. Reached from STUDIOS (its tile, DJ DECKS); the DJ training draws its own parts of this (v-room-surfaces.js).
+// nudges and the PITCH; LOAD, a genre or the song you are writing. The mixer: THE BLEND, a cube (crossfade, bass and
+// highs from A to B), and under MORE each deck's HI, MID, LOW and fader, and the crossfader. Reached from STUDIOS (its tile, DJ DECKS); the DJ training draws its own parts of this (v-room-surfaces.js).
 const G = window.S88G, K = window.S88K, V = window.S88V, A = window.S88App, C = window.S88C, U = window.S88State.U;
 V.add({ key: 'dj', name: 'DJ', icon: 'clipSpin', parent: 'studios', tip: 'Two decks and a mixer: beatmatch, crossfade, swap the bass', draw });
 
@@ -67,21 +67,46 @@ function deck(k, x, y, w, h) {
     min: -8, max: 8, def: 0, step: 0.1, mid: true, fmt: v => sign(v) + '%', col, tip: 'The record\'s speed: its tempo and its key' });
 }
 
-/** the mixer: each deck's EQ and fader, the crossfader under them @param {number} x @param {number} y @param {number} w @param {number} h */
+// ======================================================================= THE BLEND (docs/HIG.md 13): the mixer as one place
+// A mix of two records is a place in three axes, each a move a DJ makes from A to B: X the CROSSFADE, Y the BASS (A's
+// low alone, both, B's alone), Z the HIGHS the same way. Its corners are mixes with names (A with B's bass ...); a
+// drag of the point is the move. The bars it stands for (each deck's HI, MID, LOW and fader, the crossfader) are
+// under MORE. DJ state is the decks', not the song's: no undo step.
+/** a band handed from A to B as one value, 0 (A's alone) .. 50 (both) .. 100 (B's alone) @param {'hi' | 'low'} band */
+const handOver = band => {
+  const get = () => { const a = A.dj.deck(0).eq[band], b = A.dj.deck(1).eq[band], m = A.dj.EQ_MIN;
+    return b < 0 && b <= a ? 50 * (1 - b / m) : a < 0 ? 50 + 50 * (a / m) : 50; };
+  const set = (/** @type {number} */ v) => { const f = Math.max(0, Math.min(100, v)) / 100, m = A.dj.EQ_MIN;
+    C.exec('dj.eq', { deck: 0, band, value: f <= 0.5 ? 0 : Math.round(m * (f - 0.5) * 2) }); C.exec('dj.eq', { deck: 1, band, value: f >= 0.5 ? 0 : Math.round(m * (0.5 - f) * 2) }); };
+  return { cmd: 'dj.eq', args: { deck: 0, band }, get, set, put: set, min: 0, max: 100, step: 1, label: band === 'low' ? 'BASS' : 'HIGHS' };
+};
+/** whose it is, in words, along one axis @param {number} v 0..127 @param {string} what */
+const whose = (v, what) => (v < 32 ? 'A' : v > 95 ? 'B' : 'A+B') + (what ? ' ' + what : '');
+/** @returns {CubeDesc} */
+const blend = () => ({ dims: [3, 3, 3], axes: ['CROSSFADE', 'BASS', 'HIGHS'],
+  point: [{ cmd: 'dj.xfade', args: {}, get: () => A.dj.xf(), set: (/** @type {number} */ v) => C.exec('dj.xfade', { value: v }), min: 0, max: 100, step: 1, label: 'CROSSFADE' }, handOver('low'), handOver('hi')],
+  read: (x, y, z) => ({ label: whose(x, '') + ' · BASS ' + whose(y, '') + ' · HIGHS ' + whose(z, '') }) });
+
+/** the mixer: THE BLEND, a cube; under MORE each deck's EQ and fader, and the crossfader @param {number} x @param {number} y @param {number} w @param {number} h */
 function mixer(x, y, w, h) {
-  G.fill(x, y, w, h, 'g2');
-  const cw = Math.floor((w - 30) / 2), rh = K.H;
+  const more = K.isMore('dj.mixer'), bars = more ? 5 * K.ROW + 6 : 0;
+  const r = K.panel(x, y, w, h, 'MIXER', { icon: 'clipSpin', own: 'select', right: 64 });
+  K.more('dj.mixer', x + w - 60, y + 2, 54, { tip: 'Each deck\'s HI, MID, LOW and fader, and the crossfader, as bars' });
+  K.cube('dj.blend', r.x, r.y, r.w, r.h - bars, blend());
+  if (more) mixerBars(r, r.y + r.h - bars + 6);
+  K.panels.push({ stop: true, at: K.hits.length }); // (deck B, drawn after, is no panel's)
+}
+/** under MORE: each deck's HI, MID, LOW and fader, two columns, and the crossfader @param {Rect} r @param {number} by */
+function mixerBars(r, by) {
+  const rh = K.H, cs = K.cols(r.x, r.w, ['1fr', '1fr'], 6);
   for (let k = 0; k < 2; ++k) {
-    const cx = x + 10 + k * (cw + 10);
-    K.label('dj.mix.n' + k, cx, y + 14, cw, 'AB'[k], DECK_COL[k], 'title', 'center');
     /** @type {['hi' | 'mid' | 'low', string][]} */ const bands = [['hi', 'HI'], ['mid', 'MID'], ['low', 'LOW']];
-    bands.forEach(([b, lab], i) => K.slider('dj.eq' + k + b, cx, y + 30 + i * (rh + 6), cw, rh, { inside: true, label: lab, cmd: 'dj.eq', args: { deck: k, band: b },
+    bands.forEach(([b, lab], i) => K.slider('dj.eq' + k + b, cs[k][0], by + i * K.ROW, cs[k][1], rh, { inside: true, label: lab + ' ' + 'AB'[k], cmd: 'dj.eq', args: { deck: k, band: b },
       get: () => A.dj.deck(k).eq[b] - A.dj.EQ_MIN, set: v => C.exec('dj.eq', { deck: k, band: b, value: v + A.dj.EQ_MIN }), min: 0, max: A.dj.EQ_MAX - A.dj.EQ_MIN, def: -A.dj.EQ_MIN, step: 1, col: DECK_COL[k],
       fmt: eqText, tip: 'Deck ' + 'AB'[k] + "'s " + lab + ': all the way down, gone' }));
-    K.slider('dj.fader' + k, cx, y + 30 + 3 * (rh + 6) + 6, cw, rh, { inside: true, label: 'VOL', cmd: 'dj.fader', args: { deck: k }, get: () => A.dj.deck(k).vol, set: v => C.exec('dj.fader', { deck: k, value: v }), min: 0, max: 100, def: 80, step: 1 });
+    K.slider('dj.fader' + k, cs[k][0], by + 3 * K.ROW, cs[k][1], rh, { inside: true, label: 'VOL ' + 'AB'[k], cmd: 'dj.fader', args: { deck: k }, col: DECK_COL[k], get: () => A.dj.deck(k).vol, set: v => C.exec('dj.fader', { deck: k, value: v }), min: 0, max: 100, def: 80, step: 1 });
   }
-  K.label('dj.xf.l', x + 10, y + h - 36, w - 20, 'CROSSFADER', 'g10', 'small');
-  K.slider('dj.xf', x + 10, y + h - 28, w - 20, K.H, { inside: true, label: 'A', cmd: 'dj.xfade', get: () => A.dj.xf(), set: v => C.exec('dj.xfade', { value: v }), min: 0, max: 100, def: 0, step: 1, fmt: () => 'B' });
+  K.slider('dj.xf', r.x, by + 4 * K.ROW, r.w, rh, { inside: true, label: 'A', cmd: 'dj.xfade', get: () => A.dj.xf(), set: v => C.exec('dj.xfade', { value: v }), min: 0, max: 100, def: 0, step: 1, fmt: () => 'B' });
 }
 
 /** @param {Rect} r */

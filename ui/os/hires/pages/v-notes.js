@@ -291,7 +291,7 @@ function rhythmPanel(x, y, w, h) {
   const app = window.S88App, RH = window.S88Rhythm, c = C.ctx(), drum = V.drum(), rw = app.rhythmRow(c), key = rw.row + ':' + rw.n + ':' + rw.hits.join(',') + ':' + U.track + ':' + c.p;
   if (RS.key !== key) { RS.key = key; RS.at = app.rhythmPlace(c, {}).at.slice(); }
   const pad = drum ? { pad: rw.row } : { n: rw.row }, rowName = drum ? 'PAD ' + (rw.row + 1) : M.noteName(rw.row);
-  const r = K.panel(x, y, w, h, 'RHYTHM · ' + rowName + ' · ' + rw.hits.length + ' IN ' + rw.n, { icon: 'steps', right: 66 });
+  const r = K.panel(x, y, w, h, 'RHYTHM · ' + rowName + ' · ' + rw.hits.length + ' IN ' + rw.n, { icon: 'steps', right: 66, own: G.TRACK[U.track % 8] }); // (the track's cube: its colour, HIG 13)
   K.menuButton('pat.rmenu', x + w - 64, y + 2, 62, 14, { cmd: 'menu.rhythm', label: 'MORE', icon: null, font: 'small', menuW: 230, flat: true,
     items: () => app.rhythmItems(C.ctx()).map(it => 'cmd' in it ? /** @type {MenuItem} */ (Object.assign(C.itemOpts(it.cmd, it.args), it, { icon: null })) : /** @type {MenuItem} */ ({ sep: true, label: it.head })) });
   const fh = Math.min(96, Math.round(r.h * 0.3)), ch = r.h - fh - 6, want = RS.at.slice();
@@ -299,7 +299,7 @@ function rhythmPanel(x, y, w, h) {
     C.exec('rhythm.make', Object.assign({ x: want[0], y: want[1], z: want[2] }, pad), mg ? { merge: mg } : {});
     const now = app.rhythmRow(C.ctx()); RS.key = now.row + ':' + now.n + ':' + now.hits.join(',') + ':' + U.track + ':' + c.p; RS.at = want.slice(); };
   const pb = (/** @type {number} */ a) => ({ get: () => RS.at[a], set: (/** @type {number} */ v) => put(a)(v, undefined), min: 0, max: 127, cmd: 'rhythm.make', args: pad, put: put(a) });
-  K.cube('pat.rc', r.x, r.y, r.w, ch, { dims: [5, 3, 4], wrap: [false, false, true], axes: ['DENSITY', 'SYNCOPATION', 'TURN'], col: 'amber', view: 'frames', views: ['frames', 'wire', 'slices'],
+  K.cube('pat.rc', r.x, r.y, r.w, ch, { dims: [5, 3, 4], wrap: [false, false, true], axes: ['DENSITY', 'SYNCOPATION', 'TURN'], view: 'frames', views: ['frames', 'wire', 'slices'],
     title: rw.hits.length + ' IN ' + rw.n,
     read: (px, py, pz) => { const b = app.rhythmBar(c, [px, py, pz]), set = new Set(b.hits), n = Math.max(1, b.n);
       return { label: b.hits.length + ' IN ' + n, wave: q => set.has(Math.min(n - 1, Math.floor(q * n))) && (q * n) % 1 < 0.55 ? 0.9 : -0.9 }; },

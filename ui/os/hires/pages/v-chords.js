@@ -117,12 +117,14 @@ function draw(r) {
   const lw = 190, lx = c.x + 6;
   K.label('ch.libl', lx, c.y + 6, lw, 'START FROM', 'g4', 'small');
   const lib = V.chordLib(s);
-  K.list('ch.lib', lx, c.y + 14, lw, c.h - 20, { n: lib.length, rowH: 30, cmd: 'prog.library',
+  const pth = !lattice ? 0 : window.S88App.pathLib().length ? 92 : 48; // (the cube's view: the song's PATHS under the library, to drop one on the cube; none yet, one line, as MOD's)
+  K.list('ch.lib', lx, c.y + 14, lw, c.h - 20 - (pth ? pth + 8 : 0), { n: lib.length, rowH: 30, cmd: 'prog.library',
     draw: (i, x, y, w, h, hv, sel) => { const L = lib[i];
       if (L.head) { G.fill(x, y, w, h, 'g4'); K.elide('ch.lh' + i, x + 6, y + h / 2, w - 12, L.head, 'white', 'ui'); return; }
       const Q = /** @type {ChordLibSeq} */ (L); // (not a caption)
       K.elide('ch.ln' + i, x + 6, y + 10, w - 12, Q.name, sel ? 'white' : 'ink'); K.elide('ch.lt' + i, x + 6, y + 22, w - 12, Q.text, sel ? 'white' : 'g5', 'small'); },
     click: i => { if (!lib[i].head) C.exec('prog.library', { lib: i }); }, tip: i => lib[i].head ? lib[i].tip : C.tipOf('prog.library', { lib: i }) });
+  if (pth) K.paths('ch.paths', lx, c.y + c.h - 6 - pth, lw, pth, { col: 'amber', tools: false, drop: (i, dest) => { if (dest && dest.k === -1) C.exec('prog.lay', { p, i }); } });
   // the sequence, a panel: its chords as blocks, as long as their beats; the chord chosen; who follows. The song's
   // tuning, set once a song, under MORE.
   const ex = lx + lw + 10, ew = c.x + c.w - 6 - ex, total = Math.max(16, pr.chords.reduce((a, q) => a + q.beats, 0));
@@ -220,7 +222,8 @@ V.harmonyCube = (id, x, y, w, h, p) => {
     marks: [{ name: 'HOME', at: homeAt, drop: { cmd: 'song.modulate', tip: 'Home is ' + M.NOTE_NAMES[s.key || 0] + ' ' + (s.scale || 'MAJOR') + '. Drag it to another triad to move the song\'s key',
       to: pt => { const a = H.pointPlace(pt), key = H.latticePc(a[0], a[1]), z = a[2], to = z === (minor ? 1 : 0) ? s.scale || 'MAJOR' : H.frameMove({ key, scale: s.scale || 'MAJOR' }, 'PARALLEL').scale; C.exec('song.modulate', { key, scale: to }); } } }],
     moves: here ? H.MOVES.map(mv => ({ label: WORDS[mv], to: abs(H.move(here, mv).at), cmd: 'chord.walk', args: { p, i: sel, move: mv } })) : [],
-    paths: [{ places, loop: 0, col: 'amber' }], edit: 0, pathEdit: pe }));
+    paths: [{ places, loop: 0, col: 'amber' }], edit: 0, pathEdit: pe,
+    wander: { cmd: 'prog.wander', args: { p } }, keep: { cmd: 'prog.keep', args: { p } }, lay: { k: -1 } })); // (lay: a path of the library dropped here is the sequence, prog.lay)
 };
 // Major and minor share one sector. The wheel stays fixed while the player
 // looks around, so home, the selected chord and the comparison stay distinct.

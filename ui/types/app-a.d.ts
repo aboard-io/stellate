@@ -668,6 +668,9 @@ interface S88AppApi {
   sectionCycle(s:Song,k:number,tracks?:number[]):{period:number;bars:number;aligned:boolean;label:string;tip:string}|null;
   sceneGuide(s:Song,k:number):{line:string,compact?:string,tip:string,action:ButtonOpts|null}|null;
   cellScope(s:Song,k:number,t:number,alone:boolean):{pattern:number,notes:number[],choices:number[],hint:string};
+  /** THE FORM (arrange.js): each scene a place (DENSITY, ENERGY, BRIGHTNESS, 0..127), the sections a path through them */
+  formOf(s:Song):{at:number[][];places:{x:number;y:number;z:number;time:number}[];barMs:number};
+  formScene(s:Song,p:number[]):number;
   patternPlaces(s:Song,t:number,p:number):PatternPlace[];
   patternFocus(places:PatternPlace[],t:number,p:number):{origin?:PatternPlace;back?:PatternAction;reach?:string;copy?:PatternAction};
   patternDestinations(s:Song,t:number,p:number):PatternPlaceItem[];
