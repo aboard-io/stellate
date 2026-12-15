@@ -25,6 +25,15 @@
 //   string   (THE UNISONS, docs/PIANO.md 9.15) the polarisations' tables, POL_HZ, POL_Q, POL_SHARE and POL_PHASE, from the
 //            set's own ff takes as the reference grand's were (tools/piano_string.mjs: each partial's aftersound and beat
 //            read, --solve on the profile's own modes, --smooth --per-key). Before it a profile had the reference's beat
+//   board    (THE BOARD, docs/PIANO.md 9.16) the board's low modes and its level by key from the set's takes
+//            (tools/piano_board.mjs --fit NAME --dir TAKES --write)
+//   unison   (THE UNISONS, REFITTED, 9.16) each key's mistuning by Weinreich's model inverted on the ff readings
+//            (piano_string.mjs --unison, then --unison-write: DETUNE, DETUNE_FRESH, HORIZ), then HORIZ moved until the
+//            mf aftersound rings as the set's (--unison-ring, keys 36 to 84 the set has)
+//   depth    POL_DEPTH: the beat's depth median at mf moved to the set's own (tools/piano_beats.mjs --fit-depth)
+// The reference grand's equivalent, by hand of the same tools: piano_board.mjs --fit ref --dir IOWA --write;
+// piano_string.mjs --unison REF.json --out UN.json, --unison-write UN.json --profile ref, --unison-ring IOWA --profile ref;
+// piano_beats.mjs --fit-depth ref --dir IOWA --write
 // WORK defaults to piano-fit-cache/sets two folders above DIR (beside the fit's own cache). Nothing of the
 // recordings is written into the repository: only the profile's tables, which are physics.
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -58,7 +67,7 @@ if (!set || !opt.dir) { console.log('usage: node tools/piano_profile.mjs --set '
 set.dir = resolve(opt.dir);
 const WORK = resolve(opt.work ?? join(dirname(dirname(set.dir)), 'piano-fit-cache/sets'));
 const TAKES = join(WORK, opt.set), SURVEY = join(WORK, opt.set + '.survey.json'), P = set.profile;
-const STEPS = ['prepare', 'survey', 'clean', 'start', 'fit', 'write', 'refit', 'balance', 'report', 'string'];
+const STEPS = ['prepare', 'survey', 'clean', 'start', 'fit', 'write', 'refit', 'balance', 'report', 'string', 'board', 'unison', 'depth'];
 const from = STEPS.indexOf(opt.from ?? 'prepare'), want = s => (opt.only ? opt.only === s : STEPS.indexOf(s) >= from);
 const node = (...a) => { const t = Date.now(); console.log('> node ' + a.join(' ')); const r = spawnSync('node', a, { cwd: ROOT, stdio: 'inherit' }); if (r.status) throw new Error(a[0] + ' failed'); console.log(`  (${((Date.now() - t) / 1000).toFixed(0)} s)`); };
 const fitArgs = ['--ref', TAKES, '--survey', SURVEY, '--source', set.name, '--profile', P, ...(opt.jobs ? ['--jobs', String(opt.jobs)] : [])];
@@ -179,3 +188,18 @@ if (want('string')) {
   writeProfile(Object.fromEntries(Object.entries(t).map(([a, knots]) => [NAME[a], { knots: knots.map(([k, v]) => [k, +v.toPrecision(3)]) }])), P);
   console.log(`${set.name}: POL_HZ, POL_Q, POL_SHARE and POL_PHASE written to ${P}`);
 }
+
+// (docs/PIANO.md 9.16) the board, the unisons refitted, the beat's depth: each rebuilds build/piano_fit first
+const fitBuild = () => execFileSync('c++', ['-std=c++17', '-O2', '-pthread', '-DPIANO_FIT', '-Isrc/stellate88', '-Ithird_party/musl-math', 'tools/piano_fit.cpp', 'src/stellate88/Piano.cpp', 'build/libs88_engine.a', 'build/libs88_musl_math.a', ...(process.platform === 'darwin' ? ['-framework', 'Accelerate'] : []), '-o', 'build/piano_fit'], { cwd: ROOT, stdio: 'inherit' });
+const runIn = (...a) => { console.log('> node ' + a.join(' ')); const r = spawnSync('node', a, { cwd: ROOT, stdio: 'inherit' }); if (r.status) throw new Error(a[0] + ' failed'); };
+if (want('board')) { fitBuild(); runIn('tools/piano_board.mjs', '--fit', opt.set, '--dir', TAKES, '--write'); }
+if (want('unison')) {
+  fitBuild();
+  const refFile = join(WORK, opt.set + '.string.json'), un = join(WORK, opt.set + '.unison.json');
+  runIn('tools/piano_string.mjs', '--unison', refFile, '--out', un);
+  runIn('tools/piano_string.mjs', '--unison-write', un, '--profile', P);
+  fitBuild();
+  const keys = readdirSync(TAKES).filter(f => f.startsWith('Piano.mf.')).map(f => { const m = /^([A-G])(b?)(-?\d)$/.exec(f.split('.')[2]); return m ? 12 * (+m[3] + 1) + NOTE[m[1]] - (m[2] ? 1 : 0) : 0; }).filter(k => k >= 36 && k <= 84).sort((a, b) => a - b);
+  runIn('tools/piano_string.mjs', '--unison-ring', TAKES, '--profile', P, '--keys', keys.join(','), '--rounds', '3', ...(opt['keep-ring'] ? ['--keep', String(opt['keep-ring'])] : []));
+}
+if (want('depth')) { fitBuild(); runIn('tools/piano_beats.mjs', '--fit-depth', opt.set, '--dir', TAKES, '--rounds', '4', '--write'); }

@@ -121,10 +121,11 @@ struct Over {
     double phantom = NAN, esT = NAN; // (THE TWO ENDS)
     double epsX = NAN, epsXq = NAN, radHz = NAN; // (THE BEATS)
     double polHz = NAN, polQ = NAN, polShare = NAN, horizQ = NAN, polPhase = NAN; // (THE STRING)
+    double boardDb = NAN, boardPow = NAN, polDepth = NAN; // (THE BOARD: the board bank's level at the key, dB; PIANO_BOARD_MODES=hz:t60:db,... sets its modes. polDepth: POL_DEPTH at every key)
 };
 extern thread_local Over over; // (one a thread: the fit scores a generation's candidates in parallel)
 extern double feltP, feltF1;
-double ownShare(int key); // (the key's own share of the unison's spread, from its hash: DETUNE x this)
+double ownShare(int key, int profile = 0); // (the key's own mistuning over DETUNE's at it: THE UNISONS, REFITTED)
 // the free note, mode by mode, for the fit's long ring (tools/piano_fit.cpp): sample k after the last one rendered is
 // the sum of Re(c p^k), c the mode's z times the board's, the lid's and the trim's response at p (all linear once the
 // hammer has gone, their own ringing long over by then). z and p as the voice holds them; floor and nextPrune say

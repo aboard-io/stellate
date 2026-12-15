@@ -106,7 +106,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const env = { ...process.env, PIANO_PROFILE: String(opt.profile ?? 0), ...(opt.swap ? { PIANO_SWAP: String(opt.swap) } : {}), ...(opt.from ? { PIANO_SWAP_FROM: String(opt.from) } : {}) };
     for (const key of want ?? [36, 40, 43, 45, 48, 50, 52, 55, 57, 60, 62, 64, 67, 69, 72, 76, 79, 84]) {
       const f = join(d, `${key}.f32`);
-      execFileSync(new URL('../build/piano_fit', import.meta.url).pathname, ['note', String(key), String(vel), '6', f, ...over], { env });
+      execFileSync(process.env.PIANO_FIT_TOOL ?? new URL('../build/piano_fit', import.meta.url).pathname, ['note', String(key), String(vel), '6', f, ...over], { env });
       const b = readFileSync(f), x = new Float32Array(b.buffer, b.byteOffset, b.byteLength / 4);
       all.push(readReal(x, 44100, key));
     }

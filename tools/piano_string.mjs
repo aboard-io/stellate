@@ -14,6 +14,10 @@
 //   node tools/piano_string.mjs --model [--keys ...] [--vel 112] [--seconds 16] [NAME=VALUE ...]  build/piano_fit note
 //   node tools/piano_string.mjs --solve REF.json [--rounds 4] [--hold eps,sigma,b3] [--out SOLVED.json]   the bridge's values from the readings
 //   node tools/piano_string.mjs --grid [--keys ...] [--jobs 16] [--out GRID.json]   the aftersound's level, loss and phase
+//   node tools/piano_string.mjs --unison REF.json [--out UNISON.json]   each key's own mistuning (9.16, below)
+//   node tools/piano_string.mjs --unison-write UNISON.json --profile ref|second_grand|third_grand   into DETUNE and HORIZ
+//   node tools/piano_string.mjs --unison-ring DIR --profile P --keys 45,48,... [--rounds 2] [--keep OLDTOOL]   HORIZ kept at
+//        the mf ring (the recording's, or --keep: an older build's, the tables as they were)
 //   node tools/piano_string.mjs --smooth SOLVED.json [--lambda 1] [--only horiz,polHz] [--per-key] [--json OUT]   across the
 //        keys, as Piano.cpp's tables: knots every 9 keys, or (--per-key) at every key the recording has
 //
@@ -26,7 +30,7 @@
 // one value each reading depends on most moved by their ratio: a fixed point, not a search. EPS_X is set to 0.
 import { execFileSync, execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdtempSync, rmSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { analyse, findPartials, onsetAndAttack, refRead } from './piano_measure.mjs';
@@ -139,6 +143,127 @@ export function print(label, rows) {
   for (const r of rows)
     console.log(`${label.padEnd(9)} p${r.n} ${fmt(r.hz, 8)} Hz  fast ${fmt(r.fast)} slow ${fmt(r.slow)} dB/s  knee ${fmt(r.knee, 5)} s  after ${fmt(r.after)} dB  ` +
       `beat ${fmt(r.beat, 5)} Hz ${fmt(r.depth, 5)} dB${r.clear ? ' ' : '?'} ${fmt(r.phase, 5)} wobble ${fmt(r.wobble, 5)}  over ${r.span} s`);
+}
+
+// ---- THE UNISONS, REFITTED (docs/PIANO.md 9.16): each key's own mistuning, Weinreich's model inverted ---------------
+// A unison's vertical strings, mistuned by delta and coupled through the bridge by eps, ring as an in-phase mode (the
+// prompt sound, losing sigma + S eps) and modes that the bridge barely sees: their share of the blow grows as
+// (n delta / eps)^2 (a mistuning in cents is n times as many radians a second at partial n, and the coupling eps_n varies
+// slowly), and while n delta stays under eps they lose sigma + n^2 delta^2 / eps-ish, no beat (Weinreich 1977, his
+// strong coupling). The horizontal polarisation's aftersound (HORIZ) is the same at every partial and loses its own
+// share of the bridge's loss (HLOSS). So the aftersound's growth with the partial and its rate tell the mistuning from
+// the polarisation: with HORIZ_Q held at 0 (the tables' value), each key is solved (solveKey: EPS, EPS_TILT, SIGMA,
+// HORIZ, HLOSS) at each mistuning on a grid, the misfit the partials' aftersound levels, rates and prompt rates against
+// the recording's (the model's own eigenmodes, every slow one summed), and the mistuning the misfit's least, refined by
+// a parabola in its logarithm. The curve is kept: a flat one says the recording cannot tell (the key is flagged)
+export const UN_GRID = [0.03, 0.06, 0.1, 0.17, 0.25, 0.35, 0.5, 0.7, 1, 1.4, 2, 2.8, 4];
+function slowSum(key, st, d, parts) {
+  const modes = TOOL_MODES(key, st), f1 = 440 * 2 ** ((key - 69 + d.cents / 100) / 12), out = [];
+  for (let n = 1; n <= parts; ++n) {
+    const fn = n * f1 * Math.sqrt((1 + d.B * n * n) / (1 + d.B));
+    const mine = modes.filter(m => Math.abs(m.hz - fn) < 0.25 * f1 && Math.abs(m.hz - fn) < 30);
+    if (!mine.length) continue;
+    const top = Math.max(...mine.map(m => m.db)), strong = mine.filter(m => m.db > top - 25);
+    const prompt = strong.reduce((a, m) => (m.dbs > a.dbs ? m : a));
+    const slow = mine.filter(m => m !== prompt && m.dbs < 0.6 * prompt.dbs && m.db > top - 90);
+    if (!slow.length) continue;
+    const P = slow.reduce((a, m) => a + 10 ** (m.db / 10), 0), R = slow.reduce((a, m) => a + m.dbs * 10 ** (m.db / 10), 0) / P;
+    out.push({ n, fast: prompt.dbs, slow: R, after: 10 * Math.log10(P) - prompt.db });
+  }
+  return out;
+}
+export function unisonMisfit(R, M) {
+  let e = 0, w = 0;
+  for (const r of R) {
+    if (!(r.knee > 0 && r.knee < 6 && r.after < -8 && r.slow < 0 && r.fast < Math.min(-4, 2.5 * r.slow))) continue;
+    const m = M.find(q => q.n === r.n);
+    const wt = r.n === 1 ? 3 : r.n === 2 ? 2 : 1;
+    w += wt;
+    if (!m) { e += wt * 225; continue; }
+    e += wt * Math.min(225, (m.after - r.after) ** 2 + ((m.slow + r.slow) / 2) ** 2 + ((m.fast + r.fast) / 4) ** 2); // (a partial off by 15 dB or more counts 15: one wild partial does not decide) // (the model's rates are losses, dB/s > 0; the readings' slopes < 0)
+  }
+  return w ? Math.sqrt(e / w) : NaN;
+}
+async function unison(refFile, outFile, rounds = 3, parts = 6) {
+  const ref = JSON.parse(readFileSync(refFile, 'utf8')), out = {};
+  for (const key of Object.keys(ref).map(Number).sort((a, b) => a - b)) {
+    const d = JSON.parse(execFileSync(TOOL, ['design', String(key)], { encoding: 'utf8' }));
+    if (d.strings < 2) continue;
+    const curve = [];
+    for (const cents of UN_GRID) {
+      let st = { eps: d.eps, epsTilt: d.epsTilt, horiz: d.horiz, horizQ: 0, sigma: d.sigma, b3: d.b3, hloss: d.hloss, polHz: d.polHz, polQ: d.polQ, polShare: d.polShare || 0.3, polPhase: d.polPhase, epsX: 0, detune: cents / d.own };
+      for (let r = 0; r < rounds; ++r) { const s = solveKey(ref[key], { ...d, key }, st, parts); delete s.n; s.horizQ = 0; s.detune = st.detune; for (const a of ['polHz', 'polQ', 'polShare', 'polPhase']) s[a] = st[a]; st = s; }
+      curve.push({ cents, e: unisonMisfit(ref[key], slowSum(key, st, { ...d, key }, parts)), st });
+    }
+    const ok = curve.filter(c => Number.isFinite(c.e));
+    if (!ok.length) continue;
+    let i = ok.reduce((b, c, j) => (c.e < ok[b].e ? j : b), 0), best = ok[i].cents;
+    if (i > 0 && i < ok.length - 1) { // (a parabola through the least and its neighbours, in log cents)
+      const [a, b, c] = [ok[i - 1], ok[i], ok[i + 1]].map(q => [Math.log(q.cents), q.e]), den = (a[0] - b[0]) * (a[0] - c[0]) * (b[0] - c[0]);
+      const A = (c[0] * (b[1] - a[1]) + b[0] * (a[1] - c[1]) + a[0] * (c[1] - b[1])) / den, B = (c[0] ** 2 * (a[1] - b[1]) + b[0] ** 2 * (c[1] - a[1]) + a[0] ** 2 * (b[1] - c[1])) / den;
+      if (A > 0) best = Math.exp(Math.min(Math.log(ok[i + 1].cents), Math.max(Math.log(ok[i - 1].cents), -B / (2 * A))));
+    }
+    const span = Math.max(...ok.map(c => c.e)) - ok[i].e, flat = span < 0.5;
+    out[key] = { key, cents: +best.toFixed(3), e: +ok[i].e.toFixed(2), flat, curve: ok.map(c => [c.cents, +c.e.toFixed(2), +(+c.st.horiz).toPrecision(4)]), ...Object.fromEntries(Object.entries(ok[i].st).map(([a, v]) => [a, +(+v).toPrecision(4)])) };
+    console.log(`${key}: ${best.toFixed(3)} cents (misfit ${ok[i].e.toFixed(2)}${flat ? ', flat: the recording cannot tell' : ''})  ${ok.map(c => `${c.cents}:${c.e.toFixed(1)}`).join(' ')}`);
+  }
+  if (outFile) writeFileSync(outFile, JSON.stringify(out, null, 1));
+  return out;
+}
+
+// each key's reading from its misfit curve: the mistunings within 1 of the least (the curve's own tolerance). Bounded
+// both ways: the least (weight 3); only above (the least at the grid's bottom): an upper bound, the geometric middle
+// of the grid's bottom and the bound (weight 1); only below: a lower bound, the least (weight 1); neither: unread (0)
+export function unisonReading(r) {
+  const c = r.curve, emin = Math.min(...c.map(q => q[1])), inside = c.filter(q => q[1] <= emin + 1).map(q => q[0]);
+  const lo = Math.min(...inside), hi = Math.max(...inside), g0 = UN_GRID[0], g1 = UN_GRID[UN_GRID.length - 1];
+  if (lo <= g0 && hi >= g1) return { key: r.key, kind: 'none', w: 0 };
+  // (a poor fit, misfit 9 or more, and a reading at the grid's top, are not used: at 57, 69 and 81 of the reference
+  // the solve's best lay at 3 to 4 cents with misfits of 7.5 to 13, and put a beat whose trough made partial 1 climb
+  // 14 dB/s from 1 to 3 s where the recording falls 3.5. The aftersound there is HORIZ's, restored by --unison-ring)
+  if (emin >= 9) return { key: r.key, kind: 'poor', w: 0 };
+  if (lo <= g0) return { key: r.key, kind: 'below ' + hi, cents: Math.sqrt(g0 * hi), w: 1 };
+  if (hi >= g1) return { key: r.key, kind: 'above ' + lo, w: 0 };
+  return { key: r.key, kind: `${lo}-${hi}`, cents: Math.min(hi, Math.max(lo, r.cents)), w: 3 };
+}
+// the readings to DETUNE: a smooth trend across the keys (in the logarithm, knots every 9 keys, a stiff penalty), each
+// read key's own residual about it kept (an unread key: the trend), and HORIZ at the read keys scaled by what the
+// mistuning took of the aftersound (the solve's HORIZ at the key's mistuning over its HORIZ at the grid's bottom, the
+// rest of pass four's fit kept). Prints the residuals' spread (rms, ln): the engine's scatter between the read keys
+export function unisonTables(un, lambda = 4) {
+  const rd = Object.values(un).map(unisonReading), used = rd.filter(q => q.w > 0);
+  const trendK = smoothKnots(used.map(q => [q.key, q.cents, q.w]), lambda, true);
+  const at = k => { let j = 0; while (j < trendK.length - 2 && k > trendK[j + 1][0]) ++j; const [k0, v0] = trendK[j], [k1, v1] = trendK[j + 1], u = clamp((k - k0) / (k1 - k0), 0, 1); return v0 * (v1 / v0) ** u; };
+  const res = used.map(q => [q.key, Math.log(q.cents / at(q.key)), q.w]);
+  const sd = Math.sqrt(res.reduce((a, [, r, w]) => a + w * r * r, 0) / res.reduce((a, [, , w]) => a + w, 0));
+  const detune = [], horiz = [];
+  for (const q of rd) {
+    const own = q.w > 0 ? q.cents : at(q.key);
+    detune.push([q.key, +own.toPrecision(3)]);
+    // (HORIZ's share: the solve's at the grid point nearest the key's mistuning over the solve's at the grid's bottom)
+    const r = un[q.key], best = r.curve.reduce((b, c) => (Math.abs(Math.log(c[0] / own)) < Math.abs(Math.log(b[0] / own)) ? c : b));
+    if (q.w > 0 && r.curve[0][2] > 0 && best[2] > 0) horiz.push([q.key, clamp(best[2] / r.curve[0][2], 0.25, 1.2)]);
+  }
+  return { readings: rd, trend: trendK, sd, detune, horiz, lo: Math.min(...used.map(q => q.key)), hi: Math.max(...used.map(q => q.key)) };
+}
+// written into the tables: DETUNE's knots between the first and the last key read replaced by the keys' own (the old
+// knots kept outside them, where the recording cannot tell), DETUNE_FRESH the old DETUNE (a fresh concert tuning: the
+// fit's mistuning before this, CONDITION 0) unless there is one, HORIZ at the read keys times the share above
+export async function unisonWrite(un, profile) {
+  const { writeTables, writeProfile, readTable } = await import('./piano_fit.mjs');
+  const t = unisonTables(un), ns = profile === 'ref' ? null : profile;
+  const old = readTable('DETUNE', ns ?? 'ref'), oldH = readTable('HORIZ', ns ?? 'ref');
+  const src = readFileSync(new URL(ns ? '../src/stellate88/PianoProfiles.h' : '../src/stellate88/Piano.cpp', import.meta.url), 'utf8');
+  const hasFresh = ns ? (() => { const a = src.indexOf(`namespace ${ns} {`), b = src.indexOf(`} // namespace ${ns}`); return src.slice(a, b).includes('DETUNE_FRESH'); })() : /const Knot DETUNE_FRESH\[\]/.test(src);
+  const interp = (tab, k, log) => { let j = 0; while (j < tab.length - 2 && k > tab[j + 1][0]) ++j; const [k0, v0] = tab[j], [k1, v1] = tab[j + 1], u = clamp((k - k0) / (k1 - k0), 0, 1); return log ? v0 * (v1 / v0) ** u : v0 + (v1 - v0) * u; };
+  const merge = (tab, pts) => [...tab.filter(([k]) => k < t.lo || k > t.hi), ...pts].sort((a, b) => a[0] - b[0]);
+  const fresh = hasFresh ? readTable('DETUNE_FRESH', ns ?? 'ref') : old;
+  const detune = merge(fresh, t.detune.filter(([k]) => k >= t.lo && k <= t.hi));
+  const horiz = [...oldH.filter(([k]) => !t.horiz.some(([q]) => q === k)), ...t.horiz.map(([k, r]) => [k, +(interp(oldH, k, false) * r).toPrecision(3)])].sort((a, b) => a[0] - b[0]);
+  const tables = { DETUNE: { knots: detune }, HORIZ: { knots: horiz }, ...(hasFresh ? {} : { DETUNE_FRESH: { knots: old } }) };
+  if (ns) writeProfile(tables, ns); else writeTables(tables, 'ref');
+  console.log(`${profile}: DETUNE ${detune.map(([k, v]) => k + ':' + v).join(' ')}\n  HORIZ ${horiz.map(([k, v]) => k + ':' + v).join(' ')}\n  residual spread ${t.sd.toFixed(2)} (ln), read keys ${t.lo} to ${t.hi}`);
+  return t;
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -316,10 +441,42 @@ export function smoothAll(st, lambda, which = SOLVED, perKey = false) {
   }
   return out;
 }
+// the aftersound's level at mf, key by key, kept: HORIZ at the keys a set read moved by its ring's difference
+// (tools/piano_real.mjs's ring: partials 1 to 4 at 2.5-3.5 s against their peak, the reading pass four fitted at 45 and
+// 54 to 63) against the set's mf take, a ratio a round (held to 6 dB, HORIZ within 0.02 to 1.5). The mistuning a key
+// now has rings too, so its HORIZ's share is less; this is what keeps the sum where the recording has it
+export async function unisonRing(dir, profile, keys, rounds = 2, keepTool = null) {
+  // (tools/piano_real.mjs run apart: it reads partials through this file, and an import back would wait on itself)
+  const { writeTables, writeProfile, readTable } = await import('./piano_fit.mjs');
+  const ns = profile === 'ref' ? null : profile, P = { ref: 0, second_grand: 1, third_grand: 2 }[profile];
+  const dirT = mkdtempSync(join(tmpdir(), 'pring-')), real = (...a) => { const f = join(dirT, 'r.json'); execFileSync('node', [new URL('./piano_real.mjs', import.meta.url).pathname, ...a, '--keys', keys.join(','), '--json', f], { env: { ...process.env, PIANO_PROFILE: String(P) } }); return Object.fromEntries(JSON.parse(readFileSync(f, 'utf8')).map(r => [r.key, r.ring])); };
+  // (keepTool: another build of piano_fit, the tables as they were: its ring is the target, not the recording's. For a
+  // profile whose ring the owner liked as it was: GRAND 3's, 2.8 dB over its own recording's, held)
+  const rec = keepTool ? (() => { const t = join(dirT, 'keep'); execFileSync('cp', [keepTool, t]); const r = (() => { const f = join(dirT, 'k.json'); execFileSync('node', [new URL('./piano_real.mjs', import.meta.url).pathname, '--model', '--profile', String(P), '--keys', keys.join(','), '--json', f], { env: { ...process.env, PIANO_PROFILE: String(P), PIANO_FIT_TOOL: t } }); return Object.fromEntries(JSON.parse(readFileSync(f, 'utf8')).map(q => [q.key, q.ring])); })(); return r; })() : real('--set', 'X', '--dir', dir);
+  for (let round = 0; round < rounds; ++round) {
+    const H = readTable('HORIZ', ns ?? 'ref'), moved = [], mod = real('--model', '--profile', String(P));
+    const interp = k => { let j = 0; while (j < H.length - 2 && k > H[j + 1][0]) ++j; const [k0, v0] = H[j], [k1, v1] = H[j + 1], u = clamp((k - k0) / (k1 - k0), 0, 1); return v0 + (v1 - v0) * u; };
+    for (const key of Object.keys(rec).map(Number)) {
+      const m = mod[key];
+      if (!Number.isFinite(m) || !Number.isFinite(rec[key])) continue;
+      const d = clamp(rec[key] - m, -6, 6);
+      moved.push([key, +clamp(interp(key) * 10 ** (d / 20), 0.02, 1.5).toPrecision(3), m, rec[key]]);
+    }
+    const knots = [...H.filter(([k]) => !moved.some(q => q[0] === k)), ...moved.map(q => [q[0], q[1]])].sort((a, b) => a[0] - b[0]);
+    if (ns) writeProfile({ HORIZ: { knots } }, ns); else writeTables({ HORIZ: { knots } }, 'ref');
+    console.log(`${profile} round ${round + 1}: ` + moved.map(q => `${q[0]} ${q[2].toFixed(1)}/${q[3]} -> ${q[1]}`).join(', '));
+    execFileSync('c++', ['-std=c++17', '-O2', '-pthread', '-DPIANO_FIT', '-Isrc/stellate88', '-Ithird_party/musl-math', 'tools/piano_fit.cpp', 'src/stellate88/Piano.cpp', 'build/libs88_engine.a', 'build/libs88_musl_math.a', ...(process.platform === 'darwin' ? ['-framework', 'Accelerate'] : []), '-o', TOOL], { cwd: new URL('..', import.meta.url).pathname });
+  }
+  rmSync(dirT, { recursive: true });
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   const args = process.argv.slice(2), opt = {};
   for (let i = 0; i < args.length; ++i) if (args[i].startsWith('--')) opt[args[i].slice(2)] = args[i + 1] && !args[i + 1].startsWith('--') ? args[++i] : true;
   if (opt.grid) await grid(String(opt.keys ?? '22,24,33,36,39,45,48,54,57,60,63,69,72,78,81,84,87,93,96,105,108').split(',').map(Number), +(opt.jobs ?? 16), opt.out);
+  if (opt.unison) await unison(opt.unison, opt.out, +(opt.rounds ?? 3)); // (THE UNISONS, REFITTED: PIANO_PROFILE for a profile)
+  if (opt['unison-ring']) await unisonRing(opt['unison-ring'], String(opt.profile ?? 'ref'), String(opt.keys).split(',').map(Number), +(opt.rounds ?? 2), opt.keep ? String(opt.keep) : null);
+  if (opt['unison-write']) await unisonWrite(JSON.parse(readFileSync(opt['unison-write'], 'utf8')), String(opt.profile ?? 'ref')); // (ref, second_grand, third_grand)
   if (opt.solve) await solve(opt.solve, opt.out, +(opt.rounds ?? 4), opt.hold ? String(opt.hold).split(',') : []);
   if (opt.smooth) {
     const st = JSON.parse(readFileSync(opt.smooth, 'utf8')), sm = smoothAll(st, +(opt.lambda ?? 1), opt.only ? String(opt.only).split(',') : SOLVED, !!opt['per-key']);
