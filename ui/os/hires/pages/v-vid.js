@@ -822,7 +822,7 @@ function cueStrip(x, y, w, h, s) {
         disabled:!C.can('vid.clipLength',{k}),fmt:(/** @type {number} */ v)=>v?String(v):'OPEN'}));
     const bars=[8,16,32,64].find(n=>n>=length.bars+2) ?? 64;
     K.button('vid.tl.focus',cs[0][0]+cs[0][1]-22,yy,22,18,{cmd:'vid.timeZoom',args:{bars,k},
-      icon:'magnifier',label:'',tip:'Center the ruler on this clip for trimming. Choose Fit under Zoom to see the sequence again.'});
+      icon:'magnifier',label:'',tip:'Center the ruler on this clip for trimming. Fit under Zoom shows it all again.'});
   }
   K.pick('vid.tl.ch', cs[1][0], yy, cs[1][1], 18, bind('vid.cueCh', { k }, { label: 'LAYER', lw: 40, opts: ['1', '2', '3', '4'] }));
   const limit=vid.joinLimit(s,q);
@@ -986,6 +986,12 @@ function extras(i, x, y, w, s, gen) {
         label:index<0?'CHOOSE SCENE':ma.sceneTitle(ma.scene(s,index)),items:()=>pictureMenu(s,i)});
       return;
     }
+    if (!vid.clips(s)[slot]) { // (an empty slot plays nothing: the way to fill it stands where its loop would)
+      const e = K.cols(x, w, ['1fr', 150], 4);
+      K.pick('vid.clip' + i, e[0][0], y, e[0][1], 18, bind('vid.clip', { ch: i }, { label: null, opts: SLOTS.map(k => slotName(s, k)) }));
+      K.button('vid.clipFill' + i, e[1][0], y, e[1][1], 18, { cmd: 'vid.clipFill', args: { slot }, label: 'FILL FROM LIBRARY', icon: 'open' });
+      return;
+    }
     const q = K.cols(x, w, ['1fr', 64, 64, 22], 4);
     K.pick('vid.clip' + i, q[0][0], y, q[0][1], 18, bind('vid.clip', { ch: i }, { label: null, opts: SLOTS.map(k => slotName(s, k)) }));
     K.field('vid.loopA' + i, q[1][0], y, q[1][1], 18, bind('vid.loopA', { ch: i }, { label: null }));
@@ -1120,7 +1126,7 @@ function setup(x, y, w, h, s) {
   const cx0 = slx + 14, cyc = inn ? sly + 4 : sly - 6, cw = slw - 28; // the cart: down in the slot, or up out of it
   G.fill(cx0, cyc, cw, inn ? 40 : 30, miss.length ? 'rec' : 't2'); G.frame(cx0, cyc, cw, inn ? 40 : 30, 'g2');
   G.fill(cx0 + 6, cyc + 4, cw - 12, 14, 'g13'); K.label('vid.cartName', cx0 + 8, cyc + 11, cw - 16, 'TYPE 1', 'ink', 'small', 'center');
-  K.region(slx, sly, slw, slh, { id: 'vid.cartSlot', cmd: 'vid.cart', tip: inn ? 'TYPE CARTRIDGE 1 is in. Click to take it out' : 'TYPE CARTRIDGE 1 is out. Click to put it in' });
+  K.region(slx, sly, slw, slh, { id: 'vid.cartSlot', cmd: 'vid.cart', cursor: 'finger', click: () => C.exec('vid.cart', {}), tip: inn ? 'TYPE CARTRIDGE 1 is in. Click to take it out' : 'TYPE CARTRIDGE 1 is out. Click to put it in' });
   const tx = slx + slw + 12, tw = x + w - 8 - tx, bw = (tw - 6) >> 1;
   K.button('vid.cart', tx, sly, bw, 18, { cmd: 'vid.cart', label: inn ? 'EJECT CART' : 'LOAD CART', icon: null, col: miss.length ? 'rec' : undefined });
   // FACES DISK 1 (43.32) beside it: the same slot's drive, its own eight faces
@@ -1158,14 +1164,14 @@ function clips(x, y, w, h, s) {
   panel(x, y, w, h, 'CLIPS', { right: free == null ? 64 : 150 });
   K.more('vid.clips', x + w - 58, y + 2, 54, { tip: 'Where the clip came from: its title, year, catalogue number and licence' });
   if (free != null) K.menuButton('vid.clipAdd', x + w - 142, y + 1, 80, 18, { cmd: 'menu.more', label: 'ADD', icon: 'plus', menuW: 180, tip: 'Fill ' + slotName(s, free) + ' from a file, the test card or the library',
-    items: () => [{ cmd: 'vid.clipImport', args: { slot: free }, label: 'FROM A FILE', icon: 'import' }, { cmd: 'vid.clipTest', args: { slot: free }, label: 'THE TEST CARD' }, { cmd: 'vid.view', args: { value: 7 }, label: 'FROM THE LIBRARY', icon: 'open' }] });
+    items: () => [{ cmd: 'vid.clipFill', args: { slot: free }, label: 'FROM THE LIBRARY', icon: 'open' }, { cmd: 'vid.clipImport', args: { slot: free }, label: 'FROM A FILE', icon: 'import' }, { cmd: 'vid.clipTest', args: { slot: free }, label: 'THE TEST CARD' }] });
   const used = vid.clipBytes(s), sel = vid.ui().clip | 0;
   K.elide('vid.cmem', x + 8, y + 32, w - 16, 'CLIP MEMORY ' + Math.round(used / 1024) + ' OF ' + Math.round(vid.CLIP_RAM / 1024) + ' KB', 'g5', 'small');
   filled.forEach((k, n) => {
     const ry = y + 42 + n * 24, c = /** @type {VidClip} */ (all[k]);
     G.fill(x + 8, ry, w - 16, 22, k === sel ? 'g10' : n % 2 ? 'g13' : 'g11');
     if (k === sel) G.fill(x + 8, ry, 3, 22, 'amber');
-    K.region(x + 8, ry, w - 46, 22, { id: 'vid.clipPick' + k, cmd: 'vid.clipPick', args: { slot: k } });
+    K.region(x + 8, ry, w - 46, 22, { id: 'vid.clipPick' + k, cmd: 'vid.clipPick', args: { slot: k }, cursor: 'finger', tip: C.tipOf('vid.clipPick', { slot: k }), click: () => C.exec('vid.clipPick', { slot: k }) });
     K.elide('vid.cl' + k, x + 14, ry + 11, w - 56, slotName(s, k) + ' · ' + c.n + (c.n === 1 ? ' FRAME' : ' FRAMES'), 'ink', 'ui');
     K.button('vid.clipDel' + k, x + w - 36, ry + 2, 22, 18, { cmd: 'vid.clipDel', args: { slot: k }, icon: 'del' });
   });
@@ -1200,7 +1206,7 @@ function library(x, y, w, h, s) {
   if (films) K.more('vid.library', x + w - 58, y + 2, 54, { tip: 'Where the film came from: its title, year, catalogue number and licence' });
   K.seg('vid.libKind', x + 100, y + 1, w - 101 - (films ? 62 : 0), 18, Object.assign(bind('vid.libKind', {}), { opts: ['FILMS', 'CLIP ART', 'PHOTOS'], col: 'amber', ink: 'black', font: 'small' }));
   if (!films) { V.artLibrary(x, y, w, h, s); return; }
-  const L0 = vid.library(), sel = Math.min(vid.ui().lib | 0, Math.max(0, L0.length - 1)), t = K.now();
+  const L0 = vid.library(), sel = Math.min(vid.ui().lib | 0, Math.max(0, L0.length - 1)), t = K.now(), into = vid.libTarget(s);
   K.elide('vid.libFrom', x + 8, y + 30, w - 16, L0.length + ' FILMS: THE STELLATE 88\'S OWN, AND THE PRELINGER ARCHIVES\'', 'g5', 'small');
   if (!L0.length) { K.elide('vid.libNone', x + 8, y + 50, w - 16, 'THE LIBRARY COMES IN FROM CLIPS/INDEX.JSON', 'g6', 'small'); return; }
   // (as many to a row as fit the films above the card: 26 films go 5 or 6 to a row)
@@ -1212,16 +1218,19 @@ function library(x, y, w, h, s) {
     if (img && img.complete && img.naturalWidth) { const fr = on ? Math.floor(t * 12 / 1000) % 64 : 0, fw = img.naturalWidth / 8, fh = img.naturalHeight / 8; G.imagePart(img, (fr % 8) * fw, Math.floor(fr / 8) * fh, fw, fh, tx, ty, tw, th); }
     else K.elide('vid.libT' + k, tx + 2, ty + th / 2, tw - 4, f.name, 'g8', 'small', 'center');
     if (on) G.frame(tx - 1, ty - 1, tw + 2, th + 2, 'amber');
-    K.region(tx, ty, tw, th, { id: 'vid.libPick' + k, cmd: 'vid.libPick', args: { k }, tip: f.name + ', ' + f.year });
+    K.region(tx, ty, tw, th, { id: 'vid.libPick' + k, cmd: 'vid.libPick', cmds: ['vid.libPick', 'vid.libPut'], args: { k }, cursor: 'finger', tip: f.name + ', ' + f.year + '. Double-click to put it in ' + slotName(s, into),
+      click: () => C.exec('vid.libPick', { k }), dbl: () => { C.exec('vid.libPick', { k }); C.exec('vid.libPut', {}); } });
   });
   let ry = y + 40 + Math.ceil(L0.length / cols) * (th + 4) + 6; const f = L0[sel];
 
   const max = (/** @type {string} */ key) => key === 'item' ? 24 : (vid.CLIP_FIELDS.find(q => q[0] === key) || [0, 0, 200])[2];
   ry = card4(x + 8, w - 16, ry, { k: sel }, { name: 'vid.libName', note: 'vid.libNote', title: 'vid.libTitle', year: 'vid.libYear', cat: 'vid.libCat', catKey: 'item', licence: 'vid.libLicence' }, max, K.isMore('vid.library')) + 2;
-  const n = vid.libCount(s, vid.ui().clip | 0);
+  const n = vid.libCount(s, into);
   K.pick('vid.libSlot', x + 8, ry, 104, 18, bind('vid.libSlot', {}, { label: null, opts: SLOTS.map(k => slotName(s, k)) }));
   K.pick('vid.libLen', x + 116, ry, 74, 18, bind('vid.libLen', {}, { label: null, opts: ['MOST'].concat(vid.LIB_FRAMES.map(k => k + ' FR')) }));
-  K.button('vid.libPut', x + 194, ry, w - 202, 18, Object.assign({ cmd: 'vid.libPut', label: n ? 'PUT IN · ' + n + ' FR' : 'NO ROOM', icon: 'import' }, n ? {} : { disabled: true }));
+  // (no room: the button leads to CLIPS, where one can be emptied, not to a dead end)
+  if (n) K.button('vid.libPut', x + 194, ry, w - 202, 18, { cmd: 'vid.libPut', label: (vid.clips(s)[into] ? 'REPLACE · ' : 'PUT IN · ') + n + ' FR', icon: 'import' });
+  else K.button('vid.libFull', x + 194, ry, w - 202, 18, { cmd: 'vid.view', args: { value: vid.VIEWS.indexOf('CLIPS') }, label: 'FULL · CLIPS', icon: 'open', tip: 'The clip memory is full. Empty a slot in Clips, or bring fewer frames' });
   K.elide('vid.libMem', x + 8, ry + 30, w - 16, 'THE CLIP MEMORY HOLDS 65 FRAMES. FEWER: A CHOPPIER LOOP', 'g5', 'small');
 }
 
@@ -1313,7 +1322,7 @@ function blocks(x, y, w, h) {
     const th0 = B.thumb(n); if (th0) G.image(th0, tx + 2, ty + 2, iw, ih); else { G.fill(tx + 2, ty + 2, iw, ih, 'black'); K.elide('vid.boxG' + j, tx + 4, ty + 2 + ih / 2, iw - 4, b.kind === 'AD' ? 'AD' : b.scene?.name || b.bg, 'g8', 'small', 'center'); }
     if (on || air) G.frame(tx, ty, tw - 2, th - 2, air ? 'rec' : 'amber', 2);
     K.elide('vid.boxN' + j, tx + 2, ty + ih + 9, iw, (n + 1) + ' · ' + (b.kind === 'AD' ? 'AD · ' : '') + b.secs + 'S' + (b.skip ? ' · SKIP' : b.every > 1 ? ' · 1/' + b.every : ''), b.skip ? 'g6' : 'ink', 'small');
-    K.region(tx, ty, tw - 2, th - 2, { id: 'vid.box' + j, cmd: 'vid.boxPick', args: { n }, tip: 'Open item ' + (n + 1) + ', ' + (b.kind === 'AD' ? 'an ad for ' + B.adOf(b).name : b.scene?.name || b.bg) + (b.kind === 'AD' ? '' : b.kind === 'CARD' && b.text ? ' with its words' : b.kind === 'NONE' ? '' : ' with the ' + (b.kind === 'CLOCK' ? 'time' : 'weather')) });
+    K.region(tx, ty, tw - 2, th - 2, { id: 'vid.box' + j, cmd: 'vid.boxPick', args: { n }, cursor: 'finger', click: () => C.exec('vid.boxPick', { n }), tip: 'Open item ' + (n + 1) + ', ' + (b.kind === 'AD' ? 'an ad for ' + B.adOf(b).name : b.scene?.name || b.bg) + (b.kind === 'AD' ? '' : b.kind === 'CARD' && b.text ? ' with its words' : b.kind === 'NONE' ? '' : ' with the ' + (b.kind === 'CLOCK' ? 'time' : 'weather')) });
   }
   const pages = B.pages();
   // (each page a button of vid.boxPage: a click with a command, as every control is. The page is the screen's own, not

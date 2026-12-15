@@ -391,6 +391,9 @@ const clipText = (id, key, label, tip) => ({ id, args: { slot: 'int', value: 'st
 const libText = (id, key, label, tip) => ({ id, args: { k: 'int', value: 'str' }, label, noIcon: 'text', tip, get: (c, a) => { const f = vid.library()[a.k | 0]; return String((f && f[key]) || ''); },
   when: (c, a) => !!vid.library()[a.k | 0], gen: (c, r) => { const n = vid.library().length; return n ? { k: rnd(r, n), value: ['GOOD FOR THE INTRO', ''][rnd(r, 2)] } : null; },
   run: (c, a) => { const f = vid.library()[a.k | 0]; if (f) vid.libEdit(f.id, key, a.value); } });
+// where a film from the library goes: the slot picked by hand (an empty one picked in CLIPS or on a layer, or INTO), else
+// the first empty one, so a second film never lands on the first
+vid.libTarget = (/** @type {Song} */ s) => { const u = /** @type {any} */ (vid.ui()), free = SLOTS.find(k => !vid.clips(s)[k]); return u.libHand || free == null ? u.clip | 0 : free; };
 const slotName = (/** @type {Song} */ s, /** @type {number} */ k) => { const c = vid.clips(s)[k]; return (k + 1) + ' ' + (c ? c.name : 'EMPTY'); };
 // a channel's command used on its strip shows that channel's card below (Paul: only channel one's could be changed)
 const selects = (/** @type {CommandSpec[]} */ ds) => ds.map(d => d.args && d.args.ch && d.run && d.id !== 'vid.sel' ? Object.assign({}, d, { run: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { vid.ui().sel = Host.clamp(a.ch | 0, 0, 3); return /** @type {NonNullable<CommandSpec['run']>} */ (d.run)(c, a); } }) : d);
@@ -737,7 +740,9 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
   { id: 'vid.clipDel', args: { slot: 'int' }, label: 'DELETE CLIP', icon: 'del', tip: (c, a) => 'Empty clip slot ' + ((a.slot | 0) + 1), when: (c, a) => !!vid.clips(c.s)[a.slot | 0], needs: c => vid.clips(c.s).some(Boolean) ? null : ['vid.clipTest', { slot: 0 }],
     gen: (c, r) => { const f = SLOTS.filter(k => vid.clips(c.s)[k]); return f.length ? { slot: f[rnd(r, f.length)] } : null; }, run: (c, a) => vid.clipOps(c.s, a.slot | 0, null) },
   { id: 'vid.clipPick', args: { slot: 'int' }, label: 'CLIP SLOT', noIcon: 'its name', tip: (c, a) => 'Clip slot ' + ((a.slot | 0) + 1) + ': its name, note and source below', on: (c, a) => (vid.ui().clip | 0) === (a.slot | 0),
-    gen: (c, r) => ({ slot: rnd(r, 8) }), run: (c, a) => { vid.ui().clip = Host.clamp(a.slot | 0, 0, 7); } },
+    gen: (c, r) => ({ slot: rnd(r, 8) }), run: (c, a) => { const k = Host.clamp(a.slot | 0, 0, 7); vid.ui().clip = k; /** @type {any} */ (vid.ui()).libHand = vid.clips(c.s)[k] ? 0 : 1; } },
+  { id: 'vid.clipFill', args: { slot: 'int' }, label: 'FROM THE LIBRARY', short: 'LIBRARY', icon: 'open', tip: (c, a) => 'Choose a film for clip slot ' + ((a.slot | 0) + 1), gen: (c, r) => ({ slot: rnd(r, 8) }),
+    run: (c, a) => { const u = /** @type {any} */ (vid.ui()); u.clip = Host.clamp(a.slot | 0, 0, 7); u.libHand = 1; u.view = vid.VIEWS.indexOf('LIBRARY'); const lo = { page: 'vid', v: 'library' }; if (C.get('lo.view') && C.can('lo.view', lo)) C.exec('lo.view', lo); } },
   clipText('vid.clipName', 'name', 'NAME', 'The clip\'s name, as its slot shows it'),
   clipText('vid.clipNote', 'note', 'NOTE', 'What the clip is, in your words'),
   clipText('vid.clipTitle', 'title', 'TITLE', 'The film it came from'),
@@ -753,12 +758,13 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
   libText('vid.libYear', 'year', 'YEAR', 'When the film was made. Kept on this machine'),
   libText('vid.libCat', 'item', 'CAT. NO.', 'Its number in the film library\'s catalogue'),
   libText('vid.libLicence', 'licence', 'LICENCE', 'Whose it is, and how it may be used'),
-  { id: 'vid.libSlot', args: { value: 'int' }, label: 'INTO SLOT', noIcon: 'a choice', tip: 'The clip slot the film goes into', get: () => vid.ui().clip | 0,
-    gen: (c, r) => ({ value: rnd(r, 8) }), run: (c, a) => { vid.ui().clip = Host.clamp(a.value | 0, 0, 7); } },
+  { id: 'vid.libSlot', args: { value: 'int' }, label: 'INTO SLOT', noIcon: 'a choice', tip: 'The clip slot the film goes into', get: c => vid.libTarget(c.s),
+    gen: (c, r) => ({ value: rnd(r, 8) }), run: (c, a) => { vid.ui().clip = Host.clamp(a.value | 0, 0, 7); /** @type {any} */ (vid.ui()).libHand = 1; } },
   { id: 'vid.libLen', args: { value: 'int' }, label: 'FRAMES', noIcon: 'a choice', tip: 'How many of its 64 frames the film brings. MOST: what fits', get: () => (vid.ui().libN || 0) | 0,
     gen: (c, r) => ({ value: rnd(r, 5) }), run: (c, a) => { vid.ui().libN = Host.clamp(a.value | 0, 0, 4); } },
-  { id: 'vid.libPut', args: {}, label: 'PUT IN SLOT', icon: 'import', tip: c => 'The film into clip slot ' + ((vid.ui().clip | 0) + 1) + ', its note and source with it',
-    when: c => !!vid.library()[vid.ui().lib | 0], gen: () => ({}), run: () => { const f = vid.library()[vid.ui().lib | 0]; if (f) vid.libPut(vid.ui().clip | 0, f); } },
+  { id: 'vid.libPut', args: {}, label: 'PUT IN SLOT', icon: 'import', tip: c => 'The film into clip slot ' + (vid.libTarget(c.s) + 1) + ', its note and source with it',
+    when: c => !!vid.library()[vid.ui().lib | 0], whyNot: 'Choose a film first', gen: () => ({}),
+    run: c => { const f = vid.library()[vid.ui().lib | 0], slot = vid.libTarget(c.s); if (!f) return; vid.ui().clip = slot; /** @type {any} */ (vid.ui()).libHand = 0; vid.libPut(slot, f); } },
   // cues
   { id: 'vid.cueAdd', args: { bar: 'int?', ch: 'int?', do: 'str?', wipe: 'int?' }, label: 'ADD CUE', icon: 'plus', tip: 'Add a cut or wipe on this layer', when: c => vid.cues(c.s).length < vid.MAX_CUES, gen: (c, r) => r() < 0.5 ? {} : { bar: rnd(r, 32), ch: rnd(r, 4), do: vid.CUE_DO[rnd(r, 4)] },
     // (given a bar and a channel, the TIMELINE's click: exactly that cue, then picked; else, playing: on the next bar, so

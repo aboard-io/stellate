@@ -1,7 +1,7 @@
 # @title Shuttle
 # @section Variations
 # @icon clipBounce
-# @about Loop a few frames. Shift the starting point each pass and watch the picture turn.
+# @about Loop a few frames. Shift the start each pass and watch the picture turn.
 
 use "controls"
 let span = slider("repeat", "16ths", 1, 64, 4)

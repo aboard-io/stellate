@@ -12919,6 +12919,14 @@
    ]
   },
   {
+   "id": "bcc3e85a21",
+   "text": "Loop a few frames. Shift the start each pass and watch the picture turn.",
+   "at": [
+    "clip-mangles/22-shuttle:4 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "bccb96246a",
    "text": "Start with Depth at its lowest. Move Manual to hear the notches shift, then raise Depth to widen the sweep.",
    "at": [
@@ -16282,14 +16290,6 @@
    "at": [
     "tutorials/acid:103 map:touch"
    ]
-  },
-  {
-   "id": "ed3653d731",
-   "text": "Loop a few frames. Shift the starting point each pass and watch the picture turn.",
-   "at": [
-    "clip-mangles/22-shuttle:4 @about"
-   ],
-   "max": 180
   },
   {
    "id": "ed49466678",
