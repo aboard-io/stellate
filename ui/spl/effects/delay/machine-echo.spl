@@ -18,7 +18,6 @@ effect ECHO
   picture taps
   handle TIME across
   handle FEEDBACK up
-  handle TONE shade
   line tapeL = 3.1
   line tapeR = 3.1
 

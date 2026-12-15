@@ -155,6 +155,10 @@ script names (`picture ...`, `handle ...`): see the SPL effects below.
 For the builder adding `picture` and `handle` lines (not this round's files). The first handle named is the one a
 person reaches for.
 
+This was the proposal. What the effects declare now, checked against the parser and the probe, is in
+docs/PICTURES-EFFECTS.md, and it differs in places: TRANCE GATE is a cycle, and CHOPPER, DE-ESSER, NOISE GATE and
+SPONSOR DUCK have no picture, because the probe's click, ramp and tone did not move with their knobs.
+
 | Effect | picture | handle lines |
 | --- | --- | --- |
 | delay/echo, delay/machine-echo | taps | `TIME across`, `FEEDBACK up`, `TONE shade` |

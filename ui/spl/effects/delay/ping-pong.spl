@@ -28,7 +28,6 @@ effect "PING-PONG"
   picture taps
   handle TIME across
   handle FEEDBACK up
-  handle TONE shade
   line ping = 3.1
   line pong = 3.1
 

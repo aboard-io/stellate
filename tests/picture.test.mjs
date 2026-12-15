@@ -19,7 +19,7 @@ const json = x => JSON.stringify(x);
 const near = (a, b, tol) => Math.abs(a - b) <= tol;
 
 // ---- the grammar
-const echo = splRead('effects', 'echo');
+const echo = splRead('effects', 'echo').replace(/^[ \t]*(picture|handle) .*\n/gm, ''); // (the grammar tried on ECHO as it was, its own lines taken out)
 const withLines = (src, lines) => src.replace('  line echoL = 2', lines + '\n  line echoL = 2');
 {
   const r = E.from(withLines(echo, '  picture taps\n  handle TIME across\n  handle FEEDBACK up\n  handle TONE shade'));
@@ -146,6 +146,33 @@ const read = name => E.from(splRead('effects', name));
   check(all.every(finite), 'a runaway effect gives finite pictures');
   let threw = ''; try { E.probe(a, null, 'radar'); } catch (e) { threw = e.message; }
   check(threw === 'A picture is taps, response, transfer, cycle or field.', 'a kind it does not know is said');
+}
+{
+  // every effect that declares a picture: the real parser takes its lines, and its picture, measured at the defaults,
+  // is there and finite and moves when each handle's knob is turned (at 10, 30, 70 and 90) (docs/PICTURES-EFFECTS.md)
+  const { splNames } = await import('../tools/spl_files.mjs');
+  const vec = d => d.kind === 'taps' ? [...d.taps.flatMap(q => [q.t, q.level, q.tone]), ...d.env] : d.kind === 'response' ? d.db
+    : d.kind === 'transfer' ? d.y : d.kind === 'cycle' ? [d.beats, ...d.left, ...d.right] : [d.left, d.right, d.pan, d.width];
+  const there = d => d.kind === 'taps' ? d.taps.length > 0 : d.kind === 'response' ? d.db.some(x => x > -90) : d.kind === 'transfer' ? d.y.some(x => Math.abs(x) > 1e-4)
+    : d.kind === 'cycle' ? !d.flat && d.gain.some(x => x > 1e-4) : d.left + d.right > 1e-4;
+  const moved = (a, b) => { const x = vec(a), y = vec(b); return x.length !== y.length || x.some((v, i) => Math.abs(v - y[i]) > 1e-3); };
+  let n = 0;
+  for (const name of splNames('effects')) {
+    const src = splRead('effects', name);
+    if (!/^\s*(picture|handle)\s/m.test(src)) continue;
+    let r; try { r = E.from(src); } catch (e) { check(false, name + ': its picture lines read: line ' + e.line + ': ' + e.message); continue; }
+    const pic = r.face.picture, defs = Array.from(r.prog.defaults).slice(0, r.knobs.length), base = E.probe(r, defs, pic.kind);
+    if (!(vec(base).every(Number.isFinite) && there(base))) { check(false, name + ': a ' + pic.kind + ' picture at its defaults'); continue; }
+    for (const h of pic.handles) {
+      // (two settings at least of four away from the default: a crush finer than the picture's 65 points, or a choice
+      // that reads the same at 10 as at 0, may leave one of them unmoved)
+      const at = [10, 30, 70, 90].filter(v => Math.abs(defs[h.k] - v) >= 5).map(v => { const k = defs.slice(); k[h.k] = v; return E.probe(r, k, pic.kind); });
+      if (!at.every(d => vec(d).every(Number.isFinite) && there(d))) check(false, name + ': its ' + pic.kind + ' there as ' + h.knob + ' turns');
+      if (at.filter(d => moved(base, d)).length < 2) check(false, name + ': ' + h.knob + ' moves its ' + pic.kind + ' at two settings');
+    }
+    ++n;
+  }
+  check(n >= 30, n + ' effects declare a picture: each read, measured and moved by its handles');
 }
 console.log(failures ? failures + ' FAILED' : 'all passed');
 process.exit(failures ? 1 : 0);

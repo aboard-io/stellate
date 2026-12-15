@@ -23,11 +23,11 @@ they cannot take a picture or a handle line and are left out.
 | autopan | cycle | DEPTH up, RATE width | One trip between the speakers per period, with depth setting how far it goes. |
 | band-shuffle | none | | It moves the loudness of each band to another band. No level, curve or place shows that. |
 | chaos-vocoder | none | | A vocoder with bands that wander on a logistic map. Its output depends on the carrier and on chaos. |
-| chopper | taps | SLICE across | A click comes back one or two slices later. The slice is the spacing. Chance is a probability, not a height. |
+| chopper | none | | Measured as taps, a click came back only where the dice let it, so SLICE barely moved the picture. Its repeats are chance, not a shape. |
 | compressor | transfer | THRESHOLD across, RATIO up | A soft-knee static curve: threshold sets the knee and ratio sets the slope above it. |
 | crusher | transfer | DRIVE across, BITS up | Drive into a soft limit, then rounding to steps. Crush sets how many steps. Hold is in time and is not shown. |
-| de-esser | response | FREQ across, RANGE up | A loud signal loses up to Range above the high-pass at Frequency. |
-| diffuser | taps | SIZE across, RING up | One hit scatters into all-pass echoes. Size stretches them and Ring feeds them back. |
+| de-esser | none | | Measured as a response, the one-sample click is too brief to wake its level follower, so the curve stayed flat whatever Frequency and Range said. It reacts to level over time, which no still picture here measures. |
+| diffuser | taps | SIZE across, RING up | One hit scatters into all-pass echoes. Size stretches them and Ring feeds them back. It is costly, so the probe measures about 3 of the 4 beats (flagged short). |
 | diode-wdf | transfer | DRIVE across, LEVEL up | Two diodes clip each half of the wave. Drive moves the knee and Level scales the output. |
 | doubler | field | SPREAD across | Spread moves the original left and the delayed copy right. |
 | drive | transfer | DRIVE across, BITE up | A soft clipper. Bite offsets the curve so one side clips sooner. |
@@ -47,18 +47,18 @@ they cannot take a picture or a handle line and are left out.
 | lo-fi | response | TONE across | A narrow speaker band that Tone slides. The hiss and crackle on top are noise. |
 | look-comp | transfer | THRESH across, RATIO up | Peak compression with a hard knee. Look ahead is timing and does not change the curve. |
 | lowpass | response | CUTOFF across, RES up | A two-pole resonant low-pass. |
-| machine-echo | taps | TIME across, FEEDBACK up, TONE shade | Tape repeats in ms, each darker. |
-| noise-gate | transfer | THRESHOLD across, RANGE up | Below the threshold the level drops by Range. |
+| machine-echo | taps | TIME across, FEEDBACK up | Tape repeats in ms. Tone (1.5 to 15.5 kHz) has no shade handle: the taps are measured at 8 kHz, so a cutoff above 4 kHz leaves the picture unchanged. |
+| noise-gate | none | | Measured as a transfer, the ramp passes zero in a few samples and the 15 ms hold keeps the gate open, so Threshold and Range left the curve unchanged. A gate needs a level-against-level measure, which the probe does not take yet. |
 | ota-filter | response | CUTOFF across, RES up | A four-stage low-pass with feedback. |
-| ping-pong | taps | TIME across, FEEDBACK up, TONE shade | A click gives repeats on the beat grid. A centred steady tone comes out about level on both sides, so a field picture would show nothing. |
+| ping-pong | taps | TIME across, FEEDBACK up | A click gives repeats on the beat grid. A centred steady tone comes out about level on both sides, so a field picture would show nothing. Tone has no shade handle, for the reason given for machine-echo. |
 | plucked-string | response | PITCH across, DECAY up | A comb of peaks at the string's pitch that sharpen as Decay rises. |
 | ring-mod | none | | Multiplying by a carrier creates sum and difference frequencies. Gain against frequency cannot show that, and a click gives nothing to measure. |
 | smoother | response | BASE across | At rest it is a two-pole low-pass at Base. Sense opens it only when the input changes. |
-| sponsor-duck | taps | LENGTH across, DEPTH up | The level drops for the last beats of a phrase on the beat grid. |
+| sponsor-duck | none | | The dip comes at the end of a 1 to 8 bar phrase, by song position. A click at the song's start shows nothing, and a cycle as long as 4 bars is past what the probe measures (16 beats). |
 | stiff-string | response | PITCH across, DECAY up | A comb of partials, with Stiffness pushing the upper ones sharp. |
 | string | response | TUNE across, RING up | A comb at the fixed pitch that rings longer as Ring rises. |
 | tape | transfer | DRIVE across | Record saturation is its static curve. Wow, hiss and brake change over time and are not shown. |
-| trance-gate | taps | RATE across, DEPTH up | Gate steps on the beat grid. Depth sets how far each closed step drops. |
+| trance-gate | cycle | RATE width, DEPTH up | The gate repeats every step, so one period of a steady tone's gain shows a step open and closing. A click measured as taps showed nothing, since the click passes in the first open step. |
 | transient | taps | SPEED across, ATTACK up | The gain over time after a hit. Time scales the followers and Attack lifts the front. |
 | tremolo | cycle | DEPTH up, RATE width | Raised-cosine gain, one or more swells a beat. |
 | vhs | none | | A noise surface of drift, head ticks, dropouts and hiss. Like VINYL, it has no stable shape to measure. |
@@ -67,15 +67,23 @@ they cannot take a picture or a handle line and are left out.
 | zdf-filter | response | CUTOFF across, RES up | A state-variable filter that blends low, band and high. |
 | zdf-ladder | response | CUTOFF across, RES up | A four-pole ladder with resonance. |
 
+## Checked against the parser and the probe
+
+Every line above was read by the real parser (`S88Effect.from` in ui/os/core/spl-effect.js) and refused nowhere. Each
+picture was then measured (`S88Effect.probe`) at the effect's defaults and with each handle's knob at 10, 30, 70 and 90:
+every picture is non-empty and finite, and every handle's knob changes it at two settings or more. Where it did not,
+the declaration was changed (trance-gate: taps to cycle) or removed (chopper, de-esser, noise-gate, sponsor-duck, and
+the Tone handles of machine-echo and ping-pong), with the reason in the table.
+
 ## Count by picture
 
 | Picture | Effects |
 |---|---|
-| response | 14 |
-| transfer | 10 |
-| taps | 8 |
-| cycle | 6 |
+| response | 13 |
+| transfer | 9 |
+| taps | 5 |
+| cycle | 7 |
 | field | 2 |
-| none | 7 |
+| none | 11 |
 | **SPL effects** | **47** |
 | patches (no interface lines) | 17 |

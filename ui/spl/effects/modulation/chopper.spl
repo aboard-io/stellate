@@ -15,8 +15,6 @@ effect CHOPPER
   control CHANCE "Chance" linear 0 100 "%" "Set the chance of hearing an earlier slice."
   control REVERSE "Reverse" linear 0 100 "%" "Choose how often a repeat plays backwards."
   control DOWN "Pitch down" linear 0 100 "%" "Play some forward repeats an octave lower."
-  picture taps
-  handle SLICE across
   line historyL = 3.1
   line historyR = 3.1
 

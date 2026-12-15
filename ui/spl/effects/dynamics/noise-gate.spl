@@ -16,9 +16,6 @@ effect "NOISE GATE"
   control RANGE "Range" linear 0 80 "dB" "Set the drop in level when the gate closes."
   control ATTACK "Attack" exp 0.05 50 "ms" "Shorten the attack to preserve the first click."
   control RELEASE "Release" exp 5 2000 "ms" "Set how slowly the gate closes."
-  picture transfer
-  handle THRESHOLD across
-  handle RANGE up
 
   let peak = peakHold(max(abs(left), abs(right)), 10)
   let open = 0
