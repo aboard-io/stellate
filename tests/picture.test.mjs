@@ -134,6 +134,54 @@ const read = name => E.from(splRead('effects', name));
   check(wide.width > 0.3, 'a doubler is wide: ' + wide.width.toFixed(3));
 }
 {
+  // the review's cases (docs/PICTURES.md): what each picture must show as its handle's knob turns
+  const rising = xs => xs.every((v, i) => !i || v > xs[i - 1]);
+  // a compressor's transfer, on a dB axis: its knee (where the slope falls under 0.75) where THRESHOLD says
+  const knee = d => { for (let i = 1; i < d.x.length; ++i) if ((d.y[i] - d.y[i - 1]) / (d.x[i] - d.x[i - 1]) < 0.75) return d.x[i - 1]; return d.x[d.x.length - 1]; };
+  for (const [name, lo, hi] of [['compressor', -60, 0], ['look-comp', -40, 0]]) {
+    const r = read(name), defs = Array.from(r.prog.defaults).slice(0, r.knobs.length);
+    const at = [10, 30, 50, 70].map(t => { const k = defs.slice(); k[0] = t; return { want: lo + (hi - lo) * t / 100, d: E.probe(r, k, 'transfer') }; });
+    check(at.every(q => q.d.scale === 'db' && q.d.x[0] === -60), name + ': it remembers level, so its transfer is level against level in dB');
+    check(at.every(q => Math.abs(knee(q.d) - q.want) <= 4), name + ': the knee where the threshold is: ' + json(at.map(q => [q.want, knee(q.d)])));
+  }
+  check(['drive', 'fuzz-2x', 'folder', 'tape'].every(n => !E.probe(read(n), null, 'transfer').scale), 'a drive, a fuzz, a folder and tape keep the linear -1 to 1 curve');
+  // a string's response: its lowest tooth at the pitch, rising with it
+  const tooth = d => { const top = Math.max(...d.db); return d.hz[d.db.findIndex(v => v > top - 4)]; }; // (the first band near the tallest)
+  for (const [name, k, hz] of [['string', 0, t => 110 * Math.pow(2, 2 * t / 100)], ['plucked-string', 0, t => 440 * Math.pow(2, (28 + 0.6 * t - 69) / 12)], ['stiff-string', 0, t => 440 * Math.pow(2, (28 + 0.6 * t - 69) / 12)]]) {
+    const r = read(name), defs = Array.from(r.prog.defaults).slice(0, r.knobs.length);
+    const at = [30, 50, 70, 90].map(t => { const kk = defs.slice(); kk[k] = t; return [hz(t), tooth(E.probe(r, kk, 'response'))]; });
+    check(at.every(([want, got]) => got > want / 1.3 && got < want * 1.3) && rising(at.map(q => q[1])), name + ': its lowest tooth at the pitch, rising with it: ' + json(at.map(q => q.map(Math.round))));
+  }
+  // WIDER: a centred sound stays centred, and widens with WIDTH; DOUBLER's SPREAD widens it too
+  const wider = read('wider'), ww = [0, 25, 50, 75, 100].map(w => E.probe(wider, [w, 40, 0, 30], 'field'));
+  check(ww.every(d => Math.abs(d.pan) < 0.05), 'WIDER pans nothing: ' + json(ww.map(d => +d.pan.toFixed(3))));
+  check(rising(ww.map(d => d.width)) && ww[4].width < 1, 'its width rises with WIDTH, short of opposite sides: ' + json(ww.map(d => +d.width.toFixed(3))));
+  const dbl = read('doubler'), dd = [0, 50, 100].map(v => { const k = Array.from(dbl.prog.defaults).slice(0, dbl.knobs.length); k[dbl.knobs.indexOf('SPREAD')] = v; return E.probe(dbl, k, 'field').width; });
+  check(rising(dd), 'DOUBLER\'s SPREAD widens it: ' + json(dd.map(v => +v.toFixed(3))));
+  // a chorus's cycle: read after it starts to sound, and moved by DEPTH
+  for (const name of ['ensemble', 'ensemble-c']) {
+    const r = read(name), defs = Array.from(r.prog.defaults).slice(0, r.knobs.length), dk = r.knobs.indexOf('DEPTH');
+    const cs = [0, 100].map(v => { const k = defs.slice(); k[dk] = v; return E.probe(r, k, 'cycle'); });
+    check(cs.every(d => d.gain[0] > 0.1 && d.gain[1] > 0.1), name + ': its period read once it sounds, not from the silence before: ' + json(cs.map(d => d.gain.slice(0, 3).map(v => +v.toFixed(2)))));
+    check(cs[0].gain.some((v, i) => Math.abs(v - cs[1].gain[i]) > 0.05), name + ': DEPTH changes it');
+  }
+  // a repeat on the window's very end is kept: TIME at its longest
+  const e4 = E.probe(read('echo'), [100, 45, 60, 35], 'taps'), p4 = E.probe(read('ping-pong'), [100, 50, 50, 50], 'taps');
+  check(e4.taps.some(q => near(q.t, 4, 0.05)), 'ECHO at 16/16: its repeat at 4 beats: ' + json(e4.taps.map(q => +q.t.toFixed(3))));
+  check(p4.taps.length > 0, 'PING-PONG at its longest: a repeat: ' + json(p4.taps.map(q => +q.t.toFixed(3))));
+  // ECHO's TONE shades its repeats over the rail: measured at 16 kHz, its third repeat dark at 10, its own colour at 50
+  const band = t => t < 0.4 ? 0 : t < 0.75 ? 1 : 2, third = t => E.probe(read('echo'), [20, 60, t, 35], 'taps').taps.filter(q => q.t > 0.01)[2];
+  check(E.probe(read('echo'), null, 'taps').sr === 16000, 'ECHO\'s taps measured at 16 kHz');
+  check(band(third(10).tone) < band(third(50).tone) && band(third(50).tone) <= band(third(100).tone), 'TONE darkens its third repeat: ' + [10, 50, 100].map(t => third(t).tone.toFixed(2)));
+  // a draft (a handle dragged): a quarter of the work, cached apart
+  const tr = read('tremolo'), full = E.probe(tr, [11, 50], 'cycle'), draft = E.probe(tr, [11, 50], 'cycle', { draft: true });
+  check(draft !== full && near(draft.beats, full.beats, full.beats * 0.05), 'a draft measured apart, the same period: ' + draft.beats.toFixed(3));
+  // the cache keeps the 64 used last: one asked again and again stays
+  const ec = read('echo'), keep = E.probe(ec, [7, 50, 50, 50], 'taps');
+  for (let i = 0; i < 70; ++i) { E.probe(ec, [7, 50, 50, 50], 'taps'); E.probe(ec, [8 + i, 50, 50, 50], 'taps', { sr: 2000 }); }
+  check(E.probe(ec, [7, 50, 50, 50], 'taps') === keep, 'the one used last kept, past 64 others');
+}
+{
   // pure, deterministic, cached; bounded
   const a = read('echo'), b = read('echo');
   check(json(E.probe(a, [33, 50, 50, 50], 'taps')) === json(E.probe(b, [33, 50, 50, 50], 'taps')), 'the same knobs, the same picture, every time');

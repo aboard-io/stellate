@@ -902,9 +902,11 @@ function voice(tr, pt, x, y, w, h, drum) {
     const filt = a.id === 'v.cut' && b.id === 'v.res'; // (the filter: its response drawn under the point, docs/HIG.md 9)
     K.xy('v.point', gx, r.y, xw, r.h, a, b, { ids: [a.id, b.id], curve: filt ? D.filterCurve(pt.filter == null ? 1 : pt.filter, pt.cut == null ? 127 : pt.cut, pt.res || 0, pt.fshape == null ? 64 : pt.fshape) : undefined }); gx += xw + 12;
   }
-  // (a face of yours with a radar: its settings are bars, a row of them over the rows; the radar edits nothing now)
-  const rows = more ? face.more : face.radar ? [face.radar.slice(0, 4), face.radar.slice(4)].filter(q => q.length).concat(face.rows) : face.rows;
-  K.form('v', { x: gx, y: r.y, w: r.x + r.w - gx, h: r.h }, rows, { lw: 50, gap: 10, tags: { drum } });
+  // (a face of yours with a radar: its settings are bars, rows of four over the rows (K.form); the radar edits nothing
+  // now. The rows share their columns, so the bars' left edges line up down them: HIG 2. MORE's keep their own: its
+  // choices want their width for their segments)
+  const rows = more ? face.more : face.radar ? [[{ radar: face.radar }]].concat(face.rows) : face.rows;
+  K.form('v', { x: gx, y: r.y, w: r.x + r.w - gx, h: r.h }, rows, { lw: 50, gap: 10, tags: { drum }, grid: !more });
 }
  // (LO-RES's SOUND lists the same fields)
 })();

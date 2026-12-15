@@ -21,8 +21,8 @@ Everything on screen is one of these, drawn by the toolkit (`ui/os/toolkit/kit.j
 | List | rows of the same kind of thing | `K.list` |
 | Text | a name, a search, a script | `K.textField` |
 
-A meter is a bar nobody can move. A **shape** is a picture that is its own control (an envelope, a radar, an X-Y
-point, a cube, a note grid): every handle on it is a bar's value drawn another way (rule 9).
+A meter is a bar nobody can move. A **shape** is a picture that is its own control (an envelope, an effect's picture,
+an X-Y point, a cube, a note grid): every handle on it is a bar's value drawn another way (rule 9).
 
 **The cube** (`K.cube`) is the one shape for anything that is a place in three axes: an oscillator's wave set, an LFO's,
 the sung vowels, the harmony lattice, the rhythm cube. A page describes it (its lattice, wrapped axes, the point as
@@ -145,7 +145,7 @@ what a setting does before they hear it.
 - A setting that changes the sound shows the sound changed, moving, beside the control: fewer BITS, a wave in steps;
   a slower RATE, each sample held; DRIVE, the top pressed flat; AGE, the pitch drifting. The command carries it
   (`art: (ctx, args) => D.settingArt(key, value)`), so every surface that draws the command draws its picture
-  (`K.control` does, at the control's right end; a radar shows the point in hand). It may exaggerate to be seen; it
+  (`K.control` does, at the control's right end). It may exaggerate to be seen; it
   may not lie about which way is more. It stands still for a person who asks for less motion.
 - A choice among shapes shows each shape in its menu (`art` on the option), and the one chosen on the control.
 - A list of sounds (presets, tracks, pads) shows each sound's picture beside its name.
@@ -155,13 +155,13 @@ what a setting does before they hear it.
 
 ### The picture is the control
 
-Where a picture of the thing exists, you move the picture: an envelope's corners, an EQ's curve, a radar's points, a
-filter's cutoff and resonance as one point. Each handle is bound to its command like any bar: it shows the M and L
+Where a picture of the thing exists, you move the picture: an envelope's corners, an EQ's curve, an effect's
+picture (docs/PICTURES.md), a filter's cutoff and resonance as one point. Each handle is bound to its command like any bar: it shows the M and L
 badges, and a right-click offers MODULATE and AUTOMATE. A shape replaces the bars it stands for; it does not sit
 beside them.
 
-Use a radar for four to eight values of one thing that share a scale (an operator's levels, a voice's character).
-Use an X-Y point for two values turned together, a cube for three that are a place (and the paths through it). Use bars
+No radar: its axes are unrelated and its area means nothing, so values that only share a scale stay bars, in rows
+that share their columns. An effect draws what it does (docs/PICTURES.md). Use an X-Y point for two values turned together, a cube for three that are a place (and the paths through it). Use bars
 for everything else.
 
 ## 10. Modulate from where you are

@@ -691,7 +691,11 @@ module.exports = (H, assert) => {
     keys(trackOfMode(0)); H.page('sound'); H.frames(1);
     assert(H.hit('v.cube.wire') || H.hit('v.cube.xy'), 'cutoff, resonance and the envelope: one cube');
     assert(!H.hit('v.fenv') && H.hit('v.drive') && H.hit('v.glide') && H.hit('v.keytrack') && H.hit('v.width') && H.hit('v.accent'), 'drive, key, glide, accent, wide in the rows (ENV is the cube\'s)');
-    assert(!H.hit('v.radar'), 'no radar to drag');
+    // no radar: each of the amounts it held a bar across its row, the rows' columns shared (their left edges line up)
+    const bars = ['v.drive', 'v.keytrack', 'v.glide', 'v.accent', 'v.width'].map(id => H.hit(id));
+    assert(bars.every(q => q.w >= 3 * q.h), 'no radar: each amount a bar across its row: ' + JSON.stringify(bars.map(q => [q.w, q.h])));
+    const lefts = new Set(['v.filter', 'v.fshape', 'v.drive', 'v.keytrack', 'v.glide', 'v.glideMode', 'v.accent', 'v.width', 'v.panMode', 'v.level'].map(id => H.hit(id)).filter(Boolean).map(q => Math.round(q.x)));
+    assert(lefts.size <= 4, 'the rows share their four columns: ' + [...lefts]);
     assert(H.hit('v.filter') && H.hit('v.level') && !H.hit('v.bits'), 'the rows; BITS is folded');
     // DRIVE is the command's own bar: dragged across it sets the value, one undo
     const before = JSON.stringify(M.song), h = H.hit('v.drive'), d0 = V.patch().drive | 0, n0 = window.S88Doc.history.length;
@@ -702,7 +706,8 @@ module.exports = (H, assert) => {
     V.undo(); H.frames(1); assert.strictEqual(V.patch().drive | 0, d0, 'one undo puts it back');
     // a face of yours written with a radar: still read, its settings drawn as bars
     await A.faceRun(src.replace('cube: [setting("cut"), setting("res"), setting("fenv")],', 'cube: [setting("cut"), setting("res"), setting("fenv")],\n  radar: [setting("bits"), setting("slop"), setting("age")],')); H.frames(1);
-    assert(H.hit('v.bits') && H.hit('v.slop') && !H.hit('v.radar'), 'a radar of yours: its settings as bars, no shape');
+    { const own = ['v.bits', 'v.slop', 'v.age'].map(id => H.hit(id));
+      assert(own.every(q => q && q.w >= 3 * q.h) && new Set(own.map(q => q.y)).size === 1 && own[0].y < H.hit('v.filter').y, 'a radar of yours: its settings bars in a row over the rows, no shape: ' + JSON.stringify(own.map(q => q && [q.x, q.y, q.w, q.h]))); }
     await A.faceReset('voice'); H.frames(1);
     // MORE: what is set once a song
     C.exec('view.more', { id: 'voice' }); H.frames(1);

@@ -17,9 +17,6 @@ effect TRANSIENT
   control SUSTAIN "Sustain" linear -100 100 "%" "Lift the fading sound or shorten it."
   control SPEED "Time" exp 0.5 2 "x" "Use short times for quick hits and longer times for slower changes."
   control OUTPUT "Output" linear -12 12 "dB" "Match the original level before comparing the sound."
-  picture taps
-  handle SPEED across
-  handle ATTACK up
 
   let level = max(abs(left), abs(right))
   let time = scaled(SPEED)

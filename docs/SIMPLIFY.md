@@ -38,8 +38,9 @@ Three moves, in this order. Each makes the next one cheap.
 2. **Declare what is pushed down in SPL.** A folded panel is a *face*: a script in `ui/spl/faces` that lists
    commands, rows and shapes. Pushing a control down is moving a line from a page's JavaScript into a face. The
    person can open the face and move it back.
-3. **Replace groups of bars with a picture where one exists.** A radar for an operator's levels and a voice's
-   character, an X-Y point for cutoff and resonance, the envelope's corners. Each handle stays a bound value, so
+3. **Replace groups of bars with a picture where one exists.** (The radar once planned for an operator's levels and a
+   voice's character is retired: its axes were unrelated. Those stay bars; an effect draws what it does,
+   docs/PICTURES.md.) An X-Y point for cutoff and resonance, the envelope's corners. Each handle stays a bound value, so
    MODULATE and AUTOMATE still work on it.
 
 No new C++. New JavaScript only in the toolkit (the smart control, the form, the header, the fold, the two shapes)
@@ -56,7 +57,7 @@ and it replaces more page code than it adds.
 - [ ] Kit: a panel's colour reaches its bars, lit buttons and tabs.
 - [ ] Kit: `K.control`, `K.form`, `K.more`.
 - [ ] Kit: `V.header` lays out back, views and actions, and overflows into MORE.
-- [ ] Kit: `K.radar`, `K.xy`.
+- [ ] Kit: `K.xy` (`K.radar` retired; an effect's picture is `K.picture`).
 - [ ] SPL: the `faces` library, `ui/spl/faces`, and the catalog's check of them.
 
 ### 2. Screens, worst first
@@ -67,7 +68,7 @@ turned into links; heights and colours onto the scale.
 | Page | Keep on the page | Push down or remove |
 |---|---|---|
 | Chrome | transport, tempo, key, tabs, tracks, keys | the second output meter; ZONES and LOOPER shortcuts by the keyboard (they have pages) |
-| SOUND | name, preset, operators in use, filter, envelope | DAC bits, rate, law, slop, age, cards, PARA, TRIG, tuning into VOICE's face; unused operators become one ADD; operator levels as a radar; cutoff and resonance as one point |
+| SOUND | name, preset, operators in use, filter, envelope | DAC bits, rate, law, slop, age, cards, PARA, TRIG, tuning into VOICE's face; unused operators become one ADD; operator levels as bars; cutoff and resonance as one point |
 | MOD | LFOs, the routes that exist | the sixteen empty groups become one ADD ROUTE; drag an LFO onto a control |
 | MIX | strips, sends, master level | master's gain match, mono, dither, tape, ceiling into the master's face; MOVES stays on PERFORM only |
 | NOTES | tools, pattern, grid, velocity | human, groove, the lane tools row, glide and accent (SOUND's) into faces |
@@ -94,7 +95,7 @@ tip, and is reachable in at most three presses from its page. Fix what the walk 
 
 ### Institutions
 - `docs/HIG.md`, and `tools/hig.mjs` with its baseline, run with the type check (`npm run` typecheck chain).
-- Kit (`ui/os/toolkit/form.js`): `K.control`, `K.form`, `K.more`, `K.radar`, `K.xy`, `K.source`. A panel's `own`
+- Kit (`ui/os/toolkit/form.js`): `K.control`, `K.form`, `K.more`, `K.xy`, `K.source` (`K.radar` retired: docs/PICTURES-SURVEY.md). A panel's `own`
   colour reaches its bars, lit buttons and shapes. `V.header` lays out back, views and actions, with MORE.
 - Commands that know themselves: a value command may give `choices` and `fmtOf` by its arguments, so
   `patch.value` knows FILTER is a list and GLIDE reads in ms. `track.tuning` lists its tunings.
@@ -105,14 +106,14 @@ tip, and is reachable in at most three presses from its page. Fix what the walk 
   (`D.eqArt`) beside each MIX strip's EQ switch.
 - Moving pictures: `D.settingArt(key, value)` gives a setting's effect on a wave as a function of place and
   time (BITS in steps, RATE held, LAW, AGE, CARDS, DRIVE, GLIDE, ACCENT and more); the `patch.value` command
-  carries it as `art`, so `K.control` draws it (`K.tiny`) in any cell wide enough, and the radar shows the point
-  in hand. Still for a person who asks for less motion.
+  carries it as `art`, so `K.control` draws it (`K.tiny`) in any cell wide enough. Still for a person who asks for
+  less motion.
 
 ### Screens
 | Page | What changed |
 |---|---|
 | Chrome | one output meter (the status line's); each track row shows its sound |
-| SOUND | header through `V.header`, KIND one menu; VOICE is a face: cutoff and resonance one point over the filter's curve, six amounts a radar, the converter, tuning, wear and PARA under MORE; LFO chips to drag onto controls |
+| SOUND | header through `V.header`, KIND one menu; VOICE is a face: cutoff and resonance one point over the filter's curve, six amounts bars in rows that share their columns, the converter, tuning, wear and PARA under MORE; LFO chips to drag onto controls |
 | SOUND, operators | one MORE for all four cards: unison, sub, pitch mod, pan, velocity and the envelope's numbers under it; folded, the envelope is a picture as tall as the card, dragged by its corners; an empty slot is its tile alone; CHIP is a kind among the kinds (`chip.op`); the chip's and driver's tick tables sit beside the LFOs, one home each |
 | MOD | only groups with a route are drawn; one ADD ROUTE; header through `V.header` |
 | MIX | header actions; strips in their track's colour; the master's once-a-song settings under MORE; MOVES lives on PERFORM only |
@@ -162,10 +163,10 @@ tip, and is reachable in at most three presses from its page. Fix what the walk 
 | LOOPER (HIG 13) | no cube: four loops, each a level, a length and a source; the level is one value, the rest are choices and actions |
 | COMPOSE (HIG 13) | no cube: the 523 genres are a catalogue in families, not three axes with corners; MIX IT IN is one amount. A genre as a place is DESIGN's GENRE cube (FEEL) |
 | STUDIOS and their rooms (HIG 13) | no cube on STUDIOS: tiles to open rooms (each tile's words now end in an ellipsis when cut short). The rooms keep what they teach: the CUBES studio draws K.cube, the others teach bars and buttons |
-| SOUND (HIG 13) | a cube oscillator's card shows its cube in WIRE with no strip and no SHAPE, Z or WIDTH bars (the point is them; the bars under MORE with the rest). One strip a page, `snd.k`, in the algorithm's row: it speaks for the cube under the pointer, else the chosen operator's. VOICE's filter is a cube (`v.cube`, ui/spl/faces/voice.spl `cube:`): CUT, RES, ENV in the track's colour, the response read at each place; the radar keeps KEY, DRIVE, WIDTH, ACCENT, GLIDE. Its envelope is its path, edited on it (a path along CUT, `axis: 'x'`: rest, its height, its sustain, rest; the height drags ENV, the sustain S, the ends CUT, the RIBBON A, D and R; each drag one undo step), in every view: its four places are fixed (`pathEdit.fixed`: none added or taken off), so empty space still moves the point and takes an LFO's drop, and in a small view the point's handle is over its places. EXPAND (`filter.wide`) puts the cube over the page beside the song's PATHS. REC, RETRACE and WANDER on the page's strip make the path the filter walks (`filter.record`, `filter.wander`), and a library path dropped on the expanded cube is laid on it (`filter.lay`): no engine change, the engine's PATH n X, Y, Z sources routed by MOD to CUTOFF, RESONANCE and ENV at 100, CUT, RES and ENV set where the gesture is lowest and the path the motion above them (a route only adds; ENV moves at most half its range) |
+| SOUND (HIG 13) | a cube oscillator's card shows its cube in WIRE with no strip and no SHAPE, Z or WIDTH bars (the point is them; the bars under MORE with the rest). One strip a page, `snd.k`, in the algorithm's row: it speaks for the cube under the pointer, else the chosen operator's. VOICE's filter is a cube (`v.cube`, ui/spl/faces/voice.spl `cube:`): CUT, RES, ENV in the track's colour, the response read at each place; KEY, DRIVE, WIDTH, ACCENT and GLIDE are bars in its rows (the radar retired). Its envelope is its path, edited on it (a path along CUT, `axis: 'x'`: rest, its height, its sustain, rest; the height drags ENV, the sustain S, the ends CUT, the RIBBON A, D and R; each drag one undo step), in every view: its four places are fixed (`pathEdit.fixed`: none added or taken off), so empty space still moves the point and takes an LFO's drop, and in a small view the point's handle is over its places. EXPAND (`filter.wide`) puts the cube over the page beside the song's PATHS. REC, RETRACE and WANDER on the page's strip make the path the filter walks (`filter.record`, `filter.wander`), and a library path dropped on the expanded cube is laid on it (`filter.lay`): no engine change, the engine's PATH n X, Y, Z sources routed by MOD to CUTOFF, RESONANCE and ENV at 100, CUT, RES and ENV set where the gesture is lowest and the path the motion above them (a route only adds; ENV moves at most half its range) |
 | SOUND's EXPAND (HIG 13) | the three WHERE IT STANDS bars are gone (the point is where it stands); ITS PATH is the path walked alone (NEW and REMOVE were the PATHS panel's NEW and DEL twice); one NARROW (the panel's); the song's PATHS under the left column, one line with NEW while empty |
 | FM (HIG 13) | no cube, tested: RATIO, INDEX and FEEDBACK as a cube with the spectrum read at the point (a carrier and a modulator, 64 half-harmonic bins, each axis eight places). One step along RATIO moves the spectrum a median 0.56 (0 the same, 1 nothing shared) where the mean between any two places of the whole cube is 0.61: a small move is a crossing of the cube. A fine ratio step (1 to 1.05) moves it 0.41, an index step of the same size 0.05. At INDEX 0 every RATIO and FEEDBACK is the same sine, so a quarter of the steps change nothing and the corners do not show. FEEDBACK is the voice's, not the modulator's, and there are six operators. So the algorithm stays a picture, the operators a row of envelopes and numbers |
-| VOICE (HIG 13) | the sung vowel cube is the main picture, first of its tabs (CUBE, SQUARE, THROAT), in the track's colour; it shows where the singer is (no point to set). The vowel square stays the X-Y point (VOWEL is two values), the vibrato its own X-Y; THE CHOIR's and THE SINGER's radars stay (many values, no corners) |
+| VOICE (HIG 13) | the sung vowel cube is the main picture, first of its tabs (CUBE, SQUARE, THROAT), in the track's colour; it shows where the singer is (no point to set). The vowel square stays the X-Y point (VOWEL is two values), the vibrato its own X-Y; THE CHOIR's and THE SINGER's many values are bars (the radar retired: no corners, axes unrelated) |
 | CHIP (HIG 13) | CUBE, CUBE Y and CUBE Z are one path through a cube, the face of one CUBE tab: a place is a tick of all three (`chip.place`, `chip.unplace`, one undo), one loop and release. The newest tick is the point; REC (a drag a tick at a time, `chip.record`) and WANDER (sixteen ticks, looping, `chip.wander`) on its strip, the same on LO-RES (one description, `V.chip.tickDesc`). Their bars are under MORE. The other macros (ARP, PITCH, VOL, DUTY, NOISE) stay bars: each is one value over ticks, already drawn in time, not a place |
 | DRIVER (HIG 13) | no cube: ARP, WAVE, PULSE and FILTER are tables of rows over ticks, already drawn as their steps in time; a row's note, wave and flags are choices, not one place |
 | SAMPLE (HIG 13) | no cube: a sample's start, loop and end are times on its waveform, the picture to drag; ROOT is a key; the library is a list |

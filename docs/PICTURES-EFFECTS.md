@@ -12,7 +12,7 @@ Roles as used here:
 - response: across is the frequency of the peak or edge, up is resonance or gain.
 - transfer: across is where the knee sits (threshold or drive), up is ratio, range, shape or output level.
 - cycle: up is depth, width is rate.
-- field: across is left to right, up is width.
+- field: across is left to right, up (or width) is width.
 
 The 17 `patch-*.spl` files are node patches (`design.dsp`), not SPL effects. They have no knob or control lines, so
 they cannot take a picture or a handle line and are left out.
@@ -24,15 +24,15 @@ they cannot take a picture or a handle line and are left out.
 | band-shuffle | none | | It moves the loudness of each band to another band. No level, curve or place shows that. |
 | chaos-vocoder | none | | A vocoder with bands that wander on a logistic map. Its output depends on the carrier and on chaos. |
 | chopper | none | | Measured as taps, a click came back only where the dice let it, so SLICE barely moved the picture. Its repeats are chance, not a shape. |
-| compressor | transfer | THRESHOLD across, RATIO up | A soft-knee static curve: threshold sets the knee and ratio sets the slope above it. |
+| compressor | transfer | THRESHOLD across, RATIO up | A soft-knee curve, level against level in dB (it remembers level, so a ramp would show its held gain): threshold sets the knee and ratio the slope above it. |
 | crusher | transfer | DRIVE across, BITS up | Drive into a soft limit, then rounding to steps. Crush sets how many steps. Hold is in time and is not shown. |
 | de-esser | none | | Measured as a response, the one-sample click is too brief to wake its level follower, so the curve stayed flat whatever Frequency and Range said. It reacts to level over time, which no still picture here measures. |
-| diffuser | taps | SIZE across, RING up | One hit scatters into all-pass echoes. Size stretches them and Ring feeds them back. It is costly, so the probe measures about 3 of the 4 beats (flagged short). |
+| diffuser | none | | One hit scatters into all-pass echoes 4 to 60 ms long: on the 4-beat grid it is one stem at 0, and none of its smear passes as a tap, so Size and Ring never moved it. Its magnitude is flat, so no response shows it either. |
 | diode-wdf | transfer | DRIVE across, LEVEL up | Two diodes clip each half of the wave. Drive moves the knee and Level scales the output. |
-| doubler | field | SPREAD across | Spread moves the original left and the delayed copy right. |
+| doubler | field | SPREAD width | Spread moves the original left and the delayed copy right: the place hardly leans, the sound widens. |
 | drive | transfer | DRIVE across, BITE up | A soft clipper. Bite offsets the curve so one side clips sooner. |
 | duck | none | | Only Input B moves it. A test signal on the track's own input shows a flat line. |
-| echo | taps | TIME across, FEEDBACK up, TONE shade | Beat-locked repeats, each lower and darker, as in the SPL ECHO picture. |
+| echo | taps | TIME across, FEEDBACK up, TONE shade | Beat-locked repeats, each lower and darker, as in the SPL ECHO picture. Measured at 16 kHz, so Tone darkens the repeats over its rail. |
 | ensemble | cycle | DEPTH up, RATE width | Three delays swept by sines. Depth sets the swing and Rate the speed. |
 | ensemble-c | cycle | DEPTH up, RATE width | A slow sweep with a quick vibrato on four delays a side. |
 | exciter | response | FREQ across, AMOUNT up | Brightened highs above Frequency are added on top of the dry sound. |
@@ -45,9 +45,9 @@ they cannot take a picture or a handle line and are left out.
 | key-swell | none | | Driven by the track's notes (trackGate), not by the sound. A test signal cannot press a key. |
 | line-enhancer | none | | An adaptive predictor. What it passes depends on what it has learnt, so a fixed measurement would mislead. |
 | lo-fi | response | TONE across | A narrow speaker band that Tone slides. The hiss and crackle on top are noise. |
-| look-comp | transfer | THRESH across, RATIO up | Peak compression with a hard knee. Look ahead is timing and does not change the curve. |
+| look-comp | transfer | THRESH across, RATIO up | Peak compression with a hard knee, level against level in dB. Look ahead is timing and does not change the curve. |
 | lowpass | response | CUTOFF across, RES up | A two-pole resonant low-pass. |
-| machine-echo | taps | TIME across, FEEDBACK up | Tape repeats in ms. Tone (1.5 to 15.5 kHz) has no shade handle: the taps are measured at 8 kHz, so a cutoff above 4 kHz leaves the picture unchanged. |
+| machine-echo | taps | TIME across, FEEDBACK up | Tape repeats in ms. Tone (1.5 to 15.5 kHz) has no shade handle: most of its range is above what the taps probe hears (8 kHz at most), so the picture would hardly change. |
 | noise-gate | none | | Measured as a transfer, the ramp passes zero in a few samples and the 15 ms hold keeps the gate open, so Threshold and Range left the curve unchanged. A gate needs a level-against-level measure, which the probe does not take yet. |
 | ota-filter | response | CUTOFF across, RES up | A four-stage low-pass with feedback. |
 | ping-pong | taps | TIME across, FEEDBACK up | A click gives repeats on the beat grid. A centred steady tone comes out about level on both sides, so a field picture would show nothing. Tone has no shade handle, for the reason given for machine-echo. |
@@ -59,7 +59,7 @@ they cannot take a picture or a handle line and are left out.
 | string | response | TUNE across, RING up | A comb at the fixed pitch that rings longer as Ring rises. |
 | tape | transfer | DRIVE across | Record saturation is its static curve. Wow, hiss and brake change over time and are not shown. |
 | trance-gate | cycle | RATE width, DEPTH up | The gate repeats every step, so one period of a steady tone's gain shows a step open and closing. A click measured as taps showed nothing, since the click passes in the first open step. |
-| transient | taps | SPEED across, ATTACK up | The gain over time after a hit. Time scales the followers and Attack lifts the front. |
+| transient | none | | It shapes a hit's envelope against its own followers. A click is one sample, so it came back as one tap at 0 and Time never moved it; no still picture measured here shows an envelope reshaped. |
 | tremolo | cycle | DEPTH up, RATE width | Raised-cosine gain, one or more swells a beat. |
 | vhs | none | | A noise surface of drift, head ticks, dropouts and hiss. Like VINYL, it has no stable shape to measure. |
 | wah | response | POSITION across, Q up | A band-pass peak that hits move up or down from Position. |
@@ -72,8 +72,11 @@ they cannot take a picture or a handle line and are left out.
 Every line above was read by the real parser (`S88Effect.from` in ui/os/core/spl-effect.js) and refused nowhere. Each
 picture was then measured (`S88Effect.probe`) at the effect's defaults and with each handle's knob at 10, 30, 70 and 90:
 every picture is non-empty and finite, and every handle's knob changes it at two settings or more. Where it did not,
-the declaration was changed (trance-gate: taps to cycle) or removed (chopper, de-esser, noise-gate, sponsor-duck, and
-the Tone handles of machine-echo and ping-pong), with the reason in the table.
+the declaration was changed (trance-gate: taps to cycle; doubler: SPREAD across to width) or removed (chopper,
+de-esser, diffuser, noise-gate, sponsor-duck, transient, and the Tone handles of machine-echo and ping-pong), with the
+reason in the table. The review's cases are checked too (tests/picture.test.mjs): a compressor's knee where its
+threshold is, a string's lowest tooth at its pitch, WIDER centred and widening, a chorus read once it sounds, a
+repeat on the window's end kept, ECHO's Tone shading its repeats.
 
 ## Count by picture
 
@@ -81,9 +84,9 @@ the Tone handles of machine-echo and ping-pong), with the reason in the table.
 |---|---|
 | response | 13 |
 | transfer | 9 |
-| taps | 5 |
+| taps | 3 |
 | cycle | 7 |
 | field | 2 |
-| none | 11 |
+| none | 13 |
 | **SPL effects** | **47** |
 | patches (no interface lines) | 17 |

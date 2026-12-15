@@ -1859,29 +1859,45 @@ end`);
   // ---------------------------------------------------------------- the picture, measured (docs/PICTURES.md)
   // probe(r, knobs, kind, o) runs the effect's own compiled program offline on the test signal for its picture and
   // returns what the picture draws. Never drawn per effect: an effect a person writes gets a true picture, and it
-  // changes as they edit. Pure and deterministic; cached by the program and the knobs; bounded by the program's cost
-  // (PROBE_WORK instruction-samples at most), so a costly or runaway effect is measured short, never hangs.
+  // changes as they edit. Pure and deterministic; cached by the program and the knobs (the 64 used last kept); bounded
+  // by the program's cost (PROBE_WORK instruction-samples at most), so a costly or runaway effect is measured short,
+  // never hangs.
   //   taps      a click in: level against time in beats, a tap where the level peaks ([{t, level, tone}]), and env, the
-  //             level along the window (128 points); tone 1 a click as bright as it went in, toward 0 darker
-  //   response  a click in, its spectrum: 64 gains in dB at log-spaced frequencies (hz)
-  //   transfer  a ramp in, -1 to 1: 65 points out against in (x, y)
+  //             level along the window (128 points); tone 1 a click as bright as it went in, toward 0 darker. 16 kHz
+  //             where the program's cost allows the whole window, else 8 kHz; a tap on the window's end kept
+  //   response  a click in, its spectrum: 64 gains in dB at log-spaced frequencies (hz), each the loudest the spectrum
+  //             is across its band (a comb's lowest tooth, the pitch, stands where it is, not between the samples)
+  //   transfer  a ramp in, -1 to 1: 65 points out against in (x, y). An effect that remembers level (a compressor: at
+  //             its defaults, a quiet tone comes out quieter just after a loud one than alone; remembers()) is measured
+  //             instead by steady tones stepping up in level: 31 points of the level out against the level in, in dB
+  //             (scale 'db', x and y from -60 dB), where its threshold and ratio show
   //   cycle     a steady tone in: the gain over one period (128 points; left and right apart), the period in beats
-  //             found by autocorrelation of the gain, or given (o.period), or from a width handle counted in beats or Hz
-  //   field     a centred tone in: the left and right levels, the pan (-1 left to 1 right) and the width (0 a point)
+  //             found by autocorrelation of the gain, or given (o.period), or from a width handle counted in beats or Hz;
+  //             the period read is the last whole one, after the effect has started to sound
+  //   field     a centred noise in (every frequency, so no one delay's comb leans it): the left and right levels, the
+  //             pan (-1 left to 1 right) and the width (0 the sides alike, 0.5 unrelated, 1 opposite)
+  // o.draft: a quarter of the work (taps at 8 kHz), for a page that measures again while a handle is dragged, so a
+  // frame never waits on the whole measure; the whole one taken when the drag lets go (a first probe takes up to about
+  // 100 ms, a draft about a quarter of that)
   const PROBE_WORK = 4e6;
   /** @type {WeakMap<object, Map<string, PictureData>>} */ const probed = new WeakMap();
+  /** @type {WeakMap<object, { ok: boolean, cost: number, memory?: boolean }>} */ const verified = new WeakMap();
   /** @param {S88EffectRead | MicroProg} r @param {ArrayLike<number> | null | undefined} knobs 0..100 each, in knob order @param {PictureKind} kind
-   * @param {{ bpm?: number, sr?: number, beats?: number, period?: number }} [o] @returns {PictureData} */
+   * @param {{ bpm?: number, sr?: number, beats?: number, period?: number, draft?: boolean }} [o] @returns {PictureData} */
   function probe(r, knobs, kind, o = {}) {
     const prog = /** @type {MicroProg} */ ('prog' in r && r.prog ? r.prog : r), face = 'face' in r ? r.face : null;
     if (!PICTURES.includes(kind)) throw new Error('A picture is taps, response, transfer, cycle or field.');
-    const bpm = Math.min(400, Math.max(20, +(o.bpm || 0) || 120)), sr = Math.round(Math.min(96000, Math.max(2000, +(o.sr || 0) || SR_OF[kind])));
-    const k = Array.from({ length: MC.NKNOB }, (_, i) => { const v = knobs && knobs[i] != null ? +knobs[i] : prog.defaults && prog.defaults[i] != null ? +prog.defaults[i] : 50; return Math.min(100, Math.max(0, Number.isFinite(v) ? v : 50)); });
-    const beats = Math.min(16, Math.max(1, +(o.beats || 0) || 4)), period = periodOf(face, k, bpm, o.period);
-    const key = [kind, bpm, sr, beats, period, k.join(',')].join('|');
+    let v = verified.get(prog); if (!v) { const w = MC.verify(prog); v = { ok: w.ok, cost: w.cost || 0 }; verified.set(prog, v); }
+    const bpm = Math.min(400, Math.max(20, +(o.bpm || 0) || 120)), beats = Math.min(16, Math.max(1, +(o.beats || 0) || 4));
+    const most = v.ok ? Math.max(256, Math.floor(PROBE_WORK / (o.draft ? 4 : 1) / Math.max(16, v.cost))) : 0;
+    // (taps: twice the rate, so a tone up to 8 kHz shows, where the whole window still fits the work)
+    const sr0 = kind === 'taps' && !o.draft && (beats + 0.25) * 60 * 16000 / bpm <= most ? 16000 : SR_OF[kind];
+    const sr = Math.round(Math.min(96000, Math.max(2000, +(o.sr || 0) || sr0)));
+    const k = Array.from({ length: MC.NKNOB }, (_, i) => { const x = knobs && knobs[i] != null ? +knobs[i] : prog.defaults && prog.defaults[i] != null ? +prog.defaults[i] : 50; return Math.min(100, Math.max(0, Number.isFinite(x) ? x : 50)); });
+    const period = periodOf(face, k, bpm, o.period);
+    const key = [kind, bpm, sr, beats, period, o.draft ? 'draft' : '', k.join(',')].join('|');
     let memo = probed.get(prog); if (!memo) { memo = new Map(); probed.set(prog, memo); }
-    const hit = memo.get(key); if (hit) return hit;
-    const v = MC.verify(prog), most = v.ok ? Math.max(256, Math.floor(PROBE_WORK / Math.max(16, v.cost || 0))) : 0;
+    const hit = memo.get(key); if (hit) { memo.delete(key); memo.set(key, hit); return hit; } // (used last: kept longest)
     const spb = 60 * sr / bpm, inc = bpm / (15 * sr);
     /** the program run on a signal, both sides, from the song's start @param {Float32Array} inL @param {Float32Array} [inR] */
     const render = (inL, inR = inL) => {
@@ -1894,10 +1910,31 @@ end`);
       }
       return { L, R };
     };
-    const data = /** @type {PictureData} */ (Object.assign({ kind, sr, bpm, ok: v.ok, short: false }, (MEASURE[kind])({ render, sr, spb, beats, period, most, lag: MC.lateSamples(prog, k, sr) })));
-    if (memo.size >= 64) memo.delete(/** @type {string} */ (memo.keys().next().value));
+    // (a transfer's axes, linear or in dB, chosen once an effect, at its defaults: they stay put while a knob moves)
+    if (kind === 'transfer' && v.memory == null) v.memory = v.ok && remembers(prog, sr, bpm, most);
+    const data = /** @type {PictureData} */ (Object.assign({ kind, sr, bpm, ok: v.ok, short: false }, (MEASURE[kind])({ render, sr, spb, beats, period, most, lag: MC.lateSamples(prog, k, sr), memory: !!v.memory })));
+    if (memo.size >= 64) memo.delete(/** @type {string} */ (memo.keys().next().value)); // (the one used longest ago)
     memo.set(key, data);
     return data;
+  }
+  /** whether an effect remembers level (a compressor, a limiter): at its defaults, a quiet tone (-40 dB) comes out
+   * quieter just after a loud one (0 dB) than heard alone. Its own tone only is read (a DC blocker's settling is not
+   * level kept) @param {MicroProg} prog @param {number} sr @param {number} bpm @param {number} most */
+  function remembers(prog, sr, bpm, most) {
+    const k = Array.from({ length: MC.NKNOB }, (_, i) => prog.defaults && prog.defaults[i] != null ? Math.min(100, Math.max(0, +prog.defaults[i])) : 50);
+    const lag = MC.lateSamples(prog, k, sr), seg = Math.round(0.03 * sr), w = 2 * Math.PI / 16, inc = bpm / (15 * sr);
+    /** the tone's level out over a quiet stretch's start, 2 to 12 ms in, after a first stretch at level a @param {number} a */
+    const quiet = a => {
+      const n = Math.min(most, 2 * seg + lag), x = new Float32Array(n);
+      for (let i = 0; i < n; ++i) x[i] = (i < seg ? a : 0.01) * Math.sin(w * i);
+      const m = MC.machine(prog, sr), L = new Float32Array(n);
+      for (let i = 0; i < n; i += 1024) { const e = Math.min(n, i + 1024), out = m.run(x.subarray(i, e), x.subarray(i, e), k, bpm, inc * i, inc); for (let j = i; j < e; ++j) L[j] = (out.L[j - i] + out.R[j - i]) / 2; }
+      let re = 0, im = 0; const a0 = seg + Math.round(0.002 * sr) + lag, a1 = Math.min(n, seg + Math.round(0.012 * sr) + lag);
+      for (let i = a0; i < a1; ++i) { const v = Number.isFinite(L[i]) ? L[i] : 0; re += v * Math.cos(w * i); im += v * Math.sin(w * i); }
+      return Math.hypot(re, im);
+    };
+    const alone = quiet(0.01), after = quiet(1);
+    return alone > 1e-9 && after < alone * Math.pow(10, -3 / 20); // (3 dB quieter, or more)
   }
   /** @type {Record<PictureKind, number>} */ const SR_OF = { taps: 8000, response: 32000, transfer: 16000, cycle: 4000, field: 8000 };
   /** a cycle's period in beats: given, else a width handle's control in beats or Hz, else 0 (found from the gain)
@@ -1911,11 +1948,30 @@ end`);
   }
   /** @param {Float32Array} L @param {Float32Array} R @param {number} a @param {number} b the mean square of both sides over [a, b) */
   const power = (L, R, a, b) => { let s = 0; for (let i = Math.max(0, a); i < Math.min(b, L.length); ++i) s += L[i] * L[i] + R[i] * R[i]; return s / 2; };
-  /** @typedef {{ render: (inL: Float32Array, inR?: Float32Array) => { L: Float32Array, R: Float32Array }, sr: number, spb: number, beats: number, period: number, most: number, lag: number }} ProbeRun */
+  /** @typedef {{ render: (inL: Float32Array, inR?: Float32Array) => { L: Float32Array, R: Float32Array }, sr: number, spb: number, beats: number, period: number, most: number, lag: number, memory: boolean }} ProbeRun */
+  /** a complex FFT in place, radix 2 (re and im a power of two long) @param {Float64Array} re @param {Float64Array} im */
+  function fft(re, im) {
+    const n = re.length;
+    for (let i = 1, j = 0; i < n; ++i) { let bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
+    for (let len = 2; len <= n; len <<= 1) {
+      const a = -2 * Math.PI / len, wr = Math.cos(a), wi = Math.sin(a);
+      for (let i = 0; i < n; i += len) {
+        let cr = 1, ci = 0;
+        for (let j = 0; j < len / 2; ++j) {
+          const u = i + j, v = u + len / 2, tr = re[v] * cr - im[v] * ci, ti = re[v] * ci + im[v] * cr;
+          re[v] = re[u] - tr; im[v] = im[u] - ti; re[u] += tr; im[u] += ti;
+          const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t;
+        }
+      }
+    }
+  }
+  /** a noise, the same every time (a centred signal of every frequency) @param {number} n @param {number} a its peak */
+  const noise = (n, a) => { const x = new Float32Array(n); let s = 0x2545f491; for (let i = 0; i < n; ++i) { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; x[i] = a * (s / 2147483648 - 1); } return x; };
   /** @type {Record<PictureKind, (p: ProbeRun) => any>} */
   const MEASURE = {
     taps: ({ render, spb, beats }) => {
-      const A = 0.5, N = Math.round(beats * spb), x = new Float32Array(N); x[0] = A;
+      // (a quarter beat past the window: a tap on its very end, as a delay of the whole window, still peaks inside)
+      const A = 0.5, W = Math.round(beats * spb), N = Math.round((beats + 0.25) * spb), x = new Float32Array(N); x[0] = A;
       const { L, R } = render(x), hop = Math.max(1, Math.round(spb / 32)), n = Math.floor(L.length / hop) + 1;
       // frames a 32nd of a beat, each round its own beat place
       const E = Array.from({ length: n }, (_, j) => power(L, R, Math.round(j * hop - hop / 2), Math.round(j * hop + hop / 2)));
@@ -1930,31 +1986,50 @@ end`);
         let at = 0, d = 0;
         for (let i = Math.max(1, a); i < Math.min(b, L.length); ++i) { const w = L[i] * L[i] + R[i] * R[i]; at += w * i; d += ((L[i] - L[i - 1]) ** 2 + (R[i] - R[i - 1]) ** 2) / 2; }
         if (a <= 0) d += (L[0] * L[0] + R[0] * R[0]) / 2;
-        taps.push({ t: at / Math.max(1e-30, 2 * e3) / spb, level: Math.min(4, lv(e3)), tone: Math.min(1, Math.max(0, d / Math.max(1e-30, 2 * e3))) });
+        const t = at / Math.max(1e-30, 2 * e3) / spb;
+        if (t <= beats + 1 / 16) taps.push({ t, level: Math.min(4, lv(e3)), tone: Math.min(1, Math.max(0, d / Math.max(1e-30, 2 * e3))) });
         low = Infinity;
       }
-      const env = Array.from({ length: 128 }, (_, i) => { let m = 0; for (let j = Math.floor(i * n / 128); j < Math.max(Math.floor(i * n / 128) + 1, Math.floor((i + 1) * n / 128)); ++j) m = Math.max(m, lv(E[Math.min(n - 1, j)])); return Math.min(4, m); });
-      return { beats: L.length / spb, taps, env, short: L.length < N };
+      const nw = Math.min(n, Math.floor(W / hop) + 1); // (the level along the window itself)
+      const env = Array.from({ length: 128 }, (_, i) => { let m = 0; for (let j = Math.floor(i * nw / 128); j < Math.max(Math.floor(i * nw / 128) + 1, Math.floor((i + 1) * nw / 128)); ++j) m = Math.max(m, lv(E[Math.min(nw - 1, j)])); return Math.min(4, m); });
+      return { beats: Math.min(L.length, W) / spb, taps, env, short: L.length < W };
     },
     response: ({ render, sr }) => {
-      const A = 0.25, N = 4096, x = new Float32Array(N); x[0] = A;
+      const A = 0.25, N = 4096, F = 16384, x = new Float32Array(N); x[0] = A;
       const { L, R } = render(x), top = Math.min(20000, sr * 0.45);
       const hz = Array.from({ length: 64 }, (_, i) => 20 * Math.pow(top / 20, i / 63));
-      const m = L.map((v, i) => (v + R[i]) / 2);
-      const db = hz.map(f => { const c = 2 * Math.cos(2 * Math.PI * f / sr); let s1 = 0, s2 = 0; // (Goertzel: the click's spectrum at f)
-        for (let i = 0; i < m.length; ++i) { const s0 = m[i] + c * s1 - s2; s2 = s1; s1 = s0; }
-        const mag = Math.sqrt(Math.max(0, s1 * s1 + s2 * s2 - c * s1 * s2));
-        return Math.max(-96, Math.min(48, 20 * Math.log10(Math.max(1e-6, mag / A)))); });
+      const re = new Float64Array(F), im = new Float64Array(F);
+      for (let i = 0; i < L.length; ++i) re[i] = (L[i] + R[i]) / 2;
+      fft(re, im);
+      const bin = (/** @type {number} */ f) => f * F / sr, mag = (/** @type {number} */ b) => Math.hypot(re[b], im[b]);
+      // (each frequency the loudest its band holds, from halfway to the one below to halfway to the one above)
+      const db = hz.map((f, i) => {
+        const lo = i ? Math.sqrt(hz[i - 1] * f) : f, hi = i < 63 ? Math.sqrt(hz[i + 1] * f) : f;
+        let m = mag(Math.min(F / 2, Math.round(bin(f))));
+        for (let b = Math.ceil(bin(lo)); b <= Math.min(F / 2, Math.floor(bin(hi))); ++b) m = Math.max(m, mag(b));
+        return Math.max(-96, Math.min(48, 20 * Math.log10(Math.max(1e-6, m / A))));
+      });
       return { hz, db, short: L.length < N };
     },
-    transfer: ({ render, lag }) => {
-      const pre = 256, ramp = 2048, N = pre + ramp + lag + 64, x = new Float32Array(N);
-      for (let i = 0; i < N; ++i) x[i] = i < pre ? -0.5 + 0.5 * Math.cos(Math.PI * i / pre) : Math.min(1, -1 + 2 * (i - pre) / (ramp - 1));
-      const { L, R } = render(x), sum = new Float64Array(65), cnt = new Float64Array(65);
-      for (let i = pre; i < pre + ramp && i + lag < L.length; ++i) { const b = Math.round((x[i] + 1) * 32); sum[b] += (L[i + lag] + R[i + lag]) / 2; ++cnt[b]; }
-      const xs = Array.from({ length: 65 }, (_, i) => -1 + i / 32), y = xs.map((_, i) => cnt[i] ? sum[i] / cnt[i] : 0);
-      for (let i = 1; i < 65; ++i) if (!cnt[i]) y[i] = y[i - 1]; // (cut short: the last point measured held)
-      return { x: xs, y, short: L.length < pre + ramp + lag };
+    transfer: ({ render, sr, lag, memory }) => {
+      if (!memory) {
+        const pre = 256, ramp = 2048, N = pre + ramp + lag + 64, x = new Float32Array(N);
+        for (let i = 0; i < N; ++i) x[i] = i < pre ? -0.5 + 0.5 * Math.cos(Math.PI * i / pre) : Math.min(1, -1 + 2 * (i - pre) / (ramp - 1));
+        const { L, R } = render(x), sum = new Float64Array(65), cnt = new Float64Array(65);
+        for (let i = pre; i < pre + ramp && i + lag < L.length; ++i) { const b = Math.round((x[i] + 1) * 32); sum[b] += (L[i + lag] + R[i + lag]) / 2; ++cnt[b]; }
+        const xs = Array.from({ length: 65 }, (_, i) => -1 + i / 32), y = xs.map((_, i) => cnt[i] ? sum[i] / cnt[i] : 0);
+        for (let i = 1; i < 65; ++i) if (!cnt[i]) y[i] = y[i - 1]; // (cut short: the last point measured held)
+        return { x: xs, y, short: L.length < pre + ramp + lag };
+      }
+      // a level-against-level curve, in dB: steady tones (a sixteenth of the rate) stepping up 2 dB at a time from -60 dB,
+      // each held 30 ms and read over its last half
+      const steps = 31, hold = Math.round(0.03 * sr), M = steps * hold + lag + 64, s = new Float32Array(M), w = 2 * Math.PI / 16;
+      for (let i = 0; i < M; ++i) s[i] = Math.pow(10, (-60 + 2 * Math.min(steps - 1, Math.floor(i / hold))) / 20) * Math.sin(w * i);
+      const { L, R } = render(s), dbx = Array.from({ length: steps }, (_, i) => -60 + 2 * i);
+      const dby = dbx.map((_, j) => { let e = 0, c = 0; for (let i = j * hold + (hold >> 1) + lag; i < (j + 1) * hold + lag && i < L.length; ++i) { e += (L[i] * L[i] + R[i] * R[i]) / 2; ++c; }
+        return c ? Math.max(-96, Math.min(48, 10 * Math.log10(Math.max(1e-12, 2 * e / c)))) : NaN; });
+      for (let i = 0; i < steps; ++i) if (Number.isNaN(dby[i])) dby[i] = i ? dby[i - 1] : -96;
+      return { x: dbx, y: dby, scale: 'db', short: L.length < steps * hold + lag };
     },
     cycle: ({ render, sr, spb, period, most }) => {
       const hz = 200, fr = Math.round(sr / hz); // (a frame a period of the tone)
@@ -1967,24 +2042,29 @@ end`);
         for (let j = 0; j < n; ++j) { let a = 0, b = 0; for (let i = j * fr; i < (j + 1) * fr; ++i) { a += L[i] * L[i]; b += R[i] * R[i]; } gl[j] = Math.sqrt(a / fr) / rin; gr[j] = Math.sqrt(b / fr) / rin; }
         return { gl, gr, n };
       };
-      let g = gains(period > 0 ? Math.max(2 * period, 1) : 8), P = period > 0 ? period * spb / fr : found(g);
+      // (a given period: three of it, so one whole period follows the effect's start; at most 16 beats)
+      const want = period > 0 ? Math.min(16, Math.max(1, 3 * period)) : 8;
+      let g = gains(want), P = period > 0 ? period * spb / fr : found(g);
       if (!P && period <= 0 && most > 4 * spb) { g = gains(16); P = found(g); }
       const flat = !P; if (!P) P = Math.min(g.n, spb / fr); // (no movement found: a beat of it, flat)
-      const start = Math.max(0, Math.floor((g.n - P) / P) * P); // (the last whole period, in phase with the song)
+      // the last whole period, in phase with the song, that starts once the effect sounds (a delay is silent at first)
+      let loud = 0; for (let j = 0; j < g.n; ++j) loud = Math.max(loud, g.gl[j] + g.gr[j]);
+      const woke = Math.max(0, g.gl.findIndex((v, j) => v + g.gr[j] > 0.1 * loud));
+      let start = Math.max(0, Math.floor((g.n - P) / P) * P);
+      if (start < woke) start = g.n - P >= woke ? g.n - P : woke; // (none whole in phase after it: the last period; a run too short for one: from the start of the sound)
       /** @param {Float64Array} s */
       const one = s => Array.from({ length: 128 }, (_, i) => { const q = Math.min(g.n - 1, start + i * P / 128), a = Math.floor(q), f = q - a; return a + 1 < g.n ? s[a] * (1 - f) + s[a + 1] * f : s[a] || 0; });
       const left = one(g.gl), right = one(g.gr);
-      return { beats: P * fr / spb, gain: left.map((v, i) => (v + right[i]) / 2), left, right, flat, short: g.n * fr < (period > 0 ? Math.max(2 * period, 1) : 8) * spb - fr };
+      return { beats: P * fr / spb, gain: left.map((v, i) => (v + right[i]) / 2), left, right, flat, short: g.n * fr < want * spb - fr };
     },
     field: ({ render, sr }) => {
-      const hz = 250, S = Math.round(0.05 * sr), W = Math.round(0.04 * sr), N = S + W, x = new Float32Array(N);
-      for (let i = 0; i < N; ++i) x[i] = 0.5 * Math.sin(2 * Math.PI * hz * i / sr);
+      const S = Math.round(0.05 * sr), W = Math.round(0.04 * sr), N = S + W, x = noise(N, 0.5);
       const { L, R } = render(x);
       let ll = 0, rr = 0, lr = 0, xx = 0;
       for (let i = S; i < Math.min(N, L.length); ++i) { ll += L[i] * L[i]; rr += R[i] * R[i]; lr += L[i] * R[i]; xx += x[i] * x[i]; }
       const left = Math.sqrt(ll / Math.max(1e-30, xx)), right = Math.sqrt(rr / Math.max(1e-30, xx));
       const corr = ll > 1e-12 && rr > 1e-12 ? lr / Math.sqrt(ll * rr) : 1;
-      return { left, right, pan: left + right > 1e-6 ? (right - left) / (right + left) : 0, width: Math.min(1, Math.max(0, 1 - corr)), short: L.length < N };
+      return { left, right, pan: left + right > 1e-6 ? (right - left) / (right + left) : 0, width: Math.min(1, Math.max(0, (1 - corr) / 2)), short: L.length < N };
     },
   };
   /** the period of a gain that moves, in frames, by its autocorrelation (0: none found) @param {{ gl: Float64Array, gr: Float64Array, n: number }} g */

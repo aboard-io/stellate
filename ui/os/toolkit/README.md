@@ -28,7 +28,7 @@ does not use it.
 - `iconpack.js`
 - `text.js`
 - `kit.js` includes `K.keyboard`, the shared piano geometry, key lights and hit regions.
-- `form.js`: the smart controls (`K.control`, `K.form`, `K.more`, `K.radar`, `K.xy`, `K.tiny`).
+- `form.js`: the smart controls (`K.control`, `K.form`, `K.more`, `K.xy`, `K.tiny`).
 - `cube.js`: `K.cube`, a place in three axes and its paths, from a description, seen five ways (WIRE, SLICES, FRAMES, RIBBON, TORUS).
 - `picture.js`: `K.picture`, an effect's measured picture (taps, response, transfer, cycle, field) with its handles on it (docs/PICTURES.md).
 - `studio.js` and `studio.css` provide `K.studio`, the scrolling LO-RES surface. It owns the sticky transport, section previews, step controls, piano, pickers, confirmations and accessible mirrors. The canvas stays one screen tall. Pointer hits use the full document coordinates as it scrolls. A studio supplies data, labels and command callbacks. Add new widgets here so other studios can use them.

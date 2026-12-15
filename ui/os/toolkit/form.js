@@ -3,7 +3,6 @@
 //              lit button, up to three choices segments and more a pick, a counted number a field, any other a bar
 //   K.form     rows of them, laid out: a panel is a list of command names (HIG 12)
 //   K.more     a panel's fold: what you set once a song, out of the way until asked for (HIG 6)
-//   K.radar    a sound's character as a small read-only glyph (a preset tile, a track header): no handles, no text
 //   K.xy       two values turned together, as one point
 // Every handle of a shape is the command's own bound control (C.bind): its tip, its range, its ghost, the M and L
 // badges, and a right-click's MODULATE and AUTOMATE. Adds to window.S88K.
@@ -76,10 +75,13 @@ K.control = (id, x, y, w, h, cmd, args = {}, /** @type {any} */ o = {}) => {
 // ======================================================================= rows of controls
 // K.form(id, r, rows, o): each row a list of cells side by side (or one cell), K.ROW apart; returns the y after the
 // last. A cell: 'cmd' | { cmd, args, w, label, as, ... } (w: K.cols' spec, '1fr' or pixels) | { head: 'A CAPTION' }
-// | { radar: [cells] } (read for a face written before: drawn as its cells, bars) | { xy: [cell, cell], title, h } | { more: 'id', rows: [...], label } (a fold: its
+// | { radar: [cells] } (read for a face written before: its cells drawn as bars, rows of four ahead of the row's
+// other cells) | { xy: [cell, cell], title, h } | { more: 'id', rows: [...], label } (a fold: its
 // rows show when it is open) | { gap: px }. o.args: arguments offered to every command (each takes the ones it
 // declares: { t, k }); o.lw: the width of a field's or a pick's name; o.h: a control's height (K.H). o.tags: what is
 // true now ({ drum: true }); a cell with for: 'drum' (or '!drum') is there only then (docs/HIG.md 8: absent, not a ghost).
+// o.grid: the rows of a list share their columns (as many as its widest row has; a shorter row's cells in the first
+// of them), so the cells' left edges line up down the rows (docs/HIG.md 2, tabular).
 // A cell's id is the form's, a dot, and the cell's id, else its key argument, else its command.
 /** @param {any} cell @param {any} o */
 const argsFor = (cell, o) => {
@@ -89,8 +91,26 @@ const argsFor = (cell, o) => {
   return out;
 };
 const cellOf = (/** @type {any} */ x) => typeof x === 'string' ? { cmd: x } : x;
-// a row's cells: a radar's settings stand in the row as bars (docs/PICTURES-SURVEY.md: the radar edits nothing now)
-const cellsOf = (/** @type {any} */ row0) => (Array.isArray(row0) ? row0 : [row0]).map(cellOf).flatMap((/** @type {any} */ c) => c && Array.isArray(c.radar) ? c.radar.map(cellOf) : [c]);
+// a row's cells
+const cellsOf = (/** @type {any} */ row0) => (Array.isArray(row0) ? row0 : [row0]).map(cellOf);
+/** the rows with a radar's settings taken out as rows of four bars, ahead of the rest of their row (docs/PICTURES-SURVEY.md:
+ * the radar edits nothing now) @param {any[]} list */
+const unradar = list => list.flatMap((/** @type {any} */ row0) => {
+  const row = cellsOf(row0), radar = row.filter((/** @type {any} */ c) => c && Array.isArray(c.radar)).flatMap((/** @type {any} */ c) => c.radar.map(cellOf));
+  if (!radar.length) return [row0];
+  const rest = row.filter((/** @type {any} */ c) => !(c && Array.isArray(c.radar)));
+  return [...Array.from({ length: Math.ceil(radar.length / 4) }, (_, i) => radar.slice(4 * i, 4 * i + 4)), ...(rest.length ? [rest] : [])];
+});
+/** a shorter row's cells on a shared grid: each starts on a column; the columns left over widen its choices, the
+ * fewest first (their segments want the room), else its last cell @param {any[]} row @param {number[][]} grid the columns [x, w] @param {any} o @returns {number[][]} */
+const spans = (row, grid, o) => {
+  const opts = (/** @type {any} */ c) => { const d = C().describe(c.cmd, argsFor(c, o)); if (d.kind !== 'choice') return 0; const b = /** @type {any} */ (C().bind(c.cmd, argsFor(c, o))); return ((b && b.opts) || d.opts || []).length || 99; };
+  const n = row.map(() => 1), few = row.map((/** @type {any} */ c, i) => [opts(c), i]).filter(q => q[0] > 0).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(q => q[1]); // (the fewest choices first: they are the segments)
+  const to = few.length ? few : [row.length - 1];
+  for (let left = grid.length - row.length, j = 0; left > 0; --left, ++j) ++n[to[j % to.length]];
+  let at = 0;
+  return n.map(k => { const a = grid[at], b = grid[at + k - 1]; at += k; return [a[0], b[0] + b[1] - a[0]]; });
+};
 /** is this cell there now? @param {any} o */
 const here = o => (/** @type {any} */ c) => { const f = c && c.for; if (!f) return true; const not = f[0] === '!', tag = not ? f.slice(1) : f; return !!((o.tags || {})[tag]) !== not; };
 /** a cell's own id @param {any} c @param {number} [n] */
@@ -98,14 +118,16 @@ K.cellId = (c, n = 0) => c.id || (c.args && typeof c.args.key === 'string' ? c.a
 K.form = (id, r, rows, o = {}) => {
   const h = o.h || K.H, gap = o.gap != null ? o.gap : 6;
   let y = r.y, n = 0;
-  const walk = (/** @type {any[]} */ list) => {
+  const walk = (/** @type {any[]} */ list0) => {
+    const list = unradar(list0), plain = (/** @type {any[]} */ row) => row.every(c => c && c.cmd && c.w == null && !c.xy);
+    const cols = o.grid ? Math.max(0, ...list.map(r0 => cellsOf(r0).filter(here(o))).filter(plain).map(row => row.length)) : 0;
     for (const row0 of list) {
       const row = cellsOf(row0).filter(here(o)), first = row[0];
       if (!first) continue;
       if (first.gap) { y += first.gap; continue; }
       if (first.head != null) { K.section(r.x, y + 2, r.w, String(first.head), o.headCol || 'g4'); y += 14; continue; }
       if (first.more) { const open = K.more(String(first.more), r.x, y + 2, r.w, { label: first.label, tip: first.tip }); y += 20; if (open) walk(first.rows || []); continue; }
-      const rh = Math.max(...row.map((/** @type {any} */ c) => c.h || h)), cs = K.cols(r.x, r.w, row.map((/** @type {any} */ c) => c.w || '1fr'), gap);
+      const rh = Math.max(...row.map((/** @type {any} */ c) => c.h || h)), cs = cols > row.length && plain(row) ? spans(row, K.cols(r.x, r.w, Array(cols).fill('1fr'), gap), o) : K.cols(r.x, r.w, row.map((/** @type {any} */ c) => c.w || '1fr'), gap);
       row.forEach((/** @type {any} */ c, i) => {
         const cid = id + '.' + K.cellId(c, n), cx = cs[i][0], cw = cs[i][1]; ++n;
         if (c.xy) { const [a, b] = c.xy.map(cellOf).map((/** @type {any} */ q) => Object.assign(C().bind(q.cmd, argsFor(q, o)), q.label ? { label: q.label } : {})); K.xy(cid, cx, y, cw, rh, a, b, { title: c.title, col: c.col }); }
@@ -121,23 +143,10 @@ K.form = (id, r, rows, o = {}) => {
 /** the height K.form's rows take, without drawing (a panel sized to its form) @param {any[]} rows @param {any} [o] */
 K.formHeight = (rows, o = {}) => {
   const h = o.h || K.H; let t = 0;
-  const walk = (/** @type {any[]} */ list) => { for (const row0 of list) { const row = cellsOf(row0).filter(here(o)), f = row[0];
+  const walk = (/** @type {any[]} */ list) => { for (const row0 of unradar(list)) { const row = cellsOf(row0).filter(here(o)), f = row[0];
     if (!f) continue;
     if (f.gap) t += f.gap; else if (f.head != null) t += 14; else if (f.more) { t += 20; if (K.isMore(String(f.more))) walk(f.rows || []); } else t += Math.max(K.ROW, Math.max(...row.map((/** @type {any} */ c) => c.h || h)) + 4); } };
   walk(rows); return t;
-};
-
-// ======================================================================= the radar, a glyph
-// K.radar(x, y, s, fracs, col): several amounts of one sound (each 0..1) as one small shape, s across (under 40), to
-// tell sounds apart at a glance where a glyph is wanted (a preset tile, a track header). It edits nothing: no handles,
-// no names, no region. Set a value where it has a bar or a picture (docs/PICTURES-SURVEY.md).
-K.radar = (x, y, s, fracs, col) => {
-  const n = fracs.length; if (n < 3) return;
-  s = Math.min(39, s); const R = (s - 2) / 2, cx = x + s / 2, cy = y + s / 2;
-  const at = (/** @type {number} */ i, /** @type {number} */ f) => [Math.round(cx + Math.cos(-Math.PI / 2 + i * 2 * Math.PI / n) * R * f), Math.round(cy + Math.sin(-Math.PI / 2 + i * 2 * Math.PI / n) * R * f)];
-  G.poly(fracs.map((_, i) => at(i, 1)), 'g10', 1, true);
-  const pts = fracs.map((f, i) => at(i, 0.15 + 0.85 * clamp(+f || 0, 0, 1)));
-  G.fillPoly(pts, col || K.own || 'select'); G.poly(pts, 'white', 1, true);
 };
 
 // ======================================================================= the X-Y point

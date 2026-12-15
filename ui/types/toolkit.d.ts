@@ -567,7 +567,7 @@ interface PanelOpts { face?: Colour; col?: Colour; /** what the panel's things b
 /** a cell of K.form: a command's name, or the command with its own options, a caption, a shape, a fold */
 type FormCell = string | { cmd?: string; args?: CommandArgs; w?: string | number; h?: number; id?: string; label?: string | null; as?: 'bar' | 'field' | 'pick' | 'seg'; head?: string; gap?: number; text?: string; col?: Colour;
   radar?: FormCell[]; xy?: FormCell[]; title?: string; more?: string; rows?: (FormCell | FormCell[])[]; tip?: string; [k: string]: unknown };
-interface FormOpts { args?: CommandArgs; lw?: number; h?: number; gap?: number; headCol?: Colour; tags?: Record<string, boolean> }
+interface FormOpts { args?: CommandArgs; lw?: number; h?: number; gap?: number; headCol?: Colour; tags?: Record<string, boolean>; grid?: boolean }
 /** a panel drawn this frame and where its regions start */
 interface PanelBox extends Rect { title: string; at: number; layer: number; stop?: false }
 /** where a page's panels end */
@@ -746,7 +746,6 @@ interface S88KitApi {
   more(id: string, x: number, y: number, w: number, o?: { label?: string, less?: string, tip?: string, face?: Colour }): boolean; isMore(id: string): boolean;
   /** a named control's name width: the widest among those at the same left edge (docs/HIG.md 2, tabular) */
   labelW(x: number, w: number, label: string, lw?: number): number;
-  radar(x: number, y: number, s: number, fracs: number[], col?: Colour): void;
   xy(id: string, x: number, y: number, w: number, h: number, a: any, b: any, o?: { title?: string, col?: Colour, ids?: [string, string], curve?: (x: number) => number, draw?: (x: number, y: number, w: number, h: number) => void }): void;
   section(x: number, y: number, w: number, title: string, c?: Colour): void;
   bevel3(x: number, y: number, w: number, h: number, pressed: boolean | null | undefined, face: Colour, hi?: Colour, lo?: Colour): void;
@@ -1013,15 +1012,15 @@ interface CubeKit {
 interface PathsOpts { drop?: (i: number, dest: any) => void; col?: Colour; tools?: boolean; sound?: boolean; dropSound?: (n: number, dest: any) => void }
 
 // ======================================================================= K.picture (toolkit/picture.js)
-/** a handle on a picture: its role, its knob's place (0..1), set(v, merge) (a drag's values share its merge key: one
- * undo step), its name and its value said in units (text), the command it names (cmd, args), dir -1 when right or up
- * is less, def what a double-click puts back */
+/** a handle on a picture: its role, its knob's place (0..1, where the point stands), set(v, merge) (a drag's values
+ * share its merge key: one undo step), its name and its value said in units (text), the command it names (cmd, args),
+ * dir -1 when right or up is less, def what a double-click puts back */
 interface PictureHandleDesc { role: PictureRole; value: number; set(v: number, merge?: string): void; label?: string; text?: string; unit?: string; cmd?: string; args?: CommandArgs; dir?: number; def?: number }
-/** a picture, described: its kind, what the probe measured, its handles, its colour, the window in beats (taps, cycle),
+/** a picture, described: its kind, what the probe measured, its handles, its colour, the window in beats (taps; a cycle's own from its period when not given),
  * the glyph's click and the command it names, a tip */
 interface PictureDesc { kind: PictureKind; data?: PictureData | null; handles?: PictureHandleDesc[]; col?: Colour; beats?: number; click?: () => void; cmd?: string; tip?: string }
 /** a picture's own state between frames; m: what the last frame drew (the tests read it) */
-interface PictureState { sel: number; pend: Map<string, number> | null; hs?: PictureHandleDesc[]; from?: number[] | null; at?: number[] | null; k?: number; mg?: string;
+interface PictureState { sel: number; pend: Map<string, number> | null; hs?: PictureHandleDesc[]; from?: number[] | null; at?: number[] | null; k?: number; mg?: string; kv?: Map<string, number> | null; resets?: number; box?: Rect;
   m?: { step: 'glyph' | 'face' | 'full'; read: number; guide: number; handle: number; grab: number; texts: number } }
 interface PictureKit {
   (id: string, x: number, y: number, w: number, h: number, o: PictureDesc): void;
@@ -1029,4 +1028,6 @@ interface PictureKit {
   PIX: { read: number; guide: number; handle: number; grab: number; reach: number; rail: number; band: number; gap: number };
   LADDER: { glyph: number; face: number };
   state(id: string): PictureState | undefined;
+  /** a handle of this picture is being dragged (a page measuring again asks the probe for a draft) */
+  dragging(id: string): boolean;
 }

@@ -19,10 +19,11 @@ In SPL an effect says `picture taps` (one of the five, at most one an effect) an
 role once, each knob a control). `ui/os/core/spl-effect.js` reads them; `K.picture` draws them. These are another
 builder's this round. This survey names the pages and controls that should use them.
 
-The radar is gone as a control (this round, `ui/os/toolkit/form.js`): `K.radar(x, y, s, fracs, col)` is now a
-read-only glyph under 40 px, for a preset tile or a track header, and no page draws one yet. The VOICE face's
-radar (KEY, DRIVE, WIDE, ACCENT, GLIDE) and the singer's two (THE CHOIR's PURE, SCATTER, SPREAD, BLEND, STAGE; THE
-SINGER's EFFORT, RING, OPEN, TONGUE, NASAL, GROWL) are labelled bars now.
+The radar is gone (`ui/os/toolkit/form.js`): no `K.radar` is left, as a control or as a glyph, since nothing drew
+one. The VOICE face's radar (KEY, DRIVE, WIDE, ACCENT, GLIDE) and the singer's two (THE CHOIR's PURE, SCATTER,
+SPREAD, BLEND, STAGE; THE SINGER's EFFORT, RING, OPEN, TONGUE, NASAL, GROWL) are labelled bars now. A face written
+with a `radar:` is still read: K.form lays its settings out as rows of four bars over the face's rows, and VOICE's
+rows share their columns (`grid`), so the bars' left edges line up down them (HIG 2).
 
 ## Already pictures
 
