@@ -2,11 +2,11 @@
 # name<TAB>FNV-1a 64 of the 16-bit output (tests/s88golden.cpp; S88_UPDATE_GOLDEN=1 rewrites)
 acid-jam.json	54da1396b93d4696
 acid-line.json	804ee5b4d65914a8
-band-acid-house.json	f76d3b837a78a00b
+band-acid-house.json	119364bdf2356f10
 band-afrobeat.json	1c15fb36637fdcab
-band-bossa.json	2bbe1a0dea8a3c75
-band-jazz.json	61a9c777433c55b0
-band-river-road.json	115f744bacde0b75
+band-bossa.json	c21591ad26b2ba87
+band-jazz.json	4a8ca768dac89dbf
+band-river-road.json	52c472bca6610b08
 channel-88.json	b5aab01f9eeb0eef
 chant-beat.json	c6cf8a0e4bcb6c97
 choir.json	afa9a901d273e057

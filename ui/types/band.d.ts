@@ -267,6 +267,8 @@ interface BandRecord extends Partial<BandKept> {
   text?: BandChantText; cast?: { voice: string; sing: Record<string, number> };
   units?: { start: number; bars: number; si: number }[]; style?: string;
   produced?: { density: number; reverbScale: number }; mixProfile?: string;
+  /** the slots one shared space emptied, and each track's sends to them (spaceSong; B.addMember puts them back) */
+  space?: { fx: BandFx[]; was: [number, number][] };
   layers?: { track: number; of: number }[]; pack?: { t: number; type: string }[];
   budget?: { peak: number; pool: number; thinned: string[] };
   arranged?: { lanes: number; throws: number; mangles: number; hp: number };
