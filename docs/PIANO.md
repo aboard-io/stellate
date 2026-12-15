@@ -15,6 +15,8 @@ The whole survey is in `docs/piano-survey.json`, and it is rebuilt by:
     node tests/piano-model.test.mjs                                      # the model's own checks, about 20 s
     node tools/piano_targets.mjs                                         # MODEL GRAND against section 5, 7 s
     node tools/piano_compare.mjs                                         # MODEL GRAND against WARM GRAND, partials
+    node tools/piano_measure.mjs --ref DIR                               # the recorded concert grand (section 9)
+    node tools/piano_fit.mjs --ref DIR --eval --tag after; --report      # MODEL GRAND's loss against it
 
 Nothing here can be judged by ear. These numbers say where the sound differs from a recording. A listener still has
 to decide whether the result sounds like a piano.
@@ -270,44 +272,46 @@ Where it misses, and why:
 
 What the model must hit. "Measured" means measured here from the repo's recordings (WARM GRAND unless said, section 3),
 with the tolerance the measurement can support. "Literature" means a published figure, cited. "Open" means neither
-the repo nor a number I can cite settles it: the recordings in section 6 would.
+the repo nor a number I can cite settles it: the recordings in section 6 would. The last column is that recording
+(section 9): where it disagrees with the target, the recording wins, and section 9.1 says how. The MODEL GRAND
+column is the model before it was fitted to the recording; section 9.5 has it after.
 
-| quantity | where | target | tolerance | source | present CONCERT GRAND | MODEL GRAND (section 8) |
-|---|---|---|---|---|---|---|
-| B | C1 (24) | 1.8e-4 | factor 1.5 | measured | 3.9e-5 at 21 (miss) | 1.8e-4 (ok) |
-| B | C2 (36) | 1.4e-4 | factor 1.5 | measured (GRAND PIANO A#1: 4e-5) | 4.0e-5 at 33 (low) | 1.55e-4 (ok) |
-| B | C3 (48) | 1.9e-4 | 30% | measured | 7.9e-5 at 45 (low) | 1.7e-4 (ok) |
-| B | A#3 to D4 (58 to 62) | 2.4e-4 to 3.2e-4 | 30% | measured, both pianos | 3.2e-4 (ok) | 2.6e-4 at 58 (ok) |
-| B | A#4 to D5 (70 to 74) | 6.9e-4 to 8.9e-4 | 30% | measured, both pianos | 9.0e-4 at 69 (ok) | 6.7e-4 at 70 (ok) |
-| B | C6 (84) | 2.6e-3 | 30% | measured | 9.0e-4 at 81 (low) | 2.6e-3 (ok) |
-| B | A6 (93) | 6e-3 to 1.1e-2 | factor 2 | measured, 5 to 6 partials | 2.0e-3 (low) | 6.5e-3 (ok) |
-| B | A7 (105) | about 2e-2 | factor 2 | measured, 3 partials | 2.0e-3 (miss) | 2.3e-2 (ok) |
-| B, shape | whole compass | lowest near the bass break, rising about 100 times to the top; wound strings their own curve | | Conklin 1996 III; Rigaud et al. 2013 | flat by zone | two exponentials in the key, lowest near 40 (1.6e-4), about 140 times higher at 105 |
-| stretch | A7 against A4 | sharp; size from B | | Railsback 1938; model from B | none (equal) | from B: partial 1 -31 cents at 21, +24 at 105 (octaves matched by partials) |
-| contact time | bass to top | about 4 ms to under 1 ms | 25% | literature: Askenfelt and Jansson (KTH lecture) | no hammer | 2.5 to 2.9 ms at 21, 3.1 to 3.7 at 36, 1.9 to 2.3 at 60, 0.8 to 1.1 at 84, 0.32 to 0.43 at 108 (velocity 32 to 96) (ok) |
-| contact time | with dynamics | +/-20% around mf from p to ff, shorter when louder | | literature: same | no hammer | 60: 2.3 ms at velocity 32 to 1.9 at 96, about 10% each way (ok) |
-| contact, bass | | about a tenth of the fundamental period; more than one contact allowed | | literature: same; Hall | 21: 2.5 to 2.9 ms against a 36 ms period, two contacts at 127; 24: two from velocity 32, three at 127 (ok) |
-| strike point | | about 1/8, nearer 1/12 to 1/16 at the top | | literature: Chaigne and Askenfelt 1994; Conklin 1996 | | 0.122 to 72, then nearer, 1/16 at 108 (as built) |
-| level span | soft to loud | 16 to 25 dB from a quiet to a loud blow, peak | 4 dB | measured (v2 to v4) | 8 to 13 dB (narrow) | 16 to 23 dB at every key from 21 to 105 (ok) |
-| brightness | C1 to C6 | 4-16 kHz share rises 1.3 to 1.7 dB a dB of level; 0.6 to 0.8 at A6, A7 | 0.3 dB/dB | measured | 1.7 to 1.9 at 21 to 45 (over a narrow span), 0.8 to 1.1 at 57, 60, under 0.3 at 69 and 105, negative at 81 | 2.2 at 21 and 24, 2.0 at 36 and 58, 1.8 at 48 and 70 (steep, the bass outside the tolerance), 0.7 at 84 (shallow), 0 at 93, -0.2 at 105 (miss: section 8.5) |
-| centroid rise | v2 to v4 | x2.1 to x2.5 from C1 to A#4, x1.8 at C6, x1.35 at A6, A7 | 25% | measured | x1.9 in the bass falling to x1.05 at 105 | x2.04 at 24 and 36, 2.03 at 48, 2.01 at 58, 1.85 at 70, 1.56 at 84, 1.35 at 93, 1.27 at 105 (all within 25%) |
-| centroid, soft | middle (58) | about 570 Hz at v2 | 25% | measured | 1300 Hz at 60, v32 | 545 Hz at 58, velocity 32 (ok) |
-| attack 10-90% | middle and treble | 3.5 to 11 ms (5 at A#3) | 50% | measured | 30 to 71 ms at 57 to 60 | 4 to 10 ms at 58 to 105 (ok) |
-| attack 10-90% | C2 | about 22 ms | 50% | measured | 10 ms at 33 | 10.7 ms at 36 (just short; this reading jumps between the knock's peak near 10 ms and the strings' near 40) |
-| early decay p1 | C6, A6, A7 | -54, -118, -127 dB/s | 30% | measured | -58 (81), -120 (93), -91 (105) | -42, -105, -91 (ok) |
-| second stage p1 | C6, A6, A7 (0.3 to 1 s) | -14, -39, -29 dB/s | 40% | measured | +3, -30, -4 | -14, -31, -32 (ok) |
-| decay vs frequency | per note | high partials faster: b1 about 1.3 /s (C1) to 7.5 /s (C6); b3 1e-8 to 2e-8 s in the bass, a few 1e-9 above | factor 2 | measured, loose fits | late rate identical in every partial (miss) | each partial its own loss, sigma + b3 w^2 from the tables, plus what the bridge takes |
-| aftersound slope | by register | two slopes, the second set by the unison coupling | | open (needs long notes); Weinreich 1977 for the form | envelope on a loop | two slopes where a key has three strings (the eigenmodes of the unison) |
-| T60 of p1 | by register | | | open (needs long notes) | 73 s at 21 to 7 s at 105, from the envelope | late slope -2.5 dB/s at 21 (24 s), -6 at 60 (10 s), -17 at 81 (3.5 s) |
-| unison beats | A#3 to C6 | 1 to 1.6 Hz on p1, 7 to 14 dB deep, a different rate on p2 | rate 30%, depth 4 dB | measured | fixed detune, beats in proportion to n | p1 1.0 Hz 10 dB at 58, 1.0 Hz 7 dB at 70, 0.9 Hz 3 dB at 84, read over 2 s as WARM GRAND's (ok, 84 shallow) |
-| unison beats | A6 to A7 | 2 to 4 Hz on p1, partials apart | 40% | measured | loop flutter at 9.9 Hz | p1 1.4 Hz at 93, 1.3 at 105 (inside the tolerance, slow) |
-| knock, first 50 ms | bass and middle | -11 to -18 dB re partials at a loud blow | 4 dB | measured | -8 to -20 (ok) | -22 at 24 (the edge), -17 to -10 at 36 to 70 (ok) |
-| knock | C5 to C6 | about -6 dB | 4 dB | measured | -6 to -9 (ok) | -8 at 84 (ok) |
-| knock | A7 | about 0 dB | 4 dB | measured | -6 | 0 at 105 (ok) |
-| knock with dynamics | bass | rises with the blow | | measured (24: -31 to -18) | rises at 21 (-28 to -17), flat at 105 | rises 15 dB at 24 from velocity 32 to 127 (ok) |
-| phantom partials | bass forte | sums `f_m + f_n` growing with amplitude squared | | literature: Conklin 1999; Bank and Sujbert 2005 | none | none (not modelled) |
-| damper fall | bass to treble | slower in the bass, a residue; none in the top 1.5 octaves | | open (no key-up recordings); dampers' extent is standard | -87 to -110 dB/s everywhere, top damped (miss) | key up: -49 dB/s at 21, -45 at 45, -54 at 60, -90 at 81, faster above; none from 90 up (ok) |
-| sympathetic | pedal down | the other strings ring at their own partials | | open (no pedal recordings) | fundamentals only (Soundboard.h) | all strings open: Soundboard.h's courses ring, the unstruck ones at three partials tuned to the model's stretch; -16 dB re the held note at 48 |
+| quantity | where | target | tolerance | source | present CONCERT GRAND | MODEL GRAND (section 8) | REF GRAND, recorded (section 9) |
+|---|---|---|---|---|---|---|---|
+| B | C1 (24) | 1.8e-4 | factor 1.5 | measured | 3.9e-5 at 21 (miss) | 1.8e-4 (ok) | 2.48e-4 (the target 27% low) |
+| B | C2 (36) | 1.4e-4 | factor 1.5 | measured (GRAND PIANO A#1: 4e-5) | 4.0e-5 at 33 (low) | 1.55e-4 (ok) | 1.34e-4 (ok) |
+| B | C3 (48) | 1.9e-4 | 30% | measured | 7.9e-5 at 45 (low) | 1.7e-4 (ok) | 1.16e-4 (the target 64% high) |
+| B | A#3 to D4 (58 to 62) | 2.4e-4 to 3.2e-4 | 30% | measured, both pianos | 3.2e-4 (ok) | 2.6e-4 at 58 (ok) | 2.27e-4 at 57, 3.14e-4 at 60 (ok) |
+| B | A#4 to D5 (70 to 74) | 6.9e-4 to 8.9e-4 | 30% | measured, both pianos | 9.0e-4 at 69 (ok) | 6.7e-4 at 70 (ok) | 7.39e-4 at 69, 1.10e-3 at 72 (ok) |
+| B | C6 (84) | 2.6e-3 | 30% | measured | 9.0e-4 at 81 (low) | 2.6e-3 (ok) | 2.7e-3 from the curve; 84's own fit is poor (ok) |
+| B | A6 (93) | 6e-3 to 1.1e-2 | factor 2 | measured, 5 to 6 partials | 2.0e-3 (low) | 6.5e-3 (ok) | 8.6e-3 (ok) |
+| B | A7 (105) | about 2e-2 | factor 2 | measured, 3 partials | 2.0e-3 (miss) | 2.3e-2 (ok) | 1.9e-2 from the curve (ok) |
+| B, shape | whole compass | lowest near the bass break, rising about 100 times to the top; wound strings their own curve | | Conklin 1996 III; Rigaud et al. 2013 | flat by zone | two exponentials in the key, lowest near 40 (1.6e-4), about 140 times higher at 105 | exp(-7.281 + 0.0916 (k - 69)) + exp(-12.103 - 0.0829 (k - 69)), rms 8% (the form holds) |
+| stretch | A7 against A4 | sharp; size from B | | Railsback 1938; model from B | none (equal) | from B: partial 1 -31 cents at 21, +24 at 105 (octaves matched by partials) | partial 1 re A4: -31 at Bb0, -21 at C1, -14 at C2, -1 at C3, +2 at C5, +3 at C6, +7 at A6, +10 at C7, about +40 at A7 and C8 |
+| contact time | bass to top | about 4 ms to under 1 ms | 25% | literature: Askenfelt and Jansson (KTH lecture) | no hammer | 2.5 to 2.9 ms at 21, 3.1 to 3.7 at 36, 1.9 to 2.3 at 60, 0.8 to 1.1 at 84, 0.32 to 0.43 at 108 (velocity 32 to 96) (ok) | not measurable from audio |
+| contact time | with dynamics | +/-20% around mf from p to ff, shorter when louder | | literature: same | no hammer | 60: 2.3 ms at velocity 32 to 1.9 at 96, about 10% each way (ok) | not measurable |
+| contact, bass | | about a tenth of the fundamental period; more than one contact allowed | | literature: same; Hall | 21: 2.5 to 2.9 ms against a 36 ms period, two contacts at 127; 24: two from velocity 32, three at 127 (ok) | not measurable |
+| strike point | | about 1/8, nearer 1/12 to 1/16 at the top | | literature: Chaigne and Askenfelt 1994; Conklin 1996 | | 0.122 to 72, then nearer, 1/16 at 108 (as built) | not measurable |
+| level span | soft to loud | 16 to 25 dB from a quiet to a loud blow, peak | 4 dB | measured (v2 to v4) | 8 to 13 dB (narrow) | 16 to 23 dB at every key from 21 to 105 (ok) | 15 to 33 dB from pp to ff (wider than the target) |
+| brightness | C1 to C6 | 4-16 kHz share rises 1.3 to 1.7 dB a dB of level; 0.6 to 0.8 at A6, A7 | 0.3 dB/dB | measured | 1.7 to 1.9 at 21 to 45 (over a narrow span), 0.8 to 1.1 at 57, 60, under 0.3 at 69 and 105, negative at 81 | 2.2 at 21 and 24, 2.0 at 36 and 58, 1.8 at 48 and 70 (steep, the bass outside the tolerance), 0.7 at 84 (shallow), 0 at 93, -0.2 at 105 (miss: section 8.5) | 1.6 to 2.0 dB a dB in the middle, mf to ff; 0.6 to 0.9 at A5 to C6, 0.15 to 0.4 at A6 to C7 (the target low in the middle, high at the top) |
+| centroid rise | v2 to v4 | x2.1 to x2.5 from C1 to A#4, x1.8 at C6, x1.35 at A6, A7 | 25% | measured | x1.9 in the bass falling to x1.05 at 105 | x2.04 at 24 and 36, 2.03 at 48, 2.01 at 58, 1.85 at 70, 1.56 at 84, 1.35 at 93, 1.27 at 105 (all within 25%) | x1.25 to x1.6 from mf to ff, x1.8 at C1, x1.1 to x1.3 at the top (a different pair of dynamics: no conflict) |
+| centroid, soft | middle (58) | about 570 Hz at v2 | 25% | measured | 1300 Hz at 60, v32 | 545 Hz at 58, velocity 32 (ok) | mf 960 Hz at 57, 680 at 60 |
+| attack 10-90% | middle and treble | 3.5 to 11 ms (5 at A#3) | 50% | measured | 30 to 71 ms at 57 to 60 | 4 to 10 ms at 58 to 105 (ok) | 9.5 to 28 ms at 57 to 72, 4 to 13 above (the target short in the middle) |
+| attack 10-90% | C2 | about 22 ms | 50% | measured | 10 ms at 33 | 10.7 ms at 36 (just short; this reading jumps between the knock's peak near 10 ms and the strings' near 40) | 54 ms at C2, 67 at C1 (the target short) |
+| early decay p1 | C6, A6, A7 | -54, -118, -127 dB/s | 30% | measured | -58 (81), -120 (93), -91 (105) | -42, -105, -91 (ok) | -64, -66, -72 dB/s (A6 and A7 half the target) |
+| second stage p1 | C6, A6, A7 (0.3 to 1 s) | -14, -39, -29 dB/s | 40% | measured | +3, -30, -4 | -14, -31, -32 (ok) | -12, -20, -56 dB/s (A6 half, A7 twice the target) |
+| decay vs frequency | per note | high partials faster: b1 about 1.3 /s (C1) to 7.5 /s (C6); b3 1e-8 to 2e-8 s in the bass, a few 1e-9 above | factor 2 | measured, loose fits | late rate identical in every partial (miss) | each partial its own loss, sigma + b3 w^2 from the tables, plus what the bridge takes | each partial's own rate, faster up the series (ring tables, docs/piano-survey.json) |
+| aftersound slope | by register | two slopes, the second set by the unison coupling | | open (needs long notes); Weinreich 1977 for the form | envelope on a loop | two slopes where a key has three strings (the eigenmodes of the unison) | two slopes then a long tail: partial 1 falls 25 to 45 dB in the first second, then 1 to 4 dB/s |
+| T60 of p1 | by register | | | open (needs long notes) | 73 s at 21 to 7 s at 105, from the envelope | late slope -2.5 dB/s at 21 (24 s), -6 at 60 (10 s), -17 at 81 (3.5 s) | partial 1's late T60: 50 to 130 s in the bass, 41 to 55 s at C4, 21 to 25 s at A4 to C5, 12 s at F#5, 9 s at A5 to Eb6, 5 s at A6 |
+| unison beats | A#3 to C6 | 1 to 1.6 Hz on p1, 7 to 14 dB deep, a different rate on p2 | rate 30%, depth 4 dB | measured | fixed detune, beats in proportion to n | p1 1.0 Hz 10 dB at 58, 1.0 Hz 7 dB at 70, 0.9 Hz 3 dB at 84, read over 2 s as WARM GRAND's (ok, 84 shallow) | 0.1 to 0.4 Hz on p1 at A1 to C5, 6 to 19 dB deep (the target was the short samples' 1 Hz floor: wrong) |
+| unison beats | A6 to A7 | 2 to 4 Hz on p1, partials apart | 40% | measured | loop flutter at 9.9 Hz | p1 1.4 Hz at 93, 1.3 at 105 (inside the tolerance, slow) | 1.8 Hz at A6, 5.4 at A7 (ok) |
+| knock, first 50 ms | bass and middle | -11 to -18 dB re partials at a loud blow | 4 dB | measured | -8 to -20 (ok) | -22 at 24 (the edge), -17 to -10 at 36 to 70 (ok) | -14 to -19 in the bass, -5 to -12 in the middle (ok) |
+| knock | C5 to C6 | about -6 dB | 4 dB | measured | -6 to -9 (ok) | -8 at 84 (ok) | -6.4 at C6, -9.3 at Eb6 (ok) |
+| knock | A7 | about 0 dB | 4 dB | measured | -6 | 0 at 105 (ok) | +7 at A7, +7 at C8 (the target 7 dB low) |
+| knock with dynamics | bass | rises with the blow | | measured (24: -31 to -18) | rises at 21 (-28 to -17), flat at 105 | rises 15 dB at 24 from velocity 32 to 127 (ok) | mf to ff: -33 to -15 at C1, -22 to -19 at A1, -20 to -13 at C2 (ok; the pp takes' knock reads the room's noise) | |
+| phantom partials | bass forte | sums `f_m + f_n` growing with amplitude squared | | literature: Conklin 1999; Bank and Sujbert 2005 | none | none (not modelled) | |
+| damper fall | bass to treble | slower in the bass, a residue; none in the top 1.5 octaves | | open (no key-up recordings); dampers' extent is standard | -87 to -110 dB/s everywhere, top damped (miss) | key up: -49 dB/s at 21, -45 at 45, -54 at 60, -90 at 81, faster above; none from 90 up (ok) | not recorded |
+| sympathetic | pedal down | the other strings ring at their own partials | | open (no pedal recordings) | fundamentals only (Soundboard.h) | all strings open: Soundboard.h's courses ring, the unstruck ones at three partials tuned to the model's stretch; -16 dB re the held note at 48 | not recorded |
 
 Use these as a check list, not a fit: the model's parameters should be physical (mass, stiffness, length) and these
 numbers should fall out of them.
@@ -414,9 +418,11 @@ sounds only through the bridge.
 
 ### 8.2 Measured against the TARGETS
 
-`node tools/piano_targets.mjs` renders MODEL GRAND through the shipped wasm and checks every row of section 5 that a
-number can check (about 7 s; `--only knock`, `--json out.json`). It reads 62 of 69 in; the last column of section 5
-has the numbers, and section 8.5 the seven misses.
+Sections 8.2 to 8.5 describe the model before it was fitted to the recorded grand (section 9).
+
+At that time, `node tools/piano_targets.mjs` checked every row of section 5 that a number can check, and read 62 of
+69 in. The last column but one of section 5 has the numbers, and section 8.5 the seven misses. The tool now checks
+the recording's own numbers instead: 186 rows, about 45 s (`--only knock`, `--json out.json`, section 9.5).
 
 Contact time (native, `build/piano_probe contact`), velocity 32, 64, 96: 21 2.9, 2.6, 2.5 ms; 36 3.7, 3.4, 3.1; 48
 2.9, 2.7, 2.6; 60 2.3, 2.1, 1.9; 72 1.9, 1.6, 1.4; 84 1.1, 1.0, 0.8; 96 0.68, 0.60, 0.55; 108 0.43, 0.36, 0.32.
@@ -518,6 +524,308 @@ The numbers say the model is a piano in the ways a second of recording can measu
   naturally?
 - **Repeated notes.** Strike one key again while it rings: two voices sum; does it sound like one string?
 
+## 9. Fitted to a recorded concert grand
+
+2026-12-15. Section 6 asked for long notes at several dynamics. They exist now: 62 single notes of a concert grand,
+pp, mf and ff, each held until it dies (5 to 60 s), 44.1 kHz, 16 bit, in a quiet room. In the tools and the survey
+the set is called REF GRAND. The files live outside the repository and are never committed or shipped. The repository
+keeps only what is measured from them (`docs/piano-survey.json`, section `REF GRAND (recorded concert grand, pp mf
+ff)`) and the tables fitted to them (`Piano.cpp`). `tools/piano_measure.mjs` reads them with its own AIFF reader
+and runs nothing from their folder.
+
+    node tools/piano_measure.mjs --ref DIR [--out docs/piano-survey.json]      # the takes into the survey, about 40 s
+    node tools/piano_measure.mjs DIR/Piano.ff.C4.aiff --key 60 --long          # one take, the ring to 25 s
+    node tools/piano_fit.mjs --ref DIR --fit ...                               # the fit: the top of the tool has the steps
+
+### 9.1 The takes, and where the earlier targets were wrong
+
+24 keys: A0 to C8 in minor thirds (A, C, Eb, Gb), all three dynamics on most. Five takes are named for one note and
+sound another, so `refSurvey` assigns each take by its measured pitch:
+- ff.A0 sounds Bb0;
+- pp.C1 sounds B0;
+- ff.Bb0 sounds C1, and the take named C1 is kept;
+- mf.A7 sounds Ab7;
+- mf.C8 sounds B7.
+
+The noise floor is -80 to -90 dBFS, with room hum at about 108, 157, 176 and 295 Hz. The pp takes' top octave
+(4-16 kHz) is the room, not the piano. `f0` and `B` are fitted on the loudest take of each key (up to 30 partials
+below 2 kHz plus 20 `f0`), and the other takes are read on that curve.
+
+Section 5's last column has the recording beside each target. The targets from the short samples were wrong in four
+ways, and right in most other rows:
+
+- **The ring.** The targets had no T60: their rows were open. The recording's partial 1 rings for a late T60 of:
+  - 50 to 130 s in the bass;
+  - 41 to 55 s at C4;
+  - 21 to 25 s at A4 to C5;
+  - 12 s at F#5;
+  - 9 s at A5 to Eb6;
+  - 5 s at A6.
+
+  The model before the fit fell about four times too fast (a T60 of 24 s at A0, 10 s at C4, 3.5 s at A5). Measured
+  over the whole ring, that was its largest error: 17 to 27 dB in the 3 to 25 s windows at ff.
+- **The beats.** In the middle they are 0.1 to 0.4 Hz, 6 to 19 dB deep. The 1 to 1.6 Hz target came from 1.75 s
+  samples, which cannot show anything slower than about 1 Hz. At A6 and A7 (1.8 and 5.4 Hz) the target held.
+- **The dynamic range.** pp to ff spans 15 to 33 dB by peak, against the target's 16 to 25 (WARM GRAND's v2 to v4
+  are not pp and ff). In the middle, brightness rises 1.6 to 2.0 dB a dB from mf to ff, not 1.3 to 1.7. At A6 to C7
+  it rises only 0.15 to 0.4 dB a dB.
+- **The attack is slower.**
+  - 9.5 to 28 ms at 57 to 72, against 3.5 to 11 ms;
+  - 54 ms at C2, against 22 ms.
+
+  The decay in the first second at A6 and A7 is half the targets' rate (-66 and -72 dB/s, against -118 and -127).
+  The knock at A7 is +7 dB over the strings, against 0.
+
+Smaller corrections:
+- `B` at C3 is 1.16e-4, against 1.9e-4.
+- `B` at C1 is 2.48e-4, against 1.8e-4.
+- The B curve refits to `exp(-7.281 + 0.0916 (k - 69)) + exp(-12.103 - 0.0829 (k - 69))`, rms 8%. Before, it was
+  `-7.54, 0.104, -9.56, -0.020`.
+- Tuned to its own A4 (about +4 cents), the recorded grand is stretched more than the model was:
+  - -31 cents at Bb0, -21 at C1 and -14 at C2;
+  - +7 at A6 and +10 at C7;
+  - about +40 at A7 and C8.
+
+### 9.2 The method
+
+`tools/piano_fit.cpp` (native, built with `-DPIANO_FIT` against `Piano.cpp`) renders one key at 44.1 kHz and scores
+it against that key's takes. `tools/piano_fit.mjs` drives it: a job per key, the CMA-ES, the smoothing and the
+report.
+
+- **The loss** is computed the same way for the recording and the model. Both are aligned at the point where the
+  1 ms envelope first reaches 10% of its peak. Every level is floored at the take's own noise (its last second) plus
+  3 dB, so the model is never asked to match the room. Per take, the loss is `S + L/2 + D/2 + A/4`:
+  - S: a multi-resolution log-magnitude STFT (256, 1024 and 4096 points), in third-octave bands, over the first
+    1.5 s, mean absolute dB;
+  - L: each of the first 16 partials' level in the windows 0.05-0.3, 0.3-1, 1-3, 3-10 and 10-25 s (the long ring);
+  - D: those partials' decay slopes in the same windows, weighted by min(T, 4)/2;
+  - A: the attack envelope from -5 to 100 ms.
+
+  One gain per key, found by golden section, takes out the absolute level. pp, mf and ff are scored together.
+- **The fit.** The CMA-ES (Hansen's tutorial form) searches 14 physical numbers a key, plus one hammer speed for each
+  take:
+  - the hammer: mass, felt force at 1 mm, felt exponent and hysteresis;
+  - the strike point and the hammer's width;
+  - the losses: sigma, b3 and the bridge coupling eps;
+  - the unison: its detune, the horizontal share of the blow and how unevenly it meets the strings;
+  - the board's drive and the knock's level and tilt.
+
+  The tuning and `B` are fixed from the survey. The first fit started from the old tables and ran 90 generations
+  (about 1260 renders a key, 6 minutes for every key on 16 cores).
+- **The smoothing.** Each parameter goes through a least-squares linear spline on knots every 9 keys from 21 to 108,
+  with a second-difference penalty, in the logarithm for the parameters that scale. The 88 keys stay one instrument,
+  and a parameter the loss cannot pin down follows its neighbours.
+
+  The smoothed tables lose some of what the free fit gained, so the fit was run again. The second fit started from
+  the smoothed tables and was pulled toward them by a prior (weight 30, the knock tilt left free), then smoothed again.
+- **The balance.** GAIN, the key-to-key trim, comes from the takes' peaks against the model's under the smoothed
+  tables. The output constant is set so C3 at velocity 100 keeps its RMS level: -26.88 dB, -26.93 before.
+- **Held out.** The fit never sees Eb2, Gb3, Eb4, Gb5 or Eb6 (39, 54, 63, 78, 87). Their loss under the smoothed
+  tables says whether the tables generalise.
+
+### 9.3 The loss, before and after
+
+"Fitted" is each key's own best fit (the second fit). "After" is the shipped tables. The S, L, D and A terms are
+given for each take after the fit.
+
+| key | held out | before | fitted | after | after, S/L/D/A by take |
+|---|---|---|---|---|---|
+| 22 Bb0 | | 15.98 | 11.21 | 12.02 | pp 3.4/5.6/2.1/9.6, ff 7.8/8.4/2.1/5.0 |
+| 23 B0 | | 9.55 | 7.93 | 8.42 | pp 3.6/5.1/1.4/6.6 |
+| 24 C1 | | 14.84 | 7.73 | 8.97 | mf 4.9/4.2/1.8/4.9, ff 4.5/4.1/1.5/6.2 |
+| 33 A1 | | 20.90 | 9.48 | 11.00 | pp 6.7/5.2/1.8/7.2, mf 4.8/6.6/2.1/5.1, ff 5.6/5.7/1.8/4.6 |
+| 36 C2 | | 20.81 | 8.84 | 10.91 | pp 4.7/6.6/2.2/3.4, mf 5.4/7.1/2.6/4.1, ff 5.7/6.9/2.5/4.1 |
+| 39 Eb2 | yes | 19.00 | | 11.59 | pp 5.1/7.2/2.9/3.1, mf 5.0/8.4/2.9/3.2, ff 6.2/8.3/2.7/2.5 |
+| 45 A2 | | 22.79 | 8.76 | 10.11 | pp 4.3/7.2/2.4/6.1, mf 3.7/6.7/2.8/4.1, ff 4.7/6.5/2.9/3.4 |
+| 48 C3 | | 24.95 | 10.83 | 11.53 | pp 4.8/6.1/2.2/3.2, mf 6.1/7.9/3.5/2.8, ff 5.6/8.2/3.8/2.8 |
+| 54 Gb3 | yes | 20.86 | | 10.28 | pp 5.0/7.0/2.5/3.8, mf 4.1/5.3/3.2/3.5, ff 5.6/6.1/3.4/2.4 |
+| 57 A3 | | 23.14 | 9.42 | 11.44 | pp 7.8/9.9/2.2/3.8, mf 6.0/6.3/2.0/2.8, ff 4.7/4.3/2.8/1.6 |
+| 60 C4 | | 21.96 | 10.18 | 11.98 | pp 5.1/8.8/3.6/5.4, mf 5.2/4.7/3.0/5.2, ff 5.6/6.7/4.3/7.6 |
+| 63 Eb4 | yes | 19.77 | | 12.21 | pp 5.8/6.2/2.8/2.7, mf 6.2/7.2/4.2/1.9, ff 7.5/7.4/3.2/2.1 |
+| 69 A4 | | 21.08 | 10.60 | 11.43 | pp 6.4/5.0/3.2/16.4, mf 5.2/4.4/3.6/3.1, ff 5.1/4.7/3.8/1.8 |
+| 72 C5 | | 20.67 | 9.46 | 11.15 | pp 4.5/4.5/3.2/4.9, mf 4.8/4.9/2.4/6.8, ff 5.7/6.6/5.4/8.1 |
+| 78 Gb5 | yes | 19.04 | | 12.05 | pp 4.8/5.2/3.7/4.0, mf 5.5/2.7/3.5/9.7, ff 6.7/6.2/6.4/7.4 |
+| 81 A5 | | 17.91 | 8.80 | 11.18 | pp 4.2/3.4/5.7/3.5, mf 4.8/4.4/4.2/3.2, ff 7.7/6.4/4.8/3.1 |
+| 84 C6 | | 18.56 | 9.20 | 10.99 | pp 5.1/5.0/3.0/6.2, mf 5.3/3.8/3.4/2.1, ff 7.6/4.4/4.4/3.6 |
+| 87 Eb6 | yes | 21.73 | | 13.04 | pp 6.9/4.1/3.7/7.3, mf 6.1/4.0/3.8/7.7, ff 7.7/4.5/4.2/10.5 |
+| 93 A6 | | 30.15 | 10.98 | 15.18 | pp 8.3/12.2/2.8/8.3, mf 7.4/4.2/3.8/2.4, ff 9.3/7.8/3.1/3.7 |
+| 96 C7 | | 30.37 | 12.26 | 16.82 | pp 10.1/9.4/4.9/6.2, mf 8.1/6.9/3.5/4.2, ff 10.9/6.7/3.8/4.4 |
+| 104 Ab7 | | 35.22 | 12.55 | 21.14 | mf 9.7/11.7/8.0/6.4 |
+| 105 A7 | | 40.78 | 16.70 | 26.79 | pp 10.7/6.6/4.6/13.4, ff 15.3/23.0/7.1/14.5 |
+| 107 B7 | | 23.13 | 10.78 | 12.21 | mf 8.9/2.0/2.0/5.3 |
+| 108 C8 | | 20.91 | 11.89 | 14.00 | pp 10.5/0/0/7.5, ff 10.4/5.2/2.4/5.4 |
+
+The mean loss, by group of keys:
+
+| keys | before | fitted, each key alone | after (shipped tables) |
+|---|---|---|---|
+| fitted keys | 22.83 | 10.40 | 13.01 |
+| held-out keys | 20.08 | | 11.83 |
+
+The held-out keys come out no worse than the fitted ones (11.8 against 13.0; without the top octave, the fitted keys
+average 10.9). Smoothing gives back about a fifth of what the free fit gained, and most of that is above C6. Up
+there:
+- a key has two or three partials;
+- the speed, the gain and the knock trade against one another;
+- one or two takes decide the fit.
+
+A7's ff take decides worst of all (L 23): its partial 1 rings 20 dB longer than the tables give it.
+
+`node tools/piano_targets.mjs` now checks MODEL GRAND against the recording itself (section 9.5): 119 of 186 checks
+are in, against 97 before the fit.
+
+### 9.4 The mechanism added
+
+After the first fit, the band residuals showed the knock's spectrum was the wrong shape. The bass's knock was too
+bright and the treble's too dull, and a single knock level could not fix both. The cheapest fix is a tilt, KNOCK_TILT:
+each case mode's level is multiplied by (its frequency / 640 Hz) to that key's power. That adds one number a key and
+costs nothing per sample. The fit set it at -0.57 at A0, about +0.6 in the middle and +0.8 at the top.
+
+It moved the loss less than hoped: 1% after smoothing, inside the fit's scatter from run to run. A tilt on the
+board's low modes, tried the same way, moved nothing and was taken out. Two things the loss does point at are not
+built:
+- a knock that rises with the blow faster in the treble than in the bass;
+- the strike comb (below).
+
+Each needs more than one number a key.
+
+The other change in the engine is to the hammer's speed. It was a single law of velocity, the same at every key. Now
+it is fitted at each key, a table at each of pp, mf and ff (SPEED_PP, SPEED_MF, SPEED_FF). `hammerSpeed()` runs
+through the three tables, log-linear in velocity. The fitted speeds:
+- pp: 0.2 to 0.55 m/s;
+- mf: 0.9 to 3 m/s;
+- ff: 2.6 to 4.7 m/s.
+
+Askenfelt and Jansson give about 0.5 to 5 m/s for the whole range, which agrees.
+
+### 9.5 Against the reference, and what still differs
+
+`tools/piano_targets.mjs` checks 186 rows in all, taken from the recording's own numbers. It plays pp, mf and ff at
+velocities 33, 80 and 112.
+
+| check | before | after |
+|---|---|---|
+| B (30%) | 10/16 | 16/16 |
+| stretch re A4 (6 cents) | 18/20 | 15/20 |
+| level span pp-ff (5 dB) | 1/20 | 16/20 |
+| 4-16 kHz dB/dB, mf-ff (0.5) | 12/18 | 10/18 |
+| centroid rise, mf-ff (20%) | 14/18 | 15/18 |
+| attack, ff (x2) | 12/21 | 14/21 |
+| knock, ff (5 dB) | 14/21 | 12/21 |
+| p1 slope, ff, 1-3 s | 2/19 | 8/19 |
+| p1 slope, ff, 3-10 s | 2/12 | 5/12 |
+| p1 beat rate, ff (x2.5) | 6/15 | 2/15 |
+| key up, undamped | 6/6 | 6/6 |
+
+The table below compares the spectra, in third-octave bands, by `piano_fit diag`. Each figure is the model's level
+minus the recording's, in dB, in the first 0.5 s, averaged over the keys of each register. Bass is 22 to 36, middle
+39 to 72 and treble 78 to 108. Before the fit, then after:
+
+| band, Hz | 60 | 85 | 133 | 205 | 326 | 520 | 810 | 1281 | 2042 | 3227 | 5124 | 8133 | 12907 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| bass pp/mf, before | 14 | 6 | 11 | 9 | 7 | 5 | 7 | 9 | 7 | 12 | | | |
+| bass pp/mf, after | 3 | -4 | 2 | 1 | 1 | 0 | -1 | 1 | -1 | 1 | | | |
+| bass ff, before | 12 | 4 | 9 | 4 | 2 | -2 | -3 | -5 | -7 | 0 | 4 | -10 | -21 |
+| bass ff, after | 6 | -1 | 5 | 2 | 1 | 0 | -2 | -1 | -3 | 2 | 3 | -11 | -18 |
+| middle pp/mf, before | 10 | 2 | 6 | 9 | 5 | 5 | 5 | 5 | 10 | 16 | | | |
+| middle pp/mf, after | 2 | -6 | 0 | 2 | -1 | 1 | -2 | -3 | 0 | 6 | | | |
+| middle ff, before | 6 | 1 | 0 | 3 | -1 | -3 | -5 | -8 | -6 | -2 | 1 | 1 | |
+| middle ff, after | 5 | -1 | -1 | 1 | -3 | -2 | -1 | -5 | -5 | 2 | 5 | 2 | |
+| treble pp/mf, before | 12 | 15 | 3 | 13 | -3 | -4 | 3 | 3 | 13 | 19 | 23 | | |
+| treble pp/mf, after | 6 | 7 | 4 | 9 | -6 | -2 | -2 | -4 | -1 | 3 | 3 | | |
+| treble ff, before | 19 | 16 | -4 | 13 | -1 | -1 | 1 | -4 | 1 | 12 | 17 | 25 | 26 |
+| treble ff, after | 14 | 9 | 0 | 11 | -4 | 5 | -1 | 0 | -2 | 9 | 10 | 17 | 15 |
+
+(A blank is under the noise floor in the recording.)
+
+What still differs:
+
+- **The ring at A2 to C4.** Between 1 and 3 s, the recording's partial 1 falls 8 to 14 dB/s at 39 to 54, and at
+  C4 and A4 it rises. That is the unison's two modes trading energy, slowly. The model falls a steady 3 to 4 dB/s.
+  Its beats there are too slow to read in 15 s: 2 of the 15 beat checks pass, against the recording's 0.1 to 0.4
+  Hz. The detune the fit chose (0.25 to 3 cents) stays small, because a larger one cost more in S and L than it
+  gained in D. A second mistuning, between the polarisations, may be what is missing.
+- **The top octave.** It has the largest loss after the fit (14 to 27).
+  - The treble ff is 9 to 17 dB too loud above 3 kHz.
+  - The 60 to 205 Hz bands are 6 to 14 dB too loud, as the board and knock modes sound under notes that have none
+    there.
+  - A7's span is 27 dB, against the recording's 15.
+  - A7's and C8's stretch is 8 to 16 cents short of the recording's +40.
+
+  The fit's own knock for 90 up put the knock 23 to 33 dB over the strings at A7 and C8, against the recording's
+  +7. That knock was held by hand at 2.5 to 2 (the KNOCK comment). The change moved the loss by under 1%. It
+  brings A6 and C7 into the knock check, but A7 and C8 still read +16 and +22. A knock low enough for them (0.4)
+  cost 7% in loss up there and made the top 6 dB quieter, so it was not kept.
+- **The bass's top.** The bass ff is 11 to 18 dB short at 8 to 13 kHz. That is the hammer's contact, which this felt
+  law cannot shorten without also brightening the soft blows.
+- **The strike comb.** The partials' levels within a note are off by 10 to 20 dB here and there. The recording's
+  nulls fall where the model's do not. The strike point (1/8 at A0 to 1/14 from C3) is smoothed, and one position
+  cannot place every null.
+- **The attack** in the middle reads 6 to 7 ms against the recording's 20 to 29 ms at 48, 57 and 60. The knock at A0
+  to C2 is 8 to 10 dB under the recording's, at A2 and A3 7 to 8 dB under, and at Gb5 6 dB over.
+
+**The level.** By peak, MODEL GRAND now follows the recording's balance from key to key: louder at C4 to A5, and
+much quieter above C7. That is the recording's own balance.
+
+RMS level in dB at velocity 100, native:
+
+| key | before | after |
+|---|---|---|
+| 24 | -28.0 | -28.3 |
+| 48 | -26.9 | -26.9 |
+| 72 | -25.4 | -24.3 |
+| 84 | -24.7 | -29.1 |
+| 96 | -32.9 | -39.4 |
+| 105 | -32.5 | -45.7 |
+
+If the top sounds too quiet in a mix, raise GAIN at 99 and 108. The loss does not depend on GAIN.
+
+**The cost.** Notes ring four times longer, so more modes stay above the threshold that culls them.
+
+One voice alone, native, 2 s at velocity 127, in ns a sample:
+
+| key | before | after |
+|---|---|---|
+| 21 | 57 | 66 |
+| 36 | 54 | 70 |
+| 60 | 41 | 48 |
+| 84 | 33 | 33 |
+| 108 | 27 | 29 |
+
+Through the wasm, sixteen voices take 77 ms a second of audio, against 76. The worst case (sixteen bass notes at 127
+with the pedal down) takes 128 ms, against 118. Both were measured on a machine under load.
+
+### 9.6 LISTEN FOR
+
+The loss measures what the fit was given and nothing else. A listener must decide:
+
+- **The long ring.** Hold C2, C4 and C6 at mf with the pedal up. They ring two to four times longer than before.
+  Is that a concert grand, or too much like a bell?
+- **The middle's aftersound.** In the recording, notes at A2 to C4 swell and fade slowly as the unison's strings
+  trade energy (section 9.5). The model falls smoothly. Does a held chord there sound dead, or just clean?
+- **pp.** Velocity 33 is now about 25 dB under ff in most of the compass, not 16. Is soft playing too soft for the
+  keyboard's touch? The pp tables (SPEED_PP) set it.
+- **The top octave.** It is quieter and brighter than before. Does the treble still carry a melody? Is its knock a
+  tick or a click?
+- **The bass's brilliance at ff.** The 8 kHz and up content is short (section 9.5). Is the low end of a loud chord
+  dull?
+- **Octaves at the top and the bottom.** They are stretched less than the recording's. Do they sound flat at the top
+  or sharp at the bottom against the middle?
+
+What the loss cannot hear:
+- the stereo image;
+- the room;
+- the hammer's noise apart from the knock;
+- the dampers, the pedal and the release: the takes have none of them;
+- a re-strike;
+- chords, where the board and the sympathetic strings add up;
+- the phase of a partial and the timing of beats, which a magnitude STFT ignores;
+- anything under the take's noise floor, which every level is floored at, so the model is free to do anything below
+  it.
+
+It weighs every band and every partial equally. The ear does not: it hears the attack's first 20 ms, and the top
+two octaves' dullness or brightness, out of all proportion to their share of the loss.
+
 ## Sources
 
 - Askenfelt, A. and Jansson, E. V. "From touch to string vibrations", I: timing in the grand piano action, JASA 88
@@ -541,6 +849,7 @@ The numbers say the model is a piano in the ways a second of recording can measu
 - Giordano, N. "Mechanical impedance of a piano soundboard", JASA 103 (1998). Giordano, N. and Jiang, M.
   "Physical modeling of the piano", EURASIP Journal on Applied Signal Processing (2004).
 - Hall, D. E. "Piano string excitation", a series in JASA from 1986.
+- Hansen, N. "The CMA evolution strategy: a tutorial", arXiv:1604.00772 (2016).
 - Hunt, K. H. and Crossley, F. R. E. "Coefficient of restitution interpreted as damping in vibroimpact", Journal of
   Applied Mechanics 42 (1975).
 - Railsback, O. L. "Scale temperament as applied to piano tuning", JASA 9 (1938).

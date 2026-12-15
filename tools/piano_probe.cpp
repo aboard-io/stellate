@@ -15,9 +15,6 @@
 
 using namespace s88;
 
-#ifdef PIANO_FIT
-namespace s88 { namespace piano { namespace fit { extern double feltP, feltF1; } } }
-#endif
 namespace {
 struct Voice {
     alignas(16) float buf[kind::memLen];

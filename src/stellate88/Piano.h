@@ -50,6 +50,8 @@ struct Key {
     double damper;  // the damper's loss at the fundamental, 1/s (0: no damper, the top octave and a half)
     double damperMs;// how long after key up the felt lands, ms
     double knock;   // the case's knock against the strings, linear
+    double knockTilt;// the knock's balance: each case mode x (its Hz / 640)^this
+    double board;   // how strongly the bridge here drives the soundboard's low modes, x (1 the board as built)
     double gain;    // the output's trim, linear
     double cents;   // stretch: cents from equal temperament at A440
 };
@@ -57,7 +59,7 @@ struct Key {
 // the tables (key: 21..108)
 double inharmonicity(double key);                // B, fitted to the repo's recordings (docs/PIANO.md 3.1)
 double stretchCents(double key, double bScale);  // the stretch a tuner would set from B (Railsback 1938)
-double hammerSpeed(double vel);                  // the hammer's speed, m/s, from a velocity 0..1
+double hammerSpeed(double vel, double key);      // the hammer's speed, m/s, from a velocity 0..1 at a key
 double stretchOf(int key);                       // stretchCents at the table's B, kept for the 88 keys (the track's board)
 Key design(double key, const Settings& s);
 
@@ -65,6 +67,23 @@ Key design(double key, const Settings& s);
 // separate contacts, the peak force in newtons, the modes it started and the modes sounding now
 struct Probe { double contactMs = 0; int contacts = 0; double peakForce = 0; int modesStarted = 0, modesNow = 0, partials = 0; };
 Probe probe(const float* mem);
+
+#ifdef PIANO_FIT
+} // namespace piano
+} // namespace s88
+#include <cmath>
+namespace s88 {
+namespace piano {
+// (the fit's hold on design() and the blow: tools/piano_fit.cpp. NaN: the table's value)
+namespace fit {
+struct Over {
+    double Mh = NAN, F1 = NAN, p = NAN, mu = NAN, x0 = NAN, sigma = NAN, b3 = NAN, eps = NAN, detune = NAN, horiz = NAN,
+           uneven = NAN, knock = NAN, tilt = NAN, board = NAN, gain = NAN, B = NAN, cents = NAN, speed = NAN;
+};
+extern Over over;
+extern double feltP, feltF1;
+} // namespace fit
+#endif
 
 } // namespace piano
 } // namespace s88

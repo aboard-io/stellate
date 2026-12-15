@@ -44,48 +44,61 @@ template <size_t N> double expo(const Knot (&t)[N], double k) {
 const Knot LENGTH[] = { { 21, 2.00 }, { 33, 1.85 }, { 45, 1.30 }, { 60, 0.62 }, { 72, 0.33 }, { 84, 0.17 }, { 96, 0.09 }, { 108, 0.05 } };
 // tension a string, N: the wound bass highest, about even above
 const Knot TENSION[] = { { 21, 1300 }, { 36, 950 }, { 48, 800 }, { 60, 750 }, { 84, 700 }, { 108, 650 } };
-// hammer mass, g: bass hammers heavy, treble light. The bare heads weigh about 4.9 g at C2, 3 at C4, 2.2 at C7
-// (Chaigne and Askenfelt); these are the strike weights a technician reads at the hammer, the head with the shank and
-// action it carries at the moment of contact (about twice the head), which set the contact time and the level span
-const Knot HAMMER_G[] = { { 21, 10.5 }, { 36, 9.0 }, { 48, 8.0 }, { 60, 7.2 }, { 72, 6.4 }, { 84, 5.7 }, { 96, 5.1 }, { 108, 4.6 } };
-// felt exponent p, and log10 of the felt's force at 1 mm of compression (N; K = that / 0.001^p): set so the contact
-// lasts about 4 ms in the bass and under 1 ms at the top at a middling blow, changing by about a fifth from soft to
-// loud (Askenfelt and Jansson), and the brightness rises with the blow as the recordings' does (docs/PIANO.md 3.2).
-// p is 2.3 in the bass (Chaigne and Askenfelt) and kept under 3 at the top: a steeper law there made the contact
-// time swing by three times from soft to loud
-const Knot FELT_P[] = { { 21, 2.15 }, { 36, 2.2 }, { 60, 2.5 }, { 72, 2.5 }, { 84, 2.4 }, { 96, 2.4 }, { 108, 2.4 } };
-const Knot FELT_F1[] = { { 21, 1.7 }, { 36, 2.05 }, { 60, 2.2 }, { 72, 2.3 }, { 84, 3.2 }, { 93, 3.5 }, { 105, 3.9 }, { 108, 4.0 } };
-// felt hysteresis, s/m (Hunt and Crossley's mu): the softer bass felt loses more
-const Knot FELT_MU[] = { { 21, 0.35 }, { 60, 0.25 }, { 108, 0.15 } };
-// strike point, a fraction of the length: about 1/8, near 1/16 at the top (Chaigne and Askenfelt; Conklin)
-const Knot STRIKE_AT[] = { { 21, 0.122 }, { 72, 0.122 }, { 90, 0.095 }, { 108, 0.0625 } };
+// THE FITTED TABLES. From here to SPEED_FF, all but WIDTH, the dampers and KNOCK_POW, the tables are the output of a
+// fit to a recorded concert grand (docs/PIANO.md 9): a CMA-ES a key over this physics against the recordings' pp, mf
+// and ff together, a smoothing spline across the keys (knots every 9 keys), then GAIN from the takes' peaks. Made by
+//   node tools/piano_measure.mjs --ref DIR          (the recordings: outside the repository)
+//   node tools/piano_fit.mjs --ref DIR --fit, then --smooth --write, then --eval and --balance
+// (the commands in full at the top of tools/piano_fit.mjs). Where a table's numbers are not what the literature
+// says, the fit has traded one value for another the recordings cannot tell apart (docs/PIANO.md 9.5).
+// hammer mass, g: the strike weight, the head with the shank and action it carries at contact. The fit puts it at 5
+// to 7 g, heaviest in the middle: a hammer's mass and its speed (SPEED_*) trade against each other in the sound,
+// and the bass's heavier heads (4.9 g bare at C2, 3 at C4, 2.2 at C7: Chaigne and Askenfelt) are not recovered
+const Knot HAMMER_G[] = { { 21, 5.02 }, { 28, 5.42 }, { 36, 5.83 }, { 45, 6.27 }, { 54, 6.52 }, { 63, 6.79 }, { 72, 7.06 }, { 81, 6.99 }, { 90, 6.58 }, { 99, 6.32 }, { 108, 6.23 } };
+// felt exponent p, and log10 of the felt's force at 1 mm of compression (N; K = that / 0.001^p): p 2 in the bass to
+// 2.5 above (Chaigne and Askenfelt: 2.3 at C2); the felt five times stiffer at the top than in the bass
+const Knot FELT_P[] = { { 21, 1.96 }, { 28, 2.13 }, { 36, 2.28 }, { 45, 2.4 }, { 54, 2.48 }, { 63, 2.53 }, { 72, 2.55 }, { 81, 2.55 }, { 90, 2.54 }, { 99, 2.52 }, { 108, 2.5 } };
+const Knot FELT_F1[] = { { 21, 2.06 }, { 28, 2.06 }, { 36, 2.07 }, { 45, 2.08 }, { 54, 2.1 }, { 63, 2.16 }, { 72, 2.29 }, { 81, 2.53 }, { 90, 2.86 }, { 99, 3.2 }, { 108, 3.5 } };
+// felt hysteresis, s/m (Hunt and Crossley's mu)
+const Knot FELT_MU[] = { { 21, 0.0452 }, { 28, 0.0534 }, { 36, 0.0925 }, { 45, 0.191 }, { 54, 0.333 }, { 63, 0.485 }, { 72, 0.609 }, { 81, 0.669 }, { 90, 0.645 }, { 99, 0.565 }, { 108, 0.462 } };
+// strike point, a fraction of the length: 1/8 at A0, 1/14 to 1/13 from C3 up (Conklin: 1/7 to 1/9 in most of the
+// compass, nearer the agraffe at the top)
+const Knot STRIKE_AT[] = { { 21, 0.1217 }, { 28, 0.1047 }, { 36, 0.08853 }, { 45, 0.07396 }, { 54, 0.06806 }, { 63, 0.06947 }, { 72, 0.07445 }, { 81, 0.0777 }, { 90, 0.07806 }, { 99, 0.07784 }, { 108, 0.07823 } };
 // the hammer's width on the string, m
 const Knot WIDTH[] = { { 21, 0.014 }, { 60, 0.011 }, { 108, 0.006 } };
 // losses. sigma: a string alone, the aftersound's rate at the fundamental (1/s of amplitude; dB/s = 8.69 sigma);
 // b3: the rise with frequency (s); eps: the bridge's coupling a string (1/s): a unison's in-phase mode loses
-// sigma + strings x eps, the prompt sound. Fitted to the early and second slopes measured in docs/PIANO.md 3.3 (C6:
-// -54 then -14 dB/s; A6 -118, -39; A7 -127, -29; C3 -17, -15), the b3 trend there (2e-8 s in the bass, a few 1e-9
-// above). The bass's aftersound is open: no recording long enough (docs/PIANO.md 6)
-const Knot SIGMA[] = { { 21, 0.10 }, { 48, 0.30 }, { 60, 0.50 }, { 70, 0.90 }, { 84, 1.75 }, { 93, 3.2 }, { 105, 2.4 }, { 108, 2.4 } };
-const Knot B3[] = { { 21, 2.0e-8 }, { 48, 1.5e-8 }, { 72, 5e-9 }, { 108, 2e-9 } };
-const Knot EPS[] = { { 21, 0.9 }, { 48, 0.6 }, { 60, 0.55 }, { 72, 0.6 }, { 84, 1.9 }, { 93, 6.0 }, { 105, 5.0 }, { 108, 5.0 } };
+// sigma + strings x eps, the prompt sound. The recorded grand rings far longer than the short samples suggested:
+// partial 1's late T60 50 to 130 s in the bass, about 40 s at C4, 9 s at C6
+const Knot SIGMA[] = { { 21, 0.101 }, { 28, 0.0988 }, { 36, 0.102 }, { 45, 0.119 }, { 54, 0.155 }, { 63, 0.212 }, { 72, 0.278 }, { 81, 0.329 }, { 90, 0.325 }, { 99, 0.272 }, { 108, 0.21 } };
+const Knot B3[] = { { 21, 4.57e-9 }, { 28, 2.69e-9 }, { 36, 1.78e-9 }, { 45, 1.53e-9 }, { 54, 1.62e-9 }, { 63, 2.05e-9 }, { 72, 2.9e-9 }, { 81, 4.02e-9 }, { 90, 5.12e-9 }, { 99, 5.49e-9 }, { 108, 5.28e-9 } };
+const Knot EPS[] = { { 21, 0.472 }, { 28, 0.531 }, { 36, 0.613 }, { 45, 0.739 }, { 54, 0.962 }, { 63, 1.27 }, { 72, 1.61 }, { 81, 1.89 }, { 90, 1.89 }, { 99, 1.77 }, { 108, 1.71 } };
 // the horizontal polarisation's share of the blow (the hammer is never quite square to the string)
-const Knot HORIZ[] = { { 21, 0.2 }, { 60, 0.25 }, { 72, 0.4 }, { 84, 0.9 }, { 93, 0.12 }, { 108, 0.1 } };
+const Knot HORIZ[] = { { 21, 0.406 }, { 28, 0.514 }, { 36, 0.614 }, { 45, 0.698 }, { 54, 0.767 }, { 63, 0.812 }, { 72, 0.83 }, { 81, 0.818 }, { 90, 0.784 }, { 99, 0.73 }, { 108, 0.666 } };
 // how unevenly the hammer meets the strings of a unison (its parts the strings' own motions, apart from the in-phase)
-const Knot UNEVEN[] = { { 21, 0.25 }, { 84, 0.25 }, { 93, 0.1 }, { 105, 0.06 }, { 108, 0.06 } };
-// the unison's spread, cents: set so the outer strings beat as the recordings do (docs/PIANO.md 3.3: 1.3 Hz at A#3,
-// 1 Hz at A#4 and C6, 2.4 to 4 at A6, 1 to 3 at A7: a spread of 1731 x beat / f cents), wider than a fresh tuning in
-// the middle. The bass's beating is open (the recordings are too short for beats under 1 Hz)
-const Knot DETUNE[] = { { 21, 0.8 }, { 31, 1.5 }, { 44, 2.5 }, { 58, 6.0 }, { 70, 3.6 }, { 84, 2.6 }, { 93, 2.2 }, { 105, 0.9 }, { 108, 0.9 } };
+const Knot UNEVEN[] = { { 21, 0.254 }, { 28, 0.27 }, { 36, 0.287 }, { 45, 0.302 }, { 54, 0.309 }, { 63, 0.308 }, { 72, 0.298 }, { 81, 0.278 }, { 90, 0.246 }, { 99, 0.203 }, { 108, 0.155 } };
+// the unison's spread, cents (each key's own share of it from its hash, 0.7 to 1.3 times)
+const Knot DETUNE[] = { { 21, 0.244 }, { 28, 0.368 }, { 36, 0.556 }, { 45, 0.807 }, { 54, 1.04 }, { 63, 1.21 }, { 72, 1.35 }, { 81, 1.5 }, { 90, 1.77 }, { 99, 2.01 }, { 108, 2.1 } };
 // the damper's loss at the fundamental, 1/s: the long bass strings stop slowly; how long the felt takes to land, ms
 const Knot DAMPER[] = { { 21, 5 }, { 48, 12 }, { 72, 22 }, { 89, 30 } };
 const Knot DAMPER_MS[] = { { 21, 30 }, { 60, 15 }, { 89, 8 } };
-// the knock against the strings, and the output's trim (both set by measuring the model: docs/PIANO.md 8)
-const Knot KNOCK[] = { { 21, 1.4 }, { 36, 3.0 }, { 48, 0.3 }, { 60, 0.28 }, { 70, 3.0 }, { 84, 4.5 }, { 93, 2.4 }, { 105, 6.5 }, { 108, 7.0 } };
-// how much faster than the force the knock grows: the case driven by F (F / F_loud)^this. At the top a soft blow's
-// contact outlasts the period and the strings hardly sound, so the knock must fall faster there to stay level
+// the knock against the strings, linear. Above 90 held by hand at 2.5 to 2: the fit's 4 to 8.4 put the knock 23 to 33
+// dB over the strings at A7 and C8 by tools/piano_measure.mjs's knock, against the recording's +7. The loss moved by
+// under 1% (docs/PIANO.md 9.5)
+const Knot KNOCK[] = { { 21, 3.01 }, { 28, 2.28 }, { 36, 1.76 }, { 45, 1.46 }, { 54, 1.39 }, { 63, 1.57 }, { 72, 2.05 }, { 81, 2.87 }, { 90, 2.5 }, { 99, 2.0 }, { 108, 2.0 } };
+// the knock's balance: each case mode's level x (its frequency / 640 Hz)^this (docs/PIANO.md 9.4: the mechanism the
+// fit was given; it moved the loss by about 1%)
+const Knot KNOCK_TILT[] = { { 21, -0.568 }, { 28, 0.142 }, { 36, 0.579 }, { 45, 0.606 }, { 54, 0.591 }, { 63, 0.754 }, { 72, 0.939 }, { 81, 0.797 }, { 90, 0.747 }, { 99, 0.775 }, { 108, 0.787 } };
+// how much faster than the force the knock grows: the case driven by F (F / F_loud)^this
 const Knot KNOCK_POW[] = { { 21, 0.5 }, { 108, 0.5 } };
-const Knot GAIN[] = { { 21, 1.0 }, { 108, 1.0 } };
+// the output's trim, linear: the recorded grand's balance from key to key, by its takes' peaks
+const Knot GAIN[] = { { 21, 1.28 }, { 28, 0.931 }, { 36, 0.896 }, { 45, 0.968 }, { 54, 1.07 }, { 63, 1.31 }, { 72, 1.64 }, { 81, 1.22 }, { 90, 0.667 }, { 99, 0.29 }, { 108, 0.119 } };
+// how strongly the bridge drives the soundboard's low modes at this key, x the board as built
+const Knot BOARD[] = { { 21, 1.37 }, { 28, 1.23 }, { 36, 1.12 }, { 45, 1.1 }, { 54, 1.18 }, { 63, 1.36 }, { 72, 1.61 }, { 81, 1.94 }, { 90, 2.41 }, { 99, 2.99 }, { 108, 3.64 } };
+// the hammer's speed, m/s, at the velocities of pp (33), mf (80) and ff (112): hammerSpeed() runs through them
+const Knot SPEED_PP[] = { { 21, 0.199 }, { 28, 0.231 }, { 36, 0.271 }, { 45, 0.313 }, { 54, 0.34 }, { 63, 0.354 }, { 72, 0.386 }, { 81, 0.46 }, { 90, 0.542 }, { 99, 0.57 }, { 108, 0.538 } };
+const Knot SPEED_MF[] = { { 21, 0.89 }, { 28, 1.07 }, { 36, 1.23 }, { 45, 1.24 }, { 54, 1.1 }, { 63, 0.96 }, { 72, 0.897 }, { 81, 0.936 }, { 90, 1.13 }, { 99, 1.59 }, { 108, 2.52 } };
+const Knot SPEED_FF[] = { { 21, 2.98 }, { 28, 3.1 }, { 36, 3.16 }, { 45, 3.22 }, { 54, 3.24 }, { 63, 3.06 }, { 72, 2.79 }, { 81, 2.66 }, { 90, 2.76 }, { 99, 3.04 }, { 108, 3.36 } };
 
 // the soundboard's low modes: hertz, Q, and how far each lifts the bridge's admittance over its smooth part
 // (Giordano 1998: well separated modes from about 50 Hz to a few hundred, dense and smooth above 1 kHz)
@@ -212,7 +225,10 @@ void startNote(kind::Mem m, const kind::Ctl& c, bool unaCorda) {
     n.pf = d.p;
     n.Kf = d.K;
     n.mu = d.mu;
-    n.vh = hammerSpeed(c.vel);
+    n.vh = hammerSpeed(c.vel, d.key);
+#ifdef PIANO_FIT
+    if (fit::over.speed == fit::over.speed) n.vh = fit::over.speed;
+#endif
     n.yh = 0;
     // the partials below 0.45 of the rate, at most MAXN, and as many as the eigenmodes have room for
     const int cap = std::min(MAXN, MAXM / (d.strings + 1));
@@ -271,7 +287,7 @@ void startNote(kind::Mem m, const kind::Ctl& c, bool unaCorda) {
     // the board, the case, the radiation's high-pass (second order, 100 Hz: a board small against the bass's
     // wavelengths radiates little of it), the lid's low-pass
     for (int j = 0; j < NBODY; ++j) { bandpass(c.sr, BODY[j].hz, BODY[j].q, n.bA1[j], n.bA2[j], n.bG[j]); n.bG[j] *= float(BODY[j].a); n.bY1[j] = n.bY2[j] = 0; }
-    for (int j = 0; j < NCASE; ++j) { bandpass(c.sr, CASE[j].hz, CASE[j].q, n.cA1[j], n.cA2[j], n.cG[j]); n.cG[j] *= float(CASE[j].a); n.cY1[j] = n.cY2[j] = 0; }
+    for (int j = 0; j < NCASE; ++j) { bandpass(c.sr, CASE[j].hz, CASE[j].q, n.cA1[j], n.cA2[j], n.cG[j]); n.cG[j] *= float(CASE[j].a * s88m::pow(CASE[j].hz / 640, d.knockTilt)); n.cY1[j] = n.cY2[j] = 0; }
     n.cX1 = n.cX2 = 0;
     {
         const double w = 2 * PI * 100 / c.sr, al = s88m::sin(w) / (2 * 0.7071), cw = s88m::cos(w), a0 = 1 + al;
@@ -289,15 +305,15 @@ void startNote(kind::Mem m, const kind::Ctl& c, bool unaCorda) {
     n.lidA = float(1 - s88m::exp(-2 * PI * 1800 / c.sr));
     n.lidMix = float(1 - 0.8 * s.lid);
     n.lidY = 0;
-    n.bodyAmt = float(2 * s.body);
+    n.bodyAmt = float(2 * s.body * d.board);
     n.knockAmt = float(d.knock);
-    n.gainOut = float(d.gain * 0.87e-2); // (MODEL GRAND at C3, velocity 100, as loud as tools/levels.json has it levelled)
+    n.gainOut = float(d.gain * 1.011e-2); // (MODEL GRAND at C3, velocity 100, as loud as tools/levels.json has it levelled: its first second's RMS as before the fit)
     n.thump = float(n.vh * n.vh * 0.02); // the key bed: the key's own blow at the bottom of its travel
     // the peak force of the loudest blow on a rigid string, (K^(1/p) (p + 1) Mh v^2 / 2)^(p / (p + 1)): the case is
     // driven by the force times a power of its share of this (KNOCK_POW), so the knock grows faster than the strings
     // do and rises with the blow (docs/PIANO.md 5, knock with dynamics), its loud level where the table puts it
     {
-        const double vL = hammerSpeed(1.0), e = d.p / (d.p + 1);
+        const double vL = hammerSpeed(1.0, d.key), e = d.p / (d.p + 1);
         n.knockPow = float(lin(KNOCK_POW, d.key));
         n.forceRef = float(s88m::pow(d.K, 1 / (d.p + 1)) * s88m::pow(0.5 * (d.p + 1) * d.Mh * vL * vL, e));
     }
@@ -616,13 +632,13 @@ bool done(kind::Mem m) { return noteOf(m).phase == 2; }
 } // namespace
 
 // ---------------------------------------------------------------------------------------------------- Piano.h
-// B = exp(-7.54 + 0.104 (k - 69)) + exp(-9.56 - 0.020 (k - 69)): a treble branch (short stiff strings) and a bass
-// branch (wound strings), least squares in the logarithm to WARM GRAND's and the other grand's B (docs/PIANO.md 3.1:
-// C1 1.8e-4, C2 1.4e-4, C3 1.9e-4, A#3 2.4e-4, A#4 6.9e-4, C6 2.6e-3, A6 6e-3 to 1.1e-2, A7 2e-2; within 20% of
-// each but A6, 19% under the middle of its range). The form is Rigaud, David and Daudet's (2013)
+// B = exp(-7.281 + 0.0916 (k - 69)) + exp(-12.103 - 0.0829 (k - 69)): a treble branch (short stiff strings) and a
+// bass branch (wound strings), least squares in the logarithm to the recorded concert grand's B (docs/PIANO.md 9.1;
+// rms 8%: 2.5e-4 at C1, 1.3e-4 at C2, 1.2e-4 at C3, 3.1e-4 at C4, 7.4e-4 at A4, 2.7e-3 at C6, 8.6e-3 at A6). The form
+// is Rigaud, David and Daudet's (2013)
 double inharmonicity(double key) {
     const double k = std::clamp(key, 21.0, 108.0) - 69;
-    return s88m::exp(-7.54 + 0.104 * k) + s88m::exp(-9.56 - 0.020 * k);
+    return s88m::exp(-7.281 + 0.0916 * k) + s88m::exp(-12.103 - 0.0829 * k);
 }
 
 // Each octave tuned beat-free on the partials a tuner listens to: the upper note's m-th on the lower's 2m-th, m
@@ -649,12 +665,23 @@ double stretchOf(int key) {
     return table.c[std::clamp(key, 21, 108) - 21];
 }
 
-// 0.4 m/s at the softest to 5.4 m/s at the hardest, evenly in the logarithm (Askenfelt and Jansson: about 0.5 to 5
-// m/s from piano to fortissimo; velocity 32 is 0.77 m/s, 64 1.5, 96 2.9)
-double hammerSpeed(double vel) { return 0.4 * s88m::pow(13.5, std::clamp(vel, 0.0, 1.0)); }
+// the hammer's speed, m/s: through SPEED_PP, SPEED_MF and SPEED_FF at velocities 33, 80 and 112, evenly in the
+// logarithm between them and beyond (the fit's pp 0.2 to 0.55 m/s, mf 0.9 to 3, ff 2.6 to 4.7; Askenfelt and
+// Jansson: about 0.5 to 5 m/s from piano to fortissimo)
+double hammerSpeed(double vel, double key) {
+    const double v = std::clamp(vel, 0.0, 1.0) * 127, k = std::clamp(key, 21.0, 108.0);
+    const double a = s88m::log(expo(SPEED_PP, k)), b = s88m::log(expo(SPEED_MF, k)), c = s88m::log(expo(SPEED_FF, k));
+    const double l = v < 80 ? a + (b - a) * (v - 33) / 47 : b + (c - b) * (v - 80) / 32; // (straight in the log between the marks, on past them)
+    return std::clamp(s88m::exp(l), 0.1, 12.0);
+}
 
 #ifdef PIANO_FIT
-namespace fit { double feltP = 0, feltF1 = -10; }
+// (tools/piano_fit.cpp and piano_probe.cpp build this file themselves with PIANO_FIT: a key's physics set from outside,
+// each value used where it is set, NaN for the table's. Not in the engine)
+namespace fit {
+double feltP = 0, feltF1 = -10;
+Over over;
+} // namespace fit
 #endif
 Key design(double key, const Settings& s) {
     Key d {};
@@ -685,12 +712,24 @@ Key design(double key, const Settings& s) {
     d.eps = expo(EPS, k) * loss;
     d.horiz = lin(HORIZ, k) * (s.unaCorda ? 1.5 : 1.0);
     d.uneven = lin(UNEVEN, k);
-    d.detune = lin(DETUNE, k) * s.detune * (0.7 + 0.6 * hash01(kr, 1));
+    d.detune = expo(DETUNE, k) * s.detune * (0.7 + 0.6 * hash01(kr, 1));
     d.damper = kr >= 90 ? 0 : expo(DAMPER, k);
     d.damperMs = lin(DAMPER_MS, k);
     d.knock = expo(KNOCK, k);
+    d.knockTilt = lin(KNOCK_TILT, k);
     d.gain = expo(GAIN, k);
+    d.board = lin(BOARD, k);
     d.cents = stretchCents(k, bScale) * s.stretch;
+#ifdef PIANO_FIT
+    {
+        const fit::Over& o = fit::over;
+        auto set = [](double& v, double w) { if (w == w) v = w; };
+        set(d.Mh, o.Mh); set(d.p, o.p); set(d.mu, o.mu); set(d.x0, o.x0); set(d.sigma, o.sigma); set(d.b3, o.b3);
+        set(d.eps, o.eps); set(d.detune, o.detune); set(d.horiz, o.horiz); set(d.uneven, o.uneven); set(d.knock, o.knock); set(d.knockTilt, o.tilt);
+        set(d.board, o.board); set(d.gain, o.gain); set(d.B, o.B); set(d.cents, o.cents);
+        if (o.F1 == o.F1) d.K = s88m::pow(10.0, o.F1) / s88m::pow(1e-3, d.p);
+    }
+#endif
     return d;
 }
 

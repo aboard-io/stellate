@@ -5,6 +5,8 @@
 //   node tools/piano_measure.mjs --preset "CONCERT GRAND" --key 60 --vel 96 [--seconds 10] [--release 3]
 //   node tools/piano_measure.mjs --sample "WARM GRAND" --zone 60 --layer 4      (a zone of ui/samples.wav)
 //   node tools/piano_measure.mjs --survey [OUT.json]                             (every source docs/PIANO.md reads)
+//   node tools/piano_measure.mjs --ref DIR [--out docs/piano-survey.json]        (the recorded grand's takes, AIFF)
+//   node tools/piano_measure.mjs FILE.aiff --key 60 --long                        (AIFF too; --long: the ring's windows)
 //
 // FILE.wav: PCM 16, 24 or 32 bit, or float 32, any rate; channels are averaged to mono.
 // What each number is, and its limits:
@@ -24,7 +26,8 @@
 //   Partials above those found count as knock, so this reads high in the deep bass.
 // - Release (--release S, the key up S seconds after the onset): the broadband and fundamental slope over 50 to
 //   500 ms after release, and the time to fall 40 dB.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
@@ -62,6 +65,57 @@ export function readWav(buf) {
   }
   return { x: out, rate };
 }
+
+// AIFF (and AIFF-C uncompressed): big-endian PCM 8, 16, 24 or 32 bit. The rate is an 80-bit extended float.
+export function readAiff(buf) {
+  const v = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  const tag = o => String.fromCharCode(buf[o], buf[o + 1], buf[o + 2], buf[o + 3]);
+  if (tag(0) !== 'FORM' || (tag(8) !== 'AIFF' && tag(8) !== 'AIFC')) throw new Error('not an AIFF file');
+  let comm = null, data = null;
+  for (let o = 12; o + 8 <= buf.length;) {
+    const id = tag(o), size = v.getUint32(o + 4, false);
+    if (id === 'COMM') {
+      const e = v.getUint16(o + 16, false), hi = v.getUint32(o + 18, false), lo = v.getUint32(o + 22, false);
+      const rate = (hi * 2 ** 32 + lo) * 2 ** ((e & 0x7fff) - 16383 - 63);
+      if (tag(8) === 'AIFC' && size >= 22 && !['NONE', 'twos'].includes(tag(o + 26))) throw new Error('compressed AIFF-C: ' + tag(o + 26));
+      comm = { channels: v.getInt16(o + 8, false), frames: v.getUint32(o + 10, false), bits: v.getInt16(o + 14, false), rate: Math.round(rate) };
+    }
+    if (id === 'SSND') { const off = v.getUint32(o + 8, false); data = [o + 16 + off, Math.min(size - 8 - off, buf.length - o - 16 - off)]; }
+    o += 8 + size + (size & 1);
+  }
+  if (!comm || !data) throw new Error('AIFF without COMM or SSND');
+  const { channels, bits, rate } = comm, bytes = Math.ceil(bits / 8);
+  const frames = Math.min(comm.frames, Math.floor(data[1] / (bytes * channels))), out = new Float64Array(frames);
+  for (let i = 0; i < frames; ++i) {
+    let s = 0;
+    for (let c = 0; c < channels; ++c) {
+      const o = data[0] + (i * channels + c) * bytes;
+      if (bytes === 2) s += v.getInt16(o, false) / 32768;
+      else if (bytes === 3) s += ((buf[o] << 16 | buf[o + 1] << 8 | buf[o + 2]) << 8 >> 8) / 8388608;
+      else if (bytes === 4) s += v.getInt32(o, false) / 2147483648;
+      else s += v.getInt8(o) / 128;
+    }
+    out[i] = s / channels;
+  }
+  return { x: out, rate };
+}
+// Where the note starts in a long take with silence (or room noise) before it: the first sample over a tenth of the
+// take's peak, walked back while a 1 ms envelope stays over twice the take's noise (its quietest 50 ms), at most
+// 30 ms, less 2 ms. analyse() then reads from there.
+export function noteStart(x, rate) {
+  let p = 0;
+  for (let i = 0; i < x.length; ++i) if (Math.abs(x[i]) > Math.abs(x[p])) p = i;
+  const peak = Math.abs(x[p]);
+  let i = Math.max(0, p - rate);
+  while (i < p && Math.abs(x[i]) < 0.1 * peak) ++i;
+  const env = envelopeRms(x, rate, 1), w = Math.round(0.05 * rate);
+  let noise = Infinity;
+  for (let a = 0; a + w < x.length; a += w) { let s = 0; for (let j = a; j < a + w; ++j) s += x[j] * x[j]; noise = Math.min(noise, Math.sqrt(s / w)); }
+  const stop = Math.max(0, i - Math.round(0.03 * rate));
+  while (i > stop && env[i] > 2 * noise) --i;
+  return { start: Math.max(0, i - Math.round(0.002 * rate)), noiseDbfs: db(noise) };
+}
+export const readAudio = buf => (String.fromCharCode(buf[0], buf[1], buf[2], buf[3]) === 'FORM' ? readAiff : readWav)(buf);
 
 export function writeWav(x, rate) {
   const n = x.length, buf = Buffer.alloc(44 + 2 * n);
@@ -254,12 +308,12 @@ export function fitB(parts) {  // (f_n / n)^2 = f0^2 (1 + B n^2), by least squar
   return r && { f0: r.f0, B: r.B, rmsCents: r.rms, used: kept.length };
 }
 
-export function findPartials(x, rate, onset, f0Guess, { seconds = 1, maxPartials = 64, maxHz = Infinity } = {}) {
+export function findPartials(x, rate, onset, f0Guess, { seconds = 1, maxPartials = 64, maxHz = Infinity, known = null } = {}) {
   const from = onset + Math.round(0.005 * rate), len = Math.round(Math.min(seconds, (x.length - from) / rate) * rate);
   const sp = spectrum(x, rate, from, len), top = sp.S.reduce((m, v) => Math.max(m, v), -Infinity);
   const limit = Math.min(0.45 * rate, maxHz);
   const parts = [];
-  let f0 = f0Guess, B = 0, misses = 0;
+  let f0 = known?.f0 ?? f0Guess, B = known?.B ?? 0, misses = 0;  // (known: f0 and B from elsewhere, not refitted)
   for (let n = 1; n <= 400 && parts.length < maxPartials && misses < 6; ++n) {
     const fp = n * f0 * Math.sqrt(1 + Math.max(B, 0) * n * n);
     if (fp > limit) break;
@@ -267,11 +321,11 @@ export function findPartials(x, rate, onset, f0Guess, { seconds = 1, maxPartials
     if (pk && pk.level > pk.floor + 12 && pk.level > top - 90 && Math.abs(pk.f - fp) < 0.35 * f0) {
       parts.push({ n, f: pk.f, level: pk.level });
       misses = 0;
-      if (parts.length >= 3) { const r = fitB(parts); if (r && Math.abs(Math.log2(r.f0 / f0Guess)) < 0.06 && r.B > -2e-5 && r.B < 0.05) { f0 = r.f0; B = Math.max(r.B, 0); } }
+      if (known) { /* (the curve is given) */ } else if (parts.length >= 3) { const r = fitB(parts); if (r && Math.abs(Math.log2(r.f0 / f0Guess)) < 0.06 && r.B > -2e-5 && r.B < 0.05) { f0 = r.f0; B = Math.max(r.B, 0); } }
       else if (parts.length >= 1 && n <= 2) f0 = parts.reduce((s, p) => s + p.f / p.n, 0) / parts.length;
     } else ++misses;
   }
-  const fit = parts.length >= 3 ? fitB(parts) : null;
+  const fit = known ? { ...known, rmsCents: null, used: parts.length } : parts.length >= 3 ? fitB(parts) : null;
   return { parts, fit, windowS: len / rate, topDb: top };
 }
 
@@ -387,6 +441,7 @@ export function knock(x, rate, onset, freqs, seconds = 0.05) {
   return { knockDb: +(10 * Math.log10(Math.max(resid, 1e-30) / Math.max(model, 1e-30))).toFixed(1), partials: fs.length };
 }
 
+export const RING = [[0.05, 0.3], [0.3, 1], [1, 3], [3, 10], [10, 30], [30, 60]];
 // Everything about one note. opts: f0 (a guess: the key's pitch), from/to (seconds of x to read), release (seconds
 // after the onset the key went up), track (how many partials to follow, 24).
 export function analyse(x0, rate, opts = {}) {
@@ -396,7 +451,7 @@ export function analyse(x0, rate, opts = {}) {
   const dur = (x.length - onset) / rate;
   const guess = opts.f0 ?? (opts.key != null ? 440 * 2 ** ((opts.key - 69) / 12) : 261.63);
   const release = opts.release ?? null;
-  const { parts, fit } = findPartials(x, rate, onset, guess, { seconds: Math.min(1, release ?? 1) });
+  const { parts, fit } = findPartials(x, rate, onset, guess, { seconds: Math.min(1, release ?? 1), maxPartials: opts.maxPartials ?? 64, known: opts.known ?? null });
   const f0 = fit?.f0 ?? (parts[0] ? parts[0].f / parts[0].n : guess);
   const frame = Math.round(Math.min(0.15, Math.max(0.012, 4 / f0)) * rate), hop = Math.round(0.01 * rate);
   const end = Math.min(dur, release ?? Infinity), maxBeat = Math.min(0.8 * rate / frame, 15);
@@ -418,6 +473,16 @@ export function analyse(x0, rate, opts = {}) {
       late: end >= 1.5 ? slope(tr, 1, end - frame / rate / 2, floor) : null,
       beat: beating(tr, tp + 0.05, end - frame / rate / 2, maxBeat, floor),
     };
+    // the long ring (opts.long): each window's mean level (dB re the strongest partial's peak) and slope (dB/s), where
+    // the track is 10 dB over its floor for at least half the window
+    if (opts.long) out.ring = RING.map(([w0, w1]) => {
+      const ts = [], ys = [];
+      for (let i = 0; i < tr.t.length; ++i) if (tr.t[i] >= w0 && tr.t[i] < w1 && tr.level[i] > floor(tr.t[i]) + 10) { ts.push(tr.t[i]); ys.push(tr.level[i]); }
+      const span = Math.min(w1, end) - w0;
+      if (span <= 0 || ts.length < 5 || ts.length * hop / rate < 0.5 * span) return null;
+      const l = line(ts, ys);
+      return { db: +(ys.reduce((a, b) => a + b, 0) / ys.length - strongest).toFixed(1), slope: l ? +l.b.toFixed(2) : null };
+    });
     if (release != null && dur > release + 0.5) {
       const after = track(x, rate, onset, p.f, frame, hop, release, Math.min(dur, release + 0.6));
       const ts = [], ys = [];
@@ -434,7 +499,7 @@ export function analyse(x0, rate, opts = {}) {
     f0: +f0.toFixed(3), centsFromEqual: opts.key != null ? +(1200 * Math.log2(f0 / (440 * 2 ** ((opts.key - 69) / 12)))).toFixed(1) : null,
     p1Hz: parts[0]?.n === 1 ? +parts[0].f.toFixed(3) : null,
     p1CentsFromEqual: parts[0]?.n === 1 && opts.key != null ? +(1200 * Math.log2(parts[0].f / (440 * 2 ** ((opts.key - 69) / 12)))).toFixed(1) : null,
-    B: fit ? +fit.B.toExponential(3) : null, rmsCents: fit ? +fit.rmsCents.toFixed(2) : null, partialsFound: parts.length,
+    B: fit ? +fit.B.toExponential(3) : null, rmsCents: fit?.rmsCents != null ? +fit.rmsCents.toFixed(2) : null, partialsFound: parts.length,
     frameMs: +(1000 * frame / rate).toFixed(1), beatLimitHz: +maxBeat.toFixed(1),
     ...brightness(x, rate, onset),
     knock: knock(x, rate, onset, parts.map(p => p.f)),
@@ -524,6 +589,56 @@ export async function survey() {
   return out;
 }
 
+// ---- the recorded concert grand (outside the repo: docs/PIANO.md 9) -----------------------------------------------
+// Files named Piano.<pp|mf|ff>.<note>.aiff (flats as b: Bb0, Eb2, Gb3), each one long take. Every take is read from
+// its note's start (noteStart) to its end, with the long ring's windows (RING).
+export const NOTE = n => { const m = /^([A-G])(b|#)?(-?\d)$/.exec(n); return m && 12 * (+m[3] + 1) + { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]] + (m[2] === 'b' ? -1 : m[2] === '#' ? 1 : 0); };
+export function refTakes(dir) {
+  return readdirSync(dir).map(f => /^Piano\.(pp|mf|ff)\.([A-G]b?\d)\.aiff$/.exec(f)).filter(Boolean)
+    .map(m => ({ file: join(dir, m[0]), dyn: m[1], note: m[2], key: NOTE(m[2]) })).sort((a, b) => a.key - b.key || 'pp mf ff'.indexOf(a.dyn) - 'pp mf ff'.indexOf(b.dyn));
+}
+// A take's note is the one it sounds (some of the lowest takes are named a semitone or two from what they sound):
+// partial 1 from a first look (partials under 2 kHz), the key nearest it. f0 and B are fitted on the loudest take of
+// each key, partials under 2 kHz, at most 30 (above that the deep bass's search loses count), and the softer takes
+// are read on that curve: their own fits are noise
+export function refRead(take) {
+  const { x, rate } = readAiff(readFileSync(take.file)), ns = noteStart(x, rate);
+  return { x: x.subarray(ns.start), rate, startS: ns.start / rate, noiseDbfs: ns.noiseDbfs };
+}
+export function refKey(t) {
+  if (t.named >= 90) { // (the top: partial 1 is the strongest peak within a tone and a half of the name)
+    const f = 440 * 2 ** ((t.named - 69) / 12), sp = spectrum(t.x, t.rate, onsetAndAttack(t.x, t.rate).onset + Math.round(0.005 * t.rate), Math.round(0.5 * t.rate));
+    let k = Math.floor(f * 0.9 / sp.df);
+    for (let i = k; i < f * 1.1 / sp.df; ++i) if (sp.S[i] > sp.S[k]) k = i;
+    return Math.round(69 + 12 * Math.log2(k * sp.df / 440) - 0.3);  // (less the stretch, about 30 cents at the top)
+  }
+  const look = findPartials(t.x, t.rate, onsetAndAttack(t.x, t.rate).onset, 440 * 2 ** ((t.named - 69) / 12), { maxPartials: 12, maxHz: 2000 });
+  const f0 = look.fit?.f0 ?? (look.parts[0] && look.parts[0].f / look.parts[0].n);
+  return f0 ? Math.round(69 + 12 * Math.log2(f0 / 440)) : t.named;
+}
+export function refSurvey(dir) {
+  const takes = refTakes(dir).map(t => { const a = refRead(t); return { ...t, named: t.key, ...a }; });
+  for (const t of takes) t.key = refKey(t);
+  const out = [], loudest = new Map();
+  for (const t of takes) { const l = loudest.get(t.key); if (!l || 'pp mf ff'.indexOf(t.dyn) > 'pp mf ff'.indexOf(l.dyn)) loudest.set(t.key, t); }
+  const curve = new Map();
+  for (const [key, t] of loudest) {
+    const r = findPartials(t.x, t.rate, onsetAndAttack(t.x, t.rate).onset, 440 * 2 ** ((key - 69) / 12), { maxPartials: 30, maxHz: 2000 + 20 * 440 * 2 ** ((key - 69) / 12) });
+    if (r.fit && r.fit.B > 0) curve.set(key, { f0: r.fit.f0, B: r.fit.B, rmsCents: r.fit.rmsCents, used: r.fit.used });
+  }
+  console.log('note    dyn key   peak  noise   B          p1 cents  atk ms  centroid  4-16k  knock  p1 T60 late  p1 beat   p1 ring dB/s by window');
+  takes.sort((a, b) => a.key - b.key || 'pp mf ff'.indexOf(a.dyn) - 'pp mf ff'.indexOf(b.dyn));
+  for (const t of takes) {
+    const known = curve.get(t.key);
+    const r = analyse(t.x, t.rate, { key: t.key, long: true, track: 20, known: known && { f0: known.f0, B: known.B } });
+    const b = brief(r), p1 = r.partials.find(q => q.n === 1);
+    const ring = r.partials.slice(0, 16).map(q => ({ n: q.n, levelDb: q.levelDb, ring: q.ring }));
+    out.push({ file: t.file.split('/').pop(), named: t.named, dyn: t.dyn, key: t.key, seconds: r.seconds, noiseDbfs: +t.noiseDbfs.toFixed(1), fitRmsCents: known?.rmsCents && +known.rmsCents.toFixed(2), ...b, ring });
+    console.log(`${(t.note + (t.named !== t.key ? '>' + t.key : '')).padEnd(7)} ${t.dyn}  ${String(t.key).padStart(3)} ${fmt(r.peakDbfs).padStart(6)} ${fmt(t.noiseDbfs).padStart(6)}  ${(r.B ?? 0).toExponential(2).padStart(9)} ${fmt(r.p1CentsFromEqual).padStart(8)} ${fmt(r.attackMs).padStart(7)} ${fmt(r.centroidHz, 0).padStart(8)} ${fmt(r.bandsDb['4000-16000']).padStart(6)} ${fmt(r.knock?.knockDb).padStart(6)} ${fmt(r.t60?.late).padStart(9)}  ${(p1?.beat ? p1.beat.hz + '/' + p1.beat.depthDb : '-').padStart(9)}   ${(p1?.ring ?? []).map(w => w ? fmt(w.slope) : '-').join(' ')}`);
+  }
+  return out;
+}
+
 // ---- command line -----------------------------------------------------------------------------------------------
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const args = process.argv.slice(2), opt = {}, pos = [];
@@ -532,9 +647,18 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     else pos.push(args[i]);
   }
   const num = k => opt[k] != null && opt[k] !== true ? +opt[k] : undefined;
-  if (opt.survey) {
+  if (opt.ref) { // the recorded grand, into the survey's REF GRAND (the rest of the survey kept)
+    const out = opt.out ?? 'docs/piano-survey.json', res = JSON.parse(readFileSync(out, 'utf8'));
+    res.sources['REF GRAND (recorded concert grand, pp mf ff)'] = refSurvey(opt.ref);
+    writeFileSync(out, JSON.stringify(res, null, 1));
+  } else if (opt.survey) {
     const res = await survey();
-    if (opt.survey !== true) writeFileSync(opt.survey, JSON.stringify(res, null, 1));
+    if (opt.survey !== true) {
+      // (the recorded grand's section is kept: it is read from files outside the repository, by --ref)
+      const REF = 'REF GRAND (recorded concert grand, pp mf ff)';
+      try { const old = JSON.parse(readFileSync(opt.survey, 'utf8')).sources[REF]; if (old) res.sources[REF] = old; } catch { /* (a new file) */ }
+      writeFileSync(opt.survey, JSON.stringify(res, null, 1));
+    }
   } else {
     let x, rate, title, key = num('key'), f0 = num('f0');
     if (opt.preset) {
@@ -547,14 +671,16 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       ({ x, rate } = z); f0 ??= z.f0; key ??= z.zone.root;
       title = `${opt.sample} zone ${z.zone.root} layer ${z.zone.vel ?? 1} (${(x.length / rate).toFixed(2)} s at ${rate} Hz)`;
     } else if (pos[0]) {
-      ({ x, rate } = readWav(readFileSync(pos[0])));
+      ({ x, rate } = readAudio(readFileSync(pos[0])));
+      if (opt.long) x = x.subarray(noteStart(x, rate).start);
       title = pos[0];
     } else {
       console.log('usage: see the top of tools/piano_measure.mjs');
       process.exit(1);
     }
-    const r = analyse(x, rate, { key, f0, from: num('from'), to: num('to'), release: num('release') });
+    const r = analyse(x, rate, { key, f0, from: num('from'), to: num('to'), release: num('release'), long: !!opt.long });
     console.log(table(r, title));
+    if (opt.long) for (const p of r.partials) console.log(`ring ${p.n}: ` + (p.ring ?? []).map((w, i) => `${RING[i].join('-')} s ${w ? fmt(w.db) + ' dB ' + fmt(w.slope) + ' dB/s' : '-'}`).join(', '));
     if (opt.json) writeFileSync(opt.json, JSON.stringify(r, null, 1));
   }
 }
