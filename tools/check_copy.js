@@ -88,8 +88,9 @@ function scan() {
     const rel = path.relative(ROOT, f);
     for (const { s, line } of literals(fs.readFileSync(f, 'utf8'))) {
       if (!/[a-z]{2}/i.test(s)) continue;
-      // (an SPL block kept as written, a mangle's or an effect's: its # lines are the script's comments, not eyebrows)
-      const script = s.includes('\n') && /^\s*(mangle|effect)\s/m.test(s);
+      // (an SPL block kept as written, a mangle's or an effect's: its # lines are the script's comments, not eyebrows;
+      // nor is a script's header tag, # @title or # @about, which spl.js metadata() reads)
+      const script = (s.includes('\n') && /^\s*(mangle|effect)\s/m.test(s)) || /^\s*#\s*@(title|icon|about|author|pad|gallery|section|factory|insert|revision)\b/.test(s);
       for (const why of faults(s)) if (!(script && why === 'eyebrow prefix')) bad.push(rel + ':' + line + ' ' + why + ': "' + s.slice(0, 90) + '"');
     }
   }

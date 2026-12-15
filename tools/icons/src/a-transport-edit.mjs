@@ -128,7 +128,8 @@ export const icons = {
   folder: { is: 'a yellow folder: a category', 12: P => P.rect(1, 1, 4, 2, 'y').rect(1, 3, 10, 8, 'y').outline().rect(1, 5, 10, 1, '#'),
     16: P => P.rect(2, 2, 5, 2, 'y').rect(2, 4, 12, 10, 'y').outline().rect(2, 6, 12, 1, '#').rect(3, 7, 1, 2, 'W'),
     32: P => P.rect(4, 5, 9, 4, 'y').rect(4, 8, 24, 19, 'y').outline().rect(4, 12, 24, 1, '#').rect(6, 14, 1, 4, 'W').rect(6, 14, 4, 1, 'W').rect(5, 26, 22, 1, 'Y') },
-  star: { is: 'a gold star: a preset, a favourite', 12: P => { const pts = []; for (let k = 0; k < 10; ++k) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 2.4 : 5.8; pts.push([6 + Math.cos(a) * r, 6.6 + Math.sin(a) * r]); } return P.poly(pts, 'y').outline(); } ,
+  star: { is: 'a gold star: a preset, a favourite', 12: P => { const pts = []; for (let k = 0; k < 10; ++k) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 2.4 : 5.8; pts.push([6 + Math.cos(a) * r, 6.6 + Math.sin(a) * r]); } return P.poly(pts, 'y').outline(); },
+    16: P => { const pts = []; for (let k = 0; k < 10; ++k) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 2.9 : 6.8; pts.push([8, 8.6].map((c, i) => c + (i ? Math.sin(a) : Math.cos(a)) * r)); } return P.poly(pts, 'y').outline(); }, // (GALLERY's tab on the CUBE page)
     24: P => { const pts = []; for (let k = 0; k < 10; ++k) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 4.4 : 10.6; pts.push([12 + Math.cos(a) * r, 12.8 + Math.sin(a) * r]); } return P.poly(pts, 'y').outline().px(11, 7, 'W').px(11, 8, 'W'); } },
 };
 // redo is undo seen in a mirror

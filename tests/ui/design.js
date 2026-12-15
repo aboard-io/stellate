@@ -2747,7 +2747,7 @@ end`);
       await C.exec('spl.open',{name:A.wipePath(200),preview:true,ch:0});
       const draft=A.pixelDraft(), title=vid.wipeName(200), X=window.S88Pix;
       assert(draft.frame,draft.error); assert.strictEqual(draft.program.name,title);
-      const text=U.spl.src.replace('{"v":8}', '{"v":9}');
+      const text=U.spl.src.replace(/\{"v": ?8\}/, '{"v": 9}'); // (the slats, 8 to 9; the script is laid out by hand, a space after the colon)
       assert.notStrictEqual(text,U.spl.src);
       C.exec('spl.text',{value:text}); await C.exec('spl.picture',{});
       const changed=A.pixelDraft();

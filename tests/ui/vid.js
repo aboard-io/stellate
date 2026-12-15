@@ -877,7 +877,10 @@ module.exports = (H, assert) => {
       if (!vid.get(M.song, 0, 'text')) C.exec('vid.text', { ch: 0, value: 'HELLO' });
       C.exec('view.lores', { on: 1 }); H.frames(2);
       try { C.exec('lo.tab', { tab: 'more' }); C.exec('lo.card', { card: 'vid' }); C.exec('lo.view', { page: 'vid', v: 'chan' }); H.frames(2);
-        const f = H.K.hits.find(h => h.cmd === 'vid.text'); assert(f, 'LO-RES: the WORDS field');
+        // (the layer's rows run past the screen: the card scrolled until the WORDS field is in sight)
+        let f = null; U.lo.scr['lo.vd.chan'] = { y: 0, v: 0 };
+        for (let k = 0; k < 40 && !f; ++k) { H.frames(1); f = H.K.hits.find(h => h.cmd === 'vid.text' && h.h >= 12); if (!f) U.lo.scr['lo.vd.chan'].y += 20; }
+        assert(f, 'LO-RES: the WORDS field');
         const [x, y] = H.center(f); H.click(x, y); for (let k = 0; k < 8; ++k) H.key('Backspace'); H.key('Enter');
         assert.strictEqual(vid.get(M.song, 0, 'text'), '', 'LO-RES: cleared');
       } finally { C.exec('lo.card', { card: '' }); C.exec('view.lores', { on: 0 }); H.frames(2); }

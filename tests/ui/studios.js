@@ -212,7 +212,9 @@ module.exports = (H, assert) => {
     try {
       const t = M.song.tracks.findIndex(x => x.mode === 0); V.selectTrack(t); M.song.tracks[t].inserts = []; // (a track with room for an insert)
       C.exec('view.lores', { on: 1 }); H.frames(2); C.exec('lo.tab', { tab: 'more' }); C.exec('lo.card', { card: 'studios' }); H.frames(2);
-      assert(U.lo.card === 'studios' && H.texts.some(x => x.s === 'THE TAPE STUDIO'), 'the card, its studios a heading each');
+      // (the lessons and the studios' own pages come first: the studios' headings are further down the card, scrolled to)
+      const seen = s => { U.lo.scr['lo.studios'] = { y: 0, v: 0 }; for (let k = 0; k < 30; ++k) { H.frames(1); if (H.texts.some(x => x.s === s)) return true; U.lo.scr['lo.studios'].y += 20; } return false; };
+      assert(U.lo.card === 'studios' && A.STUDIOS.every(cd => seen(cd.name)), 'the card, its studios a heading each');
       const btn = find(r => r.cmd === 'studio.put' && r.args && r.args.card === 0 && r.args.tool === 0); assert(btn, 'TAPE LOOP a button');
       const n = (M.song.micro || []).length, h = Doc.history.length; tap(btn);
       const ins = A.inserts(M.song.tracks[t]);

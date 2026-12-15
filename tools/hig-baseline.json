@@ -38,11 +38,11 @@
   "height": 9,
   "offset": 1,
   "colour": 7,
-  "font": 2,
+  "font": 1,
   "text": 1
  },
  "os/hires/pages/v-table.js": {
-  "offset": 4
+  "offset": 1
  },
  "os/hires/words.js": {
   "colour": 1,

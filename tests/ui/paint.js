@@ -141,7 +141,10 @@ module.exports = (H, assert) => {
       assert.deepStrictEqual([PT.ui().zx, PT.ui().zy], [240, 150]);
       lints('frame overview'); C.exec('paint.zoom', { value: 1 });
       assert.strictEqual(JSON.stringify(M.song), original); assert.strictEqual(window.S88Doc.history.length, h);
-      C.exec('paint.beats', { value: 2 }); H.frames(1); H.clickId('paint.air.0'); H.frames(1);
+      C.exec('paint.beats', { value: 2 }); H.frames(1);
+      // (the layers are a menu now, SET DEFAULT, as on MOTION: LAYER 1 chosen from it)
+      H.clickId('paint.default'); H.frames(1); const menu = H.K.menu, first = menu ? menu.opts.findIndex(it => it.cmd === 'paint.air' && it.args.ch === 0) : -1;
+      assert(first >= 0, 'SET DEFAULT lists LAYER 1'); H.K.menu = null; menu.set(first); H.frames(1);
       assert.strictEqual(vid.chan(M.song, 0).clip, slot); assert.strictEqual(PT.clip(M.song, slot).beats, 2);
       assert.deepStrictEqual(window.S88Schema.validate(M.song), []);
       C.exec('paint.slot', { value: (slot + 1) % 8 });

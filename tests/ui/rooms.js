@@ -182,7 +182,11 @@ module.exports = (H, assert) => {
   T['rooms: GENRES empties the band\'s song to write; a part you write is checked against the genre and opens the next; SHOW ME writes the band\'s and puts yours back'] = async () => {
     const start = V.clone(M.song), name = start.name;
     try {
-      await C.exec('room.open', { name: 'genres' }); H.page('studios'); H.frames(1);
+      await C.exec('room.open', { name: 'genres' });
+      // (the room opens on the genre picked last, kept: another test may have left PIANO SONATA picked, and the switch to
+      // it below would then be no switch. The catalogue's first, as on a machine where none was picked)
+      const first = A.band.genres()[0].name; if (U.room.genre !== first) await C.exec('room.genre', { name: first });
+      assert.notStrictEqual(first, 'PIANO SONATA'); H.page('studios'); H.frames(1);
       const form = A.roomForm();
       assert(form.length > 0, 'the song\'s sections'); assert(form.every(f => f.pats.every((p, t) => p < 0 || !M.song.tracks[t].patterns[p].notes.length)), 'every part empty, to write');
       const k = A.room().lesson.findIndex((/** @type {any} */ st) => st.part === 1);
