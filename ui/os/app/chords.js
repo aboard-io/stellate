@@ -202,11 +202,13 @@ C.defs('global', [
     run: (c, a) => { A.importTuning(a.where); } },
   // the page's three views: THE CUBE (the harmony cube, the sequence a path over the 24 triads), VOICES (each chord's
   // notes and how the voices move), FIFTHS (the circle of fifths)
-  { id:'chords.view',args:{v:'int'},label:(c,a)=>['THE CUBE','VOICES','FIFTHS'][a.v]||'A VIEW',short:(c,a)=>['CUBE','VOICES','FIFTHS'][a.v]||'VIEW',noIcon:'its label',
-    when:(c,a)=>a.v>=0 && a.v<3,
-    tip:(c,a)=>['The 24 triads, your chords a path through them. Click a triad to add it','Each chord\'s notes, and how the voices move','Explore major and relative minor keys beside your chords'][a.v]||'',
-    on:(c,a)=>(U.chords.lattice?0:U.chords.circle?2:1)===a.v,gen:(c,r)=>({v:rnd(r,3)}),
-    run:(c,a)=>{ U.chords.lattice=a.v===0; U.chords.circle=a.v===2; U.chords.fifth=0; } },
+  // CIRCLE and TONNETZ draw the sequence in order over the triads laid flat (V.chordMap)
+  { id:'chords.view',args:{v:'int'},label:(c,a)=>['THE CUBE','VOICES','KEYS','THE CIRCLE','THE TONNETZ'][a.v]||'A VIEW',short:(c,a)=>['CUBE','VOICES','KEYS','CIRCLE','TONNETZ'][a.v]||'VIEW',noIcon:'its label',
+    when:(c,a)=>a.v>=0 && a.v<5,
+    tip:(c,a)=>['The 24 triads, your chords a path through them. Click a triad to add it','Each chord\'s notes, and how the voices move','Explore major and relative minor keys beside your chords',
+      'Your chords drawn in order on the circle of fifths. Click a triad to add it','Your chords drawn in order where neighbours share two notes'][a.v]||'',
+    on:(c,a)=>(U.chords.lattice?0:U.chords.circle?2:U.chords.map==='circle'?3:U.chords.map==='tonnetz'?4:1)===a.v,gen:(c,r)=>({v:rnd(r,5)}),
+    run:(c,a)=>{ U.chords.lattice=a.v===0; U.chords.circle=a.v===2; U.chords.map=a.v===3?'circle':a.v===4?'tonnetz':''; U.chords.fifth=0; } },
   { id:'chords.inspect',args:{step:'int'},label:'INSPECT KEY',noIcon:'on the circle of fifths',
     tip:'Compare this key signature with the song. The song stays as it is.',
     gen:()=>({step:1}),run:(c,a)=>{ U.chords.fifth=((a.step%12)+12)%12; } },

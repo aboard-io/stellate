@@ -107,10 +107,11 @@ V.chordLane = (x, y, h, gx, gw, labW, bx, bw, b0, visBars, hwheel, vwheel) => {
 /** @param {Rect} r */
 function draw(r) {
   const s = M.song, progs = s.progs; U.chords.p = clamp(U.chords.p, 0, progs.length - 1);
-  const p = U.chords.p, pr = progs[p], lattice = !!U.chords.lattice, circle = !lattice && !!U.chords.circle, view = lattice ? 0 : circle ? 2 : 1;
-  // the views: the harmony cube, how the voices move, or the circle of fifths. The sequence's own actions; DELETE, the sixth, under MORE
+  const p = U.chords.p, pr = progs[p], lattice = !!U.chords.lattice, circle = !lattice && !!U.chords.circle, map = lattice || circle ? '' : U.chords.map || '', view = lattice ? 0 : circle ? 2 : map === 'circle' ? 3 : map === 'tonnetz' ? 4 : 1;
+  // the views: the sequence drawn in order on the circle of fifths or on the Tonnetz, how the voices move, the harmony
+  // cube, the keys side by side. The sequence's own actions; DELETE, the sixth, under MORE
   const c = V.header(r, 'CHORDS', 'chord', {
-    views: ['ch.cube', 'ch.voices', 'ch.fifths'].map((id, v) => ({ id, cmd: 'chords.view', args: { v }, label: ['CUBE', 'VOICES', 'FIFTHS'][v], icon: null, on: view === v })),
+    views: /** @type {[string, number, string][]} */ ([['ch.circle', 3, 'CIRCLE'], ['ch.tonnetz', 4, 'TONNETZ'], ['ch.voices', 1, 'VOICES'], ['ch.cube', 0, 'CUBE'], ['ch.fifths', 2, 'KEYS']]).map(([id, v, label]) => ({ id, cmd: 'chords.view', args: { v }, label, icon: null, on: view === v })),
     actions: /** @type {[string, string, CommandArgs][]} */ ([['ch.new', 'prog.new', {}], ['ch.pdup', 'prog.dup', { p }], ['ch.ren', 'prog.rename', { p }], ['ch.ptdn', 'prog.transpose', { p, d: -1 }], ['ch.ptup', 'prog.transpose', { p, d: 1 }], ['ch.pdel', 'prog.remove', { p }]]).map(([id, cmd, args]) => ({ id, cmd, args, label: '' })) });
   K.pick('ch.pick', c.hx, r.y + 4, Math.min(220, c.hw), K.H, Object.assign(C.bind('chords.pick'), { opts: progs.map(q => /** @type {string} */ (q.name)), label: undefined, short: (/** @type {number} */ v) => String(progs[v].name).slice(0, 10) }));
   // the library, on the left
@@ -146,7 +147,7 @@ function draw(r) {
     down: mx => { const b = at(mx), d = /** @type {KitDrag} */ (K.drag); if (!b) return; C.exec('chord.select', { p, i: b.i }); d.b = b; d.mode = mx > b.x0 + b.ww - 6 ? 'len' : 'move'; d.beats0 = pr.chords[b.i].beats; },
     move: mx => { const d = /** @type {KitDrag} */ (K.drag); if (!d.b || !d.moved) return; const merge = { merge: 'drag:' + d.t0 }; if (d.mode === 'len') C.exec('chord.beats', { p, i: d.b.i, beats: d.beats0 + Math.round((mx - d.x0) / (bw / 4)) }, merge); else { const t = at(mx); if (t && t.i !== d.b.i) { C.exec('chord.move', { p, i: d.b.i, to: t.i }, merge); d.b = Object.assign({}, d.b, { i: t.i }); } } } });
   y += bh + 8;
-  if (editing) y += V.chordEditor(pn.x + 2, y + 2, pn.w - 4, lattice) + 6;
+  if (editing) y += V.chordEditor(pn.x + 2, y + 2, pn.w - 4, lattice || !!map) + 6;
   // who follows the chords: a chip a pitched track (amber: the chords move it), and the way to make them all follow
   { const pitched = s.tracks.map((t, i) => t.mode !== 3 ? i : -1).filter(i => i >= 0), un = V.unfollowing(s);
     K.label('ch.fl', pn.x, y + 9, 56, 'FOLLOW', un.length === pitched.length ? 'recDk' : 'g3', 'small');
@@ -175,6 +176,7 @@ function draw(r) {
   }
   const ky = y, kh = c.y + c.h - 6 - ky, lo = 36, hi = 84, rows = hi - lo, rh = kh / rows, kw = 22;
   if (circle) { V.fifths({x:ex,y:ky,w:ew,h:kh}); return; }
+  if (map) { V.chordMap(map, { x: ex, y: ky, w: ew, h: kh }, p); return; }
   if (lattice) { V.harmonyCube('ch.cube', ex, ky, ew, kh, p); return; }
   G.well(ex, ky, ew, kh, 'well');
   for (let n = lo; n < hi; ++n) { const yy = ky + kh - (n - lo + 1) * rh, blk = [1, 3, 6, 8, 10].includes(n % 12); G.fill(ex, yy, kw, rh, blk ? 'g2' : 'g12'); if (n % 12 === 0) { G.fill(ex + kw, yy + rh - 1, ew - kw, 1, 'wellLine2'); K.label('ch.k' + n, ex + 2, yy + rh / 2, kw - 3, 'C' + (n / 12 - 1), blk ? 'white' : 'ink', 'small'); } }
@@ -234,6 +236,107 @@ V.harmonyDesc = (id, p) => {
 };
 /** @param {string} id @param {number} x @param {number} y @param {number} w @param {number} h @param {number} p */
 V.harmonyCube = (id, x, y, w, h, p) => K.cube(id, x, y, w, h, V.harmonyDesc(id, p));
+// ======================================================================= THE MAPS: the circle of fifths and the Tonnetz
+// The same 24 triads as the cube, laid flat, and the sequence drawn over them in order: a numbered dot a chord, a line
+// from each to the next. CIRCLE: the keys round the circle of fifths, major outside and its relative minor inside,
+// home at the top, the key's own chords lit, so a sequence in a key is a short walk about the top. TONNETZ: the notes
+// on a lattice (a fifth to the right, a major third up to the right), each triangle a triad (point up major, point
+// down minor), so a step to a neighbour keeps two notes. Click a triad to add it after the chord chosen, drag a
+// number to another triad to change that chord, double-click a number to take it out. One undo step each.
+/** @param {string} kind 'circle' or 'tonnetz' @param {Rect} r @param {number} p */
+let pressed = -1; // (the number last pressed on a map)
+V.chordMap = (kind, r, p) => {
+  const { x, y, w, h } = r, s = M.song, pr = s.progs[p], key = s.key || 0, mod = (/** @type {number} */ a, /** @type {number} */ n) => ((a % n) + n) % n;
+  const sc = M.SCALES[s.scale || 'MAJOR'] || [0, 2, 4, 5, 7, 9, 11], minorKey = sc.includes(3) && !sc.includes(4), tones = sc.map(d => mod(key + d, 12));
+  const names = H.rootNames(s), path = H.pathOf(pr.chords, s), sel = U.chords.sel >= 0 && U.chords.sel < path.length ? U.chords.sel : -1;
+  const pcOf = (/** @type {HarmonyPlace} */ e) => mod(key + H.latticePc(e.at[0], e.at[1]), 12);
+  const atOf = (/** @type {number} */ pc, /** @type {number} */ z) => { const a = H.latticeOf(pc - key); return [a[0], a[1], z]; };
+  const inKey = (/** @type {number} */ pc, /** @type {number} */ z) => [0, z ? 3 : 4, 7].every(d => tones.includes(mod(pc + d, 12)));
+  /** @type {{ pc: number, z: number, poly: number[][], c: number[] }[]} */
+  const cells = [], circle = kind !== 'tonnetz';
+  /** @type {{ pc: number, at: number[] }[]} */
+  const nodes = [];
+  G.well(x, y, w, h, 'well');
+  let side = 0; // (the circle leaves a column on its right for the key)
+  if (circle) {
+    const R = Math.floor(Math.min(h - 12, w - 240) / 2), cx = x + 12 + R, cy = y + Math.floor(h / 2), top = minorKey ? mod(key + 3, 12) : key, ang = Math.PI / 6;
+    const pt = (/** @type {number} */ i, /** @type {number} */ f) => [cx + Math.sin(i * ang) * R * f, cy - Math.cos(i * ang) * R * f];
+    const arc = (/** @type {number} */ i, /** @type {number} */ f) => Array.from({ length: 7 }, (_, n) => pt(i + (n - 3) / 6, f));
+    for (let i = 0; i < 12; ++i) { const major = mod(top + 7 * i, 12);
+      cells.push({ pc: major, z: 0, poly: arc(i, 1).concat(arc(i, 0.7).reverse()), c: pt(i, 0.85) });
+      cells.push({ pc: mod(major + 9, 12), z: 1, poly: arc(i, 0.7).concat(arc(i, 0.4).reverse()), c: pt(i, 0.55) }); }
+    side = cx + R + 18;
+  } else {
+    const dx = Math.max(36, Math.min(96, Math.floor((h - 24) / (4 * 0.866)))), dy = dx * 0.866, ox = x + w / 2 - dx / 2, oy = y + h / 2 + dy / 3;
+    const node = (/** @type {number} */ i, /** @type {number} */ j) => [Math.round(ox + (i + j / 2) * dx), Math.round(oy - j * dy)];
+    const inside = (/** @type {number[]} */ q) => q[0] >= x + 10 && q[0] <= x + w - 10 && q[1] >= y + 10 && q[1] <= y + h - 10;
+    const span = Math.ceil(w / dx) + 2, seen = new Set();
+    for (let j = -3; j <= 3; ++j) for (let i = -span; i <= span; ++i) {
+      const a = node(i, j), b = node(i + 1, j), up = node(i, j + 1), dn = node(i + 1, j - 1), root = mod(key + 7 * i + 4 * j, 12);
+      /** @type {[number, number[][]][]} */
+      const both = [[0, [a, b, up]], [1, [a, b, dn]]];
+      for (const [z, tri] of both) { if (!tri.every(inside)) continue;
+        cells.push({ pc: root, z, poly: tri, c: [(tri[0][0] + tri[1][0] + tri[2][0]) / 3, (tri[0][1] + tri[1][1] + tri[2][1]) / 3] });
+        tri.forEach((q, k) => { const id = q[0] + ':' + q[1]; if (seen.has(id)) return; seen.add(id); nodes.push({ pc: mod(root + [0, 7, z ? 3 : 4][k], 12), at: q }); }); } }
+  }
+  // the triads: the key's own lit, home marked; then the notes they share (the Tonnetz's corners)
+  const homes = cells.filter(q => q.pc === key && q.z === (minorKey ? 1 : 0)), centre = [x + w / 2, y + h / 2], far = (/** @type {{ c: number[] }} */ q) => Math.hypot(q.c[0] - centre[0], q.c[1] - centre[1]);
+  const homeCell = homes.sort((q1, q2) => far(q1) - far(q2))[0]; // (the Tonnetz shows home more than once: the one nearest the middle is marked, and the sequence starts from it)
+  for (const q of cells) { const home = q === homeCell, lit = inKey(q.pc, q.z);
+    G.poly(q.poly, home ? 'amber' : 'wellLine2', 1, true, lit ? 'wellBar' : 'well'); }
+  const named = () => { for (const q of cells) { const home = q === homeCell, lit = inKey(q.pc, q.z);
+    if (circle || q.poly[1][0] - q.poly[0][0] >= 56) { const t = names[q.pc] + (q.z ? 'm' : ''), f = circle ? 'ui' : 'small'; G.text(Math.round(q.c[0] - G.tw(t, f) / 2), Math.round(q.c[1]), t, home ? 'amber' : lit ? 'white' : 'wellText', f); } } };
+  for (const n of nodes) { const t = names[n.pc]; G.disc(n.at[0], n.at[1], 8, 'well'); G.ring(n.at[0], n.at[1], 8, tones.includes(n.pc) ? 'wellHi' : 'wellLine2', 1); G.text(Math.round(n.at[0] - G.tw(t, 'small') / 2), n.at[1], t, tones.includes(n.pc) ? 'white' : 'wellText', 'small'); }
+  // the sequence: each chord on its triad (the Tonnetz shows a triad more than once: the one nearest the chord before)
+  /** @type {number[][]} */
+  const pos = []; const mid = [x + w / 2, y + h / 2], stack = new Map();
+  path.forEach((e, i) => { const pc = pcOf(e), z = e.at[2] ? 1 : 0, near = i ? pos[i - 1] : homeCell ? homeCell.c : mid; let best = null, bd = Infinity;
+    for (const q of cells) if (q.pc === pc && q.z === z) { const d = Math.hypot(q.c[0] - near[0], q.c[1] - near[1]); if (d < bd) { bd = d; best = q; } }
+    if (!best) { pos.push(near.slice()); return; }
+    const k = stack.get(best) || 0; stack.set(best, k + 1); // (a triad played again: its numbers side by side, under its name)
+    pos.push([Math.round(best.c[0] + (k ? (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 15 : 0)), Math.round(best.c[1] + (circle ? 13 : 12))]); });
+  const stroke = (/** @type {number[]} */ a, /** @type {number[]} */ b, /** @type {Colour} */ col, /** @type {number} */ wd) => { const d = Math.hypot(b[0] - a[0], b[1] - a[1]); if (d < 18) return;
+    const ux = (b[0] - a[0]) / d, uy = (b[1] - a[1]) / d, p0 = [a[0] + ux * 8, a[1] + uy * 8], p1 = [b[0] - ux * 9, b[1] - uy * 9];
+    G.line(Math.round(p0[0]), Math.round(p0[1]), Math.round(p1[0]), Math.round(p1[1]), col, wd);
+    G.poly([[p1[0], p1[1]], [p1[0] - ux * 7 - uy * 4, p1[1] - uy * 7 + ux * 4], [p1[0] - ux * 7 + uy * 4, p1[1] - uy * 7 - ux * 4]], col, 1, true, col); };
+  if (pos.length > 2) stroke(pos[pos.length - 1], pos[0], 'wellLine2', 1); // (round again)
+  for (let i = 1; i < pos.length; ++i) stroke(pos[i - 1], pos[i], 'amber', 2);
+  named(); // (the names over the lines, the numbers over both)
+  pos.forEach((q, i) => { const t = String(i + 1), on = i === sel; G.disc(q[0], q[1], 8, 'ink'); G.disc(q[0], q[1], 7, on ? 'select' : /** @type {Colour} */ ('t' + (i % 8))); G.text(Math.round(q[0] - G.tw(t, 'small') / 2), q[1], t, on ? 'white' : 'ink', 'small'); });
+  V.chordMap.last = { kind, cells, pos }; // (what was drawn, for whoever asks: the tests)
+  // by hand
+  const within = (/** @type {number[][]} */ poly, /** @type {number} */ mx, /** @type {number} */ my) => { let inside = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if ((a[1] > my) !== (b[1] > my) && mx < (b[0] - a[0]) * (my - a[1]) / (b[1] - a[1]) + a[0]) inside = !inside; }
+    return inside; };
+  const cellAt = (/** @type {number} */ mx, /** @type {number} */ my) => cells.find(q => within(q.poly, mx, my)) || null;
+  const dotAt = (/** @type {number} */ mx, /** @type {number} */ my) => { for (let i = pos.length - 1; i >= 0; --i) if (Math.hypot(mx - pos[i][0], my - pos[i][1]) <= 9) return i; return -1; };
+  const put = (/** @type {HarmonyPlace[]} */ np, /** @type {string} */ m = '') => C.exec('prog.path', { p, path: np }, m ? { merge: m } : {});
+  // (two quick clicks on two triads are two chords, not a double-click: only the number pressed twice goes)
+  const press = (/** @type {number} */ mx, /** @type {number} */ my) => { const d = /** @type {KitDrag} */ (K.drag || {}), i = dotAt(mx, my); d.dot = -1; pressed = i;
+      if (i >= 0) { if (i !== U.chords.sel) C.exec('chord.select', { p, i }); d.dot = i; return; }
+      const q = cellAt(mx, my); if (!q) return;
+      const at = sel >= 0 ? sel + 1 : path.length, np = path.slice(); np.splice(at, 0, { at: atOf(q.pc, q.z), beats: 4 }); put(np);
+      C.exec('chord.select', { p, i: at }); };
+  K.region(x, y, side ? side - x - 6 : w, h, { id: 'ch.map', cursor: 'finger', cmds: ['prog.path', 'chord.select', 'chord.remove'],
+    tip: 'Click a triad to add it after the chosen chord. Drag a number to move it',
+    down: press,
+    move: (mx, my) => { const d = /** @type {KitDrag} */ (K.drag); if (d.dot == null || d.dot < 0 || !d.moved || !path[d.dot]) return;
+      const q = cellAt(mx, my), e = path[d.dot]; if (!q || (pcOf(e) === q.pc && (e.at[2] ? 1 : 0) === q.z)) return;
+      const np = path.slice(), ne = Object.assign({}, e, { at: atOf(q.pc, q.z) }); delete ne.q; delete ne.bass; np[d.dot] = ne; put(np, 'drag:' + d.t0); },
+    dbl: (mx, my) => { const i = dotAt(mx, my); if (i >= 0 && i === pressed) C.exec('chord.remove', { p, i }); else press(mx, my); } });
+  if (!side) return;
+  // beside the circle: the key, the chords in order as the song names them, and the key's moves
+  const lw = x + w - side - 10; let ly = y + 14;
+  K.elide('ch.m.key', side, ly, lw, names[key] + ' ' + (s.scale || 'MAJOR') + '   HOME AT THE TOP', 'amber', 'ui'); ly += 16;
+  K.elide('ch.m.how', side, ly, lw, 'MAJOR OUTSIDE, MINOR INSIDE. THE KEY\'S OWN CHORDS ARE LIT.', 'wellText', 'small'); ly += 18;
+  const rowH = 15, rows = Math.max(1, Math.floor((y + h - 44 - ly) / rowH)), colsN = Math.max(1, Math.ceil(path.length / rows)), cw = Math.floor(lw / colsN);
+  pr.chords.forEach((ch, i) => { if (i >= rows * colsN || cw < 44) return; const qx = side + Math.floor(i / rows) * cw, qy = ly + (i % rows) * rowH + 6, on = i === sel;
+    G.disc(qx + 6, qy, 5, on ? 'select' : /** @type {Colour} */ ('t' + (i % 8)));
+    K.elide('ch.m.c' + i, qx + 16, qy, cw - 20, (i + 1) + '  ' + H.name(ch, s) + (ch.deg ? '   ' + ch.deg : ''), on ? 'white' : 'wellHi', 'small'); });
+  const kw = Math.floor((lw - 3 * 3) / 4), by = y + h - 28;
+  K.label('ch.m.keyl', side, by - 10, lw, 'MOVE THE SONG', 'wellText', 'small');
+  ['DOWN', 'UP', 'RELATIVE', 'PARALLEL'].forEach((mv, j) => K.button('ch.m.mv' + j, side + j * (kw + 3), by, kw, 18, { cmd: 'song.modulate', args: { move: mv }, label: ['5TH DOWN', '5TH UP', 'RELATIVE', 'PARALLEL'][j], icon: null, font: 'small' }));
+};
 // Major and minor share one sector. The wheel stays fixed while the player
 // looks around, so home, the selected chord and the comparison stay distinct.
 V.fifths=({x,y,w,h},compact=false)=>{

@@ -2150,7 +2150,7 @@ window.S88App.splMetadata = {
   },
   "transitions/breath": {
     "icon": "rx:BREATH",
-    "about": "Listen for a gap just after halfway, then a pickup into the next bar.",
+    "about": "Listen for a gap after halfway, then a pickup into the next bar.",
     "pad": "23 t7 rx:BREATH"
   },
   "transitions/build": {

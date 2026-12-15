@@ -50,7 +50,7 @@
       "name": "THE PATHS",
       "where": "PATHS on CUBE and MOD",
       "text": "Every path is kept in the song with a name and a colour. Drag one onto a cube and it walks it; lay it on several and they all walk it. Change it on any cube and it changes everywhere. MAKE gives a new path from the chosen one: mirrored, backwards, slid, stretched, late or snapped to the corners. KEEP puts a sound's own path in the list.",
-      "cmds": ["paths.new", "paths.pick", "paths.name", "paths.colour", "paths.copy", "paths.delete", "paths.lay", "paths.keep", "paths.save", "menu.pathMake", "paths.derive"]
+      "cmds": ["paths.new", "paths.pick", "paths.name", "paths.colour", "paths.copy", "paths.delete", "paths.lay", "paths.keep", "paths.save", "menu.pathMake", "paths.derive", "paths.tool", "menu.pathTools"]
     },
     {
       "name": "A PATH'S CLOCK",

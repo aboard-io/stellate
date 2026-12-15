@@ -1431,3 +1431,12 @@ every effect is a SETTING cube. Left, by area:
 - **Tests.** No test lays a path on a DRUMS track's pad. The walks, the gate and the CPU-time tests were not run on this
   work. The demo songs differ from what tools/make_songs.js writes today (ctest s88songs, two `spl: the demo song` UI
   tests): whether to take the new output or fix the composer is the owner's call.
+
+## CHORDS: the flat maps
+
+CHORDS opens on CIRCLE: the 24 triads round the circle of fifths (major outside, relative minor inside, home at the
+top, the key's own chords lit) with the sequence drawn over them in order, a numbered dot a chord and a line to the
+next. TONNETZ is the same sequence on the lattice of notes, each triangle a triad, where a step to a neighbour keeps
+two notes. On both, a click on a triad adds it after the chord chosen, a number dragged to another triad changes that
+chord, a number double-clicked goes; each is one undo step (`prog.path`, `chord.remove`). The harmony cube stays as
+the CUBE view, with its paths, WANDER, REC and KEEP. `V.chordMap(kind, rect, p)` in `ui/os/hires/pages/v-chords.js`.

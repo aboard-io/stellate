@@ -43,7 +43,7 @@ const SHAPE = {
   scrolls: {}, // lists' scroll positions, by list id
   tapeSel: null,
   pop: null, // the pop-over open (SOUND's algorithms and kinds, TABLE's)
-  chords: { p: 0, sel: -1, lattice: true },
+  chords: { p: 0, sel: -1, lattice: false, map: 'circle' },
   drv: { tab: 0, row: [0, 0, 0, 0], scroll: [0, 0, 0, 0], lo: 0, held: null },
   chip: { mac: 0, wave: 0, lo: 0 }, // CHIP (section 63): the macro in focus, the wave RAM's wave, LO-RES's view of it // DRIVER (sections 24, 38): the table in focus, each table's selected row and scroll; LO-RES's table; the note AUDITION holds
   tableFace: [0, 0, 0, 0], // SOUND: a TABLE operator's card shows its TONE (0) or its MORPH (1): X, Y, Z and MORPH's envelope (14.8)

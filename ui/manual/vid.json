@@ -178,7 +178,7 @@
       "name": "CLIPS",
       "where": "MORE > CLIPS",
       "text": "Choose an empty slot. Use the arrow to import a picture or film, or press the colour bars for a moving test card. In an occupied slot the bars replace the clip. Undo brings it back. Select the slot to edit its title, year, source and licence. The last button clears the slot.",
-      "cmds": ["vid.clipPick", "vid.clipImport", "vid.clipTest", "vid.clipDel", "vid.clipName", "vid.clipNote", "vid.clipTitle", "vid.clipYear", "vid.clipCat", "vid.clipLicence"]
+      "cmds": ["vid.clipPick", "vid.clipFill", "vid.clipImport", "vid.clipTest", "vid.clipDel", "vid.clipName", "vid.clipNote", "vid.clipTitle", "vid.clipYear", "vid.clipCat", "vid.clipLicence"]
     },
     {
       "name": "LIBRARY",

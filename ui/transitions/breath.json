@@ -1,7 +1,7 @@
 {
   "name": "BREATH",
   "icon": "rx:BREATH",
-  "about": "Listen for a gap just after halfway, then a pickup into the next bar.",
+  "about": "Listen for a gap after halfway, then a pickup into the next bar.",
   "slot": 23,
   "colour": "t7",
   "pad": "rx:BREATH",

@@ -3971,6 +3971,14 @@
    ]
   },
   {
+   "id": "394e3c60f2",
+   "text": "Listen for a gap after halfway, then a pickup into the next bar.",
+   "at": [
+    "transitions/breath:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "395b9bafac",
    "text": "Try resting the drums instead of the guitar in the opening. Which entrance makes the biggest change?",
    "at": [
@@ -15723,14 +15731,6 @@
    "at": [
     "lessons/acid:9 lesson(title)"
    ]
-  },
-  {
-   "id": "e3cc3e15ae",
-   "text": "Listen for a gap just after halfway, then a pickup into the next bar.",
-   "at": [
-    "transitions/breath:2 @about"
-   ],
-   "max": 180
   },
   {
    "id": "e3cf294151",

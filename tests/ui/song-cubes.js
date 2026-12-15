@@ -240,6 +240,30 @@ module.exports = (H, assert) => {
     } finally { V.setSong(start); U.cubeRec = {}; U.roll.rhythm = false; H.frames(1); }
   };
 
+  T['chords: CIRCLE and TONNETZ draw the sequence in order; a click adds a triad after the chord chosen, a drag changes a chord, a double-click takes it out; one undo each'] = async () => {
+    const start = V.clone(M.song), old = { ...U.chords };
+    try {
+      M.song.key = 0; M.song.scale = 'MAJOR'; M.song.progs[0].chords = [{ deg: 'I', q: 'MAJ', inv: 0, beats: 4 }, { deg: 'IV', q: 'MAJ', inv: 0, beats: 4 }]; Doc.sync(); Doc.seal();
+      U.chords.p = 0; U.chords.sel = 1; C.exec('chords.view', { v: 3 }); H.page('chords'); H.frames(2);
+      const map = () => V.chordMap.last, cell = (pc, z) => map().cells.find(q => q.pc === pc && q.z === z), chords = () => M.song.progs[0].chords, H3 = window.S88Chords;
+      const said = () => chords().map(ch => { const c = M.chordPcs(ch); return ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'][c.root] + (c.tones.includes(3) ? 'm' : ''); }).join(' ');
+      assert(H.hit('ch.map') && H.hit('ch.circle'), 'the circle is drawn'); lints('CHORDS, the circle');
+      assert.strictEqual(map().cells.length, 24, 'the 24 triads, each once'); assert.strictEqual(map().pos.length, 2, 'a dot a chord');
+      const top = cell(0, 0).c; assert(map().cells.every(q => q.c[1] >= top[1] - 1), 'home at the top');
+      let n = steps(); H.click(cell(7, 0).c[0], cell(7, 0).c[1] - 8); H.frames(1);
+      assert.strictEqual(said(), 'C F G', 'a click on G: after the chord chosen'); assert.strictEqual(steps(), n + 1, 'one undo step'); assert.strictEqual(U.chords.sel, 2, 'and it is the chord chosen');
+      H.wait(450); n = steps(); const from = map().pos[2], to = cell(9, 1).c; H.drag(from[0], from[1], to[0], to[1] - 6, 6); H.frames(1);
+      assert.strictEqual(said(), 'C F Am', 'its number dragged to A minor'); assert.strictEqual(steps(), n + 1, 'a drag is one undo step');
+      H.wait(450); n = steps(); const dot = map().pos[2]; H.dbl(dot[0], dot[1]); H.frames(1);
+      assert.strictEqual(said(), 'C F', 'a double-click takes it out'); assert.strictEqual(steps(), n + 1, 'one undo step');
+      H.clickId('ch.tonnetz'); H.frames(2); assert.strictEqual(map().kind, 'tonnetz'); lints('CHORDS, the Tonnetz');
+      assert(map().cells.length > 24 && map().cells.every(q => q.poly.length === 3), 'triangles, the triads more than once');
+      U.chords.sel = 1; H.frames(1); const e = map().cells.filter(q => q.pc === 4 && q.z === 1).sort((a, b) => Math.hypot(a.c[0] - map().pos[1][0], a.c[1] - map().pos[1][1]) - Math.hypot(b.c[0] - map().pos[1][0], b.c[1] - map().pos[1][1]))[0];
+      n = steps(); H.click(e.c[0], e.c[1] - (e.poly[2][1] < e.poly[0][1] ? -8 : 8)); H.frames(1);
+      assert.strictEqual(said(), 'C F Em', 'a click on a triangle adds its triad'); assert.strictEqual(steps(), n + 1, 'one undo step');
+      V.undo(); assert.strictEqual(said(), 'C F', 'undone');
+    } finally { Object.assign(U.chords, old); A.setSong(start); H.frames(1); }
+  };
   T['chords: the sequence as a path: WANDER walks four chords from home, KEEP puts it in the library, a path of the library dropped on the harmony cube is the sequence; one undo each'] = async () => {
     const start = V.clone(M.song);
     try {
