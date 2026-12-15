@@ -1913,7 +1913,7 @@ module.exports = (H, assert) => {
     const n0 = M.song.progs[0].chords.length; C.exec('chord.add', { p: 0, i: 0 }); assert.strictEqual(M.song.progs[0].chords.length, n0 + 1); C.exec('chord.remove', { p: 0, i: 1 }); assert.strictEqual(M.song.progs[0].chords.length, n0);
     C.exec('prog.library', { lib: 0 }); const id = M.song.progs[M.song.progs.length - 1].id; C.exec('scene.prog', { k: 1, p: M.song.progs.length - 1 }); assert.strictEqual(M.song.scenes[1].prog, id, 'a scene plays its own sequence');
     assert.deepStrictEqual(S.validate(M.song), []);
-    H.page('chords'); assert(H.hit('ch.map') && H.hit('ch.r0'), 'the CHORDS page: the circle and the table'); C.exec('chords.view', { v: 1 }); H.frames(1); assert(!H.hit('ch.map'), 'VOICES'); C.exec('chords.view', { v: 0 });
+    H.page('chords'); assert(H.hit('ch.map') && H.hit('ch.r0'), 'the CHORDS page: the circle and the table'); C.exec('chords.view', { v: 1 }); H.frames(1); assert(!H.hit('ch.map') && H.hit('ch.v.roll'), 'VOICES'); C.exec('chords.view', { v: 0 });
     while (json(M.song) !== start && Doc.canUndo()) V.undo(); assert.strictEqual(json(M.song), start, 'undo all the way');
     U.chords.sel = -1;
   };
