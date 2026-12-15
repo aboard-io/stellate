@@ -1195,45 +1195,69 @@ module.exports = (H, assert) => {
     U.design.g = null; U.design.gdirty = 0; U.design.gview = 0; U.design.gsel = '';
   };
 
-  // LO-RES's GENRES card (a card of MORE): find and open a genre, see what it is, its variations and form, a new seed heard
-  T['design: LO-RES GENRES: a genre found and opened by touch, its variations and form shown, NEW SEED heard; EDIT by touch, SONG and ABOUT; the lints holding'] = async () => {
-    const touch = { pointerType: 'touch', pointerId: 2, isPrimary: true }, g = () => U.design.g;
+  // LO-RES's GENRES card (a card of MORE): find and open a genre, a new seed heard; its SKETCH by touch (the form a row of
+  // blocks, a section given a new progression and a new theme from its lists, a chord, the grids), RULES and ABOUT
+  T['design: LO-RES GENRES: a genre found and opened by touch, NEW SEED heard; SKETCH by touch: the form as blocks, a section\'s parts from its lists, a chord, the grids; RULES and ABOUT; the lints holding'] = async () => {
+    const touch = { pointerType: 'touch', pointerId: 2, isPrimary: true }, g = () => U.design.g, parts = () => L.band().genreParts(g());
     const tap = (h, what) => { assert(h, 'a target to tap: ' + (what || new Error().stack.split('\n')[2])); const [x, y] = H.center(h); H.down(x, y, touch); H.up(x, y, touch); H.frames(1); };
     const find = f => { let h = null; U.lo.scr['lo.gn'] = { y: 0, v: 0 }; for (let k = 0; k < 40 && !h; ++k) { H.frames(1); h = K.hits.find(q => f(q) && q.h >= 12); if (!h) U.lo.scr['lo.gn'].y += 20; } return h; };
     const lo = what => { K.lint.clear(); K.overlaps.clear(); K.bounds.clear(); H.frames(1); assert.deepStrictEqual([[...K.lint.keys()], [...K.overlapCheck()], [...K.boundsCheck()]], [[], [], []], 'the lints hold on LO-RES GENRES, ' + what); };
+    // a row of the list open (a sheet), by its label: scrolled to, tapped; the list closes
+    const sheetTap = label => { const items = V.lo.sheetDef(U.lo.sheet).items, k = items.findIndex(it => it.label === label); assert(k >= 0, label + ' in ' + items.map(it => it.label || it.head).join(', '));
+      let h = null; U.lo.sheet.sc = { y: 0, v: 0 }; for (let n = 0; n < 40 && !h; ++n) { H.frames(1); h = K.hits.find(q => q.id === 'lo.sh.' + k && q.h >= 20); if (!h) U.lo.sheet.sc.y += 14; } tap(h, label); assert(!U.lo.sheet, 'the list closes'); };
     U.design.g = null; U.design.gq = '';
     try {
       C.exec('view.lores', { on: 1 }); H.frames(2); C.exec('lo.tab', { tab: 'more' }); C.exec('lo.card', { card: 'genre' }); H.frames(2);
       assert(U.lo.card === 'genre' && !H.texts.some(x => x.s === 'NONE OPEN') && H.hit('lo.gn.q'), 'the card, nothing open: the search, and no caption saying so'); lo('nothing open');
+      C.exec('lo.view', { page: 'genre', v: 'sketch' }); H.frames(1); assert(H.hit('lo.gn.q'), 'nothing open: every view finds one'); C.exec('lo.view', { page: 'genre', v: 'genres' });
       C.exec('design.genre.search', { value: 'DEEP HOUSE' }); H.frames(2);
       const b = find(r => r.cmd === 'design.genre.open' && r.args && r.args.name === 'DEEP HOUSE'); assert(b, 'DEEP HOUSE found'); tap(b);
-      assert(g() && g().parent === 'DEEP HOUSE', 'opened as yours');
-      C.exec('design.genre.var.add', { t: 2, kind: 'UP', n: 2 }); C.exec('design.genre.vary', { value: 100 }); C.exec('design.genre.place', { value: 'a city' }); H.frames(2);
-      const seen = re => { U.lo.scr['lo.gn'] = { y: 0, v: 0 }; for (let k = 0; k < 40; ++k) { H.frames(1); if (H.texts.some(x => re.test(x.s))) return true; U.lo.scr['lo.gn'].y += 20; } return false; };
-      assert(seen(/^LEAD: UP 2$/) && seen(/A CITY/), 'its variations and place'); lo('a genre open');
+      assert(g() && g().parent === 'DEEP HOUSE', 'opened as yours'); lo('a genre open');
       const ns = find(r => r.cmd === 'design.genre.reseed'); assert(ns, 'NEW SEED'); const s0 = U.design.gseed; tap(ns); for (let i = 0; i < 3; ++i) { H.frames(1); await H.tick(2); }
       assert.deepStrictEqual([U.design.gseed, M.song.band.seed, M.song.band.genre], [s0 % 9999 + 1, s0 % 9999 + 1, g().name], 'the next seed, heard');
       assert(find(r => r.cmd === 'design.genre.hear'), 'HEAR IT');
-      // EDIT: a sequence picked, its grid by touch, a variation added by a tap, heard alone
       const view = (v, sc) => { C.exec('lo.view', { page: 'genre', v }); U.lo.scr[sc] = { y: 0, v: 0 }; H.frames(2); };
       const findIn = (sc, f) => { let h = null; U.lo.scr[sc] = { y: 0, v: 0 }; for (let k = 0; k < 240 && !h; ++k) { H.frames(1); h = K.hits.find(q => f(q) && q.h >= 12); if (!h) U.lo.scr[sc].y += 5; } return h; };
-      view('edit', 'lo.ge'); lo('EDIT'); tap(findIn('lo.ge', r => r.cmd === 'design.genre.seq' && r.args && r.args.t === 1 && r.args.v === 0));
-      assert.deepStrictEqual([U.design.gt, U.design.gv], [1, 0], 'the keys theme open');
-      C.exec('design.genre.type', { t: 1, value: '................' }); U.design.grow = 2; H.frames(1);
-      tap(findIn('lo.ge', r => r.cmd === 'design.genre.rows' && r.args.by === -1)); assert.strictEqual(U.design.grow, 1, 'HIGHER'); C.exec('design.genre.rows', { by: 1 }); H.frames(1);
-      const grid = findIn('lo.ge', r => r.id === 'lo.ge.grid' && r.h === 8 * 13), rows = 8, RW = A.DESIGN_GENRE.ROWS.slice(2, 9), tapAt = (c, rr, n) => { const [x, y] = [grid.x + (c + 0.5) * grid.w / n, grid.y + (rr + 0.5) * grid.h / rows]; H.down(x, y, touch); H.up(x, y, touch); H.frames(1); };
+      // SKETCH: the plan's form as blocks; a tap makes it the genre's own and picks the section; a drag along moves one
+      view('sketch', 'lo.gk'); lo('SKETCH, the plan\'s form'); assert(!g().sections, 'the plan\'s form, not its own yet');
+      const blk = k => findIn('lo.gk', r => r.id === 'lo.gk.b' + k);
+      tap(blk(1)); assert(g().sections.length > 2 && U.design.gsi === 1, 'a tap: the form its own, the section picked');
+      const roles = g().sections.map(q => q.role), b0 = blk(0), b1 = K.hits.find(q => q.id === 'lo.gk.b1'); assert(b1 && b1.y === b0.y, 'two blocks side by side');
+      H.drag(...H.center(b0), ...H.center(b1), 6, touch); assert.deepStrictEqual(g().sections.map(q => q.role), [roles[1], roles[0], ...roles.slice(2)], 'a drag along: moved');
+      tap(blk(1)); assert.strictEqual(U.design.gsi, 1, 'picked'); lo('SKETCH, a section picked');
+      // its progression from its list: a new one, a copy of the one it plays, given it
+      const np = parts().progs.length; tap(findIn('lo.gk', r => r.id === 'lo.gk.prog')); assert.strictEqual(U.lo.sheet && U.lo.sheet.kind, 'genreProg', 'the progressions'); lo('the progressions');
+      sheetTap('+ NEW'); assert.deepStrictEqual([parts().progs.length, g().sections[1].prog], [np + 1, np], 'a new progression, the section plays it');
+      tap(findIn('lo.gk', r => r.id === 'lo.gk.ch0')); assert.strictEqual(U.lo.sheet && U.lo.sheet.kind, 'genreChord', 'a chord'); lo('a chord');
+      sheetTap('MIN'); assert.strictEqual(parts().progs[np].chords[0].q, 'MIN', 'its quality, by a tap'); assert.notStrictEqual(parts().progs[0].chords[0].q, 'MIN', 'the one it was copied from as it was');
+      // a theme from its list: a new lead theme, on its grid
+      tap(findIn('lo.gk', r => r.id === 'lo.gk.tune2')); assert.strictEqual(U.lo.sheet && U.lo.sheet.kind, 'genreTune'); sheetTap('+ NEW');
+      assert.deepStrictEqual([parts().tunes[2].length, g().sections[1].tunes[2]], [2, 1], 'a new lead theme, the section plays it');
+      tap(findIn('lo.gk', r => r.cmd === 'design.genre.seq' && r.args && r.args.t === 2 && r.args.v === 0)); assert.strictEqual(U.design.gt, 2, 'the lead\'s grid');
+      const lead0 = parts().tunes[2][0].text; C.exec('design.genre.tune.set', { c: 2, k: 1, value: '................' }); U.design.grow = 2; H.frames(1);
+      tap(findIn('lo.gk', r => r.cmd === 'design.genre.rows' && r.args.by === -1)); assert.strictEqual(U.design.grow, 1, 'HIGHER'); C.exec('design.genre.rows', { by: 1 }); H.frames(1);
+      const grid = findIn('lo.gk', r => r.id === 'lo.gk.grid' && r.h === 8 * 13), RW = A.DESIGN_GENRE.ROWS.slice(2, 9), tapAt = (c, rr) => { const [x, y] = [grid.x + (c + 0.5) * grid.w / 16, grid.y + (rr + 0.5) * grid.h / 8]; H.down(x, y, touch); H.up(x, y, touch); H.frames(1); };
       assert(grid, 'the grid, whole on the screen');
-      tapAt(3, RW.indexOf('5'), 16); assert.strictEqual(g().themes[1][3], '5', 'a tap: a note');
-      tapAt(3, RW.indexOf('5'), 16); assert.strictEqual(g().themes[1][3], '.', 'again: a rest');
-      tap(findIn('lo.ge', r => r.cmd === 'design.genre.var.add' && r.args && r.args.kind === 'SHIFT')); assert.deepStrictEqual([g().vars[1][0].kind, U.design.gv], ['SHIFT', 1], 'SHIFT added by a tap, open');
-      lo('EDIT, a variation open');
-      const heard = []; const was = A.hearPattern; A.hearPattern = (t, p) => heard.push(p);
-      try { tap(findIn('lo.ge', r => r.cmd === 'design.genre.listen')); } finally { A.hearPattern = was; } assert.strictEqual(heard.length, 1, 'HEAR: heard alone');
-      tap(findIn('lo.ge', r => r.cmd === 'design.genre.seq' && r.args && r.args.t === 3)); assert.strictEqual(U.design.gt, 3, 'the drums');
-      const dg = findIn('lo.ge', r => r.id === 'lo.ge.grid' && r.h === 8 * 13), dTap = (c, l) => { const [x, y] = [dg.x + (c + 0.5) * dg.w / 16, dg.y + (A.DESIGN_GENRE.LANES.indexOf(l) + 0.5) * dg.h / 8]; H.down(x, y, touch); H.up(x, y, touch); H.frames(1); };
-      assert(dg, 'the drums\' grid, whole: ' + JSON.stringify(K.hits.filter(q => q.id === 'lo.ge.grid'))); const hadT = (g().drums.T || '')[2] || '.'; dTap(2, 'T'); assert.strictEqual(g().drums.T[2], hadT === '.' ? 'x' : hadT === 'x' ? 'X' : undefined, 'a tap on the drums'); lo('EDIT, the drums');
-      // SONG: a section added by a tap, the rules; ABOUT: what it is
-      view('song', 'lo.gs'); lo('SONG');
+      tapAt(3, RW.indexOf('5')); assert.strictEqual(parts().tunes[2][1].text[3], '5', 'a tap: a note in the new theme');
+      tapAt(3, RW.indexOf('5')); assert.strictEqual(parts().tunes[2][1].text[3], '.', 'again: a rest'); assert.strictEqual(parts().tunes[2][0].text, lead0, 'theme A as it was');
+      // the variations, folded
+      tap(findIn('lo.gk', r => r.cmd === 'view.more' && r.args && r.args.id === 'lo.gk.vars'));
+      tap(findIn('lo.gk', r => r.cmd === 'design.genre.var.add' && r.args && r.args.kind === 'SHIFT')); assert.deepStrictEqual([g().vars[2].slice(-1)[0].kind, U.design.gv], ['SHIFT', g().vars[2].length], 'SHIFT added by a tap, open'); lo('SKETCH, a variation open');
+      // the drums: the bar the section plays, on its grid; UNDO in the header
+      tap(findIn('lo.gk', r => r.cmd === 'design.genre.seq' && r.args && r.args.t === 3 && r.args.v === 0)); assert.strictEqual(U.design.gt, 3, 'the drums');
+      const dg = findIn('lo.gk', r => r.id === 'lo.gk.grid' && r.h === 8 * 13), dTap = (c, l) => { const [x, y] = [dg.x + (c + 0.5) * dg.w / 16, dg.y + (A.DESIGN_GENRE.LANES.indexOf(l) + 0.5) * dg.h / 8]; H.down(x, y, touch); H.up(x, y, touch); H.frames(1); };
+      assert(dg, 'the drums\' grid, whole'); const T0 = parts().beats[0].lanes.T || '', hadT = T0[2] || '.'; dTap(2, 'T'); assert.strictEqual((parts().beats[0].lanes.T || '')[2] || '.', hadT === '.' ? 'x' : hadT === 'x' ? 'X' : '.', 'a tap on the drums');
+      lo('SKETCH, the drums'); tap(H.hit('lo.gk.undo'), 'UNDO'); assert.strictEqual(parts().beats[0].lanes.T || '', T0, 'UNDO in the header: the hit gone');
+      // HEAR: the section alone, made; the draft as it was
+      const n = g().sections.length; tap(findIn('lo.gk', r => r.cmd === 'design.genre.hear' && r.args && r.args.i === 1)); for (let i = 0; i < 3; ++i) { H.frames(1); await H.tick(2); }
+      assert.deepStrictEqual([M.song.band.genre, g().sections.length], [g().name, n], 'the section heard, the form as it was');
+      // every view of it at every width and held upright, scrolled through: no overflow, no overlap, no words over words
+      const G = window.S88G; try { for (const { w, h: gh } of V.lo.WIDTHS.map(w => ({ w, h: 200 })).concat(V.lo.HEIGHTS.filter(h => h > 200).map(h => ({ w: 320, h })))) { V.lo.grid = { w, h: gh, d: 2 }; H.frames(1);
+        for (const [v, sc] of [['genres', 'lo.gn'], ['sketch', 'lo.gk'], ['rules', 'lo.gs'], ['about', 'lo.ga']]) { C.exec('lo.view', { page: 'genre', v }); for (let y = 0; y < 900; y += 60) { U.lo.scr[sc] = { y, v: 0 }; K.lint.clear(); K.overlaps.clear(); H.frames(1);
+          G.texts = []; G.clips = []; H.frames(1); const texts = G.texts; G.texts = null; const words = K.textCheck(texts, K.hits), off = K.hits.filter(h => !h.layer && (h.x + h.w > w + 0.5 || h.y + h.h > gh + 0.5)).map(h => h.id);
+          assert.deepStrictEqual([[...K.lint.keys()], [...K.overlapCheck()], words, off], [[], [], [], []], w + 'x' + gh + ' ' + v + ' at ' + y); } } } } finally { V.lo.grid = null; H.frames(1); }
+      // RULES: the study, a must, no repeats; ABOUT: what it is
+      view('rules', 'lo.gs'); lo('RULES');
       await A.help.load();
       tap(findIn('lo.gs', r => r.cmd === 'help.open' && r.args?.topic === 'returns'));
       H.frames(2);
@@ -1241,13 +1265,12 @@ module.exports = (H, assert) => {
       assert(H.texts.some(t => t.s.includes('Mozart')), 'touch opens the score study at the first example');
       tap(H.hit('lo.hp.back')); H.frames(2);
       assert.strictEqual(U.lo.card, 'genre');
-      assert.strictEqual(V.lo.viewOf('genre'), 'song');
-      tap(findIn('lo.gs', r => r.cmd === 'design.genre.sec.add')); assert.strictEqual(g().sections.length, 1, 'a section added');
+      assert.strictEqual(V.lo.viewOf('genre'), 'rules');
       tap(findIn('lo.gs', r => r.cmd === 'design.genre.must' && r.args && r.args.role === 'CHORUS')); assert.deepStrictEqual(g().must, ['CHORUS'], 'a must by a tap');
-      tap(findIn('lo.gs', r => r.cmd === 'design.genre.norep')); assert.strictEqual(g().norep, 1, 'no repeats'); lo('SONG, a section');
+      tap(findIn('lo.gs', r => r.cmd === 'design.genre.norep')); assert.strictEqual(g().norep, 1, 'no repeats'); lo('RULES, set');
       view('about', 'lo.ga'); lo('ABOUT'); assert(findIn('lo.ga', r => r.cmd === 'design.genre.year') && findIn('lo.ga', r => r.cmd === 'design.genre.notes'), 'YEAR and NOTES');
       C.exec('lo.view', { page: 'genre', v: 'genres' });
-    } finally { C.exec('view.lores', { on: 0 }); H.frames(2); U.lo.card = ''; U.design.g = null; U.design.gq = ''; U.design.gdirty = 0; }
+    } finally { C.exec('view.lores', { on: 0 }); H.frames(2); U.lo.card = ''; U.lo.sheet = null; U.design.g = null; U.design.gq = ''; U.design.gdirty = 0; U.design.gsi = -1; U.design.gundo = []; U.design.gredo = []; }
   };
 
   // a genre is a program (spec 54, step 6): ui/spl/genres/NAME.spl in the words of ui/spl/libraries/genres.spl, over the typed commands
