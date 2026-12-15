@@ -108,7 +108,12 @@ if (want('release')) {
   }
   const rms = (x, a, b) => { let s = 0; for (let i = Math.round(a * 48000); i < Math.round(b * 48000); ++i) s += x[i] * x[i]; return Math.sqrt(s); };
   for (const key of [93, 105]) {
-    const up = await renderNote(PRESET, key, VEL.mf, 2, 1, FITTED), held = await renderNote(PRESET, key, VEL.mf, 2, null, FITTED);
+    // (THE PEDALS: each after the same key held, so both start over the same tail: renderNote lets the last note
+    // ring only 4 s, and an undamped 93 is still over a quiet 105's level then. That, not the key up, was the 9 dB)
+    await renderNote(PRESET, key, VEL.mf, 2, null, FITTED);
+    const up = await renderNote(PRESET, key, VEL.mf, 2, 1, FITTED);
+    await renderNote(PRESET, key, VEL.mf, 2, null, FITTED);
+    const held = await renderNote(PRESET, key, VEL.mf, 2, null, FITTED);
     check('undamped: key up re held', key, 20 * Math.log10(rms(up.x, 1.3, 1.8) / rms(held.x, 1.3, 1.8)), -1, 1, 'as held', ' dB');
   }
 }

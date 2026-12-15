@@ -340,7 +340,7 @@ void Engine::keyUp(int src, int key, int rvel, int fallback) {
         const int t = r.t[i], note = r.note[i];
         TrackRt& rt = trk[size_t(t)];
         rt.polyPressure[note] = 0;
-        if (src > 0 && rt.sustain) { // the key is up: its length is recorded now, the sound waits for the pedal
+        if (src > 0 && (rt.sustain || rt.sostCaught[note])) { // the key is up: its length is recorded now, the sound waits for the pedal (THE PEDALS: or the sostenuto)
             rt.sustained[note] = true;
             rt.keyRel[note] = uint8_t(rvel & 127);
             recordOff(t, note, rvel);
@@ -409,11 +409,31 @@ void Engine::handleMidi(const MidiEvent& e) {
                 rt.sustain = e.d2 >= 64;
                 rt.pedal = float(e.d2) / 127.f;
                 if (!rt.sustain)
-                    for (int n = 0; n < 128; ++n) if (rt.sustained[n]) { rt.sustained[n] = false; liveUp(t, n, sampleClock + uint64_t(blockPos), rt.keyRel[n]); }
+                    for (int n = 0; n < 128; ++n) if (rt.sustained[n] && !rt.sostCaught[n]) { rt.sustained[n] = false; liveUp(t, n, sampleClock + uint64_t(blockPos), rt.keyRel[n]); } // (THE PEDALS: the sostenuto keeps its own)
                 break;
+            // ---- THE PEDALS (docs/PIANO.md 9.12): the sostenuto and the soft pedal
+            case 66:
+                if (!rt.sostenuto && e.d2 >= 64) { // down: it catches the dampers that are up now
+                    rt.sostenuto = true;
+                    for (int n = 0; n < 128; ++n) rt.sostCaught[n] = rt.sustain || rt.sustained[n];
+                    for (int j = 0; j < numVoices; ++j) {
+                        const Voice& v = voices[size_t(t * numVoices + j)];
+                        if (v.on && v.held && v.note >= 0 && v.note < 128) rt.sostCaught[v.note] = true;
+                    }
+                } else if (rt.sostenuto && e.d2 < 48) { // up: what it held and no key or sustain pedal holds comes up
+                    rt.sostenuto = false;
+                    for (int n = 0; n < 128; ++n) {
+                        if (!rt.sostCaught[n]) continue;
+                        rt.sostCaught[n] = false;
+                        if (rt.sustained[n] && !rt.sustain) { rt.sustained[n] = false; liveUp(t, n, sampleClock + uint64_t(blockPos), rt.keyRel[n]); }
+                    }
+                }
+                break;
+            case 67: rt.soft = float(e.d2) / 127.f; break;
             case 120: case 123: { // all sound off (now), all notes off (released)
                 releaseTrack(t, e.d1 == 120);
                 for (auto& s : rt.sustained) s = false;
+                for (bool& c : rt.sostCaught) c = false; // (THE PEDALS)
                 for (int n = 0; n < 128; ++n) { rt.nouts[n] = 0; rt.arpNn[n] = 0; }
                 rt.nheld = 0; rt.latched = false; rt.keysDown = 0; rt.barDirty = true;
                 clearLayersLive(t);
@@ -422,7 +442,7 @@ void Engine::handleMidi(const MidiEvent& e) {
                 numLive = w;
                 break;
             }
-            case 121: rt.bend = 0; rt.modWheel = 0; rt.pressure = 0; for (float& p : rt.polyPressure) p = 0; rt.sustain = false; rt.pedal = 0; rt.ccGlide = -1; rt.ccGlideOn = -1; tr.patch.glide = tr.baseGlide; break;
+            case 121: rt.bend = 0; rt.modWheel = 0; rt.pressure = 0; for (float& p : rt.polyPressure) p = 0; rt.sustain = false; rt.pedal = 0; rt.soft = 0; rt.sostenuto = false; for (bool& c : rt.sostCaught) c = false; rt.ccGlide = -1; rt.ccGlideOn = -1; tr.patch.glide = tr.baseGlide; break;
             default: break;
             }
         }

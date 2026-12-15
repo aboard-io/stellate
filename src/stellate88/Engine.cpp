@@ -845,6 +845,7 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
             voiced[v.note - 21] = true;
             if (v.held) held[v.note - 21] = true;
         }
+        for (int k = 0; k < 88; ++k) held[k] = held[k] || rt.sostCaught[k + 21]; // (THE PEDALS: the sostenuto holds its dampers up)
         float* left = &trackBuf[size_t(t * 2 * maxBlock + i0)];
         const float pedal = rt.sustain ? std::max(rt.pedal, 0.75f) : std::min(rt.pedal, 0.49f);
         any |= rt.piano.process(left, left + maxBlock, i1 - i0, any, pedal, held, voiced, [&](int k) { return keyPitch(t, k); },

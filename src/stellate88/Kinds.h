@@ -60,6 +60,7 @@ struct Ctl {
     float pos = 0, posY = 0, posZ = 0; // the operator's X, Y and Z with what moves them, 0..1
     float vel = 1, env = 0;            // the note's velocity 0..1; the operator's envelope now
     bool held = true;                  // the key is down
+    float soft = 0;                    // the track's soft pedal (CC67), 0..1: a kind with an action reads it (PIANO)
     uint32_t seed = 1;
     // its unison (57.2): the copies of the model wanted (a model that takes none plays one) and each one's pitch over hz;
     // phase, where a copy's cycle starts at the note (0 the first's; a model with a phase starts there)

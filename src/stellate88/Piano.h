@@ -5,7 +5,8 @@
 // and the aftersound, and the beating that differs partial to partial); the soundboard is a modal body that also sets
 // the bridge's coupling at each partial; the case knocks; the dampers fall on key up, except in the top octave and a
 // half; the tuning is stretched from the strings' own inharmonicity (Railsback). The sustain pedal holds the key (the
-// engine's), and the track's soundboard (Soundboard.h) rings the other open strings.
+// engine's), and the track's soundboard (Soundboard.h) rings the other open strings. The sostenuto (CC66) holds the
+// keys that were up off their dampers when it went down, and the soft pedal (CC67) shifts the action (THE PEDALS, 9.12).
 //
 // Everything a key is made of is in one place, the tables at the top of Piano.cpp, as smooth functions of the key
 // (knots joined straight, or exponentials) with their units; design() below reads them into a Key.
@@ -26,6 +27,10 @@ struct Settings {
     double lid = 0;       // LID: 0 open, 1 shut (the treble cut a shut lid makes)
     double stretch = 1;   // the Railsback stretch x this (the operator's dens, 0..100 over 50: 50 is the curve; not on the card)
     bool unaCorda = false; // UNA CORDA: the action shifted, the hammer misses one string of two or three
+    // ---- THE PEDALS (docs/PIANO.md 9.12): the soft pedal's travel 0..1 (CC67) as the key is struck; UNA CORDA is 1.
+    // The hammer leaves its grooves for less packed felt (softer, its compression less given back) within the first
+    // half of the travel, and its edge leaves the last string of a unison over the whole of it
+    double shift = 0;
 };
 
 // A key as built
