@@ -1,6 +1,7 @@
 // PIANO, the modelled grand (src/stellate88/Piano.cpp, docs/PIANO.md), through the shipped wasm engine: the factory
-// MODEL GRAND on every key at every velocity, its tail, its determinism, its brightness against the TARGETS, its
-// inharmonicity, its double decay, the pedal, the dampers and what sixteen voices cost.
+// MODEL GRAND on every key at every velocity, its tail, its determinism, its brightness and level against the
+// TARGETS, its inharmonicity, its double decay, its knock and attack, the pedal, the dampers, the pitch wheel, other
+// rates, and what sixteen voices cost (and the worst case: sixteen bass notes, fortissimo, the pedal down).
 //   node tests/piano-model.test.mjs
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -95,6 +96,14 @@ function render(key, vel, seconds, patch = GRAND, pedal = false) {
 for (const [key, vel] of [[30, 40], [60, 96], [100, 127]]) assert.deepEqual(render(key, vel, 0.5), render(key, vel, 0.5), `deterministic at ${key}`);
 console.log('deterministic');
 
+// ---- the level from velocity 32 to 127: 16 to 25 dB as the recordings' v2 to v4 (TARGETS: 4 dB either way) ---------
+for (const key of [21, 24, 36, 48, 58, 70, 84, 93, 105]) {
+  const peak = vel => { const x = render(key, vel, 0.6); return db(x.reduce((a, v) => Math.max(a, Math.abs(v)), 0)); };
+  const span = peak(127) - peak(32);
+  assert(span > 12 && span < 29, `level span at ${key}: ${span.toFixed(1)} dB`);
+}
+console.log('level span from velocity 32 to 127 within 12 to 29 dB at 21 to 105');
+
 // ---- louder is brighter, by the TARGETS' amount; B within the table's tolerance ---------------------------------
 // TARGETS (docs/PIANO.md 5): the centroid rises x2.1 to x2.5 from C1 to A#4, x1.8 at C6, x1.35 at A6, A7 (25%),
 // the recordings' v2 to v4, here velocity 32 to 127. B: C1 1.8e-4 (factor 1.5), C2 1.4e-4 (1.5), C3 1.9e-4 (30%),
@@ -115,10 +124,20 @@ assert.deepEqual(misses, [], 'centroid rise within 25% of the TARGETS');
 // ---- the double decay: a fast first stage, then the slow aftersound, where the unisons have three strings ----------
 // partial 1's early (0 to 0.3 s) and mid (0.3 to 1 s) decay in dB/s, as the recordings show them (TARGETS: C6
 // -54 then -14, A6 -118 then -39, A7 -127 then -29)
-for (const key of [84, 93, 105]) {
+// (30% on the first, 40% on the second, as the TARGETS); and the knock (4 dB) and the attack (50%) as measured
+for (const [key, e, mid, knock] of [[84, -54, -14, -6], [93, -118, -39, -9], [105, -127, -29, 0]]) {
   const r = analyse(render(key, 127, 3), rate, { key }), p1 = r.partials.find(q => q.n === 1);
-  console.log(`key ${key}: partial 1 ${p1.early.toFixed(1)} dB/s early, ${p1.mid.toFixed(1)} dB/s after`);
+  console.log(`key ${key}: partial 1 ${p1.early.toFixed(1)} dB/s early, ${p1.mid.toFixed(1)} dB/s after; knock ${r.knock.knockDb} dB, attack ${r.attackMs.toFixed(1)} ms`);
   assert(p1.early < p1.mid - 15, `double decay at ${key}`);
+  assert(p1.early < e * 0.7 && p1.early > e * 1.3, `early decay at ${key} within 30% of ${e} dB/s`);
+  assert(p1.mid < mid * 0.6 && p1.mid > mid * 1.4, `second stage at ${key} within 40% of ${mid} dB/s`);
+  assert(Math.abs(r.knock.knockDb - knock) <= 4, `knock at ${key} within 4 dB of ${knock}`);
+  assert(r.attackMs > 1.75 && r.attackMs < 16.5, `attack at ${key}`);
+}
+for (const key of [36, 48, 58, 70]) {
+  const r = analyse(render(key, 127, 1), rate, { key });
+  console.log(`key ${key}: knock ${r.knock.knockDb} dB`);
+  assert(r.knock.knockDb > -22 && r.knock.knockDb < -7, `knock at ${key} within the bass and middle's -11 to -18 dB, 4 dB either way`);
 }
 
 // ---- the pedal: a held key with the pedal down sounds the other strings -------------------------------------------
@@ -135,6 +154,35 @@ const before = run(ms(200)); m._s88_midi(0, 128, 60, 0);
 const pedalled = run(ms(300));
 assert(db(pedalled.rms / before.rms) > -12, 'the pedal holds a key let go');
 
+// ---- the pitch wheel bends the strings (all their partials), and back -------------------------------------------
+{
+  quiet(); song(); run(2);
+  call('noteOn', 0, 60, 96);
+  const n = ms(400), a = new Float64Array(n * block), b = new Float64Array(n * block), c = new Float64Array(n * block);
+  run(n, a);
+  m._s88_midi(0, 0xE0, 0, 127);                         // (full up)
+  const bent = run(n, b);
+  m._s88_midi(0, 0xE0, 0, 64);                          // (centre)
+  run(n, c);
+  const f1 = x => analyse(x, rate, { key: 60 }).partials.find(q => q.n === 1)?.hz;
+  const up = 1200 * Math.log2(f1(b) / f1(a)), back = 1200 * Math.log2(f1(c) / f1(a));
+  console.log(`pitch wheel: partial 1 ${up.toFixed(0)} cents up, ${back.toFixed(1)} back`);
+  assert(bent.finite && up > 100 && Math.abs(back) < 3, 'the wheel bends the strings and brings them back');
+}
+
+// ---- other rates: 44.1 and 96 kHz, every sixth key at the extremes of velocity: finite, sounding, unclipped ----------
+for (const sr of [44100, 96000]) {
+  m._s88_init(sr, block); song(); run(2);
+  for (let key = 21; key <= 108; key += 6) for (const vel of [1, 127]) {
+    call('noteOn', 0, key, vel);
+    const r = run(Math.ceil(0.15 * sr / block));
+    call('noteOff', 0, key);
+    assert(r.finite && r.rms > 1e-6 && r.peak < 1, `${sr} Hz: key ${key} v${vel}`);
+  }
+  console.log(`${sr} Hz: every sixth key sounds, finite, unclipped`);
+}
+m._s88_init(rate, block);
+
 // ---- sixteen voices: the pool and the time --------------------------------------------------------------------
 // the kind costs 6 slots a voice (Kinds.cpp); sixteen notes across two tracks, each held 2 s
 song(GRAND, 2); run(2);
@@ -144,4 +192,13 @@ const t0 = performance.now(), r16 = run(ms(2000)), took = performance.now() - t0
 assert(r16.finite && r16.peak > 0);
 console.log(`16 voices: ${(took / 2).toFixed(0)} ms a second of audio (${(took / 20).toFixed(1)}% of one core), the whole engine, wasm`);
 assert(took / 2 < 500, 'sixteen voices run in under half real time');
+// the worst case: sixteen bass notes (21 to 36) fortissimo with the pedal down, on two tracks (every string open,
+// the most partials a note has, the board's other strings at three partials)
+quiet(); song(GRAND, 2); run(2);
+m._s88_midi(0, 176, 64, 127);
+for (let i = 0; i < 16; ++i) call('noteOn', i % 2, 21 + i, 127);
+const t1 = performance.now(), worst = run(ms(2000)), took1 = performance.now() - t1;
+assert(worst.finite && worst.peak > 0);
+console.log(`16 bass voices, fortissimo, the pedal down: ${(took1 / 2).toFixed(0)} ms a second of audio (${(took1 / 20).toFixed(1)}% of one core)`);
+assert(took1 / 2 < 500, 'the worst case runs in under half real time');
 console.log('piano-model: ok');

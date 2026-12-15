@@ -58,6 +58,7 @@ struct Key {
 double inharmonicity(double key);                // B, fitted to the repo's recordings (docs/PIANO.md 3.1)
 double stretchCents(double key, double bScale);  // the stretch a tuner would set from B (Railsback 1938)
 double hammerSpeed(double vel);                  // the hammer's speed, m/s, from a velocity 0..1
+double stretchOf(int key);                       // stretchCents at the table's B, kept for the 88 keys (the track's board)
 Key design(double key, const Settings& s);
 
 // what the last note's hammer did (for the tests): contact in ms (first touch to last parting), the number of

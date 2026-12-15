@@ -3,6 +3,7 @@
 #include "Dests.h"
 #include "VoiceDsp.h"
 #include "OscLib.h"
+#include "Piano.h" // (PIANO: the stretch the track's board tunes the other strings to)
 #include <algorithm>
 #include <cmath>
 #include <cstring>
@@ -844,8 +845,11 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
             }
         }
         float* left = &trackBuf[size_t(t * 2 * maxBlock + i0)];
+        // (PIANO, docs/PIANO.md: the other strings tuned as the model tunes its own, stretched, and ringing at three partials)
+        const bool piano = std::any_of(instrument.ops.begin(), instrument.ops.end(), [](const Op& o) { return o.type == OP_PIANO; });
+        rt.board.partials = piano;
         any |= rt.board.process(left, left + maxBlock, i1 - i0, any, open,
-            [&](int k) { return keyPitch(t, k); }, instrument.board, instrument.sympathy);
+            [&](int k) { return keyPitch(t, k) + (piano ? piano::stretchOf(k) / 100 : 0.0); }, instrument.board, instrument.sympathy);
     } else rt.board.silence();
     if (tail) trackTail(t, i0, i1, any);
     else trackAny[t] = trackAny[t] || any;
