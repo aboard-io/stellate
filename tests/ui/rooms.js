@@ -124,7 +124,7 @@ module.exports = (H, assert) => {
       // four kicks: counted as they go in, and the lesson moves on by itself
       const going = () => A.chart().state === 'PLAYING'; tick(); assert(going(), 'it goes round');
       for (const s of [0, 4, 8]) H.clickId('room.drum.0.' + s);
-      tick(); assert.deepStrictEqual(A.roomScore(), { have: 3, need: 4, word: 'HITS' }); assert.strictEqual(U.room.step, 0, 'three are not four');
+      tick(); assert.strictEqual(A.roomScore().text, '3 OF 4 HITS'); assert.strictEqual(U.room.step, 0, 'three are not four');
       H.clickId('room.drum.0.12'); tick();
       assert.strictEqual(U.room.step, 1, 'on to the clap'); assert(U.room.done[0] && /Four kicks/.test(U.room.praise), 'done, and what it taught said'); assert(going(), 'still going round');
       K.lint.clear(); H.frames(1); assert.deepStrictEqual([...K.lint.keys()].filter(k => k.startsWith('room.')), [], 'the lesson fits');
@@ -401,12 +401,12 @@ module.exports = (H, assert) => {
     assert(H.hit('room.leave'), 'LEAVE in the header'); assert(!H.hit('room.checkBtn') && !H.hit('room.tryBtn') && !H.hit('course.sCard'), 'no CHECK, no MY TURN, no CARD');
     assert(H.hit('room.showBtn') && H.hit('room.skipBtn'), 'SHOW ME and SKIP');
     let g = A.fuxGrid(); assert.strictEqual(g.species, 1); assert.deepStrictEqual(g.slots, g.cols.map((/** @type {any} */ c) => c.s), 'a whole note a bar: a place each');
-    assert(H.hit('fux.place' + g.slots[0]), 'a place to tap'); assert.deepStrictEqual(A.roomScore(), { have: 0, need: 8, word: 'BARS GOOD' });
+    assert(H.hit('fux.place' + g.slots[0]), 'a place to tap'); assert.strictEqual(A.roomScore().text, '0 OF 8 BARS GOOD');
     assert.deepStrictEqual(g.cols.map((/** @type {any} */ c) => c.n), [60, 62, 64, 60, 65, 64, 62, 60], 'the cantus of the first phase');
     g = place([[0, 65]]); assert.strictEqual(g.bars[0].tag, 'CLASH', 'a fourth: a clash, under its bar'); assert(/^Bar 1: a clash/.test(g.say), g.say);
     g = place([[0, 64]]); assert.strictEqual(g.cp.length, 1, 'another pitch moves the note'); assert(g.bars[0].ok && g.cp[0].l === 8, 'a third, a whole note long');
     g = place([[0, 64]]); assert.strictEqual(g.cp.length, 0, 'tapped again: taken out');
-    g = place([[0, 64], [8, 65], [16, 67], [24, 64], [32, 69], [40, 67], [48, 65]]); assert.deepStrictEqual(A.roomScore(), { have: 7, need: 8, word: 'BARS GOOD' }); assert.strictEqual(U.room.step, 0, 'not yet');
+    g = place([[0, 64], [8, 65], [16, 67], [24, 64], [32, 69], [40, 67], [48, 65]]); assert.strictEqual(A.roomScore().text, '7 OF 8 BARS GOOD'); assert.strictEqual(U.room.step, 0, 'not yet');
     assert.deepStrictEqual(g.verts.map((/** @type {any} */ v) => v.num), [3, 3, 3, 3, 3, 3, 3], 'the interval under each note');
     place([[56, 64]]); assert(U.room.done[0] && /^Thirds/.test(U.room.praise), 'GOOD, and what it taught'); await settle(1);
     H.frames(1); assert(H.texts.some(t => /^GOOD JOB/.test(t.s)), 'GOOD JOB, said big');
