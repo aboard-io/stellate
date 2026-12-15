@@ -250,7 +250,7 @@ std::string song() { // (track 0 KEYS, track 1 TAPE an AUDIO track)
 int gLayer = 0;
 double inLayer(long s) { return 0.01 * gLayer + 0.001 * std::sin(double(s) * 0.01); }
 void undoStackTests() {
-    check(Looper::bytes(1000) == size_t(1000) * 8 + size_t(loopUndoLayers) * (1000 / 64 + 1) * 8, "the buffers: the loop, one undo buffer, eight layers' bits");
+    check(Looper::bytes(1000) == size_t(1000) * 20 + size_t(loopUndoLayers) * (1000 / 64 + 1) * 8, "the buffers: the loop, one undo buffer, the first pass and two copy pages, eight layers' bits");
     Rig r(long(SR * 20));
     r.in = inA;
     r.act(LA_REC);

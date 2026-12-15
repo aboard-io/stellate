@@ -484,6 +484,7 @@ int main(int argc, char** argv) {
                     const double tBalA = trackBal, tAbsA = trackAbs;
                     render(p.k, p.hi, Lb, Rb);
                     bool moved;
+                    double how = 0; // (how far it moved, for the stuck ones' line)
                     if (std::string(p.k) == "pan") {
                         // the track's out: hard left to hard right swings the balance by twice its level
                         const double tSwing = std::fabs(tBalA - trackBal) / std::max(1e-20, 0.5 * (tAbsA + trackAbs));
@@ -506,6 +507,7 @@ int main(int argc, char** argv) {
                         const double mBalA = hpBal(La, Ra, mAbsA), mBalB = hpBal(Lb, Rb, mAbsB);
                         const double mSwing = std::fabs(mBalA - mBalB) / std::max(1e-20, 0.5 * (mAbsA + mAbsB));
                         moved = tSwing > 0.5 && mSwing > 0.1;
+                        how = mSwing;
                     } else {
                         double d = 0, e = 0;
                         for (size_t i = 0; i < La.size() && i < Lb.size(); ++i) {
@@ -514,12 +516,13 @@ int main(int argc, char** argv) {
                         }
                         // (a song replays the same at every PLAY, so any difference is the control's: 1% of the sound. A
                         // choir's ENV, its filter envelope opening a 300 ms sweep on long sung notes, moves it 2.4..2.8%)
-                        moved = std::sqrt(d / std::max(1e-20, e)) > 0.01;
+                        how = std::sqrt(d / std::max(1e-20, e));
+                        moved = how > 0.01;
                     }
                     auto& tl = tally[p.k];
                     tl.second++;
                     if (moved) tl.first++;
-                    else stuck.push_back(f.filename().string() + " t" + std::to_string(t + 1) + " " + p.k);
+                    else { char m[24]; std::snprintf(m, sizeof m, " (%.2f%%)", how * 100); stuck.push_back(f.filename().string() + " t" + std::to_string(t + 1) + " " + p.k + m); }
                 }
             }
         }

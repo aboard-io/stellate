@@ -70,6 +70,8 @@ pattern("CHORUS EIGHTHS", 64, eighths(croots))
 
 # ---- the choir: an ADD on RESYNTH, the found partials of CHOIR AAH, held chords
 one(2, 0, "CHOIR", "WARM PAD", ["ADD", "CHOIR FOUND"], 42, [10, 0, 34])
+env.value where="menv" k=0 key="d" value=1500   # (the filter envelope a pad's, so ENV on PERFORM opens the choir on its
+                                                #  long chords; at ENV 0, as written, it moves nothing)
 def held(chords)
   let out = []
   for c in chords as b

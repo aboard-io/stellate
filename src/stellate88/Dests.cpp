@@ -230,7 +230,7 @@ std::vector<DestDef> build() {
     // (docs/CUBE.md part two; appended, the indexes above hold) a cube operator's ORIGIN, A..D: moved apart from its point
     for (int k = 0; k < numOps; ++k) {
         const std::string g = std::string("OP ") + char('A' + k);
-        for (int a = 0; a < 3; ++a) put({ "", "", DS_VOICE, DC_LIN, -127, 127, F_OP_OX + a, 0, 0, 0, false, "TABLE" }, g + " ORIGIN " + char('X' + a), g, k, 0);
+        for (int a = 0; a < 3; ++a) put({ "", "", DS_VOICE, DC_LIN, -127, 127, F_OP_OX + a, 0, 0, 0, false, a ? "CUBE" : "TABLE" }, g + " ORIGIN " + char('X' + a), g, k, 0); // (Y and Z heard on a cube, as TABLE Y and Z)
     }
     return d;
 }

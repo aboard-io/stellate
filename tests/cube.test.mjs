@@ -136,9 +136,9 @@ for (const [name, osc, cube] of [
   check(fine(sineBent) && diff(sineBent, sine).max > 0.02 && db.max < 0.05, `SINE with a route to its SHAPE bends as a CUBE LFO on the SINE place does (apart ${db.max.toExponential(1)})`);
   const saw = await render(lfoSong({ shape: 2 })), sawPlace = await render(lfoSong({ shape: 13, table: 'LFO SHAPES', pos: 2 * 127 / 8 })), ds = diff(saw, sawPlace);
   check(fine(saw) && ds.level > 0.003 && ds.max < 0.05, `SAW UP is the frame at its place, 2 of 8 (apart ${ds.max.toExponential(1)})`);
-  // and every other place whose edges fall on the frame's samples: a step is held, not ramped, so SQUARE and STEPS are
-  // themselves there too (PULSE's edge, at 0.2 of the cycle, falls between two of the 256 samples)
-  for (const [i, sh, nm] of [[0, 0, 'SINE'], [1, 1, 'TRIANGLE'], [3, 3, 'SAW DOWN'], [4, 4, 'SQUARE'], [6, 8, 'STEPS'], [7, 9, 'BOUNCE'], [8, 10, 'EXPO RISE']]) {
+  // and every other place: a step is held, not ramped, so SQUARE, PULSE and STEPS are themselves there too (every edge
+  // on one of the frame's 256 samples: PULSE's at 51 of 256)
+  for (const [i, sh, nm] of [[0, 0, 'SINE'], [1, 1, 'TRIANGLE'], [3, 3, 'SAW DOWN'], [4, 4, 'SQUARE'], [5, 5, 'PULSE'], [6, 8, 'STEPS'], [7, 9, 'BOUNCE'], [8, 10, 'EXPO RISE']]) {
     const d = diff(await render(lfoSong({ shape: sh })), await render(lfoSong({ shape: 13, table: 'LFO SHAPES', pos: i * 127 / 8 })));
     check(d.level > 0.003 && d.max < 0.05, `${nm} is the frame at its place, ${i} of 8 (apart ${d.max.toExponential(1)})`); }
   // the status says where each LFO stands now, its SHAPE routes added: lfoPos[t][k] = [x, y] (null for a generator)

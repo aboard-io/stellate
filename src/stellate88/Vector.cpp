@@ -1,7 +1,7 @@
 // VECTOR: vector synthesis and wave sequencing (Kinds.h), over a wavetable set. JOYSTICK: four sources (the set's
 // frames at its start, a third, two thirds and its end: a set of four frames is the four), each its own oscillator a
 // little apart in pitch, mixed by where the stick is (X, Y; a route or an envelope to them moves the stick).
-// SEQUENCE: the set's frames one after another in time, each lasting STEP (by the tempo), cut or crossfaded (XFADE),
+// SEQUENCE: the set's frames one after another in time, each lasting STEP (by the tempo), cut or crossfaded (BLEND),
 // round and round. SHUFFLE: the same, the next frame drawn by lot.
 #include "Kinds.h"
 #include "Model.h"

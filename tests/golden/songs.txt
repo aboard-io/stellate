@@ -4,13 +4,15 @@ acid-jam.json	54da1396b93d4696
 acid-line.json	804ee5b4d65914a8
 band-acid-house.json	f76d3b837a78a00b
 band-afrobeat.json	1c15fb36637fdcab
-band-bossa.json	09d37a054868301b
-band-jazz.json	bb49317134f60066
+band-bossa.json	2bbe1a0dea8a3c75
+band-jazz.json	61a9c777433c55b0
+band-river-road.json	115f744bacde0b75
 channel-88.json	b5aab01f9eeb0eef
-chant-beat.json	bd33e490152fce8d
+chant-beat.json	c6cf8a0e4bcb6c97
 choir.json	afa9a901d273e057
 euclid.json	66c543e8e6f29f4e
-fifty-hertz.json	c0e996f9411a969c
+fifty-hertz.json	399acb1e90a55316
+fugue-stellate.json	3495a5982d7165aa
 fugue.json	913762ac3ce0066e
 general-midi.json	3ce3dee798847259
 hymn.json	fceda020fce83530
@@ -18,5 +20,6 @@ init.json	25b412286cb3b383
 karaoke-mall.json	6ff2cc119ee67ff5
 necklaces.json	9357adc6a41fcd14
 new-river.json	4cfc6892a2d38bac
-river.json	9f39f0fb60ba07bf
+quarterly-results.json	c0f5b6e0c2be4967
+river.json	db903b212918ba6d
 trance-gate.json	cec1f62137abe164

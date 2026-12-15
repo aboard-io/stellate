@@ -326,7 +326,7 @@ std::shared_ptr<const TableRom> builtinTableRom() {
                 std::vector<float> f(256);
                 for (int i = 0; i < 256; ++i) {
                     const double p = i / 256.0;
-                    f[size_t(i)] = float(x == 0 ? s88m::sin(2 * PI_ * p) : x == 1 ? (p < 0.5 ? 4 * p - 1 : 3 - 4 * p) : x == 2 ? 2 * p - 1 : x == 3 ? 1 - 2 * p : x == 4 ? (p < 0.5 ? 1 : -1) : x == 5 ? (p < 0.2 ? 1 : -1)
+                    f[size_t(i)] = float(x == 0 ? s88m::sin(2 * PI_ * p) : x == 1 ? (p < 0.5 ? 4 * p - 1 : 3 - 4 * p) : x == 2 ? 2 * p - 1 : x == 3 ? 1 - 2 * p : x == 4 ? (p < 0.5 ? 1 : -1) : x == 5 ? (p < 51.0 / 256 ? 1 : -1)
                         : x == 6 ? st[std::min(7, int(p * 8))] : x == 7 ? std::fabs(s88m::sin(PI_ * p)) * 2 - 1 : (s88m::exp(p * 4) - 1) / (s88m::exp(4.0) - 1) * 2 - 1);
                 }
                 fr.push_back(std::move(f));

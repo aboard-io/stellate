@@ -58,7 +58,7 @@ const Field VECTOR_FIELDS[] = {
     { "posY", "Y", "The joystick, down to up", 0x1 },
     { "detune", "SPRD", "The four sources tuned apart", 0x1 },
     { "dens", "STEP", "How long each wave lasts, by the tempo: short to long", 0x6 },
-    { "damp", "XFADE", "Steps cut hard, or each wave fading into the next", 0x6 },
+    { "damp", "BLEND", "Steps cut hard, or each wave blending into the next", 0x6 },
 };
 // ---- SPLICE: a sampled attack spliced onto a synthesised sustain
 const Model SPLICE_MODELS[] = { SPLICE_SAW, SPLICE_SQUARE, SPLICE_PULSE, SPLICE_TRIANGLE, SPLICE_SINE };

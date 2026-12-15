@@ -34,7 +34,7 @@ float lfoValue(const Lfo& L, float rateAdd, double* ph, float* hold, int k, doub
     case 2: y = float(2 * p - 1); break;
     case 3: y = float(1 - 2 * p); break;
     case 4: y = p < 0.5 ? 1.f : -1.f; break;
-    case 5: y = p < 0.2 ? 1.f : -1.f; break;
+    case 5: y = p < 51.0 / 256 ? 1.f : -1.f; break; // (its edge on a frame's sample: 51 of 256, so LFO SHAPES at its place is PULSE exactly)
     case 6: y = hold[k]; break;
     case 7: { const float a = hold[k + 2], b = hold[k], s = float(p * p * (3 - 2 * p)); y = a + (b - a) * s; break; }
     case 8: { static const float st[8] = { -1, 0.33f, -0.33f, 1, 0, -0.66f, 0.66f, -0.2f }; y = st[std::min(7, int(p * 8))]; break; }

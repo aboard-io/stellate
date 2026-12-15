@@ -391,7 +391,7 @@ M.DESTS = (() => {
   // VIDEO (appended, as the engine's): the VSE-88's channels moved by the routes and lanes, an offset from each one's own value
   for (let ch = 1; ch <= 4; ++ch) for (const [p, r] of /** @type {[string, number][]} */ ([['FADER', 255], ['ZOOM', 512], ['X', 320], ['Y', 200], ['ROT X', 360], ['ROT Y', 360], ['ROT Z', 360], ['SPEED', 128]])) row('VID ' + ch + ' ' + p, 'VIDEO', 'track', 'lin', -r, r, 0, 0, '');
   // (docs/CUBE.md part two; appended, as the engine's) a cube operator's ORIGIN, moved apart from its point
-  for (let k = 0; k < 4; ++k) for (const a of 'XYZ') row('OP ' + 'ABCD'[k] + ' ORIGIN ' + a, 'OP ' + 'ABCD'[k], 'voice', 'lin', -127, 127, 0, 0, 'TABLE');
+  for (let k = 0; k < 4; ++k) for (const a of 'XYZ') row('OP ' + 'ABCD'[k] + ' ORIGIN ' + a, 'OP ' + 'ABCD'[k], 'voice', 'lin', -127, 127, 0, 0, a === 'X' ? 'TABLE' : 'CUBE'); // (Y and Z heard on a cube, as TABLE Y and Z)
   return d;
 })();
 M.DEST_OF_NUMBER = (() => { const m = /** @type {string[]} */ ([]); M.DESTS.forEach((x, i) => { if (x.code) m[x.code] = x.id; }); return m; })();
@@ -1115,7 +1115,7 @@ M.genWave = (name, x, y, p, z = 0) => { // one shape of a generated set at phase
     return { name, cat: 'OSC', gen: name, dims: [n, 2, 1], axes: ['SHAPE', M.GEN_Y[name], ''], frames: [0, 1].flatMap(y => M.GEN[name].map((_, x) => frame(p => M.genWave(name, x, y ? 127 : 0, p)))) }; });
   const st = [-1, 0.33, -0.33, 1, 0, -0.66, 0.66, -0.2];
   M.GEN_SETS.push({ name: 'LFO SHAPES', cat: 'LFO', dims: [9, 1, 1], axes: ['SHAPE', '', ''], frames: [
-    p => Math.sin(2 * Math.PI * p), p => p < 0.5 ? 4 * p - 1 : 3 - 4 * p, p => 2 * p - 1, p => 1 - 2 * p, p => p < 0.5 ? 1 : -1, p => p < 0.2 ? 1 : -1,
+    p => Math.sin(2 * Math.PI * p), p => p < 0.5 ? 4 * p - 1 : 3 - 4 * p, p => 2 * p - 1, p => 1 - 2 * p, p => p < 0.5 ? 1 : -1, p => p < 51 / 256 ? 1 : -1,
     p => st[Math.min(7, Math.floor(p * 8))], p => Math.abs(Math.sin(Math.PI * p)) * 2 - 1, p => (Math.exp(p * 4) - 1) / (Math.exp(4) - 1) * 2 - 1].map(fn => Float32Array.from({ length: 256 }, (_, i) => fn(i / 256))) });
   M.GEN_SETS.forEach(g => M.TABLE_ROM.push(g)); }
 // a set by name (the ROM's; a song's own are found by the caller first) read as stored at a point: X and Y 0..127, phase 0..1
@@ -1441,7 +1441,7 @@ function lfoValue(L, rateAdd, v, k, dt, bpm) {
     case 2: y = 2 * p - 1; break;
     case 3: y = 1 - 2 * p; break;
     case 4: y = p < 0.5 ? 1 : -1; break;
-    case 5: y = p < 0.2 ? 1 : -1; break;
+    case 5: y = p < 51 / 256 ? 1 : -1; break; // (51 of 256: the edge on a frame's sample, as Synth.cpp)
     case 6: y = v.lfoHold[k]; break;
     case 7: { const a = v.lfoHold[k + 2], b = v.lfoHold[k], s = p * p * (3 - 2 * p); y = a + (b - a) * s; break; }
     case 8: y = [-1, 0.33, -0.33, 1, 0, -0.66, 0.66, -0.2][Math.floor(p * 8)]; break;

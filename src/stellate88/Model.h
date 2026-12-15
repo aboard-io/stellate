@@ -677,7 +677,7 @@ struct Track {
     EqSettings eq, baseEq; // the strip EQ (14.1; missing: flat), and as written (a lane is shifted by a perform move from it)
     int follow = 1;   // how the notes follow the chords (FOLLOW_NAMES): written against the scene's home chord, moved as it changes
     // as parsed, for the macros (DECAY scales the envelopes; DRIVE and ENV on a drum track move every pad)
-    struct Base { float d[4] = {}, r[4] = {}, s[4] = {}, md = 300, mr = 300, drive = 0, fenv = 0, cut = 110, res = 10; };
+    struct Base { float d[4] = {}, r[4] = {}, s[4] = {}, py[4] = {}, md = 300, mr = 300, drive = 0, fenv = 0, cut = 110, res = 10; }; // (py: an FM6 or FM4 operator's TIME, which DECAY moves)
     Base base[9]; // the patch, then the 8 pads
     // sounds (section 22): other sounds the track switches to at a section's sound change; sound 0 is patch/kit
     struct Sound { std::string name; Patch patch; std::vector<Patch> kit; Base base[9]; std::vector<OpLayer> layers; };

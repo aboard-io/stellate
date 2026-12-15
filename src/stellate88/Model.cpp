@@ -1349,7 +1349,7 @@ void trackBases(Track& tr) {
             Track::Base& b = tr.basesOf(g)[k];
             for (int o = 0; o < numOps; ++o) { b.d[o] = P.ops[size_t(o)].env.d; b.r[o] = P.ops[size_t(o)].env.r; }
             b.md = P.menv.d; b.mr = P.menv.r; b.drive = P.drive; b.fenv = P.fenv; b.cut = P.cut; b.res = P.res;
-            for (int o = 0; o < numOps; ++o) b.s[o] = P.ops[size_t(o)].env.s;
+            for (int o = 0; o < numOps; ++o) { b.s[o] = P.ops[size_t(o)].env.s; b.py[o] = P.ops[size_t(o)].posY; }
         }
     applyDecay(tr);
     refreshLayers(tr);
@@ -1804,6 +1804,9 @@ void applyDecayValue(Track& t, float decay) {
             Op& op = P.ops[size_t(o)];
             op.env.d = b.d[o] * mul; op.env.r = b.r[o] * mul;
             op.env.s = b.s[o] * std::min(1.f, mul * mul);
+            // FM6 and FM4 run their own envelopes: DECAY moves their TIME instead (a doubling about 20 of TIME, the
+            // chip's rates a doubling about 6 apart: as the other operators' decay, twice as long every 25 of DECAY)
+            if (op.type == OP_FM6 || op.type == OP_FM4) op.posY = clampf(b.py[o] - (clampf(decay, 0, 100) - 50) * 0.78f, 0, 127);
         }
         P.menv.d = b.md * mul;
         P.menv.r = b.mr * mul;
