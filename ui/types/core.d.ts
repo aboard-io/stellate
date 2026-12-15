@@ -343,6 +343,8 @@ interface UiState {
   /** DRIVER: the table in focus, each table's row and scroll, LO-RES's table, the note AUDITION holds */
   drv: { tab: number; row: number[]; scroll: number[]; lo: number; held: { t: number; n: number } | null };
   chip: { mac: number; wave: number; lo: number }; // CHIP (section 63)
+  /** SOUND (57.9): the operator sound each operator was last loaded from, by sound and operator (its radar's ghost) */
+  opFrom: Record<string, string>;
   /** SOUND: a TABLE operator's card shows its TONE (0) or its MORPH (1) */
   tableFace: number[];
   modFocus: number; modScroll: number;

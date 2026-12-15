@@ -4,6 +4,7 @@
 //   K.form     rows of them, laid out: a panel is a list of command names (HIG 12)
 //   K.more     a panel's fold: what you set once a song, out of the way until asked for (HIG 6)
 //   K.xy       two values turned together, as one point
+//   K.radar    one instrument's settings as one shape: a spoke each, a corner dragged along it (a modelled kind's)
 // Every handle of a shape is the command's own bound control (C.bind): its tip, its range, its ghost, the M and L
 // badges, and a right-click's MODULATE and AUTOMATE. Adds to window.S88K.
 (function () {
@@ -147,6 +148,133 @@ K.formHeight = (rows, o = {}) => {
     if (!f) continue;
     if (f.gap) t += f.gap; else if (f.head != null) t += 14; else if (f.more) { t += 20; if (K.isMore(String(f.more))) walk(f.rows || []); } else t += Math.max(K.ROW, Math.max(...row.map((/** @type {any} */ c) => c.h || h)) + 4); } };
   walk(rows); return t;
+};
+
+// ======================================================================= the radar: one instrument's settings as a shape
+// K.radar(id, x, y, w, h, spokes, o): the settings of one modelled instrument (a kind's fields, M.KINDS: spec 57) as one
+// shape in a well, a spoke each, clockwise from the top. Its outline is the sound at a glance, and the dotted outline
+// under it (a spoke's ghost) is the shape it was loaded as, so a change shows. Each corner is the setting's own bound
+// control (C.bind): drag it along its spoke (the value the pointer is at; shift a fine drag; K.pointHands, as a bar), a
+// press anywhere in the well takes the nearest spoke, the wheel steps it, a double-click resets it, a right-click offers
+// MODULATE and AUTOMATE. A click on a name types its value; with the radar pressed last, the arrows choose a spoke and
+// step it, Enter types it. The spoke in hand shows its value where its name was (K.bar does so by touch). A route that
+// moves a setting draws the reach of its movement on its spoke, in the M badge's cyan, and the M beside its name.
+// The ladder (HIG 9): fewer than three spokes, or a box whose names would not fit round a shape at least
+// RADAR.minR across (K.radarFits), and it draws its spokes as bars, two a row, K.ROW apart, with the same hands.
+// spoke: a bound number (get, set, min, max, def, step, fmt, dest, cmd, args, tip) and { id, label, ghost: the value
+// the dotted outline has, mod: [lo, hi] the reach of what moves it }. o: { col: the shape's colour, tip, still: drawn
+// with no hands (LO-RES's picture) }.
+const RADAR = { minR: 22, pad: 4, lh: 12, r0: 5 };
+/** @type {Record<string, { sel: number }>} */
+const radarState = {};
+/** the widest a spoke's name or its value can be @param {any} sp */
+const spokeW = sp => Math.ceil(Math.max(G.tw(String(sp.label || ''), 'small'), ...[sp.min, sp.max, sp.def != null ? sp.def : sp.min].map(v => G.tw(sp.fmt ? sp.fmt(v) : String(Math.round(v)), 'small')))) + 4;
+/** the shape's geometry in the box: its centre, its radii across and up (an ellipse where the box is wide: a card is
+ * wider than it is tall), each spoke's direction and length, and each name's place; the largest that fits with no
+ * name over another or out of the box, or null when none does (kept by the box and the names: it is sought once)
+ * @param {any[]} spokes @param {number} x @param {number} y @param {number} w @param {number} h */
+const radarGeom = (spokes, x, y, w, h) => {
+  const n = spokes.length; if (n < 3) return null;
+  const ws = spokes.map(spokeW), key = [w, h, ...ws].join(','), hit = radarFit.get(key);
+  const fit = hit !== undefined ? hit : radarSeek(n, ws, w, h);
+  if (hit === undefined) { if (radarFit.size > 200) radarFit.clear(); radarFit.set(key, fit); }
+  if (!fit) return null;
+  const cx = Math.round(x + w / 2), cy = Math.round(y + h / 2), ang = (/** @type {number} */ i) => -Math.PI / 2 + i * 2 * Math.PI / n;
+  return { cx, cy, Rx: fit.Rx, Ry: fit.Ry, ang, boxes: fit.boxes.map(b => ({ x: b.x + cx, y: b.y + cy, w: b.w, h: b.h })),
+    dir: spokes.map((_, i) => { const vx = Math.cos(ang(i)) * fit.Rx, vy = Math.sin(ang(i)) * fit.Ry, L = Math.hypot(vx, vy); return { ux: vx / L, uy: vy / L, L }; }) };
+};
+/** @type {Map<string, { Rx: number, Ry: number, boxes: Rect[] } | null>} */
+const radarFit = new Map();
+/** the radii, the largest up first, then the widest across up to twice that; the names' boxes about the centre
+ * @param {number} n @param {number[]} ws @param {number} w @param {number} h */
+const radarSeek = (n, ws, w, h) => {
+  const ang = (/** @type {number} */ i) => -Math.PI / 2 + i * 2 * Math.PI / n;
+  /** @param {number} Rx @param {number} Ry */
+  const boxes = (Rx, Ry) => ws.map((bw, i) => { const co = Math.cos(ang(i)), si = Math.sin(ang(i)), ax = co * (Rx + RADAR.pad), ay = si * (Ry + RADAR.pad);
+    return { x: Math.round(co > 0.3 ? ax : co < -0.3 ? ax - bw : ax - bw / 2), y: Math.round(si < -0.3 ? ay - RADAR.lh : si > 0.3 ? ay : ay - RADAR.lh / 2), w: bw, h: RADAR.lh }; });
+  const inside = (/** @type {Rect[]} */ bs) => bs.every(b => b.x >= -w / 2 + 2 && b.y >= -h / 2 + 1 && b.x + b.w <= w / 2 - 2 && b.y + b.h <= h / 2 - 1);
+  const apart = (/** @type {Rect[]} */ bs) => !bs.some((a, i) => bs.some((b, j) => j > i && a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h));
+  for (let Ry = Math.floor(h / 2) - 2; Ry >= RADAR.minR; --Ry)
+    for (let Rx = Math.min(Math.floor(w / 2) - 2, 2 * Ry); Rx >= Ry; Rx -= 2) { const bs = boxes(Rx, Ry); if (inside(bs) && apart(bs)) return { Rx, Ry, boxes: bs }; }
+  return null;
+};
+K.radarFits = (spokes, w, h) => !!radarGeom(spokes, 0, 0, w, h);
+/** the height the radar's bars take (its smallest step) @param {number} n */
+K.radarRowsH = n => ((n + 1) >> 1) * K.ROW - 4;
+K.radar = (id, x, y, w, h, spokes, o = {}) => {
+  const col = o.col || K.own || 'select', n = spokes.length, geo = radarGeom(spokes, x, y, w, h);
+  const bound = spokes.map(sp => Object.assign({}, sp, { set: K.onChange(/** @type {{ get: () => number, set: (v: number) => void }} */ (sp)) }));
+  // ---- the smallest step: its spokes as bars, two a row (the ghost a tick, the M badge the bar's own)
+  if (!geo) {
+    bound.forEach((sp, i) => { const cw = n === 1 ? w : (w - 6) / 2, bx = x + (i & 1 ? cw + 6 : 0), by = y + (i >> 1) * K.ROW;
+      K.bar(sp.id, bx, by, cw, K.H, Object.assign({}, sp, { col, kind: 'slider' }));
+      if (sp.ghost != null && sp.ghost !== sp.get()) { const f = clamp((sp.ghost - sp.min) / ((sp.max - sp.min) || 1), 0, 1); G.fill(Math.round(bx + 1 + (cw - 3) * f), by + 1, 1, K.H - 2, 'wellText'); } });
+    return;
+  }
+  const { cx, cy, boxes, dir } = geo, r0 = RADAR.r0, st = radarState[id] || (radarState[id] = { sel: 0 }), focused = K.focus === id;
+  const frac = (/** @type {any} */ sp, /** @type {number} */ v) => clamp((v - sp.min) / ((sp.max - sp.min) || 1), 0, 1);
+  const at = (/** @type {number} */ i, /** @type {number} */ f) => { const q = dir[i], r = r0 + (q.L - r0) * f; return [cx + q.ux * r, cy + q.uy * r]; };
+  const near = (/** @type {number} */ mx, /** @type {number} */ my) => { let best = 0, bd = -Infinity; const dx = mx - cx, dy = my - cy, d = Math.hypot(dx, dy) || 1; dir.forEach((q, i) => { const c = (dx * q.ux + dy * q.uy) / d; if (c > bd) { bd = c; best = i; } }); return best; }; // (the spoke the pointer's direction is nearest)
+  // each spoke's hands: the value where the pointer stands along it
+  const hands = bound.map((sp, i) => { const q = dir[i], pos = (/** @type {number} */ mx, /** @type {number} */ my) => (mx - cx) * q.ux + (my - cy) * q.uy;
+    return K.pointHands(sp, (mx, my) => sp.min + (pos(mx, my) - r0) / (q.L - r0) * (sp.max - sp.min), pos, q.L - r0); });
+  // the spoke in hand: dragged, under the pointer, or (pressed last) the one the arrows chose
+  const d = K.drag, bgId = id + '.bg';
+  let hot = -1;
+  bound.forEach((sp, i) => { if (K.isDrag(sp.id) || K.isHover(sp.id) || K.isDrag(sp.id + '.t') || K.isHover(sp.id + '.t')) hot = i; });
+  if (hot < 0 && d && d.h.id === bgId && d.spoke != null) hot = /** @type {number} */ (d.spoke);
+  if (hot < 0 && K.isHover(bgId)) hot = near(K.mouse.x, K.mouse.y);
+  if (hot < 0 && focused) hot = st.sel % n;
+  // ---- the well, its rings and spokes
+  G.fill(x, y, w, h, 'well'); G.frame(x, y, w, h, focused ? 'amber' : 'wellLine2');
+  for (const f of [0.5, 1]) G.poly(spokes.map((_, i) => at(i, f)), f === 1 ? 'wellLine2' : 'wellLine', 1, true);
+  spokes.forEach((_, i) => { const [ex, ey] = at(i, 1), [sx, sy] = at(i, 0); G.line(sx, sy, ex, ey, i === hot ? 'wellDim' : 'wellLine', 1); });
+  // ---- the shape now, in the instrument's colour; over it the ghost, the shape it was loaded as, dotted
+  const pts = bound.map((sp, i) => at(i, frac(sp, sp.get())));
+  G.alpha(0.4); G.fillPoly(pts, col); G.alpha(1); G.poly(pts, col, 2, true);
+  if (spokes.every(sp => sp.ghost != null) && spokes.some(sp => sp.ghost !== sp.get())) { const gp = spokes.map((sp, i) => at(i, frac(sp, /** @type {number} */ (sp.ghost)))); G.dots(gp.concat([gp[0]]), 'white', 2, 2, 1); } // (over the shape: where they differ, both show)
+  // ---- what moves a setting: the reach of its routes along its spoke
+  bound.forEach((sp, i) => { if (!sp.mod) return; const [a, b] = sp.mod.map((/** @type {number} */ v) => at(i, frac(sp, v))); G.line(a[0], a[1], b[0], b[1], 't3', 3); G.fill(Math.round(a[0]) - 1, Math.round(a[1]) - 1, 3, 3, 't3'); G.fill(Math.round(b[0]) - 1, Math.round(b[1]) - 1, 3, 3, 't3'); });
+  // ---- the press anywhere in the well: the nearest spoke (a right-click its MODULATE and AUTOMATE)
+  const cmds = [...new Set(bound.map(sp => sp.cmd).filter(Boolean))];
+  if (!o.still) K.region(x, y, w, h, { id: bgId, focus: id, under: true, cursor: 'hand', cmd: cmds[0], cmds, args: bound[0].args, tip: o.tip || 'Drag a corner along its line, Shift-drag for fine steps',
+    down: (mx, my, e) => { const i = near(mx, my), sp = bound[i]; st.sel = i;
+      if (e && e.button === 2) { K.drag = null; if (sp.dest && K.destHook) K.destHook.menu(sp.dest, mx, my); return; }
+      if (K.drag) K.drag.spoke = i; hands[i].down(mx, my, e); },
+    move: (mx, my) => { const g = K.drag; if (g && g.spoke != null) hands[g.spoke].move(mx, my); },
+    up: (mx, my, g) => { if (g && g.spoke != null) hands[g.spoke].up(mx, my, g); },
+    wheel: dd => hands[near(K.mouse.x, K.mouse.y)].wheel(dd),
+    dbl: (mx, my) => { const hd = hands[near(mx, my)]; if (hd.dbl) hd.dbl(); } });
+  // ---- each corner and each name: the setting's own control
+  /** type a spoke's value, in its name's place @param {number} i */
+  const typeIt = i => { const sp = bound[i], eid = sp.id + '.t';
+    K.startEdit(eid, { get: () => sp.fmt ? sp.fmt(sp.get()) : String(sp.get()), set: t => { const v = K.parseNum(t, sp.fmt); if (isFinite(v)) sp.set(hands[i].q(v)); }, upper: false, max: 12,
+      tip: 'Type a value from ' + (sp.fmt ? sp.fmt(sp.min) : sp.min) + ' to ' + (sp.fmt ? sp.fmt(sp.max) : sp.max) + '. Enter keeps it, Escape cancels', title: sp.label || '' });
+    window.S88Text.selectAll(/** @type {KitEdit} */ (K.edit)); };
+  bound.forEach((sp, i) => {
+    const [px, py] = pts[i], b = boxes[i], on = i === hot, eid = sp.id + '.t', moved = !!(sp.dest && K.destHook && K.destHook.routes(sp.dest).length);
+    G.fill(Math.round(px) - 3, Math.round(py) - 3, 7, 7, 'black'); G.fill(Math.round(px) - 2, Math.round(py) - 2, 5, 5, on ? 'white' : col);
+    const tip = K.movedBy(sp.tip || sp.label || '', sp.dest && K.destHook ? K.destHook.routes(sp.dest) : []);
+    if (K.edit && K.edit.id === eid) { const r = K.textField(eid, b.x - 2, b.y - 1, Math.max(b.w + 4, 36), 14, K.edit.o); r.cmd = sp.cmd; r.args = sp.args; }
+    else {
+      if (on) { G.fill(b.x, b.y, b.w, b.h, col); K.label(sp.id + '.l', b.x + 2, b.y + b.h / 2, b.w - 4, sp.fmt ? sp.fmt(sp.get()) : String(Math.round(sp.get())), 'black', 'small', 'center'); }
+      else K.label(sp.id + '.l', b.x + 2, b.y + b.h / 2, b.w - 4, String(sp.label || ''), moved ? 't3' : 'wellText', 'small', 'center');
+      if (focused && i === st.sel % n) G.frame(b.x - 1, b.y - 1, b.w + 2, b.h + 2, 'amber');
+    }
+    if (o.still) return;
+    const hand = hands[i], common = { focus: id, kind: 'slider', dest: sp.dest, cmd: sp.cmd, args: sp.args, tip, get: sp.get, set: (/** @type {number} */ v) => sp.set(hand.q(v)), min: sp.min, max: sp.max, def: sp.def, step: sp.step || 1, fmt: sp.fmt, wheel: hand.wheel, dbl: hand.dbl };
+    if (!(K.edit && K.edit.id === eid)) K.region(b.x, b.y - 1, b.w, 14, Object.assign({ id: eid, cursor: 'beam' }, common, { tip: tip.length <= 60 ? tip + '. Click to type it' : tip,
+      down: () => { st.sel = i; }, click: (/** @type {number} */ mx, /** @type {number} */ my, /** @type {KitDrag | undefined} */ g) => { if (!g || !g.moved) typeIt(i); } }));
+    K.region(Math.round(px) - 5, Math.round(py) - 5, 11, 11, Object.assign({ id: sp.id, float: true, cursor: 'hand' }, common, {
+      down: (/** @type {number} */ mx, /** @type {number} */ my, /** @type {PointerInfo | undefined} */ e) => { st.sel = i; hand.down(mx, my, e); }, move: hand.move, up: hand.up }));
+  });
+  // ---- the keys, pressed last: left and right choose a spoke, up and down step it, Enter types it
+  if (!o.still) K.keyFor[id] = { hits: K.hits, fn: e => {
+    const k = e.key, i = st.sel % n;
+    if (k === 'ArrowLeft' || k === 'ArrowRight') { st.sel = (i + (k === 'ArrowRight' ? 1 : n - 1)) % n; return true; }
+    if (k === 'ArrowUp' || k === 'ArrowDown') { hands[i].wheel(k === 'ArrowUp' ? 1 : -1); return true; }
+    if (k === 'Enter') { typeIt(i); return true; }
+    return false; } };
 };
 
 // ======================================================================= the X-Y point

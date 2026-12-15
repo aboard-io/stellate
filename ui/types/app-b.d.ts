@@ -19,6 +19,8 @@ interface S88AppApi {
   routeAmountText(m: Route): string; // (mod.js)
   /** the routes of the track's sound that move a destination: [route, its slot] */
   routesTo(dest: ModDest): [Route, number][]; // (mod.js)
+  /** how far the routes to a destination move a value from v, within min..max; null when none does (mod.js) */
+  modReach(dest: ModDest, v: number, min: number, max: number): [number, number] | null;
   destShown(id: string, t?: number): boolean; // (mod.js, spec 73)
   driverParts: {
     clamp(v: number, a: number, b: number): number; TABS: DriverTab[]; TNAME: string[]; TTIP: string[]; TCOL: string[]; RATES: string[]; OPN: string[];
@@ -43,6 +45,8 @@ interface S88AppApi {
   soundLo: { OPF: Record<string, SoundField>; ENVF: Record<string, SoundField>; PF: Record<string, SoundField>; OPN: string[] }; // (sound.js)
   /** operator k of the sound in front */
   soundOp(c: CommandCtx, k: number): Operator; // (sound.js)
+  /** (57.9) the operator sound an operator was last loaded from ('' none), and its shape: the radar's ghost (sound.js) */
+  opFromSet(k: number, name: string): void; opRef(k: number): { name: string, op: Partial<Operator> };
   opUnison(op: Partial<Operator> | null | undefined): boolean; // (sound.js: UNISON, SPRD and CHORUS, spec 57.2)
   soundParts: {
     OPN: string[]; clamp(v: number, a: number, b: number): number; rnd(r: () => number, n: number): number; PP(c: CommandCtx): Path;

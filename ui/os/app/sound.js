@@ -30,6 +30,19 @@ const liveDesign = (/** @type {CommandCtx} */ c, /** @type {number} */ k) => { c
 const needTable = c => { const k = U.op | 0; return opOf(c, k) && opOf(c, k).type !== 'TABLE' && opOf(c, k).type !== 'VECTOR' ? ['op.kind', { k, type: 'TABLE' }] : null; };
 A.soundPath = PP;
 A.soundOp = opOf;
+// (57.9) a modelled kind's shape: the operator sound an operator was last loaded from (OPERATOR SOUNDS, or KEEP), by
+// the sound it is in and the operator (U.opFrom). Its radar's dotted outline is that sound's shape; none, or one of
+// another kind, and it is the kind's own defaults, where a new operator of the kind starts
+const opFromKey = (/** @type {CommandCtx} */ c, /** @type {number} */ k) => PP(c).join('.') + '.' + k;
+A.opFromSet = (/** @type {number} */ k, /** @type {string} */ name) => { const key = opFromKey(C.ctx(), k); if (name) U.opFrom[key] = name; else delete U.opFrom[key]; };
+/** @type {(k: number) => { name: string, op: Partial<Operator> }} */
+A.opRef = k => {
+  const c = C.ctx(), o = opOf(c, k), ty = (o && o.type) || 'OFF', name = U.opFrom[opFromKey(c, k)] || '';
+  const it = name && A.presetPicker ? A.presetPicker({ for: 'op', op: k }).items.find((/** @type {PresetItem} */ q) => q.name === name && q.rec && q.rec.op && q.rec.op.type === ty) : null;
+  if (it) return { name, op: /** @type {Partial<Operator>} */ (it.rec.op) };
+  /** @type {Record<string, unknown>} */ const def = {}; for (const key of Object.keys(OPF)) def[key] = f(OPF, key)[3];
+  return { name: '', op: /** @type {Partial<Operator>} */ (Object.assign(def, D.opDefaults, M.opTypeDefaults ? M.opTypeDefaults(ty) : {})) };
+};
  // (an operator's MANGLE chain: the mangle commands, v-notes.js)
 // an operator's MANGLE tab (docs/STELLATE88.md 30): any operator that sounds, on a pitched track (a pad is one note already)
 const chainOk = (/** @type {CommandCtx} */ c, /** @type {number} */ k) => !c.drum && !!opOf(c, k) && (opOf(c, k).type || 'OFF') !== 'OFF';
@@ -202,7 +215,15 @@ C.defs('sound', [
     tip: (c, a) => a.tab === 'MANGLE' ? 'Operator ' + OPN[a.k] + '\'s own mangles: with any, it plays them as a layer of its own' : 'Operator ' + OPN[a.k] + '\'s sound',
     gen: (c, r) => ({ k: rnd(r, 4), tab: r() < 0.5 ? 'SOUND' : 'MANGLE' }), run: (c, a) => { U.op = a.k; U.opTab = Object.assign({}, U.opTab, { [a.k]: a.tab }); } },
   { id: 'op.select', args: { k: 'int' }, label: 'AN OPERATOR', icon: 'pSound', tip: (c, a) => 'Select operator ' + OPN[a.k], gen: kArgs, run: (c, a) => { U.op = a.k; } },
-  { id: 'op.init', args: { k: 'int' }, label: 'INIT THE OPERATOR', icon: 'init', when: (c, a) => !!opOf(c, a.k), tip: 'Reset this operator, keeping its kind', gen: kArgs, run: (c, a) => { const o = withKind(D.initOp(), opOf(c, a.k).type || 'OFF'), mg = opOf(c, a.k).mangles; if (Array.isArray(mg) && o.type !== 'OFF') o.mangles = O.clone(mg); /* (its MANGLE tab is not its sound) */ return [O.set(PP(c).concat('ops', a.k), o)]; } },
+  { id: 'op.init', args: { k: 'int' }, label: 'INIT THE OPERATOR', icon: 'init', when: (c, a) => !!opOf(c, a.k), tip: 'Reset this operator, keeping its kind', gen: kArgs, run: (c, a) => { A.opFromSet(a.k, ''); const o = withKind(D.initOp(), opOf(c, a.k).type || 'OFF'), mg = opOf(c, a.k).mangles; if (Array.isArray(mg) && o.type !== 'OFF') o.mangles = O.clone(mg); /* (its MANGLE tab is not its sound) */ return [O.set(PP(c).concat('ops', a.k), o)]; } },
+  // (57.9) a modelled kind's shape kept: the whole operator, as an operator sound of your own (OPERATOR SOUNDS lists it,
+  // under USER, for operators of its kind); its radar's dotted outline is it from now
+  { id: 'op.keep', args: { k: 'int' }, label: 'KEEP THIS SHAPE…', short: 'KEEP', icon: 'save', when: (c, a) => { const o = opOf(c, a.k); return !!o && !!M.KINDS[o.type || '']; }, whyNot: 'Choose a modelled kind first',
+    needs: c => { const k = U.op | 0, o = opOf(c, k); return o && M.KINDS[o.type || ''] ? null : ['op.kind', { k, type: 'PIANO' }]; },
+    tip: 'Keep this operator as a sound of your own, its shape the outline after',
+    prompt: { title: 'KEEP THIS SHAPE', text: 'A name for this operator sound:', value: (c, a) => ((opOf(c, a.k) || {}).type || 'SHAPE') + ' MINE', max: 14 }, gen: (c, r) => ({ k: rnd(r, 4), value: 'MINE ' + rnd(r, 99) }),
+    run: (c, a) => { const o = O.clone(opOf(c, a.k)), name = String(a.value || '').toUpperCase().slice(0, 14); delete o.mangles; if (!name) return [];
+      return L.saveUser('ops', name, { name, cat: 'USER', op: o }).then(() => { A.opFromSet(a.k, name); Host.say('Kept ' + name + ' as an operator sound'); return null; }); } },
   { id: 'op.copy', args: { k: 'int' }, label: 'COPY TO THE NEXT', icon: 'dup', when: (c, a) => !!opOf(c, a.k), tip: 'Copy this operator to the next one', gen: kArgs, run: (c, a) => { Host.say('Copied ' + OPN[a.k] + ' to ' + OPN[(a.k + 1) % 4]); return [O.set(PP(c).concat('ops', (a.k + 1) % 4), O.clone(opOf(c, a.k)))]; } },
   // CHORUS (spec 57.1): the unison tuned by a frequency ratio, not DETUNE's cents; on, it doubles a single voice
   { id: 'op.chorus', args: { k: 'int' }, label: 'CHORUS', short: 'CHORUS', noIcon: 'a field', when: (c, a) => unisonOk(opOf(c, a.k)), whyNot: 'Only an operator with a unison has a chorus',
