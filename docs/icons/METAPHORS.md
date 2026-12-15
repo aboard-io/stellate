@@ -18,9 +18,9 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `studioOsc` | 12, 24 | a green waveform on an oscilloscope | studios/tool-echo-chamber.spl, studios/tool-octave-filters.spl, studios/tool-oscillator-bank.spl, studios/tool-plate.spl, studios/tool-ring-modulator.spl, studios/tool-wobbulator.spl, ... |
 | `studioGrains` | 12, 24 | a violet wave scattering into grains | studios/tool-grain-cloud.spl, libraries/studios.spl |
 | `studioEast` | 12, 24 | a black modular cabinet with silver knobs and bright patch cables | rooms:291, rooms:294, room.open, drawn in v-sound, page studios, v-studios:57, ... |
-| `studioWest` | 12, 24 | a cream panel with coloured jacks and a folded wave | racks/west-coast.spl, racks/west.spl, studios/west-coast.spl |
-| `studioCabinet` | 12, 24 | a black cabinet of two rows of modules, a cable across them |  |
-| `studioWest200` | 12, 24 | a cream cabinet of two rows of panels, a fold and coloured jacks |  |
+| `studioWest` | 12, 24 | a cream panel with coloured jacks and a folded wave | racks/west-200.spl, racks/west-208.spl, racks/west-cabinet-bell.spl, racks/west-cabinet-bongos.spl, racks/west-cabinet-drift.spl, racks/west-cabinet-vocoder.spl, ... |
+| `studioCabinet` | 12, 24 | a black cabinet of two rows of modules, a cable across them | studios/cabinet.spl |
+| `studioWest200` | 12, 24 | a cream cabinet of two rows of panels, a fold and coloured jacks | studios/west-200.spl |
 | `studioFux` | 12, 24 | two lines of notes on a staff, one against the other | studios/fux.spl |
 | `studioMelody` | 12, 24 | a tune on a staff that climbs to one amber peak and comes home | studios/melody.spl |
 | `studioLoss` | 12, 24 | three fading copies with a folded corner | loss.view, libraries/studios.spl |
@@ -291,7 +291,7 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `pMod` | 12, 16, 24, 32 | a jack plug on its patch cord: modulation | mod.modulate, page mod, v-mod:22, v-mod:49, effects/tremolo.spl |
 | `pSample` | 12, 16, 24, 32 | a cassette: the samples | page sample, go.sample |
 | `pVoice` | 12, 16, 24, 32 | a microphone on its stand: the singer | words.open, menu.words, drawn in v-voice, v-voice:217, v-voice:246, words:26 |
-| `pMangle` | 12, 16, 24 | a laundry mangle from the front: two rollers, the crank on the top one, a sheet of notes squeezed out under them | design:18, mangle.add, v-design:2231, mangle.select, v-notes MANGLES, drawn in main |
+| `pMangle` | 12, 16, 24 | a laundry mangle from the front: two rollers, the crank on the top one, a sheet of notes squeezed out under them | design:18, mangle.add, v-design:2306, mangle.select, v-notes MANGLES, drawn in main |
 | `pMix` | 12, 16, 24, 32 | three faders: the mixer | design:16, mix.view, spl:2027, v-design:36, v-design:51, v-design:885, ... |
 | `pPerform` | 12, 16, 24, 32 | four drum pads, one lit: play it live | page play, view.lores |
 | `pBand` | 12, 16, 24, 32 | a chart of the stars: the band, Stellate | design.genre.open, design.genre.fromSong, design:15, design.tool, room.genre, page band, ... |
@@ -340,6 +340,8 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `T_FM6` | 12, 16, 24, 32 | three stacks of two boxes: six operators, each modulating the one under it | fm.wide, op.kind, operator card (v-sound), lo-sound:225 |
 | `T_FM4` | 12, 16, 24, 32 | two stacks of two boxes: four operators, each modulating the one under it | fm.wide, op.kind, operator card (v-sound), lo-sound:225 |
 | `T_PIANO` | 12, 16, 24, 32 | a felt hammer rising to the strings: a grand piano, modelled | fm.wide, op.kind, operator card (v-sound), lo-sound:225 |
+| `T_WIND` | 12, 16, 24, 32 | a saxophone: a reed on a cone, blown | fm.wide, op.kind, operator card (v-sound), lo-sound:225 |
+| `T_BRASS` | 12, 16, 24, 32 | a trumpet: a mouthpiece, three valves, a bell | fm.wide, op.kind, operator card (v-sound), lo-sound:225 |
 
 ## Wavetable tools
 

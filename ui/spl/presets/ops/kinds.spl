@@ -72,6 +72,23 @@ push(presets, op({name: "SOFT PEDAL", cat: "PIANO", op: {type: "PIANO", wave: 1,
 push(presets, op({name: "HARD HAMMERS", cat: "PIANO", op: {type: "PIANO", wave: 0, vel: 0, pos: 100, posY: 64, posZ: 72, damp: 45, snap: 60}}))
 push(presets, op({name: "OLD UPRIGHT", cat: "PIANO", op: {type: "PIANO", wave: 0, vel: 0, pos: 80, posY: 40, posZ: 90, detune: 40, damp: 30, snap: 80, sub: 40}}))
 
+# ---- WIND: a saxophone simulated (docs/WIND.md); the model is the size: 0 soprano, 1 alto, 2 tenor, 3 baritone
+push(presets, op({name: "SOPRANO SAX", cat: "WIND", op: {type: "WIND", wave: 0, pos: 100, posY: 40, posZ: 45, damp: 45, breath: 6, cons: 55, env: env(30, 400, 100, 120)}}))
+push(presets, op({name: "ALTO SAX", cat: "WIND", op: {type: "WIND", wave: 1, pos: 102, posY: 40, posZ: 40, damp: 50, breath: 8, cons: 60, env: env(30, 400, 100, 120)}}))
+push(presets, op({name: "TENOR SAX", cat: "WIND", op: {type: "WIND", wave: 2, pos: 104, posY: 40, posZ: 40, damp: 50, breath: 8, cons: 60, env: env(30, 400, 100, 120)}}))
+push(presets, op({name: "BARITONE SAX", cat: "WIND", op: {type: "WIND", wave: 3, pos: 106, posY: 38, posZ: 40, damp: 55, breath: 8, cons: 65, env: env(30, 400, 100, 140)}}))
+push(presets, op({name: "SUBTONE", cat: "WIND", op: {type: "WIND", wave: 2, pos: 64, posY: 30, posZ: 35, damp: 35, breath: 60, cons: 10, env: env(70, 600, 100, 320)}}))
+push(presets, op({name: "GROWL", cat: "WIND", op: {type: "WIND", wave: 2, pos: 100, posY: 60, posZ: 40, damp: 65, breath: 25, snap: 70, cons: 80, env: env(15, 400, 100, 90)}}))
+
+# ---- BRASS: brass simulated (docs/WIND.md 9); the model is the instrument: 0 trumpet, 1 flugelhorn, 2 trombone, 3 horn,
+# 4 tuba
+push(presets, op({name: "TRUMPET", cat: "BRASS", op: {type: "BRASS", wave: 0, pos: 90, posY: 64, posZ: 0, damp: 50, cons: 70, env: env(30, 400, 100, 120)}}))
+push(presets, op({name: "FLUGELHORN", cat: "BRASS", op: {type: "BRASS", wave: 1, pos: 82, posY: 64, posZ: 0, damp: 39, cons: 50, env: env(40, 400, 100, 150)}}))
+push(presets, op({name: "TROMBONE", cat: "BRASS", op: {type: "BRASS", wave: 2, pos: 90, posY: 64, posZ: 20, damp: 50, cons: 60, env: env(35, 400, 100, 150)}}))
+push(presets, op({name: "FRENCH HORN", cat: "BRASS", op: {type: "BRASS", wave: 3, pos: 86, posY: 64, damp: 47, snap: 30, cons: 55, env: env(45, 400, 100, 200)}}))
+push(presets, op({name: "TUBA", cat: "BRASS", op: {type: "BRASS", wave: 4, pos: 90, posY: 64, damp: 50, cons: 65, env: env(40, 400, 100, 150)}}))
+push(presets, op({name: "HARMON TRUMPET", cat: "BRASS", op: {type: "BRASS", wave: 0, pos: 80, posY: 64, damp: 44, snap: 90, cons: 55, env: env(35, 400, 100, 120)}}))
+
 # ---- SHAPER COMPLEX: the west coast's complex oscillator (a modulation oscillator bending the wave, a folder after)
 push(presets, op({name: "WEST COAST PLUCK", cat: "SHAPER", op: {type: "SHAPER", wave: 2, pos: 20, posY: 90, posZ: 64, dens: 20, damp: 43, pw: 0, env: env(1, 500, 0, 300)}}))
 push(presets, op({name: "BONGO FOLD", cat: "SHAPER", op: {type: "SHAPER", wave: 2, pos: 10, posY: 110, posZ: 50, dens: 40, damp: 64, pw: 30, env: env(1, 250, 0, 150)}}))

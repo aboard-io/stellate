@@ -52,7 +52,7 @@ M.MEMORY = {
 // ======================================================================= tables
 // the ISD-88's operator types (spec section 1); `wave` means something per type (M.WAVE_NAMES)
 // (a version 3 song's MANGLE operator is no kind now: its chain is on the operator it acted on, M.opChainsV4)
-M.OPTYPES = ['OFF', 'OSC', 'FM', 'TABLE', 'PD', 'PLUCK', 'SAMPLE', 'VOICE', 'DRUM', 'PHYS', 'ADD', 'SPECTRA', 'VECTOR', 'SPLICE', 'SHAPER', 'FORMANT', 'CHAOS', 'FM6', 'FM4', 'PIANO']; // (the last eleven: M.KINDS)
+M.OPTYPES = ['OFF', 'OSC', 'FM', 'TABLE', 'PD', 'PLUCK', 'SAMPLE', 'VOICE', 'DRUM', 'PHYS', 'ADD', 'SPECTRA', 'VECTOR', 'SPLICE', 'SHAPER', 'FORMANT', 'CHAOS', 'FM6', 'FM4', 'PIANO', 'WIND', 'BRASS']; // (the last thirteen: M.KINDS)
 // OSC by number (8..10 not used; 11, 12 the STELLATE 84's other AND-ed waves; 13..28 the library, 29..38 the noises:
 // section 31, src/stellate88/Model.h's Wave)
 M.WAVES = ['SINE', 'TRIANGLE', 'SAW', 'PULSE', 'TRI&SAW', 'PULSE&SAW', 'WHITE NOISE', 'METAL', '', '', '', 'PULSE&TRI', 'PULSE&TRI&SAW',
@@ -181,7 +181,7 @@ M.TMODES = ['POLY', 'MONO', '', 'DRUMS', 'AUDIO']; // by track.mode (2 is not us
 M.MAX_TRACKS = 8; // a song has 1..8 tracks (docs/STELLATE88.md 22; an older song of more is folded: ui/os/doc/fold.js)
 // the budget (section 22; src/stellate88/Model.h): slots a sounding operator takes from the ISD-88's shared pool, by kind
 // (per unison voice, per singer), the pool, and the sample memory. EXPANDED is the memory card.
-M.OP_COST = { OFF: 0, OSC: 1, FM: 1, TABLE: 3, PD: 1, PLUCK: 2, SAMPLE: 2, VOICE: 6, DRUM: 6, MANGLE: 0, PHYS: 4, ADD: 6, SPECTRA: 12, VECTOR: 4, SPLICE: 3, SHAPER: 2, FORMANT: 6, CHAOS: 2, FM6: 4, FM4: 3, PIANO: 6 }; // (MANGLE: version 3's, as the engine keeps it; no kind now)
+M.OP_COST = { OFF: 0, OSC: 1, FM: 1, TABLE: 3, PD: 1, PLUCK: 2, SAMPLE: 2, VOICE: 6, DRUM: 6, MANGLE: 0, PHYS: 4, ADD: 6, SPECTRA: 12, VECTOR: 4, SPLICE: 3, SHAPER: 2, FORMANT: 6, CHAOS: 2, FM6: 4, FM4: 3, PIANO: 6, WIND: 3, BRASS: 3 }; // (MANGLE: version 3's, as the engine keeps it; no kind now)
 // the synthesis kinds past DRUM (roadmap 1c, spec 57): the engine's table (src/stellate88/Kinds.cpp), held equal to it line
 // for line by tests/s88kinds.cpp (build/s88kinds --js prints these lines). A kind's `wave` is its model; a field is
 // [the operator's key, its label, its tip, the models that have it (bit m: model m; 0: all)]; uni: the models that take
@@ -199,6 +199,8 @@ M.KINDS = {
   FM6: { tip: 'Six-operator FM: 32 algorithms, its banks read', cost: 4, models: ['CLEAN', 'VINTAGE'], uni: 0, fields: [['fm', 'VOICE', 'The six operators: algorithm, envelopes, ratios, levels', 0], ['pos', 'BRIGHT', 'The modulators louder or softer: brighter or darker', 0], ['posY', 'TIME', 'Every envelope slower or faster', 0]] },
   FM4: { tip: 'Four-operator FM: eight waves, its banks read', cost: 3, models: ['CLEAN', 'VINTAGE'], uni: 0, fields: [['fm', 'VOICE', 'The four operators: waves, envelopes, ratios, levels', 0], ['pos', 'BRIGHT', 'The modulators louder or softer: brighter or darker', 0], ['posY', 'TIME', 'Every envelope slower or faster', 0]] },
   PIANO: { tip: 'A grand piano, modelled: hammer, strings, board', cost: 6, models: ['GRAND', 'UNA CORDA'], uni: 0, fields: [['pos', 'HAMMER', 'The felt, soft to hard. Harder is brighter', 0], ['posY', 'STRIKE', 'Where the hammer meets the string, near the end or further in', 0], ['posZ', 'STIFF', 'How stiff the strings are: their partials pulled sharp', 0], ['detune', 'DETUNE', 'The strings of a key tuned apart. 12 is as the grand was tuned', 0], ['damp', 'DECAY', 'How long the strings ring', 0], ['snap', 'BODY', 'The ring of the soundboard and the knock of the case', 0], ['sub', 'LID', 'The lid, open at 0, shut at 100', 0]] },
+  WIND: { tip: 'Wind simulated: a reed, a cone, a player', cost: 3, models: ['SOPRANO', 'ALTO', 'TENOR', 'BARITONE'], uni: 0, fields: [['pos', 'BREATH', 'How hard it is blown. Too little and only air comes', 0], ['posY', 'LIP', 'The embouchure: loose and dark to tight and thin, then bitten shut', 0], ['damp', 'REED', 'The reed, soft to hard', 0], ['cons', 'TONGUE', 'How each note starts, breath alone to a hard tongue', 0], ['breath', 'NOISE', 'Air in the tone', 0], ['snap', 'GROWL', 'The player hums into the horn', 0], ['posZ', 'THROAT', 'The vocal tract: open, or tuned to the note for altissimo', 0]] },
+  BRASS: { tip: 'Brass simulated: lips, a mouthpiece, a bore, a bell', cost: 3, models: ['TRUMPET', 'FLUGEL', 'TROMBONE', 'HORN', 'TUBA'], uni: 0, fields: [['pos', 'BREATH', 'How hard it is blown. Too little and the lips only buzz', 0], ['posY', 'LIP', 'Lip tension: on the note at the middle, a slot down or up at the ends', 0], ['posZ', 'VALVE', 'Valves part way down: a choked, nasal tone', 27], ['posZ', 'SLIDE', 'How the slide moves between notes: quick, or a smear', 4], ['damp', 'BRASS', 'How readily it blares when loud: none at 0, as built at the middle', 0], ['snap', 'MUTE', 'Open, then straight, cup and harmon mutes', 23], ['snap', 'HAND', 'The hand in the bell: out, in, then stopped', 8], ['cons', 'TONGUE', 'How each note starts, breath alone to a hard tongue', 0], ['breath', 'FLUTTER', 'The tongue rolls: a flutter in the tone', 0]] },
 };
 M.kindFields = op => { const kd = M.KINDS[op?.type || '']; return kd ? kd.fields.filter(f => !f[3] || ((f[3] >> Math.min((op?.wave || 0) | 0, kd.models.length - 1)) & 1)) : []; };
 for (const k of Object.keys(M.KINDS)) M.WAVE_NAMES[k] = M.KINDS[k].models;
@@ -947,7 +949,9 @@ M.pathStep = (r, path, released, ms, bpm = 120) => {
 // what a new operator of a type starts with, over the defaults (the screen applies them when the type changes)
 M.OP_TYPE_DEFAULTS = { PD: { pos: 64 }, PLUCK: { pos: 90 }, DRUM: { pos: 64 },
   PHYS: { pos: 64, posY: 40 }, ADD: { pos: 64 }, SPECTRA: { posY: 64 }, VECTOR: { pos: 64, posY: 64 }, SPLICE: { pos: 40, posY: 90 }, SHAPER: { pos: 100 }, FORMANT: { posY: 64, posZ: 64 }, CHAOS: { pos: 30 },
-  PIANO: { pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50 } }; // (spec 54: Model.cpp applyTypeDefaults has the same)
+  PIANO: { pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50 },
+  WIND: { wave: 2, pos: 80, posY: 50, posZ: 40, damp: 50, breath: 20, snap: 0, cons: 60 },
+  BRASS: { pos: 90, posY: 64, posZ: 0, damp: 50, breath: 0, snap: 0, cons: 70 } }; // (spec 54: Model.cpp applyTypeDefaults has the same; WIND a tenor, BRASS a trumpet)
 // FM6 and FM4's INIT voice (spec 70; src/stellate88/FmVoice.cpp's INIT6 and INIT4, ui/os/core/fm.js's INIT): one sine
 { const name = [73, 78, 73, 84, 32, 86, 79, 73, 67, 69], op6 = (/** @type {number} */ ol) => [99, 99, 99, 99, 99, 99, 99, 0, 39, 0, 0, 0, 0, 0, 0, 0, ol, 0, 1, 0, 7];
   const op4 = (/** @type {number} */ out) => [31, 31, 0, 15, 15, 0, 0, 0, 0, 0, out, 4, 3];

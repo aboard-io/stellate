@@ -133,6 +133,36 @@ const Field PIANO_FIELDS[] = {
     { "sub", "LID", "The lid, open at 0, shut at 100", 0 },
 };
 
+// ---- WIND (docs/WIND.md): a wind instrument simulated, not sampled. A saxophone: a reed beating on a conical bore,
+// its tone holes and bell, and the player's breath, lip, tongue, throat and voice (Reed.cpp, the bore's parts in
+// Bore.h). The model is the size: one simulation, four horns
+const Model WIND_MODELS[] = { SAX_SOPRANO, SAX_ALTO, SAX_TENOR, SAX_BARITONE };
+const Field WIND_FIELDS[] = {
+    { "pos", "BREATH", "How hard it is blown. Too little and only air comes", 0 },
+    { "posY", "LIP", "The embouchure: loose and dark to tight and thin, then bitten shut", 0 },
+    { "damp", "REED", "The reed, soft to hard", 0 },
+    { "cons", "TONGUE", "How each note starts, breath alone to a hard tongue", 0 },
+    { "breath", "NOISE", "Air in the tone", 0 },
+    { "snap", "GROWL", "The player hums into the horn", 0 },
+    { "posZ", "THROAT", "The vocal tract: open, or tuned to the note for altissimo", 0 },
+};
+
+// ---- BRASS (docs/WIND.md 9): brass simulated, not sampled. Lips that the breath pushes open, a mouthpiece, a bore with
+// valves or a slide, a bell, the wave steepening as it travels; the player's breath, lip, tongue; mutes (Brass.cpp). The
+// model is the instrument. Bits: 0 TRUMPET, 1 FLUGEL, 2 TROMBONE, 3 HORN, 4 TUBA
+const Model BRASS_MODELS[] = { BRASS_TRUMPET, BRASS_FLUGEL, BRASS_TROMBONE, BRASS_HORN, BRASS_TUBA };
+const Field BRASS_FIELDS[] = {
+    { "pos", "BREATH", "How hard it is blown. Too little and the lips only buzz", 0 },
+    { "posY", "LIP", "Lip tension: on the note at the middle, a slot down or up at the ends", 0 },
+    { "posZ", "VALVE", "Valves part way down: a choked, nasal tone", 0x1B },
+    { "posZ", "SLIDE", "How the slide moves between notes: quick, or a smear", 0x4 },
+    { "damp", "BRASS", "How readily it blares when loud: none at 0, as built at the middle", 0 },
+    { "snap", "MUTE", "Open, then straight, cup and harmon mutes", 0x17 },
+    { "snap", "HAND", "The hand in the bell: out, in, then stopped", 0x8 },
+    { "cons", "TONGUE", "How each note starts, breath alone to a hard tongue", 0 },
+    { "breath", "FLUTTER", "The tongue rolls: a flutter in the tone", 0 },
+};
+
 template <class T, size_t N> constexpr int count(const T (&)[N]) { return int(N); }
 #define S88_KIND(name, tip, cost, M, F) { name, tip, cost, count(M), M, count(F), F }
 // (in the order of Model.h's OpType, from OP_PHYS)
@@ -148,6 +178,8 @@ const Def DEFS[] = {
     S88_KIND("FM6", "Six-operator FM: 32 algorithms, its banks read", 4, FM6_MODELS, FM6_FIELDS),
     S88_KIND("FM4", "Four-operator FM: eight waves, its banks read", 3, FM4_MODELS, FM4_FIELDS),
     S88_KIND("PIANO", "A grand piano, modelled: hammer, strings, board", 6, PIANO_MODELS, PIANO_FIELDS),
+    S88_KIND("WIND", "Wind simulated: a reed, a cone, a player", 3, WIND_MODELS, WIND_FIELDS), // (Reed.cpp)
+    S88_KIND("BRASS", "Brass simulated: lips, a mouthpiece, a bore, a bell", 3, BRASS_MODELS, BRASS_FIELDS), // (Brass.cpp)
 };
 #undef S88_KIND
 
