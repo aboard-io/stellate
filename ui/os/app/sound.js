@@ -92,11 +92,11 @@ const PF = {
   res: trackField('res','RES','Resonance'), fenv: trackField('env','ENV','Filter envelope amount'), drive: trackField('drive','DRIVE','Drive into the filter'),
   keytrack: ['KEY', 0, 100, 30, C.fmt.pct, 'Filter key tracking'], level: ['LEVEL', 0, 100, 90, null, 'Voice level'], width: ['WIDE', 0, 100, 30, C.fmt.pct, 'Stereo width'],
   panMode: ['PAN', 0, 3, 0, null, 'How voices spread across the stereo field'], bits: ['BITS', 8, 16, 16, null, 'The voice\'s word, 8 to 16 bits. Fewer bits, more grit'], rate: ['RATE', 0, 3, 0, null, 'The voice\'s own clock. Lower rates sound like a sample pitched down'],
-  law: ['LAW', 0, 1, 0, null, 'COMPAND keeps quiet tails clean at low BITS, as the old 8 bit samplers did'],
+  law: ['LAW', 0, 1, 0, null, 'COMPAND keeps quiet tails clean at low BITS, as old samplers did'],
   choke: ['CHOKE', 0, 4, 0, null, 'Pads in the same choke group cut each other off'], age: trackField('age','AGE','Drift, wobble and noise'),
   board: ['BOARD', 0, 100, 0, C.fmt.pct, 'The short resonance of the instrument body, before room reverb'],
   hammerNoise: ['HAMMER', 0, 100, 0, C.fmt.pct, 'Short wash after a piano strike. Raise Board and Strings to hear it'],
-  sympathy: ['STRINGS', 0, 100, 0, C.fmt.pct, 'Open strings ring together. Hold a key or press the sustain pedal to lift dampers'],
+  sympathy: ['STRINGS', 0, 100, 0, C.fmt.pct, 'Open strings ring together when a key or the sustain pedal lifts the dampers'],
   slop: ['CARDS', 0, 100, 15, null, 'How much each voice differs from the others. 0 is exact'],
 };
 /** the voice settings that are one of a few: their choices @type {Record<string, () => any[]>} */

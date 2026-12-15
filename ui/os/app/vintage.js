@@ -82,7 +82,7 @@ A.PARA_TRIGS = ['ANY', 'FIRST'];
 const paraOn = (/** @type {CommandCtx} */ c) => !!c.tr && c.tr.mode === 0 && !!c.tr.para && c.tr.para !== 'OFF';
 C.defs('global', [
   { id: 'track.para', args: {}, label: 'PARAPHONIC', short: 'PARA', noIcon: 'a choice', when: c => !!c.tr && c.tr.mode === 0, whyNot: 'A POLY track',
-    tip: 'One filter and amp for every key. DIVIDE: an organ\'s divided top octave',
+    tip: 'One filter and amp for every key, or the divided top octave of an organ',
     value: { path: c => ['tracks', c.t, 'para'], show: v => Math.max(0, A.PARA_MODES.indexOf(v || 'OFF')), unshow: i => A.PARA_MODES[i] || 'OFF', choices: () => A.PARA_MODES },
     gen: (c, r) => ({ value: A.PARA_MODES[rnd(r, 3)] }) },
   { id: 'track.paraTrig', args: {}, label: 'TRIGGER', short: 'TRIG', noIcon: 'a choice', when: paraOn, needs: () => ['track.para', { value: 'PARA' }], whyNot: 'A PARAPHONIC track',
