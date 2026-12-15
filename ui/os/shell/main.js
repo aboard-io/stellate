@@ -723,6 +723,9 @@ cv.addEventListener('pointerleave', () => { K.mouse.inside = false; });
 const WHEEL_STEP = 100; let wheelAcc = 0, wheelAt = 0;
 cv.addEventListener('wheel', e => { const p = pos(e), k = e.deltaMode === 1 ? WHEEL_STEP / 3 : e.deltaMode === 2 ? 400 : 1, dx = (e.deltaX || 0) * k, dy = (e.deltaY || 0) * k, now = performance.now();
   if (now - wheelAt > 300 || (dy && wheelAcc && (dy < 0) !== (wheelAcc < 0))) wheelAcc = 0;
+  // (shift with a plain wheel over something that scrolls sideways: its pixels go sideways as they come, not in steps)
+  const hv = !dx && dy && e.shiftKey ? K.find(p.x, p.y) : null, side = !!hv && !!(hv.hwheel || (!hv.wheel && hv.pass && hv.pass.hwheel));
+  if (side) { wheelAcc = 0; if (K.wheel(p.x, p.y, dy, 0, e)) e.preventDefault(); return; }
   wheelAt = now; wheelAcc += dy;
   const n = Math.max(-4, Math.min(4, Math.trunc(wheelAcc / WHEEL_STEP))); wheelAcc -= n * WHEEL_STEP; if (Math.abs(wheelAcc) > WHEEL_STEP) wheelAcc = 0;
   let took = K.wheel(p.x, p.y, dx, 0, e); // (sideways: the bars count its pixels themselves; and whether anything here takes a wheel)
