@@ -191,6 +191,7 @@ function cell(id, c, x, y, w, h) {
   if (c.btn) { const b = Object.assign({ icon: null }, c.btn);
     if (typeof b.label === 'string' && b.label) { const f = b.font || 'small', isz = b.iconSize || (b.icon && /16$/.test(b.icon) ? 16 : 12), tw = G.tw(b.label, f);
       if (b.icon && tw > w - isz - 7 && tw <= w - 6) b.icon = null; // (its words before its picture: the icon goes when only the words fit)
+      else if (b.icon && tw > w - 6) b.label = ''; // (and the words go when neither fits them: its picture, its tooltip)
       b.label = G.fit(b.label, w - (b.icon ? isz + 7 : 6), f); } // (a label may hold a name: cut to fit)
     return LO.btn(id, x, y, w, h, b); }
   if (c.draw) return c.draw(x, y, w, h);

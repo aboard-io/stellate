@@ -181,10 +181,14 @@ V.movesBlock = (ix, yy, iw) => {
   const y0 = yy, DH = 14, DR = DH + 3; // (under RECORD a dense table: 14 high)
   K.button('pf.rec', ix, yy, iw - 26, K.H, { cmd: 'perform.record', col: 'rec', acc: 'rec', ink: 'white', font: 'small' });
   K.button('pf.stop', ix + iw - 22, yy, 22, K.H, { cmd: 'perform.stop', label: '' }); yy += K.H + 3;
-  const plw = [Math.floor((iw - 62) / 2), Math.floor((iw - 62) / 2), 58];
+  const need = (/** @type {string} */ s) => Math.ceil(G.tw(s, 'small')) + 6, pp = Math.max(58, need('PING-PONG')); // (a button's words and its air; the look's font may be wider)
+  const plw = [Math.floor((iw - pp - 4) / 2), Math.floor((iw - pp - 4) / 2), pp];
   K.seg('pf.play', ix, yy, iw, DH, { items: [0, 1, 2].map(v => ({ cmd: 'perform.play', args: { v } })), widths: plw, idOf: v => 'pf.play' + v, font: 'small' }); yy += DR;
-  const per = 4, sw = (iw - 2 * (per - 1)) / per;
-  D.SMOOTH.forEach((sm, v) => K.button('pf.smooth.' + v, Math.round(ix + (v % per) * (sw + 2)), yy + Math.floor(v / per) * (DH + 2), Math.round(sw) - 1, DH, { cmd: 'perform.smooth', args: { v }, label: (D.SMOOTH_SHORT || D.SMOOTH)[v], col: 'amber', ink: 'ink', font: 'small', icon: null, dbl: () => C.exec('perform.smooth', { v: 1 }) }));
+  const per = 4, sw = (iw - 2 * (per - 1)) / per, sl = D.SMOOTH_SHORT || D.SMOOTH;
+  // (four alike; or, where a row's words do not fit that, each as wide as its words ask and the rest shared)
+  const sx = sl.map((s, v) => { const r0 = v - v % per, row = sl.slice(r0, r0 + per); if (row.every(q => need(q) <= Math.round(sw) - 1)) return [Math.round(ix + (v % per) * (sw + 2)), Math.round(sw) - 1];
+    const spare = (iw - 2 * (per - 1) - row.reduce((a, q) => a + need(q), 0)) / per, x0 = row.slice(0, v % per).reduce((a, q) => a + need(q) + spare + 2, ix); return [Math.round(x0), Math.round(x0 + need(sl[v]) + spare) - Math.round(x0) - 1]; });
+  D.SMOOTH.forEach((sm, v) => K.button('pf.smooth.' + v, sx[v][0], yy + Math.floor(v / per) * (DH + 2), sx[v][1], DH, { cmd: 'perform.smooth', args: { v }, label: (D.SMOOTH_SHORT || D.SMOOTH)[v], col: 'amber', ink: 'ink', font: 'small', icon: null, dbl: () => C.exec('perform.smooth', { v: 1 }) }));
   yy += 2 * (DH + 2) + 1;
   const hw = (iw - 2) / 2;
   K.seg('pf.mhold', ix, yy, iw, DH, { items: [0, 1].map(v => ({ cmd: 'perform.hold', args: { v } })), widths: [Math.floor(hw), Math.floor(hw)], idOf: v => v ? 'pf.mhold' : 'pf.mlatch', font: 'small' }); yy += DR;

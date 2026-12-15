@@ -8,6 +8,8 @@ interface Rect { x: number; y: number; w: number; h: number }
 type Colour = string;
 /** the faces (G.FONTS); a name made at run time is taken too */
 type FontName = 'ui' | 'big' | 'small' | 'label' | 'title' | 'head' | 'logo' | (string & {});
+/** the display's look (G.look) */
+type Look = 'pixel' | 'smooth';
 /** the video modes (spec 13.6) */
 type VideoMode = 'hires' | 'lores';
 /** the pointers a region can ask for (icons.js G.POINTERS and the icon pack's) */
@@ -166,7 +168,16 @@ interface S88GfxApi {
   FONTS: Record<FontName, FontSpec>;
   /** the faces for each density */
   FONTS_BY_D: Record<number, Record<FontName, FontSpec>>;
+  /** SMOOTH's faces (the system's sans) for each density */
+  SMOOTH_BY_D: Record<number, Record<FontName, FontSpec>>;
   setFonts(): void;
+  /** the looks: PIXEL (the pixel fonts, lines on the dot grid) and SMOOTH (the system's sans, lines antialiased) */
+  LOOKS: Look[];
+  look: Look;
+  /** the look kept (s88.look), PIXEL when none */
+  storedLook(): Look;
+  /** switch the look (and keep it, unless keep is false); true when it changed */
+  setLook(l: Look | string, keep?: boolean): boolean;
   /** an exact measurer the tests put here (from the font files) */
   measure: ((s: string, f: FontName) => number) | null;
   /** a string's width */
