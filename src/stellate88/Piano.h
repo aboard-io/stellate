@@ -76,6 +76,18 @@ Key design(double key, const Settings& s);
 struct Probe { double contactMs = 0; int contacts = 0; double peakForce = 0; int modesStarted = 0, modesNow = 0, partials = 0; };
 Probe probe(const float* mem);
 
+// ---- AROUND THE NOTE (docs/PIANO.md 9.9): what the track's PianoField.h needs of the strings, and the touch
+// a key's string partial n as the other strings' bank rings it: its frequency over the key's equal-tempered pitch
+// (stretched, stiff: the table's B and the tuner's stretch), its loss alone (1/s of amplitude: sigma + b3 w^2 and the
+// aftersound's share of the bridge), what the bridge couples into it (1/s), and the damper's loss on it (0: no damper)
+struct StringMode { double ratio, loss, couple, damper; };
+StringMode stringMode(int key, int n);
+// the touch: the hammer's speed (m/s) at a velocity (0..1) and key through the operator's VEL. 50 and up: hammerSpeed,
+// as fitted (the recording's pp at 33, mf at 80, ff at 112: 25 dB, the last 13 of them in the top 32 velocities). 0:
+// even, the logarithm of the speed straight from the fitted pp at velocity 1 to the fitted ff at 120, so the whole
+// range is there and every velocity step moves the level alike. Between, a blend
+double touchSpeed(double vel, double key, double response);
+
 #ifdef PIANO_FIT
 } // namespace piano
 } // namespace s88

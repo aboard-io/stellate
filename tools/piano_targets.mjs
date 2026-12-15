@@ -5,7 +5,8 @@
 //
 //   node tools/piano_targets.mjs [--only B,stretch,level,bright,centroid,attack,rise,knock,ring,beat,release] [--preset NAME] [--json OUT]
 //
-// The dynamics are played at the velocities tools/piano_fit.mjs fitted them at: pp 33, mf 80, ff 112.
+// The dynamics are played at the velocities tools/piano_fit.mjs fitted them at: pp 33, mf 80, ff 112, with the PIANO
+// operator's VEL at 50, the hammer as fitted (the preset's own touch, VEL 0, is even: docs/PIANO.md 9.9).
 import { readFileSync, writeFileSync } from 'node:fs';
 import { analyse, renderNote } from './piano_measure.mjs';
 
@@ -18,10 +19,13 @@ const REF = JSON.parse(readFileSync(new URL('../docs/piano-survey.json', import.
 const ref = (key, dyn) => REF.filter(t => t.key === key && t.dyn === dyn).sort((a, b) => (b.named === key) - (a.named === key))[0];
 const KEYS = [...new Set(REF.map(t => t.key))].filter(k => ref(k, 'ff')).sort((a, b) => a - b);
 
+// the preset with the hammer as fitted: the PIANO operator's VEL at 50
+const PATCH = JSON.parse(readFileSync(new URL('../ui/presets/patches.json', import.meta.url), 'utf8')).find(p => p.name === PRESET)?.patch;
+const FITTED = PATCH ? { ops: PATCH.ops.map(o => (o.type === 'PIANO' ? { ...o, vel: 50 } : o)) } : null;
 const cache = new Map();
 async function note(key, dyn, seconds = 2.5, release = null) {
   const k = [key, dyn, seconds, release].join(':');
-  if (!cache.has(k)) { const { x, rate } = await renderNote(PRESET, key, VEL[dyn], seconds, release); cache.set(k, analyse(x, rate, { key, release, long: seconds > 5 })); }
+  if (!cache.has(k)) { const { x, rate } = await renderNote(PRESET, key, VEL[dyn], seconds, release, FITTED); cache.set(k, analyse(x, rate, { key, release, long: seconds > 5 })); }
   return cache.get(k);
 }
 const rows = [];
@@ -104,7 +108,7 @@ if (want('release')) {
   }
   const rms = (x, a, b) => { let s = 0; for (let i = Math.round(a * 48000); i < Math.round(b * 48000); ++i) s += x[i] * x[i]; return Math.sqrt(s); };
   for (const key of [93, 105]) {
-    const up = await renderNote(PRESET, key, VEL.mf, 2, 1), held = await renderNote(PRESET, key, VEL.mf, 2);
+    const up = await renderNote(PRESET, key, VEL.mf, 2, 1, FITTED), held = await renderNote(PRESET, key, VEL.mf, 2, null, FITTED);
     check('undamped: key up re held', key, 20 * Math.log10(rms(up.x, 1.3, 1.8) / rms(held.x, 1.3, 1.8)), -1, 1, 'as held', ' dB');
   }
 }

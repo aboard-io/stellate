@@ -90,6 +90,15 @@ const Knot DETUNE[] = { { 21, 0.0175 }, { 28, 0.0501 }, { 36, 0.143 }, { 45, 0.4
 // the damper's loss at the fundamental, 1/s: the long bass strings stop slowly; how long the felt takes to land, ms
 const Knot DAMPER[] = { { 21, 5 }, { 48, 12 }, { 72, 22 }, { 89, 30 } };
 const Knot DAMPER_MS[] = { { 21, 30 }, { 60, 15 }, { 89, 8 } };
+// ---- AROUND THE NOTE (docs/PIANO.md 9.9): the release. The felt does not stop a string at once: its loss comes in over
+// DAMPER_RAMP_MS as the felt settles (longer in the bass, whose wide swing the felt must first gather in); a bass
+// string's swing is clipped by the felt while it does, which moves its energy up the spectrum (Stulov, Valimaki and
+// Lehtonen 2012): DAMPER_BUZZ, the clipped part's level, high-passed so it adds nothing under 400 Hz. The key's return
+// to its rest rail knocks the case (RELEASE_KNOCK, a doublet into the case modes: little under 200 Hz). The recording
+// has no releases (its takes end in an editor's fade), so these are set from the literature and by ear, not fitted
+const Knot DAMPER_RAMP_MS[] = { { 21, 90 }, { 48, 45 }, { 72, 22 }, { 89, 12 } };
+const Knot DAMPER_BUZZ[] = { { 21, 0.35 }, { 45, 0.15 }, { 64, 0 } };
+constexpr double RELEASE_KNOCK = 0.004;
 // the knock against the strings, linear. Above 90 held by hand at 2.5 to 2: the fit's 4 to 8.4 put the knock 23 to 33
 // dB over the strings at A7 and C8 by tools/piano_measure.mjs's knock, against the recording's +7. The loss moved by
 // under 1% (docs/PIANO.md 9.5)
@@ -240,6 +249,11 @@ struct Note {
     int releaseAt, landAfter, sinceRelease;
     int prune;                 // samples to the next look for modes gone quiet
     double contactMs;
+    // (AROUND THE NOTE, docs/PIANO.md 9.9) the felt settling: chunks of it left, and in all; the buzz against it (its
+    // level, the string's envelope, two one-pole high-passes); the key's return knock given
+    int rampLeft, rampAll;
+    float buzz, buzzEnv, buzzEnvFall, buzzHp, bh1x, bh1y, bh2x, bh2y, relKnock;
+    bool knocked;
 };
 static_assert(sizeof(Note) <= sizeof(float) * kind::memLen, "a note fits the operator's memory");
 
@@ -294,7 +308,7 @@ void startNote(kind::Mem m, const kind::Ctl& c, bool unaCorda) {
     n.pf = d.p;
     n.Kf = d.K;
     n.mu = d.mu;
-    n.vh = hammerSpeed(c.vel, d.key);
+    n.vh = touchSpeed(c.vel, d.key, o.vel); // (AROUND THE NOTE: the touch, the operator's VEL)
 #ifdef PIANO_FIT
     if (fit::over.speed == fit::over.speed) n.vh = fit::over.speed;
 #endif
@@ -396,6 +410,15 @@ void startNote(kind::Mem m, const kind::Ctl& c, bool unaCorda) {
     n.landAfter = int(d.damperMs * 1e-3 * c.sr);
     n.prune = 256;
     n.level0 = 0;
+    // (AROUND THE NOTE, docs/PIANO.md 9.9) the release
+    n.rampAll = n.rampLeft = std::max(1, int(lin(DAMPER_RAMP_MS, d.key) * 1e-3 * c.sr / CHUNK + 0.5));
+    n.buzz = d.damper > 0 ? float(lin(DAMPER_BUZZ, d.key)) : 0.f;
+    n.buzzEnv = 0;
+    n.buzzEnvFall = float(s88m::exp(-1 / (0.02 * c.sr)));
+    n.buzzHp = float(s88m::exp(-2 * PI * 400 / c.sr));
+    n.bh1x = n.bh1y = n.bh2x = n.bh2y = 0;
+    n.relKnock = float(RELEASE_KNOCK * (0.5 + 0.5 * std::min(1.0, n.vh / 2)));
+    n.knocked = false;
 }
 
 // ---------------------------------------------------------------------------------------------------- THE TWO ENDS
@@ -607,8 +630,14 @@ float blowSample(Note& n) {
 }
 
 void dampNow(Note& n) {
+    // (AROUND THE NOTE, docs/PIANO.md 9.9: the felt lands over rampAll chunks, each a share of every mode's damper loss)
+    if (!n.damped) {
+        const double share = 1.0 / n.rampAll;
+        for (int j = 0; j < n.nM; ++j) n.damp[j] = float(s88m::pow(double(n.damp[j]), share));
+        n.damped = true;
+    }
     for (int j = 0; j < n.nM; ++j) { n.pr[j] *= n.damp[j]; n.pi[j] *= n.damp[j]; }
-    n.damped = true;
+    --n.rampLeft;
 }
 
 // one sample of the free modes (the chunk's loop below does the same, CHUNK at a time)
@@ -663,7 +692,26 @@ void render(Note& n) {
             for (int l = 0; l < 8; ++l) { n.zr[j + l] = zr[l]; n.zi[j + l] = zi[l]; }
         }
         for (int t = 0; t < CHUNK; ++t) { const float* a = acc[t]; out[t] = ((a[0] + a[1]) + (a[2] + a[3])) + ((a[4] + a[5]) + (a[6] + a[7])); }
-        if (n.knockLeft > 0) { for (int t = 0; t < CHUNK; ++t) kn[t] = caseSample(n, 0); n.knockLeft -= CHUNK; } // (the case rings on a little after the blow; THE TWO ENDS: then no more)
+        // (the case rings on a little after the blow, THE TWO ENDS: then no more; AROUND THE NOTE: the key's return
+        // knocks it once, a doublet, and the case rings that out for the same time)
+        const bool knock = n.releaseAt >= 0 && !n.knocked && n.relKnock > 0;
+        if (knock) { n.knocked = true; n.knockLeft = std::max(n.knockLeft, int(KNOCK_RING_S * n.sr)); }
+        if (n.knockLeft > 0) {
+            for (int t = 0; t < CHUNK; ++t) kn[t] = caseSample(n, knock && t < 2 ? (t ? -n.relKnock : n.relKnock) : 0.f);
+            n.knockLeft -= CHUNK;
+        }
+        // (AROUND THE NOTE: while the felt settles on a bass string, the part of its swing the felt clips, high-passed)
+        if (n.buzz > 0 && n.damped && n.rampLeft > 0) {
+            const float bell = float(s88m::sin(PI * (1 - double(n.rampLeft) / n.rampAll)));
+            for (int t = 0; t < CHUNK; ++t) {
+                const float y = out[t];
+                n.buzzEnv = std::max(std::fabs(y), n.buzzEnv * n.buzzEnvFall);
+                const float a = n.buzzEnv * (1 - 0.6f * bell), ex = y - kind::clip(y, -a, a);
+                const float h1 = n.buzzHp * (n.bh1y + ex - n.bh1x); n.bh1x = ex; n.bh1y = kind::snap0(h1);
+                const float h2 = n.buzzHp * (n.bh2y + h1 - n.bh2x); n.bh2x = h1; n.bh2y = kind::snap0(h2);
+                out[t] += h2 * n.buzz * bell;
+            }
+        } else if (n.buzz > 0 && !n.damped) for (int t = 0; t < CHUNK; ++t) n.buzzEnv = std::max(std::fabs(out[t]), n.buzzEnv * n.buzzEnvFall);
     }
     // the board and the radiation, the lid, the trim. The strings' sound is the bridge's force through the radiation's
     // high-pass; the board's low modes ring on it and on the knock; all of it reaches the listener through the board's
@@ -702,7 +750,7 @@ void render(Note& n) {
     // the damper; the modes gone quiet leave (a look every 256 samples)
     if (n.phase == 1) {
         if (!n.held && n.releaseAt < 0) n.releaseAt = 0;
-        if (n.releaseAt >= 0 && !n.damped) { n.sinceRelease += CHUNK; if (n.sinceRelease >= n.landAfter) dampNow(n); }
+        if (n.releaseAt >= 0 && n.rampLeft > 0) { n.sinceRelease += CHUNK; if (n.sinceRelease >= n.landAfter) dampNow(n); } // (AROUND THE NOTE: a chunk of the felt's settling at a time)
         n.prune -= CHUNK;
         if (n.prune <= 0) {
             n.prune = 256;
@@ -793,6 +841,38 @@ double hammerSpeed(double vel, double key) {
     const double a = s88m::log(expo(SPEED_PP, k)), b = s88m::log(expo(SPEED_MF, k)), c = s88m::log(expo(SPEED_FF, k));
     const double l = v < 80 ? a + (b - a) * (v - 33) / 47 : b + (c - b) * (v - 80) / 32; // (straight in the log between the marks, on past them)
     return std::clamp(s88m::exp(l), 0.1, 12.0);
+}
+// ---- AROUND THE NOTE (docs/PIANO.md 9.9): the strings for the track's bank, and the touch
+// A partial of a key's unison as the other strings' bank rings it: where the fitted tables put it (B, the stretch) and
+// what they make it lose. Alone it loses its own sigma + b3 w^2 and a share of the bridge's loss (a quarter of the
+// in-phase mode's S eps: a sympathetic unison is driven in phase, but its mistuning soon turns it into the slow
+// modes; the quarter is chosen by ear, not measured); the bridge couples into it at that same quarter (reciprocity:
+// what a string gives the bridge it takes from it), so at exact coincidence it answers at couple / loss of the
+// partial that drives it. Kept for the 88 keys
+StringMode stringMode(int key, int n) {
+    constexpr int NP = 8;
+    static const struct Table {
+        StringMode m[88][NP];
+        Table() {
+            for (int k = 0; k < 88; ++k) {
+                const Key d = design(k + 21, Settings {});
+                const double f1 = 440 * s88m::pow(2.0, (k + 21 - 69) / 12.0);
+                for (int i = 0; i < NP; ++i) {
+                    const double nn = i + 1, ratio = s88m::pow(2.0, d.cents / 1200) * nn * std::sqrt((1 + d.B * nn * nn) / (1 + d.B));
+                    const double w = 2 * PI * f1 * ratio, share = 0.25 * d.strings * d.eps;
+                    m[k][i] = { ratio, d.sigma + d.b3 * w * w + share, share, d.damper * (0.6 + 0.4 * std::sqrt(nn)) };
+                }
+            }
+        }
+    } table;
+    return table.m[std::clamp(key, 21, 108) - 21][std::clamp(n, 1, NP) - 1];
+}
+double touchSpeed(double vel, double key, double response) {
+    const double fitted = hammerSpeed(vel, key), r = std::clamp((50 - response) / 50, 0.0, 1.0);
+    if (r == 0) return fitted;
+    const double k = std::clamp(key, 21.0, 108.0), lo = s88m::log(expo(SPEED_PP, k)), hi = s88m::log(expo(SPEED_FF, k));
+    const double even = lo + (hi - lo) * (std::clamp(vel, 0.0, 1.0) * 127 - 1) / 119;
+    return std::clamp(s88m::exp((1 - r) * s88m::log(fitted) + r * even), 0.1, 12.0);
 }
 
 #ifdef PIANO_FIT

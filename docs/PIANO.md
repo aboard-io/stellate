@@ -394,7 +394,7 @@ One note, in four parts (the top of `Piano.cpp` has them in full):
    loss rises, the high ones most; the bass keeps a residue. Keys 90 (F#6) and up have no damper. Modes under
    -100 dB are dropped every 256 samples; the note ends when the last one has.
 
-The pedal: the track's `Soundboard.h` rings the other strings. For a PIANO patch (and only for one) the unstruck
+The pedal (before section 9.9, which replaced this with `PianoField.h`): the track's `Soundboard.h` rings the other strings. For a PIANO patch (and only for one) the unstruck
 strings ring at their second and third partials as well as the fundamental, tuned to the model's stretch
 (`piano::stretchOf`), so a held chord with the pedal down blooms in the partials the struck notes share with them.
 
@@ -1072,6 +1072,193 @@ Sources for this section (marked as in L.14):
 - Cheng, T., Dixon, S. and Mauch, M. "Modelling the decay of piano sounds", ICASSP (2015). Partial decay in two
   stages, measured on many recorded notes. [abstract]
 - Hansen, N. "The CMA evolution strategy: a tutorial" (2016). [read, via 9.7]
+
+### 9.9 AROUND THE NOTE: the other strings, the pedal, the release, the touch, the near field
+
+2026-12-15. What happens around a note, built after the owner heard section 9.8's piano: "It's good. Rings out too
+pure on long tails and the bass has maybe too much rumble." The voice (the struck strings, section 8.1) is as section
+9.8 left it, its attack included. What is new is around it:
+
+- `src/stellate88/BodyField.h` (new, shared building blocks any kind or the rack may use):
+  - `ModalBank`, a bank of complex one-pole resonators with their own left and right gains, driven by one input, run
+    only on the modes the caller says are live, packed in lanes of eight, at a reduced rate.
+  - `NearField`, a body's near field in stereo: five early reflections a channel, each darkened by its own one-pole
+    and mixed from both channels in its own proportions, four short body modes with their own balance left and right,
+    and two short all-passes a channel on the wet sound only.
+- `src/stellate88/PianoField.h` (new): a PIANO track's other strings, its pedal's own sound and its near field, run once
+  on the voices' sum. It replaces `Soundboard.h` for PIANO patches only. Every other patch is as it was (the golden
+  renders change for MODEL GRAND alone).
+- `Piano.cpp` and `Piano.h`, in blocks marked AROUND THE NOTE: `stringMode` (what the bank needs of each key's
+  strings), `touchSpeed` (the touch), the damper's settling, its buzz and the key's return knock.
+- The engine keeps the sustain pedal's value (`LiveRt::pedal`, 0 to 1) beside its on and off.
+
+**(a) The other strings.** The engine had switched its sympathy path off for PIANO patches (Synth.cpp skips
+`Soundboard::strike` for them) because the model strikes its own strings: a struck course in the board would have
+doubled the voice. The old board still rang every open string at three partials, tuned by the model's stretch, at a
+fixed decay (3.8 s over (1 + f / 490 Hz)), at the full rate. The piano now has its own bank:
+- each key's unison as 6 partials (to key 47), 4 (to 71), 3 (to 89) and 2 (90 up), none over 5 kHz: 350 modes;
+- a rear duplex segment behind the bridge from key 40 up, near two octaves over its key (each key its own +-15 cents
+  from a hash), T60 1.5 s, never damped: 69 modes. Piano technicians' accounts disagree on the interval (an octave
+  and a fifth, or a double octave and more) and say the duplex radiates weakly;
+- each partial where the fitted tables put the voice's (`piano::stringMode`: B, the stretch), losing what the tables
+  make it lose: `sigma + b3 w^2` and a quarter of the in-phase mode's `S eps`. The bridge drives it at the same
+  quarter (reciprocity: what a string gives the bridge it takes from it, Weinreich 1977), so at exact coincidence a
+  string answers at couple / loss of the partial that drives it. The quarter is chosen, not measured;
+- driven one way by the voices' sum (Bank et al. 2010: one way, so stable for any coupling), at a third of the rate
+  (16 kHz at 48), a mode live only while its string is open and anything sounds or it still rings;
+- the dampers: a closed string loses the voice's damper loss on top. The pedal's value opens them part way from 0.2
+  to 0.7 (CC64 25 to 89, eased, smoothed over 20 ms, heard from about 45), the loss between free and damped even in its logarithm. A key held
+  down opens its own. Keys 90 up have no dampers. A key whose voice sounds is left out (its voice is that string);
+- the radiation: two one-pole high-passes at 110 Hz on the bank's output, so the bass strings' fundamentals add
+  little.
+
+The pedal's own sound: down, a breath of band noise (500 Hz to 3.5 kHz, high-passed once more) into the open strings
+and a little straight out, and a thump at 280 Hz (Q 4); up, a shorter noise as the felts land and a softer thump. A
+pedal down and up with nothing played peaks at -44 and -48 dBFS (rms -55 and -63 dBFS over 0.3 s), about 25 dB under
+a mf note's peak, with 10 dB of it under 100 Hz. SYMPATHY (the patch's, 30) scales the strings and the pedal's sound.
+With SYMPATHY 0 the pedal changes nothing, as the test has it.
+
+Measured (tests/piano-model.test.mjs), a staccato C3 at velocity 96, 1 to 2 s after:
+- D3's fundamental (no partial of C3 near it): -100 dB with the pedal down, -142 with it up (C3's own fundamental
+  -77);
+- the pedal down against up over the whole sound: -13.2 dB (was -14.6 with the old board);
+- with the pedal up, a staccato C5 leaves C7's undamped string ringing at -102 dB, against -184 with SYMPATHY 0;
+- half pedal (D3, as above): CC 45 -140 dB, CC 56 -122, CC 63 -112, CC 64 and up -101. Under 64 the voices are
+  damped as before (the engine holds a key at 64 and up): only the other strings follow the pedal part way.
+
+**(b) The release.** The recording has no releases. Every take ends in an editor's fade to digital zero over the last
+0.4 to 0.6 s, from -62 to -76 dBFS, accelerating in dB as a straight fade in amplitude does, every partial alike. So
+damper times could not be fitted. The DAMPER table stays. What changed:
+- the felt settles over DAMPER_RAMP_MS (90 ms at A0, 45 at C3, 22 at C5, 12 at F6), each mode's damper loss coming
+  in a share a chunk, not at once;
+- while it settles on a bass string, the part of the string's swing the felt clips (its envelope less 60% at the
+  middle of the settling) is high-passed twice at 400 Hz and added (DAMPER_BUZZ 0.35 at A0, 0.15 at A2, none from
+  E4). The felt moves the energy up, as Stulov, Välimäki and Lehtonen (2012) describe, and adds nothing to the
+  rumble;
+- the key's return knocks the case once (RELEASE_KNOCK, a doublet into the five case modes, 0.002 to 0.004 by the
+  blow's speed).
+
+Release times now (velocity 80, key up at 1 s, to -20 and -40 dB): C1 0.46 and 1.15 s; C3 0.38 and 0.80;
+C5 0.34 and 0.72; F6 0.20 and 0.38. Before: C1 0.43 and 1.10, C3 0.37 and 0.79, C5 0.28 and 0.56, F6 0.19 and 0.38.
+The literature gives under a second, longer in the bass (L.8). A listener must judge the knock and the buzz: neither
+was measured.
+
+**(c) The touch.** The fitted hammer puts velocity 33 25 dB under 112, and 13 of those dB in the top 32 velocities
+(C4: velocity 80 at -21.4 dBFS peak, 112 at -8.7). A power curve on the velocity cannot fix that shape. What was
+chosen is the operator's VEL, which a kind that shapes its own loudness never used, and which MODEL GRAND had at 0
+already:
+- VEL 50 and up: the hammer as fitted (`hammerSpeed`). The fit and `piano_targets` play at 50;
+- VEL 0: even. The logarithm of the hammer's speed runs straight from the fitted pp at velocity 1 to the fitted ff at
+  velocity 120, so each velocity step moves the level alike and the recording's whole range is still there;
+- between, a blend.
+
+MODEL GRAND keeps VEL 0, so its preset did not change. Measured: velocity 33 to 112 spans 14.7, 15.8 and 14.4 dB at
+C2, C4 and C6 (was 22.5, 24.5 and 20.2). Velocity 1 is within 0.1 dB of the fitted pp. 127 is 1.1 to 1.3 dB over the
+fitted ff. The fitted 127 (3.8 to 5 dB louder still) is no longer reached. `build/s88level presets` reads MODEL
+GRAND at -21.5 LUFS, inside its 1.5 LU check, so `tools/levels.json` was not regenerated.
+
+**(d) The near field.** Five reflections a channel at 1.1 to 7.4 ms (the lid's at 2.6 ms left, 2.2 right, gain 0.3,
+darkened at 9 kHz with the lid open and 1.5 kHz shut, 1.4 times as strong shut), four rim modes at 205, 330, 470 and
+720 Hz (Q 10 to 18), and all-passes on the wet. The reflections pass four one-pole high-passes at 300 Hz: in the bass
+they would add up in phase and lift it by about 2 dB. LID now shapes the reflections, as well as the voice's low-pass.
+The image: the voice's key pan (panMode 3, width 40), and each sympathetic partial placed by its key and a hash. The
+bench's view, bass left:
+
+| | C2 | C4 | C7 |
+|---|---|---|---|
+| left over right, dB, before | 2.0 | 0.0 | -5.1 |
+| left over right, dB, after | 2.2 | -0.2 | -7.5 |
+| correlation, before | 0.78 | 1.00 | 0.88 |
+| correlation, after | 0.78 | 0.99 | 0.84 |
+
+**The rumble.** The 20 to 200 Hz band's energy, at the same hammer (VEL 50), velocity 80, in dB against before: C1
+-0.1, C2 -0.7, C3 -0.9, C4 -0.1 in the first 2 s. A first build added 3.4 dB at C1: the reflections, adding up in
+phase under 200 Hz. Four high-passes at 300 Hz took it out. Nothing is added under 200 Hz now, and the old board's
+low strings are gone. The bass's own rumble is the voice's (its partials 1 and 2 and the
+board's 52 and 88 Hz modes), which this task did not touch.
+
+**The long tail, before and after.** `node tools/piano_tail.mjs` (new) reads, from 5 to 20 s, the energy between the
+partials against the energy in them (with the take's own noise, its spectrum before the blow, taken away), each
+partial's envelope less a quadratic trend (wobble), and the correlation and level difference of the two channels on
+the partials' bins. mf, the key held, the pedal up unless said. The recording: its five takes; the model: velocity 80.
+
+| | C2 | C3 | C4 | C5 |
+|---|---|---|---|---|
+| between, dB, recording, 5-10 s | -19.0 | -28.1 | -11.7 | -11.7 |
+| between, model before | -76.5 | -76.3 | -76.8 | -71.1 |
+| between, model after | -76.4 | -75.5 | -78.0 | -70.9 |
+| between, model after, pedal down | -55.2 | -56.4 | -47.0 | -36.1 |
+| between, model before, pedal down | -77.1 | -77.6 | -77.7 | -71.6 |
+| wobble, dB, recording | 2.75 | 1.51 | 1.02 | 3.84 |
+| wobble, model before / after | 0.02 / 0.02 | 0.61 / 0.61 | 1.95 / 1.93 | 3.66 / 4.04 |
+| correlation, recording | 0.20 | 0.23 | -0.08 | -0.82 |
+| correlation, model before / after | 0.78 / 0.78 | 0.95 / 0.95 | 1.00 / 0.99 | 0.98 / 0.95 |
+| level difference's spread over time, dB, recording | 1.87 | 1.62 | 3.32 | 2.67 |
+| the same, model before / after | 0.04 / 0.05 | 0.14 / 0.14 | 0.00 / 0.20 | 0.06 / 0.05 |
+
+At 1 to 4 s, ff: between, recording -37 (C4), -37 (C5), -29 (C6); the model -83, -81, -75 after, the same with
+SYMPATHY 0.
+
+What the numbers say, honestly:
+- **With the pedal down the tail is no longer one note's partials.** Between-partial energy rises by 20 to 35 dB,
+  and the other strings answer at -13 dB against the note.
+- **With the pedal up, the long tail is as pure as before.** The top strings and the duplex add energy at the note's
+  own partials (in the bins), not between them, and with T60s of 1.5 to 5 s they are gone by 5 s. The recording's
+  between-partial energy with the pedal up is of three kinds, none of them sympathy:
+  - at C2 one component at 851 Hz, 11 dB under the strongest partial, 13.03 times f0 and not a partial (partial 13 is
+    at 858). That is the string's longitudinal mode, section 2's work;
+  - from C3 up, sidebands 5 to 15 Hz either side of the strongest partials, 37 to 42 dB under them. I do not know what
+    makes them. They are not other strings (they sit on the struck note's own partials).
+  - from C4 up at 5 to 20 s, the room's noise. Even with its spectrum taken away it is half the between energy (its
+    share -2 to -4 dB), so those numbers are not the piano.
+- **The wobble in the bass is the voice's.** The recording's C2 partials swell and fall 1 to 5 dB over 5 to 20 s. The
+  model's do not move (0.02 dB), because the fitted unison spread below C2 is 0.02 to 0.14 cents (DETUNE) and the bass
+  has one or two strings. Nothing around the note can move a partial that nothing else shares. The fix is in the
+  voice: the bass's unison mistuning read from the recording's beats (task 1 and 2's tables), not done here.
+- **The stereo movement is small.** The recording's two channels differ by 1.6 to 3.3 dB, changing over the tail,
+  because its microphones were apart and each partial's modes radiate differently to each. The model's voice is one
+  signal panned. Only the field's strings and reflections move it, by 0.05 to 0.2 dB. Moving more needs the voice to
+  radiate its polarisations and unison modes from places of their own (a second output from the kind), which the
+  engine does not have.
+
+**The cost.** The old board ran 264 resonators at the full rate under the pedal. The bank runs up to 419 at a third
+of it. Through the wasm on this machine, at the same time as the baseline: sixteen voices 70 ms a second of audio
+(76 before), the worst case (sixteen bass notes ff, pedal down, two tracks) 93 ms (127 before). The bound is 160.
+
+**The fit.** No fits were run. The takes have the dampers down on every string but the struck key's and the top
+octave and a half, no pedal, no releases and no chords, so nothing this section built is in them to fit, apart from
+the top strings and the duplex, which the between-partial measure above shows are under the room's noise.
+
+**piano_targets.** 133 of 199 before, 132 after (VEL 50, the hammer as fitted). In: the level span at 93 (20.1 dB).
+Out: the centroid rise at 78 (x1.44 against at most x1.42) and the rise at mf at 57 (6.7 ms against 15.7 to 26.6).
+Both read the first 100 ms, where the reflections now add energy at 1 to 7 ms.
+
+**LISTEN FOR.**
+- Chords with the pedal: is the bloom of the other strings (-13 dB) right, or too much? SYMPATHY sets it.
+- The pedal itself: going down and coming up, with nothing played. Is the noise and the thump heard? Too much?
+- Half pedal: CC64 between 45 and 63 on a controller that sends it.
+- A held bass note released: is the buzz as the felt settles there, or a distortion? A staccato in the middle: is
+  the return knock heard?
+- The touch: MODEL GRAND's velocities 1 to 127 now span pp to ff evenly. Is it playable? Too even?
+- The image from the bench: bass left, treble right. Is the near field a body, or a comb? Try LID open and shut.
+- The long tail with the pedal up: still pure in the bass (the voice's own, above).
+
+Sources for this section (marked as in L.14):
+- Bank, B., Zambon, S. and Fontana, F. "A modal-based real-time piano synthesizer", IEEE TASLP 18 (2010): the one
+  way drive of the open strings. [read, via L.7]
+- Zambon, S., Lehtonen, H.-M. and Bank, B. "Simulation of piano sustain-pedal effect by parallel second-order
+  filters", DAFx (2008): a resonator bank for the open strings, 4 to 32 partials a key. [read, via L.7]
+- Lehtonen, H.-M., Penttinen, H., Rauhala, J. and Välimäki, V. "Analysis and modeling of piano sustain-pedal
+  effects", JASA 122 (2007). [memory]
+- Stulov, A., Välimäki, V. and Lehtonen, H.-M. "Modeling of the part-pedaling effect in the piano" (2012): the felt
+  limiting the swing moves energy upward. [abstract, via L.8]
+- Weinreich, G. "Coupled piano strings", JASA 62 (1977). [read, via L.3]
+- Goebl, W. and Bresin, R. "Measurement and reproduction accuracy of computer-controlled grand pianos" (2003): speed
+  against MIDI velocity about logarithmic. [abstract, via L.11]
+- Piano technicians' pages on duplex scaling (2020s): tuned an octave and a fifth, or a double octave and more,
+  above the speaking length, weakly radiated. [read: they disagree]
+- A patent on piano dampers: a damped string's release under a second, longer in the low range. [abstract, via a
+  search]
 
 ## Sources
 

@@ -11,6 +11,7 @@
 #include "Speech.h"
 #include "VoiceCard.h"
 #include "Soundboard.h"
+#include "PianoField.h"
 #include "Path.h"
 #include "Kinds.h"
 #include "Mseg.h"
@@ -227,6 +228,7 @@ struct LayerRt {
 
 struct Engine::TrackRt : LiveRt {
     Soundboard board;
+    PianoField piano; // (a PIANO patch's other strings, its pedal's sound and its near field: docs/PIANO.md 9.9)
     int cur = 0, songCur = -1, queued = -1;
     int snd = 0;     // the sound a note without one plays (live, MIDI): the last a scheduled note or a scene set
     uint32_t stolen = 0; // notes taken from this track by the budget (section 22): the screen flashes the track
@@ -265,6 +267,7 @@ struct Engine::TrackRt : LiveRt {
     float polyPressure[128] = {};  // each key's own
     uint8_t keyRel[128] = {};      // a key let go under the pedal: its release velocity, for when the pedal lets it go
     bool sustain = false;
+    float pedal = 0;               // the sustain pedal's value, 0..1 (a PIANO patch's dampers follow it part way: PianoField.h)
     kind::Lfo fmLfo[numOps];       // (70.1) FM6 and FM4's one LFO for the instrument, a place's: its voices read it
     bool sustained[128] = {};
     float altPan = 1;
