@@ -16,6 +16,9 @@ effect DIFFUSER
   control DIFFUSE "Diffuse" linear 0 100 "%" "Spread the reflections out in time."
   control RING "Ring" linear 0 100 "%" "Feed the first echo back into itself."
   control MIX "Mix" linear 0 100 "%" "Move from the original hit to the reflections alone."
+  picture taps
+  handle SIZE across
+  handle RING up
 
   line combL = 0.04
   line firstL = 0.03

@@ -18,6 +18,9 @@ effect "DIODE WDF"
   control MIX "Mix" linear 0 100 "%" "Blend the clipped circuit output with the original wave."
   mark MIX 0 "Dry"
   mark MIX 100 "Wet"
+  picture transfer
+  handle DRIVE across
+  handle LEVEL up
 
   # Estimate the Wright omega function, then refine it with one Newton step.
   def omega(z)

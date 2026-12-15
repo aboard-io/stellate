@@ -17,6 +17,8 @@ effect TAPE
   control WOW "Wow" linear 0 100 "%" "Increase slow pitch drift and faster flutter."
   control HISS "Hiss" linear 0 100 "%" "Add high frequency noise independently on each channel."
   switch STOP "Brake" "Coast to silence over a beat. Release the brake to spin up again."
+  picture transfer
+  handle DRIVE across
   line reelL = 1.1
   line reelR = 1.1
   state speed = 1

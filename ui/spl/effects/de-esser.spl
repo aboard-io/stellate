@@ -16,6 +16,9 @@ effect "DE-ESSER"
   control THRESHOLD "Threshold" linear -50 0 "dB" "Lower this to catch softer consonants."
   control RANGE "Range" linear 0 24 "dB" "Limit how far the highs can fall."
   switch LISTEN "Listen" "Hear just the high band before reduction."
+  picture response
+  handle FREQ across
+  handle RANGE up
 
   let cutoff = scaled(FREQ)
   let highL = highpass(left, cutoff, 0.707)

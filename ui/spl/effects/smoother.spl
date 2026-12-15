@@ -15,6 +15,8 @@ effect SMOOTHER
   control SENSE "Sense" linear 0 100 "%" "Raise this to keep the attack sharp. Compare it with zero."
   control MIX "Mix" linear 0 100 "%" "Blend the filtered sound into the original."
   control LEVEL "Level" linear 0 1.4 "x" "Match the level before comparing with bypass."
+  picture response
+  handle BASE across
 
   state firstL = 0
   state secondL = 0

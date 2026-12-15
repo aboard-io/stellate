@@ -16,6 +16,9 @@ effect "FUZZ 2X"
   control TONE "Tone" exp 800 12800 "Hz" "Cut the high frequencies after clipping."
   control BIAS "Bias" linear 0 0.6 "" "Shift the wave off centre to bring out even harmonics."
   control LEVEL "Level" linear 0 1.2 "x" "Match the loudness of the original for comparison."
+  picture transfer
+  handle FUZZ across
+  handle BIAS up
 
   # Try 1, 2, 4 or 8 for the sample rate multiplier.
   softClip(scaled(FUZZ), scaled(BIAS), 2)

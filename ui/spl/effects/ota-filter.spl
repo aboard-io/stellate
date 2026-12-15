@@ -16,6 +16,9 @@ effect "OTA FILTER"
   control RES "Resonance" linear 0 100 "%" "Feed the last stage back into the input. High settings can ring on their own."
   control DRIVE "Drive" exp 1 8 "x" "Push the input harder into the first stage."
   control BASS "Bass" linear 0 100 "%" "Raise the output to compensate for the bass lost at high resonance."
+  picture response
+  handle CUTOFF across
+  handle RES up
 
   let g = prewarp(scaled(CUTOFF))
   let amount = g / (1 + g)

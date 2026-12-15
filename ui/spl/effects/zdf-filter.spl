@@ -19,6 +19,9 @@ effect "ZDF FILTER"
   mark MODE 50 "Band"
   mark MODE 100 "High"
   control DRIVE "Drive" linear 1 8 "x" "Round the peaks before splitting the sound into bands."
+  picture response
+  handle CUTOFF across
+  handle RES up
 
   softClip(scaled(DRIVE), 0, 1)
   let g = prewarp(scaled(CUTOFF))

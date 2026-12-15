@@ -16,6 +16,9 @@ effect AUTOPAN
   control DEPTH "Depth" linear 0 100 "%" "At full depth the sound reaches each edge."
   control SHAPE "Shape" linear 0 100 "%" "Spend more time at each side and less in the middle."
   control PHASE "Phase" linear 0 360 "deg" "Move the start of the trip. At 180 degrees the sides trade places."
+  picture cycle
+  handle DEPTH up
+  handle RATE width
 
   let phase = beatPhase(scaled(RATE)) + PHASE
   let wave = sinTurns(phase)

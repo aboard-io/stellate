@@ -16,6 +16,8 @@ effect DOUBLER
   control DEPTH "Depth" linear 0 100 "%" "Let the speed of the second take drift."
   control SPREAD "Spread" linear 0 100 "%" "Move the original to the left and the copy to the right."
   control TONE "Tone" linear 2500 17500 "Hz" "Lower the cutoff to soften the copy."
+  picture field
+  handle SPREAD across
   line tape = 0.08
 
   # Two slow waves pull the tape head back and forth. Four times a

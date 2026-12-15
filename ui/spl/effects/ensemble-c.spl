@@ -18,6 +18,9 @@ effect ENSEMBLE
   control DEPTH "Depth" linear 0 100 "%" "Widen the pitch movement of each copy."
   control WIDTH "Width" linear 0 100 "%" "Spread the copies across the stereo field."
   control TONE "Tone" linear 2000 18000 "Hz" "Soften the high frequencies after the delay."
+  picture cycle
+  handle DEPTH up
+  handle RATE width
   line tapeL = 0.03
   line tapeR = 0.03
 

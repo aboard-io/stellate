@@ -16,6 +16,9 @@ effect EXCITER
   control DRIVE "Drive" linear 3 30 "x" "Push the highs into saturation."
   control AMOUNT "Amount" linear 0 30 "%" "Add the brightened signal to the original."
   control COLOUR "Colour" linear 0 100 "%" "Move from odd harmonics to even ones."
+  picture response
+  handle FREQ across
+  handle AMOUNT up
 
   let cutoff = scaled(FREQ)
   let gain = scaled(DRIVE)

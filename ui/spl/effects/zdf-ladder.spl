@@ -16,6 +16,9 @@ effect "ZDF LADDER"
   control RES "Resonance" linear 0 100 "%" "Bring out the frequencies near the cutoff."
   control DRIVE "Drive" exp 1 8 "x" "Round the peaks before the first stage."
   control POLES "Poles" linear 2 4 "" "Blend a gentle two-pole rolloff with a steeper four-pole rolloff."
+  picture response
+  handle CUTOFF across
+  handle RES up
 
   softClip(scaled(DRIVE), 0, 1)
   let g = prewarp(scaled(CUTOFF))
