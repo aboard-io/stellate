@@ -1,0 +1,262 @@
+# THE WEST 200 modules: the cream-panelled modular of 1970 onwards from the West Coast school, its numbered panels a
+# function each. No keyboard of keys and no filter carving a bright wave: oscillators made complex by modulation and
+# folding, struck through low pass gates, function generators, sequential voltage sources and a source of uncertainty.
+# This library holds the sources: the 258 dual oscillator, the 259 complex waveform generator, the 266 source of
+# uncertainty and the 218 touch keyboard, and the 208's oscillator. The gates, filters and mixers are in
+# "west200-shapers", the function generators, sequencers and voltage processors in "west200-control"; use "west200"
+# brings all three.
+#
+# Three kinds of signal, kept apart as the panels kept them: AUDIO (a sound, -1 to 1), CONTROL VOLTAGES (0 to 1, a
+# level or a time, or octaves into a PITCH input) and PULSES (0 or 1, a moment: a jack named PULSE, STAGE or GATE).
+# A control voltage leaves its module as a CONTROL, so it is drawn in a control's colour on DESIGN; audio and pulses
+# are signals. A rack is one voice played from the key (spec 49.1): every oscillator follows the key, a FREQ is a
+# harmonic of it (1 the key) and a PITCH input moves it in octaves. What stays put at every pitch (a clock, the
+# spectral processor's bands, the frequency shifter) is in real Hz through HERTZ. Times are seconds unless they say not.
+use "west"
+use "west200-shapers"
+use "west200-control"
+
+# ---- the words the modules share
+
+# a signal made a control voltage leaving the module: SRC's output PORT read as a control, its jack NAME
+def cvout(m, part, src, port, name)
+  let c = node(m, part, "CONTROL", "", "v=" + name, "")
+  design.wire from=src out=port to=c in=0
+  return c
+end
+
+# a control voltage in, added to a knob: a jack NAME (CONTROL) and a knob KNOB at VALUE (C+), the sum a control
+def cvknob(m, part, name, knob, value)
+  let c = node(m, part + "cv", "CONTROL", "in=" + name, "", "")
+  let k = node(m, part, "C+", "", "", "b=" + knob)
+  set(k, "b", value)
+  wire(c, k, 0)
+  return {cv: c, sum: k}
+end
+
+# ---- the oscillators
+
+# @module WEST 258 DUAL
+# The 258 dual oscillator: two oscillators at FREQ A and FREQ B times the key. A's SHAPE turns its wave from a sine
+# to a sawtooth, B's from a sine to a square. Jacks in: PITCH A, PITCH B (octaves), FM A, FM B (through zero),
+# SHAPE A, SHAPE B (added to the knobs). Out: OUT A, OUT B. Knobs: FREQ A, FREQ B, SHAPE A, SHAPE B.
+def osc258(r, name)
+  role(r, "osc")
+  let m = module(r, name)
+  let j = {}
+  for ab in [["A", 1, 0], ["B", 1.5, 1]]
+    let l = ab[0]
+    let p = lower(l)
+    let fr = node(m, "freq" + p, "NUMBER", "", "", "v=FREQ " + l)
+    let osc = node(m, "osc" + p, "VCO", "pitch=PITCH " + l + ",fm=FM " + l, "", "")
+    let sine = node(m, "sine" + p, "DRIVE", "", "", "")
+    let sh = cvknob(m, "shape" + p, "SHAPE " + l, "SHAPE " + l, 0)
+    let mix = node(m, "out" + p, "MIX", "", "out=OUT " + l, "")
+    set(fr, "v", ab[1])
+    set(osc, "fmamt", 1)
+    set(sine, "drive", 1.6)
+    wire(fr, osc, 0)
+    design.wire from=osc out=2 to=sine in=0
+    wire(sine, mix, 0)
+    design.wire from=osc out=ab[2] to=mix in=1
+    wire(sh.sum, mix, 2)
+    j["pitch" + p] = jack(osc, 1)
+    j["fm" + p] = jack(osc, 2)
+    j["shape" + p] = jack(sh.cv, 0)
+    j["out" + p] = jack(mix, 0)
+  end
+  return j
+end
+
+# the complex oscillator's insides, in module M: the 259's and the 208's
+def complexbody(m)
+  let pm = node(m, "pitch", "ADD", "b=PITCH", "", "")
+  let mod = node(m, "mod", "VCO", "", "saw=MOD SAW,pulse=MOD SQR,tri=MOD TRI", "hz=MOD FREQ")
+  let fm = cvknob(m, "fm", "FM CV", "FM INDEX", 0)
+  let dev = node(m, "dev", "GAIN", "", "", "")
+  let osc = node(m, "osc", "VCO", "", "", "hz=FREQ")
+  let sine = node(m, "sine", "DRIVE", "", "", "")
+  let am = cvknob(m, "am", "AM CV", "AM INDEX", 0)
+  let adep = node(m, "adep", "GAIN", "", "", "")
+  let amp = formula(m, "amp", "A * (1 + B)", "out=SINE")
+  let tim = cvknob(m, "timbre", "TIMBRE CV", "TIMBRE", 0.3)
+  let tx = node(m, "tx", "Cx", "", "", "")
+  let tg = node(m, "tg", "C+", "", "", "")
+  let sym = cvknob(m, "sym", "SYM CV", "SYMMETRY", 0)
+  let sa = node(m, "sa", "ADD", "", "", "")
+  let f1 = node(m, "fold1", "FOLD", "", "", "")
+  let f2 = node(m, "fold2", "FOLD", "", "", "")
+  let ord = node(m, "order", "MIX", "", "out=FINAL", "x=ORDER")
+  set(mod, "hz", 1)
+  set(osc, "hz", 1)
+  set(osc, "fmamt", 4)
+  set(sine, "drive", 1.6)
+  set(tx, "b", 6)
+  set(tg, "b", 1)
+  set(f2, "fold", 1.6)
+  set(ord, "x", 0)
+  wire(pm, mod, 1)
+  wire(pm, osc, 1)
+  design.wire from=mod out=2 to=dev in=0
+  wire(fm.sum, dev, 1)
+  wire(dev, osc, 2)
+  design.wire from=osc out=2 to=sine in=0
+  design.wire from=mod out=2 to=adep in=0
+  wire(am.sum, adep, 1)
+  wire(sine, amp, 0)
+  wire(adep, amp, 1)
+  wire(tim.sum, tx, 0)
+  wire(tx, tg, 0)
+  wire(amp, sa, 0)
+  wire(sym.sum, sa, 1)
+  wire(sa, f1, 0)
+  wire(tg, f1, 1)
+  wire(f1, f2, 0)
+  wire(f1, ord, 0)
+  wire(f2, ord, 1)
+  return {pitch: jack(pm, 1), fm: jack(fm.cv, 0), am: jack(am.cv, 0), timbre: jack(tim.cv, 0), symmetry: jack(sym.cv, 0),
+          out: jack(ord, 0), sine: jack(amp, 0), modsaw: jack(mod, 0), modsquare: jack(mod, 1), modtri: jack(mod, 2)}
+end
+
+# @module WEST 259 COMPLEX
+# The 259 complex waveform generator: a modulation oscillator at MOD FREQ times the key pushes the principal one's
+# frequency through zero (FM INDEX) and its level (AM INDEX). The principal's sine is folded by the timbre section:
+# TIMBRE how far, SYMMETRY which way it leans, ORDER folding the fold again. Jacks in: PITCH (both, octaves), FM CV,
+# AM CV, TIMBRE CV, SYM CV. Out: FINAL (folded), SINE, MOD SAW, MOD SQR, MOD TRI.
+# Knobs: MOD FREQ, FM INDEX, FREQ, AM INDEX, TIMBRE, SYMMETRY, ORDER.
+def complex259(r, name)
+  role(r, "osc")
+  return complexbody(module(r, name))
+end
+
+# @module WEST 208 COMPLEX
+# The 208's complex oscillator, the suitcase instrument's voice: the 259's two oscillators and its timbre section on
+# one panel. Jacks and knobs as the 259's.
+def complex208(r, name)
+  role(r, "osc")
+  return complexbody(module(r, name))
+end
+
+# ---- the source of uncertainty
+
+# @module WEST 266 RANDOM
+# The 266 source of uncertainty. NOISE, white. FLUCT 1 and FLUCT 2 wander smoothly, a new aim RATE 1 and RATE 2 times
+# a second. At each pulse (its own CLOCK, or PULSE IN): STORED, a new random level spread by SPREAD (0 all at
+# the middle, 1 anywhere); QUANTISED, one of STATES levels; HELD, SAMPLE IN as it was (FLUCT 1 at first). Each
+# control voltage stays 0 to 1. Jacks in: PULSE IN, SAMPLE IN. Out: NOISE, FLUCT 1, FLUCT 2, STORED, QUANTISED, HELD,
+# PULSE OUT. Knobs: LEVEL, RATE 1, RATE 2, CLOCK (Hz), SPREAD, STATES.
+def uncertainty266(r, name)
+  role(r, "noise")
+  let m = module(r, name)
+  let n = node(m, "n", "NOISE", "", "", "")
+  let w = node(m, "noise", "GAIN", "", "out=NOISE", "amt=LEVEL")
+  set(w, "amt", 0.5)
+  wire(n, w, 0)
+  let j = {noise: jack(w, 0)}
+  let first = ""
+  for k in [[1, 2], [2, 0.5]]
+    let d = node(m, "drift" + str(k[0]), "DRIFT", "", "", "rate=RATE " + str(k[0]))
+    let u = formula(m, "u" + str(k[0]), "A * 0.5 + 0.5", "")
+    set(d, "rate", k[1])
+    set(d, "depth", 1)
+    wire(d, u, 0)
+    let c = cvout(m, "fluct" + str(k[0]), u, 0, "FLUCT " + str(k[0]))
+    if k[0] == 1
+      first = c
+    end
+    j["fluct" + str(k[0])] = jack(c, 0)
+  end
+  # the clock: a square at CLOCK Hz, a pulse while it is up
+  let hz = node(m, "clock", "HERTZ", "", "", "hz=CLOCK")
+  let sq = node(m, "sq", "VCO", "", "", "")
+  let pulse = node(m, "pulse", "GREATER", "", "out=PULSE OUT", "")
+  let tr = node(m, "trig", "GAIN", "in=PULSE IN", "", "")
+  set(hz, "hz", 4)
+  wire(hz, sq, 0)
+  design.wire from=sq out=1 to=pulse in=0
+  wire(pulse, tr, 0)
+  # stored: noise caught, 0 to 1, drawn toward the middle by SPREAD
+  let h = node(m, "h", "SH", "", "", "")
+  let u = formula(m, "u", "A * 0.5 + 0.5", "")
+  let mid = node(m, "mid", "NUMBER", "", "", "")
+  let sp = node(m, "spread", "MIX", "", "", "x=SPREAD")
+  set(mid, "v", 0.5)
+  set(sp, "x", 1)
+  wire(n, h, 0)
+  wire(tr, h, 1)
+  wire(h, u, 0)
+  wire(mid, sp, 0)
+  wire(u, sp, 1)
+  j.stored = jack(cvout(m, "stored", sp, 0, "STORED"), 0)
+  # quantised: the same level rounded to one of STATES: round(u x STATES - 1/2) over STATES - 1, the rounding a QUANT
+  # (a pitch to the nearest semitone, so the count goes in as twelfths)
+  let uc = node(m, "uc", "CONTROL", "", "", "")
+  let st = node(m, "states", "NUMBER", "", "", "v=STATES")
+  let q1 = node(m, "q1", "Cx", "", "", "")
+  let q2 = node(m, "q2", "C+", "", "", "")
+  let q3 = node(m, "q3", "Cx", "", "", "")
+  let q = node(m, "q", "QUANT", "", "", "")
+  let qc = node(m, "qc", "CONTROL", "", "", "")
+  let q4 = node(m, "q4", "Cx", "", "", "")
+  let less = node(m, "less", "C+", "", "", "")
+  let qo = node(m, "quantised", "C/", "", "v=QUANTISED", "")
+  set(st, "v", 4)
+  set(q2, "b", -0.5)
+  set(q3, "b", 1 / 12)
+  set(q, "scale", 4095)
+  set(q4, "b", 12)
+  set(less, "b", -1)
+  wire(u, uc, 0)
+  wire(uc, q1, 0)
+  wire(st, q1, 1)
+  wire(q1, q2, 0)
+  wire(q2, q3, 0)
+  wire(q3, q, 0)
+  wire(q, qc, 0)
+  wire(qc, q4, 0)
+  wire(st, less, 0)
+  wire(q4, qo, 0)
+  wire(less, qo, 1)
+  j.quantised = jack(qo, 0)
+  # held: any signal caught at the pulse, FLUCT 1 until another is cabled
+  let si = node(m, "sample", "GAIN", "in=SAMPLE IN", "", "")
+  let sh = node(m, "sh", "SH", "", "", "")
+  wire(first, si, 0)
+  wire(si, sh, 0)
+  wire(tr, sh, 1)
+  j.held = jack(cvout(m, "held", sh, 0, "HELD"), 0)
+  j.pulsein = jack(tr, 0)
+  j.sample = jack(si, 0)
+  j.pulse = jack(pulse, 0)
+  return j
+end
+
+# ---- the keyboard
+
+# @module WEST 218 KEYS
+# The 218 touch keyboard as a source of three voltages. The oscillators follow the key already, so PITCH carries
+# TRANSPOSE (octaves); PRESSURE is how hard the key was struck, held while it is down; PULSE fires as it is touched,
+# a few ms long; GATE is held while it is. Jacks: PITCH, PRESSURE, PULSE, GATE. Knobs: TRANSPOSE.
+def keys218(r, name)
+  role(r, "mod")
+  let m = module(r, name)
+  let p = node(m, "pitch", "NUMBER", "", "v=PITCH", "v=TRANSPOSE")
+  let g = node(m, "gate", "GATE", "", "", "")
+  let v = node(m, "vel", "VELOCITY", "", "", "")
+  let pr = node(m, "pressure", "Cx", "", "v=PRESSURE", "")
+  let f = node(m, "f", "FUNC", "", "", "")
+  let lo = node(m, "lo", "NUMBER", "", "", "")
+  let pulse = node(m, "pulse", "GREATER", "", "out=PULSE", "")
+  let gc = node(m, "held", "C+", "", "v=GATE", "")
+  set(p, "v", 0)
+  set(f, "rise", 0.0002)
+  set(f, "fall", 0.004)
+  set(lo, "v", 0.001)
+  wire(v, pr, 0)
+  wire(g, pr, 1)
+  wire(g, f, 0)
+  wire(f, pulse, 0)
+  wire(lo, pulse, 1)
+  wire(g, gc, 0)
+  return {pitch: jack(p, 0), pressure: jack(pr, 0), pulse: jack(pulse, 0), gate: jack(gc, 0)}
+end

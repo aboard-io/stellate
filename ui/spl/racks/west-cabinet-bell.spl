@@ -1,0 +1,41 @@
+# WEST CABINET BELL: a struck bar made a bell by shifting it. The first complex oscillator's modulator sits at 1.4
+# times the principal, so its sidebands fall between the harmonics, and the timbre section is left flat. The first
+# 281 cycles slowly, once every 1.2 s: its peak strikes the first 292, which rings down before the next. The 285
+# moves every partial up 37 Hz, so they are no longer harmonic, and the bar clangs as a bell does. A little of its
+# DOWN sits under for the beating. The 207's springs ring after it.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/west-cabinet-bell.spl
+# @icon studioWest
+# @title West Cabinet Bell
+# @about A struck complex oscillator shifted off its harmonics into a bell.
+use "west200-cabinet"
+
+track.select t=2
+let r = rack("WEST CABINET BELL")
+style(r, "west")
+let c = cabinet200(r)
+norepeats()
+
+# the bar: the modulator off the harmonics, a little FM, no fold
+set("259complex1.mod", "hz", 1.4)
+set("259complex1.fm", "b", 0.35)
+set("259complex1.timbre", "b", 0)
+# struck once every 1.2 s, ringing long
+set("281functions1.f1", "mode", 1)
+set("281functions1.f1", "rise", 0.01)
+set("281functions1.f1", "fall", 1.19)
+patch(c.cx1.out, c.lpg1.in1)
+patch(c.fn1.peak1, c.lpg1.cv1)
+set("292gates1.lpg1", "fall", 250)
+# shifted: every partial up 37 Hz, a little of the down under it
+patch(c.lpg1.out1, c.shift.input)
+set("285shifter.shift", "b", 37)
+patch(c.shift.up, c.mix.in1)
+patch(c.shift.down, c.mix.in2)
+set("207mixer.g1", "amt", 0.8)
+set("207mixer.g2", "amt", 0.15)
+patch(c.mix.out, r.out)
+
+play(r, 1500)
+pattern.len value=16
+note.add notes=[{s: 0, n: 45, l: 16, v: 110}]
+say "WEST CABINET BELL: " + str(song.micro[len(song.micro) - 1].wave.code.length) + " instructions, " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

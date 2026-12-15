@@ -1,0 +1,46 @@
+# WEST CABINET VOCODER: one voice speaking through another, with a second 296 beside the cabinet's own. The voice
+# that speaks is the first complex oscillator, struck four times a second through the second 292, its pitch leaping
+# by the 266's quantised levels and its fold wandering, so each strike has another shape. The cabinet's 296 does not
+# pass it on: its sixteen followers, ENV 1 to 16, say how much of it is in each band. A drone, the first 258's saw an
+# octave under the key, goes through the second 296, each of whose bands is opened by the follower of the same band.
+# The drone keeps its pitch and takes the voice's rhythm and colour.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/west-cabinet-vocoder.spl
+# @icon studioWest
+# @title West Cabinet Vocoder
+# @about Two spectral processors make a drone speak with a struck voice.
+use "west200-cabinet"
+
+track.select t=2
+let r = rack("WEST CABINET VOCODER")
+style(r, "west")
+let c = cabinet200(r)
+norepeats()
+let bank = spectral296(r, "296 SPECTRAL 2")
+
+# the voice: struck four times a second, its pitch and its fold from the 266, heard by the first 296
+set("281functions1.f1", "mode", 1)
+set("281functions1.f1", "rise", 0.125)
+set("281functions1.f1", "fall", 0.125)
+patch(c.cx1.out, c.lpg2.in1)
+patch(c.fn1.peak1, c.lpg2.cv1)
+set("292gates2.lpg1", "fall", 200)
+patch(c.dice.quantised, c.cx1.pitch)
+patch(c.dice.fluct1, c.cx1.timbre)
+set("266uncertainty.drift1", "rate", 3)
+set("259complex1.fm", "b", 0.4)
+patch(c.lpg2.out1, c.spec.input)
+# the drone: a saw an octave under the key, through the second 296, each band opened by the first's follower
+set("258dualosc1.freqa", "v", 0.5)
+set("258dualosc1.shapea", "b", 1)
+patch(c.duo1.outa, bank.input)
+for e in c.spec.env as k
+  patch(e, bank.cv[k])
+end
+patch(bank.out, c.mix.in1)
+set("207mixer.g1", "amt", 4)
+patch(c.mix.out, r.out)
+
+play(r, 900)
+pattern.len value=16
+note.add notes=[{s: 0, n: 45, l: 16, v: 110}]
+say "WEST CABINET VOCODER: " + str(song.micro[len(song.micro) - 1].wave.code.length) + " instructions, " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

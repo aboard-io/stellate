@@ -8081,6 +8081,108 @@ thirty to forty in several rows. Now:
   view, and plugged there. tests/ui/lores.js: a rack studio's list, a module opened and closed, a cable by an output
   then an input, its plug pulled.
 
+**49.10 THE WEST 200 MODULES: the cream numbered panels as a rack** (2026-12-15). Three libraries beside `west.spl`,
+`ui/spl/libraries/modular/west200.spl` (the sources, with `west200-shapers.spl` and `west200-control.spl`; use
+"west200" brings all three), build the West Coast school's numbered 200-series panels and the 208 suitcase
+instrument's from the blocks alone: no new block, no engine change. Each is marked `# @module` (titles WEST 258 DUAL to
+WEST 256 CV MIX, 16 characters at most, as a module's name is kept). Two racks: `ui/spl/racks/west-200.spl` (16
+modules, 244 instructions, 677 cycles: a 281 cycling as the clock, its peak moving the 245 and striking the 292, the
+259 through the 285's clang, a 258 a fifth under through the 291 struck by the 281's quadrature channel, the 266's
+wander and stored random, the 207 and the 277) and `west-208.spl` (8 modules, 159 instructions: the pulser, the
+five-stage sequencer, the envelope, the complex oscillator, two gates).
+
+Three kinds of signal, as the panels kept them: audio; control voltages, 0 to 1 (octaves into a PITCH), each leaving
+its module through a CONTROL so DESIGN draws its cable in a control's colour; pulses, 0 or 1, on jacks named PULSE,
+STAGE, PEAK or GATE. The rack view colours cables by their order, so there the kind is in the jack's name.
+
+- 258 DUAL (two oscillators at FREQ A and B times the key; SHAPE A sine to saw, SHAPE B sine to square, a MIX of the
+  driven triangle and the wave). 259 COMPLEX and 208 COMPLEX (`complexbody`: a modulation oscillator, MOD FREQ, its
+  saw, square and triangle out; FM INDEX through zero and AM INDEX on the principal; the timbre section a FOLD, TIMBRE
+  its gain 1 to 7, SYMMETRY an offset before it, ORDER a MIX toward the fold folded again; each with its CV).
+- 266 RANDOM, the source of uncertainty: NOISE; FLUCT 1 and 2 (DRIFTs at RATE 1 and 2, 0 to 1); at each pulse of its
+  CLOCK (HERTZ into a square) or PULSE IN, STORED (noise caught, pulled to the middle by SPREAD), QUANTISED (one of
+  STATES levels: the level times STATES, rounded by a QUANT as twelfths, over STATES less 1) and HELD (SAMPLE IN, FLUCT
+  1 until cabled). 218 KEYS: PITCH (TRANSPOSE: the oscillators follow the key), PRESSURE (the velocity while held),
+  PULSE (4 ms at the touch), GATE.
+- 292 GATES (four LPG blocks: CV plus OFFSET, MODE 0 both, 1 the level, 2 the tone; FALL 300 ms; the filter a harmonic,
+  40 open and six octaves shut) and 208 GATES (two). 291 FILTER (three SVFs, BAND, LOW and HIGH; FREQUENCY in Hz, FREQ
+  CV in octaves through a KNOB whose X is cabled, lo 1, hi 2, exponential: 2 to the CV). 285 SHIFTER (two chains of
+  three all-passes, their Hz and Qs found by a search, a quarter cycle apart within 3.9 degrees from 60 Hz to 10 kHz,
+  about 30 dB of the wrong sideband left; times the sine and cosine of a RAMP at SHIFT Hz, SHIFT CV 500 Hz a unit: UP,
+  DOWN; PRODUCT, IN times CARRIER, the sine until cabled). 296 BANDS (a low pass at 100 Hz, fourteen band-passes, Q 8,
+  150 Hz to 8 kHz, a high pass at 10 kHz, all in Hz; a LEVEL each, or a voltage at its CV; a FOLLOW each, ENV 1 to 16;
+  ODD, EVEN and OUT). 277 DELAY and 207 MIXER: a voice keeps no delay lines, so their repeats and springs are the BBD
+  and SPRING inserts put on the rack's track when they are made, as the 905's.
+- 281 FUNCS (`channel`: four FUNCs fired by PULSE IN, the key's GATE until cabled; MODE 0 transient, 1 cycling, 2
+  sustained; OUT and PEAK, a pulse over 0.95; QUAD 2 and QUAD 4 fire the second of a pair as the first passes half
+  way, a MIX between its own pulse and that: cycling together, a quarter cycle apart). 208 ENV (one such channel).
+  280 ENV (ATTACK, SUSTAIN, DECAY: a pulse stretched SUSTAIN seconds by a SLEW, then a held FUNC). 208 PULSER (a FUNC
+  cycling over PERIOD, its PULSE the period's last tenth, so what it moves plays its first stage first; RAMP).
+- 245 SEQ (five stages, three rows), 246 SEQ (sixteen, two) and 208 SEQ (five, two), `stepper`: moved on by a pulse,
+  not a clock. A voice has no counter and refuses feedback, so the count is an oscillator's phase that moves only
+  while a pulse does: each pulse made a FUNC exactly 16 samples up and 16 down (steps of a sixteenth, which add
+  exactly), that less 1 the VCO's FM, so between pulses its frequency is 0; at 3000.003 over STAGES Hz the phase moves a
+  stage a pulse and always wraps. The phase times STAGES is caught by an SH once a second FUNC says the step is over
+  (the saw's band-limiting smears the wrap for two samples), compared with each stage's place for STAGE 1 to N, and
+  each row is a GAIN a stage on that gate, added. RESET syncs the VCO. STAGES (a knob) sets how many it goes round.
+- 257 PROCESS (two halves: two inputs scaled, SCALE negative turns one over, OFFSET, a SLEW of RISE and FALL; OUT and
+  INV, 1 less it). 256 CV MIX (four, a level each, and OFFSET).
+
+Not done: the 248 MARF (a stage's own time would set the rate that picks the stage: feedback), the 265 (the 266's
+older panel), the 227 interface (the 207 stands for the output), the 216 and 217 (the 218 is the keyboard), the 284
+(the 280 and 281 cover it), the 291's second filter, the 296's band list checked against a real one. Nothing judged by
+ear. Tests: the West 200 modules' unit test in tests/, named for the maker (each module built from an empty machine,
+cabled, compiled LIVE and heard through the browser's engine: the shapes, the fold's harmonics and its symmetry's even
+ones, the gates' slow fall and their three modes, the function generators in time and in quadrature, the source of
+uncertainty in range and quantised, the sequencers stepping, wrapping, reset and shortened, the shifter's sidebands, the
+bands and their followers, the processors, ADD MODULE for every module, and both racks heard on their beat).
+
+**49.11 THE WEST 200 CABINET, its patches, the suitcase whole, and the WEST 200 studio** (2026-12-15). All SPL: no
+JavaScript and no engine change. `ui/spl/libraries/modular/west200-cabinet.spl` (use "west200-cabinet") builds a
+full cabinet with one word, `cabinet200(r)`: twenty panels, unpatched, returned by short names (`c.keys`, `c.fn1`,
+`c.fn2`, `c.seq` the 245, `c.long` the 246, `c.dice`, `c.env`, `c.proc`, `c.cvs`, `c.cx1`, `c.cx2`, `c.duo1`, `c.duo2`,
+`c.lpg1`, `c.lpg2`, `c.filt`, `c.shift`, `c.spec`, `c.dly`, `c.mix`), each the module's own word's jacks. A panel
+without cables costs nothing, but the 277 and the 207 put their BBD and SPRING inserts on the track as they are made,
+so `norepeats()` takes the BBD off again for a patch that leaves the 277 out.
+
+What bounds a patch is not the instructions (the cabinet's default voice is 240 of 512) but a voice's 192 values: the
+knobs, constants and block memories (a 245 takes about 38, a 246 about 49, each gate of a 292 7, a 291 15). Two
+complex voices with the 245, the 266, the 285 and the 257 take 169, so the default voice leaves the 246 and the second
+voice of `west-200.spl` out. A voice has 32 filters, and the 296's sixteen bands take half of them.
+
+Racks, each run from an empty machine (node tools/spl.js ui/spl/racks/NAME.spl), track 2, one held key:
+- `west-cabinet` (240 instructions, 656 cycles, 169 values): the first 281 cycling five times a second moves the 245
+  and strikes the first 292, the first 259 playing row A's tune with row B's fold through the 256 (and the panel's
+  TIMBRE), the 266's FLUCT 1 in its FM, the 285 clanging it 7 Hz; the second 259 an octave down plays row C as a bass
+  struck on stages 1 and 3, their gates added by the 257; the 207 and the 277 after.
+- `west-cabinet-bell` (96, 52 values): the 259's modulator at 1.4 times, no fold, struck every 1.2 s, the 285 moving
+  every partial up 37 Hz (a little of DOWN under it), the springs after.
+- `west-cabinet-bongos` (195, 116 values): the first 258's two sines struck through two gates by the 281's channels 1
+  and 3 at 0.12 and 0.18 s, two against three; channel 1 moves the 246, whose row A tunes the high drum.
+- `west-cabinet-drift` (132, 81 values): a self-running patch that never repeats. Channel 1 cycling over 3.2 s sweeps
+  the 259's pitch through the 256, plus the 266's HELD caught at each of its peaks; channel 3 out of step swells the
+  gate; FLUCT 1 and 2 move the FM and the fold; the 285 at 3 Hz; the 277.
+- `west-cabinet-vocoder` (279, 803 cycles, 96 values): the cabinet's 296 listens to the first 259 (struck four times a
+  second through the second 292, its pitch the 266's QUANTISED, its fold FLUCT 1); a drone, the first 258's saw an
+  octave under, goes through a second 296 added beside the cabinet, its CV 1 to 16 cabled from the first's ENV 1 to 16.
+  The two take all 32 of a voice's filters.
+- `west-suitcase` (164, 125 values): the 208 suitcase instrument whole and played from its keys, the springs its
+  reverb. The touch keys' PULSE fires the envelope that strikes the first gate, PRESSURE the AM; under each note the
+  pulser moves the five-stage sequencer eight times a second, row A on the fold and row B on the FM; the modulator's
+  triangle through the second gate, held open by the 266's stored level.
+
+The WEST 200 studio (`ui/spl/studios/west-200.spl`, a rack room on `west-cabinet`) opens the cabinet with the lead's
+cables pulled out and the first 281 fired once a bar by the key, and teaches in twelve steps while the key goes round:
+the 259 straight to the mixer, its TIMBRE and its FM INDEX turned up, then into the first 292 (silent), the gate
+struck by the 281's PEAK 1, the 281 set cycling, the 266's QUANTISED on the pitch at each pulse, the 245 in its place,
+row B's fold through the 256, FLUCT 1 in the FM, the 257 striking the bass, and a last step that only listens and waits
+for NEXT. Tests: `tests/west-racks.test.mjs` (each rack compiled LIVE and heard through the browser's engine: the
+cabinet struck every 0.2 s, round every second, its bass at 55 Hz; the bell's 110 Hz moved to 147 and struck every
+1.2 s; the bongos two against three, the low drum every 0.18 s, the high at its tunings; the drift swept over two
+octaves and not repeating; the vocoder on the voice's beat at the drone's pitch; the suitcase struck and its colour
+moving; the studio silent as it opens, heard at step 1, shut at step 4, struck five times a second at step 6, and
+heard with its bass at the end) and the UI test `rooms: WEST 200 ...`. Nothing judged by ear.
+
 ## 50. THE LIBRARY of themes and drum patterns (2026-12-11, roadmap 3)
 
 The factory's patterns, to pick from: every drum pattern of the 516 genres (307 different ones: a pattern many genres
