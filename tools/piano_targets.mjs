@@ -3,7 +3,7 @@
 // (docs/piano-survey.json, REF GRAND: node tools/piano_measure.mjs --ref DIR), so the recordings themselves are not
 // needed here. Not a test (tests/piano-model.test.mjs holds what is reached); a measure, through the shipped wasm.
 //
-//   node tools/piano_targets.mjs [--only B,stretch,level,bright,centroid,attack,knock,ring,beat,release] [--preset NAME] [--json OUT]
+//   node tools/piano_targets.mjs [--only B,stretch,level,bright,centroid,attack,rise,knock,ring,beat,release] [--preset NAME] [--json OUT]
 //
 // The dynamics are played at the velocities tools/piano_fit.mjs fitted them at: pp 33, mf 80, ff 112.
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -73,6 +73,9 @@ if (want('bright') || want('centroid')) for (const key of KEYS) {
 }
 // the attack at ff (10 to 90%), a factor of 2; the knock at ff (the first 50 ms), 5 dB
 if (want('attack')) for (const key of KEYS) { const t = ref(key, 'ff').attackMs; if (t) check('attack ff', key, (await note(key, 'ff')).attackMs, t / 2, t * 2, t.toFixed(1) + ' ms', ' ms'); }
+// the rise of the energy at mf (riseMs: 10 to 90% of the RMS over a period), across the middle four octaves (C2 to C6),
+// 30% either way
+if (want('rise')) for (const key of KEYS) { const t = ref(key, 'mf')?.riseMs; if (t && key >= 36 && key <= 84) check('rise mf', key, (await note(key, 'mf')).riseMs, t / 1.3, t * 1.3, t.toFixed(1) + ' ms', ' ms'); }
 if (want('knock')) for (const key of KEYS) { const t = ref(key, 'ff').knock; if (t != null) check('knock ff', key, (await note(key, 'ff')).knock?.knockDb, t - 5, t + 5, t + ' dB', ' dB'); }
 // the long ring: partial 1's slope at ff over 1 to 3 s and 3 to 10 s (dB/s), 40% or 1 dB/s, whichever is wider
 if (want('ring')) for (const key of KEYS) {

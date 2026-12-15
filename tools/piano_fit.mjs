@@ -113,7 +113,7 @@ function startOf(j) {
 function jobText(j, sets = {}, threads = 1) {
   return [`key ${j.key}`, `cents ${j.cents.toFixed(3)}`, `B ${j.B.toExponential(4)}`, ...(opt.prior ? [`prior ${opt.prior}`, `sigma0 ${opt.sigma0 ?? 0.1}`] : []), ...(opt.free ? [`free ${opt.free}`] : []), ...j.takes.map(t => `take ${t.dyn} ${t.vel.toFixed(5)} ${t.file}`),
     ...Object.entries(sets).map(([k, v]) => `set ${k} ${v}`), ...(CACHE ? [`cache ${CACHE}`] : []), `threads ${threads}`, ...(opt.budget ? [`budget ${opt.budget}`] : []),
-    ...(opt.exact ? ['exact 1'] : []), ...startOf(j)].join('\n') + '\n';
+    ...(opt.exact ? ['exact 1'] : []), ...(opt.wA ? [`wA ${opt.wA}`] : []), ...(opt.wM ? [`wM ${opt.wM}`] : []), ...startOf(j)].join('\n') + '\n';
 }
 
 // runs `piano_fit what job` for each job, `n` processes at a time (every key at once when the cores allow); each
@@ -176,11 +176,16 @@ const TABLES = [
   { phys: 'b3', table: 'B3', expo: true, digits: 3 },
   { phys: 'eps', table: 'EPS', expo: true, digits: 3 },
   { phys: 'detune', table: 'DETUNE', expo: true, digits: 3, from: 31 },    // (one string below 31: no unison)
-  { phys: 'horiz', table: 'HORIZ', expo: false, digits: 3 },
-  { phys: 'uneven', table: 'UNEVEN', expo: false, digits: 3, from: 31 },
+  { phys: 'horiz', table: 'HORIZ', expo: false, digits: 3 , min: 0 },
+  { phys: 'uneven', table: 'UNEVEN', expo: false, digits: 3, from: 31 , min: 0 },
   { phys: 'knock', table: 'KNOCK', expo: true, digits: 3 },
-  { phys: 'board', table: 'BOARD', expo: false, digits: 3 },
+  { phys: 'board', table: 'BOARD', expo: false, digits: 3 , min: 0 },
   { phys: 'tilt', table: 'KNOCK_TILT', expo: false, digits: 3 },
+  { phys: 'hloss', table: 'HLOSS', expo: true, digits: 3 },
+  { phys: 'hdetune', table: 'HDETUNE', expo: true, digits: 3 },
+  { phys: 'bloom', table: 'BLOOM', expo: false, digits: 3 , min: 0 },
+  { phys: 'epsTilt', table: 'EPS_TILT', expo: false, digits: 3 },
+  { phys: 'bloomMs', table: 'BLOOM_MS', expo: true, digits: 3 },
 ];
 
 export function smooth(fits, lambda = +(opt.lambda ?? 2)) {
@@ -189,7 +194,7 @@ export function smooth(fits, lambda = +(opt.lambda ?? 2)) {
   for (const T of TABLES) {
     const pts = fits.filter(f => !f.held && f.key >= (T.from ?? 0)).map(f => [f.key, T.expo ? Math.log(f.phys[T.phys] * (T.scale ?? 1)) : f.phys[T.phys] * (T.scale ?? 1)]);
     const s = spline(pts, lambda);
-    tables[T.table] = { expo: T.expo, knots: KNOTS.map(k => [k, fmt(T.expo ? Math.exp(s.at(k)) : s.at(k), T.digits)]) };
+    tables[T.table] = { expo: T.expo, knots: KNOTS.map(k => [k, fmt(Math.max(T.min ?? -Infinity, T.expo ? Math.exp(s.at(k)) : s.at(k)), T.digits)]) };
   }
   // the hammer's speed at each dynamic (the logarithm), and the gain a key (dB): the recording's balance
   for (const dyn of ['pp', 'mf', 'ff']) {
@@ -279,6 +284,24 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     const tag = opt.tag ?? (opt.fit ? 'fit' : 'eval');
     const prev = existsSync(join(OUT, tag + '.json')) && keysWanted ? JSON.parse(readFileSync(join(OUT, tag + '.json'), 'utf8')).filter(r => !keysWanted.has(r.key)) : [];
     writeFileSync(join(OUT, tag + '.json'), JSON.stringify([...prev, ...res].sort((a, b) => a.key - b.key), null, 1));
+  }
+  if (opt.joint) { // the joint fit: --joint eps,horiz,... [--gens G] [--budget S] [--tag T]: those parameters for every fitted key at once
+    if (!opt.ref) throw new Error('--ref DIR: the recorded grand');
+    if (!opt['no-build']) build();
+    const { jobs: all } = jobs(opt.ref);
+    const list = all.filter(j => !j.held && (!keysWanted || keysWanted.has(j.key)));
+    const lines = [];
+    for (const j of list) { const f = join(OUT, `key${j.key}.job`); writeFileSync(f, jobText(j, {}, 1)); lines.push(`job ${f}`); }
+    for (const p of String(opt.joint).split(',')) lines.push(`param ${p}`);
+    lines.push(`threads ${CORES}`, `sigma0 ${opt.sigma0 ?? 0.1}`, ...(opt.budget ? [`budget ${opt.budget}`] : []));
+    const lf = join(OUT, 'joint.list');
+    writeFileSync(lf, lines.join('\n') + '\n');
+    const t0 = Date.now();
+    const out = execFileSync(TOOL, ['joint', lf, String(opt.gens ?? 200)], { maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'inherit'] }).toString();
+    const res = out.trim().split('\n').map(l => JSON.parse(l));
+    const mean = res.reduce((a, r) => a + r.loss, 0) / res.length;
+    console.log(`joint fit of ${res.length} keys in ${((Date.now() - t0) / 1000).toFixed(1)} s: mean loss ${mean.toFixed(3)}, ${res[0]?.evals} evaluations of every key`);
+    writeFileSync(join(OUT, (opt.tag ?? 'joint') + '.json'), JSON.stringify(res, null, 1));
   }
   if (opt.smooth) {
     const fits = JSON.parse(readFileSync(join(OUT, (opt.from ?? 'fit') + '.json'), 'utf8'));

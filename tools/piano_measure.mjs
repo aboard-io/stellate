@@ -267,6 +267,28 @@ export function onsetAndAttack(x, rate) {
   return { onset, attackMs: t10 >= 0 && t90 >= 0 ? 1000 * (t90 - t10) / rate : null, peakDbfs: db(peak) };
 }
 
+// The rise of the note's energy (docs/PIANO.md 10.1): the RMS over a period of f0 (2 to 10 ms, so that it follows the
+// energy and not the waveform's crests), from where the 1 ms envelope first reaches a tenth of its peak (the fit's
+// alignment: a key's own noise 20 to 30 ms ahead of the strings, the touch precursor, stays under it), the time from
+// 10% to 90% of its largest value in the next 300 ms. attackMs, the 1 ms envelope's, reads when the waveform's crest
+// first comes near its largest, which in the middle register is set by beats and swells, not by the blow
+export function riseOf(x, rate, f0) {
+  const e1 = envelopeRms(x, rate, 1), look = Math.min(x.length, Math.round(0.5 * rate));
+  let pk = 0;
+  for (let i = 0; i < look; ++i) pk = Math.max(pk, e1[i]);
+  let a = 0;
+  while (a < look && e1[a] < 0.1 * pk) ++a;
+  const e = envelopeRms(x, rate, Math.min(10, Math.max(2, 1000 / f0))), end = Math.min(x.length, a + Math.round(0.3 * rate));
+  let top = 0;
+  for (let i = a; i < end; ++i) top = Math.max(top, e[i]);
+  let t10 = -1, t90 = -1;
+  for (let i = Math.max(0, a - Math.round(0.02 * rate)); i < end; ++i) {
+    if (t10 < 0 && e[i] >= 0.1 * top) t10 = i;
+    if (e[i] >= 0.9 * top) { t90 = i; break; }
+  }
+  return t10 >= 0 && t90 >= 0 ? 1000 * (t90 - t10) / rate : null;
+}
+
 export function spectrum(x, rate, from, len, pad = 8) {
   const n = Math.min(len, x.length - from), m = pow2(n * pad), re = new Float64Array(m), im = new Float64Array(m);
   let wsum = 0;
@@ -495,7 +517,7 @@ export function analyse(x0, rate, opts = {}) {
   const fund = tracked.find(p => p.n === 1) ?? tracked[0];
   const t60 = s => (s != null && s < 0 ? +(-60 / s).toFixed(2) : null);
   const res = {
-    rate, seconds: +dur.toFixed(3), onsetS: +((a + onset) / rate).toFixed(4), peakDbfs: +peakDbfs.toFixed(1), attackMs: attackMs && +attackMs.toFixed(2),
+    rate, seconds: +dur.toFixed(3), onsetS: +((a + onset) / rate).toFixed(4), peakDbfs: +peakDbfs.toFixed(1), attackMs: attackMs && +attackMs.toFixed(2), riseMs: (r => r && +r.toFixed(2))(riseOf(x, rate, f0)),
     f0: +f0.toFixed(3), centsFromEqual: opts.key != null ? +(1200 * Math.log2(f0 / (440 * 2 ** ((opts.key - 69) / 12)))).toFixed(1) : null,
     p1Hz: parts[0]?.n === 1 ? +parts[0].f.toFixed(3) : null,
     p1CentsFromEqual: parts[0]?.n === 1 && opts.key != null ? +(1200 * Math.log2(parts[0].f / (440 * 2 ** ((opts.key - 69) / 12)))).toFixed(1) : null,
@@ -540,7 +562,7 @@ const KEYS = [21, 33, 45, 57, 60, 69, 81, 93, 105], VELS = [32, 64, 96, 127];
 function brief(r) {
   const p = n => r.partials.find(q => q.n === n);
   return {
-    f0: r.f0, cents: r.centsFromEqual, p1Cents: r.p1CentsFromEqual, B: r.B, rmsCents: r.rmsCents, parts: r.partialsFound, peak: r.peakDbfs, attackMs: r.attackMs,
+    f0: r.f0, cents: r.centsFromEqual, p1Cents: r.p1CentsFromEqual, B: r.B, rmsCents: r.rmsCents, parts: r.partialsFound, peak: r.peakDbfs, attackMs: r.attackMs, riseMs: r.riseMs,
     centroid: r.centroidHz, harm: r.centroidHarmonic, bands: r.bandsDb, knock: r.knock?.knockDb,
     p1: p(1) && { early: p(1).early, mid: p(1).mid, late: p(1).late, beat: p(1).beat },
     p2: p(2) && { early: p(2).early, mid: p(2).mid, late: p(2).late, beat: p(2).beat },

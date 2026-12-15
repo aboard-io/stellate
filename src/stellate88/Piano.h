@@ -47,11 +47,16 @@ struct Key {
     double horiz;   // the horizontal polarisation's share of the blow, 0..1
     double uneven;  // how unevenly the hammer meets the strings of a unison, 0..1
     double detune;  // the unison's spread, cents
+    double epsTilt; // the coupling's change with frequency: eps x (f / 500 Hz)^this
+    double hloss;   // the horizontal polarisation's share of the bridge's loss (x strings x Re eps)
+    double hdetune; // the horizontal polarisation's offset from the vertical, cents (a partial's own sign and share)
     double damper;  // the damper's loss at the fundamental, 1/s (0: no damper, the top octave and a half)
     double damperMs;// how long after key up the felt lands, ms
     double knock;   // the case's knock against the strings, linear
     double knockTilt;// the knock's balance: each case mode x (its Hz / 640)^this
     double board;   // how strongly the bridge here drives the soundboard's low modes, x (1 the board as built)
+    double bloom;   // how much of the strings' sound the board holds back at the blow, 0..1, rising away
+    double bloomMs; // its time constant, ms
     double gain;    // the output's trim, linear
     double cents;   // stretch: cents from equal temperament at A440
 };
@@ -78,10 +83,11 @@ namespace piano {
 namespace fit {
 struct Over {
     double Mh = NAN, F1 = NAN, p = NAN, mu = NAN, x0 = NAN, sigma = NAN, b3 = NAN, eps = NAN, detune = NAN, horiz = NAN,
-           uneven = NAN, knock = NAN, tilt = NAN, board = NAN, gain = NAN, B = NAN, cents = NAN, speed = NAN;
+           uneven = NAN, hloss = NAN, hdetune = NAN, epsTilt = NAN, bloom = NAN, bloomMs = NAN, knock = NAN, tilt = NAN, board = NAN, gain = NAN, B = NAN, cents = NAN, speed = NAN;
 };
 extern thread_local Over over; // (one a thread: the fit scores a generation's candidates in parallel)
 extern double feltP, feltF1;
+double ownShare(int key); // (the key's own share of the unison's spread, from its hash: DETUNE x this)
 // the free note, mode by mode, for the fit's long ring (tools/piano_fit.cpp): sample k after the last one rendered is
 // the sum of Re(c p^k), c the mode's z times the board's, the lid's and the trim's response at p (all linear once the
 // hammer has gone, their own ringing long over by then). z and p as the voice holds them; floor and nextPrune say

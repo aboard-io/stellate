@@ -930,6 +930,149 @@ What is still slow: the first 1.6 s, rendered sample by sample, and its STFT. Th
 to 20 ms. Starting the tail earlier (it holds from about 0.3 s, once the board's and the case's ringing is gone) would
 leave mainly the STFT.
 
+### 9.8 THE ATTACK AND THE BEATS, REFITTED
+
+2026-12-15. The task was the middle register's attack (6 to 7 ms against the recording's 20 to 29, by the old
+measure) and the beats (2 of 15 checks). The attack turned out to be mostly a measuring fault. The beats are still
+mostly missed. `tools/piano_targets.mjs` went from 119 to 133 of the 186 checks it had, and the new rise group
+adds 3 of 13.
+
+**What the recording does in its first 100 ms (measured, not assumed).**
+
+- A precursor. Key and action noise comes 20 to 30 ms before the string, at about -32 to -40 dB re the peak (seen at
+  C3, A3 and C4, and in the 88 to 177 Hz bands at C6). This is the touch noise Askenfelt (1994) and Goebl, Bresin and
+  Fujinaga (2014) describe. The model has none, by design: it is the player's, not the piano's.
+- The old attack measure (10 to 90 % of a 1 ms RMS envelope) finds crests. In the middle register its 90 % point is
+  set by the first beat or swell, not by the string's rise. That is where the 20 to 29 ms came from.
+- Read as energy over one period (2 to 10 ms) and aligned at the string's onset, the recording rises in 24 ms at C2,
+  20 at A3, 15 at C4 and 3.6 at A5. That falls with pitch the way a resonance's build-up does (tau = Q / (pi f)).
+  The energy then keeps growing 1 to 3 dB until 40 to 80 ms and holds to about 120 ms. The model peaked at 9 ms and
+  fell.
+- Hammer contact is 1.4 to 3.6 ms at these keys. It cannot make a 20 ms rise. The recording's highest bands peak in
+  the first 4 ms (the click) and its low partials later.
+
+**What changed in the measure.** `riseMs` in `tools/piano_measure.mjs` is the energy reading above. It is in
+`docs/piano-survey.json` for every take and is checked as `rise mf` (keys 36 to 84, 30 %) by piano_targets. The old
+`attackMs` stays, because the ff checks use it.
+
+**What changed in the model.**
+
+- BLOOM and BLOOM_MS: the strings' output starts held back by BLOOM and recovers with a time constant of BLOOM_MS.
+  The knock is not held back. It stands in for the board's own build-up, which the twelve BODY modes answer at once.
+- HLOSS and HDETUNE: the horizontal polarisation mode a partial now has its own loss to the bridge (HLOSS x the
+  vertical's) and its own offset (HDETUNE cents, a fixed pattern a key). Weinreich (1977) and Aramaki et al. (2001)
+  give it as the second source of two-stage decay.
+- The unison's detune now carries a fixed per-key share (0.7 to 1.3, from a hash of the key). Smoothing the tables
+  can no longer average the mistuning to zero, and the pattern is the same every time, as a tuner leaves it.
+- EPS_TILT: the bridge coupling can rise or fall with the partial's frequency. It is in the code and the fit but set
+  to 0. See the misses.
+- The note's level constant moved from 1.011e-2 to 1.024e-2 so C3 at velocity 100 plays at the same RMS as before
+  (-27.1 dB). `tools/levels.json` was not regenerated.
+
+**What changed in the fit.**
+
+- The attack term A is now the one-period energy envelope to 150 ms, weighted 2 (it was 2 ms RMS to 100 ms, a
+  quarter). Takes whose first frame is within 12 dB of their top (the precursor) are not scored on A and O.
+- New terms: E (partials 1 to 16 frame by frame to 25 s), O (the first 60 ms of the finest STFT) and M (beats:
+  partials 1 to 6 from 0.3 to 15 s, the modulation at 21 rates from 0.08 to 2.5 Hz, read only where the recording
+  is within 35 dB of its loudest). Without that floor, M was 20 to 44 dB at C3 and only measured the room's noise.
+- `piano_fit joint`: chosen parameters for all keys at once, as straight lines between keys 21, 50, 79 and 108. Each
+  candidate is scored on every fitted key. Nothing is lost to smoothing afterwards.
+- `--free` takes a list. The tables' writer clamps HORIZ, UNEVEN, BOARD and BLOOM at 0.
+
+**Fits run.** Seven full per-key rounds (f1 to f7, 90 to 150 s budgets each, 98,000 to 174,000 key evaluations a
+round), one round on seven middle keys, and two joint fits (14,341 and 18,461 candidates, each one scored on 19
+keys: 270,000 and 350,000 key evaluations, 7 and 9 minutes). Each round was smoothed at lambda 2, 0.3 or 0.05 and
+scored on all 24 keys, the five held-out keys included.
+
+**The loss, old tables against new, the new loss (24 keys).**
+
+| tables | mean | fitted keys | held out (39 54 63 78 87) | keys 36 to 84 |
+|---|---|---|---|---|
+| before (HEAD's tables) | 23.59 | | | |
+| f5, lambda 0.3 (shipped, then hand-set: below) | 20.92 | 20.95 | 20.10 | 17.10 |
+| f7, lambda 0.3 | 20.90 | 20.90 | 19.66 | 16.82 |
+| joint j2, lambda 0.05 | 19.27 | 19.27 | 20.07 | 16.46 |
+
+The joint fit has the lowest loss but did worse on piano_targets (124 against 133). It traded the knock, the attack
+at ff and the level span for the loss's E and S. The shipped tables are f5's. Two knots were then set by hand. HLOSS
+at 45 to 72 was lowered to 0.044 to 0.09, because the fitted 0.1 to 0.14 made A3's partial 1 fall at -5.0 dB/s
+against the recording's -3.5 (tests/piano-model.test.mjs). SPEED_PP at 99 and 108 was put back to 0.57 and 0.538,
+because the fitted 0.35 made C8's pp to ff span 30.8 dB against 24.2. Both moves lowered the loss a little (20.947
+to 20.917).
+
+**Against the recording (tools/piano_targets.mjs), before and after.**
+
+| check | before | after |
+|---|---|---|
+| B | 16/16 | 16/16 |
+| stretch re A4 | 15/20 | 16/20 |
+| level span pp-ff | 16/20 | 15/20 |
+| 4-16 kHz dB/dB mf-ff | 10/18 | 14/18 |
+| centroid rise mf-ff | 15/18 | 18/18 |
+| attack ff | 14/21 | 13/21 |
+| knock ff | 12/21 | 12/21 |
+| p1 slope ff 1-3 s | 8/19 | 8/19 |
+| p1 slope ff 3-10 s | 5/12 | 8/12 |
+| p1 beat rate ff | 2/15 | 4/15 |
+| key up, undamped | 6/6 | 6/6 |
+| total | 119/186 | 133/186 |
+| rise mf (new) | 2/13 | 3/13 |
+
+Checks that passed and now fail, and why:
+
+- Level span at 93 (19.4 dB against 25 +- 5). The fit made A6's pp louder to match its brightness.
+- 4-16 kHz growth at 36 and 78. Both are on the edge. The fit bought the mf spectrum at the cost of the ff top.
+- Attack ff at 39, a held-out key (20.7 ms against 4.9). By the old crest measure: its first swell now comes later.
+- Knock ff at 69 (-14.0 dB against -8.3 +- 5). The bloom holds the strings back, not the knock. The knock is
+  louder relative to the strings everywhere, but the fit lowered KNOCK at A4.
+- p1 slope 1-3 s at 72 and 78. These now fall too slowly at C5 (-5.4 against -11.4) and too fast at F#5.
+- p1 beat rate at 63 (0.29 Hz against 0.11, a held-out key). The per-key detune share lands it high.
+
+Rise at mf, model against recording (ms): 36 10.9/24.0, 39 19.1/8.1, 45 16.0/11.0, 48 10.3/14.2, 54 15.2/13.1 ok,
+57 17.1/20.4 ok, 60 8.9/14.8, 63 15.7/15.4 ok, 69 6.3/12.8, 72 15.9/11.7, 78 8.2/6.1, 81 10.4/3.6, 84 12.3/8.8. The
+model's rise does not fall with pitch. At 39 and 81 it rises too slowly. BLOOM barely moved the rise (it moved 57
+from 6.5 to 17.1 and little else), because its fitted time constants stay short where the recording's rise is long.
+
+**The misses.**
+
+- The beats. Eleven of fifteen keys still have no partial-1 beat the checker can find, or the wrong one. The grid at
+  C3 shows why. A detune large enough to beat at the recording's 0.18 Hz makes the frame-by-frame partials (E) and
+  the decay (D) worse, because the recording's p2 beats slower (0.08 Hz) than its p1. Cents of detune give a beat
+  rate proportional to the partial number. What the recording shows needs a coupling that differs by partial, such
+  as a bridge admittance with its own phase per partial (Weinreich 1977, Gough 1981). EPS_TILT was a first try: the
+  joint fit used it (a tilt of -0.35 in the middle, +1 at the top) but did not raise the beat checks.
+- The recording's two-stage decay is deeper than the model's. At C3 mf its partial 2 falls 34 dB in 2.5 s, dips to
+  -64 and comes back to -55. The model's falls smoothly. A deep notch and a recovery need two near-equal components
+  that cancel, which the fit avoids because the dip costs E everywhere it is misplaced.
+- The rise is not done. The rule "within 30 % across the middle four octaves" holds at 3 of 13 keys.
+- The precursor is not modelled.
+- The recorded takes are taken to be anechoic (from memory of the collection's notes, not checked). If they are
+  not, the rise and the bloom include the room.
+
+**LISTEN FOR.**
+
+- The middle register's onset. Is it softer and less of a click than before? Does it now bloom into the note? Or
+  does it sound slow, like a pad?
+- Held notes from C3 to C5, 10 s each. Is there any slow beating? Before, there was almost none. Now there is a
+  little more from C5 up.
+- The knock at A4 ff. Is it too quiet against the strings?
+- C8 to A6 at pp. Is the top too loud at pp?
+
+Sources for this section (marked as in L.14):
+
+- Askenfelt, A. "Observations on the transient components of the piano tone", STL-QPSR 34 (1993) and in
+  Askenfelt (ed.), Five lectures on the acoustics of the piano (1990). The touch precursor. [memory]
+- Goebl, W., Bresin, R. and Fujinaga, I. "Perception of touch quality in piano tones", JASA 136 (2014). The touch
+  noise is heard. [abstract]
+- Weinreich, G. "Coupled piano strings", JASA 62 (1977). [read, via L.3]
+- Gough, C. E. "The theory of string resonances on musical instruments", Acustica 49 (1981). [memory]
+- Aramaki, M., Bensa, J., Daudet, L., Guillemain, P. and Kronland-Martinet, R. "Resynthesis of coupled piano string
+  vibrations based on physical modeling", JNMR 30 (2002). [abstract]
+- Cheng, T., Dixon, S. and Mauch, M. "Modelling the decay of piano sounds", ICASSP (2015). Partial decay in two
+  stages, measured on many recorded notes. [abstract]
+- Hansen, N. "The CMA evolution strategy: a tutorial" (2016). [read, via 9.7]
+
 ## Sources
 
 - Askenfelt, A. and Jansson, E. V. "From touch to string vibrations", I: timing in the grand piano action, JASA 88

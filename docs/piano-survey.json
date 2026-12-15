@@ -5870,6 +5870,7 @@
     "parts": 45,
     "peak": -40.3,
     "attackMs": 40.63,
+    "riseMs": 46.49,
     "centroid": 568,
     "harm": 19.74,
     "bands": {
@@ -6268,6 +6269,7 @@
     "parts": 64,
     "peak": -19.2,
     "attackMs": 44.38,
+    "riseMs": 19.09,
     "centroid": 1069,
     "harm": 37.14,
     "bands": {
@@ -6738,6 +6740,7 @@
     "parts": 47,
     "peak": -40,
     "attackMs": 6.44,
+    "riseMs": 13.47,
     "centroid": 566,
     "harm": 18.47,
     "bands": {
@@ -7154,6 +7157,7 @@
     "parts": 51,
     "peak": -32.8,
     "attackMs": 15.19,
+    "riseMs": 18.21,
     "centroid": 567,
     "harm": 17.49,
     "bands": {
@@ -7603,6 +7607,7 @@
     "parts": 64,
     "peak": -25.1,
     "attackMs": 67.41,
+    "riseMs": 17.48,
     "centroid": 1054,
     "harm": 32.51,
     "bands": {
@@ -8079,6 +8084,7 @@
     "parts": 64,
     "peak": -16.9,
     "attackMs": 67.3,
+    "riseMs": 17.66,
     "centroid": 1021,
     "harm": 31.49,
     "bands": {
@@ -8555,6 +8561,7 @@
     "parts": 32,
     "peak": -49.8,
     "attackMs": 231.04,
+    "riseMs": 247.35,
     "centroid": 1501,
     "harm": 27.35,
     "bands": {
@@ -8886,6 +8893,7 @@
     "parts": 54,
     "peak": -31.5,
     "attackMs": 15.76,
+    "riseMs": 10.61,
     "centroid": 723,
     "harm": 13.17,
     "bands": {
@@ -9335,6 +9343,7 @@
     "parts": 64,
     "peak": -22.4,
     "attackMs": 14.4,
+    "riseMs": 13.33,
     "centroid": 902,
     "harm": 16.44,
     "bands": {
@@ -9805,6 +9814,7 @@
     "parts": 39,
     "peak": -39.1,
     "attackMs": 21.43,
+    "riseMs": 39.43,
     "centroid": 604,
     "harm": 9.24,
     "bands": {
@@ -10248,6 +10258,7 @@
     "parts": 55,
     "peak": -23.3,
     "attackMs": 50.54,
+    "riseMs": 24.04,
     "centroid": 733,
     "harm": 11.22,
     "bands": {
@@ -10721,6 +10732,7 @@
     "parts": 62,
     "peak": -18.1,
     "attackMs": 54.49,
+    "riseMs": 26.33,
     "centroid": 948,
     "harm": 14.51,
     "bands": {
@@ -11200,6 +11212,7 @@
     "parts": 36,
     "peak": -39.1,
     "attackMs": 5.62,
+    "riseMs": 22.99,
     "centroid": 614,
     "harm": 7.88,
     "bands": {
@@ -11604,6 +11617,7 @@
     "parts": 49,
     "peak": -23.7,
     "attackMs": 4.72,
+    "riseMs": 8.14,
     "centroid": 712,
     "harm": 9.14,
     "bands": {
@@ -12059,6 +12073,7 @@
     "parts": 64,
     "peak": -17.9,
     "attackMs": 4.88,
+    "riseMs": 8.53,
     "centroid": 898,
     "harm": 11.52,
     "bands": {
@@ -12520,6 +12535,7 @@
     "parts": 32,
     "peak": -41.2,
     "attackMs": 11.2,
+    "riseMs": 31.88,
     "centroid": 675,
     "harm": 6.13,
     "bands": {
@@ -12915,6 +12931,7 @@
     "parts": 46,
     "peak": -26.6,
     "attackMs": 11.34,
+    "riseMs": 11,
     "centroid": 709,
     "harm": 6.44,
     "bands": {
@@ -13367,6 +13384,7 @@
     "parts": 54,
     "peak": -17.9,
     "attackMs": 11.38,
+    "riseMs": 10.82,
     "centroid": 875,
     "harm": 7.95,
     "bands": {
@@ -13822,6 +13840,7 @@
     "parts": 30,
     "peak": -42.1,
     "attackMs": 15.9,
+    "riseMs": 16.01,
     "centroid": 737,
     "harm": 5.63,
     "bands": {
@@ -14190,6 +14209,7 @@
     "parts": 41,
     "peak": -25.5,
     "attackMs": 20.75,
+    "riseMs": 14.17,
     "centroid": 798,
     "harm": 6.09,
     "bands": {
@@ -14633,6 +14653,7 @@
     "parts": 48,
     "peak": -16.4,
     "attackMs": 20.68,
+    "riseMs": 12.38,
     "centroid": 1012,
     "harm": 7.73,
     "bands": {
@@ -15085,6 +15106,7 @@
     "parts": 25,
     "peak": -35.9,
     "attackMs": 13.74,
+    "riseMs": 13.4,
     "centroid": 675,
     "harm": 3.64,
     "bands": {
@@ -15471,6 +15493,7 @@
     "parts": 32,
     "peak": -25.3,
     "attackMs": 13.13,
+    "riseMs": 13.11,
     "centroid": 737,
     "harm": 3.97,
     "bands": {
@@ -15884,6 +15907,7 @@
     "parts": 35,
     "peak": -14.9,
     "attackMs": 13.08,
+    "riseMs": 12.9,
     "centroid": 960,
     "harm": 5.18,
     "bands": {
@@ -16330,6 +16354,7 @@
     "parts": 27,
     "peak": -39.6,
     "attackMs": 53.51,
+    "riseMs": 44.54,
     "centroid": 937,
     "harm": 4.25,
     "bands": {
@@ -16692,6 +16717,7 @@
     "parts": 29,
     "peak": -31.4,
     "attackMs": 21,
+    "riseMs": 20.45,
     "centroid": 961,
     "harm": 4.36,
     "bands": {
@@ -17087,6 +17113,7 @@
     "parts": 36,
     "peak": -19.2,
     "attackMs": 20.61,
+    "riseMs": 16.03,
     "centroid": 1242,
     "harm": 5.63,
     "bands": {
@@ -17500,6 +17527,7 @@
     "parts": 22,
     "peak": -42.5,
     "attackMs": 36.58,
+    "riseMs": 14.97,
     "centroid": 761,
     "harm": 2.9,
     "bands": {
@@ -17811,6 +17839,7 @@
     "parts": 24,
     "peak": -29.7,
     "attackMs": 25.1,
+    "riseMs": 14.76,
     "centroid": 678,
     "harm": 2.59,
     "bands": {
@@ -18194,6 +18223,7 @@
     "parts": 31,
     "peak": -14.5,
     "attackMs": 28.55,
+    "riseMs": 15.28,
     "centroid": 1078,
     "harm": 4.11,
     "bands": {
@@ -18622,6 +18652,7 @@
     "parts": 16,
     "peak": -42.1,
     "attackMs": 6.37,
+    "riseMs": 25.28,
     "centroid": 839,
     "harm": 2.69,
     "bands": {
@@ -18936,6 +18967,7 @@
     "parts": 20,
     "peak": -29,
     "attackMs": 26.15,
+    "riseMs": 15.37,
     "centroid": 870,
     "harm": 2.79,
     "bands": {
@@ -19304,6 +19336,7 @@
     "parts": 27,
     "peak": -16.2,
     "attackMs": 26.19,
+    "riseMs": 16.01,
     "centroid": 1181,
     "harm": 3.79,
     "bands": {
@@ -19696,6 +19729,7 @@
     "parts": 17,
     "peak": -48.6,
     "attackMs": 198.57,
+    "riseMs": 202.29,
     "centroid": 1295,
     "harm": 2.94,
     "bands": {
@@ -19977,6 +20011,7 @@
     "parts": 16,
     "peak": -26.8,
     "attackMs": 12.7,
+    "riseMs": 12.81,
     "centroid": 803,
     "harm": 1.82,
     "bands": {
@@ -20312,6 +20347,7 @@
     "parts": 21,
     "peak": -15.7,
     "attackMs": 12.74,
+    "riseMs": 12.77,
     "centroid": 1067,
     "harm": 2.42,
     "bands": {
@@ -20674,6 +20710,7 @@
     "parts": 16,
     "peak": -36.7,
     "attackMs": 11.7,
+    "riseMs": 11.56,
     "centroid": 780,
     "harm": 1.49,
     "bands": {
@@ -20967,6 +21004,7 @@
     "parts": 14,
     "peak": -25.4,
     "attackMs": 14.51,
+    "riseMs": 11.7,
     "centroid": 743,
     "harm": 1.42,
     "bands": {
@@ -21263,6 +21301,7 @@
     "parts": 17,
     "peak": -10.7,
     "attackMs": 9.48,
+    "riseMs": 10.34,
     "centroid": 1091,
     "harm": 2.08,
     "bands": {
@@ -21625,6 +21664,7 @@
     "parts": 13,
     "peak": -38.3,
     "attackMs": 6.21,
+    "riseMs": 6.3,
     "centroid": 952,
     "harm": 1.28,
     "bands": {
@@ -21870,6 +21910,7 @@
     "parts": 11,
     "peak": -22.1,
     "attackMs": 6.05,
+    "riseMs": 6.08,
     "centroid": 954,
     "harm": 1.29,
     "bands": {
@@ -22112,6 +22153,7 @@
     "parts": 13,
     "peak": -12.1,
     "attackMs": 6.1,
+    "riseMs": 6.73,
     "centroid": 1130,
     "harm": 1.52,
     "bands": {
@@ -22411,6 +22453,7 @@
     "parts": 12,
     "peak": -39.7,
     "attackMs": 5.92,
+    "riseMs": 5.56,
     "centroid": 988,
     "harm": 1.12,
     "bands": {
@@ -22644,6 +22687,7 @@
     "parts": 12,
     "peak": -30.5,
     "attackMs": 4.2,
+    "riseMs": 3.63,
     "centroid": 1033,
     "harm": 1.17,
     "bands": {
@@ -22880,6 +22924,7 @@
     "parts": 11,
     "peak": -17.2,
     "attackMs": 3.65,
+    "riseMs": 3.54,
     "centroid": 1192,
     "harm": 1.35,
     "bands": {
@@ -23131,6 +23176,7 @@
     "parts": 7,
     "peak": -43.6,
     "attackMs": 15.01,
+    "riseMs": 14.63,
     "centroid": 1236,
     "harm": 1.19,
     "bands": {
@@ -23298,6 +23344,7 @@
     "parts": 8,
     "peak": -31.1,
     "attackMs": 8.44,
+    "riseMs": 8.82,
     "centroid": 1046,
     "harm": 1.01,
     "bands": {
@@ -23483,6 +23530,7 @@
     "parts": 8,
     "peak": -17.3,
     "attackMs": 8.8,
+    "riseMs": 10.07,
     "centroid": 1155,
     "harm": 1.11,
     "bands": {
@@ -23689,6 +23737,7 @@
     "parts": 9,
     "peak": -40.9,
     "attackMs": 33.22,
+    "riseMs": 38.68,
     "centroid": 1276,
     "harm": 1.02,
     "bands": {
@@ -23874,6 +23923,7 @@
     "parts": 8,
     "peak": -25.5,
     "attackMs": 7.94,
+    "riseMs": 7.96,
     "centroid": 1186,
     "harm": 0.95,
     "bands": {
@@ -24050,6 +24100,7 @@
     "parts": 6,
     "peak": -10.6,
     "attackMs": 7.51,
+    "riseMs": 7.78,
     "centroid": 1310,
     "harm": 1.05,
     "bands": {
@@ -24220,6 +24271,7 @@
     "parts": 7,
     "peak": -41.4,
     "attackMs": 43.74,
+    "riseMs": 43.33,
     "centroid": 1451,
     "harm": 0.82,
     "bands": {
@@ -24378,6 +24430,7 @@
     "parts": 6,
     "peak": -31.4,
     "attackMs": 12.72,
+    "riseMs": 12.83,
     "centroid": 1300,
     "harm": 0.74,
     "bands": {
@@ -24524,6 +24577,7 @@
     "parts": 6,
     "peak": -16.4,
     "attackMs": 12.56,
+    "riseMs": 12.45,
     "centroid": 1511,
     "harm": 0.86,
     "bands": {
@@ -24679,6 +24733,7 @@
     "parts": 7,
     "peak": -49.7,
     "attackMs": 100.86,
+    "riseMs": 99.84,
     "centroid": 4667,
     "harm": 2.17,
     "bands": {
@@ -24821,6 +24876,7 @@
     "parts": 7,
     "peak": -36.4,
     "attackMs": 7.82,
+    "riseMs": 3.97,
     "centroid": 1408,
     "harm": 0.66,
     "bands": {
@@ -24976,6 +25032,7 @@
     "parts": 7,
     "peak": -17.2,
     "attackMs": 5.9,
+    "riseMs": 6.96,
     "centroid": 1822,
     "harm": 0.85,
     "bands": {
@@ -25137,6 +25194,7 @@
     "parts": 5,
     "peak": -33.3,
     "attackMs": 13.83,
+    "riseMs": 7.07,
     "centroid": 1507,
     "harm": 0.54,
     "bands": {
@@ -25264,6 +25322,7 @@
     "parts": 4,
     "peak": -40.9,
     "attackMs": 29.25,
+    "riseMs": 50.39,
     "centroid": 1325,
     "harm": 0.39,
     "bands": {
@@ -25373,6 +25432,7 @@
     "parts": 4,
     "peak": -25.9,
     "attackMs": 8.91,
+    "riseMs": 8.62,
     "centroid": 1890,
     "harm": 0.52,
     "bands": {
@@ -25489,6 +25549,7 @@
     "parts": 4,
     "peak": -33.5,
     "attackMs": 11.32,
+    "riseMs": 11.56,
     "centroid": 1618,
     "harm": 0.41,
     "bands": {
@@ -25601,6 +25662,7 @@
     "parts": 5,
     "peak": -48.5,
     "attackMs": 50.43,
+    "riseMs": 64.29,
     "centroid": 1197,
     "harm": 0.39,
     "bands": {
@@ -25712,6 +25774,7 @@
     "parts": 2,
     "peak": -24.3,
     "attackMs": 4.76,
+    "riseMs": 9.68,
     "centroid": 1898,
     "harm": 0.44,
     "bands": {
