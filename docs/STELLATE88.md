@@ -8020,6 +8020,62 @@ high pass, the coupled band and notch, the bands fixed in Hz, the sequencer step
 trigger delay, the switch's 24 stages, the cabinet whole). Levels are heard as pitch (a CV into FREQ): a LIVE voice is
 made as loud as its print, so loudness does not compare across designs.
 
+**49.8 THE WEST 200 MODULES: the cream numbered panels as a rack** (2026-12-15). Three libraries beside `west.spl`,
+`ui/spl/libraries/modular/west200.spl` (the sources, with `west200-shapers.spl` and `west200-control.spl`; use
+"west200" brings all three), build the West Coast school's numbered 200-series panels and the 208 suitcase
+instrument's from the blocks alone: no new block, no engine change. Each is marked `# @module` (titles WEST 258 DUAL to
+WEST 256 CV MIX, 16 characters at most, as a module's name is kept). Two racks: `ui/spl/racks/west-200.spl` (16
+modules, 244 instructions, 677 cycles: a 281 cycling as the clock, its peak moving the 245 and striking the 292, the
+259 through the 285's clang, a 258 a fifth under through the 291 struck by the 281's quadrature channel, the 266's
+wander and stored random, the 207 and the 277) and `west-208.spl` (8 modules, 159 instructions: the pulser, the
+five-stage sequencer, the envelope, the complex oscillator, two gates).
+
+Three kinds of signal, as the panels kept them: audio; control voltages, 0 to 1 (octaves into a PITCH), each leaving
+its module through a CONTROL so DESIGN draws its cable in a control's colour; pulses, 0 or 1, on jacks named PULSE,
+STAGE, PEAK or GATE. The rack view colours cables by their order, so there the kind is in the jack's name.
+
+- 258 DUAL (two oscillators at FREQ A and B times the key; SHAPE A sine to saw, SHAPE B sine to square, a MIX of the
+  driven triangle and the wave). 259 COMPLEX and 208 COMPLEX (`complexbody`: a modulation oscillator, MOD FREQ, its
+  saw, square and triangle out; FM INDEX through zero and AM INDEX on the principal; the timbre section a FOLD, TIMBRE
+  its gain 1 to 7, SYMMETRY an offset before it, ORDER a MIX toward the fold folded again; each with its CV).
+- 266 RANDOM, the source of uncertainty: NOISE; FLUCT 1 and 2 (DRIFTs at RATE 1 and 2, 0 to 1); at each pulse of its
+  CLOCK (HERTZ into a square) or PULSE IN, STORED (noise caught, pulled to the middle by SPREAD), QUANTISED (one of
+  STATES levels: the level times STATES, rounded by a QUANT as twelfths, over STATES less 1) and HELD (SAMPLE IN, FLUCT
+  1 until cabled). 218 KEYS: PITCH (TRANSPOSE: the oscillators follow the key), PRESSURE (the velocity while held),
+  PULSE (4 ms at the touch), GATE.
+- 292 GATES (four LPG blocks: CV plus OFFSET, MODE 0 both, 1 the level, 2 the tone; FALL 300 ms; the filter a harmonic,
+  40 open and six octaves shut) and 208 GATES (two). 291 FILTER (three SVFs, BAND, LOW and HIGH; FREQUENCY in Hz, FREQ
+  CV in octaves through a KNOB whose X is cabled, lo 1, hi 2, exponential: 2 to the CV). 285 SHIFTER (two chains of
+  three all-passes, their Hz and Qs found by a search, a quarter cycle apart within 3.9 degrees from 60 Hz to 10 kHz,
+  about 30 dB of the wrong sideband left; times the sine and cosine of a RAMP at SHIFT Hz, SHIFT CV 500 Hz a unit: UP,
+  DOWN; PRODUCT, IN times CARRIER, the sine until cabled). 296 BANDS (a low pass at 100 Hz, fourteen band-passes, Q 8,
+  150 Hz to 8 kHz, a high pass at 10 kHz, all in Hz; a LEVEL each, or a voltage at its CV; a FOLLOW each, ENV 1 to 16;
+  ODD, EVEN and OUT). 277 DELAY and 207 MIXER: a voice keeps no delay lines, so their repeats and springs are the BBD
+  and SPRING inserts put on the rack's track when they are made, as the 905's.
+- 281 FUNCS (`channel`: four FUNCs fired by PULSE IN, the key's GATE until cabled; MODE 0 transient, 1 cycling, 2
+  sustained; OUT and PEAK, a pulse over 0.95; QUAD 2 and QUAD 4 fire the second of a pair as the first passes half
+  way, a MIX between its own pulse and that: cycling together, a quarter cycle apart). 208 ENV (one such channel).
+  280 ENV (ATTACK, SUSTAIN, DECAY: a pulse stretched SUSTAIN seconds by a SLEW, then a held FUNC). 208 PULSER (a FUNC
+  cycling over PERIOD, its PULSE the period's last tenth, so what it moves plays its first stage first; RAMP).
+- 245 SEQ (five stages, three rows), 246 SEQ (sixteen, two) and 208 SEQ (five, two), `stepper`: moved on by a pulse,
+  not a clock. A voice has no counter and refuses feedback, so the count is an oscillator's phase that moves only
+  while a pulse does: each pulse made a FUNC exactly 16 samples up and 16 down (steps of a sixteenth, which add
+  exactly), that less 1 the VCO's FM, so between pulses its frequency is 0; at 3000.003 over STAGES Hz the phase moves a
+  stage a pulse and always wraps. The phase times STAGES is caught by an SH once a second FUNC says the step is over
+  (the saw's band-limiting smears the wrap for two samples), compared with each stage's place for STAGE 1 to N, and
+  each row is a GAIN a stage on that gate, added. RESET syncs the VCO. STAGES (a knob) sets how many it goes round.
+- 257 PROCESS (two halves: two inputs scaled, SCALE negative turns one over, OFFSET, a SLEW of RISE and FALL; OUT and
+  INV, 1 less it). 256 CV MIX (four, a level each, and OFFSET).
+
+Not done: the 248 MARF (a stage's own time would set the rate that picks the stage: feedback), the 265 (the 266's
+older panel), the 227 interface (the 207 stands for the output), the 216 and 217 (the 218 is the keyboard), the 284
+(the 280 and 281 cover it), the 291's second filter, the 296's band list checked against a real one. Nothing judged by
+ear. Tests: the West 200 modules' unit test in tests/, named for the maker (each module built from an empty machine,
+cabled, compiled LIVE and heard through the browser's engine: the shapes, the fold's harmonics and its symmetry's even
+ones, the gates' slow fall and their three modes, the function generators in time and in quadrature, the source of
+uncertainty in range and quantised, the sequencers stepping, wrapping, reset and shortened, the shifter's sidebands, the
+bands and their followers, the processors, ADD MODULE for every module, and both racks heard on their beat).
+
 ## 50. THE LIBRARY of themes and drum patterns (2026-12-11, roadmap 3)
 
 The factory's patterns, to pick from: every drum pattern of the 516 genres (307 different ones: a pattern many genres
