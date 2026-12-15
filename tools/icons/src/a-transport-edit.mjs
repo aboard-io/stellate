@@ -99,6 +99,7 @@ export const icons = {
   more16: { is: 'three dots: there is more', lint: { weight: 'an ellipsis: three dots in a row, light by nature' },
     16: P => P.rect(2, 7, 3, 3, 'm').rect(6, 7, 3, 3, 'm').rect(10, 7, 3, 3, 'm').outline(),
     12: P => P.rect(2, 5, 2, 2, 'm').rect(5, 5, 2, 2, 'm').rect(8, 5, 2, 2, 'm').outline(),
+    24: P => P.rect(2, 10, 4, 4, 'm').rect(10, 10, 4, 4, 'm').rect(18, 10, 4, 4, 'm').outline(),
     32: P => P.disc(7, 16, 3, 'm').disc(16, 16, 3, 'm').disc(25, 16, 3, 'm').outline().px(5, 14, 'W').px(14, 14, 'W').px(23, 14, 'W') },
 
   // ---------------------------------------------------------------- arrows: one blue arrow, four ways
