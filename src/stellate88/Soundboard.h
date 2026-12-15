@@ -49,7 +49,7 @@ class Soundboard {
             third.tune(rate, 3 * f * (1 + 4 * stiff), time * 0.56, f * 3.3 < rate * 0.45 ? 0.46f : 0);
         }
         bool quiet() const {
-            return center.quiet() && (!struck || (low.quiet() && high.quiet() && second.quiet() && third.quiet()));
+            return center.quiet() && second.quiet() && third.quiet() && (!struck || (low.quiet() && high.quiet()));
         }
     } courses[88];
     struct Path {
@@ -81,6 +81,9 @@ class Soundboard {
     }
 
 public:
+    // (PIANO, docs/PIANO.md: the open strings that were not struck ring at their second and third partials too, not
+    // only their fundamentals. Off, as it was, for every other patch)
+    bool partials = false;
     void reset() {
         for (auto& c : courses) c = {};
         for (auto& p : path) {
@@ -139,7 +142,7 @@ public:
                 Course& c = courses[k];
                 const float in = open[k] ? x + wash : 0, damp = open[k] ? 0 : stop;
                 const float mid = c.center.tick(in, damp);
-                if (!c.struck) { sum += mid; continue; }
+                if (!c.struck) { sum += partials ? mid + c.second.tick(in, damp) + c.third.tick(in, damp) : mid; continue; }
                 const float low = c.wires >= 2 ? c.low.tick(in, damp) : 0;
                 const float high = c.wires == 3 ? c.high.tick(in, damp) : 0;
                 sum += (mid + low + high) * (c.wires == 3 ? 0.56f : c.wires == 2 ? 0.75f : 1.f);

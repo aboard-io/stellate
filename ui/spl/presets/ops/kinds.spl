@@ -66,6 +66,12 @@ push(presets, op({name: "SPIRAL GROWL", cat: "CHAOS", op: {type: "CHAOS", wave: 
 push(presets, op({name: "LOGISTIC GLITCH", cat: "CHAOS", op: {type: "CHAOS", wave: 2, pos: 110, posY: 0, env: env(1, 300, 60, 150)}}))
 push(presets, op({name: "BOOMERANG WIND", cat: "CHAOS", op: {type: "CHAOS", wave: 3, pos: 90, posY: 100, env: env(400, 800, 80, 1500)}}))
 
+# ---- PIANO: a grand by physical model, the hammer, strings and board its own
+push(presets, op({name: "PLAIN GRAND", cat: "PIANO", op: {type: "PIANO", wave: 0, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50}}))
+push(presets, op({name: "SOFT PEDAL", cat: "PIANO", op: {type: "PIANO", wave: 1, vel: 0, pos: 40, posY: 64, posZ: 64, damp: 50, snap: 50}}))
+push(presets, op({name: "HARD HAMMERS", cat: "PIANO", op: {type: "PIANO", wave: 0, vel: 0, pos: 100, posY: 64, posZ: 72, damp: 45, snap: 60}}))
+push(presets, op({name: "OLD UPRIGHT", cat: "PIANO", op: {type: "PIANO", wave: 0, vel: 0, pos: 80, posY: 40, posZ: 90, detune: 40, damp: 30, snap: 80, sub: 40}}))
+
 # ---- SHAPER COMPLEX: the west coast's complex oscillator (a modulation oscillator bending the wave, a folder after)
 push(presets, op({name: "WEST COAST PLUCK", cat: "SHAPER", op: {type: "SHAPER", wave: 2, pos: 20, posY: 90, posZ: 64, dens: 20, damp: 43, pw: 0, env: env(1, 500, 0, 300)}}))
 push(presets, op({name: "BONGO FOLD", cat: "SHAPER", op: {type: "SHAPER", wave: 2, pos: 10, posY: 110, posZ: 50, dens: 40, damp: 64, pw: 30, env: env(1, 250, 0, 150)}}))

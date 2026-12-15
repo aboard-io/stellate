@@ -337,6 +337,7 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `T_CHAOS` | 12, 16, 24, 32 | a double pendulum: two arms that never swing the same way twice | fm.wide, op.kind, operator card (v-sound), lo-sound:225 |
 | `T_FM6` | 12, 16, 24, 32 | three stacks of two boxes: six operators, each modulating the one under it | fm.wide, op.kind, operator card (v-sound), lo-sound:225 |
 | `T_FM4` | 12, 16, 24, 32 | two stacks of two boxes: four operators, each modulating the one under it | fm.wide, op.kind, operator card (v-sound), lo-sound:225 |
+| `T_PIANO` | 12, 16, 24, 32 | a felt hammer rising to the strings: a grand piano, modelled | fm.wide, op.kind, operator card (v-sound), lo-sound:225 |
 
 ## Wavetable tools
 

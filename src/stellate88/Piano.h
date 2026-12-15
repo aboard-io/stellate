@@ -1,0 +1,70 @@
+// PIANO: a grand piano by physical model, no samples (docs/PIANO.md, the theory and the targets). A felt hammer is
+// solved against the string's modes while it touches them; the string is a bank of stiff-string modes with
+// frequency-dependent loss; a key's one to three unison strings are coupled through the bridge (Weinreich 1977) and
+// their vertical and horizontal motions ring as eigenmodes worked out once, when the hammer has gone (the prompt sound
+// and the aftersound, and the beating that differs partial to partial); the soundboard is a modal body that also sets
+// the bridge's coupling at each partial; the case knocks; the dampers fall on key up, except in the top octave and a
+// half; the tuning is stretched from the strings' own inharmonicity (Railsback). The sustain pedal holds the key (the
+// engine's), and the track's soundboard (Soundboard.h) rings the other open strings.
+//
+// Everything a key is made of is in one place, the tables at the top of Piano.cpp, as smooth functions of the key
+// (knots joined straight, or exponentials) with their units; design() below reads them into a Key.
+#pragma once
+
+namespace s88 {
+namespace piano {
+
+// What the player sets (the operator's fields; Kinds.cpp PIANO_FIELDS says which field is which). Each 0..1, 0.5 the
+// table's value, unless said
+struct Settings {
+    double hammer = 0.5;  // HAMMER: the felt, soft to hard. K x 10^(+-0.6), p +-0.3
+    double strike = 0.5;  // STRIKE: the strike point, x 0.66 (nearer the agraffe) to x 1.5
+    double stiff = 0.5;   // STIFF: inharmonicity, B x 1/4 to x 4
+    double detune = 1;    // DETUNE: the unisons' mistuning, x this (the operator's 0..100 over 12: 12 is the table)
+    double decay = 0.5;   // DECAY: how long the strings ring. Every loss x 4 (0) to x 1/4 (1)
+    double body = 0.5;    // BODY: the soundboard's resonances and the case's knock, none (0) to twice (1)
+    double lid = 0;       // LID: 0 open, 1 shut (the treble cut a shut lid makes)
+    double stretch = 1;   // the Railsback stretch x this (the operator's dens, 0..100 over 50: 50 is the curve; not on the card)
+    bool unaCorda = false; // UNA CORDA: the action shifted, the hammer misses one string of two or three
+};
+
+// A key as built
+struct Key {
+    double key;     // the key, 21 (A0) .. 108 (C8); fractional between
+    int strings;    // strings a key: 1 below G1 (31), 2 to G2 (43), 3 above
+    double B;       // inharmonicity: f_n = n f0 sqrt(1 + B n^2)
+    double L;       // speaking length, m
+    double T;       // tension a string, N
+    double Mh;      // hammer mass, kg
+    double p;       // felt exponent: F = K c^p
+    double K;       // felt stiffness, N / m^p
+    double mu;      // felt hysteresis (Hunt and Crossley: F = K c^p (1 + mu dc/dt)), s/m
+    double x0;      // strike point, a fraction of L from the agraffe
+    double width;   // the hammer's contact width on the string, m
+    double sigma;   // a string's loss, the frequency-independent part (b1), 1/s of amplitude
+    double b3;      // and the part that grows with frequency: sigma_n = sigma + b3 w_n^2, s
+    double eps;     // the bridge's coupling, a string, 1/s (its real part the energy the board takes: the prompt sound)
+    double horiz;   // the horizontal polarisation's share of the blow, 0..1
+    double uneven;  // how unevenly the hammer meets the strings of a unison, 0..1
+    double detune;  // the unison's spread, cents
+    double damper;  // the damper's loss at the fundamental, 1/s (0: no damper, the top octave and a half)
+    double damperMs;// how long after key up the felt lands, ms
+    double knock;   // the case's knock against the strings, linear
+    double gain;    // the output's trim, linear
+    double cents;   // stretch: cents from equal temperament at A440
+};
+
+// the tables (key: 21..108)
+double inharmonicity(double key);                // B, fitted to the repo's recordings (docs/PIANO.md 3.1)
+double stretchCents(double key, double bScale);  // the stretch a tuner would set from B (Railsback 1938)
+double hammerSpeed(double vel);                  // the hammer's speed, m/s, from a velocity 0..1
+double stretchOf(int key);                       // stretchCents at the table's B, kept for the 88 keys (the track's board)
+Key design(double key, const Settings& s);
+
+// what the last note's hammer did (for the tests): contact in ms (first touch to last parting), the number of
+// separate contacts, the peak force in newtons, the modes it started and the modes sounding now
+struct Probe { double contactMs = 0; int contacts = 0; double peakForce = 0; int modesStarted = 0, modesNow = 0, partials = 0; };
+Probe probe(const float* mem);
+
+} // namespace piano
+} // namespace s88

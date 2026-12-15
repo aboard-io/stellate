@@ -200,6 +200,17 @@ const FM4 = {
   32: opsIcon([4, 18], 10, 5, 7, 17, 10, 1),
 };
 
+// ---------------------------------------------------------------- PIANO: a felt hammer rising to the strings
+// the strings (yellow) across the top, the hammer's felt head (red) under them on its wooden shank
+// spec: per size, the strings (x, y, w, h), the head (x, y, w, h), the shank (x, y, w, h)
+const hammerIcon = (st, hd, sh) => P => P.rect(...sh, 'o').rect(...hd, 'r').rect(...st, 'y').outline();
+const PIANO = {
+  12: hammerIcon([1, 2, 10, 2], [4, 5, 4, 3], [5, 8, 2, 3]),
+  16: hammerIcon([2, 2, 12, 2], [5, 5, 6, 4], [7, 9, 2, 5]),
+  24: hammerIcon([2, 3, 20, 3], [8, 7, 8, 6], [11, 13, 2, 8]),
+  32: hammerIcon([3, 4, 26, 4], [10, 9, 12, 9], [14, 18, 4, 11]),
+};
+
 const KINDS = {
   PHYS: ['a row of organ pipes on their wind chest: a body blown, bowed or struck', PHYS],
   ADD: ['the drawbars of an organ, pulled out: partials added up', ADD],
@@ -213,6 +224,7 @@ const KINDS = {
   CHAOS: ['a double pendulum: two arms that never swing the same way twice', CHAOS],
   FM6: ['three stacks of two boxes: six operators, each modulating the one under it', FM6],
   FM4: ['two stacks of two boxes: four operators, each modulating the one under it', FM4],
+  PIANO: ['a felt hammer rising to the strings: a grand piano, modelled', PIANO],
 };
 export const icons = {};
 for (const [k, [is, d]] of Object.entries(KINDS)) icons['T_' + k] = { is, 32: d[32], 24: d[24], 16: d[16], 12: d[12] };
