@@ -214,6 +214,17 @@ const patchOfT = t => { const tr = M.song.tracks[t]; return tr ? (tr.mode === 3 
 const PPt = (/** @type {number} */ t) => { const tr = M.song.tracks[t]; return tr.mode === 3 ? ['tracks', t, 'kit', Math.min(U.pad, (tr.kit || []).length - 1)] : ['tracks', t, 'patch']; };
 const routesTo = (/** @type {ModDest} */ dest) => { const p = patchOfT(dest.t); return ((p && p.mod) || []).map(/** @returns {[Route, number]} */ (m, k) => [m, k]).filter(([m]) => assigned(m) && dstId(m) === dest.id && m.src > 0 && m.amt !== 0); };
 A.routesTo = routesTo;
+// (57.9) how far the routes to a destination move a value of the range min..max from v: [lo, hi], or null when none
+// does. An amount in % is of the range; the LFOs and RANDOM swing both ways, the other sources one way, the amount's
+// sign (a radar's spoke draws it)
+const BOTH_WAYS = new Set([2, 3, 4, 8, 12, 13]); // LFO 1, LFO 2, GLOBAL LFO, RANDOM, LFO 3, LFO 4 (M.MOD_SRCS)
+A.modReach = (/** @type {ModDest} */ dest, /** @type {number} */ v, /** @type {number} */ min, /** @type {number} */ max) => {
+  const rs = routesTo(dest); if (!rs.length) return null;
+  let lo = v, hi = v;
+  for (const [m] of rs) { if (unitOf(m).unit !== '%') continue; const d = m.amt / 100 * (max - min);
+    if (BOTH_WAYS.has(m.src)) { lo -= Math.abs(d); hi += Math.abs(d); } else if (d < 0) lo += d; else hi += d; }
+  return lo === hi ? null : [Math.max(min, lo), Math.min(max, hi)];
+};
 const LFO_SRCS = [2, 3, 12, 13]; // LFO 1 .. 4 in M.MOD_SRCS
 const okDest = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !!M.destOf(a.dst) && a.dst !== 'OFF' && !!c.s.tracks[a.t != null ? a.t : c.t];
 const anyDest = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const ds = M.DESTS.filter(x => x.id !== 'OFF'); return { dst: ds[rnd(r, ds.length)].id, t: rnd(r, c.s.tracks.length) }; };

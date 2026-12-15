@@ -22,7 +22,7 @@ Everything on screen is one of these, drawn by the toolkit (`ui/os/toolkit/kit.j
 | Text | a name, a search, a script | `K.textField` |
 
 A meter is a bar nobody can move. A **shape** is a picture that is its own control (an envelope, an effect's picture,
-an X-Y point, a cube, a note grid): every handle on it is a bar's value drawn another way (rule 9).
+an X-Y point, a cube, a radar, a note grid): every handle on it is a bar's value drawn another way (rule 9).
 
 **The cube** (`K.cube`) is the one shape for anything that is a place in three axes: an oscillator's wave set, an LFO's,
 the sung vowels, the harmony lattice, the rhythm cube. A page describes it (its lattice, wrapped axes, the point as
@@ -169,9 +169,30 @@ picture (docs/PICTURES.md), a filter's cutoff and resonance as one point. Each h
 badges, and a right-click offers MODULATE and AUTOMATE. A shape replaces the bars it stands for; it does not sit
 beside them.
 
-No radar: its axes are unrelated and its area means nothing, so values that only share a scale stay bars, in rows
-that share their columns. An effect draws what it does (docs/PICTURES.md). Use an X-Y point for two values turned together, a cube for three that are a place (and the paths through it). Use bars
-for everything else.
+An effect draws what it does (docs/PICTURES.md). Use an X-Y point for two values turned together, a cube for three
+that are a place (and the paths through it). Use bars for everything else, with one exception: a modelled instrument.
+
+**The radar** (`K.radar`, `ui/os/toolkit/form.js`) is for one thing only: the numbers of one modelled instrument, a
+kind's fields (`M.KINDS`, spec 57.9), one spoke each, clockwise from the top in the table's order. Its axes are no more
+related than any other row of bars and its area still means nothing, so it is not used for a group of settings that
+merely share a scale (the voice's KEY, DRIVE, WIDTH; THE SINGER's six; any page's levels: those stay bars). What
+earns it here is the outline: a kind's numbers together are one instrument, its shape the instrument at a glance, and
+a saved shape a sub-instrument. So the radar always shows two outlines, the shape now filled in the kind's own colour
+(`G` `opPIANO`, `opWIND`, ...) and, dotted over it, the shape of the operator sound it was loaded as (none: the kind's
+defaults), so any change shows. Never a radar without its ghost, and never a radar beside bars for the same values.
+- Each corner is the field's bound control (`op.value`): drag it along its spoke (the value under the pointer, shift a
+  quarter as fast, `K.pointHands`, the bar's own code), the wheel steps it, a double-click resets it, a right-click
+  offers MODULATE and AUTOMATE for that field (the same destination the bar had). A press anywhere in the well takes
+  the nearest spoke. A click on a name types the value. Pressed last, the arrow keys choose a spoke and step it.
+- The spoke in hand shows its value where its name was, on the kind's colour.
+- A route that moves a field: the name in the M badge's cyan, the M in the tooltip, and the reach of the routes drawn
+  along the spoke in cyan (both ways for an LFO or RANDOM, one way for the rest).
+- A field the model does not have is not a spoke (the shape is the model's own). Fewer than three numbers, or a box
+  whose names will not fit round a shape at least 44 px across without touching, and the radar draws its spokes as bars,
+  two a row, `K.ROW` apart, with the same hands: one element, two steps of its ladder. It is an ellipse where its box
+  is wide (at most twice as wide as tall), so a card's short box still gives the shape room. Its names are 'small'.
+- Above it on the card, one row: the operator sound it was loaded as (the pick of the kind's sounds, the star) and
+  KEEP (`op.keep`), which saves the operator as an operator sound of your own and makes it the ghost.
 
 ## 10. Modulate from where you are
 
@@ -295,7 +316,8 @@ drawing.
 (taps), gain against frequency (response), out against in (transfer), one period of a movement (cycle), a place
 (field). An SPL effect names it (`picture`, `handle`); a built-in takes its port's, by data (`M.FX_PICTURE`). An effect
 whose sound has no such shape (chance, noise, pitch, a key it listens to) has its SETTING cube as its face. Values
-that are neither a shape nor a place stay bars. No radar, and nothing drawn that can be dragged but means nothing.
+that are neither a shape nor a place stay bars. No radar (that is a modelled instrument's alone, rule 9), and nothing
+drawn that can be dragged but means nothing.
 
 **Sizes.** By the shorter side: under 40 px a glyph; under 70 px the drawing alone; from 70 px the handles and their
 values in units under it, each whole or left out.

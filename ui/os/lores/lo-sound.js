@@ -127,6 +127,11 @@ LO.SHEETS.padSounds = () => presetSheet({ for: 'pad', pad: U.pad })();
 /** @param {Partial<Operator>} op @param {number} k @returns {CubeDesc} */
 const cubeOf = (op, k) => Object.assign(V.opCubeDesc(/** @type {Operator} */ (op), k), { views: /** @type {CubeViewName[]} */ (['slices']) });
 
+// (57.9) OPERATOR SOUNDS for the operator shown: the kind's own and the ones kept (KEEP), each loaded into it alone
+LO.SHEETS.opSounds = () => { const k = U.op | 0, pk = window.S88App.presetPicker({ for: 'op', op: k }); let cat = '';
+  /** @type {LoItem[]} */ const items = [];
+  for (const it of pk.items) { if (it.cat !== cat) { cat = it.cat; items.push({ head: cat }); } items.push({ label: it.name, cmd: 'preset.load', args: { for: 'op', name: it.name, op: k } }); }
+  return { title: 'OPERATOR SOUNDS', items }; };
 // ======================================================================= OPERATOR: one at a time
 /** @param {Rect} r @param {LoPage} p */
 function operator(r, p) {
@@ -179,6 +184,11 @@ function operator(r, p) {
     // (spec 57) a kind's fields, from the engine's table (M.KINDS)
     const rsy = window.S88App.isResynth(/** @type {any} */ (op)); // (57.8: ADD on RESYNTH, what it kept and ANALYSE)
     if (rsy) rows.push(B('op.resynth', { k }, /** @type {any} */ (op).rs ? 'ANALYSE AGAIN' : 'ANALYSE: KEEP ITS PARTIALS', 'T_ADD'));
+    if (M.KINDS[t]) { // (57.9) the radar as a picture of the shape (the fields' own bars below take the finger) and KEEP, which keeps it as an operator sound
+      const sp = V.kindSpokes(/** @type {Operator} */ (op), k);
+      rows.push({ row: [B('lo.sheet', { kind: 'opSounds' }, 'SOUNDS', 'star', { w: '2fr' }), B('op.keep', { k }, 'KEEP', 'save')] });
+      if (sp.length >= 3) rows.push({ h: 88, draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => { if (K.radarFits(sp, w, h)) K.radar('lo.radar' + k, x, y, w, h, sp, { col: /** @type {Colour} */ ('op' + t), still: true }); } });
+    }
     M.kindFields(op).forEach(q => rows.push(q[0] === 'fm' ? B('lo.view', { page: 'sound', v: 'fm' }, 'EDIT ' + (window.S88Fm.name(t, V.fmVoice(/** @type {Operator} */ (op))) || q[1]), 'T_' + t) : q[0] === 'partials' ? { h: 44, draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => (rsy ? V.rsBox : V.partialsBox)(/** @type {any} */ (op), k, x, y, w, h, 'op' + t) } : q[0] === 'sample' ? B('lo.sheet', { kind: 'opSample', k }, q[1] + ' ' + D.sampleLabel(op), 'oSAMPLE') : q[0] === 'table' ? { pick: 'op.table', args: { k }, label: 'SET' } : opRow(k, q[0], q[1])));
     const pitched = /** @type {any[]} */ (['FM', 'TABLE', 'PD', 'PLUCK']).includes(t) || !!M.KINDS[t] || (t === 'OSC' && (!noise || clocked));
     if (pitched) { ratio().forEach(x => rows.push(x)); rows.push(opRow(k, 'fine')); }

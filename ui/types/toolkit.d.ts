@@ -527,6 +527,13 @@ interface MenuButtonOpts extends ButtonOpts {
   menuW?: number; cols?: number;
 }
 /** a value bar's (K.bar) */
+/** a spoke of K.radar: a bound number, its id and name, the value its ghost has, the reach of what moves it */
+interface RadarSpoke extends BarOpts { id: string; label?: string; ghost?: number | null; mod?: [number, number] | null }
+interface PointHands {
+  put(v: number, final: boolean, smooth?: string): void; q(v: number): number;
+  down(mx: number, my: number, e?: PointerInfo): void; move(mx: number, my: number): void; up(mx: number, my: number, d?: KitDrag): void;
+  wheel(dd: number): void; dbl: (() => void) | null;
+}
 interface BarOpts extends CmdBound {
   // get, set, min and max: the bar needs them (C.bind gives them)
   get?: () => number;
@@ -779,6 +786,14 @@ interface S88KitApi {
   /** a named control's name width: the widest among those at the same left edge (docs/HIG.md 2, tabular) */
   labelW(x: number, w: number, label: string, lw?: number): number;
   xy(id: string, x: number, y: number, w: number, h: number, a: any, b: any, o?: { title?: string, col?: Colour, ids?: [string, string], curve?: (x: number) => number, draw?: (x: number, y: number, w: number, h: number) => void }): void;
+  /** one instrument's settings as one shape, a spoke each (form.js, docs/HIG.md 9): each corner the setting's bound control */
+  radar(id: string, x: number, y: number, w: number, h: number, spokes: RadarSpoke[], o?: { col?: Colour, tip?: string, still?: boolean }): void;
+  /** the radar draws its shape in this box (else its spokes as bars, two a row) */
+  radarFits(spokes: RadarSpoke[], w: number, h: number): boolean;
+  /** the height the radar's spokes take as bars */
+  radarRowsH(n: number): number;
+  /** the hands of a value the pointer puts where it points (a bar, a radar's spoke) */
+  pointHands(o: BarOpts, at: (mx: number, my: number) => number, pos: (mx: number, my: number) => number, len: number): PointHands;
   section(x: number, y: number, w: number, title: string, c?: Colour): void;
   bevel3(x: number, y: number, w: number, h: number, pressed: boolean | null | undefined, face: Colour, hi?: Colour, lo?: Colour): void;
   sunken(x: number, y: number, w: number, h: number, face: Colour): void;

@@ -81,9 +81,17 @@
     },
     {
       "name": "OPERATOR SOUNDS",
-      "text": "The star at the top of an operator's card lists sounds for that kind of operator alone: an ADD's drawn and resynthesised partials, a VECTOR's sweeps, a SHAPER's curves, and the operators of that kind in the factory's patches. One loads into that operator only; the rest of the patch, and the operator's own MANGLE chain, stay as they are.",
+      "text": "The star at the top of an operator's card lists sounds for that kind of operator alone: an ADD's drawn and resynthesised partials, a VECTOR's sweeps, a SHAPER's curves, and the operators of that kind in the factory's patches. One loads into that operator only. The rest of the patch and the operator's MANGLE chain stay. On a modelled kind the star sits over its radar.",
       "cmds": [
         "menu.opPreset"
+      ]
+    },
+    {
+      "name": "THE RADAR",
+      "where": "a modelled kind's card: PIANO, WIND, BRASS and the others",
+      "text": "The kind's settings as one shape, a line each. Drag a corner along its line to set it. Shift drags in fine steps, a double-click resets it, and a click on a name types its value. The dotted outline is the sound it was loaded as, so a change shows. A cyan stretch is how far a route moves it. KEEP saves the operator as a sound of your own, listed under the star.",
+      "cmds": [
+        "op.keep"
       ]
     },
     {

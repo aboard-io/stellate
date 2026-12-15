@@ -381,7 +381,7 @@ function opCard(tr, pt, k, x, y, w, h, A, layers = []) {
   K.region(x + 3, y + 3, 38, 38, { id: 'op' + k + '.kind', cursor: 'finger', cmd: 'pop.open', tip: 'Choose the kind of operator ' + OPN[k], click: () => { U.op = k; C.exec('pop.open', { id: 'kind' + k }); } });
   if (t === 'OFF' && w < 60) { K.elide('op.t' + k, x + 4, y + 52, w - 8, OPN[k] + ' OFF', 'g4', 'small'); return; } // (an empty slot: the tile that chooses its kind, and its letter)
   const wideHere = (t === 'VOICE' && V.voiceWideOp && V.voiceWideOp(pt) === k) || (V.fmIs(op) && V.fmWideOp() === k); // (its NARROW button beside the name)
-  const starHere = t !== 'OFF' && t !== 'VOICE' && !V.fmIs(op); // (OPERATOR SOUNDS' star, left of INIT and COPY)
+  const starHere = t !== 'OFF' && t !== 'VOICE' && !V.fmIs(op) && !M.KINDS[t]; // (OPERATOR SOUNDS' star, left of INIT and COPY; a modelled kind's over its radar, 57.9)
   // Keep the role readable even on a four-card row with preset, reset and copy controls.
   const role = lifted ? 'LAYER' : !heard && t !== 'OFF' ? 'MODULATOR' : '';
   const nw = w - (starHere ? 118 : 96);
@@ -493,7 +493,7 @@ function front(tr, op, k, x, y, w, h, heard, tc, al) {
   mainControl(tr, op, k, x, y, w);
   K.slider('op' + k + '.level', x, y + 24, w, 18, opBind(k, 'level', { lw: 44, vw: 28, col: tc, tip: heard ? 'Level' : 'Modulation amount' }));
   const cube = cardCube(V.patch(), k, w) && h >= 160; // (room for the cube under two rows)
-  const ry = y + 48 + back(op, k, x, y + 48, w, heard, tc, cube) * 22;
+  const ry = y + 48 + back(op, k, x, y + 48, w, heard, tc, cube, h - 48) * 22;
   if (op.type === 'DRUM') {
     K.field('op' + k + '.dec', x, ry, w, 18, envBind('op', k, 'd', { label: 'DECAY', lw: undefined, min: 10, max: 3000, step: 10, tip: 'Decay time' }));
     drumPic(op, x, ry + 24, w, y + h - ry - 24, tc);
@@ -533,9 +533,18 @@ function drumPic(op, x, y, w, h, tc) {
   G.poly(pts.concat([[x + w - 2, y + h - 3], [x + 2, y + h - 3]]), null, 1, true, tc); G.poly(pts, 'wellHi', 1);
   K.region(x, y, w, h, { id: 'op.dpic', tip: 'Decay' });
 }
+// a kind's fields that are not numbers: each its own control on the card (spec 57)
+const KIND_OWN = ['partials', 'sample', 'table', 'fm'];
+// (57.9) a modelled kind's numbers as the radar's spokes: each its op.value binding (the M badge, MODULATE, the same
+// destination as ever), the value of the sound it was loaded as (the dotted outline), and the reach of what moves it.
+// The model's own fields only (M.kindFields): a field another model has drops out of the shape
+/** @param {Operator} op @param {number} k @returns {RadarSpoke[]} */
+V.kindSpokes = (op, k) => { const ref = window.S88App.opRef(k).op, App = window.S88App;
+  return M.kindFields(op).filter(q => !KIND_OWN.includes(q[0])).map(([key, label, tip]) => { const b = opBind(k, key, { label, tip }), v = b.get(), rv = /** @type {Record<string, unknown>} */ (ref)[key];
+    return Object.assign(b, { id: 'op' + k + '.' + key, ghost: typeof rv === 'number' ? rv : b.def != null ? b.def : null, mod: b.dest && App.modReach ? App.modReach(b.dest, v, b.min, b.max) : null }); }); };
 // the back of the card: everything else
-/** @param {Operator} op @param {number} k @param {number} x @param {number} y @param {number} w @param {boolean} heard @param {Colour} tc @param {boolean} [withCube] the card shows its cube */
-function back(op, k, x, y, w, heard, tc, withCube = false) {
+/** @param {Operator} op @param {number} k @param {number} x @param {number} y @param {number} w @param {boolean} heard @param {Colour} tc @param {boolean} [withCube] the card shows its cube @param {number} [room] the height under y the card has */
+function back(op, k, x, y, w, heard, tc, withCube = false, room = 0) {
   const t = op.type, g = /** @type {(row: number, half?: number) => Rect} */ ((row, half) => ({ x: x + (half === 1 ? w / 2 + 3 : 0), y: y + row * 22, w: half != null ? w / 2 - 3 : w, h: 18 }));
   /** @param {string} id @param {Rect} cell @param {string} key @param {object} [extra] */
   const F = (id, cell, key, extra) => K.field('op' + k + '.' + id, cell.x, cell.y, cell.w, cell.h, opBind(k, key, extra));
@@ -635,17 +644,31 @@ function back(op, k, x, y, w, heard, tc, withCube = false) {
       break; }
     case 'PD': K.slider('op' + k + '.pos', x, g(row).y, w, 18, opBind(k, 'pos', { label: 'DCW', lw: 34, vw: 28, def: 64, col: tc, tip: 'Distortion amount' })); row++; ratio(); pmod(chorus); uni(false); panVel(); break;
     case 'PLUCK': F('pos', g(row, 0), 'pos', { label: 'BRIGHT', def: 80, tip: 'Brightness' }); F('damp', g(row, 1), 'damp'); row++; ratio(); pmod(); panVel(); break;
-    default: if (M.KINDS[t]) { // (spec 57) a kind's fields, from the engine's table (M.KINDS): two a row, then pitch and pan
-      M.kindFields(op).forEach(([key, label, tip], i) => { const c = g(row + (i >> 1), i & 1);
+    default: if (M.KINDS[t]) { // (spec 57) a kind's fields, from the engine's table (M.KINDS): what it plays (a sample, a set, its partials, an FM voice) two a row; its numbers one radar (57.9) under the sound its shape was loaded as and KEEP; then pitch and pan
+      const fs = M.kindFields(op), own = fs.filter(q => KIND_OWN.includes(q[0])), nums = fs.filter(q => !KIND_OWN.includes(q[0]));
+      own.forEach(([key, label], i) => { const c = g(row + (i >> 1), i & 1);
         if (key === 'partials' && window.S88App.isResynth(op)) { rsBox(op, k, c.x, c.y, c.w - 58, 18, tc); K.button('op' + k + '.rs', c.x + c.w - 56, c.y, 56, 18, { cmd: 'op.resynth', args: { k }, label: 'ANALYSE', font: 'small', icon: null }); } // (57.8: what was kept, or the drawn ones while it is found live)
         else if (key === 'partials') partialsBox(op, k, c.x, c.y, c.w, 18, tc);
         else if (key === 'fm') K.button('op' + k + '.fm', c.x, c.y, c.w, 18, { cmd: 'fm.wide', args: { k }, label: window.S88Fm.name(t, V.fmVoice(op)) || label, icon: null, font: 'small' }); // (70: the voice by name; EDIT opens it wide)
         else if (key === 'sample') { const sl = D.sampleLabel(op); K.menuButton('op' + k + '.smp', c.x, c.y, c.w, 18, { cmd: 'menu.opSample', label: G.fit(sl === 'NONE' ? (label === 'ATTACK' ? 'CHOOSE AN ATTACK' : 'CHOOSE A SAMPLE') : sl, c.w - 20, 'ui'), menuW: 160, items: () => sampleCats(k, op) }); } // (none chosen: say so, never a blank button)
-        else if (key === 'table') { const sets = D.tableSets(M.song); K.pick('op' + k + '.table', c.x, c.y, c.w, 18, { cmd: 'op.table', opts: sets.map(s => s.name), get: () => Math.max(0, sets.findIndex(s => s.name === (op.table || 'SAW'))), set: v => C.exec('op.table', { k, value: v }), def: 0, tip: C.tipOf('op.table', { k }) }); }
-        else F(key, c, key, { label, tip }); });
-      { const n = M.kindFields(op).length, odd = (n & 1) === 1 && M.kindUnison(op); // (an odd count leaves half a row: CHORUS goes there, a row saved for the envelope's picture)
-        if (odd) chorus(g(row + (n >> 1), 1));
-        row += (n + 1) >> 1; ratio(); if (M.kindUnison(op)) uni(!odd); panVel(); } } // (57.2: its unison, where its model takes one)
+        else if (key === 'table') { const sets = D.tableSets(M.song); K.pick('op' + k + '.table', c.x, c.y, c.w, 18, { cmd: 'op.table', opts: sets.map(s => s.name), get: () => Math.max(0, sets.findIndex(s => s.name === (op.table || 'SAW'))), set: v => C.exec('op.table', { k, value: v }), def: 0, tip: C.tipOf('op.table', { k }) }); } });
+      const odd = (own.length & 1) === 1 && M.kindUnison(op); // (an odd count leaves half a row: CHORUS goes there)
+      if (odd) chorus(g(row + (own.length >> 1), 1));
+      row += (own.length + 1) >> 1;
+      if (nums.length) { // the shape's row: the sound it was loaded as (its outline), a pick of the kind's sounds, and KEEP
+        const ref = window.S88App.opRef(k), sy = g(row).y, kw = 44, at = { id: 'op' + k + '.shapes', x, y: sy + 20, w: 200 };
+        K.menuButton('op' + k + '.shapes', x, sy, w - kw - 4, 18, { cmd: 'menu.opPreset', args: { k }, icon: 'star', label: G.fit(ref.name || 'SOUNDS', w - kw - 44, 'ui'), menuW: 200, items: () => { U.op = k; return presetItems({ for: 'op', op: k }, null, at); } });
+        K.button('op' + k + '.keep', x + w - kw, sy, kw, 18, { cmd: 'op.keep', args: { k }, label: 'KEEP', icon: null, font: 'small' });
+        row++;
+        // the radar as tall as the card spares (the envelope keeps 56 px), in whole rows; too small for its names, its bars
+        const sp = V.kindSpokes(op, k), after = 1 + (more ? (M.kindUnison(op) ? (odd ? 1 : 2) : 0) + 1 : 0), min = K.radarRowsH(sp.length);
+        let rh = Math.min(Math.max(min, room - (row + after) * 22 - 56), 200, Math.round(w * 0.8));
+        rh = Math.max(1, Math.round((rh + 4) / 22)) * 22 - 4;
+        if (!K.radarFits(sp, w, rh)) rh = min;
+        K.radar('op' + k + '.radar', x, g(row).y, w, rh, sp, { col: tc });
+        row += (rh + 4) / 22;
+      }
+      ratio(); if (M.kindUnison(op)) uni(!odd); panVel(); } // (57.2: its unison, where its model takes one)
       break;
     case 'SAMPLE':
       Pk('rr', g(row), 'rrMode', { opts: M.RRMODES || ['ONE SAMPLE'] }); row++;

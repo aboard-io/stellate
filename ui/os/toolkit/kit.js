@@ -946,28 +946,42 @@ K.bar = (id, x, y, w, h, /** @type {Bound<BarOpts, 'get' | 'set' | 'min' | 'max'
   }
   const [hx, hy, hw, hh] = o.hit || [x, y, w, h];
   if (off) return K.ghostRegion(id, hx, hy, hw, hh, o, o.kind || 'slider');
-  const q = /** @param {number} nv */ nv => clamp(Math.round(nv / step) * step, o.min, o.max), at = /** @param {number} mx */ mx => q(o.min + (mx - x) / w * span);
-  /** @param {number} nv @param {boolean} final @param {string} [sm] */
-  const put = (nv, final, sm) => { if (K.drag) K.drag.last = nv; o.set(nv, final, sm); };
-  /** @param {KitDrag} d @param {number} mx */
-  const fine = (d, mx) => q((d.fv != null ? d.fv : o.get()) + (mx - /** @type {number} */ (d.fx)) * 0.25 * span / w);
+  const at = /** @param {number} mx */ mx => o.min + (mx - x) / w * span, hand = K.pointHands(o, at, mx => mx, w), put = hand.put, q = hand.q;
   const tip = K.movedBy(o.tip || o.label || '', o.dest && K.destHook ? K.destHook.routes(o.dest) : []);
   return K.region(hx, hy, hw, hh, { id, cursor: 'ew', kind: o.kind || 'slider', axis: o.touch ? 'x' : undefined, dest: o.dest, ownMenu: !!o.menu, cmd: o.cmd, cmds: o.cmds, args: o.args, tip, extra: o.extra,
     get: o.get, set: nv => put(q(nv), true, 'JUMP'), min: o.min, max: o.max, def: o.def, step, fmt: o.fmt,
-    down: o.touch ? null : (mx, my, e) => {
+    down: o.touch ? null : hand.down,
+    move: o.touch ? mx => { const d = /** @type {KitDrag} */ (K.drag); if (!d.lock) { if (Math.abs(mx - d.x0) < 5) return; d.lock = 1; } put(q(at(mx)), false); } : hand.move,
+    up: o.touch ? (mx, my, d) => { if (d && d.lock && !d.passed) put(q(at(mx)), true); } : hand.up,
+    click: o.touch ? (mx, my, d) => { if (d && d.moved) return; put(q(at(mx)), true); } : null,
+    wheel: hand.wheel,
+    dbl: o.touch ? null : hand.dbl }); // (a finger: the long press offers RESET, lo-frame.js; two quick taps are two taps)
+};
+// the hands of a value the pointer puts where it points (K.bar; a radar's spoke, form.js): a press puts it there
+// (shift: a fine drag, a quarter as fast, from where it was), a drag moves it, the release ends it; the wheel steps it
+// (a 64th of its range); a double-click resets it; a right-click opens o.menu when it has one. at(mx, my): the value
+// at a place (unrounded); pos(mx, my): the place along the control, in pixels; len: its length in pixels. o.set(v,
+// final, smooth) as K.bar's. Returns the region's down, move, up, wheel and dbl, and put and q (a value to its step)
+K.pointHands = (o, at, pos, len) => {
+  const span = (o.max - o.min) || 1, step = o.step || 1;
+  const q = /** @param {number} nv */ nv => clamp(Math.round(nv / step) * step, o.min, o.max);
+  /** @param {number} nv @param {boolean} final @param {string} [sm] */
+  const put = (nv, final, sm) => { if (K.drag) K.drag.last = nv; o.set(nv, final, sm); };
+  /** @param {KitDrag} d @param {number} mx @param {number} my */
+  const fine = (d, mx, my) => q((d.fv != null ? d.fv : o.get()) + (pos(mx, my) - /** @type {number} */ (d.fx)) * 0.25 * span / len);
+  return { put, q,
+    down: (/** @type {number} */ mx, /** @type {number} */ my, /** @type {PointerInfo | undefined} */ e) => {
       if (e && e.button === 2 && o.menu) { K.drag = null; o.menu(mx, my); return; }
       const d = K.drag; if (!d) return;
-      if (K.mouse.shift) { d.fx = mx; d.fv = o.get(); } else put(at(mx), false);
+      if (K.mouse.shift) { d.fx = pos(mx, my); d.fv = o.get(); } else put(q(at(mx, my)), false);
     },
-    move: mx => {
+    move: (/** @type {number} */ mx, /** @type {number} */ my) => {
       const d = /** @type {KitDrag} */ (K.drag);
-      if (o.touch) { if (!d.lock) { if (Math.abs(mx - d.x0) < 5) return; d.lock = 1; } put(at(mx), false); return; }
-      if (K.mouse.shift) { if (d.fx == null) { d.fx = mx; d.fv = d.last != null ? d.last : o.get(); } put(fine(d, mx), false); } else { d.fx = null; put(at(mx), false); }
+      if (K.mouse.shift) { if (d.fx == null) { d.fx = pos(mx, my); d.fv = d.last != null ? d.last : o.get(); } put(fine(d, mx, my), false); } else { d.fx = null; put(q(at(mx, my)), false); }
     },
-    up: (mx, my, d) => { if (!d) return; if (o.touch) { if (d.lock && !d.passed) put(at(mx), true); return; } put(d.last != null ? d.last : at(mx), true); },
-    click: o.touch ? (mx, my, d) => { if (d && d.moved) return; put(at(mx), true); } : null,
-    wheel: dd => put(q((o.target != null ? o.target : o.get()) + dd * Math.max(step, Math.round(span / 64))), true, 'JUMP'),
-    dbl: o.def !== undefined && !o.touch ? () => put(/** @type {number} */ (o.def), true) : null }); // (a finger: the long press offers RESET, lo-frame.js; two quick taps are two taps)
+    up: (/** @type {number} */ mx, /** @type {number} */ my, /** @type {KitDrag | undefined} */ d) => { if (!d) return; put(d.last != null ? d.last : q(at(mx, my)), true); },
+    wheel: (/** @type {number} */ dd) => put(q((o.target != null ? o.target : o.get()) + dd * Math.max(step, Math.round(span / 64))), true, 'JUMP'),
+    dbl: o.def !== undefined ? () => put(/** @type {number} */ (o.def), true) : null };
 };
 // a value control's set from C.bind (set(v)): only when it changes (the release sets what the last move set: nothing)
 // (get and set taken now: Object.assign(o, { set: K.onChange(o) }) wraps o's own set, never itself, which recursed)

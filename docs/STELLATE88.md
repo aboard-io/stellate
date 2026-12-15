@@ -9213,6 +9213,56 @@ the same with the sample gone; an edited partial louder and the rest unmoved; NO
 tests/ui/kinds.js (the browser's engine answering: a sample chosen and kept in one undo step, the song valid, a bar
 drawn scales its envelope, the noise bar, ANALYSE again the same, LO-RES's ANALYSE and bars).
 
+### 57.9 The radar: a kind's numbers as one shape, and its shapes kept
+
+A kind's numbers (every field of the model it is on but `partials`, `sample`, `table` and `fm`, which keep their own
+controls) are drawn on the HI-RES SOUND card as one radar (`K.radar`, docs/HIG.md 9) in place of two fields a row: a
+spoke a field, clockwise from the top in the table's order, the shape filled in the kind's colour. Each corner is the
+field's own `op.value` binding: dragged along its spoke (shift fine), stepped by the wheel and the arrow keys, reset by
+a double-click, typed by a click on its name, and a right-click on it (or near its spoke) offers MODULATE and AUTOMATE
+for the same destination the field was (`OP A TABLE X` for `pos`, `OP A DAMP` for `damp`, ...). A route's reach is
+drawn along its spoke in cyan. A field the model lacks (BRASS's VALVE on the TROMBONE, which has SLIDE) is no spoke.
+
+The dotted outline is the shape of the operator sound the operator was last loaded from (OPERATOR SOUNDS, `preset.load`
+with `for: 'op'`; or KEEP), remembered by the screen per sound and operator (`U.opFrom`, not in the song); none, or one
+of another kind, and it is the kind's defaults. Over the radar: that sound's name, which opens the kind's sounds (the
+star, `menu.opPreset`, moved here from the card's top on a kind), and KEEP (`op.keep`), which saves the whole operator,
+its MANGLE chain aside, as a user operator sound (`L.saveUser('ops', ...)`, category USER), listed with the factory's
+for operators of its kind. A kept shape is a sub-instrument: loaded, it puts every field back exactly. No new store:
+the operator sounds' own (ui/presets/ops.json and the user's `ops`).
+
+**Sizes.** The radar takes the card's rows that the envelope can spare (the envelope keeps 56 px), at least as many
+as the fields took (two a row), at most 200 px or four fifths of the card's width. It is an ellipse in a wide box.
+Where its names cannot sit round a shape at least 44 px across without touching (a short card, or a kind with fewer
+than three numbers: CHAOS, FM6, FM4, an ADD on RESYNTH whose sample row takes the room), the same element draws its
+spokes as bars, two a row, with the same hands. So small cards are not a second element: the radar's ladder has two
+steps, as the cube's has five. At 1024 by 640 (every HI-RES window: the screen is scaled) a PIANO, WIND or BRASS card
+is 190 px wide and its radar 84 px tall, an ellipse about 60 by 30 px with seven names round it.
+
+**LO-RES.** The OPERATOR view keeps a finger-sized bar a field (its rows are the touch targets, and a list that
+scrolls up and down would fight a spoke dragged up and down), and shows the radar above them as a picture (no hands,
+`still`), with SOUNDS (a sheet of the kind's operator sounds, the kept ones among them, each loaded into the
+operator shown) and KEEP beside it.
+
+**Next, not built.** What the owner asked that this does not do yet, in order:
+- Spokes in listening terms. BRIGHT, ATTACK, SUSTAIN, BODY, SHIMMER, NOISE and WIDTH, measured from the sound the
+  operator makes (the engine rendering a note, as the fit tools do), the same seven spokes for every kind, so a
+  PIANO and a BRASS can be laid over each other. Then the reference instrument's measured shape drawn under the
+  sound's (a recorded grand's, a recorded alto's), which needs the engine's fit reports (tools/fit) published to the
+  screen. The field radar above stays the editor; the listening radar is what it sounds like.
+- The cube that picks the instrument. For a kind, three axes that are the instrument's make (for the piano: the
+  striker, the body, the condition, worn to new), each corner a fitted instrument, the point between them a blend
+  of their field values, as the vowel cube is for the voice.
+- Profiles from fitted recordings. The fit tools' results for a recorded instrument (a concert grand's notes, a tenor
+  sax's) as factory operator sounds per kind, so the ghost a person compares with is a real instrument's.
+
+Tests: tests/ui/radar.js (every kind and model: one spoke a number field, in order, named, each `op.value` with a
+destination, another model's field absent, PIANO, WIND and BRASS shapes on the card, fewer than three numbers bars, no
+overlaps; a corner dragged sets its field and nothing else in one undo step, shift moves less, a double-click resets,
+the wheel and the arrow keys step; a route's reach both ways for an LFO, the corner's tooltip, a right-click on a
+corner and in the well opens MODULATE; KEEP saves, the ghost is it, a change shows, loading it recalls the operator
+exactly, a factory sound loaded is the ghost; the ladder, CHAOS's bars, LO-RES's picture, its SOUNDS sheet and KEEP).
+
 ## 58. THE GM CARD: the 128 General MIDI programs and a drum kit (2026-12-11, roadmap 1b)
 
 A card of samples from 1991, the year General MIDI reached the workstations: the 128 melodic programs and the standard

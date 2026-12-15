@@ -46,6 +46,7 @@ const SHAPE = {
   chords: { p: 0, sel: -1, view: 0 }, // CHORDS: the sequence, the chord chosen, the view (0 SEQUENCE, 1 VOICES)
   drv: { tab: 0, row: [0, 0, 0, 0], scroll: [0, 0, 0, 0], lo: 0, held: null },
   chip: { mac: 0, wave: 0, lo: 0 }, // CHIP (section 63): the macro in focus, the wave RAM's wave, LO-RES's view of it // DRIVER (sections 24, 38): the table in focus, each table's selected row and scroll; LO-RES's table; the note AUDITION holds
+  opFrom: /** @type {Record<string, string>} */ ({}), // SOUND (57.9): the operator sound each operator was last loaded from, by sound and operator: its radar's dotted outline
   tableFace: [0, 0, 0, 0], // SOUND: a TABLE operator's card shows its TONE (0) or its MORPH (1): X, Y, Z and MORPH's envelope (14.8)
   modFocus: -1, // MOD: the route a MODULATE made (lit)
   modScroll: 0, // MOD: the matrix scrolled down, pixels // CHORDS and the chord lane: the sequence, the chord being edited
