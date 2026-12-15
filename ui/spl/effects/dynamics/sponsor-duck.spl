@@ -22,6 +22,9 @@ effect "SPONSOR DUCK"
   mark LENGTH 50 "2 beats"
   mark LENGTH 100 "1 bar"
   control FADE "Fade" linear 5 200 "ms" "Smooth the drop and the return."
+  picture taps
+  handle LENGTH across
+  handle DEPTH up
 
   let beats = [4, 8, 16, 32][scaled(EVERY)]
   let length = [1, 2, 4][scaled(LENGTH)]

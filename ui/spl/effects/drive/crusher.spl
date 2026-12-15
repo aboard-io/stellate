@@ -16,6 +16,9 @@ effect CRUSHER
   control RATE "Hold" linear 0 100 "%" "Hold each reading for up to 32 samples."
   control DRIVE "Drive" linear 1 7 "x" "Push quiet sounds up into the staircase."
   control TONE "Tone" linear 1000 18000 "Hz" "Lower the cutoff to soften the edges."
+  picture transfer
+  handle DRIVE across
+  handle BITS up
 
   let levels = exp2(15 - 14 * BITS)
   let step = 1 / levels

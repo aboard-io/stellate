@@ -16,6 +16,8 @@ effect WIDER
   control TIME "Time" linear 1 30 "ms" "Set how late the copy arrives."
   switch MONO "Mono" "Combine the channels to hear the centre alone."
   control TONE "Tone" linear 40 400 "Hz" "Raise the cutoff to keep more bass out of the sides."
+  picture field
+  handle WIDTH up
   line history = 0.04
 
   let amount = float32(WIDTH * float32(0.95))

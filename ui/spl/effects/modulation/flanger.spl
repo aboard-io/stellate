@@ -16,6 +16,9 @@ effect FLANGER
   control DEPTH "Depth" linear 0.5 3.5 "ms" "Widen the sweep around the centre delay."
   control FEEDBACK "Feedback" linear 0 90 "%" "Send the delayed sound back through the sweep to sharpen the peaks."
   control MANUAL "Manual" linear 1 7 "ms" "Move the centre of the sweep. Shorter delays spread the notches apart."
+  picture cycle
+  handle DEPTH up
+  handle RATE width
   line tapeL = 0.012
   line tapeR = 0.012
 

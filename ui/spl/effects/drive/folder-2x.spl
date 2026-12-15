@@ -16,6 +16,9 @@ effect FOLDER
   control BIAS "Bias" linear -0.5 0.5 "" "Move the centre of the wave relative to the folding points."
   control TONE "Tone" exp 800 16000 "Hz" "Cut high frequencies after folding."
   control LEVEL "Level" linear 0 1.2 "x" "Match the loudness of the original for comparison."
+  picture transfer
+  handle FOLD across
+  handle BIAS up
 
   # The fold runs at double speed. The filter runs at the song rate.
   waveFold(scaled(FOLD), scaled(BIAS), 2)

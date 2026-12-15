@@ -16,6 +16,9 @@ effect "STIFF STRING"
   control DECAY "Decay" linear 0 100 "%" "Let each hit ring longer."
   control STIFF "Stiffness" linear 0 100 "%" "Make high frequencies travel faster around the loop."
   control TONE "Tone" linear 0 100 "%" "Raise this to keep the high overtones audible."
+  picture response
+  handle PITCH across
+  handle DECAY up
 
   line string = 0.06
   state lastTap = 0

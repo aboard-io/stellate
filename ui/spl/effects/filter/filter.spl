@@ -16,6 +16,9 @@ effect FILTER
   control RESONANCE "Resonance" linear 0 100 "%" "Emphasise frequencies near the cutoff."
   control SWEEP "Sweep" linear 0 4 "oct" "One octave takes the cutoff up to double and down to half."
   control RATE "Cycle" powers 16 0.125 "beat" "Set the time for one rise and fall."
+  picture response
+  handle CUTOFF across
+  handle RESONANCE up
 
   let phase = beatPhase(scaled(RATE))
   let octaves = sinTurns(phase) * scaled(SWEEP)

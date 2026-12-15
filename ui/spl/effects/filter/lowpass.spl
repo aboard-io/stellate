@@ -10,6 +10,9 @@ effect LOWPASS
   signal buzz
   control CUTOFF "Cutoff" exp 20 20000 "Hz" "Choose where the treble starts to fade. The filter caps at one sixth of the sample rate."
   control RES "Resonance" linear 0 100 "%" "Bring out the pitches near the cutoff."
+  picture response
+  handle CUTOFF across
+  handle RES up
   state lowL = 0
   state bandL = 0
   state lowR = 0

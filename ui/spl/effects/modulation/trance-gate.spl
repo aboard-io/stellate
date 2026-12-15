@@ -18,6 +18,9 @@ effect "TRANCE GATE"
   control DEPTH "Depth" linear 0 100 "%" "At full depth a closed gate fades to silence."
   control SMOOTH "Smooth" linear 0 100 "%" "Soften the start and end of each pulse."
   control SWING "Swing" linear 0 33 "%" "Delay every second opening by up to a third of a step."
+  picture taps
+  handle RATE across
+  handle DEPTH up
 
   let beats = [0.25, 0.5, 0.125][scaled(RATE)]
   let position = beatPhase(beats * 16) * 16

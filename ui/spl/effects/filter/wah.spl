@@ -19,6 +19,9 @@ effect WAH
   control POSITION "Position" exp 250 3000 "Hz" "Set the starting frequency. Start high for Down."
   control RANGE "Range" linear 0 100 "%" "Let a loud hit move the filter farther."
   control Q "Focus" linear 1.5 10.5 "" "Raise Q to narrow the band."
+  picture response
+  handle POSITION across
+  handle Q up
 
   let direction = scaled(MODE)
   if direction == 2

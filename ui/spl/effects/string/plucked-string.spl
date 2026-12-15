@@ -15,6 +15,9 @@ effect "PLUCKED STRING"
   control DECAY "Decay" linear 0 100 "%" "Raise this to let the strings ring longer."
   control TONE "Tone" linear 0 100 "%" "Turn down to soften the sound with each vibration."
   switch FOLLOW "Follow" "Tune to the latest note on this track."
+  picture response
+  handle PITCH across
+  handle DECAY up
 
   line stringL = 0.05
   line stringR = 0.05

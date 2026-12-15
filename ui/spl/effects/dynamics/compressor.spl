@@ -16,6 +16,9 @@ effect COMPRESSOR
   control RATIO "Ratio" exp 1 20 ":1" "At 4:1, a rise of 4 dB above the knee becomes 1 dB."
   control ATTACK "Attack" exp 0.1 100 "ms" "Give the start of the hit time to pass."
   control RELEASE "Release" exp 10 1000 "ms" "Set how slowly the gain comes back."
+  picture transfer
+  handle THRESHOLD across
+  handle RATIO up
 
   let threshold = scaled(THRESHOLD)
   let slope = 1 / scaled(RATIO) - 1

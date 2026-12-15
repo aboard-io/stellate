@@ -27,6 +27,9 @@ effect TREMOLO
   mark SYNC 75 "1/2 beat"
   mark SYNC 88 "1/4 beat"
   mark SYNC 100 "1/8 beat"
+  picture cycle
+  handle DEPTH up
+  handle RATE width
   line tapeL = 0.02
   line tapeR = 0.02
 

@@ -16,6 +16,9 @@ effect "LOOK COMP"
   control RATIO "Ratio" exp 1 20 ":1" "At 4:1, a rise of 4 dB above threshold becomes 1 dB."
   control RELEASE "Release" exp 10 1000 "ms" "Set how quickly the sound comes back after a peak."
   control LOOK "Look ahead" linear 1.5 10 "ms" "Delay both channels while the detector reads the incoming hit."
+  picture transfer
+  handle THRESH across
+  handle RATIO up
   lookahead LOOK
 
   let threshold = scaled(THRESH) / 6.020599913

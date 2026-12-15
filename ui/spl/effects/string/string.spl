@@ -14,6 +14,9 @@ effect "SECOND STRING"
   control RING "Ring" linear 0 100 "%" "Raise this to let the vibration last longer."
   control MIX "String" linear 0 100 "%" "Blend the second string with the original pluck."
   switch FOLLOW "Follow" "Use the latest track note. Turn off to use the fixed pitch."
+  picture response
+  handle TUNE across
+  handle RING up
   line stringL = 0.125
   line stringR = 0.125
   state lastL = 0

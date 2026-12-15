@@ -15,6 +15,10 @@ effect ECHO
   control FEEDBACK "Feedback" linear 0 85 "%" "Send part of each repeat back into the delay."
   control TONE "Tone" linear 1500 15500 "Hz" "Cut the highs on every pass."
   control WOW "Wow" linear 0 100 "%" "Let the tape speed drift and flutter."
+  picture taps
+  handle TIME across
+  handle FEEDBACK up
+  handle TONE shade
   line tapeL = 3.1
   line tapeR = 3.1
 
