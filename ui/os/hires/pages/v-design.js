@@ -1398,7 +1398,7 @@ function start(r) {
 /** @param {MicroProg | null} p @param {number} x @param {number} y @param {number} w @param {number} h */
 function patch(p, x, y, w, h) {
   const g = p && p.graph;
-  const r = K.panel(x, y, w, h, p ? p.name + (p.error ? '  ·  ERROR' : mang() ? '' : '  ·  ' + A.designCost(p) + ' CYCLES') : 'NO DESIGN', { icon: 'link', col: p && p.error ? 'rec' : 'g3', right: g ? 64 : 0 });
+  const r = K.panel(x, y, w, h, p ? p.name + (p.error ? '  ·  ERROR' : mang() ? '' : '  ·  ' + A.designCost(p) + ' CYCLES') : 'START A DESIGN', { icon: p ? 'link' : 'plus', col: p && p.error ? 'rec' : 'g3', right: g ? 64 : 0 });
   if (!p) { start(r); return; }
   if (!g) { if (p && p.spl) asSpl(p, r.x, r.y, r.w, r.h); else if (p && p.ported) { K.elide('dz.ported', r.x + 6, r.y + 20, r.w - 12, 'HAND-WRITTEN MICROCODE', 'g5', 'ui'); listing(r, r.y + 40); } return; } // (written in SPL, spec 74: its block, to edit)
   K.more(MORE, x + w - 60, y + 2, 54, { tip: 'The names of its knobs, and the microcode it compiles to' });
