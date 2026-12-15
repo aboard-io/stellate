@@ -75,6 +75,7 @@ function surface(spec, st) {
   const ph = U.room.phase, live = ph === 'do', rows = /** @type {any[]} */ ([]);
   const play = (/** @type {string} */ cmd, /** @type {boolean} */ on, /** @type {string} */ label = 'PLAY') => ({ cmd, label: on ? 'STOP' : label, icon: on ? 'stop' : 'play' });
   const BARS = any(LO).djBars;
+  if (any(LO).roomRows && any(LO).roomRows[spec.surface]) return any(LO).roomRows[spec.surface](spec, st, { B, live }); // (a surface with a file of its own: TAPE, lo-tape.js)
   if (spec.surface === 'mix') {
     const k = A.roomMixControl(); if (!k) return { rows, mine: [], start: '' };
     rows.push({ h: 34, wide: true, draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => LO.bar('lo.rm.fader', x, y, w, h, { cmd: 'room.mix.set', args: {}, get: () => Math.round(k.get()), set: (/** @type {number} */ v) => C.exec('room.mix.set', { value: v }), min: k.min, max: k.max, def: 0, step: 1, mid: k.what === 'pan',

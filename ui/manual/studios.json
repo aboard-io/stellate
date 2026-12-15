@@ -108,6 +108,12 @@
       "cmds": ["dj.blendWander", "dj.blendPath", "dj.blendGo"]
     },
     {
+      "name": "THE TAPE LESSON",
+      "where": "STUDIOS, the TAPE lesson tile",
+      "cmds": ["tape.play", "tape.speed", "tape.reverse", "tape.reel", "tape.cut", "tape.out", "tape.move", "tape.loop", "tape.gap", "tape.feedback", "tape.wear", "tape.record", "tape.tool", "tape.fresh"],
+      "text": "A phrase on a loop of tape, by hand. SPEED is varispeed: half is an octave down. REVERSE, or a reel dragged the other way, runs it backwards. With CUT a click cuts the tape and a piece dragged off is gone. MOVE splices a piece elsewhere. LOOP joins the ends of a stretch. The REC head dragged sets the echo, FEEDBACK how long it lasts. WEAR is an old machine. RECORD lays a pass over the tape."
+    },
+    {
       "name": "THE DJ DECKS",
       "where": "STUDIOS, the DJ DECKS tile, and the DJ lesson",
       "cmds": [

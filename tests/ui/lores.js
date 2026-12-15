@@ -3595,6 +3595,21 @@ module.exports = (H, assert) => {
       await C.exec('room.step', { k: 7 }); await tapCmd('chip.add'); await tapCmd('chip.set', a => a.v[1] === 42); assert(U.room.done[7], 'the chip steps the point');
     });
   };
+  T['lo-res: STUDIOS: TAPE by a finger: the tape drawn, REVERSE, two cuts tapped on the tape and a piece taken out, a loop tapped'] = async () => {
+    const { A, tapCmd, find, inRoom } = roomTools(() => 'lo.rm');
+    let t = 100; A.tape.useClock(() => t);
+    try {
+      await inRoom('tape', async () => {
+        assert(find(h => h.cmd === 'tape.play') && A.tape.state().playing, 'the tape going round, its PLAY');
+        await C.exec('room.step', { k: 1 }); assert(find(h => h.id === 'lo.tape.speed' && h.h >= 20), 'SPEED, a finger-sized bar');
+        await C.exec('room.step', { k: 3 }); await tapCmd('tape.reverse'); assert(A.tape.state().rev, 'REVERSE'); t += 1.5; A.roomTick(); assert(U.room.done[3], 'backwards, held');
+        await C.exec('room.step', { k: 4 }); const tape = find(h => h.id === 'lo.tape.tap0'); assert(tape, 'the tape, to tap');
+        for (const f of [0.3, 0.6]) { const h = find(q => q.id === 'lo.tape.tap0'); tap(h.x + h.w * f, h.y + h.h / 2); }
+        assert.strictEqual(A.tape.strip(0).cuts.length, 2, 'two cuts tapped'); await tapCmd('tape.out', a => a.i === 1); A.roomTick(); assert(U.room.done[4], 'the piece between taken out');
+        await C.exec('room.step', { k: 6 }); { const h = find(q => q.id === 'lo.tape.tap0'); tap(h.x + h.w * 0.2, h.y + h.h / 2); } A.roomTick(); assert(U.room.done[6], 'a loop from where the tape was tapped');
+      });
+    } finally { A.tape.useClock(null); A.tape.stop(); }
+  };
   T['lo-res: STUDIOS: MIX\'s one fader, FORM\'s blocks, EAR\'s choices, a part of GENRES on its grid, FUX\'s grid and a rack\'s knobs, each by a finger'] = async () => {
     const { A, find, tapCmd, sheetRow, pass, inRoom } = roomTools(() => 'lo.rm');
     await inRoom('mix', async () => {

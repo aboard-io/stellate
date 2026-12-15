@@ -1,6 +1,7 @@
 [{"family":"studios","title":"Studios","icons":[{"name":"studioAcid","is":"a silver bass synth with three knobs and a short keyboard"},
 {"name":"studioPulse","is":"a drum machine with two rows of red and gold pads"},
 {"name":"studioTape","is":"a pair of open reels feeding a tape head"},
+{"name":"studioReel","is":"a reel of brown tape, its strip cut by a red splice"},
 {"name":"studioOsc","is":"a green waveform on an oscilloscope"},
 {"name":"studioGrains","is":"a violet wave scattering into grains"},
 {"name":"studioEast","is":"a black modular cabinet with silver knobs and bright patch cables"},

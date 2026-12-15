@@ -536,7 +536,7 @@ A.roomTick = () => {
 const going = () => A.playing() || (!!A.chart && A.chart().state === 'PLAYING'); // (asked to play counts: the engine says so a moment later)
 function flowTick() {
   if (!spec) return;
-  const now = Date.now(); if (A.playing() && !U.room.busy) heard += Math.min(250, now - (heardAt || now)); heardAt = now; // (the music heard this step)
+  const now = Date.now(); if ((A.playing() || kindPlays()) && !U.room.busy) heard += Math.min(250, now - (heardAt || now)); heardAt = now; // (the music heard this step)
   if (spec.surface === 'counterpoint') { if (A.fuxLoop && !U.room.finished) A.fuxLoop(); } // (the cantus and your line, round and round)
   else keepPlaying();
   if (U.room.finished) return;
@@ -553,6 +553,8 @@ function flowTick() {
   goStep(k + 1); // (not awaited: a rack room's step is set at once)
 }
 const flowing = () => !!spec;
+// (TAPE: a surface whose music is its own, beside the engine's transport, says when it is playing: its music is heard too)
+const kindPlays = () => { const k = spec && A.roomKinds[spec.surface]; return !!k && !!k.playing && k.playing(); };
 let heard = 0, heardAt = 0; // (ms of music heard in this step: the check `listened`)
 /** the room's music, kept going: its pattern or its song (a surface of its own keeps its own: the chords round, your
  * form, the decks your hands'), unless you stopped it. Started by the room, it is no move of yours */
