@@ -390,7 +390,7 @@ async function act(x) {
   if (x.do === 'note' || x.do === 'play') {
     const ms = Math.max(100, Math.min(8000, +(x.ms || 800)));
     if (x.do === 'note') { const t = U.room.track, n = x.n | 0; try { if (M.start) M.start(); M.noteOn(t, n, 104); } catch (e) { /* no engine */ } await wait(ms); try { M.noteOff(t, n); } catch (e) { /* no engine */ } }
-    else if (flowing()) { if (!A.playing()) C.exec('transport.play'); await wait(Math.min(ms, 2500)); } // (it is going round already, and stays so)
+    else if (flowing()) { if (!going()) C.exec('transport.play'); await wait(Math.min(ms, 2500)); } // (it is going round already, and stays so)
     else { playPassage(x); await wait(ms); C.exec('transport.stop'); }
     return;
   }
@@ -459,7 +459,7 @@ C.watchers.push((/** @type {string} */ id, /** @type {CommandArgs} */ a) => {
   if (id === 'keys.play') { if (a && (a.on || a.tap)) U.room.keys++; return; }
   if (id === 'transport.play' || (id === 'arrange.locate' && M.song.band?.study)) { U.room.keys++; return; }
   if (!U.room.ran.includes(id)) U.room.ran.push(id); // (the check `ran`: a command you used this turn)
-  if (/^(room\.|go\.|transport\.|menu\.|view\.)/.test(id) || id === 'step.velocity') return; // (an accent's velocity rides with it: one touch)
+  if ((/^(room\.|go\.|transport\.|menu\.|view\.)/.test(id) && id !== 'room.roll') || id === 'step.velocity') return; // (an accent's velocity rides with it: one touch)
   U.room.touches++; if (id === 'edit.undo') U.room.undos++;
 });
 
@@ -480,9 +480,10 @@ A.roomTick = () => {
 // the moment it is done it says so and asks the next (Paul, 2026-12-15: "it should just loop and tell me what to do as
 // it loops. Once I've done it, it should tell me the next thing to do. It shouldn't stop looping."). A step that was
 // already done as it came up (a take you came back to) passes after a breath, without a touch.
+const going = () => A.playing() || (!!A.chart && A.chart().state === 'PLAYING'); // (asked to play counts: the engine says so a moment later)
 function flowTick() {
   if (!spec || U.room.finished) return;
-  if (spec.steps && !A.playing() && !U.room.paused) { try { C.exec('transport.play'); } catch (e) { /* no engine yet */ } }
+  if (spec.steps && !going() && !U.room.paused) { U.room.busy++; try { C.exec('transport.play'); } catch (e) { /* no engine yet */ } U.room.busy--; } // (the room's own press: not a touch of yours)
   if (!A.roomMet()) { U.room.pre = 0; return; }
   if (!U.room.touches && !U.room.keys && !(U.room.pre && Date.now() - U.room.t0 > 1200)) return;
   const k = U.room.step, st = spec.lesson[k], secs = Math.round((Date.now() - U.room.t0) / 1000);
@@ -556,7 +557,8 @@ async function goStep(k) {
 /** the room's part shown and played on its surface: a track of spec.parts, the 808 or a voice with its own rack @param {number} t */
 function setPart(t) {
   if (!spec || !M.song.tracks[t]) return;
-  U.room.track = t; U.room.sel = -1;
+  if (U.room.track !== t) U.room.sel = -1;
+  U.room.track = t;
   if (U.room.progs && U.room.progs[t] != null) U.room.prog = U.room.progs[t];
   if (A.selectTrack) A.selectTrack(t);
   if (M.song.tracks[t].mode !== 3) selectRack();
@@ -657,7 +659,7 @@ function leave(keep = false) {
   if (surface === 'counterpoint' && A.course && A.course()) C.exec('course.stop');
   { const kind = surface && A.roomKinds[surface]; if (kind && kind.close) kind.close(); }
   spec = null; Object.assign(U.room, { id: '', title: '', genre: '', prev: null, phase: 'goal', busy: 0 });
-  if (A.playing()) { try { C.exec('transport.stop'); } catch (e) { /* no engine */ } }
+  if (going()) { try { C.exec('transport.stop'); } catch (e) { /* no engine */ } }
   if (!keep && prev) A.setSong(prev);
 }
 
@@ -740,7 +742,7 @@ C.defs('studios', [
     when: (c, a) => !!spec && Number.isInteger(a.k) && a.k >= 0 && a.k < spec.lesson.length && !U.room.busy, whyNot: () => 'No such step', gen: () => ({ k: 0 }),
     run: async (c, a) => { U.room.finished = 0; await goStep(a.k | 0); return null; } },
   { id: 'room.play', args: {}, label: () => A.playing() ? 'STOP' : 'PLAY', icon: 'play', tip: 'Play the room\'s pattern round and round, or stop it', when: () => !!U.room.id, whyNot: () => 'No studio open', gen: () => ({}),
-    run: () => { if (A.playing()) { U.room.paused = 1; C.exec('transport.stop'); return; } U.room.paused = 0; const s = A.roomStep(), f = s && s.section ? formOf(s.section) : null;
+    run: () => { if (going()) { U.room.paused = 1; C.exec('transport.stop'); return; } U.room.paused = 0; const s = A.roomStep(), f = s && s.section ? formOf(s.section) : null;
       if (f) { C.exec('section.launch', { k: Math.max(0, f.k) }); return; } // (writing a part: its section, from the top)
       if (U.track !== U.room.track) A.selectTrack(U.room.track); playPassage(U.room.lesson ? s?.show?.find(x => x.do === 'play') : undefined); } },
   { id: 'room.genre', args: { name: 'str' }, label: (c, a) => String(a.name || 'A GENRE'), icon: 'pBand', tip: (c, a) => 'Learn ' + String(a.name || 'a genre') + ' here: a new lesson, written from its rules',
