@@ -35,6 +35,7 @@ std::string song(int patLen) {
            "\"progs\":[],\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]}";
 }
 
+bool everySection = false;
 struct Press { double bar; std::string mode, length; bool hold = false; };
 struct Seen { std::vector<float> out; std::vector<int> state; std::vector<double> startIn; };
 
@@ -43,7 +44,10 @@ Seen render(int transport, int patLen, const std::vector<Press>& presses, double
     Studio st;
     st.prepare(SR, BLOCK);
     auto data = song(patLen);
-    if (!tx.empty()) data.insert(data.find("}", data.find("\"sections\"")), ",\"transition\":" + tx);
+    if (!tx.empty() && everySection) { // every section its own transition, one after another
+        const size_t from = data.find("\"sections\""), to = data.find("]", from);
+        for (size_t at = data.rfind("}", to); at != std::string::npos && at > from; at = data.rfind("}", at - 1)) data.insert(at, ",\"transition\":" + tx);
+    } else if (!tx.empty()) data.insert(data.find("}", data.find("\"sections\"")), ",\"transition\":" + tx);
     st.setSong(data);
     st.setTransport(transport, 0, 0, -1);
     std::vector<float> L(BLOCK), R(BLOCK);
@@ -120,6 +124,18 @@ int main() {
     { // the second section, 2 bars played twice (bars 4..8): the end of its last repeat
         const Seen s = render(1, 16, { { 4.5, "REVERSE", "1 BAR" } }, LEN);
         check(between(span(ref.out, s.out), 7, 8, "1 BAR from bar 4.5"), "SONG: a section repeated ends where the next section begins, after its last repeat");
+    }
+    { // every section has a transition: each one plays, the second and third as surely as the first
+        everySection = true;
+        const Seen all = render(1, 16, {}, LEN, R"({"mode":"REVERSE","beats":4})");
+        everySection = false;
+        auto differs = [&](double from, double to) { // anywhere inside the bar, clear of its edges
+            for (long i = long((from + .1) * BAR) + LAT; i < long((to - .1) * BAR) + LAT; ++i) if (all.out[size_t(i)] != ref.out[size_t(i)]) return true;
+            return false; };
+        check(differs(3, 4), "one after another: the first section's transition plays");
+        check(differs(7, 8), "one after another: the second section's transition plays");
+        check(differs(11, 12), "one after another: the third section's transition plays");
+        check(!differs(4, 7) && !differs(8, 11), "one after another: the bars between them are dry");
     }
     { // pressed again while it runs: nothing changes
         const Seen a = render(1, 16, { { 0.5, "REVERSE", "2 BARS" } }, LEN);

@@ -621,6 +621,7 @@ private:
     float padPeaks[numTracks][8] = {}, groupPeaks[numGroups] = {};
     Remix remixer;           // ---- DSP-88 REMIX (Remix.h), in the old stutter's place
     int autoTxSec = -1;      // the transition track: the section whose TRANSITION was last armed (-1: none, stopped)
+    double autoTxAt = -1;    // where that section was entered (sixteenths): a section the loop returns to arms again
     bool hostStutter = false; // the STUTTER parameter's last state (its edges trigger and release the REMIX)
 
     // live notes: delayed and generated events, in samples

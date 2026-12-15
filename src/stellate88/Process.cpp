@@ -867,13 +867,25 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     for (int i = 0; i < n; ++i) { const float g = mg0 + dm * float(i + 1); mainL[i] *= g; mainR[i] *= g; }
     // Arm once on entry. A placed transition uses the same transport clock as a pinned ending.
     if (playing && mode == 1 && !S.sections.empty()) {
+        // The section and the place it was entered, on the clock sceneEnd16 reads (the loop's, where one is set), so a
+        // section the loop returns to is a new entry and arms again.
         long into = 0;
-        const int sec = S.sectionAt(long(std::floor(pos16 / 16 + 1e-9)), into);
-        if (sec != autoTxSec) {
+        const double loopLen = double(S.loop[1] - S.loop[0]) * 16;
+        double q = loopLen > 0 ? std::fmod(pos16, loopLen) : 0;
+        if (q < 0) q += loopLen;
+        const long bar = loopLen > 0 ? S.loop[0] + long(std::floor(q / 16 + 1e-9)) : long(std::floor(pos16 / 16 + 1e-9));
+        const int sec = S.sectionAt(bar, into);
+        const double entered = (std::floor(pos16 / 16 + 1e-9) - double(into)) * 16;
+        const Section* se = sec >= 0 && sec < int(S.sections.size()) ? &S.sections[size_t(sec)] : nullptr;
+        const bool preview = arrivingPreview.count != 0;
+        const bool wanted = se != nullptr && (preview || se->tMode >= 0);
+        // The section before may still be ending its own transition in this block: wait for it and arm in the next,
+        // not never (Paul, 2026-12-14: "Transitions do not always play. Hit or miss.").
+        const bool busy = wanted && remixer.status().state != 0;
+        if ((sec != autoTxSec || entered != autoTxAt) && !busy) {
             autoTxSec = sec;
-            const Section* se = sec >= 0 && sec < int(S.sections.size()) ? &S.sections[size_t(sec)] : nullptr;
-            const bool preview = arrivingPreview.count != 0;
-            if (se != nullptr && (preview || se->tMode >= 0) && remixer.status().state == 0) {
+            autoTxAt = entered;
+            if (wanted) {
                 RemixOpts o;
                 o.preview = preview;
                 o.program = preview ? arrivingPreview : se->transition; o.mode = std::max(0, se->tMode); o.length = se->tLen; o.quant = RQ_END; o.mix = se->tMix / 100; o.slice = se->tSlice; o.edit = se->tEdit;
@@ -884,10 +896,11 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 o.duration16 = std::min(size - lead, duration);
                 if (se->tBeat >= 0)
                     o.endAt16 -= std::max(0.0, size - std::max(lead, 4.0 * se->tBeat) - o.duration16);
-                if (o.duration16 > 0 && o.endAt16 > pos16) remixer.trigger(o);
+                // (armed late, after a wait: only while its start is still ahead, give or take a block)
+                if (o.duration16 > 0 && o.endAt16 > pos16 && o.endAt16 - o.duration16 > pos16 - 1) remixer.trigger(o);
             }
         }
-    } else autoTxSec = -1;
+    } else { autoTxSec = -1; autoTxAt = -1; }
     arrivingPreview = {};
     if (rsrc < 0 || rsrc >= S.nTracks) remixer.process(mainL, mainR, n, clk); // ---- DSP-88 REMIX hook: on the master
     st.remix = remixer.status();

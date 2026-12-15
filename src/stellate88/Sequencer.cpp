@@ -119,7 +119,7 @@ void Engine::locate(int bar) {
 }
 
 void Engine::enterLocatedBar() {
-    autoTxSec = -1;
+    autoTxSec = -1; autoTxAt = -1;
     remixer.leaveSection();
     arrivingPreview = queuedPreview;
     queuedPreview = {};
@@ -247,7 +247,7 @@ void Engine::play() {
 void Engine::stop() {
     queuedPreview = arrivingPreview = {};
     remixer.leaveSection();
-    autoTxSec = -1;
+    autoTxSec = -1; autoTxAt = -1;
     if (!playing) return;
     playing = false;
     allOffSoft();
