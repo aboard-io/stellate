@@ -1,6 +1,6 @@
 # @title Acid
 # @icon studioAcid
-# @about Edit two bass lines, tap in drums and record filter moves as you play.
+# @about Edit two bass lines, tap in drums and record filter moves as you play
 use "studio"
 
 let studio = {

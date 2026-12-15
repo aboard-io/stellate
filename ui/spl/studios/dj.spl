@@ -1,6 +1,6 @@
 # @title DJ
 # @icon clipSpin
-# @about Two records and a mixer. Start one, drop the next on the one, match its tempo, nudge it in, swap the bass, cross over.
+# @about Two records and a mixer, to match the tempo, swap the bass and cross over
 use "room"
 
 # deck 0 is A (playing to the room), deck 1 is B (the record coming in). One control a step

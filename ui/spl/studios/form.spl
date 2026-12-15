@@ -1,6 +1,6 @@
 # @title Form
 # @icon pSong
-# @about A song's sections as big blocks. Put them in order a step at a time, intro to outro, and hear why the chorus lands.
+# @about Put a song's sections in order and hear why the chorus lands
 use "room"
 
 # the blocks are the band's own sections; the song you build stays from step to step until it is whole

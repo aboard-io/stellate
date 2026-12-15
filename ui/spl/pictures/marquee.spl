@@ -1,7 +1,7 @@
 # @title Marquee
 # @pixel 20
 # @icon vidTest
-# @about Run a border of lights around a square. Turn it into a diamond and widen the bulbs.
+# @about Run a border of lights around a square or a diamond
 
 design.tool value=1
 design.pixel name="MARQUEE" palette="SUNSET" black=true knobs=["TWIST","OPENING","DIAMOND","BULB","LAMP","WALL"] nodes=[

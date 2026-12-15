@@ -28,7 +28,7 @@ const rackDesign = c => { const p = A.designProg(c.s); return p && p.tool === 'V
 A.modularModules = () => /** @type {ModuleDef[]} */ (A.splModules || []);
 C.defs('modular', [
   { id: 'op.modular', args: { k: 'int', name: 'str' }, label: (c, a) => { const r = A.modularRacks().find(x => x.id === a.name); return r ? r.title : 'MODULAR'; }, icon: 'T_OSC',
-    tip: (c, a) => { const r = A.modularRacks().find(x => x.id === a.name); return 'Make operator ' + 'ABCD'[a.k | 0] + ' a modular synth' + (r ? ': ' + r.title + (r.about ? '. ' + r.about : '') : ''); },
+    tip: (c, a) => { const r = A.modularRacks().find(x => x.id === a.name); return 'Make operator ' + 'ABCD'[a.k | 0] + (r ? ' the modular synth ' + r.title : ' a modular synth'); },
     when: (c, a) => !!c.tr && Number.isInteger(a.k) && a.k >= 0 && a.k < 4 && A.modularRacks().some(r => r.id === a.name),
     whyNot: (c, a) => !c.tr ? 'No track' : 'No rack called ' + String(a.name || ''), gen: () => ({ k: 0, name: 'east' }),
     run: async (c, a) => {
@@ -43,7 +43,7 @@ C.defs('modular', [
       for (const [key, value] of /** @type {[string, number][]} */ ([['a', 1], ['s', 100], ['r', b.hold]])) await C.exec('env.value', { k, key, where: 'op', value });
       return null; } },
   { id: 'design.module', args: { lib: 'str', fn: 'str' }, label: (c, a) => { const m = moduleOf(a); return m ? m.title : 'A MODULE'; }, icon: 'plus',
-    tip: (c, a) => { const m = moduleOf(a); return m ? m.title + ': ' + m.about : 'Add a module to the rack'; },
+    tip: (c, a) => { const m = moduleOf(a); return m ? 'Add ' + m.title + ' to the rack' : 'Add a module to the rack'; },
     when: (c, a) => !!moduleOf(a) && !!rackDesign(c), whyNot: (c, a) => !moduleOf(a) ? 'No such module' : 'Choose a VOICE design to add it to',
     gen: () => ({ lib: 'east', fn: 'oscillator' }),
     run: async (c, a) => {

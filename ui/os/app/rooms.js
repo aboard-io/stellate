@@ -585,10 +585,10 @@ function leave(keep = false) {
 
 C.defs('studios', [
   { id: 'room.open', args: { name: 'str' }, label: (c, a) => String(a.name || 'A STUDIO').toUpperCase(), icon: 'studioEast',
-    tip: (c, a) => { const t = A.roomTiles().find(x => x.id === a.name); return t ? t.title + ': ' + t.about : 'Open a studio'; },
+    tip: (c, a) => { const t = A.roomTiles().find(x => x.id === a.name); return t && t.about ? t.about : 'Open a studio'; },
     when: (c, a) => A.roomTiles().some(t => t.id === a.name), whyNot: (c, a) => 'No studio called ' + String(a.name || ''), gen: () => ({ name: (A.splRooms || [])[0] || 'east-coast' }),
     run: async (c, a) => { await open(String(a.name)); return null; } },
-  { id: 'room.leave', args: {}, label: 'LEAVE', icon: 'left', tip: 'Leave the studio and put back the song you had. What you made here is kept: the studio opens on it next time', when: () => !!U.room.id, whyNot: () => 'No studio open', gen: () => ({}),
+  { id: 'room.leave', args: {}, label: 'LEAVE', icon: 'left', tip: 'Leave the studio and get your song back, the studio keeps what you made', when: () => !!U.room.id, whyNot: () => 'No studio open', gen: () => ({}),
     run: () => { leave(false); } },
   { id: 'room.edit', args: {}, label: 'OPEN IN EDITOR', icon: 'pencil', tip: 'Keep this song and open it in the full machine', when: () => !!U.room.id, whyNot: () => 'No studio open', gen: () => ({}),
     run: () => { const rack = spec && spec.surface === 'rack' && !spec.steps, ns = (A.roomPattern()?.notes || []).map((/** @type {Note} */ q) => q.n);
@@ -613,7 +613,7 @@ C.defs('studios', [
       return null; } },
   { id: 'room.counts', args: {}, label: 'HOW IT WENT', icon: 'check', on: () => !!U.room.counts, tip: 'Show or hide the touches and seconds each step took. Nobody else sees them.',
     when: () => !!U.room.id, whyNot: () => 'No studio open', gen: () => ({}), run: () => { U.room.counts = U.room.counts ? 0 : 1; } },
-  { id: 'room.copy', args: {}, label: 'MAKE YOUR OWN', icon: 'pencil', tip: 'Copy this studio\'s script into the editor. Change it, then RUN to open it as a studio of yours',
+  { id: 'room.copy', args: {}, label: 'MAKE YOUR OWN', icon: 'pencil', tip: 'Copy this studio\'s script into the editor, then RUN it as a studio of yours',
     when: () => !!U.room.id && !U.room.busy, whyNot: () => 'No studio open', gen: () => ({}),
     run: async () => {
       const src = await roomSource(U.room.id); if (!src) return null;
@@ -670,7 +670,7 @@ C.defs('studios', [
       try { await act({ do: 'example', ms: 8000 }); if (f) C.exec('section.launch', { k: Math.max(0, f.k) }); }
       finally { C.exec('transport.stop'); while (Doc.history.length > h0 && Doc.canUndo()) A.undo(); if (s && s.section && s.part != null) focusPart(s.section, s.part); U.room.busy--; }
       return null; } },
-  { id: 'room.another', args: {}, label: 'ANOTHER', icon: 'dice', tip: () => 'The band writes another ' + U.room.genre + ' song from the same rules: a new example to hear. Yours stays',
+  { id: 'room.another', args: {}, label: 'ANOTHER', icon: 'dice', tip: () => 'Another ' + U.room.genre + ' song from the same rules, yours stays',
     when: () => !!spec && spec.surface === 'band' && !U.room.busy, whyNot: () => 'No genre studio open', gen: () => ({}),
     run: async () => { if (U.room.phase === 'do' && !U.room.ran.includes('room.another')) U.room.ran.push('room.another');
       if (M.song.band?.study || spec?.listen) { U.band.seed = U.band.seed % 9999 + 1; await bandSong('ANOTHER'); if (U.room.phase === 'do') C.exec('transport.play'); return null; } // (a study: another take of the same score)

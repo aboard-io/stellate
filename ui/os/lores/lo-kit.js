@@ -475,7 +475,7 @@ function placeButton(id, x, y, w, h, desc, pl, mark, col, named) {
   if (rd && rd.wave && (w >= 30 || !lines) && !named) { const fn = rd.wave; G.waveArt(q => fn(q), x + 4, y + 3, w - 8, h - 6, here ? col : 'g4', 1); }
   else if (lines) lines.forEach((l, i) => K.label(id + '.n' + (i || ''), x + 3, Math.round(y + h / 2 + (i - (lines.length - 1) / 2) * LH), w - 6, l, 'ink', 'small', 'center'));
   const b0 = (desc.point || []).find(Boolean), own = pl.cmd ? { cmd: pl.cmd, args: pl.args || {} } : null;
-  K.region(x, y, w, h, { id, cursor: 'finger', cmd: own ? own.cmd : b0 ? b0.cmd : 'cube.view', args: own ? own.args : b0 ? b0.args : { id }, tip: pl.tip || pl.name + ': tap to go there' + (mark ? ', hold to add it to the path' : ''),
+  K.region(x, y, w, h, { id, cursor: 'finger', cmd: own ? own.cmd : b0 ? b0.cmd : 'cube.view', args: own ? own.args : b0 ? b0.args : { id }, tip: pl.tip || 'Tap to go to ' + pl.name + (mark ? ', hold to add it to the path' : ''),
     click: (/** @type {number} */ mx, /** @type {number} */ my, /** @type {KitDrag | undefined} */ dd) => { if (dd && dd.moved) return; if (own) C.exec(own.cmd, own.args); else LO.cubeJump(desc, pl.at); } });
 }
 /** @param {string} id @param {CubeDesc} desc @param {{ edit?: boolean, h?: number, cols?: number, places?: LoCubePlace[], mark?: (at: number[]) => void, views?: boolean, after?: LoRow[] }} [o] @returns {LoRow[]} */

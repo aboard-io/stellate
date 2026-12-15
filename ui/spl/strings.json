@@ -582,14 +582,6 @@
    ]
   },
   {
-   "id": "08a46e23d5",
-   "text": "Tap a drum part, shape individual hits and hear how swing changes the whole song.",
-   "at": [
-    "studios/pulse:3 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "08f7ef405d",
    "text": ": point ",
    "at": [
@@ -1188,14 +1180,6 @@
    ]
   },
   {
-   "id": "118fecf025",
-   "text": "Hold the colour and move the diagonal wave. Let go of Hold. Which makes a quieter background for a title?",
-   "at": [
-    "pictures/marble:4 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "11a66854c0",
    "text": "UP",
    "at": [
@@ -1374,14 +1358,6 @@
    "at": [
     "courses/drums:174 guide(prompt)"
    ]
-  },
-  {
-   "id": "1417559750",
-   "text": "Hear a sound, pick what it was. Up or down, kick or snare, major or minor, the intervals, the chords. Two or three big buttons, nothing else.",
-   "at": [
-    "studios/ear:3 @about"
-   ],
-   "max": 180
   },
   {
    "id": "143a2d965a",
@@ -1753,14 +1729,6 @@
    ]
   },
   {
-   "id": "1972fce5c9",
-   "text": "Pause the flight. Line up the seams, then shift every other row. What changes when you start moving again?",
-   "at": [
-    "pictures/brickwork:4 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "1982e8d3ab",
    "text": "Press PLAY. Count ONE two three as the harpsichord comes round. Can you keep counting without looking at the grid?",
    "at": [
@@ -2023,6 +1991,14 @@
    "at": [
     "lessons/one:28 say"
    ]
+  },
+  {
+   "id": "1daf03c1cf",
+   "text": "Learn I, IV, V and vi, the four chords of pop, then write your own",
+   "at": [
+    "studios/chords:3 @about"
+   ],
+   "max": 180
   },
   {
    "id": "1db9856b93",
@@ -2658,6 +2634,14 @@
    ]
   },
   {
+   "id": "272fea5f6e",
+   "text": "Turn Drift down, switch to squares and cut the colours into broad bands",
+   "at": [
+    "pictures/diamonds:4 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "273c152818",
    "text": "If one hand stays still, the motion is oblique. If both move the same way, watch the numbers. Matching numbers mean parallel motion.",
    "at": [
@@ -2712,6 +2696,14 @@
    "at": [
     "libraries/genre-ears:76 let ask"
    ]
+  },
+  {
+   "id": "282ac7d918",
+   "text": "Edit two bass lines, tap in drums and record filter moves as you play",
+   "at": [
+    "studios/acid:3 @about"
+   ],
+   "max": 180
   },
   {
    "id": "28314e01f7",
@@ -2770,6 +2762,14 @@
    "at": [
     "studios/tool-wow-and-flutter:39 design.dsp about="
    ]
+  },
+  {
+   "id": "28e3db34dc",
+   "text": "Watch four waves cross and move Slant to slide the diagonal one",
+   "at": [
+    "pictures/plasma:4 @about"
+   ],
+   "max": 180
   },
   {
    "id": "290c407422",
@@ -2860,14 +2860,6 @@
    "at": [
     "courses/counterpoint:102 phase(title)"
    ]
-  },
-  {
-   "id": "2a963a1db1",
-   "text": "Start with Swirl at zero. Watch the two waves cross, then turn up Swirl to bend their edges. Move Rim to change the outline colour.",
-   "at": [
-    "pictures/lava:4 @about"
-   ],
-   "max": 180
   },
   {
    "id": "2abfaa2427",
@@ -3210,14 +3202,6 @@
    ]
   },
   {
-   "id": "2fa228fb6e",
-   "text": "Four chords from big numerals: I, IV, V, vi. Find the oldest progression, the four chords of pop, then write your own.",
-   "at": [
-    "studios/chords:3 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "2fe96ab46e",
    "text": "Go from half speed to a tightening drum roll.",
    "at": [
@@ -3326,14 +3310,6 @@
    "at": [
     "repertoire/polonaise:3 map:title"
    ]
-  },
-  {
-   "id": "31844e7607",
-   "text": "Two records and a mixer. Start one, drop the next on the one, match its tempo, nudge it in, swap the bass, cross over.",
-   "at": [
-    "studios/dj:3 @about"
-   ],
-   "max": 180
   },
   {
    "id": "31bc426b0d",
@@ -3568,6 +3544,14 @@
    "text": "More arms divide the circle. Raise the multiplier on twist to wind them tighter.",
    "at": [
     "wipes/245-spiral-arms:2 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "342c97a74d",
+   "text": "Bring a band's song up from silence, one fader at a time",
+   "at": [
+    "studios/mix:3 @about"
    ],
    "max": 180
   },
@@ -4179,14 +4163,6 @@
    ]
   },
   {
-   "id": "3b92badb6a",
-   "text": "Run a border of lights around a square. Turn it into a diamond and widen the bulbs.",
-   "at": [
-    "pictures/marquee:4 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "3bade34ecb",
    "text": "Length",
    "at": [
@@ -4348,14 +4324,6 @@
     "panels/accent:7 slider(label)"
    ],
    "max": 12
-  },
-  {
-   "id": "3dc9ff7e59",
-   "text": "Two-voice counterpoint the way Fux taught it in 1725: a cantus, your line against it, one species at a time.",
-   "at": [
-    "studios/fux:3 @about"
-   ],
-   "max": 180
   },
   {
    "id": "3dd1a4d18f",
@@ -4657,6 +4625,14 @@
    "at": [
     "libraries/east:157 @module about"
    ]
+  },
+  {
+   "id": "43968db81d",
+   "text": "Pause the flight, line up the seams and shift every other row",
+   "at": [
+    "pictures/brickwork:4 @about"
+   ],
+   "max": 180
   },
   {
    "id": "43a7c06cc9",
@@ -5269,6 +5245,14 @@
    "max": 180
   },
   {
+   "id": "4d4180ad6d",
+   "text": "Learn the slides, accents and sweeps of a one-saw, sixteen-step bass line",
+   "at": [
+    "studios/acid-line:3 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "4d67beb4e8",
    "text": "Listen for the lowered second in the Shur tuning preset",
    "at": [
@@ -5472,14 +5456,6 @@
    "max": 180
   },
   {
-   "id": "505563c100",
-   "text": "A cream cabinet modular. Make timbre by bending sines, then strike it through a low pass gate.",
-   "at": [
-    "studios/west-coast:3 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "505669e33f",
    "text": "Fold it",
    "at": [
@@ -5615,6 +5591,14 @@
    "text": "Trace each petal with your eye. Close the centre to turn the flower into a wheel, then open it again.",
    "at": [
     "pictures/bloom:4 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "5227b67773",
+   "text": "Put a song's sections in order and hear why the chorus lands",
+   "at": [
+    "studios/form:3 @about"
    ],
    "max": 180
   },
@@ -5986,6 +5970,21 @@
    "max": 40
   },
   {
+   "id": "5806c6cf62",
+   "text": "Two records and a mixer, to match the tempo, swap the bass and cross over",
+   "at": [
+    "studios/dj:3 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "5809514160",
+   "text": "Sweep a comb of notches through the sound with a moving delay",
+   "at": [
+    "effects/flanger:6 about"
+   ]
+  },
+  {
    "id": "5809f52316",
    "text": "A string that listens",
    "at": [
@@ -6331,14 +6330,6 @@
    "max": 40
   },
   {
-   "id": "5d46ff5e08",
-   "text": "Watch four waves cross. Move Slant to slide just the diagonal wave. Change the seed for a new set of colours and wavelengths.",
-   "at": [
-    "pictures/plasma:4 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "5d47e9e5ee",
    "text": "Open the slit to soften edges. Weave lets the left and right tracks leak into each other.",
    "at": [
@@ -6518,6 +6509,14 @@
    "at": [
     "tutorials/mirror:58 map:touch"
    ]
+  },
+  {
+   "id": "604e747997",
+   "text": "Hear a sound and pick what it was, from up or down to the chords",
+   "at": [
+    "studios/ear:3 @about"
+   ],
+   "max": 180
   },
   {
    "id": "605e1fe22b",
@@ -6831,14 +6830,6 @@
    "at": [
     "effects/zdf-ladder:6 about"
    ]
-  },
-  {
-   "id": "64c09f3839",
-   "text": "A big black cabinet modular. Patch oscillators through the ladder filter, shape them with envelopes and hear every cable.",
-   "at": [
-    "studios/east-coast:3 @about"
-   ],
-   "max": 180
   },
   {
    "id": "64d2f058b2",
@@ -7221,13 +7212,6 @@
    "text": "Turn REGEN on the LADDER up past the middle. Listen for a whistle riding the sweep.",
    "at": [
     "studios/east-coast:35 step(ask)"
-   ]
-  },
-  {
-   "id": "6a1c38cc83",
-   "text": "Mix a moving delay with the original to sweep a comb of notches through the sound.",
-   "at": [
-    "effects/flanger:6 about"
    ]
   },
   {
@@ -7673,6 +7657,14 @@
    "at": [
     "courses/drums:52 card(text)"
    ]
+  },
+  {
+   "id": "6f815d2132",
+   "text": "Pick any genre and learn its pulse, feel, bass, chords and lead",
+   "at": [
+    "studios/genres:3 @about"
+   ],
+   "max": 180
   },
   {
    "id": "6f9d51be20",
@@ -8267,6 +8259,14 @@
    "at": [
     "tutorials/rock:60 watch(text)"
    ]
+  },
+  {
+   "id": "77f3d0730b",
+   "text": "Turn up Swirl to bend the edges of two crossing waves",
+   "at": [
+    "pictures/lava:4 @about"
+   ],
+   "max": 180
   },
   {
    "id": "78239d40a3",
@@ -9874,14 +9874,6 @@
    "max": 40
   },
   {
-   "id": "90b0cae046",
-   "text": "A band's song playing, every fader down. Bring it up one thing at a time: drums, bass, lead, keys, then a side and a room.",
-   "at": [
-    "studios/mix:3 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "90cc018084",
    "text": "Let the track act as a switch. Does the bank fall quiet between hits?",
    "at": [
@@ -10032,14 +10024,6 @@
    "max": 180
   },
   {
-   "id": "92baed1a62",
-   "text": "Edit two bass lines, tap in drums and record filter moves as you play.",
-   "at": [
-    "studios/acid:3 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "92f2fc6b5e",
    "text": "That quick second kick gives the beat a push.",
    "at": [
@@ -10066,14 +10050,6 @@
    "at": [
     "tutorials/return:90 map:guide"
    ]
-  },
-  {
-   "id": "9310e7b8bc",
-   "text": "Pick any genre in the catalogue. The studio reads its rules and teaches them: the pulse, the feel, the bass, the chords, the lead.",
-   "at": [
-    "studios/genres:3 @about"
-   ],
-   "max": 180
   },
   {
    "id": "9326819673",
@@ -10687,6 +10663,14 @@
    "at": [
     "tutorials/mirror:51 map:touch"
    ]
+  },
+  {
+   "id": "9c85906887",
+   "text": "Hold the colour and move the diagonal wave for a quiet title background",
+   "at": [
+    "pictures/marble:4 @about"
+   ],
+   "max": 180
   },
   {
    "id": "9c86da697b",
@@ -12679,6 +12663,13 @@
    ]
   },
   {
+   "id": "b8eec815e5",
+   "text": "Hand each band's loudness to another band on every turn of the clock",
+   "at": [
+    "effects/band-shuffle:6 about"
+   ]
+  },
+  {
    "id": "b93365b661",
    "text": "Join every ring to its neighbour.",
    "at": [
@@ -12777,6 +12768,14 @@
    "at": [
     "tutorials/return:42 watch(text)"
    ]
+  },
+  {
+   "id": "ba42d66443",
+   "text": "Patch oscillators through a ladder filter and envelopes in a big black modular",
+   "at": [
+    "studios/east-coast:3 @about"
+   ],
+   "max": 180
   },
   {
    "id": "ba4e722612",
@@ -13387,6 +13386,14 @@
    "at": [
     "panels/ripple:33 button(label)"
    ]
+  },
+  {
+   "id": "c3cec53930",
+   "text": "Bend sines into timbre and strike it through a low pass gate in a cream modular",
+   "at": [
+    "studios/west-coast:3 @about"
+   ],
+   "max": 180
   },
   {
    "id": "c3f21215cf",
@@ -14050,14 +14057,6 @@
    "max": 12
   },
   {
-   "id": "cdcf9d5776",
-   "text": "One saw, one squelchy filter and sixteen steps. Learn the slides, accents and sweeps that make a bass talk.",
-   "at": [
-    "studios/acid-line:3 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "cdde4f20ba",
    "text": "Steps",
    "at": [
@@ -14501,14 +14500,6 @@
     "tutorials/return:12 map:touch",
     "tutorials/rock:11 map:touch"
    ]
-  },
-  {
-   "id": "d3f3244f65",
-   "text": "A song's sections as big blocks. Put them in order a step at a time, intro to outro, and hear why the chorus lands.",
-   "at": [
-    "studios/form:3 @about"
-   ],
-   "max": 180
   },
   {
    "id": "d406889525",
@@ -16552,12 +16543,28 @@
    ]
   },
   {
+   "id": "f18f2a1421",
+   "text": "Tap a drum part, shape single hits and hear how swing changes the song",
+   "at": [
+    "studios/pulse:3 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "f1bbb55d72",
    "text": "Peak hold",
    "at": [
     "pictures/80-levels:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "f1bbe13fa4",
+   "text": "Run a border of lights around a square or a diamond",
+   "at": [
+    "pictures/marquee:4 @about"
+   ],
+   "max": 180
   },
   {
    "id": "f1db582a20",
@@ -16594,6 +16601,14 @@
    "at": [
     "tutorials/rock:84 map:done"
    ]
+  },
+  {
+   "id": "f279d062c6",
+   "text": "Two-voice counterpoint as Fux taught it in 1725, one species at a time",
+   "at": [
+    "studios/fux:3 @about"
+   ],
+   "max": 180
   },
   {
    "id": "f285e2bc8b",
@@ -17041,14 +17056,6 @@
    "at": [
     "studios/ear:25 oneafter(label)"
    ]
-  },
-  {
-   "id": "f843ad03eb",
-   "text": "Try a station break. Turn Drift down to centre the picture, switch to squares and cut the colours into broad bands.",
-   "at": [
-    "pictures/diamonds:4 @about"
-   ],
-   "max": 180
   },
   {
    "id": "f84e2e2dad",
@@ -17510,13 +17517,6 @@
    "text": "Use CUT to open the filter.",
    "at": [
     "tutorials/acid:131 map:miss"
-   ]
-  },
-  {
-   "id": "fed03283bf",
-   "text": "Hand the loudness of each frequency band to a different band on every turn of the clock.",
-   "at": [
-    "effects/band-shuffle:6 about"
    ]
   },
   {

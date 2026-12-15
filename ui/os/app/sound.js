@@ -189,7 +189,7 @@ C.defs('sound', [
       return op.type === a.type ? [] : [O.set(PP(c).concat('ops', a.k), withKind(op, a.type))]; } },
   // the oscillator's shape: a set, and (x: a frame of it) where on its X. From any kind: the operator becomes the oscillator
   { id: 'op.shape', args: { k: 'int', table: 'str', x: 'int?' }, label: 'THE SHAPE', short: 'SHAPE', icon: 'T_OSC', when: (c, a) => !!opOf(c, a.k) && (a.table === 'CHIP RAM' || D.tableSets(M.song).some(t => t.name === a.table)),
-    tip: (c, a) => M.GEN[a.table] && a.x != null ? (M.GEN[a.table][a.x] || a.table) + ': worked out exactly at any pitch. Move SHAPE to turn it into the next' : 'The wave set ' + a.table + ': SHAPE moves through its frames',
+    tip: (c, a) => M.GEN[a.table] && a.x != null ? 'An exact ' + (M.GEN[a.table][a.x] || a.table) + ' at any pitch, SHAPE turns it into the next' : 'The wave set ' + a.table + ': SHAPE moves through its frames',
     gen: (c, r) => { const g = Object.keys(M.GEN), t = g[rnd(r, g.length)]; return { k: rnd(r, 4), table: t, x: rnd(r, M.GEN[t].length) }; },
     run: (c, a) => { U.op = a.k; const op = opOf(c, a.k), o = op.type === 'TABLE' ? O.clone(op) : withKind(op, 'TABLE'), set = D.tableSets(M.song).find(t => t.name === a.table), n = M.GEN[a.table] ? M.GEN[a.table].length : set ? set.frames.length : 1;
       o.table = a.table; if (a.x != null) o.pos = n > 1 ? Math.round(Math.max(0, Math.min(n - 1, a.x)) * 127 / (n - 1)) : 0;

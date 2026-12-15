@@ -1,6 +1,6 @@
 # @title West Coast
 # @icon studioWest
-# @about A cream cabinet modular. Make timbre by bending sines, then strike it through a low pass gate.
+# @about Bend sines into timbre and strike it through a low pass gate in a cream modular
 use "room"
 
 let room = {

@@ -83,12 +83,12 @@ C.defs('mod', [
     gen: (c, r) => ({ k: rnd(r, NL()), value: rnd(r, M.LFO_SHAPES.length) }) },
   // CUBE (docs/CUBE.md): the set the LFO reads its shape from (kept by name), and where it stands along the set's X and Y
   { id: 'lfo.table', args: { k: 'int' }, label: "THE LFO'S SET", short: 'SET', noIcon: 'a choice', when: placed, needs: (c) => ['lfo.shape', { k: 0, value: 0 }],
-    tip: 'The cube the LFO stands in: LFO SHAPES, or any set of waves. Its point moves between their frames',
+    tip: 'The set of waves the LFO moves between, LFO SHAPES or any other',
     value: lfoV('table', { choices: () => sets().map(s => ({ label: s.name, art: frameArt(s.frames[0]) })), show: setAt, unshow: (/** @type {number} */ i) => (sets()[i | 0] || { name: 'LFO SHAPES' }).name,
       map: (/** @type {unknown} */ v) => typeof v === 'number' ? (sets()[v | 0] || { name: 'LFO SHAPES' }).name : String(v), also: (c, a, v) => toPlace(c, a, +(lfoOf(c, a).pos || 0), String(v)) }),
     gen: (c, r) => ({ k: 0, value: rnd(r, sets().length) }) },
   { id: 'lfo.pos', args: { k: 'int' }, label: 'LFO SHAPE POSITION', short: 'SHAPE', noIcon: 'a slider', when: placed, needs: (c) => ['lfo.shape', { k: 0, value: 0 }], art: cubeArt,
-    tip: (c, a) => 'Where LFO ' + ((a.k | 0) + 1) + ' stands in its cube: on a named shape, or between two, a blend. A route to LFO ' + ((a.k | 0) + 1) + ' SHAPE moves it as the LFO runs',
+    tip: (c, a) => 'Where LFO ' + ((a.k | 0) + 1) + ' stands in its cube, on a shape or blended between two',
     // (already that place's shape: a value rounded near it is that place, so going there again changes nothing, no undo step)
     value: lfoV('pos', { min: 0, max: 127, def: 0, also: toPlace, map: (/** @type {unknown} */ v, /** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { const q = typeof v === 'number' ? placeAt(c, a, v) : -1; return q >= 0 && (lfoOf(c, a).shape | 0) === M.LFO_PLACE_SHAPES[q] ? M.lfoPlacePos(q) : v; } }), gen: (c, r) => ({ k: 0, value: rnd(r, 128) }) },
   { id: 'lfo.posY', args: { k: 'int' }, label: 'LFO SHAPE Y', short: 'Y', noIcon: 'a slider', when: (c, a) => isCube(c, a) && hasY(c, a), art: cubeArt,

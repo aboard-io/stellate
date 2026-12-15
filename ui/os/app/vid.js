@@ -482,7 +482,7 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
       else vid.startPreview();
     } },
   { id: 'vid.scrub', args: { step: 'int' }, label: 'PREVIEW PICTURE', noIcon: 'the bar ruler',
-    tip: 'Drag to inspect a clean frame. Smear and Stutter wait for playback. Note envelopes stay live.',
+    tip: 'Drag to inspect a clean frame, Smear and Stutter wait for playback',
     gen: () => ({ step: 0 }), run: (c, a) => {
       const ui=vid.ui();
       vid.stopPreview?.();
@@ -494,7 +494,7 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
     on: () => !!vid.ui().showMusic, gen: () => ({}), run: () => { const ui = vid.ui(); ui.showMusic = !ui.showMusic; } },
   { id: 'vid.sel', args: { ch: 'int' }, label: 'SELECT LAYER', noIcon: 'its strip', tip: (c, a) => 'Show the layer settings' + nth(a), on: (c, a) => vid.ui().sel === (a.ch | 0), gen: chGen, run: (c, a) => { vid.ui().sel = Host.clamp(a.ch | 0, 0, 3); } },
   { id:'vid.clipLength',label:'CLIP LENGTH',noIcon:'a number',args:{k:'int',value:'int'},
-    tip:'Length in bars. Move the next cut or the start of a wipe. Open means the clip plays on.',
+    tip:'Length in bars, up to the next cut or wipe, or open to play on',
     get:(c,a)=>vid.clipLength(c.s,a.k)?.bars??0,
     when:(c,a)=>{
       const len=vid.clipLength(c.s,a.k);
@@ -551,7 +551,7 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
       return vid.setOps(c.s,['cues',k],next);
     } },
   { id:'vid.independent',args:{k:'int'},label:'MAKE INDEPENDENT',icon:'vidIndependent',
-    tip:'Copy this scene for just this clip. Keep the timing and wipe.',
+    tip:'Copy this scene for this clip only, keeping the timing and wipe',
     when:(c,a)=>canCopyAppearance(c.s,a.k),
     whyNot:'Choose a cut or wipe into a scene',gen:cueGen(()=>({})),
     run:(c,a)=>copyAppearance(c.s,a.k) },
@@ -602,7 +602,7 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
       return vid.setOps(c.s,['generators'],[...(vid.of(c.s).generators || []),saved]);
     } },
   { id:'vid.capture',args:{ch:'int',name:'str?'},label:'SAVE AS SCENE',icon:'vidCapture',
-    tip:'Save the layer generator as a scene and link its existing entrances. Keep the mix, titles and wipes.',
+    tip:'Save the layer generator as a scene and link its entrances',
     when:(c,a)=>a.ch>=0 && a.ch<4 && vid.chan(c.s,a.ch).gen!=='CLIP' &&
       (!needsOpening(c.s,a.ch) || vid.cues(c.s).length<vid.MAX_CUES),
     whyNot:'Choose a generator layer with room for its opening',gen:chGen,

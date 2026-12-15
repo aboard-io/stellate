@@ -3,7 +3,7 @@
 # @icon fx:FLANGER
 # @about Start with Depth at its lowest. Move Manual to hear the notches shift, then raise Depth to widen the sweep.
 effect FLANGER
-  about "Mix a moving delay with the original to sweep a comb of notches through the sound."
+  about "Sweep a comb of notches through the sound with a moving delay"
   knob RATE = 30
   knob DEPTH = 50
   knob FEEDBACK = 40

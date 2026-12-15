@@ -1,6 +1,6 @@
 # @title Pulse
 # @icon studioPulse
-# @about Tap a drum part, shape individual hits and hear how swing changes the whole song.
+# @about Tap a drum part, shape single hits and hear how swing changes the song
 use "studio"
 
 let studio = {

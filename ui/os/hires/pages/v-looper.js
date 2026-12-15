@@ -39,7 +39,7 @@ function draw(r) {
   let y = b.y;
   const inp = (M.audioRec && M.audioRec.input) || 0, ih = 18 + 12 + (more ? 2 : 1) * K.ROW;
   const ip = K.panel(x0, y, w0, ih, 'THE INPUT', { own: 'select', icon: 'loop', right: 64 });
-  K.more('looper', x0 + w0 - 58, y + 2, 54, { tip: 'KEEP\'s bar, the trim, the pedal; each loop\'s HALF, DOUBLE, REVERSE and FADE' });
+  K.more('looper', x0 + w0 - 58, y + 2, 54, { tip: 'KEEP\'s bar, trim and pedal, and each loop\'s HALF, DOUBLE, REVERSE and FADE' });
   const ic = K.cols(ip.x, ip.w, ['1fr', 90], 6);
   K.meter(ic[0][0], ip.y + 5, ic[0][1], 8, inp, {});
   K.region(ic[0][0], ip.y, ic[0][1], RH, { id: 'lp.in', tip: 'The input level: the microphone or the host\'s input' });

@@ -196,7 +196,7 @@ C.defs('global', [ // (global: the DJ page runs them, and so does the DJ trainin
   { id: 'dj.play', args: { deck: 'int' }, label: (c, a) => D.decks[a.deck] && D.decks[a.deck].playing ? 'STOP' : 'PLAY', icon: 'play', on: (c, a) => !!D.decks[a.deck] && D.decks[a.deck].playing,
     tip: (c, a) => 'Play or stop deck ' + AB(a), when: ready, whyNot: why, gen: (c, r) => ({ deck: Math.floor(r() * 2) }),
     run: (c, a) => { if (D.decks[a.deck].playing) stop(a.deck); else play(a.deck); } },
-  { id: 'dj.cue', args: { deck: 'int' }, label: 'CUE', icon: 'jump', tip: (c, a) => 'Deck ' + AB(a) + ': playing, back to the cue and stop; stopped, the cue set here', when: ready, whyNot: why, gen: (c, r) => ({ deck: Math.floor(r() * 2) }),
+  { id: 'dj.cue', args: { deck: 'int' }, label: 'CUE', icon: 'jump', tip: (c, a) => 'Deck ' + AB(a) + ' back to its cue and stopped, or its cue set here when stopped', when: ready, whyNot: why, gen: (c, r) => ({ deck: Math.floor(r() * 2) }),
     run: (c, a) => { const d = D.decks[a.deck]; if (d.playing) { stop(a.deck); d.pos0 = d.cue; } else d.cue = d.pos0; } },
   { id: 'dj.seek', args: { deck: 'int', at: 'num' }, label: 'TO HERE', icon: 'right', tip: 'Move the deck to this place in its song', when: ready, whyNot: why, gen: (c, r) => ({ deck: 0, at: r() }),
     run: (c, a) => { seek(a.deck, Math.max(0, Math.min(1, +a.at)) * D.decks[a.deck].secs); } },
@@ -211,14 +211,14 @@ C.defs('global', [ // (global: the DJ page runs them, and so does the DJ trainin
     run: (c, a) => { const d = D.decks[a.deck]; d.eq[/** @type {'hi' | 'mid' | 'low'} */ (a.band)] = Math.max(EQ_MIN, Math.min(EQ_MAX, +a.value)); levels(a.deck); } },
   { id: 'dj.fader', args: { deck: 'int', value: 'num' }, label: 'FADER', noIcon: 'a bar', tip: (c, a) => 'Deck ' + AB(a) + "'s fader", when: deckOk, whyNot: why, gen: (c, r) => ({ deck: 0, value: 80 }),
     run: (c, a) => { D.decks[a.deck].vol = Math.max(0, Math.min(100, +a.value)); levels(a.deck); } },
-  { id: 'dj.xfade', args: { value: 'num' }, label: 'CROSSFADER', noIcon: 'a bar', tip: 'Between deck A (left) and deck B (right)', gen: (c, r) => ({ value: r() * 100 }),
+  { id: 'dj.xfade', args: { value: 'num' }, label: 'CROSSFADER', noIcon: 'a bar', tip: 'Between deck A on the left and deck B on the right', gen: (c, r) => ({ value: r() * 100 }),
     run: (c, a) => { setXf(+a.value); } },
   { id: 'dj.blendPath', args: { places: 'list' }, label: 'A MOVE OF THE BLEND', short: 'REC', icon: 'rec', when: (c, a) => Array.isArray(a.places) && a.places.length >= 2, whyNot: () => 'Move the point first: what it did is the move',
-    tip: 'The gesture on THE BLEND becomes its move: played through once now, and again with PLAY MOVE', gen: (c, r) => ({ places: [{ x: 0, y: 0, z: 0, t: 0 }, { x: 64, y: 32, z: 64, t: 800 }, { x: 127, y: 127, z: 127, t: 2000 }] }),
+    tip: 'The gesture on THE BLEND becomes its move, played now and with PLAY MOVE', gen: (c, r) => ({ places: [{ x: 0, y: 0, z: 0, t: 0 }, { x: 64, y: 32, z: 64, t: 800 }, { x: 127, y: 127, z: 127, t: 2000 }] }),
     run: (c, a) => { let tt = 0; const g = /** @type {any[]} */ (a.places).filter(q => q && typeof q === 'object').map((q, i) => { const t = q.t != null ? +q.t : tt + (i ? +q.time || 0 : 0), d = i ? Math.max(20, t - tt) : 0; tt = t;
         return { x: Math.round(+q.x || 0), y: Math.round(+q.y || 0), z: Math.round(+q.z || 0), time: d }; });
       if (g.length < 2) return; BL.path = { places: g, loop: -1, rel: -1 }; blendStart(); } },
-  { id: 'dj.blendWander', args: { seed: 'int?' }, label: 'A BLEND OVER', short: 'WANDER', icon: 'loop', tip: 'A move over to the other deck: the crossfade across, the bass swapped on the way, the highs after, a bar a step',
+  { id: 'dj.blendWander', args: { seed: 'int?' }, label: 'A BLEND OVER', short: 'WANDER', icon: 'loop', tip: 'A move to the other deck, crossfade, then bass, then highs, a bar a step',
     gen: (c, r) => ({ seed: 1 + Math.floor(r() * 999) }),
     run: (c, a) => { let sd = (a.seed | 0) || 1 + Math.floor(Math.random() * 999); const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
       const p0 = blendNow(), to = p0[0] < 64 ? 127 : 0, lerp = (/** @type {number} */ v, /** @type {number} */ f) => Math.round(v + (to - v) * f), bar = 4 * 60000 / blendBpm();

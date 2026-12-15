@@ -1,6 +1,6 @@
 # @title Mix
 # @icon pMix
-# @about A band's song playing, every fader down. Bring it up one thing at a time: drums, bass, lead, keys, then a side and a room.
+# @about Bring a band's song up from silence, one fader at a time
 use "room"
 
 # one control a step, drawn big: the song plays while you move it. Tracks: 0 DRUMS, 1 BASS, 2 KEYS, 3 LEAD

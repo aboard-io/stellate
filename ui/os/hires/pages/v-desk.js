@@ -170,7 +170,7 @@ V.stereoMeter = (x,y,w) => {
     G.fill(left+Math.round((width-1)*frac),y+10-h,1,2*h+1,'lcdDim');
   }
   if (c!=null) G.fill(left+Math.round((width-3)*(c+1)/2),y+4,3,13,col);
-  K.region(x,y,w,20,{id:'mx.corr',tip:'Left and right correlation '+value+'. Below zero, listen in mono for parts that fade.'});
+  K.region(x,y,w,20,{id:'mx.corr',tip:'Left and right correlation '+value+', below zero check in mono'});
   const half=Math.floor(w/2);
   const level=(/** @type {number} */ db)=>db>-100?Math.round(db)+' DB':'--';
   K.label('mx.mid',x+6,y+31,half-8,'MID  '+level(mid),'lcdText','small');

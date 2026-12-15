@@ -194,7 +194,7 @@ C.defs('looper', [
       return [route(c.s,a.k,{[o.key]:a.value})];
     }},
   {id:'loss.dry',args:{value:'int'},label:'SONG VOLUME',noIcon:'a level',writes:['lossDry','loss'],
-    tip:'Blend the song under all loops. Raising this leaves Solo. Recording levels stay the same.',
+    tip:'Blend the song under the loops, raising it leaves Solo',
     when:c=>!!c.s.loss?.some(r=>r.on),whyNot:'Connect a track first',
     get:c=>c.s.loss?.some(r=>r.on && r.solo && !r.bypass)?0:c.s.lossDry??100,
     range:{min:0,max:100,step:1,def:100},gen:(c,r)=>({value:rnd(r,101)}),
@@ -269,14 +269,14 @@ C.defs('looper', [
     gen:(c,r)=>({...gk(c,r),value:rnd(r,65)}),
     run:(c,a)=>[route(c.s,a.k,{inputSteps:a.value})]},
   {id:'loss.length',args:{k:'int',value:'int',tracks:'int?'},label:'STEPS',noIcon:'a number',writes:['loss'],
-    tip:'Record 1 to 64 sixteenth notes on the next capture. The start grid stays the same.',
+    tip:'Record 1 to 64 sixteenth notes on the next capture, on the same start grid',
     when:(c,a)=>trackTiming(c,a) && Number.isInteger(a.value) && a.value>=1 && a.value<=64,
     whyNot:(c,a)=>!c.s.loss?.[a.k]?.on && a.tracks!==1?'Choose Tracks for this loop':!ready(a.k)?'Finish recording first':'Choose 1 to 64 steps',
     get:(c,a)=>c.s.loss?.[a.k]?.length??16,range:{min:1,max:64,def:16,step:1},
     gen:(c,r)=>({...gk(c,r),value:1+rnd(r,64)}),
     run:(c,a)=>[route(c.s,a.k,{on:1,length:a.value})]},
   {id:'loss.listen',args:{k:'int',key:'str'},label:(c,a)=>a.key.toUpperCase(),noIcon:'a switch',writes:['loss'],
-    tip:(c,a)=>a.key==='monitor'?'Hear the incoming blend in place of the loop':a.key==='solo'?'Listen to just the soloed returns':'Mute this return and keep its clock running',
+    tip:(c,a)=>a.key==='monitor'?'Hear the incoming blend in place of the loop':a.key==='solo'?'Listen to the soloed returns only':'Mute this return and keep its clock running',
     when:(c,a)=>{
       const r=c.s.loss?.[a.k];
       return !!r?.on && (a.key==='solo'?!!r.solo || !!r.monitor || (has(a)&&ready(a.k)):['monitor','bypass'].includes(a.key));

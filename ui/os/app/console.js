@@ -312,7 +312,7 @@ A.consoleParts = { WORDS, COMPLETE, out, err, trackHere, runSpl, before: [], aft
 A.consoleReset = () => { sess = P.session(host); U.console.at.length = 0; U.console.more = []; for (const f of A.consoleParts.reset) f(); };
 
 C.defs('global', [
-  { id: 'console.open', args: {}, label: 'THE CONSOLE', icon: 'pConsole', on: () => !!U.console.open, keys: ['`'], tip: 'SPL console (backtick). Try help or ? song.bpm',
+  { id: 'console.open', args: {}, label: 'THE CONSOLE', icon: 'pConsole', on: () => !!U.console.open, keys: ['`'], tip: 'SPL console. Try help or ? song.bpm',
     gen: () => ({}), run: () => { if (U.lo && U.lo.on && C.get('lo.card')) { C.exec('lo.card', { card: 'console' }); return; } U.console.open = U.console.open ? 0 : 1; U.console.focus = U.console.open; } }, // (LO-RES: its card of MORE)
   { id: 'console.line', args: { value: 'str' }, label: 'A LINE', noIcon: 'typed', tip: 'Run a line at the console: one undo step',
     gen: () => ({ value: 'where' }), run: (c, a) => A.consoleLine(String(a.value)).then(() => undefined) },

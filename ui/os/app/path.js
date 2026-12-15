@@ -273,7 +273,7 @@ C.defs('paths', [
       also: (c, a, v) => { const lp = /** @type {LibPath} */ (libAt(c.s, a.i)); return libPut(c.s, a.i, Object.assign({}, lp, { [a.key]: v })).slice(1); } },
     gen: (c, r) => { if (!libOf(c.s).length) return null; const key = ['bars', 'ratio'][rnd(r, 2)]; return { i: rnd(r, libOf(c.s).length), key, value: key === 'bars' ? rnd(r, 9) : [0.5, 1, 2][rnd(r, 3)] }; } },
   { id: 'paths.free', args: { i: 'int' }, label: (c, a) => (libAt(c.s, a.i) || { free: 0 }).free ? 'FREE' : 'RESET', short: (c, a) => (libAt(c.s, a.i) || { free: 0 }).free ? 'FREE' : 'RESET', icon: 'loop', on: (c, a) => !!(libAt(c.s, a.i) || { free: 0 }).free, when: okLib, needs: needLib,
-    tip: (c, a) => (libAt(c.s, a.i) || { free: 0 }).free ? 'FREE: a note picks the path up where the last note left it. Click: RESET' : 'RESET: each note starts the path from its first place. Click: FREE',
+    tip: (c, a) => (libAt(c.s, a.i) || { free: 0 }).free ? 'Each note picks the path up where the last left it, click to restart it' : 'Each note starts the path from its first place, click to carry it on',
     gen: (c, r) => libOf(c.s).length ? { i: rnd(r, libOf(c.s).length) } : null,
     run: (c, a) => { const lp = /** @type {LibPath} */ (libAt(c.s, a.i)); return libPut(c.s, a.i, Object.assign({}, lp, { free: lp.free ? 0 : 1 })); } },
   { id: 'paths.derive', args: { i: 'int', how: 'str', axes: 'str?', by: 'list?', k: 'num?', ms: 'num?', n: 'int?' }, label: (c, a) => DERIVE[a.how] ? DERIVE[a.how] : 'DERIVE A PATH', short: (c, a) => DERIVE[a.how] || 'DERIVE', icon: 'dup',
@@ -303,14 +303,14 @@ C.defs('paths', [
       const np = M.libPath({ name: freeName(c.s, 'KEPT'), col: all.length % 8, places: sp.places, loop: sp.loop == null ? -1 : sp.loop, rel: sp.rel == null ? -1 : sp.rel });
       window.S88State.U.pathSel = all.length; Host.say(np.name + ' is in the library'); return [O.set(['paths'], all.concat([np])), O.set(PPATH(c, a.n, 'lib'), np.name), O.set(PPATH(c, a.n, 'scale'), 1)]; } },
   { id: 'paths.save', args: { name: 'str', places: 'list', loop: 'int?', rel: 'int?' }, label: 'SAVE A PATH', noIcon: 'a script', when: (c, a) => !!a.name && Array.isArray(a.places) && a.places.length > 0 && (libIdx(c.s, String(a.name).toUpperCase()) >= 0 || libOf(c.s).length < M.LIB_PATHS),
-    whyNot: () => 'A name and its places (the library holds ' + M.LIB_PATHS + ')', tip: 'A whole path into the library by name, from a script: written over one of that name, laid again where it lies',
+    whyNot: () => 'A name and its places (the library holds ' + M.LIB_PATHS + ')', tip: 'Save a path to the library by name from a script, over one of that name',
     gen: (c, r) => ({ name: 'SAVED', places: [{ x: rnd(r, 128) }, { x: rnd(r, 128), y: rnd(r, 128), time: 500 }], loop: 0 }),
     run: (c, a) => { const name = String(a.name).toUpperCase().slice(0, 16), pl = /** @type {any[]} */ (a.places).slice(0, M.PATH_MAX).map(q => { const g = M.place(q && typeof q === 'object' ? q : {});
         return M.place({ x: clamp(+g.x || 0, 0, 127), y: clamp(+g.y || 0, 0, 127), z: clamp(+g.z || 0, 0, 127), time: clamp(+g.time || 0, 0, 600000), sync: clamp(g.sync | 0, 0, 12), smooth: g.smooth ? 1 : 0 }); });
       const pt = (/** @type {any} */ x) => Number.isInteger(x) && x >= 0 && x < pl.length ? x : -1, i = libIdx(c.s, name), all = libOf(c.s);
       const np = M.libPath(Object.assign({}, i >= 0 ? all[i] : { col: all.length % 8 }, { name, places: pl, loop: pt(a.loop), rel: pt(a.rel) }));
       return i >= 0 ? libPut(c.s, i, np) : [O.set(['paths'], all.concat([np]))]; } },
-  { id: 'menu.pathMake', args: { open: 'fn?' }, label: 'MAKE', short: 'MAKE', icon: 'dup', tip: 'A new path from this one: mirrored, backwards, slid, stretched, late or on the lattice', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
+  { id: 'menu.pathMake', args: { open: 'fn?' }, label: 'MAKE', short: 'MAKE', icon: 'dup', tip: 'A new path from this one: mirrored, backwards, slid, stretched, late or snapped', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
   { id: 'paths.pick', args: { i: 'int' }, label: 'CHOOSE THE PATH', noIcon: 'a row', when: okLib, needs: needLib, on: (c, a) => libSel() === a.i, tip: 'Choose the path: its clock and what can be made from it',
     gen: (c, r) => libOf(c.s).length ? { i: rnd(r, libOf(c.s).length) } : null, run: (c, a) => { window.S88State.U.pathSel = a.i | 0; } },
   { id: 'cube.rec', args: { id: 'str' }, label: 'REC', short: 'REC', icon: 'rec', on: (c, a) => !!window.S88State.U.cubeRec[String(a.id)], when: (c, a) => typeof a.id === 'string' && !!a.id, whyNot: () => 'Name the cube',
@@ -318,7 +318,7 @@ C.defs('paths', [
     gen: () => ({ id: 'test' }), run: (c, a) => { const R = window.S88State.U.cubeRec, k = String(a.id); if (R[k]) delete R[k]; else R[k] = 1; } },
   { id: 'paths.record', args: { k: 'int', places: 'list', name: 'str?' }, label: 'RECORD A PATH', short: 'RETRACE', icon: 'rec', when: (c, a) => !!cubeOp(c, a) && !c.drum && Array.isArray(a.places) && a.places.length >= 2 && libOf(c.s).length < M.LIB_PATHS,
     whyNot: (c, a) => !cubeOp(c, a) ? 'A cube oscillator records a path' : 'Move the point first: what it did is the path',
-    tip: 'A path of where the point went, its times kept: into the library, looping on the cube',
+    tip: 'A path of where the point went, timed, looping on the cube',
     gen: (c, r) => ({ k: rnd(r, 4), places: [{ x: rnd(r, 128), y: rnd(r, 128), z: 0, t: 0 }, { x: rnd(r, 128), y: rnd(r, 128), z: rnd(r, 128), t: 300 + rnd(r, 900) }, { x: rnd(r, 128), y: rnd(r, 128), z: 0, t: 1400 }] }),
     run: (c, a) => { const pl = takePlaces(/** @type {any[]} */ (a.places)); if (pl.length < 2) return [];
       const put = makeLaid(c, a.k | 0, { places: pl, loop: 0, rel: -1 }, a.name ? String(a.name) : 'TAKE', false); if (!put) return [];
@@ -361,7 +361,7 @@ const filterFull = (/** @type {CommandCtx} */ c) => libOf(c.s).length >= M.LIB_P
 const FWHY = (/** @type {CommandCtx} */ c) => !filterOk(c) ? 'The filter is OFF: choose a FILTER first' : 'Four paths or a full library: remove one first';
 C.defs('path', [
   { id: 'filter.record', args: { places: 'list', name: 'str?' }, label: 'RECORD THE FILTER', short: 'RETRACE', icon: 'rec', when: (c, a) => filterOk(c) && !filterFull(c) && Array.isArray(a.places) && a.places.length >= 2, whyNot: FWHY,
-    tip: 'A path of where the filter\'s point went, its times kept: the filter walks it, round and round',
+    tip: 'A path of where the filter\'s point went, timed, for the filter to loop',
     gen: (c, r) => ({ places: [{ x: rnd(r, 128), y: rnd(r, 128), z: 64, t: 0 }, { x: rnd(r, 128), y: rnd(r, 128), z: rnd(r, 128), t: 300 + rnd(r, 900) }, { x: rnd(r, 128), y: rnd(r, 128), z: 64, t: 1400 }] }),
     run: (c, a) => { const pl = takePlaces(Array.isArray(a.places) ? /** @type {any[]} */ (a.places) : []); if (pl.length < 2) return [];
       const put = makeFilter(c, pl, a.name ? String(a.name) : 'FILTER', 0); if (!put) return [];
@@ -385,7 +385,7 @@ C.defs('path', [
       const put = makeLaid(c, a.k | 0, { places: pl, loop, rel: -1 }, 'AUTOMORPH', false); if (!put) return [];
       window.S88State.U.pathSel = put.i; Host.say(put.name + ': the automorph, kept; ' + OPN(a.k) + ' walks it'); return put.out.concat([O.set(opPath(c, a.k | 0).concat('morph', 'on'), 0)]); } },
   { id: 'filter.lay', args: { i: 'int' }, label: 'LAY ON THE FILTER', short: 'LAY', icon: 'link', when: (c, a) => okLib(c, a) && filterOk(c) && !(filterPath(c) < 0 && pathsOf(c).length >= M.NUM_PATHS), needs: needLib, whyNot: FWHY,
-    tip: 'The filter walks the path: PATH n to CUTOFF, RESONANCE and ENV on MOD, rising from where they are set',
+    tip: 'The filter walks the path, PATH n to CUTOFF, RESONANCE and ENV on MOD',
     gen: (c, r) => libOf(c.s).length ? { i: rnd(r, libOf(c.s).length) } : null,
     run: (c, a) => { const lp = /** @type {LibPath} */ (libAt(c.s, a.i)), out = layFilter(c, lp, null); if (!out) return []; Host.say('The filter walks ' + lp.name); return out; } },
 ]);
@@ -421,13 +421,13 @@ const makeLfo = (c, k, pl, name) => { const all = libOf(c.s); if (all.length >= 
   window.S88State.U.pathSel = all.length; return { name: np.name, out: [O.set(['paths'], all.concat([np]))].concat(lay) }; };
 C.defs('path', [
   { id: 'lfo.record', args: { k: 'int', places: 'list', name: 'str?' }, label: 'RECORD THE LFO\'S SHAPE', short: 'RETRACE', icon: 'rec', when: (c, a) => lfoOk(c, a) && !lfoFull(c, a) && Array.isArray(a.places) && a.places.length >= 2, whyNot: LWHY,
-    tip: (c, a) => 'A path of where LFO ' + ((a.k | 0) + 1) + '\'s point went, its times kept: its shape walks it, round and round',
+    tip: (c, a) => 'A path of where LFO ' + ((a.k | 0) + 1) + '\'s point went, timed, for its shape to loop',
     gen: (c, r) => ({ k: rnd(r, 4), places: [{ x: rnd(r, 128), y: 0, z: 0, t: 0 }, { x: rnd(r, 128), y: 0, z: 0, t: 300 + rnd(r, 900) }, { x: rnd(r, 128), y: 0, z: 0, t: 1400 }] }),
     run: (c, a) => { const pl = takePlaces(Array.isArray(a.places) ? /** @type {any[]} */ (a.places) : []); if (pl.length < 2) return [];
       const put = makeLfo(c, a.k | 0, pl, a.name ? String(a.name) : 'LFO ' + ((a.k | 0) + 1)); if (!put) return [];
       Host.say(put.name + ': LFO ' + ((a.k | 0) + 1) + '\'s shape walks it, PATH to LFO ' + ((a.k | 0) + 1) + ' SHAPE on MOD'); return put.out; } },
   { id: 'lfo.wander', args: { k: 'int', seed: 'int?' }, label: 'WANDER THE LFO\'S SHAPE', short: 'WANDER', icon: 'random', when: (c, a) => lfoOk(c, a) && !lfoFull(c, a), whyNot: LWHY,
-    tip: (c, a) => 'A looping path that wanders LFO ' + ((a.k | 0) + 1) + '\'s shape round where it stands. Again for another',
+    tip: (c, a) => 'A looping path that wanders LFO ' + ((a.k | 0) + 1) + '\'s shape, a new one each press',
     gen: (c, r) => ({ k: rnd(r, 4), seed: 1 + rnd(r, 9999) }),
     run: (c, a) => { const k = a.k | 0, home = clamp(Math.round(+(/** @type {Lfo} */ (lfoAt(c, k)).pos || 0)), 0, 127);
       let r = (a.seed == null ? Math.floor(Host.now()) : a.seed | 0) >>> 0 || 1; const rand = () => { r ^= r << 13; r >>>= 0; r ^= r >>> 17; r ^= r << 5; r >>>= 0; return r / 4294967296; };

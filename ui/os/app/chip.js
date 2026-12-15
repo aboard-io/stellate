@@ -113,7 +113,7 @@ C.defs('chip', [
     value: { path: c => CP(c, 'ratio'), min: 0.125, max: 8, def: 1, step: 0.125, fmt: (/** @type {number} */ v) => 'X' + v }, gen: (c, r) => hasChip(c) ? { value: [0.25, 0.5, 1, 2, 4][rnd(r, 5)] } : null },
   // an operator as a chip voice, from SOUND's kinds: the chip made if the sound has none, the voice set, the operator an OSC
   { id: 'chip.op', args: { k: 'int', value: 'int?' }, label: 'A CHIP VOICE HERE', short: 'CHIP', icon: 'driver', when: (c, a) => a.k >= 0 && a.k < 4 && !!(patchOf(c).ops || [])[a.k],
-    tip: (c, a) => 'Operator ' + OPN[clamp(a.k | 0, 0, 3)] + ' as a channel of an old sound chip: pulse, triangle, drawn wave, noise or buzzer', gen: (c, r) => ({ k: rnd(r, 4), value: 1 + rnd(r, 5) }),
+    tip: (c, a) => 'Operator ' + OPN[clamp(a.k | 0, 0, 3)] + ' as an old chip channel: pulse, triangle, drawn wave, noise or buzzer', gen: (c, r) => ({ k: rnd(r, 4), value: 1 + rnd(r, 5) }),
     run: (c, a) => { const v = clamp(a.value == null ? 1 : a.value | 0, 1, 5), chip = Object.assign({}, chipOf(c) || newChip()), op = /** @type {Partial<Operator>} */ ((patchOf(c).ops || [])[a.k] || {});
       chip.voice = (chip.voice || [0, 0, 0, 0]).slice(); chip.voice[a.k] = v; Host.say('Operator ' + OPN[a.k] + ' is a chip ' + VOICES[v]);
       return [O.set(CP(c), chip), O.set(PP(c).concat('ops', a.k), Object.assign({}, op, { type: 'OSC', wave: VWAVE[v] }))]; } },
@@ -171,14 +171,14 @@ C.defs('chip', [
   // walked from the newest, round and back to where they began. Each the three registers at once, looping, one undo step
   { id: 'chip.record', args: { places: 'list' }, label: 'THE CUBE\'S PATH FROM A GESTURE', short: 'REC', icon: 'rec', when: (c, a) => hasChip(c) && Array.isArray(a.places) && a.places.length >= 2, needs,
     whyNot: c => hasChip(c) ? 'Drag the point: where it went is the path' : 'Add a chip first',
-    tip: 'Where the point went, a tick at a time at the chip\'s tick: CUBE, CUBE Y and CUBE Z, looping',
+    tip: 'Where the point went, tick by tick on CUBE, CUBE Y and CUBE Z, looping',
     gen: (c, r) => hasChip(c) ? { places: [{ x: rnd(r, 128), y: 0, z: 0, t: 0 }, { x: rnd(r, 128), y: rnd(r, 128), z: 64, t: 300 }] } : null,
     run: (c, a) => { const g = /** @type {any[]} */ (a.places).map(q => ({ at: [+q.x || 0, +q.y || 0, +q.z || 0], t: +(q.t == null ? q.time : q.t) || 0 })), ms = Math.max(1, +tickMs(chipOf(c)) || 20);
       const n = clamp(Math.floor(g[g.length - 1].t / ms) + 1, 2, MAXLEN), pl = [];
       for (let k = 0, j = 0; k < n; ++k) { const t = k * ms; while (j < g.length - 2 && g[j + 1].t < t) ++j; const p = g[j], q = g[j + 1], f = q.t > p.t ? clamp((t - p.t) / (q.t - p.t), 0, 1) : 1; pl.push(p.at.map((v, i) => v + (q.at[i] - v) * f)); }
       return putTicks(c, pl); } },
   { id: 'chip.wander', args: { seed: 'int?' }, label: 'WANDER THE CUBE', short: 'WANDER', icon: 'random', when: c => hasChip(c), needs, whyNot: () => 'Add a chip first',
-    tip: 'Sixteen ticks walked from the newest place and back, CUBE, CUBE Y and CUBE Z, looping. Again: another walk',
+    tip: 'Sixteen ticks walked out and back on CUBE, CUBE Y and CUBE Z, new each press',
     gen: (c, r) => hasChip(c) ? { seed: rnd(r, 9999) } : null,
     run: (c, a) => { let s = (a.seed != null ? a.seed | 0 : ++wanders * 7919) % 2147483646 + 1; const r = () => { s = (s * 16807) % 2147483647; return (s & 0xffff) / 65536; };
       const m = CUBE.map(q => macOf(c, q).v), n0 = cubeLen(c), from = m.map(v => v.length ? +v[Math.min(n0, v.length) - 1] || 0 : 64);

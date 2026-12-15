@@ -1,6 +1,6 @@
 # @title Genres
 # @icon pBand
-# @about Pick any genre in the catalogue. The studio reads its rules and teaches them: the pulse, the feel, the bass, the chords, the lead.
+# @about Pick any genre and learn its pulse, feel, bass, chords and lead
 use "room"
 use "genre-room"
 

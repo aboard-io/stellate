@@ -4,7 +4,7 @@ voices/sine | Sine wave | Hold one key. Listen for a single pitch before adding 
 voices/organ | Drawbar organ | Hold the same key. Raise the fifth and listen for a chord inside the note.
 effects/tremolo | Tremolo | Hold a chord. Turn Depth up until you can tap along with its pulse.
 lessons/three | Three against two | Follow the piano in pairs. Where does the harpsichord meet it?
-panels/orbit | Pitch orbit | Choose a melody. Move its pitches around the circle and listen for the notes that stay put.
+panels/orbit | Pitch orbit | Move a melody round the circle and hear which notes stay put
 panels/ripple | Ripple | Select one short note. Turn its echoes on and off to make a rhythm.
 effects/echo | Echo | Play two short notes. Listen for the repeats growing darker.
 racks/east | East bass | Open the filter. How much buzz can you add before the low note disappears?

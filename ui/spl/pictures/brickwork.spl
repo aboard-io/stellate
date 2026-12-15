@@ -1,7 +1,7 @@
 # @title Brickwork
 # @pixel 21
 # @icon rx:BUILD
-# @about Pause the flight. Line up the seams, then shift every other row. What changes when you start moving again?
+# @about Pause the flight, line up the seams and shift every other row
 
 design.tool value=1
 design.pixel name="BRICKWORK" palette="EARTH" black=true knobs=["TWIST","OPENING","STAGGER","GAP","BRICK A","BRICK B","MORTAR"] nodes=[

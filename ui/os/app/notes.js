@@ -386,7 +386,7 @@ C.defs('notes', [
   { id: 'pattern.delete', args: {}, whyNot: 'A track keeps at least one pattern', label: 'DELETE PATTERN', icon: 'trash', requires: ['patterns.more'], tip: 'Delete this pattern and its clips', gen: () => ({}), run: c => E.deletePattern(c.s, c.t, c.p) },
   { id: 'pattern.clear', args: {}, label: 'INIT PATTERN', icon: 'init', tip: 'Clear every note and lane', gen: () => ({}), run: c => { Host.say('Cleared ' + c.pat.name); U.roll.sel = []; return E.clearPattern(c.s, c.t, c.p); } },
   { id:'menu.patterns',args:{open:'fn?'},label:'ALL PATTERNS',icon:'pPattern',tip:'Choose any pattern on this track',gen:()=>({}),run:(c,a)=>a.open?.() },
-  { id:'menu.places',args:{open:'fn?'},label:'PATTERN USES',icon:'pSong',tip:'Show where this pattern plays, share it with another section or make a private copy',gen:()=>({}),run:(c,a)=>a.open?.() },
+  { id:'menu.places',args:{open:'fn?'},label:'PATTERN USES',icon:'pSong',tip:'Show where this pattern plays, share it or make a private copy',gen:()=>({}),run:(c,a)=>a.open?.() },
   { id: 'rhythm.show', args: {}, label: 'RHYTHM', icon: 'steps', on: () => !!U.roll.rhythm, tip: 'Show the rhythm cube: drag its point and the row\'s bar is rewritten', gen: () => ({}), run: () => { U.roll.rhythm = !U.roll.rhythm; } },
   { id: 'menu.rhythm', args: { open: 'fn?' }, label: 'THE RHYTHM CUBE', short: 'RHYTHM', icon: 'steps', tip: 'The row in the rhythm cube: fewer or more hits, a bar from a place, a feel', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
   { id: 'menu.groove', args: { open: 'fn?' }, label: 'GROOVES', short: 'PRESET', icon: 'star', tip: 'Load a groove preset', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },

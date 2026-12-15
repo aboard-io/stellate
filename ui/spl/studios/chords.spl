@@ -1,6 +1,6 @@
 # @title Chords
 # @icon chord
-# @about Four chords from big numerals: I, IV, V, vi. Find the oldest progression, the four chords of pop, then write your own.
+# @about Learn I, IV, V and vi, the four chords of pop, then write your own
 use "room"
 
 # the numerals name chords in the song's key: I is home, IV and V away, vi the minor one. A tap puts the next chord in

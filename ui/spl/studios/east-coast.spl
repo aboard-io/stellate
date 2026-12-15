@@ -1,6 +1,6 @@
 # @title East Coast
 # @icon studioEast
-# @about A big black cabinet modular. Patch oscillators through the ladder filter, shape them with envelopes and hear every cable.
+# @about Patch oscillators through a ladder filter and envelopes in a big black modular
 use "room"
 
 let room = {

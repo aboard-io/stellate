@@ -1,6 +1,6 @@
 # @title Ear Training
 # @icon speaker
-# @about Hear a sound, pick what it was. Up or down, kick or snare, major or minor, the intervals, the chords. Two or three big buttons, nothing else.
+# @about Hear a sound and pick what it was, from up or down to the chords
 use "room"
 use "theory"
 

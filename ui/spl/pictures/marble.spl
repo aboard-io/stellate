@@ -1,7 +1,7 @@
 # @title Marble
 # @pixel 18
 # @icon vidLava
-# @about Hold the colour and move the diagonal wave. Let go of Hold. Which makes a quieter background for a title?
+# @about Hold the colour and move the diagonal wave for a quiet title background
 
 design.tool value=1
 design.pixel name="MARBLE" palette="SUNSET" knobs=["DENSITY","SLANT","HOLD","BANDS"] nodes=[

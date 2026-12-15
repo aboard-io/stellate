@@ -568,8 +568,8 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
     const s = sp.proj(at), hid = id + '.' + sp.key + '.pt', b0 = /** @type {any[]} */ (PB)[0], o2 = (g - 1) / 2;
     taken.push([Math.round(s[0]) - 7, Math.round(s[1]) - 7, 15, 15]);
     K.region(Math.round(s[0]) - o2, Math.round(s[1]) - o2, g, g, { id: hid, focus: id, lay: o.lay, float: true, cursor: armed() ? 'pencil' : 'hand', kind: 'slider', cmd: b0 && b0.cmd, args: b0 && b0.args, dest: b0 && b0.dest,
-      tip: armed() ? 'Drag the point: the gesture is recorded, and loops' : o.fine ? 'Drag the point (Shift: a tenth of the speed). Hold it still to hear it' : pts && pts[psel] && pts[psel].name ? short('Drag ' + pts[psel].name + ' (Shift: along ' + axes[2] + '). Hold it still to hear it', 'Drag ' + pts[psel].name + '. Arrow keys move it')
-        : short('Drag the point (Shift: along ' + axes[2] + '). Hold it still to hear it', 'Drag the point (Shift: in depth). Hold it to hear it'),
+      tip: armed() ? 'Drag the point: the gesture is recorded, and loops' : o.fine ? 'Drag the point, or Shift-drag at a tenth of the speed, and hold it still to hear it' : pts && pts[psel] && pts[psel].name ? short('Drag ' + pts[psel].name + ', Shift-drag along ' + axes[2] + ', hold it still to hear it', 'Drag ' + pts[psel].name + ', or move it with the arrow keys')
+        : short('Drag the point, Shift-drag along ' + axes[2] + ', hold it still to hear it', 'Drag the point, Shift-drag in depth'),
       down: (mx, my, e) => { st.coast = null; pressPoint(e); },
       move: (mx, my) => { const pr = pairNow(); setPoint(aim(sp, mx, my, pointNow || at, pr), merge()); },
       up: (mx, my, d) => { if (d) letGo('cube:' + id + ':' + d.t0); } });
@@ -917,7 +917,7 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
     if (PB && PB[0] && !ed && cw >= Math.max(8, o.touch || 0) && ph >= 12) for (let i = 0; i < n; ++i) { const p = [lattice(i, n, false), at[1], at[2]], fx = i ? mid(i - 1) : pr.x + 1, ww = (i < n - 1 ? mid(i) : pr.x + pr.w - 1) - fx, b0 = PB[0];
       const nm = ((o.marks || []).find(m => Math.abs(m.at[0] - p[0]) < 1) || { name: '' }).name;
       K.region(fx, pr.y + 2, ww, ph + 4, { id: id + '.xy.f' + i, focus: id, lay: o.lay, cursor: armed() ? 'pencil' : 'finger', kind: 'slider', cmd: b0.cmd, args: b0.args, dest: b0.dest,
-        tip: short((nm || 'This frame') + ': click to go there, drag to blend into its neighbours', 'Go to ' + (nm || 'this frame')),
+        tip: short('Click to go to ' + (nm || 'this frame') + ', drag to blend into its neighbours', 'Go to ' + (nm || 'this frame')),
         down: (mx, my, e) => { if (e && e.button === 2) return; st.coast = null; pressPoint(e); setPoint(p, merge()); },
         move: (mx, my) => { const d = K.drag; if (!d || !d.moved) return; setPoint(aim(sp, mx, my, pointNow || at, sp.pair), merge()); },
         up: (mx, my, d) => { if (d) letGo('cube:' + id + ':' + d.t0); } }); }

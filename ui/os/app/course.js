@@ -561,7 +561,7 @@ C.defs('global', [
   { id: 'course.skip', args: {}, label: 'SKIP', icon: 'jump', tip: 'Go on to the next phase without the check', when: has, whyNot: noCourse, gen: () => ({}),
     run: async () => { const co = CO; if (!co) return null; note(p => { if (p.done[co.at] !== 'passed') p.done[co.at] = 'skipped'; });
       if (co.at >= co.phases.length - 1) { finish(); return null; } await runPhase(co.at + 1); return null; } },
-  { id: 'course.back', args: {}, label: 'BACK', icon: 'left', tip: 'Return to the preceding phase. Counterpoint keeps a separate line for each cantus.', when: () => !!CO && CO.at > 0, whyNot: () => CO ? 'At the first phase' : noCourse, gen: () => ({}),
+  { id: 'course.back', args: {}, label: 'BACK', icon: 'left', tip: 'Return to the previous phase, each cantus keeping its own line', when: () => !!CO && CO.at > 0, whyNot: () => CO ? 'At the first phase' : noCourse, gen: () => ({}),
     run: async () => { const co = CO; if (!co) return null;
       // Map visits are independent of the previous page in undo history.
       if (co.jump === co.at) { const i = co.at-1; await runPhase(i, false, co.pick[i] || 0); return null; }
@@ -628,7 +628,7 @@ C.defs('global', [
       U.course.target = {at,pitch,pending:true};
     } },
   { id: 'course.restore', args: {}, label: 'RESTORE CELLO', icon: 'undo', writes: ['tracks.*.patterns','tracks.*.cur','scenes.*.pats'],
-    tip: 'Restore the fixed cello melody and keep your oboe line. Undo brings back your edit.',
+    tip: 'Restore the fixed cello melody and keep your oboe line',
     when: () => !!celloState(), whyNot: () => 'The cello already plays the fixed melody', gen: () => ({}),
     run: () => {
       const changed = celloState(); if (!changed) return;

@@ -176,7 +176,7 @@ function draw(r) {
   const overEdge = K.mouse.y >= sy && K.mouse.y < sy + sh && K.mouse.x >= gx && K.mouse.x < gx + gw && nearEdge(K.mouse.x);
   K.region(gx, sy, gw, sh, { id: 'song.scenes', cursor: overEdge ? 'ew' : 'hand', cmds: ['section.select', 'section.move', 'section.bars', 'section.launch', 'scene.rename', 'menu.section', 'arrange.scroll', 'section.transition', 'section.txLen', 'spl.open', 'go.design'],
     tip: perf || form ? 'Sections. Click one to play from it'
-      : 'Click for transitions or playback. Drag to move, or drag the right edge to resize.',
+      : 'Click for transitions or playback, drag to move, drag the right edge to resize',
     up: (mx, my, d) => {
       if (!d || d.moved || d.sec==null || d.mode!=='move') return;
       if (perf || form) C.exec('section.launch',{k:d.sec});
@@ -242,7 +242,7 @@ function draw(r) {
     const hover=target(K.mouse.x);
     K.region(gx,ty,gw,th,{id:'song.tx',cursor:hover && hover.mode!=='move'?'ew':'hand',
       cmds:['section.transition','section.txLen','spl.open','section.select','go.design'],
-      tip:(hover?app.transitionWindow(hover.k,starts[hover.k]).where+'. ':'')+'Click to choose. Drag to move or pull either edge by beats. The right edge snaps to the section end.',
+      tip:(hover?app.transitionWindow(hover.k,starts[hover.k]).where+'. ':'')+'Click to choose, drag to move, pull either edge by beats',
       down:mx=>{
         const d=/** @type {KitDrag} */ (K.drag);
         d.tx=target(mx); d.sec=secAt(mx);
