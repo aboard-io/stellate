@@ -1,0 +1,53 @@
+# THE WEST 200 CABINET: a full cabinet of the cream numbered panels, built whole by one word and left unpatched, to
+# patch as its players did. The controllers sit on the left (the touch keys, two quad function generators, both
+# sequencers, the source of uncertainty, the envelope, the voltage processors), the sources in the middle (two complex
+# oscillators, two dual oscillators) and the shapers on the right (two quad low pass gates, the filter, the frequency
+# shifter, the spectral processor, the delay, the mixer and its springs). The word returns the modules by short names
+# (fn1, seq, cx1, lpg1 ...), the jacks of each as the module's own word gives them: patch(c.cx1.out, c.lpg1.in1).
+# A library (use "west200-cabinet"). Make one cabinet to a rack. A module left without cables costs nothing.
+use "west200"
+
+# THE 200 CABINET, twenty panels. Controllers: the 218 touch keys, two 281 quad function generators, the 245 and 246
+# sequencers, the 266 source of uncertainty, the 280 envelope, the 257 processor and the 256 CV mixer. Sources: two
+# 259 complex oscillators, two 258 dual oscillators. Shapers: two 292 quad gates, the 291 filter, the 285 shifter,
+# the 296 spectral processor, the 277 delay and the 207 mixer. Returns {keys, fn1, fn2, seq, long, dice, env, proc,
+# cvs, cx1, cx2, duo1, duo2, lpg1, lpg2, filt, shift, spec, dly, mix}
+def cabinet200(r)
+  let c = {}
+  c.keys = keys218(r, "218 TOUCH KEYS")
+  c.fn1 = functions281(r, "281 FUNCTIONS 1")
+  c.fn2 = functions281(r, "281 FUNCTIONS 2")
+  c.seq = seq245(r, "245 SEQUENCER")
+  c.long = seq246(r, "246 SEQUENCER")
+  c.dice = uncertainty266(r, "266 UNCERTAINTY")
+  c.env = envelope280(r, "280 ENVELOPE", 0.01, 0.2, 0.6)
+  c.proc = processor257(r, "257 PROCESSOR")
+  c.cvs = cvmixer256(r, "256 CV MIXER")
+  c.cx1 = complex259(r, "259 COMPLEX 1")
+  c.cx2 = complex259(r, "259 COMPLEX 2")
+  c.duo1 = osc258(r, "258 DUAL OSC 1")
+  c.duo2 = osc258(r, "258 DUAL OSC 2")
+  c.lpg1 = gates292(r, "292 GATES 1")
+  c.lpg2 = gates292(r, "292 GATES 2")
+  c.filt = filter291(r, "291 FILTER")
+  c.shift = shifter285(r, "285 SHIFTER")
+  c.spec = spectral296(r, "296 SPECTRAL")
+  c.dly = delay277(r, "277 DELAY")
+  c.mix = mixer207(r, "207 MIXER")
+  return c
+end
+
+# The 277's repeats taken off the rack's track, for a patch that leaves the 277 without cables: the cabinet put its
+# BBD insert there when it made the 277, and an insert sounds whether a cable reaches it or not
+def norepeats()
+  let t = here.track
+  let at = -1
+  for x in song.tracks[t].inserts as k
+    if x.type == "BBD" and at < 0
+      at = k
+    end
+  end
+  if at >= 0
+    insert.remove t=t slot=at
+  end
+end

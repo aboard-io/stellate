@@ -1,0 +1,68 @@
+# WEST CABINET: a full cabinet of the cream panels, twenty of them, patched as a voice that plays by itself. One key
+# held and the cabinet makes the music. The first 281 cycles five times a second: its peak moves the 245 on a stage
+# and strikes the first 292, so the first complex oscillator plays row A's tune with row B's fold, the 266 wandering
+# in its FM and the 285 clanging it a few Hz. The second complex oscillator, an octave down, plays row C as a bass
+# struck on stages 1 and 3, the 257 adding their two gates. The 207 mixes them and the 277 repeats them. The rest (the
+# 246, the second 281, both 258s, the second 292, the 291, the 296, the 280, the touch keys) waits for cables: a
+# voice holds 192 values, and these two voices take 169 of them.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/west-cabinet.spl
+# @icon studioWest
+# @title West Cabinet
+# @about Twenty cream panels patched to play by themselves from one held key.
+use "west200-cabinet"
+
+track.select t=2
+let r = rack("WEST CABINET")
+style(r, "west")
+let pan = panel(r, ["TIMBRE"], [])
+design.control k=0 label="Timbre" group="Oscillator" unit="%" tip="Fold the lead further. Listen for the hollow ring."
+let c = cabinet200(r)
+
+# the clock: the first 281's channel 1 cycling five times a second
+set("281functions1.f1", "mode", 1)
+set("281functions1.f1", "rise", 0.1)
+set("281functions1.f1", "fall", 0.1)
+patch(c.fn1.peak1, c.seq.pulsein)
+# the lead's tune (row A, octaves) and its fold (row B, with the panel's knob)
+let tune = [0, 0.583, 0.25, 0.833, 0.417]
+let fold = [0.2, 0.5, 0.1, 0.7, 0.35]
+for v in tune as k
+  set("245sequencer.a" + str(k + 1), "amt", v)
+  set("245sequencer.b" + str(k + 1), "amt", fold[k])
+end
+patch(c.seq.rowa, c.cx1.pitch)
+patch(c.seq.rowb, c.cvs.in1)
+patch(pan.k1, c.cvs.in2)
+patch(c.cvs.out, c.cx1.timbre)
+patch(c.dice.fluct1, c.cx1.fm)
+set("259complex1.mod", "hz", 0.5)
+set("259complex1.fm", "b", 0.1)
+# the lead struck: the clock's peak into the first gate, then the shifter's clang
+patch(c.cx1.out, c.lpg1.in1)
+patch(c.fn1.peak1, c.lpg1.cv1)
+set("292gates1.lpg1", "fall", 400)
+patch(c.lpg1.out1, c.shift.input)
+set("285shifter.shift", "b", 7)
+patch(c.shift.up, c.mix.in1)
+# the bass: row C under the five, struck on stages 1 and 3 (the 257 adds their gates); the second 259 an octave down
+let low = [0, 0, 0.583, 0, 0]
+for v in low as k
+  set("245sequencer.c" + str(k + 1), "amt", v)
+end
+patch(c.seq.rowc, c.cx2.pitch)
+set("259complex2.osc", "hz", 0.5)
+set("259complex2.mod", "hz", 1)
+set("259complex2.fm", "b", 0.3)
+patch(c.seq.stages[0], c.proc.in1a)
+patch(c.seq.stages[2], c.proc.in1b)
+patch(c.cx2.out, c.lpg1.in2)
+patch(c.proc.out1, c.lpg1.cv2)
+set("292gates1.lpg2", "fall", 700)
+patch(c.lpg1.out2, c.mix.in3)
+patch(c.mix.out, c.dly.input)
+patch(c.dly.out, r.out)
+
+play(r, 900)
+pattern.len value=16
+note.add notes=[{s: 0, n: 45, l: 16, v: 110}]
+say "WEST CABINET: " + str(len(song.micro[len(song.micro) - 1].graph.nodes)) + " nodes, " + str(song.micro[len(song.micro) - 1].wave.code.length) + " instructions, " + str(song.micro[len(song.micro) - 1].cost) + " cycles on " + song.tracks[2].name

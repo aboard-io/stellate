@@ -467,6 +467,7 @@ window.S88App.splFiles = {
     "tool-tape-loop",
     "tool-wobbulator",
     "tool-wow-and-flutter",
+    "west-200",
     "west-coast"
   ],
   "voices": [
@@ -488,7 +489,13 @@ window.S88App.splFiles = {
     "west",
     "west-200",
     "west-208",
-    "west-coast"
+    "west-cabinet",
+    "west-cabinet-bell",
+    "west-cabinet-bongos",
+    "west-cabinet-drift",
+    "west-cabinet-vocoder",
+    "west-coast",
+    "west-suitcase"
   ],
   "pictures": [
     "80-cassette",
@@ -743,6 +750,7 @@ window.S88App.splFiles = {
     "theory-tables",
     "west",
     "west200",
+    "west200-cabinet",
     "west200-control",
     "west200-shapers",
     "writing"
@@ -816,7 +824,7 @@ window.S88App.splFiles = {
     "voice"
   ]
 };
-window.S88App.splRooms = ["acid-line","chords","cubes","dj","ear","east-coast","form","fux","genre-ears","genres","mix","west-coast"];
+window.S88App.splRooms = ["acid-line","chords","cubes","dj","ear","east-coast","form","fux","genre-ears","genres","mix","west-200","west-coast"];
 window.S88App.splFaces = ["voice"];
 window.S88App.splModules = [
   {
@@ -1396,6 +1404,7 @@ window.S88App.splPaths = {
   "libraries/east": "libraries/modular/east",
   "libraries/racks": "libraries/modular/racks",
   "libraries/west": "libraries/modular/west",
+  "libraries/west200-cabinet": "libraries/modular/west200-cabinet",
   "libraries/west200-control": "libraries/modular/west200-control",
   "libraries/west200-shapers": "libraries/modular/west200-shapers",
   "libraries/west200": "libraries/modular/west200"
@@ -1428,6 +1437,7 @@ window.S88App.splLibraries = {
   "east": {"funcs":{"oscillator":["r","name","tune"],"ladder":["r","name"],"highpass":["r","name"],"filterbank":["r","name"],"diode":["r","name"],"velocity":["r","name"],"adsr":["r","name","attack","decay","sustain"],"amp":["r","name"],"mixer4":["r","name"],"noisesource":["r","name"],"lfo2":["r","name","rate","depth"],"ringmod":["r","name"],"samplehold":["r","name","slew","depth"],"lag":["r","name"],"attenuator":["r","name"]},"fields":{},"uses":["racks"]},
   "racks": {"funcs":{"rack":["name"],"style":["r","name"],"patch":["a","b"],"play":["r","hold"],"module":["r","name"],"role":["r","name"],"node":["m","part","kind","ins","outs","knobs"],"formula":["m","part","f","outs"],"set":["id","name","value"],"wire":["from","to","port"],"jack":["id","port"],"panel":["r","names","start"],"vco":["r","name"],"vco_free":["r","name","tune"],"vcf":["r","name"],"env":["r","name","attack","decay","sustain"],"vca":["r","name"],"mixer":["r","name"],"noise":["r","name"],"lfo":["r","name","rate","depth"],"random":["r","name","slew","depth"],"complex":["r","name"],"folder":["r","name"],"lpg":["r","name"],"func":["r","name","rise","fall"]},"fields":{"jack":["id","port"]},"uses":[]},
   "west": {"funcs":{"complexosc":["r","name"],"gate":["r","name"],"function":["r","name","rise","fall"],"uncertainty":["r","name","rate"],"wavefolder":["r","name"],"balanced":["r","name"],"mix3":["r","name"]},"fields":{},"uses":["racks"]},
+  "west200-cabinet": {"funcs":{"cabinet200":["r"],"norepeats":[]},"fields":{},"uses":["west200"]},
   "west200-control": {"funcs":{"cvleave":["m","part","src","name"],"channel":["m","c","key","mode","attack","decay","lead"],"functions281":["r","name"],"envelope208":["r","name","attack","decay"],"envelope280":["r","name","attack","sustain","decay"],"pulser208":["r","name","period"],"stepper":["m","stages","rows"],"seq245":["r","name"],"seq246":["r","name"],"seq208":["r","name"],"processor257":["r","name"],"cvmixer256":["r","name"]},"fields":{},"uses":["racks"]},
   "west200-shapers": {"funcs":{"gatesbody":["m","n"],"gates292":["r","name"],"gates208":["r","name"],"filter291":["r","name"],"shifter285":["r","name"],"spectral296":["r","name"],"delay277":["r","name"],"mixer207":["r","name"]},"fields":{},"uses":["racks"]},
   "west200": {"funcs":{"cvout":["m","part","src","port","name"],"cvknob":["m","part","name","knob","value"],"osc258":["r","name"],"complexbody":["m"],"complex259":["r","name"],"complex208":["r","name"],"uncertainty266":["r","name"],"keys218":["r","name"]},"fields":{},"uses":["west","west200-shapers","west200-control"]},
@@ -2368,10 +2378,40 @@ window.S88App.splMetadata = {
     "title": "West 208",
     "about": "The suitcase instrument: a pulser, a sequencer, a complex oscillator, two gates."
   },
+  "racks/west-cabinet-bell": {
+    "icon": "studioWest",
+    "title": "West Cabinet Bell",
+    "about": "A struck complex oscillator shifted off its harmonics into a bell."
+  },
+  "racks/west-cabinet-bongos": {
+    "icon": "studioWest",
+    "title": "West Cabinet Bongos",
+    "about": "Two sines struck through low pass gates, two against three."
+  },
+  "racks/west-cabinet-drift": {
+    "icon": "studioWest",
+    "title": "West Cabinet Drift",
+    "about": "Slow cycling functions and chance sweeping a complex oscillator."
+  },
+  "racks/west-cabinet-vocoder": {
+    "icon": "studioWest",
+    "title": "West Cabinet Vocoder",
+    "about": "Two spectral processors make a drone speak with a struck voice."
+  },
+  "racks/west-cabinet": {
+    "icon": "studioWest",
+    "title": "West Cabinet",
+    "about": "Twenty cream panels patched to play by themselves from one held key."
+  },
   "racks/west-coast": {
     "icon": "studioWest",
     "title": "West Coast cabinet",
     "about": "A complex oscillator, two function generators, uncertainty and a low pass gate."
+  },
+  "racks/west-suitcase": {
+    "icon": "studioWest",
+    "title": "West Suitcase",
+    "about": "The suitcase instrument whole, played from its touch keys with its springs."
   },
   "racks/west": {
     "icon": "studioWest",
@@ -2498,6 +2538,11 @@ window.S88App.splMetadata = {
     "title": "Wow and Flutter",
     "icon": "studioTape",
     "about": "A transport never quite steady, so the pitch wanders and shakes"
+  },
+  "studios/west-200": {
+    "title": "West 200",
+    "icon": "studioWest",
+    "about": "Patch the cream cabinet from one complex oscillator to a patch that plays itself"
   },
   "studios/west-coast": {
     "title": "West Coast",
