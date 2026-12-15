@@ -16,6 +16,8 @@
 //   node tools/piano_beats.mjs --model [--profile 0|1|2] [--vel 80] [--keys ...] [--json OUT] [NAME=VALUE ...]
 //        the model through build/piano_fit note (PIANO_PROFILE in its environment chooses the profile)
 //   node tools/piano_beats.mjs --summary A.json B.json ...                                   the scatter, side by side
+//   node tools/piano_beats.mjs --fit-depth ref|second|third --dir DIR [--rounds 3] [--write]  POL_DEPTH, the grand's own
+//        beat depth: the model's depth median at mf (keys 24 to 96) moved to the set's own, a ratio a round
 // DIR: a grand's takes as Piano.<pp|mf|ff>.<note>.aiff (the reference's folder, or a set tools/piano_profile.mjs prepared),
 // outside the repository.
 import { execFileSync } from 'node:child_process';
@@ -124,6 +126,30 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       process.stderr.write('.');
     }
     rmSync(d, { recursive: true });
+  }
+  if (opt['fit-depth']) { // (THE UNISONS, REFITTED, docs/PIANO.md 9.16) POL_DEPTH: the depth's median at the set's own
+    const name = String(opt['fit-depth']), ns = { ref: 'ref', second: 'second_grand', third: 'third_grand' }[name], P = { ref: 0, second: 1, third: 2 }[name];
+    const rec = {};
+    for (const f of readdirSync(opt.dir).filter(f => f.startsWith('Piano.mf.'))) { const key = keyOf(f.split('.')[2]); if (key == null) continue; const a = refRead({ file: join(opt.dir, f) }); rec[key] = readKey(a.x, a.rate, key, parts, Math.min(a.x.length / a.rate - 1, 16)); }
+    const target = scatter(rec).depthMedian, d = mkdtempSync(join(tmpdir(), 'pdepth-'));
+    const keys = [24, 33, 36, 39, 40, 43, 45, 47, 48, 50, 52, 54, 55, 57, 59, 60, 62, 63, 64, 65, 67, 69, 71, 72, 74, 76, 78, 81, 84, 87, 93, 96];
+    const { readTable, writeTables, writeProfile } = await import('./piano_fit.mjs');
+    let x = readTable('POL_DEPTH', ns)[0][1];
+    for (let round = 0; round < +(opt.rounds ?? 3); ++round) {
+      const m = {};
+      for (const key of keys) {
+        const f = join(d, `${key}.f32`);
+        execFileSync(new URL('../build/piano_fit', import.meta.url).pathname, ['note', String(key), '80', '16', f, `polDepth=${x}`], { env: { ...process.env, PIANO_PROFILE: String(P) } });
+        const b = readFileSync(f); m[key] = readKey(new Float32Array(b.buffer, b.byteOffset, b.byteLength / 4), 44100, key, parts, 15.5);
+      }
+      const got = scatter(m).depthMedian;
+      console.log(`${name} round ${round + 1}: POL_DEPTH ${x.toFixed(3)}, depth median ${got} dB against ${target}`);
+      x = Math.min(4, Math.max(0.25, x * (target / got) ** 0.9));
+    }
+    rmSync(d, { recursive: true });
+    x = +x.toFixed(3);
+    console.log(`${name}: POL_DEPTH ${x}`);
+    if (opt.write) { const t = { POL_DEPTH: { knots: [[21, x], [108, x]] } }; if (ns === 'ref') writeTables(t, 'ref'); else writeProfile(t, ns); }
   }
   if (opt.set || opt.model) {
     process.stderr.write('\n');

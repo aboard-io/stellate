@@ -2188,6 +2188,188 @@ and Cotte, B. "Double polarisation in nonlinear vibrating piano strings", Vienna
 and Joly, P. "Modeling and simulation of a grand piano", JASA 134 (2013). Volumes from a search, not all read in full:
 check them against the journals before quoting.
 
+### 9.16 THE BOARD, THE UNISONS REFITTED, the beat's depth, the models' levels
+
+Pass four was not heard before this one. Pass five builds on it and keeps the bass and the key's thud. Nobody has
+judged it by ear.
+
+**1. The board (tools/piano_board.mjs).** The low band is the 60-200 Hz share of the note's energy, capped at 0.8 of
+partial 1, under a Blackman-Harris window. It is read over 0-0.1 s from the blow and over 0.1-1 s. The mf median at
+57-64 reads -26.7 / -37.4 dB in the reference recording, -28.3 / -35.6 in GRAND 2's and -18.3 / -40.4 in GRAND 3's.
+The model read -56 / -99: nothing sounded under partial 1 from C4 up. That emptiness is the "thin" C3 and C4.
+
+The board's own modes are measured from the recordings, not from the papers. A set's takes whose partial 1 lies over
+400 Hz are pooled from 30 to 330 Hz over the first 0.4 s, each normalised by its own first 0.1 s. The pooled peaks
+are the same on every key. Each mode's decay is read key by key from the complex envelope.
+
+- REF: twelve modes at 95, 108, 127, 146, 155, 172, 187, 231, 275, 286, 295 and 326 Hz, T60 0.55 to 1.6 s.
+- GRAND 2: twelve modes from 50 to 324 Hz, T60 0.6 to 2.5 s. Its 30-45 Hz peaks are left out (the band starts at 45),
+  to keep the bass as it is.
+- GRAND 3: eight modes from 63 to 229 Hz, T60 0.47 to 1.03 s.
+- The loss factors are 1.4 to 3 %, the range the literature gives for a soundboard's low modes (Suzuki 1986;
+  Giordano 1998; Conklin 1996; Ege and Boutillon; Chabassier 2013). These are cited from memory and not checked
+  against the papers.
+
+The bank is NBOARD = 12 two-pole resonators per note. Each strike's bridge force (fNow during the blow) drives it,
+times (F / F_loud)^BOARD_POW. It is added after the radiation high-pass, beside the knock, and it is worked out only
+until 1.5 of the longest T60.
+
+The fit runs eight rounds of mf and ff renders. Each round moves the mode levels by the pooled spectra's difference,
+the level by key (BOARD_DB) by the band's difference, and BOARD_POW by the mf-to-ff change in the band. Then a
+3-median smooths them. Below 48 the bank fades out to 36, so the bass is untouched. The fit's rms error is 0.8 / 1.0 dB
+for REF (band at mf / its mf-to-ff change), 0.7 / 0.9 for GRAND 2 and 0.6 / 0.5 for GRAND 3. The model now matches each
+recording within 1 to 3 dB from 45 to 88. REF's top pp is too strong (-5 against -12), but the recording there is near
+its noise floor.
+
+The thud does not double: the model's pre-blow band sits about 40 dB under the board's thump.
+
+**2. The unisons, refitted (piano_string.mjs --unison, --unison-write, --unison-ring).** Each key's mistuning comes
+from inverting Weinreich's model on the ff readings. For each point of a grid from 0.03 to 4 cents, the string is
+solved with HORIZ_Q 0 and the polarisations held, and the misfit of each partial's aftersound and decay is scored. The
+strong coupling's aftersound grows as the mistuning grows; the horizontal polarisation's does not. So the trend
+across n identifies the mistuning.
+
+A reading counts only when its minimum is bounded (or lies at the grid's bottom) and its misfit is under 9. A first
+run that kept one-sided readings put 4 cents at 57 (misfit 7.5, at the grid's top). The beat that gave turned partial
+1 upward by 14 dB/s over 1 to 3 s, where the recording falls 3.5. Such keys take the trend.
+
+Readings used:
+
+- REF: 39 0.65 cents, 48 1.15, and at most 0.2 at 54, 60, 63 and 96. That is six of sixteen keys; the rest are poor
+  fits or flat.
+- GRAND 2: twelve keys, 42-90.
+- GRAND 3: nine keys, 39-90.
+
+The trend is smooth in log cents (smoothKnots, lambda 4): REF about 0.66 at 45, 0.41 at 54, 0.21 at 72 and 0.17 at 90.
+The residual spread is 0.51, 0.64 and 0.96 (ln). UN_DETUNE_LN = 0.7, their mean, scatters keys between read knots.
+
+DETUNE_FRESH keeps the old DETUNE, the fit's own. The engine now takes `fresh + CONDITION (measured - fresh)`:
+
+- 0 is a fresh concert tuning;
+- 1 is as recorded (the default);
+- 2 is neglected (the difference doubled).
+
+It stays a constant, with no control on screen.
+
+The mistuning took some of the aftersound that HORIZ gave. The first write left REF's mf ring (partials 1 to 4 at
+2.5-3.5 s) at -27.9 dB against the recording's -25.2. --unison-ring then moves HORIZ key by key until the model's mf
+ring equals the recording's, rebuilding the fit each round. After it, the median over 36-72 is:
+
+| | ring | wobble |
+|---|---|---|
+| REF model | -25.7 | 1.9 |
+| REF recording | -25.2 | 2.8 |
+| GRAND 2 model | -27.2 | 2.0 |
+| GRAND 2 recording | -27.4 | 1.5 |
+
+GRAND 3's ring was held at df2d7798's (-19.7 against its recording's -23.2) with --keep, because the owner hears GRAND
+3 as the most real.
+
+**3. The beat's depth (POL_DEPTH, piano_beats.mjs --fit-depth).** POL_DEPTH multiplies POL_SHARE, a grand's own
+number, fitted until the model's median depth at mf (keys 24-96) reads the set's own:
+
+| | POL_DEPTH | depth median | recording | before |
+|---|---|---|---|---|
+| GRAND 2 | 4 | 5.7 dB | 6.3 | 2.4 |
+| GRAND 3 | 4 | 6.3 dB | 7.1 | 3.0 |
+| GRAND | 1 | 4.6 dB | 5.8 | 4.5 |
+
+Both GRAND 2 and GRAND 3 sit at the bound, because the share is held under 0.95. GRAND's fit read 1.54 (5.7 dB), but
+it put partial 1's ff slope at 57 over 1 to 3 s at +1.5 dB/s against -3.46 (the model test's ring check), so GRAND
+stays at 1.
+
+The late wobble at C3 and C4 (piano_tail, 5-20 s) still reads 3.5 and 2.6 against the recording's 1.5 and 1.0. The
+recording's tail there is half its noise (noise share -2.5 dB), so its own reading is not trusted.
+
+**4. Levels.** The passage (`piano_play --part passage`), as integrated loudness (BS.1770, scratch meter):
+
+| | before | after |
+|---|---|---|
+| GRAND | -24.2 | -23.8 |
+| UNA CORDA | -26.7 | -26.6 |
+| GRAND 2 | -18.5 | -24.5 |
+| GRAND 3 | -21.4 | -23.9 |
+
+GRAND 2's GAIN was scaled by -5.74 dB and GRAND 3's by -2.83 dB. UNA CORDA stays the softer.
+
+GRAND's C4 sat 2 to 3 dB under its neighbours. Measured as mf RMS 0-1 s re C4, the model's minus the recording's read
+54 +3.0, 63 +2.1 and 69 +2.2. GAIN gained knots at 58 (1.27), 60 (1.66) and 62 (1.44). These now read 54 +1.6, 63 +0.6,
+69 +0.7 and 72 -1.0. `s88level --check`: every preset is within 1.5 LU, with no trim change.
+
+**5. The strike by key: not changed.** `piano_board.mjs --burst` reads the 2-8 kHz band in the first 30 ms against
+100-250 ms at ff, the grands' mean against the model's. The knock's 2, 4 and 8 kHz bands, raised 10 dB at 72-84, moved
+the model's reading by 0.4 dB. The model's burst there is its strings' high partials. A larger high-partial loss
+(hloss) raises it by 4 to 13 dB, but HLOSS is fitted to the partials' decays. The step at C5 wants a fast early decay
+of the high partials (a two-stage decay, or the felt's own noise), which the model does not have. This is left for a
+pass that adds it as a primitive.
+
+**6. The span, the rise and the knock.** These were not fitted in this pass:
+
+- The span at 84 now passes (21.3 dB), and the rise at 69 passes (11.9 ms).
+- The span at 69 and 87, the rise at 60, 72, 81 and 84, and the knock at 105 and 108 still miss.
+- The knock reading at 105 reads 21.4 with the knock set to zero, so it is not the knock. It is the measure's residual
+  after the partials, which are few up there.
+
+**Checks.**
+
+- piano_targets: 166 of 199 (166 before).
+  - Gained: the level span at 84, and the rise at mf at 69.
+  - Lost: partial 1's beat at 87 (none read, against 0.45 Hz), and its 3-10 s slope at 81 (-5.99, the edge just past).
+- `tests/piano-model.test.mjs` and `tests/piano-measure.test.mjs` pass.
+- The golden test changed MODEL GRAND only.
+- `node tools/test.mjs "/^(kinds|sound: )/"`: 10 of 10.
+
+**The review.**
+
+- 44.1, 48 and 96 kHz through the wasm engine, all four models, the notes and staccato parts:
+  - no NaN, and DC under -117 dB;
+  - RMS equal across the rates;
+  - the largest step between samples falls with the rate (no click).
+- The pedals pass (the model test).
+- CPU on the model test's 16 bass voices at ff with the pedal down, at load 4 to 8: 97 ms a second of audio, median of
+  five runs (bound 160). The df2d7798 engine read 97 on the same machine, so the board bank costs nothing that can be
+  seen.
+- Per-strike variation: sixteen strikes of C4 (and of C2) at velocity 80 are bit-identical (correlation 1.000, level
+  spread 0.00 dB). UN_STRIKE is seeded by the velocity alone. No round robins exist to compare with: the salamander set
+  has none, and the vcsl set has rr1 only. Not changed (a listener's decision, below).
+
+**Pipeline defects (hand changes):**
+
+1. REF's HORIZ at 78 and 81 stays at df2d7798's (0.965 and 0.409). --unison-ring swung them between 0.12 and 1.5,
+   because the ring there is not stable.
+2. REF's HORIZ at 57 stays at 0.22 (the ring fit wanted 0.52, matching the recording's loud -17 dB ring), to keep the
+   ff slope at 57.
+3. REF's HORIZ at 33 and 93 went back to 0.962 and 1.01. --unison-write scales HORIZ from the table as it stands, so
+   it is not idempotent, and a first run with readings later dropped had scaled them.
+4. GRAND 3's ring was held with `--keep` (df2d7798's build) rather than fitted to its recording.
+5. GRAND's POL_DEPTH stays at 1 (the fit said 1.54).
+6. GRAND 2's and GRAND 3's GAIN were scaled by the passage's LUFS difference, by hand.
+7. GRAND's GAIN knots at 58, 60 and 62 were set by hand.
+8. UN_DETUNE_LN was copied by hand from --unison-write's printout.
+
+piano_profile.mjs gained the steps board, unison (with --keep-ring) and depth. The reference grand's commands are
+listed at its head.
+
+**What is still wrong, most audible first.**
+
+1. Repeated notes are identical: the machine gun.
+2. The strike's 2-8 kHz burst from C5 up is 5 dB under the recordings, and the model has no means to make it.
+3. C3 and C4 wobble late, 2.6 to 3.5 dB against 1.0 to 1.5.
+4. GRAND's beats are a little shallow (4.6 against 5.8 dB). GRAND 2 and GRAND 3 are at POL_DEPTH's bound.
+5. The span at 69 and 87, the rise at mf from 60 to 84, and the knock reading at 105 and 108.
+6. REF's mistuning rests on six readings. Most keys fit Weinreich's model poorly (misfit 9 to 15).
+
+**LISTEN FOR** (`/private/tmp/claude-501/s/661371705600/scratchpad/piano-pass5/`, outside the repository):
+`ref-grand.wav`, `second-grand.wav` and `third-grand.wav` (notes, passage, staccato, repeat), and `beats.wav`.
+`middle.wav` plays keys 48, 52, 55, 60, 64 and 67 at mf, then C3-E3-G3-C4 and C4-E4-G4, on GRAND; `middle-before.wav`
+is the same from df2d7798.
+
+- middle against middle-before: is C3 to G4 still thin? Is the board's low ring under the notes too much, a boom or a
+  box?
+- second-grand and third-grand: are their beats now too deep, too seasick?
+- Should repeated notes differ from one strike to the next?
+- Is CONDITION 1 (as recorded) right?
+
 ## Sources
 
 - Askenfelt, A. and Jansson, E. V. "From touch to string vibrations", I: timing in the grand piano action, JASA 88

@@ -711,6 +711,7 @@ double* field(piano::fit::Over& o, const std::string& n) {
     if (n == "epsX") return &o.epsX; if (n == "epsXq") return &o.epsXq; if (n == "radHz") return &o.radHz; // (THE BEATS)
     if (n == "phantom") return &o.phantom; if (n == "esT") return &o.esT; // (THE TWO ENDS)
     if (n == "polHz") return &o.polHz; if (n == "polQ") return &o.polQ; if (n == "polShare") return &o.polShare; if (n == "horizQ") return &o.horizQ; if (n == "polPhase") return &o.polPhase; // (THE STRING)
+    if (n == "boardDb") return &o.boardDb; if (n == "boardPow") return &o.boardPow; if (n == "polDepth") return &o.polDepth; // (THE BOARD)
     return nullptr;
 }
 
@@ -834,7 +835,7 @@ void tablesOf(const Job& j, double* phys, double* speeds) {
     st.hammer = st.strike = st.stiff = 64.0 / 127;
     st.profile = gProfile;
     const piano::Key d = piano::design(j.key, st);
-    const double vals[NPHYS] = { d.Mh, std::log10(d.K * std::pow(1e-3, d.p)), d.p, d.mu, d.x0, d.sigma, d.b3, d.eps, d.detune / piano::fit::ownShare(j.key), d.horiz, d.uneven, d.knock, d.board, d.epsX, d.hloss, d.hdetune, d.bloom, d.bloomMs, d.epsTilt, d.epsXq, d.phantom, d.radHz };
+    const double vals[NPHYS] = { d.Mh, std::log10(d.K * std::pow(1e-3, d.p)), d.p, d.mu, d.x0, d.sigma, d.b3, d.eps, d.detune / piano::fit::ownShare(j.key, gProfile), d.horiz, d.uneven, d.knock, d.board, d.epsX, d.hloss, d.hdetune, d.bloom, d.bloomMs, d.epsTilt, d.epsXq, d.phantom, d.radHz };
     for (int i = 0; i < NPHYS; ++i) phys[i] = vals[i];
     for (size_t i = 0; i < j.takes.size(); ++i) speeds[i] = piano::hammerSpeed(j.takes[i].vel, j.key, gProfile);
 }
@@ -1039,9 +1040,9 @@ int main(int argc, char** argv) {
         st.profile = gProfile; // (THE UNISONS: PIANO_PROFILE)
         const piano::Key d = piano::design(std::atof(argv[2]), st);
         std::printf("{\"key\":%g,\"strings\":%d,\"sigma\":%.6g,\"b3\":%.6g,\"eps\":%.6g,\"epsTilt\":%.6g,\"horiz\":%.6g,\"hloss\":%.6g,\"uneven\":%.6g,\"epsX\":%.6g,\"epsXq\":%.6g,"
-                    "\"polHz\":%.6g,\"polQ\":%.6g,\"polShare\":%.6g,\"horizQ\":%.6g,\"polPhase\":%.6g,\"detune\":%.6g,\"hdetune\":%.6g,\"B\":%.6g,\"cents\":%.6g}\n",
+                    "\"polHz\":%.6g,\"polQ\":%.6g,\"polShare\":%.6g,\"horizQ\":%.6g,\"polPhase\":%.6g,\"detune\":%.6g,\"hdetune\":%.6g,\"B\":%.6g,\"cents\":%.6g,\"own\":%.6g,\"spread\":%.6g}\n",
                     d.key, d.strings, d.sigma, d.b3, d.eps, d.epsTilt, d.horiz, d.hloss, d.uneven, d.epsX, d.epsXq, d.polHz, d.polQ, d.polShare, d.horizQ, d.polPhase,
-                    d.detune / piano::fit::ownShare(int(d.key + 0.5)), d.hdetune, d.B, d.cents);
+                    d.detune / piano::fit::ownShare(int(d.key + 0.5), gProfile), d.hdetune, d.B, d.cents, piano::fit::ownShare(int(d.key + 0.5), gProfile), d.detune);
         return 0;
     }
     if (what == "modes" && argc > 3) { // (THE STRING) key vel [NAME=VALUE ...]: the free note's modes as the hammer leaves, one a line: Hz, dB/s, dB
