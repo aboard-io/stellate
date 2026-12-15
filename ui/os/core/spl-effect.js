@@ -324,6 +324,9 @@
     return validControl(c) ? c : null;
   }
   const MAX_KNOBS = 16, MAX_LINES = 8, MAX_UNROLL = 64, MAX_INLINE = 8;
+  // a picture's kinds and its handles' roles (docs/PICTURES.md)
+  /** @type {PictureKind[]} */ const PICTURES = ['taps', 'response', 'transfer', 'cycle', 'field'];
+  /** @type {PictureRole[]} */ const ROLES = ['across', 'up', 'shade', 'width'];
   // what a body reads: the chunk's (K4 SR, K5 BPM, K7 POS) and the sample's
   const READS = /** @type {Record<string, number>} */ ({ sr: 4, bpm: 5, pos: 7 });
   const IO = ['left', 'right'];
@@ -404,6 +407,8 @@
     const face = { title: '', meter: false, controls: [] };
     const assigned = new Set();
     let group = '';
+    /** @type {PictureHandle[]} */ const pictured = []; // (handles written before the picture line)
+    let pictureLine = 0, handleLine = 0;
     const taken = (/** @type {string} */ n) => knobs.includes(n) || lns.some(l => l[0] === n) || states.some(s => s[0] === n);
     const word = (/** @type {string} */ n, /** @type {number} */ line) => {
       if (!NAME.test(n)) throw bad(line, 'A NAME IS A WORD');
@@ -430,7 +435,7 @@
       }
       // Interface declarations are part of the source. They consume no DSP
       // instructions and leave the knob order and automation addresses intact.
-      if (/^(faceplate|meter|control|switch|group|signal|scope|mark)\s+/i.test(t) && !/^[a-z]+\s*=/i.test(t)) {
+      if (/^(faceplate|meter|control|switch|group|signal|scope|mark|picture|handle)\s+/i.test(t) && !/^[a-z]+\s*=/i.test(t)) {
         if (started) throw bad(l.line, 'Put the faceplate before the signal code.');
         const title = /^faceplate\s+"([^"]{1,24})"$/i.exec(t);
         const signal = /^signal\s+(hit|buzz)(?:\s+(\d+)\s+beats?(?:\s+from\s+beat\s+(\d+))?)?$/i.exec(t);
@@ -457,6 +462,28 @@
           const marks=control.marks??={};
           if (marks[+mark[2]]) throw bad(l.line,'That position already has a label.');
           marks[+mark[2]]=mark[3].trim();
+        }
+        else if (/^picture\b/i.test(t)) {
+          // the still, measured face (docs/PICTURES.md): what the effect does, its handles on it
+          const kind=/^picture\s+(\w+)$/i.exec(t)?.[1]?.toLowerCase();
+          if (face.picture) throw bad(l.line,'Choose one picture.');
+          if (!kind || !PICTURES.includes(/** @type {PictureKind} */ (kind))) throw bad(l.line,'Use picture taps, picture response, picture transfer, picture cycle or picture field.');
+          face.picture={kind:/** @type {PictureKind} */ (kind),handles:pictured.splice(0)};
+          pictureLine=l.line;
+        }
+        else if (/^handle\b/i.test(t)) {
+          const hand=/^handle\s+(\w+)\s+(\w+)$/i.exec(t), role=hand?.[2]?.toLowerCase();
+          if (!hand || !role || !ROLES.includes(/** @type {PictureRole} */ (role))) throw bad(l.line,'Use handle KNOB across, up, shade or width.');
+          const k=knobs.indexOf(hand[1]), control=face.controls[k];
+          if (k<0) throw bad(l.line,'Declare knob '+hand[1]+' first.');
+          if (!assigned.has(k)) throw bad(l.line,'Declare a control for '+hand[1]+' before its handle.');
+          if (control.scale==='switch') throw bad(l.line,'A handle moves a number. Use a control for '+hand[1]+', not a switch.');
+          const list=face.picture ? face.picture.handles : pictured;
+          if (list.some(q=>q.role===role)) throw bad(l.line,'Give each role one handle. '+role+' is taken.');
+          if (list.some(q=>q.k===k)) throw bad(l.line,'Give '+hand[1]+' one handle.');
+          if (list.length>=3) throw bad(l.line,'Use one to three handles.');
+          list.push({knob:hand[1],k,role:/** @type {PictureRole} */ (role)});
+          handleLine=handleLine||l.line;
         }
         else if (/^scope\b/i.test(t)) {
           if (face.scopeMs!=null || face.bands || face.stereo || face.spectrumHz || partials) throw bad(l.line,'Choose one scope view.');
@@ -518,6 +545,8 @@
       if (t) started = true;
       body.push(l.text);
     }
+    if (handleLine && !face.picture) throw bad(handleLine,'Add a picture line for the handles: picture taps, response, transfer, cycle or field.');
+    if (face.picture && !face.picture.handles.length) throw bad(pictureLine,'Add one to three handle lines, like handle '+(knobs[0]||'KNOB')+' across.');
     let look;
     if (ahead) {
       const k=knobs.indexOf(ahead.name), c=face.controls[k];
@@ -1827,6 +1856,157 @@ end`);
     return out.join('\n') + '\n';
   }
 
+  // ---------------------------------------------------------------- the picture, measured (docs/PICTURES.md)
+  // probe(r, knobs, kind, o) runs the effect's own compiled program offline on the test signal for its picture and
+  // returns what the picture draws. Never drawn per effect: an effect a person writes gets a true picture, and it
+  // changes as they edit. Pure and deterministic; cached by the program and the knobs; bounded by the program's cost
+  // (PROBE_WORK instruction-samples at most), so a costly or runaway effect is measured short, never hangs.
+  //   taps      a click in: level against time in beats, a tap where the level peaks ([{t, level, tone}]), and env, the
+  //             level along the window (128 points); tone 1 a click as bright as it went in, toward 0 darker
+  //   response  a click in, its spectrum: 64 gains in dB at log-spaced frequencies (hz)
+  //   transfer  a ramp in, -1 to 1: 65 points out against in (x, y)
+  //   cycle     a steady tone in: the gain over one period (128 points; left and right apart), the period in beats
+  //             found by autocorrelation of the gain, or given (o.period), or from a width handle counted in beats or Hz
+  //   field     a centred tone in: the left and right levels, the pan (-1 left to 1 right) and the width (0 a point)
+  const PROBE_WORK = 4e6;
+  /** @type {WeakMap<object, Map<string, PictureData>>} */ const probed = new WeakMap();
+  /** @param {S88EffectRead | MicroProg} r @param {ArrayLike<number> | null | undefined} knobs 0..100 each, in knob order @param {PictureKind} kind
+   * @param {{ bpm?: number, sr?: number, beats?: number, period?: number }} [o] @returns {PictureData} */
+  function probe(r, knobs, kind, o = {}) {
+    const prog = /** @type {MicroProg} */ ('prog' in r && r.prog ? r.prog : r), face = 'face' in r ? r.face : null;
+    if (!PICTURES.includes(kind)) throw new Error('A picture is taps, response, transfer, cycle or field.');
+    const bpm = Math.min(400, Math.max(20, +(o.bpm || 0) || 120)), sr = Math.round(Math.min(96000, Math.max(2000, +(o.sr || 0) || SR_OF[kind])));
+    const k = Array.from({ length: MC.NKNOB }, (_, i) => { const v = knobs && knobs[i] != null ? +knobs[i] : prog.defaults && prog.defaults[i] != null ? +prog.defaults[i] : 50; return Math.min(100, Math.max(0, Number.isFinite(v) ? v : 50)); });
+    const beats = Math.min(16, Math.max(1, +(o.beats || 0) || 4)), period = periodOf(face, k, bpm, o.period);
+    const key = [kind, bpm, sr, beats, period, k.join(',')].join('|');
+    let memo = probed.get(prog); if (!memo) { memo = new Map(); probed.set(prog, memo); }
+    const hit = memo.get(key); if (hit) return hit;
+    const v = MC.verify(prog), most = v.ok ? Math.max(256, Math.floor(PROBE_WORK / Math.max(16, v.cost || 0))) : 0;
+    const spb = 60 * sr / bpm, inc = bpm / (15 * sr);
+    /** the program run on a signal, both sides, from the song's start @param {Float32Array} inL @param {Float32Array} [inR] */
+    const render = (inL, inR = inL) => {
+      const n = Math.min(inL.length, most), L = new Float32Array(n), R = new Float32Array(n);
+      if (!n) return { L, R };
+      const m = MC.machine(prog, sr);
+      for (let i = 0; i < n; i += 1024) {
+        const e = Math.min(n, i + 1024), out = m.run(inL.subarray(i, e), inR.subarray(i, e), k, bpm, inc * i, inc);
+        for (let j = i; j < e; ++j) { const a = out.L[j - i], b = out.R[j - i]; L[j] = Number.isFinite(a) ? Math.max(-1e3, Math.min(1e3, a)) : 0; R[j] = Number.isFinite(b) ? Math.max(-1e3, Math.min(1e3, b)) : 0; }
+      }
+      return { L, R };
+    };
+    const data = /** @type {PictureData} */ (Object.assign({ kind, sr, bpm, ok: v.ok, short: false }, (MEASURE[kind])({ render, sr, spb, beats, period, most, lag: MC.lateSamples(prog, k, sr) })));
+    if (memo.size >= 64) memo.delete(/** @type {string} */ (memo.keys().next().value));
+    memo.set(key, data);
+    return data;
+  }
+  /** @type {Record<PictureKind, number>} */ const SR_OF = { taps: 8000, response: 32000, transfer: 16000, cycle: 4000, field: 8000 };
+  /** a cycle's period in beats: given, else a width handle's control in beats or Hz, else 0 (found from the gain)
+   * @param {EffectFace | null} face @param {number[]} k @param {number} bpm @param {number} [given] */
+  function periodOf(face, k, bpm, given) {
+    if (+(given || 0) > 0) return +(/** @type {number} */ (given));
+    const h = face && face.picture && face.picture.kind === 'cycle' ? face.picture.handles.find(q => q.role === 'width') : null, c = h && face ? face.controls[h.k] : null;
+    if (!h || !c) return 0;
+    const v = window.S88Spl.controlNumber(c, k[h.k] / 100);
+    return /^beats?$/i.test(c.unit) && v > 0 ? v : c.unit === 'Hz' && v > 0 ? bpm / 60 / v : 0;
+  }
+  /** @param {Float32Array} L @param {Float32Array} R @param {number} a @param {number} b the mean square of both sides over [a, b) */
+  const power = (L, R, a, b) => { let s = 0; for (let i = Math.max(0, a); i < Math.min(b, L.length); ++i) s += L[i] * L[i] + R[i] * R[i]; return s / 2; };
+  /** @typedef {{ render: (inL: Float32Array, inR?: Float32Array) => { L: Float32Array, R: Float32Array }, sr: number, spb: number, beats: number, period: number, most: number, lag: number }} ProbeRun */
+  /** @type {Record<PictureKind, (p: ProbeRun) => any>} */
+  const MEASURE = {
+    taps: ({ render, spb, beats }) => {
+      const A = 0.5, N = Math.round(beats * spb), x = new Float32Array(N); x[0] = A;
+      const { L, R } = render(x), hop = Math.max(1, Math.round(spb / 32)), n = Math.floor(L.length / hop) + 1;
+      // frames a 32nd of a beat, each round its own beat place
+      const E = Array.from({ length: n }, (_, j) => power(L, R, Math.round(j * hop - hop / 2), Math.round(j * hop + hop / 2)));
+      const lv = (/** @type {number} */ e) => Math.sqrt(e) / A;
+      /** @type {{ t: number, level: number, tone: number }[]} */ const taps = [];
+      let low = Infinity;
+      for (let j = 0; j < n && taps.length < 32; ++j) {
+        low = Math.min(low, E[j]);
+        if (!(E[j] > (j ? E[j - 1] : 0) && E[j] >= (j + 1 < n ? E[j + 1] : 0))) continue;
+        const a = Math.round((j - 1.5) * hop), b = Math.round((j + 1.5) * hop), e3 = power(L, R, a, b);
+        if (lv(e3) < 0.003 || (taps.length && E[j] < 4 * low)) continue;
+        let at = 0, d = 0;
+        for (let i = Math.max(1, a); i < Math.min(b, L.length); ++i) { const w = L[i] * L[i] + R[i] * R[i]; at += w * i; d += ((L[i] - L[i - 1]) ** 2 + (R[i] - R[i - 1]) ** 2) / 2; }
+        if (a <= 0) d += (L[0] * L[0] + R[0] * R[0]) / 2;
+        taps.push({ t: at / Math.max(1e-30, 2 * e3) / spb, level: Math.min(4, lv(e3)), tone: Math.min(1, Math.max(0, d / Math.max(1e-30, 2 * e3))) });
+        low = Infinity;
+      }
+      const env = Array.from({ length: 128 }, (_, i) => { let m = 0; for (let j = Math.floor(i * n / 128); j < Math.max(Math.floor(i * n / 128) + 1, Math.floor((i + 1) * n / 128)); ++j) m = Math.max(m, lv(E[Math.min(n - 1, j)])); return Math.min(4, m); });
+      return { beats: L.length / spb, taps, env, short: L.length < N };
+    },
+    response: ({ render, sr }) => {
+      const A = 0.25, N = 4096, x = new Float32Array(N); x[0] = A;
+      const { L, R } = render(x), top = Math.min(20000, sr * 0.45);
+      const hz = Array.from({ length: 64 }, (_, i) => 20 * Math.pow(top / 20, i / 63));
+      const m = L.map((v, i) => (v + R[i]) / 2);
+      const db = hz.map(f => { const c = 2 * Math.cos(2 * Math.PI * f / sr); let s1 = 0, s2 = 0; // (Goertzel: the click's spectrum at f)
+        for (let i = 0; i < m.length; ++i) { const s0 = m[i] + c * s1 - s2; s2 = s1; s1 = s0; }
+        const mag = Math.sqrt(Math.max(0, s1 * s1 + s2 * s2 - c * s1 * s2));
+        return Math.max(-96, Math.min(48, 20 * Math.log10(Math.max(1e-6, mag / A)))); });
+      return { hz, db, short: L.length < N };
+    },
+    transfer: ({ render, lag }) => {
+      const pre = 256, ramp = 2048, N = pre + ramp + lag + 64, x = new Float32Array(N);
+      for (let i = 0; i < N; ++i) x[i] = i < pre ? -0.5 + 0.5 * Math.cos(Math.PI * i / pre) : Math.min(1, -1 + 2 * (i - pre) / (ramp - 1));
+      const { L, R } = render(x), sum = new Float64Array(65), cnt = new Float64Array(65);
+      for (let i = pre; i < pre + ramp && i + lag < L.length; ++i) { const b = Math.round((x[i] + 1) * 32); sum[b] += (L[i + lag] + R[i + lag]) / 2; ++cnt[b]; }
+      const xs = Array.from({ length: 65 }, (_, i) => -1 + i / 32), y = xs.map((_, i) => cnt[i] ? sum[i] / cnt[i] : 0);
+      for (let i = 1; i < 65; ++i) if (!cnt[i]) y[i] = y[i - 1]; // (cut short: the last point measured held)
+      return { x: xs, y, short: L.length < pre + ramp + lag };
+    },
+    cycle: ({ render, sr, spb, period, most }) => {
+      const hz = 200, fr = Math.round(sr / hz); // (a frame a period of the tone)
+      /** @param {number} beats */
+      const gains = beats => {
+        const N = Math.round(beats * spb), x = new Float32Array(N);
+        for (let i = 0; i < N; ++i) x[i] = 0.5 * Math.sin(2 * Math.PI * hz * i / sr);
+        const { L, R } = render(x), n = Math.floor(L.length / fr), rin = 0.5 / Math.SQRT2;
+        const gl = new Float64Array(n), gr = new Float64Array(n);
+        for (let j = 0; j < n; ++j) { let a = 0, b = 0; for (let i = j * fr; i < (j + 1) * fr; ++i) { a += L[i] * L[i]; b += R[i] * R[i]; } gl[j] = Math.sqrt(a / fr) / rin; gr[j] = Math.sqrt(b / fr) / rin; }
+        return { gl, gr, n };
+      };
+      let g = gains(period > 0 ? Math.max(2 * period, 1) : 8), P = period > 0 ? period * spb / fr : found(g);
+      if (!P && period <= 0 && most > 4 * spb) { g = gains(16); P = found(g); }
+      const flat = !P; if (!P) P = Math.min(g.n, spb / fr); // (no movement found: a beat of it, flat)
+      const start = Math.max(0, Math.floor((g.n - P) / P) * P); // (the last whole period, in phase with the song)
+      /** @param {Float64Array} s */
+      const one = s => Array.from({ length: 128 }, (_, i) => { const q = Math.min(g.n - 1, start + i * P / 128), a = Math.floor(q), f = q - a; return a + 1 < g.n ? s[a] * (1 - f) + s[a + 1] * f : s[a] || 0; });
+      const left = one(g.gl), right = one(g.gr);
+      return { beats: P * fr / spb, gain: left.map((v, i) => (v + right[i]) / 2), left, right, flat, short: g.n * fr < (period > 0 ? Math.max(2 * period, 1) : 8) * spb - fr };
+    },
+    field: ({ render, sr }) => {
+      const hz = 250, S = Math.round(0.05 * sr), W = Math.round(0.04 * sr), N = S + W, x = new Float32Array(N);
+      for (let i = 0; i < N; ++i) x[i] = 0.5 * Math.sin(2 * Math.PI * hz * i / sr);
+      const { L, R } = render(x);
+      let ll = 0, rr = 0, lr = 0, xx = 0;
+      for (let i = S; i < Math.min(N, L.length); ++i) { ll += L[i] * L[i]; rr += R[i] * R[i]; lr += L[i] * R[i]; xx += x[i] * x[i]; }
+      const left = Math.sqrt(ll / Math.max(1e-30, xx)), right = Math.sqrt(rr / Math.max(1e-30, xx));
+      const corr = ll > 1e-12 && rr > 1e-12 ? lr / Math.sqrt(ll * rr) : 1;
+      return { left, right, pan: left + right > 1e-6 ? (right - left) / (right + left) : 0, width: Math.min(1, Math.max(0, 1 - corr)), short: L.length < N };
+    },
+  };
+  /** the period of a gain that moves, in frames, by its autocorrelation (0: none found) @param {{ gl: Float64Array, gr: Float64Array, n: number }} g */
+  function found(g) {
+    let most = 0; // (the longest of the sides' and their sum's: a pan's sum turns twice a trip)
+    for (const s of [g.gl, g.gr, g.gl.map((v, i) => v + g.gr[i])]) {
+      let best = 0;
+      const n = g.n, m = s.reduce((a, b) => a + b, 0) / Math.max(1, n), d = s.map(v => v - m), vv = d.reduce((a, b) => a + b * b, 0) / Math.max(1, n);
+      if (!(vv > 1e-6)) continue;
+      const ac = (/** @type {number} */ q) => { let a = 0; for (let i = 0; i + q < n; ++i) a += d[i] * d[i + q]; return a / (n - q) / vv; };
+      let dipped = false, prev = 1;
+      for (let q = 2; q <= 0.6 * n; ++q) {
+        const r = ac(q);
+        if (r < 0) dipped = true;
+        if (dipped && r > 0.5 && r >= prev && r >= ac(q + 1)) { const a = ac(q - 1), c = ac(q + 1), den = a - 2 * r + c; best = q + (den < 0 ? 0.5 * (a - c) / den : 0); break; }
+        prev = r;
+      }
+      most = Math.max(most, best);
+    }
+    return most;
+  }
+
   /** a script's first effect block read (its lines found as SPL finds them), or an Error at its line @param {string} src @param {boolean} [alone] */
   function from(src,alone=false) {
     const ls = String(src).split('\n'), i = ls.findIndex(l => /^\s*effect\s+\S/.test(l));
@@ -1845,12 +2025,12 @@ end`);
     return read(m[1] != null ? m[1] : m[2], lines, i + 1, ls.slice(a, n + 1).map(l => l.replace(/\s+$/, '')).join('\n'));
   }
 
-  window.S88Effect = { signatures, validControl, panelControl, FNS, READS, read, from, reference };
+  window.S88Effect = { signatures, validControl, panelControl, FNS, READS, read, from, reference, probe, PICTURES, ROLES };
   // SPL's block: effect NAME ... end, its body SPL
   if (window.S88Spl && window.S88Spl.block) window.S88Spl.block('effect', {
     nests: true,
     vocabulary: () => ({ names: IO.concat(SIDE, TRACK, LOOK, Object.keys(READS)), funcs: Object.keys(FNS).concat(chipOps),
-      words: ['about', 'knob', 'line', 'state', 'faceplate', 'meter', 'signal', 'scope', 'lookahead', 'automation', 'control', 'mark', 'switch', 'group', 'let', 'if', 'else', 'repeat', 'for', 'in', 'stereo', 'def', 'return', 'end'] }),
+      words: ['about', 'knob', 'line', 'state', 'faceplate', 'meter', 'signal', 'scope', 'picture', 'handle', ...PICTURES, ...ROLES, 'lookahead', 'automation', 'control', 'mark', 'switch', 'group', 'let', 'if', 'else', 'repeat', 'for', 'in', 'stereo', 'def', 'return', 'end'] }),
     read: (/** @type {any[]} */ head, /** @type {{ line: number, text: string }[]} */ lines, /** @type {number} */ line, /** @type {string} */ text) => {
       if (head.length !== 1 || (head[0].t === 'id' && head[0].v.includes('.'))) throw bad(line, 'EFFECT NAME');
       return { lib: 'effects', calls: [['effect_build', read(String(head[0].v), lines, line, text).prog]] };
