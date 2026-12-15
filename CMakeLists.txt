@@ -737,3 +737,7 @@ add_test(NAME s88fm COMMAND s88fm WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}) # (sect
 # (build/s88fmrender <out-dir>; compared off this machine, nothing measured here)
 add_executable(s88fmrender tools/fm_render.cpp)
 target_link_libraries(s88fmrender PRIVATE s88_engine)
+# THE JOIN (docs/INSTRUMENT.md): every exciter of Port.h on every resonator; fails on NaN, runaway or energy made
+add_executable(porttest tests/port.cpp)
+target_compile_options(porttest PRIVATE $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-O2 -Wall -Wextra -Wshadow>)
+add_test(NAME port COMMAND porttest WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
