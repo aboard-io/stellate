@@ -13,6 +13,9 @@
   "font": 1,
   "text": 2
  },
+ "os/hires/pages/v-dnb.js": {
+  "text": 3
+ },
  "os/hires/pages/v-faceplate.js": {
   "colour": 1
  },

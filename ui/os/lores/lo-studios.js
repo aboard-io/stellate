@@ -269,7 +269,7 @@ function room(r, p) {
 }
 
 LO.add({ key: 'studios', name: 'STUDIOS', icon: 'folder', tab: 'more', hi: 'studios', tip: 'Open a studio: a lesson, a tool to try on the selected track',
-  covers: ['room.*', 'course.place', 'lo.sheet'],
+  covers: ['room.*', 'course.place', 'dnb.*', 'tape.*', 'lo.melody.*', 'lo.sheet'],
   views: [{key:'cards',name:'ALL',covers:['studio.put','studio.keys']},
     ...cards.map(({id,title,icon,about})=>({key:id,name:title,icon,tip:about}))],
   draw(r, p) {

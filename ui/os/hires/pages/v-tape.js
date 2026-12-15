@@ -177,8 +177,8 @@ function room(spec, x, y, w, h) {
   }
   // the tools for the tape, and what to do next, in a line; then the controls
   let hx = x + 20;
-  if (tools) { [['cut', 'CUT'], ['move', 'MOVE'], ['loop', 'LOOP']].forEach(([k, label]) => { K.button('tape.tool.' + k, hx, rowY, 92, 28, { cmd: 'tape.tool', args: { tool: k }, label, icon: null, font: 'ui', on: st.tool === k }); hx += 98; });
-    K.button('tape.fresh', hx, rowY, 92, 28, { cmd: 'tape.fresh', label: 'NEW TAPE', icon: null, font: 'small' }); hx += 104; }
+  if (tools) { [['cut', 'CUT'], ['move', 'MOVE'], ['loop', 'LOOP']].forEach(([k, label]) => { K.button('tape.tool.' + k, hx, rowY + 2, 92, 24, { cmd: 'tape.tool', args: { tool: k }, label, icon: null, font: 'ui', on: st.tool === k }); hx += 98; });
+    K.button('tape.fresh', hx, rowY + 2, 92, 24, { cmd: 'tape.fresh', label: 'NEW TAPE', icon: null, font: 'small' }); hx += 104; }
   if (live && !fin && r.hint) K.elide('tape.hint', hx, rowY + 14, x + w - 20 - hx, r.hint, r.ok ? 'plus' : 'amber', 'title', 'center');
   controls(r.controls, x + 20, ctlY, w - 40, ctlH);
 }

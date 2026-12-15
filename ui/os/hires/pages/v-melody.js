@@ -26,11 +26,11 @@ function melody(spec, x, y, w, h) {
   const { BAR, CELL, CPB } = A.melodyCells, live = U.room.phase !== 'show' && !d.demo;
   const ty = V.roomTop(spec, x, y, w), by = V.roomButtons(spec, x, y, w, h, tools(d));
   // the bar of small tools over the grid: the range, the key and its bed; CLEAR, SHORTER, LONGER; which four bars
-  const tb = ty + 4, bh = 26;
+  const tb = ty + 4, bh = 24;
   let rx = x + w - 20;
   const btn = (/** @type {string} */ id, /** @type {number} */ bw, /** @type {any} */ o) => { rx -= bw; K.button(id, rx, tb, bw, bh, Object.assign({ font: 'ui', icon: null }, o)); rx -= 8; };
   if (d.bars > 4) { btn('room.mel.half1', 96, { cmd: 'room.melody.half', args: { h: 1 }, label: 'BARS 5-8', on: d.half === 1, col: 'amber' }); btn('room.mel.half0', 96, { cmd: 'room.melody.half', args: { h: 0 }, label: 'BARS 1-4', on: d.half === 0, col: 'amber' }); rx -= 12; }
-  if (U.room.won && !U.room.finished) { const nw = 240; rx -= nw; K.button('room.mel.next', rx, tb - 4, nw, 34, { cmd: 'room.next', label: U.room.step >= spec.lesson.length - 1 ? 'FINISH' : 'NEXT', icon: 'right', font: 'title', primary: true }); rx -= 16; } // (heard: it goes round until you press it)
+  if (U.room.won && !U.room.finished) { const nw = 240; rx -= nw; K.button('room.mel.next', rx, tb, nw, 24, { cmd: 'room.next', label: U.room.step >= spec.lesson.length - 1 ? 'FINISH' : 'NEXT', icon: 'right', font: 'title', primary: true }); rx -= 16; } // (heard: it goes round until you press it)
   btn('room.mel.longer', 92, { cmd: 'room.melody.len', args: { d: 1 }, label: 'LONGER' });
   btn('room.mel.shorter', 92, { cmd: 'room.melody.len', args: { d: -1 }, label: 'SHORTER' });
   btn('room.mel.clear', 80, { cmd: 'room.melody.clear', label: 'CLEAR' });
