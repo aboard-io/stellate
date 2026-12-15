@@ -111,7 +111,7 @@ C.defs('path', [
     gen: (c, r) => { const all = D.tableSets(c.s).filter(q => !q.cube); return all.length ? { name: all[rnd(r, all.length)].name } : null; },
     run: (c, a) => {
       const name = String(a.name), U = window.S88State.U;
-      if (name === 'HARMONY') { U.chords.lattice = true; U.chords.circle = false; Host.go('chords'); return []; }
+      if (name === 'HARMONY') { U.chords.view = 0; Host.go('chords'); return []; }
       const k = clamp(U.op | 0, 0, 3), out = a.lfo ? [O.set(PP(c).concat('lfo', 0), Object.assign({}, (patchOf(c).lfo || [])[0] || M.lfo(), { shape: 13, table: name }))]
         : [O.set(opPath(c, k), Object.assign({}, (patchOf(c).ops || [])[k] || {}, { type: 'TABLE', table: name }))];
       const n = 48 + ((c.s.key || 0) % 12), t = c.t; setTimeout(() => { if (M.start) M.start(); if (M.noteOn) M.noteOn(t, n, 100); setTimeout(() => { if (M.noteOff) M.noteOff(t, n); }, 900); }, 0);

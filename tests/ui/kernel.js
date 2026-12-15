@@ -519,7 +519,7 @@ module.exports = (H, assert) => {
       U.arrange.follow = follow; if (playing) C.exec('transport.play'); else C.exec('transport.stop'); await H.tick(2); H.frames(1);
       U.arrange.manualAt = -1e9; U.arrange.scroll = 4;
       assert(go(120, 0) > 0, 'right (playing ' + playing + ', follow ' + follow + ')'); assert(go(-120, 0) < 0, 'left');
-      assert(go(0, 3, { shiftKey: true }) > 0, 'shift and the wheel'); assert(go(0, -3, { shiftKey: true }) < 0, 'shift and the wheel back');
+      assert(go(0, 3, { shiftKey: true, deltaMode: 1 }) > 0, 'shift and the wheel'); assert(go(0, -3, { shiftKey: true, deltaMode: 1 }) < 0, 'shift and the wheel back'); // (three lines: one notch of the wheel)
     }
     C.exec('transport.stop'); await H.tick(1);
     // a section that starts left of the view: its names are drawn at the view's edge, not over the track names
@@ -1806,7 +1806,7 @@ module.exports = (H, assert) => {
       assert.strictEqual(K.menu.opts.find(o=>o.label==='Eb MAJ').hint,'Eb G Bb');
       pick('Eb MAJ');
       assert.strictEqual(U.chords.sel,n); assert.strictEqual(list()[n].root,'Eb');
-      H.clickId('ch.q'); H.frames(2);
+      H.clickId('ch.q'+n); H.frames(2);
       assert.strictEqual(K.menu.opts[0].label,'IN C MINOR');
       assert.strictEqual(K.menu.opts.find(o=>o.label==='minor').hint,'Eb Gb Bb');
       pick('minor'); assert.strictEqual(list()[n].q,'MIN');
@@ -1814,7 +1814,7 @@ module.exports = (H, assert) => {
       assert.strictEqual(fit.detail,'Gb outside C MINOR');
       assert(window.S88App.chordVoicing(M.song,list()[n],fit.tones).some(v=>v.startsWith('Gb')));
       assert.deepStrictEqual(window.S88App.chordFit(M.song,{root:'C',q:'MIN',bass:'F#'}).outside,['F#']);
-      H.clickId('ch.add'); H.frames(2); pick('C MIN');
+      H.clickId('ch.addend'); H.frames(2); pick('C MIN');
       assert.strictEqual(list()[n+1].root,'C');
       V.undo(); V.undo(); V.undo(); assert.strictEqual(list().length,n);
     } finally { K.menu=null; V.setSong(before); Object.assign(U.chords,old); }
@@ -1892,22 +1892,31 @@ module.exports = (H, assert) => {
       });
     }
     try {
-      U.chords.circle=false; U.chords.sel=0; H.page('chords'); H.clickId('ch.fifths'); H.frames(2);
-      const wheel=H.hit('ch.wheel'), x=wheel.x+wheel.w/2, y=wheel.y+wheel.h/2;
-      for (let i=0;i<12;i++) {
-        H.click(x+Math.sin(i*Math.PI/6)*wheel.w*.4,y-Math.cos(i*Math.PI/6)*wheel.h*.4);
-        assert.strictEqual(U.chords.fifth,i);
-      }
-      H.down(x,y-wheel.h*.4); H.move(x+wheel.w*.4,y); H.frames(1);
-      assert.strictEqual(U.chords.fifth,3);
-      H.move(x-wheel.w*.2,y-wheel.h*.35); H.up(x-wheel.w*.2,y-wheel.h*.35); H.frames(1);
-      assert.strictEqual(U.chords.fifth,11);
-      H.clickId('ch.f.nav2'); assert.strictEqual(U.chords.fifth,0);
-      H.clickId('ch.f.nav0'); assert.strictEqual(U.chords.fifth,11);
-      H.click(x,y); assert.strictEqual(U.chords.fifth,0);
-      H.clickId('ch.voices'); H.frames(1); assert(H.hit('ch.keys'));
+      C.exec('chords.inspect',{step:3}); assert.strictEqual(U.chords.fifth,3);
+      C.exec('chords.inspect',{step:-1}); assert.strictEqual(U.chords.fifth,11);
       assert.strictEqual(json(M.song),start);
     } finally { U.chords=old; }
+  };
+  T['arrange: the chord lane\'s menu gives the chosen section the sequence by name; a section\'s menu too; NEW SEQUENCE FROM HERE opens CHORDS on a copy'] = async () => {
+    K.menu = null; K.dialog = null; V.setSong(fs.readFileSync(R + 'songs/river.json', 'utf8')); const start = json(M.song), E = window.S88Edits;
+    try {
+      C.exec('prog.new', {}); C.exec('prog.rename', { p: M.song.progs.length - 1, value: 'BRIDGE CHANGES' }); const p = M.song.progs.length - 1;
+      H.page('arrange'); U.arrange.at = 0; H.frames(1); const k = E.sceneIndex(M.song, M.song.sections[0].scene);
+      const head = H.hit('song.chprog'); assert(head, 'a menu at the head of the chord lane'); H.click(...H.center(head)); H.frames(1);
+      assert(K.menu && K.menu.id === 'song.chprog', 'it opens'); const opts = /** @type {any[]} */ (K.menu.opts);
+      assert.deepStrictEqual(opts.filter(o => o.cmd === 'scene.prog').map(o => o.label), M.song.progs.map(q => q.name), 'every sequence by name');
+      K.menu.set(opts.findIndex(o => o.label === 'BRIDGE CHANGES')); K.menu = null; H.frames(1);
+      assert.strictEqual(M.song.scenes[k].prog, M.song.progs[p].id, 'the section\'s scene plays BRIDGE CHANGES'); assert(/BRIDGE CHANGES/.test(H.hit('song.chprog').tip || ''), 'the lane\'s head names it');
+      // a section's own menu has its chords as well; NEW SEQUENCE FROM HERE: a copy for this scene, opened on CHORDS
+      const lane = H.hit('song.scenes'); H.down(lane.x + 4, lane.y + lane.h / 2, { button: 2 }); H.up(lane.x + 4, lane.y + lane.h / 2, { button: 2 }); H.frames(1);
+      assert(K.menu && K.menu.id === 'song.secmenu', 'the section\'s menu'); const all = /** @type {any[]} */ (K.menu.opts), nw = all.findIndex(o => o.cmd === 'scene.newProg');
+      assert(all.some(o => o.cmd === 'scene.prog') && nw >= 0, 'its chords by name, and NEW SEQUENCE FROM HERE');
+      const n = M.song.progs.length; K.menu.set(nw); K.menu = null; H.frames(1);
+      assert.strictEqual(M.song.progs.length, n + 1, 'a new sequence'); assert.deepStrictEqual(M.song.progs[n].chords, M.song.progs[p].chords, 'a copy of what it played');
+      assert.strictEqual(M.song.scenes[k].prog, M.song.progs[n].id, 'given to the scene'); assert.strictEqual(U.page, 'chords', 'CHORDS opened'); assert.strictEqual(U.chords.p, n, 'on it');
+      V.undo(); assert.strictEqual(M.song.progs.length, n, 'one undo');
+      assert.deepStrictEqual(S.validate(M.song), []);
+    } finally { K.menu = null; V.setSong(start); H.page('arrange'); }
   };
   T['chords: edit a quality, drag a length, add and remove, a sequence per scene, undo; who follows is said'] = async () => {
     K.menu = null; K.dialog = null; V.setSong(fs.readFileSync(R + 'songs/river.json', 'utf8')); const start = json(M.song);
@@ -1925,7 +1934,7 @@ module.exports = (H, assert) => {
     const n0 = M.song.progs[0].chords.length; C.exec('chord.add', { p: 0, i: 0 }); assert.strictEqual(M.song.progs[0].chords.length, n0 + 1); C.exec('chord.remove', { p: 0, i: 1 }); assert.strictEqual(M.song.progs[0].chords.length, n0);
     C.exec('prog.library', { lib: 0 }); const id = M.song.progs[M.song.progs.length - 1].id; C.exec('scene.prog', { k: 1, p: M.song.progs.length - 1 }); assert.strictEqual(M.song.scenes[1].prog, id, 'a scene plays its own sequence');
     assert.deepStrictEqual(S.validate(M.song), []);
-    C.exec('chords.view', { v: 1 }); H.page('chords'); assert(H.hit('ch.blocks') && H.hit('ch.keys'), 'the CHORDS page, VOICES'); C.exec('chords.view', { v: 0 });
+    H.page('chords'); assert(H.hit('ch.map') && H.hit('ch.r0'), 'the CHORDS page: the circle and the table'); C.exec('chords.view', { v: 1 }); H.frames(1); assert(!H.hit('ch.map') && H.hit('ch.v.roll'), 'VOICES'); C.exec('chords.view', { v: 0 });
     while (json(M.song) !== start && Doc.canUndo()) V.undo(); assert.strictEqual(json(M.song), start, 'undo all the way');
     U.chords.sel = -1;
   };
@@ -1941,7 +1950,7 @@ module.exports = (H, assert) => {
     // visible where the notes are: on ARRANGE a chip a pitched track, on CHORDS who follows and MAKE THEM FOLLOW
     H.page('arrange'); assert(!H.hit('song.f' + t), 'no FOLLOW on the arranger\'s track: CHORDS is its home'); H.page('chords'); assert(H.hit('ch.f' + t), 'FOLLOW on CHORDS');
     // FOLLOW, KEEPING THE SOUND: the engine's adoptFollow, as ops (follow, the notes written against the home chord); one undo
-    C.exec('track.follow', { t, value: 0 }); H.page('chords'); assert(H.hit('ch.adopt'), 'MAKE THEM FOLLOW, when one does not');
+    C.exec('track.follow', { t, value: 0 }); H.page('chords'); assert(H.hit('ch.fall') && !H.hit('ch.fall').disabled, 'ALL FOLLOW, when one does not');
     const before = JSON.stringify(M.song.tracks[t]), p0 = M.song.tracks[t].patterns.findIndex(q => q.notes.length);
     H.replyOverride = (cmd, args) => { if (cmd !== 'adoptFollow') return undefined; const o = JSON.parse(args[0]); o.tracks[t].follow = 'DEGREE'; o.tracks[t].patterns[p0].notes[0].n += 2; return o; };
     await C.exec('follow.adopt', { t }); H.replyOverride = null;
@@ -1952,7 +1961,7 @@ module.exports = (H, assert) => {
     await C.exec('follow.adopt', {}); H.replyOverride = null;
     assert.strictEqual(M.song.tracks[t].follow, 'DEGREE', 'it follows, though the engine could not keep its sound');
     assert.deepStrictEqual(JSON.parse(JSON.stringify(M.song.tracks[t].patterns)), JSON.parse(before).patterns, 'its notes as written');
-    assert.deepStrictEqual(V.unfollowing(M.song), [], 'every pitched track follows'); H.page('chords'); assert(!H.hit('ch.adopt'), 'and the button goes');
+    assert.deepStrictEqual(V.unfollowing(M.song), [], 'every pitched track follows'); H.page('chords'); assert(H.hit('ch.fall').disabled, 'and ALL FOLLOW rests');
     V.undo(); assert.strictEqual(JSON.stringify(M.song.tracks[t]), before, 'one undo'); V.undo();
   };
   T['packages (ui/os/packages.json): every file in one, loaded in order, each using only what it names; a README each'] = async () => {

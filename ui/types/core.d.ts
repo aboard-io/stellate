@@ -333,7 +333,7 @@ interface UiState {
   tapeSel: [number, number] | null;
   /** the pop-over open, by id */
   pop: string | null;
-  chords: { p: number; sel: number; circle?: boolean; lattice?: boolean; fifth?: number; walk?: { p: number, at: number[] } | null };
+  chords: { p: number; sel: number; view: number; fifth?: number; walk?: { p: number, at: number[] } | null };
   /** DRIVER: the table in focus, each table's row and scroll, LO-RES's table, the note AUDITION holds */
   drv: { tab: number; row: number[]; scroll: number[]; lo: number; held: { t: number; n: number } | null };
   chip: { mac: number; wave: number; lo: number }; // CHIP (section 63)
@@ -565,6 +565,24 @@ interface S88ChordsApi {
   /** the notes of a chord (MIDI) near `near`, voice-led */
   spell(ch: ChordLike, s: KeyScale, near?: number): number[];
   voiceLead(chords: ChordLike[], s: KeyScale): number[][];
+  /** where a voicing's 0 is: 60 + the chord's sounding root pitch class */
+  VOICE_BASE: number;
+  voicingRoot(ch: ChordLike, s: KeyScale): number;
+  /** each chord as it sounds: tones (its own notes), notes (all: pedal, added root, tones, low to high), mine (an explicit voicing), the added root and pedal notes */
+  voiced(chords: ChordLike[], s: KeyScale): ChordVoiced[];
+  /** the pedal sounding under chord i, and the chord it began on */
+  pedalAt(chords: ChordLike[], i: number): { note: string; from: number; span: number } | null;
+  /** notes (MIDI) as the chord keeps them: an inversion when they are its tones in close position, else a voicing */
+  voicingOf(ch: ChordLike, notes: number[], s: KeyScale): { inv?: number; voicing: number[] | null };
+  /** the chord moved semis semitones, written as it was (a degree stays a degree); pedal: its pedal moves too */
+  transpose<T extends ChordLike>(ch: T, s: KeyScale, semis: number, pedal?: boolean): T;
+  pedalRuns(chords: ChordLike[]): (string | null)[];
+  withPedals<T extends ChordLike>(chords: T[], runs: (string | null)[]): T[];
+  reverse<T extends ChordLike>(chords: T[]): T[];
+  rotate<T extends ChordLike>(chords: T[], d: number): T[];
+  retime<T extends ChordLike>(chords: T[], f: number): T[];
+  /** a neo-Riemannian flip (P, L, R) of one chord, its beats and pedal kept */
+  flip(ch: ChordLike, s: KeyScale, mv: string): Chord;
   /** the old one-line text ('i VI III VII', 'Dm7 Bb C'), every chord `bars` bars */
   fromText(text: string | null | undefined, bars: number, s?: KeyScale): Chord[];
   toText(chords: ChordLike[]): string;
@@ -595,6 +613,7 @@ interface S88ChordsApi {
 }
 /** a place of the harmony cube: [major thirds 0..2, minor thirds 0..3, quality 0 major 1 minor] from home, a colour
  * (add: '7', 'MAJ7', '6', '9', 'ADD9', '11', '13'), an off-lattice quality kept (q), and what the chord carries */
+interface ChordVoiced { tones: number[]; notes: number[]; mine: boolean; bass: number | null; pedal: number | null; pedalFrom: number }
 interface HarmonyPlace { at: number[]; beats: number; add?: string; q?: string; root?: string; inv?: number; bass?: string; tr?: number }
 declare var S88Chords: S88ChordsApi;
 

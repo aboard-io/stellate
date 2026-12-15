@@ -16,7 +16,7 @@ LO.FRAME = ['transport.play', 'transport.loop', 'transport.stop', 'transport.rec
 /** @type {Record<string, string>} */
 const LATER_PAGES = { design: "DESIGN, the patch editor: HI-RES's for now (LO-RES's own is with LO-RES, at the roadmap's end)" };
 LO.EXCLUDE = Object.assign(LO.EXCLUDE || {}, { // (a page's file may add its own: LO.EXCLUDE[id] = 'why')
-  'chords.view': 'The small display has its own CHORDS views (FIFTHS among them); held upright SEQUENCE draws the harmony cube (V.harmonyCube\'s), on its side its walks and key moves are LO-RES buttons',
+  'chords.view': 'The small display has its own CHORDS views (LO.viewOf): SEQUENCE, CHORD and FIFTHS',
   'morph.move': "a leg's end dragged in the cube (K.cube) on HI-RES CUBE; LO-RES CUBE draws the legs, MORPH sets a leg's numbers (morph.point)",
   'rhythm.show': "HI-RES NOTES's switch for its rhythm cube panel; LO-RES PATTERN always leads with the cube (LO.cube)",
   'loss.lfo': 'The small display keeps LOOP LFO in the scrolling machine controls.',
@@ -59,10 +59,10 @@ LO.EXCLUDE = Object.assign(LO.EXCLUDE || {}, { // (a page's file may add its own
   'dj.blendGo': "HI-RES DJ's BLEND move played again: LO-RES DJ has no BLEND cube to make one on",
   'form.go': "HI-RES PERFORM's map of scenes (a tap on a scene's place): LO-RES goes to a scene from SCENES (scene.launch)",
   'form.take': "HI-RES PERFORM's map of scenes, a take of the scenes gone to: LO-RES orders the song's sections on SONG (section.move)",
-  'prog.wander': "HI-RES CHORDS's harmony cube strip, and LO-RES CHORDS SEQUENCE's held upright (WANDER under the cube); on its side LO-RES walks the lattice a move at a time (chord.walk, the CHORD view's WALK row)",
-  'prog.record': "HI-RES CHORDS's harmony cube strip, a drag of its point recorded as the chords: LO-RES walks the lattice a move at a time (chord.walk, the CHORD view's WALK row)",
+  'prog.wander': "the harmony cube's (V.harmonyDesc: CUBE's GALLERY and the rooms): LO-RES CHORD walks a move at a time (chord.walk, its WALK row)",
+  'prog.record': "the harmony cube's (V.harmonyDesc), a drag of its point recorded as the chords: LO-RES CHORD walks a move at a time (chord.walk, its WALK row)",
   'prog.keep': "the song's PATHS library is HI-RES's (as paths.*): a sequence kept as a path is laid on a cube there",
-  'prog.lay': "the song's PATHS library is HI-RES's (as paths.*): a path dropped on HI-RES CHORDS's harmony cube",
+  'prog.lay': "the song's PATHS library is HI-RES's (as paths.*): a path dropped on the harmony cube (V.harmonyDesc)",
   'arrange.zoom': "the HI-RES timeline's zoom: LO-RES lists the sections a row each",
   'arrange.scroll': "the HI-RES timeline's scroll: LO-RES's list scrolls under a finger",
   'arrange.follow': "the HI-RES timeline turning its page: LO-RES lights the section playing",
@@ -148,7 +148,7 @@ LO.PATHS = Object.assign(LO.PATHS || {}, {
   'perform.clearLane': REC, 'perform.clearTrack': REC, 'insert.gate': [['insert.remove', {}], ['insert.add', { type: 'TRANCE GATE' }]], 'mix.smartClose': [['mix.smart', {}]], 'insert.remove': [['insert.add', {}]], 'follow.adopt': [['track.follow', { value: 0 }, PITCHED]], 'mix.smartUndo': [['mix.smart', {}]], 'band.pick': [['band.search', { value: '' }]], 'band.mixIn': [['band.search', { value: '' }]], 'band.play': [['band.search', { value: '' }]], 'band.undo': [['band.search', { value: '' }], ['band.newSong', {}]],
   'pad.mute': [['lo.tool', { value: 5 }, DRUM]], 'pad.solo': [['lo.tool', { value: 6 }, DRUM]],
   'preset.delete': [['sound.keep', {}], ['presets.kind', { v: 0 }]], 'edit.redo': [['edit.undo', {}]], 'drv.preset': [['drv.remove', {}]], 'drum.sound': [['lo.view', { page: 'notes', v: 'track' }, DRUM]],
-  'chord.dup': CHORD, 'chord.remove': CHORD, 'chord.suggest': CHORD, 'chord.close': CHORD, 'chord.deg': CHORD, 'chord.root': CHORD, 'chord.q': CHORD, 'chord.inv': CHORD, 'chord.bass': CHORD, 'chord.beats': CHORD,
+  'chord.dup': CHORD, 'chord.remove': CHORD, 'chord.voicing': CHORD, 'chord.addBass': CHORD, 'chord.pedal': CHORD, 'chord.semitone': CHORD, 'chord.fifth': CHORD, 'chord.suggest': CHORD, 'chord.close': CHORD, 'chord.deg': CHORD, 'chord.root': CHORD, 'chord.q': CHORD, 'chord.inv': CHORD, 'chord.bass': CHORD, 'chord.beats': CHORD,
   'note.remove': [['roll.draw', {}, PITCHED], ['note.add', {}, PITCHED]], 'sound.edit': [['sound.add', {}]], 'sound.remove': [['sound.add', {}]], 'section.pc': [['sound.add', {}]],
   'cell.pad': [['track.remove', {}], ['track.add', { mode: 3 }]], // (a drum track's: the TRACK view on one)
   'step.tie': [['lo.tool', { value: 0 }, MONO]], 'step.slide': [['lo.tool', { value: 1 }, MONO]], 'step.accent': [['lo.tool', { value: 2 }, MONO]], 'step.pitch': [['lo.view', { page: 'notes', v: 'steps' }, MONO]], 'step.gate': [['lo.view', { page: 'notes', v: 'steps' }, MONO]],

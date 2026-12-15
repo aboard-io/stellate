@@ -932,26 +932,37 @@ sequences for songs, not just one. When I click I should be able to edit chords,
 give me a proper chord sequence editor and allow me to change chords too!"*
 
 ```
-song.progs = [{ id, name, chords: [{ deg: 'ii' | root: 'D', q: 'm7', inv: 0, bass?: 'F', beats: 4 }] }]
+song.progs = [{ id, name, chords: [{ deg: 'ii' | root: 'D', q: 'm7', inv: 0, bass?: 'F', beats: 4,
+                                    voicing?: [-12, 0, 4, 7], addBass?: 1, pedal?: { note: 'C', span: 3 } }] }]
 scene.prog = id            // the chords under that scene, looped over its bars; none = the song's first prog
 ```
 - A song has as many **chord sequences** as it likes; each scene picks one (so the verse and the chorus have their
   own changes). The old `song.prog` text migrates to one sequence used by every scene.
 - A chord is a degree in the song's key (or a fixed root), a quality (MAJ MIN 7 MAJ7 M7 DIM M7B5 AUG SUS2 SUS4 6 M6 9
   ADD9 MIN9 11 13 5), an inversion, an optional bass note, and a length in beats.
-- The **chord lane** on ARRANGE shows each section's chords as blocks. Click a chord to edit it in a pop-over:
-  degree or root, quality, inversion, bass, with the chord played as you change it, and a row of suggestions (what
-  usually comes next in this key and mode, and the Stellate genre's own cycles). Drag a chord's right edge to change
-  its length (snapping to beats); drag it to move; + adds after; delete, duplicate, transpose the sequence, and pick
-  a different sequence for the scene. A CHORDS editor also opens a sequence full width with a keyboard showing its
-  notes and voice-leading, and a library of sequences (the Stellate cycles, the common ones by name: I V vi IV,
-  ii V I, the 12-bar blues, Andalusian, ...). A song the band made leads the library with its genres (built
+- The **chord lane** on ARRANGE shows each section's chords as blocks. Click a chord to edit it under the lane; drag its
+  right edge to change its length, drag it to move it. The menu at the head of the lane, and a section's own menu,
+  choose the section's sequence by its name, or NEW SEQUENCE FROM HERE: a copy of what it plays, for it alone, opened
+  on CHORDS.
+- **CHORDS** is the composer's tool (docs/CUBE.md, "CHORDS: the circle, the table, the voices"). SEQUENCE: the circle
+  of fifths at full height with the sequence drawn on it, a dot a chord, its beats a ring round the dot; the key moved
+  by dragging HOME, every scale and mode a chip; the operations (a semitone, a fifth, relative, parallel, reverse,
+  rotate, double and half time) for the whole sequence or the chord chosen; and a table of the chords (root or degree,
+  quality, inversion, bass, ADD BASS, PEDAL, beats), with WHO FOLLOWS under it. VOICES: each chord's notes over a
+  keyboard, a note dragged to voice the chord (an inversion, or its own voicing: MINE, else AUTO), pedals held under
+  following chords. LOOP plays the sequence round and round on a keys sound, the song untouched. ADD TO ARRANGEMENT
+  gives the sequence to a scene by name, or to all. SETS: the library of sequences (the Stellate cycles, the common
+  ones by name: I V vi IV, ii V I, the 12-bar blues, Andalusian, ...), and the composer's own sets, kept with the user
+  library across songs. A song the band made leads the library with its genres (built
   (`band.genre`), a JOURNEY's a section each with the section on ARRANGE first, MORE LIKE's target then its source):
   under a caption per genre, the changes the composer plays it (verse, chorus, bridge, by their cycle names) and its
   style's idioms (blues 12-bar and quick change, jazz ii-V-I and rhythm changes, metal i bVI bVII, the Andalusian
   cadence, one drops, gospel turnarounds, ...: `band.chordLibrary`), each written in the song's key and scale (bVI
   where the scale has no flat sixth); then GENERAL and the common ones. It reads the song, so a saved song reopens
-  with it. LO-RES's LIBRARY sheet lists the same rows.
+  with it. LO-RES CHORDS has the same model: the sequence as a table, LOOP, MOVE ALL, the scales, SETS and ADD TO
+  ARRANGEMENT as sheets.
+- A chord's `voicing` is its notes in semitones from its root at C4 (bass included); `addBass` doubles the root below;
+  a `pedal` holds a note under `span` chords from this one. An old song has none of them and plays as before.
 - The scale a song is built in is its genre's mode on the machine (`band.scaleOfGenre`: ION MAJOR, DOR DORIAN, PHR
   PHRYGIAN, LYD LYDIAN, MIX MIXOLYDIAN, AEO MINOR, HAR HARMONIC MIN, PMAJ PENTA MAJOR); a JOURNEY's is its opening
   section's (a song has one scale: `band.sectionScales` gives each section's genre's); MORE LIKE takes the target's

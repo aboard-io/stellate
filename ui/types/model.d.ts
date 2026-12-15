@@ -122,7 +122,7 @@ interface TableSet { name: string; cat: string; dims: number[]; frames: Float32A
 interface TableMeta { name: string; cat?: string; card?: any; pts?: number; offset: number; frames: number; dims?: unknown; axes?: unknown }
 
 /** a chord as written: a degree ('ii', 'bVII') or a root ('D'), a quality, an inversion, a bass, a transposition */
-interface ChordLike { deg?: string; root?: string; q?: string; inv?: number; bass?: string; tr?: number; beats?: number }
+interface ChordLike { deg?: string; root?: string; q?: string; inv?: number; bass?: string; tr?: number; beats?: number; voicing?: number[]; addBass?: number; pedal?: ChordPedal }
 /** a chord as pitch classes (M.chordPcs): tones are semitones above the root */
 interface ChordPcs { root: number; bass: number; tones: number[]; lift: number; q: string }
 /** a chord the suggestions offer */

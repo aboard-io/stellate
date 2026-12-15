@@ -1,112 +1,180 @@
 {
   "key": "chords",
   "title": "CHORDS",
-  "lead": "Write the song's chord sequences, and see how their notes move from one chord to the next.",
-  "about": [
-    "A song has as many chord sequences as you like. Each scene plays one of them; a scene that has not chosen one plays the first. The tracks that follow the chords move their notes to fit whatever chord is playing.",
-    "A chord is written as a degree of the song's key (I, IV, V ...) with a quality (major, minor, a seventh ...), so a sequence moves with the key. A chord can instead have a fixed ROOT that stays put when the key changes.",
-    "The page shows one sequence at a time across the width of the screen: its chords as blocks, the chosen chord's settings under them, and a keyboard drawing of the notes each chord plays. On the left, a library of sequences to start from."
-  ],
+  "lead": "Compose the song's chord sequences on the circle of fifths, hear them in a loop, voice them, and give them to the song's scenes by name.",
+  "about": ["A song has as many chord sequences as you like. Each scene plays one of them; a scene that has not chosen one plays the first. The tracks that follow the chords move their notes to fit whatever chord is playing.", "A chord is written as a degree of the song's key (I, IV, V ...) with a quality (major, minor, a seventh ...), so a sequence moves with the key. A chord can instead have a fixed ROOT that stays put when the key changes.", "The page shows one sequence. SEQUENCE draws it on the circle of fifths, with every scale beside it and its operations under it, and lists it in a table you edit in place. VOICES shows each chord's notes. LOOP plays it round and round."],
   "areas": [
     {
-      "name": "THE HARMONY CUBE",
-      "where": "CUBE, the first of the page's views",
-      "text": "The 24 major and minor chords on their lattice: major thirds across, minor thirds up, major then minor. The sequence is a path over them. Click a chord to add it after the one chosen; drag one to another; double-click to take it out. From the chosen chord, P, L, R and the fifths are arrows: click one to add it. Drag HOME and the song changes key. VOICES and FIFTHS are the other views.",
+      "name": "THE VIEWS",
+      "where": "the header",
+      "text": "SEQUENCE shows the circle of fifths with the sequence drawn on it, and a table of its chords beside it. VOICES shows each chord's notes over a keyboard: drag a note to voice the chord.",
       "cmds": ["chords.view"]
     },
     {
+      "name": "LOOP",
+      "where": "the header, the green button",
+      "text": "LOOP plays the sequence round and round on a plain keys sound, at the song's tempo, with no scene needed. The song does not change. The chord sounding is lit on the circle and in the table. STOP, Escape, another page or LOOP again ends it.",
+      "cmds": ["prog.loop"]
+    },
+    {
+      "name": "THE CIRCLE'S OPERATIONS",
+      "where": "under the circle, the ALL row",
+      "text": "Move the whole sequence a semitone or a fifth down or up, turn each chord to its relative (REL) or its parallel (PAR), reverse it (REV), rotate it (ROT: the first chord goes to the end), or play it in double (DBL) or half time. Each is one undo step. A script can also move it a scale step, or write every chord at once.",
+      "cmds": ["prog.semitone", "prog.fifth", "prog.relative", "prog.parallel", "prog.reverse", "prog.rotate", "prog.time", "prog.chords", "prog.transpose"]
+    },
+    {
+      "name": "THE CHORD'S MOVES",
+      "where": "under the circle, the row with the chosen chord's number",
+      "text": "Move the chord chosen a semitone or a fifth down or up, in place. Its voicing moves with it.",
+      "cmds": ["chord.semitone", "chord.fifth"]
+    },
+    {
+      "name": "VOICING",
+      "where": "VOICES, and the table",
+      "text": "Drag a note of a chord to another chord tone or octave: the chord keeps it, as an inversion where it is one, else as its own voicing. RESET VOICING goes back to the voice leading. ADD BASS doubles the root below. A PEDAL holds a bass note under this chord and the ones after it.",
+      "cmds": ["chord.voicing", "chord.addBass", "chord.pedal"]
+    },
+    {
+      "name": "WHO FOLLOWS",
+      "where": "under the table",
+      "text": "Each pitched track and how it follows the chords: amber if the chords move it, click it to choose how. ALL FOLLOW makes every track follow, sounding as it does now. NONE FOLLOW makes each play its notes as written. It says how many do not follow.",
+      "cmds": ["follow.all", "follow.none"]
+    },
+    {
+      "name": "THE SCALES",
+      "where": "beside the circle",
+      "text": "Every scale and mode the song can be in, all shown, the one it is in lit. Click another and every chord and note moves into it, in one undo step. The circle lights the new key's chords.",
+      "cmds": ["song.mode"]
+    },
+    {
+      "name": "ADD TO ARRANGEMENT",
+      "where": "the header, ADD TO SONG",
+      "text": "Give the sequence to a scene of the song by name, or to every scene. Each scene says what it plays now. The table's title names the scenes that play this sequence.",
+      "cmds": ["menu.progArrange", "prog.toArrange"]
+    },
+    {
+      "name": "SETS",
+      "where": "the header",
+      "text": "KEEP THIS SEQUENCE IN A SET keeps it in a set of yours, for every song. Under it, sequences to start from: the song's own genres', then the general library, then your sets, each with RENAME and DELETE. Click a sequence to add it to the song, in its key.",
+      "cmds": ["menu.progSets", "prog.set.add", "prog.set.keep", "prog.set.remove", "prog.set.rename", "prog.library"]
+    },
+    {
       "name": "ONE STEP AROUND THE CIRCLE",
-      "where": "FIFTHS above the keyboard",
+      "where": "LO-RES CHORDS, FIFTHS",
       "text": "How far can you travel by changing one note? Open FIFTHS. Move one place clockwise and look for the six notes the two major scales share. In C major, the move to G replaces F with F sharp. Move another place and find the new note. Click the centre to come home. Your song stays in its original key. Choose VOICES to return to the keyboard.",
       "cmds": ["chords.inspect"]
     },
     {
       "name": "THE HEADER",
       "where": "the top of the page",
-      "text": "The sequence you are editing: click to choose another. Then new, duplicate, rename and delete the sequence, and transpose every chord a step down or up. On the right, which scenes play this sequence.",
-      "cmds": ["chords.pick", "prog.new", "prog.dup", "prog.rename", "prog.remove", "prog.transpose"]
-    },
-    {
-      "name": "START FROM",
-      "where": "the list on the left",
-      "text": "Ready-made sequences: first those of the song's own genres (if it was composed), then a general library. Click one to make a new sequence from it, in the song's key.",
-      "cmds": ["prog.library"]
+      "text": "The sequence you are editing, by name: click to choose another. LOOP, SETS and ADD TO SONG come next. On the right: a new sequence, duplicate, rename and delete it.",
+      "cmds": ["chords.pick", "prog.new", "prog.dup", "prog.rename", "prog.remove"]
     },
     {
       "name": "TUNING",
-      "where": "above the chords, on the right",
+      "where": "WHO FOLLOWS' MORE",
       "text": "The song's tuning: equal temperament, or just, meantone, maqam, gamelan and others. SCL imports a Scala file: a scale, or a keyboard map laid over the tuning already there. The keyboard at the foot of the screen marks keys that sound sharp or flat of equal temperament.",
       "cmds": ["song.tuning", "tuning.import", "tuning.set"]
     },
     {
       "name": "THE SEQUENCE",
-      "where": "the row of blocks across the page",
-      "text": "Each chord a block, as wide as its beats. Click a block to choose it and hear it. Drag a block onto another place to move it; drag its right edge to make it longer or shorter. + CHORD above the row adds a chord at the end.",
-      "cmds": ["chord.select", "chord.move", "chord.add"]
+      "where": "the circle of fifths, on the left",
+      "text": "Major chords round the outside, their relative minors inside, home at the top, the key's chords lit. Your chords are numbered dots joined by arrows. Click a chord to add it after the one chosen. Drag a dot to change its chord. Drag round its ring, or wheel on it, for its beats. Double-click a dot to take it out.",
+      "cmds": ["chord.select", "chord.add", "chord.move"]
     },
     {
       "name": "THE CHORD",
-      "where": "under the blocks, when a chord is chosen",
-      "text": "The chord's name, then DEGREE (or ROOT), QUALITY, INVERSION (which note is lowest), BASS (a note under it, or none) and BEATS. The chord plays as you change it. The buttons add a chord after it, duplicate it, delete it, transpose, and close the strip. NEXT offers chords that often come next: click one to add it.",
+      "where": "the table, on the right",
+      "text": "A row a chord: its number, its name, DEGREE (or a fixed root), QUALITY, INV, BASS (a slash note), +B (the root doubled below), PEDAL (a bass note held on) and BEATS. Each cell changes in place and the chord plays. Drag a row to move it. + CHORD adds one at the end.",
       "cmds": ["chord.deg", "chord.root", "chord.q", "chord.inv", "chord.bass", "chord.beats", "chord.dup", "chord.remove", "chord.close", "chord.suggest"]
     },
     {
       "name": "WALK THE LATTICE",
-      "where": "the arrows in the harmony cube; under VOICES, the right of the chord's NEXT row",
-      "text": "Every major and minor chord has a place on the harmony cube: major thirds across, minor thirds up, major or minor deep. P, L and R flip the chord to its neighbour that keeps two notes (C to C minor, E minor, A minor); the arrows slide a fifth. Each adds the chord it reaches after this one. A script reads a sequence as a path of places and writes one back.",
+      "where": "under the circle: P, L, R and the chords after THEN",
+      "text": "P, L and R add, after the chord chosen, its neighbour that keeps two notes: the parallel (C to C minor), the leading tone (C to E minor) and the relative (C to A minor). The chords beside them often come next: click one to add it. A script reads a sequence as a path of places and writes one back.",
       "cmds": ["chord.walk", "prog.path"]
     },
     {
       "name": "THE SEQUENCE AS A PATH",
-      "where": "the harmony cube's strip, and PATHS under START FROM",
-      "text": "The sequence is a path through the harmony cube. WANDER writes four chords walked from home, each a P, L, R or fifth from the last. REC, then drag the point: the triads it passes are the chords, each held as long as it stayed. KEEP puts the sequence in the PATHS library, to lay on any cube. A library path dropped on the cube becomes the sequence: each place the nearest chord.",
+      "where": "the harmony cube, on CUBE's GALLERY and in the rooms",
+      "text": "Every major and minor chord has a place on the harmony cube. The sequence is a path through it. WANDER writes four chords walked from home. REC, then drag the point: the chords it passes are the sequence. KEEP puts it in the PATHS library. A library path dropped on the cube becomes the sequence. A script reads and writes a sequence as places.",
       "cmds": ["prog.wander", "prog.record", "prog.keep", "prog.lay"]
     },
     {
       "name": "MOVE THE SONG",
-      "where": "under FIFTHS",
-      "text": "A key change moves the frame, not the chords: home moves a fifth down or up, to the relative (the same seven notes, a new home) or the parallel (the same home, the other mode). Every chord written as a degree and every note of a pitched track goes with it by its scale degree; fixed roots move with home. One undo takes it all back.",
+      "where": "beside the circle: KEY, the fifths and HOME",
+      "text": "Drag HOME, the tab at the top of the circle, onto another chord and the song moves there (onto the other ring: the other mode). KEY picks the key, the two 5TH buttons move it a fifth. Every chord written as a degree and every note of a pitched track goes with it. One undo takes it all back.",
       "cmds": ["song.modulate"]
     },
     {
-      "name": "FOLLOW",
-      "where": "the row under the chord",
-      "text": "A button for each pitched track: amber if the chords move it. Click one to choose how it follows. MAKE THEM FOLLOW sets every track that does not follow to follow, sounding as it does now (where it can; the status line names any that cannot).",
-      "cmds": []
-    },
-    {
       "name": "THE VOICES",
-      "where": "the keyboard drawing filling the rest of the page",
-      "text": "Each chord's notes as bars over a keyboard, in turn from left to right. Thin lines join each voice to where it goes in the next chord, so you can see which notes move and which stay.",
+      "where": "VOICES",
+      "text": "Each chord a column as wide as its beats, its notes as bars over a keyboard. Lines join each voice to where it goes next. Drag a note to another chord tone, Shift for any note. AUTO chords follow the voice leading, MINE keep yours: RESET takes it back. Under the roll, the bass lane: click for ADD BASS, double-click for a PEDAL, drag its end to hold it longer.",
       "cmds": []
     },
     {
-      "name": "THE CHORD ROW ON ARRANGE",
-      "where": "ARRANGE, under the scenes",
-      "text": "Each section's chords along the song. Click a chord to edit it there, in the same strip as here. Option-click a section's chords to choose the sequence its scene plays, or to start a new one for it.",
-      "cmds": ["scene.prog", "menu.sceneProg"]
+      "name": "THE CHORDS ON ARRANGE",
+      "where": "ARRANGE, the chord row under the scenes",
+      "text": "Each section's chords along the song. Click a chord to edit it there. The menu at the head of the row, or a section's own menu, chooses the sequence the chosen section's scene plays, by name. NEW SEQUENCE FROM HERE copies what it plays into a new sequence for it alone and opens it here.",
+      "cmds": ["scene.prog", "menu.sceneProg", "scene.newProg"]
     }
   ],
   "howto": [
     {
       "title": "Write a sequence",
-      "steps": ["Click the new sequence button in the header: it starts as I IV V I.", "Click a chord to choose it.", "Set its DEGREE and QUALITY, and BEATS for how long it lasts.", "Click a chord under NEXT to add it after."]
+      "steps": [
+        "Click the new sequence button in the header: it starts as I IV V I.",
+        "Click a chord on the circle to add it after the one chosen.",
+        "Drag round a dot's ring for how long it lasts.",
+        "Press LOOP to hear it round and round."
+      ]
     },
     {
       "title": "Start from a known progression",
-      "steps": ["Find one in START FROM on the left.", "Click it: a new sequence in the song's key.", "Change any chord you like."]
+      "steps": [
+        "Open SETS in the header.",
+        "Click a sequence: a new one in the song's key.",
+        "Change any chord you like."
+      ]
     },
     {
       "title": "Give the chorus its own chords",
-      "steps": ["Go to ARRANGE.", "Option-click the chords under the chorus section.", "Choose a sequence, or A NEW SEQUENCE."]
+      "steps": [
+        "Open ADD TO SONG in the header.",
+        "Choose the chorus's scene."
+      ]
     },
     {
       "title": "Put a slash chord in",
-      "steps": ["Click the chord.", "Choose a note under BASS.", "Choose the first, empty choice under BASS to take it away again."]
+      "steps": [
+        "Find the chord's row in the table.",
+        "Choose a note under BASS.",
+        "Choose the first, empty choice under BASS to take it away again."
+      ]
     },
     {
       "title": "Try another tuning",
-      "steps": ["Click MORE on the chords panel, and open the TUNING list.", "Choose one, and play the keyboard to hear it.", "Or click LOAD SCALA to load a Scala file."]
+      "steps": [
+        "Click MORE on WHO FOLLOWS THE CHORDS, and open the TUNING list.",
+        "Choose one, and play the keyboard to hear it.",
+        "Or click LOAD SCALA to load a Scala file."
+      ]
+    },
+    {
+      "title": "Hold a pedal under a few chords",
+      "steps": [
+        "Open VOICES.",
+        "Double-click the bass lane under the first chord.",
+        "Drag the pedal's right edge across the chords it holds under."
+      ]
+    },
+    {
+      "title": "Keep a sequence for other songs",
+      "steps": [
+        "Open SETS in the header.",
+        "Choose KEEP IN A SET and name the set.",
+        "In any song, open SETS and choose it by name."
+      ]
     }
   ]
 }

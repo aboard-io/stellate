@@ -39,23 +39,12 @@ module.exports = (H, assert) => {
       V.undo(); V.undo(); assert.strictEqual(json(M.song), before, 'undo, undo: as it was');
       C.exec('song.modulate', { move: 'RELATIVE' }); assert(M.song.key === 5 && M.song.scale === 'LYDIAN', 'D dorian\'s relative: F lydian, the same seven notes');
       V.undo(); assert(!C.can('song.modulate', { move: 'SIDEWAYS' }) && !C.can('song.modulate', { key: 3, scale: 'NOPE' }), 'a move or a key and scale the machine knows');
-      // the screens: the harmony cube (CUBE, the page's first view): the moves arrows from the chord chosen, a triad
-      // clicked added, HOME dragged a key change; WALK on the chord's row under VOICES; MOVE THE SONG under FIFTHS
-      U.chords.p = 0; U.chords.sel = 0; C.exec('chords.view', { v: 0 }); H.page('chords'); H.frames(1);
-      assert(H.hit('ch.cube.c0') && H.hit('ch.cube.c23') && H.hit('ch.cube.fp0'), 'CUBE: the harmony cube, in FRAMES: the 24 triads, the chords on them');
-      for (let q = 0; q < HC.MOVES.length; ++q) assert(H.hit('ch.cube.mv' + q), 'the move ' + HC.MOVES[q] + ', an arrow in the cube');
-      h = window.S88Doc.history.length; H.clickId('ch.cube.mv2'); assert.strictEqual(M.song.progs[0].chords.length, n0 + 1, 'a click on R walks'); assert.strictEqual(window.S88Doc.history.length, h + 1, 'one undo step'); V.undo();
-      { const home = H.hit('ch.cube.mk0'), k0 = M.song.key; assert(home, 'HOME marked');
-        const hx = home.x + home.w / 2, hy = home.y + home.h / 2, to = H.K.hits.find(q => /^ch\.cube\.c\d+$/.test(q.id) && !(hx >= q.x && hx < q.x + q.w && hy >= q.y && hy < q.y + q.h));
-        H.drag(hx, hy, to.x + to.w / 2, to.y + to.h / 2);
-        assert(M.song.key !== k0, 'HOME dragged a triad over: the song moves: ' + k0 + ' -> ' + M.song.key); V.undo(); assert.strictEqual(M.song.key, k0, 'one undo'); }
-      h = window.S88Doc.history.length; H.clickId('ch.cube.c5'); assert.strictEqual(M.song.progs[0].chords.length, n0 + 1, 'a triad clicked: added after the chord chosen'); assert.strictEqual(window.S88Doc.history.length, h + 1, 'one undo step'); V.undo();
-      C.exec('chords.view', { v: 1 }); H.frames(1);
-      for (const mv of HC.MOVES) assert(H.hit('ch.walk' + mv), 'WALK ' + mv + ' on the chord\'s row');
+      // the screens: P, L and R under the circle, for the chord chosen
+      U.chords.p = 0; U.chords.sel = 0; H.page('chords');
+      C.exec('chords.view', { v: 0 }); H.frames(1);
+      for (const mv of ['P', 'L', 'R']) assert(H.hit('ch.walk' + mv), 'WALK ' + mv + ' under the circle');
       H.clickId('ch.walkR'); assert.strictEqual(M.song.progs[0].chords.length, n0 + 1, 'a click walks'); V.undo();
-      C.exec('chords.view', { v: 2 }); H.page('chords'); H.frames(1); for (let j = 0; j < 4; ++j) assert(H.hit('ch.f.key' + j), 'MOVE THE SONG, button ' + j);
-      H.clickId('ch.f.key1'); assert.strictEqual(M.song.key, 9, 'FIFTH UP'); V.undo(); C.exec('chords.view', { v: 0 });
-    } finally { U.chords.sel = -1; U.chords.circle = false; U.chords.lattice = true; A.setSong(start); H.frames(1); }
+    } finally { U.chords.sel = -1; U.chords.view = 0; A.setSong(start); H.frames(1); }
   };
 
   T['cubes: the harmony cube in SPL: places, chords, the path of a sequence, set from a path, moves, walk, modulate; the app agrees'] = async () => {

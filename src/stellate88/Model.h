@@ -518,7 +518,10 @@ struct Word {
 
 // A chord: its root and tones as pitch classes (0..11, C = 0), the bass (the root unless a slash chord), and the key
 // it is in, as semitones over the song's (a lifted sequence, or a chord's own transpose `tr`)
-struct Chord { int root = 0, bass = 0, n = 0; int tones[6] = {}; int lift = 0; }; // tones: semitones above the root, tones[0] = 0
+// tones: semitones above the root, tones[0] = 0. As the composer voices it (all optional in the song): nv notes of an
+// explicit voicing, semitones from the root (the whole chord as it sounds); addBass, the root doubled below; pedal, a
+// held bass's pitch class (-1 none), set on every chord its span reaches when the sequence is read (Model.cpp)
+struct Chord { int root = 0, bass = 0, n = 0; int tones[6] = {}; int lift = 0; int nv = 0; int voicing[6] = {}; bool addBass = false; int pedal = -1; };
 // "i VI III VII" (Roman numerals in the key and scale), or "Dm7 Bb C/E F#m7b5" (names). Unknown tokens are skipped.
 std::vector<Chord> parseProgression(const std::string& text, int key, const std::string& scale);
 bool parseChord(const std::string& token, int key, const std::string& scale, Chord& out);

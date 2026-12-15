@@ -248,3 +248,44 @@ def lane_levels(vals, level)
   end
   return out
 end
+
+# the chord sequence called NAME (made when the song has none of that name), its chords CHORDS, each a map: deg (a
+# numeral, "ii") or root (a name, "D"), and any of q (MAJ MIN 7 M7 ...), beats, inv (0 to 3), bass (a slash bass's
+# name), add_bass (1: the root doubled below), pedal (a held bass's name) with span (the chords it holds under, this
+# one first), voicing (semitones from the root at C4). One undo step for the chords. Its number in song.progs
+#   progression("VERSE", [{deg: "I", beats: 4}, {deg: "vi", q: "M7", beats: 4, pedal: "C", span: 2}])
+def progression(name, chords)
+  let p = -1
+  for q in song.progs as i
+    if q.name == name and p < 0
+      p = i
+    end
+  end
+  if p < 0
+    prog.new
+    p = len(song.progs) - 1
+    prog.rename p=p value=name
+  end
+  prog.chords p=p chords=chords
+  return p
+end
+
+# the sequence called NAME's number in song.progs (-1: none)
+def progression_named(name)
+  for q in song.progs as i
+    if q.name == name
+      return i
+    end
+  end
+  return -1
+end
+
+# section K plays the sequence called NAME
+def changes_named(k, name)
+  changes(k, progression_named(name))
+end
+
+# the sequence called NAME kept in the set called SET, for every song (the user's library)
+def keep_progression(name, set)
+  prog.set.keep p=progression_named(name) set=set
+end

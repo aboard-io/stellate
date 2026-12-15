@@ -129,7 +129,30 @@ H.rollPitches=(root,s,kind)=>{
 };
 H.name = (ch, s) => { const r = ch.root ? ch.root : (ch.deg || 'I'), q = ch.q || 'MAJ'; const qs = /** @type {Record<string, string>} */ ({ MAJ: '', MIN: 'm', M7: 'm7', M7B5: 'm7b5', MAJ7: 'maj7', DIM: 'dim', AUG: '+', M6: 'm6', MIN9: 'm9', ADD9: 'add9' })[q]; return r + (qs != null ? qs : q.toLowerCase()) + (ch.inv ? ' /' + ch.inv : '') + (ch.bass ? '/' + ch.bass : ''); };
 // the notes of a chord (MIDI), near `near` (the middle of the last chord), voice-led: each tone the octave closest
+// ---- the chord as the composer voices it (all optional, an old song has none of them): voicing, explicit notes in
+// semitones from the chord's root placed at C4 (the root at 60 + its pitch class, 0..11, the lift (tr) included), the
+// whole chord as it sounds, bass and all (inv and a slash bass then only name it); addBass, the root doubled an octave
+// below the lowest note; pedal {note, span}, a bass note (a name, as bass) held under this chord and the span - 1
+// chords after it (span 1: this chord alone), the lowest note of all. H.spell honours voicing and addBass, H.voiced
+// and H.voiceLead the pedal too (it needs the chords before); the engine's PROGRESSION mangle plays the same.
+/** the chord's root pitch class as it sounds (its lift, tr, included) @param {ChordLike} ch @param {KeyScale} s */
+const soundingRoot = (ch, s) => { const p = M.chordPcs ? M.chordPcs(ch, s.key || 0, s.scale || 'MAJOR') : null; return p ? p.root : mod(H.rootPc(ch, s) + ((ch.tr || 0) | 0), 12); };
+H.VOICE_BASE = 60;
+H.voicingRoot = (ch, s) => H.VOICE_BASE + soundingRoot(ch, s);
+/** @param {number[]} notes @param {number} pc @returns {number} the highest note of pitch class pc below them all */
+const below = (notes, pc) => { let n = Math.min(...notes) - 1; while (mod(n, 12) !== pc) n--; return n; };
+/** the chord's own notes: an explicit voicing as written, else voice-led near `near` @param {ChordLike} ch @param {KeyScale} s @param {number} near */
+const ownNotes = (ch, s, near) => {
+  if (Array.isArray(ch.voicing) && ch.voicing.length) { const r = H.voicingRoot(ch, s); return ch.voicing.map(v => Math.max(0, Math.min(127, r + (v | 0)))).sort((a, b) => a - b); }
+  return null;
+};
 H.spell = (ch, s, near = 60) => {
+  const own = ownNotes(ch, s, near), notes = own || spellAuto(ch, s, near);
+  if (ch.addBass && notes.length) notes.unshift(Math.max(0, below(notes, soundingRoot(ch, s))));
+  return notes;
+};
+/** @param {ChordLike} ch @param {KeyScale} s @param {number} near @returns {number[]} */
+const spellAuto = (ch, s, near) => {
   if (M.spellChord) try { const r = M.spellChord(ch, s, near); if (Array.isArray(r)) return r; } catch (e) { /* ours */ }
   const r = H.rootPc(ch, s), iv = H.intervals(ch.q).slice();
   for (let k = 0; k < (/** @type {number} */ (ch.inv) | 0) && k < iv.length - 1; ++k) iv.push(/** @type {number} */ (iv.shift()) + 12); // (inv | 0: none is 0)
@@ -138,7 +161,37 @@ H.spell = (ch, s, near = 60) => {
   if (ch.bass) { const b = H.rootPc({root:ch.bass},s); if (b >= 0) { let bn = Math.min(...notes) - 1; while (bn % 12 !== b) bn--; notes.unshift(bn); } }
   return notes.sort((a, b) => a - b);
 };
-H.voiceLead = (chords, s) => { let near = 60; return chords.map(ch => { const n = H.spell(ch, s, near); near = n.reduce((a, b) => a + b, 0) / n.length; return n; }); };
+// the pedal sounding under chord i: the latest pedal begun at or before it whose span reaches it ({note, from} or null)
+H.pedalAt = (chords, i) => {
+  for (let j = Math.min(i, chords.length - 1); j >= 0; j--) { const pd = chords[j] && chords[j].pedal; if (pd && pd.note && j + Math.max(1, (pd.span | 0) || 1) > i) return { note: pd.note, from: j, span: Math.max(1, (pd.span | 0) || 1) }; }
+  return null;
+};
+// each chord as it sounds: its own notes (voice-led from the last, or its voicing), the root added below (addBass),
+// the pedal under it, and whether its voicing is the composer's (mine) or the voice leading's (AUTO)
+H.voiced = (chords, s) => { let near = 60;
+  return chords.map((ch, i) => {
+    const own = ownNotes(ch, s, near), tones = own || spellAuto(ch, s, near);
+    near = tones.reduce((a, b) => a + b, 0) / Math.max(1, tones.length);
+    const all = tones.slice();
+    /** @type {{ tones: number[], notes: number[], mine: boolean, bass: number | null, pedal: number | null, pedalFrom: number }} */
+    const v = { tones, notes: all, mine: !!own, bass: null, pedal: null, pedalFrom: -1 };
+    if (ch.addBass && all.length) { v.bass = Math.max(0, below(all, soundingRoot(ch, s))); all.unshift(v.bass); }
+    const pd = H.pedalAt(chords, i);
+    if (pd && all.length) { const pc = H.rootPc({ root: pd.note }, s); if (pc >= 0) { v.pedal = Math.max(0, below(all, pc)); v.pedalFrom = pd.from; all.unshift(v.pedal); } }
+    return v; }); };
+H.voiceLead = (chords, s) => H.voiced(chords, s).map(v => v.notes);
+// notes dragged on VOICES (MIDI, the pedal and an added root left out) as the chord keeps them: an inversion when they
+// are the chord's tones in close position (each once, inside an octave: {inv, voicing: null}), else the notes
+// themselves ({voicing}: semitones from H.voicingRoot). The lowest note decides the inversion
+H.voicingOf = (ch, notes, s) => {
+  const ns = notes.map(n => Math.max(0, Math.min(127, Math.round(n)))).sort((a, b) => a - b);
+  if (!ns.length) return { voicing: null };
+  const r = soundingRoot(ch, s), tones = (M.CHORD_TONES && ch.q && M.CHORD_TONES[ch.q]) || H.intervals(ch.q), pcs = tones.map(t => mod(r + t, 12));
+  const own = ns.map(n => mod(n, 12)), close = ns.length === new Set(pcs).size && ns[ns.length - 1] - ns[0] < 12 && pcs.every(pc => own.includes(pc)) && new Set(own).size === own.length;
+  if (close && !ch.bass) { const k = pcs.indexOf(own[0]); if (k >= 0 && k <= 3) return { inv: k, voicing: null }; }
+  const base = H.voicingRoot(ch, s);
+  return { voicing: ns.slice(0, 8).map(n => n - base) };
+};
 // the old one-line text: 'i VI III VII' or 'Dm7 Bb C', every chord `bars` bars
 H.fromText = (text, bars, s) => String(text || '').trim().split(/\s+/).filter(Boolean).map(t => {
   const m = /^(b|#)?([ivIV]+)(o|°|\+)?(7|maj7|m7|6|9)?$/.exec(t);
@@ -246,6 +299,36 @@ H.move = (e, mv) => {
   return out;
 };
 H.walk = (ch, s, mv) => H.chordAt(H.move(H.place(ch, s), mv), s);
+// ---- moving chords by an interval (the circle's operations): the root by semis semitones, written as it was (a
+// degree stays a degree, flat or sharp where it leaves the scale; a fixed root a name in the key), its quality,
+// inversion, beats and voicing kept (a voicing is written from the root, so it moves with it), a slash bass with it;
+// a pedal moves only when the whole sequence does (pedal: true)
+H.transpose = (ch, s, semis, pedal = false) => {
+  const out = Object.assign({}, ch), names = H.rootNames(s), d = semis | 0;
+  if (!d) return out;
+  if (ch.root) out.root = names[mod(H.rootPc(ch, s) + d, 12)];
+  else { out.deg = degreeOf(H.rootPc(ch, s) - (s.key || 0) + d, s); out.q = qualityOf(ch); }
+  if (ch.bass) out.bass = names[mod(H.rootPc({ root: ch.bass }, s) + d, 12)];
+  if (pedal && ch.pedal && ch.pedal.note) out.pedal = Object.assign({}, ch.pedal, { note: names[mod(H.rootPc({ root: ch.pedal.note }, s) + d, 12)] });
+  return out;
+};
+// the pedals as a note per chord (null: none), and back: a pedal begun where a run of one note starts. A reorder of
+// the chords reads them, moves them with their chords, and writes them again
+H.pedalRuns = chords => chords.map((_, i) => { const pd = H.pedalAt(chords, i); return pd ? pd.note : null; });
+H.withPedals = (chords, runs) => chords.map((ch, i) => {
+  const out = Object.assign({}, ch); delete out.pedal;
+  const note = runs[i];
+  if (note && (i === 0 || runs[i - 1] !== note)) { let n = 1; while (i + n < chords.length && runs[i + n] === note) n++; out.pedal = { note, span: n }; }
+  return out;
+});
+// the sequence's whole shape changed: in reverse, turned round by d (1: the first chord goes last), its beats doubled
+// or halved (time: 2 or 0.5); every chord's pedal goes with it
+H.reverse = chords => H.withPedals(chords.slice().reverse(), H.pedalRuns(chords).reverse());
+H.rotate = (chords, d) => { const n = chords.length; if (!n) return []; const k = mod(d | 0, n), runs = H.pedalRuns(chords); return H.withPedals(chords.slice(k).concat(chords.slice(0, k)), runs.slice(k).concat(runs.slice(0, k))); };
+H.retime = (chords, f) => chords.map(ch => Object.assign({}, ch, { beats: Math.max(0.25, Math.min(256, Math.round((ch.beats || 4) * f * 4) / 4)) }));
+// each chord flipped by a neo-Riemannian move (P: major and minor swapped; R: to its relative), its seventh or colour
+// kept where the lattice has it, its beats, inversion and pedal kept (a voicing and an added root dropped: the notes changed)
+H.flip = (ch, s, mv) => { const to = H.walk(ch, s, mv); /** @type {Chord} */ const out = Object.assign({}, to, { beats: ch.beats != null ? ch.beats : 4 }); if (ch.pedal) out.pedal = Object.assign({}, ch.pedal); return out; };
 // a place as a point of the cube (0..127 an axis; a wrapped axis's frame k of n at 128k/n) and back (the nearest place)
 H.placePoint = at => [Math.round(128 * mod(at[0], 3) / 3), 32 * mod(at[1], 4), at[2] ? 127 : 0];
 H.pointPlace = pt => [mod(Math.round(pt[0] * 3 / 128), 3), mod(Math.round(pt[1] / 32), 4), pt[2] >= 64 ? 1 : 0];
@@ -273,6 +356,7 @@ H.modulateChord = (ch, a, b) => {
   const out = Object.assign({}, ch), dk = H.frameShift(a.key || 0, b.key || 0), names = H.rootNames(b);
   if (ch.root) out.root = names[mod(H.rootPc(ch, a) + dk, 12)];
   if (ch.bass) out.bass = names[mod(H.rootPc({ root: ch.bass }, a) + dk, 12)];
+  if (ch.pedal && ch.pedal.note) out.pedal = Object.assign({}, ch.pedal, { note: names[mod(H.rootPc({ root: ch.pedal.note }, a) + dk, 12)] });
   if (ch.deg && !/^[b#]/.test(ch.deg)) {
     const q = qualityOf(ch), dA = H.diatonic(ch.deg, a), dB = H.diatonic(ch.deg, b), sA = seventhOn(ch.deg, a), sB = seventhOn(ch.deg, b);
     if (q === dA && dB !== dA) out.q = dB; else if (sA && q === sA && sB && sB !== sA) out.q = sB;

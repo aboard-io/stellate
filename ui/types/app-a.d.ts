@@ -770,6 +770,24 @@ interface S88AppApi {
   /** the sequence a scene plays */
   copyProg(s: Song, p: number): Prog;
   playingChord(p: number): number;
+  /** notes heard for a moment on the chosen (or first) track that sounds: a chord edited, a note on VOICES pressed */
+  hearNotes(notes: number[], s: Song): void;
+  /** LOOP: sequence p round and round on a keys sound of its own (the song, transport and undo untouched) */
+  chordLoop: { start(p: number): boolean; stop(): boolean; on(): boolean; p(): number; at(): number };
+  /** the scenes (names) that play sequence p */
+  progScenes(s: Song, p: number): string[];
+  /** ADD TO ARRANGEMENT's choices: each scene, the sections placing it, whether it plays p now */
+  /** a scene's chords by name: each sequence (scene.prog), then NEW SEQUENCE FROM HERE (scene.newProg) */
+  sceneProgItems(s: Song, k: number): MenuItem[];
+  progTargets(s: Song, p: number): { k: number; name: string; sections: number; on: boolean }[];
+  /** WHO FOLLOWS: the pitched tracks, those that do not follow, how many do */
+  followCount(s: Song): { pitched: number[]; off: number[]; following: number };
+  /** every scale the song can be in (song.mode value i), the one it is in on */
+  scaleList(s: KeyScale): { i: number; name: string; steps: number[]; notes: string; on: boolean; mode: boolean; tip: string }[];
+  /** sequence p as an SPL program (use "songs": progression) */
+  progScript(s: Song, p: number): string;
+  /** SETS: the factory's groups (A.chordLib's), then the composer's own (kept across songs), each sequence's chords in s's key */
+  chordSets(s: Song): { name: string; factory: boolean; tip: string; seqs: { name: string; text: string; lib: number; chords: Chord[] }[] }[];
   /** the rhythm cube's place nearest the row's hits (os/app/notes.js): DENSITY, SYNCOPATION, TURN 0..127, the steps missed, the row's steps and the row */
   rhythmPlace(c: CommandCtx, a: CommandArgs): { at: number[]; miss: number; n: number; row: number };
   rhythmBar(c: CommandCtx, at: number[]): { hits: number[]; n: number };

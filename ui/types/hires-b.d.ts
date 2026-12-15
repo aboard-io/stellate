@@ -53,6 +53,9 @@ interface S88ScreenApi {
   /** the chord picked, as a strip to edit: its height (0: none picked) */
   fifths(r:Rect,compact?:boolean):void;
   chordEditor(x: number, y: number, w: number): number;
+  /** CHORDS's VOICES view (v-chords-voices.js): sequence p's chords on a piano roll, their notes dragged, the bass lane */
+  chordLetters: (ch: Chord, s: Song) => string;
+  chordVoices: ((r: Rect, p: number) => void) & { last?: { xs: number[]; lo: number; hi: number; ry: number; rh: number; row: number } };
   /** a chord as a block on a lane (ARRANGE's chord lane, GENRE DESIGN's): its name where it fits in the view gx..gx+gw */
   chordBlock(x0: number, y: number, ww: number, h: number, nm: string, sel: boolean, first: boolean, alt: boolean, gx: number, gw: number): void;
   /** a section on a timeline (ARRANGE's scene lane, GENRE DESIGN's form): its block, ghost or chosen, and its grip */

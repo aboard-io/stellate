@@ -460,22 +460,32 @@ void euclid(const MangleDef& m, const MangleCtx& c, NoteList& io) {
     }
 }
 
-void chordVoicing(const Chord& ch, int low, int spread, int* out, int& n) { // close, above low, opened by spread
+void chordVoicing(const Chord& ch, int low, int spread, int* out, int& n) { // close, above low, opened by spread (out: room for 8)
     n = 0;
     const int root = low + pmod(ch.root - low, 12);
-    for (int k = 0; k < ch.n && n < 6; ++k) {
-        int v = root + ch.tones[k];
-        while (v >= low + 12 + (k > 0 && ch.tones[k] > 12 ? 12 : 0) && ch.tones[k] <= 12) v -= 12; // fold into the octave
-        v += 12 * ((k * spread) / 2);
-        out[n++] = v;
+    if (ch.nv > 0) { // the composer's own voicing: its notes from the root, as written (the bass in it)
+        for (int k = 0; k < ch.nv && n < 6; ++k) out[n++] = std::clamp(root + ch.voicing[k], 0, 127);
+        std::sort(out, out + n);
+    } else {
+        for (int k = 0; k < ch.n && n < 6; ++k) {
+            int v = root + ch.tones[k];
+            while (v >= low + 12 + (k > 0 && ch.tones[k] > 12 ? 12 : 0) && ch.tones[k] <= 12) v -= 12; // fold into the octave
+            v += 12 * ((k * spread) / 2);
+            out[n++] = v;
+        }
+        std::sort(out, out + n);
+        if (ch.bass != ch.root && n < 6) { int b = low + pmod(ch.bass - low, 12) - 12; out[n++] = std::max(0, b); }
     }
-    std::sort(out, out + n);
-    if (ch.bass != ch.root && n < 6) { int b = low + pmod(ch.bass - low, 12) - 12; out[n++] = std::max(0, b); }
+    // the root doubled below the lowest note, then the pedal under everything
+    auto under = [&](int pc) { int lo = 127; for (int k = 0; k < n; ++k) lo = std::min(lo, out[k]); int b = lo - 1 - pmod(lo - 1 - pc, 12); return std::max(0, b); };
+    if (n > 0 && ch.addBass && n < 8) { const int b = under(ch.root); out[n++] = b; }
+    if (n > 0 && ch.pedal >= 0 && n < 8) { const int b = under(ch.pedal); out[n++] = b; }
 }
 
 bool sameChord(const Chord& a, const Chord& b) {
-    if (a.root != b.root || a.bass != b.bass || a.n != b.n || a.lift != b.lift) return false;
+    if (a.root != b.root || a.bass != b.bass || a.n != b.n || a.lift != b.lift || a.nv != b.nv || a.addBass != b.addBass || a.pedal != b.pedal) return false;
     for (int k = 0; k < a.n; ++k) if (a.tones[k] != b.tones[k]) return false;
+    for (int k = 0; k < a.nv; ++k) if (a.voicing[k] != b.voicing[k]) return false;
     return true;
 }
 
@@ -497,7 +507,7 @@ void progression(const MangleDef& m, const MangleCtx& c, NoteList& io) {
     auto put = [&](const Chord& ch, float t, float len, float strum) {
         int v[8], n = 0;
         chordVoicing(ch, int(m.p[2]), int(m.p[3]), v, n);
-        if (c.mode == MODE_MONO) { v[0] = int(m.p[2]) + pmod(ch.bass - int(m.p[2]), 12); n = 1; }
+        if (c.mode == MODE_MONO) { v[0] = int(m.p[2]) + pmod((ch.pedal >= 0 ? ch.pedal : ch.bass) - int(m.p[2]), 12); n = 1; } // (a mono track: the bass, or the pedal held)
         for (int k = 0; k < n; ++k) { MNote x; x.t = t + strum * float(k); x.len = len; x.n = int16_t(clampNote(v[k])); x.v = vel; io.add(x); }
     };
     switch (int(m.p[1])) {
