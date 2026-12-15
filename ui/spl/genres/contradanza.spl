@@ -17,7 +17,7 @@ bridge(cycle("TANGO"))
 drums({K: spread(6, 16, 0), R: "..x.x..x..x.x..x"})
 themes(themes_tango())
 
-drummer("DRUM:DRUM KIT", "STD", -3, 0)
+drummer("DRUM:PERC KIT", "PERC", -5, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 17, 0)
 chair3("PATCH:CONCERT GRAND", "CONCERT GRAND", "KEYS", "STAB", -16, 0)
 lead("ANALOG:VIOLIN", "VIOLIN", "HORN", "AABB", "NONE", -7, 0)
