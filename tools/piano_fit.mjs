@@ -7,7 +7,8 @@
 //
 //   node tools/piano_measure.mjs --ref DIR                         first: the takes' notes, f0 and B into the survey
 //   node tools/piano_fit.mjs --ref DIR --eval --tag before          every key's loss with the tables as built
-//   node tools/piano_fit.mjs --ref DIR --fit [--gens 90] [--jobs 16] [--keys 24,60] [--tag fit]   the CMA-ES, a key a process
+//   node tools/piano_fit.mjs --ref DIR --fit [--gens 90] [--budget S] [--jobs N] [--keys 24,60] [--start TAG] [--tag fit]
+//                                                                  the CMA-ES, a key a process, its candidates on threads
 //   node tools/piano_fit.mjs --smooth [--write] [--from TAG]        the spline; --write puts the tables in Piano.cpp
 //   node tools/piano_fit.mjs --ref DIR --eval --tag T; --balance T  GAIN from the takes' peaks against an eval's
 //   node tools/piano_fit.mjs --ref DIR --eval --tag after           (after a rebuild) the loss with the new tables
@@ -19,17 +20,25 @@
 // FILE evaluates with another build of piano_fit (the old tables: Piano.cpp from git, built as build() below).
 //
 // DIR is the recorded grand's folder (Piano.<pp|mf|ff>.<note>.aiff; outside the repository, never committed). Work
-// files go to build/piano-fit/ (git ignores build*/). On 16 cores a fit of the 19 keys takes about 6 minutes, an eval
-// of all 24 about 30 s.
+// files go to build/piano-fit/ (git ignores build*/); the takes' features are kept in DIR/../piano-fit-cache (--cache
+// DIR to move it, --cache none for none), so only the first run reads the AIFFs.
+// The fit's speed (docs/PIANO.md, THE FIT, FASTER): the ring past 1.6 s is the voice's modes summed in closed form, not
+// rendered (--exact renders every sample, as before); every key runs at once, each scoring its generation's candidates
+// on threads, --jobs in all (default: this machine's cores). --budget S gives each key S seconds: after its --gens
+// generations (or earlier, once it stalls) it restarts, BIPOP, until the time is up. --start TAG starts each key from an
+// earlier fit's physics (the nearest key's where TAG has none), not the tables. A fit of the 19 keys, 90 generations,
+// takes about 23 s on 20 cores (5.5 minutes before); an eval of all 24 a few seconds.
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
+import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const args = process.argv.slice(2), opt = {};
 for (let i = 0; i < args.length; ++i) if (args[i].startsWith('--')) opt[args[i].slice(2)] = args[i + 1] && !args[i + 1].startsWith('--') ? args[++i] : true;
-const OUT = join(ROOT, 'build/piano-fit'), TOOL = join(ROOT, opt.tool ?? 'build/piano_fit'); // (--tool: another build of it, as the tables were before)
+const OUT = join(ROOT, 'build/piano-fit'), TOOL = resolve(ROOT, opt.tool ?? 'build/piano_fit'); // (--tool: another build of it, as the tables were before)
+const CORES = +(opt.jobs ?? availableParallelism());
 mkdirSync(OUT, { recursive: true });
 
 export const HELD_OUT = [39, 54, 63, 78, 87];           // Eb2, Gb3, Eb4, Gb5, Eb6: never fitted
@@ -37,8 +46,8 @@ export const VEL = { pp: 33, mf: 80, ff: 112 };         // the velocities the dy
 const SURVEY = 'REF GRAND (recorded concert grand, pp mf ff)';
 
 function build() {
-  execFileSync('c++', ['-std=c++17', '-O2', '-DPIANO_FIT', '-Isrc/stellate88', '-Ithird_party/musl-math', 'tools/piano_fit.cpp', 'src/stellate88/Piano.cpp',
-    'build/libs88_engine.a', 'build/libs88_musl_math.a', '-o', TOOL], { cwd: ROOT, stdio: 'inherit' });
+  execFileSync('c++', ['-std=c++17', '-O2', '-pthread', '-DPIANO_FIT', '-Isrc/stellate88', '-Ithird_party/musl-math', 'tools/piano_fit.cpp', 'src/stellate88/Piano.cpp',
+    'build/libs88_engine.a', 'build/libs88_musl_math.a', ...(process.platform === 'darwin' ? ['-framework', 'Accelerate'] : []), '-o', TOOL], { cwd: ROOT, stdio: 'inherit' });
 }
 
 // ---- the takes, a job a key ----------------------------------------------------------------------------------------
@@ -89,19 +98,35 @@ export function jobs(dir) {
   }
   return { jobs: out, curve };
 }
-function jobText(j, sets = {}) {
+// the cache of the takes' features: beside the recordings' folder, never in the repository
+const CACHE = opt.cache === 'none' ? null : opt.cache ? resolve(opt.cache) : opt.ref ? join(dirname(resolve(opt.ref)), 'piano-fit-cache') : null;
+// a warm start: the physics and speeds of an earlier fit (the nearest fitted key's where that key was not fitted)
+function startOf(j) {
+  if (!opt.start) return [];
+  const prev = JSON.parse(readFileSync(join(OUT, opt.start + '.json'), 'utf8')).filter(r => r.phys && !r.held);
+  if (!prev.length) return [];
+  const near = prev.reduce((a, r) => Math.abs(r.key - j.key) < Math.abs(a.key - j.key) ? r : a);
+  const lines = Object.entries(near.phys).map(([k, v]) => `start ${k} ${v}`);
+  j.takes.forEach((t, i) => { const u = near.takes.find(q => q.dyn === t.dyn); if (u && near.key === j.key) lines.push(`start speed${i} ${u.speed}`); });
+  return lines;
+}
+function jobText(j, sets = {}, threads = 1) {
   return [`key ${j.key}`, `cents ${j.cents.toFixed(3)}`, `B ${j.B.toExponential(4)}`, ...(opt.prior ? [`prior ${opt.prior}`, `sigma0 ${opt.sigma0 ?? 0.1}`] : []), ...(opt.free ? [`free ${opt.free}`] : []), ...j.takes.map(t => `take ${t.dyn} ${t.vel.toFixed(5)} ${t.file}`),
-    ...Object.entries(sets).map(([k, v]) => `set ${k} ${v}`)].join('\n') + '\n';
+    ...Object.entries(sets).map(([k, v]) => `set ${k} ${v}`), ...(CACHE ? [`cache ${CACHE}`] : []), `threads ${threads}`, ...(opt.budget ? [`budget ${opt.budget}`] : []),
+    ...(opt.exact ? ['exact 1'] : []), ...startOf(j)].join('\n') + '\n';
 }
 
-// runs `piano_fit what job` for each job, `n` at a time; each prints one JSON line
-async function pool(list, what, extra = [], n = 16) {
+// runs `piano_fit what job` for each job, `n` processes at a time (every key at once when the cores allow); each
+// prints one JSON line. A fit's process scores its candidates on as many threads as its population (14 to 16), or the
+// cores: more threads than cores in all, so that as the quick keys finish the slow ones take up their cores
+async function pool(list, what, extra = [], n = CORES) {
   const results = [];
   let next = 0;
+  const threads = what === 'fit' ? Math.max(1, Math.min(16, CORES)) : 1;
   async function worker() {
     while (next < list.length) {
       const j = list[next++], file = join(OUT, `key${j.key}.job`);
-      writeFileSync(file, jobText(j));
+      writeFileSync(file, jobText(j, {}, threads));
       const line = await new Promise((resolve, reject) => {
         const p = spawn(TOOL, [what, file, ...extra]);
         let s = '';
@@ -247,7 +272,10 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     console.log(`B curve: exp(${curve.c[0].toFixed(3)} + ${curve.c[1].toFixed(4)} (k - 69)) + exp(${curve.c[2].toFixed(3)} + ${curve.c[3].toFixed(4)} (k - 69)), rms ${curve.rms.toFixed(3)} in ln B`);
     writeFileSync(join(OUT, 'bcurve.json'), JSON.stringify(curve.c));
     const list = all.filter(j => (!keysWanted || keysWanted.has(j.key)) && (opt.eval || !j.held));
-    const res = await pool(list, opt.fit ? 'fit' : 'eval', opt.fit ? [String(opt.gens ?? 90)] : [], +(opt.jobs ?? 16));
+    const t0 = Date.now();
+    const res = await pool(list, opt.fit ? 'fit' : 'eval', opt.fit ? [String(opt.gens ?? 90)] : [], Math.min(CORES, list.length));
+    const mean = res.filter(r => !r.held).reduce((s, r) => s + r.loss, 0) / Math.max(1, res.filter(r => !r.held).length);
+    console.log(`${res.length} keys in ${((Date.now() - t0) / 1000).toFixed(1)} s, mean loss ${mean.toFixed(3)}${opt.fit ? `, ${res.reduce((s, r) => s + r.evals, 0)} evaluations` : ''}`);
     const tag = opt.tag ?? (opt.fit ? 'fit' : 'eval');
     const prev = existsSync(join(OUT, tag + '.json')) && keysWanted ? JSON.parse(readFileSync(join(OUT, tag + '.json'), 'utf8')).filter(r => !keysWanted.has(r.key)) : [];
     writeFileSync(join(OUT, tag + '.json'), JSON.stringify([...prev, ...res].sort((a, b) => a.key - b.key), null, 1));

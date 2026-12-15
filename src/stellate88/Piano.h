@@ -80,8 +80,15 @@ struct Over {
     double Mh = NAN, F1 = NAN, p = NAN, mu = NAN, x0 = NAN, sigma = NAN, b3 = NAN, eps = NAN, detune = NAN, horiz = NAN,
            uneven = NAN, knock = NAN, tilt = NAN, board = NAN, gain = NAN, B = NAN, cents = NAN, speed = NAN;
 };
-extern Over over;
+extern thread_local Over over; // (one a thread: the fit scores a generation's candidates in parallel)
 extern double feltP, feltF1;
+// the free note, mode by mode, for the fit's long ring (tools/piano_fit.cpp): sample k after the last one rendered is
+// the sum of Re(c p^k), c the mode's z times the board's, the lid's and the trim's response at p (all linear once the
+// hammer has gone, their own ringing long over by then). z and p as the voice holds them; floor and nextPrune say
+// when the voice drops a mode (its |Re z| + |Im z| under floor at a look, the next look nextPrune samples on, then
+// every 256). The count, 0 during the blow or once done
+struct FreeMode { double cr, ci, zr, zi, pr, pi; };
+int freeModes(const float* mem, FreeMode* out, int max, double& floor, int& nextPrune);
 } // namespace fit
 #endif
 

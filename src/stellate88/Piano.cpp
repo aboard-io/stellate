@@ -680,7 +680,7 @@ double hammerSpeed(double vel, double key) {
 // each value used where it is set, NaN for the table's. Not in the engine)
 namespace fit {
 double feltP = 0, feltF1 = -10;
-Over over;
+thread_local Over over;
 } // namespace fit
 #endif
 Key design(double key, const Settings& s) {
@@ -745,6 +745,33 @@ Probe probe(const float* mem) {
     return p;
 }
 
+#ifdef PIANO_FIT
+namespace fit {
+int freeModes(const float* mem, FreeMode* out, int max, double& floor, int& nextPrune) {
+    const Note& n = *reinterpret_cast<const Note*>(mem);
+    if (n.phase != 1) return 0;
+    floor = double(n.level0 * 1e-5f);
+    nextPrune = n.prune;
+    auto pw = [](Cx a, int e) { Cx r { 1, 0 }; for (; e; e >>= 1, a = a * a) if (e & 1) r = r * a; return r; };
+    const Cx one { 1, 0 };
+    int k = 0;
+    for (int j = 0; j < n.nM && k < max; ++j) {
+        const Cx p { n.pr[j], n.pi[j] }, u = one / p, u2 = u * u; // (z^-1 at the pole: the response to p^t is H(p) p^t)
+        const Cx hp = Cx { n.hpB0 + n.hpB1 * u.r + n.hpB2 * u2.r, n.hpB1 * u.i + n.hpB2 * u2.i } / (one - double(n.hpA1) * u - double(n.hpA2) * u2);
+        Cx body {};
+        for (int b = 0; b < NBODY; ++b) body = body + (double(n.bG[b]) * (one - u2)) / (one - double(n.bA1[b]) * u - double(n.bA2[b]) * u2);
+        Cx h = hp * (one + double(0.5f * n.bodyAmt) * body);
+        const double g = double(0.6f);
+        for (int a = 0; a < 3; ++a) { const Cx d = pw(u, n.apLen[a]); h = h * ((d - Cx { g, 0 }) / (one - g * d)); }
+        const Cx lid = Cx { double(n.lidA), 0 } / (one - double(1 - n.lidA) * u);
+        h = double(n.gainOut) * h * (Cx { double(n.lidMix), 0 } + double(1 - n.lidMix) * lid);
+        const Cx c = h * Cx { n.zr[j], n.zi[j] };
+        out[k++] = { c.r, c.i, n.zr[j], n.zi[j], n.pr[j], n.pi[j] };
+    }
+    return k;
+}
+} // namespace fit
+#endif
 } // namespace piano
 
 namespace kind {

@@ -611,7 +611,7 @@ report.
   - the board's drive and the knock's level and tilt.
 
   The tuning and `B` are fixed from the survey. The first fit started from the old tables and ran 90 generations
-  (about 1260 renders a key, 6 minutes for every key on 16 cores).
+  (about 1260 renders a key, 6 minutes for every key on 16 cores; 23 s now, section 9.7).
 - **The smoothing.** Each parameter goes through a least-squares linear spline on knots every 9 keys from 21 to 108,
   with a second-difference penalty, in the logarithm for the parameters that scale. The 88 keys stay one instrument,
   and a parameter the loss cannot pin down follows its neighbours.
@@ -826,12 +826,120 @@ What the loss cannot hear:
 It weighs every band and every partial equally. The ear does not: it hears the attack's first 20 ms, and the top
 two octaves' dullness or brightness, out of all proportion to their share of the loss.
 
+### 9.7 THE FIT, FASTER
+
+2026-12-15. The fit is now about 14 times faster for the whole keyboard and about 45 times faster for a few keys, at
+the same or a lower loss. The sound did not change. Piano.cpp changed only inside `#ifdef PIANO_FIT`, which the
+engine never builds, so `build/s88golden` passes unchanged. No tables were refitted.
+
+    node tools/piano_fit.mjs --ref DIR --fit                          # every key, 90 generations, every core
+    node tools/piano_fit.mjs --ref DIR --fit --keys 24,60,96          # a few keys: each on 14 to 16 threads
+    node tools/piano_fit.mjs --ref DIR --fit --budget 60              # 60 s a key: BIPOP restarts after the 90
+    node tools/piano_fit.mjs --ref DIR --fit --start fit3 --gens 30   # a warm start from an earlier fit
+    node tools/piano_fit.mjs --ref DIR --eval --exact                 # every sample rendered, as before
+    --jobs N   the cores to use (default: all of them)
+    --cache D  where the takes' features are kept (default DIR/../piano-fit-cache; --cache none: not kept)
+
+**Where the time went.** One key, one evaluation (all its takes rendered and scored), one core, before:
+
+| key | render | features | gain search | in all |
+|---|---|---|---|---|
+| 24 C1 (2 takes) | 60 ms | 204 ms | 3 ms | about 270 ms |
+| 60 C4 (3 takes) | 57 ms | 48 ms | 4 ms | about 110 ms |
+| 96 C7 (3 takes) | 25 ms | 54 ms | 6 ms | about 85 ms |
+
+Most of the feature time went on the partial levels. Each frame's DFT computed its Hann window with a cosine a
+sample. In the bass a frame is 150 ms, and there are 245 frames a partial. Next came the STFT. Rendering 25 s of ring
+at 44.1 kHz cost the rest. Starting a process and reading the AIFFs took 0.1 to 0.7 s a key, once. Before, a fit ran
+one process a key on one core. Three keys used three cores, and the whole keyboard waited about 5 minutes on its
+slowest bass key.
+
+**What changed, in `tools/piano_fit.cpp`:**
+
+- **The ring in closed form.** Once the hammer has gone, the voice is a sum of decaying phasors (section 8.1) through
+  linear filters: the radiation's high-pass, the board's modes, three all-passes and the lid. So the tool renders only
+  the first 1.6 s sample by sample. That covers the STFT's 1.5 s, the attack and the peak. Then it takes the voice's
+  modes as they stand (`fit::freeModes` in Piano.cpp, under `PIANO_FIT`). Each mode's z is multiplied by the filters'
+  response at its pole. A frame's DFT after that is three geometric series a mode, the Hann window being three
+  exponentials. The voice's drop of quiet modes (a look every 256 samples, -100 dB under the start) is copied. The
+  25 s of ff ring now costs about what 1.6 s did.
+
+  Checked against the voice sample by sample (`piano_fit tailcheck JOB`): every window's level agrees to 0.001 dB
+  where a partial is over -90 dB. Partials near the -100 dB drop point disagree by up to 1 dB, which is below every
+  take's noise floor. The 19 keys' loss with the tables agrees to 0.002 or better (C4: 11.9760 against 11.9777).
+- **The partial bins** keep their window times the phasor as a table, and sum in float lanes into double.
+- **The STFT** transforms two real frames at a time, with Accelerate's FFT on macOS and a planned radix-2 elsewhere.
+  The gain search's loss loop has no branches.
+- **Threads.** A generation's candidates are scored at once, one thread each, every thread with its own voice and
+  its own `fit::over` (thread_local). The search is the same, and the result is bit for bit the same on any number
+  of threads. `piano_fit.mjs` starts every key at once, each with 16 threads, so as the quick treble keys finish the
+  bass keys take up their cores.
+- **The takes' features are cached** outside the repository, a file a take, keyed by the file, its size and date, and
+  the key's tuning and B.
+- **`--budget S`.** After its generations, or as soon as a run stalls (the step shrunk a thousandfold, or nothing
+  better in 30 generations), a key restarts until S seconds have passed. It uses BIPOP (Hansen 2009): one regime
+  doubles the population each restart (IPOP, Auger and Hansen 2005), the other uses a small population and a random
+  smaller step, whichever has spent fewer evaluations going next. Unlike the textbook version, each restart begins
+  from the best point so far, not anywhere in the box. The tables are a strong prior, and the box's corners are not
+  pianos.
+- **`--start TAG`** starts each key from an earlier fit's physics, the nearest fitted key's where that key has none.
+
+**The proof.** On this machine (20 cores), with the same 90 generations, the same seeds and the same three keys
+before and after:
+
+| fit | before | after | speed | mean loss before | mean loss after |
+|---|---|---|---|---|---|
+| keys 24, 60, 96 | 320.9 s | 4.1 s (7.1 s with the compile) | 78 times (45) | 9.733 | 9.575 |
+| all 19 fitted keys | 331.1 s | 23.3 s | 14 times | 9.794 | 9.764 |
+
+The keys' losses before and after: C1 7.30 and 7.27, C4 9.67 and 9.36, C7 12.23 and 12.10. The search is the same,
+but the loss differs in the fourth or fifth digit, so a run can take another path. C4 and A5 found better points,
+A3 (57) a worse one (8.67 against 8.90). Over the 19 keys the two runs are equal within the scatter of a run.
+
+What the time buys, with `--budget`:
+
+| fit | time | mean loss |
+|---|---|---|
+| keys 24, 60, 96, `--budget 30` | 30.2 s | 9.004 (C1 7.15, C4 8.90, C7 10.96) |
+| all 19 keys, `--budget 60` | 60.2 s | 9.398 |
+
+So in a fifth of the time the old fit took, the whole keyboard reaches a 4% lower loss, with 3.5 times as many
+evaluations (83,079 against 23,959). That is the room the next passes have: more model structures, more restarts,
+joint fits.
+
+**What was not done, and why:**
+
+- **A surrogate model.** An evaluation costs 13 to 20 ms now, and a generation's 14 run side by side. A regression or
+  Gaussian process screening candidates saves little at that price, and it could steer the search wrong.
+- **Gradients.** The model is differentiable in most of its numbers once the hammer has gone (the modes' decay and
+  frequency), and recent work fits modal and piano models that way: Renault, Mignot and Roebel (2022) with a
+  differentiable piano synthesiser, and Diaz and Sandler (2025) with GPU modal strings in JAX. But the blow is a
+  contact problem, with the hammer leaving and returning in the bass, and the loss is floored, clipped and masked. A
+  finite-difference polish would cost about 2 x 17 evaluations a step, which a restart spends better. It is the next
+  thing to try if the CMA-ES stalls on a key.
+- **Multi-fidelity** (short renders early): the closed-form tail made long renders cheap, so there was little left
+  to save.
+- **Separable CMA** (Ros and Hansen 2008): with 17 to 18 dimensions the covariance's cost is microseconds against an
+  evaluation's milliseconds.
+
+Earlier work fitted piano models the slow way: Bensa, Gipouloux and Kronland-Martinet (2005) minimised a perceptual
+criterion with gradient steps and simulated annealing, a key at a time. The approach here is the same idea, with a
+modern search and the model's own structure used to make each evaluation cheap.
+
+What is still slow: the first 1.6 s, rendered sample by sample, and its STFT. They are now most of an evaluation, 13
+to 20 ms. Starting the tail earlier (it holds from about 0.3 s, once the board's and the case's ringing is gone) would
+leave mainly the STFT.
+
 ## Sources
 
 - Askenfelt, A. and Jansson, E. V. "From touch to string vibrations", I: timing in the grand piano action, JASA 88
   (1990); II: the motion of the key and hammer, JASA 90 (1991); III: string motion and spectra, JASA 93 (1993). The
   KTH lecture pages summarise them: [contact](https://www.speech.kth.se/music/5_lectures/askenflt/stricont.html),
   [the pianist](https://www.speech.kth.se/music/5_lectures/askenflt/pianist.html).
+- Auger, A. and Hansen, N. "A restart CMA evolution strategy with increasing population size", IEEE Congress on
+  Evolutionary Computation (2005).
+- Bensa, J., Gipouloux, O. and Kronland-Martinet, R. "Parameter fitting for piano sound synthesis by physical
+  modeling", JASA 118 (2005).
 - Bank, B. and Sujbert, L. "Generation of longitudinal vibrations in piano strings: from physics to sound
   synthesis", JASA 117 (2005).
 - Bank, B., Zambon, S. and Fontana, F. "A modal-based real-time piano synthesizer", IEEE Transactions on Audio,
@@ -845,16 +953,23 @@ two octaves' dullness or brightness, out of all proportion to their share of the
   C2, C4 and C7: take the numbers from the paper, not from secondary copies.
 - Conklin, H. A. "Design and tone in the mechanoacoustic piano", parts I to III, JASA 99 and 100 (1996);
   "Generation of partials due to nonlinear mixing in a stringed instrument", JASA 105 (1999).
+- Diaz, R. and Sandler, M. "Fast differentiable modal simulation of non-linear strings, membranes, and plates",
+  arXiv:2505.05940 (2025).
 - Fletcher, H. "Normal vibration frequencies of a stiff piano string", JASA 36 (1964).
 - Giordano, N. "Mechanical impedance of a piano soundboard", JASA 103 (1998). Giordano, N. and Jiang, M.
   "Physical modeling of the piano", EURASIP Journal on Applied Signal Processing (2004).
 - Hall, D. E. "Piano string excitation", a series in JASA from 1986.
 - Hansen, N. "The CMA evolution strategy: a tutorial", arXiv:1604.00772 (2016).
+- Hansen, N. "Benchmarking a BI-population CMA-ES on the BBOB-2009 function testbed", GECCO workshop (2009).
 - Hunt, K. H. and Crossley, F. R. E. "Coefficient of restitution interpreted as damping in vibroimpact", Journal of
   Applied Mechanics 42 (1975).
 - Railsback, O. L. "Scale temperament as applied to piano tuning", JASA 9 (1938).
+- Renault, L., Mignot, R. and Roebel, A. "Differentiable piano model for MIDI-to-audio performance synthesis",
+  DAFx (2022).
 - Rigaud, F., David, B. and Daudet, L. "A parametric model and estimation techniques for the inharmonicity and
   tuning of the piano", JASA 133 (2013).
+- Ros, R. and Hansen, N. "A simple modification in CMA-ES achieving linear time and space complexity", PPSN X
+  (2008).
 - Stulov, A. "Hysteretic model of the grand piano hammer felt", JASA 97 (1995).
 - Weinreich, G. "Coupled piano strings", JASA 62 (1977).
 - Modartt: [about](https://www.modartt.com/about), [Pianoteq features](https://www.modartt.com/pianoteq_features),

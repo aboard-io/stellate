@@ -3,16 +3,21 @@
 // recorded takes of that key at pp, mf and ff together (docs/PIANO.md 9). Not a test: the tool that made Piano.cpp's
 // tables. tools/piano_fit.mjs drives it (the takes, the keys in parallel, the smoothing across the keyboard); built by
 // it, or by hand after the native build (cmake --build build):
-//   c++ -std=c++17 -O2 -DPIANO_FIT -Isrc/stellate88 -Ithird_party/musl-math tools/piano_fit.cpp src/stellate88/Piano.cpp \
-//       build/libs88_engine.a build/libs88_musl_math.a -o build/piano_fit
+//   c++ -std=c++17 -O2 -pthread -DPIANO_FIT -Isrc/stellate88 -Ithird_party/musl-math tools/piano_fit.cpp src/stellate88/Piano.cpp \
+//       build/libs88_engine.a build/libs88_musl_math.a [-framework Accelerate] -o build/piano_fit
 //   build/piano_fit fit JOB [generations]     one key: the CMA-ES from the tables' values, the best as one JSON line
 //   build/piano_fit eval JOB                  one key with the tables as built (no fit), its loss as one JSON line
 //   build/piano_fit wav JOB OUT               the model's takes as built, raw float 44.1 kHz, for listening
 //   build/piano_fit level KEY VEL             the tables' note: its peak and the RMS of its first second
+//   build/piano_fit tailcheck JOB             the closed-form ring against the voice rendered to its end, window by window
 // JOB is a text file: `key K`, `cents C` and `B B` (partial 1's tuning and the inharmonicity, measured), then one
 // `take DYN VEL FILE` a take (an AIFF; DYN pp, mf or ff; VEL the velocity the tables play it at), and for fit and
 // eval with given physics, `set NAME VALUE` lines (the names of fit::Over); for fit, `prior W` pulls the search to
 // its start (the tables' values) by W x the squared distance in the unit cube, and `sigma0 S` is its first step.
+// The speed (docs/PIANO.md 9.7): `threads N` scores a generation's candidates N at a time; `budget S` restarts the
+// search (BIPOP) until S seconds have passed; `start NAME VALUE` starts it elsewhere than the tables; `cache DIR` keeps
+// the takes' features there; `exact 1` renders every sample instead of the ring in closed form past 1.6 s. Built with
+// -pthread (and -framework Accelerate on macOS, for its FFT).
 //
 // The loss, each take read the same way for the recording and the model (both aligned where their 1 ms envelope first
 // reaches a tenth of its peak), every level floored at the recording's own noise (its last second, + 3 dB), so the
@@ -31,14 +36,24 @@
 #include "Model.h"
 #include "Piano.h"
 #include <algorithm>
+#include <atomic>
+#include <chrono>
 #include <cmath>
+#include <complex>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
+#include <functional>
+#include <map>
 #include <sstream>
 #include <string>
+#include <sys/stat.h>
+#include <thread>
 #include <vector>
+#ifdef __APPLE__
+#include <Accelerate/Accelerate.h> // (the transform: vDSP's where there is one, the plan below elsewhere)
+#endif
 
 using namespace s88;
 
@@ -137,6 +152,49 @@ void fft(std::vector<double>& re, std::vector<double>& im) {
     }
 }
 double dB(double p) { return 10 * std::log10(std::max(p, 1e-20)); } // (of a power)
+// the same transform with its bit reversal and twiddles worked out once a size (a thread's own)
+struct Plan {
+    int n = 0;
+    std::vector<int> rev;
+    std::vector<double> wr, wi; // e^(-2 pi i k / n), k < n / 2
+#ifdef __APPLE__
+    int log2n = 0;
+    FFTSetupD setup = nullptr;
+#endif
+    explicit Plan(int N) : n(N), rev(N), wr(N / 2), wi(N / 2) {
+        for (int i = 1, j = 0; i < N; ++i) { int bit = N >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; rev[i] = j; }
+        for (int k = 0; k < N / 2; ++k) { wr[k] = std::cos(TWO_PI * k / N); wi[k] = -std::sin(TWO_PI * k / N); }
+#ifdef __APPLE__
+        while ((1 << log2n) < N) ++log2n;
+        setup = vDSP_create_fftsetupD(log2n, kFFTRadix2);
+#endif
+    }
+    Plan(const Plan&) = delete;
+#ifdef __APPLE__
+    ~Plan() { if (setup) vDSP_destroy_fftsetupD(setup); }
+#endif
+    void run(double* re, double* im) const {
+#ifdef __APPLE__
+        if (setup) { DSPDoubleSplitComplex z { re, im }; vDSP_fft_zipD(setup, &z, 1, log2n, kFFTDirection_Forward); return; }
+#endif
+        for (int i = 1; i < n; ++i) if (i < rev[i]) { std::swap(re[i], re[rev[i]]); std::swap(im[i], im[rev[i]]); }
+        for (int len = 2; len <= n; len <<= 1) {
+            const int h = len / 2, st = n / len;
+            for (int i = 0; i < n; i += len)
+                for (int k = 0; k < h; ++k) {
+                    const int p = i + k, q = p + h;
+                    const double cr = wr[k * st], ci = wi[k * st];
+                    const double tr = re[q] * cr - im[q] * ci, ti = re[q] * ci + im[q] * cr;
+                    re[q] = re[p] - tr; im[q] = im[p] - ti; re[p] += tr; im[p] += ti;
+                }
+        }
+    }
+};
+const Plan& planFor(int N) {
+    static thread_local std::map<int, Plan> plans;
+    auto it = plans.find(N);
+    return it != plans.end() ? it->second : plans.emplace(std::piecewise_construct, std::forward_as_tuple(N), std::forward_as_tuple(N)).first->second;
+}
 
 // ---- the features of one take ------------------------------------------------------------------------------------
 struct Bands { std::vector<int> lo, hi; };
@@ -159,27 +217,104 @@ struct Feat {
 };
 struct Shape { double f[NPART]; int np = 0; double frameS = 0.05; };
 
-// a partial's level in dB (power of the amplitude) at one frame centred at t (s), x from its alignment point
-double binDb(const std::vector<float>& x, size_t a, double f, int frame, double t) {
-    const long c = long(a) + long(t * SR) - frame / 2;
-    if (c < 0 || size_t(c + frame) > x.size()) return NAN;
-    const double cw = std::cos(TWO_PI * f / SR), sw = std::sin(TWO_PI * f / SR);
-    double re = 0, im = 0, co = 1, si = 0, ws = 0;
-    for (int i = 0; i < frame; ++i) {
-        const double w = 0.5 - 0.5 * std::cos(TWO_PI * (i + 0.5) / frame), v = x[c + i] * w;
-        re += v * co; im -= v * si; ws += w;
-        const double tc = co * cw - si * sw; si = co * sw + si * cw; co = tc;
+// The model past its rendered head (docs/PIANO.md, THE FIT, FASTER): once the hammer has gone the voice is a sum of
+// decaying phasors through linear filters, so sample Y of the take is the sum of Re(c p^(Y - base)) over its modes
+// (Piano.cpp fit::freeModes), each until the look at which the voice would drop it (kill). A frame's DFT is then a
+// few geometric series a mode, not the samples: the 3-10 and 10-25 s windows cost next to nothing to render
+struct Tail {
+    bool on = false;
+    long base = 0, size = 0;  // the take's sample of exponent 0, and the take's whole length (samples)
+    std::vector<std::complex<double>> c, p;
+    std::vector<double> hz, lr, ph; // a mode's frequency, ln|p|, arg p
+    std::vector<long> kill;   // the last exponent it sounds at
+    std::vector<std::complex<double>> pN; // p to the frame's length
+    std::map<long, std::vector<std::complex<double>>> K; // c p^k a frame's start k, each mode (the same for every partial)
+    const std::vector<std::complex<double>>& at(long k) {
+        auto it = K.find(k);
+        if (it != K.end()) return it->second;
+        std::vector<std::complex<double>>& v = K[k];
+        v.resize(c.size());
+        for (size_t m = 0; m < c.size(); ++m) v[m] = c[m] * std::polar(std::exp(lr[m] * double(k)), ph[m] * double(k));
+        return v;
     }
-    return dB(4 * (re * re + im * im) / (ws * ws));
+};
+// one DFT bin over a Hann frame: the window times the phasor, ready (the same sums as a phasor stepped sample by sample)
+struct Bin { int frame = 0; double f = 0, ws = 0; std::vector<float> c, s; std::vector<std::complex<double>> g, gc; }; // (g, gc: each mode's and its image's whole-frame sum)
+Bin makeBin(double f, int frame) {
+    Bin b;
+    b.frame = frame; b.f = f;
+    b.c.resize(frame); b.s.resize(frame);
+    const double w0 = TWO_PI * f / SR;
+    for (int i = 0; i < frame; ++i) {
+        const double w = 0.5 - 0.5 * std::cos(TWO_PI * (i + 0.5) / frame);
+        b.ws += w;
+        b.c[i] = float(w * std::cos(w0 * i)); b.s[i] = float(w * std::sin(w0 * i));
+    }
+    return b;
+}
+// sum over i < M of w_i r^i, w the Hann window of N
+std::complex<double> hannSum(std::complex<double> r, int N, int M) {
+    using C = std::complex<double>;
+    const double th = TWO_PI / N;
+    auto S = [&](C q) { // (1 - q^M) / (1 - q)
+        const C d = 1.0 - q;
+        if (std::abs(d) < 1e-12) return C(M, 0);
+        return (1.0 - std::pow(q, M)) / d;
+    };
+    const C e = std::polar(1.0, th), eh = std::polar(1.0, th / 2);
+    return 0.5 * S(r) - 0.25 * eh * S(r * e) - 0.25 * std::conj(eh) * S(r * std::conj(e));
+}
+// the same over the whole frame, r^N given (the three series share it: e^(i 2 pi / N) to the N is 1)
+std::complex<double> hannSumN(std::complex<double> r, std::complex<double> rN, int N) {
+    using C = std::complex<double>;
+    const double th = TWO_PI / N;
+    const C one = 1.0 - rN, e = std::polar(1.0, th), eh = std::polar(1.0, th / 2);
+    auto S = [&](C q) { const C d = 1.0 - q; return std::abs(d) < 1e-12 ? C(N, 0) : one / d; };
+    return 0.5 * S(r) - 0.25 * eh * S(r * e) - 0.25 * std::conj(eh) * S(r * std::conj(e));
+}
+// a partial's level in dB (power of the amplitude) at one frame centred at t (s), x from its alignment point
+double binDb(const std::vector<float>& x, Tail* tail, size_t a, const Bin& b, double t) {
+    const int frame = b.frame;
+    const long c = long(a) + long(t * SR) - frame / 2;
+    const long size = tail && tail->on ? tail->size : long(x.size());
+    if (c < 0 || c + frame > size) return NAN;
+    double re = 0, im = 0;
+    if (c + frame <= long(x.size())) {
+        // (in float, sixteen lanes, each block of 256 summed into double: a part in 10^6 of the double sum, 10^-5 dB)
+        const float *v = &x[c], *bc = b.c.data(), *bs = b.s.data();
+        int i = 0;
+        while (i < frame) {
+            const int end = std::min(frame, i + 256);
+            float ar[16] = {}, ai[16] = {};
+            for (; i + 16 <= end; i += 16)
+                for (int l = 0; l < 16; ++l) { ar[l] += v[i + l] * bc[i + l]; ai[l] += v[i + l] * bs[i + l]; }
+            for (; i < end; ++i) { ar[0] += v[i] * bc[i]; ai[0] += v[i] * bs[i]; }
+            for (int l = 0; l < 16; ++l) { re += ar[l]; im -= ai[l]; }
+        }
+    } else { // the frame from the modes: X = 1/2 sum (K hannSum(p e^-jw) + conj K hannSum(conj p e^-jw)), K = c p^(c - base)
+        std::complex<double> X {};
+        const long k0 = c - tail->base;
+        const std::vector<std::complex<double>>& K = tail->at(k0);
+        const double w0 = TWO_PI * b.f / SR;
+        for (size_t m = 0; m < K.size(); ++m) {
+            const int M = int(std::clamp<long>(tail->kill[m] - k0 + 1, 0, frame));
+            if (M == frame) X += K[m] * b.g[m] + std::conj(K[m]) * b.gc[m];
+            else if (M > 0) X += K[m] * hannSum(tail->p[m] * std::polar(1.0, -w0), frame, M) + std::conj(K[m]) * hannSum(std::conj(tail->p[m]) * std::polar(1.0, -w0), frame, M);
+        }
+        X *= 0.5;
+        re = X.real(); im = X.imag();
+    }
+    return dB(4 * (re * re + im * im) / (b.ws * b.ws));
 }
 double hopFor(double t) { return t < 0.3 ? 0.01 : t < 1 ? 0.02 : t < 3 ? 0.05 : t < 10 ? 0.1 : 0.2; }
 
 // mask: for the recording, where each window may be read (its floor); for the model, the recording's mask is used
 struct Mask { bool ok[NPART][NWIN]; std::vector<float> stFloor[NRES]; float envFloor = -200; };
 
-Feat features(const std::vector<float>& x, size_t a, const Shape& sh, double seconds, Mask* make, const Mask* use) {
+Feat features(const std::vector<float>& x, Tail* tail, size_t a, const Shape& sh, double seconds, Mask* make, const Mask* use) {
     Feat F;
-    F.seconds = std::min(seconds, double(x.size() - a) / SR);
+    const long size = tail && tail->on ? tail->size : long(x.size());
+    F.seconds = std::min(seconds, double(size - long(a)) / SR);
     for (size_t i = a > size_t(0.01 * SR) ? a - size_t(0.01 * SR) : 0; i < std::min(x.size(), a + size_t(SR)); ++i) F.peak = std::max(F.peak, double(std::fabs(x[i])));
     F.peak = 20 * std::log10(std::max(F.peak, 1e-10));
     // the STFTs
@@ -191,14 +326,29 @@ Feat features(const std::vector<float>& x, size_t a, const Shape& sh, double sec
         double ws = 0;
         for (int i = 0; i < N; ++i) { w[i] = 0.5 - 0.5 * std::cos(TWO_PI * (i + 0.5) / N); ws += w[i] * w[i]; }
         int fr = 0;
-        for (long s = long(a) - N / 2; s + N <= long(a + STFT_S * SR) && s + N <= long(x.size()); s += hop, ++fr) {
-            for (int i = 0; i < N; ++i) { re[i] = s + i >= 0 ? x[s + i] * w[i] : 0; im[i] = 0; }
-            fft(re, im);
-            for (size_t k = 0; k < b.lo.size(); ++k) {
-                double p = 0;
-                for (int j = b.lo[k]; j < b.hi[k]; ++j) p += re[j] * re[j] + im[j] * im[j];
-                F.st[r].push_back(float(dB(2 * p / ws)));
+        std::vector<long> at;
+        for (long s = long(a) - N / 2; s + N <= long(a + STFT_S * SR) && s + N <= long(x.size()); s += hop, ++fr) at.push_back(s);
+        // two real frames a transform: one the real part, the other the imaginary, parted by symmetry after
+        const Plan& plan = planFor(N);
+        F.st[r].resize(size_t(fr) * b.lo.size());
+        for (int f = 0; f < fr; f += 2) {
+            const long s0 = at[f], s1 = f + 1 < fr ? at[f + 1] : -1;
+            for (int i = 0; i < N; ++i) {
+                re[i] = s0 + i >= 0 ? x[s0 + i] * w[i] : 0;
+                im[i] = f + 1 < fr && s1 + i >= 0 ? x[s1 + i] * w[i] : 0;
             }
+            plan.run(re.data(), im.data());
+            for (int h = 0; h < 2 && f + h < fr; ++h)
+                for (size_t k = 0; k < b.lo.size(); ++k) {
+                    double p = 0;
+                    for (int j = b.lo[k]; j < b.hi[k]; ++j) {
+                        const int c = (N - j) & (N - 1);
+                        // X0 = (Z[j] + conj Z[N-j]) / 2, X1 = (Z[j] - conj Z[N-j]) / 2i
+                        const double xr = h ? 0.5 * (im[j] + im[c]) : 0.5 * (re[j] + re[c]), xi = h ? -0.5 * (re[j] - re[c]) : 0.5 * (im[j] - im[c]);
+                        p += xr * xr + xi * xi;
+                    }
+                    F.st[r][size_t(f + h) * b.lo.size() + k] = float(dB(2 * p / ws));
+                }
         }
         F.frames[r] = fr;
         if (make) { // the floor: the take's last second, each band's mean power, + 3 dB
@@ -215,7 +365,21 @@ Feat features(const std::vector<float>& x, size_t a, const Shape& sh, double sec
     }
     // the partials, window by window
     const int frame = int(sh.frameS * SR);
-    for (int n = 0; n < NPART; ++n)
+    for (int n = 0; n < NPART; ++n) {
+        if (n >= sh.np) {
+            for (int wi = 0; wi < NWIN; ++wi) F.lev[n][wi] = F.slo[n][wi] = NAN;
+            continue;
+        }
+        Bin bin = makeBin(sh.f[n], frame), up, down;
+        if (make) { up = makeBin(sh.f[n] + 0.5 * sh.f[0], frame); down = makeBin(std::max(sh.f[n] - 0.5 * sh.f[0], 0.25 * sh.f[0]), frame); }
+        if (tail && tail->on) {
+            const std::complex<double> e = std::polar(1.0, -TWO_PI * sh.f[n] / SR), eN = std::polar(1.0, -TWO_PI * sh.f[n] / SR * frame);
+            if (tail->pN.size() != tail->c.size()) { tail->pN.resize(tail->c.size()); for (size_t m = 0; m < tail->c.size(); ++m) tail->pN[m] = std::pow(tail->p[m], double(frame)); }
+            for (size_t m = 0; m < tail->c.size(); ++m) {
+                bin.g.push_back(hannSumN(tail->p[m] * e, tail->pN[m] * eN, frame));
+                bin.gc.push_back(hannSumN(std::conj(tail->p[m]) * e, std::conj(tail->pN[m]) * eN, frame));
+            }
+        }
         for (int wi = 0; wi < NWIN; ++wi) {
             F.lev[n][wi] = F.slo[n][wi] = NAN;
             if (n >= sh.np || WIN[wi][0] >= F.seconds - sh.frameS) continue;
@@ -224,11 +388,11 @@ Feat features(const std::vector<float>& x, size_t a, const Shape& sh, double sec
             std::vector<double> ts, ys;
             int above = 0, all = 0;
             for (double t = w0; t < w1; t += hopFor(t)) {
-                const double l = binDb(x, a, sh.f[n], frame, t);
+                const double l = binDb(x, tail, a, bin, t);
                 if (!(l == l)) continue;
                 ++all;
                 if (make) {
-                    const double nb = std::max(binDb(x, a, sh.f[n] + 0.5 * sh.f[0], frame, t), binDb(x, a, std::max(sh.f[n] - 0.5 * sh.f[0], 0.25 * sh.f[0]), frame, t));
+                    const double nb = std::max(binDb(x, nullptr, a, up, t), binDb(x, nullptr, a, down, t));
                     if (!(l > nb + 10)) continue;
                     ++above;
                 }
@@ -242,6 +406,7 @@ Feat features(const std::vector<float>& x, size_t a, const Shape& sh, double sec
             F.lev[n][wi] = sy / m;
             F.slo[n][wi] = (m * sty - st * sy) / (m * stt - st * st);
         }
+    }
     // the attack's envelope
     const int e = int(0.002 * SR);
     for (int k = -5; k <= 100; ++k) {
@@ -266,12 +431,18 @@ Parts loss(const Feat& r, const Feat& m, const Mask& k, double g) {
         const int fr = std::min(r.frames[q], m.frames[q]), nb = r.nb[q];
         double s = 0;
         int c = 0;
-        for (int f = 0; f < fr; ++f)
+        const float* fls = k.stFloor[q].data();
+        for (int f = 0; f < fr; ++f) { // (no branches: a row of bands at a time, in lanes; a cell under both floors adds 0)
+            const float *rv = &r.st[q][f * nb], *mv = &m.st[q][f * nb];
+            float sr = 0;
+            int cr = 0;
             for (int b = 0; b < nb; ++b) {
-                const float fl = k.stFloor[q][b], a = std::max(r.st[q][f * nb + b], fl), z = std::max(float(m.st[q][f * nb + b] + g), fl);
-                if (a <= fl && z <= fl) continue;
-                s += std::fabs(a - z); ++c;
+                const float fl = fls[b], a = std::max(rv[b], fl), z = std::max(float(mv[b] + g), fl);
+                const bool on = a > fl || z > fl;
+                sr += on ? std::fabs(a - z) : 0.f; cr += on;
             }
+            s += sr; c += cr;
+        }
         P.S += (c ? s / c : 0) / NRES;
     }
     double l = 0, d = 0;
@@ -302,14 +473,16 @@ struct Voice {
     alignas(16) float buf[kind::memLen];
     alignas(16) unsigned char st[kind::stateBytes];
 };
-Voice voice;
+thread_local Voice voice; // (a thread's own: a generation's candidates render in parallel)
 Op grandOp() {
     Op o;
     o.type = OP_PIANO; o.wave = 0; o.detune = 12; o.damp = 50; o.snap = 50; o.sub = 0; o.dens = 50;
     return o;
 }
 const Op OP = grandOp();
-std::vector<float> render(int key, double vel, double seconds) {
+bool gExact = false; // (job line `exact 1`: every take rendered sample by sample to its end, as before the tail)
+constexpr double HEAD_S = 1.6; // what is rendered before the tail takes over: the STFT's 1.5 s, the attack and the peak
+std::vector<float> render(int key, double vel, double seconds, Tail* tail = nullptr) {
     kind::Ctl c;
     c.op = &OP;
     c.hz = 440 * std::pow(2.0, (key - 69) / 12.0);
@@ -320,18 +493,110 @@ std::vector<float> render(int key, double vel, double seconds) {
     kind::GRAND.start(m, c);
     const int lead = int(0.02 * SR), n = int(seconds * SR);
     std::vector<float> y(lead + n, 0.f);
-    for (int i = 0; i < n; ++i) {
+    // with a tail: the head sample by sample, to a whole chunk of the voice's (16) and a block's (128) past HEAD_S;
+    // then the modes as they stand, and the rest of y is left to them
+    const int head = tail && !gExact ? std::min(n, (int(HEAD_S * SR) + 127) / 128 * 128) : n;
+    int i = 0;
+    for (; i < head; ++i) {
         if (i % 128 == 0) kind::GRAND.block(m, c);
         const float v = kind::GRAND.tick(m, 0);
         y[lead + i] = std::isfinite(v) ? v : 0.f;
         if (kind::GRAND.done(m)) break;
+    }
+    if (tail) {
+        tail->on = false;
+        if (head < n && i == head) {
+            static thread_local std::vector<piano::fit::FreeMode> fm(1024);
+            double floor = 0;
+            int next = 256;
+            const int nm = piano::fit::freeModes(voice.buf, fm.data(), int(fm.size()), floor, next);
+            tail->on = true;
+            tail->base = lead + head - 1;
+            tail->size = long(y.size());
+            y.resize(lead + head);
+            tail->c.clear(); tail->p.clear(); tail->hz.clear(); tail->lr.clear(); tail->ph.clear(); tail->kill.clear(); tail->K.clear(); tail->pN.clear();
+            const long last = tail->size - tail->base;
+            for (int k = 0; k < nm; ++k) {
+                const piano::fit::FreeMode& f = fm[k];
+                const std::complex<double> p(f.pr, f.pi), z(f.zr, f.zi);
+                const double r = std::abs(p);
+                // the look at which the voice drops it: |Re z| + |Im z| under floor, at next, next + 256, ...
+                long kill = last + 1;
+                const double az = std::abs(z), lr = std::log(r);
+                if (az < floor || lr < 0) { // (|Re| + |Im| is at least |z|: no look drops it before |z| is under the floor)
+                    long k0 = next;
+                    if (az >= floor) { const double kmin = std::log(floor / az) / lr; if (kmin > k0) k0 = next + long(std::ceil((kmin - next) / 256)) * 256; }
+                    std::complex<double> zk = z * std::pow(p, double(k0));
+                    const std::complex<double> step = std::pow(p, 256.0);
+                    for (long kk = k0; kk <= last; kk += 256, zk *= step)
+                        if (std::fabs(zk.real()) + std::fabs(zk.imag()) < floor) { kill = kk; break; }
+                }
+                tail->c.push_back({ f.cr, f.ci }); tail->p.push_back(p);
+                tail->hz.push_back(std::arg(p) * SR / TWO_PI); tail->lr.push_back(lr); tail->ph.push_back(std::arg(p));
+                tail->kill.push_back(kill);
+            }
+        }
     }
     return y;
 }
 
 // ---- a key: its takes, the parameters ----------------------------------------------------------------------------
 struct Take { std::string dyn, path; double vel = 1; std::vector<float> x; size_t a = 0; Mask mask; Feat feat; double render = 10; };
-struct Job { int key = 60; double cents = 0, B = 3e-4, prior = 0, sigma0 = 0.2; std::string free; std::vector<Take> takes; std::vector<std::pair<std::string, double>> sets; Shape shape; };
+struct Job {
+    int key = 60; double cents = 0, B = 3e-4, prior = 0, sigma0 = 0.2; std::string free; std::vector<Take> takes; std::vector<std::pair<std::string, double>> sets; Shape shape;
+    std::string cache;                                   // a folder for the takes' features (outside the repository)
+    int threads = 1;                                     // a generation's candidates scored this many at a time
+    double budget = 0;                                   // seconds: restarts (BIPOP) while there is time; 0: one run
+    std::vector<std::pair<std::string, double>> start;   // where the search starts, instead of the tables (a warm start)
+};
+
+// ---- the takes' features, kept between runs: a file a take under the cache folder, named for what made it ----------
+constexpr int FEAT_VERSION = 1; // (up it when features() or the floor changes)
+uint64_t fnv(const std::string& s) { uint64_t h = 1469598103934665603ull; for (unsigned char c : s) { h ^= c; h *= 1099511628211ull; } return h; }
+std::string cacheName(const Job& j, const Take& t) {
+    struct stat st {};
+    stat(t.path.c_str(), &st);
+    char b[512];
+    std::snprintf(b, sizeof b, "v%d key %d cents %.6g B %.6g dyn %s %s size %lld mtime %lld frame %.6g np %d", FEAT_VERSION, j.key, j.cents, j.B, t.dyn.c_str(),
+                  t.path.c_str(), (long long)st.st_size, (long long)st.st_mtime, j.shape.frameS, j.shape.np);
+    return b;
+}
+struct Out { std::ofstream f; template <class T> void put(const T& v) { f.write((const char*)&v, sizeof v); } template <class T> void vec(const std::vector<T>& v) { put(size_t(v.size())); f.write((const char*)v.data(), sizeof(T) * v.size()); } };
+struct In { std::ifstream f; template <class T> void get(T& v) { f.read((char*)&v, sizeof v); } template <class T> void vec(std::vector<T>& v) { size_t n = 0; get(n); if (n > (1u << 26)) { f.setstate(std::ios::failbit); return; } v.resize(n); f.read((char*)v.data(), sizeof(T) * n); } };
+bool readCached(const std::string& file, const std::string& name, Take& t) {
+    In in { std::ifstream(file, std::ios::binary) };
+    if (!in.f) return false;
+    std::string head;
+    std::getline(in.f, head);
+    if (head != name) return false;
+    in.get(t.a); in.get(t.render);
+    for (auto& r : t.mask.ok) for (bool& b : r) in.get(b);
+    for (auto& v : t.mask.stFloor) in.vec(v);
+    in.get(t.mask.envFloor);
+    Feat& F = t.feat;
+    for (auto& v : F.st) in.vec(v);
+    for (int& v : F.frames) in.get(v);
+    for (int& v : F.nb) in.get(v);
+    in.get(F.lev); in.get(F.slo);
+    in.vec(F.env); in.get(F.seconds); in.get(F.peak);
+    return bool(in.f);
+}
+void writeCached(const std::string& file, const std::string& name, const Take& t) {
+    Out o { std::ofstream(file + ".tmp", std::ios::binary) };
+    o.f << name << '\n';
+    o.put(t.a); o.put(t.render);
+    for (auto& r : t.mask.ok) for (bool b : r) o.put(b);
+    for (auto& v : t.mask.stFloor) o.vec(v);
+    o.put(t.mask.envFloor);
+    const Feat& F = t.feat;
+    for (auto& v : F.st) o.vec(v);
+    for (int v : F.frames) o.put(v);
+    for (int v : F.nb) o.put(v);
+    o.put(F.lev); o.put(F.slo);
+    o.vec(F.env); o.put(F.seconds); o.put(F.peak);
+    o.f.close();
+    std::rename((file + ".tmp").c_str(), file.c_str()); // (whole or not at all: keys load in parallel)
+}
 
 double* field(piano::fit::Over& o, const std::string& n) {
     if (n == "Mh") return &o.Mh; if (n == "F1") return &o.F1; if (n == "p") return &o.p; if (n == "mu") return &o.mu;
@@ -358,7 +623,13 @@ Job load(const char* path) {
         else if (w == "free") s >> j.free;     // (one parameter the prior does not pull: a new one, its start a guess) // (the search's first step, in the unit cube)
         else if (w == "set") { std::string n; double v; s >> n >> v; j.sets.push_back({ n, v }); }
         else if (w == "take") { Take t; s >> t.dyn >> t.vel; std::getline(s >> std::ws, t.path); j.takes.push_back(t); }
+        else if (w == "cache") std::getline(s >> std::ws, j.cache);
+        else if (w == "threads") s >> j.threads;
+        else if (w == "budget") s >> j.budget;
+        else if (w == "exact") { int e = 0; s >> e; gExact = e != 0; }
+        else if (w == "start") { std::string n; double v; s >> n >> v; j.start.push_back({ n, v }); }
     }
+    j.threads = std::max(1, j.threads);
     // the partials' frequencies: partial 1 where the recording has it, the rest on the stiff string's curve
     const double p1 = 440 * std::pow(2.0, (j.key - 69) / 12.0 + j.cents / 1200), f0 = p1 / std::sqrt(1 + j.B);
     for (int n = 0; n < NPART; ++n) {
@@ -368,13 +639,24 @@ Job load(const char* path) {
     }
     j.shape.frameS = std::clamp(4 / f0, 0.012, 0.15);
     for (Take& t : j.takes) {
+        std::string file, name;
+        if (!j.cache.empty()) {
+            name = cacheName(j, t);
+            char h[32];
+            std::snprintf(h, sizeof h, "%016llx", (unsigned long long)fnv(name));
+            mkdir(j.cache.c_str(), 0755);
+            file = j.cache + "/" + h + ".feat";
+            if (readCached(file, name, t)) continue;
+            t.mask = Mask {}; t.feat = Feat {};
+        }
         const std::vector<float> raw = readAiff(t.path);
         const size_t s = noteStart(raw);
         t.x.assign(raw.begin() + long(s > size_t(0.02 * SR) ? s - size_t(0.02 * SR) : 0), raw.end());
         t.a = alignAt(t.x, 0);
         const double len = double(t.x.size() - t.a) / SR - 1.2; // (its last second is the floor)
         t.render = std::min(len, t.dyn == "ff" ? 25.0 : 10.0);
-        t.feat = features(t.x, t.a, j.shape, t.render, &t.mask, nullptr);
+        t.feat = features(t.x, nullptr, t.a, j.shape, t.render, &t.mask, nullptr);
+        if (!file.empty()) writeCached(file, name, t);
     }
     return j;
 }
@@ -387,8 +669,11 @@ Result evaluate(const Job& j, const double* speeds, std::vector<Feat>* keep = nu
     for (size_t i = 0; i < j.takes.size(); ++i) {
         const Take& t = j.takes[i];
         o.speed = speeds ? speeds[i] : NAN;
-        const std::vector<float> y = render(j.key, t.vel, t.render + 0.2);
-        mf.push_back(features(y, alignAt(y, 0), j.shape, t.render, nullptr, &t.mask));
+        Tail tail;
+        std::vector<float> y = render(j.key, t.vel, t.render + 0.2, &tail);
+        size_t a = alignAt(y, 0);
+        if (tail.on && a + size_t(STFT_S * SR) + 8 > y.size()) { y = render(j.key, t.vel, t.render + 0.2); tail.on = false; a = alignAt(y, 0); } // (a late start: the head would not hold the STFT)
+        mf.push_back(features(y, &tail, a, j.shape, t.render, nullptr, &t.mask));
     }
     o.speed = NAN;
     auto total = [&](double g) { double s = 0; for (size_t i = 0; i < j.takes.size(); ++i) s += loss(j.takes[i].feat, mf[i], j.takes[i].mask, g).total; return s / j.takes.size(); };
@@ -536,6 +821,22 @@ int main(int argc, char** argv) {
         printResult(j, "diag", R, nullptr, nullptr, R.total, 1);
         return 0;
     }
+    if (what == "tailcheck") { // the tail against the voice sample by sample: each partial's window level and slope, both ways
+        for (const Take& t : j.takes) {
+            Tail tail;
+            const std::vector<float> y = render(j.key, t.vel, t.render + 0.2, &tail), z = render(j.key, t.vel, t.render + 0.2);
+            const Feat A = features(y, &tail, alignAt(y, 0), j.shape, t.render, nullptr, &t.mask), Z = features(z, nullptr, alignAt(z, 0), j.shape, t.render, nullptr, &t.mask);
+            double worst = 0;
+            for (int q = 0; q < NPART; ++q) for (int w = 0; w < NWIN; ++w) {
+                if (!(Z.lev[q][w] == Z.lev[q][w])) continue;
+                const double dl = A.lev[q][w] - Z.lev[q][w], ds = A.slo[q][w] - Z.slo[q][w];
+                worst = std::max(worst, std::fabs(dl));
+                if (std::fabs(dl) > 0.05 || std::fabs(ds) > 0.05) std::printf("%s p%d w%d: level %.2f vs %.2f, slope %.3f vs %.3f\n", t.dyn.c_str(), q + 1, w, A.lev[q][w], Z.lev[q][w], A.slo[q][w], Z.slo[q][w]);
+            }
+            std::printf("%s: %zu modes, worst level difference %.4f dB\n", t.dyn.c_str(), tail.c.size(), worst);
+        }
+        return 0;
+    }
     if (what == "wav") {
         for (const Take& t : j.takes) {
             const std::vector<float> y = render(j.key, t.vel, std::min(t.render, 8.0));
@@ -545,89 +846,141 @@ int main(int argc, char** argv) {
         }
         return 0;
     }
-    // fit: start from the tables (the over left empty), then the CMA-ES over the physics and a speed a take
+    // fit: start from the tables (the over left empty), or from `start` lines, then the CMA-ES over the physics and a
+    // speed a take; the candidates of a generation scored on j.threads threads, each with its own voice and over
     const int gens = argc > 3 ? std::atoi(argv[3]) : 90;
+    const auto t0 = std::chrono::steady_clock::now();
+    auto elapsed = [&] { return std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(); };
     double phys0[NPHYS], speed0[8];
     tablesOf(j, phys0, speed0);
     const Result R0 = evaluate(j, nullptr);
+    for (auto& [nm, v] : j.start) {
+        for (int i = 0; i < NPHYS; ++i) if (nm == DIMS[i].name) phys0[i] = v;
+        if (nm.rfind("speed", 0) == 0 && nm.size() > 5) { const int i = std::atoi(nm.c_str() + 5); if (i < T) speed0[i] = v; }
+    }
     const int n = NPHYS + T;
-    std::vector<double> mean(n);
-    for (int i = 0; i < NPHYS; ++i) mean[i] = toUnit(DIMS[i], phys0[i]);
-    for (int i = 0; i < T; ++i) mean[NPHYS + i] = std::log(std::clamp(speed0[i], SPEED_LO, SPEED_HI) / SPEED_LO) / std::log(SPEED_HI / SPEED_LO);
-    const std::vector<double> start = mean;
+    std::vector<double> start(n);
+    for (int i = 0; i < NPHYS; ++i) start[i] = toUnit(DIMS[i], phys0[i]);
+    for (int i = 0; i < T; ++i) start[NPHYS + i] = std::log(std::clamp(speed0[i], SPEED_LO, SPEED_HI) / SPEED_LO) / std::log(SPEED_HI / SPEED_LO);
     auto decode = [&](const std::vector<double>& u, double* phys, double* sp) {
         for (int i = 0; i < NPHYS; ++i) phys[i] = toPhys(DIMS[i], u[i]);
         for (int i = 0; i < T; ++i) sp[i] = SPEED_LO * std::pow(SPEED_HI / SPEED_LO, std::clamp(u[NPHYS + i], 0.0, 1.0));
     };
+    const piano::fit::Over base = o; // (the job's B, cents and sets: each thread's over starts from them)
     auto cost = [&](const std::vector<double>& u) {
         double phys[NPHYS], sp[8], pen = 0;
         for (double v : u) pen += v < 0 ? v * v : v > 1 ? (v - 1) * (v - 1) : 0;
         for (int i = 0; i < n; ++i) if (i >= NPHYS || std::strcmp(DIMS[i].name, j.free.c_str())) pen += j.prior / 20 * (u[i] - start[i]) * (u[i] - start[i]);
         decode(u, phys, sp);
+        piano::fit::over = base;
         apply(phys);
         return evaluate(j, sp).total + 20 * pen;
     };
+    // a list of candidates scored, j.threads at a time
+    auto scoreAll = [&](const std::vector<std::vector<double>>& X, std::vector<double>& f) {
+        f.assign(X.size(), 0);
+        std::atomic<size_t> next { 0 };
+        auto work = [&] { for (size_t k; (k = next++) < X.size();) f[k] = cost(X[k]); };
+        const int nt = std::min<int>(j.threads, int(X.size()));
+        std::vector<std::thread> pool;
+        for (int t = 1; t < nt; ++t) pool.emplace_back(work);
+        work();
+        for (auto& t : pool) t.join();
+    };
     Rng rng { 0x9E3779B97F4A7C15ull ^ uint64_t(j.key * 7919) };
-    const int lambda = 4 + int(3 * std::log(double(n))) + 2, mu = lambda / 2;
-    std::vector<double> wts(mu);
-    double wsum = 0, w2 = 0;
-    for (int i = 0; i < mu; ++i) { wts[i] = std::log(mu + 0.5) - std::log(i + 1.0); wsum += wts[i]; }
-    for (double& w : wts) { w /= wsum; w2 += w * w; }
-    const double mueff = 1 / w2;
-    const double cc = (4 + mueff / n) / (n + 4 + 2 * mueff / n), cs = (mueff + 2) / (n + mueff + 5);
-    const double c1 = 2 / ((n + 1.3) * (n + 1.3) + mueff), cmu = std::min(1 - c1, 2 * (mueff - 2 + 1 / mueff) / ((n + 2) * (n + 2) + mueff));
-    const double damps = 1 + 2 * std::max(0.0, std::sqrt((mueff - 1) / (n + 1)) - 1) + cs, chiN = std::sqrt(double(n)) * (1 - 1.0 / (4 * n) + 1.0 / (21 * n * n));
-    std::vector<double> pc(n, 0), ps(n, 0), C(n * n, 0), B(n * n, 0), D(n, 1);
-    for (int i = 0; i < n; ++i) { C[i * n + i] = 1; B[i * n + i] = 1; }
-    double sigma = j.sigma0;
-    std::vector<double> best = mean;
-    double bestCost = cost(mean);
-    int evals = 1;
-    for (int g = 0; g < gens; ++g) {
-        std::vector<std::vector<double>> X(lambda, std::vector<double>(n)), Z(lambda, std::vector<double>(n));
-        std::vector<std::pair<double, int>> f(lambda);
-        for (int k = 0; k < lambda; ++k) {
-            std::vector<double> z(n), y(n, 0);
-            for (int i = 0; i < n; ++i) z[i] = rng.g();
-            for (int i = 0; i < n; ++i) for (int q = 0; q < n; ++q) y[i] += B[i * n + q] * D[q] * z[q];
-            for (int i = 0; i < n; ++i) X[k][i] = mean[i] + sigma * y[i];
-            Z[k] = y;
-            f[k] = { cost(X[k]), k };
-            ++evals;
-            if (f[k].first < bestCost) { bestCost = f[k].first; best = X[k]; }
-        }
-        std::sort(f.begin(), f.end());
-        const std::vector<double> old = mean;
-        std::vector<double> yw(n, 0);
-        for (int i = 0; i < n; ++i) { mean[i] = 0; for (int k = 0; k < mu; ++k) { mean[i] += wts[k] * X[f[k].second][i]; yw[i] += wts[k] * Z[f[k].second][i]; } }
-        // C^(-1/2) yw
-        std::vector<double> t(n, 0), cy(n, 0);
-        for (int i = 0; i < n; ++i) for (int q = 0; q < n; ++q) t[i] += B[q * n + i] * yw[q];
-        for (int i = 0; i < n; ++i) t[i] /= D[i];
-        for (int i = 0; i < n; ++i) for (int q = 0; q < n; ++q) cy[i] += B[i * n + q] * t[q];
-        double psn = 0;
-        for (int i = 0; i < n; ++i) { ps[i] = (1 - cs) * ps[i] + std::sqrt(cs * (2 - cs) * mueff) * cy[i]; psn += ps[i] * ps[i]; }
-        psn = std::sqrt(psn);
-        const bool hs = psn / std::sqrt(1 - std::pow(1 - cs, 2 * (g + 1))) / chiN < 1.4 + 2.0 / (n + 1);
-        for (int i = 0; i < n; ++i) pc[i] = (1 - cc) * pc[i] + (hs ? std::sqrt(cc * (2 - cc) * mueff) * yw[i] : 0);
-        for (int i = 0; i < n; ++i)
-            for (int q = 0; q < n; ++q) {
-                double r = 0;
-                for (int k = 0; k < mu; ++k) r += wts[k] * Z[f[k].second][i] * Z[f[k].second][q];
-                C[i * n + q] = (1 - c1 - cmu) * C[i * n + q] + c1 * (pc[i] * pc[q] + (hs ? 0 : cc * (2 - cc) * C[i * n + q])) + cmu * r;
+    std::vector<double> best = start;
+    double bestCost = cost(start);
+    int evals = 1, runs = 0, totalGens = 0;
+    const int lambda0 = 4 + int(3 * std::log(double(n))) + 2;
+    // one run of the CMA-ES (Hansen's tutorial form) from m0 with step s0 and population lambda, at most g generations;
+    // it stops early when the step has shrunk a thousandfold or the best has not moved in 30 generations
+    auto run = [&](std::vector<double> mean, double sigma, int lambda, int g) {
+        const int mu = lambda / 2;
+        std::vector<double> wts(mu);
+        double wsum = 0, w2 = 0;
+        for (int i = 0; i < mu; ++i) { wts[i] = std::log(mu + 0.5) - std::log(i + 1.0); wsum += wts[i]; }
+        for (double& w : wts) { w /= wsum; w2 += w * w; }
+        const double mueff = 1 / w2;
+        const double cc = (4 + mueff / n) / (n + 4 + 2 * mueff / n), cs = (mueff + 2) / (n + mueff + 5);
+        const double c1 = 2 / ((n + 1.3) * (n + 1.3) + mueff), cmu = std::min(1 - c1, 2 * (mueff - 2 + 1 / mueff) / ((n + 2) * (n + 2) + mueff));
+        const double damps = 1 + 2 * std::max(0.0, std::sqrt((mueff - 1) / (n + 1)) - 1) + cs, chiN = std::sqrt(double(n)) * (1 - 1.0 / (4 * n) + 1.0 / (21 * n * n));
+        std::vector<double> pc(n, 0), ps(n, 0), C(n * n, 0), B(n * n, 0), D(n, 1);
+        for (int i = 0; i < n; ++i) { C[i * n + i] = 1; B[i * n + i] = 1; }
+        const double sigma0 = sigma;
+        double runBest = 1e300;
+        int since = 0;
+        ++runs;
+        for (int gen = 0; gen < g; ++gen) {
+            if (j.budget > 0 && elapsed() > j.budget) break;
+            std::vector<std::vector<double>> X(lambda, std::vector<double>(n)), Z(lambda, std::vector<double>(n));
+            for (int k = 0; k < lambda; ++k) {
+                std::vector<double> z(n), y(n, 0);
+                for (int i = 0; i < n; ++i) z[i] = rng.g();
+                for (int i = 0; i < n; ++i) for (int q = 0; q < n; ++q) y[i] += B[i * n + q] * D[q] * z[q];
+                for (int i = 0; i < n; ++i) X[k][i] = mean[i] + sigma * y[i];
+                Z[k] = y;
             }
-        sigma *= std::exp((cs / damps) * (psn / chiN - 1));
-        sigma = std::min(sigma, 0.5);
-        std::vector<double> A = C, w;
-        eigen(n, A, B, w);
-        for (int i = 0; i < n; ++i) D[i] = std::sqrt(w[i]);
-        if (std::getenv("FIT_VERBOSE")) std::fprintf(stderr, "key %d gen %d best %.3f median %.3f sigma %.3f\n", j.key, g, bestCost, f[lambda / 2].first, sigma);
-        (void)old;
+            std::vector<double> fv;
+            scoreAll(X, fv);
+            std::vector<std::pair<double, int>> f(lambda);
+            for (int k = 0; k < lambda; ++k) {
+                f[k] = { fv[k], k };
+                ++evals;
+                if (fv[k] < bestCost) { bestCost = fv[k]; best = X[k]; }
+            }
+            ++totalGens;
+            std::sort(f.begin(), f.end());
+            if (f[0].first < runBest - 1e-3) { runBest = f[0].first; since = 0; } else ++since;
+            std::vector<double> yw(n, 0);
+            for (int i = 0; i < n; ++i) { mean[i] = 0; for (int k = 0; k < mu; ++k) { mean[i] += wts[k] * X[f[k].second][i]; yw[i] += wts[k] * Z[f[k].second][i]; } }
+            // C^(-1/2) yw
+            std::vector<double> t(n, 0), cy(n, 0);
+            for (int i = 0; i < n; ++i) for (int q = 0; q < n; ++q) t[i] += B[q * n + i] * yw[q];
+            for (int i = 0; i < n; ++i) t[i] /= D[i];
+            for (int i = 0; i < n; ++i) for (int q = 0; q < n; ++q) cy[i] += B[i * n + q] * t[q];
+            double psn = 0;
+            for (int i = 0; i < n; ++i) { ps[i] = (1 - cs) * ps[i] + std::sqrt(cs * (2 - cs) * mueff) * cy[i]; psn += ps[i] * ps[i]; }
+            psn = std::sqrt(psn);
+            const bool hs = psn / std::sqrt(1 - std::pow(1 - cs, 2 * (gen + 1))) / chiN < 1.4 + 2.0 / (n + 1);
+            for (int i = 0; i < n; ++i) pc[i] = (1 - cc) * pc[i] + (hs ? std::sqrt(cc * (2 - cc) * mueff) * yw[i] : 0);
+            for (int i = 0; i < n; ++i)
+                for (int q = 0; q < n; ++q) {
+                    double r = 0;
+                    for (int k = 0; k < mu; ++k) r += wts[k] * Z[f[k].second][i] * Z[f[k].second][q];
+                    C[i * n + q] = (1 - c1 - cmu) * C[i * n + q] + c1 * (pc[i] * pc[q] + (hs ? 0 : cc * (2 - cc) * C[i * n + q])) + cmu * r;
+                }
+            sigma *= std::exp((cs / damps) * (psn / chiN - 1));
+            sigma = std::min(sigma, 0.5);
+            std::vector<double> A = C, w;
+            eigen(n, A, B, w);
+            for (int i = 0; i < n; ++i) D[i] = std::sqrt(w[i]);
+            if (std::getenv("FIT_VERBOSE")) std::fprintf(stderr, "key %d run %d gen %d lambda %d best %.3f median %.3f sigma %.3f %.1f s\n", j.key, runs, gen, lambda, bestCost, f[lambda / 2].first, sigma, elapsed());
+            if (j.budget > 0 && (sigma < 1e-3 * sigma0 || since >= 30)) break; // (with time to spare, a restart does better)
+        }
+    };
+    run(start, j.sigma0, lambda0, gens);
+    // BIPOP restarts (Hansen 2009) while the budget lasts: each from the best so far rather than from anywhere (the
+    // tables are a strong prior), the large regime doubling the population each time, the small one a random step and a
+    // small population, whichever has spent fewer evaluations going next
+    if (j.budget > 0) {
+        int large = 0, spentLarge = 0, spentSmall = 0;
+        while (elapsed() < j.budget) {
+            const int e0 = evals;
+            if (spentLarge <= spentSmall) { ++large; run(best, j.sigma0, lambda0 << large, gens); spentLarge += evals - e0; }
+            else {
+                const double u = rng.u();
+                const int lam = std::max(lambda0, int(lambda0 * std::pow(0.5 * (lambda0 << std::max(large, 1)) / lambda0, rng.u() * rng.u())));
+                run(best, j.sigma0 * std::pow(10.0, -2 * u), lam, gens);
+                spentSmall += evals - e0;
+            }
+        }
     }
     double phys[NPHYS], sp[8];
     decode(best, phys, sp);
+    piano::fit::over = base;
     apply(phys);
     const Result R = evaluate(j, sp);
     printResult(j, "fit", R, phys, sp, R0.total, evals);
+    if (std::getenv("FIT_VERBOSE")) std::fprintf(stderr, "key %d: %d evaluations, %d generations, %d runs, %.1f s\n", j.key, evals, totalGens, runs, elapsed());
     return 0;
 }
