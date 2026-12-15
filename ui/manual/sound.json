@@ -209,6 +209,7 @@
         "voice.fry",
         "voice.vowel",
         "voice.vibRate",
+        "voice.vibDelay",
         "voice.vibReg",
         "voice.vib",
         "voice.scoop",
