@@ -519,7 +519,7 @@ module.exports = (H, assert) => {
       U.arrange.follow = follow; if (playing) C.exec('transport.play'); else C.exec('transport.stop'); await H.tick(2); H.frames(1);
       U.arrange.manualAt = -1e9; U.arrange.scroll = 4;
       assert(go(120, 0) > 0, 'right (playing ' + playing + ', follow ' + follow + ')'); assert(go(-120, 0) < 0, 'left');
-      assert(go(0, 3, { shiftKey: true }) > 0, 'shift and the wheel'); assert(go(0, -3, { shiftKey: true }) < 0, 'shift and the wheel back');
+      assert(go(0, 3, { shiftKey: true, deltaMode: 1 }) > 0, 'shift and the wheel'); assert(go(0, -3, { shiftKey: true, deltaMode: 1 }) < 0, 'shift and the wheel back'); // (three lines: one notch of the wheel)
     }
     C.exec('transport.stop'); await H.tick(1);
     // a section that starts left of the view: its names are drawn at the view's edge, not over the track names

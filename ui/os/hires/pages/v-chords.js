@@ -125,8 +125,7 @@ function draw(r) {
     actions: /** @type {[string, string, CommandArgs][]} */ ([['ch.new', 'prog.new', {}], ['ch.pdup', 'prog.dup', { p }], ['ch.ren', 'prog.rename', { p }], ['ch.pdel', 'prog.remove', { p }]]).map(([id, cmd, args]) => ({ id, cmd, args, label: '' })) });
   headerTools(c, r, p);
   if (view === 1) {
-    if (typeof V.chordVoices === 'function') V.chordVoices({ x: c.x, y: c.y, w: c.w, h: c.h }, p);
-    else { G.well(c.x + 6, c.y, c.w - 12, c.h - 6, 'well'); K.elide('ch.vnone', c.x + 16, c.y + 16, c.w - 32, 'VOICES', 'wellText'); }
+    V.chordVoices({ x: c.x, y: c.y, w: c.w, h: c.h }, p);
     return;
   }
   // the circle's panel, as wide as the circle is tall with the scales beside it; the table takes the rest
