@@ -119,6 +119,20 @@ const Field FM4_FIELDS[] = {
     { "posY", "TIME", "Every envelope slower or faster", 0 },
 };
 
+// ---- WIND (docs/WIND.md): a wind instrument simulated, not sampled. A saxophone: a reed beating on a conical bore,
+// its tone holes and bell, and the player's breath, lip, tongue, throat and voice (Reed.cpp, the bore's parts in
+// Bore.h). The model is the size: one simulation, four horns
+const Model WIND_MODELS[] = { SAX_SOPRANO, SAX_ALTO, SAX_TENOR, SAX_BARITONE };
+const Field WIND_FIELDS[] = {
+    { "pos", "BREATH", "How hard it is blown. Too little and only air comes", 0 },
+    { "posY", "LIP", "The embouchure: loose and dark to tight and thin, then bitten shut", 0 },
+    { "damp", "REED", "The reed, soft to hard", 0 },
+    { "cons", "TONGUE", "How each note starts, breath alone to a hard tongue", 0 },
+    { "breath", "NOISE", "Air in the tone", 0 },
+    { "snap", "GROWL", "The player hums into the horn", 0 },
+    { "posZ", "THROAT", "The vocal tract: open, or tuned to the note for altissimo", 0 },
+};
+
 template <class T, size_t N> constexpr int count(const T (&)[N]) { return int(N); }
 #define S88_KIND(name, tip, cost, M, F) { name, tip, cost, count(M), M, count(F), F }
 // (in the order of Model.h's OpType, from OP_PHYS)
@@ -133,6 +147,7 @@ const Def DEFS[] = {
     S88_KIND("CHAOS", "Chaotic oscillators and maps", 2, CHAOS_MODELS, CHAOS_FIELDS),
     S88_KIND("FM6", "Six-operator FM: 32 algorithms, its banks read", 4, FM6_MODELS, FM6_FIELDS),
     S88_KIND("FM4", "Four-operator FM: eight waves, its banks read", 3, FM4_MODELS, FM4_FIELDS),
+    S88_KIND("WIND", "Wind simulated: a reed, a cone, a player", 3, WIND_MODELS, WIND_FIELDS), // (Reed.cpp)
 };
 #undef S88_KIND
 

@@ -50,7 +50,7 @@ const NAMED = {
   t6: 'c6e', t6d: '738', t6l: 'ebf', t7: 'f7b', t7d: 'a35', t7l: 'fbd',
   // operator types
   opOFF: '667', opOSC: '5af', opFM: 'f73', opTABLE: '9d4', opPD: 'c6e', opPLUCK: 'fb2', opSAMPLE: '3cb', opVOICE: 'f7b', opDRUM: 'e44', opMANGLE: 'c93',
-  opPHYS: 'c96', opADD: '7cf', opSPECTRA: '9ad', opVECTOR: '6c8', opSPLICE: 'eb6', opSHAPER: 'd7c', opFORMANT: 'f9a', opCHAOS: 'e63', opFM6: '8bd', opFM4: 'bd8', // (spec 54; FM6 and FM4 spec 70)
+  opPHYS: 'c96', opADD: '7cf', opSPECTRA: '9ad', opVECTOR: '6c8', opSPLICE: 'eb6', opSHAPER: 'd7c', opFORMANT: 'f9a', opCHAOS: 'e63', opFM6: '8bd', opFM4: 'bd8', opWIND: 'db7', // (spec 54; FM6 and FM4 spec 70; WIND docs/WIND.md)
   // icons and pointers: the VGA sixteen, and each icon material as highlight, face and shade (the early-1990s desktops)
   vBlack: '000', vMaroon: '800', vGreen: '080', vOlive: '880', vNavy: '008', vPurple: '808', vTeal: '088', vSilver: 'ccc',
   vGrey: '888', vRed: 'f00', vLime: '0f0', vYellow: 'ff0', vBlue: '00f', vFuchsia: 'f0f', vAqua: '0ff', vWhite: 'fff',
