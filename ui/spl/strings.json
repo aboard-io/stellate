@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 2393,
+ "count": 2391,
  "strings": [
   {
    "id": "0047937377",
@@ -38,13 +38,6 @@
    ]
   },
   {
-   "id": "008881acf1",
-   "text": "Patch FILTER ENV OUT into LADDER CV 1 and play a few notes. Each one should open bright and close dark.",
-   "at": [
-    "studios/east-coast:30 step(ask)"
-   ]
-  },
-  {
    "id": "0091fc6499",
    "text": "Fold the melody",
    "at": [
@@ -55,7 +48,7 @@
    "id": "0102daff5b",
    "text": "Say it again",
    "at": [
-    "studios/form:17 formstep(goal)"
+    "studios/form:18 formstep(goal)"
    ]
   },
   {
@@ -211,13 +204,6 @@
    ]
   },
   {
-   "id": "035c776fa2",
-   "text": "Finish with the OUTRO. Then press PLAY THE SONG and hear the whole of it.",
-   "at": [
-    "studios/form:23 formstep(ask)"
-   ]
-  },
-  {
    "id": "037cd88291",
    "text": "Listen to the bass.",
    "at": [
@@ -289,13 +275,6 @@
    "text": " WHEELS",
    "at": [
     "songs/euclid:156 say"
-   ]
-  },
-  {
-   "id": "0480497c88",
-   "text": "B is a little late: its lines trail A's. Nudge it AHEAD, a push at a time, until the lines meet.",
-   "at": [
-    "studios/dj:24 djstep(ask)"
    ]
   },
   {
@@ -391,7 +370,7 @@
    "id": "05af13ccd1",
    "text": "Detune",
    "at": [
-    "studios/east-coast:16 bigknob(label)"
+    "studios/east-coast:17 knobrange(label)"
    ]
   },
   {
@@ -413,7 +392,7 @@
    "id": "05ec2a0b1d",
    "text": "Let chance move the filter",
    "at": [
-    "studios/east-coast:48 step(goal)"
+    "studios/east-coast:50 step(goal)"
    ]
   },
   {
@@ -542,7 +521,7 @@
    "id": "07e5894b78",
    "text": "Bend one sine with another",
    "at": [
-    "studios/west-coast:23 step(goal)"
+    "studios/west-coast:25 step(goal)"
    ]
   },
   {
@@ -571,7 +550,7 @@
    "id": "083062368c",
    "text": "Sound flows from sources (the oscillators) through shapers (the filter) to the amplifier. No path, no sound.",
    "at": [
-    "studios/east-coast:22 step(recap)"
+    "studios/east-coast:24 step(recap)"
    ]
   },
   {
@@ -616,16 +595,6 @@
     "wipes/12-anticlock:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "094b0a442c",
-   "text": "Raise TEMPO past {b}. Tap just the strongest beats.",
-   "at": [
-    "libraries/genre-room:453 step(ask)"
-   ],
-   "vars": [
-    "b"
-   ]
   },
   {
    "id": "0966856d88",
@@ -804,7 +773,7 @@
    "id": "0c15fd8ef4",
    "text": "Every key has a home chord, numeral one. Tap I.",
    "at": [
-    "studios/chords:12 chordstep(ask)"
+    "studios/chords:13 chordstep(ask)"
    ]
   },
   {
@@ -947,14 +916,6 @@
    "max": 180
   },
   {
-   "id": "0ea1b4f400",
-   "text": "Press PLAY. ",
-   "at": [
-    "libraries/genre-room:446 step(ask)",
-    "libraries/genre-room:456 step(ask)"
-   ]
-  },
-  {
    "id": "0edea9f02b",
    "text": "Pick MIRROR, then APPLY.",
    "at": [
@@ -1020,7 +981,7 @@
    "id": "0f95caa5bc",
    "text": "A low-pass filter keeps the harmonics below its cutoff. Down is darker, up is brighter. Here the cutoff follows the key.",
    "at": [
-    "studios/east-coast:27 step(recap)"
+    "studios/east-coast:29 step(recap)"
    ]
   },
   {
@@ -1137,6 +1098,13 @@
    ]
   },
   {
+   "id": "10f2764f37",
+   "text": "Mute LEAD alone. Listen to the ",
+   "at": [
+    "libraries/genre-ears:76 let ask"
+   ]
+  },
+  {
    "id": "11139bc8db",
    "text": "Follow Am, F, C and G. Hold each root for 16 steps. Start near A1.",
    "at": [
@@ -1177,7 +1145,7 @@
    "at": [
     "studios/acid-line:21 knobrange(label)",
     "studios/acid:24 takebar(label)",
-    "studios/east-coast:14 bigknob(label)"
+    "studios/east-coast:15 knobrange(label)"
    ]
   },
   {
@@ -1298,6 +1266,13 @@
    ]
   },
   {
+   "id": "12fbdd3aa0",
+   "text": "Turn SWING at the top down to 50, straight, and listen for the change in timing.",
+   "at": [
+    "libraries/genre-ears:36 step(ask)"
+   ]
+  },
+  {
    "id": "130df591e6",
    "text": "White marks the original",
    "at": [
@@ -1396,13 +1371,6 @@
    ]
   },
   {
-   "id": "14ebba6867",
-   "text": "B is the faster record, so it runs away from A. Slow it with the PITCH until the two tempos read the same.",
-   "at": [
-    "studios/dj:29 djstep(ask)"
-   ]
-  },
-  {
    "id": "14ec197d17",
    "text": "VELOCITY",
    "at": [
@@ -1421,13 +1389,6 @@
    "text": "Both scenes start with the same patterns.",
    "at": [
     "tutorials/rock:109 map:done"
-   ]
-  },
-  {
-   "id": "152390cd77",
-   "text": "Play again slowly. ",
-   "at": [
-    "libraries/genre-room:451 step(ask)"
    ]
   },
   {
@@ -1450,7 +1411,7 @@
    "at": [
     "studios/acid-line:21 knobrange(label)",
     "studios/acid:24 takebar(label)",
-    "studios/east-coast:14 bigknob(label)"
+    "studios/east-coast:15 knobrange(label)"
    ]
   },
   {
@@ -1531,6 +1492,13 @@
    "at": [
     "tutorials/acid:143 map:touch",
     "tutorials/rock:143 map:touch"
+   ]
+  },
+  {
+   "id": "16712208cf",
+   "text": "Drag the KEYS fader up, well under the lead.",
+   "at": [
+    "studios/mix:26 mixstep(ask)"
    ]
   },
   {
@@ -1673,13 +1641,6 @@
    ]
   },
   {
-   "id": "18df1a71a9",
-   "text": "IV steps away; V pulls hard back to I. Folk, blues and rock and roll are built on these three.",
-   "at": [
-    "studios/chords:15 chordstep(recap)"
-   ]
-  },
-  {
    "id": "18ec33ea94",
    "text": "Choose the background colour. Zero lets another layer through in Key mode.",
    "at": [
@@ -1780,13 +1741,6 @@
    ]
   },
   {
-   "id": "19fe7da0ba",
-   "text": "Another verse, another chorus. The chorus coming back is what people remember.",
-   "at": [
-    "studios/form:17 formstep(ask)"
-   ]
-  },
-  {
    "id": "1a0978884f",
    "text": "A changes the pitch of B very quickly. A is the modulator. It cycles twice for each cycle of B.",
    "at": [
@@ -1864,7 +1818,7 @@
    "id": "1b7698ad8c",
    "text": "That was a mix: tempo, the one, the beat, the bass, the fade. Open DJ DECKS and try any two songs.",
    "at": [
-    "studios/dj:51 djstep(recap)"
+    "studios/dj:52 djstep(recap)"
    ]
   },
   {
@@ -1952,6 +1906,13 @@
    ]
   },
   {
+   "id": "1d1a54ed71",
+   "text": "Drag a cable from FILTER ENV OUT to LADDER CV 1. Each note now opens bright and closes dark.",
+   "at": [
+    "studios/east-coast:32 step(ask)"
+   ]
+  },
+  {
    "id": "1d258ba9ae",
    "text": "Keep the beat running while you add the bass.",
    "at": [
@@ -2006,7 +1967,7 @@
    "text": "Env amount",
    "at": [
     "studios/acid:24 takebar(label)",
-    "studios/east-coast:15 bigknob(label)"
+    "studios/east-coast:16 knobrange(label)"
    ]
   },
   {
@@ -2053,13 +2014,6 @@
    "max": 40
   },
   {
-   "id": "1e2719ddc4",
-   "text": "Press PLAY: every section is yours now. Choose HEAR THE BAND to compare.",
-   "at": [
-    "libraries/genre-room:517 step(ask)"
-   ]
-  },
-  {
    "id": "1e7772071b",
    "text": "Undo the repeat. Select section 2 and press REPEAT.",
    "at": [
@@ -2084,7 +2038,7 @@
    "id": "1ee4605f8c",
    "text": "Slow enough and nobody hears the join. Now B is the record playing, and A is free for the next one.",
    "at": [
-    "studios/dj:46 djstep(recap)"
+    "studios/dj:47 djstep(recap)"
    ]
   },
   {
@@ -2230,7 +2184,7 @@
    "id": "20ed40ab21",
    "text": "A verse, then the chorus",
    "at": [
-    "studios/form:14 formstep(goal)"
+    "studios/form:15 formstep(goal)"
    ]
   },
   {
@@ -2347,13 +2301,6 @@
    ]
   },
   {
-   "id": "22209b423e",
-   "text": "Four chords of your own. End on I to finish, or on V to want more.",
-   "at": [
-    "studios/chords:22 chordstep(ask)"
-   ]
-  },
-  {
    "id": "2269d8c1ae",
    "text": "Open PRESET on SOUND and pick CUBE DRIVE GTR, under PLUCK.",
    "at": [
@@ -2364,7 +2311,7 @@
    "id": "228e8722e5",
    "text": "Filter decay",
    "at": [
-    "studios/east-coast:15 bigknob(label)"
+    "studios/east-coast:16 knobrange(label)"
    ]
   },
   {
@@ -2426,6 +2373,13 @@
     "pictures/sundown:52 design.control tip="
    ],
    "max": 140
+  },
+  {
+   "id": "236b626a44",
+   "text": "Press ANOTHER. Listen for a change in touch, pace or distance.",
+   "at": [
+    "libraries/genre-room:459 step(ask)"
+   ]
   },
   {
    "id": "2374d14ad3",
@@ -2508,7 +2462,7 @@
    "id": "245ac90052",
    "text": "Make two oscillators beat",
    "at": [
-    "studios/east-coast:38 step(goal)"
+    "studios/east-coast:40 step(goal)"
    ]
   },
   {
@@ -2522,7 +2476,7 @@
    "id": "248a64d7b6",
    "text": "vi is the minor one, the bittersweet chord in the middle. These four, round and round, are half the radio.",
    "at": [
-    "studios/chords:17 chordstep(recap)"
+    "studios/chords:18 chordstep(recap)"
    ]
   },
   {
@@ -2612,6 +2566,13 @@
     "effects/tape:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "25dfc78a97",
+   "text": "Drag a cable from LFO TRI to OSC 1 PITCH, then another from LFO TRI to OSC 2 PITCH.",
+   "at": [
+    "studios/east-coast:47 step(ask)"
+   ]
   },
   {
    "id": "25e4a7dcb2",
@@ -2718,13 +2679,6 @@
    "text": "The lead is what you hum on the way home. It sits on top, as loud as the beat.",
    "at": [
     "studios/mix:24 mixstep(recap)"
-   ]
-  },
-  {
-   "id": "280ccea2bb",
-   "text": "Mute only LEAD. Listen to the ",
-   "at": [
-    "libraries/genre-ears:76 let ask"
    ]
   },
   {
@@ -2878,6 +2832,13 @@
    "max": 40
   },
   {
+   "id": "2a3b982f27",
+   "text": "Tap vi, IV, I, V: the same four, starting on the minor one.",
+   "at": [
+    "studios/chords:19 chordstep(ask)"
+   ]
+  },
+  {
    "id": "2a6da96aa5",
    "text": "Which felt better, one bar or two? Set LEN on the first clip to keep your choice.",
    "at": [
@@ -2936,6 +2897,13 @@
    "max": 40
   },
   {
+   "id": "2ae6fdc69c",
+   "text": "B is a little late, its lines trail A's. Press AHEAD, a push at a time, until the lines meet.",
+   "at": [
+    "studios/dj:25 djstep(ask)"
+   ]
+  },
+  {
    "id": "2aedf209a3",
    "text": "The pictures now overlap. Watch one fade into the other.",
    "at": [
@@ -2986,17 +2954,10 @@
    ]
   },
   {
-   "id": "2b869a5990",
-   "text": "Leave only KEYS on. Listen to the ",
-   "at": [
-    "libraries/genre-ears:69 step(ask)"
-   ]
-  },
-  {
    "id": "2b93692d75",
    "text": "Sample and hold catches noise at a steady rate. Each step is a new random cutoff: the sound of a lab in 1970.",
    "at": [
-    "studios/east-coast:52 step(recap)"
+    "studios/east-coast:54 step(recap)"
    ]
   },
   {
@@ -3017,13 +2978,6 @@
     "wipes/30-bands:1 @title"
    ],
    "max": 16
-  },
-  {
-   "id": "2bc40372a2",
-   "text": "Press NEW PATH, then click in the cube three times. The point walks your path with every note.",
-   "at": [
-    "studios/cubes:19 cubestep(ask)"
-   ]
   },
   {
    "id": "2bccf55314",
@@ -3161,13 +3115,6 @@
    ]
   },
   {
-   "id": "2e41621c5c",
-   "text": "The song starts at home. Click the arrows P, L, R or a fifth to add a chord one move away. Make four.",
-   "at": [
-    "studios/cubes:35 cubestep(ask)"
-   ]
-  },
-  {
    "id": "2e7d709083",
    "text": "Choose a second input. Increase Release and listen to each band hold its level longer.",
    "at": [
@@ -3293,6 +3240,13 @@
    ]
   },
   {
+   "id": "30a7318395",
+   "text": "Chords fill in behind. Too loud and they bury the lead. Just under, and the song feels full.",
+   "at": [
+    "studios/mix:28 mixstep(recap)"
+   ]
+  },
+  {
    "id": "30e504c829",
    "text": "DOWN",
    "at": [
@@ -3338,7 +3292,7 @@
    "id": "314f91bc0a",
    "text": "Regeneration feeds the filter back into itself, so it rings at its cutoff. Near the top it sings on its own.",
    "at": [
-    "studios/east-coast:37 step(recap)"
+    "studios/east-coast:39 step(recap)"
    ]
   },
   {
@@ -3349,10 +3303,10 @@
    ]
   },
   {
-   "id": "31bc426b0d",
-   "text": "Add a chip, then click three places in the cube. Each place is a tick of the chip's cube registers.",
+   "id": "3181330790",
+   "text": "Drag a cable from S AND H OUT to LADDER CV 2. The line now burbles differently every bar.",
    "at": [
-    "studios/cubes:43 cubestep(ask)"
+    "studios/east-coast:52 step(ask)"
    ]
   },
   {
@@ -3442,13 +3396,6 @@
    "text": "Turn DECAY down under a fifth. Each note should open with a blip and snap shut.",
    "at": [
     "studios/acid-line:62 step(ask)"
-   ]
-  },
-  {
-   "id": "32969fc55f",
-   "text": "The middle is crowded: kick, bass and lead. Turn the keys to one side.",
-   "at": [
-    "studios/mix:30 mixstep(ask)"
    ]
   },
   {
@@ -3600,13 +3547,6 @@
    "max": 180
   },
   {
-   "id": "345b32f5c4",
-   "text": "I, V, vi, IV: the four chords of a hundred hits.",
-   "at": [
-    "studios/chords:16 chordstep(ask)"
-   ]
-  },
-  {
    "id": "34690a37a7",
    "text": "Jacks: IN; OUT. Knobs: CUTOFF, PEAK.",
    "at": [
@@ -3635,7 +3575,7 @@
    "id": "34adfdf868",
    "text": "A low pass gate opens tone and level together and closes slowly. A short pulse in and the sound is plucked, not held.",
    "at": [
-    "studios/west-coast:22 step(recap)"
+    "studios/west-coast:24 step(recap)"
    ]
   },
   {
@@ -3773,17 +3713,10 @@
    ]
   },
   {
-   "id": "3677ffd453",
-   "text": "Leave only LEAD on. Follow the ",
-   "at": [
-    "libraries/genre-ears:29 step(ask)"
-   ]
-  },
-  {
    "id": "367d42657c",
    "text": "Bloom fall",
    "at": [
-    "studios/west-coast:16 bigknob(label)"
+    "studios/west-coast:17 knobrange(label)"
    ]
   },
   {
@@ -3798,7 +3731,7 @@
    "id": "368f972576",
    "text": "Strike fall",
    "at": [
-    "studios/west-coast:15 bigknob(label)"
+    "studios/west-coast:16 knobrange(label)"
    ]
   },
   {
@@ -3827,13 +3760,6 @@
    "text": "Kick on one and three, snare on two and four, hats every two steps.",
    "at": [
     "courses/drums:58 guide(prompt)"
-   ]
-  },
-  {
-   "id": "374dc9b439",
-   "text": "Unmute every part. Follow the ",
-   "at": [
-    "libraries/genre-ears:90 step(ask)"
    ]
   },
   {
@@ -4131,13 +4057,6 @@
    ]
   },
   {
-   "id": "3ab7294230",
-   "text": "Mute everything but the DRUMS. Count along out loud: ",
-   "at": [
-    "libraries/genre-ears:23 step(ask)"
-   ]
-  },
-  {
    "id": "3aca24027f",
    "text": "Channel 8",
    "at": [
@@ -4149,7 +4068,7 @@
    "id": "3aef9ddd39",
    "text": "The function's fall is how long the gate stays open. Short is a pluck, long is a bell. You have built the West Coast voice.",
    "at": [
-    "studios/west-coast:47 step(recap)"
+    "studios/west-coast:49 step(recap)"
    ]
   },
   {
@@ -4244,6 +4163,20 @@
    ]
   },
   {
+   "id": "3c499bb6d1",
+   "text": "Turn the RESONANCE knob up past the middle. Listen for a whistle riding each note.",
+   "at": [
+    "studios/east-coast:37 step(ask)"
+   ]
+  },
+  {
+   "id": "3c5d80ff58",
+   "text": "Drag the BASS fader up until it sits a little under the drums.",
+   "at": [
+    "studios/mix:18 mixstep(ask)"
+   ]
+  },
+  {
    "id": "3c5f5adeae",
    "text": "Add an alto on Upper and tenor and bass on Lower. Keep the tune.",
    "at": [
@@ -4302,13 +4235,6 @@
     "examples/cube-gravel:6 say",
     "examples/cube-pipe:8 say",
     "examples/cube-tide:8 say"
-   ]
-  },
-  {
-   "id": "3cf183bd0e",
-   "text": "Press PLAY. Drag the point in any of the three squares and listen to the keys change.",
-   "at": [
-    "studios/cubes:15 cubestep(ask)"
    ]
   },
   {
@@ -4396,7 +4322,7 @@
    "id": "3e1b440107",
    "text": "Cross over",
    "at": [
-    "studios/dj:42 djstep(goal)"
+    "studios/dj:43 djstep(goal)"
    ]
   },
   {
@@ -4425,7 +4351,7 @@
    "id": "3f4a01e9c3",
    "text": "Gate lag",
    "at": [
-    "studios/west-coast:16 bigknob(label)"
+    "studios/west-coast:17 knobrange(label)"
    ]
   },
   {
@@ -4439,7 +4365,7 @@
    "id": "3f605f69d1",
    "text": "Let chance in",
    "at": [
-    "studios/west-coast:38 step(goal)"
+    "studios/west-coast:40 step(goal)"
    ]
   },
   {
@@ -4482,6 +4408,13 @@
    ]
   },
   {
+   "id": "404e9a37fd",
+   "text": "Every fader is down. Drag the DRUMS fader up to about three quarters.",
+   "at": [
+    "studios/mix:14 mixstep(ask)"
+   ]
+  },
+  {
    "id": "406bdde753",
    "text": "Press REPEAT. The same scene now plays for another three bars.",
    "at": [
@@ -4501,13 +4434,6 @@
    "text": "Hold a note and listen to a single steady pitch.",
    "at": [
     "voices/sine:1 header"
-   ]
-  },
-  {
-   "id": "40c4bc5499",
-   "text": "Patch COMPLEX OSC FINAL into GATE IN, and STRIKE OUT into GATE CV. Play a key: it should ring like a struck bar.",
-   "at": [
-    "studios/west-coast:20 step(ask)"
    ]
   },
   {
@@ -4605,6 +4531,13 @@
    "text": "Count one bar",
    "at": [
     "libraries/genre-room:447 step(goal)"
+   ]
+  },
+  {
+   "id": "420e0ee0c9",
+   "text": "One drum each time. Tap KICK, SNARE or HAT.",
+   "at": [
+    "studios/ear:18 earstep(ask)"
    ]
   },
   {
@@ -4713,6 +4646,13 @@
    "text": "THE FILTER MOVING",
    "at": [
     "lessons/acid:64 step(title)"
+   ]
+  },
+  {
+   "id": "441dbc0010",
+   "text": "Turn the RATIO knob up a little. Off the whole numbers it clangs like a gong.",
+   "at": [
+    "studios/west-coast:32 step(ask)"
    ]
   },
   {
@@ -4875,24 +4815,10 @@
    "max": 180
   },
   {
-   "id": "46372e4bda",
-   "text": "Hold a key and turn CUTOFF on the LADDER down until the buzz is gone and only a warm hum is left.",
-   "at": [
-    "studios/east-coast:25 step(ask)"
-   ]
-  },
-  {
    "id": "4641b5f30d",
    "text": "Acid fills gaps as the pattern repeats. Listen for a new rhythm.",
    "at": [
     "lessons/acid:50 say"
-   ]
-  },
-  {
-   "id": "464e435ea6",
-   "text": "Turn INDEX on the COMPLEX OSC up. Hold a key and listen for the sine growing metal and bells.",
-   "at": [
-    "studios/west-coast:25 step(ask)"
    ]
   },
   {
@@ -4926,6 +4852,13 @@
     "pictures/sundown:53 design.control tip="
    ],
    "max": 140
+  },
+  {
+   "id": "46c86fc886",
+   "text": "Mute every part but BASS and LEAD. Hum the steady note while the voice above it moves.",
+   "at": [
+    "libraries/genre-ears:48 step(ask)"
+   ]
   },
   {
    "id": "46cf1bc885",
@@ -4971,13 +4904,6 @@
    ]
   },
   {
-   "id": "480e27d91c",
-   "text": "Deck A has a record on it. Press PLAY.",
-   "at": [
-    "studios/dj:14 djstep(ask)"
-   ]
-  },
-  {
    "id": "481e6a9d1f",
    "text": "Eight strips slide in one after another. For four broad steps, change 8 to 4 and 16 to 37.",
    "at": [
@@ -5020,13 +4946,6 @@
    "max": 40
   },
   {
-   "id": "490ee3cfa3",
-   "text": "Leave DRUMS and BASS on. Listen for the notes that land with the kick.",
-   "at": [
-    "libraries/genre-ears:63 step(ask)"
-   ]
-  },
-  {
    "id": "4938cb0fd8",
    "text": " BPM; ten minutes at most",
    "at": [
@@ -5038,13 +4957,6 @@
    "text": "The same, as the cable station hears it. Where did it go",
    "at": [
     "presets/inserts:240 map:about"
-   ]
-  },
-  {
-   "id": "4951f57d62",
-   "text": "One chord. Is it bright, or dark?",
-   "at": [
-    "studios/ear:21 earstep(ask)"
    ]
   },
   {
@@ -5067,7 +4979,7 @@
    "id": "49b71cfc6d",
    "text": "FORM",
    "at": [
-    "studios/form:8 map:title"
+    "studios/form:9 map:title"
    ]
   },
   {
@@ -5090,7 +5002,7 @@
    "id": "4a633df236",
    "text": "The intro tells you where you are: the tempo, the sound, the key. Then the song can begin.",
    "at": [
-    "studios/form:13 formstep(recap)"
+    "studios/form:14 formstep(recap)"
    ]
   },
   {
@@ -5105,13 +5017,6 @@
    "text": "Towers",
    "at": [
     "pictures/80-city:9 slider(label)"
-   ]
-  },
-  {
-   "id": "4aa71d151b",
-   "text": "Tap the lead rhythm. Choose ANOTHER and try tapping it again. Where does it change?",
-   "at": [
-    "libraries/genre-ears:95 step(ask)"
    ]
   },
   {
@@ -5203,6 +5108,13 @@
    "text": "Tap twice with your left hand for each beat. Count ONE and TWO and THREE and FOUR and.",
    "at": [
     "lessons/three:22 say"
+   ]
+  },
+  {
+   "id": "4bc9f363fb",
+   "text": "B is the faster record. Drag its PITCH down until the two tempos read the same.",
+   "at": [
+    "studios/dj:30 djstep(ask)"
    ]
   },
   {
@@ -5337,6 +5249,13 @@
    "at": [
     "courses/counterpoint:158 @focus",
     "studios/fux:34 map:goal"
+   ]
+  },
+  {
+   "id": "4dc8ce2ea4",
+   "text": "Turn the STRIKE FALL knob up past a third, so each note rings out before the gate closes.",
+   "at": [
+    "studios/west-coast:47 step(ask)"
    ]
   },
   {
@@ -5517,7 +5436,7 @@
    "id": "505669e33f",
    "text": "Fold it",
    "at": [
-    "studios/west-coast:33 step(goal)"
+    "studios/west-coast:35 step(goal)"
    ]
   },
   {
@@ -5560,14 +5479,7 @@
    "id": "5109decf79",
    "text": "Beatmatch",
    "at": [
-    "studios/dj:32 djstep(goal)"
-   ]
-  },
-  {
-   "id": "5113e16541",
-   "text": "Patch BLOOM OUT into COMPLEX OSC TIMBRE. Each note now opens folded and bright, then softens.",
-   "at": [
-    "studios/west-coast:35 step(ask)"
+    "studios/dj:33 djstep(goal)"
    ]
   },
   {
@@ -5859,6 +5771,13 @@
    ]
   },
   {
+   "id": "5560d4ec61",
+   "text": "Tap four chords of your own. End on I to finish, or on V to want more.",
+   "at": [
+    "studios/chords:23 chordstep(ask)"
+   ]
+  },
+  {
    "id": "556744166c",
    "text": "Tap a section to edit it or cue it for the next bar.",
    "at": [
@@ -5995,7 +5914,7 @@
    "id": "5758cce8fd",
    "text": "The lines moving past are its beats. A bright line starts each bar: one, two, three, four.",
    "at": [
-    "studios/dj:16 djstep(recap)"
+    "studios/dj:17 djstep(recap)"
    ]
   },
   {
@@ -6055,13 +5974,6 @@
    "text": "mark ",
    "at": [
     "libraries/cube:222 fail"
-   ]
-  },
-  {
-   "id": "582c5ab688",
-   "text": "Turn FALL on STRIKE up past 600 so each note rings out before the gate closes.",
-   "at": [
-    "studios/west-coast:45 step(ask)"
    ]
   },
   {
@@ -6191,6 +6103,13 @@
    ]
   },
   {
+   "id": "5a2f8c5113",
+   "text": "Mute every part but KEYS and LEAD. ",
+   "at": [
+    "libraries/genre-ears:57 step(ask)"
+   ]
+  },
+  {
    "id": "5a4c688a49",
    "text": "Find both marks at once.",
    "at": [
@@ -6204,6 +6123,13 @@
     "clip-mangles/08-bar:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "5a8a855a80",
+   "text": "One chord each time. Bright is MAJOR, dark is MINOR. Tap which.",
+   "at": [
+    "studios/ear:21 earstep(ask)"
+   ]
   },
   {
    "id": "5a974d2f5a",
@@ -6292,6 +6218,13 @@
    ]
   },
   {
+   "id": "5bab887366",
+   "text": "Deck A has a record on it. Press PLAY A.",
+   "at": [
+    "studios/dj:15 djstep(ask)"
+   ]
+  },
+  {
    "id": "5bba8fd3dc",
    "text": "A pluck",
    "at": [
@@ -6337,19 +6270,19 @@
    "max": 180
   },
   {
-   "id": "5ca880692d",
-   "text": "The same four, starting on the minor one: vi, IV, I, V.",
-   "at": [
-    "studios/chords:18 chordstep(ask)"
-   ]
-  },
-  {
    "id": "5caa38fe84",
    "text": "Build the beat, write a bass line that squelches, then answer it",
    "at": [
     "studios/acid-line:3 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "5d0df212e1",
+   "text": "A scale going up. Tap MAJOR or MINOR.",
+   "at": [
+    "studios/ear:30 earstep(ask)"
+   ]
   },
   {
    "id": "5d12bd5355",
@@ -6670,6 +6603,13 @@
    ]
   },
   {
+   "id": "61ffed5c8c",
+   "text": "Ending on V asks a question. Ending on I answers it. That pull is what makes chords move.",
+   "at": [
+    "studios/chords:24 chordstep(recap)"
+   ]
+  },
+  {
    "id": "62222c666e",
    "text": "Formant",
    "at": [
@@ -6714,6 +6654,16 @@
    ]
   },
   {
+   "id": "6296ad3baf",
+   "text": "Raise BPM at the top past {b}. Tap only the strongest beats.",
+   "at": [
+    "libraries/genre-room:453 step(ask)"
+   ],
+   "vars": [
+    "b"
+   ]
+  },
+  {
    "id": "62b57a2dc3",
    "text": "Press SMART MIX. Listen again. Did the kick become clearer? Use Undo if you liked your balance better.",
    "at": [
@@ -6754,7 +6704,7 @@
    "id": "6341980783",
    "text": "An envelope is a shape in time, started by each key. Into the cutoff it gives every note a pluck: the bass of a thousand records.",
    "at": [
-    "studios/east-coast:32 step(recap)"
+    "studios/east-coast:34 step(recap)"
    ]
   },
   {
@@ -6937,20 +6887,6 @@
    ]
   },
   {
-   "id": "651788ddc1",
-   "text": "A scale, up. Major, or minor?",
-   "at": [
-    "studios/ear:30 earstep(ask)"
-   ]
-  },
-  {
-   "id": "653766bb35",
-   "text": "Leave only LEAD on. Listen for the end of the cantor's phrase.",
-   "at": [
-    "libraries/genre-ears:81 step(ask)"
-   ]
-  },
-  {
    "id": "65457bc9a4",
    "text": "is up. CUTOFF is a harmonic of the note. ENV MOD is how far CV opens it, ACCENT how far an accented note opens it",
    "at": [
@@ -6961,7 +6897,7 @@
    "id": "655a808288",
    "text": "Intro, verse, chorus, verse, chorus, bridge, chorus, outro: the shape of most songs you know.",
    "at": [
-    "studios/form:25 formstep(recap)"
+    "studios/form:26 formstep(recap)"
    ]
   },
   {
@@ -7063,17 +6999,6 @@
    "max": 14
   },
   {
-   "id": "6664a23957",
-   "text": "Raise the TEMPO past {b}. Does it still sound like {n}?",
-   "at": [
-    "libraries/genre-ears:42 step(ask)"
-   ],
-   "vars": [
-    "b",
-    "n"
-   ]
-  },
-  {
    "id": "6669d57133",
    "text": "Settled or tense?",
    "at": [
@@ -7150,7 +7075,7 @@
    "id": "6747d898ae",
    "text": "Two oscillators a few cents apart drift in and out of phase. The beating is what makes a modular bass sound wide.",
    "at": [
-    "studios/east-coast:42 step(recap)"
+    "studios/east-coast:44 step(recap)"
    ]
   },
   {
@@ -7216,6 +7141,13 @@
    ]
   },
   {
+   "id": "68663d6221",
+   "text": "Two basslines at once is mud. One record owns the bottom. The swap is the moment the floor feels.",
+   "at": [
+    "studios/dj:42 djstep(recap)"
+   ]
+  },
+  {
    "id": "68836c550e",
    "text": "Core",
    "at": [
@@ -7253,17 +7185,21 @@
    "max": 40
   },
   {
-   "id": "69b2fff5db",
-   "text": "Turn REGEN on the LADDER up past the middle. Listen for a whistle riding the sweep.",
-   "at": [
-    "studios/east-coast:35 step(ask)"
-   ]
-  },
-  {
    "id": "6a20d919ef",
    "text": "bite",
    "at": [
     "examples/cube-growl:19 say"
+   ]
+  },
+  {
+   "id": "6a2b6bc9b2",
+   "text": "Lower BPM at the top below {b}. Count {m}.",
+   "at": [
+    "libraries/genre-room:448 step(ask)"
+   ],
+   "vars": [
+    "b",
+    "m"
    ]
   },
   {
@@ -7481,6 +7417,20 @@
    ]
   },
   {
+   "id": "6cf4cfc02d",
+   "text": "Mute every part but DRUMS and BASS. Listen for the notes that land with the kick.",
+   "at": [
+    "libraries/genre-ears:63 step(ask)"
+   ]
+  },
+  {
+   "id": "6d19297cfd",
+   "text": "Press PLAY IT. Two notes: does the second go up, or down? Tap your answer.",
+   "at": [
+    "studios/ear:15 earstep(ask)"
+   ]
+  },
+  {
    "id": "6d39c25321",
    "text": "Move one control as each new pass is recorded. A beat follows the song tempo. Hertz keeps its own time.",
    "at": [
@@ -7575,14 +7525,14 @@
    "id": "6e210180cc",
    "text": "Start sad",
    "at": [
-    "studios/chords:18 chordstep(goal)"
+    "studios/chords:19 chordstep(goal)"
    ]
   },
   {
    "id": "6e2263b60b",
    "text": "The bridge is new chords and a new feeling. After it, the last chorus sounds like coming home.",
    "at": [
-    "studios/form:22 formstep(recap)"
+    "studios/form:23 formstep(recap)"
    ]
   },
   {
@@ -7655,7 +7605,7 @@
    "id": "6f32411ee6",
    "text": "Away and home",
    "at": [
-    "studios/chords:14 chordstep(goal)"
+    "studios/chords:15 chordstep(goal)"
    ]
   },
   {
@@ -7751,13 +7701,6 @@
    "max": 180
   },
   {
-   "id": "70716730c0",
-   "text": "Choose HEAR THE BAND: a ",
-   "at": [
-    "libraries/genre-room:492 step(ask)"
-   ]
-  },
-  {
    "id": "70792e3859",
    "text": "Playback bends the running loop. Other targets change the next copy.",
    "at": [
@@ -7801,7 +7744,7 @@
    "text": "Home",
    "at": [
     "lessons/home:7 step(title)",
-    "studios/chords:12 chordstep(goal)"
+    "studios/chords:13 chordstep(goal)"
    ]
   },
   {
@@ -7851,6 +7794,13 @@
    "text": "Four low-pass stages soften loud peaks. The last stage feeds back into the first one sample later.",
    "at": [
     "effects/ota-filter:6 about"
+   ]
+  },
+  {
+   "id": "71c0a7b9ec",
+   "text": "Mute every part but LEAD. Follow the ",
+   "at": [
+    "libraries/genre-ears:29 step(ask)"
    ]
   },
   {
@@ -7995,14 +7945,14 @@
    "id": "73d37670a4",
    "text": "I is home. A song can wander anywhere, and it sounds finished when it comes back here.",
    "at": [
-    "studios/chords:13 chordstep(recap)"
+    "studios/chords:14 chordstep(recap)"
    ]
   },
   {
    "id": "73e47d4a5a",
    "text": "The end",
    "at": [
-    "studios/form:23 formstep(goal)"
+    "studios/form:24 formstep(goal)"
    ]
   },
   {
@@ -8045,7 +7995,7 @@
    "id": "7476f39f1a",
    "text": "Swap the bass",
    "at": [
-    "studios/dj:37 djstep(goal)"
+    "studios/dj:38 djstep(goal)"
    ]
   },
   {
@@ -8096,7 +8046,7 @@
    "id": "74fd6d03c9",
    "text": "Ring longer",
    "at": [
-    "studios/west-coast:43 step(goal)"
+    "studios/west-coast:45 step(goal)"
    ]
   },
   {
@@ -8111,6 +8061,13 @@
    "text": "How hard each key was struck, 0 to 1: an accented step strikes hardest. Into a filter's CV it opens accented notes",
    "at": [
     "libraries/east:147 @module about"
+   ]
+  },
+  {
+   "id": "75247150f9",
+   "text": "Next time round, listen for the change coming a beat early.",
+   "at": [
+    "libraries/genre-room:457 step(recap)"
    ]
   },
   {
@@ -8331,7 +8288,7 @@
    "id": "78239d40a3",
    "text": "Tempo first, then the beat. Two records, one pulse: that is beatmatching.",
    "at": [
-    "studios/dj:36 djstep(recap)"
+    "studios/dj:37 djstep(recap)"
    ]
   },
   {
@@ -8428,14 +8385,14 @@
    "id": "79483fe982",
    "text": "Add vibrato",
    "at": [
-    "studios/east-coast:43 step(goal)"
+    "studios/east-coast:45 step(goal)"
    ]
   },
   {
    "id": "794f65e9d2",
    "text": "Ratio",
    "at": [
-    "studios/west-coast:14 bigknob(label)"
+    "studios/west-coast:15 knobrange(label)"
    ]
   },
   {
@@ -8505,13 +8462,6 @@
    ]
   },
   {
-   "id": "7a96046b68",
-   "text": "Two notes. Does the second go up, or down?",
-   "at": [
-    "studios/ear:15 earstep(ask)"
-   ]
-  },
-  {
    "id": "7aa8eb05af",
    "text": "The empty song is ready.",
    "at": [
@@ -8548,13 +8498,6 @@
    "text": "A scene remembers the patterns on each track. ADD puts that scene at the end of the song.",
    "at": [
     "tutorials/acid:152 map:guide"
-   ]
-  },
-  {
-   "id": "7b8c082564",
-   "text": "Patch S AND H OUT into LADDER CV 2 and press play. The pattern burbles differently every bar.",
-   "at": [
-    "studios/east-coast:50 step(ask)"
    ]
   },
   {
@@ -8727,6 +8670,13 @@
    ]
   },
   {
+   "id": "7e8681ed21",
+   "text": "Tap BRIDGE, then CHORUS: somewhere the song has not been, then home.",
+   "at": [
+    "studios/form:21 formstep(ask)"
+   ]
+  },
+  {
    "id": "7e96ea1f1a",
    "text": "Raise the density to pack more rings into the same space.",
    "at": [
@@ -8828,13 +8778,6 @@
    "text": "EAR TRAINING",
    "at": [
     "studios/ear:11 map:title"
-   ]
-  },
-  {
-   "id": "80b8828dd5",
-   "text": "Patch LFO TRI into the PITCH of both oscillators, then hold a high note.",
-   "at": [
-    "studios/east-coast:45 step(ask)"
    ]
   },
   {
@@ -9005,10 +8948,24 @@
    "max": 40
   },
   {
+   "id": "833fc59893",
+   "text": "Mute every part but DRUMS. Count along out loud: ",
+   "at": [
+    "libraries/genre-ears:23 step(ask)"
+   ]
+  },
+  {
    "id": "834fc88a41",
    "text": "Tap near the start.",
    "at": [
     "tutorials/return:27 map:touch"
+   ]
+  },
+  {
+   "id": "83a3d855d7",
+   "text": "Bring every part back. Follow the ",
+   "at": [
+    "libraries/genre-ears:90 step(ask)"
    ]
   },
   {
@@ -9051,13 +9008,6 @@
    "max": 30
   },
   {
-   "id": "84510d971a",
-   "text": "Both records play, but only A has its bass. Take A's LOW all the way down, and bring B's up.",
-   "at": [
-    "studios/dj:39 djstep(ask)"
-   ]
-  },
-  {
    "id": "846b559f0c",
    "text": "Three bands lock into the station mark. Let the last colour land before the call letters appear.",
    "at": [
@@ -9077,13 +9027,6 @@
    "text": "Only notes above it move.",
    "at": [
     "panels/fold:7 caption(label)"
-   ]
-  },
-  {
-   "id": "847f4dd89a",
-   "text": "Record B waits at its first beat. Press PLAY just as one of A's bright lines reaches the middle.",
-   "at": [
-    "studios/dj:19 djstep(ask)"
    ]
   },
   {
@@ -9271,13 +9214,6 @@
    ]
   },
   {
-   "id": "8735f19a61",
-   "text": "Bring in the keys, well under the lead. They fill the room; they do not talk over the tune.",
-   "at": [
-    "studios/mix:26 mixstep(ask)"
-   ]
-  },
-  {
    "id": "875771aab4",
    "text": "Hear your new ending.",
    "at": [
@@ -9389,17 +9325,17 @@
    ]
   },
   {
+   "id": "894ce46b4c",
+   "text": "Press HEAR THE BAND for a ",
+   "at": [
+    "libraries/genre-room:492 step(ask)"
+   ]
+  },
+  {
    "id": "8954f44514",
    "text": "The analog cube five voices wide, the lush ensemble into a sky of shimmer",
    "at": [
     "presets/chains:35 map:about"
-   ]
-  },
-  {
-   "id": "89abd9e6f8",
-   "text": "Press PLAY. Can you tap the pulse and hum the tune together?",
-   "at": [
-    "libraries/genre-room:462 step(ask)"
    ]
   },
   {
@@ -9427,7 +9363,7 @@
    "id": "8a1b9da502",
    "text": "Nudge it in",
    "at": [
-    "studios/dj:22 djstep(goal)"
+    "studios/dj:23 djstep(goal)"
    ]
   },
   {
@@ -9589,6 +9525,13 @@
    "max": 40
   },
   {
+   "id": "8c5ab75927",
+   "text": "Only A has its bass. Drag LOW A all the way down, then bring LOW B up.",
+   "at": [
+    "studios/dj:40 djstep(ask)"
+   ]
+  },
+  {
    "id": "8c5ec4edfe",
    "text": "Kick",
    "at": [
@@ -9633,6 +9576,13 @@
     "studios/tool-ring-modulator:3 @about"
    ],
    "max": 80
+  },
+  {
+   "id": "8cc82871c9",
+   "text": "LFO 1 wobbles the keys' filter. Click another shape, then drag the point between two shapes.",
+   "at": [
+    "studios/cubes:31 cubestep(ask)"
+   ]
   },
   {
    "id": "8d0cb4e740",
@@ -9692,6 +9642,13 @@
    "max": 14
   },
   {
+   "id": "8de561a85b",
+   "text": "The room hears only A. Slide the crossfader to B slowly, over eight beats or more.",
+   "at": [
+    "studios/dj:45 djstep(ask)"
+   ]
+  },
+  {
    "id": "8de678b612",
    "text": "DRAW IN PAD",
    "at": [
@@ -9703,7 +9660,7 @@
    "text": "Timbre",
    "at": [
     "racks/west-coast:15 design.control label=",
-    "studios/west-coast:15 bigknob(label)"
+    "studios/west-coast:16 knobrange(label)"
    ],
    "max": 16
   },
@@ -9718,14 +9675,14 @@
    "id": "8dfbf4db2b",
    "text": "Four chords of pop",
    "at": [
-    "studios/chords:16 chordstep(goal)"
+    "studios/chords:17 chordstep(goal)"
    ]
   },
   {
    "id": "8e0bf45335",
    "text": "Repetition is the hook. By the second chorus the listener sings along.",
    "at": [
-    "studios/form:19 formstep(recap)"
+    "studios/form:20 formstep(recap)"
    ]
   },
   {
@@ -9762,6 +9719,13 @@
    "text": "A big kit, smashed and punched, in a gated reverb and a big room",
    "at": [
     "presets/chains:45 map:about"
+   ]
+  },
+  {
+   "id": "8ec4f34c5a",
+   "text": "Two notes each time. Tap OCTAVE, FIFTH or THIRD.",
+   "at": [
+    "studios/ear:24 earstep(ask)"
    ]
   },
   {
@@ -9858,6 +9822,13 @@
     "pictures/diamonds:65 design.control tip="
    ],
    "max": 140
+  },
+  {
+   "id": "9017dfabb3",
+   "text": "Drag a cable from UNCERTAINTY SMOOTH to COMPLEX OSC INDEX. Now no two notes sound quite alike.",
+   "at": [
+    "studios/west-coast:42 step(ask)"
+   ]
   },
   {
    "id": "901de8c64d",
@@ -10047,6 +10018,13 @@
    "max": 14
   },
   {
+   "id": "9230de27d4",
+   "text": "Tap along with the lead. Press ANOTHER for a new song from the same rules, and tap again.",
+   "at": [
+    "libraries/genre-ears:95 step(ask)"
+   ]
+  },
+  {
    "id": "923222ebbf",
    "text": "The filter decides how bright the saw is. Closed, the line is dark. The next steps open it again, note by note.",
    "at": [
@@ -10068,10 +10046,10 @@
    ]
   },
   {
-   "id": "92a643a705",
-   "text": "Press PLAY and listen to a new ",
+   "id": "92a4a9fb90",
+   "text": "The middle is crowded. Drag the KEYS pan to one side.",
    "at": [
-    "libraries/genre-ears:16 step(ask)"
+    "studios/mix:30 mixstep(ask)"
    ]
   },
   {
@@ -10095,6 +10073,13 @@
    "text": "That quick second kick gives the beat a push.",
    "at": [
     "tutorials/rock:40 map:done"
+   ]
+  },
+  {
+   "id": "92fde98f6e",
+   "text": "Tap OUTRO to finish, and hear the whole song from the top.",
+   "at": [
+    "studios/form:24 formstep(ask)"
    ]
   },
   {
@@ -10306,7 +10291,7 @@
    "id": "952f375412",
    "text": "Start",
    "at": [
-    "studios/form:12 formstep(goal)"
+    "studios/form:13 formstep(goal)"
    ]
   },
   {
@@ -10351,6 +10336,13 @@
    "text": "NOTES DROPPED WHERE THE DICE FALL UNDER CHANCE: NEVER ONE ON THE BEAT",
    "at": [
     "mangles/thin:4 about"
+   ]
+  },
+  {
+   "id": "95df74b3f1",
+   "text": "Drag a cable from BLOOM OUT to COMPLEX OSC TIMBRE. Each note now opens folded and bright, then softens.",
+   "at": [
+    "studios/west-coast:37 step(ask)"
    ]
   },
   {
@@ -10405,6 +10397,13 @@
    ]
   },
   {
+   "id": "9676fbe4ab",
+   "text": "Turn the DETUNE knob up a little. Listen for a slow wobble between the two oscillators.",
+   "at": [
+    "studios/east-coast:42 step(ask)"
+   ]
+  },
+  {
    "id": "96817ade02",
    "text": "Genres",
    "at": [
@@ -10434,13 +10433,6 @@
    ]
   },
   {
-   "id": "97396dcc33",
-   "text": "Reverb puts a sound in a space. A little makes it sing; too much pushes it far away.",
-   "at": [
-    "studios/mix:36 mixstep(recap)"
-   ]
-  },
-  {
    "id": "977c85b1d8",
    "text": "Choose a key from C-1 to G9. Check ",
    "at": [
@@ -10460,6 +10452,13 @@
    "text": "Try a different final pitch in Notes, or shorten the low E to make space.",
    "at": [
     "lessons/string:30 say"
+   ]
+  },
+  {
+   "id": "97a42bb192",
+   "text": " song as it plays. What moves first: your foot, your head, or nothing yet?",
+   "at": [
+    "libraries/genre-ears:16 step(ask)"
    ]
   },
   {
@@ -10495,13 +10494,6 @@
    "text": "Hear a corner",
    "at": [
     "lessons/cube:26 step(title)"
-   ]
-  },
-  {
-   "id": "980e90916e",
-   "text": "Nothing sounds yet: the mixer goes nowhere. Drag a cable from MIXER OUT to LADDER IN, then play a low key.",
-   "at": [
-    "studios/east-coast:20 step(ask)"
    ]
   },
   {
@@ -10591,6 +10583,17 @@
    ]
   },
   {
+   "id": "999eb78df4",
+   "text": "Raise BPM at the top past {b}. Does it still sound like {n}?",
+   "at": [
+    "libraries/genre-ears:42 step(ask)"
+   ],
+   "vars": [
+    "b",
+    "n"
+   ]
+  },
+  {
    "id": "99a62a501c",
    "text": "Build a backbeat. Keep the opening spare and listen for the lift when the guitar enters.",
    "at": [
@@ -10626,7 +10629,7 @@
    "id": "9a2fdc657e",
    "text": "A nudge is a finger on the record: a moment faster or slower. Small pushes, then listen.",
    "at": [
-    "studios/dj:26 djstep(recap)"
+    "studios/dj:27 djstep(recap)"
    ]
   },
   {
@@ -10641,13 +10644,6 @@
    "text": "FIFTH SPECIES",
    "at": [
     "courses/counterpoint:175 phase(title)"
-   ]
-  },
-  {
-   "id": "9a82378468",
-   "text": "Bring up the bass until it sits just under the drums. Feel it with the kick, not over it.",
-   "at": [
-    "studios/mix:18 mixstep(ask)"
    ]
   },
   {
@@ -10743,6 +10739,13 @@
    "text": "Repeat a backbeat for three bars. In bar four, play at least four hits across snare and toms on beats three and four.",
    "at": [
     "courses/drums:175 task(text)"
+   ]
+  },
+  {
+   "id": "9c6e84239d",
+   "text": "Now both. First the tempo, with the PITCH. Then the beat, with BACK or AHEAD.",
+   "at": [
+    "studios/dj:35 djstep(ask)"
    ]
   },
   {
@@ -10904,10 +10907,10 @@
    ]
   },
   {
-   "id": "9e7e2e2033",
-   "text": "Every fader is down. Bring up the drums until they are strong: about three quarters of the way.",
+   "id": "9e6318aa60",
+   "text": "Press ADD A CHIP, then click three places in the cube. Each place is a tick of the chip.",
    "at": [
-    "studios/mix:14 mixstep(ask)"
+    "studios/cubes:43 cubestep(ask)"
    ]
   },
   {
@@ -10960,7 +10963,7 @@
    "text": "DJ",
    "at": [
     "studios/dj:1 @title",
-    "studios/dj:8 map:title"
+    "studios/dj:9 map:title"
    ],
    "max": 40
   },
@@ -11014,7 +11017,7 @@
    "id": "9fd7ff1c91",
    "text": "A song starts by setting the scene. Tap INTRO.",
    "at": [
-    "studios/form:12 formstep(ask)"
+    "studios/form:13 formstep(ask)"
    ]
   },
   {
@@ -11062,13 +11065,6 @@
     "effects/autopan:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "a082151be1",
-   "text": "A verse tells the story; the chorus says the big thing. Add VERSE, then CHORUS.",
-   "at": [
-    "studios/form:14 formstep(ask)"
-   ]
   },
   {
    "id": "a0829295e0",
@@ -11127,6 +11123,13 @@
    ]
   },
   {
+   "id": "a1c3aa86a4",
+   "text": "Drag the LEAD fader up until it is about as loud as the drums.",
+   "at": [
+    "studios/mix:22 mixstep(ask)"
+   ]
+  },
+  {
    "id": "a1cad77b74",
    "text": "Band shuffle",
    "at": [
@@ -11139,6 +11142,13 @@
    "text": "Jacks: TRI, SQUARE. Knobs: RATE (Hz), DEPTH.",
    "at": [
     "libraries/east:213 @module about"
+   ]
+  },
+  {
+   "id": "a1f4ea975a",
+   "text": "Tap I, IV, V, then I again: the oldest progression.",
+   "at": [
+    "studios/chords:15 chordstep(ask)"
    ]
   },
   {
@@ -11195,13 +11205,6 @@
    "max": 16
   },
   {
-   "id": "a2b1fe5284",
-   "text": "Press PLAY. Drag the point across the hi-hat's cube, to more hits and back to fewer.",
-   "at": [
-    "studios/cubes:39 cubestep(ask)"
-   ]
-  },
-  {
    "id": "a2bb9d34b8",
    "text": "End",
    "at": [
@@ -11230,6 +11233,13 @@
     "transitions/vapour:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "a31484cf96",
+   "text": "Press NEW PATH, then click three places in the cube. The point walks your path with every note.",
+   "at": [
+    "studios/cubes:19 cubestep(ask)"
+   ]
   },
   {
    "id": "a36ef8aba2",
@@ -11288,10 +11298,17 @@
    ]
   },
   {
+   "id": "a41e4e9f9f",
+   "text": "The ratio between the two sines decides which overtones appear. Whole numbers are harmonic. The rest are bells.",
+   "at": [
+    "studios/west-coast:34 step(recap)"
+   ]
+  },
+  {
    "id": "a46fdfdadb",
    "text": "Match the tempo",
    "at": [
-    "studios/dj:27 djstep(goal)"
+    "studios/dj:28 djstep(goal)"
    ]
   },
   {
@@ -11499,7 +11516,7 @@
    "id": "a6bda86d1a",
    "text": "The same chords in another order make another song. Start on vi and it sounds sadder.",
    "at": [
-    "studios/chords:19 chordstep(recap)"
+    "studios/chords:20 chordstep(recap)"
    ]
   },
   {
@@ -11568,6 +11585,13 @@
     "clip-mangles/23-adjust:8 choice(label)"
    ],
    "max": 12
+  },
+  {
+   "id": "a7c7e0681f",
+   "text": "Tap the pulse and hum the tune together as it plays.",
+   "at": [
+    "libraries/genre-room:462 step(ask)"
+   ]
   },
   {
    "id": "a7f39d19b1",
@@ -11651,20 +11675,6 @@
    "max": 80
   },
   {
-   "id": "a98595dabf",
-   "text": "Choose ANOTHER. Listen for a change in touch, pace or distance.",
-   "at": [
-    "libraries/genre-room:459 step(ask)"
-   ]
-  },
-  {
-   "id": "a9a3841753",
-   "text": "Press PLAY. LFO 1 wobbles the keys' filter. Click another shape in its row, then drag the point between two.",
-   "at": [
-    "studios/cubes:31 cubestep(ask)"
-   ]
-  },
-  {
    "id": "a9d32466ee",
    "text": "Raise Drive for a rougher edge. Bring Tone down until the high frequencies soften.",
    "at": [
@@ -11746,6 +11756,13 @@
    "text": " has no control called ",
    "at": [
     "libraries/effects:27 fail"
+   ]
+  },
+  {
+   "id": "aafbe31460",
+   "text": "Drag the point in any of the three squares and listen to the keys change.",
+   "at": [
+    "studios/cubes:15 cubestep(ask)"
    ]
   },
   {
@@ -12116,13 +12133,6 @@
    "max": 16
   },
   {
-   "id": "af6ec3e0e1",
-   "text": "Now both. First the tempo, with the PITCH. Then the beat, with a nudge.",
-   "at": [
-    "studios/dj:34 djstep(ask)"
-   ]
-  },
-  {
    "id": "af74f7c536",
    "text": "Copy",
    "at": [
@@ -12181,13 +12191,6 @@
    "text": "ACID JAM: ",
    "at": [
     "songs/acid-jam:131 say"
-   ]
-  },
-  {
-   "id": "b0601a634b",
-   "text": "The verse is thinner and changes its words; the chorus is bigger and keeps them. That is why the chorus lands.",
-   "at": [
-    "studios/form:16 formstep(recap)"
    ]
   },
   {
@@ -12328,13 +12331,6 @@
     "presets/mangles:55 map:text",
     "presets/mangles:61 map:text",
     "presets/mangles:68 map:text"
-   ]
-  },
-  {
-   "id": "b2b7ea1545",
-   "text": "One drum. Which one?",
-   "at": [
-    "studios/ear:18 earstep(ask)"
    ]
   },
   {
@@ -12765,6 +12761,13 @@
    ]
   },
   {
+   "id": "b8288beea7",
+   "text": "Nothing sounds yet. Drag a cable from COMPLEX OSC FINAL to GATE IN, then one from STRIKE OUT to GATE CV.",
+   "at": [
+    "studios/west-coast:22 step(ask)"
+   ]
+  },
+  {
    "id": "b8377bb52c",
    "text": "Change the spelling of a note and watch what happens to the interval.",
    "at": [
@@ -12894,13 +12897,6 @@
    ]
   },
   {
-   "id": "ba08bcd231",
-   "text": "One chord. Major, minor, or a seventh?",
-   "at": [
-    "studios/ear:27 earstep(ask)"
-   ]
-  },
-  {
    "id": "ba19ed1774",
    "text": "Hear the change",
    "at": [
@@ -12911,7 +12907,7 @@
    "id": "ba291f7551",
    "text": "Modulation is one module's output moving another's control. The same cable into CUTOFF would be a wah.",
    "at": [
-    "studios/east-coast:47 step(recap)"
+    "studios/east-coast:49 step(recap)"
    ]
   },
   {
@@ -12992,13 +12988,6 @@
    ]
   },
   {
-   "id": "bb5ff73bae",
-   "text": "Add a BRIDGE, then the CHORUS again: somewhere the song has not been, then home.",
-   "at": [
-    "studios/form:20 formstep(ask)"
-   ]
-  },
-  {
    "id": "bb75e972d8",
    "text": "Hear a string machine chorus. Four moving copies on each side combine a slow sweep with a quick vibrato.",
    "at": [
@@ -13057,13 +13046,6 @@
    ]
   },
   {
-   "id": "bc373e62db",
-   "text": "Ending on V asks a question; ending on I answers it. That pull is what makes chords move.",
-   "at": [
-    "studios/chords:23 chordstep(recap)"
-   ]
-  },
-  {
    "id": "bc64e96e85",
    "text": "Sing the B in G major up to C as the bar repeats. Can you hear home?",
    "at": [
@@ -13074,7 +13056,7 @@
    "id": "bca836c9e6",
    "text": "A wavefolder bends the wave back on itself when it gets too tall. A slow function into TIMBRE makes each note bloom.",
    "at": [
-    "studios/west-coast:37 step(recap)"
+    "studios/west-coast:39 step(recap)"
    ]
   },
   {
@@ -13132,13 +13114,6 @@
    ]
   },
   {
-   "id": "bd99c87cd9",
-   "text": "Turn SWING down to 50, straight, and listen for the change in timing.",
-   "at": [
-    "libraries/genre-ears:36 step(ask)"
-   ]
-  },
-  {
    "id": "bda729bd15",
    "text": "Write four against one",
    "at": [
@@ -13154,10 +13129,24 @@
    "max": 40
   },
   {
+   "id": "be1bf64647",
+   "text": "Press MORE HITS or FEWER HITS, or drag the point across the hi-hat's cube, until the hits change by four.",
+   "at": [
+    "studios/cubes:39 cubestep(ask)"
+   ]
+  },
+  {
    "id": "be418a36c9",
    "text": "SWING",
    "at": [
     "courses/drums:97 phase(title)"
+   ]
+  },
+  {
+   "id": "be8091275f",
+   "text": "Turn the CUTOFF knob on the right down until the buzz is gone and a warm hum is left.",
+   "at": [
+    "studios/east-coast:27 step(ask)"
    ]
   },
   {
@@ -13289,6 +13278,13 @@
     "wipes/02-down:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "bfb0f90429",
+   "text": "B waits at its first beat. Press PLAY B just as one of A's bright lines reaches the middle.",
+   "at": [
+    "studios/dj:20 djstep(ask)"
+   ]
   },
   {
    "id": "bff143d56e",
@@ -13468,13 +13464,6 @@
    "max": 80
   },
   {
-   "id": "c2345a3410",
-   "text": "All of it, from A to B. Follow the line under the beats: it says what comes next.",
-   "at": [
-    "studios/dj:49 djstep(ask)"
-   ]
-  },
-  {
    "id": "c247898a18",
    "text": " with your hand as it rises and falls.",
    "at": [
@@ -13515,7 +13504,7 @@
    "id": "c2df9b9326",
    "text": "Index",
    "at": [
-    "studios/west-coast:14 bigknob(label)"
+    "studios/west-coast:15 knobrange(label)"
    ]
   },
   {
@@ -13538,13 +13527,6 @@
    "text": "Press SAVE to keep your minuet in FILES.",
    "at": [
     "tutorials/minuet:143 watch(text)"
-   ]
-  },
-  {
-   "id": "c38fa0d561",
-   "text": "Turn TUNE on OSC 2 a little away from 1. Hold a note and listen for the slow wobble between them.",
-   "at": [
-    "studios/east-coast:40 step(ask)"
    ]
   },
   {
@@ -13708,6 +13690,13 @@
    ]
   },
   {
+   "id": "c5d6a4bfc2",
+   "text": "The verse is thinner and changes its words. The chorus is bigger and keeps them. That is why the chorus lands.",
+   "at": [
+    "studios/form:17 formstep(recap)"
+   ]
+  },
+  {
    "id": "c618bfbc3c",
    "text": "Change a hit in the copy. Tap an empty step to add one or a lit step to take one away.",
    "at": [
@@ -13740,6 +13729,13 @@
    "text": "BASS LINES",
    "at": [
     "courses/bass:9 course(title)"
+   ]
+  },
+  {
+   "id": "c67889a18e",
+   "text": "Tap VERSE, then CHORUS again. The chorus coming back is what people remember.",
+   "at": [
+    "studios/form:18 formstep(ask)"
    ]
   },
   {
@@ -13794,13 +13790,6 @@
    "vars": [
     "drum",
     "step"
-   ]
-  },
-  {
-   "id": "c74904f7c3",
-   "text": " song. What moves first: your foot, your head, or nothing yet?",
-   "at": [
-    "libraries/genre-ears:16 step(ask)"
    ]
   },
   {
@@ -13860,7 +13849,7 @@
    "id": "c8c98d22c0",
    "text": "Strike the gate",
    "at": [
-    "studios/west-coast:18 step(goal)"
+    "studios/west-coast:20 step(goal)"
    ]
   },
   {
@@ -13978,14 +13967,14 @@
    "id": "ca81779ac8",
    "text": "Make the filter sing",
    "at": [
-    "studios/east-coast:33 step(goal)"
+    "studios/east-coast:35 step(goal)"
    ]
   },
   {
    "id": "cac5c51651",
    "text": "A whole decade of slow dances. V at the end wants to go round again.",
    "at": [
-    "studios/chords:21 chordstep(recap)"
+    "studios/chords:22 chordstep(recap)"
    ]
   },
   {
@@ -14010,6 +13999,13 @@
    ]
   },
   {
+   "id": "cb06e9fe94",
+   "text": "All of it, from A to B. Follow the line under the beats, it says what comes next.",
+   "at": [
+    "studios/dj:50 djstep(ask)"
+   ]
+  },
+  {
    "id": "cb125d8488",
    "text": "Keep the same deck and oxide scars while the transport slips differently on each pass.",
    "at": [
@@ -14029,6 +14025,13 @@
    "text": "A TWO-POLE LOW-PASS WITH RESONANCE",
    "at": [
     "effects/lowpass:5 about"
+   ]
+  },
+  {
+   "id": "cb7ec9bd94",
+   "text": "Nothing sounds yet. On the rack, drag a cable from MIXER OUT to LADDER IN.",
+   "at": [
+    "studios/east-coast:22 step(ask)"
    ]
   },
   {
@@ -14149,7 +14152,7 @@
    "id": "ccba18b086",
    "text": "The whole mix",
    "at": [
-    "studios/dj:47 djstep(goal)"
+    "studios/dj:48 djstep(goal)"
    ]
   },
   {
@@ -14404,7 +14407,7 @@
    "id": "d03b28114e",
    "text": "Let an envelope open it",
    "at": [
-    "studios/east-coast:28 step(goal)"
+    "studios/east-coast:30 step(goal)"
    ]
   },
   {
@@ -14631,13 +14634,6 @@
    "max": 40
   },
   {
-   "id": "d30ce5399c",
-   "text": "Turn MOD RATIO away from 2. Whole numbers ring in tune; in between, it clangs like a gong.",
-   "at": [
-    "studios/west-coast:30 step(ask)"
-   ]
-  },
-  {
    "id": "d32412f940",
    "text": "drive: the sound has four paths, its most",
    "at": [
@@ -14656,17 +14652,6 @@
    "text": "Copy Notes makes one pattern independent. You can also use it directly on a linked section.",
    "at": [
     "tutorials/acid:171 map:guide"
-   ]
-  },
-  {
-   "id": "d36d49ed15",
-   "text": "Lower TEMPO below {b}. Count {m}.",
-   "at": [
-    "libraries/genre-room:448 step(ask)"
-   ],
-   "vars": [
-    "b",
-    "m"
    ]
   },
   {
@@ -14736,7 +14721,7 @@
    "id": "d41f56cea1",
    "text": "Release",
    "at": [
-    "studios/east-coast:16 bigknob(label)"
+    "studios/east-coast:17 knobrange(label)"
    ]
   },
   {
@@ -14898,7 +14883,7 @@
    "id": "d5d8448090",
    "text": "Your own",
    "at": [
-    "studios/chords:22 chordstep(goal)"
+    "studios/chords:23 chordstep(goal)"
    ]
   },
   {
@@ -14969,6 +14954,13 @@
     "loss/film:8 map:label"
    ],
    "max": 12
+  },
+  {
+   "id": "d73bb2d2cf",
+   "text": "IV steps away. V pulls hard back to I. Folk, blues and rock and roll are built on these three.",
+   "at": [
+    "studios/chords:16 chordstep(recap)"
+   ]
   },
   {
    "id": "d73cb88057",
@@ -15065,7 +15057,7 @@
    "id": "d7ffc780bb",
    "text": "Frequency modulation: one oscillator pushing another's pitch faster than you can hear it wobble. The deeper, the brighter.",
    "at": [
-    "studios/west-coast:27 step(recap)"
+    "studios/west-coast:29 step(recap)"
    ]
   },
   {
@@ -15081,13 +15073,6 @@
    "text": "The left hand jumps between two Ds an octave apart. Listen for the switch to A in the middle.",
    "at": [
     "repertoire/musette:9 map:listen"
-   ]
-  },
-  {
-   "id": "d8415d8e58",
-   "text": "Leave only KEYS and LEAD on. ",
-   "at": [
-    "libraries/genre-ears:57 step(ask)"
    ]
   },
   {
@@ -15141,7 +15126,7 @@
    "text": "Close the filter",
    "at": [
     "studios/acid-line:50 step(goal)",
-    "studios/east-coast:23 step(goal)"
+    "studios/east-coast:25 step(goal)"
    ]
   },
   {
@@ -15174,13 +15159,6 @@
     "effects/plucked-string:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "d9232b9b8f",
-   "text": "A mix starts with the drums. They are the floor; everything else stands on them.",
-   "at": [
-    "studios/mix:16 mixstep(recap)"
-   ]
   },
   {
    "id": "d935734969",
@@ -15222,7 +15200,7 @@
    "id": "da16993935",
    "text": "A slow random voltage keeps each note a little different, the way a real player never strikes twice the same.",
    "at": [
-    "studios/west-coast:42 step(recap)"
+    "studios/west-coast:44 step(recap)"
    ]
   },
   {
@@ -15309,7 +15287,7 @@
    "id": "db1a72c6d2",
    "text": "Patch the sound to the filter",
    "at": [
-    "studios/east-coast:18 step(goal)"
+    "studios/east-coast:20 step(goal)"
    ]
   },
   {
@@ -15432,17 +15410,10 @@
    ]
   },
   {
-   "id": "dc637954cf",
-   "text": "The room hears only A. Slide the crossfader to B, slowly: take eight beats or more.",
-   "at": [
-    "studios/dj:44 djstep(ask)"
-   ]
-  },
-  {
    "id": "dc6a31a287",
    "text": "The fifties",
    "at": [
-    "studios/chords:20 chordstep(goal)"
+    "studios/chords:21 chordstep(goal)"
    ]
   },
   {
@@ -15526,7 +15497,7 @@
    "id": "dd8e44e0d4",
    "text": "CHORDS",
    "at": [
-    "studios/chords:8 map:title"
+    "studios/chords:9 map:title"
    ]
   },
   {
@@ -15727,6 +15698,13 @@
    "text": "In Purcell's Dido's Lament the bass falls by half steps. Hear wider gaps here.",
    "at": [
     "lessons/ground:25 say"
+   ]
+  },
+  {
+   "id": "e03bd84032",
+   "text": "Tap I, V, vi, IV: the four chords of a hundred hits.",
+   "at": [
+    "studios/chords:17 chordstep(ask)"
    ]
   },
   {
@@ -15969,13 +15947,6 @@
    ]
   },
   {
-   "id": "e3d8403e01",
-   "text": "The oldest progression: I, then IV, then V, then home to I.",
-   "at": [
-    "studios/chords:14 chordstep(ask)"
-   ]
-  },
-  {
    "id": "e3d8a45d0c",
    "text": "Distance between the front and back walls",
    "at": [
@@ -16013,6 +15984,20 @@
     "wipes/48-bar:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "e4e6d8335e",
+   "text": "Every section is yours now. Listen as it plays, and press HEAR THE BAND to compare.",
+   "at": [
+    "libraries/genre-room:517 step(ask)"
+   ]
+  },
+  {
+   "id": "e502c32b2f",
+   "text": "Reverb puts a sound in a space. A little makes it sing, too much pushes it far away.",
+   "at": [
+    "studios/mix:36 mixstep(recap)"
+   ]
   },
   {
    "id": "e52171fb23",
@@ -16056,13 +16041,6 @@
    "max": 16
   },
   {
-   "id": "e5af838589",
-   "text": "Press PLAY again. Can you hear the change coming a beat early?",
-   "at": [
-    "libraries/genre-room:457 step(recap)"
-   ]
-  },
-  {
    "id": "e5d840200a",
    "text": "Evening news",
    "at": [
@@ -16074,7 +16052,7 @@
    "id": "e60a924c23",
    "text": "Somewhere new",
    "at": [
-    "studios/form:20 formstep(goal)"
+    "studios/form:21 formstep(goal)"
    ]
   },
   {
@@ -16159,6 +16137,13 @@
    "max": 40
   },
   {
+   "id": "e74348bfea",
+   "text": "Tap VERSE, then CHORUS. The verse tells the story, the chorus says the big thing.",
+   "at": [
+    "studios/form:15 formstep(ask)"
+   ]
+  },
+  {
    "id": "e75b653896",
    "text": "1980s Broadcast",
    "at": [
@@ -16174,13 +16159,6 @@
    "text": "A room for the lead",
    "at": [
     "studios/mix:33 mixstep(goal)"
-   ]
-  },
-  {
-   "id": "e78a616f0b",
-   "text": "Chords fill in behind. Too loud and they bury the lead; just under, and the song feels full.",
-   "at": [
-    "studios/mix:28 mixstep(recap)"
    ]
   },
   {
@@ -16204,13 +16182,6 @@
     "original",
     "copy",
     "copy"
-   ]
-  },
-  {
-   "id": "e8f1356b16",
-   "text": "I, vi, IV, V: the doo-wop changes.",
-   "at": [
-    "studios/chords:20 chordstep(ask)"
    ]
   },
   {
@@ -16247,7 +16218,7 @@
    "id": "e98c71b038",
    "text": "Drop it on the one",
    "at": [
-    "studios/dj:17 djstep(goal)"
+    "studios/dj:18 djstep(goal)"
    ]
   },
   {
@@ -16432,7 +16403,7 @@
    "id": "eb97a2ef50",
    "text": "No two records are the same speed. The pitch fader makes them one.",
    "at": [
-    "studios/dj:31 djstep(recap)"
+    "studios/dj:32 djstep(recap)"
    ]
   },
   {
@@ -16511,6 +16482,20 @@
    "text": "Would you keep that last note or leave the ending open?",
    "at": [
     "tutorials/return:117 map:done"
+   ]
+  },
+  {
+   "id": "ecf47bd2a4",
+   "text": "Mute every part but LEAD. Listen for the end of the cantor's phrase.",
+   "at": [
+    "libraries/genre-ears:81 step(ask)"
+   ]
+  },
+  {
+   "id": "ecf86517d6",
+   "text": "Turn the INDEX knob on the right up past a quarter. Listen for the sine growing metal and bells.",
+   "at": [
+    "studios/west-coast:27 step(ask)"
    ]
   },
   {
@@ -16679,19 +16664,26 @@
    ]
   },
   {
-   "id": "efc74dfd90",
-   "text": "Two notes. An octave, a fifth, or a third?",
-   "at": [
-    "studios/ear:24 earstep(ask)"
-   ]
-  },
-  {
    "id": "efcd0aa80f",
    "text": "Backspin",
    "at": [
     "clip-mangles/14-backspin:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "efdce2f2e9",
+   "text": "Drag the LEAD reverb up a little, until it sounds like a room and not a cave.",
+   "at": [
+    "studios/mix:34 mixstep(ask)"
+   ]
+  },
+  {
+   "id": "efdf94a900",
+   "text": "Tap I, vi, IV, V: the doo-wop changes.",
+   "at": [
+    "studios/chords:21 chordstep(ask)"
+   ]
   },
   {
    "id": "f017542e0a",
@@ -16800,14 +16792,7 @@
    "id": "f24a4e2ce7",
    "text": "Change the ratio",
    "at": [
-    "studios/west-coast:28 step(goal)"
-   ]
-  },
-  {
-   "id": "f24e28ccee",
-   "text": "Send the lead to the reverb: a little, until it sounds like a room and not a cave.",
-   "at": [
-    "studios/mix:34 mixstep(ask)"
+    "studios/west-coast:30 step(goal)"
    ]
   },
   {
@@ -16915,13 +16900,6 @@
    ]
   },
   {
-   "id": "f34d1fc32b",
-   "text": "Leave only BASS and LEAD on. Hum the steady note while the voice above it moves.",
-   "at": [
-    "libraries/genre-ears:48 step(ask)"
-   ]
-  },
-  {
    "id": "f35ba624d8",
    "text": "A slow, warm chorus that thickens a pad",
    "at": [
@@ -16980,10 +16958,10 @@
    "max": 40
   },
   {
-   "id": "f46752bf70",
-   "text": "Patch UNCERTAINTY SMOOTH into COMPLEX OSC INDEX, then play the same key a few times.",
+   "id": "f467ec48fa",
+   "text": "One chord each time. Tap MAJOR, MINOR or SEVENTH.",
    "at": [
-    "studios/west-coast:40 step(ask)"
+    "studios/ear:27 earstep(ask)"
    ]
   },
   {
@@ -17023,13 +17001,6 @@
    "text": "Sixteen waves, worked out by one function, sit at the corners of a square. Operator A reads the one at 0, 0: a sine.",
    "at": [
     "lessons/cube:23 say"
-   ]
-  },
-  {
-   "id": "f50389320a",
-   "text": "The ratio between the two sines decides which overtones appear. Whole numbers are harmonic; the rest are bells.",
-   "at": [
-    "studios/west-coast:32 step(recap)"
    ]
   },
   {
@@ -17198,6 +17169,13 @@
     "pictures/petals:71 design.control label="
    ],
    "max": 16
+  },
+  {
+   "id": "f74007ecc5",
+   "text": "A mix starts with the drums. They are the floor, and everything else stands on them.",
+   "at": [
+    "studios/mix:16 mixstep(recap)"
+   ]
   },
   {
    "id": "f741ec613a",
@@ -17427,13 +17405,6 @@
    ]
   },
   {
-   "id": "fa30b2989d",
-   "text": "Bring up the lead until it is about as loud as the drums. The tune is the part people sing.",
-   "at": [
-    "studios/mix:22 mixstep(ask)"
-   ]
-  },
-  {
    "id": "fa34f859bd",
    "text": "Four waves",
    "at": [
@@ -17517,6 +17488,13 @@
    ]
   },
   {
+   "id": "faf1a03573",
+   "text": "The walk starts at home. Click P, L, R or a fifth to add a chord one move away, until there are four.",
+   "at": [
+    "studios/cubes:35 cubestep(ask)"
+   ]
+  },
+  {
    "id": "fb02068edb",
    "text": "Tilt the wire cage and watch the smaller cube turn the other way.",
    "at": [
@@ -17574,7 +17552,7 @@
    "id": "fc53e2c2ff",
    "text": "On the one: both bars start together. Every mix begins here.",
    "at": [
-    "studios/dj:21 djstep(recap)"
+    "studios/dj:22 djstep(recap)"
    ]
   },
   {
@@ -17592,13 +17570,6 @@
     "effects/formant:4 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "fcd802a806",
-   "text": "Two basslines at once is mud. One record owns the bottom; the swap is the moment the floor feels.",
-   "at": [
-    "studios/dj:41 djstep(recap)"
-   ]
   },
   {
    "id": "fd1a41f547",
@@ -17703,7 +17674,7 @@
    "id": "fde7efdbf7",
    "text": "Start the record",
    "at": [
-    "studios/dj:12 djstep(goal)"
+    "studios/dj:13 djstep(goal)"
    ]
   },
   {
@@ -17740,6 +17711,13 @@
    "text": "Use CUT to open the filter.",
    "at": [
     "tutorials/acid:131 map:miss"
+   ]
+  },
+  {
+   "id": "febd07cfc7",
+   "text": "Listen to this ",
+   "at": [
+    "libraries/genre-ears:16 step(ask)"
    ]
   },
   {
@@ -17851,6 +17829,13 @@
    "text": "Give the bass an even pulse. Choose the pitches. Can you hear two bass notes for every beat?",
    "at": [
     "tutorials/rock:96 watch(text)"
+   ]
+  },
+  {
+   "id": "ffff3c3e4b",
+   "text": "Mute every part but KEYS. Listen to the ",
+   "at": [
+    "libraries/genre-ears:69 step(ask)"
    ]
   }
  ]

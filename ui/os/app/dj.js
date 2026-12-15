@@ -319,7 +319,9 @@ A.roomKinds.dj = {
   step() { T.pending = true; setOut(); },
   begin() { if (T.dirty) { T.pending = true; setOut(); } },
   close() { stop(0); stop(1); },
+  loop() { /* (the decks are the music here, and your hands start them) */ },
   met(c) { return c.dj ? A.dj.ready() && !T.pending && /** @type {any[][]} */ (c.dj).every(cond) : undefined; },
+  score(c) { const l = /** @type {any[][]} */ (c.dj || []); return !c.dj ? undefined : l.length > 1 && A.dj.ready() ? A.roomCount(l.filter(cond).length, l.length, 'DONE') : null; }, // (one thing to do: the line under the beats says it)
   async act(x) {
     if (x.do === 'deck' || x.do === 'xf') { if (A.dj.ready()) setAct(x); return true; }
     if (x.do !== 'djshow') return false;

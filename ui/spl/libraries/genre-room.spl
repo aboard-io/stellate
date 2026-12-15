@@ -379,18 +379,18 @@ def bass_ask(g, sec)
   if len(ds) == 1
     on = "the root"
   end
-  return format("Write the {s}'s bass: about {n} notes in the bar, low down, on {o}. The chords move it for you.", {s: sec, n: n, o: on})
+  return format("On the grid, write the {s}'s bass: about {n} notes in the bar, low down, on {o}. The chords move it for you.", {s: sec, n: n, o: on})
 end
 
 def keys_ask(g, sec)
   if g.keys == "STAB"
-    return "Write the " + sec + "'s keys as chords: stack two or three notes on the same step, short and on the rhythm. Write against the first chord; the rest follow."
+    return "On the grid, write the " + sec + "'s keys as chords: two or three notes on the same step, short and on the rhythm. The chords after the first follow it."
   end
-  return "Write the " + sec + "'s keys as a line: a few notes in the scale that move with the changes. Write against the first chord; the rest follow."
+  return "On the grid, write the " + sec + "'s keys as a line: a few notes in the scale that move with the changes. The chords after the first follow it."
 end
 
 def lead_ask(g, sec)
-  return "Write the " + sec + "'s melody: four notes or more, in the scale, with rests to breathe. Sing it first, then write it."
+  return "On the grid, write the " + sec + "'s melody: four notes or more, in the scale, with rests to breathe. Sing it first, then write it."
 end
 
 def ask_for(g, sec, p)
@@ -443,24 +443,24 @@ def study_room(g)
   let lesson = []
   let slow = max(40, g.bpm - 24)
   push(lesson, step("Hear " + g.title, [listen(6000)],
-    "Press PLAY. " + g.listen, played(1), g.author + ". This reading uses " + g.instrument + "."))
+    g.listen, listened(12), g.author + ". This reading uses " + g.instrument + "."))
   push(lesson, step("Count one bar", [tempo(slow), listen(6000)],
-    format("Lower TEMPO below {b}. Count {m}.", {b: slow + 6, m: meter_words(g)}),
+    format("Lower BPM at the top below {b}. Count {m}.", {b: slow + 6, m: meter_words(g)}),
     slower(slow + 6), "Tap the start of each bar. Keep tapping through the gaps."))
   push(lesson, step("Follow one part", [listen(8000)],
-    "Play again slowly. " + g.question, played(1), g.answer))
+    g.question, listened(15), g.answer))
   push(lesson, step("Feel the pulse", [tempo(g.bpm + 12), listen(4500)],
-    format("Raise TEMPO past {b}. Tap just the strongest beats.", {b: g.bpm + 5}),
+    format("Raise BPM at the top past {b}. Tap only the strongest beats.", {b: g.bpm + 5}),
     faster(g.bpm + 5), "The tempo changes how many details you can follow in one beat."))
   push(lesson, step("Hear the change", [passage(g.cue, bar_steps(g), 8000)],
-    "Press PLAY. " + g.returnCue, played(1),
-    "Press PLAY again. Can you hear the change coming a beat early?"))
+    g.returnCue, listened(15),
+    "Next time round, listen for the change coming a beat early."))
   push(lesson, step("Compare two takes", [another(), listen(6000)],
-    "Choose ANOTHER. Listen for a change in touch, pace or distance.",
+    "Press ANOTHER. Listen for a change in touch, pace or distance.",
     ran("room.another"), "The pitches and rhythms come from the same edition. The performance changes."))
   push(lesson, step("Try the opening again", [listen(6000)],
-    "Press PLAY. Can you tap the pulse and hum the tune together?",
-    played(1), "Source edition · " + g.edition))
+    "Tap the pulse and hum the tune together as it plays.",
+    listened(12), "Source edition · " + g.edition))
   return {title: g.name, surface: "band", genre: g.name, track: 0, lesson: lesson}
 end
 
@@ -489,7 +489,7 @@ def genre_room(g, form)
   let lesson = []
   push(lesson, step("Hear " + name,
     [example(8000)],
-    "Choose HEAR THE BAND: a " + name + " song by the studio's band. Listen to what the drums, the bass, the keys and the lead each do." + practice_words(g),
+    "Press HEAR THE BAND for a " + name + " song by the studio's band. Listen to what the drums, the bass, the keys and the lead each do." + practice_words(g),
     ran("room.example"),
     format("{o}. It runs at {b} beats a minute, {t}, in {m}. Now you write one.", {o: origin(g), b: g.bpm, t: tempo_words(g), m: meter_words(g)})))
   let done = 0
@@ -514,8 +514,8 @@ def genre_room(g, form)
   end
   push(lesson, step("Hear your " + name + " song",
     [listen(8000)],
-    "Press PLAY: every section is yours now. Choose HEAR THE BAND to compare.",
-    played(1),
+    "Every section is yours now. Listen as it plays, and press HEAR THE BAND to compare.",
+    listened(12),
     "That is a " + name + " song, written by you. The song's form is " + plan_names()[g.plan] + ". Open it in the editor to keep going."))
   return {title: name, surface: "band", genre: name, track: 0, lesson: lesson}
 end

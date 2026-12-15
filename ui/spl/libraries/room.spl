@@ -3,9 +3,10 @@
 # else in the machine stays one button away (Open in the editor). A library of constructors (use "room"): a room
 # file is data. It declares, the machine runs it.
 #
-# A lesson is a loop of steps. Each step sets a GOAL, SHOWs it done once (the machine performs the actions, you watch
-# and listen, then it puts things back), asks you to DO it (every touch counted, the CHECK watched as you go) and ends
-# with a RECAP: what you did, how it went and the one idea to keep.
+# A lesson flows: the room's music keeps going round, each step's ASK says the one thing to do on the screen, how far
+# the CHECK has got is shown as you go, and the moment it is so the room says GOOD with the step's RECAP (the one idea
+# to keep) and asks the next. SHOW ME performs the step's SHOW once while the music plays on, then puts things back.
+# SKIP passes a step, BACK goes back. (The counterpoint room keeps its own loop: GOAL, SHOW, DO, RECAP.)
 
 # ---- actions: what a demonstration does, and how a room starts
 
@@ -133,6 +134,11 @@ end
 # N keys played, or the pattern played, since the step began
 def played(n)
   return {played: n}
+end
+
+# the room's music heard for SECS seconds in this step: a step of listening, done when it has been heard
+def listened(secs)
+  return {listened: secs}
 end
 
 # The song is in the tuning NAME
@@ -404,13 +410,13 @@ end
 
 # ---- a step, and the controls a room shows big
 
-# GOAL: a short line, what you are after. SHOW: a list of actions. ASK: what to do, in your hands. CHECK: when it is
-# done. RECAP: the idea to keep. HINT (in a step's map, optional): said after a few tries that miss.
+# GOAL: a short line, what you are after. SHOW: a list of actions. ASK: what to do on the screen, in your hands. CHECK:
+# when it is done. RECAP: the idea to keep, said with GOOD as the next step comes.
 def step(goal, show, ask, check, recap)
   return {goal: goal, show: show, ask: ask, check: check, recap: recap}
 end
 
-# a step that has you write PART of SECTION on NOTES: shown once (the band's own), then yours, checked as you go
+# a step that has you write PART of SECTION on its grid: SHOW ME plays the band's own, the rules kept counted as you go
 def writestep(section, part, goal, ask, recap)
   return {goal: goal, show: [write(section, part), listen(4000)], ask: ask, check: fits(section, part), recap: recap,
     section: section, part: part}
@@ -432,9 +438,8 @@ def knobrange(module, knob, label, lo, hi)
   return {module: module, knob: knob, label: label, lo: lo, hi: hi}
 end
 
-# ---- a room of several parts (a drum machine and a voice or two), and a lesson that flows
-# `flow: true`: the pattern goes round and never stops, the lesson says one thing to do and moves on when it is done.
-# `parts`: the tracks the room plays, in the order the lesson meets them. `kit`: the drum machine's kit, by name.
+# ---- a room of several parts (a drum machine and a voice or two)
+# (`flow: true`, once a room's own word for a lesson that flows, is every room's now.) `parts`: the tracks the room plays, in the order the lesson meets them. `kit`: the drum machine's kit, by name.
 # `drums`: the kit's pads the surface shows, a row each. `root`: the line's home note. `keys`: the pitches offered
 # under the steps, in semitones from the root.
 

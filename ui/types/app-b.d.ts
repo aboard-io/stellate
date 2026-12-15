@@ -757,13 +757,15 @@ interface ScriptPanel {
 // STUDIOS as rooms (os/app/rooms.js) and MODULAR (os/app/modular.js)
 interface RoomTile { id: string; kind: 'room' | 'loop' | 'editor' | 'page'; page?: string; title: string; about: string; icon: string; tag: string }
 interface DjDeckView { state: string; name: string; genre: string; progress: number; playing: boolean; pos: number; secs: number; beat: number; bpm: number; tempo: number; pitch: number; cue: number; eq: { hi: number, mid: number, low: number }; vol: number; peaks: Float32Array; fine: Float32Array; fineRate: number }
+/** how far a lesson's check has got: a count (have OF need) or a meter (where a control stands, at, and the span it must reach, lo to hi; all 0..1) */
+interface RoomScore { have: number; need: number; word: string; text: string; at: number; lo: number; hi: number; ok: boolean }
 interface RoomKnob { name: string; node: string; param: string; value: number; min: number; max: number; def: number }
 interface S88AppApi {
   splRooms: string[]; splPaths: Record<string, string>;
   splModules: { lib: string; fn: string; title: string; args: number[]; about: string }[];
   /** faces (os/app/faces.js): what a panel shows, declared in SPL */
   splFaces: string[]; face(id: string): any; faceScript(src: string): boolean; readFace(src: string): Promise<any>; faceRun(src: string): Promise<string>; faceReset(id: string): Promise<void>; faceSource(id: string): Promise<string>; facesReady: Promise<void>;
-  readRoom(src: string, genre?: string, form?: { name: string, lead: boolean, parts?: number[] }[]): Promise<any>; roomGenre(): any; roomFit(): { ok: boolean, says: string[] } | null; roomForm(): { name: string, lead: boolean, k: number, pats: number[] }[]; roomPad(): { drum: boolean, steps: number, beat: number, rows: { label: string, n: number, root: boolean, ref: string }[], notes: Note[] } | null; roomTap(n: number, s: number): void; roomKinds: Record<string, { open: (room: any) => Promise<void>, met?: (c: any) => boolean | undefined, act?: (x: any) => Promise<boolean>, step?: () => void, begin?: () => void, close?: () => void }>;
+  readRoom(src: string, genre?: string, form?: { name: string, lead: boolean, parts?: number[] }[]): Promise<any>; roomGenre(): any; roomFit(): { ok: boolean, says: string[] } | null; roomForm(): { name: string, lead: boolean, k: number, pats: number[] }[]; roomPad(): { drum: boolean, steps: number, beat: number, rows: { label: string, n: number, root: boolean, ref: string }[], notes: Note[] } | null; roomTap(n: number, s: number): void; roomKinds: Record<string, { open: (room: any) => Promise<void>, met?: (c: any) => boolean | undefined, act?: (x: any) => Promise<boolean>, step?: () => void, begin?: () => void, close?: () => void, score?: (c: any) => RoomScore | null | undefined, loop?: () => void }>;
   /** pages that are studios: a tile on STUDIOS that opens the page */
   pageStudios: { id: string, page: string, title: string, about: string, icon: string }[];
   /** the DJ decks (os/app/dj.js) */
@@ -783,7 +785,7 @@ interface S88AppApi {
   roomChipEdit(): CubePathEdit;
   roomBlocks(): { blocks: string[], order: string[], at: number, missing: string }; roomEar(): { right: number, wrong: number, c: number, picked: number, was: number, ok: boolean, busy: boolean, mine: boolean, need: number, choices: { label: string, alts?: number[][], together?: boolean, pad?: number }[] } | null; roomTiles(): RoomTile[]; room(): any; roomStep(): any;
   roomRack(): MicroGraph | null; roomKnob(module: string, knob: string): RoomKnob | null; roomPattern(): Pattern | null;
-  roomMet(): boolean; roomScore(): { have: number, need: number, word: string } | null; roomTick(): void; roomProgress(id: string): number; roomTakes(id: string): number; roomDropTakes(id: string): void; designHeard(): { peak: number, length: number, prog: string } | null; roomRun(src: string): Promise<string>; roomDropMine(id: string): void; splEdit(src: string, name: string): void; openEditorStudio(id: string): void;
+  roomMet(): boolean; roomScore(): RoomScore | null; roomMeter(text: string, at: number, lo: number, hi: number, ok: boolean): RoomScore; roomCount(have: number, need: number, word: string): RoomScore; roomTravel(b: { module: string, knob: string, lo?: number, hi?: number }, k: RoomKnob): { lo: number, hi: number, at: (v: number) => number, to: (t: number) => number }; roomTick(): void; roomProgress(id: string): number; roomTakes(id: string): number; roomDropTakes(id: string): void; designHeard(): { peak: number, length: number, prog: string } | null; roomRun(src: string): Promise<string>; roomDropMine(id: string): void; splEdit(src: string, name: string): void; openEditorStudio(id: string): void;
   modularRacks(): { id: string; title: string; icon: string; about: string }[];
   modularBuild(src: string): { src: string; hold: number } | null;
   modularModules(): { lib: string; fn: string; title: string; args: number[]; about: string }[];

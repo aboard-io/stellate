@@ -4,7 +4,7 @@
 'use strict';
 module.exports = (H, assert) => {
   const T = {}, M = H.M, V = H.V, A = window.S88App, C = window.S88C, U = window.S88State.U;
-  T['rooms: the tiles list rooms, loop and editor studios; East Coast teaches by showing, counting and recapping'] = async () => {
+  T['rooms: the tiles list rooms, loop and editor studios; East Coast teaches by showing, then watching, then moving along'] = async () => {
     const start = V.clone(M.song), name = start.name;
     try {
       const tiles = A.roomTiles();
@@ -26,10 +26,12 @@ module.exports = (H, assert) => {
       const out = A.rackOf(A.roomRack(), 'VOICE').modules.find(m => m.name === 'MIXER').jacks.find(j => j.name === 'OUT');
       const inn = A.rackOf(A.roomRack(), 'VOICE').modules.find(m => m.name === 'LADDER').jacks.find(j => j.name === 'IN');
       C.exec('design.wire', { from: out.node, out: out.port, to: inn.node, in: inn.port });
-      assert.strictEqual(U.room.touches, 1, 'the touch counted'); assert(!A.roomMet(), 'a key still to play');
-      C.exec('keys.play', { n: 36, tap: true });
-      A.roomTick(); assert.strictEqual(U.room.phase, 'recap'); assert(U.room.done[0] && U.room.stats[0].touches === 1, 'recapped with what it took');
-      await C.exec('room.next'); assert.strictEqual(U.room.step, 1); assert.strictEqual(U.room.phase, 'goal');
+      assert.strictEqual(U.room.touches, 1, 'the touch counted');
+      A.roomTick(); assert(U.room.done[0] && U.room.stats[0].touches === 1, 'done with what it took');
+      assert.strictEqual(U.room.step, 1, 'on to the next by itself'); assert.strictEqual(U.room.phase, 'do'); assert(U.room.praise, 'GOOD and its recap');
+      const sc = A.roomScore(); assert(sc && sc.text && /CUTOFF/.test(sc.text), 'the knob step shows how far: ' + (sc && sc.text));
+      H.frames(1); assert(H.hit('room.skipBtn') && H.hit('room.backBtn') && !H.hit('room.tryBtn'), 'SKIP and BACK, no MY TURN');
+      await C.exec('room.next'); assert.strictEqual(U.room.step, 2, 'SKIP passes a step');
       C.exec('room.lesson'); H.frames(1); assert(!H.hit('room.showBtn'), 'the lesson off'); C.exec('room.lesson');
       C.exec('room.leave'); assert.strictEqual(U.room.id, ''); assert.strictEqual(M.song.name, name, 'the song put back');
     } finally { if (U.room.id) C.exec('room.leave'); for (const id of ['acid-line', 'east-coast', 'west-coast', 'modular']) A.roomDropTakes(id); A.setSong(JSON.stringify(start)); if (typeof localStorage !== 'undefined') localStorage.removeItem('s88.rooms'); }
@@ -92,7 +94,7 @@ module.exports = (H, assert) => {
       assert.strictEqual(U.room.id, 'my-rast'); assert.strictEqual(M.song.tuning && M.song.tuning.name, 'RAST', 'the room in its tuning');
       const shown = C.exec('room.show'); for (let i = 0; i < 40 && U.room.phase === 'show'; ++i) { H.wait(250); await H.tick(1); } await shown;
       assert.strictEqual(M.song.tuning && M.song.tuning.name, 'RAST', 'shown in EQUAL, put back');
-      C.exec('song.tuning', { value: 0 }); A.roomTick(); assert.strictEqual(U.room.phase, 'recap', 'EQUAL: done'); assert.strictEqual(M.song.tuning, null);
+      C.exec('song.tuning', { value: 0 }); A.roomTick(); assert(U.room.done[0] && U.room.finished, 'EQUAL: done, the room finished'); assert.strictEqual(M.song.tuning, null);
       C.exec('room.leave');
       await assert.rejects(() => A.roomRun(src('NOPE')), /No tuning called NOPE/, 'a tuning not known refused');
     } finally { if (U.room.id) C.exec('room.leave'); A.roomDropMine('my-rast'); A.roomDropTakes('my-rast'); A.setSong(JSON.stringify(start)); H.frames(1); }
@@ -211,16 +213,15 @@ module.exports = (H, assert) => {
       assert.strictEqual(U.track, 1, 'the bass up'); assert(H.hit('room.showBtn') && H.hit('room.pad.0.0') && !H.hit('room.dot0'), 'one sentence, the big grid, SHOW ME: nothing else');
       assert(V.spot, 'the rest of the window dimmed');
       assert(!A.roomFit().ok, 'empty: not yet');
-      C.exec('room.try'); H.frames(1);
-      assert(H.hit('room.write.example') && H.hit('room.write.play'), 'your turn: PLAY and HEAR THE BAND');
+      assert(H.hit('room.write.example') && H.hit('room.write.play') && !H.hit('room.tryBtn'), 'PLAY and HEAR THE BAND, no MY TURN');
       const pad = A.roomPad(); assert(pad && !pad.drum && pad.rows.length === 8, 'the scale\'s notes, low');
       A.roomTap(pad.rows[7].n, 2); assert.strictEqual(M.song.tracks[1].patterns[M.song.tracks[1].cur].notes.length, 1, 'a tap: a note'); A.roomTap(pad.rows[7].n, 2);
       assert.strictEqual(M.song.tracks[1].patterns[M.song.tracks[1].cur].notes.length, 0, 'again: gone');
       const g = A.roomGenre(), tr = M.song.tracks[1], p = tr.patterns[tr.cur], song = V.clone(M.song);
       song.tracks[1].patterns[tr.cur].notes = [2, 6, 10, 14].map(s => ({ s, n: 36 + (M.song.key | 0) % 12, l: 2, v: 96, p: 100, c: 0, r: 1, o: 0 })); // (the root, low, four times)
-      A.setSong(JSON.stringify(song)); U.room.touches++; A.roomTick();
+      A.setSong(JSON.stringify(song)); U.room.touches++;
       assert(A.roomFit().ok, 'four low notes in the scale fit ' + g.name + ': ' + A.roomFit().says.join(' / '));
-      assert.strictEqual(U.room.phase, 'recap', 'done, on to its recap');
+      A.roomTick(); assert(U.room.done[k] && U.room.step === k + 1, 'done, and on to the next part');
       assert(p && st.section, 'its section');
       await C.exec('room.genre', { name: 'PIANO SONATA' }); H.frames(1);
       assert(!H.hit('room.band.mute0') && H.hit('room.band.mute3'), 'no phantom drummer');
@@ -232,15 +233,16 @@ module.exports = (H, assert) => {
         assert.strictEqual(M.song.tracks.length, 1);
         assert.deepStrictEqual(window.S88Schema.validate(M.song), []);
       }
-      await C.exec('room.step', { k: 4 }); C.exec('room.try');
       if (!U.room.lesson) C.exec('room.lesson');
-      H.calls.length = 0;
-      C.exec('room.play');
-      assert(H.calls.some(c => c[0] === 'locate' && c[1]?.bar === 39), 'lead into the trio after the return of A');
-      A.roomTick(); assert.strictEqual(U.room.phase, 'recap');
+      if (!A.playing()) H.frames(2); assert(A.playing(), 'the music goes round by itself');
+      C.exec('room.play'); H.frames(2); assert(U.room.paused && !A.playing(), 'STOP stops it, and it stays stopped');
+      await C.exec('room.step', { k: 4 }); H.calls.length = 0;
+      C.exec('room.play'); assert(!U.room.paused, 'PLAY again');
+      assert(H.calls.some(c => c[0] === 'locate' && c[1]?.bar === 39), 'from the lead into the trio after the return of A');
+      assert.strictEqual(A.roomScore()?.word, 'SECONDS HEARD', 'a step of listening counts the time heard');
       C.exec('transport.stop');
-      await C.exec('room.step', { k: 5 }); C.exec('room.try');
-      await C.exec('room.another'); A.roomTick(); assert.strictEqual(U.room.phase, 'recap', 'ANOTHER, another take');
+      await C.exec('room.step', { k: 5 });
+      await C.exec('room.another'); A.roomTick(); assert(U.room.done[5] && U.room.step === 6, 'ANOTHER, another take, and on');
       assert(A.roomProgress('genres') >= 1, 'the genres begun counted on the tile');
       C.exec('room.leave'); assert.strictEqual(M.song.name, name, 'the song put back');
     } finally { if (U.room.id) C.exec('room.leave'); A.setSong(JSON.stringify(start)); H.frames(1); }
@@ -277,18 +279,19 @@ module.exports = (H, assert) => {
       H.page('studios'); H.frames(1);
       assert.strictEqual(U.room.genre, 'HOUSE'); assert.strictEqual(M.song.bpm, 122, 'the genre\'s tempo'); assert(M.song.band && M.song.tracks.some(t => t.patterns.some(p => p.notes.length)), 'the band\'s song, to hear');
       assert(H.hit('room.band.mute0') && H.hit('room.band.another') && H.hit('room.band.play') && !H.hit('room.band.example'), 'the members, PLAY and ANOTHER');
-      await C.exec('room.step', { k: 1 }); C.exec('room.try');
-      for (const t of [1, 2, 3]) C.exec('track.mute', { t: M.song.band.members[t] ?? t });
-      A.roomTick(); assert.strictEqual(U.room.phase, 'recap', 'the drums alone');
-      await C.exec('room.next'); C.exec('room.try'); C.exec('song.bpm', { value: 160 }); A.roomTick(); assert.strictEqual(U.room.phase, 'recap', 'pushed past the tempo');
-      await C.exec('room.step', { k: A.room().lesson.length - 1 }); C.exec('room.try');
-      await C.exec('room.another'); A.roomTick(); assert.strictEqual(U.room.phase, 'recap', 'ANOTHER, a new song');
+      await C.exec('room.step', { k: 1 });
+      C.exec('track.mute', { t: M.song.band.members[1] ?? 1 }); assert.strictEqual(A.roomScore()?.text, '2 OF 4 PARTS AS ASKED', 'how far, counted');
+      for (const t of [2, 3]) C.exec('track.mute', { t: M.song.band.members[t] ?? t });
+      A.roomTick(); assert(U.room.done[1] && U.room.step === 2, 'the drums alone, and on');
+      C.exec('song.bpm', { value: 160 }); A.roomTick(); assert(U.room.done[2], 'pushed past the tempo');
+      const last = A.room().lesson.length - 1; await C.exec('room.step', { k: last });
+      await C.exec('room.another'); A.roomTick(); assert(U.room.done[last] && U.room.finished, 'ANOTHER, a new song: the room finished');
       assert.match(A.roomStep().recap, /^The lead (starts|rhythm)|^Listen for the pulse/, 'what changed, said');
       await C.exec('room.genre', { name: 'PIANO SONATA' }); H.frames(1);
       assert.strictEqual(U.room.genre, 'PIANO SONATA'); assert.strictEqual(U.room.step, 0, 'a new lesson');
-      await C.exec('room.step', { k: 1 }); C.exec('room.try');
+      await C.exec('room.step', { k: 1 });
       for (const m of [0, 1, 2]) { const t = M.song.band.members[m]; if (t != null && t >= 0 && M.song.tracks[t]) C.exec('track.mute', { t }); }
-      A.roomTick(); assert.strictEqual(U.room.phase, 'recap', 'the upper part alone on a drumless piano');
+      A.roomTick(); assert(U.room.done[1], 'the upper part alone on a drumless piano');
     } finally { if (U.room.id) C.exec('room.leave'); if (typeof localStorage !== 'undefined') localStorage.removeItem('s88.room.genre'); A.setSong(JSON.stringify(start)); H.frames(1); }
   };
   T['rooms: EAR TRAINING asks with big buttons, from the standard library: a pick right counts, a pick wrong names it, enough right and the step is done'] = async () => {
@@ -300,14 +303,15 @@ module.exports = (H, assert) => {
       assert(H.hit('room.ear.pick0') && H.hit('room.showBtn') && V.spot, 'the choices, SHOW ME, the rest dimmed');
       /** a command run while the room's time passes (its notes sound and stop, the next question comes) @param {string} id @param {any} [args] */
       const run = async (id, args) => { const p = C.exec(id, args); for (let i = 0; i < 40; ++i) { H.wait(250); await H.tick(1); } await p; };
-      await run('room.ear.play'); assert.strictEqual(U.room.phase, 'do', 'START: your turn, the first question played');
+      await run('room.ear.play'); assert.strictEqual(U.room.phase, 'do', 'PLAY IT: the first question played');
       let e = /** @type {any} */ (A.roomEar()); const wrong = 1 - e.c;
       await run('room.ear.pick', { i: wrong }); e = A.roomEar();
       assert.strictEqual(e.wrong, 1); assert.strictEqual(e.picked, wrong); assert.notStrictEqual(e.was, wrong, 'what it was, kept to show');
       assert(e.c >= 0, 'the next question, asked by itself');
-      for (let k = 0; k < 8 && U.room.phase === 'do'; ++k) await run('room.ear.pick', { i: A.roomEar().c });
-      assert.strictEqual(U.room.phase, 'recap', 'four right'); assert.strictEqual(A.roomEar().right, 4);
-      H.frames(1); assert(H.hit('room.nextBtn'), 'NEXT');
+      assert.strictEqual(A.roomScore()?.text, '0 OF 4 RIGHT', 'how many right, counted');
+      for (let k = 0; k < 8 && !U.room.done[0]; ++k) await run('room.ear.pick', { i: A.roomEar().c });
+      assert(U.room.done[0], 'four right'); assert.strictEqual(U.room.step, 1, 'on to the next by itself');
+      H.frames(1); assert(H.hit('room.skipBtn') && !H.hit('room.nextBtn'), 'SKIP, no NEXT');
     } finally { if (U.room.id) C.exec('room.leave'); A.setSong(JSON.stringify(start)); H.frames(1); }
   };
   /** a room opened, its lesson run by commands, and the song put back after @param {string} name @param {() => Promise<void>} body */
@@ -320,19 +324,24 @@ module.exports = (H, assert) => {
     assert.deepStrictEqual(M.song.tracks.slice(0, 4).map(t => t.level), [0, 0, 0, 0], 'every fader down');
     assert(H.hit('room.showBtn') && V.spot, 'SHOW ME, the rest dimmed');
     /** @param {number} k @param {number} value */
-    const set = (k, value) => { C.exec('room.step', { k }); C.exec('room.mix.start'); C.exec('room.mix.set', { value }); A.roomTick(); return U.room.phase; };
-    assert.strictEqual(set(0, 40), 'do', 'drums too low: not yet'); C.exec('room.mix.set', { value: 80 }); A.roomTick(); assert.strictEqual(U.room.phase, 'recap', 'drums strong');
-    assert.strictEqual(set(1, 75), 'recap', 'the bass just under'); assert.strictEqual(set(2, 82), 'recap', 'the lead as loud as the drums');
-    assert.strictEqual(set(3, 82), 'do', 'keys as loud as the lead: not yet'); C.exec('room.mix.set', { value: 55 }); A.roomTick(); assert.strictEqual(U.room.phase, 'recap', 'keys behind');
-    assert.strictEqual(set(4, -45), 'recap', 'the keys aside'); assert(M.song.tracks[2].pan <= -40);
-    assert.strictEqual(set(5, 35), 'recap', 'some reverb on the lead');
+    assert(!C.defs['room.mix.start'] && !H.hit('room.tryBtn'), 'no START, no MY TURN: the control is live from the first');
+    const done = (/** @type {number} */ k) => { A.roomTick(); return !!U.room.done[k]; };
+    const set = (/** @type {number} */ k, /** @type {number} */ value) => { C.exec('room.step', { k }); C.exec('room.mix.set', { value }); return done(k); };
+    assert(!set(0, 40), 'drums too low: not yet'); assert.strictEqual(A.roomScore()?.text, 'DRUMS 40 · WANT 70 TO 92', 'how far, shown');
+    C.exec('room.mix.set', { value: 80 }); assert(done(0), 'drums strong'); assert.strictEqual(U.room.step, 1, 'on to the bass by itself');
+    assert(set(1, 75), 'the bass just under'); assert(set(2, 82), 'the lead as loud as the drums');
+    assert(!set(3, 82), 'keys as loud as the lead: not yet'); C.exec('room.mix.set', { value: 55 }); assert(done(3), 'keys behind');
+    assert(set(4, -45), 'the keys aside'); assert(M.song.tracks[2].pan <= -40);
+    assert(set(5, 35), 'some reverb on the lead'); assert(U.room.finished, 'the room finished'); H.frames(1);
+    assert(H.hit('room.doneLeave') && H.hit('room.again'), 'LEAVE and START AGAIN');
   });
   T['rooms: CHORDS puts a numeral in the next place; the progression asked closes the step, and your own must end on I or V'] = () => inRoom('chords', async () => {
     assert(H.hit('room.s.chord0') && H.hit('room.s.chord6'), 'the seven numerals, big');
-    C.exec('room.step', { k: 2 }); for (const d of [0, 4, 3]) C.exec('room.chord', { d }); assert.strictEqual(U.room.phase, 'do', 'I V IV: not the four of pop');
-    C.exec('room.chord.clear', { i: 2 }); C.exec('room.chord', { d: 5 }); C.exec('room.chord', { d: 3 }); assert.strictEqual(U.room.phase, 'recap', 'I V vi IV');
-    C.exec('room.step', { k: 5 }); for (const d of [0, 1, 2, 3]) C.exec('room.chord', { d }); assert.strictEqual(U.room.phase, 'do', 'ending on IV: not yet');
-    C.exec('room.chord.clear', { i: 3 }); C.exec('room.chord', { d: 4 }); assert.strictEqual(U.room.phase, 'recap', 'ending on V');
+    C.exec('room.step', { k: 2 }); for (const d of [0, 4, 3]) C.exec('room.chord', { d }); assert(!U.room.done[2], 'I V IV: not the four of pop');
+    assert.strictEqual(A.roomScore()?.text, '2 OF 4 CHORDS', 'the chords in place, counted (I and V of I V vi IV)');
+    C.exec('room.chord.clear', { i: 2 }); C.exec('room.chord', { d: 5 }); C.exec('room.chord', { d: 3 }); A.roomTick(); assert(U.room.done[2] && U.room.step === 3, 'I V vi IV, and on');
+    C.exec('room.step', { k: 5 }); for (const d of [0, 1, 2, 3]) C.exec('room.chord', { d }); assert(!U.room.done[5], 'ending on IV: not yet');
+    C.exec('room.chord.clear', { i: 3 }); C.exec('room.chord', { d: 4 }); A.roomTick(); assert(U.room.done[5], 'ending on V');
     assert.strictEqual(A.roomChords().names.length, 7);
   });
   T['rooms: DJ teaches two decks one control at a time: play, the drop on the one, the nudge, the tempo, the bass swap and a slow crossfade'] = () => inRoom('dj', async () => {
@@ -342,8 +351,8 @@ module.exports = (H, assert) => {
       assert(A.dj.ready(), 'both records loaded'); H.frames(1);
       assert(H.hit('room.showBtn') && V.spot, 'SHOW ME, the rest dimmed');
       /** @param {number} k */
-      const go = k => { C.exec('room.step', { k }); A.roomDj(); C.exec('room.try'); H.frames(1); };
-      const done = () => { A.roomTick(); return U.room.phase === 'recap'; };
+      let at = 0; const go = k => { at = k; C.exec('room.step', { k }); A.roomDj(); H.frames(1); };
+      const done = () => { A.roomTick(); return !!U.room.done[at]; };
       go(0); assert(!A.dj.deck(0).playing && H.hit('room.s.play0') && !H.hit('room.s.play1'), 'only deck A\'s PLAY');
       C.exec('dj.play', { deck: 0 }); assert(done(), 'the record started');
       // the drop: mid-bar is not on the one (and says so); back to the start, then with A's bar
@@ -415,12 +424,13 @@ module.exports = (H, assert) => {
   T['rooms: FORM builds a song from the band\'s sections, a step at a time, naming the rule still missing; PLAY plays it in your order'] = () => inRoom('form', async () => {
     assert.deepStrictEqual(A.roomBlocks().blocks, ['INTRO', 'VERSE', 'CHORUS', 'BRIDGE', 'SOLO', 'OUTRO'], 'the band\'s sections');
     const put = (/** @type {string[]} */ ks) => { for (const name of ks) C.exec('room.block', { name }); };
-    put(['INTRO']); assert.strictEqual(U.room.phase, 'recap'); C.exec('room.next');
-    put(['VERSE', 'CHORUS']); assert.strictEqual(U.room.phase, 'recap'); C.exec('room.next');
-    put(['VERSE']); assert.strictEqual(A.roomBlocks().missing, 'THE CHORUS TWICE'); put(['CHORUS']); assert.strictEqual(U.room.phase, 'recap'); C.exec('room.next');
-    put(['BRIDGE', 'CHORUS']); assert.strictEqual(U.room.phase, 'recap'); C.exec('room.next');
-    put(['SOLO']); assert.strictEqual(A.roomBlocks().missing, 'END WITH THE OUTRO'); C.exec('room.block.take', { i: 7 }); put(['OUTRO']); assert.strictEqual(U.room.phase, 'recap', 'intro to outro, eight sections');
-    C.exec('room.form.play');
+    const done = (/** @type {number} */ k) => { A.roomTick(); return !!U.room.done[k] && (U.room.step === k + 1 || !!U.room.finished); };
+    put(['INTRO']); assert(done(0), 'the intro, and on by itself');
+    put(['VERSE', 'CHORUS']); assert(done(1));
+    put(['VERSE']); assert.strictEqual(A.roomBlocks().missing, 'THE CHORUS TWICE'); put(['CHORUS']); assert(done(2));
+    put(['BRIDGE', 'CHORUS']); assert(done(3));
+    put(['SOLO']); assert.strictEqual(A.roomBlocks().missing, 'END WITH THE OUTRO'); C.exec('room.block.take', { i: 7 }); put(['OUTRO']); assert(done(4), 'intro to outro, eight sections');
+    C.exec('transport.stop'); C.exec('room.form.play');
     const kinds = M.song.sections.map(x => String((M.song.scenes.find(sc => sc.id === x.scene) || { name: '' }).name).replace(/\s*\d*\/\d+$/, ''));
     assert.deepStrictEqual(kinds.filter((k, i) => k !== kinds[i - 1]), ['INTRO', 'VERSE', 'CHORUS', 'VERSE', 'CHORUS', 'BRIDGE', 'CHORUS', 'OUTRO'], 'the song, in your order');
   });
@@ -429,8 +439,8 @@ module.exports = (H, assert) => {
     const lints = (/** @type {string} */ what) => { K.lint.clear(); K.cmdless.clear(); K.tipless.clear(); H.frames(1); K.overlaps.clear(); K.bounds.clear(); H.frames(1);
       assert.deepStrictEqual([[...K.lint.keys()], [...K.cmdless], [...K.tipless], [...K.overlapCheck()], [...K.boundsCheck()]], [[], [], [], [], []], 'the lints hold on ' + what); };
     /** @param {number} k */
-    const go = async k => { await C.exec('room.step', { k }); C.exec('room.try'); H.frames(2); };
-    const done = () => { A.roomTick(); return U.room.phase === 'recap'; };
+    let at = 0; const go = async k => { at = k; await C.exec('room.step', { k }); H.frames(2); };
+    const done = () => { A.roomTick(); return !!U.room.done[at]; };
     await C.exec('room.step', { k: 0 }); H.frames(2); // (a room opens where you left it)
     assert(q() && q().kind === 'wave' && q().view === 'slices', 'the keys\' cube, seen as SLICES');
     assert.strictEqual(M.song.tracks[2].patch.ops[0].table, 'GLASS', 'the keys play GLASS'); assert.strictEqual(U.track, 2);

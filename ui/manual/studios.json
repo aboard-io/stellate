@@ -55,7 +55,6 @@
         "room.leave",
         "room.edit",
         "room.fresh",
-        "room.hear",
         "room.counts",
         "room.copy",
         "room.lesson",
@@ -73,7 +72,7 @@
         "room.another",
         "go.studios"
       ],
-      "text": "A room is a small studio with a lesson: a few instruments, one surface and a list of steps. Each step shows one thing. SHOW ME does it once while you watch, START makes it your turn, and the step closes when what it asked is so. NEXT and BACK move between steps. LESSON hides the lesson and leaves the room to play in. LEAVE puts your song back, and what you made in the room is kept."
+      "text": "A room is a small studio with a lesson. Its music keeps playing while the lesson says one thing to do and how far you have got. Once it is done the room says GOOD and asks the next. SHOW ME does a step while you watch. SKIP passes a step and BACK goes back. LEAVE, at the header's right end, puts your song back and keeps what you made. FUX keeps its own turns: MY TURN, CHECK and NEXT."
     },
     {
       "name": "LOOPS AND TOOLS",
@@ -93,7 +92,6 @@
         "room.ear.play",
         "room.ear.pick",
         "room.mix.set",
-        "room.mix.start",
         "room.chord",
         "room.chord.clear",
         "room.chords.play",
@@ -101,7 +99,7 @@
         "room.block.take",
         "room.form.play"
       ],
-      "text": "Some rooms draw one big control and dim the rest. EAR TRAINING plays a sound and asks which it was. MIX gives you one fader, pan or reverb send while the band plays. CHORDS puts a numeral in the next of four places and plays them. FORM adds a section to the end of your song and plays it in your order. A tap on a chord or a block you placed takes it out again."
+      "text": "Some rooms draw one big control and dim the rest. EAR TRAINING plays a sound and asks which it was, and the next plays by itself. MIX gives you one fader, pan or reverb send while the band plays. CHORDS puts a numeral in the next of four places and plays them round. FORM adds a section to the end of your song and plays it in your order. A tap on a chord or a block you placed takes it out."
     },
     {
       "name": "THE BLEND'S MOVE",

@@ -1,36 +1,59 @@
 (() => {
 'use strict';
-// The MIX, CHORDS and FORM rooms drawn (their logic: os/app/room-surfaces.js). Each shows one thing at a time, big:
-// the step and how far along, one sentence, the one control or the few buttons this step is about, and the buttons
-// for now. The STUDIOS page (v-studios.js) dims the rest of the window and hands the room's rect here.
+// The MIX, CHORDS, FORM and CUBES rooms drawn (their logic: os/app/room-surfaces.js). Each shows one thing at a time,
+// big: the step, the one sentence for now and how far it has got, the one control or the few buttons this step is
+// about, and along the bottom BACK, SKIP, SHOW ME and the room's own PLAY. The STUDIOS page (v-studios.js) dims the rest of the window and hands the room's rect here.
 const G = window.S88G, K = window.S88K, V = window.S88V, A = window.S88App, C = window.S88C, U = window.S88State.U, M = window.S88;
 
-/** the top of a room: its step and progress, BACK, and the one sentence for now. Returns where the sentence ends
+/** how far a step has got: a bar lit to where it stands (green when it is so), the span it must reach marked, its words
+ * over it (on the lesson's paper) or above it (on a dark surface) @param {string} id @param {RoomScore} sc
+ * @param {number} x @param {number} y @param {number} w @param {boolean} dark */
+V.roomMeter = (id, sc, x, y, w, dark) => {
+  const h = dark ? 8 : 12, by = dark ? y + 16 : y, span = sc.lo < 1 || sc.hi < 1;
+  if (dark) K.elide(id, x, y + 6, w, sc.text, sc.ok ? 'plus' : 'amber', 'title');
+  G.fill(x, by, w, h, dark ? 'g3' : 'g11');
+  if (span) G.fill(x + Math.round(w * sc.lo), by, Math.max(3, Math.round(w * (sc.hi - sc.lo))), h, dark ? 'g6' : 'g8'); // (where it must get to)
+  if (span) G.fill(x + Math.round(w * sc.at) - 2, by - 2, 4, h + 4, sc.ok ? 'plus' : 'amber'); // (a meter: where it stands)
+  else G.fill(x, by, Math.round(w * sc.at), h, sc.ok ? 'plus' : 'amber'); // (a count: filled as it goes)
+  if (!dark) K.elide(id, x, y + 6, w, sc.text, 'ink', 'small', 'center');
+  return dark ? 28 : h;
+};
+
+/** the top of a room's surface: where you are, the one thing to do now and how far it has got, and GOOD with what the
+ * step before taught. Finished: that it is, and the room stays to play in. Returns where the words end
  * @param {any} spec @param {number} x @param {number} y @param {number} w */
 function top(spec, x, y, w) {
-  const steps = /** @type {any[]} */ (spec.lesson), k = U.room.step, s = steps[k], phase = U.room.phase;
-  K.label('room.s.goal', x + 20, y + 18, w - 300, (k + 1) + ' OF ' + steps.length + ' · ' + String(s.goal).toUpperCase(), 'white', 'title');
-  G.fill(x + w - 260, y + 16, 150, 4, 'g3'); G.fill(x + w - 260, y + 16, Math.round(150 * U.room.done.filter(Boolean).length / steps.length), 4, 'plus');
-  if (k > 0) K.button('room.backBtn', x + w - 100, y + 8, 84, 22, { cmd: 'room.back', label: 'BACK', font: 'small' });
-  const say = phase === 'recap' ? s.recap : phase === 'show' ? (U.room.said || 'Watch and listen.') : s.ask;
-  const lines = G.wrap(say, w - 40, 'big').slice(0, 3);
-  lines.forEach((l, i) => G.text(x + 20, y + 54 + i * 26, l, phase === 'show' ? 'g10' : 'white', 'big'));
-  return y + 54 + lines.length * 26;
+  const steps = /** @type {any[]} */ (spec.lesson), k = U.room.step, s = steps[k], show = U.room.phase === 'show', fin = !!U.room.finished;
+  K.label('room.s.goal', x + 20, y + 18, w - 300, fin ? 'THAT IS ' + spec.title : (k + 1) + ' OF ' + steps.length + ' · ' + String(s.goal).toUpperCase(), 'white', 'title');
+  G.fill(x + w - 180, y + 16, 160, 4, 'g3'); G.fill(x + w - 180, y + 16, Math.round(160 * U.room.done.filter(Boolean).length / steps.length), 4, 'plus');
+  const say = fin ? 'Keep playing, or start again from the first step.' : show ? (U.room.said || 'Watch and listen.') : String(s.ask || '');
+  const font = G.wrap(say, w - 40, 'big').length <= 2 ? 'big' : 'ui', lh = font === 'big' ? 26 : 16, lines = G.wrap(say, w - 40, font).slice(0, 4);
+  lines.forEach((l, i) => K.elide('room.s.say' + i, x + 20, y + 50 + i * lh, w - 40, l, show ? 'g10' : 'white', font));
+  let yy = y + 50 + lines.length * lh;
+  const sc = fin || show ? null : A.roomScore();
+  if (sc) yy += V.roomMeter('room.s.score', sc, x + 20, yy, Math.min(360, w - 40), true) + 4;
+  if (U.room.praise) { // (the step before, done: GOOD, and its idea to keep)
+    const pl = G.wrap('GOOD. ' + U.room.praise, w - 40, 'ui').slice(0, 2);
+    pl.forEach((l, i) => K.elide('room.s.praise' + i, x + 20, yy + 6 + i * 15, w - 40, l, 'plus', 'ui')); yy += pl.length * 15 + 4;
+  }
+  return yy;
 }
 
-/** the buttons for now, bottom right: SHOW ME and START; the step's own while it is your turn; NEXT after
- * @param {any} spec @param {number} x @param {number} y @param {number} w @param {number} h @param {string} start
+/** the buttons along the bottom: BACK at the left; at the right SKIP, SHOW ME where the step has a demonstration, and
+ * the step's own (its PLAY). Finished: START AGAIN and LEAVE. Returns their top
+ * @param {any} spec @param {number} x @param {number} y @param {number} w @param {number} h
  * @param {{ id: string, cmd: string, label: string, icon?: string, args?: any }[]} mine */
-function buttons(spec, x, y, w, h, start, mine) {
-  const steps = /** @type {any[]} */ (spec.lesson), k = U.room.step, phase = U.room.phase, bw = 180, bh = 48, by = y + h - bh - 16;
+function buttons(spec, x, y, w, h, mine) {
+  const steps = /** @type {any[]} */ (spec.lesson), k = U.room.step, s = steps[k], bw = 168, bh = 36, by = y + h - bh - 14;
   let bx = x + w - 20 - bw;
   const put = (/** @type {string} */ id, /** @type {any} */ o) => { K.button(id, bx, by, bw, bh, Object.assign({ font: 'ui' }, o)); bx -= bw + 12; };
-  if (phase === 'goal') { put('room.showBtn', { cmd: 'room.show', label: 'SHOW ME', primary: true }); put('room.s.start', { cmd: start, label: 'START', icon: 'play' }); }
-  else if (phase === 'do') mine.forEach((b, i) => put(b.id, { cmd: b.cmd, args: b.args, label: b.label, icon: b.icon, primary: i === 0 }));
-  else if (phase === 'recap') { // (and the step's own PLAY: hear what you made)
-    put('room.nextBtn', { cmd: 'room.next', primary: true, label: k >= steps.length - 1 ? 'FINISH' : 'NEXT' }); put('room.redo', { cmd: 'room.step', args: { k }, label: 'AGAIN' });
-    if (mine[0]) put(mine[0].id, { cmd: mine[0].cmd, label: mine[0].label, icon: mine[0].icon });
+  if (U.room.finished) { put('room.doneLeave', { cmd: 'room.leave', label: 'LEAVE', icon: 'left', primary: true }); put('room.again', { cmd: 'room.step', args: { k: 0 }, label: 'START AGAIN' }); }
+  else if (U.room.phase !== 'show') {
+    put('room.skipBtn', { cmd: 'room.next', label: k >= steps.length - 1 ? 'FINISH' : 'SKIP', icon: 'right' });
+    if ((s.show || []).length) put('room.showBtn', { cmd: 'room.show', label: 'SHOW ME' });
   }
+  for (const b of mine) put(b.id, { cmd: b.cmd, args: b.args, label: b.label, icon: b.icon });
+  if (k > 0 && !U.room.finished && U.room.phase !== 'show') K.button('room.backBtn', x + 20, by, 120, bh, { cmd: 'room.back', label: 'BACK', icon: 'left', font: 'ui' });
   return by;
 }
 
@@ -41,8 +64,8 @@ const clamp = (/** @type {number} */ v, /** @type {number} */ a, /** @type {numb
 function mix(spec, x, y, w, h) {
   G.fill(x, y - 6, w, h + 6, 'ink');
   const k = A.roomMixControl(); if (!k) return;
-  const ty = top(spec, x, y, w), by = buttons(spec, x, y, w, h, 'room.mix.start', [
-    { id: 'room.s.play', cmd: 'room.play', label: A.playing() ? 'STOP' : 'PLAY', icon: A.playing() ? 'stop' : 'play' }, { id: 'room.showAgain', cmd: 'room.show', label: 'SHOW ME' }]);
+  const ty = top(spec, x, y, w), by = buttons(spec, x, y, w, h, [
+    { id: 'room.s.play', cmd: 'room.play', label: A.playing() ? 'STOP' : 'PLAY', icon: A.playing() ? 'stop' : 'play' }]);
   const live = U.room.phase !== 'show', ay = ty + 24, ah = by - ay - 30;
   if (k.what === 'pan') {
     // a pan: one wide bar, left to right, the middle marked
@@ -82,8 +105,8 @@ function mix(spec, x, y, w, h) {
 function chords(spec, x, y, w, h) {
   G.fill(x, y - 6, w, h + 6, 'ink');
   const c = A.roomChords(), st = /** @type {any} */ (A.roomStep()), want = /** @type {string[]} */ ((st && st.check && st.check.chords) || []);
-  const ty = top(spec, x, y, w), by = buttons(spec, x, y, w, h, 'room.try', [
-    { id: 'room.s.play', cmd: 'room.chords.play', label: c.busy ? 'STOP' : 'PLAY THE CHORDS', icon: c.busy ? 'stop' : 'play' }, { id: 'room.showAgain', cmd: 'room.show', label: 'SHOW ME' }]);
+  const ty = top(spec, x, y, w), by = buttons(spec, x, y, w, h, [
+    { id: 'room.s.play', cmd: 'room.chords.play', label: c.busy ? 'STOP' : 'PLAY THE CHORDS', icon: c.busy ? 'stop' : 'play' }]);
   // the four places
   const sw = 150, sh = 96, sg = 20, sx0 = x + Math.floor((w - (4 * sw + 3 * sg)) / 2), sy = ty + 26;
   for (let i = 0; i < 4; ++i) {
@@ -108,8 +131,8 @@ const KIND_COL = /** @type {Record<string, Colour>} */ ({ INTRO: 'g8', VERSE: 'm
 function form(spec, x, y, w, h) {
   G.fill(x, y - 6, w, h + 6, 'ink');
   const f = A.roomBlocks();
-  const ty = top(spec, x, y, w), by = buttons(spec, x, y, w, h, 'room.try', [
-    { id: 'room.s.play', cmd: 'room.form.play', label: A.playing() ? 'STOP' : 'PLAY THE SONG', icon: A.playing() ? 'stop' : 'play' }, { id: 'room.showAgain', cmd: 'room.show', label: 'SHOW ME' }]);
+  const ty = top(spec, x, y, w), by = buttons(spec, x, y, w, h, [
+    { id: 'room.s.play', cmd: 'room.form.play', label: A.playing() ? 'STOP' : 'PLAY', icon: A.playing() ? 'stop' : 'play' }]);
   // your song, in order: a block each, a tap takes it out
   const oy = ty + 40, ow = Math.min(130, Math.floor((w - 40 - 8 * 11) / 12)), oh = 64;
   G.text(x + 20, oy - 14, 'YOUR SONG', 'g10', 'title');
@@ -122,7 +145,7 @@ function form(spec, x, y, w, h) {
   // the sections to add
   const n = f.blocks.length, bw = Math.min(170, Math.floor((w - 40 - 14 * (n - 1)) / Math.max(1, n))), bh = 90, bx0 = x + Math.floor((w - (n * bw + (n - 1) * 14)) / 2), ny = Math.floor((oy + oh + by) / 2) - bh / 2;
   f.blocks.forEach((k, i) => K.button('room.s.block' + i, bx0 + i * (bw + 14), ny, bw, bh, { cmd: 'room.block', args: { name: k }, label: k, icon: null, font: 'big', col: KIND_COL[k] || 'amber', on: true }));
-  if (U.room.phase === 'do' && f.missing) G.text(x + 20, by + 24, f.missing, 'amber', 'big');
+  if (U.room.phase === 'do' && f.missing && !U.room.finished) K.elide('room.s.missing', x + 20, by - 22, w - 40, 'STILL TO DO: ' + f.missing, 'amber', 'title');
 }
 
 // ---- CUBES: the step's cube big at the left, in the view the step is about (its tab lit amber); at the right the few
@@ -132,8 +155,8 @@ const VIEW_NAMES = /** @type {Record<string, string>} */ ({ wire: 'WIRE', slices
 function cube(spec, x, y, w, h) {
   G.fill(x, y - 6, w, h + 6, 'ink');
   const q = A.roomCube(); if (!q) return;
-  const ty = top(spec, x, y, w), by = buttons(spec, x, y, w, h, 'room.try', [
-    { id: 'room.s.play', cmd: 'room.play', label: A.playing() ? 'STOP' : 'PLAY', icon: A.playing() ? 'stop' : 'play' }, { id: 'room.showAgain', cmd: 'room.show', label: 'SHOW ME' }]);
+  const ty = top(spec, x, y, w), by = buttons(spec, x, y, w, h, [
+    { id: 'room.s.play', cmd: 'room.play', label: A.playing() ? 'STOP' : 'PLAY', icon: A.playing() ? 'stop' : 'play' }]);
   const rw = 230, cx = x + 20, cw = w - 60 - rw, rx = cx + cw + 20, cy = ty + 8, ch = by - cy - 16;
   // the views, as tabs over the cube: the one this step is about marked ●, the one shown pressed
   const all = q.kind === 'harmony' ? ['frames', 'torus', 'wire'] : q.kind === 'lfo' ? ['slices', 'frames', 'wire'] : q.kind === 'wave' ? K.cube.VIEWS.filter(v => v !== 'torus' || (q.op && (q.op.wrapX || q.op.wrapY || q.op.wrapZ))) : ['frames', 'wire', 'slices'];
@@ -146,31 +169,29 @@ function cube(spec, x, y, w, h) {
   let yy = cy + 26;
   const big = (/** @type {string} */ id, /** @type {string} */ cmd, /** @type {any} */ args, /** @type {string} */ label, /** @type {any} */ o = {}) => { K.button(id, rx, yy, rw, bh, Object.assign({ cmd, args, label, icon: null, font: 'title' }, o)); yy += bh + 10; };
   let said = 0; const say = (/** @type {string} */ s, /** @type {Colour} */ col = 'g10') => { G.wrap(s, rw, 'title').slice(0, 3).forEach(l => { K.label('room.s.say' + said++, rx, yy + 10, rw, l, col, 'title'); yy += 20; }); yy += 6; };
-  const op = q.op, st = /** @type {any} */ (A.roomStep()), need = +((st && st.check && st.check.n) || 0);
+  const op = q.op, st = /** @type {any} */ (A.roomStep());
   if (q.kind === 'wave' && op) {
     say(['X', 'Y', 'Z'].map((a, i) => a + ' ' + Math.round(/** @type {any} */ (op)[['pos', 'posY', 'posZ'][i]] || 0)).join('  '), 'white');
-    if (st.check.cube === 'moved') say('MOVED ' + Math.min(q.moved, need) + ' OF ' + need, q.moved >= need ? 'plus' : 'amber');
     if (st.check.cube === 'path') { big('room.s.newpath', 'cube.path', { k: 0 }, 'NEW PATH', { primary: !(op.drive | 0) }); big('room.s.wander', 'cube.wander', { k: 0 }, 'WANDER');
-      const pl = (op.drive | 0) ? (((/** @type {any} */ (keysPatchOf()) || {}).paths || [])[(op.drive | 0) - 1] || { places: [] }).places.length : 0;
-      say(pl ? pl + ' PLACES ON ITS PATH' : 'NO PATH YET', pl >= need ? 'plus' : 'amber'); }
+    }
     if (st.check.cube === 'wrap') ['wrapX', 'wrapY', 'wrapZ'].forEach((key, a) => { const on = !!(/** @type {any} */ (op))[key];
       big('room.s.' + key, 'op.value', { k: 0, key, value: on ? 0 : 1 }, 'WRAP ' + 'XYZ'[a], { on, tip: on ? 'XYZ'[a] + ' is a circle. Click to give it two ends' : 'Make ' + 'XYZ'[a] + ' a circle: past the last wave, the first' }); });
     if (st.check.cube === 'rule') ['MIX', 'STEP'].forEach((lab, v) => big('room.s.rule' + v, 'op.value', { k: 0, key: 'rule', value: v }, lab, { on: (op.rule | 0) === v,
       tip: v ? 'Play the nearest wave alone, a step at a time' : 'Blend the waves round the point' }));
   } else if (q.kind === 'lfo' && q.lfo) {
     const pl = M.lfoPlace(q.lfo.shape | 0), now = (q.lfo.shape | 0) === 13 ? 'A BLEND' : pl >= 0 ? M.LFO_SHAPES[q.lfo.shape | 0] : M.LFO_SHAPES[q.lfo.shape | 0] || '';
-    say('LFO 1: ' + now, 'white'); say('BENT ' + Math.min(q.bent, need) + ' OF ' + need, q.bent >= need ? 'plus' : 'amber');
+    say('LFO 1: ' + now, 'white');
     big('room.s.lfoWander', 'lfo.wander', { k: 0 }, 'WANDER');
   } else if (q.kind === 'harmony') {
     const pr = M.song.progs[0], names = pr ? pr.chords.map(c => window.S88Chords.name(c, M.song)) : [];
-    say(names.slice(-6).join(' '), 'white'); say('A WALK OF ' + Math.min(q.walk, need) + ' OF ' + need, q.walk >= need ? 'plus' : 'amber');
+    say(names.slice(-6).join(' '), 'white');
     if (pr && pr.chords.length > 1) big('room.s.undoChord', 'chord.remove', { p: 0, i: pr.chords.length - 1 }, 'TAKE THE LAST OUT');
   } else if (q.kind === 'rhythm') {
     big('room.s.more', 'rhythm.density', { d: 1 }, 'MORE HITS', { icon: 'up' }); big('room.s.fewer', 'rhythm.density', { d: -1 }, 'FEWER HITS', { icon: 'down' });
-    say(q.hits + ' HITS IN THE BAR', 'white'); say('SWEPT ' + Math.min(q.swept, need) + ' OF ' + need, q.swept >= need ? 'plus' : 'amber');
+    say(q.hits + ' HITS IN THE BAR', 'white');
   } else if (q.kind === 'chip') {
     if (!q.chip) big('room.s.chip', 'chip.add', {}, 'ADD A CHIP', { primary: true });
-    else { say(q.chip.n + ' TICKS', 'white'); say(q.chip.n >= need ? 'IT STEPS THROUGH THE CUBE' : 'CLICK IN THE CUBE FOR A TICK', q.chip.n >= need ? 'plus' : 'amber'); }
+    else say('CLICK IN THE CUBE FOR A TICK', 'white');
   }
   const qy = cy + 26, qh = ch - 26;
   if (q.kind === 'wave' && q.op) V.opCube(q.op, 0, cx, qy, cw, qh, true);
@@ -188,8 +209,7 @@ function cube(spec, x, y, w, h) {
   }
   K.owner(null); K.panels.push({ stop: true, at: K.hits.length }); // (the room's buttons are no panel's)
 }
-const keysPatchOf = () => { const tr = M.song.tracks[2]; return tr ? tr.patch : null; };
 
 V.roomViews = { mix, chords, form, cube };
-V.roomTop = top; V.roomButtons = buttons; // (for a room drawn elsewhere: the DJ training, v-dj.js)
+V.roomTop = top; V.roomButtons = buttons; // (for a room drawn elsewhere: the DJ training, v-dj.js; listening and writing a part, v-studios.js)
 })();
