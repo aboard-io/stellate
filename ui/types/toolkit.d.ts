@@ -733,6 +733,8 @@ interface S88KitApi {
   keyFor: Record<string, { fn: (e: KeyInfo) => boolean, hits: Region[] }>;
   /** Escape closes the cube laid over the page (cube.js) */
   cubeKey?: (e: KeyInfo) => boolean;
+  /** an effect's measured picture with its handles on it (toolkit/picture.js, docs/PICTURES.md) */
+  picture: PictureKit;
   /** the smart controls (toolkit/form.js, docs/HIG.md) */
   control(id: string, x: number, y: number, w: number, h: number, cmd: string, args?: CommandArgs, o?: any): unknown;
   cellId(c: any, n?: number): string;
@@ -1009,3 +1011,22 @@ interface CubeKit {
 /** K.paths: where a path dropped goes (o.drop(i, dest) for a control; a cube oscillator's region: its PATH), the paths
  * of the sound beside the library's, and the panel's colour */
 interface PathsOpts { drop?: (i: number, dest: any) => void; col?: Colour; tools?: boolean; sound?: boolean; dropSound?: (n: number, dest: any) => void }
+
+// ======================================================================= K.picture (toolkit/picture.js)
+/** a handle on a picture: its role, its knob's place (0..1), set(v, merge) (a drag's values share its merge key: one
+ * undo step), its name and its value said in units (text), the command it names (cmd, args), dir -1 when right or up
+ * is less, def what a double-click puts back */
+interface PictureHandleDesc { role: PictureRole; value: number; set(v: number, merge?: string): void; label?: string; text?: string; unit?: string; cmd?: string; args?: CommandArgs; dir?: number; def?: number }
+/** a picture, described: its kind, what the probe measured, its handles, its colour, the window in beats (taps, cycle),
+ * the glyph's click and the command it names, a tip */
+interface PictureDesc { kind: PictureKind; data?: PictureData | null; handles?: PictureHandleDesc[]; col?: Colour; beats?: number; click?: () => void; cmd?: string; tip?: string }
+/** a picture's own state between frames; m: what the last frame drew (the tests read it) */
+interface PictureState { sel: number; pend: Map<string, number> | null; hs?: PictureHandleDesc[]; from?: number[] | null; at?: number[] | null; k?: number; mg?: string;
+  m?: { step: 'glyph' | 'face' | 'full'; read: number; guide: number; handle: number; grab: number; texts: number } }
+interface PictureKit {
+  (id: string, x: number, y: number, w: number, h: number, o: PictureDesc): void;
+  KINDS: PictureKind[];
+  PIX: { read: number; guide: number; handle: number; grab: number; reach: number; rail: number; band: number; gap: number };
+  LADDER: { glyph: number; face: number };
+  state(id: string): PictureState | undefined;
+}
