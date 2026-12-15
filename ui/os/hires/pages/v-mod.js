@@ -25,9 +25,9 @@ function draw(r) {
   const ks = Array.from({ length: n }, (_, k) => k).filter(k => C.can('lfo.pos', { k })), sh = ks.length ? 18 : 0;
   if (ks.length) { K.owner(null); K.panels.push({ stop: true, at: K.hits.length }); /* (the strip is no panel's) */ const hov = ks.find(k => (K.cube.state('md.l' + k + '.cube') || /** @type {any} */ ({})).seen), k0 = hov != null ? hov : ks[0];
     K.cubeBar('md.k', c.x + 6, c.y + ph + 4, c.w - 12, Object.assign(V.lfoCube((pt.lfo || [])[k0] || M.lfo(), k0, true), { of: 'md.l' + k0 + '.cube', title: 'LFO ' + (k0 + 1), recKey: 'md.k' })); }
-  const prh = App.pathLib().length ? 72 : 48; // (the PATHS: a row of chips and the chosen one's name, clock and tools; none yet, one line)
+  const room = c.h - ph - sh - 16, big = App.pathLib().length && (U.pathEdit || room >= 300), prh = !App.pathLib().length ? 48 : U.pathEdit ? room : big ? 190 : 72; // (EDIT: the chosen path's graph, in the routes' place) // (the PATHS: a row of chips and the chosen one's name, clock and tools; none yet, one line)
   paths(pt, c.x + 6, c.y + ph + 6 + sh, c.w - 12, prh);
-  matrix(pt, c.x + 6, c.y + ph + prh + 12 + sh, c.w - 12, c.h - ph - prh - 16 - sh);
+  if (!U.pathEdit) matrix(pt, c.x + 6, c.y + ph + prh + 12 + sh, c.w - 12, c.h - ph - prh - 16 - sh);
 }
 // the PATHS: the song's library (K.paths), then the sound's own paths not in it. Drag one onto a cube oscillator's cube
 // and its point walks it; onto any other control and PATH n X moves it (a library path laid on the sound first: the
@@ -35,7 +35,7 @@ function draw(r) {
 /** @param {Patch} pt @param {number} x @param {number} y @param {number} w @param {number} h */
 function paths(pt, x, y, w, h) {
   const t = U.track, route = (/** @type {number} */ n, /** @type {any} */ dest, /** @type {string} */ mg = '') => C.exec('mod.modulate', { dst: dest.id, t: dest.t != null ? dest.t : t, src: M.PATH_SRC(n, 0), stay: true }, mg ? { merge: mg } : {});
-  K.paths('md.paths', x, y, w, h, { sound: true, col: 't3',
+  K.paths('md.paths', x, y, w, h, { sound: true, col: 't3', edit: true,
     drop: (i, dest) => { if (!dest || !dest.id) return; const lp = App.pathLib()[i], mg = 'paths:' + Host.now(); C.exec('paths.lay', { i }, { merge: mg });
       const n = (/** @type {SoundPath[]} */ (/** @type {any} */ (V.patch()).paths || [])).findIndex(q => q && q.lib === lp.name); if (n >= 0) route(n, dest, mg); },
     dropSound: (n, dest) => { if (dest && dest.id) route(n, dest); } });

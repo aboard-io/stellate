@@ -356,7 +356,9 @@ function fux(spec, r, icon) {
   if (!g) { K.elide('fux.wait', x, y + h / 2, w, 'THE CANTUS IS BEING WRITTEN', 'g10', 'title', 'center'); return; }
   const live = !g.demo;
   // the head: what is shown, and the bars that hold
-  K.label('fux.head', x + 14, y + 14, w - 220, g.demo ? 'WATCH AND LISTEN: THE EXAMPLE, ONCE ROUND' : 'THE CANTUS (OUTLINED) AND YOUR LINE (SOLID)', g.demo ? 'amber' : 'g11', 'ui');
+  const won = !!U.room.won && !U.room.finished && !g.demo, last = U.room.step >= spec.lesson.length - 1;
+  if (won) K.button('fux.next', x + w - 214, y + 4, 200, 28, { cmd: 'room.next', label: last ? 'FINISH' : 'NEXT EXERCISE', icon: 'right', font: 'title', primary: true });
+  K.label('fux.head', x + 14, y + 14, w - (won ? 440 : 220), g.demo ? 'WATCH AND LISTEN: THE EXAMPLE, ONCE ROUND' : 'THE CANTUS (OUTLINED) AND YOUR LINE (SOLID)', g.demo ? 'amber' : 'g11', 'ui');
   const lw = 46, gx = x + 14 + lw, gw = w - 28 - lw, top = y + 44, foot = 74, gh = h - (top - y) - foot;
   const rows = /** @type {number[]} */ (g.rows), rh = Math.max(8, Math.min(26, Math.floor(gh / Math.max(1, rows.length)))), s0 = g.cols[0].s, span = Math.max(1, g.end - s0);
   const X = (/** @type {number} */ s) => gx + (s - s0) * gw / span, Y = (/** @type {number} */ n) => top + rows.indexOf(n) * rh;
@@ -391,8 +393,8 @@ function fux(spec, r, icon) {
   g.cols.forEach((/** @type {any} */ col, /** @type {number} */ u) => { if (g.bars[u].tag) K.elide('fux.tag' + u, X(col.s), fy + 18, X(col.s + col.l) - X(col.s), g.bars[u].tag, 'rec', 'small', 'center'); });
   // the one thing to fix, or what comes next, in words; a step just done: GOOD JOB and what it taught, for a while
   const praised = !!U.room.praise && Date.now() - U.room.praised < 5000;
-  const say = U.room.finished ? 'The lesson is done. Keep writing, or LEAVE.' : praised ? 'GOOD JOB. ' + U.room.praise : g.demo ? '' : g.say;
-  if (say) { const font = G.tw(say, 'big') <= w - 28 ? 'big' : 'title'; K.elide('fux.say', x + 14, y + h - 16, w - 28, say, praised || g.ok || U.room.finished ? 'plus' : g.issue ? 'amber' : 'white', font); }
+  const say = U.room.finished ? 'The lesson is done. Keep writing, or LEAVE.' : won ? 'GOOD JOB. It goes round until you press NEXT.' : praised ? 'GOOD JOB. ' + U.room.praise : g.demo ? '' : g.say;
+  if (say) { const font = G.tw(say, 'big') <= w - 28 ? 'big' : 'title'; K.elide('fux.say', x + 14, y + h - 16, w - 28, say, praised || won || g.ok || U.room.finished ? 'plus' : g.issue ? 'amber' : 'white', font); }
 }
 
 const PH = ['GOAL', 'SHOW', 'DO', 'RECAP'];

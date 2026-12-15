@@ -532,13 +532,15 @@ function flowTick() {
   if (spec.surface === 'counterpoint') { if (A.fuxLoop && !U.room.finished) A.fuxLoop(); } // (the cantus and your line, round and round)
   else keepPlaying();
   if (U.room.finished) return;
-  if (!A.roomMet()) { U.room.pre = 0; return; }
+  if (!A.roomMet()) { U.room.pre = 0; U.room.won = 0; return; }
+  if (U.room.won) return; // (an exercise done, still going round: NEXT moves on, when you have heard enough)
   const st0 = spec.lesson[U.room.step], heardIt = !!st0 && !!st0.check && st0.check.listened != null;
   if (!U.room.touches && !U.room.keys && !heardIt && !(U.room.pre && Date.now() - U.room.t0 > 1200)) return;
   const k = U.room.step, st = spec.lesson[k], secs = Math.round((Date.now() - U.room.t0) / 1000);
   U.room.stats[k] = { touches: U.room.touches, secs }; U.room.done[k] = true;
   U.room.praise = String(st.recap || ''); U.room.praised = Date.now();
   Host.say('GOOD: ' + String(st.goal).toUpperCase());
+  if (spec.surface === 'counterpoint') { U.room.won = 1; save(); return; } // (yours to hear round and round: nothing moves until NEXT)
   if (k >= spec.lesson.length - 1) { U.room.finished = 1; save(); return; }
   goStep(k + 1); // (not awaited: a rack room's step is set at once)
 }
@@ -654,7 +656,7 @@ function rollLine(t, seed) {
   if (out.length < 5) return rollLine(t, seed + 7919);
   return out;
 }
-function beginDo() { Object.assign(U.room, { phase: 'do', ran: [], t0: Date.now(), touches: 0, undos: 0, keys: 0, said: '', hDo: Doc.history.length, found: 0 }); heard = 0; heardAt = 0; { const kind = spec && A.roomKinds[spec.surface]; if (kind && kind.begin) kind.begin(); } base = stepsOf(); if (spec && spec.surface === 'counterpoint') U.course.open = 0; }
+function beginDo() { Object.assign(U.room, { won: 0, phase: 'do', ran: [], t0: Date.now(), touches: 0, undos: 0, keys: 0, said: '', hDo: Doc.history.length, found: 0 }); heard = 0; heardAt = 0; { const kind = spec && A.roomKinds[spec.surface]; if (kind && kind.begin) kind.begin(); } base = stepsOf(); if (spec && spec.surface === 'counterpoint') U.course.open = 0; }
 
 // ---- opening and leaving
 /** @param {string} id */
@@ -777,8 +779,8 @@ C.defs('studios', [
     run: async (c, a) => { await earPick(a.i | 0); } },
   { id: 'room.try', args: {}, label: 'MY TURN', icon: 'hand', tip: 'Skip the demonstration and try it yourself', when: () => !!A.roomStep() && !U.room.busy && U.room.phase !== 'do', whyNot: () => 'Already your turn', gen: () => ({}),
     run: () => { beginDo(); } },
-  { id: 'room.next', args: {}, label: () => flowing() ? 'SKIP' : 'NEXT', icon: 'right', tip: () => flowing() ? 'Pass this step and go on to the next' : 'On to the next step', when: () => !!spec && !U.room.busy, whyNot: () => 'No studio open', gen: () => ({}),
-    run: async () => { if (!spec) return null; if (U.room.step >= spec.lesson.length - 1) { U.room.finished = 1; if (!flowing()) U.room.phase = 'recap'; return null; } U.room.praise = ''; await goStep(U.room.step + 1); return null; } },
+  { id: 'room.next', args: {}, label: () => flowing() && !U.room.won ? 'SKIP' : 'NEXT', icon: 'right', tip: () => U.room.won ? 'Heard enough: on to the next exercise' : flowing() ? 'Pass this step and go on to the next' : 'On to the next step', when: () => !!spec && !U.room.busy, whyNot: () => 'No studio open', gen: () => ({}),
+    run: async () => { if (!spec) return null; if (U.room.step >= spec.lesson.length - 1) { U.room.finished = 1; U.room.won = 0; if (!flowing()) U.room.phase = 'recap'; return null; } U.room.praise = ''; await goStep(U.room.step + 1); return null; } },
   { id: 'room.part', args: { t: 'int' }, label: (c, a) => { const q = spec && (spec.parts || []).find((/** @type {{ track: number }} */ o) => o.track === a.t); return q ? String(q.label).toUpperCase() : 'A PART'; }, noIcon: 'its name',
     tip: (c, a) => { const tr = M.song.tracks[a.t | 0]; return tr && tr.mode === 3 ? 'The drum machine and its sixteen steps' : 'This bass box, its line and its own knobs'; },
     when: (c, a) => !!spec && (spec.parts || []).some((/** @type {{ track: number }} */ o) => o.track === a.t), whyNot: () => 'This studio has no such part', on: (c, a) => U.room.track === a.t,

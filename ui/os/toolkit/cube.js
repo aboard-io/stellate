@@ -206,6 +206,47 @@ const ribbonPic = (lp, gx, gy, gw, gh, c) => {
     else G.poly(pl.map((q, i) => [X(cum[i]), Y(q[key])]), c, 1); });
   G.alpha(1);
 };
+/** a library path as a graph, to edit by hand: time across (its start at the left, its end at the right), where it is
+ * up, one line an axis (the one chosen bright, its places handles). Drag a place in time and height, click the line to
+ * add one, double-click one to take it off; the first is START, the last END; where it loops and waits flagged
+ * @param {string} id @param {number} i its place in the library @param {LibPath} lp @param {number} x @param {number} y @param {number} w @param {number} h @param {Colour} c */
+function pathGraph(id, i, lp, x, y, w, h, c) {
+  const A = window.S88App, Us = /** @type {any} */ (window.S88State.U), pl = lp.places || [], ms = pl.map((q, k) => k ? Math.max(1, A.pathLegMs(q)) : 0), cum = [0];
+  for (let k = 1; k < pl.length; ++k) cum.push(cum[k - 1] + ms[k]);
+  const tot = Math.max(1, cum[cum.length - 1]), KEYS = /** @type {('x' | 'y' | 'z')[]} */ (['x', 'y', 'z']);
+  const span = KEYS.map(k => Math.max(...pl.map(q => q[k])) - Math.min(...pl.map(q => q[k])));
+  const ax = Us.pathAxis >= 0 && Us.pathAxis < 3 ? Us.pathAxis : Math.max(0, span.indexOf(Math.max(...span))), key = KEYS[ax]; // (unchosen: the axis it moves most on)
+  const sel = clamp(Us.pathPlace | 0, 0, pl.length - 1), padL = 34, padR = 30, gx = x + padL, gw = w - padL - padR, gy = y + 12, gh = h - 24;
+  const X = (/** @type {number} */ t) => Math.round(gx + t / tot * gw), Y = (/** @type {number} */ v) => Math.round(gy + gh - v / 127 * gh);
+  G.well(x, y, w, h, 'well');
+  for (let q = 0; q <= 4; ++q) G.fill(gx, Y(q * 127 / 4), gw, 1, q % 4 ? 'wellLine2' : 'wellBar');
+  K.elide(id + '.g.s', x + 2, gy + gh + 7, padL + 20, 'START', 'wellHi', 'small'); K.elide(id + '.g.e', x + w - 60, gy + gh + 7, 58, 'END · ' + A.pathMath.said(tot, Math.max(20, +(/** @type {any} */ (M()).song.bpm || 120))), 'wellHi', 'small', 'right');
+  // the other axes faint, the one edited bright; the way back to the loop place dotted
+  KEYS.forEach((k, a) => { if (a === ax || pl.length < 2) return; G.alpha(0.35); G.poly(pl.map((q, n) => [X(cum[n]), Y(q[k])]), c, 1); G.alpha(1); });
+  if (pl.length > 1) G.poly(pl.map((q, n) => [X(cum[n]), Y(q[key])]), c, 2);
+  if (lp.loop >= 0 && lp.loop < pl.length) { const lx = X(cum[lp.loop]); G.dots([[lx, gy], [lx, gy + gh]], 'amber', 2, 2, 1); K.elide(id + '.g.lp', lx + 3, gy - 5, 60, 'LOOP', 'amber', 'small'); }
+  if (lp.rel >= 0 && lp.rel < pl.length) { const rx = X(cum[lp.rel]); G.dots([[rx, gy], [rx, gy + gh]], 'white', 2, 2, 1); K.elide(id + '.g.rl', rx + 3, gy + gh + 7, 60, 'WAIT', 'white', 'small'); }
+  // the background: a click adds a place where it is (the leg under it split there)
+  const tOf = (/** @type {number} */ mx) => clamp((mx - gx) / gw, 0, 1) * tot, vOf = (/** @type {number} */ my) => clamp(Math.round((gy + gh - my) / gh * 127), 0, 127);
+  K.region(x, y, w, h, { id: id + '.g', cursor: 'cross', cmd: 'paths.addPlace', args: { i, at: pl.length }, tip: 'Click to add a place here. Drag a place to move it, double-click to take it off',
+    click: (mx, my) => { const t = tOf(mx); let at = cum.findIndex(q => q > t); if (at < 1) at = pl.length;
+      const f = at < pl.length ? (t - cum[at - 1]) / Math.max(1, ms[at]) : 0.5; C().exec('paths.addPlace', { i, at, f, [key]: vOf(my) }); } });
+  // the places: a handle each, START and END named by where they stand
+  pl.forEach((q, k) => { const hx = X(cum[k]), hy = Y(q[key]), on = k === sel, R = 5;
+    G.fill(hx - R, hy - R, 2 * R + 1, 2 * R + 1, 'black'); G.fill(hx - R + 1, hy - R + 1, 2 * R - 1, 2 * R - 1, on ? 'amber' : k === 0 || k === pl.length - 1 ? 'white' : c);
+    if (q.smooth && k) G.fill(hx - 1, hy - 1, 3, 3, 'black'); // (a leg eased into this place: a dot in its handle)
+    K.region(hx - R - 3, hy - R - 3, 2 * R + 7, 2 * R + 7, { id: id + '.g.p' + k, cursor: 'move', kind: 'slider', cmd: 'paths.place', args: { i, k },
+      tip: (k === 0 ? 'The start' : k === pl.length - 1 ? 'The end' : 'Place ' + (k + 1)) + ': drag it, double-click to take it off',
+      down: () => { Us.pathPlace = k; const d = /** @type {any} */ (K.drag); if (d) { d.t0p = cum[k]; d.prev = cum[k - 1] || 0; d.next = k + 1 < pl.length ? cum[k + 1] : -1; d.nextMs = ms[k + 1] || 0; } },
+      move: (mx, my) => { const d = /** @type {any} */ (K.drag); if (!d || !d.moved) return; const mg = { merge: 'pathg:' + d.t0 }, v = vOf(my);
+        if (k === 0) { C().exec('paths.place', { i, k, [key]: v }, mg); return; }
+        // (its time, between its neighbours: the next place stays where it was, the end moves the end)
+        const t = d.next >= 0 ? clamp(tOf(mx), d.prev + 1, d.next - 1) : Math.max(d.prev + 1, d.prev + (mx - X(d.prev)) / gw * tot);
+        C().exec('paths.place', { i, k, [key]: v, time: t - d.prev }, mg);
+        if (d.next >= 0) C().exec('paths.place', { i, k: k + 1, time: d.next - t }, mg); },
+      dbl: () => { if (pl.length > 2) C().exec('paths.delPlace', { i, k }); } }); });
+  return { ax, sel, key };
+}
 K.paths = (id, x, y, w, h, o = {}) => {
   const A = window.S88App, Mm = /** @type {any} */ (M()), lib = /** @type {LibPath[]} */ (A.pathLib ? A.pathLib() : []), sel = A.pathSel ? A.pathSel() : -1, pt = A.patch ? A.patch() : null;
   const sps = /** @type {SoundPath[]} */ ((pt && /** @type {any} */ (pt).paths) || []), own = o.sound ? sps.map((p, n) => ({ p, n })).filter(q => q.p && !q.p.lib) : [];
@@ -216,7 +257,7 @@ K.paths = (id, x, y, w, h, o = {}) => {
     (fits ? ls : ['No paths yet']).forEach((l, i) => K.label(id + '.none' + (i || ''), r.x + 4, r.y + 9 + i * 10, r.w - 8, l, 'g4', 'small')); return; }
   const laidOn = (/** @type {string} */ name) => pt ? (pt.ops || []).map((op, k) => { const d = op.drive | 0; return d > 0 && (sps[d - 1] || /** @type {any} */ ({})).lib === name ? 'ABCD'[k] : ''; }).join('') : '';
   // (the chosen one's tools: a row where the panel is tall enough for it under a row of chips, else in MAKE's menu)
-  const ch = 20, gap = 4, tools = sel >= 0 && r.h >= ch + gap + K.H && o.tools !== false, tp = tools && A.pathTools ? A.pathTools({ i: sel }) : null, row2 = !!tp && r.h >= ch + 2 * (gap + K.H), area = tools ? r.h - (row2 ? 2 : 1) * (K.H + gap) : r.h;
+  const ch = 20, gap = 4, tools = sel >= 0 && r.h >= ch + gap + K.H && o.tools !== false, tp = tools && A.pathTools ? A.pathTools({ i: sel }) : null, editing = !!o.edit && !!window.S88State.U.pathEdit && tools && r.h >= ch + 2 * (gap + K.H) + 44, row2 = !!tp && !editing && r.h >= ch + 2 * (gap + K.H), graph = editing ? r.h - ch - 2 * (gap + K.H) - gap : 0, area = graph ? ch : tools ? r.h - (row2 ? 2 : 1) * (K.H + gap) : r.h;
   const cols = Math.max(1, Math.floor((r.w + gap) / 132)), cw = Math.floor((r.w - gap * (cols - 1)) / cols), rows = Math.max(1, Math.floor((area + gap) / (ch + gap)));
   const n = lib.length + own.length, first = sel >= cols * rows ? (Math.floor(sel / cols) - rows + 1) * cols : 0; // (the chosen one in view)
   for (let q = first; q < Math.min(n, first + cols * rows); ++q) {
@@ -237,8 +278,19 @@ K.paths = (id, x, y, w, h, o = {}) => {
   }
   if (!tools) return;
   // the chosen path: its name, RESET or FREE, its clock (where there is room), MAKE, DUP and DEL
-  const lp = lib[sel], ty = r.y + r.h - K.H, wide = r.w >= 420, args = { i: sel };
-  const cs = K.cols(r.x, r.w, wide ? ['1.3fr', 52, '1fr', '1fr', 50, 36, 36] : ['1fr', 52, 50, 36, 36], 4);
+  const lp = lib[sel], ty = r.y + r.h - K.H, wide = r.w >= 420, args = { i: sel }, ew = o.edit ? 50 : 0;
+  if (ew) K.button(id + '.edit', r.x + r.w - ew, ty, ew, K.H, { cmd: 'paths.edit', label: window.S88State.U.pathEdit ? 'DONE' : 'EDIT', icon: null, font: 'small' });
+  const cs = K.cols(r.x, r.w - (ew ? ew + 4 : 0), wide ? ['1.3fr', 52, '1fr', '1fr', 50, 36, 36] : ['1fr', 52, 50, 36, 36], 4);
+  if (graph) { // the path as a graph, and the place chosen: which line, where it loops and waits, its leg eased, off
+    const gy0 = r.y + ch + gap, gr = pathGraph(id, sel, lp, r.x, gy0, r.w, graph, /** @type {Colour} */ (Mm.PATH_COLS[lp.col & 7] || 'selectHi')), py = gy0 + graph + gap, k = gr.sel, q = lp.places[k];
+    const pc = K.cols(r.x, r.w, ['1fr', 30, 30, 30, 62, 62, 70, 44], 4), Us = /** @type {any} */ (window.S88State.U);
+    K.label(id + '.pl', pc[0][0], py + K.H / 2, pc[0][1], (k === 0 ? 'START' : k === lp.places.length - 1 ? 'END' : 'PLACE ' + (k + 1)) + ' OF ' + lp.places.length + ' · ' + 'XYZ'[gr.ax] + ' ' + q[gr.key] + (k ? ' · ' + Math.round(A.pathLegMs(q)) + ' MS' : ''), 'wellText', 'small');
+    ['X', 'Y', 'Z'].forEach((nm, a) => K.button(id + '.ax' + a, pc[1 + a][0], py, pc[1 + a][1], K.H, { label: nm, icon: null, font: 'small', on: gr.ax === a, col: 'select', tip: 'Edit the path along ' + nm, click: () => { Us.pathAxis = a; } }));
+    K.button(id + '.loopAt', pc[4][0], py, pc[4][1], K.H, { cmd: 'paths.point', args: { i: sel, key: 'loop', k }, icon: null, font: 'small' });
+    K.button(id + '.relAt', pc[5][0], py, pc[5][1], K.H, { cmd: 'paths.point', args: { i: sel, key: 'rel', k }, icon: null, font: 'small' });
+    K.button(id + '.ease', pc[6][0], py, pc[6][1], K.H, { cmd: 'paths.place', args: { i: sel, k, smooth: q.smooth ? 0 : 1 }, label: 'EASED', icon: null, font: 'small', on: !!q.smooth, col: 'select', tip: 'The leg into this place eases in and out' });
+    K.button(id + '.delAt', pc[7][0], py, pc[7][1], K.H, { cmd: 'paths.delPlace', args: { i: sel, k }, label: 'DEL', icon: null, font: 'small' });
+  }
   K.textField(id + '.name', cs[0][0], ty, cs[0][1], K.H, { cmd: 'paths.name', get: () => lp.name, set: (/** @type {string} */ v) => C().exec('paths.name', { i: sel, value: v }), max: 16, elide: true, tip: C().tipOf('paths.name', args) });
   K.button(id + '.free', cs[1][0], ty, cs[1][1], K.H, { cmd: 'paths.free', args, icon: null, font: 'small' });
   let c0 = 2;

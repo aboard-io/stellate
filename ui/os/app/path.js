@@ -260,6 +260,7 @@ const PM = {
     return (ms < 10000 ? (ms / 1000).toFixed(1) : String(Math.round(ms / 1000))) + ' S'; },
 };
 A.pathMath = PM;
+A.pathLegMs = (/** @type {PathPlace} */ q) => legMs(q, bpmOf(M.song));
 /** a gesture or a trail (places, each with its time from the one before, or t: ms from the start) as a library path's places @param {any[]} list */
 const takePlaces = list => { const g = /** @type {any[]} */ (list).filter(q => q && typeof q === 'object'); let t = 0;
   const pts = g.map((q, i) => { t = q.t != null ? +q.t : t + (i ? +q.time || 0 : 0); return { x: clamp(Math.round(+q.x || 0), 0, 127), y: clamp(Math.round(+q.y || 0), 0, 127), z: clamp(Math.round(+q.z || 0), 0, 127), t }; });
@@ -348,6 +349,44 @@ C.defs('paths', [
     tip: (c, a) => toolTip(String(a.how), okLib(c, a) && PM.eased(/** @type {LibPath} */ (libAt(c.s, a.i)).places)),
     gen: (c, r) => libOf(c.s).length ? { i: rnd(r, libOf(c.s).length), how: Object.keys(TOOLS)[rnd(r, 5)] } : null,
     run: (c, a) => toolLib(c, a.i | 0, String(a.how)) },
+  // a library path's places by hand (K.paths' graph: time across, where it is up): moved, added, taken off, and where it
+  // loops and waits. Every sound it is laid on follows (libPut)
+  { id: 'paths.place', args: { i: 'int', k: 'int', x: 'num?', y: 'num?', z: 'num?', time: 'num?', smooth: 'int?' }, label: 'MOVE A PLACE', short: 'PLACE', noIcon: 'a handle',
+    when: (c, a) => okLib(c, a) && a.k >= 0 && a.k < /** @type {LibPath} */ (libAt(c.s, a.i)).places.length, needs: needLib, whyNot: () => 'The path has no such place',
+    tip: 'Where the path is at this place, and how long it takes to get there',
+    gen: (c, r) => { const n = libOf(c.s).length; if (!n) return null; const i = rnd(r, n); return { i, k: rnd(r, libOf(c.s)[i].places.length), x: rnd(r, 128), time: 100 + rnd(r, 900) }; },
+    run: (c, a) => { const lp = /** @type {LibPath} */ (libAt(c.s, a.i)), pl = lp.places.slice(), q = Object.assign({}, pl[a.k]);
+      for (const key of /** @type {('x' | 'y' | 'z')[]} */ (['x', 'y', 'z'])) if (a[key] != null) q[key] = clamp(Math.round(+a[key]), 0, 127);
+      if (a.time != null && a.k > 0) { q.time = clamp(Math.round(+a.time), 1, 600000); q.sync = 0; }
+      if (a.smooth != null) q.smooth = a.smooth ? 1 : 0;
+      pl[a.k] = q; return libPut(c.s, a.i | 0, Object.assign({}, lp, { places: pl })); } },
+  { id: 'paths.addPlace', args: { i: 'int', at: 'int', f: 'num?', x: 'num?', y: 'num?', z: 'num?' }, label: 'ADD A PLACE', short: 'ADD', icon: 'plus',
+    when: (c, a) => okLib(c, a) && a.at >= 1 && a.at <= /** @type {LibPath} */ (libAt(c.s, a.i)).places.length && /** @type {LibPath} */ (libAt(c.s, a.i)).places.length < M.PATH_MAX, needs: needLib,
+    whyNot: () => 'The path is full', tip: 'A new place on the path, between two others or at the end',
+    gen: (c, r) => { const n = libOf(c.s).length; if (!n) return null; const i = rnd(r, n), m = libOf(c.s)[i].places.length; return m < M.PATH_MAX ? { i, at: 1 + rnd(r, m), f: 0.5, x: rnd(r, 128) } : null; },
+    run: (c, a) => { const lp = /** @type {LibPath} */ (libAt(c.s, a.i)), pl = lp.places.slice(), at = a.at | 0, bpm = bpmOf(c.s), prev = pl[at - 1], next = pl[at], f = clamp(a.f == null ? 0.5 : +a.f, 0.02, 0.98);
+      const T = next ? legMs(next, bpm) : legMs(pl[pl.length - 1], bpm) || 400, mix = (/** @type {'x' | 'y' | 'z'} */ k) => a[k] != null ? clamp(Math.round(+a[k]), 0, 127) : next ? Math.round(prev[k] + (next[k] - prev[k]) * f) : prev[k];
+      const q = M.place({ x: mix('x'), y: mix('y'), z: mix('z'), time: Math.max(1, Math.round(next ? T * f : T)), smooth: (next || prev).smooth || 0 });
+      if (next) pl[at] = Object.assign({}, next, { time: Math.max(1, Math.round(T * (1 - f))), sync: 0 }); // (the leg split: what comes after stays where it was in time)
+      pl.splice(at, 0, q); const up = (/** @type {number} */ v) => v >= at ? v + 1 : v;
+      window.S88State.U.pathPlace = at; return libPut(c.s, a.i | 0, Object.assign({}, lp, { places: pl, loop: up(lp.loop), rel: up(lp.rel) })); } },
+  { id: 'paths.delPlace', args: { i: 'int', k: 'int' }, label: 'DELETE THE PLACE', short: 'DEL', icon: 'del',
+    when: (c, a) => okLib(c, a) && a.k >= 0 && a.k < /** @type {LibPath} */ (libAt(c.s, a.i)).places.length && /** @type {LibPath} */ (libAt(c.s, a.i)).places.length > 2, needs: needLib,
+    whyNot: () => 'A path keeps two places: where it starts and where it ends', tip: 'Take this place off the path. The rest keeps its time',
+    gen: (c, r) => { const n = libOf(c.s).length; if (!n) return null; const i = rnd(r, n), m = libOf(c.s)[i].places.length; return m > 2 ? { i, k: rnd(r, m) } : null; },
+    run: (c, a) => { const lp = /** @type {LibPath} */ (libAt(c.s, a.i)), pl = lp.places.slice(), k = a.k | 0, bpm = bpmOf(c.s);
+      if (k > 0 && pl[k + 1]) pl[k + 1] = Object.assign({}, pl[k + 1], { time: Math.round(legMs(pl[k + 1], bpm) + legMs(pl[k], bpm)), sync: 0 });
+      pl.splice(k, 1); const fix = (/** @type {number} */ v) => v === k ? -1 : v > k ? v - 1 : v;
+      window.S88State.U.pathPlace = Math.min(k, pl.length - 1); return libPut(c.s, a.i | 0, Object.assign({}, lp, { places: pl, loop: fix(lp.loop), rel: fix(lp.rel) })); } },
+  { id: 'paths.point', args: { i: 'int', key: 'str', k: 'int' }, label: (c, a) => a.key === 'rel' ? 'WAIT HERE' : 'LOOP FROM HERE', short: (c, a) => a.key === 'rel' ? 'WAIT' : 'LOOP', icon: (c, a) => a.key === 'rel' ? 'hand' : 'loop',
+    on: (c, a) => okLib(c, a) && /** @type {any} */ (libAt(c.s, a.i))[a.key === 'rel' ? 'rel' : 'loop'] === a.k,
+    when: (c, a) => okLib(c, a) && (a.key === 'loop' || a.key === 'rel') && a.k >= -1 && a.k < /** @type {LibPath} */ (libAt(c.s, a.i)).places.length, needs: needLib, whyNot: () => 'The path has no such place',
+    tip: (c, a) => a.key === 'rel' ? 'A held note waits at this place. Let go, and the path goes on' : 'At its end the path comes back to this place and goes round',
+    gen: (c, r) => { const n = libOf(c.s).length; if (!n) return null; const i = rnd(r, n); return { i, key: r() < 0.5 ? 'loop' : 'rel', k: rnd(r, libOf(c.s)[i].places.length + 1) - 1 }; },
+    run: (c, a) => { const lp = /** @type {LibPath} */ (libAt(c.s, a.i)), key = a.key === 'rel' ? 'rel' : 'loop', v = /** @type {any} */ (lp)[key] === a.k ? -1 : a.k | 0; // (pressed again on the same place: off)
+      return libPut(c.s, a.i | 0, Object.assign({}, lp, { [key]: v })); } },
+  { id: 'paths.edit', args: {}, label: () => window.S88State.U.pathEdit ? 'DONE' : 'EDIT', icon: 'pencil', on: () => !!window.S88State.U.pathEdit, when: c => libOf(c.s).length > 0, needs: needLib, whyNot: () => 'No path yet',
+    tip: 'Open the path as a graph: time across, its place up. Drag, add and delete places', gen: () => ({}), run: () => { const U = window.S88State.U; U.pathEdit = U.pathEdit ? 0 : 1; } },
   { id: 'paths.lay', args: { i: 'int', k: 'int?' }, label: (c, a) => a.k != null ? 'LAY ON ' + OPN(a.k) : 'LAY ON THE SOUND', short: 'LAY', icon: 'link',
     when: (c, a) => okLib(c, a) && !!c.tr && (a.k == null ? pathsOf(c).length < M.NUM_PATHS || pathsOf(c).some(q => q && q.lib === (libAt(c.s, a.i) || {}).name) : !!cubeOp(c, a) && !c.drum), needs: needLib,
     whyNot: (c, a) => a.k != null ? 'A cube oscillator takes a path' : 'Four paths already: remove one first',

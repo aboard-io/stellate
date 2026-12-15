@@ -1050,7 +1050,7 @@ interface CubeKit {
 
 /** K.paths: where a path dropped goes (o.drop(i, dest) for a control; a cube oscillator's region: its PATH), the paths
  * of the sound beside the library's, and the panel's colour */
-interface PathsOpts { drop?: (i: number, dest: any) => void; col?: Colour; tools?: boolean; sound?: boolean; dropSound?: (n: number, dest: any) => void }
+interface PathsOpts { edit?: boolean; drop?: (i: number, dest: any) => void; col?: Colour; tools?: boolean; sound?: boolean; dropSound?: (n: number, dest: any) => void }
 
 // ======================================================================= K.picture (toolkit/picture.js)
 /** a handle on a picture: its role, its knob's place (0..1, where the point stands), set(v, merge) (a drag's values

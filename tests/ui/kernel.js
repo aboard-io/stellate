@@ -2153,6 +2153,29 @@ module.exports = (H, assert) => {
     K.lint.clear(); K.overlaps.clear(); H.frames(1); assert.deepStrictEqual([[...K.lint.keys()], [...K.overlapCheck()]], [[], []], 'the lints hold');
     M.song.paths = JSON.parse(keep); window.S88Doc.sync(); H.frames(1);
   };
+  T['mod: EDIT opens the chosen path as a graph: a place drags in time and height, a click adds one, a double-click takes one off, LOOP and WAIT flag a place, DONE closes it'] = async () => {
+    const t = M.song.tracks.findIndex(x => x.mode !== 3); V.selectTrack(t); H.page('mod');
+    const keep = JSON.stringify(M.song.paths || []), lp = () => M.song.paths[0], steps = () => window.S88Doc.history.length;
+    M.song.paths = []; window.S88Doc.sync(); U.pathEdit = 0; C.exec('paths.new'); H.frames(2);
+    assert(H.hit('md.paths.edit') && !H.hit('md.paths.g'), 'EDIT offered, the graph shut'); H.clickId('md.paths.edit'); H.frames(2);
+    assert(H.hit('md.paths.g') && H.hit('md.paths.g.p0') && H.hit('md.paths.g.p1'), 'the graph and a handle a place'); assert(!H.hit('md.addroute'), 'the routes make way');
+    const g = H.hit('md.paths.g');
+    // a click on the graph adds a place where it is: between START and END, the end where it was in time
+    const ms0 = lp().places[1].time; H.click(g.x + g.w / 2, g.y + g.h / 2); H.frames(2);
+    assert.strictEqual(lp().places.length, 3, 'a place added'); assert.strictEqual(lp().places[1].time + lp().places[2].time, ms0, 'the leg split, the end where it was'); assert.strictEqual(U.pathPlace, 1, 'and chosen');
+    // dragged: up and to the left, one undo step, the end still where it was
+    const h1 = H.hit('md.paths.g.p1'), v0 = lp().places[1].x, t0 = lp().places[1].time, n0 = steps();
+    H.drag(h1.x + h1.w / 2, h1.y + h1.h / 2, h1.x + h1.w / 2 - 60, g.y + 14); H.frames(2);
+    assert(lp().places[1].x > v0, 'higher'); assert(lp().places[1].time < t0, 'sooner'); assert.strictEqual(lp().places[1].time + lp().places[2].time, ms0, 'the end where it was'); assert.strictEqual(steps(), n0 + 1, 'one undo step');
+    H.clickId('md.paths.loopAt'); assert.strictEqual(lp().loop, 1, 'LOOP from this place'); H.clickId('md.paths.relAt'); assert.strictEqual(lp().rel, 1, 'WAIT here');
+    H.clickId('md.paths.loopAt'); assert.strictEqual(lp().loop, -1, 'pressed again: off');
+    H.clickId('md.paths.ax1'); H.frames(1); assert.strictEqual(U.pathAxis, 1, 'the Y line edited');
+    H.clickId('md.paths.delAt'); H.frames(2); assert.strictEqual(lp().places.length, 2, 'the place taken off'); assert.strictEqual(lp().places[1].time, ms0, 'its time kept'); assert.strictEqual(lp().rel, -1, 'its flag gone with it');
+    assert(!C.can('paths.delPlace', { i: 0, k: 0 }), 'two places stay: a start and an end');
+    K.lint.clear(); K.overlaps.clear(); H.frames(1); assert.deepStrictEqual([[...K.lint.keys()], [...K.overlapCheck()]], [[], []], 'the lints hold');
+    H.clickId('md.paths.edit'); H.frames(2); assert(!H.hit('md.paths.g') && H.hit('md.addroute'), 'DONE: the routes again');
+    M.song.paths = JSON.parse(keep); window.S88Doc.sync(); H.frames(1);
+  };
   T['mod: every LFO but a generator is a point in its cube: the shapes are its places (a click goes there exactly, a drag between blends, one undo step), SET another cube, a route moves it'] = async () => {
     const t = M.song.tracks.findIndex(x => x.mode !== 3); V.selectTrack(t); H.page('mod');
     const lfoNow = () => M.song.tracks[t].patch.lfo[0], before = JSON.stringify(lfoNow()), steps = () => window.S88Doc.history.length;
