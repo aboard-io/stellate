@@ -3095,6 +3095,16 @@ B.build = (song, o) => {
   scenesAndSections(out, K, units, perTrack, ofSec);
   out.bpm = B.bpmOf(g, seed); out.swing = clamp(50 + Math.round(gx.swing / 4), 50, 75); out.swingDiv = gx.walk || g.plan === 'HEAD' || g.plan === 'BLUES' || g.meter === '128' ? 8 : 16;
   if (gx.feel && !ch) { out.swing = gx.feel.swing; out.swingDiv = gx.feel.div; }   // (the style's swing, section 28)
+  // One swing for the whole band (Paul, 2026-12-14: "The swingy drums on Hot Swing 1 are just all over the place"). The
+  // lanes and the ride write a swung off-beat as the beat's last sixteenth, a dotted figure. Where the song swings its
+  // eighths the engine moves the third sixteenth and leaves the last alone, so the kit sat at three quarters of the
+  // beat while the band sat near three fifths. Such a note moves to the off-beat eighth, where the song's swing takes it.
+  if (out.swingDiv === 8 && out.swing > 50 && g.meter === '44') for (const tr of out.tracks) {
+    const kit = Array.isArray(tr.kit) || tr.mode === 3;
+    for (const p of tr.patterns) { const N = p.notes || [], has = new Set(N.map(x => (kit ? x.n : 0) + ':' + x.s));
+      p.notes = N.filter(x => { if (!Number.isInteger(x.s) || x.s % 4 !== 3) return true;
+        if (has.has((kit ? x.n : 0) + ':' + (x.s - 1))) return !kit;   // (the off-beat is taken: the kit's double goes, a line's run stays)
+        has.add((kit ? x.n : 0) + ':' + (x.s - 1)); x.s -= 1; if (!kit) x.l = (x.l || 1) + 1; return true; }); } }
   out.key = K.key; out.scale = scale;
   out.name = (o.name || (g.name + ' ' + (seed % 100))).toUpperCase().slice(0, 16);
   out.fx = fxFor(g);
