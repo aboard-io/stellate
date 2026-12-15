@@ -1,7 +1,14 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 2391,
+ "count": 2480,
  "strings": [
+  {
+   "id": "001add558a",
+   "text": "CABINET 956 RIBBON",
+   "at": [
+    "libraries/cabinet:172 @module"
+   ]
+  },
   {
    "id": "0047937377",
    "text": "Rock gently between the two main beats in each bar",
@@ -49,6 +56,13 @@
    "text": "Say it again",
    "at": [
     "studios/form:18 formstep(goal)"
+   ]
+  },
+  {
+   "id": "01176fd708",
+   "text": "THRESHOLD.",
+   "at": [
+    "libraries/cabinet:253 @module about"
    ]
   },
   {
@@ -157,7 +171,7 @@
    "id": "02f3c07d7f",
    "text": "The diode ladder of the little silver bass boxes: thinner and squelchier than the ladder, and it screams when REGEN",
    "at": [
-    "libraries/east:119 @module about"
+    "libraries/east:121 @module about"
    ]
   },
   {
@@ -180,6 +194,13 @@
    "text": "Two sections, one scene. Look for LOOP twice. Both sections follow the same pattern choices.",
    "at": [
     "tutorials/acid:154 map:done"
+   ]
+  },
+  {
+   "id": "032e4535ba",
+   "text": "and FREQUENCY set it against the others (1.5 a fifth up). Jacks in: FREQ IN, WIDTH IN, LIN FM, SYNC. Out: SINE,",
+   "at": [
+    "libraries/cabinet:70 @module about"
    ]
   },
   {
@@ -525,6 +546,13 @@
    ]
   },
   {
+   "id": "07f70e0008",
+   "text": "three one-pole filters summed (Paul Kellet's economy pinking). Jacks: WHITE, PINK. Knobs: LEVEL.",
+   "at": [
+    "libraries/cabinet:120 @module about"
+   ]
+  },
+  {
    "id": "08054a566c",
    "text": "Set Cycle to four beats. Raise Sweep to hear the sound brighten and soften. Resonance brings out the moving edge.",
    "at": [
@@ -621,6 +649,13 @@
    "max": 12
   },
   {
+   "id": "0995acbe16",
+   "text": "CABINET CP3 MIXER",
+   "at": [
+    "libraries/cabinet-control:193 @module"
+   ]
+  },
+  {
    "id": "09b62626d7",
    "text": "Clap the jumps. Can you hear the rhythm in the colour alone?",
    "at": [
@@ -632,6 +667,13 @@
    "text": "Move a tape head, interrupt the signal and let hiss through the gaps.",
    "at": [
     "effects/vhs:6 about"
+   ]
+  },
+  {
+   "id": "09cdeb7bc8",
+   "text": "CABINET 911A DELAY",
+   "at": [
+    "libraries/cabinet:222 @module"
    ]
   },
   {
@@ -647,6 +689,14 @@
    "at": [
     "lessons/space:13 say"
    ]
+  },
+  {
+   "id": "0a1db0d26f",
+   "text": "Thirty modules of a big cabinet: a sequencer, a filter coupler, a fixed filter bank.",
+   "at": [
+    "racks/cabinet-55:9 @about"
+   ],
+   "max": 180
   },
   {
    "id": "0a20ac61f1",
@@ -878,6 +928,20 @@
    "max": 80
   },
   {
+   "id": "0e54fd6793",
+   "text": "a filter), and a gate while it is louder than THRESHOLD. Jacks: IN; ENVELOPE, TRIGGER. Knobs: RESPONSE, GAIN,",
+   "at": [
+    "libraries/cabinet:252 @module about"
+   ]
+  },
+  {
+   "id": "0e5791fd91",
+   "text": "a band. CUTOFF is a harmonic of the note. Jacks in: IN, CV (CV AMT harmonics a unit), CV 2 (a control, full depth).",
+   "at": [
+    "libraries/cabinet-filters:16 @module about"
+   ]
+  },
+  {
    "id": "0e7a02d0e0",
    "text": "Save any work you want to keep. Open EMPTY SONG in FILES to start your film.",
    "at": [
@@ -914,6 +978,13 @@
     "effects/fuzz-2x:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "0ed1050e8b",
+   "text": "CABINET 960 SEQUENCER",
+   "at": [
+    "libraries/cabinet-control:6 @module"
+   ]
   },
   {
    "id": "0edea9f02b",
@@ -1156,6 +1227,13 @@
    ]
   },
   {
+   "id": "11a866575a",
+   "text": "The 956 ribbon controller: a finger along the ribbon is a pitch. Here the ribbon is panel knob K (0 is SHAPE, which",
+   "at": [
+    "libraries/cabinet:173 @module about"
+   ]
+  },
+  {
    "id": "11b9752085",
    "text": "Overlapping strings",
    "at": [
@@ -1374,7 +1452,7 @@
    "id": "14ec197d17",
    "text": "VELOCITY",
    "at": [
-    "libraries/east:146 @module"
+    "libraries/east:148 @module"
    ]
   },
   {
@@ -1510,6 +1588,13 @@
    "max": 12
   },
   {
+   "id": "16b37d63e2",
+   "text": "held, down to nothing over T3 once it lets go. Made with times in ms; its knobs turn them in seconds (E SUS 0 to 1).",
+   "at": [
+    "libraries/cabinet:192 @module about"
+   ]
+  },
+  {
    "id": "16d82f9f85",
    "text": "Grain",
    "at": [
@@ -1575,6 +1660,13 @@
    ]
   },
   {
+   "id": "17cc2c1482",
+   "text": "The 904B: a four-pole high pass, 24 dB an octave, to thin a sound from below or, with the 904A and the 904C, to make",
+   "at": [
+    "libraries/cabinet-filters:15 @module about"
+   ]
+  },
+  {
    "id": "17cebf3398",
    "text": "EUCLID: ",
    "at": [
@@ -1585,7 +1677,7 @@
    "id": "17cef1af90",
    "text": "A level for a cable: turn it down, or past 0 upside down. Jacks: IN; OUT. Knobs: AMOUNT.",
    "at": [
-    "libraries/east:265 @module about"
+    "libraries/east:267 @module about"
    ]
   },
   {
@@ -1734,6 +1826,13 @@
    "max": 180
   },
   {
+   "id": "19f6664353",
+   "text": "envelope fired late, a second voice entering after the first). Both inputs are cabled from the key.",
+   "at": [
+    "libraries/cabinet:224 @module about"
+   ]
+  },
+  {
    "id": "19f6acb747",
    "text": "Choose Write. Change one pitch where the perfect intervals repeat. Listen again.",
    "at": [
@@ -1782,6 +1881,13 @@
    "text": " frames; a set holds 64",
    "at": [
     "libraries/cube:107 fail"
+   ]
+  },
+  {
+   "id": "1a9dd0ab31",
+   "text": "CABINET 984 MATRIX",
+   "at": [
+    "libraries/cabinet-control:255 @module"
    ]
   },
   {
@@ -1923,7 +2029,7 @@
    "id": "1d32b28bd8",
    "text": "gate, a soft envelope. Jacks: IN; OUT. Knobs: RISE, FALL.",
    "at": [
-    "libraries/east:254 @module about"
+    "libraries/east:256 @module about"
    ]
   },
   {
@@ -2064,6 +2170,13 @@
    ]
   },
   {
+   "id": "1f623d6c91",
+   "text": "CABINET 951 KEYBOARD",
+   "at": [
+    "libraries/cabinet:159 @module"
+   ]
+  },
+  {
    "id": "1f70a608e3",
    "text": "Three copies drift at different speeds. The middle copy stays in place as the others move apart.",
    "at": [
@@ -2114,6 +2227,13 @@
     "wipes/03-up:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "204f42281c",
+   "text": "Jacks: TRIGGER; OUT. Knobs: T1, T2, E SUS, T3.",
+   "at": [
+    "libraries/cabinet:194 @module about"
+   ]
   },
   {
    "id": "2060ebc715",
@@ -2466,6 +2586,13 @@
    ]
   },
   {
+   "id": "245cc3219e",
+   "text": "against the lows, mixed in by CHIRP. Jacks: IN; OUT. Knobs: CHIRP.",
+   "at": [
+    "libraries/cabinet-filters:179 @module about"
+   ]
+  },
+  {
    "id": "2478924652",
    "text": "Which hand tells you where the beat is when the tune seems to jump ahead?",
    "at": [
@@ -2477,6 +2604,13 @@
    "text": "vi is the minor one, the bittersweet chord in the middle. These four, round and round, are half the radio.",
    "at": [
     "studios/chords:18 chordstep(recap)"
+   ]
+  },
+  {
+   "id": "24962d1369",
+   "text": "Out: OUT. Knobs: CUTOFF, REGEN, DRIVE, CV 1 AMT, CV 2 AMT.",
+   "at": [
+    "libraries/cabinet-filters:9 @module about"
    ]
   },
   {
@@ -2968,6 +3102,13 @@
    ]
   },
   {
+   "id": "2bbccdca46",
+   "text": "Skip the last stages and the row starts over sooner. RESET (a gate) sends it back to stage 1. Jacks in: RATE CV",
+   "at": [
+    "libraries/cabinet-control:9 @module about"
+   ]
+  },
+  {
    "id": "2bc0aa16b9",
    "text": "Bands",
    "at": [
@@ -3070,12 +3211,26 @@
    ]
   },
   {
+   "id": "2d759c4ad1",
+   "text": "Knobs: FREQUENCY, WIDTH.",
+   "at": [
+    "libraries/cabinet:51 @module about"
+   ]
+  },
+  {
    "id": "2d8e159a4f",
    "text": "Diag L",
    "at": [
     "wipes/04-diag-l:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "2d9340b341",
+   "text": "2 4 feet). FREQUENCY tunes it in octaves. Jacks in: FREQ 1, FREQ 2 (octaves, summed), LIN FM (linear, through",
+   "at": [
+    "libraries/cabinet:19 @module about"
+   ]
   },
   {
    "id": "2dac8d6a96",
@@ -3144,6 +3299,13 @@
    ]
   },
   {
+   "id": "2f172553f1",
+   "text": "CABINET 995 ATTENUATORS",
+   "at": [
+    "libraries/cabinet-control:223 @module"
+   ]
+  },
+  {
    "id": "2f3a7018bd",
    "text": "BALANCED MOD",
    "at": [
@@ -3161,7 +3323,7 @@
    "id": "2f3f947755",
    "text": "Noise caught eight times a second, each step smoothed over SLEW ms. Into a cutoff: the classic burbling.",
    "at": [
-    "libraries/east:245 @module about"
+    "libraries/east:247 @module about"
    ]
   },
   {
@@ -3258,6 +3420,13 @@
    "text": "Three signals, a level each: the preset mixer that ends most West Coast patches. Jacks: IN 1 to IN 3; OUT.",
    "at": [
     "libraries/west:126 @module about"
+   ]
+  },
+  {
+   "id": "310c6e0def",
+   "text": "The 960 sequential controller: eight stages a row, three rows (A, B and C), stepped RATE times a second from the key.",
+   "at": [
+    "libraries/cabinet-control:7 @module about"
    ]
   },
   {
@@ -3377,6 +3546,13 @@
    "max": 40
   },
   {
+   "id": "3273830a7b",
+   "text": "The 911A dual trigger delay: each trigger in comes out DELAY seconds later and lasts as long as it is held (an",
+   "at": [
+    "libraries/cabinet:223 @module about"
+   ]
+  },
+  {
    "id": "327b90b2d4",
    "text": "In Paint, draw a splash on frame 1. Watch the landing again.",
    "at": [
@@ -3407,6 +3583,13 @@
    "max": 40
   },
   {
+   "id": "32dfb3c0e7",
+   "text": "The 951 keyboard's jacks. Every oscillator already plays the key, so PITCH carries TRANSPOSE alone (octaves): into",
+   "at": [
+    "libraries/cabinet:160 @module about"
+   ]
+  },
+  {
    "id": "32e53d93ce",
    "text": "Reset clip",
    "at": [
@@ -3433,6 +3616,13 @@
    "text": "Bend an LFO",
    "at": [
     "studios/cubes:30 cubestep(goal)"
+   ]
+  },
+  {
+   "id": "3311d329ed",
+   "text": "SAWTOOTH, SQUARE. Knobs: RATE (Hz).",
+   "at": [
+    "libraries/cabinet:104 @module about"
    ]
   },
   {
@@ -3550,7 +3740,7 @@
    "id": "34690a37a7",
    "text": "Jacks: IN; OUT. Knobs: CUTOFF, PEAK.",
    "at": [
-    "libraries/east:76 @module about"
+    "libraries/east:78 @module about"
    ]
   },
   {
@@ -3636,6 +3826,13 @@
    ]
   },
   {
+   "id": "3574cc3691",
+   "text": "The 984 matrix mixer: four inputs (A to D) into four outputs, a level at each crossing (B3: input B into output 3).",
+   "at": [
+    "libraries/cabinet-control:256 @module about"
+   ]
+  },
+  {
    "id": "35927a6462",
    "text": "Weave",
    "at": [
@@ -3673,6 +3870,13 @@
    "text": "REUSE A SCENE",
    "at": [
     "tutorials/return:77 map:touch"
+   ]
+  },
+  {
+   "id": "35e8441f50",
+   "text": "CABINET MULTIPLE",
+   "at": [
+    "libraries/cabinet-control:240 @module"
    ]
   },
   {
@@ -3788,7 +3992,14 @@
    "id": "3790504f59",
    "text": "The fixed filter bank: four bands at fixed harmonics (the body, the nose, the presence, the air), a level each.",
    "at": [
-    "libraries/east:87 @module about"
+    "libraries/east:89 @module about"
+   ]
+  },
+  {
+   "id": "37ce763707",
+   "text": "second, the same at every key. Jacks in: RATE CV (octaves), RESET (starts the cycle again). Out: SINE, TRIANGLE,",
+   "at": [
+    "libraries/cabinet:103 @module about"
    ]
   },
   {
@@ -3931,6 +4142,13 @@
    "text": "THE SEVENTH",
    "at": [
     "courses/harmony:139 phase(title)"
+   ]
+  },
+  {
+   "id": "394ba8a556",
+   "text": "A multiple: one signal to four jacks, to send a gate or a pitch to several modules. Jacks: IN; OUT 1 to OUT 4.",
+   "at": [
+    "libraries/cabinet-control:241 @module about"
    ]
   },
   {
@@ -4288,6 +4506,13 @@
    ]
   },
   {
+   "id": "3d827cb3e1",
+   "text": "LENGTH seconds, each time it goes over (a drum's hits firing an envelope). Jacks: IN; GATE, TRIGGER.",
+   "at": [
+    "libraries/cabinet-control:170 @module about"
+   ]
+  },
+  {
    "id": "3d88a5f915",
    "text": "Choose MAJOR beside the key.",
    "at": [
@@ -4398,6 +4623,13 @@
    "text": "Backwards and slower",
    "at": [
     "lessons/cube:47 step(title)"
+   ]
+  },
+  {
+   "id": "40177954f2",
+   "text": "control voltage). RESPONSE 0 is linear, 1 exponential (the control cubed: slow to open, then quick). Nothing",
+   "at": [
+    "libraries/cabinet-filters:145 @module about"
    ]
   },
   {
@@ -4608,7 +4840,7 @@
    "id": "433f35a4bc",
    "text": "ADSR: up over ATTACK ms while the key is held, down over DECAY to SUSTAIN, then RELEASE once it is let go.",
    "at": [
-    "libraries/east:157 @module about"
+    "libraries/east:159 @module about"
    ]
   },
   {
@@ -4694,7 +4926,7 @@
    "id": "447870fc4a",
    "text": "SAMPLE HOLD",
    "at": [
-    "libraries/east:244 @module"
+    "libraries/east:246 @module"
    ]
   },
   {
@@ -5096,6 +5328,13 @@
    ]
   },
   {
+   "id": "4ba324a3b3",
+   "text": "envelope made a gentler sweep). Jacks: IN 1 to IN 3; OUT 1 to OUT 3. Knobs: LEVEL 1 to LEVEL 3.",
+   "at": [
+    "libraries/cabinet-control:225 @module about"
+   ]
+  },
+  {
    "id": "4bc05defe9",
    "text": "Rain strips",
    "at": [
@@ -5160,7 +5399,7 @@
    "id": "4c6b0cd28c",
    "text": "Jacks: OUT. Knobs: SLEW, DEPTH.",
    "at": [
-    "libraries/east:246 @module about"
+    "libraries/east:248 @module about"
    ]
   },
   {
@@ -5338,6 +5577,14 @@
    "at": [
     "racks/acid-pair:35 say"
    ]
+  },
+  {
+   "id": "4f4514dcde",
+   "text": "Cabinet 55",
+   "at": [
+    "racks/cabinet-55:8 @title"
+   ],
+   "max": 40
   },
   {
    "id": "4f5edb7bb8",
@@ -5584,7 +5831,7 @@
    "id": "5259e14d82",
    "text": "Knobs: COLOR, LEVEL.",
    "at": [
-    "libraries/east:197 @module about"
+    "libraries/east:199 @module about"
    ]
   },
   {
@@ -5696,7 +5943,7 @@
    "id": "53ff95f73d",
    "text": "HIGH PASS",
    "at": [
-    "libraries/east:74 @module"
+    "libraries/east:76 @module"
    ]
   },
   {
@@ -5824,7 +6071,7 @@
    "id": "565204e3ca",
    "text": "A slew limiter: the input followed no faster than RISE seconds up and FALL seconds down. On a pitch, a glide; on a",
    "at": [
-    "libraries/east:253 @module about"
+    "libraries/east:255 @module about"
    ]
   },
   {
@@ -5845,7 +6092,7 @@
    "id": "5695578414",
    "text": "FILTER BANK",
    "at": [
-    "libraries/east:86 @module"
+    "libraries/east:88 @module"
    ]
   },
   {
@@ -6091,7 +6338,7 @@
    "id": "5a1314ccd8",
    "text": "ENVELOPE",
    "at": [
-    "libraries/east:156 @module"
+    "libraries/east:158 @module"
    ]
   },
   {
@@ -6393,10 +6640,17 @@
    ]
   },
   {
+   "id": "5ea14a3659",
+   "text": "CABINET 903A NOISE",
+   "at": [
+    "libraries/cabinet:118 @module"
+   ]
+  },
+  {
    "id": "5ecc1a9c9b",
    "text": "Jacks: IN, CV; OUT. Knobs: LEVEL.",
    "at": [
-    "libraries/east:166 @module about"
+    "libraries/east:168 @module about"
    ]
   },
   {
@@ -6565,7 +6819,7 @@
    "id": "618341b8ef",
    "text": "Jacks: OUT. Knobs: ATTACK, DECAY, SUSTAIN, RELEASE.",
    "at": [
-    "libraries/east:158 @module about"
+    "libraries/east:160 @module about"
    ]
   },
   {
@@ -6675,6 +6929,13 @@
    "text": "This is the first bass box. Tap six or more steps to put notes on them. Leave gaps for the kick.",
    "at": [
     "studios/acid-line:42 step(ask)"
+   ]
+  },
+  {
+   "id": "62dcf0b5e4",
+   "text": "CABINET 902 VCA",
+   "at": [
+    "libraries/cabinet-filters:143 @module"
    ]
   },
   {
@@ -6880,6 +7141,13 @@
    ]
   },
   {
+   "id": "6513aa4e3c",
+   "text": "Out: OUT. Knobs: CUTOFF, CV AMT.",
+   "at": [
+    "libraries/cabinet-filters:17 @module about"
+   ]
+  },
+  {
    "id": "6514940b99",
    "text": "An organ answers between the plucks. Try following just the lower voice.",
    "at": [
@@ -6890,7 +7158,7 @@
    "id": "65457bc9a4",
    "text": "is up. CUTOFF is a harmonic of the note. ENV MOD is how far CV opens it, ACCENT how far an accented note opens it",
    "at": [
-    "libraries/east:120 @module about"
+    "libraries/east:122 @module about"
    ]
   },
   {
@@ -7069,6 +7337,13 @@
    "text": "INVERSIONS",
    "at": [
     "courses/harmony:109 phase(title)"
+   ]
+  },
+  {
+   "id": "67474133bb",
+   "text": "TRIGGER is cabled from the key; any gate patched there fires it instead (a sequencer's clock or its stages).",
+   "at": [
+    "libraries/cabinet:193 @module about"
    ]
   },
   {
@@ -7382,7 +7657,7 @@
    "id": "6c507fa606",
    "text": "The amplifier: the signal times its CV. Patch an envelope into CV, or nothing comes out.",
    "at": [
-    "libraries/east:165 @module about"
+    "libraries/east:167 @module about"
    ]
   },
   {
@@ -7682,6 +7957,13 @@
    "text": "Listen to the middle part",
    "at": [
     "libraries/genre-ears:67 step(goal)"
+   ]
+  },
+  {
+   "id": "7001239514",
+   "text": "(octaves), RESET. Out: ROW A, ROW B, ROW C, CLOCK (a gate a stage), STAGE 1 to STAGE 8 (a gate while each plays).",
+   "at": [
+    "libraries/cabinet-control:10 @module about"
    ]
   },
   {
@@ -8060,7 +8342,7 @@
    "id": "7510ccae66",
    "text": "How hard each key was struck, 0 to 1: an accented step strikes hardest. Into a filter's CV it opens accented notes",
    "at": [
-    "libraries/east:147 @module about"
+    "libraries/east:149 @module about"
    ]
   },
   {
@@ -8216,7 +8498,7 @@
    "id": "76e43cf280",
    "text": "more. Jacks in: IN, CV, ACCENT. Out: OUT. Knobs: CUTOFF, REGEN, ENV MOD, ACCENT.",
    "at": [
-    "libraries/east:121 @module about"
+    "libraries/east:123 @module about"
    ]
   },
   {
@@ -8283,6 +8565,13 @@
     "pictures/lava:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "7816f5d0be",
+   "text": "The CP3 console mixer: four signals, a level each, OUTPUT the whole, and the same upside down at INVERTED.",
+   "at": [
+    "libraries/cabinet-control:194 @module about"
+   ]
   },
   {
    "id": "78239d40a3",
@@ -8634,6 +8923,13 @@
    "max": 14
   },
   {
+   "id": "7db9386ca7",
+   "text": "Jacks: IN 1 to IN 4; OUT, INVERTED. Knobs: LEVEL 1 to LEVEL 4, OUTPUT.",
+   "at": [
+    "libraries/cabinet-control:195 @module about"
+   ]
+  },
+  {
    "id": "7df661f7f2",
    "text": "Raise Drive and watch the peaks flatten. Lower Tone, then blend some of the sharp edge back with Mix.",
    "at": [
@@ -8711,6 +9007,13 @@
    "text": "Two filters in series open together when the input changes quickly.",
    "at": [
     "effects/smoother:6 about"
+   ]
+  },
+  {
+   "id": "7f96457160",
+   "text": "Jacks: TRIG 1, TRIG 2; OUT 1, OUT 2. Knobs: DELAY 1, DELAY 2 (seconds).",
+   "at": [
+    "libraries/cabinet:225 @module about"
    ]
   },
   {
@@ -8978,6 +9281,13 @@
    ]
   },
   {
+   "id": "83ec7b5670",
+   "text": "CABINET 904A LOW PASS",
+   "at": [
+    "libraries/cabinet-filters:6 @module"
+   ]
+  },
+  {
    "id": "8400cf8425",
    "text": "Move the sound between the speakers in time with the song.",
    "at": [
@@ -9185,6 +9495,13 @@
    "max": 40
   },
   {
+   "id": "86594ad074",
+   "text": "Each stage has a knob a row (A1 to C8, octaves into a FREQ input) and a switch, PLAY 1 to 8: 1 plays, 0 skips it.",
+   "at": [
+    "libraries/cabinet-control:8 @module about"
+   ]
+  },
+  {
    "id": "86659d08e2",
    "text": "A bright buzz. Listen for the octave and the fifth above it.",
    "at": [
@@ -9363,7 +9680,7 @@
    "id": "8a21411446",
    "text": "VCA",
    "at": [
-    "libraries/east:164 @module"
+    "libraries/east:166 @module"
    ]
   },
   {
@@ -10090,6 +10407,13 @@
    ]
   },
   {
+   "id": "930df0cffa",
+   "text": "Jacks: PITCH, GATE (the key's). Knobs: RANGE.",
+   "at": [
+    "libraries/cabinet:175 @module about"
+   ]
+  },
+  {
    "id": "930e6c64cc",
    "text": "The outlined scene at the end shares the opening. Look for the gap on KEYS.",
    "at": [
@@ -10415,7 +10739,7 @@
    "id": "96b08ee77e",
    "text": "LAG",
    "at": [
-    "libraries/east:252 @module"
+    "libraries/east:254 @module"
    ]
   },
   {
@@ -10430,6 +10754,13 @@
    "text": "Choose a key from C-1 to G9. Check ",
    "at": [
     "libraries/pitch:27 fail"
+   ]
+  },
+  {
+   "id": "978e432163",
+   "text": "CABINET 55: ",
+   "at": [
+    "racks/cabinet-55:83 say"
    ]
   },
   {
@@ -10878,6 +11209,14 @@
    ]
   },
   {
+   "id": "9e2a75ffb5",
+   "text": "Slide the ribbon to bend every oscillator up or down.",
+   "at": [
+    "racks/cabinet-55:16 design.control tip="
+   ],
+   "max": 140
+  },
+  {
    "id": "9e41d67ba5",
    "text": "EAST COAST: ",
    "at": [
@@ -10936,6 +11275,13 @@
    ]
   },
   {
+   "id": "9f2e588473",
+   "text": "The fixed filter of the smaller cabinets: eight bands, a low pass at 250 Hz, six band passes half an octave apart,",
+   "at": [
+    "libraries/cabinet-filters:133 @module about"
+   ]
+  },
+  {
    "id": "9f39d9634e",
    "text": "Oscillator",
    "at": [
@@ -10975,6 +11321,13 @@
     "pictures/plasma:68 design.control tip="
    ],
    "max": 140
+  },
+  {
+   "id": "9f5ad101c5",
+   "text": "the note; REGEN past 1 and it sings. Jacks in: IN, CV 1, CV 2 (each with an amount), CV 3 (a control, full depth).",
+   "at": [
+    "libraries/cabinet-filters:8 @module about"
+   ]
   },
   {
    "id": "9fc0cf2925",
@@ -11037,6 +11390,13 @@
    "max": 40
   },
   {
+   "id": "a04f9b4f02",
+   "text": "Jacks: IN; OUT. Knobs: 125 to 5600.",
+   "at": [
+    "libraries/cabinet-filters:123 @module about"
+   ]
+  },
+  {
    "id": "a0520bcc3a",
    "text": "Step shift",
    "at": [
@@ -11095,6 +11455,13 @@
    ]
   },
   {
+   "id": "a12ff53cbe",
+   "text": "CABINET 904B HIGH PASS",
+   "at": [
+    "libraries/cabinet-filters:14 @module"
+   ]
+  },
+  {
    "id": "a16262486a",
    "text": "Sing one pitch. Copy the rise and fall in volume on each beat. That's tremolo.",
    "at": [
@@ -11106,6 +11473,13 @@
    "text": "Range",
    "at": [
     "pictures/80-radar:9 slider(label)"
+   ]
+  },
+  {
+   "id": "a17a9a55cf",
+   "text": "CABINET 921 VCO",
+   "at": [
+    "libraries/cabinet:17 @module"
    ]
   },
   {
@@ -11134,7 +11508,7 @@
    "id": "a1d11d8203",
    "text": "Jacks: TRI, SQUARE. Knobs: RATE (Hz), DEPTH.",
    "at": [
-    "libraries/east:213 @module about"
+    "libraries/east:215 @module about"
    ]
   },
   {
@@ -11421,6 +11795,7 @@
    "text": " cycles on ",
    "at": [
     "racks/acid-box:32 say",
+    "racks/cabinet-55:83 say",
     "racks/east-coast:46 say",
     "racks/west-coast:33 say"
    ]
@@ -11436,7 +11811,7 @@
    "id": "a5cbab4bc0",
    "text": "NOISE",
    "at": [
-    "libraries/east:195 @module"
+    "libraries/east:197 @module"
    ]
   },
   {
@@ -11457,7 +11832,7 @@
    "id": "a5f0635dcf",
    "text": "Push one up to give a plain wave a formant. Jacks: IN; OUT. Knobs: LOW, MID, HIGH, AIR.",
    "at": [
-    "libraries/east:88 @module about"
+    "libraries/east:90 @module about"
    ]
   },
   {
@@ -11510,6 +11885,13 @@
    "text": "The same chords in another order make another song. Start on vi and it sounds sadder.",
    "at": [
     "studios/chords:20 chordstep(recap)"
+   ]
+  },
+  {
+   "id": "a6d293bd0a",
+   "text": "The 921 oscillator: sine, triangle, sawtooth and rectangular at RANGE times the key (1 is 8 feet, 0.5 16 feet,",
+   "at": [
+    "libraries/cabinet:18 @module about"
    ]
   },
   {
@@ -11686,7 +12068,7 @@
    "id": "a9ea9c3bfe",
    "text": "ATTENUATOR",
    "at": [
-    "libraries/east:264 @module"
+    "libraries/east:266 @module"
    ]
   },
   {
@@ -11943,7 +12325,7 @@
    "id": "ade0547613",
    "text": "Four signals, a level each. Jacks: IN 1 to IN 4; OUT. Knobs: LEVEL 1 to LEVEL 4.",
    "at": [
-    "libraries/east:173 @module about"
+    "libraries/east:175 @module about"
    ]
   },
   {
@@ -11974,6 +12356,14 @@
    "at": [
     "effects/formant:6 about"
    ]
+  },
+  {
+   "id": "ae48c34ae7",
+   "text": "Ribbon",
+   "at": [
+    "racks/cabinet-55:16 design.control label="
+   ],
+   "max": 16
   },
   {
    "id": "ae50c6f2ce",
@@ -12344,7 +12734,7 @@
    "id": "b2d70dab27",
    "text": "RING MOD",
    "at": [
-    "libraries/east:232 @module"
+    "libraries/east:234 @module"
    ]
   },
   {
@@ -12455,6 +12845,13 @@
     "studios/acid-line:18 drumrow(label)",
     "studios/acid:14 padbutton(label)",
     "studios/pulse:13 padbutton(label)"
+   ]
+  },
+  {
+   "id": "b41e35ce84",
+   "text": "Jacks in: FREQ 1, FREQ 2 (octaves), WIDTH. Out: FREQ OUT, WIDTH OUT (each 921B made with it is cabled to them).",
+   "at": [
+    "libraries/cabinet:50 @module about"
    ]
   },
   {
@@ -12710,6 +13107,13 @@
    ]
   },
   {
+   "id": "b7c78ffb2a",
+   "text": "zero, FM DEPTH deep), SYNC (hard), WIDTH (added to the pulse's width). Knobs: RANGE, FREQUENCY, WIDTH, FM DEPTH.",
+   "at": [
+    "libraries/cabinet:20 @module about"
+   ]
+  },
+  {
    "id": "b7d3972698",
    "text": "Use two or more lengths before the 8-step close. Choose Hear twice, following a different voice each time. Can you sing each part?",
    "at": [
@@ -12761,10 +13165,24 @@
    ]
   },
   {
+   "id": "b824072315",
+   "text": "Jacks: PITCH, GATE. Knobs: TRANSPOSE.",
+   "at": [
+    "libraries/cabinet:162 @module about"
+   ]
+  },
+  {
    "id": "b8288beea7",
    "text": "Nothing sounds yet. Drag a cable from COMPLEX OSC FINAL to GATE IN, then one from STRIKE OUT to GATE CV.",
    "at": [
     "studios/west-coast:22 step(ask)"
+   ]
+  },
+  {
+   "id": "b82b43a24a",
+   "text": "pass at 5.6 kHz, a level each. The bands stay put while the key moves: the body of a violin, the throat of a voice.",
+   "at": [
+    "libraries/cabinet-filters:122 @module about"
    ]
   },
   {
@@ -12807,7 +13225,7 @@
    "id": "b8be620674",
    "text": "White noise, and a coloured noise darkened by a low-pass at COLOR (a harmonic). Jacks: WHITE, COLOR.",
    "at": [
-    "libraries/east:196 @module about"
+    "libraries/east:198 @module about"
    ]
   },
   {
@@ -13039,6 +13457,13 @@
    "max": 40
   },
   {
+   "id": "bc141b4f44",
+   "text": "CABINET 911 ENVELOPE",
+   "at": [
+    "libraries/cabinet:190 @module"
+   ]
+  },
+  {
    "id": "bc1a8a8988",
    "text": "GRAVEL: a cube of ",
    "at": [
@@ -13100,6 +13525,13 @@
    "max": 12
   },
   {
+   "id": "bd0c0de228",
+   "text": "The 912 envelope follower: the size of a signal, smoothed over RESPONSE ms, as a control (an external voice opening",
+   "at": [
+    "libraries/cabinet:251 @module about"
+   ]
+  },
+  {
    "id": "bd3e877d65",
    "text": "harmonics: a list of 1 to 64 levels, the fundamental first",
    "at": [
@@ -13110,7 +13542,7 @@
    "id": "bd65de95e6",
    "text": "DIODE FILTER",
    "at": [
-    "libraries/east:118 @module"
+    "libraries/east:120 @module"
    ]
   },
   {
@@ -13181,7 +13613,7 @@
    "id": "bed34fef37",
    "text": "A slow oscillator in real time (RATE cycles a second, the same at every pitch): a triangle and a square.",
    "at": [
-    "libraries/east:212 @module about"
+    "libraries/east:214 @module about"
    ]
   },
   {
@@ -13249,8 +13681,16 @@
    "text": " nodes, ",
    "at": [
     "racks/acid-box:32 say",
+    "racks/cabinet-55:83 say",
     "racks/east-coast:46 say",
     "racks/west-coast:33 say"
+   ]
+  },
+  {
+   "id": "bf6d34ebb6",
+   "text": "A 921B oscillator of a bank. Its pitch and width come from the driver it is cabled to (FREQ IN, WIDTH IN); RANGE",
+   "at": [
+    "libraries/cabinet:69 @module about"
    ]
   },
   {
@@ -13345,6 +13785,13 @@
     "panels/ripple:30 button(label)"
    ],
    "max": 14
+  },
+  {
+   "id": "c0b0506010",
+   "text": "The 961 interface: any signal made a trigger. GATE is on while IN is over THRESHOLD; TRIGGER is a short pulse,",
+   "at": [
+    "libraries/cabinet-control:169 @module about"
+   ]
   },
   {
    "id": "c0b9641f51",
@@ -13455,6 +13902,13 @@
     "loss/machines:9 map:tip"
    ],
    "max": 80
+  },
+  {
+   "id": "c223e8db05",
+   "text": "CABINET 921A DRIVER",
+   "at": [
+    "libraries/cabinet:48 @module"
+   ]
   },
   {
    "id": "c247898a18",
@@ -13669,6 +14123,13 @@
    "max": 12
   },
   {
+   "id": "c567f74894",
+   "text": "The 911 envelope generator: up over T1 when triggered, down over T2 to the sustain level E SUS while the trigger is",
+   "at": [
+    "libraries/cabinet:191 @module about"
+   ]
+  },
+  {
    "id": "c58b87162f",
    "text": "Make it move",
    "at": [
@@ -13839,6 +14300,13 @@
    ]
   },
   {
+   "id": "c87bf938f3",
+   "text": "An oscillator in its low range, as the 901 and 921 were switched to sweep a filter or wobble a pitch: RATE cycles a",
+   "at": [
+    "libraries/cabinet:102 @module about"
+   ]
+  },
+  {
    "id": "c8c98d22c0",
    "text": "Strike the gate",
    "at": [
@@ -13911,6 +14379,13 @@
    "text": "Trade places",
    "at": [
     "libraries/genre-ears:56 step(goal)"
+   ]
+  },
+  {
+   "id": "c9aef44129",
+   "text": "lanes and modulation move while the note sounds), from no change at its bottom to RANGE octaves up at its top.",
+   "at": [
+    "libraries/cabinet:174 @module about"
    ]
   },
   {
@@ -14065,6 +14540,13 @@
    ]
   },
   {
+   "id": "cbfd89b546",
+   "text": "The 914 fixed filter bank: a low pass at 125 Hz, ten band passes half an octave apart from 175 Hz to 4 kHz, a high",
+   "at": [
+    "libraries/cabinet-filters:121 @module about"
+   ]
+  },
+  {
    "id": "cc09879624",
    "text": "Lay the light beams over a dark stage and try Screen.",
    "at": [
@@ -14160,7 +14642,7 @@
    "id": "cccf447123",
    "text": "LFO",
    "at": [
-    "libraries/east:211 @module",
+    "libraries/east:213 @module",
     "libraries/studios:191 map:label"
    ],
    "max": 10
@@ -14397,6 +14879,13 @@
    ]
   },
   {
+   "id": "cfefd0f87d",
+   "text": "The 921A oscillator driver: one FREQUENCY and one WIDTH for a bank of 921B oscillators, so the bank moves as one.",
+   "at": [
+    "libraries/cabinet:49 @module about"
+   ]
+  },
+  {
    "id": "d03b28114e",
    "text": "Let an envelope open it",
    "at": [
@@ -14449,6 +14938,20 @@
     "pictures/surf:53 design.control tip="
    ],
    "max": 140
+  },
+  {
+   "id": "d090f6d89b",
+   "text": "The 905 spring reverb. A voice keeps no delay lines, so the springs' tail is the machine's SPRING insert, put on the",
+   "at": [
+    "libraries/cabinet-filters:177 @module about"
+   ]
+  },
+  {
+   "id": "d0b38ce332",
+   "text": "TRIANGLE, SAWTOOTH, PULSE. Knobs: RANGE, FREQUENCY, FM DEPTH.",
+   "at": [
+    "libraries/cabinet:71 @module about"
+   ]
   },
   {
    "id": "d0d0beedd0",
@@ -14829,6 +15332,13 @@
    "max": 180
   },
   {
+   "id": "d51122206a",
+   "text": "CABINET 961 INTERFACE",
+   "at": [
+    "libraries/cabinet-control:168 @module"
+   ]
+  },
+  {
    "id": "d5471fa1a7",
    "text": "Use a whole number from 0 to 100.",
    "at": [
@@ -14855,6 +15365,13 @@
    "text": "Env mod",
    "at": [
     "studios/acid-line:22 knobrange(label)"
+   ]
+  },
+  {
+   "id": "d5acfbb70d",
+   "text": "CABINET 905 REVERB",
+   "at": [
+    "libraries/cabinet-filters:176 @module"
    ]
   },
   {
@@ -14890,7 +15407,7 @@
    "id": "d60cf50642",
    "text": "MIXER",
    "at": [
-    "libraries/east:172 @module",
+    "libraries/east:174 @module",
     "libraries/west:125 @module"
    ]
   },
@@ -15220,6 +15737,13 @@
    "max": 180
   },
   {
+   "id": "da88b54707",
+   "text": "It starts with each input to its own output. Jacks: IN A to IN D; OUT 1 to OUT 4. Knobs: A1 to D4.",
+   "at": [
+    "libraries/cabinet-control:257 @module about"
+   ]
+  },
+  {
    "id": "daa37f87fc",
    "text": "Soften loud sibilants while the lower frequencies pass through.",
    "at": [
@@ -15263,10 +15787,24 @@
    ]
   },
   {
+   "id": "dad9e957e0",
+   "text": "Knobs: THRESHOLD, LENGTH.",
+   "at": [
+    "libraries/cabinet-control:171 @module about"
+   ]
+  },
+  {
    "id": "daeecc2426",
    "text": "SEVENTH",
    "at": [
     "studios/ear:28 together(label)"
+   ]
+  },
+  {
+   "id": "db0198c494",
+   "text": "CABINET 921B OSC",
+   "at": [
+    "libraries/cabinet:68 @module"
    ]
   },
   {
@@ -15400,6 +15938,13 @@
    "text": "Listen for that six-four in I, IV, I64, V, I. Which chord makes the ending feel certain?",
    "at": [
     "courses/harmony:128 card(text)"
+   ]
+  },
+  {
+   "id": "dc5792f7aa",
+   "text": "patched to a CV and GAIN at 0, it is shut. Jacks in: IN 1, IN 2, CV 1, CV 2. Out: OUT, INVERTED.",
+   "at": [
+    "libraries/cabinet-filters:146 @module about"
    ]
   },
   {
@@ -15609,6 +16154,13 @@
    ]
   },
   {
+   "id": "df02682317",
+   "text": "rack's track after OUT when the 905 is made; here is the springs' chirp, three all-passes that smear the highs",
+   "at": [
+    "libraries/cabinet-filters:178 @module about"
+   ]
+  },
+  {
    "id": "df0a6ad6ff",
    "text": "Follow the stripes toward the horizon. Move the sun down behind the ridge.",
    "at": [
@@ -15731,6 +16283,13 @@
    "max": 180
   },
   {
+   "id": "e082f46167",
+   "text": "CABINET 912 FOLLOWER",
+   "at": [
+    "libraries/cabinet:250 @module"
+   ]
+  },
+  {
    "id": "e0bc19a654",
    "text": "Copy a section, then change the weight of a hit.",
    "at": [
@@ -15760,6 +16319,13 @@
    "text": "ON THE BEAT",
    "at": [
     "courses/bass:48 phase(title)"
+   ]
+  },
+  {
+   "id": "e160836f87",
+   "text": "The 903A random signal generator: white noise, and pink (3 dB less an octave up, as the ear hears it even) made by",
+   "at": [
+    "libraries/cabinet:119 @module about"
    ]
   },
   {
@@ -15955,6 +16521,13 @@
    "max": 80
   },
   {
+   "id": "e3e5074d6c",
+   "text": "a high pass at 2.8 kHz. Jacks: IN; OUT. Knobs: 250 to 2800.",
+   "at": [
+    "libraries/cabinet-filters:134 @module about"
+   ]
+  },
+  {
    "id": "e3eb624d55",
    "text": "This beat fraction exceeds the exact integer range.",
    "at": [
@@ -16113,6 +16686,13 @@
    ]
   },
   {
+   "id": "e6acafd9ea",
+   "text": "CABINET 907 FIXED FILTER",
+   "at": [
+    "libraries/cabinet-filters:132 @module"
+   ]
+  },
+  {
    "id": "e70a24d476",
    "text": "Set TEMPO on the top bar to 132.",
    "at": [
@@ -16162,6 +16742,13 @@
    ]
   },
   {
+   "id": "e7a5d82517",
+   "text": "The 902 voltage controlled amplifier: two signals in, added, times the sum of two controls and GAIN (its fixed",
+   "at": [
+    "libraries/cabinet-filters:144 @module about"
+   ]
+  },
+  {
    "id": "e7f61791f2",
    "text": "Tilt",
    "at": [
@@ -16182,6 +16769,13 @@
     "original",
     "copy",
     "copy"
+   ]
+  },
+  {
+   "id": "e847c4cb98",
+   "text": "CABINET 914 FILTER BANK",
+   "at": [
+    "libraries/cabinet-filters:120 @module"
    ]
   },
   {
@@ -16389,7 +16983,7 @@
    "id": "eb6af917c6",
    "text": "further; into a VCA's CV, they are louder. Jacks: OUT.",
    "at": [
-    "libraries/east:148 @module about"
+    "libraries/east:150 @module about"
    ]
   },
   {
@@ -16523,7 +17117,7 @@
    "id": "ed70d54a6f",
    "text": "A two-pole high-pass to thin the bottom out before the ladder, or to make a band with it. CUTOFF a harmonic.",
    "at": [
-    "libraries/east:75 @module about"
+    "libraries/east:77 @module about"
    ]
   },
   {
@@ -16693,6 +17287,13 @@
    ]
   },
   {
+   "id": "f05297d599",
+   "text": "a filter's CV it opens it further up the keyboard. GATE is the key's S-trigger, held while the key is.",
+   "at": [
+    "libraries/cabinet:161 @module about"
+   ]
+  },
+  {
    "id": "f08bcf27a0",
    "text": "Trace a smooth curve, triangle, rising ramp or square wave",
    "at": [
@@ -16789,6 +17390,13 @@
    "max": 140
   },
   {
+   "id": "f202ddf3a2",
+   "text": "The 904A: the four-pole transistor ladder, 24 dB an octave (the LADDER FILTER of \"east\"). CUTOFF is a harmonic of",
+   "at": [
+    "libraries/cabinet-filters:7 @module about"
+   ]
+  },
+  {
    "id": "f24a4e2ce7",
    "text": "Change the ratio",
    "at": [
@@ -16882,7 +17490,7 @@
    "id": "f32638decf",
    "text": "Two signals multiplied: the sum and difference of their pitches, bells and metal. Jacks: X, Y; OUT. Knobs: LEVEL.",
    "at": [
-    "libraries/east:233 @module about"
+    "libraries/east:235 @module about"
    ]
   },
   {
@@ -16897,6 +17505,13 @@
    "text": "Move the snare to beat three. The tempo stays put. Does the music feel half as fast?",
    "at": [
     "courses/drums:118 card(text)"
+   ]
+  },
+  {
+   "id": "f3569d4087",
+   "text": "The 995: three attenuators, a level each between a cable's two ends (a sequencer's row made a smaller interval, an",
+   "at": [
+    "libraries/cabinet-control:224 @module about"
    ]
   },
   {
@@ -17015,6 +17630,13 @@
    "text": "Choose CHIP to find FEEDBACK in the two write lines.",
    "at": [
     "lessons/echo:27 say"
+   ]
+  },
+  {
+   "id": "f55130e922",
+   "text": "Knobs: GAIN, RESPONSE, LEVEL.",
+   "at": [
+    "libraries/cabinet-filters:147 @module about"
    ]
   },
   {
@@ -17518,6 +18140,13 @@
    "vars": [
     "end",
     "end"
+   ]
+  },
+  {
+   "id": "fb7fc67dc5",
+   "text": "CABINET 901 LFO",
+   "at": [
+    "libraries/cabinet:101 @module"
    ]
   },
   {

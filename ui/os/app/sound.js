@@ -24,7 +24,7 @@ const opOf = (/** @type {CommandCtx} */ c, /** @type {number} */ k) => (patchOf(
 // has no lines), or null
 const liveDesign = (/** @type {CommandCtx} */ c, /** @type {number} */ k) => { const o = opOf(c, k); if (!o || o.type !== 'TABLE') return null;
   const t = (c.s.tables || []).find(x => x && x.name === o.table), d = t && t.design != null && t.design >= 0 ? (c.s.micro || [])[t.design] : null;
-  return d && d.tool === 'VOICE' && !d.error && d.wave && !(d.wave.lines || []).length ? d : null; };
+  return d && d.tool === 'VOICE' && !d.error && d.wave && !(d.wave.lines || []).length && (d.wave.code || []).length <= window.S88Micro.MAXLIVE ? d : null; }; // (longer: the engine plays its print)
 // (the walk's step toward a TABLE operator's commands: the operator shown made a TABLE)
 /** @type {(c: CommandCtx) => [string, CommandArgs] | null} */
 const needTable = c => { const k = U.op | 0; return opOf(c, k) && opOf(c, k).type !== 'TABLE' && opOf(c, k).type !== 'VECTOR' ? ['op.kind', { k, type: 'TABLE' }] : null; };
@@ -283,7 +283,7 @@ C.defs('sound', [
       if (d.graph) ops.push(O.set(['micro', i, 'graph', 'defaults'], v.slice()));
       return ops; } },
   { id: 'op.live', args: { k: 'int' }, label: 'LIVE', icon: 'play', when: (c, a) => !!liveDesign(c, a.k), on: (c, a) => !!(opOf(c, a.k) || {}).live,
-    whyNot: (c, a) => { const o = opOf(c, a.k); return !o || o.type !== 'TABLE' ? 'A TABLE operator' : 'Its set printed from a voice design with no DELAY: USE on VOICE DESIGN prints one'; },
+    whyNot: (c, a) => { const o = opOf(c, a.k); return !o || o.type !== 'TABLE' ? 'A TABLE operator' : 'A set printed from a voice design with no DELAY, ' + window.S88Micro.MAXLIVE + ' instructions at most'; },
     tip: (c, a) => { const d = liveDesign(c, a.k); return (opOf(c, a.k) || {}).live ? 'Play the print again: the set, as drawn' : 'Play its voice design itself as the note sounds' + (d ? ': ' + (d.cost || 0) + ' cycles a sample, a voice' : ''); },
     gen: (c, r) => { const k = [0, 1, 2, 3].find(q => !!liveDesign(c, q)); return { k: k != null ? k : rnd(r, 4) }; },
     // (the walk's way in: VOICE DESIGN, a new voice, USE: printed onto the operator shown)
