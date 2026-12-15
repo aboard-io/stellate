@@ -486,9 +486,10 @@ void Engine::scheduleNote(int t, int lay, const NoteList& bar, int i, long k0, i
     const Patch& sp = tr.sound(snd >= 0 ? snd : rt.snd);
     const float speechRate = sp.speech.rate;
     float inhale = 0; // BREATH SYNC: a phrase after a rest starts with a breath in, the note started that much earlier
+    bool ownBreath = true; // (BREATH SYNC set; else the style's, left out where the note cannot start early enough)
     { const auto& Ls = tr.layersOf(rt.laySound); // (a MANGLE operator's layer sings from its own patch)
       const Patch& ip = lay >= 0 && lay < int(Ls.size()) ? Ls[size_t(lay)].patch : sp;
-      if (singing) for (const auto& o : ip.ops) if (o.type == OP_VOICE) { inhale = o.inhale; break; } }
+      if (singing) for (const auto& o : ip.ops) if (o.type == OP_VOICE) { ownBreath = o.inhale > 0; inhale = ownBreath ? o.inhale : styleInhale(o.vstyle, voiceOf(o).buzz || voiceOf(o).unvoiced ? -1 : o.voiceType); break; } } // (0: the style's own breath)
     {
         const long ks = k0 + std::clamp(long(std::lround(x.t)), 0L, long(K)) ;
         double at = stepPos(t, ks) + (double(x.t) - double(ks - k0)) * D;
@@ -532,7 +533,9 @@ void Engine::scheduleNote(int t, int lay, const NoteList& bar, int i, long k0, i
         }
         int fl = x.flags & (MNote::G | MNote::A);
         if (singing) { // (a note after a rest is a phrase's first: BREATH SYNC breathes in before it, the note started that much early)
-            if (at - rt.sungEnd > D * 0.9) { fl |= NOTE_PHRASE; if (inhale > 0) early += (180 + inhale * 2.2) / 1000 * bpm / 15; } // (Choir::start's length)
+            // (the style's own breath only where there is time for it: not before the transport's start)
+            const double br = inhale > 0 ? (180 + inhale * 2.2) / 1000 * bpm / 15 : 0;
+            if (at - rt.sungEnd > D * 0.9 && (ownBreath || at - early - br >= pos16 - 1e-9)) { fl |= NOTE_PHRASE; early += br; } // (Choir::start's length)
             rt.sungEnd = std::max(rt.sungEnd, at + double(x.len) * D);
         }
         // a driver's hard restart (section 24): its ticks before the note (never into a slide)
@@ -544,7 +547,7 @@ void Engine::scheduleNote(int t, int lay, const NoteList& bar, int i, long k0, i
         }
         const int before = numPending;
         schedule(at - early, ev::ON, t, x.n, vel, fl); // (a render shows the note on its step)
-        if (numPending > before) { Pending& e = pend[numPending - 1]; e.u = int16_t(u); e.ut = int8_t(ut); e.lead = x.lead; e.layer = int8_t(lay); }
+        if (numPending > before) { Pending& e = pend[numPending - 1]; e.u = int16_t(u); e.ut = int8_t(ut); e.lead = x.lead; e.layer = int8_t(lay); e.len = singing ? float(double(x.len) * D) : 0.f; }
         if (snd >= 0 && numPending > 0 && pend[numPending - 1].type == ev::ON) pend[numPending - 1].pat = int16_t(snd + 1);
         if (!drum && x.len > 0) { const int b2 = numPending; schedule(at + x.len * D - 2 / s16(), ev::OFF, t, x.n, x.rv); if (numPending > b2) pend[numPending - 1].layer = int8_t(lay); }
     }
@@ -661,7 +664,7 @@ void Engine::sequenceTo(double p1, double limit) {
         const double D = DIV_STEPS[tr.div];
         rt.ahead = 0; // a singer that breathes before its phrases is scheduled as far ahead as the breath
         if (tr.mode != MODE_DRUMS && !tr.words.empty())
-            for (const auto& o : tr.patch.ops) if (o.type == OP_VOICE) { if (o.inhale > 0) rt.ahead = (180 + o.inhale * 2.2 + 160) / 1000 * bpm / 15; break; }
+            for (const auto& o : tr.patch.ops) if (o.type == OP_VOICE) { const float inh = o.inhale > 0 ? o.inhale : styleInhale(o.vstyle, voiceOf(o).buzz || voiceOf(o).unvoiced ? -1 : o.voiceType); if (inh > 0) rt.ahead = (180 + inh * 2.2 + 160) / 1000 * bpm / 15; break; }
         for (int guard = 0; guard < 4096; ++guard) {
             const double nominal = rt.origin + double(rt.k) * D;
             if (limit >= 0 && nominal >= limit - 1e-9) break;

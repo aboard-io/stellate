@@ -7,7 +7,7 @@ push(presets, patch({
   name: "VOX LEAD", cat: "VOX",
   patch: {
     filter: 0, width: 70, speech: {vib: 80},
-    ops: [{type: "VOICE", vel: 40, env: {a: 20, d: 600, s: 90, r: 250}, cons: 80, breath: 26}],
+    ops: [{type: "VOICE", vel: 40, env: {a: 20, d: 600, s: 90, r: 250}, cons: 80, breath: 26, style: 1}], # (STYLE POP: the lead of a new song)
     mod: [{src: 5, dst: "OP A BREATH", amt: -20}, {src: 7, dst: "SPEECH VIB", amt: 50}],
   },
   lyric: "listen to the river in the night",

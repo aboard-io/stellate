@@ -734,6 +734,46 @@ toward its targets (section 4.3) is not worth a listening test.
   each engine and type), not a pop phrase; the styles of `ui/cast.json` were not rendered.
 - **Not run**: the wasm was not rebuilt; the gate, the full UI suite and the walks were not run; nothing was pushed.
 
+## 7. Built (pass two, 2026-12-15)
+
+What section 4 proposed and what pass two built. Nobody has listened to it yet: every judgement below is a measure.
+
+**STYLE.** One key on the VOICE operator, `style` (Model.h `vstyle`, JSON `"style"`, 0..7: CLASSICAL, POP, INTIMATE,
+BELT, SOUL, ROCK, TUNED, COUNTRY). Each is a row of `STYLES` in `Speech.cpp` (`StyleFit`: 32 numbers): CLASSICAL holds
+pass one's fit unchanged, POP its differences from it (4.2), the six its differences from POP (4.3), as values,
+not new controls. On the card STYLE replaces VIB DELAY (HI-RES's singer panel, LO-RES's SINGER view): the style now
+decides when the vibrato comes (VIB DELAY stays as a key, a destination and a floor). Missing, a song's singer is
+CLASSICAL, so every old song sings as it did. VOX LEAD is POP; the casting (`ui/cast.json`) sets a style on every
+voice: LEAD and the pop, rock, soul and dance voices POP or a sub-style, the opera, choral, sacred and art-music voices
+CLASSICAL. A new song's lead is therefore POP unless its genre casts a classical or choral voice. The character
+voices (GHOST, GOBLIN ...) keep their own behaviour (a CLASSICAL with every vibrato on and no style breath).
+
+| part (4.4) | built | how |
+|---|---|---|
+| 4.4.1 VIB LATE, VIB CHANCE | yes | from the note's written length (the sequencer passes it to the singer): the vibrato starts at vibLate of the note (±20 %), rises over 350 ms, on vibChance of the notes; a note without a length (played live) as before |
+| 4.4.2 scoop, FALL, BEND | yes | the scoop's size and side by style (POP 1.9x, 35 % from above); a legato note's scoop on scoopLeg of them; FALL at a phrase's end (the release) on `fall` of them, fallSt semitones; a BEND hump in notes over 900 ms |
+| 4.4.3 FRY ON / OFF, creak rate | yes | creak at a fresh note's onset (fryOn of them, fryOnMs long) and at a phrase's end; the creak at a singer's own rate (48 Hz men, 62 women, ±) |
+| 4.4.4 TWANG | yes | RESON and FOF: F1 x1.1, F2 x1.08, F4 and F5 drawn down to 3.25 and 3.6 kHz, wider; TUBE: the epilarynx narrowed, the mouth wider; Rd 0.85x; the ring's bands broader and on at TWANG_RING of it. COUNTRY's twang is its style's, its NASAL 12 (was 45) |
+| 4.4.5 RASP | yes | a valve on the glottal flow at f0 / 2 (ROCK half free and irregular near 70 Hz), on loud notes (EFFORT over 35), its noise on the pinch |
+| 4.4.6 TUNE, RETUNE | yes (TUNED) | each period's pitch pulled to the song's key and scale, in retuneMs (5 ms); HUMANIZE not separate |
+| 4.4.7 DOUBLE | yes | a second singer under a solo at dblDb (INTIMATE -8, ROCK -9, TUNED -4), dblMs late, its own pitch and timing, panned by STAGE |
+| 4.4.8 FLIP | yes | on some leaps up (SOUL 0.15, COUNTRY 0.3): Rd to falsetto, a quick pitch turn, a level dip, 55 ms |
+| onsets | yes | onset swell times onsetK (POP 0.4 of CLASSICAL's 400 ms); a glottal onset (pressed first 35 ms) on `glottal` of the notes |
+| diphthongs | yes | a diphthong's glide begins inside a long note (POP at 0.8 of it), not only at the release |
+| breath | yes | BREATH SYNC 0 is the style's own breath before a phrase (CLASSICAL 22 ... INTIMATE 30) at 0.75 |
+| sub-styles' ring | yes | ringK by style (POP 0.35, CLASSICAL 1); the cast's pop voices' RING at most 30 (were 50 to 75) |
+
+**Measured** (`tools/voice_style.mjs` on pop.wav: the test phrase, a man and a woman, POP and the six, CUBE;
+against the pop a cappellas' medians, section 3 and A.1): late vibrato 0.43 of held notes (pop 0.29 to 0.32; at
+aebc5590 0), vibrato onset at 0.39 of the note (0.19 to 0.33; was 0), extent 33 cents (30 to 35; was 69), creak
+before 0.26 of onsets (0.18 to 0.33; was 0.14), fall-offs 0.26 of ends (0.23 to 0.49; was 0.17), LTAS 4-8 kHz -24.5
+dB (-24.6 to -25.1; was -30.7). Still off: the onset scoops 33 cents either way (90 to 110), the held notes 8 cents
+off the grid (14 to 20; TUNED pulls the pooled figure down), the in-note pitch SD 9 cents (19 to 27), LTAS 2-4 kHz
+-10.7 dB (-15.6 to -17.5: too bright now, the AIR and BELT's and ROCK's ring), SPR -16.4 (-25 to -26).
+
+**Not built**: the sub-styles as presets of their own (they are values of STYLE); HUMANIZE apart from TUNE; legato
+repeats of one pitch (pass one's fault 6); any new destination for STYLE (it is chosen, not modulated).
+
 ## Appendix: the tables
 
 Median over singers [interquartile range] (singers). The engine's columns: each engine's median over its types, given

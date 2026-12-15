@@ -1149,7 +1149,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
         switch (type) {
         case ev::ON:
             if (e.layer >= 0) noteOnLayer(e.t, e.layer, e.note, e.vel, e.flags, e.pat - 1, e.u, e.ut, e.lead);
-            else noteOn(e.t, e.note, e.vel, e.flags, e.pat - 1, e.u, e.ut, e.lead);
+            else { trk[size_t(e.t)].nextLen = e.len; noteOn(e.t, e.note, e.vel, e.flags, e.pat - 1, e.u, e.ut, e.lead); trk[size_t(e.t)].nextLen = 0; }
             break;
         case ev::OFF: if (e.layer >= 0) noteOffLayer(e.t, e.layer, e.note, e.vel); else noteOff(e.t, e.note, e.vel); break; // (vel: its release velocity)
         case ev::HR: hardRestart(e.t, e.layer); break;

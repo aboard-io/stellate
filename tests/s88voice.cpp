@@ -53,10 +53,10 @@ struct Rig {
     Rig() { studio.prepare(SR, BLOCK); }
     Engine& e() { return studio.engine(); }
     // a one-track song: the patch, the mode, the lyric, a pattern's notes (JSON), the tempo
-    void song(const std::string& patch, int mode, const std::string& lyric, const std::string& notes = "[]", int len = 16, double bpm = 120) {
+    void song(const std::string& patch, int mode, const std::string& lyric, const std::string& notes = "[]", int len = 16, double bpm = 120, const std::string& mix = "") {
         const std::string s = "{\"v\":2,\"name\":\"V\",\"bpm\":" + std::to_string(bpm) + ",\"key\":0,\"scale\":\"MAJOR\",\"master\":80,\"tracks\":[{\"name\":\"V\",\"mode\":" +
                               std::to_string(mode) + ",\"level\":100,\"pan\":0,\"lyric\":\"" + lyric + "\",\"patch\":" + patch +
-                              ",\"patterns\":[{\"name\":\"A\",\"len\":" + std::to_string(len) + ",\"notes\":" + notes + "}]}],\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}],\"machine\":{\"dac\":\"CLEAN\"}}"; // (the voice measured, not the converter: s88dac)
+                              ",\"patterns\":[{\"name\":\"A\",\"len\":" + std::to_string(len) + ",\"notes\":" + notes + "}]}],\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}],\"machine\":{\"dac\":\"CLEAN\"}" + (mix.empty() ? "" : ",\"mix\":" + mix) + "}"; // (the voice measured, not the converter: s88dac)
         if (!studio.setSong(s)) std::printf("bad song: %s\n", s.c_str());
         studio.command({ Command::Stop });
         studio.command({ Command::AllOff });
@@ -344,7 +344,10 @@ int main() {
         }
         char b[220];
         std::snprintf(b, sizeof b, "EFFORT: 2-5 kHz against 0.1-1 kHz is %+.1f dB loud, %+.1f dB soft; loud is %+.1f dB louder", tilt[1], tilt[0], lev[1] - lev[0]);
-        check(tilt[1] - tilt[0] > 8 && lev[1] - lev[0] > 3, b);
+        // (pass two: brighter with level as the singers are, 0..6 dB of 2-5 kHz per 10 dB of level, VOICE-MEASURED
+        // section 7, 5; the engine was 6..14 and the test asked over 8 dB in 15: now at least 1 a 10 dB, at most 6)
+        const double per10 = (tilt[1] - tilt[0]) / std::max(1.0, lev[1] - lev[0]) * 10;
+        check(per10 >= 1 && per10 <= 6 && lev[1] - lev[0] > 3, b);
     }
     {
         // a VOICE in a modulator's socket (STACK: only D is heard) still sings: a singer is no FM modulator
@@ -576,7 +579,9 @@ int main() {
         }
         char b[220];
         std::snprintf(b, sizeof b, "BREATH SYNC: before the phrase %.0f dB with a breath, %.0f dB without; the vowel %+.0f ms from the beat", pre[1], pre[0], onset[1] * 1000);
-        check(pre[1] - pre[0] > 20 && std::fabs(onset[1]) < 0.04, b);
+        // (pass two: BREATH SYNC 0 is the STYLE's own breath, CLASSICAL's 22 at three quarters, -17 dB under 100's: 12
+        // dB apart, not 20 as when 0 was none)
+        check(pre[1] - pre[0] > 12 && std::fabs(onset[1]) < 0.04, b);
     }
     {
         // WHISTLE: F2 and F3 merged on the 8th harmonic (overtone singing): that harmonic stands over its neighbours
@@ -622,6 +627,51 @@ int main() {
     }
 #endif
 
+    {
+        // THE ENSEMBLE AT FORTE (pass two, Paul on pass one: "choir sounds quite saturated and distorted"): sixteen singers
+        // (a POLY track, a four-note chord, four singers a note) through a voice's filter, velocity 127. The voice's
+        // drive (a tanh, run wherever a filter is) took the singers' sum into its bend with no DRIVE asked for: crest
+        // 14.5 dB clean, 7.8 through it, the level halved coming back 8 dB short of linear. Now: no sample at full
+        // scale, the operator's level halved halves the track within -35 dB (what is left is a nonlinearity's), and
+        // the singers of one note not one waveform (the median correlation of a pair under 0.3: a choir, not a flanger)
+        auto chord = [&](int level, bool mix) { // (a fresh studio each: the same draws; the master's limiter on or off)
+            Rig rig;
+            rig.song("{\"name\":\"P\",\"algo\":11,\"filter\":1,\"cut\":100,\"res\":10,\"level\":90,\"speech\":{\"rate\":100,\"size\":100,\"vib\":30,\"glide\":35},\"ops\":[" +
+                     std::string("{\"type\":\"VOICE\",\"level\":") + std::to_string(level) + ",\"choir\":4,\"harmony\":0,\"voiceType\":2,\"effort\":90," + ENV + "}]}", MODE_POLY, "ah", "[]", 16, 120, mix ? "" : "{\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0}");
+            for (int n : { 55, 60, 64, 67 }) rig.e().noteOn(0, n, 127);
+            auto x = rig.run(2.0);
+            for (int n : { 55, 60, 64, 67 }) rig.e().noteOff(0, n);
+            return x;
+        };
+        // (the sum of sixteen at forte is over full scale before the master: the master's limiter is what keeps a mix
+        // under it, so the clipping is counted at the master, as a song plays; the voice's own path, linear, without it)
+        const auto a = chord(100, false), b = chord(50, false), o = chord(100, true);
+        size_t clipped = 0; double pk = 0, e = 0, s = 0;
+        for (size_t i = size_t(0.5 * SR); i < a.size(); ++i) { const double d = a[i] - 2.0 * b[i]; e += d * d; s += double(a[i]) * a[i]; }
+        for (float v : o) { pk = std::max(pk, double(std::fabs(v))); clipped += std::fabs(v) >= 0.999f; }
+        const double res = 10 * std::log10(std::max(e, 1e-30) / std::max(s, 1e-30));
+        Seg g; phoneme("AA", g);
+        Choir c; ChoirSetup su; su.singers = 4; su.voiceType = VT_ALTO; su.note = 64; su.seed = 3;
+        c.start(&g, 1, 0, false, su, SR);
+        ChoirCtl cc; cc.hz = 329.63; cc.effort = 90;
+        std::vector<std::vector<float>> each(4);
+        for (int bl = 0; bl < int(2.5 * SR / 16); ++bl) { c.control(16, cc); for (int i = 0; i < 16; ++i) { float L, R; c.run(0, L, R); for (int k = 0; k < 4; ++k) each[size_t(k)].push_back(c.each[k]); } }
+        std::vector<double> cs;
+        for (int p = 0; p < 4; ++p) for (int q = p + 1; q < 4; ++q) {
+            std::vector<double> w;
+            for (size_t i = size_t(SR); i + 4800 <= each[0].size(); i += 4800) {
+                double xy = 0, xx = 0, yy = 0;
+                for (size_t k = i; k < i + 4800; ++k) { const double x = each[size_t(p)][k], z = each[size_t(q)][k]; xy += x * z; xx += x * x; yy += z * z; }
+                w.push_back(xy / std::sqrt(std::max(xx * yy, 1e-30)));
+            }
+            std::sort(w.begin(), w.end());
+            cs.push_back(w[w.size() / 2]);
+        }
+        const double corr = *std::max_element(cs.begin(), cs.end());
+        char m[260];
+        std::snprintf(m, sizeof m, "THE ENSEMBLE AT FORTE: 16 singers peak %.2f at the master, %zu samples at full scale; level halved %.1f dB from linear; singers' correlation %.2f at most (a pair's median)", pk, clipped, res, corr);
+        check(clipped == 0 && res < -35 && corr < 0.3, m);
+    }
     {
         // THE OCTAVE: every voice type sings the note it is given, through its range (Paul: "the tenor and bass play the
         // same octave"). The F0 (YIN's median over the held vowel) within 1% of the note, BASS down to E2 and SOPRANO up
