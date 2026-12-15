@@ -46,7 +46,7 @@ function deck(k, x, y, w, h) {
   K.menuButton('dj.load' + k, x + w - 84, y + 45, 74, K.H, { cmd: 'dj.load', args: { deck: k, genre: 'HOUSE' }, label: 'LOAD', font: 'small', menuW: 220,
     items: () => [{ cmd: 'dj.load', args: { deck: k, genre: '' }, label: 'THE SONG YOU ARE WRITING' }, ...A.dj.genres().map(g => ({ cmd: 'dj.load', args: { deck: k, genre: g }, label: g }))] });
   // the whole song, small: where it is, the cue; a click moves there
-  const oy = y + 76, oh = Math.max(36, Math.min(120, h - 76 - 100)), ow = w - 20;
+  const oy = y + 76, oh = Math.max(36, Math.min(120, h - 76 - 120)), ow = w - 20;
   G.fill(x + 10, oy, ow, oh, 'black');
   if (d.state === 'LOADING') { G.fill(x + 10, oy + oh - 6, ow * d.progress, 6, col); K.elide('dj.loading' + k, x + 10, oy + oh / 2, ow, 'LOADING ' + Math.round(d.progress * 100) + '%', 'g10', 'ui', 'center'); }
   if (ready) {
@@ -58,12 +58,12 @@ function deck(k, x, y, w, h) {
   }
   // PLAY big, CUE and SYNC; under them the nudges; then the PITCH
   const by = oy + oh + 10, half = Math.floor((ow - 8) / 2), q = Math.floor((half - 8) / 2);
-  K.button('dj.play' + k, x + 10, by, half, 24, { cmd: 'dj.play', args: { deck: k }, label: d.playing ? 'STOP' : 'PLAY', icon: d.playing ? 'stop' : 'play', primary: !d.playing });
-  K.button('dj.cue' + k, x + 10 + half + 8, by + 3, q, K.H, { cmd: 'dj.cue', args: { deck: k }, label: 'CUE', icon: null, font: 'small' });
-  K.button('dj.sync' + k, x + 10 + half + 8 + q + 8, by + 3, q, K.H, { cmd: 'dj.sync', args: { deck: k }, label: 'SYNC', icon: null, font: 'small' });
-  K.button('dj.back' + k, x + 10, by + 30, half, K.H, { cmd: 'dj.nudge', args: { deck: k, dir: -1 }, label: 'BACK', icon: 'left', font: 'small' });
-  K.button('dj.ahead' + k, x + 10 + half + 8, by + 30, half, K.H, { cmd: 'dj.nudge', args: { deck: k, dir: 1 }, label: 'AHEAD', icon: 'right', font: 'small' });
-  K.slider('dj.pitch' + k, x + 10, by + 54, ow, K.H, { inside: true, label: 'PITCH', cmd: 'dj.pitch', args: { deck: k }, get: () => A.dj.deck(k).pitch, set: v => C.exec('dj.pitch', { deck: k, value: v }),
+  K.button('dj.play' + k, x + 10, by, half, 44, { font: 'title', ...onPress('dj.play' + k, 'dj.play', { deck: k }), cmd: 'dj.play', args: { deck: k }, label: d.playing ? 'STOP' : 'PLAY', icon: d.playing ? 'stop' : 'play', primary: !d.playing });
+  K.button('dj.cue' + k, x + 10 + half + 8, by, q, 44, { cmd: 'dj.cue', args: { deck: k }, label: 'CUE', icon: null, font: 'small' });
+  K.button('dj.sync' + k, x + 10 + half + 8 + q + 8, by, q, 44, { cmd: 'dj.sync', args: { deck: k }, label: 'SYNC', icon: null, font: 'small' });
+  K.button('dj.back' + k, x + 10, by + 50, half, K.H, { cmd: 'dj.nudge', args: { deck: k, dir: -1 }, label: 'BACK', icon: 'left', font: 'small' });
+  K.button('dj.ahead' + k, x + 10 + half + 8, by + 50, half, K.H, { cmd: 'dj.nudge', args: { deck: k, dir: 1 }, label: 'AHEAD', icon: 'right', font: 'small' });
+  K.slider('dj.pitch' + k, x + 10, by + 74, ow, K.H, { inside: true, label: 'PITCH', cmd: 'dj.pitch', args: { deck: k }, get: () => A.dj.deck(k).pitch, set: v => C.exec('dj.pitch', { deck: k, value: v }),
     min: -8, max: 8, def: 0, step: 0.1, mid: true, fmt: v => sign(v) + '%', col, tip: 'The record\'s speed: its tempo and its key' });
 }
 
@@ -129,11 +129,15 @@ V.djClose = close; // (the training draws the beats the same way)
 // ======================================================================= DJ TRAINING drawn (the room surface "dj")
 // One thing at a time: the sentence, both decks' beats close and big, what to do next in a line, and under it only
 // the controls this step is about. The records load first (a bar each).
-/** a control of the training, as a cell: its width, and its drawing at (x, y) 24 high @type {Record<string, { w: number, name: string, draw: (x: number, y: number, w: number, live: boolean) => void }>} */
+/** a control of the training, as a cell: its width, and its drawing at (x, y) 24 high @type {Record<string, { w: number, name: string, draw: (x: number, y: number, w: number, live: boolean) => void, h?: number }>} */
 const CELLS = {};
-const playCell = (/** @type {number} */ k) => ({ w: 250, name: 'DECK ' + 'AB'[k], draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {boolean} */ live) => {
+/** a button that acts as it is pressed, not as it is let go: a record is dropped on the beat (a key or a script that
+ * only clicks it still works) @param {string} key the button's id @param {string} cmd @param {any} args */
+const pressed = new Set(); // (the buttons whose press has acted and whose click is still to come: drawn anew each frame, so kept here)
+const onPress = (key, cmd, args) => { return { down: () => { pressed.add(key); C.exec(cmd, args); }, click: () => { if (!pressed.delete(key)) C.exec(cmd, args); } }; };
+const playCell = (/** @type {number} */ k) => ({ w: 320, h: 48, name: 'DECK ' + 'AB'[k], draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {boolean} */ live) => {
   const d = A.dj.deck(k), back = k === 1 && d.playing; // (the record coming in: stopped is back to its start, to drop it again)
-  K.button('room.s.play' + k, x, y, w, 24, { cmd: back ? 'dj.cue' : 'dj.play', args: { deck: k }, label: back ? 'BACK TO THE START' : d.playing ? 'STOP ' + 'AB'[k] : 'PLAY ' + 'AB'[k], icon: back ? 'left' : d.playing ? 'stop' : 'play', primary: !d.playing, disabled: !live });
+  K.button('room.s.play' + k, x, y, w, 48, { font: 'title', ...onPress('room.s.play' + k, back ? 'dj.cue' : 'dj.play', { deck: k }), cmd: back ? 'dj.cue' : 'dj.play', args: { deck: k }, label: back ? 'BACK TO THE START' : d.playing ? 'STOP ' + 'AB'[k] : 'PLAY ' + 'AB'[k], icon: back ? 'left' : d.playing ? 'stop' : 'play', primary: !d.playing, disabled: !live });
 } });
 const nudgeCell = (/** @type {number} */ k) => ({ w: 330, name: 'NUDGE ' + 'AB'[k], draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {boolean} */ live) => {
   const bw = Math.floor((w - 10) / 2);
@@ -166,14 +170,14 @@ function training(spec, x, y, w, h) {
   }
   const by = V.roomButtons(spec, x, y, w, h, []);
   // the controls of this step, in rows from the bottom up; the beats take the room left over them
-  const all = r.controls.map(c => CELLS[c]).filter(Boolean), gap = 24, rowH = 48;
-  /** @type {{ w: number, name: string, draw: (x: number, y: number, w: number, live: boolean) => void }[][]} */ let rows = [[]];
+  const all = r.controls.map(c => CELLS[c]).filter(Boolean), gap = 24;
+  /** @type {{ w: number, h?: number, name: string, draw: (x: number, y: number, w: number, live: boolean) => void }[][]} */ let rows = [[]];
   for (const scale of [1, 0.8, 0.66, 0.56, 0.48]) { // (many controls, the last step: narrower, until two rows hold them)
     rows = [[]]; let used = 0;
     for (const c0 of all) { const c = Object.assign({}, c0, { w: Math.round(c0.w * scale), name: scale < 1 ? c0.name.split(':')[0] : c0.name }); if (used && used + gap + c.w > w - 40) { rows.push([]); used = 0; } rows[rows.length - 1].push(c); used += (used ? gap : 0) + c.w; }
     if (rows.length <= 2) break;
   }
-  const cy0 = by - 14 - rows.length * rowH, live = phase === 'do';
+  const rowHs = rows.map(row => 24 + Math.max(24, ...row.map(c => c.h || 24))), cy0 = by - 14 - rowHs.reduce((n, v) => n + v, 0), live = phase === 'do'; // (a row with PLAY in it is taller: PLAY is big)
   const ay = ty + 14, ah = Math.max(90, Math.min(220, cy0 - 44 - ay));
   V.djClose(x + 20, ay, w - 40, ah);
   // the tempos, big, either side; what to do next, between them
@@ -182,8 +186,8 @@ function training(spec, x, y, w, h) {
   if (phase !== 'show' && !U.room.finished) K.elide('room.dj.hint', x + 180, hy, w - 360, r.hint, r.ok ? 'plus' : 'amber', 'title', 'center');
   rows.forEach((row, i) => {
     const total = row.reduce((n, c) => n + c.w, 0) + gap * (row.length - 1);
-    let cx = x + Math.floor((w - total) / 2); const cy = cy0 + i * rowH;
-    for (const c of row) { K.elide('room.dj.c.' + c.name, cx, cy + 8, c.w, c.name, live ? 'g12' : 'g6', 'small'); c.draw(cx, cy + 18, c.w, live); cx += c.w + gap; }
+    let cx = x + Math.floor((w - total) / 2); const cy = cy0 + rowHs.slice(0, i).reduce((n, v) => n + v, 0), rh = rowHs[i] - 24;
+    for (const c of row) { K.elide('room.dj.c.' + c.name, cx, cy + 8, c.w, c.name, live ? 'g12' : 'g6', 'small'); c.draw(cx, cy + 18 + Math.floor((rh - (c.h || 24)) / 2), c.w, live); cx += c.w + gap; }
   });
 }
 V.roomViews.dj = training;

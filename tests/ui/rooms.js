@@ -393,6 +393,10 @@ module.exports = (H, assert) => {
       assert(H.hit('dj.load0') && H.K.hits.some(h => /^dj\.blend\./.test(h.id)) && H.hit('dj.pitch1'), 'decks and mixer (THE BLEND, a cube) drawn');
       assert(!C.when('dj.play', { deck: 0 }) || A.dj.deck(0).state === 'READY', 'an empty deck cannot play');
       await A.dj.load(0, 'HOUSE'); await A.dj.load(1, 'TECHNO'); H.frames(1);
+      // (PLAY is big, and acts as it is pressed, not as it is let go: a record is dropped on the beat. Let go, nothing more)
+      { H.frames(1); const pb = H.hit('dj.play1'), [px, py] = H.center(pb); assert(pb.h >= 40, 'PLAY, big');
+        H.down(px, py); assert(A.dj.deck(1).playing, 'playing at the press'); H.up(px, py); H.frames(1); assert(A.dj.deck(1).playing, 'and still, let go');
+        H.clickId('dj.play1'); assert(!A.dj.deck(1).playing, 'pressed again: stopped'); }
       C.exec('dj.play', { deck: 0 }); assert(A.dj.deck(0).playing);
       C.exec('dj.sync', { deck: 1 }); assert(Math.abs(A.dj.apart().tempo) < 0.01, 'SYNC: one tempo');
       C.exec('dj.eq', { deck: 0, band: 'low', value: -99 }); assert.strictEqual(A.dj.deck(0).eq.low, A.dj.EQ_MIN, 'an EQ stops at gone');
