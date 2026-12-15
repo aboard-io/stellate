@@ -382,6 +382,55 @@ module.exports = (H, assert) => {
     });
   };
 
+  T['cube kit: a path\'s tools change it where it is: SLOWER and FASTER (its clock where BARS holds the round), SMOOTH, SIMPLER and EVEN, one undo each, every copy laid again; in the PATHS panel and under the path\'s name on the strip'] = async () => {
+    const t = setup(); delete M.song.paths; window.S88Doc.sync(); window.S88Doc.seal();
+    const PM = window.S88App.pathMath, bpm = M.song.bpm, P = (x, y, time, more) => M.place(Object.assign({ x, y, z: 0, time }, more || {}));
+    // the maths: places in, places out
+    const zig = [P(0, 0, 0), P(20, 1, 100), P(40, 0, 100), P(60, 90, 300), P(80, 0, 100), P(100, 2, 100), P(127, 0, 300)];
+    const len = pl => PM.length(pl, -1, bpm);
+    assert.strictEqual(len(PM.tempo(zig, 2, bpm)), 2 * len(zig), 'SLOWER: twice as long'); assert.strictEqual(len(PM.tempo(zig, 0.5, bpm)), len(zig) / 2, 'FASTER: half');
+    const synced = [P(0, 0, 0), P(60, 0, 0, { sync: 5 }), P(127, 0, 0, { sync: 9 })], slow = PM.tempo(synced, 2, bpm);
+    assert.strictEqual(slow[1].sync, 4, 'a quarter note leg, slower: a half note, still on the tempo'); assert(slow[2].sync === 0 && Math.abs(slow[2].time - 2 * (2 / 3) * 60000 / bpm) <= 1, 'no division twice a triplet quarter: its ms');
+    assert(PM.eased(PM.ease(zig, true)) && !PM.eased(PM.ease(zig, false)), 'SMOOTH: every leg eased, or every leg straight');
+    const sim = PM.simpler(zig, [-1, -1], bpm); assert.strictEqual(sim.places.length, 5, 'SIMPLER: about a third fewer (7 to 5)'); assert.strictEqual(len(sim.places), len(zig), 'as long as it was');
+    assert(sim.places.some(q => q.y === 90) && sim.places[0].x === 0 && sim.places[4].x === 127, 'the sharp turn and both ends stay'); assert.deepStrictEqual(sim.map.filter(v => v >= 0), [0, 1, 2, 3, 4], 'where each place went');
+    assert.strictEqual(PM.simpler(zig, [1, 5], bpm).map[1] >= 0 && PM.simpler(zig, [1, 5], bpm).map[5] >= 0, true, 'the loop and release places are kept');
+    assert.strictEqual(PM.simpler(zig.slice(0, 2), [], bpm).places.length, 2, 'never under two');
+    const ev = PM.even(zig, bpm); assert(ev.slice(1).every(q => q.time === ev[1].time) && Math.abs(len(ev) - len(zig)) <= 6, 'EVEN: the same time on every leg, the whole as long');
+    assert.strictEqual(PM.said(4 * 60000 / bpm, bpm), '1 BAR'); assert.strictEqual(PM.said(8 * 60000 / bpm, bpm), '2 BARS'); assert.strictEqual(PM.said(3 * 60000 / bpm, bpm), '3 BEATS'); assert(/ S$/.test(PM.said(1300, 97)), 'else seconds');
+    // a sound's own path, by command: one undo step each
+    C.exec('path.add', {}); C.exec('path.set', { n: 0, places: zig, loop: 0 }); C.exec('op.value', { k: 0, key: 'drive', value: 1 });
+    const sp = () => V.patch().paths[0]; let n = steps();
+    C.exec('path.tool', { n: 0, how: 'slower' }); assert.strictEqual(len(sp().places), 2 * len(zig)); assert.strictEqual(steps(), n + 1, 'one undo step');
+    C.exec('path.tool', { n: 0, how: 'faster' }); assert.strictEqual(len(sp().places), len(zig));
+    C.exec('path.tool', { n: 0, how: 'smooth' }); assert(sp().places.every(q => q.smooth === 1)); assert(C.get('path.tool').on(C.ctx(), { n: 0, how: 'smooth' }), 'lit while every leg is eased');
+    C.exec('path.tool', { n: 0, how: 'smooth' }); assert(sp().places.every(q => !q.smooth), 'again: straight');
+    C.exec('path.tool', { n: 0, how: 'simpler' }); assert(sp().places.length === 5 && sp().loop === 0, 'SIMPLER, its loop point where it was');
+    C.exec('path.tool', { n: 0, how: 'simpler' }); C.exec('path.tool', { n: 0, how: 'simpler' }); C.exec('path.tool', { n: 0, how: 'simpler' }); assert.strictEqual(sp().places.length, 2, 'down to two');
+    assert(!C.can('path.tool', { n: 0, how: 'simpler' }) && C.whyNot('path.tool', { n: 0, how: 'simpler' }), 'and no further, said why');
+    // on the strip: the path's name and its length a button, its menu the tools
+    const pg = V.page('sound'), d0 = pg.draw;
+    pg.draw = r => { K.cubeBar('kb', r.x + 16, r.y + 10, 500, Object.assign(pathed(), { of: 'kt' })); K.cube('kt', r.x + 16, r.y + 32, 300, 200, pathed()); K.paths('kp', r.x + 340, r.y + 40, 320, 110); };
+    try {
+      H.page('sound'); H.frames(2);
+      const chip = H.hit('kb.path'); assert(chip, 'the path on the strip'); assert(H.texts.some(x => /^PATH · /.test(x.s)), 'its name and how long a round is');
+      H.clickId('kb.path'); H.frames(1); assert(K.menu && K.menu.opts.map(o => o.label).join() === 'SLOWER,FASTER,SMOOTH,SIMPLER,EVEN', 'its menu: the five tools'); K.menu = null;
+      // kept in the library: the same tools change the library's path and every copy
+      C.exec('path.set', { n: 0, places: zig, loop: 0 }); C.exec('paths.keep', { n: 0 }); H.frames(2);
+      for (const how of ['slower', 'faster', 'smooth', 'simpler']) assert(H.hit('kp.' + how), 'PATHS: ' + how + ' in the chosen path\'s row');
+      assert(H.hit('kp.len') || H.texts.some(x => / S$| BARS?$| BEATS?$/.test(x.s)), 'and its length');
+      lints('the PATHS panel with its tools');
+      n = steps(); H.clickId('kp.slower'); assert.strictEqual(steps(), n + 1); assert.strictEqual(len(M.song.paths[0].places), 2 * len(zig), 'SLOWER: the library\'s'); assert.strictEqual(len(sp().places), 2 * len(zig), 'and the copy the sound plays');
+      H.clickId('kp.simpler'); assert(M.song.paths[0].places.length === 5 && sp().places.length === 5, 'SIMPLER on both');
+      C.exec('path.tool', { n: 0, how: 'smooth' }); assert(M.song.paths[0].places.every(q => q.smooth === 1), 'from the sound\'s copy: the library\'s too');
+      // its clock holds the round to bars: SLOWER and FASTER move the bars, the places as they were
+      C.exec('paths.clock', { i: 0, key: 'bars', value: 2 }); const before = JSON.stringify(M.song.paths[0].places);
+      C.exec('paths.tool', { i: 0, how: 'slower' }); assert.strictEqual(M.song.paths[0].bars, 4, 'two bars round, slower: four'); assert.strictEqual(JSON.stringify(M.song.paths[0].places), before);
+      C.exec('paths.tool', { i: 0, how: 'faster' }); C.exec('paths.tool', { i: 0, how: 'faster' }); assert.strictEqual(M.song.paths[0].bars, 1); H.frames(1);
+      assert(H.texts.some(x => x.s === '1 BAR' || /· 1 BAR$/.test(x.s)), 'said: 1 BAR');
+    } finally { pg.draw = d0; H.frames(1); }
+  };
+
   T['cube kit: a path of the library laid on two operators (dragged onto a cube, and by command): one copy walked by both; an edit of it is the library\'s and every copy\'s; its clock lays it again'] = async () => {
     const t = setup(); delete M.song.paths; Object.assign(V.patch().ops[1], { type: 'TABLE', table: 'BASICS', drive: 0 }); window.S88Doc.sync(); window.S88Doc.seal();
     const pg = V.page('sound'), d0 = pg.draw;

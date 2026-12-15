@@ -219,7 +219,8 @@ each axis in the field's own units (BPM, metres, 0 to 15), never cut short (what
 path being edited, and holds WANDER, RETRACE, REC, KEEP and the view (REC on a cube with no point is the page's take:
 PERFORM's map); where the strip is short KEEP is dropped first, so REC stays. SLICES names each axis once before any
 twice, at another corner of its pads if the first is taken, two names a space apart. NEW, a path's name and clock, MAKE, DUP and DEL
-are the PATHS panel's (`K.paths`) and nowhere else.
+are the PATHS panel's (`K.paths`) and nowhere else. A path's name on the strip says how long one round is and is a
+button: SLOWER, FASTER, SMOOTH, SIMPLER and EVEN change the path where it is (the same five a row in the PATHS panel).
 
 **Hands.** A drag on the point moves it (one undo a drag); with several points each has its handle, a press
 chooses it. A path's places drag by theirs, beside the point. A drag on empty space turns a WIRE cube and edits

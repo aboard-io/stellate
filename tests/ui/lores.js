@@ -2588,6 +2588,9 @@ module.exports = (H, assert) => {
       tapCmd('paths.pick', a => a.i === n0); assert.strictEqual(window.S88App.pathSel(), n0, 'a path chosen');
       tapCmd('paths.lay', a => a.i === n0); assert((V.patch().paths || []).some(q => q.lib === window.S88App.pathLib()[n0].name), 'laid on the operator');
       tapCmd('paths.free'); assert(window.S88App.pathLib()[n0].free, 'FREE');
+      { const P0 = () => window.S88App.pathLib()[n0], ms = () => P0().places.slice(1).reduce((s0, q) => s0 + q.time, 0), was = ms();
+        tapCmd('paths.tool', a => a.how === 'slower'); assert.strictEqual(ms(), 2 * was, 'SLOWER: twice as long'); tapCmd('paths.tool', a => a.how === 'faster'); assert.strictEqual(ms(), was, 'FASTER: back');
+        tapCmd('paths.tool', a => a.how === 'smooth'); tapCmd('paths.tool', a => a.how === 'smooth'); assert(P0().places.every(q => !q.smooth), 'SMOOTH: every leg eased, then straight'); }
       tapCmd('lo.sheet', a => a.kind === 'pathMake'); row('MIRRORED'); assert.strictEqual(lib(), n0 + 3, 'MAKE: a mirror');
       tapCmd('paths.copy'); assert.strictEqual(lib(), n0 + 4, 'DUP'); tapCmd('paths.delete'); assert.strictEqual(lib(), n0 + 3, 'DELETE');
       assert.deepStrictEqual(cubeLint(/lo\.md/), [], 'no lint');

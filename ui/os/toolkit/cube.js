@@ -106,7 +106,7 @@ const denorm = (b, v) => { const step = b.step || 1; return clamp(Math.round((b.
 // path's name; the view's button (one view: none); WANDER; RETRACE (o.record with the trail); REC (cube.rec: the
 // next drag of the point is recorded); KEEP (o.keep: what the cube shows kept as a library path). Each where it fits,
 // from the right, in that order: what does not fit is dropped from the left, KEEP first. A path's other tools (NEW, its name, its clock, MAKE, DUP, DEL) are the PATHS panel's (K.paths), not
-// the strip's (EXPAND is the cube's own corner). Its buttons' ids are id + '.view', '.keep', '.wander', '.retrace', '.rec'. Each axis is said in
+// the strip's (EXPAND is the cube's own corner); the path's name is a button, its menu SLOWER, FASTER, SMOOTH, SIMPLER, EVEN (A.pathTools). Its buttons' ids are id + '.view', '.keep', '.wander', '.retrace', '.rec'. Each axis is said in
 // the field's units: o.fmt[a], else through the point's bound value (its fmt, its choices, or its number in its range).
 // The words never elide: what fits least is dropped (the title, then Z, Y, what is read, X)
 /** an axis's name and where it may go: id, axis, x, y, width, the box it stays in, whether it is a second corner @typedef {[string, number, number, number, number, Rect, boolean?]} AxisNameAt */
@@ -129,7 +129,12 @@ function bar(id, x, y, w, o) {
   if (o.keep) put('keep', o.keep.label || 'KEEP', { cmd: o.keep.cmd, args: o.keep.args || {}, tip: o.keep.tip || 'Keep it in the song\'s PATHS, to lay on another cube' }); // (KEEP last: where there is no room, it goes before REC)
   // the path being edited, by its name, in its colour (its tools are the PATHS panel's)
   const ep = o.edit != null && o.paths ? o.paths[o.edit] : null;
-  if (ep && ep.name) { const pw = Math.ceil(G.tw(ep.name, 'small')) + 6; if (bx - x - pw >= 64) { bx -= pw; G.fill(bx, y + 2, 2, 10, ep.col || light(o.col || 'g9')); K.label(id + '.path', bx + 4, y + 7, pw - 4, ep.name, 'white', 'small'); bx -= 4; } }
+  // (a sound's or the library's: its name is a button, and under it SLOWER, FASTER, SMOOTH, SIMPLER and EVEN; how long a round is beside it)
+  const tp = toolsOf(o), named = ep && ep.name ? ep : tp ? (ep ? { name: 'PATH', col: ep.col } : (o.paths || []).find(q => q && q.name)) : null;
+  if (named && named.name) { const text = named.name + (tp ? ' · ' + tp.said : ''), pw = Math.ceil(G.tw(text, 'small')) + (tp ? 12 : 6); if (bx - x - pw >= 64) { bx -= pw;
+      if (tp) K.menuButton(id + '.path', bx, y, pw, 14, Object.assign({}, btn, { cmd: 'menu.pathTools', label: text, menuW: 110, items: () => tp.items }));
+      else K.label(id + '.path', bx + 4, y + 7, pw - 4, named.name, 'white', 'small');
+      G.fill(bx, y + 2, 2, 10, named.col || light(o.col || 'g9')); bx -= 4; } }
   // what is there: under the pointer (any of the cubes it speaks for), else at the point
   const hov = ofs.map(q => ST[q] && ST[q].seen).find(Boolean), at = hov || (st ? st.at : [0, 0, 0]), rd = o.read ? o.read(at[0], at[1], at[2]) : null;
   /** @type {{ s: string, k: number, gap: string }[]} */
@@ -145,6 +150,10 @@ function bar(id, x, y, w, o) {
   while (parts.length && G.tw(text(), 'small') > room) { let lo = 0; parts.forEach((q, i) => { if (q.k < parts[lo].k) lo = i; }); parts.splice(lo, 1); }
   if (parts.length && room >= 20) K.label(id + '.here', x + 1, y + 7, room, text(), hov ? 'white' : LVof(o, st) && !o.name ? 'ink' : 'g4', 'small');
 }
+/** the tools of the path a cube shows (the one edited, else its first by name): a sound's own through its edit (pathEdit.tools), the library's by its name; none: null @param {CubeDesc} o */
+const toolsOf = o => { const A = window.S88App; if (!A.pathTools) return null; const pe = o.pathEdit;
+  if (o.edit != null && pe && pe.tools) return A.pathTools(pe.tools);
+  const pa = (o.paths || []).find(q => q && q.name), i = pa ? A.pathLib().findIndex(q => q.name === pa.name) : -1; return i >= 0 ? A.pathTools({ i }) : null; };
 /** the point the strip speaks for: o.point, else the chosen of o.points @param {CubeDesc} o @param {any} st */
 const pointOf = (o, st) => o.points ? ((o.points[st && st.psel != null ? st.psel : o.chosen || 0] || /** @type {any} */ ({})).point || null) : o.point || null;
 /** @param {CubeDesc} o @param {any} st */
@@ -206,7 +215,8 @@ K.paths = (id, x, y, w, h, o = {}) => {
     const ls = G.wrap('No paths yet: NEW, or on a cube WANDER, RETRACE or REC', r.w - 8, 'small'), fits = ls.length * 10 <= r.h - 4;
     (fits ? ls : ['No paths yet']).forEach((l, i) => K.label(id + '.none' + (i || ''), r.x + 4, r.y + 9 + i * 10, r.w - 8, l, 'g4', 'small')); return; }
   const laidOn = (/** @type {string} */ name) => pt ? (pt.ops || []).map((op, k) => { const d = op.drive | 0; return d > 0 && (sps[d - 1] || /** @type {any} */ ({})).lib === name ? 'ABCD'[k] : ''; }).join('') : '';
-  const ch = 20, gap = 4, tools = sel >= 0 && r.h >= ch + gap + K.H && o.tools !== false, area = tools ? r.h - K.H - gap : r.h;
+  // (the chosen one's tools: a row where the panel is tall enough for it under a row of chips, else in MAKE's menu)
+  const ch = 20, gap = 4, tools = sel >= 0 && r.h >= ch + gap + K.H && o.tools !== false, tp = tools && A.pathTools ? A.pathTools({ i: sel }) : null, row2 = !!tp && r.h >= ch + 2 * (gap + K.H), area = tools ? r.h - (row2 ? 2 : 1) * (K.H + gap) : r.h;
   const cols = Math.max(1, Math.floor((r.w + gap) / 132)), cw = Math.floor((r.w - gap * (cols - 1)) / cols), rows = Math.max(1, Math.floor((area + gap) / (ch + gap)));
   const n = lib.length + own.length, first = sel >= cols * rows ? (Math.floor(sel / cols) - rows + 1) * cols : 0; // (the chosen one in view)
   for (let q = first; q < Math.min(n, first + cols * rows); ++q) {
@@ -235,9 +245,16 @@ K.paths = (id, x, y, w, h, o = {}) => {
   if (wide) { K.field(id + '.bars', cs[2][0], ty, cs[2][1], K.H, Object.assign(C().bind('paths.clock', { i: sel, key: 'bars' }), { label: 'BARS' }));
     K.field(id + '.ratio', cs[3][0], ty, cs[3][1], K.H, Object.assign(C().bind('paths.clock', { i: sel, key: 'ratio' }), { label: 'RATIO' })); c0 = 4; }
   const make = [['mirror', { axes: 'y' }], ['reverse', {}], ['slide', { by: [16, 0, 0] }], ['stretch', { k: 2 }], ['delay', {}], ['quantise', { n: 4 }]];
-  K.menuButton(id + '.make', cs[c0][0], ty, cs[c0][1], K.H, { cmd: 'menu.pathMake', label: 'MAKE', icon: null, font: 'small', menuW: 150, items: () => make.map(([how, ex]) => ({ cmd: 'paths.derive', args: Object.assign({ i: sel, how }, ex) })) });
+  const derived = () => make.map(([how, ex]) => ({ cmd: 'paths.derive', args: Object.assign({ i: sel, how }, ex) }));
+  K.menuButton(id + '.make', cs[c0][0], ty, cs[c0][1], K.H, Object.assign({ cmd: 'menu.pathMake', label: 'MAKE', icon: null, font: 'small', menuW: 150, items: () => tp && !row2 ? /** @type {any[]} */ (tp.items).concat([{ sep: true, label: 'A NEW PATH' }], derived()) : derived() },
+    tp && !row2 ? { tip: 'Change this path where it is, or make a new one from it' } : {}));
   K.button(id + '.dup', cs[c0 + 1][0], ty, cs[c0 + 1][1], K.H, { cmd: 'paths.copy', args, label: 'DUP', icon: null, font: 'small' });
   K.button(id + '.del', cs[c0 + 2][0], ty, cs[c0 + 2][1], K.H, { cmd: 'paths.delete', args, label: 'DEL', icon: null, font: 'small' });
+  if (!tp || !row2) return;
+  // its tools, each changing it where it is, and how long one round takes (what does not fit is left to the right: EVEN first)
+  const y2 = ty - K.H - gap, lw = Math.ceil(G.tw(tp.said, 'small')) + 8, hows = /** @type {string[]} */ (tp.hows).slice(0, Math.max(2, Math.min(tp.hows.length, Math.floor((r.w - lw + 4) / 60)))), ts = K.cols(r.x, r.w - lw, hows.map(() => '1fr'), 4);
+  hows.forEach((how, q) => K.button(id + '.' + how, ts[q][0], y2, ts[q][1], K.H, { cmd: tp.cmd, args: Object.assign({ how }, tp.args), icon: null, font: 'small' }));
+  K.label(id + '.len', r.x + r.w - lw + 4, y2 + K.H / 2, lw - 4, tp.said, 'wellText', 'small', 'right');
 };
 
 K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ id, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h, /** @type {CubeDesc} */ o) => {
@@ -1262,6 +1279,7 @@ K.cube.corner = (id, x, y, w, col) => { corner(id + '.expand', x, y, w, light(co
 K.cube.NAMES = NAMES;
 K.cube.norm = norm; // (a bound value as the cube's 0..127)
 K.cube.viewsOf = viewsOf;
+K.cube.toolsOf = toolsOf;
 K.cube.viewOf = viewOf;
 K.cube.state = id => ST[id];
 K.cube.light = light;

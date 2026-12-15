@@ -93,11 +93,15 @@ function paths(r, p) {
   if (sel >= 0) { const lp = lib[sel], a = { i: sel };
     rows.push({ head: lp.name });
     rows.push({ row: [{ field: 'paths.name', args: a, max: 16, w: '2fr' }, B('paths.free', a, lp.free ? 'FREE' : 'RESET', 'loop', { on: !!lp.free, col: 'select' })] });
+    const tp = A.pathTools({ i: sel }); // (the path changed where it is; EVEN is in the sheet a cube's PATH button opens)
+    if (tp) rows.push({ row: tp.items.slice(0, 4).map(it => B(it.cmd, it.args, C.labelOf(it.cmd, it.args), null)).concat([/** @type {any} */ ({ label: tp.said, w: 62 })]) });
     rows.push({ h: 34, row: [{ num: 'paths.clock', args: { i: sel, key: 'bars' }, label: 'BARS' }, { num: 'paths.clock', args: { i: sel, key: 'ratio' }, label: 'RATIO' }, { num: 'paths.colour', args: a, label: 'COLOUR' }] }); }
   const loose = own.map((q, n) => /** @type {[SoundPath, number]} */ ([q, n])).filter(([q]) => !q.lib);
   if (loose.length) { rows.push({ head: 'THE SOUND\'S OWN' }); loose.forEach(([q, n]) => rows.push({ row: [{ w: 44, draw: ribbon(/** @type {any} */ (q), 'wellText') }, { label: 'PATH ' + (n + 1), w: '2fr' }, B('paths.keep', { n }, 'KEEP', 'save')] })); }
   LO.form('lo.md.pa', b, rows.map(wide));
 }
+// a cube's PATH button: the path it shows, changed where it is
+LO.SHEETS.pathTools = sh => { const tp = window.S88App.pathTools(sh.n != null ? { n: sh.n } : { i: sh.i }); return { title: 'THE PATH' + (tp ? ', ' + tp.said + ' ROUND' : ''), items: tp ? tp.items.map(it => Object.assign({}, C.itemOpts(it.cmd, it.args), { cmd: it.cmd, args: it.args })) : [] }; };
 LO.SHEETS.pathMake = sh => ({ title: 'A NEW PATH FROM ' + ((window.S88App.pathLib()[sh.i] || {}).name || 'IT'), items: /** @type {[string, CommandArgs][]} */ ([['mirror', { axes: 'y' }], ['reverse', {}], ['slide', { by: [16, 0, 0] }], ['stretch', { k: 2 }], ['delay', {}], ['quantise', { n: 4 }]])
   .map(([how, ex]) => { const args = Object.assign({ i: sh.i, how }, ex); return { label: C.labelOf('paths.derive', args), cmd: 'paths.derive', args }; }) });
 
@@ -105,6 +109,6 @@ LO.add({ key: 'mod', name: 'MOD', icon: 'pMod', tab: 'more', hi: 'mod', tip: 'LF
   views: [{ key: 'lfo', name: 'LFO', covers: ['lo.lfo', 'lfo.*', 'cube.focus'] },
     { key: 'routes', name: 'ROUTES', covers: ['mod.*', 'lane.automate', 'lo.sheet'] },
     { key: 'env', name: 'ENVELOPE', covers: ['env.*'] },
-    { key: 'paths', name: 'PATHS', covers: ['paths.new', 'paths.name', 'paths.colour', 'paths.copy', 'paths.delete', 'paths.clock', 'paths.free', 'paths.derive', 'paths.lay', 'paths.keep', 'paths.pick', 'lo.sheet'] }],
+    { key: 'paths', name: 'PATHS', covers: ['paths.new', 'paths.name', 'paths.colour', 'paths.copy', 'paths.delete', 'paths.clock', 'paths.free', 'paths.derive', 'paths.tool', 'paths.lay', 'paths.keep', 'paths.pick', 'lo.sheet'] }],
   draw(r, p) { const v = LO.viewOf('mod'); if (v === 'routes') routes(r, p); else if (v === 'env') envelope(r, p); else if (v === 'paths') paths(r, p); else lfo(r, p); } });
 })();

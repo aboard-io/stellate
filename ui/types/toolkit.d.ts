@@ -890,6 +890,8 @@ interface CubePathEdit {
   /** a place's time (none: the ribbon's times are not dragged) */
   time?(i: number, ms: number, merge?: string): void;
   smooth?(i: number, on: boolean): void;
+  /** the path as its tools know it (A.pathTools): a sound's own by its slot n, the library's by its place i. None: no tools */
+  tools?: { n?: number; i?: number };
   /** told when a place is selected (a page that keeps its own selection: CHORDS' chord) */
   select?(i: number): void;
   /** the place's time in ms, its note length read at the tempo */
@@ -1006,6 +1008,8 @@ interface CubeKit {
   NAMES: Record<string, string>;
   /** the views a cube can show (TORUS only with an axis wrapped) */
   viewsOf(o: CubeDesc): CubeViewName[];
+  /** the tools of the path a cube shows (A.pathTools), or null */
+  toolsOf(o: CubeDesc): ReturnType<S88App['pathTools']>;
   /** the view it shows at a size (remembered per cube, else SLICES when small, else its own) */
   viewOf(id: string, o: CubeDesc, w: number, h: number): CubeViewName;
   state(id: string): CubeState | undefined;
