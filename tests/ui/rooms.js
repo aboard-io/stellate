@@ -403,6 +403,59 @@ module.exports = (H, assert) => {
       C.exec('go.mix'); assert(!A.dj.deck(0).playing, 'silent on another page');
     } finally { A.dj.stopAll(); A.dj.set(0, { pitch: 0, eq: { low: 0 } }); A.dj.set(1, { pitch: 0 }); C.exec('go.arrange'); H.frames(1); }
   };
+  T['rooms: DRUM AND BASS cuts a break into slices on its waveform, puts them back as the two-step, pitches it up, writes a sub, a reese and a stab on rolls, then the half-time switch'] = () => inRoom('drum-and-bass', async () => {
+    const tick = () => { A.roomTick(); H.frames(1); }, at = async (/** @type {number} */ k) => { await C.exec('room.step', { k }); H.frames(1); assert.strictEqual(U.room.step, k); };
+    const spec = A.room(); assert.strictEqual(spec.surface, 'dnb'); assert.strictEqual(spec.lesson.length, 16);
+    assert.deepStrictEqual(M.song.tracks.slice(0, 4).map(t => t.name), ['BREAK', 'SUB', 'REESE', 'STAB']); assert.strictEqual(M.song.bpm, 172);
+    assert.deepStrictEqual(M.song.tracks[0].patterns.map(p => p.name), ['THE BREAK', 'ROLLING', 'HALF-TIME', 'SWITCH RRRRRRRR']);
+    assert.deepStrictEqual(M.song.tracks[0].patterns[0].notes.map(q => q.s), [0, 2, 4, 6, 7, 8, 12, 14], 'the break: its slices in their first order');
+    assert(M.song.tracks[0].kit[0].ops[1].type === 'SAMPLE' && M.song.tracks[0].kit.slice(0, 8).every(p => p.choke === 1), 'a slice a pad, its sounds layered, one choke group');
+    assert(H.hit('dnb.wave0') && H.hit('dnb.wave7') && H.hit('room.s.play') && H.hit('room.skipBtn'), 'the waveform cut in eight, PLAY, SKIP');
+    // the slices: a tap on the waveform hears one; four heard and on
+    await at(1); for (const k of [0, 2, 4]) H.clickId('dnb.wave' + k); tick(); assert.strictEqual(A.roomScore()?.text, '3 OF 4 SLICES HEARD');
+    H.clickId('dnb.wave7'); tick(); assert.strictEqual(U.room.step, 2, 'on to the grid by itself'); assert(U.room.done[1]);
+    // the two-step, slice by slice on the grid
+    assert(H.hit('dnb.cell0') && H.hit('dnb.cell15') && H.hit('dnb.pitch'), 'the grid and PITCH');
+    H.clickId('dnb.wave0'); H.clickId('dnb.cell0'); tick(); assert.strictEqual(A.roomScore()?.text, '1 OF 2 KICKS');
+    H.clickId('dnb.wave1'); H.clickId('dnb.cell10'); tick(); assert.strictEqual(U.room.step, 3, 'the kicks of the two-step');
+    C.exec('dnb.slice', { k: 2 }); C.exec('dnb.put', { s: 4 }); C.exec('dnb.slice', { k: 6 }); C.exec('dnb.put', { s: 12 }); tick(); assert.strictEqual(U.room.step, 4, 'the snares');
+    C.exec('dnb.slice', { k: 4 }); C.exec('dnb.put', { s: 7 }); C.exec('dnb.put', { s: 7 }); assert.strictEqual(A.dnb.cell(1, 7), -1, 'the same slice again takes it out');
+    for (const [k, s] of [[4, 7], [3, 2], [7, 14]]) { C.exec('dnb.slice', { k }); C.exec('dnb.put', { s }); } tick(); assert.strictEqual(U.room.step, 5, 'the ghosts');
+    // bar two: a copy of bar one to change
+    assert.strictEqual(A.dnb.pattern(1).len, 32); assert.strictEqual(A.dnb.cell(1, 16), 0, 'bar two begins as bar one'); H.frames(1); assert(H.hit('dnb.cell31'), 'two bars drawn');
+    for (const [k, s] of [[1, 18], [5, 24], [4, 27]]) { C.exec('dnb.slice', { k }); C.exec('dnb.put', { s }); } tick(); assert.strictEqual(U.room.step, 6, 'bar two');
+    for (const [k, s] of [[2, 28], [4, 29], [3, 30]]) { C.exec('dnb.slice', { k }); C.exec('dnb.put', { s }); } tick(); assert.strictEqual(A.roomScore()?.text, '3 OF 4 CELLS FILLED');
+    C.exec('dnb.slice', { k: 7 }); C.exec('dnb.put', { s: 31 }); tick(); assert.strictEqual(U.room.step, 7, 'the fill');
+    C.exec('dnb.pitch', { value: 1 }); tick(); assert(/PITCH \+1/.test(A.roomScore()?.text || ''), A.roomScore()?.text);
+    C.exec('dnb.pitch', { value: 4 }); tick(); assert.strictEqual(M.song.tracks[0].kit[3].ops[0].coarse, 4, 'every slice up'); assert.strictEqual(U.room.step, 8, 'pitched up');
+    // the sub: a press and a drag on the roll, one long note
+    H.frames(1); const roll = H.hit('dnb.roll'); assert(roll && U.room.track === 1, 'the sub\'s roll');
+    const rh = roll.h / 8, cw = roll.w / 32, y29 = roll.y + 7.5 * rh;
+    H.down(roll.x + cw / 2, y29); H.move(roll.x + 5.5 * cw, y29); H.up(roll.x + 5.5 * cw, y29); tick(); assert.strictEqual(A.roomScore()?.text, '6 OF 8 STEPS LONG', 'a drag, as long as it went');
+    C.exec('dnb.note', { s: 0, n: 29 }); C.exec('dnb.note', { s: 0, n: 29, l: 12 }); tick(); assert.strictEqual(U.room.step, 9, 'the sub');
+    // the reese: off the snares
+    for (const [s, n, l] of [[0, 29, 3], [3, 32, 2], [13, 36, 3], [21, 34, 3]]) C.exec('dnb.note', { s, n, l }); tick();
+    assert.strictEqual(A.roomScore()?.text, '3 OF 4 NOTES CLEAR OF THE SNARE'); C.exec('dnb.note', { s: 3, n: 32 }); C.exec('dnb.note', { s: 25, n: 32, l: 2 }); tick(); assert.strictEqual(U.room.step, 10, 'four notes, off the snares');
+    H.frames(1); assert(H.hit('dnb.knob0') && H.hit('dnb.knob1'), 'the reese\'s knobs, big');
+    const fine = A.roomKnob('OSC 2', 'FINE'), cut = A.roomKnob('LADDER', 'CUTOFF'); assert(fine && cut, 'the reese\'s rack');
+    C.exec('design.param', { id: fine.node, name: fine.param, value: 0.02 }); tick(); assert.strictEqual(U.room.step, 11, 'detuned');
+    C.exec('design.param', { id: cut.node, name: cut.param, value: 2 }); tick(); assert.strictEqual(U.room.step, 12, 'closed down');
+    for (const n of [65, 68, 72]) C.exec('dnb.note', { s: 2, n }); tick(); assert.strictEqual(U.room.step, 13, 'a stab');
+    // half-time: its own bar, said what is still wanted
+    assert.strictEqual(A.dnb.gridPat(), 2); tick(); assert.strictEqual(A.roomDnbHint(), 'A KICK ON CELL 1');
+    C.exec('dnb.slice', { k: 0 }); C.exec('dnb.put', { s: 0 }); C.exec('dnb.slice', { k: 2 }); C.exec('dnb.put', { s: 8 }); tick(); assert.strictEqual(U.room.step, 14, 'half-time');
+    // the switch: the blocks, one long pattern
+    H.frames(1); assert(H.hit('dnb.block0') && H.hit('dnb.block7'));
+    H.clickId('dnb.block4'); C.exec('dnb.block', { i: 5 }); tick();
+    const sw = A.dnb.pattern(3); assert.strictEqual(sw.name, 'SWITCH RRRRHHRR'); assert.strictEqual(sw.len, 256);
+    assert(sw.notes.some(q => q.s === 128 + 8 && q.n === 2) && !sw.notes.some(q => q.s === 128 + 4), 'block 5 in half-time: its snare on three');
+    assert.strictEqual(U.room.step, 15, 'the switch');
+    // SHOW ME on a grid step puts things back after
+    await at(3); const before = JSON.stringify(A.dnb.pattern(1).notes); const p = C.exec('room.show'); for (let i = 0; i < 40; ++i) { H.wait(250); await H.tick(1); } await p;
+    assert.strictEqual(JSON.stringify(A.dnb.pattern(1).notes), before, 'the demonstration put back'); assert.strictEqual(U.room.phase, 'do');
+    // LO-RES: the same room for a finger
+    C.exec('view.lores', { on: 1 }); H.frames(2); V.lo.scrollBy('lo.rm', 3000); H.frames(2); assert(H.hit('lo.dnb.g0') && H.hit('lo.rm.b0'), 'the grid in LO-RES, under the step'); C.exec('view.lores', { on: 0 }); H.frames(1);
+  });
   T['rooms: FUX writes the line on its own grid at the species\' grain; the rules run as you tap, the bars that hold are counted, a step done says GOOD and goes round until NEXT; SHOW ME plays the example and the loop goes on'] = () => inRoom('fux', async () => {
     const settle = async (/** @type {number} */ k) => { for (let i = 0; i < 200 && (U.room.step !== k || U.room.busy); ++i) { A.roomTick(); await H.tick(1); } H.frames(1); assert.strictEqual(U.room.step, k, 'on to step ' + (k + 1)); };
     const place = (/** @type {[number, number][]} */ ns) => { for (const [s, n] of ns) C.exec('course.place', { s, n }); const g = A.fuxGrid('task'); A.roomTick(); return g; };

@@ -444,6 +444,7 @@ window.S88App.splFiles = {
     "chords",
     "cubes",
     "dj",
+    "drum-and-bass",
     "ear",
     "east-coast",
     "form",
@@ -482,6 +483,7 @@ window.S88App.splFiles = {
   "racks": [
     "acid-box",
     "acid-pair",
+    "dnb-rig",
     "east",
     "east-coast",
     "west",
@@ -807,7 +809,7 @@ window.S88App.splFiles = {
     "voice"
   ]
 };
-window.S88App.splRooms = ["acid-line","chords","cubes","dj","ear","east-coast","form","fux","genre-ears","genres","mix","west-coast"];
+window.S88App.splRooms = ["acid-line","chords","cubes","dj","drum-and-bass","ear","east-coast","form","fux","genre-ears","genres","mix","west-coast"];
 window.S88App.splFaces = ["voice"];
 window.S88App.splModules = [
   {
@@ -1988,6 +1990,11 @@ window.S88App.splMetadata = {
     "title": "Acid pair",
     "about": "Two saws through two diode filters, each with its own knobs: a line and its answer."
   },
+  "racks/dnb-rig": {
+    "icon": "studioDnb",
+    "title": "DnB rig",
+    "about": "A break kit, a sub, a reese of two detuned saws and a stab, at 172."
+  },
   "racks/east-coast": {
     "icon": "studioEast",
     "title": "East Coast cabinet",
@@ -2038,6 +2045,11 @@ window.S88App.splMetadata = {
     "title": "DJ",
     "icon": "clipSpin",
     "about": "Two records and a mixer, to match the tempo, swap the bass and cross over"
+  },
+  "studios/drum-and-bass": {
+    "title": "Drum and Bass",
+    "icon": "studioDnb",
+    "about": "Chop a break and make it roll, put a reese under it, then switch to half-time"
   },
   "studios/ear": {
     "title": "Ear Training",

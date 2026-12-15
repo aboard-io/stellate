@@ -75,6 +75,7 @@ function surface(spec, st) {
   const ph = U.room.phase, live = ph === 'do', rows = /** @type {any[]} */ ([]);
   const play = (/** @type {string} */ cmd, /** @type {boolean} */ on, /** @type {string} */ label = 'PLAY') => ({ cmd, label: on ? 'STOP' : label, icon: on ? 'stop' : 'play' });
   const BARS = any(LO).djBars;
+  const own = any(LO).roomSurfaces && any(LO).roomSurfaces[spec.surface]; if (own) return own(spec, st); // (a room surface with a LO-RES file of its own: lo-dnb.js)
   if (spec.surface === 'mix') {
     const k = A.roomMixControl(); if (!k) return { rows, mine: [], start: '' };
     rows.push({ h: 34, wide: true, draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => LO.bar('lo.rm.fader', x, y, w, h, { cmd: 'room.mix.set', args: {}, get: () => Math.round(k.get()), set: (/** @type {number} */ v) => C.exec('room.mix.set', { value: v }), min: k.min, max: k.max, def: 0, step: 1, mid: k.what === 'pan',
@@ -234,7 +235,7 @@ function room(r, p) {
     if (s.hint) rows.push({ text: LO.touchWords(s.hint), col: s.hintCol || 'recDk' });
     if (fin) btns = [{ cmd: 'room.step', args: { k: 0 }, label: 'START AGAIN' }, { cmd: 'room.leave', label: 'LEAVE', primary: true }];
     else if (!show) {
-      btns = s.mine.concat((st.show || []).length ? [{ cmd: 'room.show', label: 'SHOW ME' }] : [], [{ cmd: 'room.next', label: k >= steps.length - 1 ? 'FINISH' : 'SKIP' }]);
+      btns = s.mine.concat((st.show || []).length && !U.room.won ? [{ cmd: 'room.show', label: 'SHOW ME' }] : [], [{ cmd: 'room.next', label: k >= steps.length - 1 ? 'FINISH' : U.room.won ? 'NEXT' : 'SKIP', primary: !!U.room.won }]); // (heard, going round: NEXT, yours to press)
       if (k > 0 && btns.length < 4) btns.push({ cmd: 'room.back', label: 'BACK' });
     }
   } else if (fin) {

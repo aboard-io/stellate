@@ -124,6 +124,18 @@
         "dj.xfade"
       ],
       "text": "Two decks and a mixer. LOAD puts any dance genre, or your song, on a deck. CUE marks a place, or goes back to it. PITCH is the record's speed, 8 percent either way; SYNC matches the other deck. BACK and AHEAD nudge the beat. The mixer is a cube: across, the crossfade from A to B; up, whose bass; deep, whose highs. Drag the point to mix. Each deck's EQ and fader are under MORE."
+    },
+    {
+      "name": "DRUM AND BASS",
+      "where": "STUDIOS, the DRUM AND BASS tile",
+      "cmds": [
+        "dnb.slice",
+        "dnb.put",
+        "dnb.pitch",
+        "dnb.note",
+        "dnb.block"
+      ],
+      "text": "A break cut into its hits, eight slices on its waveform. A tap on a slice hears it and chooses it, and a tap on a cell of the grid puts it there. PITCH takes the whole break up or down. Each bass part has a small roll in F minor: press and drag for a long note, tap one to take it out. THE SWITCH is eight blocks of two bars, each ROLL or HALF."
     }
   ],
   "howto": [
@@ -178,6 +190,15 @@
         "Read the step, then click SHOW ME to watch it done once.",
         "Do it yourself: the line under the beats says what is still off.",
         "Click NEXT. There are eight steps, the last a whole mix."
+      ]
+    },
+    {
+      "title": "Chop a break into drum and bass",
+      "steps": [
+        "On STUDIOS, click the DRUM AND BASS tile. The break plays at 172.",
+        "Tap slices on the waveform to hear them, then tap cells of the grid to put them back as the two-step.",
+        "Draw the sub and the reese on their rolls, and turn the reese's DETUNE and CUTOFF.",
+        "Make two blocks of THE SWITCH half-time, then listen to the whole thing and click NEXT."
       ]
     }
   ]

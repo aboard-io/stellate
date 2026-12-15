@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>studioDnb</title>
+  <rect x="2.5" y="3" width="19" height="18" rx="1.5"/>
+  <line x1="6" y1="7" x2="6" y2="13"/>
+  <line x1="9.5" y1="9" x2="9.5" y2="11"/>
+  <line x1="13" y1="7" x2="13" y2="13"/>
+  <line x1="16.5" y1="8.5" x2="16.5" y2="11.5"/>
+  <line x1="11.25" y1="5.5" x2="11.25" y2="14.5" stroke-width="1"/>
+  <rect x="5" y="16" width="14" height="2.5" rx=".5" style="fill:var(--accent,#f80)"/>
+</svg>

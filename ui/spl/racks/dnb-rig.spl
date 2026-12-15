@@ -1,0 +1,54 @@
+# DNB RIG: the DRUM AND BASS studio's instruments. Track 0 the break (the ROOM kit, which the studio cuts into eight
+# slices, a pad a slice), track 1 the sub (a sine), track 2 the reese (two saws, one a hair sharp, through a mixer and
+# the ladder), track 3 the stab. 172 beats a minute, F minor, a hair of swing. Every pattern empty: the studio writes
+# the break and you write the rest. Run from an empty machine: node tools/spl.js ui/spl/racks/dnb-rig.spl
+# @icon studioDnb
+# @title DnB rig
+# @about A break kit, a sub, a reese of two detuned saws and a stab, at 172.
+use "east"
+
+song.bpm value=172
+song.swing value=54
+song.key value=5
+
+track.select t=0
+track.rename t=0 value="BREAK"
+preset.load for="kit" name="ROOM"
+pattern.len value=16
+
+track.select t=1
+track.rename t=1 value="SUB"
+preset.load for="patch" name="SUB BASS"
+pattern.len value=32
+
+track.select t=2
+track.mode v=1
+track.rename t=2 value="REESE"
+let r = rack("REESE")
+style(r, "east")
+let osc1 = oscillator(r, "OSC 1", 1)
+let osc2 = oscillator(r, "OSC 2", 1)
+let mix = mixer4(r, "MIXER")
+let filt = ladder(r, "LADDER")
+let fenv = adsr(r, "FILTER ENV", 4, 600, 0.4)
+let aenv = adsr(r, "AMP ENV", 3, 400, 0.9)
+let amp1 = amp(r, "VCA")
+patch(osc1.saw, mix.in1)
+patch(osc2.saw, mix.in2)
+patch(mix.out, filt.input)
+patch(fenv.out, filt.cv2)
+patch(filt.out, amp1.input)
+patch(aenv.out, amp1.cv)
+patch(amp1.out, r.out)
+set("ladder.cut", "b", 10)
+set("ladder.ladder", "res", 0.25)
+play(r, 200)
+pattern.len value=32
+
+track.select t=3
+track.rename t=3 value="STAB"
+preset.load for="patch" name="POLY SYNTH"
+pattern.len value=32
+
+track.select t=0
+say "DNB RIG: " + song.tracks[0].name + ", " + song.tracks[1].name + ", " + song.tracks[2].name + " and " + song.tracks[3].name

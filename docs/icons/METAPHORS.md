@@ -11,15 +11,16 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 
 | icon | sizes | the thing | used by |
 |---|---|---|---|
-| `studioAcid` | 12, 24 | a silver bass synth with three knobs and a short keyboard | rooms:288, studio.open, racks/acid-box.spl, racks/acid-pair.spl, studios/acid-line.spl, studios/acid.spl |
+| `studioAcid` | 12, 24 | a silver bass synth with three knobs and a short keyboard | rooms:296, studio.open, racks/acid-box.spl, racks/acid-pair.spl, studios/acid-line.spl, studios/acid.spl |
 | `studioPulse` | 12, 24 | a drum machine with two rows of red and gold pads | studios/pulse.spl |
 | `studioTape` | 12, 24 | a pair of open reels feeding a tape head | looper:173, studios:239, studios/tool-generation-loss.spl, studios/tool-tape-loop.spl, studios/tool-wow-and-flutter.spl, libraries/studios.spl |
 | `studioOsc` | 12, 24 | a green waveform on an oscilloscope | studios/tool-echo-chamber.spl, studios/tool-octave-filters.spl, studios/tool-oscillator-bank.spl, studios/tool-plate.spl, studios/tool-ring-modulator.spl, studios/tool-wobbulator.spl, ... |
 | `studioGrains` | 12, 24 | a violet wave scattering into grains | studios/tool-grain-cloud.spl, libraries/studios.spl |
-| `studioEast` | 12, 24 | a black modular cabinet with silver knobs and bright patch cables | rooms:283, rooms:286, room.open, drawn in v-sound, page studios, v-studios:56, ... |
+| `studioEast` | 12, 24 | a black modular cabinet with silver knobs and bright patch cables | rooms:291, rooms:294, room.open, drawn in v-sound, page studios, v-studios:56, ... |
 | `studioWest` | 12, 24 | a cream panel with coloured jacks and a folded wave | racks/west-coast.spl, racks/west.spl, studios/west-coast.spl |
 | `studioFux` | 12, 24 | two lines of notes on a staff, one against the other | studios/fux.spl |
 | `studioLoss` | 12, 24 | three fading copies with a folded corner | loss.view, libraries/studios.spl |
+| `studioDnb` | 12, 24 | the hits of a drum break in yellow and green, a long orange bass note under it |  |
 
 ## Paint
 
@@ -218,7 +219,7 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `noteLengthen` | 12, 24 | a plus above a longer note with its start fixed | notes:467 |
 | `noteLower` | 12, 24 | a note moving down a semitone | notes.transpose |
 | `noteRaise` | 12, 24 | a note moving up a semitone | notes.transpose |
-| `noteHit` | 12, 24 | a drum pad struck by a stick | desk:74, drum.hit |
+| `noteHit` | 12, 24 | a drum pad struck by a stick | desk:74, dnb.put, dnb.note, drum.hit |
 | `noteVelocity` | 12, 24 | three rising bars for the strength of a hit | sel.velocity, drum.velocity, step.velocity |
 | `noteTie` | 12, 24 | two steps held together under one arc | step.tie, drawn in lo-notes |
 | `noteSlide` | 12, 24 | a glide from a low step to a high one | step.slide, v-notes:905, drawn in lo-notes |
@@ -260,7 +261,7 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `stairs` | 12, 24 | a staircase: in steps | audio:22, paint.spread, paint-palette FROM THE COLOURS, perform.smooth, v-chip:93, v-chip:180, ... |
 | `scene` | 12, 16, 24 | a clapperboard: a scene | section.scene, form.go, section.select, menu.scenes, design.genre.sec.fill, paint.move.draw, ... |
 | `mute` | 12, 24 | a loudspeaker with a red cross: silent | cell.pad, audio:21, drawn in v-arrange |
-| `speaker` | 12, 24 | a loudspeaker and its sound: hear it | audio:24, course.hear, design.genre.listen, sound.audition, fm.slotHear, help.hear, ... |
+| `speaker` | 12, 24 | a loudspeaker and its sound: hear it | audio:24, course.hear, design.genre.listen, dnb.slice, sound.audition, fm.slotHear, ... |
 | `solo` | 12, 24 | headphones: hear this one alone | pad.solo |
 | `ruler` | 12, 24 | a wooden ruler: a straight line | audio:24, audio.select, audio.trim, loop.half, lane.tool, lane.line, ... |
 | `flip` | 12, 24 | a shape and its reflection: flip it over | audio:22, loop.reverse, vid.cueRev, v-paint-brush:57, lo-vid:40 |
@@ -290,7 +291,7 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `pMix` | 12, 16, 24, 32 | three faders: the mixer | design:16, mix.view, spl:2027, v-design:36, v-design:51, v-design:884, ... |
 | `pPerform` | 12, 16, 24, 32 | four drum pads, one lit: play it live | page play, view.lores |
 | `pBand` | 12, 16, 24, 32 | a chart of the stars: the band, Stellate | design.genre.open, design.genre.fromSong, design:15, design.tool, room.genre, page band, ... |
-| `pFiles` | 12, 16, 24, 32 | a box of floppy disks: your songs | menu.song, page files, main:815 |
+| `pFiles` | 12, 16, 24, 32 | a box of floppy disks: your songs | menu.song, page files, main:818 |
 | `mPOLY` | 12, 16, 24 | a keyboard lit blue: a poly track, chords (the piano keys of NOTES, in blue) | desk:73, desk:251, track.add, track.addPreset, track.mode, defs table, ... |
 | `mMONO` | 12, 16, 24 | one note with its flag: a mono line | track.add, track.mode, defs table, track header (v-arrange), track header (v-mix), track header (lo-play), ... |
 | `mDRUMS` | 12, 16, 24 | a snare drum: a drum track | arrange:99, drum.pad, sample.toKit, menu.pads, track.add, track.addPreset, ... |
@@ -489,7 +490,7 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `bt:srom` | 12, 16, 24 | the sample ROM: a cartridge with a sound wave on its label |  |
 | `bt:trom` | 12, 16, 24 | the wavetable ROM: a cartridge with three waves stacked on its label |  |
 | `bt:os` | 12, 16 | DMAOS: the system disk, a blue floppy labelled with the badge |  |
-| `bt:song` | 12, 16 | a song: a red floppy with a note on its label | main:823 |
+| `bt:song` | 12, 16 | a song: a red floppy with a note on its label | main:826 |
 | `bt:sounds` | 12, 16 | the sounds and kits: a row of piano keys |  |
 | `bt:effects` | 12, 16 | the effects: a stomp box, its footswitch and its lamp |  |
 | `bt:grooves` | 12, 16 | the grooves: a grid of steps, some lit |  |
