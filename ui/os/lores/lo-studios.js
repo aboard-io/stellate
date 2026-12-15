@@ -69,6 +69,40 @@ const padRow = (pad, part, live) => ({ h: pad.rows.length * 26 + 2, draw: (/** @
     click: (/** @type {number} */ mx, /** @type {number} */ my, /** @type {any} */ d) => { if (d && d.moved) return; const [i, s] = at(mx, my); if (U.room.phase === 'goal') C.exec('room.try'); A.roomTap(pad.rows[i].n, s); } });
 } });
 
+// THE RACK a finger's way (HI-RES's faceplates: v-design.js, the rack): its modules a list, each opening to its knobs
+// (a bar each) and its jacks (a button each, saying where its cables go). A cable: an output tapped, then an input; a
+// tap on a plugged input pulls its plug
+/** a knob's place along its turn, 0 to 100 (a wide range by ratio), and back @param {{ min: number, max: number }} k */
+const turn = k => { const log = k.min > 0 && k.max / k.min >= 100;
+  return { at: (/** @type {number} */ v) => Math.round(100 * (log ? Math.log(K.clamp(v, k.min, k.max) / k.min) / Math.log(k.max / k.min) : k.max > k.min ? (K.clamp(v, k.min, k.max) - k.min) / (k.max - k.min) : 0)),
+    to: (/** @type {number} */ t) => { t = K.clamp(t / 100, 0, 1); return log ? k.min * Math.pow(k.max / k.min, t) : k.min + (k.max - k.min) * t; } }; };
+const num = (/** @type {number} */ v) => Math.abs(v) >= 1000 ? (v / 1000).toFixed(1) + 'K' : String(+(+v).toPrecision(3));
+/** a count and its noun, the noun plural but for one: many(1, 'JACK') is "1 JACK" */
+const many = (/** @type {number} */ n, /** @type {string} */ w) => n + ' ' + w + (n === 1 ? '' : 'S');
+/** @param {MicroGraph} g @param {boolean} live @returns {any[]} */
+function rackRows(g, live) {
+  const R = A.rackOf(g, 'VOICE'), wire = U.design.wire, rows = /** @type {any[]} */ ([]);
+  const name = (/** @type {RackJackT} */ j) => { const m = R.modules.find(q => q.jacks.includes(j)); return m ? m.name + ' ' + j.name : j.name; };
+  const from = wire ? R.modules.flatMap(m => m.jacks).find(j => j.dir === 'out' && j.node === wire.from && j.port === wire.out) : null;
+  rows.push({ head: 'THE RACK · ' + R.modules.length + ' MODULES · ' + R.cables.length + ' CABLES' });
+  if (from) rows.push({ text: 'Now tap an input for ' + name(from) + '.', col: 'amberDk' }, B('design.rackTake', { from: from.node, out: from.port }, 'PUT THE CABLE DOWN', null, { tip: 'Patch nothing' }));
+  for (const m of R.modules) {
+    const open = U.design.rackOpen === m.name, n = m.jacks.filter(j => j.wired).length;
+    rows.push(B('design.rackFind', { name: m.name }, m.name + (open ? '' : ' · ' + many(m.knobs.length, 'KNOB') + ' · ' + many(m.jacks.length, 'JACK')), open ? 'down' : 'right', { on: open, align: 'left', tip: open ? 'Close ' + m.name : 'Open its knobs and jacks' + (n ? ', ' + n + ' plugged' : '') }));
+    if (!open) continue;
+    for (const [i, k] of m.knobs.entries()) { const tr = turn(k), a = { id: k.node, name: k.param };
+      rows.push({ draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => LO.bar('lo.rk.k' + i, x, y, w, h, { cmd: 'design.param', args: a, get: () => tr.at(k.value), set: (/** @type {number} */ v) => C.exec('design.param', Object.assign({ value: tr.to(v) }, a)), min: 0, max: 100, def: tr.at(k.def), step: 1, fmt: () => num(k.value), tip: m.name + ' ' + k.name, disabled: !live }, k.name, 'amber') }); }
+    for (const j of m.jacks) {
+      const out = j.dir === 'out', cs = R.cables.filter(c => out ? c.from === j : c.to === j), ends = cs.map(c => name(out ? c.to : c.from)), held = !!wire && out && wire.from === j.node && wire.out === j.port;
+      const say = j.name + (out ? ' OUT' : ' IN') + (ends.length ? (out ? ' TO ' : ' FROM ') + ends.slice(0, 2).join(', ') + (ends.length > 2 ? ' AND ' + (ends.length - 2) + ' MORE' : '') : '');
+      if (out) rows.push(B('design.rackTake', { from: j.node, out: j.port }, say, null, { on: held, col: 'amber', align: 'left', disabled: !live, tip: held ? 'Put the cable down' : 'Take a cable from here, then tap an input' }));
+      else rows.push(B(wire ? 'design.wire' : 'design.unwire', wire ? { from: wire.from, out: wire.out, to: j.node, in: j.port } : { to: j.node, in: j.port }, say, null, { align: 'left', disabled: !live || (!wire && !cs.length),
+        tip: wire ? 'Plug the cable in here' : cs.length ? 'Pull its plug out' : 'Take a cable from an output first' }));
+    }
+  }
+  return rows;
+}
+
 /** what the step is about, as rows, and the room's own buttons (its PLAY: SHOW ME, SKIP and BACK are the lesson's)
  * @param {any} spec @param {any} st @returns {{ rows: any[], mine: any[], start: string, hint?: string, hintCol?: Colour, lead?: boolean }} */
 function surface(spec, st) {
@@ -165,8 +199,8 @@ function surface(spec, st) {
     for (const [i, kb] of /** @type {any[]} */ (spec.knobs || []).entries()) { const k = A.roomKnob(kb.module, kb.knob); if (!k) continue;
       const tr = A.roomTravel(kb, k), a = { id: k.node, name: k.param };
       rows.push({ draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => LO.bar('lo.rm.knob' + i, x, y, w, h, { cmd: 'design.param', args: a, get: () => Math.round(tr.at(k.value) * 100), set: (/** @type {number} */ v) => C.exec('design.param', Object.assign({ value: tr.to(v / 100) }, a)), min: 0, max: 100, def: Math.round(tr.at(k.def) * 100), step: 1, fmt: (/** @type {number} */ v) => v + '%', tip: kb.module + ' ' + kb.knob }, String(kb.label).toUpperCase(), 'amber') }); }
-    if (/"(cable|free)"/.test(JSON.stringify(st.check || {}))) rows.push({ text: 'This step patches a cable on the rack, on the large display. SHOW ME plays it here.', col: 'ink' }, B('view.lores', { on: 0 }, 'HI-RES', 'pPerform'));
     if (spec.steps) rows.push(B('lo.tab', { tab: 'notes' }, 'ITS STEPS, ON NOTES', 'pPattern'));
+    const g = A.roomRack(); if (g) rackRows(g, ph !== 'show').forEach(x => rows.push(x));
     return { rows, mine: [play('room.play', A.playing())], start: '' };
   }
   // counterpoint (FUX): the grid itself, a tap a note, checked as it goes; the bars that hold; the one thing to fix

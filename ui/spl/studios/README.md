@@ -6,7 +6,7 @@
 
 ## Write a room
 
-A room is a studio with a lesson: [East Coast](east-coast.spl), [West Coast](west-coast.spl),
+A room is a studio with a lesson: [East Coast](east-coast.spl), [West Coast](west-coast.spl), [West 200](west-200.spl),
 [Acid Line](acid-line.spl) and [Fux](fux.spl). The file is data. It says `use "room"` and declares `let room = {...}`
 with the constructors in the [room library](../libraries/room.spl):
 

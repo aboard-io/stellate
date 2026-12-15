@@ -1,0 +1,49 @@
+# WEST CABINET BONGOS: two sines struck through low pass gates, the patch the gates were made for. A gate struck by a
+# short pulse opens at once and dies away over its FALL, tone and level together, so a plain sine sounds like a hand
+# on a skin. The first 281 cycles twice: channel 1 every 0.12 s strikes the high drum, channel 3 every 0.18 s the low
+# one, two against three. Channel 1 also moves the 246 on, whose sixteen stages tune the high drum, so the pattern
+# goes round every sixteen strikes while the low drum keeps its pitch.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/west-cabinet-bongos.spl
+# @icon studioWest
+# @title West Cabinet Bongos
+# @about Two sines struck through low pass gates, two against three.
+use "west200-cabinet"
+
+track.select t=2
+let r = rack("WEST CABINET BONGOS")
+style(r, "west")
+let c = cabinet200(r)
+norepeats()
+
+# the drums: the first 258's two sines, four and two and a half times the key
+set("258dualosc1.freqa", "v", 4)
+set("258dualosc1.freqb", "v", 2.5)
+set("258dualosc1.shapea", "b", 0)
+set("258dualosc1.shapeb", "b", 0)
+# the hands: channel 1 every 0.12 s, channel 3 every 0.18 s
+for ch in [["1", 0.06], ["3", 0.09]]
+  set("281functions1.f" + ch[0], "mode", 1)
+  set("281functions1.f" + ch[0], "rise", ch[1])
+  set("281functions1.f" + ch[0], "fall", ch[1])
+end
+patch(c.duo1.outa, c.lpg1.in1)
+patch(c.fn1.peak1, c.lpg1.cv1)
+patch(c.duo1.outb, c.lpg1.in2)
+patch(c.fn1.peak3, c.lpg1.cv2)
+set("292gates1.lpg1", "fall", 110)
+set("292gates1.lpg2", "fall", 160)
+# the high drum's tuning, a stage a strike
+let tune = [0, 0, 0.25, 0, 0.417, 0, 0.25, 0.167, 0, 0, 0.583, 0, 0.417, 0.25, 0, 0.167]
+for v in tune as k
+  set("246sequencer.a" + str(k + 1), "amt", v)
+end
+patch(c.fn1.peak1, c.long.pulsein)
+patch(c.long.rowa, c.duo1.pitcha)
+patch(c.lpg1.out1, c.mix.in1)
+patch(c.lpg1.out2, c.mix.in2)
+patch(c.mix.out, r.out)
+
+play(r, 900)
+pattern.len value=16
+note.add notes=[{s: 0, n: 45, l: 16, v: 110}]
+say "WEST CABINET BONGOS: " + str(song.micro[len(song.micro) - 1].wave.code.length) + " instructions, " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

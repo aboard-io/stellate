@@ -1,0 +1,50 @@
+# WEST CABINET DRIFT: a patch that plays itself and never quite repeats, the sound of a lab's machines left talking.
+# The first 281's channel 1 cycles slowly, up over 1.3 s and down over 1.9: it sweeps the first complex oscillator's
+# pitch through the 256. At each of its peaks the 266 catches a new held level, added in the 256, so every sweep
+# starts from somewhere else. Channel 3, out of step with it, swells the first 292. The 266's two wanders move the
+# FM and the fold, and the 285 shifts it all 3 Hz for a slow beating. The 277 repeats it.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/west-cabinet-drift.spl
+# @icon studioWest
+# @title West Cabinet Drift
+# @about Slow cycling functions and chance sweeping a complex oscillator.
+use "west200-cabinet"
+
+track.select t=2
+let r = rack("WEST CABINET DRIFT")
+style(r, "west")
+let c = cabinet200(r)
+
+# the sweep, and the swell out of step with it
+set("281functions1.f1", "mode", 1)
+set("281functions1.f1", "rise", 1.3)
+set("281functions1.f1", "fall", 1.9)
+set("281functions1.f3", "mode", 1)
+set("281functions1.f3", "rise", 0.7)
+set("281functions1.f3", "fall", 2.3)
+# the pitch: the sweep plus a level caught at each of its peaks
+patch(c.fn1.peak1, c.dice.pulsein)
+patch(c.fn1.out1, c.cvs.in1)
+patch(c.dice.held, c.cvs.in2)
+set("256cvmixer.g1", "amt", 1)
+set("256cvmixer.g2", "amt", 1.5)
+patch(c.cvs.out, c.cx1.pitch)
+# chance in the FM and the fold
+patch(c.dice.fluct1, c.cx1.fm)
+patch(c.dice.fluct2, c.cx1.timbre)
+set("259complex1.mod", "hz", 1.5)
+set("259complex1.fm", "b", 0.2)
+set("259complex1.timbre", "b", 0)
+# swelled by channel 3 through the gate, shifted for the beating
+patch(c.cx1.out, c.lpg1.in1)
+patch(c.fn1.out3, c.lpg1.cv1)
+set("292gates1.off1", "v", 0.1)
+patch(c.lpg1.out1, c.shift.input)
+set("285shifter.shift", "b", 3)
+patch(c.shift.up, c.mix.in1)
+patch(c.mix.out, c.dly.input)
+patch(c.dly.out, r.out)
+
+play(r, 2000)
+pattern.len value=16
+note.add notes=[{s: 0, n: 45, l: 16, v: 110}]
+say "WEST CABINET DRIFT: " + str(song.micro[len(song.micro) - 1].wave.code.length) + " instructions, " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

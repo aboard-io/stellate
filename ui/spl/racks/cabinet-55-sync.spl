@@ -1,0 +1,44 @@
+# CABINET 55 SYNC: the lead. The 921 a long way up, hard synced to the bank's first oscillator, so it sounds at the
+# key whatever its own pitch; envelope 3 sweeps its pitch down over each note and the sync turns that into a tearing
+# vowel. The LFO adds vibrato to both through an attenuator, the ladder takes off the top.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/cabinet-55-sync.spl
+# @icon T_OSC
+# @title Cabinet 55 Sync
+# @about A synced oscillator swept by an envelope: the big cabinet's lead.
+use "cabinet-systems"
+
+track.select t=1
+let r = rack("CABINET 55 SYNC")
+style(r, "east")
+let c = cabinet55(r, 6)
+
+# the 921 synced to OSC 1, which is not heard; its pitch an octave and more up, and swept by envelope 3
+set(cabnode("921 VCO", "range"), "v", 1)
+patch(c.osc1.saw, c.vco.sync)
+patch(c.env3.out, c.att.in2)
+set(cabnode("995 ATTENUATORS", "g2"), "amt", 3)
+patch(c.att.out2, c.vco.freq1)
+set(cabnode("911 ENVELOPE 3", "hold"), "rise", 0.002)
+set(cabnode("911 ENVELOPE 3", "hold"), "fall", 0.5)
+set(cabnode("911 ENVELOPE 3", "esus"), "v", 0.15)
+set(cabnode("911 ENVELOPE 3", "fall"), "fall", 0.4)
+# vibrato: the LFO, small, into the bank and the 921 through a multiple
+set(cabnode("901 LFO", "rate"), "hz", 5.5)
+patch(c.lfo.tri, c.att.in1)
+set(cabnode("995 ATTENUATORS", "g1"), "amt", 0.01)
+patch(c.att.out1, c.mult.input)
+patch(c.mult.out1, c.drv.freq1)
+patch(c.mult.out2, c.vco.freq2)
+# the 921 alone into the mixer, the ladder fairly open, the amplifier
+patch(c.vco.saw, c.mix.in1)
+patch(c.mix.out, c.lp.input)
+ladderalone(c, 10, 0.2)
+patch(c.lp.out, c.vca1.in1)
+patch(c.env1.out, c.vca1.cv1)
+patch(c.vca1.out, c.rev.input)
+patch(c.rev.out, r.out)
+
+play(r, 300)
+pattern.len value=16
+note.add notes=[{s: 0, n: 57, l: 3, v: 110}, {s: 4, n: 60, l: 2, v: 100}, {s: 6, n: 64, l: 4, v: 110}, {s: 11, n: 62, l: 2, v: 100}, {s: 13, n: 60, l: 3, v: 100}]
+say "CABINET 55 SYNC: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

@@ -3685,6 +3685,28 @@ module.exports = (H, assert) => {
       await sheetRow('OPEN IN EDITOR'); assert(!A.room() && H.touched.has('room.edit'), 'OPEN IN EDITOR leaves with the song');
     });
   };
+  // THE RACK a finger's way: its modules a list, one opened to its knobs (bars) and jacks (buttons that say where their
+  // cables go); a cable patched by an output, then an input; a plugged input tapped pulls its plug
+  T['lo-res: STUDIOS: a rack as a list of modules, one opened to its knobs and jacks, a cable by an output then an input'] = async () => {
+    const { A, find, tapCmd, inRoom } = roomTools(() => 'lo.rm');
+    await inRoom('east-coast', async () => {
+      const R = () => A.rackOf(A.roomRack(), 'VOICE'), say = () => A.rackSay(A.roomRack(), 'VOICE');
+      const src = R().modules.find(m => m.name !== 'KEYS' && m.jacks.some(j => j.dir === 'out')), out = src.jacks.find(j => j.dir === 'out');
+      const dst = R().modules.find(m => m !== src && m.jacks.some(j => j.dir === 'in' && !j.wired)), inn = dst.jacks.find(j => j.dir === 'in' && !j.wired);
+      assert(src && dst, 'a module with an output, another with a free input');
+      assert(find(h => h.cmd === 'design.rackFind' && h.args.name === src.name), 'each module a row: ' + src.name);
+      await tapCmd('design.rackFind', a => a.name === src.name, 1); assert.strictEqual(U.design.rackOpen, src.name, 'opened');
+      if (src.knobs.length) assert(find(h => /^lo\.rk\.k\d+$/.test(h.id) && h.h >= 26), 'its knobs, bars a finger high');
+      await tapCmd('design.rackTake', a => a.from === out.node && a.out === out.port, 1); assert(U.design.wire && U.design.wire.from === out.node, 'a cable taken from ' + src.name + ' ' + out.name);
+      await tapCmd('design.rackFind', a => a.name === dst.name, 1); assert.strictEqual(U.design.rackOpen, dst.name, 'the other module opened, the cable still in hand');
+      const n0 = say().length;
+      await tapCmd('design.wire', a => a.to === inn.node && a.in === inn.port, 1);
+      assert(say().length === n0 + 1 && say().includes(src.name + ' ' + out.name + ' INTO ' + dst.name + ' ' + inn.name) && !U.design.wire, 'patched by a finger: ' + say().slice(-2));
+      assert(find(h => h.cmd === 'design.unwire' && h.args.to === inn.node && h.args.in === inn.port), 'the input says where its cable comes from, and pulls it');
+      await tapCmd('design.unwire', a => a.to === inn.node && a.in === inn.port, 1); assert.strictEqual(say().length, n0, 'its plug pulled');
+      await tapCmd('design.rackFind', a => a.name === dst.name, 1); assert.strictEqual(U.design.rackOpen, '', 'closed again');
+    });
+  };
   T['lo-res: DJ DECKS: a record loaded from its list, PLAY, CUE, a nudge, the PITCH and the place by a finger; SYNC; the mixer'] = async () => {
     const A = window.S88App; let t = 100; A.dj.useClock(() => t);
     const seen = f => K.hits.find(h => f(h) && h.h >= 26 && h.y >= 28 && h.y + h.h <= LO.TABY);

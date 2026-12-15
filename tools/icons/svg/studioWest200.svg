@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>studioWest200</title>
+  <rect x="2.5" y="2.5" width="19" height="19" rx="1.5"/>
+  <rect x="5" y="5" width="14" height="5.5" rx="0.5" stroke="none" style="fill:var(--accent,#fb3)"/>
+  <rect x="5" y="13.5" width="14" height="5.5" rx="0.5" stroke="none" style="fill:var(--accent,#fb3)"/>
+  <path d="M6.5 9c1.5-4 2.5 0 3.5-1.5s1.5 2 2.5 0 2-3 3-1.5" stroke-width="1.5"/>
+  <circle cx="9" cy="16.25" r="1.25" fill="currentColor"/>
+  <circle cx="15" cy="16.25" r="1.25"/>
+</svg>

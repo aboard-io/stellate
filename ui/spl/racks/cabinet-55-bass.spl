@@ -1,0 +1,34 @@
+# CABINET 55 BASS: the fat bass, three oscillators of the bank at the key, a few cents apart and one an octave down,
+# straight into the ladder, half shut and ringing a little. Envelope 2 snaps the cutoff open on each key, envelope 1
+# shapes the loudness. The coupler, the sequencer and the fixed filters are left out of it.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/cabinet-55-bass.spl
+# @icon T_OSC
+# @title Cabinet 55 Bass
+# @about Three oscillators a few cents apart into the ladder: the big cabinet's fat bass.
+use "cabinet-systems"
+
+track.select t=1
+let r = rack("CABINET 55 BASS")
+style(r, "east")
+let c = cabinet55(r, 6)
+
+# the bank: one at the key, one a hair sharp, one an octave down a hair flat (pulse, for weight)
+set(cabnode("921B OSC 2", "range"), "v", 1)
+set(cabnode("921B OSC 2", "freq"), "v", 0.012)
+set(cabnode("921B OSC 3", "freq"), "v", -0.008)
+patch(c.osc1.saw, c.mix.in1)
+patch(c.osc2.saw, c.mix.in2)
+patch(c.osc3.pulse, c.mix.in3)
+# the ladder alone, the envelope's snap into its CV 1, the amplifier
+patch(c.mix.out, c.lp.input)
+ladderalone(c, 2, 0.5)
+patch(c.env2.out, c.lp.cv1)
+set(cabnode("904A LOW PASS", "a1"), "b", 16)
+patch(c.lp.out, c.vca1.in1)
+patch(c.env1.out, c.vca1.cv1)
+patch(c.vca1.out, r.out)
+
+play(r, 250)
+pattern.len value=16
+note.add notes=[{s: 0, n: 33, l: 2, v: 120}, {s: 3, n: 33, l: 1, v: 100}, {s: 6, n: 45, l: 1, v: 110}, {s: 8, n: 31, l: 2, v: 120}, {s: 11, n: 31, l: 1, v: 100}, {s: 12, n: 36, l: 2, v: 110}, {s: 14, n: 38, l: 2, v: 100}]
+say "CABINET 55 BASS: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

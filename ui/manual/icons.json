@@ -6,6 +6,8 @@
 {"name":"studioGrains","is":"a violet wave scattering into grains"},
 {"name":"studioEast","is":"a black modular cabinet with silver knobs and bright patch cables"},
 {"name":"studioWest","is":"a cream panel with coloured jacks and a folded wave"},
+{"name":"studioCabinet","is":"a black cabinet of two rows of modules, a cable across them"},
+{"name":"studioWest200","is":"a cream cabinet of two rows of panels, a fold and coloured jacks"},
 {"name":"studioFux","is":"two lines of notes on a staff, one against the other"},
 {"name":"studioMelody","is":"a tune on a staff that climbs to one amber peak and comes home"},
 {"name":"studioLoss","is":"three fading copies with a folded corner"},

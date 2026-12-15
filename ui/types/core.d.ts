@@ -298,6 +298,12 @@ interface UiState {
   };
   files: { tab: number; kind: string; cat: string; q: string; feel: string; sel: number; songs: SongEntry[] | null; loading: boolean };
   design: { hear: number; hearNote: number; test?: MicroProg; foldCode?: boolean; tool: number; prog: number; sel: string; wire: { from: string; out: number } | null; view: number;
+    /** the rack view's next move, asked by design.rackZoom, design.rackFit and design.rackFind and made where it is drawn */
+    rackDo?: { z?: number; fit?: boolean; find?: string } | null;
+    /** the rack given the page's whole width (design.rackWide): the list of designs and the column beside it put away */
+    rackWide?: number;
+    /** LO-RES's list of the rack's modules: the one open to its knobs and jacks */
+    rackOpen?: string;
     /** the SPL view's: the text as typed (null: the design's own), what APPLY last said and its line */
     text: string | null; terr: string; tline: number;
     /** GENRE DESIGN's: the genre being designed, changed since saved, the search, the genre it was opened from */
@@ -733,8 +739,8 @@ declare var S88Rhythm: S88RhythmApi;
 interface MicroNode { slider?: [string,number,number]; id: string; type: string; x?: number; y?: number; p?: Record<string, number>; /** a FORMULA's (EXPR) formula */ f?: string; /** (49.6) a CONV's impulse: a sample's name */ ir?: string; /** a BLOCK's: the design inside it */ block?: { name: string; graph: MicroGraph } }
 /** (THE RACKS) a module's node: the module's name, and its sockets and settings shown on the faceplate, each by its name there */
 interface RackJackT { name: string; dir: 'in' | 'out'; node: string; port: number; kind: string; wired: boolean }
-interface RackModuleT { name: string; face?: string; nodes: string[]; jacks: RackJackT[]; knobs: { name: string; node: string; param: string; value: number; min: number; max: number; def: number }[] }
-interface MicroNode { mod?: string; face?: string; jin?: Record<string, string>; jout?: Record<string, string>; knobs?: Record<string, string> }
+interface RackModuleT { name: string; face?: string; row?: number; nodes: string[]; jacks: RackJackT[]; knobs: { name: string; node: string; param: string; value: number; min: number; max: number; def: number }[] }
+interface MicroNode { mod?: string; face?: string; row?: number; jin?: Record<string, string>; jout?: Record<string, string>; knobs?: Record<string, string> }
 /** a cable: from a node's output to another's input (a port's name or its place) */
 interface MicroWire { from: string; out: string | number; to: string; in: string | number }
 interface MicroGraph { controls?: Record<number, FaceControl>; name?: string; knobs?: string[]; defaults?: number[]; /** (a picture design) its palette, 0..8 */ pal?: number; black?: boolean; nodes: MicroNode[]; wires: MicroWire[] }

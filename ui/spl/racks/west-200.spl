@@ -1,0 +1,83 @@
+# WEST 200: the cream cabinet of numbered panels, patched as its players patched it. A 281 cycling is the clock: its
+# peak moves the 245 on a stage, its row A playing the 259's pitch and row B its timbre, and the same pulse strikes
+# the 292's gate, which lets each note die away as a struck bar does. The 266 nudges the 259's FM index with its
+# wander and the 291's band with its stored random. A 258 sings a fifth under through the second gate, struck by the
+# 281's second channel a quarter cycle behind the first. The 285 shifts the gated 259 a few Hz for its clang, the
+# 207 mixes them and the 277 sends them on, its springs and its repeats the track's inserts. The rest (the 246, the
+# 296, the 257, the 218, the 280) waits on the rails for cables.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/west-200.spl
+# @icon studioWest
+# @title West 200
+# @about The numbered cream panels: a sequencer, low pass gates, a source of uncertainty.
+use "west200"
+
+track.select t=2
+let r = rack("WEST 200")
+style(r, "west")
+let pan = panel(r, ["TIMBRE"], [])
+design.control k=0 label="Timbre" group="Oscillator" unit="%" tip="Fold the complex wave further. Listen for the hollow ring."
+# the controllers and the voltages
+let keys = keys218(r, "218 TOUCH KEYS")
+let fn = functions281(r, "281 FUNCTIONS")
+let seq = seq245(r, "245 SEQUENCER")
+let long = seq246(r, "246 SEQUENCER")
+let dice = uncertainty266(r, "266 UNCERTAINTY")
+let env = envelope280(r, "280 ENVELOPE", 0.01, 0.2, 0.6)
+let proc = processor257(r, "257 PROCESSOR")
+let cvs = cvmixer256(r, "256 CV MIXER")
+# the sources
+let cx = complex259(r, "259 COMPLEX")
+let duo = osc258(r, "258 DUAL OSC")
+# the shapers
+let gates = gates292(r, "292 GATES")
+let filt = filter291(r, "291 FILTER")
+let shift = shifter285(r, "285 SHIFTER")
+let spec = spectral296(r, "296 SPECTRAL")
+let dly = delay277(r, "277 DELAY")
+let mix = mixer207(r, "207 MIXER")
+
+# the clock: channel 1 cycling five times a second, channel 2 a quarter cycle behind it
+set("281functions.f1", "mode", 1)
+set("281functions.f1", "rise", 0.1)
+set("281functions.f1", "fall", 0.1)
+set("281functions.f2", "rise", 0.02)
+set("281functions.f2", "fall", 0.12)
+set("281functions.quad2", "v", 1)
+patch(fn.peak1, seq.pulsein)
+# the tune (row A, octaves) and the fold (row B)
+let tune = [0, 0.583, 0.25, 0.833, 0.417]
+let fold = [0.2, 0.5, 0.1, 0.7, 0.35]
+for v in tune as k
+  set("245sequencer.a" + str(k + 1), "amt", v)
+  set("245sequencer.b" + str(k + 1), "amt", fold[k])
+end
+patch(seq.rowa, cx.pitch)
+patch(seq.rowb, cvs.in1)
+patch(pan.k1, cvs.in2)
+patch(cvs.out, cx.timbre)
+patch(dice.fluct1, cx.fm)
+set("259complex.mod", "hz", 0.5)
+set("259complex.fm", "b", 0.1)
+# the strike: the clock's peak into the first gate, the 259 through it and through the shifter's clang
+patch(cx.out, gates.in1)
+patch(fn.peak1, gates.cv1)
+set("292gates.lpg1", "fall", 400)
+patch(gates.out1, shift.input)
+set("285shifter.shift", "b", 7)
+patch(shift.up, mix.in1)
+# the second voice: the 258 a fifth under through the 291's band, struck by channel 2
+set("258dualosc.freqa", "v", 0.667)
+set("258dualosc.shapea", "b", 0.6)
+patch(duo.outa, filt.input)
+patch(dice.stored, filt.freq)
+set("291filter.hz", "hz", 500)
+patch(filt.band, gates.in2)
+patch(fn.out2, gates.cv2)
+patch(gates.out2, mix.in2)
+patch(mix.out, dly.input)
+patch(dly.out, r.out)
+
+play(r, 900)
+pattern.len value=16
+note.add notes=[{s: 0, n: 45, l: 16, v: 110}]
+say "WEST 200: " + str(len(song.micro[len(song.micro) - 1].graph.nodes)) + " nodes, " + str(song.micro[len(song.micro) - 1].cost) + " cycles on " + song.tracks[2].name

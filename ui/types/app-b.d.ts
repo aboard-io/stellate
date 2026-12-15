@@ -820,5 +820,7 @@ interface S88AppApi {
 }
 interface S88ScreenApi {
   /** the rack view (os/hires/pages/v-design.js): big for a studio, its demonstration's jacks and knobs lit */
-  rackView(g: MicroGraph, x: number, y: number, w: number, h: number, o?: { big?: boolean; tool?: string; focus?: string[] }): void;
+  rackView(g: MicroGraph, x: number, y: number, w: number, h: number, o?: { big?: boolean; tool?: string; focus?: string[]; key?: string }): void;
+  /** a rack view's place and zoom, by its key ("design:" and the design's number, or the room's own) */
+  rackPlace(key: string): { x: number; y: number; z: number; sel: string; found: string; at: number; vx: number; vy: number; vw: number; vh: number } | null;
 }

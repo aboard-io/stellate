@@ -516,7 +516,7 @@ C.defs('design', [
   // (THE RACKS, roadmap 6: a module's node, added by its SPL function, says so. id: the node's own name, where the script
   // wants to cable it without reading the song; mod: the module it belongs to; ins, outs: its sockets that are jacks on
   // the faceplate, "hz=FM,depth=LEVEL" (socket=name); knobs: its settings that are knobs there, the same way)
-  { id: 'design.add', args: { type: 'str', x: 'int?', y: 'int?', id: 'str?', mod: 'str?', ins: 'str?', outs: 'str?', knobs: 'str?', face: 'str?' }, label: 'ADD NODE', icon: 'plus',
+  { id: 'design.add', args: { type: 'str', x: 'int?', y: 'int?', id: 'str?', mod: 'str?', ins: 'str?', outs: 'str?', knobs: 'str?', face: 'str?', row: 'int?' }, label: 'ADD NODE', icon: 'plus',
     when: (c, a) => okPatch(c) && Object.hasOwn(NT(c),a.type) && a.type !== 'IN' && a.type !== 'OUT' && a.type !== 'MAKE' && (a.id == null || (NODE_ID.test(String(a.id)) && !nodeOf(patchOf(c), String(a.id)))),
     whyNot: (c, a) => !okProg(c) ? 'No design' : !okPatch(c) ? NO_PATCH : a.id != null && !NODE_ID.test(String(a.id)) ? 'Letters, digits, a dot' : a.id != null && NT(c)[a.type] ? a.id + ' exists' : 'No such node', tip: (c, a) => NT(c)[a.type] ? 'Add ' + a.type : 'Add node',
     gen: (c, r) => ({ type: nodeTypesOf()[rnd(r, nodeTypesOf().length)], x: 20 + rnd(r, 500), y: 20 + rnd(r, 300) }),
@@ -524,6 +524,7 @@ C.defs('design', [
       /** @type {MicroNode} */ const n = Object.assign({ id, type: a.type, x: a.x != null ? a.x : 200 + (g.nodes.length % 5) * 20, y: a.y != null ? a.y : 60 + (g.nodes.length % 7) * 30, p: {} }, a.type === 'EXPR' ? { f: 'A' } : {});
       if (a.mod) n.mod = String(a.mod).toUpperCase().slice(0, 16);
       if (a.face && /^[a-z]{0,8}(:[a-z]{1,8})?$/.test(String(a.face))) n.face = String(a.face);
+      if ((a.row | 0) > 0) n.row = Math.min(32, a.row | 0); // (the cabinet's row its module is on, after the first: racks.spl's row)
       const ji = faceNames(a.ins, T.ins.map(q => String(q[0]))), jo = faceNames(a.outs, T.outs.map(q => String(q[0]))), kn = faceNames(a.knobs, (T.params || []).map(q => String(q[0])));
       if (ji) n.jin = ji; if (jo) n.jout = jo; if (kn) n.knobs = kn;
       g.nodes.push(n); c.U.design.sel = id; }) },
@@ -655,7 +656,7 @@ C.defs('design', [
 // design.unwire and design.param, by the node and socket each jack and knob stands for.
 /** @typedef {{ name: string, dir: 'in' | 'out', node: string, port: number, kind: string, wired: boolean }} RackJack */
 /** @typedef {{ name: string, node: string, param: string, value: number, min: number, max: number, def: number }} RackKnob */
-/** @typedef {{ name: string, nodes: string[], jacks: RackJack[], knobs: RackKnob[], face?: string }} RackModule */
+/** @typedef {{ name: string, nodes: string[], jacks: RackJack[], knobs: RackKnob[], face?: string, row?: number }} RackModule */
 /** @typedef {{ from: RackJack, to: RackJack, a: string, b: string, kind: string }} RackCable */
 /** @type {(g: MicroGraph | null | undefined, tool?: string) => { modules: RackModule[], cables: RackCable[] }} */
 A.rackOf = (g, tool = toolNow()) => {
@@ -674,7 +675,7 @@ A.rackOf = (g, tool = toolNow()) => {
   };
   for (const n of g.nodes) {
     const T = NTs[n.type]; if (!T) continue;
-    const m = modOf(n), own = !n.mod; m.nodes.push(n.id); if (n.face && !m.face) m.face = n.face;
+    const m = modOf(n), own = !n.mod; m.nodes.push(n.id); if (n.face && !m.face) m.face = n.face; if (n.row && m.row == null) m.row = n.row;
     T.ins.forEach((q, i) => { const as = n.jin && n.jin[String(q[0])]; if (as || (own && !(voice && n.type === 'OUT' && i > 0))) jack(n, 'in', i, as || ''); });
     T.outs.forEach((q, i) => { const as = n.jout && n.jout[String(q[0])]; if (as || (own && !(voice && n.type === 'IN' && i > 0))) jack(n, 'out', i, as || ''); });
     for (const q of T.params || []) { const as = n.knobs && n.knobs[String(q[0])]; if (as || (own && n.type !== 'IN' && n.type !== 'OUT'))
@@ -761,7 +762,7 @@ A.rackScript = p => {
     if ((n.mod || '') !== mod) { mod = n.mod || ''; if (mod) out.push('', rem('---- ' + mod)); }
     if (n.type === 'IN' || n.type === 'OUT') out.push('design.move id=' + q(n.id) + ' x=' + (n.x || 0) + ' y=' + (n.y || 0));
     else if (n.type === 'BLOCK') { out.push(rem('(the block ' + (n.block ? n.block.name : '') + ': one of your own, added from ADD A NODE)')); continue; }
-    else out.push('design.add type=' + q(n.type) + ' id=' + q(n.id) + ' x=' + (n.x || 0) + ' y=' + (n.y || 0) + (n.mod ? ' mod=' + q(n.mod) : '') + (n.jin ? ' ins=' + face(n.jin) : '') + (n.jout ? ' outs=' + face(n.jout) : '') + (n.knobs ? ' knobs=' + face(n.knobs) : '') + (n.face ? ' face=' + q(n.face) : ''));
+    else out.push('design.add type=' + q(n.type) + ' id=' + q(n.id) + ' x=' + (n.x || 0) + ' y=' + (n.y || 0) + (n.mod ? ' mod=' + q(n.mod) : '') + (n.jin ? ' ins=' + face(n.jin) : '') + (n.jout ? ' outs=' + face(n.jout) : '') + (n.knobs ? ' knobs=' + face(n.knobs) : '') + (n.face ? ' face=' + q(n.face) : '') + (n.row ? ' row=' + n.row : ''));
     if (n.type === 'EXPR' && n.f) out.push('design.formula id=' + q(n.id) + ' value=' + q(n.f));
     for (const d of T.params || []) if (n.p && n.p[d[0]] != null) out.push('design.param id=' + q(n.id) + ' name=' + q(d[0]) + ' value=' + num(n.p[d[0]]));
   }
@@ -923,11 +924,38 @@ A.designFromText = async (src, only=false) => {
   Object.assign(U.design, keep, { prog: i, sel: '', wire: null });
   return out;
 };
+/** the graph a rack view shows: an open room's rack, else the design's (a voice's, on RACK) @returns {MicroGraph | null} */
+const rackGraph = () => { const room = U.page === 'studios' && U.room.id && A.roomRack ? A.roomRack() : null; if (room) return room;
+  const p = A.designProg(M.song); return p && p.graph && U.design.view === 1 && soundTool() ? p.graph : null; };
+const rackShown = () => !!rackGraph();
+/** a module of the rack shown, by its name: the whole name, else the first that starts so, else one that has it @param {string} name */
+const rackModule = name => { const up = name.trim().toUpperCase(), ms = A.rackOf(rackGraph(), 'VOICE').modules; if (!up) return null;
+  return ms.find(m => m.name === up) || ms.find(m => m.name.startsWith(up)) || ms.find(m => m.name.includes(up)) || null; };
 C.defs('global', [
   // the same patch as a rack, as the board, or as text (a view: nothing in the song changes)
   { id: 'design.view', args: { value: 'int' }, label: (c, a) => ['BOARD', 'RACK', 'SPL'][a.value | 0] || 'BOARD', noIcon: 'a choice', on: (c, a) => (U.design.view | 0) === (a.value | 0), when: (c, a) => a.value === 0 || (a.value === 1 && soundTool()) || (a.value === 2 && okText(c)),
     tip: (c, a) => ['Board', 'Rack', 'As SPL'][a.value | 0] || 'Board',
     gen: (c, r) => ({ value: rnd(r, 3) }), run: (c, a) => { U.design.view = a.value | 0; U.design.wire = null; A.designBuffer(A.designProg(c.s)); } },
+  // the rack's view (a view: nothing in the song changes), for a big cabinet: zoomed, fitted whole, or scrolled to a
+  // module found by name. The rack drawn next makes the move (hires/pages/v-design.js, the rack)
+  { id: 'design.rackZoom', args: { value: 'int' }, label: 'ZOOM', noIcon: 'a number', tip: 'Make the rack bigger or smaller, in per cent', range: { min: 25, max: 200 },
+    when: () => rackShown(), whyNot: () => 'No rack shown', gen: (c, r) => ({ value: 25 + rnd(r, 176) }),
+    run: (c, a) => { U.design.rackDo = { z: clamp(a.value | 0, 25, 200) / 100 }; } },
+  { id: 'design.rackFit', args: {}, label: 'FIT', noIcon: 'a gesture', tip: 'Show the whole rack at once', when: () => rackShown(), whyNot: () => 'No rack shown', gen: () => ({}),
+    run: () => { U.design.rackDo = { fit: true }; } },
+  { id: 'design.rackWide', args: {}, label: 'WIDE', noIcon: 'a choice', on: () => !!U.design.rackWide, tip: 'Give the rack the whole width of the page', when: () => U.page === 'design' && rackShown(), whyNot: () => 'No rack shown', gen: () => ({}),
+    run: () => { U.design.rackWide = U.design.rackWide ? 0 : 1; } },
+  { id: 'design.rackTake', args: { from: 'str', out: 'int' }, label: 'TAKE', icon: 'link', tip: 'Take a cable from this output, then choose an input', when: () => rackShown(), whyNot: () => 'No rack shown',
+    gen: (c, r) => { const outs = A.rackOf(rackGraph(), 'VOICE').modules.flatMap(m => m.jacks.filter(j => j.dir === 'out')); const j = outs.length ? outs[rnd(r, outs.length)] : null; return j ? { from: j.node, out: j.port } : null; },
+    run: (c, a) => { const w = U.design.wire; U.design.wire = w && w.from === a.from && w.out === (a.out | 0) ? null : { from: String(a.from), out: a.out | 0 }; } },
+  { id: 'design.rackFindMenu', args: { open: 'fn?' }, label: 'FIND', icon: 'magnifier', tip: 'Go to a module by its name', when: () => rackShown(), whyNot: () => 'No rack shown', gen: () => ({}),
+    run: (c, a) => { if (a.open) a.open(); } },
+  { id: 'design.rackFind', args: { name: 'str' }, label: 'FIND', icon: 'magnifier', tip: (c, a) => a.name ? 'Go to ' + String(a.name).toUpperCase() : 'Go to a module by its name',
+    when: (c, a) => !!rackModule(String(a.name || '')), whyNot: c => rackShown() ? 'No module by that name' : 'No rack shown',
+    gen: (c, r) => { const R = A.rackOf(rackGraph(), 'VOICE'); return R.modules.length ? { name: R.modules[rnd(r, R.modules.length)].name } : null; },
+    // (and on LO-RES's list of modules, opened to its knobs and jacks, or closed again)
+    run: (c, a) => { const m = /** @type {RackModule} */ (rackModule(String(a.name))); U.design.rackDo = { find: m.name }; U.design.rackOpen = U.design.rackOpen === m.name ? '' : m.name;
+      if (!U.room.id || U.page !== 'studios') U.design.sel = m.nodes[0]; } },
   // the text edited (SPL view): kept as typed until APPLY makes the design from it
   { id: 'design.textDraft', args: { value: 'str' }, label: 'SPL', noIcon: 'typed', tip: 'The design as SPL', when: okText, gen: c => ({ value: A.designText(A.designProg(c.s)) }),
     run: (c, a) => { A.designBuffer(A.designProg(c.s)); U.design.text = String(a.value).slice(0, 20000); U.design.terr = ''; U.design.tline = 0; } },

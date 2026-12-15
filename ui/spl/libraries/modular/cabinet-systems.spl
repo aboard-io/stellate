@@ -1,0 +1,135 @@
+# THE CABINET SYSTEMS: the three cabinets the numbered panels were sold in, each built whole by one word and left
+# unpatched but for what sat behind the panel (a driver's bank, the 962 on its 960, the 904C on its two filters). The
+# smallest, the 15, is one cabinet of fourteen panels. The 35 adds a third oscillator to the bank, the coupled filters,
+# the fixed filter and the ribbon. The 55 adds the 960 sequencer and its switch, the 914 filter bank, the matrix and
+# the follower. Each word returns its modules by short names (osc1, lp, env1 ...), the jacks of each as the module's
+# own word gives them, to patch as a rack file does: patch(c.mix.out, c.lp.input). A library (use "cabinet-systems").
+# The modules come in the order their panels sat, left to right, top row first, each row of the cabinet a row of
+# the rack (row). Make one system to a rack.
+use "cabinet"
+
+# pull the cable out of input jack B: unpatch(c.lp.cv3)
+def unpatch(b)
+  design.unwire to=b.id in=b.port
+end
+
+# A system's node, by its module's name and its part: cabnode("960 SEQUENCER", "a1") is stage 1's knob on row A
+def cabnode(name, p)
+  return lower(join(split(name, " "), "")) + "." + p
+end
+
+# THE 15: one cabinet. Top row: the 921A driver and its two 921B oscillators, a 921 of its own, the 903A noise and the
+# CP3 mixer. Bottom row: the 904A ladder, two 911 envelopes, the 911A trigger delay, the 902 amplifier, the 995
+# attenuators and a multiple. The 951 keyboard sits in front.
+def cabinet15(r)
+  let c = {}
+  c.drv = driver921a(r, "921A DRIVER")
+  c.osc1 = bank921b(r, "921B OSC 1", c.drv, 1)
+  c.osc2 = bank921b(r, "921B OSC 2", c.drv, 1)
+  c.vco = vco921(r, "921 VCO", 2)
+  c.noise = noise903a(r, "903A NOISE")
+  c.mix = mixercp3(r, "CP3 MIXER")
+  row(r)
+  c.lp = lowpass904a(r, "904A LOW PASS")
+  c.env1 = envelope911(r, "911 ENVELOPE 1", 4, 200, 0.6, 250)
+  c.env2 = envelope911(r, "911 ENVELOPE 2", 2, 300, 0.2, 300)
+  c.dly = trigdelay911a(r, "911A DELAY", 0.1, 0.25)
+  c.vca = vca902(r, "902 VCA")
+  c.att = attenuators995(r, "995 ATTENUATORS")
+  c.mult = multiple(r, "MULTIPLE")
+  c.keys = keyboard951(r, "951 KEYBOARD")
+  return c
+end
+
+# THE 35: two cabinets. The upper: the 921A driver and three 921B oscillators, two 921s of their own, the 901 LFO,
+# the 903A noise, two CP3 mixers. The lower: the 904A, 904B and 904C, the 907 fixed filter, three 911 envelopes, the
+# 911A trigger delay, two 902 amplifiers, the 995 attenuators, two multiples and the 905 reverb. In front, the 951
+# keyboard and the 956 ribbon.
+def cabinet35(r)
+  let c = {}
+  c.drv = driver921a(r, "921A DRIVER")
+  c.osc1 = bank921b(r, "921B OSC 1", c.drv, 1)
+  c.osc2 = bank921b(r, "921B OSC 2", c.drv, 1)
+  c.osc3 = bank921b(r, "921B OSC 3", c.drv, 0.5)
+  c.vco1 = vco921(r, "921 VCO 1", 2)
+  c.vco2 = vco921(r, "921 VCO 2", 1)
+  c.lfo = lfo901(r, "901 LFO", 5)
+  c.noise = noise903a(r, "903A NOISE")
+  c.mix = mixercp3(r, "CP3 MIXER 1")
+  c.mix2 = mixercp3(r, "CP3 MIXER 2")
+  row(r)
+  c.lp = lowpass904a(r, "904A LOW PASS")
+  c.hp = highpass904b(r, "904B HIGH PASS")
+  c.cpl = coupler904c(r, "904C COUPLER", c.lp, c.hp, 0)
+  c.fixed = fixedfilter907(r, "907 FIXED FILTER")
+  c.env1 = envelope911(r, "911 ENVELOPE 1", 4, 200, 0.6, 250)
+  c.env2 = envelope911(r, "911 ENVELOPE 2", 2, 300, 0.2, 300)
+  c.env3 = envelope911(r, "911 ENVELOPE 3", 20, 600, 0.7, 900)
+  c.dly = trigdelay911a(r, "911A DELAY", 0.1, 0.25)
+  c.vca1 = vca902(r, "902 VCA 1")
+  c.vca2 = vca902(r, "902 VCA 2")
+  c.att = attenuators995(r, "995 ATTENUATORS")
+  c.mult = multiple(r, "MULTIPLE 1")
+  c.mult2 = multiple(r, "MULTIPLE 2")
+  c.rev = reverb905(r, "905 REVERB")
+  row(r)
+  c.keys = keyboard951(r, "951 KEYBOARD")
+  c.rib = ribbon956(r, "956 RIBBON", 0)
+  return c
+end
+
+# THE 55: three cabinets, the whole system. The controllers' row: the 960 sequencer, the 962 switch, the 961
+# interface, the 995 attenuators, two multiples, the 951 keyboard and the 956 ribbon. The sources: the 921A driver and
+# three 921Bs, a 921, the 901 LFO and the 903A noise. The mixers: the CP3 and the 984 matrix. The filters: the 904A,
+# 904B and 904C, the 914 filter bank and the 907 fixed filter. Then three 911 envelopes, the 911A trigger delay, the
+# 912 follower, two 902 amplifiers and the 905 reverb. It plays at RATE stages a second.
+def cabinet55(r, rate)
+  let c = {}
+  c.keys = keyboard951(r, "951 KEYBOARD")
+  c.rib = ribbon956(r, "956 RIBBON", 0)
+  c.seq = seq960(r, "960 SEQUENCER", rate)
+  c.sw = switch962(r, "962 SWITCH", c.seq)
+  c.face = interface961(r, "961 INTERFACE", 0.5, 0.01)
+  c.att = attenuators995(r, "995 ATTENUATORS")
+  c.mult = multiple(r, "MULTIPLE 1")
+  c.mult2 = multiple(r, "MULTIPLE 2")
+  row(r)
+  c.drv = driver921a(r, "921A DRIVER")
+  c.osc1 = bank921b(r, "921B OSC 1", c.drv, 1)
+  c.osc2 = bank921b(r, "921B OSC 2", c.drv, 1.5)
+  c.osc3 = bank921b(r, "921B OSC 3", c.drv, 0.5)
+  c.vco = vco921(r, "921 VCO", 2)
+  c.lfo = lfo901(r, "901 LFO", 5)
+  c.noise = noise903a(r, "903A NOISE")
+  c.mix = mixercp3(r, "CP3 MIXER")
+  c.mx = matrix984(r, "984 MATRIX")
+  row(r)
+  c.lp = lowpass904a(r, "904A LOW PASS")
+  c.hp = highpass904b(r, "904B HIGH PASS")
+  c.cpl = coupler904c(r, "904C COUPLER", c.lp, c.hp, 0)
+  c.bank = filterbank914(r, "914 FILTER BANK")
+  c.fixed = fixedfilter907(r, "907 FIXED FILTER")
+  c.env1 = envelope911(r, "911 ENVELOPE 1", 4, 180, 0.4, 220)
+  c.env2 = envelope911(r, "911 ENVELOPE 2", 2, 260, 0.1, 300)
+  c.env3 = envelope911(r, "911 ENVELOPE 3", 20, 600, 0.7, 900)
+  c.dly = trigdelay911a(r, "911A DELAY", 0.25, 0.5)
+  c.fol = follower912(r, "912 FOLLOWER", 20, 0.1)
+  c.vca1 = vca902(r, "902 VCA 1")
+  c.vca2 = vca902(r, "902 VCA 2")
+  c.rev = reverb905(r, "905 REVERB")
+  return c
+end
+
+# A row of the 960: its eight knobs (ROW "a", "b" or "c") set to TUNE, octaves into a FREQ input (0.583 a fifth)
+def seqrow(row, tune)
+  for v in tune as k
+    set(cabnode("960 SEQUENCER", row + str(k + 1)), "b", v)
+  end
+end
+
+# The 904A on its own: the 904C's cable out of its CV 3 (patch its IN yourself), its CUTOFF at CUT, its REGEN at REGEN
+def ladderalone(c, cut, regen)
+  unpatch(c.lp.cv3)
+  set(c.lp.cut, "b", cut)
+  set(cabnode("904A LOW PASS", "ladder"), "res", regen)
+end

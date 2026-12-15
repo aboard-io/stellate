@@ -7974,6 +7974,222 @@ forever). Tests: tests/s88micro.cpp (round trip exact at every size and block le
 SHIFT moves a sine by its bins; CONV and the CONVOLVER against the direct form, -146 and -278 dB; the refusals; the
 prices measured), tests/micro.test.mjs (the core's round trip, CONV and partitions against the direct form).
 
+**49.7 THE CABINET MODULES: the big East Coast modular as a rack** (2026-12-15). Three libraries beside `east.spl`,
+`ui/spl/libraries/modular/cabinet.spl` (with `cabinet-filters.spl` and `cabinet-control.spl`, each under 20,000
+characters), build the numbered panels of the big walnut-cabinet modular from the blocks, each marked `# @module` in
+ADD MODULE. `ui/spl/racks/cabinet-55.spl` is a cabinet of 32 of them, patched: a 960 row into a 921A driver and three 921Bs, through a 904C coupled band, a 911
+and a 902, the 914 and the 905. The modules:
+
+- 921 VCO (RANGE, FREQUENCY; FREQ 1, FREQ 2 in octaves; LIN FM through zero, SYNC hard, WIDTH; SINE as the triangle
+  driven, TRIANGLE, SAWTOOTH, PULSE). 921A DRIVER (one pitch and one width, FREQ OUT and WIDTH OUT) and 921B (FREQ IN
+  added to its own RANGE; `bank921b` cables one to a driver). 901 LFO (RATE in real Hz: HERTZ, below). 903A NOISE
+  (WHITE, and PINK by Kellet's economy filter: three SMOOTHs summed). 951 KEYBOARD (PITCH a TRANSPOSE in octaves, as
+  every oscillator follows the key already; GATE). 956 RIBBON (a panel knob, SHAPE, up to RANGE octaves).
+- 904A LOW PASS (the ladder of `east.spl`), 904B HIGH PASS (a four-pole Butterworth, CUTOFF a harmonic), 904C COUPLER
+  (FREQUENCY the middle, WIDTH the ratio each side: its MODE, band pass or band reject, chosen when it is made, as the
+  pair is cabled in series or side by side). 914 FILTER BANK (a low band at 125 Hz, ten band-passes 175 Hz to 4 kHz, a
+  high band at 5.6 kHz: HERTZ, so they stay put whatever the key) and 907 FIXED FILTER (eight). 905 REVERB: three
+  all-passes for the chirp, and the springs' tail the track's SPRING insert, as a voice keeps no delay lines.
+- 902 VCA (two ins, two CVs and a GAIN offset; RESPONSE 0 linear, 1 exponential as the CV cubed; OUT and INVERTED).
+  911 ENVELOPE (T1, T2, E SUS, T3; TRIGGER cabled from the key). 911A DELAY (two triggers, each the gate late by DELAY
+  seconds: a SLEW up and a threshold). 912 FOLLOWER (ENVELOPE and a TRIGGER over THRESHOLD). 961 INTERFACE (a level
+  to a GATE, its rise to a TRIGGER of LENGTH).
+- 960 SEQUENCER (three rows of eight, a knob each; RATE in Hz with RATE CV in octaves; RESET restarts it on a rise;
+  each stage a PLAY switch, 0 skipping it, so skipping the last stages shortens the row; a gate for each stage and
+  CLOCK). There is no counter block and a voice refuses feedback, so the stage is worked out from one ramp: the steps
+  played, a ramp across them, compared with each stage's start. 962 SWITCH (`switch962`: three rows in turn, the
+  960's rows A, B and C as one of 24 stages). CP3 MIXER (four, OUT and INVERTED), 995 ATTENUATORS, MULTIPLE, 984 MATRIX
+  (four by four).
+
+The blocks they needed (CONTROL and FILTER, any design): HERTZ (a frequency in real Hz: in a voice the harmonic that
+sounds at it, the key's rate over 48,000, so an LFO or a fixed filter is the same at every pitch), `C/` (a control
+over another, 0 when it is 0: FORMULA divides only by a number) and BANDPASS (a biquad band at its level, QBP).
+
+The engine: a LIVE voice may be 512 instructions (`MAXLIVE`, 256 before; a patched cabinet is about 260), each
+place reserved in each of the 128 voices' machines, about 5 MB more in the browser. A design longer than MAXLIVE is
+not offered LIVE (`op.live` says why) rather than playing its print without a word. A LIVE voice's biquads (QLP, QHP,
+QAP, QBP, QVAR) are designed with its rate and their frequency scaled to 48 kHz, so the floor of 10 Hz is a fifth of
+a harmonic and not the 10th, as it was: a HIGHPASS or LOWPASS in a voice below its 10th harmonic now sits where it says.
+`east.spl`: the ladder's CV 3 jack had the socket of CV 2's own cable (patching it pulled CV 2 out); LFO 2's RATE was
+a harmonic of the note (5 was 275 Hz at A1) and is Hz now.
+
+Not done: the 960's per-stage STOP and its SHIFT, the 904C's mode as a switch, the 905's springs inside the voice,
+the 914's band list checked against a real one. Nothing judged by ear. Tests: the cabinet modules' unit test in
+tests/, named for the maker (each module built from an empty machine, cabled, compiled LIVE and heard through the browser's engine: the pitches, the
+high pass, the coupled band and notch, the bands fixed in Hz, the sequencer stepping, skipping and starting over, the
+trigger delay, the switch's 24 stages, the cabinet whole). Levels are heard as pitch (a CV into FREQ): a LIVE voice is
+made as loud as its print, so loudness does not compare across designs.
+
+**49.8 THE CABINET SYSTEMS and the CABINET studio** (2026-12-15). `cabinet-systems.spl` (use "cabinet-systems")
+builds each of the three cabinets the panels were sold in with one word, unpatched but for what sat behind the panel
+(a driver's bank, the 962 on its 960, the 904C on its pair), the modules left to right as the panels sat, and returns
+them by short names (`c.osc1`, `c.lp`, `c.env2` ...) to cable as a rack file does. `cabinet15(r)`: fourteen modules,
+the driver and two 921Bs, a 921, noise, a CP3, the 904A, two 911s, the 911A, a 902, the 995, a multiple and the 951.
+`cabinet35(r)`: twenty-six, adding a third 921B and a second 921, the 901, a second CP3, the 904B and 904C, the 907,
+a third 911, a second 902, a second multiple, the 905 and the 956. `cabinet55(r, rate)`: thirty, adding the 960 and
+962, the 961, the 984, the 914 and the 912. Its helpers: `unpatch(jack)`, `cabnode(module, part)` (a module's node by
+name, to set a knob), `seqrow(row, tune)` (a 960 row's eight knobs) and `ladderalone(c, cutoff, regen)` (the 904A
+out of the coupler). Which modules each cabinet held follows the catalogues as remembered, not checked against one. Each
+cabinet's rows are the rack's rows (`row`, 49.9): the 15 in two, the 35 and the 55 in three, so the RACK view draws
+them as the cabinet stood. The studio's tile is `studioCabinet`, a black cabinet of two rows with a cable across.
+
+Racks, each run from an empty machine (node tools/spl.js ui/spl/racks/NAME.spl): `cabinet-15`, `cabinet-35` and
+`cabinet-55`, each patched as a default voice, and five classic patches on the 55: `cabinet-55-bass` (three
+oscillators a few cents apart into the ladder alone), `-sequence` (the 960's three rows through the 962 as 24 stages,
+the clock firing both envelopes), `-drone` (the bank and pink noise through the 914 with three bands up, an LFO
+swelling it), `-burble` (a SAMPLE HOLD from `east.spl` into the ringing ladder, the 960's clock firing the envelope)
+and `-sync` (a 921 hard synced to the bank, its pitch swept by an envelope).
+
+The CABINET studio (`ui/spl/studios/cabinet.spl`, a rack room) opens the 55 with the lesson's cables pulled out, the
+keyboard's GATE firing the envelopes through MULTIPLE 1 and the amplifier going straight to the 905, and teaches the
+patch in sixteen steps while the note goes round: an oscillator into the mixer, the mixer into the 904A, the 904A into
+the 902, envelope 1 on the 902's CV (the first sound), envelope 2 on the cutoff and its T2 made short, the other two
+oscillators and their detuning, the 904B before the 904C, the coupler's two cutoffs and its band swept, the 960 into
+the driver, its clock into the multiple, the 911A delaying the filter's envelope, the 914 after the amplifier, and a
+last step that only listens and waits for NEXT. The room's words were enough: `patched`, `turned`, `both`, `listened`.
+Tests: `tests/cabinet-racks.test.mjs` (each rack compiled LIVE and heard through the browser's engine: the bass's
+beating, the sequence's stages from three rows, the drone's bands lifting the same Hz at two keys, the burble's
+brightness jumping, the sync lead repeating at the key's period while its sweep falls; the studio silent as it opens,
+heard from step 4, heard and stepping with every cable in) and the UI test `rooms: CABINET ...`.
+
+**49.9 The RACK view for a big cabinet** (2026-12-15). The RACK view was drawn for a dozen modules; a cabinet is
+thirty to forty in several rows. Now:
+- **Rows.** `row(r)` (racks.spl) starts the cabinet's next row: the modules made after it carry it (`design.add`'s
+  `row`, kept on the node as `row` and written back by TO SCRIPT; `A.rackOf` gives the module its `row`). A rack that
+  says rows is drawn row by row and scrolls sideways; one that does not wraps its modules to the view as before. A
+  module with no row of its own (KEYS, OUT, one added by hand) sits on the row of the module before it.
+- **Scroll and zoom.** Bars across and down where it runs past the view; the wheel scrolls (Shift or a trackpad
+  sideways), a drag on the empty panel moves it, Ctrl or Cmd and the wheel (a trackpad's pinch) zooms about the
+  pointer, 20% to 200%. Over a rack bigger than its view, or zoomed, a bar: FIND (every module, by name), smaller,
+  bigger, FIT (the whole rack, no bigger than its own size), 100%, and on DESIGN WIDE (the list of designs and the
+  column beside it put away, the page's width for the rack). A small rack fits and has no bar: it looks as it did.
+  Below 72% the words under knobs and jacks go; the module's name stays.
+- **Commands** (views only, nothing in the song): `design.rackZoom` (per cent), `design.rackFit`, `design.rackFind`
+  (a module by its whole name, else the first that starts so, else one that has it: the view goes there, its plate
+  lit a moment, its first node selected), `design.rackWide`, `design.rackTake` (a cable taken from an output, to
+  plug with `design.wire`). The rack drawn next makes the move (`U.design.rackDo`). A node selected off the view is
+  scrolled to.
+- **Cables.** Drawn behind the knobs and jacks, see-through. The one under the pointer, or at a jack under it, is
+  drawn whole over everything with a ring at each end; an end off the view gets a tag at the view's edge naming the
+  module and jack there, and a click on the tag goes to it. A jack's tip names the modules its cables go to. A cable
+  in the hand near an edge of the view scrolls it that way, so a cable reaches a jack on another row or off the view.
+- **LO-RES.** In a rack studio, under the knobs the room chose, THE RACK: the modules a list, each opening to its
+  knobs (a bar each) and its jacks (a button each, saying where its cables go). A cable: an output tapped, then an
+  input; a plugged input tapped pulls its plug. (DESIGN itself is still HI-RES's.)
+- **Tests.** tests/ui/racks.js: a 36-module cabinet in three rows (EAST, small, has no bar and no sideways bar); FIT
+  narrow and WIDE, every module named on the view, a row's modules level and row under row; the bar's buttons and
+  Ctrl with the wheel; the wheel, sideways and a drag on the panel scroll; FIND; a jack's far end tagged at the edge
+  and reached by the tag; a cable dragged from row one, held at the edge until the matrix on row three comes into
+  view, and plugged there. tests/ui/lores.js: a rack studio's list, a module opened and closed, a cable by an output
+  then an input, its plug pulled.
+
+**49.10 THE WEST 200 MODULES: the cream numbered panels as a rack** (2026-12-15). Three libraries beside `west.spl`,
+`ui/spl/libraries/modular/west200.spl` (the sources, with `west200-shapers.spl` and `west200-control.spl`; use
+"west200" brings all three), build the West Coast school's numbered 200-series panels and the 208 suitcase
+instrument's from the blocks alone: no new block, no engine change. Each is marked `# @module` (titles WEST 258 DUAL to
+WEST 256 CV MIX, 16 characters at most, as a module's name is kept). Two racks: `ui/spl/racks/west-200.spl` (16
+modules, 244 instructions, 677 cycles: a 281 cycling as the clock, its peak moving the 245 and striking the 292, the
+259 through the 285's clang, a 258 a fifth under through the 291 struck by the 281's quadrature channel, the 266's
+wander and stored random, the 207 and the 277) and `west-208.spl` (8 modules, 159 instructions: the pulser, the
+five-stage sequencer, the envelope, the complex oscillator, two gates).
+
+Three kinds of signal, as the panels kept them: audio; control voltages, 0 to 1 (octaves into a PITCH), each leaving
+its module through a CONTROL so DESIGN draws its cable in a control's colour; pulses, 0 or 1, on jacks named PULSE,
+STAGE, PEAK or GATE. The rack view colours cables by their order, so there the kind is in the jack's name.
+
+- 258 DUAL (two oscillators at FREQ A and B times the key; SHAPE A sine to saw, SHAPE B sine to square, a MIX of the
+  driven triangle and the wave). 259 COMPLEX and 208 COMPLEX (`complexbody`: a modulation oscillator, MOD FREQ, its
+  saw, square and triangle out; FM INDEX through zero and AM INDEX on the principal; the timbre section a FOLD, TIMBRE
+  its gain 1 to 7, SYMMETRY an offset before it, ORDER a MIX toward the fold folded again; each with its CV).
+- 266 RANDOM, the source of uncertainty: NOISE; FLUCT 1 and 2 (DRIFTs at RATE 1 and 2, 0 to 1); at each pulse of its
+  CLOCK (HERTZ into a square) or PULSE IN, STORED (noise caught, pulled to the middle by SPREAD), QUANTISED (one of
+  STATES levels: the level times STATES, rounded by a QUANT as twelfths, over STATES less 1) and HELD (SAMPLE IN, FLUCT
+  1 until cabled). 218 KEYS: PITCH (TRANSPOSE: the oscillators follow the key), PRESSURE (the velocity while held),
+  PULSE (4 ms at the touch), GATE.
+- 292 GATES (four LPG blocks: CV plus OFFSET, MODE 0 both, 1 the level, 2 the tone; FALL 300 ms; the filter a harmonic,
+  40 open and six octaves shut) and 208 GATES (two). 291 FILTER (three SVFs, BAND, LOW and HIGH; FREQUENCY in Hz, FREQ
+  CV in octaves through a KNOB whose X is cabled, lo 1, hi 2, exponential: 2 to the CV). 285 SHIFTER (two chains of
+  three all-passes, their Hz and Qs found by a search, a quarter cycle apart within 3.9 degrees from 60 Hz to 10 kHz,
+  about 30 dB of the wrong sideband left; times the sine and cosine of a RAMP at SHIFT Hz, SHIFT CV 500 Hz a unit: UP,
+  DOWN; PRODUCT, IN times CARRIER, the sine until cabled). 296 BANDS (a low pass at 100 Hz, fourteen band-passes, Q 8,
+  150 Hz to 8 kHz, a high pass at 10 kHz, all in Hz; a LEVEL each, or a voltage at its CV; a FOLLOW each, ENV 1 to 16;
+  ODD, EVEN and OUT). 277 DELAY and 207 MIXER: a voice keeps no delay lines, so their repeats and springs are the BBD
+  and SPRING inserts put on the rack's track when they are made, as the 905's.
+- 281 FUNCS (`channel`: four FUNCs fired by PULSE IN, the key's GATE until cabled; MODE 0 transient, 1 cycling, 2
+  sustained; OUT and PEAK, a pulse over 0.95; QUAD 2 and QUAD 4 fire the second of a pair as the first passes half
+  way, a MIX between its own pulse and that: cycling together, a quarter cycle apart). 208 ENV (one such channel).
+  280 ENV (ATTACK, SUSTAIN, DECAY: a pulse stretched SUSTAIN seconds by a SLEW, then a held FUNC). 208 PULSER (a FUNC
+  cycling over PERIOD, its PULSE the period's last tenth, so what it moves plays its first stage first; RAMP).
+- 245 SEQ (five stages, three rows), 246 SEQ (sixteen, two) and 208 SEQ (five, two), `stepper`: moved on by a pulse,
+  not a clock. A voice has no counter and refuses feedback, so the count is an oscillator's phase that moves only
+  while a pulse does: each pulse made a FUNC exactly 16 samples up and 16 down (steps of a sixteenth, which add
+  exactly), that less 1 the VCO's FM, so between pulses its frequency is 0; at 3000.003 over STAGES Hz the phase moves a
+  stage a pulse and always wraps. The phase times STAGES is caught by an SH once a second FUNC says the step is over
+  (the saw's band-limiting smears the wrap for two samples), compared with each stage's place for STAGE 1 to N, and
+  each row is a GAIN a stage on that gate, added. RESET syncs the VCO. STAGES (a knob) sets how many it goes round.
+- 257 PROCESS (two halves: two inputs scaled, SCALE negative turns one over, OFFSET, a SLEW of RISE and FALL; OUT and
+  INV, 1 less it). 256 CV MIX (four, a level each, and OFFSET).
+
+Not done: the 248 MARF (a stage's own time would set the rate that picks the stage: feedback), the 265 (the 266's
+older panel), the 227 interface (the 207 stands for the output), the 216 and 217 (the 218 is the keyboard), the 284
+(the 280 and 281 cover it), the 291's second filter, the 296's band list checked against a real one. Nothing judged by
+ear. Tests: the West 200 modules' unit test in tests/, named for the maker (each module built from an empty machine,
+cabled, compiled LIVE and heard through the browser's engine: the shapes, the fold's harmonics and its symmetry's even
+ones, the gates' slow fall and their three modes, the function generators in time and in quadrature, the source of
+uncertainty in range and quantised, the sequencers stepping, wrapping, reset and shortened, the shifter's sidebands, the
+bands and their followers, the processors, ADD MODULE for every module, and both racks heard on their beat).
+
+**49.11 THE WEST 200 CABINET, its patches, the suitcase whole, and the WEST 200 studio** (2026-12-15). All SPL: no
+JavaScript and no engine change. `ui/spl/libraries/modular/west200-cabinet.spl` (use "west200-cabinet") builds a
+full cabinet with one word, `cabinet200(r)`: twenty panels, unpatched, returned by short names (`c.keys`, `c.fn1`,
+`c.fn2`, `c.seq` the 245, `c.long` the 246, `c.dice`, `c.env`, `c.proc`, `c.cvs`, `c.cx1`, `c.cx2`, `c.duo1`, `c.duo2`,
+`c.lpg1`, `c.lpg2`, `c.filt`, `c.shift`, `c.spec`, `c.dly`, `c.mix`), each the module's own word's jacks. A panel
+without cables costs nothing, but the 277 and the 207 put their BBD and SPRING inserts on the track as they are made,
+so `norepeats()` takes the BBD off again for a patch that leaves the 277 out.
+
+Integrated with 49.8 to 49.10 (2026-12-15): `cabinet200` makes three rows (controllers, sources, shapers) with
+`row`, so the RACK view draws the cabinet in three rows that FIT shows whole; WEST 200's tile is `studioWest200`, a
+cream cabinet of two rows with a fold and coloured jacks. On LO-RES a rack module's row counts its knobs and jacks
+in the singular for one.
+
+What bounds a patch is not the instructions (the cabinet's default voice is 240 of 512) but a voice's 192 values: the
+knobs, constants and block memories (a 245 takes about 38, a 246 about 49, each gate of a 292 7, a 291 15). Two
+complex voices with the 245, the 266, the 285 and the 257 take 169, so the default voice leaves the 246 and the second
+voice of `west-200.spl` out. A voice has 32 filters, and the 296's sixteen bands take half of them.
+
+Racks, each run from an empty machine (node tools/spl.js ui/spl/racks/NAME.spl), track 2, one held key:
+- `west-cabinet` (240 instructions, 656 cycles, 169 values): the first 281 cycling five times a second moves the 245
+  and strikes the first 292, the first 259 playing row A's tune with row B's fold through the 256 (and the panel's
+  TIMBRE), the 266's FLUCT 1 in its FM, the 285 clanging it 7 Hz; the second 259 an octave down plays row C as a bass
+  struck on stages 1 and 3, their gates added by the 257; the 207 and the 277 after.
+- `west-cabinet-bell` (96, 52 values): the 259's modulator at 1.4 times, no fold, struck every 1.2 s, the 285 moving
+  every partial up 37 Hz (a little of DOWN under it), the springs after.
+- `west-cabinet-bongos` (195, 116 values): the first 258's two sines struck through two gates by the 281's channels 1
+  and 3 at 0.12 and 0.18 s, two against three; channel 1 moves the 246, whose row A tunes the high drum.
+- `west-cabinet-drift` (132, 81 values): a self-running patch that never repeats. Channel 1 cycling over 3.2 s sweeps
+  the 259's pitch through the 256, plus the 266's HELD caught at each of its peaks; channel 3 out of step swells the
+  gate; FLUCT 1 and 2 move the FM and the fold; the 285 at 3 Hz; the 277.
+- `west-cabinet-vocoder` (279, 803 cycles, 96 values): the cabinet's 296 listens to the first 259 (struck four times a
+  second through the second 292, its pitch the 266's QUANTISED, its fold FLUCT 1); a drone, the first 258's saw an
+  octave under, goes through a second 296 added beside the cabinet, its CV 1 to 16 cabled from the first's ENV 1 to 16.
+  The two take all 32 of a voice's filters.
+- `west-suitcase` (164, 125 values): the 208 suitcase instrument whole and played from its keys, the springs its
+  reverb. The touch keys' PULSE fires the envelope that strikes the first gate, PRESSURE the AM; under each note the
+  pulser moves the five-stage sequencer eight times a second, row A on the fold and row B on the FM; the modulator's
+  triangle through the second gate, held open by the 266's stored level.
+
+The WEST 200 studio (`ui/spl/studios/west-200.spl`, a rack room on `west-cabinet`) opens the cabinet with the lead's
+cables pulled out and the first 281 fired once a bar by the key, and teaches in twelve steps while the key goes round:
+the 259 straight to the mixer, its TIMBRE and its FM INDEX turned up, then into the first 292 (silent), the gate
+struck by the 281's PEAK 1, the 281 set cycling, the 266's QUANTISED on the pitch at each pulse, the 245 in its place,
+row B's fold through the 256, FLUCT 1 in the FM, the 257 striking the bass, and a last step that only listens and waits
+for NEXT. Tests: `tests/west-racks.test.mjs` (each rack compiled LIVE and heard through the browser's engine: the
+cabinet struck every 0.2 s, round every second, its bass at 55 Hz; the bell's 110 Hz moved to 147 and struck every
+1.2 s; the bongos two against three, the low drum every 0.18 s, the high at its tunings; the drift swept over two
+octaves and not repeating; the vocoder on the voice's beat at the drone's pitch; the suitcase struck and its colour
+moving; the studio silent as it opens, heard at step 1, shut at step 4, struck five times a second at step 6, and
+heard with its bass at the end) and the UI test `rooms: WEST 200 ...`. Nothing judged by ear.
+
 ## 50. THE LIBRARY of themes and drum patterns (2026-12-11, roadmap 3)
 
 The factory's patterns, to pick from: every drum pattern of the 516 genres (307 different ones: a pattern many genres
@@ -9886,7 +10102,7 @@ refused ("NATIVE ON A ONE-SAMPLE LOOP" and so on). A loop with no Z1 is still re
 - 192 scalar registers (`NK`; 128 in version 3).
 - 8 delay lines (4 before), up to 25.6 seconds in all (6.4 before). The first 6.4 seconds are free, as before, and
   each further 0.4 second costs one cycle a sample (`linePrice`).
-- 1024 instructions (256 before), 256 for a LIVE voice (`MAXLIVE`).
+- 1024 instructions (256 before), 256 for a LIVE voice (`MAXLIVE`; 512 since 49.7).
 
 **Factory designs** (OWN, tools/make_micro_ports.mjs, ui/micro/):
 

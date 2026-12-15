@@ -920,9 +920,11 @@ void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, do
         case KIFNEG: if (kd < 0) kd = ka; break;
         case KLEN: kd = double(L[in.a].buf.size()); break;
         case KLAST: if (m > 0) kd = a[m - 1]; break;
-        case QLP: Q[in.d].lowpass(ka, im, sr); break;
-        case QHP: Q[in.d].highpass(ka, im, sr); break;
-        case QAP: Q[in.d].allpass(ka, im, sr); break;
+        // (a LIVE voice's rate is its samples a cycle, its Hz harmonics: both scaled to 48 kHz first, so the biquads'
+        // floor of 10 Hz is a fifth of a harmonic there and not the 10th)
+        case QLP: { const double s = live ? 48000 / sr : 1; Q[in.d].lowpass(ka * s, im, sr * s); break; }
+        case QHP: { const double s = live ? 48000 / sr : 1; Q[in.d].highpass(ka * s, im, sr * s); break; }
+        case QAP: { const double s = live ? 48000 / sr : 1; Q[in.d].allpass(ka * s, im, sr * s); break; }
         case BSET: for (int i = 0; i < m; ++i) d[i] = im; break;
         case BK: for (int i = 0; i < m; ++i) d[i] = ka; break;
         case BMOV: for (int i = 0; i < m; ++i) d[i] = a[i]; break;
@@ -1494,14 +1496,14 @@ void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, do
             break;
         }
         case QVAR: {
-            const double q = std::clamp(kb, .1, 128.);
-            if (im == 0) Q[in.d].lowpass(ka, q, sr);
-            else if (im == 1) Q[in.d].highpass(ka, q, sr);
-            else if (im == 2) Q[in.d].allpass(ka, q, sr);
-            else bandpass(Q[in.d], ka, q, sr);
+            const double q = std::clamp(kb, .1, 128.), s = live ? 48000 / sr : 1;
+            if (im == 0) Q[in.d].lowpass(ka * s, q, sr * s);
+            else if (im == 1) Q[in.d].highpass(ka * s, q, sr * s);
+            else if (im == 2) Q[in.d].allpass(ka * s, q, sr * s);
+            else bandpass(Q[in.d], ka * s, q, sr * s);
             break;
         }
-        case QBP: bandpass(Q[in.d], ka, im, sr); break;
+        case QBP: { const double s = live ? 48000 / sr : 1; bandpass(Q[in.d], ka * s, im, sr * s); break; }
         case BSIDE: { // (read every sample: never hoisted, never kept)
             const float* sd = side;
             if (im != 0) { const double v = sd ? 1.0 : 0.0; for (int i = 0; i < m; ++i) d[i] = v; }

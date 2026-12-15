@@ -1,0 +1,293 @@
+# THE CABINET modules, the controllers and the mixers: the 960 sequential controller, the 962 sequential switch, the 961
+# interface, the CP3 mixer, the 995 attenuators, a multiple and the 984 matrix mixer. A library (use "cabinet" brings it
+# with the rest). A sequencer's row is a control in octaves: into a 921's FREQ input it plays a tune from the key.
+use "east"
+
+# @module CABINET 960 SEQUENCER 4
+# The 960 sequential controller: eight stages a row, three rows (A, B and C), stepped RATE times a second from the key.
+# Each stage has a knob a row (A1 to C8, octaves into a FREQ input) and a switch, PLAY 1 to 8: 1 plays, 0 skips it.
+# Skip the last stages and the row starts over sooner. RESET (a gate) sends it back to stage 1. Jacks in: RATE CV
+# (octaves), RESET. Out: ROW A, ROW B, ROW C, CLOCK (a gate a stage), STAGE 1 to STAGE 8 (a gate while each plays).
+def seq960(r, name, rate)
+  role(r, "mod")
+  let m = module(r, name)
+  let hz = node(m, "rate", "HERTZ", "", "", "hz=RATE")
+  let rcv = node(m, "ratecv", "ADD", "b=RATE CV", "", "")
+  let rst = node(m, "reset", "GAIN", "in=RESET", "", "")
+  # the switches, and where each stage starts in the row (the stages before it that play)
+  let at = []
+  let n = ""
+  for k in [1, 2, 3, 4, 5, 6, 7, 8]
+    let sw = node(m, "play" + str(k), "NUMBER", "", "", "v=PLAY " + str(k))
+    set(sw, "v", 1)
+    if k == 1
+      n = sw
+    else
+      let c = node(m, "at" + str(k), "C+", "", "", "")
+      wire(n, c, 0)
+      wire(sw, c, 1)
+      at = at + [n]
+      n = c
+    end
+  end
+  # the row's ramp: once round the stages that play, RATE over their number times a second
+  let cyc = node(m, "cycle", "C/", "", "", "")
+  let ramp = node(m, "ramp", "VCO", "", "", "")
+  let half = node(m, "half", "Cx", "", "", "")
+  let steps = formula(m, "steps", "(A + 1) * B", "")
+  set(half, "b", 0.5)
+  wire(hz, cyc, 0)
+  wire(n, cyc, 1)
+  wire(cyc, ramp, 0)
+  wire(rcv, ramp, 1)
+  wire(rst, ramp, 3)
+  wire(n, half, 0)
+  design.wire from=ramp out=0 to=steps in=0
+  wire(half, steps, 1)
+  # stage by stage: past the next stage's start; this stage's gate, on from its start to the next's, read as a control
+  # (a sample at a time as the voice runs); and each row's knob while the gate is on. The rows are controls, so the
+  # stages' gates need not be held as signals while three rows are added up
+  let j = {ratecv: jack(rcv, 1), reset: jack(rst, 0), cyc: cyc, rst: rst, rcv: rcv, stages: []}
+  let rows = ["A", "B", "C"]
+  let accs = ["", "", ""]
+  let prev = ""
+  for k in [1, 2, 3, 4, 5, 6, 7, 8]
+    let next = ""
+    if k < 8
+      next = node(m, "past" + str(k + 1), "GREATER", "", "", "")
+      wire(steps, next, 0)
+      wire(at[k - 1], next, 1)
+    end
+    let f = "A - B"
+    if k == 1
+      f = "1 - B"
+    end
+    if k == 8
+      f = "A"
+    end
+    let gate = formula(m, "stage" + str(k), f, "out=STAGE " + str(k))
+    if k > 1
+      wire(prev, gate, 0)
+    end
+    if k < 8
+      wire(next, gate, 1)
+    end
+    j.stages = j.stages + [jack(gate, 0)]
+    let on = node(m, "on" + str(k), "CONTROL", "", "", "")
+    wire(gate, on, 0)
+    for row in rows as q
+      let g = node(m, lower(row) + str(k), "Cx", "", "", "b=" + row + str(k))
+      set(g, "b", 0)
+      wire(on, g, 0)
+      if k == 1
+        accs[q] = g
+      else
+        let outs = ""
+        if k == 8
+          outs = "v=ROW " + row
+        end
+        let s = node(m, lower(row) + "s" + str(k), "C+", "", outs, "")
+        wire(accs[q], s, 0)
+        wire(g, s, 1)
+        accs[q] = s
+      end
+    end
+    prev = next
+  end
+  for row in rows as q
+    j["row" + lower(row)] = jack(accs[q], 0)
+  end
+  # the clock: a gate each stage, RATE times a second, started again by RESET
+  let clk = node(m, "clk", "VCO", "", "", "")
+  let c = node(m, "clock", "GREATER", "", "out=CLOCK", "")
+  wire(hz, clk, 0)
+  wire(rcv, clk, 1)
+  wire(rst, clk, 3)
+  design.wire from=clk out=1 to=c in=0
+  set(hz, "hz", rate)
+  j.clock = jack(c, 0)
+  return j
+end
+
+# THE 962 SWITCH
+# The 962 sequential switch: three inputs, one at a time to OUT, moving on each time a 960's row starts over, so its
+# three rows play one after another as a row of 24. It is wired behind the panel to the 960 made before it in the
+# rack. Jacks in: IN 1, IN 2, IN 3. Out: OUT, and STAGE 1 to STAGE 3 (a gate while each input is out).
+def switch962(r, name, seq)
+  role(r, "mod")
+  let m = module(r, name)
+  # (the inputs first: what they read is worked out before the switch's own signals are held)
+  let i1 = node(m, "in1", "GAIN", "in=IN 1", "", "")
+  let i2 = node(m, "in2", "GAIN", "in=IN 2", "", "")
+  let i3 = node(m, "in3", "GAIN", "in=IN 3", "", "")
+  let d1 = formula(m, "d1", "B - A", "")
+  let d2 = formula(m, "d2", "B - A", "")
+  let third = node(m, "third", "Cx", "", "", "")
+  let osc = node(m, "osc", "VCO", "", "", "")
+  let t1 = node(m, "t1", "NUMBER", "", "", "")
+  let t2 = node(m, "t2", "NUMBER", "", "", "")
+  let g1 = node(m, "g1", "GREATER", "", "", "")
+  let g2 = node(m, "g2", "GREATER", "", "", "")
+  let m1 = node(m, "m1", "MULT", "", "", "")
+  let m2 = node(m, "m2", "MULT", "", "", "")
+  let s1 = node(m, "s1", "ADD", "", "", "")
+  let s2 = node(m, "s2", "ADD", "", "out=OUT", "")
+  let st1 = formula(m, "stage1", "1 - A", "out=STAGE 1")
+  let st2 = formula(m, "stage2", "A - B", "out=STAGE 2")
+  let st3 = formula(m, "stage3", "A", "out=STAGE 3")
+  set(third, "b", 1 / 3)
+  set(t1, "v", -1 / 3)
+  set(t2, "v", 1 / 3)
+  wire(seq.cyc, third, 0)
+  wire(third, osc, 0)
+  wire(seq.rcv, osc, 1)
+  wire(seq.rst, osc, 3)
+  for p in [[g1, t1], [g2, t2]]
+    design.wire from=osc out=0 to=p[0] in=0
+    wire(p[1], p[0], 1)
+  end
+  wire(i1, d1, 0)
+  wire(i2, d1, 1)
+  wire(i2, d2, 0)
+  wire(i3, d2, 1)
+  wire(g1, m1, 0)
+  wire(d1, m1, 1)
+  wire(g2, m2, 0)
+  wire(d2, m2, 1)
+  wire(i1, s1, 0)
+  wire(m1, s1, 1)
+  wire(s1, s2, 0)
+  wire(m2, s2, 1)
+  wire(g1, st1, 0)
+  wire(g1, st2, 0)
+  wire(g2, st2, 1)
+  wire(g2, st3, 0)
+  return {in1: jack(i1, 0), in2: jack(i2, 0), in3: jack(i3, 0), out: jack(s2, 0), stages: [jack(st1, 0), jack(st2, 0), jack(st3, 0)]}
+end
+
+# @module CABINET 961 INTERFACE 0.5 0.01
+# The 961 interface: any signal made a trigger. GATE is on while IN is over THRESHOLD; TRIGGER is a short pulse,
+# LENGTH seconds, each time it goes over (a drum's hits firing an envelope). Jacks: IN; GATE, TRIGGER.
+# Knobs: THRESHOLD, LENGTH.
+def interface961(r, name, threshold, length)
+  role(r, "util")
+  let m = module(r, name)
+  let i = node(m, "in", "GAIN", "in=IN", "", "")
+  let t = node(m, "t", "NUMBER", "", "", "v=THRESHOLD")
+  let g = node(m, "gate", "GREATER", "", "out=GATE", "")
+  let f = node(m, "f", "FUNC", "", "", "fall=LENGTH")
+  let lo = node(m, "lo", "NUMBER", "", "", "")
+  let p = node(m, "trig", "GREATER", "", "out=TRIGGER", "")
+  set(t, "v", threshold)
+  set(f, "rise", 0.0002)
+  set(f, "fall", length)
+  set(lo, "v", 0.001)
+  wire(i, g, 0)
+  wire(t, g, 1)
+  wire(g, f, 0)
+  wire(f, p, 0)
+  wire(lo, p, 1)
+  return {input: jack(i, 0), gate: jack(g, 0), trigger: jack(p, 0)}
+end
+
+# @module CABINET CP3 MIXER
+# The CP3 console mixer: four signals, a level each, OUTPUT the whole, and the same upside down at INVERTED.
+# Jacks: IN 1 to IN 4; OUT, INVERTED. Knobs: LEVEL 1 to LEVEL 4, OUTPUT.
+def mixercp3(r, name)
+  role(r, "mix")
+  let m = module(r, name)
+  let gs = []
+  for k in [1, 2, 3, 4]
+    let g = node(m, "g" + str(k), "GAIN", "in=IN " + str(k), "", "amt=LEVEL " + str(k))
+    set(g, "amt", 0.5)
+    gs = gs + [g]
+  end
+  let s1 = node(m, "s1", "ADD", "", "", "")
+  let s2 = node(m, "s2", "ADD", "", "", "")
+  let s3 = node(m, "s3", "ADD", "", "", "")
+  let o = node(m, "out", "GAIN", "", "out=OUT", "amt=OUTPUT")
+  let inv = node(m, "inv", "GAIN", "", "out=INVERTED", "")
+  set(o, "amt", 1)
+  set(inv, "amt", -1)
+  wire(gs[0], s1, 0)
+  wire(gs[1], s1, 1)
+  wire(gs[2], s2, 0)
+  wire(gs[3], s2, 1)
+  wire(s1, s3, 0)
+  wire(s2, s3, 1)
+  wire(s3, o, 0)
+  wire(o, inv, 0)
+  return {in1: jack(gs[0], 0), in2: jack(gs[1], 0), in3: jack(gs[2], 0), in4: jack(gs[3], 0), out: jack(o, 0), inverted: jack(inv, 0)}
+end
+
+# @module CABINET 995 ATTENUATORS
+# The 995: three attenuators, a level each between a cable's two ends (a sequencer's row made a smaller interval, an
+# envelope made a gentler sweep). Jacks: IN 1 to IN 3; OUT 1 to OUT 3. Knobs: LEVEL 1 to LEVEL 3.
+def attenuators995(r, name)
+  role(r, "util")
+  let m = module(r, name)
+  let j = {}
+  for k in [1, 2, 3]
+    let n = str(k)
+    let g = node(m, "g" + n, "GAIN", "in=IN " + n, "out=OUT " + n, "amt=LEVEL " + n)
+    set(g, "amt", 0.5)
+    j["in" + n] = jack(g, 0)
+    j["out" + n] = jack(g, 0)
+  end
+  return j
+end
+
+# @module CABINET MULTIPLE
+# A multiple: one signal to four jacks, to send a gate or a pitch to several modules. Jacks: IN; OUT 1 to OUT 4.
+def multiple(r, name)
+  role(r, "util")
+  let m = module(r, name)
+  let first = node(m, "o1", "GAIN", "in=IN", "out=OUT 1", "")
+  let j = {input: jack(first, 0), out1: jack(first, 0)}
+  for k in [2, 3, 4]
+    let g = node(m, "o" + str(k), "GAIN", "", "out=OUT " + str(k), "")
+    wire(first, g, 0)
+    j["out" + str(k)] = jack(g, 0)
+  end
+  return j
+end
+
+# @module CABINET 984 MATRIX
+# The 984 matrix mixer: four inputs (A to D) into four outputs, a level at each crossing (B3: input B into output 3).
+# It starts with each input to its own output. Jacks: IN A to IN D; OUT 1 to OUT 4. Knobs: A1 to D4.
+def matrix984(r, name)
+  role(r, "mix")
+  let m = module(r, name)
+  let ins = []
+  let j = {}
+  for a in ["A", "B", "C", "D"]
+    let i = node(m, "in" + lower(a), "GAIN", "in=IN " + a, "", "")
+    ins = ins + [i]
+    j["in" + lower(a)] = jack(i, 0)
+  end
+  for o in [1, 2, 3, 4]
+    let acc = ""
+    for a in ["A", "B", "C", "D"] as k
+      let g = node(m, lower(a) + str(o), "GAIN", "", "", "amt=" + a + str(o))
+      set(g, "amt", 0)
+      if k + 1 == o
+        set(g, "amt", 1)
+      end
+      wire(ins[k], g, 0)
+      if k == 0
+        acc = g
+      else
+        let outs = ""
+        if k == 3
+          outs = "out=OUT " + str(o)
+        end
+        let s = node(m, "s" + str(o) + lower(a), "ADD", "", outs, "")
+        wire(acc, s, 0)
+        wire(g, s, 1)
+        acc = s
+      end
+    end
+    j["out" + str(o)] = jack(acc, 0)
+  end
+  return j
+end

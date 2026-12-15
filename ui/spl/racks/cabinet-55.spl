@@ -1,0 +1,47 @@
+# CABINET 55: the big cabinet, thirty modules in the order of its rows (the word cabinet55 builds them). A driver and
+# three slave oscillators (the key, a fifth up, an octave down) under one pitch; the 960 sequencer playing them through
+# an attenuator, its clock firing the envelopes; the pair of filters coupled into a band that an envelope sweeps; the
+# 914 filter bank and the spring's chirp after the amplifier. The rest (a second 921, the LFO, noise, the matrix, the
+# follower, the trigger delay, the switch that chains the rows) waits on the rails for cables. Its classic patches are
+# the racks cabinet-55-bass, -sequence, -drone, -burble and -sync.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/cabinet-55.spl
+# @icon T_OSC
+# @title Cabinet 55
+# @about Thirty modules of a big cabinet: a sequencer, a filter coupler, a fixed filter bank.
+use "cabinet-systems"
+
+track.select t=1
+let r = rack("CABINET 55")
+style(r, "east")
+let pan = panel(r, ["SHAPE"], [])
+design.control k=0 label="Ribbon" group="Controllers" unit="%" tip="Slide the ribbon to bend every oscillator up or down."
+let c = cabinet55(r, 6)
+
+# the sequence: row A a tune in octaves (0, a minor third, a fifth, an octave ...), made smaller by an attenuator
+seqrow("a", [0, 0.25, 0.583, 0, 1, 0.583, 0.25, 0.833])
+set(cabnode("995 ATTENUATORS", "g1"), "amt", 1)
+patch(c.seq.rowa, c.att.in1)
+patch(c.att.out1, c.drv.freq1)
+patch(c.rib.pitch, c.drv.freq2)
+# the bank into the mixer, through the coupled band, the amplifier, the fixed filters and the chirp
+patch(c.osc1.saw, c.mix.in1)
+patch(c.osc2.pulse, c.mix.in2)
+patch(c.osc3.saw, c.mix.in3)
+set(cabnode("CP3 MIXER", "g3"), "amt", 0.4)
+patch(c.mix.out, c.cpl.input)
+set(cabnode("904C COUPLER", "freq"), "v", 3)
+set(cabnode("904C COUPLER", "bw"), "v", 3)
+patch(c.seq.clock, c.mult.input)
+patch(c.mult.out1, c.env1.trigger)
+patch(c.mult.out2, c.env2.trigger)
+patch(c.env2.out, c.cpl.cv)
+patch(c.cpl.out, c.vca1.in1)
+patch(c.env1.out, c.vca1.cv1)
+patch(c.vca1.out, c.bank.input)
+patch(c.bank.out, c.rev.input)
+patch(c.rev.out, r.out)
+
+play(r, 900)
+pattern.len value=16
+note.add notes=[{s: 0, n: 45, l: 16, v: 110}]
+say "CABINET 55: " + str(len(song.micro[len(song.micro) - 1].graph.nodes)) + " nodes, " + str(song.micro[len(song.micro) - 1].cost) + " cycles on " + song.tracks[1].name

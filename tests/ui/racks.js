@@ -3,6 +3,8 @@
 // compiled; on its track a TABLE operator playing it LIVE; and, through the browser's engine, heard.
 'use strict';
 const fs = require('fs'), path = require('path');
+// a 36-module cabinet to look at (the rack view's test): three rows of twelve, cables across the rows
+const RACK36 = "# A 36-module test cabinet for the rack view: three rows of twelve, cables across the rows\nuse \"cabinet\"\ntrack.select t=1\nlet r = rack(\"RACK 36\")\nstyle(r, \"east\")\nlet keys = keyboard951(r, \"951 KEYBOARD\")\nlet rib = ribbon956(r, \"956 RIBBON\", 0)\nlet drv = driver921a(r, \"921A DRIVER\")\nlet o1 = bank921b(r, \"921B OSC 1\", drv, 1)\nlet o2 = bank921b(r, \"921B OSC 2\", drv, 1.5)\nlet o3 = bank921b(r, \"921B OSC 3\", drv, 0.5)\nlet v1 = vco921(r, \"921 VCO 1\", 1)\nlet v2 = vco921(r, \"921 VCO 2\", 2)\nlet v3 = vco921(r, \"921 VCO 3\", 0.5)\nlet lfo = lfo901(r, \"901 LFO\", 5)\nlet nz = noise903a(r, \"903A NOISE\")\nlet nz2 = noise903a(r, \"903A NOISE 2\")\nrow(r)\nlet mix = mixercp3(r, \"CP3 MIXER\")\nlet mix2 = mixercp3(r, \"CP3 MIXER 2\")\nlet lp = lowpass904a(r, \"904A LOW PASS\")\nlet hp = highpass904b(r, \"904B HIGH PASS\")\nlet cpl = coupler904c(r, \"904C COUPLER\", lp, hp, 0)\nlet lp2 = lowpass904a(r, \"904A LOW PASS 2\")\nlet bank = filterbank914(r, \"914 FILTER BANK\")\nlet fixed = fixedfilter907(r, \"907 FIXED FILTER\")\nlet vca1 = vca902(r, \"902 VCA 1\")\nlet vca2 = vca902(r, \"902 VCA 2\")\nlet vca3 = vca902(r, \"902 VCA 3\")\nlet rev = reverb905(r, \"905 REVERB\")\nrow(r)\nlet env1 = envelope911(r, \"911 ENVELOPE 1\", 4, 180, 0.4, 220)\nlet env2 = envelope911(r, \"911 ENVELOPE 2\", 2, 260, 0.1, 300)\nlet env3 = envelope911(r, \"911 ENVELOPE 3\", 20, 600, 0.7, 900)\nlet dly = trigdelay911a(r, \"911A DELAY\", 0.25, 0.5)\nlet fol = follower912(r, \"912 FOLLOWER\", 20, 0.1)\nlet seq = seq960(r, \"960 SEQUENCER\", 6)\nlet sw = switch962(r, \"962 SWITCH\", seq)\nlet face = interface961(r, \"961 INTERFACE\", 0.5, 0.01)\nlet att = attenuators995(r, \"995 ATTENUATORS\")\nlet mult = multiple(r, \"MULTIPLE 1\")\nlet mult2 = multiple(r, \"MULTIPLE 2\")\nlet mx = matrix984(r, \"984 MATRIX\")\npatch(seq.rowa, att.in1)\npatch(att.out1, drv.freq1)\npatch(o1.saw, mix.in1)\npatch(o2.pulse, mix.in2)\npatch(o3.saw, mix.in3)\npatch(mix.out, cpl.input)\npatch(seq.clock, mult.input)\npatch(mult.out1, env1.trigger)\npatch(mult.out2, env2.trigger)\npatch(env2.out, cpl.cv)\npatch(cpl.out, vca1.in1)\npatch(env1.out, vca1.cv1)\npatch(vca1.out, bank.input)\npatch(bank.out, rev.input)\npatch(rev.out, r.out)\n";
 module.exports = (H, assert) => {
   const T = {}, M = H.M, V = H.V, A = window.S88App, C = window.S88C, Doc = window.S88Doc;
   const root = path.join(__dirname, '..', '..', 'ui');
@@ -169,6 +171,86 @@ module.exports = (H, assert) => {
       assert(!has('noise.lvl.0', 'mixer.g3.0') && has('noise.lvl.0', 'vcf.cv2.0'), 'a plug dragged from one input to another moves there');
       V.undo(); H.frames(1); assert(has('noise.lvl.0', 'mixer.g3.0') && !has('noise.lvl.0', 'vcf.cv2.0'), 'undo puts it back');
     } finally { U.design.view = view0; U.design.tool = tool0; U.design.prog = prog0; U.design.sel = ''; U.design.wire = null; A.setSong(start); H.frames(1); }
+  };
+  // a big cabinet (the whole East Coast modular, 2026-12-15): 36 modules in three rows, as the cabinet is built.
+  // The rack view keeps its rows, scrolls both ways and zooms (the wheel, a drag on the empty panel, FIT, the bar's
+  // buttons), finds a module by name, says where a cable's far end is, and follows a cable in the hand to the edge so
+  // a cable is patched from one row to a jack off the view on another
+  const BIG = RACK36;
+  T['racks: a big cabinet keeps its rows; the RACK view scrolls, zooms and FITs, finds a module, and patches across rows off the view'] = async () => {
+    const start = V.clone(M.song), K = H.K, U = H.U, view0 = U.design.view, tool0 = U.design.tool, prog0 = U.design.prog;
+    const lints = (/** @type {string} */ what) => { K.lint.clear(); K.cmdless.clear(); K.tipless.clear(); H.frames(1); K.overlaps.clear(); K.bounds.clear(); H.frames(1);
+      assert.deepStrictEqual([[...K.lint.keys()], [...K.cmdless], [...K.tipless], [...K.overlapCheck()], [...K.boundsCheck()]], [[], [], [], [], []], 'the lints hold on ' + what + ' ' + JSON.stringify([...K.lint.values()])); };
+    try {
+      await C.exec('song.init', {}, { confirmed: true }); H.frames(1);
+      // a small rack as it was: no bar of tools over it
+      const e = await A.splRun(fs.readFileSync(path.join(root, 'spl', 'racks', 'east.spl'), 'utf8')); assert(e.ok, e.error);
+      H.page('design'); C.exec('design.view', { value: 1 }); H.frames(2);
+      assert(H.hit('rk.m.VCF') && !H.hit('rk.fit') && !H.hit('rk.sbx.thumb'), 'EAST whole, with no bar of tools and no sideways bar');
+      await C.exec('song.init', {}, { confirmed: true }); H.frames(1);
+      const r = await A.splRun(BIG); assert(r.ok, 'the big rack, line ' + r.line + ': ' + r.error);
+      H.page('design'); C.exec('design.view', { value: 1 }); H.frames(2);
+      const g = () => M.song.micro[M.song.micro.length - 1].graph, R = A.rackOf(g(), 'VOICE'), key = 'design:' + U.design.prog, P = () => /** @type {any} */ (V.rackPlace(key));
+      assert.strictEqual(R.modules.length, 38, 'KEYS, 36 modules and OUT');
+      assert.deepStrictEqual([...new Set(R.modules.map((/** @type {RackModuleT} */ m) => m.row || 0))], [0, 1, 2], 'three rows, as the script says them');
+      for (const id of ['rk.find', 'rk.zoomOut', 'rk.zoomIn', 'rk.fit', 'rk.full', 'rk.sbx.thumb', 'rk.sby.thumb']) assert(H.hit(id), 'over and beside a big rack: ' + id);
+      lints('the big rack at its own size');
+      // FIT, beside the list of designs and the settings: as small as it goes (a map of the cabinet)
+      H.clickId('rk.fit'); H.frames(1);
+      const z0 = P().z; assert(z0 < 0.5 && z0 >= 0.2, 'fitted, narrow: ' + z0);
+      lints('the big rack, fitted narrow');
+      // WIDE: the page's whole width for the rack (the list of designs and the column beside it put away). FIT: every
+      // module's name on the view at once, the rows kept (a row's modules level, each row under the one before)
+      H.clickId('rk.wide'); H.frames(1); H.clickId('rk.fit'); H.frames(1);
+      assert(U.design.rackWide && P().z > z0 + 0.1 && !K.hits.some((/** @type {any} */ q) => /^dz\.list/.test(q.id)), 'WIDE, fitted: ' + z0 + ' to ' + P().z);
+      const top = (/** @type {string} */ n) => { const h = H.hit('rk.m.' + n); assert(h, n + ' on the view, at ' + JSON.stringify(P())); return h.y; };
+      for (const m of R.modules) top(m.name);
+      assert(top('921B OSC 1') === top('901 LFO') && top('CP3 MIXER') === top('905 REVERB') && top('911 ENVELOPE 1') === top('984 MATRIX'), 'a row level');
+      assert(top('921B OSC 1') < top('CP3 MIXER') && top('CP3 MIXER') < top('911 ENVELOPE 1') && top('984 MATRIX') === top('OUT'), 'row under row, OUT on the last');
+      assert(!H.hit('rk.sbx.thumb') && !H.hit('rk.sby.thumb'), 'no bars when it fits');
+      lints('the big rack, wide and fitted');
+      // the bar's buttons, and the wheel with Ctrl (a trackpad's pinch) about the pointer
+      H.clickId('rk.full'); H.frames(1); assert.strictEqual(P().z, 1, '100%');
+      H.clickId('rk.zoomOut'); H.frames(1); assert(P().z < 1, 'smaller: ' + P().z);
+      H.clickId('rk.zoomIn'); H.frames(1); assert(Math.abs(P().z - 1) < 1e-6, 'bigger again: ' + P().z);
+      /** a place on the empty panel (the rack under nothing else) @returns {[number, number]} */
+      const empty = () => { const b = H.hit('rk.rack'); for (let yy = b.y + b.h - 3; yy > b.y; yy -= 3) for (let xx = b.x + 3; xx < b.x + b.w; xx += 5) { const f = K.find(xx, yy); if (f && f.id === 'rk.rack') return [xx, yy]; } throw new Error('no empty panel'); };
+      { const [x, y] = empty(); H.move(x, y); K.wheel(x, y, 0, -1, { ctrlKey: true }); H.frames(1); assert(P().z > 1, 'Ctrl and the wheel: bigger ' + P().z);
+        K.wheel(x, y, 0, 1, { ctrlKey: true }); K.wheel(x, y, 0, 1, { ctrlKey: true }); H.frames(1); assert(P().z < 1, 'and smaller ' + P().z); }
+      C.exec('design.rackZoom', { value: 100 }); H.frames(1);
+      // scrolled: the wheel down, sideways, and a drag on the empty panel
+      { const [x, y] = empty(), y0 = P().y, x0 = P().x; K.wheel(x, y, 0, 1); H.frames(1); assert(P().y > y0, 'the wheel scrolls down: ' + y0 + ' to ' + P().y);
+        K.wheel(x, y, 60, 0); H.frames(1); assert(P().x > x0, 'sideways: ' + x0 + ' to ' + P().x); }
+      { const [x, y] = empty(), x0 = P().x; H.drag(x, y, x - 120, y); assert(Math.abs(P().x - (x0 + 120)) < 2, 'the panel dragged left: ' + x0 + ' to ' + P().x); }
+      // found by name: scrolled to, its first node selected; the FIND menu lists every module
+      const findAt = (/** @type {string} */ n) => R.modules.find((/** @type {RackModuleT} */ m) => m.name === n);
+      C.exec('design.rackFind', { name: '984' }); H.frames(1);
+      assert(H.hit('rk.m.984 MATRIX') && U.design.sel === findAt('984 MATRIX').nodes[0], 'FIND 984: the matrix on the view and selected');
+      H.clickId('rk.find'); H.frames(1); assert(K.menu && K.menu.opts.length === 38, 'the FIND menu: every module ' + (K.menu && K.menu.opts.length)); K.menu = null; H.frames(1);
+      C.exec('design.rackFind', { name: '951 KEYBOARD' }); H.frames(1); assert.deepStrictEqual([P().x, P().y], [0, 0], 'back at the first module');
+      // a cable's far end, off the view: the jack under the pointer lights its cable, a tag at the edge names the
+      // module there, a click on the tag goes to it
+      const jack = (/** @type {string} */ mod, /** @type {string} */ name, /** @type {string} */ dir) => { const j = findAt(mod).jacks.find((/** @type {RackJackT} */ q) => q.name === name && q.dir === dir); assert(j, mod + ' ' + name); return (dir === 'out' ? 'rk.o.' : 'rk.i.') + j.node + '.' + j.port; };
+      { const id = jack('921A DRIVER', 'FREQ 1', 'in'), h = H.hit(id); assert(h, 'the driver\'s FREQ 1 on the view');
+        assert(!H.hit('rk.m.995 ATTENUATORS'), 'its other end off the view');
+        H.move(h.x + h.w / 2, h.y + h.h / 2 + 3); H.frames(1);
+        assert(H.hit('rk.end1') && H.texts.some(t => /995 ATTENUATORS/.test(t.s)), 'a tag at the edge names the far end: ' + H.texts.filter(t => /[<>^v] /.test(t.s)).map(t => t.s));
+        H.clickId('rk.end1'); H.frames(1); assert(H.hit(jack('995 ATTENUATORS', 'OUT 1', 'out')), 'the tag goes to the far end'); }
+      // patched from row one to a jack off the view on row three: the cable in the hand held at the edge, the view
+      // follows it there; let go on the jack
+      C.exec('design.rackFind', { name: '951 KEYBOARD' }); H.frames(1);
+      const from = jack('921B OSC 2', 'TRIANGLE', 'out'), to = jack('984 MATRIX', 'IN A', 'in'), tn = to.split('.').slice(2, -1).join('.');
+      assert(H.hit(from) && !H.hit(to), 'the matrix\'s IN A off the view ' + JSON.stringify(P()) + JSON.stringify(H.hit(to)) + JSON.stringify(H.hit('rk.rack')));
+      const a = H.hit(from), rk = H.hit('rk.rack'); H.down(a.x + a.w / 2, a.y + a.h / 2); H.move(a.x + a.w / 2 + 20, a.y + a.h / 2); H.frames(1);
+      let n = 0; for (; n < 400; ++n) { H.move(rk.x + rk.w - 6, rk.y + rk.h - 6); H.frames(1); const t = H.hit(to); if (t && t.x + t.w < rk.x + rk.w - 50 && t.y + t.h < rk.y + rk.h - 50) break; if (P().x >= 1e9) break; }
+      const t = H.hit(to); assert(t, 'the view followed the cable to the matrix (' + n + ' frames, at ' + Math.round(P().x) + ',' + Math.round(P().y) + ')');
+      H.move(t.x + t.w / 2, t.y + t.h / 2); H.frames(1); const t2 = H.hit(to); H.up(t2.x + t2.w / 2, t2.y + t2.h / 2); H.frames(1);
+      assert(g().wires.some((/** @type {MicroWire} */ w) => w.from === a.id.split('.').slice(2, -1).join('.') && w.to === tn), 'patched across the rows: ' + A.rackSay(g()).filter(x => /MATRIX/.test(x)));
+      assert(A.rackSay(g()).includes('921B OSC 2 TRIANGLE INTO 984 MATRIX IN A'), 'and read aloud');
+      lints('the big rack, patched across');
+      // the rows written back: TO SCRIPT says them, so the script makes the same cabinet
+      assert(/ row=2/.test(A.rackScript(A.designProg(M.song))), 'the script says the rows');
+    } finally { U.design.view = view0; U.design.tool = tool0; U.design.prog = prog0; U.design.sel = ''; U.design.wire = null; U.design.rackWide = 0; K.menu = null; A.setSong(start); H.frames(1); }
   };
   return T;
 };

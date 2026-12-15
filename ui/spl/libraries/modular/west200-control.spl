@@ -1,0 +1,348 @@
+# THE WEST 200 modules that make voltages and time: the 281 quad function generator, the 280 envelope, the 208's
+# pulser and envelope, the 245, 246 and 208 sequential voltage sources, the 257 voltage processor and the 256 control
+# voltage mixer. A library (use "west200" brings it with the rest).
+use "racks"
+
+# a signal made a control voltage leaving the module (as west200's: here too, as this library is used on its own)
+def cvleave(m, part, src, name)
+  let c = node(m, part, "CONTROL", "", "v=" + name, "")
+  wire(src, c, 0)
+  return c
+end
+
+# ---- the function generators
+
+# A function generator, channel C of module M: fired by a pulse at its PULSE IN (cabled from the key's GATE, KEY), up
+# over ATTACK seconds and down over DECAY. MODE 0 transient (it runs once each pulse), 1 cycling (again and again, a
+# low oscillator), 2 sustained (held at the top while the pulse is). OUT the voltage, PEAK a pulse as it reaches the
+# top. LEAD: another channel's FUNC: with QUAD (0 or 1) at 1 this one is fired as that one is half way up, a quarter
+# of a cycle behind it when they cycle together. Returns its nodes and jacks
+def channel(m, c, key, mode, attack, decay, lead)
+  let tr = node(m, "trig" + c, "GAIN", "in=PULSE IN " + c, "", "")
+  wire(key, tr, 0)
+  let fire = tr
+  let q = ""
+  if lead != ""
+    q = node(m, "quad" + c, "NUMBER", "", "", "v=QUAD " + c)
+    let half = node(m, "half" + c, "NUMBER", "", "", "")
+    let gt = node(m, "gt" + c, "GREATER", "", "", "")
+    fire = node(m, "fire" + c, "MIX", "", "", "")
+    set(q, "v", 0)
+    set(half, "v", 0.5)
+    wire(lead, gt, 0)
+    wire(half, gt, 1)
+    wire(tr, fire, 0)
+    wire(gt, fire, 1)
+    wire(q, fire, 2)
+  end
+  let f = node(m, "f" + c, "FUNC", "", "", "mode=MODE " + c + ",rise=ATTACK " + c + ",fall=DECAY " + c)
+  let top = node(m, "top" + c, "NUMBER", "", "", "")
+  let peak = node(m, "peak" + c, "GREATER", "", "out=PEAK " + c, "")
+  set(f, "mode", mode)
+  set(f, "rise", attack)
+  set(f, "fall", decay)
+  set(top, "v", 0.95)
+  wire(fire, f, 0)
+  wire(f, peak, 0)
+  wire(top, peak, 1)
+  let o = cvleave(m, "out" + c, f, "OUT " + c)
+  return {f: f, trig: jack(tr, 0), out: jack(o, 0), peak: jack(peak, 0)}
+end
+
+# @module WEST 281 FUNCS
+# The 281 quad function generator: four attack and decay generators, each fired by a pulse (the key until another
+# is cabled). MODE 0 transient, 1 cycling, 2 sustained while the pulse is held. In pairs (1 and 2, 3 and 4) QUAD 2 and
+# QUAD 4 at 1 fire the second as the first is half way up: cycling together, a quarter cycle apart.
+# Jacks in: PULSE IN 1 to 4. Out: OUT 1 to 4 (0 to 1), PEAK 1 to 4 (a pulse at the top).
+# Knobs: MODE, ATTACK and DECAY of each (seconds), QUAD 2, QUAD 4.
+def functions281(r, name)
+  role(r, "env")
+  let m = module(r, name)
+  let key = node(m, "key", "GATE", "", "", "")
+  let j = {}
+  let lead = ""
+  for k in range(4)
+    let c = str(k + 1)
+    let ch = channel(m, c, key, 0, 0.005, 0.4, lead)
+    lead = ""
+    if k % 2 == 0
+      lead = ch.f
+    end
+    j["trig" + c] = ch.trig
+    j["out" + c] = ch.out
+    j["peak" + c] = ch.peak
+  end
+  return j
+end
+
+# @module WEST 208 ENV 0.005 0.5
+# The 208's envelope generator: up over ATTACK, down over DECAY, fired by the key or a pulse. MODE 0 transient, 1
+# cycling, 2 sustained while the pulse is held. Jacks in: PULSE IN 1. Out: OUT 1, PEAK 1.
+# Knobs: MODE 1, ATTACK 1, DECAY 1.
+def envelope208(r, name, attack, decay)
+  role(r, "env")
+  let m = module(r, name)
+  let key = node(m, "key", "GATE", "", "", "")
+  let ch = channel(m, "1", key, 0, attack, decay, "")
+  return {trig: ch.trig, out: ch.out, peak: ch.peak}
+end
+
+# @module WEST 280 ENV 0.01 0.3 0.8
+# The 280 envelope generator: ATTACK, SUSTAIN and DECAY. Up over ATTACK when a pulse comes, held at the top for as
+# long as the pulse is and SUSTAIN seconds more, then down over DECAY. Fired by the key until another is cabled.
+# Jacks in: PULSE IN. Out: OUT. Knobs: ATTACK, SUSTAIN, DECAY.
+def envelope280(r, name, attack, sustain, decay)
+  role(r, "env")
+  let m = module(r, name)
+  let key = node(m, "key", "GATE", "", "", "")
+  let tr = node(m, "trig", "GAIN", "in=PULSE IN", "", "")
+  let s = node(m, "stretch", "SLEW", "", "", "down=SUSTAIN")
+  let lo = node(m, "lo", "NUMBER", "", "", "")
+  let held = node(m, "held", "GREATER", "", "", "")
+  let f = node(m, "f", "FUNC", "", "", "rise=ATTACK,fall=DECAY")
+  set(s, "up", 0)
+  set(s, "down", sustain)
+  set(lo, "v", 0.0001)
+  set(f, "mode", 2)
+  set(f, "rise", attack)
+  set(f, "fall", decay)
+  wire(key, tr, 0)
+  wire(tr, s, 0)
+  wire(s, held, 0)
+  wire(lo, held, 1)
+  wire(held, f, 0)
+  let o = cvleave(m, "out", f, "OUT")
+  return {trig: jack(tr, 0), out: jack(o, 0)}
+end
+
+# @module WEST 208 PULSER 0.25
+# The 208's pulser: a pulse every PERIOD seconds while MODE is 1 (cycling), or one PERIOD after a pulse or the key
+# fires it at MODE 0. PULSE is the last tenth of each period, so a sequencer it moves plays its first stage first.
+# RAMP falls across the period, 1 to 0. Jacks in: PULSE IN. Out: PULSE, RAMP. Knobs: MODE, PERIOD.
+def pulser208(r, name, period)
+  role(r, "mod")
+  let m = module(r, name)
+  let key = node(m, "key", "GATE", "", "", "")
+  let tr = node(m, "trig", "GAIN", "in=PULSE IN", "", "")
+  let f = node(m, "f", "FUNC", "", "", "mode=MODE,fall=PERIOD")
+  let tenth = node(m, "tenth", "NUMBER", "", "", "")
+  let low = node(m, "low", "GREATER", "", "", "")
+  let some = node(m, "some", "GREATER", "", "", "")
+  let p = node(m, "pulse", "AND", "", "out=PULSE", "")
+  set(f, "mode", 1)
+  set(f, "rise", 0.0002)
+  set(f, "fall", period)
+  set(tenth, "v", 0.1)
+  wire(key, tr, 0)
+  wire(tr, f, 0)
+  wire(tenth, low, 0)
+  wire(f, low, 1)
+  wire(f, some, 0)
+  wire(low, p, 0)
+  wire(some, p, 1)
+  let o = cvleave(m, "ramp", f, "RAMP")
+  return {trig: jack(tr, 0), pulse: jack(p, 0), ramp: jack(o, 0)}
+end
+
+# ---- the sequential voltage sources
+
+# A sequential voltage source of STAGES stages and ROWS rows in module M, moved on a stage by each pulse at PULSE IN
+# and back to the first by a pulse at RESET. There is no counter block, and a voice refuses feedback, so the count is
+# an oscillator's phase that moves only while a pulse does: each pulse is made a FUNC exactly 16 samples up and 16
+# down (its steps sixteenths, so they add up exactly), and that FUNC less 1 is the oscillator's FM, its frequency 0
+# between pulses. At 3000 / STAGES Hz the phase moves 1 / STAGES a pulse (a millionth more, so it always wraps). The
+# stage, the phase times STAGES, is caught by a sample and hold once the pulse is past, then compared with each
+# stage's place. Each row is a knob a stage, its voltage the knob of the stage that plays
+def stepper(m, stages, rows)
+  let key = node(m, "key", "GATE", "", "", "")
+  let adv = node(m, "adv", "GAIN", "in=PULSE IN", "", "")
+  let rst = node(m, "rst", "GAIN", "in=RESET", "", "")
+  let f1 = node(m, "step", "FUNC", "", "out=PULSE OUT", "")
+  let fm = formula(m, "fm", "A - 1", "")
+  let n = node(m, "stages", "NUMBER", "", "", "v=STAGES")
+  let per = node(m, "per", "C/", "", "", "")
+  let hz = node(m, "hz", "HERTZ", "", "", "")
+  let ctr = node(m, "count", "VCO", "", "", "")
+  let half = node(m, "halfn", "Cx", "", "", "")
+  let idx = formula(m, "idx", "(A + 1) * B", "")
+  set(f1, "rise", 1 / 3000)
+  set(f1, "fall", 1 / 3000)
+  set(n, "v", stages)
+  set(per, "a", 3000.003)
+  set(half, "b", 0.5)
+  wire(adv, f1, 0)
+  wire(f1, fm, 0)
+  wire(n, per, 1)
+  wire(per, hz, 0)
+  wire(hz, ctr, 0)
+  wire(fm, ctr, 2)
+  wire(rst, ctr, 3)
+  wire(n, half, 0)
+  design.wire from=ctr out=0 to=idx in=0
+  wire(half, idx, 1)
+  # caught once the step is over: a second FUNC (32 samples up and 32 down) back under a half, and the key down
+  let any = node(m, "any", "OR", "", "", "")
+  let f2 = node(m, "settle", "FUNC", "", "", "")
+  let h = node(m, "h", "NUMBER", "", "", "")
+  let calm = node(m, "calm", "GREATER", "", "", "")
+  let on = node(m, "on", "FUNC", "", "", "")
+  let ok = node(m, "ok", "AND", "", "", "")
+  let held = node(m, "held", "SH", "", "", "")
+  set(f2, "rise", 1 / 1500)
+  set(f2, "fall", 1 / 1500)
+  set(h, "v", 0.5)
+  set(on, "mode", 2)
+  set(on, "rise", 0.0002)
+  set(on, "fall", 60)
+  wire(adv, any, 0)
+  wire(rst, any, 1)
+  wire(any, f2, 0)
+  wire(h, calm, 0)
+  wire(f2, calm, 1)
+  wire(key, on, 0)
+  wire(calm, ok, 0)
+  wire(on, ok, 1)
+  wire(idx, held, 0)
+  wire(ok, held, 1)
+  # past each stage's place; a gate a stage
+  let past = []
+  for k in range(stages)
+    if k > 0
+      let t = node(m, "at" + str(k + 1), "NUMBER", "", "", "")
+      let g = node(m, "past" + str(k + 1), "GREATER", "", "", "")
+      set(t, "v", k - 0.5)
+      wire(held, g, 0)
+      wire(t, g, 1)
+      past = past + [g]
+    end
+  end
+  let j = {pulsein: jack(adv, 0), reset: jack(rst, 0), pulse: jack(f1, 0), stages: []}
+  let accs = []
+  let names = ["A", "B", "C"]
+  for k in range(stages)
+    let c = str(k + 1)
+    let gate = ""
+    if k == 0
+      gate = formula(m, "stage" + c, "1 - A", "out=STAGE " + c)
+      wire(past[0], gate, 0)
+    else
+      if k == stages - 1
+        gate = formula(m, "stage" + c, "A", "out=STAGE " + c)
+        wire(past[k - 1], gate, 0)
+      else
+        gate = formula(m, "stage" + c, "A - B", "out=STAGE " + c)
+        wire(past[k - 1], gate, 0)
+        wire(past[k], gate, 1)
+      end
+    end
+    j.stages = j.stages + [jack(gate, 0)]
+    for row in range(rows)
+      let l = names[row]
+      let g = node(m, lower(l) + c, "GAIN", "", "", "amt=" + l + c)
+      set(g, "amt", 0)
+      wire(gate, g, 0)
+      if k == 0
+        accs = accs + [g]
+      else
+        let s = node(m, lower(l) + "s" + c, "ADD", "", "", "")
+        wire(accs[row], s, 0)
+        wire(g, s, 1)
+        accs[row] = s
+      end
+    end
+  end
+  for row in range(rows)
+    let l = names[row]
+    j["row" + lower(l)] = jack(cvleave(m, "row" + lower(l), accs[row], "ROW " + l), 0)
+  end
+  return j
+end
+
+# @module WEST 245 SEQ
+# The 245 sequential voltage source: five stages, three rows of a knob a stage (A1 to C5, 0 to 1, or octaves into a
+# PITCH). Each pulse at PULSE IN moves it on a stage (a 281 cycling, a pulser), RESET back to the first, STAGES how
+# many it goes round. Jacks in: PULSE IN, RESET. Out: ROW A, ROW B, ROW C, STAGE 1 to STAGE 5 (a gate while each
+# plays), PULSE OUT. Knobs: STAGES, A1 to C5.
+def seq245(r, name)
+  role(r, "mod")
+  return stepper(module(r, name), 5, 3)
+end
+
+# @module WEST 246 SEQ
+# The 246 sequential voltage source: sixteen stages, two rows (A1 to B16), moved on by a pulse as the 245 is.
+# Jacks in: PULSE IN, RESET. Out: ROW A, ROW B, STAGE 1 to STAGE 16, PULSE OUT. Knobs: STAGES, A1 to B16.
+def seq246(r, name)
+  role(r, "mod")
+  return stepper(module(r, name), 16, 2)
+end
+
+# @module WEST 208 SEQ
+# The 208's sequential voltage source: five stages, two rows, moved on by a pulse (the 208's pulser).
+# Jacks in: PULSE IN, RESET. Out: ROW A, ROW B, STAGE 1 to STAGE 5, PULSE OUT. Knobs: STAGES, A1 to B5.
+def seq208(r, name)
+  role(r, "mod")
+  return stepper(module(r, name), 5, 2)
+end
+
+# ---- the voltage processors
+
+# @module WEST 257 PROCESS
+# The 257 dual voltage processor: in each half two inputs scaled (a negative SCALE turns one over), an OFFSET added,
+# and the sum slewed (RISE and FALL seconds a unit). OUT the voltage, INV it turned over (1 less it).
+# Jacks in: IN 1A, IN 1B, IN 2A, IN 2B. Out: OUT 1, INV 1, OUT 2, INV 2.
+# Knobs: SCALE 1A, SCALE 1B, OFFSET 1, RISE 1, FALL 1, and the same for 2.
+def processor257(r, name)
+  role(r, "util")
+  let m = module(r, name)
+  let j = {}
+  for k in range(2)
+    let c = str(k + 1)
+    let a = node(m, "a" + c, "GAIN", "in=IN " + c + "A", "", "amt=SCALE " + c + "A")
+    let b = node(m, "b" + c, "GAIN", "in=IN " + c + "B", "", "amt=SCALE " + c + "B")
+    let s = node(m, "s" + c, "ADD", "", "", "")
+    let off = node(m, "off" + c, "NUMBER", "", "", "v=OFFSET " + c)
+    let t = node(m, "t" + c, "ADD", "", "", "")
+    let lag = node(m, "lag" + c, "SLEW", "", "", "up=RISE " + c + ",down=FALL " + c)
+    let inv = formula(m, "inv" + c, "1 - A", "")
+    set(a, "amt", 1)
+    set(b, "amt", 1)
+    set(off, "v", 0)
+    set(lag, "up", 0)
+    set(lag, "down", 0)
+    wire(a, s, 0)
+    wire(b, s, 1)
+    wire(s, t, 0)
+    wire(off, t, 1)
+    wire(t, lag, 0)
+    wire(lag, inv, 0)
+    j["in" + c + "a"] = jack(a, 0)
+    j["in" + c + "b"] = jack(b, 0)
+    j["out" + c] = jack(cvleave(m, "out" + c, lag, "OUT " + c), 0)
+    j["inv" + c] = jack(cvleave(m, "invc" + c, inv, "INV " + c), 0)
+  end
+  return j
+end
+
+# @module WEST 256 CV MIX
+# The 256 control voltage mixer: four voltages, a level each, and an OFFSET, added. Jacks in: IN 1 to IN 4.
+# Out: OUT. Knobs: LEVEL 1 to LEVEL 4, OFFSET.
+def cvmixer256(r, name)
+  role(r, "mix")
+  let m = module(r, name)
+  let j = {}
+  let off = node(m, "off", "NUMBER", "", "", "v=OFFSET")
+  set(off, "v", 0)
+  let sum = off
+  for k in range(4)
+    let c = str(k + 1)
+    let g = node(m, "g" + c, "GAIN", "in=IN " + c, "", "amt=LEVEL " + c)
+    let s = node(m, "s" + c, "ADD", "", "", "")
+    set(g, "amt", 1)
+    wire(sum, s, 0)
+    wire(g, s, 1)
+    sum = s
+    j["in" + c] = jack(g, 0)
+  end
+  j.out = jack(cvleave(m, "out", sum, "OUT"), 0)
+  return j
+end
