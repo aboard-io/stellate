@@ -577,7 +577,7 @@ Op grandOp() {
 }
 const Op OP = grandOp();
 int gProfile = 0; // (PROFILES, docs/PIANO.md 9.14: job line `profile N`, the grand whose tables the fit starts from and renders)
-const Model& modelOf(int p) { return p == 1 ? kind::GRAND_2 : p == 2 ? kind::GRAND_3 : kind::GRAND; }
+const kind::Model& modelOf(int p) { return p == 1 ? kind::GRAND_2 : p == 2 ? kind::GRAND_3 : kind::GRAND; }
 bool gExact = false; // (job line `exact 1`: every take rendered sample by sample to its end, as before the tail)
 constexpr double HEAD_S = 1.6; // what is rendered before the tail takes over: the STFT's 1.5 s, the attack and the peak
 std::vector<float> render(int key, double vel, double seconds, Tail* tail = nullptr) {
@@ -588,7 +588,7 @@ std::vector<float> render(int key, double vel, double seconds, Tail* tail = null
     std::memset(voice.buf, 0, sizeof voice.buf);
     std::memset(voice.st, 0, sizeof voice.st);
     kind::Mem m { voice.buf, voice.st };
-    const Model& GR = modelOf(gProfile);
+    const kind::Model& GR = modelOf(gProfile);
     GR.start(m, c);
     const int lead = int(0.02 * SR), n = int(seconds * SR);
     std::vector<float> y(lead + n, 0.f);

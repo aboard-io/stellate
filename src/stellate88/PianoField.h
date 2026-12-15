@@ -44,7 +44,13 @@ class PianoField {
     bool excluded[KEYS] = {};
     int modes = 0, D = 3, phase = 0;
     double rate = 48000, brate = 16000;
-    float acc = 0, prevL = 0, prevR = 0, curL = 0, curR = 0;
+    float acc = 0;
+    // (THE MERGE, 9.14: back to the rate through a polyphase low-pass, not straight lines. Straight lines left images of
+    // the bank's 5 kHz modes near -17 dB at 11 kHz. A Kaiser-windowed sinc, FIR_N taps a phase, cut at the bank's
+    // Nyquist: under -50 dB from 9.6 kHz, flat to 6.4 kHz, the most the bank tunes. About half a millisecond late)
+    static constexpr int FIR_N = 16, MAXD = 12;
+    float fir[MAXD * FIR_N] = {}, hist[2][FIR_N] = {};
+    int hAt = 0;
     float hpA = 0, hs[2][4] = {};
     field::NearField near;
     float lidNow = -1;
@@ -86,7 +92,22 @@ class PianoField {
 public:
     void prepare(double sr) {
         rate = sr;
-        D = std::max(1, int(sr / 16000 + 0.5));
+        D = std::clamp(int(sr / 16000 + 0.5), 1, MAXD);
+        { // (THE MERGE, 9.14: the interpolator's taps. Output phase p, p / D of a bank sample after its newest, takes the
+          // bank's samples j = 0.. back, j + p / D bank samples away, less the filter's centre. Kaiser, beta 5)
+            const double beta = 5, half = FIR_N / 2.0, PI = field::TAU / 2;
+            auto i0 = [](double x) { double s = 1, t = 1; for (int k = 1; k < 30; ++k) { t *= (x / (2 * k)) * (x / (2 * k)); s += t; } return s; };
+            for (int p = 0; p < D; ++p) {
+                double sum = 0;
+                for (int j = 0; j < FIR_N; ++j) {
+                    const double t = j + double(p) / D - (half - 0.5), u = t / half; // (bank samples from the centre)
+                    const double sinc = std::fabs(t) < 1e-9 ? 1 : s88m::sin(PI * t) / (PI * t), w = std::fabs(u) < 1 ? i0(beta * std::sqrt(1 - u * u)) / i0(beta) : 0;
+                    fir[p * FIR_N + j] = float(sinc * w);
+                    sum += sinc * w;
+                }
+                for (int j = 0; j < FIR_N; ++j) fir[p * FIR_N + j] = float(fir[p * FIR_N + j] / sum); // (each phase passes DC whole)
+            }
+        }
         brate = sr / D;
         modes = 0;
         for (int k = 0; k < KEYS; ++k) {
@@ -146,7 +167,7 @@ public:
         bank.nLive = 0;
         for (int k = 0; k < KEYS; ++k) { open[k] = 0; excluded[k] = false; pitchAt[k] = -1000; }
         for (auto& c : hs) for (float& v : c) v = 0;
-        acc = prevL = prevR = curL = curR = 0;
+        acc = 0; for (auto& h : hist) for (float& v : h) v = 0; hAt = 0;
         phase = 0;
         whoosh = whooshOut = landing = nlp1 = nlp2 = nlp3 = nlpR = ty1 = ty2 = 0;
         near.reset();
@@ -233,10 +254,13 @@ public:
                     const float b = hpA * (h[3] + a - h[2]); h[2] = a; h[3] = field::ModalBank<MAXM>::kind_snap(b);
                     v[c] = b;
                 }
-                prevL = curL; prevR = curR; curL = v[0]; curR = v[1];
+                hAt = (hAt + FIR_N - 1) % FIR_N; hist[0][hAt] = v[0]; hist[1][hAt] = v[1];
             }
-            const float u = float(phase + 1) * inv; // (back to the rate: straight between the bank's samples)
-            const float sl = prevL + u * (curL - prevL), sr = prevR + u * (curR - prevR);
+            float sl = 0, sr = 0; // (back to the rate: the polyphase low-pass, this phase's taps on the bank's last FIR_N)
+            {
+                const float* h = fir + phase * FIR_N;
+                for (int j = 0, q = hAt; j < FIR_N; ++j, q = q + 1 == FIR_N ? 0 : q + 1) { sl += h[j] * hist[0][q]; sr += h[j] * hist[1][q]; }
+            }
             left[i] += sl * gain + (direct * 0.7f + ty1 * 0.4f) * side; // (the pedal a little right of the bench's middle)
             right[i] += sr * gain + (direct * 0.7f + ty1 * 0.6f) * side;
         }
@@ -249,7 +273,7 @@ public:
             if (still) {
                 for (int j = 0; j < bank.nLive; ++j) bank.lzr[j] = bank.lzi[j] = 0;
                 for (auto& c : hs) for (float& v : c) v = 0;
-                prevL = prevR = curL = curR = acc = 0;
+                acc = 0; for (auto& h : hist) for (float& v : h) v = 0; hAt = 0;
                 phase = 0;
                 seed = 0x2545F491u; whoosh = landing = 0;
             }

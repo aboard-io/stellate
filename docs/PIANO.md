@@ -353,7 +353,8 @@ From the top of `tools/piano_measure.mjs`:
 
 ## 8. MODEL GRAND: the modelled grand
 
-`src/stellate88/Piano.cpp` (with `Piano.h`) is the operator kind PIANO, models GRAND and UNA CORDA. The factory patch
+`src/stellate88/Piano.cpp` (with `Piano.h`) is the operator kind PIANO, models GRAND, UNA CORDA, GRAND 2 and GRAND 3
+(the last two the same model fitted to two other recorded grands: section 9.14). The factory patch
 MODEL GRAND (KEYS) is that operator alone, no samples, no filter, the track's `Soundboard.h` for the other strings
 (`sympathy` 30, `board` 0). CONCERT GRAND is unchanged.
 
@@ -1789,6 +1790,217 @@ effect in the piano", Proc. Acoustics 2012. Valiente, P. "Modelling the una cord
 012036 (2024), read in its abstract only. The RWTH Aachen una corda study, publications.rwth-aachen.de/record/770363,
 read in its abstract only. Volumes and titles are from memory or abstracts: check them against the journals before
 quoting.
+
+### 9.14 THE STRING and THE PEDALS merged, a review, PROFILES, and a joint refit
+
+**The merge.** 8db27bbe (THE STRING) and ca529bb1 (THE PEDALS) were fitted apart, and three of their parameters
+fought once they met. Each is fixed in the merge commit (d6e25cd1):
+
+- The second eigen-polarisation (9.12) took a damper of 0.35. THE PEDALS' DAMPER_H, fitted at the same time, was
+  meant for every horizontal mode. With 0.35 the dampers stopped C5 in 0.24 s against THIRD GRAND's 0.09. It now
+  takes DAMPER_H (0.13 s).
+- The soft pedal's darkening was diluted by the second polarisation, which the shifted hammer still struck in full.
+  The centroid ratio read 0.948 against the test's 0.93. UNPACKED_K, the unpacked felt's stiffness, went from 0.5
+  to 0.65 of the packed felt's, and the ratio reads 0.907.
+- The pedal's noises were set against C4's level before THE STRING made C4 2.2 dB quieter. They read -22.7 dB
+  against the measured -30. PianoField's LEVEL (0.43) scales all five of them back: down -30.0 dB, up -41.1.
+
+The golden test changed only MODEL GRAND. `s88level`: -20.2 LUFS, the level unchanged. `tests/piano-model.test.mjs`,
+`tests/piano-measure.test.mjs` and piano_targets (168 of 199) pass as merged.
+
+**The review** (a piano technician's and a DSP reviewer's questions, through the wasm engine as shipped).
+
+- DC and denormals. DC under -83 dBFS in every case below. No NaN or infinity at 44.1, 48 or 96 kHz.
+- The rate. A1 (33), C4, C6 and A7 at velocity 100 read the same pitch within 0.3 cents, RMS within 0.3 dB and
+  centroid within 6 Hz at 44.1, 48 and 96 kHz.
+- Voice stealing. 120 notes in 2.4 s under the sustain pedal: peak -1.5 dBFS, the largest step from one sample to
+  the next -17.7 dBFS at 44.1 kHz and -25.1 at 96. E2 struck 25 times a second at ff for 2 s: peak -3.5 dBFS, the
+  largest step -23.0. Neither has a step out of scale with the notes' own.
+- Stealing under the sostenuto. A1 held by the sostenuto, then 96 staccato notes in 4 s, more than the voices. A1
+  at 5.5 s reads 0.0 dB against A1 alone, at all three rates. The sostenuto's voice is not the one stolen.
+- The soft pedal moved under a held chord: the largest step at the moves is 10 dB under the chord's own.
+- Clicks at the phantom partials. The phantom modes (9.10) started at full amplitude when the hammer left, a step.
+  The 12 strongest now each come with a copy of opposite sign that dies over half the contact time (0.3 to 3 ms),
+  so they rise from nothing as the hammer leaves, as they grow during the contact in the string. The phantoms'
+  difference signal over its first 0.25 ms, against 2 to 4 ms later, at 24, 36 and 48: -5.2, -10.4, -3.2 dB before,
+  -10.6, -24.1, -14.9 now. From 10 ms on their level is within 0.3 dB of before. Cost: 12 modes a note, inside the 384 a note has.
+- The other strings' bank (PianoField) runs at about 16 kHz and was brought back to the rate by straight lines. That
+  left images of its modes mirrored about the bank's rate: -27 to -34 dB under the line at 48 kHz and -14 dB at
+  44.1 kHz. It is now a polyphase low-pass, a Kaiser-windowed sinc (beta 5) of 16 taps a phase, flat to 6.4 kHz and
+  55 dB down at 9.6 kHz. The images read -59 to -82 dB at 48 kHz, -50 to -69 dB at 44.1 kHz, -58 to -81 dB at 96 kHz.
+  The share of the bank's output over 9.6 kHz fell from -46 to -58 dB. It adds half a millisecond of delay to a
+  resonance that builds over tens.
+- CPU. 16 bass voices at ff with the pedal down, the worst case, best of five on a shared machine (load 24), CPU
+  time: 95 ms a second of audio for GRAND, 101 for GRAND 2, 102 for GRAND 3 (bound 160). The test reads 100. 16
+  voices across the keyboard: 70 ms.
+
+**The top's level.** The task's complaint, 105 and 108 at -23.1 dB against -20.3 and -20.5, was 2e8c4e39's. THE STRING
+then made the middle quieter, and the top came out over the recording. `tools/piano_ends.mjs --only top`, RMS
+0-1 s re C4 at ff: 105 -15.7, 108 -16.3 at the merge. The rule of 9.10 (the recording's level against C4, the
+mean of its peak and RMS, any fall past 6 dB under the middle halved) puts 105 and 108 within 1.4 dB, so they were
+right by it. But 93 and 96 had come out 6 to 9 dB over it. LOUD_TOP was set again by the same rule: 87 6, 93 1.3,
+96 3.9, 99 7.8, 104 13.8, 108 13 dB. 93 and 96 at mf now read -7.8 and -10.5 dB RMS re C4 (recording -11.0 and
+-13.4), within 1 dB of the rule.
+
+**The span at C8.** pp to ff at 108 read 18.8 dB at 2e8c4e39 and 19.9 at the merge, against the recording's 24.2.
+SPEED_PP at 108 went from 0.538 to 0.36 by hand (105 held where it was), and it reads 24.1. The loss at 108 fell
+from 27.8 to 26.4 with it.
+
+**The numbers the owner has been told are wrong.**
+
+| | 2e8c4e39 | the merge (d6e25cd1) | now | the recording |
+|---|---|---|---|---|
+| 105 and 108 at ff, RMS 0-1 s re C4, dB | -23.1, -23.1 | -15.7, -16.3 | -14.6, -16.8 | -20.3, -20.5 |
+| 93 and 96 at mf, RMS 0-1 s re C4, dB | | +0.9, -3.7 | -7.8, -10.5 | -11.0, -13.4 |
+| pp to ff at 108 (piano_targets), dB | 18.8 | 19.9 | 24.1 | 24.2 |
+| the bank's images re their line, 48 kHz / 44.1 kHz, dB | -27 to -34 / -14 | the same | -59 to -82 / -50 | |
+| phantoms' first 0.25 ms re 2-4 ms, 24 / 36 / 48, dB | -5.2 / -10.4 / -3.2 | the same | -10.6 / -24.1 / -14.9 | |
+| knock at ff, 105 and 108 (piano_targets), dB | | 22.2, 16.1 | 22.2, 16.1 | 6.7, 7.2 |
+| piano_targets | 140 of 199 | 168 of 199 | 168 of 199 | |
+| beat checks | 3 of 15 | 11 of 15 | 11 of 15 | |
+| loss, fitted 19 keys / held-out 5 | 19.77 / 20.37 | 21.02 / 22.09 | 20.95 / 22.09 | |
+| CPU, 16 bass voices ff, pedal down, ms a second | 109 | 108 | 95 | bound 160 |
+
+The CPU column was measured again for this table, all three builds one after the other (CPU time, best of five).
+The loss rose at the merge: THE STRING's tables were chosen on piano_targets and the tests, not the loss.
+
+**PROFILES: other grands, the same model.** A profile is a named set of the model's fitted tables. The PIANO kind's
+MODEL row chooses it: GRAND and UNA CORDA are the reference grand (REF GRAND), GRAND 2 is SECOND GRAND and GRAND 3
+is THIRD GRAND. MODEL GRAND keeps its name and the reference grand. The track's other strings (PianoField) follow
+the track's profile.
+
+How it is stored. Two ways were open. The modular cabinets keep their colourways as SPL data
+(`ui/spl/libraries/modular`, `design.look`): a value the screen reads and the user can edit. A profile is not that.
+It is about 35 tables of knots that the engine reads at every note's start, in C++, beside the physics that uses
+them, and nothing on the screen edits them. Stored as data they would need a loader in the engine, a format, a
+path into the wasm and a check that a profile is whole. The MODEL row already chooses between models of a kind and
+is saved with the patch. So a profile is a C++ namespace in `src/stellate88/PianoProfiles.h`, holding only the tables
+its fit wrote, and `const Profile PROFILE = PIANO_PROFILE`. Inside the namespace C++'s lookup finds the profile's
+tables first and the reference grand's for the rest. A Profile struct (Piano.cpp, PROFILES) points at each
+table, and the functions read `profileOf(p).NAME`. The restructure came first, its own commit (95446aff), and the
+golden test passed unchanged over all 383 presets and 23 songs, so the reference grand is bit for bit as it was.
+
+How it is fitted. One command a set, unattended:
+
+    node tools/piano_profile.mjs --set second|third --dir DIR [--budget 120]
+
+Its steps: prepare (the set's sustained takes nearest velocities 33, 80 and 112, as AIFF in a cache outside the
+repository), survey (`piano_measure.mjs --ref --names`), clean, start, fit (`piano_fit.mjs --fit`, every key but
+the held-out fifth, `--budget` seconds a key), write (smoothed into the profile's tables, with B and the stretch
+measured straight from the takes), refit (pulled toward the smoothed tables, as the reference grand's second stage),
+balance (GAIN from the takes' peaks, the top by 9.10's rule) and report. Each set took about 12 minutes on 20 cores.
+What is measured is measured: B from the takes' partials (`fitBCurve`), the stretch from partial 1 less what B asks
+for. What is searched is what is nonlinear or hidden: the felt, the losses, the coupling, the board.
+
+The loss (the reference's loss terms, against each set's own takes):
+
+| | fitted keys | held-out keys |
+|---|---|---|
+| SECOND GRAND with the reference grand's tables | 36.32 | 37.28 |
+| SECOND GRAND, each key fitted alone | 19.27 | |
+| SECOND GRAND as its profile (GRAND 2) | 23.54 | 25.45 |
+| THIRD GRAND with the reference grand's tables | 35.21 | 41.50 |
+| THIRD GRAND, each key fitted alone | 21.49 | |
+| THIRD GRAND as its profile (GRAND 3) | 27.20 | 36.66 |
+
+SECOND GRAND has 29 keys in minor thirds from A0 to A7 (C8 left out, below), held out 27, 42, 57, 72, 87 and 102.
+THIRD GRAND has 37 keys from C1 to C8, held out 30, 45, 56, 66, 76, 84 and 99. THIRD GRAND's 99 scores 100 with any
+tables (its take does not fit the model at all). Without it the held-out mean is 31.8 with the reference's tables
+and 23.2 as the profile.
+
+piano_targets against each set's own survey (`--survey FILE --source NAME --model 2`):
+
+| | the reference grand's tables | the profile |
+|---|---|---|
+| SECOND GRAND | 153 of 278 | 184 of 278 |
+| THIRD GRAND | 207 of 336 | 224 of 336 |
+
+The gains are in B (SECOND GRAND 16 to 25 of 25), the stretch (20 to 25 of 25, and 19 to 24 of 34), the level
+span (3 to 28 of 29, 23 to 28 of 33) and partial 1's slope (21 to 25 of 44, 21 to 27 of 47). The profiles lose a
+few knock, attack and 4-16 kHz checks.
+
+The fitted values against the reference grand's, each table's mean distance over keys 24 to 105 in the search's
+own box (0 to 1, a logarithmic one where the search is):
+
+- SECOND GRAND, most different: UNEVEN (0.32, the unisons more uneven), KNOCK (0.26, a quieter knock), BLOOM_MS
+  (0.24, a faster bloom), BLOOM, HORIZ. Least: SPEED_MF (0.06), FELT_P (0.06), HDETUNE, SPEED_FF, EPS (0.09).
+- THIRD GRAND, most different: HORIZ (0.32, ten times the horizontal share at C4), BLOOM_MS (0.27), RADIATE_HZ (0.24,
+  87 Hz at C4 against 141), HAMMER_G (0.23, a hammer twice as heavy), BLOOM. Least: SPEED_MF (0.04), EPS (0.08),
+  PHANTOM, B3, EPS_TILT.
+- Both: a lossier felt (FELT_MU 0.6 and 0.8 against 0.4 at C4), a strike further in (STRIKE_AT 0.10 and 0.11
+  against 0.07), more board (BOARD x4 at C4), a lower radiation cut and a faster bloom.
+
+**What the fit needed by hand: the pipeline's defects.** Each was fixed in the tool, so the command runs alone:
+
+1. The survey's pitch reading put SECOND GRAND's A0 at key 16 and C8 at 109. The sets name their notes, so
+   `piano_measure.mjs --names` keeps a take at the key its name gives.
+2. SECOND GRAND's C8 reads 72 cents sharp of its name and THIRD GRAND's A#0 153 cents. A take tuned to another note
+   dragged the stretch (TUNE_EXTRA 59 cents at C8) and the top's tables after it. The clean step drops a key whose
+   takes agree on partial 1 and sit more than 50 cents from where the B curve puts it.
+3. EPS_X (the bridge's reactance) is 0 in the reference grand since 9.12. Left free, both fits took it back (1.1 at
+   C4) for the beat. It is now held at 0 (`--fix epsX`).
+4. Smoothing the per-key fits directly lost the top: each top key fitted alone found its own corner, and the spline
+   between them fit none (SECOND GRAND's 99 went from 30 fitted alone to 66). The refit step, the reference's own
+   second stage, took the mean from 26.2 to 24.0 (23.5 with EPS_X held, item 3).
+5. The velocity layers. THIRD GRAND gives no velocity map, so its layers are taken as evenly spread (16, 48, 79,
+   111). That is a description of the set, not a fit, and is written in the tool.
+6. Not fitted for profiles at all: the eigen-polarisations (POL_*), the pedals' and dampers' tables, the knock's
+   power, PRE_DB and the touch. The profiles have the reference grand's. These are the items a profile most likely
+   gets wrong.
+
+**The joint refit of the reference grand.** `piano_fit.mjs --joint` over the hammer, felt, strike, losses, coupling,
+polarisation, knock, board, bloom, phantoms and radiation, 600 s, 8,001 evaluations of the 19 fitted keys, smoothed
+at lambda 0.05 (`--tables` writes only those tables now). The loss fell from 21.02 to 19.59 on the fitted keys and
+from 22.09 to 19.34 on the held-out ones. It was not kept. It lost checks the owner has heard and approved:
+
+- PHANTOM fell ninefold in the bass (0.31 to 0.034 at A0) and BLOOM by half. Both are approved sounds.
+- With those two put back (19.61 held out), partial 1 at C2 grew at +2.2 dB/s over 1 to 3 s against the recording's
+  -3.0. Putting back THE STRING's knots at 33 to 39 and 57 fixed that and kept the held-out loss at 19.63.
+- Then the knock at 84, 93 and 48 fell 1 to 4 dB under the test's band. The knock at 48 did not come back even with
+  the knock table raised half again: the heavier hammer the fit chose (HAMMER_G x1.6 in the middle) changed the
+  attack under it.
+
+A refit that needs that many hand repairs is a different instrument with the same name. As in 9.11, the loss and the
+checks disagree. The loss weighs the whole spectrum frame by frame, the checks weigh the knock, the attack and the
+ring. The shipped tables are the merge's with SPEED_PP and LOUD_TOP above.
+
+**What is still wrong.**
+
+- The knock at 105 and 108 at ff reads 22.2 and 16.1 dB over the strings against 6.7 and 7.2. The top's strings die
+  fast (EPS 5.4 and 10.7 at 99 and 108: 105 is down 40 dB in 0.4 s against the recording's 0.5 to 1.5), so the knock
+  stands out. The joint refit took EPS at 108 to 2.3, the knock at 108 in (5.9) and at 105 to 13.8, but lost the
+  checks above.
+- The level span at 96 (24.6 against 32.5), 69, 84 and 87. The attack at 39 and 81. Rise at mf at 39, 60, 72, 81
+  and 84. The beat at 81, 93, 96 and 105.
+- The profiles' tops. SECOND GRAND's 99 scores 62 as its profile against 41 with the reference grand's tables, THIRD
+  GRAND's 96 to 108 are worse than the reference's too. The top keys are few, far apart and fast to die, and the
+  spline has little to hold to.
+- The profiles share the reference grand's polarisations, dampers and pedal. A profile's beat and release are the
+  reference grand's.
+
+**LISTEN FOR** (in /private/tmp/claude-501/s/661371705600/scratchpad/piano-pass3/, outside the repository):
+`ref-grand.wav`, `second-grand.wav` and `third-grand.wav` play the same material (`tools/piano_play.mjs`, notes,
+passage, staccato, repeat, `--model 0, 2, 3`). `una-corda-up-then-down.wav` plays four bars soft twice, the soft
+pedal up then down. `sostenuto.wav` holds A1 and A2 by the sostenuto under staccato chords, then lifts it.
+
+- Do GRAND 2 and GRAND 3 sound like other pianos, or like the same piano with another EQ? The fits moved the felt,
+  the strike point and the board most, so the difference should be in the attack and the body.
+- The top of the passage. 93 to 99 are 7 to 9 dB quieter than at the merge. Does the melody still carry?
+- C8 pp to ff. It now spans 24 dB as the recording does. Is the pp too faint?
+- The una corda. Veiled enough, too dull?
+- The sostenuto. The bass should ring under dry chords, and the release at the end should stop it cleanly.
+- A held chord with the pedal down, listening above 10 kHz: the other strings' images are gone. Any hiss or
+  shimmer that went with them was the images.
+
+`tools/piano_play.mjs` gained `--model N`, and the parts `unacorda` and `sostenuto`.
+
+Literature: Weinreich, G. "Coupled piano strings", JASA 62 (1977). Conklin, H. A. "Generation of partials due to
+nonlinear mixing in a stringed instrument", JASA 105 (1999), for the phantoms' growth during the contact. Bank, B.
+and Sujbert, L. "Generation of longitudinal vibrations in piano strings: from physics to sound synthesis", JASA 117
+(2005). Crochiere, R. E. and Rabiner, L. R. Multirate Digital Signal Processing, Prentice-Hall (1983), and Kaiser, J.
+F. "Nonrecursive digital filter design using the I0-sinh window function", Proc. IEEE ISCAS (1974), for the
+polyphase interpolator. Hansen, N. "The CMA evolution strategy: a tutorial", arXiv:1604.00772 (2016). Volumes are
+from memory: check them against the journals before quoting.
 
 ## Sources
 

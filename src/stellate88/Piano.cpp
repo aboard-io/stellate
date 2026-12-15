@@ -155,7 +155,9 @@ const Knot GAIN[] = { { 21, 0.987 }, { 28, 0.711 }, { 36, 0.769 }, { 45, 0.943 }
 // how strongly the bridge drives the soundboard's low modes at this key, x the board as built
 const Knot BOARD[] = { { 21, 3.57 }, { 28, 2.61 }, { 36, 1.54 }, { 45, 0.438 }, { 54, 0.122 }, { 63, 0.55 }, { 72, 1.13 }, { 81, 1.86 }, { 90, 2.9 }, { 99, 3.8 }, { 108, 4.06 } };
 // the hammer's speed, m/s, at the velocities of pp (33), mf (80) and ff (112): hammerSpeed() runs through them
-const Knot SPEED_PP[] = { { 21, 0.25 }, { 28, 0.232 }, { 36, 0.252 }, { 45, 0.297 }, { 54, 0.343 }, { 63, 0.369 }, { 72, 0.413 }, { 81, 0.508 }, { 90, 0.613 }, { 99, 0.57 }, { 108, 0.538 } };
+// (9.14: SPEED_PP at 108 0.36, from 0.538, by hand, and 105 held where it was: the pp to ff span at C8 read
+// 19.9 dB against the recording's 24.2, now 24.1. Its loss falls too, 27.8 to 26.4)
+const Knot SPEED_PP[] = { { 21, 0.25 }, { 28, 0.232 }, { 36, 0.252 }, { 45, 0.297 }, { 54, 0.343 }, { 63, 0.369 }, { 72, 0.413 }, { 81, 0.508 }, { 90, 0.613 }, { 99, 0.57 }, { 105, 0.549 }, { 108, 0.36 } };
 const Knot SPEED_MF[] = { { 21, 0.726 }, { 28, 1.05 }, { 36, 1.32 }, { 45, 1.23 }, { 54, 1.01 }, { 63, 0.912 }, { 72, 0.919 }, { 81, 0.912 }, { 90, 0.871 }, { 99, 0.987 }, { 108, 1.38 } };
 const Knot SPEED_FF[] = { { 21, 3.35 }, { 28, 3.32 }, { 36, 2.99 }, { 45, 2.96 }, { 54, 3.13 }, { 63, 3.06 }, { 72, 2.67 }, { 81, 2.22 }, { 90, 1.86 }, { 99, 1.89 }, { 108, 2.15 } };
 
@@ -210,13 +212,18 @@ constexpr double KNOCK_RING_S = 0.25;
 const Knot ES_T[] = { { 21, 400 }, { 28, 292 }, { 36, 178 }, { 45, 318 }, { 54, 276 }, { 63, 239 }, { 72, 218 }, { 81, 210 }, { 90, 194 }, { 99, 173 }, { 108, 148 } };
 const Knot PHANTOM[] = { { 21, 0.308 }, { 28, 0.382 }, { 36, 0.447 }, { 45, 0.3 }, { 54, 0.145 }, { 63, 0.0756 }, { 72, 0.0362 }, { 81, 0.0287 }, { 90, 0.0287 }, { 99, 0.0287 }, { 108, 0.0287 } };
 constexpr int PH_N = 32, PH_PARTS = 48, PH_D = 3;
+// (THE MERGE, 9.14) the PH_RAMP strongest come in over the blow's half contact time (0.3 to 3 ms), not at once: each less a
+// copy of itself that dies that fast. The phantoms grow during the contact, which the blow does not model, so at the
+// hammer's leaving they stepped in from nothing
+constexpr int PH_RAMP = 12;
 constexpr double PH_Q = 30;
 // the tuner's stretch over what the strings' inharmonicity asks for (stretchCents: octaves beat-free on the partials
 // a tuner hears), cents: fitted to the recorded grand's measured pitch (partial 1 against A4's), knots every 9 keys
 const Knot TUNE_EXTRA[] = { { 21, 10.3 }, { 28, 10.7 }, { 36, -9.1 }, { 45, -6.1 }, { 54, 0.8 }, { 63, -2 }, { 72, 1 }, { 81, -1.6 }, { 90, -1.6 }, { 96, -2.6 }, { 100, 8.5 }, { 104, 16.5 }, { 108, 5 } };
 // the top's level, dB over GAIN: the recording's level against C4 (0-1 s RMS and peak, averaged), its fall past 6 dB
-// under the middle halved, so the top keeps its place in a mix (docs/PIANO.md 9.10)
-const Knot LOUD_TOP[] = { { 21, 0 }, { 81, 0 }, { 84, 3 }, { 87, 8 }, { 93, 10 }, { 99, 11.5 }, { 108, 13 } };
+// under the middle halved, so the top keeps its place in a mix (docs/PIANO.md 9.10). (9.14: set again by the same rule
+// after THE STRING made the middle quieter: 87 to 99 had come out 2 to 9 dB over it, 104 to 107 2 to 4 under)
+const Knot LOUD_TOP[] = { { 21, 0 }, { 81, 0 }, { 84, 3 }, { 87, 6 }, { 93, 1.3 }, { 96, 3.9 }, { 99, 7.8 }, { 104, 13.8 }, { 108, 13 } };
 // ---------------------------------------------------------------------------------------------------- (end of THE TWO ENDS)
 // ---------------------------------------------------------------------------------------------------- THE STRING
 // (docs/PIANO.md 9.12, a block of its own.) Solved from the recording's partials, not searched: tools/piano_string.mjs
@@ -571,6 +578,13 @@ int addPhantoms(Note& n, const PhantomParents& par, int nm) {
         n.damp[nm] = float(c[q].damp);
         ++nm;
     }
+    const double rise = s88m::exp(-1 / (std::clamp(0.5 * n.contactMs, 0.3, 3.0) * 1e-3 * n.sr)); // (THE MERGE: the ramp)
+    for (int q = 0; q < std::min(keep, PH_RAMP) && nm < MAXM; ++q) {
+        const Cx p = cexp((1.0 / n.sr) * c[q].lam);
+        n.zr[nm] = float(-c[q].z.r); n.zi[nm] = float(-c[q].z.i); n.pr[nm] = float(p.r * rise); n.pi[nm] = float(p.i * rise);
+        n.damp[nm] = float(c[q].damp);
+        ++nm;
+    }
     return nm;
 }
 // ---------------------------------------------------------------------------------------------------- (end of THE TWO ENDS)
@@ -598,7 +612,7 @@ void freeStrings(Note& n) {
     const double sr = n.sr;
     PhantomParents par; // (THE TWO ENDS: each partial's motion as the hammer left it, for the phantoms below)
     par.n = 0;
-    for (int i = 0; i < n.nP && nm + S + 2 <= MAXM - PH_N; ++i) { // (THE STRING: room for the second polarisation)
+    for (int i = 0; i < n.nP && nm + S + 2 <= MAXM - PH_N - PH_RAMP; ++i) { // (THE STRING: room for the second polarisation)
         const double k = i + 1, wn = 2 * PI * k * n.f0 * std::sqrt(1 + d.B * k * k) * n.bend;
         const double et = epsAt(d, wn); // (the coupling's tilt at this partial: as in the blow, so the force goes on where it left off)
         const double sig = d.sigma + d.b3 * wn * wn, sgBlow = sig + n.strikeN * d.eps * et; // a string alone (the coupling below adds the rest); in the blow

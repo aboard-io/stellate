@@ -638,9 +638,11 @@ export function refKey(t) {
   const f0 = look.fit?.f0 ?? (look.parts[0] && look.parts[0].f / look.parts[0].n);
   return f0 ? Math.round(69 + 12 * Math.log2(f0 / 440)) : t.named;
 }
-export function refSurvey(dir) {
+export function refSurvey(dir, trustNames = false) {
   const takes = refTakes(dir).map(t => { const a = refRead(t); return { ...t, named: t.key, ...a }; });
-  for (const t of takes) t.key = refKey(t);
+  // (PROFILES: --names keeps every take at the key its name gives. Sets whose names were checked by pitch need it: in
+  // the deep bass and at C8 the first look finds another peak, and moved A0 to 16 and C8 to 109)
+  if (!trustNames) for (const t of takes) t.key = refKey(t);
   const out = [], loudest = new Map();
   for (const t of takes) { const l = loudest.get(t.key); if (!l || 'pp mf ff'.indexOf(t.dyn) > 'pp mf ff'.indexOf(l.dyn)) loudest.set(t.key, t); }
   const curve = new Map();
@@ -673,7 +675,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     // (PROFILES, docs/PIANO.md 9.14: --source NAME --out FILE, another grand's survey in a file of its own, outside the
     // repository; a new file is made)
     const out = opt.out ?? 'docs/piano-survey.json', res = existsSync(out) ? JSON.parse(readFileSync(out, 'utf8')) : { sources: {} };
-    res.sources[opt.source ?? 'REF GRAND (recorded concert grand, pp mf ff)'] = refSurvey(opt.ref);
+    res.sources[opt.source ?? 'REF GRAND (recorded concert grand, pp mf ff)'] = refSurvey(opt.ref, !!opt.names);
     writeFileSync(out, JSON.stringify(res, null, 1));
   } else if (opt.survey) {
     const res = await survey();

@@ -226,9 +226,11 @@ export function writeTables(tables, profile = PROFILE) {
   let src = readFileSync(file, 'utf8');
   const knotLine = (name, knots) => `const Knot ${name}[] = { ${knots.map(([k, v]) => `{ ${k}, ${v} }`).join(', ')} };`;
   const all = { ...tables };
-  const g48 = spline(tables.GAIN_DB.knots, 0).at(48);
-  all.GAIN = { knots: tables.GAIN_DB.knots.map(([k, v]) => [k, +(10 ** ((v - g48) / 20)).toPrecision(3)]) };
-  delete all.GAIN_DB;
+  if (tables.GAIN_DB) { // (absent when --tables leaves it out)
+    const g48 = spline(tables.GAIN_DB.knots, 0).at(48);
+    all.GAIN = { knots: tables.GAIN_DB.knots.map(([k, v]) => [k, +(10 ** ((v - g48) / 20)).toPrecision(3)]) };
+    delete all.GAIN_DB;
+  }
   for (const [name, t] of Object.entries(all)) {
     const re = new RegExp(`const Knot ${name}\\[\\] = \\{[^;]*\\};`);
     if (!re.test(src)) throw new Error('no table ' + name + ' in Piano.cpp');
@@ -359,7 +361,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   }
   if (opt.smooth) {
     const fits = JSON.parse(readFileSync(join(OUT, (opt.from ?? 'fit') + '.json'), 'utf8'));
-    const tables = smooth(fits);
+    const all = smooth(fits), keep = opt.tables ? new Set(String(opt.tables).split(',')) : null; // (--tables EPS,HORIZ: only those written, 9.14)
+    const tables = keep ? Object.fromEntries(Object.entries(all).filter(([n]) => keep.has(n) || keep.has(TABLES.find(t => t.table === n)?.phys))) : all;
     writeFileSync(join(OUT, 'tables.json'), JSON.stringify(tables, null, 1));
     for (const [name, t] of Object.entries(tables)) console.log(`${name.padEnd(10)} ${t.knots.map(([k, v]) => `${k}:${v}`).join(' ')}`);
     if (opt.write) writeTables(tables);
