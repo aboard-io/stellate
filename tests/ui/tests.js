@@ -1094,7 +1094,7 @@ module.exports = (H, assert) => {
       assert.strictEqual(lib[0].head, genre, genre + ': the library leads with it: ' + JSON.stringify(lib[0]));
       assert(gen > 1 && lib.slice(gen + 1).length === window.S88Chords.LIBRARY.length, genre + ': then GENERAL, then the general library');
       assert(lib.slice(1, gen).some(x => x.name.startsWith(want) || x.name === want), genre + ': ' + want + ' among ' + lib.slice(1, gen).map(x => x.name).join(', '));
-      assert(H.texts.some(t => t.s === genre) && H.hit('ch.lib.1'), genre + ': drawn at the top of the list');
+      H.clickId('ch.sets'); assert(K.menu.opts.findIndex(o => o.sep && o.label === genre) === 1, genre + ': SETS leads with it, after KEEP'); K.menu = null;
       const n = M.song.progs.length, i = lib.findIndex(x => x.name === lib[1].name);
       C.exec('prog.library', { lib: i }); assert.strictEqual(M.song.progs.length, n + 1, genre + ': a sequence from it');
       assert.deepStrictEqual(M.song.progs[n].chords.map(c => c.deg + c.q), lib[i].chords.map(c => c.deg + c.q)); V.undo();

@@ -240,24 +240,103 @@ module.exports = (H, assert) => {
     } finally { V.setSong(start); U.cubeRec = {}; U.roll.rhythm = false; H.frames(1); }
   };
 
-  T['chords: CIRCLE and TONNETZ draw the sequence in order; a click adds a triad after the chord chosen, a drag changes a chord, a double-click takes it out; one undo each'] = async () => {
+  // CHORDS, SEQUENCE: the circle of fifths at the page's height with the sequence on it, a table of the chords, every
+  // scale, the operations, LOOP, SETS, ADD TO SONG and who follows (v-chords.js)
+  const chordsPage = (chords, sel = -1) => { M.song.key = 0; M.song.scale = 'MAJOR'; M.song.progs[0].chords = chords; Doc.sync(); Doc.seal();
+    U.chords.p = 0; U.chords.sel = sel; C.exec('chords.view', { v: 0 }); H.page('chords'); H.frames(2); };
+  const said = () => M.song.progs[0].chords.map(ch => { const c = M.chordPcs(ch); return ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'][c.root] + (c.tones.includes(3) && !c.tones.includes(4) ? 'm' : ''); }).join(' ');
+  const map = () => V.chordMap.last, cell = (pc, z) => map().cells.find(q => q.pc === pc && q.z === z);
+  const pickMenu = label => { const lab = o => typeof o === 'string' ? o : o.label, i = K.menu.opts.findIndex(o => lab(o) === label); assert(i >= 0, label + ' in ' + K.menu.opts.map(lab).join(', ')); H.clickId('menu.' + i); H.frames(1); };
+  T['chords: the circle at the page\'s height draws the sequence in order; a click adds a triad after the chord chosen, a dot dragged changes it, its ring dragged or wheeled sets its beats, a double-click takes it out; one undo each'] = async () => {
     const start = V.clone(M.song), old = { ...U.chords };
     try {
-      M.song.key = 0; M.song.scale = 'MAJOR'; M.song.progs[0].chords = [{ deg: 'I', q: 'MAJ', inv: 0, beats: 4 }, { deg: 'IV', q: 'MAJ', inv: 0, beats: 4 }]; Doc.sync(); Doc.seal();
-      U.chords.p = 0; U.chords.sel = 1; C.exec('chords.view', { v: 0 }); H.page('chords'); H.frames(2);
-      const map = () => V.chordMap.last, cell = (pc, z) => map().cells.find(q => q.pc === pc && q.z === z), chords = () => M.song.progs[0].chords, H3 = window.S88Chords;
-      const said = () => chords().map(ch => { const c = M.chordPcs(ch); return ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'][c.root] + (c.tones.includes(3) ? 'm' : ''); }).join(' ');
-      assert(H.hit('ch.map') && H.hit('ch.circle'), 'the circle is drawn'); lints('CHORDS, the circle');
+      chordsPage([{ deg: 'I', q: 'MAJ', inv: 0, beats: 4 }, { deg: 'IV', q: 'MAJ', inv: 0, beats: 4 }], 1);
+      const m = H.hit('ch.map'); assert(m && H.hit('ch.home') && H.hit('ch.dot0') && H.hit('ch.dot1'), 'the circle, HOME and a dot a chord'); lints('CHORDS, SEQUENCE');
+      assert(!H.hit('ch.lib.0') && !H.hit('ch.keys'), 'no library column, no keys under it');
+      assert(m.h >= 380 && m.y + m.h > 500, 'the circle is the page\'s height: ' + m.h);
       assert.strictEqual(map().cells.length, 24, 'the 24 triads, each once'); assert.strictEqual(map().pos.length, 2, 'a dot a chord');
       const top = cell(0, 0).c; assert(map().cells.every(q => q.c[1] >= top[1] - 1), 'home at the top');
-      let n = steps(); H.click(cell(7, 0).c[0], cell(7, 0).c[1] - 8); H.frames(1);
+      let n = steps(); H.click(cell(7, 0).c[0], cell(7, 0).c[1]); H.frames(1);
       assert.strictEqual(said(), 'C F G', 'a click on G: after the chord chosen'); assert.strictEqual(steps(), n + 1, 'one undo step'); assert.strictEqual(U.chords.sel, 2, 'and it is the chord chosen');
-      H.wait(450); n = steps(); const from = map().pos[2], to = cell(9, 1).c; H.drag(from[0], from[1], to[0], to[1] - 6, 6); H.frames(1);
-      assert.strictEqual(said(), 'C F Am', 'its number dragged to A minor'); assert.strictEqual(steps(), n + 1, 'a drag is one undo step');
+      H.wait(450); n = steps(); let from = map().pos[2], to = cell(9, 1).c; H.drag(from[0], from[1], to[0], to[1] + 10, 6); H.frames(1);
+      assert.strictEqual(said(), 'C F Am', 'its dot dragged to A minor'); assert.strictEqual(steps(), n + 1, 'a drag is one undo step');
+      // the ring round a dot: a quarter turn clockwise is two half bars more; the wheel a half bar
+      H.wait(450); n = steps(); let q = map().pos[1]; H.drag(q[0], q[1] - 12, q[0] + 12, q[1], 8); H.frames(1);
+      assert.strictEqual(M.song.progs[0].chords[1].beats, 8, 'a quarter turn: 4 beats more'); assert.strictEqual(steps(), n + 1, 'one undo step');
+      q = map().pos[1]; n = steps(); K.wheel(q[0], q[1], 0, -1); H.frames(1); assert.strictEqual(M.song.progs[0].chords[1].beats, 10, 'the wheel: a half bar more'); assert.strictEqual(steps(), n + 1, 'one undo step');
       H.wait(450); n = steps(); const dot = map().pos[2]; H.dbl(dot[0], dot[1]); H.frames(1);
       assert.strictEqual(said(), 'C F', 'a double-click takes it out'); assert.strictEqual(steps(), n + 1, 'one undo step');
       V.undo(); assert.strictEqual(said(), 'C F Am', 'undone');
     } finally { Object.assign(U.chords, old); A.setSong(start); H.frames(1); }
+  };
+  T['chords: the table edits each chord in place (degree, quality, inversion, bass, add bass, pedal, beats) and a row drags to another place; one undo each'] = async () => {
+    const start = V.clone(M.song), old = { ...U.chords };
+    try {
+      chordsPage([{ deg: 'I', q: 'MAJ', inv: 0, beats: 4 }, { deg: 'IV', q: 'MAJ', inv: 0, beats: 4 }, { deg: 'V', q: 'MAJ', inv: 0, beats: 4 }]);
+      const ch = i => M.song.progs[0].chords[i]; let n = steps();
+      H.clickId('ch.q0'); pickMenu('minor'); assert.strictEqual(ch(0).q, 'MIN', 'QUALITY'); assert.strictEqual(steps(), n + 1);
+      n = steps(); H.clickId('ch.inv0'); pickMenu('1ST INV'); assert.strictEqual(ch(0).inv, 1, 'INVERSION'); assert.strictEqual(steps(), n + 1);
+      n = steps(); H.clickId('ch.bass1'); pickMenu('E'); assert.strictEqual(ch(1).bass, 'E', 'BASS: F/E'); assert.strictEqual(steps(), n + 1);
+      n = steps(); H.clickId('ch.ab1'); assert.strictEqual(ch(1).addBass, 1, 'ADD BASS'); assert.strictEqual(steps(), n + 1);
+      n = steps(); H.clickId('ch.ped1'); pickMenu('C'); assert.deepStrictEqual(ch(1).pedal, { note: 'C', span: 1 }, 'PEDAL'); assert.strictEqual(steps(), n + 1);
+      n = steps(); H.clickId('ch.ped2'); pickMenu('C'); assert.deepStrictEqual(ch(1).pedal, { note: 'C', span: 2 }, 'the same note on the next chord: the pedal holds on'); assert(!ch(2).pedal);
+      n = steps(); H.clickId('ch.deg2'); pickMenu('VI'); assert.strictEqual(ch(2).deg, 'VI', 'DEGREE'); assert.strictEqual(steps(), n + 1);
+      n = steps(); H.clickId('ch.deg2'); pickMenu('A#'); assert.strictEqual(ch(2).root, 'A#', 'a fixed ROOT, from the same pick'); assert.strictEqual(steps(), n + 1);
+      n = steps(); const bf = H.hit('ch.beats0'); K.wheel(...H.center(bf), 0, -1); H.frames(1); assert.strictEqual(ch(0).beats, 5, 'BEATS'); assert.strictEqual(steps(), n + 1);
+      // a row dragged by its name onto the next: the chords change places, the pedal stays where it sounds
+      H.wait(450); n = steps(); const r0 = H.hit('ch.nm0') || H.hit('ch.r0'), r1 = H.hit('ch.r1'); H.drag(r0.x + 40, r0.y + r0.h / 2, r1.x + 40, r1.y + r1.h / 2 + 2, 6); H.frames(1);
+      assert.strictEqual(said(), 'F Cm A#', 'the first row dragged under the second'); assert.strictEqual(steps(), n + 1, 'one undo step');
+      n = steps(); H.clickId('ch.del2'); assert.strictEqual(said(), 'F Cm', 'the row\'s delete'); assert.strictEqual(steps(), n + 1);
+      lints('CHORDS, the table edited');
+    } finally { K.menu = null; Object.assign(U.chords, old); A.setSong(start); H.frames(1); }
+  };
+  T['chords: every scale is on the page and one click puts the song in it; the key moves from its pick and by dragging HOME; one undo each'] = async () => {
+    const start = V.clone(M.song), old = { ...U.chords };
+    try {
+      chordsPage([{ deg: 'I', q: 'MAJ', inv: 0, beats: 4 }, { deg: 'V', q: 'MAJ', inv: 0, beats: 4 }]);
+      M.SCALE_NAMES.forEach((nm, i) => { const b = H.hit('ch.sc' + i); assert(b && !b.disabled, nm + ' is shown'); });
+      let n = steps(); H.clickId('ch.sc' + M.SCALE_NAMES.indexOf('DORIAN')); assert.strictEqual(M.song.scale, 'DORIAN', 'a click: the song in D... C dorian'); assert.strictEqual(steps(), n + 1);
+      assert(H.texts.some(t => t.s === 'DORIAN'), 'the circle says it'); V.undo(); H.frames(1);
+      n = steps(); H.clickId('ch.key'); pickMenu('D'); assert.strictEqual(M.song.key, 2, 'the key pick: D'); assert.strictEqual(said(), 'D A', 'the chords with it'); assert.strictEqual(steps(), n + 1); V.undo(); H.frames(2);
+      n = steps(); const h = map().home, g = cell(7, 0).c; H.drag(h[0], h[1], g[0], g[1], 8); H.frames(1);
+      assert.strictEqual(M.song.key, 7, 'HOME dragged to G: the song in G'); assert.strictEqual(M.song.scale, 'MAJOR'); assert.strictEqual(steps(), n + 1, 'one undo step');
+      H.frames(1); const am = cell(4, 1).c, h2 = map().home; n = steps(); H.drag(h2[0], h2[1], am[0], am[1], 8); H.frames(1);
+      assert(M.song.key === 4 && M.song.scale === 'MINOR', 'to E minor, on the inner ring: ' + M.song.key + ' ' + M.song.scale); assert.strictEqual(steps(), n + 1);
+      lints('CHORDS, a key moved');
+    } finally { K.menu = null; Object.assign(U.chords, old); A.setSong(start); H.frames(1); }
+  };
+  T['chords: the operations under the circle, each one undo; LOOP plays and lights the chord sounding, the song untouched; SETS keep and add; ADD TO SONG; WHO FOLLOWS all and none'] = async () => {
+    const start = V.clone(M.song), old = { ...U.chords };
+    try {
+      chordsPage([{ deg: 'I', q: 'MAJ', inv: 0, beats: 4 }, { deg: 'IV', q: 'MAJ', inv: 0, beats: 4 }, { deg: 'V', q: 'MAJ', inv: 0, beats: 2 }], 1);
+      const ops = { 'ch.o.sup': 'C# F# G#', 'ch.o.sdn': 'B E F#', 'ch.o.fup': 'G C D', 'ch.o.fdn': 'F A# C', 'ch.o.rel': 'Am Dm Em', 'ch.o.par': 'Cm Fm Gm', 'ch.o.rev': 'G F C', 'ch.o.rot': 'F G C',
+        'ch.o.sup1': 'C F# G', 'ch.o.fup1': 'C C G', 'ch.walkR': 'C F Dm G' };
+      for (const [id, want] of Object.entries(ops)) { const n = steps(), b = H.hit(id); assert(b && !b.disabled, id + ' is there'); H.clickId(id); H.frames(1);
+        assert.strictEqual(said(), want, id); assert.strictEqual(steps(), n + 1, id + ': one undo step'); V.undo(); H.frames(1); U.chords.sel = 1; }
+      let n = steps(); H.clickId('ch.o.dbl'); assert.deepStrictEqual(M.song.progs[0].chords.map(c => c.beats), [2, 2, 1], 'DOUBLE TIME'); V.undo(); H.clickId('ch.o.half'); assert.deepStrictEqual(M.song.progs[0].chords.map(c => c.beats), [8, 8, 4], 'HALF TIME'); V.undo();
+      assert(H.hit('ch.sg0'), 'what comes next, as chips');
+      // LOOP: round and round on its own keys, the chord sounding lit; the song and its history as they were
+      const before = JSON.stringify(M.song); n = steps(); H.clickId('ch.loop'); H.frames(1);
+      assert(A.chordLoop.on() && A.chordLoop.p() === 0, 'LOOP plays'); assert.strictEqual(A.playingChord(0), A.chordLoop.at(), 'the chord sounding is the one lit'); assert(A.playingChord(0) >= 0);
+      assert.strictEqual(H.hit('ch.loop').tip, C.tipOf('prog.loop', { p: 0 })); assert(/Stop/.test(H.hit('ch.loop').tip), 'it says it stops');
+      lints('CHORDS, looping'); H.clickId('ch.loop'); assert(!A.chordLoop.on(), 'again: it stops'); assert.strictEqual(JSON.stringify(M.song), before, 'the song untouched'); assert.strictEqual(steps(), n, 'no undo step');
+      // SETS: the factory's groups and KEEP; kept, the set is listed and a sequence of it added to the song
+      H.clickId('ch.sets'); assert(K.menu && K.menu.opts[0].label === 'KEEP THIS SEQUENCE IN A SET', 'KEEP first'); assert(K.menu.opts.some(o => o.sep && o.label === 'GENERAL'), 'the general library'); K.menu = null;
+      await C.exec('prog.set.keep', { p: 0, set: 'TEST SET' }); await H.until(() => A.chordSets(M.song).some(g => g.name === 'TEST SET'));
+      H.clickId('ch.sets'); const at = K.menu.opts.findIndex(o => o.sep && o.label === 'TEST SET (YOURS)'); assert(at > 0, 'the kept set is in the menu');
+      const np = M.song.progs.length; n = steps(); H.clickId('menu.' + (at + 1)); assert.strictEqual(M.song.progs.length, np + 1, 'a kept sequence added'); assert.strictEqual(steps(), n + 1);
+      assert.strictEqual(U.chords.p, np, 'and it is the one shown'); await C.exec('prog.set.remove', { set: 'TEST SET' }, { confirmed: true });
+      // ADD TO SONG: the scenes by name, then every one
+      H.frames(1); H.clickId('ch.arrange'); assert.strictEqual(K.menu.opts.filter(o => o.cmd === 'prog.toArrange').length, M.song.scenes.length + 1, 'each scene, and every scene');
+      n = steps(); H.clickId('menu.0'); assert.strictEqual(M.song.scenes[0].prog, M.song.progs[np].id, 'the first scene plays it'); assert.strictEqual(steps(), n + 1);
+      assert(A.progScenes(M.song, np).includes(M.song.scenes[0].name), 'and the page says so');
+      // WHO FOLLOWS: none, then all
+      n = steps(); H.clickId('ch.fnone'); assert.strictEqual(A.followCount(M.song).following, 0, 'NONE FOLLOW'); assert.strictEqual(steps(), n + 1); H.frames(1);
+      assert(H.texts.some(t => / DO NOT FOLLOW$/.test(t.s)), 'how many do not follow');
+      H.replyOverride = (cmd, args) => { if (cmd !== 'adoptFollow') return undefined; const o = JSON.parse(args[0]); o.tracks.forEach(t => { if (t.mode !== 3) t.follow = 'DEGREE'; }); return o; };
+      await C.exec('follow.all', {}); H.replyOverride = null; H.frames(1); assert.strictEqual(A.followCount(M.song).off.length, 0, 'ALL FOLLOW'); assert(H.hit('ch.fall').disabled, 'and ALL FOLLOW rests');
+      lints('CHORDS, after it all');
+    } finally { A.chordLoop.stop(); K.menu = null; H.replyOverride = null; Object.assign(U.chords, old); A.setSong(start); H.frames(1); }
   };
   T['chords: the sequence as a path: WANDER walks four chords from home, KEEP puts it in the library, a path of the library dropped on the harmony cube is the sequence; one undo each'] = async () => {
     const start = V.clone(M.song);

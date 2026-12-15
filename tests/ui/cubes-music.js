@@ -39,10 +39,10 @@ module.exports = (H, assert) => {
       V.undo(); V.undo(); assert.strictEqual(json(M.song), before, 'undo, undo: as it was');
       C.exec('song.modulate', { move: 'RELATIVE' }); assert(M.song.key === 5 && M.song.scale === 'LYDIAN', 'D dorian\'s relative: F lydian, the same seven notes');
       V.undo(); assert(!C.can('song.modulate', { move: 'SIDEWAYS' }) && !C.can('song.modulate', { key: 3, scale: 'NOPE' }), 'a move or a key and scale the machine knows');
-      // the screens: WALK on the chord's row under VOICES
+      // the screens: P, L and R under the circle, for the chord chosen
       U.chords.p = 0; U.chords.sel = 0; H.page('chords');
-      C.exec('chords.view', { v: 1 }); H.frames(1);
-      for (const mv of HC.MOVES) assert(H.hit('ch.walk' + mv), 'WALK ' + mv + ' on the chord\'s row');
+      C.exec('chords.view', { v: 0 }); H.frames(1);
+      for (const mv of ['P', 'L', 'R']) assert(H.hit('ch.walk' + mv), 'WALK ' + mv + ' under the circle');
       H.clickId('ch.walkR'); assert.strictEqual(M.song.progs[0].chords.length, n0 + 1, 'a click walks'); V.undo();
     } finally { U.chords.sel = -1; U.chords.view = 0; A.setSong(start); H.frames(1); }
   };
