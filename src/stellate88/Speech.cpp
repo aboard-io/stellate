@@ -57,7 +57,28 @@ constexpr float DRIFT_TAU = 1.5f, DRIFT_SD = 3.5f, DRIFT_SIGMA = DRIFT_SD / 100 
 //  - in song the consonants are quicker (CONS_K: gaps of 50 ms measured, 75..91 sung)
 constexpr float ONSET_MS = 400, RELEASE_MS = 150, SCOOP_UP = 0.6f, SETTLE_HZ = 1.8f, LEVEL_DB = 9.f, ASP_LEAK = 0.5f, CONS_K = 1.25f;
 constexpr float RING_GAIN = 11.f, ASP_NORM = 0.6f;
+// the singer's formant as a resonance of its own (the epilarynx's), excited by the voiced source beside the vowel's
+// tract, not a lift on the tract's output: a lift multiplied what each vowel already had near 3 kHz (EE 5 dB over the
+// singers, OO 14..31 under them, and an SH or an S lifted with it). Each engine's source against its output
+// (docs/VOICE-MEASURED.md, the second pass)
+// (three resonances on F3..F5, each at least RING_BW wide, alternate in sign as a parallel synthesiser's are: one wide
+// band rang out in half a millisecond, a click a period, its noise read as a chuff: excitation 3.9 against the
+// singers' 2.1)
+constexpr float RING_SRC[SE_COUNT] = { 3.5f, 3.2f, 2.5f, 1.1f }, RING_BW = 60;
 constexpr float PREP_ST = 0.3f, PREP_MS = 45, DIP = 0.3f, DIP_MS = 110;
+// the second pass (docs/VOICE-MEASURED.md, section 7):
+//  - a straight tone is not dead straight: the singers' "straight" long tones hold a small irregular wobble at the
+//    vibrato's rate, 6 cents (half peak to peak, median over 19 singers): STRAIGHT_ST semitones, the classic types';
+//  - a voiced consonant pulls the pitch down (the tract closing lowers the pressure across the glottis): the singers'
+//    pitch at a voiced dip's floor is 48 cents under the vowel's (CONS_DIP_ST, over CONS_DIP_MS);
+//  - a word that opens on consonants reaches its new pitch by its vowel, not a vowel's length after it: the singers'
+//    first 30 ms after a consonant sit 0..20 cents off the note, the engine's were 40..160 under it (LEAD_K: the move's
+//    speed, in radians over the consonants' length, and no preparation in the consonant);
+//  - a breathy voice keeps its second harmonic (a gap left open at the back of the glottis, not a lax fold): BREATH
+//    over 30 lowers Rd's ceiling to BREATHY_RD, and each engine's own breath noise is matched to the singers' HNR
+//    (BREATH_E, on the breath over 30)
+constexpr float STRAIGHT_ST = 0.06f, CONS_DIP_ST = 0.4f, CONS_DIP_MS = 30, LEAD_K = 1.5f, BREATHY_RD = 1.6f;
+constexpr float BREATH_E[SE_COUNT] = { 1.f, 2.2f, 1.8f, 0.4f };
 // the voice types' fits (BASS, TENOR, ALTO, SOPRANO): their own ring (the singer's formant, 0..1, under RING), Rd, how
 // far EFFORT moves Rd (octaves over 50), how fast they move up and down between notes (times LEGATO's), how much they
 // prepare a move, their onset's and their release's lengths (times ONSET_MS, RELEASE_MS), a held note's drift (times
@@ -183,9 +204,13 @@ void Choir::start(const Seg* s, int count, int holdIdx, bool rel, const ChoirSet
     const bool classic = type < 4 && !ti.buzz && !ti.unvoiced;
     {
         const TypeFit tf = classic ? TYPE_FIT[type] : TypeFit { 0, 1, 1.3f, 0.55f, 0.8f, 1, 1, 1, 0, 0 }; // (the characters as they were: the walk alone)
+        classicT = classic;
         ringT = tf.ring; rdT = tf.rd; effRdT = tf.effRd; upT = tf.up; downT = tf.down; prepT = tf.prep; onsetT = tf.onset; driftT = tf.drift; wanderT = tf.wander; zetaT = classic ? 1.15f : 0.7f;
         relMs = std::clamp(relMs * tf.release, 40.f, 300.f);
     }
+    // the consonants before the word's first vowel, as sung (ms): its pitch move lands by the vowel
+    leadMs = 0;
+    if (hold >= 0) for (int k = 0; k < nsegs && !vowelish(segs[k].kind); ++k) leadMs += segs[k].dur / CONS_K;
     // BREATH SYNC: a phrase after a rest starts with a breath in, as long as the sequencer started the note early for it
     inhaleLen = !legato && su.phrase && su.inhale > 0 ? 180 + su.inhale * 2.2f : 0;
     inhaleMs = 0;
@@ -257,6 +282,9 @@ void Choir::start(const Seg* s, int count, int holdIdx, bool rel, const ChoirSet
         // this note's own: its vibrato in a little sooner or later, its scoop from above or below and how far, its
         // fry's rate (the singers measured scoop from either side, 56 cents either way)
         g.vibOnK = clampf(1 + 0.18f * gauss(r2), 0.65f, 1.4f);
+        // (and its vibrato's phase: notes of a chord struck together do not swing in step; from the draw just made, the
+        // stream's later draws as they were)
+        g.vibPh = std::fmod(g.vibPh + float(2 * PI) * (g.vibOnK * 7919.f - std::floor(g.vibOnK * 7919.f)), float(2 * PI));
         {
             // (the characters keep their scoop from below)
             const float side = classic && (rnd(r2) + 1) / 2 < SCOOP_UP ? 1.f : -1.f;
@@ -290,8 +318,8 @@ void Choir::start(const Seg* s, int count, int holdIdx, bool rel, const ChoirSet
             g.lastTarget = keep.lastTarget; g.haveTarget = keep.haveTarget; g.prepLeft = keep.prepLeft; g.prepBy = keep.prepBy;
             g.moveWn = keep.moveWn; g.dipT = keep.dipT;
             for (int k = 0; k < 4; ++k) g.cg[k] = keep.cg[k];
-            g.ringBp = keep.ringBp; g.ringG = keep.ringG; g.vibCyc = keep.vibCyc; g.vibRc = keep.vibRc;
-            g.slope = keep.slope; for (int k = 0; k < 2; ++k) { g.wA[k] = keep.wA[k]; g.wF[k] = keep.wF[k]; g.wP[k] = keep.wP[k]; } // (one breath, one drift)
+            for (int q = 0; q < 3; ++q) g.ringR[q] = keep.ringR[q]; g.ringG = keep.ringG; g.vibCyc = keep.vibCyc; g.vibRc = keep.vibRc;
+            g.consC = keep.consC; g.slope = keep.slope; for (int k = 0; k < 2; ++k) { g.wA[k] = keep.wA[k]; g.wF[k] = keep.wF[k]; g.wP[k] = keep.wP[k]; } // (one breath, one drift)
             // the frame it is at now (between its last two targets): the new word's first sound glides from it
             const float k0 = float(frameAt / std::max(1.0, frameLen));
             ChoirFrame& c0 = g.carry;
@@ -610,7 +638,10 @@ void Choir::period(Singer& s) {
     const float regK = 0.35f + 1.625f * clampf(1 - c.vibReg / 100, 0, 0.6f), at = float(ageMs / 1000);
     const float wander = robot ? 0.f : regK * (wanderT * (s.wA[0] * s88m::sin(float(2 * PI) * s.wF[0] * at + s.wP[0]) + s.wA[1] * s88m::sin(float(2 * PI) * s.wF[1] * at + s.wP[1]))
                                                + driftT * s.slope * SLOPE_S * std::tanh(at / SLOPE_S));
-    const double semis = s.px + depth * s88m::sin(s.vibPh) + (robot ? 0.f : s.drift) + wander;
+    // (a classic singer's straight tone keeps a small uneven wobble at the vibrato's rate: STRAIGHT_ST, in over 150 ms;
+    // less as JUST has the singers listening to the chord, its beats gone only as their pitch holds)
+    const float resid = classicT && !robot ? STRAIGHT_ST * (1 - c.just / 100) * std::max(0.f, (1 + 0.5f * s.vibDw) * s.vibCyc) * smoothstep(float(ageMs / 150)) : 0.f;
+    const double semis = s.px + std::max(depth, resid) * s88m::sin(s.vibPh) + (robot ? 0.f : s.drift) + wander + s.consC;
     // (CUBE: its level moves with the vibrato, as a singer's does, 1.7 dB measured; the other tracts move it themselves)
     s.cubeAm = 1 + 0.14f * depth * s88m::sin(s.vibPh);
     double f0 = 440.0 * s88m::exp2(semis / 12);
@@ -628,7 +659,9 @@ void Choir::period(Singer& s) {
     // (high notes are sung laxer, in head voice: the open phase longer, the fundamental stronger)
     const float head = 1 + 0.8f * clampf(float(f0 - 300) / 500, 0, 1);
     // (a growl keeps its fundamental: pressed past Rd 0.3 + 0.4 x GROWL, its H1 sinks under H2 and the note reads an octave up)
-    float rd = clampf(c.rd * s.rdK * rdT * head * s88m::exp2(-(effortNow - 50) / 50 * effRdT), 0.3f + 0.4f * c.growl / 100, 2.7f);
+    // (BREATH over 30 lowers the ceiling: a breathy singer leaves a gap open, the folds still meeting, H2 kept)
+    const float rdTop = classicT ? lerpf(2.7f, BREATHY_RD, clampf((c.breath - 0.3f) / 0.5f, 0, 1)) : 2.7f;
+    float rd = clampf(c.rd * s.rdK * rdT * head * s88m::exp2(-(effortNow - 50) / 50 * effRdT), 0.3f + 0.4f * c.growl / 100, std::max(0.3f + 0.4f * c.growl / 100, rdTop));
     if (robot) rd = 0.5f;
     float amp = s.shim;
     if (wobble > 0) amp *= 1 + 0.18f * wobble * s88m::sin(s.vibPh * 0.73f + s.vibDw); // WOBBLE: the level trembles too
@@ -767,7 +800,6 @@ void Choir::control(int count, const ChoirCtl& ctl) {
     const float tiltA = tiltHz > 0 ? float(1 - s88m::exp(-2 * PI * tiltHz / sr)) : 1.f;
     levelK = s88m::pow(10.f, (effortNow - 50) / 50 * LEVEL_DB / 20);
     if (released) relAge += float(dt * 1000);
-    aspK = breath + c.breath + soft * 0.2f;
     // the pitch's dynamics: OVERSHOOT sets the damping (1 none .. 0.3 a lot), LEGATO how slowly the pitch moves
     const bool robot = buzz;
     const double zeta = robot ? 1.0 : std::max(0.45, 1.0 - zetaT * c.overshoot / 100); // (0.54 at OVERSHOOT 40, as Saitou fitted; the characters as they were)
@@ -785,6 +817,14 @@ void Choir::control(int count, const ChoirCtl& ctl) {
         const float th = float((p + 1) * PI / 4);
         s.panL = s88m::cos(th) * 1.41421356f;
         s.panR = s88m::sin(th) * 1.41421356f;
+        // the breath: each engine's own above 30 (its noise against its voice, as the singers' breathy HNR has it)
+        s.aspE = breath + c.breath * (1 + (BREATH_E[s.engine == SE_CUBE && c.cube == nullptr ? SE_KLATT : s.engine] - 1) * clampf((c.breath - 0.3f) / 0.5f, 0, 1)) + soft * 0.2f;
+        // a voiced consonant's pitch dip, the deeper the more it closes (not the held sound's: a hummed note stays on its pitch)
+        {
+            const Seg& sgN = segs[std::clamp(s.idx, 0, std::max(0, nsegs - 1))];
+            const float want = classicT && !robot && !s.done && s.wait <= 0 && s.idx != hold && !vowelish(sgN.kind) && sgN.av > 0.2f ? -CONS_DIP_ST * clampf(1.25f * (1 - sgN.av), 0, 1) : 0.f;
+            s.consC += (want - s.consC) * float(1 - s88m::exp(-dt * 1000 / CONS_DIP_MS));
+        }
         // JUST: toward the just ratio of this singer's tone over the chord's root, with a lag of about 200 ms
         float want = 0;
         if (c.just > 0) {
@@ -810,6 +850,10 @@ void Choir::control(int count, const ChoirCtl& ctl) {
             s.prepLeft = PREP_MS * clampf(1 + 0.25f * gauss(s.rng), 0.5f, 1.5f);
             s.prepBy = float(-d) + side * PREP_ST * prepT * c.overshoot / 40 * clampf(1 + 0.3f * gauss(s.rng), 0.3f, 1.7f);
             s.dipT = 0;
+            if (leadMs > 15 && noteMs < 30) { // (a word opening on consonants: the move made in them, landing by the vowel)
+                s.prepLeft = 0;
+                s.moveWn = std::max(s.moveWn, clampf(float(LEAD_K / (leadMs / 1000) / wn), 0.15f, 2.5f));
+            }
         }
         s.lastTarget = note;
         s.haveTarget = true;
@@ -868,7 +912,7 @@ void Choir::control(int count, const ChoirCtl& ctl) {
         for (auto& r : s.r) { flush(r.z1); flush(r.z2); }
         flush(s.npole.z1); flush(s.npole.z2); flush(s.nzero.z1); flush(s.nzero.z2);
         flush(s.p1.y1); flush(s.p1.y2); flush(s.p2.y1); flush(s.p2.y2); flush(s.tiltZ); flush(s.asp);
-        flush(s.wh.y1); flush(s.wh.y2); flush(s.ringBp.y1); flush(s.ringBp.y2);
+        flush(s.wh.y1); flush(s.wh.y2); for (auto& r : s.ringR) { flush(r.y1); flush(r.y2); }
         // this block's frame: between the frame clock's targets, then the singer's own changes
         ChoirFrame F;
         const ChoirFrame &a = s.from, &b = s.to;
@@ -890,11 +934,18 @@ void Choir::control(int count, const ChoirCtl& ctl) {
         // singers' own (the singers measured ring 6..34 dB more than the engines did, docs/VOICE-MEASURED.md reason 3)
         {
             const float rg = 1 - (1 - c.ring / 100) * (1 - ringT);
-            // (less of it up high: the sopranos' high notes measured with little, a high note's harmonics too few for it; less
-            // on the cube's back vowels, their F2 far under it, the cube's frames ringing of their own; the tube's RING narrows it already)
-            const float front = clampf((F.f[1] - 900) / 1300, 0, 1);
-            s.ringG = RING_GAIN * clampf((rg - 0.15f) / 0.85f, 0, 1) * clampf(1 - (float(s.hz) - 350) / 450, 0.15f, 1) * (s.engine == SE_CUBE && c.cube != nullptr ? 0.45f * (0.2f + 0.8f * front) : s.engine == SE_TUBE ? 0.35f : 1.f);
-            if (s.ringG > 0) s.ringBp.set(2900 * std::sqrt(s.scale), 500, sr);
+            // (less of it up high: the sopranos' high notes measured with little, a high note's harmonics too few for it)
+            // (and less behind a back vowel: its F2 far under the cluster, the cluster's own level falls with it; the
+            // singers' OH and OO measured 7..12 dB under their EE; the cube's frames ring of their own, so less still)
+            const int re = s.engine == SE_CUBE && c.cube == nullptr ? SE_KLATT : s.engine;
+            s.ringG = RING_GAIN * clampf((rg - 0.15f) / 0.85f, 0, 1) * clampf(1 - (float(s.hz) - 350) / 450, 0.15f, 1) * RING_SRC[re]
+                * lerpf(1, re == SE_CUBE ? 0.12f : 0.4f, clampf((1500 - F.f[1]) / 700, 0, 1))
+                // (and less pushed past forte: the pressed source brightens the cluster of itself; the singers' belt measured
+                // no brighter at 3 kHz than their forte, the engines' 4..10 dB brighter)
+                * s88m::exp2(-std::max(0.f, effortNow - 70) / 30 * 1.5f);
+            // (on the singer's own F3..F5, drawn into their cluster by shapeFrame; each as narrow as a formant, so the band
+            // rings through the period as a singer's does)
+            if (s.ringG > 0) for (int q = 0; q < 3; ++q) s.ringR[q].set(F.f[2 + q], RING_BW, sr);
         }
         if (s.voiced) { // the vowels evened out (run() follows the voiced power)
             s.voiced = false;
@@ -927,7 +978,7 @@ float Choir::parallel(Singer& s, float af, float ab, float k) {
 }
 
 float Choir::klatt(Singer& s, float src, float aspN, float in, float av, float ah, float af, float ab, float k) {
-    float x = src * av + aspN * (ah * 0.9f + aspK * av * 0.6f) + in * 0.5f;
+    float x = src * av + aspN * (ah * 0.9f + s.aspE * av * 0.6f) + in * 0.5f;
     x = s.nzero.runAnti(x);
     x = s.npole.run(x);
     for (int r = 4; r >= 0; --r) x = s.r[r].run(x);
@@ -998,7 +1049,7 @@ float Choir::fofRun(Singer& s, float src, float aspN, float av, float ah, float 
             ++g.age;
         }
     // the breath and the H: noise through band-passes at F1..F3
-    const float nz = aspN * (ah * 0.9f + aspK * av * 0.6f);
+    const float nz = aspN * (ah * 0.9f + s.aspE * av * 0.6f);
     if (nz != 0) y += (s.fn[0].run(nz) + 0.7f * s.fn[1].run(nz) + 0.4f * s.fn[2].run(nz)) * 2.5f;
     if (av > 0.25f && !unvoiced) { s.pw += (y * y / (av * av) - s.pw) * agcPw; s.voiced = true; }
     float out = y * s.agc * 0.55f;
@@ -1133,16 +1184,18 @@ void Choir::run(float in, float& L, float& R) {
         if (s.engine == SE_TUBE) { // (the tube runs its lanes together, after)
             tSrc[i] = src * av + in * 0.5f;
             tFlow[i] = flow;
-            tAsp[i] = aspN * (ah * 0.9f + aspK * av * 0.6f) * TUBE_ASP;
+            tAsp[i] = aspN * (ah * 0.9f + s.aspE * av * 0.6f) * TUBE_ASP;
             tFric[i] = cons * (0.7f + 0.6f * c.diction / 100);
             tNoise[i] = rnd(s.rng);
             tAv[i] = av;
+            tRing[i] = src * av;
             continue;
         }
         const float out = s.engine == SE_FOF ? fofRun(s, src, aspN, av, ah, af, ab, k)
                         : s.engine == SE_CUBE && c.cube != nullptr ? cubeRun(s, src, aspN, in, av, ah, af, ab, k)
                         : klatt(s, src, aspN, in, av, ah, af, ab, k);
-        const float o = s.ringG > 0 ? out + s.ringBp.run(out) * s.ringG : out;
+        // (the ring: the voiced source through the epilarynx's resonance, at the tract's own level: its AGC, EFFORT's level)
+        const float o = s.ringG > 0 ? out + s.ring(src * av) * s.ringG * s.agc * levelK : out;
         const float trim = ENGINE_TRIM[s.engine == SE_CUBE && c.cube == nullptr ? SE_KLATT : s.engine];
         L += o * s.panL * s.gainNow * trim;
         R += o * s.panR * s.gainNow * trim;
@@ -1158,7 +1211,7 @@ void Choir::run(float in, float& L, float& R) {
             float out = x * s.agc * 0.55f;
             if (s.whG > 0) out += s.wh.run(x) * s.whG * 2.5f * s.agc;
             out *= levelK * s.gainNow * ENGINE_TRIM[SE_TUBE];
-            if (s.ringG > 0) out += s.ringBp.run(out) * s.ringG;
+            if (s.ringG > 0) out += s.ring(tRing[i]) * s.ringG * s.agc * levelK * s.gainNow * ENGINE_TRIM[SE_TUBE];
             L += out * s.panL;
             R += out * s.panR;
         }

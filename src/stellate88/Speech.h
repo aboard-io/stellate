@@ -121,8 +121,11 @@ struct Singer {
     float prepLeft = 0, prepBy = 0, moveWn = 1, dipT = 1e9f;
     float avK = 1; // the voicing this block: the onset's swell and the move's dip
     float vibCyc = 1, vibRc = 1; // this half-cycle of the vibrato's own depth and rate (drawn at each crossing)
-    Bp ringBp;                   // the singer's formant (RING, and a classic singer's own): a peak near 3 kHz
+    Bp ringR[3];                 // the singer's formant (RING, and a classic singer's own): F3..F5's cluster, excited by the voiced source
+    float ring(float x) { return 0.7f * ringR[0].run(x) - ringR[1].run(x) + 0.6f * ringR[2].run(x); }
     float ringG = 0;
+    float aspE = 0;  // the breath this block (its engine's)
+    float consC = 0; // a voiced consonant's pitch dip now (semitones)
 };
 
 struct ChoirSetup {
@@ -230,17 +233,19 @@ private:
     // the voice type's fit to the singers measured (docs/VOICE-MEASURED.md; the classic four, the rest neutral): the
     // singer's formant it rings with of its own, its Rd, how far EFFORT moves Rd, how fast it moves between notes
     uint32_t notesSung = 0; // (each note's own draws)
+    bool classicT = false;  // BASS, TENOR, ALTO, SOPRANO (the measured fits; the characters as they were)
+    float leadMs = 0;       // the word's consonants before its first vowel, as sung
     float ringT = 0, rdT = 1, effRdT = 1.3f, upT = 0.55f, downT = 0.8f, prepT = 1, onsetT = 1, driftT = 1, wanderT = 1, zetaT = 0.7f, swoopNow = 0;
     float agcPw = 0, agcK = 0;
     ChoirCtl c;                   // this block's
-    float effortNow = 50, scoopNow = 0, tiltHz = 0, levelK = 1, aspK = 0;
+    float effortNow = 50, scoopNow = 0, tiltHz = 0, levelK = 1;
     float inhaleMs = 0, inhaleLen = 0, inhaleAmt = 0; // BREATH SYNC: the breath before the phrase
     Bp inhaleBp;
     uint32_t nrng = 1;
     bool anyTube = false;
     double tubeRate = 0;
     float tubeLpK = 1;
-    float tSrc[4] = {}, tFlow[4] = {}, tAsp[4] = {}, tFric[4] = {}, tNoise[4] = {}, tAv[4] = {};
+    float tSrc[4] = {}, tFlow[4] = {}, tAsp[4] = {}, tFric[4] = {}, tNoise[4] = {}, tAv[4] = {}, tRing[4] = {};
     Tube tube;
     Singer sg[maxSingers];
 };

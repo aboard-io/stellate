@@ -722,6 +722,154 @@ classical exercises). Whether the 400 ms swell is too slow for pop lines. Whethe
 EFFORT range leave headroom (the soprano phrase peaks at -1.5 dBFS). Whether CUBE's grains sound smooth on fast
 vibrato. Whether the drift should go the whole way to the measured, held notes off by 10 to 15 cents.
 
+## 7. The second pass: a review, new measures, fixes, 2026-12-15
+
+A sceptical review of the first pass (section 6), seven new measures (`tools/voice_more.mjs`, on the recordings and
+on the engines), and the fixes they called for. The numbers below are medians over the 16 cells (4 engines by 4
+types) against the 19 singers. "In the IQR" counts the cells inside the singers' middle half, type by type.
+
+### The review
+
+- **The ring was a lift on the output, not a resonance.** The first pass put the singer's formant in as a band-pass on
+  the tract's output (500 Hz wide, at 2.9 kHz). That multiplies what each vowel already has near 3 kHz: EE came out
+  5 dB over the singers, OH and OO 14 to 31 dB under them (the singers' spread over the vowels is 8 to 12 dB), and
+  every SH and S went up by about 17 dB with it. It is now its own resonance: three narrow bands on the singer's F3, F4
+  and F5 (60 Hz, alternating in sign as a parallel synthesiser's are), excited by the voiced source beside the tract,
+  less behind a back vowel and less past forte. The singer's formant's error over vowels and types fell from 12 to 16
+  dB RMS to 6 to 7 dB. A single wide band from the source rang out in half a millisecond and read as a click a period
+  (excitation sharpness 3.9 against the singers' 2.1), so the narrow bands are what make it ring through the period.
+- **Every note of a chord started its vibrato at the same phase** (each singer's phase was fixed by its place in the
+  choir). Each note now draws its own.
+- **The choir shares one wander and one slow drift.** That is on purpose (one breath, one room) and stays. Each
+  singer's jitter, shimmer, vibrato cycle and drift are their own.
+- **Sample rates.** 44.1, 48 and 96 kHz give the same pitch (within 1 cent), vibrato rate and extent, F1 to F3 and
+  centroid. DC is about -1e-5 of full scale. Denormals are flushed on every filter state, the new ones included.
+- **Clicks.** A detector over 10 kHz (a sample 8 times its neighbourhood's level) on a phrase, a note on and off, and
+  fricatives finds KLATT and CUBE clean at note on and off and phoneme changes. TUBE and FOF trip it many times a
+  phrase both before and after this pass, at their glottal pulses (the detector reads a sharp pulse in a quiet
+  stretch as a click). Their worst peaks fell (TUBE's sh-s from 199 to 70 times the neighbourhood, FOF's phrase from
+  327 to 74). Whether any of it is audible is for a listener.
+
+### The new measures
+
+| measure | the singers | START | now |
+|---|---|---|---|
+| repeats: two takes of one note, pitch contours RMS apart (cents) | 75 to 112 | 27 to 65 | 22 to 64 (too alike) |
+| repeats: level contours RMS apart (dB) | 2.6 to 4.5 | 1.3 to 8 | 1.2 to 6.4 |
+| vibrato shape: near its peaks (0.67 a sine) | 0.66 to 0.67 | 0.67 to 0.68 | 0.67 to 0.68 |
+| vibrato shape: rise's share of a cycle | 0.50 to 0.52 | 0.50 | 0.50 |
+| vibrato shape: extent drift in a note (CV %) | 9 to 13.5 | 12 to 15.5 | 11 to 16 |
+| vibrato shape: the slower component (cents) | 4.9 to 7.4 | 3.7 to 6.3 | 4.0 to 6.5 |
+| vibrato: H1's level against the pitch (dB p-p, men) | 2.5 to 2.9 | 0.4 to 1.3 | 0.4 to 1.5 |
+| vibrato: H4's level against the pitch (dB p-p) | 4.5 to 8 | 1.4 to 4.3 | 1.3 to 5.4 |
+| joins: same-pitch joins re-articulated | 0.38 to 0.75 | 1.0 | 0.75 to 1.0 |
+| joins: level dip at a legato join (dB) | 2.8 to 3.9 | 2.1 to 6.6 | 2.1 to 6.3 |
+| breath before a phrase from silence | half of them, 250 ms | never | never |
+| words: pitch 30 ms into a vowel after a consonant (cents) | -20 to +18 | -160 to +23 | -83 to +14 |
+| words: pitch at a voiced consonant's floor (cents) | -35 to -147 | -5 to -160 | 0 to -94 |
+| words: F2 into the vowel (ms) | 114 to 183 | 40 to 210 | 78 to 210 |
+| tuning, women: H1 over H2 and H3 on EH at 450..600 Hz (dB) | 8.5 | 13 to 19 | 13 to 19 |
+
+The per-harmonic phase against the vibrato is in the tool, but the recordings' room puts its own phase on each
+harmonic, so it is not used for fitting. The vibrato's shape (a sine, even, its rate and extent drifting) matched the
+singers already.
+
+### What was fixed
+
+1. **The ring** (above): a resonance of its own, by vowel, the engine's source and the effort. Belt's singing power
+   ratio is now the singers' (-14.7 against -13.6 dB, it was -10.7), and forte's is nearer (-18.6 against -14.4).
+2. **The straight tone has a little vibrato.** The singers' straight long tones hold an uneven wobble at the
+   vibrato's rate, 6 cents half peak to peak (13 % of them even read as vibrato). The classic types now keep that
+   much under a straight note, uneven cycle to cycle, less as JUST pulls the singers onto the chord.
+3. **Breathy voices keep their second harmonic.** BREATH over 30 lowers the ceiling on Rd (a gap left open, not a
+   lax fold) and each engine's breath noise is set to the singers' breathy HNR. Breathy H1-H2 went from 13.6 to 7.1
+   dB (the singers 7.0), its HNR from 24.9 to 23.3 dB (the singers 20.8). This was the hoot.
+4. **Words: a word's pitch move lands by its vowel.** A word that opens on consonants makes its move in them, with no
+   preparation, at a speed set by their length. The pitch 30 ms into the vowel was 56 to 160 cents under the note
+   for the men and 38 to 63 under for the sopranos. Now the basses are within 20 cents, the tenors 43 to 83 under, the
+   sopranos 21 to 36 under and the altos within 7.
+5. **Words: a voiced consonant pulls the pitch down,** up to 0.4 semitone in 30 ms, the more it closes (M, N, Z, V
+   more than L). The singers measure 35 to 50 cents at the floor.
+6. **SOPRANO's vibrato** is 85, not 100: its held notes measured 100 to 107 cents half peak to peak, the sopranos 86.
+   SCHOLA's level trim moved 1.3 dB with the ring.
+
+Across the 918 cells of the survey (every measure, type and engine): 148 inside the singers' IQR at d7149199, 313 at
+START, 330 now. The first try at a fix for the high women's hoot (F1 widened as it is tuned) changed nothing measurable
+and was taken out.
+
+### Headline numbers
+
+| measure | real, all 19 | d7149199 | START | now | cells in the IQR |
+|---|---|---|---|---|---|
+| pitch: wander of a held straight note (SD of the slow contour) (cents) | 3.20 [2.70, 4.60] | 1.50 | 2.65 | 2.15 | 0 > 4 > 2 of 16 |
+| pitch: drift of a held straight note (cents/s (abs)) | 4.70 [4.35, 7.85] | 1.30 | 2.25 | 2.50 | 0 > 0 > 0 of 16 |
+| onset: scoop, its size either way (cents) | 56.3 [48.9, 67.5] | 14.3 | 52.1 | 52.5 | 0 > 0 > 0 of 16 |
+| onset: attack 10..90 % (ms) | 170 [156, 221] | 34.0 | 180 | 162 | 0 > 8 > 4 of 16 |
+| offset: decay 90..10 % (ms) | 87.8 [56.9, 104] | 17.0 | 106 | 106 | 0 > 16 > 16 of 16 |
+| vibrato: rate (held, forte and pp) (Hz) | 5.12 [4.86, 5.49] | 5.88 | 5.35 | 5.36 | 0 > 7 > 7 of 16 |
+| vibrato: extent (half peak to peak) (cents) | 67.7 [59.4, 82.9] | 37.1 | 61.6 | 62.6 | 0 > 16 > 16 of 16 |
+| vibrato: level moving with it (dB p-p) | 1.71 [1.38, 1.85] | 1.04 | 1.84 | 1.54 | 5 > 5 > 8 of 16 |
+| vibrato: each harmonic moving with it (median of H1..H12) (dB p-p) | 4.44 [3.86, 5.56] | 1.56 | 2.78 | 3.13 | 1 > 1 > 3 of 16 |
+| spectrum: H1-H2 (straight) (dB) | 4.00 [-0.18, 12.3] | 4.90 | 6.75 | 5.25 | 2 > 6 > 5 of 16 |
+| spectrum: tilt through the harmonics to 5 kHz (straight) (dB/oct) | -11.3 [-12.4, -10.4] | -12.9 | -12.0 | -11.1 | 8 > 4 > 4 of 16 |
+| spectrum: singer's formant, strongest 2.5-3.5 kHz re strongest (forte) (dB) | -15.7 [-18.6, -12.1] | -30.4 | -21.4 | -19.9 | 0 > 2 > 7 of 16 |
+| spectrum: singing power ratio (forte) (dB) | -14.4 [-18.4, -9.85] | -29.2 | -20.0 | -18.6 | 0 > 1 > 3 of 16 |
+| noise: HNR (straight) (dB) | 30.2 [25.9, 38.2] | 26.3 | 29.4 | 28.5 | 4 > 6 > 7 of 16 |
+| noise: aspiration pulse ratio (1 steady .. 4 pulsed) | 1.57 [1.50, 1.81] | 2.46 | 1.81 | 1.92 | 0 > 7 > 3 of 16 |
+| source: excitation sharpness (high band, periodic part) | 2.06 [2.00, 2.15] | 2.58 | 2.50 | 2.30 | 2 > 1 > 3 of 16 |
+| dynamics: SPR per 10 dB of level (swell) (dB/10 dB) | 2.63 [-0.39, 5.38] | 22.4 | 9.25 | 7.59 | 0 > 1 > 0 of 16 |
+| breathy: HNR (dB) | 20.8 [18.8, 24.1] | 25.2 | 24.9 | 23.3 | 4 > 1 > 6 of 16 |
+| breathy: H1-H2 (dB) | 7.00 [3.38, 9.60] | 17.3 | 13.6 | 7.08 | 1 > 0 > 3 of 16 |
+| belt: H1-H2 (dB) | -0.20 [-2.98, 1.73] | -1.50 | -5.45 | -5.45 | 3 > 3 > 4 of 16 |
+| belt: SPR (dB) | -13.6 [-15.6, -10.1] | -18.2 | -10.7 | -14.7 | 5 > 5 > 4 of 16 |
+| words: gaps (consonants, breaths), median (ms) | 50.1 [44.5, 58.3] | 81.3 | 63.1 | 64.4 | 0 > 4 > 3 of 16 |
+| words: F2 into the vowel, time to within 5 % (ms) | 155 [126, 170] | 120 | 123 | 153 | 1 > 3 > 4 of 16 |
+| words: transitions 20..80 % in the phrase (ms) | 88.7 [77.8, 103] | 78.8 | 83.8 | 89.8 | 4 > 3 > 3 of 16 |
+
+### What is still wrong, ranked
+
+1. **The tone does not move with the vibrato enough.** Each harmonic moves 3.1 dB against the singers' 4.4, H1 in
+   the men 0.4 to 1.5 against 2.5 to 2.9. In a singer the formants stay and the harmonics sweep through them. The
+   engines' level sweep is smaller than the ear expects.
+2. **Repeats are too alike.** Two takes of one note are 22 to 64 cents apart against the singers' 75 to 112. The
+   note-to-note draws (scoop, vibrato onset, drift) are too small or too correlated.
+3. **Drift and wander are low** (2.5 against 4.7 cents a second, 2.2 against 3.2 cents of wander). Held back by the tests that
+   guard held tuning and just triads.
+4. **The high women's F1 hoot on EH, EE and OH** (H1 13 to 19 dB over H2 and H3 against 8.5). Widening F1 did not
+   move it. It needs the source's H1 to fall as F1 is tuned, or a tuning that stops short of H1.
+5. **SPR still climbs 6 to 14 dB per 10 dB of level** against the singers' 0 to 6: the source brightens too much
+   with EFFORT.
+6. **Same-pitch joins are always re-articulated** (0.75 to 1.0 against 0.4 to 0.75).
+7. **No breath before phrases from silence** unless BREATH SYNC is on (half the singers' phrases have one).
+8. **FOF's breathy voice is too clean** (26 to 27 dB HNR against 17.5 to 24.5). Its breath noise goes through its own
+   band-passes and its level control follows it.
+9. **TUBE's voiced consonants dip too deep** (11 to 26 dB against 9), and the sopranos' phrase transitions are slow
+   (100 to 146 against 86 ms).
+10. **The singer's formant is short on the women at forte** (-22 to -26 against -18 dB).
+
+### Fit or new part
+
+An unattended fitter can fit, as parameters: drift and wander (if the tests' tolerances move with them), the
+note-to-note draws behind the repeats, FOF's breath gain, TUBE's consonant depths, the women's ring, the legato join
+rule for same-pitch notes, BREATH SYNC's default, and the per-engine breath and ring constants above. New parts are
+needed for: the harmonics sweeping through fixed formants with the vibrato (a source whose spectrum is set per
+harmonic, or the formants held while the pitch moves under them), the high women's source changing with F1 tuning,
+and a source whose brightness does not run away with effort (a pressed source that stays dark).
+
+### For a listener to decide
+
+Whether the 6-cent wobble under a straight tone reads as alive or as out of tune in a choir. Whether the voiced
+consonants' pitch dip sounds like singing or like a scoop. Whether breathy is now breathy enough. Whether the belt,
+darker now at 3 kHz, still sounds like belt. Whether TUBE's and FOF's sharp pulses are heard as clicks. Whether
+phrases should start with a breath by default. Compare `before.wav`, `after.wav` and `after-review.wav` (same
+material, `tools/voice_play.mjs`).
+
+### Cost
+
+wasm, VOX LEAD, 8 notes by 4 singers, ms per second of audio, best of 3, START against now, back to back on a loaded
+machine (load average 31): KLATT 129 > 141, TUBE 184 > 186, FOF 175 > 176, CUBE 235 > 240. The ring's three narrow
+bands cost about a tenth more on KLATT than the one band did.
+
 ## References
 
 - Gauffin, J. and Sundberg, J. (1989). Spectral correlates of glottal voice source waveform characteristics. JSHR 32.

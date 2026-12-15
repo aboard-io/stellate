@@ -112,7 +112,7 @@ push(presets, patch({
 push(presets, patch({
   name: "SOPRANO", cat: "VOX",
   patch: {
-    cut: 84, width: 70, speech: {vib: 100},
+    cut: 84, width: 70, speech: {vib: 85},
     ops: [{type: "VOICE", vel: 40, env: {a: 40, d: 800, s: 90, r: 500}, voiceType: 3, cons: 80, breath: 10, vibDelay: 100}],
     mod: [{src: 5, dst: "CUTOFF", amt: 30}, {src: 7, dst: "SPEECH VIB", amt: 50}],
   },
