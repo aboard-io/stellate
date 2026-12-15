@@ -14,15 +14,39 @@ use "east"
 use "cabinet-filters"
 use "cabinet-control"
 
+# An oscillator's drift, as an old one's: its own offset each note and a slow wander while the note holds, CENTS at
+# most either way (a knob of the module, DRIFT, or a cable from its driver's). A DRIFT of its own in each oscillator,
+# so three at unison beat slowly against each other, a little differently each note; the wander moves a fraction of
+# a cent a second at a few cents, and the same notes drift the same way each time a song plays. CENTS -1 leaves the
+# amount to a cable (bank921b). Returns the drift's node, in octaves, to add to the pitch.
+def drift921(m, cents)
+  let dr = node(m, "drift", "DRIFT", "", "", "")
+  let g = ""
+  if cents < 0
+    g = node(m, "drifted", "GAIN", "", "", "")
+    set(g, "amt", 0)
+  else
+    g = node(m, "drifted", "GAIN", "", "", "amt=DRIFT")
+    set(g, "amt", cents)
+  end
+  set(dr, "depth", 1 / 1200)
+  set(dr, "mode", 1)
+  wire(dr, g, 0)
+  return g
+end
+
 # @module CABINET 921 VCO 1
 # The 921 oscillator: sine, triangle, sawtooth and rectangular at RANGE times the key (1 is 8 feet, 0.5 16 feet,
 # 2 4 feet). FREQUENCY tunes it in octaves. Jacks in: FREQ 1, FREQ 2 (octaves, summed), LIN FM (linear, through
-# zero, FM DEPTH deep), SYNC (hard), WIDTH (added to the pulse's width). Knobs: RANGE, FREQUENCY, WIDTH, FM DEPTH.
+# zero, FM DEPTH deep), SYNC (hard), WIDTH (added to the pulse's width). Knobs: RANGE, FREQUENCY, WIDTH, FM DEPTH,
+# DRIFT (cents, how far it wanders as an old one does; 0 none).
 def vco921(r, name, tune)
   role(r, "osc")
   let m = module(r, name)
   let t = node(m, "range", "NUMBER", "", "", "v=RANGE")
   let f = node(m, "freq", "NUMBER", "", "", "v=FREQUENCY")
+  let dg = drift921(m, 2)
+  let c0 = node(m, "cv0", "ADD", "", "", "")
   let c1 = node(m, "cv1", "ADD", "b=FREQ 1", "", "")
   let c2 = node(m, "cv2", "ADD", "b=FREQ 2", "", "")
   let w = node(m, "w", "NUMBER", "", "", "v=WIDTH")
@@ -35,7 +59,9 @@ def vco921(r, name, tune)
   set(osc, "fmamt", 1)
   set(sine, "drive", 1.6)
   wire(t, osc, 0)
-  wire(f, c1, 0)
+  wire(f, c0, 0)
+  wire(dg, c0, 1)
+  wire(c0, c1, 0)
   wire(c1, c2, 0)
   wire(c2, osc, 1)
   wire(w, pw, 0)
@@ -48,11 +74,14 @@ end
 # @module CABINET 921A DRIVER
 # The 921A oscillator driver: one FREQUENCY and one WIDTH for a bank of 921B oscillators, so the bank moves as one.
 # Jacks in: FREQ 1, FREQ 2 (octaves), WIDTH. Out: FREQ OUT, WIDTH OUT (each 921B made with it is cabled to them).
-# Knobs: FREQUENCY, WIDTH.
+# Knobs: FREQUENCY, WIDTH, DRIFT (cents: how far each oscillator of the bank wanders, each its own way; 0 none,
+# 2 a little, as the cabinet left the factory; more on an older one). The drift reaches the bank behind the panel.
 def driver921a(r, name)
   role(r, "osc")
   let m = module(r, name)
   let f = node(m, "freq", "NUMBER", "", "", "v=FREQUENCY")
+  let dc = node(m, "cents", "NUMBER", "", "", "v=DRIFT")
+  set(dc, "v", 2)
   let c1 = node(m, "cv1", "ADD", "b=FREQ 1", "", "")
   let c2 = node(m, "cv2", "ADD", "b=FREQ 2", "out=FREQ OUT", "")
   let w = node(m, "w", "NUMBER", "", "", "v=WIDTH")
@@ -62,19 +91,21 @@ def driver921a(r, name)
   wire(f, c1, 0)
   wire(c1, c2, 0)
   wire(w, pw, 0)
-  return {freq1: jack(c1, 1), freq2: jack(c2, 1), width: jack(pw, 1), freqout: jack(c2, 0), widthout: jack(pw, 0)}
+  return {freq1: jack(c1, 1), freq2: jack(c2, 1), width: jack(pw, 1), freqout: jack(c2, 0), widthout: jack(pw, 0), drift: dc}
 end
 
 # @module CABINET 921B OSC 1
 # A 921B oscillator of a bank. Its pitch and width come from the driver it is cabled to (FREQ IN, WIDTH IN); RANGE
 # and FREQUENCY set it against the others (1.5 a fifth up). Jacks in: FREQ IN, WIDTH IN, LIN FM, SYNC. Out: SINE,
-# TRIANGLE, SAWTOOTH, PULSE. Knobs: RANGE, FREQUENCY, FM DEPTH.
+# TRIANGLE, SAWTOOTH, PULSE. Knobs: RANGE, FREQUENCY, FM DEPTH. It drifts as its driver's DRIFT says.
 def osc921b(r, name, tune)
   role(r, "osc")
   let m = module(r, name)
   let t = node(m, "range", "NUMBER", "", "", "v=RANGE")
   let f = node(m, "freq", "NUMBER", "", "", "v=FREQUENCY")
   let p = node(m, "pitch", "ADD", "b=FREQ IN", "", "")
+  let dg = drift921(m, -1)
+  let dp = node(m, "drifting", "ADD", "", "", "")
   let osc = node(m, "osc", "VCO", "fm=LIN FM,sync=SYNC,width=WIDTH IN", "saw=SAWTOOTH,pulse=PULSE,tri=TRIANGLE", "fmamt=FM DEPTH")
   let sine = node(m, "sine", "DRIVE", "", "out=SINE", "")
   set(t, "v", tune)
@@ -84,9 +115,11 @@ def osc921b(r, name, tune)
   set(sine, "drive", 1.6)
   wire(t, osc, 0)
   wire(f, p, 0)
-  wire(p, osc, 1)
+  wire(p, dp, 0)
+  wire(dg, dp, 1)
+  wire(dp, osc, 1)
   design.wire from=osc out=2 to=sine in=0
-  return {freqin: jack(p, 1), widthin: jack(osc, 4), linfm: jack(osc, 2), sync: jack(osc, 3),
+  return {freqin: jack(p, 1), widthin: jack(osc, 4), linfm: jack(osc, 2), sync: jack(osc, 3), drift: dg,
           sine: jack(sine, 0), tri: jack(osc, 2), saw: jack(osc, 0), pulse: jack(osc, 1)}
 end
 
@@ -95,6 +128,7 @@ def bank921b(r, name, d, tune)
   let o = osc921b(r, name, tune)
   patch(d.freqout, o.freqin)
   patch(d.widthout, o.widthin)
+  wire(d.drift, o.drift, 1)
   return o
 end
 

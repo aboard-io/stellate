@@ -134,7 +134,9 @@ module.exports = (H, assert) => {
       const r2 = await A.splRun(src); assert(r2.ok, 'the script runs, line ' + r2.line + ': ' + r2.error);
       const d2 = M.song.micro[M.song.micro.length - 1]; U.design.sel = '';
       assert(d2.name === name && !d2.error, 'the design again: ' + d2.name + ' ' + d2.error); const apart = (/** @type {any} */ x, /** @type {any} */ y, p = '') => { if (JSON.stringify(x) === JSON.stringify(y)) return ''; if (x && y && typeof x === 'object' && typeof y === 'object') for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) { const d = apart(x[k], y[k], p + '.' + k); if (d) return d; } return p + ': ' + JSON.stringify(x) + ' against ' + JSON.stringify(y); };
-      assert.strictEqual(apart(d2.graph, JSON.parse(want)), '', 'the same graph, node for node and cable for cable');
+      // (the graph's fields in one order: its colourways are declared before its nodes in the script, after them in the rack's file)
+      const sorted = (/** @type {any} */ o) => Object.fromEntries(Object.keys(o).sort().map(k => [k, o[k]]));
+      assert.strictEqual(apart(sorted(d2.graph), sorted(JSON.parse(want))), '', 'the same graph, node for node and cable for cable');
       // the console patches a rack by name and shows it, and reads it
       await C.exec('song.init', {}, { confirmed: true }); H.frames(1); U.design.view = 0;
       await A.consoleLine('rack west'); H.frames(2);
@@ -186,7 +188,7 @@ module.exports = (H, assert) => {
       // a small rack as it was: no bar of tools over it
       const e = await A.splRun(fs.readFileSync(path.join(root, 'spl', 'racks', 'east.spl'), 'utf8')); assert(e.ok, e.error);
       H.page('design'); C.exec('design.view', { value: 1 }); H.frames(2);
-      assert(H.hit('rk.m.VCF') && !H.hit('rk.fit') && !H.hit('rk.sbx.thumb'), 'EAST whole, with no bar of tools and no sideways bar');
+      assert(H.hit('rk.m.VCF') && !H.hit('rk.fit') && !H.hit('rk.sbx.thumb') && H.hit('rk.look'), 'EAST whole, with no zoom tools and no sideways bar, only its colourway pick');
       await C.exec('song.init', {}, { confirmed: true }); H.frames(1);
       const r = await A.splRun(BIG); assert(r.ok, 'the big rack, line ' + r.line + ': ' + r.error);
       H.page('design'); C.exec('design.view', { value: 1 }); H.frames(2);

@@ -1235,19 +1235,27 @@ void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, do
         case BOR: for (int i = 0; i < m; ++i) d[i] = a[i] > 0.5 || b[i] > 0.5 ? 1 : 0; break;
         case BGT: for (int i = 0; i < m; ++i) d[i] = a[i] > b[i] ? 1 : 0; break;
         case BDRIFT: {
+            // (mode 1, an old oscillator's drift: K b+1 below -1.5 says so, its count kept there as -3 less it; its pace
+            // fixed, a new aim every two seconds and a tenth of the way there in that time, so it keeps four values and
+            // not six; its first sample starts at its first aim, an offset of its own each note)
             double* k = &K[in.b];
             const double sd = k[0];
             uint32_t s = sd >= 0 && sd < 4294967296.0 ? uint32_t(sd) : 0u;
-            double cnt = k[1], tg = k[2], y = k[3];
-            const double per = k[4], co = k[5];
-            if (cnt < 0) { s ^= salt * 2654435761u; cnt = 0; } // (its first sample: each voice its own wander)
+            const double c1 = k[1];
+            const bool old = c1 < -1.5;
+            double cnt = old ? (c1 < -2.5 ? -3 - c1 : -1) : c1, tg = k[2], y = k[3];
+            const double per = old ? 96000.0 : k[4], co = old ? 0.3 / 96000.0 : k[5];
+            if (cnt < 0) { // (its first sample: each note its own wander)
+                s ^= salt * 2654435761u; cnt = 0;
+                if (old) { s = s * 1664525u + 1013904223u; tg = double(s >> 8) / double(1 << 23) - 1; y = tg; cnt = per; }
+            }
             for (int i = 0; i < m; ++i) {
                 if (!(cnt > 0)) { s = s * 1664525u + 1013904223u; tg = double(s >> 8) / double(1 << 23) - 1; cnt = per; }
                 cnt -= 1;
                 y += (tg - y) * co;
                 d[i] = y;
             }
-            k[0] = double(s); k[1] = cnt; k[2] = tg; k[3] = y;
+            k[0] = double(s); k[1] = old ? -3 - cnt : cnt; k[2] = tg; k[3] = y;
             break;
         }
         case KNOTE: kd = im == 2 ? double(trackNote) : im != 0 ? vel : gate; break;

@@ -8190,6 +8190,75 @@ octaves and not repeating; the vocoder on the voice's beat at the drone's pitch;
 moving; the studio silent as it opens, heard at step 1, shut at step 4, struck five times a second at step 6, and
 heard with its bass at the end) and the UI test `rooms: WEST 200 ...`. Nothing judged by ear.
 
+**49.12 The cabinets' looks, their drift, and the 1630 frequency shifter** (2026-12-15). Three things for CABINET and
+WEST 200, and some tidying.
+
+*Colourways, as data.* A rack's `style(r, "east" | "west")` (racks.spl) now also declares the colourways it may wear,
+each a line `design.look name= style= value=` (new command; up to 8 a rack, a name of capitals up to 12, a style of
+up to 8 small letters). The value is a list of `key=colour` pairs: plate, ink, head, rail, knob, skirt, cap, pointer,
+jack, ring, out, outInk, plus the knob jobs pitch, timbre, time and level, and the jack signals cv, pulse and audio.
+A colour is a palette name or `#rrggbb`. The graph keeps them as `looks` and the worn one's name as `look`; both are
+written back by TO SCRIPT. `A.rackLook(g, style)` gives the worn look of that style, else the style's first, else a
+built-in BLACK (east) or CREAM (west). The east colourways are BLACK, WALNUT, SILVER and YELLOW, the west CREAM, GREY,
+RED and DARK. `design.rackLook value=` puts one on: in HI-RES it is a pick at the right end of the RACK view's bar,
+which a rack with more than one colourway always shows (the zoom tools still only when the rack does not fit). In
+LO-RES the rack's list shows a strip of the plate, lettered with its ink, and a button for each. Every rack and room
+built on `style` gets them, EAST COAST and WEST COAST included.
+
+*Knobs and jacks* (v-design.js `rkKnob`, `rkJack`). East: a silver cap on a black skirt with a white pointer, and the
+chicken-head pointer over seven dots for RANGE, MODE, RESPONSE and PLAY n. Jacks are quarter-inch silver rings. West:
+caps coloured by job (blue pitch and frequency, red timbre and modulation, orange time, white level), three-way bat
+toggles for MODE and QUAD, sliders for the sequencers' stages (A1 to C5) and the 207's LEVEL n. Banana jacks are
+coloured by what they carry: pulses red, control voltages blue, audio a small black jack. The job and the signal are
+read from the knob's or jack's name (three patterns and one); there is no per-node override yet. Cables are drawn
+more solid on a light plate, so they read on SILVER, YELLOW and CREAM as on BLACK. Hardware shades the same on every
+colourway (holes, rims, the shine on a cap) are one table, `HW`. Both LOOK PIXEL and LOOK SMOOTH were looked at.
+
+*Behind the panel.* A cable between two modules where neither end is a socket on its faceplate (no `jin`/`jout`
+name) is now drawn as nothing: no jack, no cable. This hides the 960's and 962's internal links and the driver's
+DRIFT to its bank.
+
+*DRIFT.* The DRIFT block has a mode 1, "an old oscillator": an offset each note plus a slow wander, period fixed at
+2 s, that starts at its first aim with no glide in. Mode 1 needs 4 values where mode 0 needs 6. Each note's salt is
+now hashed from the track's stream without drawing from it (Synth.cpp `setVoice`), so a render repeats sample for
+sample. Each 921 has a DRIFT knob in cents (its DRIFT node at depth 1/1200, through a GAIN). Each 921B takes the
+driver's DRIFT knob (the 921A's NUMBER), wired behind the panel. Defaults: 55, 2 cents; 35, 3.5; 15, 5; the WEST
+259's principal oscillator, 0.7 (its modulation oscillator and the 258 do not drift). Measured
+(the cabinet modules' unit test, two 921s at A5 through a CP3):
+- DRIFT 0: no beat, envelope depth 0.0022.
+- DRIFT 2: 1.21 beats a second.
+- DRIFT 8: 4.74 beats a second.
+- A bank at 6 cents: 3.53 beats a second.
+The cabinet-55-sequence voice went from 176 to 187 values of 192. Two unison oscillators drifting apart can cancel
+their fundamental for a moment, so the pitch-reading test of that rack turns DRIFT to 0 first.
+
+*THE 1630 SHIFTER* (`cabinet-filters.spl`, `shifter1630`). It is built on `sideband.spl`, one shared word
+`sideband(m, i, hz, upname, downname)`. The word holds two all-pass chains a quarter cycle apart (three sections
+each), times the sine and cosine of a RAMP at the shift. UP is the difference and DOWN the sum. The WEST 285 is now
+built on the same word, unchanged in its jacks and sound.
+- Knobs: SHIFT (Hz, 100), RANGE (a multiplier, 1; 0.01 gives the slow barber-pole sweep) and MIX (B to A).
+- Jacks in: IN, EXP CV (an octave a unit) and LIN CV (100 Hz a unit).
+- Out: A UP, B DOWN, MIX and CARRIER.
+- No squelch: there is no carrier leak to gate out digitally.
+- Cost: about 46 instructions and 24 values.
+Measured: 440 Hz goes to 540 at A with the lower sideband 31.7 dB under (the 440 itself 121 dB under). At B it goes to
+340 with the upper 31.6 dB under. RANGE 0.1 gives 450, and EXP CV +1 gives 640. It sits in the 55's lower row after
+the 907. The new rack `cabinet-55-bell` mixes two 921B sines (the key and a fifth) through it at 37 Hz into a struck
+911. Measured: 110 Hz is heard at 147 (50.9 dB over 110) and 165 at 202 (23.1 dB over). The CABINET lesson has a new
+step 15, "Shift every partial" (the 902 through the 1630 to the reverb; the 914 step then takes its place). That
+makes the lesson 17 steps. The whole lesson's voice is 163 values and 278 instructions.
+
+*Tidy.* Lesson texts in the four rack studios say "Patch a cable from ... to ..." where they said "Drag", since LO-RES
+patches with buttons. The manual's DESIGN chapter has COLOURWAYS (design.look, design.rackLook).
+
+Not done, or for a listener to judge:
+- How the drift sounds at its defaults.
+- The bell patch, and the shifter's step in the lesson.
+- Whether the colourways resemble the real panels (they were not checked against references).
+- The knob jobs are guessed from names.
+- There is no per-node knob-form override.
+- The 258 has no drift.
+
 ## 50. THE LIBRARY of themes and drum patterns (2026-12-11, roadmap 3)
 
 The factory's patterns, to pick from: every drum pattern of the 516 genres (307 different ones: a pattern many genres

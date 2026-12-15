@@ -85,6 +85,11 @@ function rackRows(g, live) {
   const name = (/** @type {RackJackT} */ j) => { const m = R.modules.find(q => q.jacks.includes(j)); return m ? m.name + ' ' + j.name : j.name; };
   const from = wire ? R.modules.flatMap(m => m.jacks).find(j => j.dir === 'out' && j.node === wire.from && j.port === wire.out) : null;
   rows.push({ head: 'THE RACK · ' + R.modules.length + ' MODULES · ' + R.cables.length + ' CABLES' });
+  // its colourway (49.12): a strip of its panel with its lettering, and a button for each the rack may wear
+  const looks = g.looks || [], lk = A.rackLook(g);
+  if (lk.plate) rows.push({ h: 16, draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => { G.fill(x, y + 1, w, h - 2, /** @type {Colour} */ (lk.plate)); G.fill(x, y + h - 4, w, 2, /** @type {Colour} */ (lk.ring || lk.ink));
+    K.elide('lo.rk.look', x + 6, y + h / 2, w - 12, 'COLOURWAY ' + lk.name, /** @type {Colour} */ (lk.ink || 'white'), 'small'); } });
+  if (looks.length > 1) rows.push({ row: looks.map(l => B('design.rackLook', { value: l.name }, l.name, null, { on: l.name === lk.name, tip: 'Wear the ' + l.name + ' colourway' })) });
   if (from) rows.push({ text: 'Now tap an input for ' + name(from) + '.', col: 'amberDk' }, B('design.rackTake', { from: from.node, out: from.port }, 'PUT THE CABLE DOWN', null, { tip: 'Patch nothing' }));
   for (const m of R.modules) {
     const open = U.design.rackOpen === m.name, n = m.jacks.filter(j => j.wired).length;

@@ -1,0 +1,37 @@
+# CABINET 55 BELL: the 1630 frequency shifter making a bell of two plain waves. The bank's first two oscillators, the
+# key and a fifth up, are mixed and moved up 37 Hz by the 1630: every partial the same Hz, so none is a harmonic of
+# the others any more and the sound turns from an organ to a struck bell. Envelope 1 strikes the amplifier and lets it
+# ring for seconds, the reverb after.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/cabinet-55-bell.spl
+# @icon T_OSC
+# @title Cabinet 55 Bell
+# @about Two oscillators made a bell by the frequency shifter.
+use "cabinet-systems"
+
+track.select t=1
+let r = rack("CABINET 55 BELL")
+style(r, "east")
+let c = cabinet55(r, 6)
+
+# the key and a fifth up, their sines, into the mixer
+set(cabnode("921B OSC 2", "range"), "v", 1.5)
+patch(c.osc1.sine, c.mix.in1)
+patch(c.osc2.sine, c.mix.in2)
+set(cabnode("CP3 MIXER", "g2"), "amt", 0.35)
+# the 1630: every partial up 37 Hz
+patch(c.mix.out, c.shift.input)
+set(cabnode("1630 SHIFTER", "shift"), "a", 37)
+# struck: up at once, down over two seconds to nothing, a long ring after the key lets go
+set(cabnode("911 ENVELOPE 1", "hold"), "rise", 0.002)
+set(cabnode("911 ENVELOPE 1", "hold"), "fall", 1.6)
+set(cabnode("911 ENVELOPE 1", "esus"), "v", 0)
+set(cabnode("911 ENVELOPE 1", "fall"), "fall", 2)
+patch(c.shift.a, c.vca1.in1)
+patch(c.env1.out, c.vca1.cv1)
+patch(c.vca1.out, c.rev.input)
+patch(c.rev.out, r.out)
+
+play(r, 2500)
+pattern.len value=16
+note.add notes=[{s: 0, n: 64, l: 2, v: 110}, {s: 4, n: 67, l: 2, v: 100}, {s: 8, n: 60, l: 4, v: 110}, {s: 12, n: 72, l: 2, v: 90}]
+say "CABINET 55 BELL: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

@@ -75,6 +75,11 @@ def complexbody(m)
   let fm = cvknob(m, "fm", "FM CV", "FM INDEX", 0)
   let dev = node(m, "dev", "GAIN", "", "", "")
   let osc = node(m, "osc", "VCO", "", "", "hz=FREQ")
+  # (the principal oscillator drifts as an old one does, a little: DRIFT cents, its own offset each note and a slow
+  # wander; less than the East Coast cabinet's, as these held their tune better)
+  let dr = node(m, "drift", "DRIFT", "", "", "")
+  let dg = node(m, "drifted", "GAIN", "", "", "amt=DRIFT")
+  let dp = node(m, "drifting", "ADD", "", "", "")
   let sine = node(m, "sine", "DRIVE", "", "", "")
   let am = cvknob(m, "am", "AM CV", "AM INDEX", 0)
   let adep = node(m, "adep", "GAIN", "", "", "")
@@ -95,8 +100,14 @@ def complexbody(m)
   set(tg, "b", 1)
   set(f2, "fold", 1.6)
   set(ord, "x", 0)
+  set(dr, "depth", 1 / 1200)
+  set(dr, "mode", 1)
+  set(dg, "amt", 0.7)
+  wire(dr, dg, 0)
   wire(pm, mod, 1)
-  wire(pm, osc, 1)
+  wire(pm, dp, 0)
+  wire(dg, dp, 1)
+  wire(dp, osc, 1)
   design.wire from=mod out=2 to=dev in=0
   wire(fm.sum, dev, 1)
   wire(dev, osc, 2)
@@ -123,7 +134,8 @@ end
 # frequency through zero (FM INDEX) and its level (AM INDEX). The principal's sine is folded by the timbre section:
 # TIMBRE how far, SYMMETRY which way it leans, ORDER folding the fold again. Jacks in: PITCH (both, octaves), FM CV,
 # AM CV, TIMBRE CV, SYM CV. Out: FINAL (folded), SINE, MOD SAW, MOD SQR, MOD TRI.
-# Knobs: MOD FREQ, FM INDEX, FREQ, AM INDEX, TIMBRE, SYMMETRY, ORDER.
+# Knobs: MOD FREQ, FM INDEX, FREQ, AM INDEX, TIMBRE, SYMMETRY, ORDER, DRIFT (cents, 0.7 as made: how far the principal
+# wanders, as an old one does).
 def complex259(r, name)
   role(r, "osc")
   return complexbody(module(r, name))
