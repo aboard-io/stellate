@@ -2324,7 +2324,10 @@ function spaceSong(out, g) {
   });
   // Give acoustic ensembles one shared space. The other two slots cost DSP
   // even when their sends are zero, so leave them available for the player.
+  // What it takes away is kept (band.space: the two slots and each track's sends to them, as written here, before the
+  // slots move), so a member of a genre with a space of its own brings it back (B.addMember: CHANT + BEAT).
   if (!prof && singleSpace(g)) {
+    out.band = Object.assign(out.band || {}, { space: { fx: [out.fx[1], out.fx[2]], was: out.tracks.map(tr => [tr.sends[1] || 0, tr.sends[2] || 0]) } });
     for (const tr of out.tracks) tr.sends[1] = tr.sends[2] = 0;
     for (const i of [1, 2]) out.fx[i] = { type: 'OFF', p: [0, 0, 0, 0], ret: 0, sync: 0 };
   }
@@ -3167,6 +3170,20 @@ function barsOfTrack(song, K, t) {
   return out;
 }
 B.flatten = (song, t) => barsOfTrack(song, songCtx((song.band && song.band.meter) || '44', song.key), t);
+// The slots spaceSong emptied for one shared space, and each track's sends to them, put back (they were kept in
+// band.space before the slots moved: slot k is now B.BAND_SLOTS.indexOf(k)); the echo fed as the band feeds it. In place.
+/** @param {BandBuiltSong} out */
+function restoreSpace(out) {
+  const sp = out.band && out.band.space;
+  if (!sp || !Array.isArray(out.fx) || out.fx.length !== 3) return;
+  [1, 2].forEach((k, i) => {
+    const to = B.BAND_SLOTS.indexOf(k), f = /** @type {BandFx[]} */ (out.fx)[to];
+    if (sp.fx[i] && (!f || f.type === 'OFF')) /** @type {BandFx[]} */ (out.fx)[to] = clone(sp.fx[i]);
+    sp.was.forEach((w, t) => { const tr = out.tracks[t]; if (tr && Array.isArray(tr.sends) && !tr.sends[to]) tr.sends[to] = w[i]; });
+  });
+  delete out.band.space;
+  B.chainFx(out);
+}
 B.addMember = (song, o) => {
   o = o || {};
   const m = typeof o.role === 'number' ? o.role : ['drums', 'bass', 'keys', 'lead'].indexOf(String(o.role || 'drums').toLowerCase());
@@ -3215,6 +3232,7 @@ B.addMember = (song, o) => {
   { const pr = out.band && out.band.produced; if (pr && pr.reverbScale < 1 && tr.sends) tr.sends[0] = Math.round(tr.sends[0] * pr.reverbScale); } // (the song's reverb budget)
   if (singleSpace(g)) tr.sends[1] = tr.sends[2] = 0;
   if (Array.isArray(tr.sends) && tr.sends.length === 3) tr.sends = B.BAND_SLOTS.map(k => tr.sends[k]); // (written as the band writes them: to the song's slots, the reverb in C)
+  if (!singleSpace(g)) restoreSpace(out); // (one shared space was for an acoustic ensemble: this member is not one)
   tr.follow = 'OFF'; // (written as it sounds over the song's chords)
   tr.cur = Math.max(0, mine.find(p => p >= 0) || 0);
   // every track's pattern per section (from the scenes the sections play), the new one's in: the scenes made again
