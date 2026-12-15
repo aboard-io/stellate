@@ -48,6 +48,7 @@ void Engine::kindStart(OpState& s, const Op& o, const Voice& v, int note, float 
     c.note = note;
     c.vel = vel;
     c.seed = seed;
+    c.soft = v.t >= 0 && v.t < numTracks ? trk[size_t(v.t)].soft : 0.f; // (THE PEDALS: the soft pedal as the note starts)
     c.pos = kind::clip(o.pos / 127, 0, 1);
     c.posY = kind::clip(o.posY / 127, 0, 1);
     c.posZ = kind::clip(o.posZ / 127, 0, 1);

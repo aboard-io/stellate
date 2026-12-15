@@ -105,18 +105,39 @@ const Knot HLOSS[] = { { 21, 0.00185 }, { 22, 0.007 }, { 24, 0.0264 }, { 33, 0.0
 const Knot HDETUNE[] = { { 21, 0.141 }, { 28, 0.0478 }, { 36, 0.0271 }, { 45, 0.0408 }, { 54, 0.089 }, { 63, 0.202 }, { 72, 0.342 }, { 81, 0.308 }, { 90, 0.258 }, { 99, 0.2 }, { 108, 0.135 } };
 // the unison's spread, cents (each key's own share of it from its hash, 0.7 to 1.3 times)
 const Knot DETUNE[] = { { 21, 0.0999 }, { 28, 0.1 }, { 36, 0.1 }, { 45, 0.1 }, { 54, 0.0989 }, { 63, 0.0993 }, { 72, 0.128 }, { 81, 0.252 }, { 90, 0.604 }, { 99, 1.37 }, { 108, 2.75 } };
-// the damper's loss at the fundamental, 1/s: the long bass strings stop slowly; how long the felt takes to land, ms
-const Knot DAMPER[] = { { 21, 5 }, { 48, 12 }, { 72, 22 }, { 89, 30 } };
+// how long the felt takes to land, ms (the damper's loss: DAMPER_FIT, below)
 const Knot DAMPER_MS[] = { { 21, 30 }, { 60, 15 }, { 89, 8 } };
 // ---- AROUND THE NOTE (docs/PIANO.md 9.9): the release. The felt does not stop a string at once: its loss comes in over
 // DAMPER_RAMP_MS as the felt settles (longer in the bass, whose wide swing the felt must first gather in); a bass
 // string's swing is clipped by the felt while it does, which moves its energy up the spectrum (Stulov, Valimaki and
 // Lehtonen 2012): DAMPER_BUZZ, the clipped part's level, high-passed so it adds nothing under 400 Hz. The key's return
-// to its rest rail knocks the case (RELEASE_KNOCK, a doublet into the case modes: little under 200 Hz). The recording
+// to its rest rail knocks the case (THE PEDALS: RELEASE_DB and RELEASE_THUMP, below, measured). The recording
 // has no releases (its takes end in an editor's fade), so these are set from the literature and by ear, not fitted
-const Knot DAMPER_RAMP_MS[] = { { 21, 90 }, { 48, 45 }, { 72, 22 }, { 89, 12 } };
+const Knot DAMPER_RAMP_MS[] = { { 21, 250 }, { 36, 200 }, { 48, 60 }, { 72, 22 }, { 89, 12 } }; // (THE PEDALS: the bass's, fitted; was 90 at 21, 45 at 48)
 const Knot DAMPER_BUZZ[] = { { 21, 0.35 }, { 45, 0.15 }, { 64, 0 } };
-constexpr double RELEASE_KNOCK = 0.004;
+// ---- THE PEDALS (docs/PIANO.md 9.12): the release, fitted. The first grand's takes have no releases; the third's
+// (84 releases, 34 keys, three dynamics) and the second's key-release noises (88 keys, as its player mixes them) do,
+// measured by tools/piano_release.mjs. What they say, and what replaces the guesses above:
+// - the damper stops a string in 0.1 to 0.45 s to -20 dB and 0.25 to 0.8 s to -40 dB (THIRD GRAND), twice as fast as
+//   the guesses, the bass slowest: DAMPER_FIT, the loss at the fundamental, 1/s;
+// - every partial goes about as fast as the fundamental in the middle and the treble, and in the bass the high ones
+//   last a little longer (their -20 dB time grows as n^0.2): the loss goes as n^-DAMPER_N (it went as 0.6 + 0.4 sqrt n);
+// - a louder string takes longer: the felt grips a wide swing as friction does, taking off a share a cycle that falls
+//   as the swing grows (-20 dB in 0.2 s at the bass's softest, 0.45 s at its loudest). The felt's settling is
+//   DAMPER_RAMP_MS times the swing's level at key up over a mf note's a second in, to the power DAMPER_SWING;
+// - the horizontal motion is held by the felt less (DAMPER_H of the vertical's loss): it sets the time to -40 dB;
+// - the key's return and the felt landing are a thump, not a click: RELEASE_DB, its level by octave band 63 Hz to
+//   16 kHz (SECOND GRAND's noises: the 125 Hz band loudest, -7 dB an octave above 500 Hz, -54 dB at 8 kHz), at
+//   RELEASE_THUMP, about 45 dB under a mf note's first second (THIRD GRAND, under the note's fundamental: -45 dB at
+//   C4, -34 to -55 in the treble; SECOND GRAND, as mixed: -47 median). One impulse into the case's bands, set to it
+const Knot DAMPER_FIT[] = { { 21, 22 }, { 36, 22 }, { 48, 22 }, { 60, 19 }, { 72, 26 }, { 84, 20 }, { 89, 18 } };
+const Knot DAMPER_N[] = { { 21, 0.2 }, { 40, 0.15 }, { 50, 0 } };
+constexpr double DAMPER_H = 0.8, DAMPER_SWING = 0.8;
+const double RELEASE_DB[9] = { -20, 0, -5, -8, -16, -27, -38, -54, -73 };
+constexpr double RELEASE_THUMP = 0.158;
+// (and by key, dB: what puts the thump at -43 dB re the note's first second at mf on every key, the strings' own level
+// from key to key being the model's)
+const Knot RELEASE_KEY_DB[] = { { 21, -6 }, { 36, -3 }, { 48, 10 }, { 60, 0 }, { 72, 2 }, { 84, 2 }, { 93, 0 }, { 96, -4 }, { 100, -5 }, { 105, -4 }, { 108, -4 } };
 // the knock against the strings, linear. Above 90 held by hand at 2.5 to 2: the fit's 4 to 8.4 put the knock 23 to 33
 // dB over the strings at A7 and C8 by tools/piano_measure.mjs's knock, against the recording's +7. The loss moved by
 // under 1% (docs/PIANO.md 9.5)
@@ -264,7 +285,7 @@ struct Note {
     double bend, hz0;          // the pitch bend applied to the modes (a ratio), and the note's pitch at its start
     double hstep;              // seconds a step during the blow
     int os, nP, nM, nM0;       // steps a sample in the blow, partials, eigenmodes now and at the start
-    int strikeN;               // strings the hammer meets
+    double strikeN;            // strings the hammer meets (THE PEDALS: part of the last one, the soft pedal part way)
     // the blow's course
     int phase;                 // 0 the blow, 1 free, 2 done
     int blowSamples, lastTouch, firstTouch, contacts;
@@ -296,6 +317,8 @@ struct Note {
     int rampLeft, rampAll;
     float buzz, buzzEnv, buzzEnvFall, buzzHp, bh1x, bh1y, bh2x, bh2y, relKnock;
     bool knocked;
+    float vStrike;             // (THE PEDALS) the hammer's speed at the blow, m/s: the swing the damper meets
+    float bodyKnob;            // (THE PEDALS) BODY, 0..1
 };
 static_assert(sizeof(Note) <= sizeof(float) * kind::memLen, "a note fits the operator's memory");
 
@@ -337,6 +360,7 @@ void startNote(kind::Mem m, const kind::Ctl& c, bool unaCorda) {
     s.lid = std::clamp(double(o.sub) / 100, 0.0, 1.0);
     s.stretch = std::clamp(double(o.dens) / 50, 0.0, 2.0);
     s.unaCorda = unaCorda;
+    s.shift = unaCorda ? 1.0 : std::clamp(double(c.soft), 0.0, 1.0); // (THE PEDALS: the switch is the pedal all the way down)
     const double hz = std::clamp(c.hz, 8.0, 0.45 * c.sr);
     const double key = 69 + 12 * s88m::log2(hz / 440);
     n.kd = design(key, s);
@@ -345,7 +369,7 @@ void startNote(kind::Mem m, const kind::Ctl& c, bool unaCorda) {
     // the first partial where the key is tuned (stretched), and the string's f0 under it
     const double f1 = hz * s88m::pow(2.0, d.cents / 1200);
     n.f0 = f1 / std::sqrt(1 + d.B);
-    n.strikeN = unaCorda && d.strings > 1 ? d.strings - 1 : d.strings;
+    n.strikeN = d.strings - (d.strings > 1 ? s.shift : 0.0); // (THE PEDALS: the hammer's edge leaves the last string)
     n.M = d.Mh;
     n.pf = d.p;
     n.Kf = d.K;
@@ -354,6 +378,7 @@ void startNote(kind::Mem m, const kind::Ctl& c, bool unaCorda) {
 #ifdef PIANO_FIT
     if (fit::over.speed == fit::over.speed) n.vh = fit::over.speed;
 #endif
+    n.vStrike = float(n.vh); // (THE PEDALS)
     n.yh = 0;
     // the partials below 0.45 of the rate, at most MAXN, and as many as the eigenmodes have room for
     const int cap = std::min(MAXN, MAXM / (d.strings + 1));
@@ -434,6 +459,7 @@ void startNote(kind::Mem m, const kind::Ctl& c, bool unaCorda) {
     n.lidMix = float(1 - 0.8 * s.lid);
     n.lidY = 0;
     n.bodyAmt = float(2 * s.body * d.board);
+    n.bodyKnob = float(s.body); // (THE PEDALS)
     n.knockAmt = float(d.knock);
     n.gainOut = float(d.gain * 1.024e-2); // (MODEL GRAND at C3, velocity 100, as loud as tools/levels.json has it levelled: its first second's RMS as before the fit)
     n.thump = float(n.vh * n.vh * 0.02); // the key bed: the key's own blow at the bottom of its travel
@@ -472,7 +498,7 @@ void startNote(kind::Mem m, const kind::Ctl& c, bool unaCorda) {
     n.buzzEnvFall = float(s88m::exp(-1 / (0.02 * c.sr)));
     n.buzzHp = float(s88m::exp(-2 * PI * 400 / c.sr));
     n.bh1x = n.bh1y = n.bh2x = n.bh2y = 0;
-    n.relKnock = float(RELEASE_KNOCK * (0.5 + 0.5 * std::min(1.0, n.vh / 2)));
+    n.relKnock = float(RELEASE_THUMP * s88m::pow(10.0, lin(RELEASE_KEY_DB, d.key) / 20)); // (THE PEDALS: was RELEASE_KNOCK, by the blow's speed)
     n.knocked = false;
 }
 
@@ -525,7 +551,7 @@ void freeStrings(Note& n) {
         const double u = hash01(key, 11 + s);
         cents[s] = S == 1 ? 0 : S == 2 ? (s ? 0.5 : -0.5) * d.detune * (0.7 + 0.6 * u)
                  : s == 1 ? 0.3 * d.detune * (u - 0.5) : (s ? 0.5 : -0.5) * d.detune * (0.6 + 0.8 * u);
-        hit[s] = s < n.strikeN ? 1 + d.uneven * (2 * hash01(key, 21 + s) - 1) : 0;
+        hit[s] = (1 + d.uneven * (2 * hash01(key, 21 + s) - 1)) * (s == S - 1 ? std::max(0.0, 1 - (S - n.strikeN)) : 1.0); // (THE PEDALS)
     }
     { // (the hits sum to the strings struck: the bridge's force goes on where the blow left it, no step)
         double sum = 0;
@@ -615,19 +641,19 @@ void freeStrings(Note& n) {
             const double hn = d.horiz * (d.horizQ != 0 ? s88m::pow(k, d.horizQ) : 1.0);
             const Cx p = cexp((1.0 / sr) * lam), z = (wt * hn * 0.5) * hitSum;
             n.zr[nm] = float(z.r); n.zi[nm] = float(z.i); n.pr[nm] = float(p.r); n.pi[nm] = float(p.i);
-            n.damp[nm] = 0.35f; // (the damper holds the horizontal motion less: the bass's residue)
+            n.damp[nm] = float(DAMPER_H); // (the damper holds the horizontal motion less: the bass's residue. THE PEDALS: fitted)
             ++nm;
             if (i < POL_PARTS && d.polShare > 0 && d.polHz > 0) {
                 const double split = 2 * PI * d.polHz * (d.polQ != 0 ? s88m::pow(k, d.polQ) : 1.0) * n.bend;
                 const Cx p2 = cexp((1.0 / sr) * Cx { -sh, lam.i + split }), z2 = d.polShare * (z * Cx { s88m::cos(d.polPhase), s88m::sin(d.polPhase) });
                 n.zr[nm] = float(z2.r); n.zi[nm] = float(z2.i); n.pr[nm] = float(p2.r); n.pi[nm] = float(p2.i);
-                n.damp[nm] = 0.35f;
-                ++nm;
+                n.damp[nm] = float(DAMPER_H); // (THE MERGE, 9.14: the second eigen-polarisation is a horizontal motion too: the
+                ++nm;                         // damper holds it as it holds the first. It had the old 0.35, and held the release)
             }
             // ---- (end of THE STRING)
         }
         // the damper's loss for this partial's modes: more for the high partials
-        const double sd = d.damper * (0.6 + 0.4 * std::sqrt(double(i + 1)));
+        const double sd = d.damper * s88m::pow(double(i + 1), -lin(DAMPER_N, d.key)); // (THE PEDALS: fitted, was 0.6 + 0.4 sqrt n)
         for (int j = first; j < nm; ++j) n.damp[j] = float(s88m::exp(-sd * double(n.damp[j]) / sr));
         if (i < PH_PARTS) { par.a[i] = A; par.sig[i] = sig; par.w[i] = wn; par.damp[i] = s88m::exp(-sd / sr); par.n = i + 1; } // (THE TWO ENDS)
     }
@@ -704,6 +730,15 @@ float blowSample(Note& n) {
 void dampNow(Note& n) {
     // (AROUND THE NOTE, docs/PIANO.md 9.9: the felt lands over rampAll chunks, each a share of every mode's damper loss)
     if (!n.damped) {
+        { // (THE PEDALS, docs/PIANO.md 9.12: the felt grips a wide swing longer. The swing: the blow's speed over a mf
+          // blow's, times how far the strings have fallen since (a mf note a second in has lost about 10 dB: 0.3))
+            double now = 0;
+            for (int j = 0; j < n.nM; ++j) now += std::fabs(n.zr[j]) + std::fabs(n.zi[j]);
+            const double swing = n.vStrike / hammerSpeed(80.0 / 127, n.kd.key) * (n.level0 > 0 ? now / n.level0 : 1) / 0.3;
+            n.rampAll = n.rampLeft = std::max(1, int(n.rampAll * std::clamp(s88m::pow(std::max(swing, 1e-6), DAMPER_SWING), 0.3, 3.0) + 0.5));
+            n.buzz *= float(std::clamp(swing / 2.5, 0.2, 1.0)); // (and the felt clips a narrow swing less: THIRD GRAND's bass key up adds
+            // nothing over 4 kHz at its softest, 8 to 14 dB at 4 kHz at its loudest)
+        }
         const double share = 1.0 / n.rampAll;
         for (int j = 0; j < n.nM; ++j) n.damp[j] = float(s88m::pow(double(n.damp[j]), share));
         n.damped = true;
@@ -776,9 +811,24 @@ void render(Note& n) {
         // (the case rings on a little after the blow, THE TWO ENDS: then no more; AROUND THE NOTE: the key's return
         // knocks it once, a doublet, and the case rings that out for the same time)
         const bool knock = n.releaseAt >= 0 && !n.knocked && n.relKnock > 0;
-        if (knock) { n.knocked = true; n.knockLeft = std::max(n.knockLeft, int(KNOCK_RING_S * n.sr)); }
+        float thump = 0;
+        if (knock) {
+            n.knocked = true; n.knockLeft = std::max(n.knockLeft, int(KNOCK_RING_S * n.sr));
+            // (THE PEDALS, docs/PIANO.md 9.12: the case's bands set to the release's spectrum, RELEASE_DB, less the bands'
+            // own widths (an impulse puts energy into a band as its width), and one impulse, at RELEASE_THUMP of the
+            // strings' scale whatever the blow's knock table says)
+            for (int j = 0; j < NCASE; ++j) {
+                float a1, a2, g;
+                bandpass(n.sr, KNOCK_HZ[j], KNOCK_Q, a1, a2, g);
+                n.cG[j] = g * float(s88m::pow(10.0, (RELEASE_DB[j] - 10 * s88m::log10(KNOCK_HZ[j] / 125)) / 40));
+            }
+            // (its level against the strings' own at a mf blow, which the output's trim then sets as it sets theirs: the
+            // strings' level0 at this blow, back to a mf blow's, the thump growing a little with the blow)
+            const double mf = hammerSpeed(80.0 / 127, n.kd.key), back = mf / std::max(double(n.vStrike), 1e-3);
+            thump = float(n.relKnock * n.level0 * s88m::pow(back, 0.8)) / std::max(n.knockAmt * n.bodyAmt, 1e-4f) * float(2 * n.bodyKnob); // (BODY scales it, not the key's board)
+        }
         if (n.knockLeft > 0) {
-            for (int t = 0; t < CHUNK; ++t) kn[t] = caseSample(n, knock && t < 2 ? (t ? -n.relKnock : n.relKnock) : 0.f);
+            for (int t = 0; t < CHUNK; ++t) kn[t] = caseSample(n, t == 0 ? thump : 0.f);
             n.knockLeft -= CHUNK;
         }
         // (AROUND THE NOTE: while the felt settles on a bass string, the part of its swing the felt clips, high-passed)
@@ -941,7 +991,7 @@ StringMode stringMode(int key, int n) {
                 for (int i = 0; i < NP; ++i) {
                     const double nn = i + 1, ratio = s88m::pow(2.0, d.cents / 1200) * nn * std::sqrt((1 + d.B * nn * nn) / (1 + d.B));
                     const double w = 2 * PI * f1 * ratio, share = 0.25 * d.strings * d.eps;
-                    m[k][i] = { ratio, d.sigma + d.b3 * w * w + share, share, d.damper * (0.6 + 0.4 * std::sqrt(nn)) };
+                    m[k][i] = { ratio, d.sigma + d.b3 * w * w + share, share, d.damper * s88m::pow(nn, -lin(DAMPER_N, k + 21.0)) }; // (THE PEDALS)
                 }
             }
         }
@@ -965,6 +1015,13 @@ thread_local Over over;
 double ownShare(int key) { return 0.7 + 0.6 * hash01(std::clamp(key, 21, 108), 1); }
 } // namespace fit
 #endif
+// ---- THE PEDALS (docs/PIANO.md 9.12): how far the hammer has left its grooves at a soft pedal's travel, 0..1. The
+// grooves are about a string's width (1 mm), the shift about a string's spacing (2 to 3 mm): the felt beside them is
+// reached gradually, a smoothstep over the whole travel (so half the travel lies between). UNPACKED_K: the stiffness lost
+// there, UNPACKED_MU: the hysteresis added there (s/m), the felt less compacted, more of its
+// compression lost (Stulov 1995: softer hammers, larger hereditary loss). Chosen: no recording holds a soft pedal
+static double shiftFelt(const Settings& s) { const double u = std::clamp(s.shift, 0.0, 1.0); return u * u * (3 - 2 * u); }
+constexpr double UNPACKED_MU = 0.1, UNPACKED_K = 0.65;
 Key design(double key, const Settings& s) {
     Key d {};
     const double k = std::clamp(key, 21.0, 108.0);
@@ -984,8 +1041,11 @@ Key design(double key, const Settings& s) {
     d.p = p0 + (s.hammer - 0.5) * 0.6;
     // the force at 1 mm, HAMMER scaling it by up to 10^0.6 either way
     d.K = s88m::pow(10.0, f1 + (s.hammer - 0.5) * 1.2) / s88m::pow(1e-3, d.p);
-    if (s.unaCorda) d.K *= 0.7; // (the shifted hammer meets the strings with felt the strings have not packed)
-    d.mu = lin(FELT_MU, k);
+    // (THE PEDALS, docs/PIANO.md 9.12: the shifted hammer meets the strings with felt they have not packed, softer and
+    // giving back less of its compression, reached within the first half of the soft pedal's travel)
+    const double unpacked = shiftFelt(s);
+    d.K *= 1 - UNPACKED_K * unpacked;
+    d.mu = lin(FELT_MU, k) + UNPACKED_MU * unpacked; // (THE PEDALS)
     d.x0 = std::clamp(lin(STRIKE_AT, k) * s88m::exp2((s.strike - 0.5) * 1.18), 0.03, 0.3);
     d.width = expo(WIDTH, k);
     const double loss = s88m::pow(4.0, (0.5 - s.decay) * 2);
@@ -993,13 +1053,13 @@ Key design(double key, const Settings& s) {
     d.b3 = expo(B3, k) * loss;
     d.eps = expo(EPS, k) * loss;
     d.epsTilt = lin(EPS_TILT, k);
-    d.horiz = lin(HORIZ, k) * (s.unaCorda ? 1.5 : 1.0);
+    d.horiz = lin(HORIZ, k) * (1 + 0.5 * unpacked); // (THE PEDALS: the shoulder of the hammer meets the strings at a slant)
     d.uneven = lin(UNEVEN, k);
     const double own = 0.7 + 0.6 * hash01(kr, 1); // (the key's own share of the spread: a tuner's, the same every time)
     d.detune = expo(DETUNE, k) * s.detune * own;
     d.hloss = expo(HLOSS, k);
     d.hdetune = expo(HDETUNE, k) * std::max(s.detune, 0.25);
-    d.damper = kr >= 90 ? 0 : expo(DAMPER, k);
+    d.damper = kr >= 90 ? 0 : expo(DAMPER_FIT, k); // (THE PEDALS: was DAMPER, the guess)
     d.damperMs = lin(DAMPER_MS, k);
     d.knock = expo(KNOCK, k);
     d.epsX = lin(EPS_X, k); // (THE BEATS)

@@ -1632,6 +1632,164 @@ simulation of a grand piano", JASA 134 (2013). Suzuki, H. "Vibration and sound r
 the piano (1990). Goebl, W., Bresin, R. and Fujinaga, I. "Perception of touch quality in piano tones", JASA 136
 (2014). Volumes are from memory: check them against the journals before quoting.
 
+### 9.13 THE PEDALS
+
+All three pedals, and the release fitted to two more grands. SECOND GRAND has release noises, pedal noises and
+resonance takes. THIRD GRAND has release takes at three dynamics on 29 keys, A0 to D#6. Neither is in the repository.
+`tools/piano_release.mjs` measures them in place (`--third DIR`, `--second DIR`) and the model (`--model`) the same
+way. The code is in blocks marked THE PEDALS in `Piano.cpp`, `PianoField.h`, `Live.cpp`, `EngineImpl.h`,
+`Engine.cpp` and `KindVoice.cpp`.
+
+**The soft pedal (CC67).** It is live and continuous now. It was only the UNA CORDA model switch, and CC67 did
+nothing. The switch is now the pedal all the way down. The pedal's travel when a key is struck moves the action:
+
+- Strings struck. Two of three, one of two in the bichords, all of them in the single-string bass, where only the
+  felt changes. Half way, the third string takes a glancing blow, its share falling with the travel.
+- The felt. The strings have grooved the felt where they always strike it. Shifted, the hammer meets felt they have
+  not packed. That felt is softer (stiffness down to 0.5 times, UNPACKED_K) and more lossy (UNPACKED_MU 0.1 s/m added
+  to the hysteresis, Stulov 1995). The felt's change follows a smoothstep of the travel.
+- The unstruck string is left still and is driven through the bridge, as in Weinreich 1977. That gives the longer
+  aftersound. The horizontal polarisation is driven a little more (1.5 times), since the hammer meets the strings off
+  their crowns.
+
+Measured on the model, the mean of C3, C4 and C5 at velocity 80, off, half and down:
+
+| | before (any CC67) | off | half | down | the old switch |
+|---|---|---|---|---|---|
+| level 0 to 1 s, dB | -28.2 | -28.4 | -28.7 | -29.5 | -28.7 |
+| centroid 0 to 0.3 s, Hz | 817 | 817 | 778 | 732 | 766 |
+| fall 0.07 to 1 s, dB | -13.1 | -13.1 | -11.9 | -10.9 | -10.9 |
+
+So down is 1.1 dB quieter, 10% darker, and holds 2.2 dB more at 1 s. Half lies between on all three. No set here
+recorded the soft pedal. The literature gives the direction and not a number this model can be fitted to. The RWTH
+Aachen measurements (publications.rwth-aachen.de/record/770363) and Valiente 2024 report a quieter, darker tone with
+a slower decay and a longer aftersound.
+
+**The sostenuto (CC66).** Going down (64 or more) it catches every key whose damper is up then: keys held down, keys
+held by the sustain pedal, and with the sustain pedal down every key it holds. Caught keys stay off their dampers
+until it comes up (under 48). Later notes damp as before. A caught key struck again rings and is held on. The pedal
+board's other strings count a caught key as held. Letting it go damps what it holds, unless the sustain pedal or the
+key still holds it. CC120 and CC123 drop what it holds. CC121 resets the sostenuto and the soft pedal.
+
+Measured: C3 held, CC66 down, C3 let go, E3 played and let go. C3 at 1.4 to 2.4 s is at -51.7 dB, against -177.6
+without the sostenuto. E3 is at -148.7. With the sustain pedal down, a C3 already let go is caught at -51.3. Let go
+at 1 s, C3 is at -157.9 by 1.4 s.
+
+**The engine.** CC64, CC66 and CC67 reach PIANO on its track. The mod system has no pedal source and no pedal
+destination (`M.MOD_SRCS`, 28 sources, and the sustain was never one), so none of the three is a mod route. Adding
+one needs a new source in the mod matrix for every kind. That is not this change. The card keeps its seven knobs.
+
+**The dampers, fitted.** DAMPER (a guess) is now DAMPER_FIT, in s^-1, from THIRD GRAND's releases. The release's
+time to fall 20 and 40 dB is read from the tracked partials' summed power. Frames are two periods long (at least
+30 ms), every 5 ms, measured from the release's own first frame. Three findings set the shape:
+
+- The bass damps slower, and a loud note slower than a soft one. At C1, -20 dB comes in 0.23 s at pp and 0.46 s at
+  ff. The string swings wider under the felt. DAMPER_SWING (0.8) scales the damper's ramp by the swing against a mf
+  note's: the blow's speed times how much of its level remains, clamped 0.3 to 3. The ramp is longer in the bass
+  (DAMPER_RAMP_MS 250 ms at A0, 60 at C3, was 90 and 45).
+- Partial by partial, the time to -20 dB hardly depends on the partial number in the middle and the top. In the bass
+  it grows a little with the number, so the loss goes as n^-DAMPER_N, 0.2 at A0 to 0 from D3.
+- The bass leaves a residue. The horizontal modes take DAMPER_H = 0.8 of the vertical ones' loss (was 0.35).
+
+The model at velocity 75 against THIRD GRAND's median at mf to ff, seconds:
+
+| key | before t20 / t40 | now t20 / t40 | THIRD GRAND t20 / t40 |
+|---|---|---|---|
+| 24 C1 | 0.47 / 1.17 | 0.38 / 0.57 | 0.37 / 0.55 to 0.83 |
+| 36 C2 | 0.44 / 0.99 | 0.27 / 0.43 | 0.34 / 0.68 |
+| 48 C3 | 0.38 / 0.80 | 0.17 / 0.30 | 0.18 / 0.34 to 0.44 |
+| 60 C4 | 0.33 / 0.70 | 0.17 / 0.31 | 0.21 / 0.28 to 0.36 |
+| 72 C5 | 0.30 / 0.59 | 0.12 / 0.23 | 0.09 / 0.24 to 0.41 |
+| 84 C6 | 0.22 / 0.48 | 0.14 / 0.27 | 0.14 / 0.20 to 0.29 |
+| 87 D#6 | 0.21 / 0.42 | 0.15 / 0.29 | 0.18 / 0.26 to 0.32 |
+
+Over all 80 THIRD GRAND takes, at velocity 45, 75 and 105 for its dynamics 2, 3 and 4, the RMS of the log ratio is
+0.656 before and 0.322 now for -20 dB, 0.777 and 0.338 for -40 dB. The undamped top strings of the board drove the
+treble's -40 dB 0.2 s late. They and the duplex segments are now driven at TOP_DRIVE = 0.1 (PianoField.h). The
+`undamped top strings` test still finds C7 ringing over 10 dB above nothing.
+
+**The release sound, fitted.** The release knock was a doublet into the case. It put its energy at 8 kHz, so key up
+added 11 to 14 dB over 4 kHz at pp, and the top's key up stood out. It is one impulse now. Its bands follow SECOND
+GRAND's release noises (RELEASE_DB, re the 125 Hz band: -20, 0, -5, -8, -16, -27, -38, -54, -73 dB from 63 Hz to 16
+kHz). Its level is set against the strings' own level at the blow, and scaled back to a mf blow's, so it falls a
+little with a louder note. THIRD GRAND puts it about 45 dB under a mf note's first second at C4 (-34 to -55 in the
+treble). SECOND GRAND's median is -47 dB. RELEASE_KEY_DB holds each key there:
+
+| key | thump under the fundamental re the first second, v75, before | now |
+|---|---|---|
+| 48 | -44.8 | -42.8 |
+| 60 | -44.2 | -41.4 |
+| 72 | -55.4 | -42.8 |
+| 84 | -71.7 | -42.9 |
+| 96 (all bands, re held at key up) | -35.8 | -24.2 |
+| 105 (the same) | -13.6 | -3.2 |
+
+Key up over 4 kHz against the 100 ms before: C6 pp +11.4 dB before, -0.7 now. F6 pp +11.2 before, -2.1 now. G7
+mf -1.3 now. C1 at pp shows a large rise because the model's held bass at pp has almost nothing over 4 kHz. After
+key up that band is -62 dB re the held note, against THIRD GRAND's -60. Key 105 mf, the last review's +8.7 dB over
+the held note: `tools/piano_targets.mjs` measured it 0.5 s after key up, where the note is near -100 dBFS. The last
+render, an undamped 93, was still ringing under it, 10 dB over the 105 before its key came up. Each render there now
+follows the same key held. It reads +0.02 dB. Rendered on a quiet engine, key up at 105 changes the level by
+0.0 dB at every point from 0.05 to 0.9 s after it.
+
+**The pedal's own sound, fitted.** SECOND GRAND's pedal noises, dB re a mf C4's first second, as its player mixes
+them. The thump is now rumble through a resonant low-pass at 60 Hz (Q 1.5), with no click. It was a two-pole ringing
+at 280 Hz. The noise is low-passed twice at 500 Hz.
+
+| | SECOND GRAND | before | now |
+|---|---|---|---|
+| down, RMS over 0.3 s | -27.8, -32.9 | -33.9 | -30.0 |
+| down, 63 / 125 / 250 / 500 Hz bands | -30 to -36, -36 to -44, -52, -55 | -72, -61, -46, -46 | -32, -39, -49, -49 |
+| down, 4 / 8 / 16 kHz | -72, -81, -90 | -41, -42, -43 | -75, -83, -88 |
+| up, RMS over 0.3 s | -37.2, -41.3 | -41.7 | -41.1 |
+| up, 63 / 125 Hz | -47, -44 to -52 | -78, -66 | -44, -52 |
+
+**The top, undamped.** Keys 90 up, key up at 0.25 s, velocity 80: -60 dB re the peak in 5.1 s at 90, 2.8 at 96, 2.0
+at 100, 0.8 at 105, 0.6 at 108. SECOND GRAND's top notes at v8 reach -60 in 4.0 to 6.6 s. THIRD GRAND's sustains
+from F#5 to C7 reach it in 1.6 to 3.4 s. The model falls to digital silence 9.5 s (108) to 16.8 s (90) after the blow. A voice is held until
+then, so the voice budget pays for an undamped key's tail, inaudible after about 5 s.
+
+**Cost.** Sixteen bass voices, fortissimo, the pedal down: 94 to 96 ms a second of audio (under 10% of one core) in
+the shipped wasm, under the 160 ms limit. Sixteen voices across the keyboard: 68 to 70 ms.
+
+**Checks.** `tests/piano-model.test.mjs` (THE PEDALS): release times within 1.5 times THIRD GRAND's by key, a loud C1
+damping slower than a soft one, no hiss at key up, the sostenuto's three cases, the soft pedal's level, centroid and
+aftersound with half between, the switch equal to the pedal down, and the pedal noises' levels.
+`tools/piano_targets.mjs`: 141 of 199 (140 before). The golden: only MODEL GRAND changed. The level: -20.2 LUFS,
+unchanged.
+
+**What is still wrong.**
+
+- The pedal down's late ring. From 0.3 to 2 s SECOND GRAND's open bass strings ring at 73 to 120 Hz, -31 and -40 dB
+  in the 63 and 125 Hz bands. The model gives -61 and -61. The board's radiation high-pass at 110 Hz takes it. The
+  fix is in the board, which another change owns.
+- The soft pedal's amount is the model's, not a measurement. Nothing here recorded it.
+- The treble's -20 dB time at 72 and 78 to 83. THIRD GRAND is uneven take to take (0.07 to 0.40 s), and the model is
+  a smooth 0.12 to 0.15. Some of THIRD GRAND's slow ones are a partial on a neighbour's undamped string.
+- The bass's -40 dB time is short by 0.1 to 0.3 s at loud takes. The bass's residue is the horizontal modes, and
+  their share is a guess at 0.8.
+- The top's fast fall (105 is down 40 dB in 0.4 s, the recordings in 0.5 to 1.5 s) belongs to the decay, not the
+  pedals.
+
+**LISTEN FOR.**
+
+- Una corda down and half way in a soft passage. Is it veiled enough? The model's change is 1 dB and 10% of the
+  centroid. A player may want more.
+- A sostenuto bass note under staccato chords. The bass should ring and the chords stay dry.
+- Staccato bass at ff. The dampers now take 0.4 to 0.5 s to bring C1 down 20 dB. Does it sound like a felt meeting a
+  string, or like a fade?
+- The pedal going down and up, alone and under a chord. The thump should be felt more than heard.
+- Key up in the top octave at pp. The knock is meant to be there and quiet.
+
+Literature: Weinreich, G. "Coupled piano strings", JASA 62 (1977). Fletcher, N. H. and Rossing, T. D. The Physics of
+Musical Instruments, 2nd ed., Springer (1998), chapter 12. Stulov, A. "Hysteretic model of the grand piano hammer
+felt", JASA 97 (1995). Lehtonen, H.-M., Penttinen, H., Rauhala, J. and Välimäki, V. "Analysis and modeling of piano
+sustain-pedal effects", JASA 122 (2007). Stulov, A., Välimäki, V. and Lehtonen, H.-M. "Modeling of the part-pedaling
+effect in the piano", Proc. Acoustics 2012. Valiente, P. "Modelling the una corda pedal", J. Phys. Conf. Ser. 2909
+012036 (2024), read in its abstract only. The RWTH Aachen una corda study, publications.rwth-aachen.de/record/770363,
+read in its abstract only. Volumes and titles are from memory or abstracts: check them against the journals before
+quoting.
+
 ## Sources
 
 - Askenfelt, A. and Jansson, E. V. "From touch to string vibrations", I: timing in the grand piano action, JASA 88
@@ -1971,6 +2129,8 @@ gives no cheaper physical model)*.
 high partials most, the horizontal modes less (the bass's residue). There is no release sound, and the damper does
 not move energy upward. The key bed's thump is `0.02 vh^2` into the case modes at the first sample of the blow, at
 every dynamic. In the literature it comes after the string's blow at p and before it at f.
+THE PEDALS (9.13) since: the damper's loss is fitted by key and grows slower with the swing, and the key's return
+sends one impulse into the case at SECOND GRAND's release noise's bands.
 
 ### L.9 The top octave and the knock
 

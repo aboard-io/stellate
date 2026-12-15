@@ -268,6 +268,13 @@ struct Engine::TrackRt : LiveRt {
     uint8_t keyRel[128] = {};      // a key let go under the pedal: its release velocity, for when the pedal lets it go
     bool sustain = false;
     float pedal = 0;               // the sustain pedal's value, 0..1 (a PIANO patch's dampers follow it part way: PianoField.h)
+    // ---- THE PEDALS (docs/PIANO.md 9.12): the soft pedal's value (CC67, 0..1: a PIANO note reads it as it is struck);
+    // the sostenuto (CC66): down at 64, up under 48 (a pedal resting near half does not let go and catch again), and the
+    // notes it caught as it went down, the keys then down or held by the sustain pedal (with the sustain pedal down,
+    // every damper is up: all 128). A caught note let go waits, as under the sustain pedal, until it comes up
+    float soft = 0;
+    bool sostenuto = false;
+    bool sostCaught[128] = {};
     kind::Lfo fmLfo[numOps];       // (70.1) FM6 and FM4's one LFO for the instrument, a place's: its voices read it
     bool sustained[128] = {};
     float altPan = 1;
