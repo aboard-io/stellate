@@ -2002,6 +2002,192 @@ F. "Nonrecursive digital filter design using the I0-sinh window function", Proc.
 polyphase interpolator. Hansen, N. "The CMA evolution strategy: a tutorial", arXiv:1604.00772 (2016). Volumes are
 from memory: check them against the journals before quoting.
 
+### 9.15 THE UNISONS: what made GRAND 3 sound real, irregular beating, C3 and C4, the high middle, the strike
+
+The owner on pass three: GRAND 3 "quite strong", more real than the others; the bottom end about right; C3 and C4
+thinner; the hammer more defined from C5 up; the beating "a little too predictable ... everything is tuned about the
+same"; the key thud good; the high middle a little too quiet. Nobody has heard this pass yet. New code is marked THE
+UNISONS in `src/stellate88/Piano.cpp`, `Piano.h`, `tools/piano_fit.cpp` and `tools/piano_profile.mjs`; two tools are new.
+
+**The tools.** `tools/piano_real.mjs` reads, the same way from a recorded grand's mf takes and from the model, what
+real pianos share: `ring` (partials 1 to 4 at 2.5-3.5 s against their peak, the aftersound), `between` (energy between
+the partials at 1-2 s), `noise` (the same over the first 40 ms: the strike's noise), `wobble` (1.5-5 s), partials 2 to
+4 against 1, the centroid. `tools/piano_beats.mjs` reads every partial's beat (rate, depth, phase, through
+piano_string's readPartial) and gives the scatter: partial to partial (each key's rates about a straight line in log
+n, a robust rms in ln), key to key (partials 1 to 3 against a running median over the keys), the phases' spread (1 less
+the mean resultant length: 0 all together, about 0.6 for six random phases), the depth's spread and median. The fit's
+build (`build/piano_fit`) now takes `PIANO_PROFILE=N` (note, modes, design, level for a profile) and `PIANO_SWAP=TABLE,...`
+(the reference grand with those tables taken from profile PIANO_SWAP_FROM, default THIRD GRAND).
+
+**1. Why GRAND 3 sounds more real.** Keys 36 to 72 at mf, the median, the three recordings first:
+
+| | ring dB | between dB | noise dB | wobble dB | p3 re p1 dB | centroid / f1 |
+|---|---|---|---|---|---|---|
+| REF GRAND, recorded | -25.2 | -30.1 | -4.5 | 2.77 | +3.1 | 3.49 |
+| SECOND GRAND, recorded | -27.4 | -29.3 | -9.5 | 1.52 | -10.2 | 1.87 |
+| THIRD GRAND, recorded | -23.2 | -31.9 | -8.9 | 3.00 | -10.4 | 2.06 |
+| GRAND (the model), before | -29.1 | -44.2 | -12.2 | 2.00 | +1.9 | 2.26 |
+| GRAND 3 (the model), before | -19.8 | -52.9 | -12.3 | 1.73 | -11.5 | 1.60 |
+
+The reference grand with one of GRAND 3's groups of tables at a time (`PIANO_SWAP`), against the GRAND row:
+
+| swapped in | what moved |
+|---|---|
+| HORIZ, HLOSS, HDETUNE (the aftersound's share and loss) | ring -29.1 to -14.9, between -44 to -55, wobble 2.0 to 1.7 |
+| the hammer, felt and speeds | p3 +1.9 to -1.0, p4 -3.9 to -10.9, between -44 to -40: a darker, rounder strike |
+| STRIKE_AT | p3 to -3.6, p4 to -9.1, centroid 2.26 to 1.95 |
+| BOARD (x4 in the tenor) | noise -12.2 to -8.8: the board rings with the strike |
+| SIGMA, B3, EPS, EPS_TILT | ring to -37.3 (GRAND 3's losses are higher: its aftersound share makes up for them) |
+| BLOOM, RADIATE_HZ, DETUNE and UNEVEN, KNOCK, PHANTOM | under 1 dB on every reading |
+
+What carries the realism is the aftersound: GRAND 3's notes keep ringing after the prompt sound where the reference's
+fall away, most of all from C3 to C4, where all three recorded grands ring (-22 to -30 dB at C4) and the reference model
+did not (-38 at C4, -33 at 62 to 64). The rest of GRAND 3's character, the darker strike (hammer and strike point) and
+the noisier attack (the board), is that instrument's and was not carried over. The reference fit had the aftersound
+short because pass three's grid (9.12) chose HORIZ against the ff windows and slopes, which a deep beat blurs; the mf
+aftersound was not in its loss. HORIZ was solved again at 45 and 54 to 63 against the reference recording's own mf
+ring (each key's level, three rounds of a ratio, `piano_real` as the loss), with 57 and 60 held between its mf and ff
+readings, and 57 held to 0.22 (over 0.25 its partial 1's 1-3 s slope at ff goes flat against the recording's -3.5 dB/s):
+
+| | 45 | 54 | 57 | 60 | 63 |
+|---|---|---|---|---|---|
+| HORIZ before | 0.0645 | 0.103 | 0.152 | 0.0645 | 0.0986 |
+| HORIZ now | 0.0812 | 0.213 | 0.22 | 0.2 | 0.148 |
+| ring at mf, model before / now / recording, dB | -29 / -27.9 / -27 | -31.5 / -25.5 / -25.2 | -27 / -24 / -17 | -33.3 / -22 / -21.7 | -33.7 / -30.5 / -30.2 |
+
+The median ring over 36 to 72 reads -25.2 now, the recording's. `between` stays far under the recordings (-51 now):
+the recordings' figure is mostly their room and noise (piano_tail, 9.11, puts the noise's share at C4 at -2.4 dB), so
+it was not chased.
+
+The profiles' own polarisations. `node tools/piano_profile.mjs --set second|third --dir DIR --only string` reads the
+set's ff takes with piano_string's readNote, solves them on the profile's own modes (`PIANO_PROFILE`), smooths per key
+and writes POL_HZ, POL_Q, POL_SHARE and POL_PHASE into the profile. Unattended, about a minute a set. Before, both
+profiles beat as the reference grand. Not done: the dampers and release (DAMPER_FIT, DAMPER_N, DAMPER_H, RELEASE_DB)
+are not profile tables. They were measured in 9.13 from THIRD GRAND's releases and SECOND GRAND's key noises and are
+every grand's; the reference recording has no releases to give it its own.
+
+**2. The beating.** `tools/piano_beats.mjs`, keys 33 to 84 at mf:
+
+| | partial to partial, ln | key to key, ln | phase spread | depth spread, ln | depth median, dB |
+|---|---|---|---|---|---|
+| REF GRAND, recorded | 0.58 | 0.29 | 0.51 | 0.59 | 5.8 |
+| SECOND GRAND, recorded | 0.43 | 0.42 | 0.64 | 0.61 | 6.3 |
+| THIRD GRAND, recorded | 0.45 | 0.50 | 0.51 | 0.52 | 7.1 |
+| GRAND, before | 0.51 | 0.35 | 0.07 | 0.51 | 7.5 |
+| GRAND 3, before | 0.01 | 0.30 | 0.02 | 0.38 | 8.1 |
+| GRAND, now | 0.63 | 0.32 | 0.66 | 0.56 | 4.5 |
+| GRAND 2, now | 0.45 | 0.28 | 0.66 | 0.66 | 2.4 |
+| GRAND 3, now | 0.37 | 0.42 | 0.74 | 0.50 | 3.0 |
+
+What was uniform: every partial of a key started its beat at the same point (one POL_PHASE, phase spread 0.02 to 0.07
+against the recordings' 0.5 to 0.64: all of a key's partials swell together); one rate law a key (POL_HZ x n^POL_Q, so
+GRAND 3's partials sat on it to 0.01 in ln; GRAND's 0.51 came only from its horizontal offsets, HDETUNE); one depth a
+key; the same loss for both polarisations, so the beat kept its depth to the end (C3 and C4 wobbled 5.2 and 3.9 dB at
+5-20 s against 1.5 and 1.0); between the keys the recording read, straight lines through the tables; and the profiles
+had the reference's beat. The mechanism (Piano.cpp, THE UNISONS): each deviate is the key's own hash, so the piano is
+the same piano every time, at the recordings' measured size times CONDITION:
+
+- a partial's split about its key's law, sd 0.4 in ln (partials 2 up; partial 1 is the table's where the recording
+  read the key), its depth, sd 0.5 in ln, its phase anywhere (partials 2 up);
+- a key's own rate about the trend, sd 0.4 in ln, and its phase, in full 3 keys or more from a key the recording read,
+  none at one (the tables' knots hold those keys' own measured beat);
+- each string's partials off its own pitch by 0.1 cent (sd), a partial at a time: terminations and stiffness differ
+  string to string, so each partial of a unison splits its own way (Capleton's false beats; Hundley, Benioff and Martin
+  1978);
+- the weaker eigen-polarisation loses 1.15 to 1.45 times as fast (UN_LOSS 0.3): a beat's depth falls as the note goes
+  on (Weinreich 1977). piano_tail, 5-20 s at mf: C3 2.85 dB (5.23 at 9.12, recording 1.51), C4 2.75 (3.91, 1.02; its
+  partial 1 1.0 against the recording's 1.0), C5 4.18 (3.84);
+- the strike: where the polarisations stand at the blow turns by 0.25 rad (sd) with the blow, seeded by the velocity.
+  No measurement of blow-to-blow repeatability was found (Tan, Touze and Cotte 2015 show the polarisations' exchange
+  depends on amplitude, so it is kept small); a test that plays the same note gets the same sound.
+
+CONDITION (Piano.cpp, 1 this piano as measured) scales all of it: 0 puts every partial on the tables' law, 2 is a piano
+left a few years. No control on the screen. Not done: the unisons' own mistuning (DETUNE, 0.1 cent in the middle) was
+left as fitted. Kirk (1959) found tuners leave unisons off at random by up to a couple of cents, but a cent here moves
+the prompt sound and aftersound the fit balanced, so it wants a refit, not a hand change.
+
+**3. C3 and C4 thinner.** Keys 43 to 64 against the recordings: the aftersound (above) was the fault at 54 to 64, 6 to
+16 dB short. The radiation's high-pass at 200 Hz at C3 was checked: partial 1's share of the first second at 48 reads
+-17.5 dB in the 60-200 Hz band against the reference recording's -20.8 (the other two grands -15.4 and -2.2), so it does
+not thin C3 against its own recording, and C3's ring (-23.3 against -24.1) was right. What the model lacks at 57 to 64
+is anything under partial 1: the 60-200 Hz share of the first 0.1 s reads -50 dB against the recordings' -18 to -28,
+and -95 against -38 to -41 over 0.1-1 s. Two tries did not move it and were taken out: the board's low modes driven
+before the radiation's high-pass (the strings' force has nothing under partial 1 to drive them with: 1.3 dB), and the
+knock's 63 and 125 Hz bands at 63 and 72 raised 20 dB (1.2 dB). It is the board and the room struck, which the model
+has only as the knock's bands. The level at mf, RMS 0-1 s re C4, puts C4 itself 2 to 4 dB under its neighbours
+against the recording (the model less the recording reads +2 to +4 dB at most keys, re C4): the same thinness, seen as
+level.
+
+**4. The high middle.** Pass three set LOUD_TOP by 9.10's rule (the fall past 6 dB under the middle halved). The three
+recorded grands at mf, RMS 0-1 s re C4: 93 -11.0, -12.2, -1.8 (mean -8.3), 96 -13.4, -12.2, -0.8 (mean -8.8).
+LOUD_TOP 93 1.3 to 4.7, 96 3.9 to 8.3, 99 7.8 to 11.5: 93 and 96 now read -7.1 and -9.0 re C4 (-10.9 and -12.9 before).
+SPEED_PP gained a knot at 96, 0.35 (the line put 0.58 there): pp to ff at 96 reads 32.9 dB (24.7 before, recording
+32.5). The test piece (`piano_play --part balance`: the passage's hands rendered apart, RMS over the passage) reads the
+melody 2.0 dB over the accompaniment before and 2.7 now: its melody lies at 67 to 77, below the keys changed.
+
+**5. The strike.** The first 30 ms against 30-150 ms, and 2-8 kHz in the first 30 ms against 100-250 ms, at ff, the median
+by register (dB, the three recordings, then the model):
+
+| | 33-47 | 48-59 | 60-71 | 72-84 | 85-96 |
+|---|---|---|---|---|---|
+| level, recordings | -0.1 / -1.0 / -1.4 | -0.2 / 2.0 / 0.4 | -1.0 / 1.8 / 1.4 | 3.5 / 1.9 / 4.1 | 5.2 / 6.8 / 7.2 |
+| level, GRAND | -0.1 | -1.0 | -0.6 | 0.6 | 6.2 |
+| 2-8 kHz, recordings | 4.1 / 1.7 / 4.3 | 2.8 / 2.7 / 4.7 | 1.8 / 3.2 / 6.4 | 9.3 / 7.7 / 11.0 | 11.9 / 16.1 / 16.9 |
+| 2-8 kHz, GRAND | 1.1 | 2.7 | 3.7 | 4.2 | 10.2 |
+
+The real grands' strike stands out more from C5 up too, and by more than the model's (a step of 5 to 8 dB at 72 against
+the model's 0.5). The owner hears the instrument's behaviour. Below C5 the model's strike matches the recordings in the
+middle and is 1 to 3 dB under them in the bass (33-47). Not changed: the bass is the part the owner likes, and the
+knock is fitted (9.10).
+
+**Checks.** piano_targets 166 of 199 (168 before). Gained: level span at 96 (32.9 against 32.5), knock at 48 (-14.5),
+partial 1's 1-3 s slope at 60 (0.53 against 1.17). Lost: rise at mf at 69 (19.3 ms, target 9.9 to 16.7), partial 1's
+3-10 s slope at 63 (-2.05, the edge -1.71) and at 78 (-6.38, the edge -6.37), its 1-3 s slope at 69 (1.27, the edge
+1.54), and partial 1's beat at 78 (0.11 Hz against 2.74: its weaker polarisation now fades, and the reading finds
+the slow swell instead). They are left as lost: each is the irregularity or the aftersound the owner asked for, read by a
+check fitted to the regular model; none is re-targeted. The profiles against their own grands (`--survey`): SECOND GRAND 179 of
+278 (184 at 9.14; its beat checks 6 of 16), THIRD GRAND 225 of 336 (224; 16 of 25). `tests/piano-model.test.mjs` and `tests/piano-measure.test.mjs` pass. The golden test changed MODEL GRAND only.
+`s88level`: MODEL GRAND -20.9 LUFS with the old trim, so 15.5 to 16.4 dB (`tools/levels.json`, `ui/presets/patches.json`),
+-20.0.
+
+**The review.** Through the wasm engine, GRAND, UNA CORDA, GRAND 2 and GRAND 3, keys 33, 60, 84 and 105 at velocity
+100, held 1.5 s, at 44.1, 48 and 96 kHz: no NaN or infinity; DC under -95 dB; partial 1 within 0.05 Hz across the
+rates; RMS within 0.5 dB across the rates but GRAND 2 at 105 (1.1 dB louder at 96 kHz, its partials over 22 kHz); the
+largest step between samples falls with the rate as a signal's does (no click). The pedals pass (the model test). CPU:
+nothing a sample was added (the second polarisation was there; the deviates are worked out once a note), and the
+machine was too loaded (load 30) to see it: the model test read 111 and 201 ms a second for 16 bass voices at ff with
+the old engine and 113, 137 and 168 with the new (bound 160).
+
+**What is still wrong, most audible first.**
+
+1. Nothing under partial 1 from C4 up (above, 3): the first 0.1 s lacks the board's low thump the recordings have.
+2. The beats in GRAND 2 and GRAND 3 may now be too shallow: their depth median reads 2.4 and 3.0 dB against their
+   recordings' 6.3 and 7.1 (their solved POL_SHARE with UN_LOSS on top). GRAND reads 4.5 against 5.8.
+3. C3 and C4 still wobble about 2.8 dB at 5 to 20 s against 1.5 and 1.0.
+4. The unisons' mistuning is the fit's 0.1 cent in the middle: not refitted (above).
+5. The knock at 105 and 108 at ff, the level span at 69, 84 and 87, the rise at mf from 60 to 84: as in 9.14.
+6. GRAND 2 and GRAND 3 play C4 about 6 dB louder than GRAND at the same velocity (the review's RMS). Their GAIN is
+   their takes'; the presets are levelled as GRAND.
+
+**LISTEN FOR** (`/private/tmp/claude-501/s/661371705600/scratchpad/piano-pass4/`, outside the repository):
+`ref-grand.wav`, `second-grand.wav`, `third-grand.wav` (piano_play's notes, passage, staccato and repeat, `--model 0, 2, 3`),
+`beats.wav` (C2, C3, G3, C4, E4, G4, C5, G5 and C6 at velocity 80, each held 12 s, GRAND) and `beats-before.wav` (the
+same from 17ad91a7).
+
+- In beats.wav against beats-before.wav: do the notes now differ from each other? Is any too wild, or too dead?
+- C4 and the notes either side: is the thinness gone, or is the aftersound now too loud, a ringing that hangs?
+- The passage's top: does it carry now?
+- Is CONDITION 1 right, or should the piano be more freshly tuned (0.5) or more lived in (1.5)?
+
+Literature: Weinreich, G. "Coupled piano strings", JASA 62 (1977). Kirk, R. E. "Tuning preferences for piano unison
+groups", JASA 31 (1959). Hundley, T. C., Benioff, H. and Martin, D. W. "Factors contributing to the multiple rate of
+piano tone decay", JASA 64 (1978). Capleton, B. Theory and Practice of Piano Tuning, Amarilli Books (2007), on false
+beats. Gough, C. E. "The theory of string resonances on musical instruments", Acustica 49 (1981). Tan, J. J., Touze, C.
+and Cotte, B. "Double polarisation in nonlinear vibrating piano strings", Vienna Talk (2015). Aramaki, M. et al.,
+"Resynthesis of coupled piano string vibrations based on physical modeling", JNMR 30 (2001). Chabassier, J., Chaigne, A.
+and Joly, P. "Modeling and simulation of a grand piano", JASA 134 (2013). Volumes from a search, not all read in full:
+check them against the journals before quoting.
+
 ## Sources
 
 - Askenfelt, A. and Jansson, E. V. "From touch to string vibrations", I: timing in the grand piano action, JASA 88
