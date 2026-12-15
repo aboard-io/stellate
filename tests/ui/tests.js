@@ -685,22 +685,36 @@ module.exports = (H, assert) => {
   };
 
   // ------------------------------------------------------------------ faces (docs/HIG.md 12)
-  T['faces: the VOICE panel is its SPL face: a cube, a radar, rows, MORE; a face of yours moves a setting out; a drop of an LFO routes it'] = async () => {
+  T['faces: the VOICE panel is its SPL face: a cube, rows of bars, MORE; a face of yours moves a setting out; a drop of an LFO routes it'] = async () => {
     const A = window.S88App, U = window.S88State.U;
     await A.facesReady; const src = await A.faceSource('voice'); assert(A.faceScript(src), 'the factory face reads as one');
     keys(trackOfMode(0)); H.page('sound'); H.frames(1);
     assert(H.hit('v.cube.wire') || H.hit('v.cube.xy'), 'cutoff, resonance and the envelope: one cube');
-    assert(!H.hit('v.fenv') && H.hit('v.drive') && H.hit('v.glide'), 'the radar\'s points (ENV is the cube\'s)');
+    assert(!H.hit('v.fenv') && H.hit('v.drive') && H.hit('v.glide') && H.hit('v.keytrack') && H.hit('v.width') && H.hit('v.accent'), 'drive, key, glide, accent, wide in the rows (ENV is the cube\'s)');
+    // no radar: each of the amounts it held a bar across its row, the rows' columns shared (their left edges line up)
+    const bars = ['v.drive', 'v.keytrack', 'v.glide', 'v.accent', 'v.width'].map(id => H.hit(id));
+    assert(bars.every(q => q.w >= 3 * q.h), 'no radar: each amount a bar across its row: ' + JSON.stringify(bars.map(q => [q.w, q.h])));
+    const lefts = new Set(['v.filter', 'v.fshape', 'v.drive', 'v.keytrack', 'v.glide', 'v.glideMode', 'v.accent', 'v.width', 'v.panMode', 'v.level'].map(id => H.hit(id)).filter(Boolean).map(q => Math.round(q.x)));
+    assert(lefts.size <= 4, 'the rows share their four columns: ' + [...lefts]);
     assert(H.hit('v.filter') && H.hit('v.level') && !H.hit('v.bits'), 'the rows; BITS is folded');
-    // a point of the radar is the command's own control: dragged along its spoke it sets the value, one undo
-    const before = JSON.stringify(M.song), h = H.hit('v.drive'); h.move(h.x + 40, h.y + 40); h.move(h.x - 40, h.y - 40);
+    // DRIVE is the command's own bar: dragged across it sets the value, one undo
+    const before = JSON.stringify(M.song), h = H.hit('v.drive'), d0 = V.patch().drive | 0, n0 = window.S88Doc.history.length;
     assert(h.dest && h.cmd === 'patch.value', 'bound: a destination, a command');
+    H.drag(h.x + 2, h.y + h.h / 2, h.x + h.w * 0.8, h.y + h.h / 2, 8); H.frames(1);
+    assert((V.patch().drive | 0) > d0, 'dragged across, DRIVE rises');
+    assert.strictEqual(window.S88Doc.history.length, n0 + 1, 'one undo step for the drag');
+    V.undo(); H.frames(1); assert.strictEqual(V.patch().drive | 0, d0, 'one undo puts it back');
+    // a face of yours written with a radar: still read, its settings drawn as bars
+    await A.faceRun(src.replace('cube: [setting("cut"), setting("res"), setting("fenv")],', 'cube: [setting("cut"), setting("res"), setting("fenv")],\n  radar: [setting("bits"), setting("slop"), setting("age")],')); H.frames(1);
+    { const own = ['v.bits', 'v.slop', 'v.age'].map(id => H.hit(id));
+      assert(own.every(q => q && q.w >= 3 * q.h) && new Set(own.map(q => q.y)).size === 1 && own[0].y < H.hit('v.filter').y, 'a radar of yours: its settings bars in a row over the rows, no shape: ' + JSON.stringify(own.map(q => q && [q.x, q.y, q.w, q.h]))); }
+    await A.faceReset('voice'); H.frames(1);
     // MORE: what is set once a song
     C.exec('view.more', { id: 'voice' }); H.frames(1);
     assert(H.hit('v.bits') && H.hit('v.track.dac') && H.hit('v.track.tuning') && !H.hit('v.filter'), 'under MORE: the converter and the tuning');
     C.exec('view.more', { id: 'voice' }); H.frames(1); assert(!U.more.voice && !H.hit('v.bits'), 'folded again');
     // a face of yours: BITS brought out to the rows
-    const mine = src.replace('[setting("level"), drums(setting("choke"))]', '[setting("level"), setting("bits")]');
+    const mine = src.replace('[setting("width"), setting("panMode"), setting("level"), drums(setting("choke"))]', '[setting("width"), setting("panMode"), setting("level"), setting("bits")]');
     assert(mine !== src, 'the line to change is there');
     await A.faceRun(mine); H.frames(1); assert(H.hit('v.bits'), 'BITS on the panel');
     await assert.rejects(A.readFace(src.replace('setting("filter")', 'command("no.such")')), /commands that exist/, 'a face of commands that do not exist is refused');

@@ -883,9 +883,29 @@ interface FaceControl {
   group?: string; order?: number;
   label: string; tip: string; unit: string; scale: 'linear' | 'exp' | 'steps' | 'choice' | 'powers' | 'switch'; low: number; high: number;
 }
-interface EffectFace { beats?:number; startBeat?:number; stereo?:boolean; bands?:boolean; wave?:boolean; spectrumHz?:number; partialKnob?:number; scopeMs?:number; signal?:'hit'|'buzz'; title: string; meter: boolean; controls: FaceControl[]; /** its SETTING cube (`cube`): three knobs, each with its read rule */ cube?: { k: number, rule: string }[] }
+/** an effect's picture (docs/PICTURES.md): the five kinds, and what a handle does on one */
+type PictureKind = 'taps' | 'response' | 'transfer' | 'cycle' | 'field';
+type PictureRole = 'across' | 'up' | 'shade' | 'width';
+/** a handle line: the knob (its name and its place in the knob list) and its role */
+interface PictureHandle { knob: string; k: number; role: PictureRole }
+/** what S88Effect.probe measured: the kind's own fields; ok false when the program would not load, short when its cost cut the run */
+interface PictureData {
+  kind: PictureKind; sr: number; bpm: number; ok: boolean; short: boolean;
+  /** taps: the window in beats; cycle: the period in beats */ beats: number;
+  /** taps: a tap where the level peaks (t in beats, level, tone 0 dark to 1 as bright as the click) */ taps: { t: number; level: number; tone: number }[];
+  /** taps: the level along the window, 128 points */ env: number[];
+  /** response: 64 log-spaced frequencies and their gains in dB */ hz: number[]; db: number[];
+  /** transfer: 65 points, out (y) against in (x), -1 to 1; or, scale 'db' (an effect that remembers level), 31 points of the level out against the level in, in dB from -60 */ x: number[]; y: number[]; scale?: 'db';
+  /** cycle: the gain over one period, 128 points, and each side's; flat: no movement found */ gain: number[]; flat: boolean;
+  /** cycle: each side's gain over the period (number[]); field: each side's level (a number) */ left: any; right: any;
+  /** field: the left and right levels (as numbers), the pan (-1 to 1) and the width (0 the sides alike, 0.5 unrelated, 1 opposite) */ pan: number; width: number;
+}
+interface EffectFace { /** its SETTING cube (`cube`): three knobs, each with its read rule */ cube?: { k: number, rule: string }[]; picture?: { kind: PictureKind; handles: PictureHandle[] }; beats?:number; startBeat?:number; stereo?:boolean; bands?:boolean; wave?:boolean; spectrumHz?:number; partialKnob?:number; scopeMs?:number; signal?:'hit'|'buzz'; title: string; meter: boolean; controls: FaceControl[] }
 interface S88EffectRead { registers:{used:number,capacity:number}; sourceLines:number[]; knobLines:number[]; knobUses:number[][]; face: EffectFace; name: string; about: string; prog: MicroProg; knobs: string[]; lines: [string, number][]; states: [string, number][]; main: string[]; defs: string[] }
 interface S88EffectApi { signatures:Record<string,string[]>; panelControl(a:CommandArgs,count:number,program?:{kind?:string,px?:number[][]}|null):FaceControl|null; validControl(c: FaceControl): boolean; FNS: Record<string, [number, number]>; READS: Record<string, number>; read(name: string, lines: { line: number, text: string }[], at: number, text?: string): S88EffectRead; from(src: string, alone?:boolean): S88EffectRead;
-  reference(r: S88EffectRead, inL: ArrayLike<number>, inR: ArrayLike<number>, o?: { knobs?: number[], sr?: number, bpm?: number, pos?: number, note?: number, gate?: number, vel?: number, side?: ArrayLike<number> }): string }
+  reference(r: S88EffectRead, inL: ArrayLike<number>, inR: ArrayLike<number>, o?: { knobs?: number[], sr?: number, bpm?: number, pos?: number, note?: number, gate?: number, vel?: number, side?: ArrayLike<number> }): string;
+  /** the effect's own program run offline on its picture's test signal (docs/PICTURES.md); cached by the knobs */
+  probe(r: S88EffectRead | MicroProg, knobs: ArrayLike<number> | null | undefined, kind: PictureKind, o?: { bpm?: number, sr?: number, beats?: number, period?: number, draft?: boolean }): PictureData;
+  PICTURES: PictureKind[]; ROLES: PictureRole[] }
 declare var S88Effect: S88EffectApi;
 declare var S88SplBands: typeof splBandCompiler;

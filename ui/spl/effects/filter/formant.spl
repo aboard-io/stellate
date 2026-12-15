@@ -22,6 +22,9 @@ effect FORMANT
   control RES "Resonance" linear 0 100 "%" "Narrow the three peaks so each one stands out."
   control SIZE "Shift" linear -6 6 "st" "Move all three peaks in semitones without retuning the input."
   control MOVE "Move" linear 0 100 "%" "Start at AH. Raise Move for a wider sweep every four beats."
+  picture response
+  handle SIZE across
+  handle RES up
 
   # Only the two closest vowels contribute at any point.
   let sweep = float32(sinTurns(pos / 16))

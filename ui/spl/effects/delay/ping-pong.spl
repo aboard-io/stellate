@@ -25,6 +25,9 @@ effect "PING-PONG"
   control FEEDBACK "Feedback" linear 0 85 "%" "Send more of each echo to the other side."
   control TONE "Tone" linear 1500 15500 "Hz" "Lower the cutoff to darken each repeat."
   control SPREAD "Spread" linear 0 100 "%" "Move the repeats from the centre to opposite sides."
+  picture taps
+  handle TIME across
+  handle FEEDBACK up
   line ping = 3.1
   line pong = 3.1
 

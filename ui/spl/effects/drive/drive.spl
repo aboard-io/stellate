@@ -16,6 +16,9 @@ effect DRIVE
   control TONE "Tone" linear 800 16800 "Hz" "Lower the cutoff to soften the new harmonics."
   control BITE "Bite" linear 0 0.4 "" "Shift the wave up before clipping to bring out even harmonics."
   control LEVEL "Level" linear 0 1.6 "x" "Match the loudness of the original for comparison."
+  picture transfer
+  handle DRIVE across
+  handle BITE up
 
   let gain = scaled(DRIVE)
   let bias = scaled(BITE)

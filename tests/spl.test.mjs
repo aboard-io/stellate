@@ -1047,7 +1047,7 @@ end`);
   const grouped = E.from(tremoloSource.replace(/  (control RATE.*)\n  (control DEPTH.*)/, '  group "Level"\n  $2\n  group "Time"\n  $1'));
   check(grouped.face.controls[1].group === 'Level' && grouped.face.controls[0].order === 1 &&
     JSON.stringify(grouped.prog.code) === JSON.stringify(E.from(tremoloSource).prog.code), 'effect groups reorder the panel without moving the signal inputs');
-  const toggle = tremoloSource.replace(/control DEPTH.*/, 'switch DEPTH "Deep" "Full depth"');
+  const toggle = tremoloSource.replace(/control DEPTH.*/, 'switch DEPTH "Deep" "Full depth"').replace(/\n  (?:picture|handle) .*/g, ''); // (a handle moves a number, never a switch)
   check(E.from(toggle).face.controls[1].scale === 'switch' && JSON.stringify(E.from(toggle).prog.code) === JSON.stringify(E.from(tremoloSource).prog.code), 'switch leaves the DSP untouched');
   for (const invalid of [...['0 beats','17 beats','2 beats from beat 0','2 beats from beat -1','2.5 beats','3 bars'].map(t=>tremoloSource.replace('signal buzz','signal hit '+t)),
     tremoloSource.replace('signal buzz','signal noise'), tremoloSource.replace('signal buzz','signal buzz\n  signal hit'),

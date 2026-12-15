@@ -1,15 +1,14 @@
 # The VOICE panel on SOUND. RUN keeps your own.
-# cube: three settings as one place. point: two as one dot. radar: several as one shape. rows: always there. more: under MORE.
+# cube: three settings as one place. point: two as one dot. rows: always there, each setting its control. more: under MORE.
 # @face voice
 use "faces"
 let face = {
   title: "VOICE",
   cube: [setting("cut"), setting("res"), setting("fenv")],
-  radar: [setting("keytrack"), setting("drive"), setting("width"), setting("accent"), setting("glide")],
   rows: [
-    [setting("filter"), named(setting("glideMode"), "GLIDE")],
-    [setting("fshape"), setting("panMode")],
-    [setting("level"), drums(setting("choke"))],
+    [setting("filter"), setting("fshape"), setting("drive"), setting("keytrack")],
+    [setting("glide"), setting("glideMode"), setting("accent")],
+    [setting("width"), setting("panMode"), setting("level"), drums(setting("choke"))],
     [pitched(setting("board")), pitched(setting("sympathy")), pitched(setting("hammerNoise"))]
   ],
   more: [

@@ -19,6 +19,8 @@ effect "LO-FI"
   control DRIVE "Drive" linear 0 100 "%" "Flatten the peaks to roughen the sound."
   control NOISE "Noise" linear 0 100 "%" "Raise the hiss and make crackles more frequent."
   control TONE "Tone" linear -0.5 0.5 "oct" "Shift the whole band up or down."
+  picture response
+  handle TONE across
 
   mono()
   let speaker = scaled(MODE)

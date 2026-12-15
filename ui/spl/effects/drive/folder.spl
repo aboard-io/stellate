@@ -13,6 +13,9 @@ effect FOLDER
   control DRIVE "Drive" linear 1 10 "x" "Push the wave past its limits to fold it back."
   control SYMMETRY "Bias" linear -0.5 0.5 "" "Move the centre of the wave to change the balance of harmonics."
   control MIX "Fold" linear 0 100 "%" "Blend the folded wave with the original."
+  picture transfer
+  handle DRIVE across
+  handle SYMMETRY up
   let gain = 1 + 9 * DRIVE
   let bias = SYMMETRY - 0.5
   left = left + MIX * (fold(left * gain + bias) - left)
