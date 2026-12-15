@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 2361,
+ "count": 2384,
  "strings": [
   {
    "id": "0047937377",
@@ -299,13 +299,6 @@
    ]
   },
   {
-   "id": "049d28e8f5",
-   "text": "A slide joins two notes: the pitch bends from one to the next and the filter does not start again. Slides make a line sing.",
-   "at": [
-    "studios/acid-line:43 step(recap)"
-   ]
-  },
-  {
    "id": "04b2fefccf",
    "text": "New notes in green",
    "at": [
@@ -408,6 +401,13 @@
     "clip-mangles/10-skip:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "05e33a8b57",
+   "text": "Hats on the off-beat: one AND two AND. That is the beat. Now the bass.",
+   "at": [
+    "studios/acid-line:39 step(recap)"
+   ]
   },
   {
    "id": "05ec2a0b1d",
@@ -558,6 +558,13 @@
    "text": "Listen past the attack. Does the string lose its brightness before it falls silent?",
    "at": [
     "lessons/string:15 say"
+   ]
+  },
+  {
+   "id": "08301131ed",
+   "text": "A slide joins two notes: the pitch bends and the filter does not start again. Slides make a line sing.",
+   "at": [
+    "studios/acid-line:69 step(recap)"
    ]
   },
   {
@@ -758,6 +765,7 @@
    "id": "0b5ad7f026",
    "text": "Hat",
    "at": [
+    "studios/acid-line:18 drumrow(label)",
     "studios/acid:14 padbutton(label)",
     "studios/pulse:13 padbutton(label)"
    ]
@@ -1174,7 +1182,7 @@
    "id": "118de3988f",
    "text": "Cutoff",
    "at": [
-    "studios/acid-line:15 bigknob(label)",
+    "studios/acid-line:21 knobrange(label)",
     "studios/acid:24 takebar(label)",
     "studios/east-coast:14 bigknob(label)"
    ]
@@ -1332,13 +1340,6 @@
    ]
   },
   {
-   "id": "13ac6e1a58",
-   "text": "The notes matter less than where they fall. A rest in the right place does more than a new pitch.",
-   "at": [
-    "studios/acid-line:53 step(recap)"
-   ]
-  },
-  {
    "id": "13d91ceceb",
    "text": "Tap along with the left hand. Hear the right hand enter between taps and hold across the next beat.",
    "at": [
@@ -1416,6 +1417,13 @@
    ]
   },
   {
+   "id": "14f05af2cd",
+   "text": "Add a slide and an accent to the second line.",
+   "at": [
+    "studios/acid-line:92 step(ask)"
+   ]
+  },
+  {
    "id": "14f97ac33c",
    "text": "Both scenes start with the same patterns.",
    "at": [
@@ -1447,7 +1455,7 @@
    "id": "15727c1379",
    "text": "Resonance",
    "at": [
-    "studios/acid-line:15 bigknob(label)",
+    "studios/acid-line:21 knobrange(label)",
     "studios/acid:24 takebar(label)",
     "studios/east-coast:14 bigknob(label)"
    ]
@@ -2212,6 +2220,13 @@
    "max": 12
   },
   {
+   "id": "20baea668e",
+   "text": "Give it a different sound from the first: open its CUTOFF past three quarters.",
+   "at": [
+    "studios/acid-line:87 step(ask)"
+   ]
+  },
+  {
    "id": "20c1bed46d",
    "text": "Folded",
    "at": [
@@ -2332,6 +2347,13 @@
    ]
   },
   {
+   "id": "221b751850",
+   "text": "Tuning",
+   "at": [
+    "studios/acid-line:23 knobrange(label)"
+   ]
+  },
+  {
    "id": "22209b423e",
    "text": "Four chords of your own. End on I to finish, or on V to want more.",
    "at": [
@@ -2378,7 +2400,7 @@
    "id": "233064dd90",
    "text": "Accent",
    "at": [
-    "studios/acid-line:17 bigknob(label)",
+    "studios/acid-line:23 knobrange(label)",
     "studios/acid:16 stepbutton(label)",
     "studios/acid:21 stepbutton(label)",
     "studios/pulse:15 stepbutton(label)"
@@ -2427,6 +2449,14 @@
     "pictures/brickwork:71 design.control label="
    ],
    "max": 16
+  },
+  {
+   "id": "23a378ebda",
+   "text": "Two saws through two diode filters, each with its own knobs: a line and its answer.",
+   "at": [
+    "racks/acid-pair:6 @about"
+   ],
+   "max": 180
   },
   {
    "id": "23a9180eca",
@@ -3401,6 +3431,13 @@
    "max": 40
   },
   {
+   "id": "3280efce04",
+   "text": "Turn DECAY down under a fifth. Each note should open with a blip and snap shut.",
+   "at": [
+    "studios/acid-line:62 step(ask)"
+   ]
+  },
+  {
    "id": "32969fc55f",
    "text": "The middle is crowded: kick, bass and lead. Turn the keys to one side.",
    "at": [
@@ -3599,6 +3636,13 @@
    "text": "Repeat the groove for three bars. What do you expect to happen at the end of bar four?",
    "at": [
     "courses/drums:168 card(text)"
+   ]
+  },
+  {
+   "id": "34b1ba290d",
+   "text": "Sweep CUTOFF slowly up past the middle. A whole track is played like this, one hand on the filter.",
+   "at": [
+    "studios/acid-line:77 step(ask)"
    ]
   },
   {
@@ -3925,13 +3969,6 @@
     "loss/machines:29 map:detail"
    ],
    "max": 104
-  },
-  {
-   "id": "38e8d2b4aa",
-   "text": "Turn on SL under step 7 and step 12. The pitch now glides into those notes from the one before.",
-   "at": [
-    "studios/acid-line:41 step(ask)"
-   ]
   },
   {
    "id": "38f170bf8c",
@@ -4356,6 +4393,13 @@
    ]
   },
   {
+   "id": "3e61fb94b0",
+   "text": "Tap CLAP on steps 5 and 13. Each one lands with a kick.",
+   "at": [
+    "studios/acid-line:32 step(ask)"
+   ]
+  },
+  {
    "id": "3e78f609db",
    "text": "A loudspeaker and a microphone in a bare room",
    "at": [
@@ -4435,13 +4479,6 @@
    "text": "Press REPEAT. The same scene now plays for another three bars.",
    "at": [
     "tutorials/minuet:123 watch(text)"
-   ]
-  },
-  {
-   "id": "4070485e9e",
-   "text": "Turn DECAY down below 150. Each note should open with a blip and snap shut.",
-   "at": [
-    "studios/acid-line:36 step(ask)"
    ]
   },
   {
@@ -4567,7 +4604,7 @@
    "id": "423840285b",
    "text": "Decay",
    "at": [
-    "studios/acid-line:16 bigknob(label)"
+    "studios/acid-line:22 knobrange(label)"
    ]
   },
   {
@@ -4746,6 +4783,13 @@
    "text": "Tap four times per bar. Each bass note starts on a tap.",
    "at": [
     "courses/bass:49 card(text)"
+   ]
+  },
+  {
+   "id": "44f4e7e1ff",
+   "text": "The backbeat",
+   "at": [
+    "studios/acid-line:30 step(goal)"
    ]
   },
   {
@@ -5174,7 +5218,7 @@
    "id": "4c33d3ef4d",
    "text": "Make it squelch",
    "at": [
-    "studios/acid-line:29 step(goal)"
+    "studios/acid-line:55 step(goal)"
    ]
   },
   {
@@ -5231,13 +5275,6 @@
    ]
   },
   {
-   "id": "4cffe61c0c",
-   "text": "Accents give the line a pulse of its own, against the drums. Two or three are enough: accent everything and nothing stands out.",
-   "at": [
-    "studios/acid-line:48 step(recap)"
-   ]
-  },
-  {
    "id": "4d08ec5874",
    "text": "Stripe",
    "at": [
@@ -5249,14 +5286,6 @@
    "text": "Listen for a short scratch before the sound runs backwards.",
    "at": [
     "transitions/backspin:2 @about"
-   ],
-   "max": 180
-  },
-  {
-   "id": "4d4180ad6d",
-   "text": "Learn the slides, accents and sweeps of a one-saw, sixteen-step bass line",
-   "at": [
-    "studios/acid-line:3 @about"
    ],
    "max": 180
   },
@@ -5368,6 +5397,13 @@
    "text": "A BELL FROM TWO WAVES",
    "at": [
     "lessons/bell:9 lesson(title)"
+   ]
+  },
+  {
+   "id": "4f413364b4",
+   "text": " and ",
+   "at": [
+    "racks/acid-pair:35 say"
    ]
   },
   {
@@ -5550,10 +5586,10 @@
    "max": 40
   },
   {
-   "id": "518197d297",
-   "text": "Press PLAY and listen. Sixteen steps, one bar, round and round: every note the same length and strength.",
+   "id": "516674565e",
+   "text": "Tap a note, then a key under the steps. Use three pitches or more. The amber keys are the root and its octave.",
    "at": [
-    "studios/acid-line:21 step(ask)"
+    "studios/acid-line:47 step(ask)"
    ]
   },
   {
@@ -5813,13 +5849,6 @@
    "text": "Tap a section to edit it or cue it for the next bar.",
    "at": [
     "studios/acid:34 map:hints"
-   ]
-  },
-  {
-   "id": "55a232fa5d",
-   "text": "With it playing, sweep CUTOFF slowly up past 4. This is how a whole track is played: one hand on the filter.",
-   "at": [
-    "studios/acid-line:56 step(ask)"
    ]
   },
   {
@@ -6101,13 +6130,6 @@
    "text": "Hear the bass against the kick",
    "at": [
     "libraries/genre-ears:61 step(goal)"
-   ]
-  },
-  {
-   "id": "599a16bccc",
-   "text": "Make the line your own",
-   "at": [
-    "studios/acid-line:49 step(goal)"
    ]
   },
   {
@@ -6644,7 +6666,7 @@
    "id": "622be508cf",
    "text": "Accent a few steps",
    "at": [
-    "studios/acid-line:44 step(goal)"
+    "studios/acid-line:70 step(goal)"
    ]
   },
   {
@@ -6681,6 +6703,13 @@
    "text": "Press SMART MIX. Listen again. Did the kick become clearer? Use Undo if you liked your balance better.",
    "at": [
     "tutorials/acid:142 watch(text)"
+   ]
+  },
+  {
+   "id": "62b8489347",
+   "text": "This is the first bass box. Tap six or more steps to put notes on them. Leave gaps for the kick.",
+   "at": [
+    "studios/acid-line:42 step(ask)"
    ]
   },
   {
@@ -6751,6 +6780,14 @@
    "max": 40
   },
   {
+   "id": "63d5151e66",
+   "text": "Build the beat, write a bass line that slides and squelches, then answer it with a second box",
+   "at": [
+    "studios/acid-line:3 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "63d66b6b4a",
    "text": "Sweep Frequency slowly. Each pitch splits into two. Raise Drift to hear the pair move, then raise Shape to add more pairs.",
    "at": [
@@ -6798,7 +6835,7 @@
    "id": "6426ba94c6",
    "text": "Ride the cutoff",
    "at": [
-    "studios/acid-line:54 step(goal)"
+    "studios/acid-line:75 step(goal)"
    ]
   },
   {
@@ -7185,13 +7222,6 @@
     "transitions/echo-out:2 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "68acecda03",
-   "text": "Tune",
-   "at": [
-    "studios/acid-line:17 bigknob(label)"
-   ]
   },
   {
    "id": "694179f72f",
@@ -8167,6 +8197,13 @@
    ]
   },
   {
+   "id": "766175d92e",
+   "text": "The envelope opens the filter at the start of every note. Short, each note talks: a quick yow, not a long sweep.",
+   "at": [
+    "studios/acid-line:64 step(recap)"
+   ]
+  },
+  {
    "id": "766a669d64",
    "text": "Mortar",
    "at": [
@@ -8259,6 +8296,13 @@
    "text": "Press PLAY. Count one, TWO, three, FOUR with the snare. Keep the beat running as you add the guitar.",
    "at": [
     "tutorials/rock:60 watch(text)"
+   ]
+  },
+  {
+   "id": "77cd8bf045",
+   "text": "Accents give the line its own pulse against the drums. Two or three are enough.",
+   "at": [
+    "studios/acid-line:74 step(recap)"
    ]
   },
   {
@@ -8472,13 +8516,6 @@
    ]
   },
   {
-   "id": "7ad9d0782e",
-   "text": "Resonance rings at the cutoff. On a diode filter it squelches: this is the sound people mean by acid.",
-   "at": [
-    "studios/acid-line:33 step(recap)"
-   ]
-  },
-  {
    "id": "7afb1fa35c",
    "text": "REST leaves PAD alone.",
    "at": [
@@ -8676,6 +8713,13 @@
    ]
   },
   {
+   "id": "7e59da5f2d",
+   "text": "Turn on SL under two notes that follow another note. The pitch glides into them.",
+   "at": [
+    "studios/acid-line:67 step(ask)"
+   ]
+  },
+  {
    "id": "7e96ea1f1a",
    "text": "Raise the density to pack more rings into the same space.",
    "at": [
@@ -8688,13 +8732,6 @@
    "text": "Select PAD. Give the first voice someone to answer it.",
    "at": [
     "tutorials/return:35 watch(text)"
-   ]
-  },
-  {
-   "id": "7f04d18e0b",
-   "text": "Hear the line",
-   "at": [
-    "studios/acid-line:19 step(goal)"
    ]
   },
   {
@@ -8770,6 +8807,13 @@
    "text": "Keep clapping on two and four while the kick skips beats and lands between them.",
    "at": [
     "courses/drums:151 card(text)"
+   ]
+  },
+  {
+   "id": "8081f8ad40",
+   "text": "ACID PAIR: ",
+   "at": [
+    "racks/acid-pair:35 say"
    ]
   },
   {
@@ -9541,6 +9585,7 @@
    "id": "8c5ec4edfe",
    "text": "Kick",
    "at": [
+    "studios/acid-line:18 drumrow(label)",
     "studios/acid:14 padbutton(label)",
     "studios/pulse:13 padbutton(label)"
    ]
@@ -9988,6 +10033,13 @@
    "max": 14
   },
   {
+   "id": "923222ebbf",
+   "text": "The filter decides how bright the saw is. Closed, the line is dark. The next steps open it again, note by note.",
+   "at": [
+    "studios/acid-line:54 step(recap)"
+   ]
+  },
+  {
    "id": "923f6e38f7",
    "text": "Play C, E and G together. These three notes form a C major triad. C is the root, E the third and G the fifth.",
    "at": [
@@ -10354,13 +10406,6 @@
    ]
   },
   {
-   "id": "968d12a134",
-   "text": "While it plays, turn CUTOFF down until the buzz goes and only a round thump is left.",
-   "at": [
-    "studios/acid-line:26 step(ask)"
-   ]
-  },
-  {
    "id": "96b08ee77e",
    "text": "LAG",
    "at": [
@@ -10457,6 +10502,13 @@
    "text": "WEST COAST",
    "at": [
     "studios/west-coast:7 map:title"
+   ]
+  },
+  {
+   "id": "98871b8c7a",
+   "text": "Turn on AC under two or three notes. They hit harder and open the filter further.",
+   "at": [
+    "studios/acid-line:72 step(ask)"
    ]
   },
   {
@@ -10600,6 +10652,13 @@
    "max": 40
   },
   {
+   "id": "9ad5300091",
+   "text": "Four on the floor",
+   "at": [
+    "studios/acid-line:25 step(goal)"
+   ]
+  },
+  {
    "id": "9af595ff70",
    "text": "Triangles",
    "at": [
@@ -10678,6 +10737,13 @@
    "text": "Which kicks get a landing now? Count ONE two THREE four.",
    "at": [
     "lessons/bounce:47 say"
+   ]
+  },
+  {
+   "id": "9cfd13c887",
+   "text": "Every note is the root for now. Where the notes fall matters more than which notes they are.",
+   "at": [
+    "studios/acid-line:44 step(recap)"
    ]
   },
   {
@@ -10830,6 +10896,13 @@
     "wipes/48-bar:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "9efb958092",
+   "text": " racks on ",
+   "at": [
+    "racks/acid-pair:35 say"
+   ]
   },
   {
    "id": "9f0c35dd03",
@@ -11019,13 +11092,6 @@
    ]
   },
   {
-   "id": "a192576a38",
-   "text": "The filter decides how bright the saw is. Closed, the line is dark; everything that follows opens it again, note by note.",
-   "at": [
-    "studios/acid-line:28 step(recap)"
-   ]
-  },
-  {
    "id": "a1cad77b74",
    "text": "Band shuffle",
    "at": [
@@ -11054,6 +11120,13 @@
     "effects/doubler:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "a24551491a",
+   "text": "Tap KICK on steps 1, 5, 9 and 13: one on every beat.",
+   "at": [
+    "studios/acid-line:27 step(ask)"
+   ]
   },
   {
    "id": "a24d601189",
@@ -11469,6 +11542,13 @@
    ]
   },
   {
+   "id": "a7f5346691",
+   "text": "Mostly the root, the octave for lift, one or two others in passing. Or press ROLL A LINE and change what you get.",
+   "at": [
+    "studios/acid-line:49 step(recap)"
+   ]
+  },
+  {
    "id": "a7f802fcd4",
    "text": "Wider than the room you play it in. Do not play it on a mono cable feed",
    "at": [
@@ -11833,7 +11913,7 @@
    "id": "adf0276ab9",
    "text": "Turn RESONANCE up past three quarters. Listen for the wet, vocal edge on every note.",
    "at": [
-    "studios/acid-line:31 step(ask)"
+    "studios/acid-line:57 step(ask)"
    ]
   },
   {
@@ -12112,10 +12192,24 @@
    ]
   },
   {
+   "id": "b1656d543e",
+   "text": "Each box has its own knobs. One dark and one bright, they stay apart.",
+   "at": [
+    "studios/acid-line:89 step(recap)"
+   ]
+  },
+  {
    "id": "b17c0058d2",
    "text": "Follow C, E, F, G in the bass as the chords move through I, I6, IV and V before returning home.",
    "at": [
     "courses/harmony:113 card(text)"
+   ]
+  },
+  {
+   "id": "b17e8a534e",
+   "text": "Four kicks, evenly spaced. Everything else in the track leans on them.",
+   "at": [
+    "studios/acid-line:29 step(recap)"
    ]
   },
   {
@@ -12320,6 +12414,7 @@
    "id": "b4163e5a31",
    "text": "Clap",
    "at": [
+    "studios/acid-line:18 drumrow(label)",
     "studios/acid:14 padbutton(label)",
     "studios/pulse:13 padbutton(label)"
    ]
@@ -12379,6 +12474,13 @@
    "text": "COMMON TONES",
    "at": [
     "courses/harmony:94 phase(title)"
+   ]
+  },
+  {
+   "id": "b4c0ae4994",
+   "text": "Turn CUTOFF down under a quarter, until the buzz goes and a round thump is left.",
+   "at": [
+    "studios/acid-line:52 step(ask)"
    ]
   },
   {
@@ -12736,13 +12838,6 @@
    ]
   },
   {
-   "id": "b9ef4c2e17",
-   "text": "Close, squelch, snap, slide, accent, sweep: that is the acid line. Open it in the editor to make a song around it.",
-   "at": [
-    "studios/acid-line:58 step(recap)"
-   ]
-  },
-  {
    "id": "ba08bcd231",
    "text": "One chord. Major, minor, or a seventh?",
    "at": [
@@ -12817,6 +12912,13 @@
    ]
   },
   {
+   "id": "bb3ea9fcee",
+   "text": "A second box",
+   "at": [
+    "studios/acid-line:80 step(goal)"
+   ]
+  },
+  {
    "id": "bb4ee2dfbc",
    "text": "Slant",
    "at": [
@@ -12882,13 +12984,6 @@
     "pictures/marquee:73 design.control label="
    ],
    "max": 16
-  },
-  {
-   "id": "bbfde20fe7",
-   "text": "The envelope opens the filter at the start of every note. A short decay makes each one talk: a quick yow, not a long sweep.",
-   "at": [
-    "studios/acid-line:38 step(recap)"
-   ]
   },
   {
    "id": "bc0d0fa180",
@@ -13242,6 +13337,13 @@
    ]
   },
   {
+   "id": "c0e7da0f99",
+   "text": "Resonance rings at the cutoff. On a diode filter it squelches: the sound people mean by acid.",
+   "at": [
+    "studios/acid-line:59 step(recap)"
+   ]
+  },
+  {
    "id": "c111cf2d6b",
    "text": "Choose SHOW and change the rhythm. Keep your idea to one bar.",
    "at": [
@@ -13472,6 +13574,13 @@
    ]
   },
   {
+   "id": "c472d745d5",
+   "text": "Drums, a line and its answer: 808, 303, 303. Open it in the editor to make a song around it.",
+   "at": [
+    "studios/acid-line:94 step(recap)"
+   ]
+  },
+  {
    "id": "c47d0c33d3",
    "text": "Write I, V, I, IV, V and I. Put one chord in first inversion to give the bass a step.",
    "at": [
@@ -13479,24 +13588,10 @@
    ]
   },
   {
-   "id": "c4893e94e9",
-   "text": "A bass box plays a pattern of sixteen steps. Each holds a note or a rest. Plain like this, it sounds like a machine.",
-   "at": [
-    "studios/acid-line:23 step(recap)"
-   ]
-  },
-  {
    "id": "c4b0ce2258",
    "text": "Follow the bass leaps. Listen for smaller steps in the upper parts.",
    "at": [
     "courses/harmony:66 card(text)"
-   ]
-  },
-  {
-   "id": "c4b5a0fcbb",
-   "text": "Turn on AC under two or three steps. Accented notes hit harder and open the filter further.",
-   "at": [
-    "studios/acid-line:46 step(ask)"
    ]
   },
   {
@@ -13541,6 +13636,20 @@
     "loss/tape:2 @title"
    ],
    "max": 12
+  },
+  {
+   "id": "c58b87162f",
+   "text": "Make it move",
+   "at": [
+    "studios/acid-line:90 step(goal)"
+   ]
+  },
+  {
+   "id": "c59f087b62",
+   "text": "Give it a tune",
+   "at": [
+    "studios/acid-line:45 step(goal)"
+   ]
   },
   {
    "id": "c618bfbc3c",
@@ -14019,6 +14128,13 @@
    ]
   },
   {
+   "id": "cd1f1fa664",
+   "text": "Close, squelch, snap, slide, accent, sweep: that is the acid line. Now a second box to answer it.",
+   "at": [
+    "studios/acid-line:79 step(recap)"
+   ]
+  },
+  {
    "id": "cd22ef7291",
    "text": "THE SPACE AFTER A NOTE",
    "at": [
@@ -14039,6 +14155,13 @@
    "text": "Select the second LOOP. Press UNLINK to give section 2 its own scene.",
    "at": [
     "tutorials/acid:158 watch(text)"
+   ]
+  },
+  {
+   "id": "cd6e3d4bd8",
+   "text": "Hats between the kicks",
+   "at": [
+    "studios/acid-line:35 step(goal)"
    ]
   },
   {
@@ -14077,7 +14200,7 @@
    "id": "cdf24932b0",
    "text": "Snap the envelope",
    "at": [
-    "studios/acid-line:34 step(goal)"
+    "studios/acid-line:60 step(goal)"
    ]
   },
   {
@@ -14188,6 +14311,7 @@
    "id": "cf9b77061f",
    "text": "Open",
    "at": [
+    "studios/acid-line:18 drumrow(label)",
     "studios/acid:15 padbutton(label)",
     "studios/pulse:14 padbutton(label)"
    ]
@@ -14384,6 +14508,13 @@
    "text": "Listen to beat two in the first bar. E and F rub together. E moves down to D while F stays.",
    "at": [
     "repertoire/sarabande:8 map:listen"
+   ]
+  },
+  {
+   "id": "d293c80a95",
+   "text": "Tap HAT on steps 3, 7, 11 and 15, halfway between the kicks.",
+   "at": [
+    "studios/acid-line:37 step(ask)"
    ]
   },
   {
@@ -14628,6 +14759,13 @@
    "max": 180
   },
   {
+   "id": "d4eeb199af",
+   "text": "Two lines that take turns sound bigger than one busy line. This one sits an octave up, out of the first one's way.",
+   "at": [
+    "studios/acid-line:84 step(recap)"
+   ]
+  },
+  {
    "id": "d502de43b4",
    "text": "PULSE",
    "at": [
@@ -14668,7 +14806,7 @@
    "id": "d58b84077b",
    "text": "Env mod",
    "at": [
-    "studios/acid-line:16 bigknob(label)"
+    "studios/acid-line:22 knobrange(label)"
    ]
   },
   {
@@ -14932,7 +15070,7 @@
    "id": "d8a21fcd82",
    "text": "Close the filter",
    "at": [
-    "studios/acid-line:24 step(goal)",
+    "studios/acid-line:50 step(goal)",
     "studios/east-coast:23 step(goal)"
    ]
   },
@@ -14943,6 +15081,13 @@
     "libraries/studios:149 map:labels"
    ],
    "max": 14
+  },
+  {
+   "id": "d8cb4679b5",
+   "text": "This is the second bass box. Press ROLL A LINE, or tap in four notes or more where the first box rests.",
+   "at": [
+    "studios/acid-line:82 step(ask)"
+   ]
   },
   {
    "id": "d8f0bacbf9",
@@ -15147,6 +15292,13 @@
     "tutorials/acid:128 map:right"
    ],
    "max": 30
+  },
+  {
+   "id": "dbf8fe9e79",
+   "text": "Its own voice",
+   "at": [
+    "studios/acid-line:85 step(goal)"
+   ]
   },
   {
    "id": "dbfd844fc1",
@@ -15794,13 +15946,6 @@
    "max": 40
   },
   {
-   "id": "e521eb9af8",
-   "text": "Change three steps. Drag a note up or down, or click it to make a rest.",
-   "at": [
-    "studios/acid-line:51 step(ask)"
-   ]
-  },
-  {
    "id": "e552ecc1e9",
    "text": "Teeth",
    "at": [
@@ -16255,6 +16400,13 @@
    ]
   },
   {
+   "id": "ecc5eab886",
+   "text": "The clap marks beats two and four. Now the bar has a front and a back.",
+   "at": [
+    "studios/acid-line:34 step(recap)"
+   ]
+  },
+  {
    "id": "eccebefba7",
    "text": "Set sides to 3 for a triangle or 8 for an octagon. The edge repeats around each sector.",
    "at": [
@@ -16654,7 +16806,7 @@
    "id": "f2dd699a7c",
    "text": "Slide between notes",
    "at": [
-    "studios/acid-line:39 step(goal)"
+    "studios/acid-line:65 step(goal)"
    ]
   },
   {
@@ -17080,6 +17232,14 @@
    ]
   },
   {
+   "id": "f8dc4e94ca",
+   "text": "Acid pair",
+   "at": [
+    "racks/acid-pair:5 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "f8e5eecf75",
    "text": "Hold for three beats.",
    "at": [
@@ -17331,6 +17491,13 @@
    "text": "Use the same scene.",
    "at": [
     "tutorials/minuet:124 map:touch"
+   ]
+  },
+  {
+   "id": "fbfce30805",
+   "text": "Start the line",
+   "at": [
+    "studios/acid-line:40 step(goal)"
    ]
   },
   {

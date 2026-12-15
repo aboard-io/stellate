@@ -777,7 +777,7 @@ interface S88AppApi {
   roomChipEdit(): CubePathEdit;
   roomBlocks(): { blocks: string[], order: string[], at: number, missing: string }; roomEar(): { right: number, wrong: number, c: number, picked: number, was: number, ok: boolean, busy: boolean, mine: boolean, need: number, choices: { label: string, alts?: number[][], together?: boolean, pad?: number }[] } | null; roomTiles(): RoomTile[]; room(): any; roomStep(): any;
   roomRack(): MicroGraph | null; roomKnob(module: string, knob: string): RoomKnob | null; roomPattern(): Pattern | null;
-  roomMet(): boolean; roomTick(): void; roomProgress(id: string): number; roomTakes(id: string): number; roomDropTakes(id: string): void; designHeard(): { peak: number, length: number, prog: string } | null; roomRun(src: string): Promise<string>; roomDropMine(id: string): void; splEdit(src: string, name: string): void; openEditorStudio(id: string): void;
+  roomMet(): boolean; roomScore(): { have: number, need: number, word: string } | null; roomTick(): void; roomProgress(id: string): number; roomTakes(id: string): number; roomDropTakes(id: string): void; designHeard(): { peak: number, length: number, prog: string } | null; roomRun(src: string): Promise<string>; roomDropMine(id: string): void; splEdit(src: string, name: string): void; openEditorStudio(id: string): void;
   modularRacks(): { id: string; title: string; icon: string; about: string }[];
   modularBuild(src: string): { src: string; hold: number } | null;
   modularModules(): { lib: string; fn: string; title: string; args: number[]; about: string }[];

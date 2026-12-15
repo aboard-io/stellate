@@ -316,7 +316,7 @@ interface UiState {
   cubeSel: Record<string, number>;
   /** the cube laid over the page large (cube.focus, EXPAND), by its id; null: none */
   cubeFocus: string | null; cubeGallery?: number; cubeRec: Record<string, number>; pathSel: number;
-  room: { id: string; title: string; genre: string; ran: string[]; step: number; phase: string; lesson: number; t0: number; touches: number; undos: number; keys: number; tries: number; done: boolean[]; stats: { touches: number; secs: number }[]; busy: number; said: string; focus: string[]; prev: string | null; track: number; prog: number; finished: number; take: number; moves: number; hDo: number; found: number; counts: number };
+  room: { id: string; title: string; genre: string; ran: string[]; step: number; phase: string; lesson: number; t0: number; touches: number; undos: number; keys: number; tries: number; done: boolean[]; stats: { touches: number; secs: number }[]; busy: number; said: string; focus: string[]; prev: string | null; track: number; prog: number; finished: number; take: number; moves: number; hDo: number; found: number; counts: number; sel: number; rolls: number; progs: Record<number, number>; praise: string; praised: number; pre: number; paused: number };
   course: { demoAt?:number; staffTouch?: boolean; lanes?: boolean; open: number; shown: string; mark: number; target: { at: number; pitch: number; pending: boolean } | null; marks: { at: number, voice: string, rule: string, text: string, unit: number }[]; mends: (CPMend | null)[]; lines: string[]; ok: number; checked: number; hearing: string };
   ui: UiToolkitState;
   /** KEY ZONES (59): the zone end the next key sets (LEARN; seen: the engine's last key when it was armed), Web MIDI on */

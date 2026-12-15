@@ -425,3 +425,46 @@ end
 def bigknob(module, knob, label)
   return {module: module, knob: knob, label: label}
 end
+
+# a big knob with the travel worth having: from LO at its left stop to HI at its right. It reads in per cent, the way
+# a knob on a panel is read: knobrange("DIODE", "CUTOFF", "Cutoff", 0.5, 7)
+def knobrange(module, knob, label, lo, hi)
+  return {module: module, knob: knob, label: label, lo: lo, hi: hi}
+end
+
+# ---- a room of several parts (a drum machine and a voice or two), and a lesson that flows
+# `flow: true`: the pattern goes round and never stops, the lesson says one thing to do and moves on when it is done.
+# `parts`: the tracks the room plays, in the order the lesson meets them. `kit`: the drum machine's kit, by name.
+# `drums`: the kit's pads the surface shows, a row each. `root`: the line's home note. `keys`: the pitches offered
+# under the steps, in semitones from the root.
+
+# one of the room's parts: voicepart(0, "808") the drum machine, voicepart(1, "303 A") a voice with its own rack
+def voicepart(track, label)
+  return {track: track, label: label}
+end
+
+# a row of the drum machine: the kit's pad (0 KICK, 1 SNARE, 2 CLAP, 3 HAT, 4 OPEN) and what to call it
+def drumrow(pad, label)
+  return {pad: pad, label: label}
+end
+
+# this step is on one of the room's parts: onpart(0, step(...)) is the drum machine's
+def onpart(track, s)
+  s.track = track
+  return s
+end
+
+# the drum machine has PAD on each of these steps (0 is the first): hitson(0, [0, 4, 8, 12]) is a kick on every beat
+def hitson(pad, steps)
+  return {hits: [pad, steps]}
+end
+
+# the part's line has at least N notes
+def hasnotes(n)
+  return {notes: n}
+end
+
+# the part's line uses at least N different pitches
+def haspitches(n)
+  return {pitches: n}
+end
