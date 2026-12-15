@@ -1,7 +1,7 @@
 {
   "key": "chords",
   "title": "CHORDS",
-  "lead": "Write the song's chord sequences, and see how their notes move from one chord to the next.",
+  "lead": "Compose the song's chord sequences on the circle of fifths, hear them in a loop, voice them, and give them to the song's scenes by name.",
   "about": ["A song has as many chord sequences as you like. Each scene plays one of them; a scene that has not chosen one plays the first. The tracks that follow the chords move their notes to fit whatever chord is playing.", "A chord is written as a degree of the song's key (I, IV, V ...) with a quality (major, minor, a seventh ...), so a sequence moves with the key. A chord can instead have a fixed ROOT that stays put when the key changes.", "The page shows one sequence. SEQUENCE draws it on the circle of fifths, with every scale beside it and its operations under it, and lists it in a table you edit in place. VOICES shows each chord's notes. LOOP plays it round and round."],
   "areas": [
     {
@@ -96,8 +96,8 @@
     },
     {
       "name": "THE SEQUENCE AS A PATH",
-      "where": "a script, and LO-RES CHORDS' harmony cube",
-      "text": "The sequence is a path through the harmony cube. WANDER writes four chords walked from home, each a P, L, R or fifth from the last. REC, then drag the point: the triads it passes are the chords, each held as long as it stayed. KEEP puts the sequence in the PATHS library, to lay on any cube. A library path dropped on the cube becomes the sequence: each place the nearest chord.",
+      "where": "the harmony cube, on CUBE's GALLERY and in the rooms",
+      "text": "Every major and minor chord has a place on the harmony cube. The sequence is a path through it. WANDER writes four chords walked from home. REC, then drag the point: the chords it passes are the sequence. KEEP puts it in the PATHS library. A library path dropped on the cube becomes the sequence. A script reads and writes a sequence as places.",
       "cmds": ["prog.wander", "prog.record", "prog.keep", "prog.lay"]
     },
     {
@@ -108,37 +108,73 @@
     },
     {
       "name": "THE VOICES",
-      "where": "the keyboard drawing filling the rest of the page",
-      "text": "Each chord's notes as bars over a keyboard, in turn from left to right. Thin lines join each voice to where it goes in the next chord, so you can see which notes move and which stay.",
+      "where": "VOICES",
+      "text": "Each chord a column as wide as its beats, its notes as bars over a keyboard. Lines join each voice to where it goes next. Drag a note to another chord tone, Shift for any note. AUTO chords follow the voice leading, MINE keep yours: RESET takes it back. Under the roll, the bass lane: click for ADD BASS, double-click for a PEDAL, drag its end to hold it longer.",
       "cmds": []
     },
     {
-      "name": "THE CHORD ROW ON ARRANGE",
-      "where": "ARRANGE, under the scenes",
-      "text": "Each section's chords along the song. Click a chord to edit it there, in the same strip as here. Option-click a section's chords to choose the sequence its scene plays, or to start a new one for it.",
-      "cmds": ["scene.prog", "menu.sceneProg"]
+      "name": "THE CHORDS ON ARRANGE",
+      "where": "ARRANGE, the chord row under the scenes",
+      "text": "Each section's chords along the song. Click a chord to edit it there. The menu at the head of the row, or a section's own menu, chooses the sequence the chosen section's scene plays, by name. NEW SEQUENCE FROM HERE copies what it plays into a new sequence for it alone and opens it here.",
+      "cmds": ["scene.prog", "menu.sceneProg", "scene.newProg"]
     }
   ],
   "howto": [
     {
       "title": "Write a sequence",
-      "steps": ["Click the new sequence button in the header: it starts as I IV V I.", "Click a chord on the circle to add it after the one chosen.", "Drag round a dot's ring for how long it lasts.", "Press LOOP to hear it round and round."]
+      "steps": [
+        "Click the new sequence button in the header: it starts as I IV V I.",
+        "Click a chord on the circle to add it after the one chosen.",
+        "Drag round a dot's ring for how long it lasts.",
+        "Press LOOP to hear it round and round."
+      ]
     },
     {
       "title": "Start from a known progression",
-      "steps": ["Open SETS in the header.", "Click a sequence: a new one in the song's key.", "Change any chord you like."]
+      "steps": [
+        "Open SETS in the header.",
+        "Click a sequence: a new one in the song's key.",
+        "Change any chord you like."
+      ]
     },
     {
       "title": "Give the chorus its own chords",
-      "steps": ["Open ADD TO SONG in the header.", "Choose the chorus's scene."]
+      "steps": [
+        "Open ADD TO SONG in the header.",
+        "Choose the chorus's scene."
+      ]
     },
     {
       "title": "Put a slash chord in",
-      "steps": ["Find the chord's row in the table.", "Choose a note under BASS.", "Choose the first, empty choice under BASS to take it away again."]
+      "steps": [
+        "Find the chord's row in the table.",
+        "Choose a note under BASS.",
+        "Choose the first, empty choice under BASS to take it away again."
+      ]
     },
     {
       "title": "Try another tuning",
-      "steps": ["Click MORE on WHO FOLLOWS THE CHORDS, and open the TUNING list.", "Choose one, and play the keyboard to hear it.", "Or click LOAD SCALA to load a Scala file."]
+      "steps": [
+        "Click MORE on WHO FOLLOWS THE CHORDS, and open the TUNING list.",
+        "Choose one, and play the keyboard to hear it.",
+        "Or click LOAD SCALA to load a Scala file."
+      ]
+    },
+    {
+      "title": "Hold a pedal under a few chords",
+      "steps": [
+        "Open VOICES.",
+        "Double-click the bass lane under the first chord.",
+        "Drag the pedal's right edge across the chords it holds under."
+      ]
+    },
+    {
+      "title": "Keep a sequence for other songs",
+      "steps": [
+        "Open SETS in the header.",
+        "Choose KEEP IN A SET and name the set.",
+        "In any song, open SETS and choose it by name."
+      ]
     }
   ]
 }

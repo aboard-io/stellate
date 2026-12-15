@@ -1897,6 +1897,27 @@ module.exports = (H, assert) => {
       assert.strictEqual(json(M.song),start);
     } finally { U.chords=old; }
   };
+  T['arrange: the chord lane\'s menu gives the chosen section the sequence by name; a section\'s menu too; NEW SEQUENCE FROM HERE opens CHORDS on a copy'] = async () => {
+    K.menu = null; K.dialog = null; V.setSong(fs.readFileSync(R + 'songs/river.json', 'utf8')); const start = json(M.song), E = window.S88Edits;
+    try {
+      C.exec('prog.new', {}); C.exec('prog.rename', { p: M.song.progs.length - 1, value: 'BRIDGE CHANGES' }); const p = M.song.progs.length - 1;
+      H.page('arrange'); U.arrange.at = 0; H.frames(1); const k = E.sceneIndex(M.song, M.song.sections[0].scene);
+      const head = H.hit('song.chprog'); assert(head, 'a menu at the head of the chord lane'); H.click(...H.center(head)); H.frames(1);
+      assert(K.menu && K.menu.id === 'song.chprog', 'it opens'); const opts = /** @type {any[]} */ (K.menu.opts);
+      assert.deepStrictEqual(opts.filter(o => o.cmd === 'scene.prog').map(o => o.label), M.song.progs.map(q => q.name), 'every sequence by name');
+      K.menu.set(opts.findIndex(o => o.label === 'BRIDGE CHANGES')); K.menu = null; H.frames(1);
+      assert.strictEqual(M.song.scenes[k].prog, M.song.progs[p].id, 'the section\'s scene plays BRIDGE CHANGES'); assert(/BRIDGE CHANGES/.test(H.hit('song.chprog').tip || ''), 'the lane\'s head names it');
+      // a section's own menu has its chords as well; NEW SEQUENCE FROM HERE: a copy for this scene, opened on CHORDS
+      const lane = H.hit('song.scenes'); H.down(lane.x + 4, lane.y + lane.h / 2, { button: 2 }); H.up(lane.x + 4, lane.y + lane.h / 2, { button: 2 }); H.frames(1);
+      assert(K.menu && K.menu.id === 'song.secmenu', 'the section\'s menu'); const all = /** @type {any[]} */ (K.menu.opts), nw = all.findIndex(o => o.cmd === 'scene.newProg');
+      assert(all.some(o => o.cmd === 'scene.prog') && nw >= 0, 'its chords by name, and NEW SEQUENCE FROM HERE');
+      const n = M.song.progs.length; K.menu.set(nw); K.menu = null; H.frames(1);
+      assert.strictEqual(M.song.progs.length, n + 1, 'a new sequence'); assert.deepStrictEqual(M.song.progs[n].chords, M.song.progs[p].chords, 'a copy of what it played');
+      assert.strictEqual(M.song.scenes[k].prog, M.song.progs[n].id, 'given to the scene'); assert.strictEqual(U.page, 'chords', 'CHORDS opened'); assert.strictEqual(U.chords.p, n, 'on it');
+      V.undo(); assert.strictEqual(M.song.progs.length, n, 'one undo');
+      assert.deepStrictEqual(S.validate(M.song), []);
+    } finally { K.menu = null; V.setSong(start); H.page('arrange'); }
+  };
   T['chords: edit a quality, drag a length, add and remove, a sequence per scene, undo; who follows is said'] = async () => {
     K.menu = null; K.dialog = null; V.setSong(fs.readFileSync(R + 'songs/river.json', 'utf8')); const start = json(M.song);
     assert(M.song.progs.length >= 1 && M.song.progs[0].chords.length > 0, 'the old chord track is the first sequence');

@@ -777,6 +777,8 @@ interface S88AppApi {
   /** the scenes (names) that play sequence p */
   progScenes(s: Song, p: number): string[];
   /** ADD TO ARRANGEMENT's choices: each scene, the sections placing it, whether it plays p now */
+  /** a scene's chords by name: each sequence (scene.prog), then NEW SEQUENCE FROM HERE (scene.newProg) */
+  sceneProgItems(s: Song, k: number): MenuItem[];
   progTargets(s: Song, p: number): { k: number; name: string; sections: number; on: boolean }[];
   /** WHO FOLLOWS: the pitched tracks, those that do not follow, how many do */
   followCount(s: Song): { pitched: number[]; off: number[]; following: number };
