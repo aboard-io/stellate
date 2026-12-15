@@ -862,3 +862,513 @@ two octaves' dullness or brightness, out of all proportion to their share of the
   users' claims only.
 
 The volume and year of each paper are as I know them; check page numbers against the journal before quoting.
+
+## LITERATURE
+
+2026-12-15. What the literature of piano synthesis knows, with its numbers, which cheap method it recommends for real
+time, and how each maps onto `Piano.cpp` as it is now (the tables and the four parts of section 8.1, fitted as in
+section 9). It ends with the ten changes most likely to make MODEL GRAND sound real, ranked, each with its source.
+Nothing in the engine was changed for this section.
+
+How sure each statement is. Every source in the list at the end is marked:
+- **[read]**: I read the paper's text, whole or the sections quoted, in this session;
+- **[abstract]**: I read only its abstract, a summary page, or another paper's account of it;
+- **[memory]**: not read here. Anything marked *(unverified)* in the text comes from memory and needs checking
+  against the paper before it is relied on.
+
+Units follow section 1: `sigma` is a decay rate of amplitude in 1/s (dB/s = 8.69 sigma), `B` the inharmonicity,
+keys are MIDI numbers (A0 21, C4 60, C8 108).
+
+### L.1 The hammer
+
+**What is known.**
+- The force law `F = K c^p` with `p` from 2.3 at C2, 2.5 at C4 to 3.0 at C7, and `K` 4.0e8, 4.5e9 and 1.0e12
+  (SI, N/m^p), hammer heads 4.9, 2.97 and 2.2 g (Chaigne and Askenfelt 1994, their table as reproduced in Bank et
+  al. 2003 [read]). At 1 mm of compression that is 50 N at C2, 142 N at C4 and 1000 N at C7.
+- Static measurements give `p` from 2.2 to 3.5 on hammers taken from pianos and 1.5 to 2.8 on new ones (Hall and
+  Askenfelt, as summarised by Russell's notes on the nonlinear hammer [abstract]). Giordano's review puts `p` at 2.5
+  to 4 where a power law is assumed, and Giordano and Winans (2000) found that real hammers do not follow a single
+  power law at all [abstract].
+- The felt has memory. Stulov's hereditary law (1995) is
+  `F = Q0 [c^p - (eps / tau0) integral c(s)^p exp((s - t) / tau0) ds]`. His fitted set across the keyboard (Stulov
+  and Kartofelev 2009, after Stulov 2005 [read]): mass `m = 11.07 -/+ 0.074 n + 1e-4 n^2` g, `p = 3.7 -/+ 0.015 n`,
+  `Q0 = 183 exp(-/+ 0.045 n)` N/mm^p, `eps` near 0.99, `tau0` a few microseconds, with `n` the hammer number 1 to 88.
+  The signs were lost in the text I could extract, so check the 2005 Acta Acustica paper before using them. Later
+  papers on wool felt use `eps = 0.96`, `tau0 = 10 us` [abstract]. Note Stulov's `p` is 3.7 or more, well above
+  Chaigne and Askenfelt's: his law splits the force into a stiff instantaneous part and a relaxing one.
+- A one-parameter form of the same memory, `F = Q0 [c^p + alpha d(c^p)/dt]`, has `alpha = 248 + 1.83 n - 0.055 n^2`
+  microseconds by key number (Smith's Physical Audio Signal Processing, citing Stulov [read]). It is 233 us at C4 and
+  falls to zero near the top. Since `d(c^p)/dt = p c^(p-1) dc/dt`, it is Hunt and Crossley's law with
+  `mu = alpha p / c`: at 1 mm and `p` 2.5 that is about 0.6 s/m at C4 and 0.4 s/m in the bass, rising as the
+  compression shrinks.
+- Contact lasts about 4 ms in the bass to under 1 ms at the top, and changes about +/-20% around mezzo forte from p to
+  ff at C4. In the bass it is about a tenth of the fundamental's period (Askenfelt and Jansson, KTH lecture pages
+  [read]). Bass hammers 1, 5 and 10 against a rigid surface touch for 1 to 2.5 ms over 0.5 to 3 m/s (Stulov and
+  Kartofelev 2009 [read]): a light bass hammer leaves the string by its own felt's spring, without waiting for the
+  pulse from the agraffe.
+- Hammer speed runs about 0.5 to 5 m/s from pp to ff (Askenfelt and Jansson; section 9.4).
+- The strike point is 1/8 to 1/16 of the length (Bensa et al. 2003 [read]). Chaigne and Askenfelt's C4 strikes at
+  0.12 (as used by a later paper on collisions that takes their C4 [abstract]).
+
+**The cheap method.** A lumped mass on a nonlinear spring against the string's modes, one sample delay in the loop,
+the modes discretised by the impulse invariant transform so the loop has no delay-free path (Bank, Zambon and Fontana
+2010 [read]: they leave hysteresis out). Stulov's integral is one first-order filter on `c^p` a step. Its simplified
+form is Hunt and Crossley's with a `mu` that grows as `1/c`.
+
+**In `Piano.cpp` now.** Hunt and Crossley with a fitted `mu` (FELT_MU, 0.045 s/m at A0 to 0.67 at key 81), `p`
+(FELT_P, 1.96 to 2.55) and the force at 1 mm (FELT_F1: 115 N at A0, 138 N near C4, about 1200 N at C7). The force
+at 1 mm agrees with Chaigne and Askenfelt in the middle and the top, and is about twice theirs in the bass.
+Where the fit departs from the literature:
+- the hammer mass (HAMMER_G) is 5 to 7 g, heaviest at the middle, where every source has it falling from bass to
+  treble (6.8 g at C4 against 2.97, 6.3 g at C7 against 2.2). Mass and speed trade in the sound (section 9.4);
+- `p` at the top is 2.5, against 3.0 at C7;
+- `p` at A0 is 1.96, under the 2.2 measured on any used hammer;
+- `mu` in the bass is ten times under what Stulov's `alpha` gives at 1 mm;
+- the strike point is 0.068 to 0.078 from C3 up (about 1/14), against 0.12 at C4.
+
+Three of the misses in section 8.5 and 9.5 sit on this list: the bass brightening too steeply, the treble not
+brightening, and the bass ff short at 8 to 13 kHz.
+
+### L.2 The stiff string, inharmonicity and the losses
+
+**What is known.**
+- `f_n = n f0 sqrt(1 + B n^2)` (Fletcher 1964), `B` lowest near the bass break and rising about two orders of
+  magnitude to the top (Conklin 1996; Rigaud, David and Daudet 2013).
+- Losses: `sigma(f) = b1 + b2 beta^2` with `beta` the wavenumber. Bensa, Bilbao, Kronland-Martinet and Smith (2003
+  [read]) give `b1` 0.25, 1.1 and 9.17 1/s and `b2` 7.5e-5, 2.7e-4 and 2.1e-3 m^2/s at C2, C4 and C7, and fitted
+  across a grand: `b1 = 4.4e-3 f0 - 0.04`, `b2 = 1.0e-6 f0 + 1e-5`. In this model's units (`b3 = b2 / c^2`, `c` the
+  wave speed) that is `b3` 2.9e-9 s at C2, 2.5e-9 at C4 and 1.2e-8 at C7. Their `b1` is one decay for a string that
+  stands in for the whole unison, so it mixes the prompt sound and the aftersound.
+- Listeners do not notice a note's overall decay time changed by -25% to +40% (Tolonen and Järveläinen, as
+  summarised by Bank et al. 2003 [read]).
+- Dispersion in waveguides: a cascade of allpass filters tuned to `B` (Rauhala and Välimäki 2006, a tunable
+  design from closed formulas [abstract]). Bank et al. (2003) show an 18th-order dispersion filter for C2 [read].
+  In modal synthesis dispersion costs nothing: each mode is placed at its own frequency.
+
+**The cheap method.** One two-pole resonator, or one complex phasor, per mode, at `n f0 sqrt(1 + B n^2)` with its own
+decay (Bank, Zambon and Fontana 2010 [read]). Their string costs 2 multiplies a mode a sample once free, 3 while
+driven. Waveguides with a dispersion filter are cheaper, but their modes are not orthogonal, which rules out the
+modal treatment of the longitudinal motion (Bank 2006, as argued in Bank et al. 2010 [read]).
+
+**In `Piano.cpp` now.** This is what the model does, with one complex phasor per eigenmode and `B` fitted to the
+recorded grand (section 9.1, rms 8%). B3 is 1.8e-9 at key 36, 1.9e-9 near C4 and 5.4e-9 near C7: close to Bensa's
+values in the bass and the middle, half of theirs at the top. Nothing to change here. The losses after the fit
+already ring as long as the recording does.
+
+### L.3 Unisons, polarisations, two-stage decay and beats
+
+**What is known.**
+- Weinreich (1977; his KTH lecture pages [read]): in his example the prompt sound falls about 8 dB/s and the
+  aftersound under a quarter of that, under 2 dB/s. In the same pages he also gives the second mechanism: a single
+  string's vertical polarisation drives the bridge more, so it decays faster and leaves the horizontal one ringing.
+  With mistuning under a threshold the strings lock to one frequency and the mistuning sets only the aftersound's
+  level. In his worked example beats appear only above about 0.3 Hz of mistuning: 0.64 Hz beats, 0.22 and 0.06 Hz
+  do not. 0.3 Hz is 2 cents at C4 and 4.7 cents at A2. The threshold depends on the coupling, so it differs by note
+  and partial.
+- A triplet struck together loses energy to the bridge about three times as fast as one string. Dephasing by
+  mistuning gives the slow, uneven late decay (Hundley, Benioff and Martin 1978, as summarised by later reviews
+  [abstract]).
+- Tuners leave unisons slightly apart, varying from note to note at random (Kirk 1959, cited by Weinreich [read]).
+  How far apart, in cents, I did not find in a source read here *(unverified: about 1 cent or less in a good
+  tuning)*.
+- Synthesis: Aramaki, Bensa, Daudet, Guillemain and Kronland-Martinet (2002) resynthesise two coupled strings from
+  measured mode pairs [abstract]. Bank (2001 [read]) keeps one string model and adds a few second-order resonators,
+  5 to 10, at the partials where beating and the double decay are audible. Each resonator's frequency, decay,
+  amplitude and phase are set from analysis of the recording, not from physics. He reports that this raises quality
+  "significantly" in informal listening. Rauhala's beating equalizer (2007 [abstract]) is a peak filter a partial
+  whose gain is modulated.
+- Bensa et al. (2003 [read]) show the beating of partials 1 to 6 at C2 reproduced "essentially perfectly" by two
+  coupled waveguides.
+
+**The cheap method.** Per partial, a pair (or triple) of exponentially decaying sinusoids, frequencies a fraction of a
+hertz apart, each with its own decay and phase. Either physical (two or three strings coupled through the bridge's
+admittance) or fitted per partial from the recording.
+
+**In `Piano.cpp` now.** The physical version, done exactly: each partial's unison is diagonalised through the bridge
+(`freeStrings`), and one horizontal mode a partial is added. The horizontal mode is not coupled to the vertical ones,
+loses `sigma + 0.05 S Re(eps)`, and sits a hashed fraction of a cent away. The fitted DETUNE is 0.24 cents at A0, 1.0
+at F#3, 1.35 at C5. At F#3 (185 Hz) 1 cent is 0.11 Hz, under Weinreich's threshold in his example, so the model
+mostly locks. That fits what section 9.5 found: the recording swells and fades at 0.1 to 0.4 Hz from A2 to C4, the
+model falls smoothly at 3 to 4 dB/s. Two gaps:
+- the vertical and horizontal motions do not exchange energy. Weinreich's second mechanism, a polarisation that
+  turns, is absent;
+- the fit cannot see a beat slower than its windows. Its L and D terms average 1-3, 3-10 and 10-25 s, so a 0.2 Hz
+  swell in partial 1 reads as a slope, and a larger detune costs more in S than it gains (section 9.5).
+
+### L.4 Longitudinal vibration and phantom partials
+
+**What is known.**
+- Phantom partials sit at sums `f_m + f_n` of transverse partials, "even" ones near `2 f_n` and "odd" ones from
+  adjacent parents (Conklin 1999, via Bank and Sujbert 2005 [read]). They are the forced response of the
+  longitudinal motion, and the longitudinal modes its free response: one system (Bank and Sujbert 2005).
+- The longitudinal fundamental is 16 to 20 times the transverse one (Conklin 1996, via Bank et al. 2010 [read]). In
+  their G1 example the first longitudinal mode is near 690 Hz, the second near 1380 Hz.
+- The longitudinal force grows with the square of the transverse amplitude. Etchenique, Collin and Moore (2015)
+  confirmed it on a string driven at two frequencies [abstract]. Rokni, Neldner, Adkison and Moore (2017 [read])
+  found that the soundboard and case alone, all strings damped, make sum-frequency partials, with the power at the
+  sum frequency exactly proportional to the product of the two powers (slope 1.000 +/- 0.002). So part of the
+  phantom power may come from the wood, by the same quadratic law.
+- Perception: Bank and Sujbert hear the low notes' "metallic" character in the longitudinal part, and judge that the
+  phantom partials help set the perceived pitch. The forced response matters more than the free [read].
+- Levels: I found no number in a source read here *(unverified: in loud bass notes the phantoms run 10 to 30 dB under
+  neighbouring normal partials, and fill the spectrum between them above about 1 kHz)*.
+
+**The cheap method.** Bank, Zambon and Fontana (2010 [read]):
+1. the tension's uniform part, `T(t) = pi^2 E S / (4 L^2) sum n^2 y_n^2`: one multiply-add a transverse mode;
+2. one excitation for the odd longitudinal modes and one for the even, each a correlation of the vector of mode
+   amplitudes with itself shifted (`sum n (k + n) y_n y_(k+n)`);
+3. 2 to 10 longitudinal resonators, as resonant high-passes, for the modes the excitation reaches near or above their
+   resonance;
+4. only modes under a quarter of the rate enter the products, which keeps the sums from aliasing.
+
+This was about a quarter of their model's arithmetic. Simionato and Fasciani (2024) add even phantoms at `2 f_n` with
+squared amplitudes and odd ones from neighbouring pairs, directly in an additive synthesiser [read].
+
+**In `Piano.cpp` now.** Nothing (section 8.5). There is a much cheaper route in this model *(my inference, not a
+published method)*. After the blow every mode is a complex phasor `z_m p_m^t`. The product of two phasors is itself a
+phasor, at `f_m + f_n`, decaying at `sigma_m + sigma_n`. So the quadratic sum-frequency terms can be added once at
+`freeStrings` as extra eigenmodes, with amplitudes `g_k z_m z_n`, for the strongest pairs of the bass and middle. They
+then cost one phasor each and nothing else. They grow with the square of the blow, so loud notes get more of them, as
+they should. What it misses: the longitudinal resonances' formant shape `g_k`, which needs a few numbers a key, and
+the phantoms made during the blow.
+
+### L.5 Soundboard and bridge
+
+**What is known.**
+- The bridge's impedance is about 10^3 kg/s from 100 to 1000 Hz, falling about 5 dB an octave to about 160 kg/s at
+  10 kHz. A string's characteristic impedance is about 10 kg/s in the bass and 5 in the treble, a hundredth of the
+  bridge's (Giordano 1998 and Askenfelt 2006, as summarised by Ege and Boutillon [read]).
+- Modes (Ege and Boutillon, an upright's board in playing condition, 300 to 2500 Hz [read]):
+  - the 21 lowest modes are about 22 Hz apart, as on a small grand (22.3 Hz) and another upright (24.8 Hz);
+  - the loss factor is about 2% (1 to 3%), except for the four lowest modes, which lose more through the rim;
+  - up to 1.1 kHz the board behaves as a homogeneous isotropic plate with clamped edges;
+  - above 1.1 kHz the ribs confine the waves (Berthaut, Ichchou and Jézéquel 2003) and the mode density falls. They
+    give 0.05 down to 0.01 modes/Hz.
+
+  A loss factor of 2% is a decay rate of `pi eta f`: a T60 of 0.55 s at 200 Hz, 0.11 s at 1 kHz, 37 ms at 3 kHz.
+- Trévisan, Ege and Laulagnet (2017) model a ribbed board by its modes to 3 kHz and show that where the strings
+  meet the bridge changes the radiated power [abstract].
+- The board is a linear system: shaking it in playing condition shows a response that is essentially linear (Ege and
+  Boutillon [read]), apart from the weak sum-frequency terms of L.4.
+- How long a filter it takes: 1000 to 2000 FIR taps at 44.1 kHz for the board's tone, and "tens of thousands" to
+  reproduce the knock of the middle and high notes (Bank et al. 2010 [read]). A multirate board of about 100
+  operations a sample matched a 2000-tap FIR, except that "the attack of high notes sounds sharper", because the
+  response above 2.2 kHz had been cut short (Bank et al. 2003 [read]).
+
+**The cheap method.**
+- Treat the board as radiation only, the impedance's effect folded into the strings' frequencies and decays (Bank
+  et al. 2010 [read]).
+- Then either:
+  - a partitioned FFT convolution with a measured response (four 20000-tap convolutions cost a quarter of their whole
+    string model);
+  - or a parallel bank of second-order sections with fixed, logarithmically spaced poles, whose numerators are fitted
+    by least squares to a measured response (Bank 2007). 100 sections, order 200, follow the long-ringing modes.
+    It is the same structure as the strings, a "fully modal" piano.
+- Feedback delay networks give the board's density for little cost, and suit the high notes, where the knock matters
+  most (Bank et al. 2003 [read]), but their modes cannot be set one by one.
+- One board for all notes: it is linear, so it runs once on the sum of the bridge forces, per region of the bridge
+  if the regions differ.
+
+**In `Piano.cpp` now.** Each note carries its own board:
+- the radiation's 100 Hz high-pass;
+- 12 modes from 52 to 815 Hz with Q 6 to 30, a loss factor of 3% to 17%. They are 30 to 130 Hz apart, against about
+  22 Hz in the literature, and lose more;
+- five case modes (82 Hz to 3.4 kHz);
+- three all-passes of 1.1 to 3.1 ms, which spread the attack over about 6 ms.
+
+Nothing above 815 Hz rings longer than a few milliseconds. That is the "too short above 2.2 kHz" case that Bank et
+al. (2003) heard as a sharp attack in the high notes. The board is linear and the same for every note but its
+`BOARD` drive. It could move to the track (as `Soundboard.h` already does for the sympathetic strings), run once on
+the sum of the notes, and afford ten times as many modes for less than it costs now with 16 voices.
+
+### L.6 Modal piano synthesis, and the commercial modelled pianos
+
+**What is known.** Bank, Zambon and Fontana (2010 [read]) is the full real-time modal piano:
+- a modal string with the hammer solved against it;
+- a secondary bank of resonators for beating, the double decay and the pedal;
+- longitudinal modes as in L.4;
+- a measured board by FFT convolution.
+
+10000 resonators and four 20000-tap convolutions ran at full polyphony at 30% of a 2.4 GHz laptop core of 2009. The
+cost was transverse modes 40%, the hammer 5%, the secondary resonators 30% and the longitudinal part 25%. Dampers
+were only a faster decay, and a physical damper was left as future work. Bank and Chabassier's review (2019) covers
+the field from the full finite-difference grand of Chabassier, Chaigne and Joly (2013, 2014) down to real-time models
+[memory: not read, the server refused]. The full model includes the string's geometric nonlinearity, the precursor
+and the phantom partials, and the board's modes in the transient [abstract].
+
+**The commercial ones, as described in public.** A software piano by physical model came out in 2006, and the first
+digital piano by physical model in 2009 (Bank et al. 2010 [read]). Section 1.8 has what the software one's maker
+says in public. Renault, Mignot and Roebel (2022 [read]) used that software piano, which they describe as relying on
+modal synthesis (citing Bank and Chabassier 2019), as the physical-model reference in a listening test. It was rated
+better than their own differentiable model. Nothing public gives the equations of either product.
+
+**In `Piano.cpp` now.** The same family as Bank et al. 2010, with two differences. The unison is diagonalised exactly
+instead of a secondary bank (better). The board is twelve modes per note instead of a measured response (much
+poorer, L.5).
+
+### L.7 Sympathetic resonance and the pedal
+
+**What is known.**
+- With the pedal down the residual (everything but the struck note's partials) grows. Zambon, Lehtonen and Bank
+  (2008 [read]) fit a bank of second-order resonators to the measured response of the board with the strings free,
+  minus the board alone:
+  - about 2500 poles found by frequency-zoomed ARMA in 104 bands, pruned to the ones that ring long enough;
+  - when no measurement exists, 4 to 32 partials a key from the modal string, 700 to 1200 resonators up to 10 kHz;
+  - the pedal's effect matters most in the low and middle range.
+- Lehtonen, Penttinen, Rauhala and Välimäki (2007 *(title and finding unverified: Analysis and modeling of piano
+  sustain-pedal effects, JASA)*) use a reverberator of 12 simplified string models for the lowest tones, as Zambon et
+  al. (2008) describe it [read].
+- Bank et al. (2010 [read]) feed the struck strings' summed output to every key's secondary resonators, one way only,
+  so the system is stable for any coupling, with 8 regions of the keyboard and an 8 x 8 gain matrix (64
+  multiply-adds).
+- Stulov, Välimäki and Lehtonen (2012) model part pedalling: in the bass the damper's limit on the string's amplitude
+  moves energy from low partials to high ones [abstract].
+
+**The cheap method.** One-way coupling into per-key resonator banks, by region, as above.
+
+**In `Piano.cpp` now.** The track's `Soundboard.h`: every other key's fundamental, second and third partials, tuned to
+the stretch, fed one way from the sum of the notes (section 8.1). The method agrees with the literature. It has fewer
+partials (3 against 4 to 32 a key) and one region, not 8.
+
+### L.8 Damper, release, key and action noise
+
+**What is known.**
+- In a staccato C4 the damper landed about 80 ms after the hammer hit, because the key came up that soon (Askenfelt,
+  section 1.6).
+- Damping is a contact. The felt limits the string's amplitude where it touches, and in the bass that moves energy to
+  higher partials while it damps (Stulov, Välimäki and Lehtonen 2012 [abstract]). Patent literature describes the
+  release as a short, slightly distorted burst when the damper meets the moving string [abstract].
+- The key bottom's thump. The key hits the key bed after the hammer at p, at the same time at mf, before it at f, by
+  up to about 20 ms; pp to ff spans 33 dB at C4 (Askenfelt, KTH lecture pages [read]). Musicians can tell a tone with
+  the key-bottom sound from one without. A finger-key noise comes 20 to 30 ms before the tone in a struck touch
+  (Goebl, Bresin and Fujinaga 2014, citing Askenfelt 1994 [abstract]). The thump excites the key bed, partly the
+  board and the frame, and is "a strong contributor" to the tone's character (Askenfelt [read]).
+- Bass dampers stop the note more slowly than treble ones and leave a residue *(unverified: from about 0.2 s in the
+  treble to about 1 s in the low bass)*.
+
+**The cheap method.** Every published real-time model damps by raising the modes' losses (Bank et al. 2010 [read]).
+Release noise and the thump are recorded or shaped noise bursts added at the right time *(the literature I read
+gives no cheaper physical model)*.
+
+**In `Piano.cpp` now.** The damper lands after 8 to 30 ms (DAMPER_MS) and multiplies every mode's loss at once, the
+high partials most, the horizontal modes less (the bass's residue). There is no release sound, and the damper does
+not move energy upward. The key bed's thump is `0.02 vh^2` into the case modes at the first sample of the blow, at
+every dynamic. In the literature it comes after the string's blow at p and before it at f.
+
+### L.9 The top octave and the knock
+
+**What is known.**
+- No dampers on the top octave and a half (section 1.6; the model's cut is key 90).
+- The hammer-string "attack thump" is most audible in the treble and cannot be changed by touch apart from the
+  hammer's speed (Goebl, Bresin and Fujinaga 2014, after Askenfelt 1994 [abstract]).
+- The knock is the board's dense, short response to the hammer's force pulse (L.5). Reproducing it takes
+  tens of thousands of taps of measured board response, and a response cut short makes the high notes too sharp
+  (Bank et al. 2003 and 2010 [read]).
+- The recorded grand puts its knock at A7 +7 dB over the strings (section 9.1), and the top octave's decay in the
+  first second at half of what the short samples gave.
+
+**The cheap method.** Feed the hammer force (or its derivative) of the high notes into the board's response, which
+has to be dense and long enough above 2 kHz (L.5).
+
+**In `Piano.cpp` now.** The knock is five case modes fixed at 82, 230, 640, 1580 and 3400 Hz, tilted by KNOCK_TILT and
+driven by `F (F / F_loud)^0.5`. That shape is the same at every key. It puts energy at 82 and 230 Hz under notes that
+have none there: the treble's 60 to 205 Hz bands are 6 to 14 dB too loud (section 9.5), and the knock at A7 and C8 reads
++16 and +22 dB against +7.
+
+### L.10 Tuning stretch
+
+**What is known.** Railsback (1938) measured the stretch. A model with the right `B` can compute it by matching
+partials as a tuner does. Hinrichsen (2012 [abstract]) tunes by minimising the entropy of the summed spectra and
+reproduces both the stretch curve and the irregular note-to-note deviations of a good aural tuning. Rigaud, David
+and Daudet (2013) give a parametric model of `B` and the tuning together.
+
+**The cheap method.** Offline, once: an 88-entry table.
+
+**In `Piano.cpp` now.** `stretchCents` matches the upper note's m-th partial to the lower's 2m-th, `m` from 600 Hz
+over the pitch. The recorded grand is stretched more at both ends: about +40 cents at A7 and C8, where the model is
+8 to 16 cents short (section 9.5). Either fit the table to the 24 measured keys, or tune by entropy over the model's
+own partials.
+
+### L.11 Loudness, and velocity to hammer speed
+
+**What is known.**
+- Hammer speed about 0.5 to 5 m/s from pp to ff (Askenfelt and Jansson, section 9.4). pp to ff spans about 33 dB
+  at C4 in their key-bottom measurements (KTH lecture pages [read]).
+- On reproducing pianos the hammer's speed follows the MIDI velocity about logarithmically, and saturates near
+  velocity 85 to 100 depending on the register (Goebl and Bresin 2003 [abstract]).
+- The brightening with loudness comes from the felt, not from a filter (section 1.1).
+
+**The cheap method.** A per-key table of speed against velocity, logarithmic.
+
+**In `Piano.cpp` now.** This is what `hammerSpeed` does, through SPEED_PP, SPEED_MF and SPEED_FF (section 9.4). The
+fitted speeds (0.2 to 4.7 m/s) agree with Askenfelt and Jansson.
+
+### L.12 Parameter estimation and machine learning
+
+**What is known.**
+- **Frequencies do not fit by gradient through a spectral loss.** Turian and Henry (2020 [read]) tested whether
+  common audio distances point the right way in pitch between two sinusoids. Most score near chance. The
+  multi-scale spectral loss (MSS) is best: 77% with analytic gradients, 98% at a 600-cent step. Its gradient is
+  bumpy at fine scale, and its level gradient pushes the level down even when the estimate is too quiet. Hayes,
+  Saitis and Fazekas (2022 [abstract]) show that the loss surface of a sinusoid's frequency is full of local minima,
+  and fit a complex surrogate instead. Torres, Peeters and Richard (2024 [abstract]) propose a spectral loss from
+  optimal transport, which measures how far energy must move in frequency.
+- **The differentiable pianos keep frequencies out of the spectral loss.**
+  - Renault, Mignot and Roebel (2022 [read]), a polyphonic DDSP piano. Its inharmonicity follows an explicit model
+    and its detuning a small network. The weights that set the partials' frequencies are frozen in the first phase
+    of training because "the correct placement of partials in frequency is decisive for training stability". They
+    are fine-tuned later with an L1 pull toward their start. The loss is an MSS of linear and log magnitudes at FFT
+    sizes 64 to 2048. A learned inharmonicity network did worse than the explicit model. In the listening test the
+    physical model (L.6) still sounded better.
+  - Simionato, Fasciani and Holm (2024 [read]) learn `B` with a separate loss on the first partial's frequency
+    against a pitch tracker, in a first stage. Then they learn decays (`b1`, `b3` and a per-partial scale),
+    amplitudes and one detuning with MSS and RMS losses. They model no attack, noise or release. Their errors grow
+    above the ninth partial.
+  - Simionato and Fasciani (2024 preprint, 2025 journal [read]) add a transient network and a noise filter. A
+    listening test with 20 people still separates the model from the recordings, and the attack is its main
+    weakness. Predicting phases made training diverge.
+- **Derivative-free and staged fitting.** Gabrielli et al. (2019 [abstract]) start a physical model's parameters
+  from a network's estimate and refine them by optimisation. I found no published Bayesian optimisation of a piano
+  model. CMA-ES (Hansen) is what this repository uses (section 9.2).
+- **What a loss must weigh.** Decay times within -25% / +40% are not heard (L.2). The attack's first tens of
+  milliseconds and the top two octaves weigh far more with the ear than their share of an STFT (section 9.6).
+
+**The cheap method for this model.** Measure what can be measured directly: `f0`, `B`, the stretch and, per partial,
+the beat rate, beat depth and the two decay rates. Fit those by analysis, as Bensa et al. (2003) did for `b1` and
+`b2`, and as Aramaki et al. (2002) and Bank (2001) did for mode pairs. Leave the CMA-ES the parameters that act on
+levels and spectra: felt, mass, speed, strike point, knock and board. Score the beats with a loss on each partial's
+envelope over the whole ring, not on window averages.
+
+**In `tools/piano_fit` now.** CMA-ES on `S + L/2 + D/2 + A/4` (section 9.2). `B` and the tuning are already fixed
+from the survey, as the literature advises. The detune is fitted through S, L and D, which cannot see a 0.2 Hz beat
+(L.3). The loss averages windows of 1 to 15 s, so beats, swells and the aftersound's onset are invisible to it.
+
+### L.13 The ten changes most likely to make it sound real, ranked
+
+Ranked by how much of what a listener hears they should move, against what the fit and section 9 say is wrong.
+None is built.
+
+1. **Beats and the aftersound in the middle register.**
+   - Couple each partial's horizontal mode to the vertical ones through a small off-diagonal admittance, so energy
+     turns between the polarisations (Weinreich 1977).
+   - Let the fit see beats: either a per-partial envelope loss over 0 to 20 s, or per-partial mode pairs measured
+     from the recording (Aramaki et al. 2002; Bank 2001), with detune and coupling inverted from them.
+   - Section 9.5's largest audible miss: the recording swells at 0.1 to 0.4 Hz from A2 to C4, the model falls
+     smoothly.
+2. **A dense, longer soundboard, shared by the track.** About one mode per 20 Hz to 1 kHz at a loss factor near 2%,
+   then a decaying dense tail to a few kHz lasting 50 to 300 ms. Either a fixed-pole parallel filter (Bank 2007;
+   Bank et al. 2010) or a feedback delay network for the top (Bank et al. 2003). Run once per track on the sum of
+   the notes. Sources: Ege and Boutillon; Giordano 1998; Bank et al. 2003 and 2010. It addresses the treble's sharp
+   attack and what section 8.6 calls "a tick or a click".
+3. **The knock as the board's response to the hammer, not as five fixed case modes.** It removes the 82 and 230 Hz
+   energy under treble notes (section 9.5: +6 to +14 dB at 60 to 205 Hz) and makes the knock's spectrum follow the
+   key (Bank et al. 2003 and 2010; Goebl, Bresin and Fujinaga 2014).
+4. **Stulov's hysteretic felt, with the literature's hammers as priors.** Stulov's one-pole memory, or at least
+   `mu` growing as `1/c`. Masses falling from bass to treble (4.9, 2.97 and 2.2 g heads at C2, C4 and C7). `p` up to
+   3 at the top. A strike point near 1/8 in the middle. All held near the literature by the fit's prior. Sources:
+   Stulov 1995 and 2005; Chaigne and Askenfelt 1994; Giordano and Winans 2000. It addresses three misses at once:
+   the bass brightening too steeply, the treble not brightening, and the bass ff short at 8 to 13 kHz.
+5. **Phantom partials as product phasors.** Add `z_m z_n` eigenmodes for the strongest pairs at the end of the
+   blow, scaled per key (my inference from the modal form, after Bank et al. 2010; Bank and Sujbert 2005; Conklin
+   1999; levels to be checked against the recording, Etchenique et al. 2015 and Rokni et al. 2017 for the square
+   law). It gives the bass its metallic character at ff for almost no cost.
+6. **A fit that hears what the ear hears.** Fix frequencies from analysis, never through the spectral loss (Turian and
+   Henry 2020; Hayes et al. 2022; Renault et al. 2022). Add per-partial envelopes (1). Weight the first 50 ms and the
+   top two octaves more. Relax decay errors inside -25% / +40% (Tolonen and Järveläinen). With the faster fit, run
+   several restarts and candidate structures (1 to 5) against the same held-out keys.
+7. **The key bed's thump timed by the dynamic.** After the blow at pp by up to about 20 ms, with it at mf, before it
+   at ff (Askenfelt and Jansson). Optionally a finger-key noise 20 to 30 ms ahead at a struck touch (Goebl et al.
+   2014). It costs a delay line.
+8. **A damper that sounds.** A short release noise, and in the bass a brief shift of energy upward as the felt limits
+   the string (Stulov, Välimäki and Lehtonen 2012), instead of a pure rise in loss. The landing time should follow
+   the key's release speed.
+9. **The stretch fitted to the recording, or tuned by entropy.** The top is 8 to 16 cents short at A7 and C8
+   (Railsback 1938; Hinrichsen 2012; Rigaud, David and Daudet 2013). An 88-entry table, no cost.
+10. **Sympathetic resonance in regions, with more partials.** 4 to 32 partials a key, not 3, and a small region
+    matrix, so a bass chord rings the bass strings more than the treble (Zambon, Lehtonen and Bank 2008; Bank et al.
+    2010). The cost is per track, and grows with the partials kept.
+
+Items 1, 4 and 6 change only `Piano.cpp`'s tables and `freeStrings` and the fit. Items 2, 3 and 10 move work from
+the voice to the track.
+
+### L.14 Sources for this section
+
+Marked as at the top: [read], [abstract], [memory].
+
+- Aramaki, M., Bensa, J., Daudet, L., Guillemain, P. and Kronland-Martinet, R. "Resynthesis of coupled piano string
+  vibrations based on physical modeling", Journal of New Music Research 30 (2002). [abstract]
+- Askenfelt, A. and Jansson, E. V., the KTH lecture pages on the piano action: contact, the pianist, the key bottom.
+  [read]
+- Bank, B. "Accurate and efficient modeling of beating and two-stage decay for string instrument synthesis", MOSART
+  workshop (2001). [read]
+- Bank, B., Avanzini, F., Borin, G., De Poli, G., Fontana, F. and Rocchesso, D. "Physically informed
+  signal-processing methods for piano sound synthesis: a research overview", EURASIP JASP (2003). [read]
+- Bank, B. "Direct design of parallel second-order filters for instrument body modeling", ICMC (2007). [abstract,
+  via Bank et al. 2010]
+- Bank, B. and Sujbert, L. "Generation of longitudinal vibrations in piano strings: from physics to sound synthesis",
+  JASA 117 (2005). [read]
+- Bank, B., Zambon, S. and Fontana, F. "A modal-based real-time piano synthesizer", IEEE TASLP 18 (2010). [read]
+- Bank, B. and Chabassier, J. "Model-based digital pianos: from physics to sound synthesis", IEEE Signal Processing
+  Magazine 36 (2019). [memory: the open copies refused the fetch]
+- Bensa, J., Bilbao, S., Kronland-Martinet, R. and Smith, J. O. "The simulation of piano string vibration: from
+  physical models to finite difference schemes and digital waveguides", JASA 114 (2003). [read]
+- Berthaut, J., Ichchou, M. N. and Jézéquel, L. on the ribbed soundboard as waveguides (2003). [abstract, via Ege and
+  Boutillon]
+- Chabassier, J., Chaigne, A. and Joly, P. "Modeling and simulation of a grand piano", JASA 134 (2013); "Time domain
+  simulation of a piano. Part 1: model description", ESAIM M2AN 48 (2014). Chabassier, J., Duruflé, M. and Joly, P.
+  "Part 2: numerical aspects", ESAIM M2AN 50 (2016). [abstract]
+- Chaigne, A. and Askenfelt, A. "Numerical simulations of piano strings" I and II, JASA 95 (1994). [their hammer
+  table read as reproduced in Bank et al. 2003]
+- Conklin, H. A. "Design and tone in the mechanoacoustic piano" III (1996); "Generation of partials due to nonlinear
+  mixing in a stringed instrument" (1999). [abstract, via Bank and Sujbert 2005]
+- Ege, K. and Boutillon, X. "Vibrational and acoustical characteristics of the piano soundboard" (2010, arXiv
+  1212.3068). [read]
+- Etchenique, N., Collin, S. R. and Moore, T. R. "Coupling of transverse and longitudinal waves in piano strings",
+  JASA 137 (2015). [abstract]
+- Gabrielli, L. and others, a multi-stage algorithm for acoustic physical model parameter estimation, IEEE TASLP
+  (2019). [abstract]
+- Giordano, N. "Mechanical impedance of a piano soundboard", JASA 103 (1998). [abstract, via Ege and Boutillon]
+- Giordano, N. and Winans, J. P. "Piano hammers and their compression characteristics: does a power law make
+  sense?", JASA 107 (2000). [abstract]
+- Goebl, W. and Bresin, R. "Measurement and reproduction accuracy of computer-controlled grand pianos", SMAC (2003).
+  [abstract]
+- Goebl, W., Bresin, R. and Fujinaga, I. "Perception of touch quality in piano tones", JASA 136 (2014). [abstract]
+- Hayes, B., Saitis, C. and Fazekas, G. "Sinusoidal frequency estimation by gradient descent", arXiv 2210.14476
+  (2022). [abstract]
+- Hinrichsen, H. "Entropy-based tuning of musical instruments", Revista Brasileira de Ensino de Física 34 (2012).
+  [abstract]
+- Hundley, T. C., Benioff, H. and Martin, D. W. "Factors contributing to the multiple rate of piano tone decay", JASA
+  64 (1978). [abstract, via a later review]
+- Lehtonen, H.-M., Penttinen, H., Rauhala, J. and Välimäki, V. "Analysis and modeling of piano sustain-pedal effects",
+  JASA 122 (2007). [memory]
+- Rauhala, J. and Välimäki, V. "Tunable dispersion filter design for piano synthesis", IEEE Signal Processing Letters
+  13 (2006). [abstract]
+- Rauhala, J. "The beating equalizer and its application to the synthesis and modification of piano tones", DAFx
+  (2007). [abstract]
+- Renault, L., Mignot, R. and Roebel, A. "Differentiable piano model for MIDI-to-audio performance synthesis", DAFx
+  (2022). [read]
+- Rokni, E., Neldner, L. M., Adkison, C. and Moore, T. R. "The production of phantom partials due to nonlinearities in
+  the structural components of the piano", JASA Express Letters 142 (2017). [read]
+- Simionato, R., Fasciani, S. and Holm, S. "Physics-informed differentiable method for piano modeling", Frontiers in
+  Signal Processing (2024). [read]
+- Simionato, R. and Fasciani, S. "Sines, transient, noise neural modeling of piano notes", arXiv 2409.06513 (2024),
+  Frontiers in Signal Processing (2025). [read]
+- Smith, J. O. Physical Audio Signal Processing, the pages on the hammer's hysteresis. [read] Smith, J. O. and Van
+  Duyne, S. A. "Commuted piano synthesis", ICMC (1995). [abstract, via Bank et al. 2010]
+- Stulov, A. "Hysteretic model of the grand piano hammer felt", JASA 97 (1995); "Experimental and computational
+  studies of piano hammers", Acta Acustica 91 (2005). [abstract] Stulov, A. and Kartofelev, D. "Piano hammer-string
+  interaction: the influence of the elastic parameters of bass hammers on the contact time duration", Acoustics High
+  Tatras (2009). [read]
+- Stulov, A., Välimäki, V. and Lehtonen, H.-M. "Modeling of the part-pedaling effect in the piano" (2012). [abstract]
+- Tolonen, T. and Järveläinen, H. "Perceptual study of decay parameters in plucked string synthesis", AES 109th
+  Convention (2000). [abstract, via Bank et al. 2003]
+- Torres, B., Peeters, G. and Richard, G. "Unsupervised harmonic parameter estimation using differentiable DSP and
+  spectral optimal transport", ICASSP (2024). [abstract]
+- Trévisan, B., Ege, K. and Laulagnet, B. "A modal approach to piano soundboard vibroacoustic behavior", JASA 141
+  (2017). [abstract]
+- Turian, J. and Henry, M. "I'm sorry for your loss: spectrally-based audio distances are bad at pitch", arXiv
+  2012.04572 (2020). [read]
+- Weinreich, G. "Coupled piano strings", JASA 62 (1977), and his KTH lecture pages. [lecture pages read]
+- Zambon, S., Lehtonen, H.-M. and Bank, B. "Simulation of piano sustain-pedal effect by parallel second-order
+  filters", DAFx (2008). [read] Zambon, S., Bank, B. and others, "Expressive physical modeling of keyboard
+  instruments: from theory to implementation", AES 134th Convention e-Brief (2013). [memory: title only]
