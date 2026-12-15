@@ -47,7 +47,7 @@ struct Sax {
     float vel = 1, tongue = 0, accent = 0;
     // the reed: opening y (1 at rest, 0 shut on the lay), the last two samples; its constants
     float y = 1, y1 = 1, om2 = 0, qh = 0, zeta = 0, yRest = 1, lam = 0, inv = 0;
-    float tau = 0, tauT = 0, tauK = 0; // the tongue on the reed, 1 pressed .. 0 away
+    float tau = 0, tauT = 0, tauK = 0, stopR = 0; // the tongue on the reed, 1 pressed .. 0 away; its rate as it stops a note
     double tHold = 0;
     // the bore: the lines' delays (samples) and their targets
     double dS = 8, dST = 8, dB = 64, dBT = 64;
@@ -77,6 +77,11 @@ struct Sax {
     // the controls (7 ms), the lip as the note starts (52 ms), the lines' lengths (2 ms), the ear (10 ms), the growl's
     // wobble (42 ms), the DC blocker's pole (8 Hz)
     float scoop = 0, kScoop = 1, rel = 1, relG = 1, kCtl = 0.003f, kLip = 0.0004f, kLen = 0.01f, kEar = 0.002f, kWob = 0.0005f, dcR = 0.999f;
+    // the parts THE FIT asked for (docs/WIND.md 10): the breath leaking past the reed and the lip (its noise not the
+    // tone's), and the ear that holds the pitch (how hard the lip follows it, the correction now, cents)
+    float leakK = 0, holdK = 0, holdC = 0, earErr = 0;
+    PitchEar ear;
+    Biquad leakBp;
     Rng rng;
 };
 static_assert(sizeof(Sax) <= stateBytes, "the saxophone's state fits an operator's");
@@ -118,7 +123,9 @@ void control(Mem m, const Ctl& c, bool first) {
     S.held = c.held;
     const float TG = clip(o.cons / 100, 0, 1);
     if (!wasHeld && S.held && !first) { S.stopped = false; S.tauT = 0; } // (held again by a slide: on as a slur)
-    if (wasHeld && !S.held && !first && TG >= 0.5f) { S.stopped = true; S.tauT = 1; S.tauK = 1 - float(s88m::exp(-1.0 / (0.004 * sr))); } // (a tongued player stops the note with the tongue)
+    // (a tongued player, TONGUE 50 and over (Bore.h STOP_TG), stops the note with the tongue: it comes onto the reed over its travel, 25 ms, so the flow falls
+    // and the bore rings down; pressed on in 4 ms, as it was, the reed slammed and clicked: docs/WIND.md 10.0)
+    if (wasHeld && !S.held && !first && TG >= STOP_TG) { S.stopped = true; S.tauT = 1; S.stopR = float(1 / (0.025 * sr)); }
     // ---- the horn's size and the note's fingering
     const double sz = (o.wave < 0 ? 0 : o.wave > 3 ? 3 : o.wave) / 3.0; // (the model: soprano, alto, tenor, baritone)
     const double low = sizeAt(sz, &Size::low, false), fLow = 440 * s88m::pow(2.0, (low - 69) / 12);
@@ -131,9 +138,13 @@ void control(Mem m, const Ctl& c, bool first) {
     const double fHiRef = FITP("hiref", fit(fitted::WIND_HIREF)), fRad = FITP("rad", fit(fitted::WIND_RAD));
     const double fZeta = FITP("zeta", fit(fitted::WIND_ZETA)), fDamp = FITP("damp", fit(fitted::WIND_DAMP));
     const double fBellW = FITP("bellw", fit(fitted::WIND_BELLW));
+    const double fReedF = FITP("reedf", fit(fitted::WIND_REEDF)), fLeak = FITP("leak", fit(fitted::WIND_LEAK));
+    const double fLipHold = FITP("liphold", fit(fitted::WIND_LIPHOLD));
+    S.leakK = float(0.02 * fLeak);
+    S.holdK = float(fLipHold);
     S.nzK = float(fNoise);
     const double fc0 = sizeAt(sz, &Size::fc, true) * fFc, fbell = sizeAt(sz, &Size::bell, true);
-    const double ang = sizeAt(sz, &Size::angle, false) * PI / 180, x00 = sizeAt(sz, &Size::x0, false), fr = sizeAt(sz, &Size::fr, true);
+    const double ang = sizeAt(sz, &Size::angle, false) * PI / 180, x00 = sizeAt(sz, &Size::x0, false), fr = sizeAt(sz, &Size::fr, true) * fReedF;
     const double hz = c.hz < 20 ? 20 : c.hz > 4000 ? 4000 : c.hz;
     const double d = 12 * s88m::log2(hz / fLow); // semitones over the lowest note
     // the register: the first (written Bb3 to C#5), the octave key (to F#6), the altissimo (a twelfth and more over a
@@ -227,7 +238,16 @@ void control(Mem m, const Ctl& c, bool first) {
     const double cents = tuneAt(sz, d) + FITP("tune", fitted::keyAt(fitted::WIND_TUNE, mi, d));
     // (the scoop: at a note's start the jaw is low and the lip loose on the reed, its give a longer horn; it settles
     // over about 100 ms. Fitted to the recorded saxophones' flat starts, docs/WIND.md 7)
-    const double Dtot = sr / fFing * s88m::pow(2.0, cents / 1200) * (1 + double(S.scoop));
+    // (the ear: the note heard against the note meant, the bore's equivalent length moved against the error by the
+    // lip's give, holdK cents a cent, at most 100: FitTables.h WIND_LIPHOLD, 0 none, the shipped default)
+    double hold = 0;
+    if (S.holdK > 0) {
+        if (first || S.tn == 0) { S.ear.reset(); S.earErr = 0; }
+        S.ear.set(hz, sr, 0.15);
+        S.holdC = clip(S.holdK * S.earErr, -100, 100);
+        hold = double(S.holdC);
+    }
+    const double Dtot = sr / fFing * s88m::pow(2.0, (cents + hold) / 1200) * (1 + double(S.scoop));
     double dS0 = 2 * x0 / C_AIR * sr;
     // the lip's give adds to the mouthpiece's volume: a looser lip is a longer apex, a lower note (Nederveen's
     // equivalent volume of the reed)
@@ -272,6 +292,7 @@ void control(Mem m, const Ctl& c, bool first) {
     S.tract.bandpass(ft, 8, tq, sr);
     // turbulence at the slit: a broad band around 2 kHz
     S.airBp.bandpass(2200, 0.7, 1, sr);
+    S.leakBp.bandpass(3000, 0.6, 1, sr); // (the leak's hiss: broad, about 3 kHz)
     S.ear1.bandpass(hz, 8, 1, sr);
     S.ear2.bandpass(2 * hz < sr * 0.45 ? 2 * hz : sr * 0.45, 8, 1, sr);
     // the bell notes radiate from the bell alone: a first-order high-pass there
@@ -322,7 +343,7 @@ float tick(Mem m, float pm) {
     if (S.dA != S.dAT) S.dA += S.dAT > S.dA ? 1 : -1;
     // ---- the tongue: on the reed at the note's start, away after the breath has built behind it
     if (!S.stopped && S.t > S.tHold) S.tauT = 0;
-    S.tau += (S.tauT - S.tau) * S.tauK;
+    if (S.stopped) S.tau = S.tau + S.stopR < 1 ? S.tau + S.stopR : 1.f; else S.tau += (S.tauT - S.tau) * S.tauK;
     // ---- the mouth: the breath (an accent on a struck note), the hum in the throat, less the tract's answer to the flow
     const float accent = S.accent * float(s88m::exp(-S.t / 0.07));
     float gm = S.gam * S.env * (1 + accent);
@@ -369,8 +390,11 @@ float tick(Mem m, float pm) {
     const float pmouth = gm - (tb0 * u + S.tract.z1);
     // ---- the reed moves: a damped spring pushed shut by the pressure across it, stopped by the lay
     const float dp = pmouth - p;
-    const float yr = S.yRest - 1.5f * S.tau;
-    float yn = ((2 - S.om2) * S.y - (1 - S.qh) * S.y1 + S.om2 * (yr - dp)) / (1 + S.qh);
+    // (before a note the tongue presses the reed shut; stopping one it lies on the reed and damps it, closing the slit
+    // as it comes: pressed onto the lay at the end of a soft note the reed beat on it and clicked, docs/WIND.md 10.0)
+    const float yr = S.stopped ? S.yRest : S.yRest - 1.5f * S.tau;
+    const float qh = S.stopped ? S.qh * (1 + 6 * S.tau) : S.qh;
+    float yn = ((2 - S.om2) * S.y - (1 - qh) * S.y1 + S.om2 * (yr - dp)) / (1 + qh);
     yn = clip(yn, -1, 4);
     if (yn < 0) { yn = 0; S.y = 0; } // (it beats: it lies on the lay until the pressure lets it go)
     S.y1 = S.y;
@@ -417,6 +441,10 @@ float tick(Mem m, float pm) {
     S.bellLp = snap0(S.bellLp + (out - S.bellLp) * S.bellK);
     out -= S.bellW * S.bellLp;
     out += S.nz * S.nzK * 0.3f * (u > 0 ? u : -u) * air;
+    // the breath leaking past the reed and the lip, heard from the player: its flow by Bernoulli, the root of the
+    // mouth's pressure, so its share of a soft note is larger than of a loud one
+    if (S.leakK > 0) out += S.leakK * std::sqrt(gm > 0 ? gm : 0) * S.leakBp.run(S.rng.bi());
+    if (S.holdK > 0 && S.tn > 0.05) S.earErr = S.ear.run(p);
     const float dc = out - S.dcX + S.dcR * S.dcY;
     S.dcX = out;
     S.dcY = snap0(dc);

@@ -15,6 +15,10 @@ namespace s88 {
 namespace wind {
 
 constexpr double C_AIR = 345.0; // the speed of sound, m/s (docs/WIND.md 3.1)
+// how hard a player tongues (TONGUE over 100) before the tongue, not the breath alone, stops a note at its release. The
+// tongue comes on over its travel (25 ms) and damps the reed or the lips as it closes their opening (docs/WIND.md
+// 10.0): shut at once, or pressing the reed onto its lay, it clicked
+constexpr float STOP_TG = 0.5f;
 
 // a ring of floats in the operator's memory: [base, base + mask], mask + 1 a power of two
 struct Line { int base = 0, mask = 0; };
@@ -116,6 +120,39 @@ struct SideHole {
         open += (target - open) * travel;
         lp = kind::snap0(lp + (pj - lp) * k);
         return pj - open * g * lp;
+    }
+};
+
+// The player's ear for the pitch (docs/WIND.md 10.4): how far the note sounding is off the note meant, in cents,
+// slowly. A player hears a note go sharp as it is blown harder and lips it back (the embouchure follows the note:
+// Boutin, Smith and Wolfe 2020 measured trombonists lipping a note over about 10 % either side of the bore's
+// resonance). Heard here as the period between upward zero crossings of the mouthpiece's pressure through two
+// band-passes at the note (the fundamental alone), interpolated within a sample, against the note's period; a period
+// more than 30 % off is not the note (a crack, a start) and is not heard. The error is smoothed over `secs`. Set
+// once a block; run once a sample (two biquads and a compare).
+struct PitchEar {
+    Biquad b1, b2;
+    float last = 0, since = 0, per = 100, err = 0, k = 0.001f;
+    void set(double f, double sr, double secs) {
+        b1.bandpass(f, 1.5, 1, sr); b2.bandpass(f, 1.5, 1, sr);
+        per = float(sr / (f < 10 ? 10 : f));
+        k = float(1 - s88m::exp(-1 / (secs * sr)));
+    }
+    void reset() { err = 0; since = 0; }
+    // x the pressure; returns the error (cents, + sharp)
+    float run(float x) {
+        const float y = b2.run(b1.run(x));
+        since += 1;
+        if (last < 0 && y >= 0) {
+            const float frac = y - last > 1e-12f ? -last / (y - last) : 0; // (the crossing within the sample)
+            const float P = since - 1 + frac;
+            since = 1 - frac;
+            const float r = per / P;
+            if (r > 0.77f && r < 1.3f) { const float a = k * P < 1 ? k * P : 1; err += (1200 * float(s88m::log2(double(r))) - err) * a; }
+        }
+        if (since > 4 * per) since = 4 * per;
+        last = y;
+        return err;
     }
 };
 

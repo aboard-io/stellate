@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { analyse, fft } from '../tools/wind_measure.mjs';
+import { analyse, fft, releaseClick } from '../tools/wind_measure.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
@@ -239,6 +239,33 @@ for (const rate of [44100, 96000]) {
     `trumpet 65: ${Math.round(cents(a.f0, 65))} c, trombone 53: ${Math.round(cents(b.f0, 53))} c, every control at its end: peak ${peak.toFixed(3)}`);
 }
 sr = 48000;
+
+const MIDS = MODELS.map(([p, lo, hi]) => [p, Math.round((lo + hi) / 2)]);
+
+// RELEASE. No click at the note off (docs/WIND.md 10.0): every model at pp, mf and ff (BREATH 45, 85, 125), a short note
+// (0.3 s), a long one (1.2 s) and one let go in its attack (30 ms), in the middle of its range, measured by
+// tools/wind_measure.mjs releaseClick: the sharpest corner of the wave after the note off and its share over 5 kHz,
+// each against the note's own while it sounded. The recorded releases (winds-iowa dynamics/, notes that stop before the
+// next) reach 0 to 2 dB on the corner and -0.1 to 3 dB on the highs at their 90th percentile (the tuba's 8 and 18,
+// its breath outlasting a low tone); a click reads 10 dB and more (the soprano's tongued stop read 14 before the fix).
+// The bound: 6 dB on each.
+{
+  const worst = [];
+  for (const [preset, key] of MIDS) {
+    const got = {};
+    for (const [dyn, pos] of [['pp', 45], ['mf', 85], ['ff', 125]]) for (const [len, off] of [['long', 1.2], ['short', 0.3], ['inattack', 0.03]]) {
+      const x = await play({ preset, op: { pos }, notes: [{ t: 0, key, vel: 100, off }], secs: off + 0.6 });
+      const c = releaseClick(x, sr, { tOff: off, ref: got[dyn + 'long'] });
+      got[dyn + len] = c;
+      // (the high share counts only where the release is within 20 dB of the note: under that it is the breath's noise
+      // outlasting a tone that never built, as the recordings' tuba's does)
+      if (c) worst.push([`${preset.slice(6)} ${dyn} ${len}`, c.jumpDb, c.riseDb > -20 ? c.hfDb : -99]);
+      if (c && process.env.REL_DEBUG) console.log(preset, dyn, len, c.jumpDb, c.hfDb, c.riseDb, c.decayMs);
+    }
+  }
+  const wj = worst.reduce((a, b) => (b[1] > a[1] ? b : a)), wh = worst.reduce((a, b) => (b[2] > a[2] ? b : a));
+  check('no click at the release', wj[1] < 6 && wh[2] < 6, `${worst.length} releases, the sharpest corner ${wj[1]} dB (${wj[0]}), the most highs ${wh[2]} dB (${wh[0]})`);
+}
 
 // 14. The cost of a voice: seconds of one held note rendered a second of CPU (the wasm, this machine; reported)
 {

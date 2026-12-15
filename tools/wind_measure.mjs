@@ -162,6 +162,84 @@ export function segmentNotes(x, sr, { range = 45, minS = 0.25 } = {}) {
 }
 
 /**
+ * The release, and whether it clicks (docs/WIND.md 10.0). The release is found in the sound itself, so a recording and
+ * a render are read alike: the steady level is the median 5 ms RMS over the note's middle, and the release starts where
+ * the level, from its last steady point, falls 3 dB under it for good (`tOff`, seconds, when the note off is known, is
+ * used instead). Over 20 ms before that to 60 ms after, against the note's own steady part (the 250 ms before the
+ * release):
+ *   jumpDb: the sharpest corner in the wave (its second difference against the level about it) against the steady
+ *           part's own sharpest, dB. A tone that dies away has no sharper corner than it had while it sounded; a step,
+ *           a cut or a slam has;
+ *   riseDb: the release window's peak against the steady part's (a swell after the note off);
+ *   hfDb:   the share of the power above 5 kHz (a fourth-order high-pass) in that window less its share in the steady
+ *           part, dB: a click is broadband, a tone ringing down through a bore loses its highs first;
+ *   decayMs: from 3 dB under to 40 dB under the steady level (null when the sound is cut first).
+ * A release during the attack has no steady part before it: give `ref`, the result of the same note held (its
+ * steadyCrest, steadyPeak and steadyHf are used). Returns null when no release is in the sound.
+ */
+export function releaseClick(x, sr, { tOff = null, ref = null } = {}) {
+  const hop = Math.round(sr * 0.001), W = Math.round(sr * 0.005), lv = [];
+  for (let i = 0; i + W <= x.length; i += hop) { let s = 0; for (let j = 0; j < W; ++j) s += x[i + j] * x[i + j]; lv.push(10 * Math.log10(s / W + 1e-24)); }
+  if (lv.length < 400) return null;
+  const top = Math.max(...lv);
+  const on = lv.findIndex(v => v > top - 20);
+  let r;
+  if (tOff != null) r = Math.round(tOff * 1000);
+  else {
+    // the steady level: the median over the middle of the sounding part; the release: the last time the level is within 3 dB of it
+    const sounding = []; for (let i = on; i < lv.length; ++i) if (lv[i] > top - 25) sounding.push(i);
+    const lastS = sounding[sounding.length - 1];
+    const mid = lv.slice(on + Math.round((lastS - on) * 0.3), on + Math.round((lastS - on) * 0.8)).sort((a, b) => a - b);
+    const st = mid[mid.length >> 1];
+    r = -1;
+    for (let i = lastS; i > on; --i) if (lv[i] >= st - 3) { r = i; break; }
+    if (r < 0) return null;
+  }
+  let a0 = Math.round((r / 1000 - 0.27) * sr), a1 = Math.round((r / 1000 - 0.02) * sr);
+  let b0 = Math.max(Math.round(0.006 * sr), a1); const b1 = Math.round((r / 1000 + 0.06) * sr);
+  if (b1 > x.length - 2) return null;
+  if (a0 < Math.round(0.01 * sr)) { // (released in the attack: against the attack before it, mostly the breath's noise,
+    // when there is 8 ms of it; otherwise against the held note, `ref`)
+    const sound = lv.findIndex(v => v > top - 40);
+    a0 = Math.max(Math.round(0.006 * sr), sound * hop); a1 = Math.round((r / 1000 - 0.002) * sr);
+    if (a1 - a0 < Math.round(0.008 * sr)) { if (!ref) return null; a0 = a1 = b0; }
+    b0 = Math.max(b0, a1);
+  }
+  // (each corner against the level about it, 10 ms, never under the steady part's: a tone still swelling, or
+  // dying away, keeps its shape and reads the same; a step, a cut or a slam reads high)
+  const d2 = i => Math.abs(x[i + 1] - 2 * x[i] + x[i - 1]);
+  const half = Math.round(0.005 * sr), fr = Math.round(0.0025 * sr);
+  let stRms = 0; for (let i = a0; i < a1; ++i) stRms += x[i] * x[i]; stRms = Math.sqrt(stRms / Math.max(1, a1 - a0));
+  const crest = (from, to) => { let m = 0; for (let f = from; f + fr <= to; f += fr) {
+    let d = 0; for (let i = f; i < f + fr; ++i) d = Math.max(d, d2(i));
+    let e = 0; for (let i = f - half; i < f + fr + half; ++i) e += x[i] * x[i];
+    m = Math.max(m, d / Math.max(Math.sqrt(e / (fr + 2 * half)), stRms)); } return m; };
+  if (ref) stRms = stRms || ref.steadyRms;
+  const inAttack = a0 < Math.round((r / 1000 - 0.25) * sr) === false && r < 280;
+  // (in the attack the sharpest corner it may have is the attack's own or, as the tone builds, the held note's)
+  const ja = Math.max(a1 > a0 ? crest(a0 + half + 1, a1) : 0, inAttack && ref ? ref.steadyCrest : 0), jb = crest(b0 + 1, b1 - half - 1);
+  let pa = 0, pb = 0; for (let i = a0; i < a1; ++i) pa = Math.max(pa, Math.abs(x[i])); for (let i = b0; i < b1; ++i) pb = Math.max(pb, Math.abs(x[i]));
+  // the share over 5 kHz: two Butterworth high-pass biquads (Q 0.541, 1.307)
+  const hp = q => { const w = 2 * Math.PI * Math.min(5000, sr * 0.4) / sr, c = Math.cos(w), al = Math.sin(w) / (2 * q), a0n = 1 + al;
+    return { b0: (1 + c) / 2 / a0n, b1: -(1 + c) / a0n, b2: (1 + c) / 2 / a0n, a1: -2 * c / a0n, a2: (1 - al) / a0n, z1: 0, z2: 0 }; };
+  const run = (f, v) => { const y = f.b0 * v + f.z1; f.z1 = f.b1 * v - f.a1 * y + f.z2; f.z2 = f.b2 * v - f.a2 * y; return y; };
+  const f1 = hp(0.5412), f2 = hp(1.3066);
+  let ha = 0, ta = 0, hb = 0, tb = 0;
+  for (let i = Math.max(0, a0 - Math.round(0.02 * sr)); i < b1; ++i) {
+    const h = run(f2, run(f1, x[i]));
+    if (i >= a0 && i < a1) { ha += h * h; ta += x[i] * x[i]; }
+    if (i >= b0 && i < b1) { hb += h * h; tb += x[i] * x[i]; }
+  }
+  const share = (h, t) => 10 * Math.log10((h + 1e-24) / (t + 1e-24));
+  if (a1 <= a0) { pa = ref.steadyPeak; }
+  const shA = a1 > a0 ? share(ha, ta) : ref.steadyHf;
+  const st = lv[Math.min(lv.length - 1, r)];
+  let k40 = -1; for (let i = r; i < lv.length; ++i) if (lv[i] < st - 40) { k40 = i; break; }
+  return { at: r / 1000, jumpDb: +(20 * Math.log10((jb + 1e-24) / (ja + 1e-24))).toFixed(1), riseDb: +(20 * Math.log10((pb + 1e-24) / (pa + 1e-24))).toFixed(1), hfDb: +(share(hb, tb) - shA).toFixed(1), decayMs: k40 < 0 ? null : k40 - r,
+    steadyCrest: ja, steadyPeak: pa, steadyHf: shA, steadyRms: stRms };
+}
+
+/**
  * The parts a steady analysis leaves out: the release (from the last steady frame to 40 dB under the steady level, ms;
  * null when the take is cut first) and the low band (the power under 0.7 f0 against the whole, dB: rumble, breath and
  * the room under the note).

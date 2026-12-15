@@ -1049,6 +1049,128 @@ An acoustician's reading of the first build (commit ac879eb8), its questions, wh
   numbers overridable): each note's run of lip ratios that holds its slot, from fresh starts, its middle LIPR; TUNE
   the cents of bore under the note, corrected twice on the residuals.
 
+## 10. The second pass: the parts the fit pointed at, and the releases
+
+### 10.0 The releases: what clicked, and why
+
+The owner heard the fitted winds click at the release, nearly all of them. Two causes, one in the render and one in
+the model.
+
+**The render.** The listening script that made `winds-fit/after.wav` never released a note: it rendered each for its
+whole length with the breath held and cut the buffer there, at full level. Every note ended in a hard cut. The
+renders of this pass (`winds-pass2/`) release each note by its note off and keep its tail.
+
+**The model.** Every preset is tongued (TONGUE 50 and over), and at the note off a tongued player's tongue stops the
+note. In the first build it shut the opening in 4 ms. In the saxophones it also pushed the reed onto the lay; in the
+brass it froze the lips where they were. The soprano's soft release read a corner 14 dB over its steady note's (below).
+Now the tongue travels for 25 ms (a tongue's stroke is of that order: it is a muscle, not a valve), and as it closes it
+damps the reed or the lips, as flesh on them does, rather than pushing or freezing them (`Reed.cpp`, `Brass.cpp`, the
+threshold `STOP_TG` in `Bore.h`). Lengthening the breath's release was not the fix and was not done.
+
+**The measure** (`releaseClick` in `tools/wind_measure.mjs`). In the 80 ms after the note off, every 2.5 ms, the
+sharpest corner (the largest second difference) against the level about it (10 ms RMS, never under the steady note's),
+in dB against the same reading of the steady note (the quarter second before the note off); and the share of the
+signal over 5 kHz, in dB against the steady note's. A note released in its attack is read against its own attack. A
+hard cut reads 20 dB and more, a tongue slammed shut 10 to 15; a recorded release -5 to +2. The high share counts only
+where the release is within 20 dB of the note (under that it is the breath's noise outlasting a tone that never built).
+It is in the fitter's checks (no fit ships a release past the recordings' 90th percentile, at least 3 dB, plus 3), and
+in `tests/sax-model.test.mjs` and `tests/brass-model.test.mjs` for every model: pp, mf, ff, a short note, a long one,
+and one released 30 ms into its attack (both under 6 dB).
+
+The recordings' own releases (winds-iowa dynamics/, every note that has 150 ms of silence after it; corner and highs
+in dB, median and 90th percentile; the median decay to -40 dB):
+
+| instrument | notes | corner | highs | decay |
+|---|---|---|---|---|
+| alto | 96 | -4.1, -1.2 | -2.3, +1.0 | 335 ms |
+| soprano | 96 | -4.3, -1.6 | -3.7, +1.2 | 279 ms |
+| trumpet | 107 | -4.1, -1.8 | -4.1, -0.1 | 198 ms |
+| trombone | 98 | -5.0, -0.3 | -3.2, +3.2 | 414 ms |
+| horn | 5 | -4.4, +0.5 | +3.2, +19.2 | 103 ms |
+| tuba | 100 | -0.9, +0.7 | +4.1, +18.0 | 331 ms |
+
+(The horn has five releases with silence after them, too few to read; the tuba's and horn's high share is the breath's
+noise after a short low tone.)
+
+The model, the worst of its eighteen releases at its middle key (the six above and the tenor and baritone, which have
+no recordings of this kind), before (commit aebc5590) and after the fix (before the horn's fit; with it shipped, the
+tests read the worst corner 3.5 dB for the saxophones and 3.7 for the brass, the most highs 0 and 3.3):
+
+| instrument | corner before | corner after | highs before | highs after |
+|---|---|---|---|---|
+| alto | -0.1 | 0.0 | -1.1 | -0.5 |
+| soprano | **15.2** (pp short) | 4.2 (pp in the attack) | 2.1 | -0.2 |
+| trumpet | 0.5 | -0.1 | -1.3 | -0.8 |
+| trombone | 2.9 | 2.4 | **13.3** (pp in the attack) | -0.3 |
+| horn | 1.5 | 0.0 | 0.4 | 0.7 |
+| tuba | 3.7 | 5.3 (ff short) | 4.8 | 2.2 |
+| tenor | 0.0 | 0.4 | -1.5 | -0.8 |
+| baritone | 0.9 | 2.6 | -2.3 | -0.7 |
+
+The tuba's ff short note, 5.3: it is not a click. Its high share is 2 dB over the steady note's, and its waveform
+grows for 30 ms after the note off and then decays smoothly. A 0.3 s tuba note at ff is still swelling, and a bore's
+length of wave (30 ms in the tuba) is in flight at the note off. The corner reading follows the waveform's changing
+shape. A tongue travel three times as long read higher (6.8), not lower. It is over the recordings' tuba (0.7),
+whose notes are all long.
+
+Before this pass, rendered by its own listening script, every note clicked; rendered as here (each note released), the
+models clicked only where the table shows it in bold. The owner's clicks were mostly the render's.
+
+### 10.1 The parts built (each skipped at its default, so the shipped sound moves only where a fit ships a value)
+
+| part | where | what | from |
+|---|---|---|---|
+| lips that close for part of each cycle (CLOSE) | `Brass.cpp` | the lips' rest opening less a share of the mouth's push: blown harder they are held shut for part of the cycle. A line over the keys, rail 0 to 0.9 | Bromage, Campbell and Gilbert 2010 (the lips filmed closed for much of the cycle loud, not soft); Boutin, Smith and Wolfe 2020 (no flow while they are shut) |
+| breath that leaks past the lips or the reed (LEAK) | `Brass.cpp`, `Reed.cpp` | band noise (2.5 kHz brass, 3 kHz reed) heard from the player, its flow the root of the mouth's pressure, so its share of a soft note is larger than of a loud one | Fletcher and Tarnopolsky 1999 (the tone grows about 15 dB a doubling of pressure); Chafe 1995 (noise pulsed with the flow: the existing AIR/NOISE) |
+| the attack's two gestures | the fitter (`play.tongue.*`, `play.attackx.*` by dynamic; `fit.cpp` reads `attackx` from the gesture) | the tongue's release and the breath's rise fitted per dynamic, so a soft attack may be slow and a loud one fast | (a fitter change, no engine change) |
+| the player lipping the pitch back (LIPHOLD) | `Bore.h` `PitchEar`, `Brass.cpp`, `Reed.cpp` | the player's ear: two band-passes at the note and a zero-crossing period in the mouthpiece, its error in cents smoothed over 0.15 s, fed back to the lips' tuning (brass, at most 150 c) or the reed's (at most 100 c) | Boutin, Smith and Wolfe 2020 (lipped about 10 % either side); the gain by judgement |
+| radiation by key, against the bell's cutoff (HP a line, RADS) | `Brass.cpp` | the radiation corner a line over the keys, and the slope under it: 0 the bell's reflection's complement, 1 toward a piston's 6 dB an octave, -1 toward 18 | Fletcher and Rossing 1998; Benade 1976 |
+| the reed's own resonance (REEDF) | `Reed.cpp` | a scale on the size's reed frequency, rail 0.7 to 1.2 | a review's table of reed resonances 1.9 to 3.3 kHz (Acta Acustica 2024, read second hand) |
+| the saxophones' cutoff (FC rail) | `tools/fit/instruments/sax.mjs` | the rail 0.65 to 1.25 (was to 1.4, where the first fit sat) | Chen, Smith and Wolfe 2011: tenor 760 +- 250 Hz, soprano 1340 +- 240 |
+| the tongue at the release | `Bore.h` `STOP_TG`, `Brass.cpp`, `Reed.cpp` | 10.0 | |
+
+Cost: 10.4.
+
+The vocal tract was not made a fitted part: Chen, Smith and Wolfe 2011 found no tract tuning in the normal range, and
+the saxophones' rejected checks (10.2) point at the pp spectrum and attack, not at the tract.
+
+### 10.2 The fits (`node tools/fit/fit.mjs all trumpet horn trombone tuba sax -- --apply --budget 600`, a loaded machine)
+
+| instrument | result | loss fitted | loss held out | why not shipped, and what it points at |
+|---|---|---|---|---|
+| horn | **shipped** | 34.0 to 26.3 | 38.2 to 29.2 | (the soft notes much nearer: pp harmonics 12.8 to 4.2 dB rms, centroid 1109 to 695 Hz against 611; but ff darker, 757 to 572 Hz against 739, and ff pitch worse, 35 to 46 c. CLOSE 0.74 low to 0.08 high, LIPHOLD 0.38, AIR 0.67 to 1.84) |
+| trumpet | accepted, undone by its test | 37.6 to 30.4 | 36.1 to 26.5 | `a half valve chokes the tone`: 5.8 dB of choke against the test's 6 (the fit's AIR 2.1 and the longer added tubing, LENV 0.96). The first seed was rejected for ff noise 6 dB over the recording's |
+| trombone | rejected (both seeds) | 29.7 to 17.5 | 29.4 to 22.6 | ff fixed (harmonics 20.5 to 6.1 dB rms, centroid 1082 to 1710 Hz against 1871) but the held mf and pp harmonics broke (5.2 to 7.4 dB rms): one set of lips can not be bright loud and dark soft; CLOSE 0.21 to 0.32 is the part, too weak at the bottom of the dynamic |
+| tuba | rejected (both seeds) | 59.0 to 31.4 | 68.0 to 36.9 | ff fixed (harmonics 19 to 5.8, centroid 409 to 689 Hz against 806) but the lowest soft note (26, pp) no longer sounds, the soft attack slowed (80 to 173 ms against 35) and a soft note went 23 c out: the low soft notes are the threshold, which the lips' model sets too high once PM rises (1.5, its rail) |
+| saxophones | rejected (both seeds) | 34.2 to 26.8 | 47.8 to 47.0 | the held-out pp notes' centroid (1236 to 837 Hz against 2055) and attack: the held pp recordings are mostly breath (noise +4.9 dB over the harmonics as a median); REEDF went to its rail (1.2) both times, FC to 0.75 to 0.85: the reed wants a higher resonance than the rail allows |
+
+The tenor, against a room recording at two levels (harmonic envelope and pitch only: a room is no measure of the attack,
+the noise or the level; three notes pass the length rule): 7.9 to 9.4 dB rms, centroid 951 and 1345 Hz against 891 and
+1402, pitch within 2 c. The baritone, against a sample library's short notes (trimmed and looped: harmonics and pitch
+only, 36 notes): 11.5 to 12.4 dB rms, centroid within 1 to 14 % (1005 to 1183 Hz against 1165 to 1191), pitch with the
+dynamic 31 to 49 c (the library's notes' own tuning is not known). Both are the shipped values: the saxophones' fit was
+rejected, so nothing was carried.
+
+### 10.3 The clarinet: not built
+
+The WIND kind's register machine is the octave's throughout (`Reed.cpp`): the register hole at the middle of the
+cone, the ear listening for a crack to the octave, the breaks and their hysteresis by octave, the tract's help in the
+altissimo. A clarinet overblows a twelfth, its bore is a cylinder with no apex stub, and its register hole sits a third
+of the way down. That is a second register machine, not a row in `SIZES`, and it was not a small change. The
+recordings are ready (`flutes-reeds/clarinet-bb-iowa/dynamics`), and the fitter needs only a description.
+
+### 10.4 Reviewed (a loaded machine; the other agents' jobs were running and were not stopped)
+
+- Every model at its lowest, middle and top key, BREATH 45, 85 and 125, at 44.1, 48 and 96 kHz: no NaN, no DC (under
+  1e-7), every note silent 0.5 s after its release. Not playing, as before this pass: each saxophone's top key at BREATH
+  45 (breath only), the trombone's lowest at 45, the soprano's top at 125 at 48 and 96 kHz (970 c flat, another
+  register). New: the shipped horn's top two keys at soft breath (76 and 77 at BREATH 45, 75 to 77 at 30) sound a
+  semitone low (-109 to -126 c); before it, only 75 at 30.
+- CPU: the fitter's own thread time, one voice: trumpet 92 to 111 ns a sample, horn 103 to 116, trombone 90 to 115, tuba
+  54 to 60, saxophones 72 to 82 (the ear and the leak are most of it, and only when a fit ships them nonzero: the
+  shipped horn). The wasm at 48 kHz, ten seconds of one voice, the engine included: 0.21 s (saxophones), 0.22 s (brass).
+  One run each on a loaded machine: not a median.
+
 ## Sources
 
 - Adachi, S. and Sato, M. (1996). Trumpet sound simulation using a two-dimensional lip vibration model. JASA 99(2),
@@ -1060,6 +1182,19 @@ An acoustician's reading of the first build (commit ac879eb8), its questions, wh
 - Benade, A. H. (1960). On the mathematical theory of woodwind finger holes. JASA 32, 1591-1608.
 - Benade, A. H. (1976). Fundamentals of Musical Acoustics. Oxford University Press.
 - Benade, A. H. and Lutgen, S. J. (1988). The saxophone spectrum. JASA 83(5), 1900-1907.
+- Bromage, S., Campbell, D. M. and Gilbert, J. (2010). Open areas of vibrating lips in trombone playing. Acta Acustica
+  united with Acustica 96, 603-613 (the lips' open area against their height; closed for part of the cycle loud).
+- Chafe, C. (1995). Adding vortex noise to wind instrument physical models. Proc. ICMC, 57-60 (noise pulsed with the
+  flow).
+- Dickens, P., Smith, J. and Wolfe, J. (2007). Improved precision in measurements of acoustic impedance spectra using
+  resonance-free calibration loads and controlled error distribution. JASA 121(3), 1471-1481 (the clarinet's cutoff,
+  about 1.5 kHz).
+- Fletcher, N. H. and Tarnopolsky, A. (1999). Blowing pressure, power, and spectrum in trumpet playing. JASA 105(2),
+  874-881 (the sound grows about 15 dB a doubling of the pressure).
+- Fuks, L. and Sundberg, J. (1996). Blowing pressures in reed woodwind instruments. KTH STL-QPSR 37(3), 41-56 (alto
+  saxophone pp 1.8 to 2.6 kPa, ff 2.5 to 6.0; clarinet pp 2.3 to 3.2, ff 3.6 to 6.4).
+- A review in Acta Acustica (2024) whose table gives reed resonances measured with a lip, 1.9 to 3.3 kHz, Q 4 to 7:
+  read second hand through a summary, its title and authors not retrieved; to be checked before it is quoted.
 - Campbell, D. M. (2004). Brass instruments as we know them today. Acta Acustica united with Acustica 90, 600-610.
 - Chen, J. M., Smith, J. and Wolfe, J. (2008). Experienced saxophonists learn to tune their vocal tracts. Science 319,
   776. And (2011) Saxophonists tune vocal tract resonances in advanced performance techniques. JASA 129, 415-426.
@@ -1109,6 +1244,6 @@ An acoustician's reading of the first build (commit ac879eb8), its questions, wh
 - Yamaha, The Structure of the Saxophone (the three-degree taper of Sax's first instrument).
 
 Volume and page numbers not read in the original for this work (Benade and Lutgen, Cullen et al., Msallam et al.,
-Myers et al., Ollivier et al., Scavone, Schumacher, Thompson and Strong, Wilson and Beavers, Dalmont et al. 2003 and
+Myers et al., Ollivier et al., Bromage et al., Chafe, Dickens et al., Fletcher and Tarnopolsky, Fuks and Sundberg, Scavone, Schumacher, Thompson and Strong, Wilson and Beavers, Dalmont et al. 2003 and
 2005, Guillemain et al., Campbell) are from memory of the literature and should be checked before they are quoted
 further.

@@ -369,7 +369,7 @@ struct Note {
 };
 struct Job {
     std::string kind = "brass";
-    double sr = 44100, budget = 0, sigma0 = 0.2;
+    double sr = 44100, budget = 0, sigma0 = 0.2, cDead = 15; // (cDead: the cents of pitch the C term forgives)
     int threads = 8, seed = 1, gens = 400;
     std::map<std::string, double> w { { "H", 1 }, { "T", 0.3 }, { "A", 0.3 }, { "N", 0.3 }, { "B", 0.5 }, { "C", 1 }, { "L", 0.2 } };
     std::vector<Dim> dims;
@@ -385,7 +385,7 @@ Job readJob(const std::string& path) {
     if (!ok) { std::fprintf(stderr, "the job is not JSON: %s\n", path.c_str()); std::exit(1); }
     Job j;
     j.kind = J["kind"].str("brass");
-    j.sr = J["sr"].num(44100); j.budget = J["budget"].num(0); j.sigma0 = J["sigma0"].num(0.2);
+    j.sr = J["sr"].num(44100); j.budget = J["budget"].num(0); j.sigma0 = J["sigma0"].num(0.2); j.cDead = J["cDead"].num(15);
     j.threads = std::max(1, J["threads"].integer(8)); j.seed = J["seed"].integer(1); j.gens = J["gens"].integer(400);
     cacheDir = J["cache"].str("");
     for (const auto& [k, v] : J["weights"].members()) j.w[k] = v.num();
@@ -489,7 +489,9 @@ std::vector<float> renderModel(const Job& j, const Note& n, const std::vector<st
     o.pos = float(op("pos", 90)); o.posY = float(op("posY", 64)); o.posZ = float(op("posZ", 0));
     o.damp = float(op("damp", 50)); o.snap = float(op("snap", 0)); o.cons = float(gval(n, P, "tongue", op("cons", 60)));
     o.breath = float(gval(n, P, "noise", op("breath", 0)));
-    double atkX = 1; // (the breath's attack: the gesture's, times play.attackx when the job fits it)
+    // (the breath's attack: the gesture's, times its factor: the gesture's own `attackx` (a play value by dynamic), or
+    // play.attackx when the job fits one for every note)
+    double atkX = gval(n, P, "attackx", 1);
     for (const auto& [k, v] : P) if (k == "play.attackx") atkX = v;
     o.env = Env(float(std::clamp(gval(n, P, "attack", op("a", 30)) * atkX, 1.0, 400.0)), float(op("d", 400)), float(op("s", 100)), float(op("r", 120)));
     kind::Ctl c;
@@ -574,7 +576,7 @@ void finish(const Job& j, Score& S) {
         Parts& p = S.parts[i];
         if (p.ok) {
             p.L = std::min(20.0, std::fabs(p.level - j.notes[i].ref.level - off[j.notes[i].model]));
-            p.C = std::max(0.0, std::fabs(p.dCents - offC[j.notes[i].model]) - 15) / 5;
+            p.C = std::max(0.0, std::fabs(p.dCents - offC[j.notes[i].model]) - j.cDead) / 5;
             p.total += wL * maskOf(i, "L") * p.L + wC * p.C;
         }
         const double w = j.notes[i].weight;
@@ -666,6 +668,8 @@ std::string featJson(const Feat& F) {
     for (int i = 0; i < NATT; ++i) s += (i ? "," : "") + num(F.att[i]);
     s += "],\"band\":[";
     for (int i = 0; i < NBAND; ++i) s += (i ? "," : "") + num(F.band[i]);
+    s += "],\"early\":[";
+    for (int i = 0; i < NEARLY; ++i) for (int h = 0; h < NEH; ++h) s += (i || h ? "," : "") + num(F.early[i][h]);
     return s + "]}";
 }
 std::string scoreJson(const Job& j, const Score& S) {
