@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>mg:EUCLID</title>
+  <circle cx="12" cy="12" r="8" stroke-width="1.5"/>
+  <circle cx="12" cy="4" r="2.2" style="fill:var(--accent,#fb3)"/>
+  <circle cx="19.6" cy="9.5" r="2.2" style="fill:var(--accent,#fb3)"/>
+  <circle cx="16.7" cy="18.5" r="2.2" style="fill:var(--accent,#fb3)"/>
+  <circle cx="7.3" cy="18.5" r="2.2" style="fill:var(--accent,#fb3)"/>
+  <circle cx="4.4" cy="9.5" r="2.2" style="fill:var(--accent,#fb3)"/>
+</svg>

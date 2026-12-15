@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>oPD</title>
+  <rect x="2.5" y="4" width="19" height="16" rx="2" fill="currentColor"/>
+  <path d="M5 12C6 6 8 6 12 12s5 6 7 0" style="stroke:var(--accent,#c4c)"/>
+</svg>

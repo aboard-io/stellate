@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>fx:CONVOLVER</title>
+  <line x1="4" y1="3" x2="4" y2="20"/>
+  <path d="M4 16c3 0 3 3 6 3s6-1 11-1"/>
+  <line x1="3" y1="20.5" x2="21" y2="20.5" stroke-width="1"/>
+</svg>

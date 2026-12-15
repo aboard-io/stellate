@@ -1016,7 +1016,21 @@ G.icon = (name, x, y, ink = 'ink', acc = null, size = 12, solid = false) => {
       return;
     }
   }
+  if (G.look === 'smooth' && drawn(name, x, y, ink, acc, size, solid)) return;
   original(name, x, y, ink, acc, size, solid);
+};
+// ---- SMOOTH (G.look): the drawn icon (tools/icons/svg, made into iconsvg.js by tools/make_icon_svgs.mjs), antialiased at
+// the display's resolution, in the box the bitmap would take (so nothing moves between the looks): the ink its
+// currentColor, the accent passed in (or its own) its accent, greyed with a dim ink. An icon with no drawing: its bitmap.
+/** @param {string} name @param {number} x @param {number} y @param {Colour} ink @param {Colour | null} acc @param {number} size @param {boolean} solid */
+const drawn = (name, x, y, ink, acc, size, solid) => {
+  const S = G.SVG, e = S && S.icons[name]; if (!e) return false;
+  /** @type {number[] | null} */
+  let box = null;
+  original(name, x, y, ink, acc, size, solid, (_k, n, _m, sc, _c, ox, oy) => { box = [ox, oy, n * sc]; });
+  if (!box) return false;
+  const a = solid ? ink : acc || e.a || ink;
+  return G.vec(e.p, box[0], box[1], box[2], S.v, ink, DIM.has(ink) && !solid ? greyOf(G.col(a)) : a);
 };
 G.hasIcon = n => !!ICONS[n];
 G.iconSizes = n => { const e = Object.prototype.hasOwnProperty.call(ICONS,n) && ICONS[n]; return !e ? [] : Array.isArray(e) ? [e.length] : Object.keys(e).map(Number).filter(k => e[k]); };
@@ -1027,6 +1041,12 @@ G.iconSizes = n => { const e = Object.prototype.hasOwnProperty.call(ICONS,n) && 
 // the pointer at (x, y): its hotspot exactly there; dragging turns the open hand into a grab
 G.pointer = (name, x, y, dragging = false) => {
   if (dragging && name === 'hand') name = 'grabbing';
+  if (G.look === 'smooth') { // (SMOOTH: the drawn pointer, a logical pixel a unit of its grid, its shadow a pixel down and right)
+    const S = G.SVG, e = S && (S.pointers[name] || S.pointers.arrow);
+    if (e) { const x0 = x - e.h[0], y0 = y - e.h[1];
+      G.alpha(0.3); const ok = G.vec(e.p, x0 + 1, y0 + 1, S.v, S.v, 'black', 'black'); G.alpha(1);
+      if (ok && G.vec(e.p, x0, y0, S.v, S.v, 'black', e.a)) return; }
+  }
   const pp = G.packOn !== false && G.PACK && G.PACK.pointers[name];
   if (pp) { const px = bitsOf('p:' + name, pp.d); G.pixmap('kp:' + name, pp.w, pp.h, 1, (i, j) => { const k = px[j * pp.w + i]; return k ? /** @type {IconPack} */ (G.PACK).pal[k - 1] : null; }, x - pp.hot[0], y - pp.hot[1]); return; }
   const c = PTRS[name] || PTRS.arrow, sc = 1, x0 = x - c.h[0] * sc, y0 = y - c.h[1] * sc;

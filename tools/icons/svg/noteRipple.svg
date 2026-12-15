@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>noteRipple</title>
+  <rect x="3" y="10" width="8" height="4" rx=".5" fill="currentColor" stroke="none"/>
+  <rect x="12.5" y="10" width="4" height="4" rx=".5" fill="currentColor" stroke="none" opacity=".7"/>
+  <rect x="17.5" y="10.5" width="2.5" height="3" rx=".5" fill="currentColor" stroke="none" opacity=".45"/>
+  <rect x="21" y="11" width=".5" height="2" rx=".5" fill="currentColor" stroke="none" opacity=".25"/>
+</svg>

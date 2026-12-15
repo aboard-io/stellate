@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>noteOctaveUp</title>
+  <circle cx="7.5" cy="7.5" r="3"/>
+  <circle cx="7.5" cy="15.5" r="4"/>
+  <line x1="17" y1="21" x2="17" y2="4" style="stroke:var(--accent,#36e)"/>
+  <polyline points="13 8 17 4 21 8" style="stroke:var(--accent,#36e)"/>
+</svg>

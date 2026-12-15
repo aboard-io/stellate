@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>mixBassCentre</title>
+  <path d="M4 4l6 7M20 4l-6 7"/>
+  <rect x="8" y="12" width="8" height="9" rx="1.5"/>
+  <circle cx="12" cy="16.5" r="2.5"/>
+</svg>

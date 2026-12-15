@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>singer</title>
+  <circle cx="12" cy="7.5" r="4"/>
+  <path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1z" style="fill:var(--accent,#e22)"/>
+  <ellipse cx="12" cy="9" rx="1.2" ry=".8" fill="currentColor" stroke="none"/>
+</svg>

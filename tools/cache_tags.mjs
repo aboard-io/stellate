@@ -9,7 +9,7 @@ import { createHash } from 'node:crypto';
 import { join, relative } from 'node:path';
 
 const ROOT = new URL('..', import.meta.url).pathname, UI = join(ROOT, 'ui'), LIST = join(ROOT, 'tools/cache-tags.json');
-const SKIP = new Set(['s88engine.js', 'vse88.js', 'stellate.js', 'iconpack.js']); // (built files: they load nothing tagged)
+const SKIP = new Set(['s88engine.js', 'vse88.js', 'stellate.js', 'iconpack.js', 'iconsvg.js']); // (built files: they load nothing tagged)
 const files = [];
 (function walk(d) {
   for (const n of readdirSync(d)) {

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>noteLater</title>
+  <rect x="3" y="13" width="9" height="4" rx=".5" fill="currentColor" stroke="none"/>
+  <line x1="9" y1="7" x2="21" y2="7"/>
+  <polyline points="17 3 21 7 17 11"/>
+</svg>

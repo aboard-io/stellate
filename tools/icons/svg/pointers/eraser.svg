@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-hot="4 19">
+  <title>eraser</title>
+  <path d="M14.5 3.5l6 6-9 9H6l-2.5-2.5a1.5 1.5 0 0 1 0-2.1z" style="fill:var(--accent,#f9b)"/>
+  <line x1="8.5" y1="9.5" x2="14.5" y2="15.5"/>
+</svg>

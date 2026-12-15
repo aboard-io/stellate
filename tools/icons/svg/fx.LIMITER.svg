@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>fx:LIMITER</title>
+  <line x1="3" y1="6" x2="21" y2="6" stroke-width="2.5" style="stroke:var(--accent,#e22)"/>
+  <line x1="5" y1="21" x2="5" y2="9"/>
+  <line x1="9" y1="21" x2="9" y2="7"/>
+  <line x1="13" y1="21" x2="13" y2="9"/>
+  <line x1="17" y1="21" x2="17" y2="7"/>
+</svg>

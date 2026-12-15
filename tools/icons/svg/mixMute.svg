@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>mixMute</title>
+  <path d="M3.5 9h3.5l5-4.5v15L7 15H3.5z" fill="currentColor"/>
+  <line x1="15" y1="9" x2="21" y2="15" style="stroke:var(--accent,#e22)"/>
+  <line x1="21" y1="9" x2="15" y2="15" style="stroke:var(--accent,#e22)"/>
+</svg>

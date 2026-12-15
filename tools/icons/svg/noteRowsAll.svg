@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>noteRowsAll</title>
+  <rect x="3" y="3" width="18" height="18" rx="1.5"/>
+  <line x1="3" y1="7.5" x2="13" y2="7.5" stroke-width="2.5"/>
+  <line x1="3" y1="12" x2="21" y2="12" stroke-width="1"/>
+  <line x1="3" y1="16.5" x2="13" y2="16.5" stroke-width="2.5"/>
+</svg>

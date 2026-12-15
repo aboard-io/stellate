@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>vidSplice</title>
+  <rect x="3" y="3" width="18" height="18" rx="1.5"/>
+  <polygon points="3 21 21 3 21 21" stroke="none" style="fill:var(--accent,#fb3)"/>
+  <line x1="3" y1="21" x2="21" y2="3"/>
+</svg>

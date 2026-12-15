@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>noteFlip</title>
+  <line x1="3" y1="12" x2="21" y2="12" stroke-width="1.5"/>
+  <rect x="4" y="4" width="6" height="3" rx=".5" fill="currentColor" stroke="none"/>
+  <rect x="13" y="7" width="6" height="3" rx=".5" fill="currentColor" stroke="none"/>
+  <rect x="4" y="17" width="6" height="3" rx=".5" stroke-width="1" style="fill:var(--accent,#36e)"/>
+  <rect x="13" y="14" width="6" height="3" rx=".5" stroke-width="1" style="fill:var(--accent,#36e)"/>
+</svg>

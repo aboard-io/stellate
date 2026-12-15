@@ -276,6 +276,7 @@
     "gfx.js",
     "icons.js",
     "iconpack.js",
+    "iconsvg.js",
     "text.js",
     "kit.js",
     "form.js",

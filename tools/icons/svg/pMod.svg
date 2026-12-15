@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>pMod</title>
+  <polygon points="11 10.5 15.5 6 19 9.5 14.5 14" style="fill:var(--accent,#888)"/>
+  <line x1="17.25" y1="7.75" x2="21" y2="4"/>
+  <path d="M12.75 12.25c-3 3-4 1.5-6.5 4S4 20 3 21"/>
+</svg>

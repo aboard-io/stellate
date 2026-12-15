@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>fx:FIR ECHO</title>
+  <line x1="3.5" y1="20" x2="3.5" y2="6" style="stroke:var(--accent,#2cc)"/>
+  <line x1="6" y1="20" x2="6" y2="10" style="stroke:var(--accent,#2cc)"/>
+  <line x1="8.5" y1="20" x2="8.5" y2="4" style="stroke:var(--accent,#2cc)"/>
+  <line x1="11" y1="20" x2="11" y2="13" style="stroke:var(--accent,#2cc)"/>
+  <line x1="13.5" y1="20" x2="13.5" y2="9" style="stroke:var(--accent,#2cc)"/>
+  <line x1="16" y1="20" x2="16" y2="15" style="stroke:var(--accent,#2cc)"/>
+  <line x1="18.5" y1="20" x2="18.5" y2="12" style="stroke:var(--accent,#2cc)"/>
+  <line x1="21" y1="20" x2="21" y2="17" style="stroke:var(--accent,#2cc)"/>
+</svg>

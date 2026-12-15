@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>grid16</title>
+  <rect x="2.5" y="3" width="19" height="18" rx="2" fill="currentColor"/>
+  <path d="M5 8.5c1-2.5 2-2.5 3 0s2 2.5 3 0" stroke-width="1.5" style="stroke:var(--accent,#2c3)"/>
+  <path d="M13 8.5c1-2.5 2-2.5 3 0s2 2.5 3 0" stroke-width="1.5" style="stroke:var(--accent,#2c3)"/>
+  <path d="M5 15.5c1-2.5 2-2.5 3 0s2 2.5 3 0" stroke-width="1.5" style="stroke:var(--accent,#2c3)"/>
+  <path d="M13 15.5c1-2.5 2-2.5 3 0s2 2.5 3 0" stroke-width="1.5" style="stroke:var(--accent,#2c3)"/>
+</svg>

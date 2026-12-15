@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>init</title>
+  <line x1="15" y1="3" x2="12" y2="13"/>
+  <path d="M8.5 12.5h7.5l2.5 8h-12.5z" style="fill:var(--accent,#b74)"/>
+  <line x1="10" y1="15.5" x2="9.5" y2="20.5"/>
+  <line x1="13" y1="15.5" x2="13" y2="20.5"/>
+  <line x1="16" y1="15.5" x2="16.5" y2="20.5"/>
+</svg>

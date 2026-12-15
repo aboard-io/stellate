@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>stepWiden</title>
+  <line x1="9" y1="12" x2="3" y2="12"/>
+  <polyline points="6 9 3 12 6 15"/>
+  <line x1="15" y1="12" x2="21" y2="12"/>
+  <polyline points="18 9 21 12 18 15"/>
+  <line x1="12" y1="5" x2="12" y2="19" stroke-width="2.5"/>
+</svg>

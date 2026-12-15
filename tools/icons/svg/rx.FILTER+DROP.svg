@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>rx:FILTER DROP</title>
+  <path d="M3 3h18l-7 7v5h-4v-5z" style="fill:var(--accent,#2cc)"/>
+  <path d="M12 17c-1.5 2-1.5 3 0 4.5 1.5-1.5 1.5-2.5 0-4.5z" fill="currentColor"/>
+</svg>

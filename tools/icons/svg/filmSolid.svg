@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>filmSolid</title>
+  <polygon points="12 3 20.5 7.5 12 12 3.5 7.5" style="fill:var(--accent,#36e)"/>
+  <polyline points="3.5 7.5 3.5 16.5 12 21 20.5 16.5 20.5 7.5"/>
+  <line x1="12" y1="12" x2="12" y2="21"/>
+</svg>

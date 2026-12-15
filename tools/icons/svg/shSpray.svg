@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>shSpray</title>
+  <rect x="4" y="10" width="7" height="11" rx="1.5" style="fill:var(--accent,#e22)"/>
+  <path d="M6 10V7h3v3"/>
+  <line x1="7.5" y1="7" x2="7.5" y2="5"/>
+  <circle cx="14" cy="6" r=".8" fill="currentColor" stroke="none"/>
+  <circle cx="17" cy="4" r=".8" fill="currentColor" stroke="none"/>
+  <circle cx="17" cy="8" r=".8" fill="currentColor" stroke="none"/>
+  <circle cx="20" cy="6" r=".8" fill="currentColor" stroke="none"/>
+  <circle cx="20" cy="10" r=".8" fill="currentColor" stroke="none"/>
+  <circle cx="20" cy="2.5" r=".8" fill="currentColor" stroke="none"/>
+</svg>

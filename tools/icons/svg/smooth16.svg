@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>smooth16</title>
+  <path d="M20 3.5l-8 8" stroke-width="2.5"/>
+  <path d="M11 11.5l2 2c-1 4-4 6.5-9.5 7 .5-5 3-8.5 7.5-9z" style="fill:var(--accent,#b74)"/>
+</svg>

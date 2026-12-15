@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>rx:BACKSPIN</title>
+  <rect x="3" y="14" width="3" height="6" rx=".5" stroke-width="1" style="fill:var(--accent,#36e)"/>
+  <rect x="9" y="6" width="3.5" height="14" rx=".5" stroke-width="1" style="fill:var(--accent,#36e)"/>
+  <rect x="13.5" y="5" width="3.5" height="15" rx=".5" stroke-width="1" style="fill:var(--accent,#36e)"/>
+  <rect x="18" y="4" width="3.5" height="16" rx=".5" stroke-width="1" style="fill:var(--accent,#36e)"/>
+</svg>

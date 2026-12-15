@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>vidGlobe</title>
+  <circle cx="12" cy="12" r="8.5" style="fill:var(--accent,#36e)"/>
+  <ellipse cx="12" cy="12" rx="4" ry="8.5"/>
+  <line x1="3.5" y1="12" x2="20.5" y2="12"/>
+  <path d="M5 7.5h14M5 16.5h14" stroke-width="1.5"/>
+</svg>

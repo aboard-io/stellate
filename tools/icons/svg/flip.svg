@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>flip</title>
+  <line x1="12" y1="2.5" x2="12" y2="21.5" stroke-width="1.5"/>
+  <path d="M9 5L3 18h6z" style="fill:var(--accent,#36e)"/>
+  <path d="M15 5l6 13h-6z"/>
+</svg>

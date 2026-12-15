@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>drumBell</title>
+  <path d="M8 7h8l3.5 13.5h-15z" style="fill:var(--accent,#fb3)"/>
+  <path d="M10 7V4.5a2 2 0 0 1 4 0V7"/>
+</svg>

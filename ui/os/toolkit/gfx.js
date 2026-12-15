@@ -415,6 +415,25 @@ G.pixmap = (key, n, m, sc, cell, x, y) => {
   for (let j = 0; j < m; ++j) for (let i = 0; i < n; ++i) { const cc = cell(i, j); if (cc) G.fill(x + i * sc, y + j * sc, sc, sc, cc); }
 };
 
+// ======================================================================= drawn pictures: the SVG icons (iconsvg.js), under SMOOTH
+// ops on a v x v grid, drawn in a box s wide at (x, y), antialiased at the display's resolution: [path data, fill,
+// stroke, stroke width, opacity, even-odd], fill and stroke 0 none, 1 ink, 2 acc. False where there is no Path2D (a
+// test's canvas): the caller draws its bitmap instead.
+/** @type {Map<string, Path2D>} */
+const P2D = new Map();
+G.vec = (ops, x, y, s, v, ink, acc) => {
+  if (typeof Path2D !== 'function' || !g || typeof g.save !== 'function') return false;
+  const k = s / v, a0 = g.globalAlpha, ci = col(ink), ca = col(acc);
+  g.save(); g.translate(snap(x), snap(y)); g.scale(k, k); g.lineCap = 'round'; g.lineJoin = 'round';
+  for (const [d, f, st, w, o, eo] of ops) {
+    let p = P2D.get(d); if (!p) P2D.set(d, p = new Path2D(d));
+    g.globalAlpha = a0 * o;
+    if (f) { g.fillStyle = f === 1 ? ci : ca; g.fill(p, eo ? 'evenodd' : 'nonzero'); }
+    if (st) { g.strokeStyle = st === 1 ? ci : ca; g.lineWidth = w; g.stroke(p); }
+  }
+  g.restore(); g.globalAlpha = a0; return true;
+};
+
 // ======================================================================= images (thumbnails, previews)
 // a picture made elsewhere (the VSE-88's frames, ui/os/hires/vid.js): RGBA bytes into a canvas of its own, drawn by G.image.
 // null where there is no canvas to make (a test without one)
