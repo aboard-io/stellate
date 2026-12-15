@@ -239,6 +239,7 @@
     "room-surfaces.js",
     "dj.js",
     "dnb.js",
+    "tape.js",
     "modular.js",
     "gm.js",
     "archive.js"
@@ -342,6 +343,7 @@
     "pages/v-studio-tools.js",
     "pages/v-dj.js",
     "pages/v-dnb.js",
+    "pages/v-tape.js",
     "pages/v-design-genre.js",
     "vid.js",
     "channel.js",
@@ -399,6 +401,7 @@
     "lo-studios.js",
     "lo-dj.js",
     "lo-dnb.js",
+    "lo-tape.js",
     "lo-genre.js",
     "lo-paint.js",
     "lo-motion.js",

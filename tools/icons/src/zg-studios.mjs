@@ -32,6 +32,10 @@ export const icons={
     for(const x of [3,9]) {d(x,4,n===24?2.5:3); d(x,4,2,'W');d(x,4,1);}
     r(4,8,4,2); r(5,8,2,1,'E');
   }),
+  studioReel:instrument('a reel of brown tape, its strip cut by a red splice',(r,d,n)=>{
+    d(5,4.5,3.5); d(5,4.5,2.5,'N'); d(5,4.5,1,'S');
+    r(0,7,12,4); r(1,8,10,2,'N'); r(7,8,1,2,'R');
+  }),
   studioOsc:instrument('a green waveform on an oscilloscope',(r,d,n)=>{
     r(0,1,12,10);r(1,2,10,6,'N');
     [5,4,3,4,5,6,6,5,4,4].forEach((y,x)=>r(x+1,y,1,1,'L'));

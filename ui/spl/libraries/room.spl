@@ -313,6 +313,63 @@ def djstep(goal, controls, set, show, ask, checks, recap)
   return {goal: goal, show: [djshow(show)], ask: ask, check: {dj: checks}, recap: recap, controls: controls, set: set}
 end
 
+# ---- the tape: a phrase on a strip of tape, going round (the "tape" surface)
+# SHOW: the room does it once. WHAT: "hear", "half", "double", "reverse", "cut", "splice", "loop", "drift", "echo",
+# "wear", "sos", "piece"
+def tapeshow(what)
+  return {do: "tapeshow", what: what}
+end
+# done when the speed is between LO and HI (1 as recorded, 0.5 half, 2 double), held a moment
+def atspeed(lo, hi)
+  return ["speed", lo, hi]
+end
+# done when the tape runs backwards, held a moment
+def backwards()
+  return ["reverse"]
+end
+# done when a piece has been taken off the tape
+def cutout()
+  return ["out", 1]
+end
+# done when a piece has been spliced in at another place
+def spliced()
+  return ["moved", 1]
+end
+# done when the tape goes round a loop of LO to HI seconds
+def looped(lo, hi)
+  return ["loop", lo, hi]
+end
+# done when a second loop, of another length, has drifted against the first for SECS seconds
+def drifting(secs)
+  return ["drift", secs]
+end
+# done when the record head has moved along the tape (the echo's delay)
+def headmoved()
+  return ["gap"]
+end
+# done when FEEDBACK is at AMOUNT or over (1 runs away), held a moment
+def feedingback(amount)
+  return ["feedback", amount]
+end
+# done when the tape has had a little WEAR, then a lot
+def worn()
+  return ["wear"]
+end
+# done when N passes at another speed, or backwards, were recorded over the tape
+def overdubbed(n)
+  return ["sos", n]
+end
+# a tape step: the CONTROLS it lights ("speed" "reverse" "feedback" "gap" "wear" "record" "tools"), how the tape
+# stands (SET: fresh, speed, reverse, feedback, gap, wear, tool, cuts, loop, second), what the room shows, and what
+# done is (every one of CHECKS)
+def tapestep(goal, controls, set, show, ask, checks, recap)
+  return {goal: goal, show: [tapeshow(show)], ask: ask, check: {tape: checks}, recap: recap, controls: controls, set: set}
+end
+# a tape step of listening: done when the tape has gone round for SECS seconds, then a big NEXT
+def tapelisten(goal, controls, set, show, ask, secs, recap)
+  return {goal: goal, show: [tapeshow(show)], ask: ask, check: listened(secs), recap: recap, controls: controls, set: set}
+end
+
 # ---- chords: four places, a chord each, from numerals (the "chords" surface)
 
 # SHOW: these four chords put in and played

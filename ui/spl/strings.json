@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 2449,
+ "count": 2484,
  "strings": [
   {
    "id": "0047937377",
@@ -650,6 +650,13 @@
    ]
   },
   {
+   "id": "09b9ca9300",
+   "text": "Hear the tape",
+   "at": [
+    "studios/tape:13 tapelisten(goal)"
+   ]
+  },
+  {
    "id": "09be4f93dd",
    "text": "DRUM AND BASS",
    "at": [
@@ -937,6 +944,13 @@
     "effects/fuzz-2x:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "0ea0f8cbf9",
+   "text": "Sound on sound lays each pass over the last. Les Paul made whole bands of himself this way.",
+   "at": [
+    "studios/tape:66 tapestep(recap)"
+   ]
   },
   {
    "id": "0edea9f02b",
@@ -1378,6 +1392,13 @@
    "text": "Each pulse splits into three. Nine eighth notes fill a bar, compared with six in a double jig.",
    "at": [
     "repertoire/slip-jig:12 map:answer"
+   ]
+  },
+  {
+   "id": "143e1cc0d1",
+   "text": "Drag a piece of tape along the strip to another place. The pieces close up behind it.",
+   "at": [
+    "studios/tape:39 tapestep(ask)"
    ]
   },
   {
@@ -1910,6 +1931,13 @@
    ]
   },
   {
+   "id": "1c378928d1",
+   "text": "A splice joins any piece to any other. Musique concrete was built like this, a blade and sticky tape at a time.",
+   "at": [
+    "studios/tape:41 tapestep(recap)"
+   ]
+  },
+  {
    "id": "1cb119f8cf",
    "text": "Copy ips",
    "at": [
@@ -2395,6 +2423,13 @@
    ]
   },
   {
+   "id": "22ab91228b",
+   "text": "Make it yours: cut it, loop it, slow it, echo it and wear it. Let it go round, then FINISH.",
+   "at": [
+    "studios/tape:69 tapelisten(ask)"
+   ]
+  },
+  {
    "id": "22c0408517",
    "text": "origin_at: each axis -127 to 127, not ",
    "at": [
@@ -2603,6 +2638,13 @@
    ]
   },
   {
+   "id": "253cd325c7",
+   "text": "A loop",
+   "at": [
+    "studios/tape:42 tapestep(goal)"
+   ]
+  },
+  {
    "id": "2540e1353e",
    "text": "Compare the attack with BACK and NEXT. Which sounds more metallic?",
    "at": [
@@ -2674,6 +2716,14 @@
    "at": [
     "courses/harmony:157 card(text)"
    ]
+  },
+  {
+   "id": "26c7cd357b",
+   "text": "A phrase on tape: slow it, turn it round, cut, splice, loop, echo and wear it",
+   "at": [
+    "studios/tape:3 @about"
+   ],
+   "max": 180
   },
   {
    "id": "26d5459125",
@@ -3674,6 +3724,13 @@
    ]
   },
   {
+   "id": "34c45956b6",
+   "text": "Now drag SPEED up to double. An octave higher, and over in half the time.",
+   "at": [
+    "studios/tape:24 tapestep(ask)"
+   ]
+  },
+  {
    "id": "34de019006",
    "text": "Each note returns one beat later. How many notes can you see?",
    "at": [
@@ -4142,6 +4199,13 @@
    "text": "Start at the first LOOP.",
    "at": [
     "tutorials/minuet:136 map:miss"
+   ]
+  },
+  {
+   "id": "3ac8209b87",
+   "text": "Drag the REC head away from PLAY for a longer echo. Then turn FEEDBACK up until it almost runs away.",
+   "at": [
+    "studios/tape:54 tapestep(ask)"
    ]
   },
   {
@@ -4801,6 +4865,13 @@
    ]
   },
   {
+   "id": "446ccf249b",
+   "text": "Two cuts and the middle gone: the oldest edit there is. The join is where the blade went.",
+   "at": [
+    "studios/tape:36 tapestep(recap)"
+   ]
+  },
+  {
    "id": "447870fc4a",
    "text": "SAMPLE HOLD",
    "at": [
@@ -4965,7 +5036,8 @@
    "id": "469723b643",
    "text": "Half speed",
    "at": [
-    "clip-mangles/01-half:1 @title"
+    "clip-mangles/01-half:1 @title",
+    "studios/tape:17 tapestep(goal)"
    ],
    "max": 40
   },
@@ -5075,6 +5147,13 @@
     "pictures/80-confetti:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "4900370012",
+   "text": "Drag along the tape to pick a short piece, under a second. Its ends join and it goes round.",
+   "at": [
+    "studios/tape:44 tapestep(ask)"
+   ]
   },
   {
    "id": "4938cb0fd8",
@@ -8328,6 +8407,13 @@
    "max": 80
   },
   {
+   "id": "7604709ad9",
+   "text": "Half the speed is half the frequency: an octave down. On tape, pitch and time move together.",
+   "at": [
+    "studios/tape:21 tapestep(recap)"
+   ]
+  },
+  {
    "id": "760595b0ac",
    "text": "Hold a bass note. Bring in the octave and fifth, then raise the upper drawbars.",
    "at": [
@@ -9195,6 +9281,13 @@
    ]
   },
   {
+   "id": "83f8ec770c",
+   "text": "Cut it",
+   "at": [
+    "studios/tape:32 tapestep(goal)"
+   ]
+  },
+  {
    "id": "8400cf8425",
    "text": "Move the sound between the speakers in time with the song.",
    "at": [
@@ -9400,6 +9493,13 @@
     "pictures/80-radar:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "86648e60c2",
+   "text": "Two loops",
+   "at": [
+    "studios/tape:47 tapestep(goal)"
+   ]
   },
   {
    "id": "86659d08e2",
@@ -9794,6 +9894,13 @@
     "studios/tool-ring-modulator:3 @about"
    ],
    "max": 80
+  },
+  {
+   "id": "8ca468f41c",
+   "text": "A phrase, a blade, a loop and a tired machine: that is the tape studio. TAPE in TOOLS has more.",
+   "at": [
+    "studios/tape:70 tapelisten(recap)"
+   ]
   },
   {
    "id": "8cc82871c9",
@@ -10464,7 +10571,8 @@
    "id": "94433a7ece",
    "text": "Wear",
    "at": [
-    "loss/disc:17 map:label"
+    "loss/disc:17 map:label",
+    "studios/tape:57 tapestep(goal)"
    ],
    "max": 12
   },
@@ -10575,6 +10683,13 @@
    "text": "Both sections share the drums. Now the second bass pattern can change on its own.",
    "at": [
     "tutorials/acid:172 map:done"
+   ]
+  },
+  {
+   "id": "95e848a0c7",
+   "text": "Backwards",
+   "at": [
+    "studios/tape:27 tapestep(goal)"
    ]
   },
   {
@@ -11024,6 +11139,13 @@
    ]
   },
   {
+   "id": "9d10f02095",
+   "text": "A tape loop is a few inches joined end to end. Anything said over and over turns into music.",
+   "at": [
+    "studios/tape:46 tapestep(recap)"
+   ]
+  },
+  {
    "id": "9d3094654a",
    "text": "Choose POWER.",
    "at": [
@@ -11228,6 +11350,13 @@
     "pictures/plasma:68 design.control tip="
    ],
    "max": 140
+  },
+  {
+   "id": "9f91b9b788",
+   "text": "A recording on tape is a thing you can hold. Everything in this studio is done to that strip.",
+   "at": [
+    "studios/tape:16 tapelisten(recap)"
+   ]
   },
   {
    "id": "9fc0cf2925",
@@ -11472,6 +11601,13 @@
    "max": 16
   },
   {
+   "id": "a2b20c0b85",
+   "text": "Varispeed makes one recording a whole range of instruments, from slow and dark to fast and bright.",
+   "at": [
+    "studios/tape:26 tapestep(recap)"
+   ]
+  },
+  {
    "id": "a2bb9d34b8",
    "text": "End",
    "at": [
@@ -11500,6 +11636,13 @@
     "transitions/vapour:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "a30e43d0c5",
+   "text": "Click the tape twice to cut it. Then drag the piece between the cuts off the tape.",
+   "at": [
+    "studios/tape:34 tapestep(ask)"
+   ]
   },
   {
    "id": "a31484cf96",
@@ -11583,6 +11726,20 @@
    "text": "Sing the soprano on Upper. For each note, choose a chord that contains it. Try two choices before deciding.",
    "at": [
     "courses/harmony:156 card(text)"
+   ]
+  },
+  {
+   "id": "a4a66bbc7f",
+   "text": "Wear is saturation, wow and flutter, and hiss. A little warms a sound. A lot makes it a memory of itself.",
+   "at": [
+    "studios/tape:61 tapestep(recap)"
+   ]
+  },
+  {
+   "id": "a4ad92dece",
+   "text": "Your piece",
+   "at": [
+    "studios/tape:67 tapelisten(goal)"
    ]
   },
   {
@@ -12180,6 +12337,13 @@
     "studios/tool-grain-cloud:3 @about"
    ],
    "max": 80
+  },
+  {
+   "id": "ad344cc4f2",
+   "text": "TAPE",
+   "at": [
+    "studios/tape:10 map:title"
+   ]
   },
   {
    "id": "ad4293858d",
@@ -13860,6 +14024,13 @@
    ]
   },
   {
+   "id": "c3ad595b55",
+   "text": "The gap between the heads is the delay, the feedback how often it comes round. Every tape echo works so.",
+   "at": [
+    "studios/tape:56 tapestep(recap)"
+   ]
+  },
+  {
    "id": "c3cec53930",
    "text": "Bend sines into timbre and strike it through a low pass gate in a cream modular",
    "at": [
@@ -13994,7 +14165,8 @@
    "at": [
     "effects/tape:1 @title",
     "libraries/studios:145 map:title",
-    "loss/tape:2 @title"
+    "loss/tape:2 @title",
+    "studios/tape:1 @title"
    ],
    "max": 12
   },
@@ -14198,6 +14370,13 @@
    ],
    "vars": [
     "end"
+   ]
+  },
+  {
+   "id": "c91d1524e3",
+   "text": "The phrase is on a loop of tape. Watch it pass the head and listen to it go round.",
+   "at": [
+    "studios/tape:15 tapelisten(ask)"
    ]
   },
   {
@@ -15035,6 +15214,13 @@
    ]
   },
   {
+   "id": "d3f3151b92",
+   "text": "Tape echo",
+   "at": [
+    "studios/tape:52 tapestep(goal)"
+   ]
+  },
+  {
    "id": "d406889525",
    "text": "Same notes, different emphasis. Which version would you use for the opening?",
    "at": [
@@ -15493,7 +15679,8 @@
    "id": "d8f0bacbf9",
    "text": "Double speed",
    "at": [
-    "clip-mangles/03-double:1 @title"
+    "clip-mangles/03-double:1 @title",
+    "studios/tape:22 tapestep(goal)"
    ],
    "max": 40
   },
@@ -15561,6 +15748,13 @@
    "text": "The bass comes home. Which moment told you the piece was about to end?",
    "at": [
     "lessons/fugue:58 say"
+   ]
+  },
+  {
+   "id": "da80ef01a3",
+   "text": "Press REVERSE, or drag a reel the other way round. Every sound swells up to its start.",
+   "at": [
+    "studios/tape:29 tapestep(ask)"
    ]
   },
   {
@@ -15701,6 +15895,13 @@
    ]
   },
   {
+   "id": "dbfb1693ea",
+   "text": "Set another SPEED, or turn it backwards, then press RECORD. That pass goes down over the first.",
+   "at": [
+    "studios/tape:64 tapestep(ask)"
+   ]
+  },
+  {
    "id": "dbfd844fc1",
    "text": "PICK KEYS",
    "at": [
@@ -15787,6 +15988,13 @@
     "clip-mangles/10-skip:2 @section"
    ],
    "max": 20
+  },
+  {
+   "id": "dc8c69ac88",
+   "text": "Backwards, a sound's tail comes first and its attack last. The drums suck in instead of hitting.",
+   "at": [
+    "studios/tape:31 tapestep(recap)"
+   ]
   },
   {
    "id": "dcd52570a9",
@@ -16126,6 +16334,13 @@
    "text": "ON THE BEAT",
    "at": [
     "courses/bass:48 phase(title)"
+   ]
+  },
+  {
+   "id": "e140c87d02",
+   "text": "Two loops of different lengths never line up the same way twice. Brian Eno made whole records like this.",
+   "at": [
+    "studios/tape:51 tapestep(recap)"
    ]
   },
   {
@@ -17938,6 +18153,13 @@
    ]
   },
   {
+   "id": "fbc4e2eddb",
+   "text": "Drag SPEED down to half. Listen as it drops an octave and takes twice as long.",
+   "at": [
+    "studios/tape:19 tapestep(ask)"
+   ]
+  },
+  {
    "id": "fbfce30805",
    "text": "Start the line",
    "at": [
@@ -17973,6 +18195,13 @@
     "effects/formant:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "fcf2b75fd9",
+   "text": "Drag along the lower tape for a second loop, a little longer or shorter. Listen to the two drift.",
+   "at": [
+    "studios/tape:49 tapestep(ask)"
+   ]
   },
   {
    "id": "fd1a41f547",
@@ -18025,6 +18254,13 @@
     "pictures/pulse:3 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "fd6c321ff1",
+   "text": "Sound on sound",
+   "at": [
+    "studios/tape:62 tapestep(goal)"
+   ]
   },
   {
    "id": "fd7391b672",
@@ -18081,10 +18317,24 @@
    "max": 40
   },
   {
+   "id": "fdd3fcfb95",
+   "text": "Splice",
+   "at": [
+    "studios/tape:37 tapestep(goal)"
+   ]
+  },
+  {
    "id": "fde7efdbf7",
    "text": "Start the record",
    "at": [
     "studios/dj:13 djstep(goal)"
+   ]
+  },
+  {
+   "id": "fdee298ad2",
+   "text": "Give it a little WEAR first, a quarter of the way. Then a lot, nearly all the way.",
+   "at": [
+    "studios/tape:59 tapestep(ask)"
    ]
   },
   {

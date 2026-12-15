@@ -1,0 +1,72 @@
+# @title Tape
+# @icon studioReel
+# @about A phrase on tape: slow it, turn it round, cut, splice, loop, echo and wear it
+use "room"
+
+# The tape studio's moves, one at a time, on a phrase that goes round from the first second. Each is done by hand on
+# the tape (a click cuts it, a drag moves a piece or picks a loop, a reel turned the other way runs it backwards) or
+# with one of the big controls, and heard at once. The tape is drawn by os/hires/pages/v-tape.js.
+let room = {
+  title: "TAPE",
+  surface: "tape",
+  lesson: [
+    tapelisten("Hear the tape", [],
+      {fresh: true, speed: 1, reverse: false, feedback: 0, wear: 0, second: false, tool: ""}, "hear",
+      "The phrase is on a loop of tape. Watch it pass the head and listen to it go round.", 6,
+      "A recording on tape is a thing you can hold. Everything in this studio is done to that strip."),
+    tapestep("Half speed", ["speed"],
+      {speed: 1, reverse: false}, "half",
+      "Drag SPEED down to half. Listen as it drops an octave and takes twice as long.",
+      [atspeed(0.45, 0.55)],
+      "Half the speed is half the frequency: an octave down. On tape, pitch and time move together."),
+    tapestep("Double speed", ["speed"],
+      {speed: 1, reverse: false}, "double",
+      "Now drag SPEED up to double. An octave higher, and over in half the time.",
+      [atspeed(1.9, 2.1)],
+      "Varispeed makes one recording a whole range of instruments, from slow and dark to fast and bright."),
+    tapestep("Backwards", ["reverse"],
+      {speed: 1, reverse: false}, "reverse",
+      "Press REVERSE, or drag a reel the other way round. Every sound swells up to its start.",
+      [backwards()],
+      "Backwards, a sound's tail comes first and its attack last. The drums suck in instead of hitting."),
+    tapestep("Cut it", [],
+      {fresh: true, speed: 1, reverse: false, tool: "cut"}, "cut",
+      "Click the tape twice to cut it. Then drag the piece between the cuts off the tape.",
+      [cutout()],
+      "Two cuts and the middle gone: the oldest edit there is. The join is where the blade went."),
+    tapestep("Splice", [],
+      {tool: "move", cuts: 3}, "splice",
+      "Drag a piece of tape along the strip to another place. The pieces close up behind it.",
+      [spliced()],
+      "A splice joins any piece to any other. Musique concrete was built like this, a blade and sticky tape at a time."),
+    tapestep("A loop", [],
+      {tool: "loop", loop: "none", second: false}, "loop",
+      "Drag along the tape to pick a short piece, under a second. Its ends join and it goes round.",
+      [looped(0.15, 1)],
+      "A tape loop is a few inches joined end to end. Anything said over and over turns into music."),
+    tapestep("Two loops", [],
+      {tool: "loop", loop: "short", second: true}, "drift",
+      "Drag along the lower tape for a second loop, a little longer or shorter. Listen to the two drift.",
+      [drifting(8)],
+      "Two loops of different lengths never line up the same way twice. Brian Eno made whole records like this."),
+    tapestep("Tape echo", ["gap", "feedback"],
+      {second: false, feedback: 0.35, gap: 0.3}, "echo",
+      "Drag the REC head away from PLAY for a longer echo. Then turn FEEDBACK up until it almost runs away.",
+      [headmoved(), feedingback(0.85)],
+      "The gap between the heads is the delay, the feedback how often it comes round. Every tape echo works so."),
+    tapestep("Wear", ["wear"],
+      {feedback: 0, wear: 0}, "wear",
+      "Give it a little WEAR first, a quarter of the way. Then a lot, nearly all the way.",
+      [worn()],
+      "Wear is saturation, wow and flutter, and hiss. A little warms a sound. A lot makes it a memory of itself."),
+    tapestep("Sound on sound", ["speed", "reverse", "record"],
+      {wear: 0.1, speed: 1, reverse: false}, "sos",
+      "Set another SPEED, or turn it backwards, then press RECORD. That pass goes down over the first.",
+      [overdubbed(1)],
+      "Sound on sound lays each pass over the last. Les Paul made whole bands of himself this way."),
+    tapelisten("Your piece", ["speed", "reverse", "gap", "feedback", "wear", "record", "tools"],
+      {tool: "cut"}, "piece",
+      "Make it yours: cut it, loop it, slow it, echo it and wear it. Let it go round, then FINISH.", 20,
+      "A phrase, a blade, a loop and a tired machine: that is the tape studio. TAPE in TOOLS has more.")
+  ]
+}

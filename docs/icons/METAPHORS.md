@@ -14,9 +14,10 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `studioAcid` | 12, 24 | a silver bass synth with three knobs and a short keyboard | rooms:296, studio.open, racks/acid-box.spl, racks/acid-pair.spl, studios/acid-line.spl, studios/acid.spl |
 | `studioPulse` | 12, 24 | a drum machine with two rows of red and gold pads | studios/pulse.spl |
 | `studioTape` | 12, 24 | a pair of open reels feeding a tape head | looper:173, studios:239, studios/tool-generation-loss.spl, studios/tool-tape-loop.spl, studios/tool-wow-and-flutter.spl, libraries/studios.spl |
+| `studioReel` | 12, 24 | a reel of brown tape, its strip cut by a red splice | studios/tape.spl |
 | `studioOsc` | 12, 24 | a green waveform on an oscilloscope | studios/tool-echo-chamber.spl, studios/tool-octave-filters.spl, studios/tool-oscillator-bank.spl, studios/tool-plate.spl, studios/tool-ring-modulator.spl, studios/tool-wobbulator.spl, ... |
 | `studioGrains` | 12, 24 | a violet wave scattering into grains | studios/tool-grain-cloud.spl, libraries/studios.spl |
-| `studioEast` | 12, 24 | a black modular cabinet with silver knobs and bright patch cables | rooms:291, rooms:294, room.open, drawn in v-sound, page studios, v-studios:56, ... |
+| `studioEast` | 12, 24 | a black modular cabinet with silver knobs and bright patch cables | rooms:291, rooms:294, room.open, drawn in v-sound, page studios, v-studios:57, ... |
 | `studioWest` | 12, 24 | a cream panel with coloured jacks and a folded wave | racks/west-coast.spl, racks/west.spl, studios/west-coast.spl |
 | `studioFux` | 12, 24 | two lines of notes on a staff, one against the other | studios/fux.spl |
 | `studioLoss` | 12, 24 | three fading copies with a folded corner | loss.view, libraries/studios.spl |
@@ -153,7 +154,7 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `open` | 12, 24 | a yellow folder, open | vid.libOpen, dj.load, files DISK BOX, disk.open, file.open, spl:1532, ... |
 | `export` | 12, 24 | a green arrow out of a tray: send it out | vid.render, file.export |
 | `import` | 12, 24 | a blue arrow into a tray: bring it in | vid.artPut, vid.photoPut, audio:21, audio.import, tuning.import, solid.import, ... |
-| `newdoc` | 12, 16, 24 | a clean page, its corner turned, and a green plus: a new one | prog.new, scene.newProg, song.init, file.new, lo-files:34 |
+| `newdoc` | 12, 16, 24 | a clean page, its corner turned, and a green plus: a new one | prog.new, scene.newProg, song.init, file.new, tape.fresh, lo-files:34 |
 | `folder` | 12, 16, 24, 32 | a yellow folder: a category | design.openMenu, presets.cat, fm.import, design.tool, solid.lib, sample.cat, ... |
 | `star` | 12, 16, 24 | a gold star: a preset, a favourite | menu.chipStart, chip.start, chord.suggest, prog.library, menu.progSets, menu.drvPreset, ... |
 | `newnotes` | 12 | a note and a green plus: a new pattern | cell.newNotes |
@@ -205,7 +206,7 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `noteOctaveDown` | 12, 24 | an eight and a downward arrow to lower notes one octave | chord.addBass, drawn in v-chords-voices |
 | `noteSelect` | 12, 24 | a box around two notes to select them | roll.select, sel.set, sel.toggle |
 | `noteCopy` | 12, 24 | overlapping pages for copying notes to the clipboard | sel.copy |
-| `noteCut` | 12, 24 | scissors for cutting notes to the clipboard | sel.cut |
+| `noteCut` | 12, 24 | scissors for cutting notes to the clipboard | sel.cut, tape.cut, tape.out |
 | `notePaste` | 12, 24 | a clipboard holding two notes to paste | sel.paste |
 | `noteRepeat` | 12, 24 | the same pair of notes twice, for a copy immediately after the selection | sel.dup |
 | `noteFlip` | 12, 24 | notes reflected from high to low across the pitch axis | prog.parallel, sel.flip |
@@ -520,7 +521,7 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `clipHalf` | 12, 24 | one speed bar for half speed | prog.time, clip-mangles/01-half.spl |
 | `clipNormal` | 12, 24 | two speed bars for normal speed | clip-mangles/02-normal.spl |
 | `clipDouble` | 12, 24 | three speed bars for double speed | prog.time, clip-mangles/03-double.spl |
-| `clipReverse` | 12, 24 | play the picture backwards | clip-mangles/04-reverse.spl |
+| `clipReverse` | 12, 24 | play the picture backwards | tape.reverse, clip-mangles/04-reverse.spl |
 | `clipForward` | 12, 24 | play the picture forwards | clip-mangles/05-forward.spl |
 | `clipBeat` | 12, 24 | two equal sections of film | clip-mangles/06-quarter.spl |
 | `clipHalfBeat` | 12, 24 | four short sections of film | clip-mangles/07-eighth.spl |

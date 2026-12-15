@@ -386,6 +386,62 @@ module.exports = (H, assert) => {
       C.exec('room.leave'); assert(!A.dj.deck(0).playing && !A.dj.deck(1).playing, 'the decks stop when you leave');
     } finally { A.dj.useClock(null); A.dj.stopAll(); }
   });
+  T['rooms: TAPE teaches the tape by hand: half and double speed, backwards by the reel, two cuts and a piece off, a splice, a loop, a second loop drifting, the echo, wear and sound on sound'] = () => inRoom('tape', async () => {
+    let t = 100; A.tape.useClock(() => t); // (the tape on a clock of the test's own)
+    try {
+      H.frames(1);
+      assert(A.roomTiles().filter(x => x.id === 'tape').length === 2 && H.hit('room.showBtn') && V.spot, 'the lesson room beside the TOOLS studio of the same name, SHOW ME, the rest dimmed');
+      assert(A.tape.state().playing && A.tape.strip(0).secs >= 1.9, 'a phrase on tape, going round from the first second');
+      assert(H.hit('tape.reelL') && H.hit('tape.rechead') && H.hit('tape.speed') && H.hit('tape.rev') && H.hit('tape.fb') && H.hit('tape.wear') && H.hit('tape.record'), 'the reels, the heads and the big controls');
+      assert(!H.hit('tape.strip'), 'a step that only listens: the tape is to look at');
+      const go = (/** @type {number} */ k) => { C.exec('room.step', { k }); A.roomTape(); H.frames(1); }, done = (/** @type {number} */ k) => { A.roomTick(); return !!U.room.done[k]; };
+      const strip = () => H.hit('tape.strip'), at = (/** @type {number} */ f) => [strip().x + strip().w * f, strip().y + strip().h / 2];
+      // speed: half, held a moment, then double
+      go(1); C.exec('tape.speed', { value: 0.5 }); assert(!done(1), 'held a moment first'); assert(/HOLD IT THERE/.test(A.roomTape().hint), A.roomTape().hint);
+      t += 1.5; assert(done(1) && U.room.step === 2, 'half speed, and on by itself'); assert.strictEqual(A.tape.state().speed, 1, 'the next starts as recorded');
+      C.exec('tape.speed', { value: 1.3 }); assert(/FASTER/.test(A.roomTape().hint)); C.exec('tape.speed', { value: 2 }); A.roomTick(); t += 1.5; assert(done(2), 'double');
+      assert.strictEqual(A.roomScore(), null, 'a step done, the next said');
+      // backwards: a reel turned the other way by hand
+      go(3); { const r = H.hit('tape.reelL'), cx = r.x + r.w / 2, cy = r.y + r.h / 2; H.frames(1); H.down(cx, r.y + 4); for (let i = 1; i <= 8; ++i) { const a = -Math.PI / 2 - i * Math.PI / 8; H.move(cx + Math.cos(a) * r.w * 0.4, cy + Math.sin(a) * r.h * 0.4); } H.up(cx - r.w * 0.4, cy); }
+      assert(A.tape.state().rev, 'the reel turned against the way it goes: backwards'); A.roomTick(); t += 1.5; assert(done(3), 'heard backwards');
+      // a cut: two clicks on the tape, the piece between dragged off
+      go(4); const len0 = A.tape.strip(0).len; assert(!A.tape.state().rev && H.hit('tape.tool.cut'), 'forwards again, the tools');
+      H.click(...at(0.3)); H.click(...at(0.6)); assert.strictEqual(A.tape.strip(0).cuts.length, 2, 'two cuts'); assert(!done(4) && /DRAG A PIECE/.test(A.roomTape().hint), A.roomTape().hint);
+      { const [x, y] = at(0.45); H.drag(x, y, x + 4, y + 70); }
+      assert(A.tape.strip(0).len < len0 * 0.75 && done(4), 'the middle taken out: ' + A.tape.strip(0).len + ' of ' + len0);
+      // a splice: the first piece dragged to the end
+      go(5); const ps = A.tape.strip(0).pieces; assert(ps.length >= 4, 'cut into pieces for this step');
+      const first = A.tape.strip(0).peaks.slice(0, 20).join();
+      { const [x, y] = at(0.05); H.drag(x, y, strip().x + strip().w - 4, y); }
+      assert(done(5) && A.tape.strip(0).peaks.slice(0, 20).join() !== first, 'spliced elsewhere');
+      // a loop: a drag along the tape
+      go(6); { const [x0, y] = at(0.3), [x1] = at(0.55); H.drag(x0, y, x1, y); }
+      const lp = A.tape.strip(0).loop; assert(lp && (lp[1] - lp[0]) / A.tape.RATE > 0.15 && (lp[1] - lp[0]) / A.tape.RATE < 1, 'a short loop: ' + JSON.stringify(lp)); assert(done(6));
+      // two loops: the lower tape, another length, heard drifting
+      go(7); assert(A.tape.strip(1).on && H.hit('tape.stripB'), 'the second tape');
+      { const s = H.hit('tape.stripB'); H.drag(s.x + 4, s.y + s.h / 2, s.x + s.w * 0.45, s.y + s.h / 2); }
+      const d = A.tape.drift(); assert(Math.abs(d.la - d.lb) > 0.05, 'two lengths: ' + d.la + ' ' + d.lb); assert(!done(7), 'heard a while first');
+      t += 9; assert(done(7), 'drifting'); assert(A.tape.drift().meet > 0, 'and when they meet again');
+      // the echo: the REC head dragged away from PLAY, the feedback up until it nearly runs away
+      go(8); assert(!A.tape.strip(1).on, 'one tape again'); { const h = H.hit('tape.rechead'), [x, y] = H.center(h); H.drag(x, y, x + 60, y); }
+      assert(A.tape.state().gap > 0.35, 'a longer delay: ' + A.tape.state().gap); C.exec('tape.feedback', { value: 0.6 }); A.roomTick(); t += 2; assert(!done(8), 'not yet near running away');
+      C.exec('tape.feedback', { value: 0.92 }); A.roomTick(); t += 1.5; assert(done(8), 'nearly running away');
+      // wear: a little, then a lot (a lot first is not a little)
+      go(9); C.exec('tape.wear', { value: 0.9 }); A.roomTick(); t += 2; assert(!done(9) && /LESS/.test(A.roomTape().hint), A.roomTape().hint);
+      C.exec('tape.wear', { value: 0.3 }); A.roomTick(); t += 1.5; A.roomTick(); assert.strictEqual(A.roomScore()?.text, '1 OF 2 DONE', 'a little');
+      C.exec('tape.wear', { value: 0.9 }); A.roomTick(); t += 1.5; assert(done(9), 'then a lot');
+      // sound on sound: a pass as recorded is no new sound; half speed, then RECORD
+      go(10); const layers = A.tape.strip(0).layers; C.exec('tape.record'); assert(!done(10), 'the same speed: nothing new');
+      C.exec('tape.speed', { value: 0.5 }); H.clickId('tape.record'); assert(done(10) && A.tape.strip(0).layers === layers + 2, 'an octave down over the first');
+      // the last: your own, heard round, then FINISH; the tools all there
+      go(11); assert(H.hit('tape.tool.loop') && H.hit('tape.fresh'), 'every tool'); C.exec('tape.fresh'); assert(!A.tape.strip(0).cuts.length && A.tape.strip(0).len === len0, 'NEW TAPE: the phrase back whole');
+      C.exec('tape.play'); assert(!A.tape.state().playing, 'STOP stops the reels'); A.roomTick(); assert(!A.tape.state().playing, 'and the room leaves them stopped'); C.exec('tape.play'); assert(A.tape.state().playing);
+      // SHOW ME: done once while you watch, then put back
+      go(1); const p = C.exec('room.show'); for (let i = 0; i < 200 && U.room.busy; ++i) { H.wait(250); await H.tick(1); } await p;
+      assert.strictEqual(U.room.phase, 'do'); assert.strictEqual(A.tape.state().speed, 1, 'the speed put back after the show');
+      C.exec('room.leave'); assert(!A.tape.state().playing, 'the tape stops when you leave');
+    } finally { A.tape.useClock(null); A.tape.stop(); }
+  });
   T['rooms: DJ DECKS is a studio tile that opens the DJ page: two decks, a mixer, and the decks stop when you go elsewhere'] = async () => {
     try {
       assert(A.roomTiles().some(x => x.id === 'dj-decks' && x.tag === 'TOOLS'), 'the tile');

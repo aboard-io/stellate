@@ -43,7 +43,8 @@ function draw(r) {
     { const all = G.wrap(t.about, tw - 20, 'ui'), n = Math.max(1, Math.floor((th - 70) / 14)), shown = all.slice(0, n); if (all.length > n) shown[n - 1] = G.fit(shown[n - 1] + '…', tw - 18, 'ui'); // (cut short: it says so)
       shown.forEach((line, j) => K.elide('st.about' + i + '.' + j, x + 10, y + 68 + j * 14, tw - 18, line, 'ink', 'ui')); }
     const cmd = t.kind === 'room' ? 'room.open' : 'studio.open'; // (the loops and the tools: a HI-RES screen each, v-studio-tools.js)
-    K.region(x, y, tw, th, { id: 'st.tile.' + t.id, cursor: 'hand', cmd, args: { name: t.id }, tip: 'Open the ' + t.title + ' studio',
+    const same = t.kind !== 'room' && tiles.some(o => o !== t && o.id === t.id); // (TAPE: the lesson room and the TOOLS studio share a name)
+    K.region(x, y, tw, th, { id: 'st.tile.' + t.id + (same ? '.' + t.kind : ''), cursor: 'hand', cmd, args: { name: t.id }, tip: 'Open the ' + t.title + ' studio',
       click: () => C.exec(cmd, { name: t.id }) });
   });
 }
