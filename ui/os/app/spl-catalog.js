@@ -2017,7 +2017,7 @@ window.S88App.splMetadata = {
   "studios/acid-line": {
     "title": "Acid Line",
     "icon": "studioAcid",
-    "about": "Build the beat, write a bass line that slides and squelches, then answer it with a second box"
+    "about": "Build the beat, write a bass line that squelches, then answer it"
   },
   "studios/acid": {
     "title": "Acid",

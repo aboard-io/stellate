@@ -6337,6 +6337,14 @@
    ]
   },
   {
+   "id": "5caa38fe84",
+   "text": "Build the beat, write a bass line that squelches, then answer it",
+   "at": [
+    "studios/acid-line:3 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "5cd88e45e1",
    "text": "First species: one note against each cantus note, every pair a consonance. Start and end on a perfect interval.",
    "at": [
@@ -6778,14 +6786,6 @@
     "clip-mangles/02-normal:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "63d5151e66",
-   "text": "Build the beat, write a bass line that slides and squelches, then answer it with a second box",
-   "at": [
-    "studios/acid-line:3 @about"
-   ],
-   "max": 180
   },
   {
    "id": "63d66b6b4a",
