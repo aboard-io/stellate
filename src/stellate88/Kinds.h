@@ -143,6 +143,7 @@ extern const Model FOF, VOSIM, LPC, LPC_SAMPLE;                              // 
 extern const Model BUTTERFLY, SPIRAL, LOGISTIC, BOOMERANG;                         // Chaos.cpp
 extern const Model FM6_CLEAN, FM6_VINTAGE;                                   // Fm6.cpp (section 70)
 extern const Model FM4_CLEAN, FM4_VINTAGE;                                   // Fm4.cpp
+extern const Model SAX_SOPRANO, SAX_ALTO, SAX_TENOR, SAX_BARITONE;         // Reed.cpp (WIND)
 
 } // namespace kind
 } // namespace s88

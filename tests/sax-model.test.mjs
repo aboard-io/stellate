@@ -1,0 +1,162 @@
+// The simulated saxophone (WIND SAX, src/stellate88/Reed.cpp, docs/WIND.md) through the wasm engine, measured with
+// tools/wind_measure.mjs: it is silent below the breath's threshold and speaks above it, brighter and louder blown
+// harder; every note of the range in tune, the second register an octave up through the register hole; a tongued
+// note starts faster than a breathed one; a slur on a MONO track joins the notes without a gap; the growl puts
+// sidebands round each harmonic; NOISE puts air in the tone; a bitten lip chokes the reed; the four sizes; finite,
+// silent after the release, deterministic; and what a voice costs.
+//   node tests/sax-model.test.mjs
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { analyse, fft } from '../tools/wind_measure.mjs';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const require = createRequire(import.meta.url);
+const S88Engine = require(join(root, 'ui/s88engine.js'));
+const wasmBinary = readFileSync(join(root, 'ui/s88engine.wasm'));
+const patches = JSON.parse(readFileSync(join(root, 'ui/presets/patches.json'), 'utf8'));
+const sr = 48000, block = 128;
+
+/** Plays `notes` ([{t, key, vel, off}], seconds) on a fresh engine, patch `preset` with operator A's fields `op`
+ * changed; the track MONO if `mono`. Returns the left channel. */
+async function play({ preset = 'MODEL TENOR', op = {}, notes, secs, mono = false, mod = null }) {
+  const m = await S88Engine({ wasmBinary, print() {}, printErr() {} });
+  const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
+  m._s88_init(sr, block);
+  const call = (cmd, ...args) => { const a = str(cmd), b = str(JSON.stringify(args)); m._s88_call(a, b); m._free(a); m._free(b); };
+  const found = patches.find(p => p.name === preset);
+  assert(found, 'a preset named ' + preset);
+  const patch = JSON.parse(JSON.stringify(found.patch));
+  Object.assign(patch.ops[0], op);
+  if (mod) patch.mod = mod;
+  call('setSong', JSON.stringify({ tracks: [{ patch, midiCh: 1, sends: [0, 0, 0], mode: mono ? 1 : 0 }] }));
+  const total = Math.ceil(secs * sr / block) * block, out = new Float32Array(total);
+  const ev = [];
+  for (const n of notes) { ev.push([n.t, 0x90, n.key, n.vel ?? 100]); ev.push([n.off, 0x80, n.key, 0]); }
+  ev.sort((a, b) => a[0] - b[0]);
+  for (let i = 0, e = 0; i < total; i += block) {
+    while (e < ev.length && ev[e][0] * sr < i + block) { m._s88_midi(0, ev[e][1], ev[e][2], ev[e][3]); ++e; }
+    m._s88_process(block);
+    const p = m._s88_out_left() >> 2;
+    out.set(m.HEAPF32.subarray(p, p + block), i);
+  }
+  return out;
+}
+const note = (key, opt = {}) => play({ notes: [{ t: 0, key, vel: opt.vel ?? 100, off: opt.dur ?? 1.5 }], secs: (opt.dur ?? 1.5) + (opt.tail ?? 0.5), ...opt });
+const hz = key => 440 * 2 ** ((key - 69) / 12);
+const cents = (f, key) => 1200 * Math.log2(f / hz(key));
+const rmsDb = (x, a, b) => { let s = 0; for (let i = Math.round(a * sr); i < Math.round(b * sr); ++i) s += x[i] * x[i]; return 10 * Math.log10(s / Math.max(1, Math.round((b - a) * sr)) + 1e-30); };
+const sustain = (x, key, dur = 1.5) => analyse(x.subarray(0, Math.round(dur * sr)), sr, { f0: hz(key), maxH: 80 }).summary;
+const results = [];
+const check = (what, ok, detail) => { results.push([what, detail]); assert(ok, `${what}: ${detail}`); };
+
+// 1. Finite, silent after the release, deterministic
+{
+  const a = await note(56, { tail: 1 }), b = await note(56, { tail: 1 });
+  check('finite', a.every(Number.isFinite), 'every sample a number');
+  const peak = a.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
+  check('peak under full scale', peak < 1 && peak > 0.02, 'peak ' + peak.toFixed(3));
+  check('silent after the release', rmsDb(a, 2.3, 2.5) < -80, rmsDb(a, 1.85, 2.0).toFixed(1) + ' dB 350 ms after the release, ' + rmsDb(a, 2.3, 2.5).toFixed(1) + ' dB 800 ms after');
+  check('deterministic', a.every((v, i) => v === b[i]), 'two renders the same to the sample');
+}
+
+// 2. The breath's threshold: too little and no tone; over it the note speaks; harder, louder and brighter
+{
+  const lv = [];
+  for (const pos of [10, 20, 40, 60, 80, 100, 120]) {
+    const x = await note(56, { op: { pos } }), s = sustain(x, 56);
+    lv.push({ pos, level: +rmsDb(x, 0.5, 1.4).toFixed(1), f0: s.f0 || 0, centroid: s.centroid?.harmonics });
+  }
+  const sounding = lv.filter(r => r.level > -40 && Math.abs(cents(r.f0, 56)) < 40);
+  check('no tone at a tenth of the breath', lv[0].level < -60, `BREATH 10: ${lv[0].level} dBFS`);
+  check('the threshold between 8 and 35 % of BREATH', sounding.length && sounding[0].pos >= 20 && sounding[0].pos <= 40, 'first speaks at BREATH ' + (sounding[0]?.pos) + ': ' + lv.map(r => r.pos + ':' + r.level).join(' '));
+  const lo = lv.find(r => r.pos === 60), hi = lv.find(r => r.pos === 120);
+  check('louder blown harder', hi.level > lo.level + 1, `${lo.level} -> ${hi.level} dBFS`);
+  check('brighter blown harder', hi.centroid > lo.centroid * 1.1, `centroid ${lo.centroid} -> ${hi.centroid} harmonics`);
+}
+
+// 3. In tune across the range, the second register an octave over the first (the register hole)
+{
+  const off = [];
+  for (const key of [44, 46, 48, 50, 52, 54, 56, 58, 60, 62, 64, 66, 68, 70, 72]) {
+    const s = sustain(await note(key, { vel: 90 }), key);
+    off.push([key, Math.round(cents(s.f0, key))]);
+  }
+  const worst = off.reduce((m, [, c]) => Math.max(m, Math.abs(c)), 0);
+  check('the tenor in tune, Ab2 to C5', worst < 30, off.map(([k, c]) => k + ':' + c).join(' '));
+  const a = sustain(await note(50), 50), b = sustain(await note(62), 62); // (D: the low fingering, and with the octave key)
+  check('the octave key sounds the octave', Math.abs(1200 * Math.log2(b.f0 / a.f0) - 1200) < 30, `${a.f0} -> ${b.f0} Hz`);
+}
+
+// 4. The sizes: each preset's middle note in tune, each a different colour
+{
+  const sizes = [['MODEL SOPRANO', 68], ['MODEL ALTO', 61], ['MODEL TENOR', 56], ['MODEL BARI', 49]];
+  for (const [preset, key] of sizes) {
+    const s = sustain(await note(key, { preset }), key);
+    check(preset + ' in tune', Math.abs(cents(s.f0, key)) < 30, `${key}: ${Math.round(cents(s.f0, key))} c, centroid ${s.centroid?.hz} Hz, level ${s.level}`);
+  }
+}
+
+// 5. Articulation: a hard tongue starts the note sooner than the breath alone
+{
+  // (from the key to within 6 dB of the held level, in 5 ms steps)
+  const rise = x => { const held = rmsDb(x, 0.8, 1.2); for (let t = 0; t < 1; t += 0.005) if (rmsDb(x, t, t + 0.005) > held - 6) return Math.round(t * 1000); return 1000; };
+  const t = rise(await note(56, { op: { cons: 95 } })), b = rise(await note(56, { op: { cons: 0 } }));
+  check('tongued attack faster than breathed', t < b * 0.8, `TONGUE 95: ${t} ms, TONGUE 0: ${b} ms to within 6 dB`);
+}
+
+// 6. Legato on a MONO track: the second note slurred in, no gap; struck again on a POLY track it starts over
+{
+  const notes = [{ t: 0, key: 56, vel: 100, off: 0.85 }, { t: 0.8, key: 58, vel: 100, off: 1.6 }];
+  const slur = await play({ notes, secs: 2, mono: true });
+  let dip = 0;
+  for (let t = 0.75; t < 0.95; t += 0.005) dip = Math.min(dip, rmsDb(slur, t, t + 0.01) - rmsDb(slur, 0.6, 0.7));
+  check('a slur holds the tone', dip > -6, `deepest dip ${dip.toFixed(1)} dB at the change`);
+  const s2 = analyse(slur.subarray(Math.round(1.1 * sr), Math.round(1.6 * sr)), sr, { f0: hz(58) }).summary;
+  check('the slur reaches the new note', Math.abs(cents(s2.f0, 58)) < 30, `${s2.f0} Hz`);
+}
+
+// 7. The growl: the hum (about 115 Hz) puts sidebands between the harmonics
+{
+  const side = x => {
+    const N = 1 << 15, re = new Float64Array(N), im = new Float64Array(N);
+    for (let i = 0; i < N; ++i) re[i] = x[Math.round(0.4 * sr) + i] * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / N));
+    fft(re, im);
+    const mag = f => { const k = Math.round(f * N / sr); let m = 0; for (let j = k - 3; j <= k + 3; ++j) m = Math.max(m, Math.hypot(re[j], im[j])); return m; };
+    const f0 = hz(56);
+    return 20 * Math.log10((mag(f0 + 115) + mag(f0 - 115) + 1e-12) / (mag(f0) + 1e-12));
+  };
+  const plain = side(await note(56)), growl = side(await note(56, { op: { snap: 80 } }));
+  check('growl sidebands at f0 +- 115 Hz', growl > plain + 12 && growl > -30, `sidebands ${plain.toFixed(1)} dB -> ${growl.toFixed(1)} dB under the fundamental`);
+}
+
+// 8. NOISE: air in the tone
+{
+  const a = sustain(await note(56, { op: { breath: 0 } }), 56), b = sustain(await note(56, { op: { breath: 90 } }), 56);
+  check('NOISE raises the noise', b.nhrDb > a.nhrDb + 6, `NHR ${a.nhrDb} -> ${b.nhrDb} dB`);
+}
+
+// 9. EMBOUCHURE: bitten shut, the reed chokes
+{
+  const s = await note(56, { op: { posY: 127 } });
+  check('a bitten reed chokes', rmsDb(s, 0.5, 1.4) < -60, rmsDb(s, 0.5, 1.4).toFixed(1) + ' dBFS');
+}
+
+// 10. VOCAL TRACT: the throat tuned near the note lets an altissimo note speak that the open throat cannot
+{
+  const open = sustain(await note(78, { op: { posZ: 40, pos: 100 } }), 78), tuned = sustain(await note(78, { op: { posZ: 110, pos: 100 } }), 78);
+  check('the tract brings out the altissimo', Math.abs(cents(tuned.f0, 78)) < 50 && Math.abs(cents(open.f0, 78)) > 300, `open ${Math.round(cents(open.f0, 78))} c, tuned ${Math.round(cents(tuned.f0, 78))} c`);
+}
+
+// 11. The cost of a voice: seconds of one held note rendered a second of CPU (the wasm, this machine; reported)
+{
+  const t0 = process.hrtime.bigint();
+  await play({ notes: [{ t: 0, key: 56, vel: 100, off: 9.5 }], secs: 10 });
+  const secs = Number(process.hrtime.bigint() - t0) / 1e9;
+  results.push(['cost', `10 s of one voice in ${secs.toFixed(2)} s (${(10 / secs).toFixed(0)}x real time, the engine included)`]);
+  assert(secs < 10, 'one voice runs faster than real time');
+}
+
+for (const [what, detail] of results) console.log(`ok  ${what}: ${detail}`);

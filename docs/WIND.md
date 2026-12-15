@@ -379,18 +379,18 @@ Pitches are concert (sounding), MIDI numbers in brackets.
 
 From the recordings in `ui/samples.wav` (one dynamic, one take a note: **measured**, steady part = each sample's loop):
 
-| note | f0 | centroid (harmonics, Hz) | NHR dB | attack 10-90 % | spectral knee |
-|---|---|---|---|---|---|
-| ALTO 54 | 183 | 6.7, 1230 | -36.8 | 29 ms | (irregular) |
-| ALTO 62 | 293 | 4.9, 1433 | -33.0 | 47 ms | 2.2 kHz, -22 dB/oct above |
-| ALTO 76 | 656 | 2.3, 1515 | -34.2 | 22 ms | 1.7 kHz, -20 dB/oct |
-| TENOR 44 | 104 | 9.7, 1007 | -26.1 | 27 ms | 2.2 kHz, -20 dB/oct |
-| TENOR 56 | 208 | 8.1, 1680 | -27.0 | 27 ms | 2.2 kHz, -14 dB/oct |
-| TENOR 72 | 523 | 4.1, 2156 | -45.2 | 12 ms | 2.1 kHz, -14 dB/oct |
-| TENOR 84 | 1047 | 2.4, 2471 | -38.8 | 8 ms | |
-| BARI 40 | 82 | 12.8, 1050 | -22.3 | 14 ms | (fundamental and 2nd 30 dB under the 3rd) |
-| BARI 48 | 131 | 8.4, 1097 | -32.9 | 16 ms | 1.9 kHz, -16 dB/oct |
-| BARI 57 | 220 | 7.4, 1633 | -27.1 | 14 ms | |
+| note | f0 | centroid (harmonics, Hz) | NHR dB | attack 10-90 % | spectral knee | WIND SAX (MODEL preset, velocity 100): centroid; NHR; attack; tuning |
+|---|---|---|---|---|---|---|
+| ALTO 54 | 183 | 6.7, 1230 | -36.8 | 29 ms | (irregular) | 5.8, 1069; -28.4; 76 ms; -4 c |
+| ALTO 62 | 293 | 4.9, 1433 | -33.0 | 47 ms | 2.2 kHz, -22 dB/oct above | 4.8, 1397; -31.9; 53 ms; -14 c |
+| ALTO 76 | 656 | 2.3, 1515 | -34.2 | 22 ms | 1.7 kHz, -20 dB/oct | 2.5, 1623; -29.4; 48 ms; -9 c |
+| TENOR 44 | 104 | 9.7, 1007 | -26.1 | 27 ms | 2.2 kHz, -20 dB/oct | 8.3, 865; -24.5; 236 ms; +2 c |
+| TENOR 56 | 208 | 8.1, 1680 | -27.0 | 27 ms | 2.2 kHz, -14 dB/oct | 5.2, 1065; -29.9; 70 ms; -10 c |
+| TENOR 72 | 523 | 4.1, 2156 | -45.2 | 12 ms | 2.1 kHz, -14 dB/oct | 2.7, 1391; -29.3; 54 ms; 0 c |
+| TENOR 84 | 1047 | 2.4, 2471 | -38.8 | 8 ms | | does not speak (altissimo: 397 c flat, a lower register) |
+| BARI 40 | 82 | 12.8, 1050 | -22.3 | 14 ms | (fundamental and 2nd 30 dB under the 3rd) | 6.8, 558; -26.1; 273 ms; 0 c |
+| BARI 48 | 131 | 8.4, 1097 | -32.9 | 16 ms | 1.9 kHz, -16 dB/oct | 5.5, 719; -28.9; 716 ms (cracked, caught); -5 c |
+| BARI 57 | 220 | 7.4, 1633 | -27.1 | 14 ms | | 4.2, 915; -31.1; 112 ms; -6 c |
 
 Targets drawn from these and the literature:
 
@@ -583,6 +583,7 @@ here.
 | FRENCH HORN key 53 | +0.6 | 0.08 | -1.7 | 1.24 1.09 0.61 0.75 1.3 1.04 1.31 1.13 |
 | TUBA key 41 | +0.2 | 0.21 | -0.3 | 0.96 0.96 0.94 0.99 0.98 0.96 0.79 0.85 |
 | REED PIPE key 60 | -0.3 | -0.07 | -0.4 | odd ones about 1, even ones noise (absent) |
+| MODEL TENOR key 56 (WIND SAX) | +2.3 | 0.96 | +0.2 | 1.05 1.41 1.38 1.75 1.49 1.7 2.83 1.76 |
 
 **CPU, roughly.** The whole wasm engine rendering one held note of REED PIPE, TENOR SAX PLAYED or TRUMPET at 48 kHz
 took 2.4 to 2.5 % of one core on this machine, setup included (loading the 20 MB sample library), best of three. This
@@ -592,6 +593,94 @@ does not isolate one voice. The budget tools should, on a quiet machine, when th
 necessary, not sufficient: the attack's character (the bark of a tongued forte, the breathiness of a subtone), whether
 the growl sounds like a voice through a horn or a ring modulator, whether the slots feel like a trumpet's under the
 hand, and whether the brassiness sounds like a trombone's blare or like distortion. Those need ears, and a player.
+
+## 6. Built: WIND SAX (`src/stellate88/Reed.cpp`, `Bore.h`)
+
+A kind of its own, WIND, cost 3; its four models are the four sizes, SOPRANO, ALTO, TENOR and BARITONE, one
+simulation with the geometry interpolated (the size is the MODEL row, not a knob: a card holds seven knobs). No
+unison (a player is one voice). It owns its envelope: the
+operator's ADSR is the breath (the attack the lungs, the release the breath let go), and the note lasts until the
+horn is quiet. Every constant below that is not cited was fitted here, by the measurements in this section.
+
+**The reed** (2.2). A mass on a spring, the reed's opening `y` (1 at rest, 0 on the lay), its own resonance 1.8 to
+3.2 kHz by size, harder reeds higher (REED), damped by the lip (more for a loose lip). Pushed shut by the pressure
+across it; on the lay it stops dead (an inelastic stop) and lies there until the pressure lets it go. The flow
+through the slit is Bernoulli's, `u = zeta y sqrt|pm - p|`, solved in closed form each sample with the bore's answer
+(Guillemain, Kergomard and Voinier 2005), plus the reed's own swept flow and turbulence proportional to the flow.
+gamma is the mouth pressure over the closure pressure; the closure pressure is the reed's stiffness times its
+opening, so a tight lip shuts at less breath and a soft reed at less than a hard one.
+
+**The bore** (2.3, 2.4). The cone as the "cylindrical saxophone" (Ollivier, Dalmont and Kergomard 2004): at the reed two open pipes in parallel, the bore and the missing apex, so every harmonic is a
+resonance. The bore's far end reflects through a low-pass at the tone-hole lattice's cutoff (800 Hz tenor to 1300 Hz
+soprano; the bell's cutoff on the lowest four notes, which radiate from the bell alone); a part of the wave over the
+cutoff still comes back (from further down and the bell). The walls' loss rises as the root of frequency (the
+integral of 3e-5 sqrt(f) / r along the cone, fitted by a one-pole at the note and four times it). Every filter's phase
+delay at the note is taken off its line, so the note plays in tune. The register key is a small hole at the middle of
+the cone (a node of the second resonance), a leak whose flow is low-passed by its inertance; the altissimo vents sit
+at a third or a quarter. What leaves the horn is the end's flow, differentiated by its radiation (a high-pass under
+the bell's cutoff), plus the air at the mouthpiece.
+
+`Bore.h` holds the parts brass will reuse: the delay line and its Lagrange reading, the biquads that know their own
+phase delay, the wall loss of a cone, the side hole.
+
+**The player** (2.5). Breath: the operator's envelope times BREATH (`pos`) and velocity. A player playing softly
+closes the reed's opening with the lip as the breath falls, so the breath moves the mouth pressure and the opening
+together: soft is quiet and dark, loud is open and bright (the flow's share of the opening falls faster than the
+opening: fitted). The breath's support builds from a little over the threshold (faster behind a tongue), as a
+player starts a note; blown at once to full, a cone overblows the octave. An ear listens in the mouthpiece: if the
+octave over the note is louder than the note for 30 ms in its first two seconds, the breath is let go under the
+threshold for a moment, the jaw dropped a little, and the note found again (three tries: a bitten lip squeaks on).
+The tongue presses the reed shut at a struck note and comes away as the breath builds behind it (TONGUE: from the
+breath alone to a hard tongue, with an accent at velocity); a tongued player stops the note with the tongue. On a MONO
+track a held note slurs: the fingers move and the tongue stays put. LIP is the embouchure: its rest opening,
+damping and give (a looser lip, a longer apex, a lower note), the control's travel squared so the middle is relaxed,
+and at the top a bite that closes the reed and chokes it. The scoop: the lip settles over the first 0.4 s, so a note
+starts a little flat and dark. GROWL hums into the horn at about 115 Hz, modulating the mouth pressure. THROAT
+puts a resonance upstream, from an open throat to tuned near the note (Chen, Smith and Wolfe 2008). NOISE is the air.
+The knobs: BREATH, LIP, REED, TONGUE, NOISE, GROWL, THROAT (the names asked for, EMBOUCHURE and VOCAL TRACT, are
+over the card's eight letters).
+
+**How it answers the keyboard.** Velocity: the attack's breath and the tongue's accent. Pressure (aftertouch): more
+breath (the presets route PRESSURE to TABLE X, which is BREATH). The mod wheel: the jaw's vibrato (MOD WHEEL to LFO 1
+AMOUNT; LFO 1 to PITCH and to TABLE Y, the LIP). Pitch bend: the model reads a bend as the lip and the throat,
+looser and lower down. Legato: a MONO track slurs held notes.
+
+**Presets** (`ui/spl/presets/patches/lead.spl`, no samples): MODEL SOPRANO, MODEL ALTO, MODEL TENOR, MODEL BARI,
+MODEL TENOR SUBTONE (a ballad: loose lip, soft breath, more air, breathed attacks), MODEL TENOR GROWL (rock: the hum,
+hard breath, tongued), MODEL ALTO FUNK (a firm lip, a hard reed, every note hit with the tongue and stopped short).
+Operator presets, category WIND, in `ui/spl/presets/ops/kinds.spl`. The sampled saxophones are kept.
+
+**Measured** (`node tests/sax-model.test.mjs`, the wasm; the tool as in part 5):
+
+| BEHAVIOUR | result |
+|---|---|
+| 1. threshold | no tone at BREATH 10 and 20 (-83, -77 dBFS); speaks at 40; a pressure ramp 0..1 starts the tone between 0.2 and 0.3 |
+| 2. brighter with breath | centroid 5.7 to 7.8 harmonics from BREATH 60 to 120, 7 dB louder; by velocity +2.3 harmonics a 10 dB (r 0.96); on the ramp 4.3 to 6.7 harmonics over 10 dB |
+| 3. choke | LIP 127: -131 dBFS; 120 squeaks at the octave |
+| 4. octave with the register key | D 146.65 Hz to 292.63 Hz (4 cents short of an octave) |
+| 5. all harmonics | the 2nd within 1 dB of the 1st (tenor 56) |
+| 7. tonguing | to within 6 dB of the held level: TONGUE 95 45 ms, TONGUE 0 135 ms; a slur on MONO dips 0.4 dB |
+| 8. jaw vibrato | MODEL TENOR with the LFO: 4.9 Hz, 19.5 cents, level 0.6 dB, brightness 0.1 harmonics p-p |
+| 9. flatter when louder | -3 cents from a ramp's 0.3 to 1 (about -6.5 cents a 10 dB on that ramp; by velocity +0.2) |
+| 10. subtone | MODEL TENOR SUBTONE: NHR -23 dB, centroid 5.1 harmonics (wanted above -20 dB and under 3: not met) |
+| 11. growl | sidebands at f0 +- 115 Hz 13 dB under the fundamental (72 dB without), pitch kept |
+| 12. altissimo with the tract | key 78 on the tenor: open throat 563 cents low (a lower register), THROAT 110: 27 cents |
+| 23. safe | finite; 800 ms after the release -114 dBFS; the same twice to the sample |
+| tuning | tenor Ab2 to C5 within 12 cents; the four presets' middle notes -19 to -6 cents |
+| cost | 214 ns a sample a voice native (`build/s88kinds --time`), as FM4; the wasm engine with one voice 47 times real time |
+
+**What is not done, or not met.** The regimes are close to one another, as a real cone's are (the first resonance of
+a low note is weaker than the second): with a tight lip (LIP over about 64) or full breath the lowest notes
+crack to the octave and the ear catches them late or not at all; the lowest two notes of the baritone's second
+register overblow at the default lip. The fixes that hold this together (the apex 2.6 times long on the low notes, the
+breath's support built from the threshold, the ear) are fitted, not physics. Altissimo speaks only for the lowest
+notes over the second register, and only with the tract tuned (measured at key 78 on the tenor). Subtone is not dark
+enough. The attack of a breathed or a cracked-and-caught note is slow (bari 48: 716 ms). Bends with the tract
+(BEHAVIOUR 13) are not measured. Brass is the next stage: its lips, slots and brassiness (2.6 to 2.9) are not built.
+
+**What a listener must still decide.** Whether it sounds like a saxophone: the bark of a tongued forte, the breath of
+the subtone, whether the growl is a voice in a horn or a ring modulator, whether the crack-and-catch on a low note
+sounds like a player or a fault, and how the four sizes sit against the sampled ones.
 
 ---
 
@@ -627,6 +716,7 @@ hand, and whether the brassiness sounds like a trombone's blare or like distorti
   effects. Application to the sound synthesis of loud tones. Acta Acustica 86, 725-736.
 - Myers, A., Pyle, R. W., Gilbert, J., Campbell, D. M., Chick, J. P. and Logie, S. (2012). Effects of nonlinear sound
   propagation on the characteristic timbres of brass instruments. JASA 131(1), 678-688.
+- Nederveen, C. J. (1969). Acoustical Aspects of Woodwind Instruments. Frits Knuf, Amsterdam.
 - Ollivier, S., Dalmont, J.-P. and Kergomard, J. (2004). Idealized models of reed woodwinds. Part I: Analogy with the
   bowed string. Acta Acustica 90, 1192-1203.
 - Pyle, R. W. (2010). The influence of mouthpiece cup shape on "brassiness". Proc. Second Vienna Talk, 117-120

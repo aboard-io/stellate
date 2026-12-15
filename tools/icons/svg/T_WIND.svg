@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>T_WIND</title>
+  <path d="M6 2.5l3 2v12a4 4 0 0 0 8 0V9"/>
+  <path d="M14 6.5h6l-3 3z" style="fill:var(--accent,#db7)"/>
+  <circle cx="9" cy="10" r="0.8" fill="currentColor" stroke="none"/>
+  <circle cx="9" cy="13.5" r="0.8" fill="currentColor" stroke="none"/>
+</svg>
