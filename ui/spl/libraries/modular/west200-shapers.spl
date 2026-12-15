@@ -1,0 +1,261 @@
+# THE WEST 200 modules, what shapes a sound: the 292 quad low pass gate (and the 208's pair), the 291 filter, the 285
+# frequency shifter and balanced modulator, the 296 spectral processor, the 277 delay and the 207 mixer. A library
+# (use "west200" brings it with the rest).
+use "racks"
+
+# ---- the low pass gates
+
+# N low pass gates in module M, each a lamp and its cell: CV plus OFFSET opens it at once and it lets go slowly, the
+# lamp's slow fall (FALL ms), quick from the top and long at the bottom. MODE 0 opens a filter and the level together,
+# 1 the level alone (a gate), 2 the filter alone (a low pass). Its filter's cutoff is a harmonic, so it opens as far
+# up the keyboard at every key
+def gatesbody(m, n)
+  let j = {}
+  for k in range(n)
+    let c = str(k + 1)
+    let off = node(m, "off" + c, "NUMBER", "", "", "v=OFFSET " + c)
+    let cv = node(m, "cv" + c, "ADD", "a=CV " + c, "", "")
+    let g = node(m, "lpg" + c, "LPG", "in=IN " + c, "out=OUT " + c, "mode=MODE " + c + ",fall=FALL " + c)
+    set(off, "v", 0)
+    set(g, "mode", 0)
+    set(g, "attack", 3)
+    set(g, "fall", 300)
+    set(g, "hz", 40)
+    set(g, "range", 6)
+    wire(off, cv, 1)
+    wire(cv, g, 1)
+    j["in" + c] = jack(g, 0)
+    j["cv" + c] = jack(cv, 0)
+    j["out" + c] = jack(g, 0)
+  end
+  return j
+end
+
+# @module WEST 292 GATES
+# The 292 quad low pass gate: four lamps and their cells. A pulse into CV and the sound is struck, as a mallet
+# strikes a wooden bar, and dies away over FALL ms however short the pulse. MODE 0 both (tone and level close
+# together), 1 a gate (the level alone), 2 a low pass (the tone alone). OFFSET holds it partly open.
+# Jacks in: IN 1 to IN 4, CV 1 to CV 4. Out: OUT 1 to OUT 4. Knobs: OFFSET, MODE and FALL of each.
+def gates292(r, name)
+  role(r, "vca")
+  return gatesbody(module(r, name), 4)
+end
+
+# @module WEST 208 GATES
+# The 208's dual low pass gate: two of the 292's. Jacks in: IN 1, IN 2, CV 1, CV 2. Out: OUT 1, OUT 2.
+# Knobs: OFFSET, MODE and FALL of each.
+def gates208(r, name)
+  role(r, "vca")
+  return gatesbody(module(r, name), 2)
+end
+
+# ---- the filter
+
+# @module WEST 291 FILTER
+# The 291 voltage controlled filter, a state-variable one: FREQUENCY in Hz, moved in octaves by FREQ CV, Q its
+# sharpness (1 it rings). Its band pass is the one the panel is known for; LOW and HIGH come from the same circuit.
+# Jacks in: IN, FREQ CV, Q CV. Out: BAND, LOW, HIGH. Knobs: FREQUENCY, Q.
+def filter291(r, name)
+  role(r, "filter")
+  let m = module(r, name)
+  let i = node(m, "in", "GAIN", "in=IN", "", "")
+  let fcv = node(m, "fcv", "CONTROL", "in=FREQ CV", "", "")
+  let ex = node(m, "expo", "KNOB", "", "", "")
+  let hz = node(m, "hz", "HERTZ", "", "", "hz=FREQUENCY")
+  let f = node(m, "f", "Cx", "", "", "")
+  let qcv = node(m, "qcv", "CONTROL", "in=Q CV", "", "")
+  let q = node(m, "q", "C+", "", "", "b=Q")
+  set(ex, "lo", 1)
+  set(ex, "hi", 2)
+  set(ex, "curve", 1)
+  set(hz, "hz", 800)
+  set(q, "b", 0.6)
+  wire(fcv, ex, 0)
+  wire(ex, f, 0)
+  wire(hz, f, 1)
+  wire(qcv, q, 0)
+  let j = {input: jack(i, 0), freq: jack(fcv, 0), q: jack(qcv, 0)}
+  for o in [["band", 1, "BAND"], ["low", 0, "LOW"], ["high", 2, "HIGH"]]
+    let s = node(m, o[0], "SVF", "", "out=" + o[2], "")
+    set(s, "mode", o[1])
+    wire(i, s, 0)
+    wire(f, s, 1)
+    wire(q, s, 2)
+    j[o[0]] = jack(s, 0)
+  end
+  return j
+end
+
+# ---- the frequency shifter
+
+# @module WEST 285 SHIFTER
+# The 285 frequency shifter and balanced modulator. The shifter moves every partial of IN by SHIFT Hz, up at UP and
+# down at DOWN, so a harmonic sound turns clangorous: two chains of all-passes a quarter cycle apart (90 degrees within
+# 4, 60 Hz to 10 kHz) times a sine and a cosine at SHIFT. The balanced modulator is IN times CARRIER (the shifter's
+# sine until another is cabled), both sidebands at once. Jacks in: IN, SHIFT CV (500 Hz a unit), CARRIER.
+# Out: UP, DOWN, PRODUCT. Knobs: SHIFT (Hz).
+def shifter285(r, name)
+  role(r, "mod")
+  let m = module(r, name)
+  let i = node(m, "in", "GAIN", "in=IN", "", "")
+  # the two chains: all-passes at these Hz and Qs (designed by a search for the flattest quarter cycle)
+  let ends = []
+  for chain in [["a", [[16, 0.339], [97.2, 0.332], [2723.5, 0.375]]], ["b", [[82.3, 0.5], [1220.9, 0.355], [19000, 0.5]]]]
+    let prev = i
+    for s in chain[1] as k
+      let p = chain[0] + str(k + 1)
+      let h = node(m, "hz" + p, "HERTZ", "", "", "")
+      let a = node(m, "ap" + p, "ALLPASS", "", "", "")
+      set(h, "hz", s[0])
+      set(a, "q", s[1])
+      wire(prev, a, 0)
+      wire(h, a, 1)
+      prev = a
+    end
+    ends = ends + [prev]
+  end
+  # the sine and the cosine at SHIFT Hz
+  let scv = node(m, "scv", "CONTROL", "in=SHIFT CV", "", "")
+  let sx = node(m, "sx", "Cx", "", "", "")
+  let sh = node(m, "shift", "C+", "", "", "b=SHIFT")
+  let hz = node(m, "hz", "HERTZ", "", "", "")
+  let ph = node(m, "ph", "RAMP", "", "", "")
+  let sin = node(m, "sin", "SINE", "", "", "")
+  let qt = formula(m, "qt", "A + 0.25", "")
+  let cos = node(m, "cos", "SINE", "", "", "")
+  set(sx, "b", 500)
+  set(sh, "b", 100)
+  wire(scv, sx, 0)
+  wire(sx, sh, 0)
+  wire(sh, hz, 0)
+  wire(hz, ph, 0)
+  wire(ph, sin, 0)
+  wire(ph, qt, 0)
+  wire(qt, cos, 0)
+  let ic = node(m, "ic", "MULT", "", "", "")
+  let qs = node(m, "qs", "MULT", "", "", "")
+  let up = formula(m, "up", "A - B", "out=UP")
+  let down = node(m, "down", "ADD", "", "out=DOWN", "")
+  wire(ends[0], ic, 0)
+  wire(cos, ic, 1)
+  wire(ends[1], qs, 0)
+  wire(sin, qs, 1)
+  wire(ic, up, 0)
+  wire(qs, up, 1)
+  wire(ic, down, 0)
+  wire(qs, down, 1)
+  # the balanced modulator
+  let car = node(m, "carrier", "GAIN", "in=CARRIER", "", "")
+  let x = node(m, "x", "MULT", "", "out=PRODUCT", "")
+  wire(sin, car, 0)
+  wire(i, x, 0)
+  wire(car, x, 1)
+  return {input: jack(i, 0), shift: jack(scv, 0), carrier: jack(car, 0), up: jack(up, 0), down: jack(down, 0), out: jack(x, 0)}
+end
+
+# ---- the spectral processor
+
+# @module WEST 296 BANDS
+# The 296 programmable spectral processor: sixteen filters fixed in Hz, the first a low pass under 100 Hz, the last a
+# high pass over 10 kHz, the rest bands between. Each band has a LEVEL (or a voltage at its CV, a vocoder's when an
+# ENV of another drives it) and an envelope follower, ENV, its size as a control voltage. ODD sums bands 1, 3, 5 ...,
+# EVEN bands 2, 4, 6 ...; OUT them all. Jacks in: IN, CV 1 to CV 16. Out: OUT, ODD, EVEN, ENV 1 to ENV 16.
+# Knobs: LEVEL 1 to LEVEL 16.
+def spectral296(r, name)
+  role(r, "filter")
+  let m = module(r, name)
+  let i = node(m, "in", "GAIN", "in=IN", "", "")
+  let j = {input: jack(i, 0), cv: [], env: []}
+  let hzs = [100, 150, 250, 350, 500, 630, 800, 1000, 1300, 1600, 2000, 2600, 3500, 5000, 8000, 10000]
+  let sums = ["", ""]
+  for f in hzs as k
+    let c = str(k + 1)
+    let kind = "BANDPASS"
+    if k == 0
+      kind = "LOWPASS"
+    end
+    if k == 15
+      kind = "HIGHPASS"
+    end
+    let h = node(m, "hz" + c, "HERTZ", "", "", "")
+    let b = node(m, "band" + c, kind, "", "", "")
+    let g = node(m, "lvl" + c, "GAIN", "amt=CV " + c, "", "amt=LEVEL " + c)
+    let e = node(m, "fol" + c, "FOLLOW", "", "", "")
+    set(h, "hz", f)
+    if kind == "BANDPASS"
+      set(b, "q", 8)
+    end
+    set(g, "amt", 1)
+    set(e, "ms", 20)
+    wire(i, b, 0)
+    wire(h, b, 1)
+    wire(b, g, 0)
+    wire(b, e, 0)
+    j.cv = j.cv + [jack(g, 1)]
+    j.env = j.env + [jack(cvout(m, "env" + c, e, 0, "ENV " + c), 0)]
+    let side = k % 2
+    if sums[side] == ""
+      sums[side] = g
+    else
+      let s = node(m, "sum" + c, "ADD", "", "", "")
+      wire(sums[side], s, 0)
+      wire(g, s, 1)
+      sums[side] = s
+    end
+  end
+  let odd = node(m, "odd", "GAIN", "", "out=ODD", "")
+  let even = node(m, "even", "GAIN", "", "out=EVEN", "")
+  let all = node(m, "all", "ADD", "", "out=OUT", "")
+  wire(sums[0], odd, 0)
+  wire(sums[1], even, 0)
+  wire(odd, all, 0)
+  wire(even, all, 1)
+  j.out = jack(all, 0)
+  j.odd = jack(odd, 0)
+  j.even = jack(even, 0)
+  return j
+end
+
+# ---- the delay and the mixer
+
+# @module WEST 277 DELAY
+# The 277 signal delay. A voice keeps no delay lines, so the repeats are the machine's BBD insert, a bucket brigade
+# put on the rack's track after OUT when the 277 is made; here is what is sent to it. Jacks: IN; OUT. Knobs: LEVEL.
+def delay277(r, name)
+  role(r, "filter")
+  let m = module(r, name)
+  let g = node(m, "g", "GAIN", "in=IN", "out=OUT", "amt=LEVEL")
+  insert.add t=here.track type="BBD"
+  return {input: jack(g, 0), out: jack(g, 0)}
+end
+
+# @module WEST 207 MIXER
+# The 207 mixer and reverberation: four inputs, a level each, OUT the whole. Its springs are the machine's SPRING
+# insert, put on the rack's track after OUT when the 207 is made. Jacks: IN 1 to IN 4; OUT. Knobs: LEVEL 1 to LEVEL 4.
+def mixer207(r, name)
+  role(r, "mix")
+  let m = module(r, name)
+  let j = {}
+  let sum = ""
+  for k in range(4)
+    let c = str(k + 1)
+    let g = node(m, "g" + c, "GAIN", "in=IN " + c, "", "amt=LEVEL " + c)
+    set(g, "amt", 0.5)
+    j["in" + c] = jack(g, 0)
+    if sum == ""
+      sum = g
+    else
+      let outs = ""
+      if k == 3
+        outs = "out=OUT"
+      end
+      let s = node(m, "s" + c, "ADD", "", outs, "")
+      wire(sum, s, 0)
+      wire(g, s, 1)
+      sum = s
+    end
+  end
+  insert.add t=here.track type="SPRING"
+  j.out = jack(sum, 0)
+  return j
+end
