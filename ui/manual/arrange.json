@@ -44,7 +44,7 @@
     {
       "name": "THE FORM",
       "where": "FORM, the third view",
-      "text": "FORM is a map of the scenes, each a fixed place set by what it plays: PARTS, NOTES A BAR, PITCH. The sections in order are a path through them. Click a scene to add a section of it; drag a place onto another scene; double-click a place to take it out. Along the RIBBON, drag a place earlier or later. WANDER walks a new form over the map; REC takes one from the scenes you click. One rule for the point: STOP leaves it where the song stopped, and PLAY goes on from that section, or from a section you choose. Press STOP again to go back to section 1.",
+      "text": "FORM maps the scenes by PARTS, NOTES A BAR and PITCH. The sections in order are a path through them. Click a scene to add a section; drag a place onto another scene; double-click a place to take it out. Drag along the RIBBON to move a section. WANDER walks a new form; REC takes the scenes you click. STOP leaves the point where the song stopped; STOP again goes back to section 1.",
       "cmds": ["section.scene", "form.wander"]
     },
     {

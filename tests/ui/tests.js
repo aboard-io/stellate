@@ -1062,8 +1062,9 @@ module.exports = (H, assert) => {
         assert.strictEqual(rows.length, n, n + ' rows');
         const bar = view && H.hit('pf.sb.lt') ? K.SB() + 2 : 0; // (PERFORM's ALL: its scroll bar under the rows)
         const guide = !view && H.texts.some(x => /\d+ SECTIONS?   \d+ BARS?|plays in section|This track rests/.test(x.s)) ? 42 : 0; // (ARRANGE's strip under the rows: the song's length, the pattern in focus)
-        if (Math.max(...hh) + 1 < 96) assert(foot - (last.y + last.h) <= 6 + bar + guide, n + ' tracks, view ' + view + ': no gap under the rows (' + (foot - last.y - last.h) + ')');
-        assert(Math.max(...hh) <= 96, 'a row at most 96: ' + hh); if (n === 8) assert(Math.min(...hh) > 40, 'eight rows taller than the 40 they were: ' + hh); assert(Math.max(...hh) - Math.min(...hh) <= 1, 'the rows alike: ' + hh);
+        const map = view ? K.hits.filter(h => /^pf\.map\./.test(h.id)).map(h => h.y) : [], end = map.length ? Math.min(...map) - 8 : foot; // (PERFORM: the scenes' map, a cube, under the rows; its caption over it)
+        if (Math.max(...hh) + 1 < 96) assert(end - (last.y + last.h) <= 6 + (map.length ? 0 : bar + guide), n + ' tracks, view ' + view + ': no gap under the rows (' + (end - last.y - last.h) + ')');
+        assert(Math.max(...hh) <= 96, 'a row at most 96: ' + hh); if (n === 8) assert(Math.min(...hh) > (map.length ? 32 : 40), 'eight rows taller than the 40 they were (with the map under them, 32): ' + hh); assert(Math.max(...hh) - Math.min(...hh) <= 1, 'the rows alike: ' + hh);
       }
     }
     U.arrange.view = 0; V.setSong(before); V.resetHistory();

@@ -3146,8 +3146,10 @@ module.exports = (H, assert) => {
   T['lo-res: section 31 by finger: DRAWN drawn, 32 steps, GLIDE, ADDITIVE partials; a table from another track'] = () => lores(async () => {
     const saved = JSON.stringify(M.song), t = trackOfMode(0); V.selectTrack(t);
     try {
-      const by = (cmd, f) => K.hits.find(h => h.cmd === cmd && (!f || f(h.args || {})));
-      const tapCmd = (cmd, f) => { H.frames(1); const h = by(cmd, f); assert(h, 'a control for ' + cmd + ': ' + K.hits.map(q => q.id).slice(0, 50).join(' ')); tap(...H.center(h)); };
+      const by = (cmd, f) => K.hits.find(h => h.cmd === cmd && !/\.xy\.f\d+$/.test(h.id) && (!f || f(h.args || {}))); // (the control, not the LFO cube's frames, which set a shape by a tap)
+      const tapCmd = (cmd, f) => { H.frames(1); let h = by(cmd, f);
+        // (the LFO's list is taller than the phone, its cube at the top: scroll it from the top until the control is whole in view)
+        if (!(h && h.w > 0 && h.h >= 20) && U.lo.card === 'mod' && U.lo.scr['lo.md.lfo']) { U.lo.scr['lo.md.lfo'].y = 0; for (let k = 0; k < 60; ++k) { H.frames(1); h = by(cmd, f); if (h && h.w > 0 && h.h >= 20) break; LO.scrollBy('lo.md.lfo', 20); } } assert(h, 'a control for ' + cmd + ': ' + K.hits.map(q => q.id).slice(0, 50).join(' ')); tap(...H.center(h)); };
       C.exec('lo.card', { card: 'mod' }); view('mod', 'lfo');
       tapCmd('lfo.shape'); row('DRAWN'); assert.strictEqual(V.patch().lfo[0].shape, 11, 'DRAWN');
       const d = hit('lo.md.draw'); drag(d, d.x + 3, d.y + 3, d.x + d.w - 3, d.y + d.h - 3);

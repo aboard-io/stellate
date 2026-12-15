@@ -105,10 +105,11 @@ const denorm = (b, v) => { const step = b.step || 1; return clamp(Math.round((b.
 // cubes) whose point, trail and hover it reads. What is under the pointer first, else what is at the point; the edited
 // path's name; the view's button (one view: none); WANDER; RETRACE (o.record with the trail); REC (cube.rec: the
 // next drag of the point is recorded); KEEP (o.keep: what the cube shows kept as a library path). Each where it fits,
-// from the right. A path's other tools (NEW, its name, its clock, MAKE, DUP, DEL) are the PATHS panel's (K.paths), not
+// from the right, in that order: what does not fit is dropped from the left, KEEP first. A path's other tools (NEW, its name, its clock, MAKE, DUP, DEL) are the PATHS panel's (K.paths), not
 // the strip's (EXPAND is the cube's own corner). Its buttons' ids are id + '.view', '.keep', '.wander', '.retrace', '.rec'. Each axis is said in
 // the field's units: o.fmt[a], else through the point's bound value (its fmt, its choices, or its number in its range).
 // The words never elide: what fits least is dropped (the title, then Z, Y, what is read, X)
+/** an axis's name and where it may go: id, axis, x, y, width, the box it stays in, whether it is a second corner @typedef {[string, number, number, number, number, Rect, boolean?]} AxisNameAt */
 /** @param {string} id @param {number} x @param {number} y @param {number} w @param {CubeDesc & { of?: string | string[] }} o */
 function bar(id, x, y, w, o) {
   const ofs = o.of == null ? [id] : Array.isArray(o.of) ? o.of : [o.of], st = ST[ofs[0]];
@@ -120,12 +121,12 @@ function bar(id, x, y, w, o) {
   let bx = x + w;
   const put = (/** @type {string} */ bid, /** @type {string} */ label, /** @type {any} */ bo) => { const bw = Math.ceil(G.tw(label, 'small')) + 10; if (bx - bw - x < 4) return; bx -= bw; K.button(id + '.' + bid, bx, y, bw, 14, Object.assign({}, btn, { label }, bo)); bx -= 2; };
   if (all.length > 1 && o.viewButton !== false) put('view', NAMES[view], { cmd: 'cube.view', args: { id: vkey, v: next }, tip: 'Seen as ' + NAMES[view] + '. Click for ' + NAMES[next] }); // (one view: no button)
-  if (o.keep) put('keep', o.keep.label || 'KEEP', { cmd: o.keep.cmd, args: o.keep.args || {}, tip: o.keep.tip || 'Keep it in the song\'s PATHS, to lay on another cube' });
   if (o.wander) put('wander', 'WANDER', { cmd: o.wander.cmd, args: o.wander.args || {} });
   if (o.record) { const tr = st ? st.trail : [];
     put('retrace', 'RETRACE', { cmd: o.record.cmd, args: Object.assign({}, o.record.args || {}, { places: retrace(tr) }), tip: 'Make a path of where the point has been, to walk it again' });
     if (pb) put('rec', 'REC', { cmd: 'cube.rec', args: { id: key }, on: !!U().cubeRec[key], onCol: 'rec' }); }
   if (o.take && !pb) put('rec', 'REC', { cmd: o.take.cmd, args: o.take.args || {}, on: !!o.take.on, onCol: 'rec', tip: o.take.tip });
+  if (o.keep) put('keep', o.keep.label || 'KEEP', { cmd: o.keep.cmd, args: o.keep.args || {}, tip: o.keep.tip || 'Keep it in the song\'s PATHS, to lay on another cube' }); // (KEEP last: where there is no room, it goes before REC)
   // the path being edited, by its name, in its colour (its tools are the PATHS panel's)
   const ep = o.edit != null && o.paths ? o.paths[o.edit] : null;
   if (ep && ep.name) { const pw = Math.ceil(G.tw(ep.name, 'small')) + 6; if (bx - x - pw >= 64) { bx -= pw; G.fill(bx, y + 2, 2, 10, ep.col || light(o.col || 'g9')); K.label(id + '.path', bx + 4, y + 7, pw - 4, ep.name, 'white', 'small'); bx -= 4; } }
@@ -297,6 +298,7 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
   const onAxis = p => { const a = axOf(ed); if (a < 0) return p; const q = (pointNow || st.at).slice(); q[a] = p[a]; return q; };
   if (ghostAt && axOf(ed) >= 0) ghostAt = P3(ed, { x: ghostAt[0], y: ghostAt[1], z: ghostAt[2] });
   const taken = /** @type {number[][]} */ ([]); // (the handles drawn: an axis's name is not written over one)
+  const namedAt = /** @type {number[][]} */ ([]); // (the axes' names written, each with a space either side: two never read as one)
   const at = st.at, merge = () => K.drag ? 'cube:' + id + ':' + K.drag.t0 : undefined;
   /** @param {number[]} p @param {string} [mg] */
   const setPoint = (p, mg) => { if (!PB) return; if (st.rec) st.rec.g.push({ x: p[0], y: p[1], z: p[2], t: K.now() - st.rec.t0 }); setOf(PB, p, mg); };
@@ -701,19 +703,20 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
   // the names of the axes, each where a right-click finds its MODULATE and AUTOMATE, and the wheel steps it
   /** @param {string} aid @param {number} a @param {number} lx @param {number} ly @param {number} lw @param {Rect} inR @param {boolean} [past] a WIRE axis's end: its name out past the corner */
   function axisName(aid, a, lx, ly, lw, inR, past) {
-    const s = axes[a]; lw = Math.min(lw, Math.ceil(G.tw(s, 'small')) + 2); if (lw < 8) return;
+    const s = axes[a]; lw = Math.min(lw, Math.ceil(G.tw(s, 'small')) + 2); if (lw < 8) return false;
     const x0 = Math.round(lx), y0 = Math.round(ly);
     lx = clamp(x0, inR.x + 1, inR.x + inR.w - lw - 1); ly = clamp(y0, inR.y + 6, inR.y + inR.h - 6);
-    if (past && Math.abs(ly - y0) > 3) return; // (out past its corner, or not at all: pushed down or up into the box, it would sit on the cube's edge)
-    if (lx < x || lx + lw > x + w) return; // (inside the cube's own box, or not at all: never across what stands beside it)
-    if (taken.some(([tx, ty, tw, th]) => tx < lx + lw && tx + tw > lx && ty < ly + 6 && ty + th > ly - 6)) return; // (a handle there: the name gives way)
-    if (lw < Math.ceil(G.tw(s, 'small')) + 2) return; // (whole, or not at all)
-    G.fill(lx - 1, ly - 5, lw + 1, 10, 'well'); K.label(aid, lx, ly, lw, s, 'wellText', 'small'); taken.push([lx, ly - 5, lw, 10]); st.m.names++;
-    const b = PB && PB[a]; if (!b || b.disabled || o.touch) return; // (by touch a name is only a name: a wheel is no finger's)
+    if (past && Math.abs(ly - y0) > 3) return false; // (out past its corner, or not at all: pushed down or up into the box, it would sit on the cube's edge)
+    if (lx < x || lx + lw > x + w) return false; // (inside the cube's own box, or not at all: never across what stands beside it)
+    if (taken.some(([tx, ty, tw, th]) => tx < lx + lw && tx + tw > lx && ty < ly + 6 && ty + th > ly - 6) || namedAt.some(([tx, ty, tw, th]) => tx < lx + lw && tx + tw > lx && ty < ly + 5 && ty + th > ly - 5)) return false; // (a handle there, or a name a space from it: the name gives way)
+    if (lw < Math.ceil(G.tw(s, 'small')) + 2) return false; // (whole, or not at all)
+    G.fill(lx - 1, ly - 5, lw + 1, 10, 'well'); K.label(aid, lx, ly, lw, s, 'wellText', 'small'); taken.push([lx, ly - 5, lw, 10]); namedAt.push([lx - 4, ly - 5, lw + 8, 10]); st.m.names++;
+    const b = PB && PB[a]; if (!b || b.disabled || o.touch) return true; // (by touch a name is only a name: a wheel is no finger's)
     if (b.dest) K.destMark(b.dest, lx + lw, ly - 9);
     const gw = Math.max(lw, PIX.grab);
     K.region(lx - Math.floor((gw - lw) / 2), ly - 6, gw, PIX.grab, { id: aid, focus: id, float: true, cursor: 'arrow', kind: 'slider', cmd: b.cmd, args: b.args, dest: b.dest, tip: K.movedBy(b.tip || 'Where the point is along ' + s, b.dest && K.destHook ? K.destHook.routes(b.dest) : []),
       get: b.get, set: b.set, min: b.min, max: b.max, def: b.def, step: b.step, fmt: b.fmt, wheel: dd => nudge(a, dd > 0 ? 1 : -1, false) });
+    return true;
   }
 
   // what is read at each place of the lattice on a flat space's plane (where the point is along the third), each a
@@ -876,7 +879,11 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
     const ox = r.x + Math.floor((r.w - (best.c * side + (best.c - 1) * gap)) / 2), oy = r.y + Math.floor((r.h - (best.q * cellH + (best.q - 1) * gap)) / 2);
     const cell = (/** @type {number} */ i) => ({ x: ox + (i % best.c) * (side + gap), y: oy + Math.floor(i / best.c) * (cellH + gap) + NB, w: side, h: side });
     // X-Y, Z-Y beside it (their Y lines up), X-Z under the first (their X lines up); in a row: X-Y, X-Z, Z-Y
-    spec.forEach(([key, a, b], i) => slicePad(key, a, b, cell(i), side, i === 0, NB));
+    const cands = /** @type {AxisNameAt[]} */ ([]); spec.forEach(([key, a, b], i) => slicePad(key, a, b, cell(i), side, i === 0, NB, cands));
+    // (the pads' names: each axis named once first, wherever it fits, then again where there is room: a long name over
+    // one pad, running on over the next, never leaves an axis unnamed)
+    const named = new Set(), done = new Set(); // (passes: each axis once where its names go; at another corner of its pads; then again where there is room)
+    for (const pass of [0, 1, 2]) cands.forEach((q, i) => { if (done.has(i) || !!q[6] !== (pass === 1) || (pass < 2 && named.has(q[1]))) return; if (axisName(q[0], q[1], q[2], q[3], q[4], q[5])) { done.add(i); named.add(q[1]); } });
     if (readToo) readCell(cell(spec.length), side);
   }
   /** SLICES of a row (dims [n, 1, 1], Y not set by hand: an LFO's shapes): its frames across, each its picture over the
@@ -919,8 +926,8 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
     if (NB) { const aw = Math.ceil(G.tw(axes[0], 'small')) + 2; axisName(id + '.xy.a', 0, pr.x + pr.w - aw, pr.y + pr.h + 6, aw, { x: pr.x, y: pr.y - NB, w: pr.w, h: pr.h + 2 * NB }); }
   }
   /** a pad of SLICES: two axes, the third where the point is; its names outside it, in bands NB high (none: unnamed)
-   * @param {string} key @param {number} a @param {number} b @param {Rect} c @param {number} side @param {boolean} main @param {number} NB */
-  function slicePad(key, a, b, c, side, main, NB) {
+   * @param {string} key @param {number} a @param {number} b @param {Rect} c @param {number} side @param {boolean} main @param {number} NB @param {AxisNameAt[]} [cands] (its names put there to draw after every pad, else drawn now) */
+  function slicePad(key, a, b, c, side, main, NB, cands) {
     const sp = flat(key, c, a, b, main);
     G.fill(c.x, c.y, c.w, c.h, 'well'); G.frame(c.x, c.y, c.w, c.h, K.isHover(id + '.' + key) ? 'white' : 'wellLine2');
     if (step !== 'face') grid(sp); // (the face has no lattice)
@@ -928,8 +935,9 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
     hands(sp);
     if (!NB) return;
     const band = { x: c.x, y: c.y - NB, w: c.w, h: c.h + 2 * NB }, aw = Math.ceil(G.tw(axes[a], 'small')) + 2, bw = Math.ceil(G.tw(axes[b], 'small')) + 2;
-    axisName(id + '.' + key + '.a', a, c.x + c.w - aw, c.y + c.h + 6, aw, band); // (across: under the pad, at its right)
-    axisName(id + '.' + key + '.b', b, c.x, c.y - 6, bw, { x: c.x, y: band.y, w: Math.max(c.w, x + w - c.x - 1), h: band.h }); // (up: over the pad, at its left; a long name runs on over the band beside it, inside the cube)
+    const ns = /** @type {AxisNameAt[]} */ ([[id + '.' + key + '.a', a, c.x + c.w - aw, c.y + c.h + 6, aw, band], // (across: under the pad, at its right)
+      [id + '.' + key + '.b', b, c.x, c.y - 6, bw, { x: c.x, y: band.y, w: Math.max(c.w, x + w - c.x - 1), h: band.h }]]); // (up: over the pad, at its left; a long name runs on over the band beside it, inside the cube)
+    if (cands) cands.push(...ns, [ns[0][0], a, c.x, c.y + c.h + 6, aw, band, true], [ns[1][0], b, c.x + c.w - bw, c.y - 6, bw, band, true]); else ns.forEach(q => axisName(q[0], q[1], q[2], q[3], q[4], q[5]));
   }
   /** the face (LADDER: 40 to 70 px): the point on one face, X across and Y up, the whole picture; no lattice, no names */
   function face() {
@@ -1140,8 +1148,8 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
 // Escape or a click outside close it, and the page is as it was. By touch (opt.touch, LO-RES) R is the whole screen,
 // transport and tabs covered: a band over it with the cube's name and BACK (opt.btn: LO.btn), the one way back; the
 // cube in SLICES under the finger and the fields a finger's size (opt.num: LO.num), opt.row high. A field whose axis
-// has named places (an LFO's shapes, a chord's kinds: no digit in any) is a pick list of them (o.picks); else a number
-// typed in the field's own units (o.parse)
+// has named places (an LFO's shapes, a chord's kinds: no digit in any), or whose point names its own places (b.picks: an
+// effect's STEP axis, 1/16 .. 1 BAR), is a pick list of them (o.picks); else a number typed in the field's own units (o.parse)
 /** @param {Rect} R @param {{ touch?: number, row?: number, num?: (id: string, x: number, y: number, w: number, h: number, o: any) => void, btn?: (id: string, x: number, y: number, w: number, h: number, o: any) => void }} [opt] */
 function overlay(R, opt = {}) {
   const u = U(), fid = u.cubeFocus, f = FOCUS; FOCUS = null;
@@ -1192,10 +1200,11 @@ function overlay(R, opt = {}) {
         const same = by(s => s === T); if (same != null) return same;
         const num = isFinite(n) ? by(s => K.parseNum(s) === n) : undefined; return num != null ? num : n; }; }
     // (by touch, an axis whose places all have names: a list of them to pick from, not a number to type)
-    if (lo) { const say = fo.fmt || b.fmt, nd = Math.max(1, ((o.dims || [])[a] | 0) || 1), wr = !!(o.wrap || [])[a];
+    if (lo && !fo.picks) { const say = fo.fmt || b.fmt, nd = Math.max(1, ((o.dims || [])[a] | 0) || 1), wr = !!(o.wrap || [])[a];
       const vs = nd > 1 ? Array.from({ length: nd }, (_, i) => b.min + lattice(i, nd, wr) / 127 * (b.max - b.min)) : Array.isArray(b.opts) ? b.opts.map((/** @type {any} */ _, /** @type {number} */ i) => b.min + i * (b.step || 1)) : [];
       const picks = say ? vs.map(v => ({ v, label: String(say(v)) })).filter((p, i, all) => all.findIndex(q => q.label === p.label) === i) : [];
       if (picks.length > 1 && picks.every(p => p.label && !/\d/.test(p.label))) fo.picks = picks; }
+    if (!lo) delete fo.picks;
     if (lo && opt.num) opt.num(fid + '.fx.f' + a, cx, yy, cw, rowH, fo); else K.field(fid + '.fx.f' + a, cx, yy, cw, K.H, fo);
     yy += (lo ? rowH : K.H) + (lo ? 2 : 4); });
   const at = st ? st.at : [0, 0, 0], rd = o.read ? o.read(at[0], at[1], at[2]) : null;

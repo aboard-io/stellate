@@ -1945,8 +1945,13 @@ module.exports = (H, assert) => {
       // (Delay, Repeats and Tone are the echo's SETTING cube, by its `cube` line: its axes say them in the same units)
       const fc = V.fxCube({ t: 1, slot: 0 }); assert(fc, 'the echo\'s cube on the small screen');
       const [time] = A.fxAxes(M.song, A.inserts(M.song.tracks[1])[0], V.insertBadge(A.inserts(M.song.tracks[1])[0]).face);
-      assert.strictEqual(time.fmt(20), '4/16'); fc.point[0].put(time.at(50)); H.frames(2);
-      assert.strictEqual(time.fmt(A.inserts(M.song.tracks[1])[0].p[0]), time.fmt(50), 'the point put: its division');
+      assert.strictEqual(time.fmt(20), '4/16');
+      // by touch: EXPAND, a tap on DELAY (a STEP axis: its divisions to pick), a tap on the one wanted
+      for (let i = 0; i < 12 && !H.hit('lo.mx.ic.xy'); ++i) { V.lo.scrollBy('lo.mx.in', 30); H.frames(1); }
+      C.exec('cube.focus', { id: 'lo.mx.ic' }); H.frames(2); const f0 = H.hit('lo.mx.ic.fx.f0'); assert(f0 && f0.picks, 'DELAY by touch: its divisions');
+      H.click(...H.center(f0)); H.frames(2); const want = K.menu ? K.menu.opts.indexOf(time.fmt(50)) : -1; assert(want >= 0, 'the list has ' + time.fmt(50));
+      H.click(...H.center(K.hits.find(h => h.menuItem === want))); H.frames(2);
+      assert.strictEqual(time.fmt(A.inserts(M.song.tracks[1])[0].p[0]), time.fmt(50), 'tapped: its division'); H.clickId('lo.mx.ic.fx.back'); H.frames(1);
       const rep = find('lo.mx.in', 'insert.param', 'Echo', a => a.k === 3); assert(rep, 'the rest under it');
       show('vid', 'chan');
       const density = find('lo.vd.chan', 'vid.knob', 'Density', a => a.j === 0);

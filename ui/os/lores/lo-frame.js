@@ -238,7 +238,7 @@ LO.header = (r, p, o0 = {}) => {
     const vs = p.views.filter(v => !v.linked), cur = LO.viewOf(p.key), need = vs.map(v => Math.ceil(G.tw(v.name, 'small')) + (v.icon ? 17 : 0) + 6), eq = K.cols(cx, x + w - cx, vs.map(v => v.w || '1fr'), 2);
     const cs = eq.every((c, i) => c[1] >= need[i]) ? eq : LO.fitCols(cx, x + w - cx, need, 2);
     vs.forEach((v, i) => LO.btn('lo.v.' + p.key + '.' + v.key, cs[i][0], y, cs[i][1], 26, { cmd: 'lo.view', args: { page: p.key, v: v.key }, label: v.name, icon: v.icon || null, on: cur === v.key || ((/** @type {Partial<LoView>} */ (/** @type {LoView[]} */ (p.views).find(q => q.key === cur) || {})).parent === v.key), col: 'select' }));
-  } else if (card) { G.icon(o.icon || p.icon, cx + 2, y + 5, 'ink', 'amber', 16); LO.title(cx + 22, y + 13, x + w - cx - 24, o.title || p.name); }
+  } else if (card) { const ic = o.icon || p.icon, z = G.iconSizes(ic).includes(16) ? 16 : 12; G.icon(ic, cx + 2 + (16 - z) / 2, y + 5 + (16 - z) / 2, 'ink', 'amber', z); LO.title(cx + 22, y + 13, x + w - cx - 24, o.title || p.name); }
   return { x: r.x, y: r.y + 29, w: r.w, h: r.h - 29 };
 };
 

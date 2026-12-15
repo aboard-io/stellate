@@ -115,10 +115,7 @@ passed its null tests on the factory songs.
 - **The LFO cube.** LFO shape CUBE reads a set's frames; LFO SHAPES holds the nine periodic shapes. `LFO 1..4 SHAPE`
   are destinations, so one LFO can turn another's shape. MOD shows the set, SHAPE and the picture.
 
-Not built: VECTOR on the lattice; chip waves through the cube; the chip and driver table engines as one; NOISE as its
-own type in the engine (it is an OSC on a noise wave); the library waves and OSC ADDITIVE still play in kept sounds
-but are in no menu; a song's own set as an LFO's set draws as the first ROM set (the closed-form LFO shapes are
-now places of LFO SHAPES: see "the LFO cube", below); the native build and ctest were not run (wasm only).
+What is not built is listed once, at the end of this document ("What is not built").
 
 ## Meta cubes
 
@@ -126,7 +123,7 @@ A meta cube has a generator at a corner, not a stored wave, and mixes it with th
 first is NOISE, a cube of [2, 4, 4]: X is noise on the left and a wave on the right, both between; Y is the noise's
 colour (brown, pink, white, violet, and between); Z is the wave at the far end (sine, triangle, saw, pulse, and
 between). The NOISE kind on SOUND makes it, with MIX, WAVE and COLOUR bars. Standing on a wave it is that plain
-oscillator, sample for sample. Not yet: any wave set as the far end; a pluck or a formant as a generator.
+oscillator, sample for sample.
 
 ## The chip and the cube (2026-12-14)
 
@@ -137,9 +134,6 @@ oscillator, sample for sample. Not yet: any wave set as the far end; a pluck or 
   On a generated set it steps X (the shape); Y stays a setting (a width, a DCW). On NOISE it steps all three.
 - **Wave RAM as a set.** An oscillator on CHIP RAM reads the sound's own chip waves as frames along X, each of its
   32 steps held. It is in the shape menu when the sound has a chip.
-
-Not built: Y and Z registers; capturing a generator's output into RAM; a chip voice (the period register, the
-console mixer) playing a cube; the wave RAM's frames are band-limited and levelled as any set's are, not raw.
 
 ## Vectors: a place in the cube as data (a design, not built)
 
@@ -884,8 +878,7 @@ AUTOMORPH and the path are one on the screen (done since, "the pages on the kit"
 AUTOMORPH's legs as the cube's path, and KEEP (`paths.fromMorph`) puts them in the song's PATHS for the operator to
 walk. Inside the engine AUTOMORPH still runs on its own clock, from the note, as a pure function of time, aiming at
 frames of its own set as well as points and with BACK AND FORTH, which a path does not have; that is kept by choice,
-not left undone. RANK, the per-part clock and the harmony cube came in steps 3 and 4 (below); CHANCE for patterns is
-not built, by design (case 1).
+not left undone. RANK, the per-part clock and the harmony cube came in steps 3 and 4 (below).
 
 ## What is built for part two: step 0, the cube library in SPL (2026-12-14)
 
@@ -912,10 +905,6 @@ both). Paths are plain lists, so `reverse` is SPL's. No CHANCE read for patterns
 the same song; RUN (and a console line) is one undo step; a corner that gives a bad frame is named. A lesson
 (`lesson cube`, eight steps) and three examples (ui/spl/examples/cube-*.spl). Tests: tests/ui/spl-cube.js, and
 call() in tests/spl.test.mjs.
-
-Not done: `orbit`, `walk`, `cascade` and the setting and form kinds (the harmony and rhythm kinds came with steps 3
-and 4: cube-harmony.spl, cube-rhythm.spl); marks live in the script, not the song; a path's places are clamped to the
-cube (a wrapped axis goes round).
 
 ## What is built for part two: steps 3 and 4, the harmony and rhythm cubes (2026-12-14)
 
@@ -970,9 +959,7 @@ under FIFTHS; NOTES has RHYTHM under MORE (the row's place, density, bars from p
 CHORD view's WALK row, the SEQUENCE view's MOVE THE SONG, the PATTERN view's FEWER / MORE, a RHYTHM sheet and the clock.
 `prog.path` is a script's (LO.EXCLUDE). Tests: tests/ui/cubes-music.js, tests/cube-music.test.mjs.
 
-Their pictures came later ("a cube on every page": CHORDS' CUBE view, NOTES' RHYTHM panel). Not done: grooves
-of the library are not corners (only a pattern of the track is). Motif paths and the pitch cube are next. The FREE
-clock is not covered by an engine test, only by the model's field and Fold.
+Their pictures came later ("a cube on every page": CHORDS' CUBE view, NOTES' RHYTHM panel).
 
 ## What is built for part two: the cube in the kit (2026-12-14)
 
@@ -1006,8 +993,7 @@ On HI-RES SOUND only: an OSC card's cube (cubePic is gone) and its expanded form
 
 Done since (the next sections): the sung vowels, ARRANGE and PERFORM's glyph, the CUBE page and its AUTOMORPH path,
 the LFO cube, the harmony and rhythm cubes and LO-RES (`LO.cube`) are all drawn by K.cube. A press held still on the
-point plays it (`o.audition`). Not done: hearing a place before clicking it (an audition at the cursor, with no
-press): the picture under the cursor is shown. Legs cannot bend in space: the engine's legs are straight.
+point plays it (`o.audition`).
 
 ## What is built for part two: a cube on every page (2026-12-14)
 
@@ -1028,8 +1014,7 @@ The kit grew: `views` (the views a cube offers), `click` (a glyph's click), `bar
 `depthNames` (a name under each FRAMES block), marks with `drop` (dragged to another place), `moves` (arrows from the
 selected place), and in FRAMES a path's places drawn and dragged cell to cell. Under 40 px a cube is a glyph.
 
-LO-RES's pages have their K.cube since ("cubes and paths on the pages": `LO.cube`). Not done: the rhythm cube's frames
-are small at 32 steps; hearing a place before clicking it (a hover audition) is still not built.
+LO-RES's pages have their K.cube since ("cubes and paths on the pages": `LO.cube`).
 
 ## What is built for part two: cubes you can learn (2026-12-14)
 
@@ -1070,11 +1055,9 @@ Looked at in a browser at 1280x800 and 1024x640 with RIVER playing: SOUND (cards
 GALLERY, MOD, CHIP, CHORDS, NOTES' rhythm cube, VOICE's cube, HELP's CUBES chapter and the seven CUBES steps; the kit's
 lints (overlap, fit, bounds, text over controls) find nothing on any of them. There is one theme, so no dark pass.
 
-Not built, still: hearing a place before clicking it (a hover audition). (LO-RES draws its cubes by `K.cube` since, and
-the test `table: the cube turns by dragging...` drives the CUBE view's four views; the old `cube()` is gone.) The rhythm panel
-in NOTES opens its own `K.panel` and captures controls drawn after it, so a page drawing beside it must draw first or
-stop the panel (`K.panels.push({stop:true})`). The SLICES view draws no waves, so a wave cube's first sight there is
-three empty squares and a point.
+LO-RES draws its cubes by `K.cube` since, and the test `table: the cube turns by dragging...` drives the CUBE view's
+four views; the old `cube()` is gone. The rhythm panel in NOTES opens its own `K.panel` and captures controls drawn
+after it, so a page drawing beside it must draw first or stop the panel (`K.panels.push({stop:true})`).
 
 ## What is built for part two: the cube as an interactive, and paths in the song (2026-12-14)
 
@@ -1133,10 +1116,8 @@ as a verb on a cube. Tests: `spl-cube: a path is a value ...`.
 **LO-RES.** The CUBE row is WANDER, RETRACE, REC, A PATH; REC arms the same take. The library itself is HI-RES's PATHS
 panel (excused in LO.EXCLUDE with that reason): on LO-RES a path is made on the cube and kept by script.
 
-**Not done** (at the time; done since: a cube draws every path it is given, the edited one 2 px and each with its
-moving point, "the cube made sturdy"; `paths.lay` on a DRUMS track lays the path into the chosen pad's sound, so MOD
-lays into kit pads, though no test covers it). Still: a path's own curve per leg is the sound's (MIX or smooth), not the
-library's.
+Since: a cube draws every path it is given, the edited one 2 px and each with its moving point ("the cube made
+sturdy"); `paths.lay` on a DRUMS track lays the path into the chosen pad's sound, so MOD lays into kit pads.
 
 ## What is built for part two: cubes and paths on the pages (2026-12-14)
 
@@ -1173,9 +1154,6 @@ cube every way; its named places big buttons (a tap goes there, a hold adds it t
 the view. Used on SOUND (a TABLE operator's own cube, `V.opCubeDesc`), CUBE, NOTES (the rhythm cube), MOD (a CUBE
 LFO), CHIP and PLACE (`V.placeCube`, AHEAD, LEFT, RIGHT, BEHIND its places). MOD has a PATHS view (LAY on the
 operator, MAKE, DUP, DELETE, the clock, KEEP).
-
-**Not built.** The list this section had is done or moved: what is still not built is listed at the end of "the
-pages on the kit", below.
 
 ## What is built for part two: the kit the pages wait on (2026-12-14)
 
@@ -1255,21 +1233,8 @@ PALETTE and LO-RES), and the kit took the changes they asked for, each page's wo
 - CHIP: the newest tick is the point, REC and WANDER (`chip.record`, `chip.wander`, now in os/app/chip.js) on HI-RES and
   LO-RES alike. LO-RES MIX ends with THE STAGE; LO-RES ARRANGE has FORM; `LO.cube` places may run a command.
 
-**Not built, still:**
-
-- MOD's LFO as a looping path, its envelope as a one-shot path and MSEG as a drawn path, one family in `K.paths`.
-- VOICE's vowel cube: no point to set (REGISTER is the note sung) and no phrase path.
-- CHIP's other macros as one-axis paths over ticks.
-- (Done since: FORM's WANDER and REC, MIX STAGE's WANDER, CHORDS' REC and point, the LFO cube's REC, WANDER and live
-  point, the filter's live point, LO-RES NOTES' rhythm REC and WANDER: see "the LFO cube, and the path gaps", below.)
-- LO-RES draws its cubes as SLICES or FRAMES (LO.cube), no WIRE; its CUBE card's view is the waterfall, no point.
-- FORM's WIRE: the path's lines cross the scene names; on the RIBBON a section too short for its name has none. (Since
-  done: on stop the point stays where the song stopped; see "effects as cubes, and FORM's play position", below.)
-- Small spaces are crowded: the filter in the voice panel, whose time names a line can cross and whose places can overlap one another (never the point).
-- LO-RES CHORDS edits its path only by WALK: by touch the FRAMES place handles (26 px) cross the triads' names.
-- PAINT's GRADIENT tool fills over its RANGE from the drawing colour, not to the background: not yet the run edited.
-- One-axis paths in FRAMES (their places still stand at raw x, y, z there).
-- The walks were not run on this work.
+Since: FORM's WANDER and REC, MIX STAGE's WANDER, CHORDS' REC and point, the LFO cube's REC, WANDER and live point,
+the filter's live point, LO-RES NOTES' rhythm REC and WANDER ("the LFO cube, and the path gaps", below).
 
 ## What is built: the cube made sturdy, and EXPAND on every cube (2026-12-14)
 
@@ -1334,9 +1299,8 @@ glyph. LO-RES MOD: `LO.cube`, its nine shapes three by three a finger each (`o.c
 - The filter's live point: the engine's Status `filtPos` (CUT and RES with their routes and lanes, ENV, from the newest
   voice; Synth.cpp `filtAt`), drawn as the amber ring when it is a step or more from the point.
 
-**Not built.** An LFO's DRAWN steps as a path; a generator as a corner of a meta cube; the fan-out needs a hover, so
-LO-RES (touch) has none (its MIX stage shows one track's point, so nothing there overlaps). (The test `arrange: FORM
-... a click on a scene adds a section` passes again: a click on a free scene's mark adds that mark, the nearest.)
+(The test `arrange: FORM ... a click on a scene adds a section` passes again: a click on a free scene's mark adds that
+mark, the nearest.)
 
 ## What is built: EXPAND and cubes by touch, finished (2026-12-14)
 
@@ -1344,7 +1308,8 @@ LO-RES (touch) has none (its MIX stage shows one track's point, so nothing there
   screen's rect: they are covered and out of reach. A band at the top names the cube and holds BACK (`<id>.fx.back`,
   LO.btn, a finger's size, `cube.focus`), the one way back; the overlay's main cube has no corner square by touch.
 - **Typing agrees with what is shown.** A field (`LO.num`) whose axis's places all have names (no digit in any: an LFO's
-  nine shapes) carries `picks`, and a tap opens the kit's menu over the screen (`K.openMenu`, LO.drawMenu) titled with the
+  nine shapes), or whose point gives its own (`b.picks`: an effect's STEP axis of up to 24 places, ECHO's 1/16 .. 1 BAR,
+  FIR ECHO's 16 MS .. 240 MS), carries `picks`, and a tap opens the kit's menu over the screen (`K.openMenu`, LO.drawMenu) titled with the
   axis; a pick is that place exactly, one undo. Any other field opens the number pad, which reads the typed number through
   the field's own `parse` (`valueHooks.parse`): 3 on DISTANCE is 3 M, not 3 of 127.
 - **One undo.** The overlay's fields put a value that is several commands (`b.put`) under one merge key, and PLACE's
@@ -1364,10 +1329,6 @@ LO-RES (touch) has none (its MIX stage shows one track's point, so nothing there
 Tested: tests/ui/lores.js (`a cube EXPANDed fills the whole screen...`, `SOUND THROAT...`, the CUBES studio's LFO step
 and its words, NOTES' place names), tests/ui/cube-pages.js (LO-RES EXPAND: the whole screen, BACK), tests/ui/cube-kit.js
 (`FRAMES' places have the two-layer grab`).
-
-**Not built.** The rhythm cube's and the operator's axes have no units of their own (they show 0 to 127, and the pad takes
-that); AZIMUTH's places (L45, R90) are numbers with a side, and the pad has no L or R: a typed 45 is the side nearer the
-point. The fan-out of points that stand on one another still needs a hover, so LO-RES has none.
 
 ## What is built: effects as cubes, and FORM's play position (2026-12-14)
 
@@ -1409,10 +1370,41 @@ undo, REC as lanes and their live point playing, WANDER and a library path, EXPA
 lints and EXPAND; `arrange: FORM's play position`), tests/ui/cube-pages.js (an effect among the pages EXPAND is checked on),
 tests/ui/kernel.js (the statechart's PLAY and STOP).
 
-**Not built.**
-- True kernel cubes: the engine's kernels are closed forms in its C++ (a filter's response, a shaper's curve, an echo's
-  taps but FIR ECHO's), not stored curves; a kernel cube needs storage for a curve at each corner (256 points, as a wave
-  frame), the mix read by the insert, and the engine to run from it. None of that exists; no new storage was made.
-- The send effects (FX A, B, C) have no cube; a GROUP's or a pad's insert has its cube but no lanes, so no REC or WANDER.
-- Some axes are `lin` (a percent of 0..100) where the engine's mapping was not read; their units are the setting's.
-- On LO-RES the cube is under the type row, reached by scrolling; a drag on it moves its point, not the list.
+**Closed in review** (the same day). The manual's THE SETTING CUBE and THE FORM are under 400 characters. Beside the cube
+the insert editor's settings take one column where they fit, else two with narrower labels, and FIR ECHO's taps two rows
+of four, so no value is cut short (WAH, MULTIMODE, CONVOLVER, BBD, FIR ECHO). A typed value on a list axis is its
+place's name (`1/4`); a bare number is an index only where no name holds a digit. On the face, KEEP is the first tool
+dropped when the row is short, so REC stays; each axis is named once before any is named twice, at another corner of
+its pads if need be, and two names stand a space apart. A BLOCKS box playing YOUR SONG starts it at section 1 (PLAY
+goes from the chosen section). LO-RES card headings draw an icon at 12 where it has no 16 (the studios' own).
+
+## What is not built
+
+The cube work's parts one and two are built: every cube is drawn by `K.cube` on both screens, paths are the song's, and
+every effect is a SETTING cube. Left, by area:
+
+- **Sound.** VECTOR on the lattice; chip waves through the cube; the chip and driver table engines as one; NOISE as its
+  own engine type (it is a TABLE on NOISE); the library waves and OSC ADDITIVE play in kept sounds but are in no menu; a song's own set as an LFO's set draws as
+  the first ROM set.
+  Meta cubes: a wave set as the far end, a pluck or a formant as a generator, a generator as a corner. The chip: Y and Z
+  registers, a generator's output captured into RAM, a chip voice playing a cube, raw (unlevelled) wave RAM frames, its
+  other macros as one-axis paths.
+- **Effects.** True kernel cubes (a stored curve at each corner, read by the insert, run by the engine: no storage
+  exists). The send effects (FX A, B, C) have no cube; a GROUP's or a pad's insert has no lanes, so no REC or WANDER.
+  Some axes are `lin` where the engine's mapping was not read.
+- **SPL.** `orbit`, `walk`, `cascade`, and the setting and form kinds; marks live in the script, not the song; a path's
+  places are clamped to the cube. CHANCE for patterns, by design (case 1).
+- **Music.** Grooves of the library as corners; motif paths and the pitch cube; an engine test of the FREE clock. A
+  path's own curve per leg (it is the sound's, MIX or smooth). MOD's LFO as a looping path, its envelope and MSEG one
+  family in `K.paths`; an LFO's DRAWN steps as a path. VOICE's vowel cube has no point and no phrase path.
+- **Seeing and touching.** A hover audition (a place heard before it is clicked). The fan-out of points on one another
+  needs a hover, so LO-RES has none. LO-RES has no WIRE, its CUBE card no point, and its CHORDS path is edited only by
+  WALK. The rhythm cube's and the operator's axes have no units (0 to 127); AZIMUTH's pad has no L or R. FORM's WIRE
+  lines cross the scene names; a short RIBBON section has no name. Small spaces crowd (the voice panel's filter); the
+  rhythm cube's frames are small at 32 steps; one-axis paths stand at raw x, y, z in FRAMES. A name gives way to the
+  point's handles, so a face with its point in the corners (CONVOLVER's) may leave an axis unnamed. On LO-RES an
+  effect's cube is reached by scrolling the INSERTS list. PAINT's GRADIENT fills its RANGE from the drawing colour, not
+  along the edited run.
+- **Tests.** No test lays a path on a DRUMS track's pad. The walks, the gate and the CPU-time tests were not run on this
+  work. The demo songs differ from what tools/make_songs.js writes today (ctest s88songs, two `spl: the demo song` UI
+  tests): whether to take the new output or fix the composer is the owner's call.

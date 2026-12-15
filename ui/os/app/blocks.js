@@ -263,7 +263,7 @@ const music = async (/** @type {ChannelBox} */ b, /** @type {number} */ n, /** @
   if (!mine && kept) { window.S88Doc.load(JSON.parse(/** @type {string} */ (st.kept))); U.arrange.at = 0; if (M.flush) M.flush(); }
   const sc = /^SCENE (\d+)/.exec(m);
   if (sc) { const i = Host.clamp(+sc[1] - 1, 0, M.song.scenes.length - 1); A.transport({ type: 'LAUNCH_SCENE', i }); if (!(A.playing && A.playing())) A.transport('PLAY'); }
-  else if (!(A.playing && A.playing()) || !mine) { if (M.locate) M.locate({ bar: 0 }); A.transport('PLAY'); }
+  else if (!(A.playing && A.playing()) || !mine) { U.arrange.at = 0; if (M.locate) M.locate({ bar: 0 }); A.transport('PLAY'); } // (from its start: PLAY goes from the chosen section)
   st.playing = m;
 };
 B.stop = () => {

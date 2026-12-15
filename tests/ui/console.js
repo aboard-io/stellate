@@ -956,7 +956,7 @@ module.exports = (H, assert) => {
       assert(U.console.links.map(l => l.label).join(' ') === 'OFF OSC FM TABLE MORE' && H.hit('lo.con.link4'), 'osc: the kinds four to a page: ' + U.console.links.map(l => l.label).join(' '));
       lints('the CONSOLE card with a list');
       tapId('lo.con.link4'); await settle(); H.frames(1); assert(U.console.links.map(l => l.label).join(' ') === 'PD PLUCK SAMPLE VOICE MORE', 'MORE: the next page');
-      tapId('lo.con.link0'); await settle(); H.frames(1); assert(M.song.tracks[t].patch.ops[U.op | 0].type === 'PD', 'a kind chosen by touch');
+      tapId('lo.con.link0'); await settle(); H.frames(1); { const op = M.song.tracks[t].patch.ops[U.op | 0]; assert(op.type === 'PD' || (op.type === 'TABLE' && op.table === 'PD'), 'a kind chosen by touch (PD: the oscillator on its PD set, docs/CUBE.md): ' + op.type + ' ' + op.table); }
       // composing from SPL's commands, a line typed and RUN by touch: a line of notes, moved, a fugue from it
       const runLine = async line => { U.console.draft = line; const was = new Map(C.reached); tapId('lo.con.run'); await settle(); await settle(); H.frames(1);
         for (const [c, k] of C.reached) if (k !== (was.get(c) || 0)) H.touched.add(c); };

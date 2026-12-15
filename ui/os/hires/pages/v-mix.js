@@ -52,7 +52,9 @@ V.fxCube = a => {
     const put = (/** @type {number} */ v, /** @type {string | undefined} */ mg) => C.exec('insert.param', Object.assign({ k: ax.k, value: ax.of(v) }, a), mg ? { merge: mg } : {});
     const fmt = (/** @type {number} */ v) => { const p = b.get(); return ax.fmt(ax.at(p) === Math.round(v) ? p : ax.of(v)); }; // (the setting as it is, where the point stands on it)
     return Object.assign({}, b, { get: () => ax.at(b.get()), set: (/** @type {number} */ v) => put(v), put, min: 0, max: 127, step: 1, def: undefined, opts: undefined, fmt,
-      parse: (/** @type {string} */ t) => { const p = ax.parse(t); return p == null ? ax.at(b.get()) : ax.at(p); } }); });
+      parse: (/** @type {string} */ t) => { const p = ax.parse(t); return p == null ? ax.at(b.get()) : ax.at(p); },
+      // (a STEP axis of a few places, by touch: its places to pick, 1/16 .. 1 BAR, not a number to type)
+      picks: ax.rule === 'step' ? ((q) => q.length <= 24 ? q : undefined)(Array.from({ length: ax.n + 1 }, (_, p) => ({ v: ax.at(p), label: ax.fmt(p) })).filter((q, i, all) => all.findIndex(o => o.label === q.label) === i)) : undefined }); });
   const mv = track ? App.fxPath(s, a, axes) : null, ps = track && V.playing() ? App.playStep(/** @type {number} */ (a.t)) : null, live = ps != null ? App.fxAt(s, a, axes, ps) : null;
   const taps = x.type === 'FIR ECHO' ? M.firTaps(x) : null; // (its kernel, the eight taps the engine reads)
   const tools = (/** @type {string} */ cmd) => track ? { cmd, args: a } : null;
@@ -599,7 +601,9 @@ function insert(t, x, y, w, h) {
   if (picker) return programPanel(r, it, A, tc, picker, cubeK);
   const ps = D.insertParams(it, M.song), rest = ps.map((q, k) => k).filter(k => !cubeK.has(k));
   if (!ps.length) return;
-  const ms = App.insModes(it.type), cols = axes && r.w < 240 ? 1 : 2, lw = 76, RP = 18, rows = Math.ceil((rest.length + 1 + (ms.length ? 1 : 0)) / cols), grid = K.grid(r.x, r.y + 22, r.w, rows * RP - 4, cols, rows, 4); // (a dense grid: 14 high, 18 apart)
+  // (beside a cube the panel is narrow: one column when it fits, so a picked name is not cut short; else two, labels narrower)
+  const ms = App.insModes(it.type), n = rest.length + 1 + (ms.length ? 1 : 0), RP = 18, below = it.type === 'TRANCE GATE' || it.type === 'FIR ECHO' ? 40 : V.hasKey(it) ? 22 : 0;
+  const cols = axes && (r.w < 240 || (r.w < 400 && 22 + n * RP + below <= r.h)) ? 1 : 2, lw = axes && cols === 2 && r.w < 400 ? 56 : 76, rows = Math.ceil(n / cols), grid = K.grid(r.x, r.y + 22, r.w, rows * RP - 4, cols, rows, 4); // (a dense grid: 14 high, 18 apart)
   const g = (/** @type {number} */ i) => grid(i % cols, Math.floor(i / cols)), free = g(rest.length + 1);
   { const cell = g(rest.length); K.slider('mx.imix', cell.x, cell.y, cell.w, 14, C.bind('insert.mix', A, { label: 'MIX', lw, vw: 30, min: 0, max: 100, def: 100, fmt: K.pct })); }
   rest.forEach((k, i) => { const q = ps[k], cell = g(i);
@@ -615,9 +619,9 @@ function insert(t, x, y, w, h) {
     for (let k = 0; k < 16; ++k) K.button('mx.g' + k, gx + k * sw, sy, sw - 2, 18, { cmd: 'insert.gate', args: Object.assign({ k }, A), label: '', col: psn != null && psn % 16 === k ? 'play' : undefined, ink: 'ink' });
   }
   if (it.type === 'FIR ECHO') { // (section 62: its eight taps, a preset's or OWN; moving one makes them OWN)
-    const sy = r.y + 22 + rows * RP + 1, [[lx, lw2], [gx, gw]] = K.cols(r.x, r.w, [52, '1fr'], 4), sw = (gw - 4) / 8;
+    const sy = r.y + 22 + rows * RP + 1, [[lx, lw2], [gx, gw]] = K.cols(r.x, r.w, [52, '1fr'], 4), per = (gw - 4) / 8 >= 42 ? 8 : 4, sw = (gw - 4) / per; // (narrow: two rows of four, so 127 fits)
     K.label('mx.firl', lx, sy + 9, lw2, 'TAPS', 'ink', 'small');
-    for (let k = 0; k < 8; ++k) K.field('mx.fir' + k, gx + k * sw, sy, sw - 2, 18, ib('insert.fir', Object.assign({ k }, A), () => M.firTaps(it)[k], { min: -128, max: 127, def: k ? 0 : 127 }));
+    for (let k = 0; k < 8; ++k) K.field('mx.fir' + k, gx + (k % per) * sw, sy + Math.floor(k / per) * 20, sw - 2, 18, ib('insert.fir', Object.assign({ k }, A), () => M.firTaps(it)[k], { min: -128, max: 127, def: k ? 0 : 127 }));
   }
 }
 

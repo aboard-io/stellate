@@ -144,7 +144,7 @@ module.exports = (H, assert) => {
       C.exec('paint.beats', { value: 2 }); H.frames(1);
       // (the layers are a menu now, SET DEFAULT, as on MOTION: LAYER 1 chosen from it)
       H.clickId('paint.default'); H.frames(1); const menu = H.K.menu, first = menu ? menu.opts.findIndex(it => it.cmd === 'paint.air' && it.args.ch === 0) : -1;
-      assert(first >= 0, 'SET DEFAULT lists LAYER 1'); H.K.menu = null; menu.set(first); H.frames(1);
+      assert(first >= 0, 'SET DEFAULT lists LAYER 1'); H.click(...H.center(H.K.hits.find(h => h.menuItem === first))); H.frames(1); assert(!H.K.menu, 'chosen, the menu closes');
       assert.strictEqual(vid.chan(M.song, 0).clip, slot); assert.strictEqual(PT.clip(M.song, slot).beats, 2);
       assert.deepStrictEqual(window.S88Schema.validate(M.song), []);
       C.exec('paint.slot', { value: (slot + 1) % 8 });

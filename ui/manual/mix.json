@@ -80,7 +80,7 @@
     {
       "name": "THE SETTING CUBE",
       "where": "the insert editor, at its left",
-      "text": "An effect's three most musical settings are one point: drag it to move all three at once. Each axis counts as you hear it: octaves for a cutoff, decibels for a gain, one place for each delay length. The other settings sit beside the cube. REC records a drag as the effect's automation, one loop of the pattern; WANDER drifts it around where it is set. Drop a path from the PATHS library to play it. EXPAND opens the cube large, where you can type each value. An SPL effect names its own three with a cube line.",
+      "text": "An effect's three main settings are one point: drag it to move all three. Each axis counts as you hear it: octaves for a cutoff, decibels for a gain. The other settings sit beside the cube. REC records a drag as the effect's automation, one loop of the pattern. WANDER drifts it. Drop a path from PATHS to play it. EXPAND opens it large, to type values.",
       "cmds": ["insert.path", "insert.wander", "insert.lay"]
     },
     {

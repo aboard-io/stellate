@@ -616,7 +616,7 @@ const fxAxis = (/** @type {number} */ k, /** @type {string} */ label, /** @type 
     for (let p = 0; p <= n; ++p) if (fmt(p) === T) return p;
     let x = parseFloat(T.replace(/^[^-+.\d]+/, '')); if (!isFinite(x)) return null;
     if (/K(HZ)?$/.test(T)) x *= 1000; else if (c && c.unit === 'ms' && /\dS$/.test(T) && !/MS$/.test(T)) x *= 1000;
-    if (list) return clamp(Math.round(x), 0, n);
+    if (list) { const i = list.findIndex(q => String(q).toUpperCase().startsWith(T)); return i >= 0 ? i : list.some(q => /\d/.test(String(q))) ? null : clamp(Math.round(x), 0, n); } // (1/4 for 1/4; a bare number the place's index only where no place's name holds one)
     let best = 0; for (let p = 1; p <= n; ++p) if (Math.abs(num(p) - x) < Math.abs(num(best) - x)) best = p; return best; };
   return { k, label: label.toUpperCase(), rule, n, at, of, fmt, parse };
 };
@@ -674,7 +674,7 @@ let fxWanders = 0; // (insert.wander with no seed: another drift each time)
 C.defs('global', [
   { id: 'insert.path', args: { t: 'int', slot: 'int', places: 'list' }, label: 'AUTOMATE THE EFFECT', short: 'REC', icon: 'rec',
     when: (c, a) => Array.isArray(a.places) && a.places.length >= 2 && fxOk(c, a) && fxRoom(c, a), whyNot: (c, a) => !Array.isArray(a.places) || a.places.length < 2 ? 'Move the point first: what it did is the path' : fxWhy(c, a),
-    tip: 'The gesture in the effect\'s cube becomes its automation: one round a pattern, as lanes',
+    tip: 'Your gesture in the cube becomes the effect\'s automation, one round a pattern',
     gen: (c, r) => { const x = withSlot(c, r); return x ? Object.assign(x, { places: [{ x: rnd(r, 128), y: rnd(r, 128), z: 64, t: 0 }, { x: rnd(r, 128), y: rnd(r, 128), z: rnd(r, 128), t: 300 + rnd(r, 900) }, { x: rnd(r, 128), y: 64, z: 64, t: 1400 }] }) : null; },
     run: (c, a) => {
       let tt = 0; const g = /** @type {any[]} */ (a.places).filter(q => q && typeof q === 'object').map((q, i) => { tt = q.t != null ? +q.t : tt + (i ? +q.time || 0 : 0); return { p: [+q.x || 0, +q.y || 0, +q.z || 0], t: tt }; });
@@ -688,7 +688,7 @@ C.defs('global', [
       fxLanes(pat, a, axes).forEach((j, ax) => { if (j >= 0) ops.push(O.set(LP.concat(j, 'vals'), vals[ax])); else ops.push(O.insert(LP, n++, { dst: fxDst(a, axes[ax].k), vals: vals[ax], play: 'LOOP', on: 1 })); });
       return ops; } },
   { id: 'insert.wander', args: { t: 'int', slot: 'int', seed: 'int?' }, label: 'WANDER', short: 'WANDER', icon: 'random', when: (c, a) => fxOk(c, a) && fxRoom(c, a), whyNot: fxWhy,
-    tip: 'The effect drifts about where it is set: its automation, one round a pattern. Again: another drift',
+    tip: 'The effect drifts about where it is set, as its automation. Again, another drift',
     gen: (c, r) => { const x = withSlot(c, r); return x ? Object.assign(x, { seed: rnd(r, 9999) }) : null; },
     run: (c, a) => { let n = (a.seed != null ? a.seed | 0 : ++fxWanders * 7919) % 2147483646 + 1; const r = () => { n = (n * 16807) % 2147483647; return (n & 0xffff) / 65536; };
       const home = fxOwn(/** @type {Insert} */ (ins(c, a)), /** @type {FxAxis[]} */ (fxAxesOf(c, a)), c.s), pl = [{ x: home[0], y: home[1], z: home[2], t: 0 }];

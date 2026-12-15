@@ -328,6 +328,7 @@ module.exports = (H, assert) => {
         assert.strictEqual(drive.fmt(drive.of(127)), '+28 DB', 'its drive at the top: 25 times, +28 dB'); assert(Math.abs(drive.at(17) - 64) <= 1, 'decibels: 5 times (+14 dB, half of +28) is halfway up, where the gain is a sixth of its range'); }
       { const [time, fb] = ax('ECHO'); assert.strictEqual(time.rule, 'step', 'an echo\'s division is STEP');
         for (let p = 0; p <= time.n; ++p) assert.strictEqual(time.of(time.at(p)), p, 'STEP: each division its own place, never between: ' + p);
+        assert.strictEqual(time.parse('1/4'), time.n - 3, 'typed as it is said: 1/4'); assert.strictEqual(time.parse('4'), null, 'a bare 4 is no place of a list whose names hold numbers (not the fifth)');
         assert.strictEqual(fb.rule, 'decay', 'feedback as decay'); assert(/REPEATS$/.test(fb.fmt(80)), 'said as the repeats it takes to die away: ' + fb.fmt(80)); }
       assert.strictEqual(ax('COMPRESSOR')[1].rule, 'slope', 'a ratio as its slope');
       assert(M.INSERT_TYPES.filter(x => x.name !== 'OFF' && x.name !== 'USER').every(x => (ax(x.name) || []).length === 3), 'every effect a cube of three');
@@ -335,8 +336,15 @@ module.exports = (H, assert) => {
       { const src = fs.readFileSync(path.join(__dirname, '..', '..', 'ui', 'spl', 'effects', 'delay', 'echo.spl'), 'utf8'), face = window.S88Effect.from(src).face;
         assert.deepStrictEqual(face.cube, [{ k: 0, rule: 'step' }, { k: 1, rule: 'decay' }, { k: 2, rule: 'oct' }], 'the `cube` line read');
         const us = A.fxAxes(M.song, { type: 'USER', p: [] }, face); assert.deepStrictEqual(us.map(a => a.label + ' ' + a.rule), ['DELAY step', 'REPEATS decay', 'TONE oct'], 'an SPL effect\'s cube: its three, its rules'); }
-      // MIX: the insert editor's face
-      V.selectTrack(t); while (V.inserts(M.song.tracks[t]).length) C.exec('insert.remove', { t, slot: 0 }); C.exec('insert.add', { t, type: 'FILTER' });
+      // MIX: the insert editor's face; beside the cube, the other settings are not cut short (a picked name, FIR ECHO's taps)
+      V.selectTrack(t); U.cubeView = {}; U.cubeSel = {}; U.cubeFocus = null; U.mix.slot = 0; H.page('mix'); C.exec('mix.view', { v: 0 });
+      for (const type of ['WAH', 'MULTIMODE', 'CONVOLVER', 'BBD', 'FIR ECHO']) { while (V.inserts(M.song.tracks[t]).length) C.exec('insert.remove', { t, slot: 0 });
+        C.exec('insert.add', { t, type }); U.mix.slot = 0; H.frames(2); assert.deepStrictEqual(textLint(), [], 'MIX, ' + type + ' beside its cube: the text lint');
+        // (each axis named on the face at least once: a long name over one pad never leaves another unnamed; a name gives
+        // way to the point's handles, so CONVOLVER's, its point in the corners, may go unnamed)
+        if (type === 'CONVOLVER') continue; const G = window.S88G; G.texts = []; G.clips = []; H.frames(1); const said = G.texts.map(q => String(q.s)); G.texts = null; const pad = H.hit('mx.fx.xy');
+        for (const name of V.fxCube({ t, slot: 0 }).axes) assert(said.includes(name), type + ': ' + name + ' named on the face (' + (pad ? 'its pads drawn' : 'no pads') + ')'); }
+      while (V.inserts(M.song.tracks[t]).length) C.exec('insert.remove', { t, slot: 0 }); C.exec('insert.add', { t, type: 'FILTER' });
       U.cubeView = {}; U.cubeSel = {}; U.cubeFocus = null; U.mix.slot = 0; H.page('mix'); C.exec('mix.view', { v: 0 }); H.frames(2);
       const pad = H.hit('mx.fx.xy'); assert(pad, 'the FILTER\'s cube on MIX: SLICES, its X-Y pad');
       assert(!H.hit('mx.ip0') && !H.hit('mx.ip1') && !H.hit('mx.ip2') && H.hit('mx.ip3') && H.hit('mx.imix'), 'its three settings are the point; RATE and MIX stay beside it');
@@ -350,6 +358,7 @@ module.exports = (H, assert) => {
       C.exec('insert.path', Object.assign({ places: [{ x: 0, y: 0, z: 0, t: 0 }, { x: 127, y: 127, z: 64, t: 800 }] }, a)); H.frames(2);
       const lane = d => pat().lanes.find(l => l.dst === d);
       assert(['INSERT 1 P1', 'INSERT 1 P2', 'INSERT 1 P3'].every(lane), 'three lanes: ' + pat().lanes.map(l => l.dst).join(', ')); assert.strictEqual(steps(), n + 1, 'one undo step');
+      H.frames(1); assert(H.hit('mx.fx.rec') && H.hit('mx.fx.wander'), 'with its automation, REC and WANDER still on the face');
       { const v = lane('INSERT 1 P1').vals; assert(v[0] <= 2 && v[v.length - 1] >= 115 && v.every((q, i) => !i || q >= v[i - 1]), 'CUTOFF rises along the round: ' + v.join(' ')); }
       const axes = A.fxAxes(M.song, M.song.tracks[t].inserts[0]), mv = A.fxPath(M.song, a, axes); assert(mv && mv.places.length > 2 && mv.places[0].x <= 2, 'the automation is its path through the cube');
       lints('MIX, an effect\'s automation, its path');
@@ -375,7 +384,13 @@ module.exports = (H, assert) => {
       assert(H.hit('lo.mx.ic.xy'), 'LO-RES INSERTS: the cube');
       K.lint.clear(); K.overlaps.clear(); H.frames(1); LO.targetLint(); assert.deepStrictEqual([...K.lint.keys(), ...K.overlapCheck()], [], 'LO-RES lints');
       const lex = K.hits.find(h => h.cmd === 'cube.focus' && h.args && h.args.id === 'lo.mx.ic'); assert(lex, 'its EXPAND'); H.clickId(lex.id); H.frames(1);
-      assert.strictEqual(U.cubeFocus, 'lo.mx.ic', 'EXPAND fills the screen'); H.clickId('lo.mx.ic.fx.back'); H.frames(1); assert.strictEqual(U.cubeFocus, null, 'BACK');
+      assert.strictEqual(U.cubeFocus, 'lo.mx.ic', 'EXPAND fills the screen'); H.clickId('lo.mx.ic.fx.back'); H.frames(1);
+      // by touch, a STEP axis whose places have numbers in their names (ECHO's TIME): its places to pick, not a pad
+      C.exec('insert.add', { t, type: 'ECHO' }); U.mix.slot = 1; C.exec('cube.focus', { id: 'lo.mx.ic' }); H.frames(2);
+      { const f0 = H.hit('lo.mx.ic.fx.f0'); assert(f0 && f0.picks, 'ECHO\'s TIME by touch: a pick list');
+        assert.deepStrictEqual(f0.picks.map(q => q.label), ['1/16', '1/8 T', '1/8', '1/8 DOT', '1/4 T', '1/4', '1/4 DOT', '1/2', '1 BAR'], 'its places, as said');
+        const f1 = H.hit('lo.mx.ic.fx.f1'); assert(f1 && !f1.picks, 'FEEDBACK, in repeats: the pad'); }
+      H.clickId('lo.mx.ic.fx.back'); H.frames(1); V.undo(); U.mix.slot = 0; H.frames(1); H.frames(1); assert.strictEqual(U.cubeFocus, null, 'BACK');
       assert.strictEqual(JSON.stringify(M.song), song0, 'the song as it was');
     } finally { K.still = was; U.cubeFocus = null; C.exec('view.lores', { on: 0 }); V.setSong(start); V.selectTrack(t0); H.frames(1); }
   };

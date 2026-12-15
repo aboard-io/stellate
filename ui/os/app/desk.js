@@ -222,7 +222,7 @@ Doc.listeners.push((why, applied, recorded) => {
   });
 });
 // ======================================================================= the commands
-const SENDK = (/** @type {number} */ k) => 'ABC'[k];
+const SENDK = (/** @type {number} */ k) => 'ABC'[k] || 'A, B or C'; // (asked with no send: any of them)
 const sendsPre = (/** @type {{ sendPre?: number[] } | null | undefined} */ x, /** @type {number} */ k) => !!((x && x.sendPre) || [])[k];
 /** @param {(c: CommandCtx, a: CommandArgs) => boolean} on */
 const sendSwitch = on => ({

@@ -685,6 +685,9 @@ module.exports = (H, assert) => {
       now = B.st().until; assert(B.step(now), 'and on'); await B.st().pending; assert.strictEqual(B.st().at, 0, 'the first box again');
       B.step(now + 500); assert(vid.override.channels[3].gen === 'PLASMA' && vid.override.channels[1].fader === 0, 'after an ad a box cuts in: no wipe from the ad\'s four channels');
       C.exec('vid.blocksAir'); assert(!B.on() && vid.override === null, 'off the air');
+      // YOUR SONG on the air plays from its start, whatever section ARRANGE has chosen (PLAY goes from the chosen one)
+      if (M.song.sections.length > 1) { C.exec('vid.boxMusic', { n: 0, value: B.musics().indexOf('YOUR SONG') }); window.S88State.U.arrange.at = M.song.sections.length - 1;
+        await B.start(H.K.now()); await B.st().pending; assert.strictEqual(window.S88State.U.arrange.at, 0, 'YOUR SONG from section 1'); C.exec('vid.blocksAir'); C.exec('transport.stop'); }
       // the first rundown has an ad in it
       assert(B.first().some(q => q.kind === 'AD' && B.adNames().includes(q.ad)), 'a new machine\'s rundown: an ad');
       C.exec('vid.view', { value: 0 });

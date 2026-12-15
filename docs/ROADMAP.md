@@ -9,6 +9,13 @@ The last published build is `f89f34b0`. It includes the Arrange video monitor, d
 3. **Continue SPL and chip work.** Prioritize reusable operations, editable panels and short examples. Compare remaining native effects and picture operations for fidelity, cost and timing. Give compiler errors a useful source line and a way to try the correction.
 4. **Return to the playing experience.** Review icon families and screen layouts at actual size, keep the video monitor and timing controls consistent across displays, and test one-handed Acid composition on a real phone. Continue the listening-led tutorial revisions and observe an uncoached player making, saving and reopening a piece.
 
+**Cubes and paths** ([CUBE.md](CUBE.md)): parts one and two are built. Every cube on both screens is drawn by one kit
+(`K.cube`, EXPAND on each, typing in the field's units); paths are the song's, recorded, wandered and laid from a
+library; every insert is a SETTING cube whose path is its automation; FORM's point stays where the song stopped. What
+is left (kernel cubes stored as curves, a hover audition, the send effects' cubes, the SPL movers and others) is listed
+once, at the end of CUBE.md. The demo songs no longer match what `tools/make_songs.js` writes (ctest s88songs): take the
+new output or fix the composer, the owner's call.
+
 The sections below retain the full roadmap and evidence for completed work.
 
 ## Genre catalogue
