@@ -1,81 +1,45 @@
-# CABINET 55: the big cabinet, thirty-odd modules in the order of its rows. A driver and three slave
-# oscillators (the key, a fifth up, an octave down) under one pitch; the 960 sequencer playing them through an
-# attenuator, its clock firing the envelopes; the pair of filters coupled into a band that an envelope sweeps; the
-# fixed filter bank and the spring's chirp after the amplifier. The rest (a second 921, the LFO, noise, the
-# matrix, the follower, the trigger delay, the switch that chains the rows) waits on the rails for cables.
+# CABINET 55: the big cabinet, thirty modules in the order of its rows (the word cabinet55 builds them). A driver and
+# three slave oscillators (the key, a fifth up, an octave down) under one pitch; the 960 sequencer playing them through
+# an attenuator, its clock firing the envelopes; the pair of filters coupled into a band that an envelope sweeps; the
+# 914 filter bank and the spring's chirp after the amplifier. The rest (a second 921, the LFO, noise, the matrix, the
+# follower, the trigger delay, the switch that chains the rows) waits on the rails for cables. Its classic patches are
+# the racks cabinet-55-bass, -sequence, -drone, -burble and -sync.
 # Run from an empty machine: node tools/spl.js ui/spl/racks/cabinet-55.spl
 # @icon T_OSC
 # @title Cabinet 55
 # @about Thirty modules of a big cabinet: a sequencer, a filter coupler, a fixed filter bank.
-use "cabinet"
+use "cabinet-systems"
 
 track.select t=1
 let r = rack("CABINET 55")
 style(r, "east")
 let pan = panel(r, ["SHAPE"], [])
 design.control k=0 label="Ribbon" group="Controllers" unit="%" tip="Slide the ribbon to bend every oscillator up or down."
-# the controllers
-let keys = keyboard951(r, "951 KEYBOARD")
-let rib = ribbon956(r, "956 RIBBON", 0)
-let seq = seq960(r, "960 SEQUENCER", 6)
-let sw = switch962(r, "962 SWITCH", seq)
-let face = interface961(r, "961 INTERFACE", 0.5, 0.01)
-let att = attenuators995(r, "995 ATTENUATORS")
-let mult = multiple(r, "MULTIPLE 1")
-let mult2 = multiple(r, "MULTIPLE 2")
-# the sources
-let drv = driver921a(r, "921A DRIVER")
-let o1 = bank921b(r, "921B OSC 1", drv, 1)
-let o2 = bank921b(r, "921B OSC 2", drv, 1.5)
-let o3 = bank921b(r, "921B OSC 3", drv, 0.5)
-let vco = vco921(r, "921 VCO", 2)
-let lfo = lfo901(r, "901 LFO", 5)
-let nz = noise903a(r, "903A NOISE")
-# the mixers
-let mix = mixercp3(r, "CP3 MIXER")
-let mx = matrix984(r, "984 MATRIX")
-# the filters
-let lp = lowpass904a(r, "904A LOW PASS")
-let hp = highpass904b(r, "904B HIGH PASS")
-let cpl = coupler904c(r, "904C COUPLER", lp, hp, 0)
-let bank = filterbank914(r, "914 FILTER BANK")
-let fixed = fixedfilter907(r, "907 FIXED FILTER")
-# the envelopes and the amplifiers
-let env1 = envelope911(r, "911 ENVELOPE 1", 4, 180, 0.4, 220)
-let env2 = envelope911(r, "911 ENVELOPE 2", 2, 260, 0.1, 300)
-let env3 = envelope911(r, "911 ENVELOPE 3", 20, 600, 0.7, 900)
-let dly = trigdelay911a(r, "911A DELAY", 0.25, 0.5)
-let fol = follower912(r, "912 FOLLOWER", 20, 0.1)
-let vca1 = vca902(r, "902 VCA 1")
-let vca2 = vca902(r, "902 VCA 2")
-let rev = reverb905(r, "905 REVERB")
+let c = cabinet55(r, 6)
 
 # the sequence: row A a tune in octaves (0, a minor third, a fifth, an octave ...), made smaller by an attenuator
-let tune = [0, 0.25, 0.583, 0, 1, 0.583, 0.25, 0.833]
-for v in tune as k
-  set("960sequencer.a" + str(k + 1), "b", v)
-end
-set("995attenuators.g1", "amt", 1)
-patch(seq.rowa, att.in1)
-patch(att.out1, drv.freq1)
-patch(rib.pitch, drv.freq2)
+seqrow("a", [0, 0.25, 0.583, 0, 1, 0.583, 0.25, 0.833])
+set(cabnode("995 ATTENUATORS", "g1"), "amt", 1)
+patch(c.seq.rowa, c.att.in1)
+patch(c.att.out1, c.drv.freq1)
+patch(c.rib.pitch, c.drv.freq2)
 # the bank into the mixer, through the coupled band, the amplifier, the fixed filters and the chirp
-patch(o1.saw, mix.in1)
-patch(o2.pulse, mix.in2)
-patch(o3.saw, mix.in3)
-set("cp3mixer.g3", "amt", 0.4)
-patch(mix.out, cpl.input)
-set("904ccoupler.freq", "v", 3)
-set("904ccoupler.bw", "v", 3)
-patch(seq.clock, mult.input)
-patch(mult.out1, env1.trigger)
-patch(mult.out2, env2.trigger)
-patch(env2.out, cpl.cv)
-patch(cpl.out, vca1.in1)
-patch(env1.out, vca1.cv1)
-patch(vca1.out, bank.input)
-patch(bank.out, rev.input)
-patch(rev.out, r.out)
+patch(c.osc1.saw, c.mix.in1)
+patch(c.osc2.pulse, c.mix.in2)
+patch(c.osc3.saw, c.mix.in3)
+set(cabnode("CP3 MIXER", "g3"), "amt", 0.4)
+patch(c.mix.out, c.cpl.input)
+set(cabnode("904C COUPLER", "freq"), "v", 3)
+set(cabnode("904C COUPLER", "bw"), "v", 3)
+patch(c.seq.clock, c.mult.input)
+patch(c.mult.out1, c.env1.trigger)
+patch(c.mult.out2, c.env2.trigger)
+patch(c.env2.out, c.cpl.cv)
+patch(c.cpl.out, c.vca1.in1)
+patch(c.env1.out, c.vca1.cv1)
+patch(c.vca1.out, c.bank.input)
+patch(c.bank.out, c.rev.input)
+patch(c.rev.out, r.out)
 
 play(r, 900)
 pattern.len value=16

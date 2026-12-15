@@ -482,7 +482,14 @@ window.S88App.splFiles = {
   "racks": [
     "acid-box",
     "acid-pair",
+    "cabinet-15",
+    "cabinet-35",
     "cabinet-55",
+    "cabinet-55-bass",
+    "cabinet-55-burble",
+    "cabinet-55-drone",
+    "cabinet-55-sequence",
+    "cabinet-55-sync",
     "east",
     "east-coast",
     "west",
@@ -703,6 +710,7 @@ window.S88App.splFiles = {
     "cabinet",
     "cabinet-control",
     "cabinet-filters",
+    "cabinet-systems",
     "controls",
     "course",
     "cube",
@@ -1231,6 +1239,7 @@ window.S88App.splPaths = {
   "effects/string": "effects/string/string",
   "libraries/cabinet-control": "libraries/modular/cabinet-control",
   "libraries/cabinet-filters": "libraries/modular/cabinet-filters",
+  "libraries/cabinet-systems": "libraries/modular/cabinet-systems",
   "libraries/cabinet": "libraries/modular/cabinet",
   "libraries/east": "libraries/modular/east",
   "libraries/racks": "libraries/modular/racks",
@@ -1260,6 +1269,7 @@ window.S88App.splLibraries = {
   "mangles": {"funcs":{"mangle_new":["name","makes","about"],"mangle_knob":["k","name","start"],"mangle_node":["id","kind","x","y"],"mangle_set":["id","name","value"],"mangle_socket":["kind","input"],"mangle_wire":["from","to","input"],"mangle_build":["name","g"]},"fields":{},"uses":[]},
   "cabinet-control": {"funcs":{"seq960":["r","name","rate"],"switch962":["r","name","seq"],"interface961":["r","name","threshold","length"],"mixercp3":["r","name"],"attenuators995":["r","name"],"multiple":["r","name"],"matrix984":["r","name"]},"fields":{},"uses":["east"]},
   "cabinet-filters": {"funcs":{"lowpass904a":["r","name"],"highpass904b":["r","name"],"coupler904c":["r","name","lp","hp","mode"],"fixedbank":["r","name","bands"],"filterbank914":["r","name"],"fixedfilter907":["r","name"],"vca902":["r","name"],"reverb905":["r","name"]},"fields":{},"uses":["east"]},
+  "cabinet-systems": {"funcs":{"unpatch":["b"],"cabnode":["name","p"],"cabinet15":["r"],"cabinet35":["r"],"cabinet55":["r","rate"],"seqrow":["row","tune"],"ladderalone":["c","cut","regen"]},"fields":{},"uses":["cabinet"]},
   "cabinet": {"funcs":{"vco921":["r","name","tune"],"driver921a":["r","name"],"osc921b":["r","name","tune"],"bank921b":["r","name","d","tune"],"lfo901":["r","name","rate"],"noise903a":["r","name"],"keyboard951":["r","name"],"ribbon956":["r","name","k"],"envelope911":["r","name","t1","t2","esus","t3"],"trigdelay911a":["r","name","d1","d2"],"follower912":["r","name","response","threshold"]},"fields":{},"uses":["east","cabinet-filters","cabinet-control"]},
   "east": {"funcs":{"oscillator":["r","name","tune"],"ladder":["r","name"],"highpass":["r","name"],"filterbank":["r","name"],"diode":["r","name"],"velocity":["r","name"],"adsr":["r","name","attack","decay","sustain"],"amp":["r","name"],"mixer4":["r","name"],"noisesource":["r","name"],"lfo2":["r","name","rate","depth"],"ringmod":["r","name"],"samplehold":["r","name","slew","depth"],"lag":["r","name"],"attenuator":["r","name"]},"fields":{},"uses":["racks"]},
   "racks": {"funcs":{"rack":["name"],"style":["r","name"],"patch":["a","b"],"play":["r","hold"],"module":["r","name"],"role":["r","name"],"node":["m","part","kind","ins","outs","knobs"],"formula":["m","part","f","outs"],"set":["id","name","value"],"wire":["from","to","port"],"jack":["id","port"],"panel":["r","names","start"],"vco":["r","name"],"vco_free":["r","name","tune"],"vcf":["r","name"],"env":["r","name","attack","decay","sustain"],"vca":["r","name"],"mixer":["r","name"],"noise":["r","name"],"lfo":["r","name","rate","depth"],"random":["r","name","slew","depth"],"complex":["r","name"],"folder":["r","name"],"lpg":["r","name"],"func":["r","name","rise","fall"]},"fields":{"jack":["id","port"]},"uses":[]},
@@ -2175,6 +2185,41 @@ window.S88App.splMetadata = {
     "icon": "studioAcid",
     "title": "Acid pair",
     "about": "Two saws through two diode filters, each with its own knobs: a line and its answer."
+  },
+  "racks/cabinet-15": {
+    "icon": "T_OSC",
+    "title": "Cabinet 15",
+    "about": "The small cabinet: three oscillators, the ladder, two envelopes, one amplifier."
+  },
+  "racks/cabinet-35": {
+    "icon": "T_OSC",
+    "title": "Cabinet 35",
+    "about": "The middle cabinet: three oscillators, coupled filters, the fixed filter, a ribbon."
+  },
+  "racks/cabinet-55-bass": {
+    "icon": "T_OSC",
+    "title": "Cabinet 55 Bass",
+    "about": "Three oscillators a few cents apart into the ladder: the big cabinet's fat bass."
+  },
+  "racks/cabinet-55-burble": {
+    "icon": "T_OSC",
+    "title": "Cabinet 55 Burble",
+    "about": "Random steps into the ringing ladder: the sample and hold burble."
+  },
+  "racks/cabinet-55-drone": {
+    "icon": "T_OSC",
+    "title": "Cabinet 55 Drone",
+    "about": "A slow drone of three oscillators and noise through the fixed filter bank."
+  },
+  "racks/cabinet-55-sequence": {
+    "icon": "T_OSC",
+    "title": "Cabinet 55 Sequence",
+    "about": "A line of 24 stages from the sequencer's three rows, through the ladder."
+  },
+  "racks/cabinet-55-sync": {
+    "icon": "T_OSC",
+    "title": "Cabinet 55 Sync",
+    "about": "A synced oscillator swept by an envelope: the big cabinet's lead."
   },
   "racks/cabinet-55": {
     "icon": "T_OSC",

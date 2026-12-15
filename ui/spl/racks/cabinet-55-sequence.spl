@@ -1,0 +1,48 @@
+# CABINET 55 SEQUENCE: the 960's three rows as one line of 24 stages, the 962 switch moving from row to row each
+# time the 960 comes round. The line plays the bank through an attenuator; the clock fires both envelopes; the ladder
+# rings, and envelope 2 opens it on each stage. Hold one key: the line plays from it.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/cabinet-55-sequence.spl
+# @icon T_OSC
+# @title Cabinet 55 Sequence
+# @about A line of 24 stages from the sequencer's three rows, through the ladder.
+use "cabinet-systems"
+
+track.select t=1
+let r = rack("CABINET 55 SEQUENCE")
+style(r, "east")
+let c = cabinet55(r, 7)
+
+# three rows of eight, in octaves: a minor line that climbs, turns, and comes home
+seqrow("a", [0, 0, 0.583, 0, 0.25, 0, 0.833, 0.583])
+seqrow("b", [0.417, 0.417, 1, 0.417, 0.583, 0.417, 0.25, 0.167])
+seqrow("c", [0, 0.25, 0.583, 1, 0.833, 0.583, 0.25, -0.417])
+patch(c.seq.rowa, c.sw.in1)
+patch(c.seq.rowb, c.sw.in2)
+patch(c.seq.rowc, c.sw.in3)
+patch(c.sw.out, c.att.in1)
+set(cabnode("995 ATTENUATORS", "g1"), "amt", 1)
+patch(c.att.out1, c.drv.freq1)
+# two oscillators of the bank an octave apart, into the ladder alone
+set(cabnode("921B OSC 2", "range"), "v", 1)
+set(cabnode("921B OSC 2", "freq"), "v", 0.006)
+patch(c.osc1.saw, c.mix.in1)
+patch(c.osc2.saw, c.mix.in2)
+patch(c.osc3.saw, c.mix.in3)
+set(cabnode("CP3 MIXER", "g3"), "amt", 0.3)
+patch(c.mix.out, c.lp.input)
+ladderalone(c, 2.5, 0.7)
+# the clock through a multiple to both envelopes
+patch(c.seq.clock, c.mult.input)
+patch(c.mult.out1, c.env1.trigger)
+patch(c.mult.out2, c.env2.trigger)
+set(cabnode("911 ENVELOPE 2", "fall"), "fall", 0.12)
+patch(c.env2.out, c.lp.cv1)
+patch(c.lp.out, c.vca1.in1)
+patch(c.env1.out, c.vca1.cv1)
+patch(c.vca1.out, c.rev.input)
+patch(c.rev.out, r.out)
+
+play(r, 900)
+pattern.len value=16
+note.add notes=[{s: 0, n: 45, l: 16, v: 110}]
+say "CABINET 55 SEQUENCE: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

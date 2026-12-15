@@ -1,0 +1,36 @@
+# CABINET 55 BURBLE: random steps into the ringing ladder, the sound of a lab at night. The cabinet had no sample and
+# hold of its own, so one from the rails of the east racks sits beside it: noise caught eight times a second. Its
+# steps move the ladder's cutoff, the regen near singing; the 960's clock fires the envelopes in time with them.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/cabinet-55-burble.spl
+# @icon T_OSC
+# @title Cabinet 55 Burble
+# @about Random steps into the ringing ladder: the sample and hold burble.
+use "cabinet-systems"
+
+track.select t=1
+let r = rack("CABINET 55 BURBLE")
+style(r, "east")
+let c = cabinet55(r, 8)
+let sh = samplehold(r, "SAMPLE HOLD", 5, 1)
+
+# one saw and a pulse an octave down, into the ladder alone, ringing
+set(cabnode("921B OSC 3", "freq"), "v", 0.004)
+patch(c.osc1.saw, c.mix.in1)
+patch(c.osc3.pulse, c.mix.in3)
+patch(c.mix.out, c.lp.input)
+ladderalone(c, 3, 0.85)
+# the random steps into CV 2, wide
+patch(sh.out, c.lp.cv2)
+set(cabnode("904A LOW PASS", "a2"), "b", 10)
+# the 960's clock, eight a second, fires the amplifier's envelope in step with them
+patch(c.seq.clock, c.env1.trigger)
+set(cabnode("911 ENVELOPE 1", "fall"), "fall", 0.08)
+patch(c.lp.out, c.vca1.in1)
+patch(c.env1.out, c.vca1.cv1)
+patch(c.vca1.out, c.rev.input)
+patch(c.rev.out, r.out)
+
+play(r, 900)
+pattern.len value=16
+note.add notes=[{s: 0, n: 40, l: 16, v: 110}]
+say "CABINET 55 BURBLE: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

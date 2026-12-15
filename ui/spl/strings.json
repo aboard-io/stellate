@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 2480,
+ "count": 2502,
  "strings": [
   {
    "id": "001add558a",
@@ -277,6 +277,14 @@
    "max": 180
   },
   {
+   "id": "03c3a8c1c9",
+   "text": "Random steps into the ringing ladder: the sample and hold burble.",
+   "at": [
+    "racks/cabinet-55-burble:7 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "03d4b05666",
    "text": "Roll",
    "at": [
@@ -417,6 +425,13 @@
    ]
   },
   {
+   "id": "061c9e3ffc",
+   "text": "CABINET 35: ",
+   "at": [
+    "racks/cabinet-35:42 say"
+   ]
+  },
+  {
    "id": "062633e496",
    "text": "The far corner: a saw folded three times over. Is it brighter, or only rougher?",
    "at": [
@@ -493,6 +508,14 @@
    "text": "Set teeth to 4 for broad points or 16 for a fine saw. Change 80 to lengthen every tooth.",
    "at": [
     "wipes/305-zigzag:2 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "078b52edf9",
+   "text": "The middle cabinet: three oscillators, coupled filters, the fixed filter, a ribbon.",
+   "at": [
+    "racks/cabinet-35:8 @about"
    ],
    "max": 180
   },
@@ -694,7 +717,7 @@
    "id": "0a1db0d26f",
    "text": "Thirty modules of a big cabinet: a sequencer, a filter coupler, a fixed filter bank.",
    "at": [
-    "racks/cabinet-55:9 @about"
+    "racks/cabinet-55:10 @about"
    ],
    "max": 180
   },
@@ -1556,6 +1579,14 @@
    "at": [
     "studios/fux:28 map:goal"
    ]
+  },
+  {
+   "id": "16470f72f4",
+   "text": "A line of 24 stages from the sequencer's three rows, through the ladder.",
+   "at": [
+    "racks/cabinet-55-sequence:7 @about"
+   ],
+   "max": 180
   },
   {
    "id": "164de2a321",
@@ -2612,6 +2643,14 @@
    "at": [
     "libraries/cabinet-filters:9 @module about"
    ]
+  },
+  {
+   "id": "249d3fd7ce",
+   "text": "Cabinet 35",
+   "at": [
+    "racks/cabinet-35:7 @title"
+   ],
+   "max": 40
   },
   {
    "id": "24a2f7287c",
@@ -3989,6 +4028,14 @@
    ]
   },
   {
+   "id": "378beb6a7b",
+   "text": "Cabinet 55 Bass",
+   "at": [
+    "racks/cabinet-55-bass:6 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "3790504f59",
    "text": "The fixed filter bank: four bands at fixed harmonics (the body, the nose, the presence, the air), a level each.",
    "at": [
@@ -4537,6 +4584,13 @@
    "max": 10
   },
   {
+   "id": "3dd6b10cd6",
+   "text": "CABINET 55 SYNC: ",
+   "at": [
+    "racks/cabinet-55-sync:43 say"
+   ]
+  },
+  {
    "id": "3deb745651",
    "text": "Type",
    "at": [
@@ -4555,6 +4609,13 @@
    "text": "Tap CLAP on steps 5 and 13. Each one lands with a kick.",
    "at": [
     "studios/acid-line:32 step(ask)"
+   ]
+  },
+  {
+   "id": "3e76d5b5fd",
+   "text": "CABINET 15: ",
+   "at": [
+    "racks/cabinet-15:33 say"
    ]
   },
   {
@@ -5052,6 +5113,14 @@
    "at": [
     "lessons/acid:50 say"
    ]
+  },
+  {
+   "id": "467031bc90",
+   "text": "Three oscillators a few cents apart into the ladder: the big cabinet's fat bass.",
+   "at": [
+    "racks/cabinet-55-bass:7 @about"
+   ],
+   "max": 180
   },
   {
    "id": "46752f14ca",
@@ -5582,7 +5651,7 @@
    "id": "4f4514dcde",
    "text": "Cabinet 55",
    "at": [
-    "racks/cabinet-55:8 @title"
+    "racks/cabinet-55:9 @title"
    ],
    "max": 40
   },
@@ -6240,6 +6309,14 @@
    "max": 180
   },
   {
+   "id": "58515ba86a",
+   "text": "The small cabinet: three oscillators, the ladder, two envelopes, one amplifier.",
+   "at": [
+    "racks/cabinet-15:7 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "58756d1996",
    "text": "c2 c2 c3^ c2 ~ c2! eb2 c2 g1 c2 c3^ c2 ~ bb1 c2! g1 ab1 ab1 ab2^ ab1 ~ ab1! c2 ab1 eb2 ab1 ab2^ ab1 ~ g1 ab1! eb2 f1 f1 f2^ f1 ~ f1! ab1 f1 c2 f1 f2^ f1 ~ c2 f1! ab1 g1 g1 g2^ g1 ~ g1! b1 g1 d2 g1 g2^ g1 ~ d2 g1! bb1",
    "at": [
@@ -6476,6 +6553,13 @@
    "text": "A pluck",
    "at": [
     "lessons/string:7 step(title)"
+   ]
+  },
+  {
+   "id": "5c09b62512",
+   "text": "CABINET 55 BASS: ",
+   "at": [
+    "racks/cabinet-55-bass:34 say"
    ]
   },
   {
@@ -7289,6 +7373,14 @@
    ]
   },
   {
+   "id": "66851d5e28",
+   "text": "Cabinet 55 Burble",
+   "at": [
+    "racks/cabinet-55-burble:6 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "66995a3d29",
    "text": "Hear the octaves. Can you still follow two separate tunes?",
    "at": [
@@ -8051,6 +8143,14 @@
    ]
   },
   {
+   "id": "71538a5564",
+   "text": "A synced oscillator swept by an envelope: the big cabinet's lead.",
+   "at": [
+    "racks/cabinet-55-sync:7 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "7163c3adca",
    "text": ". This reading uses ",
    "at": [
@@ -8734,6 +8834,17 @@
    "text": "TECHNO",
    "at": [
     "presets/mangles:127 map:text"
+   ]
+  },
+  {
+   "id": "7a1e02b157",
+   "text": " cycles",
+   "at": [
+    "racks/cabinet-55-bass:34 say",
+    "racks/cabinet-55-burble:36 say",
+    "racks/cabinet-55-drone:42 say",
+    "racks/cabinet-55-sequence:48 say",
+    "racks/cabinet-55-sync:43 say"
    ]
   },
   {
@@ -10184,6 +10295,14 @@
    ]
   },
   {
+   "id": "9078057ec7",
+   "text": "A slow drone of three oscillators and noise through the fixed filter bank.",
+   "at": [
+    "racks/cabinet-55-drone:7 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "90795f36b7",
    "text": "Each corner of the cube is a wave. Between corners you hear a blend of the nearest ones.",
    "at": [
@@ -10760,7 +10879,7 @@
    "id": "978e432163",
    "text": "CABINET 55: ",
    "at": [
-    "racks/cabinet-55:83 say"
+    "racks/cabinet-55:47 say"
    ]
   },
   {
@@ -11212,7 +11331,8 @@
    "id": "9e2a75ffb5",
    "text": "Slide the ribbon to bend every oscillator up or down.",
    "at": [
-    "racks/cabinet-55:16 design.control tip="
+    "racks/cabinet-35:15 design.control tip=",
+    "racks/cabinet-55:17 design.control tip="
    ],
    "max": 140
   },
@@ -11795,7 +11915,9 @@
    "text": " cycles on ",
    "at": [
     "racks/acid-box:32 say",
-    "racks/cabinet-55:83 say",
+    "racks/cabinet-15:33 say",
+    "racks/cabinet-35:42 say",
+    "racks/cabinet-55:47 say",
     "racks/east-coast:46 say",
     "racks/west-coast:33 say"
    ]
@@ -11863,6 +11985,13 @@
     "pictures/sundown:51 design.control tip="
    ],
    "max": 140
+  },
+  {
+   "id": "a62f0b30c4",
+   "text": "CABINET 55 DRONE: ",
+   "at": [
+    "racks/cabinet-55-drone:42 say"
+   ]
   },
   {
    "id": "a6314b5573",
@@ -12361,7 +12490,8 @@
    "id": "ae48c34ae7",
    "text": "Ribbon",
    "at": [
-    "racks/cabinet-55:16 design.control label="
+    "racks/cabinet-35:15 design.control label=",
+    "racks/cabinet-55:17 design.control label="
    ],
    "max": 16
   },
@@ -12764,6 +12894,14 @@
    "text": "Escalator patch",
    "at": [
     "effects/patch-escalator:1 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "b381c01e8c",
+   "text": "Cabinet 55 Sync",
+   "at": [
+    "racks/cabinet-55-sync:6 @title"
    ],
    "max": 40
   },
@@ -13681,7 +13819,9 @@
    "text": " nodes, ",
    "at": [
     "racks/acid-box:32 say",
-    "racks/cabinet-55:83 say",
+    "racks/cabinet-15:33 say",
+    "racks/cabinet-35:42 say",
+    "racks/cabinet-55:47 say",
     "racks/east-coast:46 say",
     "racks/west-coast:33 say"
    ]
@@ -14006,6 +14146,13 @@
    ]
   },
   {
+   "id": "c40afcd18d",
+   "text": "CABINET 55 SEQUENCE: ",
+   "at": [
+    "racks/cabinet-55-sequence:48 say"
+   ]
+  },
+  {
    "id": "c41d9de4b8",
    "text": "Undo the close-up. Keep the timing, mirror and colour changes.",
    "at": [
@@ -14300,11 +14447,26 @@
    ]
   },
   {
+   "id": "c87722e8c8",
+   "text": "CABINET 55 BURBLE: ",
+   "at": [
+    "racks/cabinet-55-burble:36 say"
+   ]
+  },
+  {
    "id": "c87bf938f3",
    "text": "An oscillator in its low range, as the 901 and 921 were switched to sweep a filter or wobble a pitch: RATE cycles a",
    "at": [
     "libraries/cabinet:102 @module about"
    ]
+  },
+  {
+   "id": "c8bfefc2a7",
+   "text": "Cabinet 15",
+   "at": [
+    "racks/cabinet-15:6 @title"
+   ],
+   "max": 40
   },
   {
    "id": "c8c98d22c0",
@@ -15352,6 +15514,14 @@
     "libraries/cube-paths:66 fail",
     "libraries/cube-paths:369 fail"
    ]
+  },
+  {
+   "id": "d561c18528",
+   "text": "Cabinet 55 Drone",
+   "at": [
+    "racks/cabinet-55-drone:6 @title"
+   ],
+   "max": 40
   },
   {
    "id": "d571b388e5",
@@ -16612,6 +16782,14 @@
     "pictures/sundown:51 design.control label="
    ],
    "max": 16
+  },
+  {
+   "id": "e5bd43a726",
+   "text": "Cabinet 55 Sequence",
+   "at": [
+    "racks/cabinet-55-sequence:6 @title"
+   ],
+   "max": 40
   },
   {
    "id": "e5d840200a",

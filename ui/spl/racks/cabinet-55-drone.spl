@@ -1,0 +1,42 @@
+# CABINET 55 DRONE: the bank tuned to a root, a fifth and an octave down, a little pink noise under them, slowly
+# swelling, through the 914 with three of its bands up and the rest down: the drone takes the body of the bands, and
+# moving the key moves the notes but not the bands. The LFO swells it through the second amplifier input.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/cabinet-55-drone.spl
+# @icon T_OSC
+# @title Cabinet 55 Drone
+# @about A slow drone of three oscillators and noise through the fixed filter bank.
+use "cabinet-systems"
+
+track.select t=1
+let r = rack("CABINET 55 DRONE")
+style(r, "east")
+let c = cabinet55(r, 6)
+
+# the sources: the key, a fifth up a hair flat, an octave down; pink noise quietly
+set(cabnode("921B OSC 2", "freq"), "v", -0.004)
+patch(c.osc1.saw, c.mix.in1)
+patch(c.osc2.saw, c.mix.in2)
+patch(c.osc3.saw, c.mix.in3)
+patch(c.noise.pink, c.mix.in4)
+set(cabnode("CP3 MIXER", "g4"), "amt", 0.15)
+# into the 914: 250, 700 and 2000 Hz up, the rest down
+let lv = [0.1, 0.2, 0.9, 0.2, 0.2, 1, 0.2, 0.2, 0.9, 0.2, 0.1, 0.05]
+for name in ["lo", "b175", "b250", "b350", "b500", "b700", "b1000", "b1400", "b2000", "b2800", "b4000", "hi"] as k
+  set(cabnode("914 FILTER BANK", name + "g"), "amt", lv[k])
+end
+patch(c.mix.out, c.bank.input)
+patch(c.bank.out, c.vca1.in1)
+# a long slow envelope, and the LFO, made small, adding a slow swell
+patch(c.env3.out, c.vca1.cv1)
+set(cabnode("901 LFO", "rate"), "hz", 0.15)
+patch(c.lfo.sine, c.att.in1)
+set(cabnode("995 ATTENUATORS", "g1"), "amt", 0.25)
+patch(c.att.out1, c.vca1.cv2)
+patch(c.vca1.out, c.rev.input)
+set(cabnode("905 REVERB", "mix"), "x", 0.8)
+patch(c.rev.out, r.out)
+
+play(r, 2000)
+pattern.len value=64
+note.add notes=[{s: 0, n: 38, l: 64, v: 110}]
+say "CABINET 55 DRONE: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

@@ -1,0 +1,33 @@
+# CABINET 15: the small cabinet, fourteen modules in one case (the word cabinet15 builds them). Two oscillators of the
+# driver's bank a few cents apart and the 921 an octave up, mixed into the ladder, an envelope on the cutoff and one
+# on the amplifier, both fired by the key. The noise, the trigger delay, the attenuators and the multiple wait.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/cabinet-15.spl
+# @icon T_OSC
+# @title Cabinet 15
+# @about The small cabinet: three oscillators, the ladder, two envelopes, one amplifier.
+use "cabinet-systems"
+
+track.select t=1
+let r = rack("CABINET 15")
+style(r, "east")
+let c = cabinet15(r)
+
+# a bank of two, the second a little sharp, and the 921 an octave up and quieter
+set(cabnode("921B OSC 2", "freq"), "v", 0.01)
+patch(c.osc1.saw, c.mix.in1)
+patch(c.osc2.saw, c.mix.in2)
+patch(c.vco.pulse, c.mix.in3)
+set(cabnode("CP3 MIXER", "g3"), "amt", 0.25)
+# the ladder half shut, its cutoff swept by envelope 2, the amplifier opened by envelope 1
+patch(c.mix.out, c.lp.input)
+set(c.lp.cut, "b", 3)
+set(cabnode("904A LOW PASS", "ladder"), "res", 0.45)
+patch(c.env2.out, c.lp.cv1)
+patch(c.lp.out, c.vca.in1)
+patch(c.env1.out, c.vca.cv1)
+patch(c.vca.out, r.out)
+
+play(r, 400)
+pattern.len value=16
+note.add notes=[{s: 0, n: 45, l: 3, v: 110}, {s: 4, n: 45, l: 2, v: 100}, {s: 6, n: 57, l: 2, v: 100}, {s: 8, n: 52, l: 3, v: 110}, {s: 12, n: 55, l: 2, v: 100}, {s: 14, n: 43, l: 2, v: 100}]
+say "CABINET 15: " + str(len(song.micro[len(song.micro) - 1].graph.nodes)) + " nodes, " + str(song.micro[len(song.micro) - 1].cost) + " cycles on " + song.tracks[1].name
