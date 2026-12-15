@@ -73,16 +73,20 @@ const Knot WIDTH[] = { { 21, 0.014 }, { 60, 0.011 }, { 108, 0.006 } };
 // partial 1's late T60 50 to 130 s in the bass, about 40 s at C4, 9 s at C6
 const Knot SIGMA[] = { { 21, 0.143 }, { 28, 0.115 }, { 36, 0.0875 }, { 45, 0.0641 }, { 54, 0.0609 }, { 63, 0.0846 }, { 72, 0.156 }, { 81, 0.271 }, { 90, 0.306 }, { 99, 0.265 }, { 108, 0.214 } };
 const Knot B3[] = { { 21, 6.11e-9 }, { 28, 3.05e-9 }, { 36, 1.97e-9 }, { 45, 2e-9 }, { 54, 1.55e-9 }, { 63, 9.16e-10 }, { 72, 5.52e-10 }, { 81, 3.95e-10 }, { 90, 2.48e-10 }, { 99, 1.25e-10 }, { 108, 5.23e-11 } };
-const Knot EPS[] = { { 21, 0.842 }, { 28, 0.676 }, { 36, 0.557 }, { 45, 0.495 }, { 54, 0.555 }, { 63, 0.675 }, { 72, 0.83 }, { 81, 1.15 }, { 90, 2.43 }, { 99, 5.42 }, { 108, 10.7 } };
+// (THE STRING, docs/PIANO.md 9.12: 33 to 72 solved from the prompt sound, partial by partial)
+const Knot EPS[] = { { 21, 0.842 }, { 28, 0.676 }, { 33, 0.565 }, { 36, 0.203 }, { 39, 0.303 }, { 45, 0.376 }, { 48, 0.562 }, { 54, 0.578 }, { 57, 0.631 }, { 60, 1.42 }, { 63, 1.41 }, { 69, 0.96 }, { 72, 0.83 }, { 81, 1.15 }, { 90, 2.43 }, { 99, 5.42 }, { 108, 10.7 } };
 // the horizontal polarisation's share of the blow (the hammer is never quite square to the string)
-const Knot HORIZ[] = { { 21, 0.5338 }, { 28, 0.5897 }, { 36, 0.6728 }, { 45, 0.6282 }, { 54, 0.6066 }, { 63, 0.6099 }, { 72, 0.6292 }, { 81, 0.6849 }, { 90, 0.82 }, { 99, 1.01 }, { 108, 1.16 } };
+// (THE STRING, docs/PIANO.md 9.12: per key, the aftersound's level on a grid against the recording)
+const Knot HORIZ[] = { { 21, 0.988 }, { 22, 1 }, { 24, 1.01 }, { 33, 0.962 }, { 36, 0.163 }, { 39, 0.0981 }, { 45, 0.0645 }, { 48, 0.152 }, { 54, 0.103 }, { 57, 0.152 }, { 60, 0.0645 }, { 63, 0.0986 }, { 69, 0.159 }, { 72, 0.404 }, { 78, 0.965 }, { 81, 0.409 }, { 84, 0.406 }, { 87, 0.979 }, { 93, 1.01 }, { 96, 1 }, { 105, 0.993 }, { 108, 0.627 } };
 // how unevenly the hammer meets the strings of a unison (its parts the strings' own motions, apart from the in-phase)
 const Knot UNEVEN[] = { { 21, 0.486 }, { 28, 0.358 }, { 36, 0.23 }, { 45, 0.112 }, { 54, 0.114 }, { 63, 0.194 }, { 72, 0.242 }, { 81, 0.229 }, { 90, 0.244 }, { 99, 0.272 }, { 108, 0.3 } };
 // how the bridge's coupling changes with the partial's frequency: eps x (f / 500 Hz)^this (docs/PIANO.md 10.2)
-const Knot EPS_TILT[] = { { 21, 0.719 }, { 28, 0.48 }, { 36, 0.196 }, { 45, -0.127 }, { 54, -0.102 }, { 63, 0.273 }, { 72, 0.665 }, { 81, 0.939 }, { 90, 0.954 }, { 99, 0.917 }, { 108, 0.903 } };
+// (THE STRING, docs/PIANO.md 9.12: 33 to 72 solved with EPS)
+const Knot EPS_TILT[] = { { 21, 0.719 }, { 28, 0.48 }, { 33, 0.302 }, { 36, -0.613 }, { 39, -0.304 }, { 45, -0.0827 }, { 48, 0.237 }, { 54, 0.945 }, { 57, 0.023 }, { 60, 0.148 }, { 63, 0.273 }, { 69, 0.534 }, { 72, 0.665 }, { 81, 0.939 }, { 90, 0.954 }, { 99, 0.917 }, { 108, 0.903 } };
 // the radiation's high-pass, Hz (second order, Q 0.7): a board small against the bass's wavelengths radiates its low
 // partials weakly (THE BEATS, docs/PIANO.md 9.11: fitted, it was 100 Hz everywhere)
-const Knot RADIATE_HZ[] = { { 21, 132 }, { 28, 127 }, { 36, 122 }, { 45, 117 }, { 54, 121 }, { 63, 137 }, { 72, 155 }, { 81, 171 }, { 90, 177 }, { 99, 179 }, { 108, 183 } };
+// (THE STRING, docs/PIANO.md 9.12: raised at C2 and C3, the rumble)
+const Knot RADIATE_HZ[] = { { 21, 132 }, { 28, 127 }, { 33, 135 }, { 36, 200 }, { 39, 160 }, { 45, 150 }, { 48, 200 }, { 54, 150 }, { 63, 137 }, { 72, 155 }, { 81, 171 }, { 90, 177 }, { 99, 179 }, { 108, 183 } };
 // (THE BEATS, docs/PIANO.md 9.11) the bridge's reactance. The coupling a partial's strings meet at the bridge is
 // eps x (Y + i X_n): Y the board's admittance over its smooth part (admittance(), real between its low modes), X_n its
 // reactive part, X_n = EPS_X x (f_n / f_1)^EPS_XQ. A reactive bridge moves the in-phase mode's frequency and not the
@@ -90,12 +94,14 @@ const Knot RADIATE_HZ[] = { { 21, 132 }, { 28, 127 }, { 36, 122 }, { 45, 117 }, 
 // the unison's modes split by about 2 eps X_n even when the strings agree: a beat that falls with the partial when
 // EPS_XQ is negative (a mass-like bridge, X going as 1 / f), as the recording's does (partial 2 slower than partial 1),
 // which cents of mistuning (a beat growing with the partial) cannot give
-const Knot EPS_X[] = { { 21, 0.0663 }, { 28, 0.3 }, { 36, 0.5 }, { 45, 0.6 }, { 54, 0.65 }, { 63, 0.75 }, { 72, 0.9 }, { 81, 0.8 }, { 90, 0.189 }, { 99, 0 }, { 108, 0.0131 } };
+// (THE STRING, docs/PIANO.md 9.12: 0: the beat is the polarisations' now, and the reactance slowed the prompt sound)
+const Knot EPS_X[] = { { 21, 0 }, { 108, 0 } };
 const Knot EPS_XQ[] = { { 21, 0.595 }, { 28, 0.245 }, { 36, -0.125 }, { 45, -0.472 }, { 54, -0.615 }, { 63, -0.622 }, { 72, -0.484 }, { 81, -0.45 }, { 90, -0.547 }, { 99, -0.698 }, { 108, -0.83 } };
 // the horizontal polarisation: how much of the bridge's loss it takes, a share of the vertical in-phase mode's
 // (sigma + this x strings x Re eps); and how far it sits from the vertical, cents (each partial's own sign and share
 // of it from the key's hash)
-const Knot HLOSS[] = { { 21, 0.0263 }, { 28, 0.0317 }, { 36, 0.0404 }, { 45, 0.0558 }, { 54, 0.0762 }, { 63, 0.101 }, { 72, 0.116 }, { 81, 0.102 }, { 90, 0.0581 }, { 99, 0.0416 }, { 108, 0.0437 } };
+// (THE STRING, docs/PIANO.md 9.12: per key, with HORIZ (33 by hand, 105 and 108 as before))
+const Knot HLOSS[] = { { 21, 0.00185 }, { 22, 0.007 }, { 24, 0.0264 }, { 33, 0.08 }, { 36, 0.011 }, { 39, 0.0844 }, { 45, 0.109 }, { 48, 0.0328 }, { 54, 0.0367 }, { 57, 0.0431 }, { 60, 0.0453 }, { 63, 0.0495 }, { 69, 0.058 }, { 72, 0.111 }, { 78, 0.109 }, { 81, 0.0977 }, { 84, 0.045 }, { 87, 0.0669 }, { 93, 0.0522 }, { 96, 0.0478 }, { 105, 0.0425 }, { 108, 0.0437 } };
 const Knot HDETUNE[] = { { 21, 0.141 }, { 28, 0.0478 }, { 36, 0.0271 }, { 45, 0.0408 }, { 54, 0.089 }, { 63, 0.202 }, { 72, 0.342 }, { 81, 0.308 }, { 90, 0.258 }, { 99, 0.2 }, { 108, 0.135 } };
 // the unison's spread, cents (each key's own share of it from its hash, 0.7 to 1.3 times)
 const Knot DETUNE[] = { { 21, 0.0999 }, { 28, 0.1 }, { 36, 0.1 }, { 45, 0.1 }, { 54, 0.0989 }, { 63, 0.0993 }, { 72, 0.128 }, { 81, 0.252 }, { 90, 0.604 }, { 99, 1.37 }, { 108, 2.75 } };
@@ -120,8 +126,9 @@ const Knot KNOCK_POW[] = { { 21, 0.8 }, { 54, 0.65 }, { 81, 0.5 }, { 108, 1.0 } 
 // the strings' sound rises as the board takes it up (docs/PIANO.md 10.1): the strings reach the listener through x
 // (1 - BLOOM e^(-t / BLOOM_MS)) from the blow (the board's low modes building up on the partials, which a board of
 // twelve modes does not do by itself); the knock is not held back
-const Knot BLOOM[] = { { 21, 0.00397 }, { 28, 0 }, { 36, 0.0195 }, { 45, 0.162 }, { 54, 0.299 }, { 63, 0.234 }, { 72, 0.0639 }, { 81, 0.0545 }, { 90, 0.178 }, { 99, 0.285 }, { 108, 0.337 } };
-const Knot BLOOM_MS[] = { { 21, 1.38 }, { 28, 3.54 }, { 36, 7.92 }, { 45, 13.8 }, { 54, 17 }, { 63, 15.5 }, { 72, 13.3 }, { 81, 14.9 }, { 90, 16.7 }, { 99, 16.6 }, { 108, 12.2 } };
+// (THE STRING, docs/PIANO.md 9.12: per key on a grid through the wasm engine, with BLOOM_MS: the attack and the rise)
+const Knot BLOOM[] = { { 21, 0.7 }, { 22, 0.7 }, { 24, 0.93 }, { 33, 0.93 }, { 36, 0.4 }, { 39, 0 }, { 45, 0.4 }, { 48, 0.7 }, { 54, 0 }, { 57, 0.85 }, { 60, 0.7 }, { 63, 0.4 }, { 69, 0.7 }, { 72, 0.4 }, { 78, 0.7 }, { 81, 0 }, { 84, 0.4 }, { 87, 0.85 }, { 93, 0.214 }, { 96, 0.249 }, { 99, 0.285 }, { 108, 0.337 } };
+const Knot BLOOM_MS[] = { { 21, 10 }, { 22, 10 }, { 24, 40 }, { 33, 40 }, { 36, 22 }, { 39, 4 }, { 45, 40 }, { 48, 4 }, { 54, 4 }, { 57, 10 }, { 60, 22 }, { 63, 4 }, { 69, 10 }, { 72, 40 }, { 78, 4 }, { 81, 4 }, { 84, 40 }, { 87, 22 }, { 93, 16.7 }, { 96, 16.6 }, { 99, 16.6 }, { 108, 12.2 } };
 // the output's trim, linear: the recorded grand's balance from key to key, by its takes' peaks
 const Knot GAIN[] = { { 21, 0.987 }, { 28, 0.711 }, { 36, 0.769 }, { 45, 0.943 }, { 54, 1.13 }, { 63, 1.48 }, { 72, 1.82 }, { 81, 1.58 }, { 90, 1.08 }, { 99, 0.78 }, { 108, 0.541 } };
 // how strongly the bridge drives the soundboard's low modes at this key, x the board as built
@@ -190,6 +197,30 @@ const Knot TUNE_EXTRA[] = { { 21, 10.3 }, { 28, 10.7 }, { 36, -9.1 }, { 45, -6.1
 // under the middle halved, so the top keeps its place in a mix (docs/PIANO.md 9.10)
 const Knot LOUD_TOP[] = { { 21, 0 }, { 81, 0 }, { 84, 3 }, { 87, 8 }, { 93, 10 }, { 99, 11.5 }, { 108, 13 } };
 // ---------------------------------------------------------------------------------------------------- (end of THE TWO ENDS)
+// ---------------------------------------------------------------------------------------------------- THE STRING
+// (docs/PIANO.md 9.12, a block of its own.) Solved from the recording's partials, not searched: tools/piano_string.mjs
+// reads each partial's prompt and aftersound rates, the knee, the aftersound's level and its beat (rate and depth),
+// and --solve turns them into these, key by key, then smooths them across the keys.
+// POL_HZ, POL_Q: the polarisations' split at partial n, POL_HZ x n^POL_Q Hz (the aftersound's beat); POL_SHARE: the
+// weaker eigen-polarisation's level against the stronger as the board hears it (the beat's depth); HORIZ_Q: how the
+// aftersound's level goes with the partial, HORIZ x n^HORIZ_Q (the knee). POL_PARTS: the partials that have it
+const Knot POL_HZ[] = { { 21, 0.769 }, { 22, 0.882 }, { 24, 1.01 }, { 33, 0.187 }, { 36, 0.18 }, { 39, 0.904 }, { 45, 0.319 }, { 48, 0.184 }, { 54, 0.163 }, { 57, 0.198 }, { 60, 0.201 }, { 63, 0.157 }, { 69, 0.21 }, { 72, 0.416 }, { 78, 1.79 }, { 81, 1.34 }, { 84, 11.6 }, { 87, 7.08 }, { 93, 4.21 }, { 96, 12 }, { 105, 21.4 }, { 108, 16.2 } };
+const Knot POL_Q[] = { { 21, 0.401 }, { 22, -0.0264 }, { 24, -0.454 }, { 33, -0.0886 }, { 36, -0.204 }, { 39, -0.831 }, { 45, -0.405 }, { 48, 0.233 }, { 54, 0.481 }, { 57, 0.461 }, { 60, 0.446 }, { 63, 1.06 }, { 69, 1.04 }, { 72, 1.02 }, { 78, 0.653 }, { 81, 0.676 }, { 84, 0.0642 }, { 87, 0.0872 }, { 93, 0.0906 }, { 96, 0.0168 }, { 105, -0.00168 }, { 108, -0.000962 } };
+const Knot POL_SHARE[] = { { 21, 0.428 }, { 22, 0.292 }, { 24, 0.157 }, { 33, 0.0608 }, { 36, 0.672 }, { 39, 0.299 }, { 45, 0.491 }, { 48, 0.764 }, { 54, 0.331 }, { 57, 0.366 }, { 60, 0.537 }, { 63, 0.517 }, { 69, 0.543 }, { 72, 0.935 }, { 78, 0.614 }, { 81, 0.35 }, { 84, 0.133 }, { 87, 0.496 }, { 93, 0.321 }, { 96, 0.524 }, { 105, 0.237 }, { 108, 0.384 } };
+// POL_PHASE: where the two eigen-polarisations stand against each other as the hammer leaves, radians (0: together,
+// the beat at its top; the hammer's angle against the turned axes sets it): read from the recording's beat
+const Knot POL_PHASE[] = { { 21, 4.59 }, { 22, 3.12 }, { 24, 1.64 }, { 33, 3.07 }, { 36, 1.59 }, { 39, -0.0213 }, { 45, -1.51 }, { 48, -0.0591 }, { 54, 0.0345 }, { 57, 1.56 }, { 60, 3.17 }, { 63, 4.62 }, { 69, 1.65 }, { 72, 1.54 }, { 78, 1.61 }, { 81, 3.12 }, { 84, 3.13 }, { 87, 1.58 }, { 93, -0.0333 }, { 96, -1.48 }, { 105, -0.434 }, { 108, -0.934 } };
+const Knot HORIZ_Q[] = { { 21, 0 }, { 108, 0 } };
+constexpr int POL_PARTS = 16;
+// the touch (startNote): the blow this long after the key is pressed, ms, at pp and at ff, and the finger's knock
+constexpr bool PRE_ON = true;
+constexpr double PRE_MS_PP = 30, PRE_MS_FF = 20, PRE_GAIN = 2.5;
+// the thud's band: the key and the key frame are low and dull (the recording's precursor shows at 88 to 177 Hz)
+constexpr double PRE_HZ = 140, PRE_Q = 1.2;
+// the thud's level, dB on PRE_GAIN, a key: -40 dB under the strings' peak at ff, about -48 at mf (it goes as the key's
+// speed squared). Louder, the measures that start at the first sound (the knock's 50 ms) start at it
+const Knot PRE_DB[] = { { 21, -0.6 }, { 24, -2.8 }, { 36, -1.6 }, { 48, -4 }, { 57, -6.1 }, { 60, -7.1 }, { 72, -5.3 }, { 84, -5.9 }, { 96, -3 }, { 108, -10 } };
+// ---------------------------------------------------------------------------------------------------- (end of THE STRING)
 
 uint32_t mix(uint32_t x) { x ^= x >> 16; x *= 0x7FEB352Du; x ^= x >> 15; x *= 0x846CA68Bu; x ^= x >> 16; return x; }
 double hash01(int a, int b) { return double(mix(uint32_t(a) * 0x9E3779B9u ^ mix(uint32_t(b) + 0x632BE5ABu)) >> 8) / double(1 << 24); }
@@ -252,6 +283,8 @@ struct Note {
     float lidY, lidA, lidMix, bodyAmt, knockAmt, gainOut, thump, forceRef, knockPow;
     float bloom, bloomMul;     // the strings' rise: what is still held back of them (1 - this lets through), its fall a sample
     int knockLeft;             // (THE TWO ENDS) samples the knock is still worked out after the blow
+    int preLeft, preAll;       // (THE STRING, docs/PIANO.md 9.12) the touch: samples before the hammer meets the string, in all
+    float preAmt, preA1, preA2, preG, preX1, preX2, preY1, preY2; // (THE STRING) the touch's thud and its band (a two-pole band-pass)
     float level0;              // the eigenmodes' summed size at the start (the floor below which a mode goes)
     // the damper
     bool held, damped;
@@ -404,6 +437,19 @@ void startNote(kind::Mem m, const kind::Ctl& c, bool unaCorda) {
     n.knockAmt = float(d.knock);
     n.gainOut = float(d.gain * 1.024e-2); // (MODEL GRAND at C3, velocity 100, as loud as tools/levels.json has it levelled: its first second's RMS as before the fit)
     n.thump = float(n.vh * n.vh * 0.02); // the key bed: the key's own blow at the bottom of its travel
+    // ---- THE STRING (docs/PIANO.md 9.12): the touch. The finger meets the key and the key and the action make a
+    // noise before the hammer reaches the string: 20 to 30 ms ahead at ff, -32 to -40 dB under the note's peak
+    // (Askenfelt and Jansson 1990, From touch to string vibrations. Goebl, Bresin and Fujinaga 2014, the touch
+    // precursor). Here a thud at the key's press, a low band ringing out, and the blow PRE_MS later (shorter the
+    // faster the key goes down). The note sounds that much later than the key: a latency a player hears
+    {
+        const double ms = std::clamp(PRE_MS_PP - (PRE_MS_PP - PRE_MS_FF) * n.vh / 5.0, PRE_MS_FF, PRE_MS_PP);
+        n.preAll = n.preLeft = PRE_ON ? int(ms * 1e-3 * c.sr) : 0;
+        n.preAmt = float(PRE_GAIN * n.vh * n.vh * s88m::pow(10.0, lin(PRE_DB, d.key) / 20));
+        bandpass(c.sr, PRE_HZ, PRE_Q, n.preA1, n.preA2, n.preG);
+        n.preX1 = n.preX2 = n.preY1 = n.preY2 = 0;
+    }
+    // ---- (end of THE STRING)
     // the peak force of the loudest blow on a rigid string, (K^(1/p) (p + 1) Mh v^2 / 2)^(p / (p + 1)): the case is
     // driven by the force times a power of its share of this (KNOCK_POW), so the knock grows faster than the strings
     // do and rises with the blow (docs/PIANO.md 5, knock with dynamics), its loud level where the table puts it
@@ -491,7 +537,7 @@ void freeStrings(Note& n) {
     const double sr = n.sr;
     PhantomParents par; // (THE TWO ENDS: each partial's motion as the hammer left it, for the phantoms below)
     par.n = 0;
-    for (int i = 0; i < n.nP && nm + S + 1 <= MAXM - PH_N; ++i) {
+    for (int i = 0; i < n.nP && nm + S + 2 <= MAXM - PH_N; ++i) { // (THE STRING: room for the second polarisation)
         const double k = i + 1, wn = 2 * PI * k * n.f0 * std::sqrt(1 + d.B * k * k) * n.bend;
         const double et = epsAt(d, wn); // (the coupling's tilt at this partial: as in the blow, so the force goes on where it left off)
         const double sig = d.sigma + d.b3 * wn * wn, sgBlow = sig + n.strikeN * d.eps * et; // a string alone (the coupling below adds the rest); in the blow
@@ -559,10 +605,26 @@ void freeStrings(Note& n) {
             Cx hitSum {};
             for (int s = 0; s < S; ++s) hitSum = hitSum + a0[s];
             const Cx lam { -sh, wn * s88m::pow(2.0, hc / 1200) };
-            const Cx p = cexp((1.0 / sr) * lam), z = (wt * d.horiz * 0.5) * hitSum;
+            // ---- THE STRING (docs/PIANO.md 9.12): the aftersound's level a partial (HORIZ x n^HORIZ_Q), and the
+            // polarisations' split: the bridge moves a little sideways as it moves up and down, so a string's two
+            // transverse motions are not its eigenmodes. Its eigen-polarisations are turned from the vertical and
+            // ring POL_HZ x n^POL_Q apart (the bridge's reactance differs between them: Weinreich 1977, Gough 1981),
+            // and the board, which feels the vertical, hears both: the weaker at POL_SHARE of the stronger. They
+            // beat as long as the aftersound lasts, at a rate set apart from the decay (which the bridge's
+            // resistance sets), and a single string swells as its motion turns (Weinreich 1977, polarisation)
+            const double hn = d.horiz * (d.horizQ != 0 ? s88m::pow(k, d.horizQ) : 1.0);
+            const Cx p = cexp((1.0 / sr) * lam), z = (wt * hn * 0.5) * hitSum;
             n.zr[nm] = float(z.r); n.zi[nm] = float(z.i); n.pr[nm] = float(p.r); n.pi[nm] = float(p.i);
             n.damp[nm] = 0.35f; // (the damper holds the horizontal motion less: the bass's residue)
             ++nm;
+            if (i < POL_PARTS && d.polShare > 0 && d.polHz > 0) {
+                const double split = 2 * PI * d.polHz * (d.polQ != 0 ? s88m::pow(k, d.polQ) : 1.0) * n.bend;
+                const Cx p2 = cexp((1.0 / sr) * Cx { -sh, lam.i + split }), z2 = d.polShare * (z * Cx { s88m::cos(d.polPhase), s88m::sin(d.polPhase) });
+                n.zr[nm] = float(z2.r); n.zi[nm] = float(z2.i); n.pr[nm] = float(p2.r); n.pi[nm] = float(p2.i);
+                n.damp[nm] = 0.35f;
+                ++nm;
+            }
+            // ---- (end of THE STRING)
         }
         // the damper's loss for this partial's modes: more for the high partials
         const double sd = d.damper * (0.6 + 0.4 * std::sqrt(double(i + 1)));
@@ -679,8 +741,17 @@ void render(Note& n) {
     float* out = n.out;
     float kn[CHUNK]; // the case's knock, apart from the strings
     for (int t = 0; t < CHUNK; ++t) out[t] = kn[t] = 0;
+    int preIn = 0; // (THE STRING: the touch's samples in this chunk, before the blow)
     if (n.phase == 0) {
         for (int t = 0; t < CHUNK; ++t) {
+            if (n.preLeft > 0) { // (THE STRING: the touch, the finger's knock on the key; the strings wait)
+                const float kin = n.preLeft == n.preAll ? n.preAmt : 0.f;
+                const float y = n.preG * (kin - n.preX2) + n.preA1 * n.preY1 + n.preA2 * n.preY2;
+                n.preX2 = n.preX1; n.preX1 = kin; n.preY2 = n.preY1; n.preY1 = kind::snap0(y);
+                kn[t] = y;
+                --n.preLeft; ++preIn;
+                continue;
+            }
             out[t] = n.phase == 0 ? blowSample(n) : modeSample(n); // (the strings may come free part way)
             // the case: the hammer's force through the frame (in units of 10 N), and the key bed's thump at the start
             const float kin = n.phase == 0 ? float(n.fNow * 0.1 * s88m::pow(std::max(0.0, double(n.fNow)) / n.forceRef, double(n.knockPow))) + (n.blowSamples == 1 ? n.thump : 0.f) : 0.f;
@@ -729,7 +800,7 @@ void render(Note& n) {
     // are dispersive) and leave every partial's level as it was (mixed with itself undelayed, a delay would comb it)
     bool quiet = true;
     if (n.bloom > 1e-6f)
-        for (int t = 0; t < CHUNK; ++t) { out[t] *= 1 - n.bloom; n.bloom *= n.bloomMul; }
+        for (int t = preIn; t < CHUNK; ++t) { out[t] *= 1 - n.bloom; n.bloom *= n.bloomMul; } // (THE STRING: from the blow)
     else n.bloom = 0;
     for (int t = 0; t < CHUNK; ++t) {
         const float x = out[t];
@@ -941,6 +1012,11 @@ Key design(double key, const Settings& s) {
     d.cents = (stretchCents(k, bScale) + lin(TUNE_EXTRA, k)) * s.stretch; // (THE TWO ENDS: the tuner's own stretch over the strings')
     d.phantom = expo(PHANTOM, k); // (THE TWO ENDS)
     d.esT = expo(ES_T, k);
+    d.polHz = lin(POL_HZ, k); // (THE STRING)
+    d.polQ = lin(POL_Q, k);
+    d.polShare = lin(POL_SHARE, k);
+    d.horizQ = lin(HORIZ_Q, k);
+    d.polPhase = lin(POL_PHASE, k);
 #ifdef PIANO_FIT
     {
         const fit::Over& o = fit::over;
@@ -951,6 +1027,7 @@ Key design(double key, const Settings& s) {
         set(d.horiz, o.horiz); set(d.uneven, o.uneven); set(d.knock, o.knock); set(d.epsX, o.epsX); set(d.epsXq, o.epsXq); set(d.radHz, o.radHz); set(d.bloom, o.bloom); set(d.bloomMs, o.bloomMs);
         set(d.board, o.board); set(d.gain, o.gain); set(d.B, o.B); set(d.cents, o.cents);
         set(d.phantom, o.phantom); set(d.esT, o.esT); // (THE TWO ENDS)
+        set(d.polHz, o.polHz); set(d.polQ, o.polQ); set(d.polShare, o.polShare); set(d.horizQ, o.horizQ); set(d.polPhase, o.polPhase); // (THE STRING)
         if (o.F1 == o.F1) d.K = s88m::pow(10.0, o.F1) / s88m::pow(1e-3, d.p);
     }
 #endif

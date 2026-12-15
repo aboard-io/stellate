@@ -707,6 +707,7 @@ double* field(piano::fit::Over& o, const std::string& n) {
     if (n == "cents") return &o.cents; if (n == "speed") return &o.speed;
     if (n == "epsX") return &o.epsX; if (n == "epsXq") return &o.epsXq; if (n == "radHz") return &o.radHz; // (THE BEATS)
     if (n == "phantom") return &o.phantom; if (n == "esT") return &o.esT; // (THE TWO ENDS)
+    if (n == "polHz") return &o.polHz; if (n == "polQ") return &o.polQ; if (n == "polShare") return &o.polShare; if (n == "horizQ") return &o.horizQ; if (n == "polPhase") return &o.polPhase; // (THE STRING)
     return nullptr;
 }
 
@@ -1025,6 +1026,31 @@ int main(int argc, char** argv) {
         FILE* f = std::fopen(argv[5], "wb");
         std::fwrite(y.data(), sizeof(float), y.size(), f);
         std::fclose(f);
+        return 0;
+    }
+    if (what == "design") { // (THE STRING) key: the tables' physics at a key, one JSON line (tools/piano_string.mjs --solve starts there)
+        const piano::Key d = piano::design(std::atof(argv[2]), piano::Settings {});
+        std::printf("{\"key\":%g,\"strings\":%d,\"sigma\":%.6g,\"b3\":%.6g,\"eps\":%.6g,\"epsTilt\":%.6g,\"horiz\":%.6g,\"hloss\":%.6g,\"uneven\":%.6g,\"epsX\":%.6g,\"epsXq\":%.6g,"
+                    "\"polHz\":%.6g,\"polQ\":%.6g,\"polShare\":%.6g,\"horizQ\":%.6g,\"polPhase\":%.6g,\"detune\":%.6g,\"hdetune\":%.6g,\"B\":%.6g,\"cents\":%.6g}\n",
+                    d.key, d.strings, d.sigma, d.b3, d.eps, d.epsTilt, d.horiz, d.hloss, d.uneven, d.epsX, d.epsXq, d.polHz, d.polQ, d.polShare, d.horizQ, d.polPhase,
+                    d.detune / piano::fit::ownShare(int(d.key + 0.5)), d.hdetune, d.B, d.cents);
+        return 0;
+    }
+    if (what == "modes" && argc > 3) { // (THE STRING) key vel [NAME=VALUE ...]: the free note's modes as the hammer leaves, one a line: Hz, dB/s, dB
+        for (int a = 4; a < argc; ++a) { const std::string kv = argv[a]; const size_t e = kv.find('='); if (double* p = e == std::string::npos ? nullptr : field(piano::fit::over, kv.substr(0, e))) *p = std::atof(kv.c_str() + e + 1); }
+        kind::Ctl c;
+        c.op = &OP; c.hz = 440 * std::pow(2.0, (std::atoi(argv[2]) - 69) / 12.0); c.sr = SR; c.note = std::atoi(argv[2]); c.vel = float(std::atof(argv[3]) / 127);
+        c.pos = c.posY = c.posZ = 64.f / 127; c.held = true;
+        std::memset(voice.buf, 0, sizeof voice.buf); std::memset(voice.st, 0, sizeof voice.st);
+        kind::Mem m { voice.buf, voice.st };
+        kind::GRAND.start(m, c);
+        std::vector<piano::fit::FreeMode> fm(1024);
+        double floor = 0; int next = 0, nm = 0;
+        for (int i = 0; i < int(0.1 * SR) && !nm; ++i) { if (i % 128 == 0) kind::GRAND.block(m, c); kind::GRAND.tick(m, 0); nm = piano::fit::freeModes(voice.buf, fm.data(), int(fm.size()), floor, next); }
+        for (int k = 0; k < nm; ++k) {
+            const std::complex<double> p(fm[k].pr, fm[k].pi), cc(fm[k].cr, fm[k].ci);
+            std::printf("%.4f %.3f %.2f\n", std::arg(p) * SR / TWO_PI, -20 * std::log10(std::abs(p)) * SR, 20 * std::log10(std::abs(cc) + 1e-30));
+        }
         return 0;
     }
     if (what == "joint") return joint(argv[2], argc > 3 ? std::atoi(argv[3]) : 200);

@@ -1523,6 +1523,115 @@ musical instruments", Acustica 49 (1981). Suzuki, H. "Vibration and sound radiat
 (1986). Hansen, N. "The CMA evolution strategy: a tutorial", arXiv:1604.00772 (2016). Volumes are from memory: check them
 against the journals before quoting.
 
+### 9.12 THE STRING: the beat apart from the decay, the bass, the rumble, the attack and the touch
+
+The four faults section 9.11 left: the beats and the decay tied (3 of 15 beat checks), a still bass (C2's partial 1
+wobbled 0.05 dB against the recording's 2.75), C2's rumble (60 to 205 Hz 15 dB over at 0.5 to 3 s) and an attack in
+the bass and middle half the recording's length.
+
+**What the recording does, read straight from it.** `tools/piano_string.mjs --ref` reads each partial of a take as two
+lines in dB (the prompt sound and the aftersound, joined at a knee) and the aftersound, less its trend, as a
+periodogram. From A2 to C4 at ff, partial 1 falls 13 to 40 dB/s to an aftersound 15 to 45 dB down that then falls 0.5
+to 2.5 dB/s. Over it rides a beat of 0.15 to 0.4 Hz, 4 to 8 dB deep, about the same rate in Hz for partials 1 to 4
+(not n times it). The model at 2e8c4e39 had the aftersound about 10 dB down everywhere and wobbled 0.1 dB. Its
+antisymmetric vertical modes sit 40 to 88 dB under the in-phase one at the bridge, so they cannot beat. The bridge's
+reactance (EPS_X) that 9.11 used for the beat also slowed the prompt sound (A3: 11.6 dB/s against the recording's 19).
+
+**The mechanism: two eigen-polarisations (Weinreich 1977, his second mechanism, and Gough 1981).** The horizontal motion's
+mode now rings as two, POL_HZ x n^POL_Q apart, the weaker at POL_SHARE of the stronger and turned by POL_PHASE (where
+the two stand against each other as the hammer leaves). A string whose polarisation turns gives a beat whose rate is
+the split and whose depth is the share (20 log10 |1 + s e^(i phi)|, 17.4 s dB peak to peak), set apart from how fast
+anything decays. HORIZ_Q (0 as shipped) would tilt the aftersound's level with n. EPS_X is now 0: the reactance's beat
+is replaced, and the prompt sound gets its pace back. Sixteen partials a note get the second mode (POL_PARTS).
+
+**How the values were set.**
+
+- The split and its tilt with n, POL_HZ and POL_Q, are straight lines in log-log through the recording's beat rates,
+  key by key: a beat is a split, no model needed.
+- The bridge's resistance at 33 to 72, EPS and EPS_TILT, are solved from the prompt sound's rate partial by partial
+  (`--solve`, a fixed point on the model's own eigenvalues, `piano_fit modes`): the ratio of the recording's rate to
+  the model's moves eps, and their trend with frequency moves the tilt. C2's partials 2 and 3 now lose faster than
+  its partial 1 (EPS_TILT -0.61 at 36). Outside 33 to 72 the tables are as they were.
+- What the line readings cannot settle where the beat is deep, the aftersound's level and loss (HORIZ, HLOSS), the
+  share and the phase, is chosen on a small grid a key (7 x 3 x 4 x 3 renders, `--grid`) against the survey's
+  windows for partials 1 to 3, the long-ring slopes and partial 1's beat rate. These are nonlinear in what they
+  do to a reading. HLOSS at 33 is set by hand to 0.08 (the grid's 0.019 lost 33's 3 to 10 s check). 105 and 108 keep
+  their old HLOSS: with the grid's, partial 1 is gone within half a second and the pitch reading finds another
+  partial.
+- The radiation's high-pass, RADIATE_HZ, is raised to 200 Hz at C2 and C3 (122 and 118 before): a plate radiates
+  little below its coincidence (Suzuki 1986). This is most of what took the rumble down. Its neighbours stay
+  between 135 and 160.
+- The bloom (BLOOM, BLOOM_MS, section 10.1's building up of the board) is chosen per key on a grid of 20 through the
+  shipped wasm, scored on piano_targets' attack at ff, rise at mf and knock at ff. The native render reads the 1 ms
+  crest differently from the wasm's, so the grid ran through the engine as shipped.
+
+**The touch (Askenfelt and Jansson 1990, Goebl, Bresin and Fujinaga 2014).** The key's press now makes a thud, a
+two-pole band at 140 Hz rung by one impulse, and the hammer starts 20 ms (ff) to 30 ms (pp) later. The thud is -40 dB
+under the strings' peak at ff and goes as the key's speed squared, so about -48 dB at mf and gone at pp (a pressed
+touch has none). At -34 dB it moved every measure that starts at the first sound (the knock's 50 ms window gained 4 to
+7 dB), so it stays at the quiet end of the recording's -32 to -40 dB. The note sounds that much later than the key:
+PRE_ON in `Piano.cpp` turns it off.
+
+**Before and after** (2e8c4e39 and now, through the wasm engine as shipped, the recording last).
+
+| | before | now | recording |
+|---|---|---|---|
+| piano_targets | 140 of 199 | 167 of 199 | |
+| beat checks | 3 of 15 | 11 of 15 | |
+| partial 1 slope checks (1-3 and 3-10 s) | 15 of 31 | 27 of 31 (none lost) | |
+| rise at mf | 3 of 13 | 8 of 13 | |
+| attack at ff, ms, bass (22 to 45) / middle (48 to 69), mean | 15.9 / 11.8 | 39.2 / 18.3 | 32.8 / 20.3 |
+| wobble 5-20 s at mf, dB, C2 / C3 / C4 / C5 (`piano_tail`) | 0.02 / 0.61 / 1.95 / 3.66 | 4.80 / 5.23 / 3.91 / 4.77 | 2.75 / 1.51 / 1.02 / 3.84 |
+| 60-205 Hz share at 0.5-3 s, model less recording, dB, C2 pp / mf / ff | +12.6 / +15.4 / +16.7 | +1.7 / +4.2 / +4.9 | 0 |
+| the same at 45 (A2) and 48 (C3), mf | +4.9, +7.5 | -0.2, +6.7 | 0 |
+| test ring, partial 1 at 36, dB/s, 1-3 / 3-10 s | -3.96 / -1.17 | -3.19 / -1.27 | -3.04 / -2.17 |
+| test ring at 57 | -2.72 / -2.06 | -3.58 / -1.40 | -3.46 / -2.19 |
+| CPU, 16 bass voices ff, pedal down, ms a second (wasm) | 97 | 100 | bound 160 |
+| 16 voices, the whole engine, ms a second | 69 | 71 | |
+
+The rumble's figures before are the native render's (`piano_ends --native`). The level fell 2.2 LU (`s88level`: -22.2
+LUFS), so MODEL GRAND's trim went from 13.3 to 15.5 dB (`tools/levels.json`, `ui/presets/patches.json`).
+
+**Checks lost** (from 2e8c4e39): the stretch at 48 (-5.8 cents against -5.7 at the edge, from EPS_X's going), the
+level span pp to ff at 84 (21.2 dB against 21.3), the 4 to 16 kHz rise mf to ff at 72 and 87, and the knock at 48
+(-15.1 against -14.8). The bloom and the knock trade: a bloom that holds the strings back lets the knock stand out.
+
+**What is still wrong.**
+
+- The beats are too deep in the late tail. C3 and C4 wobble 5.2 and 3.9 dB at 5 to 20 s against 1.5 and 1.0. At ff
+  in the first seconds the depth is near the recording's (A3 6 to 9 dB against 8.5). Late, the in-phase mode has
+  gone and only the two polarisations are left, so the share is all the depth. Halving POL_SHARE brings C2 to 2.8 dB
+  but loses five long-ring checks. A share that falls with time needs the polarisations to lose at different rates,
+  which the bridge would give (the vertical one couples more) and the model does not yet.
+- Partials 2 and 3 at C2 still hold too long against 4 to 7 (the recording's partial 2 falls 10 dB/s, its partial 5
+  4). The bridge's admittance by partial is a smooth curve and the board modes, not a table, so the bumps are not
+  there. C3's low band at 0.5 to 3 s is still 7 dB over: its partial 1 holds while the recording's falls 14 dB/s.
+- The beat at 81, 93, 96 and 105 (1 to 14 Hz in the recording). The split there comes out under the readings'
+  resolution. The 1 to 3 s slope at 60, 81 and 87, and 3 to 10 s at 22.
+- The attack is a crest measure. The bloom tables jump from key to key (0 at 39 and 54, 0.93 at 24 and 33)
+  because the 10 to 90 % of a 1 ms envelope follows the first swell. Rise at mf, the energy's, misses at 39, 60, 72,
+  81 and 84.
+
+**LISTEN FOR.**
+
+- C3 to C4 held: the swell is now there. Is it too deep or too regular after five seconds?
+- C2 at mf a second in: the thickness should be gone. Is the bass now too thin under the octave above?
+- The touch. Play repeated notes at ff. The thud should be felt, not heard. Is 20 to 30 ms of delay acceptable to a
+  player? If not, PRE_ON off.
+- The attack in the bass at ff. It swells in over 30 to 80 ms now. Does it still strike, or does it bloom too slowly?
+
+**Building blocks added.** The second polarisation mode (a phasor a partial for 16 partials: 100 ms a second against
+97 for 16 bass voices ff with the pedal). The touch's band-pass (one two-pole section for 20 to 30 ms a note).
+
+Literature: Weinreich, G. "Coupled piano strings", JASA 62 (1977). Gough, C. E. "The theory of string resonances on
+musical instruments", Acustica 49 (1981). Aramaki, M., Bensa, J., Daudet, L., Guillemain, P. and Kronland-Martinet,
+R. "Resynthesis of coupled piano string vibrations based on physical modeling", JNMR 30 (2001). Bank, B. "Physics-based
+sound synthesis of the piano", MSc thesis, Budapest (2000). Chabassier, J., Chaigne, A. and Joly, P. "Modeling and
+simulation of a grand piano", JASA 134 (2013). Suzuki, H. "Vibration and sound radiation of a piano soundboard", JASA
+80 (1986). Askenfelt, A. and Jansson, E. V. "From touch to string vibrations", in Five lectures on the acoustics of
+the piano (1990). Goebl, W., Bresin, R. and Fujinaga, I. "Perception of touch quality in piano tones", JASA 136
+(2014). Volumes are from memory: check them against the journals before quoting.
+
 ## Sources
 
 - Askenfelt, A. and Jansson, E. V. "From touch to string vibrations", I: timing in the grand piano action, JASA 88

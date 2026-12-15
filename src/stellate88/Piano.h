@@ -65,6 +65,12 @@ struct Key {
     double epsX;    // the bridge's reactance at partial 1, a share of eps: the unison's modes split by about 2 eps X
     double epsXq;   // how it goes with the partial: X_n = epsX n^this (-1 a mass-like bridge)
     double radHz;   // the radiation's high-pass, Hz
+    // (THE STRING, docs/PIANO.md 9.12)
+    double polHz;   // the polarisations' split at partial 1, Hz: the aftersound's beat
+    double polQ;    // how it goes with the partial: polHz x n^this
+    double polShare;// the weaker eigen-polarisation's level against the stronger, as the board hears it
+    double horizQ;  // the aftersound's level by partial: horiz x n^this
+    double polPhase;// the eigen-polarisations' phase against each other as the hammer leaves, radians
 };
 
 // the tables (key: 21..108)
@@ -104,6 +110,7 @@ struct Over {
            uneven = NAN, hloss = NAN, hdetune = NAN, epsTilt = NAN, bloom = NAN, bloomMs = NAN, knock = NAN, board = NAN, gain = NAN, B = NAN, cents = NAN, speed = NAN;
     double phantom = NAN, esT = NAN; // (THE TWO ENDS)
     double epsX = NAN, epsXq = NAN, radHz = NAN; // (THE BEATS)
+    double polHz = NAN, polQ = NAN, polShare = NAN, horizQ = NAN, polPhase = NAN; // (THE STRING)
 };
 extern thread_local Over over; // (one a thread: the fit scores a generation's candidates in parallel)
 extern double feltP, feltF1;
