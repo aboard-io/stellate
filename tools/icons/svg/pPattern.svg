@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>pPattern</title>
+  <circle cx="6.5" cy="17.5" r="2.8" fill="currentColor"/>
+  <circle cx="17.5" cy="15.5" r="2.8" fill="currentColor"/>
+  <path d="M9.3 17.5V6l11-2.5v12"/>
+  <line x1="9.3" y1="9" x2="20.3" y2="6.5" stroke-width="2.5"/>
+</svg>

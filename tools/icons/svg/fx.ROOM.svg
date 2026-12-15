@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>fx:ROOM</title>
+  <path d="M3 21V10l9-6.5 9 6.5V21z" style="fill:var(--accent,#b74)"/>
+  <rect x="9.5" y="14" width="5" height="7" rx="1" fill="currentColor"/>
+</svg>

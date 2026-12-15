@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>filmSprite</title>
+  <path d="M7 4h10v3h3v6h-3v3h2v4h-4v-3H9v3H5v-4h2v-3H4V7h3z" style="fill:var(--accent,#2c3)"/>
+  <rect x="9" y="8" width="2" height="2" fill="currentColor" stroke="none"/>
+  <rect x="13" y="8" width="2" height="2" fill="currentColor" stroke="none"/>
+</svg>

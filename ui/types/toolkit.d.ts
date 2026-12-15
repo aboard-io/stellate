@@ -103,6 +103,14 @@ interface IconPack {
   accent: Record<string, Record<number, string>>;
   pointers: Record<string, { w: number; h: number; hot: [number, number]; d: string }>;
 }
+/** one shape of a drawn icon: [path data, fill, stroke, stroke width, opacity, even-odd]; fill and stroke 0 none, 1 the ink, 2 the accent */
+type SvgOp = [string, number, number, number, number, number];
+/** the drawn icons (iconsvg.js, made from tools/icons/svg by tools/make_icon_svgs.mjs), on a v x v grid */
+interface SvgIcons {
+  v: number;
+  icons: Record<string, { a?: string; p: SvgOp[] }>;
+  pointers: Record<string, { h: [number, number]; a: string; p: SvgOp[] }>;
+}
 /** an FM algorithm as G.algoArt draws it: each operator's modulators, the carriers, the ring (true: every modulated carrier) */
 interface AlgoShape { mods: number[][]; out: number[]; ring?: boolean | number[] }
 interface AlgoArtOpts { ink?: Colour; hi?: Colour; kinds?: string[] | null; letters?: boolean }
@@ -213,6 +221,10 @@ interface S88GfxApi {
   POINTERS: Record<string, PointerBitmap>;
   /** the icon pack (iconpack.js), when it is loaded */
   PACK?: IconPack;
+  /** the drawn icons (iconsvg.js), when it is loaded: what SMOOTH draws */
+  SVG?: SvgIcons;
+  /** a drawn picture's ops in a box s wide at (x, y), antialiased; false where there is no Path2D */
+  vec(ops: SvgOp[], x: number, y: number, s: number, v: number, ink: Colour, acc: Colour): boolean;
   /** false: the icon pack is not drawn (the old icons are) */
   packOn?: boolean;
   /** an effect's icon name */

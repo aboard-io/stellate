@@ -311,3 +311,24 @@ The screen measures at most one picture a frame.
 EXPAND shows the cube large, with the picture large beside it, drawn at the cube's point, or where a path has the point
 while the song plays. REC, WANDER, RETRACE, KEEP and the PATHS panel are there (on LO-RES, REC and WANDER). The other
 settings stay beside the face.
+
+## 15. Icons
+
+Every icon is drawn twice: as an SVG in the icon library, `tools/icons/svg` (pointers in `tools/icons/svg/pointers`),
+and as a bitmap. PIXEL (the look, `G.look`) draws the bitmaps; SMOOTH draws the SVGs, antialiased at any scale, in the
+box the bitmap would take. A new icon ships as an SVG first and its pixel form second.
+
+**The style.** A 24 x 24 grid, a round 2-unit stroke in `currentColor` (the ink the caller passes), plain shapes
+(`path`, `circle`, `ellipse`, `rect`, `line`, `polyline`, `polygon`), at most one accent colour, written
+`style="fill:var(--accent,#rgb)"` (or `stroke:`): the colour passed in, else its own. A detail may be 1, 1.5, 2.5 or 3
+units and an echo may fade (`opacity`). The same object as the bitmap, readable at 12 px. Draw it; never trace the
+bitmap.
+
+**Adding one.** Draw `tools/icons/svg/<name>.svg`, its name with `:` written `.` and a space `+` (`fx:TAPE ECHO` is
+`fx.TAPE+ECHO.svg`); a pointer adds `data-hot="x y"`. Then `node tools/make_icon_svgs.mjs` writes
+`ui/os/toolkit/iconsvg.js`, and the bitmap follows (tools/icons/src, `node tools/make_icons.mjs`). `ui/icons.html` shows
+every icon in both forms side by side.
+
+**The check.** `node tools/make_icon_svgs.mjs --check` and `node tests/icons-svg.test.mjs` fail when an icon or a
+pointer has no SVG, when a file breaks the style, or when `iconsvg.js` is stale. An icon without its SVG draws its
+bitmap under SMOOTH until it has one.

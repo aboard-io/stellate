@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>noteQuantise</title>
+  <line x1="5" y1="3" x2="5" y2="21" stroke-width="1"/>
+  <line x1="12" y1="3" x2="12" y2="21" stroke-width="1"/>
+  <line x1="19" y1="3" x2="19" y2="21" stroke-width="1"/>
+  <rect x="5" y="5" width="5" height="3" rx=".5" fill="currentColor" stroke="none"/>
+  <rect x="12" y="10.5" width="5" height="3" rx=".5" fill="currentColor" stroke="none"/>
+  <rect x="19" y="16" width="2.5" height="3" rx=".5" fill="currentColor" stroke="none"/>
+</svg>

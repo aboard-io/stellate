@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>rename</title>
+  <rect x="2.5" y="7" width="15" height="10" rx="1.5" style="fill:var(--accent,#fe2)"/>
+  <line x1="20" y1="4" x2="20" y2="20"/>
+  <line x1="18" y1="4" x2="22" y2="4"/>
+  <line x1="18" y1="20" x2="22" y2="20"/>
+  <line x1="6" y1="12" x2="12" y2="12"/>
+</svg>

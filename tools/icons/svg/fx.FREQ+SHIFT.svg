@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>fx:FREQ SHIFT</title>
+  <line x1="3" y1="20.5" x2="21" y2="20.5" stroke-width="1"/>
+  <path d="M3 20c2-10 4-10 6 0" stroke-width="1.5" opacity=".5"/>
+  <path d="M10 20c2-10 4-10 6 0" stroke-width="2.5" style="stroke:var(--accent,#2cc)"/>
+  <line x1="16" y1="7" x2="21" y2="7"/>
+  <polyline points="18.5 4.5 21 7 18.5 9.5"/>
+</svg>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>mixPre</title>
+  <line x1="12" y1="3" x2="12" y2="21"/>
+  <rect x="9" y="13" width="6" height="4" rx="1" fill="currentColor"/>
+  <path d="M12 7h7" style="stroke:var(--accent,#fb3)"/>
+  <polyline points="16 4.5 19 7 16 9.5" style="stroke:var(--accent,#fb3)"/>
+</svg>

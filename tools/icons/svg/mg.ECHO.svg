@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>mg:ECHO</title>
+  <circle cx="5" cy="7" r="2.5" style="fill:var(--accent,#e22)"/>
+  <path d="M2.5 21h19" stroke-width="1"/>
+  <path d="M7 9c1 5 2 10 3 11 1-3 2-5 4-5s3 2 3.5 5c.5-1.5 1.5-3 2.5-3s2 1.5 2.5 3" stroke-width="1.5"/>
+</svg>

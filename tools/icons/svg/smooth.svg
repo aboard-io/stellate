@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>smooth</title>
+  <path d="M3 18v-3.5C3 11 5.5 8 9 8h4c4 0 7 4 8 10z" style="fill:var(--accent,#888)"/>
+  <path d="M8 8V5h7v3"/>
+</svg>

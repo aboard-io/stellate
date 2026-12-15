@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>trash</title>
+  <path d="M5.5 7h13l-1.5 14h-10z" style="fill:var(--accent,#36e)"/>
+  <line x1="3.5" y1="7" x2="20.5" y2="7"/>
+  <path d="M9 7V4h6v3"/>
+  <line x1="10" y1="10.5" x2="10" y2="17.5"/>
+  <line x1="14" y1="10.5" x2="14" y2="17.5"/>
+</svg>

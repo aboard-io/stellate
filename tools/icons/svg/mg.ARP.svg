@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>mg:ARP</title>
+  <path d="M5 21V4c8 0 15 6 15 14v3z" style="fill:var(--accent,#fb3)"/>
+  <line x1="9" y1="6" x2="9" y2="21" stroke-width="1"/>
+  <line x1="12" y1="7.5" x2="12" y2="21" stroke-width="1"/>
+  <line x1="15" y1="10" x2="15" y2="21" stroke-width="1"/>
+</svg>

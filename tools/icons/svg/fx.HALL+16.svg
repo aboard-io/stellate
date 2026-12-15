@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>fx:HALL 16</title>
+  <path d="M3 21V9l4.5-5.5L12 9V21z" style="fill:var(--accent,#b74)"/>
+  <path d="M12 21V9l4.5-5.5L21 9V21z" style="fill:var(--accent,#b74)"/>
+  <path d="M9 21v-4a3 3 0 0 1 6 0v4"/>
+</svg>

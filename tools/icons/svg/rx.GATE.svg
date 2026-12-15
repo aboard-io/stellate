@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>rx:GATE</title>
+  <line x1="3.5" y1="5" x2="3.5" y2="21" stroke-width="2.5"/>
+  <line x1="20.5" y1="5" x2="20.5" y2="21" stroke-width="2.5"/>
+  <rect x="6.5" y="8" width="11" height="10" rx="1" style="fill:var(--accent,#b74)"/>
+  <line x1="10" y1="8" x2="10" y2="18" stroke-width="1.5"/>
+  <line x1="14" y1="8" x2="14" y2="18" stroke-width="1.5"/>
+</svg>

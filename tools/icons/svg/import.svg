@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>import</title>
+  <path d="M3.5 14v5.5a1 1 0 0 0 1 1h15a1 1 0 0 0 1-1V14"/>
+  <path d="M12 3.5V15" stroke-width="2.5" style="stroke:var(--accent,#36e)"/>
+  <polyline points="7.5 10.5 12 15 16.5 10.5" stroke-width="2.5" style="stroke:var(--accent,#36e)"/>
+</svg>

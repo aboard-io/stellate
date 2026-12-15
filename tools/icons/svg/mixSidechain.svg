@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>mixSidechain</title>
+  <line x1="2.5" y1="16" x2="8" y2="16"/>
+  <rect x="8" y="11" width="8" height="10" rx="1.5"/>
+  <line x1="16" y1="16" x2="21.5" y2="16"/>
+  <line x1="12" y1="2.5" x2="12" y2="11" style="stroke:var(--accent,#fb3)"/>
+  <polyline points="9 7 12 10 15 7" style="stroke:var(--accent,#fb3)"/>
+</svg>

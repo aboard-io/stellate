@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>fx:SPACE</title>
+  <rect x="2.5" y="7" width="19" height="10" rx="1.5"/>
+  <rect x="5" y="10" width="3" height="4" rx=".5" style="fill:var(--accent,#888)"/>
+  <rect x="9" y="10" width="3" height="4" rx=".5"/>
+  <rect x="13" y="10" width="3" height="4" rx=".5"/>
+  <rect x="17" y="10" width="2.5" height="4" rx=".5"/>
+</svg>

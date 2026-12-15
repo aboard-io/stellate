@@ -19,13 +19,14 @@ does not use it.
   - Overlays: `menu`, `ask`, `confirm`, `prompt`, `toast`, `say`, the tooltips.
   - The registry lint: every region names a command.
 - **`S88Text`**: the text editor every field shares: the caret, the selection, words, and undo.
-- The icons (`icons.js`, `iconpack.js`) are drawn, not typed. They are on `S88G` (`icon`, `hasIcon`, `iconSizes`).
+- The icons (`icons.js`, `iconpack.js`, `iconsvg.js`) are drawn, not typed. They are on `S88G` (`icon`, `hasIcon`, `iconSizes`). PIXEL draws the bitmaps; SMOOTH the SVGs of tools/icons/svg (`iconsvg.js`, through `G.vec`; docs/HIG.md 15).
 
 ## Files
 
 - `gfx.js`
 - `icons.js`
 - `iconpack.js`
+- `iconsvg.js` (made by tools/make_icon_svgs.mjs)
 - `text.js`
 - `kit.js` includes `K.keyboard`, the shared piano geometry, key lights and hit regions.
 - `form.js`: the smart controls (`K.control`, `K.form`, `K.more`, `K.xy`, `K.tiny`).

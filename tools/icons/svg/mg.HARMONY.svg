@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>mg:HARMONY</title>
+  <path d="M3.5 16c2-1 2-3 2-6a4 4 0 0 1 8 0c0 3 0 5 2 6z" style="fill:var(--accent,#fb3)"/>
+  <path d="M10.5 16c2-1 2-3 2-6a4 4 0 0 1 8 0c0 3 0 5 2 6z" style="fill:var(--accent,#fb3)"/>
+  <circle cx="9.5" cy="18.5" r="1.2" fill="currentColor" stroke="none"/>
+  <circle cx="16.5" cy="18.5" r="1.2" fill="currentColor" stroke="none"/>
+</svg>

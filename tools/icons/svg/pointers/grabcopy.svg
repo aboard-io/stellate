@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-hot="10 12">
+  <title>grabcopy</title>
+  <path d="M4 11.5v-1a1.5 1.5 0 0 1 3 0v-1a1.5 1.5 0 0 1 3 0v1a1.5 1.5 0 0 1 3 0v1a1.5 1.5 0 0 1 3 0V16a5.5 5.5 0 0 1-5.5 5.5h-2a5 5 0 0 1-4-2l-2.5-3.5a1.5 1.5 0 0 1 2-2.2L4 15z" style="fill:var(--accent,#fff)"/>
+  <path d="M19 2.5v7M15.5 6h7" stroke-width="2.5"/>
+</svg>

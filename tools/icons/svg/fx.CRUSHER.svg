@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>fx:CRUSHER</title>
+  <rect x="2.5" y="4" width="19" height="16" rx="2" fill="currentColor"/>
+  <polyline points="5 15 5 12 8 12 8 8 11 8 11 12 14 12 14 16 17 16 17 12 19 12" style="stroke:var(--accent,#2c3)"/>
+</svg>

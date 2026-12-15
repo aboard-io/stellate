@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>mixLimit</title>
+  <line x1="3" y1="6" x2="21" y2="6" stroke-width="2.5" style="stroke:var(--accent,#e22)"/>
+  <path d="M3 19c3 0 4-4 6-8s3-4 5-4h7"/>
+</svg>

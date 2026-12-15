@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>opentable</title>
+  <polygon points="9 6 15.5 9.5 9 13 2.5 9.5" style="fill:var(--accent,#36e)"/>
+  <polyline points="2.5 9.5 2.5 16.5 9 20 15.5 16.5 15.5 9.5"/>
+  <line x1="9" y1="13" x2="9" y2="20"/>
+  <line x1="15" y1="4" x2="21" y2="4"/>
+  <line x1="21" y1="4" x2="21" y2="10"/>
+  <line x1="21" y1="4" x2="16" y2="9"/>
+</svg>

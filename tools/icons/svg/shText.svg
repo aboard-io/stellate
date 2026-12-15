@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>shText</title>
+  <path d="M4 20L12 4l8 16" stroke-width="3" style="stroke:var(--accent,#36e)"/>
+  <line x1="7.5" y1="14" x2="16.5" y2="14" stroke-width="3" style="stroke:var(--accent,#36e)"/>
+</svg>

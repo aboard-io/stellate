@@ -61,6 +61,7 @@ typecheck() { # TypeScript's checker over the JS that tsconfig.json lists (npm i
   node tools/cache_tags.mjs || fail "a file loaded as name.js?N changed and its tag did not (tools/cache_tags.mjs)"
   node tools/tsc_ui.mjs || fail "a new type error in the screen (tsconfig.ui.json, tools/tsc-ui-baseline.txt)"
   node tools/import_icon_pack.mjs --check || fail "ui/os/toolkit/iconpack.js is not what tools/icons/chunky makes"
+  node tools/make_icon_svgs.mjs --check || fail "an icon without its SVG, or ui/os/toolkit/iconsvg.js not what tools/icons/svg makes"
 }
 core_test() { # the core alone: no toolkit, no canvas, no DOM (tests/core.test.mjs, spec 48)
   node tools/os_packages.mjs --check || fail "DMAOS's packages: a file, a load order or a boundary off the map (ui/os/packages.json, ui/os/README.md)"

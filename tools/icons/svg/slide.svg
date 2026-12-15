@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>slide</title>
+  <path d="M3 20.5h3c7 0 7-15 14-15" stroke-width="3" style="stroke:var(--accent,#e22)"/>
+  <line x1="20.5" y1="5.5" x2="20.5" y2="20.5"/>
+  <line x1="20.5" y1="10" x2="17" y2="10"/>
+  <line x1="20.5" y1="15" x2="17" y2="15"/>
+</svg>

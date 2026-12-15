@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>T_CHAOS</title>
+  <circle cx="12" cy="3.5" r="1.2" fill="currentColor" stroke="none"/>
+  <line x1="12" y1="3.5" x2="7" y2="11"/>
+  <circle cx="7" cy="11" r="2" style="fill:var(--accent,#c4c)"/>
+  <line x1="7" y1="11" x2="13" y2="18"/>
+  <circle cx="13" cy="18" r="2.5" style="fill:var(--accent,#c4c)"/>
+</svg>

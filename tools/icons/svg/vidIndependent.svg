@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>vidIndependent</title>
+  <line x1="3" y1="12" x2="8" y2="12"/>
+  <path d="M8 12c3 0 3-6 6-6M8 12c3 0 3 6 6 6"/>
+  <rect x="14" y="3" width="7" height="6" rx="1" style="fill:var(--accent,#2c3)"/>
+  <rect x="14" y="15" width="7" height="6" rx="1" style="fill:var(--accent,#2c3)"/>
+</svg>

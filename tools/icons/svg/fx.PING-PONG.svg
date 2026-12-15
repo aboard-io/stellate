@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>fx:PING-PONG</title>
+  <circle cx="10" cy="9" r="6.5" style="fill:var(--accent,#e22)"/>
+  <line x1="14.5" y1="13.5" x2="20.5" y2="19.5" stroke-width="3"/>
+  <circle cx="19" cy="4.5" r="2" fill="currentColor"/>
+</svg>

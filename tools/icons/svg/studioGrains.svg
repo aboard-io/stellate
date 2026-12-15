@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>studioGrains</title>
+  <path d="M3 14c2-6 4-6 6 0s3 3 4 0" stroke-width="2.5" style="stroke:var(--accent,#c4c)"/>
+  <circle cx="15" cy="9" r="1.3" stroke="none" style="fill:var(--accent,#c4c)"/>
+  <circle cx="18" cy="13" r="1.3" stroke="none" style="fill:var(--accent,#c4c)"/>
+  <circle cx="16.5" cy="17" r="1.3" stroke="none" style="fill:var(--accent,#c4c)"/>
+  <circle cx="20.5" cy="8" r="1.3" stroke="none" style="fill:var(--accent,#c4c)"/>
+  <circle cx="20.5" cy="16" r="1.3" stroke="none" style="fill:var(--accent,#c4c)"/>
+</svg>

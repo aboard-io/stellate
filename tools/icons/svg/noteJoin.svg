@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>noteJoin</title>
+  <rect x="3" y="10" width="8" height="4" rx=".5" fill="currentColor" stroke="none"/>
+  <rect x="13" y="10" width="8" height="4" rx=".5" fill="currentColor" stroke="none"/>
+  <line x1="11" y1="12" x2="13" y2="12" stroke-width="3" style="stroke:var(--accent,#2c3)"/>
+  <path d="M7 6h10" style="stroke:var(--accent,#2c3)"/>
+</svg>

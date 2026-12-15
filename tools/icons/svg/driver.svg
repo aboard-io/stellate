@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>driver</title>
+  <rect x="2.5" y="3" width="19" height="18" rx="2" fill="currentColor"/>
+  <line x1="6" y1="7" x2="18" y2="7" stroke-width="1.5" opacity=".6" style="stroke:var(--accent,#2c3)"/>
+  <line x1="6" y1="10.5" x2="18" y2="10.5" stroke-width="2.5" style="stroke:var(--accent,#2c3)"/>
+  <line x1="6" y1="14" x2="18" y2="14" stroke-width="1.5" opacity=".6" style="stroke:var(--accent,#2c3)"/>
+  <line x1="6" y1="17.5" x2="18" y2="17.5" stroke-width="1.5" opacity=".6" style="stroke:var(--accent,#2c3)"/>
+</svg>

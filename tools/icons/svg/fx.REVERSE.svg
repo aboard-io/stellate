@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>fx:REVERSE</title>
+  <rect x="2.5" y="4" width="19" height="16" rx="2" fill="currentColor"/>
+  <path d="M5 16.5c6.5-1 9.5-5 10.5-10l1.5 10h2" style="stroke:var(--accent,#2c3)"/>
+</svg>

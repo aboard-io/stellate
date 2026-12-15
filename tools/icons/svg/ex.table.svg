@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>ex:table</title>
+  <polygon points="3 8 12 5 15 16 6 19" stroke-width="2"/>
+  <polygon points="8 5 17 3 20 14 11 16" stroke-width="2"/>
+  <rect x="11" y="4" width="10" height="12" rx="1.5" style="fill:var(--accent,#2c3)"/>
+  <path d="M13 11c1.3-3 2.7-3 4 0s1.5 2 2 0" stroke-width="1.5"/>
+</svg>

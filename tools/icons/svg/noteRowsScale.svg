@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>noteRowsScale</title>
+  <rect x="3" y="3" width="18" height="18" rx="1.5"/>
+  <rect x="3" y="5.5" width="18" height="3" stroke="none" style="fill:var(--accent,#36e)"/>
+  <rect x="3" y="10.5" width="18" height="3" stroke="none" style="fill:var(--accent,#36e)"/>
+  <rect x="3" y="15.5" width="18" height="3" stroke="none" style="fill:var(--accent,#36e)"/>
+</svg>

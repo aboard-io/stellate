@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>fx:VINYL</title>
+  <path d="M2.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0-17 0zM8 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0z" fill="currentColor" fill-rule="evenodd"/>
+  <circle cx="11" cy="12" r="3" stroke-width="1.5" style="fill:var(--accent,#e22)"/>
+  <path d="M21 3l-2 10-5 2" stroke-width="1.5"/>
+</svg>
