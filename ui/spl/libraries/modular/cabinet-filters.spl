@@ -1,0 +1,200 @@
+# THE CABINET modules, the filters, the amplifier and the reverb: the 904A low pass, 904B high pass and 904C coupler, the 914
+# and 907 fixed filter banks, the 902 amplifier and the 905 reverb. A library (use "cabinet" brings it with the rest).
+# A cutoff here is a harmonic of the note, as a ladder tracking the keyboard; a fixed filter's bands are real Hz.
+use "east"
+
+# @module CABINET 904A LOW PASS
+# The 904A: the four-pole transistor ladder, 24 dB an octave (the LADDER FILTER of "east"). CUTOFF is a harmonic of
+# the note; REGEN past 1 and it sings. Jacks in: IN, CV 1, CV 2 (each with an amount), CV 3 (a control, full depth).
+# Out: OUT. Knobs: CUTOFF, REGEN, DRIVE, CV 1 AMT, CV 2 AMT.
+def lowpass904a(r, name)
+  return ladder(r, name)
+end
+
+# @module CABINET 904B HIGH PASS
+# The 904B: a four-pole high pass, 24 dB an octave, to thin a sound from below or, with the 904A and the 904C, to make
+# a band. CUTOFF is a harmonic of the note. Jacks in: IN, CV (CV AMT harmonics a unit), CV 2 (a control, full depth).
+# Out: OUT. Knobs: CUTOFF, CV AMT.
+def highpass904b(r, name)
+  role(r, "filter")
+  let m = module(r, name)
+  let c1 = node(m, "c1", "CONTROL", "in=CV", "", "")
+  let a1 = node(m, "a1", "Cx", "", "", "b=CV AMT")
+  let cut = node(m, "cut", "C+", "", "", "b=CUTOFF")
+  let cv2 = node(m, "cv2", "C+", "b=CV 2", "", "")
+  let f = node(m, "hp", "BUTTER", "in=IN", "out=OUT", "")
+  set(a1, "b", 8)
+  set(cut, "b", 1)
+  set(f, "order", 4)
+  set(f, "high", 1)
+  wire(c1, a1, 0)
+  wire(a1, cut, 0)
+  wire(cut, cv2, 0)
+  wire(cv2, f, 1)
+  return {input: jack(f, 0), cv: jack(c1, 0), cv2: jack(cv2, 1), out: jack(f, 0), cut: cut}
+end
+
+# THE 904C COUPLER
+# The 904C filter coupler: it takes a 904A and a 904B and moves them as one, FREQUENCY the middle of the band (a
+# harmonic), WIDTH how far each cutoff sits from it (2: an octave each side). MODE 0 sends the signal through both
+# (a band pass), 1 through each and adds them (a notch); it is set when the coupler is made. Its own cutoffs set the
+# pair's, so theirs are set to 0. Jacks in: IN, CV, RETURN (and RETURN 2 for the notch). Out: SEND, OUT, and the
+# pair's two cutoffs. Knobs: FREQUENCY, WIDTH, CV AMT.
+def coupler904c(r, name, lp, hp, mode)
+  role(r, "filter")
+  let m = module(r, name)
+  let i = node(m, "in", "GAIN", "in=IN", "out=SEND", "")
+  let f = node(m, "freq", "NUMBER", "", "", "v=FREQUENCY")
+  let cv = node(m, "cv", "CONTROL", "in=CV", "", "")
+  let amt = node(m, "amt", "Cx", "", "", "b=CV AMT")
+  let fc = node(m, "fc", "C+", "", "", "")
+  let bw = node(m, "bw", "NUMBER", "", "", "v=WIDTH")
+  let up = node(m, "up", "Cx", "", "v=UPPER", "")
+  let down = node(m, "down", "C/", "", "v=LOWER", "")
+  set(f, "v", 4)
+  set(bw, "v", 2)
+  set(amt, "b", 8)
+  wire(cv, amt, 0)
+  wire(amt, fc, 0)
+  wire(f, fc, 1)
+  wire(fc, up, 0)
+  wire(bw, up, 1)
+  wire(fc, down, 0)
+  wire(bw, down, 1)
+  set(lp.cut, "b", 0)
+  set(hp.cut, "b", 0)
+  patch(jack(i, 0), hp.input)
+  if mode == 0
+    let o = node(m, "out", "GAIN", "in=RETURN", "out=OUT", "")
+    patch(jack(up, 0), lp.cv3)
+    patch(jack(down, 0), hp.cv2)
+    patch(hp.out, lp.input)
+    patch(lp.out, jack(o, 0))
+  else
+    let o = node(m, "out", "ADD", "a=RETURN,b=RETURN 2", "out=OUT", "")
+    patch(jack(down, 0), lp.cv3)
+    patch(jack(up, 0), hp.cv2)
+    patch(jack(i, 0), lp.input)
+    patch(lp.out, jack(o, 0))
+    patch(hp.out, jack(o, 1))
+  end
+  return {input: jack(i, 0), cv: jack(cv, 0), out: jack(m.p + ".out", 0)}
+end
+
+# A fixed filter bank: BANDS, each [part, label, Hz, mode] (mode 0 low pass, 1 band pass, 2 high pass), a level each,
+# added. The bands stay at their Hz whatever the key. Jacks: IN; OUT. Knobs: a level for each band.
+def fixedbank(r, name, bands)
+  role(r, "filter")
+  let m = module(r, name)
+  let i = node(m, "in", "GAIN", "in=IN", "", "")
+  let acc = ""
+  for b in bands as k
+    let h = node(m, b[0] + "hz", "HERTZ", "", "", "")
+    let f = node(m, b[0], ["LOWPASS", "BANDPASS", "HIGHPASS"][b[3]], "", "", "")
+    let g = node(m, b[0] + "g", "GAIN", "", "", "amt=" + b[1])
+    set(h, "hz", b[2])
+    set(f, "q", 2.5)
+    if b[3] != 1
+      set(f, "q", 0.707)
+    end
+    set(g, "amt", 0.7)
+    wire(i, f, 0)
+    wire(h, f, 1)
+    wire(f, g, 0)
+    if k == 0
+      acc = g
+    else
+      let outs = ""
+      if k == len(bands) - 1
+        outs = "out=OUT"
+      end
+      let s = node(m, "s" + str(k), "ADD", "", outs, "")
+      wire(acc, s, 0)
+      wire(g, s, 1)
+      acc = s
+    end
+  end
+  return {input: jack(i, 0), out: jack(acc, 0)}
+end
+
+# @module CABINET 914 FILTER BANK
+# The 914 fixed filter bank: a low pass at 125 Hz, ten band passes half an octave apart from 175 Hz to 4 kHz, a high
+# pass at 5.6 kHz, a level each. The bands stay put while the key moves: the body of a violin, the throat of a voice.
+# Jacks: IN; OUT. Knobs: 125 to 5600.
+def filterbank914(r, name)
+  let bands = [["lo", "125", 125, 0]]
+  for hz in [175, 250, 350, 500, 700, 1000, 1400, 2000, 2800, 4000]
+    bands = bands + [["b" + str(hz), str(hz), hz, 1]]
+  end
+  return fixedbank(r, name, bands + [["hi", "5600", 5600, 2]])
+end
+
+# @module CABINET 907 FIXED FILTER
+# The fixed filter of the smaller cabinets: eight bands, a low pass at 250 Hz, six band passes half an octave apart,
+# a high pass at 2.8 kHz. Jacks: IN; OUT. Knobs: 250 to 2800.
+def fixedfilter907(r, name)
+  let bands = [["lo", "250", 250, 0]]
+  for hz in [350, 500, 700, 1000, 1400, 2000]
+    bands = bands + [["b" + str(hz), str(hz), hz, 1]]
+  end
+  return fixedbank(r, name, bands + [["hi", "2800", 2800, 2]])
+end
+
+# @module CABINET 902 VCA
+# The 902 voltage controlled amplifier: two signals in, added, times the sum of two controls and GAIN (its fixed
+# control voltage). RESPONSE 0 is linear, 1 exponential (the control cubed: slow to open, then quick). Nothing
+# patched to a CV and GAIN at 0, it is shut. Jacks in: IN 1, IN 2, CV 1, CV 2. Out: OUT, INVERTED.
+# Knobs: GAIN, RESPONSE, LEVEL.
+def vca902(r, name)
+  role(r, "vca")
+  let m = module(r, name)
+  let i = node(m, "in", "ADD", "a=IN 1,b=IN 2", "", "")
+  let c = node(m, "cv", "ADD", "a=CV 1,b=CV 2", "", "")
+  let off = node(m, "gain", "NUMBER", "", "", "v=GAIN")
+  let cv = node(m, "sum", "ADD", "", "", "")
+  let cube = formula(m, "cube", "A * A * A", "")
+  let shape = node(m, "shape", "MIX", "", "", "x=RESPONSE")
+  let g = node(m, "g", "MULT", "", "", "")
+  let o = node(m, "out", "GAIN", "", "out=OUT", "amt=LEVEL")
+  let inv = node(m, "inv", "GAIN", "", "out=INVERTED", "")
+  set(off, "v", 0)
+  set(shape, "x", 0)
+  set(o, "amt", 1)
+  set(inv, "amt", -1)
+  wire(c, cv, 0)
+  wire(off, cv, 1)
+  wire(cv, cube, 0)
+  wire(cv, shape, 0)
+  wire(cube, shape, 1)
+  wire(i, g, 0)
+  wire(shape, g, 1)
+  wire(g, o, 0)
+  wire(o, inv, 0)
+  return {in1: jack(i, 0), in2: jack(i, 1), cv1: jack(c, 0), cv2: jack(c, 1), out: jack(o, 0), inverted: jack(inv, 0)}
+end
+
+# @module CABINET 905 REVERB
+# The 905 spring reverb. A voice keeps no delay lines, so the springs' tail is the machine's SPRING insert, put on the
+# rack's track after OUT when the 905 is made; here is the springs' chirp, three all-passes that smear the highs
+# against the lows, mixed in by CHIRP. Jacks: IN; OUT. Knobs: CHIRP.
+def reverb905(r, name)
+  role(r, "filter")
+  let m = module(r, name)
+  let i = node(m, "in", "GAIN", "in=IN", "", "")
+  let prev = i
+  for hz in [350, 900, 2200]
+    let h = node(m, "hz" + str(hz), "HERTZ", "", "", "")
+    let a = node(m, "ap" + str(hz), "ALLPASS", "", "", "")
+    set(h, "hz", hz)
+    set(a, "q", 0.6)
+    wire(prev, a, 0)
+    wire(h, a, 1)
+    prev = a
+  end
+  let mix = node(m, "mix", "MIX", "", "out=OUT", "x=CHIRP")
+  set(mix, "x", 0.5)
+  wire(i, mix, 0)
+  wire(prev, mix, 1)
+  insert.add t=here.track type="SPRING"
+  return {input: jack(i, 0), out: jack(mix, 0)}
+end

@@ -7963,6 +7963,52 @@ forever). Tests: tests/s88micro.cpp (round trip exact at every size and block le
 SHIFT moves a sine by its bins; CONV and the CONVOLVER against the direct form, -146 and -278 dB; the refusals; the
 prices measured), tests/micro.test.mjs (the core's round trip, CONV and partitions against the direct form).
 
+**49.7 THE CABINET MODULES: the big East Coast modular as a rack** (2026-12-15). Three libraries beside `east.spl`,
+`ui/spl/libraries/modular/cabinet.spl` (with `cabinet-filters.spl` and `cabinet-control.spl`, each under 20,000
+characters), build the numbered panels of the big walnut-cabinet modular from the blocks, each marked `# @module` in
+ADD MODULE. `ui/spl/racks/cabinet-55.spl` is a cabinet of 32 of them, patched: a 960 row into a 921A driver and three 921Bs, through a 904C coupled band, a 911
+and a 902, the 914 and the 905. The modules:
+
+- 921 VCO (RANGE, FREQUENCY; FREQ 1, FREQ 2 in octaves; LIN FM through zero, SYNC hard, WIDTH; SINE as the triangle
+  driven, TRIANGLE, SAWTOOTH, PULSE). 921A DRIVER (one pitch and one width, FREQ OUT and WIDTH OUT) and 921B (FREQ IN
+  added to its own RANGE; `bank921b` cables one to a driver). 901 LFO (RATE in real Hz: HERTZ, below). 903A NOISE
+  (WHITE, and PINK by Kellet's economy filter: three SMOOTHs summed). 951 KEYBOARD (PITCH a TRANSPOSE in octaves, as
+  every oscillator follows the key already; GATE). 956 RIBBON (a panel knob, SHAPE, up to RANGE octaves).
+- 904A LOW PASS (the ladder of `east.spl`), 904B HIGH PASS (a four-pole Butterworth, CUTOFF a harmonic), 904C COUPLER
+  (FREQUENCY the middle, WIDTH the ratio each side: its MODE, band pass or band reject, chosen when it is made, as the
+  pair is cabled in series or side by side). 914 FILTER BANK (a low band at 125 Hz, ten band-passes 175 Hz to 4 kHz, a
+  high band at 5.6 kHz: HERTZ, so they stay put whatever the key) and 907 FIXED FILTER (eight). 905 REVERB: three
+  all-passes for the chirp, and the springs' tail the track's SPRING insert, as a voice keeps no delay lines.
+- 902 VCA (two ins, two CVs and a GAIN offset; RESPONSE 0 linear, 1 exponential as the CV cubed; OUT and INVERTED).
+  911 ENVELOPE (T1, T2, E SUS, T3; TRIGGER cabled from the key). 911A DELAY (two triggers, each the gate late by DELAY
+  seconds: a SLEW up and a threshold). 912 FOLLOWER (ENVELOPE and a TRIGGER over THRESHOLD). 961 INTERFACE (a level
+  to a GATE, its rise to a TRIGGER of LENGTH).
+- 960 SEQUENCER (three rows of eight, a knob each; RATE in Hz with RATE CV in octaves; RESET restarts it on a rise;
+  each stage a PLAY switch, 0 skipping it, so skipping the last stages shortens the row; a gate for each stage and
+  CLOCK). There is no counter block and a voice refuses feedback, so the stage is worked out from one ramp: the steps
+  played, a ramp across them, compared with each stage's start. 962 SWITCH (`switch962`: three rows in turn, the
+  960's rows A, B and C as one of 24 stages). CP3 MIXER (four, OUT and INVERTED), 995 ATTENUATORS, MULTIPLE, 984 MATRIX
+  (four by four).
+
+The blocks they needed (CONTROL and FILTER, any design): HERTZ (a frequency in real Hz: in a voice the harmonic that
+sounds at it, the key's rate over 48,000, so an LFO or a fixed filter is the same at every pitch), `C/` (a control
+over another, 0 when it is 0: FORMULA divides only by a number) and BANDPASS (a biquad band at its level, QBP).
+
+The engine: a LIVE voice may be 512 instructions (`MAXLIVE`, 256 before; a patched cabinet is about 260), each
+place reserved in each of the 128 voices' machines, about 5 MB more in the browser. A design longer than MAXLIVE is
+not offered LIVE (`op.live` says why) rather than playing its print without a word. A LIVE voice's biquads (QLP, QHP,
+QAP, QBP, QVAR) are designed with its rate and their frequency scaled to 48 kHz, so the floor of 10 Hz is a fifth of
+a harmonic and not the 10th, as it was: a HIGHPASS or LOWPASS in a voice below its 10th harmonic now sits where it says.
+`east.spl`: the ladder's CV 3 jack had the socket of CV 2's own cable (patching it pulled CV 2 out); LFO 2's RATE was
+a harmonic of the note (5 was 275 Hz at A1) and is Hz now.
+
+Not done: the 960's per-stage STOP and its SHIFT, the 904C's mode as a switch, the 905's springs inside the voice,
+the 914's band list checked against a real one. Nothing judged by ear. Tests: the cabinet modules' unit test in
+tests/, named for the maker (each module built from an empty machine, cabled, compiled LIVE and heard through the browser's engine: the pitches, the
+high pass, the coupled band and notch, the bands fixed in Hz, the sequencer stepping, skipping and starting over, the
+trigger delay, the switch's 24 stages, the cabinet whole). Levels are heard as pitch (a CV into FREQ): a LIVE voice is
+made as loud as its print, so loudness does not compare across designs.
+
 ## 50. THE LIBRARY of themes and drum patterns (2026-12-11, roadmap 3)
 
 The factory's patterns, to pick from: every drum pattern of the 516 genres (307 different ones: a pattern many genres
@@ -9875,7 +9921,7 @@ refused ("NATIVE ON A ONE-SAMPLE LOOP" and so on). A loop with no Z1 is still re
 - 192 scalar registers (`NK`; 128 in version 3).
 - 8 delay lines (4 before), up to 25.6 seconds in all (6.4 before). The first 6.4 seconds are free, as before, and
   each further 0.4 second costs one cycle a sample (`linePrice`).
-- 1024 instructions (256 before), 256 for a LIVE voice (`MAXLIVE`).
+- 1024 instructions (256 before), 256 for a LIVE voice (`MAXLIVE`; 512 since 49.7).
 
 **Factory designs** (OWN, tools/make_micro_ports.mjs, ui/micro/):
 

@@ -143,7 +143,7 @@
   const NVEC = 4, NLANE = 32; // (49.4) the vector registers V0..V3, each up to 32 lanes
   // (version 4, spec 72: SAMPLE ... END; sixteen knobs, P5..P16 in K128..K139; 192 registers, 8 lines, 1024 instructions)
   const VERSION = 4, CHUNK = 64, NBUF = 16, NK = 192, NK1 = 64, NK3 = 128, KIN = 8, KP5 = 128, NKNOB = 16, NBQ = 16, NLINE = 8, NLINE3 = 4, LINE_SECS = 25.6, LINE_FREE = 6.4, LINE_STEP = 0.4;
-  const MAXCODE = 1024, MAXCODE3 = 256, MAXLIVE = 256, REGION_STEP = 2, SCALAR_PER_CYCLE = 8, CAPACITY = 1536;
+  const MAXCODE = 1024, MAXCODE3 = 256, MAXLIVE = 512, REGION_STEP = 2, SCALAR_PER_CYCLE = 8, CAPACITY = 1536;
   const IDX = Object.fromEntries(OPS.map((o, i) => [o[0], i]));
   // KEY can be unwired, and a spectrum block can read B implicitly.
   // Both the signal and the presence flag count as reads.
@@ -410,6 +410,7 @@
     BEATS: { group: 'CONTROL', ins: [], outs: [['secs', 'c']], params: [['beats', 1, 0.0625, 16]], about: 'A LENGTH IN BEATS, IN SECONDS AT THE SONG\'S TEMPO' },
     'C+': { group: 'CONTROL', ins: [['a', 'c'], ['b', 'c']], outs: [['v', 'c']], params: [['a', 0, -100000, 100000], ['b', 0, -100000, 100000]], about: 'A + B' },
     'Cx': { group: 'CONTROL', ins: [['a', 'c'], ['b', 'c']], outs: [['v', 'c']], params: [['a', 1, -100000, 100000], ['b', 1, -100000, 100000]], about: 'A x B' },
+    'C/': { group: 'CONTROL', ins: [['a', 'c'], ['b', 'c']], outs: [['v', 'c']], params: [['a', 1, -100000, 100000], ['b', 1, -100000, 100000]], about: 'A / B (0 WHEN B IS 0): A RATE OVER A COUNT, A FREQUENCY OVER A RATIO' },
     GAIN: { group: 'LEVEL', ins: [['in', 'a'], ['amt', 'c']], outs: [['out', 'a']], params: [['amt', 1, -16, 16]], about: 'THE SIGNAL TIMES AMT' },
     ADD: { group: 'LEVEL', ins: [['a', 'a'], ['b', 'a']], outs: [['out', 'a']], params: [], about: 'TWO SIGNALS ADDED' },
     MULT: { group: 'LEVEL', ins: [['a', 'a'], ['b', 'a']], outs: [['out', 'a']], params: [], about: 'TWO SIGNALS MULTIPLIED (A RING MODULATOR)' },
@@ -417,6 +418,7 @@
     LOWPASS: { group: 'FILTER', ins: [['in', 'a'], ['hz', 'c']], outs: [['out', 'a']], params: [['hz', 2000, 10, 20000], ['q', 0.707, 0.1, 40]], about: 'A LOW-PASS FILTER' },
     HIGHPASS: { group: 'FILTER', ins: [['in', 'a'], ['hz', 'c']], outs: [['out', 'a']], params: [['hz', 200, 10, 20000], ['q', 0.707, 0.1, 40]], about: 'A HIGH-PASS FILTER' },
     ALLPASS: { group: 'FILTER', ins: [['in', 'a'], ['hz', 'c']], outs: [['out', 'a']], params: [['hz', 1000, 10, 20000], ['q', 0.707, 0.1, 40]], about: 'AN ALL-PASS: THE PHASE TURNED, THE LEVEL KEPT' },
+    BANDPASS: { group: 'FILTER', ins: [['in', 'a'], ['hz', 'c']], outs: [['out', 'a']], params: [['hz', 1000, 10, 20000], ['q', 2, 0.1, 40]], about: 'A BAND-PASS FILTER: THE BAND ROUND HZ KEPT AT ITS LEVEL, Q ITS NARROWNESS' },
     // (spec 74) the library's steep filters and crossovers as blocks: each a cascade of the biquads (and a one-pole for an
     // odd order), its sections designed when the patch is built from ORDER, RIPPLE and STOP; HZ a control
     BUTTER: { group: 'FILTER', ins: [['in', 'a'], ['hz', 'c']], outs: [['out', 'a']], params: [['hz', 1000, 10, 20000], ['order', 4, 1, 8], ['high', 0, 0, 1]], about: 'A BUTTERWORTH FILTER OF ANY ORDER, 1 TO 8 (6 DB AN OCTAVE EACH): FLAT, 3 DB DOWN AT HZ. HIGH 1: A HIGH-PASS' },
@@ -475,6 +477,10 @@
     // (VOICE DESIGN, played LIVE) the key that plays the voice, read as a control (KNOTE, microcode version 2): elsewhere 1
     GATE: { group: 'CONTROL', ins: [], outs: [['v', 'c']], params: [], about: 'THE KEY: 1 WHILE IT IS HELD, 0 ONCE IT IS LET GO. INTO A FUNC\'S TRIG (MODE 2), AN ENVELOPE THAT LETS GO WITH THE KEY' },
     VELOCITY: { group: 'CONTROL', ins: [], outs: [['v', 'c']], params: [], about: 'HOW HARD THE KEY WAS STRUCK, 0 TO 1: INTO A GAIN, A LOUDER NOTE; INTO A FILTER, A BRIGHTER ONE' },
+    // (a voice's Hz are harmonics of its note: K4 is its samples a cycle) a frequency in real Hz made the harmonic that
+    // sounds at it, so an LFO, a clock or a fixed filter in a rack is the same at every pitch (real time at 48 kHz, as
+    // FUNC's seconds are); in an effect, Hz as they are at 48 kHz
+    HERTZ: { group: 'CONTROL', ins: [['hz', 'c']], outs: [['v', 'c']], params: [['hz', 1, 0, 20000]], about: 'A FREQUENCY IN REAL HZ. IN A VOICE, THE HARMONIC THAT SOUNDS AT IT: INTO A VCO, AN LFO THE SAME AT EVERY PITCH' },
     // one of the machine's own inserts, run in its C++ (fx: which, NATIVES' place; mode: FILTER's; p1..p4 its settings as
     // its slot keeps them, 0..100 or a list's place), at its own price. Four at most in a design
     NATIVE: { group: 'MACHINE', ins: [['L', 'a'], ['R', 'a'], ['p1', 'c'], ['p2', 'c'], ['p3', 'c'], ['p4', 'c']], outs: [['L', 'a'], ['R', 'a']],
@@ -1052,10 +1058,16 @@
         }
         if (T === 'NUMBER') { out(0, { c: constK(P(n, 'v')) }); continue; }
         if (T === 'GATE' || T === 'VELOCITY') { const k = kNew(); emit('KNOTE', k, 0, 0, T === 'GATE' ? 0 : 1); out(0, { c: k }); continue; }
+        if (T === 'HERTZ') { // (its Hz times the samples a cycle over 48000: K4 is the rate, a voice's samples a cycle)
+          const k = kNew();
+          if (feeds.get(n.id + ':0')) { const hz = input(n, 0, 'c'); emit('KMUL', k, hz.c, 4); emit('KMULI', k, k, 0, 1 / 48000); }
+          else emit('KMULI', k, 4, 0, P(n, 'hz') / 48000);
+          out(0, { c: k }); continue;
+        }
         if (T === 'BEATS') { const k = kNew(); emit('KDIV', k, constK(60 * P(n, 'beats')), 5); out(0, { c: k }); continue; }
-        if (T === 'C+' || T === 'Cx') {
+        if (T === 'C+' || T === 'Cx' || T === 'C/') {
           const a = input(n, 0, 'c'), b = input(n, 1, 'c'), k = kNew();
-          emit(T === 'C+' ? 'KADD' : 'KMUL', k, a.c, b.c); out(0, { c: k }); continue;
+          emit(T === 'C+' ? 'KADD' : T === 'Cx' ? 'KMUL' : 'KDIV', k, a.c, b.c); out(0, { c: k }); continue;
         }
         if (T === 'CONTROL') { const x = input(n, 0, 'a'), k = kNew(); emit('KLAST', k, x.a); done(x); out(0, { c: k }); continue; }
         if (T === 'KEY') { // (49.4: BSIDE) the second input, and whether there is one (its last sample, a chunk's)
@@ -1221,11 +1233,11 @@
         else if (T === 'MIX') { // a + (b - a) x
           const y = input(n, 1, 'a'), m = input(n, 2, 'c'); more.push(y);
           emit('BSUB', b, y.a, x.a); emit('BMULK', b, b, m.c); emit('BADD', b, x.a, b);
-        } else if (T === 'LOWPASS' || T === 'HIGHPASS' || T === 'ALLPASS') {
+        } else if (T === 'LOWPASS' || T === 'HIGHPASS' || T === 'ALLPASS' || T === 'BANDPASS') {
           if (nextQ >= NBQ * 2) throw new Error('32 FILTERS AT MOST');
           const q = nextQ >> 1, ch = nextQ & 1; nextQ++;
           const hz = input(n, 1, 'c');
-          emit(T === 'LOWPASS' ? 'QLP' : T === 'HIGHPASS' ? 'QHP' : 'QAP', q, hz.c, 0, P(n, 'q'));
+          emit(T === 'LOWPASS' ? 'QLP' : T === 'HIGHPASS' ? 'QHP' : T === 'BANDPASS' ? 'QBP' : 'QAP', q, hz.c, 0, P(n, 'q'));
           emit('BQ', b, x.a, q, ch);
         } else if (T === 'BUTTER' || T === 'ELLIPTIC') { // (spec 74) the sections, then the one-pole of an odd order
           const hz = input(n, 1, 'c'), N = Math.round(P(n, 'order')), hi = P(n, 'high') >= 0.5;
@@ -2146,12 +2158,15 @@
       case 'SINE': return DG([['g', 'GAIN', { amt: 2 }], ['b', 'SINE'], ['h', 'GAIN', { amt: 0.4 }]], [['in', 'L', 'g', 'in'], ['g', 0, 'b', 'in'], ['b', 0, 'h', 'in'], ['h', 0, 'out', 'L'], ['h', 0, 'out', 'R']]);
       case 'LOWPASS': return thru({ hz: 600, q: 4 });
       case 'HIGHPASS': return thru({ hz: 1500, q: 2 });
+      case 'BANDPASS': return thru({ hz: 800, q: 3 });
       case 'FOLLOW': case 'SMOOTH': return DG([['b', type, { ms: type === 'FOLLOW' ? 30 : 2 }], ['o', 'LFO', { hz: 220, depth: 1 }], ['m', 'MULT']],
         type === 'FOLLOW' ? [['in', 'L', 'b', 'in'], ['b', 0, 'm', 'a'], ['o', 0, 'm', 'b'], ['m', 0, 'out', 'L'], ['m', 0, 'out', 'R']] : [['in', 'L', 'b', 'in'], ['b', 0, 'out', 'L'], ['b', 0, 'out', 'R']]);
       case 'KNOB': return steer([['b', 'KNOB', { knob: 0, lo: 200, hi: 4000 }]], [['b', 0, 'f', 'hz']]);
       case 'NUMBER': return steer([['b', 'NUMBER', { v: 400 }]], [['b', 0, 'f', 'hz']]);
       case 'C+': return steer([['b', 'C+', { a: 300, b: 500 }]], [['b', 0, 'f', 'hz']]);
       case 'Cx': return steer([['b', 'Cx', { a: 300, b: 4 }]], [['b', 0, 'f', 'hz']]);
+      case 'C/': return steer([['b', 'C/', { a: 4000, b: 4 }]], [['b', 0, 'f', 'hz']]);
+      case 'HERTZ': return steer([['b', 'HERTZ', { hz: 400 }]], [['b', 0, 'f', 'hz']]);
       case 'BEATS': return DG([['b', 'BEATS', { beats: 0.5 }], ['d', 'DELAY', { max: 1 }], ['g', 'GAIN', { amt: 0.6 }], ['a', 'ADD']],
         [['b', 0, 'd', 'secs'], ['in', 'L', 'd', 'in'], ['d', 0, 'g', 'in'], ['in', 'L', 'a', 'a'], ['g', 0, 'a', 'b'], ['a', 0, 'out', 'L'], ['a', 0, 'out', 'R']]);
       case 'CONTROL': return steer([['e', 'FOLLOW', { ms: 40 }], ['b', 'CONTROL'], ['x', 'Cx', { b: 6000 }]], [['in', 'L', 'e', 'in'], ['e', 0, 'b', 'in'], ['b', 0, 'x', 'a'], ['x', 0, 'f', 'hz']]);

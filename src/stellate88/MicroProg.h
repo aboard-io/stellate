@@ -45,7 +45,9 @@ constexpr double LINE_FREE = 6.4;  //   the first 6.4 seconds come with the prog
 constexpr double LINE_STEP = 0.4;
 constexpr int MAXCODE = 1024;    // instructions (256 before version 4)
 constexpr int MAXCODE3 = 256;
-constexpr int MAXLIVE = 256;     // (52, LIVE) a voice's program, run a sample a call: its room reserved for every voice
+constexpr int MAXLIVE = 512;     // (52, LIVE) a voice's program, run a sample a call: its room reserved for every voice
+                                 // (256 until the cabinet racks: a patched cabinet is about 260; each place costs about
+                                 // 150 bytes in each of the 128 voices' machines, 5 MB more in the browser for 256 more)
 constexpr int REGION_STEP = 2;   // (version 4) an instruction between SAMPLE and END: its price a sample plus this, a scalar one too
 constexpr int NNAT = 4;          // native blocks N0..N3: the machine's own inserts, called from the microcode (NATIVE)
 constexpr int SCALAR_PER_CYCLE = 8; // scalar instructions run once a chunk: eight of them cost a cycle a sample
