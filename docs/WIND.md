@@ -1,0 +1,650 @@
+# WIND: a saxophone and brass, simulated
+
+The request: a saxophone made by simulation, not samples, that behaves as one does, and then brass. This document is
+the groundwork: what the engine has now (part 1), the physics to build on, with equations and sources (part 2), the
+numbers the instruments must hit (TARGETS, part 3), and what a player expects that is not a number, each written as a
+test (BEHAVIOUR, part 4). Part 5 says what was measured here and how.
+
+The measuring tool is `tools/wind_measure.mjs` (tested by `node tests/wind_measure.test.mjs`). Every number below
+marked **measured** came from it, on the recordings in `ui/samples.wav` or on presets rendered through the shipped wasm.
+Numbers marked **cited** come from the literature, with the source named. Numbers marked **direction** come from the
+plan for this work and still want a source or a measurement.
+
+---
+
+## 1. What exists: `src/stellate88/Wind.cpp`
+
+Wind.cpp is 106 lines and holds two models of the PHYS kind (Kinds.cpp: `PHYS_MODELS`): REED and JET. Both are the
+Cook / STK style of waveguide instrument, one delay line and a memoryless nonlinearity. The breath is the operator's
+envelope times BREATH (`pos`) times velocity, smoothed by a one-pole (0.002 a sample). NOISE (`snap`) multiplies the
+breath by white noise. The other operators' sum `pm` is added into the bore.
+
+**REED, what it models.** A single delay line `len = per * 0.5 - 1.5` samples, read with linear interpolation. At the
+far end the wave is averaged with the previous sample (a two-point low-pass), passed through a one-pole low-pass set
+by DAMP, and reflected with gain -0.95. At the reed, the pressure difference `pd = -0.95 lp - breath` picks a
+reflection from a straight-line "reed table", `clip(0.7 + slope * pd, -1, 1)` (the STK ReedTable: offset 0.7, slope
+set by REED, `posY`), and the new wave is `breath + pd * reed`. A DC blocker follows.
+
+**REED, measured** (`--preset "REED PIPE"`, key 60 unless said):
+
+| what | measured | what a saxophone needs |
+|---|---|---|
+| harmonics | odd only: the even ones 58 dB under the first (key 56) | all harmonics (a cone) |
+| centroid against level | falls, -0.3 to -0.8 harmonics a 10 dB | rises with level |
+| threshold | none: BREATH 0 plays at -24.8 dBFS, BREATH 70 at -22.8 | silence and air under a threshold pressure |
+| level against breath | 2 dB over BREATH 0..70, 1 dB over a pressure ramp 0.2..1 | tens of dB from threshold to forte |
+| choke | BREATH 100 chokes after 70 ms (-43 dBFS) | a gradual pinch as the embouchure tightens |
+| tuning | 260.2 Hz for 261.63 (-9.5 cents), 206.7 for 207.65 (-7.8 cents) | within a few cents (the loop filters' delay is not taken off, as JET does) |
+| noise | NHR -58 to -64 dB, the noise multiplies the breath | turbulent noise proportional to flow, -20 to -45 dB (TARGETS) |
+| attack | 85 ms 10-90 % at velocity 100 | articulated attacks of tens of ms, tongued (TARGETS) |
+
+So against THE DIRECTION:
+
+- **The bore is a cylinder, not a cone.** One delay of half a period with an inverting reflection: the round trip is
+  half the period and only odd harmonics come back. This is a clarinet. There is no conical junction, no missing-apex
+  inertance, no mouthpiece volume.
+- **The reed does not beat in any physical sense.** It is a memoryless line clipped at plus and minus one. There is no
+  mass, no spring, no reed resonance, no Bernoulli flow, no lay to beat against, no reed-induced flow. The clip at 1
+  is the nearest thing to closure.
+- **Losses are not viscothermal.** A fixed two-point average and a one-pole set by DAMP, not a loss rising as the square
+  root of frequency with the bore's radius.
+- **No tone holes, no lattice cutoff, no register key, no bell.** The output is the bore pressure at the reed with its
+  DC taken off: no radiation high-pass, so the spectrum is the internal one.
+- **No player.** Noise multiplies the breath rather than following the flow. No tonguing (the attack is the operator's
+  envelope), no jaw vibrato (the presets' vibrato is an LFO on pitch alone), no scoop, no growl, no vocal tract, no
+  register jumps.
+- **No lip valve for brass and no nonlinear propagation.** Nothing in the engine models an outward-striking valve or
+  wave steepening. The brass presets are samples (TRUMPET, TROMBONE, FRENCH HORN, TUBA), FM (FM TRUMPET, FM BRASS, the
+  FM6 brasses), a shaper (SHAPED BRASS) or subtractive (POLY BRASS).
+- What it does have that carries over: a waveguide in the operator's memory (`memLen` 4096 floats: a bore of up to
+  4092 samples, enough for a 12 Hz round trip at 48 kHz), the BREATH, REED and NOISE fields routed like any operator's
+  X, Y and Z, velocity, the envelope as breath, and JET's practice of taking its filters' phase delay off the line
+  (`lpDelay`, `dcDelay`), which REED should share.
+
+**JET** is a flute: a bore of a wave and a half, a jet delay of 0.30 to 0.34 of it, and the cubic `pd (pd^2 - 1)`.
+It is outside this work.
+
+**The sample presets.** TENOR SAX PLAYED and ALTO SAX PLAYED (commit e4d51e0a, `ui/spl/presets/patches/lead.spl`) are
+one recorded note per region, with an LFO on pitch (vibrato, delayed 420 ms) and velocity routed to cutoff, drive and
+a buzz oscillator's level. What they measure as (part 5): their brightness rises with velocity through the filter
+(TENOR SAX PLAYED key 49: +6.9 harmonics a 10 dB, r 0.98) but every harmonic grows more slowly than the first
+(slopes 0.3 to 0.9), the vibrato is in pitch alone (4.3 Hz, 21 cents peak to peak; brightness and level do not move),
+and the pitch does not move with level.
+
+---
+
+## 2. The theory
+
+### 2.1 The family: an exciter on a resonator
+
+McIntyre, Schumacher and Woodhouse (1983) put reed, bow and jet instruments in one form: a linear resonator,
+described by its reflection function r(t) (the bore's response to an impulse at its input, the inverse Fourier
+transform of the input reflection coefficient), driven by a memoryless (or nearly so) nonlinearity at its input. In
+waves at the input, with p = p+ + p- and u Z_c = p+ - p-:
+
+    p-(t) = (r * p)(t) = ∫ r(t') [p+(t - t') + p-(t - t')] dt'      (the bore: what comes back)
+    u(t) = F(p_mouth - p(t))                                         (the valve: flow from the pressure across it)
+
+Each sample, the incoming wave p_h = (r * p)(t) is known before the valve is solved, and the valve equation
+`u = F(Δp)`, `p = p_h + Z_c u`, is solved for p (a root of one equation in one unknown). This is the structure to build:
+everything else is what F is (the reed, the lips) and what r is (the cone, the tone holes, the cylinder and bell).
+
+Schumacher (1981) made this work for the clarinet ab initio: the measured reflection function of the bore, the
+quasi-static reed of Backus, and the time-domain convolution, and got self-sustained tones. Wilson and Beavers (1974)
+mapped the clarinet's operating modes with an artificial mouth: the threshold mouth pressure against reed parameters,
+which register sounds, and the role of the reed's own resonance and damping in which mode wins.
+
+### 2.2 The reed: a pressure-controlled valve that beats
+
+The reed is a damped oscillator driven by the pressure difference across it (Δp = p_m - p, the mouth less the
+mouthpiece). Its opening h above the lay (rest opening H, 0 is shut):
+
+    (1/ω_r²) h'' + (q_r/ω_r) h' + h - H = -Δp / K                      (reed: per-area stiffness K, resonance ω_r, damping q_r)
+
+The flow through the slit (width w) is Bernoulli's, a jet forming at the slit and its energy lost in turbulence:
+
+    u = w h sqrt(2 |Δp| / ρ) sign(Δp)      for h > 0,     u = 0 when the reed is shut (h ≤ 0)
+
+plus the reed-induced flow `S_r h'` (the volume the moving reed sweeps, S_r its effective area). Closure pressure
+p_M = K H shuts the reed statically. With γ = p_m / p_M (the breath) and ζ = Z_c w H sqrt(2 / (ρ p_M)) (the
+embouchure: rest opening against bore impedance), the quasi-static flow is (Dalmont, Gilbert and Ollivier 2003,
+measured on a clarinet mouthpiece; the same form for the saxophone):
+
+    u Z_c / p_M = ζ (1 - γ + p/p_M) sqrt(|γ - p/p_M|) sign(γ - p/p_M)      while 1 - γ + p/p_M > 0, else 0
+
+This is the valve that makes the player's controls the physics' own:
+
+- **Breath** is γ. For a cylinder (the analysis is cleanest there) Dalmont, Gilbert, Kergomard and Ollivier (2005)
+  give the thresholds analytically. In the lossless limit, oscillation starts at γ = 1/3, the reed begins to beat at
+  γ = 1/2, and oscillation stops (the reed held shut) at γ = 1. With losses the threshold rises above 1/3 and depends
+  on ζ. The oscillation can start directly (a direct Hopf bifurcation) or with a jump and hysteresis (inverse), and
+  which depends on ζ and the losses. Below threshold, only the air noise.
+- **Embouchure** is ζ and the reed's damping: a tighter lip lowers H (smaller ζ, less flow, the reed shuts sooner:
+  the note chokes as γ nears 1 with H small), and adds damping q_r.
+- **Beating** (from γ ≈ 1/2) is what gives the loud sound its edge: the reed slaps shut on the lay for part of each
+  period, the flow is cut to zero, and the mouthpiece pressure gets corners. A hard stop is a discontinuity in h'. A
+  softened stop (a contact stiffness that rises as h nears 0, or the reed rolling onto the curved lay, its effective
+  length shortening) keeps it finite and band-limited, which matters for aliasing.
+
+The reed's resonance ω_r sits far above the playing frequencies in normal playing: THE DIRECTION puts it at 2 to 3
+kHz for the saxophone (**direction**, to confirm against Scavone 1997 and the reed measurements cited there). It
+matters for two things: it pulls the playing frequency slightly (the reed's compliance adds to the bore's length) and
+it is the squeak the reed speaks at when the bore does not support a note.
+
+Real-time form (Guillemain, Kergomard and Voinier 2005): the bore's input impedance as a digital filter, the reed as
+a discretized oscillator, and the nonlinear flow equation solved explicitly. Their insight is that with the reed's
+displacement computed from the previous samples, the flow equation becomes a quadratic in sqrt(|Δp|) with a closed
+form root: no iteration, deterministic and cheap, finite for any input. That is the scheme to use.
+
+### 2.3 The bore: a truncated cone
+
+A cone has the resonances of an open pipe of the same length, all harmonics: f_n = n c / (2 L) with L the length to
+the (missing) apex, against odd harmonics only for a cylinder closed at the reed, f_n = (2n - 1) c / (4 L). This is
+why a saxophone overblows the octave and a clarinet the twelfth.
+
+The saxophone's cone is truncated: the apex is cut off at the mouthpiece. Seen from the truncation, a cone of
+apex distance x_0 presents an inertance in parallel with the wave impedance:
+
+    Z_in(ω) = Z_c(x_0) / (1/(j k x_0) + 1/(j tan(k L')))      (k = ω/c, L' the length of the truncated cone)
+
+that is, the missing apex is an air mass `ρ x_0 / S_0` in parallel with the bore. The mouthpiece's volume V is chosen
+(by instrument makers, Benade) to equal the volume of the missing cone, `V ≈ S_0 x_0 / 3`, which makes the lower
+resonances nearly harmonic. Wolfe's UNSW pages: the mouthpiece "has approximately the same volume" as the missing
+cone (**cited**).
+
+The waveguide form (Scavone 1997, Smith's Physical Audio Signal Processing, "conical acoustic tubes"): spherical
+waves in a cone travel like plane waves in two delay lines, with p scaled by 1/x. At a junction where the taper
+changes, the reflection is not a scalar but a one-pole filter (the junction's reactance, `x_0 / c` its time constant).
+The truncated cone's input gives a first-order reflection filter that can be unstable on its own (a growing exponential
+from the apex inertance) and has to be paired with the mouthpiece volume, as Scavone shows. The **cylindrical saxophone**
+(Dalmont and Kergomard 1995; Ollivier, Dalmont and Kergomard 2004) is the same thing at low frequency: a cylinder of
+the cone's length with a short closed side tube (the missing apex) at its input. Ollivier, Dalmont and Kergomard show
+the conical reed instrument behaves like a bowed string in its ideal regime: the reed closed for a fraction x_0/L of
+the period, open for the rest. That gives the cone's spectrum its shape (missing harmonics near multiples of L/x_0)
+and a natural parameter: the apex-to-length ratio.
+
+Cone angles (**cited**, Wolfe, UNSW "bore-angle"): half angle 1.74° for the soprano, 1.52° for the tenor. Adolphe
+Sax's first instrument had a three-degree taper (Yamaha's guide; whether full or half angle is not stated).
+
+**Losses.** Viscous and thermal boundary layers attenuate a plane wave per metre as (Fletcher and Rossing, after
+Benade)
+
+    α(f) ≈ 3 × 10^-5 sqrt(f) / a      (m^-1, f in Hz, a the bore radius in m)
+
+with a matching dispersion (the phase velocity falls slightly at low frequency). In a cone the radius grows along the
+bore, so the loss is the integral of α over x. In the waveguide this is a filter whose magnitude falls as
+exp(-α(f) L): a low-order IIR fitted to sqrt(f) (Abel and Smith's fits, or a fractional-order approximation), with its
+phase delay taken off the line so the tuning stays right.
+
+### 2.4 Tone holes, the register key and the bell
+
+**The lattice cutoff** (Benade 1960, Fundamentals of Musical Acoustics 1976). The row of open holes below the
+fingered note is a periodic high-pass ladder: below its cutoff, a wave turns back at the first open hole; above it,
+the wave passes down the lattice and out. Benade's estimate, for holes of radius b on a bore of radius a, spaced 2s,
+with effective chimney height t_e:
+
+    f_c ≈ 0.11 c (b / a) / sqrt(s t_e)
+
+Above f_c the bore barely reflects, so the resonances weaken and the radiated spectrum falls faster. The spectral
+envelope's knee near f_c shapes the formant-like timbre and changes with fingering (fewer open holes on the long notes:
+the bell, not the lattice, sets the top). Wolfe's UNSW sax pages: the cutoff is **about 800 Hz for the tenor and 1300
+Hz for the soprano** (**cited**), and the bell's own cut-in is 1.8 kHz for the tenor and 2.6 kHz for the soprano
+(**cited**). Benade and Lutgen (1988, "The saxophone spectrum") describe how the radiated spectrum is built from the
+internal one, the lattice and the bell.
+
+Note what the measurement in part 5 shows: the knee of the *radiated* recordings lies near 2 kHz for the tenor, well
+above the 800 Hz lattice cutoff, because above the lattice cutoff the holes and bell radiate more efficiently
+(radiation rises as f² at low frequency), which flattens the external spectrum above f_c while the internal one falls.
+The model should get the internal spectrum and the radiation each right, and the radiated one follows.
+
+**Simulation** (Scavone 1997; Scavone and Smith's two-port tone hole). Each open hole is a two-port with a shunt
+impedance (the hole's radiation and inertance) and a series term. A full lattice per fingering costs too much and
+changes discontinuously. The practical form: per fingering, one reflection filter at the first open hole that has the
+lattice's cutoff (a 2nd or 3rd order high-pass in transmission, its complement in reflection), its cutoff and order
+interpolated as the fingering changes, and the delay of the bore set by the note.
+
+**The register key.** A small hole near the top of the bore (on the saxophone two holes worked by one key, the lower
+for written D5 to G#5 and the upper from A5: Wolfe, UNSW, **cited**). It is too small to move the second resonance
+much but leaks and detunes the first, so the reed can only lock to the second: the octave. Model it as a small shunt
+inertance in parallel with the bore at its place: it adds loss and detuning to resonance 1 and almost nothing to 2.
+
+**The bell and radiation.** At the open end, the reflection is a low-pass (a pipe reflects low frequencies and
+radiates high ones), the radiated pressure the high-passed complement: a first-order (Levine and Schwinger's
+unflanged-pipe reflection, approximated by a one-pole) with ka ≈ 1 its corner, a the bell radius. Bell notes (all
+holes shut) radiate only from the bell and honk: their spectrum is the bell's, not the lattice's.
+
+### 2.5 The player: noise, tongue, jaw, voice, vocal tract
+
+- **Turbulent noise** is produced at the reed's slit by the jet: proportional to the flow, rising with Reynolds number,
+  so noise ∝ u (or u² in power) times a band-passed white noise, gated by the opening h. It is loudest at threshold
+  (the subtone: a soft, loose reed that barely closes, much air and little edge) and a small part of the forte sound.
+- **Tonguing**: the tongue on the reed is a force on it, or simply an opening held at 0. Release the tongue: the reed
+  opens on a mouthpiece already pressurized, flow starts at once, and the note's first period is a transient the bore
+  builds from (the attack's noise and its scoop come from here). Staccato is a short opening, legato a tongue that
+  only touches (h dips, doesn't close), slurred notes have no tongue at all and only a change of bore.
+- **Jaw vibrato**: the jaw moves the lip on the reed, so H (and ζ) moves at 4 to 7 Hz: pitch, level and brightness
+  move together, which an LFO on pitch alone cannot do. Gilbert, Simon and Terroir's study of alto saxophone vibrato
+  (JASA 2005, doi 10.1121/1.2036027) separates jaw vibrato from air vibrato.
+- **Scoops and falls**: the lip and the vocal tract move the playing frequency a little below the bore resonance (up to
+  a semitone or so in normal registers, more in the altissimo). In the model, embouchure moves the reed's stiffness and
+  rest opening, and the vocal tract adds an upstream impedance.
+- **The vocal tract** is an acoustic resonator upstream of the reed, in series with the bore as seen by the reed
+  (the reed is driven by p_m - p, and p_m now has its own dynamics). Chen, Smith and Wolfe (Science 2008; JASA 2011)
+  measured it: in the standard range, no consistent relation between tract and note; in the altissimo, professionals
+  tune a strong tract resonance slightly above the note they play, and players who did not could not play there
+  (**cited**). Model: one or two resonances (a second-order filter for the tract impedance) whose frequency is a
+  player control. When the tract peak is larger than the bore's, the tract sets the note (altissimo, bends).
+- **Growl**: the voice in the throat modulates the mouth pressure at its own pitch (80 to 200 Hz, **direction**): an
+  oscillator added to p_m, with the nonlinearity making the sidebands and roughness.
+- **Overblowing and register jumps** come from the valve and the bore, not from a switch: with the register key, or
+  with more breath and a tighter lip, the second resonance wins. The bifurcation has hysteresis (Wilson and Beavers;
+  Dalmont et al.): going up and coming down change register at different breaths.
+- **Multiphonics**: two inharmonic resonances both above threshold (fork fingerings). They fall out of a model with a
+  real lattice and are not a goal.
+
+### 2.6 Brass: the lips
+
+The lips are a valve that opens outward with mouth pressure (an outward-striking, "swinging door", (+,−) valve in
+Fletcher's terms), unlike the reed, which the mouth pressure closes. Adachi and Sato (1996) modelled the trumpet's lips
+as a two-dimensional oscillator (the lip a mass on a spring hinged to swing out and up, pushed by the mouth and the
+mouthpiece pressures and Bernoulli's pressure in the channel), and got self-sustained trumpet tones and the slots. The
+one-mass outward valve:
+
+    m x'' + m (ω_l / Q_l) x' + k_l (x - x_0) = S_l (p_m - p)          (mouth pushes the lip open)
+    u = w x sqrt(2 |p_m - p| / ρ) sign(p_m - p)
+
+An outward-striking valve plays slightly above its own resonance (Wolfe, UNSW: "normal playing frequency is above the
+resonance", **cited**), and the player tunes the lip resonance ω_l near the note they want. The horn's resonance and
+the lip's pull each other: that pull is the slot. A lip tuned near a horn resonance locks to it. Tuned between two,
+it can jump between them (the split or cracked note) or lock to the wrong one. A lip slur is ω_l moving from one
+slot to the next: the frequency stays in the first slot, then jumps (the click of the slur) to the next.
+
+Cullen, Gilbert and Campbell (2000) did linear stability analysis against an artificial mouth: which lip models
+(outward, inward, sliding) give the measured thresholds and playing frequencies. Their result supports a two-mode lip
+(one outward-striking, one sliding) for a full account. Campbell (2004) surveys brass acoustics.
+
+### 2.7 Brass: the bore, the bell and the mouthpiece
+
+A brass bore is mostly cylinder (trumpet, trombone) or long and conical (horn, tuba, flugelhorn, euphonium), ending in
+a flaring bell. A closed cylinder alone has odd resonances. The bell (Bessel horn: radius ∝ (x_0 - x)^-ε) reflects
+low frequencies from a point that moves out along the flare as frequency rises: the low resonances see a shorter tube
+and are raised. The mouthpiece's cup and throat, a Helmholtz resonator (the "popping frequency": slap the cup on a
+palm), lower the high resonances. Together the resonances 2, 3, 4, 5... line up with a near-harmonic series on a
+missing fundamental, the first resonance standing well below it (the pedal is played on the series, not on resonance
+1). Wolfe's UNSW pages: the resonances from the second up form a series in ratios 2:3:4:5..., the pedal C3 of a C
+trumpet has no resonance of its own, and the 7th and 11th harmonics are about half a semitone sharp to equal
+temperament; a larger cup or a narrower throat lowers the popping tone (**cited**). The bell's cutoff above which
+the trombone "acts as a megaphone": about 700 to 800 Hz (**cited**, UNSW).
+
+Simulation (Smith, PASP: "the trumpet" and "bell modeling"; Scavone; Berners' bell filter): the cylinder as a delay
+line with wall loss, the bell as a reflection filter fitted to a measured or calculated bell reflection function (a
+low-order filter; the long low-frequency tail of the bell's impulse response is the costly part, and Smith shows it can
+be truncated into a short FIR plus a one-pole), the mouthpiece as a two-port with the cup's compliance and the throat's
+inertance. Valves add tubing: each a change of the cylinder's delay (the valve slides a fixed length in). The slide
+is a continuous change of delay, which needs an interpolated, click-free variable delay line (a fractional delay whose
+read point moves, Lagrange or allpass with state correction, as Smith describes for variable delay).
+
+Instruments from one model: trumpet (Bb, about half the trombone's length, **cited**), trombone (twice the trumpet's
+length, less than twice its cross-section, **cited**), French horn (long, narrow, conical, the hand in the bell: a
+low-pass and a pitch pull, hand stopping raises the reflection), tuba (wide, conical, short cylinder).
+
+### 2.8 Brassiness: nonlinear propagation
+
+At forte the pressure in a trombone's mouthpiece is a large fraction of atmospheric. The wave's peaks travel faster
+than its troughs (the particle velocity adds to the sound speed, and compression heats the air):
+
+    dx/dt = c_0 + β u,      β = (γ + 1)/2 ≈ 1.2 in air
+
+so the wavefront steepens along the bore. For a plane wave the shock forms at
+
+    x_s = ρ c_0³ / (β max(∂p/∂t))
+
+(Hamilton and Blackstock, Nonlinear Acoustics), which is why the steepest part of the mouthpiece waveform, set by the
+lips' closure, matters, not only the amplitude. Hirschberg, Gilbert, Msallam and Wijnands (1996) measured shock waves
+in a trombone played fortissimo: the internal waveform steepens into a shock by the bell. The result is the energy
+moving up the harmonics as the level rises: Wolfe's UNSW pages, in a trombone crescendo the fundamental rises about 8
+dB while the ninth and higher harmonics rise more than 45 dB (**cited**), a slope of L_9 against L_1 above 5.
+
+In a flaring section the velocity falls as D_0/D(x) and the steepening slows (Pyle 2010, after Pyle and Myers):
+
+    dx/dt = c_0 + 1.2 (D_0 / D(x)) u_0
+
+Integrated over the instrument, the equivalent length of cylinder with the same distortion, over the instrument's
+equivalent conical length, is the **brassiness potential** B (0 to 1): high for narrow instruments (trumpet, trombone),
+low for wide ones (flugelhorn, euphonium) (Myers, Pyle, Gilbert, Campbell, Chick and Logie 2012; Pyle 2010 plots B
+from about 0.5 to 0.8 across trumpets, cornets and flugelhorns against their minimum bore) (**cited**). B is a
+property of the bore that a model can compute from its own profile: one number for "how brassy can it get".
+
+Real-time forms: Msallam, Dequidt, Caussé and Tassart (2000) put the nonlinear propagation into a trombone waveguide as
+a pressure-dependent delay (each sample's travel time a little shorter when the pressure is high: a variable fractional
+delay read at `t - L/(c_0 + β u)`), simulating loud tones. Thompson and Strong (2001) put wave steepening into a
+frequency-domain trombone model (harmonic balance) and matched measured spectra. In a time-domain waveguide the
+cheapest faithful form is the pressure-dependent delay, distributed over a few sections of the cylinder (each section
+its own small modulation of delay) so the steepening grows with length. It is not an output distortion: it lives in the
+outgoing wave, and the reflected wave from the bell (mostly low frequency) does not steepen further.
+
+### 2.9 The brass player
+
+Breath (p_m) and lip tension (ω_l and the lip's rest opening), as for the reed. Tonguing as a lip stopped by the
+tongue, single (one per note) and double (two places of the tongue alternating, a different transient on each).
+Vibrato by the lip (ω_l moving: pitch and timbre) or by the slide (the delay moving: pitch alone, wider). Falls and
+doits: ω_l swept down or up through the slots, the notes on the way clicking past (on a valved instrument, often with
+half valves). Shakes: a fast lip trill between adjacent slots. Half valve: a valve part way, a second bore in parallel,
+the resonances weakened and inharmonic, the tone choked and nasal. Flutter: the tongue rolling (20 to 30 Hz, a
+modulation of p_m or of the opening). Mutes: a filter at the bell with its own resonances (the straight mute a
+high-pass and a resonance, the cup a band, the harmon a strong resonance with its stem moving it). Wolfe, UNSW: mutes
+typically make formants in the 1 to 3 kHz range (**cited**).
+
+### 2.10 Cost and safety
+
+All of it is per sample: a few delay lines (the operator's 4096-float memory holds a bore of up to 4092 samples, a
+29 Hz tuba pedal at 48 kHz is 1655 samples a round trip), a reed or lip oscillator (two state variables), a closed-form
+flow solve, a handful of low-order filters (loss, the lattice or bell reflection, radiation, the tract), and for brass
+a few modulated fractional delays. Everything is deterministic (the noise from the operator's seeded Rng), finite for
+any input when the flow solve is clamped and every filter's state is snapped to zero (`snap0`) when small, and silent
+when idle (no breath, no flow, the loop decays). What one voice costs should be measured with the engine's budget tools
+(`s88budget`, tools/budget_check.cpp), on a quiet machine.
+
+---
+
+## 3. TARGETS
+
+Each line: the number, its tolerance, **cited** (with source), **measured** (here, part 5) or **direction**.
+Pitches are concert (sounding), MIDI numbers in brackets.
+
+### 3.1 Saxophone: ranges and geometry
+
+| | written range | sounding (transposition) | **cited** / notes |
+|---|---|---|---|
+| soprano (Bb) | Bb3 to F6, F#6 on most | Ab3 to Eb6 [56..87] (a major second down) | standard; lowest written Bb3 (UNSW) |
+| alto (Eb) | Bb3 to F6 | Db3 to Ab5 [49..80] (a major sixth down) | standard |
+| tenor (Bb) | Bb3 to F6 | Ab2 to Eb5 [44..75] (a major ninth down) | standard |
+| baritone (Eb) | Bb3 (A3 on low-A) to F6 | Db2 (C2) to Ab4 [37 (36)..68] (an octave and a sixth down) | standard |
+| altissimo | above written F#6 | | needs the tract (Chen, Smith, Wolfe) |
+
+- Cone half angle: soprano 1.74°, tenor 1.52° (**cited**, UNSW bore-angle), each ±0.1° in the model. Alto and baritone:
+  no source found yet (**direction**: interpolate by size, about 1.6°, to confirm).
+- Bore length: the cone to its apex sets the lowest note: L_apex ≈ c / (2 f_low) with the end correction, e.g. the
+  tenor's Ab2 (103.8 Hz) wants about 1.66 m of complete cone (c = 345 m/s), the soprano's Ab3 about 0.83 m. The
+  physical instrument is shorter than its complete cone by the missing apex and the end corrections: UNSW gives the
+  soprano as "about 700 mm" against the clarinet's 670 (**cited**).
+- Mouthpiece volume equal to the missing cone's (**cited**, UNSW, Benade): the first few resonances harmonic to within
+  ±15 cents of the cone's.
+- Lattice cutoff f_c: tenor about 800 Hz, soprano about 1300 Hz (**cited**, UNSW), alto between (about 1 kHz,
+  **direction**), baritone below (about 550 Hz, **direction**). Tolerance ±15 %. Visible as the resonances' end in the
+  model's input impedance (a test can read it from the bore filter alone), not from the radiated sound.
+- Bell cut-in: tenor 1.8 kHz, soprano 2.6 kHz (**cited**, UNSW).
+
+### 3.2 Saxophone: the sound
+
+From the recordings in `ui/samples.wav` (one dynamic, one take a note: **measured**, steady part = each sample's loop):
+
+| note | f0 | centroid (harmonics, Hz) | NHR dB | attack 10-90 % | spectral knee |
+|---|---|---|---|---|---|
+| ALTO 54 | 183 | 6.7, 1230 | -36.8 | 29 ms | (irregular) |
+| ALTO 62 | 293 | 4.9, 1433 | -33.0 | 47 ms | 2.2 kHz, -22 dB/oct above |
+| ALTO 76 | 656 | 2.3, 1515 | -34.2 | 22 ms | 1.7 kHz, -20 dB/oct |
+| TENOR 44 | 104 | 9.7, 1007 | -26.1 | 27 ms | 2.2 kHz, -20 dB/oct |
+| TENOR 56 | 208 | 8.1, 1680 | -27.0 | 27 ms | 2.2 kHz, -14 dB/oct |
+| TENOR 72 | 523 | 4.1, 2156 | -45.2 | 12 ms | 2.1 kHz, -14 dB/oct |
+| TENOR 84 | 1047 | 2.4, 2471 | -38.8 | 8 ms | |
+| BARI 40 | 82 | 12.8, 1050 | -22.3 | 14 ms | (fundamental and 2nd 30 dB under the 3rd) |
+| BARI 48 | 131 | 8.4, 1097 | -32.9 | 16 ms | 1.9 kHz, -16 dB/oct |
+| BARI 57 | 220 | 7.4, 1633 | -27.1 | 14 ms | |
+
+Targets drawn from these and the literature:
+
+- **Centroid at mezzoforte**: 1.0 to 1.7 kHz for the alto, tenor and baritone over their low and middle range, rising
+  toward 2.5 kHz at the top (**measured**). Tolerance ±25 %.
+- **Spectral knee of the radiated sound** near 2 kHz with 14 to 22 dB an octave above it (**measured**, tenor and alto).
+- **Centroid against level** (the brightness-loudness law): rises with level. The recordings have one dynamic so
+  the slope is not measured here. **Direction**: at least +1 harmonic a 10 dB from p to f in the middle register, the
+  rise much faster once the reed beats (from γ ≈ 1/2). To be measured on a recording with a crescendo.
+- **Noise-to-harmonic ratio**: -25 to -45 dB in the steady part at mezzoforte (**measured**), higher (-10 to -25 dB)
+  in the attack (**measured**: attack NHR -10 to -29 dB), and higher still in subtone (**direction**: above -20 dB).
+- **Attack**, tongued, mezzoforte: 8 to 30 ms 10 to 90 %, shorter as the note rises (**measured**, 8 ms at 1 kHz to
+  29 ms at 180 Hz). Noise before the tone: 5 to 45 ms (**measured**, within the pitch window's resolution: 8 to 128 ms
+  by register). Slurred: no noise burst, the pitch moving from the last note (**direction**).
+- **Scoop** at the onset: the recorded alto notes start 29 to 47 cents flat and settle in 115 to 125 ms (**measured**),
+  the tenor notes 3 to 29 cents flat and settle at once. A model should produce some flat start from the tongue's
+  release without being asked, more when the lip is loose (**direction**).
+- **Vibrato**: jaw vibrato moves pitch, level and brightness together. Rate 5 to 6.7 Hz for soprano and alto, 4.3 to 6
+  Hz for tenor and baritone (**cited**: teaching practice gives 300 to 400 undulations a minute for soprano and alto,
+  260 to 360 for tenor and baritone, Futterer's handout, one undulation read as one cycle). Depth 20 to 60 cents peak
+  to peak (**direction**; read it from Gilbert, Simon and Terroir 2005). The present presets: 4.3 and 4.9 Hz, 21 cents,
+  pitch alone (**measured**).
+- **Pitch against level**: a real saxophone goes a little flat as it gets loud (**direction**: -5 to -15 cents from p
+  to ff, to measure on a crescendo recording). The sample presets: no movement (**measured**).
+- **Threshold**: no tone below a threshold breath, γ_th ≈ 1/3 of the closure pressure in the lossless cylinder
+  (**cited**, Dalmont et al. 2005), somewhat higher with losses. The breath control's range should put the threshold at
+  15 to 35 % of travel (**direction**), extinction (the reed held shut) at the top only with a tight embouchure.
+
+### 3.3 Brass: ranges and the slots
+
+| | sounding range | slots (sounding) | notes |
+|---|---|---|---|
+| trumpet (Bb) | E3 to about C6 [52..84] | resonances 2..8+ on Bb2 (116.5 Hz): Bb3, F4, Bb4, D5, F5, (Ab5 flat), Bb5 | written a tone higher |
+| tenor trombone | E2 to about F5 [40..77], pedals Bb1 down | resonances 2..8 on Bb1 (58.3 Hz) | |
+| French horn (F/Bb) | B1 to F5 [35..77] | high on a long series, slots close | written a fifth higher |
+| tuba (Bb or CC) | about D1 to F4 [26..65] | | |
+
+(Ranges: standard orchestration practice. The slots: **cited**, Wolfe UNSW, the series 2:3:4:5... on a missing
+fundamental, the 7th and 11th about half a semitone sharp, the pedal with no resonance.)
+
+- **Slot tuning**: resonances 2 to 6 within ±10 cents of the harmonic series of the missing fundamental, the 7th and 11th
+  sharp by 40 to 50 cents to equal temperament (**cited**, UNSW, "half sharp" read as about half of a semitone).
+- **Lipping**: the note can be pulled off its slot, more down than up (**cited**, UNSW). **Direction**: about -50 to +20
+  cents in the middle slots before it cracks or jumps.
+- **Bell cutoff**: trombone about 700 to 800 Hz (**cited**, UNSW). Trumpet higher, by its smaller bell (**direction**,
+  about 1.5 kHz).
+- **Mouthpiece popping frequency**: lowered by a bigger cup or narrower throat (**cited**, UNSW). No number was found in
+  a source read for this work (**direction**: trumpet about 800 Hz to 1 kHz, to confirm from Benade's mouthpiece
+  writings or by measuring a mouthpiece model's Helmholtz frequency).
+- **Mouth pressure**: under 1 kPa to about 10 kPa from soft to loud (**cited**, UNSW).
+
+### 3.4 Brass: the sound
+
+From the recordings (**measured**, steady part = the loop):
+
+| note | f0 | centroid (harmonics, Hz) | NHR dB | attack 10-90 % |
+|---|---|---|---|---|
+| TRUMPET 72 | 523 | 4.3, 2251 | -46.2 | 8 ms |
+| TRUMPET 79 | 784 | 3.6, 2795 | -44.8 | 6 ms |
+| TRUMPET 88 | 1320 | 2.9, 3781 | -41.7 | 5 ms |
+| TRUMPET 96 | 2100 | 2.3, 4865 | -39.8 | 2 ms |
+| TROMBONE 46 | 116 | 10.8, 1249 | -15.0 | 39 ms |
+| TROMBONE 53 | 174 | 6.7, 1156 | -16.4 | 33 ms |
+| TROMBONE 63 | 311 | 4.0, 1251 | -15.8 | 112 ms |
+| FRENCH HORN 45 | 110 | 6.4, 699 | -33.8 | 39 ms |
+| FRENCH HORN 51 | 155 | 4.7, 734 | -33.9 | 342 ms |
+| FRENCH HORN 63 | 311 | 3.5, 1084 | -36.4 | 36 ms |
+| TUBA 29 | 44 | 5.7, 249 | -16.8 | 20 ms |
+| TUBA 39 | 78 | 5.3, 409 | -12.6 | 34 ms |
+| TUBA 54 | 185 | 3.8, 705 | -12.5 | 30 ms |
+
+Pooled over each instrument's notes (sixth-octave bands, each note to its own power): the trumpet's envelope knee at
+1.8 kHz falling 14 dB an octave above, the trombone's at 1.25 kHz falling 21 dB an octave (**measured**). The trombone
+recordings' centroid stays near 1.2 kHz from 116 to 311 Hz: a fixed formant, as a bell and mouthpiece make. The
+trombone and tuba NHR (-12 to -17 dB) is high: the recordings carry room or noise, so it is not a target.
+
+Targets:
+
+- **Centroid at mezzoforte**: trumpet 2 to 3 kHz in its middle range, trombone 1.1 to 1.3 kHz, horn 0.7 to 1.1 kHz,
+  tuba 0.25 to 0.7 kHz (**measured**). Tolerance ±25 %.
+- **Brassiness**: L_n against L_1, slope by harmonic, over p to ff. For a trombone, the ninth and higher harmonics rise
+  above 45 dB while the first rises 8 dB (**cited**, UNSW): slope above 5 for n ≥ 9 at the loud end. Trumpet similar,
+  slightly less (its B is a little lower than the trombone's, **direction**), flugelhorn and euphonium much less, tuba
+  and horn least. At soft levels every slope near 1 to 2 (the lips' own nonlinearity, no shock). The ordering by B is the
+  test: trombone ≥ trumpet > horn > flugelhorn and euphonium > tuba (**cited** for the narrow against wide ordering,
+  Pyle 2010). The present sample presets give slopes of 1.0 to 1.7 and a rise of 0.07 to 0.1 a harmonic (**measured**):
+  no brassiness.
+- **Attack**: trumpet 2 to 8 ms rising up the range, trombone and horn 30 to 40 ms in the low and middle range
+  (**measured**). Double tonguing: two transients alternating (**direction**).
+
+---
+
+## 4. BEHAVIOUR
+
+Each a test that can be run: render through the wasm (wind_measure's `render`) with the named controls, analyse with
+`analyse` and `againstLevel`, and assert. The breath is a curve sent as channel pressure, routed to the model's breath.
+
+1. **It will not speak under threshold.** Breath ramp 0 to 1 over 4 s, held key. Frames with breath under the
+   threshold: level at least 30 dB under the forte level and NHR above 0 dB (air only). The tone starts (tone onset,
+   3 frames voiced) at a breath between 0.15 and 0.35. Ramp back down: the tone stops at a breath at or below where it
+   started (hysteresis allowed, never the reverse).
+2. **Brighter with breath.** Over the voiced frames of the same ramp, `centroidPer10dB.harmonics` > 0.5, r > 0.8.
+3. **The note chokes if the embouchure is too tight.** Embouchure at its tightest, breath at full: the level drops at
+   least 20 dB under the same breath at a normal embouchure, or the tone stops.
+4. **Overblows the octave with the register key.** Same fingering, the register key on: f0 is 1200 ± 15 cents above the
+   key off (a cone). For the cylinder (the old REED, a clarinet): 1902 ± 15 cents (a twelfth).
+5. **All harmonics.** A low and a middle note: the 2nd harmonic within 15 dB of the 1st and 3rd (no missing even
+   harmonics: the present REED has them 58 dB down).
+6. **The tone-hole cutoff moves the formant, not the pitch.** The bore filter's input impedance (rendered as an impulse
+   response through the bore alone) has its resonance peaks stop at f_c ± 15 % for a short fingering.
+7. **Tonguing.** Repeated notes, staccato (tongue on between notes) and legato (tongue touching): staccato shows a noise
+   lead above 5 ms and a level gap of at least 20 dB between notes, legato a gap under 10 dB and no new scoop.
+8. **Jaw vibrato moves pitch and brightness together.** With jaw vibrato on: `vibrato.pitch` and `vibrato.brightness`
+   both at the same rate ± 0.2 Hz, brightness depth above 0.1 harmonics, and level depth above 0.5 dB.
+9. **Flatter when louder.** Breath ramp in the voiced range: `centsPer10dB` between -15 and 0.
+10. **Subtone.** Loose embouchure, breath just above threshold: NHR above -20 dB and the centroid under 3 harmonics.
+11. **Growl.** Growl at 120 Hz: the spectrum shows sidebands at f0 ± 120 Hz within 20 dB of the harmonics, and the note
+    keeps its pitch (± 10 cents).
+12. **Altissimo with the tract.** A note above the normal range, tract resonance tuned slightly above it: speaks. The
+    tract detuned by a third: does not, or drops to a lower register.
+13. **Bends with the tract.** In the top register, the tract lowered: the pitch falls at least 50 cents without
+    changing fingering.
+14. **Brass slots.** Hold a fingering, sweep the lip tension slowly up: f0 takes only values within ± 50 cents of the
+    resonances 2, 3, 4, 5, 6 of the bore, jumping between them (no frame more than 50 cents from a resonance while
+    voiced for more than 30 ms).
+15. **A lip slur clicks from slot to slot.** The same sweep, fast: the jump between slots completes in under 30 ms, and
+    the level does not drop more than 10 dB across it (no gap, no click of the output itself: the largest sample step
+    stays under the note's own).
+16. **A note cracks if mis-lipped.** Lip tension set halfway between two slots: either the note alternates between two
+    slots or speaks on one with a noisy, unstable start (the scoop above 50 cents or the settle time above 150 ms).
+17. **Lipping.** Lip tension a little off the slot: the pitch moves by up to 50 cents down and less up before it jumps.
+18. **A slide glissando is continuous.** Trombone, slide moved from first to sixth position over 1 s with the lip
+    fixed: f0 falls smoothly through the whole span (each 5 ms step under 30 cents) until the slot changes, and the
+    output has no discontinuity (no sample-to-sample jump above the note's own largest).
+19. **Brassiness grows with loudness and length.** A crescendo p to ff: the slope of L_9 on L_1 above 3 for trombone and
+    trumpet, under 2 for a flugelhorn setting. The same breath, a longer cylinder: more slope.
+20. **Valves change length, half valve chokes.** A valve down: f0 drops by its interval ± 10 cents. Half way: NHR up at
+    least 10 dB and level down at least 6 dB.
+21. **Mutes.** Straight, cup, harmon: each moves the pooled envelope's knee and adds a peak in 1 to 3 kHz, the level
+    falling by at least 6 dB.
+22. **A section.** Four voices of the same patch, each with its own seed and slight tuning: all four finite, the sum
+    not more than 12 dB above one voice, the pitches spread by under 10 cents.
+23. **Safe.** Any parameter at its ends and any breath curve (steps, noise, full on at once): output finite, peak under
+    1, and silent (under -120 dBFS) within 2 s of breath zero and key off.
+
+---
+
+## 5. Measured here: the tool and what it found
+
+`tools/wind_measure.mjs` reads a WAV, a library sample (`--sample "TENOR SAX"`, every root, the loop as the steady
+part), or renders a preset through the shipped wasm (`--preset NAME --key K --vel V` or `--vels a,b,c`, `--breath
+"t:v,..."` as channel pressure, `--route "PRESSURE>TABLE X:60"`, `--op pos=10` for operator A's fields). It reports:
+
+- pitch by YIN (de Cheveigné and Kawahara 2002) every 5 ms, its window sized to the note (8 to 128 ms: the resolution of
+  "noise before tone");
+- each harmonic's amplitude from a Blackman-Harris frame of ten harmonic spacings, peak-interpolated;
+- the harmonic centroid (Beauchamp's: Σ k A_k / Σ A_k, in harmonics, and in Hz);
+- the noise-to-harmonic ratio: the noise's density read between the harmonics' main lobes, against the harmonics'
+  power above it;
+- the attack (10 % and 90 % of the steady RMS), the sound's onset (-40 dB), the tone's (three voiced frames), the
+  attack's NHR, the scoop (the pitch at the tone's onset against the steady pitch) and when it settles (within 10
+  cents for 50 ms);
+- vibrato in pitch, brightness and level: the strongest period between 3 and 9 Hz in each track, rate, peak-to-peak
+  depth, and the share of the track's variance it explains;
+- the spectral envelope: a broken line in dB against octaves through the harmonics, its knee and the slopes either
+  side, and pooled across notes in sixth-octave bands;
+- against level (frames whose level moves: a breath curve, a velocity sweep): centroid and pitch per 10 dB, and each
+  harmonic's level against the first's (brassiness: slope 1 for a linear horn, n for a steepening wave).
+
+Unit test: `node tests/wind_measure.test.mjs` checks each on synthetic notes with known answers (harmonic levels to 0.3
+dB, vibrato rate to 0.1 Hz and depth to 10 %, NHR to 1.5 dB at -20 and -10 dB, attack to 6 ms, noise lead and scoop,
+the knee to 6 % and its slopes to 1 dB, brassiness slopes n to 0.15, pitch against level to 1 cent a 10 dB, WAV in and
+out).
+
+**What the recordings cannot give.** Each library sample is one note at one dynamic, 0.4 to 0.7 s long with its loop:
+no crescendo (so no brightness-loudness law, no pitch against level, no brassiness from the recordings), and too short
+for vibrato (under 0.3 s steady). The "over N dB" lines the tool prints for single samples come from the attack and
+release and are not the law. The recordings' pooled envelopes are noisy with only three or four notes an instrument.
+A recorded crescendo on one note, for a sax and for a trombone, would close these gaps. It must not be downloaded
+here.
+
+**Presets measured** (velocity 30, 64, 100, 127, the steady parts pooled):
+
+| preset | centroid a 10 dB | r | cents a 10 dB | L_n slopes n = 2..9 |
+|---|---|---|---|---|
+| ALTO SAX PLAYED key 62 | +2.4 harmonics | 0.17 | +9.6 | 1.05 0.18 0.12 0.79 1.61 2.96 1.3 0.38 |
+| TENOR SAX PLAYED key 49 | +6.9 | 0.98 | -0.6 | 0.91 0.61 0.74 0.65 0.71 0.63 0.68 0.29 |
+| TRUMPET key 60 | +0.6 | 0.04 | +1.8 | 0.98 1.02 0.98 1.15 1.19 1.47 1.66 1.62 |
+| TROMBONE key 53 | +1.3 | 0.92 | -3.9 | 0.98 1.05 1.06 1.12 1.18 1.32 1.27 1.48 |
+| FRENCH HORN key 53 | +0.6 | 0.08 | -1.7 | 1.24 1.09 0.61 0.75 1.3 1.04 1.31 1.13 |
+| TUBA key 41 | +0.2 | 0.21 | -0.3 | 0.96 0.96 0.94 0.99 0.98 0.96 0.79 0.85 |
+| REED PIPE key 60 | -0.3 | -0.07 | -0.4 | odd ones about 1, even ones noise (absent) |
+
+**CPU, roughly.** The whole wasm engine rendering one held note of REED PIPE, TENOR SAX PLAYED or TRUMPET at 48 kHz
+took 2.4 to 2.5 % of one core on this machine, setup included (loading the 20 MB sample library), best of three. This
+does not isolate one voice. The budget tools should, on a quiet machine, when the new kind exists.
+
+**What a listener must still decide.** None of the numbers says whether it sounds like a saxophone. The targets are
+necessary, not sufficient: the attack's character (the bark of a tongued forte, the breathiness of a subtone), whether
+the growl sounds like a voice through a horn or a ring modulator, whether the slots feel like a trumpet's under the
+hand, and whether the brassiness sounds like a trombone's blare or like distortion. Those need ears, and a player.
+
+---
+
+## Sources
+
+- Adachi, S. and Sato, M. (1996). Trumpet sound simulation using a two-dimensional lip vibration model. JASA 99(2),
+  1200-1209.
+- Benade, A. H. (1960). On the mathematical theory of woodwind finger holes. JASA 32, 1591-1608.
+- Benade, A. H. (1976). Fundamentals of Musical Acoustics. Oxford University Press.
+- Benade, A. H. and Lutgen, S. J. (1988). The saxophone spectrum. JASA 83(5), 1900-1907.
+- Campbell, D. M. (2004). Brass instruments as we know them today. Acta Acustica united with Acustica 90, 600-610.
+- Chen, J. M., Smith, J. and Wolfe, J. (2008). Experienced saxophonists learn to tune their vocal tracts. Science 319,
+  776. And (2011) Saxophonists tune vocal tract resonances in advanced performance techniques. JASA 129, 415-426.
+- Cullen, J. S., Gilbert, J. and Campbell, D. M. (2000). Brass instruments: linear stability analysis and experiments
+  with an artificial mouth. Acta Acustica 86, 704-724.
+- Dalmont, J.-P., Gilbert, J. and Ollivier, S. (2003). Nonlinear characteristics of single-reed instruments:
+  quasistatic volume flow and reed opening measurements. JASA 114(4), 2253-2262.
+- Dalmont, J.-P., Gilbert, J., Kergomard, J. and Ollivier, S. (2005). An analytical prediction of the oscillation and
+  extinction thresholds of a clarinet. JASA 118(5), 3294-3305.
+- de Cheveigné, A. and Kawahara, H. (2002). YIN, a fundamental frequency estimator for speech and music. JASA 111(4),
+  1917-1930.
+- Fletcher, N. H. and Rossing, T. D. (1998). The Physics of Musical Instruments, 2nd ed. Springer.
+- Gilbert, V., Simon, B. and Terroir, J. (2005). Vibrato of saxophones. JASA, doi 10.1121/1.2036027 (HAL hal-00474666;
+  the attribution from the HAL record).
+- Guillemain, Ph., Kergomard, J. and Voinier, Th. (2005). Real-time synthesis of clarinet-like instruments using
+  digital impedance models. JASA 118(1), 483-494.
+- Hamilton, M. F. and Blackstock, D. T., eds. (1998). Nonlinear Acoustics. Academic Press.
+- Hirschberg, A., Gilbert, J., Msallam, R. and Wijnands, A. P. J. (1996). Shock waves in trombones. JASA 99(3),
+  1754-1758.
+- McIntyre, M. E., Schumacher, R. T. and Woodhouse, J. (1983). On the oscillations of musical instruments. JASA 74(5),
+  1325-1345.
+- Msallam, R., Dequidt, S., Caussé, R. and Tassart, S. (2000). Physical model of the trombone including nonlinear
+  effects. Application to the sound synthesis of loud tones. Acta Acustica 86, 725-736.
+- Myers, A., Pyle, R. W., Gilbert, J., Campbell, D. M., Chick, J. P. and Logie, S. (2012). Effects of nonlinear sound
+  propagation on the characteristic timbres of brass instruments. JASA 131(1), 678-688.
+- Ollivier, S., Dalmont, J.-P. and Kergomard, J. (2004). Idealized models of reed woodwinds. Part I: Analogy with the
+  bowed string. Acta Acustica 90, 1192-1203.
+- Pyle, R. W. (2010). The influence of mouthpiece cup shape on "brassiness". Proc. Second Vienna Talk, 117-120
+  (the brassiness potential B and its definition, read for this work).
+- Scavone, G. P. (1997). An acoustic analysis of single-reed woodwind instruments with an emphasis on design and
+  performance issues and digital waveguide modeling techniques. PhD thesis, Stanford University (CCRMA).
+- Schumacher, R. T. (1981). Ab initio calculations of the oscillations of a clarinet. Acustica 48, 71-85.
+- Smith, J. O. (2010). Physical Audio Signal Processing. Online book, CCRMA (conical tubes, the trumpet, bell models,
+  variable delay lines).
+- Thompson, M. W. and Strong, W. J. (2001). Inclusion of wave steepening in a frequency-domain model of trombone sound
+  reproduction. JASA 110(1), 556-562.
+- Wilson, T. A. and Beavers, G. S. (1974). Operating modes of the clarinet. JASA 56(2), 653-658.
+- Wolfe, J. et al., UNSW Music Acoustics: saxacoustics.html, bore-angle.html, SaxTract.html, brassacoustics.html
+  (read for this work; the numbers marked UNSW).
+- Futterer, saxophone vibrato handout (Arkansas Tech University VDA), for the teaching rates.
+- Yamaha, The Structure of the Saxophone (the three-degree taper of Sax's first instrument).
+
+Volume and page numbers not read in the original for this work (Benade and Lutgen, Cullen et al., Msallam et al.,
+Myers et al., Ollivier et al., Scavone, Schumacher, Thompson and Strong, Wilson and Beavers, Dalmont et al. 2003 and
+2005, Guillemain et al., Campbell) are from memory of the literature and should be checked before they are quoted
+further.
