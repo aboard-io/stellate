@@ -256,12 +256,13 @@ A.auditionLoop = (/** @type {boolean} */ on) => {
 A.auditionStop = (hush = true) => {
   A.testSound?.stop();
   const was = AUD.on; A.auditionLoop(false); A.hearStop();
+  const looped = !!A.chordLoop?.stop(); // (CHORDS' LOOP)
   const h = U.drv && U.drv.held; if (h) { U.drv.held = null; try { M.noteOff(h.t, h.n); } catch (e) { /* no engine */ } }
   if (hush && !playingNow() && M.allOff) M.allOff();
-  return was;
+  return was || looped;
 };
 /** anything auditioning now */
-A.auditioning = () => !!A.testSound?.loop || AUD.on || hearing.length > 0 || !!(U.drv && U.drv.held);
+A.auditioning = () => !!A.testSound?.loop || !!A.chordLoop?.on() || AUD.on || hearing.length > 0 || !!(U.drv && U.drv.held);
 // leaving the page stops it; leaving THE STUDIOS (DESIGN, LO-RES's STUDIOS card) with the transport stopped quiets the
 // tools left playing there. Called each frame by the screen
 let lastWhere = '';
@@ -270,6 +271,7 @@ A.auditionWatch = () => {
   if (!was) return;
   const studio = was === 'design' || /^lo:[^:]*:studios$/.test(was);
   if (AUD.on || studio) A.auditionStop(studio);
+  else A.chordLoop?.stop(); // (CHORDS' LOOP ends on another page)
 };
 C.defs('global', [
   { id: 'aud.loop', args: { on: 'bool?', kind: 'int?' }, label: 'LOOP', icon: 'loop', on: () => AUD.on, gen: () => ({}),

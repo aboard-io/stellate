@@ -16,7 +16,7 @@ LO.FRAME = ['transport.play', 'transport.loop', 'transport.stop', 'transport.rec
 /** @type {Record<string, string>} */
 const LATER_PAGES = { design: "DESIGN, the patch editor: HI-RES's for now (LO-RES's own is with LO-RES, at the roadmap's end)" };
 LO.EXCLUDE = Object.assign(LO.EXCLUDE || {}, { // (a page's file may add its own: LO.EXCLUDE[id] = 'why')
-  'chords.view': 'The small display has its own CHORDS views (FIFTHS among them); held upright SEQUENCE draws the harmony cube (V.harmonyCube\'s), on its side its walks and key moves are LO-RES buttons',
+  'chords.view': 'The small display has its own CHORDS views (LO.viewOf): SEQUENCE, CHORD and FIFTHS',
   'morph.move': "a leg's end dragged in the cube (K.cube) on HI-RES CUBE; LO-RES CUBE draws the legs, MORPH sets a leg's numbers (morph.point)",
   'rhythm.show': "HI-RES NOTES's switch for its rhythm cube panel; LO-RES PATTERN always leads with the cube (LO.cube)",
   'loss.lfo': 'The small display keeps LOOP LFO in the scrolling machine controls.',

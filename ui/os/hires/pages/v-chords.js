@@ -116,18 +116,18 @@ V.chordLane = (x, y, h, gx, gw, labW, bx, bw, b0, visBars, hwheel, vwheel) => {
 /** @param {Rect} r */
 function draw(r) {
   const s = M.song, progs = s.progs; U.chords.p = clamp(U.chords.p, 0, progs.length - 1);
-  const p = U.chords.p, pr = progs[p], lattice = !!U.chords.lattice, circle = !lattice && !!U.chords.circle, map = lattice || circle ? '' : U.chords.map || '', view = lattice ? 0 : circle ? 2 : map === 'circle' ? 3 : map === 'tonnetz' ? 4 : 1;
+  const p = U.chords.p, pr = progs[p], view = U.chords.view === 1 ? 1 : 0, map = view === 0 ? 'circle' : ''; // (SEQUENCE draws the circle, VOICES the keys)
   // the views: the sequence drawn in order on the circle of fifths or on the Tonnetz, how the voices move, the harmony
   // cube, the keys side by side. The sequence's own actions; DELETE, the sixth, under MORE
   const c = V.header(r, 'CHORDS', 'chord', {
-    views: /** @type {[string, number, string][]} */ ([['ch.circle', 3, 'CIRCLE'], ['ch.tonnetz', 4, 'TONNETZ'], ['ch.voices', 1, 'VOICES'], ['ch.cube', 0, 'CUBE'], ['ch.fifths', 2, 'KEYS']]).map(([id, v, label]) => ({ id, cmd: 'chords.view', args: { v }, label, icon: null, on: view === v })),
+    views: /** @type {[string, number, string][]} */ ([['ch.circle', 0, 'SEQUENCE'], ['ch.voices', 1, 'VOICES']]).map(([id, v, label]) => ({ id, cmd: 'chords.view', args: { v }, label, icon: null, on: view === v })),
     actions: /** @type {[string, string, CommandArgs][]} */ ([['ch.new', 'prog.new', {}], ['ch.pdup', 'prog.dup', { p }], ['ch.ren', 'prog.rename', { p }], ['ch.ptdn', 'prog.transpose', { p, d: -1 }], ['ch.ptup', 'prog.transpose', { p, d: 1 }], ['ch.pdel', 'prog.remove', { p }]]).map(([id, cmd, args]) => ({ id, cmd, args, label: '' })) });
   K.pick('ch.pick', c.hx, r.y + 4, Math.min(220, c.hw), K.H, Object.assign(C.bind('chords.pick'), { opts: progs.map(q => /** @type {string} */ (q.name)), label: undefined, short: (/** @type {number} */ v) => String(progs[v].name).slice(0, 10) }));
   // the library, on the left
   const lw = 190, lx = c.x + 6;
   K.label('ch.libl', lx, c.y + 6, lw, 'START FROM', 'g4', 'small');
   const lib = V.chordLib(s);
-  const pth = !lattice ? 0 : window.S88App.pathLib().length ? 92 : 48; // (the cube's view: the song's PATHS under the library, to drop one on the cube; none yet, one line, as MOD's)
+  const pth = 0; // (the cube's view: the song's PATHS under the library, to drop one on the cube; none yet, one line, as MOD's)
   K.list('ch.lib', lx, c.y + 14, lw, c.h - 20 - (pth ? pth + 8 : 0), { n: lib.length, rowH: 30, cmd: 'prog.library',
     draw: (i, x, y, w, h, hv, sel) => { const L = lib[i];
       if (L.head) { G.fill(x, y, w, h, 'g4'); K.elide('ch.lh' + i, x + 6, y + h / 2, w - 12, L.head, 'white', 'ui'); return; }
@@ -156,7 +156,7 @@ function draw(r) {
     down: mx => { const b = at(mx), d = /** @type {KitDrag} */ (K.drag); if (!b) return; C.exec('chord.select', { p, i: b.i }); d.b = b; d.mode = mx > b.x0 + b.ww - 6 ? 'len' : 'move'; d.beats0 = pr.chords[b.i].beats; },
     move: mx => { const d = /** @type {KitDrag} */ (K.drag); if (!d.b || !d.moved) return; const merge = { merge: 'drag:' + d.t0 }; if (d.mode === 'len') C.exec('chord.beats', { p, i: d.b.i, beats: d.beats0 + Math.round((mx - d.x0) / (bw / 4)) }, merge); else { const t = at(mx); if (t && t.i !== d.b.i) { C.exec('chord.move', { p, i: d.b.i, to: t.i }, merge); d.b = Object.assign({}, d.b, { i: t.i }); } } } });
   y += bh + 8;
-  if (editing) y += V.chordEditor(pn.x + 2, y + 2, pn.w - 4, lattice || !!map) + 6;
+  if (editing) y += V.chordEditor(pn.x + 2, y + 2, pn.w - 4, !!map) + 6;
   // who follows the chords: a chip a pitched track (amber: the chords move it), and the way to make them all follow
   { const pitched = s.tracks.map((t, i) => t.mode !== 3 ? i : -1).filter(i => i >= 0), un = V.unfollowing(s);
     K.label('ch.fl', pn.x, y + 9, 56, 'FOLLOW', un.length === pitched.length ? 'recDk' : 'g3', 'small');
@@ -184,9 +184,7 @@ function draw(r) {
     y += 18;
   }
   const ky = y, kh = c.y + c.h - 6 - ky, lo = 36, hi = 84, rows = hi - lo, rh = kh / rows, kw = 22;
-  if (circle) { V.fifths({x:ex,y:ky,w:ew,h:kh}); return; }
   if (map) { V.chordMap(map, { x: ex, y: ky, w: ew, h: kh }, p); return; }
-  if (lattice) { V.harmonyCube('ch.cube', ex, ky, ew, kh, p); return; }
   G.well(ex, ky, ew, kh, 'well');
   for (let n = lo; n < hi; ++n) { const yy = ky + kh - (n - lo + 1) * rh, blk = [1, 3, 6, 8, 10].includes(n % 12); G.fill(ex, yy, kw, rh, blk ? 'g2' : 'g12'); if (n % 12 === 0) { G.fill(ex + kw, yy + rh - 1, ew - kw, 1, 'wellLine2'); K.label('ch.k' + n, ex + 2, yy + rh / 2, kw - 3, 'C' + (n / 12 - 1), blk ? 'white' : 'ink', 'small'); } }
   const voiced = H.voiceLead(pr.chords, s); let b2 = 0, /** @type {{ ns: number[], x1: number } | null} */ prev = null;

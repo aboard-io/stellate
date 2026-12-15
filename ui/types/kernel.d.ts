@@ -41,7 +41,12 @@ interface Track {
 }
 interface Scene { id: string; name?: string; pats: number[]; padMute?: number[]; color?: string; lanes?: Lane[]; prog?: string }
 interface Section { transition?: { beat?:number; beats?:number; mode: string; title?: string; source?: string; steps?: {op:string; parts:number}[]; seed: number; length?: string; mix: number } | null; scene: string; bars: number; repeat?: number; pc?: number[] }
-interface Chord { deg?: string; root?: string; q: string; inv?: number; bass?: string; beats: number; tr?: number }
+/** a chord of a sequence. As the composer voices it (each optional): voicing, the notes in semitones from the root
+ * placed at C4 (H.voicingRoot: 60 + the root's pitch class), the whole chord as it sounds; addBass (1), the root
+ * doubled an octave below; pedal, a bass note held under this chord and the span - 1 chords after it */
+interface Chord { deg?: string; root?: string; q: string; inv?: number; bass?: string; beats: number; tr?: number; voicing?: number[]; addBass?: number; pedal?: ChordPedal }
+/** a held bass: a note's name (as bass), and how many chords it holds under, this one first (1: this chord alone) */
+interface ChordPedal { note: string; span: number }
 interface Prog { id: string; name?: string; chords: Chord[]; home?: Chord | null }
 interface Group { name?: string; level?: number; pan?: number; sends?: number[]; sendPre?: number[]; [k: string]: any }
 /** a send effect's slot (song.fx: the load makes them three) */

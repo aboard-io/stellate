@@ -200,7 +200,10 @@ function build(M) {
   // a bass note, a length in beats
   S.QUALS = (window.S88Chords || {}).QUALS || ['MAJ', 'MIN', '7', 'MAJ7', 'M7', 'DIM', 'M7B5', 'AUG', 'SUS2', 'SUS4', '6', 'M6', '9', 'ADD9', 'MIN9', '11', '13', '5'];
   // tr: the chord's own key change in semitones (a lifted chorus); beats may be a half (a chord on half a bar of 3/4)
-  S.chord = obj({ deg: str(6, 'I'), root: str(3, ''), q: oneOf(S.QUALS, 'MAJ'), inv: int(0, 5, 0), bass: str(3, ''), beats: num(0.25, 256, 4), tr: int(-12, 12, 0) }, { req: ['q', 'beats'] });
+  // voicing: the composer's notes, semitones from the root at C4; addBass: the root doubled below; pedal: a held bass
+  // note under this chord and span - 1 after it (theory.js, "the chord as the composer voices it")
+  S.chord = obj({ deg: str(6, 'I'), root: str(3, ''), q: oneOf(S.QUALS, 'MAJ'), inv: int(0, 5, 0), bass: str(3, ''), beats: num(0.25, 256, 4), tr: int(-12, 12, 0),
+    voicing: arr(int(-48, 48, 0), 0, 8), addBass: bit(0), pedal: nul(obj({ note: str(3, 'C'), span: int(1, 512, 1) }, { req: ['note', 'span'] })) }, { req: ['q', 'beats'] });
   // home: the chord its scenes' patterns are written against (kept when the chords are edited; none: the first chord)
   S.prog = obj({ id: str(16, 'p1'), name: str(24, 'CHORDS'), chords: arr(S.chord, 0, 512), home: nul(S.chord) }, { req: ['id', 'chords'] });
   S.scene = obj({ id: str(16, 's1'), name: str(16, 'SCENE'), pats: arr(int(-1, 63, 0), 0, 16), padMute: arr(int(0, 255, 0), 0, 16), color: str(12, ''), lanes: arr(S.lane, 0, 32), prog: str(16, '') }, { req: ['id', 'pats'] });

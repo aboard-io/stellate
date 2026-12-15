@@ -93,8 +93,13 @@ bool chordFromJson(const Json& j, int key, const std::string& scale, Chord& out,
         if (inv > 0) c.bass = (c.root + c.tones[inv]) % 12;
     }
     if (j["bass"].isString()) { const int b = notePc(j["bass"].str()); if (b >= 0) c.bass = b; }
+    // as the composer voices it: the notes (semitones from the root), the root doubled below, a pedal (its own chord's;
+    // Model.cpp carries it over the chords its span reaches)
+    for (const auto& v : j["voicing"].items()) if (c.nv < 6 && v.isNumber()) c.voicing[c.nv++] = std::clamp(v.integer(0), -48, 48);
+    c.addBass = j["addBass"].integer(0) != 0;
+    if (j["pedal"].isObject() && j["pedal"]["note"].isString()) c.pedal = notePc(j["pedal"]["note"].str());
     const int tr = std::clamp(j["tr"].integer(0), -12, 12);
-    if (tr) { c.root = ((c.root + tr) % 12 + 12) % 12; c.bass = ((c.bass + tr) % 12 + 12) % 12; c.lift = tr; }
+    if (tr) { c.root = ((c.root + tr) % 12 + 12) % 12; c.bass = ((c.bass + tr) % 12 + 12) % 12; c.lift = tr; if (c.pedal >= 0) c.pedal = ((c.pedal + tr) % 12 + 12) % 12; }
     beats = std::clamp(j["beats"].num(4), 0.25, 256.0);
     out = c;
     return true;

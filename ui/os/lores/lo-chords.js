@@ -94,7 +94,7 @@ function chord(r, p) {
 }
 
 LO.add({ key: 'chords', name: 'CHORDS', icon: 'chord', tab: 'more', hi: 'chords', tip: "The song's chord sequences",
-  views: [{ key: 'seq', name: 'SEQUENCE', covers: ['chords.pick', 'chord.select', 'chord.add', 'prog.*', 'scene.prog', 'song.modulate'] },
+  views: [{ key: 'seq', name: 'SEQUENCE', covers: ['chords.pick', 'chord.select', 'chord.add', 'prog.*', 'scene.prog', 'song.modulate', 'song.mode', 'follow.all', 'follow.none', 'menu.progArrange', 'menu.progSets'] },
     { key: 'chord', name: 'CHORD', covers: ['chord.*'] },
     { key: 'fifths', name: 'FIFTHS', covers: ['chords.inspect'] }],
   draw(r, p) { if (LO.viewOf('chords')==='fifths') V.fifths(LO.header(r,p),true); else if (LO.viewOf('chords') === 'chord') chord(r, p); else sequence(r, p); } });

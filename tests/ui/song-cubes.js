@@ -244,7 +244,7 @@ module.exports = (H, assert) => {
     const start = V.clone(M.song), old = { ...U.chords };
     try {
       M.song.key = 0; M.song.scale = 'MAJOR'; M.song.progs[0].chords = [{ deg: 'I', q: 'MAJ', inv: 0, beats: 4 }, { deg: 'IV', q: 'MAJ', inv: 0, beats: 4 }]; Doc.sync(); Doc.seal();
-      U.chords.p = 0; U.chords.sel = 1; C.exec('chords.view', { v: 3 }); H.page('chords'); H.frames(2);
+      U.chords.p = 0; U.chords.sel = 1; C.exec('chords.view', { v: 0 }); H.page('chords'); H.frames(2);
       const map = () => V.chordMap.last, cell = (pc, z) => map().cells.find(q => q.pc === pc && q.z === z), chords = () => M.song.progs[0].chords, H3 = window.S88Chords;
       const said = () => chords().map(ch => { const c = M.chordPcs(ch); return ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'][c.root] + (c.tones.includes(3) ? 'm' : ''); }).join(' ');
       assert(H.hit('ch.map') && H.hit('ch.circle'), 'the circle is drawn'); lints('CHORDS, the circle');
@@ -256,35 +256,28 @@ module.exports = (H, assert) => {
       assert.strictEqual(said(), 'C F Am', 'its number dragged to A minor'); assert.strictEqual(steps(), n + 1, 'a drag is one undo step');
       H.wait(450); n = steps(); const dot = map().pos[2]; H.dbl(dot[0], dot[1]); H.frames(1);
       assert.strictEqual(said(), 'C F', 'a double-click takes it out'); assert.strictEqual(steps(), n + 1, 'one undo step');
-      H.clickId('ch.tonnetz'); H.frames(2); assert.strictEqual(map().kind, 'tonnetz'); lints('CHORDS, the Tonnetz');
-      assert(map().cells.length > 24 && map().cells.every(q => q.poly.length === 3), 'triangles, the triads more than once');
-      U.chords.sel = 1; H.frames(1); const e = map().cells.filter(q => q.pc === 4 && q.z === 1).sort((a, b) => Math.hypot(a.c[0] - map().pos[1][0], a.c[1] - map().pos[1][1]) - Math.hypot(b.c[0] - map().pos[1][0], b.c[1] - map().pos[1][1]))[0];
-      n = steps(); H.click(e.c[0], e.c[1] - (e.poly[2][1] < e.poly[0][1] ? -8 : 8)); H.frames(1);
-      assert.strictEqual(said(), 'C F Em', 'a click on a triangle adds its triad'); assert.strictEqual(steps(), n + 1, 'one undo step');
-      V.undo(); assert.strictEqual(said(), 'C F', 'undone');
+      V.undo(); assert.strictEqual(said(), 'C F Am', 'undone');
     } finally { Object.assign(U.chords, old); A.setSong(start); H.frames(1); }
   };
   T['chords: the sequence as a path: WANDER walks four chords from home, KEEP puts it in the library, a path of the library dropped on the harmony cube is the sequence; one undo each'] = async () => {
     const start = V.clone(M.song);
     try {
       delete M.song.paths; Doc.sync(); Doc.seal(); U.chords.p = 0; U.chords.sel = -1; C.exec('chords.view', { v: 0 }); H.page('chords'); H.frames(2);
-      assert(H.hit('ch.cube.wander') && H.hit('ch.cube.keep') && H.hit('ch.paths.new'), 'the cube\'s strip: WANDER and KEEP; the PATHS panel');
-      lints('CHORDS, the cube and the PATHS panel');
+      // (the harmony cube left CHORDS: its commands, by name)
       const H3 = window.S88Chords, moves = ch => H3.pathOf(ch, M.song).map(e => e.at.join());
-      let n = steps(); H.clickId('ch.cube.wander');
+      let n = steps(); C.exec('prog.wander', { p: 0 });
       const pr = () => M.song.progs[0], w1 = moves(pr().chords);
       assert.strictEqual(pr().chords.length, 4, 'WANDER: four chords'); assert.strictEqual(steps(), n + 1, 'one undo step');
       const path = H3.pathOf(pr().chords, M.song);
       for (let i = 1; i < path.length; ++i) assert(H3.MOVES.some(mv => H3.move(path[i - 1], mv).at.join() === path[i].at.join()), 'chord ' + (i + 1) + ' one move from the last');
-      H.clickId('ch.cube.wander'); assert.notDeepStrictEqual(moves(pr().chords), w1, 'again: another walk');
+      C.exec('prog.wander', { p: 0 }); assert.notDeepStrictEqual(moves(pr().chords), w1, 'again: another walk');
       // KEEP: in the library, a chord a place
-      n = steps(); H.clickId('ch.cube.keep'); H.frames(1);
+      n = steps(); C.exec('prog.keep', { p: 0 }); H.frames(1);
       assert.strictEqual((M.song.paths || []).length, 1, 'KEEP: a path in the library'); assert.strictEqual(M.song.paths[0].places.length, 4, 'a place a chord'); assert.strictEqual(steps(), n + 1, 'one undo step');
       // another sequence, then the path dropped on the cube: the kept chords again
       const kept = moves(pr().chords); C.exec('prog.wander', { p: 0, seed: 77 }); H.frames(2);
-      const chip = H.hit('ch.paths.p0'), cell = H.hit('ch.cube.c0'); assert(chip && cell, 'the chip and the cube');
-      n = steps(); H.drag(...H.center(chip), ...H.center(cell));
-      assert.deepStrictEqual(moves(pr().chords), kept, 'the path laid on the harmony cube: the kept sequence'); assert.strictEqual(steps(), n + 1, 'one undo step');
+      n = steps(); C.exec('prog.lay', { p: 0, i: 0 });
+      assert.deepStrictEqual(moves(pr().chords), kept, 'the path laid: the kept sequence'); assert.strictEqual(steps(), n + 1, 'one undo step');
       lints('CHORDS, a path laid');
     } finally { V.setSong(start); U.chords.sel = -1; H.frames(1); }
   };
@@ -292,19 +285,13 @@ module.exports = (H, assert) => {
     T['the path gaps: CHORDS\' point walked with REC is the sequence; FORM WANDERs and takes a form by REC; MIX STAGE WANDERs, and its points that overlap fan out under the pointer; the filter\'s point moves with the engine; one undo each'] = async () => {
     const start = V.clone(M.song), t0 = U.track;
     try {
-      // CHORDS: a point of its own on the lattice; REC, then a drag of it: the triads it passed, each held as long as it stayed
-      U.chords.p = 0; U.chords.sel = -1; U.chords.walk = null; U.cubeView = {}; C.exec('chords.view', { v: 0 }); H.page('chords'); H.frames(2);
-      assert(H.hit('ch.cube.rec') && H.hit('ch.cube.wander'), 'the harmony cube\'s strip: REC and WANDER'); lints('CHORDS, the point');
-      // (FRAMES, its first view: the point is the frame lit; REC armed, a drag across the frames walks it)
-      const cell = k => /** @type {any} */ (H.hit('ch.cube.c' + k)); assert(cell(0) && cell(5) && cell(13), 'the triads, a frame each');
-      const was = M.song.progs[0].chords.map(c => c.deg + c.q).join(); let n = steps();
-      H.clickId('ch.cube.rec'); assert(U.cubeRec['ch.cube'], 'REC armed');
-      { const way = [0, 5, 13].map(k => H.center(cell(k))); H.frames(1); H.down(...way[0]); H.wait(1100);
-        for (let w = 1; w < way.length; ++w) { const [x0, y0] = way[w - 1], [x, y] = way[w]; for (let i = 1; i <= 4; ++i) { H.move(x0 + (x - x0) * i / 4, y0 + (y - y0) * i / 4); H.frames(1); } H.wait(1100); H.frames(1); }
-        H.up(...way[2]); H.frames(2); }
-      const now = M.song.progs[0].chords; assert(now.length >= 2 && now.map(c => c.deg + c.q).join() !== was, 'the walk is the sequence: ' + now.map(c => c.deg + c.q).join(' '));
-      assert(now.slice(0, -1).some(c => c.beats > 1), 'a triad held is held: ' + now.map(c => c.beats).join(' '));
-      assert.strictEqual(steps(), n + 1, 'one undo step: ' + Doc.history.slice(n).map(e => e.label).join(', ')); assert(!U.cubeRec['ch.cube'], 'REC let go'); V.undo(); assert.strictEqual(M.song.progs[0].chords.map(c => c.deg + c.q).join(), was, 'undone');
+      // CHORDS: a gesture's places are the sequence, each triad held as long as the point stayed (prog.record, by name)
+      let n = steps();
+      { const was = M.song.progs[0].chords.map(c => c.deg + c.q).join();
+        C.exec('prog.record', { p: 0, places: [{ x: 0, y: 0, z: 0, t: 0 }, { x: 43, y: 32, z: 0, t: 1100 }, { x: 85, y: 64, z: 127, t: 2200 }] });
+        const now = M.song.progs[0].chords; assert(now.length >= 2 && now.map(c => c.deg + c.q).join() !== was, 'the walk is the sequence: ' + now.map(c => c.deg + c.q).join(' '));
+        assert(now.slice(0, -1).some(c => c.beats > 1), 'a triad held is held: ' + now.map(c => c.beats).join(' '));
+        assert.strictEqual(steps(), n + 1, 'one undo step'); V.undo(); assert.strictEqual(M.song.progs[0].chords.map(c => c.deg + c.q).join(), was, 'undone'); }
       // FORM: WANDER a new form over the map; REC a take of the scenes clicked, the take the form
       C.exec('section.select', { k: 0 }); H.page('arrange'); C.exec('arrange.view', { v: 2 }); H.frames(2);
       assert(H.hit('song.form.wander') && H.hit('song.form.rec'), 'FORM\'s strip: WANDER and REC'); lints('ARRANGE, FORM\'s strip');

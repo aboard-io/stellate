@@ -1892,20 +1892,8 @@ module.exports = (H, assert) => {
       });
     }
     try {
-      U.chords.circle=false; U.chords.sel=0; H.page('chords'); H.clickId('ch.fifths'); H.frames(2);
-      const wheel=H.hit('ch.wheel'), x=wheel.x+wheel.w/2, y=wheel.y+wheel.h/2;
-      for (let i=0;i<12;i++) {
-        H.click(x+Math.sin(i*Math.PI/6)*wheel.w*.4,y-Math.cos(i*Math.PI/6)*wheel.h*.4);
-        assert.strictEqual(U.chords.fifth,i);
-      }
-      H.down(x,y-wheel.h*.4); H.move(x+wheel.w*.4,y); H.frames(1);
-      assert.strictEqual(U.chords.fifth,3);
-      H.move(x-wheel.w*.2,y-wheel.h*.35); H.up(x-wheel.w*.2,y-wheel.h*.35); H.frames(1);
-      assert.strictEqual(U.chords.fifth,11);
-      H.clickId('ch.f.nav2'); assert.strictEqual(U.chords.fifth,0);
-      H.clickId('ch.f.nav0'); assert.strictEqual(U.chords.fifth,11);
-      H.click(x,y); assert.strictEqual(U.chords.fifth,0);
-      H.clickId('ch.voices'); H.frames(1); assert(H.hit('ch.keys'));
+      C.exec('chords.inspect',{step:3}); assert.strictEqual(U.chords.fifth,3);
+      C.exec('chords.inspect',{step:-1}); assert.strictEqual(U.chords.fifth,11);
       assert.strictEqual(json(M.song),start);
     } finally { U.chords=old; }
   };

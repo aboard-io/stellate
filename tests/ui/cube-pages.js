@@ -49,7 +49,6 @@ module.exports = (H, assert) => {
     ['the filter', () => { setup(); Object.assign(V.patch(), { filter: 1 }); H.page('sound'); }, 'v.cube'],
     ['MOD', () => { setup(); C.exec('lfo.shape', { k: 1, value: 13 }); H.page('mod'); }],
     ['CHIP', () => { setup(); if (!V.patch().chip) C.exec('chip.add'); C.exec('chip.mac', { mac: 5 }); C.exec('chip.tick', { mac: 5, d: 1 }); H.page('chip'); }],
-    ['CHORDS', () => { C.exec('chords.view', { v: 0 }); U.chords.sel = 0; H.page('chords'); }, null, 'its point a finger on the lattice, not the song\'s'],
     ['NOTES', () => { V.selectTrack(M.song.tracks.findIndex(x => x.mode === 3)); U.pad = 0; H.page('notes'); U.roll.rhythm = false; C.exec('rhythm.show', {}); }],
     ['PLACE', () => { [1, 0].forEach(t => { V.selectTrack(t); C.exec('place.render', { value: 'PHONES' }); }); H.page('place'); }],
     ['MIX', () => { V.selectTrack(0); H.page('mix'); C.exec('mix.view', { v: 1 }); }],
@@ -136,7 +135,7 @@ module.exports = (H, assert) => {
       assert(K.hits.some(q => /^tb\.g\.[A-Z0-9]+$/.test(q.id) || /^tb\.g\.[A-Z0-9]+\.c\d+$/.test(q.id) || /^tb\.g\.[A-Z0-9]+\.wire$/.test(q.id)), 'each a cube');
       lints('the GALLERY');
       h = steps(); C.exec('cube.try', { name: 'LFO SHAPES', lfo: true }); assert(V.patch().lfo[0].shape === 13 && V.patch().lfo[0].table === 'LFO SHAPES', 'an LFO shape tried: LFO 1 reads it'); assert.strictEqual(steps(), h + 1, 'one undo step'); V.undo();
-      C.exec('cube.try', { name: 'HARMONY' }); assert(U.page === 'chords' && U.chords.lattice, 'the harmony cube: CHORDS, its CUBE view');
+      C.exec('cube.try', { name: 'HARMONY' }); assert(U.page === 'chords' && U.chords.view === 0, 'the harmony cube: CHORDS, its SEQUENCE view');
       // the gallery's scripts, each run whole: the set it names is in the song after
       const sc = A.cubeScripts(); assert(sc.length >= 4, 'scripts in the gallery');
       for (const g of sc) { const r = await A.splRun(fs.readFileSync(path.join(ui, g.script + '.spl'), 'utf8')); assert(r.ok, g.script + ': ' + r.error);
@@ -147,8 +146,7 @@ module.exports = (H, assert) => {
   T['cube pages: CHORDS, NOTES, MOD, CHIP and ARRANGE draw their cubes with the lints holding; the rhythm cube dragged is one undo step'] = async () => {
     const start = V.clone(M.song);
     try {
-      C.exec('chords.view', { v: 0 }); U.chords.sel = 0; H.page('chords'); H.frames(2); assert(H.hit('ch.cube.c0'), 'CHORDS: the harmony cube'); lints('CHORDS, the harmony cube');
-      for (const v of [1, 2]) { C.exec('chords.view', { v }); H.frames(1); assert(!H.hit('ch.cube.c0'), 'the other views fold it away'); }
+      for (const v of [0, 1]) { C.exec('chords.view', { v }); U.chords.sel = 0; H.page('chords'); H.frames(1); assert(!H.hit('ch.cube.c0'), 'CHORDS has no harmony cube now (its rooms and the GALLERY do)'); }
       C.exec('chords.view', { v: 0 }); U.chords.sel = -1;
       // NOTES: the rhythm cube's panel
       const dt = M.song.tracks.findIndex(x => x.mode === 3); V.selectTrack(dt); U.pad = 0; H.page('notes'); U.roll.rhythm = false; C.exec('rhythm.show', {}); H.frames(2);

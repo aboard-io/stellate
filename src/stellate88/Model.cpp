@@ -1599,6 +1599,7 @@ Song songFromJson(const Json& j0) {
     for (const auto& q : j["progs"].items()) {
         if (!q.isObject() || s.progs.size() >= 256) continue;
         ChordSeq cs;
+        std::vector<int> pedalSpan; // (each chord's own pedal's span, 0 none)
         cs.id = q["id"].str("");
         cs.name = q["name"].str("");
         for (const auto& cj : q["chords"].items()) {
@@ -1609,6 +1610,12 @@ Song songFromJson(const Json& j0) {
             cs.chords.push_back(c);
             cs.beats.push_back(beats);
             cs.total += beats;
+            pedalSpan.push_back(cj.isObject() && cj["pedal"].isObject() ? std::clamp(cj["pedal"]["span"].integer(1), 1, 512) : 0);
+        }
+        // a pedal held under the chords its span reaches (a later one takes over), not past the sequence's end
+        for (size_t i = 0; i < cs.chords.size(); ++i) {
+            if (!pedalSpan[i] || cs.chords[i].pedal < 0) { if (pedalSpan[i]) cs.chords[i].pedal = -1; continue; }
+            for (size_t k = i + 1; k < cs.chords.size() && k < i + size_t(pedalSpan[i]); ++k) if (!pedalSpan[k]) cs.chords[k].pedal = cs.chords[i].pedal;
         }
         double hb = 0;
         if (q["home"].isObject() && chordFromJson(q["home"], s.key, s.scale, cs.home, hb)) cs.hasHome = true;
