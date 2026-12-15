@@ -7596,8 +7596,24 @@ whole transport blocks. RULES selects a song tuning and how the ensemble shares 
   thirteen rows (9 at the top down to C, then HOLD), a click a note, the same again a rest, and TYPE for a theme as
   text; CHORDS, a row a section: how many bars, then a narrow choice a bar showing its numeral.
 - **The settings** (the right): TEMPO (40..240) and SWING (0..90) as sliders, the twelve choices, THE BAND'S SOUNDS.
-- **HEAR IT** gives the band the genre as it stands, saved or not, and runs COMPOSE's NEW SONG in it (`band.newSong`):
-  a new song, played, which COMPOSE's UNDO takes back. **SAVE** keeps it as a preset of kind `genres` (the host's
+- **HEAR IT** (`design.genre.hear {i?}`, 2026-12-15) is an audition: the band is told the draft as it stands, saved or
+  not, the song of the seed is built (`A.bandMake`, the whole form; with `i`, that section alone, its sections laid
+  again to 256 bars so it loops) and goes in place of yours as one undo step labelled HEAR, played from the top.
+  STOP (`design.genre.hearStop`, the transport's STOP, Escape), the end of the sketch, or another page or tool takes
+  that step back (and any edit made on top of it): your song deep-equal, its redo list, track, pad, section and place
+  as they were (tests/genre-song.test.mjs). An UNDO of the HEAR step itself ends it too. **MAKE THE SONG**
+  (`design.genre.make`, behind the REPLACE confirm of every new song) is the one that keeps it: COMPOSE's NEW SONG
+  of the draft (`band.newSong`), which COMPOSE's UNDO takes back. **NEW GENRE FROM THIS SONG** (`design.genre.fromSong
+  {show?}`, `A.designGenreOfSong`) opens the open song as a draft, unsaved: the arrangement's sections (a built
+  song's units, VERSE 1/1 VERSE 1/2, one section where they play the same scene's prog and patterns; at most 24, alike
+  neighbours joined first), each section's role from its scene's name; each prog the arrangement plays a named
+  progression (degrees of the song's key and scale, qualities kept where they are `B.QUALITIES`, beats); the chairs
+  by `song.band.members`, else the drum track with the most notes, the lowest track the bass, the highest mono one
+  the lead, a chord track the keys; each distinct pattern a named theme (a step a degree over the chord it is written
+  against: the prog's home for a track that follows by degree, else the chord at that step; the bass's lowest note
+  of a step, the others' highest; held notes `-`; one bar or two), the drum track's patterns named drum bars (a pad a
+  lane by the kit's names, else pad k lane k; velocity 110 up an accent); tempo, swing, meter, key, scale; the
+  chairs' sounds `PATCH:` the tracks' presets. A band song's genre is the draft's parent and its base. **SAVE** keeps it as a preset of kind `genres` (the host's
   preset store: files beside the plugin, the browser's database on the web), and the band is told of yours
   (`setOwnGenres`, ui/stellate.js: the factory's, then yours, a factory name never taken), at start and after every
   save and delete, so COMPOSE's NEW SONG and MIX IN list a genre of yours like any other. A song keeps no link to its

@@ -130,11 +130,12 @@ module.exports = (H, assert) => {
     // opened again it is itself, not a copy
     C.exec('design.genre.blank'); assert.strictEqual(g().name, 'MY GENRE'); C.exec('design.genre.open', { name: NAME });
     assert(g().name === NAME && g().bpm === 131 && secs()[si].prog === 1 && P().tunes[2].length === 2, 'yours opens as itself, its form and parts with it');
-    // HEAR IT: a new song of it
+    // HEAR IT: a song of it plays in place of yours, and STOP gives yours back
     const r = await C.exec('design.genre.hear'); for (let i = 0; i < 4; ++i) { H.frames(1); await H.tick(2); }
     assert.notStrictEqual(r, false, 'HEAR IT ran'); assert.notStrictEqual(json(M.song), json(start), 'a new song');
     assert.strictEqual(M.song.bpm, 131, 'at the genre\'s tempo: ' + M.song.bpm);
-    if (V.playing()) C.exec('transport.stop');
+    C.exec('transport.stop'); H.frames(1);
+    assert.strictEqual(json(M.song), json(start), 'STOP: the song as it was');
     // HELP: from GENRE DESIGN the manual opens at its own chapter, and SHOW ME comes back to the tool
     H.page('design'); C.exec('design.tool', { value: 0 }); H.frames(1);
     C.exec('help.open', { cmd: '' }); await A.help.load(); H.frames(2); assert.strictEqual(U.help.ch, 'genre', 'HELP from GENRE DESIGN: its chapter');

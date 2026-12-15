@@ -1,7 +1,7 @@
 {
   "key": "genre",
   "title": "GENRE DESIGN",
-  "lead": "What makes you recognise a song when the tune drops out? Open a genre in DESIGN. Try keeping the bass and changing the players around it. Save your current piece before you try HEAR IT.",
+  "lead": "What makes you recognise a song when the tune drops out? Open a genre in DESIGN. Try keeping the bass and changing the players around it. HEAR IT plays your draft and gives your song back when it stops.",
   "about": [
     "Each genre starts with drums, bass, keys and lead. In CODE you can invite up to four more players. RIVER FORM brings in bells and a choir. Choose RETURNS to see what Mozart and Beethoven changed when a tune came back.",
     "Open a factory genre to work on a copy. SAVE keeps your rules on this machine and adds the genre to COMPOSE. You can change or delete those rules later. Songs you already made keep their notes.",
@@ -22,9 +22,12 @@
     {
       "name": "HEAR IT AND SAVE",
       "where": "the top of the middle",
-      "text": "HEAR IT makes a song from your draft and starts playback. Use UNDO in COMPOSE to bring the previous song back. SAVE keeps the genre. CHANGED means you have unsaved edits. The arrows beside SCRIPT undo and redo your edits to the draft. The tabs switch between SKETCH, VARY, CAST, FEEL, RULES, CODE and ABOUT, all on the same draft.",
+      "text": "HEAR IT plays your draft in place of your song, the whole sketch or one section looped. STOP, Escape or another page brings your song back. MAKE THE SONG keeps it as your song, after asking. NEW GENRE FROM THIS SONG reads the open song as a draft. SAVE keeps the genre. The arrows beside SCRIPT undo and redo edits to the draft.",
       "cmds": [
         "design.genre.hear",
+        "design.genre.hearStop",
+        "design.genre.make",
+        "design.genre.fromSong",
         "design.genre.save",
         "design.genre.view"
       ]

@@ -343,3 +343,9 @@ end
 def sectionplays(changes, low, mid, top, kit)
   design.genre.sec.parts prog=changes bass=low keys=mid lead=top drums=kit
 end
+
+# ---- a genre from the open song, to change: its sections, progressions, themes and drum bars (NEW GENRE FROM THIS
+# SONG), in place of genre()
+def fromsong()
+  design.genre.fromSong
+end
