@@ -102,6 +102,24 @@
       "text": "Some rooms draw one big control and dim the rest. EAR TRAINING plays a sound and asks which it was, and the next plays by itself. MIX gives you one fader, pan or reverb send while the band plays. CHORDS puts a numeral in the next of four places and plays them round. FORM adds a section to the end of your song and plays it in your order. A tap on a chord or a block you placed takes it out."
     },
     {
+      "name": "THE MELODY ROOM",
+      "where": "STUDIOS, the MELODY tile",
+      "cmds": [
+        "room.melody.tap",
+        "room.melody.len",
+        "room.melody.step",
+        "room.melody.pick",
+        "room.melody.clear",
+        "room.melody.roll",
+        "room.melody.copy",
+        "room.melody.bars",
+        "room.melody.half",
+        "room.melody.bed",
+        "room.melody.minor"
+      ],
+      "text": "Four chords go round while you write a tune on a grid of the scale's notes, an eighth a cell. A tap puts a note in, a drag along a row a longer one, a tap on a note takes it out. Each bar's chord is lit on its rows. The motif is amber wherever it comes back, and a line shows the tune's shape and its peak. ROLL A MOTIF gives you a start. NEW BED and MINOR change what is under the tune."
+    },
+    {
       "name": "THE BLEND'S MOVE",
       "where": "DJ, THE BLEND's strip and the mixer's title",
       "text": "THE BLEND's move is a path through the mixer. WANDER makes a blend over to the other deck: the crossfade across, the bass swapped on the way, the highs after, a bar a step. REC, then a drag of the point, makes the drag the move. Each is played through once when made; PLAY MOVE in the mixer's title plays it again, or stops it.",
@@ -205,6 +223,15 @@
         "Tap slices on the waveform to hear them, then tap cells of the grid to put them back as the two-step.",
         "Draw the sub and the reese on their rolls, and turn the reese's DETUNE and CUTOFF.",
         "Make two blocks of THE SWITCH half-time, then listen to the whole thing and click NEXT."
+      ]
+    },
+    {
+      "title": "Write a tune",
+      "steps": [
+        "On STUDIOS, click the MELODY tile.",
+        "Listen to the chords go round, then tap two to four notes into bar 1.",
+        "Do what each step asks. SHOW ME writes a good answer and puts yours back.",
+        "Thirteen steps take you to eight bars with two endings, then into minor."
       ]
     }
   ]

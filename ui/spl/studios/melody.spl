@@ -1,0 +1,42 @@
+# @title Melody
+# @icon studioMelody
+# @about Write a tune someone could sing back, over four chords going round
+use "room"
+
+# A chord bed goes round from the first second: four chords, a bar each, a bass and soft keys, in C major. The tune is
+# written on a grid of the scale's notes, an eighth a cell: a tap puts a note in, a drag along a row a longer one, a tap
+# on a note takes it out. Each step asks one thing of the tune and checks it from the notes as they are written.
+let room = {
+  title: "MELODY",
+  surface: "melody",
+  sound: "BOOM BAP",
+  tempo: 90,
+  lesson: [
+    step("Hear the bed", [], "Listen to the four chords go round: C, F, G and C again, a bar each.", listened(8),
+      "C is home. F leans away, G pulls back, and the fourth bar is home again. Your tune goes on top."),
+    tunestep("A motif", "Tap two to four notes into bar 1. Short and simple is easy to remember.", "motif",
+      "A motif is the seed of a tune: a few notes and a rhythm you can hum after one hearing."),
+    tunestep("Land on the chord", "Start bar 1 on beat 1 with a lit note. A note on beat 3 is lit too.", "land",
+      "The lit rows are the chord under the bar. A note from the chord on a strong beat sounds settled."),
+    tunestep("Say it again", "Write the motif again in bar 2: the same rhythm, the same ups and downs.", "repeat",
+      "Said twice, a motif is remembered. It may start higher or lower: the outline is what the ear keeps."),
+    tunestep("Vary it", "In bar 3 keep the motif's rhythm with new notes, or its notes in a new rhythm.", "vary",
+      "A variation is the same idea, changed. The ear knows it and is surprised a little."),
+    tunestep("The answer", "End bar 4 on the home note, the amber row. Make it the longest note.", "answer",
+      "Bars 1 to 3 ask a question. A long home note at the end answers it."),
+    tunestep("Steps and a leap", "Move mostly to the next row. Add one leap of four rows, then step back.", "leap",
+      "Steps are easy to sing. A leap is an event, and stepping back the other way balances it."),
+    tunestep("One peak", "Let the tune climb to one highest note, once, about two thirds in, then come down.", "shape",
+      "A tune with one peak has a shape. The line drawn over the grid is that shape."),
+    tunestep("Breathe", "Leave a rest before bar 1 and before bar 3, so each phrase starts after a breath.", "breathe",
+      "A singer has to breathe. A rest before each phrase gives the tune its sentences."),
+    tunestep("Eight bars", "Press COPY 1-4 TO 5-8. Then change bar 4 so that it ends away from home.", "eight",
+      "The first ending leaves the question open, the second comes home. Eight bars make a verse."),
+    tunestep("Other chords", "Press NEW BED and listen to the same tune over other chords.", "bed",
+      "The same note can rest on one chord and lean on another. The bed decides which notes pull."),
+    tunestep("Minor", "Press MINOR: the same tune and chords in C minor. Listen to it.", "minor",
+      "The minor lowers the third and the sixth. The tune keeps its shape and changes its colour."),
+    step("Listen to all of it", [], "Listen to your tune go round. Press FINISH when you have heard it.", listened(12),
+      "A motif, said again, varied and answered, with a peak, breaths and two endings: a tune to sing back.")
+  ]
+}

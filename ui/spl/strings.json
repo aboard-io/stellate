@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 2484,
+ "count": 2524,
  "strings": [
   {
    "id": "0047937377",
@@ -38,6 +38,13 @@
    ]
   },
   {
+   "id": "008df1702b",
+   "text": "A motif",
+   "at": [
+    "studios/melody:17 tunestep(goal)"
+   ]
+  },
+  {
    "id": "0091fc6499",
    "text": "Fold the melody",
    "at": [
@@ -48,7 +55,8 @@
    "id": "0102daff5b",
    "text": "Say it again",
    "at": [
-    "studios/form:18 formstep(goal)"
+    "studios/form:18 formstep(goal)",
+    "studios/melody:21 tunestep(goal)"
    ]
   },
   {
@@ -541,6 +549,13 @@
    "max": 180
   },
   {
+   "id": "0809805ca3",
+   "text": "Move mostly to the next row. Add one leap of four rows, then step back.",
+   "at": [
+    "studios/melody:27 tunestep(ask)"
+   ]
+  },
+  {
    "id": "0810807c0a",
    "text": "Listen past the attack. Does the string lose its brightness before it falls silent?",
    "at": [
@@ -573,6 +588,13 @@
    "text": "Snare on two and four.",
    "at": [
     "tutorials/rock:61 map:touch"
+   ]
+  },
+  {
+   "id": "0885318dea",
+   "text": "A singer has to breathe. A rest before each phrase gives the tune its sentences.",
+   "at": [
+    "studios/melody:32 tunestep(recap)"
    ]
   },
   {
@@ -863,6 +885,13 @@
    ]
   },
   {
+   "id": "0d4848fbc6",
+   "text": "Steps are easy to sing. A leap is an event, and stepping back the other way balances it.",
+   "at": [
+    "studios/melody:28 tunestep(recap)"
+   ]
+  },
+  {
    "id": "0d797dd29d",
    "text": "Wind the clock around the centre. Raise the distance multiplier for a tighter spiral.",
    "at": [
@@ -1082,6 +1111,13 @@
    "max": 180
   },
   {
+   "id": "100b455471",
+   "text": "Minor",
+   "at": [
+    "studios/melody:37 tunestep(goal)"
+   ]
+  },
+  {
    "id": "101594d469",
    "text": "Kick on each beat, clap on two and four, hats halfway between kicks.",
    "at": [
@@ -1160,6 +1196,13 @@
    "text": ": no place called ",
    "at": [
     "libraries/cube:235 fail"
+   ]
+  },
+  {
+   "id": "114df28c9e",
+   "text": "MELODY",
+   "at": [
+    "studios/melody:10 map:title"
    ]
   },
   {
@@ -1322,6 +1365,13 @@
    "text": "White marks the original",
    "at": [
     "panels/accent:9 levels(label)"
+   ]
+  },
+  {
+   "id": "135f7d18b2",
+   "text": "Other chords",
+   "at": [
+    "studios/melody:35 tunestep(goal)"
    ]
   },
   {
@@ -2158,6 +2208,13 @@
    ]
   },
   {
+   "id": "1fbb4fa977",
+   "text": "C is home. F leans away, G pulls back, and the fourth bar is home again. Your tune goes on top.",
+   "at": [
+    "studios/melody:16 step(recap)"
+   ]
+  },
+  {
    "id": "1fc465b401",
    "text": "DRUM GROOVES",
    "at": [
@@ -2820,6 +2877,13 @@
    "max": 180
   },
   {
+   "id": "282be568d0",
+   "text": "Breathe",
+   "at": [
+    "studios/melody:31 tunestep(goal)"
+   ]
+  },
+  {
    "id": "28314e01f7",
    "text": "Turn Noise down and compare Phone, Radio and Horn. Now bring the hiss back and listen for the occasional crackle.",
    "at": [
@@ -3253,6 +3317,13 @@
    "max": 180
   },
   {
+   "id": "2e7ef1b58b",
+   "text": "End bar 4 on the home note, the amber row. Make it the longest note.",
+   "at": [
+    "studios/melody:25 tunestep(ask)"
+   ]
+  },
+  {
    "id": "2e84437bbc",
    "text": "DRIVEN, THEN TAMED",
    "at": [
@@ -3260,10 +3331,24 @@
    ]
   },
   {
+   "id": "2e97b5ef45",
+   "text": "A motif, said again, varied and answered, with a peak, breaths and two endings: a tune to sing back.",
+   "at": [
+    "studios/melody:40 step(recap)"
+   ]
+  },
+  {
    "id": "2e9f6ff5e9",
    "text": "THE ACID MANGLE",
    "at": [
     "lessons/acid:43 step(title)"
+   ]
+  },
+  {
+   "id": "2eb81231c3",
+   "text": "One peak",
+   "at": [
+    "studios/melody:29 tunestep(goal)"
    ]
   },
   {
@@ -3374,6 +3459,13 @@
    "text": "Chords fill in behind. Too loud and they bury the lead. Just under, and the song feels full.",
    "at": [
     "studios/mix:28 mixstep(recap)"
+   ]
+  },
+  {
+   "id": "30ddcba151",
+   "text": "Leave a rest before bar 1 and before bar 3, so each phrase starts after a breath.",
+   "at": [
+    "studios/melody:31 tunestep(ask)"
    ]
   },
   {
@@ -4837,6 +4929,13 @@
    ]
   },
   {
+   "id": "4427efd461",
+   "text": "Start bar 1 on beat 1 with a lit note. A note on beat 3 is lit too.",
+   "at": [
+    "studios/melody:19 tunestep(ask)"
+   ]
+  },
+  {
    "id": "443a6f69aa",
    "text": "First species: one note against each cantus note, every pair a consonance.",
    "at": [
@@ -4882,8 +4981,10 @@
    "id": "448d5097e6",
    "text": "Melody",
    "at": [
-    "lessons/three:39 step(title)"
-   ]
+    "lessons/three:39 step(title)",
+    "studios/melody:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "449cba4b7d",
@@ -5358,6 +5459,13 @@
    ]
   },
   {
+   "id": "4c417f6bae",
+   "text": "Bars 1 to 3 ask a question. A long home note at the end answers it.",
+   "at": [
+    "studios/melody:26 tunestep(recap)"
+   ]
+  },
+  {
    "id": "4c4ad772bb",
    "text": "MAJOR",
    "at": [
@@ -5469,6 +5577,13 @@
    ]
   },
   {
+   "id": "4dd210d78c",
+   "text": "Land on the chord",
+   "at": [
+    "studios/melody:19 tunestep(goal)"
+   ]
+  },
+  {
    "id": "4debe4a819",
    "text": "Turn phase by 16 to tilt the slats. Double slats for a finer set of edges.",
    "at": [
@@ -5511,6 +5626,13 @@
     "loss/machines:33 map:listenFor"
    ],
    "max": 104
+  },
+  {
+   "id": "4eba04132f",
+   "text": "Listen to your tune go round. Press FINISH when you have heard it.",
+   "at": [
+    "studios/melody:39 step(ask)"
+   ]
   },
   {
    "id": "4ec36a9a03",
@@ -5952,6 +6074,14 @@
    "at": [
     "repertoire/sarabande:11 map:answer"
    ]
+  },
+  {
+   "id": "5445413130",
+   "text": "Write a tune someone could sing back, over four chords going round",
+   "at": [
+    "studios/melody:3 @about"
+   ],
+   "max": 180
   },
   {
    "id": "545b3e2f36",
@@ -6991,6 +7121,13 @@
    "max": 180
   },
   {
+   "id": "6376a62f67",
+   "text": "The minor lowers the third and the sixth. The tune keeps its shape and changes its colour.",
+   "at": [
+    "studios/melody:38 tunestep(recap)"
+   ]
+  },
+  {
    "id": "63a3b9ac7f",
    "text": "Hear how a single snare on beat three makes the pulse feel slower.",
    "at": [
@@ -7424,6 +7561,13 @@
    "max": 180
   },
   {
+   "id": "68bdde1228",
+   "text": "Listen to all of it",
+   "at": [
+    "studios/melody:39 step(goal)"
+   ]
+  },
+  {
    "id": "694179f72f",
    "text": "Include these steps",
    "at": [
@@ -7508,6 +7652,13 @@
     "loss/tape:81 map:tip"
    ],
    "max": 80
+  },
+  {
+   "id": "6adb302c44",
+   "text": "Steps and a leap",
+   "at": [
+    "studios/melody:27 tunestep(goal)"
+   ]
   },
   {
    "id": "6ae6e8f606",
@@ -7826,6 +7977,13 @@
    "max": 180
   },
   {
+   "id": "6e7cd458c3",
+   "text": "Press COPY 1-4 TO 5-8. Then change bar 4 so that it ends away from home.",
+   "at": [
+    "studios/melody:33 tunestep(ask)"
+   ]
+  },
+  {
    "id": "6ea3e3f963",
    "text": "Bend",
    "at": [
@@ -7966,6 +8124,13 @@
     "wipes/141-cloud:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "7011b1a621",
+   "text": "The answer",
+   "at": [
+    "studios/melody:25 tunestep(goal)"
+   ]
   },
   {
    "id": "70352dc2dd",
@@ -9018,6 +9183,13 @@
    "max": 40
   },
   {
+   "id": "7fe86e02fe",
+   "text": "The lit rows are the chord under the bar. A note from the chord on a strong beat sounds settled.",
+   "at": [
+    "studios/melody:20 tunestep(recap)"
+   ]
+  },
+  {
    "id": "8006c261e4",
    "text": "Acid Line",
    "at": [
@@ -9368,6 +9540,13 @@
    ]
   },
   {
+   "id": "84da23864e",
+   "text": "A tune with one peak has a shape. The line drawn over the grid is that shape.",
+   "at": [
+    "studios/melody:30 tunestep(recap)"
+   ]
+  },
+  {
    "id": "84fb2c1003",
    "text": " PIECES OF ONE TAKE",
    "at": [
@@ -9463,6 +9642,13 @@
    "text": "IV and V share no chord tones here. Try moving the upper voices down while the bass goes up.",
    "at": [
     "courses/harmony:97 card(text)"
+   ]
+  },
+  {
+   "id": "8609a512ea",
+   "text": "In bar 3 keep the motif's rhythm with new notes, or its notes in a new rhythm.",
+   "at": [
+    "studios/melody:23 tunestep(ask)"
    ]
   },
   {
@@ -10047,6 +10233,13 @@
    ]
   },
   {
+   "id": "8ec31a6efe",
+   "text": "Press NEW BED and listen to the same tune over other chords.",
+   "at": [
+    "studios/melody:35 tunestep(ask)"
+   ]
+  },
+  {
    "id": "8ec4f34c5a",
    "text": "Two notes each time. Tap OCTAVE, FIFTH or THIRD.",
    "at": [
@@ -10481,6 +10674,13 @@
    "max": 30
   },
   {
+   "id": "93a4936418",
+   "text": "Let the tune climb to one highest note, once, about two thirds in, then come down.",
+   "at": [
+    "studios/melody:29 tunestep(ask)"
+   ]
+  },
+  {
    "id": "93ac17c4ed",
    "text": "The oboe climbs one more step. Now the two notes are a sixth apart.",
    "at": [
@@ -10655,6 +10855,13 @@
    "text": "Write I, IV, V and I with each root in the bass and doubled. Check the ranges and the gaps between voices.",
    "at": [
     "courses/harmony:58 task(text)"
+   ]
+  },
+  {
+   "id": "95b514a834",
+   "text": "Vary it",
+   "at": [
+    "studios/melody:23 tunestep(goal)"
    ]
   },
   {
@@ -11057,6 +11264,13 @@
     "pictures/marble:77 design.control tip="
    ],
    "max": 140
+  },
+  {
+   "id": "9b9f3a490d",
+   "text": "Said twice, a motif is remembered. It may start higher or lower: the outline is what the ear keeps.",
+   "at": [
+    "studios/melody:22 tunestep(recap)"
+   ]
   },
   {
    "id": "9ba7d801b2",
@@ -11985,6 +12199,13 @@
    "text": "A pause leaves space for another part. Listen for what fills it when the players come back.",
    "at": [
     "libraries/genre-ears:71 step(recap)"
+   ]
+  },
+  {
+   "id": "a79e8188b4",
+   "text": "A variation is the same idea, changed. The ear knows it and is surprised a little.",
+   "at": [
+    "studios/melody:24 tunestep(recap)"
    ]
   },
   {
@@ -12981,6 +13202,13 @@
    ]
   },
   {
+   "id": "b4b4c8c210",
+   "text": "Write the motif again in bar 2: the same rhythm, the same ups and downs.",
+   "at": [
+    "studios/melody:21 tunestep(ask)"
+   ]
+  },
+  {
    "id": "b4be591010",
    "text": "COMMON TONES",
    "at": [
@@ -13158,6 +13386,13 @@
    "text": "Size",
    "at": [
     "pictures/shutters:9 slider(label)"
+   ]
+  },
+  {
+   "id": "b728b7b7cd",
+   "text": "Hear the bed",
+   "at": [
+    "studios/melody:15 step(goal)"
    ]
   },
   {
@@ -14120,6 +14355,13 @@
    ]
   },
   {
+   "id": "c48e777220",
+   "text": "The same note can rest on one chord and lean on another. The bed decides which notes pull.",
+   "at": [
+    "studios/melody:36 tunestep(recap)"
+   ]
+  },
+  {
    "id": "c4b0ce2258",
    "text": "Follow the bass leaps. Listen for smaller steps in the upper parts.",
    "at": [
@@ -14245,6 +14487,13 @@
    "text": "THREE BANDS ON CROSSOVERS THAT ADD BACK FLAT, EACH TURNED UP OR OFF",
    "at": [
     "effects/patch-isolator:7 design.dsp about="
+   ]
+  },
+  {
+   "id": "c6b976fd1b",
+   "text": "Press MINOR: the same tune and chords in C minor. Listen to it.",
+   "at": [
+    "studios/melody:37 tunestep(ask)"
    ]
   },
   {
@@ -15715,6 +15964,13 @@
    ]
   },
   {
+   "id": "d9c0798ab0",
+   "text": "Eight bars",
+   "at": [
+    "studios/melody:33 tunestep(goal)"
+   ]
+  },
+  {
    "id": "d9f92e6b9f",
    "text": "Listen to the leap up to the fifth and back to the root.",
    "at": [
@@ -16638,6 +16894,13 @@
    "max": 40
   },
   {
+   "id": "e604daac90",
+   "text": "A motif is the seed of a tune: a few notes and a rhythm you can hum after one hearing.",
+   "at": [
+    "studios/melody:18 tunestep(recap)"
+   ]
+  },
+  {
    "id": "e60a924c23",
    "text": "Somewhere new",
    "at": [
@@ -17196,6 +17459,13 @@
    ]
   },
   {
+   "id": "ee5fe91e77",
+   "text": "Listen to the four chords go round: C, F, G and C again, a bar each.",
+   "at": [
+    "studios/melody:15 step(ask)"
+   ]
+  },
+  {
    "id": "ee7f486efc",
    "text": "Sing the top voice. Listen for the chords that support it.",
    "at": [
@@ -17343,6 +17613,13 @@
    "text": "The koto patch stands in for the guqin here",
    "at": [
     "genres/guqin:33 notes(text)"
+   ]
+  },
+  {
+   "id": "f13e9e9d12",
+   "text": "The first ending leaves the question open, the second comes home. Eight bars make a verse.",
+   "at": [
+    "studios/melody:34 tunestep(recap)"
    ]
   },
   {
@@ -17800,6 +18077,13 @@
    "text": "ONE PICTURE",
    "at": [
     "tutorials/mirror:2 tutorial(title)"
+   ]
+  },
+  {
+   "id": "f79a34c256",
+   "text": "Tap two to four notes into bar 1. Short and simple is easy to remember.",
+   "at": [
+    "studios/melody:17 tunestep(ask)"
    ]
   },
   {

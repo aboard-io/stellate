@@ -465,6 +465,26 @@ def formstep(goal, ask, example, rules, recap)
   return {goal: goal, show: [arrange(example)], ask: ask, check: {form: rules}, recap: recap}
 end
 
+# ---- melody: a tune written over a chord bed, on a grid of the scale's notes (the "melody" surface)
+# WHAT a tune step asks, judged from the notes as you write them: "motif" (two to four notes in bar 1), "land" (its
+# strong beats on the chord), "repeat" (bar 2 the motif again), "vary" (bar 3 its rhythm or its notes kept), "answer"
+# (bar 4 ends long on the home note), "leap" (mostly steps, a leap stepped back from), "shape" (one peak, two thirds in),
+# "breathe" (a rest before each phrase), "eight" (bars 5 to 8 again, the second ending home), "bed" (heard over
+# another bed), "minor" (heard in the minor)
+
+# SHOW: the room writes a good answer to WHAT and plays it, then puts yours back
+def tuneshow(what)
+  return {do: "melody", what: what}
+end
+# done when the tune does WHAT
+def tuned_as(what)
+  return {melody: what}
+end
+# a tune step: what you are after, what to do, WHAT the notes must do, the idea to keep
+def tunestep(goal, ask, what, recap)
+  return {goal: goal, show: [tuneshow(what)], ask: ask, check: tuned_as(what), recap: recap, melody: what}
+end
+
 # ---- a step, and the controls a room shows big
 
 # GOAL: a short line, what you are after. SHOW: a list of actions. ASK: what to do on the screen, in your hands. CHECK:

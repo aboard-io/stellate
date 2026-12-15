@@ -20,6 +20,7 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `studioEast` | 12, 24 | a black modular cabinet with silver knobs and bright patch cables | rooms:291, rooms:294, room.open, drawn in v-sound, page studios, v-studios:57, ... |
 | `studioWest` | 12, 24 | a cream panel with coloured jacks and a folded wave | racks/west-coast.spl, racks/west.spl, studios/west-coast.spl |
 | `studioFux` | 12, 24 | two lines of notes on a staff, one against the other | studios/fux.spl |
+| `studioMelody` | 12, 24 | a tune on a staff that climbs to one amber peak and comes home | studios/melody.spl |
 | `studioLoss` | 12, 24 | three fading copies with a folded corner | loss.view, libraries/studios.spl |
 | `studioDnb` | 12, 24 | the hits of a drum break in yellow and green, a long orange bass note under it | racks/dnb-rig.spl, studios/drum-and-bass.spl |
 
@@ -248,7 +249,7 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | icon | sizes | the thing | used by |
 |---|---|---|---|
 | `pencil` | 12, 24 | a yellow pencil: draw | vid.photoPaint, audio.edit, course.mend, design.edit, icon.edit, icon.stroke, ... |
-| `eraser` | 12 | a pink and blue eraser: rub it out | note.remove, room.chord.clear, room.block.take |
+| `eraser` | 12 | a pink and blue eraser: rub it out | room.melody.clear, note.remove, room.chord.clear, room.block.take |
 | `hand` | 12, 24 | an open hand: pick it up, move it | section.move, audio.move, chord.move, str, group.select, pad.select, ... |
 | `piano` | 12, 16, 24, 32 | piano keys: play it on the keys | chord.voicing, notes.view, step.pitch, sample.toKeys, page str?, keys.play, ... |
 | `steps` | 12, 24 | two rows of step keys, some lit: the step grid | arrange:99, design.genre.length, design.genre.tune.length, rhythm.show, menu.rhythm, notes.view, ... |

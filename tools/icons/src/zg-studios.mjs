@@ -62,6 +62,11 @@ export const icons={
     r(2,6,2,2); r(5,4,2,2); r(8,5,2,2);
     r(3,8,2,2,'E'); r(6,8,2,2,'E'); r(9,7,2,2,'E');
   }),
+  studioMelody:instrument('a tune on a staff that climbs to one amber peak and comes home',(r,d,n)=>{
+    r(0,1,12,10); r(1,2,10,8,'W');
+    for(const y of [3,5,7,9]) r(1,y,10,1,'S');
+    r(1,7,2,2); r(3,5,2,2); r(5,3,2,2,'E'); r(7,5,2,2); r(9,7,2,2);
+  }),
   studioLoss:instrument('three fading copies with a folded corner',r=>{
     for(const [i,c] of [[4,'N'],[2,'S'],[0,'T']]) {
       r(i,i,8,8);r(i+1,i+1,6,6,c);

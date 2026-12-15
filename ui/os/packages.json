@@ -240,6 +240,7 @@
     "dj.js",
     "dnb.js",
     "tape.js",
+    "melody.js",
     "modular.js",
     "gm.js",
     "archive.js"
@@ -344,6 +345,7 @@
     "pages/v-dj.js",
     "pages/v-dnb.js",
     "pages/v-tape.js",
+    "pages/v-melody.js",
     "pages/v-design-genre.js",
     "vid.js",
     "channel.js",
@@ -402,6 +404,7 @@
     "lo-dj.js",
     "lo-dnb.js",
     "lo-tape.js",
+    "lo-melody.js",
     "lo-genre.js",
     "lo-paint.js",
     "lo-motion.js",

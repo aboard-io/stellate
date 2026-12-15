@@ -75,7 +75,7 @@ function surface(spec, st) {
   const ph = U.room.phase, live = ph === 'do', rows = /** @type {any[]} */ ([]);
   const play = (/** @type {string} */ cmd, /** @type {boolean} */ on, /** @type {string} */ label = 'PLAY') => ({ cmd, label: on ? 'STOP' : label, icon: on ? 'stop' : 'play' });
   const BARS = any(LO).djBars;
-  const own = any(LO).roomSurfaces && any(LO).roomSurfaces[spec.surface]; if (own) return own(spec, st); // (a room surface with a LO-RES file of its own: lo-dnb.js)
+  const own = any(LO).roomSurfaces && any(LO).roomSurfaces[spec.surface]; if (own) return own(spec, st); // (a room surface with a LO-RES file of its own: lo-dnb.js, lo-melody.js)
   if (any(LO).roomRows && any(LO).roomRows[spec.surface]) return any(LO).roomRows[spec.surface](spec, st, { B, live }); // (a surface with a file of its own: TAPE, lo-tape.js)
   if (spec.surface === 'mix') {
     const k = A.roomMixControl(); if (!k) return { rows, mine: [], start: '' };
