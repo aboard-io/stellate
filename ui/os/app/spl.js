@@ -768,7 +768,8 @@ A.studioFields={
   group:'Heading for the sound controls',
   guide:'Try variation() for a guided lesson in Sections',
   hints:'Short instructions for drums, start, song, cycles, bass and note',
-  recordLabel:'Record button text, up to 14 characters'
+  recordLabel:'Record button text, up to 14 characters',
+  start:'What the parts play when HI-RES opens the studio. Use startpart(track, notes).'
 };
 for (const [name,rule] of Object.entries(A.studioControls)) {
   const count=rule.max===1?'1':'1 to '+rule.max;
@@ -928,6 +929,20 @@ A.studioIssue=(parsed,spec,iconSizes)=>{
   if (spec.hints?.cycles!==undefined && !shortText(spec.hints.cycles,160))
     return at(studioField(field('hints'),'cycles')||field('hints'),'Give hints.cycles 1 to 160 characters.');
   if (pitched && !shortText(spec.group,160)) return at(field('group'),'Name the slider group in group.');
+  if (spec.start!==undefined) {
+    const tracks=spec.parts.map((/** @type {any} */ p)=>p.track), where=field('start');
+    if (!Array.isArray(spec.start)) return at(where,'Use a list of startpart(track, notes) in start.');
+    for (const [i,part] of spec.start.entries()) {
+      const node=where?.k==='list'?where.items[i]:where;
+      if (!tracks.includes(part?.track)) return at(node,'start['+i+'] needs a track from parts.');
+      const drum=part.track===0;
+      for (const n of Array.isArray(part.notes)?part.notes:[null]) {
+        const ok=Array.isArray(n) && Number.isInteger(n[0]) && n[0]>=0 && n[0]<256 && Number.isInteger(n[1]) &&
+          (drum?n[1]>=0 && n[1]<8:n[1]>=24 && n[1]<=84) && (n.length<3 || ['accent','slide'].includes(n[2]));
+        if (!ok) return at(node,'start['+i+'] takes [step, '+(drum?'pad 0 to 7':'note 24 to 84')+'] or [step, note, "accent" or "slide"].');
+      }
+    }
+  }
   for (const key of pitched?['bass','note','drums','start','song']:['drums','start','song']) {
     if (!shortText(spec.hints?.[key],160))
       return at(studioField(field('hints'),key)||field('hints'),'Give hints.'+key+' 1 to 160 characters.');

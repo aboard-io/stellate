@@ -98,7 +98,7 @@
    "id": "0211b6b4dc",
    "text": "Choose a drum. Tap steps to add or remove hits.",
    "at": [
-    "studios/acid:32 map:hints"
+    "studios/acid:35 map:hints"
    ]
   },
   {
@@ -1589,7 +1589,7 @@
    "id": "175c31547b",
    "text": "The rhythms match again. Change a step in the copy.",
    "at": [
-    "libraries/studio:70 map:miss"
+    "libraries/studio:75 map:miss"
    ]
   },
   {
@@ -4149,7 +4149,7 @@
    "id": "3af2410ee2",
    "text": "Tap Original, then Copy. Listen for {drum} on step {step} in the white frame. Wait for Played each time.",
    "at": [
-    "libraries/studio:72 map:ask"
+    "libraries/studio:77 map:ask"
    ],
    "vars": [
     "drum",
@@ -5763,7 +5763,7 @@
    "id": "53a63f21e2",
    "text": "Make a variation",
    "at": [
-    "libraries/studio:53 map:title"
+    "libraries/studio:58 map:title"
    ]
   },
   {
@@ -5848,7 +5848,7 @@
    "id": "556744166c",
    "text": "Tap a section to edit it or cue it for the next bar.",
    "at": [
-    "studios/acid:34 map:hints"
+    "studios/acid:37 map:hints"
    ]
   },
   {
@@ -6379,7 +6379,7 @@
    "id": "5d75428742",
    "text": "Make a second version of section {original}. Which button lets you change section {copy} on its own?",
    "at": [
-    "libraries/studio:61 map:ask"
+    "libraries/studio:66 map:ask"
    ],
    "vars": [
     "original",
@@ -7430,8 +7430,8 @@
    "id": "6be4c942f2",
    "text": "Tap a row to edit. Amber shows the current step.",
    "at": [
-    "studios/acid:29 map:hints",
-    "studios/pulse:22 map:hints"
+    "studios/acid:32 map:hints",
+    "studios/pulse:24 map:hints"
    ]
   },
   {
@@ -9513,7 +9513,7 @@
    "id": "8b0514f8a6",
    "text": "The last hit is gone. Tap an empty step to put one back.",
    "at": [
-    "libraries/studio:59 map:miss"
+    "libraries/studio:64 map:miss"
    ]
   },
   {
@@ -9704,7 +9704,7 @@
    "id": "8dfa73e8c8",
    "text": "Tap a step, then a pitch on a key.",
    "at": [
-    "studios/acid:30 map:hints"
+    "studios/acid:33 map:hints"
    ]
   },
   {
@@ -10189,7 +10189,7 @@
    "id": "93d65b4ed1",
    "text": "Your drum pattern has a hit. A section plays all its patterns together for a set number of bars.",
    "at": [
-    "libraries/studio:57 map:done"
+    "libraries/studio:62 map:done"
    ]
   },
   {
@@ -11740,7 +11740,7 @@
    "id": "abac6024f5",
    "text": "Section {copy} has its own notes. Both sections still share instruments and volume.",
    "at": [
-    "libraries/studio:63 map:done"
+    "libraries/studio:68 map:done"
    ],
    "vars": [
     "copy"
@@ -11898,7 +11898,7 @@
    "id": "ade73304a7",
    "text": "A pattern is one part that repeats. Pick a drum and tap a step to place a hit.",
    "at": [
-    "libraries/studio:56 map:ask"
+    "libraries/studio:61 map:ask"
    ]
   },
   {
@@ -12423,7 +12423,7 @@
    "id": "b4452b6d5a",
    "text": "vary",
    "at": [
-    "libraries/studio:64 map:goal"
+    "libraries/studio:69 map:goal"
    ]
   },
   {
@@ -12573,7 +12573,7 @@
    "id": "b64ca250f4",
    "text": "compare",
    "at": [
-    "libraries/studio:71 map:goal"
+    "libraries/studio:76 map:goal"
    ]
   },
   {
@@ -13203,7 +13203,7 @@
    "id": "bf4f88cae0",
    "text": "Which version would you use first? Back in Sections, Earlier and Later move the whole section.",
    "at": [
-    "libraries/studio:73 map:done"
+    "libraries/studio:78 map:done"
    ]
   },
   {
@@ -13655,7 +13655,7 @@
    "id": "c618bfbc3c",
    "text": "Change a hit in the copy. Tap an empty step to add one or a lit step to take one away.",
    "at": [
-    "libraries/studio:65 map:ask"
+    "libraries/studio:70 map:ask"
    ]
   },
   {
@@ -13733,7 +13733,7 @@
    "id": "c7360f5b5a",
    "text": "You added {drum} on step {step}. Does it fill a gap or make the next beat feel closer?",
    "at": [
-    "libraries/studio:67 map:added"
+    "libraries/studio:72 map:added"
    ],
    "vars": [
     "drum",
@@ -13751,7 +13751,7 @@
    "id": "c759f46956",
    "text": "Listen for the difference on step {step} ({drum}). The original keeps its rhythm.",
    "at": [
-    "libraries/studio:66 map:done"
+    "libraries/studio:71 map:done"
    ],
    "vars": [
     "step",
@@ -13826,7 +13826,7 @@
    "id": "c8f5b18948",
    "text": "That change comes after step {end}, where the section ends. Change a hit before then.",
    "at": [
-    "libraries/studio:69 map:late"
+    "libraries/studio:74 map:late"
    ],
    "vars": [
     "end"
@@ -14972,7 +14972,7 @@
    "id": "d7d390bd9e",
    "text": "hit",
    "at": [
-    "libraries/studio:55 map:goal"
+    "libraries/studio:60 map:goal"
    ]
   },
   {
@@ -15130,8 +15130,8 @@
    "id": "d985bba3c5",
    "text": "Add starts empty. Copy lets you vary. Repeat links edits.",
    "at": [
-    "studios/acid:33 map:hints",
-    "studios/pulse:24 map:hints"
+    "studios/acid:36 map:hints",
+    "studios/pulse:26 map:hints"
    ]
   },
   {
@@ -15232,7 +15232,7 @@
    "id": "db091ce369",
    "text": "Tap a pad to hear it. Tap steps to place hits.",
    "at": [
-    "studios/pulse:23 map:hints"
+    "studios/pulse:25 map:hints"
    ]
   },
   {
@@ -15679,7 +15679,7 @@
    "id": "e0bc19a654",
    "text": "Copy a section, then change the weight of a hit.",
    "at": [
-    "studios/pulse:25 map:hints"
+    "studios/pulse:27 map:hints"
    ]
   },
   {
@@ -15840,7 +15840,7 @@
    "id": "e32a758dc2",
    "text": "Tap again for a rest. Slide glides into this note.",
    "at": [
-    "studios/acid:31 map:hints"
+    "studios/acid:34 map:hints"
    ]
   },
   {
@@ -16121,7 +16121,7 @@
    "id": "e830136c67",
    "text": "Repeat links sections {original} and {copy}. One edit changes both. Tap Unlink so you can vary section {copy}.",
    "at": [
-    "libraries/studio:62 map:linked"
+    "libraries/studio:67 map:linked"
    ],
    "vars": [
     "original",
@@ -17206,7 +17206,7 @@
    "id": "f84e2e2dad",
    "text": "copy",
    "at": [
-    "libraries/studio:60 map:goal"
+    "libraries/studio:65 map:goal"
    ]
   },
   {
@@ -17335,7 +17335,7 @@
    "id": "f9ec260766",
    "text": "You left a rest on step {step}. Listen for the space where {drum} used to be.",
    "at": [
-    "libraries/studio:68 map:removed"
+    "libraries/studio:73 map:removed"
    ],
    "vars": [
     "step",
@@ -17472,7 +17472,7 @@
    "id": "fb791dc4d5",
    "text": "This section ends at step {end}. Tap a step from 1 to {end} so you can hear the hit.",
    "at": [
-    "libraries/studio:58 map:late"
+    "libraries/studio:63 map:late"
    ],
    "vars": [
     "end",

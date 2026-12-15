@@ -17,6 +17,8 @@ let studio = {
   drumMangles: [manglebutton("ROLL", "Roll"), manglebutton("THIN", "Leave gaps"), manglebutton("HUMANIZE", "Loosen"), manglebutton("VELOCITY", "Accents")],
   timing: [timebar("swing", "Swing")],
   sends: [sendbar(0, "Delay"), sendbar(2, "Reverb")],
+  start: [startpart(0, [[0, 0], [6, 0], [10, 0], [4, 1], [12, 1], [0, 3], [2, 3], [4, 3], [6, 3],
+                        [8, 3], [10, 3], [12, 3], [14, 4], [15, 2]])],
   guide: variation(),
   hints: {
     cycles: "Tap a row to edit. Amber shows the current step.",

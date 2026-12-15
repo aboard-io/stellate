@@ -24,6 +24,9 @@ let studio = {
   sliders: [takebar("cut", "Cutoff"), takebar("res", "Resonance"), takebar("fenv", "Env amount"), takebar("drive", "Drive")],
   envelopes: [envpanel("filter", "Filter env"), envpanel("amp", "Volume env")],
   sends: [sendbar(0, "Delay"), sendbar(2, "Reverb")],
+  start: [startpart(0, [[0, 0], [4, 0], [8, 0], [12, 0], [4, 2], [12, 2], [2, 3], [6, 3], [10, 3], [14, 4]]),
+          startpart(1, [[0, 36], [2, 36, "accent"], [3, 48, "slide"], [5, 36], [6, 39], [8, 36, "accent"],
+                        [10, 43, "slide"], [11, 46], [13, 36], [14, 51, "accent"], [15, 48, "slide"]])],
   guide: variation(),
   hints: {
     cycles: "Tap a row to edit. Amber shows the current step.",
