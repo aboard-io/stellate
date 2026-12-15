@@ -308,6 +308,9 @@ struct Op {
     // "singCoarse", "singFine"), not SAMPLE's coarse and the oscillators' fine: an operator made a VOICE keeps those, and an
     // older song's singer must sing where it did
     float singCoarse = 0, singFine = 0;
+    // STYLE (JSON "style", Speech.h SingStyle): how the singer sings, CLASSICAL, POP or one of POP's sub-styles
+    // (docs/VOICE-POP.md); missing, an older song's singer sings CLASSICAL, as the first fits had it
+    int vstyle = 0;
     // the chip tricks (section 24): hard sync (its phase restarts when that operator's wraps) and STELLATE 84 ring modulation (its
     // output's sign flips with that operator's square), each from operator 1..4 (A..D), 0 none
     int sync = 0, ring = 0;

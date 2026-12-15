@@ -112,16 +112,58 @@ int main(int argc, char** argv) {
         }
         std::printf("%s (%.0f s, the voices %+.0f dB): master peak %+.1f dBFS, limiter up to %.1f dB (%.1f s over 0.5 dB), glue up to %.1f dB, tape %.1f dB\n",
                     song["name"].str("?").c_str(), secs, trim, db(pc(m).peak), lim, limT, glue, tape);
-        for (int t = 0; t < nt; ++t) { const PC p = pc(tm[size_t(t)]); std::printf("   %-12s %-14s peak %+6.1f rms %+6.1f crest %5.1f\n", song["tracks"][t]["name"].str("?").c_str(), song["tracks"][t]["patch"]["name"].str("").c_str(), db(p.peak), db(p.rms), db(p.peak) - db(p.rms)); }
+        for (int t = 0; t < nt; ++t) { const PC p = pc(tm[size_t(t)]); const auto& v = tm[size_t(t)]; const size_t at = size_t(std::max_element(v.begin(), v.end()) - v.begin()); std::printf("   (at %.3f s)", double(at) / SR); std::printf("   %-12s %-14s peak %+6.1f rms %+6.1f crest %5.1f\n", song["tracks"][t]["name"].str("?").c_str(), song["tracks"][t]["patch"]["name"].str("").c_str(), db(p.peak), db(p.rms), db(p.peak) - db(p.rms)); }
+        return 0;
+    }
+    if (argc > 2 && std::string(argv[2]) == "ensemble") { // build/s88voicegain ui ensemble [engine]
+        // how alike a choir's singers are: four in unison on a held vowel, each singer's own output (Choir::each), the
+        // correlation of each pair over 2 s (100 ms windows, the median: a choir's singers are not one waveform), and
+        // how the choir's level builds against one singer's (+6 dB for four alike in level but not in phase, +12 in
+        // phase); and a chord's inharmonic share (THD+N, as "thd") at 44.1, 48 and 96 kHz
+        const int eng = argc > 3 ? std::atoi(argv[3]) : 0;
+        std::printf("%-5s %-7s %-4s %9s %9s %9s\n", "NOTE", "TYPE", "VOW", "corr med", "corr max", "build dB");
+        for (int note : { 48, 60, 72, 79 }) for (const char* vw : { "AA", "IY" }) {
+            Seg g; phoneme(vw, g);
+            const int vt = note < 55 ? VT_TENOR : note < 65 ? VT_ALTO : VT_SOPRANO;
+            double one = 0;
+            for (int singers : { 1, 4 }) {
+                Choir c; ChoirSetup su; su.singers = singers; su.voiceType = vt; su.note = note; su.seed = 7;
+                for (int k = 0; k < 4; ++k) su.engines[k] = eng;
+                c.start(&g, 1, 0, false, su, SR);
+                ChoirCtl cc; cc.hz = 440 * std::pow(2.0, (note - 69) / 12.0); cc.effort = 80;
+                std::vector<std::vector<float>> each(4);
+                std::vector<float> y;
+                for (int b = 0; b < int(3.0 * SR / 16); ++b) { c.control(16, cc); for (int i = 0; i < 16; ++i) { float L, R; c.run(0, L, R); y.push_back(0.5f * (L + R)); for (int k = 0; k < 4; ++k) each[size_t(k)].push_back(c.each[k]); } }
+                const PC p = pc(y, size_t(1.0 * SR));
+                if (singers == 1) { one = p.rms; continue; }
+                std::vector<double> cs;
+                double mx = -1;
+                for (int a = 0; a < 4; ++a) for (int b = a + 1; b < 4; ++b) {
+                    std::vector<double> w;
+                    for (size_t i = size_t(SR); i + 4800 <= each[0].size(); i += 4800) {
+                        double xy = 0, xx = 0, yy = 0;
+                        for (size_t k = i; k < i + 4800; ++k) { const double x = each[size_t(a)][k], z = each[size_t(b)][k]; xy += x * z; xx += x * x; yy += z * z; }
+                        w.push_back(xy / std::sqrt(std::max(xx * yy, 1e-30)));
+                    }
+                    std::sort(w.begin(), w.end());
+                    cs.push_back(w[w.size() / 2]); mx = std::max(mx, w.back());
+                }
+                std::sort(cs.begin(), cs.end());
+                std::printf("%-5d %-7s %-4s %9.2f %9.2f %+9.1f\n", note, vt == VT_TENOR ? "TENOR" : vt == VT_ALTO ? "ALTO" : "SOPRANO", vw, cs[cs.size() / 2], mx, db(p.rms) - db(one));
+            }
+        }
         return 0;
     }
     if (argc > 2 && std::string(argv[2]) == "thd") { // a held vowel from a steady glottis (ROBOT: no jitter, shimmer or breath)
         // what is not a harmonic of f0: aliases and any nonlinearity, dB under the whole (THD+N, the harmonics being the
         // tract's and wanted). 4 s; the last 2 s, Hann, 2^17; a harmonic is its bin and the four either side
+        // (build/s88voicegain ui thd [engine] [rate]: KLATT and 48 kHz unless given)
+        const int eng = argc > 3 ? std::atoi(argv[3]) : 0;
+        const double SR = argc > 4 ? std::atof(argv[4]) : 48000;
         std::printf("%-5s %-6s %8s %8s\n", "NOTE", "VOWEL", "THD+N", "peak");
         for (int note : { 36, 48, 60, 67, 72, 79, 84 }) for (const char* vw : { "IY", "AA", "UW" }) {
             Seg g; phoneme(vw, g);
-            Choir c; ChoirSetup su; su.singers = 1; su.voiceType = VT_ROBOT; su.note = note;
+            Choir c; ChoirSetup su; su.singers = 1; su.voiceType = VT_ROBOT; su.note = note; su.engines[0] = eng;
             c.start(&g, 1, 0, false, su, SR);
             const double hz = 440 * std::pow(2.0, (note - 69) / 12.0);
             ChoirCtl cc; cc.hz = hz; cc.vibDepth = 0;

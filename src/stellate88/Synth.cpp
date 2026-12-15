@@ -16,6 +16,10 @@ namespace eng {
 const SineTable sineTable;
 }
 
+// a singer's level into the voice's drive (a tanh), divided by this at DRIVE 0 and given back after it (12 dB): the
+// singers' sum stays in the shaper's straight part until DRIVE asks for its bend (docs/VOICE-MEASURED.md section 8)
+constexpr float VOICE_HEADROOM = 16.f;
+
 namespace {
 float lfoValue(const Lfo& L, float rateAdd, double* ph, float* hold, int k, double lfoT, double dt, double bpm, uint32_t r, Memo& memo, float posAdd) {
     const double hz = L.sync ? bpm / 60 / LFO_DIV_BEATS[L.sync] : 0.02 * memo.pow2(clampd(L.rate + rateAdd, 0, 127) / 127 * 12);
@@ -231,7 +235,7 @@ const Patch& Engine::primeVoice(Voice& v, const Patch& base, int t) {
 }
 
 // what a singing voice reads as a note starts (spec section 21)
-static void choirSetup(ChoirSetup& cs, const Op& o, const Patch& P, int note, const Song& song, float vel, bool phrase) {
+static void choirSetup(ChoirSetup& cs, const Op& o, const Patch& P, int note, const Song& song, float vel, bool phrase, float lenMs) {
     cs.singers = o.choir;
     cs.harmony = o.harmony;
     cs.voiceType = o.voiceType;
@@ -251,6 +255,8 @@ static void choirSetup(ChoirSetup& cs, const Op& o, const Patch& P, int note, co
     cs.len = o.len;
     cs.vel = vel;
     cs.phrase = phrase;
+    cs.style = o.vstyle;
+    cs.lenMs = lenMs;
     for (int i = 0; i < 4; ++i) cs.engines[i] = o.seng[i] >= 0 ? o.seng[i] : o.engine;
 }
 
@@ -535,7 +541,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
             const Op& o = P.ops[size_t(i)];
             if (o.type != OP_VOICE) continue;
             ChoirSetup cs;
-            choirSetup(cs, o, P, note, cur->song, float(vel) / 127.f, (flags & NOTE_PHRASE) != 0);
+            choirSetup(cs, o, P, note, cur->song, float(vel) / 127.f, (flags & NOTE_PHRASE) != 0, rt.nextLen * 15 / std::max(1.f, float(bpm)) * 1000);
             cs.seed = rnd(t);
             v.choirs[i].start(v.segs, v.nsegs, v.hold, v.released, cs, sr);
         }
@@ -619,7 +625,7 @@ void Engine::retarget(Voice& v, int note, int vel, const Patch& P, int flags, bo
                 const Op& o = P.ops[size_t(vo)];
                 if (o.type != OP_VOICE) continue;
                 ChoirSetup cs;
-                choirSetup(cs, o, P, note, cur->song, float(vel) / 127.f, false);
+                choirSetup(cs, o, P, note, cur->song, float(vel) / 127.f, false, rt.nextLen * 15 / std::max(1.f, float(bpm)) * 1000);
                 cs.seed = rnd(v.t);
                 v.choirs[vo].start(v.segs, v.nsegs, v.hold, false, cs, sr);
             }
@@ -898,6 +904,12 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
     }
     const float drive = 1 + clampf(drvBase + drv, 0, 127) / 127 * 6;
     b.drive = drive;
+    // a singer's headroom into the drive's tanh (which a filter always runs): a choir's sum at forte was driven into it
+    // with no DRIVE asked for (crest 14.5 dB clean, 7.8 through it: the "saturated, distorted" choir of pass one,
+    // docs/VOICE-MEASURED.md section 8). The level in is lowered and the level out raised by the same: the same gain
+    // where it is clean, the saturation only where DRIVE asks for it
+    b.hr = 1;
+    for (const Op& o : P.ops) if (o.type == OP_VOICE) { b.hr = std::max(1.f, VOICE_HEADROOM / drive); break; }
     bool alive = false;
     const float leak = age * 0.004f;
     for (int k = 0; k < 4; ++k) {
@@ -1261,7 +1273,7 @@ float Engine::voiceSamples(Voice& v, const VoiceBlock& blk, int i) {
     const int* plD = blk.plD;
     const float *plC = blk.plC, *plG = blk.plG, *plS = blk.plS, *plBow = blk.plBow;
     const DrumParams* dp = blk.dp;
-    const float fm = blk.fm, drive = blk.drive, vlev = blk.vlev, bits = blk.bits;
+    const float fm = blk.fm, drive = blk.drive, vlev = blk.vlev, bits = blk.bits, hr = blk.hr;
     const double dacInc = blk.dacInc;
     const int crush = blk.crush, filt = blk.filt;
     if (filt) v.flt.set(filt, blk.fc, blk.rr, sr, blk.grit, blk.ramp, blk.shape);
@@ -1455,16 +1467,16 @@ float Engine::voiceSamples(Voice& v, const VoiceBlock& blk, int i) {
         }
         // the drive (tanh, anti-aliased by its antiderivative), into the filter
         if (filt) {
-            const float gk = 1.4f / std::sqrt(drive);
+            const float gk = (hr > 1 ? 1.f : 1.4f) / std::sqrt(drive) * hr, di = drive / hr; // (a singer's sum in the straight part wants no lift)
             if (v.stereo) {
-                L = v.sat[0].run(L * drive) * gk;
-                R = v.sat[1].run(R * drive) * gk;
+                L = v.sat[0].run(L * di) * gk;
+                R = v.sat[1].run(R * di) * gk;
                 v.flt.tick(L, R);
-            } else L = R = v.flt.tickMono(v.sat[0].run(L * drive) * gk);
+            } else L = R = v.flt.tickMono(v.sat[0].run(L * di) * gk);
         } else if (P.drive > 0) {
-            const float gk = 1 / std::sqrt(drive);
-            L = v.sat[0].run(L * drive) * gk;
-            R = v.stereo ? v.sat[1].run(R * drive) * gk : L;
+            const float gk = 1 / std::sqrt(drive) * hr, di = drive / hr;
+            L = v.sat[0].run(L * di) * gk;
+            R = v.stereo ? v.sat[1].run(R * di) * gk : L;
         }
         float gain = vlev * 0.3f;
         if (v.fadeStep > 0) { // a stolen voice, fading out (Engine::steal)

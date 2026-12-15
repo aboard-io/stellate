@@ -27,8 +27,8 @@ LO.EXCLUDE['voice.values'] = "HI-RES's THE SINGER turned to THE VOICE: LO-RES ha
 const LYRIC = /** @type {any[]} */ (['voice.say']);
 LO.VOICE_VIEWS = [
   { key: 'choir', name: 'CHOIR', linked: true, parent: 'op', covers: LYRIC.concat(['voice.singers', 'voice.harmony', 'voice.engine', 'voice.singerEngine', 'voice.just', 'voice.scatter', 'voice.spread', 'voice.blend', 'voice.stage', 'voice.inhale', 'voice.shape', 'voice.diction', 'voice.cons', 'voice.legato']) },
-  { key: 'singer', name: 'SINGER', linked: true, parent: 'op', covers: ['voice.type', 'voice.glottis', 'voice.wave', 'voice.wavePos', 'voice.len', 'voice.rd', 'voice.effort', 'voice.ring', 'voice.open', 'voice.tongue', 'voice.nasal', 'voice.breath', 'voice.growl', 'voice.fry',
-    'voice.vib', 'voice.rate', 'voice.coarse', 'voice.fine', 'voice.vibRate', 'voice.vibDelay', 'voice.vibReg', 'voice.scoop', 'voice.overshoot', 'voice.whistle', 'voice.wharm'] },
+  { key: 'singer', name: 'SINGER', linked: true, parent: 'op', covers: ['voice.type', 'voice.style', 'voice.glottis', 'voice.wave', 'voice.wavePos', 'voice.len', 'voice.rd', 'voice.effort', 'voice.ring', 'voice.open', 'voice.tongue', 'voice.nasal', 'voice.breath', 'voice.growl', 'voice.fry',
+    'voice.vib', 'voice.rate', 'voice.coarse', 'voice.fine', 'voice.vibRate', 'voice.vibReg', 'voice.scoop', 'voice.overshoot', 'voice.whistle', 'voice.wharm'] },
   { key: 'vowel', name: 'VOWEL', linked: true, parent: 'op', covers: ['voice.square', 'voice.aimPoint', 'voice.pull', 'voice.vowel', 'voice.aim', 'voice.pathOn', 'voice.pathClear', 'voice.pathLoop', 'voice.leg'] },
   { key: 'throat', name: 'THROAT', linked: true, parent: 'op', covers: ['voice.show'] }, // (14.4, 47.3: the tract as it sings, the cube and the singer in it, the square: HI-RES's three tabs)
   // THE VOICE: the voice's own values (HI-RES's THE SINGER turned over), the VOICES list and SAVE
@@ -66,11 +66,11 @@ LO.voiceView = (r, p, v) => {
       else if (show === 2) V.cubeView('lo.vc.cube', x, y, pw, h, { touch: LO.MIN });
       else { const side = Math.min(pw, h); V.vowelSquare('lo.vc.sq', x + (pw - side) / 2, y, side, { legs: false }); } } });
   } else if (v === 'singer') {
-    rows.push({ row: [{ pick: 'voice.type', label: 'VOICE' }, { pick: 'voice.glottis', label: 'GLOTTIS' }] });
+    rows.push({ row: [{ pick: 'voice.type', label: 'VOICE' }, { pick: 'voice.style', label: 'STYLE' }] }, { row: [{ pick: 'voice.glottis', label: 'GLOTTIS' }] });
     if ((o.glottis | 0) === 1) rows.push({ row: [{ pick: 'voice.wave', label: 'WAVE' }, { bar: 'voice.wavePos', col: 'select' }] });
     ['voice.len', 'voice.rd', 'voice.effort', 'voice.ring', 'voice.open', 'voice.tongue', 'voice.nasal', 'voice.breath', 'voice.growl', 'voice.fry'].forEach(cmd => rows.push({ bar: cmd, col: 'select' }));
     rows.push({ head: 'THE PITCH' });
-    ['voice.coarse', 'voice.fine', 'voice.vib', 'voice.rate', 'voice.vibRate', 'voice.vibDelay', 'voice.vibReg', 'voice.scoop', 'voice.overshoot', 'voice.whistle', 'voice.wharm'].forEach(cmd => rows.push({ bar: cmd, col: 'select' }));
+    ['voice.coarse', 'voice.fine', 'voice.vib', 'voice.rate', 'voice.vibRate', 'voice.vibReg', 'voice.scoop', 'voice.overshoot', 'voice.whistle', 'voice.wharm'].forEach(cmd => rows.push({ bar: cmd, col: 'select' }));
   } else {
     const side = 112;
     rows.push({ h: side, draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w) => V.vowelSquare('lo.vc.sq', x + (w - side) / 2, y, side, { legs: false }) });

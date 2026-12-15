@@ -2750,6 +2750,30 @@ shows the neutral tube (Story's OMEGA). Nothing to set: it shows.
 Tested in s88voice (EE closes the mouth and opens the throat, AH the other way, an M shuts the lips and opens the
 nose) and in the screen's "voice: THE THROAT" test (the tongue drawn where the area says, on both screens).
 
+### 21.9 STYLE, the voice's headroom, the words' noise and air (pass two, 2026-12-15)
+
+Paul: *"choir sounds quite saturated and distorted. The phonemes are not distinguishable and sound very synthesized."*
+Measured and fixed in docs/VOICE-MEASURED.md section 8; STYLE is docs/VOICE-POP.md section 7.
+
+- **STYLE** (`style`, 0..7: CLASSICAL, POP, INTIMATE, BELT, SOUL, ROCK, TUNED, COUNTRY): how the singer sings, a row
+  of values in `Speech.cpp`'s `STYLES` (when the vibrato comes and on which notes, the scoops, falls and bends, fry at
+  the edges, twang, rasp, pitch correction, a double, the flip, the onset, the breath before a phrase, the ring).
+  On the card it takes VIB DELAY's place (VIB DELAY stays a key, a destination and the vibrato's earliest). Missing
+  is CLASSICAL (old songs as they were); VOX LEAD and the casting's pop voices are POP or one of its six. The
+  sequencer hands each sung note's written length to its singer (`Pending.len`, `TrackRt.nextLen`), so the vibrato
+  and the gestures are placed in the note; a live note has none and sings as before.
+- **BREATH SYNC 0** is the style's own breath before a phrase, where the note can start early enough (not before the
+  transport's start); a value over 0 is the operator's, as before.
+- **The voice's headroom**: a filter always ran the drive's tanh, and a choir's sum went into its bend at DRIVE 0. A
+  VOICE operator's level into the drive is now 1/16 of DRIVE's and given back after it (`VOICE_HEADROOM`), so the
+  singers stay linear until DRIVE asks for the bend. The test: THE ENSEMBLE AT FORTE in `tests/s88voice.cpp`.
+- **Consonants** 7 dB louder against the vowels (and following half of EFFORT's level); M and N, F and TH, P and B
+  apart in their transitions' loci.
+- **The AIR**: RESON and FOF add the voiced source over 3.5 kHz beside the tract (what the cascade's missing higher
+  formants would pass): their vowels had nothing over 4 kHz.
+- `build/s88voicegain ui ensemble [engine]` (the singers' likeness), `thd [engine] [rate]`, and
+  `tools/voice_words.mjs` (vowel space, the consonants' separability, the sibilants' level) measure these.
+
 ### 21.x Words
 
 Paul: words for a vocal synth that really sings. **Words live on the notes.** Each note carries the syllable it sings;

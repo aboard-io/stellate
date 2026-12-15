@@ -257,6 +257,7 @@ struct Engine::TrackRt : LiveRt {
     float decayApplied = -1;      // the DECAY a lane last put into the envelopes (-1: the song's own)
     int word = 0, songWord = -1;  // a live note sings the pattern's syllables in turn: where it is
     int16_t nextU = -2, nextLead = -1; int8_t nextUt = -1; // the syllable the note starting now sings (noteOn)
+    float nextLen = 0; // (a sung note's written length, sixteenths, for its singer's vibrato and gestures; 0 a live note)
     struct SungAt { double pos = 0, end = 0; int16_t u = -1; int8_t rank = 0; }; // (rank: its place in its chord, from the top)
     SungAt sungAt[64];            // its last sung notes, as scheduled (a choir part singing these words takes them by time)
     int nSung = 0;

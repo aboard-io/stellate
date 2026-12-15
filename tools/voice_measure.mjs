@@ -730,7 +730,7 @@ export async function sing({ preset = 'VOX LEAD', set = {}, lyric = 'ah', notes 
     let s = 0, wi = 0;
     for (const n of notes) {
       const l = Math.max(1, Math.round(n.dur / step));
-      if (n.key != null) pn.push({ s, n: n.key, l, v: n.vel ?? vel, p: 100, c: 0, r: 1, o: 0, w: n.w ?? words[wi++ % Math.max(1, words.length)] ?? '' });
+      if (n.key != null) pn.push({ s, n: n.key, l, v: n.vel ?? vel, p: 100, c: 0, r: 1, o: 0, w: n.w ?? words[wi++ % Math.max(1, words.length)] ?? '', ...(n.ph ? { ph: n.ph } : {}) }); // (ph: the note's own sounds, ARPAbet)
       s += l;
     }
     const len = Math.ceil((s + Math.ceil((tail + 0.5) / step)) / 16) * 16;

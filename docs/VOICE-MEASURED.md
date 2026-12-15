@@ -870,6 +870,116 @@ wasm, VOX LEAD, 8 notes by 4 singers, ms per second of audio, best of 3, START a
 machine (load average 31): KLATT 129 > 141, TUBE 184 > 186, FOF 175 > 176, CUBE 235 > 240. The ring's three narrow
 bands cost about a tenth more on KLATT than the one band did.
 
+## 8. Pass two: the choir's distortion, the words, STYLE, 2026-12-15
+
+Paul, on pass one: *"The voices are making progress but choir sounds quite saturated and distorted. The phonemes are
+not distinguishable and sound very synthesized."* Those two came first; then STYLE (docs/VOICE-POP.md, section 7
+there says what was built). Nobody has judged any of this by ear: every number here is a measure.
+
+### 8.1 The choir's saturation: the voice's drive
+
+- **The cause.** Every patch with a filter runs its voices through the drive's tanh (`Synth.cpp`, an ADAA shaper,
+  the gain 1.4 / sqrt(DRIVE) after it), even at DRIVE 0. A singer's sum went in near full scale: the choir presets'
+  held chord came out with a crest factor of 7.8 dB where the same notes without the filter had 14.5, and halving the
+  operator's level left the track -8 to -9 dB off linear (`build/s88voicegain ui`, the "op 50%" column: CHOIR 3
+  -8.9, CHOIR 4 -8.0, SOPRANO -7.4; a linear path is -330). Pass one made it worse by making the singers louder at
+  forte (EFFORT's level, the per-engine trims), which pushed the sum further into the bend.
+- **The fix.** A singer's level into the drive is divided by VOICE_HEADROOM (16, 24 dB) over DRIVE and given back
+  after it, without the 1.4 lift: the tanh is in its straight part unless DRIVE asks for its bend. Now the "op 50%"
+  residual is -44 to -49 dB for every choir preset (CHOIR 4 -21.6 and SCHOLA -1.5 are their routes, not the drive:
+  the same at any headroom), the held chord's crest 14.2 dB (CHOIR 3, 13.9 CHOIR 4), and the level at forte as
+  before (-22.7 dB against -22.2). The levels of the singer presets were retrimmed to -20 LUFS (`build/s88level`).
+- **Not the causes** (measured, `build/s88voicegain ui ensemble [engine]`): the singers of a choir are not one
+  waveform (four in unison, the median correlation of a pair over 100 ms windows 0.00 to 0.05, 0.23 on a tenor's
+  IY; the choir's level over one singer's +0 dB, normalised as built), and the ring's narrow bands are each singer's
+  own, at each singer's own pitch. Aliasing: a steady RESON or TUBE source is -48 to -59 dB THD+N at 44.1 and 96
+  kHz alike (`thd [engine] [rate]`); FOF is -16 to -40 at 44.1 and 6 to 8 dB cleaner at 96 (its grains, rising with
+  the note: C6 IY -16): FOF's own, not the choir's. CUBE's high notes carry -13 dB of inharmonic energy (C6) at
+  every rate: its grains, not aliasing.
+- **The master.** The 16-singer chord at forte is over full scale before the master (the four notes add); the master's
+  limiter holds it (peak 0.84 at the master). In `choir.json` the SOPRANO track at its loudest note was -8 dBFS when
+  the tanh squashed it and is +0.7 now: the master limiter (ceiling -1.5) takes it, as it takes any loud track.
+- **The test** (`tests/s88voice.cpp`, THE ENSEMBLE AT FORTE): sixteen singers (a POLY chord, four a note) through a
+  filter at velocity 127: no sample at full scale at the master, the level halved within -35 dB of linear (-43 now,
+  -8 before), the median correlation of any pair of one note's singers under 0.3 (0.05).
+- **choir.wav against choir-before.wav** (the same material): the soft four-part phrase's crest 12.8 against 12.0 dB,
+  the loud one 12.3 against 11.2, the sixteen in unison 10.9 against 9.3.
+
+### 8.2 The words: what is measured, and what changed
+
+`tools/voice_words.mjs` measures, with nothing trained and nothing downloaded: the vowel space (F1 and F2 by LPC over
+five held vowels, a man at G3 and a woman at D4, in Bark; VocalSet's straight long tones, the low note, the same
+way), the consonants' separability (twenty consonants, each sung twenty ways, 20 mel bands over three slices of the
+210 ms into the vowel's beat, in dB against the vowel; each token put to the nearest centroid of the others; chance
+is 0.05), and a sung phrase's S and SH (their 4-8 kHz level at their loudest against the phrase's vowels). The
+recordings have no phoneme labels, so the consonants are the engine's own separability; the vowels and the
+sibilants are against real singers.
+
+| | before (aebc5590) | after |
+|---|---|---|
+| S and SH, 4-8 kHz against the vowels (dB) | KLATT -20.6, CUBE -19.2, FOF -19.4, TUBE none found | KLATT -12.7, CUBE -12.7, FOF -10.4, TUBE none found |
+| (VocalSet's excerpts -13.7, the pop a cappellas -6.0; their length 60 and 90 ms, the engine's 60 to 70) | | |
+| vowels, 4-8 kHz against 0-12 kHz, AH, a man (dB) | KLATT -55, FOF -50, TUBE -36, CUBE -38 | KLATT -36, FOF -33, TUBE -36, CUBE -38 (POP: -36 -33 -38 -33) |
+| (VocalSet straight AH, four singers: -16 to -38; the pop a cappellas' loud vowels -29.5) | | |
+| consonants right, nearest centroid | KLATT 0.47, CUBE 0.41 | KLATT 0.44, CUBE 0.39, FOF 0.34, TUBE 0.34 (before the AIR: 0.45 / 0.43 / 0.39 / 0.32) |
+| most confused pairs | F-TH, K-P, M-N, L-Y (KLATT); F-TH, K-P, L-W, B-DH (CUBE) | K-P, M-N, L-Y, L-W (KLATT); K-P, B-M, M-N, L-W (CUBE) |
+
+- **The consonants were too quiet.** The frication and the bursts (the parallel branch) were 7 to 14 dB under the
+  real singers' against the vowels, and did not follow EFFORT at all, so a louder singer's consonants sank further
+  under the vowels. Up 7 dB (FRIC_LIFT), and with half of EFFORT's level. TUBE's frication up the same, but TUBE's S
+  still does not show over its vowels at 4-8 kHz (-35 dB at the S against the vowel, KLATT -22 then): its noise
+  sources are weak against its own voicing, not fixed here.
+- **The vowels had nothing over 4 kHz** on RESON and FOF: the cascade's five formants and the grains stop there
+  (RESON's AH -70 dB at 4-8 kHz under POP, -55 under CLASSICAL, against the singers' -16 to -38). That is much of
+  "very synthesized" and a part of "not distinguishable" (place shows above F3). The AIR (`Choir::air`): the voiced
+  source and its breath over 3.5 kHz (two high-passes), added beside the tract, AIR_K 5 (FOF 0.6 of it), as the
+  higher formants a cascade leaves out would. 4-8 kHz now -33 to -36 dB.
+- **Place by the transitions**: M's F2 locus 1270 Hz and N's 1340 were nearly one; now 1000 and 1650 (labial low,
+  alveolar higher). F's 1100 and TH's 1290 now 950 and 1450. P's and B's burst lower and weaker (labial bursts are
+  the weakest and most diffuse). F-TH left the KLATT's top confusions; M-N did not move (its murmur is one shape for
+  both: the transitions alone carry it), K-P stays the most confused (the velar burst's peak follows the vowel's F2
+  already; the classifier's window or the burst's level is next to look at).
+- **The vowels.** The LPC vowel spaces (Bark squared, the pentagon i e a o u; VocalSet: men 9.5, women 13.0, closest
+  pair 1.15 and 1.46 Bark): KLATT, TUBE and FOF are as wide as the singers' or wider for the woman (15 to 17), CUBE
+  is not: its woman's vowels collapse (area 4.0, F1 near 600 Hz on i, e, a and o; closest pair a-o 0.37 Bark),
+  before and after. The cube's frames are each register singer's spectrum sampled at the register's own pitch
+  (F4: a countertenor's; B4 up: one soprano's), so at D4 a woman sings a man's F4 frames and F1 under f0 is lost.
+  The men's are near the singers' (10.2 against 9.5; o-u 0.5 Bark against 1.15). The LPC is fragile on these:
+  RESON's man's u reads F2 2100 (its F2 too weak for the LPC to find) and the AIR moves some readings; treat the
+  areas as within a few Bark squared.
+- **Which engine is most intelligible**: RESON (KLATT) by the consonants (0.44 to 0.48 against CUBE's 0.39 to 0.43,
+  FOF's and TUBE's 0.32 to 0.39), and its woman's vowels are distinct where CUBE's are not. CUBE stays the default
+  (Paul chose it for its sound, "the cube voice is excellent"); the margin on the consonants is a few points, and
+  CUBE's consonants are RESON's. A listener should compare words.wav's first four pieces (RESON) with the next four
+  (CUBE) and decide.
+- **Not done** (part D of the brief): consonant timing against the beat, vowel shortening, diphthong timing (the
+  diphthong's glide now starts inside a long note, STYLE's diph, but its timing was not measured against singers),
+  final-consonant release and coarticulation speed were not measured against the recordings. Intelligibility by a
+  recogniser: not measured (none on this machine without a download).
+
+### 8.3 Pass one's faults, where they stand
+
+| fault | what was done | measured |
+|---|---|---|
+| 1 harmonics move too little with vibrato | the source's level (VIB_AM 0.11) and Rd (VIB_RD 0.14) swing with the vibrato, classical types | not re-measured with voice_more |
+| 2 repeats too alike | each note its own intonation (NOTE_SD 3 cents, a choir's by 1 - BLEND), its own vibrato phase and onset | not re-measured |
+| 3 drift and wander low | a choir singer's slope its own share (SLOPE_OWN 0.35) over the shared one; SLOPE_SD and WANDER_C not raised | s88tune passes as it was |
+| 4 the hoot on high women's notes | F1 pulled to the nearest harmonic over 300 Hz (f1Tune), Rd pressed a little with it | not re-measured |
+| 5 ring rising too fast with level | ring down with EFFORT (RING_EFF 0.3 octaves over 50), EFFORT's pull on Rd 0.8 of the type's | 2-5 kHz +4.9 dB for +15.2 dB of level (3.2 a 10 dB; singers 0 to 6, the engine was 6 to 14) |
+| 6 same-pitch notes re-articulated | not done | |
+| 7 breath before a phrase by default | BREATH SYNC 0 is the STYLE's breath (CLASSICAL 22, POP 18, INTIMATE 30 ...) at three quarters, where the note can start early enough | |
+| 8 FOF breathy too clean | FOF's breath twice as strong (BREATH_E 1.8 to 3.4) | not re-measured |
+| 9 TUBE consonants, slow soprano transitions | TUBE's frication up 7 dB; nothing else | TUBE's S still not found |
+| 10 women's ring at forte | the ring's fall begins at 450 Hz, not 350 | |
+| clicks at glottal pulses (TUBE, FOF) | not investigated further: the 2nd-difference detector's 70x is the pulse's own sharp edge; the joins test passes (worst 2.5x the 99th percentile) | |
+
+### 8.4 CPU
+
+`tools/sing_cpu.mjs` (wasm, an 8-note chord, block 128), the median of three runs each, before and after
+alternating, on a machine at load 25 to 32 (not quiet: read as roughly unchanged): KLATT 4 singers 13.8 to 14.7 %,
+TUBE 4 singers 19.0 to 18.7 %, FOF 1 singer 6.6 to 7.0 %, FOF 4 singers 18.8 to 17.3 %. The AIR is two one-pole
+filters a singer on RESON and FOF; STYLE's parts are per period or per block.
+
 ## References
 
 - Gauffin, J. and Sundberg, J. (1989). Spectral correlates of glottal voice source waveform characteristics. JSHR 32.

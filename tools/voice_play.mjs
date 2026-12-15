@@ -13,6 +13,7 @@
 //   phrase  "the rain will find the river soon", a line of our own on a tune of our own, by the TENOR and the SOPRANO
 //   choir   the same line by CHOIR 3 (three singers in a triad), as the preset has it
 // Each piece is rendered by a fresh engine (nothing carries from one to the next), MONO, as the songs' singers are.
+// S88_STYLE=n sings every piece in STYLE n (0 CLASSICAL, 1 POP ...: Speech.h SingStyle).
 import { readFileSync, writeFileSync, realpathSync, existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve, relative, isAbsolute, basename } from 'node:path';
@@ -59,7 +60,7 @@ async function piece({ preset = 'VOX LEAD', set = {}, lyric = 'ah', notes, vel =
   const found = PATCHES.find(p => p.name === preset);
   if (!found) throw new Error('no preset named ' + preset);
   const patch = JSON.parse(JSON.stringify(found.patch));
-  Object.assign(patch.ops.find(o => o && o.type === 'VOICE'), set);
+  Object.assign(patch.ops.find(o => o && o.type === 'VOICE'), set, process.env.S88_STYLE != null ? { style: +process.env.S88_STYLE } : {}); // (S88_STYLE: every singer in that STYLE)
   delete patch.lyric;
   for (const r of routes) (patch.mod ??= []).push({ src: SRCS.indexOf(r.src), dst: r.dst, amt: r.amt });
   call('setSong', JSON.stringify({ tracks: [{ patch, mode: 1, midiCh: 1, sends: [0, 0, 0], lyric }] }));

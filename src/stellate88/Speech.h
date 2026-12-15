@@ -16,6 +16,7 @@
 
 namespace s88 {
 
+struct StyleFit; // (Speech.cpp: a STYLE's values)
 struct Reso { // a Klatt resonator (unity gain at DC), or with anti = true its inverse (an antiresonator)
     float a = 1, b = 0, c = 0, z1 = 0, z2 = 0;
     void set(double f, double bw, double sr, bool anti = false);
@@ -29,6 +30,12 @@ struct Bp { // a two-pole band-pass with unity gain at its centre
 };
 
 enum SingEngine { SE_KLATT, SE_TUBE, SE_FOF, SE_CUBE, SE_COUNT };
+// STYLE (docs/VOICE-POP.md): how the same singer uses the voice. CLASSICAL is the fit to the classical singers
+// (docs/VOICE-MEASURED.md), POP the fit to the pop a cappellas, the rest POP's sub-styles. The character voices ignore it
+enum SingStyle { SS_CLASSICAL, SS_POP, SS_INTIMATE, SS_BELT, SS_SOUL, SS_ROCK, SS_TUNED, SS_COUNTRY, SS_COUNT };
+// the breath a style takes before a phrase when BREATH SYNC is 0 (its value on BREATH SYNC's scale; the sequencer starts
+// the note that much early): the singers breathe before half their phrases
+float styleInhale(int style, int voiceType);
 
 struct ChoirFrame {
     float f[5] = { 500, 1500, 2500, 3300, 3850 }, bw[5] = { 70, 100, 150, 250, 200 };
@@ -80,6 +87,7 @@ struct Singer {
     float fp1 = 5000, bp1 = 800, fp2 = 0, bp2 = 0; // the parallel filters' settings now
     float f1 = 500, f2 = 1500; // for the screen
     float xPrev = 0;
+    float airZ[4] = {}; // (the AIR: the voiced source over 3.5 kHz, two high-passes, Speech.cpp AIR_K)
     bool steady = false; // a held sound: the filters are already where they should be
     // legato: the frame the last word was at when this one took over; its first segment glides from there
     bool carryOn = false;
@@ -126,6 +134,18 @@ struct Singer {
     float ringG = 0;
     float aspE = 0;  // the breath this block (its engine's)
     float consC = 0; // a voiced consonant's pitch dip now (semitones)
+    // STYLE's per-note gestures (docs/VOICE-POP.md 4.4): the vibrato this note (on at all, when, how fast it grows, its
+    // envelope now), a scoop into a legato note (semitones, decaying), a fall at the release, a bend in a long note, a
+    // fry at the onset and at the release (the creak's rate, ms left), a flip (ms into it, its height), the corrector's
+    // offset, the rasp's phase, a double's lag (ms left) and level
+    float vibOn = 1, vibAtMs = 0, vibRiseMs = 350, vEnv = 0;
+    float gest = 0, gestK = 1, fallSt = 0, bendSt = 0, noteOff = 0;
+    float creakHz = 55, fryOnLeft = 0, fryOnLen = 0;
+    bool fryOff = false;
+    float flipT = 1e9f, flipSt = 0, tuneOff = 0, raspPh = 0, raspRw = 0;
+    float lagLeft = 0, lvl = 1, glotLeft = 0, f1Tune = 0;
+    double lagTarget = 0;
+    bool isDouble = false;
 };
 
 struct ChoirSetup {
@@ -144,6 +164,8 @@ struct ChoirSetup {
     float vel = 0.79f;  // the note's velocity (0..1): EFFORT moves with it
     int engines[4] = { 0, 0, 0, 0 };
     bool phrase = false; // a note after a rest: BREATH SYNC breathes in first
+    int style = SS_CLASSICAL; // STYLE (SingStyle)
+    float lenMs = 0;     // the note's written length (ms; 0: not known, a live note)
 };
 
 // what the singers do now: read every control block from the voice's patch (moved by routes and lanes)
@@ -189,6 +211,7 @@ public:
     bool finished() const { return fin; }
     bool active() const { return on; }
     const Singer& singer(int i) const { return sg[i]; }
+    float each[maxSingers] = {}; // (each singer's own this sample, before the pan: the tests' measure of how alike they are)
     // the tract as singer i shapes it now (44 areas in cm2, glottis to lips; the velum's opening): what the tube sings,
     // and the screen's drawing of it (14.4), whichever engine sings
     void areaNow(int i, float* a, float& velum) const { areaOf(sg[i].now, a); velum = sg[i].now.velum + c.nasal / 100 * 0.25f; }
@@ -205,6 +228,8 @@ private:
     void period(Singer& s);
     float glottis(Singer& s, float& flow);
     float klatt(Singer& s, float src, float aspN, float in, float av, float ah, float af, float ab, float k);
+    float air(Singer& s, float x) const;
+    float airA = 0.37f; // (AIR_HZ's one-pole coefficient at this rate)
     float parallel(Singer& s, float af, float ab, float k);
     float fofRun(Singer& s, float src, float aspN, float av, float ah, float af, float ab, float k);
     float cubeRun(Singer& s, float src, float aspN, float in, float av, float ah, float af, float ab, float k);
@@ -237,6 +262,13 @@ private:
     float leadMs = 0;       // the word's consonants before its first vowel, as sung
     float ringT = 0, rdT = 1, effRdT = 1.3f, upT = 0.55f, downT = 0.8f, prepT = 1, onsetT = 1, driftT = 1, wanderT = 1, zetaT = 0.7f, swoopNow = 0;
     float agcPw = 0, agcK = 0;
+    // STYLE: the profile this note sings with (a classic type's; the characters' CLASSICAL with its gestures off), the
+    // note's written length, the key and scale TUNE corrects to, a breath before the phrase by default
+    int style = SS_CLASSICAL;
+    const StyleFit* sty = nullptr;
+    float lenMs = 0, twangT = 0, fallDraw = 0, fryOffDraw = 0;
+    int key = 0;
+    const std::vector<int>* scale = nullptr;
     ChoirCtl c;                   // this block's
     float effortNow = 50, scoopNow = 0, tiltHz = 0, levelK = 1;
     float inhaleMs = 0, inhaleLen = 0, inhaleAmt = 0; // BREATH SYNC: the breath before the phrase
