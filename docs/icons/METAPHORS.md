@@ -128,7 +128,7 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `rename` | 12, 24 | a name field and the text cursor: type a new name | prog.rename, prog.set.rename, design.genre.type, design.genre.prog.rename, design.genre.tune.rename, design.genre.beat.rename, ... |
 | `check` | 12, 24 | a green tick: done | audio.selectAll, course.mark, course.check, design.text, mix.abForget, loop.keep, ... |
 | `power` | 12, 24 | the power switch sign: on and off | group.eqOn, pad.eqOn, mix.eqOn, lane.on, mangle.bypass, morph.on, ... |
-| `gear` | 12, 24 | a steel cog: settings | kit:1491, dialog title (kit) |
+| `gear` | 12, 24 | a steel cog: settings | kit:1505, dialog title (kit) |
 | `link` | 12, 16, 24 | two links of a chain: joined | prog.lay, design:17, design.dsp, design.wire, design.use, design.rackTake, ... |
 | `random` | 12, 24 | two arrows crossing: shuffled | form.wander, chip.wander, prog.wander, design.genre.wander, mix.wander, insert.wander, ... |
 | `dice` | 12, 24 | a die showing five: at random | vid.boxRandom, course.cantus, design.genre.reseed, band.dice, band.any, band.another, ... |
@@ -176,8 +176,8 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `mixReverbLast` | 12, 24 | a fading series of reflections at the end of the chain | fx.reverbLast |
 | `mixPre` | 12, 24 | a send above the fader, independent of level | desk:230 |
 | `mixPost` | 12, 24 | a send below the fader, following level | desk:230 |
-| `mixMute` | 12, 24 | a crossed speaker to mute a strip | group.mute, shell:35, track.mute, cell.pad, pad.mute, kit:1016 |
-| `mixSolo` | 12, 24 | headphones for hearing a track or group with the other solos | group.solo, shell:35, track.solo, pad.solo, kit:1017 |
+| `mixMute` | 12, 24 | a crossed speaker to mute a strip | group.mute, shell:35, track.mute, cell.pad, pad.mute, kit:1030 |
+| `mixSolo` | 12, 24 | headphones for hearing a track or group with the other solos | group.solo, shell:35, track.solo, pad.solo, kit:1031 |
 | `mixSidechain` | 12, 24 | an arrow entering the top of an effect in the signal path | insert.key, drawn in v-mix, effects/duck.spl |
 | `mixThrough` | 12, 24 | a signal passing through an active effect | desk:71, insert.bypass |
 | `mixBypass` | 12, 24 | a path around a bypassed effect | insert.bypass, v-mix:30 |
@@ -310,38 +310,39 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | icon | sizes | the thing | used by |
 |---|---|---|---|
 | `oMANGLE` | 12, 24 | a laundry mangle: the notes fed through its rollers come out changed (small) | voices/saw.spl |
-| `T_MANGLE` | 12, 16, 24, 32 | a laundry mangle: the notes fed through its rollers come out changed | fm.wide, op.kind, operator card (v-sound), drawn in v-sound, lo-sound:225 |
+| `T_MANGLE` | 12, 16, 24, 32 | a laundry mangle: the notes fed through its rollers come out changed | fm.wide, op.kind, operator card (v-sound), drawn in v-sound, lo-sound:235 |
 | `oOSC` | 12, 16, 24 | a scope showing a sine: the oscillator (small) | voices/sine.spl |
 | `T_OSC` | 12, 16, 24, 32 | a scope showing a sine: the oscillator | fm.wide, modular:15, op.modular, op.kind, op.shape, menu.opWave, ... |
 | `oPD` | 12, 24 | a scope with its sine bent: phase distortion (small) | voices/parabolic.spl |
-| `T_PD` | 12, 16, 24, 32 | a scope with its sine bent: phase distortion | fm.wide, op.kind, operator card (v-sound), lo-sound:225 |
+| `T_PD` | 12, 16, 24, 32 | a scope with its sine bent: phase distortion | fm.wide, op.kind, operator card (v-sound), lo-sound:235 |
 | `oTABLE` | 12, 24 | a stack of screens, each with its wave, front to back: the wavetable (small) | table.frame, table.set, voice.wave, voices/triangle.spl |
-| `T_TABLE` | 12, 16, 24, 32 | a stack of screens, each with its wave, front to back: the wavetable | fm.wide, op.kind, operator card (v-sound), v-table:411, lo-sound:225 |
+| `T_TABLE` | 12, 16, 24, 32 | a stack of screens, each with its wave, front to back: the wavetable | fm.wide, op.kind, operator card (v-sound), v-table:411, lo-sound:235 |
 | `oFM` | 12, 24 | a transistor radio: FM, one wave bending another (small) | lessons/bell.spl |
-| `T_FM` | 12, 16, 24, 32 | a transistor radio: FM, one wave bending another | fm.wide, op.kind, operator card (v-sound), lo-sound:225 |
+| `T_FM` | 12, 16, 24, 32 | a transistor radio: FM, one wave bending another | fm.wide, op.kind, operator card (v-sound), lo-sound:235 |
 | `oPLUCK` | 12, 24 | an acoustic guitar: a plucked string (small) | effects/plucked-string.spl, effects/stiff-string.spl, effects/string.spl |
-| `T_PLUCK` | 12, 16, 24, 32 | an acoustic guitar: a plucked string | fm.wide, op.kind, operator card (v-sound), lo-sound:225 |
+| `T_PLUCK` | 12, 16, 24, 32 | an acoustic guitar: a plucked string | fm.wide, op.kind, operator card (v-sound), lo-sound:235 |
 | `oSAMPLE` | 12, 24 | a cassette: a recording (small) | menu.opSample, op.sample, studio.keys, audio.sample, drawn in v-sample, lo-sample:37 |
-| `T_SAMPLE` | 12, 16, 24, 32 | a cassette: a recording | fm.wide, op.kind, operator card (v-sound), lo-sound:225 |
+| `T_SAMPLE` | 12, 16, 24, 32 | a cassette: a recording | fm.wide, op.kind, operator card (v-sound), lo-sound:235 |
 | `oVOICE` | 12, 24 | a singer in profile, hair swept back, mouth open on a note (small) | voice.wide, v-voice:197, op.kind |
-| `T_VOICE` | 12, 16, 24, 32 | a singer in profile, hair swept back, mouth open on a note | fm.wide, op.kind, operator card (v-sound), lo-sound:225 |
+| `T_VOICE` | 12, 16, 24, 32 | a singer in profile, hair swept back, mouth open on a note | fm.wide, op.kind, operator card (v-sound), lo-sound:235 |
 | `oDRUM` | 12, 24 | a snare drum and its sticks (small) | menu.padSound, preset.load |
-| `T_DRUM` | 12, 16, 24, 32 | a snare drum and its sticks | fm.wide, op.kind, operator card (v-sound), lo-sound:225, voices/pulse.spl |
+| `T_DRUM` | 12, 16, 24, 32 | a snare drum and its sticks | fm.wide, op.kind, operator card (v-sound), lo-sound:235, voices/pulse.spl |
 | `oOFF` | 12, 24 | an empty socket: nothing plugged in (small) |  |
-| `T_OFF` | 12, 16, 24, 32 | an empty socket: nothing plugged in | fm.wide, op.kind, operator card (v-sound), lo-sound:225 |
-| `T_PHYS` | 12, 16, 24, 32 | a row of organ pipes on their wind chest: a body blown, bowed or struck | fm.wide, op.kind, operator card (v-sound), lo-sound:225 |
-| `T_ADD` | 12, 16, 24, 32 | the drawbars of an organ, pulled out: partials added up | fm.wide, op.kind, op.resynth, operator card (v-sound), lo-sound:225 |
-| `T_SPECTRA` | 12, 16, 24, 32 | a prism parting a beam into its colours: a sound held as its spectrum | fm.wide, op.kind, operator card (v-sound), lo-sound:225 |
-| `T_VECTOR` | 12, 16, 24, 32 | a joystick: four sources mixed by where it leans | fm.wide, op.kind, operator card (v-sound), lo-sound:225, voices/abs-sine.spl |
-| `T_SPLICE` | 12, 16, 24, 32 | a scope whose wave starts ragged and settles into a sine: a sampled attack on a synthesised sustain | fm.wide, op.kind, operator card (v-sound), lo-sound:225 |
-| `T_SHAPER` | 12, 16, 24, 32 | a scope showing an S-shaped transfer curve: a sine bent through it | fm.wide, op.kind, operator card (v-sound), lo-sound:225, voices/half-sine.spl |
-| `T_FORMANT` | 12, 16, 24, 32 | a pair of open lips: formants, the mouth shaping a vowel | fm.wide, op.kind, operator card (v-sound), lo-sound:225 |
-| `T_CHAOS` | 12, 16, 24, 32 | a double pendulum: two arms that never swing the same way twice | fm.wide, op.kind, operator card (v-sound), lo-sound:225 |
-| `T_FM6` | 12, 16, 24, 32 | three stacks of two boxes: six operators, each modulating the one under it | fm.wide, op.kind, operator card (v-sound), lo-sound:225 |
-| `T_FM4` | 12, 16, 24, 32 | two stacks of two boxes: four operators, each modulating the one under it | fm.wide, op.kind, operator card (v-sound), lo-sound:225 |
-| `T_PIANO` | 12, 16, 24, 32 | a felt hammer rising to the strings: a grand piano, modelled | fm.wide, op.kind, operator card (v-sound), lo-sound:225 |
-| `T_WIND` | 12, 16, 24, 32 | a saxophone: a reed on a cone, blown | fm.wide, op.kind, operator card (v-sound), lo-sound:225 |
-| `T_BRASS` | 12, 16, 24, 32 | a trumpet: a mouthpiece, three valves, a bell | fm.wide, op.kind, operator card (v-sound), lo-sound:225 |
+| `T_OFF` | 12, 16, 24, 32 | an empty socket: nothing plugged in | fm.wide, op.kind, operator card (v-sound), lo-sound:235 |
+| `T_PHYS` | 12, 16, 24, 32 | a row of organ pipes on their wind chest: a body blown, bowed or struck | fm.wide, op.kind, operator card (v-sound), lo-sound:235 |
+| `T_ADD` | 12, 16, 24, 32 | the drawbars of an organ, pulled out: partials added up | fm.wide, op.kind, op.resynth, operator card (v-sound), lo-sound:235 |
+| `T_SPECTRA` | 12, 16, 24, 32 | a prism parting a beam into its colours: a sound held as its spectrum | fm.wide, op.kind, operator card (v-sound), lo-sound:235 |
+| `T_VECTOR` | 12, 16, 24, 32 | a joystick: four sources mixed by where it leans | fm.wide, op.kind, operator card (v-sound), lo-sound:235, voices/abs-sine.spl |
+| `T_SPLICE` | 12, 16, 24, 32 | a scope whose wave starts ragged and settles into a sine: a sampled attack on a synthesised sustain | fm.wide, op.kind, operator card (v-sound), lo-sound:235 |
+| `T_SHAPER` | 12, 16, 24, 32 | a scope showing an S-shaped transfer curve: a sine bent through it | fm.wide, op.kind, operator card (v-sound), lo-sound:235, voices/half-sine.spl |
+| `T_FORMANT` | 12, 16, 24, 32 | a pair of open lips: formants, the mouth shaping a vowel | fm.wide, op.kind, operator card (v-sound), lo-sound:235 |
+| `T_CHAOS` | 12, 16, 24, 32 | a double pendulum: two arms that never swing the same way twice | fm.wide, op.kind, operator card (v-sound), lo-sound:235 |
+| `T_FM6` | 12, 16, 24, 32 | three stacks of two boxes: six operators, each modulating the one under it | fm.wide, op.kind, operator card (v-sound), lo-sound:235 |
+| `T_FM4` | 12, 16, 24, 32 | two stacks of two boxes: four operators, each modulating the one under it | fm.wide, op.kind, operator card (v-sound), lo-sound:235 |
+| `T_PIANO` | 12, 16, 24, 32 | a felt hammer rising to the strings: a grand piano, modelled | fm.wide, op.kind, operator card (v-sound), lo-sound:235 |
+| `T_WIND` | 12, 16, 24, 32 | a saxophone: a reed on a cone, blown | fm.wide, op.kind, operator card (v-sound), lo-sound:235 |
+| `T_BRASS` | 12, 16, 24, 32 | a trumpet: a mouthpiece, three valves, a bell | fm.wide, op.kind, operator card (v-sound), lo-sound:235 |
+| `T_BUILT` | 12, 16, 24, 32 | a hammer on a string on a body: an instrument put together from parts | design.instrument, fm.wide, op.kind, operator card (v-sound), lo-sound:235 |
 
 ## Wavetable tools
 

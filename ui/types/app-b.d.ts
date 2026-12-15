@@ -583,6 +583,8 @@ interface S88AppApi {
   designKnobs(g: MicroGraph): number;
   /** the design's program, listed a step a line */
   designCost(p:MicroProg):number;
+  /** design.instrument's checks of a description's shape: why it cannot go on an operator, or '' */
+  builtIssue(d:any):string;
   designListing(s: Song): string[];
   /** (THE RACKS) the patch read as a rack, said a cable a line, and written back as SPL */ rackOf(g: MicroGraph | null | undefined, tool?: string): { modules: RackModuleT[]; cables: { from: RackJackT; to: RackJackT; a: string; b: string; kind: string }[] }; rackSay(g: MicroGraph | null | undefined, tool?: string): string[]; rackLook(g: MicroGraph | null | undefined, style?: string): Record<string, string>; rackLookParse(spec: string): Record<string, string>; rackScript(p: MicroProg | null | undefined): string;
   designDraft(p: MicroProg, source: string, statements: any[]): { trace?: Pick<S88EffectRead,"prog"|"sourceLines">; controls: Record<number, FaceControl>; title?: string; warning?: string; error?: string; line?: number };

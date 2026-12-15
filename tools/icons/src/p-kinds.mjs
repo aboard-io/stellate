@@ -6,7 +6,8 @@
 // settles into a sine (a sampled attack on a synthesised sustain), SHAPER a scope showing an S-shaped transfer
 // curve (a sine through a curve), FORMANT a pair of open lips (the mouth that shapes a vowel), CHAOS a double
 // pendulum (two arms that never swing the same way twice), WIND a saxophone (a reed and a cone, blown), BRASS a
-// trumpet (a mouthpiece, three valves, a bell).
+// trumpet (a mouthpiece, three valves, a bell), BUILT three parts, each resting on the next (a hammer on a string
+// on a body: an instrument put together from parts).
 import { sin } from '../pen.mjs';
 
 // a wave, one pixel wide, a column per x from x0, joined up (as d-operators.mjs)
@@ -250,6 +251,24 @@ const BRASS = {
   32: trumpet(3, 16, 4, 7, 3, 7, 6, 23, 2, 3, 3),
 };
 
+// ---------------------------------------------------------------- BUILT: three parts joined
+// a hammer (yellow) resting on a string (a cyan line across) resting on a body (orange), each on the next: spec per
+// size, the hammer's x, y and side, the string's x, width and thickness, the body's x, width and height
+const parts = (hx, hy, hs, sx, sw, st, bx, bw, bh) => P => {
+  const sy = hy + hs + 1, by = sy + st + 1;
+  P.rect(hx, hy, hs, hs, 'y');
+  P.rect(sx, sy, sw, st, 'A');
+  P.rect(bx, by, bw, bh, 'O');
+  P.outline();
+  return P;
+};
+const BUILT = {
+  12: parts(2, 1, 3, 1, 10, 1, 6, 5, 3),
+  16: parts(2, 2, 4, 2, 12, 1, 8, 6, 4),
+  24: parts(3, 3, 6, 2, 20, 2, 12, 9, 8),
+  32: parts(4, 4, 8, 3, 26, 2, 16, 12, 12),
+};
+
 const KINDS = {
   PHYS: ['a row of organ pipes on their wind chest: a body blown, bowed or struck', PHYS],
   ADD: ['the drawbars of an organ, pulled out: partials added up', ADD],
@@ -266,6 +285,7 @@ const KINDS = {
   PIANO: ['a felt hammer rising to the strings: a grand piano, modelled', PIANO],
   WIND: ['a saxophone: a reed on a cone, blown', WIND],
   BRASS: ['a trumpet: a mouthpiece, three valves, a bell', BRASS],
+  BUILT: ['a hammer on a string on a body: an instrument put together from parts', BUILT],
 };
 export const icons = {};
 for (const [k, [is, d]] of Object.entries(KINDS)) icons['T_' + k] = { is, 32: d[32], 24: d[24], 16: d[16], 12: d[12] };

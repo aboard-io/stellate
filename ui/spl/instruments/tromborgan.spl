@@ -1,0 +1,17 @@
+use "instrument"
+# TROMBORGAN: the player's lips on a rank of pipes, an octave and fifths above, all fed from one chest. The lips lock
+# to the lowest and the rank sounds with them.
+let i = instrument("TROMBORGAN")
+part(i, "lips", "lips", {}, ["opening", "closing pressure", "Q"])
+tuned(i, "p1", "tube", {radius: 0.0058}, 0.93)
+tuned(i, "p2", "tube", {radius: 0.004}, 1.86)
+tuned(i, "p3", "tube", {radius: 0.003}, 2.79)
+tuned(i, "p4", "tube", {radius: 0.0025}, 3.72)
+part(i, "bell", "bell", {cutoff: 900}, [])
+chest(i, "lips", ["p1", "p2", "p3", "p4"], [1, 0.3, 0.25, 0.2])
+radiate(i, "p1", "bell")
+play(i, ["lips"], [], 0.6, 1, 0)
+control(i, "LIP", "Lip tension: loose and dark to tight and bright", 0.5, [move("lips", "Q", 2, 8, "exp")])
+control(i, "BUZZ", "How hard the lips close: smooth to brassy", 0.5, [move("lips", "closing pressure", 900, 2500, "exp")])
+keys_for(i, 36, 84)
+design.instrument inst=i

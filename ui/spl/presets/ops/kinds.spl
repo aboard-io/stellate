@@ -95,3 +95,20 @@ push(presets, op({name: "BONGO FOLD", cat: "SHAPER", op: {type: "SHAPER", wave: 
 push(presets, op({name: "COMPLEX DRONE", cat: "SHAPER", op: {type: "SHAPER", wave: 2, pos: 70, posY: 20, posZ: 80, dens: 35, damp: 21, pw: 50, env: env(600, 900, 90, 1500)}}))
 push(presets, op({name: "FM FOLD BASS", cat: "SHAPER", op: {type: "SHAPER", wave: 2, pos: 40, posY: 50, posZ: 64, dens: 60, damp: 29, pw: 60, env: env(2, 400, 60, 200)}}))
 push(presets, op({name: "BELL FOLDER", cat: "SHAPER", op: {type: "SHAPER", wave: 2, pos: 30, posY: 60, posZ: 40, dens: 70, damp: 57, pw: 0, env: env(1, 2000, 0, 1500)}}))
+
+# ---- BUILT: instruments built of parts joined at their ports (docs/INSTRUMENT.md 11); the model is the instrument, its
+# controls the card's knobs, each at its middle as the instrument was built and tuned
+def built_op(name, m, env)
+  return op({name: name, cat: "BUILT", op: {type: "BUILT", wave: m, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 50, breath: 50, env: env}})
+end
+push(presets, built_op("STRUCK", 0, env(0, 400, 100, 300)))
+push(presets, built_op("PLUCKED", 1, env(0, 400, 100, 300)))
+push(presets, built_op("CLAVI", 2, env(0, 400, 100, 200)))
+push(presets, built_op("BOWED BAR", 3, env(0, 400, 100, 400)))
+push(presets, built_op("REED PIPE", 4, env(0, 400, 100, 200)))
+push(presets, built_op("FLUTEPIANO", 5, env(0, 400, 100, 400)))
+push(presets, built_op("HAMMER VOX", 6, env(0, 400, 100, 300)))
+push(presets, built_op("TROMBORGAN", 7, env(0, 400, 100, 200)))
+push(presets, built_op("SAXOFLUTE", 8, env(0, 400, 100, 200)))
+push(presets, built_op("KETTLE", 9, env(0, 400, 100, 600)))
+push(presets, built_op("PICKUP", 10, env(0, 400, 100, 300)))

@@ -1,9 +1,0 @@
-# A TANGENT: a brass blade struck up into the string and held there; it is the end of the speaking length.
-let i = instrument("TANGENT")
-part(i, "tangent", "tangent", {}, ["stiffness", "depth"])
-part(i, "string", "string.tangent", {}, [])
-part(i, "body", "body", {}, [])
-excite(i, "tangent", "string")
-radiate(i, "string", "body")
-play(i, ["tangent"], ["string"], 0.3, 1, 0)
-say json(i)

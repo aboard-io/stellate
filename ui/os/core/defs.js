@@ -11,7 +11,7 @@ const M = window.S88, D = window.S88D = /** @type {S88DefsApi} */ ({});
  * @returns {NonNullable<S88Model[K]> | T} */
 const pref = (name, fallback, ok) => { const v = M && M[name]; return v && (!ok || ok(v)) ? v : fallback; };
 
-D.OPTYPES = ['OFF', 'OSC', 'FM', 'TABLE', 'PD', 'PLUCK', 'SAMPLE', 'VOICE', 'DRUM', 'PHYS', 'ADD', 'SPECTRA', 'VECTOR', 'SPLICE', 'SHAPER', 'FORMANT', 'CHAOS', 'FM6', 'FM4', 'PIANO', 'WIND', 'BRASS'];
+D.OPTYPES = ['OFF', 'OSC', 'FM', 'TABLE', 'PD', 'PLUCK', 'SAMPLE', 'VOICE', 'DRUM', 'PHYS', 'ADD', 'SPECTRA', 'VECTOR', 'SPLICE', 'SHAPER', 'FORMANT', 'CHAOS', 'FM6', 'FM4', 'PIANO', 'WIND', 'BRASS', 'BUILT'];
 if (M.OPTYPES && M.OPTYPES.length >= 9) D.OPTYPES = M.OPTYPES.slice();
 D.OPTYPE_TIP = { OFF: 'Silent', OSC: 'Oscillator', FM: 'Sine with feedback, for FM', TABLE: 'Wavetable',
   PD: 'Phase distortion', PLUCK: 'Plucked string', SAMPLE: 'Sample from the library', VOICE: 'Formant singer, 1 to 4 voices', DRUM: 'Analog drum' };

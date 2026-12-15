@@ -420,6 +420,29 @@ A.keepVoice=(p,frames)=>{
   return true;
 };
 
+// BUILT (docs/INSTRUMENT.md 11): a modelled instrument from a script. The description an SPL script builds (use
+// "instrument"; ui/spl/instruments has the shipped ones) is checked here for its shape, then by the engine as it will
+// build it (Instrument::load, the cost: builtCheck), and given to the selected operator, which becomes BUILT
+const BUILT_KEYS = ['pos', 'posY', 'posZ', 'damp', 'snap', 'cons', 'breath'];
+/** @param {any} d @returns {string} */
+// the engine's last refusal and the description it refused, in its words (why design.instrument did not run, and does
+// not for that description again)
+let builtRefused = { key: '', why: '' };
+A.builtIssue = d => {
+  if (builtRefused.why && d && JSON.stringify(d) === builtRefused.key) return builtRefused.why;
+  if (!d || typeof d !== 'object' || Array.isArray(d)) return 'Give an instrument: use "instrument" and build one';
+  if (typeof d.instrument !== 'string' || !d.instrument.trim()) return 'Give the instrument a name';
+  if (!Array.isArray(d.parts) || !d.parts.length) return 'The instrument has no parts';
+  if (d.parts.length > 32) return 'An instrument has at most 32 parts';
+  const cs = Array.isArray(d.controls) ? d.controls : [];
+  if (cs.length > 7) return 'An instrument has at most seven controls';
+  for (const k of cs) {
+    if (!k || typeof k.name !== 'string' || !k.name || k.name.length > 8) return 'Name each control in one to eight letters';
+    if (typeof k.tip === 'string' && k.tip.length > 79) return 'The tip of ' + k.name + ' is longer than 79 letters';
+  }
+  if (JSON.stringify(d).length > 20000) return 'The instrument is too long to keep in the song';
+  return '';
+};
 C.defs('design', [
   { id: 'design.tool', args: { value: 'int' }, label: 'TOOL', noIcon: 'a choice', tip: (c, a) => a.value != null && TOOLS[a.value] ? D_(TOOLS[a.value]) : 'Design tool',
     get: () => U.design.tool, opts: () => TOOLS.map(t => ({ label: t.name, tip: D_(t) })), gen: (c, r) => ({ value: rnd(r, TOOLS.length) }),
@@ -436,6 +459,26 @@ C.defs('design', [
     opts: () => window.S88Pix.PALETTES, get: c => A.designProg(c.s)?.pal || 0,
     gen: (c,r) => ({value:rnd(r,window.S88Pix.PALETTES.length)}),
     run: (c,a) => editGraph(c,g => { g.pal=a.value; }) },
+  { id: 'design.instrument', args: { inst: 'obj', k: 'int?' }, label: 'INSTRUMENT', icon: 'T_BUILT',
+    tip: 'Give the selected operator the instrument a script built',
+    gen: () => null,
+    when: (c, a) => !!c.tr && c.tr.mode !== 4 && !!A.patch()?.ops?.[a.k != null ? a.k | 0 : U.op | 0] && !A.builtIssue(a.inst),
+    whyNot: (c, a) => !c.tr || c.tr.mode === 4 ? 'Choose a synth track' : !A.patch()?.ops?.[a.k != null ? a.k | 0 : U.op | 0] ? 'Choose an operator' : A.builtIssue(a.inst),
+    run: async (c, a) => {
+      const k = a.k != null ? clamp(a.k | 0, 0, 3) : U.op | 0, inst = JSON.parse(JSON.stringify(a.inst));
+      delete inst.slots;
+      // the engine's word on it (no engine answering: the shape checked above is all)
+      /** @type {any} */ let r = null;
+      try { r = await L.api('builtCheck', inst); } catch (e) { r = null; }
+      if (r && r.ok === false) { builtRefused = { key: JSON.stringify(a.inst), why: String(r.error || 'The instrument cannot be built') }; Host.say(builtRefused.why); return false; }
+      if (r && r.slots) inst.slots = r.slots | 0;
+      await C.exec('op.kind', { k, type: 'BUILT' });
+      const tr = A.tr(), at = tr.mode === 3 && tr.kit ? ['tracks', U.track, 'kit', Math.min(U.pad, tr.kit.length - 1), 'ops', k] : ['tracks', U.track, 'patch', 'ops', k];
+      const ops = [O.set(at.concat('inst'), inst)];
+      // (each knob at its middle: the control at the value the description gives, as the engine reads it)
+      (inst.controls || []).slice(0, 7).forEach((/** @type {unknown} */ _ct, /** @type {number} */ i) => { ops.push(O.set(at.concat(BUILT_KEYS[i]), i < 3 ? 64 : 50)); });
+      Host.say(String(inst.instrument).toUpperCase() + ' ON OPERATOR ' + 'ABCD'[k] + (inst.slots ? ', ' + inst.slots + ' SLOTS A NOTE' : ''));
+      return ops; } },
   { id: 'design.dsp', args: { name:'str', about:'str?', knobs:'list', defaults:'list?', nodes:'list', wires:'list' }, label:'DSP PATCH', icon:'link',
     tip:'Build an editable DSP patch from nodes and cables.',
     gen:()=>({name:'THRU',knobs:['P1','P2','P3','P4'],nodes:[['in','IN',30,150],['out','OUT',240,150]],wires:[['in','L','out','L'],['in','R','out','R']]}),

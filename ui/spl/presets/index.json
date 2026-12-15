@@ -16,7 +16,8 @@
   "s84",
   "chip",
   "six-op",
-  "four-op"
+  "four-op",
+  "built"
  ],
  "kits": [
   "init",

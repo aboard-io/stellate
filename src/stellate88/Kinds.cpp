@@ -164,6 +164,11 @@ const Field BRASS_FIELDS[] = {
     { "breath", "FLUTTER", "The tongue rolls: a flutter in the tone", 0 },
 };
 
+// ---- BUILT (docs/INSTRUMENT.md 11, Built.h): an instrument built of parts and joins from a description. The model is
+// the instrument (the shipped ones, BuiltLib.h, written from ui/spl/instruments by tools/instrument_build.mjs); a field
+// is a control of the instruments that have it (bit m: model m)
+const Field BUILT_FIELDS[] = { S88_BUILT_FIELDS };
+
 template <class T, size_t N> constexpr int count(const T (&)[N]) { return int(N); }
 #define S88_KIND(name, tip, cost, M, F) { name, tip, cost, count(M), M, count(F), F }
 // (in the order of Model.h's OpType, from OP_PHYS)
@@ -181,6 +186,7 @@ const Def DEFS[] = {
     S88_KIND("PIANO", "A grand piano, modelled: hammer, strings, board", 6, PIANO_MODELS, PIANO_FIELDS),
     S88_KIND("WIND", "Wind simulated: a reed, a cone, a player", 3, WIND_MODELS, WIND_FIELDS), // (Reed.cpp)
     S88_KIND("BRASS", "Brass simulated: lips, a mouthpiece, a bore, a bell", 3, BRASS_MODELS, BRASS_FIELDS), // (Brass.cpp)
+    S88_KIND("BUILT", "Instruments built of parts: a struck string, a saxoflute", 8, BUILT_MODELS, BUILT_FIELDS), // (BuiltKind.cpp)
 };
 #undef S88_KIND
 

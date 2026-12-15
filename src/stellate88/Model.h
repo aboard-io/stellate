@@ -23,6 +23,8 @@
 #include "Maths.h"
 #include "MicroProg.h"
 
+namespace s88 { namespace built { struct Pool; } }
+
 namespace s88 {
 struct SampleAlts; // (Vintage.h: a SAMPLE operator's coded copies)
 constexpr double PI = 3.14159265358979323846;
@@ -39,6 +41,7 @@ enum OpType { OP_OFF, OP_OSC, OP_FM, OP_TABLE, OP_PD, OP_PLUCK, OP_SAMPLE, OP_VO
               OP_PIANO, // (docs/PIANO.md: the grand by physical model, Piano.h)
               OP_WIND, // (WIND: a saxophone simulated, Reed.cpp; docs/WIND.md)
               OP_BRASS, // (BRASS: brass simulated, Brass.cpp; docs/WIND.md 9)
+              OP_BUILT, // (BUILT: an instrument built of parts and joins from a description, Built.h; docs/INSTRUMENT.md 11)
               OP_TYPE_COUNT };
 // PULSE&TRI and PULSE&TRI&SAW (section 24): the STELLATE 84's other AND-ed waves, at 11 and 12 (8..10 were version 1's tables:
 // an OSC with one of those loads as a TABLE)
@@ -324,6 +327,12 @@ struct Op {
     // FM6 and FM4 (section 70): the voice, as a single-voice file's numbers (FmVoice.h; JSON "fm"), fmLen of them
     std::array<uint8_t, 160> fm {};
     int fmLen = 0;
+    // BUILT (docs/INSTRUMENT.md 11): inst, the user's own description (JSON text; empty: the library's at wave); built,
+    // its pool of voices, given by the engine when the song reaches it (Built.h, off the audio thread); builtSlots, a
+    // voice's price in the pool (the description's estimate)
+    std::string inst;
+    std::shared_ptr<built::Pool> built;
+    int builtSlots = 0;
 };
 // what a new operator of a type starts with, over Op's defaults (pos, wave and so on)
 void applyTypeDefaults(Op& o, int type);

@@ -143,6 +143,8 @@ void Engine::setSnapshot(std::unique_ptr<Snapshot> s) {
             for (int k = 0; k < std::min(maxInserts, s->song.groups[size_t(g)].nInserts); ++k) groupIns[g][k].provisionTest(s->song.groups[size_t(g)].inserts[size_t(k)].type);
         if (pdcSong(s->song)) pdcProvision(s->song);
     }
+    // ---- BUILT (Built.h): each modelled instrument the song plays, its pool of voices made here
+    if (s) builtPools.provision(s->song, sr);
     delete pending.exchange(s.release());
 }
 

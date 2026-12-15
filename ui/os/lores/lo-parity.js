@@ -28,6 +28,7 @@ LO.EXCLUDE = Object.assign(LO.EXCLUDE || {}, { // (a page's file may add its own
   ...Object.fromEntries(['panel', 'action', 'control', 'compare', 'recall', 'tool', 'tools', 'update'].map(k => ['spl.' + k, 'Note tool previews and selection controls use the large piano roll'])),
   'track.eq': "a script's (SPL): an EQ band to a tenth, the corners and the mid's width that no knob has; the strip's knobs are PERFORM's EQ LOW ... on both",
   'design.*': "DESIGN, the patch editor: HI-RES's for now (with LO-RES, at the roadmap's end)",
+  'design.instrument': "an instrument's SPL script runs it (ui/spl/instruments): the small editor's Run does, the BUILT card picks the shipped ones",
   'design.genre.*': "GENRE DESIGN's CAST, FEEL, CODE, the library and the typed fields are HI-RES's; LO-RES GENRES (lo-genre.js) has the sketch, the rules and ABOUT",
   'design.genre.sec.parts': "a script's (SPL sectionplays): the parts a section plays by name; LO-RES SKETCH gives a section its parts from lists (sec.prog, sec.tune, sec.beat)",
   'design.genre.sec.move': "HI-RES's arrows: LO-RES SKETCH drags a section along the form (sec.to)",

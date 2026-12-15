@@ -95,6 +95,14 @@
       ]
     },
     {
+      "name": "BUILT INSTRUMENTS",
+      "where": "an operator of kind BUILT, and SPL's INSTRUMENTS folder",
+      "text": "A BUILT operator plays an instrument made of parts: a hammer, a string, a reed, a pipe, a drumhead. Its model picks one of eleven, and its knobs are that instrument's own controls. Each knob at its middle is the instrument as it was tuned. Each instrument is an SPL script in the INSTRUMENTS folder. Change one and run it to put yours on the selected operator.",
+      "cmds": [
+        "design.instrument"
+      ]
+    },
+    {
       "name": "ADD'S RESYNTH, KEPT",
       "where": "the partials' box of an ADD operator on RESYNTH",
       "text": "ADD on RESYNTH keeps what it finds in its sample: each partial's pitch and its level moment by moment, and the noise between them. ANALYSE does it, and choosing a sample does it again. The box then shows a bar for each partial at its loudest and the noise in grey: draw them to change them. Until then it says LIVE and finds them as it plays.",

@@ -1,0 +1,20 @@
+use "instrument"
+# THE FLUTEPIANO: a jet blows a pipe tuned to the note, and three strings tuned to it share the pipe's mouth through a
+# piston each (a chest): the pipe chooses the register, the strings ring with it and on after the breath stops.
+# The jet travels half a period to the edge, so the pipe speaks its first register, not the octave above.
+let i = instrument("FLUTEPIANO")
+part(i, "jet", "jet.flute", {tilt: 0.15, "roll-off": 1}, ["gain", "offset", "travel"])
+part(i, "pipe", "tube", {}, [])
+part(i, "s1", "string.wave", {detune: -1}, [])
+part(i, "s2", "string.wave", {detune: 0}, [])
+part(i, "s3", "string.wave", {detune: 1.5}, [])
+part(i, "body", "body", {}, [])
+chest(i, "jet", ["pipe", "s1", "s2", "s3"], [1, 0.0001, 0.0001, 0.0001])
+radiate(i, "s2", "body")
+play(i, ["jet"], [], 0.6, 0.7, 0)
+control(i, "AIR", "How far the jet travels before it meets the edge", 0.5, [move("jet", "travel", 0.45, 0.55, "linear")])
+control(i, "RING", "How long the strings ring on after the breath", 0.5, [move("s1", "loss", 0.995, 0.9995, "linear"), move("s2", "loss", 0.995, 0.9995, "linear"), move("s3", "loss", 0.995, 0.9995, "linear")])
+control(i, "EDGE", "Where the jet meets the edge: breathy to hollow", 0.5, [move("jet", "offset", 0, 0.2, "linear")])
+keys_for(i, 43, 91)
+i.gain = 0.4
+design.instrument inst=i

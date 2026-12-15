@@ -82,6 +82,9 @@ function build(M) {
     // ADD RESYNTH's analysis kept (spec 57.8; Model.cpp resynthFrom): a frame every hop ms of the sample, each partial's
     // level 0..100 of g, its frequency over the sample's pitch (r), the noise left between them (n); none: analysed live
     rs: nul(obj({ hop: num(1, 10000, 32), g: num(0, 10, 1), n: num(0, 100, 0), r: arr(num(0, 32, 1), 0, 16), a: arr(arr(num(0, 100, 0), 0, 16), 0, 32) })),
+    // BUILT (docs/INSTRUMENT.md 11): the user's own instrument, its description as design.instrument gave it (the engine
+    // checks it, Instrument.h); none: the shipped one its wave picks
+    inst: nul(obj({}, { open: true })),
   });
   // the music driver (section 24): a row lasts t ticks; c 0 a value, 1 LOOP to row v, 2 END; m, v, f, r by the table
   // (ARP: m 0 semitones, 1 a note; WAVE: v the wave or -1, f SYNC 1 RING 2 TEST 4 MUTE 8; PULSE and FILTER: m 0 SET, 1 ADD a tick; r resonance)

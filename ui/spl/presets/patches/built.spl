@@ -1,0 +1,42 @@
+# PATCHES: BUILT (11), each written as what differs from patch()'s default
+# (ui/spl/libraries/presets.spl). Made into ui/presets/patches.json by node tools/presets.js
+use "presets"
+let presets = []
+
+# ---- BUILT: instruments built of parts joined at their ports (src/stellate88/Built.h, docs/INSTRUMENT.md 11). Each is
+# an SPL script in ui/spl/instruments; the model picks one, its knobs are its controls, each at its middle as the
+# instrument was built and tuned. Velocity is the player's: how hard the hammer falls, how hard the breath blows.
+def built(name, cat, m, ratio, note)
+  return patch({
+    name: name, cat: cat,
+    patch: {
+      filter: 0, slop: 0,
+      ops: [{type: "BUILT", wave: m, ratio: ratio, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 50, breath: 50, env: {a: 0, d: 400, s: 100, r: 300}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+    },
+    flat: {vel: "the instrument takes velocity itself: how hard it is struck or blown", env: "the instrument rings and dies away as it is built to", wheel: "the instrument's controls are its knobs, a route of your own plays one"},
+    note: note,
+  })
+end
+
+# A string struck by a felt hammer, its bridge and soundboard after it.
+push(presets, built("STRUCK STRINGS", "KEYS", 0, 3, "a hammer on three strings, a bridge, a board"))
+# A string plucked by a plectrum, a body behind it.
+push(presets, built("PLUCKED STRINGS", "PLUCK", 1, 3, "a plectrum, a string, a body"))
+# A brass tangent pressed against a string: it sounds while the key is held, and stops when it lets go.
+push(presets, built("CLAVI STRINGS", "KEYS", 2, 3, "a tangent held against a string"))
+# A bow drawn across a metal bar: partials that are not harmonics.
+push(presets, built("BOWED BARS", "BELL", 3, 3, "a bow on a bar, heard through the air it moves"))
+# A cane reed on a cylinder of air.
+push(presets, built("REED PIPES", "ORGAN", 4, 3, "a beating reed on a pipe"))
+# A jet blows a pipe, and three strings tuned to it share its mouth: they ring on after the breath.
+push(presets, built("FLUTEPIANO KEYS", "KEYS", 5, 5, "a flute pipe whose strings ring on, an octave up from the key"))
+# A hammer strikes a vocal tract: a vowel struck, ringing as it fades.
+push(presets, built("HAMMERED VOICE", "VOX", 6, 3, "a struck vowel"))
+# Lips buzz a slide tube joined to an organ pipe.
+push(presets, built("TROMBORGAN PIPES", "ORGAN", 7, 3, "lips on a slide and an organ pipe"))
+# A reed and a jet on one bore: a saxophone's buzz with a flute's breath.
+push(presets, built("SAXOFLUTE LEAD", "LEAD", 8, 3, "a reed and a jet on one bore"))
+# A mallet on a drumhead tuned to the note.
+push(presets, built("KETTLE DRUM", "BASS", 9, 3, "a mallet on a tuned drumhead"))
+# A string plucked over a magnetic pickup, an octave down.
+push(presets, built("PICKUP BASS", "BASS", 10, 1, "a string over a pickup, an octave down"))

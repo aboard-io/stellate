@@ -2,11 +2,12 @@
 // joins between them, their values (which are fitted, which are the card's controls), the shape lane, and how a player
 // plays it; and the assembler that turns the data into a running voice. A script (SPL) produces the data; the engine
 // would read it when the song loads (off the audio thread: every part sized and tuned here, nothing allocated while a
-// voice plays except where noted). Standalone: not wired into the engine's kinds, presets, UI or wasm.
+// voice plays). The engine's BUILT kind (BuiltKind.cpp) plays it: a pool of voices built when the song loads.
 //
 //   Instrument::load(json, &err)   the description, checked: unknown kinds, parameters, ports and joins are errors
-//   Voice v(inst, sr)              the parts built and joined
-//   v.noteOn(hz, velocity) / v.noteOff() / v.tick() / v.control(name, 0..1) / v.lane time from the note's start
+//   Voice v(inst, sr)              the parts built and joined (all memory here)
+//   v.reset() / v.noteOn(hz, velocity) / v.noteOff() / v.tick() / v.setControl(k, 0..1) / v.control(name, 0..1):
+//   nothing allocates after the constructor
 #pragma once
 #include "Json.h"
 #include "PortNet.h"
@@ -64,6 +65,7 @@ inline std::unique_ptr<Radiator> makeRadiator(const std::string& k) {
     if (k == "body") return std::make_unique<Body>();
     if (k == "bell") return std::make_unique<Bell>();
     if (k == "pickup") return std::make_unique<Pickup>();
+    if (k == "air") return std::make_unique<Air>();
     if (k == "none") return std::make_unique<NoRadiator>();
     return nullptr;
 }
@@ -103,9 +105,13 @@ struct JoinDesc {
     std::vector<double> areas;      // Junction: a transformer per port (a mechanical port on an acoustic chest), or none
     bool commonEffort = true;       // Junction
 };
-struct ControlDesc { std::string name; int part = -1; std::string param; double lo = 0, hi = 1; bool exp = false; };
+// a control (a card's knob, 0..1): what it moves, each a part's parameter over a range (linear or exp), or a lane's
+// place (a lane driven by the control, not by time)
+struct MoveDesc { int part = -1; std::string param; double lo = 0, hi = 1; bool exp = false; int lane = -1; };
+struct ControlDesc { std::string name, tip; double def = 0.5; std::vector<MoveDesc> moves; };
 struct LanePoint { double t; float q1, q2; double velum; };
-struct LaneDesc { std::string name; int part = -1; std::vector<LanePoint> pts; bool perNote = true; };
+struct LaneDesc { std::string name; int part = -1; std::vector<LanePoint> pts; bool perNote = true; bool byControl = false; };
+constexpr int maxControls = 7, maxParts = 32, maxNameLen = 8, maxTipLen = 79;
 
 struct Instrument {
     std::string name;
@@ -117,6 +123,21 @@ struct Instrument {
     double soft = 0.3, loud = 1.0, damperDelay = 0.0, gain = 1;
     std::vector<ControlDesc> controls;
     std::vector<LaneDesc> lanes;
+    // the per-key tuning pass (tools/instrument_tune.cpp): what each key sounds against the note asked (cents) and its
+    // level against the instrument's (dB), from keysLo up, measured offline; a note is asked that much lower and played
+    // that much softer. range: the keys it is made for (tuned and checked there)
+    int keysLo = 0;
+    std::vector<double> cents, db;
+    int rangeLo = 0, rangeHi = 127;
+    // the key's corrections (a key between two: between their values; past the table's ends, its ends')
+    double centsAt(double key) const { return tableAt(cents, key); }
+    double dbAt(double key) const { return tableAt(db, key); }
+    double tableAt(const std::vector<double>& t, double key) const {
+        if (t.empty()) return 0;
+        const double x = std::max(0.0, std::min(double(t.size() - 1), key - keysLo));
+        const size_t i = size_t(x);
+        return i + 1 < t.size() ? t[i] + (t[i + 1] - t[i]) * (x - double(i)) : t[i];
+    }
 
     int find(const std::string& id) const { for (size_t i = 0; i < parts.size(); ++i) if (parts[i].id == id) return int(i); return -1; }
     // "id" or "id.port"
@@ -137,6 +158,7 @@ struct Instrument {
         I = Instrument();
         I.name = j["instrument"].str("(unnamed)");
         I.gain = j["gain"].num(1);
+        if (j["parts"].size() > size_t(maxParts)) { if (err) *err = "at most " + std::to_string(maxParts) + " parts"; return false; }
         for (const Json& p : j["parts"].items()) {
             PartDesc d;
             d.id = p["id"].str(""); d.kind = p["kind"].str("");
@@ -216,22 +238,24 @@ struct Instrument {
         for (const Json& e : pl["dampers"].items()) { const int i = I.find(e.str("")); if (i < 0) { if (err) *err = "play: no part " + e.str(""); return false; } I.dampers.push_back(i); }
         if (I.players.empty()) { if (err) *err = "play: no exciters"; return false; }
         I.soft = pl["soft"].num(0.3); I.loud = pl["loud"].num(1.0); I.damperDelay = pl["release"].num(0);
-        for (const Json& c : j["controls"].items()) {
-            ControlDesc C;
-            C.name = c["name"].str(""); C.part = I.find(c["part"].str("")); C.param = c["param"].str("");
-            C.lo = c["lo"].num(0); C.hi = c["hi"].num(1); C.exp = c["curve"].str("linear") == "exp";
-            if (C.part < 0 || C.name.empty()) { if (err) *err = "control " + C.name + ": no part"; return false; }
-            std::string e;
-            const PartDesc& d = I.parts[size_t(C.part)];
-            bool okp = false;
-            if (auto pr = makePart(d.kind)) okp = setParam(*pr, C.param, C.lo, &e) && setParam(*pr, C.param, C.hi, &e);
-            else if (auto ex = makeExciter(d.kind)) okp = setParam(*ex, C.param, C.lo, &e) && setParam(*ex, C.param, C.hi, &e);
-            if (!okp) { if (err) *err = "control " + C.name + ": " + e; return false; }
-            I.controls.push_back(C);
+        if (!(I.soft >= 0 && I.soft <= 1 && I.loud >= 0 && I.loud <= 1)) { if (err) *err = "play: soft and loud are 0 to 1"; return false; }
+        if (!(I.gain > 0 && I.gain < 1e6)) { if (err) *err = "gain: a positive number"; return false; }
+        // several exciters on one port: all but one must need no solve (a jet), docs/INSTRUMENT.md 10.8
+        for (size_t a = 0; a < I.joins.size(); ++a) {
+            const JoinDesc& A = I.joins[a];
+            if (A.kind != JoinDesc::Excite) continue;
+            int solvers = isExplicit(I.parts[size_t(A.exciter)].kind) ? 0 : 1;
+            for (size_t b = a + 1; b < I.joins.size(); ++b) {
+                const JoinDesc& B = I.joins[b];
+                if (B.kind == JoinDesc::Excite && B.ports[0].part == A.ports[0].part && B.ports[0].port == A.ports[0].port && !isExplicit(I.parts[size_t(B.exciter)].kind)) ++solvers;
+            }
+            if (solvers > 1) { if (err) *err = "two exciters that solve share one port: only a jet can join another there"; return false; }
         }
+        // the lanes before the controls (a control may drive one)
         for (const Json& l : j["lanes"].items()) {
             LaneDesc L;
             L.name = l["name"].str("");
+            L.byControl = l["by"].str("time") == "control";
             L.part = I.find(l["part"].str(""));
             if (L.part < 0 || I.parts[size_t(L.part)].kind != "tract") { if (err) *err = "lane " + L.name + ": a lane moves a tract"; return false; }
             for (const Json& p : l["points"].items()) {
@@ -240,10 +264,57 @@ struct Instrument {
                 else { P.q1 = float(p[1][0].num(0)); P.q2 = float(p[1][1].num(0)); }
                 L.pts.push_back(P);
             }
+            if (L.pts.empty()) { if (err) *err = "lane " + L.name + ": no points"; return false; }
             I.lanes.push_back(L);
+        }
+        if (j["controls"].size() > size_t(maxControls)) { if (err) *err = "at most seven controls"; return false; }
+        for (const Json& c : j["controls"].items()) {
+            ControlDesc C;
+            C.name = c["name"].str(""); C.tip = c["tip"].str(""); C.def = c["value"].num(0.5);
+            if (C.name.empty() || C.name.size() > size_t(maxNameLen)) { if (err) *err = "a control's name is one to eight letters: " + C.name; return false; }
+            if (C.tip.size() > size_t(maxTipLen)) { if (err) *err = "control " + C.name + ": its tip is longer than 79 letters"; return false; }
+            if (!(C.def >= 0 && C.def <= 1)) { if (err) *err = "control " + C.name + ": its value is 0 to 1"; return false; }
+            for (const ControlDesc& o : I.controls) if (o.name == C.name) { if (err) *err = "two controls called " + C.name; return false; }
+            // (the first form: one part's parameter named on the control itself)
+            std::vector<const Json*> mv;
+            if (c.has("moves")) for (const Json& m : c["moves"].items()) mv.push_back(&m);
+            else mv.push_back(&c);
+            if (mv.empty()) { if (err) *err = "control " + C.name + " moves nothing"; return false; }
+            for (const Json* m : mv) {
+                MoveDesc M;
+                if (m->has("lane")) {
+                    for (size_t k = 0; k < I.lanes.size(); ++k) if (I.lanes[k].name == (*m)["lane"].str("")) M.lane = int(k);
+                    if (M.lane < 0 || !I.lanes[size_t(M.lane)].byControl) { if (err) *err = "control " + C.name + ": no lane " + (*m)["lane"].str("") + " driven by a control"; return false; }
+                    C.moves.push_back(M);
+                    continue;
+                }
+                M.part = I.find((*m)["part"].str("")); M.param = (*m)["param"].str("");
+                M.lo = (*m)["lo"].num(0); M.hi = (*m)["hi"].num(1); M.exp = (*m)["curve"].str("linear") == "exp";
+                if (M.part < 0) { if (err) *err = "control " + C.name + ": no part " + (*m)["part"].str(""); return false; }
+                if (M.exp && !(M.lo > 0 && M.hi > 0)) { if (err) *err = "control " + C.name + ": an exp curve needs a range above zero"; return false; }
+                std::string e;
+                const PartDesc& d = I.parts[size_t(M.part)];
+                bool okp = false;
+                if (auto pr = makePart(d.kind)) okp = setParam(*pr, M.param, M.lo, &e) && setParam(*pr, M.param, M.hi, &e);
+                else if (auto ex = makeExciter(d.kind)) okp = setParam(*ex, M.param, M.lo, &e) && setParam(*ex, M.param, M.hi, &e);
+                else e = "a radiator has no controls";
+                if (!okp) { if (err) *err = "control " + C.name + ": " + e; return false; }
+                C.moves.push_back(M);
+            }
+            I.controls.push_back(C);
+        }
+        // the tuning pass's tables and the range
+        const Json& K = j["keys"];
+        I.keysLo = std::max(0, std::min(127, K["lo"].integer(0)));
+        for (const Json& v : K["cents"].items()) { const double x = v.num(0); if (!(std::fabs(x) <= 2400)) { if (err) *err = "keys: a key's cents out of reach"; return false; } I.cents.push_back(x); }
+        for (const Json& v : K["db"].items()) { const double x = v.num(0); if (!(std::fabs(x) <= 60)) { if (err) *err = "keys: a key's level out of reach"; return false; } I.db.push_back(x); }
+        if (I.cents.size() > 128 || I.db.size() > 128) { if (err) *err = "keys: at most 128 keys"; return false; }
+        if (j["range"].isArray() && j["range"].size() == 2) {
+            I.rangeLo = std::max(0, std::min(127, j["range"][0].integer(0))); I.rangeHi = std::max(I.rangeLo, std::min(127, j["range"][1].integer(127)));
         }
         return true;
     }
+    static bool isExplicit(const std::string& k) { auto x = makeExciter(k); return x && x->explicitEffort(); }
 };
 
 // ---------------------------------------------------------------- the running voice
@@ -251,6 +322,10 @@ struct Instrument {
 struct Voice {
     const Instrument& I;
     double sr;
+    struct MoveRt { double* v = nullptr; double lo = 0, hi = 1; bool exp = false; int lane = -1; };
+    std::vector<std::vector<MoveRt>> moves;            // per control, its moves resolved to the values they set
+    std::vector<double> ctl, lanePos;                  // each control's value 0..1; each lane's place (a lane by control)
+    double keyGain = 1, dcx = 0, dcy = 0, dcR = 1;
     std::vector<std::unique_ptr<Part>> parts;          // by the description's index (null where it is not a resonator)
     std::vector<std::unique_ptr<Exciter>> exciters;    // likewise
     std::vector<std::unique_ptr<Radiator>> radiators;  // likewise
@@ -326,15 +401,67 @@ struct Voice {
             }
             }
         }
+        net.build();
+        dcR = 1 - 2 * PI * 10 / sr;
+        // the controls: each move's value found once (a pointer into its part), at the description's value
+        moves.resize(I.controls.size()); ctl.assign(I.controls.size(), 0.5); lanePos.assign(I.lanes.size(), 0.0);
+        for (size_t c = 0; c < I.controls.size(); ++c) {
+            for (const MoveDesc& M : I.controls[c].moves) {
+                MoveRt r; r.lo = M.lo; r.hi = M.hi; r.exp = M.exp; r.lane = M.lane;
+                if (M.lane < 0) {
+                    Param ps[16]; int n = 0;
+                    if (parts[size_t(M.part)]) n = parts[size_t(M.part)]->params(ps);
+                    else if (exciters[size_t(M.part)]) n = exciters[size_t(M.part)]->params(ps);
+                    for (int i = 0; i < n; ++i) if (M.param == ps[i].name) r.v = ps[i].v;
+                    if (!r.v) continue;
+                }
+                moves[c].push_back(r);
+            }
+            ctl[c] = I.controls[c].def;
+        }
+    }
+    // back to rest, every part as it was built (its state zeroed, its described values again): a pooled voice taken for
+    // a new note. Allocates nothing (each part's memory is sized already: prepare again only refills it)
+    void reset() {
+        for (size_t i = 0; i < I.parts.size(); ++i) {
+            const PartDesc& d = I.parts[i];
+            if (parts[i]) { for (auto& kv : d.set) setParam(*parts[i], kv.first, kv.second, nullptr); parts[i]->prepare(sr); }
+            else if (exciters[i]) { for (auto& kv : d.set) setParam(*exciters[i], kv.first, kv.second, nullptr); exciters[i]->prepare(sr); }
+            else if (radiators[i]) radiators[i]->prepare(sr);
+        }
+        for (auto& e : net.ex) e.was = false;
+        net.work = 0;
+        t = 0; sinceOff = -1; damped = false; dcx = dcy = 0;
+    }
+    // control k at v (0..1): each value it moves, now (a value a part reads only when tuned waits for the next note)
+    void setControl(size_t k, double v) {
+        if (k >= moves.size()) return;
+        v = std::max(0.0, std::min(1.0, v));
+        ctl[k] = v;
+        for (const MoveRt& r : moves[k]) {
+            const double x = r.exp ? r.lo * std::pow(r.hi / r.lo, v) : r.lo + (r.hi - r.lo) * v;
+            if (r.lane >= 0) lanePos[size_t(r.lane)] = v;
+            else *r.v = x;
+        }
     }
     // the end each resonator is tuned for: the exciter on it (a reed's closed port, a jet's open one)
+    // (an exciter that solves before one that needs none: a reed and a jet on one bore tune it for the reed)
     End endFor(int part) const {
+        int found = -1;
         for (const JoinDesc& J : I.joins)
             for (size_t k = 0; k < J.ports.size(); ++k)
-                if (J.ports[k].part == part && J.exciter >= 0 && (J.kind != JoinDesc::Between || k == 1)) return exciters[size_t(J.exciter)]->end();
-        return End::Open;
+                if (J.ports[k].part == part && J.exciter >= 0 && (J.kind != JoinDesc::Between || k == 1)) {
+                    if (!exciters[size_t(J.exciter)]->explicitEffort()) return exciters[size_t(J.exciter)]->end();
+                    if (found < 0) found = J.exciter;
+                }
+        return found >= 0 ? exciters[size_t(found)]->end() : End::Open;
     }
+    // the note: f the pitch asked; the tuning pass's correction for its key, the controls as they stand
     void noteOn(double f, double vel) {
+        const double key = 69 + 12 * std::log2(std::max(1.0, f) / 440);
+        f *= std::pow(2.0, -I.centsAt(key) / 1200);
+        keyGain = std::pow(10.0, -I.dbAt(key) / 20);
+        for (size_t k = 0; k < moves.size(); ++k) setControl(k, ctl[k]);
         hz = f; t = 0; sinceOff = -1; damped = false;
         for (size_t i = 0; i < parts.size(); ++i) if (parts[i] && I.parts[i].tune && parts[i]->tuned()) { parts[i]->damp(false); parts[i]->tune(hz * I.parts[i].ratio, endFor(int(i))); }
         for (size_t i = 0; i < exciters.size(); ++i) if (exciters[i]) exciters[i]->tune(hz * I.parts[i].ratio);
@@ -349,21 +476,28 @@ struct Voice {
     }
     // a control, 0..1 over its range (a card's knob)
     bool control(const std::string& name, double v) {
-        for (const ControlDesc& C : I.controls) if (C.name == name) {
-            const double x = C.exp ? C.lo * std::pow(C.hi / C.lo, v) : C.lo + (C.hi - C.lo) * v;
-            if (parts[size_t(C.part)]) return setParam(*parts[size_t(C.part)], C.param, x, nullptr);
-            if (exciters[size_t(C.part)]) return setParam(*exciters[size_t(C.part)], C.param, x, nullptr);
-        }
+        for (size_t k = 0; k < I.controls.size(); ++k) if (I.controls[k].name == name) { setControl(k, v); return true; }
         return false;
     }
     void lane(double time) {
-        for (const LaneDesc& L : I.lanes) {
+        for (size_t li = 0; li < I.lanes.size(); ++li) {
+            const LaneDesc& L = I.lanes[li];
             auto* vt = static_cast<VocalTract*>(parts[size_t(L.part)].get());
             if (L.pts.empty()) continue;
-            size_t k = 0;
-            while (k + 1 < L.pts.size() && L.pts[k + 1].t <= time) ++k;
-            vt->vowel(L.pts[k].q1, L.pts[k].q2);
-            vt->velumT = L.pts[k].velum;
+            if (L.byControl) { // its place along the points, 0..1: between two, between their shapes
+                const double x = lanePos[li] * double(L.pts.size() - 1);
+                const size_t k = std::min(L.pts.size() - 1, size_t(x));
+                const LanePoint& a = L.pts[k];
+                const LanePoint& b = L.pts[std::min(L.pts.size() - 1, k + 1)];
+                const float fr = float(x - double(k));
+                vt->vowel(a.q1 + (b.q1 - a.q1) * fr, a.q2 + (b.q2 - a.q2) * fr);
+                vt->velumT = a.velum + (b.velum - a.velum) * fr;
+            } else {
+                size_t k = 0;
+                while (k + 1 < L.pts.size() && L.pts[k + 1].t <= time) ++k;
+                vt->vowel(L.pts[k].q1, L.pts[k].q2);
+                vt->velumT = L.pts[k].velum;
+            }
             if (time == 0) { vt->q1 = vt->tq1; vt->q2 = vt->tq2; vt->velum = vt->velumT; }
         }
     }
@@ -379,9 +513,63 @@ struct Voice {
         for (size_t i = 0; i < parts.size(); ++i) if (parts[i] && !radiated[i]) o += parts[i]->out();
         for (auto& rr : I.radiate) o += radiators[size_t(rr.second)]->run(parts[size_t(rr.first)]->out());
         t += 1 / sr;
-        return o * I.gain;
+        // what is heard: the steady push of an exciter (a bow's force bends a bar, a breath fills a pipe) blocked below
+        // 10 Hz, as air and an ear would
+        o *= I.gain * keyGain;
+        dcy = o - dcx + dcR * dcy;
+        dcx = o;
+        return dcy;
     }
 };
+
+// ---------------------------------------------------------------- the cost (Built.h: the engine prices a voice by it)
+// ns a sample a voice, natively (doubles, the join's virtual calls), at the part's dearest note: each part's share as
+// tests/portnet.cpp times its pairings and the shipped instruments measure (docs/INSTRUMENT.md 11.4), rounded up: a resonator by kind (a modal string held by an exciter
+// that never lets go costs its every mode every sample; struck, it runs free on its phasors after the blow), an
+// exciter, a radiator, a join. A user's description is priced by these before it is built; too dear, refused.
+inline double estimateNs(const Instrument& I) {
+    auto held = [&](int part) { // an exciter on it that does not leave (blown, bowed, held)
+        for (const JoinDesc& J : I.joins)
+            if (J.exciter >= 0)
+                for (const auto& r : J.ports)
+                    if (r.part == part) {
+                        const std::string& k = I.parts[size_t(J.exciter)].kind;
+                        if (k != "hammer" && k != "mallet" && k != "plectrum") return true;
+                    }
+        return false;
+    };
+    double ns = 40; // (the voice's own loop, the parts' calls, the outputs summed; the engine's voice around it, its resampling)
+    for (size_t i = 0; i < I.parts.size(); ++i) {
+        const std::string& k = I.parts[i].kind;
+        double c = 0;
+        if (k == "string.modes" || k == "string.pickup") c = held(int(i)) ? 300 : 60;
+        else if (k == "string.wave" || k == "string.bridged" || k == "string.tangent") c = 25;
+        else if (k == "bar") c = held(int(i)) ? 50 : 25;
+        else if (k == "tube" || k == "slide") c = 16;
+        else if (k == "bore") c = 150;
+        else if (k == "duct") c = 30;
+        else if (k == "tract") c = 120;
+        else if (k == "drum") c = 90;
+        else if (k == "plate") c = 300;
+        else if (k == "board") c = 20;
+        else if (k == "hammer" || k == "mallet") c = 15;
+        else if (k == "plectrum") c = 15;
+        else if (k == "tangent") c = 240;
+        else if (k == "reed" || k == "lips" || k == "fold") c = 25;
+        else if (k == "folds") c = 60;
+        else if (k == "bow") c = 15;
+        else if (k == "jet" || k == "jet.flute") c = 50;
+        else if (k == "glottis") c = 20;
+        else if (k == "body") c = 10;
+        else if (k == "air") c = 2;
+        else if (k == "bell") c = 5;
+        else if (k == "pickup") c = 10;
+        ns += c;
+    }
+    for (const JoinDesc& J : I.joins) ns += J.kind == JoinDesc::Bridge ? 10.0 * double(J.ports.size()) : 3.0;
+    if (!I.lanes.empty()) ns += 5;
+    return ns;
+}
 
 } // namespace inst
 } // namespace s88

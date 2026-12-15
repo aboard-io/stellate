@@ -1,0 +1,17 @@
+use "instrument"
+# BOWED BAR: a bow drawn across the end of a metal bar, heard through the air it moves. The bar's partials are not
+# harmonics: it sings like a saw.
+let i = instrument("BOWED BAR")
+part(i, "bow", "bow", {}, ["force", "speed"])
+part(i, "bar", "bar", {}, ["t60"])
+part(i, "air", "air", {}, [])
+excite(i, "bow", "bar")
+radiate(i, "bar", "air")
+play(i, ["bow"], ["bar"], 0.4, 1, 0.1)
+control(i, "BOW", "How hard the bow presses", 0.4, [move("bow", "force", 0.3, 4, "exp")])
+control(i, "SPEED", "How fast the bow moves", 0.5, [move("bow", "speed", 0.1, 0.8, "exp")])
+control(i, "PLACE", "Where the bow meets the bar, the end or further in", 0.6, [move("bar", "strike", 0.1, 0.5, "linear")])
+control(i, "RING", "How long the bar rings after the bow lifts", 0.5, [move("bar", "t60", 0.5, 10, "exp")])
+keys_for(i, 36, 84)
+i.gain = 1300
+design.instrument inst=i

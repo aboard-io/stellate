@@ -84,6 +84,14 @@ struct Exciter {
     // resonator free-run and does not call solve(). reattach() is told where the port has gone meanwhile.
     virtual bool detached() const { return false; }
     virtual void reattach(double /*portDisp*/) {}
+    // SEVERAL EXCITERS ON ONE PORT (docs/INSTRUMENT.md 10.8): an exciter whose effort this sample depends on its past
+    // alone (a jet: its drive is the rate of a flow it put in a travel time ago) needs no solve. Several such, and at
+    // most one that does solve, can share a port in series (their efforts add, the flow is common): the explicit ones
+    // give their efforts first (effortNow, their state advanced), the one that solves sees the line moved by them, and
+    // each explicit one is then told the port's flow (flowNow). Exact in one sample, no iteration.
+    virtual bool explicitEffort() const { return false; }
+    virtual double effortNow() { return 0; }
+    virtual void flowNow(double /*f*/) {}
 };
 
 // a radiator: driven one way by the resonator's out(), it does not load the resonator (the loose coupling; the
@@ -196,13 +204,14 @@ struct ModalBank : Resonator {
 // Length and tension by register, B from docs/PIANO.md's fitted curve.
 struct ModalString : ModalBank {
     double L = 0.62, T = 700, mu = 0.006, B = 3e-4, x0 = 0.122, b1 = 0.5, b3 = 6.25e-9, Z = 2;
+    double stiff = 1; // the stiffness as a piano's string has it by key (1), none (0), or more (B is set from it at the note)
     const char* name() const override { return "mstring"; }
     void tune(double hz, End) override {
         L = std::min(2.0, std::max(0.05, 0.62 * std::pow(262.0 / hz, 0.85)));
         mu = T / sq(2 * L * hz);
         Z = std::sqrt(T * mu);
         const double key = 69 + 12 * std::log2(hz / 440);
-        B = std::exp(-7.54 + 0.104 * (key - 69)) + std::exp(-9.56 - 0.020 * (key - 69));
+        B = stiff * (std::exp(-7.54 + 0.104 * (key - 69)) + std::exp(-9.56 - 0.020 * (key - 69)));
         const double base = hz / std::sqrt(1 + B);
         n = 0;
         for (int k = 1; k <= MAXM; ++k) {
@@ -221,7 +230,8 @@ struct ModalString : ModalBank {
         p[0] = { "length", "m", 0.05, 2.0, &L }; p[1] = { "tension", "N", 100, 1200, &T };
         p[2] = { "B", "", 0, 0.02, &B }; p[3] = { "strike", "of L", 0.02, 0.5, &x0 };
         p[4] = { "b1", "1/s", 0, 5, &b1 }; p[5] = { "b3", "s", 0, 1e-7, &b3 };
-        return 6;
+        p[6] = { "stiff", "", 0, 4, &stiff };
+        return 7;
     }
 };
 
@@ -298,15 +308,26 @@ struct End1 {
     // a ring's length and this end's fraction so the two delay `want` samples at w; returns the length
     int fit(double gain, double fc, double want, double w, double sr) {
         set(gain, fc, 1.0, sr);
-        int L = int(std::floor(want - delay(w) + 1 - 0.5));
-        double frac = want - L;
-        for (int i = 0; i < 3; ++i) { // (the all-pass's delay at w is its fraction only near DC: correct it)
+        const int L0 = int(std::floor(want - delay(w) + 1 - 0.5));
+        // the whole samples either side too: the one whose fraction lands inside the all-pass's reach (0.3 .. 1.7) and
+        // gives the delay asked. (One estimate alone could leave the fraction clamped at an end, the note a few cents
+        // off for a stretch of every sample's worth of pitch: a reed's notes then fell flat in steps)
+        int best = L0;
+        double bestFrac = 1, bestErr = 1e9;
+        for (int L = L0 - 1; L <= L0 + 1; ++L) {
+            if (L < 1) continue;
+            double frac = want - L;
+            for (int i = 0; i < 4; ++i) { // (the all-pass's delay at w is its fraction only near DC: correct it)
+                set(gain, fc, frac, sr);
+                frac += want - (L + delay(w));
+            }
             set(gain, fc, frac, sr);
-            frac += want - (L + delay(w));
+            const double err = std::fabs(want - (L + delay(w))) + (frac < 0.3 || frac > 1.7 ? 1 : 0) + 1e-3 * std::fabs(frac - 1);
+            if (err < bestErr) { bestErr = err; best = L; bestFrac = frac; }
         }
-        set(gain, fc, frac, sr);
+        set(gain, fc, bestFrac, sr);
         lp = z = 0;
-        return L;
+        return best;
     }
 };
 
@@ -649,8 +670,10 @@ struct Jet : Exciter {
         const double a = hist[size_t((hw - i) & 8191)], b = hist[size_t((hw - i - 1) & 8191)];
         return a + (b - a) * fr;
     }
-    double uLast = 0;
-    double solve(const Drive& d) override {
+    double uLast = 0, pNow = 0;
+    bool explicitEffort() const override { return true; }
+    // its effort this sample (from the past alone: the history, the jet's state), its state advanced
+    double effortNow() override {
         const double Pm = env.pressure() * level;
         U = std::sqrt(2 * Pm / RHO);
         double Q = 0;
@@ -663,11 +686,19 @@ struct Jet : Exciter {
         }
         const double p = -(RHO * delta / Sm) * (Q - Qp) * sr;
         Qp = Q;
-        const double u = d.f0 + d.Y * p;
+        pNow = p;
+        return p;
+    }
+    // the port's flow this sample: what the jet meets a travel time from now
+    void flowNow(double u) override {
         hw = (hw + 1) & 8191;
         hist[size_t(hw)] = u;
         uLast = u;
-        src += p * u * dt;
+        src += pNow * u * dt;
+    }
+    double solve(const Drive& d) override {
+        const double p = effortNow();
+        flowNow(d.f0 + d.Y * p);
         return p;
     }
     int params(Param* p) override {

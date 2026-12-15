@@ -1,6 +1,7 @@
 #include "Model.h"
 #include "FmVoice.h"
 #include "Kinds.h"
+#include "Built.h"
 #include "Words.h"
 #include "Dests.h"
 #include "FilterLib.h"
@@ -207,19 +208,20 @@ const double STUTTER_STEPS[numStutterLen] = { 4, 2, 1, 0.5, 4 };
 const char* const OP_TYPE_NAMES[OP_TYPE_COUNT] = { "OFF", "OSC", "FM", "TABLE", "PD", "PLUCK", "SAMPLE", "VOICE", "DRUM", "MANGLE",
                                                    "PHYS", "ADD", "SPECTRA", "VECTOR", "SPLICE", "SHAPER", "FORMANT", "CHAOS", "FM6", "FM4", "PIANO",
 
-                                                   "WIND", "BRASS" }; // (WIND: Reed.cpp; BRASS: Brass.cpp)
+                                                   "WIND", "BRASS", "BUILT" }; // (WIND: Reed.cpp; BRASS: Brass.cpp; BUILT: BuiltKind.cpp)
 // slots per sounding operator (per unison voice, per singer): section 22 has the reasoning
 // (MANGLE: version 3's MANGLE operator, read only by the migration to version 4: it costs nothing and plays as OFF)
 // (2026-12-09, made honest by measuring: a DRUM, 2 before, takes about 90 ns a sample, as a VOICE does: 6)
 const int OP_COST[OP_TYPE_COUNT] = { 0, 1, 1, 3, 1, 2, 2, 6, 6, 0,
                                      4, 6, 12, 4, 3, 2, 6, 2, 4, 3, 6, // (the kinds of section 57, as Kinds.cpp prices them: s88kinds holds the two equal)
-                                     3, 3 }; // (WIND: Reed.cpp; BRASS: Brass.cpp)
+                                     3, 3, 8 }; // (WIND: Reed.cpp; BRASS: Brass.cpp; BUILT: the least an instrument costs, its own estimate below)
 // section 31: an OSC's SUPERSAW is seven saws (3 slots), its ADDITIVE sixteen sines (2); a noise kind one voice whatever
 // the unison (its own generator, one slot); the rest of the library a table read, as an OSC
 int opCost(const Op& o) {
     if (o.type <= OP_OFF || o.type >= OP_TYPE_COUNT) return 0;
     if (o.type == OP_OSC) return o.wave == W_SUPERSAW ? 3 : o.wave == W_ADDITIVE ? 2 : 1;
     if (o.type == OP_TABLE && genOf(o.table) != GEN_NONE) return o.morph.on || o.drive > 0 ? 2 : 1; // (docs/CUBE.md: worked out, not read; moving (a morph, a path), two shapes at once)
+    if (o.type == OP_BUILT) return std::max(OP_COST[OP_BUILT], o.builtSlots); // (Built.h: the instrument's own estimate, set when the song is read)
     return OP_COST[o.type];
 }
 int unisonOf(const Op& o) {
@@ -542,6 +544,8 @@ Op opFrom(const Json& j) {
         const uint8_t* mx = o.type == OP_FM6 ? fmv::MAX6 : fmv::MAX4;
         for (size_t i = 0; i < size_t(o.fmLen) && i < j["fm"].size(); ++i) o.fm[i] = uint8_t(std::clamp(int(j["fm"][i].num(0)), 0, int(mx[i])));
     }
+    if (o.type == OP_BUILT && j["inst"].isObject()) o.inst = j["inst"].dump(); // (BUILT: the user's own instrument, carried in the song)
+    if (o.type == OP_BUILT) o.builtSlots = built::check(built::descOf(o.inst, o.wave)).slots;
     return o;
 }
 
@@ -1040,6 +1044,7 @@ void applyTypeDefaults(Op& o, int type) {
     case OP_FM4: o.pos = 64; o.posY = 64; std::copy(fmv::INIT4, fmv::INIT4 + fmv::LEN4, o.fm.begin()); o.fmLen = fmv::LEN4; break;
     case OP_PIANO: o.pos = 64; o.posY = 64; o.posZ = 64; o.damp = 50; o.snap = 50; break; // (Piano.h: each the table's own; DETUNE 12, dens 50 (the stretch), LID 0 are the defaults the song has)
     case OP_BRASS: o.pos = 90; o.posY = 64; o.posZ = 0; o.damp = 50; o.breath = 0; o.snap = 0; o.cons = 70; break; // (BRASS: Brass.cpp; a trumpet)
+    case OP_BUILT: o.pos = 64; o.posY = 64; o.posZ = 64; o.damp = 50; o.snap = 50; o.cons = 50; o.breath = 50; break; // (BUILT: each knob at its middle, which is the control at its description's value)
     case OP_WIND: o.pos = 104; o.posY = 40; o.posZ = 40; o.damp = 50; o.breath = 8; o.snap = 0; o.cons = 60; o.wave = 2; break; // (WIND: Reed.cpp; a tenor)
     default: break;
     }

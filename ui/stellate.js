@@ -2712,11 +2712,11 @@ const soundTrim = (snd, m) => { const T = trimsNow || B.SOUND_TRIMS || {}; retur
 // can ask for at once (each track's notes sounding together, their release tails included, times what a note of its
 // sound costs) and, where the busiest section asks for more than the pool, thins the dearest sounds first (a unison
 // halved, a choir of four down to two) until it fits.
-B.OP_COST = { OFF: 0, OSC: 1, FM: 1, TABLE: 3, PD: 1, PLUCK: 2, SAMPLE: 2, VOICE: 6, DRUM: 6, PHYS: 4, ADD: 6, SPECTRA: 12, VECTOR: 4, SPLICE: 3, SHAPER: 2, FORMANT: 6, CHAOS: 2, FM6: 4, FM4: 3, PIANO: 6, WIND: 3, BRASS: 3 };
+B.OP_COST = { OFF: 0, OSC: 1, FM: 1, TABLE: 3, PD: 1, PLUCK: 2, SAMPLE: 2, VOICE: 6, DRUM: 6, PHYS: 4, ADD: 6, SPECTRA: 12, VECTOR: 4, SPLICE: 3, SHAPER: 2, FORMANT: 6, CHAOS: 2, FM6: 4, FM4: 3, PIANO: 6, WIND: 3, BRASS: 3, BUILT: 8 };
 B.POOL = 256;
 // a kind's models that take unison (spec 57.2), one flag a model: the engine's table (Kinds.cpp; tests/s88kinds holds the
 // line to it, tests/ui/kinds.js to M.KINDS)
-B.KIND_UNI = { PHYS: [0, 0, 0, 0, 0, 0, 0, 0, 0], ADD: [0, 0], SPECTRA: [0, 0, 0, 0], VECTOR: [0, 1, 1], SPLICE: [1, 1, 1, 1, 1], SHAPER: [1, 1, 1], FORMANT: [1, 1, 0, 0], CHAOS: [0, 0, 0, 0], FM6: [0, 0], FM4: [0, 0], PIANO: [0, 0, 0, 0], WIND: [0, 0, 0, 0], BRASS: [0, 0, 0, 0, 0] };
+B.KIND_UNI = { PHYS: [0, 0, 0, 0, 0, 0, 0, 0, 0], ADD: [0, 0], SPECTRA: [0, 0, 0, 0], VECTOR: [0, 1, 1], SPLICE: [1, 1, 1, 1, 1], SHAPER: [1, 1, 1], FORMANT: [1, 1, 0, 0], CHAOS: [0, 0, 0, 0], FM6: [0, 0], FM4: [0, 0], PIANO: [0, 0, 0, 0], WIND: [0, 0, 0, 0], BRASS: [0, 0, 0, 0, 0], BUILT: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] };
 // the voices an operator sounds (Model.cpp unisonOf, M.unisonOf): its unison, doubled by CHORUS; 1 for those without
 /** @param {Operator} o */
 B.unisonOf = o => {
@@ -2728,7 +2728,8 @@ B.unisonOf = o => {
 };
 // one operator's slots a voice (Model.cpp opCost): an OSC's SUPERSAW 3, ADDITIVE 2
 /** @param {Operator} o */
-B.opCost = o => o.type === 'OSC' ? (o.wave === 27 ? 3 : o.wave === 28 ? 2 : 1) : B.OP_COST[o.type];
+B.BUILT_SLOTS = [20, 10, 32, 11, 26, 20, 22, 14, 28, 15, 13];
+B.opCost = o => o.type === 'BUILT' ? Math.max(B.OP_COST.BUILT, o.inst ? (o.inst.slots | 0) : B.BUILT_SLOTS[Math.min(o.wave | 0, B.BUILT_SLOTS.length - 1)] | 0) : o.type === 'OSC' ? (o.wave === 27 ? 3 : o.wave === 28 ? 2 : 1) : B.OP_COST[o.type];
 // each filter type's slots (model.js M.FILTER_LIB's third field, FilterLib.h's FILTER_INFO; tests/ui/kinds.js checks)
 B.FILTER_COST = [0, 1, 1, 1, 1, 1, 6, 1, 3, 3, 1, 1, 4, 3, 3, 3, 2, 3, 1, 2, 3, 2, 3, 3, 2, 3, 1, 1, 1, 2, 6, 3, 3, 1, 3, 2, 1, 4, 3, 4, 2];
 // the slots one note of a patch takes (Model.cpp patchCost, M.patchCost: the same number, tests/ui/kinds.js)
