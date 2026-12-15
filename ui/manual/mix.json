@@ -78,9 +78,15 @@
       "cmds": ["insert.type", "menu.insertPreset", "insert.bypass", "insert.remove", "insert.mix", "insert.param", "insert.gate", "insert.key", "insert.keyHp", "insert.mode"]
     },
     {
+      "name": "THE PICTURE",
+      "where": "the insert editor, at its left, for an effect that has one",
+      "text": "Most effects show what they do: an echo's repeats on the beat grid, a filter's curve, a drive's bend, a tremolo's swell, a widener's spread. Drag the point on the drawing. Across and up change the settings it names, and the drawing follows. One drag is one undo. The other settings sit beside it. EXPAND, at its corner, opens the effect's cube with its picture beside it.",
+      "cmds": []
+    },
+    {
       "name": "THE SETTING CUBE",
-      "where": "the insert editor, at its left",
-      "text": "An effect's three main settings are one point: drag it to move all three. Each axis counts as you hear it: octaves for a cutoff, decibels for a gain. The other settings sit beside the cube. REC records a drag as the effect's automation, one loop of the pattern. WANDER drifts it. Drop a path from PATHS to play it. EXPAND opens it large, to type values.",
+      "where": "the insert editor, at its left, or behind EXPAND",
+      "text": "An effect's three main settings are one point. An effect with no picture shows it in place; one with a picture keeps it behind EXPAND, the picture large beside it, drawn where the point is. Each axis counts as you hear it: octaves for a cutoff, decibels for a gain. REC records a drag as the effect's automation, one loop of the pattern. WANDER drifts it. Drop a path from PATHS to play it.",
       "cmds": ["insert.path", "insert.wander", "insert.lay"]
     },
     {

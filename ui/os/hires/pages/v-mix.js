@@ -57,14 +57,37 @@ V.fxCube = a => {
       picks: ax.rule === 'step' ? ((q) => q.length <= 24 ? q : undefined)(Array.from({ length: ax.n + 1 }, (_, p) => ({ v: ax.at(p), label: ax.fmt(p) })).filter((q, i, all) => all.findIndex(o => o.label === q.label) === i)) : undefined }); });
   const mv = track ? App.fxPath(s, a, axes) : null, ps = track && V.playing() ? App.playStep(/** @type {number} */ (a.t)) : null, live = ps != null ? App.fxAt(s, a, axes, ps) : null;
   const taps = x.type === 'FIR ECHO' ? M.firTaps(x) : null; // (its kernel, the eight taps the engine reads)
+  // (an effect with a picture: what the cube reads at a place is its picture there, drawn large laid over the page)
+  const pictured = !!App.fxPicture(s, x, x.type === 'USER' ? V.effectRead(V.insertBadge(x).program) : null);
   const tools = (/** @type {string} */ cmd) => track ? { cmd, args: a } : null;
   return { dims: axes.map(ax => ax.rule === 'step' ? clamp(ax.n + 1, 2, 9) : 5), axes: axes.map(ax => ax.label), title: x.type === 'USER' ? V.insertBadge(x).name : x.type, col,
     view: 'slices', views: ['wire', 'slices', 'ribbon'], point, live, fmt: point.map(b => b.fmt),
-    read: taps ? () => ({ wave: (/** @type {number} */ q) => taps[Math.min(7, Math.floor(q * 8))] / 128, label: 'TAPS' }) : null, still: true,
+    read: pictured ? (/** @type {number} */ X, /** @type {number} */ Y, /** @type {number} */ Z) => ({ picture: () => /** @type {PictureDesc} */ (V.fxPicture(a, 'mx.fx.read', {}, [X, Y, Z])) })
+      : taps ? () => ({ wave: (/** @type {number} */ q) => taps[Math.min(7, Math.floor(q * 8))] / 128, label: 'TAPS' }) : null, still: true,
     paths: mv ? [{ places: mv.places, loop: 0, col: K.cube.light(col), name: 'ITS AUTOMATION', live }] : [],
     record: tools('insert.path'), wander: tools('insert.wander'), audition: track ? { cmd: 'sound.audition' } : null,
     keep: mv ? { cmd: 'paths.save', args: { name: String(x.type).slice(0, 12), places: mv.places, loop: 0 }, label: 'KEEP', tip: 'Keep the effect\'s automation in the library' } : null,
     library: track ? { drop: (/** @type {number} */ i) => C.exec('insert.lay', Object.assign({ i }, a)) } : false };
+};
+// An insert's PICTURE (docs/PICTURES.md, docs/HIG.md 14), its face where the effect has one (App.fxPicture: an SPL
+// effect's picture line, a built-in's M.FX_PICTURE): what it does, measured from its own program at its settings (and,
+// while the song plays, where its automation has them), its handles its settings through insert.param, the command the
+// cube's drag uses: a drag one undo step. at: the cube's place, laid over the page (what the cube reads there: no
+// handles, the point is the cube's). Null where it has none: the SETTING cube stays the face.
+V.fxPicture = (a, id, o = {}, /** @type {number[] | undefined} */ at = undefined) => {
+  const s = M.song, x = V.insList(s, a)[a.slot]; if (!x) return null;
+  const badge = x.type === 'USER' ? V.insertBadge(x) : null, pic = App.fxPicture(s, x, badge ? V.effectRead(badge.program) : null); if (!pic) return null;
+  const n = badge ? ((badge.program || { knobs: [] }).knobs || []).length : D.insertParams(x, s).length, ps = badge ? [] : D.insertParams(x, s);
+  const p = Array.from({ length: n }, (_, k) => +C.bind('insert.param', Object.assign({ k }, a)).get() || 0);
+  const track = a.g == null && a.pad == null, axes = App.fxAxes(s, x, badge ? badge.face : null, a);
+  const live = !at && axes && track && V.playing() ? App.fxAt(s, a, axes, /** @type {number} */ (App.playStep(/** @type {number} */ (a.t)))) : null, pos = at || live;
+  const q = p.slice(); if (pos && axes) axes.forEach((ax, i) => { q[ax.k] = ax.of(pos[i]); }); // (the cube's place, or the lanes', as the settings there)
+  const def = (/** @type {number} */ k) => badge ? (badge.program && badge.program.defaults && badge.program.defaults[k] != null ? badge.program.defaults[k] : 50) : (ps[k] && ps[k].def != null ? /** @type {number} */ (ps[k].def) : 50);
+  const handles = at ? [] : pic.hs.map(h => ({ role: h.role, value: h.at(p[h.k]), label: h.ax.label, text: h.ax.fmt(p[h.k]), cmd: 'insert.param', args: Object.assign({ k: h.k }, a), def: h.at(def(h.k)),
+    set: (/** @type {number} */ v, /** @type {string | undefined} */ mg) => C.exec('insert.param', Object.assign({ k: h.k, value: h.of(v) }, a), mg ? { merge: mg } : {}) }));
+  return { kind: pic.kind, data: K.picture.measure(id, pic.src, pic.knobs(q), pic.kind, { bpm: s.bpm, draft: !!pos && !!(K.drag || live) }), handles,
+    col: a.g != null ? V.GROUP_COL[a.g % 2] : G.TRACK[(a.t || 0) % 8], expand: o.expand, touch: o.touch,
+    tip: handles.length === 1 ? 'Drag: ' + handles[0].label : 'What ' + (badge ? badge.name : x.type) + ' does' };
 };
 /** @type {ScrollbarHandle | null} */
 let mixBar = null; // the strips' scroll bar, this frame's (a trackpad over the strips moves it)
@@ -583,11 +606,16 @@ function insert(t, x, y, w, h) {
   if (!it) return;
   // (its SETTING cube at the left, the panel's height: the face, its three settings a point; the other settings beside it,
   // as they were: docs/CUBE.md, "Kernel cubes")
-  const axes = App.fxAxes(M.song, it, it.type === 'USER' ? V.insertBadge(it).face : null, A), cubeK = new Set((axes || []).map(ax => ax.k));
+  // (an effect with a picture: the picture its face, its handles its settings, EXPAND laying its cube over the page with
+  // the picture large beside it; docs/HIG.md 14. The settings its handles move are not bars beside it)
+  const axes = App.fxAxes(M.song, it, it.type === 'USER' ? V.insertBadge(it).face : null, A), pic = V.fxPicture(A, 'mx.fx', { expand: axes ? 'mx.fx' : undefined });
+  const cubeK = new Set(pic ? (pic.handles || []).map(q => /** @type {number} */ ((q.args || {}).k)) : (axes || []).map(ax => ax.k));
   // (an SPL effect with many controls: the cube small, its face and EXPAND, the controls the room beside it)
   const many = it.type === 'USER' && axes ? ((V.insertBadge(it).face || { controls: [] }).controls.length > 7 || r.w < 560) : false;
-  if (axes) { const cw = many ? 64 : Math.round(Math.min(Math.max(2 * r.h, 160), r.w * (it.type === 'USER' ? 0.4 : 0.5)));
-    K.cube('mx.fx', r.x, r.y, cw, r.h, /** @type {CubeDesc} */ (V.fxCube(A))); r = { x: r.x + cw + 6, y: r.y, w: r.w - cw - 6, h: r.h }; }
+  if (axes || pic) { const cw = many ? (pic ? 120 : 64) : Math.round(Math.min(Math.max(2 * r.h, 160), r.w * (it.type === 'USER' ? 0.4 : 0.5)));
+    if (pic && !(axes && U.cubeFocus === 'mx.fx')) K.picture('mx.fx', r.x, r.y, cw, r.h, pic);
+    else K.cube('mx.fx', r.x, r.y, cw, r.h, /** @type {CubeDesc} */ (V.fxCube(A))); // (laid over the page: here only its place)
+    r = { x: r.x + cw + 6, y: r.y, w: r.w - cw - 6, h: r.h }; }
   // A USER insert has two selectors, the insert type and the SPL program (beside the cube, the program's on a row of its own when narrow).
   const user = it.type === 'USER', tw = user ? (axes ? 90 : 122) : Math.max(90, r.w - 5 * 20 - 5 * 3), f = K.flow(r.x, r.y, 3);
   K.pick('mx.itype', f.take(tw), r.y, tw, 18, ib('insert.type', A, () => Math.max(0, D.INSERTS.indexOf(it.type)), { label: axes && tw < 160 ? '' : 'TYPE', opts: App.effectOptions(D.INSERTS, sel.pad != null), def: 0, cols: 4, menuW: 164 }));

@@ -1886,6 +1886,7 @@ end`);
   //             the period read is the last whole one, after the effect has started to sound
   //   field     a centred noise in (every frequency, so no one delay's comb leans it): the left and right levels, the
   //             pan (-1 left to 1 right) and the width (0 the sides alike, 0.5 unrelated, 1 opposite)
+  // o.peek: the picture kept for these knobs, or null, never measured (a page measures at most once a frame: K.picture.measure)
   // o.draft: a quarter of the work (taps at 8 kHz), for a page that measures again while a handle is dragged, so a
   // frame never waits on the whole measure; the whole one taken when the drag lets go (a first probe takes up to about
   // 100 ms, a draft about a quarter of that)
@@ -1893,7 +1894,7 @@ end`);
   /** @type {WeakMap<object, Map<string, PictureData>>} */ const probed = new WeakMap();
   /** @type {WeakMap<object, { ok: boolean, cost: number, memory?: boolean }>} */ const verified = new WeakMap();
   /** @param {S88EffectRead | MicroProg} r @param {ArrayLike<number> | null | undefined} knobs 0..100 each, in knob order @param {PictureKind} kind
-   * @param {{ bpm?: number, sr?: number, beats?: number, period?: number, draft?: boolean }} [o] @returns {PictureData} */
+   * @param {{ bpm?: number, sr?: number, beats?: number, period?: number, draft?: boolean, peek?: boolean }} [o] @returns {PictureData} */
   function probe(r, knobs, kind, o = {}) {
     const prog = /** @type {MicroProg} */ ('prog' in r && r.prog ? r.prog : r), face = 'face' in r ? r.face : null;
     if (!PICTURES.includes(kind)) throw new Error('A picture is taps, response, transfer, cycle or field.');
@@ -1908,6 +1909,7 @@ end`);
     const key = [kind, bpm, sr, beats, period, o.draft ? 'draft' : '', k.join(',')].join('|');
     let memo = probed.get(prog); if (!memo) { memo = new Map(); probed.set(prog, memo); }
     const hit = memo.get(key); if (hit) { memo.delete(key); memo.set(key, hit); return hit; } // (used last: kept longest)
+    if (o.peek) return /** @type {PictureData} */ (/** @type {unknown} */ (null)); // (o.peek: what is kept, or null; nothing measured)
     const spb = 60 * sr / bpm, inc = bpm / (15 * sr);
     /** the program run on a signal, both sides, from the song's start @param {Float32Array} inL @param {Float32Array} [inR] */
     const render = (inL, inR = inL) => {

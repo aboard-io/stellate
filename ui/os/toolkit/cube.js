@@ -372,20 +372,8 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
   for (let i = h0; i < K.hits.length; ++i) { const q = /** @type {any} */ (K.hits[i]); if (!q.float || q.small) continue; const g = Math.min(q.w, q.h); if (!st.m.grab || g < st.m.grab) st.m.grab = g; }
   return;
 
-  // ======================================================================= EXPAND: the corner control
-  // The same corner of every cube 40 px and larger: a small square that lays the cube over the page large (K.cube.overlay),
-  // and on the cube laid over, takes it back. A finger's size by touch
-  function expandCtl() {
-    const s = PIX.ctl, cx = x + w - s - 2, cy = by + 2, cid = id + '.expand', hv = K.isHover(cid), open = !!o.fx;
-    G.fill(cx, cy, s, s, hv ? 'well2' : 'well'); G.frame(cx, cy, s, s, hv ? 'white' : pcol);
-    // (four corners pointing out: larger; pointing in: back)
-    const c = hv ? 'white' : pcol;
-    for (const [qx, qy, dx, dy] of [[cx + 3, cy + 3, 1, 1], [cx + s - 4, cy + 3, -1, 1], [cx + 3, cy + s - 4, 1, -1], [cx + s - 4, cy + s - 4, -1, -1]]) {
-      const ox = open ? qx + dx * 2 : qx, oy = open ? qy + dy * 2 : qy, sx = open ? -dx : dx, sy = open ? -dy : dy;
-      G.fill(Math.min(ox, ox + sx * 2), oy, 3, 1, c); G.fill(ox, Math.min(oy, oy + sy * 2), 1, 3, c); }
-    K.region(cx, cy, s, s, { id: cid, float: true, cursor: 'finger', kind: 'button', cmd: 'cube.focus', args: { id: open ? o.fx.of : id },
-      tip: open ? 'Back to the page as it was (Escape)' : 'Show this cube large, to place it exactly (Enter)', click: () => C().exec('cube.focus', { id: open ? o.fx.of : id }) });
-  }
+  // (EXPAND: the corner control, the module's; on the cube laid over, it takes it back)
+  function expandCtl() { corner(id + '.expand', x, by, w, pcol, !!o.fx, o.fx ? o.fx.of : id); }
 
   // ======================================================================= by touch (o.touch: the least a finger finds)
   // A handle drawn small (the point in WIRE) is given a finger's size to press, round where it is drawn and kept inside
@@ -872,7 +860,7 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
     /** @type {[string, number, number][]} */
     const spec = flatOnly ? [['xy', 0, 1]] : step === 'two' ? [['xy', 0, 1], ['zy', 2, 1]] : r.w / r.h >= 1.6 ? [['xy', 0, 1], ['xz', 0, 2], ['zy', 2, 1]] : [['xy', 0, 1], ['zy', 2, 1], ['xz', 0, 2]];
     // (laid over the screen by touch, what is read is large in the column beside: the pads take its room)
-    const readToo = !!o.read && (flatOnly || step === 'full') && !(o.fx && o.touch), n = spec.length + (readToo ? 1 : 0);
+    const readToo = !!o.read && !(o.read(0, 0, 0) || {}).picture && (flatOnly || step === 'full') && !(o.fx && o.touch), n = spec.length + (readToo ? 1 : 0); // (a picture read is drawn large laid over the page, not in a pad's cell)
     // (each layout's side: a row, two by two, a column)
     const ways = [[n, 1], [2, Math.ceil(n / 2)], [1, n]].filter(([c, q]) => c * q >= n && (c > 1 || n <= 2)).map(([c, q]) => ({ c, q, side: Math.floor(Math.min((r.w - (c - 1) * gap) / c, (r.h - q * 2 * NB - (q - 1) * gap) / q)) }));
     const best = ways.reduce((a0, b0) => b0.side > a0.side ? b0 : a0), side = best.side, cellH = side + 2 * NB;
@@ -1137,6 +1125,21 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
     if (side >= 44 && step === 'full') { axisName(id + '.torus.a', a, c0.x + c0.w - aw - 2, c0.y + c0.h - 7, aw, c0); axisName(id + '.torus.b', b, c0.x + 2, c0.y + 7, bw, c0); }
   }
 }));
+// ======================================================================= EXPAND: the corner control
+// The same corner of every cube 40 px and larger, and of a picture that is an effect's face (K.picture's o.expand): a
+// small square that lays the cube over the page large (K.cube.overlay), and on the cube laid over, takes it back
+/** @param {string} cid the control's id @param {number} x @param {number} y @param {number} w the box's @param {Colour} pcol @param {boolean} open @param {string} of the cube */
+function corner(cid, x, y, w, pcol, open, of) {
+  const s = PIX.ctl, cx = x + w - s - 2, cy = y + 2, hv = K.isHover(cid);
+  G.fill(cx, cy, s, s, hv ? 'well2' : 'well'); G.frame(cx, cy, s, s, hv ? 'white' : pcol);
+  // (four corners pointing out: larger; pointing in: back)
+  const c = hv ? 'white' : pcol;
+  for (const [qx, qy, dx, dy] of [[cx + 3, cy + 3, 1, 1], [cx + s - 4, cy + 3, -1, 1], [cx + 3, cy + s - 4, 1, -1], [cx + s - 4, cy + s - 4, -1, -1]]) {
+    const ox = open ? qx + dx * 2 : qx, oy = open ? qy + dy * 2 : qy, sx = open ? -dx : dx, sy = open ? -dy : dy;
+    G.fill(Math.min(ox, ox + sx * 2), oy, 3, 1, c); G.fill(ox, Math.min(oy, oy + sy * 2), 1, 3, c); }
+  K.region(cx, cy, s, s, { id: cid, float: true, cursor: 'finger', kind: 'button', cmd: 'cube.focus', args: { id: of },
+    tip: open ? 'Back to the page as it was (Escape)' : 'Show this cube large, to place it exactly (Enter)', click: () => C().exec('cube.focus', { id: of }) });
+}
 // ======================================================================= EXPAND: one cube laid over the page, large
 // K.cube.overlay(R, opt): drawn by the screen after the page (over R, the page's rect), for the cube U.cubeFocus names,
 // from the description its page gave it this frame (a cube its page no longer draws closes). The same for every cube:
@@ -1207,8 +1210,17 @@ function overlay(R, opt = {}) {
     if (!lo) delete fo.picks;
     if (lo && opt.num) opt.num(fid + '.fx.f' + a, cx, yy, cw, rowH, fo); else K.field(fid + '.fx.f' + a, cx, yy, cw, K.H, fo);
     yy += (lo ? rowH : K.H) + (lo ? 2 : 4); });
-  const at = st ? st.at : [0, 0, 0], rd = o.read ? o.read(at[0], at[1], at[2]) : null;
-  if (rd && (rd.wave || rd.label)) { const rh = lo ? Math.max(30, Math.min(48, r.y + r.h - yy - 2)) : 64;
+  // (by touch, the path tools under the fields: REC, then a drag of the point is a path; WANDER)
+  if (lo && opt.btn) { const rk = o.recKey || fid, ts = /** @type {ButtonOpts[]} */ ([]);
+    if (o.record && B) ts.push({ cmd: 'cube.rec', args: { id: rk }, label: 'REC', icon: null, on: !!u.cubeRec[rk], col: 'rec', tip: 'Then drag the point: the gesture is a path that loops' });
+    if (o.wander) ts.push({ cmd: o.wander.cmd, args: o.wander.args || {}, label: 'WANDER', icon: null });
+    if (ts.length) { const tw = Math.floor((cw - (ts.length - 1) * 2) / ts.length); ts.forEach((t, i) => /** @type {NonNullable<typeof opt.btn>} */ (opt.btn)(fid + '.fx.t' + i, cx + i * (tw + 2), yy, tw, rowH, t)); yy += rowH + 2; } }
+  const at = st ? st.at : [0, 0, 0], lv = LVof(o, st); let rd = o.read ? o.read(at[0], at[1], at[2]) : null;
+  if (rd && rd.picture && lv) rd = /** @type {NonNullable<CubeDesc['read']>} */ (o.read)(lv[0], lv[1], lv[2]) || rd; // (a picture: where the engine has the point, a path playing)
+  if (rd && rd.picture) { const ph = Math.min(lo ? r.y + r.h - yy - 2 : Math.max(cw, Math.round(r.h * 0.4)), r.y + r.h - yy - (lo ? 2 : 120), Math.round(cw * 1.2));
+    // (what the cube reads at the point: the effect's picture, large, measured there; no handles: the point is the cube's)
+    if (ph >= 40) { K.picture(fid + '.fx.pic', cx, yy, cw, ph, rd.picture()); yy += ph + gap; } }
+  else if (rd && (rd.wave || rd.label)) { const rh = lo ? Math.max(30, Math.min(48, r.y + r.h - yy - 2)) : 64;
     if (yy + rh <= r.y + r.h) { G.fill(cx, yy, cw, rh, 'well'); G.frame(cx, yy, cw, rh, col);
       if (rd.wave) { const fn = rd.wave, tt = K.still || o.still ? 0 : K.now() / 1000; G.waveArt(q => fn((q + tt * 0.6) % 1), cx + 4, yy + 4, cw - 8, rh - (rd.label ? 18 : 8), rd.col || col, PIX.read); }
       if (rd.label) { const s0 = String(rd.label), fnt = G.tw(s0, 'big') <= cw - 8 && !rd.wave ? 'big' : G.tw(s0, 'ui') <= cw - 8 ? 'ui' : 'small'; K.elide(fid + '.fx.read', cx + 4, rd.wave ? yy + rh - 8 : yy + rh / 2, cw - 8, s0, 'white', fnt, 'center'); }
@@ -1234,6 +1246,8 @@ K.cube.VIEWS = VIEWS;
 K.cube.PIX = PIX;
 K.cube.LADDER = LADDER;
 K.cube.overlay = overlay;
+// a picture's EXPAND (K.picture o.expand): the cube's own corner at its top right, for cube id; the corner's side
+K.cube.corner = (id, x, y, w, col) => { corner(id + '.expand', x, y, w, light(col), false, id); return PIX.ctl; };
 K.cube.NAMES = NAMES;
 K.cube.norm = norm; // (a bound value as the cube's 0..127)
 K.cube.viewsOf = viewsOf;

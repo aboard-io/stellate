@@ -579,7 +579,31 @@ V.pixelView=(d,frame,x,y,w,h)=>{
 const envelopes=new WeakMap();
 /** @param {EffectDraft} d */
 const previewCommand=d=>d.design?'design.preview':'spl.effect';
-V.effectScope=(d,x,y,w,h)=>{
+// An effect's PICTURE in the editor (docs/PICTURES.md): what it does, measured from the code as it stands at the knobs
+// as they are; its handles the knobs (held: none). A box wide for its height puts it at the right, else at the top.
+/** @param {S88EffectRead} read @param {number[]} values @param {string} id @param {Rect} b @param {((k:number,v:number)=>void)|null} set @returns {Rect} what is left */
+V.effectPicture=(read,values,id,b,set)=>{
+  const pf=read.face.picture;
+  if (!pf || b.w<40 || b.h<40) return b;
+  const across=b.w>=b.h*1.6, side=across?Math.min(Math.round(b.h*1.5),Math.floor(b.w*0.45)):Math.min(b.w,Math.floor(b.h*0.55));
+  const box=across?{x:b.x+b.w-side,y:b.y,w:side,h:b.h}:{x:b.x,y:b.y,w:b.w,h:side};
+  const knobs=read.knobs.map((_,k)=>values[k]??read.prog.defaults?.[k]??50);
+  const handles=set?pf.handles.map(q=>{const c=read.face.controls[q.k];return {role:q.role,value:knobs[q.k]/100,label:c.label.toUpperCase(),text:V.faceValue(c,knobs[q.k],100),
+    cmd:'spl.effect',args:{k:q.k},def:(read.prog.defaults?.[q.k]??50)/100,set:(/** @type {number} */ v)=>set(q.k,Math.round(v*100))};}):[];
+  K.picture(id,box.x,box.y,box.w,box.h,{kind:pf.kind,data:K.picture.measure(id,read,knobs,pf.kind,{bpm:M.song.bpm||120}),handles,col:'select',
+    touch:G.mode==='lores'?V.lo.MIN:0,tip:'What '+(read.face.title||read.name)+' does'});
+  return across?{x:b.x,y:b.y,w:b.w-side-4,h:b.h}:{x:b.x,y:b.y+side+4,w:b.w,h:b.h-side-4};
+};
+// (the last effect whose code read, its knobs: a parse error keeps its picture)
+let goodPicture=/** @type {{read:S88EffectRead,values:number[]}|null} */ (null);
+/** @param {EffectDraft|null} d */
+const pictureOf=d=>{
+  const read=d?d.read:A.effectPlan(U.spl.src);
+  if (read) goodPicture=read.face.picture?{read,values:d?d.values:goodPicture?.read.name===read.name?goodPicture.values:[]}:null;
+  return goodPicture;
+};
+V.effectScope=(d,x,y,w,h,held=false)=>{
+  ({x,y,w,h}=V.effectPicture(d.read,d.values,held?'sp.effect.held':'sp.effect.pic',{x,y,w,h},held?null:(k,value)=>C.exec(previewCommand(d),{k,value})));
   const live=A.testSound.draft===d && A.testSound.plot;
   if (live && live.read===d.read) d={...d,...live};
   if (d.read.face.bands) {
@@ -848,7 +872,7 @@ function heldEffect(d,x,y,w,h) {
   const r=K.panel(x,y,w,h,'LAST VALID SOUND',{icon:'speaker'});
   const left=r.x+4, width=r.w-8;
   K.elide('dz.t826', left, r.y+12, width, d.read.name, 'ink', 'ui');
-  V.effectScope(d,left,r.y+26,width,128);
+  V.effectScope(d,left,r.y+26,width,128,true);
   const note='The loop is playing the last working version. Finish the effect to hear your changes.';
   G.wrap(note,width,'ui').forEach((s,i)=>K.elide('dz.t829', left, r.y+172+i*15, width, s, 'ink', 'ui'));
 }
@@ -859,7 +883,8 @@ function effectPanel(r,d,field) {
   let y=r.y+4;
   K.button('sp.effect',d?x+w-26:x,y,d?26:w,18,{cmd:'spl.effect',icon:d?'studyAgain':'pMix',
     label:d?'':'PREVIEW',primary:!d,tip:d?'Restore the script settings':'Preview the controls on a private DSP-88'});
-  if (!d) return;
+  if (!d) { const g=pictureOf(null); if (g) V.effectPicture(g.read,g.values,'sp.effect.pic',{x,y:y+24,w,h:Math.min(120,bottom-y-28)},null); return; } // (as the code is edited; a parse error keeps the last that read)
+  pictureOf(d);
   const dual=d.side!==undefined;
   K.button('sp.effect.signal',x,y,dual?70:84,18,V.signalButton(d));
   if (dual) K.button('sp.effect.side',x+74,y,w-104,18,V.sideButton(d));
@@ -1086,6 +1111,8 @@ function scriptSide(x, y, w, h, field) {
   }
   const effect=A.effectPlan(U.spl.src);
   if (effect) return effectPanel(K.panel(x,y,w,h,effect.face.title||effect.name,{icon:A.splIcon(U.spl.src)||'pMix'}),current?A.effectDraft():null,field);
+  // (an effect whose code does not read: the last that did, its picture kept)
+  if (goodPicture && /^\s*effect\s+\S/m.test(U.spl.src)) return effectPanel(K.panel(x,y,w,h,goodPicture.read.face.title||goodPicture.read.name,{icon:'pMix'}),null,field);
   if (A.voiceScript(U.spl.src)) return voicePanel(K.panel(x,y,w,h,'VOICE',{icon:A.splIcon(U.spl.src)||'pSound'}),current?A.voiceDraft():null);
   const pixel=A.pixelPlan(U.spl.src);
   if (!current && (pixel || A.pictureScript(U.spl.src))) {

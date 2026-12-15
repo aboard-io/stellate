@@ -704,6 +704,19 @@ M.FX_CUBE = {
   LIMITER: ['input lin', 'ceiling lin', 'release lin'], 'FREQ SHIFT': ['shift lin', 'feedback lin', 'spread lin'],
   'DIODE CLIP': ['drive lin', 'tone lin', 'asym lin'],
 };
+// Each built-in insert's PICTURE (docs/PICTURES.md), where it can be measured: its kind, then each handle a setting's id and
+// its role. The probe runs the insert's own port to the DSP-88's microcode (S88Micro.PORTED, written from its SPL twin,
+// held to the C++ by tests/s88micro.cpp), so the picture is what the insert does; the handles are its twin's (the
+// `handle` lines of ui/spl/effects). An insert not here keeps its SETTING cube as its face (docs/PICTURES-EFFECTS.md).
+M.FX_PICTURE = {
+  ECHO: 'taps time across feedback up', 'PING-PONG': 'taps time across feedback up',
+  FILTER: 'response cutoff across res up', WAH: 'response position across q up', EXCITER: 'response freq across amount up',
+  FORMANT: 'response size across res up', 'LO-FI': 'response tone across',
+  DRIVE: 'transfer drive across bite up', CRUSHER: 'transfer drive across bits up', COMPRESSOR: 'transfer threshold across ratio up', TAPE: 'transfer drive across',
+  TREMOLO: 'cycle depth up rate width', AUTOPAN: 'cycle depth up rate width',
+  ENSEMBLE: 'cycle depth up rate width', FLANGER: 'cycle depth up rate width',
+  DOUBLER: 'field spread width', WIDER: 'field width up',
+};
 /** @type {InsertType} */ (M.INSERT_TYPES.find(x => x.name === 'COMPRESSOR')).keyed = true; // (section 35: a KEY: another track, a pad, a high-pass)
 M.MAX_INSERTS = 3;
 // ---- the MXA-88 desk (section 35): two GROUP buses; a kit pad's strip (one insert, no CHOPPER: no ring for it)

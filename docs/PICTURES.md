@@ -100,5 +100,38 @@ text (the value said in units), unit, cmd, args, dir, def }`.
   and guides 1 px. A handle is a 7 px square outlined 1 px dark, grabbed at least 13 px and 4 px past what is drawn,
   and its grab stays inside the frame's 1 px line (`K.picture.state(id).box` is the frame).
 
-`K.picture.state(id).m` reports what the last frame drew, for the tests: `tests/picture.test.mjs` covers the grammar
-and the probe, and `tests/ui/picture-kit.js` covers the kit.
+- **EXPAND** (`o.expand`, a cube's id): the cube's own 13 px corner (`K.cube.corner`) at the top right, its column kept
+  clear of the drawing and the rails. **Touch** (`o.touch`): every grab at least that, `LO.MIN` on LO-RES.
+- **Measuring.** `K.picture.measure(id, src, knobs, kind, o)` asks the probe for what it keeps first (`o.peek`), and
+  measures at most once a frame for the whole screen. A picture whose turn has not come shows the last it had of the
+  same program until the next frame. It measures a draft while its handle is dragged, or while `o.draft` is set by the
+  page, as when a cube's point is dragged or a path plays.
+
+`K.picture.state(id).m` reports what the last frame drew, and `.data` what it was measured as, for the tests.
+`tests/picture.test.mjs` covers the grammar and the probe, `tests/ui/picture-kit.js` the kit, and
+`tests/ui/picture-faces.js` the faces on MIX, the built-ins' table and the SPL editor.
+
+## The face of an effect (docs/HIG.md 14)
+
+On HI-RES and LO-RES MIX, an insert whose effect has a picture shows it where its SETTING cube was (`V.fxPicture`,
+ui/os/hires/pages/v-mix.js; `A.fxPicture`, ui/os/app/mix.js):
+
+- **What is measured.** An SPL effect (USER) is measured from its own read (`V.effectRead`), at its knobs. A built-in is
+  measured from its port (`S88Micro.PORTED`), with its kind and handles from `M.FX_PICTURE` (ui/model.js), beside
+  `M.FX_CUBE`. Each entry is `kind id role [id role ...]`. A list setting is read across the knob's whole range, as the
+  port reads it (index × 100 / (n - 1)). The probe is given the song's tempo. While the song plays, the cube's three
+  settings are read where the insert's automation lanes have them (`A.fxAt`), so a recorded path moves the picture.
+- **Handles.** Each handle runs `insert.param`, the command the cube's drag uses, with the drag's merge key, so a drag
+  is one undo step. Its value is said in the cube's units (`FxAxis.fmt`). The settings the handles move are not drawn
+  as bars beside it, and the others are.
+- **EXPAND.** The picture carries the cube's corner (`mx.fx.expand`). On LO-RES, EXPAND is a button beside the picture
+  (`lo.mx.ic.t0`). When the cube is laid over, the page draws the cube in the picture's place, so the overlay has its
+  description, and the overlay draws the cube's read. For an effect with a picture, that read is the picture measured
+  at the cube's point (`CubeRead.picture`), drawn large in the right column, at the live point while a path plays. It
+  has no handles, since the point belongs to the cube. On LO-RES the overlay adds REC and WANDER under the fields. An
+  effect with no picture keeps its cube as its face, as before.
+- **The SPL editor.** The effect preview (`V.effectScope`, ui/os/hires/pages/v-design.js) shares its box with the
+  picture of the draft's code at the draft's knobs (`V.effectPicture`): at the right of a wide box, or at the top of a
+  tall one. Its handles turn the knobs (`spl.effect`, or `design.preview`). The preview held while the code is broken
+  has no handles. Before PREVIEW, the code as it is read is drawn at the last knobs. A parse error keeps the last
+  picture that read. LO-RES SCRIPT draws the same picture through `V.effectScope`.

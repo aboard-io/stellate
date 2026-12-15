@@ -342,16 +342,17 @@ module.exports = (H, assert) => {
         C.exec('insert.add', { t, type }); U.mix.slot = 0; H.frames(2); assert.deepStrictEqual(textLint(), [], 'MIX, ' + type + ' beside its cube: the text lint');
         // (each axis named on the face at least once: a long name over one pad never leaves another unnamed; a name gives
         // way to the point's handles, so CONVOLVER's, its point in the corners, may go unnamed)
-        if (type === 'CONVOLVER') continue; const G = window.S88G; G.texts = []; G.clips = []; H.frames(1); const said = G.texts.map(q => String(q.s)); G.texts = null; const pad = H.hit('mx.fx.xy');
+        if (type === 'CONVOLVER' || H.hit('mx.fx.pt')) continue; /* (WAH's face is its picture: tests/ui/picture-faces.js) */ const G = window.S88G; G.texts = []; G.clips = []; H.frames(1); const said = G.texts.map(q => String(q.s)); G.texts = null; const pad = H.hit('mx.fx.xy');
         for (const name of V.fxCube({ t, slot: 0 }).axes) assert(said.includes(name), type + ': ' + name + ' named on the face (' + (pad ? 'its pads drawn' : 'no pads') + ')'); }
-      while (V.inserts(M.song.tracks[t]).length) C.exec('insert.remove', { t, slot: 0 }); C.exec('insert.add', { t, type: 'FILTER' });
+      // (MULTIMODE: an effect with no picture keeps its cube as its face; tests/ui/picture-faces.js has the pictures)
+      while (V.inserts(M.song.tracks[t]).length) C.exec('insert.remove', { t, slot: 0 }); C.exec('insert.add', { t, type: 'MULTIMODE' });
       U.cubeView = {}; U.cubeSel = {}; U.cubeFocus = null; U.mix.slot = 0; H.page('mix'); C.exec('mix.view', { v: 0 }); H.frames(2);
-      const pad = H.hit('mx.fx.xy'); assert(pad, 'the FILTER\'s cube on MIX: SLICES, its X-Y pad');
-      assert(!H.hit('mx.ip0') && !H.hit('mx.ip1') && !H.hit('mx.ip2') && H.hit('mx.ip3') && H.hit('mx.imix'), 'its three settings are the point; RATE and MIX stay beside it');
+      const pad = H.hit('mx.fx.xy'); assert(pad, 'the MULTIMODE\'s cube on MIX: SLICES, its X-Y pad');
+      assert(!H.hit('mx.ip0') && !H.hit('mx.ip1') && !H.hit('mx.ip2') && H.hit('mx.ip3') && H.hit('mx.imix'), 'its three settings are the point; DRIVE and MIX stay beside it');
       lints('MIX, an effect\'s cube'); assert.deepStrictEqual(textLint(), [], 'the text lint');
       const P = () => M.song.tracks[t].inserts[0].p || [], p0 = P().slice(); let n = steps();
       H.drag(...H.center(pad), pad.x + pad.w - 6, pad.y + 6); H.frames(2);
-      assert(P()[0] > (p0[0] ?? 55) && P()[1] > (p0[1] ?? 50), 'right and up: CUTOFF and RESONANCE up: ' + JSON.stringify(P()));
+      assert(P()[0] > (p0[0] ?? 60) && P()[1] > (p0[1] ?? 30), 'right and up: CUTOFF and RESONANCE up: ' + JSON.stringify(P()));
       assert.strictEqual(steps(), n + 1, 'the drag: one undo step'); V.undo(); assert.deepStrictEqual(P(), p0, 'undone');
       // REC's gesture: the effect's automation, lanes INSERT 1 P1..P3 one round a pattern
       const a = { t, slot: 0 }, pat = () => M.song.tracks[t].patterns[M.song.tracks[t].cur || 0]; n = steps();

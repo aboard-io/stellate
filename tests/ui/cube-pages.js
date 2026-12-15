@@ -53,7 +53,9 @@ module.exports = (H, assert) => {
     ['NOTES', () => { V.selectTrack(M.song.tracks.findIndex(x => x.mode === 3)); U.pad = 0; H.page('notes'); U.roll.rhythm = false; C.exec('rhythm.show', {}); }],
     ['PLACE', () => { [1, 0].forEach(t => { V.selectTrack(t); C.exec('place.render', { value: 'PHONES' }); }); H.page('place'); }],
     ['MIX', () => { V.selectTrack(0); H.page('mix'); C.exec('mix.view', { v: 1 }); }],
-    ['an effect', () => { V.selectTrack(1); while (V.inserts(M.song.tracks[1]).length) C.exec('insert.remove', { t: 1, slot: 0 }); C.exec('insert.add', { t: 1, type: 'DRIVE' }); U.mix.slot = 0; H.page('mix'); C.exec('mix.view', { v: 0 }); }, 'mx.fx'],
+    ['an effect', () => { V.selectTrack(1); while (V.inserts(M.song.tracks[1]).length) C.exec('insert.remove', { t: 1, slot: 0 }); C.exec('insert.add', { t: 1, type: 'MULTIMODE' }); U.mix.slot = 0; H.page('mix'); C.exec('mix.view', { v: 0 }); }, 'mx.fx'],
+    // (an effect whose face is its picture: the same corner, on the picture, lays its cube over the page)
+    ['an effect\'s picture', () => { V.selectTrack(1); while (V.inserts(M.song.tracks[1]).length) C.exec('insert.remove', { t: 1, slot: 0 }); C.exec('insert.add', { t: 1, type: 'DRIVE' }); U.mix.slot = 0; H.page('mix'); C.exec('mix.view', { v: 0 }); }, 'mx.fx', undefined, true],
     ['FORM', () => { C.exec('section.select', { k: 0 }); H.page('arrange'); C.exec('arrange.view', { v: 2 }); }],
     ['PERFORM', () => { C.exec('section.select', { k: 0 }); H.page('perform'); }],
     ['DJ', () => { H.page('dj'); }, null, 'the decks, not the song'],
@@ -63,10 +65,10 @@ module.exports = (H, assert) => {
   T['cube pages: every page\'s cube has EXPAND at its corner; it lays the cube over the page, the lints hold; a typed value one undo step, Shift drags a tenth, Escape closes'] = async () => {
     const start = V.clone(M.song), was = K.still; K.still = true;
     try {
-      for (const [name, open, want, noUndo] of PAGES) try {
+      for (const [name, open, want, noUndo, pic] of PAGES) try {
         V.setSong(V.clone(start)); U.cubeView = {}; U.cubeSel = {}; U.cubeFocus = null; open(); H.frames(2);
         const ex = want ? H.hit(want + '.expand') : K.hits.find(h => /\.expand$/.test(h.id) && h.cmd === 'cube.focus'); assert(ex, name + ': an EXPAND');
-        const id = ex.id.replace(/\.expand$/, ''), box = K.cube.state(id).box;
+        const id = ex.id.replace(/\.expand$/, ''), box = (pic ? K.picture.state(id) : K.cube.state(id)).box;
         assert(ex.w >= 13 && ex.x + ex.w <= box.x + box.w && ex.x + ex.w >= box.x + box.w - 4 && ex.y <= box.y + 20, name + ': at the top right corner');
         const song0 = JSON.stringify(M.song);
         H.clickId(ex.id); H.frames(1); assert.strictEqual(U.cubeFocus, id, name + ': laid over the page');

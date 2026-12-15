@@ -90,3 +90,35 @@ repeat on the window's end kept, ECHO's Tone shading its repeats.
 | none | 13 |
 | **SPL effects** | **47** |
 | patches (no interface lines) | 17 |
+
+## The built-in inserts
+
+The engine's 57 insert types (`M.FX_CUBE`) are C++, not SPL. A built-in has a picture where the probe can run a program
+that sounds as it does. That is its port to the DSP-88's microcode (`S88Micro.PORTED`, ui/os/core/micro-ported.js,
+written by tools/make_micro_ports.mjs from an SPL twin with `@insert`, and held to the C++ by tests/s88micro.cpp). Its
+picture and handles are its twin's (`M.FX_PICTURE`, ui/model.js, one line a type, checked against the twin by
+tests/ui/picture-faces.js). Its settings reach the port's knobs in the same order. A list is read across the knob's
+whole range. Elsewhere it keeps its SETTING cube as its face.
+
+| Built-in | Face | Why |
+|---|---|---|
+| ECHO | taps: TIME across, FEEDBACK up | Ported (twin: machine-echo). Tone gets no shade: most of its range is above what the taps probe hears. |
+| PING-PONG | taps: TIME across, FEEDBACK up | Ported (twin: ping-pong). |
+| FILTER | response: CUTOFF across, RESONANCE up | Ported (twin: filter). Low-pass only: on another mode (band, high) the port is not the insert, so the cube is the face. |
+| WAH | response: POSITION across, Q up | Ported (twin: wah). |
+| EXCITER | response: FREQ across, AMOUNT up | Ported (twin: exciter). |
+| FORMANT | response: SIZE across, RESONANCE up | Ported (twin: formant). |
+| LO-FI | response: TONE across | Ported (twin: lo-fi). |
+| DRIVE | transfer: DRIVE across, BITE up | Ported (twin: drive). |
+| CRUSHER | transfer: DRIVE across, BITS up | Ported (twin: crusher). |
+| COMPRESSOR | transfer: THRESHOLD across, RATIO up | Ported (twin: compressor). Measured against its own input; the picture does not show a KEY it listens to. |
+| TAPE | transfer: DRIVE across | Ported (twin: tape). |
+| TREMOLO | cycle: DEPTH up, RATE width | Ported (twin: amp-tremolo). |
+| AUTOPAN | cycle: DEPTH up, RATE width | Ported (twin: autopan). |
+| ENSEMBLE | cycle: DEPTH up, RATE width | Ported (twin: ensemble). |
+| FLANGER | cycle: DEPTH up, RATE width | Ported (twin: flanger). |
+| DOUBLER | field: SPREAD width | Ported (twin: doubler). |
+| WIDER | field: WIDTH up | Ported (twin: wider). |
+| TRANCE GATE | cube | Ported, but the port's steps are all open: the insert's own sixteen steps (`insert.gate`) are not in it, so a picture would show a gate the insert does not play. Its steps are drawn under the face. |
+| CHOPPER, DE-ESSER, NOISE GATE, TRANSIENT, SPONSOR DUCK, RING MOD, VHS, VINYL | cube | Ported, but their twins have no picture, for the reasons in the table above. |
+| FUZZ, HARMONIZER, VOCODER, SPRING, ROTARY, SPACE, RESONATOR, HALL, PLATE, ROOM, GATED, SHIMMER, REVERSE, TAPE ECHO, PHASER, PING-PONG II, MAIL ECHO, LAUGH TRACK, AUTO-TALENT, SHOEBOX, MULTIMODE, CONVOLVER, FIR ECHO, BBD, HALL 16, TANK, CLOUD, MULTIBAND, LIMITER, FREQ SHIFT, DIODE CLIP | cube | Not ported: no program the probe can run sounds as the insert does. Drawing them from their settings would not show what they do. A twin of the same name (fuzz-2x, diode-wdf, look-comp) is a different effect, not a port. |

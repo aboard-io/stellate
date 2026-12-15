@@ -2,8 +2,19 @@
 (function () {
 'use strict';
 const V = window.S88V, G = window.S88G, K = window.S88K, A = window.S88App, C = window.S88C;
-/** @type {WeakMap<MicroProg, {source: string, face: EffectFace | null}>} */
+/** @type {WeakMap<MicroProg, {source: string, face: EffectFace | null, read: S88EffectRead | null}>} */
 const cache = new WeakMap();
+/** an SPL program read once for each source: its face, and the read a picture is measured from @param {MicroProg} p */
+const readOf = p => {
+  const prior = cache.get(p);
+  if (prior?.source === p.spl) return prior;
+  let read = null;
+  try { read = window.S88Effect.from(A.designText(p)); }
+  catch { /* Legacy programs can still use the generic controls. */ }
+  const got = { source: String(p.spl), face: read ? read.face : null, read };
+  cache.set(p, got);
+  return got;
+};
 V.effectFace = p => {
   if (p?.tool !== 'MUSIC EFFECT') return null;
   if (p.graph?.controls) {
@@ -12,14 +23,10 @@ V.effectFace = p => {
       controls[i] || { label, tip: '', scale: 'linear', low: 0, high: 100, unit: '' }) };
   }
   if (!p.spl) return A.studioFace(p);
-  const prior = cache.get(p);
-  if (prior?.source === p.spl) return prior.face;
-  let face = null;
-  try { face = window.S88Effect.from(A.designText(p)).face; }
-  catch { /* Legacy programs can still use the generic controls. */ }
-  cache.set(p, { source: p.spl, face });
-  return face;
+  return readOf(p).face;
 };
+// (an SPL effect's read, for its picture: S88Effect.probe runs its program)
+V.effectRead = p => p?.tool === 'MUSIC EFFECT' && p.spl && !p.graph?.controls ? readOf(p).read : null;
 // Scripts keep numeric units for copying. A played pitch reads like the
 // test key, with the offset in cents for in-between knob positions.
 V.faceValue = (c,value,max) => {

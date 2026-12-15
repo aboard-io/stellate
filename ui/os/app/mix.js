@@ -633,6 +633,25 @@ A.fxAxes = (s, x, face, where) => {
   const ks = specs.map(sp => ps.findIndex(q => q.id === sp.id)); if (specs.length < 3 || ks.some(k => k < 0)) return null;
   return specs.map((sp, i) => { const q = ps[ks[i]]; return fxAxis(ks[i], q.label, q.list ? 'step' : sp.rule, sp.c, q.list, q.max != null && !q.list ? q.max : 100); });
 };
+/** an insert's PICTURE (docs/PICTURES.md): what it does, measured from its own program, and the settings its handles
+ * move. An SPL effect's own `picture` and `handle` lines (USER: read, its S88Effect read); a built-in's by M.FX_PICTURE,
+ * measured from its port (S88Micro.PORTED) at its first mode, the port's own. Null where neither: the cube stays its face.
+ * knobs(p): the program's knobs 0..100 from the stored settings (a list's index across the knob's whole range, as the
+ * port reads it); each handle's at(p) its place 0..1, of(v) the stored value there, ax its units (FxAxis.fmt)
+ * @param {Song} s @param {Insert | null | undefined} x @param {S88EffectRead | null} [read] @returns {FxPicture | null} */
+A.fxPicture = (s, x, read) => {
+  if (!x || !x.type || x.type === 'OFF') return null;
+  if (x.type === 'USER') { const f = read && read.face; if (!read || !f || !f.picture) return null; const cs = f.controls;
+    return { kind: f.picture.kind, src: read, knobs: p => p.slice(), hs: f.picture.handles.filter(h => cs[h.k]).map(h => ({ role: h.role, k: h.k, ax: fxAxis(h.k, cs[h.k].label, ruleOf(cs[h.k]), cs[h.k], undefined, 100), at: (/** @type {number} */ p) => clamp(p / 100, 0, 1), of: (/** @type {number} */ v) => clamp(Math.round(v * 100), 0, 100) })) }; }
+  const spec = M.FX_PICTURE && M.FX_PICTURE[x.type], prog = window.S88Micro.PORTED && window.S88Micro.PORTED[x.type];
+  if (!spec || !prog || (A.insModes(x.type).length && (x.mode | 0) !== 0)) return null; // (another mode than the port's: the cube)
+  const ps = D.insertParams(x, s), w = spec.trim().split(/\s+/), units = (M.FX_CUBE[x.type] || []).map(axisSpec);
+  const top = (/** @type {number} */ k) => ps[k].list ? ps[k].list.length - 1 : ps[k].max != null ? /** @type {number} */ (ps[k].max) : 100;
+  /** @type {FxPictureHandle[]} */ const hs = [];
+  for (let i = 1; i + 1 < w.length; i += 2) { const k = ps.findIndex(q => q.id === w[i]); if (k < 0) return null; const q = ps[k], n = top(k), sp = units.find(u => u.id === q.id);
+    hs.push({ role: /** @type {PictureRole} */ (w[i + 1]), k, ax: fxAxis(k, q.label, q.list ? 'step' : sp ? sp.rule : 'lin', sp ? sp.c : null, q.list, n), at: p => clamp(p / Math.max(1, n), 0, 1), of: v => clamp(Math.round(v * n), 0, n) }); }
+  return { kind: /** @type {PictureKind} */ (w[0]), src: prog, knobs: p => ps.map((q, k) => clamp(p[k] != null ? p[k] : q.def != null ? q.def : 50, 0, top(k)) * 100 / Math.max(1, top(k))), hs };
+};
 /** the lanes an insert's settings are automated by: INSERT n Pk (a track's insert; a GROUP's or a pad's have none) @param {InsWhere & { slot?: number }} a @param {number} k */
 const fxDst = (a, k) => 'INSERT ' + ((a.slot | 0) + 1) + ' P' + (k + 1);
 /** the pattern the automation is in: the track's in front @param {Song} s @param {number} t */

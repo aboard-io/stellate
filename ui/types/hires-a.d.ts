@@ -89,7 +89,9 @@ interface S88ScreenApi {
   pixelView(d:PixelDraft,frame:PixelFrame,x:number,y:number,w:number,h:number):void;
   pixelChannel(plan:PixelPlan):ButtonOpts;
   draftControl(id:string,r:Rect,c:FaceControl,j:number,value:number,def:number,cmd?:'spl.voice'|'spl.picture'|'spl.effect'|'design.preview'|'design.setting'):void;
-  effectScope(d:EffectDraft,x:number,y:number,w:number,h:number):void;
+  effectScope(d:EffectDraft,x:number,y:number,w:number,h:number,held?:boolean):void;
+  /** an effect's picture in the editor, measured from its code at its knobs; what of the box is left */
+  effectPicture(read:S88EffectRead,values:number[],id:string,b:Rect,set:((k:number,v:number)=>void)|null):Rect;
   effectSettings(d:EffectDraft):{k:number;heading:string;control:FaceControl;value:number;def:number}[];
   effectButton(d:EffectDraft,dry:boolean):ButtonOpts;
   effectTip(d:EffectDraft):string;
@@ -109,6 +111,8 @@ interface S88ScreenApi {
   faceValue(c: FaceControl, value: number, max: number): string;
   insertBadge(it: Insert): {name:string; icon:string; glyph:string; program:MicroProg | null; face:EffectFace | null};
   effectFace(p?: MicroProg | null): EffectFace | null;
+  /** an SPL program's read (its face and compiled program), for its picture; null for none */
+  effectRead(p?: MicroProg | null): S88EffectRead | null;
   effectControl(id: string, r: Rect, c: FaceControl, where: CommandArgs, def: number, col: Colour): void;
   scriptKeys(o:ScriptWidget, x:number, y:number, w:number, h:number):void;
   scriptLevels(view: ScriptPanel, x:number, y:number, w:number, h:number): void;
@@ -145,6 +149,8 @@ interface S88ScreenApi {
   placeCube(): CubeDesc;
   /** (v-mix.js) the insert's SETTING cube: its three settings a point, its automation a path; null where it has none */
   fxCube(a: InsWhere & { slot: number }): CubeDesc | null;
+  /** an insert's PICTURE as its face: measured at its settings (where a path has them, playing), its handles its settings; null: the cube is its face */
+  fxPicture(a: InsWhere & { slot: number }, id: string, o?: { touch?: number, expand?: string }, at?: number[]): PictureDesc | null;
   /** (v-chords.js) the harmony cube of progression p: the 24 triads, the sequence a path, HOME a mark, the moves as arrows */
   harmonyCube(id: string, x: number, y: number, w: number, h: number, p: number): void;
   /** the harmony cube of sequence p as K.cube takes it (LO-RES CHORDS draws it bare) */

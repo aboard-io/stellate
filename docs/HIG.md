@@ -193,7 +193,8 @@ three or it stays bars: a small move makes a small change; each axis has a name 
 (DENSITY, not PARAM 2); the corners can be shown. A group of bars that passes folds behind its cube: the cube is
 the face, the bars are under MORE.
 
-**An effect's face is its SETTING cube.** Every insert's three most musical settings (data beside its definition:
+**Every effect has a SETTING cube.** It is the face of an effect with no picture, and behind EXPAND for one with a
+picture (rule 14). Every insert's three most musical settings (data beside its definition:
 `M.FX_CUBE`, or an SPL effect's `cube` line) are its point, and each axis says how it is read: STEP (a delay's
 divisions, a list), octaves (a cutoff), decibels (a gain), decay (feedback, as repeats), slope (a ratio). The other
 settings stay beside it as bars (on LO-RES under it). Its path is the effect's automation: its lanes, one round a pattern.
@@ -274,3 +275,28 @@ held gesture recorded as a path. Lists and fields remain only for what is not a 
 
 **Where no cube.** A page whose values fail the test says so in docs/SIMPLIFY.md and stays bars. A forced cube is
 worse than a slider.
+
+## 14. Pictures
+
+An effect's face shows what it does, measured from its own program (docs/PICTURES.md). Its handles sit on the
+drawing.
+
+**When a picture, a cube or bars.** A picture when the effect's sound has a shape that its knobs move: repeats in time
+(taps), gain against frequency (response), out against in (transfer), one period of a movement (cycle), a place
+(field). An SPL effect names it (`picture`, `handle`); a built-in takes its port's, by data (`M.FX_PICTURE`). An effect
+whose sound has no such shape (chance, noise, pitch, a key it listens to) has its SETTING cube as its face. Values
+that are neither a shape nor a place stay bars. No radar, and nothing drawn that can be dragged but means nothing.
+
+**Sizes.** By the shorter side: under 40 px a glyph; under 70 px the drawing alone; from 70 px the handles and their
+values in units under it, each whole or left out.
+
+**Handles.** One to three: a point (across and up) and rails (shade) at the right edge. Each handle is bound to the
+command its setting already has, and a drag is one undo step. The point goes where the pointer goes. Handles are
+grabbed at least 13 px, or 26 px on LO-RES (`LO.MIN`), inside the frame. A still picture is measured once and kept.
+While a handle is dragged, the page shows a draft of the picture, and the whole picture when the handle is let go.
+The screen measures at most one picture a frame.
+
+**The cube behind EXPAND.** The picture carries the cube's own EXPAND corner (on LO-RES, a finger's button beside it).
+EXPAND shows the cube large, with the picture large beside it, drawn at the cube's point, or where a path has the point
+while the song plays. REC, WANDER, RETRACE, KEEP and the PATHS panel are there (on LO-RES, REC and WANDER). The other
+settings stay beside the face.

@@ -8,7 +8,8 @@
 //   field     a place in space, left to right against width (a pan, a doubler): the point and its spread
 // o: { kind, data (the probe's), handles: [{ role, value (its knob's place 0..1), set(v, merge), label, text (the value
 // said in units), unit, cmd, args, dir (-1: right is less), def }], col, beats (the window of taps and cycle), cmd and
-// click (the glyph's), tip }.
+// click (the glyph's), tip, expand (a cube's id: its EXPAND corner, K.cube.corner, an effect's face), touch (by touch,
+// a handle's least grab: LO.MIN) }. K.picture.measure: the probe asked at most once a frame for the whole screen.
 // The handle: across, and width on a cycle, move along X; up, and width on a field, along Y: the one or two of them a
 // point over the drawing, standing where its values are (across the width and up the height, each value's whole
 // range), so the point goes where the pointer goes and the drawing under it shows what the values do. (Placed on a
@@ -35,7 +36,8 @@ const PIX = { read: 2, guide: 1, handle: 7, grab: 13, reach: 4, rail: 15, band: 
 /** the arrow keys' steps: a twentieth of the range, Shift a hundredth (the finest an insert's knob holds) */
 const STEP = { key: 0.05, fine: 0.01 };
 const LADDER = { glyph: 40, face: 70 };
-const IN = Math.floor(Math.max(PIX.grab, PIX.handle + 2 * PIX.reach) / 2) + 1; // (the drawing's inset: a handle at its edge grabbed inside the frame's 1 px line)
+/** a handle's grab: 13 px at least, 4 px past its square; by touch (o.touch) a finger's @param {number} [touch] */
+const grabOf = touch => Math.max(PIX.grab, touch || 0, PIX.handle + 2 * PIX.reach);
 /** @type {Record<string, Colour>} */
 const LIGHT = { select: 'selectHi', amber: 'sel', plus: 'ok', play: 'ok', g9: 'g12', opOSC: 't4l', opTABLE: 't2l', opFM: 't0l', opPD: 't6l', opVOICE: 't7l' };
 /** @param {Colour} c @returns {Colour} */
@@ -61,11 +63,14 @@ function picture(id, x, y, w, h, o) {
   const kind = KINDS.includes(o.kind) ? o.kind : 'taps', col = o.col || (K.own && K.own !== 'select' ? K.own : 'select'), hs = o.handles || [];
   const st = ST[id] = ST[id] || { sel: 0, pend: null };
   const s = Math.min(w, h), step = s < LADDER.glyph ? 'glyph' : s < LADDER.face ? 'face' : 'full';
-  st.m = { step, read: 0, guide: 0, handle: 0, grab: 0, texts: 0 }; st.box = { x, y, w, h };
+  st.m = { step, read: 0, guide: 0, handle: 0, grab: 0, texts: 0 }; st.box = { x, y, w, h }; st.touch = o.touch || 0;
+  const IN = Math.floor(grabOf(o.touch) / 2) + 1; // (the drawing's inset: a handle at its edge grabbed inside the frame's 1 px line)
   // the values a drag moved since the last frame, set once now (the drag's merge key: one undo step)
   st.hs = hs; flush(st, hs); st.kv = null; // (the keys' values: the caller's, fresh this frame)
   G.fill(x, y, w, h, 'well'); G.frame(x, y, w, h, K.focus === id ? 'amber' : 'wellLine2');
-  const d = o.data && o.data.kind === kind ? o.data : null;
+  const d = st.data = o.data && o.data.kind === kind ? o.data : null; // (what it drew, for the tests)
+  // (EXPAND, the cube's own corner: its SETTING cube laid over the page, the picture large beside it; nothing drawn under it)
+  const ex = o.expand && step !== 'glyph' ? K.cube.corner(o.expand, x, y, w, col) : 0;
   if (step === 'glyph') {
     draw(kind, d, { x: x + 2, y: y + 2, w: w - 4, h: h - 4 }, col, 1, o, st);
     if (o.click) K.region(x, y, w, h, { id, cursor: 'finger', cmd: o.cmd, tip: o.tip || 'Open the picture', click: o.click });
@@ -74,7 +79,7 @@ function picture(id, x, y, w, h, o) {
   const full = step === 'full' && hs.length > 0, place = placeOf(kind, hs), rails = full ? place.rails : [];
   const band = full ? PIX.band : 0, rw = rails.length * PIX.rail;
   // the drawing's box: inside the frame, the rails at its right, the words under it
-  const r = { x: x + IN, y: y + IN, w: w - 2 * IN - rw, h: h - 2 * IN - band }; // (a handle's grab stays inside the frame, and off the words)
+  const side = ex ? ex + 2 : 0, r = { x: x + IN, y: y + IN, w: w - 2 * IN - rw - side, h: h - 2 * IN - band }; // (a handle's grab stays inside the frame, off the words, and left of the corner's column)
   draw(kind, d, r, col, PIX.read, o, st);
   if (!full) { if (o.click) K.region(x, y, w, h, { id, cursor: 'finger', cmd: o.cmd, tip: o.tip || 'Open the picture', click: o.click }); return; }
   const pt = place.x || place.y ? 1 : 0;
@@ -87,7 +92,7 @@ function picture(id, x, y, w, h, o) {
   }
   // the rails: a value up and down the right edge (its grab, 7 px each side, ends inside the frame)
   rails.forEach((q, i) => {
-    const rx = x + w - IN - 1 - (rails.length - i - 1) * PIX.rail, ry0 = r.y, ry1 = r.y + r.h - 1;
+    const rx = x + w - IN - 1 - side - (rails.length - i - 1) * PIX.rail, ry0 = r.y, ry1 = r.y + r.h - 1;
     G.fill(rx, ry0, 1, ry1 - ry0 + 1, 'wellLine2'); ++st.m.guide;
     if (q.role === 'shade') [0.2, 0.6, 0.9].forEach((t, j) => G.fill(rx - 4, Math.round(ry1 - (j + 0.5) / 3 * (ry1 - ry0)) - 1, 3, 3, shade(col, t))); // (dark to light, low to high)
     handle(id + '.' + q.role, rx, Math.round(ry1 - at(q) * (ry1 - ry0)), [null, q], r.w - 1, r.h - 1, col, st, pt + i, hs, o);
@@ -172,7 +177,7 @@ function draw(kind, d, r, col, wd, o, st) {
  * @param {string} hid @param {number} px @param {number} py @param {(PictureHandleDesc | null)[]} xy @param {number} sw the width its range spans @param {number} sh the height
  * @param {Colour} col @param {PictureState} st @param {number} n which handle (the keys move the one pressed last) @param {PictureHandleDesc[]} hs @param {PictureDesc} o */
 function handle(hid, px, py, xy, sw, sh, col, st, n, hs, o) {
-  const [qx, qy] = xy, hv = K.isHover(hid) || K.isDrag(hid), s = PIX.handle, g = Math.max(PIX.grab, s + 2 * PIX.reach), o2 = Math.floor(g / 2), id = hid.slice(0, hid.lastIndexOf('.'));
+  const [qx, qy] = xy, hv = K.isHover(hid) || K.isDrag(hid), s = PIX.handle, g = grabOf(st.touch), o2 = Math.floor(g / 2), id = hid.slice(0, hid.lastIndexOf('.'));
   G.fill(px - Math.floor(s / 2) - 1, py - Math.floor(s / 2) - 1, s + 2, s + 2, 'black'); G.fill(px - Math.floor(s / 2), py - Math.floor(s / 2), s, s, hv ? 'white' : light(col));
   st.m.handle = s; if (!st.m.grab || g < st.m.grab) st.m.grab = g;
   const both = [qx, qy].filter(Boolean), names = both.map(q => (q.label || q.role) + ' ' + (q === qx ? 'across' : 'up'));
@@ -216,5 +221,20 @@ const kit = /** @type {PictureKit} */ (/** @type {unknown} */ (picture));
 kit.KINDS = KINDS; kit.PIX = PIX; kit.LADDER = LADDER;
 kit.state = id => ST[id];
 kit.dragging = id => !!(ST[id] && ST[id].at);
+// K.picture.measure(id, src, knobs, kind, o): what the probe measured for picture id, at most one measure a frame for the
+// whole screen (a still picture costs nothing: the probe keeps it). While its handle is dragged, a draft; let go, the whole
+// measure. A picture whose turn has not come this frame shows the last it had of the same program, measured next frame.
+/** @type {Record<string, { src: object, d: PictureData }>} */
+const LAST = {};
+let frameOf = /** @type {any} */ (null), spent = false;
+kit.measure = (id, src, knobs, kind, o = {}) => {
+  if (K.hits !== frameOf) { frameOf = K.hits; spent = false; } // (a frame: the kit's hits begin anew)
+  const E = window.S88Effect, q = Object.assign({}, o, { draft: !!o.draft || kit.dragging(id) }); // (o.draft: the page's own reason, a cube's point dragged or a path playing)
+  let d = E.probe(src, knobs, kind, Object.assign({}, q, { peek: true }));
+  if (!d && !spent) { spent = true; d = E.probe(src, knobs, kind, q); }
+  if (!d && !q.draft) d = E.probe(src, knobs, kind, Object.assign({}, o, { peek: true, draft: true })); // (just let go: the draft until the whole is measured)
+  const last = LAST[id]; if (d) LAST[id] = { src, d };
+  return d || (last && last.src === src && last.d.kind === kind ? last.d : null);
+};
 K.picture = kit;
 })();

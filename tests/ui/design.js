@@ -1947,7 +1947,7 @@ module.exports = (H, assert) => {
       const [time] = A.fxAxes(M.song, A.inserts(M.song.tracks[1])[0], V.insertBadge(A.inserts(M.song.tracks[1])[0]).face);
       assert.strictEqual(time.fmt(20), '4/16');
       // by touch: EXPAND, a tap on DELAY (a STEP axis: its divisions to pick), a tap on the one wanted
-      for (let i = 0; i < 12 && !H.hit('lo.mx.ic.xy'); ++i) { V.lo.scrollBy('lo.mx.in', 30); H.frames(1); }
+      for (let i = 0; i < 12 && !H.hit('lo.mx.ic.t0'); ++i) { V.lo.scrollBy('lo.mx.in', 30); H.frames(1); } /* (the echo's face is its picture, EXPAND beside it) */
       C.exec('cube.focus', { id: 'lo.mx.ic' }); H.frames(2); const f0 = H.hit('lo.mx.ic.fx.f0'); assert(f0 && f0.picks, 'DELAY by touch: its divisions');
       H.click(...H.center(f0)); H.frames(2); const want = K.menu ? K.menu.opts.indexOf(time.fmt(50)) : -1; assert(want >= 0, 'the list has ' + time.fmt(50));
       H.click(...H.center(K.hits.find(h => h.menuItem === want))); H.frames(2);

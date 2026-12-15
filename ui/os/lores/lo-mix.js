@@ -136,8 +136,16 @@ function inserts(r, p) {
         B('lo.card', {card: 'script'}, 'OPEN SCRIPT', 'shText'));
     }
     // (its SETTING cube, under its program: the face, its three settings a point, REC and WANDER its automation; the rest under it)
-    const fc = V.fxCube(A), cubeK = new Set(fc ? window.S88App.fxAxes(M.song, it, face, A).map(ax => ax.k) : []);
-    if (fc) rows.push(...LO.cube('lo.mx.ic', fc, { h: 96, places: [] }));
+    // (an effect with a picture: the picture its face, its handles a finger's size, EXPAND beside it laying the cube over
+    // the screen, REC and WANDER there; docs/HIG.md 14. The settings its handles move are not bars under it)
+    const fc = V.fxCube(A), pic = V.fxPicture(A, 'lo.mx.ic', { touch: LO.MIN });
+    const cubeK = new Set(pic ? (pic.handles || []).map(q => /** @type {number} */ ((q.args || {}).k)) : fc ? (window.S88App.fxAxes(M.song, it, face, A) || []).map(ax => ax.k) : []);
+    if (pic) rows.push({ h: 96, draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => {
+      const side = fc ? 76 : 0, pw = w - (side ? side + LO.GAP : 0);
+      if (fc && U.cubeFocus === 'lo.mx.ic') K.cube('lo.mx.ic', x, y, pw, h, Object.assign({}, fc, { bare: true, touch: LO.MIN, views: /** @type {CubeViewName[]} */ (['slices']) })); // (laid over the screen: here only its place)
+      else K.picture('lo.mx.ic', x, y, pw, h, pic);
+      if (fc) LO.btn('lo.mx.ic.t0', x + w - side, y, side, LO.ROW, { cmd: 'cube.focus', args: { id: 'lo.mx.ic' }, label: 'EXPAND', icon: 'full', tip: 'The effect\'s cube on the whole screen, its picture beside it' }); } });
+    else if (fc) rows.push(...LO.cube('lo.mx.ic', fc, { h: 96, places: [] }));
     if (V.hasKey(it)) rows.push({pick:'insert.key',args:A,label:window.S88App.keyCaption(M.song,it),showIcon:true});
     if (V.keyed(it)) {
       rows.push({ bar: 'insert.keyHp', args: A, label: 'SIDECHAIN LOW CUT', col: 'g3', o: { min: 0, max: 127, def: 0, step: 1, fmt: V.cutText } });

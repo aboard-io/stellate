@@ -1378,6 +1378,13 @@ dropped when the row is short, so REC stays; each axis is named once before any 
 its pads if need be, and two names stand a space apart. A BLOCKS box playing YOUR SONG starts it at section 1 (PLAY
 goes from the chosen section). LO-RES card headings draw an icon at 12 where it has no 16 (the studios' own).
 
+## What is built: the picture is each effect's face (2026-12-14)
+
+An insert whose effect has a picture (docs/PICTURES.md, docs/HIG.md 14) shows the picture where its SETTING cube
+was, on HI-RES and LO-RES MIX. The cube is behind EXPAND, the picture's own corner (the cube's, `K.cube.corner`). Laid
+over the page, the cube's read is the picture measured at its point (`CubeRead.picture`), drawn large beside it. The
+built-ins that have pictures are listed in docs/PICTURES-EFFECTS.md. Tested in tests/ui/picture-faces.js.
+
 ## What is not built
 
 The cube work's parts one and two are built: every cube is drawn by `K.cube` on both screens, paths are the song's, and

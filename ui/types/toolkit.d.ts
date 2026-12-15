@@ -850,7 +850,8 @@ declare var S88K: S88KitApi;
 /** a cube's view: the wire cube, three flat faces, the lattice laid flat, a path in time, a wrapped plane tiled */
 type CubeViewName = 'wire' | 'slices' | 'frames' | 'ribbon' | 'torus';
 /** what is at a place of a cube: a wave (one cycle, -1..1), a name (a chord), a colour */
-interface CubeRead { wave?: ((p: number) => number) | null; label?: string; col?: Colour; /** a shorter true name (3/8 for 3 IN 8), where the label does not fit */ short?: string }
+interface CubeRead { wave?: ((p: number) => number) | null; label?: string; col?: Colour; /** a shorter true name (3/8 for 3 IN 8), where the label does not fit */ short?: string;
+  /** an effect's picture there (measured when asked: laid over the page, drawn large beside the cube) */ picture?: () => PictureDesc }
 /** a place of a path, 0..127 on each axis; time in ms to reach it from the one before (or sync, a note length) */
 interface CubePlace { x: number; y: number; z: number; time?: number; sync?: number; smooth?: number }
 /** a path drawn through a cube. live: where it is now ([x, y, z, from, to, f], the engine's pathPos), its own moving point
@@ -986,6 +987,8 @@ interface CubeKit {
   /** lay the cube over the page (again, or none: close); drawn by the screen after the page, over R */
   focus(id: string | null): void;
   overlay(R: Rect, opt?: { touch?: number, row?: number, num?: (id: string, x: number, y: number, w: number, h: number, o: any) => void }): boolean;
+  /** a picture's EXPAND: cube id's corner control at the top right of the box x, y, w; its side */
+  corner(id: string, x: number, y: number, w: number, col: Colour): number;
   /** each view's name, as its button says it */
   NAMES: Record<string, string>;
   /** the views a cube can show (TORUS only with an axis wrapped) */
@@ -1018,9 +1021,10 @@ interface PathsOpts { drop?: (i: number, dest: any) => void; col?: Colour; tools
 interface PictureHandleDesc { role: PictureRole; value: number; set(v: number, merge?: string): void; label?: string; text?: string; unit?: string; cmd?: string; args?: CommandArgs; dir?: number; def?: number }
 /** a picture, described: its kind, what the probe measured, its handles, its colour, the window in beats (taps; a cycle's own from its period when not given),
  * the glyph's click and the command it names, a tip */
-interface PictureDesc { kind: PictureKind; data?: PictureData | null; handles?: PictureHandleDesc[]; col?: Colour; beats?: number; click?: () => void; cmd?: string; tip?: string }
+interface PictureDesc { kind: PictureKind; data?: PictureData | null; handles?: PictureHandleDesc[]; col?: Colour; beats?: number; click?: () => void; cmd?: string; tip?: string;
+  /** the cube whose EXPAND corner it carries (an effect's face) */ expand?: string; /** by touch: a handle's least grab (LO.MIN) */ touch?: number }
 /** a picture's own state between frames; m: what the last frame drew (the tests read it) */
-interface PictureState { sel: number; pend: Map<string, number> | null; hs?: PictureHandleDesc[]; from?: number[] | null; at?: number[] | null; k?: number; mg?: string; kv?: Map<string, number> | null; resets?: number; box?: Rect;
+interface PictureState { touch?: number; data?: PictureData | null; sel: number; pend: Map<string, number> | null; hs?: PictureHandleDesc[]; from?: number[] | null; at?: number[] | null; k?: number; mg?: string; kv?: Map<string, number> | null; resets?: number; box?: Rect;
   m?: { step: 'glyph' | 'face' | 'full'; read: number; guide: number; handle: number; grab: number; texts: number } }
 interface PictureKit {
   (id: string, x: number, y: number, w: number, h: number, o: PictureDesc): void;
@@ -1030,4 +1034,6 @@ interface PictureKit {
   state(id: string): PictureState | undefined;
   /** a handle of this picture is being dragged (a page measuring again asks the probe for a draft) */
   dragging(id: string): boolean;
+  /** what the probe measured for picture id: at most one measure a frame for the screen, a draft while it is dragged */
+  measure(id: string, src: S88EffectRead | MicroProg, knobs: ArrayLike<number>, kind: PictureKind, o?: { bpm?: number, beats?: number, period?: number, draft?: boolean }): PictureData | null;
 }
