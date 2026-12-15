@@ -59,6 +59,9 @@ struct Key {
     double bloomMs; // its time constant, ms
     double gain;    // the output's trim, linear
     double cents;   // stretch: cents from equal temperament at A440
+    // (THE TWO ENDS, docs/PIANO.md 9.9)
+    double phantom; // the share of the longitudinal force the bridge passes on: the phantom partials' level
+    double esT;     // the string's E S / T: its first longitudinal mode at f0 sqrt(esT)
 };
 
 // the tables (key: 21..108)
@@ -84,6 +87,7 @@ namespace fit {
 struct Over {
     double Mh = NAN, F1 = NAN, p = NAN, mu = NAN, x0 = NAN, sigma = NAN, b3 = NAN, eps = NAN, detune = NAN, horiz = NAN,
            uneven = NAN, hloss = NAN, hdetune = NAN, epsTilt = NAN, bloom = NAN, bloomMs = NAN, knock = NAN, tilt = NAN, board = NAN, gain = NAN, B = NAN, cents = NAN, speed = NAN;
+    double phantom = NAN, esT = NAN; // (THE TWO ENDS)
 };
 extern thread_local Over over; // (one a thread: the fit scores a generation's candidates in parallel)
 extern double feltP, feltF1;

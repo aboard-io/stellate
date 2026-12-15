@@ -17,6 +17,7 @@
 #include "Kinds.h"
 #include "Maths.h"
 #include "Model.h"
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <cstring>
@@ -97,7 +98,7 @@ const Knot KNOCK[] = { { 21, 3.06 }, { 28, 2.83 }, { 36, 2.25 }, { 45, 1.72 }, {
 // fit was given; it moved the loss by about 1%)
 const Knot KNOCK_TILT[] = { { 21, 0.00113 }, { 28, 0.119 }, { 36, 0.333 }, { 45, 0.549 }, { 54, 0.712 }, { 63, 0.787 }, { 72, 0.762 }, { 81, 0.694 }, { 90, 0.739 }, { 99, 0.925 }, { 108, 1.15 } };
 // how much faster than the force the knock grows: the case driven by F (F / F_loud)^this
-const Knot KNOCK_POW[] = { { 21, 0.5 }, { 108, 0.5 } };
+const Knot KNOCK_POW[] = { { 21, 0.8 }, { 54, 0.65 }, { 81, 0.5 }, { 108, 1.0 } }; // (THE TWO ENDS: the pp to ff span at the ends)
 // the strings' sound rises as the board takes it up (docs/PIANO.md 10.1): the strings reach the listener through x
 // (1 - BLOOM e^(-t / BLOOM_MS)) from the blow (the board's low modes building up on the partials, which a board of
 // twelve modes does not do by itself); the knock is not held back
@@ -118,9 +119,59 @@ struct BodyMode { double hz, q, a; };
 const BodyMode BODY[] = { { 52, 6, 0.9 }, { 88, 8, 1.3 }, { 117, 16, 1.0 }, { 151, 18, 1.5 }, { 194, 20, 0.9 }, { 238, 22, 1.2 },
                           { 293, 24, 0.8 }, { 357, 26, 1.0 }, { 438, 28, 0.7 }, { 536, 30, 0.8 }, { 664, 30, 0.6 }, { 815, 30, 0.5 } };
 constexpr int NBODY = int(sizeof BODY / sizeof BODY[0]);
-// the case and the key bed: a thump and a few short ringing knocks
-const BodyMode CASE[] = { { 82, 4, 0.5 }, { 230, 6, 0.9 }, { 640, 8, 0.7 }, { 1580, 7, 0.45 }, { 3400, 5, 0.35 } };
-constexpr int NCASE = int(sizeof CASE / sizeof CASE[0]);
+// ---------------------------------------------------------------------------------------------------- THE TWO ENDS
+// (docs/PIANO.md 9.9, a block of its own: the knock by band, the phantom partials, the tuner's stretch)
+// The knock: the hammer's blow through the frame and the key bed, apart from the strings, as nine short resonances an
+// octave apart from 63 Hz to 16 kHz (Q 2, each its peak gain one), driven as the case was. KNOCK_DB is each band's
+// level at the key, dB, knots joined straight: what makes the model's knock read as the recorded grand's, its first
+// 52 ms less its partials, octave by octave (tools/piano_ends.mjs knock, the same reading of both). It replaces five
+// case modes fixed at 82 to 3400 Hz, whose 82 and 230 Hz sounded under every note (docs/PIANO.md L.9)
+constexpr int NCASE = 9;
+const double KNOCK_HZ[NCASE] = { 63, 125, 250, 500, 1000, 2000, 4000, 8000, 16000 };
+constexpr double KNOCK_Q = 1.3; // (each of a band's two stages: the pair is about an octave wide)
+struct KnockKnot { double k, db[NCASE]; };
+const KnockKnot KNOCK_DB[] = {
+    { 21, { 0, 13.9, 0.8, -8.5, 3, 2.5, 0.9, -1.6, -6.7 } },
+    { 28, { 0, 11.1, 1.9, -4.1, 3, 3, -9.9, -9.7, -11.5 } },
+    { 36, { -3.2, 8.4, 2.9, 0.2, 3, 3, -12.9, -14.5, -14.7 } },
+    { 45, { -31.2, 7.4, 9, 2.5, 3, 3, -5.3, -2.2, -4.5 } },
+    { 54, { -33.9, -14.4, 9.4, 5.4, 3, 3, -0.2, 8.5, -0.4 } },
+    { 63, { -42.2, -42.2, 2, 9.7, 3, -3, -3, -3, -3 } },
+    { 72, { -45, -45, -24, 1.9, -3.1, -3, -3, -3, -3 } },
+    { 81, { -20, -10, -15, -9.6, -6, -3, -3, -3, -3 } },
+    { 90, { -20, -10, -15, -15.9, -3.8, 2, 2, 0.6, -1 } },
+    { 99, { -19, -5.8, -29.2, -26, -11.2, -3.1, 0.4, -10.7, -10.9 } },
+    { 108, { -20, -5.5, -30.2, -30.5, -20.4, -9.5, -12.2, -25.9, -26.5 } },
+};
+double knockDb(double k, int b) {
+    constexpr int N = int(sizeof KNOCK_DB / sizeof KNOCK_DB[0]);
+    if (k <= KNOCK_DB[0].k) return KNOCK_DB[0].db[b];
+    for (int i = 1; i < N; ++i)
+        if (k <= KNOCK_DB[i].k) return KNOCK_DB[i - 1].db[b] + (KNOCK_DB[i].db[b] - KNOCK_DB[i - 1].db[b]) * (k - KNOCK_DB[i - 1].k) / (KNOCK_DB[i].k - KNOCK_DB[i - 1].k);
+    return KNOCK_DB[N - 1].db[b];
+}
+// how long the knock rings on after the blow before it is no longer worked out, s (Q 2 at 63 Hz: gone in 0.1 s)
+constexpr double KNOCK_RING_S = 0.25;
+// Phantom partials (Conklin 1999; Bank and Sujbert 2005): a string's tension rises with the square of its slope, so
+// its motion along its length carries partials at the sums of the transverse ones to the bridge, growing with the
+// square of the blow. The uniform part of the tension (Kirchhoff and Carrier) passes 2 f_n at every frequency; a pair
+// n, n + d drives the d-th longitudinal mode, a resonant high-pass at d f0 sqrt(ES_T) with Q PH_Q (Bank, Zambon and
+// Fontana 2010), so the odd phantoms gather near it. ES_T: the string's stiffness along its length over its tension,
+// E S / T; it sets the first longitudinal mode at f0 sqrt(ES_T) (16 to 20 times f0 in the bass: Conklin 1996).
+// PHANTOM: the share of that force the bridge passes to the board, fitted to the recording's partials off the
+// series. The PH_N strongest pairs of the first PH_PARTS partials become eigenmodes when the hammer has gone, each at
+// f_m + f_n, losing sigma_m + sigma_n: no cost but theirs (docs/PIANO.md L.4, the product of two phasors)
+const Knot ES_T[] = { { 21, 400 }, { 28, 292 }, { 36, 178 }, { 45, 318 }, { 54, 276 }, { 63, 239 }, { 72, 218 }, { 81, 210 }, { 90, 194 }, { 99, 173 }, { 108, 148 } };
+const Knot PHANTOM[] = { { 21, 0.3 }, { 28, 0.31 }, { 36, 0.45 }, { 45, 0.29 }, { 54, 0.16 }, { 63, 0.3 }, { 72, 0.25 }, { 81, 0.25 }, { 90, 0.25 }, { 99, 0.25 }, { 108, 0.25 } };
+constexpr int PH_N = 32, PH_PARTS = 48, PH_D = 3;
+constexpr double PH_Q = 30;
+// the tuner's stretch over what the strings' inharmonicity asks for (stretchCents: octaves beat-free on the partials
+// a tuner hears), cents: fitted to the recorded grand's measured pitch (partial 1 against A4's), knots every 9 keys
+const Knot TUNE_EXTRA[] = { { 21, 10.3 }, { 28, 10.7 }, { 36, -9.1 }, { 45, -6.1 }, { 54, 0.8 }, { 63, -2 }, { 72, 1 }, { 81, -1.6 }, { 90, -1.6 }, { 96, -2.6 }, { 100, 8.5 }, { 104, 16.5 }, { 108, 5 } };
+// the top's level, dB over GAIN: the recording's level against C4 (0-1 s RMS and peak, averaged), its fall past 6 dB
+// under the middle halved, so the top keeps its place in a mix (docs/PIANO.md 9.9)
+const Knot LOUD_TOP[] = { { 21, 0 }, { 81, 0 }, { 84, 3 }, { 87, 8 }, { 93, 10 }, { 99, 11.5 }, { 108, 13 } };
+// ---------------------------------------------------------------------------------------------------- (end of THE TWO ENDS)
 
 uint32_t mix(uint32_t x) { x ^= x >> 16; x *= 0x7FEB352Du; x ^= x >> 15; x *= 0x846CA68Bu; x ^= x >> 16; return x; }
 double hash01(int a, int b) { return double(mix(uint32_t(a) * 0x9E3779B9u ^ mix(uint32_t(b) + 0x632BE5ABu)) >> 8) / double(1 << 24); }
@@ -173,6 +224,7 @@ struct Note {
     // the board, the case, the lid: two-pole sections (y1, y2; a1, a2; gain), the radiation's high-pass
     float bA1[NBODY], bA2[NBODY], bG[NBODY], bY1[NBODY], bY2[NBODY];
     float cA1[NCASE], cA2[NCASE], cG[NCASE], cY1[NCASE], cY2[NCASE];
+    float cZ1[NCASE], cZ2[NCASE]; // (THE TWO ENDS: each knock band's second stage, so its skirts fall 12 dB an octave)
     float hpX1, hpX2, hpY1, hpY2, hpB0, hpB1, hpB2, hpA1, hpA2;
     float bX1, bX2;            // the board's input, a sample and two back
     float cX1, cX2;            // the case's input, a sample and two back
@@ -181,6 +233,7 @@ struct Note {
     int apLen[3], apAt[3], apOff[3];
     float lidY, lidA, lidMix, bodyAmt, knockAmt, gainOut, thump, forceRef, knockPow;
     float bloom, bloomMul;     // the strings' rise: what is still held back of them (1 - this lets through), its fall a sample
+    int knockLeft;             // (THE TWO ENDS) samples the knock is still worked out after the blow
     float level0;              // the eigenmodes' summed size at the start (the floor below which a mode goes)
     // the damper
     bool held, damped;
@@ -303,7 +356,8 @@ void startNote(kind::Mem m, const kind::Ctl& c, bool unaCorda) {
     // the board, the case, the radiation's high-pass (second order, 100 Hz: a board small against the bass's
     // wavelengths radiates little of it), the lid's low-pass
     for (int j = 0; j < NBODY; ++j) { bandpass(c.sr, BODY[j].hz, BODY[j].q, n.bA1[j], n.bA2[j], n.bG[j]); n.bG[j] *= float(BODY[j].a); n.bY1[j] = n.bY2[j] = 0; }
-    for (int j = 0; j < NCASE; ++j) { bandpass(c.sr, CASE[j].hz, CASE[j].q, n.cA1[j], n.cA2[j], n.cG[j]); n.cG[j] *= float(CASE[j].a * s88m::pow(CASE[j].hz / 640, d.knockTilt)); n.cY1[j] = n.cY2[j] = 0; }
+    for (int j = 0; j < NCASE; ++j) { bandpass(c.sr, KNOCK_HZ[j], KNOCK_Q, n.cA1[j], n.cA2[j], n.cG[j]); n.cG[j] *= float(s88m::pow(10.0, knockDb(d.key, j) / 40)); n.cY1[j] = n.cY2[j] = n.cZ1[j] = n.cZ2[j] = 0; } // (THE TWO ENDS: the knock by band)
+    n.knockLeft = int(KNOCK_RING_S * c.sr);
     n.cX1 = n.cX2 = 0;
     {
         const double w = 2 * PI * 100 / c.sr, al = s88m::sin(w) / (2 * 0.7071), cw = s88m::cos(w), a0 = 1 + al;
@@ -344,6 +398,44 @@ void startNote(kind::Mem m, const kind::Ctl& c, bool unaCorda) {
     n.level0 = 0;
 }
 
+// ---------------------------------------------------------------------------------------------------- THE TWO ENDS
+// The phantom partials as eigenmodes (the tables' comment, PHANTOM). A partial's motion at the hammer's parting is
+// a(t) = Re(A e^(lambda t)), its slope at the bridge n pi / L a; the tension's rise E S / (2 L) times the integral of
+// the slope squared holds, for the pair m, n, (E S / 4) (pi / L)^2 m n A_m A_n e^((lambda_m + lambda_n) t) (an eighth
+// for m = n: its other half is the tension's slow part, which no ear hears), through the longitudinal mode n - m.
+// Each string struck sounds its own; the bridge passes PHANTOM of it. The PH_N largest are kept, in the room
+// freeStrings left for them
+struct PhantomParents { Cx a[PH_PARTS]; double sig[PH_PARTS], w[PH_PARTS], damp[PH_PARTS]; int n; };
+int addPhantoms(Note& n, const PhantomParents& par, int nm) {
+    const Key& d = n.kd;
+    if (!(d.phantom > 0) || par.n < 1) return nm;
+    struct Cand { double mag; Cx z, lam; double damp; };
+    Cand c[PH_PARTS * (PH_D + 1)];
+    int nc = 0;
+    const double wL = 2 * PI * n.f0 * std::sqrt(d.esT) * n.bend, top = 2 * PI * 0.45 * n.sr;
+    const double base = d.phantom * d.esT * d.T * (PI / d.L) * (PI / d.L) * n.strikeN;
+    for (int i = 0; i < par.n; ++i)
+        for (int dd = 0; dd <= PH_D && i + dd < par.n; ++dd) {
+            const int j = i + dd;
+            const double w = par.w[i] + par.w[j];
+            if (w >= top) continue;
+            Cx h { 1, 0 }; // (the uniform tension: 2 f_n at any frequency)
+            if (dd > 0) { const double wl = dd * wL; h = Cx { w * w, 0 } / Cx { wl * wl - w * w, w * wl / PH_Q }; }
+            const Cx z = (base * (dd == 0 ? 0.125 : 0.25) * double(i + 1) * double(j + 1)) * (h * (par.a[i] * par.a[j]));
+            c[nc++] = { norm2(z), z, Cx { -(par.sig[i] + par.sig[j]), w }, par.damp[i] * par.damp[j] };
+        }
+    const int keep = std::min(nc, std::min(PH_N, MAXM - nm));
+    std::partial_sort(c, c + keep, c + nc, [](const Cand& a, const Cand& b) { return a.mag > b.mag; });
+    for (int q = 0; q < keep; ++q) {
+        const Cx p = cexp((1.0 / n.sr) * c[q].lam);
+        n.zr[nm] = float(c[q].z.r); n.zi[nm] = float(c[q].z.i); n.pr[nm] = float(p.r); n.pi[nm] = float(p.i);
+        n.damp[nm] = float(c[q].damp);
+        ++nm;
+    }
+    return nm;
+}
+// ---------------------------------------------------------------------------------------------------- (end of THE TWO ENDS)
+
 // the hammer has gone: each partial's state becomes its unison's eigenmodes
 void freeStrings(Note& n) {
     const Key& d = n.kd;
@@ -365,7 +457,9 @@ void freeStrings(Note& n) {
     int nm = 0;
     float biggest = 0;
     const double sr = n.sr;
-    for (int i = 0; i < n.nP && nm + S + 1 <= MAXM; ++i) {
+    PhantomParents par; // (THE TWO ENDS: each partial's motion as the hammer left it, for the phantoms below)
+    par.n = 0;
+    for (int i = 0; i < n.nP && nm + S + 1 <= MAXM - PH_N; ++i) {
         const double k = i + 1, wn = 2 * PI * k * n.f0 * std::sqrt(1 + d.B * k * k) * n.bend;
         const double et = epsAt(d, wn); // (the coupling's tilt at this partial: as in the blow, so the force goes on where it left off)
         const double sig = d.sigma + d.b3 * wn * wn, sgBlow = sig + n.strikeN * d.eps * et; // a string alone (the coupling below adds the rest); in the blow
@@ -440,7 +534,9 @@ void freeStrings(Note& n) {
         // the damper's loss for this partial's modes: more for the high partials
         const double sd = d.damper * (0.6 + 0.4 * std::sqrt(double(i + 1)));
         for (int j = first; j < nm; ++j) n.damp[j] = float(s88m::exp(-sd * double(n.damp[j]) / sr));
+        if (i < PH_PARTS) { par.a[i] = A; par.sig[i] = sig; par.w[i] = wn; par.damp[i] = s88m::exp(-sd / sr); par.n = i + 1; } // (THE TWO ENDS)
     }
+    nm = addPhantoms(n, par, nm); // (THE TWO ENDS)
     // the quiet ones go at once (-90 dB under the loudest)
     for (int j = 0; j < nm; ++j) biggest = std::max(biggest, std::fabs(n.zr[j]) + std::fabs(n.zi[j]));
     int k = 0;
@@ -530,7 +626,9 @@ float caseSample(Note& n, float kin) {
     float kn = 0;
     for (int j = 0; j < NCASE; ++j) {
         const float yk = n.cG[j] * (kin - n.cX2) + n.cA1[j] * n.cY1[j] + n.cA2[j] * n.cY2[j];
-        n.cY2[j] = n.cY1[j]; n.cY1[j] = kind::snap0(yk); kn += yk;
+        const float zk = n.cG[j] * (yk - n.cY2[j]) + n.cA1[j] * n.cZ1[j] + n.cA2[j] * n.cZ2[j]; // (the band twice: a band's own level
+        n.cY2[j] = n.cY1[j]; n.cY1[j] = kind::snap0(yk);                                        // is split between the stages)
+        n.cZ2[j] = n.cZ1[j]; n.cZ1[j] = kind::snap0(zk); kn += zk;
     }
     n.cX2 = n.cX1;
     n.cX1 = kin;
@@ -565,7 +663,7 @@ void render(Note& n) {
             for (int l = 0; l < 8; ++l) { n.zr[j + l] = zr[l]; n.zi[j + l] = zi[l]; }
         }
         for (int t = 0; t < CHUNK; ++t) { const float* a = acc[t]; out[t] = ((a[0] + a[1]) + (a[2] + a[3])) + ((a[4] + a[5]) + (a[6] + a[7])); }
-        for (int t = 0; t < CHUNK; ++t) kn[t] = caseSample(n, 0); // (the case rings on a little after the blow)
+        if (n.knockLeft > 0) { for (int t = 0; t < CHUNK; ++t) kn[t] = caseSample(n, 0); n.knockLeft -= CHUNK; } // (the case rings on a little after the blow; THE TWO ENDS: then no more)
     }
     // the board and the radiation, the lid, the trim. The strings' sound is the bridge's force through the radiation's
     // high-pass; the board's low modes ring on it and on the knock; all of it reaches the listener through the board's
@@ -579,7 +677,7 @@ void render(Note& n) {
         const float x = out[t];
         const float hp = n.hpB0 * x + n.hpB1 * n.hpX1 + n.hpB2 * n.hpX2 + n.hpA1 * n.hpY1 + n.hpA2 * n.hpY2;
         n.hpX2 = n.hpX1; n.hpX1 = x; n.hpY2 = n.hpY1; n.hpY1 = kind::snap0(hp);
-        const float bx = hp + kn[t], bx2 = n.bX2;
+        const float bx = hp, bx2 = n.bX2; // (THE TWO ENDS: the knock is measured as it reaches the listener, the board's low modes in it already: it no longer drives them)
         n.bX2 = n.bX1; n.bX1 = bx;
         float body = 0;
         for (int j = 0; j < NBODY; ++j) {
@@ -683,7 +781,7 @@ double stretchCents(double key, double bScale) {
 }
 
 double stretchOf(int key) {
-    static const struct Table { double c[88]; Table() { for (int k = 0; k < 88; ++k) c[k] = stretchCents(k + 21, 1); } } table;
+    static const struct Table { double c[88]; Table() { for (int k = 0; k < 88; ++k) c[k] = stretchCents(k + 21, 1) + lin(TUNE_EXTRA, k + 21); } } table; // (THE TWO ENDS: with the tuner's own stretch)
     return table.c[std::clamp(key, 21, 108) - 21];
 }
 
@@ -744,11 +842,13 @@ Key design(double key, const Settings& s) {
     d.damperMs = lin(DAMPER_MS, k);
     d.knock = expo(KNOCK, k);
     d.knockTilt = lin(KNOCK_TILT, k);
-    d.gain = expo(GAIN, k);
+    d.gain = expo(GAIN, k) * s88m::pow(10.0, lin(LOUD_TOP, k) / 20); // (THE TWO ENDS: the top's level)
     d.bloom = lin(BLOOM, k);
     d.bloomMs = expo(BLOOM_MS, k);
     d.board = lin(BOARD, k);
-    d.cents = stretchCents(k, bScale) * s.stretch;
+    d.cents = (stretchCents(k, bScale) + lin(TUNE_EXTRA, k)) * s.stretch; // (THE TWO ENDS: the tuner's own stretch over the strings')
+    d.phantom = expo(PHANTOM, k); // (THE TWO ENDS)
+    d.esT = expo(ES_T, k);
 #ifdef PIANO_FIT
     {
         const fit::Over& o = fit::over;
@@ -758,6 +858,7 @@ Key design(double key, const Settings& s) {
         if (o.detune == o.detune) d.detune = o.detune * own; // (the fit's spread is the table's: the key's own share on top)
         set(d.horiz, o.horiz); set(d.uneven, o.uneven); set(d.knock, o.knock); set(d.knockTilt, o.tilt); set(d.bloom, o.bloom); set(d.bloomMs, o.bloomMs);
         set(d.board, o.board); set(d.gain, o.gain); set(d.B, o.B); set(d.cents, o.cents);
+        set(d.phantom, o.phantom); set(d.esT, o.esT); // (THE TWO ENDS)
         if (o.F1 == o.F1) d.K = s88m::pow(10.0, o.F1) / s88m::pow(1e-3, d.p);
     }
 #endif

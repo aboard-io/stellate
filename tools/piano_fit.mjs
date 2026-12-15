@@ -111,7 +111,7 @@ function startOf(j) {
   return lines;
 }
 function jobText(j, sets = {}, threads = 1) {
-  return [`key ${j.key}`, `cents ${j.cents.toFixed(3)}`, `B ${j.B.toExponential(4)}`, ...(opt.prior ? [`prior ${opt.prior}`, `sigma0 ${opt.sigma0 ?? 0.1}`] : []), ...(opt.free ? [`free ${opt.free}`] : []), ...j.takes.map(t => `take ${t.dyn} ${t.vel.toFixed(5)} ${t.file}`),
+  return [`key ${j.key}`, `cents ${j.cents.toFixed(3)}`, `B ${j.B.toExponential(4)}`, ...(opt.prior ? [`prior ${opt.prior}`, `sigma0 ${opt.sigma0 ?? 0.1}`] : []), ...(opt.free ? [`free ${opt.free}`] : []), ...(opt.fix ? [`fix ${opt.fix}`] : []), ...j.takes.map(t => `take ${t.dyn} ${t.vel.toFixed(5)} ${t.file}`),
     ...Object.entries(sets).map(([k, v]) => `set ${k} ${v}`), ...(CACHE ? [`cache ${CACHE}`] : []), `threads ${threads}`, ...(opt.budget ? [`budget ${opt.budget}`] : []),
     ...(opt.exact ? ['exact 1'] : []), ...(opt.wA ? [`wA ${opt.wA}`] : []), ...(opt.wM ? [`wM ${opt.wM}`] : []), ...startOf(j)].join('\n') + '\n';
 }

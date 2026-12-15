@@ -637,7 +637,7 @@ std::vector<float> render(int key, double vel, double seconds, Tail* tail = null
 // ---- a key: its takes, the parameters ----------------------------------------------------------------------------
 struct Take { std::string dyn, path; double vel = 1; std::vector<float> x; size_t a = 0; Mask mask; Feat feat; double render = 10; };
 struct Job {
-    int key = 60; double cents = 0, B = 3e-4, prior = 0, sigma0 = 0.2; std::string free; std::vector<Take> takes; std::vector<std::pair<std::string, double>> sets; Shape shape;
+    int key = 60; double cents = 0, B = 3e-4, prior = 0, sigma0 = 0.2; std::string free, fix; std::vector<Take> takes; std::vector<std::pair<std::string, double>> sets; Shape shape;
     std::string cache;                                   // a folder for the takes' features (outside the repository)
     int threads = 1;                                     // a generation's candidates scored this many at a time
     double budget = 0;                                   // seconds: restarts (BIPOP) while there is time; 0: one run
@@ -703,6 +703,7 @@ double* field(piano::fit::Over& o, const std::string& n) {
     if (n == "hloss") return &o.hloss; if (n == "hdetune") return &o.hdetune;
     if (n == "knock") return &o.knock; if (n == "tilt") return &o.tilt; if (n == "board") return &o.board; if (n == "gain") return &o.gain; if (n == "B") return &o.B;
     if (n == "cents") return &o.cents; if (n == "speed") return &o.speed;
+    if (n == "phantom") return &o.phantom; if (n == "esT") return &o.esT; // (THE TWO ENDS)
     return nullptr;
 }
 
@@ -719,6 +720,7 @@ Job load(const char* path) {
         else if (w == "B") s >> j.B;
         else if (w == "prior") s >> j.prior;   // (a pull to the start, the tables' values: prior x the squared distance in the unit cube)
         else if (w == "sigma0") s >> j.sigma0;
+        else if (w == "fix") s >> j.fix;       // (THE TWO ENDS: parameters held at their start, the knock measured apart)
         else if (w == "free") s >> j.free;     // (one parameter the prior does not pull: a new one, its start a guess) // (the search's first step, in the unit cube)
         else if (w == "set") { std::string n; double v; s >> n >> v; j.sets.push_back({ n, v }); }
         else if (w == "take") { Take t; s >> t.dyn >> t.vel; std::getline(s >> std::ws, t.path); j.takes.push_back(t); }
@@ -1014,6 +1016,14 @@ int main(int argc, char** argv) {
         std::printf("key %d vel %s: peak %.2f dB, rms %.2f dB\n", key, argv[3], 20 * std::log10(pk), 10 * std::log10(s / SR));
         return 0;
     }
+    if (what == "note" && argc > 5) { // (THE TWO ENDS) key vel seconds out [NAME=VALUE ...]: the tables' note, raw float 44.1 kHz
+        for (int a = 6; a < argc; ++a) { const std::string kv = argv[a]; const size_t e = kv.find('='); if (double* p = e == std::string::npos ? nullptr : field(piano::fit::over, kv.substr(0, e))) *p = std::atof(kv.c_str() + e + 1); }
+        const std::vector<float> y = render(std::atoi(argv[2]), std::atof(argv[3]) / 127, std::atof(argv[4]));
+        FILE* f = std::fopen(argv[5], "wb");
+        std::fwrite(y.data(), sizeof(float), y.size(), f);
+        std::fclose(f);
+        return 0;
+    }
     if (what == "joint") return joint(argv[2], argc > 3 ? std::atoi(argv[3]) : 200);
     Job j = load(argv[2]);
     piano::fit::Over& o = piano::fit::over;
@@ -1102,7 +1112,7 @@ int main(int argc, char** argv) {
     for (int i = 0; i < NPHYS; ++i) start[i] = toUnit(DIMS[i], phys0[i]);
     for (int i = 0; i < T; ++i) start[NPHYS + i] = std::log(std::clamp(speed0[i], SPEED_LO, SPEED_HI) / SPEED_LO) / std::log(SPEED_HI / SPEED_LO);
     auto decode = [&](const std::vector<double>& u, double* phys, double* sp) {
-        for (int i = 0; i < NPHYS; ++i) phys[i] = toPhys(DIMS[i], u[i]);
+        for (int i = 0; i < NPHYS; ++i) phys[i] = toPhys(DIMS[i], (',' + j.fix + ',').find(',' + std::string(DIMS[i].name) + ',') == std::string::npos ? u[i] : start[i]);
         for (int i = 0; i < T; ++i) sp[i] = SPEED_LO * std::pow(SPEED_HI / SPEED_LO, std::clamp(u[NPHYS + i], 0.0, 1.0));
     };
     const piano::fit::Over base = o; // (the job's B, cents and sets: each thread's over starts from them)

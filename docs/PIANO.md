@@ -1121,6 +1121,113 @@ Sources for this section (marked as in L.14):
 
 The volume and year of each paper are as I know them; check page numbers against the journal before quoting.
 
+### 9.9 THE TWO ENDS
+
+The request was "rings out too pure on long tails and the bass has maybe too much rumble", with the top two octaves
+too bright, flat on stretch and quiet, and the bass dull above 8 kHz. Everything new is marked THE TWO ENDS in
+`src/stellate88/Piano.cpp` and `Piano.h`, in its own block after the old tables. The measurements are
+`tools/piano_ends.mjs` (new): it renders the model (wasm, or `--native` through `build/piano_fit note`) and reads the
+recorded grand's takes the same way, in shares of each take's own energy, floored at the take's own noise (the last
+second, or the room before the note when the take was faded out).
+
+**What was added to the engine (each inside the CPU bound).**
+
+- The knock by band. The five fixed case modes and KNOCK_TILT are gone. The knock is now nine octave bands (63 Hz to
+  16 kHz), each a pair of two-pole band-passes (Q 1.3 a stage, skirts 12 dB an octave), with a level per band and key
+  in KNOCK_DB, fitted to the recording. The knock bank runs for 0.25 s after the blow and then stops. It no longer
+  drives the board's low modes: the table is measured as the knock reaches the listener, board and all.
+  `piano_ends --only knock` measures it: each take's first 52 ms less a least-squares fit of its partials (48, six
+  basis functions each), the rest in octave bands against the partials' own level. `--fit-knock` moves the table by
+  the difference, smoothed across the keys.
+- Phantom partials. When the hammer has gone, the 32 strongest products of the first 48 partials become eigenmodes:
+  pairs n, n + d (d up to 3) at f_n + f_m, losing sigma_n + sigma_m, through the first longitudinal mode as a resonant
+  high-pass at f0 sqrt(ES_T) (Q 30). Level goes as the product of the parents' amplitudes, so it grows as the square
+  of the blow (Conklin 1999, Bank and Sujbert 2005). ES_T is plain-string physics, (c_L / 2 L f0)^2, fitted only in
+  the bass where the formant shows. PHANTOM is the share the bridge passes on, fitted to the recording's off-series
+  peaks at 0.2 to 1.2 s. They cost nothing per sample beyond the 32 modes they add.
+- The tuner's stretch. TUNE_EXTRA, cents over what the strings' inharmonicity asks for, fitted to the recording's
+  partial 1 (`--fit-stretch`, against the recording's own pitch less its tuning constant, knots closer above key 96
+  where the stretch turns fast). The strings' B is unchanged: the measured B was already within 30%.
+- The top's level. LOUD_TOP, dB over GAIN, above key 81.
+- KNOCK_POW now varies by key (0.8 in the bass to 1.0 at the top), to keep the pp to ff span.
+- `build/piano_fit note KEY VEL SECONDS OUT [NAME=VALUE ...]` renders one note natively, and a job line `fix a,b`
+  holds dimensions at their start.
+
+The CPU bound: 16 bass voices at ff with the pedal down, 125 ms a second of audio (was 129 ms, bound 160).
+
+**How the top's level was chosen.** The recording's top falls fast: at ff the RMS over the first second is 8.5 dB
+under C4 at C7 and 20 dB under at A7 and C8. A level that follows that exactly loses the top in a mix. The target is
+the recording's level against C4 (the mean of the peak and the 0-1 s RMS), with any fall past 6 dB under the middle
+halved. The result: peaks at 93 to 108 within 2.7 dB of the recording and up to 2.7 dB louder, RMS within 0.5 dB at
+96 to 108 (before: 4 to 11 dB quiet).
+
+**Numbers, before (HEAD 1c7d20c8) and after.**
+
+- piano_targets: 133 of 199 before, 144 of 199 after.
+- Stretch against A4, top two octaves (84 to 108): before 105 at 23.1 cents against 39.5 and 108 at 31.2 against
+  38.8, after every key 84 to 108 within 2.9 cents (105 36.7 against 39.5, 108 36.2 against 38.8). Lower down the
+  recording's single takes jump by 5 to 9 cents from key to key (81 is 7.1, 78 is -2.5), and the smoothed table
+  leaves 48, 72 and 81 4.5 to 7 cents off.
+- Centroid at ff, 0-0.3 s, top octave: 96 +3.5%, 105 +4.8%, 108 +7.3% (target 15%). Below it 84 +16.7%, 87 +14.4%,
+  93 +16.5%. The recording's top centroid sits under partial 1 (1.9 kHz at C8), so its knock and room set it.
+- Knock at ff (piano_measure's reading): 105 +19.8 dB before, +8.9 after (target 6.7), 108 +20.2 before, +7.0 after
+  (target 7.2).
+- Bass 8 to 13 kHz at ff: in the first 50 ms model against recording 22 +5.7, 24 +2.6, 36 +1.7, 39 +5.3, 45 -0.2,
+  48 -3.3 dB (before 30 to 40 dB short over 0-0.5 s). After 50 ms the recording's bass is at its own noise floor above
+  8 kHz (about -100 dB), so a 0-0.5 s share there measures the room. Four of six keys are within 4 dB, all within 6.
+
+**The rumble.** Measured three ways.
+
+- Under partial 1, 0-0.5 s (piano_fit diag, bands under 0.85 f1, model less recording): the knock was the cause. Its
+  band-passes were two-pole, so the loud 500 Hz to 2 kHz bands leaked into 60 to 110 Hz at only 6 dB an octave, and it
+  drove the board's 52 and 88 Hz modes. At ff 45 was +19 dB at 60 Hz, 48 +16, 54 +16, 60 +14. With the knock off it
+  was -6 to -8. After (pairs of band-passes, no drive to the board): 45 +12, 48 +7, 54 +5, 60 +3.
+- The pedalled passage (24, 36, 45, 48, 54, 60 at mf, 0.25 s apart, 1.5 to 4 s): the model has less, not more, low
+  end than the recording: 20 to 60 Hz -11.5 dB, 60 to 205 Hz -2.6 dB. The pedal changes it under 1 dB. Under 20 Hz the
+  recording has -38 dB of room rumble and the model has none. Nothing was added there, and no high-pass.
+- In the tenor's sustain (36 to 48, 0.5 to 3 s): the 60 to 205 Hz share is still 8 to 17 dB over the recording. It does
+  not move with BOARD or the knock. Partials 1 and 2 near 110 to 150 Hz decay too slowly (48's partial 1 is 9 dB over
+  by 1 to 3 s). That is the loss table's business, and the fit has not been rerun for it. This is the most likely
+  rumble left, and the next fit should weight it.
+
+**The pure tail.** In the recording, off-series content at 5 to 20 s is of two kinds. In the bass it is the piano:
+phantoms (C2 ff at 5 to 10 s has peaks at 850.9 and 851.6 Hz, f_m + f_n, at -73 dB against partial 13's -75.6). From
+the middle up it is the room: noise and a steady whine at multiples of about 538 Hz (1614, 3228, 5916, 8070 Hz) that is
+in every take. Before, the model had nothing off its series (-51 to -57 dB re the series at 5 to 10 s, the recording
+-8 to -34). After, at ff 5 to 10 s: 22 -14 against -8, 24 -20 against -11, 33 -12 against -10, 36 -12 against -12,
+39 -17 against -23, 45 -28 against -34, 48 -30 against -34. At mf and in the middle the model stays cleaner than the
+recording, which there is the room.
+
+**How many fits.** No CMA-ES run this time. Table fits against the recording: about nine rounds of the knock table, four
+of PHANTOM and ES_T, eight of TUNE_EXTRA, each round a full render of the measured keys. The knock table was then
+trimmed by hand where its measure does not respond: the 1 and 2 kHz bands of keys 21 to 63 (the fit drove them to
+its +15 dB clamp with no change in the reading) are held at +3 dB, and the top's low bands were set by the centroid.
+
+**Misses.**
+
+- piano_targets still misses the knock at 33 (-24.8 against -19.1), the attack at 24, 36, 39, 48, 57, 60 and 81 (as
+  before), and the level span at 57, 69, 84, 87, 96 and 108.
+- The knock measure (52 ms) and the 0-0.5 s band reading disagree in the tenor's low bands. The table follows the
+  first. The second still reads +5 to +12 dB under partial 1 at 45 and 48.
+- Phantom level at pp grows faster in the model than in the recording (36 pp -39 against -31 dB), and at 24 the model's
+  peaks are 18 dB under the recording's.
+- The tenor sustain's 125 to 177 Hz, above.
+
+**LISTEN FOR.**
+
+- The top two octaves in a mix: they should sit level with the middle on a chord, and not ping.
+- The bass after five seconds: a faint shimmer and a buzz an octave or more over the note, which is the phantoms.
+- A low note at ff: less thud under it in the first half second. If the tenor still sounds thick a second in, that is
+  the decay left above, not the knock.
+- C8 and A7: pitch against A6 played together.
+
+Literature: Conklin, H. A. "Generation of partials due to nonlinear mixing in a stringed instrument", JASA 105
+(1999). Bank, B. and Sujbert, L. "Generation of longitudinal vibrations in piano strings", JASA 117 (2005).
+Bank, B., Zambon, S. and Fontana, F. "A modal-based real-time piano synthesizer", IEEE TASLP 18 (2010).
+Etchenique, N., Collin, S. R. and Moore, T. R. "Coupling of transverse and longitudinal waves in piano strings", JASA
+137 (2015). Railsback, O. L. (1938). Rigaud, F., David, B. and Daudet, L. (2013). Goebl, W., Bresin, R. and Fujinaga, I. "Perception of touch
+quality in piano tones", JASA 136 (2014).
+
 ## LITERATURE
 
 2026-12-15. What the literature of piano synthesis knows, with its numbers, which cheap method it recommends for real
