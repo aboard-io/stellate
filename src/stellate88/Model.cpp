@@ -206,13 +206,13 @@ const double SMOOTH_STEPS[numSmooth] = { 0, -1, 4, 16, 32, 64, 8, 128 };
 const double STUTTER_STEPS[numStutterLen] = { 4, 2, 1, 0.5, 4 };
 const char* const OP_TYPE_NAMES[OP_TYPE_COUNT] = { "OFF", "OSC", "FM", "TABLE", "PD", "PLUCK", "SAMPLE", "VOICE", "DRUM", "MANGLE",
                                                    "PHYS", "ADD", "SPECTRA", "VECTOR", "SPLICE", "SHAPER", "FORMANT", "CHAOS", "FM6", "FM4",
-                                                   "WIND" }; // (WIND: Reed.cpp)
+                                                   "WIND", "BRASS" }; // (WIND: Reed.cpp; BRASS: Brass.cpp)
 // slots per sounding operator (per unison voice, per singer): section 22 has the reasoning
 // (MANGLE: version 3's MANGLE operator, read only by the migration to version 4: it costs nothing and plays as OFF)
 // (2026-12-09, made honest by measuring: a DRUM, 2 before, takes about 90 ns a sample, as a VOICE does: 6)
 const int OP_COST[OP_TYPE_COUNT] = { 0, 1, 1, 3, 1, 2, 2, 6, 6, 0,
                                      4, 6, 12, 4, 3, 2, 6, 2, 4, 3, // (the kinds of section 57, as Kinds.cpp prices them: s88kinds holds the two equal)
-                                     3 }; // (WIND: Reed.cpp)
+                                     3, 3 }; // (WIND: Reed.cpp; BRASS: Brass.cpp)
 // section 31: an OSC's SUPERSAW is seven saws (3 slots), its ADDITIVE sixteen sines (2); a noise kind one voice whatever
 // the unison (its own generator, one slot); the rest of the library a table read, as an OSC
 int opCost(const Op& o) {
@@ -1035,6 +1035,7 @@ void applyTypeDefaults(Op& o, int type) {
     case OP_CHAOS: o.pos = 30; break;
     case OP_FM6: o.pos = 64; o.posY = 64; std::copy(fmv::INIT6, fmv::INIT6 + fmv::LEN6, o.fm.begin()); o.fmLen = fmv::LEN6; break; // (section 70)
     case OP_FM4: o.pos = 64; o.posY = 64; std::copy(fmv::INIT4, fmv::INIT4 + fmv::LEN4, o.fm.begin()); o.fmLen = fmv::LEN4; break;
+    case OP_BRASS: o.pos = 90; o.posY = 64; o.posZ = 0; o.damp = 50; o.breath = 0; o.snap = 0; o.cons = 70; break; // (BRASS: Brass.cpp; a trumpet)
     case OP_WIND: o.pos = 104; o.posY = 40; o.posZ = 40; o.damp = 50; o.breath = 8; o.snap = 0; o.cons = 60; o.wave = 2; break; // (WIND: Reed.cpp; a tenor)
     default: break;
     }

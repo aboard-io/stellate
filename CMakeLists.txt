@@ -28,6 +28,7 @@ set(S88_ENGINE_SOURCES
   src/stellate88/Prof.cpp src/stellate88/Mix.cpp src/stellate88/Master.cpp src/stellate88/Reverb.cpp src/stellate88/Remix.cpp src/stellate88/Eq.cpp src/stellate88/Dests.cpp src/stellate88/SmartMix.cpp src/stellate88/SmartEq.cpp src/stellate88/Micro.cpp src/stellate88/MicroFrame.cpp
   src/stellate88/Kinds.cpp src/stellate88/KindVoice.cpp src/stellate88/Wind.cpp src/stellate88/Bowed.cpp src/stellate88/Modal.cpp src/stellate88/Scanned.cpp src/stellate88/Additive.cpp src/stellate88/Spectral.cpp src/stellate88/Granular.cpp src/stellate88/Vector.cpp src/stellate88/Splice.cpp src/stellate88/Shaper.cpp src/stellate88/Fof.cpp src/stellate88/Vosim.cpp src/stellate88/Lpc.cpp src/stellate88/Chaos.cpp src/stellate88/FmVoice.cpp src/stellate88/Fm6.cpp src/stellate88/Fm4.cpp
   src/stellate88/Reed.cpp # (WIND: docs/WIND.md)
+  src/stellate88/Brass.cpp # (BRASS: docs/WIND.md 9)
   src/stellate88/Vintage.cpp src/stellate88/FirEcho.cpp)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Chip.cpp) # CHIP (spec 63)
 # Only the Surge adapter needs C++20 concepts.

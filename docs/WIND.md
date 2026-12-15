@@ -3,7 +3,8 @@
 The request: a saxophone made by simulation, not samples, that behaves as one does, and then brass. This document is
 the groundwork: what the engine has now (part 1), the physics to build on, with equations and sources (part 2), the
 numbers the instruments must hit (TARGETS, part 3), and what a player expects that is not a number, each written as a
-test (BEHAVIOUR, part 4). Part 5 says what was measured here and how.
+test (BEHAVIOUR, part 4). Part 5 says what was measured here and how. Parts 6 to 8 are the saxophone as built and
+reviewed; part 9 is the brass as built.
 
 The measuring tool is `tools/wind_measure.mjs` (tested by `node tests/wind_measure.test.mjs`). Every number below
 marked **measured** came from it, on the recordings in `ui/samples.wav` or on presets rendered through the shipped wasm.
@@ -815,7 +816,7 @@ at one dynamic each, so the brightness's growth with breath and the pitch's fall
 
 ### 7.5 Not done, or not met
 
-- Brass (2.6 to 2.9): the lips, the slots, the bell and brassiness. `Bore.h` holds the parts it would reuse.
+- Brass (2.6 to 2.9): built since, as its own kind, BRASS (part 9).
 - A tone-hole lattice that changes with fingering (7.1). The cutoff is a filter at a fixed frequency per size.
 - Subtone is not dark (centroid 8.7 harmonics, wanted under 3). Near threshold the model jumps straight to a large
   oscillation (an inverse bifurcation), and the radiation brightens what leaves; a darker subtone wants the lip's
@@ -849,6 +850,132 @@ What no number here settles, in the order worth listening:
    should speak and bend. Is it a squeal a player would make?
 8. **NOISE** at the presets' 6 to 8: enough breath in the tone? The recordings are cleaner.
 9. **The sizes.** Is the soprano too thin, the bari too dark (it measures 10 to 30 % darker than its recordings)?
+
+---
+
+## 9. Built: BRASS (`src/stellate88/Brass.cpp`, `BrassTune.h`)
+
+A kind of its own, BRASS, cost 3 (as WIND), its models the instruments: TRUMPET (B-flat), FLUGEL (flugelhorn),
+TROMBONE (tenor), HORN (double horn, F and B-flat) and TUBA (BB-flat). Its fields, named as a player names them:
+BREATH (`pos`, the mouth pressure), LIP (`posY`, the lips' tension: on the note at the middle, a slot down or up at
+the ends), VALVE (`posZ`, valves part way down; not the trombone), SLIDE (`posZ`, the trombone: how the slide moves
+between notes, quick or a smear), BRASS (`damp`, how readily the wave steepens: 0 none, 50 the instrument as built,
+100 twice), MUTE (`snap`, open, straight, cup, harmon by quarters; not the horn), HAND (`snap`, the horn: out, in,
+stopped), TONGUE (`cons`) and FLUTTER (`breath`, the rolled tongue). The operator's envelope is the breath.
+
+### 9.1 The model
+
+- **The lips** (2.6): one mass on a spring, outward striking, the opening x in mm pushed open by the pressure across
+  it (mouth less mouthpiece, kPa), damped, and critically damped while closed (the flesh). The flow through the slit
+  is Bernoulli's, solved each sample in closed form together with the mouthpiece's answer (as Reed.cpp solves the
+  reed). The lips' resonance sits under the slot's frequency by a ratio LIPR (0.72 to 0.98 of it), the outward valve
+  playing above its own resonance (Wolfe, UNSW). LIP moves it by up to a slot each way. The lips' rest opening, give
+  and Q scale with the note (tighter, stiffer and sharper up the range).
+- **The mouthpiece** (2.7): a Helmholtz resonator between the lips and the bore, the cup's compliance and the throat's
+  inertance, its popping frequency 1000 Hz (trumpet), 800 (flugelhorn), 600 (trombone), 750 (horn), 350 (tuba)
+  (**direction**: set by the bore fit below, inside the 800 to 1000 Hz the plan gave for the trumpet; no source read
+  gave a number).
+- **The bore and the bell** (2.7): one delay line, the round trip, read with Lagrange interpolation, its end a
+  reflection: a second-order low-pass at the bell's cutoff (trumpet 1.5 kHz, flugelhorn 1.1, trombone 750 Hz
+  (**cited** 700 to 800, UNSW), horn 1 kHz, tuba 500 Hz), a low cut at the open horn's pedal, a 2 Hz all-pass that
+  inverts DC, two first-order dispersion all-passes, and the walls' loss rising as the root of frequency (Bore.h
+  WallLoss). `tools/brass_bore.mjs` computes the input impedance at the lips of exactly this (mouthpiece, line,
+  reflection) and fits the dispersion corners and the popping frequency so the resonances from the second up stand on
+  the harmonic series of the missing fundamental, open and with the valves all down. The fit (**measured**, the tool,
+  48 kHz): resonances 2 to 8 within about 10 cents of the series on every instrument (the second the worst, +5 to +25
+  cents), the horn's to the 16th; the first resonance at 0.86 to 0.88 of the fundamental and 10 to 20 dB under the
+  others, too weak to play (2.7: the pedal is played on the series, not on resonance 1).
+- **Tuning the bore to the note**: at a note's start or a change of fingering the line's length is found from the
+  impedance itself (a grid and a golden-section search for the peak near the slot, three passes), so the resonance
+  stands on the note whatever the filters do to the phase. Then a table (`BrassTune.h` TUNE) takes off what the lips
+  add: an outward valve pulls the note sharp of the bore, 13 to 47 cents here, measured note by note at BREATH 90 and
+  tuned out. The same fit found, for each note, the run of lip ratios over which it sounds on its slot, and LIPR is a
+  point a little under that run's middle.
+- **Valves and slide**: a fingering chooses the slot and the semitones of tubing (fewest valves first; slots 7 and 11,
+  flat or sharp on a real horn, and 13 up avoided; the pedal last). A valve is a second tap on the line, crossfaded as
+  the valve travels (4 ms); a half valve (VALVE) is that second tap, a semitone away, mixed into the loop: two horns at
+  once, the resonances split and weakened. The trombone's slide is the tap gliding (SLIDE: 25 ms to 300 ms), and it
+  follows the pitch as it bends: the pitch bend and the LFO's vibrato on the trombone move the slide, on the others
+  they move the lips (lipping, a lip vibrato).
+- **The steepening** (2.8): the wave leaving the mouthpiece passes four short sections, each read sooner where the
+  pressure is high (the peaks travel faster: Msallam et al. 2000's pressure-dependent delay), never so far that a
+  later sample overtakes an earlier one (a shock, not a fold). The push is Hamilton and Blackstock's dx/dt = c + 1.2 u
+  with u = p / (rho c), over the instrument's cylinder-equivalent length (the brassiness potential's share of the
+  length, after Pyle 2010 and Myers et al. 2012: trombone 0.80, trumpet 0.70, horn 0.50, flugelhorn 0.40, tuba 0.25,
+  **direction**, the ordering cited, the values set here), then 1.5 times that (set so the trumpet's and trombone's
+  slopes reach the target), times BRASS. It lives in the outgoing wave inside the loop, not on the output.
+- **What leaves**: the part of the wave the bell does not turn back (the bell's high-pass, the complement of its
+  low-pass), then the mute (a high-pass, a resonance between 1 and 3 kHz and a top cut for each kind, after Wolfe's
+  "formants in the 1 to 3 kHz range"; the values set here, not fitted) or the horn's hand (a top cut as it goes in,
+  stopped: thin and buzzing near 3 kHz). The level is evened over the range (the model's own falls 6 to 10 dB an
+  octave down; a player evens much of it out).
+- **The player**: BREATH sets the mouth pressure (up to 5 to 7 kPa, inside UNSW's under 1 to about 10; a player blows
+  harder for the higher slots), velocity adds to it; TONGUE holds the lips at the start and lets go (a hard tongue
+  fast, a soft one slow) with an accent of pressure; a slur on a MONO track keeps the lips going and moves them (and the
+  valves, or the slide) to the new note; FLUTTER closes the slit at 25 Hz; air noise follows the flow.
+- **Under the range** (an addition the plan did not ask for): below its lowest note an instrument is made bigger by
+  octaves (a bass trumpet, a contrabass tuba): the same horn run at a half (a quarter...) of its rate, so its every
+  frequency falls an octave and it costs less. The trombone's pedals and the gap under its E2 play this way.
+- **Rate**: the model runs at the engine's rate up to 50 kHz (at 96 kHz, at 48), interpolated up. Memory: the line
+  (up to 1990 samples a round trip) and the four sections, in the operator's 4096 floats; the state in its 2048 bytes.
+
+### 9.2 Measured (`node tests/brass-model.test.mjs`, the wasm at 48 kHz, the MODEL presets, velocity 100, unless said)
+
+| | target (part 3, 4) | here |
+|---|---|---|
+| in tune over the range | ±10 c | every third semitone of every instrument within 3 c (trumpet 52..84, flugelhorn 52..82, trombone 40..77, horn 35..77, tuba 26..65; every semitone within 3 c, native) |
+| an octave under | | within 5 c, the tuba's lowest (14..20) within 19 c |
+| pitch against breath | | about -8 c at BREATH 60, +10 c at 127 (tuned at 90) |
+| 44.1 and 96 kHz | | 0 c on the notes checked; every control at its end finite, peak under 0.1 |
+| threshold | silent below | BREATH 5: -96 dBFS; speaks by 20 (-47 dBFS); BREATH 60 to 127: -32 to -16 dBFS |
+| the slots (BEHAVIOUR 14, 16) | | LIP 100 on the open B-flat4 cracks to D5 (+381 c), LIP 10 falls to F4 (-488 c) |
+| lipping (17) | down to -50 c, less up | up to about +90 c before the jump, down only about -30 c: **not met**, the other way round |
+| lip slur (15) | under 30 ms, dip under 10 dB | on the new slot and held 100 ms after the key, the level dipping 18 dB: **not met** |
+| slide glissando (18) | steps under 30 c in 5 ms | a 2-semitone bend over 0.8 s: steps 3.6 c at most, ending at -196 c; the trumpet, bent the same, stays on its slot (-15 c) |
+| brassiness (19): L9's rise over L1's, BREATH 70 to 127 (L1 up 9.5 to 10.6 dB) | over 3 trombone and trumpet, under 2 flugelhorn | trumpet 4.2, trombone 3.4, flugelhorn 2.2 (the test); horn 2.7, tuba 2.4 (native, the same way; the twelfth's: trumpet 5.0, trombone 4.4, horn 3.8, tuba 3.5, flugelhorn 1.6). The ordering trombone over trumpet, and flugelhorn over tuba at the ninth, **not met**; the flugelhorn under 2 **not met** (2.2) |
+| BRASS | | trombone at BREATH 127, the centroid 2.3 (BRASS 0), 4.6 (50), 6.0 (100) harmonics |
+| centroid, presets (BREATH 90) against the recordings (3.4) | ±25 % | trumpet 72: 1371 Hz (2251), 79: 1514 (2795); trombone 46: 445 (1249), 53: 716 (1156), 63: 820 (1251); horn 45: 427 (699), 51: 435 (734), 63: 753 (1084); tuba 29: 256 (249), 39: 248 (409), 54: 402 (705). **Not met** but the tuba's lowest: 35 to 60 % dark at the presets' breath. At BREATH 127 trumpet 72 2139 Hz, trombone 53 931, horn 63 1095 |
+| mutes (21) | 6 dB down, a peak in 1 to 3 kHz | straight -6.3, cup -8.0, harmon -6.3 dB on the open bell; the harmon's centroid 1381 to 1549 Hz |
+| horn stopped | | centroid 728 Hz hand out, 974 stopped |
+| half valve (20) | NHR +10 dB, level -6 dB | level -7.8 dB, NHR -5.8 dB (it chokes, it does not hiss: NHR **not met**) |
+| flutter | | the level's 20 to 30 Hz modulation -60 to -26 dB |
+| tongue | | TONGUE 100 to within 6 dB of the held level in 90 ms, TONGUE 0 160 ms |
+| section (22) | | MODEL BRASS SECTION (two trumpets, a flugelhorn, a trombone, apart by a few cents, breath, lip and attack): -3 c, finite |
+| safe (23) | silent within 2 s | -181 dBFS 350 ms after the release; deterministic to the sample |
+| cost | | `build/s88kinds --time`: 237 to 241 ns a sample (WIND 195 to 215, on a busy machine); the wasm, one voice and the engine, 44 times real time |
+
+### 9.3 Not done, or not met
+
+- **Timbre at the presets' breath is dark** (35 to 60 % under the recordings' centroids); it reaches the trumpet's at
+  full breath, never the trombone's. The bell's high-pass and the steepening make the brightness; more of either
+  would be a choice, not a measurement.
+- **Lipping goes the wrong way** (up more than down) and **slurs are slow** (100 ms, an 18 dB dip): a one-mass outward
+  valve's pull. Adachi and Sato's two-dimensional lip, or Cullen et al.'s outward plus sliding mode, would be the next
+  step.
+- **Brassiness ordering**: the trumpet steepens more than the trombone, and the tuba as much as the flugelhorn at the
+  ninth harmonic; the flugelhorn's slope (2.2) over the target's 2.
+- **The half valve** chokes and quiets but does not add noise.
+- **Not built**: double tonguing (two transients alternating), shakes (a lip trill: LIP moved by an LFO comes close),
+  falls and doits as gestures (the bend, 2 semitones in this engine, lips a valved note; past half a slot it falls
+  into the next), a harmon's stem, the mutes' effect on the bore's resonances (a real straight mute raises the low
+  ones), the hand's pitch pull on the horn, the trombone's own pedal B-flat1 (it plays from the bigger instrument).
+  Over an instrument's top the note falls out of tune (the lips cannot hold it).
+- The tables are fitted at 48 kHz, BREATH 90; other rates measured on a few notes only.
+
+### 9.4 LISTEN FOR
+
+1. **Is it brass?** MODEL TRUMPET from E3 to C6, slowly, against TRUMPET and CUBE TRUMPET (the samples); MODEL
+   TROMBONE, MODEL HORN, MODEL TUBA against theirs. Is the tone a horn's or a synthesizer's?
+2. **Too dark?** At the presets' breath the model measures darker than the recordings. Blow harder (BREATH 110 to 127,
+   or aftertouch): does it open up into a blare, and does the blare sound like brass or like distortion?
+3. **BRASS** at 0, 50 and 100 on a loud trombone: which sounds right?
+4. **The slur.** A MONO track, legato up the open slots (B-flat3, F4, B-flat4, D5, F5): is the jump between slots a lip
+   slur, or a hiccup (it dips 18 dB for about 50 ms)?
+5. **The slide.** MODEL TROMBONE on a MONO track with glide, and the pitch bend: a trombone's smear?
+6. **LIP.** Move it slowly from the middle: the note bends, then cracks to the next slot. A player's crack?
+7. **The mutes** (MODEL HARMON TRUMPET, MUTE through its quarters) and the horn's HAND: recognisable?
+8. **The section**: four players, or one chorused?
+9. **Under the range**: the bass trumpet and the contrabass tuba made by the octave below: useful, or wrong?
 
 ---
 

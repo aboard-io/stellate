@@ -144,6 +144,7 @@ extern const Model BUTTERFLY, SPIRAL, LOGISTIC, BOOMERANG;                      
 extern const Model FM6_CLEAN, FM6_VINTAGE;                                   // Fm6.cpp (section 70)
 extern const Model FM4_CLEAN, FM4_VINTAGE;                                   // Fm4.cpp
 extern const Model SAX_SOPRANO, SAX_ALTO, SAX_TENOR, SAX_BARITONE;         // Reed.cpp (WIND)
+extern const Model BRASS_TRUMPET, BRASS_FLUGEL, BRASS_TROMBONE, BRASS_HORN, BRASS_TUBA; // Brass.cpp (BRASS)
 
 } // namespace kind
 } // namespace s88

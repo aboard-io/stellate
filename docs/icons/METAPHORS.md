@@ -106,7 +106,7 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `play` | 12, 24 | a green triangle to play the song | arrange:221, section.launch, arrange.locate, course.resume, design.genre.hear, dj.play, ... |
 | `stop` | 12, 24 | a solid square to stop playback | audio.recStop, course.stop, design.genre.hearStop, dj.blendGo, drv.row.add, looper:221, ... |
 | `rec` | 12, 24 | a red disc to record a performance | form.take, audio.record, chip.record, prog.record, design.genre.record, dj.blendPath, ... |
-| `loop` | 12, 16, 24, 32 | a circular arrow to loop the current scene | dj.blendWander, drv.row.add, loop.cycle, place.orbit, motion.loop, solid.spin, ... |
+| `loop` | 12, 16, 24, 32 | a circular arrow to loop the current scene | prog.loop, dj.blendWander, drv.row.add, loop.cycle, place.orbit, motion.loop, ... |
 | `metro` | 12, 24 | a metronome with a swinging brass weight | fx.sync, transport.metro, morph.sync |
 
 ## Edit
@@ -115,12 +115,12 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 |---|---|---|---|
 | `plus` | 12, 24 | a green plus to add an item | section.autoTx, section.add, menu.toSong, section.append, int, vid.boxAdd, ... |
 | `del` | 12, 24 | a red cross to remove an item | arrange:250, section.transition, audio:20, audio.selectNone, vid.boxDel, chip.remove, ... |
-| `trash` | 12, 24 | a lidded bin to delete the selection | section.remove, audio.remove, chord.remove, prog.remove, console.clear, course.forget, ... |
+| `trash` | 12, 24 | a lidded bin to delete the selection | section.remove, audio.remove, chord.remove, prog.remove, prog.set.remove, console.clear, ... |
 | `dup` | 12, 24 | two sheets with matching lines to make a copy | cell.copyNotes, audio:20, vid.boxDup, chord.dup, prog.dup, design.genre.sec.copy, ... |
 | `undo` | 12, 24 | a left arrow to undo the last change | course.restore, design.genre.undo, design.textRevert, band.undo, looper:230, loop.undo, ... |
 | `redo` | 12, 24 | a right arrow to restore an undone change | design.genre.redo, loop.redo, edit.redo |
-| `init` | 12, 24 | a broom, standing on its bristles: sweep it back to plain | chip.clear, pad.reset, drv.clear, files INIT, init.part, mix.flat, ... |
-| `rename` | 12, 24 | a name field and the text cursor: type a new name | prog.rename, design.genre.type, design.genre.prog.rename, design.genre.tune.rename, design.genre.beat.rename, design.rename, ... |
+| `init` | 12, 24 | a broom, standing on its bristles: sweep it back to plain | chip.clear, chord.voicing, pad.reset, drv.clear, files INIT, init.part, ... |
+| `rename` | 12, 24 | a name field and the text cursor: type a new name | prog.rename, prog.set.rename, design.genre.type, design.genre.prog.rename, design.genre.tune.rename, design.genre.beat.rename, ... |
 | `check` | 12, 24 | a green tick: done | audio.selectAll, course.mark, course.check, design.text, mix.abForget, loop.keep, ... |
 | `power` | 12, 24 | the power switch sign: on and off | group.eqOn, pad.eqOn, mix.eqOn, lane.on, mangle.bypass, morph.on, ... |
 | `gear` | 12, 24 | a steel cog: settings | kit:1491, dialog title (kit) |
@@ -132,7 +132,7 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `more16` | 12, 16, 24, 32 | three dots: there is more | str, v-sound:18, page more, lo.card, str?, lo.sheet, ... |
 | `smartmix` | 12, 24 | a fader and a spark over it: the mix set by itself | mix.smart, v-mix:473 |
 | `eqBands` | 12, 24 | three frequency bands at different levels for the equalizer | track.eqOn, pictures/80-levels.spl, pictures/chart.spl, pictures/monitor-wall.spl, pictures/shutters.spl, pictures/tv-tonight.spl, ... |
-| `quarterTurn` | 12, 24 | a bent arrow turning a drawing clockwise | v-paint-brush:57, pictures/80-radar.spl, pictures/pulse.spl, pictures/tv-news.spl, pictures/wipe-chevron.spl |
+| `quarterTurn` | 12, 24 | a bent arrow turning a drawing clockwise | prog.rotate, v-paint-brush:57, pictures/80-radar.spl, pictures/pulse.spl, pictures/tv-news.spl, pictures/wipe-chevron.spl |
 
 ## Arrows
 
@@ -140,21 +140,21 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 |---|---|---|---|
 | `up` | 12, 24 | a blue arrow up | page int?, prog.transpose, design.genre.sec.move, design.genre.rows, drv.scroll, fm.slotMove, ... |
 | `down` | 12, 24 | a blue arrow down | page int?, prog.transpose, design.genre.rows, drv.scroll, fm.slotMove, rhythm.density, ... |
-| `left` | 12, 24 | a blue arrow left | course.back, mix.pads, dj.nudge, help.back, motion.keyGo, mangle.left, ... |
-| `right` | 12, 24 | a blue arrow right | section.transition, arrange.follow, section.bars, course.next, mix.pads, dj.seek, ... |
+| `left` | 12, 24 | a blue arrow left | chord.fifth, prog.fifth, course.back, mix.pads, dj.nudge, help.back, ... |
+| `right` | 12, 24 | a blue arrow right | section.transition, arrange.follow, section.bars, chord.fifth, prog.fifth, course.next, ... |
 | `caret` | 12, 24 | a small black triangle: a menu opens here | menu.section, menu.insertSlot, menu.dest, menu.laneDst, menu.perfCell, menu.frame, ... |
 
 ## Files
 
 | icon | sizes | the thing | used by |
 |---|---|---|---|
-| `save` | 12, 24 | a 3.5" floppy disk: keep it | prog.keep, design.genre.save, design.block.save, fm.export, fm.exportBank, fm.slotStore, ... |
+| `save` | 12, 24 | a 3.5" floppy disk: keep it | prog.keep, prog.set.keep, design.genre.save, design.block.save, fm.export, fm.exportBank, ... |
 | `open` | 12, 24 | a yellow folder, open | vid.libOpen, dj.load, files DISK BOX, disk.open, file.open, spl:1532, ... |
 | `export` | 12, 24 | a green arrow out of a tray: send it out | vid.render, file.export |
 | `import` | 12, 24 | a blue arrow into a tray: bring it in | vid.artPut, vid.photoPut, audio:21, audio.import, tuning.import, solid.import, ... |
-| `newdoc` | 12, 16, 24 | a clean page, its corner turned, and a green plus: a new one | prog.new, song.init, file.new, lo-files:34 |
+| `newdoc` | 12, 16, 24 | a clean page, its corner turned, and a green plus: a new one | prog.new, scene.newProg, song.init, file.new, lo-files:34 |
 | `folder` | 12, 16, 24, 32 | a yellow folder: a category | design.openMenu, presets.cat, fm.import, design.tool, solid.lib, sample.cat, ... |
-| `star` | 12, 16, 24 | a gold star: a preset, a favourite | menu.chipStart, chip.start, chord.suggest, prog.library, menu.drvPreset, drv.preset, ... |
+| `star` | 12, 16, 24 | a gold star: a preset, a favourite | menu.chipStart, chip.start, chord.suggest, prog.library, menu.progSets, menu.drvPreset, ... |
 | `newnotes` | 12 | a note and a green plus: a new pattern | cell.newNotes |
 
 ## Mixer
@@ -201,14 +201,14 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `noteAll` | 12, 24 | selection corners enclosing all the notes | sel.all |
 | `noteNone` | 12, 24 | empty selection corners to release the notes without deleting them | sel.none |
 | `noteOctaveUp` | 12, 24 | an eight and an upward arrow to raise notes one octave |  |
-| `noteOctaveDown` | 12, 24 | an eight and a downward arrow to lower notes one octave |  |
+| `noteOctaveDown` | 12, 24 | an eight and a downward arrow to lower notes one octave | chord.addBass, drawn in v-chords-voices |
 | `noteSelect` | 12, 24 | a box around two notes to select them | roll.select, sel.set, sel.toggle |
 | `noteCopy` | 12, 24 | overlapping pages for copying notes to the clipboard | sel.copy |
 | `noteCut` | 12, 24 | scissors for cutting notes to the clipboard | sel.cut |
 | `notePaste` | 12, 24 | a clipboard holding two notes to paste | sel.paste |
 | `noteRepeat` | 12, 24 | the same pair of notes twice, for a copy immediately after the selection | sel.dup |
-| `noteFlip` | 12, 24 | notes reflected from high to low across the pitch axis | sel.flip |
-| `noteReverse` | 12, 24 | notes reflected from right to left across the time axis | sel.reverse |
+| `noteFlip` | 12, 24 | notes reflected from high to low across the pitch axis | prog.parallel, sel.flip |
+| `noteReverse` | 12, 24 | notes reflected from right to left across the time axis | prog.reverse, sel.reverse |
 | `noteQuantise` | 12, 24 | three notes aligned to the grid | sel.quantize |
 | `noteSplit` | 12, 24 | a blade dividing one long note into two | sel.split |
 | `noteJoin` | 12, 24 | two touching notes joined into one long note | sel.join |
@@ -216,11 +216,11 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `noteLater` | 12, 24 | a note sliding right to play later | notes:461 |
 | `noteShorten` | 12, 24 | a minus above a shorter note with its start fixed | notes:467 |
 | `noteLengthen` | 12, 24 | a plus above a longer note with its start fixed | notes:467 |
-| `noteLower` | 12, 24 | a note moving down a semitone | notes.transpose |
-| `noteRaise` | 12, 24 | a note moving up a semitone | notes.transpose |
+| `noteLower` | 12, 24 | a note moving down a semitone | chord.semitone, prog.semitone, notes.transpose |
+| `noteRaise` | 12, 24 | a note moving up a semitone | chord.semitone, prog.semitone, notes.transpose |
 | `noteHit` | 12, 24 | a drum pad struck by a stick | desk:74, drum.hit |
 | `noteVelocity` | 12, 24 | three rising bars for the strength of a hit | sel.velocity, drum.velocity, step.velocity |
-| `noteTie` | 12, 24 | two steps held together under one arc | step.tie, drawn in lo-notes |
+| `noteTie` | 12, 24 | two steps held together under one arc | chord.pedal, step.tie, drawn in v-chords-voices, lo-chords:105, drawn in lo-notes |
 | `noteSlide` | 12, 24 | a glide from a low step to a high one | step.slide, v-notes:905, drawn in lo-notes |
 | `noteAccent` | 12, 24 | an accent mark for a stronger attack | drum.accent, step.accent, v-notes:906, drawn in lo-notes |
 | `noteAccentAll` | 12, 24 | one accent across every pad on a step | drum.accentStep, drawn in v-notes |
@@ -248,27 +248,27 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `pencil` | 12, 24 | a yellow pencil: draw | vid.photoPaint, audio.edit, course.mend, design.edit, icon.edit, icon.stroke, ... |
 | `eraser` | 12 | a pink and blue eraser: rub it out | note.remove, room.chord.clear, room.block.take |
 | `hand` | 12, 24 | an open hand: pick it up, move it | section.move, audio.move, chord.move, str, group.select, pad.select, ... |
-| `piano` | 12, 16, 24, 32 | piano keys: play it on the keys | notes.view, step.pitch, sample.toKeys, page str?, keys.play, zone.learn, ... |
+| `piano` | 12, 16, 24, 32 | piano keys: play it on the keys | chord.voicing, notes.view, step.pitch, sample.toKeys, page str?, keys.play, ... |
 | `steps` | 12, 24 | two rows of step keys, some lit: the step grid | arrange:99, design.genre.length, design.genre.tune.length, rhythm.show, menu.rhythm, notes.view, ... |
-| `chord` | 12, 16, 24, 32 | three note heads on one stem, on the staff: a chord | chord.select, chord.walk, prog.path, page int?, scene.prog, menu.sceneProg, ... |
-| `scale` | 12, 24 | a horseshoe magnet: snap to the scale | track.snap |
+| `chord` | 12, 16, 24, 32 | three note heads on one stem, on the staff: a chord | scene.prog, chord.select, chord.walk, prog.path, page int?, menu.sceneProg, ... |
+| `scale` | 12, 24 | a horseshoe magnet: snap to the scale | song.mode, track.snap |
 | `fold` | 12, 24 | an accordion, its bellows pressed shut: fold the rows away | course.card, roll.fold |
 | `accent` | 12, 24 | the accent mark: play it harder |  |
 | `slide` | 12, 24 | a playground slide: one note slides into the next (the acid slide) | audio:23 |
 | `smooth` | 12, 24 | a clothes iron: smooth it out | audio:23, paint.makeSafe, vid.env, v-chip:187, v-driver:221 |
 | `jump` | 12, 24 | a lightning bolt: at once | audio.untrim, course.skip, dj.cue, perform.smooth |
 | `stairs` | 12, 24 | a staircase: in steps | audio:22, paint.spread, paint-palette FROM THE COLOURS, perform.smooth, v-chip:93, v-chip:180, ... |
-| `scene` | 12, 16, 24 | a clapperboard: a scene | section.scene, form.go, section.select, menu.scenes, design.genre.sec.fill, paint.move.draw, ... |
+| `scene` | 12, 16, 24 | a clapperboard: a scene | section.scene, form.go, section.select, menu.scenes, prog.toArrange, menu.progArrange, ... |
 | `mute` | 12, 24 | a loudspeaker with a red cross: silent | cell.pad, audio:21, drawn in v-arrange |
 | `speaker` | 12, 24 | a loudspeaker and its sound: hear it | audio:24, course.hear, design.genre.listen, sound.audition, fm.slotHear, help.hear, ... |
 | `solo` | 12, 24 | headphones: hear this one alone | pad.solo |
 | `ruler` | 12, 24 | a wooden ruler: a straight line | audio:24, audio.select, audio.trim, loop.half, lane.tool, lane.line, ... |
 | `flip` | 12, 24 | a shape and its reflection: flip it over | audio:22, loop.reverse, vid.cueRev, v-paint-brush:57, lo-vid:40 |
-| `follow` | 12, 16, 24 | two notes riding a chord line as it steps up: the notes follow the chords | track.follow, menu.follow, follow.adopt |
+| `follow` | 12, 16, 24 | two notes riding a chord line as it steps up: the notes follow the chords | follow.all, track.follow, menu.follow, follow.adopt, v-chords:299 |
 | `stutter` | 12 | a rubber stamp: the same slice again and again (small) | remix.pad |
 | `laneLoop` | 12, 24 | a forward arrow with a return path to the first step | lane.play |
 | `laneOnce` | 12, 24 | a forward arrow stopping at a vertical bar | lane.play |
-| `laneBounce` | 12, 24 | two arrows running in opposite directions on alternating passes | lane.play |
+| `laneBounce` | 12, 24 | two arrows running in opposite directions on alternating passes | prog.relative, lane.play |
 | `laneStep` | 12, 24 | three levels held until the next step | notes:201, lane.shape |
 | `laneGlide` | 12, 24 | a straight slide between two levels | notes:201 |
 | `laneCurve` | 12, 24 | a rounded crest joining the steps | notes:201 |
@@ -335,6 +335,7 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `T_FM6` | 12, 16, 24, 32 | three stacks of two boxes: six operators, each modulating the one under it | fm.wide, op.kind, operator card (v-sound), lo-sound:225 |
 | `T_FM4` | 12, 16, 24, 32 | two stacks of two boxes: four operators, each modulating the one under it | fm.wide, op.kind, operator card (v-sound), lo-sound:225 |
 | `T_WIND` | 12, 16, 24, 32 | a saxophone: a reed on a cone, blown | fm.wide, op.kind, operator card (v-sound), lo-sound:225 |
+| `T_BRASS` | 12, 16, 24, 32 | a trumpet: a mouthpiece, three valves, a bell | fm.wide, op.kind, operator card (v-sound), lo-sound:225 |
 
 ## Wavetable tools
 
@@ -517,9 +518,9 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `stepWiden` | 12, 24 | wider steps | roll.zoom |
 | `rowShorten` | 12, 24 | shorter rows | roll.zoom, lane.zoom |
 | `rowHeighten` | 12, 24 | taller rows | roll.zoom, lane.zoom |
-| `clipHalf` | 12, 24 | one speed bar for half speed | clip-mangles/01-half.spl |
+| `clipHalf` | 12, 24 | one speed bar for half speed | prog.time, clip-mangles/01-half.spl |
 | `clipNormal` | 12, 24 | two speed bars for normal speed | clip-mangles/02-normal.spl |
-| `clipDouble` | 12, 24 | three speed bars for double speed | clip-mangles/03-double.spl |
+| `clipDouble` | 12, 24 | three speed bars for double speed | prog.time, clip-mangles/03-double.spl |
 | `clipReverse` | 12, 24 | play the picture backwards | clip-mangles/04-reverse.spl |
 | `clipForward` | 12, 24 | play the picture forwards | clip-mangles/05-forward.spl |
 | `clipBeat` | 12, 24 | two equal sections of film | clip-mangles/06-quarter.spl |

@@ -5,7 +5,8 @@
 // spectrum), VECTOR a joystick (four sources mixed by where it leans), SPLICE a scope whose wave starts ragged and
 // settles into a sine (a sampled attack on a synthesised sustain), SHAPER a scope showing an S-shaped transfer
 // curve (a sine through a curve), FORMANT a pair of open lips (the mouth that shapes a vowel), CHAOS a double
-// pendulum (two arms that never swing the same way twice), WIND a saxophone (a reed and a cone, blown).
+// pendulum (two arms that never swing the same way twice), WIND a saxophone (a reed and a cone, blown), BRASS a
+// trumpet (a mouthpiece, three valves, a bell).
 import { sin } from '../pen.mjs';
 
 // a wave, one pixel wide, a column per x from x0, joined up (as d-operators.mjs)
@@ -219,6 +220,25 @@ const WIND = {
   32: sax(7, 5, 8, 28, 18, 16, 9, 4, 4),
 };
 
+// ---------------------------------------------------------------- BRASS: a trumpet, side on
+// the mouthpiece (black) on the left, the leadpipe (yellow) to the right, three valve casings standing on it, and the
+// bell opening in steps to the right edge; spec: per size, the tube's row and thickness, the valves' x, width, height
+// and pitch, the bell's first column and its steps (columns a step, a pixel taller each side a step)
+const trumpet = (x0, ty, th, vx, vw, vh, vp, bx, sw, steps, mp) => P => {
+  P.rect(x0 + mp, ty, bx - x0 - mp, th, 'y');
+  for (let i = 0; i < 3; ++i) P.rect(vx + i * vp, ty - vh, vw, vh, 'y');
+  for (let k = 0; k < steps; ++k) P.rect(bx + k * sw, ty - k - 1, sw, th + 2 * k + 2, 'y');
+  P.rect(x0, ty, mp, th, 'K');
+  P.outline();
+  return P;
+};
+const BRASS = {
+  12: trumpet(1, 5, 2, 3, 1, 2, 2, 8, 1, 2, 1),
+  16: trumpet(2, 7, 2, 4, 2, 3, 3, 11, 1, 3, 1),
+  24: trumpet(2, 12, 3, 5, 2, 5, 5, 18, 2, 2, 2),
+  32: trumpet(3, 16, 4, 7, 3, 7, 6, 23, 2, 3, 3),
+};
+
 const KINDS = {
   PHYS: ['a row of organ pipes on their wind chest: a body blown, bowed or struck', PHYS],
   ADD: ['the drawbars of an organ, pulled out: partials added up', ADD],
@@ -233,6 +253,7 @@ const KINDS = {
   FM6: ['three stacks of two boxes: six operators, each modulating the one under it', FM6],
   FM4: ['two stacks of two boxes: four operators, each modulating the one under it', FM4],
   WIND: ['a saxophone: a reed on a cone, blown', WIND],
+  BRASS: ['a trumpet: a mouthpiece, three valves, a bell', BRASS],
 };
 export const icons = {};
 for (const [k, [is, d]] of Object.entries(KINDS)) icons['T_' + k] = { is, 32: d[32], 24: d[24], 16: d[16], 12: d[12] };
