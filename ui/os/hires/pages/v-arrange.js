@@ -153,7 +153,9 @@ function draw(r) {
   G.unclip();
   const secAt = (/** @type {number} */ mx) => { const b = (mx - gx) / bw + b0; for (let k = 0; k < s.sections.length; ++k) if (b >= starts[k] && b < starts[k] + s.sections[k].bars * (s.sections[k].repeat || 1)) return k; return -1; };
   const secMenu = (/** @type {number} */ k, /** @type {number} */ mx, /** @type {number} */ my) => { const i = E.sceneIndex(s, s.sections[k].scene), cycle = window.S88App.sectionCycle(s, k), items = [{ cmd: 'section.launch', args: { k } }, ...(cycle && !cycle.aligned && cycle.bars <= 256 ? [{ cmd: 'section.bars', args: { k, bars: cycle.bars }, label: cycle.label, tip: cycle.tip }] : []), { cmd: 'scene.rename', args: { i } }, { cmd: 'scene.color', args: { i } }, { cmd: 'section.ghost', args: { k } }, { cmd: 'section.copy', args: { k } }, { cmd: 'section.unlink', args: { k } }, { cmd: 'section.remove', args: { k } }, { cmd: 'scene.delete', args: { i } }];
-    C.exec('section.select', { k }); C.exec('menu.section', { open: () => K.openMenu('song.secmenu', mx, my + 4, 200, items.map(it => Object.assign(C.itemOpts(it.cmd, it.args), it)), -1, j => C.exec(items[j].cmd, items[j].args), null, 'menu.section') }); };
+    // (and its chords by the sequence's name: CHORDS's, A.sceneProgItems)
+    /** @type {MenuItem[]} */ const all = items.map(it => Object.assign(C.itemOpts(it.cmd, it.args), it)).concat([{ sep: true, label: 'CHORDS' }], window.S88App.sceneProgItems(s, i).map(it => Object.assign(C.itemOpts(/** @type {string} */ (it.cmd), it.args), it)));
+    C.exec('section.select', { k }); C.exec('menu.section', { open: () => K.openMenu('song.secmenu', mx, my + 4, 220, all, -1, j => { const it = all[j]; if (it && it.cmd) C.exec(it.cmd, it.args); }, null, 'menu.section') }); };
   const txMenu = (/** @type {number} */ k, /** @type {number} */ mx) => {
     const tr=s.sections[k].transition, choices=window.S88App.transitionChoices(k);
     /** @type {MenuItem[]} */
@@ -276,6 +278,10 @@ function draw(r) {
   // the chord lane: each section's scene's chords; a chord picked opens its editor under the lane (ARRANGE view)
   if (!perf) {
     V.chordLane(c.x, y, 22, gx, gw, labW, bx, bw, b0, visBars, hwheel, vwheel);
+    // the chosen section's chords by the sequence's name, a menu on the lane's head (scene.prog; NEW SEQUENCE FROM HERE)
+    if (s.sections[at]) { const k = E.sceneIndex(s, s.sections[at].scene), pr = V.progOfScene(s, s.scenes[k]);
+      K.menuButton('song.chprog', c.x + 8, y + 2, labW - 12, 18, { cmd: 'menu.sceneProg', icon: 'chord', font: 'small', iconSize: 12, menuW: 220, label: G.fit(String((pr && pr.name) || 'CHORDS'), labW - 36, 'small'),
+        tip: 'Section ' + (at + 1) + ' plays ' + String((pr && pr.name) || 'the first sequence') + '. Choose its chords by name', items: () => window.S88App.sceneProgItems(s, k) }); }
     y += 24;
     if (U.chords.sel >= 0 && U.page === 'arrange') y += V.chordEditor(c.x + 8, y + 2, c.w - 16) + 2;
   }

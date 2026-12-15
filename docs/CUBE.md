@@ -1432,11 +1432,28 @@ every effect is a SETTING cube. Left, by area:
   work. The demo songs differ from what tools/make_songs.js writes today (ctest s88songs, two `spl: the demo song` UI
   tests): whether to take the new output or fix the composer is the owner's call.
 
-## CHORDS: the flat maps
+## CHORDS: the circle, the table, the voices
 
-CHORDS opens on CIRCLE: the 24 triads round the circle of fifths (major outside, relative minor inside, home at the
-top, the key's own chords lit) with the sequence drawn over them in order, a numbered dot a chord and a line to the
-next. TONNETZ is the same sequence on the lattice of notes, each triangle a triad, where a step to a neighbour keeps
-two notes. On both, a click on a triad adds it after the chord chosen, a number dragged to another triad changes that
-chord, a number double-clicked goes; each is one undo step (`prog.path`, `chord.remove`). The harmony cube stays as
-the CUBE view, with its paths, WANDER, REC and KEEP. `V.chordMap(kind, rect, p)` in `ui/os/hires/pages/v-chords.js`.
+CHORDS has two views. SEQUENCE (the default) puts the circle of fifths at the page's full height on the left: the 12
+major triads outside, their relative minors inside, the key's home at the top, its own chords lit and the scale's notes
+marked. The sequence is drawn over it in order, a numbered coloured dot a chord joined by arrows, each dot ringed by
+ticks for its beats (dragged round or wheeled, in half bars). A click on a triad adds it after the chord chosen, a dot
+dragged to another triad changes that chord, a dot double-clicked goes; HOME dragged round the circle moves the key
+(`song.modulate`), and a row of chips shows every scale and mode the song can be in (`song.mode`). Beside the circle,
+the operations: the whole sequence a semitone or a fifth, to the relative or the parallel, reversed, rotated, in double
+or half time (`prog.*`); for the chord chosen a semitone, a fifth, P, L, R (`chord.walk`) and WHAT COMES NEXT. On the
+right, a table: a row a chord with its name, root or degree, quality, inversion, bass, ADD BASS, PEDAL and beats, each
+edited in place, and under it WHO FOLLOWS. VOICES is the piano roll of each chord's notes with the voice-leading
+lines; a note dragged to another tone or octave voices the chord (`chord.voicing`: an inversion where it is one, else
+the chord's own notes, MINE), and a bass lane holds pedals (`chord.pedal`).
+
+LOOP (`prog.loop`) plays the sequence round and round on its own keys sound, no scene needed, the song untouched; the
+chord sounding is lit on the circle, in the table and in VOICES. Sequences have names: ADD TO ARRANGEMENT gives one to
+a scene by name (`prog.toArrange`), ARRANGE's chord lane and section menus choose a section's sequence by name
+(`scene.prog`) or make a copy for it alone (`scene.newProg`), and SETS holds the factory's sequences and the composer's
+own, kept with the library across songs (`prog.set.*`). LO-RES CHORDS is the same model on the small screen: the
+sequence as a table, a row a chord (name, beats, quality, inversion, bass a finger each), LOOP, MOVE ALL, the scales
+as chips, SETS and ADD TO ARRANGEMENT as sheets, and the chord opened with its voicing, pedal and moves.
+
+The harmony cube is no longer a view of CHORDS: it stays on CUBE's GALLERY and in the rooms (`V.harmonyCube`,
+`V.harmonyDesc`), with its paths, WANDER, REC and KEEP. The Tonnetz and the side-by-side keys are gone.
