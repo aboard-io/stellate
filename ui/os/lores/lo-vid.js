@@ -158,7 +158,8 @@ function channelRows() {
   if (block) rows.splice(1,0,{row:[{label:block.label},btn(block.cmd,a,block.action,'vidSolo',{tip:block.tip,on:false})]});
   for (let k = 0; k < pre.length; k += 4) rows.push({ row: pre.slice(k, k + 4).map((p, j) => btn('vid.preset', { ch: i, k: k + j }, p[0], null)) });
   if (gen === 'WORDS') rows.push(Object.assign(field('vid.text', a, 49), { o: { allowEmpty: true, placeholder: vid.wordsHint(s, i) } }), { row: [pick('vid.font', a, 'FONT'), pick('vid.look', a, 'LOOK')] });
-  if (gen === 'CLIP' && vid.chan(s,i).clip<vid.CLIP_SLOTS) rows.push(pick('vid.clip', a, 'CLIP'), { row: [num('vid.loopA', a, 'FROM'), num('vid.loopB', a, 'TO'), btn('vid.ping', a, 'PING-PONG', null)] });
+  if (gen === 'CLIP' && vid.chan(s,i).clip<vid.CLIP_SLOTS && !vid.clips(s)[vid.chan(s,i).clip]) rows.push(pick('vid.clip', a, 'CLIP'), btn('vid.clipFill', { slot: vid.chan(s,i).clip }, 'FILL FROM THE LIBRARY', 'open'));
+  else if (gen === 'CLIP' && vid.chan(s,i).clip<vid.CLIP_SLOTS) rows.push(pick('vid.clip', a, 'CLIP'), { row: [num('vid.loopA', a, 'FROM'), num('vid.loopB', a, 'TO'), btn('vid.ping', a, 'PING-PONG', null)] });
   const design=(/** @type {string} */ key, /** @type {string} */ label)=>{
     const choice=pick('vid.'+key,a,label), script=V.pixelScriptButton(i,key);
     rows.push(script ? {row:[choice,{w:32,btn:script}]} : choice);
@@ -206,7 +207,7 @@ function clipsRows() {
   SLOTS.forEach(k => { const q = vid.clips(s)[k]; rows.push({ row: [Object.assign(btn('vid.clipPick', { slot: k }, VP.slotName(s, k) + (q ? ' · ' + q.n + 'F' : ''), null, { on: k === sel }), { w: '4fr' }),
     btn('vid.clipImport', { slot: k }, '', 'import'), action('vid.clipTest', { slot:k }), q ? btn('vid.clipDel', { slot: k }, '', 'del') : { label: '' }] }); });
   rows.push({ head: 'SLOT ' + (sel + 1) });
-  if (!c) rows.push({ text: 'EMPTY: A FILE, THE TEST CARD, OR A FILM', col: 'g5' }, btn('lo.view', { page: 'vid', v: 'library' }, 'THE LIBRARY', 'open'));
+  if (!c) rows.push({ text: 'EMPTY: A FILE, THE TEST CARD, OR A FILM', col: 'g5' }, btn('vid.clipFill', { slot: sel }, 'THE LIBRARY', 'open'));
   else rows.push(...clipFields({ slot: sel }, ['vid.clipName', 'vid.clipNote', 'vid.clipTitle', 'vid.clipYear', 'vid.clipCat', 'vid.clipLicence']));
   return rows;
 }
@@ -254,7 +255,7 @@ function photoRows() {
 function libraryRows() {
   if (ART.kind() === 1) return artRows();
   if (ART.kind() === 2) return photoRows();
-  const L0 = vid.library(), sel = Math.min(vid.ui().lib | 0, Math.max(0, L0.length - 1)), n = vid.libCount(M.song, vid.ui().clip | 0);
+  const L0 = vid.library(), sel = Math.min(vid.ui().lib | 0, Math.max(0, L0.length - 1)), n = vid.libCount(M.song, vid.libTarget(M.song));
   if (!L0.length) return [kinds(), { text: 'THE LIBRARY COMES IN FROM CLIPS/INDEX.JSON', col: 'g5' }];
   const rows = /** @type {any[]} */ ([kinds(), { text: L0.length + ' FILMS, THE MACHINE\'S AND THE PRELINGER ARCHIVES\'', col: 'g5' }]);
   // the films, a tile each: its loop running when picked
@@ -269,7 +270,7 @@ function libraryRows() {
       K.region(tx, y, tw, 44, { id: 'lo.vd.lib' + kk, cmd: 'vid.libPick', args: { k: kk }, cursor: 'finger', tip: f.name + ', ' + f.year, click: () => C.exec('vid.libPick', { k: kk }) }); });
   } });
   rows.push({ head: (L0[sel] || {}).name || 'A FILM' }, ...clipFields({ k: sel }, ['vid.libName', 'vid.libNote', 'vid.libTitle', 'vid.libYear', 'vid.libCat', 'vid.libLicence']),
-    { row: [pick('vid.libSlot', {}, 'INTO'), pick('vid.libLen', {}, '')] }, btn('vid.libPut', {}, n ? 'PUT IN SLOT · ' + n + ' FRAMES' : 'NO ROOM IN THE CLIP MEMORY', 'import'));
+    { row: [pick('vid.libSlot', {}, 'INTO'), pick('vid.libLen', {}, '')] }, n ? btn('vid.libPut', {}, 'PUT IN SLOT ' + (vid.libTarget(M.song) + 1) + ' · ' + n + ' FRAMES', 'import') : btn('lo.view', { page: 'vid', v: 'clips' }, 'NO ROOM · SEE CLIPS', 'open'));
   return rows;
 }
 // (a cue's wipe: picked on WIPES, which shows it)
@@ -372,7 +373,7 @@ const VIEWS = /** @type {[string, string, () => any[], string[]][]} */ ([
   ['chan', 'LAYER', channelRows, ['vid.previewLoop','vid.previewMix','vid.capture','vid.layer','vid.sel', 'vid.gen', 'vid.random', 'vid.preset', 'vid.text', 'vid.font', 'vid.look', 'vid.clip', 'vid.loopA', 'vid.loopB', 'vid.ping', 'vid.knob', 'vid.blend', 'vid.seed', 'vid.speed',
     'motion.layer', 'vid.from', 'vid.env', 'vid.level', 'vid.trig', 'vid.a', 'vid.d', 'vid.s', 'vid.r']],
   ['setup', 'SETUP', setupRows, ['vid.fps', 'vid.wide', 'vid.screen', 'vid.aa', 'vid.pulse', 'vid.depth', 'vid.trails', 'vid.echo', 'vid.echoMix', 'vid.scan', 'vid.cart', 'vid.disk', 'vid.kara', 'vid.karaBars', 'vid.karaFrom', 'vid.karaSing', 'vid.render']],
-  ['clips', 'CLIPS', clipsRows, ['vid.clipPick', 'vid.clipImport', 'vid.clipTest', 'vid.clipDel', 'vid.clipName', 'vid.clipNote', 'vid.clipTitle', 'vid.clipYear', 'vid.clipCat', 'vid.clipLicence']],
+  ['clips', 'CLIPS', clipsRows, ['vid.clipPick', 'vid.clipFill', 'vid.clipImport', 'vid.clipTest', 'vid.clipDel', 'vid.clipName', 'vid.clipNote', 'vid.clipTitle', 'vid.clipYear', 'vid.clipCat', 'vid.clipLicence']],
   ['library', 'LIBRARY', libraryRows, ['vid.libPick', 'vid.libName', 'vid.libNote', 'vid.libTitle', 'vid.libYear', 'vid.libCat', 'vid.libLicence', 'vid.libSlot', 'vid.libLen', 'vid.libPut',
     'vid.libKind', 'vid.artCat', 'vid.artPick', 'vid.artSize', 'vid.artPut', 'vid.artBrush', 'vid.photoCat', 'vid.photoPick', 'vid.photoPut', 'vid.photoPaint']],
   ['cues', 'CLIP DETAILS', cuesRows, ['vid.visible','vid.generatorName','vid.join','vid.mangle','vid.saveVariation','vid.findClip','vid.independent','vid.place','vid.cueAdd', 'vid.cueWords', 'vid.cueText', 'vid.cueBar', 'vid.cueCh', 'vid.cueDo', 'vid.wipeSheet', 'vid.cueBeats', 'vid.cuePlay', 'vid.cueDel']],

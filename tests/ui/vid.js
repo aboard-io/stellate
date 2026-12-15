@@ -142,7 +142,11 @@ module.exports = (H, assert) => {
     C.exec('vid.fader', { ch: 1, value: 255 }); vid.step(1); const withWords = vid.checksum();
     C.exec('vid.text', { ch: 1, value: '' }); vid.step(1); assert.notStrictEqual(vid.checksum(), withWords, 'the words drawn');
     C.exec('vid.gen', { ch: 1, value: vid.GENS.indexOf('CLIP') }); H.page('vid');
+    for (const id of ['vid.clip1', 'vid.clipFill1']) assert(H.hit(id), 'CLIP on an empty slot: ' + id); // (its slot, and the way to fill it)
+    assert(!H.hit('vid.loopA1'), 'no loop to set on an empty slot');
+    C.exec('vid.clipTest', { slot: M.song.video.channels[1].clip | 0 }); H.page('vid');
     for (const id of ['vid.clip1', 'vid.loopA1', 'vid.loopB1', 'vid.ping1']) assert(H.hit(id), 'CLIP: ' + id);
+    V.undo(); H.page('vid');
     assert.deepStrictEqual(S.validate(M.song), [], 'valid');
     // ---- a clip: two frames in, quantised, coded, played back
     const N = 320 * 200, red = new Uint8ClampedArray(N * 4), blue = new Uint8ClampedArray(N * 4);
@@ -169,6 +173,19 @@ module.exports = (H, assert) => {
     vid.setLibrary(lib); C.exec('vid.view', { value: 7 }); window.S88State.U.more['vid.library'] = 1; H.page('vid');
     for (const id of ['vid.libPick0', 'vid.libPick' + (lib.length - 1), 'vid.libName', 'vid.libNote', 'vid.libTitle', 'vid.libYear', 'vid.libCat', 'vid.libLicence', 'vid.libSlot', 'vid.libPut']) assert(H.hit(id), 'LIBRARY: ' + id);
     delete window.S88State.U.more['vid.library'];
+    { // a click on a film picks it, and the film goes to the first empty slot unless one was chosen by hand
+      H.page('vid'); H.clickId('vid.libPick2'); assert.strictEqual(vid.ui().lib, 2, 'a click on a film picks it');
+      H.clickId('vid.libPick0'); assert.strictEqual(vid.ui().lib, 0, 'and another');
+      const used = M.song.video.clips.map((q, k) => q ? k : -1).filter(k => k >= 0), free = [0, 1, 2, 3, 4, 5, 6, 7].find(k => !used.includes(k));
+      vid.ui().clip = used[0]; vid.ui().libHand = 0; assert.strictEqual(vid.libTarget(M.song), free, 'the library aims at the first empty slot, not the full one last looked at');
+      C.exec('vid.libSlot', { value: 6 }); assert.strictEqual(vid.libTarget(M.song), 6, 'a slot chosen by hand is kept');
+      C.exec('vid.view', { value: 2 }); H.page('vid'); H.clickId('vid.clipPick' + used[0]); assert.strictEqual(vid.ui().clip, used[0], 'a click on a clip in CLIPS picks it');
+      assert.strictEqual(vid.libTarget(M.song), free, 'a full slot picked: the next film still goes to an empty one');
+      C.exec('vid.clipFill', { slot: 4 }); H.page('vid'); assert(vid.VIEWS[vid.ui().view] === 'LIBRARY' && vid.libTarget(M.song) === 4 && H.hit('vid.libPut'), 'FROM THE LIBRARY opens it aimed at that slot');
+      C.exec('vid.gen', { ch: 3, value: vid.GENS.indexOf('CLIP') }); C.exec('vid.clip', { ch: 3, value: 7 }); C.exec('vid.sel', { ch: 3 }); C.exec('vid.view', { value: 0 }); H.page('vid');
+      if (H.hit('vid.clipFill3')) { H.clickId('vid.clipFill3'); assert(vid.VIEWS[vid.ui().view] === 'LIBRARY' && vid.libTarget(M.song) === 7, 'a layer on an empty slot: one click to the library, aimed at it'); }
+      else assert(!H.hit('vid.loopA3'), 'a layer on an empty slot shows no loop to set');
+      V.undo(); V.undo(); vid.ui().libHand = 0; C.exec('vid.view', { value: 7 }); H.page('vid'); }
     const P = lib.findIndex(f => f.source !== 'STELLATE 88') + 3; // (a Prelinger film)
     C.exec('vid.libPick', { k: P }); C.exec('vid.libNote', { k: P, value: 'for the bridge' });
     C.exec('vid.libYear', { k: P, value: 'c. 1950' }); C.exec('vid.libCat', { k: P, value: 'pa-114' }); C.exec('vid.libLicence', { k: P, value: 'Public domain (mine)' });

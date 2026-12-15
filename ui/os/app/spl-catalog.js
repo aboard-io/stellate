@@ -1288,7 +1288,7 @@ window.S88App.splMetadata = {
     "title": "Shuttle",
     "section": "Variations",
     "icon": "clipBounce",
-    "about": "Loop a few frames. Shift the starting point each pass and watch the picture turn."
+    "about": "Loop a few frames. Shift the start each pass and watch the picture turn."
   },
   "clip-mangles/23-adjust": {
     "title": "Adjust",
