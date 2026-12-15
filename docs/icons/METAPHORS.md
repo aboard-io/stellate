@@ -123,14 +123,14 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `rename` | 12, 24 | a name field and the text cursor: type a new name | prog.rename, design.genre.type, design.rename, design.knob, group.rename, fm.slotName, ... |
 | `check` | 12, 24 | a green tick: done | audio.selectAll, course.mark, course.check, design.text, mix.abForget, loop.keep, ... |
 | `power` | 12, 24 | the power switch sign: on and off | group.eqOn, pad.eqOn, mix.eqOn, lane.on, mangle.bypass, morph.on, ... |
-| `gear` | 12, 24 | a steel cog: settings | kit:1448, dialog title (kit) |
+| `gear` | 12, 24 | a steel cog: settings | kit:1452, dialog title (kit) |
 | `link` | 12, 16, 24 | two links of a chain: joined | prog.lay, design:17, design.dsp, design.wire, design.use, dj.sync, ... |
 | `random` | 12, 24 | two arrows crossing: shuffled | form.wander, chip.wander, prog.wander, design.genre.wander, mix.wander, insert.wander, ... |
 | `dice` | 12, 24 | a die showing five: at random | vid.boxRandom, course.cantus, design.genre.reseed, band.dice, band.any, band.another, ... |
 | `bake` | 12, 24 | a loaf of bread: bake into notes | audio.effect |
 | `fill` | 12, 24 | two drumsticks over a drum: a fill | page FILL, transport.fill, scene.color, lo-arrange ANOTHER COLOUR |
 | `more16` | 12, 16, 32 | three dots: there is more | str, v-sound:18, page more, lo.card, str?, lo.sheet, ... |
-| `smartmix` | 12, 24 | a fader and a spark over it: the mix set by itself | mix.smart, v-mix:471 |
+| `smartmix` | 12, 24 | a fader and a spark over it: the mix set by itself | mix.smart, v-mix:473 |
 | `eqBands` | 12, 24 | three frequency bands at different levels for the equalizer | track.eqOn, pictures/80-levels.spl, pictures/chart.spl, pictures/monitor-wall.spl, pictures/shutters.spl, pictures/tv-tonight.spl, ... |
 | `quarterTurn` | 12, 24 | a bent arrow turning a drawing clockwise | v-paint-brush:57, pictures/80-radar.spl, pictures/pulse.spl, pictures/tv-news.spl, pictures/wipe-chevron.spl |
 
@@ -171,8 +171,8 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `mixReverbLast` | 12, 24 | a fading series of reflections at the end of the chain | fx.reverbLast |
 | `mixPre` | 12, 24 | a send above the fader, independent of level | desk:230 |
 | `mixPost` | 12, 24 | a send below the fader, following level | desk:230 |
-| `mixMute` | 12, 24 | a crossed speaker to mute a strip | group.mute, shell:35, track.mute, cell.pad, pad.mute, kit:1012 |
-| `mixSolo` | 12, 24 | headphones for hearing a track or group with the other solos | group.solo, shell:35, track.solo, pad.solo, kit:1013 |
+| `mixMute` | 12, 24 | a crossed speaker to mute a strip | group.mute, shell:35, track.mute, cell.pad, pad.mute, kit:1016 |
+| `mixSolo` | 12, 24 | headphones for hearing a track or group with the other solos | group.solo, shell:35, track.solo, pad.solo, kit:1017 |
 | `mixSidechain` | 12, 24 | an arrow entering the top of an effect in the signal path | insert.key, drawn in v-mix, effects/duck.spl |
 | `mixThrough` | 12, 24 | a signal passing through an active effect | desk:71, insert.bypass |
 | `mixBypass` | 12, 24 | a path around a bypassed effect | insert.bypass, v-mix:30 |

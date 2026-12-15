@@ -39,6 +39,9 @@ module.exports = (H, assert) => {
         for (const m of [3, 0, 1]) { V.selectTrack(of(m)); for (const p of LO.pages) { if (p.tab === 'more') C.exec('lo.card', { card: p.key }); else C.exec('lo.tab', { tab: p.key });
           for (const v of LO.viewsOk(p).length ? LO.viewsOk(p) : [{ key: null }]) { if (v.key) U.lo.view[p.key] = v.key; lint('LO-RES ' + w + ' ' + p.key + '/' + (v.key || '') + ' (' + m + ')'); n++; } } } }
       assert(H.hit('lo.look') || (C.exec('lo.card', { card: 'more' }), H.frames(1), H.hit('lo.look')), 'LOOK in LO-RES\'s MORE');
+      for (let i = 0; i < 20 && !(H.hit('lo.look').h >= 20); ++i) { LO.scrollBy('lo.more', 16); H.frames(1); } // (the button in view)
+      { const b = H.hit('lo.look'); G.texts = []; H.frames(1); const said = G.texts.filter(q => q.x >= b.x && q.x < b.x + b.w && q.y >= b.y && q.y < b.y + b.h).map(q => q.s); G.texts = null;
+        assert(said.some(s => /^LOOK: (SMOOTH|PIXEL)$/.test(s)), 'LO-RES LOOK says its look on the button (no tooltip by touch): ' + JSON.stringify(said)); }
     } finally { LO.grid = null; C.exec('view.lores', { on: 0 }); H.frames(1); }
     assert(n > 300, n + ' pages and views');
     assert.deepStrictEqual([...bad].slice(0, 30), [], bad.size + ' findings under SMOOTH');

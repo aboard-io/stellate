@@ -14,7 +14,9 @@
 // point over the drawing, standing where its values are (across the width and up the height, each value's whole
 // range), so the point goes where the pointer goes and the drawing under it shows what the values do. (Placed on a
 // measured feature, the first repeat, the knee, the trough, a point moved against the drag or stood still on many
-// effects: a feature need not follow its knob.) An axis with no handle puts the point in its middle. Shade (and a
+// effects: a feature need not follow its knob.) One exception, where the axis is the setting's own: a response's
+// frequency setting (a handle's hz, its value in Hz) stands at that frequency on the drawing's log axis, on the peak or
+// the corner it sets, and a drag sets the frequency under the pointer. An axis with no handle puts the point in its middle. Shade (and a
 // role left over) is a rail at the right edge. A drag moves each value by how far it went (the width or the height
 // its whole range), Shift a tenth as fast; the drag's values are set once a frame, through the caller's set with the
 // drag's merge key, so the drag is one undo step. The arrow keys move the handle pressed last (left and right along
@@ -81,13 +83,17 @@ function picture(id, x, y, w, h, o) {
   const band = full ? PIX.band : 0, rw = rails.length * PIX.rail;
   // the drawing's box: inside the frame, the rails at its right, the words under it
   const side = ex ? ex + 2 : 0, r = { x: x + IN, y: y + IN, w: w - 2 * IN - rw - side, h: h - 2 * IN - band }; // (a handle's grab stays inside the frame, off the words, and left of the corner's column)
-  draw(kind, d, r, col, PIX.read, o, st);
+  draw(kind, d, r, col, PIX.read, o, st); st.area = r; // (the drawing's box, for the tests)
   if (!full) { if (o.click) K.region(x, y, w, h, { id, cursor: 'finger', cmd: o.cmd, tip: o.tip || 'Open the picture', click: o.click }); return; }
   const pt = place.x || place.y ? 1 : 0;
+  // (a response's frequency setting stands on the curve where its frequency is, the drawing's log axis, and a drag
+  // there moves it to the frequency under the pointer: the point on the peak or the corner it sets)
+  const hz = kind === 'response' && d && d.hz && d.hz.length > 1 && place.x && place.x.hz && place.x.dir !== -1 ? place.x.hz : null;
+  st.posX = hz && d ? (/** @type {number} */ v) => Math.log(hz(v) / d.hz[0]) / Math.log(d.hz[d.hz.length - 1] / d.hz[0]) : null;
   K.keyFor[id] = { hits: K.hits, fn: e => keys(e, st, place, hs) };
   // the point: where its values are, across and up (an axis without a handle, its middle)
   if (pt) {
-    const fx = place.x ? at(place.x) : 0.5, fy = place.y ? at(place.y) : 0.5;
+    const fx = place.x ? (st.posX ? clamp(st.posX(place.x.value), 0, 1) : at(place.x)) : 0.5, fy = place.y ? at(place.y) : 0.5;
     const px = Math.round(r.x + fx * (r.w - 1)), py = Math.round(r.y + (1 - fy) * (r.h - 1));
     handle(id + '.pt', px, py, [place.x, place.y], r.w - 1, r.h - 1, col, st, 0, hs, o); // (a drag across the span the point stands on: it stays under the pointer)
   }
@@ -191,11 +197,14 @@ function handle(hid, px, py, xy, sw, sh, col, st, n, hs, o) {
       const k = e && e.shiftKey ? 0.1 : 1; // (Shift: a tenth as fast, from where it went down or up)
       if (k !== st.k) { st.from = both.map((q, i) => pendOr(st, q, /** @type {number[]} */ (st.from)[i])); st.at = [mx, my]; st.k = k; }
       const at = st.at, from = st.from;
-      both.forEach((q, i) => { const dv = q === qx ? (mx - at[0]) / Math.max(1, sw) : (at[1] - my) / Math.max(1, sh); queue(st, q, from[i] + dv * k * (q.dir === -1 ? -1 : 1)); });
+      both.forEach((q, i) => { const dv = q === qx ? (mx - at[0]) / Math.max(1, sw) : (at[1] - my) / Math.max(1, sh), pos = q === qx ? st.posX : null;
+        queue(st, q, pos ? unplace(pos, pos(from[i]) + dv * k) : from[i] + dv * k * (q.dir === -1 ? -1 : 1)); });
     },
     up: () => { flush(st, st.hs || hs); st.at = st.from = null; },
     dbl: both.every(q => q.def != null) ? () => { const mg = 'picture:' + id + ':reset:' + Date.now() + ':' + (st.resets = (st.resets || 0) + 1); both.forEach(q => q.set(/** @type {number} */ (q.def), mg)); } : null });
 }
+/** the value 0..1 a place along the drawing stands for (pos rising with the value: halved toward it) @param {(v: number) => number} pos @param {number} f */
+const unplace = (pos, f) => { let a = 0, b = 1; if (f <= pos(0)) return 0; if (f >= pos(1)) return 1; for (let i = 0; i < 24; ++i) { const m = (a + b) / 2; if (pos(m) < f) a = m; else b = m; } return (a + b) / 2; };
 /** @param {PictureState} st @param {PictureHandleDesc} q @param {number} v */
 const pendOr = (st, q, v) => st.pend && st.pend.has(q.role) ? /** @type {number} */ (st.pend.get(q.role)) : v;
 /** @param {PictureState} st @param {PictureHandleDesc} q @param {number} v */

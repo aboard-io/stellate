@@ -213,7 +213,7 @@ K.paths = (id, x, y, w, h, o = {}) => {
     const cx = r.x + ((q - first) % cols) * (cw + gap), cy = r.y + Math.floor((q - first) / cols) * (ch + gap);
     if (q < lib.length) { const lp = lib[q], i = q, on = laidOn(lp.name), c = /** @type {Colour} */ (Mm.PATH_COLS[lp.col & 7] || 'selectHi');
       K.source(id + '.p' + i, cx, cy, cw, ch, { label: lp.name + (on ? ' · ' + on : ''), picW: 28, pic: (gx, gy, gw, gh) => ribbonPic(lp, gx, gy, gw, gh, c), on: i === sel, col: 'select', lays: true, cmds: ['paths.lay', 'paths.pick'],
-        tip: lp.name + ': drag it onto a cube to lay it there' + (o.drop ? ', or onto a control to move it' : '') + '. Click to choose it',
+        tip: 'Drag onto a cube to lay it there' + (o.drop ? ', or onto a control to move it' : '') + '. Click to choose', // (its name is on it: the tip says what to do)
         click: () => C().exec('paths.pick', { i }),
         drop: dest => { const m = /^OP ([A-D]) TABLE [XYZ]$/.exec(String(dest && dest.id || '')), k = dest && dest.k != null ? dest.k : m ? 'ABCD'.indexOf(m[1]) : -1;
           if (k >= 0) C().exec('paths.lay', { i, k }); else if (o.drop) o.drop(i, dest); } });

@@ -694,7 +694,7 @@ interface S88AppApi {
 /** a handle of an insert's picture: its role, its setting k, its units (ax), its place 0..1 for a stored value (at) and back (of) */
 interface FxPictureHandle { role: PictureRole; k: number; ax: FxAxis; at(p: number): number; of(v: number): number }
 interface FxPicture { kind: PictureKind; src: S88EffectRead | MicroProg; knobs(p: number[]): number[]; hs: FxPictureHandle[] }
-interface FxAxis { k: number; label: string; rule: string; n: number; at(p: number): number; of(v: number): number; fmt(p: number): string; /** a value typed in its units, as the stored value nearest it (null: none) */ parse(t: string): number | null }
+interface FxAxis { k: number; label: string; rule: string; n: number; at(p: number): number; of(v: number): number; fmt(p: number): string; /** a value typed in its units, as the stored value nearest it (null: none) */ parse(t: string): number | null; /** a stored value (whole or between) in Hz, a frequency setting's; null for another */ hz: ((p: number) => number) | null }
 /** where a track sits around the listener (section 67) */
 interface PlaceSettings { render: string; az: number; el: number; dist: number; doppler: number; air: number }
 

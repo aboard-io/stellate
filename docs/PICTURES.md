@@ -73,7 +73,7 @@ writes gets a true picture without extra work, and the picture changes as they e
     K.picture(id, x, y, w, h, { kind, data, handles, col, beats, click, cmd, tip })
 
 `data` is the probe's result. Each handle is `{ role, value (its knob's position, 0..1), set(v, merge), label,
-text (the value said in units), unit, cmd, args, dir, def }`.
+text (the value said in units), unit, cmd, args, dir, def, hz }`.
 
 - **Point handle.** `across` (and `width` on a cycle) moves the point left and right. `up` (and `width` on a field)
   moves it up and down. One or two roles share the point, which stands where its values are: across the drawing's
@@ -81,7 +81,10 @@ text (the value said in units), unit, cmd, args, dir, def }`.
   the pointer goes, and the drawing under it, measured again, shows what the values do. An axis with no handle puts
   the point in its middle. (Placed on a measured feature instead, the first repeat, the knee or the trough, the point
   moved against the drag or stood still on 40 of 69 factory handles: a feature need not follow its knob, and an
-  effect's lines have no word to turn it round.)
+  effect's lines have no word to turn it round.) One exception, where the drawing's axis is the setting's own: on a
+  `response`, an `across` handle with `hz` (its value in Hz: a control counted in Hz, not a list) stands at that
+  frequency on the curve's log axis, on the peak or the corner it sets, and a drag sets the frequency under the pointer.
+  FILTER's CUTOFF square sits on its resonant peak.
 - **Rails.** `shade`, and any role left over, gets a rail at the right edge.
 - **Dragging.** A drag moves each value by the distance dragged: the full width or height of the drawing covers the
   value's whole range. Shift moves a tenth as fast, and `dir: -1` makes right or up decrease the value. The values
@@ -120,14 +123,21 @@ ui/os/hires/pages/v-mix.js; `A.fxPicture`, ui/os/app/mix.js):
 
 - **What is measured.** An SPL effect (USER) is measured from its own read (`V.effectRead`), at its knobs. A built-in is
   measured from its port (`S88Micro.PORTED`), with its kind and handles from `M.FX_PICTURE` (ui/model.js), beside
-  `M.FX_CUBE`. Each entry is `kind id role [id role ...]`. A list setting is read across the knob's whole range, as the
+  `M.FX_CUBE`. Each entry is `kind id role [id role ...]`; an id may be `a|b`, b's handle once b is set (not 0), else
+  a's: TREMOLO's `rate|sync width` moves RATE while SYNC is FREE and SYNC once it is a division, since then RATE does
+  nothing. An insert the engine plays otherwise than its port is measured by the port that plays as it does
+  (`M.FX_PICTURE_BY`): the ECHO insert is the machine echo synced (src/stellate88/Insert.cpp), its TIME a division
+  from 1/16 to 1 BAR at the song's tempo, so it is measured by PING-PONG's port, the same echo synced, and each
+  repeat stands on its division. A list setting is read across the knob's whole range, as the
   port reads it (index × 100 / (n - 1)). The probe is given the song's tempo. While the song plays, the cube's three
-  settings are read where the insert's automation lanes have them (`A.fxAt`), so a recorded path moves the picture.
+  settings are read where the insert's automation lanes have them (`A.fxAt`), so a recorded path moves the picture,
+  and its point with it, as the cube's point moves. Until the first step is heard (`A.playStep` null) the settings are
+  the stored ones.
 - **Handles.** Each handle runs `insert.param`, the command the cube's drag uses, with the drag's merge key, so a drag
   is one undo step. Its value is said in the cube's units (`FxAxis.fmt`). The settings the handles move are not drawn
   as bars beside it, and the others are.
 - **EXPAND.** The picture carries the cube's corner (`mx.fx.expand`). On LO-RES, EXPAND is a button beside the picture
-  (`lo.mx.ic.t0`). When the cube is laid over, the page draws the cube in the picture's place, so the overlay has its
+  (`lo.mx.ic.t0`), WANDER under it (`lo.mx.ic.t1`). When the cube is laid over, the page draws the cube in the picture's place, so the overlay has its
   description, and the overlay draws the cube's read. For an effect with a picture, that read is the picture measured
   at the cube's point (`CubeRead.picture`), drawn large in the right column, at the live point while a path plays. It
   has no handles, since the point belongs to the cube. On LO-RES the overlay adds REC and WANDER under the fields. An
@@ -136,4 +146,4 @@ ui/os/hires/pages/v-mix.js; `A.fxPicture`, ui/os/app/mix.js):
   picture of the draft's code at the draft's knobs (`V.effectPicture`): at the right of a wide box, or at the top of a
   tall one. Its handles turn the knobs (`spl.effect`, or `design.preview`). The preview held while the code is broken
   has no handles. Before PREVIEW, the code as it is read is drawn at the last knobs. A parse error keeps the last
-  picture that read. LO-RES SCRIPT draws the same picture through `V.effectScope`.
+  picture that read, of the same file: another file open that does not read shows none. LO-RES SCRIPT draws the same picture through `V.effectScope`.

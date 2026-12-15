@@ -144,7 +144,8 @@ function inserts(r, p) {
       const side = fc ? 76 : 0, pw = w - (side ? side + LO.GAP : 0);
       if (fc && U.cubeFocus === 'lo.mx.ic') K.cube('lo.mx.ic', x, y, pw, h, Object.assign({}, fc, { bare: true, touch: LO.MIN, views: /** @type {CubeViewName[]} */ (['slices']) })); // (laid over the screen: here only its place)
       else K.picture('lo.mx.ic', x, y, pw, h, pic);
-      if (fc) LO.btn('lo.mx.ic.t0', x + w - side, y, side, LO.ROW, { cmd: 'cube.focus', args: { id: 'lo.mx.ic' }, label: 'EXPAND', icon: 'full', tip: 'The effect\'s cube on the whole screen, its picture beside it' }); } });
+      if (fc) LO.btn('lo.mx.ic.t0', x + w - side, y, side, LO.ROW, { cmd: 'cube.focus', args: { id: 'lo.mx.ic' }, label: 'EXPAND', icon: 'full', tip: 'The effect\'s cube on the whole screen, its picture beside it' });
+      if (fc && C.can('insert.wander', A)) LO.btn('lo.mx.ic.t1', x + w - side, y + LO.ROW + LO.GAP, side, LO.ROW, { cmd: 'insert.wander', args: A, label: 'WANDER', icon: 'random' }); } }); // (under it, its automation at a touch: REC is a gesture, in the cube)
     else if (fc) rows.push(...LO.cube('lo.mx.ic', fc, { h: 96, places: [] }));
     if (V.hasKey(it)) rows.push({pick:'insert.key',args:A,label:window.S88App.keyCaption(M.song,it),showIcon:true});
     if (V.keyed(it)) {

@@ -207,9 +207,9 @@ const dts = a => G.D === 1 ? a : a.map(v => v * G.D); // logical coordinates, in
 // a line, in logical pixels
 G.line = (x0, y0, x1, y1, c, wd) => {
   wd = W1(wd); const D = G.D;
+  if (SM()) { smStroke(c, wd, h => { g.moveTo(x0 + h, y0 + h); g.lineTo(x1 + h, y1 + h); }); return; } // (SMOOTH: every line stroked, so a polyline of short runs is one kind of edge)
   if (idt(x0) === idt(x1) && wd === 1) { const a = Math.min(idt(y0), idt(y1)), b = Math.max(idt(y0), idt(y1)); G.fill(idt(x0) / D, a / D, 1 / D, (b - a + 1) / D, c); return; }
   if (idt(y0) === idt(y1) && wd === 1) { const a = Math.min(idt(x0), idt(x1)), b = Math.max(idt(x0), idt(x1)); G.fill(a / D, idt(y0) / D, (b - a + 1) / D, 1 / D, c); return; }
-  if (SM()) { smStroke(c, wd, h => { g.moveTo(x0 + h, y0 + h); g.lineTo(x1 + h, y1 + h); }); return; }
   const b = BL(); if (b) { b.lines(dts([x0, y0, x1, y1]), c, wd, false, 0, 0); return; }
   pxBegin(); pxLine(idt(x0), idt(y0), idt(x1), idt(y1), wd); pxEnd(c);
 };
@@ -347,29 +347,37 @@ const SANS = '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Hel
 const sans = (wt, size) => ({ css: wt + ' ' + size + 'px ' + SANS, size, cap: Math.round(size * 1.41) / 2 });
 // (the words at 400, so caps no wider than Departure Mono's where they can help it, and the heads as the words, as in
 // PIXEL: a page measures a title in either; the labels at 600, to read small)
-const SMOOTH1 = { ui: sans(400, 11), big: sans(500, 22), small: sans(600, 9), label: sans(600, 10), title: sans(700, 16), head: sans(400, 11), logo: sans(700, 15) };
+const SMOOTH1 = { ui: sans(400, 11), big: sans(500, 22), small: sans(600, 8), label: sans(600, 9), title: sans(700, 16), head: sans(400, 11), logo: sans(700, 15) };
 const SMOOTH2 = { ui: sans(400, 11), big: sans(500, 22), small: sans(600, 10), label: sans(600, 10), title: sans(700, 22), head: sans(400, 11), logo: sans(700, 8) };
 G.FONTS = FONTS1;
 G.FONTS_BY_D = { 1: FONTS1, 2: FONTS2 };
 G.SMOOTH_BY_D = { 1: SMOOTH1, 2: SMOOTH2 };
 G.setFonts = () => { const f = (G.look === 'smooth' ? G.SMOOTH_BY_D : G.FONTS_BY_D)[G.D] || FONTS1; if (f !== G.FONTS) { G.FONTS = f; TW.clear(); } };
 G.setFonts(); // (the look kept from the last time)
-G.measure = null; // tests put an exact measurer here (from the font files)
+G.measure = null; // tests put an exact measurer here (from the font files): (s, a face's spec) its width
+/** a string's width in a face @param {string} s @param {FontSpec} F */
+const cssWidth = (s, F) => { if (G.measure) return G.measure(s, F); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.font = F.css; const w = g.measureText(s).width; g.restore(); return w; };
+// SMOOTH's words take no more room than PIXEL's: a string the sans draws wider than the pixel face is drawn condensed
+// to the pixel face's width (G.text), so a page lays out and cuts (K.elide) as it does in PIXEL, nothing cut there whole
+// there. G.tw is the width drawn; G.twSans the sans's own
 G.tw = (s, f = 'ui') => {
   s = String(s); const k = f + '\u0000' + G.D + '\u0000' + s;
   let w = TW.get(k);
   if (w === undefined) {
-    if (G.measure) w = G.measure(s, f);
-    else { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.font = G.FONTS[f].css; w = g.measureText(s).width; g.restore(); }
+    w = cssWidth(s, G.FONTS[f]);
+    const P = SM() ? (G.FONTS_BY_D[G.D] || FONTS1)[f] : null; if (P) { TW.set('\u0001' + k, w); w = Math.min(w, cssWidth(s, P)); }
     TW.set(k, w);
   }
   return w;
 };
+/** SMOOTH: the sans's own width, before it is condensed to PIXEL's @param {string} s @param {string} [f] */
+G.twSans = (s, f = 'ui') => { const w = G.tw(s, f), k = '\u0001' + f + '\u0000' + G.D + '\u0000' + String(s); const n = TW.get(k); return n === undefined ? w : n; };
 G.resetMeasure = () => TW.clear();
 // draws s with its left edge at x and its cap-height box centred on cy
 G.text = (x, cy, s, c = 'ink', f = 'ui') => {
   const F = G.FONTS[f]; g.font = F.css; g.fillStyle = col(c); g.textBaseline = 'alphabetic'; g.textAlign = 'left';
-  g.fillText(String(s), snap(x), snap(cy + F.cap / 2));
+  if (SM()) { const w = G.tw(s, f); if (G.twSans(s, f) > w + 0.01) g.fillText(String(s), snap(x), snap(cy + F.cap / 2), w); else g.fillText(String(s), snap(x), snap(cy + F.cap / 2)); } // (condensed to PIXEL's width)
+  else g.fillText(String(s), snap(x), snap(cy + F.cap / 2));
   if (G.texts && String(s).trim()) G.texts.push({ x, y: cy - F.cap / 2, w: G.tw(s, f), h: F.cap, s: String(s), clip: G.clips[G.clips.length - 1] || null, at: K0(), layer: L0() });
 };
 const K0 = () => (window.S88K && window.S88K.hits ? window.S88K.hits.length : 0); // (how many controls were drawn before it)

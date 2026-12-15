@@ -213,7 +213,7 @@ interface S88Model {
 
   // the DSP-88
   FX_TYPES: string[]; FX_PARAMS: Record<string, string[]>;
-  PACK: Record<string, PackProgram>; PACK_FX: string[]; FX_PARAM_DEFS: Record<string, ParamDef[]>; /** each effect's SETTING cube: three 'id rule [scale low high unit]' */ FX_CUBE: Record<string, string[]>; /** each built-in insert's picture, where its port measures: 'kind id role [id role ...]' */ FX_PICTURE: Record<string, string>;
+  PACK: Record<string, PackProgram>; PACK_FX: string[]; FX_PARAM_DEFS: Record<string, ParamDef[]>; /** each effect's SETTING cube: three 'id rule [scale low high unit]' */ FX_CUBE: Record<string, string[]>; /** each built-in insert's picture, where its port measures: 'kind id role [id role ...]' */ FX_PICTURE: Record<string, string>; /** an insert measured by another's port, which plays as it does */ FX_PICTURE_BY: Record<string, string>;
   REVERB_FX: string[];
   isReverbFx(type: string | undefined): boolean;
   fxOrderOf(song: { fxOrder?: number[] } | null | undefined): number[];

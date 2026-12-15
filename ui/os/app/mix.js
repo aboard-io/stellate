@@ -618,7 +618,9 @@ const fxAxis = (/** @type {number} */ k, /** @type {string} */ label, /** @type 
     if (/K(HZ)?$/.test(T)) x *= 1000; else if (c && c.unit === 'ms' && /\dS$/.test(T) && !/MS$/.test(T)) x *= 1000;
     if (list) { const i = list.findIndex(q => String(q).toUpperCase().startsWith(T)); return i >= 0 ? i : list.some(q => /\d/.test(String(q))) ? null : clamp(Math.round(x), 0, n); } // (1/4 for 1/4; a bare number the place's index only where no place's name holds one)
     let best = 0; for (let p = 1; p <= n; ++p) if (Math.abs(num(p) - x) < Math.abs(num(best) - x)) best = p; return best; };
-  return { k, label: label.toUpperCase(), rule, n, at, of, fmt, parse };
+  /** a stored value, whole or between, in Hz (a frequency setting's; null for any other) @param {number} p */
+  const hz = !list && c && c.unit === 'Hz' ? (/** @type {number} */ p) => phys(clamp(p, 0, n)) : null;
+  return { k, label: label.toUpperCase(), rule, n, at, of, fmt, parse, hz };
 };
 /** an insert's cube: its three axes, or null (none set, OFF, or fewer than three settings: bars stay) @param {Song} s
  * @param {Insert | null | undefined} x @param {EffectFace | null | undefined} [face] an SPL effect's (USER) @returns {FxAxis[] | null} */
@@ -635,7 +637,7 @@ A.fxAxes = (s, x, face, where) => {
 };
 /** an insert's PICTURE (docs/PICTURES.md): what it does, measured from its own program, and the settings its handles
  * move. An SPL effect's own `picture` and `handle` lines (USER: read, its S88Effect read); a built-in's by M.FX_PICTURE,
- * measured from its port (S88Micro.PORTED) at its first mode, the port's own. Null where neither: the cube stays its face.
+ * measured from its port (S88Micro.PORTED; M.FX_PICTURE_BY the port that plays as it does) at its first mode, the port's own. Null where neither: the cube stays its face.
  * knobs(p): the program's knobs 0..100 from the stored settings (a list's index across the knob's whole range, as the
  * port reads it); each handle's at(p) its place 0..1, of(v) the stored value there, ax its units (FxAxis.fmt)
  * @param {Song} s @param {Insert | null | undefined} x @param {S88EffectRead | null} [read] @returns {FxPicture | null} */
@@ -643,12 +645,15 @@ A.fxPicture = (s, x, read) => {
   if (!x || !x.type || x.type === 'OFF') return null;
   if (x.type === 'USER') { const f = read && read.face; if (!read || !f || !f.picture) return null; const cs = f.controls;
     return { kind: f.picture.kind, src: read, knobs: p => p.slice(), hs: f.picture.handles.filter(h => cs[h.k]).map(h => ({ role: h.role, k: h.k, ax: fxAxis(h.k, cs[h.k].label, ruleOf(cs[h.k]), cs[h.k], undefined, 100), at: (/** @type {number} */ p) => clamp(p / 100, 0, 1), of: (/** @type {number} */ v) => clamp(Math.round(v * 100), 0, 100) })) }; }
-  const spec = M.FX_PICTURE && M.FX_PICTURE[x.type], prog = window.S88Micro.PORTED && window.S88Micro.PORTED[x.type];
+  const spec = M.FX_PICTURE && M.FX_PICTURE[x.type], prog = window.S88Micro.PORTED && window.S88Micro.PORTED[(M.FX_PICTURE_BY && M.FX_PICTURE_BY[x.type]) || x.type];
   if (!spec || !prog || (A.insModes(x.type).length && (x.mode | 0) !== 0)) return null; // (another mode than the port's: the cube)
   const ps = D.insertParams(x, s), w = spec.trim().split(/\s+/), units = (M.FX_CUBE[x.type] || []).map(axisSpec);
   const top = (/** @type {number} */ k) => ps[k].list ? ps[k].list.length - 1 : ps[k].max != null ? /** @type {number} */ (ps[k].max) : 100;
   /** @type {FxPictureHandle[]} */ const hs = [];
-  for (let i = 1; i + 1 < w.length; i += 2) { const k = ps.findIndex(q => q.id === w[i]); if (k < 0) return null; const q = ps[k], n = top(k), sp = units.find(u => u.id === q.id);
+  // (a setting's alternatives, a|b: the last one set, not 0, else the first: TREMOLO's RATE moves its cycle while SYNC is FREE, SYNC once it is set)
+  const pick = (/** @type {string} */ ids) => { const ks = ids.split('|').map(id => ps.findIndex(q => q.id === id)); if (ks.some(k => k < 0)) return -1;
+    for (let j = ks.length - 1; j > 0; --j) if (x.p && +x.p[ks[j]]) return ks[j]; return ks[0]; };
+  for (let i = 1; i + 1 < w.length; i += 2) { const k = pick(w[i]); if (k < 0) return null; const q = ps[k], n = top(k), sp = units.find(u => u.id === q.id);
     hs.push({ role: /** @type {PictureRole} */ (w[i + 1]), k, ax: fxAxis(k, q.label, q.list ? 'step' : sp ? sp.rule : 'lin', sp ? sp.c : null, q.list, n), at: p => clamp(p / Math.max(1, n), 0, 1), of: v => clamp(Math.round(v * n), 0, n) }); }
   return { kind: /** @type {PictureKind} */ (w[0]), src: prog, knobs: p => ps.map((q, k) => clamp(p[k] != null ? p[k] : q.def != null ? q.def : 50, 0, top(k)) * 100 / Math.max(1, top(k))), hs };
 };

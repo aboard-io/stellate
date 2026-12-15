@@ -2083,6 +2083,9 @@ module.exports = (H, assert) => {
       assert.strictEqual(bm.length, +sz, n + '@' + sz + ' is square'); assert(bm.every(r => r.length === +sz), n + '@' + sz + ' rows');
       if (/[a-z]/.test(bm.join(''))) assert(bm.join('').includes('#'), n + '@' + sz + ': a colour icon has its outline');
     }
+    // a size drawn in the source that the pack has not (steps and stairs at 24, LO-RES's 12): the source's, not the pack's smaller one
+    for (const n of ['steps', 'stairs']) { const bm = G.ICONS[n][24], px = G.iconSource(n, 24); assert(bm && px.length === 576, n + '@24 drawn');
+      for (let j = 0; j < 24; ++j) for (let i = 0; i < 24; ++i) assert.strictEqual(px[j * 24 + i] === '.', bm[j][i] === '.', n + '@24 at ' + i + ',' + j + ': the source\'s drawing'); }
   };
   T['mod: four LFOs as bars, the matrix by what each route moves (each operator, the voice, the filter ... the track, the inserts), a destination as group and parameter'] = async () => {
     const t = M.song.tracks.findIndex(x => x.mode !== 3); V.selectTrack(t); H.page('mod');

@@ -72,7 +72,7 @@ C.defs('global', [
     run: (c, a) => { const m = BS.MODES.includes(a.value) ? /** @type {BootMode} */ (a.value) : BS.MODES[(BS.MODES.indexOf(BS.mode()) + 1) % 3]; BS.setMode(m); Host.say('Start-up screen: ' + BS.NAMES[m] + ', from the next start'); } },
   // the look (ui/os/toolkit/gfx.js G.look): PIXEL, the pixel fonts and lines on the dot grid, or SMOOTH, the system's
   // sans and lines drawn smooth; at once, and kept. Each press the other
-  { id: 'setup.look', args: { value: 'str?' }, label: () => 'LOOK: ' + G.look.toUpperCase(), noIcon: 'a setting: its label',
+  { id: 'setup.look', args: { value: 'str?' }, label: () => 'LOOK: ' + G.look.toUpperCase(), short: () => 'LOOK: ' + G.look.toUpperCase(), noIcon: 'a setting: its label',
     tip: () => G.look === 'smooth' ? 'Smooth type and lines. Click for the pixel look' : 'Pixel type and lines. Click for the smooth look',
     gen: (c, r) => (r() < 0.5 ? {} : { value: G.LOOKS[Math.floor(r() * 2)] }),
     run: (c, a) => { G.setLook(G.LOOKS.includes(/** @type {Look} */ (a.value)) ? String(a.value) : G.look === 'smooth' ? 'pixel' : 'smooth'); } },

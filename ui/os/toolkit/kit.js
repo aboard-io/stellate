@@ -480,7 +480,9 @@ K.section = (x, y, w, title, c = 'g4') => { // a ruled caption inside a panel
 // At rest: a black outline, a white highlight on the top and left, a two-pixel dark grey shadow on the bottom and
 // right. Pressed: the shadow swaps to the top and left and the label moves down and right a pixel. On (a toggle that
 // is on): filled with its colour, still raised. A primary button (o.face) is tinted and raised like any other.
+// SMOOTH (G.look): flat, as its type is: the face in a one-pixel line, darker pressed; no highlight, no shadow.
 K.bevel3 = (x, y, w, h, pressed, face, hi = 'white', lo = 'g6') => {
+  if (G.look === 'smooth') { G.fill(x - 1, y - 1, w + 2, h + 2, pressed ? 'black' : lo); G.fill(x, y, w, h, face); if (pressed) G.fill(x, y, w, 1, lo); return; }
   G.fill(x - 1, y - 1, w + 2, h + 2, 'black');
   G.fill(x, y, w, h, face);
   if (pressed) { G.fill(x, y, w, 1, lo); G.fill(x, y, 1, h, lo); G.fill(x + 1, y + 1, w - 1, 1, 'g9'); G.fill(x + 1, y + 1, 1, h - 1, 'g9'); return; }
@@ -491,6 +493,7 @@ K.bevel3 = (x, y, w, h, pressed, face, hi = 'white', lo = 'g6') => {
 // a sunken well for a value: the shadow on the top and left, the light on the bottom and right
 K.sunken = (x, y, w, h, face) => {
   G.fill(x, y, w, h, face);
+  if (G.look === 'smooth') { G.frame(x, y, w, h, 'g6'); return; } // (SMOOTH: flat, its line)
   G.fill(x, y, w, 1, 'g6'); G.fill(x, y, 1, h, 'g6'); G.fill(x + 1, y + 1, w - 2, 1, 'black'); G.fill(x + 1, y + 1, 1, h - 2, 'black');
   G.fill(x, y + h - 1, w, 1, 'white'); G.fill(x + w - 1, y, 1, h, 'white');
 };
@@ -936,9 +939,10 @@ K.bar = (id, x, y, w, h, /** @type {Bound<BarOpts, 'get' | 'set' | 'min' | 'max'
     let vs = w > 26 ? (o.fmt ? o.fmt(show) : String(Math.round(show))) : '', vw = vs ? Math.ceil(G.tw(vs, 'small')) + 2 : 0, lab = o.label;
     // (a finger's bar too narrow for its name beside its value: the name, and the value in its place while it is dragged)
     if (o.touch && lab && vs && rx - lx - vw - 3 < Math.min(G.tw(lab, 'small'), G.tw('MMMMM…', 'small'))) { if (K.isDrag(id)) lab = ''; else { vs = ''; vw = 0; } }
-    const sd = G.dot(); // (the shadow: a dot down and right, a pixel on the desk, half of one on LO-RES's two dots)
-    if (lab) { if (!off) K.elide(id + '.n', lx + sd, y + h / 2 + sd, rx - lx - vw - 3, lab, 'black', 'small'); K.elide(id + '.nn', lx, y + h / 2, rx - lx - vw - 3, lab, ink, 'small'); }
-    if (vs) { if (!off) K.label(id + '.vs', rx - vw + sd, y + h / 2 + sd, vw, vs, 'black', 'small', 'right'); K.label(id + '.v', rx - vw, y + h / 2, vw, vs, ink, 'small', 'right'); }
+    // (the shadow: a dot down and right, a pixel on the desk, half of one on LO-RES's two dots; SMOOTH, flat, none)
+    const sd = G.dot(), shadow = !off && G.look !== 'smooth';
+    if (lab) { if (shadow) K.elide(id + '.n', lx + sd, y + h / 2 + sd, rx - lx - vw - 3, lab, 'black', 'small'); K.elide(id + '.nn', lx, y + h / 2, rx - lx - vw - 3, lab, ink, 'small'); }
+    if (vs) { if (shadow) K.label(id + '.vs', rx - vw + sd, y + h / 2 + sd, vw, vs, 'black', 'small', 'right'); K.label(id + '.v', rx - vw, y + h / 2, vw, vs, ink, 'small', 'right'); }
   }
   const [hx, hy, hw, hh] = o.hit || [x, y, w, h];
   if (off) return K.ghostRegion(id, hx, hy, hw, hh, o, o.kind || 'slider');

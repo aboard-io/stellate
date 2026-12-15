@@ -73,6 +73,14 @@ Four roles, and nothing else:
 Labels are capitals and at most 12 characters. Sentences (lessons, help, tips) are sentence case. An action's label
 is a verb. `head` and `label` are old names for `ui` and `small`; new code does not use them.
 
+**The two looks** (`setup.look`, the song menu and LO-RES MORE: `G.look`). PIXEL is the pixel faces and every line on
+the dot grid. SMOOTH is the system's sans (`small` 8, `ui` 11 on the desk) with lines, curves, discs and rings stroked
+antialiased, and it is flat: a button is its face in a 1 px line (darker pressed), a well its face in its line, and
+the words on a bar have no drop shadow. A page lays out the same in both: a string the sans draws wider than the pixel
+face is drawn condensed to the pixel face's width (`G.tw` is the width drawn), so nothing PIXEL shows whole is cut in
+SMOOTH. Icons stay the pixel icons in both looks. A curve is given unrounded points (`G.poly` walks them onto the dots
+in PIXEL), so SMOOTH strokes it as it is.
+
 ## 4. Colour says what a thing belongs to
 
 Colour is never decoration and never the page's.
@@ -291,7 +299,9 @@ that are neither a shape nor a place stay bars. No radar, and nothing drawn that
 values in units under it, each whole or left out.
 
 **Handles.** One to three: a point (across and up) and rails (shade) at the right edge. Each handle is bound to the
-command its setting already has, and a drag is one undo step. The point goes where the pointer goes. Handles are
+command its setting already has, and a drag is one undo step. The point goes where the pointer goes. A frequency on a
+response stands at that frequency on the curve (FILTER's square on its peak). A handle moves the setting that shapes
+the drawing now (TREMOLO's SYNC once it is in time, else RATE), and while a path plays the point moves with it. Handles are
 grabbed at least 13 px, or 26 px on LO-RES (`LO.MIN`), inside the frame. A still picture is measured once and kept.
 While a handle is dragged, the page shows a draft of the picture, and the whole picture when the handle is let go.
 The screen measures at most one picture a frame.

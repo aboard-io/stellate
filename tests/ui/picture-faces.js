@@ -42,10 +42,14 @@ module.exports = (H, assert) => {
   /** the face's data while the song plays its automation: it moves */
   const plays = async (id, what) => {
     C.exec('insert.path', { t, slot: 0, places: [{ x: 0, y: 0, z: 0, t: 0 }, { x: 127, y: 127, z: 127, t: 800 }] }); H.frames(1);
-    const seen = new Set(); C.exec('transport.play');
-    try { for (let i = 0; i < 40 && seen.size < 2; ++i) { await H.tick(2); H.frames(2); const d = K.picture.state(id).data; if (d) seen.add(JSON.stringify(d).slice(0, 4000)); } }
+    const seen = new Set(), pts = new Set(), here = () => { const q = H.hit(id + '.pt'); return q ? q.x + ',' + q.y : ''; };
+    H.frames(2); const d0 = JSON.stringify(K.picture.state(id).data), p0 = here(); C.exec('transport.play'); H.frames(2);
+    // (playing, no step heard yet: the settings as stored, not the lanes' first step)
+    if (A.playStep(t) == null) { assert.strictEqual(JSON.stringify(K.picture.state(id).data), d0, what + ': no step yet, the stored settings drawn'); assert.strictEqual(here(), p0, what + ': no step yet, the point at them'); }
+    try { for (let i = 0; i < 40 && (seen.size < 2 || pts.size < 2); ++i) { await H.tick(2); H.frames(2); const d = K.picture.state(id).data; if (d) seen.add(JSON.stringify(d).slice(0, 4000)); pts.add(here()); } }
     finally { C.exec('transport.stop'); await H.tick(1); }
-    assert(seen.size >= 2, what + ': the recorded path moves the picture while the song plays (' + seen.size + ' seen)'); V.undo(); H.frames(1);
+    assert(seen.size >= 2, what + ': the recorded path moves the picture while the song plays (' + seen.size + ' seen)');
+    assert(pts.size >= 2, what + ': and its point with it, as the cube\'s does'); V.undo(); H.frames(1);
   };
   const KINDS = [['ECHO', null, 'taps', 30, -20], ['ZDF FILTER', 'zdf-filter', 'response', 30, -20], ['COMPRESSOR', null, 'transfer', -30, 20], ['TREMOLO', null, 'cycle', 30, -20], ['WIDER', null, 'field', 0, -10]];
   T['picture faces: on HI-RES MIX each kind (ECHO, ZDF FILTER, COMPRESSOR, TREMOLO, WIDER) is the insert\'s face: the lints hold, a drag one undo step with the point under the pointer, EXPAND the cube with the picture large and back with the song as it was, a recorded path moves it playing'] = async () => {
@@ -77,6 +81,7 @@ module.exports = (H, assert) => {
         for (let i = 0; i < 60 && !whole(); ++i) { U.lo.scr['lo.mx.in'].y += 6; H.frames(1); } // (the picture in view, whole)
         const st = K.picture.state('lo.mx.ic'); assert(H.hit('lo.mx.ic.pt') && st.data && st.data.kind === kind, type + ': LO-RES, the picture the face');
         assert(st.m.grab >= LO.MIN, type + ': its handles a finger\'s size: ' + st.m.grab);
+        assert(H.hit('lo.mx.ic.t1') && H.hit('lo.mx.ic.t1').y > H.hit('lo.mx.ic.t0').y, type + ': WANDER under EXPAND, the column filled');
         K.lint.clear(); K.overlaps.clear(); H.frames(1); LO.targetLint(); assert.deepStrictEqual([...K.lint.keys(), ...K.overlapCheck()], [], type + ': LO-RES lints'); assert.deepStrictEqual(textLint(), [], type + ': the text lint');
         drag('lo.mx.ic', type + ' (LO-RES)', dx, dy);
         const song0 = JSON.stringify(M.song); H.clickId('lo.mx.ic.t0'); H.frames(2); assert.strictEqual(U.cubeFocus, 'lo.mx.ic', type + ': EXPAND fills the screen');
@@ -115,6 +120,21 @@ module.exports = (H, assert) => {
       assert.deepStrictEqual(bad.slice(0, 30), [], bad.length + ' findings under SMOOTH');
     } finally { g.stroke = s0; LO.grid = null; C.exec('setup.look', { value: 'pixel' }); U.cubeFocus = null; C.exec('view.lores', { on: 0 }); V.setSong(start); V.selectTrack(t0); H.frames(1); }
   };
+  T['picture faces: a response\'s frequency handle stands on the curve at its frequency (FILTER: the square on the resonant peak), and a drag there follows the pointer'] = async () => {
+    const start = V.clone(M.song), t0 = U.track;
+    try {
+      V.setSong(V.clone(start)); await put('FILTER'); V.selectTrack(t); U.cubeView = {}; U.cubeFocus = null; U.mix.slot = 0; H.page('mix'); C.exec('mix.view', { v: 0 }); H.frames(2);
+      C.exec('insert.param', { t, slot: 0, k: 1, value: 80 });
+      for (const cut of [20, 50, 80]) {
+        C.exec('insert.param', { t, slot: 0, k: 0, value: cut }); H.frames(3);
+        const st = K.picture.state('mx.fx'), d = st.data, pt = H.hit('mx.fx.pt'); assert(d && d.kind === 'response' && pt, 'FILTER ' + cut + ': its response, its point');
+        let top = 0; d.db.forEach((v, i) => { if (v > d.db[top]) top = i; });
+        const peak = Math.log(d.hz[top] / d.hz[0]) / Math.log(d.hz[d.hz.length - 1] / d.hz[0]), r = st.area, at = (H.center(pt)[0] - r.x) / (r.w - 1);
+        assert(Math.abs(at - peak) <= 0.05, 'FILTER cutoff ' + cut + ': the square (' + at.toFixed(3) + ') on the peak (' + peak.toFixed(3) + ')');
+      }
+      drag('mx.fx', 'FILTER', 25, -10);
+    } finally { V.setSong(start); V.selectTrack(t0); H.frames(1); }
+  };
   T['picture faces: the built-ins\' table (M.FX_PICTURE) is their SPL twins\' picture and handle lines, measured from their ports; a mode not the port\'s, or no port, keeps the cube'] = async () => {
     const MC = window.S88Micro, dir = path.join(__dirname, '..', '..', 'ui', 'spl', 'effects');
     const files = []; const walk = d => { for (const f of fs.readdirSync(d)) { const q = path.join(d, f); if (fs.statSync(q).isDirectory()) walk(q); else if (/\.spl$/.test(f)) files.push(q); } }; walk(dir);
@@ -123,13 +143,28 @@ module.exports = (H, assert) => {
       const r = E.from(twin[type]), f = r.face.picture, w = spec.split(/\s+/), x = M.insert({ type }), ps = window.S88D.insertParams(x, M.song);
       assert(f && MC.PORTED[type], type + ': an SPL twin with a picture, and a port');
       assert.strictEqual(w[0], f.kind, type + ': the twin\'s kind');
-      assert.deepStrictEqual(w.slice(1).join(' '), f.handles.map(h => ps[h.k].id + ' ' + h.role).join(' '), type + ': the twin\'s handles, as the insert\'s settings');
+      assert.deepStrictEqual(w.slice(1).map(q => q.split('|')[0]).join(' '), f.handles.map(h => ps[h.k].id + ' ' + h.role).join(' '), type + ': the twin\'s handles, as the insert\'s settings');
       const pic = A.fxPicture(M.song, x), d = E.probe(pic.src, pic.knobs(x.p), pic.kind, { bpm: 120 }); assert(d.ok && d.kind === f.kind, type + ': measured');
       // (each handle's setting moves the picture)
       for (const h of pic.hs) { const lo = x.p.slice(), hi = x.p.slice(); lo[h.k] = h.of(0.1); hi[h.k] = h.of(0.9);
         assert.notStrictEqual(JSON.stringify(E.probe(pic.src, pic.knobs(lo), pic.kind, { bpm: 120 })), JSON.stringify(E.probe(pic.src, pic.knobs(hi), pic.kind, { bpm: 120 })), type + ': ' + ps[h.k].id + ' moves it'); }
     }
-    assert(!A.fxPicture(M.song, M.insert({ type: 'FILTER', mode: 1 })), 'a FILTER on another mode than its port\'s: the cube');
+    // (an echo's TIME is a division at the song's tempo, as the engine plays it: each first repeat on its beat, at two tempos)
+    for (const type of ['ECHO', 'PING-PONG']) for (const bpm of [104, 150]) {
+      const x = M.insert({ type }), pic = A.fxPicture(M.song, x), firsts = [];
+      for (let k = 0; k < M.ECHO_SYNC.length; ++k) { const p = x.p.slice(); p[0] = k; p[1] = 50; const d = E.probe(pic.src, pic.knobs(p), 'taps', { bpm, beats: 8 }); firsts.push(d.taps.length ? d.taps[0].t : -1); }
+      const want = [0.25, 1 / 3, 0.5, 0.75, 2 / 3, 1, 1.5, 2, 4];
+      assert(firsts.every((f, k) => Math.abs(f - want[k]) <= 1 / 32 + 1e-6), type + ' at ' + bpm + ' BPM: each TIME\'s first repeat on its division: ' + firsts.map(f => f.toFixed(3)) + ' for ' + want.map(f => f.toFixed(3)));
+    }
+    // (TREMOLO in time: SYNC, not RATE, sets its cycle, so its handle moves SYNC; FREE, RATE again)
+    { const x = M.insert({ type: 'TREMOLO' }), sync = window.S88D.insertParams(x, M.song).findIndex(q => q.id === 'sync'), rate = 1, width = p => p.hs.find(h => h.role === 'width').k;
+      const pic = p => A.fxPicture(M.song, Object.assign({}, x, { p })), per = p => E.probe(pic(p).src, pic(p).knobs(p), 'cycle', { bpm: 120 }).beats;
+      const free = x.p.slice(), synced = x.p.slice(); synced[sync] = 5;
+      assert.strictEqual(width(pic(free)), rate, 'TREMOLO FREE: its handle RATE');
+      assert.strictEqual(width(pic(synced)), sync, 'TREMOLO at 1/4: its handle SYNC');
+      const a = synced.slice(), b = synced.slice(); a[rate] = 20; b[rate] = 80; assert.strictEqual(per(a), per(b), 'TREMOLO at 1/4: RATE moves nothing');
+      const c = synced.slice(), e = synced.slice(); c[sync] = 4; e[sync] = 6; assert.notStrictEqual(per(c), per(e), 'TREMOLO in time: SYNC moves its cycle'); }
+    assert(!A.fxPicture(M.song, M.insert({ type: 'FILTER', mode: 1 })),'a FILTER on another mode than its port\'s: the cube');
     assert(!A.fxPicture(M.song, M.insert({ type: 'HALL' })) && !A.fxPicture(M.song, M.insert({ type: 'TRANCE GATE' })), 'no picture: the cube');
   };
   T['picture faces: the SPL editor\'s preview shows the effect\'s picture beside its controls: a handle turns the knob, the code edited changes it, a parse error keeps the last good one'] = async () => {
@@ -150,6 +185,8 @@ module.exports = (H, assert) => {
       const m1 = st().m; H.frames(1); assert(st().m !== m1, 'with a parse error, the picture still drawn');
       assert(st().data && JSON.stringify(st().data) === edited, 'a parse error keeps the last good picture');
       lints('the SPL editor\'s picture, kept');
+      { const nm = U.spl.name; U.spl.name = 'effects/another'; H.frames(1); const m3 = st().m; H.frames(1); const drawn = st().m !== m3; U.spl.name = nm; H.frames(1);
+        assert(!drawn, 'another file, not reading: not the last file\'s picture'); }
       // LO-RES SCRIPT: the same picture beside the controls, its handles a finger's size
       await C.exec('spl.open', { name: 'effects/echo' }); C.exec('spl.effect', {}); H.wait(150);
       C.exec('view.lores', { on: 1 }); H.frames(2); C.exec('lo.card', { card: 'script' }); H.frames(3);

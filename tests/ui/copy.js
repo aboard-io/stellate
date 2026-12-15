@@ -10,7 +10,9 @@ module.exports = (H, assert) => {
   const says = new Map(), tips = new Map(), drawn = new Map();
   const say0 = K.say; K.say = s => { if (typeof s === 'string' && !says.has(s)) says.set(s, U.page); return say0(s); };
   const frames0 = H.frames;
-  H.frames = (n) => { frames0(n); const where = U.lo && U.lo.on ? 'LO ' + U.lo.tab : U.page; for (const h of K.hits) if (h.tip && !tips.has(h.tip)) tips.set(h.tip, where + ' ' + h.id); for (const t of H.texts) if (!drawn.has(t.s)) drawn.set(t.s, where); };
+  H.frames = (n) => { frames0(n); const where = U.lo && U.lo.on ? 'LO ' + U.lo.tab : U.page; for (const h of K.hits) if (h.tip && !tips.has(h.tip)) tips.set(h.tip, where + ' ' + h.id); // (what is typed in a text box, an SPL program's source above all, is the person's own text, not the system's copy)
+    const boxes = K.hits.filter(h => h.kind === 'text'), typed = t => boxes.some(b => t.x >= b.x && t.x < b.x + b.w && t.y >= b.y && t.y < b.y + b.h);
+    for (const t of H.texts) if (!drawn.has(t.s) && !typed(t)) drawn.set(t.s, where); };
   const prng = seed => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
   const T = {};
   T['copy: the strings in the code: no selling words, emoji or eyebrows (tools/check_copy.js)'] = () => {

@@ -93,8 +93,8 @@ export const icons = {
       return P; } },
   steps: { is: 'two rows of step keys, some lit: the step grid',
     12: P => { P.rect(1, 2, 10, 9, '#'); [[2, 3, 'o'], [5, 3, 'm'], [8, 3, 'o'], [2, 7, 'm'], [5, 7, 'o'], [8, 7, 'm']].forEach(([x, y, m]) => P.rect(x, y, 2, 3, m)); return P; },
-    // at 24: four keys a row, each its own shading
-    24: P => { P.rect(1, 3, 21, 17, '#'); for (let j = 0; j < 2; ++j) for (let i = 0; i < 4; ++i) P.rect(2 + 5 * i, 4 + 8 * j, 4, 7, (i + j) % 2 ? 'm' : 'o'); return P; } },
+    // at 24: three keys a row, lit as the 12's, one pixel between; centred across, a row lower than high as the 12 is
+    24: P => { P.rect(1, 4, 22, 17, '#'); for (let j = 0; j < 2; ++j) for (let i = 0; i < 3; ++i) P.rect(2 + 7 * i, 5 + 8 * j, 6, 7, (i + j) % 2 ? 'm' : 'o'); return P; } },
   chord: { is: 'three note heads on one stem, on the staff: a chord', ...chordAt },
   scale: { is: 'a horseshoe magnet: snap to the scale',
     12: P => P.bits(1, 1, [

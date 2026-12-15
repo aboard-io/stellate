@@ -16,6 +16,17 @@ is left (kernel cubes stored as curves, a hover audition, the send effects' cube
 once, at the end of CUBE.md. The demo songs no longer match what `tools/make_songs.js` writes (ctest s88songs): take the
 new output or fix the composer, the owner's call.
 
+**Pictures and the look** ([PICTURES.md](PICTURES.md), HIG 3 and 14): an insert whose effect has a picture shows it
+as its face on HI-RES and LO-RES MIX, measured from its own program (an SPL effect's, a built-in's port by
+`M.FX_PICTURE`; the ECHO insert by PING-PONG's, the synced echo it plays), its handles on the drawing (a frequency on
+its peak, TREMOLO's SYNC once in time), moving with its automation while the song plays; EXPAND lays its cube over
+the page, WANDER beside it on LO-RES; the SPL editor shows the draft's picture. LOOK switches PIXEL and SMOOTH (the
+system sans condensed to the pixel faces' widths, flat buttons and wells, lines stroked). Left: pictures for the send
+effects A/B/C and the faceplate and rack pages; COMPRESSOR's sidechain KEY on its picture; FILTER's band and high
+modes and TRANCE GATE (still cubes); the SPL editor's picture is small on HI-RES and LO-RES SCRIPT; SMOOTH keeps the
+pixel icons; the 24-pixel drawings of eraser, newnotes, stutter, studyLeave, budget and the boot icons; the strict
+`tsc -p tsconfig.json` errors that predate this work.
+
 The sections below retain the full roadmap and evidence for completed work.
 
 ## Genre catalogue

@@ -589,18 +589,18 @@ V.effectPicture=(read,values,id,b,set)=>{
   const box=across?{x:b.x+b.w-side,y:b.y,w:side,h:b.h}:{x:b.x,y:b.y,w:b.w,h:side};
   const knobs=read.knobs.map((_,k)=>values[k]??read.prog.defaults?.[k]??50);
   const handles=set?pf.handles.map(q=>{const c=read.face.controls[q.k];return {role:q.role,value:knobs[q.k]/100,label:c.label.toUpperCase(),text:V.faceValue(c,knobs[q.k],100),
-    cmd:'spl.effect',args:{k:q.k},def:(read.prog.defaults?.[q.k]??50)/100,set:(/** @type {number} */ v)=>set(q.k,Math.round(v*100))};}):[];
+    cmd:'spl.effect',args:{k:q.k},def:(read.prog.defaults?.[q.k]??50)/100,hz:c.unit==='Hz'&&!['choice','steps','powers','switch'].includes(c.scale)?(/** @type {number} */ v)=>window.S88Spl.controlNumber(c,v):undefined,set:(/** @type {number} */ v)=>set(q.k,Math.round(v*100))};}):[];
   K.picture(id,box.x,box.y,box.w,box.h,{kind:pf.kind,data:K.picture.measure(id,read,knobs,pf.kind,{bpm:M.song.bpm||120}),handles,col:'select',
     touch:G.mode==='lores'?V.lo.MIN:0,tip:'What '+(read.face.title||read.name)+' does'});
   return across?{x:b.x,y:b.y,w:b.w-side-4,h:b.h}:{x:b.x,y:b.y+side+4,w:b.w,h:b.h-side-4};
 };
 // (the last effect whose code read, its knobs: a parse error keeps its picture)
-let goodPicture=/** @type {{read:S88EffectRead,values:number[]}|null} */ (null);
+let goodPicture=/** @type {{read:S88EffectRead,file:string|undefined,values:number[]}|null} */ (null);
 /** @param {EffectDraft|null} d */
 const pictureOf=d=>{
   const read=d?d.read:A.effectPlan(U.spl.src);
-  if (read) goodPicture=read.face.picture?{read,values:d?d.values:goodPicture?.read.name===read.name?goodPicture.values:[]}:null;
-  return goodPicture;
+  if (read) goodPicture=read.face.picture?{read,file:U.spl.name,values:d?d.values:goodPicture?.read.name===read.name?goodPicture.values:[]}:null;
+  return goodPicture&&goodPicture.file===U.spl.name?goodPicture:null; // (the last that read, of this file only: another file opened, none until it reads)
 };
 V.effectScope=(d,x,y,w,h,held=false)=>{
   ({x,y,w,h}=V.effectPicture(d.read,d.values,held?'sp.effect.held':'sp.effect.pic',{x,y,w,h},held?null:(k,value)=>C.exec(previewCommand(d),{k,value})));

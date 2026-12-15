@@ -80,10 +80,12 @@ V.fxPicture = (a, id, o = {}, /** @type {number[] | undefined} */ at = undefined
   const n = badge ? ((badge.program || { knobs: [] }).knobs || []).length : D.insertParams(x, s).length, ps = badge ? [] : D.insertParams(x, s);
   const p = Array.from({ length: n }, (_, k) => +C.bind('insert.param', Object.assign({ k }, a)).get() || 0);
   const track = a.g == null && a.pad == null, axes = App.fxAxes(s, x, badge ? badge.face : null, a);
-  const live = !at && axes && track && V.playing() ? App.fxAt(s, a, axes, /** @type {number} */ (App.playStep(/** @type {number} */ (a.t)))) : null, pos = at || live;
+  const step = !at && axes && track && V.playing() ? App.playStep(/** @type {number} */ (a.t)) : null; // (null: no step heard yet, the settings as stored)
+  const live = step != null && axes ? App.fxAt(s, a, axes, step) : null, pos = at || live;
   const q = p.slice(); if (pos && axes) axes.forEach((ax, i) => { q[ax.k] = ax.of(pos[i]); }); // (the cube's place, or the lanes', as the settings there)
   const def = (/** @type {number} */ k) => badge ? (badge.program && badge.program.defaults && badge.program.defaults[k] != null ? badge.program.defaults[k] : 50) : (ps[k] && ps[k].def != null ? /** @type {number} */ (ps[k].def) : 50);
-  const handles = at ? [] : pic.hs.map(h => ({ role: h.role, value: h.at(p[h.k]), label: h.ax.label, text: h.ax.fmt(p[h.k]), cmd: 'insert.param', args: Object.assign({ k: h.k }, a), def: h.at(def(h.k)),
+  // (the handles where the drawing has them: the lanes' settings while they play, as the cube's point does)
+  const handles = at ? [] : pic.hs.map(h => ({ role: h.role, value: h.at(q[h.k]), label: h.ax.label, text: h.ax.fmt(q[h.k]), hz: h.ax.hz ? (/** @type {number} */ v) => /** @type {(p: number) => number} */ (h.ax.hz)(v * h.ax.n) : undefined, cmd: 'insert.param', args: Object.assign({ k: h.k }, a), def: h.at(def(h.k)),
     set: (/** @type {number} */ v, /** @type {string | undefined} */ mg) => C.exec('insert.param', Object.assign({ k: h.k, value: h.of(v) }, a), mg ? { merge: mg } : {}) }));
   return { kind: pic.kind, data: K.picture.measure(id, pic.src, pic.knobs(q), pic.kind, { bpm: s.bpm, draft: !!pos && !!(K.drag || live) }), handles,
     col: a.g != null ? V.GROUP_COL[a.g % 2] : G.TRACK[(a.t || 0) % 8], expand: o.expand, touch: o.touch,

@@ -90,7 +90,7 @@ const lfoExtra = k => (lx, y0, lw) => {
 V.lfoPic = (L, x, y, w, h, col, id, tip) => {
   G.well(x, y, w, h, 'well'); G.fill(x, y + Math.floor(h / 2), w, 1, 'wellLine2');
   /** @type {number[]} */ let vs = []; try { vs = M.lfoPicture ? M.lfoPicture(L, 2, 80) : []; } catch (e) { vs = []; }
-  const pts = vs.map((v, i) => [Math.round(x + 3 + i / 80 * (w - 6)), Math.round(y + h / 2 - Math.max(-1, Math.min(1, v)) * (h / 2 - 4))]);
+  const pts = vs.map((v, i) => [x + 3 + i / 80 * (w - 6), y + h / 2 - Math.max(-1, Math.min(1, v)) * (h / 2 - 4)]); // (unrounded: G.poly walks them onto the dots, or SMOOTH strokes them as they are)
   if (pts.length) G.poly(pts, col, 2);
   if (id) K.region(x, y, w, h, { id, tip });
 };

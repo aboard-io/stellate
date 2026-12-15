@@ -32,7 +32,7 @@ they cannot take a picture or a handle line and are left out.
 | doubler | field | SPREAD width | Spread moves the original left and the delayed copy right: the place hardly leans, the sound widens. |
 | drive | transfer | DRIVE across, BITE up | A soft clipper. Bite offsets the curve so one side clips sooner. |
 | duck | none | | Only Input B moves it. A test signal on the track's own input shows a flat line. |
-| echo | taps | TIME across, FEEDBACK up, TONE shade | Beat-locked repeats, each lower and darker, as in the SPL ECHO picture. Measured at 16 kHz, so Tone darkens the repeats over its rail. |
+| echo | taps | TIME across, FEEDBACK up, TONE shade | Beat-locked repeats, each lower and darker, as in the SPL ECHO picture. The ECHO insert plays its TIME as a division at the song's tempo, so it is measured by PING-PONG's port (`M.FX_PICTURE_BY`). Measured at 16 kHz, so Tone darkens the repeats over its rail. |
 | ensemble | cycle | DEPTH up, RATE width | Three delays swept by sines. Depth sets the swing and Rate the speed. |
 | ensemble-c | cycle | DEPTH up, RATE width | A slow sweep with a quick vibrato on four delays a side. |
 | exciter | response | FREQ across, AMOUNT up | Brightened highs above Frequency are added on top of the dry sound. |

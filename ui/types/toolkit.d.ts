@@ -179,9 +179,11 @@ interface S88GfxApi {
   /** switch the look (and keep it, unless keep is false); true when it changed */
   setLook(l: Look | string, keep?: boolean): boolean;
   /** an exact measurer the tests put here (from the font files) */
-  measure: ((s: string, f: FontName) => number) | null;
+  measure: ((s: string, f: FontSpec) => number) | null;
   /** a string's width */
   tw(s: string | number, f?: FontName): number;
+  /** SMOOTH: the sans's own width, before it is condensed to PIXEL's */
+  twSans(s: string | number, f?: FontName): number;
   resetMeasure(): void;
   /** s with its left edge at x, its cap-height box centred on cy */
   text(x: number, cy: number, s: string | number, c?: Colour, f?: FontName): void;
@@ -1029,13 +1031,13 @@ interface PathsOpts { drop?: (i: number, dest: any) => void; col?: Colour; tools
 /** a handle on a picture: its role, its knob's place (0..1, where the point stands), set(v, merge) (a drag's values
  * share its merge key: one undo step), its name and its value said in units (text), the command it names (cmd, args),
  * dir -1 when right or up is less, def what a double-click puts back */
-interface PictureHandleDesc { role: PictureRole; value: number; set(v: number, merge?: string): void; label?: string; text?: string; unit?: string; cmd?: string; args?: CommandArgs; dir?: number; def?: number }
+interface PictureHandleDesc { role: PictureRole; value: number; set(v: number, merge?: string): void; label?: string; text?: string; unit?: string; cmd?: string; args?: CommandArgs; dir?: number; def?: number; /** a frequency setting's: its value 0..1 in Hz (a response stands it on the curve's frequency) */ hz?: (v: number) => number }
 /** a picture, described: its kind, what the probe measured, its handles, its colour, the window in beats (taps; a cycle's own from its period when not given),
  * the glyph's click and the command it names, a tip */
 interface PictureDesc { kind: PictureKind; data?: PictureData | null; handles?: PictureHandleDesc[]; col?: Colour; beats?: number; click?: () => void; cmd?: string; tip?: string;
   /** the cube whose EXPAND corner it carries (an effect's face) */ expand?: string; /** by touch: a handle's least grab (LO.MIN) */ touch?: number }
 /** a picture's own state between frames; m: what the last frame drew (the tests read it) */
-interface PictureState { touch?: number; data?: PictureData | null; sel: number; pend: Map<string, number> | null; hs?: PictureHandleDesc[]; from?: number[] | null; at?: number[] | null; k?: number; mg?: string; kv?: Map<string, number> | null; resets?: number; box?: Rect;
+interface PictureState { /** the drawing's box, inside the frame */ area?: Rect; /** a response's frequency handle: its value's place along the drawing */ posX?: ((v: number) => number) | null; touch?: number; data?: PictureData | null; sel: number; pend: Map<string, number> | null; hs?: PictureHandleDesc[]; from?: number[] | null; at?: number[] | null; k?: number; mg?: string; kv?: Map<string, number> | null; resets?: number; box?: Rect;
   m?: { step: 'glyph' | 'face' | 'full'; read: number; guide: number; handle: number; grab: number; texts: number } }
 interface PictureKit {
   (id: string, x: number, y: number, w: number, h: number, o: PictureDesc): void;
