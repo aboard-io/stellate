@@ -6,7 +6,8 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
-import { analyse } from '../tools/piano_measure.mjs';
+import { analyse, brightness } from '../tools/piano_measure.mjs';
+import { modelEngine, modelRelease, modelPedal } from '../tools/piano_release.mjs';
 
 const engine = createRequire(import.meta.url)('../ui/s88engine.js');
 const read = file => readFileSync(new URL('../ui/' + file, import.meta.url));
@@ -211,27 +212,91 @@ function levelAt(x, from, hz, width = 1.5) {
   assert(lOn - lOff > 10, 'the undamped top strings ring with the pedal up');
 }
 {
-  // the release: key up after 1 s at velocity 80; the time to fall 20 and 40 dB (10 ms RMS of both channels): the
-  // dampers stop the bass slower than the treble, every one within 2 s
-  const fall = [];
-  for (const key of [24, 48, 72, 89]) {
-    const r = staccato(key, 80, 1, 3.2, false), w = 480, env = [];
-    const at = ms(1000) * block;
-    for (let s = at - 5 * w; s + w <= r.mono.length; s += w) { let e = 0; for (let i = s; i < s + w; ++i) e += r.mono[i] * r.mono[i]; env.push(10 * Math.log10(e / w + 1e-30)); }
-    const ref = env[2], t = dbs => { const i = env.findIndex((e, j) => j >= 5 && e < ref - dbs); return i < 0 ? Infinity : (i - 5) * 0.01; };
-    fall.push([key, t(20), t(40)]);
-  }
-  console.log('release: ' + fall.map(([k, a, b]) => `${k} -20 dB in ${a.toFixed(2)} s, -40 in ${b.toFixed(2)}`).join('; '));
-  for (let i = 0; i < fall.length; ++i) assert(fall[i][2] > 0.2 && fall[i][2] < 2, `damped in 0.2 to 2 s at ${fall[i][0]}`);
-  assert(fall[0][2] > 1.5 * fall[3][2], 'the bass dampers stop the strings slower than the treble ones');
-}
-{
   // the image from the bench: bass left, treble right; the channels a little apart (their correlation over a held C4)
   const lr = (key) => { const r = staccato(key, 80, 2, 2, false); let l = 0, rr = 0, x = 0; for (let i = 0; i < r.L.length; ++i) { l += r.L[i] ** 2; rr += r.R[i] ** 2; x += r.L[i] * r.R[i]; } return { ild: 10 * Math.log10(l / rr), corr: x / Math.sqrt(l * rr) }; };
   const bass = lr(36), mid = lr(60), top = lr(96);
   console.log(`stereo: C2 ${bass.ild.toFixed(1)} dB left over right, C7 ${top.ild.toFixed(1)}; correlation C2 ${bass.corr.toFixed(3)}, C4 ${mid.corr.toFixed(3)}, C7 ${top.corr.toFixed(3)}`);
   assert(bass.ild > 1 && top.ild < -3, 'bass left, treble right');
   assert(mid.corr > 0.5 && mid.corr < 0.995 && bass.corr < 0.95, 'the channels decorrelate a little');
+}
+
+// ---- THE PEDALS (docs/PIANO.md 9.12): the dampers, the sostenuto, the una corda, the pedal's own sound -------------
+{
+  // the release: key up after 1 s at mf; the time the note's partials take to fall 20 dB (tools/piano_release.mjs),
+  // against THIRD GRAND's releases, the median of its three loudest takes by key (within a factor of 1.5)
+  const FIT = [[24, 0.37], [36, 0.34], [48, 0.18], [60, 0.21], [72, 0.09], [84, 0.14], [87, 0.18]];
+  const got = [];
+  for (const [key, t20] of FIT) { const r = await modelRelease(key, 75, 1); got.push([key, r.t20, r.t40, t20]); }
+  console.log('release: ' + got.map(([k, a, b, t]) => `${k} -20 dB in ${a.toFixed(2)} s (THIRD GRAND ${t.toFixed(2)}), -40 in ${b?.toFixed(2)}`).join('; '));
+  for (const [k, a, b, t] of got) {
+    assert(a > t / 1.5 && a < t * 1.5, `the dampers stop ${k} in ${a.toFixed(2)} s, THIRD GRAND's in ${t}`);
+    assert(b != null && b < 1.2, `down 40 dB at ${k} within 1.2 s`);
+  }
+  assert(got[0][1] > 2 * got[4][1], 'the bass dampers stop the strings slower than the treble ones');
+  // a louder note damps more slowly (the string swings wider under the felt): THIRD GRAND's C1 0.23 s pp, 0.46 ff
+  const soft = await modelRelease(24, 45, 1), loud = await modelRelease(24, 105, 1);
+  console.log(`release at C1: ${soft.t20.toFixed(2)} s soft, ${loud.t20.toFixed(2)} loud`);
+  assert(loud.t20 > 1.2 * soft.t20, 'a loud bass note damps more slowly than a soft one');
+  // key up adds no hiss: over 4 kHz the 100 ms after key up are not louder than the 100 ms before, at pp and on
+  // the top keys (the last review: 11 to 14 dB more at pp, 8.7 dB over the held note at A7)
+  const sum = a => 10 * Math.log10(a.reduce((x, b) => x + 10 ** (b / 10), 0));
+  for (const [k, v] of [[84, 33], [89, 33], [100, 80]]) {
+    const r = await modelRelease(k, v, 1), before = r.upRe.map((u, i) => u - r.rise[i]);
+    const hi = sum(r.upRe.slice(6)) - sum(before.slice(6));
+    console.log(`key up at ${k} v${v}: ${hi.toFixed(1)} dB over 4 kHz against the held note`);
+    assert(hi < 3, `key up at ${k} v${v} adds no hiss (${hi.toFixed(1)} dB)`);
+  }
+}
+{
+  // the sostenuto: C3 held, CC66 down, C3 let go and E3 played and let go: C3 rings on, E3 is damped
+  const { play, rate } = await modelEngine();
+  const c3 = 130.81 * 2 ** (-3 / 1200), e3 = 164.81 * 2 ** (-3 / 1200);
+  const script = (sost, sus) => [[0.05, 'on', 48, 80], ...(sus ? [[0.2, 'cc', 64, 127]] : []), ...(sost ? [[0.3, 'cc', 66, 127]] : []),
+    ...(sus ? [[0.35, 'cc', 64, 0]] : []), [0.4, 'off', 48], [0.6, 'on', 52, 80], [0.9, 'off', 52]];
+  const held = play(script(true, false), 2.6), not = play(script(false, false), 2.6);
+  const c3held = levelAt(held, 1.4, c3), c3not = levelAt(not, 1.4, c3), e3held = levelAt(held, 1.4, e3), e3not = levelAt(not, 1.4, e3);
+  console.log(`sostenuto: 1.4 to 2.4 s, C3 (held when it went down) ${c3held.toFixed(1)} dB, ${c3not.toFixed(1)} without; E3 (later) ${e3held.toFixed(1)}, ${e3not.toFixed(1)} without`);
+  assert(c3held - c3not > 20, 'the sostenuto holds a note held when it went down');
+  assert(e3held < c3held - 40, 'and damps a later one as before');
+  // pressed while the sustain pedal is down it catches C3 whose key is already up, held by the sustain alone
+  const caught = play([[0.05, 'on', 48, 80], [0.2, 'cc', 64, 127], [0.25, 'off', 48], [0.3, 'cc', 66, 127], [0.35, 'cc', 64, 0]], 2.6);
+  const c3caught = levelAt(caught, 1.4, c3);
+  console.log(`sostenuto over the sustain: C3 let go under the pedal ${c3caught.toFixed(1)} dB at 1.4 s`);
+  assert(c3caught - c3not > 20, 'the sostenuto pressed with the sustain down holds what the sustain held');
+  // and let go, it damps them
+  const freed = play([[0.05, 'on', 48, 80], [0.3, 'cc', 66, 127], [0.4, 'off', 48], [1.0, 'cc', 66, 0]], 2.6);
+  const c3freed = levelAt(freed, 1.4, c3);
+  console.log(`sostenuto let go at 1 s: C3 ${c3freed.toFixed(1)} dB at 1.4 s`);
+  assert(c3freed < c3held - 30, 'the sostenuto let go damps what it held');
+}
+{
+  // the una corda (CC67): the hammer moves over, two of three strings struck, the felt softer where the strings had
+  // not packed it; the unstruck string rings in sympathy, the aftersound longer. Half way lies between
+  const { play, rate } = await modelEngine();
+  const level = (x, a, b) => { let s = 0; const i0 = Math.round(a * rate), i1 = Math.round(b * rate); for (let i = i0; i < i1; ++i) s += x[i] * x[i]; return 10 * Math.log10(s / (i1 - i0)); };
+  const at = cc => { let L = 0, C = 0, F = 0; const keys = [48, 60, 72];
+    for (const key of keys) {
+      const x = play([[0, 'cc', 67, cc], [0.05, 'on', key, 80]], 1.2).subarray(Math.round(0.05 * rate / 128) * 128);
+      L += level(x, 0, 1); C += Math.log2(brightness(x, rate, 0, 0.3).centroidHz); F += level(x, 0.9, 1.1) - level(x, 0.02, 0.12);
+    }
+    return { L: L / keys.length, C: 2 ** (C / keys.length), F: F / keys.length }; };
+  const off = at(0), half = at(64), full = at(127);
+  console.log(`una corda (C3, C4, C5 at 80): level ${off.L.toFixed(1)}, ${half.L.toFixed(1)}, ${full.L.toFixed(1)} dB; centroid ${off.C.toFixed(0)}, ${half.C.toFixed(0)}, ${full.C.toFixed(0)} Hz; fall to 1 s ${off.F.toFixed(1)}, ${half.F.toFixed(1)}, ${full.F.toFixed(1)} dB (off, half, down)`);
+  assert(full.L < off.L - 0.5, 'the una corda is quieter');
+  assert(full.C < off.C * 0.93, 'and darker');
+  assert(full.F > off.F + 1, 'with a longer aftersound');
+  for (const q of ['L', 'C', 'F']) assert((half[q] - off[q]) * (full[q] - half[q]) >= 0, `half way lies between (${q})`);
+  // the UNA CORDA switch is the pedal down
+  const sw = { ...GRAND, ops: GRAND.ops.map(o => (o.type === 'PIANO' ? { ...o, wave: 1 } : o)) };
+  const a = play([[0, 'cc', 67, 127], [0.05, 'on', 60, 80]], 0.6), b = play([[0.05, 'on', 60, 80]], 0.6, sw);
+  assert(Math.abs(level(a, 0.05, 0.6) - level(b, 0.05, 0.6)) < 0.3, 'the UNA CORDA switch is the pedal down');
+}
+{
+  // the pedal's own sound against SECOND GRAND's, dB re a mf C4's first second: down -28 and -33, up -37 and -41
+  const p = await modelPedal();
+  console.log(`pedal noise: down ${p.down.reC4mfRms.toFixed(1)} dB re a mf C4 (SECOND GRAND -28 to -33), up ${p.up.reC4mfRms.toFixed(1)} (-37 to -41)`);
+  assert(p.down.reC4mfRms > -36 && p.down.reC4mfRms < -25, 'the pedal down at its measured level');
+  assert(p.up.reC4mfRms > -45 && p.up.reC4mfRms < -34, 'the pedal up at its measured level');
 }
 
 // ---- the pitch wheel bends the strings (all their partials), and back -------------------------------------------

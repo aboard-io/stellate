@@ -120,8 +120,9 @@ const Field FM4_FIELDS[] = {
 };
 
 // ---- PIANO (docs/PIANO.md, Piano.h): a grand by physical model. The model is the action: GRAND, or UNA CORDA (the
-// soft pedal down: the hammer shifted to miss a string)
-const Model PIANO_MODELS[] = { GRAND, UNA_CORDA };
+// soft pedal down: the hammer shifted to miss a string); or another grand fitted the same way (GRAND 2, GRAND 3: the
+// profiles, docs/PIANO.md 9.14)
+const Model PIANO_MODELS[] = { GRAND, UNA_CORDA, GRAND_2, GRAND_3 };
 // (the stretch is the patch's dens, 50 as a tuner sets it: not on the card, which holds seven)
 const Field PIANO_FIELDS[] = {
     { "pos", "HAMMER", "The felt, soft to hard. Harder is brighter", 0 },

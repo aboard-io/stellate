@@ -4,6 +4,8 @@
 // needed here. Not a test (tests/piano-model.test.mjs holds what is reached); a measure, through the shipped wasm.
 //
 //   node tools/piano_targets.mjs [--only B,stretch,level,bright,centroid,attack,rise,knock,ring,beat,release] [--preset NAME] [--json OUT]
+//   node tools/piano_targets.mjs --survey FILE --source NAME --model 2   a profile against its own grand (PROFILES, 9.14:
+//        the survey tools/piano_profile.mjs made, outside the repository; --model the PIANO kind's MODEL row, 2 GRAND 2)
 //
 // The dynamics are played at the velocities tools/piano_fit.mjs fitted them at: pp 33, mf 80, ff 112, with the PIANO
 // operator's VEL at 50, the hammer as fitted (the preset's own touch, VEL 0, is even: docs/PIANO.md 9.9).
@@ -15,13 +17,13 @@ for (let i = 0; i < args.length; ++i) if (args[i].startsWith('--')) opt[args[i].
 const PRESET = opt.preset ?? 'MODEL GRAND', ONLY = opt.only ? new Set(String(opt.only).split(',')) : null;
 const want = g => !ONLY || ONLY.has(g);
 const VEL = { pp: 33, mf: 80, ff: 112 };
-const REF = JSON.parse(readFileSync(new URL('../docs/piano-survey.json', import.meta.url), 'utf8')).sources['REF GRAND (recorded concert grand, pp mf ff)'];
+const REF = JSON.parse(readFileSync(opt.survey ?? new URL('../docs/piano-survey.json', import.meta.url), 'utf8')).sources[opt.source ?? 'REF GRAND (recorded concert grand, pp mf ff)'];
 const ref = (key, dyn) => REF.filter(t => t.key === key && t.dyn === dyn).sort((a, b) => (b.named === key) - (a.named === key))[0];
 const KEYS = [...new Set(REF.map(t => t.key))].filter(k => ref(k, 'ff')).sort((a, b) => a - b);
 
 // the preset with the hammer as fitted: the PIANO operator's VEL at 50
 const PATCH = JSON.parse(readFileSync(new URL('../ui/presets/patches.json', import.meta.url), 'utf8')).find(p => p.name === PRESET)?.patch;
-const FITTED = PATCH ? { ops: PATCH.ops.map(o => (o.type === 'PIANO' ? { ...o, vel: 50 } : o)) } : null;
+const FITTED = PATCH ? { ops: PATCH.ops.map(o => (o.type === 'PIANO' ? { ...o, vel: 50, ...(opt.model ? { wave: +opt.model } : {}) } : o)) } : null;
 const cache = new Map();
 async function note(key, dyn, seconds = 2.5, release = null) {
   const k = [key, dyn, seconds, release].join(':');
@@ -48,10 +50,11 @@ if (want('B')) for (const key of KEYS) {
 }
 // the stretch: partial 1 against A4's, cents (the recorded grand was tuned about 4 cents over A440); 6 cents, 15 from C7
 if (want('stretch')) {
-  const a4 = ref(69, 'ff').p1Cents, m4 = (await note(69, 'ff')).p1CentsFromEqual;
+  const k4 = KEYS.reduce((a, k) => (Math.abs(k - 69) < Math.abs(a - 69) && ref(k, 'ff').p1Cents != null ? k : a), KEYS[0]); // (A4, or the key nearest it)
+  const a4 = ref(k4, 'ff').p1Cents, m4 = (await note(k4, 'ff')).p1CentsFromEqual;
   for (const key of KEYS) {
     const t = ref(key, 'ff'), m = (await note(key, 'ff')).p1CentsFromEqual;
-    if (t.p1Cents == null || key === 69) continue;
+    if (t.p1Cents == null || key === k4) continue;
     const want = t.p1Cents - a4, tol = key >= 96 ? 15 : 6;
     check('stretch re A4, cents', key, m - m4, want - tol, want + tol, want.toFixed(1), ' c');
   }
@@ -108,7 +111,12 @@ if (want('release')) {
   }
   const rms = (x, a, b) => { let s = 0; for (let i = Math.round(a * 48000); i < Math.round(b * 48000); ++i) s += x[i] * x[i]; return Math.sqrt(s); };
   for (const key of [93, 105]) {
-    const up = await renderNote(PRESET, key, VEL.mf, 2, 1, FITTED), held = await renderNote(PRESET, key, VEL.mf, 2, null, FITTED);
+    // (THE PEDALS: each after the same key held, so both start over the same tail: renderNote lets the last note
+    // ring only 4 s, and an undamped 93 is still over a quiet 105's level then. That, not the key up, was the 9 dB)
+    await renderNote(PRESET, key, VEL.mf, 2, null, FITTED);
+    const up = await renderNote(PRESET, key, VEL.mf, 2, 1, FITTED);
+    await renderNote(PRESET, key, VEL.mf, 2, null, FITTED);
+    const held = await renderNote(PRESET, key, VEL.mf, 2, null, FITTED);
     check('undamped: key up re held', key, 20 * Math.log10(rms(up.x, 1.3, 1.8) / rms(held.x, 1.3, 1.8)), -1, 1, 'as held', ' dB');
   }
 }

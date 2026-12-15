@@ -2,7 +2,8 @@
 // Nothing is written into the repository: the path must lie outside it.
 //
 //   node tools/piano_play.mjs OUT.wav [--part notes,passage,staccato,repeat] [--rate 48000] [--preset "MODEL GRAND"]
-//                                     [--split] [--bits 16|24]
+//                                     [--split] [--bits 16|24] [--model 0..3]
+// --model plays the PIANO kind's MODEL row: 0 GRAND, 1 UNA CORDA, 2 GRAND 2, 3 GRAND 3 (the profiles, docs/PIANO.md 9.14)
 //
 // The parts, in order, two seconds of silence between them:
 //   notes     A1, C3, C4, C5, C6 and C7, each at velocity 35, 80 and 120: held 5 s, then let go for 1.5 s
@@ -10,6 +11,9 @@
 //             bar (up on the bar's first note, down again 120 ms later, as a pianist does), let ring 6 s at the end
 //   staccato  a chord (C3 E3 G3 C4, velocity 90) held 150 ms with the pedal down, the pedal held 3 s, then lifted
 //   repeat    C4 struck 16 times, 0.8 s apart, from velocity 12 (pp) to 127 (ff), each held 0.6 s
+//   unacorda  the passage's first four bars twice, softer (melody 60, chords 40): the soft pedal up, then down
+//   sostenuto a low A1 and A2 held by the sostenuto (CC66) while staccato chords above it stay dry, then the
+//             sostenuto lifted under a last chord
 // --split also writes each part on its own, OUT less .wav plus -notes.wav and so on. The engine is driven the way
 // tools/wind_measure.mjs render() drives it: s88_midi with 0x90 (key down), 0x80 (key up) and 0xB0 64 (the sustain
 // pedal), then s88_out_left and s88_out_right a block. It prints how long each part took to render.
@@ -49,7 +53,8 @@ if (m._s88_load_tables && existsSync(join(root, 'ui/tables.wav'))) {
 const call = (cmd, ...a) => { const x = str(cmd), y = str(JSON.stringify(a)); m._s88_call(x, y); m._free(x); m._free(y); };
 const found = JSON.parse(readFileSync(join(root, 'ui/presets/patches.json'), 'utf8')).find(p => p.name === PRESET);
 if (!found) { console.error('piano_play: no preset named ' + PRESET); process.exit(2); }
-call('setSong', JSON.stringify({ tracks: [{ patch: found.patch, midiCh: 1, sends: [0, 0, 0] }] }));
+const patch = opt.model == null ? found.patch : { ...found.patch, ops: found.patch.ops.map(o => (o.type === 'PIANO' ? { ...o, wave: +opt.model } : o)) };
+call('setSong', JSON.stringify({ tracks: [{ patch, midiCh: 1, sends: [0, 0, 0] }] }));
 for (let i = 0; i < 50; ++i) m._s88_process(BLOCK);
 
 // events: [seconds, status, data1, data2]; the part rendered to its last event and tail seconds more, stereo
@@ -68,11 +73,30 @@ function render(events, tail) {
   }
   const ms = Number(process.hrtime.bigint() - t0) / 1e6;
   // (let anything still sounding die before the next part, so the parts do not run into each other)
-  m._s88_midi(0, 0xB0, 64, 0);
+  m._s88_midi(0, 0xB0, 64, 0); m._s88_midi(0, 0xB0, 66, 0); m._s88_midi(0, 0xB0, 67, 0);
   for (let i = 0; i < 30 * RATE / BLOCK; ++i) m._s88_process(BLOCK);
   return { L, R, ms };
 }
 const on = (t, k, v) => [t, 0x90, k, v], off = (t, k) => [t, 0x80, k, 0], ped = (t, down) => [t, 0xB0, 64, down ? 127 : 0];
+const cc = (t, n, v) => [t, 0xB0, n, v];
+// the passage's events: bars of it, the left hand's and the melody's velocities, from t0
+function passageEvents(t0, bars, lhVel, tuneVel) {
+  const beat = 60 / 66, chords = [[45, 52, 60], [41, 48, 57], [36, 43, 52], [43, 50, 59], [45, 52, 60], [38, 45, 53], [40, 47, 56], [45, 52, 57]];
+  const tune = [[76, 2], [74, 1], [72, 1], [72, 2], [69, 2], [67, 2], [72, 1], [76, 1], [74, 3], [71, 1], [72, 2], [76, 2],
+    [77, 1.5], [76, 0.5], [74, 2], [71, 2], [68, 2], [69, 4]];
+  const e = [];
+  chords.slice(0, bars).forEach((c, bar) => {
+    const at = t0 + bar * 4 * beat;
+    if (bar) e.push(ped(at, false));
+    e.push(ped(at + (bar ? 0.12 : 0), true));
+    const lh = [c[0], c[1], c[2], c[1], c[0] + 12, c[1], c[2], c[1]];
+    lh.forEach((k, i) => { const s = at + i * beat / 2; e.push(on(s, k, lhVel + (i % 4 ? 0 : 10)), off(s + beat / 2 * 0.95, k)); });
+  });
+  let t = t0;
+  for (const [k, d] of tune) { if (t >= t0 + bars * 4 * beat - 1e-6) break; e.push(on(t, k, tuneVel + Math.round(8 * Math.sin(t))), off(t + d * beat * 0.97, k)); t += d * beat; }
+  e.push(ped(t0 + bars * 4 * beat + 3, false));
+  return { e, end: t0 + bars * 4 * beat + 3 };
+}
 
 // ---- the parts -------------------------------------------------------------------------------------------------------
 const PART = {
@@ -106,6 +130,19 @@ const PART = {
     e.push(ped(3.4, false));
     return render(e, 3);
   },
+  unacorda() {
+    const a = passageEvents(0.3, 4, 40, 60), b = passageEvents(a.end + 2, 4, 40, 60);
+    return render([cc(0.1, 67, 0), ...a.e, cc(a.end + 1, 67, 127), ...b.e, cc(b.end + 2.5, 67, 0)], 3);
+  },
+  sostenuto() {
+    const e = [on(0.3, 33, 90), on(0.3, 45, 80), cc(0.8, 66, 127), off(1.0, 33), off(1.0, 45)];
+    const chords = [[60, 64, 67], [62, 65, 69], [64, 67, 71], [65, 69, 72], [64, 67, 72], [62, 65, 71]];
+    chords.forEach((c, i) => { const t = 1.6 + 0.9 * i; for (const k of c) e.push(on(t, k, 70), off(t + 0.18, k)); });
+    const t = 1.6 + 0.9 * chords.length + 0.5;
+    for (const k of [57, 60, 64]) e.push(on(t, k, 70), off(t + 1.5, k));
+    e.push(cc(t + 0.8, 66, 0));
+    return render(e, 3);
+  },
   repeat() {
     const e = [];
     for (let i = 0; i < 16; ++i) { const v = Math.round(12 + (127 - 12) * i / 15), t = 0.3 + 0.8 * i; e.push(on(t, 60, v), off(t + 0.6, 60)); }
@@ -132,7 +169,7 @@ function wav(L, R) {
 }
 const gap = Math.round(2 * RATE), pieces = [];
 for (const name of PARTS) {
-  if (!PART[name]) { console.error('piano_play: no part named ' + name + ' (notes, passage, staccato, repeat)'); process.exit(2); }
+  if (!PART[name]) { console.error('piano_play: no part named ' + name + ' (notes, passage, staccato, repeat, unacorda, sostenuto)'); process.exit(2); }
   const r = PART[name]();
   let peak = 0;
   for (let i = 0; i < r.L.length; ++i) peak = Math.max(peak, Math.abs(r.L[i]), Math.abs(r.R[i]));

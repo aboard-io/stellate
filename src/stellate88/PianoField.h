@@ -8,7 +8,8 @@
 //     have no dampers. A key whose voice sounds is left out: its voice is that string
 //   - the pedal's own sound: as it goes down the dampers leave every string at once (a breath of noise into the open
 //     strings, a little straight out) and the mechanism thumps; as it comes up the felts land (a shorter noise, a
-//     softer thump). The thumps ring at 280 Hz (Q 4), the noises above 500 Hz: nothing added to the rumble
+//     softer thump). THE PEDALS (9.12): the thump a rumble low-passed at 60 Hz, the noises low-passed at 500 Hz,
+//     levels fitted to SECOND GRAND's pedal noises. The sostenuto's caught keys count as held down
 //   - the near field: the lid's reflection (LID: open, bright; shut, darker and closer), the rim and the floor, each
 //     channel its own (BodyField.h NearField), a few rim modes, the image as at the bench, bass left
 // The strings and the pedal's sounds are scaled by the patch's SYMPATHY (30 the grand as built), the near field is not.
@@ -22,6 +23,20 @@ namespace s88 {
 class PianoField {
     static constexpr int KEYS = 88, MAXM = 88 * 6 + 88;
     static constexpr double DUPLEX = 1.0; // (the duplex segments' share in the sound, against a speaking string's)
+    // ---- THE PEDALS (docs/PIANO.md 9.12): the pedal's own sound, fitted to SECOND GRAND's pedal noises (as its player
+    // mixes them, against a mf C4's first second): down, -28 to -33 dB over 0.3 s, the 63 Hz band loudest, -6 to -9 dB
+    // an octave above 500 Hz; up, -37 to -41 dB, flatter. A thump (rumble through a resonant two-pole low-pass at
+    // THUMP_HZ) and noise low-passed twice at NOISE_HZ (high-passed at 40 Hz), each with its level and its fall going
+    // down and coming up
+    static constexpr double NOISE_HZ = 500, THUMP_HZ = 60, THUMP_Q = 1.5, DOWN_S = 0.15, UP_S = 0.12;
+    // (THE MERGE, 9.14: all five x 0.43, -7.3 dB. THE STRING made a mf C4's first second 7 dB quieter, and the levels are
+    // SECOND GRAND's against that note)
+    static constexpr float LEVEL = 0.43f;
+    static constexpr float DOWN_NOISE = 0.0009f * LEVEL, UP_NOISE = 0.002f * LEVEL, DOWN_RUMBLE = 0.022f * LEVEL, UP_RUMBLE = 0.006f * LEVEL, DOWN_STRINGS = 0.02f * LEVEL;
+    // (THE PEDALS: the undamped top strings and the duplex segments driven at this share. THIRD GRAND's releases fall 40 dB in 0.25 s at D5
+    // to E5, whose fourth partials sit on D7 to E7 and on their own duplex: at the bank's coupling these held them 0.2 s
+    // longer)
+    static constexpr float TOP_DRIVE = 0.1f;
     field::ModalBank<MAXM> bank;
     int first[KEYS] = {}, count[KEYS] = {}, dup[KEYS] = {};
     float lossF[MAXM] = {}, lossD[MAXM] = {}, ratio[MAXM] = {}, couple[MAXM] = {};
@@ -29,14 +44,20 @@ class PianoField {
     bool excluded[KEYS] = {};
     int modes = 0, D = 3, phase = 0;
     double rate = 48000, brate = 16000;
-    float acc = 0, prevL = 0, prevR = 0, curL = 0, curR = 0;
+    float acc = 0;
+    // (THE MERGE, 9.14: back to the rate through a polyphase low-pass, not straight lines. Straight lines left images of
+    // the bank's 5 kHz modes near -17 dB at 11 kHz. A Kaiser-windowed sinc, FIR_N taps a phase, cut at the bank's
+    // Nyquist: under -50 dB from 9.6 kHz, flat to 6.4 kHz, the most the bank tunes. About half a millisecond late)
+    static constexpr int FIR_N = 16, MAXD = 12;
+    float fir[MAXD * FIR_N] = {}, hist[2][FIR_N] = {};
+    int hAt = 0;
     float hpA = 0, hs[2][4] = {};
     field::NearField near;
     float lidNow = -1;
     int remaining = 0, tail = 0, liveList[MAXM] = {};
     // the pedal's own sound
-    float pedalWas = 0, whoosh = 0, whooshFall = 0, whooshOut = 0, landing = 0, landFall = 0, nlp1 = 0, nlp2 = 0, nlp3 = 0, nA1 = 0, nA2 = 0;
-    float tA1 = 0, tA2 = 0, tG = 0, ty1 = 0, ty2 = 0, tx1 = 0, tx2 = 0, kick = 0;
+    float pedalWas = 0, whoosh = 0, whooshFall = 0, whooshOut = 0, landing = 0, landFall = 0, nlp1 = 0, nlp2 = 0, nlp3 = 0, nlpR = 0, nA1 = 0, nA2 = 0;
+    float tA1 = 0, tA2 = 0, tG = 0, ty1 = 0, ty2 = 0;
     uint32_t seed = 0x2545F491u;
 
     float noise() { seed ^= seed << 13; seed ^= seed >> 17; seed ^= seed << 5; return float(seed >> 8) * (1.f / 8388608.f) - 1; }
@@ -64,14 +85,29 @@ class PianoField {
     void tuneKey(int k) {
         const double f1 = 440 * s88m::pow(2.0, (double(pitchAt[k]) - 69) / 12);
         const float o = excluded[k] ? 0.f : open[k];
-        for (int j = 0; j < count[k]; ++j) { const int m = first[k] + j; tuneMode(m, f1 * ratio[m], o); bank.g[m] = excluded[k] ? 0.f : field::ModalBank<MAXM>::drive(couple[m], brate); }
+        for (int j = 0; j < count[k]; ++j) { const int m = first[k] + j; tuneMode(m, f1 * ratio[m], o); bank.g[m] = excluded[k] ? 0.f : field::ModalBank<MAXM>::drive(couple[m], brate) * (k + 21 >= 90 ? TOP_DRIVE : 1.f); }
         if (dup[k] >= 0) tuneMode(dup[k], f1 * ratio[dup[k]], 1); // (the duplex: no damper)
     }
 
 public:
     void prepare(double sr) {
         rate = sr;
-        D = std::max(1, int(sr / 16000 + 0.5));
+        D = std::clamp(int(sr / 16000 + 0.5), 1, MAXD);
+        { // (THE MERGE, 9.14: the interpolator's taps. Output phase p, p / D of a bank sample after its newest, takes the
+          // bank's samples j = 0.. back, j + p / D bank samples away, less the filter's centre. Kaiser, beta 5)
+            const double beta = 5, half = FIR_N / 2.0, PI = field::TAU / 2;
+            auto i0 = [](double x) { double s = 1, t = 1; for (int k = 1; k < 30; ++k) { t *= (x / (2 * k)) * (x / (2 * k)); s += t; } return s; };
+            for (int p = 0; p < D; ++p) {
+                double sum = 0;
+                for (int j = 0; j < FIR_N; ++j) {
+                    const double t = j + double(p) / D - (half - 0.5), u = t / half; // (bank samples from the centre)
+                    const double sinc = std::fabs(t) < 1e-9 ? 1 : s88m::sin(PI * t) / (PI * t), w = std::fabs(u) < 1 ? i0(beta * std::sqrt(1 - u * u)) / i0(beta) : 0;
+                    fir[p * FIR_N + j] = float(sinc * w);
+                    sum += sinc * w;
+                }
+                for (int j = 0; j < FIR_N; ++j) fir[p * FIR_N + j] = float(fir[p * FIR_N + j] / sum); // (each phase passes DC whole)
+            }
+        }
         brate = sr / D;
         modes = 0;
         for (int k = 0; k < KEYS; ++k) {
@@ -80,7 +116,7 @@ public:
             first[k] = modes;
             count[k] = 0;
             for (int n = 1; n <= np; ++n) {
-                const piano::StringMode s = piano::stringMode(key, n);
+                const piano::StringMode s = piano::stringMode(key, n, profile);
                 const int m = modes++;
                 ++count[k];
                 ratio[m] = float(s.ratio); lossF[m] = float(s.loss); lossD[m] = float(s.damper); couple[m] = float(s.couple);
@@ -90,34 +126,50 @@ public:
             dup[k] = -1;
             if (key >= 40) { // the rear duplex: about two octaves up, as the scale's maker left it (+-15 cents); short, weakly radiated
                 const int m = dup[k] = modes++;
-                ratio[m] = float(4 * s88m::pow(2.0, (30 * hash01(key, 99) - 15) / 1200) * piano::stringMode(key, 1).ratio);
+                ratio[m] = float(4 * s88m::pow(2.0, (30 * hash01(key, 99) - 15) / 1200) * piano::stringMode(key, 1, profile).ratio);
                 lossF[m] = 4.6f; lossD[m] = 0; couple[m] = 1.5f; // (T60 1.5 s; answers a third of a partial on it)
                 const double p = std::clamp(pan + 0.3, -1.0, 1.0);
                 bank.gl[m] = float(DUPLEX * std::sqrt(0.5 * (1 - p))); bank.gr[m] = float(DUPLEX * std::sqrt(0.5 * (1 + p)));
-                bank.g[m] = field::ModalBank<MAXM>::drive(couple[m], brate);
+                bank.g[m] = field::ModalBank<MAXM>::drive(couple[m], brate) * TOP_DRIVE; // (THE PEDALS: undamped, as the top strings)
             }
             pitchAt[k] = -1000;
         }
         hpA = float(s88m::exp(-field::TAU * 110 / brate)); // (the radiation: a board radiates little of the bass strings' fundamentals)
-        whooshFall = float(s88m::exp(-1 / (0.08 * sr)));
-        landFall = float(s88m::exp(-1 / (0.025 * sr)));
-        nA1 = float(1 - s88m::exp(-field::TAU * 3500 / sr)); nA2 = float(1 - s88m::exp(-field::TAU * 500 / sr));
+        whooshFall = float(s88m::exp(-1 / (DOWN_S * sr))); // (THE PEDALS: the noises' falls, filters and thump, fitted)
+        landFall = float(s88m::exp(-1 / (UP_S * sr)));
+        nA1 = float(1 - s88m::exp(-field::TAU * NOISE_HZ / sr)); nA2 = float(1 - s88m::exp(-field::TAU * 40 / sr));
         {
-            const double w = field::TAU * 280 / sr, r = s88m::exp(-w / (2 * 4.0));
-            tA1 = float(2 * r * s88m::cos(w)); tA2 = float(-r * r); tG = float((1 - r * r) / 2);
+            const double w = field::TAU * THUMP_HZ / sr, r = s88m::exp(-w / (2 * THUMP_Q));
+            tA1 = float(2 * r * s88m::cos(w)); tA2 = float(-r * r); tG = 1 - tA1 - tA2; // (THE PEDALS: a resonant low-pass, its gain at 0 Hz one: a thump, no click)
         }
         near.prepare(sr, REFL, RIM, 300);
         tail = int(sr * 0.5);
         reset();
+    }
+    // (PROFILES, docs/PIANO.md 9.14: the track's grand. Its strings where that profile's tables put them; nothing new
+    // is made, the modes are tuned again as their keys are next heard)
+    int profile = 0;
+    void setProfile(int p) {
+        if (p == profile) return;
+        profile = p;
+        for (int k = 0; k < KEYS; ++k) {
+            for (int j = 0; j < count[k]; ++j) {
+                const int m = first[k] + j;
+                const piano::StringMode s = piano::stringMode(k + 21, j + 1, profile);
+                ratio[m] = float(s.ratio); lossF[m] = float(s.loss); lossD[m] = float(s.damper); couple[m] = float(s.couple);
+            }
+            if (dup[k] >= 0) ratio[dup[k]] = float(4 * s88m::pow(2.0, (30 * hash01(k + 21, 99) - 15) / 1200) * piano::stringMode(k + 21, 1, profile).ratio);
+            pitchAt[k] = -1000;
+        }
     }
     void reset() {
         for (int m = 0; m < MAXM; ++m) bank.clear(m);
         bank.nLive = 0;
         for (int k = 0; k < KEYS; ++k) { open[k] = 0; excluded[k] = false; pitchAt[k] = -1000; }
         for (auto& c : hs) for (float& v : c) v = 0;
-        acc = prevL = prevR = curL = curR = 0;
+        acc = 0; for (auto& h : hist) for (float& v : h) v = 0; hAt = 0;
         phase = 0;
-        whoosh = whooshOut = landing = nlp1 = nlp2 = nlp3 = ty1 = ty2 = tx1 = tx2 = kick = 0;
+        whoosh = whooshOut = landing = nlp1 = nlp2 = nlp3 = nlpR = ty1 = ty2 = 0;
         near.reset();
         remaining = 0;
         lidNow = -1;
@@ -154,8 +206,8 @@ public:
             if (ex != excluded[k] || p != pitchAt[k] || std::fabs(o - open[k]) > 0) { excluded[k] = ex; pitchAt[k] = p; open[k] = o; tuneKey(k); }
         }
         // the pedal's own sound
-        if (pedal >= 0.5f && pedalWas < 0.5f) { whoosh = 1; kick += 1; }
-        if (pedal < 0.5f && pedalWas >= 0.5f) { landing = 1; kick += 0.6f; }
+        if (pedal >= 0.5f && pedalWas < 0.5f) whoosh = 1;
+        if (pedal < 0.5f && pedalWas >= 0.5f) landing = 1;
         pedalWas = pedal;
         // the live modes: the open strings while anything sounds, and whatever still rings
         {
@@ -174,19 +226,18 @@ public:
         const float inv = 1.f / float(D);
         for (int i = 0; i < n; ++i) {
             // the pedal's noises and thump
-            float ex = 0, direct = 0;
+            float ex = 0, direct = 0, rumble = 0;
             if (whoosh > 1e-4f || landing > 1e-4f) {
                 const float z = noise();
-                nlp1 += nA1 * (z - nlp1); nlp2 += nA2 * (nlp1 - nlp2);
-                const float b1 = nlp1 - nlp2; // (a band 500 Hz to 3.5 kHz, and once more high-passed: nothing for the bass strings' fundamentals)
-                nlp3 += nA2 * (b1 - nlp3);
-                const float band = b1 - nlp3;
-                ex = band * whoosh * 0.02f;
-                direct = band * (whoosh * 0.002f + landing * 0.0015f);
+                nlpR += nA2 * (z - nlpR);
+                rumble = (z - nlpR) * (whoosh * DOWN_RUMBLE + landing * UP_RUMBLE); // (high-passed at 40 Hz: no sound under the bass strings) // (THE PEDALS: the mechanism's rumble, through the thump's low-pass)
+                nlp1 += nA1 * (z - nlp1); nlp3 += nA1 * (nlp1 - nlp3); nlp2 += nA2 * (nlp3 - nlp2);
+                const float band = nlp3 - nlp2; // (THE PEDALS: low-passed twice at NOISE_HZ, high-passed at 40 Hz)
+                ex = band * whoosh * DOWN_STRINGS; // (THE PEDALS: what the dampers leaving the strings give them)
+                direct = band * (whoosh * DOWN_NOISE + landing * UP_NOISE);
                 whoosh *= whooshFall; landing *= landFall;
             }
-            const float th = tG * (kick * 0.15f - tx2) + tA1 * ty1 + tA2 * ty2;
-            tx2 = tx1; tx1 = kick * 0.15f; kick = 0;
+            const float th = tG * rumble + tA1 * ty1 + tA2 * ty2; // (THE PEDALS: no click in the recording, a rumble)
             ty2 = ty1; ty1 = th;
             if (std::fabs(ty1) + std::fabs(ty2) < 1e-11f) ty1 = ty2 = 0; // (no float limit cycle)
             acc += 0.5f * (left[i] + right[i]) + ex;
@@ -203,10 +254,13 @@ public:
                     const float b = hpA * (h[3] + a - h[2]); h[2] = a; h[3] = field::ModalBank<MAXM>::kind_snap(b);
                     v[c] = b;
                 }
-                prevL = curL; prevR = curR; curL = v[0]; curR = v[1];
+                hAt = (hAt + FIR_N - 1) % FIR_N; hist[0][hAt] = v[0]; hist[1][hAt] = v[1];
             }
-            const float u = float(phase + 1) * inv; // (back to the rate: straight between the bank's samples)
-            const float sl = prevL + u * (curL - prevL), sr = prevR + u * (curR - prevR);
+            float sl = 0, sr = 0; // (back to the rate: the polyphase low-pass, this phase's taps on the bank's last FIR_N)
+            {
+                const float* h = fir + phase * FIR_N;
+                for (int j = 0, q = hAt; j < FIR_N; ++j, q = q + 1 == FIR_N ? 0 : q + 1) { sl += h[j] * hist[0][q]; sr += h[j] * hist[1][q]; }
+            }
             left[i] += sl * gain + (direct * 0.7f + ty1 * 0.4f) * side; // (the pedal a little right of the bench's middle)
             right[i] += sr * gain + (direct * 0.7f + ty1 * 0.6f) * side;
         }
@@ -219,7 +273,7 @@ public:
             if (still) {
                 for (int j = 0; j < bank.nLive; ++j) bank.lzr[j] = bank.lzi[j] = 0;
                 for (auto& c : hs) for (float& v : c) v = 0;
-                prevL = prevR = curL = curR = acc = 0;
+                acc = 0; for (auto& h : hist) for (float& v : h) v = 0; hAt = 0;
                 phase = 0;
                 seed = 0x2545F491u; whoosh = landing = 0;
             }

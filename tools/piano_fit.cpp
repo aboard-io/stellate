@@ -576,6 +576,8 @@ Op grandOp() {
     return o;
 }
 const Op OP = grandOp();
+int gProfile = 0; // (PROFILES, docs/PIANO.md 9.14: job line `profile N`, the grand whose tables the fit starts from and renders)
+const kind::Model& modelOf(int p) { return p == 1 ? kind::GRAND_2 : p == 2 ? kind::GRAND_3 : kind::GRAND; }
 bool gExact = false; // (job line `exact 1`: every take rendered sample by sample to its end, as before the tail)
 constexpr double HEAD_S = 1.6; // what is rendered before the tail takes over: the STFT's 1.5 s, the attack and the peak
 std::vector<float> render(int key, double vel, double seconds, Tail* tail = nullptr) {
@@ -586,7 +588,8 @@ std::vector<float> render(int key, double vel, double seconds, Tail* tail = null
     std::memset(voice.buf, 0, sizeof voice.buf);
     std::memset(voice.st, 0, sizeof voice.st);
     kind::Mem m { voice.buf, voice.st };
-    kind::GRAND.start(m, c);
+    const kind::Model& GR = modelOf(gProfile);
+    GR.start(m, c);
     const int lead = int(0.02 * SR), n = int(seconds * SR);
     std::vector<float> y(lead + n, 0.f);
     // with a tail: the head sample by sample, to a whole chunk of the voice's (16) and a block's (128) past HEAD_S;
@@ -594,10 +597,10 @@ std::vector<float> render(int key, double vel, double seconds, Tail* tail = null
     const int head = tail && !gExact ? std::min(n, (int(HEAD_S * SR) + 127) / 128 * 128) : n;
     int i = 0;
     for (; i < head; ++i) {
-        if (i % 128 == 0) kind::GRAND.block(m, c);
-        const float v = kind::GRAND.tick(m, 0);
+        if (i % 128 == 0) GR.block(m, c);
+        const float v = GR.tick(m, 0);
         y[lead + i] = std::isfinite(v) ? v : 0.f;
-        if (kind::GRAND.done(m)) break;
+        if (GR.done(m)) break;
     }
     if (tail) {
         tail->on = false;
@@ -707,6 +710,7 @@ double* field(piano::fit::Over& o, const std::string& n) {
     if (n == "cents") return &o.cents; if (n == "speed") return &o.speed;
     if (n == "epsX") return &o.epsX; if (n == "epsXq") return &o.epsXq; if (n == "radHz") return &o.radHz; // (THE BEATS)
     if (n == "phantom") return &o.phantom; if (n == "esT") return &o.esT; // (THE TWO ENDS)
+    if (n == "polHz") return &o.polHz; if (n == "polQ") return &o.polQ; if (n == "polShare") return &o.polShare; if (n == "horizQ") return &o.horizQ; if (n == "polPhase") return &o.polPhase; // (THE STRING)
     return nullptr;
 }
 
@@ -733,6 +737,7 @@ Job load(const char* path) {
         else if (w == "wA") s >> gWA;
         else if (w == "wM") s >> gWM;
         else if (w == "exact") { int e = 0; s >> e; gExact = e != 0; }
+        else if (w == "profile") s >> gProfile; // (PROFILES)
         else if (w == "start") { std::string n; double v; s >> n >> v; j.start.push_back({ n, v }); }
     }
     j.threads = std::max(1, j.threads);
@@ -827,10 +832,11 @@ constexpr double SPEED_LO = 0.15, SPEED_HI = 10;
 void tablesOf(const Job& j, double* phys, double* speeds) {
     piano::Settings st;
     st.hammer = st.strike = st.stiff = 64.0 / 127;
+    st.profile = gProfile;
     const piano::Key d = piano::design(j.key, st);
     const double vals[NPHYS] = { d.Mh, std::log10(d.K * std::pow(1e-3, d.p)), d.p, d.mu, d.x0, d.sigma, d.b3, d.eps, d.detune / piano::fit::ownShare(j.key), d.horiz, d.uneven, d.knock, d.board, d.epsX, d.hloss, d.hdetune, d.bloom, d.bloomMs, d.epsTilt, d.epsXq, d.phantom, d.radHz };
     for (int i = 0; i < NPHYS; ++i) phys[i] = vals[i];
-    for (size_t i = 0; i < j.takes.size(); ++i) speeds[i] = piano::hammerSpeed(j.takes[i].vel, j.key);
+    for (size_t i = 0; i < j.takes.size(); ++i) speeds[i] = piano::hammerSpeed(j.takes[i].vel, j.key, gProfile);
 }
 void apply(const double* phys) {
     piano::fit::Over& o = piano::fit::over;
@@ -1025,6 +1031,31 @@ int main(int argc, char** argv) {
         FILE* f = std::fopen(argv[5], "wb");
         std::fwrite(y.data(), sizeof(float), y.size(), f);
         std::fclose(f);
+        return 0;
+    }
+    if (what == "design") { // (THE STRING) key: the tables' physics at a key, one JSON line (tools/piano_string.mjs --solve starts there)
+        const piano::Key d = piano::design(std::atof(argv[2]), piano::Settings {});
+        std::printf("{\"key\":%g,\"strings\":%d,\"sigma\":%.6g,\"b3\":%.6g,\"eps\":%.6g,\"epsTilt\":%.6g,\"horiz\":%.6g,\"hloss\":%.6g,\"uneven\":%.6g,\"epsX\":%.6g,\"epsXq\":%.6g,"
+                    "\"polHz\":%.6g,\"polQ\":%.6g,\"polShare\":%.6g,\"horizQ\":%.6g,\"polPhase\":%.6g,\"detune\":%.6g,\"hdetune\":%.6g,\"B\":%.6g,\"cents\":%.6g}\n",
+                    d.key, d.strings, d.sigma, d.b3, d.eps, d.epsTilt, d.horiz, d.hloss, d.uneven, d.epsX, d.epsXq, d.polHz, d.polQ, d.polShare, d.horizQ, d.polPhase,
+                    d.detune / piano::fit::ownShare(int(d.key + 0.5)), d.hdetune, d.B, d.cents);
+        return 0;
+    }
+    if (what == "modes" && argc > 3) { // (THE STRING) key vel [NAME=VALUE ...]: the free note's modes as the hammer leaves, one a line: Hz, dB/s, dB
+        for (int a = 4; a < argc; ++a) { const std::string kv = argv[a]; const size_t e = kv.find('='); if (double* p = e == std::string::npos ? nullptr : field(piano::fit::over, kv.substr(0, e))) *p = std::atof(kv.c_str() + e + 1); }
+        kind::Ctl c;
+        c.op = &OP; c.hz = 440 * std::pow(2.0, (std::atoi(argv[2]) - 69) / 12.0); c.sr = SR; c.note = std::atoi(argv[2]); c.vel = float(std::atof(argv[3]) / 127);
+        c.pos = c.posY = c.posZ = 64.f / 127; c.held = true;
+        std::memset(voice.buf, 0, sizeof voice.buf); std::memset(voice.st, 0, sizeof voice.st);
+        kind::Mem m { voice.buf, voice.st };
+        kind::GRAND.start(m, c);
+        std::vector<piano::fit::FreeMode> fm(1024);
+        double floor = 0; int next = 0, nm = 0;
+        for (int i = 0; i < int(0.1 * SR) && !nm; ++i) { if (i % 128 == 0) kind::GRAND.block(m, c); kind::GRAND.tick(m, 0); nm = piano::fit::freeModes(voice.buf, fm.data(), int(fm.size()), floor, next); }
+        for (int k = 0; k < nm; ++k) {
+            const std::complex<double> p(fm[k].pr, fm[k].pi), cc(fm[k].cr, fm[k].ci);
+            std::printf("%.4f %.3f %.2f\n", std::arg(p) * SR / TWO_PI, -20 * std::log10(std::abs(p)) * SR, 20 * std::log10(std::abs(cc) + 1e-30));
+        }
         return 0;
     }
     if (what == "joint") return joint(argv[2], argc > 3 ? std::atoi(argv[3]) : 200);

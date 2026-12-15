@@ -60,6 +60,7 @@ struct Ctl {
     float pos = 0, posY = 0, posZ = 0; // the operator's X, Y and Z with what moves them, 0..1
     float vel = 1, env = 0;            // the note's velocity 0..1; the operator's envelope now
     bool held = true;                  // the key is down
+    float soft = 0;                    // the track's soft pedal (CC67), 0..1: a kind with an action reads it (PIANO)
     uint32_t seed = 1;
     // its unison (57.2): the copies of the model wanted (a model that takes none plays one) and each one's pitch over hz;
     // phase, where a copy's cycle starts at the note (0 the first's; a model with a phase starts there)
@@ -143,7 +144,7 @@ extern const Model FOF, VOSIM, LPC, LPC_SAMPLE;                              // 
 extern const Model BUTTERFLY, SPIRAL, LOGISTIC, BOOMERANG;                         // Chaos.cpp
 extern const Model FM6_CLEAN, FM6_VINTAGE;                                   // Fm6.cpp (section 70)
 extern const Model FM4_CLEAN, FM4_VINTAGE;                                   // Fm4.cpp
-extern const Model GRAND, UNA_CORDA;                                         // Piano.cpp (docs/PIANO.md)
+extern const Model GRAND, UNA_CORDA, GRAND_2, GRAND_3;                                   // Piano.cpp (docs/PIANO.md)
 extern const Model SAX_SOPRANO, SAX_ALTO, SAX_TENOR, SAX_BARITONE;         // Reed.cpp (WIND)
 extern const Model BRASS_TRUMPET, BRASS_FLUGEL, BRASS_TROMBONE, BRASS_HORN, BRASS_TUBA; // Brass.cpp (BRASS)
 
