@@ -27,7 +27,7 @@ int main(int argc, char** argv) {
     double sr = 48000, secs = 2, off = 1.5, vel = 100, vibHz = 0, vibC = 0;
     int model = 0, note = 60;
     bool timeIt = false, probe = false;
-    int inside = 0; // (1: the output is the mouthpiece pressure, 2 the lips' flow, 3 the wave arriving at the bell, not the sound)
+    int inside = 0; // (1: the output is the mouthpiece pressure, 2 the lips' flow, 3 the throat's flow, 4 the wave leaving into the bore, not the sound)
     Op o;
     o.type = OP_BRASS;
     o.pos = 90; o.posY = 64; o.posZ = 0; o.damp = 50; o.snap = 0; o.cons = 70; o.breath = 0;
@@ -109,7 +109,7 @@ int main(int argc, char** argv) {
         kind::control(st, buf.data(), c);
         for (int j = 0; j < B && i + j < N; ++j) {
             out[size_t(i + j)] = kind::tickCopy(st, buf.data(), 0, 0);
-            if (inside > 0) { const kind::Brass& S = kind::state<kind::Brass>({ buf.data(), st.st }); out[size_t(i + j)] = inside == 1 ? S.pc : inside == 2 ? S.u1 : S.ut; }
+            if (inside > 0) { const kind::Brass& S = kind::state<kind::Brass>({ buf.data(), st.st }); out[size_t(i + j)] = inside == 1 ? S.pc : inside == 2 ? S.u1 : inside == 4 ? S.q1 + S.ut : S.ut; }
             if (probe && i + j >= int(0.5 * sr) && i + j < int(off * sr)) { // the lips and the mouthpiece over the held part
                 const kind::Brass& S = kind::state<kind::Brass>({ buf.data(), st.st });
                 pr[0] = std::min(pr[0], double(S.pc)); pr[1] = std::max(pr[1], double(S.pc));

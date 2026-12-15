@@ -755,3 +755,11 @@ add_test(NAME instrument COMMAND instrumenttest instruments WORKING_DIRECTORY ${
 add_executable(s88portrender tools/port_render.cpp src/stellate88/Glottis.cpp src/stellate88/Json.cpp)
 target_compile_options(s88portrender PRIVATE $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-O2>)
 target_link_libraries(s88portrender PRIVATE s88_musl_math)
+# THE FIT (docs/FIT.md): the modelled winds rendered and scored against recordings, their fitted constants searched
+# (node tools/fit/fit.mjs drives it). The BRASS and WIND models compiled again with S88_FIT, so FITP reads the job's values
+add_executable(s88fit tools/fit/fit.cpp src/stellate88/Brass.cpp src/stellate88/Reed.cpp)
+target_include_directories(s88fit PRIVATE src/stellate88)
+target_compile_definitions(s88fit PRIVATE S88_FIT)
+target_compile_options(s88fit PRIVATE $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-O2>)
+find_package(Threads)
+target_link_libraries(s88fit PRIVATE s88_engine Threads::Threads)
