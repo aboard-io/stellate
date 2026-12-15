@@ -55,7 +55,7 @@ Engine::~Engine() {
 
 void Engine::prepare(double rate, int block) {
     sr = rate;
-    for (auto& rt : trk) rt.board.prepare(sr);
+    for (auto& rt : trk) { rt.board.prepare(sr); rt.piano.prepare(sr); }
     sing::pulseTables(); // the singing voice's glottal tables, built here rather than on the audio thread
     maxBlock = std::max(16, block);
     trackBuf.assign(size_t(numTracks * 2 * maxBlock), 0.f);
@@ -659,7 +659,7 @@ void Engine::stutter(bool on, int len, float mix) {
 }
 
 void Engine::allOff() {
-    for (auto& rt : trk) rt.board.silence();
+    for (auto& rt : trk) { rt.board.silence(); rt.piano.silence(); }
     outNotesOff();
     for (auto& v : voices) v.on = false;
     for (auto& v : ghosts) v.on = false;
@@ -835,7 +835,22 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
     // half have no dampers. Sustain lifts every other damper.
     TrackRt& rt = trk[size_t(t)];
     const Patch& instrument = tr.sound(tr.soundOk(rt.snd));
-    if (tr.mode != MODE_DRUMS && (instrument.board > 0 || instrument.sympathy > 0)) {
+    const auto pianoOp = std::find_if(instrument.ops.begin(), instrument.ops.end(), [](const Op& o) { return o.type == OP_PIANO; });
+    if (tr.mode != MODE_DRUMS && pianoOp != instrument.ops.end()) {
+        // (PIANO, docs/PIANO.md 9.9: the grand's other strings, its pedal and its near field, PianoField.h)
+        bool held[88] = {}, voiced[88] = {};
+        for (int j = 0; j < numVoices; ++j) {
+            const Voice& v = voices[size_t(t * numVoices + j)];
+            if (!v.on || v.note < 21 || v.note > 108) continue;
+            voiced[v.note - 21] = true;
+            if (v.held) held[v.note - 21] = true;
+        }
+        float* left = &trackBuf[size_t(t * 2 * maxBlock + i0)];
+        const float pedal = rt.sustain ? std::max(rt.pedal, 0.75f) : std::min(rt.pedal, 0.49f);
+        any |= rt.piano.process(left, left + maxBlock, i1 - i0, any, pedal, held, voiced, [&](int k) { return keyPitch(t, k); },
+            instrument.sympathy / 100, std::clamp(pianoOp->sub / 100, 0.f, 1.f));
+        rt.board.silence();
+    } else if (tr.mode != MODE_DRUMS && (instrument.board > 0 || instrument.sympathy > 0)) {
         bool open[88] = {};
         if (instrument.sympathy > 0) {
             std::fill(open + (rt.sustain ? 0 : 69), open + 88, true);
@@ -850,7 +865,8 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
         rt.board.partials = piano;
         any |= rt.board.process(left, left + maxBlock, i1 - i0, any, open,
             [&](int k) { return keyPitch(t, k) + (piano ? piano::stretchOf(k) / 100 : 0.0); }, instrument.board, instrument.sympathy);
-    } else rt.board.silence();
+        rt.piano.silence();
+    } else { rt.board.silence(); rt.piano.silence(); }
     if (tail) trackTail(t, i0, i1, any);
     else trackAny[t] = trackAny[t] || any;
 }

@@ -407,6 +407,7 @@ void Engine::handleMidi(const MidiEvent& e) {
                 break;
             case 64:
                 rt.sustain = e.d2 >= 64;
+                rt.pedal = float(e.d2) / 127.f;
                 if (!rt.sustain)
                     for (int n = 0; n < 128; ++n) if (rt.sustained[n]) { rt.sustained[n] = false; liveUp(t, n, sampleClock + uint64_t(blockPos), rt.keyRel[n]); }
                 break;
@@ -421,7 +422,7 @@ void Engine::handleMidi(const MidiEvent& e) {
                 numLive = w;
                 break;
             }
-            case 121: rt.bend = 0; rt.modWheel = 0; rt.pressure = 0; for (float& p : rt.polyPressure) p = 0; rt.sustain = false; rt.ccGlide = -1; rt.ccGlideOn = -1; tr.patch.glide = tr.baseGlide; break;
+            case 121: rt.bend = 0; rt.modWheel = 0; rt.pressure = 0; for (float& p : rt.polyPressure) p = 0; rt.sustain = false; rt.pedal = 0; rt.ccGlide = -1; rt.ccGlideOn = -1; tr.patch.glide = tr.baseGlide; break;
             default: break;
             }
         }
