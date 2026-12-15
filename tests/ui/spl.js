@@ -814,8 +814,16 @@ module.exports = (H, assert) => {
   };
   T['spl-editor: the factory catalog passes editor inspection without executing its programs'] = () => {
     for (const [folder, entries] of Object.entries(A.splFiles)) for (const file of entries) {
+      if (file === 'current') continue; // (the song's own transition or picture: not a factory file)
       const at = A.splPaths[folder + '/' + file] || folder + '/' + file; // (a file in a subfolder: libraries/modular/racks)
-      const source = fs.readFileSync(path.join(root, 'spl', at + '.spl'), 'utf8');
+      const scriptAt = path.join(root, 'spl', at + '.spl'), dataAt = path.join(root, at + '.json'), P = window.S88Spl;
+      // (transitions, backdrops, Loss panels and tutorials are data, ui/<folder>/NAME.json: inspected as the script Script shows)
+      const data = () => {
+        if (folder === 'wipes') { const id = parseInt(file, 10), family = A.splWipes[id]; return window.S88Pix.wipeScripts(JSON.parse(fs.readFileSync(path.join(root, 'wipes', family + '.json'), 'utf8')))[id - parseInt(family, 10)]; }
+        const d = JSON.parse(fs.readFileSync(dataAt, 'utf8'));
+        return folder === 'transitions' ? P.transitionScript(d) : folder === 'backdrops' ? window.S88Pix.backdropScript(d) : folder === 'loss' ? P.lossScript(d) : P.tutorialScript(d);
+      };
+      const source = fs.existsSync(scriptAt) ? fs.readFileSync(scriptAt, 'utf8') : data();
       const check = A.splInspect(source);
       assert(check.ok, folder + '/' + file + ' line ' + check.line + ' ' + check.error);
     }

@@ -575,7 +575,7 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
   /** the marks a path stands on (o.lattice 'marks'): a click adds the mark after the selected place, once no second click came @param {Space} sp */
   function marksHands(sp) {
     (o.marks || []).forEach((m, n) => { const s = sp.proj(m.at), mid = id + '.' + sp.key + '.k' + n, g = grabOf(7), o2 = (g - 1) / 2;
-      K.region(Math.round(s[0]) - o2, Math.round(s[1]) - o2, g, g, { id: mid, focus: id, float: true, cursor: 'finger', cmd: /** @type {CubePathEdit} */ (pe).cmds[0], tip: short((m.name || 'This place') + ': click to add it to the path, after the selected place', 'Click to add ' + (m.name || 'it') + ' to the path'),
+      K.region(Math.round(s[0]) - o2, Math.round(s[1]) - o2, g, g, { id: mid, focus: id, float: true, cursor: 'finger', cmd: /** @type {CubePathEdit} */ (pe).cmds[0], tip: short('Click to add ' + (m.name || 'this place') + ' to the path, after the selected place', 'Click to add ' + (m.name || 'it') + ' to the path'),
         up: (mx, my, d) => { if (!d || d.moved) return; const m2 = markNear(sp, mx, my) || m; st.pend = { p: m2.at.slice(), t: K.now(), mg: 'cube:' + id + ':' + d.t0, at: sel + 1, view }; } }); }); // (marks that overlap: the nearest the pointer, not the last drawn)
   }
   /** the mark nearest a place on the screen, within reach (14 px) @param {Space} sp @param {number} mx @param {number} my */
