@@ -741,3 +741,11 @@ target_link_libraries(s88fmrender PRIVATE s88_engine)
 add_executable(porttest tests/port.cpp)
 target_compile_options(porttest PRIVATE $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-O2 -Wall -Wextra -Wshadow>)
 add_test(NAME port COMMAND porttest WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
+# THE FIT (docs/FIT.md): the modelled winds rendered and scored against recordings, their fitted constants searched
+# (node tools/fit/fit.mjs drives it). The BRASS and WIND models compiled again with S88_FIT, so FITP reads the job's values
+add_executable(s88fit tools/fit/fit.cpp src/stellate88/Brass.cpp src/stellate88/Reed.cpp)
+target_include_directories(s88fit PRIVATE src/stellate88)
+target_compile_definitions(s88fit PRIVATE S88_FIT)
+target_compile_options(s88fit PRIVATE $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-O2>)
+find_package(Threads)
+target_link_libraries(s88fit PRIVATE s88_engine Threads::Threads)

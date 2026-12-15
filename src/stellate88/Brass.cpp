@@ -14,6 +14,7 @@
 // length (Pyle 2010's brassiness potential). The player: breath, lip (tension, a slot up or down), tongue, flutter;
 // mutes at the bell. The operator's memory holds the lines; the operator's envelope is the breath.
 #include "Bore.h"
+#include "Fit.h"
 #include "Kinds.h"
 #include "Model.h"
 
@@ -49,10 +50,9 @@ const HornDef HORNS[5] = {
     { 29.14, 0, 0, 26, 65, 9, false, 500, 350, 2.5, 141, 1133, 0, 0, 0.0042, 5.50, 0.25, 1.6, 5.0 },            // tuba (BB-flat)
 };
 
-// the bells' radii (m: typical catalogue bells, trumpet 12.4 cm across, flugelhorn 15, trombone 21.6, horn 31, tuba 43)
-// and how much the bell's beaming lifts the highs toward the listener (as a ratio, at most)
+// the bells' radii (m: typical catalogue bells, trumpet 12.4 cm across, flugelhorn 15, trombone 21.6, horn 31, tuba 43).
+// How much the bell's beaming lifts the highs toward the listener (as a ratio, at most) is fitted: FitTables.h BRASS_BEAM
 const double BELL_R[5] = { 0.062, 0.076, 0.108, 0.155, 0.215 };
-const double DIR_G[5] = { 4, 4, 4, 1, 2 };
 #ifdef BRASS_FIT
 #define HVN float(brassFitHvn)
 #else
@@ -121,6 +121,7 @@ struct Brass {
     float g = 0.99f, rel = 1, relG = 1, q = 0;
     // the steepening: the pressure's push a section (samples a kPa), each section's last delay
     float nlK = 0, nlD[NSEC] = {};
+    float areaP = 1; // (the lips' open area against their opening, a power: FitTables.h BRASS_AREAP, docs/FIT.md)
     // the note: its key and pitch at the start, the fingering (slot, semitones of valve or slide), the tuned pitch
     int note0 = 60, note = -1, slot = 2, vSemis = 0, oct = 1;
     double hz0 = 440, keyHz = 440, tunedHz = 0, fOpen = 116.54, fsV = 48000;
@@ -134,7 +135,7 @@ struct Brass {
     bool muted = false;
     float mG = 1;
     int mute = -1, quiet = 0;
-    float sr = 48000;
+    float sr = 48000, airK = 0.015f;
     Rng rng;
     Biquad airBp;
 };
@@ -237,6 +238,17 @@ void control(Mem m, const Ctl& c, bool first, int model) {
         S.note0 = c.note;
     }
     const HornDef& H = *S.h;
+    // the fitted constants (FitTables.h, docs/FIT.md): lines over the model's range, read at the note's start key
+    const double fx = double(S.note0 - H.lo) / double(H.hi - H.lo);
+    const auto fit = [&](const fitted::Line (&t)[5]) { return fitted::at(t[model], fx); };
+    const double fPm = FITP("pm", fit(fitted::BRASS_PM)), fSteep = FITP("steep", fit(fitted::BRASS_STEEP));
+    const double fPop = FITP("pop", fit(fitted::BRASS_POP)), fLipQ = FITP("lipq", fit(fitted::BRASS_LIPQ));
+    const double fWidth = FITP("width", fit(fitted::BRASS_WIDTH)), fBeam = FITP("beam", fit(fitted::BRASS_BEAM));
+    const double fHp = FITP("hp", fit(fitted::BRASS_HP)), fAir = FITP("air", fit(fitted::BRASS_AIR));
+    const double fHold = FITP("hold", fit(fitted::BRASS_HOLD)), fAccent = FITP("accent", fit(fitted::BRASS_ACCENT));
+    const double fLenV = FITP("lenv", fit(fitted::BRASS_LENV));
+    S.areaP = float(FITP("areap", fit(fitted::BRASS_AREAP)));
+    S.airK = float(0.015 * fAir);
     // fs: the rate the horn is designed at (its filters, its bore); fsR the model's own (the player's times, the mute)
     const double oct = double(S.oct), fsR = S.fs, fs = fsR * oct;
     S.fsV = fs;
@@ -286,12 +298,13 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     S.ap2.set(bSide ? H.fd2B : H.fd2, fs);
     S.loss.fit(H.kLoss * (bSide ? 0.8 : 1), target, target * 4 < fs * 0.4 ? target * 4 : fs * 0.4, fs);
     S.g = 0.995f;
-    const double wh = 2 * PI * H.fPop, qPop = H.qPop, Mm = qPop / wh, Cm = 1 / (wh * qPop);
+    const double wh = 2 * PI * H.fPop * fPop, qPop = H.qPop, Mm = qPop / wh, Cm = 1 / (wh * qPop);
     S.al = float(1 / (2 * fs * Cm));
     S.be = float(1 / (2 * fs * Mm));
     // ---- the tables (BrassTune.h): the cents each note plays off its bore, and the lips' ratio that centres the slot
     const double dKey = 12 * s88m::log2(target / (440 * s88m::pow(2.0, (H.lo - 69) / 12.0)));
-    double tCents = tabAt(TUNE, S.model, dKey);
+    // (and the cents THE FIT measured each key off after it moved the model: FitTables.h BRASS_TUNE, docs/FIT.md)
+    double tCents = tabAt(TUNE, S.model, dKey) + FITP("tune", fitted::keyAt(fitted::BRASS_TUNE, S.model, dKey));
 #ifdef BRASS_FIT
     if (brassFitTune > -1e8) tCents = brassFitTune;
 #endif
@@ -349,7 +362,7 @@ void control(Mem m, const Ctl& c, bool first, int model) {
 #ifdef BRASS_FIT
     if (brassFitUp > 0) upLo = brassFitUp;
 #endif
-    S.pmT = float((H.pm * 1.4 * B * B) * (up < upLo ? upLo : up > 2.2 ? 2.2 : up));
+    S.pmT = float((H.pm * fPm * 1.4 * B * B) * (up < upLo ? upLo : up > 2.2 ? 2.2 : up));
     S.flT = clip(o.breath / 100, 0, 1);
     S.hv = first ? S.hvT : S.hv;
     // the lips' rest opening and give: tighter (less) for the higher slots
@@ -358,8 +371,9 @@ void control(Mem m, const Ctl& c, bool first, int model) {
 #ifdef BRASS_FIT
     if (brassFitQ > 0) S.lipQ *= float(brassFitQ);
 #endif
+    S.lipQ *= float(fLipQ);
     S.kap = float(0.16 * s88m::pow(fRef / target, 0.7));
-    S.zeta = float(0.5 * H.width);
+    S.zeta = float(0.5 * H.width * fWidth);
     // the second mode: its resonance 1.15 times the first's (over the note: Newton et al. 2008 found it above the played
     // note, weaker), its give a fifth of the first's (set here: more lips a note further down, but past about 0.3 the
     // loudest breath tips a note off its slot, and the slot's upper edge holds on: no crack up)
@@ -370,16 +384,21 @@ void control(Mem m, const Ctl& c, bool first, int model) {
 #endif
     // ---- the steepening: the push of a kPa over the horn's cylinder-equivalent length, in two sections (Hamilton and
     // Blackstock: dx/dt = c + beta u, beta = 1.2; u = p / (rho c), so a kPa moves the wave by L / c * 1.2 / 142 of its
-    // travel), scaled by BRASS (50 the physics, 0 none, 100 twice)
+    // travel), scaled by BRASS (50 the physics, 0 none, 100 twice). The share of the length that is cylinder-equivalent
+    // (Pyle's B, under 1) is fitted (FitTables.h BRASS_STEEP); the length is the open horn's and the tubing its valves or
+    // its slide add, which is cylinder (docs/FIT.md: the steepening grows with the length)
     const float BR = clip(o.damp / 50, 0, 2);
-    S.nlK = float(H.bpot * H.len / C_AIR * fs * 1.2 / 142 / NSEC * double(BR) * 1.5);
+    // (fLenV 1: the added tubing counts in full. fSteep scales the shipped strength, bpot times 1.5: at 1 and with no
+    // tubing counted this is the shipped value to the bit)
+    const double lenV = fLenV == 0 ? H.len : H.len * s88m::pow(2.0, fLenV * S.vSemis / 12.0);
+    S.nlK = float(H.bpot * lenV / C_AIR * fs * 1.2 / 142 / NSEC * double(BR) * 1.5 * fSteep);
     // ---- a new note: the tongue, the accent
     if (first) {
         S.vel = vel;
         S.tongue = TG;
-        S.accent = 0.3f * vel * TG;
+        S.accent = float(0.3 * fAccent) * vel * TG;
         S.tau = S.tauT = TG > 0.05f ? 1.f : 0.f;
-        S.tHold = 0.003 + 0.012 * TG * (1.2 - 0.6 * vel);
+        S.tHold = (0.003 + 0.012 * TG * (1.2 - 0.6 * vel)) * fHold;
         S.tauK = rate(0.0008 + 0.008 * (1 - TG), fsR);
         S.pm = 0;
         S.lipHz = S.lipHzT;
@@ -425,14 +444,14 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     }
     // ---- what leaves: the power the bell does not turn back, |T|^2 = 1 - |R|^2: with R the bell's second-order
     // low-pass, T is the matching high-pass (the radiation is in the bell's cutoff, not a filter of its own)
-    { const double wv = 2 * PI * H.fBell / fs, cw = s88m::cos(wv), a = s88m::sin(wv) / (2 * 0.7071);
+    { const double wv = 2 * PI * H.fBell * fHp / fs, cw = s88m::cos(wv), a = s88m::sin(wv) / (2 * 0.7071);
       S.bellHp.set((1 + cw) / 2, -(1 + cw), (1 + cw) / 2, 1 + a, -2 * cw, 1 - a); }
     S.muted = model == 3 || S.mute > 0;
     { // the bell beams its highs forward: on its axis, where a listener (or a microphone) is, the pressure for a given
       // power rises as ka (a piston's directivity, 20 log ka: Kinsler et al.; Fletcher and Rossing 8) above ka = 1, a the
       // bell's radius. Up to ka = 4 (12 dB, the cap set here); the horn's bell faces away (none), the tuba's up (6 dB).
       // A mute radiates through its own small openings, so a muted bell does not beam (the mute's filters, open bell's)
-      const double fa = C_AIR / (2 * PI * BELL_R[model]), G = DIR_G[model];
+      const double fa = C_AIR / (2 * PI * BELL_R[model]), G = fBeam < 1 ? 1 : fBeam;
       const double wa = 2 * fsR * s88m::tan(PI * (fa < fsR * 0.2 ? fa : fsR * 0.2) / fsR), K = 2 * fsR;
       const double n0 = 1 + K / wa, n1 = 1 - K / wa, d0 = 1 + K / (G * wa), d1 = 1 - K / (G * wa);
       S.dB0 = float(n0 / d0); S.dB1 = float(n1 / d0); S.dA1 = float(d1 / d0); }
@@ -520,7 +539,9 @@ float core(Brass& S, float* b, float pmod) {
     const float den = 1 + al * G;
     const float a = al / den, b0 = (S.pc + al * (S.u1 - S.ut - Kk)) / den;
     const float h = S.x + S.y, hx = h > 0 ? h : 0;
-    const float W = S.zeta * hx * open;
+    // (the open area: the slit's height times a width that grows with it, area ~ h^areaP, h in mm against 1 mm;
+    // areaP 1 a rigid slit. FitTables.h BRASS_AREAP, docs/FIT.md)
+    const float W = S.zeta * (S.areaP == 1.f ? hx : hx * s88m::pow(hx, S.areaP - 1)) * open;
     const float A = pm - b0;
     const float W2 = W * W, aA = A < 0 ? -A : A;
     float ub = 0.5f * (-W2 * a + std::sqrt(W2 * W2 * a * a + 4 * W2 * aA));
@@ -528,7 +549,7 @@ float core(Brass& S, float* b, float pmod) {
     float u = clip(ub, -30, 30);
     // the air's turbulence, a flow in step with the flow
     const float air = S.airBp.run(S.rng.bi());
-    u += 0.015f * (u > 0 ? u : -u) * air;
+    u += S.airK * (u > 0 ? u : -u) * air;
     const float pcN = clip(b0 + a * u, -40, 40);
     const float utN = Kk + G * pcN;
     S.pc = pcN; S.ut = utN; S.u1 = u; S.q1 = q;

@@ -9,6 +9,7 @@
 // damping and give), the tongue on the reed, the vocal tract upstream, a hum in the throat (GROWL), and air.
 // The operator's memory holds the lines; the operator's envelope is the breath, so the model shapes its own loudness.
 #include "Bore.h"
+#include "Fit.h"
 #include "Kinds.h"
 #include "Model.h"
 
@@ -71,7 +72,7 @@ struct Sax {
     float hiRef = 0.35f, radLp = 0, radK = 0;
     float tx1 = 0, dcX = 0, dcY = 0, bellLp = 0, bellK = 0, bellW = 0, gain = 1;
     int quiet = 0;
-    float sr = 48000;
+    float sr = 48000, nzK = 1, fx = 0; // (nzK: the air's fitted scale; fx: the note's place in its size's range, 0..1)
     // the per-sample rates of the controls' glides, set from their times so they are the same at any sample rate:
     // the controls (7 ms), the lip as the note starts (52 ms), the lines' lengths (2 ms), the ear (10 ms), the growl's
     // wobble (42 ms), the DC blocker's pole (8 Hz)
@@ -121,7 +122,17 @@ void control(Mem m, const Ctl& c, bool first) {
     // ---- the horn's size and the note's fingering
     const double sz = (o.wave < 0 ? 0 : o.wave > 3 ? 3 : o.wave) / 3.0; // (the model: soprano, alto, tenor, baritone)
     const double low = sizeAt(sz, &Size::low, false), fLow = 440 * s88m::pow(2.0, (low - 69) / 12);
-    const double fc0 = sizeAt(sz, &Size::fc, true), fbell = sizeAt(sz, &Size::bell, true);
+    // the fitted constants (FitTables.h, docs/FIT.md): lines over the size's range (32 semitones), read at the note's
+    // start; shared by the four sizes, fitted on the soprano and the alto
+    if (first) S.fx = float((c.note - low) / 32);
+    const int mi = o.wave < 0 ? 0 : o.wave > 3 ? 3 : o.wave;
+    const auto fit = [&](const fitted::Line (&t)[4]) { return fitted::at(t[mi], double(S.fx)); };
+    const double fNoise = FITP("noise", fit(fitted::WIND_NOISE)), fFc = FITP("fc", fit(fitted::WIND_FC));
+    const double fHiRef = FITP("hiref", fit(fitted::WIND_HIREF)), fRad = FITP("rad", fit(fitted::WIND_RAD));
+    const double fZeta = FITP("zeta", fit(fitted::WIND_ZETA)), fDamp = FITP("damp", fit(fitted::WIND_DAMP));
+    const double fBellW = FITP("bellw", fit(fitted::WIND_BELLW));
+    S.nzK = float(fNoise);
+    const double fc0 = sizeAt(sz, &Size::fc, true) * fFc, fbell = sizeAt(sz, &Size::bell, true);
     const double ang = sizeAt(sz, &Size::angle, false) * PI / 180, x00 = sizeAt(sz, &Size::x0, false), fr = sizeAt(sz, &Size::fr, true);
     const double hz = c.hz < 20 ? 20 : c.hz > 4000 ? 4000 : c.hz;
     const double d = 12 * s88m::log2(hz / fLow); // semitones over the lowest note
@@ -198,13 +209,13 @@ void control(Mem m, const Ctl& c, bool first) {
     S.yRest = 1 - bite * bite;
     const double om = 2 * PI * fr * std::sqrt(double(kR)) * (0.9 + 0.2 * e) / sr;
     S.om2 = float(om * om);
-    const float q = 0.22f + 0.45f * (1 - e) * (1 - e) + 0.15f * e * e; // the lip's damping: a loose lip covers more reed
+    const float q = float(fDamp) * (0.22f + 0.45f * (1 - e) * (1 - e) + 0.15f * e * e); // the lip's damping: a loose lip covers more reed
     S.qh = float(q * om / 2);
     const float H = hE * S.dyn;                               // the opening: the lip's, and the breath's
     // zeta: the slit's flow against the bore's, the root of the opening; the breath's share falls faster (as the lip
     // closes for a soft note it covers the slit's sides too: fitted, so soft notes are near sine and dark, loud ones
     // beat and are bright, and a middling lip starts the low notes in the low register)
-    S.zeta = float(1.3 * std::sqrt(double(hE / kR)) * double(S.dyn) * std::sqrt(double(S.dyn)));
+    S.zeta = float(1.3 * fZeta * std::sqrt(double(hE / kR)) * double(S.dyn) * std::sqrt(double(S.dyn)));
     S.lam = 0.35f;
     S.inv = float(1 / om);
     // the gamma is over the closure pressure, which the opening sets: a tight lip shuts at less breath
@@ -212,7 +223,8 @@ void control(Mem m, const Ctl& c, bool first) {
     // ---- the bore: the cone to its apex sounds the fingering's first resonance; the apex as a pipe of its own
     // there and back along the whole cone; shortened for what the reed's own flow and the lip's give add, by the
     // size's table (TUNE: fitted, each note played at its size's preset and measured)
-    const double cents = tuneAt(sz, d);
+    // (and the cents THE FIT measured each key off after it moved the model: FitTables.h WIND_TUNE, docs/FIT.md)
+    const double cents = tuneAt(sz, d) + FITP("tune", fitted::keyAt(fitted::WIND_TUNE, mi, d));
     // (the scoop: at a note's start the jaw is low and the lip loose on the reed, its give a longer horn; it settles
     // over about 100 ms. Fitted to the recorded saxophones' flat starts, docs/WIND.md 7)
     const double Dtot = sr / fFing * s88m::pow(2.0, cents / 1200) * (1 + double(S.scoop));
@@ -226,7 +238,7 @@ void control(Mem m, const Ctl& c, bool first) {
     if (dS < 3) dS = 3;
     // the open end: a low-pass at the cutoff, its delay and the walls' taken off the line
     S.endLp.lowpass(fc, 0.75f, sr);
-    S.hiRef = 0.6f;
+    S.hiRef = float(fHiRef);
     const double L = Dtot / sr * C_AIR / 2;                // the complete cone's length (m)
     S.loss.fit(coneLoss(ang, x0, L), hz, hz * 4 < sr * 0.4 ? hz * 4 : sr * 0.4, sr);
     const double wf = 2 * PI * hz / sr;
@@ -263,12 +275,12 @@ void control(Mem m, const Ctl& c, bool first) {
     S.ear1.bandpass(hz, 8, 1, sr);
     S.ear2.bandpass(2 * hz < sr * 0.45 ? 2 * hz : sr * 0.45, 8, 1, sr);
     // the bell notes radiate from the bell alone: a first-order high-pass there
-    S.bellW = float(wb);
+    S.bellW = float(wb * fBellW);
     S.cap0 = float(0.35 + 0.05 * wb);
     S.bellK = float(1 - s88m::exp(-2 * PI * fbell * 0.12f / sr));
     // (the holes radiate their flow's rise up to where their size is about a sixth of the wave, ka = 1: holes of about a
     // centimetre on the tenor, 5.4 kHz; fitted against the recorded saxophones' spectra, docs/WIND.md 7)
-    S.radK = float(1 - s88m::exp(-2 * PI * fbell * 3 / sr));
+    S.radK = float(1 - s88m::exp(-2 * PI * fbell * fRad / sr));
 
     S.gain = 9.f; // (the presets about as loud as the sampled saxophones played the same; fully blown, a note peaks near 2)
 }
@@ -339,7 +351,7 @@ float tick(Mem m, float pm) {
     // sweep and the turbulence as known flows. p = u / 2 + pin (two pipes of one impedance in parallel)
     const float open = (S.y > 0 ? S.y : 0) * (1 - S.tau) * (1 - S.tau);
     const float air = S.nz > 1e-4f ? S.airBp.run(S.rng.bi()) : 0.f; // (no air asked for: no noise drawn)
-    const float ux = -S.lam * (S.y - S.y1) * S.inv + S.nz * 0.35f * (S.u > 0 ? S.u : -S.u) * air;
+    const float ux = -S.lam * (S.y - S.y1) * S.inv + S.nz * S.nzK * 0.35f * (S.u > 0 ? S.u : -S.u) * air;
     // The mouth's pressure is the breath less the tract's answer to this same flow (the tract's filter is b0 u + z1, z1
     // known): solved with the flow, not a sample late. (A sample late, the valve's infinite slope at no pressure
     // across it made the tract and the reed a loop that sang on its own, at -61 dBFS, after the breath had stopped.)
@@ -404,7 +416,7 @@ float tick(Mem m, float pm) {
     float out = tx - S.radLp;
     S.bellLp = snap0(S.bellLp + (out - S.bellLp) * S.bellK);
     out -= S.bellW * S.bellLp;
-    out += S.nz * 0.3f * (u > 0 ? u : -u) * air;
+    out += S.nz * S.nzK * 0.3f * (u > 0 ? u : -u) * air;
     const float dc = out - S.dcX + S.dcR * S.dcY;
     S.dcX = out;
     S.dcY = snap0(dc);

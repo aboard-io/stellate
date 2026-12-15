@@ -97,6 +97,89 @@ export function writeWav(sr, data) {
   return b;
 }
 
+/**
+ * An AIFF (or uncompressed AIFF-C: big-endian PCM 8, 16, 24 or 32 bit) as { sr, data: Float32Array }, the channels
+ * averaged. The rate is an 80-bit extended float. (For the recorded winds of docs/FIT.md, read in place.)
+ */
+export function readAiff(buf) {
+  const v = new DataView(buf.buffer, buf.byteOffset, buf.byteLength), tag = o => buf.toString('ascii', o, o + 4);
+  if (tag(0) !== 'FORM' || (tag(8) !== 'AIFF' && tag(8) !== 'AIFC')) throw new Error('not an AIFF file');
+  let comm = null, data = -1;
+  for (let o = 12; o + 8 <= buf.length;) {
+    const size = v.getUint32(o + 4);
+    if (tag(o) === 'COMM') {
+      const e = v.getUint16(o + 16) & 0x7fff, hi = v.getUint32(o + 18), lo = v.getUint32(o + 22);
+      comm = { ch: v.getUint16(o + 8), frames: v.getUint32(o + 10), bits: v.getUint16(o + 14), sr: (hi * 2 ** 32 + lo) * 2 ** (e - 16383 - 63) };
+    }
+    if (tag(o) === 'SSND') data = o + 16 + v.getUint32(o + 8);
+    o += 8 + size + (size & 1);
+  }
+  if (!comm || data < 0) throw new Error('AIFF without COMM or SSND');
+  const by = (comm.bits + 7) >> 3, n = Math.min(comm.frames, Math.floor((buf.length - data) / (by * comm.ch))), out = new Float32Array(n);
+  for (let i = 0; i < n; ++i) {
+    let s = 0;
+    for (let c = 0; c < comm.ch; ++c) {
+      const q = data + (i * comm.ch + c) * by;
+      s += by === 1 ? v.getInt8(q) / 128 : by === 2 ? v.getInt16(q) / 32768 : by === 3 ? ((v.getInt8(q) << 16) | (v.getUint8(q + 1) << 8) | v.getUint8(q + 2)) / 8388608 : v.getInt32(q) / 2147483648;
+    }
+    out[i] = s / comm.ch;
+  }
+  return { sr: Math.round(comm.sr), data: out };
+}
+/** A WAV or an AIFF by its first bytes. */
+export function readAudio(buf) { return buf.toString('ascii', 0, 4) === 'FORM' ? readAiff(buf) : readWav(buf); }
+
+/**
+ * The notes of a recording (one note, or a run of them with silence between): [{ start, end }] in seconds, where the
+ * 10 ms RMS stands within `range` dB of the loudest stretch's (a note's own level, its median over its loudest half,
+ * less 40 dB ends it), at least minS long, gaps shorter than 60 ms joined. The room's floor (the quietest 10 %) sets
+ * a lower bound: nothing within 12 dB of it is a note.
+ */
+export function segmentNotes(x, sr, { range = 45, minS = 0.25 } = {}) {
+  const hop = Math.round(sr * 0.01), lv = [];
+  for (let i = 0; i + hop <= x.length; i += hop) { let s = 0; for (let j = 0; j < hop; ++j) s += x[i + j] * x[i + j]; lv.push(10 * Math.log10(s / hop + 1e-20)); }
+  const sorted = [...lv].sort((a, b) => a - b), floor = sorted[Math.floor(sorted.length * 0.1)], top = sorted[sorted.length - 1];
+  const thr = Math.max(top - range, floor + 12);
+  const runs = [];
+  for (let i = 0; i < lv.length;) {
+    if (lv[i] < thr) { ++i; continue; }
+    let j = i;
+    while (j < lv.length && (lv[j] >= thr || lv.slice(j, j + 6).some(l => l >= thr))) ++j;
+    runs.push([i, j]);
+    i = j;
+  }
+  const notes = [];
+  for (const [i, j] of runs) {
+    const own = lv.slice(i, j).sort((a, b) => b - a), m = own[Math.floor(own.length / 4)];
+    let a = i, b = j; // (the note's own ends: 40 dB under its level, within the run)
+    while (a > 0 && lv[a - 1] > Math.max(m - 40, floor + 6)) --a;
+    while (b < lv.length && lv[b] > Math.max(m - 40, floor + 6)) ++b;
+    const last = notes[notes.length - 1];
+    if (last && a * 0.01 < last.end) { last.end = Math.max(last.end, b * 0.01); last.level = Math.max(last.level, +m.toFixed(1)); continue; } // (one note's ends reached into the next run: one note)
+    if ((b - a) * 0.01 >= minS) notes.push({ start: a * 0.01, end: b * 0.01, level: +m.toFixed(1) });
+  }
+  return notes;
+}
+
+/**
+ * The parts a steady analysis leaves out: the release (from the last steady frame to 40 dB under the steady level, ms;
+ * null when the take is cut first) and the low band (the power under 0.7 f0 against the whole, dB: rumble, breath and
+ * the room under the note).
+ */
+export function tails(x, sr, f0, steadyEnd) {
+  const hop = Math.round(sr * 0.005), lv = [];
+  for (let i = 0; i + hop <= x.length; i += hop) { let s = 0; for (let j = 0; j < hop; ++j) s += x[i + j] * x[i + j]; lv.push(10 * Math.log10(s / hop + 1e-20)); }
+  const e = Math.min(lv.length - 1, Math.round(steadyEnd / 0.005)), ref = lv.slice(Math.max(0, e - 40), e + 1).sort((a, b) => a - b)[20] ?? lv[e];
+  let k = e;
+  while (k < lv.length && lv[k] > ref - 40) ++k;
+  const N = 8192, at = Math.max(0, Math.round(steadyEnd * sr) - N), re = new Float64Array(N), im = new Float64Array(N), w = bh(N);
+  for (let j = 0; j < N; ++j) re[j] = (x[at + j] || 0) * w[j];
+  fft(re, im);
+  let lo = 0, all = 0;
+  for (let b = 1; b < N / 2; ++b) { const p = re[b] * re[b] + im[b] * im[b], f = b * sr / N; all += p; if (f < 0.7 * f0 && f > 15) lo += p; }
+  return { releaseMs: k < lv.length ? Math.round((k - e) * 5) : null, lowBandDb: +(10 * Math.log10(lo / (all + 1e-30) + 1e-12)).toFixed(1) };
+}
+
 // ---- pitch: YIN (de Cheveigne and Kawahara 2002), its difference function by FFT
 
 /** f0 of x[at .. at + 2W) by YIN: { f0, ap } (ap the aperiodicity, 0 a pure tone, near 1 noise), f0 0 when none. */
