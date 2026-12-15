@@ -8020,6 +8020,37 @@ high pass, the coupled band and notch, the bands fixed in Hz, the sequencer step
 trigger delay, the switch's 24 stages, the cabinet whole). Levels are heard as pitch (a CV into FREQ): a LIVE voice is
 made as loud as its print, so loudness does not compare across designs.
 
+**49.8 The RACK view for a big cabinet** (2026-12-15). The RACK view was drawn for a dozen modules; a cabinet is
+thirty to forty in several rows. Now:
+- **Rows.** `row(r)` (racks.spl) starts the cabinet's next row: the modules made after it carry it (`design.add`'s
+  `row`, kept on the node as `row` and written back by TO SCRIPT; `A.rackOf` gives the module its `row`). A rack that
+  says rows is drawn row by row and scrolls sideways; one that does not wraps its modules to the view as before. A
+  module with no row of its own (KEYS, OUT, one added by hand) sits on the row of the module before it.
+- **Scroll and zoom.** Bars across and down where it runs past the view; the wheel scrolls (Shift or a trackpad
+  sideways), a drag on the empty panel moves it, Ctrl or Cmd and the wheel (a trackpad's pinch) zooms about the
+  pointer, 20% to 200%. Over a rack bigger than its view, or zoomed, a bar: FIND (every module, by name), smaller,
+  bigger, FIT (the whole rack, no bigger than its own size), 100%, and on DESIGN WIDE (the list of designs and the
+  column beside it put away, the page's width for the rack). A small rack fits and has no bar: it looks as it did.
+  Below 72% the words under knobs and jacks go; the module's name stays.
+- **Commands** (views only, nothing in the song): `design.rackZoom` (per cent), `design.rackFit`, `design.rackFind`
+  (a module by its whole name, else the first that starts so, else one that has it: the view goes there, its plate
+  lit a moment, its first node selected), `design.rackWide`, `design.rackTake` (a cable taken from an output, to
+  plug with `design.wire`). The rack drawn next makes the move (`U.design.rackDo`). A node selected off the view is
+  scrolled to.
+- **Cables.** Drawn behind the knobs and jacks, see-through. The one under the pointer, or at a jack under it, is
+  drawn whole over everything with a ring at each end; an end off the view gets a tag at the view's edge naming the
+  module and jack there, and a click on the tag goes to it. A jack's tip names the modules its cables go to. A cable
+  in the hand near an edge of the view scrolls it that way, so a cable reaches a jack on another row or off the view.
+- **LO-RES.** In a rack studio, under the knobs the room chose, THE RACK: the modules a list, each opening to its
+  knobs (a bar each) and its jacks (a button each, saying where its cables go). A cable: an output tapped, then an
+  input; a plugged input tapped pulls its plug. (DESIGN itself is still HI-RES's.)
+- **Tests.** tests/ui/racks.js: a 36-module cabinet in three rows (EAST, small, has no bar and no sideways bar); FIT
+  narrow and WIDE, every module named on the view, a row's modules level and row under row; the bar's buttons and
+  Ctrl with the wheel; the wheel, sideways and a drag on the panel scroll; FIND; a jack's far end tagged at the edge
+  and reached by the tag; a cable dragged from row one, held at the edge until the matrix on row three comes into
+  view, and plugged there. tests/ui/lores.js: a rack studio's list, a module opened and closed, a cable by an output
+  then an input, its plug pulled.
+
 ## 50. THE LIBRARY of themes and drum patterns (2026-12-11, roadmap 3)
 
 The factory's patterns, to pick from: every drum pattern of the 516 genres (307 different ones: a pattern many genres

@@ -102,6 +102,19 @@
       ]
     },
     {
+      "name": "A BIG RACK",
+      "where": "RACK, the bar over a big rack",
+      "text": "A big rack gets a bar: FIND goes to a module by name, minus and plus zoom, FIT shows it whole, 100% its own size, WIDE gives it the page. The wheel scrolls, a drag on the panel moves it, Ctrl or Cmd with the wheel zooms. Point at a cable to light it. A tag at the edge goes to an end off the view. Hold a cable at an edge to scroll. On LO-RES tap an output, then an input.",
+      "cmds": [
+        "design.rackZoom",
+        "design.rackFit",
+        "design.rackFind",
+        "design.rackFindMenu",
+        "design.rackWide",
+        "design.rackTake"
+      ]
+    },
+    {
       "name": "HEAR A DESIGN",
       "where": "over the patch, beside RACK and BOARD",
       "text": "HEAR plays a sound design as it stands, with no track. A voice design plays a note, as a track would. An effect design gets the test buzz. Turn on AS I TURN and the design plays again each time you turn a knob or move a cable. Both buttons show on BOARD and RACK, not on SPL.",

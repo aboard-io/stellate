@@ -71,7 +71,7 @@ function room(r) {
   const sx = c.x + 4, sy = c.y, sw = c.w - 8 - side - (side ? 6 : 0), sh = c.h - strip - (strip ? 6 : 0) - 4;
   if (spec.surface === 'rack') {
     const g = A.roomRack(), seqH = spec.steps ? (spec.parts ? 142 : 112) : 0, rh = sh - seqH - (seqH ? 6 : 0);
-    if (g) V.rackView(g, sx, sy, sw, rh, { big: true, tool: 'VOICE', focus: U.room.phase === 'show' ? U.room.focus : [] });
+    if (g) V.rackView(g, sx, sy, sw, rh, { big: true, tool: 'VOICE', key: 'room:' + U.room.id, focus: U.room.phase === 'show' ? U.room.focus : [] });
     if (seqH) sequencer(sx, sy + rh + 6, sw, seqH);
     knobs(spec, sx + sw + 6, sy, side, sh);
   } else if (writing) roll(sx, sy, sw, sh); // (the lesson put away: NOTES, with all its tools)

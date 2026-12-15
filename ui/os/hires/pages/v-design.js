@@ -91,8 +91,9 @@ function draw(r) {
   // Leave the rack its full height so the bottom row of jacks stays reachable.
   const p = A.designProg(M.song);
   const voice = p && voc() ? [U.op, 0, 1, 2, 3].find(k => A.liveDesignOf(k) === p) : undefined;
-  const besideRack = voice != null && U.design.view === 1;
-  const here = made ? A.designsHere(M.song) : [], left = !made || here.length ? LEFT : 0; // (no designs yet: no list)
+  const wideRack = !!U.design.rackWide && U.design.view === 1 && KIT() === MC && !!p && !!p.graph; // (a big cabinet given the page: design.rackWide)
+  const besideRack = voice != null && U.design.view === 1 && !wideRack;
+  const here = made ? A.designsHere(M.song) : [], left = !wideRack && (!made || here.length) ? LEFT : 0; // (no designs yet: no list)
   const lx = c.x + 6, lw = LEFT - 10, mx = c.x + (left || 6), all = c.x + c.w - 6 - mx;
   if (U.design.tool === 0) { V.designGenre.list(lx, c.y, lw, c.h - 6); V.designGenre.draw(mx, c.y, all, c.h - 6); return; } // GENRE DESIGN: v-design-genre.js
   if (U.design.tool === SCRIPT) { // SCRIPT (53): the commands to insert, the script, what it makes
@@ -105,9 +106,9 @@ function draw(r) {
   const routed = active && (active.where.g != null || active.where.pad != null || M.song.tracks[U.track]?.mode === 4);
   const testable=effect && p.spl && !p.graph;
   const standalone=testable && (!active || U.design.test===p);
-  const preview = !standalone && ((voice != null && !besideRack) || effect && (p.spl || U.design.view === 2) && (routed || M.song.tracks[U.track]?.mode !== 4));
+  const preview = !standalone && !wideRack && ((voice != null && !besideRack) || effect && (p.spl || U.design.view === 2) && (routed || M.song.tracks[U.track]?.mode !== 4));
   const height = c.h - 6, dy = targets?.list.length ? 24 : 0;
-  const mw = sideHas(p, active, !!dy) ? all - RIGHT : all;
+  const mw = !wideRack && sideHas(p, active, !!dy) ? all - RIGHT : all;
   draft = null;
   trace = null;
   effectField = null;
@@ -1568,7 +1569,6 @@ function faceOf(face) {
   if (style === 'west') return { plate: /** @type {Colour} */ ('paper'), head, headInk: /** @type {Colour} */ ('black'), ink: /** @type {Colour} */ ('ink'), knob: /** @type {Colour} */ ('ink'), cap: /** @type {Colour} */ ('g3'), pointer: /** @type {Colour} */ ('white'), jack: head, outPlate: /** @type {Colour} */ ('paper2'), outInk: /** @type {Colour} */ ('ink') };
   return { plate: /** @type {Colour} */ ('face'), head: role ? head : /** @type {Colour} */ ('g5'), headInk: /** @type {Colour} */ (role ? 'black' : 'white'), ink: /** @type {Colour} */ ('ink'), knob: /** @type {Colour} */ ('g4'), cap: /** @type {Colour} */ ('g6'), pointer: /** @type {Colour} */ ('white'), jack: /** @type {Colour} */ ('g13'), outPlate: /** @type {Colour} */ ('g3'), outInk: /** @type {Colour} */ ('white') };
 }
-const rpan = { prog: -1, y: 0 };
 // patching by hand (Paul, 2026-12-12: "There's no way to change patches on the rack synths ... I can't break patch
 // cables"): a drag from an output to an input plugs a cable; a drag from a plugged input pulls its plug out, dropped on
 // another input it moves there, anywhere else it is gone. A click, then a click, still works. The inputs where they
@@ -1592,90 +1592,206 @@ const turnOf = k => { const log = k.min > 0 && k.max / k.min >= 100, v = clamp(k
 /** @param {{ min: number, max: number }} k @param {number} t */
 const turnTo = (k, t) => { const log = k.min > 0 && k.max / k.min >= 100; t = clamp(t, 0, 1); return log ? k.min * Math.pow(k.max / k.min, t) : k.min + (k.max - k.min) * t; };
 const showNum = (/** @type {number} */ v) => Math.abs(v) >= 1000 ? (v / 1000).toFixed(1) + 'K' : String(+(+v).toPrecision(3));
-/** @param {MicroGraph} g @param {number} x @param {number} y @param {number} w @param {number} h @param {{ big?: boolean, tool?: string, focus?: string[] }} [o] */
-function rack(g, x, y, w, h, o = {}) {
-  const focus = new Set(o.focus || []), blink = Math.floor(K.now() / 250) % 2 === 0;
-  const R = A.rackOf(g, o.tool), SB = K.SB(), RK = o.big ? RKB : RK0, RH = RK.top + 2 * RK.knob + 2 * RK.jack + 2 * RK.pad + 2;
-  rkIns.length = 0;
-  // the modules along the rails, a row after a row
-  // (each in the first row with room for it, so a narrow module fills the end of a row a wide one left)
+// a rack's view, by the rack shown (a design's, a room's): where it is scrolled to (in its pixels at its zoom), its
+// zoom, the node selected when it last looked (a new one off the view is scrolled to), the module found and when
+/** @type {Map<string, { x: number, y: number, z: number, sel: string, found: string, at: number, vx: number, vy: number, vw: number, vh: number }>} */
+const rviews = new Map();
+const RK_MIN = 0.2, RK_MAX = 2, RK_BAR = 22; // (the zoom's least and most; the bar of tools over a big rack)
+/** the cable under the pointer, kept a moment after it leaves (so the tag at an end off the view can be reached), and the tags */
+const rkHover = { key: '', t: 0 };
+/** @type {Rect[]} */ const rkTags = [];
+/** a rack's sizes at a zoom (its header never too small for its name, a wire never thinner than a line)
+ * @param {typeof RK0} B @param {number} z */
+const rkAt = (B, z) => ({ cell: B.cell * z, top: Math.max(11, Math.round(B.top * z)), knob: B.knob * z, jack: B.jack * z, pad: B.pad * z, gap: Math.max(3, B.gap * z), knobR: B.knobR * z, jackR: Math.max(2.5, B.jackR * z),
+  wire: Math.max(1.5, B.wire * Math.min(1, z)), font: z >= 0.85 ? B.font : 'small', words: z >= 0.72 });
+/** the modules placed: along rows the rack says (each its own line, as the cabinet is built), else wrapped to the width
+ * PW (each in the first line with room for it, so a narrow module fills the end of a line a wide one left)
+ * @param {RackModuleT[]} mods @param {ReturnType<typeof rkAt>} RK @param {number} pw */
+function rkLay(mods, RK, pw) {
+  const RH = RK.top + 2 * RK.knob + 2 * RK.jack + 2 * RK.pad + 2, said = mods.some(m => m.row);
   /** @type {{ m: RackModuleT, x: number, y: number, w: number, cols: number }[]} */ const at = [];
-  const lay = (/** @type {number} */ pw) => { at.length = 0; /** @type {number[]} */ const rows = []; for (const m of R.modules) {
+  /** @type {number[]} */ const rows = []; let line = 0, W = 0;
+  /** @type {Map<number, number>} */ const lineOf = new Map();
+  for (const m of mods) {
     const cols = Math.max(1, Math.ceil(m.knobs.length / 2), Math.ceil(m.jacks.length / 2)), mw = cols * RK.cell + 2 * RK.pad;
-    let k = rows.findIndex(used => used + mw <= pw); if (k < 0) { k = rows.length; rows.push(0); }
-    at.push({ m, x: rows[k], y: k * (RH + RK.gap), w: mw, cols }); rows[k] += mw + RK.gap; } return rows.length * (RH + RK.gap) - RK.gap; };
-  let total = lay(w - 8); const wantY = total > h - 8; if (wantY) total = lay(w - 8 - SB);
-  const pw = w - (wantY ? SB : 0);
-  if (rpan.prog !== U.design.prog) Object.assign(rpan, { prog: U.design.prog, y: 0 });
-  rpan.y = clamp(rpan.y, 0, Math.max(0, total + 8 - h));
-  if (wantY) K.scrollbar('rk.sby', x + pw, y, SB, h, { axis: 'y', pos: rpan.y, view: h, total: total + 8, notch: 16, set: v => { rpan.y = v; }, area: { x, y, w: pw, h }, tip: 'Scroll' });
-  G.fill(x, y, pw, h, 'black');
-  K.region(x, y, pw, h, { id: 'rk.rack', under: true, cmd: 'design.select', tip: 'Rack', click: () => { U.design.wire = null; C.exec('design.select', { id: '' }); } });
-  G.clip(x, y, pw, h);
-  const ox = x + 4, oy = y + 4 - rpan.y, shown = (/** @type {number} */ rx, /** @type {number} */ ry, /** @type {number} */ rw, /** @type {number} */ rh) => ry >= y && ry + rh <= y + h && rx >= x && rx + rw <= x + pw;
-  /** @type {Map<string, { x: number, y: number }>} */ const hole = new Map();
+    let k;
+    if (said) { const r = m.row != null ? m.row : line; line = r; if (!lineOf.has(r)) { lineOf.set(r, rows.length); rows.push(0); } k = /** @type {number} */ (lineOf.get(r)); }
+    else { k = rows.findIndex(used => used + mw <= pw); if (k < 0) { k = rows.length; rows.push(0); } }
+    at.push({ m, x: rows[k], y: k, w: mw, cols }); rows[k] += mw + RK.gap; W = Math.max(W, rows[k] - RK.gap);
+  }
+  if (said) { const order = [...lineOf.keys()].sort((a, b) => a - b), rank = new Map(order.map((r, i) => [/** @type {number} */ (lineOf.get(r)), i])); for (const q of at) q.y = /** @type {number} */ (rank.get(q.y)); }
+  for (const q of at) q.y *= RH + RK.gap;
+  return { at, W, H: rows.length * (RH + RK.gap) - RK.gap, RH, said };
+}
+/** @param {MicroGraph} g @param {number} x @param {number} y @param {number} w @param {number} h @param {{ big?: boolean, tool?: string, focus?: string[], key?: string }} [o] */
+function rack(g, x, y, w, h, o = {}) {
+  const focus = new Set(o.focus || []), now = K.now(), blink = Math.floor(now / 250) % 2 === 0;
+  const R = A.rackOf(g, o.tool), SB = K.SB(), B = o.big ? RKB : RK0, key = o.key || 'design:' + U.design.prog;
+  let st = rviews.get(key); if (!st) { st = { x: 0, y: 0, z: 1, sel: U.design.sel, found: '', at: 0, vx: x, vy: y, vw: w, vh: h }; rviews.set(key, st); }
+  const S = st;
+  rkIns.length = 0;
+  // a move asked for (design.rackZoom, design.rackFit, design.rackFind): made here, where the sizes are known
+  const ask = U.design.rackDo; U.design.rackDo = null;
+  /** does the rack fit a view this big at zoom Z @param {number} z @param {number} vw @param {number} vh */
+  const fits = (z, vw, vh) => { const L = rkLay(R.modules, rkAt(B, z), vw - 8); return L.W + 8 <= vw + 0.5 && L.H + 8 <= vh + 0.5; };
+  // the bar of tools (FIND, smaller, bigger, FIT) over a rack bigger than its view, or zoomed: a small rack as it was
+  const mine = !o.key; // (DESIGN's own rack: WIDE gives it the page)
+  const tools = S.z !== 1 || !fits(1, w, h) || (mine && !!U.design.rackWide);
+  const vx = x, vy = y + (tools ? RK_BAR : 0), vw = w, vh = h - (tools ? RK_BAR : 0);
+  /** zoom to Z, the point (AX, AY) of the view staying where it is @param {number} z @param {number} ax @param {number} ay */
+  const zoomTo = (z, ax = S.vx + S.vw / 2, ay = S.vy + S.vh / 2) => { z = clamp(z, RK_MIN, RK_MAX); if (Math.abs(z - S.z) < 1e-4) return;
+    const k = z / S.z, px = ax - S.vx - 4, py = ay - S.vy - 4; S.x = (S.x + px) * k - px; S.y = (S.y + py) * k - py; S.z = z; };
+  const fitZ = () => { let z = 1; while (z > RK_MIN && !fits(z, vw, vh)) z = Math.max(RK_MIN, z - 0.02); return z; };
+  if (ask && ask.z) zoomTo(ask.z);
+  if (ask && ask.fit) { S.z = fitZ(); S.x = 0; S.y = 0; }
+  // the modules along the rails at the zoom, with bars where they run past the view
+  const RK = rkAt(B, S.z);
+  let L = rkLay(R.modules, RK, vw - 8), wantY = L.H + 8 > vh; if (wantY && !L.said) L = rkLay(R.modules, RK, vw - 8 - SB);
+  let wantX = L.W + 8 > vw - (wantY ? SB : 0); if (wantX && !wantY) { wantY = L.H + 8 > vh - SB; if (wantY && !L.said) L = rkLay(R.modules, RK, vw - 8 - SB); }
+  const pw = vw - (wantY ? SB : 0), ph = vh - (wantX ? SB : 0), RH = L.RH, at = L.at;
+  Object.assign(S, { vx, vy, vw: pw, vh: ph });
+  /** the view's middle on a place of the rack @param {number} cx @param {number} cy */
+  const centre = (cx, cy) => { S.x = cx - pw / 2; S.y = cy - ph / 2; };
+  // a module found (design.rackFind), or a node selected off the view: scrolled to, its plate lit a moment
+  const ofSel = U.design.sel ? at.find(q => q.m.nodes.includes(U.design.sel)) : null;
+  const findName = ask && ask.find ? ask.find : '';
+  const found = findName ? at.find(q => q.m.name === findName) : ofSel && S.sel !== U.design.sel && (ofSel.x < S.x || ofSel.y < S.y || ofSel.x + ofSel.w > S.x + pw - 8 || ofSel.y + RH > S.y + ph - 8) ? ofSel : null;
+  S.sel = U.design.sel;
+  if (found) { centre(found.x + found.w / 2 + 4, found.y + RH / 2 + 4); S.found = found.m.name; S.at = now; }
+  // a cable in the hand near an edge: the view follows it there
+  const drag = /** @type {any} */ (K.drag);
+  if (rkHand && drag && drag.moved) { const E = 32, mx = K.mouse.x, my = K.mouse.y, sp = (/** @type {number} */ d) => Math.sign(d) * Math.min(22, 3 + Math.abs(d) * 0.5);
+    if (mx < vx + E) S.x += sp(mx - vx - E); else if (mx > vx + pw - E) S.x += sp(mx - vx - pw + E);
+    if (my < vy + E) S.y += sp(my - vy - E); else if (my > vy + ph - E) S.y += sp(my - vy - ph + E); }
+  S.x = clamp(S.x, 0, Math.max(0, L.W + 8 - pw)); S.y = clamp(S.y, 0, Math.max(0, L.H + 8 - ph));
+  if (wantY) K.scrollbar('rk.sby', vx + pw, vy, SB, ph, { axis: 'y', pos: S.y, view: ph, total: L.H + 8, notch: 24, set: v => { S.y = v; }, area: { x: vx, y: vy, w: pw, h: ph }, tip: 'Scroll' });
+  if (wantX) K.scrollbar('rk.sbx', vx, vy + ph, pw, SB, { axis: 'x', pos: S.x, view: pw, total: L.W + 8, notch: 24, set: v => { S.x = v; }, area: { x: vx, y: vy, w: pw, h: ph }, tip: 'Scroll sideways' });
+  if (wantX && wantY) G.fill(vx + pw, vy + ph, SB, SB, 'g11');
+  if (tools) {
+    G.fill(x, y, w, RK_BAR, 'g2');
+    const zs = [0.2, 0.3, 0.4, 0.5, 0.6, 0.75, 0.9, 1, 1.25, 1.5, 2], less = zs.filter(z => z < S.z - 0.01).pop(), more = zs.find(z => z > S.z + 0.01), bx = x + 2, by = y + 2;
+    K.menuButton('rk.find', bx, by, 76, 18, { cmd: 'design.rackFindMenu', label: 'FIND', icon: 'magnifier', menuW: 160, font: 'small', items: () => R.modules.map(m => ({ cmd: 'design.rackFind', args: { name: m.name }, label: m.name, icon: null })) });
+    K.button('rk.zoomOut', bx + 80, by, 22, 18, { cmd: 'design.rackZoom', args: { value: Math.round((less || RK_MIN) * 100) }, label: '-', icon: null, tip: 'Smaller', disabled: !less });
+    K.label('rk.zoom', bx + 104, by + 9, 40, Math.round(S.z * 100) + '%', 'g11', 'small', 'center');
+    K.button('rk.zoomIn', bx + 146, by, 22, 18, { cmd: 'design.rackZoom', args: { value: Math.round((more || RK_MAX) * 100) }, label: '+', icon: null, tip: 'Bigger', disabled: !more });
+    K.button('rk.fit', bx + 172, by, 40, 18, { cmd: 'design.rackFit', args: {}, label: 'FIT', icon: null });
+    K.button('rk.full', bx + 216, by, 44, 18, { cmd: 'design.rackZoom', args: { value: 100 }, label: '100%', icon: null, tip: 'Back to its own size', on: Math.abs(S.z - 1) < 0.01, font: 'small' });
+    if (mine) K.button('rk.wide', bx + 264, by, 46, 18, { cmd: 'design.rackWide', args: {}, label: 'WIDE', icon: null, font: 'small' });
+    const hx = bx + (mine ? 316 : 264), left = x + w - hx; if (left >= 60) K.elide('rk.howto', hx, by + 9, left - 6, R.modules.length + ' MODULES · DRAG THE PANEL TO MOVE · CTRL AND THE WHEEL TO ZOOM', 'g8', 'small');
+  }
+  G.fill(vx, vy, pw, ph, 'black');
+  K.region(vx, vy, pw, ph, { id: 'rk.rack', under: true, cmd: 'design.select', cmds: ['design.select', 'view.scroll'], tip: 'Drag to move the rack, the wheel to scroll it',
+    down: () => { const d = /** @type {any} */ (K.drag); if (d) d.pan0 = [S.x, S.y]; },
+    move: (qx, qy) => { const d = /** @type {any} */ (K.drag); if (d && d.moved && d.pan0) { S.x = d.pan0[0] - (qx - d.x0); S.y = d.pan0[1] - (qy - d.y0); } },
+    click: (qx, qy, d) => { if (d && d.moved) return; U.design.wire = null; C.exec('design.select', { id: '' }); },
+    wheel: d => { if (K.mouse.meta) zoomTo(S.z * (d > 0 ? 1.12 : 1 / 1.12), K.mouse.x, K.mouse.y); else S.y -= d * 24; },
+    hwheel: px => { S.x += px; } });
+  G.clip(vx, vy, pw, ph);
+  const ox = vx + 4 - S.x, oy = vy + 4 - S.y, shown = (/** @type {number} */ rx, /** @type {number} */ ry, /** @type {number} */ rw, /** @type {number} */ rh) => ry >= vy && ry + rh <= vy + ph && rx >= vx && rx + rw <= vx + pw;
+  const seen = (/** @type {number} */ mx, /** @type {number} */ my, /** @type {number} */ mw) => !(my > vy + ph || my + RH < vy || mx > vx + pw || mx + mw < vx);
+  // every jack's hole, on the view or off it (a cable to a module off the view runs off its edge, towards it)
+  /** @type {Map<string, { x: number, y: number, m: string }>} */ const hole = new Map();
+  const jackAt = (/** @type {{ x: number, y: number, cols: number }} */ q, /** @type {number} */ i) => { const jx = ox + q.x + RK.pad + (i % q.cols) * RK.cell, jy = oy + q.y + RK.top + 2 * RK.knob + 4 + Math.floor(i / q.cols) * RK.jack; return { jx, jy, hx: jx + RK.cell / 2, hy: jy + RK.jack - RK.jackR - 3 * S.z }; };
+  const jacksOf = (/** @type {RackModuleT} */ m, /** @type {number} */ cols) => m.jacks.filter(j => j.dir === 'in').concat(m.jacks.filter(j => j.dir === 'out')).slice(0, cols * 2);
+  for (const q of at) jacksOf(q.m, q.cols).forEach((j, i) => { const p = jackAt(q, i); hole.set(j.node + (j.dir === 'out' ? '>' : '<') + j.port, { x: p.hx, y: p.hy, m: q.m.name }); });
   const colOf = new Map(R.cables.flatMap((c, i) => [[c.from.node + '>' + c.from.port, G.tc(i % 8)], [c.to.node + '<' + c.to.port, G.tc(i % 8)]]));
-  for (const { m, x: mx0, y: my0, w: mw, cols } of at) {
-    const mx = ox + mx0, my = oy + my0, sel = m.nodes.includes(U.design.sel);
-    if (my > y + h || my + RH < y) { for (const j of m.jacks) hole.set(j.node + (j.dir === 'out' ? '>' : '<') + j.port, { x: mx + mw / 2, y: my < y ? y - 20 : y + h + 20 }); continue; }
-    // the rails, the plate, its screws, its name
+  // the plates first: the rails, the plate, its screws, its name, the words under its knobs and jacks
+  for (const q of at) {
+    const { m, cols } = q, mx = ox + q.x, my = oy + q.y, mw = q.w, sel = m.nodes.includes(U.design.sel), lit = S.found === m.name && now - S.at < 1600 && blink;
+    if (!seen(mx, my, mw)) continue;
     const F = faceOf(m.face);
-    G.fill(mx - 3, my + 4, mw + 6, 3, 'g4'); G.fill(mx - 3, my + RH - 7, mw + 6, 3, 'g4');
+    G.fill(mx - 3, my + 4 * S.z, mw + 6, 3, 'g4'); G.fill(mx - 3, my + RH - 7 * S.z, mw + 6, 3, 'g4');
     if (F.plate === 'face') G.bevel(mx, my, mw, RH, true, 'face'); else G.fill(mx, my, mw, RH, F.plate);
+    if (lit) G.frame(mx - 4, my - 4, mw + 8, RH + 8, 'amber', 2);
     G.frame(mx - 1, my - 1, mw + 2, RH + 2, sel ? 'amber' : 'ink');
     G.fill(mx, my, mw, RK.top, sel ? 'amber' : F.head); K.elide('dz.rk.name', mx + 2, my + RK.top / 2, mw - 4, m.name, sel ? 'black' : F.headInk, RK.font, 'center');
     for (const [sx, sy] of [[mx + 2, my + RH - 5], [mx + mw - 5, my + RH - 5]]) { G.fill(sx, sy, 3, 3, 'g3'); G.fill(sx + 1, sy + 1, 1, 1, 'g13'); }
     if (shown(mx, my, mw, RK.top)) K.region(mx, my, mw, RK.top, { id: 'rk.m.' + m.name, cursor: 'hand', cmd: 'design.select', tip: m.name, click: () => C.exec('design.select', { id: m.nodes[0] }) });
+    if (RK.words) m.knobs.slice(0, cols * 2).forEach((k, i) => { const kx = mx + RK.pad + (i % cols) * RK.cell, ky = my + RK.top + 2 + Math.floor(i / cols) * RK.knob; K.elide('dz.rk.knob', kx + 1, ky + RK.knob - 6, RK.cell - 2, k.name, F.ink, 'small', 'center'); });
+    jacksOf(m, cols).forEach((j, i) => { const { jx, jy } = jackAt(q, i), out = j.dir === 'out';
+      if (out) G.fill(jx + 1, jy, RK.cell - 2, RK.jack - 1, F.outPlate);
+      if (RK.words) K.elide('dz.rk.jack', jx + 2, jy + 5 * Math.min(1, S.z), RK.cell - 4, j.name, out ? F.outInk : F.ink, 'small', 'center'); });
+  }
+  // the cables, behind the knobs and jacks: each droops by its length, in its own colour, see-through (Paul: "Patches
+  // should be transparent"). The one under the pointer (or at a jack under it) bright, over everything, a ring at
+  // each end; an end off the view a tag at the edge with the module there (a click goes to it)
+  const droop = (/** @type {{ x: number, y: number }} */ a, /** @type {{ x: number, y: number }} */ b) => { const d = Math.hypot(b.x - a.x, b.y - a.y), sag = Math.min(64 * S.z, 10 * S.z + d * 0.12), pts = [];
+    for (let q = 0; q <= 20; ++q) { const t = q / 20, u = 1 - t; pts.push([u * a.x + t * b.x, u * u * u * a.y + 3 * u * u * t * (a.y + sag) + 3 * u * t * t * (b.y + sag) + t * t * t * b.y]); } return pts; };
+  const cableKey = (/** @type {{ from: RackJackT, to: RackJackT, a: string, b: string }} */ c) => c.from.node + '>' + c.from.port + '|' + c.to.node + '<' + c.to.port;
+  const near = (/** @type {{ x: number, y: number } | undefined} */ p, r = Math.max(6, RK.jackR + 3)) => !!p && Math.abs(K.mouse.x - p.x) < r && Math.abs(K.mouse.y - p.y) < r;
+  const inView = K.mouse.x >= vx && K.mouse.x < vx + pw && K.mouse.y >= vy && K.mouse.y < vy + ph, onTag = rkTags.some(r => K.mouse.x >= r.x && K.mouse.x < r.x + r.w && K.mouse.y >= r.y && K.mouse.y < r.y + r.h);
+  /** @type {{ c: { from: RackJackT, to: RackJackT, a: string, b: string }, i: number, a: { x: number, y: number, m: string }, b: { x: number, y: number, m: string }, pts: number[][] }[]} */ const drawn = [];
+  R.cables.forEach((c, i) => {
+    if (rkHand && rkHand.pull && rkHand.pull.to === c.to.node && rkHand.pull.in === c.to.port) return; // (in the hand)
+    const a = hole.get(c.from.node + '>' + c.from.port), b = hole.get(c.to.node + '<' + c.to.port); if (a && b) drawn.push({ c, i, a, b, pts: droop(a, b) });
+  });
+  let hot = '';
+  if (!K.drag && inView && !onTag) {
+    let best = Math.max(4, RK.wire + 3);
+    for (const d of drawn) { if (near(d.a) || near(d.b)) { hot = cableKey(d.c); break; }
+      for (let q = 1; q < d.pts.length; ++q) { const [x0, y0] = d.pts[q - 1], [x1, y1] = d.pts[q], dx = x1 - x0, dy = y1 - y0, t = clamp(((K.mouse.x - x0) * dx + (K.mouse.y - y0) * dy) / Math.max(1e-6, dx * dx + dy * dy), 0, 1), e = Math.hypot(x0 + t * dx - K.mouse.x, y0 + t * dy - K.mouse.y);
+        if (e < best) { best = e; hot = cableKey(d.c); } } }
+  }
+  if (hot) { rkHover.key = hot; rkHover.t = now; } else if ((onTag || now - rkHover.t < 900) && drawn.some(d => cableKey(d.c) === rkHover.key)) hot = rkHover.key;
+  for (const d of drawn) if (cableKey(d.c) !== hot) { G.alpha(0.55); G.poly(d.pts, 'black', RK.wire + 2); G.poly(d.pts, G.tc(d.i % 8), RK.wire); G.alpha(1); }
+  // the knobs and the jacks, over the cables
+  for (const q of at) {
+    const { m, cols } = q, mx = ox + q.x, my = oy + q.y; if (!seen(mx, my, q.w)) continue;
+    const F = faceOf(m.face);
     // its knobs: a setting each, turned by a drag up or down, or the wheel
     m.knobs.slice(0, cols * 2).forEach((k, i) => {
       const kx = mx + RK.pad + (i % cols) * RK.cell, ky = my + RK.top + 2 + Math.floor(i / cols) * RK.knob, ccx = kx + RK.cell / 2, ccy = ky + RK.knobR + 2, t = turnOf(k), a = (-135 + 270 * t) * Math.PI / 180;
-      const kr = RK.knobR; if (focus.has(m.name + ' ' + k.name) && blink) G.disc(ccx, ccy, kr + 5, 'amber'); G.disc(ccx, ccy, kr + 1, 'black'); G.disc(ccx, ccy, kr, F.knob); G.disc(ccx, ccy, kr * 0.6, F.cap); G.line(ccx + Math.sin(a) * 2, ccy - Math.cos(a) * 2, ccx + Math.sin(a) * kr, ccy - Math.cos(a) * kr, F.pointer, 2);
-      K.elide('dz.rk.knob', kx + 1, ky + RK.knob - 6, RK.cell - 2, k.name, F.ink, 'small', 'center');
+      const kr = RK.knobR; if (focus.has(m.name + ' ' + k.name) && blink) G.disc(ccx, ccy, kr + 5, 'amber'); G.disc(ccx, ccy, kr + 1, 'black'); G.disc(ccx, ccy, kr, F.knob); G.disc(ccx, ccy, kr * 0.6, F.cap); G.line(ccx + Math.sin(a) * 2, ccy - Math.cos(a) * 2, ccx + Math.sin(a) * kr, ccy - Math.cos(a) * kr, F.pointer, S.z < 0.7 ? 1 : 2);
       const set = (/** @type {number} */ v) => { C.exec('design.param', { id: k.node, name: k.param, value: clamp(v, k.min, k.max) }); };
-      if (shown(kx + 4, ky, RK.cell - 8, 2 * RK.knobR + 2)) K.region(kx + 4, ky, RK.cell - 8, 2 * RK.knobR + 2, { id: 'rk.k.' + k.node + '.' + k.param, kind: 'slider', cursor: 'ns', cmd: 'design.param', args: { id: k.node, name: k.param },
+      const kw = RK.cell - 8 * Math.min(1, S.z), kx0 = kx + (RK.cell - kw) / 2;
+      if (shown(kx0, ky, kw, 2 * RK.knobR + 2)) K.region(kx0, ky, kw, 2 * RK.knobR + 2, { id: 'rk.k.' + k.node + '.' + k.param, kind: 'slider', cursor: 'ns', cmd: 'design.param', args: { id: k.node, name: k.param },
         tip: m.name + ' ' + k.name + ' ' + showNum(k.value),
         get: () => k.value, set, min: k.min, max: k.max, def: k.def, fmt: showNum,
         down: () => { if (K.drag) /** @type {any} */ (K.drag).turn0 = t; }, move: (qx, qy) => { const d = /** @type {any} */ (K.drag); if (d && d.moved && d.turn0 != null) set(turnTo(k, d.turn0 + (d.y0 - qy) / 120)); },
         dbl: () => set(k.def), wheel: d => set(turnTo(k, t + d / 50)) });
     });
     // its jacks: inputs first, then outputs on their dark plate
-    const js = m.jacks.filter(j => j.dir === 'in').concat(m.jacks.filter(j => j.dir === 'out')).slice(0, cols * 2);
-    js.forEach((j, i) => {
-      const jx = mx + RK.pad + (i % cols) * RK.cell, jy = my + RK.top + 2 * RK.knob + 4 + Math.floor(i / cols) * RK.jack, hx = jx + RK.cell / 2, hy = jy + RK.jack - RK.jackR - 3, out = j.dir === 'out';
+    jacksOf(m, cols).forEach((j, i) => {
+      const { jx, jy, hx, hy } = jackAt(q, i), out = j.dir === 'out';
       const key = j.node + (out ? '>' : '<') + j.port, col = colOf.get(key), lit = out && !!U.design.wire && U.design.wire.from === j.node && U.design.wire.out === j.port;
-      if (out) G.fill(jx + 1, jy, RK.cell - 2, RK.jack - 1, F.outPlate);
-      K.elide('dz.rk.jack', jx + 2, jy + 5, RK.cell - 4, j.name, out ? F.outInk : F.ink, 'small', 'center');
       const jr = RK.jackR; if (focus.has(m.name + ' ' + j.name) && blink) G.disc(hx, hy, jr + 4, 'amber'); G.disc(hx, hy, jr, lit ? 'white' : F.jack); G.disc(hx, hy, jr * 0.75, 'g5'); G.disc(hx, hy, jr * 0.58, 'black'); if (col) G.disc(hx, hy, jr * 0.42, col);
-      hole.set(key, { x: hx, y: hy });
       if (!shown(jx + 2, jy, RK.cell - 4, RK.jack - 1)) return;
+      // (where its cables go, said in its tip: the module at the other end, on the view or not)
+      const ends = R.cables.filter(c => out ? c.from.node === j.node && c.from.port === j.port : c.to.node === j.node && c.to.port === j.port).map(c => out ? c.b : c.a);
+      const to = ends.length ? (out ? ' to ' : ' from ') + ends.slice(0, 2).join(', ') + (ends.length > 2 ? ' and ' + (ends.length - 2) + ' more' : '') : '';
       const hand = { move: (/** @type {number} */ qx, /** @type {number} */ qy) => { const d = /** @type {any} */ (K.drag); if (rkHand && d && d.moved) { rkHand.x = qx; rkHand.y = qy; } },
         up: (/** @type {number} */ qx, /** @type {number} */ qy, /** @type {any} */ d) => { if (d && d.moved) rkDrop(qx, qy); else rkHand = null; } };
-      if (out) K.region(jx + 2, jy, RK.cell - 4, RK.jack - 1, Object.assign({ id: 'rk.o.' + j.node + '.' + j.port, cursor: 'finger', cmd: 'design.wire', tip: m.name + ' ' + j.name + ' out: drag to an input',
+      if (out) K.region(jx + 2, jy, RK.cell - 4, RK.jack - 1, Object.assign({ id: 'rk.o.' + j.node + '.' + j.port, cursor: 'finger', cmd: 'design.wire', tip: G.fit(m.name + ' ' + j.name + (to || ' out') + '. Drag to an input', 300, 'small'),
         down: (/** @type {number} */ qx, /** @type {number} */ qy) => { rkHand = { from: j.node, out: j.port, pull: null, x: qx, y: qy }; },
         click: (/** @type {number} */ qx, /** @type {number} */ qy, /** @type {any} */ d) => { if (!d || !d.moved) U.design.wire = lit ? null : { from: j.node, out: j.port }; } }, hand));
       else { rkIns.push({ node: j.node, port: j.port, x: jx + 2, y: jy, w: RK.cell - 4, h: RK.jack - 1 });
         const src = R.cables.find(c => c.to.node === j.node && c.to.port === j.port);
         K.region(jx + 2, jy, RK.cell - 4, RK.jack - 1, Object.assign({ id: 'rk.i.' + j.node + '.' + j.port, cursor: 'finger', cmds: ['design.wire', 'design.unwire'],
-        tip: m.name + ' ' + j.name + (U.design.wire ? ' in: plug' : col ? ' in: drag the plug out, or click to pull it' : ' in'),
+        tip: m.name + ' ' + j.name + (U.design.wire ? ' in. Click to plug' : col ? to + '. Drag the plug out, or click to pull it' : ' in'),
         down: (/** @type {number} */ qx, /** @type {number} */ qy) => { rkHand = src && !U.design.wire ? { from: src.from.node, out: src.from.port, pull: { to: j.node, in: j.port }, x: qx, y: qy } : null; },
         click: (/** @type {number} */ qx, /** @type {number} */ qy, /** @type {any} */ d) => { if (d && d.moved) return; const wr = U.design.wire; if (wr) C.exec('design.wire', { from: wr.from, out: wr.out, to: j.node, in: j.port }); else if (col) C.exec('design.unwire', { to: j.node, in: j.port }); } }, hand)); }
     });
   }
-  // the cables, in front: each droops by its length, in its own colour, a plug at each end. See-through, so the panel's
-  // words show under them (Paul: "Patches should be transparent"); the one at a jack under the pointer solid, and the
-  // one in the hand drawn to the pointer
-  const droop = (/** @type {{ x: number, y: number }} */ a, /** @type {{ x: number, y: number }} */ b) => { const d = Math.hypot(b.x - a.x, b.y - a.y), sag = Math.min(64, 10 + d * 0.12), pts = [];
-    for (let q = 0; q <= 20; ++q) { const t = q / 20, u = 1 - t; pts.push([u * a.x + t * b.x, u * u * u * a.y + 3 * u * u * t * (a.y + sag) + 3 * u * t * t * (b.y + sag) + t * t * t * b.y]); } return pts; };
-  const overJack = (/** @type {{ x: number, y: number } | undefined} */ p) => !!p && Math.abs(K.mouse.x - p.x) < 10 && Math.abs(K.mouse.y - p.y) < 10;
-  R.cables.forEach((c, i) => {
-    if (rkHand && rkHand.pull && rkHand.pull.to === c.to.node && rkHand.pull.in === c.to.port) return; // (in the hand)
-    const a = hole.get(c.from.node + '>' + c.from.port), b = hole.get(c.to.node + '<' + c.to.port); if (!a || !b) return;
-    const pts = droop(a, b), solid = overJack(a) || overJack(b);
-    G.alpha(solid ? 1 : 0.55); G.poly(pts, 'black', RK.wire + 2); G.poly(pts, G.tc(i % 8), RK.wire); G.alpha(1);
-  });
-  if (rkHand && K.drag && /** @type {any} */ (K.drag).moved) { const a = hole.get(rkHand.from + '>' + rkHand.out); if (a) { const b = { x: rkHand.x, y: rkHand.y }, pts = droop(a, b); G.poly(pts, 'black', 4); G.poly(pts, 'white', 2); G.disc(b.x, b.y, 4, 'white'); } }
+  // the cable under the pointer, bright, and its two ends
+  rkTags.length = 0;
+  const hd = drawn.find(d => cableKey(d.c) === hot);
+  if (hd) {
+    G.poly(hd.pts, 'black', RK.wire + 3); G.poly(hd.pts, G.tc(hd.i % 8), RK.wire + 1);
+    for (const e of [hd.a, hd.b]) { G.ring(e.x, e.y, RK.jackR + 3, 'white', 2); }
+    [[hd.b, hd.c.b + ' ' + hd.c.to.name], [hd.a, hd.c.a + ' ' + hd.c.from.name]].forEach(([e0, say], n) => {
+      const e = /** @type {{ x: number, y: number }} */ (e0); if (e.x >= vx && e.x < vx + pw && e.y >= vy && e.y < vy + ph) return;
+      const s = String(say), tw = Math.min(pw - 40, G.tw(s, 'small') + 18), th = 14, cx = clamp(e.x, vx + 4 + tw / 2, vx + pw - 4 - tw / 2), cy = clamp(e.y, vy + 4 + th / 2, vy + ph - 4 - th / 2);
+      const tx = cx - tw / 2, ty = cy - th / 2, arrow = e.x < vx ? '<' : e.x >= vx + pw ? '>' : e.y < vy ? '^' : 'v';
+      G.fill(tx, ty, tw, th, 'black'); G.frame(tx, ty, tw, th, G.tc(hd.i % 8)); K.elide('rk.end' + n, tx + 4, cy, tw - 8, arrow + ' ' + s, 'white', 'small');
+      rkTags.push({ x: tx, y: ty, w: tw, h: th });
+      K.region(tx, ty, tw, th, { id: 'rk.end' + n, float: true, cursor: 'finger', cmd: 'view.scroll', tip: 'Scroll to this end of the cable', click: () => { centre(e.x - ox, e.y - oy); } });
+    });
+  }
+  if (rkHand && drag && drag.moved) { const a = hole.get(rkHand.from + '>' + rkHand.out); if (a) { const b = { x: K.mouse.x, y: K.mouse.y }, pts = droop(a, b); G.poly(pts, 'black', 4); G.poly(pts, 'white', 2); G.disc(b.x, b.y, 4, 'white'); } }
   G.unclip();
 }
+/** the rack view's place and zoom, by its key (tests read it) @param {string} key */
+V.rackPlace = key => rviews.get(key) || null;
 V.rackView = rack; // (a studio's surface draws the same rack, bigger: os/hires/pages/v-studios.js)
 /** a hand-written program's whole listing, in columns across the board
  * @param {{ x: number, y: number, w: number, h: number }} r @param {number} y0 */
