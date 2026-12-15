@@ -36,7 +36,7 @@
     {
       "name": "LARGER",
       "where": "the square at the top right of a cube; on LO-RES, EXPAND beside it",
-      "text": "EXPAND, or Enter on a cube you last touched, lays the cube over the page large: WIRE to turn, SLICES beside it to place the point, the RIBBON of its paths under them. Down the right a field for each direction to type a value, what is read there, the page's own settings and the song's PATHS. Hold Shift to drag at a tenth of the speed. The same square, Escape or a click outside closes it.",
+      "text": "EXPAND, or Enter on a cube you last touched, lays the cube over the page large: WIRE to turn, SLICES to place the point, the RIBBON of its paths. Down the right a field for each direction, what is read, the page's settings and the PATHS. Shift drags at a tenth. The square, Escape or a click outside closes it. On LO-RES it fills the screen and BACK goes back; named places are a list to tap.",
       "cmds": [
         "cube.focus"
       ]

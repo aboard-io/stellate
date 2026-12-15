@@ -102,9 +102,11 @@ module.exports = (H, assert) => {
         const ex = K.hits.find(h => h.cmd === 'cube.focus'); assert(ex && ex.w >= LO.MIN && ex.h >= LO.MIN, name + ': EXPAND a finger\'s size, among the cube\'s tools');
         const id = String(ex.args.id); H.clickId(ex.id); H.frames(1); assert.strictEqual(U.cubeFocus, id, name + ': the cube fills the screen');
         { const fx = K.cube.state(id).box; assert(fx.w >= LO.R.w * 0.5 && fx.h >= LO.R.h * 0.8, name + ': the cube the screen\'s height: ' + JSON.stringify(fx)); }
+        { const G = window.S88G; for (const [x, y] of [[3, G.H - 3], [G.W - 3, G.H - 3], [3, 3]]) assert(new RegExp('^' + id.replace(/\./g, '\\.') + '\\.fx\\.').test((K.find(x, y) || {}).id), name + ': the whole screen its, the tabs and the transport under it: ' + (K.find(x, y) || {}).id); }
         const f = H.hit(id + '.fx.f0'); assert(f && f.h >= LO.MIN, name + ': its fields a finger\'s size');
         K.lint.clear(); K.overlaps.clear(); H.frames(1); LO.targetLint(); assert.deepStrictEqual([...K.lint.keys(), ...K.overlapCheck()], [], name + ': LO-RES lints'); assert.deepStrictEqual(textLint(), [], name + ': the text lint');
-        const back = H.hit(id + '.expand'); assert(back && back.w >= LO.MIN, name + ': the way back a finger\'s size'); H.clickId(id + '.expand'); H.frames(1); assert.strictEqual(U.cubeFocus, null, name + ': it closes');
+        assert(!H.hit(id + '.expand'), name + ': no small square at its corner');
+        const back = H.hit(id + '.fx.back'); assert(back && back.w >= LO.MIN && back.h >= LO.MIN, name + ': BACK, the way back, a finger\'s size'); H.clickId(id + '.fx.back'); H.frames(1); assert.strictEqual(U.cubeFocus, null, name + ': it closes');
       }
     } finally { U.cubeFocus = null; C.exec('view.lores', { on: 0 }); H.frames(2); V.setSong(start); H.frames(1); }
   };

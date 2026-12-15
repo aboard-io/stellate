@@ -108,6 +108,24 @@ module.exports = (H, assert) => {
     });
   };
 
+  // (docs/HIG.md 13, "Pixel rules") FRAMES' places grabbed as in the other views: each twice, its reach (4 px past it)
+  // under them all, then its own square (PIX.grab) over them; places crowded into one cell, each pressed is its own
+  T['cube kit: FRAMES\' places have the two-layer grab: each its reach under all, its own square over them; crowded places stay apart'] = async () => {
+    setup();
+    C.exec('path.add', {}); C.exec('path.set', { n: 0, places: [{ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0, time: 500 }, { x: 0, y: 0, z: 0, time: 500 }, { x: 127, y: 127, z: 0, time: 500 }], loop: -1, rel: -1 }); C.exec('op.value', { k: 0, key: 'drive', value: 1 });
+    make = pathed;
+    try { await withCube(async () => {
+      U.cubeView = { kt: { v: 'frames' } }; H.frames(2);
+      const P = K.cube.PIX, hs = K.hits.map((h, i) => ({ h, i })).filter(q => /^kt\.fp\d+$/.test(q.h.id)), n = V.patch().paths[0].places.length;
+      assert.strictEqual(hs.length, 2 * n, 'each place twice: ' + hs.map(q => q.h.id + ' ' + q.h.w).join(', '));
+      const reach = hs.slice(0, n), own = hs.slice(n);
+      assert(reach.every(q => q.h.w > P.grab) && own.every(q => q.h.w === P.grab), 'its reach first (' + reach.map(q => q.h.w) + '), then its own ' + P.grab + ' px square (' + own.map(q => q.h.w) + ')');
+      // the three in the first cell, side by side: a press on each, and just beside it toward the next, is that one
+      for (let i = 0; i < 3; ++i) { const [cx, cy] = H.center(own[i].h); assert.strictEqual((K.find(cx, cy) || {}).id, 'kt.fp' + i, 'place ' + (i + 1) + ' at its middle');
+        assert.strictEqual((K.find(cx + (i < 2 ? 5 : -5), cy) || {}).id, 'kt.fp' + i, 'place ' + (i + 1) + ', 5 px toward its neighbour'); }
+    }); } finally { C.exec('path.remove', { n: 0 }); }
+  };
+
   T['cube kit: a path: a click adds a place after the selected one, a place drags, a leg pulls one out, a double-click takes one off, the flags and the times drag; each one undo step'] = async () => {
     setup();
     C.exec('path.add', {}); C.exec('path.set', { n: 0, places: [{ x: 10, y: 10, z: 0 }, { x: 110, y: 110, z: 0, time: 500 }], loop: -1, rel: -1 }); C.exec('op.value', { k: 0, key: 'drive', value: 1 });

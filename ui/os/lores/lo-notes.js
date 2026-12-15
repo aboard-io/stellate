@@ -694,7 +694,7 @@ function rhythmCube() {
     marks: places.map(q => ({ name: q.name, at: q.at })), title: rw.hits.length + ' IN ' + rw.n,
     paths: rp ? [{ places: rp.places, loop: 0, name: 'BAR BY BAR', live: lv ? [lv.x, lv.y, lv.z] : null }] : [], record: { cmd: 'rhythm.path', args: pad }, wander: { cmd: 'rhythm.path', args: Object.assign({ sweep: true }, pad) },
     read: (px, py, pz) => { const b = app.rhythmBar(c, [px, py, pz]), set = new Set(b.hits), n = Math.max(1, b.n);
-      return { label: b.hits.length + ' IN ' + n, wave: q => set.has(Math.min(n - 1, Math.floor(q * n))) && (q * n) % 1 < 0.55 ? 0.9 : -0.9 }; } };
+      return { label: b.hits.length + ' IN ' + n, short: b.hits.length + '/' + n, wave: q => set.has(Math.min(n - 1, Math.floor(q * n))) && (q * n) % 1 < 0.55 ? 0.9 : -0.9 }; } };
 }
 // what the cube does not: the feel (the clock at a section is the row's pick beside it)
 LO.SHEETS.rhythmCube = () => ({ title: 'THE FEEL', items: window.S88App.rhythmItems(C.ctx()).filter(it => 'cmd' in it && it.cmd === 'rhythm.feel').map(it => ({ label: /** @type {any} */ (it).label, cmd: /** @type {any} */ (it).cmd, args: /** @type {any} */ (it).args })) });

@@ -2297,12 +2297,17 @@ module.exports = (H, assert) => {
     const noTab = M.song.tracks.findIndex((t, i) => t.mode !== 3 && V.tableOpOf(i) < 0), withTab = M.song.tracks.findIndex((t, i) => V.tableOpOf(i) >= 0);
     V.selectTrack(noTab); H.page('notes'); assert(!H.hit('page.table'), 'no TABLE tab');
     assert.strictEqual(C.exec('go.table'), false, 'go.table cannot run without a TABLE operator'); assert.strictEqual(U.page, 'notes');
-    C.exec('track.select', { t: withTab }); U.op = 0; H.page('sound'); const k = V.tableOpOf(withTab);
-    H.clickId('op' + k + '.edit'); assert.strictEqual(U.page, 'table', 'OPEN TABLE on the operator card'); assert.strictEqual(V.patch().ops[U.op].type, 'TABLE');
+    C.exec('track.select', { t: withTab }); U.op = 0; const k = V.tableOpOf(withTab), song0 = V.clone(M.song);
+    // (a set made of frames: a generated one, BASICS, has no table to open; its card shows the wave)
+    if (M.GEN[V.patch().ops[k].table]) { const sets = window.S88D.tableSets(M.song); C.exec('op.table', { k, value: sets.findIndex(q => !M.GEN[q.name]) }); }
+    H.page('sound');
+    { const ot = K.hits.find(h => h.cmd === 'op.toTable' && (!h.args || h.args.k === k)); assert(ot, 'OPEN TABLE on the operator card: ' + K.hits.filter(h => /^op\d/.test(h.id)).map(h => h.id).slice(0, 40).join(' ')); H.clickId(ot.id); }
+    assert.strictEqual(U.page, 'table', 'OPEN TABLE on the operator card'); assert.strictEqual(V.patch().ops[U.op].type, 'TABLE');
     H.frames(1); const tab = K.hits.find(h => h.id === 'page.sound'); assert(tab, 'the tabs'); assert.strictEqual(V.tabOn, 'sound', 'SOUND lit as its parent');
     H.key('Escape'); assert.strictEqual(U.page, 'sound', 'Esc: back to SOUND');
     C.exec('go.table'); assert.strictEqual(U.page, 'table', 'go.table still works'); H.clickId('hdr.back'); assert.strictEqual(U.page, 'sound', 'and its back button');
     C.exec('go.table'); C.exec('track.select', { t: noTab }); H.frames(1); assert.strictEqual(U.page, 'sound', 'a track without one: to SOUND');
+    V.setSong(song0);
   };
   T['the sound playing, seen: SAMPLE\'s playhead from the engine\'s playPos, its loop shaded, no hit region'] = async () => {
     H.page('sample'); const g = H.hit('sm.wave'); if (!U.sample.sel) { const it = K.hits.find(h => /^sm\.list\.\d/.test(h.id)); H.clickId(it.id); }

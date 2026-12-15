@@ -353,8 +353,8 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
   // ---- the views, by the ladder: small, simplified in steps (LADDER)
   const h0 = K.hits.length, later = /** @type {(() => void)[]} */ ([]);
   // (EXPAND at the top right corner: nothing written under it. By touch its page's tools hold it, LO.cube: a finger's
-  // square would cover what is under it; laid over the screen, it is the way back)
-  const ctl = (!o.fx && o.expand !== false && !o.touch) || (!!o.fx && o.fx.part === 'main');
+  // square would cover what is under it; laid over the screen, the band's BACK is the way back)
+  const ctl = (!o.fx && o.expand !== false && !o.touch) || (!!o.fx && o.fx.part === 'main' && !o.touch); // (by touch, over the screen: its band's BACK)
   if (ctl) taken.push([x + w - PIX.ctl - 4, by, PIX.ctl + 4, PIX.ctl + 4]);
   if (step === 'face') face();
   else if (step === 'two' && (view === 'wire' || view === 'slices')) slices();
@@ -699,10 +699,13 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
     else K.elide(id + '.' + sp.key + '.read', px + 2, py + ph / 2, pw - 4, String(rd.label), 'white', 'small');
   }
   // the names of the axes, each where a right-click finds its MODULATE and AUTOMATE, and the wheel steps it
-  /** @param {string} aid @param {number} a @param {number} lx @param {number} ly @param {number} lw @param {Rect} inR */
-  function axisName(aid, a, lx, ly, lw, inR) {
+  /** @param {string} aid @param {number} a @param {number} lx @param {number} ly @param {number} lw @param {Rect} inR @param {boolean} [past] a WIRE axis's end: its name out past the corner */
+  function axisName(aid, a, lx, ly, lw, inR, past) {
     const s = axes[a]; lw = Math.min(lw, Math.ceil(G.tw(s, 'small')) + 2); if (lw < 8) return;
-    lx = clamp(Math.round(lx), inR.x + 1, inR.x + inR.w - lw - 1); ly = clamp(Math.round(ly), inR.y + 6, inR.y + inR.h - 6);
+    const x0 = Math.round(lx), y0 = Math.round(ly);
+    lx = clamp(x0, inR.x + 1, inR.x + inR.w - lw - 1); ly = clamp(y0, inR.y + 6, inR.y + inR.h - 6);
+    if (past && Math.abs(ly - y0) > 3) return; // (out past its corner, or not at all: pushed down or up into the box, it would sit on the cube's edge)
+    if (lx < x || lx + lw > x + w) return; // (inside the cube's own box, or not at all: never across what stands beside it)
     if (taken.some(([tx, ty, tw, th]) => tx < lx + lw && tx + tw > lx && ty < ly + 6 && ty + th > ly - 6)) return; // (a handle there: the name gives way)
     if (lw < Math.ceil(G.tw(s, 'small')) + 2) return; // (whole, or not at all)
     G.fill(lx - 1, ly - 5, lw + 1, 10, 'well'); K.label(aid, lx, ly, lw, s, 'wellText', 'small'); taken.push([lx, ly - 5, lw, 10]); st.m.names++;
@@ -825,7 +828,7 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
     [0, 1, 2].forEach(a => { if (dims[a] <= 1 && a) return; const p = [0, 0, 0]; p[a] = 127; const s = proj(p), c0 = proj([0, 0, 0]), dx = s[0] - c0[0], dy = s[1] - c0[1], l = Math.hypot(dx, dy) || 1;
       if (l < 12) return; // (seen end on: the axis points at you, its name would sit on the corner)
       const nm = axes[a], lw = Math.ceil(G.tw(nm, 'small')) + 2, lx = s[0] + dx / l * 10 - (dx < 0 ? lw : 0), ly = s[1] + dy / l * 9;
-      axisName(id + '.wire.ax' + a, a, lx, ly, lw, r); });
+      axisName(id + '.wire.ax' + a, a, lx, ly, lw, r, true); });
     if (r.w >= 160 && r.h >= 120) { const spaced = (/** @type {number} */ a) => { const tt = ticks.filter(q => q.a === a); return tt.length < 2 || Math.hypot(tt[1].s[0] - tt[0].s[0], tt[1].s[1] - tt[0].s[1]) >= 14; };
       for (const q of ticks) { if (!spaced(q.a) || (q.i && q.i < dims[q.a] - 1 && dims[q.a] > 8)) continue; const str0 = String(q.i + 1), tw = Math.ceil(G.tw(str0, 'small')) + 2, side = q.ny > 0 ? 1 : -1;
         const tx = Math.round(q.s[0] - q.nx * 8 * side - tw / 2), ty = Math.round(q.s[1] - q.ny * 8 * side);
@@ -926,7 +929,7 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
     if (!NB) return;
     const band = { x: c.x, y: c.y - NB, w: c.w, h: c.h + 2 * NB }, aw = Math.ceil(G.tw(axes[a], 'small')) + 2, bw = Math.ceil(G.tw(axes[b], 'small')) + 2;
     axisName(id + '.' + key + '.a', a, c.x + c.w - aw, c.y + c.h + 6, aw, band); // (across: under the pad, at its right)
-    axisName(id + '.' + key + '.b', b, c.x, c.y - 6, bw, band); // (up: over the pad, at its left)
+    axisName(id + '.' + key + '.b', b, c.x, c.y - 6, bw, { x: c.x, y: band.y, w: Math.max(c.w, x + w - c.x - 1), h: band.h }); // (up: over the pad, at its left; a long name runs on over the band beside it, inside the cube)
   }
   /** the face (LADDER: 40 to 70 px): the point on one face, X across and Y up, the whole picture; no lattice, no names */
   function face() {
@@ -1009,12 +1012,15 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
       G.alpha(1);
       if (!mine || !pe) return;
       const P = pe;
-      pts.forEach((q, i) => { if (!q) return; const pid = id + '.fp' + i, g = grabOf(9), o2 = (g - 1) / 2;
+      // (each place twice, as in the other views: its reach, 4 px past it, under them all; then its own square, PIX.grab,
+      // over them: where places crowd, a press on one is that one's)
+      const hand = (/** @type {number[]} */ q, /** @type {number} */ i, /** @type {number} */ g) => { const pid = id + '.fp' + i, o2 = (g - 1) / 2;
         K.region(q[0] - o2, q[1] - o2, g, g, { id: pid, focus: id, float: true, cursor: 'hand', cmd: P.cmds[1], cmds: P.cmds,
           tip: 'Place ' + (i + 1) + (o.read && (o.read(pl[i].x, pl[i].y, pl[i].z) || {}).label ? ', ' + (/** @type {CubeRead} */ (o.read(pl[i].x, pl[i].y, pl[i].z))).label : '') + (canDel ? '. Drag it, or double-click to take it off' : '. Drag it'),
           down: () => select(i), move: (mx, my) => { const d = K.drag; if (!d || !d.moved) return; const p = under(mx, my), now = pl[i]; if (p && idxOf(p).join() !== idxOf([now.x, now.y, now.z]).join()) P.move(i, p, merge()); },
-          dbl: () => { if (canDel && P.del && pl.length > 1) { P.del(i); select(Math.max(0, i - 1)); } } });
-      });
+          dbl: () => { if (canDel && P.del && pl.length > 1) { P.del(i); select(Math.max(0, i - 1)); } } }); };
+      pts.forEach((q, i) => { if (q) hand(q, i, grabOf(9)); });
+      pts.forEach((q, i) => { if (q) hand(q, i, PIX.grab); });
       // the moves from the selected place: an arrow to each place a move goes, a button where it lands
       const from = sel >= 0 ? pts[sel] : null;
       if (from && o.moves) o.moves.forEach((mv, q) => { const to = spots([{ x: mv.to[0], y: mv.to[1], z: mv.to[2] }])[0]; if (!to) return;
@@ -1131,9 +1137,12 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
 // and a right-click still offers MODULATE and AUTOMATE), what is read at the point drawn large, the page's own rows
 // (o.extra(x, y, w): the height they took) and the song's PATHS (o.library, K.paths' options). A drag with Shift moves a
 // tenth of the speed; the arrow keys take single steps (Shift with up and down: the third axis). Its corner control,
-// Escape or a click outside close it, and the page is as it was. By touch (opt.touch, LO-RES) it fills the screen: the
-// cube in SLICES under the finger and the fields a finger's size (opt.num: LO.num), opt.row high
-/** @param {Rect} R @param {{ touch?: number, row?: number, num?: (id: string, x: number, y: number, w: number, h: number, o: any) => void }} [opt] */
+// Escape or a click outside close it, and the page is as it was. By touch (opt.touch, LO-RES) R is the whole screen,
+// transport and tabs covered: a band over it with the cube's name and BACK (opt.btn: LO.btn), the one way back; the
+// cube in SLICES under the finger and the fields a finger's size (opt.num: LO.num), opt.row high. A field whose axis
+// has named places (an LFO's shapes, a chord's kinds: no digit in any) is a pick list of them (o.picks); else a number
+// typed in the field's own units (o.parse)
+/** @param {Rect} R @param {{ touch?: number, row?: number, num?: (id: string, x: number, y: number, w: number, h: number, o: any) => void, btn?: (id: string, x: number, y: number, w: number, h: number, o: any) => void }} [opt] */
 function overlay(R, opt = {}) {
   const u = U(), fid = u.cubeFocus, f = FOCUS; FOCUS = null;
   if (fid && (!f || f.id !== fid)) u.cubeFocus = null; // (its page did not draw it this frame: gone, so closed)
@@ -1142,12 +1151,17 @@ function overlay(R, opt = {}) {
   const o = f.o, lo = !!opt.touch, gap = lo ? 2 : 8, rowH = opt.row || K.H, col = /** @type {Colour} */ (o.col || 'g9');
   const all = viewsOf(Object.assign({}, o, { views: undefined })), title = (o.title ? o.title + ' · ' : '') + 'THE CUBE, LARGE';
   const close = () => C().exec('cube.focus', { id: fid });
-  G.alpha(0.72); G.fill(R.x, R.y, R.w, R.h, 'black'); G.alpha(1);
+  if (!lo) { G.alpha(0.72); G.fill(R.x, R.y, R.w, R.h, 'black'); G.alpha(1); }
   K.region(R.x, R.y, R.w, R.h, { id: fid + '.fx.away', modal: true, cmd: 'cube.focus', args: { id: fid }, tip: lo ? title : 'Click outside to go back to the page as it was', click: lo ? undefined : close });
   const m = lo ? 0 : 8, P = { x: R.x + m, y: R.y + m, w: R.w - 2 * m, h: R.h - 2 * m };
   /** @type {Rect} */
   let r;
-  if (lo) { G.fill(P.x, P.y, P.w, P.h, 'face'); r = { x: P.x + 2, y: P.y + 2, w: P.w - 4, h: P.h - 4 }; }
+  if (lo) { const top = rowH + 3, bw = Math.max(rowH * 2 + 12, Math.ceil(G.tw('BACK', 'small')) + 30); // (the band: its name, and BACK at its right, as a list's close)
+    G.fill(P.x, P.y, P.w, P.h, 'face'); G.fill(P.x, P.y, P.w, top, 'g2');
+    K.elide(fid + '.fx.t', P.x + 6, P.y + top / 2, P.w - bw - 12, o.title || 'THE CUBE', 'white', G.tw(o.title || 'THE CUBE', 'title') <= P.w - bw - 12 ? 'title' : 'small');
+    const bo = { cmd: 'cube.focus', args: { id: fid }, label: 'BACK', icon: 'left', tip: 'Back to the page as it was', click: close };
+    if (opt.btn) opt.btn(fid + '.fx.back', P.x + P.w - bw - 2, P.y + 1, bw, rowH, bo); else K.button(fid + '.fx.back', P.x + P.w - bw - 2, P.y + 1, bw, rowH, bo);
+    r = { x: P.x + 2, y: P.y + top + 2, w: P.w - 4, h: P.h - top - 4 }; }
   else { r = K.panel(P.x, P.y, P.w, P.h, title, { own: col, icon: 'cube16' }); K.region(P.x, P.y, P.w, P.h, { id: fid + '.fx.bg', tip: title }); }
   const cw = lo ? clamp(Math.round(r.w * 0.36), 96, 140) : clamp(Math.round(r.w * 0.27), 180, 250), mw = r.w - cw - gap, cx = r.x + mw + gap;
   // ---- the cube: the main view (its own strip: WANDER, RETRACE, REC, the view), SLICES beside it, the RIBBON under
@@ -1168,7 +1182,7 @@ function overlay(R, opt = {}) {
   let yy = r.y;
   if (o.points && st && st.psel != null && o.points[st.psel] && o.points[st.psel].name) { K.label(fid + '.fx.who', cx, yy + 6, cw, String(o.points[st.psel].name), 'ink', 'small'); yy += 12; }
   if (B) B.forEach((b, a) => { if (!b || b.disabled) return; // (enabled as the point is: a value it sets, whatever its command's args say alone)
-    const fo = Object.assign({}, b, { label: lo ? axes[a] : G.fit(axes[a], Math.round(cw * 0.45), 'small'), disabled: false }); if (b.put) fo.set = (/** @type {number} */ v) => b.put(v); // (by touch the field says its name whole, over its value if need be)
+    const fo = Object.assign({}, b, { label: lo ? axes[a] : G.fit(axes[a], Math.round(cw * 0.45), 'small'), disabled: false }); if (b.put) fo.set = (/** @type {number} */ v) => b.put(v, 'cube.fx:' + fid + ':' + K.now()); // (by touch the field says its name whole, over its value if need be; a value put in several commands, one undo)
     // (in the field's own units, as the strip says it: SAW UP, 4 IN 32, MAJOR 3RDS; typed, those words or their number)
     if (!b.fmt && ((o.fmt || [])[a] || (Array.isArray(b.opts) && b.opts.length))) { const unit = (/** @type {number} */ v) => said(o, a, clamp((v - b.min) / ((b.max - b.min) || 1), 0, 1) * 127, B), st0 = b.step || 1;
       fo.fmt = unit; fo.parse = (/** @type {string} */ t) => { const T = String(t).trim().toUpperCase(), n = K.parseNum(T), nd = Math.max(1, ((o.dims || [])[a] | 0) || 1), wr = !!(o.wrap || [])[a];
@@ -1177,6 +1191,11 @@ function overlay(R, opt = {}) {
         const by = (/** @type {(s: string) => boolean} */ f) => { const ok = vs.filter(v => f(unit(v).toUpperCase())), own = ok.filter((v, i) => vs.indexOf(v) < nd); return (own.length ? own : ok).sort((p, q) => Math.abs(p - b.get()) - Math.abs(q - b.get()))[0]; };
         const same = by(s => s === T); if (same != null) return same;
         const num = isFinite(n) ? by(s => K.parseNum(s) === n) : undefined; return num != null ? num : n; }; }
+    // (by touch, an axis whose places all have names: a list of them to pick from, not a number to type)
+    if (lo) { const say = fo.fmt || b.fmt, nd = Math.max(1, ((o.dims || [])[a] | 0) || 1), wr = !!(o.wrap || [])[a];
+      const vs = nd > 1 ? Array.from({ length: nd }, (_, i) => b.min + lattice(i, nd, wr) / 127 * (b.max - b.min)) : Array.isArray(b.opts) ? b.opts.map((/** @type {any} */ _, /** @type {number} */ i) => b.min + i * (b.step || 1)) : [];
+      const picks = say ? vs.map(v => ({ v, label: String(say(v)) })).filter((p, i, all) => all.findIndex(q => q.label === p.label) === i) : [];
+      if (picks.length > 1 && picks.every(p => p.label && !/\d/.test(p.label))) fo.picks = picks; }
     if (lo && opt.num) opt.num(fid + '.fx.f' + a, cx, yy, cw, rowH, fo); else K.field(fid + '.fx.f' + a, cx, yy, cw, K.H, fo);
     yy += (lo ? rowH : K.H) + (lo ? 2 : 4); });
   const at = st ? st.at : [0, 0, 0], rd = o.read ? o.read(at[0], at[1], at[2]) : null;

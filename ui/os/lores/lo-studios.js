@@ -67,7 +67,7 @@ const padRow = (pad, part, live) => ({ h: pad.rows.length * 26 + 2, draw: (/** @
 } });
 
 /** what the step is about, as rows, and the step's own buttons while it is your turn
- * @param {any} spec @param {any} st @returns {{ rows: any[], mine: any[], start: string, hint?: string, hintCol?: Colour }} */
+ * @param {any} spec @param {any} st @returns {{ rows: any[], mine: any[], start: string, hint?: string, hintCol?: Colour, lead?: boolean }} */
 function surface(spec, st) {
   const ph = U.room.phase, live = ph === 'do', rows = /** @type {any[]} */ ([]), again = { cmd: 'room.show', label: 'SHOW ME' };
   const play = (/** @type {string} */ cmd, /** @type {boolean} */ on, /** @type {string} */ label = 'PLAY') => ({ cmd, label: on ? 'STOP' : label, icon: on ? 'stop' : 'play' });
@@ -127,6 +127,7 @@ function surface(spec, st) {
       if (kind === 'rule') rows.push({ row: ['MIX', 'STEP'].map((lab, v) => B('op.value', { k: 0, key: 'rule', value: v }, lab, null, { on: (op.rule | 0) === v })) });
     } else if (q.kind === 'lfo' && q.lfo) { // (LFO 1's cube a finger's way, LO.cube: its shapes the big buttons)
       rows.push(...LO.cube('lo.rm.lfo', V.lfoCube(q.lfo, 0, true), { h: 84, cols: 3 }), { text: 'BENT ' + Math.min(q.bent, need) + ' OF ' + need, col: q.bent >= need ? 'plusDk' : 'ink' });
+      return { rows, mine: [play('room.play', A.playing()), again], start: 'room.try', lead: true }; // (the cube first: it and its nine shapes in view as it comes, the words under it)
     } else if (q.kind === 'harmony') {
       const pr = M.song.progs[0], last = pr ? pr.chords.length - 1 : 0;
       rows.push({ text: pr ? pr.chords.slice(-6).map(c => window.S88Chords.name(c, M.song)).join(' ') : '', col: 'ink' });
@@ -184,7 +185,7 @@ function room(r, p) {
     actions: [{ id: 'lo.rm.more', o: { cmd: 'lo.sheet', args: { kind: 'room' }, icon: 'more16', tip: 'Its steps, the lesson put away, the editor', leads: ['room.step', 'room.back', 'room.lesson', 'room.counts', 'room.edit', 'room.fresh', 'room.copy', 'room.genre'] } }] }));
   const w = LO.textW(b), rows = /** @type {any[]} */ ([]), s = fin ? { rows: [], mine: [], start: '' } : surface(spec, st);
   /** the one sentence for now: large where three lines hold it @param {string} say @param {Colour} col */
-  const sentence = (say, col) => { const big = G.wrap(say, w - 4, 'title'), font = big.length <= 3 ? 'title' : 'small', lines = font === 'title' ? big : G.wrap(say, w - 4, 'small').slice(0, 6), lh = font === 'title' ? 18 : 12;
+  const sentence = (say, col) => { say = LO.touchWords(say); const big = G.wrap(say, w - 4, 'title'), font = big.length <= 3 ? 'title' : 'small', lines = font === 'title' ? big : G.wrap(say, w - 4, 'small').slice(0, 6), lh = font === 'title' ? 18 : 12;
     rows.push({ h: lines.length * lh + 2, draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ ww) => lines.forEach((l, i) => K.elide('lo.rm.say' + i, x + 2, y + lh / 2 + i * lh, ww - 4, l, col, font)) }); };
   let btns = /** @type {any[]} */ ([]);
   if (fin) {
@@ -195,11 +196,13 @@ function room(r, p) {
     s.rows.forEach(x => rows.push(x)); btns = s.mine.filter(q => q.cmd !== 'room.show').concat([{ cmd: 'room.lesson', label: 'THE LESSON' }]);
   } else {
     const course = spec.surface === 'counterpoint' && A.course ? A.course() : null, ask = st.ask || (course && course.task) || '';
+    // (a step whose cube leads, LFO 1's: the cube and its shapes first, in view as it comes; the step's words under it)
+    if (s.lead && ph !== 'recap') s.rows.forEach(x => rows.push(x));
     rows.push({ head: (k + 1) + ' OF ' + steps.length + ' · ' + String(st.goal).toUpperCase() });
     sentence(ph === 'recap' ? st.recap : ph === 'show' ? (U.room.said || 'Watch and listen. The studio puts everything back when it is done.') : ask || 'Watch it done once, then try it yourself.', ph === 'show' ? 'g5' : 'ink');
     if (ph === 'recap' && U.room.found) rows.push({ text: 'YOU FOUND THIS YOURSELF, BEFORE THE LESSON ASKED.', col: 'plusDk' });
-    s.rows.forEach(x => rows.push(x));
-    if (s.hint) rows.push({ text: s.hint, col: s.hintCol || 'recDk' });
+    if (!s.lead || ph === 'recap') s.rows.forEach(x => rows.push(x));
+    if (s.hint) rows.push({ text: LO.touchWords(s.hint), col: s.hintCol || 'recDk' });
     if (U.room.counts && ph === 'do') rows.push({ text: U.room.touches + (U.room.touches === 1 ? ' TOUCH' : ' TOUCHES') + ' · ' + Math.round((Date.now() - U.room.t0) / 1000) + ' S', col: 'g5' });
     if (U.room.counts && ph === 'recap' && U.room.stats[k]) rows.push({ text: U.room.stats[k].touches + (U.room.stats[k].touches === 1 ? ' TOUCH' : ' TOUCHES') + (U.room.stats[k].secs ? ', ' + U.room.stats[k].secs + ' S' : ''), col: 'g5' });
     if (ph === 'goal') btns = [{ cmd: 'room.show', label: 'SHOW ME', primary: true }].concat(s.start ? [any({ cmd: s.start, label: s.start === 'room.try' ? 'MY TURN' : 'START', icon: s.start === 'room.try' ? 'hand' : 'play' })] : []);

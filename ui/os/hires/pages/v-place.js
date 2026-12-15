@@ -27,7 +27,8 @@ V.placeCube = () => {
     const o = mg ? { merge: mg } : {}, key = KEYS[a], val = a === 0 ? P.az(v) : a === 1 ? P.m(v) : P.el(v);
     if (A.placeOf(V.tr()).render === 'OFF') C.exec('place.render', { value: 'PHONES' }, o); // (a track moved is heard where it is moved to)
     C.exec('place.value', { key, value: val }, o); };
-  const pb = (/** @type {number} */ a) => ({ get: () => at(A.placeOf(V.tr()))[a], set: (/** @type {number} */ v) => put(a)(v, undefined), min: 0, max: 127, cmd: 'place.value', args: { key: KEYS[a] }, put: put(a) });
+  // (a track not yet placed: heard where it is put and put there, one undo step either way)
+  const pb = (/** @type {number} */ a) => ({ get: () => at(A.placeOf(V.tr()))[a], set: (/** @type {number} */ v) => put(a)(v, 'place.set:' + K.now()), min: 0, max: 127, cmd: 'place.value', args: { key: KEYS[a] }, put: put(a) });
   const marks = s.tracks.map((q, i) => ({ q: A.placeOf(q), i })).filter(o => o.i !== t && o.q.render !== 'OFF').map(o => ({ name: s.tracks[o.i].name, at: at(o.q) }));
   return { dims: [8, 5, 3], wrap: [true, false, false], axes: ['AZIMUTH', 'DISTANCE', 'HEIGHT'], col, title: tr.name, read: (x, y, z) => heard(x, y, z), point: [pb(0), pb(1), pb(2)], marks,
     fmt: [v => { const az = P.az(v); return Math.abs(az) >= 175 ? 'BEHIND' : az ? (az < 0 ? 'L' : 'R') + Math.abs(az) : 'AHEAD'; }, v => P.m(v) + ' M', v => P.el(v) + '°'],
@@ -43,7 +44,7 @@ function stagePoints() {
   const pb = (/** @type {number} */ t, /** @type {number} */ a) => { const put = (/** @type {number} */ v, /** @type {string | undefined} */ mg) => { if (U.track !== t) V.selectTrack(t); const o = mg ? { merge: mg } : {};
       if (A.placeOf(V.tr()).render === 'OFF') C.exec('place.render', { value: 'PHONES' }, o);
       C.exec('place.value', { key: KEYS[a], value: a === 0 ? P.az(v) : a === 1 ? P.m(v) : P.el(v) }, o); };
-    return { get: () => at(A.placeOf(M.song.tracks[t]))[a], set: (/** @type {number} */ v) => put(v, undefined), put, min: 0, max: 127, cmd: 'place.value', args: { key: KEYS[a] } }; };
+    return { get: () => at(A.placeOf(M.song.tracks[t]))[a], set: (/** @type {number} */ v) => put(v, 'place.set:' + K.now()), put, min: 0, max: 127, cmd: 'place.value', args: { key: KEYS[a] } }; };
   const ts = s.tracks.map((_, t) => t).filter(t => t === t0 || A.placeOf(s.tracks[t]).render !== 'OFF');
   return { marks: [], chosen: ts.indexOf(t0), choose: j => { const t = ts[j]; if (t != null && t !== U.track) V.selectTrack(t); },
     points: ts.map(t => ({ id: 't' + t, name: s.tracks[t].name, col: /** @type {Colour} */ (G.TRACK[t % 8]), point: [0, 1, 2].map(a => pb(t, a)), live: t === t0 ? V.placeCube().live : null })) };

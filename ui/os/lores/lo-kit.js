@@ -53,7 +53,7 @@ LO.title = (x, y, w, s, c = 'ink') => K.elide('lo.h:' + s, x, y, w, s, c, 'title
 LO.head = (id, x, y, w, s, ink = 'g4') => { K.elide(id, x + 2, y + 6, w - 4, s, ink, 'small'); const tw = Math.min(w - 4, Math.ceil(G.tw(s, 'small'))); G.fill(x + tw + 8, y + 6, Math.max(0, w - tw - 10), 1, 'faceLo'); };
 
 // what a value control carries for the long press (TYPE, RESET) and the number pad: o is C.bind's
-const valueHooks = (/** @type {LoNumOpts} */ o) => ({ get: o.get, set: (/** @type {number} */ v) => { v = clamp(Math.round(v / (o.step || 1)) * (o.step || 1), o.min, o.max); if (v !== o.get()) o.set(v); }, min: o.min, max: o.max, def: o.def, step: o.step || 1, fmt: o.fmt, dest: o.dest });
+const valueHooks = (/** @type {LoNumOpts} */ o) => ({ get: o.get, set: (/** @type {number} */ v) => { v = clamp(Math.round(v / (o.step || 1)) * (o.step || 1), o.min, o.max); if (v !== o.get()) o.set(v); }, min: o.min, max: o.max, def: o.def, step: o.step || 1, fmt: o.fmt, dest: o.dest, parse: o.parse });
 
 // a number, its value large: a drag to the right raises it (left lowers it; up and down scroll the list it is in), a
 // tap opens the number pad. o is C.bind's (and label)
@@ -67,10 +67,13 @@ LO.num = (id, x, y, w, h, o) => {
   else K.elide(id + '.v', x + 3, y + (o.label ? (big ? h / 2 + 5 : h - 7) : h / 2), w - 6, vs, off ? K.GHOST.ink : act ? 'white' : 'ink', big ? 'title' : 'small', 'center');
   if (off) return K.ghostRegion(id, x, y, w, h, o, 'field');
   const hk = valueHooks(o), step = hk.step, range = (o.max - o.min) || 1;
-  return K.region(x, y, w, h, Object.assign(hk, { id, cursor: 'ew', kind: 'field', axis: 'x', cmd: o.cmd, args: o.args, tip: o.tip || 'A value',
+  return K.region(x, y, w, h, Object.assign(hk, { id, cursor: 'ew', kind: 'field', axis: 'x', cmd: o.cmd, args: o.args, tip: o.tip || 'A value', picks: o.picks,
     down: () => { /** @type {KitDrag} */ (K.drag).v0 = o.get(); },
     move: (/** @type {number} */ mx) => { const d = /** @type {KitDrag} */ (K.drag); if (!d.lock) { if (Math.abs(mx - d.x0) < 5) return; d.lock = 1; } const per = o.pixelsPerStep ?? Math.max(2, Math.min(12, 160 / (range / step))); hk.set(d.v0 + Math.round((mx - d.x0) / per) * step); },
-    click: (/** @type {number} */ mx, /** @type {number} */ my, /** @type {KitDrag | undefined} */ d) => { if (d && d.moved) return; LO.numpad(o.label || o.tip || 'A VALUE', hk); },
+    click: (/** @type {number} */ mx, /** @type {number} */ my, /** @type {KitDrag | undefined} */ d) => { if (d && d.moved) return;
+      // (named places: the list of them, the kit's menu over the screen; else the number pad, in the field's own units)
+      const ps = o.picks; if (ps && ps.length) { K.openMenu(id, x, y + h, w, ps.map(p => p.label), ps.findIndex(p => p.label === vs), i => { if (ps[i] && ps[i].v !== o.get()) o.set(ps[i].v); }, undefined, o.cmd); if (K.menu && o.label) K.menu.title = String(o.label); return; }
+      LO.numpad(o.label || o.tip || 'A VALUE', hk); },
     wheel: (/** @type {number} */ dd) => hk.set(o.get() + dd * step) }));
 };
 // a value as a bar the width of the row (the machine's bar, K.bar, at a finger's size): drag along it or tap where it
@@ -277,7 +280,7 @@ LO.drawNumpad = () => {
       if (k === 'DEL') P.s = P.s.slice(0, -1);
       else if (k === 'CANCEL') U.lo.numpad = null;
       else if (k === 'RESET') { if (h.def != null) h.set(h.def); U.lo.numpad = null; }
-      else if (k === 'OK') { const v = parseFloat(P.s); if (P.s !== '' && isFinite(v)) h.set(v); U.lo.numpad = null; K.onEdit(); }
+      else if (k === 'OK') { const v = h.parse ? h.parse(P.s) : parseFloat(P.s); if (P.s !== '' && isFinite(v)) h.set(v); U.lo.numpad = null; K.onEdit(); } // (in the field's own units: 4 is 4 OF 32)
       else if (k === '-') P.s = P.s.startsWith('-') ? P.s.slice(1) : '-' + P.s;
       else if (P.s.length < 8 && !(k === '.' && P.s.includes('.'))) P.s += k;
     };
@@ -465,8 +468,12 @@ function placeButton(id, x, y, w, h, desc, pl, mark, col, named) {
   if (held && mark && !d.long && K.now() - d.t0 >= 400) { d.long = true; mark(pl.at); } // (held: marked, before the long press's card)
   const rd = desc.read ? desc.read(pl.at[0], pl.at[1], pl.at[2]) : null, here = (desc.point || []).every((b, a) => !b || Math.abs(placeVal(b, pl.at[a]) - b.get()) <= (b.step || 1));
   K.bevel3(x, y, w, h, held, here ? 'white' : 'g12'); if (here) G.frame(x, y, w, h, col, 2);
-  if (rd && rd.wave && w >= 30 && !named) { const fn = rd.wave; G.waveArt(q => fn(q), x + 4, y + 3, w - 8, h - 6, here ? col : 'g4', 1); }
-  else K.elide(id + '.n', x + 3, y + h / 2, w - 6, rd && rd.label && !named ? rd.label : pl.name, 'ink', 'small', 'center');
+  // (its name whole, a word a line where the button is tall and narrow, or a shorter true one, 3/8 for 3 IN 8; never
+  // cut: none fits, its picture, or nothing written)
+  const LH = 11, lines = [rd && rd.label && !named ? rd.label : pl.name, !named && rd ? rd.short : null, pl.short].map(s => s ? G.wrap(String(s), w - 6, 'small') : [])
+    .find(ls => ls.length && ls.length * LH <= h - 4 && ls.every(l => G.tw(l, 'small') <= w - 6));
+  if (rd && rd.wave && (w >= 30 || !lines) && !named) { const fn = rd.wave; G.waveArt(q => fn(q), x + 4, y + 3, w - 8, h - 6, here ? col : 'g4', 1); }
+  else if (lines) lines.forEach((l, i) => K.label(id + '.n' + (i || ''), x + 3, Math.round(y + h / 2 + (i - (lines.length - 1) / 2) * LH), w - 6, l, 'ink', 'small', 'center'));
   const b0 = (desc.point || []).find(Boolean), own = pl.cmd ? { cmd: pl.cmd, args: pl.args || {} } : null;
   K.region(x, y, w, h, { id, cursor: 'finger', cmd: own ? own.cmd : b0 ? b0.cmd : 'cube.view', args: own ? own.args : b0 ? b0.args : { id }, tip: pl.tip || pl.name + ': tap to go there' + (mark ? ', hold to add it to the path' : ''),
     click: (/** @type {number} */ mx, /** @type {number} */ my, /** @type {KitDrag | undefined} */ dd) => { if (dd && dd.moved) return; if (own) C.exec(own.cmd, own.args); else LO.cubeJump(desc, pl.at); } });

@@ -1282,8 +1282,8 @@ and `K.cube.state(id).m` holds what the frame drew, read back by the tests.
 **EXPAND.** Every cube 40 px or larger (not the CUBE page's four views, which are the cube large) has a 13 px EXPAND
 square at its top right; it, or Enter, runs `cube.focus {id}`. On LO-RES it is a button beside REC and WANDER in
 `LO.cube` (a column of squares beside the places when the row is too low for both), not on the cube. The page still draws its cube, which leaves a place
-holder and its description; `K.cube.overlay(R)`, called by the screen after the page (main.js, and LO.frame with
-finger sizes), lays that cube over the page as a modal layer: WIRE (its own view and turn, under `id.fx`, so the page's
+holder and its description; `K.cube.overlay(R)`, called by the screen after the page (main.js; LO.frame after the transport and
+the tabs, over the whole screen, with finger sizes), lays that cube over the page as a modal layer: WIRE (its own view and turn, under `id.fx`, so the page's
 come back as they were), SLICES and the RIBBON; down the right a K.field per axis bound as the point is (`LO.num` on
 LO-RES), what is read large, `o.extra(x, y, w)` (SOUND's oscillator: the set, level, PATH, MIX or STEP, WRAP, ORIGIN;
 the filter: its kind, shape and drive) and `K.paths` with `o.library` (the filter's drop). Shift drags at a tenth;
@@ -1291,8 +1291,8 @@ arrows step the bound value. Escape (`K.cubeKey`, before the keys go to the focu
 click outside closes it. `cube.wide`, `filter.wide`, `A.cubeWideOp`, `A.filterWide`, `U.cubeWide` and SOUND's
 `cubeFocus`/`filterFocus` are gone. The text and overlap lints treat a modal region as hiding what was drawn under it.
 
-Left: on LO-RES MIX's STAGE a typed place for a track not yet placed is two undo steps (PLACE's own render, then the
-place), as a drag of it already was. GENRE's and DJ's cubes set values the song's history does not keep.
+GENRE's and DJ's cubes set values the song's history does not keep. (A typed place on MIX's STAGE for a track not yet
+placed is one undo step now: below.)
 
 ## What is built: the LFO cube, and the path gaps (2026-12-14)
 
@@ -1334,3 +1334,35 @@ glyph. LO-RES MOD: `LO.cube`, its nine shapes three by three a finger each (`o.c
 **Not built.** An LFO's DRAWN steps as a path; a generator as a corner of a meta cube; the fan-out needs a hover, so
 LO-RES (touch) has none (its MIX stage shows one track's point, so nothing there overlaps). (The test `arrange: FORM
 ... a click on a scene adds a section` passes again: a click on a free scene's mark adds that mark, the nearest.)
+
+## What is built: EXPAND and cubes by touch, finished (2026-12-14)
+
+- **The whole screen.** On LO-RES `K.cube.overlay` is called by LO.frame after the transport and the tabs, with the
+  screen's rect: they are covered and out of reach. A band at the top names the cube and holds BACK (`<id>.fx.back`,
+  LO.btn, a finger's size, `cube.focus`), the one way back; the overlay's main cube has no corner square by touch.
+- **Typing agrees with what is shown.** A field (`LO.num`) whose axis's places all have names (no digit in any: an LFO's
+  nine shapes) carries `picks`, and a tap opens the kit's menu over the screen (`K.openMenu`, LO.drawMenu) titled with the
+  axis; a pick is that place exactly, one undo. Any other field opens the number pad, which reads the typed number through
+  the field's own `parse` (`valueHooks.parse`): 3 on DISTANCE is 3 M, not 3 of 127.
+- **One undo.** The overlay's fields put a value that is several commands (`b.put`) under one merge key, and PLACE's
+  point does too (`V.placeCube`, `stagePoints`): a typed or picked place for a track not yet placed (PLACE on, then the
+  place) is one undo step.
+- **The CUBES studio by touch.** Its words go through `LO.touchWords` (Click is Tap, as the tips are). The LFO step
+  (`lead` from `surface`) puts LFO 1's cube and its nine shapes first, in view as it comes, the step's words under it.
+- **Names.** WIRE draws an axis's name out past its corner or not at all (`axisName(..., past)`): one the box would push
+  down onto the cube's top (the singer's VOWEL on LO-RES THROAT; the column beside it says VOWEL) is not drawn. Every
+  axis name stays inside the cube's own box (a SLICES pad's up name may run on over the band beside it): FORM's NOTES A
+  BAR, upright on LO-RES, no longer runs across WANDER. A named
+  place's button by touch says its name whole, a word a line where it is tall and narrow (3 / IN / 64 on NOTES), or a
+  shorter true one (`CubeRead.short`, `LoCubePlace.short`: 3/64), else its picture; never cut short.
+- **FRAMES' places** are grabbed as in the other views: each its reach (`grabOf(9)`) under all, then its own `PIX.grab`
+  square over them, so places crowded into one cell stay apart.
+
+Tested: tests/ui/lores.js (`a cube EXPANDed fills the whole screen...`, `SOUND THROAT...`, the CUBES studio's LFO step
+and its words, NOTES' place names), tests/ui/cube-pages.js (LO-RES EXPAND: the whole screen, BACK), tests/ui/cube-kit.js
+(`FRAMES' places have the two-layer grab`).
+
+**Not built.** The rhythm cube's and the operator's axes have no units of their own (they show 0 to 127, and the pad takes
+that); AZIMUTH's places (L45, R90) are numbers with a side, and the pad has no L or R: a typed 45 is the side nearer the
+point. The fan-out of points that stand on one another still needs a hover, so LO-RES has none.
+

@@ -42,6 +42,8 @@ interface LoSheetDef { per?: number; title: string; items: LoItem[] }
 interface LoValueHooks {
   get: () => number; set: (v: number) => void; min: number; max: number; def?: number; step?: number;
   fmt?: ((v: number) => string) | null; dest?: RouteDest | null; tip?: string;
+  /** a typed text as the value, in the field's own units (else parseFloat) */
+  parse?: ((t: string) => number) | null;
 }
 /** a value control's binding (C.bind's, and a label) */
 interface LoNumOpts {
@@ -49,6 +51,10 @@ interface LoNumOpts {
   get: () => number; set: (v: number) => void; min: number; max: number; def?: number; step?: number;
   fmt?: ((v: number) => string) | null; dest?: RouteDest | null; label?: string | null; tip?: string; cmd?: string; args?: CommandArgs;
   disabled?: boolean;
+  /** a typed text as the value, in the field's own units */
+  parse?: ((t: string) => number) | null;
+  /** named places to pick from, not a number to type (a tap opens the list) */
+  picks?: { v: number; label: string }[];
 }
 /** a choice (LO.pick): its command, its name, its choices (else the command's) */
 interface LoPickOpts { cmd: string; showIcon?: boolean; args?: CommandArgs; label?: string | null; opts?: (string | LoOpt)[]; fmt?: ((v: number) => string) | null; leads?: string[] | null }
@@ -169,6 +175,7 @@ interface S88LoApi {
   patternUses(places?:PatternPlace[]):{cmd:string;args:CommandArgs;label:string;icon:string;tip:string};
   newNotes(): LoItem[];
   tipOf(h: { tip?: string; cmd?: string } | null | undefined): string;
+  touchWords(s: unknown): string;
   /** the pointer of the last press ('touch', 'mouse', 'pen') */
   pointer?: string;
   targetLint(from?: number): void;
@@ -214,6 +221,6 @@ interface S88LoApi {
 /** LO-RES on the screen (V.lo, ui/os/lores/): its pages, its frame, the mode it starts in */
 interface S88LoRes extends S88LoApi {}
 /** a named place of LO.cube, a big button: a tap goes to at, or runs its own command (a track chosen, a scene added) */
-interface LoCubePlace { name: string; at: number[]; cmd?: string; args?: CommandArgs; tip?: string }
+interface LoCubePlace { name: string; at: number[]; cmd?: string; args?: CommandArgs; tip?: string; short?: string }
 /** a page's own helper: a button as a cell of a form (its command, its args, its label, its icon, more for the button) */
 type LoBtnCell = (cmd: string, args: CommandArgs, label?: string | null, icon?: string | null, o?: ButtonOpts) => LoCell & { btn: ButtonOpts };

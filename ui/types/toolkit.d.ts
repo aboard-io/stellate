@@ -849,7 +849,7 @@ declare var S88K: S88KitApi;
 /** a cube's view: the wire cube, three flat faces, the lattice laid flat, a path in time, a wrapped plane tiled */
 type CubeViewName = 'wire' | 'slices' | 'frames' | 'ribbon' | 'torus';
 /** what is at a place of a cube: a wave (one cycle, -1..1), a name (a chord), a colour */
-interface CubeRead { wave?: ((p: number) => number) | null; label?: string; col?: Colour }
+interface CubeRead { wave?: ((p: number) => number) | null; label?: string; col?: Colour; /** a shorter true name (3/8 for 3 IN 8), where the label does not fit */ short?: string }
 /** a place of a path, 0..127 on each axis; time in ms to reach it from the one before (or sync, a note length) */
 interface CubePlace { x: number; y: number; z: number; time?: number; sync?: number; smooth?: number }
 /** a path drawn through a cube. live: where it is now ([x, y, z, from, to, f], the engine's pathPos), its own moving point

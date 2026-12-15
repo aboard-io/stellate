@@ -319,7 +319,7 @@ function sheet() {
 // ======================================================================= what a thing does: a long press, or ? then a tap
 // (in the words of a finger: a tap, a double tap). A value's card can also type it (the number pad), reset it, and
 // modulate or automate it: what a right-click does on HI-RES.
-const touchWords = (/** @type {unknown} */ s) => String(s).replace(/[Dd]ouble-click/g, m => m[0] === 'D' ? 'Double-tap' : 'double-tap').replace(/[Rr]ight-click/g, m => m[0] === 'R' ? 'Press and hold' : 'press and hold').replace(/\b([Cc])lick(s?)\b/g, (m, c, p) => (c === 'C' ? 'Tap' : 'tap') + p);
+const touchWords = LO.touchWords = (/** @type {unknown} */ s) => String(s).replace(/[Dd]ouble-click/g, m => m[0] === 'D' ? 'Double-tap' : 'double-tap').replace(/[Rr]ight-click/g, m => m[0] === 'R' ? 'Press and hold' : 'press and hold').replace(/\b([Cc])lick(s?)\b/g, (m, c, p) => (c === 'C' ? 'Tap' : 'tap') + p);
 LO.tipOf = h => touchWords((h && (h.tip || (h.cmd && C.tipOf(h.cmd)))) || '');
 // A new touch dismisses the previous message. Keep any feedback the tap itself produces.
 let dismissedToast=K.toast;
@@ -425,13 +425,16 @@ LO.frame = () => {
       G.fill(R.x, R.y, R.w, R.h, 'face');
       G.clip(R.x, R.y, R.w, R.h);
       const h0 = K.hits.length;
-      try { page.draw(R, page); K.cube.overlay(R, { touch: LO.MIN, row: LO.ROW, num: LO.num }); } finally { G.unclip(); } // (a cube laid over it, EXPAND: the screen)
+      try { page.draw(R, page); } finally { G.unclip(); }
       boundsLint(h0, R);
       if (!window.S88App.help.tut()?.steps.every(s=>s.touch)) tabBar();
       else G.fill(0,TABY,W,H-TABY,'g2');
     }
   } catch (err) { G.text(8, 60, 'ERROR: ' + /** @type {Error} */ (err).message, 'rec', 'small'); V.errors.push(String(err && /** @type {Error} */ (err).stack || err)); if (typeof console !== 'undefined') console.error(err); }
   try { transport(); } catch (err) { V.errors.push(String(err && /** @type {Error} */ (err).stack || err)); }
+  // a cube laid over the whole screen, EXPAND (K.cube.overlay): the transport and the tabs under it, its band's BACK the way back
+  if (!l.sheet && M.song) try { const h1 = K.hits.length, S = { x: 0, y: 0, w: W, h: H }; if (K.cube.overlay(S, { touch: LO.MIN, row: LO.ROW, num: LO.num, btn: LO.btn })) boundsLint(h1, S); }
+  catch (err) { V.errors.push(String(err && /** @type {Error} */ (err).stack || err)); }
   longPress();
   if (window.S88App.room && window.S88App.room() && !(l.tab === 'more' && l.card === 'studios')) window.S88App.roomTick(); // (a room's step is checked wherever its work is done: its line is written on NOTES)
   V.studyStrip();

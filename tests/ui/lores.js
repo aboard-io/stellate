@@ -2450,6 +2450,59 @@ module.exports = (H, assert) => {
       while (window.S88Doc.canUndo() && json() !== before) V.undo(); V.selectTrack(p);
     });
   };
+  // (docs/HIG.md 13, "Pixel rules": an axis's name whole and clear, or not drawn) THROAT's CUBE, the singer's: WIRE in a
+  // short box, where VOWEL's end is at the top; its name is not pushed down onto the cube's edge (the column beside says it)
+  T['lo-res: SOUND THROAT: the singer\'s cube names its axes out past their corners, or not at all: VOWEL not on the cube\'s top'] = async () => {
+    await lores(async () => {
+      const t = M.song.tracks.findIndex(x => x.name === 'SINGER'); assert(t >= 0, 'the SINGER track'); V.selectTrack(t);
+      C.exec('lo.card', { card: 'sound' }); view('sound', 'throat'); C.exec('voice.show', { v: 2 }); H.frames(3);
+      const st = K.cube.state('lo.vc.cube.k'); assert(st && st.view === 'wire', 'the singer\'s cube, WIRE');
+      const G = window.S88G, sc = G.scale || 1, b = st.box, inBox = q => q.x >= b.x * sc && q.x <= (b.x + b.w) * sc && q.y >= b.y * sc && q.y <= (b.y + b.h) * sc;
+      const names = H.texts.filter(inBox).map(q => q.s); H.frames(1);
+      assert(!names.includes('VOWEL'), 'VOWEL is not written on the cube: ' + JSON.stringify(names));
+      assert(names.includes('EFFORT') && names.includes('REGISTER'), 'EFFORT and REGISTER whole, out past their corners: ' + JSON.stringify(names));
+      assert(H.texts.some(q => q.s === 'VOWEL' && !inBox(q)), 'VOWEL said in the column beside it');
+    });
+  };
+  // (docs/HIG.md 13, "EXPAND", by touch) the cube over the whole screen, the transport and the tabs under it, BACK its one
+  // way back; a field whose axis has names (an LFO's shapes) a pick list of them; a number typed on the pad in the
+  // field's own units (MIX's STAGE: metres); a track not yet placed, placed by a typed value in one undo step
+  T['lo-res: a cube EXPANDed fills the whole screen, BACK a finger\'s way back; named places a pick list, numbers typed in the field\'s units; MIX STAGE\'s typed place one undo'] = async () => {
+    await lores(async () => {
+      const before = json(), p = trackOfMode(0), steps = () => window.S88Doc.history.length, G = window.S88G, W0 = G.W, H0 = G.H;
+      try {
+        V.selectTrack(p); C.exec('lfo.shape', { k: 0, value: 0 }); C.exec('lo.lfo', { k: 0 }); C.exec('lo.card', { card: 'mod' }); view('mod', 'lfo'); H.frames(2);
+        tapId(K.hits.find(h => h.cmd === 'cube.focus').id); assert.strictEqual(U.cubeFocus, 'lo.md.k', 'EXPAND: laid over');
+        // the whole screen: the tabs and the transport under it, out of reach; BACK in the band at the top, a finger's size
+        for (const [x, y] of [[4, H0 - 4], [W0 - 4, H0 - 4], [4, 4], [W0 / 2, 10]]) { const f = K.find(x, y); assert(f && /^lo\.md\.k\.fx\./.test(f.id), 'at ' + x + ',' + y + ' the cube\'s, not the page\'s: ' + (f && f.id)); }
+        const back = hit('lo.md.k.fx.back'); assert(back.w >= LO.MIN && back.h >= LO.MIN && back.y <= 2 && back.x + back.w >= W0 - 4, 'BACK at the top right, a finger\'s size');
+        assert(!H.hit('lo.md.k.expand'), 'no small square at the corner: BACK is the way back');
+        { const bx = K.cube.state('lo.md.k').box; assert(bx.h >= H0 - 40, 'the cube the screen\'s height: ' + JSON.stringify(bx)); }
+        K.lint.clear(); K.overlaps.clear(); H.frames(1); LO.targetLint(); assert.deepStrictEqual([...K.lint.keys(), ...K.overlapCheck()], [], 'its lints');
+        // SHAPE: named places, a list of them; a pick is that shape, one undo
+        const names = ['SINE', 'TRIANGLE', 'SAW UP', 'SAW DOWN', 'SQUARE', 'PULSE', 'STEPS', 'BOUNCE', 'EXPO RISE'], f0 = hit('lo.md.k.fx.f0'); assert(f0.picks && f0.picks.map(q => q.label).join() === names.join(), 'SHAPE: its nine shapes to pick: ' + JSON.stringify(f0.picks && f0.picks.map(q => q.label)));
+        tapId('lo.md.k.fx.f0'); assert(K.menu && !U.lo.numpad, 'a tap: the list, not the number pad'); assert.deepStrictEqual(K.menu.opts, names, 'the list says the shapes');
+        let n = steps(); K.menu.set(4); K.menu = null; H.frames(1);
+        assert.strictEqual(hit('lo.md.k.fx.f0').fmt(hit('lo.md.k.fx.f0').get()), 'SQUARE', 'SQUARE picked'); assert.deepStrictEqual([V.patch().lfo[0].shape, V.patch().lfo[0].pos], [4, M.lfoPlacePos(4)], 'the LFO is SQUARE itself'); assert.strictEqual(steps(), n + 1, 'one undo');
+        tapId('lo.md.k.fx.back'); assert.strictEqual(U.cubeFocus, null, 'BACK: the page again'); assert(K.hits.some(h => h.cmd === 'lo.tab'), 'the tabs again');
+        // MIX's STAGE, a track not yet placed: DISTANCE typed on the pad in metres; heard where it is put and put there, one undo
+        if (V.tr().place) C.exec('place.reset', {});
+        assert.strictEqual(window.S88App.placeOf(V.tr()).render, 'OFF', 'a track not yet placed');
+        LO.go('mix'); view('mix', 'strip'); H.frames(2);
+        U.lo.scr['lo.mx.st'] = { y: 99999, v: 0 }; H.frames(3); // (THE STAGE at the strip's foot: scrolled to the end)
+        const ex = K.hits.find(h => h.cmd === 'cube.focus' && h.args && h.args.id === 'lo.mx.k'); assert(ex && ex.y + ex.h <= LO.R.y + LO.R.h, 'THE STAGE\'s EXPAND in view'); tapId(ex.id); H.frames(1);
+        const fd = hit('lo.mx.k.fx.f1'); assert(!fd.picks, 'DISTANCE: a number'); assert(/ M$/.test(fd.fmt(fd.get())), 'in metres: ' + fd.fmt(fd.get()));
+        const want = fd.fmt(fd.max), num = String(K.parseNum(want)); n = steps();
+        tapId('lo.mx.k.fx.f1'); assert(U.lo.numpad && !K.menu, 'a tap: the number pad'); for (const d of num) tapId('lo.np.' + d); tapId('lo.np.OK');
+        assert.strictEqual(hit('lo.mx.k.fx.f1').fmt(hit('lo.mx.k.fx.f1').get()), want, num + ' typed: ' + want + ', in the field\'s units');
+        assert.notStrictEqual(window.S88App.placeOf(V.tr()).render, 'OFF', 'heard where it is put'); assert.strictEqual(steps(), n + 1, 'placed by a typed value: one undo step');
+        V.undo(); assert.strictEqual(window.S88App.placeOf(V.tr()).render, 'OFF', 'undone, both');
+        // the azimuth's places are not all names (L45, R90): a number too
+        assert(!hit('lo.mx.k.fx.f0').picks, 'AZIMUTH: a number, its places L and R in degrees');
+        tapId('lo.mx.k.fx.back'); assert.strictEqual(U.cubeFocus, null, 'BACK');
+      } finally { U.cubeFocus = null; K.menu = null; U.lo.numpad = null; while (window.S88Doc.canUndo() && json() !== before) V.undo(); V.selectTrack(p); }
+    });
+  };
   T['lo-res: ARRANGE FORM: the scenes a map (the cube, its marks), a button each that adds a section after the chosen one; the form a row of sections, EARLIER and TAKE OUT; one undo each; lints empty'] = async () => {
     await lores(async () => {
       const before = json(), s = () => M.song; LO.go('arrange'); view('arrange', 'form'); U.arrange.at = 0; U.lo.scr['lo.ar.f'] = { y: 0, v: 0 }; H.frames(2);
@@ -2484,6 +2537,10 @@ module.exports = (H, assert) => {
     await lores(async () => {
       const before = json(), p = trackOfMode(0); V.selectTrack(p); LO.go('notes'); view('notes', 'pattern'); H.frames(2);
       assert.deepStrictEqual(cubeLint(/lo\.n\.rc/), [], 'no lint');
+      // (its named places, narrow buttons: each name whole, a word a line, or a shorter true one; never cut short)
+      { H.frames(1); const ats = K.hits.filter(h => /^lo\.n\.rc\.at\d+$/.test(h.id)), G = window.S88G, sc = G.scale || 1, ins = (t, h) => ats.length && t.x >= (h.x - 1) * sc && t.x <= (h.x + h.w + 1) * sc && t.y >= (h.y - 1) * sc && t.y <= (h.y + h.h + 1) * sc;
+        const said = ats.map(h => H.texts.filter(t => ins(t, h)).map(t => t.s).join(''));
+        assert(ats.length && said.every(q => q && !/…/.test(q)), 'the places\' names whole: ' + JSON.stringify(said)); }
       const notes = () => JSON.stringify(V.pattern().notes.map(n => [n.n, n.s]));
       padDrag('lo.n.rc', notes, 'RHYTHM');
       const at = H.hit('lo.n.rc.at0'); assert(at && at.h >= LO.MIN, 'a named place (Euclid\'s)'); const n0 = notes(); tap(...H.center(at)); assert.notStrictEqual(notes(), n0, 'a place tapped: the row\'s bar is it');
@@ -3522,6 +3579,12 @@ module.exports = (H, assert) => {
       C.exec('room.step', { k: 2 }); await tapCmd('room.try'); await tapCmd('op.value', a => a.key === 'wrapX'); assert.strictEqual(U.room.phase, 'recap', 'X wrapped');
       // (step 4 is the LFO bent, its shapes the places: by a finger, the shapes are its buttons)
       C.exec('room.step', { k: 4 }); await tapCmd('room.try'); assert(find(h => /^lo\.rm\.lfo\.at\d+$/.test(h.id) && h.w >= LO.MIN && h.h >= LO.MIN), 'the LFO\'s shapes, finger-sized');
+      // (as it comes, unscrolled: the cube and its nine shapes whole in view, the step's words under them; and the words
+      // the surface's: a tap, not a click)
+      U.lo.scr['lo.rm'] = { y: 0, v: 0 }; H.frames(2);
+      { const form = hit('lo.rm'), inView = h => h.y >= form.y - 0.5 && h.y + h.h <= form.y + form.h + 0.5, shapes = K.hits.filter(h => /^lo\.rm\.lfo\.at\d+$/.test(h.id));
+        assert(shapes.length === 9 && shapes.every(inView) && inView(hit('lo.rm.lfo.xy')), 'the cube and its nine shapes in view with no scroll: ' + JSON.stringify(shapes.map(h => [h.y, h.h])) + ' in ' + JSON.stringify([form.y, form.h]));
+        const said = H.texts.map(t => t.s).join(' '); assert(/\bTap another shape\b/.test(said) && !/\b[Cc]lick/.test(said), 'the words say tap: ' + said.slice(0, 300)); }
       C.exec('room.step', { k: 5 }); await tapCmd('room.try'); for (const mv of ['R', 'L', 'UP']) await tapCmd('chord.walk', a => a.move === mv); assert.strictEqual(U.room.phase, 'recap', 'a walk of four');
       C.exec('room.step', { k: 6 }); await tapCmd('room.try'); for (let i = 0; i < 4; ++i) await tapCmd('rhythm.density', a => a.d === 1); assert.strictEqual(U.room.phase, 'recap', 'swept');
       C.exec('room.step', { k: 7 }); await tapCmd('room.try'); await tapCmd('chip.add'); await tapCmd('chip.set', a => a.v[1] === 42); assert.strictEqual(U.room.phase, 'recap', 'the chip steps the point');

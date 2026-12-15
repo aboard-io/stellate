@@ -233,9 +233,12 @@ alpha: near edges (those in front of the middle) 2 px in the cube's light colour
 the 8 corners as 3 px squares and at most 9 strong ticks an axis, 2 px wide and 7 long. The point is a solid white disc
 7 px across, outlined 1 px dark, ringed 2 px in its colour, outlined again: 15 px (13 on a space under 60 px); its drop
 line and floor shadow 1 px solid. The path edited is 2 px, the others 1 px; a place is a 7 px square outlined 1 px dark;
-the leg under the pointer is drawn white. Behind every cube one flat dark panel colour (`well`) and a 1 px frame. What
+the leg under the pointer is drawn white; a place is grabbed twice in every view, FRAMES too: its reach (4 px past it)
+under all the handles, its own 13 px square over them, so crowded places stay apart. A named place's button by touch says
+its name whole (a word a line where it is tall and narrow) or a shorter true one (3/8), never cut short. Behind every cube one flat dark panel colour (`well`) and a 1 px frame. What
 is read (a wave, a response) is drawn 2 px in the cube's colour. Text is the small pixel font only, on a dark backing;
-an axis's name is whole or not drawn, outside the pad (in a band over it and under it). Every handle is grabbed at
+an axis's name is whole or not drawn, outside the pad (in a band over it and under it); in WIRE out past its axis's
+corner, never pushed back onto the cube's edges; always inside the cube's own box. Every handle is grabbed at
 least 13 px square (26 px on LO-RES, `LO.MIN`) and 4 px past what is drawn; a drag of empty WIRE turns it only after
 4 px. The **ladder**, by the picture's size (the shorter side, or a wide box's mean side, at most half again the
 shorter): under 40 px a glyph; to 70 px the point on one face (X across, Y up), no lattice, no names; to 110 px SLICES as
@@ -250,7 +253,10 @@ modulates; what is read there drawn large; the page's own rows (`o.extra`) in on
 Shift moves a tenth of the speed; arrow keys step the value (Shift with up and down: the third axis). The same square,
 Escape or a click outside closes it, and the page behind is as it was (its view and turn kept apart). On LO-RES EXPAND
 is a finger's button among the cube's own (REC, WANDER: a square on the cube would cover it) and makes the cube fill the
-screen, SLICES with finger-sized fields; the square at its corner then goes back. A cube by touch that is only a
+whole screen, the transport and the tabs covered: a band at the top with its name and BACK (a finger's size, the one way
+back), SLICES under it with finger-sized fields. A field whose axis's places all have names (an LFO's shapes) is a list of
+them to tap (the kit's menu, over the screen); a number is typed on the number pad in the units the field shows (3 for
+3 M). A cube by touch that is only a
 picture (no point of its own to place, no path to edit: the singer's) has no EXPAND: laid over the screen it would hold
 nothing more.
 
