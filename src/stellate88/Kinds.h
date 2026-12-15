@@ -144,7 +144,7 @@ extern const Model FOF, VOSIM, LPC, LPC_SAMPLE;                              // 
 extern const Model BUTTERFLY, SPIRAL, LOGISTIC, BOOMERANG;                         // Chaos.cpp
 extern const Model FM6_CLEAN, FM6_VINTAGE;                                   // Fm6.cpp (section 70)
 extern const Model FM4_CLEAN, FM4_VINTAGE;                                   // Fm4.cpp
-extern const Model GRAND, UNA_CORDA;                                         // Piano.cpp (docs/PIANO.md)
+extern const Model GRAND, UNA_CORDA, GRAND_2, GRAND_3;                                   // Piano.cpp (docs/PIANO.md)
 extern const Model SAX_SOPRANO, SAX_ALTO, SAX_TENOR, SAX_BARITONE;         // Reed.cpp (WIND)
 extern const Model BRASS_TRUMPET, BRASS_FLUGEL, BRASS_TROMBONE, BRASS_HORN, BRASS_TUBA; // Brass.cpp (BRASS)
 

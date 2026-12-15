@@ -41,9 +41,16 @@ const OUT = join(ROOT, 'build/piano-fit'), TOOL = resolve(ROOT, opt.tool ?? 'bui
 const CORES = +(opt.jobs ?? availableParallelism());
 mkdirSync(OUT, { recursive: true });
 
-export const HELD_OUT = [39, 54, 63, 78, 87];           // Eb2, Gb3, Eb4, Gb5, Eb6: never fitted
+export let HELD_OUT = [39, 54, 63, 78, 87];             // Eb2, Gb3, Eb4, Gb5, Eb6: never fitted
 export const VEL = { pp: 33, mf: 80, ff: 112 };         // the velocities the dynamics are played at (MIDI's usual marks)
-const SURVEY = 'REF GRAND (recorded concert grand, pp mf ff)';
+// (PROFILES, docs/PIANO.md 9.14: --survey FILE --source NAME read another grand's survey, made by tools/piano_profile.mjs;
+// --profile NAME fits, renders and writes that profile's tables in src/stellate88/PianoProfiles.h. Its held-out keys
+// are every fifth of its keys from the third: the reference grand's five are its own)
+const SURVEY = opt.source ?? 'REF GRAND (recorded concert grand, pp mf ff)';
+const SURVEY_FILE = opt.survey ? resolve(opt.survey) : join(ROOT, 'docs/piano-survey.json');
+export const PROFILES = { ref: 0, second_grand: 1, third_grand: 2 };
+const PROFILE = opt.profile && opt.profile !== true ? String(opt.profile) : null;
+if (PROFILE && !(PROFILE in PROFILES)) throw new Error('--profile: one of ' + Object.keys(PROFILES).join(', '));
 
 function build() {
   execFileSync('c++', ['-std=c++17', '-O2', '-pthread', '-DPIANO_FIT', '-Isrc/stellate88', '-Ithird_party/musl-math', 'tools/piano_fit.cpp', 'src/stellate88/Piano.cpp',
@@ -72,8 +79,9 @@ export function fitBCurve(pts) {
 }
 
 export function jobs(dir) {
-  const survey = JSON.parse(readFileSync(join(ROOT, 'docs/piano-survey.json'), 'utf8')).sources[SURVEY];
-  if (!survey) throw new Error('no ' + SURVEY + ' in docs/piano-survey.json: run node tools/piano_measure.mjs --ref DIR first');
+  const survey = JSON.parse(readFileSync(SURVEY_FILE, 'utf8')).sources[SURVEY];
+  if (!survey) throw new Error('no ' + SURVEY + ' in ' + SURVEY_FILE + ': run node tools/piano_measure.mjs --ref DIR first');
+  if (opt.source) { const ks = [...new Set(survey.map(t => t.key))].sort((a, b) => a - b); HELD_OUT = ks.filter((k, i) => i % 5 === 2); }
   const byKey = new Map();
   for (const t of survey) {
     const list = byKey.get(t.key) ?? [];
@@ -111,7 +119,7 @@ function startOf(j) {
   return lines;
 }
 function jobText(j, sets = {}, threads = 1) {
-  return [`key ${j.key}`, `cents ${j.cents.toFixed(3)}`, `B ${j.B.toExponential(4)}`, ...(opt.prior ? [`prior ${opt.prior}`, `sigma0 ${opt.sigma0 ?? 0.1}`] : []), ...(opt.free ? [`free ${opt.free}`] : []), ...(opt.fix ? [`fix ${opt.fix}`] : []), ...j.takes.map(t => `take ${t.dyn} ${t.vel.toFixed(5)} ${t.file}`),
+  return [`key ${j.key}`, `cents ${j.cents.toFixed(3)}`, `B ${j.B.toExponential(4)}`, ...(PROFILE ? [`profile ${PROFILES[PROFILE]}`] : []), ...(opt.prior ? [`prior ${opt.prior}`, `sigma0 ${opt.sigma0 ?? 0.1}`] : []), ...(opt.free ? [`free ${opt.free}`] : []), ...(opt.fix ? [`fix ${opt.fix}`] : []), ...j.takes.map(t => `take ${t.dyn} ${t.vel.toFixed(5)} ${t.file}`),
     ...Object.entries(sets).map(([k, v]) => `set ${k} ${v}`), ...(CACHE ? [`cache ${CACHE}`] : []), `threads ${threads}`, ...(opt.budget ? [`budget ${opt.budget}`] : []),
     ...(opt.exact ? ['exact 1'] : []), ...(opt.wA ? [`wA ${opt.wA}`] : []), ...(opt.wM ? [`wM ${opt.wM}`] : []), ...startOf(j)].join('\n') + '\n';
 }
@@ -125,7 +133,7 @@ async function pool(list, what, extra = [], n = CORES) {
   const threads = what === 'fit' ? Math.max(1, Math.min(16, CORES)) : 1;
   async function worker() {
     while (next < list.length) {
-      const j = list[next++], file = join(OUT, `key${j.key}.job`);
+      const j = list[next++], file = join(OUT, `key${j.key}${PROFILE ? "-" + PROFILE : ""}.job`);
       writeFileSync(file, jobText(j, {}, threads));
       const line = await new Promise((resolve, reject) => {
         const p = spawn(TOOL, [what, file, ...extra]);
@@ -212,7 +220,8 @@ export function smooth(fits, lambda = +(opt.lambda ?? 2)) {
 }
 
 // the tables into Piano.cpp: each `const Knot NAME[] = { ... };` line replaced; GAIN from GAIN_DB, relative to C3
-export function writeTables(tables) {
+export function writeTables(tables, profile = PROFILE) {
+  if (profile && profile !== 'ref') return writeProfile(tables, profile);
   const file = join(ROOT, 'src/stellate88/Piano.cpp');
   let src = readFileSync(file, 'utf8');
   const knotLine = (name, knots) => `const Knot ${name}[] = { ${knots.map(([k, v]) => `{ ${k}, ${v} }`).join(', ')} };`;
@@ -228,6 +237,41 @@ export function writeTables(tables) {
   writeFileSync(file, src);
 }
 
+// (PROFILES) a profile's tables: its namespace in PianoProfiles.h, each table replaced or added before its PROFILE line;
+// GAIN from GAIN_DB as for the reference grand; BC (its B curve) and any other table given as { knots } or { values }
+export function profileBlock(src, profile) {
+  const a = src.indexOf(`namespace ${profile} {`), b = src.indexOf(`} // namespace ${profile}`);
+  if (a < 0 || b < 0) throw new Error('no namespace ' + profile + ' in PianoProfiles.h');
+  return [a, b];
+}
+export function writeProfile(tables, profile) {
+  const file = join(ROOT, 'src/stellate88/PianoProfiles.h');
+  let src = readFileSync(file, 'utf8');
+  const [a, b] = profileBlock(src, profile);
+  let block = src.slice(a, b);
+  const all = { ...tables };
+  if (all.GAIN_DB) {
+    const g48 = spline(all.GAIN_DB.knots, 0).at(48);
+    all.GAIN = { knots: all.GAIN_DB.knots.map(([k, v]) => [k, +(10 ** ((v - g48) / 20)).toPrecision(3)]) };
+    delete all.GAIN_DB;
+  }
+  for (const [name, t] of Object.entries(all)) {
+    const line = t.values ? `constexpr double ${name}[${t.values.length}] = { ${t.values.join(', ')} };` : `const Knot ${name}[] = { ${t.knots.map(([k, v]) => `{ ${k}, ${v} }`).join(', ')} };`;
+    const re = t.values ? new RegExp(`constexpr double ${name}\\[\\d+\\] = \\{[^;]*\\};`) : new RegExp(`const Knot ${name}\\[\\] = \\{[^;]*\\};`);
+    if (re.test(block)) block = block.replace(re, line);
+    else block = block.replace('const Profile PROFILE', line + '\nconst Profile PROFILE');
+  }
+  writeFileSync(file, src.slice(0, a) + block + src.slice(b));
+}
+// a table as written: the reference grand's in Piano.cpp, or the profile's own (the reference grand's where it has none)
+export function readTable(name, profile = PROFILE) {
+  const re = new RegExp(`const Knot ${name}\\[\\] = \\{([^;]*)\\};`);
+  let m = null;
+  if (profile && profile !== 'ref') { const src = readFileSync(join(ROOT, 'src/stellate88/PianoProfiles.h'), 'utf8'), [a, b] = profileBlock(src, profile); m = re.exec(src.slice(a, b)); }
+  m ??= re.exec(readFileSync(join(ROOT, 'src/stellate88/Piano.cpp'), 'utf8'));
+  return [...m[1].matchAll(/\{ ([\d.]+), ([\d.e+-]+) \}/g)].map(q => [+q[1], +q[2]]);
+}
+
 // ---- the balance: GAIN from the takes' peaks -------------------------------------------------------------------------
 // The fit's gain a key is weakly held at the top (pp there is near the room's noise, and the loss moves little with
 // the level), so the keys' balance is set apart: each key's recorded peak less the model's (an eval's, with the tables
@@ -235,17 +279,24 @@ export function writeTables(tables) {
 function balance(tag) {
   const ev = JSON.parse(readFileSync(join(OUT, tag + '.json'), 'utf8'));
   const pts = ev.filter(r => !r.held).map(r => [r.key, r.takes.reduce((s, t) => s + t.recPeak - t.peak, 0) / r.takes.length]);
+  // (PROFILES: a profile has no LOUD_TOP of its own. The reference grand's rule is put in the balance instead: where the
+  // recording's top falls more than 6 dB under its middle (C4's peak), half the fall past 6 dB is given back)
+  const prof = PROFILE && PROFILE !== 'ref';
+  if (prof) {
+    const rec = spline(ev.filter(r => !r.held).map(r => [r.key, r.takes.reduce((s, t) => s + t.recPeak, 0) / r.takes.length]), +(opt.lambda ?? 2)), r60 = rec.at(60);
+    for (const p of pts) { const r = rec.at(p[0]) - r60; if (r < -6) p[1] += -(r + 6) / 2; }
+  }
   const d = spline(pts, +(opt.lambda ?? 2)), d48 = d.at(48);
-  const file = join(ROOT, 'src/stellate88/Piano.cpp');
-  let src = readFileSync(file, 'utf8');
-  const m = /const Knot GAIN\[\] = \{([^;]*)\};/.exec(src);
-  const knots = [...m[1].matchAll(/\{ ([\d.]+), ([\d.e+-]+) \}/g)].map(q => [+q[1], +q[2]]);
+  const knots = readTable('GAIN');
   const at = k => { for (let i = 1; i < knots.length; ++i) if (k <= knots[i][0]) { const [a, va] = knots[i - 1], [b, vb] = knots[i]; return va * (vb / va) ** ((k - a) / (b - a)); } return knots.at(-1)[1]; };
   const g48 = at(48);
   const out = KNOTS.map(k => [k, +(at(k) / g48 * 10 ** ((d.at(k) - d48) / 20)).toPrecision(3)]);
   for (const [k, v] of pts) console.log(`key ${k}: recording less model ${v.toFixed(1)} dB, spline ${d.at(k).toFixed(1)}`);
   console.log('GAIN', out.map(([k, v]) => `${k}:${v}`).join(' '));
-  src = src.replace(m[0], `const Knot GAIN[] = { ${out.map(([k, v]) => `{ ${k}, ${v} }`).join(', ')} };`);
+  if (prof) return writeProfile({ GAIN: { knots: out } }, PROFILE);
+  const file = join(ROOT, 'src/stellate88/Piano.cpp');
+  let src = readFileSync(file, 'utf8');
+  src = src.replace(/const Knot GAIN\[\] = \{([^;]*)\};/, `const Knot GAIN[] = { ${out.map(([k, v]) => `{ ${k}, ${v} }`).join(', ')} };`);
   writeFileSync(file, src);
 }
 
@@ -294,10 +345,10 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     const { jobs: all } = jobs(opt.ref);
     const list = all.filter(j => !j.held && (!keysWanted || keysWanted.has(j.key)));
     const lines = [];
-    for (const j of list) { const f = join(OUT, `key${j.key}.job`); writeFileSync(f, jobText(j, {}, 1)); lines.push(`job ${f}`); }
+    for (const j of list) { const f = join(OUT, `key${j.key}${PROFILE ? "-" + PROFILE : ""}.job`); writeFileSync(f, jobText(j, {}, 1)); lines.push(`job ${f}`); }
     for (const p of String(opt.joint).split(',')) lines.push(`param ${p}`);
     lines.push(`threads ${CORES}`, `sigma0 ${opt.sigma0 ?? 0.1}`, ...(opt.budget ? [`budget ${opt.budget}`] : []));
-    const lf = join(OUT, 'joint.list');
+    const lf = join(OUT, PROFILE ? 'joint-' + PROFILE + '.list' : 'joint.list');
     writeFileSync(lf, lines.join('\n') + '\n');
     const t0 = Date.now();
     const out = execFileSync(TOOL, ['joint', lf, String(opt.gens ?? 200)], { maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'inherit'] }).toString();

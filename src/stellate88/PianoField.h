@@ -95,7 +95,7 @@ public:
             first[k] = modes;
             count[k] = 0;
             for (int n = 1; n <= np; ++n) {
-                const piano::StringMode s = piano::stringMode(key, n);
+                const piano::StringMode s = piano::stringMode(key, n, profile);
                 const int m = modes++;
                 ++count[k];
                 ratio[m] = float(s.ratio); lossF[m] = float(s.loss); lossD[m] = float(s.damper); couple[m] = float(s.couple);
@@ -105,7 +105,7 @@ public:
             dup[k] = -1;
             if (key >= 40) { // the rear duplex: about two octaves up, as the scale's maker left it (+-15 cents); short, weakly radiated
                 const int m = dup[k] = modes++;
-                ratio[m] = float(4 * s88m::pow(2.0, (30 * hash01(key, 99) - 15) / 1200) * piano::stringMode(key, 1).ratio);
+                ratio[m] = float(4 * s88m::pow(2.0, (30 * hash01(key, 99) - 15) / 1200) * piano::stringMode(key, 1, profile).ratio);
                 lossF[m] = 4.6f; lossD[m] = 0; couple[m] = 1.5f; // (T60 1.5 s; answers a third of a partial on it)
                 const double p = std::clamp(pan + 0.3, -1.0, 1.0);
                 bank.gl[m] = float(DUPLEX * std::sqrt(0.5 * (1 - p))); bank.gr[m] = float(DUPLEX * std::sqrt(0.5 * (1 + p)));
@@ -124,6 +124,22 @@ public:
         near.prepare(sr, REFL, RIM, 300);
         tail = int(sr * 0.5);
         reset();
+    }
+    // (PROFILES, docs/PIANO.md 9.14: the track's grand. Its strings where that profile's tables put them; nothing new
+    // is made, the modes are tuned again as their keys are next heard)
+    int profile = 0;
+    void setProfile(int p) {
+        if (p == profile) return;
+        profile = p;
+        for (int k = 0; k < KEYS; ++k) {
+            for (int j = 0; j < count[k]; ++j) {
+                const int m = first[k] + j;
+                const piano::StringMode s = piano::stringMode(k + 21, j + 1, profile);
+                ratio[m] = float(s.ratio); lossF[m] = float(s.loss); lossD[m] = float(s.damper); couple[m] = float(s.couple);
+            }
+            if (dup[k] >= 0) ratio[dup[k]] = float(4 * s88m::pow(2.0, (30 * hash01(k + 21, 99) - 15) / 1200) * piano::stringMode(k + 21, 1, profile).ratio);
+            pitchAt[k] = -1000;
+        }
     }
     void reset() {
         for (int m = 0; m < MAXM; ++m) bank.clear(m);

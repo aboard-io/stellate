@@ -5,7 +5,7 @@
 //   node tools/piano_measure.mjs --preset "CONCERT GRAND" --key 60 --vel 96 [--seconds 10] [--release 3]
 //   node tools/piano_measure.mjs --sample "WARM GRAND" --zone 60 --layer 4      (a zone of ui/samples.wav)
 //   node tools/piano_measure.mjs --survey [OUT.json]                             (every source docs/PIANO.md reads)
-//   node tools/piano_measure.mjs --ref DIR [--out docs/piano-survey.json]        (the recorded grand's takes, AIFF)
+//   node tools/piano_measure.mjs --ref DIR [--out docs/piano-survey.json] [--source NAME]   (the recorded grand's takes, AIFF)
 //   node tools/piano_measure.mjs FILE.aiff --key 60 --long                        (AIFF too; --long: the ring's windows)
 //
 // FILE.wav: PCM 16, 24 or 32 bit, or float 32, any rate; channels are averaged to mono.
@@ -26,7 +26,7 @@
 //   Partials above those found count as knock, so this reads high in the deep bass.
 // - Release (--release S, the key up S seconds after the onset): the broadband and fundamental slope over 50 to
 //   500 ms after release, and the time to fall 40 dB.
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -670,8 +670,10 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   }
   const num = k => opt[k] != null && opt[k] !== true ? +opt[k] : undefined;
   if (opt.ref) { // the recorded grand, into the survey's REF GRAND (the rest of the survey kept)
-    const out = opt.out ?? 'docs/piano-survey.json', res = JSON.parse(readFileSync(out, 'utf8'));
-    res.sources['REF GRAND (recorded concert grand, pp mf ff)'] = refSurvey(opt.ref);
+    // (PROFILES, docs/PIANO.md 9.14: --source NAME --out FILE, another grand's survey in a file of its own, outside the
+    // repository; a new file is made)
+    const out = opt.out ?? 'docs/piano-survey.json', res = existsSync(out) ? JSON.parse(readFileSync(out, 'utf8')) : { sources: {} };
+    res.sources[opt.source ?? 'REF GRAND (recorded concert grand, pp mf ff)'] = refSurvey(opt.ref);
     writeFileSync(out, JSON.stringify(res, null, 1));
   } else if (opt.survey) {
     const res = await survey();

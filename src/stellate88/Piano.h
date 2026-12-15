@@ -31,6 +31,7 @@ struct Settings {
     // The hammer leaves its grooves for less packed felt (softer, its compression less given back) within the first
     // half of the travel, and its edge leaves the last string of a unison over the whole of it
     double shift = 0;
+    int profile = 0;      // (PROFILES, docs/PIANO.md 9.14) which grand's tables: 0 the reference grand, 1 SECOND, 2 THIRD
 };
 
 // A key as built
@@ -76,13 +77,16 @@ struct Key {
     double polShare;// the weaker eigen-polarisation's level against the stronger, as the board hears it
     double horizQ;  // the aftersound's level by partial: horiz x n^this
     double polPhase;// the eigen-polarisations' phase against each other as the hammer leaves, radians
+    int profile;    // (PROFILES) the tables it was built from
 };
 
 // the tables (key: 21..108)
-double inharmonicity(double key);                // B, fitted to the repo's recordings (docs/PIANO.md 3.1)
-double stretchCents(double key, double bScale);  // the stretch a tuner would set from B (Railsback 1938)
-double hammerSpeed(double vel, double key);      // the hammer's speed, m/s, from a velocity 0..1 at a key
-double stretchOf(int key);                       // stretchCents at the table's B, kept for the 88 keys (the track's board)
+// (PROFILES, docs/PIANO.md 9.14: each takes the profile, 0 the reference grand)
+double inharmonicity(double key, int profile = 0);                // B, fitted to the repo's recordings (docs/PIANO.md 3.1)
+double stretchCents(double key, double bScale, int profile = 0);  // the stretch a tuner would set from B (Railsback 1938)
+double hammerSpeed(double vel, double key, int profile = 0);      // the hammer's speed, m/s, from a velocity 0..1 at a key
+double stretchOf(int key, int profile = 0);                       // stretchCents at the table's B, kept for the 88 keys (the track's board)
+int profileOfModel(int wave);                                     // the profile the kind's MODEL row plays
 Key design(double key, const Settings& s);
 
 // what the last note's hammer did (for the tests): contact in ms (first touch to last parting), the number of
@@ -95,12 +99,12 @@ Probe probe(const float* mem);
 // (stretched, stiff: the table's B and the tuner's stretch), its loss alone (1/s of amplitude: sigma + b3 w^2 and the
 // aftersound's share of the bridge), what the bridge couples into it (1/s), and the damper's loss on it (0: no damper)
 struct StringMode { double ratio, loss, couple, damper; };
-StringMode stringMode(int key, int n);
+StringMode stringMode(int key, int n, int profile = 0);
 // the touch: the hammer's speed (m/s) at a velocity (0..1) and key through the operator's VEL. 50 and up: hammerSpeed,
 // as fitted (the recording's pp at 33, mf at 80, ff at 112: 25 dB, the last 13 of them in the top 32 velocities). 0:
 // even, the logarithm of the speed straight from the fitted pp at velocity 1 to the fitted ff at 120, so the whole
 // range is there and every velocity step moves the level alike. Between, a blend
-double touchSpeed(double vel, double key, double response);
+double touchSpeed(double vel, double key, double response, int profile = 0);
 
 #ifdef PIANO_FIT
 } // namespace piano

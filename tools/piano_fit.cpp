@@ -576,6 +576,8 @@ Op grandOp() {
     return o;
 }
 const Op OP = grandOp();
+int gProfile = 0; // (PROFILES, docs/PIANO.md 9.14: job line `profile N`, the grand whose tables the fit starts from and renders)
+const Model& modelOf(int p) { return p == 1 ? kind::GRAND_2 : p == 2 ? kind::GRAND_3 : kind::GRAND; }
 bool gExact = false; // (job line `exact 1`: every take rendered sample by sample to its end, as before the tail)
 constexpr double HEAD_S = 1.6; // what is rendered before the tail takes over: the STFT's 1.5 s, the attack and the peak
 std::vector<float> render(int key, double vel, double seconds, Tail* tail = nullptr) {
@@ -586,7 +588,8 @@ std::vector<float> render(int key, double vel, double seconds, Tail* tail = null
     std::memset(voice.buf, 0, sizeof voice.buf);
     std::memset(voice.st, 0, sizeof voice.st);
     kind::Mem m { voice.buf, voice.st };
-    kind::GRAND.start(m, c);
+    const Model& GR = modelOf(gProfile);
+    GR.start(m, c);
     const int lead = int(0.02 * SR), n = int(seconds * SR);
     std::vector<float> y(lead + n, 0.f);
     // with a tail: the head sample by sample, to a whole chunk of the voice's (16) and a block's (128) past HEAD_S;
@@ -594,10 +597,10 @@ std::vector<float> render(int key, double vel, double seconds, Tail* tail = null
     const int head = tail && !gExact ? std::min(n, (int(HEAD_S * SR) + 127) / 128 * 128) : n;
     int i = 0;
     for (; i < head; ++i) {
-        if (i % 128 == 0) kind::GRAND.block(m, c);
-        const float v = kind::GRAND.tick(m, 0);
+        if (i % 128 == 0) GR.block(m, c);
+        const float v = GR.tick(m, 0);
         y[lead + i] = std::isfinite(v) ? v : 0.f;
-        if (kind::GRAND.done(m)) break;
+        if (GR.done(m)) break;
     }
     if (tail) {
         tail->on = false;
@@ -734,6 +737,7 @@ Job load(const char* path) {
         else if (w == "wA") s >> gWA;
         else if (w == "wM") s >> gWM;
         else if (w == "exact") { int e = 0; s >> e; gExact = e != 0; }
+        else if (w == "profile") s >> gProfile; // (PROFILES)
         else if (w == "start") { std::string n; double v; s >> n >> v; j.start.push_back({ n, v }); }
     }
     j.threads = std::max(1, j.threads);
@@ -828,10 +832,11 @@ constexpr double SPEED_LO = 0.15, SPEED_HI = 10;
 void tablesOf(const Job& j, double* phys, double* speeds) {
     piano::Settings st;
     st.hammer = st.strike = st.stiff = 64.0 / 127;
+    st.profile = gProfile;
     const piano::Key d = piano::design(j.key, st);
     const double vals[NPHYS] = { d.Mh, std::log10(d.K * std::pow(1e-3, d.p)), d.p, d.mu, d.x0, d.sigma, d.b3, d.eps, d.detune / piano::fit::ownShare(j.key), d.horiz, d.uneven, d.knock, d.board, d.epsX, d.hloss, d.hdetune, d.bloom, d.bloomMs, d.epsTilt, d.epsXq, d.phantom, d.radHz };
     for (int i = 0; i < NPHYS; ++i) phys[i] = vals[i];
-    for (size_t i = 0; i < j.takes.size(); ++i) speeds[i] = piano::hammerSpeed(j.takes[i].vel, j.key);
+    for (size_t i = 0; i < j.takes.size(); ++i) speeds[i] = piano::hammerSpeed(j.takes[i].vel, j.key, gProfile);
 }
 void apply(const double* phys) {
     piano::fit::Over& o = piano::fit::over;

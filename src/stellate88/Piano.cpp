@@ -242,6 +242,40 @@ constexpr double PRE_HZ = 140, PRE_Q = 1.2;
 // speed squared). Louder, the measures that start at the first sound (the knock's 50 ms) start at it
 const Knot PRE_DB[] = { { 21, -0.6 }, { 24, -2.8 }, { 36, -1.6 }, { 48, -4 }, { 57, -6.1 }, { 60, -7.1 }, { 72, -5.3 }, { 84, -5.9 }, { 96, -3 }, { 108, -10 } };
 // ---------------------------------------------------------------------------------------------------- (end of THE STRING)
+// ---------------------------------------------------------------------------------------------------- PROFILES
+// (docs/PIANO.md 9.14, a block of its own.) One model, many instruments: a profile is the set of fitted tables that
+// makes the model one grand and not another. The reference grand's are the tables above, and B's curve here (BC:
+// B = exp(BC0 + BC1 (k - 69)) + exp(BC2 + BC3 (k - 69)), inharmonicity() below). The others are in PianoProfiles.h, a
+// namespace each, holding only the tables their own fit wrote: PIANO_PROFILE, written inside a profile's namespace,
+// finds those first and the reference grand's for the rest (C++'s own lookup, outward from the namespace). The
+// tables nobody fits (the scale, the dampers, the knock's bands, the touch) are every profile's. The kind's MODEL row
+// chooses one: GRAND and UNA CORDA the reference grand, GRAND 2 and GRAND 3 the others
+constexpr double BC[4] = { -7.281, 0.0916, -12.103, -0.0829 };
+struct Table { const Knot* t; int n; };
+template <size_t N> constexpr Table T(const Knot (&t)[N]) { return { t, int(N) }; }
+double lin(Table t, double k) {
+    if (k <= t.t[0].k) return t.t[0].v;
+    for (int i = 1; i < t.n; ++i)
+        if (k <= t.t[i].k) return t.t[i - 1].v + (t.t[i].v - t.t[i - 1].v) * (k - t.t[i - 1].k) / (t.t[i].k - t.t[i - 1].k);
+    return t.t[t.n - 1].v;
+}
+double expo(Table t, double k) {
+    if (k <= t.t[0].k) return t.t[0].v;
+    for (int i = 1; i < t.n; ++i)
+        if (k <= t.t[i].k) return t.t[i - 1].v * s88m::pow(t.t[i].v / t.t[i - 1].v, (k - t.t[i - 1].k) / (t.t[i].k - t.t[i - 1].k));
+    return t.t[t.n - 1].v;
+}
+struct Profile {
+    double bc[4];
+    Table HAMMER_G, FELT_P, FELT_F1, FELT_MU, STRIKE_AT, SIGMA, B3, EPS, HORIZ, UNEVEN, EPS_TILT, RADIATE_HZ, EPS_X, EPS_XQ, HLOSS, HDETUNE, DETUNE, KNOCK, BLOOM, BLOOM_MS, GAIN, BOARD, SPEED_PP, SPEED_MF, SPEED_FF, ES_T, PHANTOM, TUNE_EXTRA, LOUD_TOP, POL_HZ, POL_Q, POL_SHARE, POL_PHASE, HORIZ_Q;
+};
+#define PIANO_PROFILE { { BC[0], BC[1], BC[2], BC[3] }, T(HAMMER_G), T(FELT_P), T(FELT_F1), T(FELT_MU), T(STRIKE_AT), T(SIGMA), T(B3), T(EPS), T(HORIZ), T(UNEVEN), T(EPS_TILT), T(RADIATE_HZ), T(EPS_X), T(EPS_XQ), T(HLOSS), T(HDETUNE), T(DETUNE), T(KNOCK), T(BLOOM), T(BLOOM_MS), T(GAIN), T(BOARD), T(SPEED_PP), T(SPEED_MF), T(SPEED_FF), T(ES_T), T(PHANTOM), T(TUNE_EXTRA), T(LOUD_TOP), T(POL_HZ), T(POL_Q), T(POL_SHARE), T(POL_PHASE), T(HORIZ_Q) }
+const Profile REF_GRAND = PIANO_PROFILE;
+#include "PianoProfiles.h"
+const Profile* const PROFILES[] = { &REF_GRAND, &second_grand::PROFILE, &third_grand::PROFILE };
+constexpr int NPROFILES = int(sizeof PROFILES / sizeof PROFILES[0]);
+const Profile& profileOf(int p) { return *PROFILES[std::clamp(p, 0, NPROFILES - 1)]; }
+// ---------------------------------------------------------------------------------------------------- (end of PROFILES)
 
 uint32_t mix(uint32_t x) { x ^= x >> 16; x *= 0x7FEB352Du; x ^= x >> 15; x *= 0x846CA68Bu; x ^= x >> 16; return x; }
 double hash01(int a, int b) { return double(mix(uint32_t(a) * 0x9E3779B9u ^ mix(uint32_t(b) + 0x632BE5ABu)) >> 8) / double(1 << 24); }
@@ -347,7 +381,7 @@ Cx admittance(double w) {
 double epsAt(const Key& d, double w) { return d.epsTilt == 0 ? 1.0 : s88m::pow(w / (2 * PI * 500), d.epsTilt); }
 
 // ---------------------------------------------------------------------------------------------------- the blow
-void startNote(kind::Mem m, const kind::Ctl& c, bool unaCorda) {
+void startNote(kind::Mem m, const kind::Ctl& c, bool unaCorda, int profile = 0) {
     Note& n = noteOf(m);
     const Op& o = *c.op;
     Settings s;
@@ -360,6 +394,7 @@ void startNote(kind::Mem m, const kind::Ctl& c, bool unaCorda) {
     s.lid = std::clamp(double(o.sub) / 100, 0.0, 1.0);
     s.stretch = std::clamp(double(o.dens) / 50, 0.0, 2.0);
     s.unaCorda = unaCorda;
+    s.profile = profile; // (PROFILES)
     s.shift = unaCorda ? 1.0 : std::clamp(double(c.soft), 0.0, 1.0); // (THE PEDALS: the switch is the pedal all the way down)
     const double hz = std::clamp(c.hz, 8.0, 0.45 * c.sr);
     const double key = 69 + 12 * s88m::log2(hz / 440);
@@ -374,7 +409,7 @@ void startNote(kind::Mem m, const kind::Ctl& c, bool unaCorda) {
     n.pf = d.p;
     n.Kf = d.K;
     n.mu = d.mu;
-    n.vh = touchSpeed(c.vel, d.key, o.vel); // (AROUND THE NOTE: the touch, the operator's VEL)
+    n.vh = touchSpeed(c.vel, d.key, o.vel, d.profile); // (AROUND THE NOTE: the touch, the operator's VEL)
 #ifdef PIANO_FIT
     if (fit::over.speed == fit::over.speed) n.vh = fit::over.speed;
 #endif
@@ -480,7 +515,7 @@ void startNote(kind::Mem m, const kind::Ctl& c, bool unaCorda) {
     // driven by the force times a power of its share of this (KNOCK_POW), so the knock grows faster than the strings
     // do and rises with the blow (docs/PIANO.md 5, knock with dynamics), its loud level where the table puts it
     {
-        const double vL = hammerSpeed(1.0, d.key), e = d.p / (d.p + 1);
+        const double vL = hammerSpeed(1.0, d.key, d.profile), e = d.p / (d.p + 1);
         n.knockPow = float(lin(KNOCK_POW, d.key));
         n.forceRef = float(s88m::pow(d.K, 1 / (d.p + 1)) * s88m::pow(0.5 * (d.p + 1) * d.Mh * vL * vL, e));
     }
@@ -734,7 +769,7 @@ void dampNow(Note& n) {
           // blow's, times how far the strings have fallen since (a mf note a second in has lost about 10 dB: 0.3))
             double now = 0;
             for (int j = 0; j < n.nM; ++j) now += std::fabs(n.zr[j]) + std::fabs(n.zi[j]);
-            const double swing = n.vStrike / hammerSpeed(80.0 / 127, n.kd.key) * (n.level0 > 0 ? now / n.level0 : 1) / 0.3;
+            const double swing = n.vStrike / hammerSpeed(80.0 / 127, n.kd.key, n.kd.profile) * (n.level0 > 0 ? now / n.level0 : 1) / 0.3;
             n.rampAll = n.rampLeft = std::max(1, int(n.rampAll * std::clamp(s88m::pow(std::max(swing, 1e-6), DAMPER_SWING), 0.3, 3.0) + 0.5));
             n.buzz *= float(std::clamp(swing / 2.5, 0.2, 1.0)); // (and the felt clips a narrow swing less: THIRD GRAND's bass key up adds
             // nothing over 4 kHz at its softest, 8 to 14 dB at 4 kHz at its loudest)
@@ -824,7 +859,7 @@ void render(Note& n) {
             }
             // (its level against the strings' own at a mf blow, which the output's trim then sets as it sets theirs: the
             // strings' level0 at this blow, back to a mf blow's, the thump growing a little with the blow)
-            const double mf = hammerSpeed(80.0 / 127, n.kd.key), back = mf / std::max(double(n.vStrike), 1e-3);
+            const double mf = hammerSpeed(80.0 / 127, n.kd.key, n.kd.profile), back = mf / std::max(double(n.vStrike), 1e-3);
             thump = float(n.relKnock * n.level0 * s88m::pow(back, 0.8)) / std::max(n.knockAmt * n.bodyAmt, 1e-4f) * float(2 * n.bodyKnob); // (BODY scales it, not the key's board)
         }
         if (n.knockLeft > 0) {
@@ -903,6 +938,8 @@ void render(Note& n) {
 
 void startGrand(kind::Mem m, const kind::Ctl& c) { startNote(m, c, false); }
 void startUnaCorda(kind::Mem m, const kind::Ctl& c) { startNote(m, c, true); }
+void startGrand2(kind::Mem m, const kind::Ctl& c) { startNote(m, c, false, 1); } // (PROFILES: SECOND GRAND)
+void startGrand3(kind::Mem m, const kind::Ctl& c) { startNote(m, c, false, 2); } // (PROFILES: THIRD GRAND)
 // a control block: the key, and the pitch bend. A piano does not bend, but the wheel should do something: every
 // string's partials move together (the phasors turned faster or slower, their losses kept); the body does not move.
 // During the blow the bend waits for the strings to come free
@@ -935,21 +972,22 @@ bool done(kind::Mem m) { return noteOf(m).phase == 2; }
 // bass branch (wound strings), least squares in the logarithm to the recorded concert grand's B (docs/PIANO.md 9.1;
 // rms 8%: 2.5e-4 at C1, 1.3e-4 at C2, 1.2e-4 at C3, 3.1e-4 at C4, 7.4e-4 at A4, 2.7e-3 at C6, 8.6e-3 at A6). The form
 // is Rigaud, David and Daudet's (2013)
-double inharmonicity(double key) {
+double inharmonicity(double key, int profile) {
     const double k = std::clamp(key, 21.0, 108.0) - 69;
-    return s88m::exp(-7.281 + 0.0916 * k) + s88m::exp(-12.103 - 0.0829 * k);
+    const double* c = profileOf(profile).bc; // (PROFILES: the reference grand's are BC, its numbers as they were)
+    return s88m::exp(c[0] + c[1] * k) + s88m::exp(c[2] + c[3] * k);
 }
 
 // Each octave tuned beat-free on the partials a tuner listens to: the upper note's m-th on the lower's 2m-th, m
 // from 1 in the treble to 6 in the deep bass (m = 600 Hz over the upper note's pitch, 1..6). With the pitch a note's
 // first partial, an octave is 2 sqrt((1 + 4 m^2 B_L)(1 + B_U) / ((1 + B_L)(1 + m^2 B_U))); the stretch is that summed
 // from A4 out, a quarter semitone at a time (A0 about -34 cents, C8 +33: Railsback's curve)
-double stretchCents(double key, double bScale) {
+double stretchCents(double key, double bScale, int profile) {
     const double k = std::clamp(key, 21.0, 108.0);
     auto oct = [&](double L) {
         const double U = L + 12, fu = 440 * s88m::pow(2.0, (U - 69) / 12);
         const double m = std::clamp(std::floor(600 / fu + 0.5), 1.0, 6.0);
-        const double bl = inharmonicity(L) * bScale, bu = inharmonicity(U) * bScale;
+        const double bl = inharmonicity(L, profile) * bScale, bu = inharmonicity(U, profile) * bScale;
         return 865.617 * (s88m::log(1 + 4 * m * m * bl) - s88m::log(1 + bl) + s88m::log(1 + bu) - s88m::log(1 + m * m * bu));
     };
     double c = 0;
@@ -959,17 +997,18 @@ double stretchCents(double key, double bScale) {
     return c;
 }
 
-double stretchOf(int key) {
-    static const struct Table { double c[88]; Table() { for (int k = 0; k < 88; ++k) c[k] = stretchCents(k + 21, 1) + lin(TUNE_EXTRA, k + 21); } } table; // (THE TWO ENDS: with the tuner's own stretch)
-    return table.c[std::clamp(key, 21, 108) - 21];
+double stretchOf(int key, int profile) {
+    static const struct Cache { double c[NPROFILES][88]; Cache() { for (int p = 0; p < NPROFILES; ++p) for (int k = 0; k < 88; ++k) c[p][k] = stretchCents(k + 21, 1, p) + lin(profileOf(p).TUNE_EXTRA, k + 21); } } table; // (THE TWO ENDS: with the tuner's own stretch)
+    return table.c[std::clamp(profile, 0, NPROFILES - 1)][std::clamp(key, 21, 108) - 21];
 }
 
 // the hammer's speed, m/s: through SPEED_PP, SPEED_MF and SPEED_FF at velocities 33, 80 and 112, evenly in the
 // logarithm between them and beyond (the fit's pp 0.2 to 0.55 m/s, mf 0.9 to 3, ff 2.6 to 4.7; Askenfelt and
 // Jansson: about 0.5 to 5 m/s from piano to fortissimo)
-double hammerSpeed(double vel, double key) {
+double hammerSpeed(double vel, double key, int profile) {
+    const Profile& P = profileOf(profile);
     const double v = std::clamp(vel, 0.0, 1.0) * 127, k = std::clamp(key, 21.0, 108.0);
-    const double a = s88m::log(expo(SPEED_PP, k)), b = s88m::log(expo(SPEED_MF, k)), c = s88m::log(expo(SPEED_FF, k));
+    const double a = s88m::log(expo(P.SPEED_PP, k)), b = s88m::log(expo(P.SPEED_MF, k)), c = s88m::log(expo(P.SPEED_FF, k));
     const double l = v < 80 ? a + (b - a) * (v - 33) / 47 : b + (c - b) * (v - 80) / 32; // (straight in the log between the marks, on past them)
     return std::clamp(s88m::exp(l), 0.1, 12.0);
 }
@@ -980,28 +1019,32 @@ double hammerSpeed(double vel, double key) {
 // modes; the quarter is chosen by ear, not measured); the bridge couples into it at that same quarter (reciprocity:
 // what a string gives the bridge it takes from it), so at exact coincidence it answers at couple / loss of the
 // partial that drives it. Kept for the 88 keys
-StringMode stringMode(int key, int n) {
+StringMode stringMode(int key, int n, int profile) {
     constexpr int NP = 8;
-    static const struct Table {
-        StringMode m[88][NP];
-        Table() {
+    static const struct Cache {
+        StringMode m[NPROFILES][88][NP];
+        Cache() {
+            for (int p = 0; p < NPROFILES; ++p)
             for (int k = 0; k < 88; ++k) {
-                const Key d = design(k + 21, Settings {});
+                Settings st;
+                st.profile = p;
+                const Key d = design(k + 21, st);
                 const double f1 = 440 * s88m::pow(2.0, (k + 21 - 69) / 12.0);
                 for (int i = 0; i < NP; ++i) {
                     const double nn = i + 1, ratio = s88m::pow(2.0, d.cents / 1200) * nn * std::sqrt((1 + d.B * nn * nn) / (1 + d.B));
                     const double w = 2 * PI * f1 * ratio, share = 0.25 * d.strings * d.eps;
-                    m[k][i] = { ratio, d.sigma + d.b3 * w * w + share, share, d.damper * s88m::pow(nn, -lin(DAMPER_N, k + 21.0)) }; // (THE PEDALS)
+                    m[p][k][i] = { ratio, d.sigma + d.b3 * w * w + share, share, d.damper * s88m::pow(nn, -lin(DAMPER_N, k + 21.0)) }; // (THE PEDALS)
                 }
             }
         }
     } table;
-    return table.m[std::clamp(key, 21, 108) - 21][std::clamp(n, 1, NP) - 1];
+    return table.m[std::clamp(profile, 0, NPROFILES - 1)][std::clamp(key, 21, 108) - 21][std::clamp(n, 1, NP) - 1];
 }
-double touchSpeed(double vel, double key, double response) {
-    const double fitted = hammerSpeed(vel, key), r = std::clamp((50 - response) / 50, 0.0, 1.0);
+double touchSpeed(double vel, double key, double response, int profile) {
+    const Profile& P = profileOf(profile);
+    const double fitted = hammerSpeed(vel, key, profile), r = std::clamp((50 - response) / 50, 0.0, 1.0);
     if (r == 0) return fitted;
-    const double k = std::clamp(key, 21.0, 108.0), lo = s88m::log(expo(SPEED_PP, k)), hi = s88m::log(expo(SPEED_FF, k));
+    const double k = std::clamp(key, 21.0, 108.0), lo = s88m::log(expo(P.SPEED_PP, k)), hi = s88m::log(expo(P.SPEED_FF, k));
     const double even = lo + (hi - lo) * (std::clamp(vel, 0.0, 1.0) * 127 - 1) / 119;
     return std::clamp(s88m::exp((1 - r) * s88m::log(fitted) + r * even), 0.1, 12.0);
 }
@@ -1024,16 +1067,18 @@ static double shiftFelt(const Settings& s) { const double u = std::clamp(s.shift
 constexpr double UNPACKED_MU = 0.1, UNPACKED_K = 0.65;
 Key design(double key, const Settings& s) {
     Key d {};
+    const Profile& P = profileOf(s.profile); // (PROFILES)
+    d.profile = std::clamp(s.profile, 0, NPROFILES - 1);
     const double k = std::clamp(key, 21.0, 108.0);
     const int kr = int(k + 0.5);
     d.key = k;
     d.strings = kr < 31 ? 1 : kr < 44 ? 2 : 3;
     const double bScale = s88m::pow(4.0, (s.stiff - 0.5) * 2);
-    d.B = inharmonicity(k) * bScale;
+    d.B = inharmonicity(k, s.profile) * bScale;
     d.L = expo(LENGTH, k);
     d.T = lin(TENSION, k);
-    d.Mh = expo(HAMMER_G, k) * 1e-3;
-    double p0 = lin(FELT_P, k), f1 = lin(FELT_F1, k);
+    d.Mh = expo(P.HAMMER_G, k) * 1e-3;
+    double p0 = lin(P.FELT_P, k), f1 = lin(P.FELT_F1, k);
 #ifdef PIANO_FIT // (tools/piano_probe.cpp's fit, which builds this file itself: the felt set from outside. Not in the engine)
     if (fit::feltP > 0) p0 = fit::feltP;
     if (fit::feltF1 > -9) f1 = fit::feltF1;
@@ -1045,38 +1090,38 @@ Key design(double key, const Settings& s) {
     // giving back less of its compression, reached within the first half of the soft pedal's travel)
     const double unpacked = shiftFelt(s);
     d.K *= 1 - UNPACKED_K * unpacked;
-    d.mu = lin(FELT_MU, k) + UNPACKED_MU * unpacked; // (THE PEDALS)
-    d.x0 = std::clamp(lin(STRIKE_AT, k) * s88m::exp2((s.strike - 0.5) * 1.18), 0.03, 0.3);
+    d.mu = lin(P.FELT_MU, k) + UNPACKED_MU * unpacked; // (THE PEDALS)
+    d.x0 = std::clamp(lin(P.STRIKE_AT, k) * s88m::exp2((s.strike - 0.5) * 1.18), 0.03, 0.3);
     d.width = expo(WIDTH, k);
     const double loss = s88m::pow(4.0, (0.5 - s.decay) * 2);
-    d.sigma = expo(SIGMA, k) * loss;
-    d.b3 = expo(B3, k) * loss;
-    d.eps = expo(EPS, k) * loss;
-    d.epsTilt = lin(EPS_TILT, k);
-    d.horiz = lin(HORIZ, k) * (1 + 0.5 * unpacked); // (THE PEDALS: the shoulder of the hammer meets the strings at a slant)
-    d.uneven = lin(UNEVEN, k);
+    d.sigma = expo(P.SIGMA, k) * loss;
+    d.b3 = expo(P.B3, k) * loss;
+    d.eps = expo(P.EPS, k) * loss;
+    d.epsTilt = lin(P.EPS_TILT, k);
+    d.horiz = lin(P.HORIZ, k) * (1 + 0.5 * unpacked); // (THE PEDALS: the shoulder of the hammer meets the strings at a slant)
+    d.uneven = lin(P.UNEVEN, k);
     const double own = 0.7 + 0.6 * hash01(kr, 1); // (the key's own share of the spread: a tuner's, the same every time)
-    d.detune = expo(DETUNE, k) * s.detune * own;
-    d.hloss = expo(HLOSS, k);
-    d.hdetune = expo(HDETUNE, k) * std::max(s.detune, 0.25);
+    d.detune = expo(P.DETUNE, k) * s.detune * own;
+    d.hloss = expo(P.HLOSS, k);
+    d.hdetune = expo(P.HDETUNE, k) * std::max(s.detune, 0.25);
     d.damper = kr >= 90 ? 0 : expo(DAMPER_FIT, k); // (THE PEDALS: was DAMPER, the guess)
     d.damperMs = lin(DAMPER_MS, k);
-    d.knock = expo(KNOCK, k);
-    d.epsX = lin(EPS_X, k); // (THE BEATS)
-    d.radHz = expo(RADIATE_HZ, k);
-    d.epsXq = lin(EPS_XQ, k);
-    d.gain = expo(GAIN, k) * s88m::pow(10.0, lin(LOUD_TOP, k) / 20); // (THE TWO ENDS: the top's level)
-    d.bloom = lin(BLOOM, k);
-    d.bloomMs = expo(BLOOM_MS, k);
-    d.board = lin(BOARD, k);
-    d.cents = (stretchCents(k, bScale) + lin(TUNE_EXTRA, k)) * s.stretch; // (THE TWO ENDS: the tuner's own stretch over the strings')
-    d.phantom = expo(PHANTOM, k); // (THE TWO ENDS)
-    d.esT = expo(ES_T, k);
-    d.polHz = lin(POL_HZ, k); // (THE STRING)
-    d.polQ = lin(POL_Q, k);
-    d.polShare = lin(POL_SHARE, k);
-    d.horizQ = lin(HORIZ_Q, k);
-    d.polPhase = lin(POL_PHASE, k);
+    d.knock = expo(P.KNOCK, k);
+    d.epsX = lin(P.EPS_X, k); // (THE BEATS)
+    d.radHz = expo(P.RADIATE_HZ, k);
+    d.epsXq = lin(P.EPS_XQ, k);
+    d.gain = expo(P.GAIN, k) * s88m::pow(10.0, lin(P.LOUD_TOP, k) / 20); // (THE TWO ENDS: the top's level)
+    d.bloom = lin(P.BLOOM, k);
+    d.bloomMs = expo(P.BLOOM_MS, k);
+    d.board = lin(P.BOARD, k);
+    d.cents = (stretchCents(k, bScale, s.profile) + lin(P.TUNE_EXTRA, k)) * s.stretch; // (THE TWO ENDS: the tuner's own stretch over the strings')
+    d.phantom = expo(P.PHANTOM, k); // (THE TWO ENDS)
+    d.esT = expo(P.ES_T, k);
+    d.polHz = lin(P.POL_HZ, k); // (THE STRING)
+    d.polQ = lin(P.POL_Q, k);
+    d.polShare = lin(P.POL_SHARE, k);
+    d.horizQ = lin(P.HORIZ_Q, k);
+    d.polPhase = lin(P.POL_PHASE, k);
 #ifdef PIANO_FIT
     {
         const fit::Over& o = fit::over;
@@ -1093,6 +1138,8 @@ Key design(double key, const Settings& s) {
 #endif
     return d;
 }
+
+int profileOfModel(int wave) { return wave == 2 ? 1 : wave == 3 ? 2 : 0; } // (PROFILES: GRAND, UNA CORDA, GRAND 2, GRAND 3)
 
 Probe probe(const float* mem) {
     const Note& n = *reinterpret_cast<const Note*>(mem);
@@ -1138,5 +1185,7 @@ int freeModes(const float* mem, FreeMode* out, int max, double& floor, int& next
 namespace kind {
 const Model GRAND { "GRAND", piano::startGrand, piano::block, piano::tick, false, piano::done };
 const Model UNA_CORDA { "UNA CORDA", piano::startUnaCorda, piano::block, piano::tick, false, piano::done };
+const Model GRAND_2 { "GRAND 2", piano::startGrand2, piano::block, piano::tick, false, piano::done }; // (PROFILES)
+const Model GRAND_3 { "GRAND 3", piano::startGrand3, piano::block, piano::tick, false, piano::done };
 } // namespace kind
 } // namespace s88
