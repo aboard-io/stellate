@@ -1,0 +1,83 @@
+# THE INSTRUMENT GRAPH (docs/INSTRUMENT.md 10): an instrument as data. A script names parts the engine provides
+# (exciters, resonators, radiators), sets their values, says which values a fitter may move and which are the card's
+# controls, joins the parts, and says how a note plays them. It builds a map; json(i) writes it as the engine reads it
+# (src/stellate88/Instrument.h). tools/instrument_build.mjs runs each script here with this library before it and
+# keeps what it says as NAME.json, which tests/instrument.cpp loads and plays.
+
+def instrument(name)
+  return {instrument: name, parts: [], joins: [], radiate: [], play: {exciters: [], dampers: [], soft: 0.3, loud: 1, release: 0}, controls: [], lanes: []}
+end
+
+# a part: its id, its kind (Instrument.h's makePart, makeExciter, makeRadiator), its values, the values a fitter may move
+def part(i, id, kind, values, fitted)
+  push(i.parts, {id: id, kind: kind, set: values, fit: fitted})
+  return id
+end
+# a resonator tuned to a multiple of the note (a rank's pipes), or not tuned (tune 0: a tract, a board)
+def tuned(i, id, kind, values, ratio)
+  push(i.parts, {id: id, kind: kind, set: values, fit: [], tune: ratio})
+  return id
+end
+
+# the joins. A port is "id" (its first) or "id.N"
+def excite(i, x, port)
+  push(i.joins, {excite: x, on: port})
+end
+def between(i, x, up, down)
+  push(i.joins, {excite: x, between: [up, down]})
+end
+def tie(i, a, b, area)
+  push(i.joins, {tie: [a, b], area: area})
+end
+def chest(i, x, ports, areas)
+  push(i.joins, {excite: x, junction: ports, common: "effort", areas: areas})
+end
+def unison(i, x, ports)
+  push(i.joins, {excite: x, junction: ports, common: "flow"})
+end
+def bridge(i, board, strings)
+  push(i.joins, {bridge: board, strings: strings})
+end
+def radiate(i, r, to)
+  push(i.radiate, {from: r, to: to})
+end
+
+# how a note plays it: the exciters it starts and stops, the parts damped on release (after `release` seconds), the
+# drive at velocity 0 and 1
+def play(i, exciters, dampers, soft, loud, release)
+  i.play = {exciters: exciters, dampers: dampers, soft: soft, loud: loud, release: release}
+end
+# a card's control: 0..1 over a parameter's range, linear or exp
+def control(i, name, p, param, lo, hi, curve)
+  push(i.controls, {name: name, part: p, param: param, lo: lo, hi: hi, curve: curve})
+end
+# a shape lane on a tract: [time from the note's start in seconds, a vowel or [q1, q2], the velum's opening m^2]
+def lane(i, name, p, points)
+  push(i.lanes, {name: name, part: p, points: points})
+end
+
+# the map as JSON
+def json(x)
+  let t = type(x)
+  if t == "map"
+    let out = []
+    for k in keys(x)
+      push(out, slice(str([k]), 1, -1) + ": " + json(x[k]))
+    end
+    return "{" + join(out, ", ") + "}"
+  end
+  if t == "list"
+    let out = []
+    for v in x
+      push(out, json(v))
+    end
+    return "[" + join(out, ", ") + "]"
+  end
+  if t == "string"
+    return slice(str([x]), 1, -1)
+  end
+  if t == "none"
+    return "null"
+  end
+  return str(x)
+end

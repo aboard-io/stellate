@@ -1,0 +1,12 @@
+# STRUCK STRING: a felt hammer on a stiff string's modes, a box's body. The fast path runs the string as phasors once
+# the hammer has gone.
+let i = instrument("STRUCK STRING")
+part(i, "hammer", "hammer", {speed: 5}, ["mass", "K", "p"])
+part(i, "string", "string.modes", {strike: 0.122}, ["b1", "b3", "B"])
+part(i, "body", "body", {direct: 0.3}, [])
+excite(i, "hammer", "string")
+radiate(i, "string", "body")
+play(i, ["hammer"], ["string"], 0.15, 1, 0.05)
+control(i, "HARDNESS", "hammer", "K", 1e8, 1e11, "exp")
+control(i, "STRIKE", "string", "strike", 0.05, 0.3, "linear")
+say json(i)

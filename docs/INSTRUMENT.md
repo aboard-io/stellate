@@ -388,6 +388,8 @@ table of flow derivatives (`Glottis.h`), a flow source with no physics to solve;
 
 ## 6. The script
 
+(Section 10 decides it and builds the smallest real version; this section is the first sketch.)
+
 **What an instrument says.** Parts, their fitted values, joins, and the player's map:
 
 ```
@@ -458,10 +460,376 @@ only a number.
 
 ## 8. What was not verified
 
-Only native, only this machine, doubles. Not in floats, not in the wasm, not inside the engine's voice loop, not
-against recordings, not by ear. The detached-exciter fast path, the vector port, the resonator-to-resonator join, the
-two-sided valve and the chi term are designed here, not built. The cost against PIANO, WIND and BRASS compares this
-proof's figures with those documents' published figures, measured at other times and in floats.
+Only native, only this machine, mostly doubles (the fast path's free strings are floats). Not in the wasm, not inside
+the engine's voice loop, not against recordings, and nothing has been judged by ear: the renders (section 10.5) exist
+for that and nobody has listened to them. The cost against PIANO compares this machine's figures, under the load each
+run states (6 to 27 on 20 cores), with docs/PIANO.md's published figure, measured at another time. The fitted values
+here (the board's modes, the bridge's dashpot, the tone holes' places, the jet's travel, the rank's tuning) are
+chosen by sweeps against these tests' own measures, not fitted to any instrument. Section 9 and 10 below extend this
+list item by item.
+
+## 9. The join, extended (`src/stellate88/PortFast.h`, `PortNet.h`; `build/portnettest`)
+
+`PortNet.h` generalises the one-port join to a network. A **part** has any number of ports and states, for each, the
+line `f = f0 + Y e` (`begin`, `line(p)`, `put(p, e)`, `end`); a part whose ports are coupled (a board, a drum) also
+gives the matrix `Y` among them. A **net** joins parts by: an exciter on a port (through a transformer); an exciter on
+a junction (common effort, a chest: `f0 = sum f0_i`, `Y = sum Y_i`; or common flow, three strings held together by a
+hammer: `Y = 1 / sum (1/Y_i)`); a valve between two ports (section 9.3); a lossless tie between two parts (`f_b = S
+f_a`, `e_a = -S e_b`, solved as `e_b = (S a0 - b0) / (Y_b + S^2 Y_a)`); a bridge (several strings on one board, the
+vector solve `(Y_board + diag Y_s) F = s0 - b0` with the inverse made at note-on by Gauss-Jordan). Every join does
+the same bookkeeping as section 3: the work at each port is `e f dt`, and the test books every part's energy against
+the players' work. `build/portnettest [1..7]` runs the sections below; it ran in 4 s.
+
+### 9.1 The detached fast path
+
+Once a struck exciter has left the string (it has touched, the force is zero, it is 1 mm below the string and moving
+away), the join stops asking it anything and the string runs free: `Resonator::freeRun()`. `FastString` (PortFast.h)
+then turns each mode's state (x, v) into a phasor: the trapezoidal step of a damped mode is a 2x2 map whose
+eigenvalue `lambda` has `|lambda|^2 = det < 1`, so the free mode is exactly `z_n = C lambda^n`, one complex multiply
+a sample, in floats, the modes in an inner loop with eight partial sums (it vectorises). Every 64 samples the modes
+under -100 dB of the note's loudest are culled. If the hammer comes back (a repeated note) the phasors turn back into
+(x, v) and the exact step resumes; the hammer is put back at the string's place (`reattach`).
+
+| note | modes | exact path (old) | fast: per sample / in blocks | contact | fast against exact | modes left at 1 s / 2 s |
+|---|---|---|---|---|---|---|
+| C2 | 153 | 300 ns | 18 / 14 ns | 4.62 ms | 56 dB under | 53 / 43 |
+| C4 | 58 | 90 ns | 10 / 9 ns | 2.00 ms | 52 dB under | 19 / 14 |
+| C7 | 8 | 17 ns | 7 / 6 ns | 0.77 ms | 62 dB under | 3 / 2 |
+
+The target was within 1.5 times PIANO's 41 ns a sample a voice (docs/PIANO.md 8.4): the hammer on the modal string
+runs at 6 to 18 ns once the hammer has gone, under PIANO's figure, and at its exact cost (17 to 300 ns) only for the
+contact's few milliseconds. The machine's load during the runs: 6.4 to 10.8 on 20 cores. The books through a blow,
+the free run, a second blow at 0.7 s and the damper at 1.4 s: no energy made (0 of the scale, tolerance 1e-6); the
+largest rise of the free string's energy from one sample to the next is 5.4e-8 of it, float rounding (a free mode
+only loses).
+
+### 9.2 Resonator to resonator: strings on a bridge
+
+Three strings (`WString2`: a waveguide with a strike port and a bridge port; the string's two ends rings fitted to the
+note) stand on one board (`Board`: eight modes, 105 to 1250 Hz, Q 20 to 40, 2 to 8 kg, some turned so the vertical
+and horizontal ports see different mode sets). The board's admittance at a string's end is the vector port's matrix:
+each string sees the modes at its own end and the others' through them, and a dashpot at the bridge point (Gv, Gh)
+that all strings share; a per-string dashpot would let each decay alone, and there would be no two-stage decay. The
+hammer strikes the three tied together while it touches (a common-flow junction owned by the hammer, gone when it
+leaves). C4, a loud blow, held 10 s, the fundamental's level 20 times a second:
+
+| strings | prompt dB/s | aftersound dB/s | dB at 1 s / 8 s | beats /s | ns a sample | energy made |
+|---|---|---|---|---|---|---|
+| one string | -4.1 | -4.1 | -4 / -32 | 0 | 80 | 0 |
+| three in tune | -9.8 | -9.8 | -9 / -78 | 0 | 149 | 0 |
+| three, -0.8 0 +1.1 cents | -13.2 | -3.5 | -12 / -31 | 0 | 150 | 0 |
+| three, -2 0 +2.5 cents | -20.5 | -3.4 | -13 / -36 | 0.49 | 149 | 0 |
+| three, -0.8 0 +1.1, two polarisations | -9.8 | -5.1 | -8 / -31 | 0.12 | 262 | 0 |
+
+Three in tune decay three times as fast as one (they push the bridge in phase: the board's resistance seen three
+times over) and in one stage. Mistuned by a cent or two, the in-phase mode spends the blow quickly (the prompt sound,
+-13 to -20 dB/s) and what is left is the strings moving against each other, which hardly moves the bridge (the
+aftersound, -3.4 dB/s, slower than one string alone): Weinreich's two-stage decay. At -2/0/+2.5 cents the strings
+beat at 0.49 a second. The board's admittance at C4 is 2.98e-4 - 4.29e-4 i s/kg (a string's impedance 2.16 kg/s);
+its reactive part can pull the coupled strings' frequencies together or apart (Weinreich); how much it does here is
+not measured apart from the beat. The cost: one string 80 ns a sample, three 150, three in two polarisations 262 (doubles, waveguide strings;
+the vector solve is a 3x3 or 6x6 multiply a sample).
+
+Also joined resonator to resonator, in other sections: string to tract (the tie, 9.5), pipe to strings (the chest,
+9.6), tract to bore through a reed (9.3), the kettle's air to the drum's head (9.7). The mouthpiece cup is not a
+separate part (the lips' valve sees the bore directly), and sympathetic strings are three strings on the board with
+only one struck: the board passes the energy, but no test measures how much.
+
+### 9.3 Two-sided exciters
+
+A valve between two resonators: its flow `u` leaves one and enters the other, and the pressure across it is the
+difference of the two lines. Seen from the valve the pair is one line, `f0' = (Z_b f0_b - Z_a f0_a) / (Z_a + Z_b)`,
+`Y' = 1 / (Z_a + Z_b)`; the valve solves against it in closed form as before, and each side is then given its
+pressure (`p_down = (u - f0_b) / Y_b`, `p_up = (-u - f0_a) / Y_a`). The player's mouth (blowing pressure) is still the
+source; the upstream resonator only adds its impedance in series.
+
+A reed between a duct (the player's mouth and tract: 1.2 cm^2, closed at the glottis, its first impedance peak at
+c/2L) and a 147 Hz cylinder (resonances 147, 441, 735, 1029 Hz), blown at 0.7:
+
+| upstream | its peak | plays | cents from 147 |
+|---|---|---|---|
+| none | - | 146 | -7 |
+| 0.12, 0.15, 0.17, 0.21, 0.35 m | 1412, 1143, 1000, 828, 490 Hz | silent | - |
+| 0.19 m | 923 Hz | 148 | +13 |
+| 0.235 m | 727 Hz | 728 | the bore's 3rd resonance |
+| 0.26, 0.30 m | 667, 571 Hz | 147 | +3 |
+| 0.39 m | 444 Hz | 439 | the bore's 2nd (the twelfth) |
+| 0.45 m | 381 Hz | 740 | the bore's 3rd |
+
+So the upstream resonance does what Chen, Smith and Wolfe measured in players: tuned near a high resonance of the
+bore (727 Hz against 735, 444 against 441) it takes the note there, with no register hole (the altissimo); tuned
+between the bore's resonances it can stop the reed (the duct's impedance in series cancels the bore's peak); far from
+them it pulls the pitch a few cents. Energy made 0 in every case.
+
+The voice: two-mass vocal folds (`Fold2`, Ishizaka and Flanagan's model, the coupling and the pressure in the glottis
+as Steinecke and Herzel's simplification) between the lungs and trachea (15 cm, 2.5 cm^2, an absorbing end) and the
+vocal tract. The one-mass fold (a valve with a lips-like sign) does not oscillate on the tract; the two-mass does. With
+the trachea below, the pitch at 110, 220, 330 Hz moves by -98 to +88 cents against the tract alone (AA at 330:
+-41 c alone, -10 c with it; IY at 110: -12 c alone, +88 c with it): the subglottal resonance pulls the folds, both
+ways. Energy made 0. In the instrument `sax-tract` (10.4), the reed between the vocal tract seen from the lips and a
+bore plays C3 to C4 within -13 to -31 cents only when the tract's losses are raised (the glottis end absorbing, 0.99 a
+section): with the speaking tract's losses its peaks are higher than the bore's and capture the reed at its formants
+(+2100 to +2600 cents). A player's tract, measured, has peaks well under the bore's in the low register.
+
+### 9.4 Three-way junctions: tone holes, a register hole, the nose
+
+The tube is a power-normalised Kelly-Lochbaum ladder (`Duct`): each junction between sections of different area is
+the rotation `[t, -r; r, t]` on the normalised waves, so whatever the areas do, the junction neither makes nor loses
+energy (Gray and Markel's normalised lattice). A branch (a tone hole's chimney, the nose) meets the main bore at a
+three-port junction, `S = 2 sqrt(Y_i Y_j) / sum Y - I` on the normalised waves: an orthogonal matrix, so lossless for
+any areas, and a hole's opening can glide while the note sounds. A hole's far end is a fitted end (open or closed,
+its loss and cutoff).
+
+A 147 Hz cylinder with six 8 mm holes placed where the tube would end for each semitone and a 2.3 mm register hole a
+quarter of the way down, the reed blown at 0.7:
+
+| fingering | asked Hz | plays Hz | cents |
+|---|---|---|---|
+| all closed | 147.0 | 143 | -44 |
+| 1 to 6 open | 155.7 to 207.9 | 147 to 192 | -97 to -140 |
+| register open | 441 | 430 | -45 |
+
+The holes do what holes do: each opened raises the note by about a semitone, and the register hole moves the note to
+the twelfth. They are flat by a semitone because they are placed naively (a hole's open end is not the tube's end: it
+has an end correction, and each closed hole below adds compliance, Keefe 1982): placement is a fit, not done. The
+fingerings changed every 0.25 s while it sounds: no energy made (tolerance 1e-3).
+
+The nose leaves the tract at 0.55 of its length (15 sections, the nasal areas from Dang, Honda and Suzuki's
+measurements, simplified); the velum is the branch's first section's area. Opened (1.2 cm^2), it adds a pole and a
+zero: AA's peaks 757 1122 2737 become 677 963 1385 2576 (F1 down 80 Hz, a nasal peak near 1 kHz); IY's F1 270 rises
+to 370; UW gains peaks at 359 and 1055 Hz. The deepest dips move (AA 1890 to 1920 Hz, IY 960 to 1610 Hz).
+
+### 9.5 Time-varying resonators
+
+**A slide.** The tube's round trip read at a fractional place that moves (`SlideTube`). Lengthening re-reads waves
+already passed, and that is energy the slide makes; the test counts it. The lips on a 233 Hz tube pulled out to 1.5
+times and back at 0.3, 1.0 and 2.6 m/s: plays 242, 203, 242 Hz, and the slide makes 1.2e-2 of the scale (tolerance
+5e-2; of the order of v/c of the stored energy, what a real slide's work on the air would be); the books otherwise
+close to 5e-24.
+
+**The vocal tract** (`VocalTract`). The area function is Tract.h's (Story's two-mode shape model: `areaFromQ(q1, q2)`,
+44 points glottis to lips), resampled to the ladder's sections (17.5 cm, 24 sections at 48 kHz), with the nose of
+9.4 and a velum. A shape lane names vowels (Tract.h's grid) or (q1, q2) points; the shape glides every 16 samples.
+Because the ladder is normalised, a moving tract makes no energy: the glottis driving it through five vowels and
+the velum opening, energy made 0 (tolerance 1e-9), 130 ns a sample. Its formants against Tract.h's own grid:
+
+| vowel | F1 F2 F3 measured | Tract.h's grid |
+|---|---|---|
+| AA | 757 1122 2737 | 752 1119 2775 |
+| IY | 270 2125 2733 | 276 2159 2905 |
+| UW | 261 763 2684 | 305 923 2666 |
+| EH | 520 1652 2623 | 528 1666 2673 |
+| OW | 465 995 2530 | 516 1087 2504 |
+
+(UW and OW are low by 40 to 160 Hz: the 24-section resampling of the lips' narrow end.)
+
+**Hybrids on the tract.** The hammered voice (the hammer on a string whose bridge end pushes the tract's glottis end
+through a piston, a lossless tie): energy made 0, the note at +1 cents at 0.2 s; in the instrument (10.4) it plays
+the scale at +21 to +48 cents (the tract loads the string's end; not refitted). A reed on the tract (`reed-tract`,
+no bore) plays the tract's resonances, not the note: the vowel is the pitch (+2200 to +2600 cents). The glottis
+source on the tract, on a tube, on a bore, on a rank: the note exactly. Lips on a rank of pipes: 9.6 and 10.4. An air
+jet on piano strings: 9.6.
+
+### 9.6 The jet that finds the note
+
+The jet (Verge and Fabre's model: a jet of travel time tau deflected by the acoustic flow, its drive the rate of the
+flow it puts into the pipe) did not find a string's fundamental by its two knobs: a sweep of tau 0.3 to 1.2 periods,
+the deflection's roll-off at 0.7 to 4 times the note, the jet's gain 15 and 40, its offset 0.1 and 0.5, on the
+waveguide string and the modal string at C3, C4, C5, found at best 3 of the 6. A string offers the jet every partial
+as an equally strong resonance (its impedance peaks do not fall with frequency as a pipe's do), and the jet's drive,
+a derivative, favours the higher. It speaks the 3rd, 4th or 5th partial.
+
+What finds the note is a pipe: the jet blows a pipe tuned to the note (the cavity), and the strings share the pipe's
+mouth through a piston (a chest: one pressure, the flows added; the piston's area set so a string admits what the pipe
+does). The pipe chooses the register; the strings are driven at it, pull its pitch and ring on after the breath
+stops. The jet set for a pipe (`jet.flute`: travel 0.6 of a period, the roll-off at twice the note, blown at 0.3 of
+its range; found by a sweep of 180 settings over C3 to C5 on the pipe alone and with strings) speaks:
+
+| jet.flute on | C3 | G3 | C4 | G4 | C5 |
+|---|---|---|---|---|---|
+| a pipe | -3 | -4 | -1 | 0 | -5 |
+| a pipe and a waveguide string | -1 | +3 | +4 | +2392 | +11 |
+| a pipe and a bar | 0 | 0 | 0 | +2 | -2 |
+| a pipe and a modal string | 0 | +1591 | +1594 | +1595 | +1607 |
+| a waveguide string alone | +405 | +1589 | +1589 | +1590 | +1593 |
+
+The flutepiano (10.4, three strings on the pipe's chest) plays 6 of its 8 notes within 7 cents and overblows two
+(+1587, +1590); which two depends on the jet's `tilt` (a breath that rises with the note) and on the note before
+(a held jet is a hysteretic oscillator): the register choice is fragile, as Section 7 feared. The plain jet's settings
+are unchanged; `jet.tuned` is gone.
+
+**The pairing table** (every exciter on every resonator, C3 / C4 / C5, cents from the note; * all three within
+50 cents; struck ones read at 80 ms, the others held at 0.6 s; `p:` a pipe tuned to the note sharing the mouth):
+
+| | string.modes | string.wave | bar | plate | drum | tube | bore | rank | tract | p:string.wave | p:bar |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| hammer | 12/14/13* | 0/0/0* | 103/95/56 | - | - | -1/0/-4* | -1/1/-4* | 0/0/-3* | 2356 | 0/0/0* | 1/9/25* |
+| plectrum | 9/13/11* | 0/0/0* | 13/4/4* | -/-49/-33 | - | -1/0/-4* | 0/1/-3* | 0/0/-3* | 100/-1101/- | 0/0/0* | 1/3/-2* |
+| bow | 6/1205/4 | 1/1/1203 | 0/0/0* | -17/-7/-28* | -/-1115/792 | 0/-4/-10* | - | - | - | 1/0/1* | 5/0/0* |
+| reed | 0/0/0* | 0/20/- | 0/0/0* | -4/-8/-7* | - | -5/-14/-32* | -8/-16/-34* | 1811 | 1769/1769/569 | -699 | -1094 |
+| lips | 1/0/0* | - | 0/0/0* | -8/-27/-20* | - | 49/46/41* | -/-/42 | 952/-/- | - | -386 | -542/692/2394 |
+| folds | 0/0/0* | 1/19/- | 0/0/0* | -13/-8/-7* | - | 132/52/-85 | 129/52/-89 | -24/-189/-264 | 31/-158/16 | 175/-68/-262 | -61/-164/-286 |
+| jet | 1601/2436/1603 | 1589/1588/1202 | 2592/-/2637 | 2438/2453/1584 | 1806/2538/- | 0/3/1197 | 998/2599/1199 | 2399/1198/1196 | 2370/2450/2637 | 2/5/1200 | 2594/2594/1883 |
+| jet.flute | 10/1593/1603 | 405/1589/1593 | 2625/0/0 | 2614/1643/1643 | 2434/1643/1639 | -3/-1/-5* | 1794/7/2405 | 2394 | 2357/2389/2334 | -1/4/11* | 0/0/-2* |
+| glottis | - | -/19/7 | - | - | - | 0/0/0* | 0/0/0* | 0/0/0* | 0/0/0* | -9/0/0* | 0/0/0* |
+
+41 of 99 pairings speak the asked note at all three (31 of 81 before the pipe-shared columns and `jet.flute`). New
+here: the jet on a pipe with a string or a bar; the hammer, plectrum and bow on a string or bar through a pipe's mouth.
+Still not speaking: the hammer and the plectrum on the plate and the drum (no period: inharmonic, as they should
+be); every jet on a bare string, bar, plate or drum (the high partials); the reed and lips through a pipe's mouth to a
+string (the string's added admittance pulls them a semitone or more flat); the reed on the rank and the tract (their
+resonances, not the note); the bow on the bore and the rank (no stick-slip on a pressure port: a bow is mechanical).
+Energy made in all 99: 2.8e-15 of the scale.
+
+### 9.7 More parts
+
+- **Plectrum** (`Plectrum`: a quill on a spring of 900 N/m pressing the string until the force reaches its hold,
+  0.24 to 0.72 N with the velocity, then slipping off; on the key's release the jack falls back past the string, a
+  softer touch, 0.08 of the stiffness and 0.06 N): contact 1.9 ms, 0.57 N at release, the fall 6.3 ms at 0.036 N,
+  the pitch exact at C3, C4, C5, energy made 1e-17. 18 ns a sample.
+- **Tangent** (`Tangent`: a stiff contact, K 1e6, struck up 1.2 mm and held; the string is split at the tangent, the
+  nut side felted, the bridge side speaking, so the tangent is the string's end): -9, -16, -19 cents at C3, C4, C5
+  (it raises the string's tension as it pushes, flat here only because the speaking length is fitted to the whole
+  trip); at C6 no pitch. Energy made 3e-9 at C3, so its tolerance is 1e-7: a stiff contact held all note adds its
+  rounding up. 290 ns a sample (the stiff contact's Newton each sample).
+- **Membrane with an air cavity** (`Drum`: the modes of a circular membrane, `besselJ` zeros for (m, k), struck at a
+  radius; the kettle's air a compliance on the (0, k) modes, folded into the 2-port by a Schur complement). Without
+  the kettle the partials are 140, 223, 299, 371, 442, 511, 644, 718 Hz (the ideal membrane's ratios to (1,1):
+  0.63, 1, 1.34, 1.67, 1.98); with it the (0,1) rises 140 to 203 Hz, the others unmoved (the kettle stiffens the
+  symmetric modes only, Rossing's account of the timpani's tuning). The (0,2) mode at 321 Hz is not among the peaks
+  found (a strike at 0.6 of the radius is near its node). Energy 0. A mallet on it: 100 ns a sample.
+- **Plate** (`Plate`: a thin plate's modes, simply supported, a few hundred under 10 kHz). A mallet on it: 310 ns.
+- **Magnetic pickup radiator** (`Pickup`): the string read at a place (`FastString` listening there: a comb), through
+  a pole's field `d0^2 / ((d0 - y)^2 + w^2)` (the flux, nonlinear in the string's displacement y), its time derivative
+  (the coil's voltage), and the coil's inductance against the cable's capacitance (a resonant low-pass, 3.8 kHz, Q
+  2.2) (Horton and Moore). At 0.22 of the length the harmonics near 4.5 and 9 are nulled; 2.5 mm from the pole the
+  field's curvature adds harmonics (the 4th -14 dB to -6 dB, the 8th -55 to -26). 36 ns a sample with the struck string.
+- **Bell radiator with a cutoff** (`Bell`: a second-order high-pass at the bell's cutoff plus a little direct, Benade's
+  account of a horn's bell: low frequencies reflect, high ones radiate): -23.8 dB at 150 Hz, -3 dB at the cutoff
+  (1200 Hz), +0.6 dB at 6 kHz.
+- **Glottis, a one-way source by Rd** (`GlottisSource`: the LF pulse of Glottis.h's `pulseShape` / `pulseValue`,
+  integrated to a flow table; Fant, Liljencrants and Lin's model, Fant's Rd): a flow source, booked as active.
+  H1-H2 on the tract at AA: Rd 0.5 -3.4 dB, 1.0 +2.4, 1.7 +9.7, 2.5 +16.1; the pitch exact. 100 ns a sample on the tract.
+- **A reacting fold** (`Fold2`, 9.3): the two-mass folds, a valve whose opening is two coupled masses: on the tract
+  alone and with the trachea below. 120 to 180 ns a sample.
+
+## 10. The script, decided
+
+### 10.1 What a script says
+
+An instrument is **data**: a description of parts, joins and the player's map, which the engine reads when the song
+loads and builds into native parts. A script does not compute samples. It names:
+
+- **parts**: an id, a kind (one the engine compiles in: `Instrument.h`'s `makePart`, `makeExciter`, `makeRadiator`),
+  values for the kind's named parameters (`params()`: name, unit, physical range; out of range is refused), the
+  parameters a fitter may move (`fit`), and how the part follows the note (`tune`: by default at the note; a number,
+  at that multiple of it, a rank's pipes; 0, not at all, a tract or a board).
+- **joins**: an exciter `on` a port; an exciter `between` two ports (a valve only); an exciter on a `junction` of ports
+  (common `effort`, a chest, with an area per port when a mechanical port meets an acoustic chest; or common `flow`,
+  strings held by one hammer); a `tie` between two ports with its area; a `bridge` of string ports on a board. A port
+  is `id` (the part's first) or `id.N`.
+- **radiate**: a radiator (body, bell, pickup) on a part's output.
+- **play**: the exciters a note starts and stops, the parts damped on release and after how long, the drive at
+  velocity 0 and 1.
+- **controls**: a card's knobs: a name, a part's parameter, its range, linear or exponential.
+- **lanes**: a shape lane on a tract: points of (time from the note's start, a vowel of Tract.h's grid or a (q1, q2)
+  pair, the velum's opening).
+
+The engine's form is JSON (the song already travels as JSON, `songFromJson`, and the engine has its own parser,
+`s88::Json`). SPL writes it: `instruments/lib.spl` defines `instrument`, `part`, `tuned`, `excite`, `between`,
+`tie`, `chest`, `unison`, `bridge`, `radiate`, `play`, `control`, `lane` and `json`, each a few lines that build the
+map. `tools/instrument_build.mjs` runs each `instruments/*.spl` through the app's own SPL (`tools/spl.js`) and keeps
+what it says as `instruments/NAME.json`. Example (the whole of `instruments/unison.spl`):
+
+```
+let i = instrument("UNISON")
+part(i, "hammer", "hammer", {}, ["mass", "K"])
+part(i, "s1", "string.bridged", {detune: -0.8}, ["detune"])
+part(i, "s2", "string.bridged", {detune: 0}, [])
+part(i, "s3", "string.bridged", {detune: 1.1}, ["detune"])
+tuned(i, "board", "board", {}, 0)
+unison(i, "hammer", ["s1", "s2", "s3"])
+bridge(i, "board", ["s1.1", "s2.1", "s3.1"])
+play(i, ["hammer"], ["s1", "s2", "s3"], 0.2, 0.9, 0.05)
+control(i, "BRIDGE", "board", "resistance V", 0.00005, 0.001, "exp")
+say json(i)
+```
+
+### 10.2 How it reaches the parts
+
+`Instrument::load(json, I, &err)` (src/stellate88/Instrument.h) checks everything once: every kind exists, every value
+is a parameter of its part and inside its range, every port exists, a `between` is a valve, a lane moves a tract,
+`play` names an exciter; each failure is refused with its reason (tests/instrument.cpp checks seven). `Voice(I, sr)`
+builds the parts (all memory sized here), the net and its joins; `noteOn(hz, vel)` tunes the parts that follow the
+note and starts the players; `tick()` steps the net a sample and sums the radiated outputs; `control(name, 0..1)` and
+`lane(time)` move values while it sounds. No allocation in `tick`.
+
+### 10.3 Why beside the microcode, not in it
+
+As section 6 argued and the measures here confirm: the parts are native loops whose energy proof depends on exact
+update forms, at 6 to 300 ns a sample; the microcode runs 64-sample chunks and its LIVE programs may hold no lines or
+natives. The instrument sits beside it, like a kind: SPL describes, native runs.
+
+### 10.4 The examples (`instruments/`, `build/instrumenttest`)
+
+Thirteen descriptions, each loaded, played as eight notes up a scale from C3 (0.5 s held, 0.15 s after), its books
+kept over every note, its pitch read at 0.25 s:
+
+| file | what | cents, 8 notes | ns a sample | energy made |
+|---|---|---|---|---|
+| struck-string | hammer, modal string (fast path), body | +5 to +11 | 38 | 0 |
+| unison | hammer, three strings on a board | -0 to +1 | 161 | 0 |
+| pickup | hammer, modal string heard at 0.22, pickup | +7 to +16 | 36 | 0 |
+| plectrum | plectrum, waveguide string, body | 0 | 29 | 1e-14 |
+| tangent | tangent, split string, body | -9 to -19 | 231 | 3e-8 |
+| drum | mallet, kettle drum (not tuned to the note's pitch) | the drum's own | 111 | 0 |
+| reed-tube | reed between a mouth (a duct) and a bore, bell | -9 to -28 | 204 | 1e-15 |
+| sax-tract | reed between the vocal tract (from the lips) and a bore, a tongue lane | -13 to -31 | 254 | 8e-16 |
+| reed-tract | reed on the tract, a vowel lane | the tract's resonances | 140 | 4e-16 |
+| folds | two-mass folds between trachea and tract, a vowel lane | -93 to +16 | 183 | 4e-16 |
+| hammered-voice | hammer, string tied to the tract, five vowels | +21 to +48 | 125 | 0 |
+| lips-pipes | lips on a chest of four pipes (the tromborgan) | +64 to +68 | 112 | 3e-16 |
+| flutepiano | jet on a pipe and three strings sharing its mouth | 6 of 8 within 7 c | 162 | 2e-15 |
+
+### 10.5 The renderer (`build/s88portrender`)
+
+`tools/port_render.cpp`, its own target: `s88portrender OUT.wav instruments/X.json [--notes "48 50"] [--chord]
+[--hold s] [--gap s] [--vel v] [--control NAME=v]`, or `s88portrender OUT.wav reed:bore` for any exciter on any
+resonator, or `s88portrender --join OUT.wav A.wav B.wav ...`. 48 kHz, 16-bit mono, peak at -1 dBFS.
+
+### 10.6 What wiring it in as a kind would take (not done)
+
+A new operator kind, MODEL, whose patch carries the description:
+
+- the engine: `Model.h` (the OpType enum), `Model.cpp` (its name and defaults; `songFromJson` reading the
+  description into the operator, as other kinds' fields are read), `Kinds.cpp` / `Kinds.h` (its DEFS, MODELS and
+  FIELDS entries and its Model: `start` builds the Voice from the parsed description, `tick` calls `Voice::tick`),
+  a `.cpp` in CMakeLists for the engine and the wasm;
+- memory: a kind's state is 4096 floats and 2048 bytes (`Mem`); a Voice is larger (a 153-mode string, three strings
+  and a board, a tract with a nose) and allocates. So the voices must be built when the song loads, a pool per
+  operator, and `start` must take one, not build it. Two things allocate today at note-on and must move to load time:
+  `Plate::tune` (a vector of modes) and `Net::finish` (the bridge's inverse, the junctions' lists); and `noteOn`'s
+  tuning must not resize anything;
+- floats: the parts run in doubles but the fast path; the engine runs floats; the books should stay in the tests, in
+  doubles, with the same update forms;
+- the UI: `ui/model.js` (OPTYPES, OP_COST, KINDS, defaults), `ui/os/core/defs.js` (D.OPTYPES), `ui/stellate.js`
+  (B.OP_COST, B.KIND_UNI), `gfx.js` (a colour), `icons.js` and `tools/icons/src/p-kinds.mjs` (an icon),
+  `tools/check_content.js` (OPTYPES);
+- SPL: `instruments/lib.spl` becomes a library (`ui/spl/libraries/`), and its `json(i)` becomes a command that puts
+  the map on an operator (`design.instrument` or a MODEL field), so a script on the DESIGN page makes a playable kind;
+- presets: `ui/spl/presets/ops/kinds.spl` and `ui/presets/ops.json`;
+- tests: `tests/s88kinds.cpp`, `tests/ui/kinds.js` (the kinds' list), and this test's descriptions as the kind's
+  presets.
+
+### 10.7 What is not done
+
+- Wiring into the engine (10.6), the wasm, the UI, presets.
+- Fitting: nothing is fitted to a real instrument. The tone holes are a semitone flat; the tangent 9 to 19 cents
+  flat; the hammered voice 20 to 50 cents sharp; the lips on the rank 65 cents sharp; the folds wander 90 cents.
+- The jet on a bare string; the flutepiano's register choice is fragile (6 of 8).
+- A mouthpiece cup as its own part; sympathetic strings measured; per-key tables of values as functions of the note.
+- Several nonlinear exciters on one resonator (two hammers, a bow and a finger): the vector Newton.
+- The free fast path only for the modal string; the waveguide strings, bars and plates still step exactly.
 
 ## Sources
 
@@ -504,3 +872,32 @@ proof's figures with those documents' published figures, measured at other times
   test's pitch).
 - J.-P. Dalmont, J. Gilbert, J. Kergomard, S. Ollivier, "An analytical prediction of the oscillation and extinction
   thresholds of a clarinet", JASA 118 (5), 2005.
+- G. Weinreich, "Coupled piano strings", JASA 62 (6), 1977.
+- C. E. Gough, "The theory of string resonances on musical instruments", Acustica 49, 1981.
+- K. Ishizaka, J. L. Flanagan, "Synthesis of voiced sounds from a two-mass model of the vocal cords", Bell System
+  Technical Journal 51 (6), 1972.
+- I. Steinecke, H. Herzel, "Bifurcations in an asymmetric vocal-fold model", JASA 97 (3), 1995.
+- J. L. Kelly, C. C. Lochbaum, "Speech synthesis", Proc. Fourth International Congress on Acoustics, 1962.
+- A. H. Gray, J. D. Markel, "A normalized digital filter structure", IEEE Trans. Acoustics, Speech and Signal
+  Processing 23 (3), 1975.
+- B. H. Story, "A parametric model of the vocal tract area function for vowel and consonant simulation", JASA 117 (5),
+  2005 (Tract.h's model).
+- J. Dang, K. Honda, H. Suzuki, "Morphological and acoustical analysis of the nasal and the paranasal cavities", JASA
+  96 (4), 1994.
+- J.-M. Chen, J. Smith, J. Wolfe, "Experienced saxophonists learn to tune their vocal tracts", Science 319, 2008; and
+  "Saxophonists tune vocal tract resonances in advanced performance techniques", JASA 129 (1), 2011.
+- G. P. Scavone, A. Lefebvre, A. R. da Silva, "Measurement of vocal-tract influence during saxophone performance",
+  JASA 123 (4), 2008.
+- D. H. Keefe, "Theory of the single woodwind tone hole" and "Experiments on the single woodwind tone hole", JASA 72 (3),
+  1982.
+- A. H. Benade, *Fundamentals of Musical Acoustics*, Oxford 1976 (the bell's cutoff, the tone-hole lattice).
+- N. G. Horton, T. R. Moore, "Modeling the magnetic pickup of an electric guitar", American Journal of Physics 77 (2),
+  2009.
+- N. H. Fletcher, T. D. Rossing, *The Physics of Musical Instruments*, Springer 1998 (membranes, the kettledrum's air,
+  plates); T. D. Rossing, *Science of Percussion Instruments*, 2000.
+- N. H. Fletcher, "Acoustical correlates of flute performance technique", JASA 57 (1), 1975 (blowing pressure against
+  pitch).
+- G. Fant, J. Liljencrants, Q. Lin, "A four-parameter model of glottal flow", STL-QPSR 4, 1985; G. Fant, "The LF-model
+  revisited. Transformations and frequency domain analysis", STL-QPSR 36, 1995 (Rd).
+- B. Fabre, A. Hirschberg, "Physical modeling of flue instruments: a review of lumped models", Acta Acustica united
+  with Acustica 86, 2000.

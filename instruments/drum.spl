@@ -1,0 +1,7 @@
+# A DRUM: a felt mallet on a membrane over a sealed kettle (the kettle's air spring joined inside the part).
+let i = instrument("KETTLE DRUM")
+part(i, "mallet", "mallet", {}, ["mass", "K"])
+part(i, "head", "drum", {strike: 0.6}, ["density", "kettle", "radiation"])
+excite(i, "mallet", "head")
+play(i, ["mallet"], [], 0.3, 1, 0)
+say json(i)

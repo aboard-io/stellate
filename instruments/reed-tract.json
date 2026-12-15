@@ -1,0 +1,68 @@
+{
+ "instrument": "REED ON TRACT",
+ "parts": [
+  {
+   "id": "reed",
+   "kind": "reed",
+   "set": {},
+   "fit": []
+  },
+  {
+   "id": "tract",
+   "kind": "tract",
+   "set": {},
+   "fit": [],
+   "tune": 0
+  }
+ ],
+ "joins": [
+  {
+   "excite": "reed",
+   "on": "tract"
+  }
+ ],
+ "radiate": [],
+ "play": {
+  "exciters": [
+   "reed"
+  ],
+  "dampers": [],
+  "soft": 0.6,
+  "loud": 0.9,
+  "release": 0
+ },
+ "controls": [],
+ "lanes": [
+  {
+   "name": "VOWEL",
+   "part": "tract",
+   "points": [
+    [
+     0,
+     "UW",
+     0
+    ],
+    [
+     0.3,
+     "OW",
+     0
+    ],
+    [
+     0.6,
+     "AA",
+     0
+    ],
+    [
+     0.9,
+     "EH",
+     0
+    ],
+    [
+     1.2,
+     "IY",
+     0
+    ]
+   ]
+  }
+ ]
+}

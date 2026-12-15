@@ -1,0 +1,54 @@
+{
+ "instrument": "PLECTRUM",
+ "parts": [
+  {
+   "id": "quill",
+   "kind": "plectrum",
+   "set": {},
+   "fit": [
+    "stiffness",
+    "hold"
+   ]
+  },
+  {
+   "id": "string",
+   "kind": "string.wave",
+   "set": {
+    "strike": 0.12,
+    "loss": 0.998
+   },
+   "fit": []
+  },
+  {
+   "id": "body",
+   "kind": "body",
+   "set": {},
+   "fit": []
+  }
+ ],
+ "joins": [
+  {
+   "excite": "quill",
+   "on": "string"
+  }
+ ],
+ "radiate": [
+  {
+   "from": "string",
+   "to": "body"
+  }
+ ],
+ "play": {
+  "exciters": [
+   "quill"
+  ],
+  "dampers": [
+   "string"
+  ],
+  "soft": 0.3,
+  "loud": 1,
+  "release": 0.03
+ },
+ "controls": [],
+ "lanes": []
+}

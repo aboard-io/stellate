@@ -1,0 +1,51 @@
+{
+ "instrument": "TANGENT",
+ "parts": [
+  {
+   "id": "tangent",
+   "kind": "tangent",
+   "set": {},
+   "fit": [
+    "stiffness",
+    "depth"
+   ]
+  },
+  {
+   "id": "string",
+   "kind": "string.tangent",
+   "set": {},
+   "fit": []
+  },
+  {
+   "id": "body",
+   "kind": "body",
+   "set": {},
+   "fit": []
+  }
+ ],
+ "joins": [
+  {
+   "excite": "tangent",
+   "on": "string"
+  }
+ ],
+ "radiate": [
+  {
+   "from": "string",
+   "to": "body"
+  }
+ ],
+ "play": {
+  "exciters": [
+   "tangent"
+  ],
+  "dampers": [
+   "string"
+  ],
+  "soft": 0.3,
+  "loud": 1,
+  "release": 0
+ },
+ "controls": [],
+ "lanes": []
+}

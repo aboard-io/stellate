@@ -59,6 +59,11 @@ struct Resonator {
     virtual double Ynom() const = 0;                // its characteristic admittance (rate-independent): the transformer's match
     virtual void damp(bool on) = 0;                 // a damper, a hand on the bell: only ever more loss
     virtual int params(Param* p) = 0;
+    // THE DETACHED PATH (docs/INSTRUMENT.md 9.1): a sample with no exciter on the port. The default is the attached
+    // step with no effort; a resonator with a cheaper free path (FastString's phasors) overrides it.
+    virtual void freeRun() { drive(); commit(0); }
+    // the port's displacement (the flow integrated): what an exciter coming back needs to find where the port is
+    virtual double portDisp() { return 0; }
 };
 
 struct Exciter {
@@ -75,6 +80,10 @@ struct Exciter {
     virtual double energy() const = 0;             // energy it stores (a hammer's), J
     virtual double sourceWork() const = 0;         // work the player has put in so far, J
     virtual int params(Param* p) = 0;
+    // gone for good until the next on() (a hammer fallen away, a plectrum past the string): the join then lets the
+    // resonator free-run and does not call solve(). reattach() is told where the port has gone meanwhile.
+    virtual bool detached() const { return false; }
+    virtual void reattach(double /*portDisp*/) {}
 };
 
 // a radiator: driven one way by the resonator's out(), it does not load the resonator (the loose coupling; the
@@ -95,6 +104,7 @@ struct Join {
     double dt = 1.0 / 48000;
     double work = 0; // the energy that has crossed the port into the resonator, J
     double e = 0, f = 0; // this sample's effort and flow, in the resonator's domain
+    bool wasDetached = false;
 
     // S matches the exciter's design admittance to the resonator's characteristic one, so a reed sees on a string what
     // it would see on its bore: Y_seen = S^2 Y_mech (acoustic exciter) or Y_ac / S^2 (mechanical exciter)
@@ -104,6 +114,9 @@ struct Join {
         S = kind == 1 ? std::sqrt(ex.Ydesign() / re.Ynom()) : kind == 2 ? std::sqrt(re.Ynom() / ex.Ydesign()) : 1;
     }
     double step() {
+        const bool det = x->detached();
+        if (det) { wasDetached = true; e = f = 0; r->freeRun(); return r->out(); }
+        if (wasDetached) { wasDetached = false; x->reattach(r->portDisp()); }
         const Drive d = r->drive();
         Drive dx = d;
         if (kind == 1) { dx.f0 = d.f0 * S; dx.Y = d.Y * S * S; }
@@ -175,6 +188,7 @@ struct ModalBank : Resonator {
     }
     double Ynom() const override { return yn; }
     void damp(bool on) override { if (on != damped) { damped = on; build(); } }
+    double portDisp() override { double s = 0; for (int i = 0; i < n; ++i) s += phi[i] * x[i]; return s; }
 };
 
 // A stiff string as its modes: f_n = n f sqrt(1 + B n^2) (the fundamental at the note), loss b1 + b3 w^2, modal mass
@@ -403,6 +417,8 @@ struct Hammer : Exciter {
     double sr = 48000, dt = 1.0 / 48000;
     double M = 0.0087, K = 4.5e9, p = 2.5, mu = 2e-4, gap = 2e-4;
     double xh = 0, vh = 0, xs = 0, F = 0, src = 0, vmax = 5;
+    double away = 1e-3; // gone once it has touched and fallen this far below the string, moving away (m)
+    bool touched = false, gone = false;
     int iters = 0;
     const char* name() const override { return "hammer"; }
     Domain domain() const override { return Domain::Mech; }
@@ -427,6 +443,7 @@ struct Hammer : Exciter {
     double sourceWork() const override { return src; }
     void on(double drive) override {
         const double before = energy();
+        touched = gone = false;
         xh = xs - gap;                       // the hammer let go just under the string, at its speed
         vh = 0.5 + (vmax - 0.5) * std::pow(drive, 1.3);
         src += energy() - before;            // the player's work: the new hammer's energy less the old one's
@@ -466,8 +483,14 @@ struct Hammer : Exciter {
         xs += dt * (d.f0 + d.Y * F);
         vh = vn;
         if (xh - xs < -0.01 && vh < 0) vh = 0; // (caught by the back check: energy only taken away)
+        if (F > 0) touched = true;
+        // fallen away: a real hammer is caught by the check and the escapement; this one stops where it is (its
+        // kinetic energy taken away, never added), and the resonator runs free until the next blow
+        if (touched && F == 0 && xh - xs < -away && vh <= d.f0 + d.Y * F) { gone = true; vh = 0; }
         return F;
     }
+    bool detached() const override { return gone; }
+    void reattach(double disp) override { xh += disp - xs; xs = disp; }
     int params(Param* pp) override {
         pp[0] = { "mass", "kg", 1e-3, 0.03, &M }; pp[1] = { "K", "N/m^p", 1e7, 1e13, &K };
         pp[2] = { "p", "", 1.5, 4, &p }; pp[3] = { "mu", "s/m", 0, 1e-3, &mu }; pp[4] = { "speed", "m/s", 0.2, 7, &vmax };
@@ -532,8 +555,8 @@ struct Valve : Exciter {
     int params(Param* p) override {
         p[0] = { "width", "m", 0.002, 0.03, &w }; p[1] = { "opening", "m", 2e-5, 2e-3, &H0 };
         p[2] = { "closing pressure", "Pa", 300, 2e4, &PM }; p[3] = { "resonance", "Hz", 50, 5000, &fr };
-        p[4] = { "Q", "", 0.5, 20, &Q };
-        return 5;
+        p[4] = { "Q", "", 0.5, 20, &Q }; p[5] = { "tuning", "x note", 0, 2, &ratio }; // (0: the resonance as set)
+        return 6;
     }
 };
 
@@ -608,8 +631,11 @@ struct Jet : Exciter {
     }
     // the jet's travel set from the note, and its response rolled off over a few times the note (a jet amplifies a
     // band of Strouhal numbers, not every frequency: without it the d/dt of the drive feeds the pipe's top modes)
+    // tilt: a player blows harder as the note rises (Fletcher 1975, flute blowing pressure against pitch), here as the
+    // travel shortened by (hz / 262)^-tilt
+    double tilt = 0;
     void tune(double hz) override {
-        l = tauR / hz * 0.4 * std::sqrt(2 * Pnom / RHO);
+        l = tauR * std::pow(hz / 261.63, -tilt) / hz * 0.4 * std::sqrt(2 * Pnom / RHO);
         lpK = 1 - std::exp(-2 * PI * lpR * hz / sr);
     }
     void on(double drive) override { level = Pnom * (0.5 + 1.0 * drive); env.target = 1; }
@@ -647,8 +673,8 @@ struct Jet : Exciter {
     int params(Param* p) override {
         p[0] = { "pressure", "Pa", 50, 2000, &Pnom }; p[1] = { "jet", "m", 2e-4, 3e-3, &h };
         p[2] = { "gain", "", 1, 200, &G }; p[3] = { "offset", "of b", -1, 1, &y0 }; p[4] = { "travel", "of a period", 0.1, 1, &tauR };
-        p[5] = { "roll-off", "of the note", 1, 10, &lpR };
-        return 6;
+        p[5] = { "roll-off", "of the note", 1, 10, &lpR }; p[6] = { "tilt", "", 0, 0.5, &tilt };
+        return 7;
     }
 };
 
