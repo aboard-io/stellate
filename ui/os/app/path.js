@@ -264,7 +264,7 @@ C.defs('paths', [
     run: (c, a) => { const all = libOf(c.s), lp = /** @type {LibPath} */ (libAt(c.s, a.i)); window.S88State.U.pathSel = all.length; return [O.set(['paths'], all.concat([Object.assign({}, lp, { name: freeName(c.s, lp.name), col: (lp.col + 1) % 8 })]))]; } },
   { id: 'paths.delete', args: { i: 'int' }, label: 'DELETE THE PATH', short: 'DEL', icon: 'trash', when: okLib, needs: needLib, tip: 'Take the path out of the library. Cubes it is laid on keep it',
     gen: (c, r) => libOf(c.s).length ? { i: rnd(r, libOf(c.s).length) } : null,
-    run: (c, a) => { const lp = /** @type {LibPath} */ (libAt(c.s, a.i)); Host.say(lp.name + ' is out of the library; the sounds it was laid on keep it');
+    run: (c, a) => { const lp = /** @type {LibPath} */ (libAt(c.s, a.i)); Host.say(lp.name + ' is out of the library, and the sounds it was laid on keep it');
       return [O.set(['paths'], libOf(c.s).filter((_, i) => i !== a.i))].concat(copiesOf(c.s, lp.name).map(w => O.set(w.concat('lib'), ''))); } },
   { id: 'paths.clock', args: { i: 'int', key: 'str' }, label: (c, a) => (CLOCK[a.key] || CLOCK.bars)[0], noIcon: 'a field', when: (c, a) => okLib(c, a) && !!CLOCK[a.key], needs: needLib,
     tip: (c, a) => (CLOCK[a.key] || CLOCK.bars)[4],

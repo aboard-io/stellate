@@ -717,7 +717,17 @@ cv.addEventListener('pointerup', up);
 cv.addEventListener('pointercancel', up);
 cv.addEventListener('pointerleave', () => { K.mouse.inside = false; });
 // a wheel or a trackpad: up and down, and left and right (deltaX; or shift with a plain wheel), in logical pixels
-cv.addEventListener('wheel', e => { const p = pos(e), k = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1; if (K.wheel(p.x, p.y, (e.deltaX || 0) * k, (e.deltaY || 0) * k, e)) e.preventDefault(); }, { passive: false });
+// Up and down is counted in steps: one for each WHEEL_STEP pixels the wheel has turned (a mouse wheel's notch; a trackpad
+// or a smooth wheel sends many small events a gesture, and a step an event ran away). What is left over is kept for the
+// next event, and dropped when the wheel turns back or rests.
+const WHEEL_STEP = 100; let wheelAcc = 0, wheelAt = 0;
+cv.addEventListener('wheel', e => { const p = pos(e), k = e.deltaMode === 1 ? WHEEL_STEP / 3 : e.deltaMode === 2 ? 400 : 1, dx = (e.deltaX || 0) * k, dy = (e.deltaY || 0) * k, now = performance.now();
+  if (now - wheelAt > 300 || (dy && wheelAcc && (dy < 0) !== (wheelAcc < 0))) wheelAcc = 0;
+  wheelAt = now; wheelAcc += dy;
+  const n = Math.max(-4, Math.min(4, Math.trunc(wheelAcc / WHEEL_STEP))); wheelAcc -= n * WHEEL_STEP; if (Math.abs(wheelAcc) > WHEEL_STEP) wheelAcc = 0;
+  let took = K.wheel(p.x, p.y, dx, 0, e); // (sideways: the bars count its pixels themselves; and whether anything here takes a wheel)
+  for (let i = 0; i < Math.abs(n); ++i) took = K.wheel(p.x, p.y, 0, Math.sign(n) * WHEEL_STEP, e) || took;
+  if (took) e.preventDefault(); }, { passive: false });
 cv.addEventListener('contextmenu', e => e.preventDefault());
 // (files dropped on the screen: ui/os/shell/drop.js, on the window)
 window.addEventListener('keydown', e => {

@@ -14,10 +14,11 @@ verse("I I V V VI IV V I")
 chorus("I I V V VI IV V I")
 bridge(cycle("IV"))
 
-drums(drums_klezmer())
+# the pit, not a kit: one soft stroke on each bar's first beat
+drums({R: "x..............."})
 themes(themes_klezmer())
 
-drummer("DRUM:DRUM KIT", "STD", -3, 0)
+drummer("DRUM:PERC KIT", "PERC", -9, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 18, 0)
 chair3("ANALOG:ENSEMBLE", "STRINGS", "KEYS", "STAB", -7, 0)
 lead("FM6:FLUTE", "FLUTE", "HORN", "AABB", "NONE", -25, 0)

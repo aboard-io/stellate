@@ -492,7 +492,10 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
     const pl = pa.places || [], c = pa.col || pcol, pts2 = screenOf(sp, pa); if (!pl.length) return;
     const wd = mine ? PIX.pathSel : PIX.path; st.m[mine ? 'pathSel' : 'path'] = wd;
     // (a row: the stretch of the line the path sweeps, a bar under the line in its colour; no legs, they would lie on one another)
-    if (sp.row && pts2.length > 1) { const xs = pts2.map(q => Math.round(q[0])), x0 = Math.min(...xs), x1 = Math.max(...xs), ly2 = Math.round(pts2[0][1]); G.fill(x0, ly2 + 2, Math.max(1, x1 - x0 + 1), 2, c); }
+    // (a small row: the bar and where the path is now, nothing else: its stops would stand on one another; they are EXPAND's)
+    const rowSmall = !!sp.row && sp.r.w < 150 && !mine;
+    if (sp.row && pts2.length > 1) { const xs = pts2.map(q => Math.round(q[0])), x0 = Math.min(...xs), x1 = Math.max(...xs), ly2 = Math.round(pts2[0][1]), bh = rowSmall ? 3 : 2;
+      G.fill(x0 - 1, ly2 + 1, Math.max(5, x1 - x0 + 3), bh + 2, 'black'); G.fill(x0, ly2 + 2, Math.max(3, x1 - x0 + 1), bh, c); }
     else if (pts2.length > 1) G.poly(pts2.map(q => [Math.round(q[0]), Math.round(q[1])]), c, wd);
     if (pa.loop != null && pa.loop >= 0 && pa.loop < pl.length - 1) G.dots([pts2[pts2.length - 1], pts2[pa.loop]], c, 2, 2, 1); // (round again: back to the loop point)
     // the leg under the pointer (or its handle held) brightens: white, 2 px
@@ -504,9 +507,11 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
     if (mine) for (let i = 1; i < pts2.length; ++i) { const [ax, ay] = pts2[i - 1], [ex, ey] = pts2[i], n = clamp(Math.round(Math.hypot(ex - ax, ey - ay) / 9), 0, 8);
       for (let j = 1; j < n; ++j) { const f = j / n, e = pl[i].smooth ? f * f * (3 - 2 * f) : f; G.fill(Math.round(ax + (ex - ax) * e), Math.round(ay + (ey - ay) * e), 1, 1, 'black'); } }
     // its places: squares PIX.place wide, outlined (a path only shown, of many places (a step each): a mark at most every sixteenth of it, smaller)
+    if (!rowSmall) {
     const every = mine ? 1 : Math.ceil(pl.length / 16), q2 = mine ? PIX.place : 5, o2 = (q2 + 1) / 2;
     if (mine) st.m.place = q2;
     pts2.forEach(([px, py], i) => { if (i % every) return; const qx = Math.round(px), qy = Math.round(py); G.fill(qx - o2, qy - o2, q2 + 2, q2 + 2, 'black'); G.fill(qx - o2 + 1, qy - o2 + 1, q2, q2, mine && i === sel ? 'amber' : i === 0 ? 'white' : c); });
+    }
     // a path along one axis: each place's time beside it (when the space is the main one and big enough to read)
     const legs = canAdd && !lat ? pts2.slice(1).map((q, i) => [(pts2[i][0] + q[0]) / 2, (pts2[i][1] + q[1]) / 2, Math.hypot(q[0] - pts2[i][0], q[1] - pts2[i][1])]).filter(q => q[2] >= 16) : [];
     if (mine && axOf(pa) >= 0 && sp.main && sp.r.w >= 150) pts2.forEach((q, i) => { if (!i) return; const ms = Math.round(msOf(pl[i])); nameBeside(sp, id + '.' + sp.key + '.tm' + i, ms >= 1000 ? (ms / 1000).toFixed(1) + ' S' : ms + ' MS', q, 'wellText', pts2.concat(legs)); });
@@ -913,6 +918,9 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
         move: (mx, my) => { const d = K.drag; if (!d || !d.moved) return; setPoint(aim(sp, mx, my, pointNow || at, sp.pair), merge()); },
         up: (mx, my, d) => { if (d) letGo('cube:' + id + ':' + d.t0); } }); }
     if (rh) readCell({ x: r.x, y: r.y + NB, w: r.w, h: rh }, rh);
+    // (a path on this row: its name in the read band's corner, in its colour, written whole or not at all: the row has a path)
+    if (rh >= 14 && paths.length) { const pa = paths[0], nm = String(pa.name || 'PATH'), nw = Math.ceil(G.tw(nm, 'small')) + 4;
+      if (nw + 20 <= r.w) { G.fill(r.x + 2, r.y + NB + 2, nw + 6, 9, 'black'); G.fill(r.x + 4, r.y + NB + 5, 3, 3, pa.col || pcol); K.label(id + '.pathName', r.x + 9, r.y + NB + 6.5, nw, nm, 'white', 'small'); } }
     else if (side) readCell({ x: pr.x + pr.w + gap, y: pr.y + Math.floor((pr.h - side) / 2), w: side, h: side }, side);
     if (NB) { const aw = Math.ceil(G.tw(axes[0], 'small')) + 2; axisName(id + '.xy.a', 0, pr.x + pr.w - aw, pr.y + pr.h + 6, aw, { x: pr.x, y: pr.y - NB, w: pr.w, h: pr.h + 2 * NB }); }
   }
