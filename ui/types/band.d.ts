@@ -72,18 +72,36 @@ interface BandGenre {
    * none twice running; its energy curve (B.CURVES); the key change at the peak (-1 none, 0 now and then, 1..3 up);
    * its rules as SPL (A.genreRules) */
   each?: number; barsLo?: number; barsHi?: number; must?: string[]; norep?: number; curve?: string; lift?: number; code?: string;
+  /** its named parts (section 49), where it has more than the cycles, themes and drums say: progressions, themes a
+   * chair (bass, keys, lead), drum bars. B.genreParts gives the whole view of any genre */
+  progs?: BandGenreProg[]; tunes?: BandGenreTune[][]; beats?: BandGenreBeat[];
 }
+/** a progression's chord: a degree of the mode (0..6), a quality ('' the genre's CHORDS; B.QUALITIES), its beats (a bar by default, B.barBeats) */
+interface BandGenreChord { deg: number; q?: string; beats?: number }
+interface BandGenreProg { name: string; chords: BandGenreChord[] }
+/** a named theme of a chair: a step a character, as themes are */
+interface BandGenreTune { name: string; text: string }
+/** a named drum bar: its lanes, as drums are */
+interface BandGenreBeat { name: string; lanes: Record<string, string> }
+/** every genre's named parts, filled in (B.genreParts) */
+interface BandGenreParts { progs: { name: string; chords: { deg: number; q: string; beats: number }[] }[]; tunes: BandGenreTune[][]; beats: BandGenreBeat[] }
+/** what a section plays (B.sectionParts): indices into the genre's parts, -2 the dice choose */
+interface BandSectionParts { prog: number; tunes: number[]; beat: number }
 /** what a genre's code chose for a seed (A.genreRules): its sections; per section, part (0 bass .. 3 drums) and bar, the
  * variation played and the steps written; what it said; or an error and its line */
 type BandPatternNames = Record<string, string>;
 interface BandPlayer { name: string; role: BandMemberRole; theme?: string; sound?: string }
 interface BandRules { players?: BandPlayer[]; secs?: { role: string; bars: number; use?: number[]; roots?: number[]; parts?: BandPatternNames }[] | null; pick?: number[][][] | null; text?: (string | null)[][][] | null; out?: string[]; error?: string; line?: number }
 /** a song's form as the preview shows it (B.formOf) */
-interface BandFormShown { bpm: number; total: number; lift: BandLift | null; secs: { role: string; start: number; bars: number; level: number; roots?: number[]; parts?: BandPatternNames; vars: number[]; vb: number[][] | null }[] }
+interface BandFormShown { bpm: number; total: number; lift: BandLift | null; secs: { role: string; start: number; bars: number; level: number; roots?: number[]; parts?: BandPatternNames; vars: number[]; vb: number[][] | null;
+  /** the genre's own section it came from (none: the plan's); the progression it plays; [drum bar, bass, keys, lead] the parts */
+  gi?: number; prog: number; pt: number[] }[] }
 /** a theme's variation (B.varText): worked out from the theme (UP SHIFT THIN ORN REV, by n) or written (EDIT, text); w its weight 0..9 */
 interface BandVar { kind: string; n?: number; w?: number; text?: string; name?: string }
 /** a section of a genre's own form: role, bars (0 the genre's), reps, keep (percent), use per theme (-1 any, 0 the theme, k variation k) */
-interface BandGenreSection { role: string; bars: number; reps: number; keep: number; use: number[] }
+interface BandGenreSection { role: string; bars: number; reps: number; keep: number; use: number[];
+  /** the named parts it plays: an index, -1 or none the default (progression by role, theme A, bar A), -2 ANY */
+  prog?: number; tunes?: number[]; beat?: number }
 /** a genre or only its name (what the style rules read) */
 type BandGenreRef = { name: string } & Partial<BandGenre>;
 /** what the arranger derives for a genre (B.depthOf): its style, the fields it lays over the row, and why */
@@ -178,6 +196,8 @@ interface BandGx {
   g: BandGenre; name: string; flags: Set<string>; chant: boolean; modeName: string; mode: number[]; subj: number[];
   follow: string; chord: string; plan: string; walk: boolean; sent: number; amp: string | null; stab: boolean; anchor: boolean;
   swing: number; texts: string[]; TH: BandThemes; cycles: number[][]; hold: number;
+  /** per progression: the chord from each bar's middle, each bar's qualities (null: none); the genre's named parts; a section's own parts [drum bar, bass, keys, lead] (sectionGx) and their contexts */
+  cyc2?: ((number | null)[] | null)[]; cycq?: (string[][] | null)[]; parts?: BandGenreParts; pt?: number[]; pgx?: Map<string, BandGx>;
   // the style's (styleCtx)
   style: string; dr: BandDrummer; form: string | null; rap: boolean; feel: BandFeel | null;
   blue?: boolean; leadStill?: boolean; subjM?: Record<number, number[]>; majorTonic?: boolean | number;
@@ -201,6 +221,8 @@ interface BandSection {
   use?: number[]; vars?: number[];
   /** the variation each bar (per part: 0 bass .. 3 drums); the steps the rules wrote a bar; its place in the form's candidates */
   vb?: number[][]; tx?: any[][]; ci?: number;
+  /** the progression it plays, where its genre's section names one; that section's index in the genre */
+  prog?: number; gi?: number;
 }
 /** a section of the song: a form section, or a stretch of one (unitsOf) */
 type BandUnit = BandSection & { si: number };
@@ -212,6 +234,8 @@ interface BandUnits { secs: BandUnit[]; total: number; peak?: number; BN?: numbe
 interface BandHarm {
   home?: { r: number; lean: boolean };
   r: number; r2: number; lean: boolean; split: boolean; pc: number[]; pc2: number[]; mode: number[]; rn: number; pcn: number[];
+  /** a progression's own chord quality, each half */
+  q?: string; q2?: string;
 }
 /** the last chorus lifted */
 interface BandLift { bar: number; by: number }
@@ -237,7 +261,7 @@ interface BandTrack extends Track {
 /** what the band keeps with a song it built (keepBand), so a member can be added later */
 interface BandKept {
   meter: BandMeter; key: number; bars: number;
-  form: { role: BandSectionRole; start: number; bars: number; nth: number; solo?: number; level: number; stop: BandStop | null; fill: boolean; bend: BandBend | null; genre: string; cyc: number; vars?: number[] }[];
+  form: { role: BandSectionRole; start: number; bars: number; nth: number; solo?: number; level: number; stop: BandStop | null; fill: boolean; bend: BandBend | null; genre: string; cyc: number; vars?: number[]; pt?: number[] }[];
   /** per bar: root, second root, leaning */
   harm: [number, number, number][];
   /** per bar: the pitch classes ('0.4.7', a second half after '|') */
@@ -413,6 +437,9 @@ interface BandApi {
   varName(v: BandVar): string;
   bpmOf(g: BandGenre, seed: number): number;
   formOf(g: BandGenre | string, seed: number, rules?: BandRules | null): BandFormShown | null;
+  genreParts(g: Partial<BandGenre>): BandGenreParts; sectionParts(g: Partial<BandGenre>, sec: Partial<BandGenreSection> | null | undefined, P?: BandGenreParts): BandSectionParts;
+  progBars(p: BandGenreProg, meter?: string): { degs: number[]; r2: (number | null)[] | null; q: string[][] | null };
+  barBeats(meter?: string): number; PROG_NAMES: string[]; QUALITIES: string[]; PART_DEFAULT: number; PART_ANY: number;
   themeText(th: BandTheme | null | undefined): string;
   drumText(lanes: Record<string, string> | null | undefined): string;
   drumPattern(lanes: Record<string, string> | null | undefined, name?: string, bar?: number): BandLibPattern;

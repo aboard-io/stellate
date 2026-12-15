@@ -310,3 +310,36 @@ end
 def rulescode(text)
   design.genre.code value=text
 end
+
+# ---- a genre as a sketch song: named parts, and what each section of its own form plays
+# progression I (from 0: VERSE CHORUS BRIDGE are 0 1 2, more after them), its name and its chords: numerals of the
+# mode, a quality after a colon (MAJ MIN 7 MAJ7 M7 DIM ...), beats after a star ("I VI:MIN IV V:7*2"); none of
+# either: the genre's CHORDS, a bar
+def prog(i, name, chords)
+  design.genre.prog.set p=i name=name value=chords
+end
+
+# progression I taken out (the ones after it move up)
+def dropprog(i)
+  design.genre.prog.remove p=i
+end
+
+# theme I of a chair ("bass", "keys" or "lead"; 0 is the chair's first, what themes() says), its name and its steps
+def theme(chair, i, name, line)
+  design.genre.tune.set c=index(["bass", "keys", "lead"], lower(chair)) k=i name=name value=line
+end
+
+# drum bar I (0 is the first, what drums() says), its name and its lanes, as drums() takes them
+def drumbar(i, name, lanes)
+  let text = []
+  for k in keys(lanes)
+    push(text, k + lanes[k])
+  end
+  design.genre.beat.set k=i name=name value=join(text, " ")
+end
+
+# what the last section plays, each part by its name: "" its default (the progression its role plays, the first
+# theme, the first drum bar), "ANY" one the dice choose
+def sectionplays(changes, low, mid, top, kit)
+  design.genre.sec.parts prog=changes bass=low keys=mid lead=top drums=kit
+end

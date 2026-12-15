@@ -7532,6 +7532,27 @@ narrowing, ORGAN's upper drawbars along SHAPE); every set's frames without their
 again printing the same set, an edit and a setting printing it again, DELETE renumbering and keeping the set, the song
 valid; the lints at each step.
 
+**A genre is a sketch song** (2026-12-15; the model under GENRE DESIGN, read this first). A genre may hold any
+number of named **progressions** (`g.progs`: `{name, chords: [{deg, q?, beats?}]}`, a chord a degree of the mode 0..6,
+its quality one of `B.QUALITIES` or none for the genre's CHORDS, its beats a bar when not said), of named **themes**
+for each chair (`g.tunes[c]`, c 0 bass, 1 keys, 2 lead: `{name, text}`) and of named **drum bars** (`g.beats`:
+`{name, lanes}`). Each section of the genre's own form (`g.sections[i]`) may say what it plays: `prog`, `tunes[3]`,
+`beat`, each an index, -1 or absent its default, -2 ANY (the dice choose, by the seed). The defaults are what genres
+always played: progression `CHG[role]` (VERSE 0; CHORUS, DROP, SOLO 1; BRIDGE 2), theme A, bar A. A genre without
+named parts, every factory genre, is read as one with them by `B.genreParts(g)` (ui/stellate.js, the one normaliser):
+its three cycles are the progressions VERSE CHORUS BRIDGE (or the cycles' names), its themes theme A of each chair,
+its drums bar A. `B.sectionParts(g, sec)` gives a section's choices with the defaults filled in. The composer reads the
+named parts through it: a section's progression is its `cyc` (`gx.cycles` is every progression a bar at a time, the
+bar's middle chord and the chords' qualities beside it, `B.progBars`), its themes and drum bar a context of its own
+(`sectionGx`, kept with the song as `band.form[i].pt`); a quality reaches the song's progs. A genre keeps `g.progs`,
+`g.tunes` and `g.beats` only where it has more than the old fields say (GENRE DESIGN's `settle`): the first three
+progressions are still `g.cycles` and `g.cycleNames`, each chair's first theme `g.themes`, the first bar `g.drums`, so
+old genres and songs are the same to the byte (tests/genre-parts.test.mjs). The commands: `design.genre.prog.*`,
+`design.genre.tune.*`, `design.genre.beat.*`, `design.genre.sec.prog / tune / beat / parts / pick / to / size / copy`,
+the draft's own `design.genre.undo` and `redo` (a drag one step, by its `drag` key); in a script (genres.spl)
+`prog(i, name, chords)`, `dropprog(i)`, `theme(chair, i, name, line)`, `drumbar(i, name, lanes)` and, after a
+section, `sectionplays(progression, bass, keys, lead, drums)` by name ("" the default, "ANY").
+
 **GENRE DESIGN** (2026-12-10, roadmap DESIGN step 5; `ui/os/app/design-genre.js`, its commands;
 `ui/os/hires/pages/v-design-genre.js`). A genre of your own, for COMPOSE to write songs from. A genre is what
 `ui/genres.json` holds for each of the factory's 516: drum lanes (K S C H O T R B: kick, snare, clap, hat, open hat,

@@ -631,7 +631,22 @@ function genreCtx(g, given, N) {
   const modeName = MODES[g.mode]?.length === 5 ? 'ION' : (MODES[g.mode] ? g.mode : 'AEO');
   const mode = /** @type {number[]} */ (MODES[modeName]), subj = MODES[g.subj] || mode;
   given = given || [];
-  const texts = [lanesText(g.drums), g.themes[0], g.themes[1], g.themes[2]].map((t, i) => given[i] != null && String(given[i]).trim() ? String(given[i]).trim() : t || '');
+  const P = B.genreParts(g), bpb = barBeats(g.meter);   // (its named parts: the progressions, the themes a chair, the drum bars)
+  const texts = [lanesText(P.beats[0].lanes), P.tunes[0][0].text, P.tunes[1][0].text, P.tunes[2][0].text].map((t, i) => given[i] != null && String(given[i]).trim() ? String(given[i]).trim() : t || '');
+  const { TH, VT } = themesOf(g, texts, N);
+  const secs = Array.isArray(g.sections) && g.sections.length ? g.sections : null;
+  const PB = P.progs.map(p => progBars(p, bpb));
+  return { g, name: g.name, N, VT, line: (/** @type {string} */ t) => lineOf(t, N), vary: clamp(g.vary == null ? 50 : g.vary | 0, 0, 100), each: clamp(Number(g.each) | 0, 0, 8), secs, rules: null, flags, chant, modeName, mode, subj, follow: chant ? 'NONE' : g.follow || 'DEG', chord: g.chord || 'PLAIN',
+    plan: g.plan || 'SONG', walk: !!g.walk, sent: ['VARY', 'LONG', 'HOLD', 'AABB'].indexOf(g.sent), amp: B.castAmp(g),
+    stab: g.keys !== 'LINE', anchor: !!g.anchor, swing: g.swing | 0, texts, TH, cycles: PB.map(x => x.degs), cyc2: PB.map(x => x.r2), cycq: PB.map(x => x.q), parts: P, hold: g.hold,
+    ...styleCtx(g, chant) };
+}
+// a theme's text as lines, a bar each (a note held over the bar line cut there; n the first bar's)
+/** @param {string} t @param {number} N */
+const lineOf = (t, N) => { const th = /** @type {BandLineTheme} */ (B.parseTheme(t, N)); const bars = Array.from({ length: th.bars || 1 }, (_, k) => th.notes.filter(x => x.s >= k * N && x.s < (k + 1) * N).map(x => ({ at: x.s - k * N, len: Math.min(x.l, (k + 1) * N - x.s), deg: x.d }))); return { n: bars[0], bars }; };
+// the drums' and the three themes' texts parsed (TH), and their variations (VT): what a section plays
+/** @param {BandGenre} g @param {string[]} texts @param {number} N @returns {{ TH: BandThemes, VT: { w: number, th: any }[][] }} */
+function themesOf(g, texts, N) {
   const TH = /** @type {BandThemes} */ (texts.map((t, i) => {
     const th = B.parseTheme(i === 0 ? t || 'K' : t, N);
     if (i === 0) {                                     // drums: a hit mask and an accent mask a step
@@ -643,15 +658,23 @@ function genreCtx(g, given, N) {
     const bars = th.drums ? [[]] : Array.from({ length: th.bars || 1 }, (_, k) => th.notes.filter(x => x.s >= k * N && x.s < (k + 1) * N).map(x => ({ at: x.s - k * N, len: Math.min(x.l, (k + 1) * N - x.s), deg: x.d })));
     return { n: bars[0], bars };
   }));
-  const line = (/** @type {string} */ t) => { const th = /** @type {BandLineTheme} */ (B.parseTheme(t, N)); const bars = Array.from({ length: th.bars || 1 }, (_, k) => th.notes.filter(x => x.s >= k * N && x.s < (k + 1) * N).map(x => ({ at: x.s - k * N, len: Math.min(x.l, (k + 1) * N - x.s), deg: x.d }))); return { n: bars[0], bars }; };
   const wOf = (/** @type {BandVar} */ v) => clamp(v.w == null ? 1 : Number(v.w) | 0, 0, 9);
   const VT = /** @type {{ w: number, th: any }[][]} */ ([((g.vars || [])[3] || []).map(v => ({ w: wOf(v), th: drumMasks(B.varDrums(texts[0], v, N), N) }))])
-    .concat([0, 1, 2].map(t => ((g.vars || [])[t] || []).map(v => ({ w: wOf(v), th: line(B.varText(texts[t + 1], v, N)) }))));
-  const secs = Array.isArray(g.sections) && g.sections.length ? g.sections : null;
-  return { g, name: g.name, N, VT, line, vary: clamp(g.vary == null ? 50 : g.vary | 0, 0, 100), each: clamp(Number(g.each) | 0, 0, 8), secs, rules: null, flags, chant, modeName, mode, subj, follow: chant ? 'NONE' : g.follow || 'DEG', chord: g.chord || 'PLAIN',
-    plan: g.plan || 'SONG', walk: !!g.walk, sent: ['VARY', 'LONG', 'HOLD', 'AABB'].indexOf(g.sent), amp: B.castAmp(g),
-    stab: g.keys !== 'LINE', anchor: !!g.anchor, swing: g.swing | 0, texts, TH, cycles: g.cycles.map(c => c && c.length ? c : [0]), hold: g.hold,
-    ...styleCtx(g, chant) };
+    .concat([0, 1, 2].map(t => ((g.vars || [])[t] || []).map(v => ({ w: wOf(v), th: lineOf(B.varText(texts[t + 1], v, N), N) }))));
+  return { TH, VT };
+}
+// the genre as a section plays it with other named parts: drum bar bt, theme tn[c] of each chair (0 each: the genre's
+// own context). Its variations are worked from those parts. pt is [bt, ...tn], kept with the song (keepBand)
+/** @param {BandGx} gx @param {number[]} tn @param {number} bt @returns {BandGx} */
+function sectionGx(gx, tn, bt) {
+  const P = gx.parts; if (!P) return gx;
+  bt = bt > 0 && bt < P.beats.length ? bt : 0; tn = [0, 1, 2].map(c => tn[c] > 0 && tn[c] < P.tunes[c].length ? tn[c] : 0);
+  if (!bt && tn.every(x => !x)) return gx;
+  const key = bt + '/' + tn.join(), memo = gx.pgx || (gx.pgx = new Map()); if (memo.has(key)) return memo.get(key);
+  const texts = [bt ? lanesText(P.beats[bt].lanes) : gx.texts[0]].concat(tn.map((k, c) => k ? P.tunes[c][k].text || '' : gx.texts[c + 1]));
+  const d = /** @type {BandGx} */ (Object.create(gx)), N = gx.N || 16, T = themesOf(gx.g, texts, N);
+  Object.assign(d, { texts, TH: T.TH, VT: T.VT, pt: [bt].concat(tn) });
+  memo.set(key, d); return d;
 }
 // the style's part in a genre's context (section 28): its drummer, its form, rap, its groove offsets
 /** @param {BandGenre} g @param {boolean} chant */
@@ -691,6 +714,63 @@ const ROLES = ['INTRO', 'VERSE', 'CHORUS', 'BRIDGE', 'BUILD', 'DROP', 'BREAK', '
 const RI = Object.fromEntries(ROLES.map((r, i) => [r, i]));
 /** @type {Partial<Record<BandSectionRole, number>>} */
 const CHG = { CHORUS: 1, BRIDGE: 2, DROP: 1, SOLO: 1 };              // the changes a role plays: verse 0, chorus 1, bridge 2
+// ======================================================================= a genre's named parts (section 49)
+// A genre is a sketch song: any number of named progressions (each chord a degree of the mode, a quality or none for
+// the genre's CHORDS, its beats), of named themes for each chair (bass, keys, lead) and of named drum bars; each section
+// of its own form says which of them it plays (an index; -1 or none the default, -2 ANY: the dice choose). A genre
+// without them, every factory genre, has its three cycles as the progressions VERSE CHORUS BRIDGE, its themes as theme
+// A of each chair and its drums as bar A. B.genreParts gives every genre that whole view; a section that names nothing
+// plays progression CHG[role] (verse 0, chorus 1, bridge 2), theme A and bar A, as genres always have.
+const PROG_NAMES = ['VERSE', 'CHORUS', 'BRIDGE'];
+B.PROG_NAMES = PROG_NAMES; B.PART_DEFAULT = -1; B.PART_ANY = -2;
+// a chord quality's pitch classes over its root (as M.CHORD_TONES)
+/** @type {Record<string, number[]>} */
+const QTONES = { MAJ: [0, 4, 7], MIN: [0, 3, 7], 7: [0, 4, 7, 10], MAJ7: [0, 4, 7, 11], M7: [0, 3, 7, 10], DIM: [0, 3, 6], M7B5: [0, 3, 6, 10],
+  AUG: [0, 4, 8], SUS2: [0, 2, 7], SUS4: [0, 5, 7], 6: [0, 4, 7, 9], M6: [0, 3, 7, 9], 9: [0, 4, 7, 10, 14], ADD9: [0, 4, 7, 14], MIN9: [0, 3, 7, 10, 14],
+  11: [0, 4, 7, 10, 14, 17], 13: [0, 4, 7, 10, 14, 21], 5: [0, 7] };
+B.QUALITIES = ['MAJ', 'MIN', '7', 'MAJ7', 'M7', 'DIM', 'M7B5', 'AUG', 'SUS2', 'SUS4', '6', 'M6', '9', 'ADD9', 'MIN9', '11', '13', '5'];
+// a bar's beats (quarter notes) in a meter: a chord's beats default to a bar
+/** @param {BandMeter | undefined} meter */
+const barBeats = meter => B.pulse(/** @type {BandMeter} */ (meter)).transport / 4;
+B.barBeats = barBeats;
+/** @param {any} x @param {number} n */
+const partIx = (x, n) => { const v = Number(x); return Number.isInteger(v) && (v === -2 || (v >= 0 && v < n)) ? v : -1; };
+B.genreParts = g => {
+  const bpb = barBeats(g.meter), mine = (/** @type {unknown} */ x) => Array.isArray(x) && x.length > 0;
+  /** @type {BandGenreParts['progs']} */
+  const progs = mine(g.progs) ? /** @type {BandGenreProg[]} */ (g.progs).map((p, i) => ({ name: String(p && p.name || PROG_NAMES[i] || 'P' + (i + 1)),
+    chords: (p && mine(p.chords) ? p.chords : [{ deg: 0 }]).map(c => ({ deg: clamp(Number(c.deg) | 0, 0, 6), q: c.q && QTONES[c.q] ? String(c.q) : '', beats: Number(c.beats) > 0 ? Number(c.beats) : bpb })) }))
+    : (mine(g.cycles) ? /** @type {number[][]} */ (g.cycles) : [[0]]).map((c, i) => ({ name: (g.cycleNames || [])[i] || PROG_NAMES[i] || 'P' + (i + 1), chords: (c && c.length ? c : [0]).map(d => ({ deg: d, q: '', beats: bpb })) }));
+  const T = /** @type {(BandGenreTune[] | undefined)[]} */ (g.tunes || []);
+  const tunes = [0, 1, 2].map(c => { const l = T[c]; return mine(l) ? /** @type {BandGenreTune[]} */ (l).map((x, k) => ({ name: String(x && x.name || String.fromCharCode(65 + k)), text: String(x && x.text || '') })) : [{ name: 'A', text: String((g.themes || [])[c] || '') }]; });
+  const beats = mine(g.beats) ? /** @type {BandGenreBeat[]} */ (g.beats).map((x, k) => ({ name: String(x && x.name || String.fromCharCode(65 + k)), lanes: Object.assign({}, x && x.lanes || {}) }))
+    : [{ name: 'A', lanes: Object.assign({}, g.drums || {}) }];
+  return { progs, tunes, beats };
+};
+// what a section of a genre's own form plays: its progression, each chair's theme and its drum bar, as indices of the
+// genre's named parts; -2 where the dice choose (ANY), the default filled in where it names none
+B.sectionParts = (g, sec, P) => {
+  P = P || B.genreParts(g);
+  const role = /** @type {BandSectionRole} */ (String(sec && sec.role || 'VERSE').toUpperCase()), t = sec && Array.isArray(sec.tunes) ? sec.tunes : [];
+  const p = partIx(sec && sec.prog, P.progs.length), ix = (/** @type {any} */ x, /** @type {number} */ n) => { const v = partIx(x, n); return v === -1 ? 0 : v; };
+  return { prog: p === -1 ? Math.min(CHG[role] || 0, P.progs.length - 1) : p, tunes: [0, 1, 2].map(c => ix(t[c], P.tunes[c].length)), beat: ix(sec && sec.beat, P.beats.length) };
+};
+// a progression a bar at a time: each bar's degree (degs, what the cycles always were), and only where its chords are
+// not a bar each of the genre's own kind: the degree from the bar's middle (r2, null where the same) and the qualities
+// ([first half, second half], '' the genre's)
+/** @param {BandGenreParts['progs'][number]} p @param {number} bpb @returns {{ degs: number[], r2: (number | null)[] | null, q: string[][] | null }} */
+function progBars(p, bpb) {
+  if (p.chords.every(c => !c.q && c.beats === bpb)) return { degs: p.chords.map(c => c.deg), r2: null, q: null };
+  const halves = /** @type {{ deg: number, q: string }[]} */ ([]);
+  for (const c of p.chords) for (let k = Math.max(1, Math.round(c.beats * 2 / bpb)); k > 0; --k) halves.push(c);
+  if (halves.length % 2) halves.push(halves[halves.length - 1]);
+  const degs = [], r2 = [], q = [];
+  for (let k = 0; k < halves.length; k += 2) { const a = halves[k], b = halves[k + 1]; degs.push(a.deg); r2.push(b.deg !== a.deg ? b.deg : null); q.push([a.q || '', b.q || '']); }
+  return { degs, r2: r2.some(x => x != null) ? r2 : null, q: q.some(x => x[0] || x[1]) ? q : null };
+}
+// a progression a bar at a time, as the composer plays it (what GENRE DESIGN keeps as the cycles)
+B.progBars = (p, meter) => { const bpb = barBeats(meter), l = p && Array.isArray(p.chords) && p.chords.length ? p.chords : [{ deg: 0 }];
+  return progBars({ name: String(p && p.name || ''), chords: l.map(c => ({ deg: clamp(Number(c.deg) | 0, 0, 6), q: c.q && QTONES[c.q] ? String(c.q) : '', beats: Number(c.beats) > 0 ? Number(c.beats) : bpb })) }, bpb); };
 /** @type {Record<BandRole, number>} */
 const LEVEL = { INTRO: 30, VERSE: 50, CHORUS: 82, BRIDGE: 36, BUILD: 58, DROP: 85, BREAK: 30, HEAD: 55, SOLO: 70, TAG: 40, OUTRO: 25 };
 // a plan's sections: [role, length: 4 bars, F the genre's, H half, 2F twice; the coin (percent) that keeps it in, 0 always, -1 with the one before]
@@ -710,17 +790,27 @@ B.FORMS = FORMS;
 /** @param {BandGx} gx @param {number} c */
 const cycLen = (gx, c) => gx.cycles[c].length;
 /** @param {BandGx} gx @param {number} c */
-const holdOf = (gx, c) => { const cy = gx.cycles[c]; return gx.hold && cy.length > 1 && cy.every((d, i) => !i || d !== cy[i - 1]) ? 2 : 1; };
+const holdOf = (gx, c) => { const cy = gx.cycles[c]; return gx.hold && !(gx.cyc2 && gx.cyc2[c]) && !(gx.cycq && gx.cycq[c]) && cy.length > 1 && cy.every((d, i) => !i || d !== cy[i - 1]) ? 2 : 1; };
 /** @param {BandGx} gx @param {number} seed @param {number | 'LOOP' | undefined} maxBars @returns {BandSection[]} */
 function sectionsOf(gx, seed, maxBars) {
   const r = rng(seed), g = gx.g, full = g.secbars || 8, half = full === 12 ? 4 : Math.max(4, full >> 1), RS = gx.rules && gx.rules.secs && gx.rules.secs.length ? gx.rules.secs : null;
   /** @param {string} role @param {number} bars @param {number[] | null | undefined} use @returns {BandSection} */
   const mk = (role, bars, use) => { const ro = /** @type {BandRole} */ (ROLES.includes(/** @type {BandRole} */ (role)) ? role : 'VERSE'); return /** @type {BandSection} */ ({ role: gx.chant && ro === 'SOLO' ? 'VERSE' : ro, bars: clamp(bars | 0 || full, 1, 64), gx, use: (use || []).slice(0, 4) }); };
+  // (a section of the genre's own form plays the named parts it says, the dice choosing where it says ANY)
+  let nk = 0;
+  /** @param {BandSection} s @param {BandGenreSection} q @param {number} gi */
+  const withParts = (s, q, gi) => {
+    s.gi = gi; const P = gx.parts; if (!P || (q.prog == null && q.tunes == null && q.beat == null)) return s;
+    const sp = B.sectionParts(g, q, P), k = ++nk, any = (/** @type {number} */ v, /** @type {number} */ n, /** @type {number} */ salt) => v === -2 ? hash(seed >>> 0, k, salt) % n : v;
+    if (q.prog != null && Number(q.prog) !== -1) s.prog = any(sp.prog, P.progs.length, 71);
+    s.gx = sectionGx(gx, sp.tunes.map((v, c) => any(v, P.tunes[c].length, 72 + c)), any(sp.beat, P.beats.length, 75));
+    return s;
+  };
   // every section the form might have (on: the dice kept it), in order: the rules' (a genre's code chose them), the
   // genre's own form (GENRE DESIGN's SONG: each kept by its chance, repeated), else its plan's
   const cand = /** @type {{ s: BandSection, on: boolean }[]} */ ([]); let inn = true;
   if (RS) for (const q of RS) cand.push({ s: Object.assign(mk(String(q.role || '').toUpperCase(), q.bars | 0, q.use), { parts: q.parts, roots: q.roots }), on: true });
-  else if (gx.secs) for (const q of gx.secs) { const on = coin(r, q.keep == null ? 100 : q.keep); for (let k = 0; k < clamp(q.reps | 0 || 1, 1, 8); ++k) cand.push({ s: mk(q.role, q.bars | 0, q.use), on }); }
+  else if (gx.secs) gx.secs.forEach((q, gi) => { const on = coin(r, q.keep == null ? 100 : q.keep); for (let k = 0; k < clamp(q.reps | 0 || 1, 1, 8); ++k) cand.push({ s: withParts(mk(q.role, q.bars | 0, q.use), q, gi), on }); });
   const own = cand.some(c => c.on);
   if (!own) { cand.length = 0; for (const [role, len, c] of FORMS[gx.form || gx.plan] || FORMS.SONG) {
     if (c >= 0) inn = !c || coin(r, c);
@@ -788,7 +878,7 @@ const peakOf = secs => { let v = -1; for (let i = secs.length - 1; i >= 0; --i) 
 function shapeForm(secs, seed, square) {
   const cnt = /** @type {Record<string, number>} */ ({}); let solos = 0;
   secs.forEach((s, i) => {
-    const c = CHG[s.role] || 0, len = cycLen(s.gx, c) * holdOf(s.gx, c);
+    const c = s.prog != null && s.prog >= 0 && s.prog < s.gx.cycles.length ? s.prog : Math.min(CHG[s.role] || 0, s.gx.cycles.length - 1), len = cycLen(s.gx, c) * holdOf(s.gx, c);
     const block = B.pulse(s.gx.g.meter).block;
     if (s.bars >= 8 && len > 1 && s.bars % len) s.bars = Math.ceil(s.bars / len) * len;
     // Round once here, never independently in each scene.
@@ -885,6 +975,9 @@ function harmonise(K, form, seed) {
   const secAt = b => { let i = 0; b = mod(b, total); while (i + 1 < secs.length && b >= secs[i + 1].start) i++; return i; };
   /** @param {number} b */
   const cycRoot = b => { b = mod(b, total); const s = secs[secAt(b)], cy = s.gx.cycles[s.cyc], h = holdOf(s.gx, s.cyc); return cy[idiv(b - s.start, h) % cy.length]; };
+  // (a progression's chord from the bar's middle, and its qualities, where it has them: null where it has none)
+  /** @param {number} b @param {'cyc2' | 'cycq'} f */
+  const cycMore = (b, f) => { b = mod(b, total); const s = secs[secAt(b)], l = s.gx[f] && /** @type {any[]} */ (s.gx[f])[s.cyc]; return l ? l[(b - s.start) % l.length] : null; };
   /** @param {BandGx} gx */
   const minor = gx => ['AEO', 'HAR', 'PHR'].includes(gx.modeName);
   /** @param {number} b @param {number} h2 */
@@ -898,6 +991,7 @@ function harmonise(K, form, seed) {
       if (p !== 1 && p !== 4 && n1 === 4 && n2 !== 4) return ii;
       if (p !== 1 && p !== 4 && n1 !== 4 && !h2) return ii;
     }
+    if (h2) { const r2 = cycMore(b, 'cyc2'); if (r2 != null) return r2; }
     return r;
   };
   /** @param {number} b */
@@ -922,6 +1016,8 @@ function harmonise(K, form, seed) {
     const n = gx.chord === 'PLAIN' ? 3 : gx.chord === 'NINE' ? 5 : 4;
     return Array.from({ length: n }, (_, i) => m[(d + 2 * i) % 7]);
   };
+  /** @param {BandGx} gx @param {number} d @param {string} q @returns {number[]} */
+  const qpcs = (gx, d, q) => (QTONES[q] || QTONES.MAJ).map(i => (gx.mode[mod(d, 7)] + i) % 12);
   const H = /** @type {BandHarm[]} */ ([]);
   for (let b = 0; b < total; ++b) {
     const section = secs[secAt(b)], gx = section.gx, lr = mod(rootAt(b + 1) + 4, 7);
@@ -933,7 +1029,11 @@ function harmonise(K, form, seed) {
     const degree = section.roots?.[b - section.start];
     const home = degree ? { r, lean: ln } : undefined;
     if (degree) { r = r2 = degree - 1; ln = false; }
-    H.push(/** @type {BandHarm} */ ({ home, r, r2, lean: ln, split: r2 !== r, pc: pcs(gx, r, ln), pc2: pcs(gx, r2, false), mode: gx.mode }));   // (the next bar's below)
+    // (a progression's own chord quality, where its chord is the one that plays)
+    const cq = degree || ln ? null : /** @type {string[] | null} */ (cycMore(b, 'cycq')), q1 = cq && cq[0] && r === cycRoot(b) ? cq[0] : '', q2 = cq && cq[1] && r2 === (cycMore(b, 'cyc2') ?? cycRoot(b)) ? cq[1] : '';
+    const hb = /** @type {BandHarm} */ ({ home, r, r2, lean: ln, split: r2 !== r || q1 !== q2, pc: q1 ? qpcs(gx, r, q1) : pcs(gx, r, ln), pc2: q2 ? qpcs(gx, r2, q2) : pcs(gx, r2, false), mode: gx.mode });
+    if (q1) hb.q = q1; if (q2) hb.q2 = q2;
+    H.push(hb);   // (the next bar's below)
   }
   H.forEach((h, b) => { const n = H[b + 1] || H[0]; h.rn = n.r; h.pcn = n.pc; });
   return H;
@@ -1628,8 +1728,9 @@ function againstHome(K, form, H, progs, ofSec, bars, key, scale, how, part, cued
   return out;
 }
 // a chord of the harmony (a degree of the mode, as numeral() spells it) as a version 3 chord
-/** @param {number[]} mode @param {string} chord @param {number} d @param {boolean} dom @param {number} beats @param {boolean | number} [majorI] @returns {BandSeqChord} */
-function chordOf(mode, chord, d, dom, beats, majorI) {
+/** @param {number[]} mode @param {string} chord @param {number} d @param {boolean} dom @param {number} beats @param {boolean | number} [majorI] @param {string} [q0] a progression's own quality @returns {BandSeqChord} */
+function chordOf(mode, chord, d, dom, beats, majorI, q0) {
+  if (q0) return { deg: ['MIN', 'M7', 'M6', 'MIN9', 'DIM', 'M7B5'].includes(q0) ? ROMAN[d].toLowerCase() : ROMAN[d], q: q0, inv: 0, beats };
   const r0 = mode[d], third = majorI && d % 7 === 0 ? 4 : mod(mode[(d + 2) % 7] - r0, 12), fifth = mod(mode[(d + 4) % 7] - r0, 12);
   if (chord === 'DOM7') dom = true;   // (every chord a dominant seventh, whatever the mode's third: the blues' I7 IV7 V7, section 28)
   const minor = third !== 4, sev = dom || chord === 'SEVENS' || chord === 'JAZZ' || chord === 'DOM7', nine = !dom && chord === 'NINE';
@@ -1646,8 +1747,8 @@ function progsOf(K, form, H, lift) {
     const push = c => { const last = chords[chords.length - 1]; if (last && last.deg === c.deg && last.q === c.q) last.beats += c.beats; else chords.push(c); };
     for (let b = s.start; b < s.start + s.bars; ++b) {
       const h = H[b] || H[0];
-      if (h.split) { push(chordOf(s.gx.mode, s.gx.chord, h.r, h.lean, beatsPerBar / 2, s.gx.majorTonic)); push(chordOf(s.gx.mode, s.gx.chord, h.r2, false, beatsPerBar / 2, s.gx.majorTonic)); }
-      else push(chordOf(s.gx.mode, s.gx.chord, h.r, h.lean, beatsPerBar, s.gx.majorTonic));
+      if (h.split) { push(chordOf(s.gx.mode, s.gx.chord, h.r, h.lean, beatsPerBar / 2, s.gx.majorTonic, h.q)); push(chordOf(s.gx.mode, s.gx.chord, h.r2, false, beatsPerBar / 2, s.gx.majorTonic, h.q2)); }
+      else push(chordOf(s.gx.mode, s.gx.chord, h.r, h.lean, beatsPerBar, s.gx.majorTonic, h.q));
     }
     const tr = lift && s.start >= lift.bar ? lift.by : 0;
     if (tr) chords.forEach(c => { c.tr = tr; });
@@ -2746,7 +2847,7 @@ function applyLift(bars, lift, members, rangeOf) {
 /** @param {BandSong} song @param {BandSongCtx} K @param {BandForm} form @param {BandHarm[]} H @param {BandRecord} [extra] @returns {asserts song is BandBuiltSong} */
 function keepBand(song, K, form, H, extra) {
   song.band = Object.assign({ meter: K.meter, key: K.key, bars: form.total,
-    form: form.secs.map(s => ({ role: s.role, start: s.start, bars: s.bars, nth: s.nth, solo: s.solo, level: s.level, stop: s.stop || null, fill: !!s.fill, bend: s.bend || null, genre: s.gx.name, cyc: s.cyc, vars: s.vars ? (s.vars[3] ? s.vars.slice() : s.vars.slice(0, 3)) : [0, 0, 0] })),   // (the drums' only when they vary)
+    form: form.secs.map(s => ({ role: s.role, start: s.start, bars: s.bars, nth: s.nth, solo: s.solo, level: s.level, stop: s.stop || null, fill: !!s.fill, bend: s.bend || null, genre: s.gx.name, cyc: s.cyc, vars: s.vars ? (s.vars[3] ? s.vars.slice() : s.vars.slice(0, 3)) : [0, 0, 0], ...(s.gx.pt ? { pt: s.gx.pt.slice() } : {}) })),   // (the drums' only when they vary; pt: the named parts a section plays, where not the first)
     harm: H.map(h => /** @type {[number, number, number]} */ ([h.r, h.r2, h.lean ? 1 : 0])),
     chords: H.map(h => h.pc.join('.') + (h.split ? '|' + h.pc2.join('.') : '')) }, song.band || {}, extra || {});
 }
@@ -2922,7 +3023,7 @@ B.formOf = (g0, seed, rules) => {
   if (gx.chant) return null;
   gx.rules = rules || null;
   const form = shapeForm(sectionsOf(gx, sd, undefined), sd, g.meter !== '44'), lift = liftOf(gx, form, sd);
-  return { bpm: B.bpmOf(g, sd), total: form.total, lift, secs: form.secs.map(s => ({ role: s.role, start: s.start, bars: s.bars, level: s.level, roots: s.roots, parts: s.parts, vars: s.vars ? (s.vars[3] ? s.vars.slice() : s.vars.slice(0, 3)) : [0, 0, 0], vb: s.vb ? s.vb.map(l => l.slice()) : null })) };
+  return { bpm: B.bpmOf(g, sd), total: form.total, lift, secs: form.secs.map(s => ({ role: s.role, start: s.start, bars: s.bars, level: s.level, roots: s.roots, parts: s.parts, gi: s.gi, prog: s.cyc, pt: s.gx.pt ? s.gx.pt.slice() : [0, 0, 0, 0], vars: s.vars ? (s.vars[3] ? s.vars.slice() : s.vars.slice(0, 3)) : [0, 0, 0], vb: s.vb ? s.vb.map(l => l.slice()) : null })) };
 };
 // A score game lives inside a genre. Select complete bars for both hands
 // together. Each part uses independent dice so either can be held across seeds.
@@ -3128,14 +3229,14 @@ function fromBand(song) {
   const ctx = /** @type {Map<string, BandGx>} */ (new Map());
   /** @param {string} name @returns {BandGx} */
   const gxOf = name => { if (!ctx.has(name)) { const g = /** @type {BandGenre} */ (B.genre(name) || B.genre(b.genre)); ctx.set(name, genreCtx(g, name === b.genre ? b.themes : null, K.BN)); } return /** @type {BandGx} */ (ctx.get(name)); };
-  const secs = b.form.map(f => ({ role: f.role, start: f.start, bars: f.bars, nth: f.nth | 0, solo: /** @type {number} */ (f.solo) | 0, level: f.level, stop: f.stop, fill: f.fill, bend: f.bend, cyc: f.cyc | 0, gx: gxOf(f.genre || b.genre) }));
+  const secs = b.form.map(f => ({ role: f.role, start: f.start, bars: f.bars, nth: f.nth | 0, solo: /** @type {number} */ (f.solo) | 0, level: f.level, stop: f.stop, fill: f.fill, bend: f.bend, cyc: f.cyc | 0, gx: f.pt ? sectionGx(gxOf(f.genre || b.genre), f.pt.slice(1), f.pt[0]) : gxOf(f.genre || b.genre) }));
   const form = { secs, total: b.bars, peak: peakOf(secs) };
   const H = b.harm.map((h, i) => {
     const s = secs.find((x, k) => i >= x.start && (k + 1 >= secs.length || i < secs[k + 1].start)) || secs[0], gx = s.gx;
     /** @param {string} t */
     const parse = t => t.split('.').map(Number);
     const [c1, c2] = (b.chords[i] || '').split('|');
-    return /** @type {BandHarm} */ ({ r: h[0], r2: h[1], lean: !!h[2], split: h[0] !== h[1], pc: parse(c1), pc2: c2 ? parse(c2) : parse(c1), mode: gx.mode });   // (the next bar's below)
+    return /** @type {BandHarm} */ ({ r: h[0], r2: h[1], lean: !!h[2], split: h[0] !== h[1] || !!c2, pc: parse(c1), pc2: c2 ? parse(c2) : parse(c1), mode: gx.mode });   // (the next bar's below)
   });
   H.forEach((h, i) => { const n = H[i + 1] || H[0]; h.rn = n.r; h.pcn = n.pc; });
   return { K, form, H };
