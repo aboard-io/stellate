@@ -13,7 +13,7 @@ for (const c of ['gm']) { const k = J('cards/' + c + '.json'); for (const g of k
 // (and THE ARCHIVE CARD's, section 76: its samples, each its own group)
 for (const s of J('cards/archive.json').samples) SAMPLES.add(s.group);
 const TABLES = new Set(J('tables.json').map(t => t.name));
-const OPTYPES = ['OFF', 'OSC', 'FM', 'TABLE', 'PD', 'PLUCK', 'SAMPLE', 'VOICE', 'DRUM', 'PHYS', 'ADD', 'SPECTRA', 'VECTOR', 'SPLICE', 'SHAPER', 'FORMANT', 'CHAOS', 'FM6', 'FM4'];
+const OPTYPES = ['OFF', 'OSC', 'FM', 'TABLE', 'PD', 'PLUCK', 'SAMPLE', 'VOICE', 'DRUM', 'PHYS', 'ADD', 'SPECTRA', 'VECTOR', 'SPLICE', 'SHAPER', 'FORMANT', 'CHAOS', 'FM6', 'FM4', 'PIANO'];
 const FX = ['OFF', 'HALL', 'PLATE', 'ROOM', 'GATED', 'ECHO', 'PING-PONG', 'ENSEMBLE', 'FLANGER', 'PHASER', 'CRUSHER', 'DRIVE', 'TAPE ECHO', 'SHIMMER', 'REVERSE',
   'SPRING', 'HARMONIZER', 'ROTARY', 'SPACE', 'RESONATOR']; // (the effects pack's: section 37)
 const INSERTS = ['OFF', 'TRANCE GATE', 'CHOPPER', 'FILTER', 'DRIVE', 'CRUSHER', 'AUTOPAN', 'COMPRESSOR', 'TRANSIENT', 'FUZZ', 'DOUBLER',
@@ -108,7 +108,8 @@ function programming(e) {
   const routes = (p.mod || []).filter(live);
   // (FM6 and FM4, spec 70: a whole voice in one operator, its own velocity sensitivities and envelopes in its numbers)
   const fmv = ops.filter(x => (x.o.type === 'FM6' || x.o.type === 'FM4') && Array.isArray(x.o.fm)), fmVel = fmv.some(x => x.o.type === 'FM6' ? [0, 1, 2, 3, 4, 5].some(j => x.o.fm[j * 21 + 15] > 0) : [0, 1, 2, 3].some(j => x.o.fm[j * 13 + 9] > 0));
-  const vel = routes.some(r => srcIs(r, 'VELOCITY')) || mods.some(x => x.o.vel > 0) || fmVel;
+  // (PIANO, docs/PIANO.md: the velocity is the hammer's speed, the loudness and the brightness both its own)
+  const vel = routes.some(r => srcIs(r, 'VELOCITY')) || mods.some(x => x.o.vel > 0) || fmVel || ops.some(x => x.o.type === 'PIANO');
   const wheel = routes.some(r => srcIs(r, 'MOD WHEEL'));
   const timbre = d => !['PITCH', 'BEND', 'VOICE PAN', 'VOICE VOLUME', 'PATCH LEVEL'].includes(dstName(d));
   const env = (p.filter > 0 && p.fenv) || routes.some(r => srcIs(r, 'MOD ENV') && timbre(r.dst)) || mods.some(x => x.o.env.s < 100 || x.o.env.a >= 10) || fmv.length > 0;
