@@ -15,6 +15,10 @@
 #include "Kinds.h"
 #include "Model.h"
 
+#ifdef BRASS_FIT // (tools/brass_play.cpp: the tables and the second mode set from outside, to fit them)
+extern double brassFitLipr, brassFitTune, brassFitR2, brassFitK2, brassFitKick, brassFitKickT, brassFitQ;
+#endif
+
 namespace s88 {
 namespace kind {
 namespace {
@@ -42,6 +46,11 @@ const HornDef HORNS[5] = {
     { 43.65, 58.27, 54, 35, 77, 6, false, 1000, 750, 2.5, 325, 2622, 301, 3576, 0.0060, 3.70, 0.50, 0.9, 6.0 }, // horn (F, B-flat)
     { 29.14, 0, 0, 26, 65, 9, false, 500, 350, 2.5, 141, 1133, 0, 0, 0.0042, 5.50, 0.25, 1.6, 5.0 },            // tuba (BB-flat)
 };
+
+// the bells' radii (m: typical catalogue bells, trumpet 12.4 cm across, flugelhorn 15, trombone 21.6, horn 31, tuba 43)
+// and how much the bell's beaming lifts the highs toward the listener (as a ratio, at most)
+const double BELL_R[5] = { 0.062, 0.076, 0.108, 0.155, 0.215 };
+const double DIR_G[5] = { 4, 4, 4, 1, 2 };
 
 // the operator's memory: the bore (up to 2040 samples a round trip at the model's own rate) and the four sections
 // of the steepening, 64 each
@@ -86,6 +95,11 @@ struct Brass {
     // the lips: opening x (mm) now and a sample ago; their resonance (rad a sample, squared), damping, rest opening and
     // give (mm a kPa); the slit's scale; the resonance's target and where it is (Hz)
     float lipQ = 3, x = 0, x1 = 0, om2 = 0, qh = 0, x0 = 0, kap = 0, zeta = 1, lipHz = 100, lipHzT = 100, kLip = 0.01f, kCtl = 0.01f;
+    // the lips' second way of moving (up and down, the mouthpiece's pressure parting them: a (+,+) valve): its opening,
+    // its resonance over the outward one's, its give
+    float y = 0, y1 = 0, r2 = 1.3f, kap2 = 0;
+    // a slur's flick: the lips' resonance thrown past the new slot and let back (a fraction, signed), and its decay
+    float kick = 0, kickK = 0;
     // the mouthpiece (trapezoidal): the cup's pressure, the throat's flow, the last flow in and wave arriving
     float pc = 0, ut = 0, u1 = 0, q1 = 0, al = 0, be = 0;
     // the bore: the main tap (samples), a change of fingering's tap and how far over (valves), the half-valve's tap
@@ -106,6 +120,8 @@ struct Brass {
     // what leaves: the bell's high-pass, the mute (or the horn's hand), a DC blocker, the level
     float dcX = 0, dcY = 0, dcR = 0.999f, gain = 1, o0 = 0, o1 = 0;
     Biquad bellHp, m1, m2, m3;
+    float dB0 = 1, dB1 = 0, dA1 = 0, dX = 0, dY = 0; // (the bell's beaming toward the listener: a first-order shelf)
+    bool muted = false;
     float mG = 1;
     int mute = -1, quiet = 0;
     float sr = 48000;
@@ -230,6 +246,7 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     const double hz = (c.hz < 15 ? 15 : c.hz > 4000 ? 4000 : c.hz) * oct;
     S.keyHz = S.hz0 * s88m::pow(2.0, (c.note - S.note0) / 12.0) * oct;
     const bool slur = !first && c.note != S.note;
+    const int was = S.note;
     // the horn's side: B-flat over its split, F under (a thumb valve, as a double horn's)
     const bool bSide = H.fOpenB > 0 && c.note >= H.splitKey;
     const double fOpen = bSide ? H.fOpenB : H.fOpen;
@@ -264,7 +281,10 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     S.be = float(1 / (2 * fs * Mm));
     // ---- the tables (BrassTune.h): the cents each note plays off its bore, and the lips' ratio that centres the slot
     const double dKey = 12 * s88m::log2(target / (440 * s88m::pow(2.0, (H.lo - 69) / 12.0)));
-    const double tCents = tabAt(TUNE, S.model, dKey);
+    double tCents = tabAt(TUNE, S.model, dKey);
+#ifdef BRASS_FIT
+    if (brassFitTune > -1e8) tCents = brassFitTune;
+#endif
     const double boreHz = target * s88m::pow(2.0, -tCents / 1200);
     // ---- tune the bore when the pitch it is to sound has moved (more than a cent)
     if (first || std::fabs(1200 * s88m::log2(target / (S.tunedHz > 0 ? S.tunedHz : 1))) > 1 || slur) {
@@ -295,7 +315,10 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     const double nl = S.slot + double(sOff) * (S.slot < 2 ? 0.5 : 1);
     const double fSlot = S.slot >= 1 ? boreHz / S.slot : boreHz;
     const double fRef = fp * 4; // (the fourth slot of the open horn: the lips' constants are set there and scaled)
-    const double lr0 = tabAt(LIPR, S.model, dKey);
+    double lr0 = tabAt(LIPR, S.model, dKey);
+#ifdef BRASS_FIT
+    if (brassFitLipr > 0) lr0 = brassFitLipr;
+#endif
     S.lipHzT = float((lr0 < 0.6 ? 0.6 : lr0 > 1.1 ? 1.1 : lr0) * fSlot * (nl < 0.6 ? 0.6 : nl) * dev / oct);
     // BREATH: the mouth pressure; a player blows harder for the higher slots
     const float B = clip(c.pos, 0, 1) * (0.65f + 0.35f * vel);
@@ -306,8 +329,16 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     // the lips' rest opening and give: tighter (less) for the higher slots
     S.x0 = float(0.08 * std::sqrt(fRef / target));
     S.lipQ = float(10 * std::sqrt(target / fRef));
+#ifdef BRASS_FIT
+    if (brassFitQ > 0) S.lipQ *= float(brassFitQ);
+#endif
     S.kap = float(0.16 * s88m::pow(fRef / target, 0.7));
     S.zeta = float(0.5 * H.width);
+    S.r2 = 1.15f; S.kap2 = 0.2f * S.kap;
+#ifdef BRASS_FIT
+    if (brassFitR2 > 0) S.r2 = float(brassFitR2);
+    if (brassFitK2 > -1e8) S.kap2 = float(brassFitK2) * S.kap;
+#endif
     // ---- the steepening: the push of a kPa over the horn's cylinder-equivalent length, in four sections (Hamilton and
     // Blackstock: dx/dt = c + beta u, beta = 1.2; u = p / (rho c), so a kPa moves the wave by L / c * 1.2 / 142 of its
     // travel), scaled by BRASS (50 the physics, 0 none, 100 twice)
@@ -327,6 +358,14 @@ void control(Mem m, const Ctl& c, bool first, int model) {
         S.tn = 0;
     } else if (slur) {
         S.tn = 0;
+        // (the lips flick past the new slot and back, so the old one lets go: up for a slur up, down for one down)
+        double kA = 0.2, kT = 0.02;
+#ifdef BRASS_FIT
+        if (brassFitKick > -1e8) kA = brassFitKick;
+        if (brassFitKickT > 0) kT = brassFitKickT;
+#endif
+        S.kick = float(c.note > was ? kA : -kA);
+        S.kickK = rate(kT, fsR);
         // (a trombonist's legato: a soft tongue between the notes, less as the slide smears)
         if (H.slide && SL < 0.6f) { S.tau = 0.6f * (1 - SL / 0.6f); S.tauT = 0; S.tauK = rate(0.012, fsR); }
     }
@@ -359,6 +398,14 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     // low-pass, T is the matching high-pass (the radiation is in the bell's cutoff, not a filter of its own)
     { const double wv = 2 * PI * H.fBell / fs, cw = s88m::cos(wv), a = s88m::sin(wv) / (2 * 0.7071);
       S.bellHp.set((1 + cw) / 2, -(1 + cw), (1 + cw) / 2, 1 + a, -2 * cw, 1 - a); }
+    S.muted = model == 3 || S.mute > 0;
+    { // the bell beams its highs forward: on its axis, where a listener (or a microphone) is, the pressure for a given
+      // power rises as ka (a piston's directivity, 20 log ka: Kinsler et al.; Fletcher and Rossing 8) above ka = 1, a the
+      // bell's radius. Up to ka = 4 (12 dB, the cap set here); the horn's bell faces away (none), the tuba's up (6 dB)
+      const double fa = C_AIR / (2 * PI * BELL_R[model]), G = DIR_G[model];
+      const double wa = 2 * fsR * s88m::tan(PI * (fa < fsR * 0.2 ? fa : fsR * 0.2) / fsR), K = 2 * fsR;
+      const double n0 = 1 + K / wa, n1 = 1 - K / wa, d0 = 1 + K / (G * wa), d1 = 1 - K / (G * wa);
+      S.dB0 = float(n0 / d0); S.dB1 = float(n1 / d0); S.dA1 = float(d1 / d0); }
     S.airBp.bandpass(1800, 0.8, 1, fsR);
     // the level: the model's own falls 6 to 10 dB an octave down the range (the low slots take less of the breath); a
     // player evens much of that out, so an octave down is given 6 dB (up to 16), the top left the louder. Under the
@@ -403,7 +450,8 @@ float core(Brass& S, float* b, float pmod) {
     if (!S.stopped && S.t > S.tHold) S.tauT = 0;
     S.tau += (S.tauT - S.tau) * S.tauK;
     // ---- the lips' constants (their resonance moves under a slur)
-    const float om = 2 * float(PI) * S.lipHz * dt;
+    S.kick -= S.kick * S.kickK;
+    const float om = 2 * float(PI) * S.lipHz * (1 + S.kick) * dt;
     const float om2 = om * om, qh = om / (2 * S.lipQ);
     // ---- the mouth: the breath, an accent on a struck note, the flutter (the tongue rolling at 25 Hz)
     float pm = S.pm * S.env * (1 + S.accent * float(s88m::exp(-S.t / 0.05)));
@@ -441,7 +489,7 @@ float core(Brass& S, float* b, float pmod) {
     const float Kk = (S.ut * (1 - be) + be * (S.pc - 2 * q - 2 * S.q1)) / (1 + be), G = be / (1 + be);
     const float den = 1 + al * G;
     const float a = al / den, b0 = (S.pc + al * (S.u1 - S.ut - Kk)) / den;
-    const float hx = S.x > 0 ? S.x : 0;
+    const float h = S.x + S.y, hx = h > 0 ? h : 0;
     const float W = S.zeta * hx * open;
     const float A = pm - b0;
     const float W2 = W * W, aA = A < 0 ? -A : A;
@@ -455,13 +503,19 @@ float core(Brass& S, float* b, float pmod) {
     S.pc = pcN; S.ut = utN; S.u1 = u; S.q1 = q;
     // ---- the lips move: pushed open by the pressure across them, squeezed where they meet
     const float dp = pm - pcN;
-    const bool touch = S.x < 0;
+    const bool touch = h < 0;
     const float qq = touch ? qh + om : qh; // (closed, the flesh damps them: critically)
     float xn = (2 * S.x - (1 - qq) * S.x1 - om2 * (S.x - S.x0 - S.kap * dp)) / (1 + qq);
-    if (S.tau > 0.5f) xn = S.x * 0.9f; // (the tongue holds them)
+    // the second mode: parted by the mouthpiece's pressure, its resonance r2 times the first's
+    const float omB = om * S.r2, omB2 = omB * omB, qB = (touch ? omB : 0) + omB / (2 * S.lipQ);
+    float yn = (2 * S.y - (1 - qB) * S.y1 - omB2 * (S.y - S.kap2 * pcN)) / (1 + qB);
+    if (S.tau > 0.5f) { xn = S.x * 0.9f; yn = S.y * 0.9f; } // (the tongue holds them)
     xn = clip(xn, -2, 8);
+    yn = clip(yn, -2, 4);
     S.x1 = S.x;
     S.x = xn;
+    S.y1 = S.y;
+    S.y = yn;
     // ---- the wave leaves the throat, steepening along the cylinder: each section reads its line a little sooner where
     // the pressure is high (the peaks travel faster), never so much that a later sample overtakes an earlier (a shock)
     float pp = clip(q + utN, -60, 60);
@@ -478,8 +532,9 @@ float core(Brass& S, float* b, float pmod) {
     S.w = (S.w + 1) & 4095;
     // ---- what leaves the bell: the wave arriving less the part turned back (the bell's high-pass), through the mute
     const float tx = S.bellHp.run(float(xb));
-    float out = tx;
-    out = S.m3.run(S.m2.run(S.m1.run(out))) * S.mG;
+    float out = S.dB0 * tx + S.dB1 * S.dX - S.dA1 * S.dY;
+    S.dX = tx; S.dY = out = snap0(out);
+    if (S.muted) out = S.m3.run(S.m2.run(S.m1.run(out))) * S.mG;
     const float dc = out - S.dcX + S.dcR * S.dcY;
     S.dcX = out;
     S.dcY = snap0(dc);
