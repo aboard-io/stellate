@@ -2,8 +2,9 @@
 // a picture shows it where its SETTING cube was, for one effect of each kind (ECHO's taps, ZDF FILTER's response, an SPL
 // effect's own, COMPRESSOR's transfer, TREMOLO's cycle, WIDER's field): it draws with every lint clean; a drag of its
 // point changes the insert's settings in one undo step and the point follows the pointer; EXPAND lays the cube over the
-// page with the picture large beside it and closes with the song as it was; a recorded path moves the picture while the
-// song plays. Then the built-ins' table (M.FX_PICTURE) against their SPL twins, and the SPL editor's preview.
+// page with the picture large beside it and closes with the song as it was; under SMOOTH the lints hold and the curves are
+// stroked; a recorded path moves the picture while the song plays. Then the built-ins' table (M.FX_PICTURE) against
+// their SPL twins, and the SPL editor's preview.
 'use strict';
 const fs = require('fs'), path = require('path');
 module.exports = (H, assert) => {
@@ -86,6 +87,33 @@ module.exports = (H, assert) => {
         await plays('lo.mx.ic', type + ' (LO-RES)');
       }
     } finally { U.cubeFocus = null; C.exec('view.lores', { on: 0 }); V.setSong(start); V.selectTrack(t0); H.frames(1); }
+  };
+  T['picture faces: under SMOOTH (LOOK) each kind\'s face and its cube laid over, HI-RES and LO-RES 320 and 433, the text, overlap and bounds lints clean; the curves stroked as the cube\'s are'] = async () => {
+    const start = V.clone(M.song), t0 = U.track, LO = V.lo, G = window.S88G, bad = [];
+    const lint = (where, lo) => { K.lint.clear(); K.overlaps.clear(); K.bounds.clear(); H.frames(1); if (lo) LO.targetLint();
+      for (const l of K.lint.values()) bad.push(where + ': overflow ' + l.id + ' "' + l.text + '" ' + l.need + '/' + l.have);
+      for (const s of [...textLint(), ...K.overlapCheck(), ...K.boundsCheck()]) bad.push(where + ': ' + s); };
+    // (a stroke: SMOOTH's curves, never PIXEL's, which are rects on the dot grid)
+    let strokes = 0; const g = G.g, s0 = g.stroke; g.stroke = () => { ++strokes; };
+    try {
+      for (const [type, file, kind] of KINDS) {
+        C.exec('view.lores', { on: 0 }); C.exec('setup.look', { value: 'pixel' }); V.setSong(V.clone(start)); await put(type, file); V.selectTrack(t); U.cubeFocus = null; U.cubeView = {}; U.mix.slot = 0;
+        H.page('mix'); C.exec('mix.view', { v: 0 }); H.frames(3); strokes = 0; H.frames(1); const px = strokes;
+        C.exec('setup.look', { value: 'smooth' }); strokes = 0; H.frames(2); assert(K.picture.state('mx.fx').data, type + ': drawn under SMOOTH');
+        if (kind === 'response' || kind === 'transfer' || kind === 'cycle') assert(strokes > px, type + ': its ' + kind + ' curve stroked under SMOOTH (' + strokes + ' to ' + px + ' under PIXEL)');
+        lint('MIX ' + type);
+        H.clickId('mx.fx.expand'); H.frames(2); assert.strictEqual(U.cubeFocus, 'mx.fx', type + ': EXPAND'); lint('MIX ' + type + ' laid over');
+        H.key('Escape'); H.frames(1);
+        C.exec('view.lores', { on: 1 }); H.frames(2);
+        for (const w of [320, 433]) { LO.grid = { w, h: 200, d: 2 }; U.cubeFocus = null; LO.go('mix'); C.exec('lo.view', { page: 'mix', v: 'inserts' }); U.lo.scr['lo.mx.in'] = { y: 0, v: 0 }; H.frames(2);
+          for (let i = 0; i < 60 && !H.hit('lo.mx.ic.pt'); ++i) { U.lo.scr['lo.mx.in'].y += 6; H.frames(1); }
+          assert(H.hit('lo.mx.ic.pt'), type + ': LO-RES ' + w + ', the face'); lint('LO-RES ' + w + ' ' + type, true);
+          H.clickId('lo.mx.ic.t0'); H.frames(2); assert.strictEqual(U.cubeFocus, 'lo.mx.ic', type + ': LO-RES EXPAND'); lint('LO-RES ' + w + ' ' + type + ' laid over', true);
+          H.clickId('lo.mx.ic.fx.back'); H.frames(1); }
+        LO.grid = null;
+      }
+      assert.deepStrictEqual(bad.slice(0, 30), [], bad.length + ' findings under SMOOTH');
+    } finally { g.stroke = s0; LO.grid = null; C.exec('setup.look', { value: 'pixel' }); U.cubeFocus = null; C.exec('view.lores', { on: 0 }); V.setSong(start); V.selectTrack(t0); H.frames(1); }
   };
   T['picture faces: the built-ins\' table (M.FX_PICTURE) is their SPL twins\' picture and handle lines, measured from their ports; a mode not the port\'s, or no port, keeps the cube'] = async () => {
     const MC = window.S88Micro, dir = path.join(__dirname, '..', '..', 'ui', 'spl', 'effects');

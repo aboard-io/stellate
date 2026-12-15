@@ -98,7 +98,9 @@ text (the value said in units), unit, cmd, args, dir, def }`.
   first period ends.
 - **Pixel rules** (HIG rule 13): no alpha, one flat `well` behind the picture framed 1 px, what is read drawn 2 px,
   and guides 1 px. A handle is a 7 px square outlined 1 px dark, grabbed at least 13 px and 4 px past what is drawn,
-  and its grab stays inside the frame's 1 px line (`K.picture.state(id).box` is the frame).
+  and its grab stays inside the frame's 1 px line (`K.picture.state(id).box` is the frame). The curves are `G.poly`
+  and `G.line`, as the cube's lines are, so LOOK = SMOOTH strokes them antialiased; the stems, bars, guides and handles
+  are fills and stay on whole pixels in either look.
 
 - **EXPAND** (`o.expand`, a cube's id): the cube's own 13 px corner (`K.cube.corner`) at the top right, its column kept
   clear of the drawing and the rails. **Touch** (`o.touch`): every grab at least that, `LO.MIN` on LO-RES.

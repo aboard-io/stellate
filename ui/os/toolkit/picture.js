@@ -23,7 +23,8 @@
 // A page measuring the picture again while a handle is dragged (K.picture.dragging(id)) asks the probe for a draft. Sizes, simplified in steps, never shrunk (LADDER): under 40 px a glyph (a click its o.click); under 70 the
 // picture without handles or text; above, the handles and their values said in units under the drawing, each whole
 // or not at all. Pixel rules (docs/HIG.md 13, PIX): no alpha, one flat well behind it framed 1 px, what is read 2 px,
-// a handle a 7 px square outlined 1 px dark and grabbed at least 13 px and 4 px past what is drawn. What a frame drew
+// a handle a 7 px square outlined 1 px dark and grabbed at least 13 px and 4 px past what is drawn; the curves G.poly,
+// so SMOOTH (G.look) strokes them antialiased, as it does the cube's, and the fills stay on whole pixels. What a frame drew
 // is read back from K.picture.state(id).m. Adds K.picture to window.S88K.
 (function () {
 'use strict';
