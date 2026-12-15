@@ -1035,7 +1035,7 @@ void applyTypeDefaults(Op& o, int type) {
     case OP_CHAOS: o.pos = 30; break;
     case OP_FM6: o.pos = 64; o.posY = 64; std::copy(fmv::INIT6, fmv::INIT6 + fmv::LEN6, o.fm.begin()); o.fmLen = fmv::LEN6; break; // (section 70)
     case OP_FM4: o.pos = 64; o.posY = 64; std::copy(fmv::INIT4, fmv::INIT4 + fmv::LEN4, o.fm.begin()); o.fmLen = fmv::LEN4; break;
-    case OP_WIND: o.pos = 80; o.posY = 50; o.posZ = 40; o.damp = 50; o.breath = 20; o.snap = 0; o.cons = 60; o.wave = 2; break; // (WIND: Reed.cpp; a tenor)
+    case OP_WIND: o.pos = 104; o.posY = 40; o.posZ = 40; o.damp = 50; o.breath = 8; o.snap = 0; o.cons = 60; o.wave = 2; break; // (WIND: Reed.cpp; a tenor)
     default: break;
     }
 }

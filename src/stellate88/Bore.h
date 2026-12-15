@@ -107,10 +107,13 @@ inline double coneLoss(double angle, double x0, double x1) {
 // A hole with resistance R and inertance M on a bore of impedance Zc leaks Zc / (Zc + 2R + 2 j w M) of the pressure:
 // a one-pole low-pass whose gain under its corner is 1 / (1 + 2R / Zc), so a narrow hole damps what it leaks
 struct SideHole {
-    float lp = 0, k = 0, g = 1, open = 0, target = 0;
-    void set(double f, double gain, double sr) { k = float(1 - s88m::exp(-2 * PI * f / sr)); g = float(gain); }
+    float lp = 0, k = 0, g = 1, open = 0, target = 0, travel = 0.002f;
+    void set(double f, double gain, double sr) {
+        k = float(1 - s88m::exp(-2 * PI * f / sr)); g = float(gain);
+        travel = float(1 - s88m::exp(-1 / (0.0104 * sr))); // (a key travels in about 10 ms, at any rate)
+    }
     float run(float pj) {
-        open += (target - open) * 0.002f; // (a key travels in about 10 ms)
+        open += (target - open) * travel;
         lp = kind::snap0(lp + (pj - lp) * k);
         return pj - open * g * lp;
     }

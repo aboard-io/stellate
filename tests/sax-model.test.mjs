@@ -4,6 +4,8 @@
 // note starts faster than a breathed one; a slur on a MONO track joins the notes without a gap; the growl puts
 // sidebands round each harmonic; NOISE puts air in the tone; a bitten lip chokes the reed; the four sizes; finite,
 // silent after the release, deterministic; and what a voice costs.
+// Since the review (docs/WIND.md 6): the same at 44.1 and 96 kHz; the throat tuned does not sing on after the breath
+// stops; the altissimo speaks over several notes; a slur down over the register's break lands on its note.
 //   node tests/sax-model.test.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -17,7 +19,8 @@ const require = createRequire(import.meta.url);
 const S88Engine = require(join(root, 'ui/s88engine.js'));
 const wasmBinary = readFileSync(join(root, 'ui/s88engine.wasm'));
 const patches = JSON.parse(readFileSync(join(root, 'ui/presets/patches.json'), 'utf8'));
-const sr = 48000, block = 128;
+let sr = 48000;
+const block = 128;
 
 /** Plays `notes` ([{t, key, vel, off}], seconds) on a fresh engine, patch `preset` with operator A's fields `op`
  * changed; the track MONO if `mono`. Returns the left channel. */
@@ -85,7 +88,7 @@ const check = (what, ok, detail) => { results.push([what, detail]); assert(ok, `
     off.push([key, Math.round(cents(s.f0, key))]);
   }
   const worst = off.reduce((m, [, c]) => Math.max(m, Math.abs(c)), 0);
-  check('the tenor in tune, Ab2 to C5', worst < 30, off.map(([k, c]) => k + ':' + c).join(' '));
+  check('the tenor in tune, Ab2 to C5', worst < 10, off.map(([k, c]) => k + ':' + c).join(' '));
   const a = sustain(await note(50), 50), b = sustain(await note(62), 62); // (D: the low fingering, and with the octave key)
   check('the octave key sounds the octave', Math.abs(1200 * Math.log2(b.f0 / a.f0) - 1200) < 30, `${a.f0} -> ${b.f0} Hz`);
 }
@@ -95,7 +98,7 @@ const check = (what, ok, detail) => { results.push([what, detail]); assert(ok, `
   const sizes = [['MODEL SOPRANO', 68], ['MODEL ALTO', 61], ['MODEL TENOR', 56], ['MODEL BARI', 49]];
   for (const [preset, key] of sizes) {
     const s = sustain(await note(key, { preset }), key);
-    check(preset + ' in tune', Math.abs(cents(s.f0, key)) < 30, `${key}: ${Math.round(cents(s.f0, key))} c, centroid ${s.centroid?.hz} Hz, level ${s.level}`);
+    check(preset + ' in tune', Math.abs(cents(s.f0, key)) < 10, `${key}: ${Math.round(cents(s.f0, key))} c, centroid ${s.centroid?.hz} Hz, level ${s.level}`);
   }
 }
 
@@ -149,6 +152,38 @@ const check = (what, ok, detail) => { results.push([what, detail]); assert(ok, `
   const open = sustain(await note(78, { op: { posZ: 40, pos: 100 } }), 78), tuned = sustain(await note(78, { op: { posZ: 110, pos: 100 } }), 78);
   check('the tract brings out the altissimo', Math.abs(cents(tuned.f0, 78)) < 50 && Math.abs(cents(open.f0, 78)) > 300, `open ${Math.round(cents(open.f0, 78))} c, tuned ${Math.round(cents(tuned.f0, 78))} c`);
 }
+
+// 10b. The altissimo over several notes, each with the throat tuned to it (THROAT 115)
+{
+  const off = [];
+  for (const key of [77, 78, 79, 80]) { const s = sustain(await note(key, { op: { posZ: 115 } }), key); off.push([key, Math.round(cents(s.f0, key))]); }
+  check('altissimo with the throat, tenor 77 to 80', off.every(([, c]) => Math.abs(c) < 30), off.map(([k, c]) => k + ':' + c).join(' '));
+}
+
+// 10c. The tract and the reed do not sing on their own: the throat tuned, the breath let go, silence
+{
+  const x = await note(80, { op: { posZ: 127 }, dur: 1, tail: 2 });
+  check('silent after the release with the throat tuned', rmsDb(x, 2.6, 3.0) < -100, rmsDb(x, 2.6, 3.0).toFixed(1) + ' dBFS 1.6 s after');
+}
+
+// 10d. A slur down over the register's break (MONO) lands on its note, not its octave
+{
+  const notes = [{ t: 0, key: 64, vel: 100, off: 0.65 }, { t: 0.6, key: 54, vel: 100, off: 1.5 }];
+  const x = await play({ notes, secs: 1.7, mono: true });
+  const s = analyse(x.subarray(Math.round(1.0 * sr), Math.round(1.45 * sr)), sr, { f0: hz(54) }).summary;
+  check('a slur down over the break lands on the note', Math.abs(cents(s.f0, 54)) < 30, `64 to 54: ${Math.round(cents(s.f0, 54))} c`);
+}
+
+// 10e. The same horn at 44.1 and 96 kHz: in tune, finite, under full scale, with the controls at their ends
+for (const rate of [44100, 96000]) {
+  sr = rate;
+  const a = sustain(await note(56), 56), b = sustain(await note(70), 70);
+  const x = await note(44, { op: { pos: 127, posY: 0, damp: 0, snap: 100, breath: 100, posZ: 127 }, vel: 127 });
+  const peak = x.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
+  check(`at ${rate} Hz`, Math.abs(cents(a.f0, 56)) < 10 && Math.abs(cents(b.f0, 70)) < 10 && x.every(Number.isFinite) && peak < 1,
+    `56: ${Math.round(cents(a.f0, 56))} c, 70: ${Math.round(cents(b.f0, 70))} c, every control at its end: peak ${peak.toFixed(3)}`);
+}
+sr = 48000;
 
 // 11. The cost of a voice: seconds of one held note rendered a second of CPU (the wasm, this machine; reported)
 {

@@ -67,10 +67,10 @@ push(presets, op({name: "LOGISTIC GLITCH", cat: "CHAOS", op: {type: "CHAOS", wav
 push(presets, op({name: "BOOMERANG WIND", cat: "CHAOS", op: {type: "CHAOS", wave: 3, pos: 90, posY: 100, env: env(400, 800, 80, 1500)}}))
 
 # ---- WIND: a saxophone simulated (docs/WIND.md); the model is the size: 0 soprano, 1 alto, 2 tenor, 3 baritone
-push(presets, op({name: "SOPRANO SAX", cat: "WIND", op: {type: "WIND", wave: 0, pos: 78, posY: 50, posZ: 45, damp: 45, breath: 15, cons: 55, env: env(30, 400, 100, 120)}}))
-push(presets, op({name: "ALTO SAX", cat: "WIND", op: {type: "WIND", wave: 1, pos: 80, posY: 50, posZ: 40, damp: 50, breath: 18, cons: 60, env: env(30, 400, 100, 120)}}))
-push(presets, op({name: "TENOR SAX", cat: "WIND", op: {type: "WIND", wave: 2, pos: 80, posY: 50, posZ: 40, damp: 50, breath: 20, cons: 60, env: env(30, 400, 100, 120)}}))
-push(presets, op({name: "BARITONE SAX", cat: "WIND", op: {type: "WIND", wave: 3, pos: 82, posY: 48, posZ: 40, damp: 55, breath: 18, cons: 65, env: env(30, 400, 100, 140)}}))
+push(presets, op({name: "SOPRANO SAX", cat: "WIND", op: {type: "WIND", wave: 0, pos: 100, posY: 40, posZ: 45, damp: 45, breath: 6, cons: 55, env: env(30, 400, 100, 120)}}))
+push(presets, op({name: "ALTO SAX", cat: "WIND", op: {type: "WIND", wave: 1, pos: 102, posY: 40, posZ: 40, damp: 50, breath: 8, cons: 60, env: env(30, 400, 100, 120)}}))
+push(presets, op({name: "TENOR SAX", cat: "WIND", op: {type: "WIND", wave: 2, pos: 104, posY: 40, posZ: 40, damp: 50, breath: 8, cons: 60, env: env(30, 400, 100, 120)}}))
+push(presets, op({name: "BARITONE SAX", cat: "WIND", op: {type: "WIND", wave: 3, pos: 106, posY: 38, posZ: 40, damp: 55, breath: 8, cons: 65, env: env(30, 400, 100, 140)}}))
 push(presets, op({name: "SUBTONE", cat: "WIND", op: {type: "WIND", wave: 2, pos: 64, posY: 30, posZ: 35, damp: 35, breath: 60, cons: 10, env: env(70, 600, 100, 320)}}))
 push(presets, op({name: "GROWL", cat: "WIND", op: {type: "WIND", wave: 2, pos: 100, posY: 60, posZ: 40, damp: 65, breath: 25, snap: 70, cons: 80, env: env(15, 400, 100, 90)}}))
 

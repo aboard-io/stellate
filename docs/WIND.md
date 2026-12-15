@@ -379,18 +379,18 @@ Pitches are concert (sounding), MIDI numbers in brackets.
 
 From the recordings in `ui/samples.wav` (one dynamic, one take a note: **measured**, steady part = each sample's loop):
 
-| note | f0 | centroid (harmonics, Hz) | NHR dB | attack 10-90 % | spectral knee | WIND SAX (MODEL preset, velocity 100): centroid; NHR; attack; tuning |
+| note | f0 | centroid (harmonics, Hz) | NHR dB | attack 10-90 % | spectral knee | WIND SAX after the review (the MODEL presets, velocity 100; part 7): centroid; NHR; attack; scoop |
 |---|---|---|---|---|---|---|
-| ALTO 54 | 183 | 6.7, 1230 | -36.8 | 29 ms | (irregular) | 5.8, 1069; -28.4; 76 ms; -4 c |
-| ALTO 62 | 293 | 4.9, 1433 | -33.0 | 47 ms | 2.2 kHz, -22 dB/oct above | 4.8, 1397; -31.9; 53 ms; -14 c |
-| ALTO 76 | 656 | 2.3, 1515 | -34.2 | 22 ms | 1.7 kHz, -20 dB/oct | 2.5, 1623; -29.4; 48 ms; -9 c |
-| TENOR 44 | 104 | 9.7, 1007 | -26.1 | 27 ms | 2.2 kHz, -20 dB/oct | 8.3, 865; -24.5; 236 ms; +2 c |
-| TENOR 56 | 208 | 8.1, 1680 | -27.0 | 27 ms | 2.2 kHz, -14 dB/oct | 5.2, 1065; -29.9; 70 ms; -10 c |
-| TENOR 72 | 523 | 4.1, 2156 | -45.2 | 12 ms | 2.1 kHz, -14 dB/oct | 2.7, 1391; -29.3; 54 ms; 0 c |
-| TENOR 84 | 1047 | 2.4, 2471 | -38.8 | 8 ms | | does not speak (altissimo: 397 c flat, a lower register) |
-| BARI 40 | 82 | 12.8, 1050 | -22.3 | 14 ms | (fundamental and 2nd 30 dB under the 3rd) | 6.8, 558; -26.1; 273 ms; 0 c |
-| BARI 48 | 131 | 8.4, 1097 | -32.9 | 16 ms | 1.9 kHz, -16 dB/oct | 5.5, 719; -28.9; 716 ms (cracked, caught); -5 c |
-| BARI 57 | 220 | 7.4, 1633 | -27.1 | 14 ms | | 4.2, 915; -31.1; 112 ms; -6 c |
+| ALTO 54 | 183 | 6.7, 1230 | -36.8 | 29 ms | (irregular) | 1482 Hz; -23.0; 22 ms; scoop -11 c |
+| ALTO 62 | 293 | 4.9, 1433 | -33.0 | 47 ms | 2.2 kHz, -22 dB/oct above | 1870 Hz; -29.1; 16 ms; scoop -18 c |
+| ALTO 76 | 656 | 2.3, 1515 | -34.2 | 22 ms | 1.7 kHz, -20 dB/oct | 1854 Hz; -26.8; 11 ms; scoop -36 c |
+| TENOR 44 | 104 | 9.7, 1007 | -26.1 | 27 ms | 2.2 kHz, -20 dB/oct | 1058 Hz; -19.6; 119 ms; scoop -15 c |
+| TENOR 56 | 208 | 8.1, 1680 | -27.0 | 27 ms | 2.2 kHz, -14 dB/oct | 1475 Hz; -25.6; 20 ms; scoop -19 c |
+| TENOR 72 | 523 | 4.1, 2156 | -45.2 | 12 ms | 2.1 kHz, -14 dB/oct | 1762 Hz; -27.5; 13 ms; scoop -49 c |
+| TENOR 84 | 1047 | 2.4, 2471 | -38.8 | 8 ms | | the throat open (THROAT 40): a lower register, 1050 c flat; THROAT 110: speaks, +18 c |
+| BARI 40 | 82 | 12.8, 1050 | -22.3 | 14 ms | (fundamental and 2nd 30 dB under the 3rd) | 742 Hz; -19.8; 38 ms; scoop -19 c |
+| BARI 48 | 131 | 8.4, 1097 | -32.9 | 16 ms | 1.9 kHz, -16 dB/oct | 1009 Hz; -22.4; 31 ms; scoop -1 c |
+| BARI 57 | 220 | 7.4, 1633 | -27.1 | 14 ms | | 1389 Hz; -28.1; 33 ms; scoop -40 c |
 
 Targets drawn from these and the literature:
 
@@ -650,7 +650,8 @@ MODEL TENOR SUBTONE (a ballad: loose lip, soft breath, more air, breathed attack
 hard breath, tongued), MODEL ALTO FUNK (a firm lip, a hard reed, every note hit with the tongue and stopped short).
 Operator presets, category WIND, in `ui/spl/presets/ops/kinds.spl`. The sampled saxophones are kept.
 
-**Measured** (`node tests/sax-model.test.mjs`, the wasm; the tool as in part 5):
+**Measured as first built** (commit fc6d3723; `node tests/sax-model.test.mjs`, the wasm; the tool as in part 5). Part 7
+reviews this build, says what was wrong and what changed, and gives the numbers that hold now:
 
 | BEHAVIOUR | result |
 |---|---|
@@ -669,7 +670,7 @@ Operator presets, category WIND, in `ui/spl/presets/ops/kinds.spl`. The sampled 
 | tuning | tenor Ab2 to C5 within 12 cents; the four presets' middle notes -19 to -6 cents |
 | cost | 214 ns a sample a voice native (`build/s88kinds --time`), as FM4; the wasm engine with one voice 47 times real time |
 
-**What is not done, or not met.** The regimes are close to one another, as a real cone's are (the first resonance of
+**What was not done, or not met, as first built** (part 7 says what of it the review fixed). The regimes are close to one another, as a real cone's are (the first resonance of
 a low note is weaker than the second): with a tight lip (LIP over about 64) or full breath the lowest notes
 crack to the octave and the ear catches them late or not at all; the lowest two notes of the baritone's second
 register overblow at the default lip. The fixes that hold this together (the apex 2.6 times long on the low notes, the
@@ -678,9 +679,176 @@ notes over the second register, and only with the tract tuned (measured at key 7
 enough. The attack of a breathed or a cracked-and-caught note is slow (bari 48: 716 ms). Bends with the tract
 (BEHAVIOUR 13) are not measured. Brass is the next stage: its lips, slots and brassiness (2.6 to 2.9) are not built.
 
-**What a listener must still decide.** Whether it sounds like a saxophone: the bark of a tongued forte, the breath of
+**What a listener must still decide** (as first built; part 8 for now). Whether it sounds like a saxophone: the bark of a tongued forte, the breath of
 the subtone, whether the growl is a voice in a horn or a ring modulator, whether the crack-and-catch on a low note
 sounds like a player or a fault, and how the four sizes sit against the sampled ones.
+
+---
+
+## 7. The review: what was wrong, what changed, what holds now
+
+Read as an acoustician, against part 2, and measured: every note of the four sizes at 44.1, 48 and 96 kHz, 168 renders
+with every control at random ends (fast slurs over the whole range, pitch bends of two octaves a tenth of a second,
+breath steps), the BEHAVIOUR list, every slur between nine notes of each size in both directions, and the recorded
+saxophones harmonic by harmonic. The measuring was done on the model alone, natively (a harness that runs the kind's
+start, block and tick the way the engine does, 32-sample blocks), with `tools/wind_measure.mjs`'s analysis; the
+committed test `tests/sax-model.test.mjs` checks the same things through the wasm engine.
+
+### 7.1 The questions
+
+- **Is the bore conical in its reflection?** Yes, at low frequency. The "cylindrical saxophone" is two open pipes in
+  parallel at the reed, the bore and the missing apex, so its input impedance is that of a cone of the whole length:
+  resonances at every harmonic (Ollivier, Dalmont and Kergomard 2004). Measured: the octave key's octave is 1200.2
+  cents, the 2nd harmonic is within 2 dB of the 1st on a low and a middle note. Two departures from a real cone,
+  kept: the apex pipe is lossless and, on the low notes, 2.6 times the size's apex (fitted, so the low register holds),
+  so its half-wave notch falls near the 3rd harmonic of the low notes and makes a deeper formant dip than a real horn
+  (visible in 7.4 as the model's weak 3rd and 6th harmonics). A shorter apex (1 or 1.6 times) was tried: 15 to 62 notes
+  of the range then crack to the octave or the twelfth at the presets' settings.
+- **Does the reed beat?** Yes. The reed is a mass on a spring that stops dead on the lay (an inelastic stop) and lies
+  there until the pressure across it lets it go; the flow is zero while it is shut. Its threshold and its extinction
+  are the valve's: the tone starts at 0.34 of a slow breath ramp and, coming down, stops at 0.14 (hysteresis, as the
+  inverse bifurcation Dalmont et al. 2005 describe), and LIP at 127 holds the reed shut (silence).
+- **Does the cutoff come from a tone-hole lattice?** No. It is a second-order low-pass on the end's reflection at the
+  cited cutoffs (800 Hz tenor to 1300 Hz soprano), with 0.6 of the wave over it still coming back, and on the top
+  notes of the second register and the altissimo the cutoff is held at 1.5 times the note so the note's own resonance
+  survives. It is the "practical form" of 2.4, not a lattice: it does not change with fingering except on the four bell
+  notes, which take the bell's cutoff. A real lattice per fingering is the largest physical gap left.
+- **Does the player's control behave as on a horn?** Threshold: yes (above). Brighter with breath: +3.3 harmonics a 10
+  dB on the low and middle notes, +1.9 on a high one. Flat when loud: -2.7 to -10 cents a 10 dB (the target -15 to 0).
+  Choking: yes, but only in the last stretch of LIP's travel (LIP 110 is still louder than LIP 50; LIP 127 is silent):
+  a bite, not a gradual pinch.
+
+### 7.2 What was wrong, and the fix (each in `Reed.cpp` or `Bore.h`, commented there)
+
+1. **The vocal tract and the reed sang on their own.** The tract's answer to the flow was taken a sample late. The
+   Bernoulli valve's slope is infinite where no pressure is across it, so that one-sample loop was unstable at tiny
+   amplitudes: with THROAT high, after the breath had stopped, the voice came back by itself at -61 dBFS and stayed.
+   Now the tract is solved with the flow in the same closed form (its filter is b0 u + z1, z1 known): the tail is
+   silent (-168 dBFS).
+2. **The glides were per sample.** Seven smoothing constants (the controls, the lip, the lines' lengths, the ear, the
+   register key, the growl's wobble, the DC blocker) were fixed per sample, so at 96 kHz everything moved half as
+   fast. Each is now set from a time. Tuning and timbre now agree across 44.1, 48 and 96 kHz (7.3).
+3. **The ear killed good notes.** It called a note cracked when the octave's band held twice the note's power, which a
+   low saxophone note does by nature (its 2nd harmonic is often the stronger). It then cut the breath under the
+   threshold for 0.3 s and let it back at a crawl: the tenor's E3 never sounded (-36 dBFS), the bari's held notes took
+   0.7 s. Now: ten times the power through narrower filters (a crack has no fundamental at all), only from 50 ms into
+   a note or a slur, a 40 ms dip, and the support built again at the normal rate.
+4. **The tongue struck the reed.** At a tongued note's start the reed was at rest and the tongue pushed it shut in a
+   few samples: the reed's swept flow made a click 10 ms before the note (-34 dBFS). The reed now starts shut under
+   the tongue, and the breath is built behind the tongue (the operator's attack runs faster by the tongue's share), as
+   a player's is. Attacks fell from 47 to 100 ms (median by size) to 13 to 33 ms.
+5. **Only the tenor was in tune.** The bore's correction was one formula fitted on the tenor; the soprano was up to 29
+   cents flat. It is now a table by size and semitone (`ReedTune.h`), fitted by measuring each note at its size's
+   preset and taking the error off, three passes.
+6. **A bore stopped by the tongue rang for seconds,** and so did any bore far under the horn's range (a closed reed and
+   the lossless apex pipe). Once the breath is gone the bore's ring now fades, an e-fold each 30 ms: a guarantee that
+   the voice ends, not physics.
+7. **Slurs down over the register's break went to the octave.** The cone's regimes hold (hysteresis): slurring from the
+   second register to the first, the oscillation stayed in the new fingering's second resonance. Now a player eases
+   the breath for a moment and builds the support again, as at a start. Fitted.
+8. **The altissimo spoke on one note at one throat setting** (the tenor's F#5 at exactly THROAT 110). In the altissimo
+   the bore's resonances are weak and the tuned tract's sets the note (Chen, Smith and Wolfe 2008); the bore's end is
+   held reflecting there so the other registers hold, so the tract is made four times as strong there instead. Now
+   the altissimo speaks over six semitones on the alto, tenor and baritone with THROAT about 105 to 120, and the
+   throat bends it.
+9. **No scoop.** The lip's give moved only the split between the apex and the bore, not the horn's length, so a note
+   started at its pitch. Now the jaw's settle lengthens the horn at the start (3 % at a loose lip, less with the
+   tongue) and settles over 100 ms. Fitted to the recordings' flat starts.
+10. **The level.** The radiation's corner was moved from 1.5 to 3 times the bell's cut-in (holes of about a centimetre:
+    ka = 1 near 5.4 kHz on the tenor), which matched the recordings' harmonics better (7.4); the gain was set so the
+    presets play about as loud as the sampled saxophones (MODEL TENOR -25.4 dBFS against TENOR SAX PLAYED -21.5, the
+    alto -25.4 against -23.9), and the soft limit on a voice moved to 2 (the engine takes a voice down well under it).
+11. **The presets were blown too gently for the recordings.** BREATH 100 to 106 and LIP 38 to 40 (from 78 to 82 and 48
+    to 50) put the centroid within 30 % of the recordings' (it was 60 %); NOISE 6 to 8 (from 15 to 20) puts the noise
+    nearer theirs. The default WIND operator follows (Model.cpp).
+12. **Frugal.** The ear's filters run only while it listens (two seconds), no noise is drawn when NOISE is 0, and the
+    growl's hum takes one sine and one cosine a sample, not three sines.
+
+### 7.3 Final numbers (the MODEL presets' settings, velocity 100, unless said)
+
+| what | result |
+|---|---|
+| tuning | every note of each size's written range at 44.1, 48 and 96 kHz within 8 cents (the table fitted at 48 kHz to 0.4 cents); through the wasm engine -3 to 0 cents |
+| 1. threshold | a breath ramp: speaks at 0.34, stops at 0.14 coming down; 0.1 is 50 dB under 0.9; BREATH 10 and 20 give -77 and -71 dBFS, 40 speaks (wasm) |
+| 2. brighter with breath | +3.3 harmonics a 10 dB (tenor 49 and 56), +1.9 (tenor 64); BREATH 50 to 127 is 10 dB |
+| 3. choke | LIP 127 silent at full breath; LIP 110 4 dB louder than LIP 50 |
+| 4. octave key | 146.83 to 293.69 Hz, 1200.2 cents |
+| 5. all harmonics | the 2nd within 2 dB of the 1st (tenor 46 and 58) |
+| 7. tonguing | attack medians by size 13, 19, 23, 33 ms (soprano to bari); TONGUE 95 35 ms, TONGUE 0 105 ms to within 6 dB (wasm); the slowest are the lowest notes (tenor 44 119 ms, bari 37 115 ms) |
+| 8. jaw vibrato | the lip moved 5 Hz: pitch 4.9 cents, level 0.6 dB, brightness 0.2 harmonics, all at 5 Hz (the brightness weakly: 28 % of its variance) |
+| 9. flatter when louder | -2.7 to -10 cents a 10 dB |
+| 10. subtone | MODEL TENOR SUBTONE: NHR -15 dB (met), centroid 8.7 harmonics (not met: wanted under 3) |
+| 11. growl | sidebands 9.8 dB under the fundamental (56 without, wasm); the fundamental stays (a pitch tracker reads the growled note an octave low: the hum and the note share a long period) |
+| 12. altissimo | tenor 77 to 82 with THROAT about 115: -24 to +1 cents; open throat: a lower register, 530 to 560 cents down. Alto 82 to 87 and bari 70 to 75 alike; the soprano only on some notes (89, 91) |
+| 13. bends with the throat | THROAT 0.6 to 0.72 of travel: tenor 74 -76 cents, 72 -56, 68 -9 |
+| slurs | 288 (nine notes a size, each to each): up, all land clean. Down over the break, 66 land in tune with a dip of 10 to 21 dB for about 50 ms (the breath eased); 2 land an octave high (the bari slurred to its lowest note) |
+| cracks | none at the presets, at LIP 70, BREATH 127 or softly (BREATH 60, velocity 60); at LIP 80, 4 low notes go to the octave and 4 top notes go about 42 cents sharp (a tight lip) |
+| 22. a section | four voices, their own seeds and -4 to +6 cents: the sum 4.8 dB over one |
+| 23. safe | 168 renders, every control at random ends, 44.1/48/96 kHz: finite, under the voice's limit, -142 dBFS or less 1.8 s after the release |
+| cost | the model alone 64 ns a sample natively (tenor, 48 kHz: 0.3 % of a core), 86 with GROWL; a WIND voice through the engine 200 to 210 ns (`build/s88kinds --time`; FM4 196 to 211); the wasm engine with one voice 47 times real time |
+
+### 7.4 Against the recordings, harmonic by harmonic
+
+Each recorded note (its loop as the steady part) against the model at the same key and its size's preset (0.6 to 1.1
+s). Centroid in Hz; the harmonic difference is the root mean square, over the first 16 harmonics, of the model's level
+less the recording's, each normalised to its strongest harmonic.
+
+| note | centroid rec. / model | NHR dB rec. / model | attack ms rec. / model | scoop cents rec. / model | harmonics, rms dB |
+|---|---|---|---|---|---|
+| ALTO 54 | 1230 / 1482 | -36.8 / -23.0 | 29 / 22 | -47 / -11 | 8.1 |
+| ALTO 62 | 1433 / 1870 | -33.0 / -29.1 | 47 / 16 | -42 / -18 | 10.7 |
+| ALTO 76 | 1515 / 1854 | -34.2 / -26.8 | 22 / 11 | -29 / -36 | 11.6 |
+| TENOR 44 | 1007 / 1058 | -26.1 / -19.6 | 27 / 119 | -3 / -15 | 6.6 |
+| TENOR 56 | 1680 / 1475 | -27.0 / -25.6 | 27 / 20 | -11 / -19 | 10.3 |
+| TENOR 72 | 2156 / 1762 | -45.2 / -27.5 | 12 / 13 | -11 / -49 | 11.2 |
+| TENOR 84 | 2471 / (a lower register at the preset's throat) | -38.8 / | 8 / | -28 / | |
+| BARI 40 | 1050 / 742 | -22.3 / -19.8 | 14 / 38 | -12 / -19 | 11.1 |
+| BARI 48 | 1097 / 1009 | -32.9 / -22.4 | 16 / 31 | -39 / -1 | 9.5 |
+| BARI 57 | 1633 / 1389 | -27.1 / -28.1 | 14 / 33 | -15 / -40 | 16.9 |
+
+The mean harmonic difference is 10.3 dB (13.0 as first built). What is left: the alto 20 to 30 % brighter than its
+recordings, the tenor and baritone 10 to 30 % darker; the model's 3rd harmonic (and 6th) weak on many notes, the apex
+pipe's notch (7.1; the baritone's 57 worst, 16.9 dB); the model 4 to 18 dB noisier than the recordings (their noise
+floor between harmonics is very low, and the model's beating reed adds energy between them even at NOISE 0); the low
+notes' attacks slower (the low register is held back on purpose so it does not crack). The recordings are one take
+at one dynamic each, so the brightness's growth with breath and the pitch's fall cannot be checked against them.
+
+### 7.5 Not done, or not met
+
+- Brass (2.6 to 2.9): the lips, the slots, the bell and brassiness. `Bore.h` holds the parts it would reuse.
+- A tone-hole lattice that changes with fingering (7.1). The cutoff is a filter at a fixed frequency per size.
+- Subtone is not dark (centroid 8.7 harmonics, wanted under 3). Near threshold the model jumps straight to a large
+  oscillation (an inverse bifurcation), and the radiation brightens what leaves; a darker subtone wants the lip's
+  damping of the reed's motion to matter more than it does here.
+- Slurs down over the register's break dip 10 to 21 dB for about 50 ms (a real player's is smoother).
+- The choke comes only at the very end of LIP's travel, not as a gradual pinch.
+- The low register's protection is fitted, not physics: the apex 2.6 times long on the low notes, the breath's support
+  built from the threshold, the ear, the eased breath on a slur down.
+- The soprano's altissimo is patchy; no size speaks above about six semitones over the second register.
+- Jaw vibrato moves the brightness only weakly (0.2 harmonics).
+- Multiphonics: not modelled (no lattice).
+
+---
+
+## 8. LISTEN FOR
+
+What no number here settles, in the order worth listening:
+
+1. **Is it a saxophone?** Play MODEL TENOR from Ab2 to C5, slowly, then MODEL ALTO and MODEL BARI. Against TENOR SAX
+   PLAYED and ALTO SAX PLAYED: does the model sound like a horn in a room or like a synthesizer's reed?
+2. **The attack.** A tongued note (MODEL ALTO FUNK) should bark; a breathed one (MODEL TENOR SUBTONE, or TONGUE 0)
+   should bloom. Is the start's scoop (10 to 50 cents, settling in 100 ms) natural or seasick?
+3. **The low notes.** The tenor's and bari's bottom fifth: do they honk, and is their slower start (about 0.1 s)
+   acceptable? Blow them hard (BREATH 127, LIP 80): a crack and a catch is what a player does; does it sound like one?
+4. **Slurs on a MONO track.** Up is smooth. Down over the break (C#5 to A4 written, on any size) the breath eases for
+   about 50 ms: a real slur, or a hiccup?
+5. **Loud against soft.** With aftertouch on BREATH: does the tone open up and edge as it gets louder, and is the slight
+   flattening at full breath (up to about 10 cents) right?
+6. **GROWL** at 40 and 80: a voice humming into a horn, or a ring modulator?
+7. **The altissimo.** The tenor's top: play F5 up (sounding) with THROAT about 115 and move THROAT a little: the note
+   should speak and bend. Is it a squeal a player would make?
+8. **NOISE** at the presets' 6 to 8: enough breath in the tone? The recordings are cleaner.
+9. **The sizes.** Is the soprano too thin, the bari too dark (it measures 10 to 30 % darker than its recordings)?
 
 ---
 
