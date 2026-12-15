@@ -587,6 +587,12 @@ interface S88AppApi {
   designGenreLibItems(): MenuItem[];
   /** your genres read again and handed to the band */
   designGenreSync(): Promise<unknown>;
+  /** GENRE DESIGN's HEAR: what is being auditioned (i the section looped, null the whole sketch), or null */
+  designGenreHearing(): { i: number | null } | null;
+  /** HEAR's audition ended: the song as it was before (false when none) */
+  designGenreHearEnd(): boolean;
+  /** a song read as a genre draft (NEW GENRE FROM THIS SONG) */
+  designGenreOfSong(song: SongData): BandGenre;
   designGenreScript(g: BandGenre, o?: { drums?: string, themes?: string, cycles?: boolean, run?: string }): string; designGenreFile(name: string): string;
   DESIGN_GENRE: {
     LANES: string; LANE_NAMES: string[]; THEMES: string[]; MEMBERS: string[]; ROWS: string[]; KEYS: string[]; DEGREES: string[]; SECTIONS: string[];
