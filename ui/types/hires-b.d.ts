@@ -22,7 +22,7 @@ interface S88ScreenApi {
   cubeNow: S88AppApi['cubeNow'];
   squareNow: S88AppApi['squareNow'];
   wordAt: S88AppApi['wordAt'];
-  cubeView: { (id: string, x: number, y: number, w: number, h: number): void; at?: { x: number, y: number, z: number } | null }; // (v-voice.js: THE CUBE, 47.3)
+  cubeView: { (id: string, x: number, y: number, w: number, h: number, o?: { touch?: number }): void; at?: { x: number, y: number, z: number } | null }; // (v-voice.js: THE CUBE, 47.3)
   /** a tutorial's step in the status bar's place (v-help.js): true when it drew */
   startStudy(key: string): void;
   studyStrip():void;

@@ -59,7 +59,9 @@ float lfoValue(const Lfo& L, float rateAdd, double* ph, float* hold, int k, doub
             const double x = p * 256;
             const int i = int(x) & 255;
             const float f = float(x - std::floor(x)), *R = ws.raw->data();
-            for (int q = 0; q < c.n; ++q) { const float* fr = R + size_t(c.frame[q]) * 256; y += (fr[i] + (fr[(i + 1) & 255] - fr[i]) * f) * c.w[q]; }
+            // (a frame's step, as SQUARE's or STEPS', stays a step: two samples a quarter of the range apart are a jump,
+            // not a slope, so it is held to the jump and not ramped across it, as the closed-form shape at its place)
+            for (int q = 0; q < c.n; ++q) { const float* fr = R + size_t(c.frame[q]) * 256, d = fr[(i + 1) & 255] - fr[i]; y += (std::fabs(d) > 0.25f ? fr[i] : fr[i] + d * f) * c.w[q]; }
         }
         break;
     default: break;

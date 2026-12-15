@@ -1123,7 +1123,7 @@ M.cubeAt = (name, pos, posY, p) => {
   const set = M.TABLE_ROM.find(t => t.name === name) || M.TABLE_ROM[0]; if (!set || !set.frames.length) return 0;
   const d = set.dims || [set.frames.length, 1, 1], fx = Math.max(0, Math.min(1, pos / 127)) * (d[0] - 1), fy = Math.max(0, Math.min(1, posY / 127)) * (d[1] - 1);
   const x0 = Math.floor(fx), y0 = Math.floor(fy), ax = fx - x0, ay = fy - y0, q = (p % 1 + 1) % 1 * 256, i = Math.floor(q) & 255, f = q - Math.floor(q);
-  const rd = (/** @type {number} */ x, /** @type {number} */ y) => { const fr = set.frames[Math.min(d[0] - 1, x) + d[0] * Math.min(d[1] - 1, y)]; return fr ? fr[i] + (fr[(i + 1) & 255] - fr[i]) * f : 0; };
+  const rd = (/** @type {number} */ x, /** @type {number} */ y) => { const fr = set.frames[Math.min(d[0] - 1, x) + d[0] * Math.min(d[1] - 1, y)]; if (!fr) return 0; const dv = fr[(i + 1) & 255] - fr[i]; return Math.abs(dv) > 0.25 ? fr[i] : fr[i] + dv * f; }; // (a jump is held, not ramped: as the engine, Synth.cpp lfoValue)
   return (rd(x0, y0) * (1 - ax) + rd(x0 + 1, y0) * ax) * (1 - ay) + (rd(x0, y0 + 1) * (1 - ax) + rd(x0 + 1, y0 + 1) * ax) * ay;
 };
 // The web backend also needs the ROM for worklet recovery. Only retain

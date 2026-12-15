@@ -2163,6 +2163,15 @@ module.exports = (H, assert) => {
     let h = steps(); H.clickId('md.l0.cube.xy.f2'); H.frames(1);
     assert.deepStrictEqual([lfoNow().shape, lfoNow().pos], [2, M.lfoPlacePos(2)], 'SAW UP clicked: SAW UP itself'); assert.strictEqual(steps(), h + 1, 'one undo step');
     assert.strictEqual(pointAt(), M.lfoPlacePos(2), 'the point there');
+    // every place, clicked, is its own shape (SQUARE's 63.5 included: the click rounds it to 64)
+    M.LFO_PLACE_SHAPES.forEach((sh, q) => { H.clickId('md.l0.cube.xy.f' + q); H.frames(1); assert.deepStrictEqual([lfoNow().shape, lfoNow().pos], [sh, M.lfoPlacePos(q)], M.LFO_SHAPES[sh] + ' clicked: itself'); });
+    C.exec('lfo.pos', { k: 0, value: 64 }); assert.strictEqual(lfoNow().shape, 4, 'SQUARE typed as 64: SQUARE');
+    // EXPAND: its field says the shape by name, and takes one typed
+    H.clickId('md.l0.cube.expand'); H.frames(1); const fx = H.hit('md.l0.cube.fx.f0'); assert(fx && fx.fmt && fx.fmt(fx.get()) === 'SQUARE', 'EXPAND\'s field in the field\'s own words: ' + (fx && fx.fmt && fx.fmt(fx.get())));
+    h = steps(); H.clickId('md.l0.cube.fx.f0'); H.key('a', { metaKey: true }); H.type('pulse'); H.key('Enter'); H.frames(1);
+    assert.deepStrictEqual([lfoNow().shape, lfoNow().pos, steps()], [5, M.lfoPlacePos(5), h + 1], 'PULSE typed: PULSE itself, one undo step');
+    H.key('Escape'); H.frames(1); assert.strictEqual(U.cubeFocus, null, 'closed');
+    C.exec('lfo.shape', { k: 0, value: 2 }); H.frames(1);
     // a drag between two blends them: CUBE, between, one undo step
     const a = H.hit('md.l0.cube.xy.f4'), b = H.hit('md.l0.cube.xy.f5'); h = steps();
     H.drag(a.x + a.w / 2, a.y + 6, a.x + a.w / 2 + (b.x - a.x) * 0.5, a.y + 6, 6);

@@ -26,11 +26,14 @@ const lfoOf = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => (pa
 // LFO SHAPES (M.lfoPlace), and a move of the point, or another set, makes it CUBE there
 const CUBE = 13, isCube = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => hasLfo(c, a) && (lfoOf(c, a).shape | 0) === CUBE;
 const placed = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => hasLfo(c, a) && ((lfoOf(c, a).shape | 0) === CUBE || M.lfoPlace(lfoOf(c, a).shape | 0) >= 0);
-// the point moved to X: on a place of LFO SHAPES (within half a step: a finger's jump rounds), that place's own shape,
+// the point moved to X: on a place of LFO SHAPES (within half a step, either way: a whole step a click or a typed value
+// rounds to, as 64 for SQUARE's 63.5), that place's own shape,
 // exact, as a preset keeps it; else CUBE
+/** the place of LFO SHAPES the point at X is on, or -1 @param {CommandCtx} c @param {CommandArgs} a @param {number} v @param {string} [table] */
+const placeAt = (c, a, v, table) => { const L = lfoOf(c, a); if ((table || L.table || 'LFO SHAPES') !== 'LFO SHAPES' || (L.posY | 0)) return -1; return M.LFO_PLACE_SHAPES.findIndex((_, i) => Math.abs(M.lfoPlacePos(i) - v) <= 0.5); };
 /** @param {CommandCtx} c @param {CommandArgs} a @param {number} v @param {string} [table] */
-const toPlace = (c, a, v, table) => { const L = lfoOf(c, a), q = M.LFO_PLACE_SHAPES.findIndex((_, i) => Math.abs(M.lfoPlacePos(i) - v) < 0.5), P = PP(c).concat('lfo', a.k);
-  const on = q >= 0 && (table || L.table || 'LFO SHAPES') === 'LFO SHAPES' && !(L.posY | 0), to = on ? M.LFO_PLACE_SHAPES[q] : CUBE;
+const toPlace = (c, a, v, table) => { const L = lfoOf(c, a), q = placeAt(c, a, v, table), P = PP(c).concat('lfo', a.k);
+  const on = q >= 0, to = on ? M.LFO_PLACE_SHAPES[q] : CUBE;
   return ((L.shape | 0) === to ? [] : [O.set(P.concat('shape'), to)]).concat(on && v !== M.lfoPlacePos(q) ? [O.set(P.concat('pos'), M.lfoPlacePos(q))] : []); };
 const sets = () => D.tableSets(M.song);
 const setAt = (/** @type {unknown} */ name) => Math.max(0, sets().findIndex(s => s.name === (name || 'LFO SHAPES')));
@@ -86,7 +89,8 @@ C.defs('mod', [
     gen: (c, r) => ({ k: 0, value: rnd(r, sets().length) }) },
   { id: 'lfo.pos', args: { k: 'int' }, label: 'LFO SHAPE POSITION', short: 'SHAPE', noIcon: 'a slider', when: placed, needs: (c) => ['lfo.shape', { k: 0, value: 0 }], art: cubeArt,
     tip: (c, a) => 'Where LFO ' + ((a.k | 0) + 1) + ' stands in its cube: on a named shape, or between two, a blend. A route to LFO ' + ((a.k | 0) + 1) + ' SHAPE moves it as the LFO runs',
-    value: lfoV('pos', { min: 0, max: 127, def: 0, also: toPlace }), gen: (c, r) => ({ k: 0, value: rnd(r, 128) }) },
+    // (already that place's shape: a value rounded near it is that place, so going there again changes nothing, no undo step)
+    value: lfoV('pos', { min: 0, max: 127, def: 0, also: toPlace, map: (/** @type {unknown} */ v, /** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { const q = typeof v === 'number' ? placeAt(c, a, v) : -1; return q >= 0 && (lfoOf(c, a).shape | 0) === M.LFO_PLACE_SHAPES[q] ? M.lfoPlacePos(q) : v; } }), gen: (c, r) => ({ k: 0, value: rnd(r, 128) }) },
   { id: 'lfo.posY', args: { k: 'int' }, label: 'LFO SHAPE Y', short: 'Y', noIcon: 'a slider', when: (c, a) => isCube(c, a) && hasY(c, a), art: cubeArt,
     needs: (c) => ['lfo.table', { k: 0, value: Math.max(0, sets().findIndex(s => dimsOfSet(s)[1] > 1)) }],
     tip: "Where the LFO stands along its set's second side, for a set that has one",

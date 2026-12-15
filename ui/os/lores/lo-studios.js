@@ -126,7 +126,7 @@ function surface(spec, st) {
       if (kind === 'wrap') rows.push({ row: ['wrapX', 'wrapY', 'wrapZ'].map((key, a) => B('op.value', { k: 0, key, value: (/** @type {any} */ (op))[key] ? 0 : 1 }, 'WRAP ' + 'XYZ'[a], null, { on: !!(/** @type {any} */ (op))[key] })) });
       if (kind === 'rule') rows.push({ row: ['MIX', 'STEP'].map((lab, v) => B('op.value', { k: 0, key: 'rule', value: v }, lab, null, { on: (op.rule | 0) === v })) });
     } else if (q.kind === 'lfo' && q.lfo) { // (LFO 1's cube a finger's way, LO.cube: its shapes the big buttons)
-      rows.push(...LO.cube('lo.rm.lfo', V.lfoCube(q.lfo, 0, true), { h: 120, cols: 3 }), { text: 'BENT ' + Math.min(q.bent, need) + ' OF ' + need, col: q.bent >= need ? 'plusDk' : 'ink' });
+      rows.push(...LO.cube('lo.rm.lfo', V.lfoCube(q.lfo, 0, true), { h: 84, cols: 3 }), { text: 'BENT ' + Math.min(q.bent, need) + ' OF ' + need, col: q.bent >= need ? 'plusDk' : 'ink' });
     } else if (q.kind === 'harmony') {
       const pr = M.song.progs[0], last = pr ? pr.chords.length - 1 : 0;
       rows.push({ text: pr ? pr.chords.slice(-6).map(c => window.S88Chords.name(c, M.song)).join(' ') : '', col: 'ink' });

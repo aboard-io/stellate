@@ -250,7 +250,9 @@ modulates; what is read there drawn large; the page's own rows (`o.extra`) in on
 Shift moves a tenth of the speed; arrow keys step the value (Shift with up and down: the third axis). The same square,
 Escape or a click outside closes it, and the page behind is as it was (its view and turn kept apart). On LO-RES EXPAND
 is a finger's button among the cube's own (REC, WANDER: a square on the cube would cover it) and makes the cube fill the
-screen, SLICES with finger-sized fields; the square at its corner then goes back.
+screen, SLICES with finger-sized fields; the square at its corner then goes back. A cube by touch that is only a
+picture (no point of its own to place, no path to edit: the singer's) has no EXPAND: laid over the screen it would hold
+nothing more.
 
 **One main cube a page.** Other cubes on the page are small and open onto it.
 

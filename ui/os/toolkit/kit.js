@@ -642,7 +642,7 @@ K.field = (id, x, y, w, h, /** @type {Bound<FieldOpts, 'get' | 'set' | 'min' | '
   // o.bare: no arrows (a narrow field: the value takes the room; drag and the wheel still work)
   K.label(id, bx + (o.bare ? 3 : 4), y + h / 2, bw - (o.bare ? 6 : 15), s, act ? 'white' : 'ink', 'ui', o.bare ? 'center' : 'left');
   const tip = destTip(o), now = K.now();
-  const typeIt = () => { K.startEdit(id, { get: () => String(+(+o.get()).toFixed(dec)), set: t => set(K.parseNum(t, o.fmt)), upper: false, max: 12, tip: 'Type a value from ' + (o.fmt ? o.fmt(o.min) : o.min) + ' to ' + (o.fmt ? o.fmt(o.max) : o.max) + '. Enter keeps it, Escape cancels', title: o.label || '' });
+  const typeIt = () => { K.startEdit(id, { get: () => o.parse && o.fmt ? o.fmt(o.get()) : String(+(+o.get()).toFixed(dec)), set: t => set(o.parse ? o.parse(t) : K.parseNum(t, o.fmt)), upper: false, max: 12, tip: 'Type a value from ' + (o.fmt ? o.fmt(o.min) : o.min) + ' to ' + (o.fmt ? o.fmt(o.max) : o.max) + '. Enter keeps it, Escape cancels', title: o.label || '' });
     const e = /** @type {KitEdit} */ (K.edit); e.opened = K.now(); window.S88Text.selectAll(e); };
   K.destMark(o.dest, x + w - 10, y - 3);
   const main = K.region(x, y, w, h, { id, cursor: 'ns', tip, dest: o.dest, kind: 'field', get: o.get, cmd: o.cmd, args: o.args,

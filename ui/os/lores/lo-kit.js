@@ -490,16 +490,21 @@ LO.cube = (id, desc, o = {}) => {
     const side = low ? Math.max(side0, Math.min(tc + Math.min(2, pls.length) * (LO.MIN + LO.GAP), w - 2 * h - 2 * LO.GAP)) : side0, cw = side ? w - side - LO.GAP : w; // (no places: a narrow column of its tools)
     // (a path is made by a gesture, a hold, WANDER: its places are not a finger's to drag one by one, unless o.edit;
     // by touch, the kit's handles are a finger's size and a wheel on an axis's name no target)
-    K.cube(id, x, y, cw, h, Object.assign({}, desc, { bare: true, recKey, touch: LO.MIN }, o.edit ? {} : { edit: null, pathEdit: null }));
+    // (places that need the whole height, as LFO SHAPES' nine three by three: the tools a row under the cube instead)
+    const pc0 = pls.length && tools.length && !low ? Math.max(1, Math.min(o.cols || (pls.length > 2 || side >= 120 ? 2 : 1), Math.floor((side + LO.GAP) / (LO.MIN + LO.GAP)))) : 0, fit = (/** @type {number} */ hh) => Math.floor((hh + LO.GAP) / (LO.MIN + LO.GAP));
+    const under = pc0 > 0 && Math.ceil(pls.length / pc0) > fit(h - LO.ROW - LO.GAP) && Math.ceil(pls.length / pc0) <= fit(h) && h - LO.ROW - LO.GAP >= 40;
+    K.cube(id, x, y, cw, under ? h - LO.ROW - LO.GAP : h, Object.assign({}, desc, { bare: true, recKey, touch: LO.MIN }, o.edit ? {} : { edit: null, pathEdit: null }));
     if (!side) return;
+    // (a tool in a row: its words and picture; else its words; else its picture alone, the tip saying)
+    const fitTool = (/** @type {ButtonOpts} */ t, /** @type {number} */ bw) => { const lbl = String(t.label || ''), tw = G.tw(lbl, 'small'); return Object.assign({}, t, tw + 19 <= bw ? {} : tw + 6 <= bw ? { icon: null } : t.icon ? { label: '' } : { label: G.fit(lbl, bw - 6, 'small') }); };
+    if (under) { const ts = K.cols(x, cw, tools.map(() => '1fr'), LO.GAP); tools.forEach((t, i) => LO.btn(id + '.t' + i, ts[i][0], y + h - LO.ROW, ts[i][1], LO.ROW, fitTool(t, ts[i][1]))); }
     if (!pls.length) { tools.forEach((t, i) => LO.btn(id + '.t' + i, x + cw + LO.GAP, y + i * (LO.ROW + LO.GAP), side, LO.ROW, t)); return; } // (from the top, one under another)
     // (the tools a row under the places; too low for both, a column of squares beside them)
     if (low) tools.forEach((t, i) => LO.btn(id + '.t' + i, x + w - (tools.length - i) * (LO.MIN + LO.GAP) + LO.GAP, y, LO.MIN, h, Object.assign({}, t, { label: '' })));
-    const sx = x + cw + LO.GAP, th = tools.length && !low ? LO.ROW : 0, ph = h - (th ? th + LO.GAP : 0), pc = Math.max(1, Math.min(o.cols || (pls.length > 2 || side - tc >= 120 ? 2 : 1), Math.floor((side - tc + LO.GAP) / (LO.MIN + LO.GAP))));
+    const sx = x + cw + LO.GAP, th = tools.length && !low && !under ? LO.ROW : 0, ph = h - (th ? th + LO.GAP : 0), pc = Math.max(1, Math.min(o.cols || (pls.length > 2 || side - tc >= 120 ? 2 : 1), Math.floor((side - tc + LO.GAP) / (LO.MIN + LO.GAP))));
     const rows = Math.max(1, Math.min(Math.ceil(pls.length / pc), Math.floor((ph + LO.GAP) / (LO.MIN + LO.GAP)))), cellH = Math.floor((ph - (rows - 1) * LO.GAP) / rows), cs = K.cols(sx, side - tc, Array(pc).fill('1fr'), LO.GAP);
     pls.slice(0, rows * pc).forEach((pl, i) => placeButton(id + '.at' + i, cs[i % pc][0], y + Math.floor(i / pc) * (cellH + LO.GAP), cs[i % pc][1], cellH, desc, pl, o.mark, col, !!o.places));
-    if (th) { const ts = K.cols(sx, side, tools.map(() => '1fr'), LO.GAP); tools.forEach((t, i) => { const lbl = String(t.label || ''), tw = G.tw(lbl, 'small'), bw = ts[i][1]; // (its words and picture; else its words; else its picture alone, the tip saying)
-      LO.btn(id + '.t' + i, ts[i][0], y + h - th, bw, th, Object.assign({}, t, tw + 19 <= bw ? {} : tw + 6 <= bw ? { icon: null } : t.icon ? { label: '' } : { label: G.fit(lbl, bw - 6, 'small') })); }); }
+    if (th) { const ts = K.cols(sx, side, tools.map(() => '1fr'), LO.GAP); tools.forEach((t, i) => LO.btn(id + '.t' + i, ts[i][0], y + h - th, ts[i][1], th, fitTool(t, ts[i][1]))); }
   };
   return /** @type {LoRow[]} */ ([{ h: Math.max(48, o.h || 96), draw }]).concat(o.after || []);
 };

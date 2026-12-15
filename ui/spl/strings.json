@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 2359,
+ "count": 2362,
  "strings": [
   {
    "id": "0047937377",
@@ -200,7 +200,7 @@
    "id": "0348d8a27d",
    "text": "Each place is a bar. More density adds hits and keeps the ones there were, so the groove grows without falling apart.",
    "at": [
-    "studios/cubes:36 cubestep(recap)"
+    "studios/cubes:41 cubestep(recap)"
    ]
   },
   {
@@ -973,7 +973,7 @@
    "text": "Draw a path",
    "at": [
     "lessons/cube:38 step(title)",
-    "studios/cubes:17 cubestep(goal)"
+    "studios/cubes:18 cubestep(goal)"
    ]
   },
   {
@@ -3000,7 +3000,7 @@
    "id": "2bc40372a2",
    "text": "Press NEW PATH, then click in the cube three times. The point walks your path with every note.",
    "at": [
-    "studios/cubes:18 cubestep(ask)"
+    "studios/cubes:19 cubestep(ask)"
    ]
   },
   {
@@ -3029,7 +3029,7 @@
    "id": "2c8cebc8d6",
    "text": "Step, not mix",
    "at": [
-    "studios/cubes:25 cubestep(goal)"
+    "studios/cubes:26 cubestep(goal)"
    ]
   },
   {
@@ -3142,7 +3142,7 @@
    "id": "2e41621c5c",
    "text": "The song starts at home. Click the arrows P, L, R or a fifth to add a chord one move away. Make four.",
    "at": [
-    "studios/cubes:30 cubestep(ask)"
+    "studios/cubes:35 cubestep(ask)"
    ]
   },
   {
@@ -3339,7 +3339,7 @@
    "id": "31bc426b0d",
    "text": "Add a chip, then click three places in the cube. Each place is a tick of the chip's cube registers.",
    "at": [
-    "studios/cubes:38 cubestep(ask)"
+    "studios/cubes:43 cubestep(ask)"
    ]
   },
   {
@@ -3459,6 +3459,13 @@
    "text": "Listen for an open hi-hat halfway between each pair of kicks. Try singing only the hats.",
    "at": [
     "courses/drums:35 card(text)"
+   ]
+  },
+  {
+   "id": "3310e6a0d4",
+   "text": "Bend an LFO",
+   "at": [
+    "studios/cubes:30 cubestep(goal)"
    ]
   },
   {
@@ -4273,7 +4280,7 @@
    "id": "3cf183bd0e",
    "text": "Press PLAY. Drag the point in any of the three squares and listen to the keys change.",
    "at": [
-    "studios/cubes:14 cubestep(ask)"
+    "studios/cubes:15 cubestep(ask)"
    ]
   },
   {
@@ -4495,7 +4502,7 @@
    "id": "40f992442a",
    "text": "A wrapped axis is a circle: after the last wave comes the first again, with no edge. TORUS shows it tiled.",
    "at": [
-    "studios/cubes:24 cubestep(recap)"
+    "studios/cubes:25 cubestep(recap)"
    ]
   },
   {
@@ -5345,7 +5352,7 @@
    "id": "4ec36a9a03",
    "text": "Press STEP, then drag the point. Listen for the jumps.",
    "at": [
-    "studios/cubes:26 cubestep(ask)"
+    "studios/cubes:27 cubestep(ask)"
    ]
   },
   {
@@ -5547,7 +5554,7 @@
    "id": "5154c77e7d",
    "text": "CUBES",
    "at": [
-    "studios/cubes:9 map:title"
+    "studios/cubes:10 map:title"
    ]
   },
   {
@@ -5799,7 +5806,7 @@
    "id": "5540f1892c",
    "text": "A path is places and the time between them. The sound moves through it by itself, note after note.",
    "at": [
-    "studios/cubes:20 cubestep(recap)"
+    "studios/cubes:21 cubestep(recap)"
    ]
   },
   {
@@ -5941,6 +5948,13 @@
     "pictures/title-card:3 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "574b76c74c",
+   "text": "An LFO's shape is a place too. Between two shapes it plays a blend of them, so one wobble can turn into another.",
+   "at": [
+    "studios/cubes:33 cubestep(recap)"
+   ]
   },
   {
    "id": "5758cce8fd",
@@ -6159,7 +6173,7 @@
    "id": "5ab46e379b",
    "text": "Every triad has a place. P, L and R keep two notes and move one, so each chord leads smoothly to the next.",
    "at": [
-    "studios/cubes:32 cubestep(recap)"
+    "studios/cubes:37 cubestep(recap)"
    ]
   },
   {
@@ -7590,7 +7604,7 @@
    "id": "6eb06aa5af",
    "text": "MIX blends the waves round the point. STEP plays the nearest one alone, like an old chip changing waves.",
    "at": [
-    "studios/cubes:28 cubestep(recap)"
+    "studios/cubes:29 cubestep(recap)"
    ]
   },
   {
@@ -8105,7 +8119,7 @@
    "id": "75cb53c072",
    "text": "Sweep the density",
    "at": [
-    "studios/cubes:33 cubestep(goal)"
+    "studios/cubes:38 cubestep(goal)"
    ]
   },
   {
@@ -8911,7 +8925,7 @@
    "id": "823d20f1e5",
    "text": "Wrap an axis",
    "at": [
-    "studios/cubes:21 cubestep(goal)"
+    "studios/cubes:22 cubestep(goal)"
    ]
   },
   {
@@ -9818,7 +9832,7 @@
    "id": "90680a7815",
    "text": "Drive it from the chip",
    "at": [
-    "studios/cubes:37 cubestep(goal)"
+    "studios/cubes:42 cubestep(goal)"
    ]
   },
   {
@@ -9832,7 +9846,7 @@
    "id": "90795f36b7",
    "text": "Each corner of the cube is a wave. Between corners you hear a blend of the nearest ones.",
    "at": [
-    "studios/cubes:16 cubestep(recap)"
+    "studios/cubes:17 cubestep(recap)"
    ]
   },
   {
@@ -11091,7 +11105,7 @@
    "id": "a2b1fe5284",
    "text": "Press PLAY. Drag the point across the hi-hat's cube, to more hits and back to fewer.",
    "at": [
-    "studios/cubes:34 cubestep(ask)"
+    "studios/cubes:39 cubestep(ask)"
    ]
   },
   {
@@ -11541,6 +11555,13 @@
    "text": "Choose ANOTHER. Listen for a change in touch, pace or distance.",
    "at": [
     "libraries/genre-room:459 step(ask)"
+   ]
+  },
+  {
+   "id": "a9a3841753",
+   "text": "Press PLAY. LFO 1 wobbles the keys' filter. Click another shape in its row, then drag the point between two.",
+   "at": [
+    "studios/cubes:31 cubestep(ask)"
    ]
   },
   {
@@ -12169,7 +12190,7 @@
    "id": "b26d4ff4c5",
    "text": "Move the point",
    "at": [
-    "studios/cubes:13 cubestep(goal)"
+    "studios/cubes:14 cubestep(goal)"
    ]
   },
   {
@@ -14188,7 +14209,7 @@
    "id": "cfe3e3b8ef",
    "text": "Press WRAP X. Then drag the point right, past the last wave.",
    "at": [
-    "studios/cubes:22 cubestep(ask)"
+    "studios/cubes:23 cubestep(ask)"
    ]
   },
   {
@@ -15109,7 +15130,7 @@
    "id": "dbc32b82d3",
    "text": "Walk the chords",
    "at": [
-    "studios/cubes:29 cubestep(goal)"
+    "studios/cubes:34 cubestep(goal)"
    ]
   },
   {
@@ -16463,7 +16484,7 @@
    "id": "f017542e0a",
    "text": "The chip moves the point a tick at a time, with no glide. Old sound chips changed their waves this way.",
    "at": [
-    "studios/cubes:40 cubestep(recap)"
+    "studios/cubes:45 cubestep(recap)"
    ]
   },
   {

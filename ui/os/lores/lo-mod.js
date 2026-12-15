@@ -27,7 +27,7 @@ function lfo(r, p) {
     { row: Array.from({ length: ML().NL() }, (_, j) => B('lo.lfo', { k: j }, 'LFO ' + (j + 1), null, { on: k === j, col: 't3', ink: 'ink' })) },
     // (docs/HIG.md 13) an LFO that is a place is its cube: its shapes the named places, a point a finger drags between
     // them, REC and WANDER; a generator its picture (DRAWN its steps to draw)
-    ...(placed ? LO.cube('lo.md.k', V.lfoCube(L, k, true), { h: 120, cols: 3 }) : [{ h: drawn ? 44 : 30, draw: pic }]), // (its nine shapes three by three)
+    ...(placed ? LO.cube('lo.md.k', V.lfoCube(L, k, true), { h: Math.max(84, b.h - LO.ROW - LO.GAP), cols: 3 }) : [{ h: drawn ? 44 : 30, draw: pic }]), // (its nine shapes three by three, the whole cube in view under the LFOs' row)
     { row: [{ pick: 'lfo.shape', args: A, label: 'SHAPE' }, { pick: 'lfo.sync', args: A, label: 'SYNC' }] },
     ...(placed ? [{ pick: 'lfo.table', args: A, label: 'SET' }] : []),
     ML().divOf(L) ? { text: 'IT FOLLOWS THE TEMPO: ' + (window.S88D.LFO_DIVS[ML().divOf(L)] || ''), col: 'g5' } : { bar: 'lfo.rate', args: A, label: 'RATE', col: 't3' },

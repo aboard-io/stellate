@@ -2506,10 +2506,13 @@ module.exports = (H, assert) => {
       const before = json(), p = trackOfMode(0); V.selectTrack(p); C.exec('lfo.shape', { k: 0, value: 0 }); C.exec('lo.lfo', { k: 0 });
       C.exec('lo.card', { card: 'mod' }); view('mod', 'lfo'); H.frames(2);
       assert.deepStrictEqual(cubeLint(/lo\.md/), [], 'no lint');
-      U.lo.scr['lo.md.lfo'] = { y: 16, v: 0 }; H.frames(1); // (scrolled to see the whole cube: three rows of shapes)
+      // (as it comes, unscrolled: the whole cube in view, the point, its tools and its nine shapes)
+      const tools = K.hits.filter(h => /^lo\.md\.k\.t\d+$/.test(h.id)); assert(tools.length >= 3 && tools.every(h => h.w >= LO.MIN && h.h >= LO.MIN), 'REC, WANDER, EXPAND in view, a finger\'s size: ' + JSON.stringify(tools.map(h => [h.id, h.w, h.h])));
+      assert(K.cube.state('lo.md.k') && K.cube.state('lo.md.k').m.point > 0, 'the point drawn');
       const places = K.hits.filter(h => /^lo\.md\.k\.at\d+$/.test(h.id)); assert(places.length === M.LFO_PLACE_SHAPES.length && places.every(h => h.h >= LO.MIN && h.w >= LO.MIN), 'SINE: its nine shapes, finger-sized buttons: ' + JSON.stringify(places.map(h => [h.w, h.h])));
       assert(!K.hits.some(h => /^lo\.md\.k\.xy\.f\d+$/.test(h.id)), 'no frame handle narrower than a finger on the cube');
       const h0 = window.S88Doc.history.length; tap(...H.center(places[places.length - 1])); assert.deepStrictEqual([V.patch().lfo[0].shape, V.patch().lfo[0].pos], [10, 127], 'the last tapped: EXPO RISE itself'); assert.strictEqual(window.S88Doc.history.length, h0 + 1, 'one undo');
+      tap(...H.center(places[4])); assert.deepStrictEqual([V.patch().lfo[0].shape, V.patch().lfo[0].pos], [4, M.lfoPlacePos(4)], 'the fifth tapped: SQUARE itself, at 63.5');
       C.exec('lfo.shape', { k: 0, value: 7 }); H.frames(1); assert(!K.hits.some(h => /^lo\.md\.k/.test(h.id)), 'SMOOTH RANDOM: a generator, no cube'); assert.deepStrictEqual(cubeLint(/lo\.md/), [], 'no lint on its picture');
       C.exec('chip.add', {}); C.exec('chip.mac', { mac: 5 }); C.exec('chip.tick', { mac: 5, d: 1 }); C.exec('chip.tick', { mac: 5, d: 1 }); C.exec('lo.card', { card: 'chip' }); view('chip', 'macros'); H.frames(1);
       let k = null; for (let i = 0; i < 20 && !k; ++i) { U.lo.scr['lo.chip.m'] = { y: i * 20, v: 0 }; H.frames(1); k = K.hits.find(h => /^lo\.chip\.k\./.test(h.id)); }
@@ -3517,9 +3520,11 @@ module.exports = (H, assert) => {
     await inRoom('cubes', async () => {
       await tapCmd('room.try'); assert(find(h => h.id === 'lo.rm.pos') && find(h => h.id === 'lo.rm.posZ'), 'the point: X, Y and Z as bars');
       C.exec('room.step', { k: 2 }); await tapCmd('room.try'); await tapCmd('op.value', a => a.key === 'wrapX'); assert.strictEqual(U.room.phase, 'recap', 'X wrapped');
-      C.exec('room.step', { k: 4 }); await tapCmd('room.try'); for (const mv of ['R', 'L', 'UP']) await tapCmd('chord.walk', a => a.move === mv); assert.strictEqual(U.room.phase, 'recap', 'a walk of four');
-      C.exec('room.step', { k: 5 }); await tapCmd('room.try'); for (let i = 0; i < 4; ++i) await tapCmd('rhythm.density', a => a.d === 1); assert.strictEqual(U.room.phase, 'recap', 'swept');
-      C.exec('room.step', { k: 6 }); await tapCmd('room.try'); await tapCmd('chip.add'); await tapCmd('chip.set', a => a.v[1] === 42); assert.strictEqual(U.room.phase, 'recap', 'the chip steps the point');
+      // (step 4 is the LFO bent, its shapes the places: by a finger, the shapes are its buttons)
+      C.exec('room.step', { k: 4 }); await tapCmd('room.try'); assert(find(h => /^lo\.rm\.lfo\.at\d+$/.test(h.id) && h.w >= LO.MIN && h.h >= LO.MIN), 'the LFO\'s shapes, finger-sized');
+      C.exec('room.step', { k: 5 }); await tapCmd('room.try'); for (const mv of ['R', 'L', 'UP']) await tapCmd('chord.walk', a => a.move === mv); assert.strictEqual(U.room.phase, 'recap', 'a walk of four');
+      C.exec('room.step', { k: 6 }); await tapCmd('room.try'); for (let i = 0; i < 4; ++i) await tapCmd('rhythm.density', a => a.d === 1); assert.strictEqual(U.room.phase, 'recap', 'swept');
+      C.exec('room.step', { k: 7 }); await tapCmd('room.try'); await tapCmd('chip.add'); await tapCmd('chip.set', a => a.v[1] === 42); assert.strictEqual(U.room.phase, 'recap', 'the chip steps the point');
     });
   };
   T['lo-res: STUDIOS: MIX\'s one fader, FORM\'s blocks, EAR\'s choices, a part of GENRES on its grid, FUX\'s CHECK and a rack\'s knobs, each by a finger'] = async () => {

@@ -478,6 +478,8 @@ interface FieldOpts extends CmdBound {
   get?: () => number; set?: (v: number) => void;
   min?: number; max?: number; step?: number; def?: number;
   fmt?: ((v: number) => string) | null;
+  /** typed text to a value (else a number, K.parseNum); the editor then opens on the value as fmt says it */
+  parse?: (t: string) => number;
   col?: Colour;
   /** no arrows */
   bare?: boolean;

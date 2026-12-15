@@ -63,7 +63,7 @@ LO.voiceView = (r, p, v) => {
     rows.push({ h, draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w) => { const pw = w - bw - LO.GAP, bh = Math.min(LO.ROW + 8, Math.floor((h - 2 * LO.GAP) / 3));
       [1, 2, 0].forEach((sv, i) => LO.btn('lo.vc.show' + sv, x + pw + LO.GAP, y + i * (bh + LO.GAP), bw, bh, { cmd: 'voice.show', args: { v: sv }, label: ['SQUARE', 'THROAT', 'CUBE'][sv], icon: null, col: 'select' }));
       if (show === 1) V.tractView('lo.vc.tract', x, y, pw, h);
-      else if (show === 2) V.cubeView('lo.vc.cube', x, y, pw, h);
+      else if (show === 2) V.cubeView('lo.vc.cube', x, y, pw, h, { touch: LO.MIN });
       else { const side = Math.min(pw, h); V.vowelSquare('lo.vc.sq', x + (pw - side) / 2, y, side, { legs: false }); } } });
   } else if (v === 'singer') {
     rows.push({ row: [{ pick: 'voice.type', label: 'VOICE' }, { pick: 'voice.glottis', label: 'GLOTTIS' }] });

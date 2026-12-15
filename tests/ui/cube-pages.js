@@ -73,8 +73,11 @@ module.exports = (H, assert) => {
         // a field per axis: a value typed, the point there, one undo step
         const f = H.hit(id + '.fx.f0');
         if (f) { const v0 = f.get(), want0 = v0 === f.min ? f.max : f.min, n = steps();
-          H.clickId(id + '.fx.f0'); H.key('a', { metaKey: true }); H.type(String(want0)); H.key('Enter'); H.frames(1);
-          assert.strictEqual(H.hit(id + '.fx.f0').get(), want0, name + ': typed, ' + v0 + ' to ' + want0);
+          // (typed in the field's own units, as it says its value: SAW UP, 4 OF 32; a wrapped axis's value is any place that says it)
+          const say = (/** @type {number} */ v) => f.fmt ? f.fmt(v) : String(v);
+          H.clickId(id + '.fx.f0'); H.key('a', { metaKey: true }); H.type(say(want0)); H.key('Enter'); H.frames(1);
+          assert.strictEqual(say(H.hit(id + '.fx.f0').get()), say(want0), name + ': typed, ' + say(v0) + ' to ' + say(want0));
+          assert(f.fmt || H.hit(id + '.fx.f0').get() === want0, name + ': typed, the very value');
           assert.strictEqual(steps(), noUndo ? n : n + 1, name + ': ' + (noUndo || 'one undo step')); if (!noUndo) V.undo(); H.frames(1);
           if (!noUndo) assert.strictEqual(H.hit(id + '.fx.f0').get(), v0, name + ': undone'); }
         // Shift: a tenth of the speed (SLICES beside WIRE: its X-Y pad's point)

@@ -85,8 +85,10 @@ V.tractView = (id, x, y, w, h, o = {}) => {
 // it, gliding, the last places it was a dim path behind it. Beside it the five vowels, the one sung lit, the
 // registers' ends under them; what is sung under the cube, or beside it in a wide box
 const CUBE = { x: 3.5, y: 2, z: 2, trail: /** @type {number[][]} */ ([]) };
-/** @param {string} id @param {number} x @param {number} y @param {number} w @param {number} h */
-V.cubeView = (id, x, y, w, h) => {
+// (by touch, o.touch: the kit's targets a finger's size, and no EXPAND nor views: it is a picture of where the singer
+// is, with no point of its own to place nor path to edit, so laid over the screen it would hold nothing more)
+/** @param {string} id @param {number} x @param {number} y @param {number} w @param {number} h @param {{ touch?: number }} [o] */
+V.cubeView = (id, x, y, w, h, o = {}) => {
   const SC = V.SUNG_CUBE, at = V.cubeNow(), sm = G.FONTS.small.size + 3, tws = (/** @type {string} */ s) => G.tw(s, 'small');
   // the point glides to where the singer is (a vowel is a few frames away; a note's register a jump made a slide)
   for (const k of /** @type {('x' | 'y' | 'z')[]} */ (['x', 'y', 'z'])) { CUBE[k] += (at[k] - CUBE[k]) * 0.35; if (Math.abs(at[k] - CUBE[k]) < 0.01) CUBE[k] = at[k]; }
@@ -103,7 +105,7 @@ V.cubeView = (id, x, y, w, h) => {
   K.region(x, y, ml, h, { id, cursor: 'arrow', tip: 'The sung vowels as a cube, and where the singer is in it now' });
   const q = (/** @type {number} */ v, /** @type {number} */ n) => Math.round(v / n * 127);
   // (the track's singer: the track's colour, docs/HIG.md 13)
-  K.cube(id + '.k', x + ml + 4, y, w - ml - 4 - (side ? sw + 6 : 0), ch, { dims: [8, 5, 5], axes: SC.axes, col: G.TRACK[U.track % 8], view: 'wire', bare: id.startsWith('lo.'), views: ['wire', 'slices', 'frames'],
+  K.cube(id + '.k', x + ml + 4, y, w - ml - 4 - (side ? sw + 6 : 0), ch, { dims: [8, 5, 5], axes: SC.axes, col: G.TRACK[U.track % 8], bare: !!o.touch, view: 'wire', views: o.touch ? ['wire'] : ['wire', 'slices', 'frames'], ...(o.touch ? { touch: o.touch, expand: false } : {}),
     title: SC.vowels[clamp(near, 0, 4)] + (note ? ' ' + note : '') + ' ' + eff,
     read: (px, py, pz) => ({ label: SC.vowels[clamp(Math.round(py / 127 * 4), 0, 4)] + ' ' + M.noteName(SC.notes[clamp(Math.round(px / 127 * 7), 0, 7)]) }),
     live: [q(CUBE.x, 7), q(CUBE.y, 4), q(CUBE.z, 4)],
