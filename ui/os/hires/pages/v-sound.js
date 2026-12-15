@@ -133,7 +133,7 @@ function draw(r) {
   const wide = fmw >= 0 ? fmw : V.voiceWideOp && V.voiceWideOp(pt) >= 0 ? V.voiceWideOp(pt) : -1; // (a VOICE operator expanded: the choir director, all four wide)
   const an = (pt.algo + 1) + ' · ' + A0.name + (layers.length ? ' · ' + layers.map(l => OPN[l.op]).join(' ') + ' LIFTED OUT' : ''), mx = sx0 + sw0 - hw - 60, aw = Math.min(Math.ceil(G.tw(an, 'ui')) + 4, mx - sx0 - 8);
   K.label('snd.algn', sx0, y + 7, aw, an, 'ink', 'ui');
-  K.more('ops', mx, y, 54, { tip: 'Each operator\'s unison, sub, pitch mod, pan and velocity, and its envelope as numbers' }); // (docs/HIG.md 4: set once a sound)
+  K.more('ops', mx, y, 54, { tip: 'Each operator\'s unison, sub, pitch mod, pan, velocity and envelope as numbers' }); // (docs/HIG.md 4: set once a sound)
   K.label('snd.algo.h', sx0 + sw0 - hw, y + 7, hw, hd, 'g5', 'small', 'right');
   const fc = filterCube(pt);
   pageStrip(pt, sx0 + aw + 12, y + 1, mx - 8 - (sx0 + aw + 12), wide < 0 ? oc : null, fc);

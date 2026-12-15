@@ -229,7 +229,7 @@ LO.add({ key: 'studios', name: 'STUDIOS', icon: 'folder', tab: 'more', hi: 'stud
     /** @type {any[]} */ const rows = [];
     const view=LO.viewOf('studios'), all=view==='cards';
     if (all && A.roomTiles) { // the rooms: a lesson each (what is done of it beside its name); the decks, a page of their own
-      const tiles = A.roomTiles().filter(t => t.kind === 'room').map(t => { const done = A.roomProgress(t.id); return btn('room.open', { name: t.id }, t.title + (done ? ' · ' + done : ''), G.hasIcon(t.icon) ? t.icon : null, { tip: t.title + ': ' + t.about }); });
+      const tiles = A.roomTiles().filter(t => t.kind === 'room').map(t => { const done = A.roomProgress(t.id); return btn('room.open', { name: t.id }, t.title + (done ? ' · ' + done : ''), G.hasIcon(t.icon) ? t.icon : null, { tip: t.about || 'Open a studio' }); });
       if (LO.page('dj')) tiles.push(btn('lo.card', { card: 'dj' }, 'DJ DECKS', 'clipSpin', { tip: 'Two decks and a mixer' }));
       rows.push({ head: 'LESSONS' }); for (let i = 0; i < tiles.length; i += 2) rows.push({ row: tiles.slice(i, i + 2).concat(tiles.length - i === 1 ? [any({ draw() {} })] : []) });
       rows.push({ head: 'TOOLS' });

@@ -549,7 +549,7 @@ C.defs('vid', [
   sceneNum('motion.bg', 'bg', 'BACKGROUND', 0, 255, 'The stage\'s colour. 0 is the key: a KEY channel shows through it'),
   { id: 'motion.loop', needs: needScene, args: {}, label: 'LOOP', icon: 'loop', tip: 'Loop the scene, or hold the last frame', when: has, whyNot: NO_SCENE, on: c => { const sc = MA.scene((c || C.ctx()).s); return !!sc && !!sc.loop; },
     gen: c => has(c) ? {} : null, run: c => edit(c.s, sc => { sc.loop = sc.loop ? 0 : 1; }) },
-  { id: 'motion.air', needs: needScene, args: { ch: 'int', key:'bool?' }, label: (c, a) => 'SET LAYER ' + ((a.ch | 0) + 1), short: (c, a) => String((a.ch | 0) + 1), noIcon: 'a number', tip: (c, a) => 'Use this scene as the default picture on layer ' + ((a.ch | 0) + 1) + ' at full opacity. Place timed clips in Sequence.',
+  { id: 'motion.air', needs: needScene, args: { ch: 'int', key:'bool?' }, label: (c, a) => 'SET LAYER ' + ((a.ch | 0) + 1), short: (c, a) => String((a.ch | 0) + 1), noIcon: 'a number', tip: (c, a) => 'Make this scene layer ' + ((a.ch | 0) + 1) + '\'s default picture, timed clips go in Sequence',
     when: c => { const sc=MA.scene(c.s); return !!sc && !slotConflict(c.s,sc); },
     whyNot: c => has(c) ? 'Another scene uses this slot. Choose a different one under Plays Into.' : NO_SCENE,
     on: (c,a) => { const s=(c || C.ctx()).s, sc=MA.scene(s); return !!sc && MA.onAir(s,sc).includes(a.ch|0); },

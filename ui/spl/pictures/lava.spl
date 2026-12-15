@@ -1,7 +1,7 @@
 # @title Lava
 # @pixel 22
 # @icon vidLava
-# @about Start with Swirl at zero. Watch the two waves cross, then turn up Swirl to bend their edges. Move Rim to change the outline colour.
+# @about Turn up Swirl to bend the edges of two crossing waves
 
 design.tool value=1
 design.pixel name="LAVA" palette="FIRE" knobs=["SCALE","SWIRL","RIM"] nodes=[

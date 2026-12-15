@@ -83,7 +83,7 @@ C.defs('global', [
       if (a.v != null) s.v = String(a.v); if (a.yaw != null) s.yaw = +a.yaw; if (a.pitch != null) s.pitch = Math.atan2(Math.sin(+a.pitch), Math.cos(+a.pitch)); // (free all the way round)
       try { localStorage.setItem(CUBE_KEY, JSON.stringify(U.cubeView)); } catch (e) { /* private mode */ } } },
   { id: 'cube.focus', args: { id: 'str' }, label: (c, a) => U.cubeFocus === a.id ? 'BACK' : 'EXPAND', short: (c, a) => U.cubeFocus === a.id ? 'BACK' : 'EXPAND', icon: 'cube16', on: (c, a) => U.cubeFocus === a.id,
-    tip: (c, a) => U.cubeFocus === a.id ? 'Back to the page as it was' : 'Lay the cube over the page large: turn it, place the point exactly, type its values',
+    tip: (c, a) => U.cubeFocus === a.id ? 'Back to the page as it was' : 'Lay the cube large over the page to turn it and place or type the point',
     when: (c, a) => typeof a.id === 'string' && !!a.id, whyNot: () => 'Name the cube', gen: () => ({ id: 'test' }), run: (c, a) => { U.cubeFocus = U.cubeFocus === String(a.id) ? null : String(a.id); } }, // (the kit draws it: K.cube.overlay)
   { id: 'transport.toggle', args: {}, label: 'PLAY OR STOP', noIcon: 'the space bar', keys: ['space'], tip: 'Play or stop', gen: () => ({}), run: () => { A.transport('TOGGLE'); } },
   { id: 'transport.play', args: {}, label: 'PLAY', icon: 'play', on: () => chart().state === 'PLAYING', gen: () => ({}),

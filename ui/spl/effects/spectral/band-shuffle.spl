@@ -3,7 +3,7 @@
 # @icon fx:VOCODER
 # @about Set Every to one beat. Listen for a different part of the buzz to jump forward each beat. Raise Spread to pull neighbouring bands apart.
 effect "BAND SHUFFLE"
-  about "Hand the loudness of each frequency band to a different band on every turn of the clock."
+  about "Hand each band's loudness to another band on every turn of the clock"
   knob EVERY = 75
   knob RELEASE = 30
   knob SPREAD = 50

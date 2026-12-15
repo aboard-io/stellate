@@ -1806,7 +1806,7 @@ window.S88App.splMetadata = {
   "pictures/brickwork": {
     "title": "Brickwork",
     "icon": "rx:BUILD",
-    "about": "Pause the flight. Line up the seams, then shift every other row. What changes when you start moving again?"
+    "about": "Pause the flight, line up the seams and shift every other row"
   },
   "pictures/chart": {
     "title": "Growing chart",
@@ -1816,7 +1816,7 @@ window.S88App.splMetadata = {
   "pictures/diamonds": {
     "title": "Diamonds",
     "icon": "vidDiamond",
-    "about": "Try a station break. Turn Drift down to centre the picture, switch to squares and cut the colours into broad bands."
+    "about": "Turn Drift down, switch to squares and cut the colours into broad bands"
   },
   "pictures/flip": {
     "title": "FLIP",
@@ -1840,17 +1840,17 @@ window.S88App.splMetadata = {
   "pictures/lava": {
     "title": "Lava",
     "icon": "vidLava",
-    "about": "Start with Swirl at zero. Watch the two waves cross, then turn up Swirl to bend their edges. Move Rim to change the outline colour."
+    "about": "Turn up Swirl to bend the edges of two crossing waves"
   },
   "pictures/marble": {
     "title": "Marble",
     "icon": "vidLava",
-    "about": "Hold the colour and move the diagonal wave. Let go of Hold. Which makes a quieter background for a title?"
+    "about": "Hold the colour and move the diagonal wave for a quiet title background"
   },
   "pictures/marquee": {
     "title": "Marquee",
     "icon": "vidTest",
-    "about": "Run a border of lights around a square. Turn it into a diamond and widen the bulbs."
+    "about": "Run a border of lights around a square or a diamond"
   },
   "pictures/mirror": {
     "title": "MIRROR",
@@ -1880,7 +1880,7 @@ window.S88App.splMetadata = {
   "pictures/plasma": {
     "title": "Four waves",
     "icon": "vidWaves",
-    "about": "Watch four waves cross. Move Slant to slide just the diagonal wave. Change the seed for a new set of colours and wavelengths."
+    "about": "Watch four waves cross and move Slant to slide the diagonal one"
   },
   "pictures/pulse": {
     "title": "Four corners",
@@ -2011,17 +2011,17 @@ window.S88App.splMetadata = {
   "studios/acid-line": {
     "title": "Acid Line",
     "icon": "studioAcid",
-    "about": "One saw, one squelchy filter and sixteen steps. Learn the slides, accents and sweeps that make a bass talk."
+    "about": "Learn the slides, accents and sweeps of a one-saw, sixteen-step bass line"
   },
   "studios/acid": {
     "title": "Acid",
     "icon": "studioAcid",
-    "about": "Edit two bass lines, tap in drums and record filter moves as you play."
+    "about": "Edit two bass lines, tap in drums and record filter moves as you play"
   },
   "studios/chords": {
     "title": "Chords",
     "icon": "chord",
-    "about": "Four chords from big numerals: I, IV, V, vi. Find the oldest progression, the four chords of pop, then write your own."
+    "about": "Learn I, IV, V and vi, the four chords of pop, then write your own"
   },
   "studios/cubes": {
     "title": "Cubes",
@@ -2031,27 +2031,27 @@ window.S88App.splMetadata = {
   "studios/dj": {
     "title": "DJ",
     "icon": "clipSpin",
-    "about": "Two records and a mixer. Start one, drop the next on the one, match its tempo, nudge it in, swap the bass, cross over."
+    "about": "Two records and a mixer, to match the tempo, swap the bass and cross over"
   },
   "studios/ear": {
     "title": "Ear Training",
     "icon": "speaker",
-    "about": "Hear a sound, pick what it was. Up or down, kick or snare, major or minor, the intervals, the chords. Two or three big buttons, nothing else."
+    "about": "Hear a sound and pick what it was, from up or down to the chords"
   },
   "studios/east-coast": {
     "title": "East Coast",
     "icon": "studioEast",
-    "about": "A big black cabinet modular. Patch oscillators through the ladder filter, shape them with envelopes and hear every cable."
+    "about": "Patch oscillators through a ladder filter and envelopes in a big black modular"
   },
   "studios/form": {
     "title": "Form",
     "icon": "pSong",
-    "about": "A song's sections as big blocks. Put them in order a step at a time, intro to outro, and hear why the chorus lands."
+    "about": "Put a song's sections in order and hear why the chorus lands"
   },
   "studios/fux": {
     "title": "Fux",
     "icon": "studioFux",
-    "about": "Two-voice counterpoint the way Fux taught it in 1725: a cantus, your line against it, one species at a time."
+    "about": "Two-voice counterpoint as Fux taught it in 1725, one species at a time"
   },
   "studios/genre-ears": {
     "title": "Genre ears",
@@ -2061,17 +2061,17 @@ window.S88App.splMetadata = {
   "studios/genres": {
     "title": "Genres",
     "icon": "pBand",
-    "about": "Pick any genre in the catalogue. The studio reads its rules and teaches them: the pulse, the feel, the bass, the chords, the lead."
+    "about": "Pick any genre and learn its pulse, feel, bass, chords and lead"
   },
   "studios/mix": {
     "title": "Mix",
     "icon": "pMix",
-    "about": "A band's song playing, every fader down. Bring it up one thing at a time: drums, bass, lead, keys, then a side and a room."
+    "about": "Bring a band's song up from silence, one fader at a time"
   },
   "studios/pulse": {
     "title": "Pulse",
     "icon": "studioPulse",
-    "about": "Tap a drum part, shape individual hits and hear how swing changes the whole song."
+    "about": "Tap a drum part, shape single hits and hear how swing changes the song"
   },
   "studios/tool-echo-chamber": {
     "title": "Echo Chamber",
@@ -2126,7 +2126,7 @@ window.S88App.splMetadata = {
   "studios/west-coast": {
     "title": "West Coast",
     "icon": "studioWest",
-    "about": "A cream cabinet modular. Make timbre by bending sines, then strike it through a low pass gate."
+    "about": "Bend sines into timbre and strike it through a low pass gate in a cream modular"
   },
   "transitions/auto": {
     "icon": "rx:AUTO REMIX",
@@ -2555,7 +2555,7 @@ window.S88App.splPicks = [
   {"path":"voices/organ","title":"Drawbar organ","cue":"Hold the same key. Raise the fifth and listen for a chord inside the note."},
   {"path":"effects/tremolo","title":"Tremolo","cue":"Hold a chord. Turn Depth up until you can tap along with its pulse."},
   {"path":"lessons/three","title":"Three against two","cue":"Follow the piano in pairs. Where does the harpsichord meet it?"},
-  {"path":"panels/orbit","title":"Pitch orbit","cue":"Choose a melody. Move its pitches around the circle and listen for the notes that stay put."},
+  {"path":"panels/orbit","title":"Pitch orbit","cue":"Move a melody round the circle and hear which notes stay put"},
   {"path":"panels/ripple","title":"Ripple","cue":"Select one short note. Turn its echoes on and off to make a rhythm."},
   {"path":"effects/echo","title":"Echo","cue":"Play two short notes. Listen for the repeats growing darker."},
   {"path":"racks/east","title":"East bass","cue":"Open the filter. How much buzz can you add before the low note disappears?"},

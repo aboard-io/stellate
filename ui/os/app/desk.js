@@ -230,8 +230,8 @@ const sendSwitch = on => ({
   icon: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => on(c,a) ? 'mixPre' : 'mixPost',
 });
 /** @param {boolean} pre */
-const sendTip = pre => pre ? ' is PRE. Lower the level and the send stays up. Switch to POST to make it follow.'
-  : ' is POST. Lower the level and the send fades too. Switch to PRE to keep it up.';
+const sendTip = pre => pre ? ' is PRE, so it stays up when the level falls' : ' is POST, so it fades with the level';
+const sendOf = (/** @type {number} */ k) => k >= 0 && k < 3 ? 'Send ' + SENDK(k) : 'A send';
 const flipPre = (/** @type {number[] | undefined} */ arr) => (/** @type {number} */ k) => { const v = (arr || [0, 0, 0]).slice(); while (v.length < 3) v.push(0); v[k] = v[k] ? 0 : 1; return v; };
 const outName = (/** @type {Song} */ s, /** @type {number} */ v) => v > 0 && groupOf(s, v - 1) ? groupOf(s, v - 1).name : 'MASTER';
 /** @type {EqBand[]} */
@@ -264,7 +264,7 @@ C.defs('mix', [
   { id: 'track.phase', args: { t: 'int' }, label: 'POLARITY', short: 'INVERT', icon: 'mixPolarity', on: (c, a) => !!(c.s.tracks[a.t] || {}).phase, requires: ['track.at'], tip: (c, a) => ((c.s.tracks[a.t] || {}).phase ? 'Put back the polarity of ' : 'Invert the polarity of ') + (c.s.tracks[a.t] || c.tr).name,
     gen: (c, r) => ({ t: rnd(r, c.s.tracks.length) }), run: (c, a) => [O.set(['tracks', a.t, 'phase'], c.s.tracks[a.t].phase ? 0 : 1)] },
   { id: 'track.sendPre', args: { k: 'int', t: 'int' }, label: 'PRE-FADER SEND', ...sendSwitch((c, a) => sendsPre(c.s.tracks[a.t], a.k)), when: (c, a) => !!c.s.tracks[a.t] && a.k >= 0 && a.k < 3,
-    tip: (c, a) => 'Send ' + SENDK(a.k) + ' of ' + (c.s.tracks[a.t] || c.tr).name + sendTip(sendsPre(c.s.tracks[a.t], a.k)),
+    tip: (c, a) => sendOf(a.k) + ' of ' + (c.s.tracks[a.t] || c.tr).name + sendTip(sendsPre(c.s.tracks[a.t], a.k)),
     gen: (c, r) => ({ t: rnd(r, c.s.tracks.length), k: rnd(r, 3) }), run: (c, a) => [O.set(['tracks', a.t, 'sendPre'], flipPre(c.s.tracks[a.t].sendPre)(a.k))] },
   { id: 'mix.pads', args: { pad: 'int?', t: 'int' }, label: 'THE PAD STRIPS', short: 'PADS', icon: (c, a) => U.mix.pads[a.t] ? 'left' : 'right', on: (c, a) => !!U.mix.pads[a.t], when: (c, a) => isDrum(c.s.tracks[a.t]),
     tip: (c, a) => (U.mix.pads[a.t] ? 'Fold away the pad strips of ' : 'Open a strip for each pad of ') + (c.s.tracks[a.t] || c.tr).name, gen: padGen,
@@ -286,7 +286,7 @@ C.defs('mix', [
   { id: 'group.send', args: { g: 'int', k: 'int' }, label: 'GROUP SEND', noIcon: 'a bar', when: (c, a) => okGroup(c, a) && a.k >= 0 && a.k < 3, tip: (c, a) => ((groupOf(c.s, a.g) || {}).name || 'Group') + ' send to effect ' + SENDK(a.k) + ' (' + ((c.s.fx || [])[a.k] || {}).type + ')',
     value: { path: (c, a) => ['groups', a.g, 'sends', a.k] }, gen: (c, r) => { const x = groupGen(c, r); return x ? Object.assign(x, { k: rnd(r, 3), value: rnd(r, 101) }) : null; }, needs: groupNeeds },
   { id: 'group.sendPre', args: { g: 'int', k: 'int' }, writes: ['groups.*.sendPre'], label: 'GROUP PRE-FADER SEND', ...sendSwitch((c, a) => sendsPre(groupOf(c.s, a.g), a.k)), when: (c, a) => okGroup(c, a) && a.k >= 0 && a.k < 3,
-    tip: (c, a) => 'Send ' + SENDK(a.k) + ' of ' + ((groupOf(c.s, a.g) || {}).name || 'the group') + sendTip(sendsPre(groupOf(c.s, a.g), a.k)), gen: (c, r) => { const x = groupGen(c, r); return x ? Object.assign(x, { k: rnd(r, 3) }) : null; }, needs: groupNeeds,
+    tip: (c, a) => sendOf(a.k) + ' of ' + ((groupOf(c.s, a.g) || {}).name || 'the group') + sendTip(sendsPre(groupOf(c.s, a.g), a.k)), gen: (c, r) => { const x = groupGen(c, r); return x ? Object.assign(x, { k: rnd(r, 3) }) : null; }, needs: groupNeeds,
     run: (c, a) => [O.set(['groups', a.g, 'sendPre'], flipPre(groupOf(c.s, a.g).sendPre)(a.k))] },
   { id: 'group.mute', args: { g: 'int' }, writes: ['groups.*.mute'], label: 'MUTE THE GROUP', icon: 'mixMute', on: (c, a) => !!(groupOf(c.s, a.g) || {}).mute, requires: ['desk.group'], tip: (c, a) => (groupOf(c.s,a.g)?.mute?'Unmute ':'Mute ') + (groupOf(c.s,a.g)?.name || 'the group') + '. Member tracks keep their own sends.', gen: groupGen, needs: groupNeeds,
     run: (c, a) => [O.set(['groups', a.g, 'mute'], groupOf(c.s, a.g).mute ? 0 : 1)] },
@@ -305,7 +305,7 @@ C.defs('mix', [
   { id: 'pad.send', args: { k: 'int', pad: 'int', t: 'int', value: 'int' }, writes: ['tracks.*.kit.*.strip'], label: 'PAD SEND', noIcon: 'a bar', when: (c, a) => okPad(c, a) && a.k >= 0 && a.k < 3, tip: (c, a) => A.padName(c.s.tracks[a.t], a.pad) + ' send to effect ' + SENDK(a.k) + ' (' + ((c.s.fx || [])[a.k] || {}).type + ')', get: (c, a) => A.padStrip(c.s.tracks[a.t], a.pad).sends[a.k] || 0,
     gen: (c, r) => { const x = padGen(c, r); return x ? Object.assign(x, { k: rnd(r, 3), value: rnd(r, 101) }) : null; }, run: (c, a) => padOps(c.s, a.t, a.pad, st => { st.sends = (st.sends || [0, 0, 0]).slice(); st.sends[a.k] = clamp(Math.round(+a.value || 0), 0, 100); }) },
   { id: 'pad.sendPre', args: { k: 'int', pad: 'int', t: 'int' }, writes: ['tracks.*.kit.*.strip'], label: 'PAD PRE-FADER SEND', ...sendSwitch((c, a) => okPad(c, a) && sendsPre(A.padStrip(c.s.tracks[a.t], a.pad), a.k)), when: (c, a) => okPad(c, a) && a.k >= 0 && a.k < 3,
-    tip: (c, a) => 'Send ' + SENDK(a.k) + ' of ' + A.padName(c.s.tracks[a.t], a.pad) + sendTip(sendsPre(A.padStrip(c.s.tracks[a.t], a.pad), a.k)),
+    tip: (c, a) => sendOf(a.k) + ' of ' + A.padName(c.s.tracks[a.t], a.pad) + sendTip(sendsPre(A.padStrip(c.s.tracks[a.t], a.pad), a.k)),
     gen: (c, r) => { const x = padGen(c, r); return x ? Object.assign(x, { k: rnd(r, 3) }) : null; }, run: (c, a) => padOps(c.s, a.t, a.pad, st => { st.sendPre = flipPre(st.sendPre)(a.k); }) },
   { id: 'pad.eqOn', args: { pad: 'int', t: 'int' }, writes: ['tracks.*.kit.*.strip'], label: 'PAD EQ ON', short: 'EQ', icon: 'power', on: (c, a) => okPad(c, a) && (A.padStrip(c.s.tracks[a.t], a.pad).eq || EQ_DEF()).on !== 0, requires: ['desk.pad'], tip: 'The pad\'s EQ on or off', gen: padGen,
     run: (c, a) => padOps(c.s, a.t, a.pad, st => { st.eq = Object.assign({}, EQ_DEF(), st.eq || {}, { on: (st.eq || EQ_DEF()).on === 0 ? 1 : 0 }); }) },
@@ -326,7 +326,7 @@ C.defs('mix', [
     run: (c, a) => { const ch = A.keyChoices(c.s, a)[clamp(a.value | 0, 0, A.keyChoices(c.s, a).length - 1)];
       return A.insOps(c.s, a, l => { l[a.slot] = Object.assign({}, l[a.slot], { key: ch.key, keyPad: ch.keyPad }); return l; }); } },
   { id: 'insert.keyHp', args: { slot: 'int?', t: 'int?', value: 'int', pad: 'int?', g: 'int?' }, label: 'SIDECHAIN LOW CUT', short: 'LOW CUT', noIcon: 'a bar', when: (c, a) => A.insOwner(c, a) && A.keyed(insAt(c, a)),
-    tip: 'Filter bass out of the sidechain. The sound you hear keeps its bass. Zero turns the filter off.', get: (c, a) => (insAt(c, a) || {}).keyHp || 0,
+    tip: 'Cut bass from the sidechain only, or set zero for no filter', get: (c, a) => (insAt(c, a) || {}).keyHp || 0,
     gen: (c, r) => { const x = insArgsGen(c, r); return x ? Object.assign(x, { value: rnd(r, 128) }) : null; },
     run: (c, a) => A.insOps(c.s, a, l => { l[a.slot] = Object.assign({}, l[a.slot], { keyHp: clamp(Math.round(+a.value || 0), 0, 127) }); return l; }) },
   // ---- the master

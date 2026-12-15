@@ -243,7 +243,7 @@ C.defs('global', [
   // the sequence and the song's PATHS library (docs/HIG.md 13): a walk of the lattice, a progression kept as a path,
   // a path of the library laid on the harmony cube as a progression (each place the nearest triad, its time the beats)
   { id: 'prog.wander', args: { p: 'int', seed: 'int?' }, writes: ['progs', 'prog'], label: 'WANDER', short: 'WANDER', icon: 'random', when: (c, a) => !!PS(c.s)[a.p],
-    tip: 'Four chords walked from home, each a P, L, R or fifth from the last. Again: another walk',
+    tip: 'Four chords walked from home by P, L, R or fifths, a new walk each press',
     gen: (c, r) => ({ p: rnd(r, PS(c.s).length), seed: rnd(r, 9999) }),
     run: (c, a) => { let n = (a.seed != null ? a.seed | 0 : ++wanders * 7919) % 2147483646 + 1; const r = () => { n = (n * 16807) % 2147483647; return (n & 0xffff) / 65536; };
       const sc = M.SCALES[c.s.scale || 'MAJOR'] || [], minor = sc.includes(3) && !sc.includes(4);
@@ -253,7 +253,7 @@ C.defs('global', [
       U.chords.sel = 0; return sync(c.s, [O.set(CP(a.p), H.chordsOf(path, c.s))]); } },
   { id: 'prog.record', args: { p: 'int', places: 'list' }, writes: ['progs', 'prog'], label: 'A SEQUENCE FROM A GESTURE', short: 'RETRACE', icon: 'rec', when: (c, a) => !!PS(c.s)[a.p] && Array.isArray(a.places) && a.places.length >= 2,
     whyNot: (c, a) => PS(c.s)[a.p] ? 'Move the point first: the triads it passed are the chords' : 'No such sequence',
-    tip: 'The triads the point passed, in order, the sequence: each held as long as the point stayed there, in beats',
+    tip: 'The triads the point passed, each held as long as the point stayed',
     gen: (c, r) => ({ p: rnd(r, PS(c.s).length), places: Array.from({ length: 2 + rnd(r, 5) }, (_, i) => ({ x: rnd(r, 128), y: rnd(r, 128), z: rnd(r, 128), t: i * 500 })) }),
     run: (c, a) => { const beatMs = 60000 / Math.max(20, c.s.bpm || 120), pl = /** @type {{ x: number, y: number, z: number, t: number }[]} */ (a.places);
       /** @type {{ at: number[], t: number }[]} */ const runs = [];
@@ -262,7 +262,7 @@ C.defs('global', [
       U.chords.sel = 0; return sync(c.s, [O.set(CP(a.p), H.chordsOf(path, c.s))]); } },
   { id: 'prog.keep', args: { p: 'int' }, label: 'KEEP AS A PATH', short: 'KEEP', icon: 'save', when: (c, a) => !!PS(c.s)[a.p] && PS(c.s)[a.p].chords.length > 0 && (c.s.paths || []).length < M.LIB_PATHS,
     whyNot: (c, a) => !PS(c.s)[a.p] || !PS(c.s)[a.p].chords.length ? 'A sequence with chords' : 'The library holds ' + M.LIB_PATHS + ' paths',
-    tip: 'The sequence as a path in the library, to lay on any cube: each chord a place, its beats the time',
+    tip: 'The sequence as a path in the library, each chord a place, for any cube',
     gen: progArgs,
     run: (c, a) => { const pr = PS(c.s)[a.p], all = c.s.paths || [], beatMs = 60000 / Math.max(20, c.s.bpm || 120), path = H.pathOf(pr.chords, c.s);
       const places = path.slice(0, M.PATH_MAX).map((e, i, l) => { const q = H.placePoint(e.at); return M.place({ x: Math.min(127, q[0]), y: q[1], z: q[2], time: Math.round((i ? l[i - 1].beats : l[l.length - 1].beats) * beatMs), smooth: 0 }); });

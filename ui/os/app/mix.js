@@ -545,7 +545,7 @@ C.defs('global', [
     tip: (c, a) => a.v ? 'Every track a point on one stage: left and right, near and far, dry and wet' : 'A strip a track: inserts, EQ, sends, pan and level', gen: (c, r) => ({ v: rnd(r, 2) }), run: (c, a) => { U.mix.view = a.v ? 1 : 0; } },
   { id: 'mix.path', args: { places: 'list' }, label: 'AUTOMATE ITS PLACE', short: 'REC', icon: 'rec', requires: ['track'],
     when: (c, a) => Array.isArray(a.places) && a.places.length >= 2 && c.pat.lanes.length + stageLanes(c.pat, placed(c.tr)).filter(j => j < 0).length <= 32,
-    whyNot: () => 'Move the point first: what it did is the path', tip: 'The gesture on the stage becomes the track\'s automation: one round a pattern, as lanes',
+    whyNot: () => 'Move the point first: what it did is the path', tip: 'The gesture on the stage becomes the track\'s automation, one pattern long',
     gen: (c, r) => ({ places: [{ x: rnd(r, 128), y: rnd(r, 128), z: 64, t: 0 }, { x: rnd(r, 128), y: rnd(r, 128), z: rnd(r, 128), t: 300 + rnd(r, 900) }, { x: rnd(r, 128), y: 64, z: 64, t: 1400 }] }),
     run: (c, a) => {
       let tt = 0; const g = /** @type {any[]} */ (a.places).filter(q => q && typeof q === 'object').map((q, i) => { tt = q.t != null ? +q.t : tt + (i ? +q.time || 0 : 0); return { p: [+q.x || 0, +q.y || 0, +q.z || 0], t: tt }; });
@@ -560,7 +560,7 @@ C.defs('global', [
       return ops; } },
   { id: 'mix.wander', args: { seed: 'int?' }, label: 'WANDER', short: 'WANDER', icon: 'random', requires: ['track'],
     when: c => c.pat.lanes.length + stageLanes(c.pat, placed(c.tr)).filter(j => j < 0).length <= 32, whyNot: () => 'The pattern holds 32 lanes',
-    tip: 'The track drifts around where it stands on the stage: its automation, one round a pattern. Again: another drift',
+    tip: 'Automation that drifts the track round its place on the stage, one pattern long',
     gen: (c, r) => ({ seed: rnd(r, 9999) }),
     run: (c, a) => { let n = (a.seed != null ? a.seed | 0 : ++stageWanders * 7919) % 2147483646 + 1; const r = () => { n = (n * 16807) % 2147483647; return (n & 0xffff) / 65536; };
       const home = A.stageOwn(c.tr), reach = [28, 22, 24], pl = [{ x: home[0], y: home[1], z: home[2], t: 0 }];

@@ -547,7 +547,7 @@ function timeline(x, y, w, h, s) {
       });
       return closest;
     };
-    K.region(gx, ry, gw, rowH, { id: 'vid.tl.row' + i, cursor: 'finger', cmds: ['vid.scrub', 'vid.cueBar', 'vid.sel'], tip: 'Layer ' + (i + 1) + '. Click a clip to select it. Drag inside to preview or drag an end to trim.',
+    K.region(gx, ry, gw, rowH, { id: 'vid.tl.row' + i, cursor: 'finger', cmds: ['vid.scrub', 'vid.cueBar', 'vid.sel'], tip: 'Layer ' + (i + 1) + ': click a clip to select, drag inside to preview or an end to trim',
       wheel: d => { ui.timelineStart = b0 + d * 2; },
       down: mx => {
         const k = cueNear(mx);
@@ -666,7 +666,7 @@ function timeline(x, y, w, h, s) {
   K.button('vid.tl.cache',loopX,fy,118,18,{cmd:'vid.previewLoop',icon:loop?'stop':'loop',
     label:progress?'CANCEL '+Math.floor(100*loop.count/loop.total)+'%':loop?'STOP LOOP':'CACHE PREVIEW',
     font:'small',on:!!loop,col:'amber',ink:'ink',
-    tip:loop?'Stop the silent loop and return to the ruler':'Render up to four seconds from this entrance or ruler position, then loop the picture at full speed'});
+    tip:loop?'Stop the silent loop and return to the ruler':'Render four seconds from here, then loop the picture at full speed'});
   K.menuButton('vid.tl.zoom',zoomX,fy,84,18,{cmd:'vid.timeMenu',label:ui.timeBars ? ui.timeBars+' BARS' : 'ZOOM',font:'small',menuW:136,
     items:()=>[8,16,32,64,0].map(bars=>({cmd:'vid.timeZoom',args:{bars},label:bars?bars+' BARS':'FIT'}))});
   if (trim && trim.k>=0) {

@@ -104,7 +104,7 @@ A.PLACE_FIELDS = PL;
 const prepPlace = (/** @type {CommandCtx} */ c) => c.tr.place ? [] : [O.set(['tracks', c.t, 'place'], {})];
 C.defs('global', [
   { id: 'place.render', args: {}, label: 'PLACE', short: 'PLACE', noIcon: 'a choice', requires: ['track'],
-    tip: 'Where the track sits: round a head, or wider than the speakers',
+    tip: 'Where the track sits, round a head or wider than the speakers',
     value: { path: c => ['tracks', c.t, 'place', 'render'], prep: prepPlace, show: v => Math.max(0, A.PLACE_RENDERS.indexOf(v || 'OFF')), unshow: i => A.PLACE_RENDERS[i] || 'OFF', choices: () => A.PLACE_RENDERS },
     gen: (c, r) => ({ value: A.PLACE_RENDERS[rnd(r, 3)] }) },
   { id: 'place.value', args: { key: 'str' }, label: 'A PLACE', noIcon: 'a field', requires: ['track'], when: (c, a) => !!PL[a.key], tip: (c, a) => (PL[a.key] || PL.az)[5],

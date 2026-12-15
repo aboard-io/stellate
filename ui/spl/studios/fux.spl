@@ -1,6 +1,6 @@
 # @title Fux
 # @icon studioFux
-# @about Two-voice counterpoint the way Fux taught it in 1725: a cantus, your line against it, one species at a time.
+# @about Two-voice counterpoint as Fux taught it in 1725, one species at a time
 use "room"
 
 let room = {

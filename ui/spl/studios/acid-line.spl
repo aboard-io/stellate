@@ -1,6 +1,6 @@
 # @title Acid Line
 # @icon studioAcid
-# @about One saw, one squelchy filter and sixteen steps. Learn the slides, accents and sweeps that make a bass talk.
+# @about Learn the slides, accents and sweeps of a one-saw, sixteen-step bass line
 use "room"
 
 let room = {

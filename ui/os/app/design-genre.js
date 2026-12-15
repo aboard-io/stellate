@@ -481,7 +481,7 @@ C.defs('design', [
     gen: (c, r) => has() ? { f: rnd(r, 2) ? 'bpm' : 'swing', value: 60 + rnd(r, 80) } : null,
     run: (c, a) => edit(g => { const q = /** @type {Record<string, { min: number, max: number }>} */ (NUMS)[String(a.f)]; /** @type {Record<string, any>} */ (g)[String(a.f)] = Math.round(clamp(+a.value || 0, q.min, q.max)); }) },
   { id: 'design.genre.density', args: { value: 'int' }, label: 'DENSITY', noIcon: 'a place in the genre cube', when: has, whyNot: () => 'Open a genre first',
-    tip: 'Drum hits a bar: the genre\'s own bar, its weakest hits taken away first, its strongest empty steps filled first',
+    tip: 'Drum hits a bar, the weakest taken away first, the strongest gaps filled first',
     get: () => density(draft()),
     gen: (c, r) => has() ? { value: rnd(r, D16 + 1) } : null,
     run: (c, a) => edit(g => { g.drums = sweep(g, +a.value || 0); }) },
@@ -490,7 +490,7 @@ C.defs('design', [
   // genres the point passed; a click on a genre in the cube adds it (paths.save, the page's)
   { id: 'design.genre.wander', args: { seed: 'int?' }, label: 'WANDER', short: 'WANDER', icon: 'random', when: (c, a) => has() && setRoom(c.s),
     whyNot: (c, a) => has() ? 'The library holds ' + window.S88.LIB_PATHS + ' paths' : 'Open a genre first',
-    tip: 'A set list walked from this genre: six genres, each one of the nearest not yet played. Again: another',
+    tip: 'A set list of six genres walked from this one, each the nearest not yet played',
     gen: (c, r) => has() ? { seed: rnd(r, 9999) } : null,
     run: (c, a) => { let n = (a.seed != null ? a.seed | 0 : ++wanders * 7919) % 2147483646 + 1; const r = () => { n = (n * 16807) % 2147483647; return (n & 0xffff) / 65536; };
       const g = /** @type {BandGenre} */ (draft()), all = places(), from = nearest(g.bpm, g.swing, density(g)); if (!from) return [];

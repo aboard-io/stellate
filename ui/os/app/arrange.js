@@ -325,7 +325,7 @@ C.defs('arrange', [
   { id: 'form.take', args: {}, writes: ['sections'], label: 'TAKE', short: 'TAKE', icon: 'rec', on: () => TAKE.on, tip: () => TAKE.on ? 'Stop: the scenes gone to, in order, become the song\'s sections' : 'Record a take: the scenes you go to on the map, in order, become the song\'s form',
     gen: () => ({}), run: c => { if (!TAKE.on) { TAKE.on = true; TAKE.list = []; return; } TAKE.on = false; return A.formTake(c.s, TAKE.list); } },
   { id: 'form.wander', args: { seed: 'int?' }, writes: ['sections'], label: 'WANDER', short: 'WANDER', icon: 'random', when: c => c.s.scenes.length > 1, whyNot: () => 'Two scenes or more: a walk goes between them',
-    tip: 'A new form walked over the map: eight sections from the first, each a scene near the last, none twice running. Again: another walk',
+    tip: 'A new form of eight sections, each a scene near the last, none twice running',
     gen: (c, r) => ({ seed: rnd(r, 9999) }),
     run: (c, a) => { let n = (a.seed != null ? a.seed | 0 : ++formWanders * 7919) % 2147483646 + 1; const r = () => { n = (n * 16807) % 2147483647; return (n & 0xffff) / 65536; };
       const at = A.formOf(c.s).at, first = Math.max(0, E.sceneIndex(c.s, (c.s.sections[0] || {}).scene)), go = [first];
@@ -349,7 +349,7 @@ C.defs('arrange', [
       (a.vary==null || C.when('cell.copyNotes',{k:a.k,t:a.vary})),
     whyNot: (c,a) => !E.sceneRoom(c.s) ? E.SCENES_FULL : c.s.sections.length>=512 ? 'The song holds 512 sections at most' :
       a.vary==null ? 'Choose a section' : C.whyNot('cell.copyNotes',{k:a.k,t:a.vary}),
-    tip: (c,a) => a.vary==null ? 'Insert a new scene with the same patterns. Pick different parts or rest a track in the copy'
+    tip: (c,a) => a.vary==null ? 'Insert a scene with the same patterns, then vary a part or rest a track'
       : 'Copy section '+(a.k+1)+' and edit '+(c.s.tracks[a.vary]?.name || 'one part')+' in the copy. Other parts keep their patterns.',
     run: (c, a) => {
       if (a.vary!=null) {
