@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 2384,
+ "count": 2393,
  "strings": [
   {
    "id": "0047937377",
@@ -1032,13 +1032,6 @@
    "max": 180
   },
   {
-   "id": "0faf41b598",
-   "text": "Two fifths or octaves in a row fuse the voices into one. Change one pitch and the second voice comes back.",
-   "at": [
-    "studios/fux:18 phasestep(recap)"
-   ]
-  },
-  {
    "id": "0fb25e913d",
    "text": "A scene chooses a pattern or a rest for each track. A section sets how long the scene plays.",
    "at": [
@@ -1522,7 +1515,7 @@
    "id": "1638aa2166",
    "text": "Write two against one",
    "at": [
-    "studios/fux:19 phasestep(goal)"
+    "studios/fux:28 map:goal"
    ]
   },
   {
@@ -2700,6 +2693,13 @@
    ]
   },
   {
+   "id": "279acdd5ae",
+   "text": "Two fifths or octaves in a row fuse the voices into one.",
+   "at": [
+    "studios/fux:27 map:recap"
+   ]
+  },
+  {
    "id": "27b6157605",
    "text": " only once.",
    "at": [
@@ -3325,6 +3325,13 @@
    "text": " point ",
    "at": [
     "libraries/cube-paths:384 fail"
+   ]
+  },
+  {
+   "id": "313fefa12f",
+   "text": "One bar is marked. Move its note so the voices go opposite ways.",
+   "at": [
+    "studios/fux:23 map:ask"
    ]
   },
   {
@@ -4716,6 +4723,13 @@
    ]
   },
   {
+   "id": "443a6f69aa",
+   "text": "First species: one note against each cantus note, every pair a consonance.",
+   "at": [
+    "studios/fux:21 map:recap"
+   ]
+  },
+  {
    "id": "443fb8579e",
    "text": "Listen to two consecutive notes. A slide glides between their pitches. This bass plays one note at a time.",
    "at": [
@@ -4921,13 +4935,6 @@
    ]
   },
   {
-   "id": "470f092ed1",
-   "text": "Fifth species combines every rhythm you have learned. Variety in the line, agreement on the strong beats.",
-   "at": [
-    "studios/fux:26 phasestep(recap)"
-   ]
-  },
-  {
    "id": "476844e215",
    "text": "Follow the low D. The left hand leaves beat two empty, then answers on beat three.",
    "at": [
@@ -5122,6 +5129,13 @@
     "backdrops/04-sunset-drive:3 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "4ae768a91d",
+   "text": "Two notes in each bar. The first of each pair is a 3, 5, 6 or 8.",
+   "at": [
+    "studios/fux:29 map:ask"
+   ]
   },
   {
    "id": "4b009e4ce9",
@@ -5322,7 +5336,7 @@
    "text": "Hold and resolve",
    "at": [
     "courses/counterpoint:158 @focus",
-    "studios/fux:23 phasestep(goal)"
+    "studios/fux:34 map:goal"
    ]
   },
   {
@@ -5539,7 +5553,7 @@
    "id": "50d6f3b54a",
    "text": "Hear the intervals",
    "at": [
-    "studios/fux:11 phasestep(goal)"
+    "studios/fux:16 map:goal"
    ]
   },
   {
@@ -6308,13 +6322,6 @@
    ]
   },
   {
-   "id": "5c6ebb86d9",
-   "text": "Second species: the downbeat must agree; the passing note between may be dissonant if it moves by step.",
-   "at": [
-    "studios/fux:20 phasestep(recap)"
-   ]
-  },
-  {
    "id": "5c7387ef6c",
    "text": "Hear the harpsichord turn the subject upside down under the answer.",
    "at": [
@@ -6343,13 +6350,6 @@
     "studios/acid-line:3 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "5cd88e45e1",
-   "text": "First species: one note against each cantus note, every pair a consonance. Start and end on a perfect interval.",
-   "at": [
-    "studios/fux:14 phasestep(recap)"
-   ]
   },
   {
    "id": "5d12bd5355",
@@ -6449,7 +6449,7 @@
    "id": "5e3ec0f288",
    "text": "Write your own piece",
    "at": [
-    "studios/fux:27 phasestep(goal)"
+    "studios/fux:40 map:goal"
    ]
   },
   {
@@ -6563,6 +6563,13 @@
     "wipes/327-matrix-diamonds:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "606edd7110",
+   "text": "Fourth species: a held clash falls a step. Tension, then release.",
+   "at": [
+    "studios/fux:36 map:recap"
+   ]
   },
   {
    "id": "6072adde6d",
@@ -7359,13 +7366,6 @@
    "max": 16
   },
   {
-   "id": "6b65dadb1f",
-   "text": "You wrote a two-voice piece by the same rules students have followed for three hundred years.",
-   "at": [
-    "studios/fux:28 phasestep(recap)"
-   ]
-  },
-  {
    "id": "6b66b32f02",
    "text": "A complex sine folded for harmonics and struck through a low-pass gate.",
    "at": [
@@ -7936,6 +7936,13 @@
    ]
   },
   {
+   "id": "727c98aaaf",
+   "text": "Third species: steps carry the clashes, and leaps land on agreement.",
+   "at": [
+    "studios/fux:33 map:recap"
+   ]
+  },
+  {
    "id": "7286e91803",
    "text": "Raise Crush to see steps in the height of the wave. Raise Hold to stretch each step in time.",
    "at": [
@@ -8306,6 +8313,13 @@
    ]
   },
   {
+   "id": "77d320b7ed",
+   "text": "Tap where each note starts. Mix quarters, halves and whole notes.",
+   "at": [
+    "studios/fux:38 map:ask"
+   ]
+  },
+  {
    "id": "77f3d0730b",
    "text": "Turn up Swirl to bend the edges of two crossing waves",
    "at": [
@@ -8629,13 +8643,6 @@
    "text": "CELLO",
    "at": [
     "tutorials/minuet:102 map:touch"
-   ]
-  },
-  {
-   "id": "7ccbc89eda",
-   "text": "Fourth species: a note held over the cantus change becomes a suspension. It resolves down by step: tension, then release.",
-   "at": [
-    "studios/fux:24 phasestep(recap)"
    ]
   },
   {
@@ -9817,6 +9824,13 @@
    "max": 180
   },
   {
+   "id": "8f93e6a228",
+   "text": "Second species: the beat agrees, and the note between may pass by step.",
+   "at": [
+    "studios/fux:30 map:recap"
+   ]
+  },
+  {
    "id": "8f97f5a81b",
    "text": "ROCK",
    "at": [
@@ -10329,7 +10343,7 @@
    "id": "95b8ed5013",
    "text": "Move against the cantus",
    "at": [
-    "studios/fux:15 phasestep(goal)"
+    "studios/fux:22 map:goal"
    ]
   },
   {
@@ -10659,6 +10673,13 @@
    ]
   },
   {
+   "id": "9ad570fc26",
+   "text": "One note in each bar. Start and end on an 8, and move mostly by step.",
+   "at": [
+    "studios/fux:20 map:ask"
+   ]
+  },
+  {
    "id": "9af595ff70",
    "text": "Triangles",
    "at": [
@@ -10709,6 +10730,13 @@
     "effects/patch-tape-delay:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "9c322876e2",
+   "text": "Write your own line in any rhythm. Come home by step to the octave.",
+   "at": [
+    "studios/fux:41 map:ask"
+   ]
   },
   {
    "id": "9c6262d405",
@@ -11089,6 +11117,13 @@
    "text": "Range",
    "at": [
     "pictures/80-radar:9 slider(label)"
+   ]
+  },
+  {
+   "id": "a1820f65e2",
+   "text": "Fifth species: variety in the line, agreement on the strong beats.",
+   "at": [
+    "studios/fux:39 map:recap"
    ]
   },
   {
@@ -11590,7 +11625,7 @@
    "text": "Mix the rhythms",
    "at": [
     "courses/counterpoint:176 @focus",
-    "studios/fux:25 phasestep(goal)"
+    "studios/fux:37 map:goal"
    ]
   },
   {
@@ -11853,6 +11888,13 @@
    "text": "The crowd laughs when the beat comes back in. Nobody knows why",
    "at": [
     "presets/inserts:260 map:about"
+   ]
+  },
+  {
+   "id": "ad4c81e9db",
+   "text": "Tap a note above each cantus note. Aim for a 3, 5, 6 or 8.",
+   "at": [
+    "studios/fux:17 map:ask"
    ]
   },
   {
@@ -12752,6 +12794,13 @@
    "max": 40
   },
   {
+   "id": "b88a654738",
+   "text": "Four notes in each bar. Land on a 3, 5, 6 or 8 at the start of each.",
+   "at": [
+    "studios/fux:32 map:ask"
+   ]
+  },
+  {
    "id": "b8be620674",
    "text": "White noise, and a coloured noise darkened by a low-pass at COLOR (a harmonic). Jacks: WHITE, COLOR.",
    "at": [
@@ -12822,6 +12871,13 @@
     "pictures/lava:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "b9bafbcd5c",
+   "text": "Two perfect intervals come in a row. Change one note to break them.",
+   "at": [
+    "studios/fux:26 map:ask"
+   ]
   },
   {
    "id": "b9bbb5e515",
@@ -13086,7 +13142,7 @@
    "id": "bda729bd15",
    "text": "Write four against one",
    "at": [
-    "studios/fux:21 phasestep(goal)"
+    "studios/fux:31 map:goal"
    ]
   },
   {
@@ -13250,13 +13306,6 @@
    ]
   },
   {
-   "id": "c035ce9e0d",
-   "text": "Third species: quick notes fill the space between consonances. Steps carry dissonance; leaps land on agreement.",
-   "at": [
-    "studios/fux:22 phasestep(recap)"
-   ]
-  },
-  {
    "id": "c069cd111e",
    "text": "The hats keep time while the kick changes its spacing.",
    "at": [
@@ -13320,6 +13369,13 @@
    "text": "LAYER 1",
    "at": [
     "tutorials/mirror:44 map:touch"
+   ]
+  },
+  {
+   "id": "c0d969667f",
+   "text": "You wrote a two-voice piece by the rules students have kept for 300 years.",
+   "at": [
+    "studios/fux:42 map:recap"
    ]
   },
   {
@@ -13510,7 +13566,7 @@
    "id": "c3f21215cf",
    "text": "Write note against note",
    "at": [
-    "studios/fux:13 phasestep(goal)"
+    "studios/fux:19 map:goal"
    ]
   },
   {
@@ -14384,12 +14440,26 @@
    "max": 180
   },
   {
+   "id": "d081a0a17e",
+   "text": "Tap halfway through each bar. The note holds over the bar line.",
+   "at": [
+    "studios/fux:35 map:ask"
+   ]
+  },
+  {
    "id": "d084a889bf",
    "text": "Move the crests to the left. At zero they stay in place.",
    "at": [
     "pictures/surf:53 design.control tip="
    ],
    "max": 140
+  },
+  {
+   "id": "d0d0beedd0",
+   "text": "Contrary motion keeps two voices apart and easy to follow.",
+   "at": [
+    "studios/fux:24 map:recap"
+   ]
   },
   {
    "id": "d133d056da",
@@ -14688,7 +14758,7 @@
    "id": "d44add7bc9",
    "text": "Avoid parallel perfects",
    "at": [
-    "studios/fux:17 phasestep(goal)"
+    "studios/fux:25 map:goal"
    ]
   },
   {
@@ -15598,6 +15668,13 @@
    ]
   },
   {
+   "id": "df45c74527",
+   "text": "Thirds, sixths and octaves are at rest. Seconds, fourths and sevenths pull.",
+   "at": [
+    "studios/fux:18 map:recap"
+   ]
+  },
+  {
    "id": "df73edc3d3",
    "text": "Choose Dissolve.",
    "at": [
@@ -15772,7 +15849,7 @@
    "id": "e2594838a9",
    "text": "FUX",
    "at": [
-    "studios/fux:7 map:title"
+    "studios/fux:11 map:title"
    ]
   },
   {
@@ -17159,13 +17236,6 @@
    ]
   },
   {
-   "id": "f82071116c",
-   "text": "Contrary motion keeps two voices apart and easy to follow. Similar motion into a fifth or octave hides one of them.",
-   "at": [
-    "studios/fux:16 phasestep(recap)"
-   ]
-  },
-  {
    "id": "f8298a29ac",
    "text": "THE TRACK PLACED IN A SOUND FIELD AND TURNED ROUND THE LISTENER WITH THE SONG",
    "at": [
@@ -17453,13 +17523,6 @@
     "pictures/80-vector:4 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "fb15802c0e",
-   "text": "Thirds, sixths and octaves are at rest. Seconds, fourths and sevenths pull. You counted letter names to find them.",
-   "at": [
-    "studios/fux:12 phasestep(recap)"
-   ]
   },
   {
    "id": "fb3c9e1668",

@@ -538,6 +538,12 @@ interface S88AppApi {
   courseCue():number;
   courseGuide():{pad?:number;complete?:boolean[];done:number;total:number;ok:boolean;at:number;issue?:CPMark;text:string}|null;
   courseScore(): { cf: CPNote[], cp: CPNote[], at: number, keys: number[], interval?: CPVert } | null;
+  /** (FUX, os/app/course.js) the room's grid: the cantus a column a bar, the places to strike, the rows, the line, the
+   * intervals, the bars that hold, the first rule broken (want: 'task', yours; else what is shown); its loop; SHOW ME */
+  fuxGrid(want?: 'task' | 'example'): any;
+  fuxLoop(): void;
+  fuxDemo(): boolean;
+  fuxShowing(): boolean;
   courseOverlay(): { other: number, notes: { s: number, n: number, l: number }[], verts: ((CPVert & { motion: string }) | { at: number, num: number | string, kind: string, motion?: string })[], marks: { at: number, voice: string, rule: string, text: string, unit: number, n?: number }[], cf: number, cp: number } | null;
   courseText(): string[];
   courseParse(name: string, text: string): any;

@@ -51,6 +51,7 @@ function room(r) {
   const spec = /** @type {any} */ (A.room()), lessonOn = !!U.room.lesson;
   A.roomTick();
   const icon = (A.roomTiles().find(t => t.id === U.room.id) || { icon: 'studioEast' }).icon;
+  if (spec.surface === 'counterpoint') return fux(spec, r, icon); // (FUX: its own grid, the lesson flowing under it)
   const st0 = /** @type {any} */ (A.roomStep()), writing = spec.surface === 'band' && !!st0 && !!st0.section && st0.part != null;
   // what the room shows now: a surface of its own (mix, chords, form: v-room-surfaces.js), listening, writing a part
   // (that alone, big), or the room whole. The header's actions follow it: LEAVE always, the rest where they apply
@@ -383,6 +384,59 @@ function kin(x, y, w, h) {
 function roll(x, y, w, h) {
   const notes = V.pages.find((/** @type {{ key: string }} */ p) => p.key === 'notes');
   if (notes) { G.clip(x, y, w, h); try { notes.draw({ x, y, w, h }); } finally { G.unclip(); } }
+}
+
+/** FUX: LEAVE at the top right, the grid (a column a cantus note, a row a note of the key, the places the species
+ * strikes), the interval under each note coloured as the rules find it, the first broken rule in words, and the lesson
+ * flowing along the bottom. A tap on a place puts a note there; again takes it out (os/app/course.js, A.fuxGrid)
+ * @param {any} spec @param {Rect} r @param {string} icon */
+function fux(spec, r, icon) {
+  const c = V.header(r, spec.title, icon, { actions: [{ id: 'room.copyBtn', cmd: 'room.copy', label: 'MAKE YOUR OWN' }, { id: 'room.edit', cmd: 'room.edit', label: 'OPEN IN EDITOR' },
+    { id: 'room.leave', cmd: 'room.leave', label: 'LEAVE', icon: 'left', primary: true }] });
+  const strip = 118, x = c.x + 4, y = c.y, w = c.w - 8, h = c.h - strip - 10;
+  G.fill(x, y, w, h, 'ink');
+  flow(spec, c.x + 4, c.y + c.h - strip - 2, c.w - 8, strip);
+  const g = /** @type {any} */ (A.fuxGrid());
+  if (!g) { K.elide('fux.wait', x, y + h / 2, w, 'THE CANTUS IS BEING WRITTEN', 'g10', 'title', 'center'); return; }
+  const live = !g.demo;
+  // the head: what is shown, and the bars that hold
+  K.label('fux.head', x + 14, y + 14, w - 220, g.demo ? 'WATCH AND LISTEN: THE EXAMPLE, ONCE ROUND' : 'THE CANTUS (OUTLINED) AND YOUR LINE (SOLID)', g.demo ? 'amber' : 'g11', 'ui');
+  const lw = 46, gx = x + 14 + lw, gw = w - 28 - lw, top = y + 44, foot = 74, gh = h - (top - y) - foot;
+  const rows = /** @type {number[]} */ (g.rows), rh = Math.max(8, Math.min(26, Math.floor(gh / Math.max(1, rows.length)))), s0 = g.cols[0].s, span = Math.max(1, g.end - s0);
+  const X = (/** @type {number} */ s) => gx + (s - s0) * gw / span, Y = (/** @type {number} */ n) => top + rows.indexOf(n) * rh;
+  // the bars: shaded a column each, green where it holds, red where a rule breaks; numbered above
+  g.cols.forEach((/** @type {any} */ col, /** @type {number} */ u) => {
+    const bx = X(col.s), bw = X(col.s + col.l) - bx, b = g.bars[u];
+    G.fill(bx + 1, top, bw - 2, rows.length * rh, b.ok ? 'plusDk' : b.tag ? 'recDk' : u % 2 ? 'g2' : 'g3');
+    if (b.ok || b.tag) G.fill(bx + 3, top + 2, bw - 6, rows.length * rh - 4, u % 2 ? 'g2' : 'g3'); // (a coloured rim, the cells inside dark)
+    K.elide('fux.bar' + u, bx, y + 34, bw, (b.ok ? '✓ ' : '') + 'BAR ' + (u + 1), b.ok ? 'plus' : b.tag ? 'rec' : 'g10', 'small', 'center');
+    for (const sl of col.slots) if (sl > col.s) G.fill(X(sl), top, 1, rows.length * rh, 'g5'); // (the places inside a bar)
+  });
+  rows.forEach((n, i) => { const C0 = n % 12 === 0; K.elide('fux.row' + i, x + 8, top + i * rh + rh / 2, lw - 4, rh >= 12 || C0 ? M.noteName(n) : '', C0 ? 'amber' : 'g10', 'small', 'right');
+    if (C0) G.fill(gx, top + i * rh + rh - 1, gw, 1, 'g6'); });
+  // the cantus, outlined; your line, solid (red where a rule breaks at its note)
+  const bad = new Set(g.marks.map((/** @type {any} */ m) => m.at));
+  for (const q of g.cf) { const qy = Y(q.n); if (qy < top) continue; G.fill(X(q.s) + 3, qy + 2, X(q.s + q.l) - X(q.s) - 6, rh - 4, 'g5'); G.frame(X(q.s) + 3, qy + 2, X(q.s + q.l) - X(q.s) - 6, rh - 4, 'paper'); }
+  for (const q of g.cp) { const qy = Y(q.n); if (qy < top) continue; G.fill(X(q.s) + 3, qy + 2, X(q.s + q.l) - X(q.s) - 6, rh - 4, bad.has(q.s) ? 'rec' : g.demo ? 'mB' : 'amber'); }
+  // where to tap: a place of a bar, the row under the pointer drawn faint
+  if (live) for (const sl of g.slots) {
+    const nx = X(sl), nw = X(Math.min(g.end, sl + (sl >= g.cols[g.cols.length - 1].s ? g.end - sl : g.grain))) - nx;
+    const over = K.mouse.x >= nx && K.mouse.x < nx + nw && K.mouse.y >= top && K.mouse.y < top + rows.length * rh;
+    const at = (/** @type {number} */ my) => rows[Math.max(0, Math.min(rows.length - 1, Math.floor((my - top) / rh)))];
+    if (over) { const n = at(K.mouse.y); G.frame(nx + 3, Y(n) + 2, nw - 6, rh - 4, 'white'); }
+    K.region(nx, top, nw, rows.length * rh, { id: 'fux.place' + sl, cursor: 'hand', cmd: 'course.place', args: { s: sl, n: at(K.mouse.y) }, tip: 'Tap a row to put a note here, tap it again to take it out',
+      click: (/** @type {number} */ mx, /** @type {number} */ my) => C.exec('course.place', { s: sl, n: at(my) }) });
+  }
+  // the playhead
+  const ps = A.playStep(g.lt); if (ps != null && ps >= s0 && ps < g.end) G.fill(X(ps), top, 2, rows.length * rh, 'white');
+  // under each note: the interval it makes with the cantus, green at rest, amber passing, red where a rule breaks
+  const fy = top + rows.length * rh + 12;
+  for (const v of g.verts) K.elide('fux.iv' + v.at, X(v.at) + 2, fy, 24, String(v.num), bad.has(v.at) ? 'rec' : v.kind === 'dissonant' ? 'amber' : 'plus', 'title');
+  g.cols.forEach((/** @type {any} */ col, /** @type {number} */ u) => { if (g.bars[u].tag) K.elide('fux.tag' + u, X(col.s), fy + 18, X(col.s + col.l) - X(col.s), g.bars[u].tag, 'rec', 'small', 'center'); });
+  // the one thing to fix, or what comes next, in words; a step just done: GOOD JOB and what it taught, for a while
+  const praised = !!U.room.praise && Date.now() - U.room.praised < 5000;
+  const say = U.room.finished ? 'The lesson is done. Keep writing, or LEAVE.' : praised ? 'GOOD JOB. ' + U.room.praise : g.demo ? '' : g.say;
+  if (say) { const font = G.tw(say, 'big') <= w - 28 ? 'big' : 'title'; K.elide('fux.say', x + 14, y + h - 16, w - 28, say, praised || g.ok || U.room.finished ? 'plus' : g.issue ? 'amber' : 'white', font); }
 }
 
 const PH = ['GOAL', 'SHOW', 'DO', 'RECAP'];

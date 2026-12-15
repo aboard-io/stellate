@@ -3595,7 +3595,7 @@ module.exports = (H, assert) => {
       C.exec('room.step', { k: 7 }); await tapCmd('room.try'); await tapCmd('chip.add'); await tapCmd('chip.set', a => a.v[1] === 42); assert.strictEqual(U.room.phase, 'recap', 'the chip steps the point');
     });
   };
-  T['lo-res: STUDIOS: MIX\'s one fader, FORM\'s blocks, EAR\'s choices, a part of GENRES on its grid, FUX\'s CHECK and a rack\'s knobs, each by a finger'] = async () => {
+  T['lo-res: STUDIOS: MIX\'s one fader, FORM\'s blocks, EAR\'s choices, a part of GENRES on its grid, FUX\'s grid and a rack\'s knobs, each by a finger'] = async () => {
     const { A, find, tapCmd, sheetRow, pass, inRoom } = roomTools(() => 'lo.rm');
     await inRoom('mix', async () => {
       await tapCmd('room.mix.start'); assert.strictEqual(U.room.phase, 'do');
@@ -3623,9 +3623,11 @@ module.exports = (H, assert) => {
       await sheetRow(kin[0].label, 40); assert.strictEqual(U.room.genre, kin[0].label, 'another genre, by a finger'); assert(H.touched.has('room.genre'));
     });
     await inRoom('fux', async () => {
-      await tapCmd('room.try'); assert.strictEqual(U.lo.tab, 'notes', 'MY TURN: the line is written on NOTES'); U.course.open = 0; LO.go('studios'); H.frames(1);
-      await tapCmd('room.check'); assert(U.room.tries > 0, 'CHECK'); U.course.open = 0; LO.go('studios'); H.frames(1);
-      await tapCmd('lo.tab', a => a.tab === 'notes'); assert.strictEqual(U.lo.tab, 'notes', 'the line is written on NOTES'); LO.go('studios'); H.frames(1);
+      const grid = find(h => h.id === 'lo.rm.fux'); assert(grid, 'FUX\'s grid'); tap(grid.x + 3, grid.y + grid.h / 2); await pass(2);
+      const g = A.fuxGrid('task'); assert(H.touched.has('course.place') && g.cp.length === 1 && g.cp[0].s === 0, 'a tap: a note in bar 1');
+      const n0 = g.cp[0].n; await tapCmd('course.place', a => a.s === 0 && a.n > n0, 2); assert(A.fuxGrid('task').cp[0].n > n0, 'NOTE UP');
+      await tapCmd('room.show', () => true, 2); assert(A.fuxShowing(), 'SHOW ME: the example, once round');
+      await tapCmd('room.next', () => true, 20); assert.strictEqual(U.room.step, 1, 'SKIP');
     });
     await inRoom('acid-line', async () => {
       const kn = find(h => h.cmd === 'design.param'); assert(kn && kn.h >= 26, 'a knob the room chose, as a bar');

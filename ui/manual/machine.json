@@ -243,7 +243,7 @@
   {
    "name": "COURSES",
    "where": "the course word in the console, or COURSES in LO-RES's MORE",
-   "text": "In Counterpoint, follow the cello and write the oboe part through five species after Fux. Choose Map for all 36 exercises. A tick records a past pass. Hear plays the example. Show reveals intervals. Write opens your line. Check marks notes to revisit. New Cantus changes the melody. Stop keeps drafts on this device. Save the song for a separate copy.",
+   "text": "In Counterpoint, follow the cello and write the oboe part through five species after Fux. Choose Map for all 36 exercises. A tick records a past pass. Hear plays the example. Show reveals intervals. Write opens your line. Check marks notes to revisit. New Cantus changes the melody. Stop keeps drafts on this device. Save the song for a separate copy. FUX writes on a grid, each tap checked at once.",
    "cmds": [
     "course.open",
     "course.map",
@@ -259,7 +259,8 @@
     "course.resume",
     "course.forget",
     "course.cantus",
-    "course.mend"
+    "course.mend",
+    "course.place"
    ]
   }
  ],

@@ -385,6 +385,33 @@ module.exports = (H, assert) => {
       C.exec('go.mix'); assert(!A.dj.deck(0).playing, 'silent on another page');
     } finally { A.dj.stopAll(); A.dj.set(0, { pitch: 0, eq: { low: 0 } }); A.dj.set(1, { pitch: 0 }); C.exec('go.arrange'); H.frames(1); }
   };
+  T['rooms: FUX writes the line on its own grid at the species\' grain; the rules run as you tap, the bars that hold are counted, a step done says GOOD and goes on; SHOW ME plays the example and the loop goes on'] = () => inRoom('fux', async () => {
+    const settle = async (/** @type {number} */ k) => { for (let i = 0; i < 200 && (U.room.step !== k || U.room.busy); ++i) { A.roomTick(); await H.tick(1); } H.frames(1); assert.strictEqual(U.room.step, k, 'on to step ' + (k + 1)); };
+    const place = (/** @type {[number, number][]} */ ns) => { for (const [s, n] of ns) C.exec('course.place', { s, n }); const g = A.fuxGrid('task'); A.roomTick(); return g; };
+    assert(A.room().flow, 'a flowing lesson'); H.frames(1);
+    assert(H.hit('room.leave'), 'LEAVE in the header'); assert(!H.hit('room.checkBtn') && !H.hit('room.tryBtn') && !H.hit('course.sCard'), 'no CHECK, no MY TURN, no CARD');
+    assert(H.hit('room.showBtn') && H.hit('room.skipBtn'), 'SHOW ME and SKIP');
+    let g = A.fuxGrid(); assert.strictEqual(g.species, 1); assert.deepStrictEqual(g.slots, g.cols.map((/** @type {any} */ c) => c.s), 'a whole note a bar: a place each');
+    assert(H.hit('fux.place' + g.slots[0]), 'a place to tap'); assert.deepStrictEqual(A.roomScore(), { have: 0, need: 8, word: 'BARS GOOD' });
+    assert.deepStrictEqual(g.cols.map((/** @type {any} */ c) => c.n), [60, 62, 64, 60, 65, 64, 62, 60], 'the cantus of the first phase');
+    g = place([[0, 65]]); assert.strictEqual(g.bars[0].tag, 'CLASH', 'a fourth: a clash, under its bar'); assert(/^Bar 1: a clash/.test(g.say), g.say);
+    g = place([[0, 64]]); assert.strictEqual(g.cp.length, 1, 'another pitch moves the note'); assert(g.bars[0].ok && g.cp[0].l === 8, 'a third, a whole note long');
+    g = place([[0, 64]]); assert.strictEqual(g.cp.length, 0, 'tapped again: taken out');
+    g = place([[0, 64], [8, 65], [16, 67], [24, 64], [32, 69], [40, 67], [48, 65]]); assert.deepStrictEqual(A.roomScore(), { have: 7, need: 8, word: 'BARS GOOD' }); assert.strictEqual(U.room.step, 0, 'not yet');
+    assert.deepStrictEqual(g.verts.map((/** @type {any} */ v) => v.num), [3, 3, 3, 3, 3, 3, 3], 'the interval under each note');
+    place([[56, 64]]); assert(U.room.done[0] && /^Thirds/.test(U.room.praise), 'GOOD, and what it taught'); await settle(1);
+    H.frames(1); assert(H.texts.some(t => /^GOOD JOB/.test(t.s)), 'GOOD JOB, said big');
+    // second species: two places a bar, each note half a bar
+    await C.exec('room.step', { k: 4 }); H.frames(1); g = A.fuxGrid();
+    assert.strictEqual(g.species, 2); assert.strictEqual(g.slots.length, 15, 'two a bar, one at the end'); g = place([[0, 72]]); assert.strictEqual(g.cp[0].l, 4, 'a half note');
+    // fourth species: struck halfway, held over the bar line; the model answer passes and the lesson goes on by itself
+    await C.exec('room.step', { k: 6 }); g = A.fuxGrid(); assert.strictEqual(g.species, 4); assert.deepStrictEqual(g.slots, [4, 12, 20, 28, 36, 44, 52, 56]);
+    g = place([[4, 72], [12, 71], [20, 74], [28, 76], [36, 74], [44, 72], [52, 71]]); assert.deepStrictEqual(g.cp.map((/** @type {any} */ x) => x.l), [8, 8, 8, 8, 8, 8, 8], 'each held over the bar line');
+    g = place([[56, 72]]); assert.deepStrictEqual(g.cp.map((/** @type {any} */ x) => x.l), [8, 8, 8, 8, 8, 8, 4, 8], 'the last but one shortened to meet the last'); assert(g.ok, g.say); await settle(7); assert(U.room.done[6], 'fourth species, done');
+    // SHOW ME: the example on the grid and on the transport, the lesson still yours
+    await C.exec('room.show'); assert(A.fuxShowing() && A.fuxGrid().which === 'example' && U.room.phase === 'do', 'the example, shown');
+    C.exec('room.next'); await settle(8); assert(!A.fuxShowing(), 'SKIP: on, the example put away');
+  });
   T['rooms: FORM builds a song from the band\'s sections, a step at a time, naming the rule still missing; PLAY plays it in your order'] = () => inRoom('form', async () => {
     assert.deepStrictEqual(A.roomBlocks().blocks, ['INTRO', 'VERSE', 'CHORUS', 'BRIDGE', 'SOLO', 'OUTRO'], 'the band\'s sections');
     const put = (/** @type {string[]} */ ks) => { for (const name of ks) C.exec('room.block', { name }); };
