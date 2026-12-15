@@ -49,7 +49,8 @@ number a bar. New code uses it, or `K.form` for rows of them, so the choice is m
 ## 2. Sizes
 
 - A control is `K.H` (18) high. The one primary action of a panel may be 24. Inside a grid or a dense table, 14.
-  No other heights.
+  The one thing to press while music plays (PLAY on a deck, NEXT in a lesson) is 44, a finger's width, and there is
+  at most one such kind of button on a screen. No other heights.
 - Rows are `K.ROW` (22) apart. Gaps are 4 inside a panel, 6 at its edge, 8 between panels.
 - A header is 26 high, a panel's title 18.
 - **Tabular.** Named fields, bars and choices that share a left edge share a name width: the widest name's. So

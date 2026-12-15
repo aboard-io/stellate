@@ -135,9 +135,9 @@ const CELLS = {};
  * only clicks it still works) @param {string} key the button's id @param {string} cmd @param {any} args */
 const pressed = new Set(); // (the buttons whose press has acted and whose click is still to come: drawn anew each frame, so kept here)
 const onPress = (key, cmd, args) => { return { down: () => { pressed.add(key); C.exec(cmd, args); }, click: () => { if (!pressed.delete(key)) C.exec(cmd, args); } }; };
-const playCell = (/** @type {number} */ k) => ({ w: 320, h: 48, name: 'DECK ' + 'AB'[k], draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {boolean} */ live) => {
+const playCell = (/** @type {number} */ k) => ({ w: 320, h: 44, name: 'DECK ' + 'AB'[k], draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {boolean} */ live) => {
   const d = A.dj.deck(k), back = k === 1 && d.playing; // (the record coming in: stopped is back to its start, to drop it again)
-  K.button('room.s.play' + k, x, y, w, 48, { font: 'title', ...onPress('room.s.play' + k, back ? 'dj.cue' : 'dj.play', { deck: k }), cmd: back ? 'dj.cue' : 'dj.play', args: { deck: k }, label: back ? 'BACK TO THE START' : d.playing ? 'STOP ' + 'AB'[k] : 'PLAY ' + 'AB'[k], icon: back ? 'left' : d.playing ? 'stop' : 'play', primary: !d.playing, disabled: !live });
+  K.button('room.s.play' + k, x, y, w, 44, { font: 'title', ...onPress('room.s.play' + k, back ? 'dj.cue' : 'dj.play', { deck: k }), cmd: back ? 'dj.cue' : 'dj.play', args: { deck: k }, label: back ? 'BACK TO THE START' : d.playing ? 'STOP ' + 'AB'[k] : 'PLAY ' + 'AB'[k], icon: back ? 'left' : d.playing ? 'stop' : 'play', primary: !d.playing, disabled: !live });
 } });
 const nudgeCell = (/** @type {number} */ k) => ({ w: 330, name: 'NUDGE ' + 'AB'[k], draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {boolean} */ live) => {
   const bw = Math.floor((w - 10) / 2);

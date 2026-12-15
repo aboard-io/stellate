@@ -121,7 +121,7 @@ function sequencer(x, y, w, h) {
   const t = U.room.track, tr = M.song.tracks[t], drum = !!tr && tr.mode === 3, len = Math.min(16, p.len || 16), ps = V.playStep ? V.playStep(t) : null, at = A.playing() && ps != null ? Math.floor(ps) % (p.len || 16) : -1;
   // on the left: the room's parts (the drum machine, each voice), and PLAY
   const parts = /** @type {{ track: number, label: string }[]} */ (spec.parts || []), pw = parts.length ? 72 : 64;
-  parts.forEach((q, i) => K.button('room.part' + i, x + 6, y + 6 + i * 24, pw, 20, { cmd: 'room.part', args: { t: q.track }, label: String(q.label).toUpperCase(), icon: null, on: q.track === t, col: 'amber', ink: 'ink', font: 'ui' }));
+  parts.forEach((q, i) => K.button('room.part' + i, x + 6, y + 6 + i * 24, pw, 18, { cmd: 'room.part', args: { t: q.track }, label: String(q.label).toUpperCase(), icon: null, on: q.track === t, col: 'amber', ink: 'ink', font: 'ui' }));
   K.button('room.playSeq', x + 6, parts.length ? y + h - 30 : y + Math.round((h - 24) / 2), pw, 24, { cmd: 'room.play', label: A.playing() ? 'STOP' : 'PLAY', icon: A.playing() ? 'stop' : 'play', primary: !A.playing(), font: 'ui' });
   const focus = U.room.phase === 'show' ? U.room.focus : [];
   if (drum) { // the drum machine: a row a pad, a square a step, a click a hit
@@ -138,7 +138,7 @@ function sequencer(x, y, w, h) {
           click: () => { if (U.track !== t) A.selectTrack(t); C.exec('drum.hit', { pad: row.pad, s: s2 }); } }); } });
     return;
   }
-  const keys = /** @type {number[]} */ (spec.keys || []), root = spec.root || 36, kh = keys.length ? 26 : 0;
+  const keys = /** @type {number[]} */ (spec.keys || []), root = spec.root || 36, kh = keys.length ? 28 : 0;
   const cx0 = x + pw + 14, cw = Math.floor((w - (cx0 - x) - 6) / len), sel = U.room.sel;
   for (let s = 0; s < len; ++s) {
     const nx = cx0 + s * cw, n = p.notes.find((/** @type {Note} */ q) => q.s === s), beat = s % 4 === 0;
@@ -162,10 +162,10 @@ function sequencer(x, y, w, h) {
   // the keys: the pitches that sit well in the line (the root and its octaves amber), for the step chosen; and a line rolled for you
   const ky = y + h - kh - 2, rollW = 104, kw = Math.floor((w - (cx0 - x) - 6 - rollW - 8) / keys.length), cur = sel >= 0 ? p.notes.find((/** @type {Note} */ q) => q.s === sel) : null;
   keys.forEach((d, i) => { const n = root + d, home = ((d % 12) + 12) % 12 === 0;
-    K.button('room.key' + i, cx0 + i * kw, ky, kw - 2, 22, { label: NAMES[n % 12] + (Math.floor(n / 12) - 1), icon: null, on: !!cur && cur.n === n, face: home ? 'amber' : undefined, font: 'small',
+    K.button('room.key' + i, cx0 + i * kw, ky, kw - 2, 24, { label: NAMES[n % 12] + (Math.floor(n / 12) - 1), icon: null, on: !!cur && cur.n === n, face: home ? 'amber' : undefined, font: 'small',
       cmd: 'step.pitch', args: { s: Math.max(0, sel), n }, tip: sel >= 0 ? 'Step ' + (sel + 1) + ' plays this pitch' : 'Tap a step first, then its pitch here',
       click: () => { if (sel < 0) { window.S88Host.say('TAP A STEP FIRST, THEN ITS PITCH'); return; } if (U.track !== t) A.selectTrack(t); C.exec('step.pitch', { s: sel, n }); } }); });
-  K.button('room.rollBtn', x + w - rollW - 6, ky, rollW, 22, { cmd: 'room.roll', label: 'ROLL A LINE', font: 'small' });
+  K.button('room.rollBtn', x + w - rollW - 6, ky, rollW, 24, { cmd: 'room.roll', label: 'ROLL A LINE', font: 'small' });
 }
 
 // Show the actual two bars under the playhead. A study can have several
@@ -358,7 +358,7 @@ function fux(spec, r, icon) {
   const live = !g.demo;
   // the head: what is shown, and the bars that hold
   const won = !!U.room.won && !U.room.finished && !g.demo, last = U.room.step >= spec.lesson.length - 1;
-  if (won) K.button('fux.next', x + w - 214, y + 4, 200, 28, { cmd: 'room.next', label: last ? 'FINISH' : 'NEXT EXERCISE', icon: 'right', font: 'title', primary: true });
+  if (won) K.button('fux.next', x + w - 214, y + 2, 200, 24, { cmd: 'room.next', label: last ? 'FINISH' : 'NEXT EXERCISE', icon: 'right', font: 'title', primary: true });
   K.label('fux.head', x + 14, y + 14, w - (won ? 440 : 220), g.demo ? 'WATCH AND LISTEN: THE EXAMPLE, ONCE ROUND' : 'THE CANTUS (OUTLINED) AND YOUR LINE (SOLID)', g.demo ? 'amber' : 'g11', 'ui');
   const lw = 46, gx = x + 14 + lw, gw = w - 28 - lw, top = y + 44, foot = 74, gh = h - (top - y) - foot;
   const rows = /** @type {number[]} */ (g.rows), rh = Math.max(8, Math.min(26, Math.floor(gh / Math.max(1, rows.length)))), s0 = g.cols[0].s, span = Math.max(1, g.end - s0);

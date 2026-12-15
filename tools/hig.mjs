@@ -5,7 +5,7 @@
 //   node tools/hig.mjs --write   record the counts as they are now
 //   node tools/hig.mjs --list    every breach, file:line
 // The rules it can see (the kit's lints see the rest while a page draws):
-//   height   a control whose height is a number off the scale: 14, 18 (K.H) or 24            (HIG 2)
+//   height   a control whose height is a number off the scale: 14, 18 (K.H), 24 or 44            (HIG 2)
 //   offset   a position that is a number added to the page's r.x                              (HIG 2, 5)
 //   colour   col: 'select' written out (a control takes its panel's colour), or a hex colour  (HIG 4)
 //   font     the old font names 'head' and 'label'                                            (HIG 3)
@@ -16,7 +16,7 @@ import { join, relative } from 'node:path';
 
 const ROOT = new URL('..', import.meta.url).pathname, OS = join(ROOT, 'ui/os'), BASE = join(ROOT, 'tools/hig-baseline.json');
 const DIRS = ['hires', 'shell']; // (LO-RES has a finger's sizes, its own scale: lo-kit.js)
-const SCALE = new Set([14, 18, 24]);
+const SCALE = new Set([14, 18, 24, 44]);
 const CONTROLS = /\bK\.(button|field|pick|slider|bar|seg|menuButton|toggle|textField|tabs)\(/g;
 const files = [];
 for (const d of DIRS) (function walk(dir) { for (const n of readdirSync(dir)) { const p = join(dir, n); if (statSync(p).isDirectory()) walk(p); else if (n.endsWith('.js')) files.push(p); } })(join(OS, d));

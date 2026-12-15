@@ -245,7 +245,7 @@ const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 function bassGrid(x, y, w, h, t, bass) {
   const part = bass.find(q => q.track === t) || bass[0];
   const r = K.panel(x, y, w, h, bass.length > 1 ? '' : String(part.label).toUpperCase(), { own: G.TRACK[t % 8], icon: bass.length > 1 ? undefined : 'piano' });
-  if (bass.length > 1) K.tabs('stu.parts', x + 6, y + 1, Math.min(240, w - 12), 16, bass.map(q => ({ id: 'stu.part' + q.track, cmd: 'track.select', args: { t: q.track }, label: String(q.label).toUpperCase(), on: q.track === t })), { col: G.TRACK[t % 8] });
+  if (bass.length > 1) K.tabs('stu.parts', x + 6, y + 1, Math.min(240, w - 12), 18, bass.map(q => ({ id: 'stu.part' + q.track, cmd: 'track.select', args: { t: q.track }, label: String(q.label).toUpperCase(), on: q.track === t })), { col: G.TRACK[t % 8] });
   const p = patOf(t); if (!p) return;
   const len = Math.min(16, p.len || 16), lw = 44, cw = Math.floor((r.w - lw) / len), gx = r.x + lw, foot = 2 * 16 + 4, gh = r.h - foot;
   const ns = p.notes.map((/** @type {Note} */ q) => q.n), low = ns.length ? Math.min(...ns) : 36, lo = clamp(Math.floor(Math.min(low, 36) / 12) * 12, 24, 60) - 2, rows = 25, rh = gh / rows;
