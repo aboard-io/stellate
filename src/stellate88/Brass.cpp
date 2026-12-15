@@ -16,7 +16,7 @@
 #include "Model.h"
 
 #ifdef BRASS_FIT // (tools/brass_play.cpp: the tables and the second mode set from outside, to fit them)
-extern double brassFitLipr, brassFitTune, brassFitR2, brassFitK2, brassFitKick, brassFitKickT, brassFitQ;
+extern double brassFitLipr, brassFitTune, brassFitR2, brassFitK2, brassFitKick, brassFitKickT, brassFitQ, brassFitHvn;
 #endif
 
 namespace s88 {
@@ -51,12 +51,18 @@ const HornDef HORNS[5] = {
 // and how much the bell's beaming lifts the highs toward the listener (as a ratio, at most)
 const double BELL_R[5] = { 0.062, 0.076, 0.108, 0.155, 0.215 };
 const double DIR_G[5] = { 4, 4, 4, 1, 2 };
+#ifdef BRASS_FIT
+#define HVN float(brassFitHvn)
+#else
+constexpr float HVN = 0.15f;
+#endif
 
 // the operator's memory: the bore (up to 2040 samples a round trip at the model's own rate) and the four sections
 // of the steepening, 64 each
 const Line BORE { 0, 2047 };
-const Line NL[4] = { { 2048, 63 }, { 2112, 63 }, { 2176, 63 }, { 2240, 63 } };
-constexpr int NLD = 16;         // each section's own delay (samples), its pressure's push taken about it
+constexpr int NSEC = 2;         // the sections
+const Line NL[NSEC] = { { 2048, 127 }, { 2176, 127 } };
+constexpr int NLD = 32;         // each section's own delay (samples), its pressure's push taken about it
 constexpr double MAXD = 1990;   // the longest bore read
 
 // a complex number, for the bore's response (the tuning: at a note's start or a change of fingering, not a sample)
@@ -112,10 +118,12 @@ struct Brass {
     WallLoss loss;
     float g = 0.99f, rel = 1, relG = 1, q = 0;
     // the steepening: the pressure's push a section (samples a kPa), each section's last delay
-    float nlK = 0, nlD[4] = { NLD, NLD, NLD, NLD };
+    float nlK = 0, nlD[NSEC] = {};
     // the note: its key and pitch at the start, the fingering (slot, semitones of valve or slide), the tuned pitch
     int note0 = 60, note = -1, slot = 2, vSemis = 0, oct = 1;
     double hz0 = 440, keyHz = 440, tunedHz = 0, fOpen = 116.54, fsV = 48000;
+    double refHz = 0, refTau = 0; // (the last full search of the bore: where, and the delay its filters add)
+    int refSlot = 0;
     float side = 0; // (the horn's B-flat side: 1)
     // what leaves: the bell's high-pass, the mute (or the horn's hand), a DC blocker, the level
     float dcX = 0, dcY = 0, dcR = 0.999f, gain = 1, o0 = 0, o1 = 0;
@@ -217,7 +225,7 @@ void control(Mem m, const Ctl& c, bool first, int model) {
         const HornDef& H = *S.h;
         const double dMax = c.sr / (H.fOpen * s88m::pow(2.0, -H.maxV / 12.0));
         int K = 1;
-        while (c.sr / K > 50000 || dMax / K > MAXD - 4 * NLD - 8) ++K;
+        while (c.sr / K > 50000 || dMax / K > MAXD - NSEC * NLD - 8) ++K;
         const int below = H.lo - c.note, kOct = below > 0 ? (below + 11) / 12 : 0;
         S.oct = 1 << (kOct > 3 ? 3 : kOct);
         S.K = K * S.oct;
@@ -288,7 +296,18 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     const double boreHz = target * s88m::pow(2.0, -tCents / 1200);
     // ---- tune the bore when the pitch it is to sound has moved (more than a cent)
     if (first || std::fabs(1200 * s88m::log2(target / (S.tunedHz > 0 ? S.tunedHz : 1))) > 1 || slur) {
-        const double D = tuneBore(S, boreHz, S.slot, Cm, Mm) - 4 * NLD;
+        // (a small move of the slide, its vibrato: the loop's whole delay at the resonance scaled with the period, what
+        // the filters add held; within 60 cents of the last full search this is within a cent of it, at a fortieth of
+        // the cost)
+        double D;
+        const int nS = S.slot < 1 ? 1 : S.slot;
+        if (!first && !slur && S.refHz > 0 && S.refSlot == S.slot && std::fabs(1200 * s88m::log2(boreHz / S.refHz)) < 60)
+            D = nS * fs / boreHz - S.refTau - NSEC * NLD;
+        else {
+            const double Df = tuneBore(S, boreHz, S.slot, Cm, Mm);
+            S.refHz = boreHz; S.refSlot = S.slot; S.refTau = nS * fs / boreHz - Df;
+            D = Df - NSEC * NLD;
+        }
         const double Dc = D < 3 ? 3 : D > MAXD ? MAXD : D;
         if (first) { S.dA = S.dB = S.dT = Dc; S.hX = 0; S.moving = false; }
         else if (H.slide) S.dT = Dc; // (the slide glides there)
@@ -343,7 +362,7 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     // Blackstock: dx/dt = c + beta u, beta = 1.2; u = p / (rho c), so a kPa moves the wave by L / c * 1.2 / 142 of its
     // travel), scaled by BRASS (50 the physics, 0 none, 100 twice)
     const float BR = clip(o.damp / 50, 0, 2);
-    S.nlK = float(H.bpot * H.len / C_AIR * fs * 1.2 / 142 / 4 * double(BR) * 1.5);
+    S.nlK = float(H.bpot * H.len / C_AIR * fs * 1.2 / 142 / NSEC * double(BR) * 1.5);
     // ---- a new note: the tongue, the accent
     if (first) {
         S.vel = vel;
@@ -497,7 +516,8 @@ float core(Brass& S, float* b, float pmod) {
     if (A < 0) ub = -ub;
     float u = clip(ub, -30, 30);
     // the air's turbulence, a flow in step with the flow
-    u += 0.015f * (u > 0 ? u : -u) * S.airBp.run(S.rng.bi());
+    const float air = S.airBp.run(S.rng.bi());
+    u += 0.015f * (u > 0 ? u : -u) * air;
     const float pcN = clip(b0 + a * u, -40, 40);
     const float utN = Kk + G * pcN;
     S.pc = pcN; S.ut = utN; S.u1 = u; S.q1 = q;
@@ -519,7 +539,10 @@ float core(Brass& S, float* b, float pmod) {
     // ---- the wave leaves the throat, steepening along the cylinder: each section reads its line a little sooner where
     // the pressure is high (the peaks travel faster), never so much that a later sample overtakes an earlier (a shock)
     float pp = clip(q + utN, -60, 60);
-    for (int i = 0; i < 4; ++i) {
+    // (a valve part way: the air squeezes past the half-open port, and hisses there, in the bore: its noise follows
+    // the flow and is most at half way)
+    if (S.hv > 0.001f) pp += HVN * S.hv * (1 - S.hv) * 4 * (utN > 0 ? utN : -utN) * air;
+    for (int i = 0; i < NSEC; ++i) {
         wr(b, NL[i], S.w, snap0(pp));
         const float est = rd(b, NL[i], S.w, NLD);
         float d = float(NLD) - S.nlK * est;

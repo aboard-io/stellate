@@ -8,7 +8,7 @@
 // legato: the key changes, the breath goes on), vib=hz:cents (a pitch LFO); time=1 prints ns a sample to stderr, probe=1
 // the lips' and the mouthpiece's ranges over the held part
 #define BRASS_FIT
-double brassFitLipr = 0, brassFitTune = -1e9, brassFitR2 = 0, brassFitK2 = -1e9, brassFitKick = -1e9, brassFitKickT = 0, brassFitQ = 0;
+double brassFitLipr = 0, brassFitTune = -1e9, brassFitR2 = 0, brassFitK2 = -1e9, brassFitKick = -1e9, brassFitKickT = 0, brassFitQ = 0, brassFitHvn = 0.15;
 #include "Brass.cpp" // (the model compiled here: a change to it needs no new library; its symbols take the library's place)
 #include "Kinds.h"
 #include "Model.h"
@@ -65,6 +65,7 @@ int main(int argc, char** argv) {
         else if (k == "kick") brassFitKick = x;
         else if (k == "kickT") brassFitKickT = x;
         else if (k == "q") brassFitQ = x;
+        else if (k == "hvn") brassFitHvn = x;
         else if (k == "ramp") { Ramp r; char f[16] = {}; std::sscanf(v.c_str(), "%15[^:]:%lf:%lf:%lf:%lf", f, &r.t0, &r.t1, &r.v0, &r.v1); r.f = f; ramps.push_back(r); }
         else if (k == "slur") { double t; int n; std::sscanf(v.c_str(), "%lf:%d", &t, &n); slurs.push_back({ t, n }); }
         else if (k == "vib") std::sscanf(v.c_str(), "%lf:%lf", &vibHz, &vibC);
