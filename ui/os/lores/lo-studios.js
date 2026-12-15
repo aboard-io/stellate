@@ -77,6 +77,8 @@ const turn = k => { const log = k.min > 0 && k.max / k.min >= 100;
   return { at: (/** @type {number} */ v) => Math.round(100 * (log ? Math.log(K.clamp(v, k.min, k.max) / k.min) / Math.log(k.max / k.min) : k.max > k.min ? (K.clamp(v, k.min, k.max) - k.min) / (k.max - k.min) : 0)),
     to: (/** @type {number} */ t) => { t = K.clamp(t / 100, 0, 1); return log ? k.min * Math.pow(k.max / k.min, t) : k.min + (k.max - k.min) * t; } }; };
 const num = (/** @type {number} */ v) => Math.abs(v) >= 1000 ? (v / 1000).toFixed(1) + 'K' : String(+(+v).toPrecision(3));
+/** a count and its noun, the noun plural but for one: many(1, 'JACK') is "1 JACK" */
+const many = (/** @type {number} */ n, /** @type {string} */ w) => n + ' ' + w + (n === 1 ? '' : 'S');
 /** @param {MicroGraph} g @param {boolean} live @returns {any[]} */
 function rackRows(g, live) {
   const R = A.rackOf(g, 'VOICE'), wire = U.design.wire, rows = /** @type {any[]} */ ([]);
@@ -86,7 +88,7 @@ function rackRows(g, live) {
   if (from) rows.push({ text: 'Now tap an input for ' + name(from) + '.', col: 'amberDk' }, B('design.rackTake', { from: from.node, out: from.port }, 'PUT THE CABLE DOWN', null, { tip: 'Patch nothing' }));
   for (const m of R.modules) {
     const open = U.design.rackOpen === m.name, n = m.jacks.filter(j => j.wired).length;
-    rows.push(B('design.rackFind', { name: m.name }, m.name + (open ? '' : ' · ' + m.knobs.length + ' KNOBS · ' + m.jacks.length + ' JACKS'), open ? 'down' : 'right', { on: open, align: 'left', tip: open ? 'Close ' + m.name : 'Open its knobs and jacks' + (n ? ', ' + n + ' plugged' : '') }));
+    rows.push(B('design.rackFind', { name: m.name }, m.name + (open ? '' : ' · ' + many(m.knobs.length, 'KNOB') + ' · ' + many(m.jacks.length, 'JACK')), open ? 'down' : 'right', { on: open, align: 'left', tip: open ? 'Close ' + m.name : 'Open its knobs and jacks' + (n ? ', ' + n + ' plugged' : '') }));
     if (!open) continue;
     for (const [i, k] of m.knobs.entries()) { const tr = turn(k), a = { id: k.node, name: k.param };
       rows.push({ draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => LO.bar('lo.rk.k' + i, x, y, w, h, { cmd: 'design.param', args: a, get: () => tr.at(k.value), set: (/** @type {number} */ v) => C.exec('design.param', Object.assign({ value: tr.to(v) }, a)), min: 0, max: 100, def: tr.at(k.def), step: 1, fmt: () => num(k.value), tip: m.name + ' ' + k.name, disabled: !live }, k.name, 'amber') }); }

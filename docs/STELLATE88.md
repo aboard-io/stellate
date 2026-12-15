@@ -8029,7 +8029,9 @@ the driver and two 921Bs, a 921, noise, a CP3, the 904A, two 911s, the 911A, a 9
 a third 911, a second 902, a second multiple, the 905 and the 956. `cabinet55(r, rate)`: thirty, adding the 960 and
 962, the 961, the 984, the 914 and the 912. Its helpers: `unpatch(jack)`, `cabnode(module, part)` (a module's node by
 name, to set a knob), `seqrow(row, tune)` (a 960 row's eight knobs) and `ladderalone(c, cutoff, regen)` (the 904A
-out of the coupler). Which modules each cabinet held follows the catalogues as remembered, not checked against one.
+out of the coupler). Which modules each cabinet held follows the catalogues as remembered, not checked against one. Each
+cabinet's rows are the rack's rows (`row`, 49.9): the 15 in two, the 35 and the 55 in three, so the RACK view draws
+them as the cabinet stood. The studio's tile is `studioCabinet`, a black cabinet of two rows with a cable across.
 
 Racks, each run from an empty machine (node tools/spl.js ui/spl/racks/NAME.spl): `cabinet-15`, `cabinet-35` and
 `cabinet-55`, each patched as a default voice, and five classic patches on the 55: `cabinet-55-bass` (three
@@ -8144,6 +8146,11 @@ full cabinet with one word, `cabinet200(r)`: twenty panels, unpatched, returned 
 `c.lpg1`, `c.lpg2`, `c.filt`, `c.shift`, `c.spec`, `c.dly`, `c.mix`), each the module's own word's jacks. A panel
 without cables costs nothing, but the 277 and the 207 put their BBD and SPRING inserts on the track as they are made,
 so `norepeats()` takes the BBD off again for a patch that leaves the 277 out.
+
+Integrated with 49.8 to 49.10 (2026-12-15): `cabinet200` makes three rows (controllers, sources, shapers) with
+`row`, so the RACK view draws the cabinet in three rows that FIT shows whole; WEST 200's tile is `studioWest200`, a
+cream cabinet of two rows with a fold and coloured jacks. On LO-RES a rack module's row counts its knobs and jacks
+in the singular for one.
 
 What bounds a patch is not the instructions (the cabinet's default voice is 240 of 512) but a voice's 192 values: the
 knobs, constants and block memories (a 245 takes about 38, a 246 about 49, each gate of a 292 7, a 291 15). Two

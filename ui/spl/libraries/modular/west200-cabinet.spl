@@ -10,8 +10,8 @@ use "west200"
 # THE 200 CABINET, twenty panels. Controllers: the 218 touch keys, two 281 quad function generators, the 245 and 246
 # sequencers, the 266 source of uncertainty, the 280 envelope, the 257 processor and the 256 CV mixer. Sources: two
 # 259 complex oscillators, two 258 dual oscillators. Shapers: two 292 quad gates, the 291 filter, the 285 shifter,
-# the 296 spectral processor, the 277 delay and the 207 mixer. Returns {keys, fn1, fn2, seq, long, dice, env, proc,
-# cvs, cx1, cx2, duo1, duo2, lpg1, lpg2, filt, shift, spec, dly, mix}
+# the 296 spectral processor, the 277 delay and the 207 mixer, each group a row of the rack. Returns {keys, fn1,
+# fn2, seq, long, dice, env, proc, cvs, cx1, cx2, duo1, duo2, lpg1, lpg2, filt, shift, spec, dly, mix}
 def cabinet200(r)
   let c = {}
   c.keys = keys218(r, "218 TOUCH KEYS")
@@ -23,10 +23,12 @@ def cabinet200(r)
   c.env = envelope280(r, "280 ENVELOPE", 0.01, 0.2, 0.6)
   c.proc = processor257(r, "257 PROCESSOR")
   c.cvs = cvmixer256(r, "256 CV MIXER")
+  row(r)
   c.cx1 = complex259(r, "259 COMPLEX 1")
   c.cx2 = complex259(r, "259 COMPLEX 2")
   c.duo1 = osc258(r, "258 DUAL OSC 1")
   c.duo2 = osc258(r, "258 DUAL OSC 2")
+  row(r)
   c.lpg1 = gates292(r, "292 GATES 1")
   c.lpg2 = gates292(r, "292 GATES 2")
   c.filt = filter291(r, "291 FILTER")
