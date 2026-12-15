@@ -1349,6 +1349,45 @@ K.list = (id, x, y, w, h, o) => {
   return sc;
 };
 
+// ======================================================================= a step grid
+// K.stepGrid(id, x, y, w, h, o): o.cols steps across, o.rows lanes down, each cell a whole number of pixels (what is left
+// of w and h past them is not drawn). A beat's first step is a shade lighter (o.starts: the steps of a bar a beat starts
+// on; o.steps: a bar's steps), a white line between bars. o.cell(c, r) says what is in a cell: '' nothing, 'x' a hit (a
+// small block), 'X' a note or an accent (the whole cell, a white line on top), '-' a note held on from the cell before
+// (joined to it). o.ghost(c, r): an outline under (what a variation was made from). Drawn in o.col, the owner's colour.
+// The cell under the pointer is framed. A press calls o.down(c, r, key); a drag goes on to o.drag(c, r, key) for every
+// cell it passes, a column at a time (along the press's row when o.lane), and o.up() when let go; key names the gesture
+// (one undo step). o.cmd or o.cmds, the commands those run; o.tip(c, r) the cell's tip, o.tipAll the grid's.
+// Returns where its cells are: { x, y, w, h, cw, ch }.
+K.stepGrid = (id, x, y, w, h, o) => {
+  const cols = Math.max(1, o.cols), rows = Math.max(1, o.rows), cw = Math.max(2, Math.floor(w / cols)), ch = Math.max(2, Math.floor(h / rows)), gw = cw * cols, gh = ch * rows;
+  const steps = o.steps || cols, starts = o.starts || [0], col = o.col || 'amber';
+  G.fill(x - 1, y - 1, gw + 1, gh + 1, 'ink');
+  for (let r = 0; r < rows; ++r) for (let c = 0; c < cols; ++c) G.fill(x + c * cw, y + r * ch, cw - 1, ch - 1, starts.includes(c % steps) ? 'g5' : 'g3');
+  for (let c = steps; c < cols; c += steps) G.fill(x + c * cw - 1, y, 1, gh, 'white');
+  for (let r = 0; r < rows; ++r) for (let c = 0; c < cols; ++c) {
+    const cx = x + c * cw, cy = y + r * ch;
+    if (o.ghost && o.ghost(c, r)) G.frame(cx, cy, cw - 1, ch - 1, 'g8');
+    const v = o.cell(c, r);
+    if (v === 'x') G.fill(cx + 1 + (cw > 6 ? 1 : 0), cy + 2, Math.max(1, cw - (cw > 6 ? 5 : 3)), Math.max(1, ch - 5), col);
+    else if (v === 'X') { G.fill(cx, cy + 1, cw - 1, ch - 3, col); G.fill(cx, cy + 1, cw - 1, 1, 'white'); }
+    else if (v === '-') G.fill(cx - 1, cy + 1, cw, ch - 3, col);
+  }
+  /** the cell at a point, held inside the grid @param {number} mx @param {number} my */
+  const at = (mx, my) => ({ c: clamp(Math.floor((mx - x) / cw), 0, cols - 1), r: clamp(Math.floor((my - y) / ch), 0, rows - 1) });
+  const over = K.over(x, y, gw, gh) ? at(K.mouse.x, K.mouse.y) : null;
+  if (over) G.frame(x + over.c * cw - 1, y + over.r * ch - 1, cw + 1, ch + 1, 'white');
+  K.region(x, y, gw, gh, { id, cursor: 'finger', cmd: o.cmd, cmds: o.cmds, tip: over && o.tip ? o.tip(over.c, over.r) : o.tipAll || 'Click a step',
+    down: (mx, my) => { const d = /** @type {KitDrag} */ (K.drag), p = at(mx, my); d.sg = { c: p.c, r: p.r, key: id + ':' + d.t0 }; if (o.down) o.down(p.c, p.r, d.sg.key); },
+    move: (mx, my) => { const d = /** @type {KitDrag} */ (K.drag), s = d && d.sg; if (!s || !o.drag) return; const p = at(mx, my), r = o.lane ? s.r : p.r;
+      if (p.c === s.c && r === s.r) return;
+      const by = p.c > s.c ? 1 : p.c < s.c ? -1 : 0;
+      for (let c = s.c + by; by && c !== p.c; c += by) o.drag(c, r, s.key);
+      o.drag(p.c, r, s.key); s.c = p.c; s.r = r; },
+    up: () => { if (o.up) o.up(); } });
+  return { x, y, w: gw, h: gh, cw, ch };
+};
+
 // ======================================================================= the scroll bar (one for the machine)
 // Whatever scrolls (a list, the piano roll's rows and steps, the disk box, the strip of frames, LO-RES's lists) has
 // this bar beside it, and no view draws a position of its own (tests/ui/scroll.js). The DMAOS bevel: a dithered well,

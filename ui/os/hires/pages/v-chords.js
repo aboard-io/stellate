@@ -61,6 +61,18 @@ V.chordEditor = (x, y, w, walked) => {
   return 48;
 };
 
+// ======================================================================= a chord on a lane (ARRANGE's, GENRE DESIGN's)
+// a block from x0, ww wide, in a lane at y of height h: its name, where it fits inside the view gx..gx+gw; the chosen one
+// blue; the first time round a sequence a shade lighter (alt: every other chord), with a handle at its right edge
+// for its length; its later times round plain
+/** @param {number} x0 @param {number} y @param {number} ww @param {number} h @param {string} nm @param {boolean} sel @param {boolean} first @param {boolean} alt @param {number} gx @param {number} gw */
+V.chordBlock = (x0, y, ww, h, nm, sel, first, alt, gx, gw) => {
+  G.fill(x0 + 1, y + 3, ww - 2, h - 6, sel ? 'select' : first ? (alt ? 'wellLine2' : 'wellBar') : 'wellLine'); G.fill(x0, y + 3, 1, h - 6, 'amber');
+  if (first) G.fill(x0 + ww - 3, y + 6, 2, h - 12, 'wellText'); // the length handle
+  const f = G.tw(nm, 'ui') <= ww - 6 ? 'ui' : 'small', vx = Math.max(x0 + 3, gx + 2);
+  if (G.tw(nm, f) <= Math.min(x0 + ww, gx + gw) - vx - 2) G.text(vx, y + h / 2, nm, sel ? 'white' : 'wellHi', f);
+};
+
 // ======================================================================= the chord lane on ARRANGE
 // sections: [{k, start (bars), bars}], bx(bar) -> x; returns nothing, draws blocks in the timeline's viewport
 /** @param {number} x @param {number} y @param {number} h @param {number} gx @param {number} gw @param {number} labW @param {(bar: number) => number} bx
@@ -78,10 +90,7 @@ V.chordLane = (x, y, h, gx, gw, labW, bx, bw, b0, visBars, hwheel, vwheel) => {
       const ch = pr.chords[i], b = Math.min(ch.beats, len - beat), x0 = bx(starts[k] + beat / 4), ww = b * bw / 4;
       const first = beat < pr.chords.reduce((a, q) => a + q.beats, 0), sel = U.chords.p === p && U.chords.sel === i && first;
       if (x0 + ww >= gx && x0 <= gx + gw) {
-        G.fill(x0 + 1, y + 3, ww - 2, h - 6, sel ? 'select' : first ? (i % 2 ? 'wellLine2' : 'wellBar') : 'wellLine'); G.fill(x0, y + 3, 1, h - 6, 'amber');
-        if (first) G.fill(x0 + ww - 3, y + 6, 2, h - 12, 'wellText'); // the length handle
-        const nm = H.name(ch, s), f = G.tw(nm, 'ui') <= ww - 6 ? 'ui' : 'small', vx = Math.max(x0 + 3, gx + 2);
-        if (G.tw(nm, f) <= Math.min(x0 + ww, gx + gw) - vx - 2) G.text(vx, y + h / 2, nm, sel ? 'white' : 'wellHi', f);
+        V.chordBlock(x0, y, ww, h, H.name(ch, s), sel, first, i % 2 === 1, gx, gw);
         blocks.push({ k, p, i, x0, ww, first });
       }
       beat += b; if (beat >= len) break;

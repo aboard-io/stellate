@@ -53,6 +53,10 @@ interface S88ScreenApi {
   /** the chord picked, as a strip to edit: its height (0: none picked) */
   fifths(r:Rect,compact?:boolean):void;
   chordEditor(x: number, y: number, w: number): number;
+  /** a chord as a block on a lane (ARRANGE's chord lane, GENRE DESIGN's): its name where it fits in the view gx..gx+gw */
+  chordBlock(x0: number, y: number, ww: number, h: number, nm: string, sel: boolean, first: boolean, alt: boolean, gx: number, gw: number): void;
+  /** a section on a timeline (ARRANGE's scene lane, GENRE DESIGN's form): its block, ghost or chosen, and its grip */
+  sectionBlock(xx: number, sy: number, ww: number, sh: number, col: string, ghost: boolean, sel: boolean): void;
   /** ARRANGE's chord lane: each section's chords as blocks along the timeline */
   chordLane(x: number, y: number, h: number, gx: number, gw: number, labW: number, bx: (bar: number) => number, bw: number, b0: number, visBars: number,
     hwheel: (px: number, e?: PointerInfo) => void, vwheel: (d: number, shift?: boolean) => void): void;

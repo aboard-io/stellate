@@ -595,6 +595,12 @@ interface S88AppApi {
   designGenreLibItems(): MenuItem[];
   /** your genres read again and handed to the band */
   designGenreSync(): Promise<unknown>;
+  /** GENRE DESIGN's HEAR: what is being auditioned (i the section looped, null the whole sketch), or null */
+  designGenreHearing(): { i: number | null } | null;
+  /** HEAR's audition ended: the song as it was before (false when none) */
+  designGenreHearEnd(): boolean;
+  /** a song read as a genre draft (NEW GENRE FROM THIS SONG) */
+  designGenreOfSong(song: SongData): BandGenre;
   designGenreScript(g: BandGenre, o?: { drums?: string, themes?: string, cycles?: boolean, run?: string }): string; designGenreFile(name: string): string;
   DESIGN_GENRE: {
     LANES: string; LANE_NAMES: string[]; THEMES: string[]; MEMBERS: string[]; ROWS: string[]; KEYS: string[]; DEGREES: string[]; SECTIONS: string[];
@@ -612,6 +618,15 @@ interface S88AppApi {
   designGenreSeq: {
     VIEWS: string[]; SEQS: string[]; VAR_KINDS: string[]; DRUM_KINDS: string[]; kindsOf(t: number): string[]; EACH: number[]; EACH_NAMES: string[]; CURVES: string[]; LIFTS: string[]; VAR_N: Record<string, [number, number, number]>; ROLES: string[]; SEC_BARS: number[]; SEC_REPS: number[]; SEC_KEEP: number[];
     varsOf(g: BandGenre, t: number): BandVar[]; seqText(g: BandGenre, t: number, v: number): string; seqName(g: BandGenre, t: number, v: number): string; secsOf(g: BandGenre): BandGenreSection[];
+  };
+  /** GENRE DESIGN's named parts (section 49): the default progression names, the chairs, the most of a kind; a
+   * progression typed and said (I VI:MIN IV V:7*2); every genre's parts filled in; the section picked (-1 none); what
+   * a section of the draft plays */
+  designGenreParts: {
+    PROG_NAMES: string[]; CHAIRS: string[]; PART_MAX: number; chordsOf(text: string): BandGenreChord[] | null; chordsText(chords: BandGenreChord[], bpb: number): string;
+    partsOf(g: BandGenre): BandGenreParts; selSec(): number; playsOf(i: number): BandSectionParts | null;
+    /** the sections FROM THE FORM would give the genre (its FORM's, its chances kept) */
+    formSecs(g: BandGenre): BandGenreSection[];
   };
   /** the song HEAR IT makes at GENRE DESIGN's seed: its sections, bars, tempo, and each theme's variation (0 the theme) */
   designGenreForm(): BandFormShown | null;
