@@ -152,7 +152,7 @@ const scoreOf = c => {
       return count(Math.max(0, ...at.values()), c.n, 'NOTES IN THE CHORD'); }
     case 'half': { const rules = [kindOf(cell(P_HALF, 0)) === 'kick', kindOf(cell(P_HALF, 8)) === 'snare' && kindOf(cell(P_HALF, 4)) !== 'snare' && kindOf(cell(P_HALF, 12)) !== 'snare'];
       return count(rules.filter(Boolean).length, rules.length, 'HITS IN PLACE'); } // (a snare on 5 or 13 too is not half-time: the hint says so)
-    case 'switch': { const b = plan(), rules = [b.slice(0, 4).every(x => x === 'R'), b.slice(4).includes('H'), b[BLOCKS - 1] === 'R'];
+    case 'switch': { const b = plan(), rules = [b.slice(0, 4).every(x => x === 'R'), b[4] === 'H', b[5] === 'H', b[BLOCKS - 1] === 'R'];
       return count(rules.filter(Boolean).length, rules.length, 'PARTS OF THE PLAN'); }
   }
   return null;
@@ -161,7 +161,7 @@ const scoreOf = c => {
 A.roomDnbHint = () => {
   const st = step(), c = st && st.check; if (!c || !c.dnb) return '';
   if (c.dnb === 'half') { if (kindOf(cell(P_HALF, 0)) !== 'kick') return 'A KICK ON CELL 1'; if (kindOf(cell(P_HALF, 8)) !== 'snare') return 'A SNARE ON CELL 9'; if (kindOf(cell(P_HALF, 4)) === 'snare' || kindOf(cell(P_HALF, 12)) === 'snare') return 'NO SNARE ON 5 OR 13'; }
-  if (c.dnb === 'switch') { const b = plan(); if (!b.slice(0, 4).every(x => x === 'R')) return 'THE FIRST FOUR BLOCKS ROLL'; if (!b.slice(4).includes('H')) return 'MAKE BLOCK 5 OR 6 HALF'; if (b[BLOCKS - 1] !== 'R') return 'THE LAST BLOCK ROLLS'; }
+  if (c.dnb === 'switch') { const b = plan(); if (!b.slice(0, 4).every(x => x === 'R')) return 'THE FIRST FOUR BLOCKS ROLL'; if (b[4] !== 'H' || b[5] !== 'H') return 'MAKE BLOCKS 5 AND 6 HALF'; if (b[BLOCKS - 1] !== 'R') return 'THE LAST BLOCK ROLLS'; }
   return '';
 };
 

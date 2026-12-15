@@ -542,7 +542,7 @@ function flowTick() {
   if (U.room.finished) return;
   if (!A.roomMet()) { U.room.pre = 0; U.room.won = 0; return; }
   if (U.room.won) return; // (an exercise done, still going round: NEXT moves on, when you have heard enough)
-  const st0 = spec.lesson[U.room.step], heardIt = !!st0 && !!st0.check && st0.check.listened != null;
+  const st0 = spec.lesson[U.room.step], heardIt = !!st0 && !!st0.check && (st0.check.listened != null || !!st0.check.waits); // (waits: a step done, then heard round until NEXT: TAPE's two loops)
   if (!U.room.touches && !U.room.keys && !heardIt && !(U.room.pre && Date.now() - U.room.t0 > 1200)) return;
   const k = U.room.step, st = spec.lesson[k], secs = Math.round((Date.now() - U.room.t0) / 1000);
   U.room.stats[k] = { touches: U.room.touches, secs }; U.room.done[k] = true;

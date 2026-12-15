@@ -369,6 +369,10 @@ end
 def tapelisten(goal, controls, set, show, ask, secs, recap)
   return {goal: goal, show: [tapeshow(show)], ask: ask, check: listened(secs), recap: recap, controls: controls, set: set}
 end
+# a tape step that is done, then heard: when CHECKS are met it says GOOD and waits for a big NEXT
+def tapehear(goal, controls, set, show, ask, checks, recap)
+  return {goal: goal, show: [tapeshow(show)], ask: ask, check: {tape: checks, waits: true}, recap: recap, controls: controls, set: set}
+end
 
 # ---- chords: four places, a chord each, from numerals (the "chords" surface)
 
@@ -483,6 +487,10 @@ end
 # a tune step: what you are after, what to do, WHAT the notes must do, the idea to keep
 def tunestep(goal, ask, what, recap)
   return {goal: goal, show: [tuneshow(what)], ask: ask, check: tuned_as(what), recap: recap, melody: what}
+end
+# a tune step that is done, then heard: when WHAT is met it says GOOD and goes round until NEXT
+def tunehear(goal, ask, what, recap)
+  return {goal: goal, show: [tuneshow(what)], ask: ask, check: {melody: what, waits: true}, recap: recap, melody: what}
 end
 
 # ---- a step, and the controls a room shows big

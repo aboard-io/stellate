@@ -228,7 +228,7 @@ A.roomKinds.melody = {
   loop() {
     const now = Date.now(), b = JSON.stringify(bedOf());
     if (b !== mel.was) { mel.was = b; mel.heard = 0; } // (another bed or mode: heard from now)
-    if (A.playing() && !U.room.busy) mel.heard += Math.min(250, now - (mel.at || now)); mel.at = now;
+    if (A.playing() && !mel.demo) mel.heard += Math.min(250, now - (mel.at || now)); mel.at = now; // (not U.room.busy: the room holds it while this runs)
     if (!A.playing() && !(A.chart && A.chart().state === 'PLAYING')) C.exec('transport.play');
   },
   close() { mel.demo = 0; },
@@ -299,7 +299,7 @@ C.defs('studios', [
     run: () => { touched(); mel.rolls++; const ns = tune().filter(q => q.s >= BAR || q.s + q.l > BAR); mel.sel = -1; return notesOps(ns.filter(q => q.s >= BAR).concat(rollMotif(mel.rolls))); } },
   { id: 'room.melody.copy', args: {}, label: 'COPY 1-4 TO 5-8', icon: 'dup', tip: 'Make the tune eight bars: bars 1 to 4 played again as 5 to 8',
     when: () => on() && tune().some(q => q.s < 4 * BAR), whyNot: () => 'Write bars 1 to 4 first', gen: () => ({}),
-    run: () => { touched(); const ns = tune().filter(q => q.s < 4 * BAR), first = ns.map(q => ({ s: q.s, n: q.n, l: Math.min(q.l, 4 * BAR - q.s) })); mel.half = 1;
+    run: () => { touched(); const ns = tune().filter(q => q.s < 4 * BAR), first = ns.map(q => ({ s: q.s, n: q.n, l: Math.min(q.l, 4 * BAR - q.s) })); mel.half = 0;
       return barsOps(8).concat(notesOps(first.concat(first.map(q => ({ s: q.s + 4 * BAR, n: q.n, l: q.l }))))); } },
   { id: 'room.melody.bars', args: { n: 'int' }, label: (c, a) => a.n === 8 ? '8 BARS' : '4 BARS', noIcon: 'its number', tip: (c, a) => a.n === 8 ? 'Make the tune eight bars long' : 'Make the tune four bars long. Bars 5 to 8 are kept',
     when: (c, a) => on() && (a.n === 4 || a.n === 8) && a.n !== bars(), whyNot: () => 'It is that long', on: (c, a) => bars() === a.n, gen: () => ({ n: 8 }),

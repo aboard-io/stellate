@@ -32,9 +32,9 @@ let room = {
       "A singer has to breathe. A rest before each phrase gives the tune its sentences."),
     tunestep("Eight bars", "Press COPY 1-4 TO 5-8. Then change bar 4 so that it ends away from home.", "eight",
       "The first ending leaves the question open, the second comes home. Eight bars make a verse."),
-    tunestep("Other chords", "Press NEW BED and listen to the same tune over other chords.", "bed",
+    tunehear("Other chords", "Press NEW BED and listen to the same tune over other chords, then NEXT.", "bed",
       "The same note can rest on one chord and lean on another. The bed decides which notes pull."),
-    tunestep("Minor", "Press MINOR: the same tune and chords in C minor. Listen to it.", "minor",
+    tunehear("Minor", "Press MINOR: the same tune and chords in C minor. Listen, then NEXT.", "minor",
       "The minor lowers the third and the sixth. The tune keeps its shape and changes its colour."),
     step("Listen to all of it", [], "Listen to your tune go round. Press FINISH when you have heard it.", listened(12),
       "A motif, said again, varied and answered, with a peak, breaths and two endings: a tune to sing back.")

@@ -1114,7 +1114,7 @@
    "id": "100b455471",
    "text": "Minor",
    "at": [
-    "studios/melody:37 tunestep(goal)"
+    "studios/melody:37 tunehear(goal)"
    ]
   },
   {
@@ -1371,7 +1371,7 @@
    "id": "135f7d18b2",
    "text": "Other chords",
    "at": [
-    "studios/melody:35 tunestep(goal)"
+    "studios/melody:35 tunehear(goal)"
    ]
   },
   {
@@ -2237,6 +2237,13 @@
    "max": 40
   },
   {
+   "id": "1fe5bc63bc",
+   "text": "Press MINOR: the same tune and chords in C minor. Listen, then NEXT.",
+   "at": [
+    "studios/melody:37 tunehear(ask)"
+   ]
+  },
+  {
    "id": "1fef9a4c5d",
    "text": "record, place ",
    "at": [
@@ -2470,13 +2477,6 @@
    "text": "Jacks in: PITCH (octaves: an LFO here is vibrato), FM (through-zero, FM AMT deep), SYNC (hard sync), PWM.",
    "at": [
     "libraries/east:13 @module about"
-   ]
-  },
-  {
-   "id": "22a188bee8",
-   "text": "Sixteen bars: rolling, half-time and back. Listen as long as you like, then NEXT.",
-   "at": [
-    "studios/drum-and-bass:195 step(ask)"
    ]
   },
   {
@@ -3030,6 +3030,13 @@
    "text": "Tap vi, IV, I, V: the same four, starting on the minor one.",
    "at": [
     "studios/chords:19 chordstep(ask)"
+   ]
+  },
+  {
+   "id": "2a46c87e0d",
+   "text": "Press NEW BED and listen to the same tune over other chords, then NEXT.",
+   "at": [
+    "studios/melody:35 tunehear(ask)"
    ]
   },
   {
@@ -4433,6 +4440,13 @@
    "text": "Add an alto on Upper and tenor and bass on Lower. Keep the tune.",
    "at": [
     "courses/harmony:160 guide(prompt)"
+   ]
+  },
+  {
+   "id": "3c615235e9",
+   "text": "Drag a second loop on the lower tape, longer or shorter. Hear them drift, then NEXT.",
+   "at": [
+    "studios/tape:49 tapehear(ask)"
    ]
   },
   {
@@ -7124,7 +7138,7 @@
    "id": "6376a62f67",
    "text": "The minor lowers the third and the sixth. The tune keeps its shape and changes its colour.",
    "at": [
-    "studios/melody:38 tunestep(recap)"
+    "studios/melody:38 tunehear(recap)"
    ]
   },
   {
@@ -9684,7 +9698,7 @@
    "id": "86648e60c2",
    "text": "Two loops",
    "at": [
-    "studios/tape:47 tapestep(goal)"
+    "studios/tape:47 tapehear(goal)"
    ]
   },
   {
@@ -10230,13 +10244,6 @@
    "text": "A big kit, smashed and punched, in a gated reverb and a big room",
    "at": [
     "presets/chains:45 map:about"
-   ]
-  },
-  {
-   "id": "8ec31a6efe",
-   "text": "Press NEW BED and listen to the same tune over other chords.",
-   "at": [
-    "studios/melody:35 tunestep(ask)"
    ]
   },
   {
@@ -11336,6 +11343,13 @@
    "text": "Which kicks get a landing now? Count ONE two THREE four.",
    "at": [
     "lessons/bounce:47 say"
+   ]
+  },
+  {
+   "id": "9c8f4b168f",
+   "text": "Sixteen bars: rolling, half-time and back. Listen as long as you like, then FINISH.",
+   "at": [
+    "studios/drum-and-bass:195 step(ask)"
    ]
   },
   {
@@ -14358,7 +14372,7 @@
    "id": "c48e777220",
    "text": "The same note can rest on one chord and lean on another. The bed decides which notes pull.",
    "at": [
-    "studios/melody:36 tunestep(recap)"
+    "studios/melody:36 tunehear(recap)"
    ]
   },
   {
@@ -14487,13 +14501,6 @@
    "text": "THREE BANDS ON CROSSOVERS THAT ADD BACK FLAT, EACH TURNED UP OR OFF",
    "at": [
     "effects/patch-isolator:7 design.dsp about="
-   ]
-  },
-  {
-   "id": "c6b976fd1b",
-   "text": "Press MINOR: the same tune and chords in C minor. Listen to it.",
-   "at": [
-    "studios/melody:37 tunestep(ask)"
    ]
   },
   {
@@ -16596,7 +16603,7 @@
    "id": "e140c87d02",
    "text": "Two loops of different lengths never line up the same way twice. Brian Eno made whole records like this.",
    "at": [
-    "studios/tape:51 tapestep(recap)"
+    "studios/tape:51 tapehear(recap)"
    ]
   },
   {
@@ -18479,13 +18486,6 @@
     "effects/formant:4 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "fcf2b75fd9",
-   "text": "Drag along the lower tape for a second loop, a little longer or shorter. Listen to the two drift.",
-   "at": [
-    "studios/tape:49 tapestep(ask)"
-   ]
   },
   {
    "id": "fd1a41f547",

@@ -192,7 +192,7 @@ let room = {
       "Rolling, half-time, rolling: the switch makes the return hit twice as hard.")),
     onview("switch", step("The whole thing",
       [],
-      "Sixteen bars: rolling, half-time and back. Listen as long as you like, then NEXT.",
+      "Sixteen bars: rolling, half-time and back. Listen as long as you like, then FINISH.",
       listened(24),
       "A break chopped and pitched, a sub, a reese and a stab, and the switch. That is drum and bass."))
   ]

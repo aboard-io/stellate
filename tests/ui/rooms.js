@@ -381,6 +381,9 @@ module.exports = (H, assert) => {
     tap(52, 72); tap(52, 67, 8); assert(done(9), 'bar 4 open on G, bar 8 home');
     at(10); C.exec('room.melody.bed'); assert.deepStrictEqual(A.roomMelody().chords.slice(0, 4).map(c => c.name), ['C', 'Am', 'Dm', 'G'], 'I vi ii V');
     assert(/OF 8 SECONDS ON THE NEW BED/.test(A.roomScore().text));
+    { const wall = Date.now; let t = wall(); Date.now = () => t; // (the room counts what is heard by the clock: a clock of the test's own)
+      try { for (let i = 0; i < 12; ++i) { t += 250; H.frames(1); A.roomTick(); } } finally { Date.now = wall; }
+      assert(/^[1-9] OF 8 SECONDS/.test(A.roomScore().text), 'the new bed is heard as it plays: ' + A.roomScore().text); }
     at(11); C.exec('room.melody.minor'); const d = A.roomMelody(); assert(d.minor && d.chords[0].name === 'Cm' && d.notes[0].n === 63, 'C minor: E is E flat');
     C.exec('room.melody.minor'); assert.strictEqual(A.roomMelody().notes[0].n, 64, 'and back');
     // SHOW ME writes a good answer, plays it, and puts yours back

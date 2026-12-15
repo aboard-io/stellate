@@ -20,6 +20,10 @@ const wave = (/** @type {number} */ h) => ({ h, draw: (/** @type {number} */ x, 
     if (k === A.dnb.sel()) G.fill(x0, y, x1 - x0, h, 'g3');
     for (let px = x0; px < x1; ++px) { const v = (pk[Math.floor((px - x) / w * pk.length)] || 0) * amp; if (v > 0.5) G.fill(px, mid - v, 1, v * 2, KIND_COL[s.kind] || 'amber'); }
     G.fill(x0, y, 1, h, 'white'); G.text(x0 + 2, y + 6, s.name, 'white', 'small'); });
+  // (a tap on a slice of the picture hears it, as on HI-RES: the buttons under it say the same)
+  const kAt = (/** @type {number} */ mx) => { let k = 0; sl.forEach((s, i) => { if ((mx - x) / w * 16 >= s.at) k = i; }); return k; };
+  if (U.room.phase !== 'show') K.region(x, y, w, h, { id: 'lo.dnb.wave', cursor: 'finger', cmd: 'dnb.slice', tip: 'Tap a slice to hear it alone and choose it',
+    spots: () => sl.map(s => [x + (s.at + 0.5) / 16 * w, y + h / 2]), click: (/** @type {number} */ mx) => C.exec('dnb.slice', { k: kAt(mx) }) });
 } });
 /** the slices, four a row: a tap hears one and chooses it */
 const sliceRows = (/** @type {boolean} */ full) => { const sl = A.dnb.slices(), out = [], per = full ? 4 : 8; // (beside the grid, a letter each: one row)
