@@ -508,6 +508,220 @@ they cover the gaps that hold in every engine.
 - **Two results lack a reference number:** the cycle-to-cycle vibrato CV norms and the repeat-to-repeat similarity of
   real singers.
 
+## 6. The first pass of fits, 2026-12-15
+
+What changed, all in `src/stellate88/Speech.cpp` unless named:
+
+- **Vibrato.** The classic types' depth and rate (Model.cpp `VOICE_TYPES`: BASS 1.5 and 0.84, TENOR 1.62 and 0.885,
+  ALTO 1.82 and 0.865, SOPRANO 2.3 and 0.895, times the operator's). It grows in from a third of VIB DELAY to full 60 ms
+  after it, each note a little sooner or later. Its depth is drawn anew each half cycle (about 15 %) and its rate a
+  little. It lets go with the note. On CUBE its level moves with it (1.7 dB measured), and the AGC is slower (0.12 s
+  power, 0.2 s gain) so it no longer flattens that.
+- **The singer's formant.** A band near 2.9 kHz (lower in a longer tract) over the engines' own, the classic types'
+  own share under RING (BASS and TENOR 0.6, ALTO 0.2, SOPRANO 0.55), less up high and, on CUBE, less on back vowels.
+- **Pitch moves.** Up and down each at its own speed by type (the tenors and sopranos slow, the altos quick), each
+  move a little different, with a preparation (45 ms against the move) and a level dip (0.3 deep, 110 ms, longer when
+  slower). Damping 1 - 1.15 OVERSHOOT / 100 for the classic types (0.54 at 40, Saitou's), floored at 0.45. A fresh
+  note's first 250 ms settle at most 1.8 Hz.
+- **Onset, scoop, release.** The scoop is from above 60 % of the time and 3.4 / 100 SCOOP semitones (56 cents either way
+  measured). The swell into a fresh vowel takes about 400 ms (fast at first, then slower: 10 to 90 % in about 200 ms),
+  the alto's shorter. The release is 150 ms times the type's (1.4, 1.7, 2.1, 0.95), falling as a level does. Each
+  engine's output is trimmed back to a saw's loudness (the fits took 2 to 5 dB off).
+- **Loudness and colour.** EFFORT moves the level 9 dB each way (forte against pp 10 dB measured); the tilt at soft
+  is 8 dB at 3 kHz, not 10; Rd by type (BASS 0.85, TENOR 1.05, ALTO 0.8, SOPRANO 2.1 times) and less Rd movement with
+  EFFORT for the women.
+- **Breath and noise.** The aspiration leaks through the closed phase at 0.5 (a modal voice's puffs measured 1.6 to
+  2.0 pulsed, not 3); a breathy voice's leaks less. Jitter and shimmer by type: the women's periods much steadier.
+- **Drift.** Each note has its own slope (4 cents a second SD), its own two swings of a few cents (0.4 to 0.9 Hz)
+  and the old 3.5 cent walk. The slope and the swings are the choir's, so a choir drifts together, and EVEN (VIB
+  REGULARITY) takes them to a third. Every random draw is the note's own: seeded by the song's seed, the key, the
+  vowel and the count of notes sung, so a render repeats and two notes differ.
+- **Fry.** A steady low rate a note keeps (1.25 to 1.6 times down), a little irregular, the men rougher.
+- **Phonemes.** Smoothstep between targets, not lines, and consonants 1.25 times quicker.
+- **CUBE.** Its notes are read as pitch-synchronous grains (TD-PSOLA, Hann windows two periods long), so its
+  envelope is held in frequency while the pitch moves. Its frames' excitation phases are spread above the 3rd
+  harmonic (Tables.cpp, seeded). A type axis: the tract scaled by type against the register's own length. The register
+  is chosen by the note, not the period, so the vibrato no longer flips it.
+
+The characters (GHOST CHOIR, GOBLINS, LUTEFISK and the rest) keep the old damping, scoop from below, the walk alone
+and no type fit. They do get the smoother phoneme moves, the release, the level dip, the onset swell and the trims.
+Their tests (s88voicetypes) pass, with FINE +50 now allowed 12 cents, not 6.
+
+**The headline count.** Cells (engine by type by measure) inside the real singers' IQR: **148 of 918 before, 313
+after**. 541 cells moved closer to the real range, 131 moved away, 246 stayed. Per engine and type, of 59 rows:
+
+| | BASS | TENOR | ALTO | SOPRANO |
+|---|---|---|---|---|
+| KLATT | 9 > 23 | 7 > 20 | 5 > 10 | 13 > 25 |
+| TUBE | 14 > 19 | 10 > 20 | 10 > 10 | 11 > 28 |
+| FOF | 10 > 25 | 10 > 19 | 5 > 9 | 10 > 24 |
+| CUBE | 12 > 26 | 9 > 25 | 4 > 10 | 9 > 23 |
+
+That is not most rows. The ALTO's IQRs rest on two singers and are a few percent wide.
+
+**Selected rows, before > after** (`*` inside the IQR; the real median and IQR first):
+
+```
+pitch: wander of a held straight note (SD of the slow contour) (cents) all: 3.20 [2.70, 4.60]
+ BASS 3.15 [2.38, 3.77] | KLATT 1.50 > 2.50* | TUBE 1.50 > 2.20 | FOF 1.50 > 2.70* | CUBE 1.50 > 2.60*
+ TENOR 5.10 [4.67, 5.53] | KLATT 1.50 > 4.20 | TUBE 1.50 > 3.50 | FOF 1.50 > 3.90 | CUBE 1.50 > 3.90
+ ALTO 3.05 [2.98, 3.13] | KLATT 1.10 > 2.90 | TUBE 1.80 > 2.50 | FOF 1.20 > 2.80 | CUBE 1.10 > 3.00*
+ SOPRANO 2.70 [2.40, 3.25] | KLATT 0.90 > 2.10 | TUBE 1.90 > 1.70 | FOF 0.90 > 2.20 | CUBE 0.90 > 2.20
+pitch: drift of a held straight note (cents/s (abs)) all: 4.70 [4.35, 7.85]
+ BASS 7.15 [5.90, 8.02] | KLATT 1.20 > 2.85 | TUBE 3.20 > 1.50 | FOF 1.00 > 2.80 | CUBE 1.20 > 2.50
+ TENOR 7.83 [4.74, 11.3] | KLATT 1.10 > 2.10 | TUBE 3.20 > 4.00 | FOF 1.20 > 2.80 | CUBE 1.20 > 2.80
+ ALTO 3.85 [3.53, 4.17] | KLATT 1.30 > 1.90 | TUBE 3.00 > 2.40 | FOF 1.30 > 2.70 | CUBE 1.20 > 1.90
+ SOPRANO 4.40 [4.00, 4.60] | KLATT 2.10 > 1.60 | TUBE 2.50 > 1.60 | FOF 2.10 > 1.90 | CUBE 2.00 > 1.80
+pitch: jitter, local (%) all: 0.15 [0.08, 0.32]
+ BASS 0.29 [0.20, 0.36] | KLATT 0.37 > 0.20 | TUBE 0.27* > 0.17 | FOF 0.59 > 0.31* | CUBE 0.44 > 0.30*
+ TENOR 0.43 [0.28, 0.83] | KLATT 0.36* > 0.28 | TUBE 0.35* > 0.28 | FOF 0.61* > 0.46* | CUBE 0.44* > 0.36*
+ ALTO 0.08 [0.08, 0.08] | KLATT 0.37 > 0.14 | TUBE 0.28 > 0.12 | FOF 0.62 > 0.26 | CUBE 0.33 > 0.36
+ SOPRANO 0.08 [0.05, 0.09] | KLATT 0.36 > 0.09* | TUBE 0.26 > 0.09* | FOF 0.47 > 0.18 | CUBE 0.31 > 0.37
+onset: scoop, its size either way (cents) all: 56.3 [48.9, 67.5]
+ BASS 61.8 [55.1, 73.0] | KLATT 13.9 > 46.6 | TUBE 24.5 > 32.8 | FOF 13.4 > 47.9 | CUBE 13.8 > 49.9
+ TENOR 62.3 [53.8, 94.1] | KLATT 8.82 > 43.3 | TUBE 19.0 > 53.0 | FOF 9.65 > 48.2 | CUBE 14.2 > 51.2
+ ALTO 79.0 [72.9, 85.2] | KLATT 11.9 > 66.4 | TUBE 14.4 > 49.0 | FOF 15.1 > 54.6 | CUBE 17.4 > 61.8
+ SOPRANO 48.1 [42.7, 49.8] | KLATT 13.7 > 65.0 | TUBE 17.3 > 58.4 | FOF 18.0 > 61.2 | CUBE 16.6 > 64.7
+onset: settles within 15 cents after (ms) all: 175 [148, 237]
+ BASS 188 [138, 266] | KLATT 0.00 > 135 | TUBE 25.0 > 130 | FOF 0.00 > 130 | CUBE 0.00 > 135
+ TENOR 273 [239, 339] | KLATT 0.00 > 130 | TUBE 10.00 > 125 | FOF 0.00 > 135 | CUBE 0.00 > 130
+ ALTO 193 [183, 203] | KLATT 0.00 > 147 | TUBE 0.00 > 145 | FOF 5.00 > 150 | CUBE 10.00 > 155
+ SOPRANO 155 [130, 178] | KLATT 0.00 > 150* | TUBE 10.00 > 170* | FOF 15.0 > 157* | CUBE 5.00 > 165*
+onset: attack 10..90 % (ms) all: 170 [156, 221]
+ BASS 199 [170, 224] | KLATT 18.0 > 138 | TUBE 32.0 > 188* | FOF 162 > 214* | CUBE 84.0 > 172*
+ TENOR 213 [166, 267] | KLATT 20.0 > 146 | TUBE 32.0 > 174* | FOF 160 > 212* | CUBE 84.0 > 174*
+ ALTO 103 [76.3, 129] | KLATT 16.0 > 180 | TUBE 20.0 > 198 | FOF 200 > 210 | CUBE 34.0 > 180
+ SOPRANO 162 [147, 194] | KLATT 18.0 > 86.0 | TUBE 96.0 > 162* | FOF 202 > 212 | CUBE 34.0 > 180*
+offset: decay 90..10 % (ms) all: 87.8 [56.9, 104]
+ BASS 90.8 [61.9, 102] | KLATT 18.0 > 98.0* | TUBE 18.0 > 96.0* | FOF 18.0 > 96.0* | CUBE 14.0 > 96.0*
+ TENOR 112 [98.3, 130] | KLATT 18.0 > 114* | TUBE 20.0 > 118* | FOF 16.0 > 114* | CUBE 14.0 > 116*
+ ALTO 140 [119, 161] | KLATT 16.0 > 138* | TUBE 16.0 > 138* | FOF 18.0 > 136* | CUBE 16.0 > 138*
+ SOPRANO 59.9 [39.9, 81.8] | KLATT 18.0 > 66.0* | TUBE 16.0 > 66.0* | FOF 18.0 > 68.0* | CUBE 12.0 > 66.0*
+vibrato: rate (held, forte and pp) (Hz) all: 5.12 [4.86, 5.49]
+ BASS 4.94 [4.83, 5.16] | KLATT 5.88 > 5.13* | TUBE 5.88 > 5.16 | FOF 5.88 > 5.13* | CUBE 5.88 > 5.13*
+ TENOR 5.20 [5.04, 5.38] | KLATT 5.88 > 5.41 | TUBE 5.88 > 5.41 | FOF 5.88 > 5.41 | CUBE 5.88 > 5.41
+ ALTO 5.08 [5.07, 5.10] | KLATT 5.88 > 5.26 | TUBE 5.88 > 5.30 | FOF 5.88 > 5.26 | CUBE 5.88 > 5.26
+ SOPRANO 5.25 [4.84, 5.70] | KLATT 5.88 > 5.41* | TUBE 5.88 > 5.56* | FOF 5.88 > 5.41* | CUBE 5.88 > 5.41*
+vibrato: extent (half peak to peak) (cents) all: 67.7 [59.4, 82.9]
+ BASS 55.9 [43.8, 65.4] | KLATT 36.5 > 52.6* | TUBE 38.8 > 51.2* | FOF 36.6 > 52.6* | CUBE 36.5 > 52.7*
+ TENOR 60.3 [55.7, 62.7] | KLATT 36.6 > 55.8* | TUBE 38.6 > 59.5* | FOF 36.8 > 56.9* | CUBE 36.4 > 56.0*
+ ALTO 67.9 [63.4, 72.5] | KLATT 37.5 > 64.6* | TUBE 36.1 > 69.6* | FOF 38.1 > 63.8* | CUBE 37.6 > 63.9*
+ SOPRANO 86.4 [74.1, 94.8] | KLATT 38.2 > 79.5* | TUBE 36.3 > 87.4* | FOF 38.3 > 80.7* | CUBE 38.3 > 79.4*
+vibrato: onset, extent at half (from the note start) (s) all: 0.21 [0.19, 0.23]
+ BASS 0.23 [0.20, 0.25] | KLATT 0.50 > 0.27 | TUBE 0.50 > 0.27 | FOF 0.50 > 0.32 | CUBE 0.50 > 0.32
+ TENOR 0.20 [0.18, 0.22] | KLATT 0.50 > 0.26 | TUBE 0.50 > 0.26 | FOF 0.50 > 0.26 | CUBE 0.50 > 0.26
+ ALTO 0.36 [0.28, 0.44] | KLATT 0.50 > 0.26 | TUBE 0.50 > 0.26 | FOF 0.50 > 0.26 | CUBE 0.50 > 0.27
+ SOPRANO 0.20 [0.19, 0.22] | KLATT 0.50 > 0.25 | TUBE 0.50 > 0.25 | FOF 0.50 > 0.25 | CUBE 0.50 > 0.25
+vibrato: level moving with it (dB p-p) all: 1.71 [1.38, 1.85]
+ BASS 1.70 [1.43, 1.87] | KLATT 0.86 > 1.22 | TUBE 1.09 > 2.00 | FOF 1.70* > 1.90 | CUBE 0.12 > 0.92
+ TENOR 1.55 [1.39, 1.72] | KLATT 0.92 > 1.58* | TUBE 1.07 > 1.76 | FOF 1.40* > 2.26 | CUBE 0.12 > 1.03
+ ALTO 1.45 [1.28, 1.61] | KLATT 0.90 > 1.59* | TUBE 1.52* > 2.57 | FOF 1.41* > 2.39 | CUBE 0.12 > 1.53*
+ SOPRANO 1.71 [1.52, 2.18] | KLATT 1.01 > 1.81* | TUBE 1.20 > 2.39 | FOF 1.56* > 2.61 | CUBE 0.14 > 1.87*
+vibrato: each harmonic moving with it (median of H1..H12) (dB p-p) all: 4.44 [3.86, 5.56]
+ BASS 4.00 [3.54, 4.39] | KLATT 1.56 > 2.44 | TUBE 1.52 > 2.27 | FOF 2.65 > 3.65* | CUBE 1.06 > 1.47
+ TENOR 3.93 [3.65, 4.18] | KLATT 1.90 > 2.71 | TUBE 1.54 > 2.68 | FOF 4.01* > 4.39 | CUBE 1.06 > 1.62
+ ALTO 4.52 [4.32, 4.71] | KLATT 1.75 > 3.36 | TUBE 1.55 > 3.04 | FOF 3.83 > 6.74 | CUBE 0.90 > 2.22
+ SOPRANO 5.60 [5.18, 5.81] | KLATT 2.10 > 4.53 | TUBE 1.48 > 2.86 | FOF 4.21 > 3.65 | CUBE 0.98 > 2.45
+spectrum: H1-H2 (straight) (dB) all: 4.00 [-0.18, 12.3]
+ BASS -1.95 [-4.30, -0.57] | KLATT 3.40 > -2.40* | TUBE -1.70* > -3.00* | FOF 6.30 > 4.20 | CUBE 0.70 > 2.40
+ TENOR 2.65 [1.01, 4.69] | KLATT 0.00 > -0.10 | TUBE 2.30* > 2.10* | FOF 5.60 > 5.90 | CUBE 0.70 > 0.40
+ ALTO 4.45 [3.23, 5.68] | KLATT 11.3 > 8.40 | TUBE 12.9 > 10.1 | FOF 9.70 > 7.60 | CUBE 15.3 > 14.2
+ SOPRANO 13.4 [12.3, 15.2] | KLATT 4.10 > 14.6* | TUBE 4.20 > 12.9* | FOF 6.90 > 13.3* | CUBE 15.3 > 11.8
+spectrum: tilt through the harmonics to 5 kHz (straight) (dB/oct) all: -11.3 [-12.4, -10.4]
+ BASS -11.1 [-11.7, -9.99] | KLATT -25.5 > -18.9 | TUBE -10.5* > -8.30 | FOF -15.7 > -13.9 | CUBE -10.6* > -11.8
+ TENOR -10.7 [-11.2, -9.25] | KLATT -22.3 > -18.4 | TUBE -11.0* > -9.40* | FOF -15.0 > -12.0 | CUBE -10.6* > -11.0*
+ ALTO -14.0 [-15.3, -12.6] | KLATT -18.5 > -16.8 | TUBE -10.8 > -11.1 | FOF -14.7* > -11.1 | CUBE -10.5 > -12.0
+ SOPRANO -12.3 [-14.6, -10.4] | KLATT -16.4 > -17.2 | TUBE -11.3* > -13.3* | FOF -14.6* > -12.7* | CUBE -10.5* > -10.2
+spectrum: singer's formant, strongest 2.5-3.5 kHz re strongest (forte) (dB) all: -15.7 [-18.6, -12.1]
+ BASS -12.5 [-15.4, -8.20] | KLATT -43.5 > -16.1 | TUBE -33.9 > -27.0 | FOF -46.4 > -18.8 | CUBE -23.6 > -21.0
+ TENOR -10.8 [-19.6, -4.80] | KLATT -35.6 > -18.9* | TUBE -36.1 > -24.0 | FOF -36.2 > -19.9 | CUBE -23.6 > -19.7
+ ALTO -18.0 [-19.2, -16.9] | KLATT -31.0 > -25.0 | TUBE -24.5 > -23.6 | FOF -25.6 > -22.4 | CUBE -21.9 > -21.9
+ SOPRANO -18.4 [-19.0, -16.3] | KLATT -29.7 > -19.8 | TUBE -28.0 > -27.8 | FOF -33.6 > -22.7 | CUBE -23.0 > -17.4*
+noise: HNR (straight) (dB) all: 30.2 [25.9, 38.2]
+ BASS 28.4 [25.6, 30.1] | KLATT 26.3* > 29.7* | TUBE 27.4* > 31.6 | FOF 26.0* > 27.2* | CUBE 28.0* > 29.2*
+ TENOR 22.2 [21.0, 24.2] | KLATT 26.2 > 28.1 | TUBE 26.0 > 27.1 | FOF 25.2 > 26.5 | CUBE 27.9 > 27.0
+ ALTO 35.0 [33.5, 36.6] | KLATT 28.6 > 34.9* | TUBE 30.6 > 39.4 | FOF 24.4 > 25.4 | CUBE 27.6 > 31.2
+ SOPRANO 38.7 [35.3, 39.7] | KLATT 26.1 > 36.1* | TUBE 26.3 > 39.6* | FOF 21.6 > 29.5 | CUBE 27.4 > 29.3
+dynamics: forte against pp, level (dB) all: 10.1 [6.40, 12.6]
+ BASS 10.4 [8.86, 11.0] | KLATT 5.65 > 10.8* | TUBE 6.30 > 10.7* | FOF 5.75 > 11.3 | CUBE 5.90 > 10.3*
+ TENOR 11.3 [8.48, 14.7] | KLATT 6.30 > 10.8* | TUBE 5.50 > 10.4* | FOF 5.60 > 10.8* | CUBE 5.90 > 10.4*
+ ALTO 11.9 [11.6, 12.1] | KLATT 4.40 > 10.6 | TUBE 4.80 > 10.2 | FOF 4.95 > 10.8 | CUBE 6.00 > 10.3
+ SOPRANO 6.40 [4.08, 10.9] | KLATT 4.90* > 9.70* | TUBE 4.70* > 9.60* | FOF 5.00* > 9.95* | CUBE 6.00* > 10.4*
+transitions: up (ms) all: 109 [49.4, 122]
+ BASS 64.7 [45.8, 107] | KLATT 48.8* > 81.9* | TUBE 49.4* > 73.7* | FOF 48.4* > 74.3* | CUBE 50.9* > 84.2*
+ TENOR 117 [101, 121] | KLATT 50.2 > 117* | TUBE 50.1 > 98.5 | FOF 49.7 > 113* | CUBE 50.8 > 119*
+ ALTO 48.3 [47.7, 48.9] | KLATT 49.7 > 50.7 | TUBE 49.1 > 47.5 | FOF 49.4 > 47.9* | CUBE 50.2 > 50.8
+ SOPRANO 111 [86.6, 135] | KLATT 49.3 > 111* | TUBE 50.0 > 111* | FOF 48.2 > 114* | CUBE 49.9 > 114*
+transitions: down (ms) all: 56.4 [48.6, 105]
+ BASS 47.3 [40.7, 52.9] | KLATT 48.2* > 46.1* | TUBE 48.9* > 44.1* | FOF 48.0* > 45.9* | CUBE 47.9* > 46.7*
+ TENOR 78.8 [60.1, 99.1] | KLATT 48.5 > 72.1* | TUBE 49.2 > 66.1* | FOF 46.5 > 69.5* | CUBE 47.9 > 73.8*
+ ALTO 48.5 [46.4, 50.5] | KLATT 48.8* > 47.4* | TUBE 47.2* > 47.2* | FOF 48.7* > 47.6* | CUBE 49.4* > 49.2*
+ SOPRANO 102 [61.2, 139] | KLATT 48.1 > 96.4* | TUBE 48.2 > 96.9* | FOF 48.6 > 95.8* | CUBE 48.4 > 96.1*
+transitions: overshoot past the new note (cents) all: 17.8 [16.4, 32.6]
+ BASS 20.6 [17.9, 29.4] | KLATT 8.00 > 24.7* | TUBE 7.00 > 25.4* | FOF 8.00 > 25.3* | CUBE 8.40 > 25.4*
+ TENOR 25.6 [12.6, 38.5] | KLATT 8.10 > 20.9* | TUBE 7.20 > 22.8* | FOF 8.90 > 21.5* | CUBE 8.40 > 20.7*
+ ALTO 15.9 [15.6, 16.1] | KLATT 6.40 > 26.1 | TUBE 6.40 > 24.8 | FOF 6.60 > 26.1 | CUBE 6.30 > 25.8
+ SOPRANO 17.3 [16.5, 30.9] | KLATT 5.90 > 20.4* | TUBE 6.50 > 18.9* | FOF 6.60 > 18.6* | CUBE 5.90 > 20.0*
+transitions: preparation against the move (cents) all: 14.8 [10.7, 21.3]
+ BASS 17.1 [15.9, 20.3] | KLATT 6.80 > 12.5 | TUBE 7.30 > 13.4 | FOF 7.60 > 13.3 | CUBE 6.70 > 13.2
+ TENOR 9.90 [6.92, 15.7] | KLATT 6.80 > 12.5* | TUBE 7.00* > 13.1* | FOF 8.10* > 12.9* | CUBE 6.80 > 11.2*
+ ALTO 10.1 [9.67, 10.6] | KLATT 4.90 > 10.2* | TUBE 7.00 > 10.9 | FOF 5.10 > 11.6 | CUBE 5.10 > 10.8
+ SOPRANO 14.8 [11.5, 24.6] | KLATT 5.50 > 11.3 | TUBE 6.40 > 11.7* | FOF 5.70 > 11.7* | CUBE 5.00 > 11.1
+transitions: level dip (dB) all: 2.70 [2.00, 3.15]
+ BASS 2.75 [2.10, 2.88] | KLATT 1.10 > 3.00 | TUBE 1.50 > 3.20 | FOF 1.60 > 3.00 | CUBE 0.70 > 2.80*
+ TENOR 1.85 [1.55, 2.52] | KLATT 1.10 > 2.90 | TUBE 1.50 > 3.20 | FOF 1.40 > 3.30 | CUBE 0.80 > 3.00
+ ALTO 2.30 [2.20, 2.40] | KLATT 1.10 > 3.50 | TUBE 1.10 > 3.10 | FOF 1.90 > 3.50 | CUBE 0.40 > 2.40*
+ SOPRANO 3.30 [2.55, 3.40] | KLATT 1.40 > 3.20* | TUBE 1.00 > 3.00* | FOF 2.10 > 4.00 | CUBE 0.40 > 2.70*
+breathy: HNR (dB) all: 20.8 [18.8, 24.1]
+ BASS 17.5 [17.1, 19.4] | KLATT 24.1 > 19.8 | TUBE 24.4 > 27.0 | FOF 26.9 > 26.6 | CUBE 12.3 > 9.85
+ TENOR 21.0 [19.1, 23.2] | KLATT 22.2* > 17.6 | TUBE 25.1 > 27.0 | FOF 26.6 > 25.0 | CUBE 13.1 > 9.50
+ ALTO 22.0 [21.3, 22.7] | KLATT 26.5 > 24.8 | TUBE 28.4 > 30.9 | FOF 27.3 > 27.4 | CUBE 12.4 > 14.5
+ SOPRANO 24.5 [22.9, 27.5] | KLATT 25.3* > 20.9 | TUBE 26.8* > 31.1 | FOF 25.9* > 26.6* | CUBE 10.5 > 11.2
+fry: jitter, local (%) all: 1.31 [0.51, 2.84]
+ BASS 2.71 [1.83, 6.46] | KLATT 0.71 > 1.58 | TUBE - > 1.54 | FOF - > 1.67 | CUBE - > 2.62*
+ TENOR 2.85 [2.05, 3.31] | KLATT - > 2.00 | TUBE - > 1.54 | FOF - > 1.85 | CUBE - > 2.49*
+ ALTO 0.67 [0.64, 0.69] | KLATT 9.71 > 0.70 | TUBE 11.0 > 0.70 | FOF 13.0 > 0.75 | CUBE - > 1.03
+ SOPRANO 0.41 [0.37, 1.31] | KLATT 9.58 > 0.73* | TUBE 11.0 > 0.63* | FOF 12.2 > 0.75* | CUBE - > 0.91*
+words: share of the phrase in gaps () all: 0.06 [0.05, 0.07]
+ BASS 0.08 [0.06, 0.09] | KLATT 0.05 > 0.04 | TUBE 0.04 > 0.04 | FOF 0.05 > 0.04 | CUBE 0.05 > 0.04
+ TENOR 0.06 [0.05, 0.07] | KLATT 0.05 > 0.04 | TUBE 0.05 > 0.04 | FOF 0.05 > 0.04 | CUBE 0.05 > 0.04
+ ALTO 0.05 [0.04, 0.05] | KLATT 0.04* > 0.04 | TUBE 0.05* > 0.04 | FOF 0.04 > 0.03 | CUBE 0.04* > 0.03
+ SOPRANO 0.05 [0.04, 0.06] | KLATT 0.05* > 0.02 | TUBE 0.05* > 0.02 | FOF 0.03 > 0.02 | CUBE 0.05* > 0.03
+words: transitions 20..80 % in the phrase (ms) all: 88.7 [77.8, 103]
+ BASS 91.8 [76.5, 99.1] | KLATT 80.2* > 49.3 | TUBE 68.0 > 73.2 | FOF 64.3 > 66.7 | CUBE 106 > 89.4*
+ TENOR 106 [99.6, 108] | KLATT 65.8 > 98.7 | TUBE 67.7 > 77.7 | FOF 64.5 > 71.6 | CUBE 106* > 119
+ ALTO 69.6 [60.1, 79.2] | KLATT 85.6 > 84.0 | TUBE 62.1* > 72.5* | FOF 84.3 > 77.0* | CUBE 89.7 > 83.7
+ SOPRANO 86.3 [77.5, 91.5] | KLATT 83.0* > 104 | TUBE 71.0 > 117 | FOF 77.3 > 102 | CUBE 95.6 > 109
+```
+
+**What moved away, and why.** The words' share in gaps (0.05 > 0.03 to 0.04): the consonants are quicker, so their
+median gap fits but fewer gaps read. The belt H1-H2 of the men (-11 against -3.5) and the belt SPR of the sopranos: the
+ring and Rd fits are for the straight and forte notes, and belt goes past them. The breathy HNR on CUBE (10 against 17
+to 24). The straight HNR over 2 kHz of the women on KLATT and TUBE (the leak's noise is lower now). TUBE's tilt and
+excitation sharpness, which the ring brightens. The vibrato's level and harmonics on FOF, which now move too much.
+
+**What is still wrong.** Drift is half the singers' (2 to 3 against 4 to 8 cents a second): the full slope put held
+notes 10 to 15 cents off and spoiled the triads' just tuning, so the tests that guard those held it back. Wander is
+low on the tenors (3.5 to 4 against 5). The singer's formant is still short on KLATT and FOF for the tenors and on
+TUBE for all. CUBE's breathy voice is too noisy and its H1-H2 too low for the women. The phrase transitions of the
+sopranos are slow (110 to 120 against 86 ms) while their scale transitions fit. The level dip is a little deep for
+the tenors. The alto's arpeggios are slow.
+
+**Tests changed by the fits** (each says why in place): s88tune's held-note tolerances (20 cents held, 20 drift, a
+seed's mean SD under 10, settle within 600 ms, 650 legato) and its vibrato extent and rate (the TENOR's, by its
+10th and 90th percentiles, with VIB DELAY 600 for the still window); s88voice's SCOOP (either side), SCATTER (the
+onset changes) and its loudness (trims); s88voicetypes' FINE (12 cents). The VIB DELAY tip now reads "How long a note
+takes to grow its full vibrato".
+
+**Cost.** wasm, 8 voices by 4 singers, ms per second of audio: KLATT 99 > 114, TUBE 143 > 152, FOF 133 > 148, CUBE
+164 > 196. The machine was loaded (load average 17 to 40) for the after numbers, so they overstate it. Native TUBE: 11.0
+> 11.5 % of a core.
+
+**For a listener to decide.** Whether the scoop from above is right for this music (the singers measured do it,
+classical exercises). Whether the 400 ms swell is too slow for pop lines. Whether the trimmed level and the 9 dB
+EFFORT range leave headroom (the soprano phrase peaks at -1.5 dBFS). Whether CUBE's grains sound smooth on fast
+vibrato. Whether the drift should go the whole way to the measured, held notes off by 10 to 15 cents.
+
 ## References
 
 - Gauffin, J. and Sundberg, J. (1989). Spectral correlates of glottal voice source waveform characteristics. JSHR 32.

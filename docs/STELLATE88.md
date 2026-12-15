@@ -2517,17 +2517,22 @@ in a real voice, with a leak through the closed phase that grows with Rd (a brea
 the glottis open: not pulsed.
 
 **The pitch.** Each singer's pitch (semitones) follows its target through f'' + 2 zeta w f' + w^2 f = w^2 target,
-integrated a control block at a time (semi-implicit Euler, w dt < 0.03): OVERSHOOT sets zeta = 1 - 0.7 OVERSHOOT / 100
-(the default 40: zeta 0.72, a 4% overshoot), LEGATO the natural frequency 14 x 2^(-2.5 LEGATO / 100) Hz (5.9 Hz at 50).
-A fresh note starts SCOOP x 2.5 / 100 semitones below. The vibrato comes in after VIB DELAY over 350 ms (smoothstep),
-and its rate rises 10% over the next two seconds of a held note (Prame, JASA 1994); its rate and depth wander as
+integrated a control block at a time (semi-implicit Euler, w dt < 0.03): OVERSHOOT sets zeta = 1 - 1.15 OVERSHOOT / 100
+for BASS, TENOR, ALTO and SOPRANO (0.54 at the default 40, as Saitou fitted; at least 0.45) and 1 - 0.7 OVERSHOOT / 100
+for the characters, LEGATO the natural frequency 14 x 2^(-2.5 LEGATO / 100) Hz (5.9 Hz at 50), times each type's own
+up and down (the tenors and sopranos slow, the altos quick, each move a little different). A move first prepares, 45 ms
+against it, and the level dips under it. A fresh note starts SCOOP x 3.4 / 100 semitones off (from above 60% of the
+time for the classic types, from below for the characters) and settles at most 1.8 Hz for its first 250 ms. The vibrato
+grows in from a third of VIB DELAY to full 60 ms after it, each note a little sooner or later, its depth drawn anew each
+half cycle, and its rate rises 14% over two seconds of a held note (Prame, JASA 1994); its rate and depth wander as
 Ornstein-Uhlenbeck walks (0.6 and 0.8 s, sized by 100 - EVEN), and a slower walk (1.5 s, about 3.5 cents, Saitou's fine
-fluctuation) drifts the pitch. Over it, FLUTTER: the classic formant synthesiser's three slow sines (12.7, 7.1 and 4.7 Hz), 0.14% each,
+fluctuation) drifts the pitch. The classic types add a slope of each note's own (4 cents a second SD, flattening over
+1.5 s) and two swings of a few cents (0.4 to 0.9 Hz), the choir's together, less with EVEN. Every draw is the note's
+own, seeded by the song, the key, the vowel and the count of notes sung (docs/VOICE-MEASURED.md, section 6). Over it, FLUTTER: the classic formant synthesiser's three slow sines (12.7, 7.1 and 4.7 Hz), 0.14% each,
 each singer at its own phase, in place of 30% of the white period jitter (ROBOT has neither). Under JUST the singers'
 drift goes together (they tune to each other: the ensemble wanders, its intervals don't); the flutter stays each one's
 own. The soloists sing a wider vibrato than the choir (VOX LEAD 80, SOPRANO 100 and a 100 ms onset, aimed at a soloist's +-40 to 60
-cents); the choirs keep theirs. Measured: a legato third peaks 78 cents over at OVERSHOOT 80 and 3 at 0; SCOOP 80 starts
-169 cents under and settles within 5.
+cents); the choirs keep theirs. Measured against 19 trained singers in docs/VOICE-MEASURED.md.
 
 **F1 tuning.** As the pitch nears F1 the singer opens the jaw: F1 = smooth max(F1, 1.1 f0) (the soft maximum
 (a + b + sqrt((a - b)^2 + (0.12 a)^2)) / 2, so nothing corners), up to about 1.2 kHz (scaled with the tract); in the tube

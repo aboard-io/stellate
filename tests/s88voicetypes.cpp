@@ -116,7 +116,8 @@ int main() {
         rig.song(voice(VT_TENOR, "\"singFine\":50"));
         const double q = f0Of(rig.hold(57, 1.4));
         const double cents = 1200 * std::log2(q / f);
-        check(std::abs(cents - 50) < 6, "FINE +50 sings a quarter tone up: " + std::to_string(cents) + " cents");
+        // (12: each note wanders its own few cents, as the singers measured, 3 cents SD; it was 6)
+        check(std::abs(cents - 50) < 12, "FINE +50 sings a quarter tone up: " + std::to_string(cents) + " cents");
         // a character's COARSE goes on after its octave: a CHILD's COARSE -12 sings under its range
         rig.song(voice(VT_CHILD, "\"singCoarse\":-12"));
         const double c = f0Of(rig.hold(72, 1.4));

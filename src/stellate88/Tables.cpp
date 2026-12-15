@@ -138,6 +138,8 @@ struct WaveSet::Pending {
 };
 
 namespace {
+constexpr double SPI = 3.14159265358979323846;
+constexpr double SUNG_PHASE_SPREAD = 0.9; // (how far apart the sung cube's upper harmonics' phases are: 0 a pulse, 1 random)
 // the mips, level offsets and raw frames of w (its pts, h0 and nlev set) from frames of w.pts points
 void buildMips(const WaveSet& w, const std::vector<std::vector<float>>& frames) {
     const int P = w.pts, F = w.frames, L = w.nlev;
@@ -145,12 +147,32 @@ void buildMips(const WaveSet& w, const std::vector<std::vector<float>>& frames) 
     std::vector<int> top(size_t(F), 0); // each frame's first stored level (a 256-point set: all of them, as always)
     std::vector<std::vector<std::complex<double>>> specs(static_cast<size_t>(F), std::vector<std::complex<double>>(static_cast<size_t>(P)));
     size_t total = 0;
+    // the SUNG VOWEL CUBE (the singer's CUBE engine, Speech.cpp): its frames' phases set again, the pulse in the middle
+    // of the frame (CUBE's grains are centred there) and the harmonics above the first few a little apart (the same
+    // for every frame, so two crossfaded never cancel): the stored low-peak phases put the high band's energy in a
+    // narrower part of the period than a singer's (excitation sharpness 2.9..3.3 measured against 2.06,
+    // docs/VOICE-MEASURED.md, reason 7). Each frame keeps its level (its peak as stored)
+    const bool sung = w.name == "SUNG VOWEL CUBE";
+    std::vector<double> keepPeak(size_t(F), 0.0);
     for (int f = 0; f < F; ++f) {
         auto& spec = specs[size_t(f)];
         const auto& src = frames[size_t(f)];
         for (int i = 0; i < P; ++i) spec[size_t(i)] = i < int(src.size()) ? double(src[size_t(i)]) : 0.0;
+        if (sung) for (int i = 0; i < P && i < int(src.size()); ++i) keepPeak[size_t(f)] = std::max(keepPeak[size_t(f)], std::fabs(double(src[size_t(i)])));
         fft(spec, false);
         spec[0] = 0; // no DC
+        if (sung) {
+            uint32_t r = 0x5EED1234u;
+            for (int h = 1; h < P / 2; ++h) {
+                r = r * 1664525u + 1013904223u;
+                const double u = double(int32_t(r)) / 2147483648.0; // -1..1
+                const double spreadK = std::clamp((h - 3) / 12.0, 0.0, 1.0) * SUNG_PHASE_SPREAD;
+                const double ph = -SPI * h + SPI * spreadK * u;
+                const double m = std::abs(spec[size_t(h)]);
+                spec[size_t(h)] = std::polar(m, ph);
+                spec[size_t(P - h)] = std::conj(spec[size_t(h)]);
+            }
+        }
         if (longFrames) { // its top harmonic (80 dB under its loudest): the levels above the one that holds it are that one
             double mx = 0;
             int hf = 1;
@@ -186,7 +208,9 @@ void buildMips(const WaveSet& w, const std::vector<std::vector<float>>& frames) 
             at += size_t(n);
         }
         for (int l = 0; l < top[size_t(f)]; ++l) (*loff)[size_t(f) * size_t(L) + size_t(l)] = uint32_t(first);
-        const float g = peak > 1e-9 ? float(1 / peak) : 0.f;
+        // (the sung cube's frames as loud as they were stored: peak 0.95 before their phases moved, against 1 for the rest)
+        const double pk = sung ? keepPeak[size_t(f)] : peak;
+        const float g = pk > 1e-9 ? float(1 / pk) : 0.f;
         for (size_t i = first; i < at; ++i) (*mips)[i] *= g;
         // raw: the frame as stored; a longer one band-limited to 256 points (127 harmonics)
         float* r = rw->data() + size_t(f) * WaveSet::points;
