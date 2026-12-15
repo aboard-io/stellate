@@ -1,5 +1,5 @@
 # @title Cabinet
-# @icon studioEast
+# @icon studioCabinet
 # @about Patch the big cabinet from one oscillator to its sequencer and filter bank
 use "room"
 

@@ -5,6 +5,8 @@
 {"name":"studioGrains","is":"a violet wave scattering into grains"},
 {"name":"studioEast","is":"a black modular cabinet with silver knobs and bright patch cables"},
 {"name":"studioWest","is":"a cream panel with coloured jacks and a folded wave"},
+{"name":"studioCabinet","is":"a black cabinet of two rows of modules, a cable across them"},
+{"name":"studioWest200","is":"a cream cabinet of two rows of panels, a fold and coloured jacks"},
 {"name":"studioFux","is":"two lines of notes on a staff, one against the other"},
 {"name":"studioLoss","is":"three fading copies with a folded corner"}]},{"family":"paint","title":"Paint","icons":[{"name":"shLine","is":"a straight blue rod from corner to corner: a line"},
 {"name":"shCurve","is":"a blue rod bent in an arch: a curve"},

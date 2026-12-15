@@ -1,5 +1,5 @@
 # @title West 200
-# @icon studioWest
+# @icon studioWest200
 # @about Patch the cream cabinet from one complex oscillator to a patch that plays itself
 use "room"
 

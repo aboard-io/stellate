@@ -52,6 +52,16 @@ export const icons={
     [6,4,3,5,7,5,3,4,6,5].forEach((y,x)=>r(x+1,y,1,1,'Q'));
     r(2,8,2,2,'o'); r(5,8,2,2,'y'); r(8,8,2,2,'L');
   }),
+  studioCabinet:instrument('a black cabinet of two rows of modules, a cable across them',(r,d,n)=>{
+    r(1,1,10,10); r(2,2,8,3,'K'); r(2,6,8,4,'K');
+    for(const x of [3,7]) { r(x,2,2,2,'S'); r(x,7,2,2,'S'); }
+    r(5,3,2,5,'o');
+  }),
+  studioWest200:instrument('a cream cabinet of two rows of panels, a fold and coloured jacks',(r,d,n)=>{
+    r(1,1,10,10); r(2,2,8,3,'W'); r(2,6,8,4,'W');
+    [4,3,2,3,4,3,2,3].forEach((y,x)=>r(x+2,y,1,1,'Q'));
+    r(3,7,2,2,'o'); r(7,7,2,2,'y');
+  }),
   studioFux:instrument('two lines of notes on a staff, one against the other',(r,d,n)=>{
     r(0,1,12,10); r(1,2,10,8,'W');
     for(const y of [3,5,7,9]) r(1,y,10,1,'S');

@@ -2482,7 +2482,7 @@ window.S88App.splMetadata = {
   },
   "studios/cabinet": {
     "title": "Cabinet",
-    "icon": "studioEast",
+    "icon": "studioCabinet",
     "about": "Patch the big cabinet from one oscillator to its sequencer and filter bank"
   },
   "studios/chords": {
@@ -2592,7 +2592,7 @@ window.S88App.splMetadata = {
   },
   "studios/west-200": {
     "title": "West 200",
-    "icon": "studioWest",
+    "icon": "studioWest200",
     "about": "Patch the cream cabinet from one complex oscillator to a patch that plays itself"
   },
   "studios/west-coast": {

@@ -105,7 +105,7 @@ function knobs(spec, x, y, w, h) {
     K.elide('room.knob.v' + i, kx, ky + 72, cw, show, 'amber', 'small', 'center');
     const set = (/** @type {number} */ v) => C.exec('design.param', { id: k.node, name: k.param, value: clamp(v, lo, hi) });
     K.region(cx - R - 6, cy - R - 6, 2 * R + 12, 2 * R + 12, { id: 'room.knob.' + i, kind: 'slider', cursor: 'ns', cmd: 'design.param', args: { id: k.node, name: k.param },
-      tip: b.module + ' ' + b.knob + ': drag up or down', get: () => k.value, set, min: lo, max: hi, def: clamp(k.def, lo, hi),
+      tip: 'Drag up or down to turn ' + b.module + ' ' + b.knob, get: () => k.value, set, min: lo, max: hi, def: clamp(k.def, lo, hi),
       down: () => { if (K.drag) /** @type {any} */ (K.drag).turn0 = t; }, move: (qx, qy) => { const d = /** @type {any} */ (K.drag); if (d && d.moved && d.turn0 != null) set(to(d.turn0 + (d.y0 - qy) / 140)); },
       dbl: () => set(clamp(k.def, lo, hi)), wheel: d => set(to(t + d / 60)) });
   });
