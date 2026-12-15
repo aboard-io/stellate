@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 2391,
+ "count": 2449,
  "strings": [
   {
    "id": "0047937377",
@@ -180,6 +180,13 @@
    "text": "Two sections, one scene. Look for LOOP twice. Both sections follow the same pattern choices.",
    "at": [
     "tutorials/acid:154 map:done"
+   ]
+  },
+  {
+   "id": "0311941e6b",
+   "text": "Tap a SNARE slice, then cells 5 and 13. The snare lands on two and four.",
+   "at": [
+    "studios/drum-and-bass:135 step(ask)"
    ]
   },
   {
@@ -370,6 +377,7 @@
    "id": "05af13ccd1",
    "text": "Detune",
    "at": [
+    "studios/drum-and-bass:116 knobrange(label)",
     "studios/east-coast:17 knobrange(label)"
    ]
   },
@@ -621,6 +629,13 @@
    "max": 12
   },
   {
+   "id": "0996d4140b",
+   "text": "Eight bars roll, then the switch. Tap blocks 5 and 6 to make them HALF. The last block rolls.",
+   "at": [
+    "studios/drum-and-bass:190 step(ask)"
+   ]
+  },
+  {
    "id": "09b62626d7",
    "text": "Clap the jumps. Can you hear the rhythm in the colour alone?",
    "at": [
@@ -632,6 +647,13 @@
    "text": "Move a tape head, interrupt the signal and let hiss through the gaps.",
    "at": [
     "effects/vhs:6 about"
+   ]
+  },
+  {
+   "id": "09be4f93dd",
+   "text": "DRUM AND BASS",
+   "at": [
+    "studios/drum-and-bass:100 map:title"
    ]
   },
   {
@@ -736,6 +758,7 @@
    "at": [
     "studios/acid-line:18 drumrow(label)",
     "studios/acid:14 padbutton(label)",
+    "studios/drum-and-bass:108 hit(label)",
     "studios/pulse:13 padbutton(label)"
    ]
   },
@@ -1067,6 +1090,13 @@
    ]
   },
   {
+   "id": "10369f7d09",
+   "text": "Tap a KICK slice, then cells 1 and 11 of the grid. Two kicks, the second one late.",
+   "at": [
+    "studios/drum-and-bass:130 step(ask)"
+   ]
+  },
+  {
    "id": "104bb8a1f1",
    "text": "Hold a low note and open the filter. Listen for the buzz above the bass.",
    "at": [
@@ -1145,6 +1175,7 @@
    "at": [
     "studios/acid-line:21 knobrange(label)",
     "studios/acid:24 takebar(label)",
+    "studios/drum-and-bass:116 knobrange(label)",
     "studios/east-coast:15 knobrange(label)"
    ]
   },
@@ -1308,6 +1339,13 @@
    ]
   },
   {
+   "id": "13c1092fc6",
+   "text": "The switch",
+   "at": [
+    "studios/drum-and-bass:188 step(goal)"
+   ]
+  },
+  {
    "id": "13d91ceceb",
    "text": "Tap along with the left hand. Hear the right hand enter between taps and hold across the next beat.",
    "at": [
@@ -1326,6 +1364,13 @@
    "text": "Repeat three bars. Fill the last two beats with four snare or tom hits.",
    "at": [
     "courses/drums:174 guide(prompt)"
+   ]
+  },
+  {
+   "id": "14121c3029",
+   "text": "The kicks of the two-step",
+   "at": [
+    "studios/drum-and-bass:128 step(goal)"
    ]
   },
   {
@@ -1529,6 +1574,13 @@
    "text": "Centre",
    "at": [
     "pictures/pulse:7 slider(label)"
+   ]
+  },
+  {
+   "id": "16fa122ad8",
+   "text": "The whole thing",
+   "at": [
+    "studios/drum-and-bass:193 step(goal)"
    ]
   },
   {
@@ -1775,6 +1827,13 @@
    "text": "Keep each neighboring pair of upper voices within an octave. Give the bass more space if it needs it.",
    "at": [
     "courses/harmony:52 card(text)"
+   ]
+  },
+  {
+   "id": "1a6f32d366",
+   "text": "Kick 2",
+   "at": [
+    "studios/drum-and-bass:106 hit(label)"
    ]
   },
   {
@@ -2181,6 +2240,13 @@
    ]
   },
   {
+   "id": "20d6943ca3",
+   "text": "Tap in four notes or more on the reese roll. Keep off the cells marked for the snare.",
+   "at": [
+    "studios/drum-and-bass:165 step(ask)"
+   ]
+  },
+  {
    "id": "20ed40ab21",
    "text": "A verse, then the chorus",
    "at": [
@@ -2322,6 +2388,13 @@
    ]
   },
   {
+   "id": "22a188bee8",
+   "text": "Sixteen bars: rolling, half-time and back. Listen as long as you like, then NEXT.",
+   "at": [
+    "studios/drum-and-bass:195 step(ask)"
+   ]
+  },
+  {
    "id": "22c0408517",
    "text": "origin_at: each axis -127 to 127, not ",
    "at": [
@@ -2441,6 +2514,13 @@
     "clip-mangles/09-hold:8 choice(label)"
    ],
    "max": 12
+  },
+  {
+   "id": "24321d47d4",
+   "text": "Fill the last four cells of bar two, two of them snares or ghosts. A fill leads back to the top.",
+   "at": [
+    "studios/drum-and-bass:150 step(ask)"
+   ]
   },
   {
    "id": "24368e65f7",
@@ -3358,6 +3438,7 @@
    "text": "Snare",
    "at": [
     "studios/acid:14 padbutton(label)",
+    "studios/drum-and-bass:107 hit(label)",
     "studios/pulse:13 padbutton(label)"
    ]
   },
@@ -3612,6 +3693,13 @@
    "text": "Write I, vi, IV, V, I with the root lowest. Keep the voices in order.",
    "at": [
     "courses/harmony:72 guide(prompt)"
+   ]
+  },
+  {
+   "id": "352d85ab5a",
+   "text": "Half-time: the same tempo, the snare on three. Put a KICK on cell 1 and a SNARE on cell 9.",
+   "at": [
+    "studios/drum-and-bass:185 step(ask)"
    ]
   },
   {
@@ -4163,6 +4251,14 @@
    ]
   },
   {
+   "id": "3c3fe47afe",
+   "text": "DnB rig",
+   "at": [
+    "racks/dnb-rig:6 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "3c499bb6d1",
    "text": "Turn the RESONANCE knob up past the middle. Listen for a whistle riding each note.",
    "at": [
@@ -4437,6 +4533,13 @@
    ]
   },
   {
+   "id": "40b4e2146c",
+   "text": "A fill at the end of a phrase tells the dancers the top is coming.",
+   "at": [
+    "studios/drum-and-bass:152 step(recap)"
+   ]
+  },
+  {
    "id": "40e09d2424",
    "text": "path: the ",
    "at": [
@@ -4612,6 +4715,13 @@
    ]
   },
   {
+   "id": "43784f7ae8",
+   "text": "DNB RIG: ",
+   "at": [
+    "racks/dnb-rig:54 say"
+   ]
+  },
+  {
    "id": "43968db81d",
    "text": "Pause the flight, line up the seams and shift every other row",
    "at": [
@@ -4719,6 +4829,13 @@
    ]
   },
   {
+   "id": "44ad0d3f2a",
+   "text": "The sub",
+   "at": [
+    "studios/drum-and-bass:158 step(goal)"
+   ]
+  },
+  {
    "id": "44bd39606a",
    "text": "OPEN SEQUENCE",
    "at": [
@@ -4815,6 +4932,13 @@
    "max": 180
   },
   {
+   "id": "4637297951",
+   "text": "Hear the break",
+   "at": [
+    "studios/drum-and-bass:118 step(goal)"
+   ]
+  },
+  {
    "id": "4641b5f30d",
    "text": "Acid fills gaps as the pattern repeats. Listen for a new rhythm.",
    "at": [
@@ -4865,6 +4989,13 @@
    "text": "Give each note or rest one duration.",
    "at": [
     "libraries/music:59 fail"
+   ]
+  },
+  {
+   "id": "46e800e239",
+   "text": "A stab above",
+   "at": [
+    "studios/drum-and-bass:178 step(goal)"
    ]
   },
   {
@@ -5326,6 +5457,13 @@
    ]
   },
   {
+   "id": "4ee57896be",
+   "text": "Turn CUTOFF down under a third. The churn stays and the fizz goes.",
+   "at": [
+    "studios/drum-and-bass:175 step(ask)"
+   ]
+  },
+  {
    "id": "4f27deabce",
    "text": "A BELL FROM TWO WAVES",
    "at": [
@@ -5336,7 +5474,8 @@
    "id": "4f413364b4",
    "text": " and ",
    "at": [
-    "racks/acid-pair:35 say"
+    "racks/acid-pair:35 say",
+    "racks/dnb-rig:54 say"
    ]
   },
   {
@@ -5483,6 +5622,14 @@
    ]
   },
   {
+   "id": "513e5e3ecd",
+   "text": "Chop a break and make it roll, put a reese under it, then switch to half-time",
+   "at": [
+    "studios/drum-and-bass:3 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "51415a377f",
    "text": "Send a mono signal through a narrow band, then add distortion, hiss and crackle.",
    "at": [
@@ -5581,6 +5728,13 @@
    "max": 40
   },
   {
+   "id": "52534a09db",
+   "text": "Rolling, half-time, rolling: the switch makes the return hit twice as hard.",
+   "at": [
+    "studios/drum-and-bass:192 step(recap)"
+   ]
+  },
+  {
    "id": "5259e14d82",
    "text": "Knobs: COLOR, LEVEL.",
    "at": [
@@ -5646,6 +5800,13 @@
     "clip-mangles/23-adjust:2 @section"
    ],
    "max": 20
+  },
+  {
+   "id": "531a1b6313",
+   "text": "Bar two",
+   "at": [
+    "studios/drum-and-bass:143 step(goal)"
+   ]
   },
   {
    "id": "53464766f5",
@@ -5832,6 +5993,13 @@
    "text": "Add F to G, B and D. Listen for how that extra note changes the pull of V toward I.",
    "at": [
     "courses/harmony:141 card(text)"
+   ]
+  },
+  {
+   "id": "565be9b7af",
+   "text": "Turn DETUNE past a third. The two saws drift apart and the bass starts to churn.",
+   "at": [
+    "studios/drum-and-bass:170 step(ask)"
    ]
   },
   {
@@ -6146,6 +6314,13 @@
    ]
   },
   {
+   "id": "5adbca1032",
+   "text": "Half-time",
+   "at": [
+    "studios/drum-and-bass:183 step(goal)"
+   ]
+  },
+  {
    "id": "5af5690cd7",
    "text": "Set Every to two beats. Raise Chaos and listen in stereo. The bands scatter, then meet in the centre every other beat.",
    "at": [
@@ -6276,6 +6451,13 @@
     "studios/acid-line:3 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "5ce34bdafb",
+   "text": "Put three slices or more of ghost snares and hats in the gaps of bar one.",
+   "at": [
+    "studios/drum-and-bass:140 step(ask)"
+   ]
   },
   {
    "id": "5d0df212e1",
@@ -7371,6 +7553,13 @@
    ]
   },
   {
+   "id": "6bfe8645ae",
+   "text": "A short chord now and then, far above the bass, gives the track a colour without crowding it.",
+   "at": [
+    "studios/drum-and-bass:182 step(recap)"
+   ]
+  },
+  {
    "id": "6c0797babb",
    "text": "Grains",
    "at": [
@@ -7599,6 +7788,13 @@
    "text": ": two times in a row",
    "at": [
     "libraries/cube-paths:317 fail"
+   ]
+  },
+  {
+   "id": "6f2d92198e",
+   "text": "A break chopped and pitched, a sub, a reese and a stab, and the switch. That is drum and bass.",
+   "at": [
+    "studios/drum-and-bass:197 step(recap)"
    ]
   },
   {
@@ -7901,10 +8097,24 @@
    "max": 180
   },
   {
+   "id": "729bb5522f",
+   "text": "Two saws a few cents apart beat against each other. That slow churn is the reese.",
+   "at": [
+    "studios/drum-and-bass:172 step(recap)"
+   ]
+  },
+  {
    "id": "729ee81e93",
    "text": "Click the gold part of the ruler at bar 3. Count two bars from the start.",
    "at": [
     "tutorials/mirror:73 watch(text)"
+   ]
+  },
+  {
+   "id": "72ccda4beb",
+   "text": "Pitch it up",
+   "at": [
+    "studios/drum-and-bass:153 step(goal)"
    ]
   },
   {
@@ -8962,6 +9172,13 @@
    ]
   },
   {
+   "id": "8363d1af34",
+   "text": "Ghost 2",
+   "at": [
+    "studios/drum-and-bass:112 hit(label)"
+   ]
+  },
+  {
    "id": "83a3d855d7",
    "text": "Bring every part back. Follow the ",
    "at": [
@@ -9502,6 +9719,13 @@
    ]
   },
   {
+   "id": "8c1c9e18db",
+   "text": "Each slice is one moment of the break. Now put them back in a new order.",
+   "at": [
+    "studios/drum-and-bass:127 step(recap)"
+   ]
+  },
+  {
    "id": "8c25a32593",
    "text": "Let the colours drift behind a still drawing.",
    "at": [
@@ -9530,6 +9754,7 @@
    "at": [
     "studios/acid-line:18 drumrow(label)",
     "studios/acid:14 padbutton(label)",
+    "studios/drum-and-bass:105 hit(label)",
     "studios/pulse:13 padbutton(label)"
    ]
   },
@@ -9764,6 +9989,13 @@
     "racks/west:15 design.control label="
    ],
    "max": 16
+  },
+  {
+   "id": "8f7e7d8b28",
+   "text": "A fill",
+   "at": [
+    "studios/drum-and-bass:148 step(goal)"
+   ]
   },
   {
    "id": "8f7e94d1cf",
@@ -10433,6 +10665,13 @@
    ]
   },
   {
+   "id": "978d81592b",
+   "text": "Low and dark, the reese sits under the break instead of fighting it.",
+   "at": [
+    "studios/drum-and-bass:177 step(recap)"
+   ]
+  },
+  {
    "id": "9793f24a59",
    "text": "The sweep starts at twelve. Exchange dx and dy to change its direction.",
    "at": [
@@ -10608,6 +10847,13 @@
     "songs/channel-88:278 say",
     "songs/karaoke-mall:299 say",
     "songs/quarterly-results:205 say"
+   ]
+  },
+  {
+   "id": "9a07a1bcfd",
+   "text": "Drum and bass is built from breaks like this one, played fast and cut apart.",
+   "at": [
+    "studios/drum-and-bass:122 step(recap)"
    ]
   },
   {
@@ -10968,6 +11214,13 @@
    ]
   },
   {
+   "id": "9f4a4cc1ae",
+   "text": "Cut into its hits",
+   "at": [
+    "studios/drum-and-bass:123 step(goal)"
+   ]
+  },
+  {
    "id": "9f4d6c323c",
    "text": "Slide the diagonal wave through one turn.",
    "at": [
@@ -11116,6 +11369,13 @@
    ]
   },
   {
+   "id": "a19b37845e",
+   "text": "Ghosts between",
+   "at": [
+    "studios/drum-and-bass:138 step(goal)"
+   ]
+  },
+  {
    "id": "a1c3aa86a4",
    "text": "Drag the LEAD fader up until it is about as loud as the drums.",
    "at": [
@@ -11152,6 +11412,13 @@
    ]
   },
   {
+   "id": "a2384a2f44",
+   "text": "The sub is felt more than heard. One long note leaves the break all the room it needs.",
+   "at": [
+    "studios/drum-and-bass:162 step(recap)"
+   ]
+  },
+  {
    "id": "a240597753",
    "text": "Doubler",
    "at": [
@@ -11179,6 +11446,13 @@
    "text": "Make a cube of waves from a function, name places in it and send the sound along a path.",
    "at": [
     "lessons/cube:1 @study"
+   ]
+  },
+  {
+   "id": "a27be04035",
+   "text": "The bass speaks between the snares and gets out of the way when they hit. Bass and break lock.",
+   "at": [
+    "studios/drum-and-bass:167 step(recap)"
    ]
   },
   {
@@ -11653,6 +11927,13 @@
    ]
   },
   {
+   "id": "a92dedad4e",
+   "text": "Snare 2",
+   "at": [
+    "studios/drum-and-bass:111 hit(label)"
+   ]
+  },
+  {
    "id": "a95e03fe9b",
    "text": "A corner is METRIC, SYNC, \"EUCLID k\", \"EUCLID k t\" or a list of steps: not ",
    "at": [
@@ -11765,6 +12046,13 @@
     "clip-mangles/23-adjust:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "ab4f6dcf73",
+   "text": "The waveform is cut where each hit starts: eight slices. Tap four of them to hear each alone.",
+   "at": [
+    "studios/drum-and-bass:125 step(ask)"
+   ]
   },
   {
    "id": "ab5c4121b1",
@@ -12082,6 +12370,13 @@
    ]
   },
   {
+   "id": "af3bdf259c",
+   "text": "Two bars that differ a little hold the ear longer than one bar over and over.",
+   "at": [
+    "studios/drum-and-bass:147 step(recap)"
+   ]
+  },
+  {
    "id": "af4010c2a2",
    "text": " song, written by you. The song's form is ",
    "at": [
@@ -12288,6 +12583,13 @@
    ]
   },
   {
+   "id": "b22f12e0e8",
+   "text": "Nothing slowed down, but the snare comes half as often. The track seems to breathe out.",
+   "at": [
+    "studios/drum-and-bass:187 step(recap)"
+   ]
+  },
+  {
    "id": "b23f61f37e",
    "text": "Compressor",
    "at": [
@@ -12354,6 +12656,13 @@
     "wipes/141-cloud:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "b302aae383",
+   "text": "One kick on the one, the next a little before the second snare. That limp is the two-step.",
+   "at": [
+    "studios/drum-and-bass:132 step(recap)"
+   ]
   },
   {
    "id": "b32812efb5",
@@ -12643,6 +12952,13 @@
     "pictures/tv-lower-third:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "b68b8c9b77",
+   "text": "Old samplers sped a break up to pitch it, so the hits got tighter. The sound stuck.",
+   "at": [
+    "studios/drum-and-bass:157 step(recap)"
+   ]
   },
   {
    "id": "b68d7ed4c0",
@@ -13060,6 +13376,13 @@
    ]
   },
   {
+   "id": "bcadeb191a",
+   "text": "The reese line",
+   "at": [
+    "studios/drum-and-bass:163 step(goal)"
+   ]
+  },
+  {
    "id": "bcc3e85a21",
    "text": "Loop a few frames. Shift the start each pass and watch the picture turn.",
    "at": [
@@ -13236,6 +13559,13 @@
     "loss/tape:18 map:tip"
    ],
    "max": 80
+  },
+  {
+   "id": "bf44c9857b",
+   "text": "Ghost",
+   "at": [
+    "studios/drum-and-bass:109 hit(label)"
+   ]
   },
   {
    "id": "bf4f88cae0",
@@ -13885,6 +14215,13 @@
    ]
   },
   {
+   "id": "c965fcc6c8",
+   "text": "Press on cell 1 of the low F row and drag right eight cells or more. One long low note.",
+   "at": [
+    "studios/drum-and-bass:160 step(ask)"
+   ]
+  },
+  {
    "id": "c9759571e2",
    "text": "Repeat a slice faster and faster as the next bar approaches.",
    "at": [
@@ -14101,6 +14438,13 @@
     "effects/exciter:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "cc6b54da7f",
+   "text": "Drag PITCH up two to seven semitones. Each slice gets higher and shorter.",
+   "at": [
+    "studios/drum-and-bass:155 step(ask)"
+   ]
   },
   {
    "id": "cc7a63e1c6",
@@ -14365,6 +14709,7 @@
    "at": [
     "studios/acid-line:18 drumrow(label)",
     "studios/acid:15 padbutton(label)",
+    "studios/drum-and-bass:110 hit(label)",
     "studios/pulse:14 padbutton(label)"
    ]
   },
@@ -15000,6 +15345,13 @@
    ]
   },
   {
+   "id": "d7c6a37376",
+   "text": "Tap three notes on one cell of the stab roll: a chord, high above the bass.",
+   "at": [
+    "studios/drum-and-bass:180 step(ask)"
+   ]
+  },
+  {
    "id": "d7cda94363",
    "text": "Walk through Em7, A7, Dm7 and G7. Play four notes per bar without repeating a pitch immediately.",
    "at": [
@@ -15501,6 +15853,13 @@
    ]
   },
   {
+   "id": "dd9ab129e7",
+   "text": "Two saws, apart",
+   "at": [
+    "studios/drum-and-bass:168 step(goal)"
+   ]
+  },
+  {
    "id": "ddb725bf50",
    "text": "Cut to static for a beat. Does it make the next picture look sharper?",
    "at": [
@@ -15629,6 +15988,13 @@
    "text": "Start with A to G, as in C4. Check ",
    "at": [
     "libraries/pitch:9 fail"
+   ]
+  },
+  {
+   "id": "df269e1375",
+   "text": "The ghosts are quiet hits between the loud ones. They make a break roll instead of marching.",
+   "at": [
+    "studios/drum-and-bass:142 step(recap)"
    ]
   },
   {
@@ -16041,6 +16407,14 @@
    "max": 16
   },
   {
+   "id": "e5c8bb6e22",
+   "text": "A break kit, a sub, a reese of two detuned saws and a stab, at 172.",
+   "at": [
+    "racks/dnb-rig:7 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "e5d840200a",
    "text": "Evening news",
    "at": [
@@ -16155,6 +16529,13 @@
    "max": 24
   },
   {
+   "id": "e75df92722",
+   "text": "A break: one bar of drums, going round at 172. The library has no recorded break, so the kit plays it. Listen.",
+   "at": [
+    "studios/drum-and-bass:120 step(ask)"
+   ]
+  },
+  {
    "id": "e77098a4e6",
    "text": "A room for the lead",
    "at": [
@@ -16170,6 +16551,13 @@
     "pictures/bloom:9 slider(label)",
     "pictures/solid:7 slider(label)",
     "pictures/tv-news:9 slider(label)"
+   ]
+  },
+  {
+   "id": "e824e13605",
+   "text": "Bar two starts as a copy of bar one. Change three cells or more of it.",
+   "at": [
+    "studios/drum-and-bass:145 step(ask)"
    ]
   },
   {
@@ -16517,6 +16905,13 @@
    "text": "CADENCES",
    "at": [
     "courses/harmony:124 phase(title)"
+   ]
+  },
+  {
+   "id": "ed636ecfd9",
+   "text": "Close it down",
+   "at": [
+    "studios/drum-and-bass:173 step(goal)"
    ]
   },
   {
@@ -16870,6 +17265,14 @@
    "at": [
     "studios/acid-line:65 step(goal)"
    ]
+  },
+  {
+   "id": "f314bc9110",
+   "text": "Drum and Bass",
+   "at": [
+    "studios/drum-and-bass:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "f31dab5164",
@@ -17588,6 +17991,13 @@
    "max": 16
   },
   {
+   "id": "fd292fbc1d",
+   "text": "The snares",
+   "at": [
+    "studios/drum-and-bass:133 step(goal)"
+   ]
+  },
+  {
    "id": "fd50c6db42",
    "text": "save_path: ",
    "at": [
@@ -17741,6 +18151,13 @@
    "text": "Count across the join.",
    "at": [
     "tutorials/minuet:133 map:touch"
+   ]
+  },
+  {
+   "id": "ff413431ff",
+   "text": "Kick, snare, kick, snare, with the second kick pushed late. Now the ghosts between.",
+   "at": [
+    "studios/drum-and-bass:137 step(recap)"
    ]
   },
   {

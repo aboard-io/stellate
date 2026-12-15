@@ -1,0 +1,199 @@
+# @title Drum and Bass
+# @icon studioDnb
+# @about Chop a break and make it roll, put a reese under it, then switch to half-time
+use "room"
+
+# The surface "dnb" (ui/os/app/dnb.js): the break's waveform cut into its slices, a grid to put them back on, a small
+# roll in the key for each bass part, the reese's knobs, and THE SWITCH as eight blocks. Its own words, here.
+
+# ---- the break: a slice is one hit of it. NAME its letter, LABEL what it holds, KIND what it does in a beat (kick,
+# snare, ghost, hat), AT its step in the break, SOUNDS the kit's samples layered on its pad: [name, level]
+def hit(name, label, kind, at, sounds)
+  return {name: name, label: label, kind: kind, at: at, sounds: sounds}
+end
+
+# what a step shows: "break", "grid" (ROLLING), "half", "sub", "reese", "stab", "switch"
+def onview(v, s)
+  s.view = v
+  return s
+end
+
+# the step starts from bar one of ROLLING copied into a second bar
+def frombar(s)
+  s.set = ["bar2"]
+  return s
+end
+
+# ---- SHOW actions
+# each slice played once, named
+def hearslices()
+  return {do: "slices"}
+end
+# slices put on cells of a pattern (1 ROLLING, 2 HALF-TIME): [[cell, slice], ...], cells from 0
+def chop(p, cells)
+  return {do: "chop", pat: p, cells: cells}
+end
+# the break taken to V semitones, a semitone at a time
+def pitchup(v)
+  return {do: "pitch", value: v}
+end
+# notes added to track T's roll
+def notesin(t, notes, words)
+  return {do: "notes", t: t, notes: notes, say: words}
+end
+# THE SWITCH set to these blocks: R rolls, H is half-time
+def plan(blocks)
+  return {do: "plan", plan: blocks}
+end
+
+# ---- checks
+# N slices heard alone in this step
+def sliceheard(n)
+  return {dnb: "heard", n: n}
+end
+# each of these cells of ROLLING holds a slice of KIND
+def slicesat(kind, at)
+  return {dnb: "cells", pat: 1, kind: kind, at: at}
+end
+# at least N cells from FROM to TO (not TO) of ROLLING hold a slice of one of KINDS
+def slicesbetween(kinds, from, to, n)
+  return {dnb: "some", pat: 1, kinds: kinds, from: from, to: to, n: n}
+end
+# bar two of ROLLING differs from bar one in N cells or more
+def bartwo(n)
+  return {dnb: "differs", n: n}
+end
+# the last four cells of bar two all filled, two of them snares or ghosts
+def fillin()
+  return {dnb: "fill"}
+end
+# the break pitched up LO to HI semitones
+def pitchedup(lo, hi)
+  return {dnb: "pitch", lo: lo, hi: hi}
+end
+# track T has a note starting on cell 1, below F2, STEPS long or more
+def sublong(t, steps)
+  return {dnb: "long", t: t, at: 0, below: 41, len: steps}
+end
+# track T's roll has N notes or more
+def linenotes(t, n)
+  return {dnb: "notes", t: t, n: n}
+end
+# no note of track T sounds where ROLLING has a snare
+def clearofsnare(t)
+  return {dnb: "clear", t: t}
+end
+# track T has N notes or more on one step, each at ABOVE or higher
+def stabchord(t, n, above)
+  return {dnb: "chord", t: t, n: n, above: above}
+end
+# HALF-TIME: a kick on cell 1, the snare on cell 9, none on 5 or 13
+def halftime()
+  return {dnb: "half"}
+end
+# THE SWITCH: four blocks rolling, then half-time, the last block rolling again
+def switched()
+  return {dnb: "switch"}
+end
+
+let room = {
+  title: "DRUM AND BASS",
+  surface: "dnb",
+  setup: "racks/dnb-rig",
+  tempo: 172,
+  # The break, eight hits in one bar. The kit's own sounds: there is no recorded break in the library.
+  slices: [hit("A", "Kick", "kick", 0, [["ROOM KICK", 100], ["ROOM HAT", 45]]),
+           hit("B", "Kick 2", "kick", 2, [["ROOM KICK", 90]]),
+           hit("C", "Snare", "snare", 4, [["ROOM SNARE", 100], ["ROOM HAT", 40]]),
+           hit("D", "Hat", "hat", 6, [["ROOM HAT", 80]]),
+           hit("E", "Ghost", "ghost", 7, [["ROOM SNARE", 34]]),
+           hit("F", "Open", "hat", 8, [["ROOM OPEN HAT", 70]]),
+           hit("G", "Snare 2", "snare", 12, [["ROOM SNARE", 100], ["ROOM RIDE", 40]]),
+           hit("H", "Ghost 2", "ghost", 14, [["ROOM SNARE", 30], ["ROOM HAT", 50]])],
+  # The rolls' rows, in F minor: the bass from F1 to F2, the stab from C4 to C5
+  bassrows: [29, 31, 32, 34, 36, 37, 39, 41],
+  stabrows: [60, 61, 63, 65, 67, 68, 70, 72],
+  knobs: [knobrange("OSC 2", "FINE", "Detune", 0, 0.04), knobrange("LADDER", "CUTOFF", "Cutoff", 1, 24)],
+  lesson: [
+    onview("break", step("Hear the break",
+      [],
+      "A break: one bar of drums, going round at 172. The library has no recorded break, so the kit plays it. Listen.",
+      listened(8),
+      "Drum and bass is built from breaks like this one, played fast and cut apart.")),
+    onview("break", step("Cut into its hits",
+      [hearslices()],
+      "The waveform is cut where each hit starts: eight slices. Tap four of them to hear each alone.",
+      sliceheard(4),
+      "Each slice is one moment of the break. Now put them back in a new order.")),
+    onview("grid", step("The kicks of the two-step",
+      [chop(1, [[0, 0], [10, 1]])],
+      "Tap a KICK slice, then cells 1 and 11 of the grid. Two kicks, the second one late.",
+      slicesat("kick", [0, 10]),
+      "One kick on the one, the next a little before the second snare. That limp is the two-step.")),
+    onview("grid", step("The snares",
+      [chop(1, [[4, 2], [12, 6]])],
+      "Tap a SNARE slice, then cells 5 and 13. The snare lands on two and four.",
+      slicesat("snare", [4, 12]),
+      "Kick, snare, kick, snare, with the second kick pushed late. Now the ghosts between.")),
+    onview("grid", step("Ghosts between",
+      [chop(1, [[2, 3], [7, 4], [9, 3], [14, 7]])],
+      "Put three slices or more of ghost snares and hats in the gaps of bar one.",
+      slicesbetween(["ghost", "hat"], 0, 16, 3),
+      "The ghosts are quiet hits between the loud ones. They make a break roll instead of marching.")),
+    frombar(onview("grid", step("Bar two",
+      [chop(1, [[18, 1], [24, 5], [27, 4]])],
+      "Bar two starts as a copy of bar one. Change three cells or more of it.",
+      bartwo(3),
+      "Two bars that differ a little hold the ear longer than one bar over and over."))),
+    onview("grid", step("A fill",
+      [chop(1, [[28, 2], [29, 4], [30, 6], [31, 7]])],
+      "Fill the last four cells of bar two, two of them snares or ghosts. A fill leads back to the top.",
+      fillin(),
+      "A fill at the end of a phrase tells the dancers the top is coming.")),
+    onview("grid", step("Pitch it up",
+      [pitchup(4)],
+      "Drag PITCH up two to seven semitones. Each slice gets higher and shorter.",
+      pitchedup(2, 7),
+      "Old samplers sped a break up to pitch it, so the hits got tighter. The sound stuck.")),
+    onview("sub", step("The sub",
+      [notesin(1, [{s: 0, n: 29, l: 12, v: 104}], "One long F, under the kick. Listen to the floor shake.")],
+      "Press on cell 1 of the low F row and drag right eight cells or more. One long low note.",
+      sublong(1, 8),
+      "The sub is felt more than heard. One long note leaves the break all the room it needs.")),
+    onview("reese", step("The reese line",
+      [notesin(2, [{s: 0, n: 29, l: 3}, {s: 5, n: 32, l: 5}, {s: 13, n: 36, l: 3}, {s: 16, n: 29, l: 3}, {s: 21, n: 34, l: 5}, {s: 29, n: 41, l: 3}], "A line that rests under every snare. Listen.")],
+      "Tap in four notes or more on the reese roll. Keep off the cells marked for the snare.",
+      both(linenotes(2, 4), clearofsnare(2)),
+      "The bass speaks between the snares and gets out of the way when they hit. Bass and break lock.")),
+    onview("reese", step("Two saws, apart",
+      [turn("OSC 2", "FINE", 0.025), listen(2500)],
+      "Turn DETUNE past a third. The two saws drift apart and the bass starts to churn.",
+      turned("OSC 2", "FINE", "above", 0.014),
+      "Two saws a few cents apart beat against each other. That slow churn is the reese.")),
+    onview("reese", step("Close it down",
+      [turn("LADDER", "CUTOFF", 2), listen(2500)],
+      "Turn CUTOFF down under a third. The churn stays and the fizz goes.",
+      turned("LADDER", "CUTOFF", "below", 2.9),
+      "Low and dark, the reese sits under the break instead of fighting it.")),
+    onview("stab", step("A stab above",
+      [notesin(3, [{s: 2, n: 65, l: 2}, {s: 2, n: 68, l: 2}, {s: 2, n: 72, l: 2}], "Three notes at once, high above the bass. Listen.")],
+      "Tap three notes on one cell of the stab roll: a chord, high above the bass.",
+      stabchord(3, 3, 60),
+      "A short chord now and then, far above the bass, gives the track a colour without crowding it.")),
+    onview("half", step("Half-time",
+      [chop(2, [[0, 0], [8, 2], [3, 3], [11, 3], [14, 7]])],
+      "Half-time: the same tempo, the snare on three. Put a KICK on cell 1 and a SNARE on cell 9.",
+      halftime(),
+      "Nothing slowed down, but the snare comes half as often. The track seems to breathe out.")),
+    onview("switch", step("The switch",
+      [plan("RRRRHHRR")],
+      "Eight bars roll, then the switch. Tap blocks 5 and 6 to make them HALF. The last block rolls.",
+      switched(),
+      "Rolling, half-time, rolling: the switch makes the return hit twice as hard.")),
+    onview("switch", step("The whole thing",
+      [],
+      "Sixteen bars: rolling, half-time and back. Listen as long as you like, then NEXT.",
+      listened(24),
+      "A break chopped and pitched, a sub, a reese and a stab, and the switch. That is drum and bass."))
+  ]
+}

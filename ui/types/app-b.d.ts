@@ -789,6 +789,12 @@ interface S88AppApi {
     /** THE BLEND's move (a path through crossfade, bass and highs), where its walk is, the mixer's place now; the walk stepped on to the page's ms */
     blend(): { path: CubePath | null, at: number[] | null, now: number[] }; blendTick(ms: number): void };
   roomDj(): { ready: boolean, progress: number[], controls: string[], ok: boolean, hint: string };
+  /** the DRUM AND BASS room (os/app/dnb.js): the break's slices, the grid they go back on, the rolls, THE SWITCH */
+  dnb: { slices(): { name: string, label: string, kind: string, at: number, sounds: [string, number][] }[]; sel(): number; view(): string; gridPat(): number; cell(p: number, s: number): number; kindOf(k: number): string;
+    pitch(): number; plan(): string[]; snareCells(): number[]; peaks(): Float32Array; roll(): { t: number, rows: number[], name: string, q: Pattern | null } | null;
+    drag(): { s: number, n: number, to: number } | null; dragTo(d: { s: number, n: number, to: number } | null): void; pattern(p: number): Pattern | null };
+  /** what the DRUM AND BASS step still wants, in a line ('' when its count says it) */
+  roomDnbHint(): string;
   roomMixControl(): { t: number, what: string, get: () => number, set: (v: number) => unknown, min: number, max: number, levels: number[], pans: number[], names: string[] } | null;
   roomChords(): { slots: number[], at: number, busy: boolean, nums: string[], names: string[] };
   /** the CUBES studio's step (os/app/room-surfaces.js): its cube (wave, harmony, rhythm, chip), the view it is about, the
