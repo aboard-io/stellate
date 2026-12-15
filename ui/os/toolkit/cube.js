@@ -419,6 +419,7 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
    * its places spread across the line by their times (an envelope, its time running across) @param {Space} sp @param {CubePath} pa */
   function screenOf(sp, pa) {
     const pl = pa.places || [], a = axOf(pa), pts = pl.map(q => sp.proj(P3(pa, q))); if (a < 0 || pl.length < 2) return pts;
+    if (sp.row) return pts; // (a row: the places stand on the row's own line, where their shapes are; their times are the RIBBON's)
     const o0 = sp.proj(pointNow || at), e = (pointNow || at).slice(); e[a] = clamp(e[a] + 16, 0, 127); if (e[a] === (pointNow || at)[a]) e[a] -= 16;
     const o1 = sp.proj(e), dx = o1[0] - o0[0], dy = o1[1] - o0[1], L = Math.hypot(dx, dy); if (L < 0.5) return pts; // (the axis seen end on: the places one on another)
     const nx = -dy / L, ny = dx / L, cum = [0]; for (let i = 1; i < pl.length; ++i) cum.push(cum[i - 1] + Math.max(0, msOf(pl[i])));
@@ -490,7 +491,9 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
   function drawPath(sp, pa, mine) {
     const pl = pa.places || [], c = pa.col || pcol, pts2 = screenOf(sp, pa); if (!pl.length) return;
     const wd = mine ? PIX.pathSel : PIX.path; st.m[mine ? 'pathSel' : 'path'] = wd;
-    if (pts2.length > 1) G.poly(pts2.map(q => [Math.round(q[0]), Math.round(q[1])]), c, wd);
+    // (a row: the stretch of the line the path sweeps, a bar under the line in its colour; no legs, they would lie on one another)
+    if (sp.row && pts2.length > 1) { const xs = pts2.map(q => Math.round(q[0])), x0 = Math.min(...xs), x1 = Math.max(...xs), ly2 = Math.round(pts2[0][1]); G.fill(x0, ly2 + 2, Math.max(1, x1 - x0 + 1), 2, c); }
+    else if (pts2.length > 1) G.poly(pts2.map(q => [Math.round(q[0]), Math.round(q[1])]), c, wd);
     if (pa.loop != null && pa.loop >= 0 && pa.loop < pl.length - 1) G.dots([pts2[pts2.length - 1], pts2[pa.loop]], c, 2, 2, 1); // (round again: back to the loop point)
     // the leg under the pointer (or its handle held) brightens: white, 2 px
     if (mine && pts2.length > 1) { const mx = K.mouse.x, my = K.mouse.y, inR = mx >= sp.r.x && mx < sp.r.x + sp.r.w && my >= sp.r.y && my < sp.r.y + sp.r.h;
