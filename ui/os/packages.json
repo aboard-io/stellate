@@ -311,6 +311,7 @@
     "budget.js",
     "pages/v-arrange.js",
     "pages/v-chords.js",
+    "pages/v-chords-voices.js",
     "pages/v-notes.js",
     "pages/v-sound.js",
     "pages/v-table.js",

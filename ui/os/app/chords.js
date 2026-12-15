@@ -124,7 +124,9 @@ const libAt = (/** @type {Song} */ s, /** @type {number} */ i) => { const x = A.
 // A mono voice retargets the same oscillator on each note. Prefer the
 // selected polyphonic track, then another audible polyphonic track.
 let releaseChord = /** @type {null | (()=>void)} */ (null);
-const hear = (/** @type {ChordLike} */ ch, /** @type {Song} */ s) => {
+const hear = (/** @type {ChordLike} */ ch, /** @type {Song} */ s) => A.hearNotes(H.spell(ch,s,60), s);
+// notes heard for a moment on the track chosen (or the first that sounds): a chord edited, a note on VOICES pressed
+A.hearNotes = (notes, s) => {
   const audible=(/** @type {Track} */ tr)=>(tr.level??80)>0 && !A.trackListen(s,tr).silent &&
     !s.groups?.[(tr.out||0)-1]?.mute;
   const poly=(/** @type {Track} */ tr)=>tr.mode===0 && audible(tr);
@@ -132,8 +134,7 @@ const hear = (/** @type {ChordLike} */ ch, /** @type {Song} */ s) => {
   let t=selected && poly(selected)?U.track:s.tracks.findIndex(poly);
   if (t<0) t=s.tracks.findIndex(tr=>(tr.mode===1 || tr.mode===2) && audible(tr));
   releaseChord?.();
-  if (t<0) return;
-  const notes=H.spell(ch,s,60);
+  if (t<0 || !M.noteOn) return;
   const ns=s.tracks[t].mode===0?notes:notes.slice(0,1);
   ns.forEach(n=>M.noteOn(t,n,90));
   const release=()=>{
