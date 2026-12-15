@@ -9325,13 +9325,6 @@
    ]
   },
   {
-   "id": "894ce46b4c",
-   "text": "Press HEAR THE BAND for a ",
-   "at": [
-    "libraries/genre-room:492 step(ask)"
-   ]
-  },
-  {
    "id": "8954f44514",
    "text": "The analog cube five voices wide, the lush ensemble into a sky of shimmer",
    "at": [
@@ -12288,6 +12281,13 @@
    "max": 80
   },
   {
+   "id": "b2237d066d",
+   "text": " song. Listen to what the drums, the bass, the keys and the lead each do. Mute one to hear the rest.",
+   "at": [
+    "libraries/genre-room:492 step(ask)"
+   ]
+  },
+  {
    "id": "b23f61f37e",
    "text": "Compressor",
    "at": [
@@ -13154,13 +13154,6 @@
    "text": ": a frame, a wave's name (\"saw\") or a function's name, not ",
    "at": [
     "libraries/cube-frames:186 fail"
-   ]
-  },
-  {
-   "id": "be9b13af82",
-   "text": " song by the studio's band. Listen to what the drums, the bass, the keys and the lead each do.",
-   "at": [
-    "libraries/genre-room:492 step(ask)"
    ]
   },
   {
@@ -15288,6 +15281,13 @@
    "text": "Patch the sound to the filter",
    "at": [
     "studios/east-coast:20 step(goal)"
+   ]
+  },
+  {
+   "id": "db26fe16cc",
+   "text": "The studio's band is playing a ",
+   "at": [
+    "libraries/genre-room:492 step(ask)"
    ]
   },
   {

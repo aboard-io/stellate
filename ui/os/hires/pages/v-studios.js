@@ -245,7 +245,8 @@ function band(x, y, w, h) {
     return studyBars(x, y + 60, w, h - 60, g.pulse, g.pickup || 0);
   }
   if (A.room()?.listen) K.button('room.band.play', x + w - 236, y + 18, 110, 24, { cmd: 'room.play', label: A.playing() ? 'STOP' : 'PLAY', icon: A.playing() ? 'stop' : 'play', primary: !A.playing(), font: 'small' }); // (GENRE EARS: the band's song is the one here)
-  else K.button('room.band.example', x + w - 236, y + 18, 110, 24, { cmd: 'room.example', label: 'HEAR THE BAND', primary: true, font: 'small' });
+  else if (C.can('room.example')) K.button('room.band.example', x + w - 236, y + 18, 110, 24, { cmd: 'room.example', label: 'HEAR THE BAND', font: 'small' });
+  else K.label('room.band.playing', x + w - 236, y + 30, 110, 'THE BAND PLAYS', 'plus', 'small');
   K.button('room.band.another', x + w - 120, y + 21, 110, 18, { cmd: 'room.another', label: 'ANOTHER', icon: 'dice' });
   const lanes = Object.keys(g.drums || {}), rows = [Math.max(2, lanes.length), 1, 1, 1], unit = Math.max(12, Math.min(22, Math.floor((h - 72) / (rows.reduce((a, b) => a + b, 0) + 4))));
   const who = /** @type {string[]} */ (g.who || []), lx = x + 216, steps = g.pulse.steps;
@@ -428,8 +429,10 @@ function flow(spec, x, y, w, h) {
   praise.forEach((l, i) => K.elide('room.praise' + i, tx, y + h - 8 - (praise.length - i) * 11, tw + 2, l, 'plusDk', 'small'));
   if (show) K.label('room.showing', x + w - 140, y + 46, 128, 'WATCH AND LISTEN', 'g6', 'small');
   else {
-    if ((s.show || []).length) K.button('room.showBtn', x + w - 140, y + 36, 128, K.H, { cmd: 'room.show', label: 'SHOW ME', font: 'small' });
-    K.button('room.skipBtn', x + w - 140, y + 60, 128, K.H, { cmd: 'room.next', label: k >= steps.length - 1 ? 'FINISH' : 'SKIP', icon: 'right', font: 'small' });
+    if ((s.show || []).length && !U.room.won && !(/** @type {any} */ (s).check && /** @type {any} */ (s).check.listened != null && spec.surface === 'band')) K.button('room.showBtn', x + w - 140, y + 36, 128, K.H, { cmd: 'room.show', label: 'SHOW ME', font: 'small' });
+    // (heard, and going round: a big NEXT, yours to press when you have heard enough)
+    if (U.room.won) K.button('room.skipBtn', x + w - 140, y + 34, 128, 44, { cmd: 'room.next', label: k >= steps.length - 1 ? 'FINISH' : 'NEXT', icon: 'right', font: 'title', primary: true });
+    else K.button('room.skipBtn', x + w - 140, y + 60, 128, K.H, { cmd: 'room.next', label: k >= steps.length - 1 ? 'FINISH' : 'SKIP', icon: 'right', font: 'small' });
     if (k > 0) K.button('room.backBtn', x + w - 140, y + 84, 128, K.H, { cmd: 'room.back', label: 'BACK', icon: 'left', font: 'small' });
   }
 }

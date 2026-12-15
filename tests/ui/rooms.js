@@ -206,7 +206,12 @@ module.exports = (H, assert) => {
       const first = A.band.genres()[0].name; if (U.room.genre !== first) await C.exec('room.genre', { name: first });
       assert.notStrictEqual(first, 'PIANO SONATA'); H.page('studios'); H.frames(1);
       const form = A.roomForm();
-      assert(form.length > 0, 'the song\'s sections'); assert(form.every(f => f.pats.every((p, t) => p < 0 || !M.song.tracks[t].patterns[p].notes.length)), 'every part empty, to write');
+      const empty = () => form.every(f => f.pats.every((p, t) => p < 0 || !M.song.tracks[t].patterns[p].notes.length));
+      // (the first step only listens: the band's own song is in and going round, with no press; heard, a big NEXT waits)
+      assert(form.length > 0, 'the song\'s sections'); assert.strictEqual(U.room.step, 0); assert(!empty(), 'the band\'s song, to hear first');
+      for (let i = 0; i < 20 && !/PLAYING|LOOPING/.test(A.chart().state); ++i) { A.roomTick(); await H.tick(1); } assert(/PLAYING|LOOPING/.test(A.chart().state), 'playing with no press');
+      assert(!C.can('room.example'), 'HEAR THE BAND has nothing to add'); H.frames(1); assert(H.hit('room.skipBtn').h < 30, 'SKIP, small, until it is heard');
+      await C.exec('room.next'); H.frames(1); assert.strictEqual(U.room.step, 1); assert(empty(), 'every part empty, to write');
       const k = A.room().lesson.findIndex((/** @type {any} */ st) => st.part === 1);
       assert(k > 0, 'a bass to write');
       await C.exec('room.step', { k }); const st = A.roomStep(); H.frames(1);
@@ -397,6 +402,8 @@ module.exports = (H, assert) => {
   T['rooms: FUX writes the line on its own grid at the species\' grain; the rules run as you tap, the bars that hold are counted, a step done says GOOD and goes round until NEXT; SHOW ME plays the example and the loop goes on'] = () => inRoom('fux', async () => {
     const settle = async (/** @type {number} */ k) => { for (let i = 0; i < 200 && (U.room.step !== k || U.room.busy); ++i) { A.roomTick(); await H.tick(1); } H.frames(1); assert.strictEqual(U.room.step, k, 'on to step ' + (k + 1)); };
     const place = (/** @type {[number, number][]} */ ns) => { for (const [s, n] of ns) C.exec('course.place', { s, n }); const g = A.fuxGrid('task'); A.roomTick(); return g; };
+    // (the room opens where it was left, with what was written: another test may have been here. From the top, empty)
+    if (U.room.step) await C.exec('room.step', { k: 0 }); for (const q of A.fuxGrid('task').cp.slice()) C.exec('course.place', { s: q.s, n: q.n });
     assert(A.room().flow, 'a flowing lesson'); H.frames(1);
     assert(H.hit('room.leave'), 'LEAVE in the header'); assert(!H.hit('room.checkBtn') && !H.hit('room.tryBtn') && !H.hit('course.sCard'), 'no CHECK, no MY TURN, no CARD');
     assert(H.hit('room.showBtn') && H.hit('room.skipBtn'), 'SHOW ME and SKIP');

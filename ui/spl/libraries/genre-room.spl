@@ -489,8 +489,8 @@ def genre_room(g, form)
   let lesson = []
   push(lesson, step("Hear " + name,
     [example(8000)],
-    "Press HEAR THE BAND for a " + name + " song by the studio's band. Listen to what the drums, the bass, the keys and the lead each do." + practice_words(g),
-    ran("room.example"),
+    "The studio's band is playing a " + name + " song. Listen to what the drums, the bass, the keys and the lead each do. Mute one to hear the rest." + practice_words(g),
+    listened(8),
     format("{o}. It runs at {b} beats a minute, {t}, in {m}. Now you write one.", {o: origin(g), b: g.bpm, t: tempo_words(g), m: meter_words(g)})))
   let done = 0
   for sec in by_weight(form)
