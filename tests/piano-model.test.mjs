@@ -63,9 +63,10 @@ console.log(`every key 21..108 at ${VELS.length} velocities sounds: quietest ${d
 
 // ---- the tail ends in silence, exactly, and the dampers hold the keys under them ---------------------------------
 // key up after 200 ms against the same key held: 0.5 to 0.8 s after, the damped keys (up to 89) are well under the
-// held note, the bass's slow dampers too; the top undamped ones (90 up) the same as held. All end in zeros
+// held note, the bass's slow dampers too; the top undamped ones (90 up) the same as held. All end in zeros. (Quiet
+// first: the top's faint second stage, near -90 dB, outlives the notes struck above and would be counted here)
 function tail(key, release) {
-  song(); run(2);
+  quiet(); song(); run(2);
   call('noteOn', 0, key, 96);
   run(ms(200));
   if (release) call('noteOff', 0, key);

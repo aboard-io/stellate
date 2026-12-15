@@ -170,7 +170,7 @@ const TABLES = [
   { phys: 'Mh', table: 'HAMMER_G', expo: true, scale: 1e3, digits: 3 },
   { phys: 'F1', table: 'FELT_F1', expo: false, digits: 3 },
   { phys: 'p', table: 'FELT_P', expo: false, digits: 3 },
-  { phys: 'mu', table: 'FELT_MU', expo: false, digits: 3 },
+  { phys: 'mu', table: 'FELT_MU', expo: false, digits: 3, min: 0 },
   { phys: 'x0', table: 'STRIKE_AT', expo: false, digits: 4 },
   { phys: 'sigma', table: 'SIGMA', expo: true, digits: 3 },
   { phys: 'b3', table: 'B3', expo: true, digits: 3 },
@@ -180,12 +180,15 @@ const TABLES = [
   { phys: 'uneven', table: 'UNEVEN', expo: false, digits: 3, from: 31 , min: 0 },
   { phys: 'knock', table: 'KNOCK', expo: true, digits: 3 },
   { phys: 'board', table: 'BOARD', expo: false, digits: 3 , min: 0 },
-  { phys: 'tilt', table: 'KNOCK_TILT', expo: false, digits: 3 },
+  { phys: 'epsX', table: 'EPS_X', expo: false, digits: 3, min: 0 },
   { phys: 'hloss', table: 'HLOSS', expo: true, digits: 3 },
   { phys: 'hdetune', table: 'HDETUNE', expo: true, digits: 3 },
   { phys: 'bloom', table: 'BLOOM', expo: false, digits: 3 , min: 0 },
   { phys: 'epsTilt', table: 'EPS_TILT', expo: false, digits: 3 },
   { phys: 'bloomMs', table: 'BLOOM_MS', expo: true, digits: 3 },
+  { phys: 'epsXq', table: 'EPS_XQ', expo: false, digits: 3 },
+  { phys: 'phantom', table: 'PHANTOM', expo: true, digits: 3 },
+  { phys: 'radHz', table: 'RADIATE_HZ', expo: true, digits: 3 },
 ];
 
 export function smooth(fits, lambda = +(opt.lambda ?? 2)) {

@@ -1,4 +1,4 @@
-// MODEL GRAND's two ends against the recorded grand (docs/PIANO.md 9.9): the low band (the rumble), the bass's top at
+// MODEL GRAND's two ends against the recorded grand (docs/PIANO.md 9.10): the low band (the rumble), the bass's top at
 // ff, the top octaves' brightness and level, and what a long tail holds besides its stretched series. Every figure is
 // a share of the take's own energy (dB), so neither the recording's gain nor the model's enters it, and every level
 // in the recording is floored at its own noise (its last second). A measure, not a test.

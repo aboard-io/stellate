@@ -1260,55 +1260,7 @@ Sources for this section (marked as in L.14):
 - A patent on piano dampers: a damped string's release under a second, longer in the low range. [abstract, via a
   search]
 
-## Sources
-
-- Askenfelt, A. and Jansson, E. V. "From touch to string vibrations", I: timing in the grand piano action, JASA 88
-  (1990); II: the motion of the key and hammer, JASA 90 (1991); III: string motion and spectra, JASA 93 (1993). The
-  KTH lecture pages summarise them: [contact](https://www.speech.kth.se/music/5_lectures/askenflt/stricont.html),
-  [the pianist](https://www.speech.kth.se/music/5_lectures/askenflt/pianist.html).
-- Auger, A. and Hansen, N. "A restart CMA evolution strategy with increasing population size", IEEE Congress on
-  Evolutionary Computation (2005).
-- Bensa, J., Gipouloux, O. and Kronland-Martinet, R. "Parameter fitting for piano sound synthesis by physical
-  modeling", JASA 118 (2005).
-- Bank, B. and Sujbert, L. "Generation of longitudinal vibrations in piano strings: from physics to sound
-  synthesis", JASA 117 (2005).
-- Bank, B., Zambon, S. and Fontana, F. "A modal-based real-time piano synthesizer", IEEE Transactions on Audio,
-  Speech and Language Processing 18 (2010).
-- Bensa, J., Bilbao, S., Kronland-Martinet, R. and Smith, J. O. "The simulation of piano string vibration: from
-  physical models to finite difference schemes and digital waveguides", JASA 114 (2003).
-- Chabassier, J., Chaigne, A. and Joly, P. "Modeling and simulation of a grand piano", JASA 134 (2013).
-- Chaigne, A. and Askenfelt, A. "Numerical simulations of piano strings. I. A physical model for a struck string
-  using finite difference methods", JASA 95 (1994) 1112; "II. Comparisons with measurements and systematic
-  exploration of some hammer-string parameters", JASA 95 (1994) 1631. Their tables give hammer and string values for
-  C2, C4 and C7: take the numbers from the paper, not from secondary copies.
-- Conklin, H. A. "Design and tone in the mechanoacoustic piano", parts I to III, JASA 99 and 100 (1996);
-  "Generation of partials due to nonlinear mixing in a stringed instrument", JASA 105 (1999).
-- Diaz, R. and Sandler, M. "Fast differentiable modal simulation of non-linear strings, membranes, and plates",
-  arXiv:2505.05940 (2025).
-- Fletcher, H. "Normal vibration frequencies of a stiff piano string", JASA 36 (1964).
-- Giordano, N. "Mechanical impedance of a piano soundboard", JASA 103 (1998). Giordano, N. and Jiang, M.
-  "Physical modeling of the piano", EURASIP Journal on Applied Signal Processing (2004).
-- Hall, D. E. "Piano string excitation", a series in JASA from 1986.
-- Hansen, N. "The CMA evolution strategy: a tutorial", arXiv:1604.00772 (2016).
-- Hansen, N. "Benchmarking a BI-population CMA-ES on the BBOB-2009 function testbed", GECCO workshop (2009).
-- Hunt, K. H. and Crossley, F. R. E. "Coefficient of restitution interpreted as damping in vibroimpact", Journal of
-  Applied Mechanics 42 (1975).
-- Railsback, O. L. "Scale temperament as applied to piano tuning", JASA 9 (1938).
-- Renault, L., Mignot, R. and Roebel, A. "Differentiable piano model for MIDI-to-audio performance synthesis",
-  DAFx (2022).
-- Rigaud, F., David, B. and Daudet, L. "A parametric model and estimation techniques for the inharmonicity and
-  tuning of the piano", JASA 133 (2013).
-- Ros, R. and Hansen, N. "A simple modification in CMA-ES achieving linear time and space complexity", PPSN X
-  (2008).
-- Stulov, A. "Hysteretic model of the grand piano hammer felt", JASA 97 (1995).
-- Weinreich, G. "Coupled piano strings", JASA 62 (1977).
-- Modartt: [about](https://www.modartt.com/about), [Pianoteq features](https://www.modartt.com/pianoteq_features),
-  and a forum thread ([forum.modartt.com, topic 12663](https://forum.modartt.com/viewtopic.php?id=12663)) for
-  users' claims only.
-
-The volume and year of each paper are as I know them; check page numbers against the journal before quoting.
-
-### 9.9 THE TWO ENDS
+### 9.10 THE TWO ENDS
 
 The request was "rings out too pure on long tails and the bass has maybe too much rumble", with the top two octaves
 too bright, flat on stretch and quiet, and the bass dull above 8 kHz. Everything new is marked THE TWO ENDS in
@@ -1414,6 +1366,210 @@ Bank, B., Zambon, S. and Fontana, F. "A modal-based real-time piano synthesizer"
 Etchenique, N., Collin, S. R. and Moore, T. R. "Coupling of transverse and longitudinal waves in piano strings", JASA
 137 (2015). Railsback, O. L. (1938). Rigaud, F., David, B. and Daudet, L. (2013). Goebl, W., Bresin, R. and Fujinaga, I. "Perception of touch
 quality in piano tones", JASA 136 (2014).
+
+### 9.11 THE BEATS, THE MERGE AND A JOINT REFIT
+
+The owner heard 9.9 and 9.10 together as "rings out too pure on long tails and the bass has maybe too much rumble".
+This pass merged the two branches, measured both complaints, reviewed all three earlier passes, added one mechanism
+for the beats and refitted every key at once. New code is marked THE BEATS in `src/stellate88/Piano.cpp` and
+`Piano.h`.
+
+**The merge.** 9.10 (THE TWO ENDS) and 9.9 (AROUND THE NOTE) both changed the case knock in `render()`. The merge keeps
+both. The blow's knock rings for KNOCK_RING_S and then stops, as 9.10 has it. The key's return knocks the case once,
+as 9.9 has it, and the case rings that out for the same time. Every test of both passes held after the merge except
+one: the knock at 93 read -8.4 dB against -3.3 within 5. It reads -6.7 now. The goldens moved for MODEL GRAND only.
+
+**The review.** Done as a piano technician and a DSP reviewer would, on the merged build.
+
+- Sample rates. 44.1, 48 and 96 kHz agree within 0.3 dB in level and to 0.0 cents in pitch.
+- DC and clicks. No DC worth the name. The release knock from 9.9 lifts the high band at key up by 11 to 14 dB at pp
+  on keys 24, 84 and 89. That is the intended sound of the key's return, but a listener must judge its level.
+- Denormals. None: CPU falls over a held minute, as the modes leave.
+- Voice stealing. 72 notes under the pedal, no level spike over 9.4 dB, worst block 0.36 ms against 2.67 ms.
+- Stabilisers hiding faults. The tail test counted notes struck before it. The top's second stage, near -90 dBFS,
+  now outlives them by a few seconds, so the test was reading old notes. `tests/piano-model.test.mjs` now lets every
+  note fall silent before the tail test. Its limits are unchanged.
+- Parameters fighting. 9.10's knock and level fitted with its own tools raised the 9.8 loss at the top (105 from
+  48.8 to 61.0, 104 from 25.7 to 36.3). The joint refit below took most of that back.
+- Dead code. KNOCK_TILT was no longer read after 9.10. It is gone, with its fit dimension.
+- Smaller. The other strings' bank is upsampled by linear interpolation, which leaves images near -17 dB re its
+  5 kHz modes. The phantom modes start at full level when the hammer leaves, a step masked by the attack. Neither was
+  changed.
+
+**The mechanism: the bridge's reactance.** The recording's partial 2 beats slower than its partial 1 (at 45, 0.21 Hz
+against 0.11, at 48 0.18 against 0.08). Mistuned strings give the reverse: n cents apart beat n times faster at
+partial n. Weinreich's coupled strings explain it. Where the bridge's admittance has an imaginary part, it shifts
+the unison's in-phase mode and not the others, so the modes split even with the strings in tune. A mass-like bridge
+pushes the in-phase mode sharp, a spring-like one flat (Weinreich 1977; Gough 1981). With mistuning D and coupling
+eps (Y + i X), the split is about 2 sqrt(eps^2 X^2 - D^2 / 4): the resistive part Y pulls the modes together and the
+reactive part X pushes them apart. The coupling in `freeStrings` is now eps (Y(w) - i X_n), with
+X_n = EPS_X n^EPS_XQ. EPS_XQ negative gives a beat that falls with the partial. The fit chose it near -0.6 in the
+middle and positive in the low bass.
+
+The board's radiation high-pass, a fixed 100 Hz until now, became a table, RADIATE_HZ. It was fitted to 117 Hz in the
+tenor and 180 Hz at the top. A board small against the bass's wavelengths radiates its low partials weakly (Suzuki
+1986), and this was the only lever on the bass's low share that did not also change the sustain.
+
+**The fits.** Five CMA-ES runs over all 19 fitted keys at once, each with every loss term (S, L, E, D, A, O and M) and
+the pp, mf and ff takes together. The held-out keys 39, 54, 63, 78 and 87 were never seen by a fit.
+
+| run | what it moved | time | evaluations of every key | its loss |
+|---|---|---|---|---|
+| j1 | eps, its tilt, EPS_X, EPS_XQ, detune, uneven, the horizontal polarisation, sigma, b3 | 900 s | 29,621 | 22.90 to 20.28 |
+| j2 | the hammer and felt, the knock, the bloom, the board, PHANTOM | 600 s | 20,221 | to 19.17 |
+| j3 | j1's and some of j2's again, a small step | stopped at 231 s | | no gain, dropped |
+| j4 | RADIATE_HZ with sigma, b3, eps, EPS_X, EPS_XQ, detune, uneven, the polarisation, x0, F1 | 900 s | 30,421 | to 19.45 |
+| j5 | the beats' parameters with the beat term weighted 4 | 600 s | 20,461 | 21.00 on its own weighting |
+
+Every run's tables were smoothed across the keys before use (lambda 0.05). After them, by hand: FELT_MU held at 0 or
+more (j2 put a knot at -0.013). KNOCK moved once by `piano_targets`' knock readings, smoothed. Then KNOCK at 108 set
+to 0.4 and HORIZ and EPS_X blended 70% and 100% toward a hand setting. The fit had traded partial 1's decay at 36 and
+57 for the beats, and the test's long-ring checks failed. Seven blends were scored before choosing.
+
+The loss (`tools/piano_fit.mjs --eval`, 24 keys):
+
+| state | all | fitted 19 | held-out 5 |
+|---|---|---|---|
+| 39a173da, before 9.8 | 23.59 | | |
+| the merge, the start of this pass | 22.41 | 22.90 | 20.54 |
+| after j5, before the hand changes | 19.52 | 19.42 | 19.89 |
+| as committed | 19.89 | 19.77 | 20.37 |
+
+Held out, key by key, start to committed: 39 19.7 to 19.7, 54 17.3 to 18.2, 63 20.4 to 19.0, 78 20.7 to 19.8,
+87 24.7 to 25.1. The refit beats the start on the held-out keys, by less than on the fitted ones. The hand changes
+cost 0.5 on the held-out keys and buy back the decay checks.
+
+**Before and after.** 39a173da is the build before 9.8. The merge is this pass's start. Played through the wasm
+engine as shipped.
+
+| | 39a173da | the merge | now | the recording |
+|---|---|---|---|---|
+| attack at ff, ms, bass / middle / treble / top (mean) | 13.4 / 9.2 / 9.0 / 4.9 | 18.1 / 11.7 / 11.0 / 6.0 | 15.9 / 11.8 / 10.9 / 6.3 | 32.8 / 20.3 / 8.0 / 6.5 |
+| beat checks passing (piano_targets) | 2 of 15 | 5 of 15 | 3 of 15 | |
+| 4-16 kHz rise mf to ff, at 93 and 96 | missed both | both | both | |
+| stretch at 105 and 108, cents re A4 | 23.5, 31.9 | 36.6, 36.1 | 37.7, 37.1 | 39.5, 38.8 |
+| level of 105 and 108 at ff, RMS 0-1 s re C4 | | -20.5, -21.4 | -23.1, -23.1 | -20.3, -20.5 |
+| bass 8-13 kHz, first 50 ms at ff, 22 and 24, re the recording | -18.7, -17.6 | +4.2, +1.2 | +3.3, 0.0 | 0 |
+| pp to ff, as played (VEL 0), 36 / 60 / 84 | 22.3 / 24.5 / 24.9 | 14.2 / 16.1 / 14.1 | 14.7 / 16.0 / 14.4 | |
+| velocity 1 to 127, as played, 36 / 60 / 84 | 36.6 / 38.2 / 37.9 | 23.9 / 26.6 / 22.5 | 24.2 / 26.5 / 22.8 | |
+| pedal: D3 1-2 s after a staccato C3, down / up | -84.6 / -116.5 | -79.4 / -117.6 | -79.6 / -117.5 | |
+| release to -20 / -40 dB, s, 24 | 0.38 / 1.05 | 0.45 / 1.16 | 0.46 / 1.15 | |
+| release, 48 / 72 / 89, to -20 dB | 0.38 / 0.25 / 0.20 | 0.38 / 0.26 / 0.17 | 0.36 / 0.29 / 0.18 | |
+| CPU, 16 bass voices ff, pedal down, ms a second | 62.1 | | 45.2 | bound 160 |
+| piano_targets | 123 of 199 | 143 of 199 | 140 of 199 | |
+
+The CPU figures for 39a173da and now are from one quiet run each. The model test reads 92 ms for the same case on a
+busier machine. 16 ordinary voices read 68 ms.
+
+**The two complaints, measured.**
+
+- Too pure. `piano_tail --model` at vel 80, the power between the partials at 5 to 10 s, dB re the partials:
+
+  | | C2 | C3 | C4 | C5 |
+  |---|---|---|---|---|
+  | 39a173da | -73.5 | -76.5 | -74.9 | -74.9 |
+  | the merge | -24.3 | -48.7 | -48.0 | -64.0 |
+  | now | -25.6 | -41.8 | -47.2 | -73.1 |
+  | now, pedal down | -25.4 | -41.6 | -44.3 | -31.4 |
+  | the recording, mf | -19.0 | -28.1 | -11.7 | -11.7 |
+
+  The merge fixed most of it: 25 to 50 dB more between the partials than before 9.9. This pass added 7 dB at C3. The
+  recording's C4 and C5 figures are mostly the room's noise. The bass's slow swell is not there: partial 1 wobbles
+  0.05 dB at C2 against the recording's 2.75.
+- Rumble. `piano_ends`, the 60 to 205 Hz share at 0.5 to 3 s, model less recording, mf: 36 +16.8 before, +15.0 at the
+  merge, +15.1 now. 45 +8.7, +6.9, +4.9. 48 +11.2, +9.1, +6.7. The pedalled passage at 1.5 to 4 s, 60 to 205 Hz:
+  -3.1, -4.4, -3.6 re the recording. 20 to 60 Hz is now 9 dB under the recording there. The tenor's excess is a third
+  smaller. C2's is not: its partials 1 to 3 still ring 10 to 29 dB too long between 1 and 3 s.
+
+**Listening.** `tools/piano_play.mjs` renders MODEL GRAND through `ui/s88engine.wasm` to a stereo WAV outside the
+repository (it refuses a path inside):
+
+    node tools/piano_play.mjs OUT.wav [--part notes,passage,staccato,repeat] [--rate 48000] [--split] [--bits 16|24]
+
+notes: A1, C3, C4, C5, C6 and C7 at velocity 35, 80 and 120, each held 5 s. passage: eight bars, a melody over broken
+chords, pedalled and changed each bar. staccato: a chord with the pedal down and then up. repeat: C4 sixteen times,
+pp to ff. `--split` writes each part to its own file too. It renders 185 s in about 3 s.
+
+**What is still wrong.**
+
+- The beats. The mechanism can give a beat that falls with the partial, and j5 reached 6 of 15 beat checks. But at
+  that setting partial 1 at 36 and 57 decayed at -5.5 and +1.3 dB/s against -3.0 and -3.5, and the long-ring checks
+  failed. As committed, 3 of 15 pass. Partial 1's beat is missing at 45, 48, 54, 57, 60 and 69, and too slow from 78
+  up. The model has no room for both: one coupling sets both the beat and the decay. Weinreich's account also needs
+  the soundboard's local mobility by frequency, which the model has only as a smooth curve.
+- Partial 1's slope over 1 to 3 s: 7 of 19 (8 at the start).
+- The attack in the bass and middle is still half the recording's length.
+- The top. 105 and 108 at ff are 2.6 dB under the recording in RMS, and quieter than at the merge. The pp to ff span at
+  108 reads 18.8 dB against 24.2 (the test's limit is 18.2). Key up at 105 is 8.7 dB over the held note, where it
+  should equal it: the release knock stands out over a note that now fades faster.
+- The top's second stage. Undamped keys from 90 up now take 10 s to fall silent, near -90 dBFS from 4 s. It is
+  inaudible but holds the voice.
+- C2's rumble, above. The 60 to 205 Hz excess there is unchanged.
+
+**LISTEN FOR.**
+
+- A held C3 or C4 after five seconds. It should no longer sound like a sine. Is the grain between the partials right,
+  or now too noisy with the pedal down (C5 pedalled is at -31 dB)?
+- A low C2 at mf a second in. If it is still thick, that is the slow decay of partials 1 to 3.
+- The tenor's beats, F3 to A4. They are slower and shallower than the recording's. A listener must say whether the
+  tone is now too still.
+- The top in the passage. The melody's top notes should carry. If they fade under the chords, the top's level is
+  short.
+- The key's return at pp in the bass and the top. The knock is intended. A listener must decide whether it is too
+  loud.
+
+Literature: Weinreich, G. "Coupled piano strings", JASA 62 (1977). Gough, C. E. "The theory of string resonances on
+musical instruments", Acustica 49 (1981). Suzuki, H. "Vibration and sound radiation of a piano soundboard", JASA 80
+(1986). Hansen, N. "The CMA evolution strategy: a tutorial", arXiv:1604.00772 (2016). Volumes are from memory: check them
+against the journals before quoting.
+
+## Sources
+
+- Askenfelt, A. and Jansson, E. V. "From touch to string vibrations", I: timing in the grand piano action, JASA 88
+  (1990); II: the motion of the key and hammer, JASA 90 (1991); III: string motion and spectra, JASA 93 (1993). The
+  KTH lecture pages summarise them: [contact](https://www.speech.kth.se/music/5_lectures/askenflt/stricont.html),
+  [the pianist](https://www.speech.kth.se/music/5_lectures/askenflt/pianist.html).
+- Auger, A. and Hansen, N. "A restart CMA evolution strategy with increasing population size", IEEE Congress on
+  Evolutionary Computation (2005).
+- Bensa, J., Gipouloux, O. and Kronland-Martinet, R. "Parameter fitting for piano sound synthesis by physical
+  modeling", JASA 118 (2005).
+- Bank, B. and Sujbert, L. "Generation of longitudinal vibrations in piano strings: from physics to sound
+  synthesis", JASA 117 (2005).
+- Bank, B., Zambon, S. and Fontana, F. "A modal-based real-time piano synthesizer", IEEE Transactions on Audio,
+  Speech and Language Processing 18 (2010).
+- Bensa, J., Bilbao, S., Kronland-Martinet, R. and Smith, J. O. "The simulation of piano string vibration: from
+  physical models to finite difference schemes and digital waveguides", JASA 114 (2003).
+- Chabassier, J., Chaigne, A. and Joly, P. "Modeling and simulation of a grand piano", JASA 134 (2013).
+- Chaigne, A. and Askenfelt, A. "Numerical simulations of piano strings. I. A physical model for a struck string
+  using finite difference methods", JASA 95 (1994) 1112; "II. Comparisons with measurements and systematic
+  exploration of some hammer-string parameters", JASA 95 (1994) 1631. Their tables give hammer and string values for
+  C2, C4 and C7: take the numbers from the paper, not from secondary copies.
+- Conklin, H. A. "Design and tone in the mechanoacoustic piano", parts I to III, JASA 99 and 100 (1996);
+  "Generation of partials due to nonlinear mixing in a stringed instrument", JASA 105 (1999).
+- Diaz, R. and Sandler, M. "Fast differentiable modal simulation of non-linear strings, membranes, and plates",
+  arXiv:2505.05940 (2025).
+- Fletcher, H. "Normal vibration frequencies of a stiff piano string", JASA 36 (1964).
+- Giordano, N. "Mechanical impedance of a piano soundboard", JASA 103 (1998). Giordano, N. and Jiang, M.
+  "Physical modeling of the piano", EURASIP Journal on Applied Signal Processing (2004).
+- Hall, D. E. "Piano string excitation", a series in JASA from 1986.
+- Hansen, N. "The CMA evolution strategy: a tutorial", arXiv:1604.00772 (2016).
+- Hansen, N. "Benchmarking a BI-population CMA-ES on the BBOB-2009 function testbed", GECCO workshop (2009).
+- Hunt, K. H. and Crossley, F. R. E. "Coefficient of restitution interpreted as damping in vibroimpact", Journal of
+  Applied Mechanics 42 (1975).
+- Railsback, O. L. "Scale temperament as applied to piano tuning", JASA 9 (1938).
+- Renault, L., Mignot, R. and Roebel, A. "Differentiable piano model for MIDI-to-audio performance synthesis",
+  DAFx (2022).
+- Rigaud, F., David, B. and Daudet, L. "A parametric model and estimation techniques for the inharmonicity and
+  tuning of the piano", JASA 133 (2013).
+- Ros, R. and Hansen, N. "A simple modification in CMA-ES achieving linear time and space complexity", PPSN X
+  (2008).
+- Stulov, A. "Hysteretic model of the grand piano hammer felt", JASA 97 (1995).
+- Weinreich, G. "Coupled piano strings", JASA 62 (1977).
+- Modartt: [about](https://www.modartt.com/about), [Pianoteq features](https://www.modartt.com/pianoteq_features),
+  and a forum thread ([forum.modartt.com, topic 12663](https://forum.modartt.com/viewtopic.php?id=12663)) for
+  users' claims only.
+
+The volume and year of each paper are as I know them; check page numbers against the journal before quoting.
 
 ## LITERATURE
 

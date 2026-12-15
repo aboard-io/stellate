@@ -40,6 +40,8 @@
 //   for the key's takes together, found for each candidate. docs/PIANO.md 9.8 has why each term is there.
 // `piano_fit joint LIST [generations]` fits chosen parameters for every key at once, as straight lines between keys
 // 21, 50, 79 and 108 on the tables' values, the mean loss over the keys: the instrument fitted as one (9.8).
+// The dimensions include, since 9.11, epsX and epsXq (the bridge's reactance by partial), phantom (THE TWO ENDS) and
+// radHz (the radiation's high-pass). KNOCK_TILT's dimension is gone with the table.
 #include "Kinds.h"
 #include "Model.h"
 #include "Piano.h"
@@ -701,8 +703,9 @@ double* field(piano::fit::Over& o, const std::string& n) {
     if (n == "epsTilt") return &o.epsTilt;
     if (n == "bloom") return &o.bloom; if (n == "bloomMs") return &o.bloomMs;
     if (n == "hloss") return &o.hloss; if (n == "hdetune") return &o.hdetune;
-    if (n == "knock") return &o.knock; if (n == "tilt") return &o.tilt; if (n == "board") return &o.board; if (n == "gain") return &o.gain; if (n == "B") return &o.B;
+    if (n == "knock") return &o.knock; if (n == "board") return &o.board; if (n == "gain") return &o.gain; if (n == "B") return &o.B;
     if (n == "cents") return &o.cents; if (n == "speed") return &o.speed;
+    if (n == "epsX") return &o.epsX; if (n == "epsXq") return &o.epsXq; if (n == "radHz") return &o.radHz; // (THE BEATS)
     if (n == "phantom") return &o.phantom; if (n == "esT") return &o.esT; // (THE TWO ENDS)
     return nullptr;
 }
@@ -813,7 +816,7 @@ const Dim DIMS[] = {
     { "Mh", 0.002, 0.025, true }, { "F1", 0.5, 4.8, false }, { "p", 1.6, 3.6, false }, { "mu", 0.0, 1.5, false },
     { "x0", 0.04, 0.2, true }, { "sigma", 0.02, 8, true }, { "b3", 2e-11, 2e-7, true }, { "eps", 0.05, 30, true },
     { "detune", 0.1, 12, true }, { "horiz", 0.0, 1.2, false }, { "uneven", 0.0, 0.6, false }, { "knock", 0.02, 30, true },
-    { "board", 0.0, 4, false }, { "tilt", -3, 3, false }, { "hloss", 0.002, 1, true }, { "hdetune", 0.02, 8, true }, { "bloom", 0.0, 0.95, false }, { "bloomMs", 1, 60, true }, { "epsTilt", -1.5, 1.5, false },
+    { "board", 0.0, 4, false }, { "epsX", 0.0, 4, false }, { "hloss", 0.002, 1, true }, { "hdetune", 0.02, 8, true }, { "bloom", 0.0, 0.95, false }, { "bloomMs", 1, 60, true }, { "epsTilt", -1.5, 1.5, false }, { "epsXq", -2, 1, false }, { "phantom", 0.01, 4, true }, { "radHz", 40, 400, true },
 };
 constexpr int NPHYS = int(sizeof DIMS / sizeof DIMS[0]);
 double toPhys(const Dim& d, double u) { u = std::clamp(u, 0.0, 1.0); return d.log ? d.lo * std::pow(d.hi / d.lo, u) : d.lo + (d.hi - d.lo) * u; }
@@ -825,7 +828,7 @@ void tablesOf(const Job& j, double* phys, double* speeds) {
     piano::Settings st;
     st.hammer = st.strike = st.stiff = 64.0 / 127;
     const piano::Key d = piano::design(j.key, st);
-    const double vals[NPHYS] = { d.Mh, std::log10(d.K * std::pow(1e-3, d.p)), d.p, d.mu, d.x0, d.sigma, d.b3, d.eps, d.detune / piano::fit::ownShare(j.key), d.horiz, d.uneven, d.knock, d.board, d.knockTilt, d.hloss, d.hdetune, d.bloom, d.bloomMs, d.epsTilt };
+    const double vals[NPHYS] = { d.Mh, std::log10(d.K * std::pow(1e-3, d.p)), d.p, d.mu, d.x0, d.sigma, d.b3, d.eps, d.detune / piano::fit::ownShare(j.key), d.horiz, d.uneven, d.knock, d.board, d.epsX, d.hloss, d.hdetune, d.bloom, d.bloomMs, d.epsTilt, d.epsXq, d.phantom, d.radHz };
     for (int i = 0; i < NPHYS; ++i) phys[i] = vals[i];
     for (size_t i = 0; i < j.takes.size(); ++i) speeds[i] = piano::hammerSpeed(j.takes[i].vel, j.key);
 }
@@ -867,7 +870,7 @@ void printResult(const Job& j, const char* what, const Result& R, const double* 
     std::fflush(stdout);
 }
 
-// ---- the joint fit (docs/PIANO.md 10.3): some parameters for every key at once, as smooth curves across the keyboard --
+// ---- the joint fit (docs/PIANO.md 9.8): some parameters for every key at once, as smooth curves across the keyboard --
 // Each chosen parameter's place in the search's unit cube is the tables' plus a shift that runs straight between
 // control keys (21, 50, 79, 108); the CMA-ES moves the shifts, and a candidate's cost is the mean loss over every key.
 // So the result is already one instrument: nothing is lost to smoothing, and a key cannot buy its loss with a value its
