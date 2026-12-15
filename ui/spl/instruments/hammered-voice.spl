@@ -1,0 +1,18 @@
+use "instrument"
+# THE HAMMERED VOICE: a hammer on a string whose bridge end is a piston into a vocal tract. VOWEL moves the tract
+# through five vowels while the string rings, the velum opening on the last.
+let i = instrument("HAMMERED VOICE")
+part(i, "hammer", "hammer", {}, [])
+part(i, "string", "string.wave", {loss: 0.9995}, [])
+tuned(i, "tract", "tract", {}, 0)
+excite(i, "hammer", "string")
+tie(i, "string.1", "tract", 0.0015)
+play(i, ["hammer"], ["string"], 0.3, 1, 0.1)
+shapes(i, "VOWEL", "tract", [[0, "AA", 0], [0, "IY", 0], [0, "UW", 0], [0, "EH", 0], [0, "OW", 0.0001]])
+control(i, "VOWEL", "The vowel the string sings through: A, I, U, E, then O", 0.0, [shape("VOWEL")])
+control(i, "HAMMER", "The hammer, soft to hard", 0.5, [move("hammer", "K", 100000000, 100000000000, "exp")])
+control(i, "DECAY", "How long the string rings", 0.6, [move("string", "loss", 0.998, 0.9998, "linear")])
+control(i, "GLIDE", "How fast the tract moves between vowels", 0.3, [move("tract", "glide", 0.005, 0.3, "exp")])
+keys_for(i, 33, 81)
+i.gain = 0.5
+design.instrument inst=i

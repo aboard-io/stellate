@@ -1,0 +1,20 @@
+use "instrument"
+# STRUCK STRING: a felt hammer on three strings of a key, tuned a little apart, on a bridge that gives: the board
+# passes their ring between them, so the sound has a quick fall and a long tail.
+let i = instrument("STRUCK STRING")
+part(i, "hammer", "hammer", {speed: 5}, ["mass", "K", "p"])
+part(i, "s1", "string.bridged", {detune: -0.8}, ["detune"])
+part(i, "s2", "string.bridged", {detune: 0}, [])
+part(i, "s3", "string.bridged", {detune: 1.1}, ["detune"])
+tuned(i, "board", "board", {}, 0)
+unison(i, "hammer", ["s1", "s2", "s3"])
+bridge(i, "board", ["s1.1", "s2.1", "s3.1"])
+play(i, ["hammer"], ["s1", "s2", "s3"], 0.2, 0.9, 0.05)
+control(i, "HAMMER", "The felt, soft to hard. Harder is brighter", 0.5, [move("hammer", "K", 1e8, 1e11, "exp")])
+control(i, "STRIKE", "Where the hammer meets the strings, near the end or further in", 0.4, [move("s1", "strike", 0.05, 0.3, "linear"), move("s2", "strike", 0.05, 0.3, "linear"), move("s3", "strike", 0.05, 0.3, "linear")])
+control(i, "DETUNE", "The three strings of a key tuned apart", 0.3, [move("s1", "detune", 0, -3, "linear"), move("s3", "detune", 0, 3, "linear")])
+control(i, "DECAY", "How long the strings ring", 0.5, [move("s1", "loss", 0.999, 0.99995, "linear"), move("s2", "loss", 0.999, 0.99995, "linear"), move("s3", "loss", 0.999, 0.99995, "linear")])
+control(i, "BRIDGE", "How much the bridge gives: the strings pass their ring between them", 0.4, [move("board", "resistance V", 0.00005, 0.002, "exp")])
+keys_for(i, 36, 96)
+i.gain = 0.3
+design.instrument inst=i

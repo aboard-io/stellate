@@ -3,6 +3,7 @@
 #include "Mangles.h"
 #include "Micro.h"
 #include "Kinds.h"
+#include "Built.h"
 #include "Studio.h"
 #include <set>
 #include "Words.h"
@@ -495,6 +496,14 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         Song s = songFromJson(d);
         { const std::set<int> out = unloaded(); resolveAudio(s, med, &out); } // (section 44: where the AUDIO tracks' clips are)
         return smart::smartMix(s, d, opts);
+    }
+    if (cmd == "builtCheck") { // (description) -> {ok, error, slots}: a BUILT instrument checked as the engine will build it (Built.h)
+        const built::Checked& c = built::check(a[0].isObject() ? a[0].dump() : a[0].str(""));
+        Json r = Json::object();
+        r.set("ok", Json(bool(c.inst)));
+        r.set("error", Json(c.error));
+        r.set("slots", Json(c.slots));
+        return r;
     }
     if (cmd == "render") return render(I(0), I(1), I(2, 0))["notes"]; // the notes: the screen's ghost notes (bars 0: its cycle)
     // ---- the words (spec 21.x): what each note of a pattern sings, typed text split into syllables, a word's sounds

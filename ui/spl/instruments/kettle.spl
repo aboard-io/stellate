@@ -1,0 +1,15 @@
+use "instrument"
+# KETTLE: a felt mallet on a stretched membrane over a kettle of air. The note is the (1,1) mode of the head, as a
+# kettledrum is tuned, and its (m,1) modes sit at 1, 1.5, 2, 2.5 ... of it, where the air and head of a kettledrum put
+# them, so it has a pitch. Struck near the rim, as a player does, the modes that would blur it are hardly moved.
+let i = instrument("KETTLE")
+part(i, "mallet", "mallet", {}, ["mass", "K"])
+part(i, "head", "drum", {strike: 0.6, principal: 1, harmonic: 1}, ["density", "kettle", "radiation"])
+excite(i, "mallet", "head")
+play(i, ["mallet"], [], 0.3, 1, 0)
+control(i, "MALLET", "The mallet, soft felt to hard wood", 0.4, [move("mallet", "K", 10000000, 3000000000, "exp")])
+control(i, "STRIKE", "Where the mallet meets the head, the middle or near the rim", 0.85, [move("head", "strike", 0.2, 0.85, "linear")])
+control(i, "KETTLE", "The air in the kettle, a little to a lot", 0.3, [move("head", "kettle", 0.05, 0.4, "exp")])
+control(i, "DECAY", "How long the head rings", 0.5, [move("head", "radiation", 20, 2, "exp")])
+keys_for(i, 23, 71)
+design.instrument inst=i

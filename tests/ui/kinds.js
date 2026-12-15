@@ -14,7 +14,7 @@ module.exports = (H, assert) => {
     window.S88State.U.more.ops = 1; // (pan, unison and the rest: under the operators' MORE)
     V.selectTrack(trackOfMode(0)); H.page('sound');
     const names = Object.keys(M.KINDS);
-    assert.deepStrictEqual(names, ['PHYS', 'ADD', 'SPECTRA', 'VECTOR', 'SPLICE', 'SHAPER', 'FORMANT', 'CHAOS', 'FM6', 'FM4', 'PIANO', 'WIND', 'BRASS']);
+    assert.deepStrictEqual(names, ['PHYS', 'ADD', 'SPECTRA', 'VECTOR', 'SPLICE', 'SHAPER', 'FORMANT', 'CHAOS', 'FM6', 'FM4', 'PIANO', 'WIND', 'BRASS', 'BUILT']);
     for (const ty of names) {
       const kd = M.KINDS[ty];
       assert(D.OPTYPES.includes(ty) && D.OPTYPE_TIP[ty] === kd.tip && kd.tip.length <= 80, ty + ': a kind with its tip');
@@ -103,6 +103,67 @@ module.exports = (H, assert) => {
     assert.strictEqual(B.patchCost(shaper), 8, 'SHAPER in a unison of four: 2 slots a voice, four voices');
     assert.strictEqual(B.patchCost(reed), 4, 'a REED takes no unison: one voice');
     assert.strictEqual(B.patchCost({ ops: [{ type: 'OSC', wave: 0, unison: 1, chorus: 2.01 }] }), 2, 'CHORUS on a single voice doubles it');
+  };
+  T['kinds: BUILT: a model is an instrument, its knobs and spokes its controls; a note sounds; a script\'s own, saved with the song, refused in words'] = async () => {
+    const A = window.S88App, start = V.clone(M.song), fs = require('fs');
+    const poly = M.song.tracks.findIndex(t => t.mode === 0);
+    V.selectTrack(poly); U.op = 0; H.page('sound');
+    C.exec('op.kind', { k: 0, type: 'BUILT' }); H.page('sound');
+    const kd = M.KINDS.BUILT, lib = n => JSON.parse(fs.readFileSync(require.resolve('../../ui/spl/instruments/' + n + '.json'), 'utf8'));
+    assert.strictEqual(kd.models.length, 11, 'eleven instruments shipped');
+    // each model's spokes are its instrument's controls, named as the description names them
+    const files = ['struck-string', 'plucked-string', 'clavi', 'bowed-bar', 'reed-pipe', 'flutepiano', 'hammered-voice', 'tromborgan', 'saxoflute', 'kettle', 'pickup-string'];
+    const seen = new Set();
+    for (let w = 0; w < files.length; ++w) {
+      C.exec('op.value', { k: 0, key: 'wave', value: w }); H.page('sound');
+      const op = V.patch().ops[0], names = M.kindFields(op).map(f => f[1]), d = lib(files[w]);
+      assert.deepStrictEqual(names, d.controls.map(c => c.name), kd.models[w] + ': its knobs are its controls');
+      assert.deepStrictEqual(V.kindSpokes(op, 0).map(q => q.args.key), M.kindFields(op).map(f => f[0]), kd.models[w] + ': a spoke a control');
+      for (const n of names) assert(H.texts.some(x => x.s === n), kd.models[w] + ': ' + n + ' on the card');
+      seen.add(names.join(','));
+      assert.strictEqual(M.opCost(op), Math.max(8, M.BUILT_SLOTS[w]), kd.models[w] + ': priced at its slots');
+    }
+    assert(seen.size >= 9, 'picking another instrument changes the spokes (' + seen.size + ' different sets)');
+    // a note through the engine (WebAssembly): sounding, finite
+    const listen = (key) => {
+      H.eng('allOff'); H.engAudio(0.3, 0);
+      H.eng('noteOn', [poly, key, 100]);
+      let e = 0, n = 0, bad = 0;
+      H.engAudio(0.5, 0, 220, (L, R) => { for (let i = 0; i < L.length; ++i) { const v = L[i] + R[i]; if (!Number.isFinite(v)) ++bad; e += v * v; ++n; } });
+      H.eng('noteOff', [poly, key, 64]);
+      return { rms: Math.sqrt(e / Math.max(1, n)), bad };
+    };
+    for (const w of [0, 5, 8]) {
+      C.exec('op.value', { k: 0, key: 'wave', value: w }); H.frames(1);
+      const r = listen(w === 5 ? 64 : 57);
+      assert(r.bad === 0 && r.rms > 1e-3, kd.models[w] + ' sounds through the engine: rms ' + r.rms);
+    }
+    // a script's own instrument: run, put on the operator, priced, saved with the song and loaded again
+    H.replyOverride = (cmd, args) => cmd === 'builtCheck' ? H.eng(cmd, args) : undefined;
+    try {
+      const src = fs.readFileSync(require.resolve('../../ui/spl/instruments/plucked-string.spl'), 'utf8').replace('instrument("PLUCKED STRING")', 'instrument("MY PLUCK")');
+      const r = await A.splRun(src); H.frames(2);
+      assert(r.ok, 'the instrument script runs: ' + r.error);
+      const op = V.patch().ops[U.op | 0];
+      assert.strictEqual(op.type, 'BUILT'); assert.strictEqual(op.inst.instrument, 'MY PLUCK', 'the script\'s instrument on the operator');
+      assert.deepStrictEqual(M.kindFields(op).map(f => f[1]), op.inst.controls.map(c => c.name), 'its knobs its controls');
+      assert(op.inst.slots > 0 && M.opCost(op) === Math.max(8, op.inst.slots), 'priced as the engine prices it');
+      const again = JSON.parse(JSON.stringify(M.song));
+      assert.strictEqual(again.tracks[poly].patch.ops[U.op | 0].inst.instrument, 'MY PLUCK', 'the description travels in the song');
+      const r2 = listen(57);
+      assert(r2.bad === 0 && r2.rms > 1e-3, 'the script\'s own sounds: rms ' + r2.rms);
+      // refused: a part of no kind, and one too heavy, in words
+      const before = JSON.stringify(M.song);
+      const bad = await A.splRun('use "instrument"\nlet i = instrument("NOPE")\npart(i, "x", "kazoo", {}, [])\npart(i, "s", "string.wave", {}, [])\nexcite(i, "x", "s")\nplay(i, ["x"], [], 0.2, 1, 0)\ndesign.instrument inst=i'); H.frames(1);
+      assert(!bad.ok && /kazoo/i.test(bad.error) && JSON.stringify(M.song) === before, 'a broken instrument is refused in words and changes nothing: ' + bad.error);
+      let heavy = 'use "instrument"\nlet i = instrument("HEAVY")\npart(i, "m", "mallet", {}, [])\n';
+      for (let k = 0; k < 4; ++k) heavy += 'part(i, "p' + k + '", "plate", {}, [])\n';
+      heavy += 'excite(i, "m", "p0")\nplay(i, ["m"], [], 0.2, 1, 0)\ndesign.instrument inst=i';
+      const hv = await A.splRun(heavy); H.frames(1);
+      assert(JSON.stringify(M.song) === before, 'one too heavy changes nothing');
+      assert(!hv.ok && /heavy/i.test(hv.error), 'and is refused in words: ' + hv.error);
+    } finally { H.replyOverride = undefined; }
+    M.song = start; V.selectTrack(0); H.page('sound');
   };
   return T;
 };

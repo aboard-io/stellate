@@ -1,0 +1,16 @@
+use "instrument"
+# PLUCKED STRING: a plectrum that catches the string, bends it and lets it go, the string's travelling waves, a body.
+let i = instrument("PLUCKED STRING")
+part(i, "quill", "plectrum", {}, ["stiffness", "hold"])
+part(i, "string", "string.wave", {strike: 0.12, loss: 0.998}, [])
+part(i, "body", "body", {}, [])
+excite(i, "quill", "string")
+radiate(i, "string", "body")
+play(i, ["quill"], ["string"], 0.3, 1, 0.03)
+control(i, "QUILL", "The plectrum, soft leather to hard quill", 0.4, [move("quill", "stiffness", 300, 5000, "exp")])
+control(i, "PLACE", "Where it is plucked, near the bridge or toward the middle", 0.3, [move("string", "strike", 0.05, 0.4, "linear")])
+control(i, "DECAY", "How long the string rings", 0.6, [move("string", "loss", 0.99, 0.9995, "linear")])
+control(i, "BRIGHT", "How much of the top the bridge lets through", 0.5, [move("string", "bridge cutoff", 2000, 16000, "exp")])
+keys_for(i, 40, 88)
+i.gain = 50
+design.instrument inst=i

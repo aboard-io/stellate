@@ -1,0 +1,17 @@
+use "instrument"
+# REED PIPE: a beating reed between the player's mouth and a narrow bore, a bell. Velocity is the breath.
+let i = instrument("REED PIPE")
+part(i, "reed", "reed", {}, ["width", "opening", "closing pressure"])
+tuned(i, "mouth", "duct", {radius: 0.012, length: 0.17}, 0)
+part(i, "bore", "bore", {radius: 0.0075}, [])
+part(i, "bell", "bell", {cutoff: 1500}, [])
+between(i, "reed", "mouth", "bore")
+radiate(i, "bore", "bell")
+play(i, ["reed"], [], 0.5, 0.9, 0)
+control(i, "BITE", "The lip on the reed: open and loud to pinched and thin", 0.5, [move("reed", "opening", 0.0006, 0.0002, "linear")])
+control(i, "REED", "The reed, soft to stiff", 0.4, [move("reed", "closing pressure", 2500, 8000, "exp")])
+control(i, "MOUTH", "The mouth of the player, small to large", 0, [move("mouth", "length", 0.1, 0.2, "linear")])
+control(i, "BORE", "The bore, narrow and reedy to wide and dark", 0.4, [move("bore", "radius", 0.005, 0.011, "linear")])
+keys_for(i, 43, 91)
+i.gain = 150
+design.instrument inst=i

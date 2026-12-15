@@ -16,6 +16,7 @@
 #include "Insert.h"
 #include "Master.h"
 #include "Spatial.h"
+#include "Built.h"
 #include "Led.h"
 #include "Mix.h"
 #include "Remix.h"
@@ -510,6 +511,7 @@ private:
     int maxBlock = 0;
     Snapshot* cur = nullptr;
     std::atomic<Snapshot*> pending { nullptr };
+    built::Registry builtPools; // (BUILT: the modelled instruments' voices, made by setSnapshot off the audio thread)
     Fifo<Snapshot*, 64> retired;
     Fifo<Command, 1024> commands;
     Fifo<RecordEvent, 1024> records;

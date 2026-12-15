@@ -72,6 +72,9 @@ struct One : Part {
 // alone (a clavichord's tangent stops the string and is the end of the speaking part; the nut side is damped by felt).
 struct WString2 : Part {
     double sr = 48000, T = 700, mu = 0.006, Z = 2, x0 = 0.122, fc = 6000, gain = 0.997, nutGain = 1, detune = 0;
+    // listen: 0, out() is the force on the bridge (a body hears that); above 0, the string's displacement over a pickup
+    // that far along the bridge side from the bridge (a fraction of it), metres, its drift let go (a pickup hears that)
+    double listen = 0, xP = 0;
     bool tied = false, tangent = false;
     Ring nut, br, bl;
     End1 nutF, brF;
@@ -110,7 +113,7 @@ struct WString2 : Part {
                 br.setLen(Lb / 2); bl.setLen(Lb - Lb / 2);
             }
         }
-        v1 = v2 = vin = eS = eB = xS = refl = 0;
+        v1 = v2 = vin = eS = eB = xS = refl = xP = 0;
     }
     void begin(bool a) override {
         att = a;
@@ -128,8 +131,13 @@ struct WString2 : Part {
         br.push(v - v2);
         if (tied) { const double vb = 2 * vin + eB / Z; bl.push(vb - vin); lastF = -eB; }
         else { refl = brF.run(vin); bl.push(refl); lastF = (vin - refl) * Z * 0.25; }
+        if (listen > 0) { // the waves both ways at the pickup: the one arriving at the bridge in d samples, the one that left it d ago
+            const int d = std::max(1, std::min(br.len - 1, int(listen * br.len)));
+            const double v = br.buf[size_t((br.pos + d) % br.len)] + bl.buf[size_t(((bl.pos - d) % bl.len + bl.len) % bl.len)];
+            xP = xP * (1 - 20.0 / sr) + v / sr;
+        }
     }
-    double out() const override { return lastF; }
+    double out() const override { return listen > 0 ? xP : lastF; }
     double energy() const override { return nut.E + br.E + bl.E; }
     double Ynom(int p) const override { return p == 0 ? 1 / (2 * Z) : 1 / Z; }
     void damp(bool on) override {
@@ -140,7 +148,8 @@ struct WString2 : Part {
         p[0] = { "tension", "N", 100, 1200, &T }; p[1] = { "strike", "of L", 0.02, 0.5, &x0 };
         p[2] = { "bridge cutoff", "Hz", 500, 20000, &fc }; p[3] = { "loss", "", 0.9, 1, &gain };
         p[4] = { "detune", "cents", -50, 50, &detune }; p[5] = { "nut loss", "", 0.05, 1, &nutGain };
-        return 6;
+        p[6] = { "listen", "of L", 0, 0.5, &listen };
+        return 7;
     }
     double portDisp(int p) override { return p == 0 ? xS : 0; }
 };
@@ -261,10 +270,13 @@ struct Duct : Part {
     Domain domain(int) const override { return Domain::Acoustic; }
     bool tuned() const override { return tunable; }
     bool tunable = false; // a bore (tuned by the note: its length) or a duct of a set length (not)
+    bool lengthLive = true; // (a set length followed as a control moves it; a tract keeps its own)
+    double lenSeen = -1;
     double radius = 0.0075, length = 0.2;
     void prepare(double s) override {
         sr = s;
         if (!tunable) N = std::max(4, std::min(MAXS, int(std::lround(length * sr / C_AIR))));
+        lenSeen = length;
         for (int k = 0; k < MAXS; ++k) { A[k] = PI * radius * radius; fo[k] = bo[k] = nf[k] = nb[k] = 0; }
         endF.set(endGain, endFc, 1.0, sr); endF.sign = closedEnd ? 1 : -1;
         for (auto& b : br) { for (int k = 0; k < MAXBS; ++k) { b.A[k] = 5e-5; b.fo[k] = b.bo[k] = b.nf[k] = b.nb[k] = 0; } b.end.set(0.95, 3000, 1.0, sr); b.end.sign = -1; }
@@ -310,6 +322,12 @@ struct Duct : Part {
     // the tract's length (m): N sections of c / sr
     void tractLength(double len) { N = std::max(4, std::min(MAXS, int(std::lround(len * sr / C_AIR)))); }
     void begin(bool) override {
+        // a duct of a set length: that length as it is now (a control moves it; the waves start again at the new one)
+        if (lengthLive && !tunable && length != lenSeen) {
+            lenSeen = length;
+            const int n = std::max(4, std::min(MAXS, int(std::lround(length * sr / C_AIR))));
+            if (n != N) { N = n; for (int k = 0; k < N; ++k) A[k] = PI * radius * radius; clearWaves(); }
+        }
         Z0 = RHO * C_AIR / std::max(minA, A[0]);
         pin = g * bo[0];
         eP = 0;
@@ -398,7 +416,7 @@ struct VocalTract : Duct {
     int nose = -1, cnt = 0;
     double glideS = 0.03; // the shape's glide time (s)
     const char* name() const override { return "tract"; }
-    VocalTract() { tunable = false; g = 0.998; endGain = 0.95; endFc = 5000; }
+    VocalTract() { tunable = false; lengthLive = false; g = 0.998; endGain = 0.95; endFc = 5000; }
     double rev = 0; // (a parameter: 1 reversed)
     void prepare(double s) override {
         reversed = rev > 0.5;
@@ -559,6 +577,10 @@ struct Drum : Resonator {
     int n = 0;
     double sr = 48000, dt = 1.0 / 48000;
     double radius = 0.33, sigma = 0.26, r0 = 0.6, volume = 0.14, leak = 2e-7, b1 = 1.5, b3 = 3e-9, rad0 = 6, f01 = 140;
+    // principal (1): the note is the (1,1) mode's, as a kettledrum is tuned, not the (0,1)'s. harmonic (0..1): the
+    // (m,1) modes moved toward the ratios a kettledrum's air and head give them (1, 1.5, 1.98, 2.44, 2.9 ...: Rossing,
+    // The Science of Sound), which the ideal membrane here does not: they then sound as one pitched note
+    double principal = 0, harmonic = 0;
     bool kettle = true;
     double m[MAXM], kk[MAXM], rr[MAXM], a[MAXM], b[MAXM], c1[MAXM], c2[MAXM], ph1[MAXM], ph2[MAXM], wo[MAXM], fq[MAXM];
     int mm_[MAXM];
@@ -568,13 +590,17 @@ struct Drum : Resonator {
     Domain domain() const override { return Domain::Mech; }
     void prepare(double s) override { sr = s; dt = 1 / s; for (int i = 0; i < MAXM; ++i) x[i] = v[i] = vf[i] = 0; pc = 0; }
     void tune(double hz, End) override {
-        f01 = hz;
-        const double j01 = besselZero(0, 1);
+        const double j01 = besselZero(0, 1), j11 = besselZero(1, 1);
+        const double f11 = principal > 0.5 ? hz : hz * j11 / j01;
+        f01 = principal > 0.5 ? hz * j01 / j11 : hz;
+        static const double R[8] = { 0, 1, 1.5, 2, 2.5, 3, 3.5, 4 };
         n = 0;
         for (int mmo = 0; mmo <= 7 && n < MAXM; ++mmo)
             for (int k = 1; k <= 6 && n < MAXM; ++k) {
-                const double j = besselZero(mmo, k), f = hz * j / j01;
-                if (f > 0.45 * sr || f > 12 * hz) continue;
+                const double j = besselZero(mmo, k);
+                double f = f01 * j / j01;
+                if (harmonic > 0 && mmo >= 1 && k == 1) f *= std::pow(f11 * R[mmo] / f, harmonic);
+                if (f > 0.45 * sr || f > 12 * f01) continue;
                 const double w = 2 * PI * f;
                 const double jn1 = besselJ(mmo + 1, j);
                 const double M = sigma * radius * radius * (mmo == 0 ? 2 * PI : PI) * 0.5 * jn1 * jn1;
@@ -636,7 +662,8 @@ struct Drum : Resonator {
         p[0] = { "radius", "m", 0.1, 0.5, &radius }; p[1] = { "density", "kg/m^2", 0.05, 1, &sigma };
         p[2] = { "strike", "of radius", 0, 0.95, &r0 }; p[3] = { "kettle", "m^3", 0.01, 0.5, &volume };
         p[4] = { "leak", "m^3/(Pa s)", 0, 1e-5, &leak }; p[5] = { "b1", "1/s", 0, 10, &b1 }; p[6] = { "radiation", "1/s", 0, 40, &rad0 };
-        return 7;
+        p[7] = { "principal", "", 0, 1, &principal }; p[8] = { "harmonic", "", 0, 1, &harmonic };
+        return 9;
     }
 };
 
@@ -644,10 +671,12 @@ struct Drum : Resonator {
 // rho h a b / 4; the lowest modes to 0.45 of the rate (at most 256), struck at (x0, y0), heard at (0.31, 0.43)
 struct Plate : ModalBank {
     double ax = 1.0, by = 0.62, rhoh = 7.8 * 2, x0 = 0.37, y0 = 0.29, t60 = 6;
+    struct Md { double f; int i, j; };
+    std::vector<Md> md; // (the candidates, sized once in prepare: tune allocates nothing)
     const char* name() const override { return "plate"; }
+    void prepare(double s) override { ModalBank::prepare(s); md.reserve(79 * 79); }
     void tune(double hz, End) override {
-        struct Md { double f; int i, j; };
-        std::vector<Md> md;
+        md.clear();
         const double base = 1 / (ax * ax) + 1 / (by * by);
         for (int i = 1; i < 80; ++i) for (int j = 1; j < 80; ++j) {
             const double f = hz * (sq(i / ax) + sq(j / by)) / base;
@@ -955,7 +984,7 @@ struct Pickup : Radiator {
         sr = s;
         const double w = 2 * PI * fres / sr, r = std::exp(-w / (2 * Q));
         a1 = 2 * r * std::cos(w); a2 = r * r; b0 = 1 - a1 + a2;
-        prev = y1 = y2 = 0;
+        prev = flux(0); y1 = y2 = 0; // (the string at rest over it: no step of flux at the first sample)
     }
     double flux(double y) const { return sq(d0) / (sq(d0 - y) + sq(wd)) ; }
     double run(double y) override {
@@ -965,6 +994,15 @@ struct Pickup : Radiator {
         y2 = y1; y1 = o;
         return o * gain * 1e-3;
     }
+};
+
+// AIR: what a small vibrating surface sends into the room, its velocity (the part's displacement differenced, scaled to
+// be as loud at 440 Hz): a bar or a plate heard, not its bend. A bowed bar's displacement falls 12 dB an octave up the
+// keys; heard so, 6
+struct Air : Radiator {
+    double sr = 48000, prev = 0, k = 1;
+    void prepare(double s) override { sr = s; prev = 0; k = s / (2 * PI * 440); }
+    double run(double y) override { const double o = (y - prev) * k; prev = y; return o; }
 };
 
 // ---------------------------------------------------------------- the net: parts and the joins between them
@@ -987,7 +1025,11 @@ struct Net {
     std::vector<BridgeJ> bridges;
     std::vector<double> lastE; // per junction: its common effort or flow (for the record)
     double work = 0;
-    std::vector<char> need;
+    std::vector<char> need, juncDone;
+    // exciters sharing one port in series (Exciter::explicitEffort): the one that solves (or -1) and the explicit ones
+    struct Shared { int part, port, solver; int expl[4]; int nExpl; };
+    std::vector<Shared> shared;
+    std::vector<char> inShared; // per exciter: played by its shared port, not alone
 
     void prepare(double s) { sr = s; dt = 1 / s; }
     static double xform(int kind, double S, double e, bool toX) {
@@ -1037,10 +1079,11 @@ struct Net {
         p->put(port, e);
     }
     void bridgeSetup(BridgeJ& b) {
-        const int P = int(b.strings.size());
+        const int P = std::min(16, int(b.strings.size()));
         Part* bd = parts[size_t(b.board)];
         const double* Yb = bd->Ymat();
-        std::vector<double> M(size_t(P * P)), I(size_t(P * P), 0.0);
+        double M[256], I[256]; // (P at most 16: no allocation, a note may set it up)
+        for (int i = 0; i < P * P; ++i) M[i] = I[i] = 0;
         for (int i = 0; i < P; ++i) {
             for (int j = 0; j < P; ++j) M[size_t(i * P + j)] = Yb[i * bd->nports() + j];
             M[size_t(i * P + i)] += parts[size_t(b.strings[size_t(i)].first)]->Ynom(b.strings[size_t(i)].second);
@@ -1054,9 +1097,40 @@ struct Net {
                 for (int j = 0; j < P; ++j) { M[size_t(r * P + j)] -= f * M[size_t(c * P + j)]; I[size_t(r * P + j)] -= f * I[size_t(c * P + j)]; }
             }
         }
-        b.Minv = I;
+        for (int i = 0; i < P * P; ++i) b.Minv[size_t(i)] = I[i];
     }
-    void finish() { for (auto& b : bridges) bridgeSetup(b); need.assign(parts.size(), 0); lastE.assign(juncs.size(), 0); }
+    // the net's own memory, once, when it is built (off the audio thread): after this nothing in it allocates
+    void build() {
+        need.assign(parts.size(), 0); juncDone.assign(juncs.size(), 0); lastE.assign(juncs.size(), 0);
+        for (auto& b : bridges) b.Minv.assign(size_t(b.strings.size() * b.strings.size()), 0.0);
+        shared.clear(); inShared.assign(ex.size(), 0);
+        for (size_t i = 0; i < ex.size(); ++i) {
+            if (ex[i].part < 0 || inShared[i]) continue;
+            Shared g{ ex[i].part, ex[i].port, -1, { -1, -1, -1, -1 }, 0 };
+            int n = 0;
+            for (size_t k = i; k < ex.size(); ++k) if (ex[k].part == ex[i].part && ex[k].port == ex[i].port) ++n;
+            if (n < 2) continue;
+            for (size_t k = i; k < ex.size(); ++k) if (ex[k].part == ex[i].part && ex[k].port == ex[i].port) {
+                inShared[k] = 1;
+                if (ex[k].x->explicitEffort() && g.nExpl < 4) g.expl[g.nExpl++] = int(k);
+                else if (g.solver < 0) g.solver = int(k);
+            }
+            shared.push_back(g);
+        }
+        built = true;
+    }
+    bool built = false;
+    // a note's set-up (the bridge's inverse follows the strings' tuning): allocates nothing once built
+    void finish() { if (!built) build(); for (auto& b : bridges) bridgeSetup(b); std::fill(need.begin(), need.end(), 0); std::fill(lastE.begin(), lastE.end(), 0.0); }
+    // effort in the resonator's domain from the exciter's, and the exciter's flow from the resonator's
+    static double toRes(const Ex& e, double xe) { return e.kind == 1 ? xe * e.S : e.kind == 2 ? xe / e.S : xe; }
+    static double flowToX(const Ex& e, double f) { return e.kind == 1 ? f * e.S : e.kind == 2 ? f / e.S : f; }
+    static Drive lineToX(const Ex& e, const Drive& d) {
+        Drive dx = d;
+        if (e.kind == 1) { dx.f0 = d.f0 * e.S; dx.Y = d.Y * e.S * e.S; }
+        else if (e.kind == 2) { dx.f0 = d.f0 / e.S; dx.Y = d.Y / (e.S * e.S); }
+        return dx;
+    }
 
     double step() {
         std::fill(need.begin(), need.end(), 0);
@@ -1071,8 +1145,11 @@ struct Net {
         for (auto& b : bridges) { need[size_t(b.board)] = 1; for (auto& pq : b.strings) need[size_t(pq.first)] = 1; }
         for (size_t i = 0; i < parts.size(); ++i) parts[i]->begin(need[i] != 0);
         // the exciters
-        std::vector<char> juncDone(juncs.size(), 0);
-        for (auto& e : ex) {
+        if (!built) build();
+        std::fill(juncDone.begin(), juncDone.end(), 0);
+        for (size_t ei = 0; ei < ex.size(); ++ei) {
+            Ex& e = ex[ei];
+            if (inShared[ei]) continue;
             if (e.x->detached()) { e.was = true; continue; }
             if (e.part >= 0) {
                 Part* p = parts[size_t(e.part)];
@@ -1091,6 +1168,24 @@ struct Net {
                 juncDone[size_t(e.junc)] = 1;
                 lastE[size_t(e.junc)] = xe;
             }
+        }
+        // the shared ports: the explicit efforts first, the solver against the line they leave, then the flow told
+        for (const Shared& g : shared) {
+            Part* p = parts[size_t(g.part)];
+            const Drive d = p->line(g.port);
+            double eSum = 0;
+            for (int k = 0; k < g.nExpl; ++k) { Ex& e = ex[size_t(g.expl[k])]; eSum += toRes(e, e.x->effortNow()); }
+            double e = eSum;
+            if (g.solver >= 0) {
+                Ex& s = ex[size_t(g.solver)];
+                if (!s.x->detached()) {
+                    if (s.was) { s.was = false; s.x->reattach(p->portDisp(g.port)); }
+                    e += toRes(s, s.x->solve(lineToX(s, Drive{ d.f0 + d.Y * eSum, d.Y })));
+                } else s.was = true;
+            }
+            put(g.part, g.port, e);
+            const double f = d.f0 + d.Y * e;
+            for (int k = 0; k < g.nExpl; ++k) { Ex& x = ex[size_t(g.expl[k])]; x.x->flowNow(flowToX(x, f)); }
         }
         for (size_t k = 0; k < juncs.size(); ++k) if (!juncDone[k] && juncs[k].owner < 0) {
             const Drive L = juncLine(juncs[k]);

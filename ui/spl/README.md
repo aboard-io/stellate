@@ -1214,6 +1214,11 @@ name is still its id wherever it is filed (`effects/wah`, `use "east"`), so name
 and moving a file between folders changes nothing that uses it. Folder names are lowercase. `node tools/spl_catalog.mjs`
 checks this and writes where each one is.
 
+`instruments` holds the modelled instruments (docs/INSTRUMENT.md 11): each script uses the `instrument` library, builds
+its parts and joins, and ends with `design.instrument inst=i`, which gives the selected operator that instrument. The
+shipped ones are built from these by `node tools/instrument_build.mjs`, which keeps each description beside its script
+as JSON, tuned key by key. Copy one, change it and RUN it to play your own.
+
 What is data, not a script, lives beside this folder as JSON: the ROM wipes ([ui/wipes](../wipes)), the transition
 pads ([ui/transitions](../transitions)), the factory backdrops ([ui/backdrops](../backdrops)), the Loss Studio
 panels ([ui/loss](../loss)) and the tutorials ([ui/tutorials](../tutorials)). Script still opens

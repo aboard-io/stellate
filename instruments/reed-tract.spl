@@ -1,9 +1,0 @@
-# A REED ON THE VOCAL TRACT: the reed blows straight into a tract whose shape lane moves through vowels; with no bore,
-# the tract's own resonances set the pitch, so the vowel is the note.
-let i = instrument("REED ON TRACT")
-part(i, "reed", "reed", {}, [])
-tuned(i, "tract", "tract", {}, 0)
-excite(i, "reed", "tract")
-play(i, ["reed"], [], 0.6, 0.9, 0)
-lane(i, "VOWEL", "tract", [[0, "UW", 0], [0.3, "OW", 0], [0.6, "AA", 0], [0.9, "EH", 0], [1.2, "IY", 0]])
-say json(i)

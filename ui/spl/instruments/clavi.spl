@@ -1,0 +1,18 @@
+use "instrument"
+# CLAVI: a tangent that strikes the string and stays on it, stopping it where it presses, and a pickup under it
+# (the string heard as its movement over the pickup, near the bridge). Above about G5 the tangent no longer holds a
+# steady pitch, so it stops there.
+let i = instrument("CLAVI")
+part(i, "tangent", "tangent", {}, ["stiffness", "depth"])
+part(i, "string", "string.tangent", {listen: 0.15}, [])
+part(i, "pickup", "pickup", {}, [])
+excite(i, "tangent", "string")
+radiate(i, "string", "pickup")
+play(i, ["tangent"], ["string"], 0.3, 1, 0)
+control(i, "TANGENT", "How hard the tangent is, soft leather to brass", 0.7, [move("tangent", "stiffness", 10000, 1000000, "exp")])
+control(i, "PRESS", "How far the key presses the tangent into the string", 0.4, [move("tangent", "depth", 0.0006, 0.003, "linear")])
+control(i, "DAMP", "The yarn on the strings: how quickly a note dies", 0.4, [move("string", "nut loss", 0.6, 0.1, "linear")])
+control(i, "BRIGHT", "How much of the top the bridge lets through", 0.5, [move("string", "bridge cutoff", 2000, 14000, "exp")])
+keys_for(i, 29, 79)
+i.gain = 20
+design.instrument inst=i

@@ -9292,6 +9292,25 @@ the wheel and the arrow keys step; a route's reach both ways for an LFO, the cor
 corner and in the well opens MODULATE; KEEP saves, the ghost is it, a change shows, loading it recalls the operator
 exactly, a factory sound loaded is the ghost; the ladder, CHAOS's bars, LO-RES's picture, its SOUNDS sheet and KEEP).
 
+### 57.10 BUILT: instruments built of parts (2026-12-15)
+
+The fourteenth kind (after BRASS): an operator that plays an instrument assembled from parts joined at their ports
+(docs/INSTRUMENT.md 11), each an SPL script in `ui/spl/instruments`. Its MODEL is one of eleven shipped: STRUCK, PLUCKED,
+CLAVI, BOWED BAR, REED PIPE, FLUTEPIANO, HAMMER VOX, TROMBORGAN, SAXOFLUTE, KETTLE, PICKUP. Its knobs are the
+instrument's own controls (up to seven, on pos, posY, posZ, damp, snap, cons, breath in order), each at its middle the
+value the instrument was built and tuned at; the radar draws them as its spokes. It plays its own envelope.
+
+- Price: the instrument's estimate, at least 8 slots (`M.BUILT_SLOTS`, `B.BUILT_SLOTS`, the engine's `opCost`); more
+  than 40 a voice is refused when it loads.
+- A script's own: `design.instrument inst=i` (the script's last line) puts it on the selected operator as `op.inst`,
+  which the song carries. The engine checks it first and refuses in words ("The instrument is too heavy: about 123
+  slots a voice, and a voice may take 40."); SPL reports the refusal on that line. Picking another MODEL takes it off.
+- Voices are pooled when the song arrives, never built on the audio thread; a note past the pool steals the oldest.
+- Presets: eleven operator sounds (BUILT on the star) and eleven patches (STRUCK STRINGS, PLUCKED STRINGS, CLAVI
+  STRINGS, BOWED BARS, REED PIPES, FLUTEPIANO KEYS, HAMMERED VOICE, TROMBORGAN PIPES, SAXOFLUTE LEAD, KETTLE DRUM,
+  PICKUP BASS).
+- LO-RES picks a model and turns its knobs; it has no way to run design.instrument but SPL's.
+
 ## 58. THE GM CARD: the 128 General MIDI programs and a drum kit (2026-12-11, roadmap 1b)
 
 A card of samples from 1991, the year General MIDI reached the workstations: the 128 melodic programs and the standard

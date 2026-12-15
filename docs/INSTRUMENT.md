@@ -736,7 +736,8 @@ loads and builds into native parts. A script does not compute samples. It names:
   pair, the velum's opening).
 
 The engine's form is JSON (the song already travels as JSON, `songFromJson`, and the engine has its own parser,
-`s88::Json`). SPL writes it: `instruments/lib.spl` defines `instrument`, `part`, `tuned`, `excite`, `between`,
+`s88::Json`). SPL writes it: `instruments/lib.spl` (since section 11, `ui/spl/libraries/instrument.spl`, the scripts in
+`ui/spl/instruments`) defines `instrument`, `part`, `tuned`, `excite`, `between`,
 `tie`, `chest`, `unison`, `bridge`, `radiate`, `play`, `control`, `lane` and `json`, each a few lines that build the
 map. `tools/instrument_build.mjs` runs each `instruments/*.spl` through the app's own SPL (`tools/spl.js`) and keeps
 what it says as `instruments/NAME.json`. Example (the whole of `instruments/unison.spl`):
@@ -770,7 +771,7 @@ As section 6 argued and the measures here confirm: the parts are native loops wh
 update forms, at 6 to 300 ns a sample; the microcode runs 64-sample chunks and its LIVE programs may hold no lines or
 natives. The instrument sits beside it, like a kind: SPL describes, native runs.
 
-### 10.4 The examples (`instruments/`, `build/instrumenttest`)
+### 10.4 The examples (`instruments/`, now `ui/spl/instruments/`; `build/instrumenttest`)
 
 Thirteen descriptions, each loaded, played as eight notes up a scale from C3 (0.5 s held, 0.15 s after), its books
 kept over every note, its pitch read at 0.25 s:
@@ -797,7 +798,7 @@ kept over every note, its pitch read at 0.25 s:
 [--hold s] [--gap s] [--vel v] [--control NAME=v]`, or `s88portrender OUT.wav reed:bore` for any exciter on any
 resonator, or `s88portrender --join OUT.wav A.wav B.wav ...`. 48 kHz, 16-bit mono, peak at -1 dBFS.
 
-### 10.6 What wiring it in as a kind would take (not done)
+### 10.6 What wiring it in as a kind would take (done: section 11)
 
 A new operator kind, MODEL, whose patch carries the description:
 
@@ -823,13 +824,123 @@ A new operator kind, MODEL, whose patch carries the description:
 
 ### 10.7 What is not done
 
-- Wiring into the engine (10.6), the wasm, the UI, presets.
+- Wiring into the engine (10.6), the wasm, the UI, presets: done since, section 11.
 - Fitting: nothing is fitted to a real instrument. The tone holes are a semitone flat; the tangent 9 to 19 cents
   flat; the hammered voice 20 to 50 cents sharp; the lips on the rank 65 cents sharp; the folds wander 90 cents.
 - The jet on a bare string; the flutepiano's register choice is fragile (6 of 8).
 - A mouthpiece cup as its own part; sympathetic strings measured; per-key tables of values as functions of the note.
 - Several nonlinear exciters on one resonator (two hammers, a bow and a finger): the vector Newton.
 - The free fast path only for the modal string; the waveguide strings, bars and plates still step exactly.
+
+## 11. BUILT: the instrument as an operator kind
+
+Section 10.6 done. The kind is called BUILT (MODEL is the SOUND card's row label and the name of the factory's "MODEL ..."
+patches; JOIN is taken by the mangles and the notes). Its MODEL picks one of eleven shipped instruments; its knobs are
+that instrument's controls.
+
+### 11.1 The scripts are the instruments
+
+`ui/spl/instruments/NAME.spl` (the SPL folder INSTRUMENTS, beside the libraries) builds one with
+`use "instrument"` (`ui/spl/libraries/instrument.spl`, which was `instruments/lib.spl`) and ends
+`design.instrument inst=i`. `node tools/instrument_build.mjs [NAME ...]` runs each through the app's SPL
+(`tools/spl.js`), keeps the description as `NAME.json`, tunes it (11.3), checks it, and writes the shipped ones into
+`src/stellate88/BuiltLib.h`: the model names, the fields (40: a control is a field on the keys pos, posY, posZ, damp,
+snap, cons, breath in order, its `models` mask the instruments that have it) and the descriptions' text. It also
+rewrites `M.BUILT_SLOTS` (`ui/model.js`) and `B.BUILT_SLOTS` (`ui/stellate.js`). The rest of the folder
+(folds, reed-tract, sax-tract, unison) are experiments, built and checked but not shipped.
+
+A control is `control(i, NAME, TIP, VALUE, [move(part, param, lo, hi, curve), ...])` (a control may move several
+values, and a lane by `shapes(i, name, part, points)`); `keys_for(i, lo, hi)` asks for a range.
+
+### 11.2 How a description reaches the engine, and its voices
+
+- An operator's `op.inst` holds a user's description (the song carries it, schema `inst`); `op.wave` picks a shipped
+  one when `inst` is absent. `Model.cpp`'s `opFrom` keeps it as text and prices it (`check`, cached by text).
+- `built::check(json)` (`BuiltKind.cpp`) loads it once into an `inst::Instrument` and estimates its cost
+  (`inst::estimateNs`, by part kind, 11.4): about N slots of 10 ns. More than 40 a voice is refused, as is a
+  description that does not load: "The instrument is too heavy: about 123 slots a voice, and a voice may take 40." and
+  "The instrument cannot be built: no kind kazoo." `opCost` of BUILT is max(8, its slots).
+- Voices are built off the audio thread. `Engine::setSnapshot` (the message thread, the wasm worklet between blocks)
+  calls `built::Registry::provision`: a pool per distinct description and sample rate, 8 voices per track that uses it
+  (16 with layers), at most 32, each an `inst::Voice` made with `new` there; the operator holds a `shared_ptr` to its
+  pool. A pool no song holds is let go of two seconds after its last note, on the same thread.
+- On the audio thread a note claims a slot (a free one, one idle for 4096 samples, else the oldest: stolen), calls
+  `Voice::reset` (every part back to its described values and prepared again: nothing allocated) and `noteOn`. A
+  stolen voice's old note sees its generation change and falls silent. `Net::build` sizes every list at construction,
+  `Net::finish` (the bridge's inverse on the stack, at most 16 strings) and `Plate::tune` allocate nothing.
+- A note is played at its key's own pitch (the engine's pitch within 20 cents of a key is snapped to it), what is
+  left (a bend, a glide, vibrato, a tuning) as the voice's rate: it is run faster or slower and read between its
+  samples. A slur past 0.84 to 1.19 of that pitch tunes it again.
+- Each knob at its middle (64 of 127, 50 of 100) is the control at its description's `value`: the instrument as it was
+  tuned. Down to 0 and up to the top sweep the control's own range.
+- Guards: a sample not finite or past 64 resets that voice and silences it (the next note plays); past 2 it is clipped
+  softly. The voice's output has a 10 Hz DC block (a bow's steady force bends a bar, heard as nothing).
+- `tests/s88built.cpp` counts every `operator new` while the engine renders: none, for every instrument at three keys
+  and three velocities, and for forty keys at once on a pool of eight.
+
+### 11.3 The tuning pass (`build/s88instrumenttune`)
+
+`s88instrumenttune FILE LO HI --write` plays each key (0.6 s at velocity 0.7, as the engine plays it: `reset`, the
+controls at their values), reads its pitch over 0.25 to 0.35 s and its level, and adds the error to a per-key table
+(`keys: {lo, cents, db}`), four passes. Each key is levelled to -20 dB rms (within 18 dB). A key counts only when it
+speaks the note (a struck or plucked note's octave is folded, its fundamental weak where it was struck; a blown or
+bowed one there has overblown and does not count) and keeps it at velocity 0.697 and 0.703 and a hair sharp and flat
+(a jet at the edge of a register jumps). The range is the longest run of keys that count. `FILE --check` plays the
+range through the table.
+
+### 11.4 The shipped eleven
+
+| model | instrument | range | keys | worst, through the table | slots | ns native, engine | ns wasm |
+|---|---|---|---|---|---|---|---|
+| STRUCK | STRUCK STRING | 36 to 95 | 60 | -0.4 c | 20 | 157 | 374 |
+| PLUCKED | PLUCKED STRING | 40 to 88 | 49 | -1.0 c | 10 | 58 | 154 |
+| CLAVI | CLAVI | 29 to 79 | 51 | +0.0 c | 32 | 318 | 464 |
+| BOWED BAR | BOWED BAR | 36 to 76 | 41 | -0.0 c | 11 | 102 | 218 |
+| REED PIPE | REED PIPE | 44 to 91 | 48 | -0.2 c | 26 | 193 | 252 |
+| FLUTEPIANO | FLUTEPIANO | 60 to 81 | 22 | +0.9 c | 20 | 166 | 372 |
+| HAMMER VOX | HAMMERED VOICE | 33 to 81 | 49 | -0.4 c | 22 | 159 | 274 |
+| TROMBORGAN | TROMBORGAN | 36 to 84 | 49 | +0.1 c | 14 | 124 | 343 |
+| SAXOFLUTE | SAXOFLUTE | 45 to 93 | 49 | -0.3 c | 28 | 217 | 291 |
+| KETTLE | KETTLE | 44 to 68 | 25 | -0.4 c | 15 | 51 | 160 |
+| PICKUP | PICKUP STRING | 28 to 76 | 49 | -0.1 c | 13 | 83 | 136 |
+
+ns: a voice's cost in the whole engine, eight notes held against none, the quickest of three; native on an Apple
+laptop under load from other work (so high), wasm in node. The slots are the estimate (10 ns a slot): the engine
+measured is within twice it everywhere (`build/s88built --time` checks that, only when asked).
+
+The radar shows each instrument's own controls as its spokes (three or more; fewer would be bars):
+
+- STRUCK: HAMMER, STRIKE, DETUNE, DECAY, BRIDGE
+- PLUCKED: QUILL, PLACE, DECAY, BRIGHT
+- CLAVI: TANGENT, PRESS, DAMP, BRIGHT
+- BOWED BAR: BOW, SPEED, PLACE, RING
+- REED PIPE: BITE, REED, MOUTH, BORE
+- FLUTEPIANO: AIR, RING, EDGE
+- HAMMER VOX: VOWEL, HAMMER, DECAY, GLIDE
+- TROMBORGAN: LIP, BUZZ (two: drawn as bars)
+- SAXOFLUTE: REED, JET, BITE, EDGE
+- KETTLE: MALLET, STRIKE, KETTLE, DECAY
+- PICKUP: HAMMER, PLACE, STIFF, DECAY
+
+### 11.5 Several exciters on one port
+
+A port may be shared by any number of exciters whose effort is explicit (a jet: its pressure from its own past) and
+at most one that solves (a reed, lips, a hammer). `Net::build` groups them; each sample the explicit efforts are
+summed and the solver solves on the line shifted by them, then each is told the flow. Two solving exciters on one
+port are refused ("only a jet can join another there"); the vector Newton for those is not done. The SAXOFLUTE is a
+reed and a jet on one bore this way.
+
+### 11.6 What is not done, and not met
+
+- Four octaves within 5 cents was asked of each: FLUTEPIANO speaks its first register over 22 keys (60 to 81) only,
+  KETTLE over 25 (44 to 68), BOWED BAR over 41 (36 to 76). The FLUTEPIANO the fork first tuned to four octaves was
+  sounding the octave above on most keys (the tuner folded it); now it does not, and the range is what is left. A
+  timpani's range is about this; the flute's jet wants more work (travel, the pipe's radius by key).
+- Only the controls at their values were tuned. Away from them the pitch moves: the breath bends a blown pipe's pitch,
+  a soft blow a drumhead's (within 50 cents at velocities 40 and 120, as `s88built` checks).
+- Nobody has listened to them: levels and pitch are measured, the sound is not judged.
+- Two solving exciters on one port; a user's description is priced by the estimate, never measured.
+- LO-RES has no way to make one (design.instrument is run from a script); it picks the shipped ones on the card.
 
 ## Sources
 

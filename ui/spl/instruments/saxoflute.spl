@@ -1,0 +1,19 @@
+use "instrument"
+# THE SAXOFLUTE: a beating reed and an air jet on one bore, at one mouth. The reed solves against the bore the jet
+# has already pushed, so the two sound as one voice: a reed with breath and edge, or a flute with a buzz.
+let i = instrument("SAXOFLUTE")
+part(i, "reed", "reed", {}, ["opening", "closing pressure"])
+part(i, "jet", "jet", {}, ["gain", "travel"])
+part(i, "bore", "bore", {radius: 0.0075}, [])
+part(i, "bell", "bell", {cutoff: 1800}, [])
+excite(i, "reed", "bore")
+excite(i, "jet", "bore")
+radiate(i, "bore", "bell")
+play(i, ["reed", "jet"], [], 0.5, 0.9, 0)
+control(i, "REED", "The reed, soft to stiff", 0.4, [move("reed", "closing pressure", 2500, 8000, "exp")])
+control(i, "JET", "How hard the jet drives the bore beside the reed", 0.4, [move("jet", "gain", 2, 40, "exp")])
+control(i, "BITE", "The lip on the reed: open and loud to pinched and thin", 0.5, [move("reed", "opening", 0.0006, 0.0002, "linear")])
+control(i, "EDGE", "How far the jet travels before it meets the edge", 0.5, [move("jet", "travel", 0.15, 0.4, "linear")])
+keys_for(i, 45, 93)
+i.gain = 200
+design.instrument inst=i

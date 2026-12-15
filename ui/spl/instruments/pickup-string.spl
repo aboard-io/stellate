@@ -1,0 +1,16 @@
+use "instrument"
+# PICKUP STRING: a steel string struck by a small hammer and heard by a magnetic pickup under it. The pickup is not
+# linear: the nearer the string, the more it adds.
+let i = instrument("PICKUP STRING")
+part(i, "hammer", "hammer", {}, [])
+part(i, "string", "string.pickup", {strike: 0.12}, [])
+part(i, "pickup", "pickup", {distance: 0.0025}, [])
+excite(i, "hammer", "string")
+radiate(i, "string", "pickup")
+play(i, ["hammer"], ["string"], 0.3, 1, 0.2)
+control(i, "HAMMER", "The hammer, soft to hard", 0.5, [move("hammer", "K", 100000000, 100000000000, "exp")])
+control(i, "PLACE", "Where it is struck, near the bridge or toward the middle", 0.3, [move("string", "strike", 0.05, 0.35, "linear")])
+control(i, "STIFF", "How stiff the string is: its partials pulled sharp", 0, [move("string", "stiff", 0, 2, "linear")])
+control(i, "DECAY", "How long the string rings", 0.5, [move("string", "b1", 3, 0.1, "exp")])
+keys_for(i, 28, 76)
+design.instrument inst=i

@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 2859,
+ "count": 2894,
  "strings": [
   {
    "id": "001add558a",
@@ -281,6 +281,13 @@
     "clip-mangles/19-fixed:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "03a00a1f4f",
+   "text": "How fast the tract moves between vowels",
+   "at": [
+    "instruments/hammered-voice:15 control(tip)"
+   ]
   },
   {
    "id": "03a0201cc0",
@@ -1145,6 +1152,14 @@
    "max": 140
   },
   {
+   "id": "0e91250166",
+   "text": "The lip on the reed: open and loud to pinched and thin",
+   "at": [
+    "instruments/reed-pipe:11 control(tip)",
+    "instruments/saxoflute:15 control(tip)"
+   ]
+  },
+  {
    "id": "0e940397b3",
    "text": "Matrix stars",
    "at": [
@@ -1390,6 +1405,13 @@
    "at": [
     "studios/acid:19 manglebutton(label)",
     "studios/pulse:17 manglebutton(label)"
+   ]
+  },
+  {
+   "id": "10e078612b",
+   "text": "How long the head rings",
+   "at": [
+    "instruments/kettle:13 control(tip)"
    ]
   },
   {
@@ -1742,6 +1764,13 @@
    "text": "Both scenes start with the same patterns.",
    "at": [
     "tutorials/rock:109 map:done"
+   ]
+  },
+  {
+   "id": "150b7d7b44",
+   "text": "Where the bow meets the bar, the end or further in",
+   "at": [
+    "instruments/bowed-bar:13 control(tip)"
    ]
   },
   {
@@ -2871,6 +2900,13 @@
    "max": 12
   },
   {
+   "id": "23391a8a36",
+   "text": "Where the jet meets the edge: breathy to hollow",
+   "at": [
+    "instruments/flutepiano:17 control(tip)"
+   ]
+  },
+  {
    "id": "2359b234fc",
    "text": "Speed and direction",
    "at": [
@@ -3152,6 +3188,13 @@
    "text": "Trace the lead",
    "at": [
     "libraries/genre-ears:27 step(goal)"
+   ]
+  },
+  {
+   "id": "25e810d60b",
+   "text": "The mallet, soft felt to hard wood",
+   "at": [
+    "instruments/kettle:10 control(tip)"
    ]
   },
   {
@@ -3440,6 +3483,13 @@
     "studios/ear:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "29edbc4e39",
+   "text": "Lip tension: loose and dark to tight and bright",
+   "at": [
+    "instruments/tromborgan:14 control(tip)"
+   ]
   },
   {
    "id": "29fcf5d0ac",
@@ -4704,6 +4754,13 @@
     "voices/organ:17 design.control tip="
    ],
    "max": 140
+  },
+  {
+   "id": "382b4547d3",
+   "text": "How stiff the string is: its partials pulled sharp",
+   "at": [
+    "instruments/pickup-string:13 control(tip)"
+   ]
   },
   {
    "id": "38441a8679",
@@ -6012,6 +6069,14 @@
    ]
   },
   {
+   "id": "484e40cdd2",
+   "text": "How much of the top the bridge lets through",
+   "at": [
+    "instruments/clavi:15 control(tip)",
+    "instruments/plucked-string:13 control(tip)"
+   ]
+  },
+  {
    "id": "4876f7b9e7",
    "text": "Drift",
    "at": [
@@ -6073,6 +6138,14 @@
     "effects/patch-auto-wah:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "49756fe1e6",
+   "text": "How far the jet travels before it meets the edge",
+   "at": [
+    "instruments/flutepiano:15 control(tip)",
+    "instruments/saxoflute:16 control(tip)"
+   ]
   },
   {
    "id": "49b2cf9ade",
@@ -6961,6 +7034,13 @@
    ]
   },
   {
+   "id": "5473e91aef",
+   "text": "Where it is plucked, near the bridge or toward the middle",
+   "at": [
+    "instruments/plucked-string:11 control(tip)"
+   ]
+  },
+  {
    "id": "54c45c033f",
    "text": "Blocks",
    "at": [
@@ -7466,6 +7546,13 @@
    ]
   },
   {
+   "id": "5b2217b255",
+   "text": "Where it is struck, near the bridge or toward the middle",
+   "at": [
+    "instruments/pickup-string:12 control(tip)"
+   ]
+  },
+  {
    "id": "5b27641ea6",
    "text": "Keep tapping the original beat. Count two swells between taps.",
    "at": [
@@ -7627,6 +7714,13 @@
    "max": 40
   },
   {
+   "id": "5d1fa639bc",
+   "text": "How far the key presses the tangent into the string",
+   "at": [
+    "instruments/clavi:13 control(tip)"
+   ]
+  },
+  {
    "id": "5d3aca84cd",
    "text": "WEST 285 SHIFTER",
    "at": [
@@ -7755,6 +7849,13 @@
    "max": 180
   },
   {
+   "id": "5f17a95e5e",
+   "text": "The yarn on the strings: how quickly a note dies",
+   "at": [
+    "instruments/clavi:14 control(tip)"
+   ]
+  },
+  {
    "id": "5f1c9752b3",
    "text": "Add the two distances to get a point at each corner. Try MAX for a square.",
    "at": [
@@ -7874,6 +7975,13 @@
    ]
   },
   {
+   "id": "60c58d8711",
+   "text": "Where the hammer meets the strings, near the end or further in",
+   "at": [
+    "instruments/struck-string:14 control(tip)"
+   ]
+  },
+  {
    "id": "60df64d31a",
    "text": "SECOND SPECIES",
    "at": [
@@ -7962,6 +8070,13 @@
    "text": "Ending on V asks a question. Ending on I answers it. That pull is what makes chords move.",
    "at": [
     "studios/chords:24 chordstep(recap)"
+   ]
+  },
+  {
+   "id": "6202668d76",
+   "text": "The felt, soft to hard. Harder is brighter",
+   "at": [
+    "instruments/struck-string:13 control(tip)"
    ]
   },
   {
@@ -8612,6 +8727,14 @@
    "max": 40
   },
   {
+   "id": "69d7d20910",
+   "text": "How much the bridge gives: the strings pass their ring between them",
+   "at": [
+    "instruments/struck-string:17 control(tip)",
+    "instruments/unison:14 control(tip)"
+   ]
+  },
+  {
    "id": "6a0dfddbb4",
    "text": "The numbered cream panels: a sequencer, low pass gates, a source of uncertainty.",
    "at": [
@@ -8833,6 +8956,14 @@
     "libraries/studios:180 map:title"
    ],
    "max": 12
+  },
+  {
+   "id": "6c3a3dc2cf",
+   "text": "The hammer, soft to hard",
+   "at": [
+    "instruments/hammered-voice:13 control(tip)",
+    "instruments/pickup-string:11 control(tip)"
+   ]
   },
   {
    "id": "6c41e7bb42",
@@ -9220,6 +9351,13 @@
     "pictures/80-rally:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "7056170589",
+   "text": "How long the bar rings after the bow lifts",
+   "at": [
+    "instruments/bowed-bar:14 control(tip)"
+   ]
   },
   {
    "id": "70792e3859",
@@ -11074,6 +11212,14 @@
    ]
   },
   {
+   "id": "873f3c49c0",
+   "text": "The reed, soft to stiff",
+   "at": [
+    "instruments/reed-pipe:12 control(tip)",
+    "instruments/saxoflute:13 control(tip)"
+   ]
+  },
+  {
    "id": "875771aab4",
    "text": "Hear your new ending.",
    "at": [
@@ -11385,6 +11531,13 @@
     "clip-mangles/23-adjust:17 slider(label)"
    ],
    "max": 12
+  },
+  {
+   "id": "8b4aa2d913",
+   "text": "How hard the jet drives the bore beside the reed",
+   "at": [
+    "instruments/saxoflute:14 control(tip)"
+   ]
   },
   {
    "id": "8bbb16e953",
@@ -11969,6 +12122,13 @@
    ]
   },
   {
+   "id": "91abea8eea",
+   "text": "The vowel the string sings through: A, I, U, E, then O",
+   "at": [
+    "instruments/hammered-voice:12 control(tip)"
+   ]
+  },
+  {
    "id": "91d03cc202",
    "text": "Sampling rate inside the copy. Native and 16 bit together make an exact copy.",
    "at": [
@@ -12535,6 +12695,13 @@
    ]
   },
   {
+   "id": "983a6e18f1",
+   "text": "How hard the bow presses",
+   "at": [
+    "instruments/bowed-bar:11 control(tip)"
+   ]
+  },
+  {
    "id": "983d2ce7c9",
    "text": "Follow two parts moving in parallel octaves or fifths. Can you still hear them as independent melodies?",
    "at": [
@@ -12553,6 +12720,13 @@
    "text": "Turn on AC under two or three notes. They hit harder and open the filter further.",
    "at": [
     "studios/acid-line:72 step(ask)"
+   ]
+  },
+  {
+   "id": "98a88c44db",
+   "text": "The mouth of the player, small to large",
+   "at": [
+    "instruments/reed-pipe:13 control(tip)"
    ]
   },
   {
@@ -12719,6 +12893,13 @@
     "effects/patch-spectral-blur:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "9ac963b92d",
+   "text": "How fast the bow moves",
+   "at": [
+    "instruments/bowed-bar:12 control(tip)"
+   ]
   },
   {
    "id": "9ad5300091",
@@ -13043,6 +13224,13 @@
    "text": "Follow the third row across. The guitar rests at first, then plays in sections 2 and 3.",
    "at": [
     "tutorials/rock:126 map:guide"
+   ]
+  },
+  {
+   "id": "9f17f489e2",
+   "text": "The bore, narrow and reedy to wide and dark",
+   "at": [
+    "instruments/reed-pipe:14 control(tip)"
    ]
   },
   {
@@ -13697,6 +13885,13 @@
    ]
   },
   {
+   "id": "a5ccaed50e",
+   "text": "How hard the tangent is, soft leather to brass",
+   "at": [
+    "instruments/clavi:12 control(tip)"
+   ]
+  },
+  {
    "id": "a5d527d00c",
    "text": "an LFO's cube has no wrap, rule or origin: those are an operator's",
    "at": [
@@ -14330,6 +14525,13 @@
    "text": "point: play the cube first: play_on(c, \"A\")",
    "at": [
     "libraries/cube:359 fail"
+   ]
+  },
+  {
+   "id": "ae746cc96e",
+   "text": "Where the mallet meets the head, the middle or near the rim",
+   "at": [
+    "instruments/kettle:11 control(tip)"
    ]
   },
   {
@@ -16069,6 +16271,13 @@
    ]
   },
   {
+   "id": "c3248c8e3e",
+   "text": "How long the strings ring on after the breath",
+   "at": [
+    "instruments/flutepiano:16 control(tip)"
+   ]
+  },
+  {
    "id": "c32a0147f2",
    "text": "Place",
    "at": [
@@ -16590,6 +16799,13 @@
    ]
   },
   {
+   "id": "ca1c94bfd0",
+   "text": "How hard the lips close: smooth to brassy",
+   "at": [
+    "instruments/tromborgan:15 control(tip)"
+   ]
+  },
+  {
    "id": "ca302ea4dc",
    "text": "A wire globe turns behind the headline. Hold the title long enough to read it aloud twice.",
    "at": [
@@ -16623,6 +16839,13 @@
    "text": "Make the filter sing",
    "at": [
     "studios/east-coast:35 step(goal)"
+   ]
+  },
+  {
+   "id": "ca973493b0",
+   "text": "How long the strings ring",
+   "at": [
+    "instruments/struck-string:16 control(tip)"
    ]
   },
   {
@@ -16680,6 +16903,13 @@
    "text": "A TWO-POLE LOW-PASS WITH RESONANCE",
    "at": [
     "effects/lowpass:5 about"
+   ]
+  },
+  {
+   "id": "cb6d38a750",
+   "text": "The air in the kettle, a little to a lot",
+   "at": [
+    "instruments/kettle:12 control(tip)"
    ]
   },
   {
@@ -18359,6 +18589,13 @@
    "text": "Write I, ii6, V7 and I. Let the seventh fall and the leading tone rise as you close.",
    "at": [
     "courses/harmony:147 task(text)"
+   ]
+  },
+  {
+   "id": "dcff67614d",
+   "text": "The three strings of a key tuned apart",
+   "at": [
+    "instruments/struck-string:15 control(tip)"
    ]
   },
   {
@@ -20478,6 +20715,15 @@
    ]
   },
   {
+   "id": "f766c08791",
+   "text": "How long the string rings",
+   "at": [
+    "instruments/hammered-voice:14 control(tip)",
+    "instruments/pickup-string:14 control(tip)",
+    "instruments/plucked-string:12 control(tip)"
+   ]
+  },
+  {
    "id": "f79a34c256",
    "text": "Tap two to four notes into bar 1. Short and simple is easy to remember.",
    "at": [
@@ -20853,6 +21099,13 @@
    "text": "Use the same scene.",
    "at": [
     "tutorials/minuet:124 map:touch"
+   ]
+  },
+  {
+   "id": "fba7bc5607",
+   "text": "The plectrum, soft leather to hard quill",
+   "at": [
+    "instruments/plucked-string:10 control(tip)"
    ]
   },
   {
