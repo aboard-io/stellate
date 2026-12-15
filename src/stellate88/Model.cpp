@@ -892,10 +892,12 @@ static const VoiceTypeInfo CLASSIC[4] = { { "BASS", 19.0f, 40, 64, false, 0.03f,
 template <class F> static VoiceTypeInfo V(const char* name, int from, F f) { VoiceTypeInfo v = CLASSIC[from]; v.name = name; f(v); return v; }
 // name, tract cm, range lo..hi, keep to it; breath, jitter, shimmer; vibrato depth and rate (x the operator's), wobble, gain
 static const VoiceTypeInfo VOICE_TYPES[VT_COUNT] = {
-    { "BASS", 19.0f, 40, 64, false, 0.03f, 0.008f, 0.06f, 1, 1, 0, 1 },
-    { "TENOR", 17.5f, 48, 72, false, 0.03f, 0.008f, 0.06f, 1, 1, 0, 1 },
-    { "ALTO", 15.6f, 53, 77, false, 0.05f, 0.007f, 0.05f, 1, 1, 0, 1 },
-    { "SOPRANO", 14.6f, 60, 84, false, 0.06f, 0.006f, 0.05f, 1, 1, 0, 1 },
+    // (the classic four measured against 19 trained singers, docs/VOICE-MEASURED.md: the men's periods rougher than the
+    // women's, the shimmer small, the vibrato wider and slower than the old 1 and 1, the sopranos' widest; 2026-12-15)
+    { "BASS", 19.0f, 40, 64, false, 0.03f, 0.0060f, 0.022f, 1.5f, 0.84f, 0, 1 },
+    { "TENOR", 17.5f, 48, 72, false, 0.035f, 0.0085f, 0.03f, 1.62f, 0.885f, 0, 1 },
+    { "ALTO", 15.6f, 53, 77, false, 0.025f, 0.0018f, 0.012f, 1.82f, 0.865f, 0, 1 },
+    { "SOPRANO", 14.6f, 60, 84, false, 0.022f, 0.0016f, 0.012f, 2.3f, 0.895f, 0, 1 },
     { "ROBOT", 17.5f, 36, 84, false, 0.0f, 0.0f, 0.0f, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, true, false },   // a steady buzz, no vibrato, no drift
     { "WHISPER", 17.5f, 36, 84, false, 0.0f, 0.0f, 0.0f, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, false, true }, // no voicing at all
     // the characters (roadmap 14.3): each keeps to its range

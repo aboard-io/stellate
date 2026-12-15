@@ -59,6 +59,7 @@ struct Singer {
     bool pitchOn = false;
     // the vibrato (its phase, the random walks on its rate and depth) and the slow drift
     float vibPh = 0, vibRw = 0, vibDw = 0, drift = 0;
+    float wA[2] = {}, wF[2] = { 0.5f, 0.7f }, wP[2] = {}, slope = 0; // the wander's two swings (semitones, Hz, phase), the drift's slope (semitones a second)
     float apartK = 0; // a GHOST CHOIR singer's way apart (-1..1 of the type's cents a second)
     float flPh = 0; // FLUTTER's place in its three sines (s): each singer its own
     // the glottis, chosen at each closure: phase in the period, the period, the tables, the amplitude
@@ -97,9 +98,34 @@ struct Singer {
     // the cube's corners for this block (the register from the pitch, the vowel, the effort)
     float cubeY = 2, cubeV = 1;
     Corners cubeCn;
+    // CUBE's grains (TD-PSOLA): at each glottal closure a grain of the cube's frames, read at the frames' own pitch (each
+    // register its note) under a Hann window two of their periods long, so the vowel's envelope stays where it is in
+    // frequency while the pitch moves under it (the vibrato sweeps the harmonics through the formants)
+    struct CubeGrain { int age = 0, len = 0, l0 = 0, l1 = 0, x0 = 0; float g = 0, wc = 1, ws = 0, rc = 1, rs = 0; double ph0 = 0, ph1 = 0, inc0 = 0, inc1 = 0; };
+    CubeGrain cg[4];
+    float cubeX = 0;  // the register (0..7 along the cube's X) this block
+    float cubeAm = 1; // the level the vibrato gives this period
     // WHISTLE's peak
     Bp wh;
     float whG = 0;
+    // the singer's way with this note, drawn as it starts from its seed (each note its own, the same note the same every
+    // time): how soon its vibrato comes in, how fast it moves between notes, its scoop, its fry's rate
+    float vibOnK = 1, scoopK = 0, fryK = 1.4f;
+    // a fresh onset: the voicing's swell (how far in, 0..1; this note's length of it, times ONSET_MS) and the pitch's
+    // slower settling (ms since it began)
+    float onsetU = 1, onsetK = 1, settleT = 1e9f;
+    // a move to a new note: the target before it, the preparation (ms left, how far against the move), the speed and the
+    // level's dip (ms into it)
+    double lastTarget = 0;
+    bool haveTarget = false;
+    float prepLeft = 0, prepBy = 0, moveWn = 1, dipT = 1e9f;
+    float avK = 1; // the voicing this block: the onset's swell and the move's dip
+    float vibCyc = 1, vibRc = 1; // this half-cycle of the vibrato's own depth and rate (drawn at each crossing)
+    Bp ringR[3];                 // the singer's formant (RING, and a classic singer's own): F3..F5's cluster, excited by the voiced source
+    float ring(float x) { return 0.7f * ringR[0].run(x) - ringR[1].run(x) + 0.6f * ringR[2].run(x); }
+    float ringG = 0;
+    float aspE = 0;  // the breath this block (its engine's)
+    float consC = 0; // a voiced consonant's pitch dip now (semitones)
 };
 
 struct ChoirSetup {
@@ -182,7 +208,7 @@ private:
     float parallel(Singer& s, float af, float ab, float k);
     float fofRun(Singer& s, float src, float aspN, float av, float ah, float af, float ab, float k);
     float cubeRun(Singer& s, float src, float aspN, float in, float av, float ah, float af, float ab, float k);
-    float cubeRead(const Singer& s) const;
+    void cubeGrain(Singer& s);
     void cubeAim(Singer& s, const ChoirFrame& F);
     void fofStart(Singer& s, float av);
     void shapeTube(Singer& s, ChoirFrame& F);
@@ -203,16 +229,23 @@ private:
     int keepLo = -1, keepHi = 127, foldOct = 0; // a character's range (keepLo -1: any note) and the octave it sings in
     bool foldSet = false;
     float atkMs = 25, relMs = 30; // the syllable's envelope: in at a word's start, out at its end
+    float relAge = 0;             // ms since the key let the word go
+    // the voice type's fit to the singers measured (docs/VOICE-MEASURED.md; the classic four, the rest neutral): the
+    // singer's formant it rings with of its own, its Rd, how far EFFORT moves Rd, how fast it moves between notes
+    uint32_t notesSung = 0; // (each note's own draws)
+    bool classicT = false;  // BASS, TENOR, ALTO, SOPRANO (the measured fits; the characters as they were)
+    float leadMs = 0;       // the word's consonants before its first vowel, as sung
+    float ringT = 0, rdT = 1, effRdT = 1.3f, upT = 0.55f, downT = 0.8f, prepT = 1, onsetT = 1, driftT = 1, wanderT = 1, zetaT = 0.7f, swoopNow = 0;
     float agcPw = 0, agcK = 0;
     ChoirCtl c;                   // this block's
-    float effortNow = 50, scoopNow = 0, tiltHz = 0, levelK = 1, aspK = 0;
+    float effortNow = 50, scoopNow = 0, tiltHz = 0, levelK = 1;
     float inhaleMs = 0, inhaleLen = 0, inhaleAmt = 0; // BREATH SYNC: the breath before the phrase
     Bp inhaleBp;
     uint32_t nrng = 1;
     bool anyTube = false;
     double tubeRate = 0;
     float tubeLpK = 1;
-    float tSrc[4] = {}, tFlow[4] = {}, tAsp[4] = {}, tFric[4] = {}, tNoise[4] = {}, tAv[4] = {};
+    float tSrc[4] = {}, tFlow[4] = {}, tAsp[4] = {}, tFric[4] = {}, tNoise[4] = {}, tAv[4] = {}, tRing[4] = {};
     Tube tube;
     Singer sg[maxSingers];
 };
