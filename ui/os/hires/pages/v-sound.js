@@ -151,9 +151,9 @@ function draw(r) {
       if (racks.length) {
         const i = shown.length + 2, tx = p.x + (i % 3) * 72, tyy = p.y + Math.floor(i / 3) * 62, h2 = K.isHover('op' + k + '.modular');
         K.bevel3(tx, tyy, 68, 58, false, h2 ? 'white' : 'g12');
-        G.icon('studioEast', tx + 18, tyy + 5, 'ink', 'amber', 32);
+        G.icon('studioEast', tx + 22, tyy + 9, 'ink', 'amber', 24);
         K.label('op' + k + '.modularl', tx + 2, tyy + 48, 64, 'MODULAR', 'ink', 'small', 'center');
-        K.region(tx, tyy, 68, 58, { id: 'op' + k + '.modular', cursor: 'finger', tip: 'A modular synth: oscillators, filters and envelopes as modules, patched with cables', click: () => { U.pop = 'modular' + k; } });
+        K.region(tx, tyy, 68, 58, { id: 'op' + k + '.modular', cursor: 'finger', tip: 'Oscillators, filters and envelopes as modules, patched with cables', click: () => { U.pop = 'modular' + k; } });
       }
       { // CHIP, a kind too: the operator as a channel of an old sound chip (os/app/chip.js)
         const i = shown.length + 1, tx = p.x + (i % 3) * 72, tyy = p.y + Math.floor(i / 3) * 62, on = !!chipVoice(pt, k), h2 = K.isHover('op' + k + '.chipkind');

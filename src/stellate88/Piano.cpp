@@ -617,7 +617,7 @@ bool done(kind::Mem m) { return noteOf(m).phase == 2; }
 
 // ---------------------------------------------------------------------------------------------------- Piano.h
 // B = exp(-7.54 + 0.104 (k - 69)) + exp(-9.56 - 0.020 (k - 69)): a treble branch (short stiff strings) and a bass
-// branch (wound strings), least squares in the logarithm to the Kawai's and the other grand's B (docs/PIANO.md 3.1:
+// branch (wound strings), least squares in the logarithm to WARM GRAND's and the other grand's B (docs/PIANO.md 3.1:
 // C1 1.8e-4, C2 1.4e-4, C3 1.9e-4, A#3 2.4e-4, A#4 6.9e-4, C6 2.6e-3, A6 6e-3 to 1.1e-2, A7 2e-2; within 20% of
 // each but A6, 19% under the middle of its range). The form is Rigaud, David and Daudet's (2013)
 double inharmonicity(double key) {

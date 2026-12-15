@@ -502,7 +502,7 @@ export async function survey() {
     const z = libraryZone('GRAND PIANO', root, 1);
     gp.push({ key: root, ...say(`GRAND PIANO ${root}`, brief(analyse(z.x, z.rate, { f0: z.f0, key: root }))) });
   }
-  const wg = out.sources['WARM GRAND (Kawai, VCSL)'] = [];
+  const wg = out.sources['WARM GRAND (VCSL)'] = [];
   for (const root of [24, 36, 48, 58, 70, 84, 93, 105]) for (const layer of [1, 2, 3, 4]) {
     const z = libraryZone('WARM GRAND', root, layer);
     wg.push({ key: root, layer, ...say(`WARM GRAND ${root} v${layer}`, brief(analyse(z.x, z.rate, { f0: z.f0, key: root }))) });

@@ -1,11 +1,11 @@
-// MODEL GRAND against the recorded Kawai (WARM GRAND in ui/samples.wav, four dynamics, about 1.75 s a note), partial
+// MODEL GRAND against the recorded WARM GRAND (WARM GRAND in ui/samples.wav, four dynamics, about 1.75 s a note), partial
 // by partial: what the first second can compare (docs/PIANO.md 9). Not a test: a measure.
 //
 //   node tools/piano_compare.mjs [--keys 24,36,48] [--layers 2,3,4] [--partials 12] [--preset "MODEL GRAND"] [--json OUT]
 //
 // The recordings' four layers are four separate strikes at unknown velocities, and their level is the recording's,
 // not the engine's. So each layer is matched to the velocity that puts the model as far under its own velocity 127
-// as the layer is under the Kawai's v4 (peak dBFS), v4 taken as 127. Then, for each partial, both are read the same
+// as the layer is under WARM GRAND's v4 (peak dBFS), v4 taken as 127. Then, for each partial, both are read the same
 // way (tools/piano_measure.mjs analyse, the first 1.75 s): the level in dB re the strongest partial, the early decay
 // (peak to 0.3 s) and the mid (0.3 to 1 s). A difference is model less recording.
 import { writeFileSync } from 'node:fs';
@@ -68,7 +68,7 @@ for (const key of KEYS) {
     const entry = { layer, vel, drop: +drop.toFixed(1), octaves: { hz: OCT, rec: r.oct.map(v => +v.toFixed(1)), model: m.oct.map(v => +v.toFixed(1)), diff: octDiff }, rec: { centroid: r.centroidHz, attackMs: r.attackMs, knock: r.knock?.knockDb, bands: r.bandsDb },
       model: { centroid: m.centroidHz, attackMs: m.attackMs, knock: m.knock?.knockDb, bands: m.bandsDb }, rmsDiff, meanDiff, partials: rows };
     out.keys[key].push(entry);
-    console.log(`\nkey ${key} Kawai v${layer} (${drop.toFixed(1)} dB under v4) against velocity ${vel}: centroid ${r.centroidHz.toFixed(0)} / ${m.centroidHz.toFixed(0)} Hz, attack ${f(r.attackMs)} / ${f(m.attackMs)} ms, knock ${f(r.knock?.knockDb)} / ${f(m.knock?.knockDb)} dB`);
+    console.log(`\nkey ${key} WARM GRAND v${layer} (${drop.toFixed(1)} dB under v4) against velocity ${vel}: centroid ${r.centroidHz.toFixed(0)} / ${m.centroidHz.toFixed(0)} Hz, attack ${f(r.attackMs)} / ${f(m.attackMs)} ms, knock ${f(r.knock?.knockDb)} / ${f(m.knock?.knockDb)} dB`);
     console.log('   n   rec dB  model dB   diff   rec early  model early   rec mid  model mid');
     for (const q of rows) console.log(`${String(q.n).padStart(4)} ${f(q.rec).padStart(8)} ${f(q.model).padStart(9)} ${f(q.diff).padStart(6)} ${f(q.recEarly).padStart(11)} ${f(q.modelEarly).padStart(12)} ${f(q.recMid).padStart(9)} ${f(q.modelMid).padStart(10)}`);
     console.log('   octave bands (Hz) ' + OCT.map(c => String(c).padStart(6)).join(''));

@@ -4,7 +4,7 @@
 //
 //   node tools/piano_targets.mjs [--only level,bright,centroid,attack,decay,beat,knock,B,release] [--preset NAME] [--json OUT]
 //
-// Velocity 32 is read as the Kawai's v2 and 127 as its v4, as docs/PIANO.md does (the recordings' velocities are not
+// Velocity 32 is read as WARM GRAND's v2 and 127 as its v4, as docs/PIANO.md does (the recordings' velocities are not
 // known: section 2).
 import { writeFileSync } from 'node:fs';
 import { analyse, renderNote } from './piano_measure.mjs';

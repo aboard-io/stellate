@@ -132,7 +132,7 @@ int main(int argc, char** argv) {
         }
 #ifdef PIANO_FIT
     } else if (!std::strcmp(what, "fit")) {
-        // the felt (p, and log10 of its force at 1 mm) for each of the Kawai's keys, by a grid: partials 2 and 3 against
+        // the felt (p, and log10 of its force at 1 mm) for each of WARM GRAND's keys, by a grid: partials 2 and 3 against
         // partial 1 as the recording has them at v2 and v4 (velocity 32 and 127 here; read 5 ms to 1 s, as
         // tools/piano_measure.mjs reads them; under -45 dB counts as -45), and the level from 32 to 127 within 16 to 25 dB
         struct Ref { int key; double r[2][2]; };

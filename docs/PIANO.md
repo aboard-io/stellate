@@ -14,7 +14,7 @@ The whole survey is in `docs/piano-survey.json`, and it is rebuilt by:
     node tools/piano_measure.mjs any.wav --key 60
     node tests/piano-model.test.mjs                                      # the model's own checks, about 20 s
     node tools/piano_targets.mjs                                         # MODEL GRAND against section 5, 7 s
-    node tools/piano_compare.mjs                                         # MODEL GRAND against the Kawai, partials
+    node tools/piano_compare.mjs                                         # MODEL GRAND against WARM GRAND, partials
 
 Nothing here can be judged by ear. These numbers say where the sound differs from a recording. A listener still has
 to decide whether the result sounds like a piano.
@@ -141,14 +141,14 @@ as involved with Pianoteq. Nothing public gives Pianoteq's equations.
 | source | what it is | length | dynamics | keys |
 |---|---|---|---|---|
 | GRAND PIANO | an unnamed sampled grand (32 kHz) | 1 s, analysed to 0.88 s (the loop) | one | 34, 46, 62, 74, 90 |
-| WARM GRAND (was KAWAI GRAND) | VCSL's Kawai grand, CC0, 32 kHz | 2 s, analysed to 1.75 s (the loop) | four layers | 24, 36, 48, 58, 70, 84, 93, 105 |
-| GRAND STRIKE | the first 110 ms of the same Kawai | 110 ms | four | same |
+| WARM GRAND (was KAWAI GRAND) | VCSL's WARM GRAND grand, CC0, 32 kHz | 2 s, analysed to 1.75 s (the loop) | four layers | 24, 36, 48, 58, 70, 84, 93, 105 |
+| GRAND STRIKE | the first 110 ms of the same WARM GRAND | 110 ms | four | same |
 
 One to two seconds tell the attack, the partials' tuning and `B`, the brightness at each dynamic, the knock, and the
-first stage of the decay (0 to 0.3 s) and part of the second (0.3 to 1 s, and 1 to 1.75 s on the Kawai). They cannot
+first stage of the decay (0 to 0.3 s) and part of the second (0.3 to 1 s, and 1 to 1.75 s on WARM GRAND). They cannot
 tell the aftersound's slope with any confidence, the T60 of a bass note (tens of seconds), beating slower than about
 1 Hz (the analysis needs one and a half periods: below 1 Hz on a 1.75 s recording the rate is not measured), the
-damper, the pedal, or a re-strike. The Kawai's softest layer (v1) sits near the recording's noise: its brightness and
+damper, the pedal, or a re-strike. WARM GRAND's softest layer (v1) sits near the recording's noise: its brightness and
 knock read high. The four layers are four separate strikes, not one key at a controlled velocity, so the pitch
 also moves between layers (key 24 reads +6, +13 and +13 cents at v2, v3, v4); that may be pitch rise at forte or
 just different takes.
@@ -161,7 +161,7 @@ more partials are found). "Partial 1" cents: the measured first partial against 
 
 ### 3.1 Inharmonicity and tuning
 
-| key | Kawai B (v3, v4) | GRAND PIANO zone, B | Kawai partial 1, cents | note |
+| key | WARM GRAND B (v3, v4) | GRAND PIANO zone, B | WARM GRAND partial 1, cents | note |
 |---|---|---|---|---|
 | 24 (C1) | 1.8e-4 | | fit f0 +13 | 64 partials; partial 1 weak |
 | 34 (A#1) | | 4.0e-5 | | |
@@ -178,10 +178,10 @@ more partials are found). "Partial 1" cents: the measured first partial against 
 | 105 (A7) | about 2e-2 | | -8 | 3 partials, loose |
 
 The two pianos differ by a factor of two to four in the bass (the GRAND PIANO's is lower: longer strings), and agree
-within a third through the middle. The Kawai's stretch from A#4 is mild: about +6 cents at C6, +8 at A6, -2 at A7,
+within a third through the middle. WARM GRAND's stretch from A#4 is mild: about +6 cents at C6, +8 at A6, -2 at A7,
 less than the Railsback curve. These recordings were not made to measure tuning.
 
-### 3.2 Loudness and brightness with dynamics (Kawai, v2 to v4)
+### 3.2 Loudness and brightness with dynamics (WARM GRAND, v2 to v4)
 
 | key | peak dBFS v1..v4 | centroid Hz v1..v4 | 1-4 kHz band, dB re total, v2 to v4 | 4-16 kHz, v2 to v4 |
 |---|---|---|---|---|
@@ -198,7 +198,7 @@ From v2 to v4 the peak rises 16 to 25 dB and the 4-16 kHz share rises 10 to 33 d
 for each dB of level up to C6, 0.6 to 0.8 at A6 and A7. The centroid rises by a factor of 1.35 (top) to 2.5 (bass
 and middle).
 
-### 3.3 Attack, knock and decay (Kawai v4 unless said)
+### 3.3 Attack, knock and decay (WARM GRAND v4 unless said)
 
 | key | attack 10-90% ms | knock dB (v2, v3, v4) | p1 early | p1 mid | p1 beat | p2 beat |
 |---|---|---|---|---|---|---|
@@ -250,7 +250,7 @@ Key up at 3 s (velocity 96): -87 to -110 dB/s at every key, 40 dB down in 0.25 t
 Where it misses, and why:
 
 - **B is the sample's, not the key's.** Transposing a recording keeps its partials' ratios, so key 21 has the `B`
-  of A#1 (4e-5 against the Kawai's 1.8e-4 at C1) and keys 93 and 105 that of F#6 (2e-3 against 6e-3 to 2e-2).
+  of A#1 (4e-5 against WARM GRAND's 1.8e-4 at C1) and keys 93 and 105 that of F#6 (2e-3 against 6e-3 to 2e-2).
   The top is ten times too harmonic.
 - **The aftersound is an envelope on a loop.** Every partial decays at the same late rate (-0.8 dB/s at 21 to
   -8.3 at 105): the sample's loop held under the amplitude envelope. A real string's high partials keep dying
@@ -259,16 +259,16 @@ Where it misses, and why:
   9.9 Hz in the first two partials (the loop's rate, transposed).
 - **Beats are a fixed detune.** At 81 the beats are 1.02 Hz in p1 and 2.04 Hz in p2, in proportion: the layers'
   -2 and +2 cents, the same in every partial. Real unisons beat at rates that differ partial to partial.
-- **Dynamics are narrow.** Velocity 32 to 127 spans 8 to 13 dB of peak level; the Kawai's v2 to v4 spans 16 to
-  25 dB. The soft notes are too bright: at key 60, velocity 32 already has a 1300 Hz centroid, the Kawai's A#3 at v2
-  has 571 Hz. The rise in centroid from soft to loud is a factor of 1.05 to 1.95 against the Kawai's 1.35 to 2.5.
-- **The middle attacks late.** 30 to 71 ms at keys 57 and 60 against 5 ms on the Kawai's A#3: the layers' own
+- **Dynamics are narrow.** Velocity 32 to 127 spans 8 to 13 dB of peak level; WARM GRAND's v2 to v4 spans 16 to
+  25 dB. The soft notes are too bright: at key 60, velocity 32 already has a 1300 Hz centroid, WARM GRAND's A#3 at v2
+  has 571 Hz. The rise in centroid from soft to loud is a factor of 1.05 to 1.95 against WARM GRAND's 1.35 to 2.5.
+- **The middle attacks late.** 30 to 71 ms at keys 57 and 60 against 5 ms on WARM GRAND's A#3: the layers' own
   attack times (9 and 12 ms) and their sum, whose fundamental dips 7 dB at about 120 ms and swells back.
 - **The top octave is damped.** A grand's top one and a half octaves have no dampers.
 
 ## 5. TARGETS
 
-What the model must hit. "Measured" means measured here from the repo's recordings (Kawai unless said, section 3),
+What the model must hit. "Measured" means measured here from the repo's recordings (WARM GRAND unless said, section 3),
 with the tolerance the measurement can support. "Literature" means a published figure, cited. "Open" means neither
 the repo nor a number I can cite settles it: the recordings in section 6 would.
 
@@ -299,7 +299,7 @@ the repo nor a number I can cite settles it: the recordings in section 6 would.
 | decay vs frequency | per note | high partials faster: b1 about 1.3 /s (C1) to 7.5 /s (C6); b3 1e-8 to 2e-8 s in the bass, a few 1e-9 above | factor 2 | measured, loose fits | late rate identical in every partial (miss) | each partial its own loss, sigma + b3 w^2 from the tables, plus what the bridge takes |
 | aftersound slope | by register | two slopes, the second set by the unison coupling | | open (needs long notes); Weinreich 1977 for the form | envelope on a loop | two slopes where a key has three strings (the eigenmodes of the unison) |
 | T60 of p1 | by register | | | open (needs long notes) | 73 s at 21 to 7 s at 105, from the envelope | late slope -2.5 dB/s at 21 (24 s), -6 at 60 (10 s), -17 at 81 (3.5 s) |
-| unison beats | A#3 to C6 | 1 to 1.6 Hz on p1, 7 to 14 dB deep, a different rate on p2 | rate 30%, depth 4 dB | measured | fixed detune, beats in proportion to n | p1 1.0 Hz 10 dB at 58, 1.0 Hz 7 dB at 70, 0.9 Hz 3 dB at 84, read over 2 s as the Kawai's (ok, 84 shallow) |
+| unison beats | A#3 to C6 | 1 to 1.6 Hz on p1, 7 to 14 dB deep, a different rate on p2 | rate 30%, depth 4 dB | measured | fixed detune, beats in proportion to n | p1 1.0 Hz 10 dB at 58, 1.0 Hz 7 dB at 70, 0.9 Hz 3 dB at 84, read over 2 s as WARM GRAND's (ok, 84 shallow) |
 | unison beats | A6 to A7 | 2 to 4 Hz on p1, partials apart | 40% | measured | loop flutter at 9.9 Hz | p1 1.4 Hz at 93, 1.3 at 105 (inside the tolerance, slow) |
 | knock, first 50 ms | bass and middle | -11 to -18 dB re partials at a loud blow | 4 dB | measured | -8 to -20 (ok) | -22 at 24 (the edge), -17 to -10 at 36 to 70 (ok) |
 | knock | C5 to C6 | about -6 dB | 4 dB | measured | -6 to -9 (ok) | -8 at 84 (ok) |
@@ -429,11 +429,11 @@ cents), 44.1 and 96 kHz, and what sixteen voices cost, and the worst case.
 
 The native probe (`tools/piano_probe.cpp`, built against `build/libs88_engine.a`; its top says how) runs the model
 alone: `contact`, `rates` (every key at 22.05 to 192 kHz, velocities 1 to 127: no non-finite sample, no peak over
-1.3), `decay`, `cost`, `tone`, `wav`, and, built with `-DPIANO_FIT`, a felt fit per key against the Kawai.
+1.3), `decay`, `cost`, `tone`, `wav`, and, built with `-DPIANO_FIT`, a felt fit per key against WARM GRAND.
 
 ### 8.3 Against the recordings, partial by partial
 
-`node tools/piano_compare.mjs` sets MODEL GRAND beside WARM GRAND (the Kawai, layers v2, v3, v4) at 24, 36, 48, 58,
+`node tools/piano_compare.mjs` sets MODEL GRAND beside WARM GRAND (WARM GRAND, layers v2, v3, v4) at 24, 36, 48, 58,
 70, 84, 93 and 105. It matches the velocity by the level: v4 is velocity 127, and v2 and v3 are the velocities whose
 peak sits as far under the model's 127 as the layer sits under v4. Then partials 1 to 12 in the first second, in dB
 from the strongest, and octave bands 63 Hz to 8 kHz.
@@ -451,13 +451,13 @@ What it shows (the rms of the partial differences, partials over -40 dB in the r
 | 93 | 7 / 12 / 10 | 4-8 kHz 2 to 22 dB strong |
 | 105 | 13 / 2 / 2 | soft: 8 kHz 18 dB strong; v3, v4 close |
 
-How far this goes: the Kawai's partial levels are irregular, and the repo's two grands differ from each other by
+How far this goes: WARM GRAND's partial levels are irregular, and the repo's two grands differ from each other by
 about 10 dB a partial at the same key (GRAND PIANO against WARM GRAND), so 5 to 10 dB rms is within what two real
-pianos differ by. A single microphone in a room makes the low partials depend on where it stood: the Kawai's bass
-fundamentals are weak (A#1's partial 1 is -7 dB in GRAND PIANO, -30 in the Kawai). The samples are a second or two
+pianos differ by. A single microphone in a room makes the low partials depend on where it stood: WARM GRAND's bass
+fundamentals are weak (A#1's partial 1 is -7 dB in GRAND PIANO, -30 in WARM GRAND). The samples are a second or two
 long, looped, and compressed in level, so nothing past about 1.5 s, no beat under 1 Hz, and no absolute level can
 be compared. What it can say: the middle (48 to 58) is close; the model's bass is stronger in its lowest partials
-and weaker above 4 kHz than this Kawai (it was 21 to 28 dB strong in the 63 Hz octave before the 100 Hz radiation
+and weaker above 4 kHz than this WARM GRAND (it was 21 to 28 dB strong in the 63 Hz octave before the 100 Hz radiation
 high-pass, 14 to 20 now); its soft top is brighter. A per-key felt fit to these partials was tried (`piano_probe
 fit`) and dropped: partial 2 at a soft blow moves by 20 dB for a small change in the felt, the fit chased the
 recording's irregularities, and it broke the smooth tables.
@@ -505,12 +505,12 @@ The numbers say the model is a piano in the ways a second of recording can measu
 
 - **The attack.** Felt on steel, or too smooth? Play single notes at 84 to 105 loud: the knock should be a short
   wooden tick under the note, not a click. BODY sets it.
-- **The bass.** Woolly or clear? Play A0 to C2 loud and soft. The lowest partials are stronger than the Kawai's and
+- **The bass.** Woolly or clear? Play A0 to C2 loud and soft. The lowest partials are stronger than WARM GRAND's and
   the top of the bass's spectrum weaker; a real concert grand may be either.
 - **The soft bass.** Is velocity 30 in the bass too dull to play (the brightness rises steeply, above)?
 - **The aftersound.** Does a held note at 58 to 84 sing, beating once a second, or sound like a synthesiser held on?
   DETUNE sets it.
-- **The top octave's beat.** A6 and A7 beat slower than the Kawai; is that a cleaner tuning or a dead top?
+- **The top octave's beat.** A6 and A7 beat slower than WARM GRAND; is that a cleaner tuning or a dead top?
 - **The stretch.** Do octaves and chords sound in tune across the compass (the operator's `dens`)?
 - **The pedal.** Hold a C major chord with the pedal down and listen for the bloom of the other strings' partials
   (the track's `sympathy`); is it enough, or too much?
