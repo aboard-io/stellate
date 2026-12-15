@@ -92,7 +92,9 @@ export const icons = {
       for (const x of [6, 10, 18, 22]) P.rect(x, 6, 3, 12, 'K').rect(x, 6, 1, 11, 'G').rect(x, 17, 3, 1, 'G');
       return P; } },
   steps: { is: 'two rows of step keys, some lit: the step grid',
-    12: P => { P.rect(1, 2, 10, 9, '#'); [[2, 3, 'o'], [5, 3, 'm'], [8, 3, 'o'], [2, 7, 'm'], [5, 7, 'o'], [8, 7, 'm']].forEach(([x, y, m]) => P.rect(x, y, 2, 3, m)); return P; } },
+    12: P => { P.rect(1, 2, 10, 9, '#'); [[2, 3, 'o'], [5, 3, 'm'], [8, 3, 'o'], [2, 7, 'm'], [5, 7, 'o'], [8, 7, 'm']].forEach(([x, y, m]) => P.rect(x, y, 2, 3, m)); return P; },
+    // at 24: four keys a row, each its own shading
+    24: P => { P.rect(1, 3, 21, 17, '#'); for (let j = 0; j < 2; ++j) for (let i = 0; i < 4; ++i) P.rect(2 + 5 * i, 4 + 8 * j, 4, 7, (i + j) % 2 ? 'm' : 'o'); return P; } },
   chord: { is: 'three note heads on one stem, on the staff: a chord', ...chordAt },
   scale: { is: 'a horseshoe magnet: snap to the scale',
     12: P => P.bits(1, 1, [
@@ -149,7 +151,8 @@ export const icons = {
       'oo......']).swap('o', 'y').outline(),
     24: P => { for (let y = 2; y <= 10; ++y) P.rect(14 - (y - 2), y, 6, 1, 'y'); P.rect(4, 11, 14, 2, 'y');
       for (let y = 13; y <= 21; ++y) P.rect(14 - (y - 13), y, Math.max(2, 6 - ((y - 13) >> 1)), 1, 'y'); return P.outline(); } },
-  stairs: { is: 'a staircase: in steps', 12: P => P.poly([[1, 11], [1, 8], [4, 8], [4, 5], [7, 5], [7, 2], [10, 2], [10, 11]], 'g').outline() },
+  stairs: { is: 'a staircase: in steps', 12: P => P.poly([[1, 11], [1, 8], [4, 8], [4, 5], [7, 5], [7, 2], [10, 2], [10, 11]], 'g').outline(),
+    24: P => P.poly([[2, 21], [2, 17], [7, 17], [7, 13], [12, 13], [12, 9], [17, 9], [17, 4], [22, 4], [22, 21]], 'g').outline() },
   scene: { is: 'a clapperboard: a scene', ...sceneAt },
   mute: { is: 'a loudspeaker with a red cross: silent',
     12: P => cone(P).pxs([[7, 4], [10, 4], [8, 5], [9, 5], [8, 6], [9, 6], [7, 7], [10, 7]], 'E') },

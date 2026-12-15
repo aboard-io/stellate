@@ -76,11 +76,11 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 
 | icon | sizes | the thing | used by |
 |---|---|---|---|
-| `scoreRepeat` | 12 | two returning arrows for another pass through the same scene | section.ghost |
-| `scoreCopy` | 12 | two overlapping columns of parts for a new scene | arrange:150, section.copy |
-| `scoreUnlink` | 12 | a fork in the melody where a repeat can take a different path | section.unlink |
-| `filmMotion` | 12 | a moving ball with a trail | spl:2028, vid:129, vid:219, vid:638, vid:672, v-vid:25, ... |
-| `filmSolid` | 12 | a cube seen from above for a three-dimensional scene | vid:129, vid:219, v-vid:291 |
+| `scoreRepeat` | 12, 24 | two returning arrows for another pass through the same scene | section.ghost |
+| `scoreCopy` | 12, 24 | two overlapping columns of parts for a new scene | arrange:150, section.copy |
+| `scoreUnlink` | 12, 24 | a fork in the melody where a repeat can take a different path | section.unlink |
+| `filmMotion` | 12, 24 | a moving ball with a trail | spl:2028, vid:129, vid:219, vid:638, vid:672, v-vid:25, ... |
+| `filmSolid` | 12, 24 | a cube seen from above for a three-dimensional scene | vid:129, vid:219, v-vid:291 |
 | `filmBehind` | 12, 24 | a gold square behind a blue one | motion.raise |
 | `filmFront` | 12, 24 | a gold square in front of a blue one | motion.raise |
 | `filmSetKey` | 12, 24 | a diamond with a plus to set a pose here | motion.key |
@@ -91,10 +91,10 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 
 | icon | sizes | the thing | used by |
 |---|---|---|---|
-| `studyMap` | 12 | a practice chart with the centre exercise filled in | course.map, course-card:54, course-card:99 |
+| `studyMap` | 12, 24 | a practice chart with the centre exercise filled in | course.map, course-card:54, course-card:99 |
 | `studyNext` | 12, 24 | next step | spl.find, v-motion:239, v-motion:259, studio:376 |
 | `studyBack` | 12, 24 | previous step | spl:1482, v-design:302, v-design:1297, v-design:1298, v-motion:239, v-motion:259 |
-| `studyAgain` | 12 | repeat this step | v-design:860, v-design:941, v-design:1028, lo-script:121, lo-script:139, lo-script:198 |
+| `studyAgain` | 12, 24 | repeat this step | v-design:860, v-design:941, v-design:1028, lo-script:121, lo-script:139, lo-script:198 |
 | `studyNotes` | 12, 24 | two joined notes for editing the phrase | spl:1515, v-design-genre RETURNS, v-design:1129, v-design STEP BY STEP, v-help:192, lo-help:157, ... |
 | `studyCode` | 12, 24 | angle brackets around the source | cube.make, spl:1491, spl:1499, spl:1511, spl:1515, spl.example, ... |
 | `studyLeave` | 12 | an arrow through an open door | studio:376 |
@@ -125,12 +125,12 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `power` | 12, 24 | the power switch sign: on and off | group.eqOn, pad.eqOn, mix.eqOn, lane.on, mangle.bypass, morph.on, ... |
 | `gear` | 12, 24 | a steel cog: settings | kit:1448, dialog title (kit) |
 | `link` | 12, 16, 24 | two links of a chain: joined | prog.lay, design:17, design.dsp, design.wire, design.use, dj.sync, ... |
-| `random` | 12, 24 | two arrows crossing: shuffled | form.wander, chip.wander, prog.wander, design.genre.wander, mix.wander, lane.randomize, ... |
+| `random` | 12, 24 | two arrows crossing: shuffled | form.wander, chip.wander, prog.wander, design.genre.wander, mix.wander, insert.wander, ... |
 | `dice` | 12, 24 | a die showing five: at random | vid.boxRandom, course.cantus, design.genre.reseed, band.dice, band.any, band.another, ... |
-| `bake` | 12 | a loaf of bread: bake into notes | audio.effect |
+| `bake` | 12, 24 | a loaf of bread: bake into notes | audio.effect |
 | `fill` | 12, 24 | two drumsticks over a drum: a fill | page FILL, transport.fill, scene.color, lo-arrange ANOTHER COLOUR |
 | `more16` | 12, 16, 32 | three dots: there is more | str, v-sound:18, page more, lo.card, str?, lo.sheet, ... |
-| `smartmix` | 12, 24 | a fader and a spark over it: the mix set by itself | mix.smart, v-mix:421 |
+| `smartmix` | 12, 24 | a fader and a spark over it: the mix set by itself | mix.smart, v-mix:448 |
 | `eqBands` | 12, 24 | three frequency bands at different levels for the equalizer | track.eqOn, pictures/80-levels.spl, pictures/chart.spl, pictures/monitor-wall.spl, pictures/shutters.spl, pictures/tv-tonight.spl, ... |
 | `quarterTurn` | 12, 24 | a bent arrow turning a drawing clockwise | v-paint-brush:57, pictures/80-radar.spl, pictures/pulse.spl, pictures/tv-news.spl, pictures/wipe-chevron.spl |
 
@@ -249,7 +249,7 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `eraser` | 12 | a pink and blue eraser: rub it out | note.remove, room.chord.clear, room.block.take |
 | `hand` | 12, 24 | an open hand: pick it up, move it | section.move, audio.move, chord.move, str, group.select, pad.select, ... |
 | `piano` | 12, 16, 24, 32 | piano keys: play it on the keys | notes.view, step.pitch, sample.toKeys, page str?, keys.play, zone.learn, ... |
-| `steps` | 12 | two rows of step keys, some lit: the step grid | arrange:99, design.genre.length, rhythm.show, menu.rhythm, notes.view, rhythm.make, ... |
+| `steps` | 12, 24 | two rows of step keys, some lit: the step grid | arrange:99, design.genre.length, rhythm.show, menu.rhythm, notes.view, rhythm.make, ... |
 | `chord` | 12, 16, 24, 32 | three note heads on one stem, on the staff: a chord | chord.select, chord.walk, prog.path, page int?, scene.prog, menu.sceneProg, ... |
 | `scale` | 12, 24 | a horseshoe magnet: snap to the scale | track.snap |
 | `fold` | 12, 24 | an accordion, its bellows pressed shut: fold the rows away | course.card, roll.fold |
@@ -257,7 +257,7 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `slide` | 12, 24 | a playground slide: one note slides into the next (the acid slide) | audio:23 |
 | `smooth` | 12, 24 | a clothes iron: smooth it out | audio:23, paint.makeSafe, vid.env, v-chip:187, v-driver:221 |
 | `jump` | 12, 24 | a lightning bolt: at once | audio.untrim, course.skip, dj.cue, perform.smooth |
-| `stairs` | 12 | a staircase: in steps | audio:22, paint.spread, paint-palette FROM THE COLOURS, perform.smooth, v-chip:93, v-chip:180, ... |
+| `stairs` | 12, 24 | a staircase: in steps | audio:22, paint.spread, paint-palette FROM THE COLOURS, perform.smooth, v-chip:93, v-chip:180, ... |
 | `scene` | 12, 16, 24 | a clapperboard: a scene | section.scene, form.go, section.select, menu.scenes, design.genre.sec.fill, paint.move.draw, ... |
 | `mute` | 12, 24 | a loudspeaker with a red cross: silent | cell.pad, audio:21, drawn in v-arrange |
 | `speaker` | 12, 24 | a loudspeaker and its sound: hear it | audio:24, course.hear, design.genre.listen, sound.audition, fm.slotHear, help.hear, ... |
@@ -285,7 +285,7 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `pTable` | 12, 16, 24, 32 | a stack of wave cards: the wavetables | page table |
 | `pMod` | 12, 16, 24, 32 | a jack plug on its patch cord: modulation | mod.modulate, page mod, v-mod:22, v-mod:49, effects/tremolo.spl |
 | `pSample` | 12, 16, 24, 32 | a cassette: the samples | page sample, go.sample |
-| `pVoice` | 12, 16, 24, 32 | a microphone on its stand: the singer | words.open, menu.words, drawn in v-voice, v-voice:219, v-voice:246, words:26 |
+| `pVoice` | 12, 16, 24, 32 | a microphone on its stand: the singer | words.open, menu.words, drawn in v-voice, v-voice:217, v-voice:246, words:26 |
 | `pMangle` | 12, 16, 24 | a laundry mangle from the front: two rollers, the crank on the top one, a sheet of notes squeezed out under them | design:18, mangle.add, v-design:2088, mangle.select, v-notes MANGLES, drawn in main |
 | `pMix` | 12, 16, 24, 32 | three faders: the mixer | design:16, mix.view, spl:2012, v-design:36, v-design:51, v-design:860, ... |
 | `pPerform` | 12, 16, 24, 32 | four drum pads, one lit: play it live | page play, view.lores |
@@ -318,7 +318,7 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `T_PLUCK` | 12, 16, 24, 32 | an acoustic guitar: a plucked string | fm.wide, op.kind, operator card (v-sound), lo-sound:225 |
 | `oSAMPLE` | 12, 24 | a cassette: a recording (small) | menu.opSample, op.sample, studio.keys, audio.sample, drawn in v-sample, lo-sample:37 |
 | `T_SAMPLE` | 12, 16, 24, 32 | a cassette: a recording | fm.wide, op.kind, operator card (v-sound), lo-sound:225 |
-| `oVOICE` | 12, 24 | a singer in profile, hair swept back, mouth open on a note (small) | voice.wide, v-voice:198, op.kind |
+| `oVOICE` | 12, 24 | a singer in profile, hair swept back, mouth open on a note (small) | voice.wide, v-voice:197, op.kind |
 | `T_VOICE` | 12, 16, 24, 32 | a singer in profile, hair swept back, mouth open on a note | fm.wide, op.kind, operator card (v-sound), lo-sound:225 |
 | `oDRUM` | 12, 24 | a snare drum and its sticks (small) | menu.padSound, preset.load |
 | `T_DRUM` | 12, 16, 24, 32 | a snare drum and its sticks | fm.wide, op.kind, operator card (v-sound), lo-sound:225, voices/pulse.spl |
@@ -507,7 +507,7 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `ex:midi` | 16, 32 | MIDI: a five-pin plug on its cable | loop.learn, midi.web, midi |
 | `ex:floppy` | 16, 32 | FLOPPY: a disk with a picture on its label, a song as a PNG | floppy |
 | `driver` | 12, 16, 24, 32 | a tracker's table on a screen, rows of numbers, the row playing lit: the STELLATE 84 music driver | chip.op, sound.toChip, sound.toDriver, page chip, page driver |
-| `padmute` | 12, 16 | a drum pad struck through in red: this pad muted | pad.mute |
+| `padmute` | 12, 16, 24 | a drum pad struck through in red: this pad muted | pad.mute |
 | `lowcut` | 12, 16, 24 | the high-pass curve on a screen, the lows rolled off: LOW CUT |  |
 | `budget` | 12, 16 | a strip of slots, most of them taken: the chip budget |  |
 | `windowClose` | 12, 24 | close this view | chord.close, mix.smartClose, pop.close, course-card:103, v-design:1245, tutorial.stop, ... |
