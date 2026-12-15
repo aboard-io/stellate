@@ -349,6 +349,50 @@ module.exports = (H, assert) => {
     C.exec('room.chord.clear', { i: 3 }); C.exec('room.chord', { d: 4 }); A.roomTick(); assert(U.room.done[5], 'ending on V');
     assert.strictEqual(A.roomChords().names.length, 7);
   });
+  T['rooms: MELODY writes a tune over a chord bed: a motif, on the chord, again, varied, answered, a leap, one peak, breaths, eight bars, another bed, the minor'] = () => inRoom('melody', async () => {
+    const spec = A.room(); assert.strictEqual(spec.surface, 'melody'); assert.strictEqual(spec.lesson.length, 13);
+    assert.strictEqual(M.song.tracks[1].patterns[0].notes.length, 8, 'the bass: the root twice a bar'); assert.strictEqual(M.song.tracks[2].patterns[0].name, 'BED 0 MAJOR');
+    assert.deepStrictEqual(A.roomMelody().chords.map(c => c.name), ['C', 'F', 'G', 'C'], 'I IV V I in C');
+    assert(H.hit('room.mel.grid') && V.spot, 'the grid, the rest dimmed'); assert(!A.roomMet(), 'the bed not heard yet');
+    const tap = (/** @type {number} */ s, /** @type {number} */ n, /** @type {number} */ l) => C.exec('room.melody.tap', l ? { s, n, l } : { s, n });
+    const at = (/** @type {number} */ k) => { C.exec('room.step', { k }); H.frames(1); };
+    const done = (/** @type {number} */ k) => { A.roomTick(); return !!U.room.done[k]; };
+    // a tap on the grid puts an eighth in, a drag along a row a longer one, a tap on a note takes it out
+    at(1); const g = H.hit('room.mel.grid'), d0 = A.roomMelody(), row = d0.rows.findIndex(r => r.n === 64), cw = g.w / 32, rh = g.h / d0.rows.length;
+    H.click(g.x + cw / 2, g.y + (row + 0.5) * rh); assert.deepStrictEqual(A.roomMelody().notes.map(q => [q.s, q.n, q.l]), [[0, 64, 2]], 'E4 on beat 1, an eighth');
+    assert.strictEqual(A.roomScore().text, '1 NOTES IN BAR 1 · WANT 2 TO 4', 'how far, in words');
+    H.click(g.x + cw / 2, g.y + (row + 0.5) * rh); assert.strictEqual(A.roomMelody().notes.length, 0, 'tapped again: out');
+    H.drag(g.x + cw / 2, g.y + (row + 0.5) * rh, g.x + 1.5 * cw, g.y + (row + 0.5) * rh); assert.deepStrictEqual(A.roomMelody().notes.map(q => [q.s, q.l]), [[0, 4]], 'dragged: a quarter');
+    tap(4, 67, 4); tap(8, 64, 4); assert(done(1), 'three notes: a motif'); assert.strictEqual(U.room.step, 2, 'on by itself');
+    assert(A.roomMet(), 'E on beat 1 and beat 3: on the chord of C');
+    tap(8, 64); tap(8, 65, 4); assert(!A.roomMet() && /1 OF 2 STRONG BEATS ON C/.test(A.roomScore().text), 'F on beat 3 pulls: ' + A.roomScore().text);
+    tap(8, 65); tap(8, 64, 4);
+    at(3); tap(16, 65, 4); tap(20, 69, 4); assert(!A.roomMet() && A.roomScore().text === '2 OF 3 NOTES MATCH THE MOTIF', A.roomScore().text);
+    tap(24, 65, 4); assert(done(3), 'bar 2: the motif a step up'); assert.deepStrictEqual(A.roomMelody().motifs, [1], 'its return, marked');
+    at(4); tap(32, 64, 4); tap(36, 67, 4); tap(40, 64, 4); assert(!A.roomMet() && A.roomScore().text === 'BAR 3 IS BAR 1 · CHANGE IT', 'bar 1 again is no variation');
+    tap(32, 64); tap(36, 67); tap(40, 64); tap(32, 74, 4); tap(36, 72, 4); tap(40, 71, 4);
+    assert.strictEqual(A.roomScore().text, 'SAME RHYTHM, NEW NOTES'); assert(done(4), 'bar 3: the rhythm kept, new notes');
+    at(5); tap(48, 69, 2); tap(50, 71, 2); tap(52, 72, 2); assert(!A.roomMet() && /THE LONGEST NOTE/.test(A.roomScore().text), A.roomScore().text);
+    C.exec('room.melody.len', { d: 1 }); C.exec('room.melody.len', { d: 1 }); C.exec('room.melody.len', { d: 1 }); assert(done(5), 'C held longest: the answer');
+    at(6); assert(A.roomMet(), 'F leaps to D and steps back'); at(7); assert(A.roomMet(), 'one peak, D5, two thirds in'); at(8); assert(A.roomMet(), 'a rest before bars 1 and 3');
+    at(9); assert.strictEqual(A.roomScore().text, 'PRESS COPY 1-4 TO 5-8'); C.exec('room.melody.copy'); H.frames(1);
+    assert.strictEqual(A.roomMelody().bars, 8); assert(H.hit('room.mel.half0') && H.hit('room.mel.half1'), 'bars 1-4 and 5-8 to choose');
+    assert(!A.roomMet() && A.roomScore().text === 'BAR 4 COMES HOME · OPEN IT', A.roomScore().text);
+    tap(52, 72); tap(52, 67, 8); assert(done(9), 'bar 4 open on G, bar 8 home');
+    at(10); C.exec('room.melody.bed'); assert.deepStrictEqual(A.roomMelody().chords.slice(0, 4).map(c => c.name), ['C', 'Am', 'Dm', 'G'], 'I vi ii V');
+    assert(/OF 8 SECONDS ON THE NEW BED/.test(A.roomScore().text));
+    at(11); C.exec('room.melody.minor'); const d = A.roomMelody(); assert(d.minor && d.chords[0].name === 'Cm' && d.notes[0].n === 63, 'C minor: E is E flat');
+    C.exec('room.melody.minor'); assert.strictEqual(A.roomMelody().notes[0].n, 64, 'and back');
+    // SHOW ME writes a good answer, plays it, and puts yours back
+    at(2); C.exec('room.melody.clear'); const shown = C.exec('room.show'); H.wait(300); await H.tick(1);
+    assert.strictEqual(A.roomMelody().notes.length, 3, 'the motif shown');
+    for (let i = 0; i < 60 && U.room.phase === 'show'; ++i) { H.wait(250); await H.tick(1); } await shown;
+    assert.strictEqual(A.roomMelody().notes.length, 0, 'yours back'); assert.strictEqual(U.room.phase, 'do');
+    C.exec('room.melody.roll'); const m = A.roomMelody().notes; assert(m.length >= 2 && m.length <= 4 && m.every(q => q.s < 16), 'ROLL: a motif in bar 1');
+    const n0 = m[0].n; C.exec('room.melody.pick', { s: m[0].s }); C.exec('room.melody.step', { d: 1 }); assert(A.roomMelody().notes[0].n > n0, 'NOTE UP: a row higher');
+    C.exec('room.melody.step', { d: -1 }); assert.strictEqual(A.roomMelody().notes[0].n, n0, 'NOTE DOWN: back');
+    U.lo.on = 1; H.frames(1); assert(H.hit('lo.rm.mel.tune'), 'LO-RES: the tune, whole'); U.lo.on = 0; H.frames(1);
+  });
   T['rooms: DJ teaches two decks one control at a time: play, the drop on the one, the nudge, the tempo, the bass swap and a slow crossfade'] = () => inRoom('dj', async () => {
     let t = 100; A.dj.useClock(() => t); // (the decks on a clock of the test's own)
     try {

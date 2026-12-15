@@ -11,14 +11,15 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 
 | icon | sizes | the thing | used by |
 |---|---|---|---|
-| `studioAcid` | 12, 24 | a silver bass synth with three knobs and a short keyboard | rooms:288, studio.open, racks/acid-box.spl, racks/acid-pair.spl, studios/acid-line.spl, studios/acid.spl |
+| `studioAcid` | 12, 24 | a silver bass synth with three knobs and a short keyboard | rooms:296, studio.open, racks/acid-box.spl, racks/acid-pair.spl, studios/acid-line.spl, studios/acid.spl |
 | `studioPulse` | 12, 24 | a drum machine with two rows of red and gold pads | studios/pulse.spl |
 | `studioTape` | 12, 24 | a pair of open reels feeding a tape head | looper:173, studios:239, studios/tool-generation-loss.spl, studios/tool-tape-loop.spl, studios/tool-wow-and-flutter.spl, libraries/studios.spl |
 | `studioOsc` | 12, 24 | a green waveform on an oscilloscope | studios/tool-echo-chamber.spl, studios/tool-octave-filters.spl, studios/tool-oscillator-bank.spl, studios/tool-plate.spl, studios/tool-ring-modulator.spl, studios/tool-wobbulator.spl, ... |
 | `studioGrains` | 12, 24 | a violet wave scattering into grains | studios/tool-grain-cloud.spl, libraries/studios.spl |
-| `studioEast` | 12, 24 | a black modular cabinet with silver knobs and bright patch cables | rooms:283, rooms:286, room.open, drawn in v-sound, page studios, v-studios:56, ... |
+| `studioEast` | 12, 24 | a black modular cabinet with silver knobs and bright patch cables | rooms:291, rooms:294, room.open, drawn in v-sound, page studios, v-studios:56, ... |
 | `studioWest` | 12, 24 | a cream panel with coloured jacks and a folded wave | racks/west-coast.spl, racks/west.spl, studios/west-coast.spl |
 | `studioFux` | 12, 24 | two lines of notes on a staff, one against the other | studios/fux.spl |
+| `studioMelody` | 12, 24 | a tune on a staff that climbs to one amber peak and comes home |  |
 | `studioLoss` | 12, 24 | three fading copies with a folded corner | loss.view, libraries/studios.spl |
 
 ## Paint
@@ -246,7 +247,7 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | icon | sizes | the thing | used by |
 |---|---|---|---|
 | `pencil` | 12, 24 | a yellow pencil: draw | vid.photoPaint, audio.edit, course.mend, design.edit, icon.edit, icon.stroke, ... |
-| `eraser` | 12 | a pink and blue eraser: rub it out | note.remove, room.chord.clear, room.block.take |
+| `eraser` | 12 | a pink and blue eraser: rub it out | room.melody.clear, note.remove, room.chord.clear, room.block.take |
 | `hand` | 12, 24 | an open hand: pick it up, move it | section.move, audio.move, chord.move, str, group.select, pad.select, ... |
 | `piano` | 12, 16, 24, 32 | piano keys: play it on the keys | notes.view, step.pitch, sample.toKeys, page str?, keys.play, zone.learn, ... |
 | `steps` | 12, 24 | two rows of step keys, some lit: the step grid | arrange:99, design.genre.length, design.genre.tune.length, rhythm.show, menu.rhythm, notes.view, ... |
@@ -290,7 +291,7 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `pMix` | 12, 16, 24, 32 | three faders: the mixer | design:16, mix.view, spl:2027, v-design:36, v-design:51, v-design:884, ... |
 | `pPerform` | 12, 16, 24, 32 | four drum pads, one lit: play it live | page play, view.lores |
 | `pBand` | 12, 16, 24, 32 | a chart of the stars: the band, Stellate | design.genre.open, design.genre.fromSong, design:15, design.tool, room.genre, page band, ... |
-| `pFiles` | 12, 16, 24, 32 | a box of floppy disks: your songs | menu.song, page files, main:815 |
+| `pFiles` | 12, 16, 24, 32 | a box of floppy disks: your songs | menu.song, page files, main:818 |
 | `mPOLY` | 12, 16, 24 | a keyboard lit blue: a poly track, chords (the piano keys of NOTES, in blue) | desk:73, desk:251, track.add, track.addPreset, track.mode, defs table, ... |
 | `mMONO` | 12, 16, 24 | one note with its flag: a mono line | track.add, track.mode, defs table, track header (v-arrange), track header (v-mix), track header (lo-play), ... |
 | `mDRUMS` | 12, 16, 24 | a snare drum: a drum track | arrange:99, drum.pad, sample.toKit, menu.pads, track.add, track.addPreset, ... |
@@ -489,7 +490,7 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `bt:srom` | 12, 16, 24 | the sample ROM: a cartridge with a sound wave on its label |  |
 | `bt:trom` | 12, 16, 24 | the wavetable ROM: a cartridge with three waves stacked on its label |  |
 | `bt:os` | 12, 16 | DMAOS: the system disk, a blue floppy labelled with the badge |  |
-| `bt:song` | 12, 16 | a song: a red floppy with a note on its label | main:823 |
+| `bt:song` | 12, 16 | a song: a red floppy with a note on its label | main:826 |
 | `bt:sounds` | 12, 16 | the sounds and kits: a row of piano keys |  |
 | `bt:effects` | 12, 16 | the effects: a stomp box, its footswitch and its lamp |  |
 | `bt:grooves` | 12, 16 | the grooves: a grid of steps, some lit |  |

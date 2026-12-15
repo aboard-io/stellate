@@ -6,6 +6,7 @@
 {"name":"studioEast","is":"a black modular cabinet with silver knobs and bright patch cables"},
 {"name":"studioWest","is":"a cream panel with coloured jacks and a folded wave"},
 {"name":"studioFux","is":"two lines of notes on a staff, one against the other"},
+{"name":"studioMelody","is":"a tune on a staff that climbs to one amber peak and comes home"},
 {"name":"studioLoss","is":"three fading copies with a folded corner"}]},{"family":"paint","title":"Paint","icons":[{"name":"shLine","is":"a straight blue rod from corner to corner: a line"},
 {"name":"shCurve","is":"a blue rod bent in an arch: a curve"},
 {"name":"shBox","is":"an empty blue frame: a box drawn round"},
