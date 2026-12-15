@@ -1,0 +1,75 @@
+{
+ "instrument": "FOLDS",
+ "parts": [
+  {
+   "id": "folds",
+   "kind": "folds",
+   "set": {},
+   "fit": [
+    "tension",
+    "rest opening"
+   ]
+  },
+  {
+   "id": "trachea",
+   "kind": "duct",
+   "set": {
+    "length": 0.15,
+    "radius": 0.0089,
+    "end loss": 0.3
+   },
+   "fit": [],
+   "tune": 0
+  },
+  {
+   "id": "tract",
+   "kind": "tract",
+   "set": {},
+   "fit": [],
+   "tune": 0
+  }
+ ],
+ "joins": [
+  {
+   "excite": "folds",
+   "between": [
+    "trachea",
+    "tract"
+   ]
+  }
+ ],
+ "radiate": [],
+ "play": {
+  "exciters": [
+   "folds"
+  ],
+  "dampers": [],
+  "soft": 0.6,
+  "loud": 1,
+  "release": 0
+ },
+ "controls": [],
+ "lanes": [
+  {
+   "name": "VOWEL",
+   "part": "tract",
+   "points": [
+    [
+     0,
+     "AA",
+     0
+    ],
+    [
+     0.15,
+     "IY",
+     0
+    ],
+    [
+     0.3,
+     "UW",
+     0
+    ]
+   ]
+  }
+ ]
+}

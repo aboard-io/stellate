@@ -1,0 +1,11 @@
+# THE HAMMERED VOICE: a hammer on a string whose bridge end is a piston into a vocal tract; the tract's shape lane
+# moves it through five vowels while the string rings, the velum opening on the last.
+let i = instrument("HAMMERED VOICE")
+part(i, "hammer", "hammer", {}, [])
+part(i, "string", "string.wave", {loss: 0.9995}, [])
+tuned(i, "tract", "tract", {}, 0)
+excite(i, "hammer", "string")
+tie(i, "string.1", "tract", 0.0015)
+play(i, ["hammer"], ["string"], 0.3, 1, 0.1)
+lane(i, "VOWEL", "tract", [[0, "AA", 0], [0.25, "IY", 0], [0.5, "UW", 0], [0.75, "EH", 0], [1.0, "OW", 0.0001]])
+say json(i)

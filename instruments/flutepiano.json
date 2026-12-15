@@ -1,0 +1,97 @@
+{
+ "instrument": "FLUTEPIANO",
+ "parts": [
+  {
+   "id": "jet",
+   "kind": "jet.flute",
+   "set": {
+    "tilt": 0.05
+   },
+   "fit": [
+    "gain",
+    "offset",
+    "travel"
+   ]
+  },
+  {
+   "id": "pipe",
+   "kind": "tube",
+   "set": {},
+   "fit": []
+  },
+  {
+   "id": "s1",
+   "kind": "string.wave",
+   "set": {
+    "detune": -1
+   },
+   "fit": []
+  },
+  {
+   "id": "s2",
+   "kind": "string.wave",
+   "set": {
+    "detune": 0
+   },
+   "fit": []
+  },
+  {
+   "id": "s3",
+   "kind": "string.wave",
+   "set": {
+    "detune": 1.5
+   },
+   "fit": []
+  },
+  {
+   "id": "body",
+   "kind": "body",
+   "set": {},
+   "fit": []
+  }
+ ],
+ "joins": [
+  {
+   "excite": "jet",
+   "junction": [
+    "pipe",
+    "s1",
+    "s2",
+    "s3"
+   ],
+   "common": "effort",
+   "areas": [
+    1,
+    0.0004,
+    0.0004,
+    0.0004
+   ]
+  }
+ ],
+ "radiate": [
+  {
+   "from": "s2",
+   "to": "body"
+  }
+ ],
+ "play": {
+  "exciters": [
+   "jet"
+  ],
+  "dampers": [],
+  "soft": 0.2,
+  "loud": 0.3,
+  "release": 0
+ },
+ "controls": [
+  {
+   "name": "TRAVEL",
+   "part": "jet",
+   "param": "travel",
+   "lo": 0.5,
+   "hi": 0.7,
+   "curve": "linear"
+  }
+ ],
+ "lanes": []
+}

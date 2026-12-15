@@ -1,0 +1,85 @@
+{
+ "instrument": "HAMMERED VOICE",
+ "parts": [
+  {
+   "id": "hammer",
+   "kind": "hammer",
+   "set": {},
+   "fit": []
+  },
+  {
+   "id": "string",
+   "kind": "string.wave",
+   "set": {
+    "loss": 0.9995
+   },
+   "fit": []
+  },
+  {
+   "id": "tract",
+   "kind": "tract",
+   "set": {},
+   "fit": [],
+   "tune": 0
+  }
+ ],
+ "joins": [
+  {
+   "excite": "hammer",
+   "on": "string"
+  },
+  {
+   "tie": [
+    "string.1",
+    "tract"
+   ],
+   "area": 0.0015
+  }
+ ],
+ "radiate": [],
+ "play": {
+  "exciters": [
+   "hammer"
+  ],
+  "dampers": [
+   "string"
+  ],
+  "soft": 0.3,
+  "loud": 1,
+  "release": 0.1
+ },
+ "controls": [],
+ "lanes": [
+  {
+   "name": "VOWEL",
+   "part": "tract",
+   "points": [
+    [
+     0,
+     "AA",
+     0
+    ],
+    [
+     0.25,
+     "IY",
+     0
+    ],
+    [
+     0.5,
+     "UW",
+     0
+    ],
+    [
+     0.75,
+     "EH",
+     0
+    ],
+    [
+     1,
+     "OW",
+     0.0001
+    ]
+   ]
+  }
+ ]
+}

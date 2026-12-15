@@ -1,0 +1,84 @@
+{
+ "instrument": "REED ON A TUBE",
+ "parts": [
+  {
+   "id": "reed",
+   "kind": "reed",
+   "set": {},
+   "fit": [
+    "width",
+    "opening",
+    "closing pressure"
+   ]
+  },
+  {
+   "id": "mouth",
+   "kind": "duct",
+   "set": {
+    "radius": 0.012,
+    "length": 0.17
+   },
+   "fit": [],
+   "tune": 0
+  },
+  {
+   "id": "bore",
+   "kind": "bore",
+   "set": {
+    "radius": 0.0075
+   },
+   "fit": []
+  },
+  {
+   "id": "bell",
+   "kind": "bell",
+   "set": {
+    "cutoff": 1500
+   },
+   "fit": []
+  }
+ ],
+ "joins": [
+  {
+   "excite": "reed",
+   "between": [
+    "mouth",
+    "bore"
+   ]
+  }
+ ],
+ "radiate": [
+  {
+   "from": "bore",
+   "to": "bell"
+  }
+ ],
+ "play": {
+  "exciters": [
+   "reed"
+  ],
+  "dampers": [],
+  "soft": 0.5,
+  "loud": 0.9,
+  "release": 0
+ },
+ "controls": [
+  {
+   "name": "BITE",
+   "part": "reed",
+   "param": "opening",
+   "lo": 0.0002,
+   "hi": 0.0006,
+   "curve": "linear"
+  },
+  {
+   "name": "MOUTH",
+   "part": "mouth",
+   "param": "length",
+   "lo": 0.1,
+   "hi": 0.45,
+   "curve": "linear"
+  }
+ ],
+ "lanes": []
+}
