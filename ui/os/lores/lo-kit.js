@@ -488,6 +488,8 @@ LO.cube = (id, desc, o = {}) => {
     const pls = o.places || (K.cube.viewOf(id, desc, 999, 999) === 'frames' ? [] : cubePlaces(desc)), tools = /** @type {ButtonOpts[]} */ ([]);
     if (desc.record && desc.point) tools.push({ cmd: 'cube.rec', args: { id: recKey }, label: 'REC', icon: 'rec', on: !!U.cubeRec[recKey], col: 'rec', tip: 'Then drag the point: the gesture is a path that loops' });
     if (desc.wander) tools.push({ cmd: desc.wander.cmd, args: desc.wander.args, label: 'WANDER', icon: 'random' });
+    const tp = K.cube.toolsOf(desc); // (the path it shows: slower, faster, smoother, simpler, in a sheet)
+    if (tp) tools.push({ cmd: 'lo.sheet', args: Object.assign({ kind: 'pathTools' }, tp.args), label: 'PATH', icon: 'pencil', tip: 'The path, ' + tp.said + ' round: make it slower, faster, smoother or simpler' });
     if (desc.expand !== false && !o.views) tools.push({ cmd: 'cube.focus', args: { id }, label: 'EXPAND', icon: 'full', tip: 'The cube on the whole screen, its values a finger\'s size' }); // (HI-RES's corner square)
     const all = K.cube.viewsOf(desc), now = K.cube.viewOf(id, desc, 999, 999);
     if (o.views && all.length > 1) { const next = all[(all.indexOf(now) + 1) % all.length]; tools.push({ cmd: 'cube.view', args: { id, v: next }, label: K.cube.NAMES[now], icon: 'cube16', tip: 'Seen as ' + K.cube.NAMES[now] + '. Tap for ' + K.cube.NAMES[next] }); }

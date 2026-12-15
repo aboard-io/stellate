@@ -1083,6 +1083,21 @@ first place), quantise (to an n-corner lattice), and `thin` (a gesture to at mos
 `paths.derive {i, how}` makes a new library path, named after the old one. SPL has its own copies (below), because a
 script's paths are values with names, not numbers.
 
+**Changing a path where it is.** Five tools change the path itself, one undo step each, every copy laid again:
+SLOWER and FASTER (every leg twice or half as long; a tempo division moves to the next division where there is one;
+a library path whose clock holds its round to BARS doubles or halves the bars instead, its places as they were),
+SMOOTH (every leg eased, again every leg straight), SIMPLER (about a third of the places go, the ones where the path
+turns least; its loop and release places stay, the legs that swallow others take their times, never under two) and
+EVEN (the same time on every leg, the whole as long). `paths.tool {i, how}` is the library's, `path.tool {n, how}` a
+sound's (a copy of a library path changes the library's). The maths is `A.pathMath` (`tempo`, `ease`, `simpler`,
+`even`, `length`, `said`); `A.pathTools({i} | {n})` gives a screen the command, its items and how long one round is,
+said as bars or beats at the tempo, else seconds. Where they are: the chosen path's row in the PATHS panel (`K.paths`;
+too low for a second row, the head of MAKE's menu), and on every strip the path's name with its length, a button whose
+menu is the five (`K.cubeBar`, through `pathEdit.tools` for the edited path, else the library path the cube shows by
+name: an LFO's, the filter's). LO-RES: a row under the chosen path on MOD's PATHS, and a PATH button beside any cube
+that shows one (the `pathTools` sheet). Paths that are not sound or library paths (the song's FORM, CHORDS, an effect's
+automation, PLACE's lanes) have no such tools yet.
+
 **Played paths.** With REC armed on the cube's strip (`cube.rec`), or Cmd/Ctrl held, a drag of the point is recorded;
 let go, `paths.record` makes a library path `TAKE n` of what the hand did (thinned, its times kept, looping) and lays
 it on the operator in the same undo step as the drag. REC disarms after one take. RETRACE is the same command fed the
@@ -1178,7 +1193,8 @@ All in `K.cube`, `K.cubeBar` and `K.paths` (ui/os/toolkit/cube.js), tested in te
   is one place and not bound), its frames standing on it as ridges back to front, the one at the point running in the
   cube's colour; it turns as a cube does and squares on looking down at it (`flat: false` keeps the box).
 - **One set of path tools.** The strip holds REC, WANDER, RETRACE, KEEP and the edited path's name (`paths[i].name`);
-  NEW, a path's name and clock, MAKE, DUP and DEL are `K.paths` alone. SOUND's EXPAND lost NEW (`cube.path`) and REMOVE
+  NEW, a path's name and clock, MAKE, DUP and DEL are `K.paths` alone. The edited path's name on the strip is a button
+  (its length beside it): SLOWER, FASTER, SMOOTH, SIMPLER, EVEN, which the PATHS panel shows as a row. SOUND's EXPAND lost NEW (`cube.path`) and REMOVE
   (`path.remove`) from ITS PATH, its PATHS panel drawn always (one line with NEW when empty); both commands stay on
   LO-RES and in the CUBES studio. MOD draws one strip (`md.k`) for its CUBE LFOs.
 - **Every path moving.** Each path's live place is its own point in its colour (ringed, the centre amber).

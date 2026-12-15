@@ -154,6 +154,8 @@ interface S88AppApi {
   pathLib(): LibPath[];
   pathSel(): number;
   pathMath: any;
+  /** a path's tools (SLOWER, FASTER, SMOOTH, SIMPLER, EVEN), their command and how long a round is said; null: no such path */
+  pathTools(at: { i?: number; n?: number }): { cmd: string; args: CommandArgs; hows: string[]; said: string; places: number; items: { cmd: string; args: CommandArgs }[] } | null;
   voiceOpK(c: CommandCtx): number; // (voice.js: the VOICE operator the pages edit)
   voiceK(): number;
   voiceOf(o: Partial<Operator> | null | undefined): VoiceValues; // (voice.js: its own voice, or its type's)
