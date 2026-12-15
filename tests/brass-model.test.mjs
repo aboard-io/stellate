@@ -1,10 +1,12 @@
 // The simulated brass (BRASS: TRUMPET, FLUGEL, TROMBONE, HORN, TUBA; src/stellate88/Brass.cpp, docs/WIND.md 9) through
 // the wasm engine, measured with tools/wind_measure.mjs: finite, silent after the release, the same twice; silent below
-// the breath's threshold, louder and brighter blown harder; every instrument in tune over its range and an octave
-// under it; the lips choose the slot (LIP a slot up or down cracks to the next slot); a slur on a MONO track; the
-// trombone's slide follows a bend where the trumpet's lips cannot; the wave steepens more for the trombone and trumpet
-// than the flugelhorn, and BRASS sets how much; the mutes and the horn's hand; the half valve; the flutter; the
-// tongue; the section of four; the same at 44.1 and 96 kHz with every control at its end; and what a voice costs.
+// the breath's threshold and speaking above it, louder and brighter blown harder; every instrument in tune over its
+// range, a few semitones over it and an octave under it; the lips choose the slot (LIP a slot up or down cracks to the
+// next slot) and, moved slowly, lip the note down and up before it jumps; a slur on a MONO track; the trombone's slide
+// follows a bend where the trumpet's lips cannot; the wave steepens more for the trombone and trumpet than the
+// flugelhorn at the same pitch, and BRASS sets how much; the mutes and the horn's hand; the half valve chokes and
+// hisses; the flutter; the tongue; the section of four; the same at 44.1 and 96 kHz with every control at its end;
+// and what a voice costs.
 //   node tests/brass-model.test.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -23,8 +25,8 @@ const block = 128;
 
 /** Plays `notes` ([{t, key, vel, off}], seconds) on a fresh engine, patch `preset` with operator A's fields `op`
  * changed and the patch's `patch` fields; the track MONO if `mono`; `bends` [[t, semitones]] as MIDI pitch bend
- * (the engine's range: 2 semitones). Returns the left channel. */
-async function play({ preset = 'MODEL TRUMPET', op = {}, patch: pp = {}, notes, secs, mono = false, bends = [] }) {
+ * (the engine's range: 2 semitones); `wheel` [[t, 0..127]] as the mod wheel. Returns the left channel. */
+async function play({ preset = 'MODEL TRUMPET', op = {}, patch: pp = {}, notes, secs, mono = false, bends = [], wheel = [] }) {
   const m = await S88Engine({ wasmBinary, print() {}, printErr() {} });
   const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
   m._s88_init(sr, block);
@@ -38,6 +40,7 @@ async function play({ preset = 'MODEL TRUMPET', op = {}, patch: pp = {}, notes, 
   const total = Math.ceil(secs * sr / block) * block, out = new Float32Array(total);
   const ev = [];
   for (const n of notes) { ev.push([n.t, 0x90, n.key, n.vel ?? 100]); ev.push([n.off, 0x80, n.key, 0]); }
+  for (const [t, v] of wheel) ev.push([t, 0xB0, 1, Math.max(0, Math.min(127, Math.round(v)))]); // (the mod wheel, CC 1)
   for (const [t, st] of bends) { const v = Math.max(0, Math.min(16383, Math.round(8192 + st / 2 * 8192))); ev.push([t, 0xE0, v & 127, v >> 7]); }
   ev.sort((a, b) => a[0] - b[0]);
   for (let i = 0, e = 0; i < total; i += block) {
@@ -79,18 +82,21 @@ const MODELS = [['MODEL TRUMPET', 52, 84], ['MODEL FLUGEL', 52, 82], ['MODEL TRO
   }
   const at = p => lv.find(r => r.pos === p);
   check('no tone at the least breath', at(5).level < -60 || !(Math.abs(cents(at(5).f0, 65)) < 50), `BREATH 5: ${at(5).level} dBFS`);
+  check('a tone by BREATH 20', at(20).level > -60 && Math.abs(cents(at(20).f0, 65)) < 30, `BREATH 20: ${at(20).level} dBFS, ${Math.round(cents(at(20).f0, 65))} c`);
   check('louder blown harder', at(127).level > at(60).level + 6, lv.map(r => r.pos + ':' + r.level).join(' ') + ' dBFS');
   check('brighter blown harder', at(127).centroid > at(60).centroid * 1.2, `centroid ${at(60).centroid} -> ${at(127).centroid} harmonics`);
 }
 
-// 3. Each instrument in tune over its range, every third semitone, and an octave under it (the instrument made bigger)
+// 3. Each instrument in tune over its range, every third semitone, a few semitones over it, and an octave under it
+// (the instrument made bigger)
 for (const [preset, lo, hi] of MODELS) {
   const off = [];
-  for (let key = lo - 12; key <= hi; key += 3) {
+  for (let key = lo - 12; key <= hi + 4; key += 3) {
     const s = sustain(await note(key, { preset }), key);
     off.push([key, Math.round(cents(s.f0, key))]);
   }
   const inRange = off.filter(([k]) => k >= lo), under = off.filter(([k]) => k < lo);
+  results.push([preset + ' over its top', off.filter(([k]) => k > hi).map(([k, c]) => k + ':' + c).join(' ')]);
   const worst = a => a.reduce((m, [, c]) => Math.max(m, Number.isFinite(c) ? Math.abs(c) : 1e9), 0);
   check(preset + ' in tune', worst(inRange) < 10, inRange.map(([k, c]) => k + ':' + c).join(' '));
   check(preset + ' an octave under', worst(under) < 30, under.map(([k, c]) => k + ':' + c).join(' '));
@@ -104,6 +110,22 @@ for (const [preset, lo, hi] of MODELS) {
   check('LIP up cracks to the slot over', Math.abs(up - 386) < 40, `LIP 100: ${up} c`);
   check('LIP down falls to the slot under', Math.abs(down + 498) < 40, `LIP 10: ${down} c`);
   check('LIP a little up bends the note, holding it', near > 0 && near < 60, `LIP 76: ${near} c`);
+}
+
+// 4b. Lipping: LIP moved slowly from the middle (the mod wheel to TABLE Y), the note bends down, and up, before it
+// jumps to the next slot (the inward second mode lets it go under the bore's resonance: Boutin et al. 2020)
+{
+  const lip = async amt => {
+    const wheel = []; for (let i = 0; i <= 52; ++i) wheel.push([0.4 + i * 0.05, i / 52 * 127]);
+    const x = await play({ notes: [{ t: 0, key: 70, off: 3.1 }], secs: 3.3, wheel, patch: { mod: [{ src: 7, dst: 'TABLE Y', amt }] } });
+    const tr = track(x, 70, 0.3, 3.1), c0 = tr.slice(5, 15).filter(Number.isFinite).sort((a, b) => a - b)[4];
+    let ext = c0;
+    for (let i = 15, prev = c0; i < tr.length; ++i) { if (!Number.isFinite(tr[i]) || Math.abs(tr[i] - prev) > 30) break; prev = tr[i]; ext = amt < 0 ? Math.min(ext, tr[i]) : Math.max(ext, tr[i]); }
+    return { bend: Math.round(ext - c0), end: Math.round(tr.slice(-20).filter(Number.isFinite).sort((a, b) => a - b)[5]) };
+  };
+  const dn = await lip(-50), up = await lip(50);
+  check('LIP lips the note down, then it falls a slot', dn.bend < -15 && Math.abs(dn.end + 498) < 40, `down ${dn.bend} c before it falls to ${dn.end} c`);
+  check('LIP lips the note up, then it cracks a slot', up.bend > 15 && Math.abs(up.end - 386) < 40, `up +${up.bend} c before it cracks to ${up.end} c`);
 }
 
 // 5. A lip slur on a MONO track: F4 to B-flat4 on the open horn, slot 3 to slot 4, no tongue
@@ -132,15 +154,18 @@ for (const [preset, lo, hi] of MODELS) {
   check('the trumpet lips a bend only part way', !(Math.abs(e2 + 200) < 50), `the same bend on the trumpet: ${Math.round(e2)} c`);
 }
 
-// 7. The steepening: the upper harmonics grow faster than the first as the breath grows, most for the trombone and
-// trumpet, least for the flugelhorn; BRASS 0 takes it out
+// 7. The steepening: the upper harmonics grow faster than the first as the breath grows, more for the trombone and
+// trumpet than the flugelhorn at the same pitch (B-flat 4; the shock distance goes as the frequency, Hamilton and
+// Blackstock, so instruments are compared on one note); BRASS 0 takes it out
 {
   const slope = async (preset, key, op = {}) => {
     const a = sustain(await note(key, { preset, op: { pos: 70, ...op } }), key), b = sustain(await note(key, { preset, op: { pos: 127, ...op } }), key);
     const d = h => (b.harmonicsDb[h] - a.harmonicsDb[h]) / Math.max(0.5, b.harmonicsDb[0] - a.harmonicsDb[0]);
     return { s9: +d(8).toFixed(1), c: [a.centroid.harmonics, b.centroid.harmonics] };
   };
-  const tb = await slope('MODEL TROMBONE', 58), tp = await slope('MODEL TRUMPET', 70), fl = await slope('MODEL FLUGEL', 70);
+  const tb = await slope('MODEL TROMBONE', 70), tp = await slope('MODEL TRUMPET', 70), fl = await slope('MODEL FLUGEL', 70);
+  const hn = await slope('MODEL HORN', 70), tu = await slope('MODEL TUBA', 65), tb58 = await slope('MODEL TROMBONE', 58);
+  results.push(['brassiness, the others', `horn ${hn.s9} (B-flat 4), tuba ${tu.s9} (F4), trombone ${tb58.s9} (B-flat 3)`]);
   check('brassiness: trombone and trumpet over the flugelhorn', tb.s9 > 3 && tp.s9 > 3 && fl.s9 < Math.min(tb.s9, tp.s9),
     `the ninth harmonic's rise over the first's, BREATH 70 to 127: trombone ${tb.s9}, trumpet ${tp.s9}, flugelhorn ${fl.s9}`);
   const off = await slope('MODEL TROMBONE', 58, { damp: 0 }), hard = await slope('MODEL TROMBONE', 58, { damp: 100 });
@@ -154,7 +179,10 @@ for (const [preset, lo, hi] of MODELS) {
   const open = await lvl(0), straight = await lvl(37), cup = await lvl(62), harmon = await lvl(90);
   const d = m => +(m.level - open.level).toFixed(1);
   check('the mutes are quieter', d(straight) < -4 && d(cup) < -4 && d(harmon) < -4, `straight ${d(straight)}, cup ${d(cup)}, harmon ${d(harmon)} dB on the open bell`);
-  check('the harmon rings between 1 and 3 kHz', harmon.s.centroid.hz > open.s.centroid.hz * 1.1, `centroid open ${open.s.centroid.hz} Hz, harmon ${harmon.s.centroid.hz} Hz`);
+  // (the harmon's formant: the share of the power in the harmonics from 1.3 to 2.1 kHz)
+  const share = s => { const p = s.harmonicsDb.map((d, h) => [(h + 1) * s.f0, 10 ** (d / 10)]), tot = p.reduce((a, [, v]) => a + v, 0);
+    return 10 * Math.log10(p.filter(([f]) => f > 1300 && f < 2100).reduce((a, [, v]) => a + v, 0) / tot); };
+  check('the harmon rings between 1 and 3 kHz', share(harmon.s) > share(open.s) + 2, `the power from 1.3 to 2.1 kHz: open ${share(open.s).toFixed(1)} dB, harmon ${share(harmon.s).toFixed(1)} dB of the whole`);
   const horn = async snap => sustain(await note(60, { preset: 'MODEL HORN', op: { snap } }), 60);
   const out = await horn(0), stopped = await horn(100);
   check('the horn stopped is brighter and buzzier', stopped.centroid.hz > out.centroid.hz * 1.2, `centroid hand out ${out.centroid.hz} Hz, stopped ${stopped.centroid.hz} Hz`);
@@ -164,7 +192,7 @@ for (const [preset, lo, hi] of MODELS) {
 {
   const a = await note(67, { op: { posZ: 0 } }), b = await note(67, { op: { posZ: 127 } });
   const sa = sustain(a, 67), sb = sustain(b, 67);
-  check('a half valve chokes the tone', rmsDb(b, 0.5, 1.4) < rmsDb(a, 0.5, 1.4) - 3 || sb.nhrDb > sa.nhrDb + 6,
+  check('a half valve chokes the tone and hisses', rmsDb(b, 0.5, 1.4) < rmsDb(a, 0.5, 1.4) - 6 && sb.nhrDb > sa.nhrDb + 10,
     `level ${rmsDb(a, 0.5, 1.4).toFixed(1)} -> ${rmsDb(b, 0.5, 1.4).toFixed(1)} dBFS, NHR ${sa.nhrDb} -> ${sb.nhrDb} dB`);
 }
 
