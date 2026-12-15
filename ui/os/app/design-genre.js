@@ -254,7 +254,7 @@ A.designGenreCube = { D16, density, places, nearest, sweep, cubeAt };
 // ======================================================================= themes and their variations; the song's rules
 // A sequence is a theme (v 0) or one of its variations (v k: vars[t][k - 1]). A variation worked out from the theme
 // (UP SHIFT THIN ORN REV) follows the theme; one edited on the grid becomes EDIT, its own text.
-const VIEWS = ['PARTS', 'THEMES', 'SONG', 'RULES', 'CODE', 'ABOUT'];
+const VIEWS = ['SKETCH', 'VARY', 'CAST', 'FEEL', 'RULES', 'CODE', 'ABOUT'];
 // the sequences: the three themes (t 0..2) and the drums (t 3)
 const SEQS = ['BASS', 'KEYS', 'LEAD', 'DRUMS'];
 const VAR_KINDS = ['UP', 'SHIFT', 'THIN', 'ORN', 'REV', 'EDIT'], DRUM_KINDS = ['SHIFT', 'THIN', 'FILL', 'REV', 'EDIT'], VAR_MAX = 6;
@@ -662,7 +662,7 @@ C.defs('design', [
     run: (c, a) => edit(g => { g.kin = String(a.value).split(',').map(s => s.trim().toUpperCase()).filter(Boolean).slice(0, 64); }) },
   // ---- the views, the themes and their variations, the song's rules, what it is (section 49)
   { id: 'design.genre.view', args: { value: 'int' }, label: (c, a) => a.value === undefined ? 'GENRE VIEW' : VIEWS[a.value | 0] || 'GENRE VIEW', noIcon: 'tabs', when: (c, a) => has() && a.value >= 0 && a.value < VIEWS.length,
-    tip: (c, a) => ['Drums, themes, chords, settings', 'Themes and variations', 'Form, chance, seed', 'Length, energy, key', 'Rules as SPL', 'Date, place, notes, tags'][a.value | 0] || 'A view of the genre', get: () => D().gview | 0,
+    tip: (c, a) => ['The form, and the parts each section plays', 'Variations, chance and the seed', 'Settings and sounds', 'Tempo, swing and density as a cube', 'Length, energy, key', 'Rules as SPL', 'Date, place, notes, tags'][a.value | 0] || 'A view of the genre', get: () => D().gview | 0,
     opts: () => VIEWS.map(v => ({ label: v })), gen: (c, r) => has() ? { value: rnd(r, VIEWS.length) } : null, run: (c, a) => { D().gview = a.value | 0; } },
   { id: 'design.genre.seq', args: { t: 'int', v: 'int' }, label: (c, a) => { const g = draft(); return g && hasSeq(a.t | 0, a.v | 0) ? seqName(g, a.t | 0, a.v | 0) : 'OPEN A THEME'; }, icon: 'magnifier', when: (c, a) => hasSeq(a.t | 0, a.v | 0),
     tip: (c, a) => a.t === undefined ? 'Open a theme or variation' : 'Open ' + (a.v ? 'this variation' : 'the ' + (SEQS[a.t | 0] || '').toLowerCase()),
@@ -882,7 +882,7 @@ const PROG_GEN = ['I V VI IV', 'I IV:MAJ7*8 V:7', 'II:M7 V:7 I:MAJ7*8', 'VI IV I
 const TUNE_GEN = ['1-3-5-3-1-3-5-3-', '5...3...1...2...', '1.1.5.5.6.6.5---'];
 /** the selected section's index, or none @returns {number} */
 const selSec = () => { const g = draft(), i = D().gsi; return g && Number.isInteger(i) && i >= 0 && i < secsOf(g).length ? /** @type {number} */ (i) : -1; };
-A.designGenreParts = { PROG_NAMES, CHAIRS, PART_MAX, chordsOf, chordsText, partsOf, selSec,
+A.designGenreParts = { PROG_NAMES, CHAIRS, PART_MAX, chordsOf, chordsText, partsOf, selSec, formSecs,
   /** what section i of the draft plays, its defaults filled in @param {number} i */
   playsOf: i => { const g = draft(); return g ? band().sectionParts(g, secsOf(g)[i] || null) : null; } };
 

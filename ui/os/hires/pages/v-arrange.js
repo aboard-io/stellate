@@ -53,6 +53,19 @@ C.defs('arrange', [
   
 ]);
 
+// a section on a timeline (ARRANGE's scene lane, GENRE DESIGN's form): a block in its colour, inside a lane at y of
+// height h; a ghost (a later one of the same scene, a form not yet the genre's own) outlined; the chosen one framed in
+// white; the grip on its right edge, dragged to make it longer or shorter (raised, three dots, its own colour)
+/** @param {number} xx @param {number} sy @param {number} ww @param {number} sh @param {string} col @param {boolean} ghost @param {boolean} sel */
+V.sectionBlock = (xx, sy, ww, sh, col, ghost, sel) => {
+  if (ghost) { G.fill(xx, sy + 2, ww, sh - 4, 'g2'); G.frame(xx, sy + 2, ww, sh - 4, col); G.frame(xx + 1, sy + 3, ww - 2, sh - 6, col); }
+  else { G.fill(xx, sy + 2, ww, sh - 4, col); G.fill(xx, sy + 2, ww, 1, 'white'); G.frame(xx, sy + 2, ww, sh - 4, 'black'); }
+  if (sel) G.frame(xx - 1, sy + 1, ww + 2, sh - 2, 'white');
+  const gx2 = xx + ww - 5, gc = ghost ? col : col + 'd';
+  G.fill(gx2, sy + 5, 4, sh - 10, ghost ? 'g3' : col); G.fill(gx2, sy + 5, 4, 1, ghost ? col : col + 'l'); G.fill(gx2, sy + 5, 1, sh - 10, ghost ? col : col + 'l'); G.fill(gx2 + 3, sy + 5, 1, sh - 10, 'black'); G.fill(gx2, sy + sh - 6, 4, 1, 'black');
+  for (let q = 0; q < 3; ++q) { G.fill(gx2 + 1, sy + 10 + q * 4, 2, 1, gc); G.fill(gx2 + 1, sy + 11 + q * 4, 2, 1, ghost ? 'white' : col + 'l'); }
+};
+
 /** @param {Rect} r */
 function draw(r) {
   const s = M.song;
@@ -120,15 +133,8 @@ function draw(r) {
   s.sections.forEach((x, k) => {
     const sc = /** @type {Partial<Scene>} */ (E.sceneOf(s, k) || {}), xx = bx(starts[k]) + 1, ww = x.bars * (x.repeat || 1) * bw - 2, ghost = E.isGhost(s, k), sel = k === at, col = sc.color && G.C[sc.color] ? sc.color : 'select';
     if (xx + ww < gx || xx > gx + gw) return;
-    if (ghost) { G.fill(xx, sy + 2, ww, sh - 4, 'g2'); G.frame(xx, sy + 2, ww, sh - 4, col); G.frame(xx + 1, sy + 3, ww - 2, sh - 6, col); }
-    else { G.fill(xx, sy + 2, ww, sh - 4, col); G.fill(xx, sy + 2, ww, 1, 'white'); G.frame(xx, sy + 2, ww, sh - 4, 'black'); }
-    if (sel) G.frame(xx - 1, sy + 1, ww + 2, sh - 2, 'white');
-
+    V.sectionBlock(xx, sy, ww, sh, col, ghost, sel);
     if (uses.length>1 && x.scene===s.sections[at].scene) G.fill(xx,sy+sh-4,ww,2,'amber');
-    // the grip on its right edge: drag it to make the section longer or shorter (raised, three dots, its own colour)
-    const gx2 = xx + ww - 5, gc = ghost ? col : col + 'd';
-    G.fill(gx2, sy + 5, 4, sh - 10, ghost ? 'g3' : col); G.fill(gx2, sy + 5, 4, 1, ghost ? col : col + 'l'); G.fill(gx2, sy + 5, 1, sh - 10, ghost ? col : col + 'l'); G.fill(gx2 + 3, sy + 5, 1, sh - 10, 'black'); G.fill(gx2, sy + sh - 6, 4, 1, 'black');
-    for (let q = 0; q < 3; ++q) { G.fill(gx2 + 1, sy + 10 + q * 4, 2, 1, gc); G.fill(gx2 + 1, sy + 11 + q * 4, 2, 1, ghost ? 'white' : col + 'l'); }
     if (K.isDrag('song.scenes') && /** @type {KitDrag} */ (K.drag).mode === 'stretch' && /** @type {KitDrag} */ (K.drag).sec === k) { // the length, live, as you drag
       const lab = x.bars + (x.bars === 1 ? ' BAR' : ' BARS'), lw2 = Math.ceil(G.tw(lab, 'small')) + 8, lx = Math.min(xx + ww - lw2 - 7, gx + gw - lw2 - 2);
       G.fill(lx, sy + 8, lw2, 14, 'ink'); G.frame(lx, sy + 8, lw2, 14, 'white'); K.label('song.bars.live', lx + 4, sy + 15, lw2 - 6, lab, 'white', 'small');

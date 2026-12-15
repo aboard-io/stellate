@@ -50,7 +50,7 @@ module.exports = (H, assert) => {
     assert(n0 >= 500 && band.genres().every(x => band.isFactoryGenre(x.name)), 'the band starts with the factory\'s genres alone: ' + n0);
     H.page('design'); C.exec('design.tool', { value: 0 }); H.frames(2);
     assert.strictEqual(U.page, 'design'); assert(H.hit('dg.new') && H.hit('dg.list.0'), 'GENRE DESIGN is ready: NEW and the genres');
-    assert(!H.hit('dg.drums'), 'no genre open yet, no grid'); lints('GENRE DESIGN with nothing open');
+    assert(!H.hit('dg.beat') && !H.hit('dg.tl'), 'no genre open yet, no sketch'); lints('GENRE DESIGN with nothing open');
     // the genres to open: the factory's, those the search finds
     const all = A.designGenreList(); assert(all.length >= 500 && all.every(r => !r.own), 'the factory\'s genres, none yours yet: ' + all.length);
     C.exec('design.genre.search', { value: 'house' });
@@ -60,30 +60,62 @@ module.exports = (H, assert) => {
     C.exec('design.genre.open', { name: 'HOUSE' }); H.frames(2);
     const g = () => U.design.g;
     assert(g() && g().name === 'HOUSE MINE' && g().parent === 'HOUSE' && !U.design.gdirty, 'HOUSE opened as HOUSE MINE: ' + json(g() && [g().name, g().parent]));
-    assert(H.hit('dg.drums') && [0, 1, 2].every(t => H.hit('dg.theme' + t) && H.hit('dg.zoom' + t)) && H.hit('dg.hear') && H.hit('dg.save'), 'the drums, three themes, HEAR IT and SAVE');
+    const P = () => A.designGenreParts.partsOf(g()), secs = () => A.designGenreSeq.secsOf(g()), undos = () => (U.design.gundo || []).length;
+    assert(H.hit('dg.tl') && H.hit('dg.tlc') && H.hit('dg.chords') && H.hit('dg.beat') && [0, 1, 2].every(c => H.hit('dg.tune' + c)) && H.hit('dg.hear') && H.hit('dg.save'),
+      'SKETCH: the form, its chords, the progression, three themes, the drums, HEAR IT and SAVE');
+    assert(['prog', 'tune0', 'tune1', 'tune2', 'beat'].every(k => H.hit('dg.pal.' + k + '.0') && H.hit('dg.pal.' + k + '.add')), 'the parts down the right, each kind with +');
+    assert(!H.hit('dg.sq0.0') && !H.hit('dg.feel.wire'), 'VARY and FEEL a tab away');
     lints('GENRE DESIGN with HOUSE open');
-    // the drum grid: a hit, an accent, nothing
-    const lane = 'T', li = D.LANES.indexOf(lane), was = String(g().drums[lane] || '.'.repeat(16));
-    assert.strictEqual(was[5], '.', 'HOUSE has no tom on step 6');
-    cell('dg.drums', 5, li, 16, D.LANES.length); assert.strictEqual(g().drums[lane][5], 'x', 'a click: a hit'); assert.strictEqual(U.design.gdirty, 1, 'and the genre is changed');
-    cell('dg.drums', 5, li, 16, D.LANES.length); assert.strictEqual(g().drums[lane][5], 'X', 'again: an accent');
-    cell('dg.drums', 5, li, 16, D.LANES.length); assert.strictEqual(String(g().drums[lane] || '.'.repeat(16))[5], '.', 'again: nothing');
-    cell('dg.drums', 15, 0, 16, D.LANES.length); assert.notStrictEqual(g().drums.K[15], '.', 'the last step of the first lane is under the mouse too');
-    // a theme's grid: a row a degree, the same again a rest, the last row HOLD
-    const rows = D.ROWS.length + 1, r5 = D.ROWS.indexOf('5');
-    cell('dg.theme2', 3, r5, 16, rows); assert.strictEqual(g().themes[2][3], '5', 'a click on the row of 5');
-    cell('dg.theme2', 3, r5, 16, rows); assert.strictEqual(g().themes[2][3], '.', 'the same again: a rest');
-    cell('dg.theme2', 3, r5, 16, rows); cell('dg.theme2', 4, rows - 1, 16, rows); assert.strictEqual(g().themes[2].slice(3, 5), '5-', 'HOLD carries it on');
+    // the drum grid: a hit, an accent, nothing; each click one undo step
+    const lane = 'T', li = D.LANES.indexOf(lane), beat = () => String(P().beats[0].lanes[lane] || '.'.repeat(16));
+    assert.strictEqual(beat()[5], '.', 'HOUSE has no tom on step 6');
+    let u0 = undos();
+    cell('dg.beat', 5, li, 16, D.LANES.length); assert.strictEqual(beat()[5], 'x', 'a click: a hit'); assert.strictEqual(U.design.gdirty, 1, 'and the genre is changed');
+    assert.strictEqual(undos(), u0 + 1, 'one undo step');
+    cell('dg.beat', 5, li, 16, D.LANES.length); assert.strictEqual(beat()[5], 'X', 'again: an accent');
+    cell('dg.beat', 5, li, 16, D.LANES.length); assert.strictEqual(beat()[5], '.', 'again: nothing');
+    cell('dg.beat', 15, 0, 16, D.LANES.length); assert.notStrictEqual(String(P().beats[0].lanes.K)[15], '.', 'the last step of the first lane is under the mouse too');
+    // a theme's grid: a row a degree, the same again a rest; a drag on to the right holds it on, one undo step
+    const rows = D.ROWS.length, r5 = D.ROWS.indexOf('5'), leadT = () => P().tunes[2][0].text;
+    cell('dg.tune2', 3, r5, 16, rows); assert.strictEqual(leadT()[3], '5', 'a click on the row of 5');
+    cell('dg.tune2', 3, r5, 16, rows); assert.strictEqual(leadT()[3], '.', 'the same again: a rest');
+    u0 = undos(); H.frames(1);
+    { const h = H.hit('dg.tune2'), cy = h.y + (r5 + 0.5) * h.h / rows; H.drag(h.x + 3.5 * h.w / 16, cy, h.x + 5.5 * h.w / 16, cy); }
+    assert.strictEqual(leadT().slice(3, 6), '5--', 'a drag holds it on'); assert.strictEqual(undos(), u0 + 1, 'the drag one undo step');
+    C.exec('design.genre.undo'); assert.strictEqual(leadT()[3], '.', 'UNDO takes the whole drag back');
     C.exec('design.genre.type', { t: 0, value: '1-..5-..3-zz..1---' }); assert.strictEqual(g().themes[0], '1-..5-..3-..1---', 'a typed theme keeps only what a theme can hold');
-    // the chords: eight a section at the most, each its own choice
-    C.exec('design.genre.bars', { c: 0, value: 2 }); H.frames(2);
-    assert.strictEqual(g().cycles[0].length, 8); assert(H.hit('dg.ch0.7') && !H.hit('dg.ch1.4'), 'eight chords for the verse, four for the chorus');
-    C.exec('design.genre.cycle', { c: 0, bar: 7, value: 4 }); assert.strictEqual(g().cycles[0][7], 4);
-    lints('GENRE DESIGN with eight chords');
+    // the form: HOUSE plays its family's, outlined; a click on a section makes it its own, that section chosen
+    assert.strictEqual(secs().length, 0, 'no form of its own yet');
+    const tl = () => H.hit('dg.tl'), total = () => secs().reduce((a, q) => a + (q.bars || g().secbars || 8) * Math.max(1, q.reps || 1), 0);
+    H.click(tl().x + 3, tl().y + tl().h / 2); H.frames(2);
+    assert(secs().length > 1 && U.design.gsi === 0, 'the form its own, the first section chosen: ' + secs().length);
+    H.click(tl().x + (secs()[0].bars || g().secbars || 8) * tl().w / total() + 4, tl().y + tl().h / 2); H.frames(2);
+    assert.strictEqual(U.design.gsi, 1, 'a click on the second section chooses it');
+    assert(H.hit('dg.srole') && H.hit('dg.sbars') && H.hit('dg.shear') && H.hit('dg.sdel'), 'its role, bars, HEAR, DELETE'); lints('GENRE SKETCH, a section chosen');
+    // a second progression and a second lead theme for it, by clicks on the parts
+    const si = U.design.gsi, sp = () => L.band().sectionParts(g(), secs()[si], P());
+    assert(P().progs.length > 1, 'HOUSE has more than one progression');
+    u0 = undos(); H.clickId('dg.pal.prog.1'); H.frames(2);
+    assert.strictEqual(secs()[si].prog, 1, 'the section plays the second progression'); assert.strictEqual(undos(), u0 + 1, 'one undo step');
+    assert(H.texts.some(t => t.s.includes('PROGRESSION') && t.s.includes(P().progs[1].name)), 'and the progression panel shows it');
+    u0 = undos(); H.clickId('dg.pal.tune2.add'); H.frames(2);
+    assert.deepStrictEqual([P().tunes[2].length, sp().tunes[2]], [2, 1], 'a second lead theme, a copy, the section plays it'); assert.strictEqual(undos(), u0 + 1, 'one undo step');
+    cell('dg.tune2', 0, D.ROWS.indexOf('9'), 16, rows); assert.strictEqual(P().tunes[2][1].text[0], '9', 'its grid edits the second theme');
+    assert.notStrictEqual(P().tunes[2][0].text[0], '9', 'the first as it was');
+    H.clickId('dg.pal.tune2.0'); assert.strictEqual(sp().tunes[2], 0, 'a click on the first gives it back');
+    C.exec('design.genre.undo'); assert.strictEqual(sp().tunes[2], 1, 'UNDO: the second again');
+    lints('GENRE SKETCH, two progressions, two lead themes');
+    // a section's right edge dragged: its bars, one undo step
+    H.frames(2);
+    { const b0 = secs()[si].bars || g().secbars || 8, bw = tl().w / total(), x1 = tl().x + (secs()[0].bars || g().secbars || 8) * Math.max(1, secs()[0].reps || 1) * bw + b0 * Math.max(1, secs()[si].reps || 1) * bw - 3, y = tl().y + tl().h / 2;
+      u0 = undos(); H.drag(x1, y, x1 + 4 * bw * Math.max(1, secs()[si].reps || 1), y);
+      assert.strictEqual(secs()[si].bars, b0 + 4, 'four bars longer: ' + secs()[si].bars); assert.strictEqual(undos(), u0 + 1, 'the drag one undo step');
+      C.exec('design.genre.undo'); assert.strictEqual(secs()[si].bars || g().secbars || 8, b0, 'UNDO: as it was'); }
+    lints('GENRE SKETCH after a drag');
     // 3/4: twelve steps a bar, the lanes and the themes cut to fit
     C.exec('design.genre.pick', { f: 'meter', value: 1 }); H.frames(2);
-    assert.strictEqual(D.stepsOf(g()), 12); assert(g().themes.every(t => t.length === 12) && Object.values(g().drums).every(s => s.length === 12), 'twelve steps everywhere');
-    cell('dg.drums', 11, 0, 12, D.LANES.length); assert.notStrictEqual(g().drums.K[11], undefined, 'the grid has twelve columns');
+    assert.strictEqual(D.stepsOf(g()), 12); assert(P().tunes.every(l => l.every(t => t.text.length % 12 === 0)) && P().beats.every(b => Object.values(b.lanes).every(s => s.length === 12)), 'twelve steps everywhere');
+    cell('dg.beat', 11, 0, 12, D.LANES.length); assert.notStrictEqual(String(P().beats[0].lanes.K)[11], '.', 'the grid has twelve columns');
     lints('GENRE DESIGN in 3/4');
     C.exec('design.genre.pick', { f: 'meter', value: 0 }); C.exec('design.genre.num', { f: 'bpm', value: 131 }); C.exec('design.genre.num', { f: 'swing', value: 500 });
     assert.deepStrictEqual([g().bpm, g().swing], [131, 90], 'the tempo, and the swing kept in its range');
@@ -97,7 +129,7 @@ module.exports = (H, assert) => {
     lints('GENRE DESIGN with a genre saved');
     // opened again it is itself, not a copy
     C.exec('design.genre.blank'); assert.strictEqual(g().name, 'MY GENRE'); C.exec('design.genre.open', { name: NAME });
-    assert(g().name === NAME && g().bpm === 131 && g().cycles[0].length === 8, 'yours opens as itself');
+    assert(g().name === NAME && g().bpm === 131 && secs()[si].prog === 1 && P().tunes[2].length === 2, 'yours opens as itself, its form and parts with it');
     // HEAR IT: a new song of it
     const r = await C.exec('design.genre.hear'); for (let i = 0; i < 4; ++i) { H.frames(1); await H.tick(2); }
     assert.notStrictEqual(r, false, 'HEAR IT ran'); assert.notStrictEqual(json(M.song), json(start), 'a new song');
@@ -130,8 +162,8 @@ module.exports = (H, assert) => {
     const t1 = g().themes[0]; C.exec('design.genre.length', { t: 0 }); assert.strictEqual(g().themes[0], t1 + t1, 'two bars, the second a copy');
     C.exec('design.genre.note', { t: 0, step: 20, value: '5' }); assert.strictEqual(g().themes[0][20], '5', 'a note in the second bar');
     assert.strictEqual(C.exec('design.genre.note', { t: 0, step: 32, value: '5' }), false, 'not past two bars');
-    H.frames(2); const hr = H.hit('dg.theme0'); assert(hr && hr.w % 32 === 0, 'its grid 32 columns: ' + (hr && hr.w));
-    H.click(hr.x + hr.w * (24.5 / 32), hr.y + 4); assert.strictEqual(g().themes[0][24], '9', 'a click in the second bar, at the top row');
+    H.frames(2); const hr = H.hit('dg.tune0'); assert(hr && hr.w % 32 === 0, 'its grid 32 columns: ' + (hr && hr.w));
+    H.click(hr.x + hr.w * (24.5 / 32), hr.y + 4); assert.strictEqual(P().tunes[0][0].text[24], '9', 'a click in the second bar, at the top row');
     lints('GENRE DESIGN with a theme of two bars');
     const bth = band.parseTheme(g().themes[0], 16); assert.deepStrictEqual([bth.len, bth.bars], [16, 2], 'the band reads two bars');
     C.exec('design.genre.length', { t: 0 }); assert.strictEqual(g().themes[0], t1, 'one bar again, the first kept');
@@ -839,9 +871,9 @@ module.exports = (H, assert) => {
   T['design: GENRE FEEL is a cube: TEMPO, SWING, DENSITY; the point is the genre, a drag sets its tempo and swing, DENSITY thins or fills its own bar a hit at a time; a set list made by WANDER and by clicks on genres; the bars under MORE; the lints holding'] = async () => {
     const GC = A.designGenreCube, start = V.clone(M.song), hist = Doc.history.length;
     try {
-      H.page('design'); C.exec('design.tool', { value: 0 }); C.exec('design.genre.open', { name: 'DISCO' }); U.design.gview = 0; delete U.more['dg.set']; H.frames(2);
+      H.page('design'); C.exec('design.tool', { value: 0 }); C.exec('design.genre.open', { name: 'DISCO' }); C.exec('design.genre.view', { value: 3 }); H.frames(2);
       const g = () => U.design.g;
-      assert(H.hit('dg.feel.wire') && H.hit('dg.feel.wire.pt'), 'FEEL: the cube and its point'); assert(!H.hit('dg.num.bpm'), 'TEMPO and SWING bars folded');
+      assert(H.hit('dg.feel.wire') && H.hit('dg.feel.wire.pt'), 'FEEL: the cube and its point'); assert(!H.hit('dg.num.bpm'), 'TEMPO and SWING as numbers on CAST');
       assert(GC.places().length >= 500, 'the factory\'s genres are places: ' + GC.places().length);
       lints('GENRE FEEL');
       // a drag of the point: tempo and swing move, nothing in the song
@@ -874,20 +906,20 @@ module.exports = (H, assert) => {
       H.click(...H.center(mk)); H.frames(14);
       assert.strictEqual(M.song.paths[lib0].places.length, 7, 'a click on a genre: one more in the set list');
       assert(M.song.paths[lib0].places.every(on), 'still each a genre\'s'); lints('GENRE FEEL with a set list');
-      // MORE: every choice and the bars, FEEL folded away
-      U.more['dg.set'] = 1; H.frames(2);
-      assert(H.hit('dg.num.bpm') && H.hit('dg.num.swing') && H.hit('dg.pick.amp') && !H.hit('dg.feel.wire'), 'MORE: the bars and every choice');
-      lints('GENRE SETTINGS, MORE');
-    } finally { delete U.more['dg.set']; U.design.g = null; U.design.gdirty = 0; U.design.gset = ''; U.design.gdref = null; Doc.load(start); }
+      // CAST: every choice, and the bars
+      C.exec('design.genre.view', { value: 2 }); H.frames(2);
+      assert(H.hit('dg.num.bpm') && H.hit('dg.num.swing') && H.hit('dg.pick.amp') && H.hit('dg.snd0') && !H.hit('dg.feel.wire'), 'CAST: the bars, every choice, the sounds');
+      lints('GENRE CAST');
+    } finally { U.design.gview = 0; U.design.g = null; U.design.gdirty = 0; U.design.gset = ''; U.design.gdref = null; Doc.load(start); }
   };
-  T['design: GENRE THEMES: a theme edited on the large grid by click and drag, a variation added and edited, the lints holding'] = async () => {
-    const D = A.DESIGN_GENRE, S = A.DESIGN_GENRE && A.designGenreSeq, g = () => U.design.g, rows = D.ROWS.length + 1;
-    H.page('design'); C.exec('design.tool', { value: 0 }); C.exec('design.genre.blank'); U.design.gz = 1; H.frames(2);
+  T['design: GENRE VARY: a theme edited on its grid by click and drag, a variation added and edited, the lints holding'] = async () => {
+    const D = A.DESIGN_GENRE, S = A.DESIGN_GENRE && A.designGenreSeq, g = () => U.design.g, rows = D.ROWS.length;
+    H.page('design'); C.exec('design.tool', { value: 0 }); C.exec('design.genre.blank'); C.exec('design.genre.view', { value: 0 }); H.frames(2);
     assert(!H.texts.some(x => /CHAIR 3|THIRD CHAIR/.test(x.s)), 'no CHAIR 3: KEYS'); assert(H.texts.some(x => x.s === 'KEYS'), 'KEYS named');
-    // PARTS' EDIT opens the theme on THEMES
-    H.click(...H.center(H.hit('dg.zoom1'))); H.frames(2);
-    assert.deepStrictEqual([U.design.gview, U.design.gt, U.design.gv], [1, 1, 0], 'the keys theme open on THEMES');
-    lints('GENRE THEMES, a theme open');
+    // VARY: the keys theme open from the list
+    C.exec('design.genre.view', { value: 1 }); H.frames(2); H.clickId('dg.sq1.0'); H.frames(2);
+    assert.deepStrictEqual([U.design.gview, U.design.gt, U.design.gv], [1, 1, 0], 'the keys theme open on VARY');
+    lints('GENRE VARY, a theme open');
     const hb = H.hit('dg.big'), cols = 16, cellXY = (c, r) => [hb.x + (c + 0.5) * hb.w / cols, hb.y + (r + 0.5) * hb.h / rows];
     assert(hb && Math.abs(hb.w / cols - Math.round(hb.w / cols)) < 1e-9, 'the grid: 16 columns: ' + (hb && hb.w));
     C.exec('design.genre.type', { t: 1, value: '................' });
@@ -895,18 +927,17 @@ module.exports = (H, assert) => {
     H.click(...cellXY(2, D.ROWS.indexOf('5'))); assert.strictEqual(g().themes[1][2], '.', 'again: a rest');
     H.drag(...cellXY(4, D.ROWS.indexOf('3')), ...cellXY(7, D.ROWS.indexOf('3'))); assert.strictEqual(g().themes[1].slice(4, 9), '3---.', 'a drag right: the note held on');
     H.drag(...cellXY(5, 0), ...cellXY(6, 0)); assert.strictEqual(g().themes[1].slice(4, 8), '39--', 'a drag of a new note from inside a held one: it holds on');
-    // zoom: wider cells, the grid scrolls past what fits
-    C.exec('design.genre.length', { t: 1 }); C.exec('design.genre.zoom', { value: 1 }); C.exec('design.genre.zoom', { value: 1 }); H.frames(2);
-    assert(H.hit('dg.bigsb.well') && H.hit('dg.big').w < 32 * 36, 'zoomed in, two bars: a scroll bar'); lints('GENRE THEMES zoomed');
-    assert.strictEqual(C.exec('design.genre.zoom', { value: 1 }), false, 'no further');
-    C.exec('design.genre.zoom', { value: -1 }); C.exec('design.genre.zoom', { value: -1 }); C.exec('design.genre.length', { t: 1 }); H.frames(2);
+    // two bars: the grid twice as long, on the same width
+    C.exec('design.genre.length', { t: 1 }); H.frames(2);
+    assert(H.hit('dg.big').w % 32 === 0, 'two bars: 32 columns'); lints('GENRE VARY, two bars');
+    C.exec('design.genre.length', { t: 1 }); H.frames(2);
     // a variation from the + menu: UP 2, worked out from the theme
     H.click(...H.center(H.hit('dg.add1'))); assert(K.menu && K.menu.id === 'dg.add1', 'the kinds');
     const menu = K.menu; menu.set(menu.opts.findIndex(o => /UP/.test(o.label))); K.menu = null; H.frames(2);
     assert.deepStrictEqual([g().vars[1].length, g().vars[1][0].kind, g().vars[1][0].n, U.design.gv], [1, 'UP', 2, 1], 'UP 2 added and open');
     const theme = g().themes[1], up = S.seqText(g(), 1, 1);
     assert.strictEqual(theme.slice(4, 8) + up.slice(4, 8), '39--59--', 'two degrees up, 9 the top: ' + up);
-    assert(H.hit('dg.vkind') && H.hit('dg.vn') && H.hit('dg.vw') && H.hit('dg.sq1.1'), 'its kind, amount, weight, in the list'); lints('GENRE THEMES, a variation open');
+    assert(H.hit('dg.vkind') && H.hit('dg.vn') && H.hit('dg.vw') && H.hit('dg.sq1.1'), 'its kind, amount, weight, in the list'); lints('GENRE VARY, a variation open');
     C.exec('design.genre.var.n', { t: 1, v: 1, value: 4 }); assert.strictEqual(S.seqText(g(), 1, 1)[4], '7', 'up four');
     C.exec('design.genre.type', { t: 1, value: '1...............' }); assert.strictEqual(S.seqText(g(), 1, 1)[0], '5', 'it follows the theme');
     // a click on it: written down (EDIT), the theme untouched
@@ -914,9 +945,9 @@ module.exports = (H, assert) => {
     assert.deepStrictEqual([g().vars[1][0].kind, g().vars[1][0].text, g().themes[1]], ['EDIT', '5.......2.......', '1...............'], 'edited: its own text now');
     C.exec('design.genre.var.w', { t: 1, v: 1, value: 3 }); assert.strictEqual(g().vars[1][0].w, 3);
     C.exec('design.genre.var.add', { t: 2, kind: 'REV' }); C.exec('design.genre.var.add', { t: 2, kind: 'SHIFT', n: 3, w: 0 }); H.frames(2);
-    assert.deepStrictEqual(g().vars[2], [{ kind: 'REV', w: 1 }, { kind: 'SHIFT', n: 3, w: 0 }]); lints('GENRE THEMES, variations under two themes');
+    assert.deepStrictEqual(g().vars[2], [{ kind: 'REV', w: 1 }, { kind: 'SHIFT', n: 3, w: 0 }]); lints('GENRE VARY, variations under two themes');
     C.exec('design.genre.var.remove', { t: 2, v: 1 }); assert.deepStrictEqual(g().vars[2], [{ kind: 'SHIFT', n: 3, w: 0 }], 'one deleted');
-    C.exec('design.genre.view', { value: 0 }); H.frames(2); lints('GENRE PARTS, with variations');
+    C.exec('design.genre.view', { value: 0 }); H.frames(2); lints('GENRE SKETCH, with variations');
     U.design.g = null; U.design.gdirty = 0; U.design.gview = 0;
   };
   // the song's rules and the seed (section 49): a form of the genre's own, what each theme plays in it, the chance; the
@@ -924,20 +955,23 @@ module.exports = (H, assert) => {
   T['design: GENRE SONG and ABOUT: a form of its own, variations by section, the seed making the same song, the metadata saved and loaded'] = async () => {
     const band = L.band(), g = () => U.design.g, NAME = 'TEST SONGMAKER';
     for (const p of (L.user.genres || []).slice()) await C.exec('design.genre.remove', { name: p.name }, { confirmed: true });
-    H.page('design'); C.exec('design.tool', { value: 0 }); C.exec('design.genre.open', { name: 'HOUSE' }); C.exec('design.genre.view', { value: 2 }); H.frames(2);
-    assert(H.hit('dg.sadd') && H.hit('dg.vary') && H.hit('dg.seed') && H.hit('dg.reseed'), 'SONG: ADD, VARY, SEED, NEW SEED'); lints('GENRE SONG, the FORM\'s');
-    C.exec('design.genre.sec.fill'); assert(g().sections.length >= 6 && g().sections[0].role === 'INTRO', 'the form to change: ' + g().sections.length); H.frames(2); lints('GENRE SONG, its own form');
+    H.page('design'); C.exec('design.tool', { value: 0 }); C.exec('design.genre.open', { name: 'HOUSE' }); C.exec('design.genre.view', { value: 0 }); H.frames(2);
+    assert(H.hit('dg.sadd') && H.hit('dg.sfill'), 'SKETCH: ADD, EDIT FORM'); lints('GENRE SKETCH, the FORM\'s');
+    C.exec('design.genre.view', { value: 1 }); H.frames(2);
+    assert(H.hit('dg.vary') && H.hit('dg.seed') && H.hit('dg.reseed'), 'VARY: VARY, SEED, NEW SEED'); lints('GENRE VARY, the FORM\'s');
+    C.exec('design.genre.sec.fill'); assert(g().sections.length >= 6 && g().sections[0].role === 'INTRO', 'the form to change: ' + g().sections.length);
+    C.exec('design.genre.view', { value: 0 }); H.frames(2); lints('GENRE SKETCH, its own form');
     C.exec('design.genre.sec.clear'); assert(!('sections' in g()));
     C.exec('design.genre.var.add', { t: 0, kind: 'UP', n: 2 }); C.exec('design.genre.var.add', { t: 2, kind: 'THIN', n: 1 });
     C.exec('design.genre.sec.add', { role: 'intro', bars: 4 }); C.exec('design.genre.sec.add', { role: 'VERSE', bars: 8, reps: 2 }); C.exec('design.genre.sec.add', { role: 'CHORUS', bars: 8 }); C.exec('design.genre.sec.add', {});
     assert.deepStrictEqual(g().sections.map(q => [q.role, q.bars, q.reps]), [['INTRO', 4, 1], ['VERSE', 8, 2], ['CHORUS', 8, 1], ['CHORUS', 0, 1]]);
-    H.frames(2); assert(H.hit('dg.suse2.0'), 'what each theme plays, a choice a section');
+    C.exec('design.genre.sec.pick', { i: 2 }); C.exec('design.genre.seq', { t: 0, v: 0 }); H.frames(2); assert(H.hit('dg.suse'), 'what the chosen section plays of the open theme');
     C.exec('design.genre.sec.use', { i: 2, t: 0, value: 2 }); C.exec('design.genre.sec.use', { i: 2, t: 2, value: 1 }); C.exec('design.genre.sec.use', { i: 0, t: 0, value: 1 });
     assert.deepStrictEqual(g().sections[2].use, [1, -1, 0, -1], 'the chorus: the bass UP 2, the keys any, the lead its theme, the drums any');
     C.exec('design.genre.sec.bars', { i: 3, value: 1 }); C.exec('design.genre.sec.keep', { i: 3, value: 2 }); C.exec('design.genre.sec.move', { i: 3, by: -1 });
     assert.deepStrictEqual([g().sections[2].bars, g().sections[2].keep, g().sections[3].role], [1, 50, 'CHORUS']);
     C.exec('design.genre.sec.remove', { i: 2 }); C.exec('design.genre.vary', { value: 100 }); C.exec('design.genre.seed', { value: 42 }); H.frames(2);
-    lints('GENRE SONG, four sections');
+    lints('GENRE VARY, four sections');
     // the seed: the same song each time; its form as the screen says it
     const f = A.designGenreForm(); assert.deepStrictEqual(f.secs.map(s => [s.role, s.bars]), [['INTRO', 4], ['VERSE', 8], ['VERSE', 8], ['CHORUS', 8]], 'the form: ' + JSON.stringify(f.secs));
     assert.deepStrictEqual([f.secs[0].vars[0], f.secs[3].vars[0], f.secs[3].vars[2]], [0, 1, 0], 'what the sections asked for');
@@ -951,13 +985,13 @@ module.exports = (H, assert) => {
     // NEW SEED: the next seed, heard
     await C.exec('design.genre.reseed'); for (let i = 0; i < 3; ++i) { H.frames(1); await H.tick(2); }
     assert.deepStrictEqual([U.design.gseed, M.song.band.seed, M.song.band.genre], [43, 43, NAME], 'heard at seed 43');
-    C.exec('design.genre.view', { value: 3 }); H.frames(2);
+    C.exec('design.genre.view', { value: 4 }); H.frames(2);
     assert(H.hit('dg.practice') && H.hit('dg.tuning')); lints('GENRE RULES');
     C.exec('design.genre.tuning', { value: window.S88D.TUNINGS.findIndex(t => t.name === 'MEANTONE') });
     C.exec('design.genre.practice', { value: 1 });
     C.exec('design.genre.pick', { f: 'plan', value: Object.keys(L.band().FORMS).indexOf('RONDO') });
     // ABOUT: year, place, tempo range, tags, notes
-    C.exec('design.genre.view', { value: 5 }); H.frames(2);
+    C.exec('design.genre.view', { value: 6 }); H.frames(2);
     assert(['dg.year', 'dg.place', 'dg.lo', 'dg.hi', 'dg.tags', 'dg.notes'].every(id => H.hit(id)), 'ABOUT\'s fields'); lints('GENRE ABOUT');
     C.exec('design.genre.year', { value: 1987 }); C.exec('design.genre.place', { value: 'a warehouse by the river' }); C.exec('design.genre.tags', { value: 'late, four on the floor,, ' });
     C.exec('design.genre.notes', { value: 'Kick on every beat.' }); C.exec('design.genre.range', { f: 'lo', value: 118 }); C.exec('design.genre.range', { f: 'hi', value: 126 });
@@ -980,7 +1014,7 @@ module.exports = (H, assert) => {
     const band = L.band(), g = () => U.design.g, S = A.designGenreSeq, D = A.DESIGN_GENRE, NAME = 'TEST RULEMAKER';
     for (const p of (L.user.genres || []).slice()) await C.exec('design.genre.remove', { name: p.name }, { confirmed: true });
     H.page('design'); C.exec('design.tool', { value: 0 }); C.exec('design.genre.blank'); C.exec('design.genre.seq', { t: 3, v: 0 }); H.frames(2);
-    assert(H.hit('dg.dbig') && H.hit('dg.sq3.0') && H.hit('dg.add3'), 'the drums on THEMES: the grid, the list, +'); lints('GENRE THEMES, the drums');
+    assert(H.hit('dg.dbig') && H.hit('dg.sq3.0') && H.hit('dg.add3'), 'the drums on VARY: the grid, the list, +'); lints('GENRE VARY, the drums');
     // the drums by click: a hit, an accent, nothing
     const hb = H.hit('dg.dbig'), at = (c, l) => [hb.x + (c + 0.5) * hb.w / 16, hb.y + (D.LANES.indexOf(l) + 0.5) * hb.h / 8];
     H.click(...at(3, 'T')); assert.strictEqual(g().drums.T[3], 'x', 'a hit'); H.click(...at(3, 'T')); assert.strictEqual(g().drums.T[3], 'X', 'an accent');
@@ -989,14 +1023,14 @@ module.exports = (H, assert) => {
     C.exec('design.genre.var.add', { t: 3, kind: 'FILL', n: 1 }); H.frames(2);
     assert.deepStrictEqual([U.design.gt, U.design.gv, g().vars[3][0].kind], [3, 1, 'FILL'], 'FILL added, open');
     const fl = band.lanesOf(S.seqText(g(), 3, 1)); assert(/x/.test(fl.S.slice(12)) && /x/.test(fl.T.slice(12)) && !/x/.test(fl.H.slice(12)), 'a roll on the last beat, the hats out: ' + JSON.stringify(fl));
-    assert.strictEqual(C.exec('design.genre.var.add', { t: 3, kind: 'UP' }), false, 'the drums go up no degrees'); lints('GENRE THEMES, a drum variation');
+    assert.strictEqual(C.exec('design.genre.var.add', { t: 3, kind: 'UP' }), false, 'the drums go up no degrees'); lints('GENRE VARY, a drum variation');
     H.frames(2); H.click(...at(0, 'B')); assert.deepStrictEqual([g().vars[3][0].kind, band.lanesOf(g().vars[3][0].text).B[0]], ['EDIT', 'x'], 'a click on it: written down');
     // a sequence heard alone, on its member's track (the engine's notes: the drums' pads)
     const heard = []; const was = A.hearPattern; A.hearPattern = (t, p) => heard.push([t, p]);
     try { H.click(...H.center(H.hit('dg.listen'))); C.exec('design.genre.listen', { t: 0, v: 0 }); } finally { A.hearPattern = was; }
     assert(heard.length === 2 && heard[0][1].notes.every(x => x.n >= 0 && x.n < 8) && heard[1][1].notes.length > 0 && heard[1][1].notes.every(x => x.n > 20), 'the drums\' pads, then the bass\'s notes: ' + JSON.stringify(heard.map(h => h[1].notes.length)));
     // RULES: a variation each bar, the length, the sections it must have, no repeats, the energy, the key change
-    C.exec('design.genre.var.add', { t: 2, kind: 'UP', n: 2 }); C.exec('design.genre.vary', { value: 50 }); C.exec('design.genre.view', { value: 3 }); H.frames(2);
+    C.exec('design.genre.var.add', { t: 2, kind: 'UP', n: 2 }); C.exec('design.genre.vary', { value: 50 }); C.exec('design.genre.view', { value: 4 }); H.frames(2);
     assert(['dg.each', 'dg.curve', 'dg.lift', 'dg.blo', 'dg.bhi', 'dg.norep', 'dg.must0'].every(id => H.hit(id)), 'RULES\' controls'); lints('GENRE RULES');
     C.exec('design.genre.each', { value: 1 }); C.exec('design.genre.span', { f: 'lo', value: 72 }); C.exec('design.genre.span', { f: 'hi', value: 96 });
     H.click(...H.center(H.hit('dg.must3'))); C.exec('design.genre.norep', {}); C.exec('design.genre.curve', { value: 1 }); C.exec('design.genre.lift', { value: 3 });
@@ -1057,7 +1091,7 @@ module.exports = (H, assert) => {
   T['design: River form keeps named parts across a break and gives the lead a late entrance'] = async () => {
     const name = 'RIVER TEST', previous = U.band.genre;
     H.page('design'); C.exec('design.tool', { value: 0 }); C.exec('design.genre.open', { name: 'SYNTHPOP' });
-    C.exec('design.genre.view', { value: 4 }); H.frames(2);
+    C.exec('design.genre.view', { value: 5 }); H.frames(2);
     assert(H.hit('dg.river'));
     await C.exec('design.genre.codeExample', { river: true });
     const rules = await A.designGenreRules(); assert(rules && !rules.error, rules?.error);
@@ -1150,7 +1184,7 @@ module.exports = (H, assert) => {
   T['design: GENRE CODE: sections, variation and bar hooks in SPL, the preview and the song with them, a mistake shown'] = async () => {
     const band = L.band(), g = () => U.design.g, NAME = 'TEST CODEMAKER';
     for (const p of (L.user.genres || []).slice()) await C.exec('design.genre.remove', { name: p.name }, { confirmed: true });
-    H.page('design'); C.exec('design.tool', { value: 0 }); C.exec('design.genre.blank'); C.exec('design.genre.view', { value: 4 }); H.frames(2);
+    H.page('design'); C.exec('design.tool', { value: 0 }); C.exec('design.genre.blank'); C.exec('design.genre.view', { value: 5 }); H.frames(2);
     assert(H.hit('dg.code') && H.hit('dg.cex'), 'CODE: the editor, EXAMPLE'); lints('GENRE CODE, empty');
     const TX = window.S88Text;
     H.clickId('dg.code'); TX.selectAll(K.edit); H.type('def sec'); H.key('Tab');

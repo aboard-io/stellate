@@ -59,7 +59,7 @@ module.exports = (H, assert) => {
     ['FORM', () => { C.exec('section.select', { k: 0 }); H.page('arrange'); C.exec('arrange.view', { v: 2 }); }],
     ['PERFORM', () => { C.exec('section.select', { k: 0 }); H.page('perform'); }],
     ['DJ', () => { H.page('dj'); }, null, 'the decks, not the song'],
-    ['GENRE', () => { H.page('design'); C.exec('design.tool', { value: 0 }); C.exec('design.genre.open', { name: 'DISCO' }); U.design.gview = 0; }, null, 'a draft genre, not the song'],
+    ['GENRE', () => { H.page('design'); C.exec('design.tool', { value: 0 }); C.exec('design.genre.open', { name: 'DISCO' }); U.design.gview = 3; }, null, 'a draft genre, not the song'],
     ['PALETTE', () => { H.page('vid'); C.exec('vid.view', { value: 8 }); C.exec('paint.slot', { value: 0 }); C.exec('paint.panel', { key: 'PALETTE' }); }],
   ];
   T['cube pages: every page\'s cube has EXPAND at its corner; it lays the cube over the page, the lints hold; a typed value one undo step, Shift drags a tenth, Escape closes'] = async () => {

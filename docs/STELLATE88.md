@@ -7553,6 +7553,27 @@ the draft's own `design.genre.undo` and `redo` (a drag one step, by its `drag` k
 `prog(i, name, chords)`, `dropprog(i)`, `theme(chair, i, name, line)`, `drumbar(i, name, lanes)` and, after a
 section, `sectionplays(progression, bass, keys, lead, drums)` by name ("" the default, "ANY").
 
+**SKETCH, the page of it** (2026-12-15; `ui/os/hires/pages/v-design-genre.js`). GENRE DESIGN opens on SKETCH, the
+sketch song on one screen; the old PARTS, THEMES and SONG views and their form table are gone. Across the top the
+FORM: a block a section as wide as its bars (`V.sectionBlock`, ARRANGE's), coloured by role (INTRO, OUTRO, TAG, BREAK
+t4; VERSE, HEAD t5; BRIDGE, BUILD, SOLO t6; CHORUS, DROP t7), dithered when its chance is under 100; a click chooses
+it (`sec.pick`), a drag moves it (`sec.to`), its right edge its bars (`sec.size`), + adds one; over it the chosen
+section's role, bars, times, chance, HEAR, COPY and DELETE. Under the blocks, the chords each section plays
+(`V.chordBlock`, CHORDS' lane block), a chord's beats rounded to half bars as the band plays them. A genre with no form
+of its own shows the form it plays now, outlined (`A.designGenreParts.formSecs`): the first touch makes it its own
+(`sec.fill`). Below, what the chosen section plays: its PROGRESSION (chord blocks: drag up or down for the degree, the
+right edge for its beats, a click for the degree, the quality or DELETE; + and TYPE), its three themes (BASS, KEYS,
+LEAD, each a step grid in its chair's track colour, ORANGE, YELLOW, GREEN, with its one-or-two-bar button) and its
+DRUMS (RED). Down the right, PARTS: the genre's progressions, each chair's themes and its drum bars, each a list with
+a small picture of the part and ANY last; a click gives the chosen section that part (`sec.prog / tune / beat`), +
+a copy of the one it plays (given to it), RENAME and DELETE beside. Each gesture is one step of the draft's undo.
+The grids are one toolkit control, `K.stepGrid` (ui/os/toolkit/kit.js): whole-pixel cells, a beat's first step
+lighter, a line between bars, holds joined, a variation's source outlined, a drag painting a column at a time. The
+other views a tab away: VARY (the sequence list, a variation's kind, amount and weight, its grid, what the chosen
+section plays of it; VARY, SEED, NEW SEED and the song the seed makes), CAST (TEMPO and SWING as numbers, every
+choice, the sounds), FEEL (the cube), RULES, CODE, ABOUT. Tests: tests/ui/design.js (GENRE DESIGN: a section chosen, a
+second progression and lead theme by clicks, a section's edge dragged, one undo each; GENRE VARY; GENRE FEEL and CAST).
+
 **GENRE DESIGN** (2026-12-10, roadmap DESIGN step 5; `ui/os/app/design-genre.js`, its commands;
 `ui/os/hires/pages/v-design-genre.js`). A genre of your own, for COMPOSE to write songs from. A genre is what
 `ui/genres.json` holds for each of the factory's 516: drum lanes (K S C H O T R B: kick, snare, clap, hat, open hat,

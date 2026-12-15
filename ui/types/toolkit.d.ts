@@ -546,6 +546,13 @@ interface SliderOpts extends BarOpts {
   /** the value after the bar typed: a click opens it */
   typed?: boolean;
 }
+/** K.stepGrid's: the grid, what each cell holds ('' 'x' 'X' '-'), the gesture */
+interface StepGridOpts {
+  cols: number; rows: number; steps?: number; starts?: number[]; col?: Colour;
+  cell(c: number, r: number): string; ghost?(c: number, r: number): boolean;
+  down?(c: number, r: number, key: string): void; drag?(c: number, r: number, key: string): void; up?(): void;
+  lane?: boolean; cmd?: string; cmds?: string[]; tip?(c: number, r: number): string; tipAll?: string;
+}
 interface ListOpts {
   /** rows that are no control (a picture spanning several rows, HELP's): no region of their own */
   bare?: (i: number) => boolean;
@@ -832,6 +839,8 @@ interface S88KitApi {
   /** rows that crossed their list's bevel (the toolkit's own test) */
   rowLint: Map<string, { id: string; rect: number[]; well: number[] }>;
   list(id: string, x: number, y: number, w: number, h: number, o: ListOpts): ListScroll;
+  /** a step grid: cols steps by rows lanes, what is in each cell, painted by a press and a drag (GENRE DESIGN's themes and drum bars) */
+  stepGrid(id: string, x: number, y: number, w: number, h: number, o: StepGridOpts): Rect & { cw: number, ch: number };
   /** a scroll bar's thickness */
   SB(): number;
   bars: BarRecord[];

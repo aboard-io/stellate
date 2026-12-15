@@ -22,7 +22,7 @@
     {
       "name": "HEAR IT AND SAVE",
       "where": "the top of the middle",
-      "text": "HEAR IT makes a song from your draft and starts playback. Use UNDO in COMPOSE to bring the previous song back. SAVE keeps the genre. CHANGED means you have unsaved edits. Switch between PARTS, THEMES, SONG, RULES, CODE and ABOUT to work on the same draft.",
+      "text": "HEAR IT makes a song from your draft and starts playback. Use UNDO in COMPOSE to bring the previous song back. SAVE keeps the genre. CHANGED means you have unsaved edits. The arrows beside SCRIPT undo and redo your edits to the draft. The tabs switch between SKETCH, VARY, CAST, FEEL, RULES, CODE and ABOUT, all on the same draft.",
       "cmds": [
         "design.genre.hear",
         "design.genre.save",
@@ -40,24 +40,24 @@
     },
     {
       "name": "DRUMS",
-      "where": "the middle",
-      "text": "A row a drum, a column a step: 16 steps a bar, or 12 in 3/4 and 12/8. Click a step for a hit, again for an accent (white), again for nothing. A drum with no hits is greyed. Changing the meter cuts or pads every lane and theme to the new number of steps.",
+      "where": "SKETCH, the bottom",
+      "text": "The drum bar the chosen section plays. A row a drum, a column a step: 16 steps a bar, or 12 in 3/4 and 12/8. Click a step for a hit, again for an accent, again for nothing. Drag along a row to paint the same. Changing the meter cuts or pads every lane and theme to the new number of steps.",
       "cmds": [
         "design.genre.drum"
       ]
     },
     {
       "name": "THEMES",
-      "where": "PARTS, under the drums",
-      "text": "Three small grids: bass, keys, lead. A row a degree of the scale, 9 at the top, 1 the chord's root, A to C below. Click for a note, again for a rest; the bottom row holds. EDIT opens the theme large on THEMES.",
+      "where": "SKETCH, over the drums",
+      "text": "Three grids: bass, keys, lead, each in its player's colour. A row a degree of the scale, 9 at the top, 1 the chord's root, A to C below. Click for a note, again for a rest. Drag right from a note to hold it on. The button in the title makes the theme one bar or two.",
       "cmds": [
         "design.genre.note"
       ]
     },
     {
       "name": "CHORDS",
-      "where": "the bottom of the middle",
-      "text": "A row for the verse, the chorus and the bridge. First how many bars the chords take before they come round: 2, 4 or 8. Then the chord of each bar, as a degree of the mode: I is the key's own chord, IV and V the usual others. The CHORDS setting says how rich each chord is.",
+      "where": "SKETCH, under the form",
+      "text": "The progression the chosen section plays, a block a chord, as wide as its beats. Drag a chord up or down to change its degree: I is the key's own chord, IV and V the usual others. Drag its right edge to make it longer or shorter, by half bars. Click it to pick its degree or its quality, or to delete it. + adds a chord, TYPE types them all as numerals.",
       "cmds": [
         "design.genre.bars",
         "design.genre.cycle"
@@ -65,8 +65,8 @@
     },
     {
       "name": "FEEL, SETTINGS AND SOUNDS",
-      "where": "the right",
-      "text": "FEEL is a cube: TEMPO, SWING, DENSITY. The point is this genre; DENSITY thins or fills its own drums a hit at a time. The stones are genres: click one to add it to the set list, a path in PATHS; WANDER walks one, REC takes the genres a drag passes. SETTINGS: KEY, MODE, CHORDS, KIT; under MORE the rest, TEMPO and SWING as bars. SOUNDS: what each member plays.",
+      "where": "FEEL and CAST",
+      "text": "FEEL is a cube: TEMPO, SWING, DENSITY. The point is this genre. DENSITY thins or fills its own drums a hit at a time. The stones are genres: click one to add it to the set list, a path in PATHS. WANDER walks one, REC takes the genres a drag passes. CAST has TEMPO and SWING as numbers, every setting, and what each member plays.",
       "cmds": [
         "design.genre.density",
         "design.genre.wander",
@@ -80,12 +80,18 @@
       "name": "TUNING, ENSEMBLE AND TRADITION",
       "where": "the right, under the settings",
       "text": "TUNING tunes the whole song with a preset from CHORDS. ENSEMBLE says how the players share space: a drone under the voice, lead and keys taking turns, or interlocking between each other's notes. In a script, tradition() groups related genres in the catalogue, dice_score() plays a printed historical score instead, and motion_insert() moves one member's insert between two amounts.",
-      "cmds": ["design.genre.tuning", "design.genre.practice", "design.genre.tradition", "design.genre.score", "design.genre.motion"]
+      "cmds": [
+        "design.genre.tuning",
+        "design.genre.practice",
+        "design.genre.tradition",
+        "design.genre.score",
+        "design.genre.motion"
+      ]
     },
     {
       "name": "THEMES AND VARIATIONS",
-      "where": "THEMES",
-      "text": "Left: each theme, the drums, and their variations; + adds one: UP, SHIFT, THIN, ORN, REV, FILL (a drum roll), EDIT (a copy). Right: the one picked, large. Click a note, drag right to hold it, click again for a rest; a drum step goes hit, accent, off. WEIGHT: how often. The speaker plays it alone. TEXT types it. - and + zoom.",
+      "where": "VARY",
+      "text": "Left: each theme, the drums, and their variations. + adds one: UP, SHIFT, THIN, ORN, REV, FILL (a drum roll), EDIT (a copy). Right: the one picked, on a grid, what it was made from outlined. Click a note, drag right to hold it, click again for a rest. A drum step goes hit, accent, off. WEIGHT: how often. The speaker plays it alone. TEXT types it. IN picks what the chosen section plays of it.",
       "cmds": [
         "design.genre.seq",
         "menu.genreVar",
@@ -105,8 +111,8 @@
     },
     {
       "name": "SONG",
-      "where": "SONG",
-      "text": "How a song is made. VARY: the chance a section plays a variation, picked by weight. SEED: the same seed makes the same song; NEW SEED makes and plays the next. FORM: a row a section (role, bars, times in a row, chance it plays, what each theme plays: ANY, the theme or one variation). FROM FORM starts from the FORM setting's sections; CLEAR goes back to it. On the right, the song the seed makes.",
+      "where": "VARY, the top, and SKETCH's form",
+      "text": "How a song is made. VARY: the chance a section plays a variation, picked by weight. SEED: the same seed makes the same song. NEW SEED makes and plays the next. Beside them, the song the seed makes. Over the form: the chosen section's role, bars, times in a row and the chance it plays. EDIT FORM makes the form shown your own to change.",
       "cmds": [
         "design.genre.vary",
         "design.genre.seed",
@@ -125,8 +131,8 @@
     },
     {
       "name": "A SKETCH SONG",
-      "where": "the form and its parts",
-      "text": "A genre can hold many named progressions, themes for each chair and drum bars. Each section says which it plays: its default (the progression of its role, the first theme, the first bar), one by name, or ANY for the dice. NEW copies the one showing. A chord has a degree, a quality and its beats. Drag a section to move it or its end to resize it. A drag is one undo step.",
+      "where": "SKETCH",
+      "text": "The genre as a song sketch on one screen. Across the top, the form: a block a section, in its role's colour. Click one to choose it, drag it to move it, drag its right end to resize it. Under it, the chords each plays. PARTS, down the right: click a progression, theme or drum bar to give it to the chosen section. + makes a copy to change. A drag is one undo step.",
       "cmds": [
         "design.genre.prog.add",
         "design.genre.prog.set",
@@ -274,8 +280,8 @@
       "title": "Write a bass line",
       "steps": [
         "Open a genre, or click NEW.",
-        "On PARTS, click EDIT over BASS: the bass theme opens large on THEMES.",
-        "Click the row of 1 where the bass plays the chord's root; drag right to hold it.",
+        "In the form, click the section to write it for. In PARTS, click + beside BASS for a theme of its own.",
+        "In BASS, click the row of 1 where the bass plays the chord's root. Drag right to hold it.",
         "Click the row of 5, or of A below the root, for the notes between.",
         "Click HEAR IT: the line follows the chords."
       ]
@@ -283,19 +289,20 @@
     {
       "title": "Change the chords of the chorus",
       "steps": [
-        "In CHORDS, on the CHORUS row, pick 4 BARS.",
-        "Click a bar's chord and pick its degree: try IV, V, I, I.",
+        "In the form, click a CHORUS.",
+        "In PARTS, click + beside PROGRESSIONS: a copy for the chorus alone.",
+        "Drag its chords up or down: try IV, V, I, I.",
         "Click HEAR IT and listen for the chorus."
       ]
     },
     {
       "title": "Vary a theme across a song",
       "steps": [
-        "On THEMES, click + beside LEAD and pick UP.",
-        "Click + again and pick EDIT; click notes on its grid.",
-        "On SONG, set VARY to 50%.",
-        "Click FROM FORM, then pick what the lead plays in each section.",
-        "Click HEAR IT; NEW SEED for another song."
+        "On VARY, click + beside LEAD and pick UP.",
+        "Click + again and pick EDIT, then click notes on its grid.",
+        "Set VARY to 50%.",
+        "On SKETCH, click EDIT FORM, choose a section, then on VARY pick what the lead plays IN it.",
+        "Click HEAR IT, then NEW SEED for another song."
       ]
     },
     {

@@ -611,6 +611,8 @@ interface S88AppApi {
   designGenreParts: {
     PROG_NAMES: string[]; CHAIRS: string[]; PART_MAX: number; chordsOf(text: string): BandGenreChord[] | null; chordsText(chords: BandGenreChord[], bpb: number): string;
     partsOf(g: BandGenre): BandGenreParts; selSec(): number; playsOf(i: number): BandSectionParts | null;
+    /** the sections FROM THE FORM would give the genre (its FORM's, its chances kept) */
+    formSecs(g: BandGenre): BandGenreSection[];
   };
   /** the song HEAR IT makes at GENRE DESIGN's seed: its sections, bars, tempo, and each theme's variation (0 the theme) */
   designGenreForm(): BandFormShown | null;
