@@ -193,7 +193,7 @@
     {
       "name": "THE SINGER",
       "where": "the middle panel of a wide VOICE card",
-      "text": "Who sings (VOICE), how (STYLE: CLASSICAL, POP or one of POP's six) and the GLOTTIS that makes the tone. STYLE decides when the vibrato comes, the scoops and falls, the fry and the ring. The throat: TRACT LENGTH, RD, EFFORT, RING, OPEN, TONGUE, NASAL, GROWL, FRY and VOWEL. The pitch: the vibrato (VIB RATE, VIB EVEN, VIB DEPTH), SCOOP, OVERSHOOT, WHISTLE and its HARMONIC. SPEED is how fast the words go. A WAVE glottis adds GLOTTIS WAVE and WAVE POS.",
+      "text": "Who sings (VOICE), how (STYLE: CLASSICAL, POP or one of POP's six) and the GLOTTIS that makes the tone. STYLE sets vibrato timing, scoops, falls, fry and ring. The throat: TRACT LENGTH, RD, EFFORT, RING, OPEN, TONGUE, NASAL, GROWL, FRY and VOWEL. The pitch: VIB RATE, VIB EVEN, VIB DEPTH, SCOOP, OVERSHOOT, WHISTLE and its HARMONIC. SPEED paces the words. A WAVE glottis adds two more.",
       "cmds": [
         "voice.type",
         "voice.style",
