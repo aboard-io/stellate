@@ -18,7 +18,7 @@
 #include "Model.h"
 
 #ifdef BRASS_FIT // (tools/brass_play.cpp: the tables and the second mode set from outside, to fit them)
-extern double brassFitLipr, brassFitTune, brassFitR2, brassFitK2, brassFitKick, brassFitKickT, brassFitQ, brassFitHvn;
+extern double brassFitLipr, brassFitTune, brassFitR2, brassFitK2, brassFitKick, brassFitKickT, brassFitQ, brassFitHvn, brassFitUp;
 #endif
 
 namespace s88 {
@@ -345,7 +345,11 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     // the higher slots
     const float B = clip(c.pos, 0, 1) * (0.65f + 0.35f * vel);
     const double up = s88m::pow(target / (fp * 4), 0.35);
-    S.pmT = float((H.pm * 1.4 * B * B) * (up < 1 ? 1 : up > 2.2 ? 2.2 : up));
+    double upLo = 0.8; // (the low slots blown a little less: more, and the loudest breath tips them sharp off their slots)
+#ifdef BRASS_FIT
+    if (brassFitUp > 0) upLo = brassFitUp;
+#endif
+    S.pmT = float((H.pm * 1.4 * B * B) * (up < upLo ? upLo : up > 2.2 ? 2.2 : up));
     S.flT = clip(o.breath / 100, 0, 1);
     S.hv = first ? S.hvT : S.hv;
     // the lips' rest opening and give: tighter (less) for the higher slots
