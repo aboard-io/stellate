@@ -1,8 +1,9 @@
 // STELLATE 88 page: STUDIOS. Closed, the studios as big tiles: the rooms (a lesson each: East Coast, Fux), the loop
 // studios (Acid, Pulse) and the editor studios (Tape, Oscillator, Grains, Loss). Open, a room: its surface (the rack,
 // drawn big, or the counterpoint roll), the few knobs it chose drawn big beside it, and the lesson along the bottom:
-// GOAL, SHOW, DO, RECAP. The lesson's logic and the room's commands are os/app/rooms.js; the room itself is SPL
-// (ui/spl/studios/NAME.spl, use "room").
+// the one thing to do now, how far it has got, and GOOD when it is done (the counterpoint room's: GOAL, SHOW, DO,
+// RECAP). LEAVE is always at the right end of the header. The lesson's logic and the room's commands are
+// os/app/rooms.js; the room itself is SPL (ui/spl/studios/NAME.spl, use "room").
 (function () {
 'use strict';
 const G = window.S88G, K = window.S88K, V = window.S88V, A = window.S88App, C = window.S88C, U = window.S88State.U, M = window.S88;
@@ -53,13 +54,13 @@ function room(r) {
   const icon = (A.roomTiles().find(t => t.id === U.room.id) || { icon: 'studioEast' }).icon;
   const st0 = /** @type {any} */ (A.roomStep()), writing = spec.surface === 'band' && !!st0 && !!st0.section && st0.part != null;
   // what the room shows now: a surface of its own (mix, chords, form: v-room-surfaces.js), listening, writing a part
-  // (that alone, big), or the room whole. The header's actions follow it: LEAVE always, the rest where they apply
-  const own = !U.room.finished && V.roomViews && V.roomViews[spec.surface], ear = !U.room.finished && spec.surface === 'ear', part = writing && lessonOn && !U.room.finished;
-  const leave = { id: 'room.leave', cmd: 'room.leave', label: 'LEAVE' };
+  // (that alone, big), or the room whole. The header's actions follow it, and LEAVE is always the last, at its right end
+  const own = V.roomViews && V.roomViews[spec.surface], ear = spec.surface === 'ear', part = writing && lessonOn;
+  const leave = { id: 'room.leave', cmd: 'room.leave', label: 'LEAVE', icon: 'left' };
   const c = V.header(r, spec.title, icon, { actions: own || ear ? [leave]
-    : part ? [leave, { id: 'room.lesson', cmd: 'room.lesson', label: 'ALL TOOLS', tip: 'Every tool of NOTES, and the lesson put away' }]
-    : [{ id: 'room.copyBtn', cmd: 'room.copy', label: 'MAKE YOUR OWN' }, spec.surface === 'rack' && { id: 'room.freshBtn', cmd: 'room.fresh', label: 'START FRESH' }, leave,
-      { id: 'room.lesson', cmd: 'room.lesson', label: 'LESSON' }, { id: 'room.edit', cmd: 'room.edit', label: 'OPEN IN EDITOR', primary: true }] });
+    : part ? [{ id: 'room.lesson', cmd: 'room.lesson', label: 'ALL TOOLS', tip: 'Every tool of NOTES, and the lesson put away' }, leave]
+    : [{ id: 'room.copyBtn', cmd: 'room.copy', label: 'MAKE YOUR OWN' }, spec.surface === 'rack' && { id: 'room.freshBtn', cmd: 'room.fresh', label: 'START FRESH' },
+      { id: 'room.lesson', cmd: 'room.lesson', label: 'LESSON' }, { id: 'room.edit', cmd: 'room.edit', label: 'OPEN IN EDITOR' }, leave] });
   if (own) { V.spot = r; return V.roomViews[spec.surface](spec, c.x, c.y, c.w, c.h); }
   if (ear) { V.spot = r; return listen(spec, c.x, c.y, c.w, c.h); } // (listening: the question, big buttons, nothing else)
   if (part) { V.spot = r; return write(spec, st0, c.x, c.y, c.w, c.h); } // (the rest of the window dimmed)
@@ -83,16 +84,14 @@ function knobs(spec, x, y, w, h) {
   const part = (spec.parts || []).find((/** @type {{ track: number }} */ q) => U.room.progs && U.room.progs[q.track] === U.room.prog);
   K.label('room.knobsHead', x + 8, y + 10, w - 16, part ? String(part.label).toUpperCase() + ' KNOBS' : 'BIG KNOBS', 'g10', 'small');
   const list = /** @type {{ module: string, knob: string, label: string, lo?: number, hi?: number }[]} */ (spec.knobs || []);
-  const cell = Math.min(92, Math.floor((h - 22) / Math.max(1, Math.ceil(list.length / 2)))), cw = Math.floor((w - 8) / 2);
+  const own = !spec.steps, ph = own ? 34 : 0; // (no sequencer: its PLAY under the knobs)
+  const cell = Math.min(92, Math.floor((h - 22 - ph) / Math.max(1, Math.ceil(list.length / 2)))), cw = Math.floor((w - 8) / 2);
+  if (own) K.button('room.playKnobs', x + 6, y + h - 30, w - 12, 24, { cmd: 'room.play', label: A.playing() ? 'STOP' : 'PLAY', icon: A.playing() ? 'stop' : 'play', font: 'ui' });
   list.forEach((b, i) => {
     const k = A.roomKnob(b.module, b.knob); if (!k) return;
     const kx = x + 4 + (i % 2) * cw, ky = y + 22 + Math.floor(i / 2) * cell, cx = kx + cw / 2, cy = ky + 26, R = 20;
-    // its travel: the room's own (knobrange), else the module's, and where that is a bare number's (any value at all)
-    // nought to twice where it stood, so the whole turn of the knob is worth having
-    const wild = k.max - k.min > 1e4, key = U.room.id + ':' + i; if (wild && b.hi == null && !travel.has(key)) travel.set(key, 2 * Math.max(Math.abs(k.def || 0), Math.abs(k.value || 0), 1));
-    const lo = b.lo != null ? +b.lo : wild ? 0 : k.min, hi = b.hi != null ? +b.hi : wild ? /** @type {number} */ (travel.get(key)) : k.max;
-    const log = lo > 0 && hi / lo >= 20, at = (/** @type {number} */ v) => { v = clamp(v, lo, hi); return log ? Math.log(v / lo) / Math.log(hi / lo) : (v - lo) / ((hi - lo) || 1); };
-    const to = (/** @type {number} */ t) => { t = clamp(t, 0, 1); return log ? lo * Math.pow(hi / lo, t) : lo + (hi - lo) * t; };
+    // its travel: the room's own (knobrange), else the module's (os/app/rooms.js)
+    const tr = A.roomTravel(b, k), lo = tr.lo, hi = tr.hi, at = tr.at, to = tr.to;
     const t = at(k.value), a = (-135 + 270 * t) * Math.PI / 180;
     // the arc of its travel, lit up to where it is
     for (let q = 0; q <= 24; ++q) { const u = q / 24, aa = (-135 + 270 * u) * Math.PI / 180; G.disc(cx + Math.sin(aa) * (R + 6), cy - Math.cos(aa) * (R + 6), 1.6, u <= t ? 'amber' : 'g3'); }
@@ -109,7 +108,6 @@ function knobs(spec, x, y, w, h) {
   });
 }
 
-const travel = /** @type {Map<string, number>} */ (new Map());
 const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 /** the room's sequencer: sixteen big steps of its track's pattern, each a note (drag it up or down), a rest, a slide
  * and an accent, the way the little bass boxes are programmed; PLAY runs it round
@@ -261,39 +259,31 @@ function band(x, y, w, h) {
   }
 }
 
-/** writing a part: one sentence, one big grid, the buttons for now. The grid is the part's bar: the drummer's lanes
- * the genre uses (a faint mark where the genre puts its hits), or the notes of its scale where the part lives, the
- * key's note marked. A tap puts a note in or takes it out. Below, the one thing still missing, or that it fits
+/** writing a part: one sentence, one big grid, and the rule still to keep. The grid is the part's bar: the drummer's
+ * lanes the genre uses (a faint mark where the genre puts its hits), or the notes of its scale where the part lives,
+ * the key's note marked. A tap puts a note in or takes it out; the section plays round as you write
  * @param {any} spec @param {any} st @param {number} x @param {number} y @param {number} w @param {number} h */
 function write(spec, st, x, y, w, h) {
   G.fill(x, y - 6, w, h + 6, 'ink');
   const g = A.roomGenre(), pad = A.roomPad(); if (!g || !pad) return;
-  const part = st.part | 0, phase = U.room.phase, k = U.room.step, steps = /** @type {any[]} */ (spec.lesson), fit = A.roomFit() || { ok: false, says: [] };
+  const part = st.part | 0, show = U.room.phase === 'show', fit = A.roomFit() || { ok: false, says: [] };
   const col = /** @type {Colour} */ (['paper', 'mO', 'mB', 'mG'][part]);
-  // where you are: the section and the part, and how far through the song
-  K.label('room.write.what', x + 20, y + 18, w - 300, 'THE ' + st.section + ' · ' + A.band.ROLES[part], 'white', 'title');
-  const writes = steps.filter(s => s.section), at = writes.indexOf(steps[k]);
-  K.label('room.write.count', x + w - 260, y + 18, 150, 'PART ' + (at + 1) + ' OF ' + writes.length, 'g10', 'small');
-  G.fill(x + w - 260, y + 30, 150, 4, 'g3'); G.fill(x + w - 260, y + 30, Math.round(150 * (at + (U.room.done[k] ? 1 : 0)) / Math.max(1, writes.length)), 4, 'plus');
-  if (k > 0) K.button('room.backBtn', x + w - 100, y + 9, 84, 18, { cmd: 'room.back', label: 'BACK' });
-  // the one sentence for now
-  const say = phase === 'recap' ? steps[k].recap : phase === 'show' ? (U.room.said || 'Listen: this is how the band plays it.') : st.ask;
-  const font = G.wrap(say, w - 40, 'big').length <= 3 ? 'big' : 'ui', lines = G.wrap(say, w - 40, font).slice(0, 5), lh = font === 'big' ? 26 : 15;
-  lines.forEach((l, i) => K.elide('room.write.say' + i, x + 20, y + 54 + i * lh, w - 38, l, phase === 'show' ? 'g10' : 'white', font));
-  // the grid, below the words
-  const gx = x + 20 + 120, gy = y + 54 + lines.length * lh + 14, gw = w - 40 - 120, foot = 76, rows = pad.rows.length;
-  const rh = Math.max(18, Math.min(60, Math.floor((h - (gy - y) - foot - 10) / Math.max(1, rows)))), cw = Math.floor(gw / pad.steps);
-  const live = phase === 'goal' || phase === 'do' || phase === 'recap', ps = A.playStep(part), play = ps == null ? -1 : Math.floor(ps) % pad.steps;
+  const ty = V.roomTop(spec, x, y, w), by = V.roomButtons(spec, x, y, w, h, [
+    { id: 'room.write.play', cmd: 'room.play', label: A.playing() ? 'STOP' : 'PLAY', icon: A.playing() ? 'stop' : 'play' }, { id: 'room.write.example', cmd: 'room.example', label: 'HEAR THE BAND' }]);
+  // the grid, below the words; over the buttons, the rule still to keep
+  const missing = fit.says.find(t => t.startsWith('·')), foot = 34;
+  const gx = x + 20 + 120, gy = ty + 12, gw = w - 40 - 120, rows = pad.rows.length;
+  const rh = Math.max(16, Math.min(60, Math.floor((by - foot - 16 - gy) / Math.max(1, rows)))), cw = Math.floor(gw / pad.steps);
+  const ps = A.playStep(part), play = ps == null ? -1 : Math.floor(ps) % pad.steps;
   pad.rows.forEach((row, i) => {
     const ry = gy + i * rh;
-    K.elide('room.pad.l' + i, x + 8, ry + rh / 2, gx - 20 - x, row.label, row.root ? 'amber' : 'g11', 'title', 'right');
+    K.elide('room.pad.l' + i, x + 8, ry + rh / 2, gx - 20 - x, row.label, row.root ? 'amber' : 'g11', rh >= 22 ? 'title' : 'ui', 'right');
     for (let s = 0; s < pad.steps; ++s) {
       const cx = gx + s * cw;
       G.fill(cx + 2, ry + 2, cw - 4, rh - 4, s === play ? 'g5' : s % pad.beat === 0 ? 'g3' : 'g2');
       const r0 = row.ref[s % row.ref.length];
       if (r0 && r0 !== '.' && r0 !== '-') G.fill(cx + cw / 2 - 3, ry + rh / 2 - 3, 6, 6, 'g6'); // (where the genre puts a hit)
-      if (live) K.region(cx, ry, cw, rh, { id: 'room.pad.' + i + '.' + s, cursor: 'hand', tip: row.label + ', step ' + (s + 1),
-        click: () => { if (U.room.phase === 'goal') C.exec('room.try'); A.roomTap(row.n, s); } });
+      if (!show) K.region(cx, ry, cw, rh, { id: 'room.pad.' + i + '.' + s, cursor: 'hand', tip: row.label + ', step ' + (s + 1), click: () => A.roomTap(row.n, s) });
     }
     for (const q of pad.notes) if (q.n === row.n && q.s < pad.steps) {
       const len = pad.drum ? 1 : Math.max(1, Math.min(q.l || 1, pad.steps - q.s));
@@ -302,63 +292,27 @@ function write(spec, st, x, y, w, h) {
   });
   // the beats, numbered under the grid
   for (let s = 0; s < pad.steps; s += pad.beat) K.elide('room.pad.b' + s, gx + s * cw + 6, gy + rows * rh + 10, cw * pad.beat - 8, String(s / pad.beat + 1), 'g8', 'ui');
-  // below: the one thing missing, or that it fits; and the buttons for now
-  const by = y + h - foot + 14, missing = fit.says.find(t => t.startsWith('·'));
-  const hint = phase === 'goal' ? 'Hear it once, or start: tap the grid.' : phase === 'show' ? '' : fit.ok ? '✓ IT FITS ' + g.name : missing ? missing.slice(2) : '';
-  if (hint) G.wrap(hint, w - 520, 'big').slice(0, 2).forEach((l, i) => K.elide('room.write.hint' + i, x + 20, by + 12 + i * 26, w - 518, l, fit.ok && phase !== 'goal' ? 'plus' : 'amber', 'big'));
-  const bw = 150, bx = x + w - 20 - bw, B = (/** @type {string} */ id, /** @type {number} */ n, /** @type {any} */ o) => K.button(id, bx - n * (bw + 10), by + (o.primary ? 0 : 3), bw, o.primary ? 24 : K.H, o);
-  if (phase === 'goal') {
-    B('room.showBtn', 0, { cmd: 'room.show', label: 'SHOW ME', primary: true });
-    B('room.tryBtn', 1, { cmd: 'room.try', label: 'MY TURN' });
-  } else if (phase === 'do') {
-    B('room.write.play', 0, { cmd: 'room.play', label: A.playing() ? 'STOP' : 'PLAY', icon: A.playing() ? 'stop' : 'play', primary: !A.playing() });
-    B('room.write.example', 1, { cmd: 'room.example', label: 'HEAR THE BAND' });
-    B('room.showAgain', 2, { cmd: 'room.show', label: 'SHOW ME' });
-  } else if (phase === 'recap') {
-    B('room.nextBtn', 0, { cmd: 'room.next', primary: true, label: k >= steps.length - 1 ? 'FINISH' : 'NEXT' });
-    B('room.write.play', 1, { cmd: 'room.play', label: A.playing() ? 'STOP' : 'PLAY', icon: A.playing() ? 'stop' : 'play' });
-    B('room.redo', 2, { cmd: 'room.step', args: { k }, label: 'AGAIN' });
-  }
+  if (!show && !U.room.finished && missing) K.elide('room.write.hint', x + 20, by - 18, w - 40, 'STILL TO DO: ' + missing.slice(2), 'amber', 'title');
 }
 
-/** listening: one sentence, a big PLAY, the choices as big buttons, and how it went with the last one. SHOW ME
- * plays each choice and lights its button; your turn: hear, pick, the next one plays itself
+/** listening: one sentence, the choices as big buttons, and how the last pick went. SHOW ME plays each choice and
+ * lights its button; PLAY IT asks, and after a pick the next question plays by itself
  * @param {any} spec @param {number} x @param {number} y @param {number} w @param {number} h */
 function listen(spec, x, y, w, h) {
   G.fill(x, y - 6, w, h + 6, 'ink');
-  const e = A.roomEar(), steps = /** @type {any[]} */ (spec.lesson), k = U.room.step, s = steps[k], phase = U.room.phase; if (!e || !s) return;
-  K.label('room.ear.goal', x + 20, y + 18, w - 300, (k + 1) + ' OF ' + steps.length + ' · ' + s.goal.toUpperCase(), 'white', 'title');
-  G.fill(x + w - 260, y + 16, 150, 4, 'g3'); G.fill(x + w - 260, y + 16, Math.round(150 * U.room.done.filter(Boolean).length / steps.length), 4, 'plus');
-  if (k > 0) K.button('room.backBtn', x + w - 100, y + 9, 84, 18, { cmd: 'room.back', label: 'BACK' });
-  const say = phase === 'recap' ? s.recap : phase === 'show' ? 'Each one, once: ' + (U.room.said || '') : s.ask;
-  G.wrap(say, w - 40, 'big').slice(0, 3).forEach((l, i) => K.elide('room.ear.say' + i, x + 20, y + 54 + i * 26, w - 38, l, phase === 'show' ? 'g10' : 'white', 'big'));
+  const e = A.roomEar(), phase = U.room.phase; if (!e) return;
+  const ty = V.roomTop(spec, x, y, w), by = V.roomButtons(spec, x, y, w, h, [{ id: 'room.ear.play', cmd: 'room.ear.play', label: e.mine && e.c >= 0 ? 'PLAY IT AGAIN' : 'PLAY IT', icon: 'play' }]);
   // the choices: big, side by side; lit while SHOW ME plays one, green or amber after a pick
-  const n = e.choices.length, gap = 24, bw = Math.min(260, Math.floor((w - 40 - gap * (n - 1)) / n)), bh = 110, total = n * bw + (n - 1) * gap;
-  const bx0 = x + Math.floor((w - total) / 2), by = y + Math.floor(h / 2) - 30;
+  const n = e.choices.length, gap = 24, bw = Math.min(260, Math.floor((w - 40 - gap * (n - 1)) / n)), bh = Math.max(60, Math.min(110, by - ty - 110)), total = n * bw + (n - 1) * gap;
+  const bx0 = x + Math.floor((w - total) / 2), cy = Math.floor((ty + by) / 2) - bh / 2 - 16;
   const shown = e.mine && e.picked >= 0 && phase === 'do'; // (the last answer: your pick, and the right one)
   e.choices.forEach((ch, i) => {
     const lit = phase === 'show' && U.room.focus.includes(ch.label);
     const col = lit ? 'amber' : shown && i === e.was ? 'plus' : shown && i === e.picked ? 'rec' : undefined;
-    K.button('room.ear.pick' + i, bx0 + i * (bw + gap), by, bw, bh, { cmd: 'room.ear.pick', args: { i }, label: ch.label, icon: null, font: 'big', col, on: !!col });
+    K.button('room.ear.pick' + i, bx0 + i * (bw + gap), cy, bw, bh, { cmd: 'room.ear.pick', args: { i }, label: ch.label, icon: null, font: 'big', col, on: !!col });
   });
-  // under the choices: how the last went, and the count
-  const fy = by + bh + 40;
-  if (phase === 'do' && e.mine) {
-    if (shown) K.elide('room.ear.was', x, fy, w, e.ok ? '✓ YES: ' + e.choices[e.was].label : 'NO: THAT WAS ' + e.choices[e.was].label, e.ok ? 'plus' : 'amber', 'big', 'center');
-    K.elide('room.ear.count', x, fy + 32, w, e.right + ' OF ' + e.need + ' RIGHT', 'g10', 'title', 'center');
-  } else if (phase === 'goal') K.elide('room.ear.first', x, fy, w, 'Hear each one first, or start.', 'g10', 'big', 'center');
-  // the buttons for now
-  const b2 = 170, yb = y + h - 24 - 16, xr = x + w - 20 - b2, B = (/** @type {string} */ id, /** @type {number} */ n, /** @type {any} */ o) => K.button(id, xr - n * (b2 + 12), yb + (o.primary ? 0 : 3), b2, o.primary ? 24 : K.H, o);
-  if (phase === 'goal') {
-    B('room.showBtn', 0, { cmd: 'room.show', label: 'SHOW ME', primary: true });
-    B('room.ear.play', 1, { cmd: 'room.ear.play', label: 'START', icon: 'play' });
-  } else if (phase === 'do') {
-    B('room.ear.play', 0, { cmd: 'room.ear.play', label: 'PLAY IT AGAIN', icon: 'play', primary: true });
-    B('room.showAgain', 1, { cmd: 'room.show', label: 'HEAR EACH' });
-  } else if (phase === 'recap') {
-    B('room.nextBtn', 0, { cmd: 'room.next', primary: true, label: k >= steps.length - 1 ? 'FINISH' : 'NEXT' });
-    B('room.redo', 1, { cmd: 'room.step', args: { k }, label: 'AGAIN' });
-  }
+  // under the choices: how the last went
+  if (shown) K.elide('room.ear.was', x, cy + bh + 30, w, e.ok ? '✓ YES: ' + e.choices[e.was].label : 'NO: THAT WAS ' + e.choices[e.was].label, e.ok ? 'plus' : 'amber', 'big', 'center');
 }
 
 /** beside the band: the genre's kin and parents, a button each, to learn one of them next; and any genre at all
@@ -385,9 +339,10 @@ function roll(x, y, w, h) {
   if (notes) { G.clip(x, y, w, h); try { notes.draw({ x, y, w, h }); } finally { G.unclip(); } }
 }
 
-const PH = ['GOAL', 'SHOW', 'DO', 'RECAP'];
+const PH = ['GOAL', 'SHOW', 'DO', 'RECAP']; // (the counterpoint room's loop)
 /** a flowing lesson: what to do now, how far you have got with it, and what the last step taught. It never stops the
- * music; a step done moves on by itself; SKIP passes one, SHOW ME does it once while you watch
+ * music; a step done moves on by itself; SKIP passes one, SHOW ME does it once while you watch, BACK goes back.
+ * Finished: the room stays to play in, with START AGAIN and LEAVE
  * @param {any} spec @param {number} x @param {number} y @param {number} w @param {number} h */
 function flow(spec, x, y, w, h) {
   G.bevel(x, y, w, h, true, 'paper');
@@ -398,32 +353,32 @@ function flow(spec, x, y, w, h) {
     G.fill(dx, y + 8, dot - 4, 16, col); K.elide('room.dot.n' + i, dx, y + 16, dot - 4, String(i + 1), 'black', 'small', 'center');
     K.region(dx, y + 8, dot - 4, 16, { id: 'room.dot' + i, cursor: 'hand', cmd: 'room.step', args: { k: i }, tip: (i + 1) + '. ' + st.goal, click: () => C.exec('room.step', { k: i }) });
   });
-  const tx = x + 12, tw = w - 24 - 150, by = y + h - 30;
+  const tx = x + 12, tw = w - 24 - 150;
   const praise = U.room.praise ? G.wrap('GOOD. ' + U.room.praise, tw, 'small').slice(0, 2) : [];
   if (U.room.finished) {
     K.label('room.goal', tx, y + 40, tw, 'THAT IS ' + spec.title + '. KEEP PLAYING.', 'ink', 'title');
     G.wrap(steps[steps.length - 1].recap, tw, 'ui').slice(0, 3).forEach((l, i) => K.elide('room.learned' + i, tx, y + 60 + i * 13, tw + 2, l, 'ink', 'ui'));
-    K.button('room.again', x + w - 140, y + 36, 128, K.H, { cmd: 'room.step', args: { k: 0 }, label: 'START AGAIN', font: 'small' });
-    K.button('room.doneLeave', x + w - 140, y + 62, 128, 24, { cmd: 'room.edit', label: 'OPEN IN EDITOR', primary: true, font: 'small' });
+    K.button('room.doneLeave', x + w - 140, y + 36, 128, 24, { cmd: 'room.leave', label: 'LEAVE', icon: 'left', primary: true, font: 'small' });
+    K.button('room.again', x + w - 140, y + 66, 128, K.H, { cmd: 'room.step', args: { k: 0 }, label: 'START AGAIN', font: 'small' });
     return;
   }
-  // how far: a counted step shows its count, filling as you go
-  const sc = A.roomScore(), sw = sc ? 150 : 0;
+  // how far: a counted step shows its count, filling as you go; a knob, where it stands and where it must get to
+  const show = U.room.phase === 'show', sc = show ? null : A.roomScore(), sw = sc ? Math.min(220, Math.floor(tw * 0.4)) : 0;
   K.label('room.goal', tx, y + 40, tw - sw - 8, (k + 1) + '. ' + s.goal.toUpperCase(), 'ink', 'title');
-  if (sc) { const bx = tx + tw - sw; G.fill(bx, y + 34, sw, 12, 'g11'); G.fill(bx, y + 34, Math.round(sw * sc.have / Math.max(1, sc.need)), 12, 'plus'); K.elide('room.score', bx, y + 40, sw, sc.have + ' OF ' + sc.need + ' ' + sc.word, 'ink', 'small', 'center'); }
-  G.wrap(s.ask || '', tw, 'ui').slice(0, 2).forEach((l, i) => K.elide('room.say' + i, tx, y + 60 + i * 13, tw + 2, l, 'ink', 'ui'));
+  if (sc) V.roomMeter('room.score', sc, tx + tw - sw, y + 34, sw, false);
+  G.wrap(show ? (U.room.said || 'Watch and listen.') : s.ask || '', tw, 'ui').slice(0, 2).forEach((l, i) => K.elide('room.say' + i, tx, y + 60 + i * 13, tw + 2, l, show ? 'g6' : 'ink', 'ui'));
   praise.forEach((l, i) => K.elide('room.praise' + i, tx, y + h - 8 - (praise.length - i) * 11, tw + 2, l, 'plusDk', 'small'));
-  if (U.room.phase === 'show') K.label('room.showing', x + w - 140, y + 46, 128, 'WATCH AND LISTEN', 'g6', 'small');
+  if (show) K.label('room.showing', x + w - 140, y + 46, 128, 'WATCH AND LISTEN', 'g6', 'small');
   else {
     if ((s.show || []).length) K.button('room.showBtn', x + w - 140, y + 36, 128, K.H, { cmd: 'room.show', label: 'SHOW ME', font: 'small' });
     K.button('room.skipBtn', x + w - 140, y + 60, 128, K.H, { cmd: 'room.next', label: k >= steps.length - 1 ? 'FINISH' : 'SKIP', icon: 'right', font: 'small' });
+    if (k > 0) K.button('room.backBtn', x + w - 140, y + 84, 128, K.H, { cmd: 'room.back', label: 'BACK', icon: 'left', font: 'small' });
   }
-  if (k > 0) K.button('room.backBtn', x + w - 140, by + 4, 128, K.H, { cmd: 'room.back', label: 'BACK', font: 'small' });
 }
 /** the lesson: the steps, where you are in this one, what to do now
  * @param {any} spec @param {number} x @param {number} y @param {number} w @param {number} h */
 function lesson(spec, x, y, w, h) {
-  if (spec.flow) { flow(spec, x, y, w, h); return; }
+  if (spec.surface !== 'counterpoint') { flow(spec, x, y, w, h); return; } // (every room flows but the counterpoint's)
   G.bevel(x, y, w, h, true, 'paper');
   const steps = /** @type {{ goal: string, ask?: string, recap: string }[]} */ (spec.lesson), k = U.room.step, s = steps[k];
   // the steps, a dot each: done green, this one amber
@@ -471,10 +426,6 @@ function lesson(spec, x, y, w, h) {
     if (U.room.found) K.label('room.found', tx, y + 56, tw, 'YOU FOUND THIS YOURSELF, BEFORE THE LESSON ASKED.', 'plusDk', 'small');
     G.wrap(s.recap, tw, 'ui').slice(0, 2).forEach((l, i) => K.elide('room.recap' + i, tx, y + 68 + i * 13, tw + 2, l, 'ink', 'ui'));
     let bx = tx;
-    if (spec.surface === 'rack') {
-      K.button('room.hearBefore', bx, by + 4, 104, K.H, { cmd: 'room.hear', args: { which: 'before' }, label: 'HEAR BEFORE', font: 'small' }); bx += 108;
-      K.button('room.hearAfter', bx, by + 4, 104, K.H, { cmd: 'room.hear', args: { which: 'after' }, label: 'HEAR AFTER', font: 'small' }); bx += 108;
-    }
     K.button('room.countsBtn', bx, by + 4, 104, K.H, { cmd: 'room.counts', label: 'HOW IT WENT', font: 'small' }); bx += 112;
     if (st && U.room.counts) K.label('room.took', bx, by + 14, Math.max(10, tx + tw - bx), st.touches + (st.touches === 1 ? ' TOUCH' : ' TOUCHES') + (st.secs ? ', ' + st.secs + ' S' : ''), 'g6', 'small');
     K.button('room.nextBtn', x + w - 140, y + 36, 128, 24, { cmd: 'room.next', primary: true, label: k >= steps.length - 1 ? 'FINISH' : 'NEXT', font: 'ui' });

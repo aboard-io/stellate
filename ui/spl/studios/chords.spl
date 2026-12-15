@@ -3,7 +3,8 @@
 # @about Learn I, IV, V and vi, the four chords of pop, then write your own
 use "room"
 
-# the numerals name chords in the song's key: I is home, IV and V away, vi the minor one. A tap puts the next chord in
+# the numerals name chords in the song's key: I is home, IV and V away, vi the minor one. A tap puts the next chord in,
+# and the four places play round and round
 let room = {
   title: "CHORDS",
   surface: "chords",
@@ -11,15 +12,15 @@ let room = {
   lesson: [
     chordstep("Home", "Every key has a home chord, numeral one. Tap I.", ["I"], [],
       "I is home. A song can wander anywhere, and it sounds finished when it comes back here."),
-    chordstep("Away and home", "The oldest progression: I, then IV, then V, then home to I.", ["I", "IV", "V", "I"], [],
-      "IV steps away; V pulls hard back to I. Folk, blues and rock and roll are built on these three."),
-    chordstep("Four chords of pop", "I, V, vi, IV: the four chords of a hundred hits.", ["I", "V", "vi", "IV"], [],
+    chordstep("Away and home", "Tap I, IV, V, then I again: the oldest progression.", ["I", "IV", "V", "I"], [],
+      "IV steps away. V pulls hard back to I. Folk, blues and rock and roll are built on these three."),
+    chordstep("Four chords of pop", "Tap I, V, vi, IV: the four chords of a hundred hits.", ["I", "V", "vi", "IV"], [],
       "vi is the minor one, the bittersweet chord in the middle. These four, round and round, are half the radio."),
-    chordstep("Start sad", "The same four, starting on the minor one: vi, IV, I, V.", ["vi", "IV", "I", "V"], [],
+    chordstep("Start sad", "Tap vi, IV, I, V: the same four, starting on the minor one.", ["vi", "IV", "I", "V"], [],
       "The same chords in another order make another song. Start on vi and it sounds sadder."),
-    chordstep("The fifties", "I, vi, IV, V: the doo-wop changes.", ["I", "vi", "IV", "V"], [],
+    chordstep("The fifties", "Tap I, vi, IV, V: the doo-wop changes.", ["I", "vi", "IV", "V"], [],
       "A whole decade of slow dances. V at the end wants to go round again."),
-    chordstep("Your own", "Four chords of your own. End on I to finish, or on V to want more.", ["", "", "", ""], ["I", "V"],
-      "Ending on V asks a question; ending on I answers it. That pull is what makes chords move.")
+    chordstep("Your own", "Tap four chords of your own. End on I to finish, or on V to want more.", ["", "", "", ""], ["I", "V"],
+      "Ending on V asks a question. Ending on I answers it. That pull is what makes chords move.")
   ]
 }

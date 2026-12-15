@@ -3554,7 +3554,7 @@ module.exports = (H, assert) => {
       finally { if (U.room.id) C.exec('room.leave'); C.exec('transport.stop'); A.setSong(JSON.stringify(start)); H.frames(1); } };
     return { A, find, pass, tapCmd, sheetRow, inRoom };
   };
-  T['lo-res: STUDIOS: a room by a finger: CHORDS from its tile; MY TURN, a numeral in each place, one taken out, PLAY, NEXT; its steps; the lesson put away; LEAVE'] = async () => {
+  T['lo-res: STUDIOS: a room by a finger: CHORDS from its tile; a numeral in each place, one taken out, and on by itself; PLAY, SKIP, BACK; the lesson put away; LEAVE at the right'] = async () => {
     const start = V.clone(M.song), { A, tapCmd, sheetRow, pass } = roomTools(() => A.room() ? 'lo.rm' : 'lo.studios');
     try {
       await lores(async () => {
@@ -3562,17 +3562,17 @@ module.exports = (H, assert) => {
         await tapCmd('room.open', a => a.name === 'chords', 16); assert(await H.until(() => A.room())); H.frames(2);
         assert.strictEqual(A.room().surface, 'chords'); assert.strictEqual(U.lo.card, 'studios'); assert(!H.hit('lo.v.studios.cards'), 'the room, not the list of studios');
         await sheetRow('3 '); assert.strictEqual(U.room.step, 2, 'a step from the list');
-        await tapCmd('room.try'); assert.strictEqual(U.room.phase, 'do', 'MY TURN');
-        for (const d of [0, 4, 3]) await tapCmd('room.chord', a => a.d === d); assert.strictEqual(U.room.phase, 'do', 'I V IV: not the four of pop');
+        assert.strictEqual(U.room.phase, 'do', 'no MY TURN: the step is yours at once'); assert(!K.hits.some(h => h.cmd === 'room.try'));
+        for (const d of [0, 4, 3]) await tapCmd('room.chord', a => a.d === d); assert(!U.room.done[2], 'I V IV: not the four of pop');
         await tapCmd('room.chord.clear', a => a.i === 2); await tapCmd('room.chord', a => a.d === 5); await tapCmd('room.chord', a => a.d === 3);
-        assert.strictEqual(U.room.phase, 'recap', 'I V vi IV');
+        assert(U.room.done[2] && U.room.step === 3, 'I V vi IV, and on by itself');
         await tapCmd('room.chords.play', () => true, 2); await tapCmd('room.chords.play', () => true, 4); // (and stopped)
-        await tapCmd('room.next'); assert.strictEqual(U.room.step, 3, 'NEXT');
-        await sheetRow('BACK A STEP'); assert.strictEqual(U.room.step, 2, 'BACK');
-        await tapCmd('room.show', () => true, 40); assert.strictEqual(U.room.phase, 'do', 'SHOW ME, then your turn');
-        await sheetRow('HOW IT WENT'); assert.strictEqual(U.room.counts, 1); await sheetRow('HOW IT WENT');
+        await tapCmd('room.next'); assert.strictEqual(U.room.step, 4, 'SKIP');
+        await tapCmd('room.back'); assert.strictEqual(U.room.step, 3, 'BACK');
+        await tapCmd('room.show', () => true, 40); assert.strictEqual(U.room.phase, 'do', 'SHOW ME, and the step still yours');
+        assert(!LO.sheetDef({ kind: 'room' }).items.some(it => it.label === 'HOW IT WENT'), 'no HOW IT WENT outside FUX');
         await sheetRow('PUT THE LESSON AWAY'); assert.strictEqual(U.room.lesson, 0); H.frames(1); await tapCmd('room.lesson'); assert.strictEqual(U.room.lesson, 1, 'the lesson back');
-        tapId('lo.back'); await pass(); assert(!A.room(), 'LEAVE'); assert(H.touched.has('room.leave'));
+        const lv = hit('lo.rm.leave'), hd = hit('lo.back'); assert(lv && lv.x > hd.x + 200, 'LEAVE at the header\'s right end'); tapId('lo.rm.leave'); await pass(); assert(!A.room(), 'LEAVE'); assert(H.touched.has('room.leave'));
         H.frames(1); assert(K.hits.some(h => h.cmd === 'room.open'), 'the studios again');
       });
     } finally { if (U.room.id) C.exec('room.leave'); C.exec('transport.stop'); A.setSong(JSON.stringify(start)); U.room.lesson = 1; U.room.counts = 0; H.frames(1); }
@@ -3580,31 +3580,31 @@ module.exports = (H, assert) => {
   T['lo-res: STUDIOS: CUBES by a finger: the point as bars, WRAP, the chord walk, the density, a chip\'s ticks'] = async () => {
     const { A, tapCmd, find, inRoom } = roomTools(() => 'lo.rm');
     await inRoom('cubes', async () => {
-      await tapCmd('room.try'); assert(find(h => h.id === 'lo.rm.pos') && find(h => h.id === 'lo.rm.posZ'), 'the point: X, Y and Z as bars');
-      C.exec('room.step', { k: 2 }); await tapCmd('room.try'); await tapCmd('op.value', a => a.key === 'wrapX'); assert.strictEqual(U.room.phase, 'recap', 'X wrapped');
+      assert(find(h => h.id === 'lo.rm.pos') && find(h => h.id === 'lo.rm.posZ'), 'the point: X, Y and Z as bars');
+      await C.exec('room.step', { k: 2 }); await tapCmd('op.value', a => a.key === 'wrapX'); assert(U.room.done[2], 'X wrapped');
       // (step 4 is the LFO bent, its shapes the places: by a finger, the shapes are its buttons)
-      C.exec('room.step', { k: 4 }); await tapCmd('room.try'); assert(find(h => /^lo\.rm\.lfo\.at\d+$/.test(h.id) && h.w >= LO.MIN && h.h >= LO.MIN), 'the LFO\'s shapes, finger-sized');
+      await C.exec('room.step', { k: 4 }); assert(find(h => /^lo\.rm\.lfo\.at\d+$/.test(h.id) && h.w >= LO.MIN && h.h >= LO.MIN), 'the LFO\'s shapes, finger-sized');
       // (as it comes, unscrolled: the cube and its nine shapes whole in view, the step's words under them; and the words
       // the surface's: a tap, not a click)
       U.lo.scr['lo.rm'] = { y: 0, v: 0 }; H.frames(2);
       { const form = hit('lo.rm'), inView = h => h.y >= form.y - 0.5 && h.y + h.h <= form.y + form.h + 0.5, shapes = K.hits.filter(h => /^lo\.rm\.lfo\.at\d+$/.test(h.id));
         assert(shapes.length === 9 && shapes.every(inView) && inView(hit('lo.rm.lfo.xy')), 'the cube and its nine shapes in view with no scroll: ' + JSON.stringify(shapes.map(h => [h.y, h.h])) + ' in ' + JSON.stringify([form.y, form.h]));
         const said = H.texts.map(t => t.s).join(' '); assert(/\bTap another shape\b/.test(said) && !/\b[Cc]lick/.test(said), 'the words say tap: ' + said.slice(0, 300)); }
-      C.exec('room.step', { k: 5 }); await tapCmd('room.try'); for (const mv of ['R', 'L', 'UP']) await tapCmd('chord.walk', a => a.move === mv); assert.strictEqual(U.room.phase, 'recap', 'a walk of four');
-      C.exec('room.step', { k: 6 }); await tapCmd('room.try'); for (let i = 0; i < 4; ++i) await tapCmd('rhythm.density', a => a.d === 1); assert.strictEqual(U.room.phase, 'recap', 'swept');
-      C.exec('room.step', { k: 7 }); await tapCmd('room.try'); await tapCmd('chip.add'); await tapCmd('chip.set', a => a.v[1] === 42); assert.strictEqual(U.room.phase, 'recap', 'the chip steps the point');
+      await C.exec('room.step', { k: 5 }); for (const mv of ['R', 'L', 'UP']) await tapCmd('chord.walk', a => a.move === mv); assert(U.room.done[5], 'a walk of four');
+      await C.exec('room.step', { k: 6 }); for (let i = 0; i < 4; ++i) await tapCmd('rhythm.density', a => a.d === 1); assert(U.room.done[6], 'swept');
+      await C.exec('room.step', { k: 7 }); await tapCmd('chip.add'); await tapCmd('chip.set', a => a.v[1] === 42); assert(U.room.done[7], 'the chip steps the point');
     });
   };
   T['lo-res: STUDIOS: MIX\'s one fader, FORM\'s blocks, EAR\'s choices, a part of GENRES on its grid, FUX\'s CHECK and a rack\'s knobs, each by a finger'] = async () => {
     const { A, find, tapCmd, sheetRow, pass, inRoom } = roomTools(() => 'lo.rm');
     await inRoom('mix', async () => {
-      await tapCmd('room.mix.start'); assert.strictEqual(U.room.phase, 'do');
+      assert.strictEqual(U.room.phase, 'do'); assert(!K.hits.some(h => h.cmd === 'room.mix.start' || h.cmd === 'room.try'), 'no START, no MY TURN');
       const f = find(h => h.id === 'lo.rm.fader'); assert(f && f.h >= 26, 'the one fader, a finger high'); drag(f, f.x + 10, f.y + f.h / 2, f.x + f.w * 0.82, f.y + f.h / 2); await pass(2);
       assert(M.song.tracks[0].level > 50 && H.touched.has('room.mix.set'), 'the drums brought up by a finger: ' + M.song.tracks[0].level);
       await tapCmd('room.play', () => true, 2); C.exec('transport.stop');
     });
     await inRoom('form', async () => {
-      await tapCmd('room.try'); await tapCmd('room.block', a => a.name === 'VERSE'); await tapCmd('room.block', a => a.name === 'CHORUS');
+      await tapCmd('room.block', a => a.name === 'VERSE'); await tapCmd('room.block', a => a.name === 'CHORUS');
       assert.deepStrictEqual(A.roomBlocks().order, ['VERSE', 'CHORUS']);
       await tapCmd('room.block.take', a => a.i === 0); assert.deepStrictEqual(A.roomBlocks().order, ['CHORUS']);
       await tapCmd('room.form.play', () => true, 2); C.exec('transport.stop');
@@ -3630,7 +3630,6 @@ module.exports = (H, assert) => {
     await inRoom('acid-line', async () => {
       const kn = find(h => h.cmd === 'design.param'); assert(kn && kn.h >= 26, 'a knob the room chose, as a bar');
       await sheetRow('START FRESH', 40); assert(A.room() && H.touched.has('room.fresh'), 'START FRESH');
-      U.room.phase = 'recap'; H.frames(1); await tapCmd('room.hear', a => a.which === 'after', 40);
       await sheetRow('OPEN IN EDITOR'); assert(!A.room() && H.touched.has('room.edit'), 'OPEN IN EDITOR leaves with the song');
     });
   };

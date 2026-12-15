@@ -3,7 +3,7 @@
 # @about Move a point through a cube of waves, then of chords and of drums
 use "room"
 
-# one cube at a time, drawn big in the view the step is about; a house band plays under it. The keys play a cube of
+# one cube at a time, drawn big in the view the step is about. A house band plays round under it. The keys play a cube of
 # bell-like waves (GLASS), an LFO bends their filter, the drums a row the rhythm cube rewrites, the chords a path through
 # the harmony cube
 let room = {
@@ -12,11 +12,11 @@ let room = {
   sound: "HOUSE",
   lesson: [
     cubestep("Move the point", "wave", "slices",
-      "Press PLAY. Drag the point in any of the three squares and listen to the keys change.",
+      "Drag the point in any of the three squares and listen to the keys change.",
       "glide", point_moved(48),
       "Each corner of the cube is a wave. Between corners you hear a blend of the nearest ones."),
     cubestep("Draw a path", "wave", "wire",
-      "Press NEW PATH, then click in the cube three times. The point walks your path with every note.",
+      "Press NEW PATH, then click three places in the cube. The point walks your path with every note.",
       "wander", path_drawn(3),
       "A path is places and the time between them. The sound moves through it by itself, note after note."),
     cubestep("Wrap an axis", "wave", "frames",
@@ -28,19 +28,19 @@ let room = {
       "step", read_stepped(),
       "MIX blends the waves round the point. STEP plays the nearest one alone, like an old chip changing waves."),
     cubestep("Bend an LFO", "lfo", "slices",
-      "Press PLAY. LFO 1 wobbles the keys' filter. Click another shape in its row, then drag the point between two.",
+      "LFO 1 wobbles the keys' filter. Click another shape, then drag the point between two shapes.",
       "lfo", lfo_bent(48),
       "An LFO's shape is a place too. Between two shapes it plays a blend of them, so one wobble can turn into another."),
     cubestep("Walk the chords", "harmony", "frames",
-      "The song starts at home. Click the arrows P, L, R or a fifth to add a chord one move away. Make four.",
+      "The walk starts at home. Click P, L, R or a fifth to add a chord one move away, until there are four.",
       "walk", chords_walked(4),
       "Every triad has a place. P, L and R keep two notes and move one, so each chord leads smoothly to the next."),
     cubestep("Sweep the density", "rhythm", "frames",
-      "Press PLAY. Drag the point across the hi-hat's cube, to more hits and back to fewer.",
+      "Press MORE HITS or FEWER HITS, or drag the point across the hi-hat's cube, until the hits change by four.",
       "sweep", density_swept(4),
       "Each place is a bar. More density adds hits and keeps the ones there were, so the groove grows without falling apart."),
     cubestep("Drive it from the chip", "chip", "frames",
-      "Add a chip, then click three places in the cube. Each place is a tick of the chip's cube registers.",
+      "Press ADD A CHIP, then click three places in the cube. Each place is a tick of the chip.",
       "ticks", chip_ticked(3),
       "The chip moves the point a tick at a time, with no glide. Old sound chips changed their waves this way.")
   ]

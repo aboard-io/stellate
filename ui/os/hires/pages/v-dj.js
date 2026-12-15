@@ -164,7 +164,7 @@ function training(spec, x, y, w, h) {
     r.progress.forEach((p, k) => { const bx = x + Math.floor(w / 2) - 200, by = cy + k * 34; K.label('room.dj.n' + k, bx - 30, by + 9, 24, 'AB'[k], DECK_COL[k], 'title'); G.fill(bx, by, 400, 18, 'g2'); G.fill(bx, by, 400 * p, 18, DECK_COL[k]); });
     return;
   }
-  const by = V.roomButtons(spec, x, y, w, h, 'room.try', [{ id: 'room.showAgain', cmd: 'room.show', label: 'SHOW ME' }]);
+  const by = V.roomButtons(spec, x, y, w, h, []);
   // the controls of this step, in rows from the bottom up; the beats take the room left over them
   const all = r.controls.map(c => CELLS[c]).filter(Boolean), gap = 24, rowH = 48;
   /** @type {{ w: number, name: string, draw: (x: number, y: number, w: number, live: boolean) => void }[][]} */ let rows = [[]];
@@ -179,7 +179,7 @@ function training(spec, x, y, w, h) {
   // the tempos, big, either side; what to do next, between them
   const a = A.dj.deck(0), b = A.dj.deck(1), hy = ay + ah + 20;
   K.elide('room.dj.a', x + 20, hy, 150, 'A ' + a.tempo.toFixed(1), DECK_COL[0], 'big'); K.elide('room.dj.b', x + w - 170, hy, 150, 'B ' + b.tempo.toFixed(1), DECK_COL[1], 'big', 'right');
-  if (phase !== 'recap' && phase !== 'show') K.elide('room.dj.hint', x + 180, hy, w - 360, r.hint, r.ok ? 'plus' : 'amber', 'title', 'center');
+  if (phase !== 'show' && !U.room.finished) K.elide('room.dj.hint', x + 180, hy, w - 360, r.hint, r.ok ? 'plus' : 'amber', 'title', 'center');
   rows.forEach((row, i) => {
     const total = row.reduce((n, c) => n + c.w, 0) + gap * (row.length - 1);
     let cx = x + Math.floor((w - total) / 2); const cy = cy0 + i * rowH;
