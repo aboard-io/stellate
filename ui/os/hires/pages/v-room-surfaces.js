@@ -49,7 +49,8 @@ function buttons(spec, x, y, w, h, mine) {
   const put = (/** @type {string} */ id, /** @type {any} */ o) => { K.button(id, bx, by, bw, bh, Object.assign({ font: 'ui' }, o)); bx -= bw + 12; };
   if (U.room.finished) { put('room.doneLeave', { cmd: 'room.leave', label: 'LEAVE', icon: 'left', primary: true }); put('room.again', { cmd: 'room.step', args: { k: 0 }, label: 'START AGAIN' }); }
   else if (U.room.phase !== 'show') {
-    put('room.skipBtn', { cmd: 'room.next', label: k >= steps.length - 1 ? 'FINISH' : U.room.won ? 'NEXT' : 'SKIP', icon: 'right', primary: !!U.room.won });
+    if (U.room.won) { const nw = bw + 60; bx = x + w - 20 - nw; K.button('room.skipBtn', bx, by, nw, 44, { cmd: 'room.next', label: k >= steps.length - 1 ? 'FINISH' : 'NEXT', icon: 'right', font: 'title', primary: true }); bx -= bw + 12; } // (heard: a big NEXT, 44 high as PLAY)
+    else put('room.skipBtn', { cmd: 'room.next', label: k >= steps.length - 1 ? 'FINISH' : 'SKIP', icon: 'right' });
     if ((s.show || []).length) put('room.showBtn', { cmd: 'room.show', label: 'SHOW ME' });
   }
   for (const b of mine) put(b.id, { cmd: b.cmd, args: b.args, label: b.label, icon: b.icon });

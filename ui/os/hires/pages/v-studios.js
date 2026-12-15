@@ -34,7 +34,7 @@ function draw(r) {
     G.fill(x + 2, y + 2, tw - 4, 52, t.kind === 'room' ? 'ink' : 'desk2');
     G.icon(t.icon, x + 12, y + 8, 'white', 'amber', 24);
     G.icon(t.icon, x + tw - 34, y + 30, 'white', 'amber', 12);
-    K.label('st.title' + i, x + 46, y + 22, tw - 56, t.title, 'white', 'title');
+    K.label('st.title' + i, x + 46, y + 22, tw - 56, t.title, 'white', G.tw(t.title, 'title') <= tw - 56 ? 'title' : 'ui'); // (DRUM AND BASS: a long name in the smaller face, whole)
     const tag = t.tag, tc = TAG_COL[tag] || 'g8', tgw = G.tw(tag, 'small') + 10;
     G.fill(x + 46, y + 36, tgw, 11, tc); K.elide('st.tag' + i, x + 51, y + 41.5, tgw - 4, tag, 'black', 'small');
     const done = t.kind === 'room' ? A.roomProgress(t.id) : 0;

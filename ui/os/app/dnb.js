@@ -20,6 +20,8 @@ const VIEW_TRACK = /** @type {Record<string, number>} */ ({ sub: 1, reese: 2, st
 /** @typedef {{ name: string, label: string, kind: string, at: number, sounds: [string, number][] }} Slice */
 const D = { heard: /** @type {Set<number>} */ (new Set()), sel: 0, peaks: new Float32Array(0), tried: 0, drag: /** @type {{ s: number, n: number, to: number } | null} */ (null), reese: -1 };
 const wait = (/** @type {number} */ ms) => new Promise(res => setTimeout(res, ms));
+/** a demonstration's result heard twice round (two bars) before it is put back */
+const listen = () => wait(Math.round(2 * 4 * 60000 / (M.song.bpm || 172)));
 const spec = () => /** @type {any} */ (A.room && A.room());
 const mine = () => { const s = spec(); return !!s && s.surface === 'dnb'; };
 const step = () => /** @type {any} */ (A.roomStep && A.roomStep());
@@ -228,11 +230,11 @@ A.roomKinds.dnb = {
   async act(x) {
     if (!mine()) return false;
     if (x.do === 'slices') { for (const [k, s] of slices().entries()) { U.room.said = 'Slice ' + s.name + ': ' + s.label + '.'; U.room.focus = ['SLICE ' + k]; D.sel = k; hear(k); await wait(650); } U.room.focus = []; return true; }
-    if (x.do === 'chop') { for (const [s, k] of /** @type {number[][]} */ (x.cells || [])) { const sl = slices()[k]; U.room.said = (sl ? sl.label : 'A slice') + ' on cell ' + (s + 1) + '.'; U.room.focus = ['CELL ' + s]; D.sel = k; setCell(x.pat == null ? gridPat() : x.pat | 0, s, k); await wait(500); } U.room.focus = []; return true; }
-    if (x.do === 'pitch') { U.room.said = 'The break up ' + x.value + ' semitones. Listen to it tighten.'; for (let v = pitch(); v !== (x.value | 0); v += v < x.value ? 1 : -1) { setPitch(v + (v < x.value ? 1 : -1)); await wait(450); } return true; }
+    if (x.do === 'chop') { for (const [s, k] of /** @type {number[][]} */ (x.cells || [])) { const sl = slices()[k]; U.room.said = (sl ? sl.label : 'A slice') + ' on cell ' + (s + 1) + '.'; U.room.focus = ['CELL ' + s]; D.sel = k; setCell(x.pat == null ? gridPat() : x.pat | 0, s, k); await wait(500); } U.room.focus = []; U.room.said = 'Listen to it go round.'; await listen(); return true; }
+    if (x.do === 'pitch') { U.room.said = 'The break up ' + x.value + ' semitones. Listen to it tighten.'; for (let v = pitch(); v !== (x.value | 0); v += v < x.value ? 1 : -1) { setPitch(v + (v < x.value ? 1 : -1)); await wait(450); } await listen(); return true; }
     if (x.do === 'notes') { const t = x.t | 0, tr = M.song.tracks[t], p = tr ? tr.cur | 0 : 0, q = pat(p, t); if (!q) return true;
-      U.room.said = String(x.say || 'Notes on the roll. Listen.'); edit([O.set(['tracks', t, 'patterns', p, 'notes'], q.notes.concat((x.notes || []).map((/** @type {any} */ n) => M.note(n))))], 'SHOWN'); return true; }
-    if (x.do === 'plan') { U.room.said = 'Four blocks roll: eight bars. Then half-time, and back.'; compile(String(x.plan || 'RRRRHHRR').split('')); return true; }
+      U.room.said = String(x.say || 'Notes on the roll. Listen.'); edit([O.set(['tracks', t, 'patterns', p, 'notes'], q.notes.concat((x.notes || []).map((/** @type {any} */ n) => M.note(n))))], 'SHOWN'); await listen(); return true; }
+    if (x.do === 'plan') { U.room.said = 'Four blocks roll: eight bars. Then half-time, and back.'; compile(String(x.plan || 'RRRRHHRR').split('')); await listen(); return true; }
     return false;
   },
 };
