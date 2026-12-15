@@ -507,17 +507,19 @@ export async function survey() {
     const z = libraryZone('WARM GRAND', root, layer);
     wg.push({ key: root, layer, ...say(`WARM GRAND ${root} v${layer}`, brief(analyse(z.x, z.rate, { f0: z.f0, key: root }))) });
   }
-  const cg = out.sources['CONCERT GRAND (engine)'] = [];
-  for (const key of KEYS) for (const vel of VELS) {
-    const { x, rate } = await renderNote('CONCERT GRAND', key, vel, 10);
-    cg.push({ key, vel, ...say(`CONCERT GRAND ${key} v${vel}`, brief(analyse(x, rate, { key }))) });
-  }
-  const rel = out.sources['CONCERT GRAND release at 3 s, vel 96'] = [];
-  for (const key of KEYS) {
-    const { x, rate } = await renderNote('CONCERT GRAND', key, 96, 5, 3);
-    const r = analyse(x, rate, { key, release: 3 - 0 });
-    rel.push({ key, ...r.release });
-    console.log(`release ${key}: ${fmt(r.release?.broadbandDbPerS)} dB/s, fundamental ${fmt(r.release?.fundamentalDbPerS)} dB/s, 40 dB in ${fmt(r.release?.fall40S, 3)} s`);
+  for (const name of ['CONCERT GRAND', 'MODEL GRAND']) { // (the sampled grand, and the modelled one: Piano.cpp)
+    const cg = out.sources[`${name} (engine)`] = [];
+    for (const key of KEYS) for (const vel of VELS) {
+      const { x, rate } = await renderNote(name, key, vel, 10);
+      cg.push({ key, vel, ...say(`${name} ${key} v${vel}`, brief(analyse(x, rate, { key }))) });
+    }
+    const rel = out.sources[`${name} release at 3 s, vel 96`] = [];
+    for (const key of KEYS) {
+      const { x, rate } = await renderNote(name, key, 96, 5, 3);
+      const r = analyse(x, rate, { key, release: 3 - 0 });
+      rel.push({ key, ...r.release });
+      console.log(`${name} release ${key}: ${fmt(r.release?.broadbandDbPerS)} dB/s, fundamental ${fmt(r.release?.fundamentalDbPerS)} dB/s, 40 dB in ${fmt(r.release?.fall40S, 3)} s`);
+    }
   }
   return out;
 }

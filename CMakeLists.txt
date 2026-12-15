@@ -29,6 +29,7 @@ set(S88_ENGINE_SOURCES
   src/stellate88/Kinds.cpp src/stellate88/KindVoice.cpp src/stellate88/Wind.cpp src/stellate88/Bowed.cpp src/stellate88/Modal.cpp src/stellate88/Scanned.cpp src/stellate88/Additive.cpp src/stellate88/Spectral.cpp src/stellate88/Granular.cpp src/stellate88/Vector.cpp src/stellate88/Splice.cpp src/stellate88/Shaper.cpp src/stellate88/Fof.cpp src/stellate88/Vosim.cpp src/stellate88/Lpc.cpp src/stellate88/Chaos.cpp src/stellate88/FmVoice.cpp src/stellate88/Fm6.cpp src/stellate88/Fm4.cpp
   src/stellate88/Vintage.cpp src/stellate88/FirEcho.cpp)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Chip.cpp) # CHIP (spec 63)
+list(APPEND S88_ENGINE_SOURCES src/stellate88/Piano.cpp) # PIANO, the modelled grand (docs/PIANO.md)
 # Only the Surge adapter needs C++20 concepts.
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Scala.cpp)
 set_source_files_properties(src/stellate88/Scala.cpp PROPERTIES

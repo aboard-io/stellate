@@ -1,0 +1,644 @@
+// PIANO (Piano.h): the model. One note is
+//   1. the blow: the hammer, a mass on nonlinear felt (F = K c^p (1 + mu dc/dt)), solved together with the string's
+//      modes sample by sample, two or four steps a sample, until it has left the string for good (it may strike
+//      again in the bass: the pulse comes back from the agraffe and throws it off and on);
+//   2. the strings: when the hammer has gone, each partial n of the key's strings (n f0 sqrt(1 + B n^2), losses
+//      sigma + b3 w^2) becomes the eigenmodes of its unison coupled through the bridge (Weinreich 1977: one to three
+//      vertical strings, mistuned by cents, the bridge's admittance at that partial coupling them) and one horizontal
+//      mode. Each eigenmode is a rotating phasor: a complex multiply a sample. The symmetric mode gives its energy to
+//      the board fast (the prompt sound), the others ring on (the aftersound), and they beat, at rates that differ
+//      partial to partial because the admittance does;
+//   3. the board: the bridge force through the radiation's high-pass and the soundboard's modes, the case's knock
+//      driven by the hammer's force and the key bed, and the lid;
+//   4. the damper: on key up the felt lands and every mode loses faster, the high ones most; none above F#6 (90).
+// It shapes its own loudness (Kinds.h done): the note lasts until the last mode has died away.
+// Deterministic: no dice but the key's own hash. Real-time: no allocation, a bounded loop a sample.
+#include "Piano.h"
+#include "Kinds.h"
+#include "Maths.h"
+#include "Model.h"
+#include <cmath>
+#include <cstdint>
+#include <cstring>
+
+namespace s88 {
+namespace piano {
+namespace {
+
+// ---------------------------------------------------------------------------------------------------- the tables
+// A knot is (key, value); between knots straight (lin) or straight in the logarithm (expo); clamped at the ends.
+struct Knot { double k, v; };
+template <size_t N> double lin(const Knot (&t)[N], double k) {
+    if (k <= t[0].k) return t[0].v;
+    for (size_t i = 1; i < N; ++i)
+        if (k <= t[i].k) return t[i - 1].v + (t[i].v - t[i - 1].v) * (k - t[i - 1].k) / (t[i].k - t[i - 1].k);
+    return t[N - 1].v;
+}
+template <size_t N> double expo(const Knot (&t)[N], double k) {
+    if (k <= t[0].k) return t[0].v;
+    for (size_t i = 1; i < N; ++i)
+        if (k <= t[i].k) return t[i - 1].v * s88m::pow(t[i].v / t[i - 1].v, (k - t[i - 1].k) / (t[i].k - t[i - 1].k));
+    return t[N - 1].v;
+}
+// speaking length, m: a concert grand's scale (A0 2.0 m, C4 0.62, C7 0.09: Conklin 1996; Chaigne and Askenfelt 1994)
+const Knot LENGTH[] = { { 21, 2.00 }, { 33, 1.85 }, { 45, 1.30 }, { 60, 0.62 }, { 72, 0.33 }, { 84, 0.17 }, { 96, 0.09 }, { 108, 0.05 } };
+// tension a string, N: the wound bass highest, about even above
+const Knot TENSION[] = { { 21, 1300 }, { 36, 950 }, { 48, 800 }, { 60, 750 }, { 84, 700 }, { 108, 650 } };
+// hammer mass, g: bass hammers heavy, treble light (Chaigne and Askenfelt: about 4.9 g at C2, 3 at C4, 2.2 at C7)
+const Knot HAMMER_G[] = { { 21, 10.5 }, { 36, 7.0 }, { 48, 5.0 }, { 60, 3.4 }, { 72, 2.8 }, { 84, 2.4 }, { 96, 2.1 }, { 108, 1.9 } };
+// felt exponent p, and log10 of the felt's force at 1 mm of compression (N; K = that / 0.001^p): set so the contact
+// lasts about 4 ms in the bass and under 1 ms at the top at a middling blow, changing by about a fifth from soft to
+// loud (Askenfelt and Jansson), and the brightness rises with the blow as the recordings' does (docs/PIANO.md 3.2).
+// p is 2.3 in the bass (Chaigne and Askenfelt) and kept under 3 at the top: a steeper law there made the contact
+// time swing by three times from soft to loud
+const Knot FELT_P[] = { { 21, 2.3 }, { 36, 2.3 }, { 60, 2.5 }, { 108, 2.5 } };
+const Knot FELT_F1[] = { { 21, 1.7 }, { 36, 2.05 }, { 60, 2.2 }, { 84, 2.1 }, { 96, 2.6 }, { 108, 3.2 } };
+// felt hysteresis, s/m (Hunt and Crossley's mu): the softer bass felt loses more
+const Knot FELT_MU[] = { { 21, 0.35 }, { 60, 0.25 }, { 108, 0.15 } };
+// strike point, a fraction of the length: about 1/8, near 1/16 at the top (Chaigne and Askenfelt; Conklin)
+const Knot STRIKE_AT[] = { { 21, 0.122 }, { 72, 0.122 }, { 90, 0.095 }, { 108, 0.0625 } };
+// the hammer's width on the string, m
+const Knot WIDTH[] = { { 21, 0.014 }, { 60, 0.011 }, { 108, 0.006 } };
+// losses. sigma: a string alone, the aftersound's rate at the fundamental (1/s of amplitude; dB/s = 8.69 sigma);
+// b3: the rise with frequency (s); eps: the bridge's coupling a string (1/s): a unison's in-phase mode loses
+// sigma + strings x eps, the prompt sound. Fitted to the early and second slopes measured in docs/PIANO.md 3.3 (C6:
+// -54 then -14 dB/s; A6 -118, -39; A7 -127, -29; C3 -17, -15), the b3 trend there (2e-8 s in the bass, a few 1e-9
+// above). The bass's aftersound is open: no recording long enough (docs/PIANO.md 6)
+const Knot SIGMA[] = { { 21, 0.10 }, { 48, 0.30 }, { 60, 0.50 }, { 70, 0.90 }, { 84, 1.40 }, { 93, 3.2 }, { 105, 2.4 }, { 108, 2.4 } };
+const Knot B3[] = { { 21, 2.0e-8 }, { 48, 1.5e-8 }, { 72, 5e-9 }, { 108, 2e-9 } };
+const Knot EPS[] = { { 21, 0.9 }, { 48, 0.6 }, { 60, 0.55 }, { 72, 0.6 }, { 84, 1.9 }, { 93, 6.0 }, { 105, 7.5 }, { 108, 7.5 } };
+// the horizontal polarisation's share of the blow (the hammer is never quite square to the string)
+const Knot HORIZ[] = { { 21, 0.2 }, { 60, 0.25 }, { 72, 0.4 }, { 84, 0.9 }, { 93, 0.12 }, { 108, 0.1 } };
+// how unevenly the hammer meets the strings of a unison (its parts the strings' own motions, apart from the in-phase)
+const Knot UNEVEN[] = { { 21, 0.25 }, { 84, 0.25 }, { 93, 0.1 }, { 108, 0.1 } };
+// the unison's spread, cents: set so the outer strings beat as the recordings do (docs/PIANO.md 3.3: 1.3 Hz at A#3,
+// 1 Hz at A#4 and C6, 2.4 to 4 at A6, 1 to 3 at A7: a spread of 1731 x beat / f cents), wider than a fresh tuning in
+// the middle. The bass's beating is open (the recordings are too short for beats under 1 Hz)
+const Knot DETUNE[] = { { 21, 0.8 }, { 31, 1.5 }, { 44, 2.5 }, { 58, 6.0 }, { 70, 3.6 }, { 84, 1.0 }, { 93, 2.2 }, { 105, 0.9 }, { 108, 0.9 } };
+// the damper's loss at the fundamental, 1/s: the long bass strings stop slowly; how long the felt takes to land, ms
+const Knot DAMPER[] = { { 21, 5 }, { 48, 12 }, { 72, 22 }, { 89, 30 } };
+const Knot DAMPER_MS[] = { { 21, 30 }, { 60, 15 }, { 89, 8 } };
+// the knock against the strings, and the output's trim (both set by measuring the model: docs/PIANO.md 8)
+const Knot KNOCK[] = { { 21, 0.6 }, { 36, 3.0 }, { 48, 0.3 }, { 60, 0.28 }, { 70, 3.0 }, { 84, 3.0 }, { 93, 4.0 }, { 105, 5.0 }, { 108, 5.5 } };
+// how much faster than the force the knock grows: the case driven by F (F / F_loud)^this. At the top a soft blow's
+// contact outlasts the period and the strings hardly sound, so the knock must fall faster there to stay level
+const Knot KNOCK_POW[] = { { 21, 0.5 }, { 84, 0.5 }, { 93, 0.8 }, { 108, 1.3 } };
+const Knot GAIN[] = { { 21, 1.0 }, { 108, 1.0 } };
+
+// the soundboard's low modes: hertz, Q, and how far each lifts the bridge's admittance over its smooth part
+// (Giordano 1998: well separated modes from about 50 Hz to a few hundred, dense and smooth above 1 kHz)
+struct BodyMode { double hz, q, a; };
+const BodyMode BODY[] = { { 52, 10, 0.9 }, { 88, 14, 1.3 }, { 117, 16, 1.0 }, { 151, 18, 1.5 }, { 194, 20, 0.9 }, { 238, 22, 1.2 },
+                          { 293, 24, 0.8 }, { 357, 26, 1.0 }, { 438, 28, 0.7 }, { 536, 30, 0.8 }, { 664, 30, 0.6 }, { 815, 30, 0.5 } };
+constexpr int NBODY = int(sizeof BODY / sizeof BODY[0]);
+// the case and the key bed: a thump and a few short ringing knocks
+const BodyMode CASE[] = { { 82, 4, 1.0 }, { 230, 6, 0.7 }, { 640, 8, 0.5 }, { 1580, 7, 0.45 }, { 3400, 5, 0.35 } };
+constexpr int NCASE = int(sizeof CASE / sizeof CASE[0]);
+
+uint32_t mix(uint32_t x) { x ^= x >> 16; x *= 0x7FEB352Du; x ^= x >> 15; x *= 0x846CA68Bu; x ^= x >> 16; return x; }
+double hash01(int a, int b) { return double(mix(uint32_t(a) * 0x9E3779B9u ^ mix(uint32_t(b) + 0x632BE5ABu)) >> 8) / double(1 << 24); }
+
+// ---------------------------------------------------------------------------------------------------- complex numbers
+// (our own: std::complex's sqrt and division call the platform's maths, and the engine computes alike everywhere)
+struct Cx { double r = 0, i = 0; };
+inline Cx operator+(Cx a, Cx b) { return { a.r + b.r, a.i + b.i }; }
+inline Cx operator-(Cx a, Cx b) { return { a.r - b.r, a.i - b.i }; }
+inline Cx operator*(Cx a, Cx b) { return { a.r * b.r - a.i * b.i, a.r * b.i + a.i * b.r }; }
+inline Cx operator*(double s, Cx a) { return { s * a.r, s * a.i }; }
+inline Cx operator/(Cx a, Cx b) { const double d = b.r * b.r + b.i * b.i; return d > 0 ? Cx { (a.r * b.r + a.i * b.i) / d, (a.i * b.r - a.r * b.i) / d } : Cx {}; }
+inline double norm2(Cx a) { return a.r * a.r + a.i * a.i; }
+inline Cx cexp(Cx a) { const double m = s88m::exp(a.r); return { m * s88m::cos(a.i), m * s88m::sin(a.i) }; }
+
+// ---------------------------------------------------------------------------------------------------- the note's memory
+constexpr int MAXN = 96;   // partials at most: the bass loses what lies above (A0: about 3.3 kHz; docs/PIANO.md 8)
+constexpr int MAXM = 384;  // eigenmodes at most (partials x (strings + 1)), a multiple of 8
+constexpr int CHUNK = 16;  // samples worked out at a time
+constexpr int NV = 3;      // most strings a key
+constexpr int APLEN = 160; // the board's diffusion: the longest of its three all-passes, samples
+
+struct Note {
+    // the eigenmodes, free: z = z p a sample, the output the sum of the real parts (lanes of eight, zeros padding)
+    float zr[MAXM], zi[MAXM], pr[MAXM], pi[MAXM], damp[MAXM];
+    // the blow: each partial of the struck strings moving together, as a damped oscillator (q m, v m/s) stepped
+    // exactly (e) under a force held over the step (g, per newton); phi its shape where the hammer is; w its share
+    // of the bridge's force
+    float q[MAXN], v[MAXN], e11[MAXN], e12[MAXN], e21[MAXN], e22[MAXN], gq[MAXN], gv[MAXN], phi[MAXN], w[MAXN];
+    float om[MAXN], sg[MAXN];  // each partial's frequency (rad/s) and the contact string's loss (1/s)
+    float out[CHUNK];
+    int at, nOut;              // read place in out, and how many are in it
+    // the key
+    Key kd;
+    double sr, f0, vh, yh;     // the rate, the fundamental (Hz, before stiffness), the hammer's speed (m/s) and place (m)
+    double M, Kf, pf, mu;      // hammer mass, felt K and p, hysteresis
+    double hstep;              // seconds a step during the blow
+    int os, nP, nM, nM0;       // steps a sample in the blow, partials, eigenmodes now and at the start
+    int strikeN;               // strings the hammer meets
+    // the blow's course
+    int phase;                 // 0 the blow, 1 free, 2 done
+    int blowSamples, lastTouch, firstTouch, contacts;
+    bool touching;
+    double peakF, fNow;
+    // the board, the case, the lid: two-pole sections (y1, y2; a1, a2; gain), the radiation's high-pass
+    float bA1[NBODY], bA2[NBODY], bG[NBODY], bY1[NBODY], bY2[NBODY];
+    float cA1[NCASE], cA2[NCASE], cG[NCASE], cY1[NCASE], cY2[NCASE];
+    float hpX1, hpX2, hpY1, hpY2, hpB0, hpB1, hpB2, hpA1, hpA2;
+    float cX1, cX2;            // the case's input, a sample and two back
+    // the board's dense upper modes, as three all-passes in a row: they spread the blow over a few ms
+    float ap[3][APLEN];
+    int apLen[3], apAt[3];
+    float apMix;
+    float lidY, lidA, lidMix, bodyAmt, knockAmt, gainOut, thump, forceRef, knockPow;
+    float level0;              // the eigenmodes' summed size at the start (the floor below which a mode goes)
+    // the damper
+    bool held, damped;
+    int releaseAt, landAfter, sinceRelease;
+    int prune;                 // samples to the next look for modes gone quiet
+    double contactMs;
+};
+static_assert(sizeof(Note) <= sizeof(float) * kind::memLen, "a note fits the operator's memory");
+
+Note& noteOf(kind::Mem m) { return *reinterpret_cast<Note*>(m.buf); }
+
+// a two-pole band-pass, its peak gain one, at hz with q
+void bandpass(double sr, double hz, double q, float& a1, float& a2, float& g) {
+    const double w = 2 * PI * std::min(hz, 0.45 * sr) / sr, r = s88m::exp(-w / (2 * q));
+    a1 = float(2 * r * s88m::cos(w));
+    a2 = float(-r * r);
+    g = float((1 - r * r) / 2); // (y = (x - x2) g + a1 y1 + a2 y2 peaks at one near w)
+}
+
+// the bridge's admittance at w (rad/s), over its smooth part: 1 plus each board mode's resonance (Re > 0 always)
+Cx admittance(double w) {
+    Cx y { 1, 0 };
+    for (const BodyMode& b : BODY) {
+        const double wb = 2 * PI * b.hz, beta = wb / b.q;
+        const Cx num { 0, w * beta }, den { wb * wb - w * w, w * beta };
+        y = y + b.a * (num / den);
+    }
+    return y;
+}
+
+// ---------------------------------------------------------------------------------------------------- the blow
+void startNote(kind::Mem m, const kind::Ctl& c, bool unaCorda) {
+    Note& n = noteOf(m);
+    const Op& o = *c.op;
+    Settings s;
+    s.hammer = c.pos;
+    s.strike = c.posY;
+    s.stiff = c.posZ;
+    s.detune = std::max(0.0, double(o.detune)) / 12;
+    s.decay = std::clamp(double(o.damp) / 100, 0.0, 1.0);
+    s.body = std::clamp(double(o.snap) / 100, 0.0, 1.0);
+    s.lid = std::clamp(double(o.sub) / 100, 0.0, 1.0);
+    s.stretch = std::clamp(double(o.dens) / 50, 0.0, 2.0);
+    s.unaCorda = unaCorda;
+    const double hz = std::clamp(c.hz, 8.0, 0.45 * c.sr);
+    const double key = 69 + 12 * s88m::log2(hz / 440);
+    n.kd = design(key, s);
+    const Key& d = n.kd;
+    n.sr = c.sr;
+    // the first partial where the key is tuned (stretched), and the string's f0 under it
+    const double f1 = hz * s88m::pow(2.0, d.cents / 1200);
+    n.f0 = f1 / std::sqrt(1 + d.B);
+    n.strikeN = unaCorda && d.strings > 1 ? d.strings - 1 : d.strings;
+    n.M = d.Mh;
+    n.pf = d.p;
+    n.Kf = d.K;
+    n.mu = d.mu;
+    n.vh = hammerSpeed(c.vel);
+    n.yh = 0;
+    // the partials below 0.45 of the rate, at most MAXN
+    int np = 0;
+    while (np < MAXN) {
+        const double k = np + 1, f = k * n.f0 * std::sqrt(1 + d.B * k * k);
+        if (f >= 0.45 * c.sr) break;
+        ++np;
+    }
+    n.nP = std::max(1, np);
+    n.os = n.nP <= 32 ? 4 : 2;
+    n.hstep = 1 / (c.sr * n.os);
+    const double rho = d.T / (4 * d.L * d.L * n.f0 * n.f0); // kg/m, from f0 = sqrt(T / rho) / 2L
+    const double mass = n.strikeN * rho * d.L / 2;          // a mode's mass, the struck strings together
+    for (int i = 0; i < n.nP; ++i) {
+        const double k = i + 1, wn = 2 * PI * k * n.f0 * std::sqrt(1 + d.B * k * k);
+        const double sig = d.sigma + d.b3 * wn * wn + n.strikeN * d.eps;
+        n.om[i] = float(wn);
+        n.sg[i] = float(sig);
+        // the mode's shape at the strike, smoothed over the hammer's width
+        const double a = k * PI * d.width / (2 * d.L);
+        const double win = a > 1e-6 ? s88m::sin(a) / a : 1;
+        n.phi[i] = float(s88m::sin(k * PI * d.x0) * win);
+        // exact steps of q'' + 2 sig q' + w^2 q = phi F / mass
+        const double wd = std::sqrt(std::max(wn * wn - sig * sig, 1.0)), h = n.hstep;
+        const double ex = s88m::exp(-sig * h), cs = s88m::cos(wd * h), sn = s88m::sin(wd * h);
+        const double E11 = ex * (cs + sig / wd * sn), E12 = ex * sn / wd, E21 = -ex * wn * wn / wd * sn, E22 = ex * (cs - sig / wd * sn);
+        n.e11[i] = float(E11); n.e12[i] = float(E12); n.e21[i] = float(E21); n.e22[i] = float(E22);
+        const double bq = (-2 * sig * E12 - (E22 - 1)) / (wn * wn), bv = E12;
+        n.gq[i] = float(bq * n.phi[i] / mass);
+        n.gv[i] = float(bv * n.phi[i] / mass);
+        // the force at the bridge: T times the slope there, k pi / L a mode; the struck strings together
+        n.w[i] = float((i & 1 ? -1 : 1) * k * PI * d.T / d.L * n.strikeN * (1 + d.horiz * 0.5));
+        n.q[i] = n.v[i] = 0;
+    }
+    n.phase = 0;
+    n.blowSamples = 0;
+    n.lastTouch = n.firstTouch = -1;
+    n.contacts = 0;
+    n.touching = false;
+    n.peakF = n.fNow = 0;
+    n.nM = n.nM0 = 0;
+    n.at = n.nOut = 0;
+    n.contactMs = 0;
+    // the board, the case, the radiation's high-pass (second order, 70 Hz: a board small against the bass's
+    // wavelengths radiates little of it), the lid's low-pass
+    for (int j = 0; j < NBODY; ++j) { bandpass(c.sr, BODY[j].hz, BODY[j].q, n.bA1[j], n.bA2[j], n.bG[j]); n.bG[j] *= float(BODY[j].a); n.bY1[j] = n.bY2[j] = 0; }
+    for (int j = 0; j < NCASE; ++j) { bandpass(c.sr, CASE[j].hz, CASE[j].q, n.cA1[j], n.cA2[j], n.cG[j]); n.cG[j] *= float(CASE[j].a); n.cY1[j] = n.cY2[j] = 0; }
+    n.cX1 = n.cX2 = 0;
+    {
+        const double w = 2 * PI * 70 / c.sr, al = s88m::sin(w) / (2 * 0.7071), cw = s88m::cos(w), a0 = 1 + al;
+        n.hpB0 = float((1 + cw) / 2 / a0); n.hpB1 = float(-(1 + cw) / a0); n.hpB2 = n.hpB0;
+        n.hpA1 = float(2 * cw / a0); n.hpA2 = float(-(1 - al) / a0);
+        n.hpX1 = n.hpX2 = n.hpY1 = n.hpY2 = 0;
+    }
+    {
+        const double ms[3] = { 1.13, 1.87, 3.07 };
+        for (int j = 0; j < 3; ++j) { n.apLen[j] = std::clamp(int(ms[j] * 1e-3 * c.sr), 1, APLEN); n.apAt[j] = 0; }
+        n.apMix = float(0.35 + 0.3 * s.body);
+    }
+    n.lidA = float(1 - s88m::exp(-2 * PI * 1800 / c.sr));
+    n.lidMix = float(1 - 0.8 * s.lid);
+    n.lidY = 0;
+    n.bodyAmt = float(2 * s.body);
+    n.knockAmt = float(d.knock);
+    n.gainOut = float(d.gain * 2.5e-2); // (about the loudness of the other kinds at a middling blow: tests/s88kinds.cpp)
+    n.thump = float(n.vh * n.vh * 0.02); // the key bed: the key's own blow at the bottom of its travel
+    // the peak force of the loudest blow on a rigid string, (K^(1/p) (p + 1) Mh v^2 / 2)^(p / (p + 1)): the case is
+    // driven by the force times a power of its share of this (KNOCK_POW), so the knock grows faster than the strings
+    // do and rises with the blow (docs/PIANO.md 5, knock with dynamics), its loud level where the table puts it
+    {
+        const double vL = hammerSpeed(1.0), e = d.p / (d.p + 1);
+        n.knockPow = float(lin(KNOCK_POW, d.key));
+        n.forceRef = float(s88m::pow(d.K, 1 / (d.p + 1)) * s88m::pow(0.5 * (d.p + 1) * d.Mh * vL * vL, e));
+    }
+    n.held = true;
+    n.damped = false;
+    n.releaseAt = -1;
+    n.sinceRelease = 0;
+    n.landAfter = int(d.damperMs * 1e-3 * c.sr);
+    n.prune = 256;
+    n.level0 = 0;
+}
+
+// the hammer has gone: each partial's state becomes its unison's eigenmodes
+void freeStrings(Note& n) {
+    const Key& d = n.kd;
+    const int S = d.strings;
+    // the strings' offsets in cents, and how hard each was met; the key's own, the same every time
+    const int key = int(d.key + 0.5);
+    double cents[NV], hit[NV];
+    for (int s = 0; s < S; ++s) {
+        const double u = hash01(key, 11 + s);
+        cents[s] = S == 1 ? 0 : S == 2 ? (s ? 0.5 : -0.5) * d.detune * (0.7 + 0.6 * u)
+                 : s == 1 ? 0.3 * d.detune * (u - 0.5) : (s ? 0.5 : -0.5) * d.detune * (0.6 + 0.8 * u);
+        hit[s] = s < n.strikeN ? 1 + d.uneven * (2 * hash01(key, 21 + s) - 1) : 0;
+    }
+    int nm = 0;
+    float biggest = 0;
+    const double sr = n.sr;
+    for (int i = 0; i < n.nP && nm + S + 1 <= MAXM; ++i) {
+        const double wn = n.om[i], sig = n.sg[i] - n.strikeN * d.eps; // a string alone (the coupling below adds the rest)
+        const double wd = std::sqrt(std::max(wn * wn - n.sg[i] * n.sg[i], 1.0));
+        const Cx A { n.q[i], -(n.v[i] + n.sg[i] * n.q[i]) / wd }; // q = Re(A e^{(-sig + i wd) t})
+        const double wt = n.w[i] / (n.strikeN * (1 + d.horiz * 0.5)); // a string's share of the bridge's force
+        const Cx eps = d.eps * admittance(wn);
+        const int first = nm;
+        // the vertical unison: a' = (D - eps 1 1^T) a, D the strings' own (-sig + i w_s). Poles: 1 + eps sum 1/(s - d_s)
+        // = 0; the bridge's force is 1^T a, whose residue at each pole is N / (-eps sum 1/(s - d_s)^2), N = sum a0/(s - d_s)
+        // (Sherman and Morrison). Worked in u = (s - mean) / scale so the numbers are near one
+        Cx dd[NV], a0[NV];
+        Cx mean {};
+        for (int s = 0; s < S; ++s) { dd[s] = { -sig, wn * s88m::pow(2.0, cents[s] / 1200) }; a0[s] = hit[s] * A; mean = mean + dd[s]; }
+        mean = (1.0 / S) * mean;
+        double scale = std::sqrt(norm2(eps)) * S;
+        for (int s = 0; s < S; ++s) scale = std::max(scale, std::sqrt(norm2(dd[s] - mean)));
+        scale = std::max(scale, 1e-6);
+        Cx e[NV], ep = (1.0 / scale) * eps;
+        for (int s = 0; s < S; ++s) e[s] = (1.0 / scale) * (dd[s] - mean);
+        auto P = [&](Cx u) { // prod (u - e_s) + ep sum_s prod_{r != s} (u - e_r)
+            Cx pr { 1, 0 }, sum {};
+            for (int s = 0; s < S; ++s) pr = pr * (u - e[s]);
+            for (int s = 0; s < S; ++s) { Cx t { 1, 0 }; for (int r = 0; r < S; ++r) if (r != s) t = t * (u - e[r]); sum = sum + t; }
+            return pr + ep * sum;
+        };
+        Cx root[NV];
+        for (int s = 0; s < S; ++s) root[s] = Cx { 0.4, 0.9 } * (s == 0 ? Cx { 1, 0 } : s == 1 ? Cx { 0.4, 0.9 } : Cx { 0.4, 0.9 } * Cx { 0.4, 0.9 });
+        for (int it = 0; it < 60; ++it) { // Durand and Kerner
+            double moved = 0;
+            for (int s = 0; s < S; ++s) {
+                Cx den { 1, 0 };
+                for (int r = 0; r < S; ++r) if (r != s) den = den * (root[s] - root[r]);
+                const Cx step = P(root[s]) / den;
+                root[s] = root[s] - step;
+                moved = std::max(moved, norm2(step));
+            }
+            if (moved < 1e-26) break;
+        }
+        for (int s = 0; s < S; ++s) {
+            Cx num {}, h2 {};
+            bool atString = false;
+            for (int r = 0; r < S; ++r) {
+                const Cx dlt = root[s] - e[r];
+                if (norm2(dlt) < 1e-18) { atString = true; break; }
+                const Cx inv = Cx { 1, 0 } / dlt;
+                num = num + a0[r] * inv;
+                h2 = h2 + inv * inv;
+            }
+            if (atString) continue; // (a pole the bridge's force does not see: a string exactly in tune with another)
+            const Cx res = num / (Cx { -ep.r, -ep.i } * h2);
+            if (!(norm2(res) < 1e12)) continue;
+            const Cx lam = mean + scale * root[s];
+            if (!(lam.r < 0)) continue;
+            const Cx p = cexp((1.0 / sr) * lam), z = wt * res;
+            n.zr[nm] = float(z.r); n.zi[nm] = float(z.i); n.pr[nm] = float(p.r); n.pi[nm] = float(p.i);
+            n.damp[nm] = 1;
+            ++nm;
+        }
+        // the horizontal polarisation: the strings sideways, barely coupled, a little apart in pitch
+        {
+            const double hc = (2 * hash01(key * 131 + i, 5) - 1) * 0.6 * (0.5 + 0.5 * n.kd.detune);
+            const double sh = sig + 0.05 * S * eps.r;
+            Cx hitSum {};
+            for (int s = 0; s < S; ++s) hitSum = hitSum + a0[s];
+            const Cx lam { -sh, wn * s88m::pow(2.0, hc / 1200) };
+            const Cx p = cexp((1.0 / sr) * lam), z = (wt * d.horiz * 0.5) * hitSum;
+            n.zr[nm] = float(z.r); n.zi[nm] = float(z.i); n.pr[nm] = float(p.r); n.pi[nm] = float(p.i);
+            n.damp[nm] = 0.35f; // (the damper holds the horizontal motion less: the bass's residue)
+            ++nm;
+        }
+        // the damper's loss for this partial's modes: more for the high partials
+        const double sd = d.damper * (0.6 + 0.4 * std::sqrt(double(i + 1)));
+        for (int j = first; j < nm; ++j) n.damp[j] = float(s88m::exp(-sd * double(n.damp[j]) / sr));
+    }
+    // the quiet ones go at once (-90 dB under the loudest)
+    for (int j = 0; j < nm; ++j) biggest = std::max(biggest, std::fabs(n.zr[j]) + std::fabs(n.zi[j]));
+    int k = 0;
+    float total = 0;
+    for (int j = 0; j < nm; ++j) {
+        if (std::fabs(n.zr[j]) + std::fabs(n.zi[j]) < biggest * 3e-5f) continue;
+        n.zr[k] = n.zr[j]; n.zi[k] = n.zi[j]; n.pr[k] = n.pr[j]; n.pi[k] = n.pi[j]; n.damp[k] = n.damp[j];
+        total += std::fabs(n.zr[k]) + std::fabs(n.zi[k]);
+        ++k;
+    }
+    n.nM = n.nM0 = k;
+    for (int j = k; j < MAXM; ++j) { n.zr[j] = n.zi[j] = n.pr[j] = n.pi[j] = 0; n.damp[j] = 1; }
+    n.level0 = total;
+    n.phase = 1;
+    if (!n.held) n.releaseAt = 0; // (let go during the blow: the damper's clock starts now)
+}
+
+// one sample of the blow: the hammer and the contact string, os steps
+float blowSample(Note& n) {
+    const int N = n.nP;
+    double fsum = 0;
+    for (int st = 0; st < n.os; ++st) {
+        double ys = 0, vs = 0;
+        for (int i = 0; i < N; ++i) { ys += double(n.phi[i]) * n.q[i]; vs += double(n.phi[i]) * n.v[i]; }
+        const double c = n.yh - ys;
+        double F = 0;
+        if (c > 0) {
+            F = n.Kf * s88m::pow(c, n.pf) * (1 + n.mu * (n.vh - vs));
+            if (F < 0) F = 0;
+        }
+        const bool touch = F > 0;
+        if (touch && !n.touching) { ++n.contacts; if (n.firstTouch < 0) n.firstTouch = n.blowSamples * n.os + st; }
+        if (touch) n.lastTouch = n.blowSamples * n.os + st;
+        n.touching = touch;
+        n.peakF = std::max(n.peakF, F);
+        fsum += F;
+        const float f = float(F);
+        for (int i = 0; i < N; ++i) {
+            const float q = n.q[i], v = n.v[i];
+            n.q[i] = n.e11[i] * q + n.e12[i] * v + n.gq[i] * f;
+            n.v[i] = n.e21[i] * q + n.e22[i] * v + n.gv[i] * f;
+        }
+        n.vh -= F / n.M * n.hstep;
+        n.yh += n.vh * n.hstep;
+    }
+    n.fNow = fsum / n.os;
+    float y = 0;
+    for (int i = 0; i < N; ++i) y += n.w[i] * n.q[i];
+    ++n.blowSamples;
+    // gone for good: 2.5 ms without a touch after the first (the bass may be struck again within that), or 25 ms
+    const int since = n.blowSamples * n.os - n.lastTouch;
+    if ((n.lastTouch >= 0 && since > int(0.0025 * n.sr * n.os)) || n.blowSamples > int(0.025 * n.sr)) {
+        n.contactMs = n.lastTouch >= 0 ? double(n.lastTouch - n.firstTouch) * n.hstep * 1e3 : 0;
+        freeStrings(n);
+    }
+    return y;
+}
+
+void dampNow(Note& n) {
+    for (int j = 0; j < n.nM; ++j) { n.pr[j] *= n.damp[j]; n.pi[j] *= n.damp[j]; }
+    n.damped = true;
+}
+
+// one sample of the free modes (the chunk's loop below does the same, CHUNK at a time)
+float modeSample(Note& n) {
+    float a[8] = {};
+    for (int j = 0; j < n.nM; j += 8)
+        for (int l = 0; l < 8; ++l) {
+            const float r = n.zr[j + l] * n.pr[j + l] - n.zi[j + l] * n.pi[j + l], i = n.zr[j + l] * n.pi[j + l] + n.zi[j + l] * n.pr[j + l];
+            n.zr[j + l] = r; n.zi[j + l] = i; a[l] += r;
+        }
+    return ((a[0] + a[1]) + (a[2] + a[3])) + ((a[4] + a[5]) + (a[6] + a[7]));
+}
+// one sample of the case's knock, driven by kin, in the strings' units (the trim after is common)
+float caseSample(Note& n, float kin) {
+    float kn = 0;
+    for (int j = 0; j < NCASE; ++j) {
+        const float yk = n.cG[j] * (kin - n.cX2) + n.cA1[j] * n.cY1[j] + n.cA2[j] * n.cY2[j];
+        n.cY2[j] = n.cY1[j]; n.cY1[j] = kind::snap0(yk); kn += yk;
+    }
+    n.cX2 = n.cX1;
+    n.cX1 = kin;
+    return kn * n.knockAmt * n.bodyAmt * 12.f;
+}
+
+// the next CHUNK samples into out
+void render(Note& n) {
+    float* out = n.out;
+    for (int t = 0; t < CHUNK; ++t) out[t] = 0;
+    if (n.phase == 0) {
+        for (int t = 0; t < CHUNK; ++t) {
+            out[t] = n.phase == 0 ? blowSample(n) : modeSample(n); // (the strings may come free part way)
+            // the case: the hammer's force through the frame (in units of 10 N), and the key bed's thump at the start
+            const float kin = n.phase == 0 ? float(n.fNow * 0.1 * s88m::pow(std::max(0.0, double(n.fNow)) / n.forceRef, double(n.knockPow))) + (n.blowSamples == 1 ? n.thump : 0.f) : 0.f;
+            out[t] += caseSample(n, kin);
+        }
+    } else if (n.phase == 1) {
+        // eight modes at a time held in registers through the chunk, each lane's sum apart, the lanes added at the end
+        // (the same sums in the same order as modeSample's: the result does not depend on where a chunk starts)
+        const int M = n.nM;
+        float acc[CHUNK][8] = {};
+        for (int j = 0; j < M; j += 8) {
+            float zr[8], zi[8], pr[8], pi[8];
+            for (int l = 0; l < 8; ++l) { zr[l] = n.zr[j + l]; zi[l] = n.zi[j + l]; pr[l] = n.pr[j + l]; pi[l] = n.pi[j + l]; }
+            for (int t = 0; t < CHUNK; ++t)
+                for (int l = 0; l < 8; ++l) {
+                    const float r = zr[l] * pr[l] - zi[l] * pi[l], i = zr[l] * pi[l] + zi[l] * pr[l];
+                    zr[l] = r; zi[l] = i; acc[t][l] += r;
+                }
+            for (int l = 0; l < 8; ++l) { n.zr[j + l] = zr[l]; n.zi[j + l] = zi[l]; }
+        }
+        for (int t = 0; t < CHUNK; ++t) { const float* a = acc[t]; out[t] = ((a[0] + a[1]) + (a[2] + a[3])) + ((a[4] + a[5]) + (a[6] + a[7])); }
+        for (int t = 0; t < CHUNK; ++t) out[t] += caseSample(n, 0); // (the case rings on a little after the blow)
+    }
+    // the board and the radiation, the lid, the trim
+    bool quiet = true;
+    for (int t = 0; t < CHUNK; ++t) {
+        const float x = out[t];
+        const float hp = n.hpB0 * x + n.hpB1 * n.hpX1 + n.hpB2 * n.hpX2 + n.hpA1 * n.hpY1 + n.hpA2 * n.hpY2;
+        const float hp2 = n.hpY2;
+        n.hpX2 = n.hpX1; n.hpX1 = x; n.hpY2 = n.hpY1; n.hpY1 = kind::snap0(hp);
+        float body = 0;
+        for (int j = 0; j < NBODY; ++j) {
+            const float yb = n.bG[j] * (hp - hp2) + n.bA1[j] * n.bY1[j] + n.bA2[j] * n.bY2[j];
+            n.bY2[j] = n.bY1[j]; n.bY1[j] = kind::snap0(yb); body += yb;
+        }
+        const float y0 = hp + body * n.bodyAmt * 0.5f;
+        float d = y0;
+        for (int j = 0; j < 3; ++j) { // (all-passes: out = -g in + held, held = in + g out)
+            float& h = n.ap[j][n.apAt[j]];
+            const float o = h - 0.6f * d;
+            h = kind::snap0(d + 0.6f * o);
+            if (++n.apAt[j] >= n.apLen[j]) n.apAt[j] = 0;
+            d = o;
+        }
+        const float y = y0 + n.apMix * (d - y0);
+        n.lidY = kind::snap0(n.lidY + n.lidA * (y - n.lidY));
+        const float o = (n.lidY + n.lidMix * (y - n.lidY)) * n.gainOut;
+        out[t] = std::isfinite(o) ? kind::clip(o, -4, 4) : 0.f;
+        if (std::fabs(out[t]) > 1e-7f) quiet = false;
+    }
+    // the damper; the modes gone quiet leave (a look every 256 samples)
+    if (n.phase == 1) {
+        if (!n.held && n.releaseAt < 0) n.releaseAt = 0;
+        if (n.releaseAt >= 0 && !n.damped) { n.sinceRelease += CHUNK; if (n.sinceRelease >= n.landAfter) dampNow(n); }
+        n.prune -= CHUNK;
+        if (n.prune <= 0) {
+            n.prune = 256;
+            const float floor = n.level0 * 1e-5f; // (-100 dB under the start)
+            int k = 0;
+            for (int j = 0; j < n.nM; ++j) {
+                if (std::fabs(n.zr[j]) + std::fabs(n.zi[j]) < floor || !std::isfinite(n.zr[j])) continue;
+                n.zr[k] = n.zr[j]; n.zi[k] = n.zi[j]; n.pr[k] = n.pr[j]; n.pi[k] = n.pi[j]; n.damp[k] = n.damp[j];
+                ++k;
+            }
+            for (int j = k; j < n.nM; ++j) { n.zr[j] = n.zi[j] = n.pr[j] = n.pi[j] = 0; }
+            n.nM = k;
+            if (k == 0 && quiet) n.phase = 2;
+        }
+    }
+    n.at = 0;
+    n.nOut = CHUNK;
+}
+
+void startGrand(kind::Mem m, const kind::Ctl& c) { startNote(m, c, false); }
+void startUnaCorda(kind::Mem m, const kind::Ctl& c) { startNote(m, c, true); }
+void block(kind::Mem m, const kind::Ctl& c) { noteOf(m).held = c.held; }
+float tick(kind::Mem m, float) {
+    Note& n = noteOf(m);
+    if (n.phase == 2) return 0;
+    if (n.at >= n.nOut) render(n);
+    return n.out[n.at++];
+}
+bool done(kind::Mem m) { return noteOf(m).phase == 2; }
+
+} // namespace
+
+// ---------------------------------------------------------------------------------------------------- Piano.h
+// B = exp(-7.54 + 0.104 (k - 69)) + exp(-9.56 - 0.020 (k - 69)): a treble branch (short stiff strings) and a bass
+// branch (wound strings), least squares in the logarithm to the Kawai's and the other grand's B (docs/PIANO.md 3.1:
+// C1 1.8e-4, C2 1.4e-4, C3 1.9e-4, A#3 2.4e-4, A#4 6.9e-4, C6 2.6e-3, A6 6e-3 to 1.1e-2, A7 2e-2; within 20% of
+// each but A6, 19% under the middle of its range). The form is Rigaud, David and Daudet's (2013)
+double inharmonicity(double key) {
+    const double k = std::clamp(key, 21.0, 108.0) - 69;
+    return s88m::exp(-7.54 + 0.104 * k) + s88m::exp(-9.56 - 0.020 * k);
+}
+
+// Each octave tuned beat-free on the partials a tuner listens to: the upper note's m-th on the lower's 2m-th, m
+// from 1 in the treble to 6 in the deep bass (m = 600 Hz over the upper note's pitch, 1..6). With the pitch a note's
+// first partial, an octave is 2 sqrt((1 + 4 m^2 B_L)(1 + B_U) / ((1 + B_L)(1 + m^2 B_U))); the stretch is that summed
+// from A4 out, a quarter semitone at a time (A0 about -34 cents, C8 +33: Railsback's curve)
+double stretchCents(double key, double bScale) {
+    const double k = std::clamp(key, 21.0, 108.0);
+    auto oct = [&](double L) {
+        const double U = L + 12, fu = 440 * s88m::pow(2.0, (U - 69) / 12);
+        const double m = std::clamp(std::floor(600 / fu + 0.5), 1.0, 6.0);
+        const double bl = inharmonicity(L) * bScale, bu = inharmonicity(U) * bScale;
+        return 865.617 * (s88m::log(1 + 4 * m * m * bl) - s88m::log(1 + bl) + s88m::log(1 + bu) - s88m::log(1 + m * m * bu));
+    };
+    double c = 0;
+    const double step = 0.25;
+    if (k >= 69) for (double x = 69; x < k; x += step) c += oct(x + std::min(step, k - x) / 2 - 6) / 12 * std::min(step, k - x);
+    else for (double x = k; x < 69; x += step) c -= oct(x + std::min(step, 69 - x) / 2 - 6) / 12 * std::min(step, 69 - x);
+    return c;
+}
+
+// 0.25 m/s at the softest to 5.4 m/s at the hardest, evenly in the logarithm (Askenfelt and Jansson: about 0.5 to 5
+// m/s from piano to fortissimo; velocity 32 is 0.54 m/s)
+double hammerSpeed(double vel) { return 0.25 * s88m::pow(21.5, std::clamp(vel, 0.0, 1.0)); }
+
+Key design(double key, const Settings& s) {
+    Key d {};
+    const double k = std::clamp(key, 21.0, 108.0);
+    const int kr = int(k + 0.5);
+    d.key = k;
+    d.strings = kr < 31 ? 1 : kr < 44 ? 2 : 3;
+    const double bScale = s88m::pow(4.0, (s.stiff - 0.5) * 2);
+    d.B = inharmonicity(k) * bScale;
+    d.L = expo(LENGTH, k);
+    d.T = lin(TENSION, k);
+    d.Mh = expo(HAMMER_G, k) * 1e-3;
+    const double p0 = lin(FELT_P, k);
+    d.p = p0 + (s.hammer - 0.5) * 0.6;
+    // the force at 1 mm, HAMMER scaling it by up to 10^0.6 either way
+    d.K = s88m::pow(10.0, lin(FELT_F1, k) + (s.hammer - 0.5) * 1.2) / s88m::pow(1e-3, d.p);
+    if (s.unaCorda) d.K *= 0.7; // (the shifted hammer meets the strings with felt the strings have not packed)
+    d.mu = lin(FELT_MU, k);
+    d.x0 = std::clamp(lin(STRIKE_AT, k) * s88m::exp2((s.strike - 0.5) * 1.18), 0.03, 0.3);
+    d.width = expo(WIDTH, k);
+    const double loss = s88m::pow(4.0, (0.5 - s.decay) * 2);
+    d.sigma = expo(SIGMA, k) * loss;
+    d.b3 = expo(B3, k) * loss;
+    d.eps = expo(EPS, k) * loss;
+    d.horiz = lin(HORIZ, k) * (s.unaCorda ? 1.5 : 1.0);
+    d.uneven = lin(UNEVEN, k);
+    d.detune = lin(DETUNE, k) * s.detune * (0.7 + 0.6 * hash01(kr, 1));
+    d.damper = kr >= 90 ? 0 : expo(DAMPER, k);
+    d.damperMs = lin(DAMPER_MS, k);
+    d.knock = expo(KNOCK, k);
+    d.gain = expo(GAIN, k);
+    d.cents = stretchCents(k, bScale) * s.stretch;
+    return d;
+}
+
+Probe probe(const float* mem) {
+    const Note& n = *reinterpret_cast<const Note*>(mem);
+    Probe p;
+    p.contactMs = n.contactMs;
+    p.contacts = n.contacts;
+    p.peakForce = n.peakF;
+    p.modesStarted = n.nM0;
+    p.modesNow = n.nM;
+    p.partials = n.nP;
+    return p;
+}
+
+} // namespace piano
+
+namespace kind {
+const Model GRAND { "GRAND", piano::startGrand, piano::block, piano::tick, false, piano::done };
+const Model UNA_CORDA { "UNA CORDA", piano::startUnaCorda, piano::block, piano::tick, false, piano::done };
+} // namespace kind
+} // namespace s88

@@ -119,6 +119,20 @@ const Field FM4_FIELDS[] = {
     { "posY", "TIME", "Every envelope slower or faster", 0 },
 };
 
+// ---- PIANO (docs/PIANO.md, Piano.h): a grand by physical model. The model is the action: GRAND, or UNA CORDA (the
+// soft pedal down: the hammer shifted to miss a string)
+const Model PIANO_MODELS[] = { GRAND, UNA_CORDA };
+// (the stretch is the patch's dens, 50 as a tuner sets it: not on the card, which holds seven)
+const Field PIANO_FIELDS[] = {
+    { "pos", "HAMMER", "The felt, soft to hard. Harder is brighter", 0 },
+    { "posY", "STRIKE", "Where the hammer meets the string, near the end or further in", 0 },
+    { "posZ", "STIFF", "How stiff the strings are: their partials pulled sharp", 0 },
+    { "detune", "DETUNE", "The strings of a key tuned apart. 12 is as the grand was tuned", 0 },
+    { "damp", "DECAY", "How long the strings ring", 0 },
+    { "snap", "BODY", "The ring of the soundboard and the knock of the case", 0 },
+    { "sub", "LID", "The lid, open at 0, shut at 100", 0 },
+};
+
 template <class T, size_t N> constexpr int count(const T (&)[N]) { return int(N); }
 #define S88_KIND(name, tip, cost, M, F) { name, tip, cost, count(M), M, count(F), F }
 // (in the order of Model.h's OpType, from OP_PHYS)
@@ -133,6 +147,7 @@ const Def DEFS[] = {
     S88_KIND("CHAOS", "Chaotic oscillators and maps", 2, CHAOS_MODELS, CHAOS_FIELDS),
     S88_KIND("FM6", "Six-operator FM: 32 algorithms, its banks read", 4, FM6_MODELS, FM6_FIELDS),
     S88_KIND("FM4", "Four-operator FM: eight waves, its banks read", 3, FM4_MODELS, FM4_FIELDS),
+    S88_KIND("PIANO", "A grand piano, modelled: hammer, strings, board", 6, PIANO_MODELS, PIANO_FIELDS),
 };
 #undef S88_KIND
 

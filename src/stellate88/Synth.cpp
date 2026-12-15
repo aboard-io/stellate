@@ -294,7 +294,9 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     v.released = false;
     v.note = note;
     v.vel = float(vel) / 127.f;
-    if (!drum && !layer && P0.sympathy > 0)
+    // (PIANO, docs/PIANO.md: a modelled grand strikes its own strings and knocks its own case; the board rings the
+    // others, open under the pedal, and is not told of this key)
+    if (!drum && !layer && P0.sympathy > 0 && !std::any_of(P0.ops.begin(), P0.ops.end(), [](const Op& o) { return o.type == OP_PIANO; }))
         rt.board.strike(note, v.vel, P0.hammerNoise);
     v.relVel = 0;
     v.age = ++ageCount;

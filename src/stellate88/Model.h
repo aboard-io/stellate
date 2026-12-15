@@ -36,6 +36,7 @@ constexpr int numFx = 3;
 enum OpType { OP_OFF, OP_OSC, OP_FM, OP_TABLE, OP_PD, OP_PLUCK, OP_SAMPLE, OP_VOICE, OP_DRUM, OP_MANGLE,
               OP_PHYS, OP_ADD, OP_SPECTRA, OP_VECTOR, OP_SPLICE, OP_SHAPER, OP_FORMANT, OP_CHAOS, // (roadmap 1c, section 57: Kinds.h; a kind's WAVE is its model)
               OP_FM6, OP_FM4, // (section 70: a whole FM voice in the slot, FmVoice.h)
+              OP_PIANO, // (docs/PIANO.md: the grand by physical model, Piano.h)
               OP_TYPE_COUNT };
 // PULSE&TRI and PULSE&TRI&SAW (section 24): the STELLATE 84's other AND-ed waves, at 11 and 12 (8..10 were version 1's tables:
 // an OSC with one of those loads as a TABLE)

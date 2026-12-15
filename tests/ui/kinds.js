@@ -14,7 +14,7 @@ module.exports = (H, assert) => {
     window.S88State.U.more.ops = 1; // (pan, unison and the rest: under the operators' MORE)
     V.selectTrack(trackOfMode(0)); H.page('sound');
     const names = Object.keys(M.KINDS);
-    assert.deepStrictEqual(names, ['PHYS', 'ADD', 'SPECTRA', 'VECTOR', 'SPLICE', 'SHAPER', 'FORMANT', 'CHAOS', 'FM6', 'FM4']);
+    assert.deepStrictEqual(names, ['PHYS', 'ADD', 'SPECTRA', 'VECTOR', 'SPLICE', 'SHAPER', 'FORMANT', 'CHAOS', 'FM6', 'FM4', 'PIANO']);
     for (const ty of names) {
       const kd = M.KINDS[ty];
       assert(D.OPTYPES.includes(ty) && D.OPTYPE_TIP[ty] === kd.tip && kd.tip.length <= 80, ty + ': a kind with its tip');
