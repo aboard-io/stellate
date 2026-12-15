@@ -3390,7 +3390,7 @@ module.exports = (H, assert) => {
     await lores(async () => {
       V.selectTrack(a); tapId('lo.tab.mix'); view('mix', 'inserts'); U.mix.slot = 0; H.frames(1);
       const seen = f => K.hits.find(h => f(h) && h.h >= 20 && h.y >= 20 && h.y + h.h <= 190);
-      const find = f => { for (let k = 0; k < 20 && !seen(f); ++k) { H.drag(160, 170, 160, 90, 6, touch); H.wait(400); H.frames(2); } return seen(f); };
+      const find = f => { for (let k = 0; k < 20 && !seen(f); ++k) { const c = K.hits.find(h => /^lo\.mx\.ic\./.test(h.id) && h.y < 172 && h.y + h.h > 168), x = c ? 312 : 160; H.drag(x, 170, x, 90, 6, touch); H.wait(400); H.frames(2); } return seen(f); }; // (a drag on the effect's cube moves its point: the list dragged beside it)
       const p = find(h => h.cmd === 'insert.param' && h.kind !== 'pick'); assert(p, 'a setting that is a bar (the first, RATE, is a choice)');
       const before = JSON.stringify(I(a)[0].p), [px, py] = H.center(p); drag(p, px, py, Math.min(p.x + p.w - 2, px + 40), py);
       assert.notStrictEqual(JSON.stringify(I(a)[0].p), before, 'a setting moved'); V.undo();

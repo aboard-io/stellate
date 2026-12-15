@@ -680,7 +680,16 @@ interface S88AppApi {
   placePath(s: Song, t: number): { places: CubePlace[], steps: number } | null;
   /** where a track is at a step of its pattern, as its place lanes put it (null: it does not move) */
   placeAt(s: Song, t: number, step: number): number[] | null;
+  /** (os/app/mix.js) an effect's SETTING cube: its three axes (M.FX_CUBE, or an SPL effect's `cube`), null for none */
+  fxAxes(s: Song, x: Insert | null | undefined, face?: EffectFace | null, where?: InsWhere & { slot?: number }): FxAxis[] | null;
+  /** an insert's automation (its INSERT n Pk lanes) as a path through its cube, or null */
+  fxPath(s: Song, a: InsWhere & { slot?: number }, axes: FxAxis[]): { places: CubePlace[], steps: number } | null;
+  /** where an insert's lanes have it at a step, or null when none moves it */
+  fxAt(s: Song, a: InsWhere & { slot?: number }, axes: FxAxis[], step: number): number[] | null;
 }
+/** one axis of an effect's SETTING cube: its setting k, its name and read rule; at(p) a stored value's 0..127, of(v) the
+ * stored value nearest an axis's 0..127, fmt(p) the value in its units; n the stored values' top */
+interface FxAxis { k: number; label: string; rule: string; n: number; at(p: number): number; of(v: number): number; fmt(p: number): string; /** a value typed in its units, as the stored value nearest it (null: none) */ parse(t: string): number | null }
 /** where a track sits around the listener (section 67) */
 interface PlaceSettings { render: string; az: number; el: number; dist: number; doppler: number; air: number }
 

@@ -16,6 +16,7 @@ effect "SPL ECHO"
   group "Colour"
   control TONE "Tone" linear 200 8200 "Hz" "Lower the cutoff to darken each repeat."
   control MIX "Echo" linear 0 100 "%" "Balance the direct sound and its echoes."
+  cube TIME step FEEDBACK decay TONE oct
   line echoL = 2
   line echoR = 2
   state darkL = 0

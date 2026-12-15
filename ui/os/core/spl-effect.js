@@ -334,6 +334,7 @@
   const FNS = /** @type {Record<string, [number, number]>} */ ({ min: [2, 8], max: [2, 8], floor: [1, 1], round: [1, 1], ceil: [1, 1], abs: [1, 1], sign: [1, 1], sqrt: [1, 1],
     float32: [1, 1], sin: [1, 1], cos: [1, 1], tan: [1, 1], exp: [1, 1], log: [1, 1], log2: [1, 1], pow: [2, 2], clamp: [3, 3] });
   const NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
+  const CUBE_RULES = ['step', 'oct', 'db', 'time', 'decay', 'slope', 'lin']; // (a SETTING cube axis: the space it is even in, docs/CUBE.md)
   // (each worked out at once where every argument is a number: as SPL's own)
   const CF = /** @type {Record<string, (...a: number[]) => number>} */ ({ min: Math.min, max: Math.max, floor: Math.floor, round: Math.round, ceil: Math.ceil, abs: Math.abs, sign: Math.sign,
     float32: Math.fround, sqrt: Math.sqrt, sin: Math.sin, cos: Math.cos, tan: Math.tan, exp: Math.exp, log: Math.log, log2: Math.log2, pow: Math.pow, clamp: (x, lo, hi) => Math.max(lo, Math.min(hi, x)) });
@@ -430,7 +431,7 @@
       }
       // Interface declarations are part of the source. They consume no DSP
       // instructions and leave the knob order and automation addresses intact.
-      if (/^(faceplate|meter|control|switch|group|signal|scope|mark)\s+/i.test(t) && !/^[a-z]+\s*=/i.test(t)) {
+      if (/^(faceplate|meter|control|switch|group|signal|scope|mark|cube)\s+/i.test(t) && !/^[a-z]+\s*=/i.test(t)) {
         if (started) throw bad(l.line, 'Put the faceplate before the signal code.');
         const title = /^faceplate\s+"([^"]{1,24})"$/i.exec(t);
         const signal = /^signal\s+(hit|buzz)(?:\s+(\d+)\s+beats?(?:\s+from\s+beat\s+(\d+))?)?$/i.exec(t);
@@ -448,6 +449,15 @@
             if (!(+signal[3]>=1 && Number.isSafeInteger(+signal[3]*4))) throw bad(l.line,'Count the first beat as 1.');
             face.startBeat=+signal[3];
           }
+        }
+        else if (/^cube\b/i.test(t)) { // (its SETTING cube, docs/CUBE.md: three knobs, X Y Z, each with its read rule)
+          const words=t.split(/\s+/).slice(1), axes=/** @type {{k:number,rule:string}[]} */ ([]);
+          for (const w of words) {
+            if (CUBE_RULES.includes(w.toLowerCase()) && axes.length && axes[axes.length-1].rule==='') axes[axes.length-1].rule=w.toLowerCase();
+            else { const k=knobs.indexOf(w); if (k<0 || axes.some(a=>a.k===k)) throw bad(l.line,'Name three knobs for the cube, like cube TIME step FEEDBACK decay TONE oct.'); axes.push({k,rule:''}); }
+          }
+          if (axes.length!==3 || face.cube) throw bad(l.line,'Name three knobs for the cube, like cube TIME step FEEDBACK decay TONE oct.');
+          face.cube=axes;
         }
         else if (/^mark\b/i.test(t)) {
           const mark=/^mark\s+(\w+)\s+(\d+)\s+"([^"]{1,8})"$/i.exec(t);
@@ -1850,7 +1860,7 @@ end`);
   if (window.S88Spl && window.S88Spl.block) window.S88Spl.block('effect', {
     nests: true,
     vocabulary: () => ({ names: IO.concat(SIDE, TRACK, LOOK, Object.keys(READS)), funcs: Object.keys(FNS).concat(chipOps),
-      words: ['about', 'knob', 'line', 'state', 'faceplate', 'meter', 'signal', 'scope', 'lookahead', 'automation', 'control', 'mark', 'switch', 'group', 'let', 'if', 'else', 'repeat', 'for', 'in', 'stereo', 'def', 'return', 'end'] }),
+      words: ['about', 'knob', 'line', 'state', 'faceplate', 'meter', 'signal', 'scope', 'lookahead', 'automation', 'control', 'mark', 'cube', 'switch', 'group', 'let', 'if', 'else', 'repeat', 'for', 'in', 'stereo', 'def', 'return', 'end'] }),
     read: (/** @type {any[]} */ head, /** @type {{ line: number, text: string }[]} */ lines, /** @type {number} */ line, /** @type {string} */ text) => {
       if (head.length !== 1 || (head[0].t === 'id' && head[0].v.includes('.'))) throw bad(line, 'EFFECT NAME');
       return { lib: 'effects', calls: [['effect_build', read(String(head[0].v), lines, line, text).prog]] };

@@ -3,6 +3,7 @@
 // CHORDS's sequence as a path of the song's PATHS library (WANDER, KEEP, a library path laid on the harmony cube).
 // Each cube draws with the lints holding, and its point or path moves in one undo step.
 'use strict';
+const fs = require('fs'), path = require('path');
 module.exports = (H, assert) => {
   const { M, K, V, U } = H, C = window.S88C, Doc = window.S88Doc, A = window.S88App;
   const T = {};
@@ -61,6 +62,33 @@ module.exports = (H, assert) => {
     } finally { V.setSong(start); U.arrange.view = 0; H.frames(1); }
   };
 
+  T['arrange: FORM\'s play position, one rule: STOP leaves the point where the song stopped and PLAY goes on from that section (or the one chosen since); STOP again goes back to section 1'] = async () => {
+    const start = V.clone(M.song), before = H.statusPatch;
+    try {
+      while (M.song.sections.length < 3) C.exec('section.add', {});
+      U.cubeView = {}; U.cubeSel = {}; C.exec('section.select', { k: 0 }); H.page('arrange'); C.exec('arrange.view', { v: 2 }); H.frames(2);
+      const starts = []; { let b = 0; M.song.sections.forEach(x => { starts.push(b); b += x.bars * (x.repeat || 1); }); }
+      const n1 = M.song.sections[1].bars * (M.song.sections[1].repeat || 1), bar = starts[1] + n1 / 2, locs = () => H.calls.filter(c => c[0] === 'locate').map(c => c[1]);
+      // the song plays, half through section 2; STOP
+      C.exec('transport.play'); H.statusPatch = Object.assign({}, before || {}, { transport: Object.assign({}, M.transport, { playing: true, mode: 'SONG', posSteps: bar * 16 }) }); await H.tick(2); H.frames(1);
+      H.statusPatch = before; H.calls.length = 0; C.exec('transport.stop'); H.frames(1);
+      assert.strictEqual(U.arrange.at, 1, 'stopped: its section chosen, the one it stopped in'); assert(Math.abs(U.arrange.stopBar - bar) < 1e-6, 'where it stopped: ' + U.arrange.stopBar);
+      // the point stays where the song stopped (half along the way from section 2 to 3), no easing back to section 2's place
+      const f = A.formOf(M.song), path = { places: f.places, loop: -1, rel: -1 }, want = K.cube.songAt('test.stop', path, { ms: bar * 4 * 60000 / Math.max(20, M.song.bpm || 120) });
+      H.frames(12); const at = K.cube.state('song.form.wire').at; assert.deepStrictEqual(at.map(Math.round), want.map(Math.round), 'the point where the song stopped');
+      const p1 = f.places[1]; if (Math.abs(want[0] - p1.x) + Math.abs(want[1] - p1.y) + Math.abs(want[2] - p1.z) > 3) assert(Math.abs(at[0] - p1.x) + Math.abs(at[1] - p1.y) + Math.abs(at[2] - p1.z) > 2, 'not back on section 2\'s place');
+      lints('ARRANGE, FORM, stopped');
+      // PLAY: from that section
+      H.calls.length = 0; C.exec('transport.play'); assert.deepStrictEqual(locs(), [1], 'PLAY goes on from section 2'); assert(H.calls.some(c => c[0] === 'play'), 'and plays');
+      // a section chosen since: PLAY from it, the point on it
+      C.exec('transport.stop'); C.exec('section.select', { k: 2 }); H.frames(1); H.calls.length = 0; C.exec('transport.play'); assert.deepStrictEqual(locs(), [2], 'PLAY from the section chosen since');
+      assert.strictEqual(U.arrange.stopBar, null, 'the stop place given up for the section chosen');
+      // STOP, and STOP again: section 1
+      C.exec('transport.stop'); H.calls.length = 0; C.exec('transport.stop'); assert.strictEqual(U.arrange.at, 0, 'STOP again: section 1'); assert.deepStrictEqual(locs(), [0], 'the song back to its start');
+      H.frames(12); const p0 = A.formOf(M.song).places[0]; assert.deepStrictEqual(K.cube.state('song.form.wire').at.map(Math.round), [p0.x, p0.y, p0.z], 'the point on section 1');
+      H.calls.length = 0; C.exec('transport.play'); assert.deepStrictEqual(locs(), [0], 'PLAY: from section 1');
+    } finally { H.statusPatch = before; C.exec('transport.stop'); C.exec('transport.stop'); V.setSong(start); U.arrange.view = 0; H.frames(1); }
+  };
   T['perform: the map of scenes under the rows: a tap on a scene goes there; TAKE records the scenes gone to and, stopped, they are the song\'s form, one undo step'] = async () => {
     const start = V.clone(M.song), take = A.formTakeNow();
     try {
@@ -286,6 +314,70 @@ module.exports = (H, assert) => {
       M.filtPos[ft] = [Math.min(127, pt0.cut + 30), pt0.res, pt0.fenv]; const lr = V.filterCube(pt0).live; assert(lr && lr[0] > V.filterCube(pt0).point.map(b => K.cube.norm(b))[0] + 10, 'moved by its routes: the ring further along CUT: ' + JSON.stringify(lr));
       H.page('sound'); H.frames(2); lints('SOUND, the filter\'s ring'); M.filtPos = fpos;
     } finally { V.setSong(start); U.mix.view = 0; U.chords.walk = null; V.selectTrack(t0); H.frames(1); }
+  };
+
+  T['mix: an effect\'s SETTING cube (docs/CUBE.md, kernel cubes): its three settings, each axis even in its rule and said in its units; it draws on HI-RES and LO-RES with the lints holding; a drag one undo step; REC and WANDER make its automation (lanes), a library path laid on it too, and it plays as the point\'s live place; EXPAND opens and closes with the song as it was'] = async () => {
+    const start = V.clone(M.song), t0 = U.track, LO = V.lo, t = 1, was = K.still; K.still = true;
+    const textLint = () => { const G = window.S88G; G.texts = []; G.clips = []; H.frames(1); const x = G.texts; G.texts = null; return K.textCheck(x, K.hits); };
+    try {
+      // the rules, by data (M.FX_CUBE): octaves, decibels, STEP, decay, slope; the stored value back from its place
+      const ax = type => A.fxAxes(M.song, { type, p: [] });
+      { const [cut] = ax('FILTER'); assert.deepStrictEqual([cut.label, cut.rule, cut.fmt(0), cut.fmt(100)], ['CUTOFF', 'oct', '40 HZ', '15.5 KHZ'], 'FILTER\'s cutoff in octaves, in Hz');
+        assert(Math.abs(cut.at(50) - 64) <= 1, 'octaves: halfway along is halfway up the axis (the engine reads it so)'); }
+      { const [drive, tone, level] = ax('DRIVE'); assert.deepStrictEqual([drive.rule, tone.rule, level.rule], ['db', 'oct', 'db'], 'DRIVE: decibels, octaves, decibels');
+        assert.strictEqual(drive.fmt(drive.of(127)), '+28 DB', 'its drive at the top: 25 times, +28 dB'); assert(Math.abs(drive.at(17) - 64) <= 1, 'decibels: 5 times (+14 dB, half of +28) is halfway up, where the gain is a sixth of its range'); }
+      { const [time, fb] = ax('ECHO'); assert.strictEqual(time.rule, 'step', 'an echo\'s division is STEP');
+        for (let p = 0; p <= time.n; ++p) assert.strictEqual(time.of(time.at(p)), p, 'STEP: each division its own place, never between: ' + p);
+        assert.strictEqual(fb.rule, 'decay', 'feedback as decay'); assert(/REPEATS$/.test(fb.fmt(80)), 'said as the repeats it takes to die away: ' + fb.fmt(80)); }
+      assert.strictEqual(ax('COMPRESSOR')[1].rule, 'slope', 'a ratio as its slope');
+      assert(M.INSERT_TYPES.filter(x => x.name !== 'OFF' && x.name !== 'USER').every(x => (ax(x.name) || []).length === 3), 'every effect a cube of three');
+      // an SPL effect names its own: `cube TIME step FEEDBACK decay TONE oct`
+      { const src = fs.readFileSync(path.join(__dirname, '..', '..', 'ui', 'spl', 'effects', 'delay', 'echo.spl'), 'utf8'), face = window.S88Effect.from(src).face;
+        assert.deepStrictEqual(face.cube, [{ k: 0, rule: 'step' }, { k: 1, rule: 'decay' }, { k: 2, rule: 'oct' }], 'the `cube` line read');
+        const us = A.fxAxes(M.song, { type: 'USER', p: [] }, face); assert.deepStrictEqual(us.map(a => a.label + ' ' + a.rule), ['DELAY step', 'REPEATS decay', 'TONE oct'], 'an SPL effect\'s cube: its three, its rules'); }
+      // MIX: the insert editor's face
+      V.selectTrack(t); while (V.inserts(M.song.tracks[t]).length) C.exec('insert.remove', { t, slot: 0 }); C.exec('insert.add', { t, type: 'FILTER' });
+      U.cubeView = {}; U.cubeSel = {}; U.cubeFocus = null; U.mix.slot = 0; H.page('mix'); C.exec('mix.view', { v: 0 }); H.frames(2);
+      const pad = H.hit('mx.fx.xy'); assert(pad, 'the FILTER\'s cube on MIX: SLICES, its X-Y pad');
+      assert(!H.hit('mx.ip0') && !H.hit('mx.ip1') && !H.hit('mx.ip2') && H.hit('mx.ip3') && H.hit('mx.imix'), 'its three settings are the point; RATE and MIX stay beside it');
+      lints('MIX, an effect\'s cube'); assert.deepStrictEqual(textLint(), [], 'the text lint');
+      const P = () => M.song.tracks[t].inserts[0].p || [], p0 = P().slice(); let n = steps();
+      H.drag(...H.center(pad), pad.x + pad.w - 6, pad.y + 6); H.frames(2);
+      assert(P()[0] > (p0[0] ?? 55) && P()[1] > (p0[1] ?? 50), 'right and up: CUTOFF and RESONANCE up: ' + JSON.stringify(P()));
+      assert.strictEqual(steps(), n + 1, 'the drag: one undo step'); V.undo(); assert.deepStrictEqual(P(), p0, 'undone');
+      // REC's gesture: the effect's automation, lanes INSERT 1 P1..P3 one round a pattern
+      const a = { t, slot: 0 }, pat = () => M.song.tracks[t].patterns[M.song.tracks[t].cur || 0]; n = steps();
+      C.exec('insert.path', Object.assign({ places: [{ x: 0, y: 0, z: 0, t: 0 }, { x: 127, y: 127, z: 64, t: 800 }] }, a)); H.frames(2);
+      const lane = d => pat().lanes.find(l => l.dst === d);
+      assert(['INSERT 1 P1', 'INSERT 1 P2', 'INSERT 1 P3'].every(lane), 'three lanes: ' + pat().lanes.map(l => l.dst).join(', ')); assert.strictEqual(steps(), n + 1, 'one undo step');
+      { const v = lane('INSERT 1 P1').vals; assert(v[0] <= 2 && v[v.length - 1] >= 115 && v.every((q, i) => !i || q >= v[i - 1]), 'CUTOFF rises along the round: ' + v.join(' ')); }
+      const axes = A.fxAxes(M.song, M.song.tracks[t].inserts[0]), mv = A.fxPath(M.song, a, axes); assert(mv && mv.places.length > 2 && mv.places[0].x <= 2, 'the automation is its path through the cube');
+      lints('MIX, an effect\'s automation, its path');
+      // it plays: the point is where the lanes have it (the engine reads the same lanes: INSERT 1 P1 is the setting, 0..127 its 0..100)
+      C.exec('transport.play'); await H.tick(2); H.frames(1);
+      { const ps = A.playStep(t), live = A.fxAt(M.song, a, axes, ps), d = V.fxCube(Object.assign({ slot: 0 }, { t })); assert(live && d && JSON.stringify(d.live) === JSON.stringify(live), 'playing, the point\'s live place is the lanes\': ' + JSON.stringify(live));
+        const step = ((Math.floor(ps) % pat().len) + pat().len) % pat().len, q = lane('INSERT 1 P1').vals[step]; assert.strictEqual(live[0], axes[0].at(q * 100 / 127), 'the lane\'s value is the setting there'); }
+      C.exec('transport.stop'); await H.tick(1);
+      // WANDER: a drift about where it is set; a library path laid on it
+      V.undo(); n = steps(); C.exec('insert.wander', Object.assign({ seed: 5 }, a)); assert(lane('INSERT 1 P1') && steps() === n + 1, 'WANDER: lanes, one undo step'); V.undo();
+      C.exec('paths.save', { name: 'RISE', places: [{ x: 0, y: 64, z: 0 }, { x: 127, y: 64, z: 127, time: 1000 }] }); const li = M.song.paths.findIndex(q => q.name === 'RISE'); n = steps();
+      C.exec('insert.lay', Object.assign({ i: li }, a)); assert(lane('INSERT 1 P3') && steps() === n + 1, 'a library path laid on it: its automation, one undo step');
+      { const v = lane('INSERT 1 P1').vals; assert(v[0] <= 2 && v[v.length - 1] >= 110, 'it walks the path: ' + v.join(' ')); }
+      // a GROUP's insert has no lanes: no REC or WANDER
+      assert(!C.can('insert.wander', { g: 0, slot: 0, t: 0 }), 'a GROUP\'s insert: no automation');
+      // EXPAND: over the page and back, the song as it was
+      const song0 = JSON.stringify(M.song); H.frames(1); H.clickId('mx.fx.expand'); H.frames(1); assert.strictEqual(U.cubeFocus, 'mx.fx', 'EXPAND lays it over the page');
+      assert(/KHZ|HZ/.test(String(H.hit('mx.fx.fx.f0').fmt(H.hit('mx.fx.fx.f0').get()))), 'its field in Hz');
+      lints('MIX, an effect\'s cube laid over the page'); H.key('Escape'); H.frames(1); assert.strictEqual(U.cubeFocus, null, 'Escape closes it'); assert.strictEqual(JSON.stringify(M.song), song0, 'the song as it was');
+      // LO-RES: INSERTS, the same cube by LO.cube
+      C.exec('view.lores', { on: 1 }); H.frames(2); LO.go('mix'); C.exec('lo.view', { page: 'mix', v: 'inserts' }); U.lo.scr['lo.mx.in'] = { y: 0, v: 0 }; H.frames(2);
+      for (let i = 0; i < 12 && !H.hit('lo.mx.ic.xy'); ++i) { U.lo.scr['lo.mx.in'].y += 30; H.frames(1); }
+      assert(H.hit('lo.mx.ic.xy'), 'LO-RES INSERTS: the cube');
+      K.lint.clear(); K.overlaps.clear(); H.frames(1); LO.targetLint(); assert.deepStrictEqual([...K.lint.keys(), ...K.overlapCheck()], [], 'LO-RES lints');
+      const lex = K.hits.find(h => h.cmd === 'cube.focus' && h.args && h.args.id === 'lo.mx.ic'); assert(lex, 'its EXPAND'); H.clickId(lex.id); H.frames(1);
+      assert.strictEqual(U.cubeFocus, 'lo.mx.ic', 'EXPAND fills the screen'); H.clickId('lo.mx.ic.fx.back'); H.frames(1); assert.strictEqual(U.cubeFocus, null, 'BACK');
+      assert.strictEqual(JSON.stringify(M.song), song0, 'the song as it was');
+    } finally { K.still = was; U.cubeFocus = null; C.exec('view.lores', { on: 0 }); V.setSong(start); V.selectTrack(t0); H.frames(1); }
   };
 
   return T;

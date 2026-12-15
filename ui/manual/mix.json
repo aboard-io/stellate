@@ -78,6 +78,12 @@
       "cmds": ["insert.type", "menu.insertPreset", "insert.bypass", "insert.remove", "insert.mix", "insert.param", "insert.gate", "insert.key", "insert.keyHp", "insert.mode"]
     },
     {
+      "name": "THE SETTING CUBE",
+      "where": "the insert editor, at its left",
+      "text": "An effect's three most musical settings are one point: drag it to move all three at once. Each axis counts as you hear it: octaves for a cutoff, decibels for a gain, one place for each delay length. The other settings sit beside the cube. REC records a drag as the effect's automation, one loop of the pattern; WANDER drifts it around where it is set. Drop a path from the PATHS library to play it. EXPAND opens the cube large, where you can type each value. An SPL effect names its own three with a cube line.",
+      "cmds": ["insert.path", "insert.wander", "insert.lay"]
+    },
+    {
       "name": "A USER INSERT",
       "where": "the insert editor, with a USER insert in front",
       "text": "Run Tremolo from Effects in Script. Add a USER insert in Mix. Pick TREMOLO beside USER, or under DESIGN on touch. Raise Depth and listen for a pulse. Lower MIX to bring back the steady sound. Switching designs resets the knobs and keeps MIX and bypass. Undo restores your settings. DRY passes sound through. The pencil opens the SPL source.",

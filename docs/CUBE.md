@@ -442,6 +442,9 @@ which:
 Effects are slow cubes. In a song they sit beside the mix cube and take their points from the form path: a
 build is one leg that opens a filter, lengthens a reverb and raises an echo's feedback together.
 
+(Built so far: every effect's SETTING cube, its three settings a point with these read rules, and its path its
+automation. No kernel is stored as a curve yet: see "What is built: effects as cubes, and FORM's play position".)
+
 ## Cubes in SPL
 
 SPL has what this needs already (maps, lists, functions, `use`, bars written as strings), so cubes are a
@@ -1260,8 +1263,8 @@ PALETTE and LO-RES), and the kit took the changes they asked for, each page's wo
 - (Done since: FORM's WANDER and REC, MIX STAGE's WANDER, CHORDS' REC and point, the LFO cube's REC, WANDER and live
   point, the filter's live point, LO-RES NOTES' rhythm REC and WANDER: see "the LFO cube, and the path gaps", below.)
 - LO-RES draws its cubes as SLICES or FRAMES (LO.cube), no WIRE; its CUBE card's view is the waterfall, no point.
-- FORM's WIRE: the path's lines cross the scene names; on the RIBBON a section too short for its name has none. On stop
-  the point goes back (eased) to the chosen section, and play starts from section 1.
+- FORM's WIRE: the path's lines cross the scene names; on the RIBBON a section too short for its name has none. (Since
+  done: on stop the point stays where the song stopped; see "effects as cubes, and FORM's play position", below.)
 - Small spaces are crowded: the filter in the voice panel, whose time names a line can cross and whose places can overlap one another (never the point).
 - LO-RES CHORDS edits its path only by WALK: by touch the FRAMES place handles (26 px) cross the triads' names.
 - PAINT's GRADIENT tool fills over its RANGE from the drawing colour, not to the background: not yet the run edited.
@@ -1366,3 +1369,50 @@ and its words, NOTES' place names), tests/ui/cube-pages.js (LO-RES EXPAND: the w
 that); AZIMUTH's places (L45, R90) are numbers with a side, and the pad has no L or R: a typed 45 is the side nearer the
 point. The fan-out of points that stand on one another still needs a hover, so LO-RES has none.
 
+## What is built: effects as cubes, and FORM's play position (2026-12-14)
+
+- **Every effect's face is a SETTING cube.** Its three most musical settings are X, Y and Z, chosen by data beside the
+  effect's definition: `M.FX_CUBE` (ui/model.js) gives each of the 56 insert types three strings, `id rule [scale low high
+  unit]`, the scale and units the engine's own mapping (FILTER's cutoff 40 Hz to 15.5 kHz in octaves, DRIVE 1 to 25 times
+  in decibels, ECHO's feedback ×0.85 as decay). An SPL effect names its own: `cube TIME step FEEDBACK decay TONE oct`
+  (ui/spl/effects/delay/echo.spl; spl-effect.js reads it into `face.cube`); without the line, its first three controls
+  that are not switches, each read by its own scale. A list setting is always STEP.
+- **Each axis declares its read rule** (`A.fxAxes`, ui/os/app/mix.js; `FxAxis`): `step` (each value its own place, never
+  between: the delay's divisions, a list), `oct` (log of the quantity), `db` (log of the gain; linear where the unit is
+  already dB), `time` (log), `decay` (−log(1−f): said as the repeats it takes to die away), `slope` (1 − 1/ratio), `lin`.
+  The axis is even in its rule: halfway along FILTER's cutoff is halfway in octaves; the stored value goes back from a
+  place to the nearest setting (`of`), and fields say and parse the units (`fmt`, `parse`).
+- **On MIX** (`V.fxCube`, v-mix.js) the cube stands at the insert editor's left, the panel's height; the type row and the
+  other settings beside it (a panel's MORE is not needed: the rest are few). An SPL effect with many controls, or a
+  narrow panel, has a small cube (its face and EXPAND) and the controls the room. A drag of the point is one undo step
+  (the kit's merge). REC, RETRACE, WANDER, SLICES and EXPAND as on every cube; KEEP saves the automation's path to the
+  PATHS library; a library path dropped on it plays (`insert.lay`).
+- **The path is the effect's automation**: `insert.path {t, slot, places}` writes the gesture as the lanes INSERT n P1..P16
+  of the track's current pattern, one round a pattern, one undo step (as MIX STAGE's `mix.path`); `insert.wander` six
+  places about where it is set and home; `insert.lay` a library path. `A.fxPath` reads the lanes back as the path drawn,
+  and `A.fxAt` the place they put the point at the step playing (the live point). The engine reads these lanes already
+  (DC_LIN, 0..127 over the setting's 0..100).
+- **LO-RES** gets the same through `LO.cube` (lo-mix.js, `lo.mx.ic`): under the effect's type and program, REC, WANDER and
+  EXPAND a finger's size; the rest of the settings under it.
+- **Read.** FIR ECHO's taps are drawn as what is read (`M.firTaps`), the one kernel the screen already holds; no other
+  effect has a read, since the engine keeps none as a curve.
+- A timed TAPE LOOP's first knob is its LOOP length, a pick of its own (bars or ms): its cube is the three after it.
+
+**FORM's play position, one rule.** STOP leaves the song where it stopped: the section it stopped in is chosen
+(`U.arrange.at`), FORM's point stays at the place the song had reached (`U.arrange.stopBar`, walked by `K.cube.songAt`,
+no ease back), and PLAY goes on from that section, or from a section chosen since (the statechart's `fromAt`: the
+transport's existing locate). STOP when stopped goes back to section 1 (`home`: locate 0). Said in the manual's ARRANGE
+chapter (THE FORM) and in the statechart's table (ui/os/core/transport.js).
+
+Tested: tests/ui/song-cubes.js (`mix: an effect's SETTING cube`: the rules, the SPL line, MIX's cube and lints, a drag one
+undo, REC as lanes and their live point playing, WANDER and a library path, EXPAND with the song unchanged, LO-RES with its
+lints and EXPAND; `arrange: FORM's play position`), tests/ui/cube-pages.js (an effect among the pages EXPAND is checked on),
+tests/ui/kernel.js (the statechart's PLAY and STOP).
+
+**Not built.**
+- True kernel cubes: the engine's kernels are closed forms in its C++ (a filter's response, a shaper's curve, an echo's
+  taps but FIR ECHO's), not stored curves; a kernel cube needs storage for a curve at each corner (256 points, as a wave
+  frame), the mix read by the insert, and the engine to run from it. None of that exists; no new storage was made.
+- The send effects (FX A, B, C) have no cube; a GROUP's or a pad's insert has its cube but no lanes, so no REC or WANDER.
+- Some axes are `lin` (a percent of 0..100) where the engine's mapping was not read; their units are the setting's.
+- On LO-RES the cube is under the type row, reached by scrolling; a drag on it moves its point, not the list.

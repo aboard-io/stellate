@@ -213,7 +213,7 @@ interface S88Model {
 
   // the DSP-88
   FX_TYPES: string[]; FX_PARAMS: Record<string, string[]>;
-  PACK: Record<string, PackProgram>; PACK_FX: string[]; FX_PARAM_DEFS: Record<string, ParamDef[]>;
+  PACK: Record<string, PackProgram>; PACK_FX: string[]; FX_PARAM_DEFS: Record<string, ParamDef[]>; /** each effect's SETTING cube: three 'id rule [scale low high unit]' */ FX_CUBE: Record<string, string[]>;
   REVERB_FX: string[];
   isReverbFx(type: string | undefined): boolean;
   fxOrderOf(song: { fxOrder?: number[] } | null | undefined): number[];

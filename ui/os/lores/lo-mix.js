@@ -135,6 +135,9 @@ function inserts(r, p) {
       else rows.push({ text: 'OPEN AN EFFECT IN SCRIPT AND RUN IT.', col: 'ink' },
         B('lo.card', {card: 'script'}, 'OPEN SCRIPT', 'shText'));
     }
+    // (its SETTING cube, under its program: the face, its three settings a point, REC and WANDER its automation; the rest under it)
+    const fc = V.fxCube(A), cubeK = new Set(fc ? window.S88App.fxAxes(M.song, it, face, A).map(ax => ax.k) : []);
+    if (fc) rows.push(...LO.cube('lo.mx.ic', fc, { h: 96, places: [] }));
     if (V.hasKey(it)) rows.push({pick:'insert.key',args:A,label:window.S88App.keyCaption(M.song,it),showIcon:true});
     if (V.keyed(it)) {
       rows.push({ bar: 'insert.keyHp', args: A, label: 'SIDECHAIN LOW CUT', col: 'g3', o: { min: 0, max: 127, def: 0, step: 1, fmt: V.cutText } });
@@ -142,13 +145,13 @@ function inserts(r, p) {
     rows.push({ bar: 'insert.mix', args: A, label: 'MIX', col, wide: true, o: { min: 0, max: 100, def: 100, step: 1, fmt: K.pct } });
     { const ms = window.S88App.insModes(it.type); if (ms.length) rows.push({ pick: 'insert.mode', args: A, label: 'MODE', opts: ms }); }
     if (face) {
-      for (const { k, heading } of V.faceRows(face.controls, face.controls.map((_, i) => i))) {
+      for (const { k, heading } of V.faceRows(face.controls, face.controls.map((_, i) => i).filter(i => !cubeK.has(i)))) {
         if (heading) rows.push({ head: heading });
         if (k===0 && duration) continue;
         const initial = program?.defaults?.[k] ?? 50;
         rows.push(LO.faceRow(face.controls[k], 'insert.param', { ...A, k }, 100, initial, col));
       }
-    } else if (it.type !== 'USER' || program) ps.forEach((q, k) => { const a = Object.assign({ k }, A), get = () => it.p && it.p[k] != null ? it.p[k] : q.def != null ? q.def : 50;
+    } else if (it.type !== 'USER' || program) ps.forEach((q, k) => { if (cubeK.has(k)) return; const a = Object.assign({ k }, A), get = () => it.p && it.p[k] != null ? it.p[k] : q.def != null ? q.def : 50;
       if (q.list) rows.push({ pick: 'insert.param', args: a, label: q.label, opts: q.list });
       else rows.push({ draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => LO.bar('lo.mx.ip' + k, x, y, w, h, { cmd: 'insert.param', args: a, get, set: v => C.exec('insert.param', Object.assign({ value: v }, a)), min: q.min != null ? q.min : 0, max: q.max != null ? q.max : 100, def: q.def != null ? q.def : 50, step: 1, tip: C.tipOf('insert.param', a), dest: V.destFor ? V.destFor('insert.param', a) : null }, program?.knobs?.[k] || q.label, col) }); });
     if (it.type === 'TRANCE GATE') { rows.push({ head: 'GATE' }); const ps2 = V.playStep(t);

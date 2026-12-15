@@ -53,6 +53,7 @@ module.exports = (H, assert) => {
     ['NOTES', () => { V.selectTrack(M.song.tracks.findIndex(x => x.mode === 3)); U.pad = 0; H.page('notes'); U.roll.rhythm = false; C.exec('rhythm.show', {}); }],
     ['PLACE', () => { [1, 0].forEach(t => { V.selectTrack(t); C.exec('place.render', { value: 'PHONES' }); }); H.page('place'); }],
     ['MIX', () => { V.selectTrack(0); H.page('mix'); C.exec('mix.view', { v: 1 }); }],
+    ['an effect', () => { V.selectTrack(1); while (V.inserts(M.song.tracks[1]).length) C.exec('insert.remove', { t: 1, slot: 0 }); C.exec('insert.add', { t: 1, type: 'DRIVE' }); U.mix.slot = 0; H.page('mix'); C.exec('mix.view', { v: 0 }); }, 'mx.fx'],
     ['FORM', () => { C.exec('section.select', { k: 0 }); H.page('arrange'); C.exec('arrange.view', { v: 2 }); }],
     ['PERFORM', () => { C.exec('section.select', { k: 0 }); H.page('perform'); }],
     ['DJ', () => { H.page('dj'); }, null, 'the decks, not the song'],

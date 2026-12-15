@@ -143,6 +143,8 @@ interface S88ScreenApi {
   opCubeDesc(op: Operator, k: number, tabbed?: boolean): CubeDesc;
   /** PLACE's stage, described (v-place.js): LO-RES PLACE draws the same */
   placeCube(): CubeDesc;
+  /** (v-mix.js) the insert's SETTING cube: its three settings a point, its automation a path; null where it has none */
+  fxCube(a: InsWhere & { slot: number }): CubeDesc | null;
   /** (v-chords.js) the harmony cube of progression p: the 24 triads, the sequence a path, HOME a mark, the moves as arrows */
   harmonyCube(id: string, x: number, y: number, w: number, h: number, p: number): void;
   /** the harmony cube of sequence p as K.cube takes it (LO-RES CHORDS draws it bare) */

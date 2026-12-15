@@ -569,6 +569,141 @@ C.defs('global', [
       return /** @type {RunnableCommand} */ (C.get('mix.path')).run(c, { places: pl }); } },
 ]);
 let stageWanders = 0; // (mix.wander with no seed: another drift each time)
+// ======================================================================= THE SETTING CUBE (docs/CUBE.md, "Kernel cubes")
+// Every effect's face is a cube of its three most musical settings, chosen by data: M.FX_CUBE beside the definitions
+// (model.js), or an SPL effect's own `cube` line (else its first three controls). Each axis is even in the space its rule
+// names (STEP a list, octaves, decibels, log time, feedback as decay, a ratio as its slope), so a small move is a small
+// change and a path between two places is heard as one: the axis's 0..127 is that space, the setting's stored 0..100 (or
+// a list's index) the nearest to it. The point is the settings; a path is the effect's automation, the lanes INSERT n Pk
+// of the track's pattern (the engine's one mechanism), one round a pattern, as MIX's STAGE does with PAN and LEVEL.
+/** an axis's data 'id rule [scale low high unit]' @param {string} s */
+const axisSpec = s => { const w = String(s).trim().split(/\s+/); return { id: w[0], rule: w[1] || 'lin', c: w.length >= 6 ? /** @type {FaceControl} */ ({ label: '', tip: '', scale: /** @type {FaceControl['scale']} */ (w[2]), low: +w[3], high: +w[4], unit: w[5] }) : null }; };
+/** an SPL control's rule when its program names none @param {FaceControl} c */
+const ruleOf = c => ['choice', 'steps', 'powers', 'switch'].includes(c.scale) ? 'step' : c.unit === 'dB' ? 'db' : c.scale === 'exp' ? (c.unit === 'Hz' ? 'oct' : 'time') : 'lin';
+/** a quantity said short, in its unit @param {number} v @param {string} unit */
+const said = (v, unit) => {
+  const n = (/** @type {number} */ x) => String(Math.abs(x) >= 100 ? Math.round(x) : Math.abs(x) >= 10 ? Math.round(x * 10) / 10 : Math.round(x * 100) / 100);
+  if (unit === 'Hz') return v >= 1000 ? n(v / 1000) + ' KHZ' : n(v) + ' HZ';
+  if (unit === 'ms') return v >= 1000 ? n(v / 1000) + ' S' : n(v) + ' MS';
+  return n(v) + (/^[a-wyz]/i.test(unit) ? ' ' : '') + unit.toUpperCase(); // (45%, 4:1, 2X, 4/16; 3 OCT, 6 ST)
+};
+/** one axis of an effect's cube: k (its setting), label, rule; at(p) its 0..127 for a stored value, of(v) the stored value
+ * nearest an axis's 0..127, fmt(p) what it is in its units @returns {FxAxis} */
+const fxAxis = (/** @type {number} */ k, /** @type {string} */ label, /** @type {string} */ rule, /** @type {FaceControl | null} */ c, /** @type {string[] | undefined} */ list, /** @type {number} */ max) => {
+  const n = list ? list.length - 1 : max, phys = (/** @type {number} */ p) => list || !c ? p : window.S88Spl.controlNumber(c, p / max);
+  const vs = Array.from({ length: n + 1 }, (_, p) => phys(p)), hi = Math.max(...vs.map(Math.abs)), floor = hi / 1000;
+  const g = (/** @type {number} */ v) => rule === 'oct' || rule === 'time' ? Math.log(Math.max(v, floor || 1e-9)) : rule === 'db' ? (c && c.unit === 'dB' ? v : 20 * Math.log10(Math.max(v, floor || 1e-9)))
+    : rule === 'decay' ? -Math.log(1 - Math.min(0.999, Math.max(0, v / 100))) : rule === 'slope' ? 1 - 1 / Math.max(1, v) : v;
+  let us = vs.map(g);
+  if (rule === 'step') { const levels = [...new Set(vs)]; us = vs.map(v => levels.indexOf(v) / Math.max(1, levels.length - 1)); }
+  else { const lo = Math.min(...us), top = Math.max(...us); us = us.map(u => top > lo ? (u - lo) / (top - lo) : 0); if (g(vs[n]) < g(vs[0])) us = us.map(u => 1 - u); }
+  const at = (/** @type {number} */ p) => Math.round(us[clamp(Math.round(p), 0, n)] * 127);
+  /** the stored value nearest v (of several alike, the middle one: a STEP's level is the setting's own) @param {number} v */
+  const of = v => { let best = 0, d = Infinity; for (let p = 0; p <= n; ++p) { const e = Math.abs(us[p] * 127 - v); if (e < d - 1e-9) { d = e; best = p; } }
+    let end = best; while (end < n && us[end + 1] === us[best]) ++end; return Math.round((best + end) / 2); };
+  const fmt = (/** @type {number} */ p) => { p = clamp(Math.round(p), 0, n); const v = vs[p];
+    if (list) return String(list[p]);
+    if (rule === 'decay') { const f = v / 100, r = f <= 0.001 ? 0 : Math.ceil(Math.log(0.001) / Math.log(Math.min(f, 0.999))); return r ? r + (r === 1 ? ' REPEAT' : ' REPEATS') : 'NO REPEATS'; }
+    if (!c) return p + '%';
+    if (rule === 'db' && c.unit !== 'dB') { if (v <= floor) return 'OFF'; const db = 20 * Math.log10(v); return (db > 0 ? '+' : '') + (Math.round(db * 10) / 10) + ' DB'; }
+    if (c.marks && c.marks[Math.round(p * 100 / max)]) return String(c.marks[Math.round(p * 100 / max)]).toUpperCase();
+    return said(v, c.unit); };
+  /** the number fmt says at p, in the unit's base (Hz, ms, dB, repeats) @param {number} p */
+  const num = p => { const v = vs[p]; if (list || !c) return p; if (rule === 'decay') { const f = v / 100; return f <= 0.001 ? 0 : Math.ceil(Math.log(0.001) / Math.log(Math.min(f, 0.999))); }
+    return rule === 'db' && c.unit !== 'dB' ? (v <= floor ? -Infinity : 20 * Math.log10(v)) : v; };
+  /** a value typed in the units shown (10.4 KHZ, 250 MS, -6 DB, 1/8 DOT), as the stored value nearest it, or null @param {string} t */
+  const parse = t => { const T = String(t).trim().toUpperCase(); if (list) { const i = list.findIndex(q => String(q).toUpperCase() === T); if (i >= 0) return i; }
+    for (let p = 0; p <= n; ++p) if (fmt(p) === T) return p;
+    let x = parseFloat(T.replace(/^[^-+.\d]+/, '')); if (!isFinite(x)) return null;
+    if (/K(HZ)?$/.test(T)) x *= 1000; else if (c && c.unit === 'ms' && /\dS$/.test(T) && !/MS$/.test(T)) x *= 1000;
+    if (list) return clamp(Math.round(x), 0, n);
+    let best = 0; for (let p = 1; p <= n; ++p) if (Math.abs(num(p) - x) < Math.abs(num(best) - x)) best = p; return best; };
+  return { k, label: label.toUpperCase(), rule, n, at, of, fmt, parse };
+};
+/** an insert's cube: its three axes, or null (none set, OFF, or fewer than three settings: bars stay) @param {Song} s
+ * @param {Insert | null | undefined} x @param {EffectFace | null | undefined} [face] an SPL effect's (USER) @returns {FxAxis[] | null} */
+A.fxAxes = (s, x, face, where) => {
+  if (!x || !x.type || x.type === 'OFF') return null;
+  const ps = D.insertParams(x, s), timed = where && A.tapeDuration ? A.tapeDuration(where) !== null : false; // (a timed TAPE LOOP's first knob is its LOOP length, a pick of its own: not on the cube)
+  if (x.type === 'USER') { const cs = face ? face.controls : null; if (!cs) return null;
+    const pick = face && face.cube && face.cube.length === 3 ? face.cube : cs.map((q, k) => ({ k, rule: '' })).filter(a => cs[a.k].scale !== 'switch' && !(timed && a.k === 0)).slice(0, 3);
+    if (pick.length < 3 || pick.some(a => !cs[a.k])) return null;
+    return pick.map(a => fxAxis(a.k, cs[a.k].label, a.rule || ruleOf(cs[a.k]), cs[a.k], undefined, 100)); }
+  const specs = (M.FX_CUBE[x.type] || ps.slice(0, 3).map(q => q.id + (q.list ? ' step' : ' lin'))).map(axisSpec);
+  const ks = specs.map(sp => ps.findIndex(q => q.id === sp.id)); if (specs.length < 3 || ks.some(k => k < 0)) return null;
+  return specs.map((sp, i) => { const q = ps[ks[i]]; return fxAxis(ks[i], q.label, q.list ? 'step' : sp.rule, sp.c, q.list, q.max != null && !q.list ? q.max : 100); });
+};
+/** the lanes an insert's settings are automated by: INSERT n Pk (a track's insert; a GROUP's or a pad's have none) @param {InsWhere & { slot?: number }} a @param {number} k */
+const fxDst = (a, k) => 'INSERT ' + ((a.slot | 0) + 1) + ' P' + (k + 1);
+/** the pattern the automation is in: the track's in front @param {Song} s @param {number} t */
+const fxPat = (s, t) => { const tr = s.tracks[t]; return tr && tr.patterns ? tr.patterns[tr.cur || 0] : undefined; };
+/** the three lanes' indices (-1: none) @param {Pattern | undefined} pat @param {InsWhere & { slot?: number }} a @param {FxAxis[]} axes */
+const fxLanes = (pat, a, axes) => axes.map(ax => pat ? pat.lanes.findIndex(l => l.dst === fxDst(a, ax.k)) : -1);
+/** a stored value as a lane's 0..127 and back (the lane's range is the setting's 0..100; a list's index stays its own) */
+const toLane = (/** @type {number} */ p) => clamp(Math.round(p * 127 / 100), 0, 127), ofLane = (/** @type {number} */ v) => v * 100 / 127;
+/** where an insert's settings stand, on its axes @param {Insert} x @param {FxAxis[]} axes @param {Song} s */
+const fxOwn = (x, axes, s) => { const ps = D.insertParams(x, s); return axes.map(ax => ax.at(x.p && x.p[ax.k] != null ? x.p[ax.k] : (ps[ax.k] || {}).def != null ? /** @type {number} */ (ps[ax.k].def) : 50)); };
+/** an insert's automation as a path through its cube (a place a step where any of its lanes is set), or null
+ * @param {Song} s @param {InsWhere & { slot?: number }} a @param {FxAxis[]} axes @returns {{ places: CubePlace[], steps: number } | null} */
+A.fxPath = (s, a, axes) => {
+  if (!trackOnly(a)) return null; const x = A.insList(s, a)[a.slot | 0], pat = fxPat(s, /** @type {number} */ (a.t)), js = fxLanes(pat, a, axes); if (!x || !pat || js.every(j => j < 0)) return null;
+  const own = fxOwn(x, axes, s), len = Math.max(1, pat.len | 0), ms = 15000 / ((s.bpm | 0) || 120);
+  /** @type {CubePlace[]} */ const out = []; let last = -1;
+  for (let i = 0; i < len; ++i) { const v = js.map((j, ax) => { const q = j >= 0 ? pat.lanes[j].vals[i] : -1; return q != null && q >= 0 ? axes[ax].at(ofLane(q)) : -1; });
+    if (v.every(q => q < 0)) continue; const p = v.map((q, ax) => q >= 0 ? q : out.length ? [out[out.length - 1].x, out[out.length - 1].y, out[out.length - 1].z][ax] : own[ax]);
+    out.push({ x: p[0], y: p[1], z: p[2], time: last < 0 ? 0 : (i - last) * ms, smooth: 1 }); last = i; }
+  return out.length ? { places: out, steps: len } : null;
+};
+/** where an insert's lanes have it at a step (the song playing), or null when none moves it @param {Song} s
+ * @param {InsWhere & { slot?: number }} a @param {FxAxis[]} axes @param {number} step */
+A.fxAt = (s, a, axes, step) => {
+  if (!trackOnly(a)) return null; const x = A.insList(s, a)[a.slot | 0], pat = fxPat(s, /** @type {number} */ (a.t)), js = fxLanes(pat, a, axes); if (!x || !pat || js.every(j => j < 0)) return null;
+  const own = fxOwn(x, axes, s), len = Math.max(1, pat.len | 0), i0 = ((Math.floor(step) % len) + len) % len;
+  return js.map((j, ax) => { if (j < 0) return own[ax]; const v = pat.lanes[j].vals;
+    for (let k = 0; k < len; ++k) { const q = v[(i0 - k + len) % len]; if (q != null && q >= 0) return axes[ax].at(ofLane(q)); } return own[ax]; });
+};
+/** the axes of the insert a command names, or null @param {CommandCtx} c @param {CommandArgs} a */
+const fxAxesOf = (c, a) => { const x = ins(c, a); if (!x) return null; const p = x.type === 'USER' ? ((/** @type {any} */ (c.s)).micro || [])[x.prog == null ? -1 : x.prog] : null;
+  let face = null; if (p && p.spl) { try { face = window.S88Effect.from(A.designText(p)).face; } catch (e) { face = null; } } else if (p && p.graph && p.graph.controls) face = { title: '', meter: false, controls: (p.knobs || []).map((/** @type {string} */ label, /** @type {number} */ i) => p.graph.controls[i] || { label, tip: '', scale: 'linear', low: 0, high: 100, unit: '' }) };
+  return A.fxAxes(c.s, x, /** @type {EffectFace | null} */ (face), /** @type {InsWhere & { slot: number }} */ (/** @type {unknown} */ (a))); };
+const fxOk = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => trackOnly(a) && !!ins(c, a) && !!fxAxesOf(c, a) && !!fxPat(c.s, a.t);
+/** lanes free for the three (32 a pattern) @param {CommandCtx} c @param {CommandArgs} a */
+const fxRoom = (c, a) => { const pat = /** @type {Pattern} */ (fxPat(c.s, a.t)), axes = /** @type {FxAxis[]} */ (fxAxesOf(c, a)); return pat.lanes.length + fxLanes(pat, a, axes).filter(j => j < 0).length <= 32; };
+const fxWhy = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !trackOnly(a) ? 'A GROUP\'s or a pad\'s insert has no lanes: automate a track\'s' : !ins(c, a) ? 'No insert there' : !fxAxesOf(c, a) ? 'This effect has fewer than three settings' : 'The pattern holds 32 lanes';
+let fxWanders = 0; // (insert.wander with no seed: another drift each time)
+C.defs('global', [
+  { id: 'insert.path', args: { t: 'int', slot: 'int', places: 'list' }, label: 'AUTOMATE THE EFFECT', short: 'REC', icon: 'rec',
+    when: (c, a) => Array.isArray(a.places) && a.places.length >= 2 && fxOk(c, a) && fxRoom(c, a), whyNot: (c, a) => !Array.isArray(a.places) || a.places.length < 2 ? 'Move the point first: what it did is the path' : fxWhy(c, a),
+    tip: 'The gesture in the effect\'s cube becomes its automation: one round a pattern, as lanes',
+    gen: (c, r) => { const x = withSlot(c, r); return x ? Object.assign(x, { places: [{ x: rnd(r, 128), y: rnd(r, 128), z: 64, t: 0 }, { x: rnd(r, 128), y: rnd(r, 128), z: rnd(r, 128), t: 300 + rnd(r, 900) }, { x: rnd(r, 128), y: 64, z: 64, t: 1400 }] }) : null; },
+    run: (c, a) => {
+      let tt = 0; const g = /** @type {any[]} */ (a.places).filter(q => q && typeof q === 'object').map((q, i) => { tt = q.t != null ? +q.t : tt + (i ? +q.time || 0 : 0); return { p: [+q.x || 0, +q.y || 0, +q.z || 0], t: tt }; });
+      if (g.length < 2) return [];
+      const axes = /** @type {FxAxis[]} */ (fxAxesOf(c, a)), pat = /** @type {Pattern} */ (fxPat(c.s, a.t)), p = c.s.tracks[a.t].cur || 0, len = Math.max(1, pat.len | 0), t0 = g[0].t, span = Math.max(1, g[g.length - 1].t - t0), vals = [0, 1, 2].map(() => /** @type {number[]} */ ([]));
+      for (let i = 0; i < len; ++i) { const at = t0 + span * i / len; let k = 0; while (k < g.length - 2 && g[k + 1].t < at) ++k;
+        const A0 = g[k], A1 = g[k + 1], f = clamp((at - A0.t) / Math.max(1, A1.t - A0.t), 0, 1);
+        for (let ax = 0; ax < 3; ++ax) vals[ax].push(toLane(axes[ax].of(A0.p[ax] + (A1.p[ax] - A0.p[ax]) * f))); }
+      const x = /** @type {Insert} */ (ins(c, a)); Host.say(x.type + ' on ' + c.s.tracks[a.t].name + ' moves: one round a pattern, ' + len + ' steps');
+      const LP = ['tracks', a.t, 'patterns', p, 'lanes'], ops = /** @type {Op[]} */ ([]); let n = pat.lanes.length;
+      fxLanes(pat, a, axes).forEach((j, ax) => { if (j >= 0) ops.push(O.set(LP.concat(j, 'vals'), vals[ax])); else ops.push(O.insert(LP, n++, { dst: fxDst(a, axes[ax].k), vals: vals[ax], play: 'LOOP', on: 1 })); });
+      return ops; } },
+  { id: 'insert.wander', args: { t: 'int', slot: 'int', seed: 'int?' }, label: 'WANDER', short: 'WANDER', icon: 'random', when: (c, a) => fxOk(c, a) && fxRoom(c, a), whyNot: fxWhy,
+    tip: 'The effect drifts about where it is set: its automation, one round a pattern. Again: another drift',
+    gen: (c, r) => { const x = withSlot(c, r); return x ? Object.assign(x, { seed: rnd(r, 9999) }) : null; },
+    run: (c, a) => { let n = (a.seed != null ? a.seed | 0 : ++fxWanders * 7919) % 2147483646 + 1; const r = () => { n = (n * 16807) % 2147483647; return (n & 0xffff) / 65536; };
+      const home = fxOwn(/** @type {Insert} */ (ins(c, a)), /** @type {FxAxis[]} */ (fxAxesOf(c, a)), c.s), pl = [{ x: home[0], y: home[1], z: home[2], t: 0 }];
+      for (let i = 1; i < 6; ++i) pl.push({ x: clamp(Math.round(home[0] + (r() * 2 - 1) * 26), 0, 127), y: clamp(Math.round(home[1] + (r() * 2 - 1) * 26), 0, 127), z: clamp(Math.round(home[2] + (r() * 2 - 1) * 26), 0, 127), t: i * 1000 });
+      pl.push({ x: home[0], y: home[1], z: home[2], t: 6000 }); // (and home again, so the round loops without a jump)
+      return /** @type {RunnableCommand} */ (C.get('insert.path')).run(c, Object.assign({}, a, { places: pl })); } },
+  { id: 'insert.lay', args: { t: 'int', slot: 'int', i: 'int' }, label: 'LAY ON THE EFFECT', short: 'LAY', icon: 'link',
+    when: (c, a) => !!((/** @type {any} */ (c.s)).paths || [])[a.i] && fxOk(c, a) && fxRoom(c, a), whyNot: (c, a) => !((/** @type {any} */ (c.s)).paths || [])[a.i] ? 'No such path in the library' : fxWhy(c, a),
+    tip: 'The effect walks the library\'s path: its automation, the path once a pattern',
+    gen: (c, r) => { const n = ((/** @type {any} */ (c.s)).paths || []).length, x = withSlot(c, r); return n && x ? Object.assign(x, { i: rnd(r, n) }) : null; },
+    run: (c, a) => { const lp = /** @type {LibPath} */ ((/** @type {any} */ (c.s)).paths[a.i]), ms = 15000 / ((c.s.bpm | 0) || 120); let tt = 0;
+      const pl = (lp.places || []).map((q, i) => { tt += i ? (q.sync ? 0 : +(q.time || 0)) || ms * 4 : 0; return { x: +q.x || 0, y: +q.y || 0, z: +q.z || 0, t: tt }; });
+      if (pl.length === 1) pl.push(Object.assign({}, pl[0], { t: 1000 }));
+      Host.say('The effect walks ' + lp.name); return /** @type {RunnableCommand} */ (C.get('insert.path')).run(c, Object.assign({}, a, { places: pl })); } },
+]);
 // what a surface reads to draw the page
 A.mixLo = { fxMove, fxRoute, mixCols, COL, SHORT, tg, S, ROLES, ROLE_SHORT, mixOf, mixStat, dbf, ib, full, latMs, latOf, latGroup, latTotal };
 })();

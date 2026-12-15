@@ -1425,7 +1425,7 @@ module.exports = (H, assert) => {
       const hall = V.inserts(V.tr())[1];
       assert.strictEqual(hall.type, 'HALL'); assert.strictEqual(hall.mix, 30, 'HALL starts at MIX 30');
       assert.deepStrictEqual(D.insertDef('HALL').params.map(q => q.label), ['SIZE', 'PRE-DELAY', 'DAMPING', 'WIDTH'], 'the send\'s settings');
-      U.mix.slot = 1; H.frames(1); assert(H.hit('mx.ip0') && H.hit('mx.imix'), 'its settings and MIX drawn');
+      U.mix.slot = 1; H.frames(1); assert(H.hit('mx.fx.xy') && H.hit('mx.ip3') && H.hit('mx.imix'), 'its settings drawn: SIZE, PRE-DELAY and DAMPING its cube, WIDTH and MIX beside it');
       // ROTARY on send B: SPEED is a pick (BRAKE, SLOW, FAST); picking FAST by its menu
       C.exec('fx.type', { k: 1, value: D.FX_TYPES.indexOf('ROTARY') }); H.frames(1);
       assert.deepStrictEqual(M.song.fx[1].p, [1, 20, 60, 50], 'ROTARY\'s settings start at its own');

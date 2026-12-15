@@ -8,11 +8,13 @@
 //   RECORDING       LOOPING SCENE, and what you play goes into the patterns (and perform gestures into lanes).
 //
 //   event            STOPPED                      PLAYING                         LOOPING SCENE / RECORDING
-//   PLAY             PLAYING                      (already)                       PLAYING from the next bar, from
+//   PLAY             PLAYING, from the chosen     (already)                       PLAYING from the next bar, from
+//                    section
 //                                                                                 the looping scene's section
 //   LOOP (SCENE)     LOOPING SCENE: the current   LOOPING SCENE: the scene        (already: SCENE never stops it)
 //                    scene from its start         playing, from the next bar
-//   STOP             (all notes off)              STOPPED                         STOPPED
+//   STOP             (all notes off) and back     STOPPED, the position the       STOPPED
+//                    to section 1                 section it stopped in
 //   REC              arms: LOOP SCENE records     RECORDING (loops this scene)    RECORDING <-> LOOPING SCENE
 //   launch scene     it is the current scene      in the song: its section from   it loops from the next bar
 //                    (the position moves to it)   the next bar; not in the song:
@@ -57,7 +59,7 @@ X.next = (st, ev) => {
       if (st.state === 'PLAYING') break;
       s.state = 'PLAYING'; s.last = 'PLAY';
       if (looping(st)) { fx.push(['rec', false], ['songFromLoop']); break; } // (no stop: the song takes over at the bar)
-      fx.push(['rec', false], ['mode', 'SONG'], ['play']);
+      fx.push(['rec', false], ['mode', 'SONG'], ['fromAt'], ['play']); // (the song from the chosen section: where it stopped, or the one chosen since)
       break;
     case 'LOOP':
       if (looping(st)) break; // SCENE never stops anything: STOP does
@@ -68,7 +70,10 @@ X.next = (st, ev) => {
     case 'TOGGLE': return X.next(st, playing(st) ? 'STOP' : st.last === 'LOOP' ? 'LOOP' : 'PLAY');
     case 'HOST_PLAY': if (!playing(st)) s.state = st.last === 'LOOP' ? loopState() : 'PLAYING'; break;
     case 'STOP': case 'HOST_STOP':
+      // (one rule: STOP leaves the song where it stopped, its section chosen; STOP again goes back to section 1)
+      if (e.type === 'STOP' && st.state === 'PLAYING') fx.push(['stopAt']);
       if (e.type === 'STOP') fx.push(playing(st) ? ['stop'] : ['allOff']);
+      if (e.type === 'STOP' && !playing(st)) fx.push(['home']);
       if (e.type === 'STOP' && playing(st)) fx.push(['allOff']);
       s.state = 'STOPPED';
       break;

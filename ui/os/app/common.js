@@ -149,6 +149,11 @@ A.transport = ev => {
         if (at >= 0) { U.arrange.at = at; locate(at); } else if (M.call) M.call('loopScene', false); break; }
       case 'rec': if (M.transport && M.transport.rec !== a) M.transport.rec = a; break;
       case 'play': if (M.start) M.start(); if (M.flush) M.flush(); M.play(); break;
+      // the song stopped stays where it stopped: its section chosen (PLAY goes on from it), FORM's point there; STOP
+      // again, or PLAY after another section is chosen, moves it (docs/CUBE.md, FORM's play position)
+      case 'fromAt': { const n = M.song.sections.length, k = Math.min(U.arrange.at | 0, n - 1); if (k >= 0) { if (k !== A.sectionAtBar(U.arrange.stopBar ?? -1)) U.arrange.stopBar = null; locate(k); } break; }
+      case 'stopAt': { const bar = (M.heardSteps ? M.heardSteps() : 0) / 16, k = A.sectionAtBar(bar); if (k >= 0) { U.arrange.at = k; U.arrange.stopBar = bar; } break; }
+      case 'home': U.arrange.stopBar = null; if (M.song.sections.length) { U.arrange.at = 0; locate(0); } break;
       case 'stop': M.stop(); break;
       case 'allOff': if (A.auditionStop) A.auditionStop(false); if (M.allOff) M.allOff(); break;
       case 'cur': Doc.dispatch([O.set(['tracks', a, 'cur'], b)], { label: 'PATTERN' }); break;

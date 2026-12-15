@@ -1942,10 +1942,12 @@ module.exports = (H, assert) => {
       H.click(pulse.x + pulse.w * 0.75, pulse.y + pulse.h / 2); H.frames(2);
       assert(Math.abs(A.liveDesignOf(0).defaults[1] - 75) < 2);
       show('mix', 'inserts');
-      const time = find('lo.mx.in', 'insert.param', 'Delay', a => a.k === 0);
-      assert.strictEqual(time.fmt(20), '4/16');
-      H.click(time.x + time.w * 0.5, time.y + time.h / 2); H.frames(2);
-      assert(Math.abs(A.inserts(M.song.tracks[1])[0].p[0] - 50) < 2);
+      // (Delay, Repeats and Tone are the echo's SETTING cube, by its `cube` line: its axes say them in the same units)
+      const fc = V.fxCube({ t: 1, slot: 0 }); assert(fc, 'the echo\'s cube on the small screen');
+      const [time] = A.fxAxes(M.song, A.inserts(M.song.tracks[1])[0], V.insertBadge(A.inserts(M.song.tracks[1])[0]).face);
+      assert.strictEqual(time.fmt(20), '4/16'); fc.point[0].put(time.at(50)); H.frames(2);
+      assert.strictEqual(time.fmt(A.inserts(M.song.tracks[1])[0].p[0]), time.fmt(50), 'the point put: its division');
+      const rep = find('lo.mx.in', 'insert.param', 'Echo', a => a.k === 3); assert(rep, 'the rest under it');
       show('vid', 'chan');
       const density = find('lo.vd.chan', 'vid.knob', 'Density', a => a.j === 0);
       assert.strictEqual(density.fmt(255), '100%');
@@ -2189,9 +2191,12 @@ end`);
         H.page('mix'); H.frames(2);
         lints(n+' knobs');
         for (const id of ['mx.iprog','mx.iedit','mx.ikey','mx.imix']) assert(H.hit(id),id);
-        for (let k=0;k<n;k++) assert.strictEqual(H.hit('mx.ip'+k).get(),k*6);
+        // (three or more: the first three are the effect's SETTING cube, its point; the rest bars beside it)
+        const cube = n >= 3 ? [0,1,2] : [], first = n >= 3 ? 3 : 0;
+        if (n >= 3) assert.deepStrictEqual(V.fxCube({t:U.track,slot:0}).point.map(b => b.fmt(b.get())), ['0','6','12'], 'the first three the cube\'s point');
+        for (let k=0;k<n;k++) if (!cube.includes(k)) assert.strictEqual(H.hit('mx.ip'+k).get(),k*6); else assert(!H.hit('mx.ip'+k), 'K'+k+' on the cube');
         assert(!H.hit('mx.ip'+n),'only controls declared by the program');
-        if (n>1) assert(H.hit('mx.ip'+last).x < H.hit('mx.ip0').x);
+        if (n>1 && last!==first) assert(H.hit('mx.ip'+last).x < H.hit('mx.ip'+first).x);
       }
       const slot = () => A.inserts(M.song.tracks[U.track])[0];
       const before = V.clone(slot()), h = H.hit('mx.ip14');
@@ -2500,9 +2505,11 @@ end`);
       lints('Echo draft'); await C.exec('design.text', {}); H.frames(2);
       assert(H.hit('dz.live.1').y < H.hit('dz.live.0').y);
       H.page('mix'); H.frames(2); lints('Echo in Mix');
-      assert(H.hit('mx.ip1').x < H.hit('mx.ip0').x);
-      assert.strictEqual(H.hit('mx.ip1').get(), 45);
-      assert.strictEqual(H.hit('mx.ip0').get(), 20);
+      // (its `cube` line: TIME, FEEDBACK and TONE its SETTING cube, each by its knob's address whatever the panel's order)
+      const fc = V.fxCube({ t: U.track, slot: 0 }); assert.deepStrictEqual(fc.axes, ['DELAY', 'REPEATS', 'TONE'], 'its cube, by the cube line');
+      assert.deepStrictEqual(fc.point.map(b => b.args.k), [0, 1, 2], 'each axis its knob\'s address');
+      assert.strictEqual(fc.point[1].fmt(fc.point[1].get()), '9 REPEATS'); assert.strictEqual(fc.point[0].fmt(fc.point[0].get()), '4/16');
+      assert(H.hit('mx.ip3') && !H.hit('mx.ip0') && !H.hit('mx.ip1'), 'MIX beside it; the cube\'s three its point');
     } finally { U.design.text = null; K.edit = null; Doc.load(start); H.frames(1); }
   };
   T['design: SPL voice and insert controls play their native ranges and keep live settings'] = async () => {

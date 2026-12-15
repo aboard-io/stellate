@@ -662,6 +662,48 @@ M.INS_COST.BBD = 48;
   };
   for (const [name, d] of Object.entries(M.LIB_INSERTS)) M.INSERT_TYPES.push(Object.assign({ name }, d));
 }
+// Each effect's SETTING cube (docs/CUBE.md, "Kernel cubes"): its three most musical settings, X, Y and Z, each
+// 'id rule' and, where the engine reads its 0..100 as a quantity, 'scale low high unit' as an SPL control says it
+// (the @insert SPL files and src/stellate88: Insert.cpp, Reverb.cpp, FxPack.cpp, FirEcho.cpp). The rule is the space the
+// axis is even in: step (a list, a division: never between), oct (a cutoff, a rate: octaves), db (a drive, a level, a
+// threshold: decibels), time (log time), decay (feedback as the repeats it takes to die away, log), slope (a ratio as
+// 1 - 1/ratio), lin. No quantity: the setting's own 0..100, in %. An SPL effect says its own (`cube` in its program).
+M.FX_CUBE = {
+  'TRANCE GATE': ['rate step', 'depth lin', 'smooth lin'], CHOPPER: ['slice step', 'chance lin', 'reverse lin'],
+  FILTER: ['cutoff oct exp 40 15521 Hz', 'res lin', 'depth lin linear 0 4 oct'],
+  DRIVE: ['drive db linear 1 25 x', 'tone oct linear 800 16800 Hz', 'level db linear 0 1.6 x'],
+  CRUSHER: ['bits lin', 'rate lin', 'tone oct linear 1000 18000 Hz'], AUTOPAN: ['rate step', 'depth lin', 'shape lin'],
+  COMPRESSOR: ['threshold db linear -60 0 dB', 'ratio slope exp 1 20 :1', 'attack time exp 0.1 100 ms'],
+  TRANSIENT: ['attack lin linear -100 100 %', 'sustain lin linear -100 100 %', 'speed time exp 0.5 2 x'],
+  FUZZ: ['sustain lin', 'tone lin', 'mids lin'], DOUBLER: ['time time linear 10 45 ms', 'depth lin', 'spread lin'],
+  'NOISE GATE': ['threshold db linear -80 0 dB', 'range db linear 0 80 dB', 'release time exp 5 2000 ms'],
+  HARMONIZER: ['interval step', 'detune lin', 'spread lin'], VOCODER: ['formant lin', 'release lin', 'sibilance lin'],
+  SPRING: ['length lin', 'drip lin', 'boing lin'], ROTARY: ['speed step', 'drive lin', 'spread lin'],
+  WAH: ['position oct exp 250 3000 Hz', 'range lin', 'q lin linear 1.5 10.5 Q'],
+  TREMOLO: ['rate oct exp 0.5 12 Hz', 'depth lin', 'mode step'],
+  EXCITER: ['freq oct exp 1000 10000 Hz', 'drive db linear 3 30 x', 'amount lin linear 0 30 %'],
+  FORMANT: ['vowel lin', 'size lin linear -6 6 st', 'res lin'],
+  'DE-ESSER': ['freq oct exp 4000 10000 Hz', 'threshold db linear -50 0 dB', 'range db linear 0 24 dB'],
+  'RING MOD': ['freq oct exp 30 3000 Hz', 'drift lin linear 0 100 cent', 'shape lin'], SPACE: ['mode step', 'width lin', 'tone lin'],
+  TAPE: ['drive lin', 'wow lin', 'hiss lin'], RESONATOR: ['note step', 'feedback decay linear 50 99 %', 'damping lin'],
+  'LO-FI': ['mode step', 'drive lin', 'tone lin linear -0.5 0.5 oct'], VINYL: ['wear lin', 'warp lin', 'speed step'],
+  HALL: ['size lin', 'predelay lin', 'damping lin'], PLATE: ['decay lin', 'damping lin', 'predelay lin'], ROOM: ['size lin', 'damping lin', 'early lin'],
+  GATED: ['gatetime lin', 'density lin', 'damping lin'], SHIMMER: ['size lin', 'shimmer lin', 'damping lin'], REVERSE: ['time lin', 'density lin', 'damping lin'],
+  ECHO: ['time step', 'feedback decay linear 0 85 %', 'tone oct linear 1500 15500 Hz'],
+  'PING-PONG': ['time step', 'feedback decay linear 0 85 %', 'spread lin'],
+  'TAPE ECHO': ['time step', 'feedback decay linear 0 95 %', 'tone oct linear 1200 8200 Hz'],
+  ENSEMBLE: ['rate lin', 'depth lin', 'width lin'], FLANGER: ['rate oct linear 0.05 3.05 Hz', 'depth lin linear 0.5 3.5 ms', 'feedback lin linear 0 90 %'],
+  PHASER: ['rate lin', 'depth lin', 'feedback lin'], 'PING-PONG II': ['time step', 'decay lin', 'ball step'],
+  'MAIL ECHO': ['time step', 'feedback lin', 'lost lin'], WIDER: ['width lin', 'time time linear 1 30 ms', 'tone oct linear 40 400 Hz'],
+  'SPONSOR DUCK': ['depth db linear 0 30 dB', 'every step', 'fade time linear 5 200 ms'], 'LAUGH TRACK': ['crowd lin', 'chance lin', 'on step'],
+  VHS: ['tracking lin', 'dropouts lin', 'tone oct linear 5000 14000 Hz'], 'AUTO-TALENT': ['retune lin', 'amount lin', 'key step'],
+  SHOEBOX: ['size lin', 'swell lin', 'rise lin'], MULTIMODE: ['cutoff oct exp 20 20000 Hz', 'res lin', 'shape lin'],
+  CONVOLVER: ['decay lin', 'pre lin', 'high lin'], 'FIR ECHO': ['delay step', 'feedback decay linear 0 99 %', 'level lin'],
+  BBD: ['time lin', 'regen lin', 'depth lin'], 'HALL 16': ['size lin', 'time lin', 'high lin'], TANK: ['decay lin', 'damping lin', 'size lin'],
+  CLOUD: ['time step', 'feedback lin', 'diffuse lin'], MULTIBAND: ['threshold lin', 'ratio lin', 'split lin'],
+  LIMITER: ['input lin', 'ceiling lin', 'release lin'], 'FREQ SHIFT': ['shift lin', 'feedback lin', 'spread lin'],
+  'DIODE CLIP': ['drive lin', 'tone lin', 'asym lin'],
+};
 /** @type {InsertType} */ (M.INSERT_TYPES.find(x => x.name === 'COMPRESSOR')).keyed = true; // (section 35: a KEY: another track, a pad, a high-pass)
 M.MAX_INSERTS = 3;
 // ---- the MXA-88 desk (section 35): two GROUP buses; a kit pad's strip (one insert, no CHOPPER: no ring for it)

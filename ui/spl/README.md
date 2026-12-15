@@ -254,6 +254,8 @@ Open [ZDF filter](effects/filter/zdf-filter.spl.spl). Raise Resonance, then swee
 
 Choose Source. The three `mark` lines give names to positions on a continuous control. For example, `mark MODE 50 "Band"` changes the readout at the midpoint. The positions on either side still read 49% and 51%.
 
+On MIX an effect's face is a cube of three of its controls. The first three are used unless the effect names its own with a `cube` line after the controls. For example, [Echo](effects/delay/echo.spl.spl) says `cube TIME step FEEDBACK decay TONE oct`. The word after each knob sets how the axis is spaced: `step` moves only between whole values, `oct` in octaves, `db` in decibels, `time` in log time, `decay` treats feedback as the number of repeats, `slope` a ratio as 1 − 1/ratio, and `lin` evenly. Drag the point and every move is heard as a similar change.
+
 To see how a filter remembers a signal, try this small effect in Script.
 
 ```spl

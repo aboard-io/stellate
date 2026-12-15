@@ -193,6 +193,11 @@ three or it stays bars: a small move makes a small change; each axis has a name 
 (DENSITY, not PARAM 2); the corners can be shown. A group of bars that passes folds behind its cube: the cube is
 the face, the bars are under MORE.
 
+**An effect's face is its SETTING cube.** Every insert's three most musical settings (data beside its definition:
+`M.FX_CUBE`, or an SPL effect's `cube` line) are its point, and each axis says how it is read: STEP (a delay's
+divisions, a list), octaves (a cutoff), decibels (a gain), decay (feedback, as repeats), slope (a ratio). The other
+settings stay beside it as bars (on LO-RES under it). Its path is the effect's automation: its lanes, one round a pattern.
+
 **Never a cube without a path.** Anything that changes over time is a path and is drawn as one: an envelope, a
 morph, automation, a chord progression, a scene order, a tune. A path is a named, coloured thing in the song's
 PATHS library; it belongs to no one cube and is laid on a cube by dragging it there. It is drawn (click places),

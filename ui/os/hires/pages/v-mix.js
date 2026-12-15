@@ -39,6 +39,31 @@ V.insertStrip=(id,it,x,y,w,selected,remove=false)=>{
   K.elide(id,x+16,y+8,width,G.tw(name,'small')<=width?name:SHORT[it.type] || name,off?'g4':'ink','small');
   if (keyed) G.fill(right-5,y+3,2,9,'white');
 };
+// An insert's SETTING cube (docs/CUBE.md, "Kernel cubes"; os/app/mix.js App.fxAxes): its three settings the point, each
+// axis even in its rule's space and said in its units; a drag one undo step. A track's insert: its automation (the
+// pattern's INSERT n Pk lanes) the path, REC, WANDER and a library path dropped make it, KEEP keeps it in the library;
+// while the song plays the point is where the lanes have it. What it reads, where the engine reads a kernel as a curve
+// (FIR ECHO's eight taps). HI-RES's insert editor and LO-RES's INSERTS draw the one description.
+V.fxCube = a => {
+  const s = M.song, x = V.insList(s, a)[a.slot]; if (!x) return null;
+  const axes = App.fxAxes(s, x, x.type === 'USER' ? V.insertBadge(x).face : null, a); if (!axes) return null;
+  const track = a.g == null && a.pad == null, col = a.g != null ? V.GROUP_COL[a.g % 2] : G.TRACK[(a.t | 0) % 8];
+  const point = axes.map(ax => { const b = C.bind('insert.param', Object.assign({ k: ax.k }, a));
+    const put = (/** @type {number} */ v, /** @type {string | undefined} */ mg) => C.exec('insert.param', Object.assign({ k: ax.k, value: ax.of(v) }, a), mg ? { merge: mg } : {});
+    const fmt = (/** @type {number} */ v) => { const p = b.get(); return ax.fmt(ax.at(p) === Math.round(v) ? p : ax.of(v)); }; // (the setting as it is, where the point stands on it)
+    return Object.assign({}, b, { get: () => ax.at(b.get()), set: (/** @type {number} */ v) => put(v), put, min: 0, max: 127, step: 1, def: undefined, opts: undefined, fmt,
+      parse: (/** @type {string} */ t) => { const p = ax.parse(t); return p == null ? ax.at(b.get()) : ax.at(p); } }); });
+  const mv = track ? App.fxPath(s, a, axes) : null, ps = track && V.playing() ? App.playStep(/** @type {number} */ (a.t)) : null, live = ps != null ? App.fxAt(s, a, axes, ps) : null;
+  const taps = x.type === 'FIR ECHO' ? M.firTaps(x) : null; // (its kernel, the eight taps the engine reads)
+  const tools = (/** @type {string} */ cmd) => track ? { cmd, args: a } : null;
+  return { dims: axes.map(ax => ax.rule === 'step' ? clamp(ax.n + 1, 2, 9) : 5), axes: axes.map(ax => ax.label), title: x.type === 'USER' ? V.insertBadge(x).name : x.type, col,
+    view: 'slices', views: ['wire', 'slices', 'ribbon'], point, live, fmt: point.map(b => b.fmt),
+    read: taps ? () => ({ wave: (/** @type {number} */ q) => taps[Math.min(7, Math.floor(q * 8))] / 128, label: 'TAPS' }) : null, still: true,
+    paths: mv ? [{ places: mv.places, loop: 0, col: K.cube.light(col), name: 'ITS AUTOMATION', live }] : [],
+    record: tools('insert.path'), wander: tools('insert.wander'), audition: track ? { cmd: 'sound.audition' } : null,
+    keep: mv ? { cmd: 'paths.save', args: { name: String(x.type).slice(0, 12), places: mv.places, loop: 0 }, label: 'KEEP', tip: 'Keep the effect\'s automation in the library' } : null,
+    library: track ? { drop: (/** @type {number} */ i) => C.exec('insert.lay', Object.assign({ i }, a)) } : false };
+};
 /** @type {ScrollbarHandle | null} */
 let mixBar = null; // the strips' scroll bar, this frame's (a trackpad over the strips moves it)
 // a strip's bars: one height and one gap everywhere (MIX and PERFORM, V.BAR_GAP); a stage's caption; the master's width
@@ -486,21 +511,21 @@ function slotMenu(t, k, x, y) {
 // Keep the selector, wet/dry balance and key in fixed places. Only the
 // program's own controls occupy the four rows between them.
 /** @param {Rect} r @param {Insert} it @param {CommandArgs} a @param {Colour} col */
-function programPanel(r, it, a, col, /** @type {{x:number,w:number}} */ picker) {
+function programPanel(r, it, a, col, /** @type {{x:number,w:number,y:number}} */ picker, /** @type {Set<number>} */ skip) {
   const { program, face } = V.insertBadge(it);
   const binding = C.bind('insert.prog', a), opts = binding.opts;
   if (opts && opts.length > 1) {
-    K.pick('mx.iprog', picker.x, r.y, picker.w - 23, 18, { ...binding, opts, label: '', menuW: 210,
+    K.pick('mx.iprog', picker.x, picker.y, picker.w - 23, 18, { ...binding, opts, label: '', menuW: 210,
       short: i => G.fit(opts[i]?.label || 'DRY', picker.w - 58, 'small') });
-  } else K.elide('mx.iprog0', picker.x, r.y + 9, picker.w - 23, 'ADD AN EFFECT IN DESIGN', 'g5', 'small');
-  K.button('mx.iedit', picker.x + picker.w - 20, r.y, 20, 18, program
+  } else K.elide('mx.iprog0', picker.x, picker.y + 9, picker.w - 23, 'ADD AN EFFECT IN DESIGN', 'g5', 'small');
+  K.button('mx.iedit', picker.x + picker.w - 20, picker.y, 20, 18, program
     ? { cmd: 'design.edit', args: { value: it.prog }, label: '' } : { cmd: 'go.design', label: '' });
   const controls = face?.controls || (program?.knobs || []).map(label => ({
     label, scale: /** @type {const} */ ('linear'), low: 0, high: 100, unit: '', tip: ''
   }));
-  const order = V.faceRows(controls, controls.map((_, k) => k));
+  const order = V.faceRows(controls, controls.map((_, k) => k).filter(k => !skip.has(k))); // (the cube's three are its point)
   const cols = Math.max(2, Math.ceil(order.length / 4));
-  const bottom = r.y + r.h - K.H, top = r.y + 20;
+  const bottom = r.y + r.h - K.H, top = picker.y + 20;
   const rows = Math.max(1, Math.ceil(order.length / cols));
   const step = Math.min(19, Math.floor((bottom - top) / rows));
   const grid = K.grid(r.x, top, r.w, rows * step - 2, cols, rows, 2);
@@ -541,7 +566,7 @@ function insert(t, x, y, w, h) {
   // (section 35: the track's inserts, or a GROUP's, or a pad's one, as picked on its strip)
   const sel = V.deskSel(), ti = U.track, list = V.insList(M.song, sel), slot = U.mix.slot = clamp(U.mix.slot, 0, Math.max(0, list.length - 1)), it = list[slot], A = Object.assign({ slot }, sel);
   const who = sel.g != null ? (/** @type {Group[]} */ (M.song.groups)[sel.g] || {}).name : sel.pad != null ? V.padName(t, sel.pad) : t.name, tc = sel.g != null ? V.GROUP_COL[sel.g % 2] : G.TRACK[U.track % 8];
-  const r = K.panel(x, y, w, h, '', /* (the track: the strip lit above) */ { col: tc + 'd', own: tc });
+  let r = K.panel(x, y, w, h, '', /* (the track: the strip lit above) */ { col: tc + 'd', own: tc });
   // the title bar: a tab an insert of the track (its type's icon and name, in the order they run), and + for another
   { const tabW = Math.min(170, Math.floor((w - 140) / 3)), ty = y + 2;
     G.icon(App.activeKey(M.song,it)?'mixSidechain':'link', x + 5, y + 4, 'white'); K.elide('mx.itn', x + 20, y + 10, 92, String(who), 'white', 'small');
@@ -554,27 +579,34 @@ function insert(t, x, y, w, h) {
       K.region(tx, ty, tabW, 16, { id: 'mx.itab.' + k, cursor: 'finger', cmd: 'mix.slot', tip: C.tipOf('mix.slot', Object.assign({ slot: k }, sel)), click: () => C.exec('mix.slot', Object.assign({ slot: k }, sel)) }); });
     if (list.length < V.insMax(sel)) K.button('mx.iadd', x + 116 + list.length * (tabW + 2), ty + 1, list.length ? 22 : 130, 14, { cmd: 'insert.add', args: Object.assign({ type: list.length ? 'FILTER' : sel.g != null ? 'COMPRESSOR' : sel.pad != null ? 'TRANSIENT' : 'TRANCE GATE' }, sel), label: list.length ? '' : 'ADD AN INSERT', primary: true, font: 'small' }); }
   if (!it) return;
-  // A USER insert has two selectors, the insert type and the SPL program.
-  const user = it.type === 'USER', tw = user ? 122 : Math.max(90, r.w - 5 * 20 - 5 * 3), f = K.flow(r.x, r.y, 3);
-  K.pick('mx.itype', f.take(tw), r.y, tw, 18, ib('insert.type', A, () => Math.max(0, D.INSERTS.indexOf(it.type)), { label: 'TYPE', opts: App.effectOptions(D.INSERTS, sel.pad != null), def: 0, cols: 4, menuW: 164 }));
-  const pw = r.w - tw - 5 * 23 - 3;
-  const picker = user ? { x: f.take(pw), w: pw } : null;
+  // (its SETTING cube at the left, the panel's height: the face, its three settings a point; the other settings beside it,
+  // as they were: docs/CUBE.md, "Kernel cubes")
+  const axes = App.fxAxes(M.song, it, it.type === 'USER' ? V.insertBadge(it).face : null, A), cubeK = new Set((axes || []).map(ax => ax.k));
+  // (an SPL effect with many controls: the cube small, its face and EXPAND, the controls the room beside it)
+  const many = it.type === 'USER' && axes ? ((V.insertBadge(it).face || { controls: [] }).controls.length > 7 || r.w < 560) : false;
+  if (axes) { const cw = many ? 64 : Math.round(Math.min(Math.max(2 * r.h, 160), r.w * (it.type === 'USER' ? 0.4 : 0.5)));
+    K.cube('mx.fx', r.x, r.y, cw, r.h, /** @type {CubeDesc} */ (V.fxCube(A))); r = { x: r.x + cw + 6, y: r.y, w: r.w - cw - 6, h: r.h }; }
+  // A USER insert has two selectors, the insert type and the SPL program (beside the cube, the program's on a row of its own when narrow).
+  const user = it.type === 'USER', tw = user ? (axes ? 90 : 122) : Math.max(90, r.w - 5 * 20 - 5 * 3), f = K.flow(r.x, r.y, 3);
+  K.pick('mx.itype', f.take(tw), r.y, tw, 18, ib('insert.type', A, () => Math.max(0, D.INSERTS.indexOf(it.type)), { label: axes && tw < 160 ? '' : 'TYPE', opts: App.effectOptions(D.INSERTS, sel.pad != null), def: 0, cols: 4, menuW: 164 }));
+  const pw = r.w - tw - 5 * 23 - 3, own = pw >= 100;
+  const picker = user ? (own ? { x: f.take(pw), w: pw, y: r.y } : { x: r.x, w: r.w, y: r.y + 20 }) : null;
   K.menuButton('mx.ipre', f.take(20), r.y, 20, 18, { cmd: 'menu.insertPreset', label: '', menuW: 200, disabled: sel.g != null || sel.pad != null, items: () => { const pk = V.presetPicker({ for: 'insert', t: ti, slot }); return pk.items.length ? pk.items.map(p => ({ cmd: 'preset.load', args: { for: 'insert', t: ti, slot, name: p.name }, hint: /** @type {NonNullable<PickRec['insert']>} */ (p.rec.insert).type })) : [{ label: 'NONE YET', disabled: true }]; } });
   K.button('mx.ion', f.take(20), r.y, 20, 18, { cmd: 'insert.bypass', args: A, label: '', ink: 'ink' });
   K.button('mx.iup', f.take(20), r.y, 20, 18, { cmd: 'insert.move', args: Object.assign({ to: slot - 1 }, A), label: '', icon: 'left' });
   K.button('mx.idn', f.take(20), r.y, 20, 18, { cmd: 'insert.move', args: Object.assign({ to: slot + 1 }, A), label: '', icon: 'right' });
   K.button('mx.idel', f.take(20), r.y, 20, 18, { cmd: 'insert.remove', args: A, label: '' });
-  if (picker) return programPanel(r, it, A, tc, picker);
-  const ps = D.insertParams(it, M.song);
+  if (picker) return programPanel(r, it, A, tc, picker, cubeK);
+  const ps = D.insertParams(it, M.song), rest = ps.map((q, k) => k).filter(k => !cubeK.has(k));
   if (!ps.length) return;
-  const lw = 76, RP = 18, rows = Math.ceil((ps.length + 1) / 2), grid = K.grid(r.x, r.y + 22, r.w, rows * RP - 4, 2, rows, 4); // (a dense grid: 14 high, 18 apart)
-  const g = (/** @type {number} */ i) => grid(i % 2, Math.floor(i / 2)), free = grid(1, Math.floor(ps.length / 2));
-  { const cell = g(ps.length); K.slider('mx.imix', cell.x, cell.y, cell.w, 14, C.bind('insert.mix', A, { label: 'MIX', lw, vw: 30, min: 0, max: 100, def: 100, fmt: K.pct })); }
-  ps.forEach((q, k) => {
-    const cell = g(k), get = () => it.p?.[k] ?? q.def ?? 50, a = { ...A, k }, ql = q.list, lab = q.label;
+  const ms = App.insModes(it.type), cols = axes && r.w < 240 ? 1 : 2, lw = 76, RP = 18, rows = Math.ceil((rest.length + 1 + (ms.length ? 1 : 0)) / cols), grid = K.grid(r.x, r.y + 22, r.w, rows * RP - 4, cols, rows, 4); // (a dense grid: 14 high, 18 apart)
+  const g = (/** @type {number} */ i) => grid(i % cols, Math.floor(i / cols)), free = g(rest.length + 1);
+  { const cell = g(rest.length); K.slider('mx.imix', cell.x, cell.y, cell.w, 14, C.bind('insert.mix', A, { label: 'MIX', lw, vw: 30, min: 0, max: 100, def: 100, fmt: K.pct })); }
+  rest.forEach((k, i) => { const q = ps[k], cell = g(i);
+    const get = () => it.p?.[k] ?? q.def ?? 50, a = { ...A, k }, ql = q.list, lab = q.label;
     if (ql) K.pick('mx.ip' + k, cell.x, cell.y, cell.w, 14, ib('insert.param', a, () => clamp(get() | 0, 0, ql.length - 1), { label: lab, lw, opts: ql, def: q.def }));
     else K.slider('mx.ip' + k, cell.x, cell.y, cell.w, 14, ib('insert.param', a, get, { label: lab, lw, vw: 30, min: q.min != null ? q.min : 0, max: q.max != null ? q.max : 100, def: q.def != null ? q.def : 50 })); });
-  { const ms = App.insModes(it.type); if (ms.length) { const cell = free; // (FILTER's, MULTIMODE's: in the free cell, by group)
+  { if (ms.length) { const cell = free; // (FILTER's, MULTIMODE's: in the cell after MIX, by group)
     K.pick('mx.imode', cell.x, cell.y, cell.w, 14, ib('insert.mode', A, () => clamp((it.mode || 0) | 0, 0, ms.length - 1), { label: 'MODE', lw, opts: ms, def: 0, menuW: 110 })); } }
   if (V.hasKey(it)) V.keyRow(A, it, r.x, r.y + 22 + rows * RP, r.w); // (section 35: what it listens to; section 37: a VOCODER's voice)
   if (it.type === 'TRANCE GATE') {

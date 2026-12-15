@@ -271,7 +271,7 @@ interface UiState {
     tap: { i: number; t: number; x: number; y: number; gone: number } | null;
   };
   words: { pick: number; edit?: WordEdit | null };
-  arrange: { zoom: number; scroll: number; follow: number; manualAt: number; at: number; view: number };
+  arrange: { zoom: number; scroll: number; follow: number; manualAt: number; at: number; view: number; stopBar?: number | null };
   table: {
     set: number; frame: number; tool: number; harm: number[]; view: number; aim: boolean;
     page: number; fresh: boolean; layer: number; zNow: number;
@@ -401,7 +401,7 @@ type TransportEvent =
   | { type: 'LAUNCH_PATTERN'; t: number; p: number };
 /** what the screen does for the chart: engine calls and song ops */
 type TransportEffect =
-  | ['rec', boolean] | ['mode', 'SONG' | 'PATTERN'] | ['songFromLoop'] | ['play'] | ['stop'] | ['allOff'] | ['loopHere']
+  | ['rec', boolean] | ['mode', 'SONG' | 'PATTERN'] | ['songFromLoop'] | ['play'] | ['stop'] | ['allOff'] | ['loopHere'] | ['fromAt'] | ['stopAt'] | ['home']
   | ['sceneNow'] | ['sceneNow', number] | ['locate', number] | ['song', number] | ['curScene', number] | ['scene', number]
   | ['at', number] | ['songBar', number, SplTransition['steps']?] | ['cur', number, number] | ['queue', number, number];
 interface S88TransportApi {
@@ -883,7 +883,7 @@ interface FaceControl {
   group?: string; order?: number;
   label: string; tip: string; unit: string; scale: 'linear' | 'exp' | 'steps' | 'choice' | 'powers' | 'switch'; low: number; high: number;
 }
-interface EffectFace { beats?:number; startBeat?:number; stereo?:boolean; bands?:boolean; wave?:boolean; spectrumHz?:number; partialKnob?:number; scopeMs?:number; signal?:'hit'|'buzz'; title: string; meter: boolean; controls: FaceControl[] }
+interface EffectFace { beats?:number; startBeat?:number; stereo?:boolean; bands?:boolean; wave?:boolean; spectrumHz?:number; partialKnob?:number; scopeMs?:number; signal?:'hit'|'buzz'; title: string; meter: boolean; controls: FaceControl[]; /** its SETTING cube (`cube`): three knobs, each with its read rule */ cube?: { k: number, rule: string }[] }
 interface S88EffectRead { registers:{used:number,capacity:number}; sourceLines:number[]; knobLines:number[]; knobUses:number[][]; face: EffectFace; name: string; about: string; prog: MicroProg; knobs: string[]; lines: [string, number][]; states: [string, number][]; main: string[]; defs: string[] }
 interface S88EffectApi { signatures:Record<string,string[]>; panelControl(a:CommandArgs,count:number,program?:{kind?:string,px?:number[][]}|null):FaceControl|null; validControl(c: FaceControl): boolean; FNS: Record<string, [number, number]>; READS: Record<string, number>; read(name: string, lines: { line: number, text: string }[], at: number, text?: string): S88EffectRead; from(src: string, alone?:boolean): S88EffectRead;
   reference(r: S88EffectRead, inL: ArrayLike<number>, inR: ArrayLike<number>, o?: { knobs?: number[], sr?: number, bpm?: number, pos?: number, note?: number, gate?: number, vel?: number, side?: ArrayLike<number> }): string }

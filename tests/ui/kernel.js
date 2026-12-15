@@ -278,11 +278,13 @@ module.exports = (H, assert) => {
     const audition={type:'SECTION',i:3,k:1,audition:true};
     assert.deepStrictEqual(go(go(s0,'PLAY').state,audition).effects,[['song',1]]);
     assert.deepStrictEqual(go(go(s0,'LOOP').state,audition).effects,[['scene',3]]);
-    let r = go(s0, 'PLAY'); assert.strictEqual(r.state.state, 'PLAYING'); assert.deepStrictEqual(r.effects.map(e => e[0]), ['rec', 'mode', 'play']);
+    let r = go(s0, 'PLAY'); assert.strictEqual(r.state.state, 'PLAYING'); assert.deepStrictEqual(r.effects.map(e => e[0]), ['rec', 'mode', 'fromAt', 'play'], 'from the chosen section');
     r = go(r.state, 'LOOP'); assert.strictEqual(r.state.state, 'LOOPING SCENE');
     r = go(r.state, 'REC'); assert.strictEqual(r.state.state, 'RECORDING');
     r = go(r.state, { type: 'LAUNCH_SCENE', i: 2 }); assert.strictEqual(r.state.state, 'RECORDING'); assert(r.effects.some(e => e[0] === 'scene' && e[1] === 2), 'queued at the bar');
     r = go(r.state, 'STOP'); assert.strictEqual(r.state.state, 'STOPPED');
+    assert.deepStrictEqual(go(s0, 'STOP').effects.map(e => e[0]), ['allOff', 'home'], 'STOP when stopped: back to section 1');
+    assert.deepStrictEqual(go(go(s0, 'PLAY').state, 'STOP').effects.map(e => e[0]), ['stopAt', 'stop', 'allOff'], 'STOP while the song plays: where it stopped');
     r = go(r.state, { type: 'LAUNCH_PATTERN', t: 1, p: 0 }); assert(r.effects.some(e => e[0] === 'cur'), 'stopped: the pattern is the track\'s now');
     r = go(go(s0, 'PLAY').state, 'HOST_STOP'); assert.strictEqual(r.state.state, 'STOPPED'); assert.deepStrictEqual(r.effects, [], 'the host stopped it: nothing to tell');
     // on the screen: PLAY, LOOP SCENE, STOP and REC on the front panel of every page, the tabs below
