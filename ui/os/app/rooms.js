@@ -430,7 +430,7 @@ const met = c => {
   if (c.played != null) return U.room.keys >= c.played;
   if (c.slides != null || c.accents != null) { const p = A.roomPattern(), ns = p ? p.notes : []; return c.slides != null ? ns.filter((/** @type {Note} */ q) => q.g).length >= c.slides : ns.filter((/** @type {Note} */ q) => q.a).length >= +(c.accents || 0); }
   if (c.changed != null) { const now = new Set(stepsOf()), was = new Set(base), at = new Set(); for (const k of [...now, ...was]) if (now.has(k) !== was.has(k)) at.add(k.split(':')[0]); return at.size >= c.changed; }
-  if (c.passes) { const co = A.course && A.course(); return !!co && !!co.passed; }
+  if (c.passes) { const g = A.fuxGrid && A.fuxGrid('task'); if (g) return g.ok; const co = A.course && A.course(); return !!co && !!co.passed; }
   { const sc = score(c); if (sc) return sc.have >= sc.need; }
   for (const k of Object.values(A.roomKinds)) { const r = k.met ? k.met(c) : undefined; if (r !== undefined) return r; }
   return false;
@@ -439,6 +439,7 @@ const met = c => {
  * @param {RoomCheck | undefined} c @returns {{ have: number, need: number, word: string } | null} */
 function score(c) {
   if (!c) return null;
+  if (c.passes) { const g = A.fuxGrid && A.fuxGrid('task'); return g ? { have: g.have, need: g.need, word: 'BARS GOOD' } : null; } // (FUX: the bars of your line that hold)
   const p = A.roomPattern(), ns = /** @type {Note[]} */ (p ? p.notes : []);
   if (c.hits) { const pad = c.hits[0] | 0, want = /** @type {number[]} */ (c.hits[1] || []), tr = M.song.tracks[0], dp = tr ? tr.patterns[A.patternIndex(0)] : null, on = new Set((dp ? dp.notes : []).filter((/** @type {Note} */ q) => q.n === pad).map((/** @type {Note} */ q) => q.s));
     return { have: want.filter(x => on.has(x)).length, need: want.length, word: 'HITS' }; }
@@ -483,6 +484,7 @@ A.roomTick = () => {
 function flowTick() {
   if (!spec || U.room.finished) return;
   if (spec.steps && !A.playing() && !U.room.paused) { try { C.exec('transport.play'); } catch (e) { /* no engine yet */ } }
+  if (spec.surface === 'counterpoint' && A.fuxLoop) A.fuxLoop(); // (the cantus and your line, round and round)
   if (!A.roomMet()) { U.room.pre = 0; return; }
   if (!U.room.touches && !U.room.keys && !(U.room.pre && Date.now() - U.room.t0 > 1200)) return;
   const k = U.room.step, st = spec.lesson[k], secs = Math.round((Date.now() - U.room.t0) / 1000);
@@ -550,6 +552,7 @@ async function goStep(k) {
     const co = A.course && A.course();
     if (co && co.at !== s.phase - 1) { try { U.room.busy++; await C.exec('course.visit', { phase: s.phase, cantus: 1 }); } finally { U.room.busy--; } }
     U.course.open = 0;
+    if (spec.flow) { U.room.pre = A.roomMet() ? 1 : 0; Host.say(''); } // (the phase's own line, now it is written; the step is said in the room)
   }
   save();
 }
@@ -586,7 +589,7 @@ function rollLine(t, seed) {
   if (out.length < 5) return rollLine(t, seed + 7919);
   return out;
 }
-function beginDo() { Object.assign(U.room, { phase: 'do', ran: [], t0: Date.now(), touches: 0, undos: 0, keys: 0, said: '', hDo: Doc.history.length, found: 0 }); { const kind = spec && A.roomKinds[spec.surface]; if (kind && kind.begin) kind.begin(); } base = stepsOf(); if (spec && spec.surface === 'counterpoint') { C.exec('course.show', { which: 'task' }); U.course.open = 0; } }
+function beginDo() { Object.assign(U.room, { phase: 'do', ran: [], t0: Date.now(), touches: 0, undos: 0, keys: 0, said: '', hDo: Doc.history.length, found: 0 }); { const kind = spec && A.roomKinds[spec.surface]; if (kind && kind.begin) kind.begin(); } base = stepsOf(); if (spec && spec.surface === 'counterpoint') U.course.open = 0; }
 
 // ---- opening and leaving
 /** @param {string} id */
@@ -635,7 +638,7 @@ async function open(id, fresh = false) {
       Object.assign(U.room, { track: 2, prog: -1 });
     } else {
       await C.exec('course.open', { name: room.course || 'counterpoint' });
-      U.course.open = 0; Object.assign(U.room, { prog: -1 });
+      U.course.open = 0; Object.assign(U.room, { prog: -1 }); if (room.flow) Host.say('');
     }
     A.resetHistory();
   } finally { U.room.busy--; }
@@ -704,17 +707,15 @@ C.defs('studios', [
   { id: 'room.show', args: {}, label: 'SHOW ME', icon: 'play', tip: 'Watch and listen while the studio does this step once', when: () => !!A.roomStep() && !U.room.busy, whyNot: () => 'Nothing to show', gen: () => ({}),
     run: async () => {
       const s = A.roomStep(); if (!s || !spec) return null;
+      if (spec.surface === 'counterpoint') { if (A.fuxDemo) A.fuxDemo(); return null; } // (FUX: the example once round, the loop going on)
       U.room.phase = 'show'; U.room.busy++;
       try {
-        if (spec.surface === 'counterpoint') { U.course.open = 0; C.exec('course.show', { which: 'example' }); C.exec('course.hear', { which: 'example' }); await wait(4000); C.exec('transport.stop'); }
-        else {
-          const h0 = Doc.history.length;
-          for (const x of s.show || []) { await act(x); await wait(450); }
-          await wait(500);
-          while (Doc.history.length > h0 && Doc.canUndo()) A.undo(); // (put back what the demonstration changed)
-          U.room.focus = [];
-          if (s.section && s.part != null) { C.exec('transport.stop'); focusPart(s.section, s.part); } // (and your part back on NOTES)
-        }
+        const h0 = Doc.history.length;
+        for (const x of s.show || []) { await act(x); await wait(450); }
+        await wait(500);
+        while (Doc.history.length > h0 && Doc.canUndo()) A.undo(); // (put back what the demonstration changed)
+        U.room.focus = [];
+        if (s.section && s.part != null) { C.exec('transport.stop'); focusPart(s.section, s.part); } // (and your part back on NOTES)
       } finally { U.room.busy--; }
       beginDo(); return null; } },
   { id: 'room.ear.play', args: {}, label: 'PLAY IT', icon: 'play', tip: 'Hear the question (again)', when: () => !!(A.roomStep() && A.roomStep().choices) && !ear.busy, whyNot: () => 'Nothing to hear here', gen: () => ({}),
@@ -762,7 +763,5 @@ C.defs('studios', [
     run: async () => { if (U.room.phase === 'do' && !U.room.ran.includes('room.another')) U.room.ran.push('room.another');
       if (M.song.band?.study || spec?.listen) { U.band.seed = U.band.seed % 9999 + 1; await bandSong('ANOTHER'); if (U.room.phase === 'do') C.exec('transport.play'); return null; } // (a study: another take of the same score)
       await anotherExample(); return C.exec('room.example'); } },
-  { id: 'room.check', args: {}, label: 'CHECK', icon: 'check', tip: 'Check your line against the rules', when: () => !!spec && spec.surface === 'counterpoint' && U.room.phase === 'do', whyNot: () => 'Nothing to check', gen: () => ({}),
-    run: () => { U.room.tries++; C.exec('course.check'); U.course.open = 0; } },
 ]);
 })();

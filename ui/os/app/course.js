@@ -211,7 +211,7 @@ const sceneOps = () => {
 const runPhase = async (i, whole = i === 0, choice) => {
   const co = CO; if (!co) return false; const p = co.phases[i], h0 = Doc.history.length;
   if (co.at >= 0) { pickNow(); saveLine(); note(); } // (the phase left: its cantus as it stands)
-  C.exec('transport.stop', {}); hush();
+  C.exec('transport.stop', {}); hush(); demo.on = false; looped = false; // (FUX's loop starts again on the new phase)
   const k = Math.min(choice ?? (co.pick[i] || 0), p.choices.length);
   const src = (whole ? co.pre + '\n' : '') + [p.lead, p.example ? p.example.src : '', p.given, k ? choiceSrc(p, k) : ''].join('\n');
   Doc.seal(); Doc.begin(); let r; running++; try { r = await sess.run(src); if (r.ok) { rememberCantus(p,k); restoreLine(i,k); const ops = sceneOps(); if (ops.length) Doc.dispatch(ops, { label: 'SCENES' }); } } finally { running--; Doc.end(); }
@@ -664,6 +664,14 @@ C.defs('global', [
       const r = checkNow(); Host.say('Moved one note. Undo to compare.'); } },
   { id: 'course.card', args: { open: 'bool?' }, label: () => U.course.open ? 'TUCK' : 'CARD', icon: 'fold', tip: () => U.course.open ? 'Tuck the card into a strip while you work' : 'Bring the card back', when: has, whyNot: noCourse, gen: () => ({}),
     run: (c, a) => { U.course.open = a.open === undefined ? (U.course.open ? 0 : 1) : a.open ? 1 : 0; } },
+  { id: 'course.place', args: { s: 'int', n: 'int' }, label: 'PLACE A NOTE', noIcon: 'a place on the grid', writes: ['tracks.*.patterns.*.notes'],
+    tip: (c, a) => 'Put ' + CP.noteName(a.n | 0) + ' here, or tap it again to take it out',
+    when: (c, a) => { const g = A.fuxGrid('task'); return !!g && g.slots.includes(a.s) && Number.isInteger(a.n) && a.n >= 0 && a.n < 128; },
+    whyNot: () => fuxOn() ? 'Tap a place in a bar of the grid' : 'Open the FUX studio first', gen: () => { const g = A.fuxGrid('task'); return g ? { s: g.slots[0], n: g.cols[0].n + 12 } : null; },
+    run: (c, a) => { const g = A.fuxGrid('task'); if (!g) return;
+      const tr = M.song.tracks[g.lt], k = tr.cur || 0, was = tr.patterns[k].notes.find(x => x.s === a.s), on = !was || was.n !== a.n;
+      if (on) { try { if (M.start) M.start(); M.noteOn(g.lt, a.n, 100); setTimeout(() => { try { M.noteOff(g.lt, a.n); } catch (e) { /* no engine */ } }, 350); } catch (e) { /* no engine */ } }
+      return [window.S88Ops.set(['tracks', g.lt, 'patterns', k, 'notes'], struck(g, a.s, a.n))]; } },
   { id: 'course.stop', args: {}, label: 'STOP', icon: 'stop', tip: 'Leave the course: what it made and what you wrote stay, and where you were (RESUME)', when: has, whyNot: noCourse, gen: () => ({}),
     run: () => leave() },
 ]);
@@ -713,6 +721,124 @@ A.courseOverlay = () => {
 A.courseText = () => { const c = A.course(); if (!c) return []; const out = [c.title + ', ' + (c.at + 1) + ' OF ' + c.phases + ': ' + c.phase].concat(c.card);
   if (c.task) out.push('YOUR TURN: ' + c.task); return out.concat(U.course.lines); };
 A.courseParse = parse; // (the tests' and the tools': a course's text read as the runner reads it)
+
+// ============================================================ FUX: the course as a room that flows
+// The FUX studio (ui/spl/studios/fux.spl) writes the line on a grid of its own, not on NOTES: a column a cantus note
+// (a bar, as Fux wrote it), a row a note of the key, and in each column the places the species strikes: one whole note,
+// two halves, four quarters, one struck halfway and held over the bar line, or (the florid) any quarter. A tap puts a
+// note there, again takes it out, another pitch moves it; a note lasts its place, or (held over, florid) up to the
+// next. The rules run on every change: the interval under each note, a bar good or not, the first broken rule in plain
+// words. The pair loops on its scene the while (YOURS); SHOW ME plays the example once round in its place, then yours.
+const GRAIN = /** @type {Record<number, number>} */ ({ 1: 8, 2: 4, 3: 2, 4: 4, 5: 2 });
+/** the species a phase's check stands for (a named set of rules: its species) @param {number | string} c */
+const speciesOf = c => typeof c === 'string' ? (CP.RULESETS[c] ? CP.RULESETS[c].species : 1) : Math.max(1, Math.min(5, Number(c) || 1));
+const fuxOn = () => !!CO && CO.name === 'counterpoint' && CO.at >= 0 && !!U.room && !!U.room.id;
+/** @type {{ on: boolean, p0: number, len: number }} */ const demo = { on: false, p0: -1, len: 0 };
+let looped = false;
+/** a rule broken, in a plain sentence for the room (the bar counted from 1) @param {CPMark} m @param {number} sp */
+const plain = (m, sp) => {
+  const bar = 'Bar ' + Math.max(1, m.unit) + ': ', t = m.text;
+  const kind = /OCTAVE/.test(t) ? 'octaves' : /UNISON/.test(t) ? 'unisons' : 'fifths';
+  switch (m.rule) {
+    case 'dissonance': return /OFF THE BEAT/.test(t) ? bar + 'a clash off the beat must pass by step.' : sp > 1 ? bar + 'a clash on the beat. Make it a 3, 5, 6 or 8.' : bar + 'a clash. Pick a 3, 5, 6 or 8 above the cantus.';
+    case 'parallel': return bar + 'two ' + kind + ' in a row. Move one note.';
+    case 'hidden': return bar + 'both voices move one way into a 5 or 8. Go the other way.';
+    case 'unison': return bar + 'a unison in the middle. Keep unisons for the ends.';
+    case 'cross': return bar + 'your line dips under the cantus. Keep it above.';
+    case 'begin': return 'Start on a 1, 5 or 8 above the cantus.';
+    case 'end': return 'End on the same note as the cantus, or an octave above.';
+    case 'cadence': return bar + 'come home by step, B up to C over D down to C.';
+    case 'repeat': return sp === 4 ? bar + 'the same note struck again. Hold it over or move.' : bar + 'the same note twice. Move to another.';
+    case 'leap': return bar + 'that leap is awkward to sing. Try a smaller one.';
+    case 'recover': return bar + 'after a big leap, step back the other way.';
+    case 'leaps': return bar + 'too many leaps in a row. Move by step.';
+    case 'range': return 'Your line spans more than a tenth. Bring it closer.';
+    case 'apart': return bar + 'the voices are more than a twelfth apart.';
+    case 'key': return bar + 'that note is not in the key.';
+    case 'suspension': return bar + 'a held clash must fall a step to a 3 or 6.';
+    case 'count': case 'rhythm': return /MIX AT LEAST/.test(t) ? 'Mix the lengths: some quarters, some halves.' : /LAST NOTE|AT THE END/.test(t) ? 'Put one long note in the last bar.' : bar + 'fill each place in this bar.';
+    default: return bar + t.charAt(0) + t.slice(1).toLowerCase().replace(/: /g, '. ').replace(/\.?$/, '.');
+  }
+};
+/** the rule broken, in a word under its column @param {string} rule */
+const TAG = /** @type {Record<string, string>} */ ({ dissonance: 'CLASH', parallel: 'PARALLEL', hidden: 'HIDDEN', unison: 'UNISON', cross: 'CROSSED', begin: 'START', end: 'END', cadence: 'CADENCE',
+  repeat: 'REPEAT', leap: 'LEAP', recover: 'STEP BACK', leaps: 'LEAPS', range: 'RANGE', apart: 'TOO FAR', key: 'KEY', suspension: 'RESOLVE', count: 'NOTES', rhythm: 'NOTES' });
+/** @type {any} */ let fuxMemo = null; let fuxKey = '';
+/** the FUX grid as it stands: the cantus a column a note, the places to strike, the rows, the line, the intervals, the
+ * bars good, the first rule broken. TASK: yours (the lesson's count); else what is shown (the example during SHOW ME)
+ * @param {'task' | 'example'} [want] */
+A.fuxGrid = want => {
+  const co = CO, p = ph(); if (!fuxOn() || !co || !p || running) return null;
+  const which = want || (demo.on && p.example ? 'example' : 'task'), [ct, lt] = pair(which);
+  const key = which + '|' + co.at + '|' + JSON.stringify([notesOf(ct), notesOf(lt), M.song.key, M.song.scale]);
+  if (fuxMemo && key === fuxKey) return fuxMemo;
+  const cf = notesOf(ct).sort((a, b) => a.s - b.s), cp = notesOf(lt).sort((a, b) => a.s - b.s);
+  if (cf.length < 2) return null;
+  const rules = which === 'example' ? (p.example ? p.example.species : 0) : p.check, sp = speciesOf(rules || 1), g = GRAIN[sp], last = cf.length - 1, end = cf[last].s + cf[last].l;
+  const cols = cf.map((c, u) => ({ s: c.s, l: c.l, n: c.n, slots: u === last ? [c.s] : sp === 4 ? [c.s + c.l / 2] : Array.from({ length: Math.max(1, Math.round(c.l / g)) }, (_, k) => c.s + k * g) }));
+  const slots = cols.flatMap(c => c.slots);
+  const pcs = /** @type {number[]} */ (window.S88Phrase && window.S88Phrase.scaleOf ? /** @type {any} */ (window.S88Phrase).scaleOf(M.song.key | 0, M.song.scale || 'MAJOR') : [0, 2, 4, 5, 7, 9, 11].map(i => (i + (M.song.key | 0)) % 12));
+  const lo = Math.min(...cf.map(c => c.n), ...cp.map(c => c.n)), hi = Math.max(Math.max(...cf.map(c => c.n)) + 17, lo + 24, ...cp.map(c => c.n));
+  const rows = /** @type {number[]} */ ([]); for (let n = hi; n >= lo; --n) if (pcs.includes(((n % 12) + 12) % 12) || cf.some(c => c.n === n) || cp.some(c => c.n === n)) rows.push(n);
+  const r = rules ? CP.check({ cf, cp, species: rules, key: M.song.key, scale: M.song.scale }) : { ok: true, marks: [] };
+  const verts = CP.verticals(cf, cp).filter((/** @type {CPVert} */ v) => cp.some(x => v.at >= x.s && v.at < x.s + x.l));
+  const lastOn = cp.length ? cp[cp.length - 1].s : -1, closed = cp.some(x => x.s === cf[last].s);
+  const filled = cols.map((c, u) => sp === 5 ? cp.some(x => x.s < c.s + c.l && x.s + x.l > c.s) : c.slots.every((s, k) => cp.some(x => x.s === s) || (u === 0 && k === 0 && sp > 1 && sp < 4)));
+  // (while you write, what lies ahead of your last note is not yet wrong: a place still to strike, the close)
+  const ahead = (/** @type {CPMark} */ m) => !closed && (m.at > lastOn || (['count', 'rhythm'].includes(m.rule) && !/EXTRA|SHORTEN|ONE LONG/.test(m.text)) || (m.at === lastOn && /OFF THE BEAT/.test(m.text)));
+  const live = /** @type {CPMark[]} */ (r.marks).filter(m => m.rule !== 'empty' && !ahead(m));
+  const bad = cols.map((c, u) => live.filter(m => m.unit === u + 1));
+  const bars = cols.map((c, u) => ({ ok: filled[u] && !bad[u].length, filled: filled[u], tag: bad[u].length ? TAG[bad[u][0].rule] || 'LOOK' : '' }));
+  const issue = live[0] || null, next = filled.indexOf(false);
+  const say = r.ok ? 'Every bar holds. Listen to the two lines.' : issue ? plain(issue, sp) : next >= 0 ? (next === 0 && !cp.length ? 'Tap the grid above bar 1 to put your first note.' : 'Next: bar ' + (next + 1) + '.') : '';
+  if (which === 'task' && r.ok && !co.passed[co.at]) { co.passed[co.at] = true; note(q => { q.done[co.at] = 'passed'; (q.solved ||= {})[exerciseKey(p, pickNow())] = true; }); }
+  fuxKey = key;
+  return fuxMemo = { which, species: sp, grain: g, end, cols, slots, rows, cf, cp, ct, lt, verts, marks: live, bars, issue, say, ok: !!r.ok,
+    have: r.ok ? cols.length : bars.filter(b => b.ok).length, need: cols.length, demo: which === 'example' };
+};
+/** the line with a note struck at S on N, or taken out (struck there on N already): each note's length its place's, or
+ * held to the next (the fourth and fifth species, a whole note at most); the last bar one note to the end
+ * @param {any} gr @param {number} s @param {number} n @returns {Note[]} */
+const struck = (gr, s, n) => {
+  const tr = M.song.tracks[gr.lt], had = /** @type {Note[]} */ (tr.patterns[tr.cur || 0].notes), at = had.find(x => x.s === s);
+  let on = had.filter(x => x.s !== s).map(x => ({ s: x.s, n: x.n, v: x.v || 100 }));
+  if (!at || at.n !== n) on.push({ s, n, v: (at && at.v) || 100 });
+  on = on.filter(x => gr.slots.includes(x.s) || gr.species === 5).sort((a, b) => a.s - b.s);
+  const fin = gr.cols[gr.cols.length - 1].s, cap = gr.species >= 4 ? gr.cols[0].l : gr.grain;
+  const barEnd = (/** @type {number} */ t) => { const c = gr.cols.find((/** @type {any} */ q) => t >= q.s && t < q.s + q.l); return c ? c.s + c.l : gr.end; };
+  return on.map((x, i) => ({ s: x.s, n: x.n, v: x.v, l: x.s >= fin ? gr.end - x.s : Math.min(on[i + 1] ? on[i + 1].s : gr.species === 5 ? barEnd(x.s) : gr.end, gr.end, x.s + cap) - x.s })); // (a florid line's last note so far: to its bar line)
+};
+/** the pair a scene of, launched on the transport and going round: the example's or yours @param {string} which */
+const launch = which => {
+  const nm = (SCENES.find(x => x[0] === which) || ['', ''])[1]; let k = M.song.scenes.findIndex(x => x.name === nm);
+  if (k < 0) { const ops = sceneOps(); if (ops.length) Doc.dispatch(ops, { label: 'COURSE: ITS SCENES' }); k = M.song.scenes.findIndex(x => x.name === nm); }
+  if (k < 0) return false;
+  try { if (M.start) M.start(); if (M.flush) M.flush(); if (M.call) M.call('launchScene', M.song.scenes[k].id); if (M.transport) M.transport.mode = 'PATTERN'; if (!A.playing()) { M.play(); A.followEngine(); } } catch (e) { return false; }
+  return true;
+};
+/** each frame while FUX's lesson flows: yours going round, and SHOW ME's example once round, then yours again */
+A.fuxLoop = () => {
+  if (!fuxOn() || running) return;
+  const T = M.transport;
+  if (demo.on) {
+    if (!A.playing()) { demo.on = false; looped = false; return; }
+    if (demo.p0 < 0) { demo.p0 = T ? T.posSteps : 0; return; }
+    if (T && T.posSteps - demo.p0 >= demo.len) { demo.on = false; looped = launch('task'); }
+    return;
+  }
+  if (!A.playing()) { looped = false; if (!U.room.paused) looped = launch('task'); return; }
+  if (!looped) looped = launch('task'); // (the transport started some other way: yours, not every track at once)
+};
+/** SHOW ME: the example, seen and heard once round in place of yours; yours comes back by itself */
+A.fuxDemo = () => {
+  const p = ph(); if (!fuxOn() || !p || !p.example) return false;
+  const [ct, lt] = pair('example'), len = Math.max(...[ct, lt].map(t => { const tr = M.song.tracks[t], q = tr && tr.patterns[tr.cur || 0]; return q ? q.len : 64; }));
+  U.room.paused = 0;
+  if (!launch('example')) return false;
+  Object.assign(demo, { on: true, p0: -1, len }); fuxMemo = null;
+  return true;
+};
+A.fuxShowing = () => demo.on;
 
 // ============================================================ the console's word: course
 const K = A.consoleParts;

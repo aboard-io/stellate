@@ -168,12 +168,47 @@ function surface(spec, st) {
     if (ph === 'recap') rows.push({ row: [B('room.hear', { which: 'before' }, 'HEAR BEFORE', 'play'), B('room.hear', { which: 'after' }, 'HEAR AFTER', 'play')] });
     return { rows, mine: /** @type {any[]} */ (spec.steps ? [play('room.play', A.playing())] : []).concat([again]), start: 'room.try' };
   }
-  // counterpoint: the line is written on NOTES (the course's figures are drawn over it there); CHECK reads it
-  const course = A.course && A.course();
-  if (live) { const mark = U.course.marks && U.course.marks.length && course && !course.passed ? (U.course.lines[1] || U.course.lines[0] || '') : ''; if (mark) rows.push({ text: String(mark), col: 'recDk' }); }
-  rows.push(B('lo.tab', { tab: 'notes' }, 'WRITE IT ON NOTES', 'pPattern'));
-  return { rows, mine: [{ cmd: 'room.check', label: 'CHECK' }, { cmd: 'course.hear', args: { which: 'task' }, label: 'HEAR MINE' }], start: 'room.try' };
+  // counterpoint (FUX): the grid itself, a tap a note, checked as it goes; the bars that hold; the one thing to fix
+  const g = A.fuxGrid ? A.fuxGrid() : null, k = U.room.step, mine = /** @type {any[]} */ ([]);
+  if ((st.show || []).length) mine.push({ cmd: 'room.show', label: 'SHOW ME' });
+  mine.push({ cmd: 'room.next', label: k >= spec.lesson.length - 1 ? 'FINISH' : 'SKIP' });
+  if (k > 0) mine.push({ cmd: 'room.back', label: 'BACK' });
+  if (!g) return { rows: [{ text: 'THE CANTUS IS BEING WRITTEN', col: 'g5' }], mine, start: '' };
+  const praised = !!U.room.praise && Date.now() - U.room.praised < 5000; // (the line about how it goes first: the grid may scroll)
+  rows.push({ text: g.demo ? 'WATCH AND LISTEN: THE EXAMPLE, ONCE ROUND' : praised ? 'GOOD JOB. ' + U.room.praise : g.have + ' OF ' + g.need + ' BARS GOOD. ' + g.say, col: g.demo ? 'g5' : praised || g.ok ? 'plusDk' : g.issue ? 'recDk' : 'ink' });
+  rows.push(fuxRow(g), { h: 30, row: [B('course.place', { s: fux.sel, n: fuxStep(g, 1) }, 'NOTE UP', 'up', { disabled: g.demo || fuxStep(g, 1) < 0 }), B('course.place', { s: fux.sel, n: fuxStep(g, -1) }, 'NOTE DOWN', 'down', { disabled: g.demo || fuxStep(g, -1) < 0 })] });
+  return { rows, mine, start: '' };
 }
+
+// FUX a finger's way (HI-RES's grid: v-studios.js fux): the bars small, a tap on a place of one puts a note there (the
+// note before's pitch, or an octave over the cantus) and chooses it; NOTE UP and NOTE DOWN move it a step of the key;
+// a tap on the place chosen takes its note out
+const fux = { sel: -1 };
+/** the note chosen, a step of the rows up (1) or down (-1): its pitch there, or -1 @param {any} g @param {number} d */
+const fuxStep = (g, d) => { const q = g.cp.find((/** @type {any} */ x) => x.s === fux.sel); if (!q) return -1; const i = g.rows.indexOf(q.n) - d; return i >= 0 && i < g.rows.length ? g.rows[i] : -1; };
+/** @param {any} g */
+const fuxRow = g => { const RH = 3, H = g.rows.length * RH;
+  return { h: H + 14, draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w) => {
+    const s0 = g.cols[0].s, X = (/** @type {number} */ s) => x + (s - s0) * w / Math.max(1, g.end - s0), Y = (/** @type {number} */ n) => y + g.rows.indexOf(n) * RH;
+    const bad = new Set(g.marks.map((/** @type {any} */ m) => m.at));
+    G.fill(x, y, w, H, 'ink');
+    g.cols.forEach((/** @type {any} */ c, /** @type {number} */ u) => { const bx = Math.round(X(c.s)), bw = Math.round(X(c.s + c.l)) - bx, b = g.bars[u];
+      G.fill(bx + 1, y, bw - 1, H, b.ok ? 'plusDk' : b.tag ? 'recDk' : u % 2 ? 'g2' : 'g3'); if (b.ok || b.tag) G.fill(bx + 2, y + 1, bw - 3, H - 2, u % 2 ? 'g2' : 'g3');
+      for (const sl of c.slots) if (sl > c.s) G.fill(Math.round(X(sl)), y, 1, H, 'g5'); });
+    if (!g.demo && g.slots.includes(fux.sel)) { const nx = X(fux.sel), nw = X(Math.min(g.end, fux.sel + g.grain)) - nx; G.frame(nx + 1, y, nw - 2, H, 'white'); }
+    for (const q of g.cf) G.frame(X(q.s) + 1, Y(q.n), X(q.s + q.l) - X(q.s) - 2, RH, 'paper');
+    for (const q of g.cp) G.fill(X(q.s) + 1, Y(q.n), X(q.s + q.l) - X(q.s) - 2, RH, bad.has(q.s) ? 'rec' : g.demo ? 'mB' : 'amber');
+    const ps = A.playStep(g.lt); if (ps != null && ps >= s0 && ps < g.end) G.fill(X(ps), y, 1, H, 'white');
+    for (const v of g.verts) K.elide('lo.rm.fux.iv' + v.at, X(v.at) + 1, y + H + 7, 12, String(v.num), bad.has(v.at) ? 'recDk' : v.kind === 'dissonant' ? 'mO' : 'plusDk', 'small');
+    if (g.demo) return;
+    const at = (/** @type {number} */ mx) => { const t = s0 + (mx - x) / w * (g.end - s0); let s = g.slots[0]; for (const q of g.slots) if (q <= t) s = q; return s; };
+    K.region(x, y, w, H, { id: 'lo.rm.fux', cursor: 'finger', cmd: 'course.place', tip: 'Tap a place in a bar for a note, tap it again to take it out',
+      spots: () => g.cols.map((/** @type {any} */ c) => [X(c.slots[0]) + 3, y + H / 2]),
+      click: (/** @type {number} */ mx, /** @type {number} */ my, /** @type {any} */ d) => { if (d && d.moved) return; const s = at(mx), had = g.cp.find((/** @type {any} */ q) => q.s === s);
+        if (had && fux.sel !== s) { fux.sel = s; return; } // (a note there: chosen, to move with NOTE UP and NOTE DOWN)
+        const before = g.cp.filter((/** @type {any} */ q) => q.s < s).pop(), col = g.cols.find((/** @type {any} */ c) => s >= c.s && s < c.s + c.l) || g.cols[0];
+        fux.sel = had ? -1 : s; C.exec('course.place', { s, n: had ? had.n : before ? before.n : col.n + 12 }); } });
+  } }; };
 
 /** @param {Rect} r @param {LoPage} p */
 function room(r, p) {
@@ -210,13 +245,11 @@ function room(r, p) {
     else if (ph === 'recap') btns = [any({ cmd: 'room.next', label: k >= steps.length - 1 ? 'FINISH' : 'NEXT', primary: true }), { cmd: 'room.step', args: { k }, label: 'AGAIN' }].concat(s.mine.filter(q => /play$/i.test(q.cmd)).slice(0, 1));
   }
   // the buttons for now: one row along the bottom, the first the thing to do
-  // (a course's strip, tucked at the foot of the page while its line is written: the buttons stand over it)
-  const strip = spec.surface === 'counterpoint' && A.course && A.course() && !U.course.open ? 31 : 0;
   // (no room for a list over a row of its own: the buttons are the list's last row)
-  if (btns.length && b.h - 28 - strip < 84) { rows.push({ row: btns.map((q, i) => ({ draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ ww, /** @type {number} */ h) => LO.btn('lo.rm.b' + i, x, y, ww, h, Object.assign({ icon: null, args: {} }, q, { label: G.fit(q.label, ww - 6, 'small') })) })) }); btns = []; }
-  const bh = (btns.length ? 28 : 0) + strip;
+  if (btns.length && b.h - 28 < 84) { rows.push({ row: btns.map((q, i) => ({ draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ ww, /** @type {number} */ h) => LO.btn('lo.rm.b' + i, x, y, ww, h, Object.assign({ icon: null, args: {} }, q, { label: G.fit(q.label, ww - 6, 'small') })) })) }); btns = []; }
+  const bh = btns.length ? 28 : 0;
   LO.form('lo.rm', { x: b.x + 2, y: b.y, w: b.w - 4, h: b.h - bh }, rows, { pair: false });
-  if (btns.length) { const cs = K.cols(b.x + 2, b.w - 4, btns.map(() => '1fr'), 2); btns.forEach((q, i) => LO.btn('lo.rm.b' + i, cs[i][0], b.y + b.h - 27 - strip, cs[i][1], 26, Object.assign({ icon: null, args: {} }, q, { label: G.fit(q.label, cs[i][1] - 6, 'small') }))); }
+  if (btns.length) { const cs = K.cols(b.x + 2, b.w - 4, btns.map(() => '1fr'), 2); btns.forEach((q, i) => LO.btn('lo.rm.b' + i, cs[i][0], b.y + b.h - 27, cs[i][1], 26, Object.assign({ icon: null, args: {} }, q, { label: G.fit(q.label, cs[i][1] - 6, 'small') }))); }
 }
 
 LO.add({ key: 'studios', name: 'STUDIOS', icon: 'folder', tab: 'more', hi: 'studios', tip: 'Open a studio: a lesson, a tool to try on the selected track',

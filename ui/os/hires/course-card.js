@@ -233,7 +233,7 @@ function guidedRoll(c,lo) {
 
 /** the strip: where the course is, what the last check found, CHECK (or HEAR) and CARD @param {any} c @param {boolean} lo @param {string} f @param {number} bh */
 function tucked(c, lo, f, bh) {
-  if (!lo && U.room && U.room.id && U.page === 'studios') return; // (a studio's lesson strip says this, and has CHECK: os/hires/pages/v-studios.js)
+  if (U.room && U.room.id && (!lo && U.page === 'studios' || A.room()?.surface === 'counterpoint')) return; // (a studio's lesson says this: FUX checks as you write, os/hires/pages/v-studios.js)
   const PR = lo ? /** @type {any} */ (V.lo).R : V.pageRect ? V.pageRect() : { x: 0, y: 0, w: G.W, h: G.H };
   const h = lo ? 30 : 28, w = lo ? PR.w : Math.min(560, PR.w - 16), x = lo ? PR.x : PR.x + PR.w - w - 8, y = lo ? PR.y + PR.h - h : PR.y + PR.h - h - 6;
   G.fill(x + 2, y + 2, w, h, 'black'); G.fill(x, y, w, h, 'select'); G.frame(x - 1, y - 1, w + 2, h + 2, 'ink');

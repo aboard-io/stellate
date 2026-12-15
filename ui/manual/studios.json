@@ -68,7 +68,6 @@
         "room.genre",
         "room.example",
         "room.another",
-        "room.check",
         "go.studios"
       ],
       "text": "A room is a small studio with a lesson: a few instruments, one surface and a list of steps. Each step shows one thing. SHOW ME does it once while you watch, START makes it your turn, and the step closes when what it asked is so. NEXT and BACK move between steps. LESSON hides the lesson and leaves the room to play in. LEAVE puts your song back, and what you made in the room is kept."
