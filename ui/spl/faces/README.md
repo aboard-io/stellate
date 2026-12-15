@@ -9,8 +9,7 @@ use "faces"
 let face = {
   title: "VOICE",
   cube: [setting("cut"), setting("res"), setting("fenv")],
-  radar: [setting("keytrack"), setting("drive"), setting("glide")],
-  rows: [[setting("filter"), setting("level")]],
+  rows: [[setting("filter"), setting("drive"), setting("glide")], [setting("level")]],
   more: [[setting("bits"), command("track.dac")]]
 }
 ```
@@ -21,7 +20,7 @@ let face = {
 | `more` | Folded away until you press MORE. |
 | `cube` | Three settings as one place: across, up, in depth. Cutoff, resonance and the envelope's amount make the filter's cube, its response read at every place and its envelope drawn through it. |
 | `point` | Two settings as one dot: the first across, the second up. |
-| `radar` | Three to eight settings as one shape. Drag a corner. |
+| `radar` | Read, for a face written before, and drawn as bars: its settings make a row (four at most) over `rows`. A radar's shape set nothing you could see, so the machine no longer draws one to drag. Write the settings in `rows`. |
 
 To bring a setting out of MORE, move its line from `more` to `rows` and press RUN. The machine keeps your face and
 shows it at once. Every control on a face can still be modulated: right-click it, or drag an LFO onto it.

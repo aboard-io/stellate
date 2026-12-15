@@ -873,8 +873,8 @@ function filterEnvEdit(b, at) {
 }
 
 // ======================================================================= the voice
-// (docs/HIG.md 6, 9, 12) The panel is a face: ui/spl/faces/voice.spl says what is on it. The filter's cutoff and
-// resonance are one point, six amounts one radar, the choices rows; what is set once a song (the converter, the
+// (docs/HIG.md 6, 9, 12) The panel is a face: ui/spl/faces/voice.spl says what is on it. The filter is its cube (or
+// cutoff and resonance one point), the amounts and choices rows of bars; what is set once a song (the converter, the
 // tuning, the wear, PARA) is the face's `more`, under MORE. The toolkit draws each command as the control it is.
 /** @param {Track} tr @param {Patch} pt @param {number} x @param {number} y @param {number} w @param {number} h @param {boolean} drum */
 function voice(tr, pt, x, y, w, h, drum) {
@@ -902,11 +902,9 @@ function voice(tr, pt, x, y, w, h, drum) {
     const filt = a.id === 'v.cut' && b.id === 'v.res'; // (the filter: its response drawn under the point, docs/HIG.md 9)
     K.xy('v.point', gx, r.y, xw, r.h, a, b, { ids: [a.id, b.id], curve: filt ? D.filterCurve(pt.filter == null ? 1 : pt.filter, pt.cut == null ? 127 : pt.cut, pt.res || 0, pt.fshape == null ? 64 : pt.fshape) : undefined }); gx += xw + 12;
   }
-  if (!more && face.radar) { // several amounts, one shape: each point drags along its spoke (the wheel for a fine step)
-    const rw = Math.min(230, Math.floor((r.x + r.w - gx) * 0.4));
-    K.radar('v.radar', gx, r.y, rw, r.h, face.radar.map(bound)); gx += rw + 12;
-  }
-  K.form('v', { x: gx, y: r.y, w: r.x + r.w - gx, h: r.h }, more ? face.more : face.rows, { lw: 50, gap: 10, tags: { drum } });
+  // (a face of yours with a radar: its settings are bars, a row of them over the rows; the radar edits nothing now)
+  const rows = more ? face.more : face.radar ? [face.radar.slice(0, 4), face.radar.slice(4)].filter(q => q.length).concat(face.rows) : face.rows;
+  K.form('v', { x: gx, y: r.y, w: r.x + r.w - gx, h: r.h }, rows, { lw: 50, gap: 10, tags: { drum } });
 }
  // (LO-RES's SOUND lists the same fields)
 })();
