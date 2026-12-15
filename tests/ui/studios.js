@@ -273,5 +273,33 @@ module.exports = (H, assert) => {
       C.exec('lo.view', { page: 'audio', v: 'clips' }); H.frames(2); assert(K.hits.some(h => h.cmd === 'audio.sample'), 'LO-RES CLIPS has SAMPLE'); lints('LO-RES AUDIO CLIPS');
     } finally { U.lo.on = 0; H.frames(1); V.go('notes'); U.audio = a0; U.sample.sel = sel0; A.setSong(start); H.frames(2); if (A.audioGc) A.audioGc(); }
   };
+  T['studios: LOOPS and TOOLS open on HI-RES as a screen each: a surface, PLAY, LEAVE at the right; LEAVE puts your song back, OPEN IN EDITOR keeps theirs'] = async () => {
+    const start = V.clone(M.song), name = start.name;
+    try {
+      H.page('studios'); H.frames(1);
+      const tile = H.hit('st.tile.acid'); assert(tile && tile.cmd === 'studio.open', 'a tile opens the studio on this screen');
+      const want = { acid: ['stu.d.0.0', 'stu.b.0'], pulse: ['stu.d.0.0'], tape: ['stu.pic'], osc: ['stu.pic'], grains: ['stu.pic'], loss: ['stu.l.main0', 'stu.capture'] };
+      for (const id of Object.keys(want)) {
+        await C.exec('studio.open', { name: id }); await settle();
+        assert.strictEqual(A.toolStudio(), id, id + ' open'); assert.strictEqual(U.page, 'studios'); assert(!U.lo.on, 'HI-RES stays HI-RES');
+        for (const h of want[id].concat(['stu.play', 'studio.leaveBtn'])) assert(H.hit(h), id + ': ' + h);
+        const lv = H.hit('studio.leaveBtn'), all = K.hits.filter(h => h.y === lv.y); assert(all.every(h => h.x <= lv.x), id + ': LEAVE at the header\'s right end');
+        lints(id);
+        if (id !== 'loss') assert(M.song.tracks.some(t => A.inserts(t).length || (t.patterns || []).some(q => q && (q.notes || []).length || (q && q.hits || []).some(Boolean))), id + ': a song with something to hear');
+        C.exec('studio.leave'); await settle();
+        assert.strictEqual(A.toolStudio(), '', id + ' left'); assert.strictEqual(M.song.name, name, id + ': your song back');
+      }
+      // ACID: a step clicked is a hit, and OPEN IN EDITOR keeps the studio's song
+      await C.exec('studio.open', { name: 'acid' }); await settle();
+      const was = JSON.stringify(M.song.tracks[0]);
+      const [x, y] = H.center(H.hit('stu.d.0.1')); H.down(x, y); H.up(x, y); H.frames(1);
+      assert.notStrictEqual(JSON.stringify(M.song.tracks[0]), was, 'a click on a step changes the pattern');
+      C.exec('studio.keep'); await settle();
+      assert.strictEqual(A.toolStudio(), '', 'out of the studio'); assert.strictEqual(U.page, 'notes', 'in the editor'); assert.notStrictEqual(M.song.name, name, 'the studio\'s song kept');
+      // DJ DECKS: two decks loaded, LEAVE on the header
+      await C.exec('studio.open', { name: 'dj-decks' }); await settle(); assert.strictEqual(U.page, 'dj'); assert(H.hit('dj.leave'), 'LEAVE on the DJ page');
+      C.exec('studio.leave'); H.frames(1); assert.strictEqual(U.page, 'studios', 'back to STUDIOS');
+    } finally { if (A.toolStudio()) C.exec('studio.leave'); if (A.dj) A.dj.stopAll(); C.exec('transport.stop'); A.setSong(JSON.stringify(start)); H.page('studios'); H.frames(1); }
+  };
   return T;
 };

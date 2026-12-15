@@ -76,6 +76,17 @@
       "text": "A room is a small studio with a lesson: a few instruments, one surface and a list of steps. Each step shows one thing. SHOW ME does it once while you watch, START makes it your turn, and the step closes when what it asked is so. NEXT and BACK move between steps. LESSON hides the lesson and leaves the room to play in. LEAVE puts your song back, and what you made in the room is kept."
     },
     {
+      "name": "LOOPS AND TOOLS",
+      "where": "STUDIOS, the tiles marked LOOPS and TOOLS",
+      "cmds": [
+        "studio.open",
+        "studio.leave",
+        "studio.keep",
+        "studio.fresh"
+      ],
+      "text": "Each opens on one surface and a few controls, with a song of its own ready to play. ACID and PULSE draw their steps as a grid to click. TAPE, OSCILLATOR and GRAINS draw the tool on the track as a picture with a point to drag. LOSS draws its four loops and their copies. LEAVE goes back with your song. OPEN IN EDITOR keeps the studio's song to work on. START FRESH builds it anew."
+    },
+    {
       "name": "ONE THING AT A TIME",
       "where": "STUDIOS, in EAR TRAINING, MIX, CHORDS and FORM",
       "cmds": [

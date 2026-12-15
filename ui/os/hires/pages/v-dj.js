@@ -117,7 +117,7 @@ function mixerBars(r, by) {
 
 /** @param {Rect} r */
 function draw(r) {
-  const c = V.header(r, 'DJ', 'clipSpin', { back: 'studios' });
+  const c = V.header(r, 'DJ', 'clipSpin', { actions: [{ id: 'dj.leave', cmd: 'studio.leave', label: 'LEAVE' }] });
   G.fill(c.x, c.y - 6, c.w, c.h + 6, 'ink');
   const top = Math.min(130, Math.floor(c.h * 0.26)), mw = Math.min(260, Math.floor(c.w * 0.3)), dw = Math.floor((c.w - 16 - mw - 16) / 2), y = c.y + top + 8, h = c.h - top - 12;
   close(c.x + 8, c.y, c.w - 16, top);

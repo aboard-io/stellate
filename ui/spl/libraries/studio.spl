@@ -47,6 +47,11 @@ def timebar(key, label)
   return {key: key, label: label}
 end
 
+# What a part plays when the studio opens on HI-RES: [step, pad or note], or [step, note, "accent" or "slide"].
+def startpart(track, notes)
+  return {track: track, notes: notes}
+end
+
 # Each goal checks the player's own song. No demonstration notes or reset.
 def variation()
   return {

@@ -10,13 +10,14 @@ const clamp = window.S88Host.clamp;
 V.add({ key: 'studios', name: 'STUDIOS', icon: 'studioEast', tip: 'Small rooms with chosen instruments, a surface to play them and a lesson', draw });
 K.SCROLL_EXEMPT['^room\\.surface$'] = 'a studio surface: the rack scrolls itself, the roll is the Notes page\'s';
 
-// the editor studios live on LO-RES (the phone's): open one there, as the phone player's hand-back does
-A.openEditorStudio = (/** @type {string} */ id) => { if (!U.lo.on) C.exec('view.lores', { on: 1 }); V.lo.openStudio(id); };
+// the editor studios: on HI-RES a screen of their own (v-studio-tools.js), on LO-RES its STUDIOS card
+A.openEditorStudio = (/** @type {string} */ id) => { if (U.lo.on) V.lo.openStudio(id); else C.exec('studio.open', { name: id }); };
 
 const TAG_COL = /** @type {Record<string, Colour>} */ ({ LESSON: 'mG', LOOPS: 'mO', TOOLS: 'mB', MINE: 'mP' });
 /** @param {Rect} r */
 function draw(r) {
   if (A.room()) return room(r);
+  if (/** @type {any} */ (V).toolStudio && /** @type {any} */ (V).toolStudio.on()) return /** @type {any} */ (V).toolStudio.draw(r); // (ACID, TAPE, LOSS ...: v-studio-tools.js)
   const c = V.header(r, 'STUDIOS', 'studioEast');
   G.fill(c.x, c.y - 6, c.w, c.h + 6, 'desk');
   const intro = 'A studio is a small room: a few instruments chosen for you, a surface to play them and a lesson. Switch the lesson off to just play.';
@@ -40,8 +41,9 @@ function draw(r) {
     if (done || take) K.label('st.done' + i, x + 52 + tgw, y + 41.5, tw - 92 - tgw, (done ? done + ' DONE' : '') + (done ? take : take.slice(3)), 'g11', 'small');
     { const all = G.wrap(t.about, tw - 20, 'ui'), n = Math.max(1, Math.floor((th - 70) / 14)), shown = all.slice(0, n); if (all.length > n) shown[n - 1] = G.fit(shown[n - 1] + '…', tw - 18, 'ui'); // (cut short: it says so)
       shown.forEach((line, j) => K.elide('st.about' + i + '.' + j, x + 10, y + 68 + j * 14, tw - 18, line, 'ink', 'ui')); }
-    K.region(x, y, tw, th, { id: 'st.tile.' + t.id, cursor: 'hand', cmd: 'room.open', args: { name: t.id }, tip: 'Open the ' + t.title + ' studio',
-      click: () => C.exec('room.open', { name: t.id }) });
+    const cmd = t.kind === 'room' ? 'room.open' : 'studio.open'; // (the loops and the tools: a HI-RES screen each, v-studio-tools.js)
+    K.region(x, y, tw, th, { id: 'st.tile.' + t.id, cursor: 'hand', cmd, args: { name: t.id }, tip: 'Open the ' + t.title + ' studio',
+      click: () => C.exec(cmd, { name: t.id }) });
   });
 }
 
