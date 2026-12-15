@@ -21,7 +21,13 @@ def rack(name)
   design.rename value=name
   design.move id="in" x=20 y=20
   design.move id="out" x=20 y=120
-  return {name: name, x: 150, style: "", role: "", keys: {id: "in", port: 0}, out: {id: "out", port: 0}}
+  return {name: name, x: 150, style: "", role: "", row: 0, keys: {id: "in", port: 0}, out: {id: "out", port: 0}}
+end
+
+# The modules made after this go on the next row of the cabinet. A rack that never says a row has its modules
+# wrapped to the width of the view; one that does is drawn row by row, as the cabinet is built, and scrolls sideways
+def row(r)
+  r.row = r.row + 1
 end
 
 # The faceplates' look. STYLE "east" draws black panels with white legends, "west" cream panels with coloured jacks;
@@ -55,7 +61,11 @@ def module(r, name)
   if r.role != ""
     face = r.style + ":" + r.role
   end
-  let m = {name: name, p: lower(join(split(name, " "), "")), x: r.x, y: 20, face: face}
+  let row = 0
+  if has(r, "row")
+    row = r.row
+  end
+  let m = {name: name, p: lower(join(split(name, " "), "")), x: r.x, y: 20, face: face, row: row}
   r.x = r.x + 140
   r.role = ""
   return m
@@ -71,9 +81,9 @@ end
 def node(m, part, kind, ins, outs, knobs)
   let id = m.p + "." + part
   if m.face == ""
-    design.add type=kind id=id mod=m.name ins=ins outs=outs knobs=knobs x=m.x y=m.y
+    design.add type=kind id=id mod=m.name ins=ins outs=outs knobs=knobs x=m.x y=m.y row=m.row
   else
-    design.add type=kind id=id mod=m.name ins=ins outs=outs knobs=knobs x=m.x y=m.y face=m.face
+    design.add type=kind id=id mod=m.name ins=ins outs=outs knobs=knobs x=m.x y=m.y face=m.face row=m.row
   end
   m.y = m.y + 44
   return id
