@@ -268,6 +268,44 @@ const has = (b, cable) => b.say.includes(cable);
   ok(rms(await hear(b.song), 0.2, 1) > 0.05, '905: heard');
 }
 
+// ---- DRIFT: each oscillator its own offset a note and a slow wander, so two at unison beat; more DRIFT beats faster,
+// none not at all, and the same song renders the same. Two 921s' sines at A5 (880 Hz, where a cent is half a beat a
+// second), the beat read from the sum's level, 20 ms at a time: how often it crosses its middle, and how deep it goes
+{
+  const two = async cents => { const b = await build('let a = vco921(r, "921 VCO 1", 1)\nlet o = vco921(r, "921 VCO 2", 1)\nlet x = mixercp3(r, "CP3 MIXER")\n' +
+    'set("921vco1.drifted", "amt", ' + cents + ')\nset("921vco2.drifted", "amt", ' + cents + ')\npatch(a.sine, x.in1)\npatch(o.sine, x.in2)\npatch(x.out, r.out)'); return b; };
+  const beat = x => { const w = at(0.02), env = []; for (let i = at(0.2); i + w <= x.length; i += w) { let q = 0; for (let j = 0; j < w; ++j) q += x[i + j] * x[i + j]; env.push(Math.sqrt(q / w)); }
+    const lo = Math.min(...env), hi = Math.max(...env), mid = (lo + hi) / 2; let n = 0; for (let k = 1; k < env.length; ++k) if ((env[k - 1] < mid) !== (env[k] < mid)) ++n;
+    return { depth: (hi - lo) / (hi + lo), rate: (hi - lo) / (hi + lo) < 0.02 ? 0 : n / 2 / (env.length * 0.02) }; };
+  const b0 = await two(0), b2 = await two(2), b8 = await two(8);
+  ok(b2.mods.find(m => m.name === '921 VCO 1').knobs.some(k => k.name === 'DRIFT' && k.value === 2), 'the 921\'s DRIFT knob, in cents');
+  const x0 = await hear(b0.song, { note: 81, secs: 6 }), x2 = await hear(b2.song, { note: 81, secs: 6 }), x8 = await hear(b8.song, { note: 81, secs: 6 });
+  const r0 = beat(x0), r2 = beat(x2), r8 = beat(x8);
+  ok(r0.rate === 0 && r0.depth < 0.02, 'DRIFT 0: two at unison stay in step, no beat (depth ' + r0.depth.toFixed(4) + ')');
+  ok(r2.rate > 0 && r2.depth > 0.3, 'DRIFT 2 cents: they beat, ' + r2.rate.toFixed(2) + ' a second (depth ' + r2.depth.toFixed(2) + ')');
+  ok(r8.rate > 2 * r2.rate, 'DRIFT 8 cents: faster, ' + r8.rate.toFixed(2) + ' a second against ' + r2.rate.toFixed(2));
+  const again = await hear(b2.song, { note: 81, secs: 6 });
+  ok(again.every((v, i) => v === x2[i]), 'the same song renders the same, sample for sample');
+  // the 921A's DRIFT reaches its bank behind the panel: no cable shows, and the bank beats with it
+  const bank = await build('let d = driver921a(r, "921A DRIVER")\nlet a = bank921b(r, "921B 1", d, 1)\nlet c = bank921b(r, "921B 2", d, 1)\nlet x = mixercp3(r, "CP3 MIXER")\nset("921adriver.cents", "v", 6)\npatch(a.sine, x.in1)\npatch(c.sine, x.in2)\npatch(x.out, r.out)');
+  ok(!bank.say.some(c => /DRIFT/.test(c)) && !bank.mods.find(m => m.name === '921B 1').jacks.some(j => j.name === 'AMT'), 'the driver\'s DRIFT behind the panel: no jack, no cable: ' + bank.say.length + ' cables');
+  const rb = beat(await hear(bank.song, { note: 81, secs: 6 }));
+  ok(rb.rate > 0 && rb.depth > 0.3, 'the 921A\'s DRIFT at 6 cents: its bank beats, ' + rb.rate.toFixed(2) + ' a second');
+}
+
+// ---- 1630 shifter: a 440 Hz sine moved up 100 Hz at A, down 100 at B, the other sideband far under; RANGE and EXP CV
+{
+  const sh = async (out, extra = '') => (await build('let o = vco921(r, "921 VCO", 1)\nlet s = shifter1630(r, "1630 SHIFTER")\nset("921vco.drifted", "amt", 0)\n' + extra + 'patch(o.sine, s.input)\npatch(s.' + out + ', r.out)')).song;
+  const a = await hear(await sh('a'), { note: 69 }), b = await hear(await sh('b'), { note: 69 }), db = (p, q) => 20 * Math.log10(p / q);
+  const a540 = level(a, 540, 0.2, 1), a340 = level(a, 340, 0.2, 1), a440 = level(a, 440, 0.2, 1), b340 = level(b, 340, 0.2, 1), b540 = level(b, 540, 0.2, 1);
+  ok(a540 > 0.05 && db(a540, a340) > 25 && db(a540, a440) > 25, '1630 A: 440 Hz up 100 to 540, the lower sideband ' + db(a540, a340).toFixed(1) + ' dB under, the 440 ' + db(a540, a440).toFixed(1) + ' dB under');
+  ok(b340 > 0.05 && db(b340, b540) > 25, '1630 B: down 100 to 340, the upper sideband ' + db(b340, b540).toFixed(1) + ' dB under');
+  const r1 = await hear(await sh('a', 'set("1630shifter.shift", "b", 0.1)\n'), { note: 69 });
+  ok(level(r1, 450, 0.2, 1) > 10 * level(r1, 540, 0.2, 1), '1630 RANGE 1: a tenth, 10 Hz up, at 450');
+  const ex = await hear(await sh('a', 'let k = keyboard951(r, "951 KEYBOARD")\nset("951keyboard.pitch", "v", 1)\npatch(k.pitch, s.expcv)\n'), { note: 69 });
+  ok(level(ex, 640, 0.2, 1) > 10 * level(ex, 540, 0.2, 1), '1630 EXP CV: an octave more shift, 200 Hz up, at 640');
+}
+
 // ---- the whole cabinet, from an empty machine as its file says
 {
   await C.exec('song.init', {}, { confirmed: true }); H.frames(1);

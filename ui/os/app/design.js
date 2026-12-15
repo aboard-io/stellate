@@ -528,6 +528,14 @@ C.defs('design', [
       const ji = faceNames(a.ins, T.ins.map(q => String(q[0]))), jo = faceNames(a.outs, T.outs.map(q => String(q[0]))), kn = faceNames(a.knobs, (T.params || []).map(q => String(q[0])));
       if (ji) n.jin = ji; if (jo) n.jout = jo; if (kn) n.knobs = kn;
       g.nodes.push(n); c.U.design.sel = id; }) },
+  // (THE RACKS' colourways, 49.12) a look the rack may wear, declared by its SPL (racks.spl's style): NAME, the STYLE
+  // it belongs to (east, west) and VALUE "plate=#111,ink=#fff,knob=silver,...": its colours and its knob and jack kinds.
+  // Kept with the rack (g.looks); the first is worn until design.rackLook picks another
+  { id: 'design.look', args: { name: 'str', style: 'str', value: 'str', wear: 'bool?' }, label: 'COLOURWAY', noIcon: 'script declaration', tip: 'Declare a colourway the rack can wear',
+    when: (c, a) => okPatch(c) && /^[A-Z0-9 ]{1,12}$/.test(String(a.name || '').toUpperCase()) && /^[a-z]{1,8}$/.test(String(a.style || '')), whyNot: c => okPatch(c) ? 'A name of 12 letters and a style' : NO_PATCH,
+    gen: () => ({ name: 'GREY', style: 'east', value: 'plate=#333,ink=#fff' }),
+    run: (c, a) => editGraph(c, g => { const look = A.rackLookParse(String(a.value || '')), name = String(a.name).toUpperCase();
+      g.looks = (g.looks || []).filter(l => l.name !== name).concat([Object.assign(look, { name, style: String(a.style) })]).slice(-8); if (a.wear) g.look = name; }) },
   { id: 'design.addMenu', args: { open: 'fn?' }, label: 'ADD NODE', icon: 'plus', when: okPatch, whyNot: c => okProg(c) ? NO_PATCH : 'No design', tip: 'Add node', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
   { id: 'design.select', args: { id: 'str' }, label: 'NODE', icon: 'hand', when: (c, a) => !a.id || okNode(c, a), tip: 'Select node', gen: (c, r) => { const n = someNode(c, r); return n ? { id: n.id } : null; },
     run: (c, a) => { U.design.sel = String(a.id || ''); } },
@@ -687,12 +695,35 @@ A.rackOf = (g, tool = toolNow()) => {
     if (oi < 0 || ii < 0) continue;
     const ma = /** @type {RackModule} */ (at.get(a.id)), mb = /** @type {RackModule} */ (at.get(b.id));
     if (ma === mb) { const j = mb.jacks.find(x => x.node === b.id && x.dir === 'in' && x.port === ii); if (j) j.wired = true; continue; } // (a cable inside the module: behind the faceplate)
+    // (between two modules' nodes neither of whose faceplates names that socket: behind the panels, as the 962 reads its
+    // 960 or a 921B its driver's DRIFT, so not a jack and not a cable)
+    if (a.mod && b.mod && !(a.jout && a.jout[String(NTs[a.type].outs[oi][0])]) && !(b.jin && b.jin[String(NTs[b.type].ins[ii][0])])) continue;
     const from = jack(a, 'out', oi), to = jack(b, 'in', ii); from.wired = to.wired = true;
     cables.push({ from, to, a: ma.name, b: mb.name, kind: from.kind });
   }
   const o = modules.findIndex(m => m.name === 'OUT' && m.nodes.some(id => (by.get(id) || { type: '' }).type === 'OUT')); if (o >= 0) modules.push(modules.splice(o, 1)[0]); // (OUT at the end of the rails)
   return { modules, cables };
 };
+// THE RACKS' colourways (49.12): a look a rack wears, as its SPL declared it (racks.spl's style: design.look), each
+// "key=value" of LOOK_KEYS; a colour as #rgb or #rrggbb, KNOB silver (a silver cap on a black skirt, a chicken-head
+// pointer for a switch), caps (a coloured cap by the knob's job) or plain, JACK ring (quarter-inch, silver) or banana
+// (coloured by the signal: CV, PULSE, small black AUDIO)
+const LOOK_KEYS = ['plate', 'ink', 'head', 'rail', 'knob', 'skirt', 'cap', 'pointer', 'jack', 'ring', 'out', 'outInk', 'pitch', 'timbre', 'time', 'level', 'cv', 'pulse', 'audio'];
+/** @type {(spec: string) => Record<string, string>} */
+A.rackLookParse = spec => { /** @type {Record<string, string>} */ const o = {};
+  for (const part of String(spec).split(',')) { const [k, v] = part.split('=').map(x => (x || '').trim()); if (!LOOK_KEYS.includes(k) || !v) continue;
+    if (/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(v) || /^[a-z]{1,8}$/.test(v)) o[k] = v.toLowerCase(); }
+  return o; };
+// (a rack that declares none: its style's first look, as racks.spl declares it)
+const LOOK_BASE = /** @type {Record<string, Record<string, string>>} */ ({
+  east: { name: 'BLACK', style: 'east', plate: '#141518', ink: '#f2f1ea', head: '#1d1f23', rail: '#8d9096', knob: 'silver', skirt: '#050505', cap: '#c9ccd2', pointer: '#ffffff', jack: 'ring', ring: '#b9bcc2', out: '#2b2d32', outInk: '#f2f1ea' },
+  west: { name: 'CREAM', style: 'west', plate: '#ece3c9', ink: '#1c2d6b', head: '#e1d5b3', rail: '#8d9096', knob: 'caps', skirt: '#1a1a1a', cap: '#f4f2ea', pointer: '#111111', jack: 'banana', ring: '#d8d2c0', out: '#d9ccaa', outInk: '#1c2d6b', pitch: '#2c5ad0', timbre: '#cf3326', time: '#eea21b', level: '#f4f2ea', cv: '#2c5ad0', pulse: '#d42a20', audio: '#141414' },
+});
+/** the look a rack wears for a module's STYLE: the one picked (g.look) if it is of that style, else the style's first
+ * @type {(g: MicroGraph | null | undefined, style?: string) => Record<string, string>} */
+A.rackLook = (g, style) => { const ls = (g && g.looks) || [], st = style || (ls[0] && ls[0].style) || '';
+  const mine = ls.filter(l => !st || l.style === st), pick = mine.find(l => l.name === (g && g.look)) || mine[0];
+  return pick || LOOK_BASE[st] || { name: '', style: st }; };
 /** the rack read aloud, a line a cable: "VCO 1 SAW INTO MIXER IN 1" @type {(g: MicroGraph | null | undefined, tool?: string) => string[]} */
 A.rackSay = (g, tool) => A.rackOf(g, tool).cables.map(c => c.a + ' ' + c.from.name + ' INTO ' + c.b + ' ' + c.to.name);
 /** @param {MicroGraph} g @param {string} name @param {boolean} wipe */
@@ -756,6 +787,7 @@ A.rackScript = p => {
   }
   if (pixel || dsp) return out.join('\n')+'\n';
   if (tool === 'VOICE') (g.defaults || []).forEach((v, i) => { if (v !== (i ? 50 : 0)) out.push('design.setting k=' + i + ' value=' + v); });
+  for (const l of g.looks || []) out.push('design.look name=' + q(l.name) + ' style=' + q(l.style) + ' value=' + q(Object.keys(l).filter(k => k !== 'name' && k !== 'style').map(k => k + '=' + l[k]).join(',')) + (g.look === l.name ? ' wear=true' : ''));
   let mod = '';
   for (const n of g.nodes) {
     const T = NTs[n.type]; if (!T) continue;
@@ -945,6 +977,12 @@ C.defs('global', [
     run: () => { U.design.rackDo = { fit: true }; } },
   { id: 'design.rackWide', args: {}, label: 'WIDE', noIcon: 'a choice', on: () => !!U.design.rackWide, tip: 'Give the rack the whole width of the page', when: () => U.page === 'design' && rackShown(), whyNot: () => 'No rack shown', gen: () => ({}),
     run: () => { U.design.rackWide = U.design.rackWide ? 0 : 1; } },
+  // the colourway the rack wears (49.12): one its SPL declared, kept with the rack
+  { id: 'design.rackLook', args: { value: 'str' }, label: 'COLOURWAY', noIcon: 'a choice', tip: (c, a) => a.value ? 'Wear the ' + String(a.value).toUpperCase() + ' colourway' : 'Choose the colours of the rack',
+    on: (c, a) => A.rackLook(rackGraph()).name === String(a.value || '').toUpperCase(),
+    when: (c, a) => { const g = rackGraph(); return !!g && (g.looks || []).some(l => l.name === String(a.value || '').toUpperCase()); }, whyNot: () => rackShown() ? 'No colourway by that name' : 'No rack shown',
+    gen: (c, r) => { const ls = rackGraph()?.looks || []; return ls.length ? { value: ls[rnd(r, ls.length)].name } : null; },
+    run: (c, a) => editGraph(c, g => { g.look = String(a.value).toUpperCase(); }) },
   { id: 'design.rackTake', args: { from: 'str', out: 'int' }, label: 'TAKE', icon: 'link', tip: 'Take a cable from this output, then choose an input', when: () => rackShown(), whyNot: () => 'No rack shown',
     gen: (c, r) => { const outs = A.rackOf(rackGraph(), 'VOICE').modules.flatMap(m => m.jacks.filter(j => j.dir === 'out')); const j = outs.length ? outs[rnd(r, outs.length)] : null; return j ? { from: j.node, out: j.port } : null; },
     run: (c, a) => { const w = U.design.wire; U.design.wire = w && w.from === a.from && w.out === (a.out | 0) ? null : { from: String(a.from), out: a.out | 0 }; } },

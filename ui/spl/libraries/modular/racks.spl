@@ -30,11 +30,40 @@ def row(r)
   r.row = r.row + 1
 end
 
-# The faceplates' look. STYLE "east" draws black panels with white legends, "west" cream panels with coloured jacks;
-# "" the plain grey of the first racks. Each module names its ROLE (osc, filter, env, vca, mix, mod, noise, util), and
-# the rack view colours its header by it, so a cable can be followed from a source to what it shapes.
+# The faceplates' look. STYLE "east" draws black panels with white legends, silver-capped knobs on black skirts and
+# silver quarter-inch jacks; "west" cream panels with dark blue legends, knob caps coloured by their job and banana
+# jacks coloured by what they carry; "" the plain grey of the first racks. Each module names its ROLE (osc, filter,
+# env, vca, mix, mod, noise, util), and the rack view puts a stripe of its colour under the module's name, so a cable
+# can be followed from a source to what it shapes. The style's colourways (below) go with the rack: the first is worn,
+# and the rack view's bar picks another.
 def style(r, name)
   r.style = name
+  for l in colourways(name)
+    design.look name=l[0] style=name value=l[1]
+  end
+end
+
+# The colourways a style may wear, as data: each a name and its colours (#rgb or #rrggbb). PLATE the panel, INK its
+# lettering, HEAD the band its name is on, RAIL the rails, OUT the plate behind the outputs (OUTINK their names).
+# KNOB silver (a silver cap, CAP, on a black SKIRT with a POINTER line; a switch a chicken-head) or caps (a cap
+# coloured by the knob's job: PITCH and frequency, TIMBRE and modulation depth, TIME, LEVEL). JACK ring (a
+# quarter-inch jack, its RING silver) or banana (CV, PULSE coloured; AUDIO a small black jack).
+def colourways(name)
+  let silver = "knob=silver,skirt=#050505,cap=#c9ccd2,pointer=#ffffff,jack=ring"
+  let caps = "knob=caps,skirt=#151515,cap=#f4f2ea,pointer=#111111,jack=banana,ring=#d8d2c0,pitch=#2c5ad0,timbre=#cf3326,time=#eea21b,level=#f4f2ea,cv=#2c5ad0,pulse=#d42a20,audio=#141414"
+  if name == "east"
+    return [["BLACK", "plate=#141518,ink=#f2f1ea,head=#1d1f23,rail=#8d9096,ring=#b9bcc2,out=#2b2d32,outInk=#f2f1ea," + silver],
+            ["WALNUT", "plate=#5a3620,ink=#f1e2bd,head=#472915,rail=#b89a62,ring=#cdbf95,out=#3a2213,outInk=#f1e2bd," + silver],
+            ["SILVER", "plate=#b9bcc1,ink=#101114,head=#a7aab0,rail=#5e6167,ring=#55585e,out=#2b2d32,outInk=#f2f1ea," + silver],
+            ["YELLOW", "plate=#f1c232,ink=#141414,head=#dfab17,rail=#5e6167,ring=#3a3c40,out=#141414,outInk=#f1c232," + silver]]
+  end
+  if name == "west"
+    return [["CREAM", "plate=#ece3c9,ink=#1c2d6b,head=#e1d5b3,rail=#8d9096,out=#d9ccaa,outInk=#1c2d6b," + caps],
+            ["GREY", "plate=#c7c9c6,ink=#1c2d6b,head=#b9bbb8,rail=#6c6f75,out=#aeb0ad,outInk=#1c2d6b," + caps],
+            ["RED", "plate=#a8261f,ink=#f6ead2,head=#8f1e18,rail=#8d9096,out=#771811,outInk=#f6ead2," + caps],
+            ["DARK", "plate=#202328,ink=#e9dfc3,head=#16181c,rail=#6c6f75,out=#33373d,outInk=#e9dfc3," + caps]]
+  end
+  return []
 end
 
 # a cable, from an output jack to an input jack

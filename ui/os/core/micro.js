@@ -473,7 +473,7 @@
     AND: { group: 'LOGIC', ins: [['a', 'a'], ['b', 'a']], outs: [['out', 'a']], params: [], about: '1 WHILE A AND B ARE BOTH OVER A HALF, ELSE 0' },
     OR: { group: 'LOGIC', ins: [['a', 'a'], ['b', 'a']], outs: [['out', 'a']], params: [], about: '1 WHILE A OR B IS OVER A HALF, ELSE 0' },
     GREATER: { group: 'LOGIC', ins: [['a', 'a'], ['b', 'a']], outs: [['out', 'a']], params: [], about: '1 WHILE A IS MORE THAN B, ELSE 0: A COMPARATOR' },
-    DRIFT: { group: 'SOURCE', ins: [], outs: [['out', 'a']], params: [['rate', 0.5, 0.01, 20], ['depth', 0.02, 0, 1]], about: 'A SLOW RANDOM WANDER, -DEPTH TO DEPTH, A NEW AIM RATE TIMES A SECOND, DIFFERENT IN EVERY VOICE: INTO A VCO\'S PITCH, AN OSCILLATOR NEVER QUITE IN TUNE' },
+    DRIFT: { group: 'SOURCE', ins: [], outs: [['out', 'a']], params: [['rate', 0.5, 0.01, 20], ['depth', 0.02, 0, 1], ['mode', 0, 0, 1]], about: 'A SLOW RANDOM WANDER, -DEPTH TO DEPTH, A NEW AIM RATE TIMES A SECOND, DIFFERENT IN EVERY NOTE (MODE 1: AN OLD OSCILLATOR, STARTING OFF TUNE AND WANDERING SLOWER): INTO A VCO\'S PITCH, AN OSCILLATOR NEVER QUITE IN TUNE' },
     // (VOICE DESIGN, played LIVE) the key that plays the voice, read as a control (KNOTE, microcode version 2): elsewhere 1
     GATE: { group: 'CONTROL', ins: [], outs: [['v', 'c']], params: [], about: 'THE KEY: 1 WHILE IT IS HELD, 0 ONCE IT IS LET GO. INTO A FUNC\'S TRIG (MODE 2), AN ENVELOPE THAT LETS GO WITH THE KEY' },
     VELOCITY: { group: 'CONTROL', ins: [], outs: [['v', 'c']], params: [], about: 'HOW HARD THE KEY WAS STRUCK, 0 TO 1: INTO A GAIN, A LOUDER NOTE; INTO A FILTER, A BRIGHTER ONE' },
@@ -1145,8 +1145,12 @@
           done(pit, fm, sy, pw); continue;
         }
         if (T === 'DRIFT') {
-          const dep = P(n, 'depth'), kd = dep === 1 ? -1 : constK(dep), per = 48000 / P(n, 'rate');
-          const k0 = kRun([(0x9E3779B9 ^ (nextK * 7919)) >>> 0, -1, 0, 0, per, Math.min(1, 3 / per)]), b = bTake();
+          // (MODE 1, an old oscillator: it starts at its first aim, an offset of its own each note, and wanders at a
+          // fixed slow pace, a new aim every two seconds, never reaching one before the next: RATE is not read. It keeps
+          // four values, not six, the two after them left to others but within the span the machine checks)
+          const dep = P(n, 'depth'), kd = dep === 1 ? -1 : constK(dep), per = 48000 / P(n, 'rate'), old = P(n, 'mode') >= 0.5;
+          const seed = (0x9E3779B9 ^ (nextK * 7919)) >>> 0, pad = !old || (nextK < KP5 && nextK + 6 > KP5) || nextK + 6 > NK;
+          const k0 = kRun(old && !pad ? [seed, -2, 0, 0] : [seed, old ? -2 : -1, 0, 0, per, Math.min(1, 3 / per)]), b = bTake();
           emit('BDRIFT', b, 0, k0); if (kd >= 0) emit('BMULK', b, b, kd);
           out(0, { a: b }); continue;
         }
@@ -1774,17 +1778,18 @@
           case 'BAND': for (let i = 0; i < m; ++i) d[i] = a[i] > 0.5 && b[i] > 0.5 ? 1 : 0; break;
           case 'BOR': for (let i = 0; i < m; ++i) d[i] = a[i] > 0.5 || b[i] > 0.5 ? 1 : 0; break;
           case 'BGT': for (let i = 0; i < m; ++i) d[i] = a[i] > b[i] ? 1 : 0; break;
-          case 'BDRIFT': {
-            const v0 = K[bi], per = K[bi + 4], co = K[bi + 5];
-            let sd = v0 >= 0 && v0 < 4294967296 ? v0 >>> 0 : 0, cnt = K[bi + 1], tg = K[bi + 2], y = K[bi + 3];
-            if (cnt < 0) { sd = (sd ^ Math.imul(salt, 2654435761)) >>> 0; cnt = 0; }
+          case 'BDRIFT': { // (mode 1, an old oscillator's: K b+1 below -1.5, its pace fixed, four values; as the engine's)
+            const c1 = K[bi + 1], old = c1 < -1.5, per = old ? 96000 : K[bi + 4], co = old ? 0.3 / 96000 : K[bi + 5];
+            let sd = K[bi] >= 0 && K[bi] < 4294967296 ? K[bi] >>> 0 : 0, cnt = old ? (c1 < -2.5 ? -3 - c1 : -1) : c1, tg = K[bi + 2], y = K[bi + 3];
+            if (cnt < 0) { sd = (sd ^ Math.imul(salt, 2654435761)) >>> 0; cnt = 0;
+              if (old) { sd = (Math.imul(sd, 1664525) + 1013904223) >>> 0; tg = (sd >>> 8) / (1 << 23) - 1; y = tg; cnt = per; } }
             for (let i = 0; i < m; ++i) {
               if (!(cnt > 0)) { sd = (Math.imul(sd, 1664525) + 1013904223) >>> 0; tg = (sd >>> 8) / (1 << 23) - 1; cnt = per; }
               cnt -= 1;
               y += (tg - y) * co;
               d[i] = y;
             }
-            K[bi] = sd; K[bi + 1] = cnt; K[bi + 2] = tg; K[bi + 3] = y;
+            K[bi] = sd; K[bi + 1] = old ? -3 - cnt : cnt; K[bi + 2] = tg; K[bi + 3] = y;
             break;
           }
           case 'KNOTE': K[kd] = im === 2 ? tNote : im !== 0 ? vel : gate; break;

@@ -1,7 +1,8 @@
 # THE CABINET modules, the filters, the amplifier and the reverb: the 904A low pass, 904B high pass and 904C coupler, the 914
-# and 907 fixed filter banks, the 902 amplifier and the 905 reverb. A library (use "cabinet" brings it with the rest).
+# and 907 fixed filter banks, the 1630 frequency shifter, the 902 amplifier and the 905 reverb. A library (use "cabinet" brings it with the rest).
 # A cutoff here is a harmonic of the note, as a ladder tracking the keyboard; a fixed filter's bands are real Hz.
 use "east"
+use "sideband"
 
 # @module CABINET 904A LOW PASS
 # The 904A: the four-pole transistor ladder, 24 dB an octave (the LADDER FILTER of "east"). CUTOFF is a harmonic of
@@ -138,6 +139,54 @@ def fixedfilter907(r, name)
     bands = bands + [["b" + str(hz), str(hz), hz, 1]]
   end
   return fixedbank(r, name, bands + [["hi", "2800", 2800, 2]])
+end
+
+# @module CABINET 1630 SHIFTER
+# The 1630 frequency shifter: every partial of IN moved by the same Hz, up at A and down at B, so a harmonic sound
+# turns inharmonic, a bell or a clang; a slow shift is a barber pole that climbs or falls for ever. Its carrier runs at
+# SHIFT Hz times RANGE (0.01 for a slow sweep, up to 10), moved in octaves by EXP CV and in Hz by LIN CV (100 Hz a
+# unit). MIX crossfades from B (0) to A (1). The single sideband core is the one the WEST 285 is made of (sideband.spl):
+# the other sideband left about 30 dB under. No squelch: a digital carrier leaks nothing to gate out.
+# Jacks in: IN, EXP CV, LIN CV. Out: A UP, B DOWN, MIX, CARRIER (its sine). Knobs: SHIFT, RANGE, MIX.
+def shifter1630(r, name)
+  role(r, "mod")
+  let m = module(r, name)
+  let i = node(m, "in", "GAIN", "in=IN", "", "")
+  # the carrier's Hz: SHIFT times RANGE times 2 to EXP CV (an octave a unit, -5 to 5), plus LIN CV's 100 Hz a unit
+  let ecv = node(m, "ecv", "CONTROL", "in=EXP CV", "", "")
+  let ex = node(m, "ex", "Cx", "", "", "")
+  let eo = node(m, "eo", "C+", "", "", "")
+  let ek = node(m, "expk", "KNOB", "", "", "")
+  let sh = node(m, "shift", "Cx", "", "", "a=SHIFT,b=RANGE")
+  let se = node(m, "se", "Cx", "", "", "")
+  let lcv = node(m, "lcv", "CONTROL", "in=LIN CV", "", "")
+  let lx = node(m, "lx", "Cx", "", "", "")
+  let hz = node(m, "hzsum", "C+", "", "", "")
+  set(ek, "lo", 1 / 32)
+  set(ek, "hi", 32)
+  set(ek, "curve", 1)
+  set(sh, "a", 100)
+  set(sh, "b", 1)
+  set(ex, "b", 0.1)
+  set(eo, "b", 0.5)
+  set(lx, "b", 100)
+  wire(ecv, ex, 0)
+  wire(ex, eo, 0)
+  wire(eo, ek, 0)
+  wire(sh, se, 0)
+  wire(ek, se, 1)
+  wire(se, hz, 0)
+  wire(lcv, lx, 0)
+  wire(lx, hz, 1)
+  # the single sideband core: A up, B down; the mix between them; the carrier's sine
+  let c = sideband(m, i, hz, "A UP", "B DOWN")
+  let mx = node(m, "mix", "MIX", "", "out=MIX", "x=MIX")
+  let car = node(m, "carrier", "GAIN", "", "out=CARRIER", "")
+  set(mx, "x", 1)
+  wire(c.down, mx, 0)
+  wire(c.up, mx, 1)
+  wire(c.sin, car, 0)
+  return {input: jack(i, 0), expcv: jack(ecv, 0), lincv: jack(lcv, 0), a: jack(c.up, 0), b: jack(c.down, 0), mix: jack(mx, 0), carrier: jack(car, 0)}
 end
 
 # @module CABINET 902 VCA

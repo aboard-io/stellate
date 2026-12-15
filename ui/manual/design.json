@@ -115,6 +115,15 @@
       ]
     },
     {
+      "name": "COLOURWAYS",
+      "where": "RACK, the right end of the bar over the rack",
+      "text": "A rack wears its style's colours: the big black cabinet's silver knobs and jacks, the cream cabinet's coloured caps and banana jacks. Its script declares the colourways it may wear, and the pick on the bar chooses one, kept with the rack. Cables keep their colours on every one. On LO-RES the colourway shows over the list of modules, a button each.",
+      "cmds": [
+        "design.look",
+        "design.rackLook"
+      ]
+    },
+    {
       "name": "HEAR A DESIGN",
       "where": "over the patch, beside RACK and BOARD",
       "text": "HEAR plays a sound design as it stands, with no track. A voice design plays a note, as a track would. An effect design gets the test buzz. Turn on AS I TURN and the design plays again each time you turn a knob or move a cable. Both buttons show on BOARD and RACK, not on SPL.",

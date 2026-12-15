@@ -475,7 +475,9 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
             s.live = nullptr;
             if (!taken && o.liveProg >= 0 && size_t(o.liveProg) < cur->song.waves.size() && vix < liveM.size() && liveM[vix]->bindLive(cur->song.waves[size_t(o.liveProg)])) {
                 s.live = liveM[vix].get();
-                s.live->setVoice(uint32_t(vix)); // (DRIFT: each voice its own wander; QUANT: the song's scale)
+                // (DRIFT: each note its own wander, from the voice and the track's stream as it stands, read and not
+                // drawn from, so nothing else the note throws changes and a render repeats; QUANT: the song's scale)
+                s.live->setVoice(hash32(seeds[size_t(t)], uint32_t(vix), 0xD71Fu));
                 s.live->setScale(pack::scaleMask(cur->song.scale), cur->song.key);
                 s.live->setNote(1, v.vel); // (THE RACKS: GATE held, VELOCITY the note's; GATE falls at release)
                 s.liveX = s.liveY = 0;

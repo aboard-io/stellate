@@ -491,6 +491,7 @@ window.S88App.splFiles = {
     "cabinet-35",
     "cabinet-55",
     "cabinet-55-bass",
+    "cabinet-55-bell",
     "cabinet-55-burble",
     "cabinet-55-drone",
     "cabinet-55-sequence",
@@ -756,6 +757,7 @@ window.S88App.splFiles = {
     "rhythm",
     "river-form",
     "room",
+    "sideband",
     "songs",
     "studio",
     "studios",
@@ -917,6 +919,13 @@ window.S88App.splModules = [
   },
   {
     "lib": "cabinet-filters",
+    "fn": "shifter1630",
+    "title": "CABINET 1630 SHIFTER",
+    "args": [],
+    "about": "The 1630 frequency shifter: every partial of IN moved by the same Hz, up at A and down at B, so a harmonic sound turns inharmonic, a bell or a clang; a slow shift is a barber pole that climbs or falls for ever. Its carrier runs at SHIFT Hz times RANGE (0.01 for a slow sweep, up to 10), moved in octaves by EXP CV and in Hz by LIN CV (100 Hz a unit). MIX crossfades from B (0) to A (1). The single sideband core is the one the WEST 285 is made of (sideband.spl): the other sideband left about 30 dB under. No squelch: a digital carrier leaks nothing to gate out. Jacks in: IN, EXP CV, LIN CV. Out: A UP, B DOWN, MIX, CARRIER (its sine). Knobs: SHIFT, RANGE, MIX."
+  },
+  {
+    "lib": "cabinet-filters",
     "fn": "vca902",
     "title": "CABINET 902 VCA",
     "args": [],
@@ -936,14 +945,14 @@ window.S88App.splModules = [
     "args": [
       1
     ],
-    "about": "The 921 oscillator: sine, triangle, sawtooth and rectangular at RANGE times the key (1 is 8 feet, 0.5 16 feet, 2 4 feet). FREQUENCY tunes it in octaves. Jacks in: FREQ 1, FREQ 2 (octaves, summed), LIN FM (linear, through zero, FM DEPTH deep), SYNC (hard), WIDTH (added to the pulse's width). Knobs: RANGE, FREQUENCY, WIDTH, FM DEPTH."
+    "about": "The 921 oscillator: sine, triangle, sawtooth and rectangular at RANGE times the key (1 is 8 feet, 0.5 16 feet, 2 4 feet). FREQUENCY tunes it in octaves. Jacks in: FREQ 1, FREQ 2 (octaves, summed), LIN FM (linear, through zero, FM DEPTH deep), SYNC (hard), WIDTH (added to the pulse's width). Knobs: RANGE, FREQUENCY, WIDTH, FM DEPTH, DRIFT (cents, how far it wanders as an old one does; 0 none)."
   },
   {
     "lib": "cabinet",
     "fn": "driver921a",
     "title": "CABINET 921A DRIVER",
     "args": [],
-    "about": "The 921A oscillator driver: one FREQUENCY and one WIDTH for a bank of 921B oscillators, so the bank moves as one. Jacks in: FREQ 1, FREQ 2 (octaves), WIDTH. Out: FREQ OUT, WIDTH OUT (each 921B made with it is cabled to them). Knobs: FREQUENCY, WIDTH."
+    "about": "The 921A oscillator driver: one FREQUENCY and one WIDTH for a bank of 921B oscillators, so the bank moves as one. Jacks in: FREQ 1, FREQ 2 (octaves), WIDTH. Out: FREQ OUT, WIDTH OUT (each 921B made with it is cabled to them). Knobs: FREQUENCY, WIDTH, DRIFT (cents: how far each oscillator of the bank wanders, each its own way; 0 none, 2 a little, as the cabinet left the factory; more on an older one). The drift reaches the bank behind the panel."
   },
   {
     "lib": "cabinet",
@@ -952,7 +961,7 @@ window.S88App.splModules = [
     "args": [
       1
     ],
-    "about": "A 921B oscillator of a bank. Its pitch and width come from the driver it is cabled to (FREQ IN, WIDTH IN); RANGE and FREQUENCY set it against the others (1.5 a fifth up). Jacks in: FREQ IN, WIDTH IN, LIN FM, SYNC. Out: SINE, TRIANGLE, SAWTOOTH, PULSE. Knobs: RANGE, FREQUENCY, FM DEPTH."
+    "about": "A 921B oscillator of a bank. Its pitch and width come from the driver it is cabled to (FREQ IN, WIDTH IN); RANGE and FREQUENCY set it against the others (1.5 a fifth up). Jacks in: FREQ IN, WIDTH IN, LIN FM, SYNC. Out: SINE, TRIANGLE, SAWTOOTH, PULSE. Knobs: RANGE, FREQUENCY, FM DEPTH. It drifts as its driver's DRIFT says."
   },
   {
     "lib": "cabinet",
@@ -1322,7 +1331,7 @@ window.S88App.splModules = [
     "fn": "complex259",
     "title": "WEST 259 COMPLEX",
     "args": [],
-    "about": "The 259 complex waveform generator: a modulation oscillator at MOD FREQ times the key pushes the principal one's frequency through zero (FM INDEX) and its level (AM INDEX). The principal's sine is folded by the timbre section: TIMBRE how far, SYMMETRY which way it leans, ORDER folding the fold again. Jacks in: PITCH (both, octaves), FM CV, AM CV, TIMBRE CV, SYM CV. Out: FINAL (folded), SINE, MOD SAW, MOD SQR, MOD TRI. Knobs: MOD FREQ, FM INDEX, FREQ, AM INDEX, TIMBRE, SYMMETRY, ORDER."
+    "about": "The 259 complex waveform generator: a modulation oscillator at MOD FREQ times the key pushes the principal one's frequency through zero (FM INDEX) and its level (AM INDEX). The principal's sine is folded by the timbre section: TIMBRE how far, SYMMETRY which way it leans, ORDER folding the fold again. Jacks in: PITCH (both, octaves), FM CV, AM CV, TIMBRE CV, SYM CV. Out: FINAL (folded), SINE, MOD SAW, MOD SQR, MOD TRI. Knobs: MOD FREQ, FM INDEX, FREQ, AM INDEX, TIMBRE, SYMMETRY, ORDER, DRIFT (cents, 0.7 as made: how far the principal wanders, as an old one does)."
   },
   {
     "lib": "west200",
@@ -1417,6 +1426,7 @@ window.S88App.splPaths = {
   "libraries/cabinet": "libraries/modular/cabinet",
   "libraries/east": "libraries/modular/east",
   "libraries/racks": "libraries/modular/racks",
+  "libraries/sideband": "libraries/modular/sideband",
   "libraries/west": "libraries/modular/west",
   "libraries/west200-cabinet": "libraries/modular/west200-cabinet",
   "libraries/west200-control": "libraries/modular/west200-control",
@@ -1446,15 +1456,16 @@ window.S88App.splLibraries = {
   "lists": {"funcs":{"unique":["xs"],"tally":["xs","v"],"wrap_at":["xs","i"],"rotate_list":["xs","k"],"flatten":["xs"],"lerp":["a","b","t"],"pad_left":["x","n","ch"],"pad_right":["x","n","ch"]},"fields":{},"uses":[]},
   "mangles": {"funcs":{"mangle_new":["name","makes","about"],"mangle_knob":["k","name","start"],"mangle_node":["id","kind","x","y"],"mangle_set":["id","name","value"],"mangle_socket":["kind","input"],"mangle_wire":["from","to","input"],"mangle_build":["name","g"]},"fields":{},"uses":[]},
   "cabinet-control": {"funcs":{"seq960":["r","name","rate"],"switch962":["r","name","seq"],"interface961":["r","name","threshold","length"],"mixercp3":["r","name"],"attenuators995":["r","name"],"multiple":["r","name"],"matrix984":["r","name"]},"fields":{},"uses":["east"]},
-  "cabinet-filters": {"funcs":{"lowpass904a":["r","name"],"highpass904b":["r","name"],"coupler904c":["r","name","lp","hp","mode"],"fixedbank":["r","name","bands"],"filterbank914":["r","name"],"fixedfilter907":["r","name"],"vca902":["r","name"],"reverb905":["r","name"]},"fields":{},"uses":["east"]},
-  "cabinet-systems": {"funcs":{"unpatch":["b"],"cabnode":["name","p"],"cabinet15":["r"],"cabinet35":["r"],"cabinet55":["r","rate"],"seqrow":["row","tune"],"ladderalone":["c","cut","regen"]},"fields":{},"uses":["cabinet"]},
-  "cabinet": {"funcs":{"vco921":["r","name","tune"],"driver921a":["r","name"],"osc921b":["r","name","tune"],"bank921b":["r","name","d","tune"],"lfo901":["r","name","rate"],"noise903a":["r","name"],"keyboard951":["r","name"],"ribbon956":["r","name","k"],"envelope911":["r","name","t1","t2","esus","t3"],"trigdelay911a":["r","name","d1","d2"],"follower912":["r","name","response","threshold"]},"fields":{},"uses":["east","cabinet-filters","cabinet-control"]},
+  "cabinet-filters": {"funcs":{"lowpass904a":["r","name"],"highpass904b":["r","name"],"coupler904c":["r","name","lp","hp","mode"],"fixedbank":["r","name","bands"],"filterbank914":["r","name"],"fixedfilter907":["r","name"],"shifter1630":["r","name"],"vca902":["r","name"],"reverb905":["r","name"]},"fields":{},"uses":["east","sideband"]},
+  "cabinet-systems": {"funcs":{"unpatch":["b"],"cabnode":["name","p"],"cabdrift":["c","cents","vcos"],"cabinet15":["r"],"cabinet35":["r"],"cabinet55":["r","rate"],"seqrow":["row","tune"],"ladderalone":["c","cut","regen"]},"fields":{},"uses":["cabinet"]},
+  "cabinet": {"funcs":{"drift921":["m","cents"],"vco921":["r","name","tune"],"driver921a":["r","name"],"osc921b":["r","name","tune"],"bank921b":["r","name","d","tune"],"lfo901":["r","name","rate"],"noise903a":["r","name"],"keyboard951":["r","name"],"ribbon956":["r","name","k"],"envelope911":["r","name","t1","t2","esus","t3"],"trigdelay911a":["r","name","d1","d2"],"follower912":["r","name","response","threshold"]},"fields":{},"uses":["east","cabinet-filters","cabinet-control"]},
   "east": {"funcs":{"oscillator":["r","name","tune"],"ladder":["r","name"],"highpass":["r","name"],"filterbank":["r","name"],"diode":["r","name"],"velocity":["r","name"],"adsr":["r","name","attack","decay","sustain"],"amp":["r","name"],"mixer4":["r","name"],"noisesource":["r","name"],"lfo2":["r","name","rate","depth"],"ringmod":["r","name"],"samplehold":["r","name","slew","depth"],"lag":["r","name"],"attenuator":["r","name"]},"fields":{},"uses":["racks"]},
-  "racks": {"funcs":{"rack":["name"],"row":["r"],"style":["r","name"],"patch":["a","b"],"play":["r","hold"],"module":["r","name"],"role":["r","name"],"node":["m","part","kind","ins","outs","knobs"],"formula":["m","part","f","outs"],"set":["id","name","value"],"wire":["from","to","port"],"jack":["id","port"],"panel":["r","names","start"],"vco":["r","name"],"vco_free":["r","name","tune"],"vcf":["r","name"],"env":["r","name","attack","decay","sustain"],"vca":["r","name"],"mixer":["r","name"],"noise":["r","name"],"lfo":["r","name","rate","depth"],"random":["r","name","slew","depth"],"complex":["r","name"],"folder":["r","name"],"lpg":["r","name"],"func":["r","name","rise","fall"]},"fields":{"jack":["id","port"]},"uses":[]},
+  "racks": {"funcs":{"rack":["name"],"row":["r"],"style":["r","name"],"colourways":["name"],"patch":["a","b"],"play":["r","hold"],"module":["r","name"],"role":["r","name"],"node":["m","part","kind","ins","outs","knobs"],"formula":["m","part","f","outs"],"set":["id","name","value"],"wire":["from","to","port"],"jack":["id","port"],"panel":["r","names","start"],"vco":["r","name"],"vco_free":["r","name","tune"],"vcf":["r","name"],"env":["r","name","attack","decay","sustain"],"vca":["r","name"],"mixer":["r","name"],"noise":["r","name"],"lfo":["r","name","rate","depth"],"random":["r","name","slew","depth"],"complex":["r","name"],"folder":["r","name"],"lpg":["r","name"],"func":["r","name","rise","fall"]},"fields":{"jack":["id","port"]},"uses":[]},
+  "sideband": {"funcs":{"sideband":["m","i","hz","upname","downname"]},"fields":{},"uses":["racks"]},
   "west": {"funcs":{"complexosc":["r","name"],"gate":["r","name"],"function":["r","name","rise","fall"],"uncertainty":["r","name","rate"],"wavefolder":["r","name"],"balanced":["r","name"],"mix3":["r","name"]},"fields":{},"uses":["racks"]},
   "west200-cabinet": {"funcs":{"cabinet200":["r"],"norepeats":[]},"fields":{},"uses":["west200"]},
   "west200-control": {"funcs":{"cvleave":["m","part","src","name"],"channel":["m","c","key","mode","attack","decay","lead"],"functions281":["r","name"],"envelope208":["r","name","attack","decay"],"envelope280":["r","name","attack","sustain","decay"],"pulser208":["r","name","period"],"stepper":["m","stages","rows"],"seq245":["r","name"],"seq246":["r","name"],"seq208":["r","name"],"processor257":["r","name"],"cvmixer256":["r","name"]},"fields":{},"uses":["racks"]},
-  "west200-shapers": {"funcs":{"gatesbody":["m","n"],"gates292":["r","name"],"gates208":["r","name"],"filter291":["r","name"],"shifter285":["r","name"],"spectral296":["r","name"],"delay277":["r","name"],"mixer207":["r","name"]},"fields":{},"uses":["racks"]},
+  "west200-shapers": {"funcs":{"gatesbody":["m","n"],"gates292":["r","name"],"gates208":["r","name"],"filter291":["r","name"],"shifter285":["r","name"],"spectral296":["r","name"],"delay277":["r","name"],"mixer207":["r","name"]},"fields":{},"uses":["racks","sideband"]},
   "west200": {"funcs":{"cvout":["m","part","src","port","name"],"cvknob":["m","part","name","knob","value"],"osc258":["r","name"],"complexbody":["m"],"complex259":["r","name"],"complex208":["r","name"],"uncertainty266":["r","name"],"keys218":["r","name"]},"fields":{},"uses":["west","west200-shapers","west200-control"]},
   "music": {"funcs":{"firstpitch":["notes","fallback"],"pitches":["root","offsets"],"transpose":["line","semitones"],"pulse":["line","start","spacing","duration","velocity"],"beats":["count","parts"],"plusbeats":["a","b"],"melody":["line","lengths"],"stretch":["phrase","count","parts"],"score":["phrase","start","velocity"]},"fields":{},"uses":["pitch","rhythm"]},
   "neon": {"funcs":{"box":["x","y","w","h","ink"],"disc":["x","y","w","h","ink"],"caption":["words","x","y","size","ink"],"paper":["x","y","corners","ink"],"outline":[],"pose":["t","x","y","scale","angle"],"glide":["t","x","y"],"turn":["t","angle"]},"fields":{},"uses":[]},
@@ -2382,6 +2393,11 @@ window.S88App.splMetadata = {
     "icon": "T_OSC",
     "title": "Cabinet 55 Bass",
     "about": "Three oscillators a few cents apart into the ladder: the big cabinet's fat bass."
+  },
+  "racks/cabinet-55-bell": {
+    "icon": "T_OSC",
+    "title": "Cabinet 55 Bell",
+    "about": "Two oscillators made a bell by the frequency shifter."
   },
   "racks/cabinet-55-burble": {
     "icon": "T_OSC",

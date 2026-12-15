@@ -56,6 +56,11 @@ const level = (x, hz, a, b) => { let m = 0; for (let k = -10; k <= 10; ++k) m = 
 const has = (b, cable) => b.say.includes(cable);
 const heard = (x, file) => ok(rms(x, 0.1, x.length / SR) > 0.01, file + ': heard, ' + rms(x, 0.1, x.length / SR).toFixed(4));
 const names = b => b.mods.map(m => m.name);
+// the song with every oscillator's DRIFT at 0, compiled again as the page does: where a test reads a pitch from a bank
+// at unison, whose oscillators drifting apart may cancel each other for a moment, as they do on the real thing
+const still = song => { const s = V.clone(song), d = s.micro.at(-1);
+  for (const n of d.graph.nodes) { if (n.type === 'NUMBER' && n.knobs && n.knobs.v === 'DRIFT') n.p.v = 0; if (n.knobs && n.knobs.amt === 'DRIFT') n.p.amt = 0; }
+  const c = MC.compile(d.graph, d.name); d.wave = Object.assign({}, d.wave, { code: c.prog.code, init: c.prog.init }); return s; };
 
 // ---- the three cabinets, smallest first
 {
@@ -90,7 +95,7 @@ const names = b => b.mods.map(m => m.name);
   const b = await rack('cabinet-55-sequence');
   ok(['960 SEQUENCER ROW A INTO 962 SWITCH IN 1', '960 SEQUENCER ROW B INTO 962 SWITCH IN 2', '960 SEQUENCER ROW C INTO 962 SWITCH IN 3', '962 SWITCH OUT INTO 995 ATTENUATORS IN 1', '995 ATTENUATORS OUT 1 INTO 921A DRIVER FREQ 1'].every(c => has(b, c)), 'SEQUENCE: the rows into the 962, the 962 into the driver');
   // a stage: the pitch where it sits, 7 stages a second; stage 1 of row A is the key, stage 1 of row B a fourth up
-  const x = await hear(b.song, { secs: 4 }), st = 1 / 7;
+  const x = await hear(still(b.song), { secs: 4 }), st = 1 / 7;
   heard(x, 'cabinet-55-sequence');
   const f0 = 110, pitchOf = k => { let best = 0, at0 = 0; for (const r of [0, 0.167, 0.25, 0.417, 0.583, 0.833, 1]) { const v = level(x, f0 * 2 ** r, k * st + 0.03, (k + 1) * st - 0.01); if (v > best) { best = v; at0 = r; } } return at0; };
   // (an octave reads as the key here: the bank's third oscillator sits an octave down. Stages of other intervals tell)
@@ -133,6 +138,15 @@ const names = b => b.mods.map(m => m.name);
   ok(c1 > 0.8 && c1 > ch + 0.2, 'SYNC: the wave repeats at the key\'s period (A3), whatever the 921 is tuned to: alike ' + c1.toFixed(2) + ' a period apart, ' + ch.toFixed(2) + ' half a period');
   const early = ups(x, 0.01, 0.08), late = ups(x, 0.9, 1.4);
   ok(early > 1.3 * late, 'SYNC: more crossings a second as the note starts (' + early.toFixed(0) + ') than once envelope 3 has fallen (' + late.toFixed(0) + ')');
+}
+{ // the bell: the 1630 moves both oscillators' partials up 37 Hz, so they are no longer harmonics: struck, then ringing
+  const b = await rack('cabinet-55-bell');
+  ok(['CP3 MIXER OUT INTO 1630 SHIFTER IN', '1630 SHIFTER A UP INTO 902 VCA 1 IN 1'].every(c => has(b, c)), 'BELL: the mixer through the 1630 to the amplifier');
+  const x = await hear(still(b.song), { secs: 2.5 });
+  heard(x, 'cabinet-55-bell');
+  const p147 = level(x, 147, 0.1, 0.9), p110 = level(x, 110, 0.1, 0.9), p202 = level(x, 202, 0.1, 0.9), p165 = level(x, 165, 0.1, 0.9);
+  ok(p147 > 10 * p110 && p202 > 5 * p165, 'BELL: the key (110 Hz) heard at 147 and its fifth (165) at 202, 37 Hz up, not where they were: ' + (20 * Math.log10(p147 / p110)).toFixed(1) + ' and ' + (20 * Math.log10(p202 / p165)).toFixed(1) + ' dB over');
+  ok(rms(x, 0.05, 0.3) > 2 * rms(x, 1.8, 2.3), 'BELL: struck, then dying away: ' + rms(x, 0.05, 0.3).toFixed(3) + ' to ' + rms(x, 1.8, 2.3).toFixed(3));
 }
 
 // ---- the CABINET studio (ui/spl/studios/cabinet.spl): the 55 half patched, silent until the amplifier has its

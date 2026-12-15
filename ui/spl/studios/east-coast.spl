@@ -19,7 +19,7 @@ let room = {
   lesson: [
     step("Patch the sound to the filter",
       [cable("MIXER OUT", "LADDER IN"), listen(2500)],
-      "Nothing sounds yet. On the rack, drag a cable from MIXER OUT to LADDER IN.",
+      "Nothing sounds yet. On the rack, patch a cable from MIXER OUT to LADDER IN.",
       patched("MIXER OUT", "LADDER IN"),
       "Sound flows from sources (the oscillators) through shapers (the filter) to the amplifier. No path, no sound."),
     step("Close the filter",
@@ -29,7 +29,7 @@ let room = {
       "A low-pass filter keeps the harmonics below its cutoff. Down is darker, up is brighter. Here the cutoff follows the key."),
     step("Let an envelope open it",
       [cable("FILTER ENV OUT", "LADDER CV 1"), listen(2500)],
-      "Drag a cable from FILTER ENV OUT to LADDER CV 1. Each note now opens bright and closes dark.",
+      "Patch a cable from FILTER ENV OUT to LADDER CV 1. Each note now opens bright and closes dark.",
       patched("FILTER ENV OUT", "LADDER CV 1"),
       "An envelope is a shape in time, started by each key. Into the cutoff it gives every note a pluck: the bass of a thousand records."),
     step("Make the filter sing",
@@ -44,12 +44,12 @@ let room = {
       "Two oscillators a few cents apart drift in and out of phase. The beating is what makes a modular bass sound wide."),
     step("Add vibrato",
       [cable("LFO TRI", "OSC 1 PITCH"), cable("LFO TRI", "OSC 2 PITCH"), listen(3000)],
-      "Drag a cable from LFO TRI to OSC 1 PITCH, then another from LFO TRI to OSC 2 PITCH.",
+      "Patch a cable from LFO TRI to OSC 1 PITCH, then another from LFO TRI to OSC 2 PITCH.",
       both(patched("LFO TRI", "OSC 1 PITCH"), patched("LFO TRI", "OSC 2 PITCH")),
       "Modulation is one module's output moving another's control. The same cable into CUTOFF would be a wah."),
     step("Let chance move the filter",
       [cable("S AND H OUT", "LADDER CV 2"), listen(3000)],
-      "Drag a cable from S AND H OUT to LADDER CV 2. The line now burbles differently every bar.",
+      "Patch a cable from S AND H OUT to LADDER CV 2. The line now burbles differently every bar.",
       patched("S AND H OUT", "LADDER CV 2"),
       "Sample and hold catches noise at a steady rate. Each step is a new random cutoff: the sound of a lab in 1970.")
   ]

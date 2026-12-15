@@ -18,6 +18,15 @@ def cabnode(name, p)
   return lower(join(split(name, " "), "")) + "." + p
 end
 
+# Every oscillator of the system C drifting CENTS at most either way, as one that has aged that far: the driver's DRIFT
+# (its bank) and each 921's own, the 921s by name (VCOS). The older systems, the 15 and the 35, wander more than the 55 as they are made.
+def cabdrift(c, cents, vcos)
+  set(c.drv.drift, "v", cents)
+  for v in vcos
+    set(cabnode(v, "drifted"), "amt", cents)
+  end
+end
+
 # THE 15: one cabinet. Top row: the 921A driver and its two 921B oscillators, a 921 of its own, the 903A noise and the
 # CP3 mixer. Bottom row: the 904A ladder, two 911 envelopes, the 911A trigger delay, the 902 amplifier, the 995
 # attenuators and a multiple. The 951 keyboard sits in front.
@@ -38,6 +47,7 @@ def cabinet15(r)
   c.att = attenuators995(r, "995 ATTENUATORS")
   c.mult = multiple(r, "MULTIPLE")
   c.keys = keyboard951(r, "951 KEYBOARD")
+  cabdrift(c, 5, ["921 VCO"])
   return c
 end
 
@@ -75,14 +85,15 @@ def cabinet35(r)
   row(r)
   c.keys = keyboard951(r, "951 KEYBOARD")
   c.rib = ribbon956(r, "956 RIBBON", 0)
+  cabdrift(c, 3.5, ["921 VCO 1", "921 VCO 2"])
   return c
 end
 
 # THE 55: three cabinets, the whole system. The controllers' row: the 960 sequencer, the 962 switch, the 961
 # interface, the 995 attenuators, two multiples, the 951 keyboard and the 956 ribbon. The sources: the 921A driver and
 # three 921Bs, a 921, the 901 LFO and the 903A noise. The mixers: the CP3 and the 984 matrix. The filters: the 904A,
-# 904B and 904C, the 914 filter bank and the 907 fixed filter. Then three 911 envelopes, the 911A trigger delay, the
-# 912 follower, two 902 amplifiers and the 905 reverb. It plays at RATE stages a second.
+# 904B and 904C, the 914 filter bank, the 907 fixed filter and the 1630 frequency shifter. Then three 911 envelopes,
+# the 911A trigger delay, the 912 follower, two 902 amplifiers and the 905 reverb. It plays at RATE stages a second.
 def cabinet55(r, rate)
   let c = {}
   c.keys = keyboard951(r, "951 KEYBOARD")
@@ -109,6 +120,7 @@ def cabinet55(r, rate)
   c.cpl = coupler904c(r, "904C COUPLER", c.lp, c.hp, 0)
   c.bank = filterbank914(r, "914 FILTER BANK")
   c.fixed = fixedfilter907(r, "907 FIXED FILTER")
+  c.shift = shifter1630(r, "1630 SHIFTER")
   c.env1 = envelope911(r, "911 ENVELOPE 1", 4, 180, 0.4, 220)
   c.env2 = envelope911(r, "911 ENVELOPE 2", 2, 260, 0.1, 300)
   c.env3 = envelope911(r, "911 ENVELOPE 3", 20, 600, 0.7, 900)

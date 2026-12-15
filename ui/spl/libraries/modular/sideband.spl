@@ -1,0 +1,57 @@
+# THE SINGLE SIDEBAND CORE: what a frequency shifter is made of, shared by the WEST 285 (west200-shapers.spl) and the
+# CABINET 1630 (cabinet-filters.spl). A library (use "sideband"): functions only.
+#
+# A frequency shifter moves every partial of a sound by the same number of Hz, up or down, so a harmonic sound turns
+# inharmonic: a bell, a clang, a voice from under water. It is done with a quadrature pair. The signal goes through
+# two chains of all-passes whose phases stay a quarter cycle apart over the band (90 degrees within 4, from 60 Hz to
+# 10 kHz: their Hz and Qs found by a search for the flattest quarter cycle); a carrier oscillator gives a sine and a
+# cosine at the shift; each chain times one of them, then their difference is the sound moved up and their sum the
+# sound moved down. Where the quarter cycle is out, a little of the other sideband is left: about 30 dB under.
+use "racks"
+
+# The core in module M, the signal I (a node) moved by the carrier at HZ (a node whose output is the shift in real Hz),
+# its outputs named UPNAME and DOWNNAME on the faceplate. Returns the nodes {up, down, sin, cos}: the sound shifted up
+# and down, and the carrier's sine and cosine
+def sideband(m, i, hz, upname, downname)
+  # the two chains of all-passes, a quarter cycle apart
+  let ends = []
+  for chain in [["a", [[16, 0.339], [97.2, 0.332], [2723.5, 0.375]]], ["b", [[82.3, 0.5], [1220.9, 0.355], [19000, 0.5]]]]
+    let prev = i
+    for s in chain[1] as k
+      let p = chain[0] + str(k + 1)
+      let h = node(m, "hz" + p, "HERTZ", "", "", "")
+      let a = node(m, "ap" + p, "ALLPASS", "", "", "")
+      set(h, "hz", s[0])
+      set(a, "q", s[1])
+      wire(prev, a, 0)
+      wire(h, a, 1)
+      prev = a
+    end
+    ends = ends + [prev]
+  end
+  # the carrier: a ramp at the shift, its sine and its cosine
+  let hzv = node(m, "hz", "HERTZ", "", "", "")
+  let ph = node(m, "ph", "RAMP", "", "", "")
+  let sin = node(m, "sin", "SINE", "", "", "")
+  let qt = formula(m, "qt", "A + 0.25", "")
+  let cos = node(m, "cos", "SINE", "", "", "")
+  wire(hz, hzv, 0)
+  wire(hzv, ph, 0)
+  wire(ph, sin, 0)
+  wire(ph, qt, 0)
+  wire(qt, cos, 0)
+  # each chain times its half of the carrier: the difference up, the sum down
+  let ic = node(m, "ic", "MULT", "", "", "")
+  let qs = node(m, "qs", "MULT", "", "", "")
+  let up = formula(m, "up", "A - B", "out=" + upname)
+  let down = node(m, "down", "ADD", "", "out=" + downname, "")
+  wire(ends[0], ic, 0)
+  wire(cos, ic, 1)
+  wire(ends[1], qs, 0)
+  wire(sin, qs, 1)
+  wire(ic, up, 0)
+  wire(qs, up, 1)
+  wire(ic, down, 0)
+  wire(qs, down, 1)
+  return {up: up, down: down, sin: sin, cos: cos}
+end
