@@ -441,6 +441,7 @@ window.S88App.splFiles = {
   "studios": [
     "acid",
     "acid-line",
+    "cabinet",
     "chords",
     "cubes",
     "dj",
@@ -819,7 +820,7 @@ window.S88App.splFiles = {
     "voice"
   ]
 };
-window.S88App.splRooms = ["acid-line","chords","cubes","dj","ear","east-coast","form","fux","genre-ears","genres","mix","west-coast"];
+window.S88App.splRooms = ["acid-line","cabinet","chords","cubes","dj","ear","east-coast","form","fux","genre-ears","genres","mix","west-coast"];
 window.S88App.splFaces = ["voice"];
 window.S88App.splModules = [
   {
@@ -2261,6 +2262,11 @@ window.S88App.splMetadata = {
     "title": "Acid",
     "icon": "studioAcid",
     "about": "Edit two bass lines, tap in drums and record filter moves as you play"
+  },
+  "studios/cabinet": {
+    "title": "Cabinet",
+    "icon": "studioEast",
+    "about": "Patch the big cabinet from one oscillator to its sequencer and filter bank"
   },
   "studios/chords": {
     "title": "Chords",

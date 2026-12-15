@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 2502,
+ "count": 2555,
  "strings": [
   {
    "id": "001add558a",
@@ -151,6 +151,13 @@
     "wipes/324-matrix-squares:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "029d0c2bb6",
+   "text": "Drag a cable from 911 ENVELOPE 1 OUT to 902 VCA 1 CV 1. Now each key sounds.",
+   "at": [
+    "studios/cabinet:42 step(ask)"
+   ]
   },
   {
    "id": "02ab15f630",
@@ -359,6 +366,13 @@
    ]
   },
   {
+   "id": "05310d3854",
+   "text": "The 960 steps through its eight knobs, a pitch each. Through the driver, the whole bank plays its tune.",
+   "at": [
+    "studios/cabinet:84 step(recap)"
+   ]
+  },
+  {
    "id": "0536e90967",
    "text": "Rolling wave",
    "at": [
@@ -399,6 +413,7 @@
    "id": "05af13ccd1",
    "text": "Detune",
    "at": [
+    "studios/cabinet:21 knobrange(label)",
     "studios/east-coast:17 knobrange(label)"
    ]
   },
@@ -736,6 +751,13 @@
    ]
   },
   {
+   "id": "0a5509ce5e",
+   "text": "A short T2 on the filter envelope gives the pluck of a thousand bass lines.",
+   "at": [
+    "studios/cabinet:54 step(recap)"
+   ]
+  },
+  {
    "id": "0a858c95bc",
    "text": "Rain",
    "at": [
@@ -864,6 +886,13 @@
    ]
   },
   {
+   "id": "0c4fc33588",
+   "text": "Now every stage fires both envelopes, so each step is a note of its own. A multiple sends one gate to many.",
+   "at": [
+    "studios/cabinet:89 step(recap)"
+   ]
+  },
+  {
    "id": "0c56d45617",
    "text": "Click the outlined guitar cell in section 1. Choose REST to let drums and bass open the song.",
    "at": [
@@ -912,6 +941,13 @@
     "wipes/25-spiral:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "0d88f3c619",
+   "text": "Turn 921B OSC 2 FREQUENCY up a little and OSC 3 FREQUENCY down a little.",
+   "at": [
+    "studios/cabinet:62 step(ask)"
+   ]
   },
   {
    "id": "0dcca7fe8a",
@@ -1220,6 +1256,13 @@
    ]
   },
   {
+   "id": "11594d8ebb",
+   "text": "Clock the envelopes",
+   "at": [
+    "studios/cabinet:85 step(goal)"
+   ]
+  },
+  {
    "id": "115d35be03",
    "text": "Use a velocity from 1 to 127.",
    "at": [
@@ -1239,6 +1282,7 @@
    "at": [
     "studios/acid-line:21 knobrange(label)",
     "studios/acid:24 takebar(label)",
+    "studios/cabinet:20 knobrange(label)",
     "studios/east-coast:15 knobrange(label)"
    ]
   },
@@ -1427,6 +1471,13 @@
    "text": "Repeat three bars. Fill the last two beats with four snare or tom hits.",
    "at": [
     "courses/drums:174 guide(prompt)"
+   ]
+  },
+  {
+   "id": "140d54e1c4",
+   "text": "Drag 902 VCA 1 OUT to 914 FILTER BANK IN, then 914 FILTER BANK OUT to 905 REVERB IN.",
+   "at": [
+    "studios/cabinet:97 step(ask)"
    ]
   },
   {
@@ -2260,6 +2311,13 @@
    "max": 40
   },
   {
+   "id": "20482d0bc3",
+   "text": "Drag a cable from 995 ATTENUATORS OUT 1 to 921A DRIVER FREQ 1. The pitch starts to walk.",
+   "at": [
+    "studios/cabinet:82 step(ask)"
+   ]
+  },
+  {
    "id": "204f42281c",
    "text": "Jacks: TRIGGER; OUT. Knobs: T1, T2, E SUS, T3.",
    "at": [
@@ -2385,6 +2443,13 @@
    "max": 180
   },
   {
+   "id": "2159314353",
+   "text": "Drag CP3 MIXER OUT to 904B HIGH PASS IN, then 904B HIGH PASS OUT to 904A LOW PASS IN.",
+   "at": [
+    "studios/cabinet:67 step(ask)"
+   ]
+  },
+  {
    "id": "216f53407c",
    "text": "Fill the screen with the middle of the picture.",
    "at": [
@@ -2462,6 +2527,7 @@
    "id": "228e8722e5",
    "text": "Filter decay",
    "at": [
+    "studios/cabinet:21 knobrange(label)",
     "studios/east-coast:16 knobrange(label)"
    ]
   },
@@ -3217,6 +3283,13 @@
    "text": "A SECOND VOICE IN THE SCALE, ABOVE OR BELOW, ON THE NOTES WHERE THE DICE FALL UNDER CHANCE",
    "at": [
     "mangles/harmony:5 about"
+   ]
+  },
+  {
+   "id": "2d0e6cadf6",
+   "text": "An envelope opens the amplifier",
+   "at": [
+    "studios/cabinet:40 step(goal)"
    ]
   },
   {
@@ -4303,7 +4376,8 @@
    "id": "3a9c736b31",
    "text": "Rate",
    "at": [
-    "loss/digital:8 map:label"
+    "loss/digital:8 map:label",
+    "studios/cabinet:22 knobrange(label)"
    ],
    "max": 12
   },
@@ -4312,6 +4386,13 @@
    "text": "THE STRETTO",
    "at": [
     "lessons/fugue:48 step(title)"
+   ]
+  },
+  {
+   "id": "3aa8716187",
+   "text": "Hear the whole cabinet",
+   "at": [
+    "studios/cabinet:100 step(goal)"
    ]
   },
   {
@@ -4587,7 +4668,7 @@
    "id": "3dd6b10cd6",
    "text": "CABINET 55 SYNC: ",
    "at": [
-    "racks/cabinet-55-sync:43 say"
+    "racks/cabinet-55-sync:44 say"
    ]
   },
   {
@@ -5176,6 +5257,13 @@
    ]
   },
   {
+   "id": "4788addec4",
+   "text": "Drag a cable from 960 SEQUENCER CLOCK to MULTIPLE 1 IN, in place of the keyboard's gate.",
+   "at": [
+    "studios/cabinet:87 step(ask)"
+   ]
+  },
+  {
    "id": "478c44ff79",
    "text": "Keep the rotation",
    "at": [
@@ -5663,6 +5751,13 @@
    ]
   },
   {
+   "id": "4f68b57b48",
+   "text": "Couple the filters",
+   "at": [
+    "studios/cabinet:70 step(goal)"
+   ]
+  },
+  {
    "id": "4f8a126c1a",
    "text": "Moving title",
    "at": [
@@ -6037,6 +6132,13 @@
    ]
   },
   {
+   "id": "54a5430e37",
+   "text": "Drag a cable from 911 ENVELOPE 2 OUT to 904A LOW PASS CV 1. Each note opens bright.",
+   "at": [
+    "studios/cabinet:47 step(ask)"
+   ]
+  },
+  {
    "id": "54c45c033f",
    "text": "Blocks",
    "at": [
@@ -6098,6 +6200,13 @@
    "text": "Tap a section to edit it or cue it for the next bar.",
    "at": [
     "studios/acid:37 map:hints"
+   ]
+  },
+  {
+   "id": "557613a75f",
+   "text": "The 911A passes each trigger on a little late. The filter now opens after the note starts, a lazy wah.",
+   "at": [
+    "studios/cabinet:94 step(recap)"
    ]
   },
   {
@@ -6563,6 +6672,13 @@
    ]
   },
   {
+   "id": "5c360ac102",
+   "text": "Turn BAND up past two thirds. The middle of the sound moves up, both filters together.",
+   "at": [
+    "studios/cabinet:77 step(ask)"
+   ]
+  },
+  {
    "id": "5c46851278",
    "text": "Raise Fold slowly. The peaks turn back on themselves. Lower Tone to take the edge off.",
    "at": [
@@ -6601,6 +6717,13 @@
    "max": 180
   },
   {
+   "id": "5c98046daf",
+   "text": "Drag a cable from 904A LOW PASS OUT to 902 VCA 1 IN 1. It stays quiet for now.",
+   "at": [
+    "studios/cabinet:37 step(ask)"
+   ]
+  },
+  {
    "id": "5caa38fe84",
    "text": "Build the beat, write a bass line that squelches, then answer it",
    "at": [
@@ -6630,6 +6753,13 @@
     "clip-mangles/20-pull-back:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "5d38c91547",
+   "text": "Drag a cable from CP3 MIXER OUT to 904A LOW PASS IN.",
+   "at": [
+    "studios/cabinet:32 step(ask)"
+   ]
   },
   {
    "id": "5d47e9e5ee",
@@ -6982,6 +7112,13 @@
    "text": "Hold G in the bass under I in second inversion and then V. Hear how the upper notes delay the arrival.",
    "at": [
     "courses/harmony:127 card(text)"
+   ]
+  },
+  {
+   "id": "628c8ef8dc",
+   "text": "Drag 921B OSC 2 SAWTOOTH to CP3 MIXER IN 2, then 921B OSC 3 SAWTOOTH to IN 3.",
+   "at": [
+    "studios/cabinet:57 step(ask)"
    ]
   },
   {
@@ -7738,6 +7875,13 @@
    ]
   },
   {
+   "id": "6be7104fba",
+   "text": "One knob moving two filters at once is a coupler. A band that moves sounds like a voice saying a vowel.",
+   "at": [
+    "studios/cabinet:79 step(recap)"
+   ]
+  },
+  {
    "id": "6c0797babb",
    "text": "Grains",
    "at": [
@@ -7746,10 +7890,25 @@
    "max": 12
   },
   {
+   "id": "6c41e7bb42",
+   "text": "Cabinet",
+   "at": [
+    "studios/cabinet:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "6c507fa606",
    "text": "The amplifier: the signal times its CV. Patch an envelope into CV, or nothing comes out.",
    "at": [
     "libraries/east:167 @module about"
+   ]
+  },
+  {
+   "id": "6c59f8e76d",
+   "text": "Filter to the amplifier",
+   "at": [
+    "studios/cabinet:35 step(goal)"
    ]
   },
   {
@@ -8165,6 +8324,13 @@
    ]
   },
   {
+   "id": "718ac7c19e",
+   "text": "Listen to the whole patch go round. Press NEXT when you have heard enough.",
+   "at": [
+    "studios/cabinet:102 step(ask)"
+   ]
+  },
+  {
    "id": "71a9ccdbe2",
    "text": "For this exercise, give each ghost a velocity of 50 or less. Keep beats two and four strong.",
    "at": [
@@ -8451,6 +8617,14 @@
    "at": [
     "libraries/genre-room:457 step(recap)"
    ]
+  },
+  {
+   "id": "7530fb4925",
+   "text": "Patch the big cabinet from one oscillator to its sequencer and filter bank",
+   "at": [
+    "studios/cabinet:3 @about"
+   ],
+   "max": 180
   },
   {
    "id": "7532e5471a",
@@ -8844,7 +9018,7 @@
     "racks/cabinet-55-burble:36 say",
     "racks/cabinet-55-drone:42 say",
     "racks/cabinet-55-sequence:48 say",
-    "racks/cabinet-55-sync:43 say"
+    "racks/cabinet-55-sync:44 say"
    ]
   },
   {
@@ -9041,6 +9215,20 @@
    ]
   },
   {
+   "id": "7dd44fc06d",
+   "text": "Nothing sounds yet. Drag a cable from 921B OSC 1 SAWTOOTH to CP3 MIXER IN 1.",
+   "at": [
+    "studios/cabinet:27 step(ask)"
+   ]
+  },
+  {
+   "id": "7deb05e554",
+   "text": "Play the sequencer",
+   "at": [
+    "studios/cabinet:80 step(goal)"
+   ]
+  },
+  {
    "id": "7df661f7f2",
    "text": "Raise Drive and watch the peaks flatten. Lower Tone, then blend some of the sharp edge back with Mix.",
    "at": [
@@ -9118,6 +9306,13 @@
    "text": "Two filters in series open together when the input changes quickly.",
    "at": [
     "effects/smoother:6 about"
+   ]
+  },
+  {
+   "id": "7f82d8f231",
+   "text": "A high pass first",
+   "at": [
+    "studios/cabinet:65 step(goal)"
    ]
   },
   {
@@ -9403,6 +9598,13 @@
    "text": "Move the sound between the speakers in time with the song.",
    "at": [
     "effects/autopan:6 about"
+   ]
+  },
+  {
+   "id": "840363090c",
+   "text": "The 914's bands stay at their pitch while the notes move, like the body of an instrument. Try its knobs.",
+   "at": [
+    "studios/cabinet:99 step(recap)"
    ]
   },
   {
@@ -9757,6 +9959,13 @@
    "text": "The analog cube five voices wide, the lush ensemble into a sky of shimmer",
    "at": [
     "presets/chains:35 map:about"
+   ]
+  },
+  {
+   "id": "895f49cf28",
+   "text": "Band",
+   "at": [
+    "studios/cabinet:22 knobrange(label)"
    ]
   },
   {
@@ -10621,6 +10830,13 @@
    "max": 40
   },
   {
+   "id": "93d526cf6c",
+   "text": "Oscillators, mixer, filters, amplifier, envelopes, sequencer: the whole cabinet. Open it in the editor to go on.",
+   "at": [
+    "studios/cabinet:104 step(recap)"
+   ]
+  },
+  {
    "id": "93d65b4ed1",
    "text": "Your drum pattern has a hit. A section plays all its patterns together for a set number of bars.",
    "at": [
@@ -10692,6 +10908,13 @@
    "text": " has no ",
    "at": [
     "libraries/studios:28 fail"
+   ]
+  },
+  {
+   "id": "946b53899b",
+   "text": "A second envelope moves the cutoff, so the tone changes over each note as well as the loudness.",
+   "at": [
+    "studios/cabinet:49 step(recap)"
    ]
   },
   {
@@ -11041,6 +11264,13 @@
    "text": "Build a backbeat. Keep the opening spare and listen for the lift when the guitar enters.",
    "at": [
     "tutorials/rock:4 map:about"
+   ]
+  },
+  {
+   "id": "99ac16c41d",
+   "text": "An envelope on the cutoff",
+   "at": [
+    "studios/cabinet:45 step(goal)"
    ]
   },
   {
@@ -11692,6 +11922,13 @@
    "max": 16
   },
   {
+   "id": "a2b11ce047",
+   "text": "Delay a trigger",
+   "at": [
+    "studios/cabinet:90 step(goal)"
+   ]
+  },
+  {
    "id": "a2bb9d34b8",
    "text": "End",
    "at": [
@@ -11755,6 +11992,13 @@
    "text": "Lower the volume when another track plays.",
    "at": [
     "effects/duck:5 about"
+   ]
+  },
+  {
+   "id": "a3aa9ec1f7",
+   "text": "The 902 lets through as much as its control voltage says. With nothing at its CV, it stays shut.",
+   "at": [
+    "studios/cabinet:39 step(recap)"
    ]
   },
   {
@@ -12116,6 +12360,13 @@
    "text": "Wider than the room you play it in. Do not play it on a mono cable feed",
    "at": [
     "presets/inserts:235 map:about"
+   ]
+  },
+  {
+   "id": "a81bd35a08",
+   "text": "Patch an oscillator",
+   "at": [
+    "studios/cabinet:25 step(goal)"
    ]
   },
   {
@@ -12526,6 +12777,13 @@
    "max": 180
   },
   {
+   "id": "ae8c625474",
+   "text": "Mixer to the filter",
+   "at": [
+    "studios/cabinet:30 step(goal)"
+   ]
+  },
+  {
    "id": "aea68f8ec7",
    "text": "The snare answers the kick. That is the backbeat.",
    "at": [
@@ -12734,6 +12992,13 @@
     "racks/east-coast:7 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "b0b93f87b1",
+   "text": "Sweep the band",
+   "at": [
+    "studios/cabinet:75 step(goal)"
+   ]
   },
   {
    "id": "b15136f5ac",
@@ -13480,6 +13745,13 @@
     "studios/east-coast:3 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "ba44917ecf",
+   "text": "Every sound starts at an oscillator. This one takes its pitch from the 921A driver beside it.",
+   "at": [
+    "studios/cabinet:29 step(recap)"
+   ]
   },
   {
    "id": "ba4e722612",
@@ -15123,6 +15395,13 @@
    ]
   },
   {
+   "id": "d11c6bf1a3",
+   "text": "The fixed filter bank",
+   "at": [
+    "studios/cabinet:95 step(goal)"
+   ]
+  },
+  {
    "id": "d133d056da",
    "text": "Choose SCENE AT BAR 3, then PAINT 1 again. The chain links both clips to one drawing.",
    "at": [
@@ -15281,6 +15560,13 @@
    "text": "First shift",
    "at": [
     "panels/drift:21 roll(label)"
+   ]
+  },
+  {
+   "id": "d2d1cfdd61",
+   "text": "The 911 rises over T1, falls over T2 to E SUS while the key is held, and dies over T3. The key fires it.",
+   "at": [
+    "studios/cabinet:44 step(recap)"
    ]
   },
   {
@@ -15841,6 +16127,13 @@
    "max": 40
   },
   {
+   "id": "d91fd6deae",
+   "text": "Two more oscillators",
+   "at": [
+    "studios/cabinet:55 step(goal)"
+   ]
+  },
+  {
    "id": "d935734969",
    "text": "OSCILLATOR",
    "at": [
@@ -16195,6 +16488,13 @@
    ]
   },
   {
+   "id": "dd54dcce1b",
+   "text": "Turn FILTER DECAY down under a third. The bright start becomes a short blip.",
+   "at": [
+    "studios/cabinet:52 step(ask)"
+   ]
+  },
+  {
    "id": "dd695797cc",
    "text": "Save a disk picture.",
    "at": [
@@ -16294,6 +16594,13 @@
    "max": 140
   },
   {
+   "id": "de9191fd19",
+   "text": "A few cents apart, the oscillators drift in and out of phase. That slow beating is the fat cabinet sound.",
+   "at": [
+    "studios/cabinet:64 step(recap)"
+   ]
+  },
+  {
    "id": "de975e57fc",
    "text": "Draw two 4-step notes per cello note. You can rest for the first 4 steps. Hold the final note for 8 steps.",
    "at": [
@@ -16365,6 +16672,13 @@
    "text": "Thirds, sixths and octaves are at rest. Seconds, fourths and sevenths pull.",
    "at": [
     "studios/fux:18 map:recap"
+   ]
+  },
+  {
+   "id": "df5440e7dd",
+   "text": "Detune them",
+   "at": [
+    "studios/cabinet:60 step(goal)"
    ]
   },
   {
@@ -16482,6 +16796,13 @@
    "text": "A SINE SWEPT UP AND DOWN BY A SLOWER ONE: A TEST OSCILLATOR, PLAYED",
    "at": [
     "studios/tool-wobbulator:39 design.dsp about="
+   ]
+  },
+  {
+   "id": "e0f0caf6ec",
+   "text": "The mixer adds what comes in into one signal. The 904A is the ladder, the low pass the cabinet is known for.",
+   "at": [
+    "studios/cabinet:34 step(recap)"
    ]
   },
   {
@@ -16843,6 +17164,13 @@
    "max": 180
   },
   {
+   "id": "e67cdf4621",
+   "text": "Drag 904C COUPLER UPPER to 904A LOW PASS CV 3, then LOWER to 904B HIGH PASS CV 2.",
+   "at": [
+    "studios/cabinet:72 step(ask)"
+   ]
+  },
+  {
    "id": "e6973d82a7",
    "text": "A FOLLOWING VOICE: THE SAME LINE SOME STEPS LATER, SOME SCALE STEPS UP OR DOWN. FOR A COPY OF THE LEADER'S PATTERN",
    "at": [
@@ -17158,6 +17486,13 @@
    ]
   },
   {
+   "id": "eb5c821caa",
+   "text": "Regen",
+   "at": [
+    "studios/cabinet:20 knobrange(label)"
+   ]
+  },
+  {
    "id": "eb6af917c6",
    "text": "further; into a VCA's CV, they are louder. Jacks: OUT.",
    "at": [
@@ -17278,6 +17613,13 @@
    ]
   },
   {
+   "id": "ed1a171a2c",
+   "text": "The 904C sets both cutoffs from one knob: FREQUENCY the middle of the band, WIDTH how far each edge sits from it.",
+   "at": [
+    "studios/cabinet:74 step(recap)"
+   ]
+  },
+  {
    "id": "ed49466678",
    "text": "Choose FAT BASS.",
    "at": [
@@ -17296,6 +17638,13 @@
    "text": "A two-pole high-pass to thin the bottom out before the ladder, or to make a band with it. CUTOFF a harmonic.",
    "at": [
     "libraries/east:77 @module about"
+   ]
+  },
+  {
+   "id": "ed798e5428",
+   "text": "Drag MULTIPLE 1 OUT 3 to 911A DELAY TRIG 1, then 911A DELAY OUT 1 to 911 ENVELOPE 2 TRIGGER.",
+   "at": [
+    "studios/cabinet:92 step(ask)"
    ]
   },
   {
@@ -17348,6 +17697,13 @@
    "text": "Report",
    "at": [
     "pictures/tv-news:13 field(label)"
+   ]
+  },
+  {
+   "id": "ee49664a86",
+   "text": "The bank moves as one from its driver. OSC 3 is set an octave down, so it adds weight under the others.",
+   "at": [
+    "studios/cabinet:59 step(recap)"
    ]
   },
   {
@@ -17751,6 +18107,13 @@
    "max": 40
   },
   {
+   "id": "f46041ee5a",
+   "text": "Snap the filter envelope",
+   "at": [
+    "studios/cabinet:50 step(goal)"
+   ]
+  },
+  {
    "id": "f467ec48fa",
    "text": "One chord each time. Tap MAJOR, MINOR or SEVENTH.",
    "at": [
@@ -17774,6 +18137,13 @@
    "max": 80
   },
   {
+   "id": "f4894146d9",
+   "text": "The 904B takes away the lows, the 904A the highs. In a row, they leave a band in the middle.",
+   "at": [
+    "studios/cabinet:69 step(recap)"
+   ]
+  },
+  {
    "id": "f4ad38b68f",
    "text": "The same scratch meets the stylus a quarter turn after the start",
    "at": [
@@ -17788,6 +18158,13 @@
     "wipes/305-zigzag:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "f4e413fcc4",
+   "text": "CABINET",
+   "at": [
+    "studios/cabinet:7 map:title"
+   ]
   },
   {
    "id": "f4fe544a9a",

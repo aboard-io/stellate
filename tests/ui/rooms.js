@@ -36,6 +36,32 @@ module.exports = (H, assert) => {
       C.exec('room.leave'); assert.strictEqual(U.room.id, ''); assert.strictEqual(M.song.name, name, 'the song put back');
     } finally { if (U.room.id) C.exec('room.leave'); for (const id of ['acid-line', 'east-coast', 'west-coast', 'modular']) A.roomDropTakes(id); A.setSong(JSON.stringify(start)); if (typeof localStorage !== 'undefined') localStorage.removeItem('s88.rooms'); }
   };
+  T['rooms: CABINET opens the big cabinet half patched, and each step done by its commands moves the lesson on to the end'] = async () => {
+    const start = V.clone(M.song);
+    try {
+      await C.exec('room.open', { name: 'cabinet' }); H.frames(1);
+      assert.strictEqual(U.room.id, 'cabinet'); const spec = A.room(), R = () => A.rackOf(A.roomRack(), 'VOICE');
+      assert(R().modules.some(m => m.name === '960 SEQUENCER') && R().modules.some(m => m.name === '914 FILTER BANK'), 'the 55, sequencer and filter bank and all');
+      const say = () => A.rackSay(A.roomRack(), 'VOICE');
+      assert(!say().includes('CP3 MIXER OUT INTO') && say().includes('951 KEYBOARD GATE INTO MULTIPLE 1 IN') && say().includes('902 VCA 1 OUT INTO 905 REVERB IN'), 'the lesson\'s cables out, the key on the multiple, the amplifier to the reverb');
+      assert.strictEqual(U.room.step, 0); assert(!A.roomMet(), 'the first step not done as it opens');
+      const jack = (/** @type {string} */ name, /** @type {string} */ dir) => { for (const m of R().modules) if (name.startsWith(m.name + ' ')) { const j = m.jacks.find(x => x.dir === dir && x.name === name.slice(m.name.length + 1)); if (j) return j; } throw Error('no jack ' + name); };
+      // each step's own demonstration, done by hand through the commands a cable or a knob runs
+      for (let k = 0; k < spec.lesson.length - 1; ++k) {
+        assert.strictEqual(U.room.step, k, 'on step ' + (k + 1) + ': ' + spec.lesson[k].goal);
+        for (const x of spec.lesson[k].show) {
+          if (x.do === 'patch') { const a = jack(x.from, 'out'), b = jack(x.to, 'in'); C.exec('design.wire', { from: a.node, out: a.port, to: b.node, in: b.port }); }
+          if (x.do === 'knob') { const q = A.roomKnob(x.module, x.knob); C.exec('design.param', { id: q.node, name: q.param, value: x.value }); }
+        }
+        assert(A.roomMet(), 'step ' + (k + 1) + ' met by what it shows: ' + spec.lesson[k].goal);
+        A.roomTick(); assert(U.room.done[k], 'step ' + (k + 1) + ' done'); assert(U.room.praise, 'GOOD and its recap');
+      }
+      const last = spec.lesson.length - 1;
+      assert.strictEqual(U.room.step, last, 'on to the last step'); assert(spec.lesson[last].check.listened > 0 && !A.roomMet(), 'the last step listens, and waits');
+      for (const c of ['921B OSC 3 SAWTOOTH INTO CP3 MIXER IN 3', '904C COUPLER UPPER INTO 904A LOW PASS CV 3', '960 SEQUENCER CLOCK INTO MULTIPLE 1 IN', '911A DELAY OUT 1 INTO 911 ENVELOPE 2 TRIGGER', '914 FILTER BANK OUT INTO 905 REVERB IN']) assert(say().includes(c), 'patched at the end: ' + c);
+      const d = M.song.micro[U.room.prog]; assert(!d.error && d.wave && d.wave.code.length <= window.S88Micro.MAXLIVE, 'the whole patch compiles and runs LIVE');
+    } finally { if (U.room.id) C.exec('room.leave'); A.roomDropTakes('cabinet'); A.setSong(JSON.stringify(start)); if (typeof localStorage !== 'undefined') localStorage.removeItem('s88.rooms'); }
+  };
   T['rooms: every rack room names only jacks and knobs its rack has, and turns knobs within their range'] = async () => {
     const start = V.clone(M.song);
     try {

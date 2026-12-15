@@ -135,5 +135,31 @@ const names = b => b.mods.map(m => m.name);
   ok(early > 1.3 * late, 'SYNC: more crossings a second as the note starts (' + early.toFixed(0) + ') than once envelope 3 has fallen (' + late.toFixed(0) + ')');
 }
 
+// ---- the CABINET studio (ui/spl/studios/cabinet.spl): the 55 half patched, silent until the amplifier has its
+// envelope (step 4), heard from then on, and heard at the end with every step's cables in
+{
+  await C.exec('room.open', { name: 'cabinet' }); H.frames(1);
+  const U = window.S88State.U, spec = A.room(), R = () => A.rackOf(A.roomRack(), 'VOICE');
+  const jack = (name, dir) => { for (const m of R().modules) if (name.startsWith(m.name + ' ')) { const j = m.jacks.find(x => x.dir === dir && x.name === name.slice(m.name.length + 1)); if (j) return j; } throw Error('no jack ' + name); };
+  const doStep = k => { for (const x of spec.lesson[k].show) {
+    if (x.do === 'patch') { const a = jack(x.from, 'out'), b = jack(x.to, 'in'); C.exec('design.wire', { from: a.node, out: a.port, to: b.node, in: b.port }); }
+    if (x.do === 'knob') { const q = A.roomKnob(x.module, x.knob); C.exec('design.param', { id: q.node, name: q.param, value: x.value }); } } A.roomTick(); };
+  const now = () => { H.frames(1); const s = V.clone(M.song); return s; };
+  const x0 = await hear(now(), { secs: 1.5 });
+  ok(rms(x0, 0.1, 1.5) < 0.001, 'CABINET studio: silent as it opens (' + rms(x0, 0.1, 1.5).toFixed(5) + ')');
+  for (let k = 0; k < 3; ++k) doStep(k);
+  ok(rms(await hear(now(), { secs: 1.5 }), 0.1, 1.5) < 0.001, 'CABINET studio: still silent with the path to the amplifier made, its CV empty');
+  doStep(3);
+  const x4 = await hear(now(), { secs: 1.5 });
+  ok(U.room.step === 4 && rms(x4, 0.1, 1.5) > 0.01, 'CABINET studio: heard once envelope 1 opens the amplifier (step 4): ' + rms(x4, 0.1, 1.5).toFixed(4));
+  for (let k = 4; k < spec.lesson.length - 1; ++k) doStep(k);
+  const d = M.song.micro[U.room.prog], xe = await hear(now(), { secs: 3 });
+  ok(U.room.step === spec.lesson.length - 1 && !d.error && d.wave.code.length <= MC.MAXLIVE, 'CABINET studio: every step done, the patch LIVE in ' + d.wave.code.length + ' instructions');
+  ok(rms(xe, 0.1, 3) > 0.01, 'CABINET studio: heard with every cable in: ' + rms(xe, 0.1, 3).toFixed(4));
+  const z = []; for (let k = 0; k < 12; ++k) z.push(ups(xe, 0.2 + k * 0.2, 0.4 + k * 0.2));
+  ok(Math.max(...z) > 1.3 * Math.min(...z), 'CABINET studio: the sequencer walks the pitch (crossings a second, a fifth of a second at a time: ' + Math.min(...z).toFixed(0) + ' to ' + Math.max(...z).toFixed(0) + ')');
+  C.exec('room.leave'); A.roomDropTakes('cabinet');
+}
+
 console.log('cabinet racks: ' + passed + ' checks passed');
 process.exit(0);

@@ -8020,6 +8020,36 @@ high pass, the coupled band and notch, the bands fixed in Hz, the sequencer step
 trigger delay, the switch's 24 stages, the cabinet whole). Levels are heard as pitch (a CV into FREQ): a LIVE voice is
 made as loud as its print, so loudness does not compare across designs.
 
+**49.8 THE CABINET SYSTEMS and the CABINET studio** (2026-12-15). `cabinet-systems.spl` (use "cabinet-systems")
+builds each of the three cabinets the panels were sold in with one word, unpatched but for what sat behind the panel
+(a driver's bank, the 962 on its 960, the 904C on its pair), the modules left to right as the panels sat, and returns
+them by short names (`c.osc1`, `c.lp`, `c.env2` ...) to cable as a rack file does. `cabinet15(r)`: fourteen modules,
+the driver and two 921Bs, a 921, noise, a CP3, the 904A, two 911s, the 911A, a 902, the 995, a multiple and the 951.
+`cabinet35(r)`: twenty-six, adding a third 921B and a second 921, the 901, a second CP3, the 904B and 904C, the 907,
+a third 911, a second 902, a second multiple, the 905 and the 956. `cabinet55(r, rate)`: thirty, adding the 960 and
+962, the 961, the 984, the 914 and the 912. Its helpers: `unpatch(jack)`, `cabnode(module, part)` (a module's node by
+name, to set a knob), `seqrow(row, tune)` (a 960 row's eight knobs) and `ladderalone(c, cutoff, regen)` (the 904A
+out of the coupler). Which modules each cabinet held follows the catalogues as remembered, not checked against one.
+
+Racks, each run from an empty machine (node tools/spl.js ui/spl/racks/NAME.spl): `cabinet-15`, `cabinet-35` and
+`cabinet-55`, each patched as a default voice, and five classic patches on the 55: `cabinet-55-bass` (three
+oscillators a few cents apart into the ladder alone), `-sequence` (the 960's three rows through the 962 as 24 stages,
+the clock firing both envelopes), `-drone` (the bank and pink noise through the 914 with three bands up, an LFO
+swelling it), `-burble` (a SAMPLE HOLD from `east.spl` into the ringing ladder, the 960's clock firing the envelope)
+and `-sync` (a 921 hard synced to the bank, its pitch swept by an envelope).
+
+The CABINET studio (`ui/spl/studios/cabinet.spl`, a rack room) opens the 55 with the lesson's cables pulled out, the
+keyboard's GATE firing the envelopes through MULTIPLE 1 and the amplifier going straight to the 905, and teaches the
+patch in sixteen steps while the note goes round: an oscillator into the mixer, the mixer into the 904A, the 904A into
+the 902, envelope 1 on the 902's CV (the first sound), envelope 2 on the cutoff and its T2 made short, the other two
+oscillators and their detuning, the 904B before the 904C, the coupler's two cutoffs and its band swept, the 960 into
+the driver, its clock into the multiple, the 911A delaying the filter's envelope, the 914 after the amplifier, and a
+last step that only listens and waits for NEXT. The room's words were enough: `patched`, `turned`, `both`, `listened`.
+Tests: `tests/cabinet-racks.test.mjs` (each rack compiled LIVE and heard through the browser's engine: the bass's
+beating, the sequence's stages from three rows, the drone's bands lifting the same Hz at two keys, the burble's
+brightness jumping, the sync lead repeating at the key's period while its sweep falls; the studio silent as it opens,
+heard from step 4, heard and stepping with every cable in) and the UI test `rooms: CABINET ...`.
+
 ## 50. THE LIBRARY of themes and drum patterns (2026-12-11, roadmap 3)
 
 The factory's patterns, to pick from: every drum pattern of the 516 genres (307 different ones: a pattern many genres
