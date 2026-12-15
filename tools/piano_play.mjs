@@ -14,6 +14,11 @@
 //   unacorda  the passage's first four bars twice, softer (melody 60, chords 40): the soft pedal up, then down
 //   sostenuto a low A1 and A2 held by the sostenuto (CC66) while staccato chords above it stay dry, then the
 //             sostenuto lifted under a last chord
+//   beats     (THE UNISONS, docs/PIANO.md 9.15) C2, C3, G3, C4, E4, G4, C5, G5 and C6 at velocity 80, each held 12 s:
+//             the unisons' characters one after another
+//   balance   the passage's two hands rendered apart and then together: prints the melody's level over the
+//             accompaniment's (RMS over the passage, dB), and plays the passage
+// --engine DIR plays another build of the engine (DIR/s88engine.js and .wasm: an earlier commit's, for a before)
 // --split also writes each part on its own, OUT less .wav plus -notes.wav and so on. The engine is driven the way
 // tools/wind_measure.mjs render() drives it: s88_midi with 0x90 (key down), 0x80 (key up) and 0xB0 64 (the sustain
 // pedal), then s88_out_left and s88_out_right a block. It prints how long each part took to render.
@@ -39,7 +44,8 @@ const PARTS = String(opt.part ?? 'notes,passage,staccato,repeat').split(',');
 
 // ---- the engine ------------------------------------------------------------------------------------------------------
 const require = createRequire(import.meta.url);
-const m = await require(join(root, 'ui/s88engine.js'))({ wasmBinary: readFileSync(join(root, 'ui/s88engine.wasm')), print() {}, printErr() {} });
+const ENG = opt.engine ? resolve(opt.engine) : join(root, 'ui'); // (THE UNISONS: --engine)
+const m = await require(join(ENG, 's88engine.js'))({ wasmBinary: readFileSync(join(ENG, 's88engine.wasm')), print() {}, printErr() {} });
 const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
 m._s88_init(RATE, BLOCK);
 {
@@ -106,6 +112,19 @@ const PART = {
     for (const k of [33, 48, 60, 72, 84, 96]) for (const v of [35, 80, 120]) { e.push(on(t, k, v), off(t + 5, k)); t += 6.5; }
     return render(e, 0.5);
   },
+  beats() {
+    const e = [];
+    let t = 0.2;
+    for (const k of [36, 48, 55, 60, 64, 67, 72, 79, 84]) { e.push(on(t, k, 80), off(t + 12, k)); t += 13.5; }
+    return render(e, 0.5);
+  },
+  balance() {
+    const a = passageEvents(0.3, 8, 52, 78), melody = a.e.filter(([, s, k]) => s === 0xB0 || k >= 64), chords = a.e.filter(([, s, k]) => s === 0xB0 || k < 64);
+    const rms = r => { let s = 0; for (let i = 0; i < r.L.length; ++i) s += r.L[i] * r.L[i] + r.R[i] * r.R[i]; return 10 * Math.log10(s / (2 * r.L.length) + 1e-30); };
+    const mel = rms(render(melody, 3)), acc = rms(render(chords, 3));
+    console.log(`balance: melody ${mel.toFixed(1)} dB, accompaniment ${acc.toFixed(1)} dB, melody over accompaniment ${(mel - acc).toFixed(1)} dB`);
+    return render(a.e, 3);
+  },
   passage() {
     // A minor: Am, F, C, G, Am, Dm, E, Am. Left hand: root, fifth, tenth, fifth in quavers; right hand: a slow melody
     const beat = 60 / 66, chords = [[45, 52, 60], [41, 48, 57], [36, 43, 52], [43, 50, 59], [45, 52, 60], [38, 45, 53], [40, 47, 56], [45, 52, 57]];
@@ -169,7 +188,7 @@ function wav(L, R) {
 }
 const gap = Math.round(2 * RATE), pieces = [];
 for (const name of PARTS) {
-  if (!PART[name]) { console.error('piano_play: no part named ' + name + ' (notes, passage, staccato, repeat, unacorda, sostenuto)'); process.exit(2); }
+  if (!PART[name]) { console.error('piano_play: no part named ' + name + ' (notes, passage, staccato, repeat, unacorda, sostenuto, beats, balance)'); process.exit(2); }
   const r = PART[name]();
   let peak = 0;
   for (let i = 0; i < r.L.length; ++i) peak = Math.max(peak, Math.abs(r.L[i]), Math.abs(r.R[i]));

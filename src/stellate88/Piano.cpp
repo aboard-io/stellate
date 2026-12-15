@@ -21,6 +21,10 @@
 #include <cmath>
 #include <cstdint>
 #include <cstring>
+#ifdef PIANO_FIT
+#include <cstdlib>
+#include <string>
+#endif
 
 namespace s88 {
 namespace piano {
@@ -77,7 +81,10 @@ const Knot B3[] = { { 21, 6.11e-9 }, { 28, 3.05e-9 }, { 36, 1.97e-9 }, { 45, 2e-
 const Knot EPS[] = { { 21, 0.842 }, { 28, 0.676 }, { 33, 0.565 }, { 36, 0.203 }, { 39, 0.303 }, { 45, 0.376 }, { 48, 0.562 }, { 54, 0.578 }, { 57, 0.631 }, { 60, 1.42 }, { 63, 1.41 }, { 69, 0.96 }, { 72, 0.83 }, { 81, 1.15 }, { 90, 2.43 }, { 99, 5.42 }, { 108, 10.7 } };
 // the horizontal polarisation's share of the blow (the hammer is never quite square to the string)
 // (THE STRING, docs/PIANO.md 9.12: per key, the aftersound's level on a grid against the recording)
-const Knot HORIZ[] = { { 21, 0.988 }, { 22, 1 }, { 24, 1.01 }, { 33, 0.962 }, { 36, 0.163 }, { 39, 0.0981 }, { 45, 0.0645 }, { 48, 0.152 }, { 54, 0.103 }, { 57, 0.152 }, { 60, 0.0645 }, { 63, 0.0986 }, { 69, 0.159 }, { 72, 0.404 }, { 78, 0.965 }, { 81, 0.409 }, { 84, 0.406 }, { 87, 0.979 }, { 93, 1.01 }, { 96, 1 }, { 105, 0.993 }, { 108, 0.627 } };
+// (THE UNISONS, 9.15: 45 and 54 to 63 solved again against the recording's mf aftersound, partials 1 to 4 at 2.5-3.5 s
+// re their peak, 57 and 60 between its mf and ff (57 held lower: over 0.25 its partial 1's slope over 1-3 s at ff goes flat): the grid's ff windows had left C4's 11 to 16 dB short, under all
+// three recorded grands', the thinness heard at C3 and C4. Was 45 0.0645, 54 0.103, 57 0.152, 60 0.0645, 63 0.0986)
+const Knot HORIZ[] = { { 21, 0.988 }, { 22, 1 }, { 24, 1.01 }, { 33, 0.962 }, { 36, 0.163 }, { 39, 0.0981 }, { 45, 0.0812 }, { 48, 0.152 }, { 54, 0.213 }, { 57, 0.22 }, { 60, 0.2 }, { 63, 0.148 }, { 69, 0.159 }, { 72, 0.404 }, { 78, 0.965 }, { 81, 0.409 }, { 84, 0.406 }, { 87, 0.979 }, { 93, 1.01 }, { 96, 1 }, { 105, 0.993 }, { 108, 0.627 } };
 // how unevenly the hammer meets the strings of a unison (its parts the strings' own motions, apart from the in-phase)
 const Knot UNEVEN[] = { { 21, 0.486 }, { 28, 0.358 }, { 36, 0.23 }, { 45, 0.112 }, { 54, 0.114 }, { 63, 0.194 }, { 72, 0.242 }, { 81, 0.229 }, { 90, 0.244 }, { 99, 0.272 }, { 108, 0.3 } };
 // how the bridge's coupling changes with the partial's frequency: eps x (f / 500 Hz)^this (docs/PIANO.md 10.2)
@@ -157,7 +164,9 @@ const Knot BOARD[] = { { 21, 3.57 }, { 28, 2.61 }, { 36, 1.54 }, { 45, 0.438 }, 
 // the hammer's speed, m/s, at the velocities of pp (33), mf (80) and ff (112): hammerSpeed() runs through them
 // (9.14: SPEED_PP at 108 0.36, from 0.538, by hand, and 105 held where it was: the pp to ff span at C8 read
 // 19.9 dB against the recording's 24.2, now 24.1. Its loss falls too, 27.8 to 26.4)
-const Knot SPEED_PP[] = { { 21, 0.25 }, { 28, 0.232 }, { 36, 0.252 }, { 45, 0.297 }, { 54, 0.343 }, { 63, 0.369 }, { 72, 0.413 }, { 81, 0.508 }, { 90, 0.613 }, { 99, 0.57 }, { 105, 0.549 }, { 108, 0.36 } };
+// (THE UNISONS, 9.15: a knot at 96, 0.35 (the line put 0.584 there), by hand as at 108: the pp to ff span at 96 read 24.7
+// dB against the recording's 32.5)
+const Knot SPEED_PP[] = { { 21, 0.25 }, { 28, 0.232 }, { 36, 0.252 }, { 45, 0.297 }, { 54, 0.343 }, { 63, 0.369 }, { 72, 0.413 }, { 81, 0.508 }, { 90, 0.613 }, { 96, 0.35 }, { 99, 0.57 }, { 105, 0.549 }, { 108, 0.36 } };
 const Knot SPEED_MF[] = { { 21, 0.726 }, { 28, 1.05 }, { 36, 1.32 }, { 45, 1.23 }, { 54, 1.01 }, { 63, 0.912 }, { 72, 0.919 }, { 81, 0.912 }, { 90, 0.871 }, { 99, 0.987 }, { 108, 1.38 } };
 const Knot SPEED_FF[] = { { 21, 3.35 }, { 28, 3.32 }, { 36, 2.99 }, { 45, 2.96 }, { 54, 3.13 }, { 63, 3.06 }, { 72, 2.67 }, { 81, 2.22 }, { 90, 1.86 }, { 99, 1.89 }, { 108, 2.15 } };
 
@@ -223,7 +232,10 @@ const Knot TUNE_EXTRA[] = { { 21, 10.3 }, { 28, 10.7 }, { 36, -9.1 }, { 45, -6.1
 // the top's level, dB over GAIN: the recording's level against C4 (0-1 s RMS and peak, averaged), its fall past 6 dB
 // under the middle halved, so the top keeps its place in a mix (docs/PIANO.md 9.10). (9.14: set again by the same rule
 // after THE STRING made the middle quieter: 87 to 99 had come out 2 to 9 dB over it, 104 to 107 2 to 4 under)
-const Knot LOUD_TOP[] = { { 21, 0 }, { 81, 0 }, { 84, 3 }, { 87, 6 }, { 93, 1.3 }, { 96, 3.9 }, { 99, 7.8 }, { 104, 13.8 }, { 108, 13 } };
+// (THE UNISONS, 9.15: the owner heard the high middle too quiet. 93 to 99 raised 3.4 to 4.4 dB, to the three recorded
+// grands' mean balance against C4 at mf (RMS 0-1 s: 93 -8.3, 96 -8.8; REF GRAND's own -11.0 and -13.4, SECOND's -12.2,
+// THIRD's -1.8 and -0.8): was 93 1.3, 96 3.9, 99 7.8)
+const Knot LOUD_TOP[] = { { 21, 0 }, { 81, 0 }, { 84, 3 }, { 87, 6 }, { 93, 4.7 }, { 96, 8.3 }, { 99, 11.5 }, { 104, 13.8 }, { 108, 13 } };
 // ---------------------------------------------------------------------------------------------------- (end of THE TWO ENDS)
 // ---------------------------------------------------------------------------------------------------- THE STRING
 // (docs/PIANO.md 9.12, a block of its own.) Solved from the recording's partials, not searched: tools/piano_string.mjs
@@ -240,6 +252,25 @@ const Knot POL_SHARE[] = { { 21, 0.428 }, { 22, 0.292 }, { 24, 0.157 }, { 33, 0.
 const Knot POL_PHASE[] = { { 21, 4.59 }, { 22, 3.12 }, { 24, 1.64 }, { 33, 3.07 }, { 36, 1.59 }, { 39, -0.0213 }, { 45, -1.51 }, { 48, -0.0591 }, { 54, 0.0345 }, { 57, 1.56 }, { 60, 3.17 }, { 63, 4.62 }, { 69, 1.65 }, { 72, 1.54 }, { 78, 1.61 }, { 81, 3.12 }, { 84, 3.13 }, { 87, 1.58 }, { 93, -0.0333 }, { 96, -1.48 }, { 105, -0.434 }, { 108, -0.934 } };
 const Knot HORIZ_Q[] = { { 21, 0 }, { 108, 0 } };
 constexpr int POL_PARTS = 16;
+// ---- THE UNISONS (docs/PIANO.md 9.15): the beating as irregular as a real grand's. Read from the three recorded grands
+// (tools/piano_beats.mjs, keys 33 to 84 at mf): a partial's beat rate scatters about its key's law (POL_HZ x n^POL_Q)
+// by 0.43 to 0.58 in ln, a key's about the trend over the keys by 0.29 to 0.50, the depth by 0.52 to 0.61, and the
+// partials of one key start their beats anywhere (their phases' spread, 1 less the mean resultant length, 0.51 to 0.64:
+// random). The model before this read 0.01 (GRAND 3) and 0.07 (GRAND) in phase spread: every partial rolling together.
+// Each deviate below is the key's own hash, the same every time (the same piano), at its measured size times CONDITION:
+// 1 this piano as measured, 0 every partial on the tables' law (a piano in a showroom's idea of tune), 2 a piano
+// left a few years. No control on the screen yet: the CONDITION axis starts here.
+// UN_KEY_LN applies between the keys a recording read (the tables' knots hold those keys' own measured beat), in full 3
+// keys or more from one; UN_PART_LN to partials 2 up (partial 1 is the table's, where it was read); UN_DEPTH_LN to every
+// partial's share. UN_LOSS: the weaker eigen-polarisation loses this much faster (x 1 + UN_LOSS u, u in 0.5..1.5 by the
+// hash), so a beat's depth falls as the note goes on (Weinreich 1977: the polarisation the bridge holds less firmly
+// rings longer; the recording's C3 and C4 wobble 1 to 1.5 dB at 5 to 20 s, the model's read 4 to 5 with equal losses).
+// UN_STRING_CENTS: each string's partials off its own pitch by this (sd), a partial at a time: the strings' terminations
+// and stiffness differ (Capleton's false beats; Hundley, Benioff and Martin 1978), so each partial of a unison splits
+// its own way. UN_STRIKE: the hammer's small differences from one blow to the next turn where the polarisations stand
+// (radians, sd); seeded by the velocity, so a test that plays the same note gets the same sound
+constexpr double CONDITION = 1;
+constexpr double UN_KEY_LN = 0.4, UN_PART_LN = 0.4, UN_DEPTH_LN = 0.5, UN_LOSS = 0.3, UN_STRING_CENTS = 0.1, UN_STRIKE = 0.25;
 // the touch (startNote): the blow this long after the key is pressed, ms, at pp and at ff, and the finger's knock
 constexpr bool PRE_ON = true;
 constexpr double PRE_MS_PP = 30, PRE_MS_FF = 20, PRE_GAIN = 2.5;
@@ -281,11 +312,38 @@ const Profile REF_GRAND = PIANO_PROFILE;
 #include "PianoProfiles.h"
 const Profile* const PROFILES[] = { &REF_GRAND, &second_grand::PROFILE, &third_grand::PROFILE };
 constexpr int NPROFILES = int(sizeof PROFILES / sizeof PROFILES[0]);
+#ifndef PIANO_FIT
 const Profile& profileOf(int p) { return *PROFILES[std::clamp(p, 0, NPROFILES - 1)]; }
+#else
+// (THE UNISONS, docs/PIANO.md 9.15: the fit's build only. PIANO_SWAP=NAME,NAME... in the environment plays profile 0 with
+// those tables taken from profile PIANO_SWAP_FROM (default 2, THIRD GRAND): which of one grand's differences does what)
+const Profile& profileOf(int p) {
+    static const Profile swapped = [] {
+        Profile q = REF_GRAND;
+        const char* w = std::getenv("PIANO_SWAP");
+        const char* f = std::getenv("PIANO_SWAP_FROM");
+        const Profile& from = *PROFILES[std::clamp(f ? std::atoi(f) : 2, 0, NPROFILES - 1)];
+        if (!w) return q;
+        const std::string names = std::string(",") + w + ",";
+        auto has = [&](const char* n) { return names.find(std::string(",") + n + ",") != std::string::npos; };
+#define PIANO_SWAP1(N) if (has(#N)) q.N = from.N;
+        PIANO_SWAP1(HAMMER_G) PIANO_SWAP1(FELT_P) PIANO_SWAP1(FELT_F1) PIANO_SWAP1(FELT_MU) PIANO_SWAP1(STRIKE_AT) PIANO_SWAP1(SIGMA) PIANO_SWAP1(B3)
+        PIANO_SWAP1(EPS) PIANO_SWAP1(HORIZ) PIANO_SWAP1(UNEVEN) PIANO_SWAP1(EPS_TILT) PIANO_SWAP1(RADIATE_HZ) PIANO_SWAP1(EPS_X) PIANO_SWAP1(EPS_XQ)
+        PIANO_SWAP1(HLOSS) PIANO_SWAP1(HDETUNE) PIANO_SWAP1(DETUNE) PIANO_SWAP1(KNOCK) PIANO_SWAP1(BLOOM) PIANO_SWAP1(BLOOM_MS) PIANO_SWAP1(GAIN)
+        PIANO_SWAP1(BOARD) PIANO_SWAP1(SPEED_PP) PIANO_SWAP1(SPEED_MF) PIANO_SWAP1(SPEED_FF) PIANO_SWAP1(PHANTOM) PIANO_SWAP1(POL_HZ) PIANO_SWAP1(POL_Q)
+        PIANO_SWAP1(POL_SHARE) PIANO_SWAP1(POL_PHASE)
+#undef PIANO_SWAP1
+        return q;
+    }();
+    return p <= 0 ? swapped : *PROFILES[std::clamp(p, 0, NPROFILES - 1)];
+}
+#endif
 // ---------------------------------------------------------------------------------------------------- (end of PROFILES)
 
 uint32_t mix(uint32_t x) { x ^= x >> 16; x *= 0x7FEB352Du; x ^= x >> 15; x *= 0x846CA68Bu; x ^= x >> 16; return x; }
 double hash01(int a, int b) { return double(mix(uint32_t(a) * 0x9E3779B9u ^ mix(uint32_t(b) + 0x632BE5ABu)) >> 8) / double(1 << 24); }
+// (THE UNISONS) a normal deviate from the hash (Box and Muller)
+double hashN(int a, int b) { const double u = std::max(hash01(a, b), 1e-7), v = hash01(a, b + 7919); return std::sqrt(-2 * s88m::log(u)) * s88m::cos(2 * PI * v); }
 
 // ---------------------------------------------------------------------------------------------------- complex numbers
 // (our own: std::complex's sqrt and division call the platform's maths, and the engine computes alike everywhere)
@@ -360,6 +418,7 @@ struct Note {
     bool knocked;
     float vStrike;             // (THE PEDALS) the hammer's speed at the blow, m/s: the swing the damper meets
     float bodyKnob;            // (THE PEDALS) BODY, 0..1
+    int strike;                // (THE UNISONS) the blow's own seed: its velocity, 0..127
 };
 static_assert(sizeof(Note) <= sizeof(float) * kind::memLen, "a note fits the operator's memory");
 
@@ -421,6 +480,7 @@ void startNote(kind::Mem m, const kind::Ctl& c, bool unaCorda, int profile = 0) 
     if (fit::over.speed == fit::over.speed) n.vh = fit::over.speed;
 #endif
     n.vStrike = float(n.vh); // (THE PEDALS)
+    n.strike = int(std::clamp(double(c.vel), 0.0, 1.0) * 127 + 0.5); // (THE UNISONS)
     n.yh = 0;
     // the partials below 0.45 of the rate, at most MAXN, and as many as the eigenmodes have room for
     const int cap = std::min(MAXN, MAXM / (d.strings + 1));
@@ -627,7 +687,10 @@ void freeStrings(Note& n) {
         // (Sherman and Morrison). Worked in u = (s - mean) / scale so the numbers are near one
         Cx dd[NV], a0[NV];
         Cx mean {};
-        for (int s = 0; s < S; ++s) { dd[s] = { -sig, wn * s88m::pow(2.0, cents[s] / 1200) }; a0[s] = hit[s] * A; mean = mean + dd[s]; }
+        for (int s = 0; s < S; ++s) { // (THE UNISONS: each string's partial its own way off the string's pitch)
+            const double c = cents[s] + (S > 1 ? (i ? 1.0 : d.unW) * CONDITION * UN_STRING_CENTS * hashN(key * 7 + s, 200 + i) : 0.0);
+            dd[s] = { -sig, wn * s88m::pow(2.0, c / 1200) }; a0[s] = hit[s] * A; mean = mean + dd[s];
+        }
         mean = (1.0 / S) * mean;
         double scale = std::sqrt(norm2(eps)) * S;
         for (int s = 0; s < S; ++s) scale = std::max(scale, std::sqrt(norm2(dd[s] - mean)));
@@ -693,8 +756,14 @@ void freeStrings(Note& n) {
             n.damp[nm] = float(DAMPER_H); // (the damper holds the horizontal motion less: the bass's residue. THE PEDALS: fitted)
             ++nm;
             if (i < POL_PARTS && d.polShare > 0 && d.polHz > 0) {
-                const double split = 2 * PI * d.polHz * (d.polQ != 0 ? s88m::pow(k, d.polQ) : 1.0) * n.bend;
-                const Cx p2 = cexp((1.0 / sr) * Cx { -sh, lam.i + split }), z2 = d.polShare * (z * Cx { s88m::cos(d.polPhase), s88m::sin(d.polPhase) });
+                // (THE UNISONS: each partial's own split, depth, phase and loss, the key's hash; the blow's own turn)
+                const int seed = key * 131 + i;
+                const double own = i ? s88m::exp(CONDITION * UN_PART_LN * hashN(seed, 51)) : 1.0;
+                const double share = std::min(0.95, d.polShare * s88m::exp((i ? CONDITION : d.unW) * UN_DEPTH_LN * hashN(seed, 53))); // (partial 1: as read, at a key the recording has)
+                const double ph = d.polPhase + (i ? CONDITION * PI * (2 * hash01(seed, 55) - 1) : 0.0) + CONDITION * UN_STRIKE * hashN(seed * 131 + n.strike, 57);
+                const double sh2 = sh * (1 + CONDITION * UN_LOSS * (0.5 + hash01(seed, 59)));
+                const double split = 2 * PI * d.polHz * (d.polQ != 0 ? s88m::pow(k, d.polQ) : 1.0) * own * n.bend;
+                const Cx p2 = cexp((1.0 / sr) * Cx { -sh2, lam.i + split }), z2 = share * (z * Cx { s88m::cos(ph), s88m::sin(ph) });
                 n.zr[nm] = float(z2.r); n.zi[nm] = float(z2.i); n.pr[nm] = float(p2.r); n.pi[nm] = float(p2.i);
                 n.damp[nm] = float(DAMPER_H); // (THE MERGE, 9.14: the second eigen-polarisation is a horizontal motion too: the
                 ++nm;                         // damper holds it as it holds the first. It had the old 0.35, and held the release)
@@ -905,7 +974,7 @@ void render(Note& n) {
         const float x = out[t];
         const float hp = n.hpB0 * x + n.hpB1 * n.hpX1 + n.hpB2 * n.hpX2 + n.hpA1 * n.hpY1 + n.hpA2 * n.hpY2;
         n.hpX2 = n.hpX1; n.hpX1 = x; n.hpY2 = n.hpY1; n.hpY1 = kind::snap0(hp);
-        const float bx = hp, bx2 = n.bX2; // (THE TWO ENDS: the knock is measured as it reaches the listener, the board's low modes in it already: it no longer drives them)
+        const float bx = hp, bx2 = n.bX2; // (THE TWO ENDS: the knock is measured as it reaches the listener, the board's low modes in it already: it no longer drives them) // (THE TWO ENDS: the knock is measured as it reaches the listener, the board's low modes in it already: it no longer drives them)
         n.bX2 = n.bX1; n.bX1 = bx;
         float body = 0;
         for (int j = 0; j < NBODY; ++j) {
@@ -1136,6 +1205,14 @@ Key design(double key, const Settings& s) {
     d.polShare = lin(P.POL_SHARE, k);
     d.horizQ = lin(P.HORIZ_Q, k);
     d.polPhase = lin(P.POL_PHASE, k);
+    { // (THE UNISONS, docs/PIANO.md 9.15) between the keys the recording read, a key's own beat about the tables' trend
+        double nearest = 99;
+        for (int i = 0; i < P.POL_HZ.n; ++i) nearest = std::min(nearest, std::fabs(k - P.POL_HZ.t[i].k));
+        const double w = CONDITION * std::min(1.0, nearest / 3);
+        d.unW = w;
+        d.polHz *= s88m::exp(w * UN_KEY_LN * hashN(kr, 41));
+        d.polPhase += w * PI * (2 * hash01(kr, 43) - 1);
+    }
 #ifdef PIANO_FIT
     {
         const fit::Over& o = fit::over;

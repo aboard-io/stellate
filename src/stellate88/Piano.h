@@ -77,6 +77,7 @@ struct Key {
     double polShare;// the weaker eigen-polarisation's level against the stronger, as the board hears it
     double horizQ;  // the aftersound's level by partial: horiz x n^this
     double polPhase;// the eigen-polarisations' phase against each other as the hammer leaves, radians
+    double unW;     // (THE UNISONS, docs/PIANO.md 9.15) how far the key is from one the recording read, 0..1 (x CONDITION): its share of the scatter
     int profile;    // (PROFILES) the tables it was built from
 };
 

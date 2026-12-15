@@ -22,6 +22,9 @@
 //            again. Without it the top's keys, each fitted alone, disagree and the spline between them fits none
 //   balance  rebuilt, evaluated (<profile>-mid), GAIN from the takes' peaks, evaluated again (<profile>-after)
 //   report   the losses, fitted and held-out keys, start against after
+//   string   (THE UNISONS, docs/PIANO.md 9.15) the polarisations' tables, POL_HZ, POL_Q, POL_SHARE and POL_PHASE, from the
+//            set's own ff takes as the reference grand's were (tools/piano_string.mjs: each partial's aftersound and beat
+//            read, --solve on the profile's own modes, --smooth --per-key). Before it a profile had the reference's beat
 // WORK defaults to piano-fit-cache/sets two folders above DIR (beside the fit's own cache). Nothing of the
 // recordings is written into the repository: only the profile's tables, which are physics.
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -55,7 +58,7 @@ if (!set || !opt.dir) { console.log('usage: node tools/piano_profile.mjs --set '
 set.dir = resolve(opt.dir);
 const WORK = resolve(opt.work ?? join(dirname(dirname(set.dir)), 'piano-fit-cache/sets'));
 const TAKES = join(WORK, opt.set), SURVEY = join(WORK, opt.set + '.survey.json'), P = set.profile;
-const STEPS = ['prepare', 'survey', 'clean', 'start', 'fit', 'write', 'refit', 'balance', 'report'];
+const STEPS = ['prepare', 'survey', 'clean', 'start', 'fit', 'write', 'refit', 'balance', 'report', 'string'];
 const from = STEPS.indexOf(opt.from ?? 'prepare'), want = s => (opt.only ? opt.only === s : STEPS.indexOf(s) >= from);
 const node = (...a) => { const t = Date.now(); console.log('> node ' + a.join(' ')); const r = spawnSync('node', a, { cwd: ROOT, stdio: 'inherit' }); if (r.status) throw new Error(a[0] + ' failed'); console.log(`  (${((Date.now() - t) / 1000).toFixed(0)} s)`); };
 const fitArgs = ['--ref', TAKES, '--survey', SURVEY, '--source', set.name, '--profile', P, ...(opt.jobs ? ['--jobs', String(opt.jobs)] : [])];
@@ -151,4 +154,28 @@ if (want('report')) {
   for (const r of after) console.log(`${String(r.key).padStart(3)} ${r.held ? 'held' : '    '}  ${start.find(x => x.key === r.key)?.loss.toFixed(2).padStart(6)}  ${(fit.find(x => x.key === r.key)?.loss ?? NaN).toFixed(2).padStart(6)}  ${r.loss.toFixed(2).padStart(6)}`);
   console.log(`mean, fitted keys: ${mean(start, false).toFixed(2)} with the reference grand's tables, ${fit.length ? mean(fit, false).toFixed(2) : '-'} fitted alone, ${mean(after, false).toFixed(2)} as the profile`);
   console.log(`mean, held-out keys: ${mean(start, true).toFixed(2)} with the reference grand's tables, ${mean(after, true).toFixed(2)} as the profile`);
+}
+
+// ---- string: the polarisations, read from the set's takes (THE UNISONS) ------------------------------------------------
+if (want('string')) {
+  const { readNote } = await import('./piano_string.mjs');
+  const { refRead } = await import('./piano_measure.mjs');
+  const { writeProfile } = await import('./piano_fit.mjs');
+  const ref = {};
+  for (const f of readdirSync(TAKES).filter(f => f.startsWith('Piano.ff.'))) {
+    const m = /^([A-G])(b?)(-?\d)$/.exec(f.split('.')[2]);
+    if (!m) continue;
+    const key = 12 * (+m[3] + 1) + NOTE[m[1]] - (m[2] ? 1 : 0);
+    const a = refRead({ file: join(TAKES, f) });
+    ref[key] = readNote(a.x, a.rate, key, { parts: 6, t1: Math.min(a.x.length / a.rate - 3, 16) });
+  }
+  const refFile = join(WORK, opt.set + '.string.json'), solved = join(WORK, opt.set + '.solved.json'), sm = join(WORK, opt.set + '.pol.json');
+  writeFileSync(refFile, JSON.stringify(ref));
+  const env = { ...process.env, PIANO_PROFILE: String(Object.keys(SETS).indexOf(opt.set) + 1) };
+  const run = (...a) => { console.log('> node ' + a.join(' ')); const r = spawnSync('node', a, { cwd: ROOT, stdio: 'inherit', env }); if (r.status) throw new Error(a[0] + ' failed'); };
+  run('tools/piano_string.mjs', '--solve', refFile, '--out', solved);
+  run('tools/piano_string.mjs', '--smooth', solved, '--per-key', '--only', 'polHz,polQ,polShare,polPhase', '--json', sm);
+  const t = JSON.parse(readFileSync(sm, 'utf8')), NAME = { polHz: 'POL_HZ', polQ: 'POL_Q', polShare: 'POL_SHARE', polPhase: 'POL_PHASE' };
+  writeProfile(Object.fromEntries(Object.entries(t).map(([a, knots]) => [NAME[a], { knots: knots.map(([k, v]) => [k, +v.toPrecision(3)]) }])), P);
+  console.log(`${set.name}: POL_HZ, POL_Q, POL_SHARE and POL_PHASE written to ${P}`);
 }

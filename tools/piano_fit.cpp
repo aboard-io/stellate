@@ -1017,6 +1017,7 @@ int joint(const char* listPath, int gens) {
 int main(int argc, char** argv) {
     if (argc < 3) { std::fprintf(stderr, "usage: piano_fit fit|eval|wav JOB [generations | OUT]\n"); return 1; }
     const std::string what = argv[1];
+    if (const char* e = std::getenv("PIANO_PROFILE")) gProfile = std::atoi(e); // (THE UNISONS, 9.15: note, modes and level for a profile)
     if (what == "level") { // key vel: the tables' note, its peak and the RMS of its first second, dB (MODEL GRAND's level kept)
         const int key = std::atoi(argv[2]);
         const std::vector<float> y = render(key, std::atof(argv[3]) / 127, 1.0);
@@ -1034,7 +1035,9 @@ int main(int argc, char** argv) {
         return 0;
     }
     if (what == "design") { // (THE STRING) key: the tables' physics at a key, one JSON line (tools/piano_string.mjs --solve starts there)
-        const piano::Key d = piano::design(std::atof(argv[2]), piano::Settings {});
+        piano::Settings st;
+        st.profile = gProfile; // (THE UNISONS: PIANO_PROFILE)
+        const piano::Key d = piano::design(std::atof(argv[2]), st);
         std::printf("{\"key\":%g,\"strings\":%d,\"sigma\":%.6g,\"b3\":%.6g,\"eps\":%.6g,\"epsTilt\":%.6g,\"horiz\":%.6g,\"hloss\":%.6g,\"uneven\":%.6g,\"epsX\":%.6g,\"epsXq\":%.6g,"
                     "\"polHz\":%.6g,\"polQ\":%.6g,\"polShare\":%.6g,\"horizQ\":%.6g,\"polPhase\":%.6g,\"detune\":%.6g,\"hdetune\":%.6g,\"B\":%.6g,\"cents\":%.6g}\n",
                     d.key, d.strings, d.sigma, d.b3, d.eps, d.epsTilt, d.horiz, d.hloss, d.uneven, d.epsX, d.epsXq, d.polHz, d.polQ, d.polShare, d.horizQ, d.polPhase,
@@ -1048,10 +1051,10 @@ int main(int argc, char** argv) {
         c.pos = c.posY = c.posZ = 64.f / 127; c.held = true;
         std::memset(voice.buf, 0, sizeof voice.buf); std::memset(voice.st, 0, sizeof voice.st);
         kind::Mem m { voice.buf, voice.st };
-        kind::GRAND.start(m, c);
+        const kind::Model& GR = modelOf(gProfile); GR.start(m, c);
         std::vector<piano::fit::FreeMode> fm(1024);
         double floor = 0; int next = 0, nm = 0;
-        for (int i = 0; i < int(0.1 * SR) && !nm; ++i) { if (i % 128 == 0) kind::GRAND.block(m, c); kind::GRAND.tick(m, 0); nm = piano::fit::freeModes(voice.buf, fm.data(), int(fm.size()), floor, next); }
+        for (int i = 0; i < int(0.1 * SR) && !nm; ++i) { if (i % 128 == 0) GR.block(m, c); GR.tick(m, 0); nm = piano::fit::freeModes(voice.buf, fm.data(), int(fm.size()), floor, next); }
         for (int k = 0; k < nm; ++k) {
             const std::complex<double> p(fm[k].pr, fm[k].pi), cc(fm[k].cr, fm[k].ci);
             std::printf("%.4f %.3f %.2f\n", std::arg(p) * SR / TWO_PI, -20 * std::log10(std::abs(p)) * SR, 20 * std::log10(std::abs(cc) + 1e-30));
