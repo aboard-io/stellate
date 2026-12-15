@@ -70,6 +70,12 @@ C.defs('global', [
     tip: () => 'Start-up screen: ' + { full: 'memory test and every part', short: 'every part, no memory test', off: 'off' }[BS.mode()] + '. Click for the next',
     gen: (c, r) => (r() < 0.5 ? {} : { value: BS.MODES[Math.floor(r() * 3)] }),
     run: (c, a) => { const m = BS.MODES.includes(a.value) ? /** @type {BootMode} */ (a.value) : BS.MODES[(BS.MODES.indexOf(BS.mode()) + 1) % 3]; BS.setMode(m); Host.say('Start-up screen: ' + BS.NAMES[m] + ', from the next start'); } },
+  // the look (ui/os/toolkit/gfx.js G.look): PIXEL, the pixel fonts and lines on the dot grid, or SMOOTH, the system's
+  // sans and lines drawn smooth; at once, and kept. Each press the other
+  { id: 'setup.look', args: { value: 'str?' }, label: () => 'LOOK: ' + G.look.toUpperCase(), noIcon: 'a setting: its label',
+    tip: () => G.look === 'smooth' ? 'Smooth type and lines. Click for the pixel look' : 'Pixel type and lines. Click for the smooth look',
+    gen: (c, r) => (r() < 0.5 ? {} : { value: G.LOOKS[Math.floor(r() * 2)] }),
+    run: (c, a) => { G.setLook(G.LOOKS.includes(/** @type {Look} */ (a.value)) ? String(a.value) : G.look === 'smooth' ? 'pixel' : 'smooth'); } },
   // tracks
   
   
@@ -116,7 +122,7 @@ function frontPanel() {
   K.region(lx, y, 84, h, { id: 't.posr', tip: 'Bar, beat, sixteenth. ' + st.state + (M.pluginSettings && M.pluginSettings.syncToHost && M.plugin ? ', synced to the host' : '') });
   f.take(2);
   K.field('t.bpm', f.take(72), y, 72, h, C.bind('song.bpm', {}, { label: 'BPM' }));
-  K.field('t.swing', f.take(78), y, 78, h, C.bind('song.swing', {}, { label: 'SWING' }));
+  { const sw = Math.max(78, Math.ceil(G.tw('SWING', 'ui')) + 6 + Math.ceil(G.tw('00%', 'ui')) + 16); K.field('t.swing', f.take(sw), y, sw, h, C.bind('song.swing', {}, { label: 'SWING' })); } // (its words and its value: the look's font may be wider)
   K.pick('t.key', f.take(62), y, 62, h, Object.assign(C.bind('song.key', {}, { label: 'KEY' }), { cols: 2 }));
   K.pick('t.scale', f.take(104), y, 104, h, /** @type {PickOpts} */ (Object.assign(C.bind('song.scale'), { menuW: 140 }))); // (no short: its label is none)
   f.take(2);

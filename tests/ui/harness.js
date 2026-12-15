@@ -28,7 +28,15 @@ function boot(opts = {}) {
     },
     set(t, k, v) { if (k === 'font') curFont = v; t[k] = v; return true; },
   });
+  // SMOOTH's system sans (gfx.js G.SMOOTH_BY_D): each character's advance as Chrome measured it on a Mac (SF Pro, the
+  // widest of the stack), per weight and size (tests/ui/fonts/sans-widths.json, hundredths of a pixel). Summed, without
+  // the kerning, which only narrows: the lints see a string no narrower than it draws
+  const sans = JSON.parse(fs.readFileSync(path.join(__dirname, 'fonts/sans-widths.json'), 'utf8'));
+  const sansAt = new Map(String(sans.cps).split(',').map((c, i) => [+c, i]));
+  const sansWidth = (s, wt, px) => { const k = sans.w[wt + '/' + px] ? wt + '/' + px : Object.keys(sans.w).find(q => q.startsWith(wt + '/')) || Object.keys(sans.w)[0]; const tab = sans.w[k], sc = px / +k.split('/')[1];
+    let w = 0; for (const ch of s) { const i = sansAt.get(ch.codePointAt(0)); w += i == null ? 60 * px : tab[i] * sc; } return w / 100; };
   function measureCss(s, css) {
+    { const m = /^(\d+) (\d+(?:\.\d+)?)px -apple-system/.exec(css || ''); if (m) return sansWidth(s, +m[1], +m[2]); }
     const m = /(\d+(?:\.\d+)?)px\s+"([^"]+)"/.exec(css || ''); if (!m) return s.length * 7;
     const px = +m[1], fam = m[2];
     const f = fam === 'Departure Mono' ? fonts.dep : fam === 'Silkscreen' ? fonts.silk : fonts.pix;
@@ -266,6 +274,7 @@ function boot(opts = {}) {
     H.statusCur = undefined; H.statusPatch = undefined; H.replyOverride = undefined; spy = null;
     St.reset(); U.transport = X.initial();
     if (M.cards) for (const k of Object.keys(M.cards)) delete M.cards[k]; // (a card a test put in: THE GM CARD, section 58)
+    if (H.G.look !== 'pixel') H.G.setLook('pixel', false); // (a test that turned SMOOTH on and failed before it turned it off)
     try { localStorage.removeItem('s88.boot'); } catch (e) { /* none */ } // (the start-up screen as it starts: a test that stepped it leaves it OFF)
     Doc.load(window.S88Ops.clone(BOOT)); Doc.errors.length = 0; Doc.log = null;
     V.go('notes'); H.frames(1);

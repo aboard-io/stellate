@@ -38,7 +38,7 @@
   {
    "name": "THE SONG",
    "where": "the second row, on the left",
-   "text": "The song's name: click it to type a new one. The disk button saves the song to the disk box. The folder button opens the SONGS menu: NEW SONG, OPEN, SAVE AS, RENAME, EXPORT PNG, IMPORT, LO-RES (a small screen made for a phone) and how the start-up screen shows.",
+   "text": "The song's name: click it to type a new one. The disk button saves the song to the disk box. The folder button opens the SONGS menu: NEW SONG, OPEN, SAVE AS, RENAME, EXPORT PNG, IMPORT, then the display settings.",
    "cmds": [
     "song.name",
     "file.save",
@@ -48,9 +48,17 @@
     "file.saveAs",
     "file.rename",
     "file.export",
-    "file.import",
+    "file.import"
+   ]
+  },
+  {
+   "name": "THE DISPLAY",
+   "where": "the foot of the SONGS menu; in LO-RES, MORE",
+   "text": "LO-RES switches to a small screen made for a phone (HI-RES in MORE switches back). START-UP SCREEN is FULL, SHORT or OFF, from the next start. LOOK is PIXEL, the machine's pixel type and lines on the dot grid, or SMOOTH, the system's type at a size that reads, with smooth lines and curves. Each press the next; each is kept.",
+   "cmds": [
     "view.lores",
-    "setup.boot"
+    "setup.boot",
+    "setup.look"
    ]
   },
   {

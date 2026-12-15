@@ -10,9 +10,9 @@ const clamp = Host.clamp;
 
 // the list: three columns of big buttons, then a row of its own for HI-RES, ABOUT and the start-up screen's setting
 // (each as wide as its words ask: the setting's are the longest, and its width is that of its longest state, so the
-// row does not move when it is pressed)
-LO.add({ key: 'more', name: 'MORE', icon: 'more16', tab: 'more', hi: null, covers: ['view.lores', 'app.about', 'setup.boot'], draw(r) {
-  const cards = LO.cards().filter(p => p.key !== 'more'), rows = Math.ceil(cards.length / 3), mH = (rows + 1) * 28 + 4, x = r.x + 2, w = LO.innerW(r, mH) - 4, cs = K.cols(x, w, ['1fr', '1fr', '1fr'], 2);
+// row does not move when it is pressed); under it the look (PIXEL or SMOOTH), in the first column
+LO.add({ key: 'more', name: 'MORE', icon: 'more16', tab: 'more', hi: null, covers: ['view.lores', 'app.about', 'setup.boot', 'setup.look'], draw(r) {
+  const cards = LO.cards().filter(p => p.key !== 'more'), rows = Math.ceil(cards.length / 3), mH = (rows + 2) * 28 + 4, x = r.x + 2, w = LO.innerW(r, mH) - 4, cs = K.cols(x, w, ['1fr', '1fr', '1fr'], 2);
   LO.scroller('lo.more', { x: r.x, y: r.y, w: r.w, h: r.h }, mH, y0 => {
     cards.forEach((k, i) => { const c = cs[i % 3], y = y0 + 2 + Math.floor(i / 3) * 28, why = k.hi ? V.pageWhy(k.hi) : '';
       LO.btn('lo.more.' + k.key, c[0], y, c[1], 26, { cmd: 'lo.card', args: { card: k.key }, label: k.name, icon: k.icon, inkOff: why ? 'g6' : 'ink' }); });
@@ -20,6 +20,7 @@ LO.add({ key: 'more', name: 'MORE', icon: 'more16', tab: 'more', hi: null, cover
     LO.btn('lo.hires', es[0][0], y1, es[0][1], 26, { cmd: 'view.lores', args: { on: 0 }, label: 'HI-RES', icon: 'pPerform', tip: 'Switch to HI-RES' });
     LO.btn('lo.about', es[1][0], y1, es[1][1], 26, { cmd: 'app.about', label: 'ABOUT' });
     LO.btn('lo.boot', es[2][0], y1, es[2][1], 26, { cmd: 'setup.boot' });
+    LO.btn('lo.look', cs[0][0], y1 + 28, cs[0][1], 26, { cmd: 'setup.look' });
   });
 } });
 

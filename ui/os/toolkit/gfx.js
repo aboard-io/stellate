@@ -17,6 +17,19 @@ G.setMode = m => { const md = G.MODES[m]; if (!md || (m === G.mode && G.W === md
 // LO-RES's grid: its width (320 to 433) and its density (1 or 2)
 G.setLores = (w, d, h = 200) => { G.MODES.lores = [w | 0, h | 0 || 200, d === 1 ? 1 : 2]; if (G.mode === 'lores') G.setMode('lores'); }; // (h: 200, or taller held upright)
 G.dot = () => 1 / G.D; // one dot, in logical pixels
+// The look (a display setting, kept as LO-RES is): PIXEL, the pixel fonts and every line and curve walked onto the dot
+// grid; or SMOOTH, the system's sans and lines, polygons, discs and rings drawn antialiased at the display's
+// resolution. Fills, frames and icons stay on whole pixels in both. G.setLook switches it (and keeps it, s88.look)
+G.LOOKS = ['pixel', 'smooth'];
+const lookStore = () => { try { return typeof localStorage !== 'undefined' ? localStorage : null; } catch (e) { return null; } };
+G.storedLook = () => { const st = lookStore(); let v = null; try { v = st && st.getItem('s88.look'); } catch (e) { /* none */ } return v === 'smooth' ? 'smooth' : 'pixel'; };
+G.look = G.storedLook();
+G.setLook = (l, keep = true) => {
+  const v = l === 'smooth' ? 'smooth' : 'pixel';
+  if (keep) { const st = lookStore(); try { if (st) st.setItem('s88.look', v); } catch (e) { /* private mode */ } }
+  if (v === G.look) return false;
+  G.look = v; G.setFonts(); return true;
+};
 
 // ======================================================================= palette: 256 of 4,096
 // Every colour the screen draws is a 12-bit colour from this table, by name.
@@ -182,6 +195,13 @@ const W1 = wd => Math.max(1, Math.round(wd == null ? 1 : wd * G.D)); // a width 
 // A machine whose video chip has these in its blitter (the native STELLATE 88's VDP-88, src/machine/) rasterises them
 // itself, dot for dot as below, when one dot is one device pixel. Browsers and the plugin never have it.
 const BL = () => (G.S === G.D && typeof window !== 'undefined' && window.S88Blitter) || null;
+// SMOOTH: a path stroked or filled at the display's resolution, through the centres of the dots the pixel walk would
+// take (half a dot in from a coordinate), never thinner than a dot
+const SM = () => G.look === 'smooth';
+/** @param {Colour} c @param {number} wd a width in dots @param {(h: number) => void} path */
+const smStroke = (c, wd, path) => { g.save(); g.strokeStyle = col(c); g.lineWidth = wd / G.D; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); path(0.5 / G.D); g.stroke(); g.restore(); };
+/** @param {number[][]} pts @param {number} h @param {boolean} close */
+const smPath = (pts, h, close) => { g.moveTo(pts[0][0] + h, pts[0][1] + h); for (let i = 1; i < pts.length; ++i) g.lineTo(pts[i][0] + h, pts[i][1] + h); if (close) g.closePath(); };
 /** @param {number[]} a */
 const dts = a => G.D === 1 ? a : a.map(v => v * G.D); // logical coordinates, in dots
 // a line, in logical pixels
@@ -189,6 +209,7 @@ G.line = (x0, y0, x1, y1, c, wd) => {
   wd = W1(wd); const D = G.D;
   if (idt(x0) === idt(x1) && wd === 1) { const a = Math.min(idt(y0), idt(y1)), b = Math.max(idt(y0), idt(y1)); G.fill(idt(x0) / D, a / D, 1 / D, (b - a + 1) / D, c); return; }
   if (idt(y0) === idt(y1) && wd === 1) { const a = Math.min(idt(x0), idt(x1)), b = Math.max(idt(x0), idt(x1)); G.fill(a / D, idt(y0) / D, (b - a + 1) / D, 1 / D, c); return; }
+  if (SM()) { smStroke(c, wd, h => { g.moveTo(x0 + h, y0 + h); g.lineTo(x1 + h, y1 + h); }); return; }
   const b = BL(); if (b) { b.lines(dts([x0, y0, x1, y1]), c, wd, false, 0, 0); return; }
   pxBegin(); pxLine(idt(x0), idt(y0), idt(x1), idt(y1), wd); pxEnd(c);
 };
@@ -198,6 +219,7 @@ G.poly = (pts, c, wd, close = false, fillc = null) => {
   if (fillc) G.fillPoly(pts, fillc);
   if (!c) return;
   wd = W1(wd);
+  if (SM()) { smStroke(c, wd, h => smPath(pts, h, close)); return; }
   const b = BL(); if (b) { b.lines(dts(pts.flat()), c, wd, close, 0, 0); return; }
   pxBegin();
   const P = pts.map(p => [idt(p[0]), idt(p[1])]);
@@ -209,6 +231,7 @@ G.poly = (pts, c, wd, close = false, fillc = null) => {
 G.dots = (pts, c, on = 1, off = 1, wd) => {
   if (pts.length < 2) return;
   wd = W1(wd); on = Math.max(1, Math.round(on * G.D)); off = Math.max(1, Math.round(off * G.D)); // (on and off: logical pixels, as dots)
+  if (SM()) { smStroke(c, wd, h => { g.setLineDash([on / G.D, off / G.D]); g.lineCap = 'butt'; smPath(pts, h, false); }); return; }
   const b = BL(); if (b) { b.lines(dts(pts.flat()), c, wd, false, on, off); return; }
   pxBegin(); let k = 0;
   const P = pts.map(p => [idt(p[0]), idt(p[1])]);
@@ -218,6 +241,7 @@ G.dots = (pts, c, on = 1, off = 1, wd) => {
 // a filled polygon, by scanlines through the centres of the logical pixels
 G.fillPoly = (pts, c) => {
   if (pts.length < 3) return;
+  if (SM()) { g.fillStyle = col(c); g.beginPath(); smPath(pts, 0, true); g.fill(); return; }
   const b = BL(); if (b) { b.fillPoly(dts(pts.flat()), c); return; }
   if (G.D !== 1) pts = pts.map(p => [p[0] * G.D, p[1] * G.D]); // (in dots)
   let y0 = Infinity, y1 = -Infinity; for (const p of pts) { y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
@@ -234,6 +258,7 @@ G.fillPoly = (pts, c) => {
 G.plot = (x, y, c) => G.fill(ip(x), ip(y), 1, 1, c);
 // a filled circle and a ring (or an arc from a0 to a1, clockwise in screen terms), midpoint style
 G.disc = (x, y, r, c) => {
+  if (SM()) { g.fillStyle = col(c); g.beginPath(); g.arc(x, y, Math.max(0.5 / G.D, r), 0, Math.PI * 2); g.fill(); return; }
   const b = BL(), D = G.D; if (b) { b.disc(x * D, y * D, r * D, c); return; }
   x *= D; y *= D; r *= D; // (in dots)
   pxBegin(); const R = Math.max(0.5, r);
@@ -242,6 +267,7 @@ G.disc = (x, y, r, c) => {
 };
 G.ring = (x, y, r, c, wd, a0 = 0, a1 = Math.PI * 2) => {
   wd = W1(wd); const D = G.D;
+  if (SM()) { const full = a1 - a0 >= Math.PI * 2 - 1e-6; smStroke(c, wd, () => { if (full) g.arc(x, y, r, 0, Math.PI * 2); else { g.lineCap = 'butt'; g.arc(x, y, r, a0, a1); } }); return; }
   const b = BL(); if (b) { b.ring(x * D, y * D, r * D, c, wd, a0, a1); return; }
   x *= D; y *= D; r *= D; // (in dots)
   pxBegin();
@@ -314,9 +340,20 @@ const FONTS2 = {
   head: { css: '11px "Departure Mono", monospace', size: 11, cap: 8 },
   logo: { css: '700 8px "Pixelify Sans", sans-serif', size: 8, cap: 5.5 },
 };
+// SMOOTH (G.look): the system's sans instead, its small sizes raised to what a real font needs to read, each placed by
+// its own cap height (0.7 of its size). Widths are measured anew on the switch
+const SANS = '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Helvetica Neue", Arial, sans-serif';
+/** @param {number} wt @param {number} size @returns {FontSpec} */
+const sans = (wt, size) => ({ css: wt + ' ' + size + 'px ' + SANS, size, cap: Math.round(size * 1.41) / 2 });
+// (the words at 400, so caps no wider than Departure Mono's where they can help it, and the heads as the words, as in
+// PIXEL: a page measures a title in either; the labels at 600, to read small)
+const SMOOTH1 = { ui: sans(400, 11), big: sans(500, 22), small: sans(600, 9), label: sans(600, 10), title: sans(700, 16), head: sans(400, 11), logo: sans(700, 15) };
+const SMOOTH2 = { ui: sans(400, 11), big: sans(500, 22), small: sans(600, 10), label: sans(600, 10), title: sans(700, 22), head: sans(400, 11), logo: sans(700, 8) };
 G.FONTS = FONTS1;
 G.FONTS_BY_D = { 1: FONTS1, 2: FONTS2 };
-G.setFonts = () => { const f = G.FONTS_BY_D[G.D] || FONTS1; if (f !== G.FONTS) { G.FONTS = f; TW.clear(); } };
+G.SMOOTH_BY_D = { 1: SMOOTH1, 2: SMOOTH2 };
+G.setFonts = () => { const f = (G.look === 'smooth' ? G.SMOOTH_BY_D : G.FONTS_BY_D)[G.D] || FONTS1; if (f !== G.FONTS) { G.FONTS = f; TW.clear(); } };
+G.setFonts(); // (the look kept from the last time)
 G.measure = null; // tests put an exact measurer here (from the font files)
 G.tw = (s, f = 'ui') => {
   s = String(s); const k = f + '\u0000' + G.D + '\u0000' + s;

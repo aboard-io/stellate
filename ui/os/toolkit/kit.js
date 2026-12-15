@@ -616,7 +616,7 @@ K.labelW = (/** @type {number} */ x, /** @type {number} */ w, /** @type {string}
   if (LW.of !== K.hits) { LW.of = K.hits; LW.was = LW.now; LW.now = new Map(); }
   const own = lw != null ? lw : Math.ceil(G.tw(label, 'ui')) + 6, key = Math.round(x);
   if (own > (LW.now.get(key) || 0)) LW.now.set(key, own);
-  if (lw != null) return lw; // (a width the page gave: a column it already lined up; it still counts toward its neighbours')
+  if (lw != null) return Math.max(lw, Math.ceil(G.tw(label, 'ui')) + 4); // (a width the page gave: a column it already lined up; it still counts toward its neighbours'. Never narrower than its words: the look's font may be wider)
   return Math.max(own, Math.min(LW.was.get(key) || 0, Math.max(own, Math.floor(w * 0.45)))); // (never so wide the control itself has no room: under half of it)
 };
 K.field = (id, x, y, w, h, /** @type {Bound<FieldOpts, 'get' | 'set' | 'min' | 'max'>} */ o) => {
