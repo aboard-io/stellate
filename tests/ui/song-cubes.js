@@ -319,7 +319,10 @@ module.exports = (H, assert) => {
       const before = JSON.stringify(M.song); n = steps(); H.clickId('ch.loop'); H.frames(1);
       assert(A.chordLoop.on() && A.chordLoop.p() === 0, 'LOOP plays'); assert.strictEqual(A.playingChord(0), A.chordLoop.at(), 'the chord sounding is the one lit'); assert(A.playingChord(0) >= 0);
       assert.strictEqual(H.hit('ch.loop').tip, C.tipOf('prog.loop', { p: 0 })); assert(/Stop/.test(H.hit('ch.loop').tip), 'it says it stops');
-      lints('CHORDS, looping'); H.clickId('ch.loop'); assert(!A.chordLoop.on(), 'again: it stops'); assert.strictEqual(JSON.stringify(M.song), before, 'the song untouched'); assert.strictEqual(steps(), n, 'no undo step');
+      lints('CHORDS, looping');
+      // edited while it plays (a new song object each edit), it plays on: the edit is heard next time round
+      C.exec('chord.beats', { p: 0, i: 0, beats: 6 }); H.frames(1); assert(A.chordLoop.on() && A.chordLoop.p() === 0, 'an edit does not end the loop'); V.undo(); H.frames(1); assert(A.chordLoop.on(), 'nor its undo');
+      H.clickId('ch.loop'); assert(!A.chordLoop.on(), 'again: it stops'); assert.strictEqual(JSON.stringify(M.song), before, 'the song untouched'); assert.strictEqual(steps(), n, 'no undo step');
       // SETS: the factory's groups and KEEP; kept, the set is listed and a sequence of it added to the song
       H.clickId('ch.sets'); assert(K.menu && K.menu.opts[0].label === 'KEEP THIS SEQUENCE IN A SET', 'KEEP first'); assert(K.menu.opts.some(o => o.sep && o.label === 'GENERAL'), 'the general library'); K.menu = null;
       await C.exec('prog.set.keep', { p: 0, set: 'TEST SET' }); await H.until(() => A.chordSets(M.song).some(g => g.name === 'TEST SET'));

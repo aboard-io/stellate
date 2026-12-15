@@ -35,17 +35,16 @@ function sequence(r, p) {
       rows.push({ row: [
         { w: 22, draw: (x, y, w, h) => { G.fill(x, y + 2, w, h - 4, 't' + (i % 8)); G.frame(x, y + 2, w, h - 4, live === i ? 'white' : 'ink');
           if (live === i) G.icon('play', x + (w - 12) / 2, y + (h - 12) / 2, 'ink'); else { const n = String(i + 1); G.text(x + (w - G.tw(n, 'small')) / 2, y + h / 2, n, 'ink', 'small'); } } },
-        B('chord.select', A, H.name(ch, s), null, { w: '2fr', on: U.chords.sel === i || live === i, col: live === i ? 'plus' : 'amber', ink: 'ink',
-          tip: H.name(ch, s) + ', ' + ch.beats + ' beats. Tap to open it', click: () => { C.exec('chord.select', A); C.exec('lo.view', { page: 'chords', v: 'chord' }); } }),
+        B('chord.select', A, V.chordLetters(ch, s), null, { w: '2fr', on: U.chords.sel === i || live === i, col: live === i ? 'plus' : 'amber', ink: 'ink',
+          tip: V.chordLetters(ch, s) + ' (' + H.name(ch, s) + '), ' + ch.beats + ' beats. Tap to open it', click: () => { C.exec('chord.select', A); C.exec('lo.view', { page: 'chords', v: 'chord' }); } }),
         { num: 'chord.beats', args: A, label: '', w: 40 },
         { pick: 'chord.q', args: A, label: '' },
         { pick: 'chord.inv', args: A, label: '', fmt: v => INV[v] || INV[0] },
         { pick: 'chord.bass', args: A, label: '', fmt: () => ch.bass ? '/' + ch.bass : ch.addBass ? '+ROOT' : '—' },
       ] }); });
     rows.push({ row: [addButton(pi, pr.chords.length - 1, true), B('lo.sheet', { kind: 'progOps', p: pi }, 'MOVE ALL', 'noteRaise', { tip: 'Move, flip, turn or retime the whole sequence' })] });
-    const on = app().progTargets(s, pi).filter(t => t.on).length;
     rows.push({ row: [B('lo.sheet', { kind: 'progSets', p: pi }, 'SETS', 'star', { tip: 'Sequences to start from, and the sets you keep' }),
-      B('lo.sheet', { kind: 'progArrange', p: pi }, on ? 'IN ' + on + ' SCENE' + (on === 1 ? '' : 'S') : 'ARRANGE', 'scene', { tip: 'Choose the scenes that play this sequence' })] });
+      B('lo.sheet', { kind: 'progArrange', p: pi }, 'ADD TO SONG', 'scene', { tip: 'Choose the scenes that play this sequence' })] });
   }
   // every scale and mode the song can be in, the one it is in lit: a tap moves the song into it
   const scales = app().scaleList(s);
@@ -118,7 +117,7 @@ function chord(r, p) {
   // OPEN: the chord's second note from the top an octave down (a drop-2 voicing), kept as its own
   const tones = vc.tones.slice().sort((x, y) => x - y), open = tones.length >= 3 ? tones.map((t, k) => k === tones.length - 2 ? t - 12 : t).sort((x, y) => x - y) : null;
   const rows = /** @type {LoRow[]} */ ([
-    { row: [B('chord.select', { p: pi, i: i - 1 }, '', 'left', { w: 30 }), { draw: (x, y, w, h) => { G.fill(x, y, w, h, 't' + (i % 8)); G.frame(x, y, w, h, 'black'); K.elide('lo.ch.nm', x + 6, y + h / 2, w - 12, (i + 1) + '/' + n + ' ' + H.name(ch, s), 'ink', 'small'); } },
+    { row: [B('chord.select', { p: pi, i: i - 1 }, '', 'left', { w: 30 }), { draw: (x, y, w, h) => { G.fill(x, y, w, h, 't' + (i % 8)); G.frame(x, y, w, h, 'black'); K.elide('lo.ch.nm', x + 6, y + h / 2, w - 12, (i + 1) + '/' + n + ' ' + V.chordLetters(ch, s) + ' ' + H.name(ch, s), 'ink', 'small'); } },
       B('chord.select', { p: pi, i: i + 1 }, '', 'right', { w: 30 }), B('prog.loop', { p: pi }, '', 'loop', { w: 30, on: a.chordLoop.p() === pi, col: 'amber', ink: 'ink' }), B('chord.close', {}, '', 'windowClose', { w: 30 })] },
     { h: 20, row: [{ draw: (x, y, w, h) => {
       K.elide('lo.ch.voicing', x + 3, y + h / 2, w - 6, (vc.mine ? 'MINE ' : 'AUTO ') + a.chordVoicing(s, ch, fit.tones).join(' ') + '   ' + fit.detail, 'ink', 'small');

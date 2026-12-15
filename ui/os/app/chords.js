@@ -66,7 +66,7 @@ A.chordAddItems=(s,p,i)=>{
   return items;
 };
 A.playingChord = p => {
-  if (LOOP.on && LOOP.p === p) return A.chordLoop.at();
+  if (A.chordLoop.p() === p) return A.chordLoop.at();
   const st = M.status, i = st?.chordIndex ?? -1;
   return A.playing() && st?.chordProg === p && M.song.progs[p]?.chords[i] ? i : -1;
 };
@@ -197,10 +197,16 @@ A.importTuning = async where => {
 // ======================================================================= LOOP: a sequence heard round and round
 // prog.loop plays sequence p over and over on a plain keys sound of its own (a few sine partials, streamed as the
 // preview is: L.streamTest), so nothing of the song, the transport or the undo history changes. The tempo is the
-// song's, read as it goes; a chord edited is heard the next time it comes round. STOP, Escape, another page, another
-// sequence's LOOP or another song ends it. A.playingChord reads its chord, so every drawing lights it.
-/** @type {{ on: boolean, p: number, gen: number, audio: boolean, t0: number, b0: number, bpm: number, song: Song | null }} */
-const LOOP = { on: false, p: -1, gen: 0, audio: false, t0: 0, b0: 0, bpm: 120, song: null };
+// song's, read as it goes; a chord edited is heard the next time it comes round (the sequence is followed by its id,
+// so an edit, or a sequence moved in the list, does not end it). STOP, Escape, another page, another sequence's LOOP,
+// the sequence deleted or another song ends it. A.playingChord reads its chord, so every drawing lights it.
+/** @type {{ on: boolean, p: number, id: string, gen: number, audio: boolean, t0: number, b0: number, bpm: number }} */
+const LOOP = { on: false, p: -1, id: '', gen: 0, audio: false, t0: 0, b0: 0, bpm: 120 };
+// the sequence looping, found by its id (LOOP.p kept up to date), or null: it is gone
+const loopProg = () => { const s = M.song; if (!LOOP.on || !s) return null; const i = PS(s).findIndex(q => q.id === LOOP.id);
+  if (i < 0) return null; LOOP.p = i; return PS(s)[i]; };
+// another song (opened, new, built, or a whole song put back by undo) ends it
+window.S88Doc.listeners.push((/** @type {string} */ why, /** @type {Op[]} */ ops) => { if (LOOP.on && (why === 'load' || (ops || []).some(op => op.path && !op.path.length))) A.chordLoop.stop(); });
 const LOOP_RATE = 32000;
 const nowMs = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 /** @param {ChordLike[]} chs */
@@ -222,8 +228,8 @@ const keysSound = (/** @type {number} */ id) => {
   const strike = (/** @type {number} */ n, /** @type {number} */ v) => ({ n, w: 2 * Math.PI * 440 * Math.pow(2, (n - 69) / 12) / LOOP_RATE, ph: 0, t: 0, rel: -1, lv: 0, v });
   return (/** @type {number} */ size) => {
     if (id !== LOOP.gen || !LOOP.on) return null;
-    const s = /** @type {Song} */ (M.song), pr = s && s.progs[LOOP.p];
-    if (!pr || !pr.chords.length || s !== LOOP.song) { A.chordLoop.stop(); return null; }
+    const s = /** @type {Song} */ (M.song), pr = loopProg();
+    if (!pr || !pr.chords.length) { A.chordLoop.stop(); return null; }
     const chs = pr.chords, per = Math.max(20, s.bpm || 120) / 60 / LOOP_RATE, L2 = new Float32Array(size);
     for (let k = 0; k < size; k++, beat += per) {
       if (beat >= end) { // the next chord: what sounds now lets go, but a pedal held on
@@ -249,14 +255,14 @@ const keysSound = (/** @type {number} */ id) => {
 A.chordLoop = {
   start(p) {
     if (!M.song || !PS(M.song)[p] || !PS(M.song)[p].chords.length) return false;
-    LOOP.gen++; Object.assign(LOOP, { on: true, p, t0: nowMs(), b0: 0, bpm: Math.max(20, M.song.bpm || 120), song: M.song });
+    LOOP.gen++; Object.assign(LOOP, { on: true, p, id: PS(M.song)[p].id, t0: nowMs(), b0: 0, bpm: Math.max(20, M.song.bpm || 120) });
     LOOP.audio = !!(L.streamTest && L.streamTest(keysSound(LOOP.gen), LOOP_RATE));
     return true;
   },
-  stop() { const was = LOOP.on; LOOP.on = false; LOOP.p = -1; LOOP.gen++; LOOP.song = null; return was; },
-  on() { if (LOOP.on && M.song !== LOOP.song) A.chordLoop.stop(); return LOOP.on; }, // (another song: it ends)
-  p: () => (LOOP.on ? LOOP.p : -1),
-  at() { if (!LOOP.on) return -1; const pr = M.song === LOOP.song && PS(M.song)[LOOP.p]; if (!pr || !pr.chords.length) return -1; return slotAt(pr.chords, loopBeats()).i; },
+  stop() { const was = LOOP.on; LOOP.on = false; LOOP.p = -1; LOOP.id = ''; LOOP.gen++; return was; },
+  on() { if (LOOP.on && !loopProg()) A.chordLoop.stop(); return LOOP.on; }, // (the sequence gone: it ends)
+  p: () => (LOOP.on && loopProg() ? LOOP.p : -1),
+  at() { const pr = loopProg(); if (!pr || !pr.chords.length) return -1; return slotAt(pr.chords, loopBeats()).i; },
 };
 
 // ======================================================================= the sequence's own words
@@ -294,7 +300,6 @@ const hasPedal = (/** @type {Chord[]} */ chs) => chs.some(ch => !!ch.pedal);
 const setProg = (/** @type {CommandCtx} */ c, /** @type {number} */ p, /** @type {Chord[]} */ chords) => { U.chords.sel = Math.min(U.chords.sel, chords.length - 1); return sync(c.s, [O.set(CP(p), chords)]); };
 const progHas = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !!PS(c.s)[a.p] && PS(c.s)[a.p].chords.length > 0;
 const progWhy = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => PS(c.s)[a.p] ? 'The sequence has no chords yet' : 'No such sequence';
-const chordWhy = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => PS(c.s)[a.p] ? 'No chord ' + a.i + ' in this sequence' : 'No such sequence';
 // a chord sent whole (prog.chords, SPL): its fields checked and kept in range, null when it is not a chord
 /** @param {any} x @returns {Chord | null} */
 const chordIn = x => {
@@ -490,9 +495,9 @@ C.defs('global', [
 const withArgs = (f, more) => (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const x = f(c, r); return x ? Object.assign(x, more(r)) : null; };
 const sign = (/** @type {number} */ d) => (d < 0 ? -1 : 1);
 C.defs('global', [
-  { id: 'prog.loop', args: { p: 'int' }, label: 'LOOP', icon: 'loop', on: (c, a) => LOOP.on && LOOP.p === a.p, when: progHas, whyNot: progWhy,
-    tip: (c, a) => LOOP.on && LOOP.p === a.p ? 'Stop the loop' : 'Hear the sequence round and round on keys. The song is not changed',
-    gen: progArgs, run: (c, a) => { if (LOOP.on && LOOP.p === a.p) { A.chordLoop.stop(); Host.say('LOOP OFF'); return; }
+  { id: 'prog.loop', args: { p: 'int' }, label: 'LOOP', icon: 'loop', on: (c, a) => A.chordLoop.p() === a.p, when: progHas, whyNot: progWhy,
+    tip: (c, a) => A.chordLoop.p() === a.p ? 'Stop the loop' : 'Hear the sequence round and round on keys. The song is not changed',
+    gen: progArgs, run: (c, a) => { if (A.chordLoop.p() === a.p) { A.chordLoop.stop(); Host.say('LOOP OFF'); return; }
       A.chordLoop.stop(); if (A.chordLoop.start(a.p)) Host.say('LOOP: ' + (PS(c.s)[a.p].name || 'CHORDS') + ' round and round'); } },
   // ---- one chord: its notes (VOICES: dragged), the root doubled below, a pedal under it, moved by a semitone or a fifth
   { id: 'chord.voicing', args: { i: 'int', p: 'int', notes: 'list|null' }, writes: ['progs', 'prog'], label: (c, a) => a.notes ? 'VOICE THE CHORD' : 'RESET VOICING', icon: (c, a) => a.notes ? 'piano' : 'init',

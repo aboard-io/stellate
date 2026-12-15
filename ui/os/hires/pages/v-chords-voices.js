@@ -36,10 +36,10 @@ V.chordVoices = (r, p) => {
     const x0 = xs[i], w = xs[i + 1] - x0, v = voiced[i], on = i === sel, lit = i === playing, colour = /** @type {Colour} */ ('t' + (i % 8));
     if (lit) G.fill(x0 + 1, r.y + 1, w - 2, HEAD - 2, 'plus'); else if (on) G.fill(x0 + 1, r.y + 1, w - 2, HEAD - 2, 'select');
     G.fill(x0, r.y + 3, 1, HEAD - 6, 'wellLine2');
-    K.region(x0 + 1, r.y, w - 2, HEAD, { id: 'ch.v.c' + i, cursor: 'finger', cmd: 'chord.select', args: { p, i }, tip: 'Choose ' + H.name(ch, s), click: () => C.exec('chord.select', { p, i }) });
-    if (w >= 18) { G.disc(x0 + 10, r.y + 10, 7, 'ink'); G.disc(x0 + 10, r.y + 10, 6, colour); const t = String(i + 1); G.text(Math.round(x0 + 10 - G.tw(t, 'small') / 2), r.y + 10, t, 'ink', 'small'); }
+    K.region(x0 + 1, r.y, w - 2, HEAD, { id: 'ch.v.c' + i, cursor: 'finger', cmd: 'chord.select', args: { p, i }, tip: 'Choose ' + V.chordLetters(ch, s), click: () => C.exec('chord.select', { p, i }) });
+    if (w >= 18) { G.disc(x0 + 10, r.y + 10, 7, 'ink'); G.disc(x0 + 10, r.y + 10, 6, colour); const t = String(i + 1), tw = G.tw(t, 'small'); K.label('ch.v.no' + i, Math.round(x0 + 10 - tw / 2), r.y + 10, tw + 1, t, 'ink', 'small'); }
     const reset = v.mine && w >= 64, ink = /** @type {Colour} */ (on || lit ? 'white' : 'wellHi');
-    if (w >= 40) K.elide('ch.v.n' + i, x0 + 20, r.y + 10, w - 24, H.name(ch, s), ink, 'ui');
+    if (w >= 40) K.elide('ch.v.n' + i, x0 + 20, r.y + 10, w - 24, V.chordLetters(ch, s), ink, 'ui');
     if (w >= 30) K.elide('ch.v.m' + i, x0 + 5, r.y + 25, w - (reset ? 52 : 8), v.mine ? 'MINE' : 'AUTO', v.mine ? 'amber' : on || lit ? 'white' : 'wellText', 'small');
     if (reset) K.button('ch.v.r' + i, x0 + w - 48, r.y + HEAD - 16, 44, 14, { cmd: 'chord.voicing', args: { p, i, notes: null }, label: 'RESET', icon: null, font: 'small' });
   });
@@ -102,6 +102,7 @@ V.chordVoices = (r, p) => {
   runs.forEach((ru, k) => { const x0 = xs[ru.from] + 2, x1 = xs[Math.min(chs.length, ru.from + ru.span)] - 2;
     G.fill(x0, py + 3, x1 - x0, LANE - 6, 'amber'); G.fill(x1 - 3, py + 5, 2, LANE - 10, 'ink');
     K.elide('ch.v.pd' + k, x0 + 4, py + LANE / 2, x1 - x0 - 10, 'PEDAL ' + ru.note, 'ink', 'small'); });
+  if (!runs.length) K.elide('ch.v.pdh', xs[0] + 6, py + LANE / 2, gw - 12, 'NO PEDAL: DOUBLE-CLICK UNDER A CHORD TO HOLD ITS BASS', 'wellText', 'small');
   const edgeAt = (/** @type {number} */ mx) => { for (const ru of runs) { const x1 = xs[Math.min(chs.length, ru.from + ru.span)] - 2; if (Math.abs(mx - x1) <= EDGE) return ru; } return null; };
   const bassPc = (/** @type {number} */ i) => { const v = voiced[i]; const low = v && (v.bass != null ? v.bass : v.tones[0]); return low != null ? mod12(low) : null; };
   // which chord the pedal reaches to: the one whose middle the pointer passed

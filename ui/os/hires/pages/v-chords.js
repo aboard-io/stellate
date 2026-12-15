@@ -8,9 +8,8 @@
 (function () {
 'use strict';
 const Host = window.S88Host;
-const M = window.S88, G = window.S88G, K = window.S88K, V = window.S88V, U = V.U, C = window.S88C, O = window.S88Ops, E = window.S88Edits, H = window.S88Chords, D = window.S88D, L = window.S88L;
+const M = window.S88, G = window.S88G, K = window.S88K, V = window.S88V, U = V.U, C = window.S88C, E = window.S88Edits, H = window.S88Chords;
 const clamp = Host.clamp;
-const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
 V.add({ key: 'chords', name: 'CHORDS', icon: 'chord', tip: 'Edit the song\'s chord sequences', draw });
 
 // Adding a chord is a choice. Opening or dismissing the menu leaves
@@ -100,7 +99,7 @@ V.chordLane = (x, y, h, gx, gw, labW, bx, bw, b0, visBars, hwheel, vwheel) => {
     tip: 'Each section\'s chords. Click one to edit it',
     down: (mx, my) => {
       const b = at(mx), d = /** @type {KitDrag} */ (K.drag); if (!b) return;
-      if (K.mouse.alt) { const sc = E.sceneOf(s, /** @type {number} */ (b.k)), k = s.scenes.indexOf(/** @type {Scene} */ (sc)); const items = /** @type {MenuItem[]} */ (s.progs.map((q, p) => ({ cmd: 'scene.prog', args: { k, p } , label: q.name }))).concat([{ sep: true }, { cmd: 'prog.new', args: { scene: k }, label: 'A NEW SEQUENCE' }]);
+      if (K.mouse.alt) { const sc = E.sceneOf(s, /** @type {number} */ (b.k)), k = s.scenes.indexOf(/** @type {Scene} */ (sc)); const items = window.S88App.sceneProgItems(s, k);
         C.exec('menu.sceneProg', { open: () => K.openMenu('song.progmenu', mx, my + 6, 180, items.map(it => it.sep ? it : Object.assign(C.itemOpts(/** @type {string} */ (it.cmd), it.args), it)), -1, i => { const it = items[i]; if (it && it.cmd) C.exec(it.cmd, it.args); }, 1, 'scene.prog') }); return; }
       C.exec('chord.select', { p: b.p, i: b.i }); d.b = b; d.mode = mx > b.x0 + b.ww - 6 && b.first ? 'len' : 'move'; d.beats0 = s.progs[b.p].chords[b.i].beats; d.h.cursorDrag = d.mode === 'len' ? 'ew' : 'hand';
     },
@@ -264,6 +263,7 @@ const numberDot = (/** @type {number} */ x, /** @type {number} */ cy, /** @type 
   G.disc(x + 8, cy, 8, 'ink'); G.disc(x + 8, cy, 7, /** @type {Colour} */ ('t' + (i % 8))); mid('ch.n' + i, x + 8, cy, t, 'ink', 'small'); };
 // a chord by its letters as it sounds in the song (Dm7, Bb), whatever it is written as (a degree, a root)
 const letters = (/** @type {Chord} */ ch, /** @type {Song} */ s) => { const pc = M.chordPcs(ch, s.key || 0, s.scale || 'MAJOR'); return H.name({ root: pc ? H.rootNames(s, ch.root)[pc.root] : ch.root || 'C', q: ch.q || (pc && pc.tones.includes(3) && !pc.tones.includes(4) ? 'MIN' : 'MAJ') }, s); };
+V.chordLetters = letters; // (VOICES names its chords the same way)
 // DEGREE: the degrees of the key (I to VII), or a fixed root note; one pick, the two kinds grouped
 /** @param {string} id @param {number} x @param {number} y @param {number} w @param {number} h @param {number} p @param {number} i */
 function degreePick(id, x, y, w, h, p, i) {
