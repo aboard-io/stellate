@@ -308,7 +308,7 @@
     {
       "name": "VOICE, GLIDE, FILTER, DAC",
       "where": "the panel at the bottom of the page",
-      "text": "What finishes the whole sound. The FILTER is a cube: CUT across, RES up, ENV (how far its envelope opens it) in depth; each place shows the response, and the envelope is drawn through it as a path. DRIVE, KEY, GLIDE, ACCENT and WIDE are the shape beside it. BITS, RATE, LAW, AGE and CARDS are under MORE. TUNING is in the title bar.",
+      "text": "What finishes the whole sound. The FILTER is a cube: CUT across, RES up, ENV (how far its envelope opens it) in depth; each place shows the response, and the envelope is drawn through it as a path. DRIVE, KEY, GLIDE, ACCENT and WIDE are bars in the rows beside it; drag one across. BITS, RATE, LAW, AGE and CARDS are under MORE. TUNING is in the title bar.",
       "cmds": [
         "patch.value",
         "track.tuning"

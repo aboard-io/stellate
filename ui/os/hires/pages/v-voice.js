@@ -185,13 +185,12 @@ V.voicePanel = (op, k, x, y, w, h) => {
   const SHORT = { 'voice.type': v => ['BASS', 'TEN', 'ALTO', 'SOP', 'ROBOT', 'WHSP', 'CHILD', 'OLD M', 'OLD W', 'GLCTS', 'CHIP', 'DIVA', 'MONK'][v] || (D.VOICE_TYPES[v] || '').split(' ')[0].slice(0, 7), 'voice.glottis': v => GLOTTIS[v] || '', 'voice.engine': v => ['KLT', 'TUBE', 'FOF', 'CUBE'][v] || '', 'voice.harmony': v => (D.HARMONY[v] || '').slice(0, 4) };
   /** @param {string} id @param {string} cmd @param {number} cx @param {number} cy @param {number} cw @param {number} [lw] */
   const P = (id, cmd, cx, cy, cw, lw) => K.pick(id, cx, cy, cw, 18, Object.assign(C.bind(cmd), { label: /** @type {string | undefined} */ (C.bind(cmd).label), lw: lw || 70, short: SHORT[cmd] }));
-  // (docs/HIG.md 9) What a choir or a singer is like is a shape: a point a value, dragged. The rest, set once a
-  // sound, is under each panel's MORE (the folds 'voice.choir' and 'voice.singer').
+  // (docs/HIG.md 9) What a choir or a singer is like: its amounts as bars, each labelled, in the track's colour; the
+  // vibrato a point over its swing. The rest, set once a sound, is under each panel's MORE (the folds 'voice.choir'
+  // and 'voice.singer').
   const tcol = G.TRACK[U.track % 8];
-  // a radar's axis: the command's bound value, its handle keeping the field's id. Its least sits a little out from the
-  // middle (the scale starts below it), so points at rest stand apart on their spokes and each can be taken
-  /** @param {string} id @param {string} cmd @param {string} label */
-  const ax = (id, cmd, label) => { const b = /** @type {any} */ (C.bind(cmd)); return Object.assign(b, { id, label, min: b.min - 0.15 * (b.max - b.min) }); };
+  /** rows of bars, as many as fit above `bot`; returns the y after the last @param {[string, string][][]} rows @param {number} fx @param {number} fy @param {number} fw @param {number} bot */
+  const bars = (rows, fx, fy, fw, bot) => { let j = 0; for (const row of rows) { if (fy + j * 22 + 18 > bot) break; const cs = K.cols(fx, fw, row.map(() => '1fr'), 6); row.forEach(([id, cmd], i) => K.control(id, cs[i][0], fy + j * 22, cs[i][1], 18, cmd, {}, { as: 'bar' })); ++j; } return fy + j * 22; };
   /** rows of fields, as many as fit above `bot` @param {[string, string][][]} rows @param {number} fx @param {number} fy @param {number} fw @param {number} bot @param {number} lw */
   const fields = (rows, fx, fy, fw, bot, lw) => rows.forEach((row, j) => { if (fy + j * 22 + 18 > bot) return; const cs = K.cols(fx, fw, row.map(() => '1fr'), 6); row.forEach(([id, cmd], i) => F(id, cmd, cs[i][0], fy + j * 22, cs[i][1], lw)); });
   // ---- THE CHOIR: the singers (each its engine), what they sing, how they sing together
@@ -208,11 +207,10 @@ V.voicePanel = (op, k, x, y, w, h) => {
   { const cb = cr.y + cr.h, c2 = K.cols(cr.x, cr.w, ['1fr', '1fr'], 6); let cy = cr.y + 30;
     P('vc.harm', 'voice.harmony', c2[0][0], cy, c2[0][1], 36); P('vc.eng', 'voice.engine', c2[1][0], cy, c2[1][1], 48); cy += 22;
     const rows = /** @type {[string, string][][]} */ ([[['vc.inhale', 'voice.inhale'], ['vc.shape', 'voice.shape']], [['vc.diction', 'voice.diction'], ['vc.legato', 'voice.legato']], [['vc.cons', 'voice.cons'], ['vc.breath', 'voice.breath']]]);
-    const rh = Math.min(150, cb - cy - (cmore ? rows.length * 22 : 0));
-    if (rh >= 70) { K.radar('vc.together', cr.x, cy, cr.w, rh, [ax('vc.just', 'voice.just', 'PURE'), ax('vc.scatter', 'voice.scatter', 'SCATTER'), ax('vc.spread', 'voice.spread', 'SPREAD'), ax('vc.blend', 'voice.blend', 'BLEND'), ax('vc.stage', 'voice.stage', 'STAGE')]); cy += rh + 2; }
-    else rows.unshift([['vc.just', 'voice.just'], ['vc.blend', 'voice.blend']], [['vc.scatter', 'voice.scatter'], ['vc.spread', 'voice.spread']], [['vc.stage', 'voice.stage']]); // (a short card, a drum pad's: no room for the shape, its numbers)
-    if (cmore || rh < 70) fields(rows, cr.x, cy, cr.w, cb, 58); }
-  // ---- THE SINGER: who sings, its tuning, its character as a shape, its vibrato as a point
+    // how they sing together: always there, as bars
+    cy = bars([[['vc.just', 'voice.just'], ['vc.blend', 'voice.blend']], [['vc.scatter', 'voice.scatter'], ['vc.spread', 'voice.spread']], [['vc.stage', 'voice.stage']]], cr.x, cy, cr.w, cb);
+    if (cmore) fields(rows, cr.x, cy, cr.w, cb, 58); }
+  // ---- THE SINGER: who sings, its tuning, its character as bars, its vibrato as a point
   const own = !!U.voiceValues; // THE VOICE: the voice's own values in THE SINGER's place
   const wv = own ? x3 + w3 - x2 : w2; // (THE VOICE takes the square's room too: its values in four columns)
   const smore = !own && K.isMore('voice.singer');
@@ -235,11 +233,13 @@ V.voicePanel = (op, k, x, y, w, h) => {
       F('vc.wavePos', 'voice.wavePos', c3[2][0], cy, c3[2][1], 68); cy += 22; }
     const rows = /** @type {[string, string][][]} */ ([[['vc.vowel', 'voice.vowel'], ['vc.vibDelay', 'voice.vibDelay'], ['vc.vibReg', 'voice.vibReg']], [['vc.scoop', 'voice.scoop'], ['vc.overshoot', 'voice.overshoot'], ['vc.whistle', 'voice.whistle']], [['vc.wharm', 'voice.wharm'], ['vc.fry', 'voice.fry'], ['vc.rd', 'voice.rd']].concat((op.glottis | 0) === 1 ? [['vc.srate', 'voice.rate']] : [])]);
     const rh = Math.min(190, sb - cy - (smore ? rows.length * 22 : 0));
+    const character = /** @type {[string, string][][]} */ ([[['vc.effort', 'voice.effort'], ['vc.ring', 'voice.ring']], [['vc.open', 'voice.open'], ['vc.tongue', 'voice.tongue']], [['vc.nasal', 'voice.nasal'], ['vc.growl', 'voice.growl']]]);
     if (rh >= 76) { const sc = K.cols(srr.x, srr.w, ['3fr', '2fr'], 8);
-      K.radar('vc.character', sc[0][0], cy, sc[0][1], rh, [ax('vc.effort', 'voice.effort', 'EFFORT'), ax('vc.ring', 'voice.ring', 'RING'), ax('vc.open', 'voice.open', 'OPEN'), ax('vc.tongue', 'voice.tongue', 'TONGUE'), ax('vc.nasal', 'voice.nasal', 'NASAL'), ax('vc.growl', 'voice.growl', 'GROWL')]);
+      bars(character, sc[0][0], cy, sc[0][1], cy + rh); // (its character: six bars beside the vibrato's point)
       K.xy('vc.vibrato', sc[1][0], cy, sc[1][1], rh, Object.assign(C.bind('voice.vibRate'), { label: 'RATE' }), Object.assign(C.bind('voice.vib'), { label: 'DEPTH' }), { title: 'VIBRATO', ids: ['vc.vibRate', 'vc.vib'], curve: vibArt(op) });
       cy += rh + 2; }
-    else rows.unshift([['vc.effort', 'voice.effort'], ['vc.ring', 'voice.ring'], ['vc.open', 'voice.open']], [['vc.tongue', 'voice.tongue'], ['vc.nasal', 'voice.nasal'], ['vc.growl', 'voice.growl']], [['vc.vib', 'voice.vib'], ['vc.vibRate', 'voice.vibRate']]);
+    else { cy = bars([[['vc.effort', 'voice.effort'], ['vc.ring', 'voice.ring'], ['vc.open', 'voice.open']], [['vc.tongue', 'voice.tongue'], ['vc.nasal', 'voice.nasal'], ['vc.growl', 'voice.growl']]], srr.x, cy, srr.w, sb); // (a short card, a drum pad's: no room for the point)
+      rows.unshift([['vc.vib', 'voice.vib'], ['vc.vibRate', 'voice.vibRate']]); }
     if (smore || rh < 76) fields(rows, srr.x, cy, srr.w, sb, 68); }
   // ---- THE VOWEL SQUARE
   // (three tabs for its title: CUBE, the main picture of the singer (docs/HIG.md 13), SQUARE, THROAT; the one lit is what the panel shows)
