@@ -136,6 +136,11 @@ module.exports = (H, assert) => {
     assert.strictEqual(M.song.bpm, 131, 'at the genre\'s tempo: ' + M.song.bpm);
     C.exec('transport.stop'); H.frames(1);
     assert.strictEqual(json(M.song), json(start), 'STOP: the song as it was');
+    // HEAR IT again while it plays stops it (the button lit is its own STOP)
+    await C.exec('design.genre.hear'); for (let i = 0; i < 4; ++i) { H.frames(1); await H.tick(2); }
+    assert(A.designGenreHearing() && C.get('design.genre.hear').on(C.ctx(), {}), 'heard, and HEAR IT lit');
+    await C.exec('design.genre.hear'); H.frames(1);
+    assert(!A.designGenreHearing() && json(M.song) === json(start), 'HEAR IT again: the song as it was');
     // HELP: from GENRE DESIGN the manual opens at its own chapter, and SHOW ME comes back to the tool
     H.page('design'); C.exec('design.tool', { value: 0 }); H.frames(1);
     C.exec('help.open', { cmd: '' }); await A.help.load(); H.frames(2); assert.strictEqual(U.help.ch, 'genre', 'HELP from GENRE DESIGN: its chapter');

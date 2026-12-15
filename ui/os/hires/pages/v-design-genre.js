@@ -51,8 +51,9 @@ function list(x, y, w, h) {
   const q = K.panel(x, y, w, h, 'GENRES', { icon: 'pBand' }), sel = U.design.gsel || '';
   K.button('dg.new', q.x, q.y, q.w - 26, 18, { align: 'left', cmd: 'design.genre.blank', label: 'NEW', primary: true });
   K.button('dg.del', q.x + q.w - 22, q.y, 22, 18, { cmd: 'design.genre.remove', args: { name: sel }, label: '' });
-  K.textField('dg.q', q.x, q.y + 22, q.w, 18, { cmd: 'design.genre.search', get: () => U.design.gq || '', set: v => C.exec('design.genre.search', { value: v }), allowEmpty: true, placeholder: 'find…', max: 24, tip: C.tipOf('design.genre.search') });
-  const rows = A.designGenreList(), ly = q.y + 46, vis = Math.max(1, Math.floor((q.h - 48) / 16));
+  K.button('dg.fromsong', q.x, q.y + 22, q.w, 18, { align: 'left', cmd: 'design.genre.fromSong', args: { show: true }, label: 'FROM SONG', icon: 'pSong' });
+  K.textField('dg.q', q.x, q.y + 44, q.w, 18, { cmd: 'design.genre.search', get: () => U.design.gq || '', set: v => C.exec('design.genre.search', { value: v }), allowEmpty: true, placeholder: 'find…', max: 24, tip: C.tipOf('design.genre.search') });
+  const rows = A.designGenreList(), ly = q.y + 68, vis = Math.max(1, Math.floor((q.h - 70) / 16));
   if (!rows.length) { K.label('dg.none', q.x, ly + 8, q.w, 'NONE', 'g5', 'small'); return; }
   K.list('dg.list', q.x, ly, q.w, vis * 16, { n: rows.length, rowH: 16, sel: rows.findIndex(r => r.name === sel), cmd: 'design.genre.open',
     tip: i => C.tipOf('design.genre.open', { name: rows[i].name }),
@@ -74,13 +75,14 @@ function draw(x, y, w, h) {
   const from = g.parent ? '  ·  FROM ' + g.parent : '', title = g.name + (U.design.gdirty ? '  ·  CHANGED' : '') + from;
   const top = K.panel(x, y, w, 48, title, { icon: 'pBand', col: U.design.gdirty ? 'g5' : 'g3' }), f = K.flow(top.x, top.y, 4);
   K.button('dg.hear', f.take(72), top.y, 72, 18, { cmd: 'design.genre.hear', label: 'HEAR IT', primary: true });
+  K.button('dg.make', f.take(44), top.y, 44, 18, { cmd: 'design.genre.make', label: 'MAKE', icon: null });
   K.button('dg.save', f.take(52), top.y, 52, 18, { cmd: 'design.genre.save', label: 'SAVE' });
-  K.menuButton('dg.lib', f.take(80), top.y, 80, 18, { cmd: 'menu.genreLibrary', menuW: 300, items: () => A.designGenreLibItems() });
-  K.button('dg.script', f.take(66), top.y, 66, 18, { cmd: 'design.genre.script', label: 'SCRIPT' }); // (the genre as its SPL program, in SCRIPT: spec 54)
+  K.menuButton('dg.lib', f.take(72), top.y, 72, 18, { cmd: 'menu.genreLibrary', menuW: 300, items: () => A.designGenreLibItems() });
+  K.button('dg.script', f.take(62), top.y, 62, 18, { cmd: 'design.genre.script', label: 'SCRIPT' }); // (the genre as its SPL program, in SCRIPT: spec 54)
   K.button('dg.undo', f.take(22), top.y, 22, 18, { cmd: 'design.genre.undo', label: '' });
   K.button('dg.redo', f.take(22), top.y, 22, 18, { cmd: 'design.genre.redo', label: '' });
   // (each tab as wide as its name: SKETCH first, the rest a tab away)
-  const views = SQ().VIEWS, tws = views.map(v => Math.ceil(G.tw(v, 'ui')) + 14), vw = Math.min(tws.reduce((a, b) => a + b + 2, -2), top.x + top.w - f.x - 4);
+  const views = SQ().VIEWS, tws = views.map(v => Math.ceil(G.tw(v, 'ui')) + 10), vw = Math.min(tws.reduce((a, b) => a + b + 2, -2), top.x + top.w - f.x - 4);
   K.tabs('dg.view', top.x + top.w - vw, top.y, vw, 18, views.map((v, i) => ({ id: 'dg.view' + i, cmd: 'design.genre.view', args: { value: i }, label: v, w: tws[i], on: (U.design.gview | 0) === i })));
   const y1 = y + 54, h1 = h - 54;
   switch (U.design.gview | 0) {
@@ -133,14 +135,14 @@ function form(g, F, si, x, y, w, h) {
     const xx = bx(s.start) + 1, ww = Math.max(4, bx(s.start + s.bars) - xx - 1), col = roleCol(s.q.role);
     V.sectionBlock(xx, ly, ww, LH, col, !F.mine, false);
     if (s.q.keep < 100) G.dither(xx + 1, ly + 3, Math.max(1, ww - 7), LH - 6, col + 'd', 'g3'); // (by chance: dimmed)
-    if (k === si) K.selFrame(xx, ly + 2, ww, LH - 4);
+    if (k === si) { K.selFrame(xx, ly + 2, ww, LH - 4); if (F.mine && ww >= 12) { G.fill(xx + ww - 5, ly + 9, 1, LH - 18, 'white'); G.fill(xx + ww - 3, ly + 9, 1, LH - 18, 'white'); } } // (its right edge: a grip)
     if (ww < 18) return;
     const ink = F.mine ? 'ink' : 'white', reps = Math.max(1, s.q.reps || 1);
     K.elide('dg.tl.role', xx + 3, ly + 10, ww - 9, s.q.role, ink, 'small');
     K.elide('dg.tl.bars', xx + 3, ly + 20, ww - 9, (s.q.bars || F.full) + (reps > 1 ? ' X' + reps : '') + (s.q.keep < 100 ? '  ' + s.q.keep + '%' : ''), ink, 'small');
   });
   const secAt = (/** @type {number} */ mx) => F.secs.findIndex(s => mx >= bx(s.start) && mx < bx(s.start + s.bars));
-  const edge = (/** @type {number} */ mx) => { const k = secAt(mx); return k >= 0 && mx >= bx(F.secs[k].start + F.secs[k].bars) - 6; };
+  const edge = (/** @type {number} */ mx) => { const k = secAt(mx); if (k < 0) return false; const x1 = bx(F.secs[k].start + F.secs[k].bars); return mx >= x1 - clamp(Math.round((x1 - bx(F.secs[k].start)) / 3), 6, 12); };
   K.region(lx, ly, lw, LH, { id: 'dg.tl', cursor: F.mine && K.over(lx, ly, lw, LH) && edge(K.mouse.x) ? 'ew' : 'hand',
     cmds: F.mine ? ['design.genre.sec.pick', 'design.genre.sec.to', 'design.genre.sec.size'] : ['design.genre.sec.fill', 'design.genre.sec.pick'],
     tip: F.mine ? 'Click to choose, drag to move, drag the right edge to resize' : 'The form it plays now. Click a section to make the form its own',

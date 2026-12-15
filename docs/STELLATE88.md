@@ -7570,6 +7570,10 @@ LEAD, each a step grid in its chair's track colour, ORANGE, YELLOW, GREEN, with 
 DRUMS (RED). Down the right, PARTS: the genre's progressions, each chair's themes and its drum bars, each a list with
 a small picture of the part and ANY last; a click gives the chosen section that part (`sec.prog / tune / beat`), +
 a copy of the one it plays (given to it), RENAME and DELETE beside. Each gesture is one step of the draft's undo.
+The top row: HEAR IT (lit while it plays; again stops it, as the section's HEAR does), MAKE (MAKE THE SONG), SAVE,
+LIBRARY, SCRIPT, the draft's undo and redo. Under NEW in the genres' list, FROM SONG (`design.genre.fromSong`), the
+open song as a draft. A section's right edge takes a drag a third of its width in (6 to 12 pixels), the chosen one
+drawn with a grip there.
 The grids are one toolkit control, `K.stepGrid` (ui/os/toolkit/kit.js): whole-pixel cells, a beat's first step
 lighter, a line between bars, holds joined, a variation's source outlined, a drag painting a column at a time. The
 other views a tab away: VARY (the sequence list, a variation's kind, amount and weight, its grid, what the chosen
@@ -7578,8 +7582,8 @@ choice, the sounds), FEEL (the cube), RULES, CODE, ABOUT. Tests: tests/ui/design
 second progression and lead theme by clicks, a section's edge dragged, one undo each; GENRE VARY; GENRE FEEL and CAST).
 
 *LO-RES* (GENRES, a card of MORE), four views. With no genre open every view is GENRES, since opening one is the next step.
-- **GENRES**: a box finds a genre by name, yours first with a star, NEW. The one open: its year, place, tempo and
-  meter, tags; SEED, NEW SEED (heard), HEAR IT, SAVE. UNDO and REDO of the genre are in the header while one is open.
+- **GENRES**: a box finds a genre by name, yours first with a star, NEW, FROM THE SONG. The one open: its year, place,
+  tempo and meter, tags; SEED, NEW SEED (heard), HEAR IT, MAKE, SAVE. UNDO and REDO of the genre are in the header while one is open.
 - **SKETCH**: the form as a row of section blocks that wraps, each as wide as its bars, coloured by its role, framed
   and dark where its chance is under 100%, the numerals of its progression on a line under it. A tap picks one, a drag
   along moves it. A genre still on its plan's form shows that form ghosted, and a tap makes it the genre's own

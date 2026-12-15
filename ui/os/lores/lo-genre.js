@@ -55,7 +55,8 @@ function genres(r, p) {
   const q = String(U.design.gq || ''), found = A.designGenreList().filter(x => x.own || (q && x.name.includes(q))).slice(0, 12);
   /** @type {LoRows} */ const rows = [
     { row: [{ draw: (x, y, w, h) => K.textField('lo.gn.q', x, y, w, h, { cmd: 'design.genre.search', get: () => U.design.gq || '', set: v => C.exec('design.genre.search', { value: v }), allowEmpty: true, max: 24, font: 'small', elide: true, placeholder: 'FIND', title: 'FIND A GENRE', tip: C.tipOf('design.genre.search') }) },
-      Object.assign(B('design.genre.blank', {}, 'NEW', 'plus'), { w: 70 })] }];
+      Object.assign(B('design.genre.blank', {}, 'NEW', 'plus'), { w: 70 })] },
+    { row: [B('design.genre.fromSong', { show: true }, 'FROM THE SONG', 'pSong')] }];
   rows.push(...rowsOf(found.map(x => B('design.genre.open', { name: x.name }, x.name, x.own ? 'star' : null, { col: 'select', on: !!g && (U.design.gsel === x.name || g.name === x.name) })), 2));
   if (!g) { LO.form('lo.gn', b, rows); return; }
   rows.push({ head: g.name + (U.design.gdirty ? ' · CHANGED' : '') },
@@ -63,7 +64,7 @@ function genres(r, p) {
     (g.tags || []).length ? { text: (g.tags || []).join(', '), col: 'g5' } : null,
     { h: 30, row: [{ draw: (x, y, w, h) => LO.num('lo.gn.seed', x, y, w, h, Object.assign(C.bind('design.genre.seed', {}), { label: 'SEED', min: 1, max: 9999, step: 1, def: 1 })) },
       B('design.genre.reseed', {}, 'NEW SEED', 'dice')] },
-    { h: 30, row: [B('design.genre.hear', {}, 'HEAR IT', 'play', { primary: true }), B('design.genre.save', {}, 'SAVE', 'save')] });
+    { h: 30, row: [B('design.genre.hear', {}, 'HEAR IT', 'play', { primary: true }), B('design.genre.make', {}, 'MAKE', 'pSong'), B('design.genre.save', {}, 'SAVE', 'save')] });
   LO.form('lo.gn', b, rows);
 }
 
@@ -123,7 +124,7 @@ function sketch(r, p) {
   if (own) {
     const q = secs[i], a = { i }, mg = () => (K.drag ? { drag: 'lo' + K.drag.t0 } : {});
     rows.push({ head: (i + 1) + ' ' + q.role },
-      { row: [{ pick: 'design.genre.sec.role', args: a, label: 'ROLE' }, { draw: (x, y, w, h) => LO.num('lo.gk.bars', x, y, w, h, { cmd: 'design.genre.sec.size', args: a, label: 'BARS', min: 0, max: 64, step: 1, def: 0, tip: 'Bars it plays, 0 the genre\'s own',
+      { row: [{ pick: 'design.genre.sec.role', args: a, label: 'ROLE' }, { draw: (x, y, w, h) => LO.num('lo.gk.bars', x, y, w, h, { cmd: 'design.genre.sec.size', args: { i, bars: q.bars | 0 }, label: 'BARS', min: 0, max: 64, step: 1, def: 0, tip: 'Bars it plays, 0 the genre\'s own',
         fmt: v => v ? String(v) : 'FULL', get: () => (Sq.secsOf(/** @type {BandGenre} */ (draft()))[i] || { bars: 0 }).bars | 0, set: v => C.exec('design.genre.sec.size', Object.assign({ i, bars: v }, mg())) }) }] },
       { row: [{ pick: 'design.genre.sec.reps', args: a, label: 'TIMES' }, { pick: 'design.genre.sec.keep', args: a, label: 'CHANCE' }] });
   }
