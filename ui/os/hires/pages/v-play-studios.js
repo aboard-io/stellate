@@ -1,0 +1,601 @@
+// STELLATE 88 HI-RES: The five Play Studios (SOLAR SYSTEM, THE BANDSTAND, SOUND GARDEN, STORYBOARD, POCKET INSTRUMENT).
+// Drawn inside STUDIOS via V.playStudio.draw(id, x, y, w, h, sideW) called from v-studio-tools.js.
+(function () {
+'use strict';
+const G = window.S88G, K = window.S88K, V = window.S88V, A = window.S88App, C = window.S88C, U = window.S88State.U, M = window.S88;
+const H = window.S88Chords, Doc = window.S88Doc, Host = window.S88Host;
+const clamp = Host.clamp;
+const VA = /** @type {any} */ (V), AA = /** @type {any} */ (A);
+const ps = () => AA.playState;
+
+/** Track color safely indexed @param {number} t @returns {Colour} */
+const tCol = t => G.TRACK[t % 8];
+
+/** Common top transport & song panel for Play Studios' right sidebar
+ * @param {number} x @param {number} y @param {number} w @param {{ showRec?: boolean, extra?: { id: string, cmd: string, label: string, icon: string, primary?: boolean, col?: Colour } }} [opts] */
+function songPanel(x, y, w, opts = {}) {
+  const rows = opts.showRec || opts.extra ? 3 : 2;
+  const ph = 32 + 30 + rows * K.ROW;
+  const p = K.Panel(x, y, w, ph, 'THE SONG', { own: 'amber', icon: 'play' });
+  const playing = A.playing();
+  K.button('stu.play', p.x, p.y, p.w, 24, {
+    cmd: playing ? 'transport.stop' : 'transport.loop',
+    label: playing ? 'STOP' : 'PLAY',
+    icon: playing ? 'stop' : 'play',
+    primary: !playing,
+    font: 'ui',
+  });
+  let yy = p.y + 30;
+  const half = Math.floor((p.w - 6) / 2);
+  K.field('ps.bpm', p.x, yy, half, K.H, Object.assign(C.bind('song.bpm', {}), { label: 'BPM' }));
+  K.pick('ps.key', p.x + half + 6, yy, p.w - half - 6, K.H, Object.assign(C.bind('song.key', {}), { label: 'KEY' }));
+  yy += K.ROW;
+  K.pick('ps.scale', p.x, yy, p.w, K.H, Object.assign(C.bind('song.scale', {}), { label: 'SCALE' }));
+  yy += K.ROW;
+  if (opts.showRec) {
+    const rec = !!C.describe('transport.rec', {}).on;
+    K.button('ps.rec', p.x, yy, p.w, K.H, { cmd: 'transport.rec', label: rec ? 'RECORDING' : 'REC LOOP', icon: 'rec', on: rec, col: 'rec' });
+  } else if (opts.extra) {
+    const e = opts.extra;
+    K.button(e.id, p.x, yy, p.w, K.H, { cmd: e.cmd, label: e.label, icon: e.icon, primary: !!e.primary, col: e.col });
+  }
+  return ph;
+}
+
+// ======================================================================= 1. SOLAR SYSTEM
+/** @param {number} x @param {number} y @param {number} w @param {number} h @param {number} sx @param {number} sw */
+function drawSolar(x, y, w, h, sx, sw) {
+  const api = ps(), st = api.data.solar, now = K.now();
+  api.tickSolar(now);
+  const chs = api.ensureChords(), ch = chs[st.chordIdx % chs.length], chName = H.name(ch, M.song);
+
+  K.Canvas('ps.solar.cv', x, y, w, h, {
+    bg: G.look === 'smooth' ? 'mWell' : 'well',
+    draw: inner => {
+      const cx = inner.x + inner.w / 2, cy = inner.y + inner.h / 2;
+      const maxR = Math.max(48, Math.floor(Math.min(inner.w, inner.h) * 0.45));
+      const sunR = Math.max(22, Math.min(34, Math.floor(maxR * 0.2)));
+
+      // subtle background rings and vertical 12-o'clock trigger beam
+      G.line(cx, cy - maxR - 6, cx, cy - sunR - 2, 'amber', 2);
+      G.disc(cx, cy - maxR - 6, 3, 'amber');
+      K.elide('ps.sol.beam', cx - 36, inner.y + 10, 72, 'BEAT BEAM', 'amber', 'small', 'center');
+
+      // draw orbital rings and radial spokes per planet
+      /** @type {{ pl: any, px: number, py: number, r: number }[]} */ const placed = [];
+      for (const pl of st.planets) {
+        const tr = M.song.tracks[pl.t];
+        if (!tr) continue;
+        const r = Math.round(sunR + 14 + (maxR - sunR - 18) * pl.radius);
+        const col = tr.mute ? 'g4' : tCol(pl.t);
+        G.ring(cx, cy, r, tr.mute ? 'g3' : (G.look === 'smooth' ? 'mBorder' : 'g4'), 1);
+        for (let k = 0; k < pl.steps; ++k) {
+          const a = (k / pl.steps) * Math.PI * 2 - Math.PI / 2;
+          G.disc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 2, tr.mute ? 'g3' : 'g6');
+        }
+        const pa = pl.angle - Math.PI / 2;
+        const px = cx + Math.cos(pa) * r, py = cy + Math.sin(pa) * r;
+        placed.push({ pl, px, py, r });
+        const lit = now - pl.flash < 260;
+        if (lit && !tr.mute) G.ring(px, py, 14, 'white', 2);
+        const pr = pl.t === U.track ? 10 : 8;
+        G.disc(px, py, pr + 1, 'black');
+        G.disc(px, py, pr, col);
+        K.elide('ps.sol.pl' + pl.t, px - 28, py + pr + 8, 56, tr.name.slice(0, 8), tr.mute ? 'g5' : 'white', 'small', 'center');
+      }
+
+      // glowing sun at center = active chord
+      const pulse = now - st.sunPulse < 320;
+      G.ring(cx, cy, sunR + (pulse ? 7 : 4), 'amber', pulse ? 2 : 1);
+      G.disc(cx, cy, sunR, 'amber');
+      K.elide('ps.sol.sunlbl', cx - sunR, cy, sunR * 2, chName, 'black', 'ui', 'center');
+
+      const pickPlanet = (/** @type {number} */ mx, /** @type {number} */ my) => {
+        let best = null, bestD = 1e9;
+        for (const item of placed) {
+          const dp = Math.hypot(mx - item.px, my - item.py);
+          if (dp < 24 && dp < bestD) { best = item.pl; bestD = dp; }
+        }
+        if (best) return best;
+        const dist = Math.hypot(mx - cx, my - cy);
+        for (const item of placed) {
+          const dr = Math.abs(dist - item.r);
+          if (dr < 18 && dr < bestD) { best = item.pl; bestD = dr; }
+        }
+        return best;
+      };
+      K.region(inner.x, inner.y, inner.w, inner.h, {
+        id: 'ps.sol.space', cursor: 'hand', cmd: 'play.solarChord', cmds: ['play.solarChord', 'play.solarOrbit', 'track.mute'], args: { dir: 1 },
+        tip: 'Click Sun for next chord (' + chName + '); drag any planet or orbit ring radially; double-click to mute',
+        down: (mx, my) => {
+          const dSun = Math.hypot(mx - cx, my - cy);
+          const drag = /** @type {any} */ (K.drag);
+          if (dSun <= sunR + 6) { if (drag) drag.solTarget = -1; return; }
+          const hit = pickPlanet(mx, my);
+          if (drag) drag.solTarget = hit ? hit.t : -2;
+          if (hit) { A.selectTrack(hit.t); Doc.seal(); }
+        },
+        move: (mx, my) => {
+          const drag = /** @type {any} */ (K.drag);
+          if (!drag || !drag.moved || drag.solTarget == null || drag.solTarget < 0) return;
+          const dist = Math.hypot(mx - cx, my - cy);
+          const norm = clamp((dist - sunR - 14) / Math.max(1, maxR - sunR - 18), 0.22, 0.94);
+          C.exec('play.solarOrbit', { t: drag.solTarget, radius: norm }, { merge: 'ps.sol.o' + drag.solTarget });
+        },
+        up: () => { Doc.seal(); },
+        click: (mx, my, d) => {
+          if (d && d.moved) return;
+          if (Math.hypot(mx - cx, my - cy) <= sunR + 6) C.exec('play.solarChord', { dir: 1 });
+        },
+        dbl: (mx, my) => {
+          const hit = pickPlanet(mx, my);
+          if (hit) C.exec('track.mute', { t: hit.t });
+        },
+      });
+
+      // bottom status legend inside canvas
+      const footY = inner.y + inner.h - 10;
+      K.elide('ps.sol.foot', inner.x + 8, footY, inner.w - 16, 'CHORD ' + (st.chordIdx % chs.length + 1) + '/' + chs.length + ': ' + chName + ' · DRAG PLANETS TO SHAPE ORBITS', 'g11', 'small');
+    },
+  });
+
+  // right sidebar
+  const sh = songPanel(sx, y, sw, { extra: { id: 'ps.sol.commit', cmd: 'play.solarCommit', label: 'COMMIT TO SONG', icon: 'ok', primary: true } });
+  const oy = y + sh + 8, oh = Math.max(120, h - sh - 8);
+  const op = K.Panel(sx, oy, sw, oh, 'ORBITS & SUN', { own: 'amber', icon: 'noteOrbit' });
+  let yy = op.y;
+  const half = Math.floor((op.w - 4) / 2);
+  K.button('ps.sol.prev', op.x, yy, half, K.H, { cmd: 'play.solarChord', args: { dir: -1 }, label: 'PREV CHORD', icon: null });
+  K.button('ps.sol.next', op.x + half + 4, yy, op.w - half - 4, K.H, { cmd: 'play.solarChord', args: { dir: 1 }, label: 'NEXT CHORD', icon: null });
+  yy += K.ROW + 4;
+  for (const pl of st.planets) {
+    const tr = M.song.tracks[pl.t];
+    if (!tr || yy + K.H > op.y + op.h) break;
+    const bw = op.w - 52;
+    K.button('ps.sol.tr' + pl.t, op.x, yy, bw, K.H, {
+      cmd: 'track.select', args: { t: pl.t },
+      label: tr.name.slice(0, 10) + ' · ' + pl.steps + ' HITS',
+      icon: null, align: 'left', on: pl.t === U.track, col: tCol(pl.t),
+    });
+    K.button('ps.sol.m' + pl.t, op.x + bw + 4, yy, 48, K.H, {
+      cmd: 'track.mute', args: { t: pl.t },
+      label: tr.mute ? 'OFF' : 'ON', icon: null, on: !tr.mute, col: tr.mute ? 'rec' : 'play',
+    });
+    yy += K.ROW;
+  }
+}
+
+// ======================================================================= 2. THE BANDSTAND
+/** @param {number} x @param {number} y @param {number} w @param {number} h @param {number} sx @param {number} sw */
+function drawBandstand(x, y, w, h, sx, sw) {
+  const api = ps(), bd = api.data.band, now = K.now();
+  const cueH = 34, cvH = Math.max(120, h - cueH - 6);
+
+  K.Canvas('ps.band.cv', x, y, w, cvH, {
+    bg: G.look === 'smooth' ? 'mWell' : 'well',
+    draw: inner => {
+      const cx = inner.x + inner.w / 2;
+      const topY = inner.y + 20, botY = inner.y + inner.h - 24;
+      const stageH = Math.max(60, botY - topY);
+
+      // acoustic depth arcs & perspective stage floor
+      const arcCol = G.look === 'smooth' ? 'mBorder' : 'g3';
+      G.line(cx, topY, cx, botY, arcCol, 1);
+      [0.25, 0.55, 0.85].forEach((frac, idx) => {
+        const ry = topY + Math.round(stageH * frac);
+        G.line(inner.x + 12, ry, inner.x + inner.w - 12, ry, arcCol, 1);
+        K.elide('ps.bd.d' + idx, inner.x + 14, ry - 7, 92, ['BACK · HALL', 'MID · ROOM', 'FRONT · DRY'][idx], 'g6', 'small');
+      });
+      K.elide('ps.bd.l', inner.x + 10, inner.y + 10, 44, 'LEFT', 'g8', 'small');
+      K.elide('ps.bd.c', cx - 32, inner.y + 10, 64, 'STAGE CENTER', 'amber', 'small', 'center');
+      K.elide('ps.bd.r', inner.x + inner.w - 54, inner.y + 10, 44, 'RIGHT', 'g8', 'small', 'right');
+
+      // draw each real song track as a draggable musician token
+      const n = Math.min(8, M.song.tracks.length);
+      /** @type {{ t: number, px: number, py: number, rad: number }[]} */ const players = [];
+      for (let t = 0; t < n; ++t) {
+        const tr = M.song.tracks[t], pos = api.stageCoord(t);
+        // fan out tracks that are still at default center pan=0 in a wide readable arc
+        const u = n > 1 ? t / (n - 1) : 0.5;
+        const spreadX = pos.pan === 0 ? (u * 2 - 1) * 0.82 : pos.x;
+        const spreadY = pos.pan === 0 ? clamp(0.42 + (t % 2 ? 0.24 : -0.14), 0.14, 0.86) : pos.y;
+        const px = inner.x + 40 + ((spreadX + 1) * 0.5) * Math.max(1, inner.w - 80);
+        const py = topY + (1 - spreadY) * stageH;
+        const en = tr.mute ? 0 : (bd.energy[t] != null ? bd.energy[t] : 2);
+        const col = tr.mute ? 'g4' : tCol(t);
+        const rad = en === 3 ? 16 : en === 2 ? 13 : 10;
+        players.push({ t, px, py, rad });
+
+        if (!tr.mute && (A.playing() || en === 3)) {
+          const beatPulse = 3 + Math.round(Math.abs(Math.sin(now * 0.006 + t)) * 5);
+          G.ring(px, py, rad + beatPulse, col, 1);
+        }
+        if (t === U.track) G.ring(px, py, rad + 3, 'white', 1);
+        G.disc(px, py, rad + 1, 'black');
+        G.disc(px, py, rad, col);
+        const shortEn = ['--', 'SP', 'PK', 'SO'][en] || 'PK';
+        K.elide('ps.bd.e' + t, px - 12, py, 24, shortEn, 'black', 'small', 'center');
+        K.elide('ps.bd.n' + t, px - 34, py + rad + 9, 68, tr.name.slice(0, 9), tr.mute ? 'g5' : 'white', 'small', 'center');
+      }
+
+      const pickPlayer = (/** @type {number} */ mx, /** @type {number} */ my) => {
+        let best = -1, bestD = 30;
+        for (const p of players) {
+          const d = Math.hypot(mx - p.px, my - p.py);
+          if (d < bestD) { best = p.t; bestD = d; }
+        }
+        return best;
+      };
+      K.region(inner.x, inner.y, inner.w, inner.h, {
+        id: 'ps.bd.stage', cursor: 'hand', cmd: 'play.stagePos', cmds: ['play.stagePos', 'play.stageEnergy'], args: { t: U.track },
+        tip: 'Drag any musician across the stage for stereo pan and hall depth; click a player to cycle energy',
+        down: (mx, my) => {
+          const hit = pickPlayer(mx, my);
+          const drag = /** @type {any} */ (K.drag);
+          const t = hit >= 0 ? hit : U.track;
+          if (drag) { drag.bdTrack = t; drag.bdHit = hit >= 0; }
+          A.selectTrack(t);
+          Doc.seal();
+        },
+        move: (mx, my) => {
+          const drag = /** @type {any} */ (K.drag);
+          if (!drag || !drag.moved || drag.bdTrack == null) return;
+          const nx = clamp(((mx - (inner.x + 36)) / Math.max(1, inner.w - 72)) * 2 - 1, -1, 1);
+          const frontness = clamp((my - topY) / Math.max(1, stageH), 0.04, 0.96);
+          C.exec('play.stagePos', { t: drag.bdTrack, x: nx, y: 1 - frontness }, { merge: 'ps.bd.mv' + drag.bdTrack });
+        },
+        up: () => { Doc.seal(); },
+        click: (mx, my, d) => {
+          if (d && d.moved) return;
+          const hit = pickPlayer(mx, my);
+          if (hit >= 0) C.exec('play.stageEnergy', { t: hit });
+        },
+      });
+      K.elide('ps.bd.cue', inner.x + 10, inner.y + inner.h - 10, inner.w - 20, 'ACTIVE CUE: ' + bd.cue + ' · DRAG TO MIX IN SPACE · CLICK PLAYER FOR ENERGY', 'g11', 'small');
+    },
+  });
+
+  // bottom conductor cue bar (uniform no-icon segment set)
+  const cueY = y + cvH + 6;
+  const cues = ['POCKET', 'BREAK', 'SWELL', 'SOLO', 'FILL'];
+  K.Segment('ps.bd.cues', x, cueY, w, 24, {
+    items: cues.map(c => ({
+      id: 'ps.bd.cue.' + c, cmd: 'play.stageCue', args: { cue: c },
+      label: c, icon: null, on: bd.cue === c, col: c === 'FILL' ? 'amber' : c === 'BREAK' ? 'rec' : 'play',
+    })),
+  });
+
+  // right sidebar
+  const sh = songPanel(sx, y, sw);
+  const ey = y + sh + 8, eh = Math.max(120, h - sh - 8);
+  const ep = K.Panel(sx, ey, sw, eh, 'ENSEMBLE', { own: 'mB', icon: 'vidStadium' });
+  let yy = ep.y;
+  M.song.tracks.slice(0, 8).forEach((tr, t) => {
+    if (yy + K.H > ep.y + ep.h) return;
+    const en = tr.mute ? 0 : (bd.energy[t] != null ? bd.energy[t] : 2);
+    const bw = ep.w - 64;
+    K.button('ps.bd.sel' + t, ep.x, yy, bw, K.H, {
+      cmd: 'track.select', args: { t },
+      label: tr.name.slice(0, 11), icon: null, align: 'left', on: t === U.track, col: tCol(t),
+    });
+    K.button('ps.bd.en' + t, ep.x + bw + 4, yy, 60, K.H, {
+      cmd: 'play.stageEnergy', args: { t },
+      label: api.ENERGY_NAMES[en], icon: null, on: en === 3, col: en === 0 ? 'rec' : en === 3 ? 'amber' : 'play',
+    });
+    yy += K.ROW;
+  });
+}
+
+// ======================================================================= 3. SOUND GARDEN
+/** @param {number} x @param {number} y @param {number} w @param {number} h @param {number} sx @param {number} sw */
+function drawGarden(x, y, w, h, sx, sw) {
+  const api = ps(), gd = api.data.garden, now = K.now();
+  api.tickGarden(now);
+
+  K.Canvas('ps.gd.cv', x, y, w, h, {
+    bg: G.look === 'smooth' ? 'mWell' : 'well',
+    draw: inner => {
+      const gx = inner.x + 34, gw = Math.max(40, inner.w - 42), gy = inner.y + 12, gh = Math.max(40, inner.h - 40);
+      const lineCol = G.look === 'smooth' ? 'mBorder' : 'g3';
+
+      // pitch contour lines labeled with real scale notes
+      for (let d = 0; d <= 12; d += 2) {
+        const ny = 1 - d / 12, ly = gy + Math.round(ny * gh);
+        G.line(gx, ly, gx + gw, ly, d % 6 === 0 ? 'g5' : lineCol, 1);
+        const nm = H.noteName(api.scaleMidi(d, 4), M.song);
+        K.elide('ps.gd.n' + d, inner.x + 2, ly, 30, nm, d % 6 === 0 ? 'amber' : 'g8', 'small');
+      }
+
+      // expanding note ripples
+      for (const rp of gd.ripples) {
+        const age = clamp((now - rp.at) / 750, 0, 1);
+        G.ring(gx + rp.x * gw, gy + rp.y * gh, 8 + Math.round(age * 36), rp.col, 1);
+      }
+
+      // plants: Chime Stones & Warm Reeds
+      for (const p of gd.plants) {
+        const px = gx + p.x * gw, py = gy + p.y * gh;
+        const lit = now - p.flash < 280;
+        if (p.kind === 'REED') {
+          const sway = Math.sin(now * 0.003 + p.id) * 4;
+          G.line(px, gy + gh, px + sway, py, lit ? 'white' : 'mG', 2);
+          G.disc(px + sway, py, lit ? 9 : 7, lit ? 'white' : 'mG');
+        } else {
+          G.disc(px, py, lit ? 10 : 8, 'black');
+          G.disc(px, py, lit ? 9 : 7, lit ? 'white' : 'amber');
+          G.disc(px, py, 3, 'ink');
+        }
+      }
+
+      // autonomous fireflies
+      for (const f of gd.flies) {
+        const fx = gx + f.x * gw, fy = gy + f.y * gh;
+        G.ring(fx, fy, 7, 'amber', 1);
+        G.disc(fx, fy, 4, 'white');
+      }
+
+      // interactive click region over the whole garden terrain
+      K.region(gx, gy, gw, gh, {
+        id: 'ps.gd.field', cursor: 'cross', cmd: 'play.gardenTool', args: { tool: gd.tool },
+        tip: 'Click terrain to place ' + gd.tool + ' (vertical height sets pitch in ' + M.NOTE_NAMES[M.song.key | 0] + ' ' + M.song.scale + ')',
+        click: (mx, my) => { api.gardenTap((mx - gx) / gw, (my - gy) / gh); },
+      });
+
+      K.elide('ps.gd.foot', inner.x + 8, inner.y + inner.h - 10, inner.w - 16,
+        'BRUSH: ' + gd.tool + ' · ' + gd.plants.length + ' PLANTS · ' + gd.flies.length + ' FIREFLIES · WEATHER: ' + gd.weather, 'g11', 'small');
+    },
+  });
+
+  // right sidebar
+  const sh = songPanel(sx, y, sw, { extra: { id: 'ps.gd.cap', cmd: 'play.gardenCapture', label: 'CAPTURE LOOP', icon: 'rec', col: 'rec' } });
+  const ty = y + sh + 8, th = 32 + 2 * K.ROW;
+  const tp = K.Panel(sx, ty, sw, th, 'GARDEN BRUSH', { own: 'mG', icon: 'vidFlower' });
+  const tools = ['STONE', 'REED', 'FIREFLY', 'ERASE'];
+  const half = Math.floor((tp.w - 4) / 2);
+  tools.forEach((t, i) => {
+    const bx = tp.x + (i % 2) * (half + 4), by = tp.y + Math.floor(i / 2) * K.ROW;
+    K.button('ps.gd.t.' + t, bx, by, i % 2 ? tp.w - half - 4 : half, K.H, {
+      cmd: 'play.gardenTool', args: { tool: t }, label: t, icon: null, on: gd.tool === t, col: t === 'ERASE' ? 'rec' : 'mG', ink: t === 'ERASE' ? 'white' : 'black',
+    });
+  });
+
+  const wy = ty + th + 8, wh = Math.max(90, h - sh - th - 16);
+  const wp = K.Panel(sx, wy, sw, wh, 'WEATHER', { own: 'amber', icon: 'vidSunrise' });
+  api.WEATHERS.forEach((wt, i) => {
+    const bx = wp.x + (i % 2) * (half + 4), by = wp.y + Math.floor(i / 2) * K.ROW;
+    K.button('ps.gd.w.' + wt.id, bx, by, i % 2 ? wp.w - half - 4 : half, K.H, {
+      cmd: 'play.gardenWeather', args: { preset: wt.id }, label: wt.label, icon: null, on: gd.weather === wt.id, col: 'amber', ink: 'ink',
+    });
+  });
+  if (wp.y + 2 * K.ROW + K.H <= wp.y + wp.h) {
+    K.button('ps.gd.clr', wp.x, wp.y + 2 * K.ROW + 4, wp.w, K.H, { cmd: 'play.gardenClear', label: 'REPLANT GROVE', icon: 'new' });
+  }
+}
+
+// ======================================================================= 4. STORYBOARD
+/** Draw miniature scene artwork for each Storyboard panel
+ * @param {string} theme @param {number} x @param {number} y @param {number} w @param {number} h */
+function drawStoryArt(theme, x, y, w, h) {
+  G.fill(x, y, w, h, G.look === 'smooth' ? 'mWell' : 'well');
+  const midY = y + Math.round(h * 0.68);
+  if (theme === 'DAWN') {
+    G.disc(x + Math.round(w * 0.5), midY, Math.min(26, Math.round(h * 0.34)), 'amber');
+    G.fill(x, midY, w, y + h - midY, 'g3');
+    G.line(x + 8, midY, x + w - 8, midY, 'amber', 1);
+  } else if (theme === 'CITY') {
+    const bars = [0.35, 0.58, 0.44, 0.72, 0.50, 0.64, 0.38];
+    const bw = Math.floor((w - 16) / bars.length);
+    bars.forEach((bh, i) => {
+      const th = Math.round(h * bh), bx = x + 8 + i * bw, by = y + h - th;
+      G.fill(bx + 2, by, Math.max(4, bw - 4), th, i % 2 ? 'mB' : 'g4');
+      G.fill(bx + 5, by + 5, 3, 3, 'amber');
+    });
+  } else if (theme === 'STORM') {
+    for (let i = 0; i < 6; ++i) {
+      const rx = x + 16 + Math.round((w - 32) * (i / 5));
+      G.line(rx, y + 10, rx - 10, y + h - 8, 'mB', 1);
+    }
+    const cx = x + Math.round(w * 0.52);
+    G.poly([[cx + 6, y + 8], [cx - 6, y + Math.round(h * 0.5)], [cx + 4, y + Math.round(h * 0.5)], [cx - 4, y + h - 8]], 'amber', 2);
+  } else {
+    G.disc(x + Math.round(w * 0.74), y + Math.round(h * 0.34), 11, 'amber');
+    G.disc(x + Math.round(w * 0.74) + 4, y + Math.round(h * 0.34) - 2, 9, G.look === 'smooth' ? 'mWell' : 'well');
+    [[0.18, 0.28], [0.32, 0.52], [0.48, 0.24], [0.60, 0.60], [0.24, 0.72]].forEach(([fx, fy]) => {
+      G.disc(x + Math.round(w * fx), y + Math.round(h * fy), 2, 'white');
+    });
+  }
+}
+
+/** @param {number} x @param {number} y @param {number} w @param {number} h @param {number} sx @param {number} sw */
+function drawStoryboard(x, y, w, h, sx, sw) {
+  const api = ps(), sb = api.data.story, chs = api.ensureChords(), now = K.now();
+  const gap = 8, cw = Math.floor((w - gap) / 2), chH = Math.floor((h - gap) / 2);
+  const cols = /** @type {Colour[]} */ (['amber', 'mB', 'mO', 'mP']);
+
+  sb.cards.forEach((card, k) => {
+    const cx = x + (k % 2) * (cw + gap), cy = y + Math.floor(k / 2) * (chH + gap);
+    const cardW = k % 2 ? w - cw - gap : cw, cardH = k >= 2 ? h - chH - gap : chH;
+    const ch = chs[k % chs.length], chName = H.name(ch, M.song);
+    const sel = sb.sel === k, lit = now - card.flash < 300;
+    const p = K.Panel(cx, cy, cardW, cardH, 'SCENE ' + (k + 1) + ' · ' + card.title, { own: sel ? cols[k] : 'g6' });
+
+    const artH = Math.max(36, p.h - 68);
+    drawStoryArt(card.theme, p.x, p.y, p.w, artH);
+    if (sel || lit) G.frame(p.x, p.y, p.w, artH, lit ? 'white' : cols[k], 1);
+    const badgeBg = G.look === 'smooth' ? 'mWell' : 'well';
+    const chW = Math.min(p.w - 12, Math.max(54, Math.ceil(G.tw(chName, 'title')) + 14));
+    G.fill(p.x + 4, p.y + 4, chW, 20, badgeBg);
+    K.elide('ps.sb.ch' + k, p.x + 10, p.y + 14, chW - 10, chName, 'white', 'title');
+    const mdW = Math.min(p.w - 12, Math.max(48, Math.ceil(G.tw(card.mood, 'small')) + 12));
+    G.fill(p.x + 4, p.y + artH - 18, mdW, 14, badgeBg);
+    K.elide('ps.sb.md' + k, p.x + 10, p.y + artH - 11, mdW - 10, card.mood, 'amber', 'small');
+    K.region(p.x, p.y, p.w, artH, {
+      id: 'ps.sb.card' + k, cursor: 'finger', cmd: 'play.storySelect', args: { k },
+      tip: 'Hear Scene ' + (k + 1) + ' (' + chName + ') and select it',
+      click: () => { C.exec('play.storySelect', { k }); },
+    });
+
+    const capY = p.y + artH + 14;
+    K.elide('ps.sb.cap' + k, p.x + 2, capY, p.w - 4, '"' + card.caption + '"', 'g11', 'ui');
+
+    // uniform 3-button harmonic transform row (no icons)
+    const btnY = p.y + p.h - K.H;
+    const cs = K.cols(p.x, p.w, ['1fr', '1fr', '1fr'], 4);
+    ['BRIGHTER', 'DARKER', 'TWIST'].forEach((mood, j) => {
+      K.button('ps.sb.m' + k + '.' + j, cs[j][0], btnY, cs[j][1], K.H, {
+        cmd: 'play.storyMood', args: { k, mood }, label: mood, icon: null, font: 'small',
+      });
+    });
+  });
+
+  // right sidebar
+  const sh = songPanel(sx, y, sw, { extra: { id: 'ps.sb.write', cmd: 'play.storyWrite', label: 'WRITE TO SONG', icon: 'ok', primary: true } });
+  const iy = y + sh + 8, ih = Math.max(120, h - sh - 8);
+  const card = sb.cards[sb.sel] || sb.cards[0];
+  const ip = K.Panel(sx, iy, sw, ih, 'SCENE ' + (sb.sel + 1) + ' NOTES', { own: cols[sb.sel], icon: 'vidInMix' });
+  let yy = ip.y;
+  K.elide('ps.sb.info1', ip.x, yy + 8, ip.w, card.title + ' · ' + H.name(chs[sb.sel % chs.length], M.song), 'white', 'ui');
+  yy += 22;
+  K.elide('ps.sb.info2', ip.x, yy + 8, ip.w, card.caption, 'g11', 'small');
+  yy += 24;
+  K.button('ps.sb.editCap', ip.x, yy, ip.w, K.H, { cmd: 'play.storyCaption', args: { k: sb.sel }, label: 'EDIT CAPTION', icon: 'pencil' });
+  yy += K.ROW + 8;
+  sb.cards.forEach((cd, k) => {
+    if (yy + K.H > ip.y + ip.h) return;
+    K.button('ps.sb.go' + k, ip.x, yy, ip.w, K.H, {
+      cmd: 'play.storySelect', args: { k },
+      label: (k + 1) + '  ' + cd.title + ' · ' + H.name(chs[k % chs.length], M.song),
+      icon: null, align: 'left', on: k === sb.sel, col: cols[k],
+    });
+    yy += K.ROW;
+  });
+}
+
+// ======================================================================= 5. POCKET INSTRUMENT
+/** @param {number} x @param {number} y @param {number} w @param {number} h @param {number} sx @param {number} sw */
+function drawPocket(x, y, w, h, sx, sw) {
+  const api = ps(), pk = api.data.pocket, now = K.now();
+  const tr = M.song.tracks[U.track] || M.song.tracks[0];
+  const barH = 24, cvY = y + barH + 6, cvH = Math.max(120, h - barH - 6);
+
+  // top surface mode bar (uniform no-icon segment + octave buttons)
+  const octW = 92;
+  K.Segment('ps.pk.modes', x, y, Math.max(140, w - octW - 8), barH, {
+    items: ['HARP', 'RIBBON', 'PADS'].map(m => ({
+      id: 'ps.pk.m.' + m, cmd: 'play.pocketMode', args: { mode: m }, label: m, icon: null, on: pk.mode === m, col: 'amber', ink: 'ink',
+    })),
+  });
+  const ox = x + w - octW;
+  const ohalf = Math.floor((octW - 4) / 2);
+  K.button('ps.pk.octD', ox, y, ohalf, barH, { cmd: 'play.pocketOct', args: { d: -1 }, label: 'OCT-', icon: null, font: 'small' });
+  K.button('ps.pk.octU', ox + ohalf + 4, y, octW - ohalf - 4, barH, { cmd: 'play.pocketOct', args: { d: 1 }, label: 'OCT+', icon: null, font: 'small' });
+
+  const pitches = api.pocketPitches();
+  const keyPc = M.song.key | 0;
+  const col = tCol(U.track);
+  const lit = now - pk.activeAt < 260;
+
+  K.Canvas('ps.pk.cv', x, cvY, w, cvH, {
+    bg: G.look === 'smooth' ? 'mWell' : 'well',
+    draw: inner => {
+      if (pk.mode === 'PADS') {
+        const cols = 4, rows = 2, gap = 8;
+        const pw = Math.floor((inner.w - gap * (cols + 1)) / cols);
+        const ph = Math.floor((inner.h - gap * (rows + 1)) / rows);
+        const degNames = ['I', 'ii', 'iii', 'IV', 'V', 'vi', 'vii', 'I+'];
+        for (let i = 0; i < 8; ++i) {
+          const px = inner.x + gap + (i % cols) * (pw + gap);
+          const py = inner.y + gap + Math.floor(i / cols) * (ph + gap);
+          const on = lit && pk.activeIdx === i;
+          const padCol = tr && tr.mode === 3 ? G.TRACK[i % 8] : (i === 0 || i === 7 ? 'amber' : col);
+          G.rfill(px, py, pw, ph, G.look === 'smooth' ? 6 : 0, on ? 'white' : (G.look === 'smooth' ? 'mCard' : 'g2'));
+          G.rframe(px, py, pw, ph, G.look === 'smooth' ? 6 : 0, padCol, on ? 2 : 1);
+          const title = tr && tr.mode === 3 ? ((tr.kit && tr.kit[i] && tr.kit[i].name) || ('PAD ' + (i + 1))) : (degNames[i] + ' · ' + H.noteName(pitches[i] || 60, M.song));
+          K.elide('ps.pk.pd' + i, px + 6, py + ph / 2, pw - 12, title, on ? 'black' : 'white', 'ui', 'center');
+          K.region(px, py, pw, ph, {
+            id: 'ps.pk.pad' + i, cursor: 'finger', cmd: 'keys.play', args: { n: pitches[i] || 60, tap: true },
+            tip: 'Play ' + title + ' (higher tap = brighter expression)',
+            down: (mx, my) => { api.pocketPlay(i, (my - py) / Math.max(1, ph)); },
+          });
+        }
+        return;
+      }
+
+      // HARP or RIBBON continuous expressive play surface
+      const n = Math.max(1, pitches.length);
+      const sw2 = inner.w / n;
+      for (let i = 0; i < n; ++i) {
+        const sx2 = Math.round(inner.x + i * sw2), cw2 = Math.round(inner.x + (i + 1) * sw2) - sx2;
+        const midi = pitches[i], root = ((midi % 12) + 12) % 12 === keyPc;
+        const on = lit && pk.activeIdx === i;
+        if (pk.mode === 'RIBBON') {
+          G.fill(sx2 + 1, inner.y + 2, Math.max(2, cw2 - 2), inner.h - 4, on ? 'amber' : root ? 'g3' : 'g2');
+          if (on) G.fill(sx2 + 1, inner.y + Math.round(pk.lastY * inner.h) - 2, Math.max(2, cw2 - 2), 4, 'white');
+        } else {
+          const mx = sx2 + Math.round(cw2 / 2);
+          G.line(mx, inner.y + 20, mx, inner.y + inner.h - 16, on ? 'white' : root ? 'amber' : col, on ? 3 : root ? 2 : 1);
+          if (on) G.disc(mx, inner.y + Math.round(pk.lastY * inner.h), 7, 'white');
+        }
+        K.elide('ps.pk.nt' + i, sx2, inner.y + 11, cw2, H.noteName(midi, M.song), on ? 'black' : root ? 'amber' : 'g11', 'small', 'center');
+      }
+      K.elide('ps.pk.expr', inner.x + 8, inner.y + inner.h - 8, inner.w - 16,
+        pk.mode + ' · ' + (tr ? tr.name : '') + ' · DRAG ACROSS TO PLAY, UP FOR EXPRESSION', 'g11', 'small');
+
+      const playAt = (/** @type {number} */ mx, /** @type {number} */ my, /** @type {boolean} */ force) => {
+        const idx = clamp(Math.floor((mx - inner.x) / sw2), 0, n - 1);
+        const ny = clamp((my - inner.y) / Math.max(1, inner.h), 0, 1);
+        if (force || idx !== pk.activeIdx) api.pocketPlay(idx, ny);
+        else if (M) M.modWheel = clamp(1 - ny, 0, 1);
+      };
+      K.region(inner.x, inner.y, inner.w, inner.h, {
+        id: 'ps.pk.surf', cursor: 'finger', cmd: 'keys.play', args: { n: pk.lastMidi, tap: true },
+        tip: 'Drag across the ' + pk.mode.toLowerCase() + ' to play in key; vertical position controls mod & velocity',
+        down: (mx, my) => { playAt(mx, my, true); },
+        move: (mx, my) => { if (K.drag) playAt(mx, my, false); },
+      });
+    },
+  });
+
+  // right sidebar: LOOP + TRACKS + PHYSICAL VOICES
+  const sh = songPanel(sx, y, sw, { showRec: true });
+  const vy = y + sh + 8, vh = 32 + 3 * K.ROW;
+  const vp = K.Panel(sx, vy, sw, vh, 'PHYSICAL VOICE', { own: 'amber', icon: 'pSound' });
+  const half = Math.floor((vp.w - 4) / 2);
+  api.POCKET_VOICES.forEach((v, i) => {
+    const bx = vp.x + (i % 2) * (half + 4), by = vp.y + Math.floor(i / 2) * K.ROW;
+    K.button('ps.pk.v.' + v.id, bx, by, i % 2 ? vp.w - half - 4 : half, K.H, {
+      cmd: 'play.pocketVoice', args: { preset: v.id }, label: v.label, icon: null, on: pk.voice === v.id, col: 'amber', ink: 'ink',
+    });
+  });
+
+  const ty = vy + vh + 8, th = Math.max(84, h - sh - vh - 16);
+  const tp = K.Panel(sx, ty, sw, th, 'ACTIVE TRACK', { own: col, icon: 'piano' });
+  let yy = tp.y;
+  M.song.tracks.slice(0, 6).forEach((tObj, i) => {
+    if (yy + K.H > tp.y + tp.h) return;
+    K.button('ps.pk.tr' + i, tp.x, yy, tp.w, K.H, {
+      cmd: 'track.select', args: { t: i }, label: tObj.name, icon: null, align: 'left', on: i === U.track, col: tCol(i),
+    });
+    yy += K.ROW;
+  });
+}
+
+/** Main entry called from v-studio-tools.js when a Play Studio is open
+ * @param {string} id @param {number} x @param {number} y @param {number} w @param {number} h @param {number} sx @param {number} sw */
+function draw(id, x, y, w, h, sx, sw) {
+  ps().ensurePlayReady(id);
+  if (id === 'solar') drawSolar(x, y, w, h, sx, sw);
+  else if (id === 'bandstand') drawBandstand(x, y, w, h, sx, sw);
+  else if (id === 'garden') drawGarden(x, y, w, h, sx, sw);
+  else if (id === 'storyboard') drawStoryboard(x, y, w, h, sx, sw);
+  else drawPocket(x, y, w, h, sx, sw);
+}
+
+/** @param {string} id */
+function say(id) {
+  const m = (AA.playStudios || []).find((/** @type {{ id: string }} */ q) => q.id === id);
+  return m ? m.say : 'Play, drag, and compose directly into your song.';
+}
+
+VA.playStudio = { draw, say };
+})();

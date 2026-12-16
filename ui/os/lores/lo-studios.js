@@ -12,8 +12,9 @@ const btn = (/** @type {string} */ cmd, /** @type {any} */ args, /** @type {stri
 /** a piece: its script opened at THE CONSOLE (open studios/NAME), the console shown */
 const piece = (/** @type {string} */ file) => { C.exec('console.line', { value: 'open studios/' + file }); C.exec('lo.card', { card: 'console' }); };
 const cards=A.editorStudios.filter(c=>c.id!=='loss');
+const playCards = () => /** @type {any[]} */ (/** @type {any} */ (A).playStudios || []);
 LO.openStudio=id=>{
-  if (!A.editorStudios.some(c=>c.id===id)) return;
+  if (!A.editorStudios.some(c=>c.id===id) && !playCards().some(c=>c.id===id)) return;
   if (id==='loss') {
     LO.go('looper');
     if (!U.looper.loss) C.exec('loss.view');
@@ -215,8 +216,13 @@ function surface(spec, st) {
   if (k > 0) mine.push({ cmd: 'room.back', label: 'BACK' });
   if (!g) return { rows: [{ text: 'THE CANTUS IS BEING WRITTEN', col: 'g5' }], mine, start: '' };
   const praised = !!U.room.praise && Date.now() - U.room.praised < 5000; // (the line about how it goes first: the grid may scroll)
-  rows.push({ text: g.demo ? 'WATCH AND LISTEN: THE EXAMPLE, ONCE ROUND' : praised ? 'GOOD JOB. ' + U.room.praise : g.have + ' OF ' + g.need + ' BARS GOOD. ' + g.say, col: g.demo ? 'g5' : praised || g.ok ? 'plusDk' : g.issue ? 'recDk' : 'ink' });
-  rows.push(fuxRow(g), { h: 30, row: [B('course.place', { s: fux.sel, n: fuxStep(g, 1) }, 'NOTE UP', 'up', { disabled: g.demo || fuxStep(g, 1) < 0 }), B('course.place', { s: fux.sel, n: fuxStep(g, -1) }, 'NOTE DOWN', 'down', { disabled: g.demo || fuxStep(g, -1) < 0 })] });
+  rows.push({ text: g.demo ? 'WATCH AND LISTEN: THE EXAMPLE, ONCE ROUND' : praised ? 'GOOD JOB. ' + U.room.praise : g.have + ' OF ' + g.need + ' BARS GOOD. ' + g.say, col: g.demo ? 'g5' : praised || g.ok ? 'plusDk' : g.issue || (g.coach && g.coach.deadEnd) ? 'recDk' : 'ink' });
+  const coachRow = [B('room.coach', {}, 'COACH: ' + String(U.room.coach || 'guide').toUpperCase(), 'mCOURSE', { on: (U.room.coach || 'guide') !== 'off', col: 'mG', ink: 'black' })];
+  if (C.when('room.hearFix', {})) coachRow.push(B('room.hearFix', {}, 'HEAR FIX', 'speaker'));
+  if (g.coach && g.coach.deadEnd && g.coach.backtrack) coachRow.push(B('room.backtrack', {}, 'BACKTRACK B' + g.coach.backtrack.unit, 'undo', { on: true, col: 'amber', ink: 'ink' }));
+  rows.push(fuxRow(g),
+    { h: 30, row: [B('course.place', { s: fux.sel, n: fuxStep(g, 1) }, 'NOTE UP', 'up', { disabled: g.demo || fuxStep(g, 1) < 0 }), B('course.place', { s: fux.sel, n: fuxStep(g, -1) }, 'NOTE DOWN', 'down', { disabled: g.demo || fuxStep(g, -1) < 0 })] },
+    { h: 30, row: coachRow });
   return { rows, mine, start: '' };
 }
 
@@ -235,6 +241,10 @@ const fuxRow = g => { const RH = 3, H = g.rows.length * RH;
     g.cols.forEach((/** @type {any} */ c, /** @type {number} */ u) => { const bx = Math.round(X(c.s)), bw = Math.round(X(c.s + c.l)) - bx, b = g.bars[u];
       G.fill(bx + 1, y, bw - 1, H, b.ok ? 'plusDk' : b.tag ? 'recDk' : u % 2 ? 'g2' : 'g3'); if (b.ok || b.tag) G.fill(bx + 2, y + 1, bw - 3, H - 2, u % 2 ? 'g2' : 'g3');
       for (const sl of c.slots) if (sl > c.s) G.fill(Math.round(X(sl)), y, 1, H, 'g5'); });
+    if (!g.demo && g.coach && g.coach.showGhosts && g.coach.at >= 0) {
+      const gx2 = X(g.coach.at), gw2 = X(Math.min(g.end, g.coach.at + g.grain)) - gx2;
+      for (const gh of g.coach.ghosts) if (gh.status === 'viable' && g.rows.includes(gh.n)) G.fill(gx2 + 2, Y(gh.n), Math.max(2, gw2 - 4), RH, 'plusDk');
+    }
     if (!g.demo && g.slots.includes(fux.sel)) { const nx = X(fux.sel), nw = X(Math.min(g.end, fux.sel + g.grain)) - nx; G.frame(nx + 1, y, nw - 2, H, 'white'); }
     for (const q of g.cf) G.frame(X(q.s) + 1, Y(q.n), X(q.s + q.l) - X(q.s) - 2, RH, 'paper');
     for (const q of g.cp) G.fill(X(q.s) + 1, Y(q.n), X(q.s + q.l) - X(q.s) - 2, RH, bad.has(q.s) ? 'rec' : g.demo ? 'mB' : 'amber');
@@ -307,15 +317,135 @@ function room(r, p) {
   if (btns.length) { const cs = K.cols(b.x + 2, b.w - 4, btns.map(() => '1fr'), 2); btns.forEach((q, i) => LO.btn('lo.rm.b' + i, cs[i][0], b.y + b.h - 27, cs[i][1], 26, Object.assign({ icon: null, args: {} }, q, { label: G.fit(q.label, cs[i][1] - 6, 'small') }))); }
 }
 
-LO.add({ key: 'studios', name: 'STUDIOS', icon: 'folder', tab: 'more', hi: 'studios', tip: 'Open a studio: a lesson, a tool to try on the selected track',
-  covers: ['room.*', 'course.place', 'dnb.*', 'tape.*', 'lo.melody.*', 'lo.sheet'],
+/** Touch-friendly LO-RES renderer for the 5 Play Studios @param {string} id @returns {any[]} */
+function playStudioRows(id) {
+  const api = /** @type {any} */ (A).playState;
+  if (!api) return [];
+  api.ensurePlayReady(id);
+  const ps = api.data, H = window.S88Chords, rows = /** @type {any[]} */ ([]);
+  rows.push({ row: [btn('lo.view', { page: 'studios', v: 'play' }, 'PLAY STUDIOS', 'left', { tip: 'Back to Play Studios' }),
+    btn(A.playing() ? 'transport.stop' : 'transport.loop', {}, A.playing() ? 'STOP' : 'PLAY', A.playing() ? 'stop' : 'play', { primary: !A.playing() })] });
+  if (id === 'solar') {
+    const chs = api.ensureChords(), ch = chs[ps.solar.chordIdx % chs.length], chName = H.name(ch, M.song);
+    api.tickSolar(K.now());
+    rows.push({ head: 'SOLAR SYSTEM · ' + chName });
+    rows.push({ h: 120, draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => {
+      G.fill(x, y, w, h, 'ink');
+      const cx = x + w / 2, cy = y + h / 2, maxR = Math.min(w, h) * 0.44, sunR = 16;
+      G.line(cx, cy - maxR, cx, cy - sunR, 'amber', 2);
+      for (const pl of ps.solar.planets) {
+        const tr = M.song.tracks[pl.t]; if (!tr) continue;
+        const r = sunR + 10 + (maxR - sunR - 12) * pl.radius, pa = pl.angle - Math.PI / 2;
+        G.ring(cx, cy, r, 'g4', 1);
+        G.disc(cx + Math.cos(pa) * r, cy + Math.sin(pa) * r, 5, tr.mute ? 'g5' : G.TRACK[pl.t % 8]);
+      }
+      G.disc(cx, cy, sunR, 'amber');
+      K.elide('lo.ps.sunl', cx - sunR, cy, sunR * 2, chName, 'black', 'small', 'center');
+      K.region(x, y, w, h, { id: 'lo.ps.solcv', cursor: 'finger', cmd: 'play.solarChord', args: { dir: 1 }, tip: 'Tap to advance the Sun chord',
+        click: () => C.exec('play.solarChord', { dir: 1 }) });
+    } });
+    rows.push({ row: [btn('play.solarChord', { dir: -1 }, 'PREV CHORD', null), btn('play.solarChord', { dir: 1 }, 'NEXT CHORD', null)] });
+    rows.push(btn('play.solarCommit', {}, 'COMMIT TO SONG', 'ok', { primary: true }));
+    for (const pl of ps.solar.planets) {
+      const tr = M.song.tracks[pl.t]; if (!tr) continue;
+      rows.push({ row: [
+        btn('play.solarOrbit', { t: pl.t, radius: pl.radius > 0.6 ? 0.32 : pl.radius + 0.18 }, tr.name.slice(0, 9) + ' · ' + pl.steps, null, { col: G.TRACK[pl.t % 8] }),
+        btn('track.mute', { t: pl.t }, tr.mute ? 'OFF' : 'ON', null, { on: !tr.mute, col: tr.mute ? 'rec' : 'play' }),
+      ] });
+    }
+    return rows;
+  }
+  if (id === 'bandstand') {
+    const bd = ps.band;
+    rows.push({ head: 'THE BANDSTAND · ' + bd.cue });
+    rows.push({ row: ['POCKET', 'BREAK', 'SWELL'].map(c => btn('play.stageCue', { cue: c }, c, null, { on: bd.cue === c, col: c === 'BREAK' ? 'rec' : 'play' })) });
+    rows.push({ row: ['SOLO', 'FILL'].map(c => btn('play.stageCue', { cue: c }, c, null, { on: bd.cue === c, col: 'amber', ink: 'ink' })) });
+    M.song.tracks.slice(0, 6).forEach((tr, t) => {
+      const pos = api.stageCoord(t), en = tr.mute ? 0 : (bd.energy[t] != null ? bd.energy[t] : 2);
+      rows.push({ row: [
+        btn('play.stagePos', { t, x: pos.x > 0.3 ? -0.6 : pos.x + 0.45, y: pos.y }, tr.name.slice(0, 9) + ' P' + pos.pan, null, { col: G.TRACK[t % 8] }),
+        btn('play.stageEnergy', { t }, api.ENERGY_NAMES[en], null, { on: en === 3, col: en === 0 ? 'rec' : 'amber' }),
+      ] });
+    });
+    return rows;
+  }
+  if (id === 'garden') {
+    const gd = ps.garden;
+    api.tickGarden(K.now());
+    rows.push({ head: 'SOUND GARDEN · ' + gd.weather });
+    rows.push({ h: 112, draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => {
+      G.fill(x, y, w, h, 'ink');
+      for (const p of gd.plants) G.disc(x + p.x * w, y + p.y * h, 5, p.kind === 'REED' ? 'mG' : 'amber');
+      for (const f of gd.flies) G.disc(x + f.x * w, y + f.y * h, 3, 'white');
+      K.region(x, y, w, h, { id: 'lo.ps.gdcv', cursor: 'finger', cmd: 'play.gardenTool', args: { tool: gd.tool }, tip: 'Tap terrain to plant ' + gd.tool,
+        click: (mx, my) => api.gardenTap((mx - x) / w, (my - y) / h) });
+    } });
+    rows.push({ row: ['STONE', 'REED', 'FIREFLY', 'ERASE'].map(t => btn('play.gardenTool', { tool: t }, t, null, { on: gd.tool === t, col: t === 'ERASE' ? 'rec' : 'mG' })) });
+    rows.push({ row: api.WEATHERS.map((/** @type {{ id: string, label: string }} */ w) => btn('play.gardenWeather', { preset: w.id }, w.label, null, { on: gd.weather === w.id, col: 'amber', ink: 'ink' })) });
+    rows.push({ row: [btn('play.gardenCapture', {}, 'CAPTURE LOOP', 'rec', { col: 'rec' }), btn('play.gardenClear', {}, 'REPLANT', 'new')] });
+    return rows;
+  }
+  if (id === 'storyboard') {
+    const sb = ps.story, chs = api.ensureChords();
+    rows.push({ head: 'STORYBOARD' });
+    sb.cards.forEach((cd, k) => {
+      const chName = H.name(chs[k % chs.length], M.song);
+      rows.push(btn('play.storySelect', { k }, (k + 1) + ' ' + cd.title + ' · ' + chName, null, { on: sb.sel === k, col: 'amber', ink: 'ink', align: 'left' }));
+      rows.push({ text: cd.caption, col: 'g5' });
+      rows.push({ row: ['BRIGHTER', 'DARKER', 'TWIST'].map(m => btn('play.storyMood', { k, mood: m }, m, null)) });
+    });
+    rows.push({ row: [btn('play.storyCaption', { k: sb.sel }, 'EDIT CAPTION', 'pencil'), btn('play.storyWrite', {}, 'WRITE TO SONG', 'ok', { primary: true })] });
+    return rows;
+  }
+  // pocket
+  const pk = ps.pocket, pitches = api.pocketPitches();
+  rows.push({ head: 'POCKET INSTRUMENT · ' + pk.mode });
+  rows.push({ row: ['HARP', 'RIBBON', 'PADS'].map(m => btn('play.pocketMode', { mode: m }, m, null, { on: pk.mode === m, col: 'amber', ink: 'ink' })) });
+  rows.push({ h: 96, draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => {
+    G.fill(x, y, w, h, 'ink');
+    const n = Math.max(1, Math.min(8, pitches.length)), cw = w / n;
+    for (let i = 0; i < n; ++i) {
+      const sx = Math.round(x + i * cw), sw = Math.round(x + (i + 1) * cw) - sx;
+      G.fill(sx + 1, y + 2, Math.max(2, sw - 2), h - 4, pk.activeIdx === i ? 'amber' : 'g3');
+      K.elide('lo.ps.pk' + i, sx, y + h / 2, sw, H.noteName(pitches[i], M.song), pk.activeIdx === i ? 'black' : 'white', 'small', 'center');
+    }
+    K.region(x, y, w, h, { id: 'lo.ps.pkcv', cursor: 'finger', cmd: 'keys.play', args: { n: pk.lastMidi, tap: true }, tip: 'Tap or drag across to play in key',
+      down: (mx, my) => api.pocketPlay(Math.floor((mx - x) / cw), (my - y) / Math.max(1, h)),
+      move: (mx, my) => { if (K.drag) api.pocketPlay(Math.floor((mx - x) / cw), (my - y) / Math.max(1, h)); } });
+  } });
+  rows.push({ row: [btn('play.pocketOct', { d: -1 }, 'OCT -', 'left'), btn('play.pocketOct', { d: 1 }, 'OCT +', 'right'), btn('transport.rec', {}, 'REC', 'rec', { col: 'rec' })] });
+  rows.push({ row: api.POCKET_VOICES.slice(0, 3).map((/** @type {{ id: string, label: string }} */ v) => btn('play.pocketVoice', { preset: v.id }, v.label, null, { on: pk.voice === v.id, col: 'amber', ink: 'ink' })) });
+  rows.push({ row: api.POCKET_VOICES.slice(3, 6).map((/** @type {{ id: string, label: string }} */ v) => btn('play.pocketVoice', { preset: v.id }, v.label, null, { on: pk.voice === v.id, col: 'amber', ink: 'ink' })) });
+  return rows;
+}
+
+LO.add({ key: 'studios', name: 'STUDIOS', icon: 'folder', tab: 'more', hi: 'studios', tip: 'Open a studio: a play surface, lesson, or tool on the selected track',
+  covers: ['room.*', 'course.place', 'dnb.*', 'tape.*', 'lo.melody.*', 'lo.sheet', 'play.*'],
   views: [{key:'cards',name:'ALL',covers:['studio.put','studio.keys']},
-    ...cards.map(({id,title,icon,about})=>({key:id,name:title,icon,tip:about}))],
+    {key:'play',name:'PLAY',icon:'piano',tip:'Five playable composing studios'},
+    ...cards.map(({id,title,icon,about})=>({key:id,name:title,icon,tip:about})),
+    ...playCards().map(({id,title,icon,about})=>({key:id,name:title,icon,tip:about,linked:true,parent:'play'}))],
   draw(r, p) {
     if (A.room && A.room()) return room(r, p);
+    const view=LO.viewOf('studios'), all=view==='cards';
+    const playMeta = playCards().find(q => q.id === view);
+    if (playMeta) {
+      const b = LO.header(r, p, { title: playMeta.title });
+      LO.form('lo.studios.' + view, b, playStudioRows(playMeta.id));
+      return;
+    }
+    if (view === 'play') {
+      const b = LO.header(r, p, { title: 'PLAY STUDIOS' });
+      /** @type {any[]} */ const prows = [{ head: 'PLAYABLE STUDIOS' }];
+      playCards().forEach(c => {
+        prows.push(btn('lo.view', { page: 'studios', v: c.id }, c.title, G.hasIcon(c.icon) ? c.icon : null, { tip: c.about, align: 'left' }));
+        prows.push({ text: c.about, col: 'g5' });
+      });
+      LO.form('lo.studios.play', b, prows);
+      return;
+    }
     const b = LO.header(r, p, { title: 'THE STUDIOS' }), tr = M.song.tracks[U.track];
     /** @type {any[]} */ const rows = [];
-    const view=LO.viewOf('studios'), all=view==='cards';
     if (all && A.roomTiles) { // the rooms: a lesson each (what is done of it beside its name); the decks, a page of their own
       const tiles = A.roomTiles().filter(t => t.kind === 'room').map(t => { const done = A.roomProgress(t.id); return btn('room.open', { name: t.id }, t.title + (done ? ' · ' + done : ''), G.hasIcon(t.icon) ? t.icon : null, { tip: t.about || 'Open a studio' }); });
       if (LO.page('dj')) tiles.push(btn('lo.card', { card: 'dj' }, 'DJ DECKS', 'clipSpin', { tip: 'Two decks and a mixer' }));

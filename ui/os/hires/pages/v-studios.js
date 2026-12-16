@@ -14,8 +14,8 @@ K.SCROLL_EXEMPT['^room\\.surface$'] = 'a studio surface: the rack scrolls itself
 // the editor studios: on HI-RES a screen of their own (v-studio-tools.js), on LO-RES its STUDIOS card
 A.openEditorStudio = (/** @type {string} */ id) => { if (U.lo.on) V.lo.openStudio(id); else C.exec('studio.open', { name: id }); };
 
-const TAG_COL = /** @type {Record<string, Colour>} */ ({ LESSON: 'mG', LOOPS: 'mO', TOOLS: 'mB', MINE: 'mP' });
-const TABS = [['ALL', 'ALL'], ['LESSON', 'LESSONS'], ['LOOPS', 'LOOPS'], ['TOOLS', 'TOOLS'], ['MINE', 'MINE']];
+const TAG_COL = /** @type {Record<string, Colour>} */ ({ PLAY: 'amber', LESSON: 'mG', LOOPS: 'mO', TOOLS: 'mB', MINE: 'mP' });
+const TABS = [['ALL', 'ALL'], ['PLAY', 'PLAY'], ['LESSON', 'LESSONS'], ['LOOPS', 'LOOPS'], ['TOOLS', 'TOOLS'], ['MINE', 'MINE']];
 /** @param {Rect} r */
 function draw(r) {
   if (A.room()) return room(r);
@@ -51,7 +51,7 @@ function draw(r) {
     const hot = K.mouse.x >= x && K.mouse.x < x + tw && K.mouse.y >= y && K.mouse.y < y + th;
     G.bevel(x, y, tw, th, true, hot ? 'faceHi' : 'face');
     const hh = th < 90 ? 40 : 46;
-    G.fill(x + 2, y + 2, tw - 4, hh, t.kind === 'room' ? 'ink' : 'desk2');
+    G.fill(x + 2, y + 2, tw - 4, hh, t.kind === 'room' ? (G.look === 'smooth' ? 'mCard' : 'ink') : 'desk2');
     const ic = th < 90 ? 16 : 24;
     G.icon(t.icon, x + 6, y + (th < 90 ? 6 : 8), 'white', 'amber', ic);
     if (th >= 90) G.icon(t.icon, x + tw - 24, y + 28, 'white', 'amber', 12);
@@ -382,34 +382,110 @@ function fux(spec, r, icon) {
   const g = /** @type {any} */ (A.fuxGrid());
   if (!g) { K.elide('fux.wait', x, y + h / 2, w, 'THE CANTUS IS BEING WRITTEN', 'g10', 'title', 'center'); return; }
   const live = !g.demo;
-  // the head: what is shown, and the bars that hold
+  // the head: what is shown, coach controls (COACH / HEAR FIX / BACKTRACK), and NEXT when done
   const won = !!U.room.won && !U.room.finished && !g.demo, last = U.room.step >= spec.lesson.length - 1;
-  if (won) K.button('fux.next', x + w - 214, y + 2, 200, 24, { cmd: 'room.next', label: last ? 'FINISH' : 'NEXT EXERCISE', icon: 'right', font: 'title', primary: true });
-  K.label('fux.head', x + 14, y + 14, w - (won ? 440 : 220), g.demo ? 'WATCH AND LISTEN: THE EXAMPLE, ONCE ROUND' : 'THE CANTUS (OUTLINED) AND YOUR LINE (SOLID)', g.demo ? 'amber' : 'g11', 'ui');
+  const coach = g.coach || { showGhosts: false, ghosts: [], deadEnd: false, backtrack: null, best: null, at: -1 };
+  let rightUsed = 14;
+  if (won) {
+    K.button('fux.next', x + w - 214, y + 2, 200, 24, { cmd: 'room.next', label: last ? 'FINISH' : 'NEXT EXERCISE', icon: 'right', font: 'title', primary: true });
+    rightUsed = 224;
+  } else if (live) {
+    let rx = x + w - 14;
+    const cm = String(U.room.coach || 'guide').toUpperCase();
+    const cw = 92; rx -= cw;
+    K.button('fux.coach', rx, y + 5, cw, 18, { cmd: 'room.coach', label: cm === 'OFF' ? 'EXAM' : cm, icon: 'mCOURSE', on: cm !== 'OFF', col: 'mG', ink: 'black', font: 'small' });
+    if (C.when('room.hearFix', {})) {
+      const hw = 78; rx -= hw + 4;
+      K.button('fux.hearFix', rx, y + 5, hw, 18, { cmd: 'room.hearFix', label: 'HEAR FIX', icon: 'speaker', font: 'small' });
+    }
+    if (coach.deadEnd && coach.backtrack) {
+      const bw2 = 122; rx -= bw2 + 4;
+      K.button('fux.backtrack', rx, y + 5, bw2, 18, { cmd: 'room.backtrack', label: 'BACKTRACK B' + coach.backtrack.unit, icon: 'undo', col: 'amber', ink: 'ink', on: true, font: 'small' });
+    }
+    rightUsed = (x + w) - rx + 10;
+  }
+  K.label('fux.head', x + 14, y + 14, Math.max(120, w - rightUsed - 18), g.demo ? 'WATCH AND LISTEN: THE EXAMPLE, ONCE ROUND' : 'CANTUS (OUTLINED) · YOUR LINE (AMBER) · LEGAL PATHS (GREEN)', g.demo ? 'amber' : 'g11', 'ui');
   const lw = 46, gx = x + 14 + lw, gw = w - 28 - lw, top = y + 44, foot = 74, gh = h - (top - y) - foot;
   const rows = /** @type {number[]} */ (g.rows), rh = Math.max(8, Math.min(26, Math.floor(gh / Math.max(1, rows.length)))), s0 = g.cols[0].s, span = Math.max(1, g.end - s0);
   const X = (/** @type {number} */ s) => gx + (s - s0) * gw / span, Y = (/** @type {number} */ n) => top + rows.indexOf(n) * rh;
-  // the bars: shaded a column each, green where it holds, red where a rule breaks; numbered above
+  const slotW = (/** @type {number} */ sl) => X(Math.min(g.end, sl + (sl >= g.cols[g.cols.length - 1].s ? g.end - sl : g.grain))) - X(sl);
+  // the bars: shaded a column each, green where it holds, red where a rule breaks, amber rim on backtrack target
+  const btUnit = coach.deadEnd && coach.backtrack ? coach.backtrack.unit - 1 : -1;
   g.cols.forEach((/** @type {any} */ col, /** @type {number} */ u) => {
     const bx = X(col.s), bw = X(col.s + col.l) - bx, b = g.bars[u];
-    G.fill(bx + 1, top, bw - 2, rows.length * rh, b.ok ? 'plusDk' : b.tag ? 'recDk' : u % 2 ? 'g2' : 'g3');
-    if (b.ok || b.tag) G.fill(bx + 3, top + 2, bw - 6, rows.length * rh - 4, u % 2 ? 'g2' : 'g3'); // (a coloured rim, the cells inside dark)
-    K.elide('fux.bar' + u, bx, y + 34, bw, (b.ok ? '✓ ' : '') + 'BAR ' + (u + 1), b.ok ? 'plus' : b.tag ? 'rec' : 'g10', 'small', 'center');
+    const rim = u === btUnit ? 'amber' : b.ok ? 'plusDk' : b.tag ? 'recDk' : u % 2 ? 'g2' : 'g3';
+    G.fill(bx + 1, top, bw - 2, rows.length * rh, rim);
+    if (b.ok || b.tag || u === btUnit) G.fill(bx + 3, top + 2, bw - 6, rows.length * rh - 4, u % 2 ? 'g2' : 'g3'); // (a coloured rim, the cells inside dark)
+    K.elide('fux.bar' + u, bx, y + 34, bw, (b.ok ? '✓ ' : u === btUnit ? '↺ ' : '') + 'BAR ' + (u + 1), u === btUnit ? 'amber' : b.ok ? 'plus' : b.tag ? 'rec' : 'g10', 'small', 'center');
     for (const sl of col.slots) if (sl > col.s) G.fill(X(sl), top, 1, rows.length * rh, 'g5'); // (the places inside a bar)
   });
   rows.forEach((n, i) => { const C0 = n % 12 === 0; K.elide('fux.row' + i, x + 8, top + i * rh + rh / 2, lw - 4, rh >= 12 || C0 ? M.noteName(n) : '', C0 ? 'amber' : 'g10', 'small', 'right');
     if (C0) G.fill(gx, top + i * rh + rh - 1, gw, 1, 'g6'); });
+
+  // ghosted legal paths and future continuation threads (behind placed notes so placed notes stay foreground)
+  /** @type {any} */ let hoveredGhost = null;
+  if (live && coach.showGhosts && coach.at >= 0) {
+    const atX = X(coach.at), atW = slotW(coach.at);
+    const overAt = K.mouse.x >= atX && K.mouse.x < atX + atW && K.mouse.y >= top && K.mouse.y < top + rows.length * rh;
+    const hoverPitch = overAt ? rows[Math.max(0, Math.min(rows.length - 1, Math.floor((K.mouse.y - top) / rh)))] : -1;
+    hoveredGhost = coach.ghosts.find((/** @type {any} */ gh2) => gh2.n === hoverPitch) || null;
+    const prevNote = g.cp.filter((/** @type {any} */ q) => q.s < coach.at).pop() || null;
+
+    // faint branching threads from previous note to all viable candidates, plus forward preview thread
+    for (const gh2 of coach.ghosts) {
+      const gy = Y(gh2.n); if (gy < top) continue;
+      if (gh2.status === 'viable' && prevNote && Y(prevNote.n) >= top) {
+        const isHi = hoveredGhost ? gh2 === hoveredGhost : gh2 === coach.best;
+        G.line(X(prevNote.s) + slotW(prevNote.s) * 0.5, Y(prevNote.n) + rh * 0.5, atX + atW * 0.5, gy + rh * 0.5, isHi ? 'plus' : 'plusDk', isHi ? 2 : 1);
+      }
+      if (gh2.status === 'viable') {
+        const isHi = hoveredGhost ? gh2 === hoveredGhost : false;
+        G.fill(atX + 4, gy + 2, Math.max(4, atW - 8), Math.max(4, rh - 4), isHi ? 'plus' : 'plusDk');
+        G.frame(atX + 4, gy + 2, Math.max(4, atW - 8), Math.max(4, rh - 4), isHi ? 'white' : 'plus');
+        if (rh >= 12) K.elide('fux.gh' + gh2.n, atX + 4, gy + rh / 2, Math.max(4, atW - 8), String(gh2.iv), isHi ? 'black' : 'white', 'small', 'center');
+      } else {
+        // locally legal now, but a dead end 1-2 bars ahead: dim amber warning outline
+        G.frame(atX + 5, gy + 3, Math.max(4, atW - 10), Math.max(4, rh - 6), 'amber');
+      }
+    }
+    // draw multi-bar ghost continuation thread for hovered viable pitch (or best viable path by default)
+    const activeGhost = (hoveredGhost && hoveredGhost.status === 'viable') ? hoveredGhost : coach.best;
+    if (activeGhost && activeGhost.thread && activeGhost.thread.length) {
+      let lx = atX + atW * 0.5, ly = Y(activeGhost.n) + rh * 0.5;
+      for (const step of activeGhost.thread) {
+        const sy = Y(step.n); if (sy < top) break;
+        const sx = X(step.s), sw2 = slotW(step.s), cx2 = sx + sw2 * 0.5, cy2 = sy + rh * 0.5;
+        G.line(lx, ly, cx2, cy2, hoveredGhost ? 'white' : 'plus', hoveredGhost ? 2 : 1);
+        G.frame(sx + 5, sy + 3, Math.max(4, sw2 - 10), Math.max(4, rh - 6), hoveredGhost ? 'white' : 'plus');
+        lx = cx2; ly = cy2;
+      }
+    }
+    // if dead-ended, draw the glowing amber escape thread from the backtrack bar!
+    if (coach.deadEnd && coach.backtrack && coach.backtrack.thread && coach.backtrack.thread.length) {
+      let lx = -1, ly = -1;
+      for (const step of coach.backtrack.thread) {
+        const sy = Y(step.n); if (sy < top) break;
+        const sx = X(step.s), sw2 = slotW(step.s), cx2 = sx + sw2 * 0.5, cy2 = sy + rh * 0.5;
+        if (lx >= 0) G.line(lx, ly, cx2, cy2, 'amber', 2);
+        G.frame(sx + 4, sy + 2, Math.max(4, sw2 - 8), Math.max(4, rh - 4), 'amber');
+        lx = cx2; ly = cy2;
+      }
+    }
+  }
+
   // the cantus, outlined; your line, solid (red where a rule breaks at its note)
   const bad = new Set(g.marks.map((/** @type {any} */ m) => m.at));
   for (const q of g.cf) { const qy = Y(q.n); if (qy < top) continue; G.fill(X(q.s) + 3, qy + 2, X(q.s + q.l) - X(q.s) - 6, rh - 4, 'g5'); G.frame(X(q.s) + 3, qy + 2, X(q.s + q.l) - X(q.s) - 6, rh - 4, 'paper'); }
   for (const q of g.cp) { const qy = Y(q.n); if (qy < top) continue; G.fill(X(q.s) + 3, qy + 2, X(q.s + q.l) - X(q.s) - 6, rh - 4, bad.has(q.s) ? 'rec' : g.demo ? 'mB' : 'amber'); }
   // where to tap: a place of a bar, the row under the pointer drawn faint
   if (live) for (const sl of g.slots) {
-    const nx = X(sl), nw = X(Math.min(g.end, sl + (sl >= g.cols[g.cols.length - 1].s ? g.end - sl : g.grain))) - nx;
+    const nx = X(sl), nw = slotW(sl);
     const over = K.mouse.x >= nx && K.mouse.x < nx + nw && K.mouse.y >= top && K.mouse.y < top + rows.length * rh;
     const at = (/** @type {number} */ my) => rows[Math.max(0, Math.min(rows.length - 1, Math.floor((my - top) / rh)))];
     if (over) { const n = at(K.mouse.y); G.frame(nx + 3, Y(n) + 2, nw - 6, rh - 4, 'white'); }
-    K.region(nx, top, nw, rows.length * rh, { id: 'fux.place' + sl, cursor: 'hand', cmd: 'course.place', args: { s: sl, n: at(K.mouse.y) }, tip: 'Tap a row to put a note here, tap it again to take it out',
+    const hGh = over && sl === coach.at ? hoveredGhost : null;
+    const tip = hGh ? (hGh.status === 'viable' ? 'Legal path (interval ' + hGh.iv + '): leads cleanly forward. Click to place' : 'Caution: legal here, but dead end ahead') : 'Tap a row to put a note here, tap it again to take it out';
+    K.region(nx, top, nw, rows.length * rh, { id: 'fux.place' + sl, cursor: 'hand', cmd: 'course.place', args: { s: sl, n: at(K.mouse.y) }, tip,
       click: (/** @type {number} */ mx, /** @type {number} */ my) => C.exec('course.place', { s: sl, n: at(my) }) });
   }
   // the playhead
@@ -421,7 +497,7 @@ function fux(spec, r, icon) {
   // the one thing to fix, or what comes next, in words; a step just done: GOOD JOB and what it taught, for a while
   const praised = !!U.room.praise && Date.now() - U.room.praised < 5000;
   const say = U.room.finished ? 'The lesson is done. Keep writing, or LEAVE.' : won ? 'GOOD JOB. It goes round until you press NEXT.' : praised ? 'GOOD JOB. ' + U.room.praise : g.demo ? '' : g.say;
-  if (say) { const font = G.tw(say, 'big') <= w - 28 ? 'big' : 'title'; K.elide('fux.say', x + 14, y + h - 16, w - 28, say, praised || won || g.ok || U.room.finished ? 'plus' : g.issue ? 'amber' : 'white', font); }
+  if (say) { const font = G.tw(say, 'big') <= w - 28 ? 'big' : 'title'; K.elide('fux.say', x + 14, y + h - 16, w - 28, say, praised || won || g.ok || U.room.finished ? 'plus' : (coach.deadEnd || g.issue) ? 'amber' : 'white', font); }
 }
 
 const PH = ['GOAL', 'SHOW', 'DO', 'RECAP'];

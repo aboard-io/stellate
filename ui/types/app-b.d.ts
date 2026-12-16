@@ -776,7 +776,7 @@ interface ScriptPanel {
 }
 
 // STUDIOS as rooms (os/app/rooms.js) and MODULAR (os/app/modular.js)
-interface RoomTile { id: string; kind: 'room' | 'loop' | 'editor' | 'page'; page?: string; title: string; about: string; icon: string; tag: string }
+interface RoomTile { id: string; kind: 'room' | 'loop' | 'editor' | 'page' | 'play'; page?: string; title: string; about: string; icon: string; tag: string }
 interface DjDeckView { state: string; name: string; genre: string; progress: number; playing: boolean; pos: number; secs: number; beat: number; bpm: number; tempo: number; pitch: number; cue: number; eq: { hi: number, mid: number, low: number }; vol: number; peaks: Float32Array; fine: Float32Array; fineRate: number }
 /** how far a lesson's check has got: a count (have OF need) or a meter (where a control stands, at, and the span it must reach, lo to hi; all 0..1) */
 interface RoomScore { have: number; need: number; word: string; text: string; at: number; lo: number; hi: number; ok: boolean }

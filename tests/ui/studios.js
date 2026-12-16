@@ -301,5 +301,63 @@ module.exports = (H, assert) => {
       C.exec('studio.leave'); H.frames(1); assert.strictEqual(U.page, 'studios', 'back to STUDIOS');
     } finally { if (A.toolStudio()) C.exec('studio.leave'); if (A.dj) A.dj.stopAll(); C.exec('transport.stop'); A.setSong(JSON.stringify(start)); H.page('studios'); H.frames(1); }
   };
+  T['studios: all five Play Studios open on HI-RES (PIXEL and MODERN) and LO-RES, pass lints, and write to the live song'] = async () => {
+    const G = window.S88G, start = V.clone(M.song), look0 = G.look;
+    const ids = ['solar', 'bandstand', 'garden', 'storyboard', 'pocket'];
+    try {
+      H.page('studios'); H.frames(1);
+      C.exec('room.tab', { tab: 'PLAY' }); H.frames(1);
+      for (const id of ids) assert(H.hit('st.tile.' + id), 'PLAY tab has tile ' + id);
+      lints('STUDIOS PLAY tab');
+      for (const look of ['pixel', 'smooth']) {
+        G.setLook(look, false); H.frames(1);
+        for (const id of ids) {
+          await C.exec('studio.open', { name: id }); await settle(); H.frames(2);
+          assert.strictEqual(A.toolStudio(), id, id + ' open (' + look + ')');
+          assert(H.hit('stu.play') && H.hit('studio.leaveBtn'), id + ': PLAY and LEAVE present');
+          lints('play:' + id + ':' + look);
+          C.exec('studio.leave'); await settle(); H.frames(1);
+        }
+      }
+      // exercise live song mutations in each Play Studio
+      await C.exec('studio.open', { name: 'solar' }); await settle();
+      C.exec('play.solarChord', { dir: 1 }); C.exec('play.solarOrbit', { t: 0, radius: 0.45 }); C.exec('play.solarCommit'); H.frames(1);
+      assert(M.song.tracks[0].patterns[A.patternIndex(0)].notes.length > 0, 'solarCommit wrote Euclidean notes');
+      C.exec('studio.leave'); await settle();
+      await C.exec('studio.open', { name: 'bandstand' }); await settle();
+      C.exec('play.stagePos', { t: 0, x: 0.5, y: 0.3 }); C.exec('play.stageCue', { cue: 'SWELL' }); H.frames(1);
+      assert.strictEqual(M.song.tracks[0].pan, 50, 'stagePos set pan');
+      C.exec('studio.leave'); await settle();
+      await C.exec('studio.open', { name: 'garden' }); await settle();
+      C.exec('play.gardenWeather', { preset: 'RAIN' }); C.exec('play.gardenCapture'); H.frames(1);
+      assert.strictEqual(M.song.scale, 'DORIAN', 'gardenWeather set scale');
+      C.exec('studio.leave'); await settle();
+      await C.exec('studio.open', { name: 'storyboard' }); await settle();
+      C.exec('play.storyMood', { k: 0, mood: 'BRIGHTER' }); C.exec('play.storyWrite'); H.frames(1);
+      assert(M.song.sections.length >= 4, 'storyWrite ensured 4 sections');
+      C.exec('studio.leave'); await settle();
+      await C.exec('studio.open', { name: 'pocket' }); await settle();
+      C.exec('play.pocketMode', { mode: 'PADS' }); H.frames(1); lints('play:pocket:pads');
+      C.exec('play.pocketMode', { mode: 'RIBBON' }); H.frames(1); lints('play:pocket:ribbon');
+      C.exec('studio.leave'); await settle();
+      // LO-RES mobile views + parity
+      C.exec('view.lores', { on: 1 }); H.frames(1);
+      C.exec('lo.tab', { tab: 'more' }); C.exec('lo.card', { card: 'studios' }); C.exec('lo.view', { page: 'studios', v: 'play' }); H.frames(2);
+      lints('LO-RES PLAY STUDIOS list');
+      for (const id of ids) {
+        C.exec('lo.view', { page: 'studios', v: id }); H.frames(2);
+        lints('LO-RES play:' + id);
+      }
+      const par = V.lo.parity();
+      assert.deepStrictEqual(par.missing.filter(id => id.startsWith('play.')), [], 'LO-RES parity: all play.* commands covered');
+      assert.deepStrictEqual(par.stale, [], 'LO-RES parity: no stale exclusions');
+      assert.deepStrictEqual(par.nothing, [], 'LO-RES parity: no dead covers');
+    } finally {
+      C.exec('view.lores', { on: 0 }); G.setLook(look0 || 'pixel', false);
+      if (A.toolStudio()) C.exec('studio.leave');
+      C.exec('room.tab', { tab: 'ALL' });
+      A.setSong(JSON.stringify(start)); H.page('studios'); H.frames(1);
+    }
+  };
   return T;
 };

@@ -282,12 +282,14 @@ const bandSong = async label => {
   A.setSong(song, null, { label });
 };
 
-// ---- the studios, as tiles: rooms first, then the loop studios and the editor studios
-/** @typedef {{ id: string, kind: 'room' | 'loop' | 'editor' | 'page', page?: string, title: string, about: string, icon: string, tag: string }} RoomTile */
+// ---- the studios, as tiles: play studios first, then rooms, loop studios and editor studios
 /** @returns {RoomTile[]} */
 A.roomTiles = () => {
   const meta = (/** @type {string} */ id) => A.splMetadata['studios/' + id] || {};
   /** @type {RoomTile[]} */ const out = [];
+  for (const c of /** @type {any} */ (A).playStudios || []) {
+    out.push({ id: c.id, kind: 'play', title: String(c.title).toUpperCase(), about: String(c.about || ''), icon: String(c.icon || 'piano'), tag: 'PLAY' });
+  }
   for (const id of A.splRooms || []) { const m = meta(id); out.push({ id, kind: 'room', title: String(m.title || id).toUpperCase(), about: String(m.about || ''), icon: String(m.icon || 'studioEast'), tag: 'LESSON' }); }
   for (const id of Object.keys(mine)) {
     const head = (/** @type {string} */ k) => { const m = new RegExp('^#\\s*@' + k + '\\s+(.*)$', 'm').exec(mine[id]); return m ? m[1].trim() : ''; };
@@ -838,7 +840,7 @@ C.defs('studios', [
       await anotherExample(); return C.exec('room.example'); } },
   { id: 'room.tab', args: { tab: 'str' }, label: (c, a) => String(a.tab || 'ALL'), noIcon: 'its name',
     tip: (c, a) => 'Filter studios by ' + String(a.tab || 'ALL').toLowerCase(),
-    when: (c, a) => ['ALL', 'LESSON', 'LOOPS', 'TOOLS', 'MINE'].includes(String(a.tab || '')), on: (c, a) => U.room.tab === a.tab,
+    when: (c, a) => ['ALL', 'PLAY', 'LESSON', 'LOOPS', 'TOOLS', 'MINE'].includes(String(a.tab || '')), on: (c, a) => U.room.tab === a.tab,
     gen: () => ({ tab: 'ALL' }), run: (c, a) => { U.room.tab = String(a.tab); if (U.scrolls['st.grid']) U.scrolls['st.grid'].v = 0; } },
   { id: 'room.compare', args: {}, label: () => U.room.ab ? 'AFTER' : 'BEFORE', icon: 'undo', on: () => !!U.room.ab,
     tip: () => U.room.ab ? 'Switch back to your change on this step' : 'Hear how this step sounded before your changes',
@@ -850,6 +852,27 @@ C.defs('studios', [
       try { Doc.load(JSON.parse(stepBefore), { undoable: false }); } finally { U.room.busy--; }
       Host.say('BEFORE: HOW THIS STEP STARTED');
     } },
+  { id: 'room.coach', args: { mode: 'str?' }, label: () => 'COACH: ' + String(U.room.coach || 'guide').toUpperCase(), icon: 'mCOURSE',
+    on: () => (U.room.coach || 'guide') !== 'off',
+    tip: 'Cycle coach mode: GUIDE shows ghost paths, HINT only on trouble, OFF none',
+    when: () => !!U.room.id, whyNot: () => 'No studio open', gen: () => ({ mode: 'guide' }),
+    run: (c, a) => {
+      const modes = ['guide', 'hint', 'off'];
+      const cur = U.room.coach || 'guide';
+      const next = a.mode && modes.includes(String(a.mode)) ? String(a.mode) : modes[(modes.indexOf(cur) + 1) % modes.length];
+      U.room.coach = next;
+      Host.say('COACH: ' + (next === 'guide' ? 'GUIDE (ghost paths shown)' : next === 'hint' ? 'HINT (ghosts on trouble)' : 'EXAM (no hints)'));
+    } },
+  { id: 'room.backtrack', args: {}, label: () => { const g = A.fuxGrid ? /** @type {any} */ (A.fuxGrid('task')) : null; return g && g.coach && g.coach.backtrack ? 'BACKTRACK BAR ' + g.coach.backtrack.unit : 'BACKTRACK'; }, icon: 'undo',
+    tip: 'Step back to the earliest bar with a clean path forward',
+    when: () => { const g = A.fuxGrid ? /** @type {any} */ (A.fuxGrid('task')) : null; return !!(g && g.coach && g.coach.backtrack); },
+    whyNot: () => 'No dead end needs backtracking right now', gen: () => ({}),
+    run: () => /** @type {any} */ (A).fuxBacktrack ? /** @type {any} */ (A).fuxBacktrack() : [] },
+  { id: 'room.hearFix', args: {}, label: 'HEAR FIX', icon: 'speaker',
+    tip: 'Hear your note alongside a clean resolution without editing your line',
+    when: () => { const g = A.fuxGrid ? /** @type {any} */ (A.fuxGrid('task')) : null; return !!(g && !g.ok && (g.issue || (g.coach && (g.coach.best || g.coach.backtrack)))); },
+    whyNot: () => 'Write a note first to compare with a clean resolution', gen: () => ({}),
+    run: () => { if (/** @type {any} */ (A).fuxHearFix) /** @type {any} */ (A).fuxHearFix(); } },
   { id: 'room.apply', args: {}, label: 'USE ON SONG', icon: 'ok',
     tip: 'Bring this studio\'s sound and rack back onto your active track (one undo step)',
     when: () => !!spec && !!U.room.id && !!U.room.prev && !U.room.busy,

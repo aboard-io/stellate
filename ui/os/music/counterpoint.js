@@ -293,5 +293,169 @@ const cantus = (cf, key = 0, scale = 'MAJOR') => {
   if (hi - lo > 16) out.push('WIDER THAN A TENTH'); if (v.filter(x => x.n === hi).length > 1) out.push('ITS HIGHEST NOTE TWICE');
   return { ok: !out.length, faults: out };
 };
-root.S88Counterpoint = /** @type {any} */ ({ SPECIES, RULES, RULESETS, check, verticals, staffStep, mends, cantus, noteName, name, num, kind, motion });
+// ============================================================ ghost-path lookahead & backtrack solver
+/** Build species-valid durations for a partial or complete line over slots
+ * @param {CNote[]} notes @param {CNote[]} cf @param {number} sp @param {number} grain */
+const withLengths = (notes, cf, sp, grain) => {
+  const sorted = notes.slice().sort((a, b) => a.s - b.s);
+  const fin = cf[cf.length - 1].s, end = fin + cf[cf.length - 1].l;
+  const cap = sp >= 4 ? cf[0].l : grain;
+  const barEnd = (/** @type {number} */ t) => { const c = cf.find(q => t >= q.s && t < q.s + q.l); return c ? c.s + c.l : end; };
+  return sorted.map((x, i) => ({
+    s: x.s, n: x.n,
+    l: x.s >= fin ? end - x.s : Math.min(sorted[i + 1] ? sorted[i + 1].s : sp === 5 ? barEnd(x.s) : end, end, x.s + cap) - x.s,
+  }));
+};
+
+/** Lookahead feasibility solver for Fux tutoring: computes all locally legal pitches at the active frontier,
+ * separates viable continuations from dead-end traps via bounded backtracking DFS, returns 2-3 bar ghost threads,
+ * and locates the exact bar to backtrack to when the composer gets trapped.
+ * @param {{ cf: CNote[], cp: CNote[], species?: number | string, key?: number, scale?: string, slots?: number[], rows?: number[], grain?: number }} o */
+const paths = o => {
+  const cf = line(o.cf).notes;
+  if (cf.length < 2) return { at: -1, unit: 0, ghosts: [], deadEnd: false, backtrack: null, best: null };
+  const set = typeof o.species === 'string' ? RULESETS[o.species] : null;
+  const sp = set ? set.species : Math.max(1, Math.min(5, Math.round(Number(o.species) || 1)));
+  const key = pc(o.key || 0), scale = o.scale || 'MAJOR', fin = cf[cf.length - 1].s;
+  const grain = o.grain || ({ 1: 8, 2: 4, 3: 2, 4: 4, 5: 2 }[sp] || 8);
+  const slots = (o.slots && o.slots.length) ? o.slots.slice()
+    : cf.flatMap((c, u) => u === cf.length - 1 ? [c.s] : sp === 4 ? [c.s + c.l / 2] : Array.from({ length: Math.max(1, Math.round(c.l / grain)) }, (_, k) => c.s + k * grain));
+  const pcs = scaleOf(key, scale), lead = pc(key + 11);
+  const cpIn = line(o.cp).notes;
+  const cfAt = (/** @type {number} */ s) => { const k = cf.findIndex(c => s >= c.s && s < c.s + c.l); return cf[Math.max(0, k)]; };
+  const unitOf = (/** @type {number} */ s) => Math.max(1, cf.findIndex(c => s >= c.s && s < c.s + c.l) + 1);
+  const baseRows = (o.rows && o.rows.length) ? o.rows.slice() : (() => {
+    const lo = Math.min(...cf.map(c => c.n)), hi = Math.max(...cf.map(c => c.n)) + 19;
+    /** @type {number[]} */ const rs = [];
+    for (let n = hi; n >= lo; --n) if (pcs.includes(pc(n))) rs.push(n);
+    return rs;
+  })();
+
+  /** Check whether a candidate line up to step `upTo` has zero active rule violations */
+  const prefixOk = (/** @type {CNote[]} */ raw, /** @type {number} */ upTo) => {
+    const cand = withLengths(raw, cf, sp, grain);
+    const closed = cand.some(x => x.s === fin);
+    const r = check({ cf, cp: cand, species: o.species || sp, key, scale });
+    const bad = r.marks.filter(m => {
+      if (m.rule === 'empty') return false;
+      if (closed) return true;
+      if (m.at > upTo) return false;
+      if ((m.rule === 'count' || m.rule === 'rhythm') && !/EXTRA|SHORTEN|ONE LONG/.test(m.text)) return false;
+      if (m.at === upTo && (/OFF THE BEAT/.test(m.text) || (sp === 4 && m.rule === 'suspension'))) return false;
+      return true;
+    });
+    return bad.length === 0;
+  };
+
+  /** Candidate pitches at slot `s`, ordered by smooth vocal motion from previous note */
+  const candsAt = (/** @type {CNote[]} */ prefix, /** @type {number} */ s) => {
+    const c = cfAt(s), prev = prefix.length ? prefix[prefix.length - 1] : null;
+    const isPen = slots.length >= 2 && s === slots[slots.length - 2];
+    const pool = baseRows.slice();
+    if (isPen) {
+      for (let oct = 3; oct <= 6; ++oct) {
+        const lt = oct * 12 + lead;
+        if (lt >= c.n && lt <= c.n + 19 && !pool.includes(lt)) pool.push(lt);
+      }
+    }
+    const prevC = prev ? cfAt(prev.s) : null;
+    const cfDir = prevC ? sgn(c.n - prevC.n) : 0;
+    return pool
+      .filter(n => n >= c.n && n - c.n <= 19 && (!prev || Math.abs(n - prev.n) <= 12))
+      .sort((a, b) => {
+        if (!prev) return Math.abs((a - c.n) - 7) - Math.abs((b - c.n) - 7);
+        const da = Math.abs(a - prev.n), db = Math.abs(b - prev.n);
+        const ca = (cfDir && sgn(a - prev.n) === -cfDir ? -2 : 0) + (da <= 2 ? 0 : da);
+        const cb = (cfDir && sgn(b - prev.n) === -cfDir ? -2 : 0) + (db <= 2 ? 0 : db);
+        return ca - cb;
+      });
+  };
+
+  /** Bounded DFS returning a legal continuation thread of length `depth` (or null if dead end)
+   * @param {CNote[]} prefix @param {number} idx @param {number} depth @param {{ left: number }} budget
+   * @returns {{ s: number, n: number }[] | null} */
+  const solve = (prefix, idx, depth, budget) => {
+    if (depth <= 0 || idx >= slots.length) return [];
+    if (budget.left <= 0) return []; // budget exhausted: assume viable rather than false dead-end
+    const s = slots[idx];
+    const cs = candsAt(prefix, s);
+    for (const n of cs) {
+      if (budget.left <= 0) return [];
+      budget.left--;
+      const next = prefix.concat([{ s, n, l: grain }]);
+      if (!prefixOk(next, s)) continue;
+      const tail = solve(next, idx + 1, depth - 1, budget);
+      if (tail !== null) return [{ s, n }].concat(tail);
+    }
+    return null;
+  };
+
+  // Find the active frontier: first unfilled slot (or last slot if all filled with an issue)
+  const atIdx = slots.findIndex(s => !cpIn.some(x => x.s === s));
+  if (atIdx < 0) {
+    const rAll = check({ cf, cp: cpIn, species: o.species || sp, key, scale });
+    if (rAll.ok) return { at: -1, unit: 0, ghosts: [], deadEnd: false, backtrack: null, best: null };
+    // Full line has errors: find earliest error bar and compute valid escape alternatives there
+    const firstMark = rAll.marks[0];
+    const errIdx = Math.max(0, slots.findIndex(s => s >= firstMark.at));
+    const prefix = cpIn.filter(x => x.s < slots[errIdx]);
+    const rem = slots.length - errIdx, look = Math.min(rem - 1, rem <= 4 ? rem - 1 : 2);
+    /** @type {{ s: number, n: number, iv: number, status: 'viable' | 'trap', thread: { s: number, n: number }[] }[]} */
+    const ghosts = [];
+    for (const n of candsAt(prefix, slots[errIdx])) {
+      const next = prefix.concat([{ s: slots[errIdx], n, l: grain }]);
+      if (!prefixOk(next, slots[errIdx])) continue;
+      const tail = solve(next, errIdx + 1, look, { left: 160 });
+      ghosts.push({ s: slots[errIdx], n, iv: num(n - cfAt(slots[errIdx]).n), status: tail ? 'viable' : 'trap', thread: tail || [] });
+    }
+    const viable = ghosts.filter(g => g.status === 'viable');
+    const bt = viable.length ? null : findBacktrack(errIdx - 1);
+    return { at: slots[errIdx], unit: unitOf(slots[errIdx]), ghosts, deadEnd: viable.length === 0, backtrack: bt, best: viable[0] || null };
+  }
+
+  /** Walk backward to find the nearest earlier slot where an alternate note escapes the dead end
+   * @param {number} fromIdx */
+  function findBacktrack(fromIdx) {
+    for (let idx = Math.min(fromIdx, slots.length - 1); idx >= 0; --idx) {
+      const s = slots[idx], cur = cpIn.find(x => x.s === s);
+      const prefix = cpIn.filter(x => x.s < s);
+      const rem = slots.length - idx, look = Math.min(rem - 1, rem <= 5 ? rem - 1 : 3);
+      for (const n of candsAt(prefix, s)) {
+        if (cur && n === cur.n) continue;
+        const next = prefix.concat([{ s, n, l: grain }]);
+        if (!prefixOk(next, s)) continue;
+        const tail = solve(next, idx + 1, look, { left: 220 });
+        if (tail !== null) {
+          const u = unitOf(s);
+          return {
+            at: s, unit: u, alt: n, thread: [{ s, n }].concat(tail),
+            text: 'Dead end ahead. Backtrack to bar ' + u + ' and try ' + noteName(n) + '.',
+          };
+        }
+      }
+    }
+    return null;
+  }
+
+  const s = slots[atIdx];
+  const prefix = cpIn.filter(x => x.s < s);
+  const prefixValid = !prefix.length || prefixOk(prefix, prefix[prefix.length - 1].s);
+  const rem = slots.length - atIdx, look = Math.min(rem - 1, rem <= 4 ? rem - 1 : 2);
+  /** @type {{ s: number, n: number, iv: number, status: 'viable' | 'trap', thread: { s: number, n: number }[] }[]} */
+  const ghosts = [];
+  if (prefixValid) {
+    for (const n of candsAt(prefix, s)) {
+      const next = prefix.concat([{ s, n, l: grain }]);
+      if (!prefixOk(next, s)) continue;
+      const tail = solve(next, atIdx + 1, look, { left: 160 });
+      ghosts.push({ s, n, iv: num(n - cfAt(s).n), status: tail ? 'viable' : 'trap', thread: tail || [] });
+    }
+  }
+  const viable = ghosts.filter(g => g.status === 'viable');
+  const deadEnd = prefixValid && viable.length === 0;
+  const backtrack = deadEnd ? findBacktrack(atIdx - 1) : null;
+  return { at: s, unit: unitOf(s), ghosts, deadEnd, backtrack, best: viable[0] || null };
+};
+
+root.S88Counterpoint = /** @type {any} */ ({ SPECIES, RULES, RULESETS, check, verticals, staffStep, mends, cantus, paths, noteName, name, num, kind, motion });
 })(typeof window !== 'undefined' ? window : globalThis);
