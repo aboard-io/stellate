@@ -645,7 +645,7 @@ function draw() {
   if (V.drawDrop) V.drawDrop(); // files held over the window: DROP TO LOAD (ui/os/shell/drop.js)
   K.drawCursor();
 }
-V.draw = () => { if (window.S88App && /** @type {any} */ (window.S88App).auto) /** @type {any} */ (window.S88App).auto.tick(); draw(); textFocus(); };
+V.draw = () => { const ap = /** @type {any} */ (window.S88App); if (ap && ap.auto) ap.auto.tick(); if (ap && ap.sdk && ap.sdk.tickReactions) ap.sdk.tickReactions(); draw(); textFocus(); };
 /** @param {number} t */
 function frame(t) {
   requestAnimationFrame(frame);
@@ -856,6 +856,14 @@ const fromHash = () => {
     const existing=M.song.micro?.findIndex(p=>p.ported===bank[i] && (p.tool==='VOICE')===voice) ?? -1;
     if (existing>=0) C.exec('design.prog',{value:existing});
     else C.exec('design.open',{tool:voice?5:2,value:i});
+    return;
+  }
+  const codeLink=/^#studios\/code\/([A-Za-z0-9_-]+)$/.exec(hash);
+  if (codeLink) {
+    V.go('studios');
+    const ap=/** @type {any} */ (window.S88App);
+    const src=ap && ap.sdk && ap.sdk.decodeStudioUrl ? ap.sdk.decodeStudioUrl(codeLink[1]) : '';
+    if (src && ap && ap.roomRun) void ap.roomRun(src);
     return;
   }
   const studioLink=/^#studios\/([a-z0-9_-]+)$/i.exec(hash);

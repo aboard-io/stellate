@@ -500,6 +500,10 @@ function drawSdkBuilder(r) {
     { id: 'sb.spl', cmd: 'sdk.builder.openSpl', label: 'VIEW SPL', icon: 'studyCode' },
     { id: 'sb.save', cmd: 'sdk.builder.save', label: 'SAVE & RUN', icon: 'check', primary: st.mode === 'design' },
     { id: 'sb.leave', cmd: 'sdk.builder.close', label: 'LEAVE', icon: 'left' },
+    { id: 'sb.spec', cmd: 'sdk.copySpec', label: 'LLM SPEC', icon: 'studyCode', more: 'Copy live LLM SDK Spec' },
+    { id: 'sb.link', cmd: 'sdk.shareUrl', label: 'COPY LINK', icon: 'link', more: 'Copy shareable Studio URL' },
+    { id: 'sb.floppy', cmd: 'sdk.exportFloppy', label: 'FLOPPY PNG', icon: 'floppy', more: 'Export Studio Floppy PNG' },
+    { id: 'sb.valid', cmd: 'sdk.validate', label: 'VALIDATE', icon: 'check', more: 'Validate Studio SDK Tree' },
   ] });
   const body = { x: c.x + 6, y: c.y, w: c.w - 12, h: c.h - 4 };
   if (st.mode === 'live') {

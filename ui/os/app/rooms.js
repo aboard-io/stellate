@@ -448,6 +448,10 @@ const tuningIndex = name => window.S88D.TUNINGS.findIndex((/** @type {{ name: st
 const met = c => {
   if (!c) return true;
   if (c.all) return c.all.every(met);
+  if (spec && spec.surface === 'sdk' && A.roomKinds.sdk && A.roomKinds.sdk.met) {
+    const r = A.roomKinds.sdk.met(c);
+    if (r !== undefined) return r;
+  }
   if (c.hearing) { const on = c.hearing.map(Number); for (let m = 0; m < 4; ++m) { const tr = M.song.tracks[M.song.band?.members?.[m] ?? m]; if (tr && !tr.mute !== on.includes(m)) return false; } return true; }
   if (c.bpm) return c.bpm[0] === 'below' ? M.song.bpm < c.bpm[1] : M.song.bpm > c.bpm[1];
   if (c.swing) { const sw = +(M.song.swing || 50); return c.swing[0] === 'below' ? sw < c.swing[1] : sw > c.swing[1]; }

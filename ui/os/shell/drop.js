@@ -65,6 +65,16 @@ V.openFiles = async (/** @type {(InstFile | null | undefined)[] | null | undefin
   if (!files.length) return done(false, 'none', 'Nothing to open in what was dropped');
   if (V.ready) await V.ready;
   const kinds = files.map(kindOf);
+  // Studio Floppy PNG cartridge (embedded st88 SDK SPL script)
+  const ap = /** @type {any} */ (window.S88App);
+  for (let i = 0; i < files.length; ++i) {
+    if (kinds[i] !== 'png' || !ap || !ap.sdk || !ap.sdk.decodeFloppy) continue;
+    const cart = ap.sdk.decodeFloppy(files[i].bytes);
+    if (!cart || !cart.source) continue;
+    V.go('studios');
+    if (ap.roomRun) await ap.roomRun(cart.source);
+    return done(true, 'song', 'Loaded Studio Floppy: ' + cart.title + ignored(files.length - 1));
+  }
   // the first song among them
   for (let i = 0; i < files.length; ++i) {
     if (kinds[i] !== 'png' && kinds[i] !== 'json') continue;

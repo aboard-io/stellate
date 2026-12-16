@@ -290,6 +290,12 @@ const state = {
   /** @type {{ splitPath: string, axis: 'h' | 'v', index: number, rect: Rect, parentRect: Rect }[]} */
   gutters: [],
   fromRoomId: '',
+  /** @type {any[]} */
+  automation: [],
+  /** @type {any[]} */
+  reactions: [],
+  /** @type {any[]} */
+  lesson: [],
   /** @type {string} */
   loAddKind: 'note_editor',
 };
@@ -661,6 +667,42 @@ function nodeToSPL(node, depth) {
   }
 }
 
+/** Serialize automation, reactions, and lesson arrays cleanly back to SPL */
+function extrasToSPL() {
+  const out = [];
+  if (Array.isArray(state.automation) && state.automation.length) {
+    const items = state.automation.map((/** @type {any} */ a) => {
+      const pts = (a.points || []).map((/** @type {any} */ p) => 'pt(' + (Number(p.bar) || 0) + ', ' + (Number(p.val) || 0) + ', ' + q(p.curve || 'linear') + ')').join(', ');
+      return '    auto_curve(' + targetToSPL(a.target) + ', [' + pts + '])';
+    }).join(',\n');
+    out.push('  automation: [\n' + items + '\n  ],');
+  }
+  if (Array.isArray(state.reactions) && state.reactions.length) {
+    const items = state.reactions.map((/** @type {any} */ r) => {
+      const t = targetToSPL(r.target);
+      if (r.on === 'chord') return '    on_chord(' + q(r.match || 'any') + ', ' + t + ', ' + (Number(r.value) || 0.5) + ')';
+      if (r.on === 'section') return '    on_section(' + q(r.match || 'ANY') + ', ' + t + ', ' + (Number(r.value) || 0.5) + ')';
+      if (r.on === 'beat') return Array.isArray(r.values)
+        ? '    on_beat_cycle(' + ((r.every | 0) || 1) + ', ' + t + ', [' + r.values.join(', ') + '])'
+        : '    on_beat(' + ((r.every | 0) || 1) + ', ' + t + ', ' + (Number(r.value) || 0.5) + ')';
+      return '    on_note(' + (r.track == null ? -1 : r.track | 0) + ', ' + t + ', ' + (Number(r.value) || 0.5) + ')';
+    }).join(',\n');
+    out.push('  reactions: [\n' + items + '\n  ],');
+  }
+  if (Array.isArray(state.lesson) && state.lesson.length) {
+    const items = state.lesson.map((/** @type {any} */ st) => {
+      const chk = st.check && typeof st.check === 'object'
+        ? '{' + Object.entries(st.check).map(([k, v]) => k + ': ' + (typeof v === 'string' ? q(v) : String(v))).join(', ') + '}'
+        : '{played: true}';
+      return '    sdk_step(' + q(st.goal || '') + ', ' + q(st.say || '') + ', ' + chk + ')';
+    }).join(',\n');
+    out.push('  lesson: [\n' + items + '\n  ]');
+  } else {
+    out.push('  lesson: []');
+  }
+  return out;
+}
+
 /** Generate clean, runnable SPL studio source from current builder state
  * @param {{ title?: string, tree?: SdkNode }} [opts] */
 function toSPL(opts) {
@@ -678,7 +720,7 @@ function toSPL(opts) {
     '  keep_song: true,',
     '  track: ' + (U.track | 0) + ',',
     '  layout: ' + nodeToSPL(tree, 1) + ',',
-    '  lesson: []',
+    ...extrasToSPL(),
     '}',
     '',
   ].join('\n');
@@ -701,6 +743,9 @@ function openBuilder(opts) {
   const fromRoom = !!(opts && opts.fromRoom);
   const fromPlay = opts && opts.fromPlay ? String(opts.fromPlay) : '';
   const spec = fromRoom ? /** @type {any} */ (A.room && A.room()) : null;
+  state.automation = [];
+  state.reactions = [];
+  state.lesson = [];
   if (fromPlay && PLAY_WIDGET_MAP[fromPlay]) {
     const pw = PLAY_WIDGET_MAP[fromPlay];
     if (C.can('studio.leave', {})) C.exec('studio.leave', {});
@@ -719,6 +764,9 @@ function openBuilder(opts) {
     state.title = String(spec.title || 'MY STUDIO').replace(/^MY\s+/i, '');
     if (!state.title.startsWith('MY ')) state.title = 'MY ' + state.title;
     state.tree = normalizeTree(clone(spec.layout));
+    state.automation = Array.isArray(spec.automation) ? clone(spec.automation) : [];
+    state.reactions = Array.isArray(spec.reactions) ? clone(spec.reactions) : [];
+    state.lesson = Array.isArray(spec.lesson) ? clone(spec.lesson) : [];
     state.fromRoomId = String(U.room.id || '');
     if (U.room.id) C.exec('room.leave', {});
   } else {

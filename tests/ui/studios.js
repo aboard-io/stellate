@@ -565,5 +565,89 @@ module.exports = (H, assert) => {
       A.setSong(JSON.stringify(start)); H.page('studios'); H.frames(1);
     }
   };
+  T['studios: LLM-Native SDK Pack (strict validator, self-repair card, reactive synth-drop-lab lesson, llmSpec, lossless builder, share URL, Floppy PNG)'] = async () => {
+    const G = window.S88G, B = A.sdkBuilder, sdk = A.sdk, start = V.clone(M.song), look0 = G.look;
+    try {
+      // 1. Strict schema validator + fuzzy "did you mean?" diagnostics
+      const bad = sdk.validateSpec({
+        title: 'BROKEN',
+        surface: 'sdk',
+        layout: {
+          kind: 'panel', title: 'P', color: 'neon',
+          body: { kind: 'split_h', items: [{ kind: 'piano_roll' }, { kind: 'auto_lane', target: { track: 1, param: 'cutof' } }] },
+        },
+      });
+      assert(!bad.ok && bad.errors.length >= 3, 'validator catches unknown color, widget, and param');
+      assert(bad.errors.some(e => /note_editor/.test(e.message)), 'validator suggests note_editor for piano_roll');
+      assert(bad.errors.some(e => /cutoff/.test(e.message)), 'validator suggests cutoff for cutof');
+      // Self-repair inline error card renders cleanly with 0 layout lints
+      G.setLook('smooth', false);
+      await A.roomRun('use "sdk"\nlet room = { title: "REPAIR TEST", surface: "sdk", keep_song: true, layout: panel("BROKEN", { kind: "piano_roll" }), lesson: [] }');
+      await settle(); H.frames(2);
+      lints('sdk:self-repair-card');
+      C.exec('room.leave'); await settle(); H.frames(1);
+      // 2. Live single-page LLM spec
+      const specTxt = sdk.llmSpec();
+      assert(specTxt.includes('## Typed Widgets (26)') && specTxt.includes('## ParamTarget Helpers & Valid Params (14)') && specTxt.includes('on_chord('), 'llmSpec reflects live 26 widgets, 14 params, and reactive hooks');
+      C.exec('sdk.copySpec');
+      assert.strictEqual(sdk.state.lastSpecText, specTxt, 'sdk.copySpec caches live LLM spec');
+      // 3. Flagship pure-SPL reactive tutorial studio (synth-drop-lab) across PIXEL, MODERN, and LO-RES
+      for (const look of ['pixel', 'smooth']) {
+        G.setLook(look, false); H.frames(1);
+        await C.exec('room.open', { name: 'synth-drop-lab' }); await settle(); H.frames(2);
+        assert.strictEqual(A.room()?.surface, 'sdk', 'synth-drop-lab opens as surface: sdk (' + look + ')');
+        assert((A.room()?.lesson || []).length === 3, 'synth-drop-lab has 3 interactive lesson steps');
+        assert(H.hit('room.lesson'), 'COACH toggle visible in header for SDK rooms with lessons');
+        lints('sdk:synth-drop-lab:' + look);
+        C.exec('room.leave'); await settle(); H.frames(1);
+      }
+      // Exercise reactive on_note + interactive lesson checks on synth-drop-lab
+      G.setLook('smooth', false);
+      await C.exec('room.open', { name: 'synth-drop-lab' }); await settle(); H.frames(2);
+      assert(A.auto.lanes().length >= 1, 'synth-drop-lab seeded arrangement automation lane');
+      assert.strictEqual(U.room.step, 0, 'starts at lesson step 0');
+      const firedBefore = sdk.reactState.fired;
+      sdk.playNote(1, 60, 100, 20);
+      assert(sdk.reactState.fired > firedBefore, 'on_note reaction fired on live note');
+      assert(sdk.evalSdkCheck({ played: true }), 'step 1 check ({played: true}) satisfied');
+      assert(sdk.evalSdkCheck({ auto_points: 3 }), 'step 2 check ({auto_points: 3}) satisfied by seeded lane');
+      sdk.paramSet({ track: 1, param: 'cutoff' }, 0.92);
+      assert(sdk.evalSdkCheck({ param: 'cutoff', track: 1, min: 0.75 }), 'step 3 check (cutoff >= 0.75) satisfied');
+      // 4. Lossless Studio Builder round-trip preserves automation, reactions, and lesson
+      C.exec('sdk.builder', { fromRoom: 1 }); H.frames(2);
+      assert(B.state.active && B.state.automation.length >= 1 && B.state.reactions.length >= 2 && B.state.lesson.length === 3, 'Studio Builder captures automation, reactions, and lesson from open room');
+      const rtSpl = B.toSPL();
+      assert(rtSpl.includes('automation: [') && rtSpl.includes('reactions: [') && rtSpl.includes('lesson: [') && rtSpl.includes('sdk_step('), 'Studio Builder toSPL round-trips automation, reactions, and lesson');
+      // 5. Shareable URL + Real Drag-and-Drop Studio Floppy PNG Cartridge
+      const encoded = sdk.encodeStudioUrl(rtSpl);
+      assert.strictEqual(sdk.decodeStudioUrl(encoded), rtSpl, 'encodeStudioUrl / decodeStudioUrl round-trips full SPL losslessly');
+      await C.exec('sdk.shareUrl');
+      assert(sdk.state.lastShareUrl.includes('#studios/code/'), 'sdk.shareUrl generates #studios/code/ link');
+      const pngBytes = await sdk.encodeFloppy('DROP LAB', rtSpl);
+      assert(pngBytes.length > 64 && pngBytes[0] === 0x89 && pngBytes[1] === 0x50 && pngBytes[2] === 0x4E && pngBytes[3] === 0x47, 'encodeFloppy produces real PNG image bytes');
+      const decoded = sdk.decodeFloppy(pngBytes);
+      assert(decoded && decoded.title === 'DROP LAB' && decoded.source === rtSpl, 'decodeFloppy extracts embedded SPL cartridge losslessly');
+      C.exec('sdk.builder.close'); C.exec('room.leave'); await settle(); H.frames(1);
+      // Dropping the Floppy PNG launches the custom SDK studio directly
+      const resDrop = await V.openFiles([{ name: 'drop-lab.studio.s88.png', bytes: pngBytes }]); await settle(); H.frames(2);
+      assert(resDrop && resDrop.ok, 'V.openFiles accepted Studio Floppy PNG');
+      assert.strictEqual(A.room()?.surface, 'sdk', 'Dropping Studio Floppy PNG boots the custom SDK studio live');
+      assert.strictEqual(A.room()?.title, 'MY SYNTH DROP LAB', 'Dropped Floppy PNG loaded full studio title');
+      lints('sdk:dropped-floppy-png');
+      C.exec('room.leave'); await settle();
+      // Mobile LO-RES synth-drop-lab + parity
+      C.exec('view.lores', { on: 1 }); H.frames(1);
+      await C.exec('room.open', { name: 'synth-drop-lab' }); await settle(); H.frames(2);
+      lints('sdk:synth-drop-lab:lores');
+      C.exec('room.leave'); await settle();
+      const par = V.lo.parity();
+      assert.deepStrictEqual(par.missing.filter(id => /^sdk\./.test(id)), [], 'LO-RES parity: all new sdk.* commands covered');
+    } finally {
+      if (B && B.state.active) B.closeBuilder();
+      if (A.room && A.room()) C.exec('room.leave');
+      C.exec('view.lores', { on: 0 }); G.setLook(look0 || 'pixel', false);
+      A.setSong(JSON.stringify(start)); H.page('studios'); H.frames(1);
+    }
+  };
   return T;
 };

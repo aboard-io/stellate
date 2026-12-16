@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 3122,
+ "count": 3133,
  "strings": [
   {
    "id": "001add558a",
@@ -2738,6 +2738,13 @@
    ]
   },
   {
+   "id": "1f7a5162ae",
+   "text": "HUE",
+   "at": [
+    "studios/synth-drop-lab:41 song_knob(label)"
+   ]
+  },
+  {
    "id": "1fbb4fa977",
    "text": "C is home. F leans away, G pulls back, and the fourth bar is home again. Your tune goes on top.",
    "at": [
@@ -3638,6 +3645,13 @@
    ]
   },
   {
+   "id": "28cdbe4f6b",
+   "text": "Tap any key in the bottom-right PERFORMANCE panel.",
+   "at": [
+    "studios/synth-drop-lab:44 sdk_step(hint)"
+   ]
+  },
+  {
    "id": "28ceee53a9",
    "text": "A LINE",
    "at": [
@@ -3679,6 +3693,13 @@
    "text": "WEST SUITCASE: ",
    "at": [
     "racks/west-suitcase:63 say"
+   ]
+  },
+  {
+   "id": "293ebe9b5c",
+   "text": "Play a bass note on the scale keyboard",
+   "at": [
+    "studios/synth-drop-lab:44 sdk_step(goal)"
    ]
   },
   {
@@ -7805,6 +7826,13 @@
    "max": 180
   },
   {
+   "id": "5728512e25",
+   "text": "Open filter cutoff past 70% on the XY Pad",
+   "at": [
+    "studios/synth-drop-lab:46 sdk_step(goal)"
+   ]
+  },
+  {
    "id": "572b96d65a",
    "text": "Patch a cable from UNCERTAINTY SMOOTH to COMPLEX OSC INDEX. Now no two notes sound quite alike.",
    "at": [
@@ -9464,7 +9492,9 @@
    "id": "6a395052c9",
    "text": "SPACE",
    "at": [
-    "studios/harmony-lab:40 track_knob(label)"
+    "studios/harmony-lab:40 track_knob(label)",
+    "studios/synth-drop-lab:24 track_knob(label)",
+    "studios/synth-drop-lab:39 track_knob(label)"
    ]
   },
   {
@@ -10394,6 +10424,13 @@
    ]
   },
   {
+   "id": "73171c6b4c",
+   "text": "PERFORMANCE & CHIP",
+   "at": [
+    "studios/synth-drop-lab:23 panel_col(title)"
+   ]
+  },
+  {
    "id": "7329e3ec0d",
    "text": "Knobs: FOLD, DEPTH.",
    "at": [
@@ -11029,6 +11066,16 @@
     "racks/west-cabinet-bongos:49 say",
     "racks/west-cabinet-drift:50 say",
     "racks/west-cabinet-vocoder:46 say"
+   ]
+  },
+  {
+   "id": "7a1f1de216",
+   "text": "AUTOMATION · {track}",
+   "at": [
+    "studios/synth-drop-lab:18 panel_col(title)"
+   ],
+   "vars": [
+    "track"
    ]
   },
   {
@@ -12406,6 +12453,15 @@
    ]
   },
   {
+   "id": "8b73de7eb0",
+   "text": "SYNTH DROP LAB",
+   "at": [
+    "studios/synth-drop-lab:1 @title",
+    "studios/synth-drop-lab:11 map:title"
+   ],
+   "max": 40
+  },
+  {
    "id": "8b97eafaa9",
    "text": "Sweep FORMANT up to shift the resonant vocal cluster higher.",
    "at": [
@@ -13019,6 +13075,13 @@
    "max": 40
   },
   {
+   "id": "91340ec6e5",
+   "text": "Drag the XY Pad crosshair right to brighten the bass.",
+   "at": [
+    "studios/synth-drop-lab:46 sdk_step(hint)"
+   ]
+  },
+  {
    "id": "914bfe3e36",
    "text": "An octave",
    "at": [
@@ -13252,6 +13315,13 @@
     "tutorials/acid:186 map:listen"
    ],
    "max": 30
+  },
+  {
+   "id": "93a1ef7eac",
+   "text": "Click the amber AUTOMATION lane or press DROP / SWELL.",
+   "at": [
+    "studios/synth-drop-lab:45 sdk_step(hint)"
+   ]
   },
   {
    "id": "93a4936418",
@@ -14892,6 +14962,14 @@
    ]
   },
   {
+   "id": "a52995680d",
+   "text": "Reactive filter drop studio with arrangement automation, XY pad, chip macros, and live coach.",
+   "at": [
+    "studios/synth-drop-lab:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "a549e5fac4",
    "text": "Clip the peaks, then filter the result. Bite clips the positive peaks sooner.",
    "at": [
@@ -15419,6 +15497,13 @@
    "text": "SING A LINE",
    "at": [
     "studios/sing-a-line:7 map:title"
+   ]
+  },
+  {
+   "id": "ab45c06a55",
+   "text": "Shape an arrangement filter sweep (3+ points)",
+   "at": [
+    "studios/synth-drop-lab:45 sdk_step(goal)"
    ]
   },
   {
@@ -21503,6 +21588,10 @@
    "text": "FILTER",
    "at": [
     "studios/harmony-lab:40 track_knob(label)",
+    "studios/synth-drop-lab:20 track_knob(label)",
+    "studios/synth-drop-lab:24 track_knob(label)",
+    "studios/synth-drop-lab:31 track_knob(label)",
+    "studios/synth-drop-lab:40 track_knob(label)",
     "tutorials/acid:125 map:touch"
    ]
   },

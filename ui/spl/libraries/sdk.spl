@@ -173,3 +173,29 @@ end
 def pocket_play()
   return {kind: "pocket_play"}
 end
+
+# ---- Declarative Reactive Rules & Interactive Lessons
+
+def on_chord(match, target, value)
+  return {on: "chord", match: match, target: target, value: value}
+end
+
+def on_section(match, target, value)
+  return {on: "section", match: match, target: target, value: value}
+end
+
+def on_beat(every, target, value)
+  return {on: "beat", every: every, target: target, value: value}
+end
+
+def on_beat_cycle(every, target, values)
+  return {on: "beat", every: every, target: target, values: values}
+end
+
+def on_note(track, target, value)
+  return {on: "note", track: track, target: target, value: value}
+end
+
+def sdk_step(goal, hint, check)
+  return {goal: goal, say: hint, check: check}
+end

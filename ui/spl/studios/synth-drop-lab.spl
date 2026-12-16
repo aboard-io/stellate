@@ -1,0 +1,48 @@
+# @title SYNTH DROP LAB
+# @about Reactive filter drop studio with arrangement automation, XY pad, chip macros, and live coach.
+# @icon pMod
+use "sdk"
+
+# Built 100% in SPL with the Stellate LLM-Native Studio SDK:
+# - Declarative layout + arrangement-spanning automation curve
+# - Live musical reactions (on_chord, on_section, on_note)
+# - Interactive 3-step coach tutorial (sdk_step)
+let room = {
+  title: "SYNTH DROP LAB",
+  surface: "sdk",
+  keep_song: true,
+  track: 1,
+  layout: split_vw([
+    jam_bar(),
+    split_hw([
+      panel_col("AUTOMATION · {track}", "amber", split_vw([
+        song_form(),
+        auto_lane(track_knob(1, "cutoff", "FILTER")),
+        note_editor(1)
+      ], [1, 3, 4])),
+      panel_col("PERFORMANCE & CHIP", "play", split_vw([
+        xy_pad(track_knob(1, "cutoff", "FILTER"), track_knob(1, "send", "SPACE")),
+        chip_macros(1),
+        play_keys(1, 4)
+      ], [3, 2, 2]))
+    ], [3, 2])
+  ], [1, 13]),
+  automation: [
+    auto_curve(track_knob(1, "cutoff", "FILTER"), [
+      pt(0, 0.25, "exp"),
+      pt(8, 0.95, "step"),
+      pt(8.5, 0.4, "smooth"),
+      pt(16, 0.85, "linear")
+    ])
+  ],
+  reactions: [
+    on_chord("minor", track_knob(1, "send", "SPACE"), 0.8),
+    on_section("CHORUS", track_knob(1, "cutoff", "FILTER"), 0.95),
+    on_note(1, song_knob("vid.hue", "HUE"), 0.65)
+  ],
+  lesson: [
+    sdk_step("Play a bass note on the scale keyboard", "Tap any key in the bottom-right PERFORMANCE panel.", {played: true}),
+    sdk_step("Shape an arrangement filter sweep (3+ points)", "Click the amber AUTOMATION lane or press DROP / SWELL.", {auto_points: 3}),
+    sdk_step("Open filter cutoff past 70% on the XY Pad", "Drag the XY Pad crosshair right to brighten the bass.", {param: "cutoff", track: 1, min: 0.7})
+  ]
+}

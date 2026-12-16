@@ -93,9 +93,13 @@ function room(r) {
   const c = V.header(r, spec.title, icon, { actions: sdk ? [
       { id: 'room.playBtn', cmd: 'room.play', label: A.playing() ? 'STOP' : 'PLAY', icon: A.playing() ? 'stop' : 'play', primary: !A.playing() },
       { id: 'room.layoutBtn', cmd: 'sdk.builder', args: { fromRoom: 1 }, label: 'EDIT LAYOUT', icon: 'pDesign' },
+      Array.isArray(spec.lesson) && spec.lesson.length > 0 && { id: 'room.lesson', cmd: 'room.lesson', label: 'COACH', icon: 'mCOURSE' },
       { id: 'room.copyBtn', cmd: 'room.copy', label: 'MAKE YOUR OWN', icon: 'studyCode' },
       { id: 'room.edit', cmd: 'room.edit', label: 'OPEN IN EDITOR', icon: 'pencil' },
       leave,
+      { id: 'sdk.shareBtn', cmd: 'sdk.shareUrl', label: 'COPY LINK', icon: 'link', more: 'Copy shareable Studio URL' },
+      { id: 'sdk.floppyBtn', cmd: 'sdk.exportFloppy', label: 'FLOPPY PNG', icon: 'floppy', more: 'Export Studio Floppy PNG' },
+      { id: 'sdk.specBtn', cmd: 'sdk.copySpec', label: 'LLM SPEC', icon: 'studyCode', more: 'Copy live LLM SDK Spec' },
     ] : own || ear ? [leave]
     : part ? [{ id: 'room.lesson', cmd: 'room.lesson', label: 'ALL TOOLS', tip: 'Every tool of NOTES, and the lesson put away' }, leave]
     : [{ id: 'room.copyBtn', cmd: 'room.copy', label: 'MAKE YOUR OWN' }, spec.surface === 'rack' && { id: 'room.freshBtn', cmd: 'room.fresh', label: 'START FRESH' },

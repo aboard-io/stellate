@@ -72,6 +72,11 @@ const state = {
   xy: {},
   lastKey: -1,
   lastKeyAt: 0,
+  playedCount: 0,
+  /** @type {{ ok: boolean, errors: { path: string, message: string, fix?: string }[] } | null} */
+  lastValidation: null,
+  lastSpecText: '',
+  lastShareUrl: '',
 };
 
 /** Stable string key for a ParamTarget @param {any} target */
@@ -211,6 +216,7 @@ function paramApply(target, norm) {
  * @param {any} target @param {number} norm @param {string} [merge] */
 function paramSet(target, norm, merge) {
   if (!target || typeof target !== 'object') return;
+  if (U.room && U.room.id && !U.room.busy) U.room.touches = (U.room.touches | 0) + 1;
   const u = clamp(Number(norm) || 0, 0, 1);
   if (AA.auto && AA.auto.state.rec && A.playing && A.playing()) AA.auto.recordPoint(target, u);
   const opt = merge ? { merge } : undefined;
@@ -254,6 +260,9 @@ function playNote(track, midi, vel = 100, ms = 260) {
   const t = clamp(track | 0, 0, Math.max(0, (M.song.tracks || []).length - 1));
   state.lastKey = midi;
   state.lastKeyAt = Host.now();
+  state.playedCount = (state.playedCount | 0) + 1;
+  if (U.room && U.room.id && !U.room.busy) U.room.keys = (U.room.keys | 0) + 1;
+  fireNoteReactions(t, midi);
   try {
     if (M.start) M.start();
     if (M.noteOn) M.noteOn(t, midi, vel);
@@ -276,12 +285,422 @@ function scaleMidi(degree, oct = 4) {
   return clamp((oct + 1 + oShift) * 12 + key + sc[idx], 24, 108);
 }
 
+// ======================================================================= STRICT SDK VALIDATOR (SELF-REPAIR FOR LLMs)
+const VALID_COLORS = ['amber', 'mB', 'mO', 'play', 'rec', 'mP', 'mG', 'g8', 'plus', 'select', 'white', 'g11'];
+const WIDGET_KINDS = COMPONENTS.map(c => c.kind);
+const LAYOUT_KINDS = LAYOUTS.map(l => l.kind);
+const ALL_KINDS = LAYOUT_KINDS.concat(WIDGET_KINDS);
+const PARAM_NAMES = PARAM_CATALOG.map(p => p.param);
+
+/** Edit distance for fuzzy "did you mean?" diagnostics @param {string} a @param {string} b */
+function levenshtein(a, b) {
+  const m = a.length, n = b.length;
+  if (!m) return n;
+  if (!n) return m;
+  let prev = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; ++i) {
+    const cur = [i];
+    for (let j = 1; j <= n; ++j) {
+      cur[j] = a[i - 1] === b[j - 1] ? prev[j - 1] : 1 + Math.min(prev[j], cur[j - 1], prev[j - 1]);
+    }
+    prev = cur;
+  }
+  return prev[n];
+}
+
+/** Common musical synonyms LLMs reach for so self-repair gives exact SDK replacements @type {Record<string, string>} */
+const SEMANTIC_ALIASES = {
+  piano_roll: 'note_editor', pianoroll: 'note_editor', sequencer: 'note_editor', step_sequencer: 'note_editor',
+  drum_grid: 'note_editor', staff: 'note_editor', score: 'note_editor', notation: 'note_editor',
+  circle_of_fifths: 'fifths', circle: 'fifths',
+  automation: 'auto_lane', automation_lane: 'auto_lane', curve: 'auto_lane',
+  automation_lanes: 'auto_lanes', curves: 'auto_lanes',
+  xy: 'xy_pad', pad: 'xy_pad', touch_pad: 'xy_pad',
+  keys: 'keyboard', piano: 'keyboard', play_keys: 'keyboard',
+  synth: 'synth_face', voice: 'synth_face', chip: 'chip_macros', arp: 'chip_macros',
+  jam: 'jam_bar', multiplayer: 'jam_bar', ost: 'jam_bar',
+  chords: 'chord_editor', progression: 'chord_lane', voicings: 'chord_voices',
+  arranger: 'song_form', arrangement: 'song_form', sections: 'song_form',
+  stage: 'sound_stage', spatial: 'sound_stage',
+  filter: 'cutoff', filter_cutoff: 'cutoff', resonance: 'res', volume: 'level', reverb: 'send', delay: 'send', tempo: 'bpm',
+};
+
+/** Find closest matching valid identifier @param {string} raw @param {string[]} list */
+function closestMatch(raw, list) {
+  const s = String(raw || '').toLowerCase();
+  if (!s || !list.length) return '';
+  if (SEMANTIC_ALIASES[s] && list.includes(SEMANTIC_ALIASES[s])) return SEMANTIC_ALIASES[s];
+  let best = '', bd = 999;
+  for (const cand of list) {
+    const cl = cand.toLowerCase();
+    if (cl.includes(s) || s.includes(cl)) return cand;
+    const d = levenshtein(s, cl);
+    if (d < bd) { bd = d; best = cand; }
+  }
+  return bd <= Math.max(3, Math.floor(s.length * 0.6)) ? best : '';
+}
+
+/** @typedef {{ path: string, message: string, fix?: string }} SdkIssue */
+
+/** Validate a ParamTarget object @param {any} t @param {string} path @param {SdkIssue[]} out */
+function validateTarget(t, path, out) {
+  if (!t || typeof t !== 'object') {
+    out.push({ path, message: 'expected ParamTarget object (e.g. track_knob(1, "cutoff", "FILTER"))', fix: 'track_knob(1, "cutoff", "FILTER")' });
+    return;
+  }
+  if (t.module && t.knob) return;
+  const p = String(t.param || '').toLowerCase();
+  if (!p) {
+    out.push({ path, message: 'missing param name on ParamTarget', fix: 'cutoff' });
+  } else if (!PARAM_NAMES.includes(p)) {
+    const hint = closestMatch(p, PARAM_NAMES);
+    out.push({ path, message: 'unknown param "' + p + '"' + (hint ? ' — did you mean "' + hint + '"?' : ''), fix: hint || PARAM_NAMES[0] });
+  }
+  if (t.track != null && (typeof t.track !== 'number' || t.track < 0 || t.track > 15)) {
+    out.push({ path: path + '.track', message: 'track must be an integer 0..15 (got ' + String(t.track) + ')', fix: '0' });
+  }
+}
+
+/** Recursively validate any SDK layout/widget node @param {any} node @param {string} path @param {SdkIssue[]} out */
+function validateNode(node, path, out) {
+  if (!node || typeof node !== 'object') {
+    out.push({ path, message: 'node must be a layout or widget map', fix: 'note_editor(1)' });
+    return;
+  }
+  const kind = String(node.kind || '');
+  if (!kind || !ALL_KINDS.includes(kind)) {
+    const hint = closestMatch(kind, ALL_KINDS);
+    out.push({ path, message: 'unknown widget "' + (kind || '(empty)') + '"' + (hint ? ' — did you mean "' + hint + '"?' : ''), fix: hint || 'note_editor' });
+    return;
+  }
+  if (kind === 'split_h' || kind === 'split_v') {
+    if (!Array.isArray(node.items) || !node.items.length) {
+      out.push({ path: path + '.items', message: kind + ' requires a non-empty items list' });
+    } else {
+      node.items.forEach((/** @type {any} */ c, /** @type {number} */ i) => validateNode(c, path + '.items[' + i + ']', out));
+    }
+    return;
+  }
+  if (kind === 'panel') {
+    if (node.color && !VALID_COLORS.includes(String(node.color))) {
+      const hint = closestMatch(String(node.color), VALID_COLORS);
+      out.push({ path: path + '.color', message: 'unknown panel color "' + node.color + '"' + (hint ? ' — did you mean "' + hint + '"?' : ''), fix: hint || 'amber' });
+    }
+    if (!node.body) out.push({ path: path + '.body', message: 'panel requires a body widget or layout' });
+    else validateNode(node.body, path + '.body', out);
+    return;
+  }
+  if (kind === 'tabs') {
+    if (!Array.isArray(node.items) || !node.items.length) {
+      out.push({ path: path + '.items', message: 'tabs requires at least one tab(label, body)' });
+    } else {
+      node.items.forEach((/** @type {any} */ it, /** @type {number} */ i) => {
+        if (!it || !it.body) out.push({ path: path + '.items[' + i + ']', message: 'tab entry missing body' });
+        else validateNode(it.body, path + '.items[' + i + '].body', out);
+      });
+    }
+    return;
+  }
+  if (kind === 'xy_pad') {
+    validateTarget(node.x, path + '.x', out);
+    validateTarget(node.y, path + '.y', out);
+  } else if (kind === 'auto_lane' && node.target) {
+    validateTarget(node.target, path + '.target', out);
+  } else if (kind === 'auto_lanes' && Array.isArray(node.targets)) {
+    node.targets.forEach((/** @type {any} */ t, /** @type {number} */ i) => validateTarget(t, path + '.targets[' + i + ']', out));
+  } else if (kind === 'knobs' && Array.isArray(node.items)) {
+    node.items.forEach((/** @type {any} */ t, /** @type {number} */ i) => validateTarget(t, path + '.items[' + i + ']', out));
+  } else if (kind === 'actions' && Array.isArray(node.items)) {
+    const allCmds = C.all ? C.all().map((/** @type {any} */ d) => d.id) : [];
+    node.items.forEach((/** @type {any} */ it, /** @type {number} */ i) => {
+      const cid = String((it && it.cmd) || '');
+      if (cid && allCmds.length && !C.get(cid)) {
+        const hint = closestMatch(cid, allCmds);
+        out.push({ path: path + '.items[' + i + '].cmd', message: 'unknown command "' + cid + '"' + (hint ? ' — did you mean "' + hint + '"?' : ''), fix: hint });
+      }
+    });
+  }
+}
+
+/** Validate a full surface: "sdk" room spec @param {any} spec @returns {{ ok: boolean, errors: SdkIssue[] }} */
+function validateSpec(spec) {
+  /** @type {SdkIssue[]} */
+  const errors = [];
+  if (!spec || typeof spec !== 'object') {
+    return { ok: false, errors: [{ path: 'room', message: 'room spec must be a map' }] };
+  }
+  if (!spec.layout) errors.push({ path: 'layout', message: 'SDK studio requires a layout tree (e.g. split_h([...]) or panel(...))' });
+  else validateNode(spec.layout, 'layout', errors);
+  if (Array.isArray(spec.automation)) {
+    spec.automation.forEach((/** @type {any} */ a, /** @type {number} */ i) => {
+      if (!a || typeof a !== 'object') errors.push({ path: 'automation[' + i + ']', message: 'automation entry must be auto_curve(target, points)' });
+      else validateTarget(a.target, 'automation[' + i + '].target', errors);
+    });
+  }
+  if (Array.isArray(spec.reactions)) {
+    spec.reactions.forEach((/** @type {any} */ r, /** @type {number} */ i) => {
+      if (!r || !['chord', 'section', 'beat', 'note'].includes(String(r.on || ''))) {
+        errors.push({ path: 'reactions[' + i + ']', message: 'reaction.on must be "chord", "section", "beat", or "note"' });
+      } else {
+        validateTarget(r.target, 'reactions[' + i + '].target', errors);
+      }
+    });
+  }
+  return { ok: errors.length === 0, errors };
+}
+
+// ======================================================================= DECLARATIVE REACTIVE ENGINE (on_chord / on_section / on_beat / on_note)
+const reactState = {
+  lastChord: '',
+  lastSection: -1,
+  lastBeat: -1,
+  fired: 0,
+  lastLabel: '',
+};
+
+/** Apply a single reactive rule @param {any} rule @param {number} [stepIdx] */
+function applyReaction(rule, stepIdx = 0) {
+  if (!rule || !rule.target) return;
+  let val = rule.value;
+  if (Array.isArray(rule.values) && rule.values.length) {
+    val = rule.values[stepIdx % rule.values.length];
+  }
+  if (val != null) paramApply(rule.target, clamp(Number(val) || 0, 0, 1));
+  if (rule.cmd && C.get(String(rule.cmd))) C.exec(String(rule.cmd), rule.args || {});
+  reactState.fired++;
+  reactState.lastLabel = String(rule.on || 'rule').toUpperCase() + ' -> ' + String((rule.target && (rule.target.label || rule.target.param)) || 'PARAM').toUpperCase();
+}
+
+/** Fire any on_note rules when a note plays @param {number} track @param {number} midi */
+function fireNoteReactions(track, midi) {
+  const spec = /** @type {any} */ (A.room && A.room());
+  if (!spec || spec.surface !== 'sdk' || !Array.isArray(spec.reactions)) return;
+  for (const r of spec.reactions) {
+    if (!r || r.on !== 'note') continue;
+    if (r.track != null && r.track >= 0 && (r.track | 0) !== track) continue;
+    applyReaction(r, midi);
+  }
+}
+
+/** Evaluate on_chord, on_section, and on_beat declarative reactions each frame */
+function tickReactions() {
+  const spec = /** @type {any} */ (A.room && A.room());
+  if (!spec || spec.surface !== 'sdk' || !Array.isArray(spec.reactions) || !spec.reactions.length) return;
+  const s = M.song;
+  if (!s) return;
+  // 1. Chord reaction
+  const pr = s.progs && s.progs[U.chords ? (U.chords.p | 0) : 0];
+  const ci = U.chords && U.chords.sel >= 0 ? U.chords.sel : 0;
+  const ch = pr && pr.chords && pr.chords[ci];
+  const chName = ch && window.S88Chords ? window.S88Chords.name(ch, s) : '';
+  if (chName && chName !== reactState.lastChord) {
+    reactState.lastChord = chName;
+    const low = chName.toLowerCase();
+    for (const r of spec.reactions) {
+      if (!r || r.on !== 'chord') continue;
+      const m = String(r.match || 'any').toLowerCase();
+      const hit = m === 'any' || m === '*'
+        || (m === 'minor' && (/m(?!aj)/i.test(chName) || /dim/.test(low)))
+        || (m === 'major' && !/m(?!aj)/i.test(chName) && !/dim/.test(low))
+        || (m === '7' && /7/.test(chName))
+        || low.includes(m);
+      if (hit) applyReaction(r, reactState.fired);
+    }
+  }
+  // 2. Section reaction
+  const secIdx = U.arrange ? (U.arrange.at | 0) : 0;
+  if (secIdx !== reactState.lastSection) {
+    reactState.lastSection = secIdx;
+    const sec = s.sections && s.sections[secIdx];
+    const sc = sec && s.scenes && s.scenes.find(q => q.id === sec.scene);
+    const scName = String((sc && sc.name) || '').toUpperCase();
+    for (const r of spec.reactions) {
+      if (!r || r.on !== 'section') continue;
+      const m = String(r.match || 'any').toUpperCase();
+      if (m === 'ANY' || m === '*' || scName.includes(m)) applyReaction(r, secIdx);
+    }
+  }
+  // 3. Beat reaction (when transport is playing)
+  if (A.playing && A.playing()) {
+    const beat = Math.floor((M.heardSteps ? M.heardSteps() : 0) / 4);
+    if (beat !== reactState.lastBeat) {
+      reactState.lastBeat = beat;
+      for (const r of spec.reactions) {
+        if (!r || r.on !== 'beat') continue;
+        const every = Math.max(1, (r.every | 0) || 1);
+        if (beat % every === 0) applyReaction(r, Math.floor(beat / every));
+      }
+    }
+  }
+}
+
+// ======================================================================= SDK LESSON CHECKS & COACH
+/** Evaluate an SDK lesson step goal check @param {any} check @returns {boolean | undefined} */
+function evalSdkCheck(check) {
+  if (!check || typeof check !== 'object') return undefined;
+  const s = M.song;
+  if (check.auto_points != null && AA.auto) {
+    const maxPts = AA.auto.lanes().reduce((/** @type {number} */ m, /** @type {any} */ l) => Math.max(m, (l.points || []).length), 0);
+    return maxPts >= (check.auto_points | 0);
+  }
+  if (check.auto_range != null && AA.auto) {
+    let best = 0;
+    for (const l of AA.auto.lanes()) {
+      const vals = (l.points || []).map((/** @type {any} */ p) => Number(p.val) || 0);
+      if (vals.length >= 2) best = Math.max(best, Math.max(...vals) - Math.min(...vals));
+    }
+    return best >= Number(check.auto_range);
+  }
+  if (check.chords != null) {
+    const pr = s && s.progs && s.progs[0];
+    return !!pr && (pr.chords || []).length >= (check.chords | 0);
+  }
+  if (check.notes != null) {
+    const ti = check.track != null ? clamp(check.track | 0, 0, Math.max(0, (s.tracks || []).length - 1)) : (U.track | 0);
+    const tr = s && s.tracks && s.tracks[ti];
+    const cnt = tr ? (tr.patterns || []).reduce((/** @type {number} */ a, /** @type {any} */ p) => a + ((p && p.notes && p.notes.length) || 0), 0) : 0;
+    return cnt >= (check.notes | 0);
+  }
+  if (check.param) {
+    const info = paramGet({ track: check.track != null ? check.track : U.track, param: check.param });
+    if (check.min != null && info.value < Number(check.min)) return false;
+    if (check.max != null && info.value > Number(check.max)) return false;
+    return true;
+  }
+  if (check.played) return (state.playedCount | 0) > 0;
+  if (check.jam) return !!(AA.jam && AA.jam.state.connected);
+  if (check.reaction) return reactState.fired > 0;
+  return undefined;
+}
+
+// ======================================================================= LIVE SINGLE-PAGE LLM SPEC GENERATOR
+/** Emit a compact, always-synced LLM prompt contract directly from live SDK registries */
+function llmSpec() {
+  const layouts = LAYOUTS.map(l => '- ' + l.kind + ': ' + l.about).join('\n');
+  const widgets = COMPONENTS.map(c => '- ' + c.kind + ': ' + c.about).join('\n');
+  const params = PARAM_CATALOG.map(p => p.param + ' (' + p.scope + ')').join(', ');
+  return [
+    '# STELLATE 88 STUDIO SDK — LIVE LLM SPECIFICATION (v2)',
+    'Write a complete musical experience in pure SPL using `use "sdk"` and `surface: "sdk"`.',
+    'Output ONLY valid SPL code. Never use raw pixel coordinates; compose layouts declaratively.',
+    '',
+    '## Layouts (4)',
+    layouts,
+    'Constructors: split_h([a, b]), split_hw([a, b], [2, 3]), split_v([a, b]), split_vw([a, b], [1, 6]), panel(title, body), panel_col(title, color, body), tabs([tab(label, body), ...])',
+    'Valid panel colors: ' + VALID_COLORS.join(', '),
+    'Live title/text tokens: {song}, {bpm}, {key}, {scale}, {track}, {chord}',
+    '',
+    '## Typed Widgets (' + COMPONENTS.length + ')',
+    widgets,
+    '',
+    '## ParamTarget Helpers & Valid Params (' + PARAM_CATALOG.length + ')',
+    'Constructors: track_knob(track_idx, param, label), song_knob(param, label)',
+    'Params: ' + params,
+    '',
+    '## Arrangement Automation & Reactive Hooks',
+    '- auto_curve(target, [pt(bar, val_0_to_1, "linear"|"exp"|"log"|"smooth"|"step"), ...])',
+    '- on_chord("minor"|"major"|"7"|"any", target, val_0_to_1)',
+    '- on_section("INTRO"|"VERSE"|"BUILD"|"CHORUS"|"ANY", target, val_0_to_1)',
+    '- on_beat(every_n_beats, target, val_0_to_1) | on_beat_cycle(every, target, [v0, v1, ...])',
+    '- on_note(track_or_neg1, target, val_0_to_1)',
+    '- lesson: [sdk_step(goal, hint, { auto_points: 3 } | { auto_range: 0.4 } | { param: "cutoff", track: 1, min: 0.7 } | { played: true } | { chords: 4 } | { notes: 4, track: 1 })]',
+    '',
+    '## Golden Example (Copy This Structure)',
+    '```spl',
+    '# @title DUB DROP LAB',
+    '# @about Reactive filter drop studio with arrangement automation and live keys.',
+    '# @icon pMod',
+    'use "sdk"',
+    'let room = {',
+    '  title: "DUB DROP LAB",',
+    '  surface: "sdk",',
+    '  keep_song: true,',
+    '  track: 1,',
+    '  layout: split_vw([',
+    '    jam_bar(),',
+    '    split_hw([',
+    '      panel_col("AUTOMATION · {track}", "amber", split_vw([song_form(), auto_lane(track_knob(1, "cutoff", "FILTER"))], [1, 4])),',
+    '      panel_col("PLAY & XY", "play", split_vw([xy_pad(track_knob(1, "cutoff", "FILTER"), track_knob(1, "send", "SPACE")), play_keys(1, 4)], [2, 1]))',
+    '    ], [3, 2])',
+    '  ], [1, 13]),',
+    '  automation: [auto_curve(track_knob(1, "cutoff", "FILTER"), [pt(0, 0.25, "exp"), pt(8, 0.95, "step"), pt(8.5, 0.4, "smooth")])],',
+    '  reactions: [on_chord("minor", track_knob(1, "send", "SPACE"), 0.8), on_section("CHORUS", track_knob(1, "cutoff", "FILTER"), 0.95)],',
+    '  lesson: [sdk_step("Play a note on the keys", "Tap any key on the bottom-right keyboard", {played: true})]',
+    '}',
+    '```',
+  ].join('\n');
+}
+
+// ======================================================================= SHAREABLE URL & STUDIO FLOPPY PNG CARTRIDGE
+/** Base64url encode a UTF-8 SPL studio script for #studios/code/<b64> sharing @param {string} src */
+function encodeStudioUrl(src) {
+  const bytes = new TextEncoder().encode(String(src || ''));
+  let bin = '';
+  for (let i = 0; i < bytes.length; ++i) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+/** Decode a #studios/code/<b64> payload back into SPL source @param {string} code */
+function decodeStudioUrl(code) {
+  try {
+    const std = String(code || '').replace(/-/g, '+').replace(/_/g, '/');
+    const pad = std + '==='.slice((std.length + 3) % 4);
+    const bin = atob(pad);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; ++i) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  } catch (e) { return ''; }
+}
+
+/** Encode a real visual 3.5" Studio Floppy PNG cartridge with embedded st88 JSON chunk
+ * @param {string} title @param {string} src @returns {Promise<Uint8Array>} */
+async function encodeFloppy(title, src) {
+  const PNG = /** @type {any} */ (window).S88PNG;
+  const payload = JSON.stringify({ kind: 's88-studio-cartridge', version: 2, title: String(title || 'MY STUDIO'), source: String(src || '') });
+  const dataBytes = new TextEncoder().encode(payload);
+  if (PNG && typeof PNG.picture === 'function' && typeof PNG.encode === 'function') {
+    const fakeSong = { name: String(title || 'STUDIO').slice(0, 20), bpm: (M.song && M.song.bpm) || 120, tracks: (M.song && M.song.tracks) || [] };
+    const pic = PNG.picture(fakeSong, M, {});
+    return await PNG.encode(pic, dataBytes, { Title: String(title || 'MY STUDIO'), Software: 'STELLATE 88 STUDIO SDK' });
+  }
+  return dataBytes;
+}
+
+/** Decode a Studio Floppy PNG cartridge back to { title, source } (or null if not a studio floppy)
+ * @param {Uint8Array} bytes @returns {{ title: string, source: string } | null} */
+function decodeFloppy(bytes) {
+  try {
+    const PNG = /** @type {any} */ (window).S88PNG;
+    if (PNG && typeof PNG.chunks === 'function') {
+      const chs = PNG.chunks(bytes);
+      const hit = Array.isArray(chs) ? chs.find((/** @type {{ type: string, data: Uint8Array }} */ c) => c.type === 'stLa' || c.type === 'st88') : null;
+      if (hit && hit.data && hit.data[0] === 0x7b) {
+        const obj = JSON.parse(new TextDecoder().decode(hit.data));
+        if (obj && obj.kind === 's88-studio-cartridge' && typeof obj.source === 'string') return { title: String(obj.title || 'STUDIO'), source: obj.source };
+      }
+    }
+    const text = new TextDecoder().decode(bytes);
+    if (text.startsWith('{') && text.includes('s88-studio-cartridge')) {
+      const obj = JSON.parse(text);
+      if (obj && obj.kind === 's88-studio-cartridge' && typeof obj.source === 'string') return { title: String(obj.title || 'STUDIO'), source: obj.source };
+    }
+  } catch (e) { /* not a studio floppy */ }
+  return null;
+}
+
 /** Register surface: "sdk" in A.roomKinds so rooms.js opens any SPL SDK studio cleanly */
 A.roomKinds = A.roomKinds || {};
 A.roomKinds.sdk = {
   async open(room) {
     state.tabs = {};
     state.xy = {};
+    state.playedCount = 0;
+    state.lastValidation = validateSpec(room);
+    reactState.lastChord = '';
+    reactState.lastSection = -1;
+    reactState.lastBeat = -1;
+    reactState.fired = 0;
+    reactState.lastLabel = '';
     if (!room.keep_song) {
       if (room.setup) {
         const setup = await L.fetchText('spl/' + room.setup + '.spl');
@@ -312,15 +731,22 @@ A.roomKinds.sdk = {
     U.room.track = trk;
     U.room.prog = (M.song.micro || []).length - 1;
     if (A.selectTrack) A.selectTrack(trk);
+    if (!state.lastValidation.ok) {
+      const e0 = state.lastValidation.errors[0];
+      Host.say('SDK WARNING: ' + e0.path + ': ' + e0.message);
+    }
   },
-  met() { return undefined; },
+  met(check) { return evalSdkCheck(check); },
+  loop() { /* SDK studios let the user control transport explicitly */ },
 };
 
 AA.sdk = {
   COMPONENTS,
   PARAM_CATALOG,
   LAYOUTS,
+  VALID_COLORS,
   state,
+  reactState,
   targetKey,
   resolveText,
   paramGet,
@@ -328,8 +754,38 @@ AA.sdk = {
   paramApply,
   playNote,
   scaleMidi,
-  manifest: () => ({ version: 2, surface: 'sdk', layouts: LAYOUTS, params: PARAM_CATALOG, components: COMPONENTS }),
+  closestMatch,
+  validateTarget,
+  validateNode,
+  validateSpec,
+  tickReactions,
+  evalSdkCheck,
+  llmSpec,
+  encodeStudioUrl,
+  decodeStudioUrl,
+  encodeFloppy,
+  decodeFloppy,
+  manifest: () => ({ version: 2, surface: 'sdk', layouts: LAYOUTS, params: PARAM_CATALOG, colors: VALID_COLORS, components: COMPONENTS }),
 };
+
+/** Helper to get current active SDK SPL source (from Studio Builder or open SDK room) */
+async function currentSdkSource() {
+  if (AA.sdkBuilder && AA.sdkBuilder.state.active) {
+    return { title: AA.sdkBuilder.state.title || 'MY STUDIO', src: AA.sdkBuilder.toSPL() };
+  }
+  const spec = /** @type {any} */ (A.room && A.room());
+  if (spec && spec.surface === 'sdk') {
+    const id = String(U.room.id || 'sdk');
+    const src = (await L.fetchText('spl/studios/' + id + '.spl')) || (AA.sdkBuilder ? AA.sdkBuilder.toSPL({
+      title: spec.title, tree: spec.layout,
+      automation: spec.automation, reactions: spec.reactions, lesson: spec.lesson,
+    }) : '');
+    return { title: String(spec.title || id), src };
+  }
+  return null;
+}
+
+const hasActiveSdk = () => !!(AA.sdkBuilder && AA.sdkBuilder.state.active) || !!(A.room && A.room() && /** @type {any} */ (A.room()).surface === 'sdk');
 
 C.defs('studios', [
   { id: 'sdk.list', args: {}, label: 'SDK COMPONENTS', icon: 'studyCode',
@@ -338,6 +794,55 @@ C.defs('studios', [
     run: () => {
       const names = COMPONENTS.map(c => c.kind).join(', ');
       Host.say('SDK (' + COMPONENTS.length + '): ' + names);
+    } },
+  { id: 'sdk.copySpec', args: {}, label: 'LLM SPEC', icon: 'studyCode',
+    tip: 'Copy the live single-page Stellate SDK prompt contract to clipboard for any LLM',
+    when: () => true, gen: () => ({}),
+    run: () => {
+      const specText = llmSpec();
+      state.lastSpecText = specText;
+      try { if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) void navigator.clipboard.writeText(specText); } catch (e) { /* headless */ }
+      Host.say('COPIED LIVE LLM SDK SPEC (' + COMPONENTS.length + ' WIDGETS, ' + PARAM_CATALOG.length + ' PARAMS) TO CLIPBOARD');
+    } },
+  { id: 'sdk.validate', args: {}, label: 'VALIDATE SDK', icon: 'check',
+    tip: 'Validate the current Studio Builder or SDK studio layout tree and show repair hints',
+    when: hasActiveSdk,
+    whyNot: () => 'No SDK studio or builder open', gen: () => ({}),
+    run: () => {
+      const spec = AA.sdkBuilder && AA.sdkBuilder.state.active
+        ? { title: AA.sdkBuilder.state.title, surface: 'sdk', layout: AA.sdkBuilder.state.tree }
+        : A.room();
+      const res = validateSpec(spec);
+      state.lastValidation = res;
+      if (res.ok) Host.say('SDK VALID: 0 ERRORS');
+      else Host.say('SDK ' + res.errors.length + ' ISSUE(S): ' + res.errors[0].path + ': ' + res.errors[0].message);
+    } },
+  { id: 'sdk.shareUrl', args: {}, label: 'COPY LINK', icon: 'link',
+    tip: 'Encode this studio into a shareable #studios/code/... URL and copy to clipboard',
+    when: hasActiveSdk,
+    whyNot: () => 'No SDK studio or builder open', gen: () => ({}),
+    run: async () => {
+      const cur = await currentSdkSource();
+      if (!cur || !cur.src) return null;
+      const hash = '#studios/code/' + encodeStudioUrl(cur.src);
+      const full = (typeof location !== 'undefined' ? location.origin + location.pathname : 'https://stellate.app/') + hash;
+      state.lastShareUrl = full;
+      try { if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) void navigator.clipboard.writeText(full); } catch (e) { /* headless */ }
+      Host.say('COPIED SHAREABLE STUDIO LINK (' + cur.title + ')');
+      return null;
+    } },
+  { id: 'sdk.exportFloppy', args: {}, label: 'FLOPPY PNG', icon: 'floppy',
+    tip: 'Export this studio as a real drag-and-drop Studio Floppy PNG cartridge',
+    when: hasActiveSdk,
+    whyNot: () => 'No SDK studio or builder open', gen: () => ({}),
+    run: async () => {
+      const cur = await currentSdkSource();
+      if (!cur || !cur.src) return null;
+      const bytes = await encodeFloppy(cur.title, cur.src);
+      const slug = cur.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'studio';
+      if (L && L.exportFile) await L.exportFile(slug + '.studio.s88.png', bytes, 'image/png');
+      Host.say('EXPORTED STUDIO FLOPPY PNG: ' + slug + '.studio.s88.png');
+      return null;
     } },
 ]);
 })();

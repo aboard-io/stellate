@@ -914,7 +914,20 @@ function renderNode(node, r, ctx) {
   }
 
   const comp = components[kind];
-  if (comp && comp.draw) comp.draw(r, node, ctx);
+  if (comp && comp.draw) {
+    comp.draw(r, node, ctx);
+  } else {
+    // Loud inline self-repair card so LLM/user typos never fail silently
+    G.fill(r.x, r.y, r.w, r.h, G.look === 'smooth' ? 'mWell' : 'ink');
+    G.frame(r.x, r.y, r.w, r.h, 'rec', 2);
+    const hint = AA.sdk && AA.sdk.closestMatch ? AA.sdk.closestMatch(kind, Object.keys(components).concat(['split_h', 'split_v', 'panel', 'tabs'])) : '';
+    const midY = r.y + Math.floor(r.h / 2);
+    K.elide(ctx.pfx + '.err0', r.x + 6, Math.max(r.y + 10, midY - 7), r.w - 12, '! UNKNOWN WIDGET: "' + (kind || 'empty') + '"', 'rec', 'ui', 'center');
+    if (r.h >= 34) {
+      K.elide(ctx.pfx + '.err1', r.x + 6, Math.min(r.y + r.h - 10, midY + 9), r.w - 12,
+        hint ? 'DID YOU MEAN "' + hint + '"?' : 'RUN sdk.copySpec FOR VALID WIDGETS', 'amber', 'small', 'center');
+    }
+  }
 }
 
 /** Flatten any declarative SDK layout tree into scrollable Mobile LO-RES rows
@@ -937,13 +950,46 @@ function toLoRows(node, ctx) {
   return comp && comp.loRows ? comp.loRows(node, ctx) : [];
 }
 
+/** Draw the compact interactive Lesson + Coach strip at the bottom of an SDK studio
+ * @param {any} spec @param {number} x @param {number} y @param {number} w @param {number} h */
+function drawSdkLesson(spec, x, y, w, h) {
+  const steps = Array.isArray(spec.lesson) ? spec.lesson : [];
+  if (!steps.length) return;
+  const st = /** @type {any} */ (A.roomStep && A.roomStep());
+  const finished = !!U.room.finished;
+  const stepIdx = clamp(U.room.step | 0, 0, Math.max(0, steps.length - 1));
+  const inner = K.Panel(x, y, w, h, finished ? 'LESSON COMPLETE' : 'COACH · STEP ' + (stepIdx + 1) + ' OF ' + steps.length, { own: finished ? 'play' : 'amber' });
+  const btnW = Math.min(210, Math.floor(inner.w * 0.36));
+  const [txtCol, actCol] = K.cols(inner.x, inner.w, ['1fr', btnW], 6);
+  const goal = finished ? 'All steps complete! Keep exploring or click EDIT LAYOUT to remix this studio.' : String((st && st.goal) || '');
+  const coachHint = !finished && AA.roomCoachHint ? String(AA.roomCoachHint() || '') : '';
+  const sub = finished ? '' : (coachHint || String((st && st.say) || '') || (AA.sdk && AA.sdk.reactState && AA.sdk.reactState.lastLabel ? 'LIVE: ' + AA.sdk.reactState.lastLabel : ''));
+  K.elide('sdk.les.g', txtCol[0], inner.y + 8, txtCol[1], goal, G.look === 'smooth' ? 'white' : 'ink', 'ui');
+  if (sub && inner.h >= 28) K.elide('sdk.les.s', txtCol[0], inner.y + 24, txtCol[1], sub, 'amber', 'small');
+  const btns = finished
+    ? [{ id: 'sdk.les.again', cmd: 'room.step', args: { k: 0 }, label: 'AGAIN' }, { id: 'sdk.les.hide', cmd: 'room.lesson', args: {}, label: 'HIDE' }]
+    : [
+        { id: 'sdk.les.back', cmd: 'room.back', args: {}, label: 'BACK' },
+        { id: 'sdk.les.next', cmd: 'room.next', args: {}, label: U.room.phase === 'recap' ? 'NEXT' : 'SKIP', primary: U.room.phase === 'recap' },
+        { id: 'sdk.les.hide', cmd: 'room.lesson', args: {}, label: 'HIDE' },
+      ];
+  const bCols = K.cols(actCol[0], actCol[1], btns.map(() => '1fr'), 4);
+  const by = inner.y + Math.max(0, Math.floor((inner.h - K.H) / 2));
+  btns.forEach((b, i) => {
+    K.button(b.id, bCols[i][0], by, bCols[i][1], K.H, { cmd: b.cmd, args: b.args, label: b.label, icon: null, primary: !!b.primary, font: 'small' });
+  });
+}
+
 /** Register surface: "sdk" view into V.roomViews */
 V.roomViews = V.roomViews || {};
 V.roomViews.sdk = (spec, x, y, w, h) => {
   G.fill(x, y - 6, w, h + 6, G.look === 'smooth' ? 'mBg' : 'desk');
   const pad = 6;
+  const hasLesson = Array.isArray(spec.lesson) && spec.lesson.length > 0 && !!U.room.lesson;
+  const lessonH = hasLesson ? 72 : 0;
   const layout = spec.layout || { kind: 'text', lines: ['Declare layout: split_h([...]) in your SPL room.'] };
-  renderNode(layout, { x: x + pad, y: y + 2, w: w - pad * 2, h: h - 6 }, { id: String(U.room.id || 'sdk'), pfx: 'sdk' });
+  renderNode(layout, { x: x + pad, y: y + 2, w: w - pad * 2, h: Math.max(40, h - 6 - lessonH - (lessonH ? 4 : 0)) }, { id: String(U.room.id || 'sdk'), pfx: 'sdk' });
+  if (hasLesson) drawSdkLesson(spec, x + pad, y + h - lessonH - 2, w - pad * 2, lessonH);
 };
 
 VA.SDK = { components, register, renderNode, toLoRows };
