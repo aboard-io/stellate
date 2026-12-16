@@ -101,14 +101,16 @@ struct Note {
     float landDone;             // how much of the landing is applied, 0..1
     int prune;                  // samples to the next look for quiet modes
     float level0;               // the modes' summed size at the start
-    float ramp, rampStep;       // the release's own rise at the pluck (the first sample's step softened)
+    float ramp, rampStep;       // (unused since the hold below: kept at 1)
+    bool box; float xA1[NBOX], xA2[NBOX], xS1[NBOX], xS2[NBOX]; // the body's lateness: all-pass resonances in a chain
+    float hold, holdMul;        // the string's pull on the bridge while the finger held it: the sound is the change from it
     float dcX, dcY, dcA;        // a 10 Hz DC block (the radiation passes no DC; the first samples' sum may hold some)
     float pickY1, pickY2, pickB0, pickA1, pickA2; // (an electric: the coil's resonance as a two-pole low-pass)
     bool pickup;
     int string, fret;           // (for the tests)
     int key0, key;              // the key the note was plucked at, and the key the hand is at now (a slur moves it)
     bool fretted, sliding;      // a fretted model (a slide sounds each fret); a slide under way
-    // the pluck's noise: white noise through octave band-passes (each its own level), under a rise of 0.3 ms and a
+    // the pluck's noise: white noise through octave band-passes (each its own level), under a rise of 2 ms and a
     // fall of burstMs (env1 - env2: from nothing, no step)
     bool burst;
     uint32_t nz;                // its dice
@@ -255,7 +257,23 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     n.level0 = l0;
     // the release's rise: a raised cosine over the pluck's own time (1 / (2 pi fc), at least 0.15 ms)
     const double riseS = std::clamp(std::max(P.riseK, 0.1) / (2 * PI * fc), 0.00015, 0.004); // (a release takes a few ms at most)
-    n.rampStep = float(1 / (riseS * c.sr)); n.ramp = 0;
+    (void)riseS; n.rampStep = 0; n.ramp = 1;
+    // Before the release the string already pulls on the bridge with the modes' summed start, and nothing sounds: what
+    // is heard is the pull's change from that. So the start is taken off, and let go slowly (the radiation passes no
+    // steady pull: under the note, 20..80 Hz). The first sample is nothing, and there is no step at the pluck.
+    // A body answers late: each of its resonances holds what it is given and gives it back over a few ms, later for the
+    // low ones. The partials' sizes already carry the body's response, their timing did not, so every partial began at
+    // the same instant and the pluck's edge came out as a tick no wooden box makes. So the acoustic models' sound goes
+    // through a chain of all-pass resonances, 180 Hz to 5.6 kHz (sizes untouched, about 5 ms late at the bottom and
+    // 0.2 ms at the top): the edge becomes the box's knock. A pickup has no box, and an electric keeps its edge.
+    n.box = P.pickupM <= 0;
+    if (n.box)
+        for (int m = 0; m < NBOX; ++m) {
+            const double fm = std::min(180 * s88m::pow(2.0, 0.45 * m), 0.45 * c.sr), r = s88m::exp(-PI * fm / (1.5 * c.sr));
+            n.xA1[m] = float(-2 * r * s88m::cos(2 * PI * fm / c.sr)); n.xA2[m] = float(r * r); n.xS1[m] = n.xS2[m] = 0;
+        }
+    { float y0 = 0; for (int j = 0; j < n.nM; ++j) y0 += n.zr[j];
+      n.hold = y0; n.holdMul = float(s88m::exp(-2 * PI * std::clamp(0.5 * f1, 20.0, 80.0) / c.sr)); }
     n.dcA = float(s88m::exp(-2 * PI * 10 / c.sr));
     n.landLen = std::max(1, int(P.relMs * 1e-3 * c.sr));
     n.landAt = int(0.004 * c.sr);
@@ -285,7 +303,7 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
         }
         n.env1 = n.env2 = 1;
         n.mul1 = float(s88m::exp(-1 / (std::max(0.5, P.burstMs) * 1e-3 * c.sr)));
-        n.mul2 = float(s88m::exp(-1 / (0.0003 * c.sr)));
+        n.mul2 = float(s88m::exp(-1 / (0.002 * c.sr))); // (a rise of 2 ms: the finger leaving, not a tick)
         n.envEnd = 1e-4f;
     }
     n.at = n.nOut = 0;
@@ -309,7 +327,7 @@ void render(Note& n) {
     for (int t = 0; t < CHUNK; ++t) {
         const float* a = acc[t];
         float y = ((a[0] + a[1]) + (a[2] + a[3])) + ((a[4] + a[5]) + (a[6] + a[7]));
-        if (n.ramp < 1) { const float g = 0.5f - 0.5f * float(s88m::cos(PI * n.ramp)); y *= g; n.ramp = std::min(1.f, n.ramp + n.rampStep); }
+        y -= n.hold; n.hold = kind::snap0(n.hold * n.holdMul);
         if (n.burst) {
             n.nz ^= n.nz << 13; n.nz ^= n.nz >> 17; n.nz ^= n.nz << 5;
             const float w = float(int32_t(n.nz)) * (1.f / 2147483648.f) * 1.7320508f; // (uniform, unit variance)
@@ -324,6 +342,11 @@ void render(Note& n) {
             n.env1 *= n.mul1; n.env2 *= n.mul2;
             if (n.env1 < n.envEnd) n.burst = false;
         }
+        if (n.box)
+            for (int m = 0; m < NBOX; ++m) { // (second-order all-pass, transposed direct form II)
+                const float o = n.xA2[m] * y + n.xS1[m];
+                n.xS1[m] = kind::snap0(n.xA1[m] * (y - o) + n.xS2[m]); n.xS2[m] = kind::snap0(y - n.xA2[m] * o); y = o;
+            }
         if (n.pickup) { const float p = n.pickB0 * y + n.pickA1 * n.pickY1 + n.pickA2 * n.pickY2; n.pickY2 = n.pickY1; n.pickY1 = kind::snap0(p); y = p; }
         const float hp = y - n.dcX + n.dcA * n.dcY; n.dcX = y; n.dcY = kind::snap0(hp);
         out[t] = std::isfinite(hp) ? kind::clip(hp, -4, 4) : 0.f;

@@ -26,6 +26,7 @@ constexpr int KH = 24, NH = 9 * KH + 1; // the response's grid, finer: every 24t
 constexpr int NBODYM = 6;           // the body's low modes the pluck strikes, at most
 constexpr int NSTR = 6;             // strings, at most
 constexpr int NBURST = 7;           // the pluck's noise: octave bands from 125 Hz (to 8 kHz)
+constexpr int NBOX = 12;             // the body's lateness: all-pass resonances, 180 Hz to 5.6 kHz
 
 // one instrument, as fitted (tools/guitar_fit.mjs writes these into GuitarTables.h)
 struct Prof {
