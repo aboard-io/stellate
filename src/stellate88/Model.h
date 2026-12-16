@@ -739,6 +739,13 @@ inline bool soloBlown(const Patch& P) {
     for (const auto& o : P.ops) { if (o.type == OP_OFF) continue; ++on; if (o.type == OP_WIND || o.type == OP_BRASS) ++blown; }
     return on == 1 && blown == 1;
 }
+// A patch that is one guitar (one operator sounding, a GUITAR): its operator's index, else -1. A guitar's strings are
+// each one voice: a note on a string still sounding stops it, or (held, near) slurs on it (Engine.cpp noteOn)
+inline int soloPlucked(const Patch& P) {
+    int on = 0, at = -1;
+    for (int k = 0; k < int(P.ops.size()); ++k) { const auto& o = P.ops[size_t(k)]; if (o.type == OP_OFF) continue; ++on; if (o.type == OP_GUITAR) at = k; }
+    return on == 1 ? at : -1;
+}
 // the pads a DRUMS track silences live (its padMute, and every pad a solo leaves out); 0 on any other track
 inline int livePadMask(const Track& tr) { return tr.mode != MODE_DRUMS ? 0 : (tr.padMute | (tr.padSolo ? ~tr.padSolo : 0)) & 255; }
 // a track's routes and lanes to the general destinations: Track::genV, each route's and lane's slot (after patches and patterns)

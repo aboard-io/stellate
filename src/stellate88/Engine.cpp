@@ -4,6 +4,7 @@
 #include "VoiceDsp.h"
 #include "OscLib.h"
 #include "Piano.h" // (PIANO: the stretch the track's board tunes the other strings to)
+#include "Guitar.h" // (GUITAR: which string a note is on)
 #include <algorithm>
 #include <cmath>
 #include <cstring>
@@ -450,6 +451,32 @@ int Engine::noteOn(int t, int note, int vel, int flags, int snd, int u, int ut, 
         vs[0].snd = pg;
         start(t, 0, note, vel, P, false, false, flags, glide && sounding ? v.pitch : -1);
         return 0;
+    }
+    // GUITAR (one guitar on a POLY track): a string is one voice. A note on a string still sounding stops that string's
+    // note (the new pluck's finger damps it: the old note's own note off, the finger landing over a few ms) unless it
+    // slurs on it: the old note still held, the new one not struck with it (30 ms) and within five frets (a hammer-on
+    // or a pull-off: the string re-stopped, no new pluck), or a slide (the pattern's slide, or a glide: the hand moves
+    // along the string). Notes on other strings ring on over each other
+    if (tr.mode == MODE_POLY && !paraOn(tr)) {
+        const int gk = soloPlucked(P);
+        if (gk >= 0) {
+            const Op& go = P.ops[size_t(gk)];
+            const guitar::Place pl = guitar::placeOf(guitar::profOf(go.wave), note, double(go.posZ) / 127);
+            const TrackRt& rt0 = trk[size_t(t)];
+            const uint64_t now0 = sampleClock + uint64_t(std::max(0, blockPos));
+            const bool apart0 = now0 - rt0.lastStartAt > uint64_t(0.03 * sr);
+            for (int i = 0; i < numVoices; ++i) {
+                Voice& w = vs[i];
+                if (!w.on || w.fadeStep > 0 || w.snd != pg || w.pad >= 0 || w.ops[gk].done) continue;
+                int ws = -1, wf = 0;
+                guitar::lastPlace(w.ops[gk].pl.buf, ws, wf);
+                if (ws != pl.string) continue;
+                const bool near = std::abs(pl.fret - wf) <= 5 && pl.fret >= 0 && wf >= 0;
+                const bool slur = (w.held && apart0 && near) || (slide && near);
+                if (slur && w.note != note) { retarget(w, note, vel, P, flags, slide || P.glide > 0); return i; }
+                release(w, false);
+            }
+        }
     }
     // rev B: a free voice, or else the least audible: released voices before held ones, the quietest first
     // (a held voice still in its attack counts at the level it is heading for), the oldest on a tie

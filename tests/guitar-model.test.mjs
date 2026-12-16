@@ -22,7 +22,7 @@ const sr = 48000, block = 128;
 
 /** Plays `notes` ([{t, key, vel, off}], seconds) on a fresh engine with preset `preset`, operator A's fields `op`
  * changed. Returns the left channel. */
-async function play({ preset, op = {}, notes, secs }) {
+async function play({ preset, op = {}, patchOver = {}, mode = 0, notes, secs }) {
   const m = await S88Engine({ wasmBinary, print() {}, printErr() {} });
   const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
   m._s88_init(sr, block);
@@ -31,7 +31,8 @@ async function play({ preset, op = {}, notes, secs }) {
   assert(found, 'a preset named ' + preset);
   const patch = JSON.parse(JSON.stringify(found.patch));
   Object.assign(patch.ops[0], op);
-  call('setSong', JSON.stringify({ tracks: [{ patch, midiCh: 1, sends: [0, 0, 0], mode: 0 }] }));
+  Object.assign(patch, patchOver);
+  call('setSong', JSON.stringify({ tracks: [{ patch, midiCh: 1, sends: [0, 0, 0], mode }] }));
   const total = Math.ceil(secs * sr / block) * block, out = new Float32Array(total);
   const ev = [];
   for (const n of notes) { ev.push([n.t, 0x90, n.key, n.vel ?? 80]); ev.push([n.off, 0x80, n.key, 0]); }
@@ -150,7 +151,62 @@ for (const preset of ['MODEL NYLON GUITAR', 'MODEL STEEL GUITAR', 'MODEL ELECTRI
   check('NECK: up the neck is darker', c1 < c0 && Math.abs(centsOf(x1, 64)) < 3, `E4 open ${c0.toFixed(0)} Hz, up the neck ${c1.toFixed(0)} Hz, ${centsOf(x1, 64).toFixed(2)} cents`);
 }
 
-// 7. The cost of a voice, against the piano's (the wasm, this machine; reported: a busy machine reads high)
+// 7. Articulations (pass two): a string is one voice. (a) A note plucked again on the string sounding stops the old
+// one (the sum after the second pluck is the second note alone), where on another string both ring; (b) a hammer-on
+// (a note held, the next on the same string within reach, overlapping): the pitch moves with no new pluck (no new
+// attack: the 30 ms after it quieter than a pluck's); (c) a slide (a glide) on a fretted string passes each fret, in
+// tune at each, on the upright smoothly; (d) a palm mute (DECAY low): the highs gone fast and the note short
+{
+  // the fundamental's track: each 10 ms, a 43 ms frame's spectral peak between lo and hi Hz (parabolic), the frame's
+  // middle at the time given
+  const f0 = (x, lo, hi) => {
+    const N = 1 << 15, W = 2048, out = [];
+    for (let t = 0; t * sr + W / 2 < x.length; t += 0.01) {
+      const a = Math.round(t * sr) - W / 2, re = new Float64Array(N), im = new Float64Array(N);
+      for (let i = 0; i < W; ++i) re[i] = (x[a + i] ?? 0) * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / (W - 1)));
+      fft(re, im); const p = i => Math.log(re[i] ** 2 + im[i] ** 2 + 1e-30);
+      let best = Math.ceil(lo * N / sr); for (let i = best; i <= Math.floor(hi * N / sr); ++i) if (p(i) > p(best)) best = i;
+      const d = 0.5 * (p(best - 1) - p(best + 1)) / (p(best - 1) - 2 * p(best) + p(best + 1) || 1);
+      out.push((best + d) * sr / N);
+    }
+    return out;
+  };
+  for (const preset of ['MODEL NYLON GUITAR', 'MODEL ELECTRIC GUITAR', 'MODEL ELECTRIC BASS']) {
+    const name = preset.slice(6), top = preset.includes('BASS') ? 43 : 64, under = preset.includes('BASS') ? 38 : 59;
+    // (a) the top string open, then seven frets up on it (out of a slur's reach), or the next string down: the first
+    // note's fundamental (its level by a 0.2 s DFT at its frequency) from 0.8 s on against the same note alone
+    const tone = (x, f, a, b) => { let re = 0, im = 0, n = 0; for (let i = Math.round(a * sr); i < Math.round(b * sr); ++i, ++n) { re += x[i] * Math.cos(2 * Math.PI * f * i / sr); im += x[i] * Math.sin(2 * Math.PI * f * i / sr); } return 20 * Math.log10(Math.hypot(re, im) / n + 1e-30); };
+    const first = await play({ preset, notes: [{ t: 0, key: top, vel: 100, off: 2 }], secs: 2 });
+    const same = await play({ preset, notes: [{ t: 0, key: top, vel: 100, off: 2 }, { t: 0.6, key: top + 7, vel: 100, off: 2 }], secs: 2 });
+    const cross = await play({ preset, notes: [{ t: 0, key: top, vel: 100, off: 2 }, { t: 0.6, key: under, vel: 100, off: 2 }], secs: 2 });
+    const ref = tone(first, hz(top), 0.8, 1.0), dSame = tone(same, hz(top), 0.8, 1.0) - ref, dCross = tone(cross, hz(top), 0.8, 1.0) - ref;
+    check(`${name}: a string plucked again stops its old note; another string rings on`, dSame < -20 && Math.abs(dCross) < 3, `the first note's fundamental 0.2 s after: plucked again on its string ${dSame.toFixed(1)} dB, a note on another string ${dCross.toFixed(1)} dB`);
+    // (b) a hammer-on: a held note, two frets up on the same string 0.4 s later, held over it
+    const lo = top - 4, hiK = top - 2;
+    const ham = await play({ preset, notes: [{ t: 0, key: lo, vel: 100, off: 1.2 }, { t: 0.4, key: hiK, vel: 100, off: 1.2 }], secs: 1.4 });
+    const plk = await play({ preset, notes: [{ t: 0, key: lo, vel: 100, off: 0.38 }, { t: 0.4, key: hiK, vel: 100, off: 1.2 }], secs: 1.4 });
+    const tr = f0(ham, hz(lo) * 0.9, hz(hiK) * 1.1), at = Math.round(0.7 / 0.01), want = hz(hiK);
+    const inTune = Math.abs(1200 * Math.log2(tr[at] / want)) < 30, attH = rmsDb(ham, 0.4, 0.43) - rmsDb(ham, 0.33, 0.39), attP = rmsDb(plk, 0.4, 0.43) - rmsDb(plk, 0.33, 0.37);
+    check(`${name}: a hammer-on moves the pitch with no new pluck`, inTune && attH < attP - 3, `at 0.7 s ${tr[at].toFixed(1)} Hz for ${want.toFixed(1)}; the 30 ms after it ${attH.toFixed(1)} dB on the note before, a pluck's ${attP.toFixed(1)} dB`);
+    // (d) palm mute: DECAY 0 against 50, the level 0.5 s in and the brightness
+    const open = await play({ preset, notes: [{ t: 0, key: top - 7, vel: 100, off: 1 }], secs: 1.1 });
+    const mute = await play({ preset, op: { damp: 0 }, notes: [{ t: 0, key: top - 7, vel: 100, off: 1 }], secs: 1.1 });
+    const dl = (rmsDb(mute, 0.5, 0.7) - rmsDb(mute, 0, 0.05)) - (rmsDb(open, 0.5, 0.7) - rmsDb(open, 0, 0.05)), cOpen = centroid(open), cMute = centroid(mute);
+    check(`${name}: a palm mute is short and dark`, dl < -15 && cMute < cOpen, `0.5 s in ${dl.toFixed(1)} dB under the open note's fall, ${cMute.toFixed(0)} Hz against ${cOpen.toFixed(0)} Hz`);
+  }
+  // (c) a slide, A2 to C#3 up the A string (a glide of 300 ms): the fundamental by 10 ms frames passes the frets between
+  for (const [preset, steps] of [['MODEL NYLON GUITAR', true], ['MODEL UPRIGHT BASS', false]]) {
+    const k0 = preset.includes('UPRIGHT') ? 33 : 45, k1 = k0 + 4;
+    const x = await play({ preset, patchOver: { glide: 300 }, notes: [{ t: 0, key: k0, vel: 100, off: 1.5 }, { t: 0.4, key: k1, vel: 100, off: 1.5 }], secs: 1.6 });
+    const trk = f0(x, hz(k0) * 0.9, hz(k1) * 1.1), tr = trk.slice(Math.round(0.42 / 0.01), Math.round(0.75 / 0.01)).map(f => 12 * Math.log2(f / hz(k0)));
+    const between = tr.filter(s => s > 0.5 && s < 3.5), onFret = between.filter(s => Math.abs(s - Math.round(s)) < 0.2).length;
+    const end = 12 * Math.log2(trk[Math.round(1.0 / 0.01)] / hz(k0));
+    const ok = Math.abs(end - 4) < 0.3 && between.length >= 2 && (steps ? onFret >= 0.7 * between.length : true);
+    check(`${preset.slice(6)}: a slide ${steps ? 'passes each fret' : 'is smooth'}`, ok, `${between.length} frames between, ${onFret} on a fret; at 1 s ${end.toFixed(2)} semitones up`);
+  }
+}
+
+// 8. The cost of a voice, against the piano's (the wasm, this machine; reported: a busy machine reads high)
 {
   const cost = async (preset, key) => {
     const t0 = process.hrtime.bigint();

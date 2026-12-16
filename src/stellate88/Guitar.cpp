@@ -106,6 +106,8 @@ struct Note {
     float pickY1, pickY2, pickB0, pickA1, pickA2; // (an electric: the coil's resonance as a two-pole low-pass)
     bool pickup;
     int string, fret;           // (for the tests)
+    int key0, key;              // the key the note was plucked at, and the key the hand is at now (a slur moves it)
+    bool fretted, sliding;      // a fretted model (a slide sounds each fret); a slide under way
     // the pluck's noise: white noise through octave band-passes (each its own level), under a rise of 0.3 ms and a
     // fall of burstMs (env1 - env2: from nothing, no step)
     bool burst;
@@ -148,10 +150,11 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     const bool electric = P.pickupM > 0;
     const double body = electric ? 0.5 : snapK;
     const double pickM = electric ? P.pickupM * s88m::pow(8.0, snapK - 0.5) : 0;
-    const double symKnob = std::clamp(op.cons / 100.0, 0.0, 1.0);
+    const double symKnob = std::clamp(op.cons / 100.0, 0.0, 1.0) * (1 - std::clamp((0.5 - std::clamp(op.damp / 100.0, 0.0, 1.0)) / 0.5, 0.0, 1.0)); // (the palm mutes the other strings too)
     // the place: string and fret, the string's length there
     const Place pl = placeOf(P, c.note, neck);
     n.string = pl.string; n.fret = pl.fret;
+    n.key0 = n.key = c.note; n.fretted = model != 5; n.sliding = false; // (5: UPRIGHT, no frets)
     const int s = pl.string;
     const double L = P.scale * s88m::pow(2.0, -pl.fret / 12.0);
     const double B = stiffness(P, pl);
@@ -164,7 +167,12 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     const double fc = std::clamp(s88m::exp(lfc) * s88m::pow(4.0, (pick - 0.5) * 2) * (1 + 0.06 * rng.bi()), 150.0, 20000.0);
     // the pluck's place: the same distance from the bridge whatever the fret, so the comb moves up the neck
     const double beta = std::clamp(P.pluckM * s88m::pow(2.0, (place - 0.5) * 2.4) * (1 + 0.04 * rng.bi()) / L, 0.015, 0.5);
-    const double lossScale = s88m::pow(2.0, (0.5 - decay) * 4);
+    // DECAY: over its middle every loss times up to 4 smaller (rings longer); under it the palm on the strings by the
+    // bridge: every loss up to twice, and a loss of its own rising with frequency, palm^2 (3 + 0.02 f) a second (the
+    // highs gone in a few ms, the fundamental in about a second: palm muting), and the other strings muted with it
+    const double palm = std::max(0.0, (0.5 - decay) / 0.5);
+    const double lossScale = decay >= 0.5 ? s88m::pow(2.0, (0.5 - decay) * 4) : s88m::pow(2.0, palm);
+    const auto palmLoss = [&](double f) { return palm * palm * (3 + 0.02 * f); };
     const double amp = s88m::pow(10.0, levDb / 20);
     const double polSign = rng.uni() < 0.5 ? -1 : 1, polC = P.polCents * (0.7 + 0.6 * rng.uni()) * polSign;
     const double rJit = 2.5 * rng.bi(); // (the angle the string leaves the finger at: the slow polarisation's share)
@@ -187,7 +195,7 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
         double a = amp * comb / k / std::sqrt(1 + (f / fc) * (f / fc)) * s88m::pow(10.0, grid(P.H, f) / 20);
         if (electric) a *= s88m::sin(PI * k * std::clamp(pickM / L, 0.0, 1.0)) * 2.5 * std::sqrt(P.pickupM / pickM); // (the level kept about even)
         const double gB = grid(P.G, f) * P.w[s] * fretW * (0.5 + body);
-        const double sv = (sigmaStr(s, f) + gB) * lossScale, sh = (sigmaStr(s, f) + P.hG * gB) * lossScale;
+        const double sv = (sigmaStr(s, f) + gB) * lossScale + palmLoss(f), sh = (sigmaStr(s, f) + P.hG * gB) * lossScale + palmLoss(f);
         // the two polarisations share the pluck: the slow one R dB under the fast, the two together a at the start
         const double rr = s88m::pow(10.0, (grid(P.R, f) + rJit) / 20), af = a / (1 + rr), ah = a * rr / (1 + rr);
         ampN[np] = af; fN[np] = f; sigV[np] = sv; ++np;
@@ -367,7 +375,25 @@ void startUpright(kind::Mem m, const kind::Ctl& c) { startNote(m, c, 5); }
 void block(kind::Mem m, const kind::Ctl& c) {
     Note& n = noteOf(m);
     n.held = c.held;
-    const double r = std::clamp(c.hz / n.hz0, 0.25, 4.0);
+    // a slur (Engine.cpp noteOn: a hammer-on, a pull-off or a slide on the string sounding): the key moves under the
+    // note. No new pluck: a hammer-on's finger takes a little of the string's energy (1.5 dB), a pull-off's plucks it
+    // as it leaves (none lost). The string's modes are retuned below as a bend is
+    if (c.note != n.key) {
+        const float g = c.note > n.key ? 0.84f : 1.f;
+        for (int j = 0; j < n.nM; ++j) { n.zr[j] *= g; n.zi[j] *= g; }
+        n.fret += c.note - n.key; // (the hand's place: Engine.cpp finds the string's next slur by it)
+        n.key = c.note;
+        n.sliding = true;
+    }
+    double r = c.hz / n.hz0;
+    // a slide on a fretted string sounds each fret it passes: the pitch in semitone steps toward the key (the steps
+    // aligned on it, so the song's tuning and a bend are kept) until it arrives; on the upright, smooth
+    if (n.sliding) {
+        const double semis = 12 * s88m::log2(std::max(r, 1e-6)), want = n.key - n.key0;
+        if (std::fabs(semis - want) < 0.03) n.sliding = false;
+        else if (n.fretted) r = s88m::pow(2.0, (want + std::round(semis - want)) / 12);
+    }
+    r = std::clamp(r, 0.25, 4.0);
     if (!(std::fabs(r - n.bend) > 1e-7 * r)) return;
     for (int j = 0; j < n.nM; ++j) {
         const double pr = n.pr[j], pi = n.pi[j], a = s88m::atan2(pi, pr) * (r / n.bend), mag = std::sqrt(pr * pr + pi * pi);
