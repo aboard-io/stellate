@@ -80,6 +80,7 @@ public:
     void reset() {
         if (journal) journal->clear();
         for (auto& p : post_) p = {};
+        fadeLeft = 0;
         ++revision;
         motion.reset();
         page = -1;
@@ -138,6 +139,7 @@ public:
         if (expected >= 1) expected -= 1;
         if (edge) {
             if (writing && written == len) {
+                seam(dry, len);
                 page = dest;
                 ++generation;
                 ++revision;
@@ -186,6 +188,24 @@ public:
         }
     }
     float gain(int listen) const { return listen == 3 ? firstGain : listen == 4 ? latestGain : 1.f; }
+    // ---- the seam: a new generation starts where the read head wraps, but it is not the last one shifted by nothing
+    // (a tape's wow moves it a few samples, an insert colours it), so going straight from the old one's last frame to
+    // the new one's first would click. For fadeFrames the old one is heard on, fading into the new. Its first frames
+    // are kept here, as the next pass writes over its page from the start; its last are still on the page.
+    static constexpr long fadeFrames = 256, keptFrames = 4 * fadeFrames; // (kept: as far as a 400% playback reads in the fade)
+    bool fading() const { return fadeLeft > 0; }
+    // the old generation's weight now (1 just after the seam), then a step on: once a sample, after reading
+    float fadeWeight() const { return fadeLen > 0 ? float(fadeLeft) / float(fadeLen) : 0.f; }
+    void fadeStep() { if (fadeLeft > 0) --fadeLeft; }
+    float fadeGain(int listen) const { return listen == 3 ? oldFirstGain : listen == 4 ? oldLatestGain : 1.f; }
+    int16_t readOld(const int16_t* dry, long len, long frame, int channel, int listen) const {
+        if (listen == 1) return dry[2 * frame + channel];
+        if ((listen == 2 || listen == 3) && oldGeneration) return pages[0][2 * frame + channel];
+        if (listen == 2 || listen == 3 || oldLatest == dry || oldLatest == pages[0] || !oldLatest) return (oldLatest ? oldLatest : dry)[2 * frame + channel];
+        if (frame < kept) return fadeHead[2 * frame + channel];
+        (void)len;
+        return oldLatest[2 * frame + channel];
+    }
     int16_t read(const int16_t* dry, long, long frame, int channel, int listen) const {
         if ((listen == 2 || listen == 3) && generation) return pages[0][2 * frame + channel];
         return (listen == 1 ? dry : latest(dry))[2 * frame + channel];
@@ -253,6 +273,22 @@ private:
             return int16_t(std::clamp(std::lround(v), -32768L, 32767L));
         }
     } converter;
+    void seam(const int16_t* dry, long len) {
+        oldLatest = latest(dry);
+        oldGeneration = generation;
+        oldFirstGain = firstGain;
+        oldLatestGain = latestGain;
+        fadeLen = std::min(fadeFrames, len / 4);
+        fadeLeft = fadeLen;
+        kept = std::min(keptFrames, len);
+        if (oldLatest != dry && oldLatest != pages[0]) std::copy(oldLatest, oldLatest + 2 * kept, fadeHead);
+    }
+    int16_t fadeHead[2 * keptFrames] {};
+    long kept = 0;
+    const int16_t* oldLatest = nullptr;
+    unsigned oldGeneration = 0;
+    float oldFirstGain = 1, oldLatestGain = 1;
+    long fadeLen = 0, fadeLeft = 0;
     struct Post { double energy = 0; float peak = 0; long count = 0; uint16_t pass = 0; bool committed = false; };
     // the level match from what the inserts gave back (bumps the revision: the pass saved again)
     void measure(const Post& p) {

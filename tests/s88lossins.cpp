@@ -175,6 +175,43 @@ int main() {
     const Run a = generations(filt, dry, 6, 128), b = generations(filt, dry, 6, 37);
     check(a.gens.size() >= 6 && b.gens.size() >= 6 && a.gens[5] == b.gens[5], "the same passes in blocks of 128 and of 37");
 
+    // the seam: an aged loop (TAPE, its wow moving each generation a few samples) heard across its wraps without a step
+    {
+        Looper lp;
+        std::vector<uint64_t> mem(Looper::bytes(FRAMES) / 8 + 1);
+        lp.setBuffers(0, mem.data(), FRAMES);
+        const auto tone = sine(500, .5); // (500 Hz: whole cycles round the loop, so the take itself has no step)
+        lp.load(0, tone.data(), FRAMES, STEPS, 0, false, 1);
+        Looper::Ctx c;
+        c.lossPass = c.playing = c.bus[0].active = true;
+        c.bus[0].copy.mode = 2;
+        c.bus[0].copy.medium = 1;
+        c.bus[0].copy.tape.wow = 100;
+        c.bus[0].copy.tape.wear = 60;
+        c.sr = SR;
+        c.sps = double(FRAMES) / STEPS;
+        std::vector<float> outL;
+        float left[128], right[128];
+        float* ol[numLoops] = { left };
+        float* orr[numLoops] = { right };
+        for (int b = 0; b < int(12 * FRAMES / 128); ++b) {
+            std::fill_n(left, 128, 0.f);
+            std::fill_n(right, 128, 0.f);
+            c.n = 128;
+            lp.process(c, nullptr, nullptr, ol, orr);
+            c.p0 += c.n / c.sps;
+            outL.insert(outL.end(), left, left + 128);
+        }
+        // the largest step from one sample to the next at the seams, against the largest anywhere else
+        float atSeam = 0, elsewhere = 0;
+        for (size_t i = size_t(2 * FRAMES); i + 1 < outL.size(); ++i) {
+            const float d = std::fabs(outL[i + 1] - outL[i]);
+            const long into = long((i + 1) % size_t(FRAMES));
+            if (into < 4 || into > FRAMES - 4) atSeam = std::max(atSeam, d); else elsewhere = std::max(elsewhere, d);
+        }
+        check(lp.loop(0).memory.generation >= 10 && atSeam < elsewhere * 1.05f, "an aged loop's seam is no steeper than the rest of it: " + f3(atSeam) + " at the seams, " + f3(elsewhere) + " elsewhere (" + std::to_string(lp.loop(0).memory.generation) + " generations)");
+    }
+
     if (failures) std::printf("%d FAILED\n", failures);
     else std::printf("loop inserts: all passed\n");
     return failures ? 1 : 0;
