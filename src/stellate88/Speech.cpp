@@ -1622,9 +1622,12 @@ float Choir::sungRun(Singer& s, float src, float aspN, float in, float av, float
     const float vw = s.cubeV;
     // KLATT: the consonants (their voicing, the H, the frication); the vowel's breath is SUNG's own, measured. In a
     // pure vowel it has nothing to sing: it rests, its filters emptied as it stops (nothing rings back in later)
-    const bool idle = av * (1 - vw) < 1e-4f && ah < 1e-4f && af < 1e-4f && ab < 1e-4f && s.burst <= 0 && s.click == 0 && in == 0 && s.whG <= 0;
+    // (KLATT's aspiration only where the vowel gives way, an H: under a vowel it was a second breath over SUNG's
+    // measured one, 2..10 dB too much air above 2 kHz)
+    const float ahK = ah * (1 - vw);
+    const bool idle = av * (1 - vw) < 1e-4f && ahK < 1e-4f && af < 1e-4f && ab < 1e-4f && s.burst <= 0 && s.click == 0 && in == 0 && s.whG <= 0;
     float rest = 0;
-    if (!idle) { rest = klatt(s, src, aspN, in, av * (1 - vw), ah, af, ab, k); s.sungKlattIdle = false; }
+    if (!idle) { rest = klatt(s, src, aspN, in, av * (1 - vw), ahK, af, ab, k); s.sungKlattIdle = false; }
     else if (!s.sungKlattIdle) {
         s.sungKlattIdle = true;
         for (auto& r : s.r) r.z1 = r.z2 = 0;

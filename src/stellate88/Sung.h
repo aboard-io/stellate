@@ -41,12 +41,14 @@ struct SungVoice {
     bool envDirty = true;
     double sr = 48000;
     uint32_t rng = 1;
+    uint32_t nRng[NBS] = {};
     bool primed = false;
 
     void prepare(double rate, uint32_t seed) {
         *this = SungVoice();
         sr = rate;
         rng = seed * 2654435761u + 12345u;
+        for (int b = 0; b < NBS; ++b) nRng[b] = rng + uint32_t(b) * 0x9E3779B9u;
         for (int b = 0; b < NBS; ++b) {
             const float lo = sung::BAND_LO[2 * b], hi = sung::BAND_HI[2 * b + 1];
             const float fc = std::sqrt(lo * hi), bw = (hi - lo);
@@ -232,10 +234,12 @@ struct SungVoice {
         if (phi > 2 * 3.14159265358979) phi -= 2 * 3.14159265358979;
         if (hop == 0 && nk > newK) nk = newK; // (the faded ones dropped)
         // the noise: each band at its power against the harmonics', its level pulsed at f0 (the first harmonic's phase)
-        rng = rng * 1664525u + 1013904223u;
-        const float wn = float(int32_t(rng)) / 2147483648.f;
+        // (each band its own noise: one noise through neighbouring band-passes sums coherently where they overlap and
+        // partly cancels there, 5..7 dB of the breath lost)
         float nz = 0;
         for (int b = 0; b < NBS; ++b) {
+            nRng[b] = nRng[b] * 1664525u + 1013904223u;
+            const float wn = float(int32_t(nRng[b])) / 2147483648.f;
             const float yb = nG[b] * (wn - nX2[b]) + nCb[b] * nY1[b] + nCc[b] * nY2[b];
             nX2[b] = nX1[b]; nX1[b] = wn; nY2[b] = nY1[b]; nY1[b] = yb;
             const float pulse = 1 + nM[b] * (c1 * nCr[b] + s1 * nCi[b]);

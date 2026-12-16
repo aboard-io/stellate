@@ -284,7 +284,108 @@ int segments(const std::string& path) {
 }
 } // namespace
 
+// the estimator against signals whose truth is known: harmonics on a sloped, formanted envelope plus Gaussian noise
+// at a set HNR (within the analysis's bands), held or with a vibrato, f0 from 110 to 880 Hz; the HNR and each band's
+// noise read back, with the leak taken out and without
+int check() {
+    const double sr = 44100;
+    std::printf("| f0 Hz | vibrato | pulsed | HNR true dB | read, pass one | read, unleaked | band noise err dB (unleaked, mean abs) |\n|---|---|---|---|---|---|---|\n");
+    double worst = 0;
+    for (double f0 : { 110.0, 220.0, 440.0, 880.0 })
+        for (int vib : { 0, 1 })
+            for (int pulsed : { 0, 1 })
+            for (double hnrT : { 10.0, 20.0, 30.0 }) {
+                const size_t n = size_t(2.0 * sr);
+                std::vector<double> h(n, 0), z(n, 0);
+                double ph = 0;
+                const double top = 10000;
+                auto env = [](double f) { // (a slope and three formants)
+                    const double fm[3] = { 650, 1100, 2800 }, bw[3] = { 90, 120, 200 };
+                    double g = 1 / (1 + f / 300);
+                    for (int i = 0; i < 3; ++i) g *= 1 + 3 / (1 + std::pow((f - fm[i]) / bw[i], 2));
+                    return g;
+                };
+                for (size_t i = 0; i < n; ++i) {
+                    const double t = double(i) / sr, f = f0 * std::exp2(vib ? 0.6 / 12 * std::sin(2 * van::PI * 5.5 * t) : 0);
+                    double y = 0;
+                    for (int k = 1; k * f < top; ++k) y += env(k * f) * std::cos(k * ph);
+                    h[i] = y;
+                    ph += 2 * van::PI * f / sr;
+                }
+                // noise: Gaussian, white, then held to the bands' span by the bands themselves (summed); optionally
+                // pulsed once a period
+                van::Bands B(sr);
+                uint32_t sd = 77;
+                double ph2 = 0;
+                for (size_t i = 0; i < n; ++i) {
+                    double g = 0;
+                    for (int q = 0; q < 4; ++q) { sd = sd * 1664525u + 1013904223u; g += double(int32_t(sd)) / 2147483648.0; }
+                    g *= std::sqrt(3.0) / 2;
+                    const double t = double(i) / sr, f = f0 * std::exp2(vib ? 0.6 / 12 * std::sin(2 * van::PI * 5.5 * t) : 0);
+                    ph2 += 2 * van::PI * f / sr;
+                    z[i] = g * (pulsed ? (1 + 0.8 * std::cos(ph2)) / std::sqrt(1 + 0.32) : 1);
+                }
+                // the truth: the harmonic power, and the noise's power within the bands (by FFT of each over the middle)
+                auto inBand = [&](const std::vector<double>& v) {
+                    const size_t N = 65536, a = n / 2 - N / 2;
+                    std::vector<van::cd> X(N);
+                    for (size_t i = 0; i < N; ++i) X[i] = v[a + i] * (0.5 - 0.5 * std::cos(2 * van::PI * (i + 0.5) / N));
+                    van::fft(X);
+                    double p = 0;
+                    for (size_t k = 1; k < N / 2; ++k) { const double f = double(k) * sr / N; if (f >= B.lo[0] && f < B.hi[van::NB - 1]) p += std::norm(X[k]); }
+                    return p * 2 / (N * N * 0.375);
+                };
+                const double Ph = inBand(h), Pz = inBand(z);
+                const double gz = std::sqrt(Ph / Pz * std::pow(10.0, -hnrT / 10));
+                std::vector<float> x(n);
+                double pk = 0;
+                for (size_t i = 0; i < n; ++i) pk = std::max(pk, std::fabs(h[i] + gz * z[i]));
+                for (size_t i = 0; i < n; ++i) x[i] = float(0.5 * (h[i] + gz * z[i]) / pk);
+                double rd[2] = {};
+                double bandErr = 0; int nbe = 0;
+                for (int u = 0; u < 2; ++u) {
+                    van::doUnleak = u == 1;
+                    const van::Analysis A = van::analyse(x, sr);
+                    double s = 0; int c = 0;
+                    std::vector<double> nb(van::NB, 0);
+                    for (const van::Frame& F : A.fr) if (F.voiced && F.t > 0.3 && F.t < 1.7) { s += F.hnr(); ++c; for (int b = 0; b < van::NB; ++b) nb[size_t(b)] += F.np[b]; }
+                    rd[u] = c ? s / c : NAN;
+                    if (u == 1 && getenv("CHECKCOPY")) { // (the hn copy of it, read back)
+                        const auto hh = van::harmonicPart(A, A.phi, A.f0s, sr);
+                        const auto zz = van::noisePart(A, A.phi, sr);
+                        std::vector<float> y(n); for (size_t i = 0; i < n; ++i) y[i] = hh[i] + zz[i];
+                        const van::Analysis C = van::analyse(y, sr);
+                        double s2 = 0, nh = 0, nn = 0; int c2 = 0;
+                        for (const van::Frame& F : C.fr) if (F.voiced && F.t > 0.3 && F.t < 1.7) { s2 += F.hnr(); nh += F.hp; nn += F.npow; ++c2; }
+                        double nh0 = 0, nn0 = 0; for (const van::Frame& F : A.fr) if (F.voiced && F.t > 0.3 && F.t < 1.7) { nh0 += F.hp; nn0 += F.npow; }
+                        std::printf("   copy reads HNR %.1f (harm %.2f dB, noise %.2f dB against the original's analysis)\n", c2 ? s2 / c2 : NAN, van::db(nh / nh0), van::db(nn / nn0));
+                    }
+                    if (u == 1 && getenv("CHECKDBG")) { std::vector<double> ff; int nv = 0; for (const van::Frame& F : A.fr) if (F.t > 0.3 && F.t < 1.7) { if (F.voiced) { ff.push_back(F.f0); ++nv; } } std::sort(ff.begin(), ff.end()); std::printf("   (f0 median %.1f, p10 %.1f, p90 %.1f, voiced %d)\n", ff.empty() ? 0 : ff[ff.size() / 2], ff.empty() ? 0 : ff[ff.size() / 10], ff.empty() ? 0 : ff[ff.size() * 9 / 10], nv); }
+                    if (u == 1 && c) {
+                        // each band's truth: the scaled noise's power within the band's edges
+                        const double sc = 0.25 / (pk * pk) * gz * gz;
+                        const size_t N = 65536, a = n / 2 - N / 2;
+                        std::vector<van::cd> X(N);
+                        for (size_t i = 0; i < N; ++i) X[i] = z[a + i] * (0.5 - 0.5 * std::cos(2 * van::PI * (i + 0.5) / N));
+                        van::fft(X);
+                        for (int b = 0; b < van::NB; ++b) {
+                            double p = 0;
+                            for (size_t k = 1; k < N / 2; ++k) { const double f = double(k) * sr / N; if (f >= B.lo[b] && f < B.hi[b]) p += std::norm(X[k]); }
+                            p *= 2 / (double(N) * N * 0.375) * sc;
+                            bandErr += std::fabs(van::db(nb[size_t(b)] / c) - van::db(p)); ++nbe;
+                        }
+                    }
+                }
+                van::doUnleak = true;
+                worst = std::max(worst, std::fabs(rd[1] - hnrT));
+                std::printf("| %.0f | %s | %s | %.0f | %.1f | %.1f | %.1f |\n", f0, vib ? "+-60 c" : "none", pulsed ? "yes" : "no", hnrT, rd[0], rd[1], nbe ? bandErr / nbe : NAN);
+            }
+    std::printf("\nworst HNR error, unleaked: %.2f dB\n", worst);
+    return 0;
+}
+
 int main(int argc, char** argv) {
+    if (argc >= 2 && std::string(argv[1]) == "check") return check();
     if (argc >= 3 && std::string(argv[1]) == "segments") return segments(argv[2]);
     if (argc < 4 || std::string(argv[1]) != "run") { std::fprintf(stderr, "s88voicecopy segments <wav> | run <refdir> <outdir> [ui] [only-id]\n"); return 2; }
     const std::string ref = argv[2], out = argv[3], ui = argc > 4 ? argv[4] : "ui";

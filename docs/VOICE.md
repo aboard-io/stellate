@@ -224,3 +224,60 @@ measure, ship derived numbers, credit the source. CC BY-SA: derived tables may b
 shipping numbers from it. Non-commercial (CC BY-NC and the like): measurement for study only, no shipped numbers.
 Research-only or by-request licences, and corpora sold by a consortium: not to be used. Recordings of one named
 singer are not to be used for a voice in any case.
+
+## 4. Pass two
+
+### 4.1 The analysis: breath no longer read as harmonics
+
+Pass one's copies came out 2..5 dB less noisy than the singers. Three faults, each found on synthetic voices whose
+truth is known (`build/s88voicecopy check`: harmonics on a formanted slope plus Gaussian noise at a set HNR, f0 110 to
+880 Hz, held or with a 5.5 Hz vibrato of 60 cents, the noise steady or pulsed once a period).
+
+- **The leak.** A harmonic's estimate takes in the noise within its window's bandwidth (about three eighths of f0 for
+  four periods of Hann). The harmonics read too strong by that noise and the residual too weak. The same analysis is
+  now run on white noise along the same pitch track. The share of each band's noise the harmonic part took there is
+  given back to the residual, and each harmonic loses the noise power its window let in.
+- **The vibrato.** YIN's 23 ms window reads a vibrato's fast slopes late, so the higher harmonics fell into the
+  residual. The pitch track is now refined from the harmonics' own phases (three passes, harmonics 1..8 then 1..24).
+- **The octaves.** In a noisy voice the octave check took noise for a subharmonic and halved the pitch, and YIN's
+  fallback took a multiple of the period. Both are now judged against the noise between the harmonics.
+
+On the synthetic voices the HNR read back is within 1 dB of the truth in 47 of 48 cases (pass one: 4 dB high when
+held, up to 10 dB off with a vibrato). The one miss is 1.4 dB, at 110 Hz with vibrato and a pulsed noise 10 dB under.
+
+A fourth fault was in the resynthesis, not the analysis: one noise through twenty overlapping band-passes sums
+coherently where they overlap, and the phases there cancel. 5..7 dB of the breath was lost. Each band now has its own
+noise, in the copies and in SUNG.
+
+The copies again (the table in section 1, `hn` rows):
+
+| | pass one | pass two |
+|---|---|---|
+| LSD, mean of 8, dB | 3.3 | 3.3 |
+| HNR error, dB | 3.6 | 1.2 |
+| HNR bias (copy less noisy), dB | +2.0..+5.4 | -1.0..0.0 |
+| harmonic AM correlation | 0.86 | 0.76 |
+
+The AM correlation is lower because the copies now carry the singer's breath, which moves the harmonic estimates as
+it does in the recording. The engines' copies are unchanged in kind: LSD 9.8 dB on average.
+
+**Breath by style, singers against SUNG.** HNR in dB over all bands and, after the slash, above 2 kHz (2..8 kHz, where
+breath is heard as air), on AH. The singers' figures are from their scales on AH (slow piano, straight, slow forte,
+breathy, belt). SUNG sings at each type's middle (`build/s88voicefit eval`).
+
+| type | singers mid | singers breathy | SUNG pass one mid | breathy | SUNG pass two mid | breathy |
+|---|---|---|---|---|---|---|
+| BASS | 27.3 / 17.1 | 24.9 / 8.6 | 23.5 / 8.5 | 22.7 / -3.0 | 23.7 / 8.8 | 21.8 / -7.7 |
+| TENOR | 28.7 / 17.8 | 25.9 / 8.9 | 25.2 / 10.8 | 26.5 / 4.8 | 26.2 / 13.3 | 26.6 / 4.7 |
+| ALTO | 30.6 / 18.7 | 21.8 / 2.8 | 25.5 / 11.0 | 25.1 / -1.6 | 28.8 / 16.1 | 25.2 / -4.9 |
+| SOPRANO | 31.1 / 16.6 | 26.5 / 6.1 | 28.4 / 11.3 | 26.8 / 2.2 | 31.8 / 16.2 | 27.5 / 0.1 |
+
+The tables were refit with the new analysis. SUNG's ordinary singing is now as clean above 2 kHz as the singers'
+(within 0.4..4.5 dB for the tenor, alto and soprano, from 5..7 dB too airy). Its breathy singing is measurably airier
+than its ordinary singing, 9..21 dB above 2 kHz, where the singers' is 8..16. Two faults remain. The bass is 8 dB too
+airy above 2 kHz in every style. And the breathy entries put their air too high: too much above 2 kHz and not enough
+under it (all bands: the singers' breathy is 2.4..8.8 dB noisier than their mid, SUNG's -0.4..+4.3).
+
+Held out by singer, the refit tables' distances move by -0.1..+0.4 dB (BASS 6.51, TENOR 6.64, ALTO 5.93, SOPRANO
+5.27), with the yardstick moving with them (7.93, 7.56, 6.28, 6.51): the analysis now reads the high harmonics without
+the breath in them, for the singers and the model alike.
