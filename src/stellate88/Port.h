@@ -718,17 +718,23 @@ struct Jet : Exciter {
 // velocity, with a little of the drive straight through (what radiates without the body)
 struct Body : Radiator {
     static constexpr int NM = 6;
-    double a1[NM], a2[NM], g[NM], y1[NM], y2[NM], direct = 0.3;
+    double a1[NM], a2[NM], g[NM], y1[NM], y2[NM], direct = 0.3, scale = 1.0, scaleSeen = -1.0;
     double sr = 48000;
-    void prepare(double s) override {
-        sr = s;
+    void retune() {
         const double f[NM] = { 180, 310, 460, 620, 900, 1400 }, q[NM] = { 18, 25, 22, 30, 28, 35 };
         for (int i = 0; i < NM; ++i) {
-            const double w = 2 * PI * f[i] / sr, r = std::exp(-w / (2 * q[i]));
-            a1[i] = 2 * r * std::cos(w); a2[i] = r * r; g[i] = (1 - r) * 0.7; y1[i] = y2[i] = 0;
+            const double w = 2 * PI * std::min(f[i] * scale, 0.45 * sr) / sr, r = std::exp(-w / (2 * q[i]));
+            a1[i] = 2 * r * std::cos(w); a2[i] = r * r; g[i] = (1 - r) * 0.7;
         }
+        scaleSeen = scale;
+    }
+    void prepare(double s) override {
+        sr = s;
+        retune();
+        for (int i = 0; i < NM; ++i) y1[i] = y2[i] = 0;
     }
     double run(double in) override {
+        if (scale != scaleSeen) retune();
         double s = direct * in;
         for (int i = 0; i < NM; ++i) {
             const double y = g[i] * (in - 0) + a1[i] * y1[i] - a2[i] * y2[i];
@@ -736,6 +742,11 @@ struct Body : Radiator {
             y2[i] = y1[i]; y1[i] = y;
         }
         return s;
+    }
+    int params(Param* p) override {
+        p[0] = { "direct", "", 0, 2, &direct };
+        p[1] = { "scale", "", 0.3, 3.0, &scale };
+        return 2;
     }
 };
 
