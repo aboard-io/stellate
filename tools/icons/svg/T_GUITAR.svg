@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>T_GUITAR</title>
+  <path d="M12 9c-2.5 0-4 1.3-4 3.2 0 1 .5 1.6.5 2.2C7 15.2 6 16.4 6 18c0 2.4 2.7 4 6 4s6-1.6 6-4c0-1.6-1-2.8-2.5-3.6 0-.6.5-1.2.5-2.2C16 10.3 14.5 9 12 9Z" style="fill:var(--accent,#fca)"/>
+  <rect x="11" y="2" width="2" height="12" rx=".5" stroke-width="1.5" style="fill:var(--shade,#742)"/>
+  <circle cx="12" cy="15.5" r="1.5" stroke="none" fill="currentColor"/>
+  <line x1="12" y1="18.5" x2="12" y2="19.5" stroke-width="1.5"/>
+</svg>

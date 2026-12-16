@@ -1,0 +1,68 @@
+# PATCHES: GUITAR, the guitars modelled (docs/GUITAR.md), each written as what
+# differs from patch()'s default (ui/spl/libraries/presets.spl). Made into
+# ui/presets/patches.json by node tools/presets.js
+use "presets"
+let presets = []
+
+# A nylon-strung classical guitar modelled: strings, a fingertip's pluck, a
+# body that knocks and rings. Each key finds its string and fret in first
+# position, and the other open strings ring along.
+push(presets, patch({
+  name: "MODEL NYLON GUITAR", cat: "GUITAR",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "GUITAR", wave: 0, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 50}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own decay: each partial dies at its own rate, the highs first"},
+}))
+
+# A steel-strung flat-top modelled: brighter, longer, a pick's edge.
+push(presets, patch({
+  name: "MODEL STEEL GUITAR", cat: "GUITAR",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "GUITAR", wave: 1, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 50}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own decay: each partial dies at its own rate, the highs first"},
+}))
+
+# A solid-body electric modelled, clean: the strings through a pickup by the
+# bridge and its coil, no amplifier. PICKUP moves it toward the neck.
+push(presets, patch({
+  name: "MODEL ELECTRIC GUITAR", cat: "GUITAR",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "GUITAR", wave: 2, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 50}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own decay: each partial dies at its own rate, the highs first"},
+}))
+
+# An electric bass modelled: four strings fingered, a pickup, no amplifier.
+push(presets, patch({
+  name: "MODEL ELECTRIC BASS", cat: "BASS",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "GUITAR", wave: 3, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 30}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own decay: each partial dies at its own rate, the highs first"},
+}))
+
+# The same kind of bass played with a pick: a nearer, harder pluck, a brighter attack.
+push(presets, patch({
+  name: "MODEL PICKED BASS", cat: "BASS",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "GUITAR", wave: 4, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 30}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own decay: each partial dies at its own rate, the highs first"},
+}))
+
+# A double bass plucked: a long string in fifths, a big body, the finger's wide soft pluck.
+push(presets, patch({
+  name: "MODEL UPRIGHT BASS", cat: "BASS",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "GUITAR", wave: 5, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 40}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own decay: a quick fall at the pluck, then a long ring"},
+}))

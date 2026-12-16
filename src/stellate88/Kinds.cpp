@@ -169,6 +169,20 @@ const Field BRASS_FIELDS[] = {
 // is a control of the instruments that have it (bit m: model m)
 const Field BUILT_FIELDS[] = { S88_BUILT_FIELDS };
 
+// ---- GUITAR (docs/GUITAR.md, Guitar.h): plucked strings by physical model, each instrument fitted to recordings of a
+// real one. The model is the instrument. Bits: 0 NYLON, 1 STEEL, 2 ELECTRIC, 3 BASS (fingered), 4 PICKED BASS (another
+// electric bass, picked), 5 UPRIGHT (a double bass, plucked)
+const Model GUITAR_MODELS[] = { GUITAR_NYLON, GUITAR_STEEL, GUITAR_ELECTRIC, GUITAR_BASS, GUITAR_PICKED, GUITAR_UPRIGHT };
+const Field GUITAR_FIELDS[] = {
+    { "pos", "PICK", "What plucks: flesh, a nail, then a hard pick", 0 },
+    { "posY", "PLUCK", "Where it is plucked: near the bridge, or over the neck", 0 },
+    { "posZ", "NECK", "Where the hand plays: first position, or up the neck", 0 },
+    { "damp", "DECAY", "How long the strings ring. Low is muted", 0 },
+    { "snap", "BODY", "How much the body rings, knocks and takes from the strings", 0x23 },
+    { "snap", "PICKUP", "Where the pickup sits: by the bridge, thin, to the neck, full", 0x1C },
+    { "cons", "SYMPATHY", "The other open strings ringing along", 0 },
+};
+
 template <class T, size_t N> constexpr int count(const T (&)[N]) { return int(N); }
 #define S88_KIND(name, tip, cost, M, F) { name, tip, cost, count(M), M, count(F), F }
 // (in the order of Model.h's OpType, from OP_PHYS)
@@ -187,6 +201,7 @@ const Def DEFS[] = {
     S88_KIND("WIND", "Wind simulated: a reed, a cone, a player", 3, WIND_MODELS, WIND_FIELDS), // (Reed.cpp)
     S88_KIND("BRASS", "Brass simulated: lips, a mouthpiece, a bore, a bell", 3, BRASS_MODELS, BRASS_FIELDS), // (Brass.cpp)
     S88_KIND("BUILT", "Instruments built of parts: a struck string, a saxoflute", 8, BUILT_MODELS, BUILT_FIELDS), // (BuiltKind.cpp)
+    S88_KIND("GUITAR", "Guitars modelled: strings, a pluck, a body or a pickup", 4, GUITAR_MODELS, GUITAR_FIELDS), // (Guitar.cpp)
 };
 #undef S88_KIND
 

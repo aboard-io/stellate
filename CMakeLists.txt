@@ -33,6 +33,7 @@ set(S88_ENGINE_SOURCES
   src/stellate88/Vintage.cpp src/stellate88/FirEcho.cpp)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Chip.cpp) # CHIP (spec 63)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Piano.cpp) # PIANO, the modelled grand (docs/PIANO.md)
+list(APPEND S88_ENGINE_SOURCES src/stellate88/Guitar.cpp) # GUITAR, the modelled guitars (docs/GUITAR.md)
 # Only the Surge adapter needs C++20 concepts.
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Scala.cpp)
 set_source_files_properties(src/stellate88/Scala.cpp PROPERTIES

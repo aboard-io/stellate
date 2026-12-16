@@ -11,7 +11,7 @@ const M = window.S88, D = window.S88D = /** @type {S88DefsApi} */ ({});
  * @returns {NonNullable<S88Model[K]> | T} */
 const pref = (name, fallback, ok) => { const v = M && M[name]; return v && (!ok || ok(v)) ? v : fallback; };
 
-D.OPTYPES = ['OFF', 'OSC', 'FM', 'TABLE', 'PD', 'PLUCK', 'SAMPLE', 'VOICE', 'DRUM', 'PHYS', 'ADD', 'SPECTRA', 'VECTOR', 'SPLICE', 'SHAPER', 'FORMANT', 'CHAOS', 'FM6', 'FM4', 'PIANO', 'WIND', 'BRASS', 'BUILT'];
+D.OPTYPES = ['OFF', 'OSC', 'FM', 'TABLE', 'PD', 'PLUCK', 'SAMPLE', 'VOICE', 'DRUM', 'PHYS', 'ADD', 'SPECTRA', 'VECTOR', 'SPLICE', 'SHAPER', 'FORMANT', 'CHAOS', 'FM6', 'FM4', 'PIANO', 'WIND', 'BRASS', 'BUILT', 'GUITAR'];
 if (M.OPTYPES && M.OPTYPES.length >= 9) D.OPTYPES = M.OPTYPES.slice();
 D.OPTYPE_TIP = { OFF: 'Silent', OSC: 'Oscillator', FM: 'Sine with feedback, for FM', TABLE: 'Wavetable',
   PD: 'Phase distortion', PLUCK: 'Plucked string', SAMPLE: 'Sample from the library', VOICE: 'Formant singer, 1 to 4 voices', DRUM: 'Analog drum' };
@@ -182,7 +182,7 @@ D.envFn = e => {
 D.soundArt = (patch, cycles = 5) => {
   const ops = (patch && patch.ops) || [], op = ops.find((/** @type {any} */ o) => o && o.type && o.type !== 'OFF' && (o.level == null || o.level > 0)) || ops[0] || {};
   const t = op.type || 'OSC', TAU = 2 * Math.PI, sin = Math.sin;
-  const env = t === 'PIANO' ? (/** @type {number} */ p) => Math.exp(-p * 3.4) * (p < 0.04 ? p / 0.04 : 1) : D.envFn(op.env || { a: 0, d: 200, s: 80, r: 200 });
+  const env = t === 'PIANO' || t === 'GUITAR' ? (/** @type {number} */ p) => Math.exp(-p * 3.4) * (p < 0.04 ? p / 0.04 : 1) : D.envFn(op.env || { a: 0, d: 200, s: 80, r: 200 });
   const noise = (/** @type {number} */ p) => { const x = sin((Math.floor(p * 97) + 1) * 12.9898) * 43758.5453; return (x - Math.floor(x)) * 2 - 1; };
   const wave = t === 'TABLE' && M.GEN && M.GEN[op.table] ? (/** @type {number} */ p) => M.genWave(op.table, M.genFrame(op.table, op.pos), op.posY == null ? 64 : op.posY, p) // (the one oscillator's shape, docs/CUBE.md)
     : t === 'OSC' || t === 'PLUCK' ? D.waveFn(op.wave | 0, op.shape != null ? op.shape / 127 : 0.5)
@@ -190,6 +190,7 @@ D.soundArt = (patch, cycles = 5) => {
     : t === 'WIND' ? (/** @type {number} */ p) => 0.72 * sin(TAU * p) + 0.22 * sin(TAU * 3 * p) + 0.06 * sin(TAU * 5 * p)
     : t === 'BRASS' ? (/** @type {number} */ p) => Math.tanh(1.6 * (0.55 * sin(TAU * p) + 0.35 * sin(TAU * 2 * p) + 0.22 * sin(TAU * 3 * p) + 0.14 * sin(TAU * 4 * p)))
     : t === 'BUILT' ? (/** @type {number} */ p) => 0.58 * sin(TAU * p) + 0.28 * sin(TAU * 2 * p + 0.6) + 0.14 * sin(TAU * 4.5 * p)
+    : t === 'GUITAR' ? (/** @type {number} */ p) => 0.5 * sin(TAU * p) + 0.32 * sin(TAU * 2 * p) + 0.18 * sin(TAU * 3 * p + 0.4) + 0.1 * sin(TAU * 5 * p)
     : t === 'FM' || t === 'FM6' || t === 'FM4' ? (/** @type {number} */ p) => sin(TAU * p + 1.4 * sin(TAU * 2 * p))
     : t === 'VOICE' || t === 'FORMANT' ? (/** @type {number} */ p) => 0.6 * sin(TAU * p) * (0.5 + 0.5 * sin(TAU * 3 * p)) + 0.4 * sin(TAU * 2 * p)
     : t === 'SHAPER' ? (/** @type {number} */ p) => sin(2.6 * sin(TAU * p))

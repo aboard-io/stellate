@@ -1,0 +1,74 @@
+// GUITAR: plucked strings by physical model, fitted to recordings of real guitars (docs/GUITAR.md). A key is played on
+// a string and fret, as a player would (first position, or further up the neck: NECK). The string is its modes: each
+// partial n at n f1 sqrt(1 + B n^2) in two polarisations, the one across the top losing its energy to the body fast and
+// the one along it slowly (the two-stage decay, and the beat between them), each losing what the string loses inside
+// and in the air (sigma = a + b f + c f^2) and what the bridge takes at that frequency (the body's own losses, measured
+// across every note: they rise at the body's resonances). The pluck sets each partial: the finger or pick's place on
+// the string (the comb: sin(n pi beta) / n at the bridge), its release (a low-pass: flesh is slower than a nail, a nail
+// than a pick) and the velocity. The body is the radiation from the bridge to the listener (a response over frequency
+// measured from every note's partials) and its own low modes, the air and the top, struck by the pluck (the knock). The
+// other open strings ring in sympathy, each driven through the bridge (the driven response of a mode to a decaying
+// sinusoid, worked out once). An electric has no body: a magnetic pickup reads the strings' velocity where it sits (a
+// second comb) through its own coil's resonance. At note off the finger lands on the string: every mode loses fast, the
+// high ones fastest, over a few ms (no click).
+//
+// Everything a guitar is made of is one Prof (below): the numbers are written by tools/guitar_fit.mjs into
+// GuitarTables.h from the recordings' measurements (tools/guitar_measure.mjs), never by hand.
+#pragma once
+
+namespace s88 {
+namespace guitar {
+
+constexpr int NG = 49;              // the response and loss grids: every sixth of an octave from 50 Hz (to 12.8 kHz)
+constexpr double GRID_HZ0 = 50;     // the grid's first point
+constexpr int KH = 24, NH = 8 * KH + 1; // the response's grid, finer: every 24th of an octave from 50 Hz (to 12.8 kHz)
+constexpr int NBODYM = 6;           // the body's low modes the pluck strikes, at most
+constexpr int NSTR = 6;             // strings, at most
+
+// one instrument, as fitted (tools/guitar_fit.mjs writes these into GuitarTables.h)
+struct Prof {
+    const char* name;
+    int strings;                    // 6, or 4 (the bass)
+    double open[NSTR];              // the open strings' keys
+    double scale;                   // the speaking length, m
+    int frets;                      // the highest fret
+    double B0[NSTR];                // inharmonicity at the open string: B = B0 2^(fret / 6) (B goes as 1 / L^2)
+    double la[NSTR], lb[NSTR], lc[NSTR]; // the string's own loss: sigma = la + lb f + lc f^2, 1/s of amplitude
+    double w[NSTR];                 // the string's tension against the lowest's: the bridge takes w 2^(fret / 12) G(f) of it (T Re Y / L)
+    double gain[NSTR];              // the string's level, dB
+    double G[NG];                   // the bridge's loss, 1/s at w 1: the body's conductance by frequency (on the grid)
+    double hG;                      // the slow polarisation's share of it
+    double H[NH];                   // the response from the bridge's force to the sound, dB (the body's radiation, or the pickup's coil)
+    double R[NG];                   // the slow polarisation's level against the fast one's at the pluck, dB, as heard
+    double polCents;                // the polarisations' tuning apart, cents (the beat)
+    double pluckM;                  // where the string is plucked, m from the bridge
+    double fc[3];                   // the pluck's release as a low-pass corner, Hz, at pp, mf and ff
+    double lev[3];                  // the level at pp, mf and ff, dB
+    int nBody;                      // the body's low modes the pluck strikes
+    double bHz[NBODYM], bQ[NBODYM], bDb[NBODYM]; // each one's frequency, Q, and level against the note's, dB
+    double pickupM;                 // an electric's pickup, m from the bridge (0: an acoustic, no pickup)
+    double pickHz, pickQ;           // the pickup's coil resonance
+    double symp;                    // the other strings' coupling, 1 as fitted
+    double relLoss;                 // the finger on the string at note off: its loss at 100 Hz, 1/s (rising as sqrt f)
+    double relMs;                   // and how long it takes to land, ms
+};
+
+// the instrument a model plays (0 NYLON, 1 STEEL, 2 ELECTRIC, 3 BASS)
+const Prof& profOf(int model);
+// where a key is played: the string and the fret (negative below the lowest string: the string let down)
+struct Place { int string; int fret; };
+Place placeOf(const Prof& p, int key, double neck);
+// a key's partial n as the model tunes it, over the fundamental (stiff: n sqrt((1 + B n^2) / (1 + B)))
+double ratioOf(const Prof& p, int key, int n, double neck = 0);
+// the grids' frequency at point i
+double gridHz(int i);
+// where the note in an operator's memory was played (for the tests)
+void lastPlace(const float* mem, int& string, int& fret);
+
+#ifdef GUITAR_FIT
+// (the fit's hold on the tables: tools/guitar_probe.cpp sets a model's instrument for one render)
+namespace fit { extern const Prof* over[6]; }
+#endif
+
+} // namespace guitar
+} // namespace s88

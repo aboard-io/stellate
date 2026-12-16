@@ -7,7 +7,8 @@
 // curve (a sine through a curve), FORMANT a pair of open lips (the mouth that shapes a vowel), CHAOS a double
 // pendulum (two arms that never swing the same way twice), WIND a saxophone (a reed and a cone, blown), BRASS a
 // trumpet (a mouthpiece, three valves, a bell), BUILT three parts, each resting on the next (a hammer on a string
-// on a body: an instrument put together from parts).
+// on a body: an instrument put together from parts), GUITAR a guitar standing up (its head, its neck, the two bouts of
+// its body round the sound hole).
 import { sin } from '../pen.mjs';
 
 // a wave, one pixel wide, a column per x from x0, joined up (as d-operators.mjs)
@@ -269,6 +270,25 @@ const BUILT = {
   32: parts(4, 4, 8, 3, 26, 2, 16, 12, 12),
 };
 
+// ---------------------------------------------------------------- GUITAR: a guitar, standing up
+// the head and the neck (brown wood) over the body (pale spruce), its lower bout wider than its upper, the sound hole
+// (black) under the waist; spec per size: the middle column, the lower bout (centre row, radii), the upper bout (centre
+// row, radii), the neck's width, the head's top row, height and width, the hole's row and radius. 12 by hand
+const guitar = (cx, lo, lrx, lry, up, urx, ury, nw, top, hh, hw, hy, hr) => P => {
+  P.ell(cx, lo, lrx, lry, 's').ell(cx, up, urx, ury, 's');
+  P.rect(cx - nw / 2, top + hh, nw, Math.ceil(up - ury) - top - hh + 1, 'n');
+  P.rect(cx - hw / 2, top, hw, hh, 'n');
+  P.outline();
+  P.disc(cx, hy, hr, 'K');
+  return P;
+};
+const GUITAR = {
+  12: P => P.bits(0, 0, ['....####....', '....#nn#....', '....#nn#....', '....#nn#....', '...#snns#...', '..#ssnnss#..', '..#ssssss#..', '...#sKKs#...', '..#ssKKss#..', '.#ssssssss#.', '.#ssssssss#.', '..########..']),
+  16: guitar(8, 11.5, 4, 3, 8, 3, 2, 2, 2, 2, 4, 10, 1),
+  24: guitar(12, 17, 6, 5, 11, 4.5, 3.5, 2, 2, 3, 4, 15, 1.5),
+  32: guitar(16, 22.5, 8, 6.5, 14.5, 6, 4.5, 2, 3, 4, 6, 20, 2),
+};
+
 const KINDS = {
   PHYS: ['a row of organ pipes on their wind chest: a body blown, bowed or struck', PHYS],
   ADD: ['the drawbars of an organ, pulled out: partials added up', ADD],
@@ -286,6 +306,7 @@ const KINDS = {
   WIND: ['a saxophone: a reed on a cone, blown', WIND],
   BRASS: ['a trumpet: a mouthpiece, three valves, a bell', BRASS],
   BUILT: ['a hammer on a string on a body: an instrument put together from parts', BUILT],
+  GUITAR: ['a guitar standing up: strings plucked over a body, modelled', GUITAR],
 };
 export const icons = {};
 for (const [k, [is, d]] of Object.entries(KINDS)) icons['T_' + k] = { is, 32: d[32], 24: d[24], 16: d[16], 12: d[12] };
