@@ -440,6 +440,48 @@ G.trace = (pts, c, wd) => {
   if (!BL() && g && typeof g.stroke === 'function') { smStroke(c, W1(wd), h => smPath(pts, h, false)); return; }
   G.poly(pts, c, wd);
 };
+// vector music notation ops (from S88Abc.engrave): antialiased Path2D/ellipse/text on browser canvas, clean fallback on test canvas
+G.scoreOps = (ox, oy, ops, pal) => {
+  if (!Array.isArray(ops) || !ops.length) return;
+  const col = c => (pal && pal[c]) ? G.hex(pal[c]) : (c && c[0] === '#' ? c : G.hex(c || 'ink'));
+  if (!BL() && typeof Path2D === 'function' && g && typeof g.save === 'function') {
+    g.save();
+    g.translate(ox, oy);
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+    for (const op of ops) {
+      if (op.t === 'line') {
+        g.strokeStyle = col(op.stroke); g.lineWidth = op.width || 1;
+        g.beginPath(); g.moveTo(op.x1, op.y1); g.lineTo(op.x2, op.y2); g.stroke();
+      } else if (op.t === 'path') {
+        let p = P2D.get(op.d); if (!p) P2D.set(op.d, p = new Path2D(op.d));
+        if (op.fill && op.fill !== 'none') { g.fillStyle = col(op.fill); g.fill(p); }
+        if (op.stroke && op.stroke !== 'none') { g.strokeStyle = col(op.stroke); g.lineWidth = op.width || 1.5; g.stroke(p); }
+      } else if (op.t === 'ellipse') {
+        g.save();
+        g.translate(op.cx, op.cy);
+        if (op.rotDeg) g.rotate(op.rotDeg * Math.PI / 180);
+        g.beginPath(); g.ellipse(0, 0, op.rx, op.ry, 0, 0, Math.PI * 2);
+        if (op.fill && op.fill !== 'none') { g.fillStyle = col(op.fill); g.fill(); }
+        if (op.stroke && op.stroke !== 'none') { g.strokeStyle = col(op.stroke); g.lineWidth = op.width || 1.4; g.stroke(); }
+        g.restore();
+      } else if (op.t === 'text') {
+        g.fillStyle = col(op.color);
+        g.font = `${op.weight || '600'} ${Math.max(12, op.size || 12)}px Georgia, "Times New Roman", serif`;
+        g.textAlign = op.anchor === 'start' ? 'left' : op.anchor === 'end' ? 'right' : 'center';
+        g.textBaseline = 'alphabetic';
+        g.fillText(op.text, op.x, op.y);
+      }
+    }
+    g.restore();
+    return;
+  }
+  // Headless / pixel fallback
+  for (const op of ops) {
+    if (op.t === 'line') G.poly([[ox + op.x1, oy + op.y1], [ox + op.x2, oy + op.y2]], 'ink', Math.max(1, Math.round(op.width || 1)));
+    else if (op.t === 'ellipse') G.fill(Math.round(ox + op.cx - op.rx), Math.round(oy + op.cy - op.ry), Math.max(2, Math.round(op.rx * 2)), Math.max(2, Math.round(op.ry * 2)), 'ink');
+  }
+};
 
 // ======================================================================= images (thumbnails, previews)
 // a picture made elsewhere (the VSE-88's frames, ui/os/hires/vid.js): RGBA bytes into a canvas of its own, drawn by G.image.

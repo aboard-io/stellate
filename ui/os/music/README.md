@@ -89,6 +89,14 @@ each density holds the one below and a place gives the same bar every time.
 - `nearest(hits, cube)`: the place nearest a bar.
 - `FEELS`, `feel(a, b, f, n)`, `feelNote(feel, step, accent)`: feels as kernels (offset, dB a step), two mixed.
 
+## Public API: `S88Abc`
+
+Bidirectional ABC 2.2 music notation engine and SMuFL-proportioned vector engraver (Phase 5).
+
+- `patternToAbc(pat, opts)` and `abcToPattern(abc, opts)`: convert Stellate patterns (including chords, ties, key signatures, accidentals, clefs, and lyrics `w:`) to and from standard ABC 2.2 text.
+- `engrave(input, opts)`: produces standalone SVG, structured canvas draw ops, clickable note hit-boxes, and `stepToX(step)` playhead coordinates.
+- `renderAbc2Svg(abc, opts)`: pluggable adapter delegating to `window.abc2svg` when loaded, falling back to `engrave()`.
+
 ## Files
 
 - `theory.js`
@@ -98,5 +106,6 @@ each density holds the one below and a place gives the same bar every time.
 - `bassline.js`
 - `drums.js`
 - `rhythm.js`
+- `abc.js`
 
 Uses: engine.

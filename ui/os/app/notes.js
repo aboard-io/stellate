@@ -409,7 +409,19 @@ C.defs('notes', [
   { id: 'track.groove', args: {}, label: 'LATE', short: 'LATE', noIcon: 'a number', tip: 'The track played late, up to half a step, or early below 0',
     value: { path: c => ['tracks', c.t, 'groove'], min: -100, max: 100, def: 0 }, gen: (c, r) => ({ value: rnd(r, 201) - 100 }) },
   { id: 'track.div', args: {}, label: 'STEP', short: 'STEP', noIcon: 'a choice', tip: 'How long each step is', value: { path: c => ['tracks', c.t, 'div'], choices: () => D.DIVS }, gen: (c, r) => ({ value: rnd(r, 5) }) },
-  { id: 'notes.view', args: { v: 'int' }, whyNot: 'The STEPS view is for MONO tracks', label: 'VIEW', noIcon: 'its label', short: (c, a) => ['ROLL', 'STEPS'][a.v], icon: (c, a) => ['piano', 'steps'][a.v], on: (c, a) => U.roll.view === a.v, requires: ['mono'], tip: (c, a) => ['The piano roll', 'The STEPS view: note, slide and accent per step'][a.v], gen: (c, r) => ({ v: rnd(r, 2) }), run: (c, a) => { U.roll.view = a.v; } },
+  { id: 'notes.view', args: { v: 'int' }, whyNot: (c, a) => a.v === 1 ? 'The STEPS view is for MONO tracks' : 'Drum tracks use the drum grid', label: 'VIEW', noIcon: 'its label', short: (c, a) => ['ROLL', 'STEPS', 'STAFF'][a.v], icon: (c, a) => ['piano', 'steps', 'chord'][a.v], on: (c, a) => U.roll.view === a.v,
+    when: (c, a) => !c.drum && (a.v === 0 || a.v === 2 || (a.v === 1 && c.mono)),
+    needs: (c, a) => c.drum ? ['track.select', { t: 1 }] : (a.v === 1 && !c.mono ? ['track.mode', { v: 1 }] : null),
+    tip: (c, a) => ['The piano roll', 'The STEPS view: note, slide and accent per step', 'Standard ABC 2.2 music notation: click a note to select, drag up or down to change pitch'][a.v],
+    gen: (c, r) => ({ v: c.mono ? rnd(r, 3) : (r() < 0.5 ? 0 : 2) }), run: (c, a) => { U.roll.view = a.v; } },
+  { id: 'notes.abc', args: {}, label: 'COPY ABC', short: 'ABC', icon: 'copy', requires: ['!drum'], tip: 'Copy this pattern as standard ABC 2.2 music notation', gen: () => ({}),
+    run: c => {
+      const Abc = /** @type {any} */ (window).S88Abc;
+      if (!Abc) return;
+      const text = Abc.patternToAbc(c.pat, { bpm: c.s.bpm || 120, key: c.s.key || 0, minor: (c.s.scale || 0) === 1 });
+      if (M.clipboard && M.clipboard.set) M.clipboard.set(text);
+      Host.say('Copied ABC 2.2 notation for ' + (c.pat.name || 'pattern'));
+    } },
   { id: 'roll.fold', args: { value: 'int' }, label: 'FOLD', short: 'FOLD', icon: (c,a)=>foldChoices[a.value ?? foldMode()]?.icon || 'fold',
     tip:(c,a)=>D.FOLD_TIP[a.value ?? foldMode()], opts:()=>foldChoices, get:foldMode, gen: (c,r)=>({value:rnd(r,foldChoices.length)}),
     run:(c,a)=>{ if (!foldChoices[a.value]) return;

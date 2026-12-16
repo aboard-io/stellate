@@ -212,11 +212,14 @@ function draw(r) {
   K.pick('pat.div', f.take(80), ty, 80, H, /** @type {PickOpts} */ (Object.assign(C.bind('track.div'), { short: (/** @type {number} */ v) => D.DIVS[v].replace(' ', '') }))); // (its label: its short, STEP)
   if (!drum) {
     if (mono) { const vx = f.take(126); K.tabs('pat.view', vx, ty, 126, H, [0, 1].map(v => ({ id: 'pat.view.' + v, cmd: 'notes.view', args: { v } }))); }
-    if (!mono || U.roll.view === 0) {
-      K.pick('pat.fold', f.take(98), ty, 98, H, Object.assign(C.bind('roll.fold'), { label: 'FOLD', menuW: 116, def: 0, short: (/** @type {number} */ v) => D.FOLDS[v].slice(0, 3) }));
-      if (!mono) K.pick('pat.chord', f.take(98), ty, 98, H, C.bind('roll.chord',{}, {label:undefined,menuW:188,def:0}));
+    if (U.roll.view === 2) {
+      K.button('pat.abc', f.take(56), ty, 56, H, { cmd: 'notes.abc', label: 'ABC', font: 'small' });
+    } else if (!mono || U.roll.view === 0) {
+      K.pick('pat.fold', f.take(94), ty, 94, H, Object.assign(C.bind('roll.fold'), { label: 'FOLD', menuW: 116, def: 0, short: (/** @type {number} */ v) => D.FOLDS[v].slice(0, 3) }));
+      if (!mono) K.pick('pat.chord', f.take(94), ty, 94, H, C.bind('roll.chord',{}, {label:undefined,menuW:188,def:0}));
     }
     K.button('pat.snap', f.take(24), ty, 24, H, { cmd: 'track.snap', label: '' });
+    K.button('pat.staff', f.take(24), ty, 24, H, { cmd: 'notes.view', args: { v: U.roll.view === 2 ? 0 : 2 }, label: '', icon: 'chord', on: U.roll.view === 2 });
   }
   let rx = c.x + c.w - 4 - 44;
   K.more('notes.tools', rx, ty + 2, 44, { tip: 'Show the mangles, the feel, transpose, FOLLOW and the lane tools' });
@@ -268,8 +271,12 @@ function draw(r) {
   const gx = c.x, gy = hasRow ? sy + 24 + strip : sy, gw = c.w - (panel ? 236 : 0) - rc, lowerH = panel ? 0 : score ? 160 : [116, 156, 206][U.roll.lz] || 116, gh = c.h - (gy - c.y) - lowerH - 6 - subH, xs = U.roll.xs;
   // the scroll bars (the machine's, K.scrollbar): the piano roll's rows down its right (the lanes keep that width free,
   // so their steps stay under the roll's), the steps along the foot of the grid when they do not all show
-  const SB = K.SB(), rows = !drum && !(mono && U.roll.view === 1), rr = rows ? SB + 2 : 0, hb = vis < gridSteps ? SB + 2 : 0;
-  const steps = drum ? drumGrid(tr, p, gx, gy, gw - rr, gh - hb, xs, vis) : !rows ? stepView(tr, p, gx, gy, gw - rr, gh - hb, xs, vis) : roll(tr, p, gx, gy, gw - rr, gh - hb, xs, vis);
+  const isStaff = !drum && U.roll.view === 2;
+  const SB = K.SB(), rows = !drum && !isStaff && !(mono && U.roll.view === 1), rr = rows ? SB + 2 : 0, hb = !isStaff && vis < gridSteps ? SB + 2 : 0;
+  const steps = drum ? drumGrid(tr, p, gx, gy, gw - rr, gh - hb, xs, vis)
+    : isStaff ? staffView(tr, p, gx, gy, gw, gh)
+    : !rows ? stepView(tr, p, gx, gy, gw - rr, gh - hb, xs, vis)
+    : roll(tr, p, gx, gy, gw - rr, gh - hb, xs, vis);
   if (hb) stepsBar = K.scrollbar('roll.sbx', steps.x, gy + gh - SB, steps.w, SB, { pos: xs, view: vis, total: gridSteps, cmd: 'roll.scrollx', area: { x: steps.x, y: gy, w: steps.w, h: c.y + c.h - gy }, // (the lanes under it go along)
     set: v => C.exec('roll.scrollx', { by: v - U.roll.xs }), tip: 'Scroll along the pattern' });
   else stepsBar = null;
@@ -279,6 +286,74 @@ function draw(r) {
   else lower(tr, p, gx, gy + gh + 6 + subH, gw, lowerH, xs, vis, rr);
   K.owner(null);
   if (rc) { rhythmPanel(c.x + c.w - rc + 6, gy, rc - 6, c.y + c.h - gy - 4); K.owner(null); }
+}
+
+// ======================================================================= ABC 2.2 Engraved Staff View (Phase 5)
+/** @param {Track} tr @param {Pattern} p @param {number} x @param {number} y @param {number} w @param {number} h */
+function staffView(tr, p, x, y, w, h) {
+  const Abc = /** @type {any} */ (window).S88Abc;
+  const ctx = C.ctx();
+  G.well(x, y, w, h, 'face');
+  G.frame(x, y, w, h, 'bdr');
+  if (!Abc) {
+    K.label('staff.err', x + 12, y + 20, w - 24, 'ABC notation engine not loaded', 'inkDim', 'ui');
+    return { x, w };
+  }
+  const playStep = V.playing() ? window.S88App.playStep(U.track) : -1;
+  const selArr = sel(ctx);
+  const eng = Abc.engrave(p, {
+    width: Math.max(320, w - 8),
+    height: Math.max(120, h - 8),
+    bpm: M.song.bpm || 120,
+    key: M.song.key || 0,
+    minor: (M.song.scale || 0) === 1,
+    fg: 'ink',
+    muted: 'inkDim',
+    accent: 'amber',
+    selected: selArr,
+    playStep,
+  });
+  G.clip(x + 2, y + 2, w - 4, h - 4);
+  const ox = x + 4, oy = y + 4;
+  // Live playhead cursor on active system
+  if (playStep >= 0) {
+    const pos = eng.stepToX(playStep);
+    if (pos) {
+      G.alpha(0.28); G.fill(Math.round(ox + pos.x - 5), Math.round(oy + pos.topY - 8), 10, Math.round(pos.botY - pos.topY + 16), 'amber'); G.alpha(1);
+      G.fill(Math.round(ox + pos.x), Math.round(oy + pos.topY - 8), 2, Math.round(pos.botY - pos.topY + 16), 'amber');
+    }
+  }
+  G.scoreOps(ox, oy, eng.ops, { ink: 'ink', inkDim: 'inkDim', amber: 'amber' });
+  // Header badge inside score card: key & clef
+  K.label('staff.meta', x + w - 126, y + 12, 118, (eng.clef || 'treble').toUpperCase() + ' · KEY ' + (eng.keySig || 'C'), 'inkDim', 'small', 'right');
+  // Clickable noteheads: click to select & audition, vertical drag to change pitch (one undo)
+  for (const hit of eng.hits) {
+    const hx = Math.round(ox + hit.x), hy = Math.round(oy + hit.y), hw = Math.max(10, Math.round(hit.w)), hh = Math.max(10, Math.round(hit.h));
+    if (hy + hh < y + 2 || hy > y + h - 2) continue;
+    K.region(hx, hy, hw, hh, {
+      id: 'staff.n.' + hit.idx,
+      cursor: 'ns',
+      tip: M.noteName(hit.pitch) + ' · Click to select & hear, drag up or down to change pitch',
+      down: () => {
+        U.roll.sel = [hit.idx];
+        U.roll.selKey = selKey(ctx);
+        audition(U.track, hit.pitch, 100);
+        return { startPitch: hit.pitch, lastPitch: hit.pitch, y0: K.mouse.y };
+      },
+      move: (mx, my, d) => {
+        if (!d || !d.state) return;
+        const delta = Math.round((d.state.y0 - my) / Math.max(4, hit.sp * 0.5));
+        const np = clamp(d.state.startPitch + delta, 12, 115);
+        if (np !== d.state.lastPitch) {
+          d.state.lastPitch = np;
+          C.exec('note.move', { idx: [hit.idx], ds: 0, dn: np - (p.notes[hit.idx] ? p.notes[hit.idx].n : hit.pitch) }, { merge: 'staff.drag.' + hit.idx });
+          audition(U.track, np, 96);
+        }
+      },
+    });
+  }
+  G.unclip();
+  return { x, w };
 }
 // ======================================================================= the rhythm cube's panel (docs/CUBE.md part two)
 // The row's bar as a place in the rhythm cube: DENSITY across, SYNCOPATION up, TURN going back (wrapped), each place in

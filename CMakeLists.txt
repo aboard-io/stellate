@@ -299,6 +299,8 @@ target_compile_definitions(s88microbench PRIVATE S88_UI_DIR="${CMAKE_SOURCE_DIR}
 # made from the 22, and the 22 the 11 doubled
 add_executable(s88fonts tests/s88fonts.cpp src/machine/Fonts88.cpp)
 add_test(NAME s88fonts COMMAND s88fonts)
+add_executable(s88svg tests/s88svg.cpp)
+add_test(NAME s88svg COMMAND s88svg WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_executable(s88voicetypes tests/s88voicetypes.cpp)
 target_link_libraries(s88voicetypes PRIVATE s88_engine)
 add_test(NAME s88voicetypes COMMAND s88voicetypes WORKING_DIRECTORY ${CMAKE_BINARY_DIR})

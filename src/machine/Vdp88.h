@@ -53,6 +53,7 @@ public:
     double text(int s, int font, int x, int baseline, const std::string& utf8, uint8_t c, int alpha = 255); // -> advance
     void line(int s, int x0, int y0, int x1, int y1, uint8_t c, int width = 1); // an integer line walk, >= 1 px wide
     void coverage(int s, int x, int y, int w, int h, const uint8_t* cov, uint8_t c); // 0..255 a pixel, blended
+    bool drawSvg(int s, int x, int y, int w, int h, const std::string& svg, uint8_t defaultColor = 1); // antialiased SVG vector rasterizer (Svg88.h)
     // the pixel rule in the blitter (ui/os/toolkit/gfx.js's G.poly, G.dots, G.fillPoly, G.disc, G.ring, the same pixels):
     // shapes rasterised onto the grid as a set of whole pixels, each drawn once
     void pxLines(int s, const double* xy, int n, int width, bool close, int on, int off, uint8_t c, int alpha);

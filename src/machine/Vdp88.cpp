@@ -1,5 +1,6 @@
 #include "Vdp88.h"
 #include "Fonts88.h"
+#include "Svg88.h"
 #include "stb_image_write.h"
 #include <algorithm>
 #include <cmath>
@@ -176,6 +177,17 @@ void Vdp88::coverage(int s, int x, int y, int w, int h, const uint8_t* cov, uint
     if (!S) return;
     for (int j = 0; j < h; ++j)
         for (int i = 0; i < w; ++i) plot(*S, x + i, y + j, c, cov[j * w + i]);
+}
+
+bool Vdp88::drawSvg(int s, int x, int y, int w, int h, const std::string& svgText, uint8_t defaultColor) {
+    if (!surface(s) || w <= 0 || h <= 0) return false;
+    std::vector<svg::DrawCmd> layers;
+    if (!svg::rasterize(svgText, w, h, layers)) return false;
+    for (const auto& cmd : layers) {
+        const uint8_t c = cmd.color.set ? nearest(cmd.color.rgb12()) : defaultColor;
+        coverage(s, x, y, w, h, cmd.cov.data(), c);
+    }
+    return true;
 }
 
 // ---- the pixel rule (as ui/os/toolkit/gfx.js: pxBrush, pxLine, the scanline fill, the midpoint disc and ring)

@@ -137,7 +137,7 @@ canvas,.bezel{-webkit-user-select:none;user-select:none;-webkit-touch-callout:no
   const optional = src => load(src).then(() => true, () => false);
   const OPTIONAL = new Set(['stellate.js']); // (ui/os/packages.json's optional files, written by tools/os_packages.mjs: a build may go without them)
   const OS = ['os/host/host.js', 'os/host/browser.js', 'os/host/mkv.js', 'os/host/encoder.js', 'os/music/theory.js', 'os/music/phrase.js',
-    'os/music/counterpoint.js', 'os/music/harmony.js', 'os/music/bassline.js', 'os/music/drums.js', 'os/music/rhythm.js', 'os/doc/ops.js',
+    'os/music/counterpoint.js', 'os/music/harmony.js', 'os/music/bassline.js', 'os/music/drums.js', 'os/music/rhythm.js', 'os/music/abc.js', 'os/doc/ops.js',
     'os/doc/names.js', 'os/doc/fold.js', 'os/doc/schema.js', 'os/doc/edits.js', 'os/doc/store.js', 'stellate.js', 'os/core/state.js',
     'os/core/defs.js', 'os/core/transport.js', 'os/core/commands.js', 'os/core/micro.js', 'os/core/micro-voices.js', 'os/core/micro-frame.js',
     'os/core/micro-ported.js', 'os/core/micro-pix.js', 'os/core/micro-pictures.js', 'os/core/micro-note.js', 'os/core/spl.js',

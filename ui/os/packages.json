@@ -47,7 +47,8 @@
     "S88Harmony",
     "S88Bass",
     "S88Drums",
-    "S88Rhythm"
+    "S88Rhythm",
+    "S88Abc"
    ],
    "uses": [
     "engine"
@@ -59,7 +60,8 @@
     "harmony.js",
     "bassline.js",
     "drums.js",
-    "rhythm.js"
+    "rhythm.js",
+    "abc.js"
    ]
   },
   {
