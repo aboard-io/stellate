@@ -467,7 +467,7 @@
     FUNC: { group: 'SOURCE', ins: [['trig', 'a'], ['rise', 'c'], ['fall', 'c']], outs: [['out', 'a']], params: [['mode', 0, 0, 2], ['rise', 0.01, 0.0002, 60], ['fall', 0.3, 0.0002, 60], ['shape', 0, -1, 1]],
       about: 'A FUNCTION GENERATOR, 0 TO 1: IT RISES (SECONDS) AND FALLS. MODE 0: FIRED EACH TIME TRIG RISES OVER A HALF. MODE 1: IT CYCLES, AN LFO. MODE 2: HELD AT THE TOP WHILE TRIG IS HIGH, A GATE\'S ENVELOPE. SHAPE BENDS IT: -1 SLOW AT FIRST, 1 QUICK AT FIRST' },
     SH: { group: 'SHAPE', ins: [['in', 'a'], ['trig', 'a']], outs: [['out', 'a']], params: [], about: 'SAMPLE AND HOLD: THE SIGNAL AS IT WAS WHEN TRIG LAST ROSE OVER A HALF. NOISE IN: A NEW RANDOM VALUE EACH TIME' },
-    SLEW: { group: 'SHAPE', ins: [['in', 'a']], outs: [['out', 'a']], params: [['up', 0.05, 0, 60], ['down', 0.05, 0, 60]], about: 'A SLEW: THE SIGNAL FOLLOWED NO FASTER THAN 1 IN UP SECONDS RISING, DOWN SECONDS FALLING. A GLIDE BETWEEN NOTES; A GATE MADE AN ENVELOPE' },
+    SLEW: { group: 'SHAPE', ins: [['in', 'a']], outs: [['out', 'a']], params: [['up', 0.05, 0, 60], ['down', 0.05, 0, 60]], about: 'A SLEW: THE SIGNAL FOLLOWED NO FASTER THAN 1 IN UP SECONDS RISING, DOWN SECONDS FALLING. A GLIDE BETWEEN NOTES; A GATE MADE AN ENVELOPE. A KNOB IN STARTS WHERE THE KNOB IS' },
     QUANT: { group: 'SHAPE', ins: [['in', 'a']], outs: [['out', 'a']], params: [['scale', 0, 0, 4095], ['key', 0, 0, 11]],
       about: 'A QUANTISER: A PITCH IN OCTAVES MOVED TO THE NEAREST NOTE OF THE SONG\'S KEY AND SCALE (SCALE 0), OR OF YOUR OWN: SCALE A SUM OF 1, 2, 4 ... 2048 FOR EACH SEMITONE ABOVE KEY (MAJOR 2741)' },
     AND: { group: 'LOGIC', ins: [['a', 'a'], ['b', 'a']], outs: [['out', 'a']], params: [], about: '1 WHILE A AND B ARE BOTH OVER A HALF, ELSE 0' },
@@ -1307,7 +1307,15 @@
           rf.forEach((c, i) => { if (c) { emit('KMULI', k0 + 3 + i, c.c, 0, 48000); emit('KMAX', k0 + 3 + i, k0 + 3 + i, least); emit('KDIV', k0 + 3 + i, one, k0 + 3 + i); } });
           emit('BFUNC', b, x.a, k0, Math.round(P(n, 'mode')));
         } else if (T === 'SH') { const t = input(n, 1, 'a'); more.push(t); emit('BSH', b, x.a, kRun([0, 0]), t.a); }
-        else if (T === 'SLEW') { const st = (/** @type {number} */ secs) => secs > 0 ? 1 / (secs * 48000) : 1e9; emit('BSLEW', b, x.a, kRun([0, st(P(n, 'up')), st(P(n, 'down'))])); }
+        else if (T === 'SLEW') {
+          const st = (/** @type {number} */ secs) => secs > 0 ? 1 / (secs * 48000) : 1e9, f0 = feeds.get(n.id + ':0'), v0 = f0 ? val.get(f0.node.id + ':' + f0.out) : null;
+          if (v0 && v0.c != null) { // a control in (a knob): it starts where the control is, not at 0, then moves no faster than set
+            // (a million up, so the first-use test of KIFNEG, below zero, never meets a real value)
+            const goal = kNew(), k0 = kRun([-1, st(P(n, 'up')), st(P(n, 'down'))]);
+            emit('KADDI', goal, v0.c, 0, 1e6); emit('KIFNEG', k0, goal);
+            emit('BADDI', b, x.a, 0, 1e6); emit('BSLEW', b, b, k0); emit('BADDI', b, b, 0, -1e6);
+          } else emit('BSLEW', b, x.a, kRun([0, st(P(n, 'up')), st(P(n, 'down'))]));
+        }
         else if (T === 'QUANT') emit('BQUANT', b, x.a, 0, Math.round(P(n, 'scale')) + 4096 * Math.round(P(n, 'key')));
         else if (T === 'AND' || T === 'OR' || T === 'GREATER') { const y = input(n, 1, 'a'); more.push(y); emit(T === 'AND' ? 'BAND' : T === 'OR' ? 'BOR' : 'BGT', b, x.a, y.a); }
         else if (T === 'SATURATE') emit('BSAT', b, x.a);

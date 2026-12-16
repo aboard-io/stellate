@@ -178,9 +178,12 @@ C.defs('looper', [
       const routes=c.s.loss;
       if (!routes) return null;
       playReturn(a.k);
+      // Solo here leaves the song out, not the other loops: a loop already heard joins the solo and keeps playing.
+      const solo=routes.some(r=>r?.on && r.solo && !r.bypass);
+      const heard=(/** @type {LossRoute} */ r,/** @type {number} */ i)=>!!r?.on && !r.bypass && !r.monitor && !solo && ['PLAY','DUB'].includes(A.loopOf(i).state);
       return [O.set(['loss'],routes.map((r,i)=>i===a.k?
         {...r,medium:1,copy:2,listen:0,solo:1,monitor:0,bypass:0,speed:r.speed??375,wear:r.wear??60}:
-        r.solo?{...r,solo:0}:r))];
+        heard(r,i)?{...r,solo:1}:r))];
     }},
   {id:'loss.set',args:{k:'int',key:'str',value:'int'},writes:['loss'],noIcon:'a menu',
     label:(c,a)=>control(a)?.label||'DIGITAL',tip:(c,a)=>control(a)?.tip||'Choose a machine control',
