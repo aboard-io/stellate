@@ -1017,16 +1017,64 @@ register('canvas', {
           K.elide(key + '.l', clamp(Math.round(bx - lw / 2), x0 + 2, x0 + w0 - lw - 2), clamp(Math.round(by + 15), y0 + 8, y0 + h0 - 8), lw, String(sh.label), col, 'small', 'center');
         }
         targets.push({ kind: 'circle', idx: i, key, sh, cx: bx, cy: by, rad: 13 });
+      } else if (sk === 'toggle') {
+        const rx = Math.round(px(sh.x)), ry = Math.round(py(sh.y));
+        const rw = Math.max(14, Math.round((Number(sh.w) || 0.14) * w0));
+        const rh = Math.max(14, Math.round((Number(sh.h) || 0.1) * h0));
+        const on = !!sdk.getVar(String(sh.key || key), false);
+        G.alpha(on ? 0.92 : (flash > 0 ? 0.55 : 0.18));
+        if (smooth) G.rfill(rx, ry, rw, rh, 4, on ? col : 'g4');
+        else G.fill(rx, ry, rw, rh, on ? col : 'g4');
+        G.alpha(1);
+        if (smooth) G.rframe(rx, ry, rw, rh, 4, on ? 'white' : col);
+        else G.frame(rx, ry, rw, rh, on ? 'white' : col);
+        if (sh.label && rw >= 20) {
+          K.elide(key + '.l', rx + 2, ry + (rh >> 1), rw - 4, sdk.resolveText(sh.label), on ? 'ink' : 'white', 'small', 'center');
+        }
+        targets.push({ kind: 'toggle', idx: i, key, sh, x: rx, y: ry, w: rw, h: rh });
+      } else if (sk === 'grid') {
+        const rx = Math.round(px(sh.x)), ry = Math.round(py(sh.y));
+        const rw = Math.max(32, Math.round((Number(sh.w) || 0.8) * w0));
+        const rh = Math.max(32, Math.round((Number(sh.h) || 0.6) * h0));
+        const R = clamp((sh.rows | 0) || 4, 1, 8);
+        const CC = clamp((sh.cols | 0) || 8, 1, 16);
+        const gKey = String(sh.key || key);
+        const grid = sdk.getGrid(gKey, R, CC);
+        const notes = Array.isArray(sh.notes) ? sh.notes : [];
+        const stepIdx = playing ? (Math.floor((M.heardSteps ? M.heardSteps() : 0) / Math.max(1, Math.floor(16 / CC))) % CC) : -1;
+        if (playing && stepIdx >= 0 && sdk.state.canvasCycles[key] !== stepIdx) {
+          sdk.state.canvasCycles[key] = stepIdx;
+          const tr = sh.track != null ? (sh.track | 0) : (U.track | 0);
+          for (let rr = 0; rr < R; ++rr) {
+            if (!grid[rr * CC + stepIdx]) continue;
+            const midi = notes[rr] != null ? clamp(notes[rr] | 0, 24, 108) : sdk.scaleMidi((R - 1 - rr) * 2, 4);
+            sdk.playNote(tr, midi, 98, 180);
+          }
+        }
+        const cw = rw / CC, ch = rh / R;
+        for (let rr = 0; rr < R; ++rr) {
+          for (let cc = 0; cc < CC; ++cc) {
+            const cx = Math.round(rx + cc * cw), cy = Math.round(ry + rr * ch);
+            const cellW = Math.max(4, Math.round(cw) - 2), cellH = Math.max(4, Math.round(ch) - 2);
+            const on = !!grid[rr * CC + cc];
+            const head = cc === stepIdx;
+            const bg = on ? (head ? 'white' : col) : (head ? (smooth ? 'mLine' : 'g4') : (smooth ? 'mBg' : 'g2'));
+            if (smooth) G.rfill(cx + 1, cy + 1, cellW, cellH, 3, bg);
+            else G.fill(cx + 1, cy + 1, cellW, cellH, bg);
+            if (!on) G.frame(cx + 1, cy + 1, cellW, cellH, smooth ? 'mLine' : 'g3');
+          }
+        }
+        targets.push({ kind: 'grid', idx: i, key, sh, x: rx, y: ry, w: rw, h: rh });
       }
     });
     G.unclip();
 
-    // Unified hit-testing for pads, triangles, bobs, and draggable XY orbs
+    // Unified hit-testing for pads, triangles, toggles, step grids, bobs, and draggable XY orbs
     K.region(r.x, r.y, r.w, r.h, {
       id: ctx.pfx + '.cv.rgn',
       cmd: 'keys.play',
       cursor: 'pointer',
-      tip: (props.title ? String(props.title) + ' — ' : '') + 'Click pads or drag orbs to perform',
+      tip: (props.title ? String(props.title) + ' — ' : '') + 'Click pads, toggle grid cells, or drag orbs',
       down: (mx, my) => {
         sdk.state.canvasDrag = null;
         // 1. Prefer draggable dots first
@@ -1041,11 +1089,32 @@ register('canvas', {
             return;
           }
         }
-        // 2. Top-most interactive circle/orbit/pendulum/rect/tri
+        // 2. Top-most interactive circle/orbit/pendulum/toggle/grid/rect/tri
         for (let i = targets.length - 1; i >= 0; --i) {
           const t = targets[i];
           if (t.kind === 'circle' && Math.hypot(mx - (t.cx || 0), my - (t.cy || 0)) <= (t.rad || 10) + 5) {
             sdk.runAction(t.sh.on_tap || t.sh.on_hit, t.key);
+            return;
+          }
+          if (t.kind === 'toggle' && mx >= (t.x || 0) && mx <= (t.x || 0) + (t.w || 0) && my >= (t.y || 0) && my <= (t.y || 0) + (t.h || 0)) {
+            const k = String(t.sh.key || t.key);
+            const next = !sdk.getVar(k, false);
+            sdk.setVar(k, next);
+            if (next && t.sh.on_tap) sdk.runAction(t.sh.on_tap, t.key);
+            return;
+          }
+          if (t.kind === 'grid' && mx >= (t.x || 0) && mx <= (t.x || 0) + (t.w || 0) && my >= (t.y || 0) && my <= (t.y || 0) + (t.h || 0)) {
+            const R = clamp((t.sh.rows | 0) || 4, 1, 8);
+            const CC = clamp((t.sh.cols | 0) || 8, 1, 16);
+            const colI = clamp(Math.floor(((mx - (t.x || 0)) / Math.max(1, t.w || 1)) * CC), 0, CC - 1);
+            const rowI = clamp(Math.floor(((my - (t.y || 0)) / Math.max(1, t.h || 1)) * R), 0, R - 1);
+            const on = sdk.toggleGridCell(String(t.sh.key || t.key), rowI, colI, R, CC);
+            if (on) {
+              const notes = Array.isArray(t.sh.notes) ? t.sh.notes : [];
+              const tr = t.sh.track != null ? (t.sh.track | 0) : (U.track | 0);
+              const midi = notes[rowI] != null ? clamp(notes[rowI] | 0, 24, 108) : sdk.scaleMidi((R - 1 - rowI) * 2, 4);
+              sdk.playNote(tr, midi, 100, 200);
+            }
             return;
           }
           if (t.kind === 'rect' && mx >= (t.x || 0) && mx <= (t.x || 0) + (t.w || 0) && my >= (t.y || 0) && my <= (t.y || 0) + (t.h || 0)) {
@@ -1075,14 +1144,36 @@ register('canvas', {
     const shapes = Array.isArray(props.shapes) ? props.shapes : [];
     /** @type {any[]} */
     const rows = [{ head: String(props.title || 'CANVAS').toUpperCase() }];
-    const pads = shapes.filter((/** @type {any} */ s) => s && (s.on_tap || s.on_hit));
+    const grids = shapes.filter((/** @type {any} */ s) => s && s.shape === 'grid');
+    grids.slice(0, 1).forEach((/** @type {any} */ g) => {
+      const R = clamp((g.rows | 0) || 4, 1, 8), CC = clamp((g.cols | 0) || 8, 1, 16);
+      const gk = String(g.key || 'grid');
+      const notes = Array.isArray(g.notes) ? g.notes : [];
+      rows.push({
+        row: [
+          { btn: { cmd: 'sdk.list', args: {}, label: 'EVOLVE', icon: null, col: 'amber', ink: 'ink', click: () => sdk.evolveGrid(gk, R, CC) } },
+          { btn: { cmd: 'sdk.list', args: {}, label: 'COMMIT', icon: null, col: 'play', ink: 'ink', click: () => sdk.commitGrid(gk, g.track | 0, notes, R, CC) } },
+        ],
+      });
+    });
+    const pads = shapes.filter((/** @type {any} */ s) => s && (s.on_tap || s.on_hit || s.shape === 'toggle'));
     for (let i = 0; i < Math.min(pads.length, 12); i += 4) {
       rows.push({
         row: pads.slice(i, i + 4).map((/** @type {any} */ s, /** @type {number} */ j) => ({
           btn: {
             cmd: 'sdk.list', args: {}, label: String(s.label || ('PAD ' + (i + j + 1))).slice(0, 7), icon: null,
             col: s.color || 'amber', ink: 'ink',
-            click: () => sdk.runAction(s.on_tap || s.on_hit, ctx.pfx + '.lo.' + (i + j)),
+            on: s.shape === 'toggle' ? !!sdk.getVar(String(s.key || ''), false) : false,
+            click: () => {
+              if (s.shape === 'toggle') {
+                const k = String(s.key || '');
+                const next = !sdk.getVar(k, false);
+                sdk.setVar(k, next);
+                if (next && s.on_tap) sdk.runAction(s.on_tap, ctx.pfx + '.lo.' + (i + j));
+              } else {
+                sdk.runAction(s.on_tap || s.on_hit, ctx.pfx + '.lo.' + (i + j));
+              }
+            },
           },
         })),
       });

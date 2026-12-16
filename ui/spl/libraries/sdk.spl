@@ -275,3 +275,59 @@ end
 def on_beat_chord(every, track, chords)
   return {on: "beat", every: every, do: "chord_cycle", track: track, chords: chords}
 end
+
+# ---- Stateful Canvas Shapes & Studio Local State Actions
+
+def pad_toggle(x, y, w, h, label, color, key, on_tap)
+  return {shape: "toggle", x: x, y: y, w: w, h: h, label: label, color: color, key: key, on_tap: on_tap}
+end
+
+def step_grid(x, y, w, h, rows, cols, track, notes, color, key)
+  return {shape: "grid", x: x, y: y, w: w, h: h, rows: rows, cols: cols, track: track, notes: notes, color: color, key: key}
+end
+
+def act_set(key, value)
+  return {do: "set", key: key, value: value}
+end
+
+def act_toggle(key)
+  return {do: "toggle", key: key}
+end
+
+def act_cycle(key, values)
+  return {do: "cycle", key: key, values: values}
+end
+
+def act_all(actions)
+  return {do: "all", actions: actions}
+end
+
+# ---- Undo-Safe Song-Writing & Cellular Evolution Actions
+
+def act_write_note(track, step, midi, dur, vel)
+  return {do: "write_note", track: track, step: step, midi: midi, len: dur, vel: vel}
+end
+
+def act_write_chord(prog, degree, quality)
+  return {do: "write_chord", prog: prog, degree: degree, quality: quality}
+end
+
+def act_write_auto(target, bar, value, curve)
+  return {do: "write_auto", target: target, bar: bar, value: value, curve: curve}
+end
+
+def act_clear_pat(track)
+  return {do: "clear_pat", track: track}
+end
+
+def act_commit_grid(key, track, notes)
+  return {do: "commit_grid", key: key, track: track, notes: notes}
+end
+
+def act_evolve_grid(key, rows, cols)
+  return {do: "evolve_grid", key: key, rows: rows, cols: cols}
+end
+
+def on_beat_action(every, action)
+  return {on: "beat", every: every, action: action}
+end

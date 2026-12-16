@@ -1,0 +1,62 @@
+# @title PERFORM DESK
+# @about Pure-SPL live performance desk: OST scene launcher, FX snapshots, XY pad, mixer, automation, and scale keys.
+# @icon studioEast
+use "sdk"
+
+let room = {
+  title: "PERFORM DESK",
+  surface: "sdk",
+  keep_song: true,
+  track: 1,
+  state: { scene: "OPEN" },
+  layout: split_vw([
+    jam_bar(),
+    split_hw([
+      split_vw([
+        panel_col("OST SCENES · {state.scene}", "amber", split_vw([
+          song_form(),
+          canvas_view("FX SNAPSHOTS", [
+            draw_text(0.03, 0.12, "FX SNAPSHOTS · {song} · {bpm} BPM", "amber"),
+            pad_rect(0.03, 0.28, 0.22, 0.56, "OPEN", "play", act_all([
+              act_set("scene", "OPEN"),
+              act_param(track_knob(1, "cutoff", "FILTER"), 0.88),
+              act_param(track_knob(1, "send", "SPACE"), 0.35)
+            ])),
+            pad_rect(0.27, 0.28, 0.22, 0.56, "DUB", "mB", act_all([
+              act_set("scene", "DUB"),
+              act_param(track_knob(1, "cutoff", "FILTER"), 0.42),
+              act_param(track_knob(1, "send", "SPACE"), 0.90)
+            ])),
+            pad_rect(0.51, 0.28, 0.22, 0.56, "DROP", "rec", act_all([
+              act_set("scene", "DROP"),
+              act_param(track_knob(1, "cutoff", "FILTER"), 0.96),
+              act_param(track_knob(1, "drive", "DRIVE"), 0.72),
+              act_write_auto(track_knob(1, "cutoff", "FILTER"), 4, 0.95, "step")
+            ])),
+            pad_rect(0.75, 0.28, 0.22, 0.56, "HUSH", "mP", act_all([
+              act_set("scene", "HUSH"),
+              act_param(track_knob(1, "cutoff", "FILTER"), 0.22),
+              act_param(track_knob(1, "send", "SPACE"), 0.65)
+            ]))
+          ])
+        ], [1, 3])),
+        panel_col("LIVE MIXER", "mG", mixer_strip([0, 1, 2, 3]))
+      ], [3, 2]),
+      split_vw([
+        panel_col("FILTER SWEEP", "amber", auto_lane(track_knob(1, "cutoff", "FILTER"))),
+        panel_col("XY FX & KEYS", "play", split_vw([
+          xy_pad(track_knob(1, "cutoff", "FILTER"), track_knob(1, "send", "SPACE")),
+          play_keys(1, 4)
+        ], [2, 1]))
+      ], [2, 3])
+    ], [3, 2])
+  ], [1, 13]),
+  automation: [
+    auto_curve(track_knob(1, "cutoff", "FILTER"), [pt(0, 0.4, "smooth"), pt(4, 0.92, "exp"), pt(8, 0.55, "linear")])
+  ],
+  reactions: [
+    on_section("CHORUS", track_knob(1, "cutoff", "FILTER"), 0.92),
+    on_section("VERSE", track_knob(1, "send", "SPACE"), 0.45)
+  ],
+  lesson: []
+}

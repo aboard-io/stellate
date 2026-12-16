@@ -724,5 +724,54 @@ module.exports = (H, assert) => {
       A.setSong(JSON.stringify(start)); H.page('studios'); H.frames(1);
     }
   };
+  T['studios: Stateful SPL SDK (state.vars, pad_toggle, step_grid, Game of Life, undo-safe song-writing, and 4 ported pure-SPL studios)'] = async () => {
+    const G = window.S88G, sdk = A.sdk, start = V.clone(M.song), look0 = G.look;
+    try {
+      // 1. Studio local state + {state.key} token resolution + act_set / act_toggle / act_cycle / act_all
+      sdk.initVars({ scene: 'OPEN', flag: false });
+      assert.strictEqual(sdk.resolveText('MODE: {state.scene}'), 'MODE: OPEN', '{state.key} resolves room state');
+      sdk.runAction({ do: 'all', actions: [{ do: 'set', key: 'scene', value: 'DUB' }, { do: 'toggle', key: 'flag' }, { do: 'cycle', key: 'mode', values: ['A', 'B', 'C'] }] });
+      assert.strictEqual(sdk.getVar('scene'), 'DUB', 'act_set updates studio state');
+      assert.strictEqual(sdk.getVar('flag'), true, 'act_toggle flips boolean state');
+      assert.strictEqual(sdk.getVar('mode'), 'B', 'act_cycle advances state value');
+      // 2. Undo-safe song-writing actions (write_note, write_chord, write_auto, evolve_grid, commit_grid, clear_pat)
+      const chBefore = (M.song.progs && M.song.progs[0] && M.song.progs[0].chords.length) || 0;
+      sdk.runAction({ do: 'write_chord', prog: 0, degree: 4, quality: 'maj' });
+      assert.strictEqual(M.song.progs[0].chords.length, chBefore + 1, 'act_write_chord appends chord to song progression');
+      sdk.runAction({ do: 'write_auto', target: { track: 1, param: 'cutoff', label: 'FILTER' }, bar: 3, value: 0.85, curve: 'exp' });
+      assert(A.auto.lanes().some(l => l.points.some(p => p.bar === 3 && Math.abs(p.val - 0.85) < 0.01)), 'act_write_auto writes breakpoint to song.automation');
+      sdk.runAction({ do: 'clear_pat', track: 1 });
+      const pat1 = () => M.song.tracks[1].patterns[A.patternIndex(1)];
+      assert.strictEqual(pat1().notes.length, 0, 'act_clear_pat clears track pattern');
+      sdk.runAction({ do: 'write_note', track: 1, step: 0, midi: 60, len: 2, vel: 108 });
+      assert.strictEqual(pat1().notes.length, 1, 'act_write_note writes note to active pattern');
+      sdk.runAction({ do: 'evolve_grid', key: 'life', rows: 4, cols: 8 });
+      assert(sdk.getVar('life_gen', 0) >= 1, 'act_evolve_grid advances Game of Life generation');
+      sdk.runAction({ do: 'commit_grid', key: 'life', track: 1, notes: [72, 69, 67, 64] });
+      assert(pat1().notes.length > 0, 'act_commit_grid commits living cellular notes directly to song pattern');
+      assert(window.S88Doc.canUndo(), 'song-writing actions record undoable document history');
+      A.undo();
+      assert.strictEqual(pat1().notes.length, 1, 'Ctrl+Z undo cleanly reverses act_commit_grid');
+      // 3. All 4 ported & stateful pure-SPL studios across PIXEL, MODERN, and LO-RES
+      for (const id of ['perform-desk', 'bandstand-live', 'pocket-canvas', 'life-sequencer']) {
+        for (const look of ['pixel', 'smooth']) {
+          G.setLook(look, false); H.frames(1);
+          await C.exec('room.open', { name: id }); await settle(); H.frames(2);
+          assert.strictEqual(A.room()?.surface, 'sdk', id + ' opens as surface: sdk (' + look + ')');
+          lints('sdk:' + id + ':' + look);
+          C.exec('room.leave'); await settle(); H.frames(1);
+        }
+        C.exec('view.lores', { on: 1 }); H.frames(1);
+        await C.exec('room.open', { name: id }); await settle(); H.frames(2);
+        lints('sdk:' + id + ':lores');
+        C.exec('room.leave'); await settle();
+        C.exec('view.lores', { on: 0 }); H.frames(1);
+      }
+    } finally {
+      if (A.room && A.room()) C.exec('room.leave');
+      C.exec('view.lores', { on: 0 }); G.setLook(look0 || 'pixel', false);
+      A.setSong(JSON.stringify(start)); H.page('studios'); H.frames(1);
+    }
+  };
   return T;
 };

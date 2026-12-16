@@ -1,11 +1,12 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 3164,
+ "count": 3212,
  "strings": [
   {
    "id": "001698d357",
    "text": "TONE",
    "at": [
+    "studios/pocket-canvas:48 drag_dot(label)",
     "studios/tonnetz-lattice:29 drag_dot(label)"
    ]
   },
@@ -383,6 +384,22 @@
    "at": [
     "courses/counterpoint:42 cue(text)"
    ]
+  },
+  {
+   "id": "040d856a8a",
+   "text": "Tap 1-8 to play in scale, or tap I / V / vi / IV to write chords",
+   "at": [
+    "studios/pocket-canvas:63 sdk_step(hint)"
+   ]
+  },
+  {
+   "id": "042e858097",
+   "text": "PERFORM DESK",
+   "at": [
+    "studios/perform-desk:1 @title",
+    "studios/perform-desk:7 map:title"
+   ],
+   "max": 40
   },
   {
    "id": "043d18fe78",
@@ -1041,6 +1058,14 @@
    "text": "Raise Drive slowly. Listen for new harmonics each time the wave folds back.",
    "at": [
     "effects/folder:3 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "0bf834ed5d",
+   "text": "Pure-SPL live performance desk: OST scene launcher, FX snapshots, XY pad, mixer, automation, and scale keys.",
+   "at": [
+    "studios/perform-desk:2 @about"
    ],
    "max": 180
   },
@@ -2093,6 +2118,13 @@
    ]
   },
   {
+   "id": "16ec74fc0a",
+   "text": "CLEAR",
+   "at": [
+    "studios/life-sequencer:20 pad_rect(label)"
+   ]
+  },
+  {
    "id": "16fa122ad8",
    "text": "The whole thing",
    "at": [
@@ -2182,6 +2214,13 @@
    "text": "Pick COPY NOTES.",
    "at": [
     "tutorials/return:95 map:touch"
+   ]
+  },
+  {
+   "id": "17e4d77388",
+   "text": "COMMIT",
+   "at": [
+    "studios/life-sequencer:19 pad_rect(label)"
    ]
   },
   {
@@ -2504,6 +2543,23 @@
    "text": "A splice joins any piece to any other. Musique concrete was built like this, a blade and sticky tape at a time.",
    "at": [
     "studios/tape:41 tapestep(recap)"
+   ]
+  },
+  {
+   "id": "1c5f11e81c",
+   "text": "LIVE SONG PATTERN · {track}",
+   "at": [
+    "studios/life-sequencer:24 panel_col(title)"
+   ],
+   "vars": [
+    "track"
+   ]
+  },
+  {
+   "id": "1c9c815561",
+   "text": "POCKET HARP & CHORDS · {state.last}",
+   "at": [
+    "studios/pocket-canvas:15 panel_col(title)"
    ]
   },
   {
@@ -3024,6 +3080,13 @@
    ]
   },
   {
+   "id": "2197541681",
+   "text": "Strum any harp string or chord pad",
+   "at": [
+    "studios/pocket-canvas:63 sdk_step(goal)"
+   ]
+  },
+  {
    "id": "219c54acf2",
    "text": "Round each sample to this word length before writing the next pass",
    "at": [
@@ -3152,6 +3215,13 @@
    "text": "Supersaw unison spread",
    "at": [
     "instruments/supersaw-board:16 control(tip)"
+   ]
+  },
+  {
+   "id": "23108ac53a",
+   "text": "HUSH",
+   "at": [
+    "studios/perform-desk:36 pad_rect(label)"
    ]
   },
   {
@@ -3519,6 +3589,13 @@
    "text": "Begin on I and close with V to I. Try an inversion for a smoother bass or a seventh before the end.",
    "at": [
     "courses/harmony:157 card(text)"
+   ]
+  },
+  {
+   "id": "26c531a4c3",
+   "text": "Click any cell on the 4x8 matrix to seed notes and hear them",
+   "at": [
+    "studios/life-sequencer:36 sdk_step(hint)"
    ]
   },
   {
@@ -4091,6 +4168,13 @@
    "text": "Short filter decays turn basslines into rhythmic percussion ready to chop and resample.",
    "at": [
     "studios/breaks-resample:32 step(recap)"
+   ]
+  },
+  {
+   "id": "2c8a64abec",
+   "text": "FILTER AUTOMATION",
+   "at": [
+    "studios/life-sequencer:25 panel_col(title)"
    ]
   },
   {
@@ -4736,6 +4820,13 @@
    ]
   },
   {
+   "id": "335cf572d6",
+   "text": "EVOLVE",
+   "at": [
+    "studios/life-sequencer:18 pad_rect(label)"
+   ]
+  },
+  {
    "id": "3371e17e41",
    "text": "WEST 296 BANDS",
    "at": [
@@ -4747,6 +4838,13 @@
    "text": "Try a lower mirror pitch.",
    "at": [
     "panels/fold:21 caption(label)"
+   ]
+  },
+  {
+   "id": "33906a7dfd",
+   "text": "OPEN",
+   "at": [
+    "studios/perform-desk:20 pad_rect(label)"
    ]
   },
   {
@@ -5360,6 +5458,13 @@
     "transitions/breath:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "39514a7a66",
+   "text": "DROP",
+   "at": [
+    "studios/perform-desk:30 pad_rect(label)"
+   ]
   },
   {
    "id": "395b9bafac",
@@ -6430,6 +6535,13 @@
    "max": 180
   },
   {
+   "id": "4589594065",
+   "text": "BAND MIXER",
+   "at": [
+    "studios/bandstand-live:38 panel_col(title)"
+   ]
+  },
+  {
    "id": "459fbd4630",
    "text": "Listen for the roll tightening as the bass disappears.",
    "at": [
@@ -6662,6 +6774,13 @@
     "pictures/surf:53 design.control label="
    ],
    "max": 16
+  },
+  {
+   "id": "489695aa62",
+   "text": "STAGE CUES & FORM",
+   "at": [
+    "studios/bandstand-live:17 panel_col(title)"
+   ]
   },
   {
    "id": "489749c694",
@@ -7051,6 +7170,13 @@
    ]
   },
   {
+   "id": "4d7b2113e8",
+   "text": "CHORD PADS (PLAY + WRITE TO PROGRESSION)",
+   "at": [
+    "studios/pocket-canvas:27 draw_text(text)"
+   ]
+  },
+  {
    "id": "4d8e943936",
    "text": "FOURTH SPECIES",
    "at": [
@@ -7381,7 +7507,8 @@
    "id": "50c3f10f5b",
    "text": "AUTO",
    "at": [
-    "studios/harmony-lab:35 tab(label)"
+    "studios/harmony-lab:35 tab(label)",
+    "studios/life-sequencer:21 pad_toggle(label)"
    ]
   },
   {
@@ -8072,6 +8199,13 @@
    "max": 180
   },
   {
+   "id": "5860944245",
+   "text": "GROOVE",
+   "at": [
+    "studios/bandstand-live:26 pad_rect(label)"
+   ]
+  },
+  {
    "id": "58756d1996",
    "text": "c2 c2 c3^ c2 ~ c2! eb2 c2 g1 c2 c3^ c2 ~ bb1 c2! g1 ab1 ab1 ab2^ ab1 ~ ab1! c2 ab1 eb2 ab1 ab2^ ab1 ~ g1 ab1! eb2 f1 f1 f2^ f1 ~ f1! ab1 f1 c2 f1 f2^ f1 ~ c2 f1! ab1 g1 g1 g2^ g1 ~ g1! b1 g1 d2 g1 g2^ g1 ~ d2 g1! bb1",
    "at": [
@@ -8418,6 +8552,13 @@
     "studios/acid-line:3 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "5cca3041ec",
+   "text": "BAND CUES",
+   "at": [
+    "studios/bandstand-live:19 canvas_view(title)"
+   ]
   },
   {
    "id": "5ce34bdafb",
@@ -8790,6 +8931,13 @@
    ]
   },
   {
+   "id": "6117fffa22",
+   "text": "SOUND STAGE · {state.cue}",
+   "at": [
+    "studios/bandstand-live:15 panel_col(title)"
+   ]
+  },
+  {
    "id": "611cfaa03b",
    "text": "A root is a note's name, A to G: not ",
    "at": [
@@ -8926,6 +9074,13 @@
    ],
    "vars": [
     "b"
+   ]
+  },
+  {
+   "id": "62a0a20235",
+   "text": "Build a 4-chord progression",
+   "at": [
+    "studios/pocket-canvas:64 sdk_step(goal)"
    ]
   },
   {
@@ -9403,6 +9558,13 @@
    ]
   },
   {
+   "id": "6711cdb0d6",
+   "text": "LIVE MIXER",
+   "at": [
+    "studios/perform-desk:43 panel_col(title)"
+   ]
+  },
+  {
    "id": "671b823ab6",
    "text": "Let the vowel bloom on every note",
    "at": [
@@ -9511,6 +9673,13 @@
    "text": "Core",
    "at": [
     "pictures/80-orbit:9 slider(label)"
+   ]
+  },
+  {
+   "id": "6887aa3860",
+   "text": "FX SNAPSHOTS",
+   "at": [
+    "studios/perform-desk:18 canvas_view(title)"
    ]
   },
   {
@@ -9640,8 +9809,22 @@
    "id": "6a395052c9",
    "text": "SPACE",
    "at": [
+    "studios/bandstand-live:23 track_knob(label)",
+    "studios/bandstand-live:24 track_knob(label)",
+    "studios/bandstand-live:29 track_knob(label)",
+    "studios/bandstand-live:34 track_knob(label)",
+    "studios/bandstand-live:39 track_knob(label)",
+    "studios/bandstand-live:44 track_knob(label)",
+    "studios/bandstand-live:47 track_knob(label)",
     "studios/harmony-lab:40 track_knob(label)",
     "studios/pendulum-clock:22 track_knob(label)",
+    "studios/perform-desk:23 track_knob(label)",
+    "studios/perform-desk:28 track_knob(label)",
+    "studios/perform-desk:39 track_knob(label)",
+    "studios/perform-desk:48 track_knob(label)",
+    "studios/perform-desk:59 track_knob(label)",
+    "studios/pocket-canvas:48 track_knob(label)",
+    "studios/pocket-canvas:60 track_knob(label)",
     "studios/synth-drop-lab:24 track_knob(label)",
     "studios/synth-drop-lab:39 track_knob(label)",
     "studios/tonnetz-lattice:29 track_knob(label)",
@@ -9746,6 +9929,13 @@
    "max": 40
   },
   {
+   "id": "6b4147e070",
+   "text": "Click EVOLVE then COMMIT to write to the song",
+   "at": [
+    "studios/life-sequencer:37 sdk_step(goal)"
+   ]
+  },
+  {
    "id": "6b4a2c409c",
    "text": "Blowing harder steepens the air wave in a brass bore, lighting up upper harmonics on the swell.",
    "at": [
@@ -9775,6 +9965,15 @@
     "effects/autopan:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "6b89280eef",
+   "text": "BANDSTAND LIVE",
+   "at": [
+    "studios/bandstand-live:1 @title",
+    "studios/bandstand-live:7 map:title"
+   ],
+   "max": 40
   },
   {
    "id": "6b8a1a0718",
@@ -10350,6 +10549,14 @@
    ]
   },
   {
+   "id": "7149092f55",
+   "text": "Pure-SPL Bandstand and Multiuser OST Jam Stage with spatial positioning, live cues, and mix console.",
+   "at": [
+    "studios/bandstand-live:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "71538a5564",
    "text": "A synced oscillator swept by an envelope: the big cabinet's lead.",
    "at": [
@@ -10774,6 +10981,13 @@
    ]
   },
   {
+   "id": "7534199c50",
+   "text": "SWELL",
+   "at": [
+    "studios/bandstand-live:20 pad_rect(label)"
+   ]
+  },
+  {
    "id": "7565d0e75e",
    "text": "curve: breakpoints, as \"0 .5 1\", or a function's name",
    "at": [
@@ -10944,6 +11158,13 @@
    ]
   },
   {
+   "id": "774a1ef217",
+   "text": "OST SCENES · {state.scene}",
+   "at": [
+    "studios/perform-desk:16 panel_col(title)"
+   ]
+  },
+  {
    "id": "77912ba35e",
    "text": "Shift only the chosen hits. Hear them walk past the steady beat.",
    "at": [
@@ -11035,6 +11256,16 @@
    "at": [
     "libraries/west200-shapers:94 @module about"
    ]
+  },
+  {
+   "id": "786b9b7410",
+   "text": "POCKET CANVAS",
+   "at": [
+    "studios/pocket-canvas:1 @title",
+    "studios/pocket-canvas:7 map:title",
+    "studios/pocket-canvas:15 canvas_view(title)"
+   ],
+   "max": 40
   },
   {
    "id": "788b9c57e5",
@@ -11165,6 +11396,17 @@
     "wipes/05-diag-r:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "79cfbfb842",
+   "text": "FX SNAPSHOTS · {song} · {bpm} BPM",
+   "at": [
+    "studios/perform-desk:19 draw_text(text)"
+   ],
+   "vars": [
+    "song",
+    "bpm"
+   ]
   },
   {
    "id": "79d614f7d9",
@@ -11889,6 +12131,13 @@
    "max": 40
   },
   {
+   "id": "833da18887",
+   "text": "vi",
+   "at": [
+    "studios/pocket-canvas:38 pad_circle(label)"
+   ]
+  },
+  {
    "id": "833fc59893",
    "text": "Mute every part but DRUMS. Count along out loud: ",
    "at": [
@@ -12129,6 +12378,13 @@
     "wipes/26-star:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "85aa597977",
+   "text": "XY FX & KEYS",
+   "at": [
+    "studios/perform-desk:47 panel_col(title)"
+   ]
   },
   {
    "id": "85ce6bf788",
@@ -12387,6 +12643,13 @@
    ]
   },
   {
+   "id": "8926a5cc8b",
+   "text": "CLICK CELLS TO SEED · EVOLVE GROWS NEW MELODIES · COMMIT WRITES TO SONG",
+   "at": [
+    "studios/life-sequencer:16 draw_text(text)"
+   ]
+  },
+  {
    "id": "892752ba01",
    "text": "A different rhythm",
    "at": [
@@ -12638,6 +12901,14 @@
    ]
   },
   {
+   "id": "8bbafafd7c",
+   "text": "Pure-SPL port of Pocket Play: touch harp strings, song-writing chord pads, XY tone orb, and chord lane.",
+   "at": [
+    "studios/pocket-canvas:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "8bbb16e953",
    "text": "Pad with a letter, such as \"0\" or \" \".",
    "at": [
@@ -12767,6 +13038,13 @@
     "instruments/magnetic-rain-plate:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "8c9c1767a6",
+   "text": "SPACE AUTOMATION",
+   "at": [
+    "studios/bandstand-live:39 panel_col(title)"
+   ]
   },
   {
    "id": "8ca468f41c",
@@ -13346,6 +13624,14 @@
    ]
   },
   {
+   "id": "923c006ee9",
+   "text": "FILTER SWEEP",
+   "at": [
+    "studios/perform-desk:46 panel_col(title)",
+    "studios/pocket-canvas:52 panel_col(title)"
+   ]
+  },
+  {
    "id": "923f6e38f7",
    "text": "Play C, E and G together. These three notes form a C major triad. C is the root, E the third and G the fifth.",
    "at": [
@@ -13453,6 +13739,13 @@
    "text": "SPLICE STUDY: ",
    "at": [
     "studios/splice-study:38 say"
+   ]
+  },
+  {
+   "id": "932eaaf5a3",
+   "text": "IV",
+   "at": [
+    "studios/pocket-canvas:43 pad_circle(label)"
    ]
   },
   {
@@ -13764,6 +14057,13 @@
    "max": 12
   },
   {
+   "id": "9601986603",
+   "text": "DRIVE",
+   "at": [
+    "studios/perform-desk:33 track_knob(label)"
+   ]
+  },
+  {
    "id": "9628c61fcb",
    "text": "Choose 12 kHz and Recopy. Compare First and Latest. Freeze holds the last pass.",
    "at": [
@@ -13840,6 +14140,17 @@
    "text": "A fourth above the bass sounds unsettled in this exercise.",
    "at": [
     "courses/counterpoint:43 cue(text)"
+   ]
+  },
+  {
+   "id": "970ba56cff",
+   "text": "HARP STRINGS (SCALE-LOCKED {key} {scale})",
+   "at": [
+    "studios/pocket-canvas:16 draw_text(text)"
+   ],
+   "vars": [
+    "key",
+    "scale"
    ]
   },
   {
@@ -16949,6 +17260,13 @@
    ]
   },
   {
+   "id": "b8c7070c5c",
+   "text": "CELLULAR MATRIX · GEN {state.life_gen}",
+   "at": [
+    "studios/life-sequencer:15 panel_col(title)"
+   ]
+  },
+  {
    "id": "b8eb501a5e",
    "text": "MINUET",
    "at": [
@@ -18336,6 +18654,13 @@
    ]
   },
   {
+   "id": "c92ac88729",
+   "text": "PROGRESSION & VOICES",
+   "at": [
+    "studios/pocket-canvas:51 panel_col(title)"
+   ]
+  },
+  {
    "id": "c95c5cf871",
    "text": "THE FILL",
    "at": [
@@ -18708,6 +19033,13 @@
    "max": 10
   },
   {
+   "id": "ccd1699921",
+   "text": "Watch your evolved pattern appear live in the Piano Roll on the right",
+   "at": [
+    "studios/life-sequencer:37 sdk_step(hint)"
+   ]
+  },
+  {
    "id": "ccd9da117d",
    "text": "Listen between the loud snare hits. The quiet taps are ghost notes. Try taking them out for a bar.",
    "at": [
@@ -18817,6 +19149,14 @@
    "at": [
     "studios/acid-line:60 step(goal)"
    ]
+  },
+  {
+   "id": "ce0607faba",
+   "text": "Stateful Conway's Game of Life step sequencer in pure SPL that evolves melodies and commits to your song.",
+   "at": [
+    "studios/life-sequencer:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "ce192aae38",
@@ -19699,6 +20039,16 @@
    "max": 12
   },
   {
+   "id": "d70066c1ea",
+   "text": "LIFE SEQUENCER",
+   "at": [
+    "studios/life-sequencer:1 @title",
+    "studios/life-sequencer:7 map:title",
+    "studios/life-sequencer:15 canvas_view(title)"
+   ],
+   "max": 40
+  },
+  {
    "id": "d73bb2d2cf",
    "text": "IV steps away. V pulls hard back to I. Folk, blues and rock and roll are built on these three.",
    "at": [
@@ -20159,6 +20509,13 @@
    "text": "Walk the chords",
    "at": [
     "studios/cubes:34 cubestep(goal)"
+   ]
+  },
+  {
+   "id": "dbc8742034",
+   "text": "CLOSE",
+   "at": [
+    "studios/bandstand-live:31 pad_rect(label)"
    ]
   },
   {
@@ -21491,6 +21848,13 @@
    ]
   },
   {
+   "id": "ea4a371e85",
+   "text": "DUB",
+   "at": [
+    "studios/perform-desk:25 pad_rect(label)"
+   ]
+  },
+  {
    "id": "ea597852c9",
    "text": " in its table",
    "at": [
@@ -21818,10 +22182,28 @@
    "id": "edc5934c34",
    "text": "FILTER",
    "at": [
+    "studios/bandstand-live:22 track_knob(label)",
+    "studios/bandstand-live:28 track_knob(label)",
+    "studios/bandstand-live:33 track_knob(label)",
+    "studios/bandstand-live:48 track_knob(label)",
     "studios/harmony-lab:40 track_knob(label)",
+    "studios/life-sequencer:25 track_knob(label)",
+    "studios/life-sequencer:30 track_knob(label)",
     "studios/pendulum-clock:22 track_knob(label)",
     "studios/pendulum-clock:25 track_knob(label)",
     "studios/pendulum-clock:31 track_knob(label)",
+    "studios/perform-desk:22 track_knob(label)",
+    "studios/perform-desk:27 track_knob(label)",
+    "studios/perform-desk:32 track_knob(label)",
+    "studios/perform-desk:34 track_knob(label)",
+    "studios/perform-desk:38 track_knob(label)",
+    "studios/perform-desk:46 track_knob(label)",
+    "studios/perform-desk:48 track_knob(label)",
+    "studios/perform-desk:55 track_knob(label)",
+    "studios/perform-desk:58 track_knob(label)",
+    "studios/pocket-canvas:48 track_knob(label)",
+    "studios/pocket-canvas:52 track_knob(label)",
+    "studios/pocket-canvas:57 track_knob(label)",
     "studios/synth-drop-lab:20 track_knob(label)",
     "studios/synth-drop-lab:24 track_knob(label)",
     "studios/synth-drop-lab:31 track_knob(label)",
@@ -22651,6 +23033,13 @@
    ]
   },
   {
+   "id": "f777de04f8",
+   "text": "Each chord pad appends a real chord to your song progression",
+   "at": [
+    "studios/pocket-canvas:64 sdk_step(hint)"
+   ]
+  },
+  {
    "id": "f79a34c256",
    "text": "Tap two to four notes into bar 1. Short and simple is easy to remember.",
    "at": [
@@ -23103,6 +23492,13 @@
    "text": "On the one: both bars start together. Every mix begins here.",
    "at": [
     "studios/dj:22 djstep(recap)"
+   ]
+  },
+  {
+   "id": "fc6195d6a9",
+   "text": "Toggle cells in the Game of Life grid",
+   "at": [
+    "studios/life-sequencer:36 sdk_step(goal)"
    ]
   },
   {

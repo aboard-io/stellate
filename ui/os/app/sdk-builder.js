@@ -733,15 +733,25 @@ function nodeToSPL(node, depth) {
   }
 }
 
-/** Serialize an interactive musical action to SPL @param {any} act */
+/** Serialize an interactive musical, stateful, or song-writing action to SPL @param {any} act @returns {string} */
 function actionToSPL(act) {
   if (!act || typeof act !== 'object') return 'act_scale(1, 0, 4, 96)';
   const d = String(act.do || '');
+  if (d === 'all' && Array.isArray(act.actions)) return 'act_all([' + act.actions.map(actionToSPL).join(', ') + '])';
+  if (d === 'set') return 'act_set(' + q(act.key || 'k') + ', ' + (typeof act.value === 'string' ? q(act.value) : String(act.value)) + ')';
+  if (d === 'toggle') return 'act_toggle(' + q(act.key || 'k') + ')';
+  if (d === 'cycle') return 'act_cycle(' + q(act.key || 'k') + ', [' + (Array.isArray(act.values) ? act.values.map((/** @type {any} */ v) => typeof v === 'string' ? q(v) : String(v)).join(', ') : '') + '])';
   if (d === 'note') return 'act_note(' + (act.track | 0) + ', ' + ((act.midi | 0) || 60) + ', ' + ((act.vel | 0) || 100) + ')';
   if (d === 'scale_note') return 'act_scale(' + (act.track | 0) + ', ' + (act.degree | 0) + ', ' + (act.oct == null ? 4 : act.oct | 0) + ', ' + ((act.vel | 0) || 100) + ')';
   if (d === 'chord') return 'act_chord(' + (act.track | 0) + ', [' + (Array.isArray(act.notes) ? act.notes.join(', ') : '60, 64, 67') + '], ' + ((act.vel | 0) || 96) + ')';
   if (d === 'param') return 'act_param(' + targetToSPL(act.target) + ', ' + (Number(act.value) || 0.5) + ')';
   if (d === 'cmd') return 'act_cmd(' + q(act.cmd || 'transport.loop') + ', {})';
+  if (d === 'write_note') return 'act_write_note(' + (act.track | 0) + ', ' + (act.step | 0) + ', ' + ((act.midi | 0) || 60) + ', ' + ((act.len | 0) || 1) + ', ' + ((act.vel | 0) || 104) + ')';
+  if (d === 'write_chord') return 'act_write_chord(' + (act.prog | 0) + ', ' + (act.degree | 0) + ', ' + q(act.quality || 'maj') + ')';
+  if (d === 'write_auto') return 'act_write_auto(' + targetToSPL(act.target) + ', ' + (Number(act.bar) || 0) + ', ' + (Number(act.value) || 0.5) + ', ' + q(act.curve || 'linear') + ')';
+  if (d === 'clear_pat') return 'act_clear_pat(' + (act.track | 0) + ')';
+  if (d === 'commit_grid') return 'act_commit_grid(' + q(act.key || 'grid') + ', ' + (act.track | 0) + ', [' + (Array.isArray(act.notes) ? act.notes.join(', ') : '72, 69, 67, 64') + '])';
+  if (d === 'evolve_grid') return 'act_evolve_grid(' + q(act.key || 'grid') + ', ' + ((act.rows | 0) || 4) + ', ' + ((act.cols | 0) || 8) + ')';
   return 'act_scale(1, 0, 4, 96)';
 }
 
@@ -759,6 +769,8 @@ function shapeToSPL(sh) {
   if (sk === 'dot') return 'drag_dot(' + targetToSPL(sh.x_target) + ', ' + targetToSPL(sh.y_target) + ', ' + q(sh.label || 'XY') + ', ' + q(sh.color || 'amber') + ')';
   if (sk === 'orbit') return 'orbit_dot(' + n(sh.x, 0.5) + ', ' + n(sh.y, 0.5) + ', ' + n(sh.r, 0.3) + ', ' + n(sh.period, 4) + ', ' + q(sh.label || '') + ', ' + q(sh.color || 'amber') + ', ' + actionToSPL(sh.on_hit) + ')';
   if (sk === 'pendulum') return 'pendulum_arm(' + n(sh.x, 0.5) + ', ' + n(sh.y, 0.15) + ', ' + n(sh.r, 0.6) + ', ' + n(sh.period, 3) + ', ' + q(sh.label || '') + ', ' + q(sh.color || 'amber') + ', ' + actionToSPL(sh.on_hit) + ')';
+  if (sk === 'toggle') return 'pad_toggle(' + n(sh.x, 0.1) + ', ' + n(sh.y, 0.1) + ', ' + n(sh.w, 0.16) + ', ' + n(sh.h, 0.1) + ', ' + q(sh.label || 'ON') + ', ' + q(sh.color || 'amber') + ', ' + q(sh.key || 'flag') + ', ' + actionToSPL(sh.on_tap) + ')';
+  if (sk === 'grid') return 'step_grid(' + n(sh.x, 0.05) + ', ' + n(sh.y, 0.15) + ', ' + n(sh.w, 0.9) + ', ' + n(sh.h, 0.6) + ', ' + ((sh.rows | 0) || 4) + ', ' + ((sh.cols | 0) || 8) + ', ' + (sh.track | 0) + ', [' + (Array.isArray(sh.notes) ? sh.notes.join(', ') : '72, 69, 67, 64') + '], ' + q(sh.color || 'play') + ', ' + q(sh.key || 'grid') + ')';
   return 'draw_ring(0.5, 0.5, 0.3, "amber")';
 }
 
@@ -788,6 +800,7 @@ function extrasToSPL(opts) {
         const chs = r.chords.map((/** @type {number[]} */ c) => '[' + c.join(', ') + ']').join(', ');
         return '    on_beat_chord(' + (Number(r.every) || 4) + ', ' + (r.track | 0) + ', [' + chs + '])';
       }
+      if (r.action) return '    on_beat_action(' + (Number(r.every) || 4) + ', ' + actionToSPL(r.action) + ')';
       const t = targetToSPL(r.target);
       if (r.on === 'chord') return '    on_chord(' + q(r.match || 'any') + ', ' + t + ', ' + (Number(r.value) || 0.5) + ')';
       if (r.on === 'section') return '    on_section(' + q(r.match || 'ANY') + ', ' + t + ', ' + (Number(r.value) || 0.5) + ')';
@@ -860,6 +873,7 @@ async function applyCode(src) {
       state.automation = Array.isArray(room.automation) ? clone(room.automation) : [];
       state.reactions = Array.isArray(room.reactions) ? clone(room.reactions) : [];
       state.lesson = Array.isArray(room.lesson) ? clone(room.lesson) : [];
+      if (AA.sdk && AA.sdk.initVars && room.state) AA.sdk.initVars(room.state);
       if (AA.auto && state.automation.length) {
         for (const def of state.automation) {
           if (def && def.target && Array.isArray(def.points)) AA.auto.seedLane(def);

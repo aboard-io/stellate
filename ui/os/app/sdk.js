@@ -75,6 +75,10 @@ const state = {
   canvasFlashes: {},
   /** @type {Record<string, number>} */
   canvasCycles: {},
+  /** @type {any} */
+  canvasDrag: null,
+  /** @type {Record<string, any>} */
+  vars: {},
   lastKey: -1,
   lastKeyAt: 0,
   playedCount: 0,
@@ -83,6 +87,26 @@ const state = {
   lastSpecText: '',
   lastShareUrl: '',
 };
+
+/** Read/write declarative studio local state @param {string} key @param {any} [def] */
+function getVar(key, def) {
+  const k = String(key || '');
+  return Object.prototype.hasOwnProperty.call(state.vars, k) ? state.vars[k] : def;
+}
+/** @param {string} key @param {any} val */
+function setVar(key, val) {
+  const k = String(key || '');
+  if (!k) return;
+  state.vars[k] = val;
+  if (U.room && U.room.id && !U.room.busy) U.room.touches = (U.room.touches | 0) + 1;
+}
+/** Initialize studio local state from room.state @param {any} obj */
+function initVars(obj) {
+  state.vars = {};
+  if (obj && typeof obj === 'object' && !Array.isArray(obj)) {
+    for (const [k, v] of Object.entries(obj)) state.vars[k] = JSON.parse(JSON.stringify(v));
+  }
+}
 
 /** Stable string key for a ParamTarget @param {any} target */
 function targetKey(target) {
@@ -93,7 +117,7 @@ function targetKey(target) {
   return 'track:' + (target.track | 0) + ':' + p + ':' + (target.k | 0);
 }
 
-/** Resolve live song template tokens inside SDK text strings @param {unknown} raw */
+/** Resolve live song & studio state tokens inside SDK text strings @param {unknown} raw */
 function resolveText(raw) {
   const s = /** @type {any} */ (M.song || {});
   const tr = (s.tracks && s.tracks[U.track]) || { name: 'TRACK 1' };
@@ -108,7 +132,11 @@ function resolveText(raw) {
     .replace(/\{key\}/g, keyName)
     .replace(/\{scale\}/g, String(s.scale || 'MAJOR'))
     .replace(/\{track\}/g, String(tr.name || 'TRACK'))
-    .replace(/\{chord\}/g, chName);
+    .replace(/\{chord\}/g, chName)
+    .replace(/\{state\.([a-zA-Z0-9_]+)\}/g, (_, k) => {
+      const v = getVar(k, '');
+      return v == null ? '' : String(v);
+    });
 }
 
 /** Read a normalized 0..1 parameter value for SDK knobs, XY pads, and arrangement automation
@@ -331,7 +359,7 @@ const SEMANTIC_ALIASES = {
   filter: 'cutoff', filter_cutoff: 'cutoff', resonance: 'res', volume: 'level', reverb: 'send', delay: 'send', tempo: 'bpm',
 };
 
-const VALID_SHAPES = ['line', 'ring', 'text', 'circle', 'rect', 'tri', 'dot', 'orbit', 'pendulum'];
+const VALID_SHAPES = ['line', 'ring', 'text', 'circle', 'rect', 'tri', 'dot', 'orbit', 'pendulum', 'toggle', 'grid'];
 
 /** Find closest matching valid identifier @param {string} raw @param {string[]} list */
 function closestMatch(raw, list) {
@@ -493,15 +521,125 @@ function autoFixSource(src, errors) {
   return { src: out, fixed };
 }
 
-// ======================================================================= MUSICAL ACTION EXECUTOR & DECLARATIVE REACTIVE ENGINE
-/** Execute a musical SDK action (from canvas tap/hit or reactive rule) @param {any} action @param {string} [flashId] */
+// ======================================================================= STATEFUL STEP GRID & UNDO-SAFE SONG-WRITING ACTIONS
+/** Read or initialize a rows*cols boolean grid stored under state.vars[key]
+ * @param {string} key @param {number} rows @param {number} cols @returns {number[]} */
+function getGrid(key, rows, cols) {
+  const k = String(key || 'grid');
+  const n = Math.max(1, (rows | 0) * (cols | 0));
+  const cur = state.vars[k];
+  if (Array.isArray(cur) && cur.length === n) return cur;
+  const arr = new Array(n).fill(0);
+  // Seed a musical glider/pattern on first access when empty
+  if (Array.isArray(cur)) {
+    for (let i = 0; i < Math.min(cur.length, n); ++i) arr[i] = cur[i] ? 1 : 0;
+  } else if (rows >= 3 && cols >= 4) {
+    arr[0 * cols + 1] = 1; arr[1 * cols + 2] = 1;
+    arr[2 * cols + 0] = 1; arr[2 * cols + 1] = 1; arr[2 * cols + 2] = 1;
+  }
+  state.vars[k] = arr;
+  return arr;
+}
+
+/** Toggle a single cell in a stateful step_grid @param {string} key @param {number} r @param {number} c @param {number} rows @param {number} cols */
+function toggleGridCell(key, r, c, rows, cols) {
+  const g = getGrid(key, rows, cols);
+  const idx = clamp(r | 0, 0, rows - 1) * cols + clamp(c | 0, 0, cols - 1);
+  g[idx] = g[idx] ? 0 : 1;
+  if (U.room && U.room.id && !U.room.busy) U.room.touches = (U.room.touches | 0) + 1;
+  return !!g[idx];
+}
+
+/** Evolve a toroidal musical Game of Life step_grid by one generation
+ * @param {string} key @param {number} rows @param {number} cols */
+function evolveGrid(key, rows, cols) {
+  const R = Math.max(2, rows | 0), CC = Math.max(2, cols | 0);
+  const g = getGrid(key, R, CC);
+  const next = new Array(R * CC).fill(0);
+  let alive = 0;
+  for (let r = 0; r < R; ++r) {
+    for (let c = 0; c < CC; ++c) {
+      let nb = 0;
+      for (let dr = -1; dr <= 1; ++dr) {
+        for (let dc = -1; dc <= 1; ++dc) {
+          if (!dr && !dc) continue;
+          const nr = (r + dr + R) % R, nc = (c + dc + CC) % CC;
+          if (g[nr * CC + nc]) nb++;
+        }
+      }
+      const on = g[r * CC + c] ? (nb === 2 || nb === 3 ? 1 : 0) : (nb === 3 ? 1 : 0);
+      next[r * CC + c] = on;
+      alive += on;
+    }
+  }
+  // Keep music alive: if extinct or stagnant, re-seed a classic glider shifted by generation
+  const same = next.every((v, i) => v === g[i]);
+  if (alive === 0 || same) {
+    const gen = ((getVar(key + '_gen', 0) | 0) + 1);
+    next.fill(0);
+    const ox = gen % CC;
+    next[0 * CC + ((ox + 1) % CC)] = 1;
+    next[1 * CC + ((ox + 2) % CC)] = 1;
+    next[(Math.min(2, R - 1)) * CC + (ox % CC)] = 1;
+    next[(Math.min(2, R - 1)) * CC + ((ox + 1) % CC)] = 1;
+    next[(Math.min(2, R - 1)) * CC + ((ox + 2) % CC)] = 1;
+  }
+  state.vars[String(key || 'grid')] = next;
+  setVar(key + '_gen', (getVar(key + '_gen', 0) | 0) + 1);
+  return next;
+}
+
+/** Undo-safe commit of a stateful step_grid into a track's active pattern
+ * @param {string} key @param {number} track @param {number[]} notes @param {number} [rows] @param {number} [cols] */
+function commitGrid(key, track, notes, rows, cols) {
+  const Doc = window.S88Doc, Ops = window.S88Ops;
+  const ti = clamp(track | 0, 0, Math.max(0, (M.song.tracks || []).length - 1));
+  const tr = M.song.tracks && M.song.tracks[ti];
+  if (!tr || !Doc || !Ops) return 0;
+  const pi = A.patternIndex ? A.patternIndex(ti) : (tr.cur | 0);
+  const pat = tr.patterns && tr.patterns[pi];
+  if (!pat) return 0;
+  const R = rows || (Array.isArray(notes) && notes.length ? notes.length : 4);
+  const g = state.vars[String(key || 'grid')];
+  const CC = cols || (Array.isArray(g) && R ? Math.max(1, Math.floor(g.length / R)) : 8);
+  const grid = getGrid(key, R, CC);
+  const patLen = Math.max(1, pat.len || 16);
+  const stepSpan = Math.max(1, Math.floor(patLen / CC));
+  /** @type {Note[]} */
+  const out = [];
+  for (let c = 0; c < CC; ++c) {
+    for (let r = 0; r < R; ++r) {
+      if (!grid[r * CC + c]) continue;
+      const midi = Array.isArray(notes) && notes[r] != null ? clamp(notes[r] | 0, 24, 108) : scaleMidi((R - 1 - r) * 2, 4);
+      out.push({ s: (c * stepSpan) % patLen, n: midi, l: Math.max(1, Math.min(2, stepSpan)), v: 104 });
+    }
+  }
+  Doc.dispatch([Ops.set(['tracks', ti, 'patterns', pi, 'notes'], out)], { label: 'COMMIT GRID' });
+  if (U.room && U.room.id && !U.room.busy) U.room.touches = (U.room.touches | 0) + 1;
+  Host.say('COMMITTED ' + out.length + ' NOTES TO ' + (tr.name || ('TRACK ' + (ti + 1))));
+  return out.length;
+}
+
+/** Execute a musical, stateful, or undo-safe song-writing SDK action @param {any} action @param {string} [flashId] */
 function runAction(action, flashId) {
   if (!action) return;
   if (Array.isArray(action)) { for (const a of action) runAction(a, flashId); return; }
   if (typeof action !== 'object') return;
   if (flashId) state.canvasFlashes[flashId] = Host.now();
   const kind = String(action.do || '');
-  if (kind === 'note') {
+  const Doc = window.S88Doc, Ops = window.S88Ops;
+  if (kind === 'all' && Array.isArray(action.actions)) {
+    for (const sub of action.actions) runAction(sub, flashId);
+  } else if (kind === 'set') {
+    setVar(String(action.key || ''), action.value);
+  } else if (kind === 'toggle') {
+    setVar(String(action.key || ''), !getVar(String(action.key || ''), false));
+  } else if (kind === 'cycle' && Array.isArray(action.values) && action.values.length) {
+    const k = String(action.key || '');
+    const cur = getVar(k, action.values[0]);
+    const idx = action.values.indexOf(cur);
+    setVar(k, action.values[(idx + 1) % action.values.length]);
+  } else if (kind === 'note') {
     playNote(action.track | 0, clamp((action.midi | 0) || 60, 24, 108), clamp((action.vel | 0) || 104, 1, 127), (action.ms | 0) || 280);
   } else if (kind === 'scale_note') {
     const midi = scaleMidi(action.degree | 0, action.oct != null ? (action.oct | 0) : 4);
@@ -513,6 +651,51 @@ function runAction(action, flashId) {
     paramSet(action.target, Number(action.value));
   } else if (kind === 'cmd' && action.cmd && C.get(String(action.cmd))) {
     C.exec(String(action.cmd), action.args || {});
+  } else if (kind === 'write_note' && Doc && Ops) {
+    const ti = clamp(action.track | 0, 0, Math.max(0, (M.song.tracks || []).length - 1));
+    const tr = M.song.tracks && M.song.tracks[ti];
+    if (!tr) return;
+    const pi = A.patternIndex ? A.patternIndex(ti) : (tr.cur | 0);
+    const pat = tr.patterns && tr.patterns[pi];
+    if (!pat) return;
+    const step = clamp(action.step | 0, 0, Math.max(0, (pat.len || 16) - 1));
+    const midi = clamp((action.midi | 0) || 60, 24, 108);
+    const dur = Math.max(1, (action.len | 0) || 1);
+    const vel = clamp((action.vel | 0) || 104, 1, 127);
+    const cur = (pat.notes || []).slice();
+    const exists = cur.findIndex((/** @type {Note} */ q) => q.s === step && q.n === midi);
+    if (exists >= 0) cur.splice(exists, 1);
+    else { cur.push({ s: step, n: midi, l: dur, v: vel }); playNote(ti, midi, vel, 220); }
+    Doc.dispatch([Ops.set(['tracks', ti, 'patterns', pi, 'notes'], cur)], { label: 'WRITE NOTE' });
+    if (U.room && U.room.id && !U.room.busy) U.room.touches = (U.room.touches | 0) + 1;
+  } else if (kind === 'write_chord') {
+    const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
+    const pi = Math.max(0, action.prog | 0);
+    const progs = M.song && Array.isArray(M.song.progs) ? M.song.progs : [];
+    const chs = (progs[pi] && Array.isArray(progs[pi].chords)) ? progs[pi].chords : [];
+    const deg = typeof action.degree === 'string' ? action.degree.toUpperCase() : ROMAN[((action.degree | 0) % 7 + 7) % 7];
+    const q = String(action.quality || 'MAJ').toUpperCase();
+    if (C.get('chord.add') && progs[pi]) {
+      C.exec('chord.add', { p: pi, i: chs.length - 1, chord: { deg, q, inv: 0, beats: 4 } });
+    }
+    if (U.room && U.room.id && !U.room.busy) U.room.touches = (U.room.touches | 0) + 1;
+  } else if (kind === 'write_auto' && AA.auto && action.target) {
+    const lane = AA.auto.ensureLane(action.target);
+    if (lane && C.get('auto.point')) {
+      C.exec('auto.point', { id: lane.id, bar: Number(action.bar) || 0, val: clamp(Number(action.value) || 0.5, 0, 1), curve: String(action.curve || 'linear') });
+    }
+    if (U.room && U.room.id && !U.room.busy) U.room.touches = (U.room.touches | 0) + 1;
+  } else if (kind === 'clear_pat' && Doc && Ops) {
+    const ti = clamp(action.track | 0, 0, Math.max(0, (M.song.tracks || []).length - 1));
+    const tr = M.song.tracks && M.song.tracks[ti];
+    if (!tr) return;
+    const pi = A.patternIndex ? A.patternIndex(ti) : (tr.cur | 0);
+    Doc.dispatch([Ops.set(['tracks', ti, 'patterns', pi, 'notes'], [])], { label: 'CLEAR PATTERN' });
+    if (U.room && U.room.id && !U.room.busy) U.room.touches = (U.room.touches | 0) + 1;
+  } else if (kind === 'commit_grid') {
+    commitGrid(String(action.key || 'grid'), action.track | 0, Array.isArray(action.notes) ? action.notes : [], action.rows | 0, action.cols | 0);
+  } else if (kind === 'evolve_grid') {
+    evolveGrid(String(action.key || 'grid'), (action.rows | 0) || 4, (action.cols | 0) || 8);
   }
 }
 
@@ -724,10 +907,13 @@ function llmSpec() {
     'canvas_view(title, [shapes...]) accepts any mix of:',
     '- pad_circle(cx, cy, r, label, color, on_tap) | pad_rect(x, y, w, h, label, color, on_tap)',
     '- pad_tri(x1, y1, x2, y2, x3, y3, label, color, on_tap)',
+    '- pad_toggle(x, y, w, h, label, color, state_key, on_tap) | step_grid(x, y, w, h, rows, cols, track, notes_list, color, state_key)',
     '- draw_line(x1, y1, x2, y2, color) | draw_ring(cx, cy, r, color) | draw_text(x, y, text, color)',
     '- drag_dot(x_target, y_target, label, color)',
-    '- orbit_dot(cx, cy, r, period_beats, label, color, on_hit) | pendulum_arm(cx, cy, len, period_beats, label, color, on_hit)',
-    'Actions (on_tap / on_hit): act_note(track, midi, vel), act_scale(track, deg, oct, vel), act_chord(track, [m1, m2, m3], vel), act_param(target, val), act_cmd(cmd, args)',
+    '- orbit_dot(cx, cy, r, period_beats, label, color, on_hit) | pendulum_arm(cx, cy, arm, period_beats, label, color, on_hit)',
+    'Perform Actions: act_note(track, midi, vel), act_scale(track, deg, oct, vel), act_chord(track, [m1, m2, m3], vel), act_param(target, val), act_cmd(cmd, args), act_all([a1, a2])',
+    'Studio State (declare state: { key: val } on room; interpolate with {state.key}): act_set(key, val), act_toggle(key), act_cycle(key, [v0, v1])',
+    'Undo-Safe Song-Writing Actions: act_write_note(track, step, midi, dur, vel), act_write_chord(prog, degree, quality), act_write_auto(target, bar, val, curve), act_clear_pat(track), act_commit_grid(key, track, notes), act_evolve_grid(key, rows, cols)',
     '',
     '## Golden Example (Copy This Structure)',
     '```spl',
@@ -820,6 +1006,8 @@ A.roomKinds.sdk = {
     state.xy = {};
     state.canvasFlashes = {};
     state.canvasCycles = {};
+    state.canvasDrag = null;
+    initVars(room.state);
     state.playedCount = 0;
     state.lastValidation = validateSpec(room);
     reactState.lastChord = '';
@@ -875,6 +1063,13 @@ AA.sdk = {
   VALID_SHAPES,
   state,
   reactState,
+  getVar,
+  setVar,
+  initVars,
+  getGrid,
+  toggleGridCell,
+  evolveGrid,
+  commitGrid,
   targetKey,
   resolveText,
   paramGet,

@@ -1,0 +1,51 @@
+# @title BANDSTAND LIVE
+# @about Pure-SPL Bandstand and Multiuser OST Jam Stage with spatial positioning, live cues, and mix console.
+# @icon pBand
+use "sdk"
+
+let room = {
+  title: "BANDSTAND LIVE",
+  surface: "sdk",
+  keep_song: true,
+  track: 1,
+  state: { cue: "GROOVE" },
+  layout: split_vw([
+    jam_bar(),
+    split_hw([
+      panel_col("SOUND STAGE · {state.cue}", "mB", sound_stage()),
+      split_vw([
+        panel_col("STAGE CUES & FORM", "amber", split_vw([
+          song_form(),
+          canvas_view("BAND CUES", [
+            pad_rect(0.04, 0.16, 0.28, 0.68, "SWELL", "amber", act_all([
+              act_set("cue", "SWELL"),
+              act_param(track_knob(1, "cutoff", "FILTER"), 0.92),
+              act_param(track_knob(1, "send", "SPACE"), 0.80),
+              act_write_auto(track_knob(1, "send", "SPACE"), 4, 0.85, "exp")
+            ])),
+            pad_rect(0.36, 0.16, 0.28, 0.68, "GROOVE", "play", act_all([
+              act_set("cue", "GROOVE"),
+              act_param(track_knob(1, "cutoff", "FILTER"), 0.68),
+              act_param(track_knob(1, "send", "SPACE"), 0.32)
+            ])),
+            pad_rect(0.68, 0.16, 0.28, 0.68, "CLOSE", "mP", act_all([
+              act_set("cue", "CLOSE"),
+              act_param(track_knob(1, "cutoff", "FILTER"), 0.34),
+              act_param(track_knob(1, "send", "SPACE"), 0.15)
+            ]))
+          ])
+        ], [1, 2])),
+        panel_col("BAND MIXER", "mG", mixer_strip([0, 1, 2, 3])),
+        panel_col("SPACE AUTOMATION", "amber", auto_lane(track_knob(1, "send", "SPACE")))
+      ], [2, 2, 2])
+    ], [3, 2])
+  ], [1, 13]),
+  automation: [
+    auto_curve(track_knob(1, "send", "SPACE"), [pt(0, 0.25, "smooth"), pt(4, 0.78, "exp"), pt(8, 0.35, "linear")])
+  ],
+  reactions: [
+    on_chord("minor", track_knob(1, "send", "SPACE"), 0.72),
+    on_section("CHORUS", track_knob(1, "cutoff", "FILTER"), 0.90)
+  ],
+  lesson: []
+}
