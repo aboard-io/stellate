@@ -25,6 +25,24 @@ struct CopySettings {
     DiscSettings disc {};
 };
 
+// The frames a copy wrote, in the order it wrote them, for a loop's inserts (LossInserts.h): each one's page, frame
+// and pass. Made off the audio thread the first time a song puts an insert on a loop. The copy pushes, the inserts take.
+struct LossJournal {
+    struct Entry { int32_t frame; int16_t page; uint16_t pass; };
+    std::vector<Entry> ring;
+    size_t mask = 0;
+    uint64_t head = 0, fed = 0, start = 0; // pushed, run through the inserts, and the first one of this run
+    void make(size_t frames) {
+        size_t n = 1;
+        while (n < frames) n <<= 1;
+        ring.assign(n, Entry {});
+        mask = n - 1;
+        head = fed = start = 0;
+    }
+    void push(int page, long frame, unsigned pass) { ring[head++ & mask] = { int32_t(frame), int16_t(page), uint16_t(pass) }; }
+    void clear() { start = fed = head; }
+};
+
 // Prepared beside the original take on the message thread. Only complete
 // generations cross a song boundary. Pass one shares its page with Latest.
 struct LossRecall {
@@ -60,6 +78,9 @@ public:
         reset();
     }
     void reset() {
+        if (journal) journal->clear();
+        for (auto& p : post_) p = {};
+        fadeLeft = 0;
         ++revision;
         motion.reset();
         page = -1;
@@ -88,6 +109,20 @@ public:
     const int16_t* latest(const int16_t* dry) const { return page < 0 ? dry : pages[page]; }
     unsigned generation = 0;
     float peak = 0;
+    // A loop's inserts (LossInserts.h): the journal its copy writes to, or none. Each frame the inserts give back is
+    // posted, so the level match is measured after them
+    LossJournal* journal = nullptr;
+    bool copying() const { return writing; }
+    int16_t* frameAt(int pg, long frame) const { return pages[pg] + 2 * frame; }
+    void post(int pg, long frame, unsigned ps, int16_t l, int16_t r) {
+        (void)frame;
+        if (pg < 0 || pg > 2) return;
+        auto& p = post_[pg];
+        if (uint16_t(ps) != p.pass || p.count >= length) return;
+        p.energy += double(l) * l + double(r) * r;
+        p.peak = std::max(p.peak, std::max(std::abs(float(l)), std::abs(float(r))) / 32767.f);
+        if (++p.count == length && pg == page && p.committed) measure(p);
+    }
 
     // Advance in recorded frames, independently of playback speed and direction.
     // A seek abandons partial work. A tempo change moves the head without
@@ -104,20 +139,29 @@ public:
         if (expected >= 1) expected -= 1;
         if (edge) {
             if (writing && written == len) {
+                seam(dry, len);
                 page = dest;
                 ++generation;
                 ++revision;
-                peak = peakNext;
                 if (generation == 1) originalEnergy = energyIn;
-                // Match RMS for listening only. Never lift noise by more than
-                // 12 dB or push a peak past full scale.
-                latestGain = energyOut > 0 && originalEnergy > 0 && peak > 0
-                    ? std::min({4.f, 1.f / peak, float(std::sqrt(originalEnergy / energyOut))}) : 1.f;
-                if (generation == 1) firstGain = latestGain;
+                auto& p = post_[dest];
+                p.committed = true;
+                if (journal && p.count == len) measure(p); // (the inserts gave this pass back already)
+                else {
+                    peak = peakNext;
+                    // Match RMS for listening only. Never lift noise by more than
+                    // 12 dB or push a peak past full scale.
+                    latestGain = energyOut > 0 && originalEnergy > 0 && peak > 0
+                        ? std::min({4.f, 1.f / peak, float(std::sqrt(originalEnergy / energyOut))}) : 1.f;
+                    if (generation == 1) firstGain = latestGain;
+                }
             }
             writing = settings.mode == 2 || !generation;
             if (!writing) return;
             dest = page < 0 ? 0 : page == 1 ? 2 : 1;
+            ++passNo;
+            post_[dest] = { 0, 0, 0, uint16_t(passNo), false };
+            length = len;
             written = 0;
             peakNext = 0;
             energyIn = energyOut = 0;
@@ -133,6 +177,7 @@ public:
             for (int ch = 0; ch < 2; ++ch) {
                 const int16_t v = converter.render(source, len, written, ch, mod);
                 pages[dest][2 * written + ch] = v;
+                if (ch && journal) journal->push(dest, written, passNo);
                 if (!generation) {
                     const double d = dry[2 * written + ch];
                     energyIn += d * d;
@@ -143,6 +188,24 @@ public:
         }
     }
     float gain(int listen) const { return listen == 3 ? firstGain : listen == 4 ? latestGain : 1.f; }
+    // ---- the seam: a new generation starts where the read head wraps, but it is not the last one shifted by nothing
+    // (a tape's wow moves it a few samples, an insert colours it), so going straight from the old one's last frame to
+    // the new one's first would click. For fadeFrames the old one is heard on, fading into the new. Its first frames
+    // are kept here, as the next pass writes over its page from the start; its last are still on the page.
+    static constexpr long fadeFrames = 256, keptFrames = 4 * fadeFrames; // (kept: as far as a 400% playback reads in the fade)
+    bool fading() const { return fadeLeft > 0; }
+    // the old generation's weight now (1 just after the seam), then a step on: once a sample, after reading
+    float fadeWeight() const { return fadeLen > 0 ? float(fadeLeft) / float(fadeLen) : 0.f; }
+    void fadeStep() { if (fadeLeft > 0) --fadeLeft; }
+    float fadeGain(int listen) const { return listen == 3 ? oldFirstGain : listen == 4 ? oldLatestGain : 1.f; }
+    int16_t readOld(const int16_t* dry, long len, long frame, int channel, int listen) const {
+        if (listen == 1) return dry[2 * frame + channel];
+        if ((listen == 2 || listen == 3) && oldGeneration) return pages[0][2 * frame + channel];
+        if (listen == 2 || listen == 3 || oldLatest == dry || oldLatest == pages[0] || !oldLatest) return (oldLatest ? oldLatest : dry)[2 * frame + channel];
+        if (frame < kept) return fadeHead[2 * frame + channel];
+        (void)len;
+        return oldLatest[2 * frame + channel];
+    }
     int16_t read(const int16_t* dry, long, long frame, int channel, int listen) const {
         if ((listen == 2 || listen == 3) && generation) return pages[0][2 * frame + channel];
         return (listen == 1 ? dry : latest(dry))[2 * frame + channel];
@@ -210,6 +273,34 @@ private:
             return int16_t(std::clamp(std::lround(v), -32768L, 32767L));
         }
     } converter;
+    void seam(const int16_t* dry, long len) {
+        oldLatest = latest(dry);
+        oldGeneration = generation;
+        oldFirstGain = firstGain;
+        oldLatestGain = latestGain;
+        fadeLen = std::min(fadeFrames, len / 4);
+        fadeLeft = fadeLen;
+        kept = std::min(keptFrames, len);
+        if (oldLatest != dry && oldLatest != pages[0]) std::copy(oldLatest, oldLatest + 2 * kept, fadeHead);
+    }
+    int16_t fadeHead[2 * keptFrames] {};
+    long kept = 0;
+    const int16_t* oldLatest = nullptr;
+    unsigned oldGeneration = 0;
+    float oldFirstGain = 1, oldLatestGain = 1;
+    long fadeLen = 0, fadeLeft = 0;
+    struct Post { double energy = 0; float peak = 0; long count = 0; uint16_t pass = 0; bool committed = false; };
+    // the level match from what the inserts gave back (bumps the revision: the pass saved again)
+    void measure(const Post& p) {
+        peak = p.peak;
+        latestGain = p.energy > 0 && originalEnergy > 0 && peak > 0
+            ? std::min({4.f, 1.f / peak, float(std::sqrt(originalEnergy / p.energy))}) : 1.f;
+        if (generation == 1) firstGain = latestGain;
+        ++revision;
+    }
+    Post post_[3];
+    unsigned passNo = 0; // (counts the passes begun: a frame the inserts give back is posted to its own)
+    long length = 0;
     int16_t* pages[3] {};
     int page = -1, dest = 0;
     bool writing = false;

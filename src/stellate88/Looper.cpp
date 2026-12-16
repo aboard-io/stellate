@@ -402,7 +402,20 @@ void Looper::process(const Ctx& c, const float* inL, const float* inR, float* co
                 return a + (sample(f1) - a) * fr;
             };
             const float gain = l.memory.gain(bus.copy.listen);
-            const float vl = read(0) * gain, vr = read(1) * gain;
+            float vl = read(0) * gain, vr = read(1) * gain;
+            if (l.memory.fading()) { // (a new generation at the seam: the old one heard on, fading into it)
+                const auto old = [&](int channel) {
+                    const auto sample = [&](long frame) {
+                        return f16(l.memory.readOld(l.buf, l.len, frame, channel, bus.copy.listen));
+                    };
+                    const float a = sample(f0);
+                    return (a + (sample(f1) - a) * fr) * l.memory.fadeGain(bus.copy.listen);
+                };
+                const float w = l.memory.fadeWeight();
+                vl += (old(0) - vl) * w;
+                vr += (old(1) - vr) * w;
+                l.memory.fadeStep();
+            }
             if (!bus.silent && !bus.monitor) {
                 oL[i] += vl * l.level;
                 oR[i] += vr * l.level;

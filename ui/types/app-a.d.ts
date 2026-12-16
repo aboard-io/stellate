@@ -460,7 +460,7 @@ interface BlocksParts {
 
 // ======================================================================= desk.js: the MXA-88 desk
 /** what an insert command addresses: a track's slots ({t, slot}), a GROUP's ({g, slot}) or a pad's one ({t, pad, slot 0}) */
-interface InsWhere { t?: number; g?: number | null; pad?: number | null; slot?: number }
+interface InsWhere { t?: number; g?: number | null; pad?: number | null; loss?: number | null; slot?: number }
 /** a pad's strip, every value filled in */
 interface FullPadStrip { level: number; pan: number; sends: number[]; sendPre: number[]; insert: Insert | null; eq: EqSettings | null }
 /** a KEY's choice: a track (-1 itself), a pad of it (-1 the whole track), its name */

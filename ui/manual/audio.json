@@ -102,6 +102,11 @@
       "cmds": ["loss.age"]
     },
     {
+      "name": "INSERTS ON A LOOP",
+      "where": "Loss Studio, Machine, under the settings",
+      "text": "Each loop takes up to three inserts. They run on every copy, so a filter or a drive builds up pass by pass. The first one added to a loop on Freeze turns Recopy on. Choose None to take one off. Inserts run in recorded time, so their delays and LFOs are on the tape and follow its playback speed. A LIMITER's look-ahead is given back, so the loop does not drift."
+    },
+    {
       "name": "A THREE-BEAT WAVE",
       "where": "Loss Studio, LFO",
       "text": "Record a four-beat loop. Set the LFO to Feedback, 40% and three beats. Turn on RECOPY. Listen for the softest moment. On pass four the wave starts where it began, but the sound carries all three previous passes. FREEZE holds the sound. RESTART returns the clock to its starting phase and keeps the copies.",

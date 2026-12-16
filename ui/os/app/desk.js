@@ -33,17 +33,26 @@ const padGen = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => {
 const groupGen = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => groups(c.s).length ? { g: rnd(r, groups(c.s).length) } : null;
 /** @type {(c: CommandCtx) => [string, CommandArgs] | null} */
 const groupNeeds = c => groups(c.s).length ? null : ['group.add', {}];
-// what an insert command addresses: a track's slots ({t, slot}), a GROUP's ({g, slot}) or a pad's one ({t, pad, slot 0})
-A.insList = (s, a) => a.g != null ? ((groupOf(s, a.g) || {}).inserts || []) : a.pad != null ? (() => { const x = A.padStrip(s.tracks[/** @type {number} */ (a.t)], /** @type {number} */ (a.pad)).insert; return x && x.type !== 'OFF' ? [x] : []; })() : A.inserts(s.tracks[/** @type {number} */ (a.t)] || /** @type {Track} */ ({}));
+// what an insert command addresses: a track's slots ({t, slot}), a GROUP's ({g, slot}), a pad's one ({t, pad, slot 0})
+// or a Loss Studio loop's ({loss, slot}: run over each copy of it)
+const lossOk = (/** @type {CommandArgs} */ a) => Number.isInteger(a.loss) && a.loss >= 0 && a.loss < 4;
+A.insList = (s, a) => a.loss != null ? (lossOk(a) && s.loss?.[a.loss]?.inserts) || [] : a.g != null ? ((groupOf(s, a.g) || {}).inserts || []) : a.pad != null ? (() => { const x = A.padStrip(s.tracks[/** @type {number} */ (a.t)], /** @type {number} */ (a.pad)).insert; return x && x.type !== 'OFF' ? [x] : []; })() : A.inserts(s.tracks[/** @type {number} */ (a.t)] || /** @type {Track} */ ({}));
 A.insMax = a => a.pad != null ? 1 : M.MAX_INSERTS || 3;
-A.insOwner = (c, a) => a.g != null ? okGroup(c, a) : a.pad != null ? okPad(c, a) : !!c.s.tracks[/** @type {number} */ (a.t)];
+A.insOwner = (c, a) => a.loss != null ? lossOk(a) : a.g != null ? okGroup(c, a) : a.pad != null ? okPad(c, a) : !!c.s.tracks[/** @type {number} */ (a.t)];
 A.insOps = (s, a, fn) => {
+  if (a.loss != null) {
+    const list = Array.from({ length: 4 }, (_, i) => s.loss?.[i] || {}), k = /** @type {number} */ (a.loss);
+    const next = fn((list[k].inserts || []).map((/** @type {Insert} */ q) => Object.assign({}, q))).slice(0, 3);
+    list[k] = { ...list[k], inserts: next };
+    if (!next.length) delete list[k].inserts;
+    return [O.set(['loss'], list)];
+  }
   if (a.g != null) return groupOps(s, a.g, x => { x.inserts = fn((x.inserts || []).map((/** @type {Insert} */ q) => Object.assign({}, q))).slice(0, 3); });
   const t = /** @type {number} */ (a.t); // (a pad's or a track's)
   if (a.pad != null) return padOps(s, t, a.pad, st => { st.insert = fn(A.insList(s, a).map(q => Object.assign({}, q)))[0] || null; });
   return A.insertOps(t, fn);
 };
-A.insName = (s, a) => a.g != null ? (groupOf(s, a.g) || {}).name || 'GROUP' : a.pad != null ? A.padName(s.tracks[/** @type {number} */ (a.t)], a.pad) : (s.tracks[/** @type {number} */ (a.t)] || {}).name || '';
+A.insName = (s, a) => a.loss != null ? 'LOOP ' + (a.loss + 1) : a.g != null ? (groupOf(s, a.g) || {}).name || 'GROUP' : a.pad != null ? A.padName(s.tracks[/** @type {number} */ (a.t)], a.pad) : (s.tracks[/** @type {number} */ (a.t)] || {}).name || '';
 // the strip MIX's insert panel edits: the track selected, or a GROUP or a pad picked on its strip
 A.deskSel = () => { const x = U.mix.sel, s = M.song; if (x && x.g != null && groupOf(s, x.g)) return { g: x.g }; if (x && x.pad != null && x.t === U.track && isDrum(s.tracks[x.t])) return { t: x.t, pad: x.pad }; return { t: U.track }; };
 // ---- the KEY (section 35): what a COMPRESSOR or NOISE GATE listens to: itself, another track, a kit's pad
@@ -110,6 +119,7 @@ A.remapInserts = (s, change) => {
     (tr.kit || []).forEach((pd, p) => single(['tracks', t, 'kit', p, 'strip', 'insert'], pd?.strip?.insert));
   });
   groups(s).forEach((g, i) => chain(['groups', i, 'inserts'], g.inserts || []));
+  (s.loss || []).forEach((r, k) => { if (r?.inserts) chain(['loss', k, 'inserts'], r.inserts); });
   return ops;
 };
 A.remapKeys = window.S88Edits.keyRemap = (s, map) => A.remapInserts(s, x => {

@@ -7,7 +7,9 @@ window.studioReady=(async()=>{
   const from=new URLSearchParams(location.search).get('from');
   await Promise.all([M.ready,K.studioStyles(),L.presetsReady('kits')]);
   Doc.load(A.INIT.song());
-  let dirty=true,k=0,tab='sends',message='',source='',busy=false,files=[],changed=false;
+  let dirty=true,k=0,tab='sends',message='',source='',busy=false,files=[],changed=false,slot=0,tools=false;
+  // A loop's inserts use the desk's insert commands. Fetch them in the background.
+  A.loadStudioTools().then(()=>{tools=true;dirty=true;}).catch(()=>{});
   const surface=K.studio('loss',meta.title,()=>dirty=true,()=>Doc.seal());
   const {row,btn,text,grid}=surface;
   const decks=[0,1,2,3];
@@ -138,6 +140,31 @@ window.studioReady=(async()=>{
     text(files.length?'Saved experiments':'No saved experiments yet.');
     grid(files.map((file,i)=>btn('file'+i,file.name,()=>replace(()=>openFile(file)),null,locked)),2);
   }
+  // Up to three inserts on the loop, run on every copy. A slot more adds one. None takes one off.
+  function inserts() {
+    if (!tools) return text('Loading inserts...');
+    const D=window.S88D,a={loss:k},list=A.insList(M.song,a),types=D.INSERTS.slice(1,9); // (the desk's first eight)
+    slot=Math.min(slot,Math.max(0,list.length-1));
+    text('Inserts change each copy, so their sound builds pass by pass.','g12');
+    surface.pickers(list.concat(list.length<3?[null]:[]).map((it,i)=>({id:'insert'+i,
+      label:it?(i+1)+' '+it.type:'Add insert',values:['None',...types],chosen:it?types.indexOf(it.type)+1:0,n:3,
+      options:{icon:'down',tip:it?'Insert '+(i+1)+' / '+it.type:'Add an insert to loop '+(k+1)},
+      set:v=>{
+        const freeze=!M.song.loss?.[k]?.copy;
+        if (!v) {if (it) C.exec('insert.remove',{...a,slot:i});}
+        else if (it) C.exec('insert.type',{...a,slot:i,value:D.INSERTS.indexOf(types[v-1])});
+        else C.exec('insert.add',{...a,type:types[v-1]});
+        slot=i; changed=true;
+        if (!it && v && !i && freeze) message='Recopy is on so each pass runs through the insert.';
+      }})));
+    const it=list[slot];
+    if (!it) return;
+    const knobs=D.insertParams(it,M.song).slice(0,4).map((q,p)=>{
+      const b=C.bind('insert.param',{...a,slot,k:p},{label:q.label,min:q.min??0,max:q.max??100,def:q.def});
+      return {id:'insertKnob'+p,...b,valueText:b.fmt?b.fmt(b.get()):String(b.get())};
+    });
+    grid(knobs,2,33);
+  }
   function controls(items) {
     surface.optionBank(items.map(item=>({...item,id:'set-'+item.key,...A.lossOption(k,item,true)})));
   }
@@ -249,6 +276,7 @@ window.studioReady=(async()=>{
         r.copy===1?'Once makes a single copy. Recopy feeds each pass back in.':
         machine.listenFor);
       controls(A.lossControls(k).filter(o=>!tape || (o.key!=='playback' && o.key!=='speed')));
+      inserts();
       if (l.generation) row([btn('reset','Discard copies',async()=>{
         const i=k;
         if (await surface.ask('Keep only the original recording on loop '+(i+1)+'?','Discard')) {

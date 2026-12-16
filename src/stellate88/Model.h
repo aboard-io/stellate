@@ -841,6 +841,9 @@ struct LossRoute {
     FilmSettings film {};
     DiscSettings disc {};
     bool linear = true;
+    // its inserts (LossInserts.h): run over each generation as it is copied ("inserts", missing: none)
+    std::array<InsertSlot, maxInserts> inserts;
+    int nInserts = 0;
 };
 
 struct Song {

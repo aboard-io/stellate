@@ -321,7 +321,8 @@ function build(M) {
       reflections:int(0,100,40), damping:int(0,100,40), axis:int(0,3,0), stock:int(0,2,0), playback:int(25,400,100), speed:int(188,3000,750), bias:int(-100,100,0),
       wear:int(0,100,15), drive:int(0,100,25), hiss:int(0,100,10), wow:int(0,100,10), flutter:int(0,100,10),
       dropout:int(0,100,0), seed:int(0,65535,88), copy:int(0,2,0), listen:int(0,4,0), hz:int(0,192000,0), bits:int(2,16,16), linear:bit(1),
-      on: bit(0), monitor: bit(0), solo: bit(0), bypass: bit(0), grid: int(4, 16, 16), length: int(1, 64, 16), inputSteps: int(0, 64, 0) }), 0, 4),
+      on: bit(0), monitor: bit(0), solo: bit(0), bypass: bit(0), grid: int(4, 16, 16), length: int(1, 64, 16), inputSteps: int(0, 64, 0),
+      inserts: arr(insert, 0, 3) }), 0, 4), // (inserts: run over each copy of the loop, LossInserts.h)
     // THE LOOPER's loops saved with the song (section 61.5): loop k (0..3), its take (media), its length and where its
     // first frame falls (sixteenths), LEVEL and FADE (%), the track it plays through (-1 the master), stopped
     loops: arr(obj({ k: int(0, 3, 0), media: int(1, 0x7FFFFFFF, 1), steps: num(1, 1 << 16, 16), at: num(0, 1 << 16, 0), level: num(0, 200, 100), fade: num(0, 100, 100), track: int(-1, 15, -1), stop: bit(0),

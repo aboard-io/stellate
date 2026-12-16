@@ -408,6 +408,53 @@ module.exports = (H, assert) => {
       H.eng('stop'); H.engAudio(.05,0); Doc.load(start); H.frames(2);
     }
   };
+  T['looper: Loss Studio inserts on loop 2: one undo step with Recopy, saved and reloaded, heard on each copy'] = async () => {
+    await H.ready;
+    const start=H.V.clone(M.song), input=M.audioInput, Doc=window.S88Doc;
+    try {
+      H.eng('stop'); H.engAudio(.04,0);
+      M.audioInput=()=>{throw Error('A track capture requested the microphone');};
+      await run('loss.send',{t:0,k:1,value:100});
+      assert(!M.song.loss[1].copy,'a loop starts on Freeze');
+      const before=H.V.clone(M.song.loss);
+      assert(C.exec('insert.add',{loss:1,type:'FILTER'}),C.whyNot('insert.add',{loss:1,type:'FILTER'}));
+      assert.deepStrictEqual(M.song.loss[1].inserts.map(x=>x.type),['FILTER']);
+      assert.strictEqual(M.song.loss[1].copy,2,'the first insert on a frozen loop turns Recopy on');
+      assert(!M.song.loss[0].inserts,'loop 1 untouched');
+      await run('insert.param',{loss:1,slot:0,k:0,value:30});
+      assert.strictEqual(M.song.loss[1].inserts[0].p[0],30);
+      assert(C.exec('insert.add',{loss:1,type:'DRIVE'}) && M.song.loss[1].inserts.length===2);
+      assert.deepStrictEqual(window.S88Schema.validate(M.song),[]);
+      // saved with the song and back
+      const back=await H.L.songFromPNG(await H.L.songPNG('LOSS INSERTS'));
+      assert.deepStrictEqual(back.loss[1].inserts,M.song.loss[1].inserts,'the inserts saved and read back');
+      assert.deepStrictEqual(window.S88Schema.validate(back),[]);
+      A.setSong(back); H.frames(2);
+      assert.deepStrictEqual(M.song.loss[1].inserts.map(x=>x.type),['FILTER','DRIVE'],'and loaded');
+      C.exec('edit.undo'); C.exec('edit.undo');
+      Doc.load(H.V.clone(start)); await run('loss.send',{t:0,k:1,value:100});
+      assert(C.exec('insert.add',{loss:1,type:'FILTER'}));
+      C.exec('edit.undo');
+      assert.deepStrictEqual(M.song.loss,before,'one undo takes the insert and Recopy away together');
+      // the engine copies through it: a loop through a high-pass loses its level pass by pass, one without does not
+      for (const k of [0,1]) { await run('loss.send',{t:0,k,value:100}); await run('loss.grid',{k}); await run('loss.length',{k,value:4}); }
+      await run('insert.add',{loss:1,type:'FILTER'});
+      await run('insert.mode',{loss:1,slot:0,value:2}); await run('insert.param',{loss:1,slot:0,k:0,value:60}); // (a high-pass at 1.5 kHz)
+      H.engAudio(.03,0);
+      for (const k of [0,1]) await run('loop.rec',{k});
+      H.engAudio(.04,.7); H.engAudio(.84,.7);
+      for (const k of [0,1]) await run('loss.set',{k,key:'copy',value:2});
+      const peaks=[];
+      for (let i=0;i<8;i++) { H.engAudio(.3,0); await H.tick(2); peaks.push(M.looper.loops.slice(0,2).map(l=>+l.copyPeak.toFixed(3))); }
+      assert(A.loopOf(1).generation>=3 && A.loopOf(0).generation>=3,JSON.stringify(M.looper.loops.slice(0,2)));
+      const [plain,filtered]=[0,1].map(k=>peaks[peaks.length-1][k]);
+      assert(filtered<plain*.7,'the copies through the high-pass lose level, the others do not: '+JSON.stringify(peaks));
+    } finally {
+      M.audioInput=input;
+      for (let k=0;k<4;k++) await run('loop.clear',{k});
+      H.eng('stop'); H.engAudio(.05,0); Doc.load(start); H.frames(2);
+    }
+  };
   T['looper: group capture waits for the common grid and protects existing takes'] = async () => {
     await H.ready;
     const start=H.V.clone(M.song), input=M.audioInput;

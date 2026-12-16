@@ -434,7 +434,7 @@ function lossSurface(x, y, w, h) {
     tracks.forEach((tr, i) => { const lv = (tr.lossSends && tr.lossSends[k]) || 0;
       K.button('stu.l.from' + k + '.' + i, r.x + i * chw, cy, chw - 2, 14, { cmd: 'loss.send', args: { k, t: i, value: lv ? 0 : 100 }, label: '', icon: null, on: !!lv, col: G.TRACK[i % 8], tip: (lv ? 'Stop sending ' : 'Send ') + tr.name + (lv ? ' to loop ' : ' to loop ') + (k + 1) }); });
     // the loop: the recording, and under it each copy of it, fainter and lower as it goes
-    const wy = cy + 22, wh = Math.max(60, r.h - (wy - r.y) - 2 * K.ROW - 10);
+    const wy = cy + 22, wh = Math.max(60, r.h - (wy - r.y) - 3 * K.ROW - 10);
     G.well(r.x, wy, r.w, wh, 'well');
     const wv = waveOf(k, l), data = wv && wv.data, copies = Math.min(gen, 6), band = Math.floor(wh / (copies + 2)), mid0 = wy + band;
     for (let c = copies; c >= 0; --c) {
@@ -453,6 +453,15 @@ function lossSurface(x, y, w, h) {
     K.button('stu.l.age' + k, r.x + bw + 4, by, bw, K.H, { cmd: 'loss.age', args: a, label: 'AGE', icon: null });
     K.button('stu.l.reset' + k, r.x + 2 * (bw + 4), by, r.w - 2 * (bw + 4), K.H, { cmd: 'loss.reset', args: a, label: 'RESET', icon: null });
     K.slider('stu.l.lv' + k, r.x, by + K.ROW, r.w, K.H, Object.assign(C.bind('loop.level', a), { label: 'LEVEL', vw: 34, fmt: (/** @type {number} */ v) => v + '%' }));
+    // its inserts, run over each copy: a slot each, and one more to add (OFF takes one away)
+    const list = A.insList(M.song, { loss: k }), slots = Math.min(3, list.length + 1), sw = Math.floor((r.w - 4 * (slots - 1)) / slots);
+    for (let i = 0; i < slots; ++i) {
+      const it = list[i], at = { loss: k, slot: i };
+      K.pick('stu.l.ins' + k + '.' + i, r.x + i * (sw + 4), by + 2 * K.ROW, sw, K.H, { cmd: it ? 'insert.type' : 'insert.add', args: it ? at : { loss: k, type: 'FILTER' },
+        opts: A.effectOptions(D.INSERTS), get: () => it ? Math.max(0, D.INSERTS.indexOf(it.type)) : -1, none: 'ADD',
+        tip: it ? 'Insert ' + (i + 1) + ' on loop ' + (k + 1) + ', run on every copy' : 'Add an insert that runs on every copy', cols: 4, menuW: 164,
+        set: (/** @type {number} */ v) => { if (!v) { if (it) C.exec('insert.remove', at); } else if (it) C.exec('insert.type', { ...at, value: v }); else C.exec('insert.add', { loss: k, type: D.INSERTS[v] }); } });
+    }
   }
 }
 })();

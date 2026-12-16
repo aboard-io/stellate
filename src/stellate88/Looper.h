@@ -121,6 +121,7 @@ public:
     bool hasContent() const;
     void status(LoopStatus* out) const;
     const Loop& loop(int k) const { return L[k]; }
+    LossMemory& memory(int k) { return L[k].memory; } // (a loop's inserts: Engine, LossInserts.h)
     int track(int k) const { return L[k].track; }
     void reset(); // every loop empty (the buffers kept)
     // a loop saved with the song, back: frames of stereo 16-bit at the engine's rate (copied in), steps long, its frame 0
