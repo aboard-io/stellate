@@ -1,0 +1,19 @@
+# @title Supersaw Soundboard
+# @about Surreal electro-acoustic hybrid: 7-voice detuned supersaw physically exciting a resonant spruce soundboard.
+use "instrument"
+
+let i = instrument("Supersaw Soundboard")
+part(i, "ss", "osc.supersaw", {detune: 32, mix: 0.85, level: 0.9, attack: 0.015, decay: 0.4, sustain: 0.82, release: 0.35}, [])
+part(i, "s1", "string.wave", {loss: 0.996, "bridge cutoff": 5200, strike: 0.16}, [])
+part(i, "bd", "body", {direct: 0.35}, [])
+part(i, "f", "filter.ladder", {cutoff: 2400, res: 0.25, drive: 1.5, envAmt: 2.2, envDecay: 0.35, keyTrack: 0.5}, [])
+part(i, "ch", "chorus.ens", {depth: 0.5, rate: 0.7, mix: 0.42}, [])
+excite(i, "ss", "s1")
+chain(i, ["s1", "bd", "f", "ch"])
+play(i, ["ss"], ["s1"], 0.25, 1.0, 0.08)
+i.gain = 0.85
+control(i, "CUTOFF", "Analog ladder cutoff", 0.55, [move("f", "cutoff", 160, 12000, "exp")])
+control(i, "DETUNE", "Supersaw unison spread", 0.45, [move("ss", "detune", 0, 100, "linear")])
+control(i, "RING", "String resonance decay", 0.65, [move("s1", "loss", 0.96, 0.999, "linear")])
+control(i, "CHORUS", "Ensemble width", 0.42, [move("ch", "mix", 0, 0.9, "linear")])
+design.instrument inst=json(i)

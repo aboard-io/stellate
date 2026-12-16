@@ -1027,7 +1027,7 @@ struct Net {
     double work = 0;
     std::vector<char> need, juncDone;
     // exciters sharing one port in series (Exciter::explicitEffort): the one that solves (or -1) and the explicit ones
-    struct Shared { int part, port, solver; int expl[4]; int nExpl; };
+    struct Shared { int part, port, solver; int expl[8]; int nExpl; };
     std::vector<Shared> shared;
     std::vector<char> inShared; // per exciter: played by its shared port, not alone
 
@@ -1106,13 +1106,13 @@ struct Net {
         shared.clear(); inShared.assign(ex.size(), 0);
         for (size_t i = 0; i < ex.size(); ++i) {
             if (ex[i].part < 0 || inShared[i]) continue;
-            Shared g{ ex[i].part, ex[i].port, -1, { -1, -1, -1, -1 }, 0 };
+            Shared g{ ex[i].part, ex[i].port, -1, { -1, -1, -1, -1, -1, -1, -1, -1 }, 0 };
             int n = 0;
             for (size_t k = i; k < ex.size(); ++k) if (ex[k].part == ex[i].part && ex[k].port == ex[i].port) ++n;
             if (n < 2) continue;
             for (size_t k = i; k < ex.size(); ++k) if (ex[k].part == ex[i].part && ex[k].port == ex[i].port) {
                 inShared[k] = 1;
-                if (ex[k].x->explicitEffort() && g.nExpl < 4) g.expl[g.nExpl++] = int(k);
+                if (ex[k].x->explicitEffort() && g.nExpl < 8) g.expl[g.nExpl++] = int(k);
                 else if (g.solver < 0) g.solver = int(k);
             }
             shared.push_back(g);

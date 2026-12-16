@@ -1,0 +1,24 @@
+# @title Bowed FM Bell
+# @about Surreal hybrid: through-zero FM metallic carrier coupled with a struck modal bar and wavefolder shimmer.
+use "instrument"
+
+let i = instrument("Bowed FM Bell")
+part(i, "b", "bus", {gain: 1}, [])
+part(i, "bar", "bar", {t60: 3.2}, [])
+part(i, "m", "mallet", {mass: 0.014, speed: 2.1}, [])
+part(i, "fm", "osc.fm", {ratio: 2.756, index: 4.2, feedback: 0.22, indexDecay: 0.9, indexSus: 0.18, level: 0.72, attack: 0.003, decay: 1.8, sustain: 0.25, release: 0.7}, [])
+part(i, "sh", "shaper.fold", {drive: 2.6, mix: 0.42, tone: 8500}, [])
+part(i, "ch", "chorus.ens", {depth: 0.48, rate: 0.85, mix: 0.4}, [])
+excite(i, "m", "bar")
+excite(i, "fm", "bar")
+excite(i, "fm", "b")
+radiate(i, "bar", "sh")
+radiate(i, "b", "sh")
+radiate(i, "sh", "ch")
+play(i, ["m", "fm"], [], 0.25, 1.0, 0.08)
+i.gain = 0.75
+control(i, "FM", "Through-zero bell index", 0.5, [move("fm", "index", 0.3, 12, "linear")])
+control(i, "FOLD", "Wavefolder shimmer", 0.42, [move("sh", "drive", 1, 10, "linear")])
+control(i, "DECAY", "Bar ring damping", 0.3, [move("bar", "t60", 0.2, 10.0, "exp")])
+control(i, "CHORUS", "Ensemble stereo shimmer", 0.4, [move("ch", "mix", 0, 0.9, "linear")])
+design.instrument inst=json(i)

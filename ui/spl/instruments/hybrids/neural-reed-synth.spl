@@ -1,0 +1,19 @@
+# @title Neural Reed Synth
+# @about Surreal hybrid: PlayerNet wind breath + Neural-DDSP harmonic reed driving a West-Coast wavefolder and resonant ladder.
+use "instrument"
+
+let i = instrument("Neural Reed Synth")
+part(i, "b", "bus", {gain: 1}, [])
+part(i, "pl", "player", {role: 2, pressure: 0.92, embouchure: 0.68, vibrato: 0.32, level: 0.55, attack: 0.025, decay: 0.15, sustain: 0.88, release: 0.22}, [])
+part(i, "dd", "ddsp", {program: 66, bright: 0.62, breath: 0.24, warmth: 0.55, vibrato: 0.3, level: 0.78, attack: 0.025, decay: 0.2, sustain: 0.88, release: 0.24}, [])
+part(i, "sh", "shaper.fold", {drive: 3.2, bias: 0.12, mix: 0.52, tone: 7800}, [])
+part(i, "f", "filter.ladder", {cutoff: 1600, res: 0.45, drive: 1.8, envAmt: 2.6, envDecay: 0.28, keyTrack: 0.55}, [])
+excite(i, "pl", "b")
+excite(i, "dd", "b")
+chain(i, ["b", "sh", "f"])
+play(i, ["pl", "dd"], [], 0.28, 1.0, 0.04)
+control(i, "FOLD", "West-Coast wavefolder bite", 0.45, [move("sh", "drive", 0.8, 11, "linear")])
+control(i, "CUTOFF", "Ladder filter cutoff", 0.5, [move("f", "cutoff", 140, 12000, "exp")])
+control(i, "BREATH", "Reed air & chiff", 0.3, [move("dd", "breath", 0.02, 0.85, "linear")])
+control(i, "VIB", "PlayerNet vibrato", 0.32, [move("pl", "vibrato", 0, 1, "linear")])
+design.instrument inst=json(i)

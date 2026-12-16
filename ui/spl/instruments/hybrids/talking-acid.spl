@@ -1,0 +1,21 @@
+# @title Talking Acid
+# @about Surreal hybrid: resonant TB-303 acid saw/pulse coupled directly through a morphing physical vocal tract.
+use "instrument"
+
+let i = instrument("Talking Acid")
+part(i, "o", "osc.blep", {wave: 0, pw: 0.35, level: 0.95, attack: 0.002, decay: 0.38, sustain: 0.45, release: 0.14}, [])
+part(i, "sub", "osc.blep", {wave: 1, detune: -1200, pw: 0.5, level: 0.45, attack: 0.002, decay: 0.42, sustain: 0.5, release: 0.15}, [])
+part(i, "vt", "tract", {}, [])
+part(i, "f", "filter.ladder", {cutoff: 520, res: 0.68, drive: 2.6, envAmt: 4.2, envDecay: 0.22, keyTrack: 0.4}, [])
+part(i, "sh", "shaper.fold", {drive: 2.2, mix: 0.32, tone: 7500}, [])
+excite(i, "o", "vt")
+excite(i, "sub", "vt")
+chain(i, ["vt", "f", "sh"])
+shapes(i, "vowel", "vt", [[0, "UW", 0], [0.25, "OW", 0], [0.5, "AA", 0], [0.75, "EH", 0], [1, "IY", 0]])
+play(i, ["o", "sub"], [], 0.3, 1.0, 0.02)
+i.gain = 1.4
+control(i, "VOWEL", "Morph the physical vocal tract from OO to EE", 0.5, [shape("vowel")])
+control(i, "CUTOFF", "Acid ladder cutoff", 0.4, [move("f", "cutoff", 90, 6000, "exp")])
+control(i, "RES", "Ladder squelch resonance", 0.68, [move("f", "res", 0.05, 0.94, "linear")])
+control(i, "FOLD", "West-Coast acid bite", 0.35, [move("sh", "drive", 1, 10, "linear")])
+design.instrument inst=json(i)

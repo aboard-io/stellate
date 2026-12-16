@@ -210,14 +210,18 @@ export async function verifySplSource(src, opts = {}) {
         compile.ok = false;
         compile.error = `line ${res.line}: ${res.error}`;
       } else {
-        const inst = capturedInst || session.vars.get('i');
-        if (!inst || !Array.isArray(inst.parts)) {
+        let inst = capturedInst || session.vars.get('i') || session.vars.get('k');
+        if (typeof inst === 'string') {
+          try { inst = JSON.parse(inst); } catch { /* keep raw */ }
+        }
+        if (!inst || (!Array.isArray(inst.parts) && !Array.isArray(inst.zones))) {
           compile.ok = false;
           compile.error = 'Instrument script did not build a valid instrument map.';
         } else {
           compile.details = {
             name: inst.instrument,
-            parts: inst.parts.length,
+            parts: Array.isArray(inst.parts) ? inst.parts.length : 0,
+            zones: Array.isArray(inst.zones) ? inst.zones.length : 0,
             joins: (inst.joins || []).length,
             controls: (inst.controls || []).map(c => c.name),
             range: inst.range || null,

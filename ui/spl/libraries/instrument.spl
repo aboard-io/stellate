@@ -66,6 +66,27 @@ end
 def shapes(i, name, p, points)
   push(i.lanes, {name: name, part: p, points: points, by: "control"})
 end
+# a radiator chain: links [a, b, c] so a -> b -> c (resonator or bus into filters/folders/chorus)
+def chain(i, ids)
+  let k = 0
+  while k + 1 < len(ids)
+    push(i.radiate, {from: ids[k], to: ids[k + 1]})
+    k = k + 1
+  end
+end
+
+# multi-zone kit (e.g. General MIDI Channel 10 Drum Kit): maps key ranges to child instruments
+def kit(name)
+  return {instrument: name, gain: 1, zones: [], range: [35, 81]}
+end
+def zone(k, lo, hi, inst, pitchHz)
+  let z = {lo: lo, hi: hi, inst: inst}
+  if pitchHz > 0
+    z.pitchHz = pitchHz
+  end
+  push(k.zones, z)
+end
+
 # the keys it is made for: tools/instrument_build.mjs tunes and checks these
 def keys_for(i, lo, hi)
   i.range = [lo, hi]

@@ -1,0 +1,8 @@
+# @title GM-128 Universal Synth
+# @about General MIDI 128 instrument loader built with BUILT v2 (change prog 0..127 for any GM sound).
+use "instrument"
+use "gm-bank"
+
+let prog = 0
+let i = gm_program(prog)
+design.instrument inst=json(i)

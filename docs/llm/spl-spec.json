@@ -196,6 +196,7 @@
           "bar",
           "board",
           "bore",
+          "bus",
           "drum",
           "duct",
           "plate",
@@ -210,6 +211,7 @@
         ],
         "exciters": [
           "bow",
+          "ddsp",
           "fold",
           "folds",
           "glottis",
@@ -218,6 +220,11 @@
           "jet.flute",
           "lips",
           "mallet",
+          "osc.blep",
+          "osc.fm",
+          "osc.noise",
+          "osc.supersaw",
+          "player",
           "plectrum",
           "reed",
           "tangent"
@@ -226,8 +233,12 @@
           "air",
           "bell",
           "body",
+          "chorus.ens",
+          "filter.ladder",
+          "filter.svf",
           "none",
-          "pickup"
+          "pickup",
+          "shaper.fold"
         ]
       },
       "joinHelpers": [
@@ -750,6 +761,29 @@
         "verse"
       ]
     },
+    "gm-bank": {
+      "uses": [
+        "instrument"
+      ],
+      "exports": [
+        "_b",
+        "_gm_bass",
+        "_gm_brass",
+        "_gm_chromatic",
+        "_gm_ensemble",
+        "_gm_fx_ethnic_perc",
+        "_gm_guitar",
+        "_gm_name",
+        "_gm_organ",
+        "_gm_piano",
+        "_gm_reed_pipe",
+        "_gm_strings",
+        "_gm_synth_lead",
+        "_gm_synth_pad",
+        "gm_names",
+        "gm_program"
+      ]
+    },
     "grooves": {
       "uses": [],
       "exports": [
@@ -850,12 +884,14 @@
       "exports": [
         "between",
         "bridge",
+        "chain",
         "chest",
         "control",
         "excite",
         "instrument",
         "json",
         "keys_for",
+        "kit",
         "lane",
         "move",
         "part",
@@ -865,7 +901,8 @@
         "shapes",
         "tie",
         "tuned",
-        "unison"
+        "unison",
+        "zone"
       ]
     },
     "intervals": {

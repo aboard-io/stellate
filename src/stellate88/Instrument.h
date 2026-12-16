@@ -11,6 +11,7 @@
 #pragma once
 #include "Json.h"
 #include "PortNet.h"
+#include "SynthParts.h"
 #include <cctype>
 #include <cstdio>
 #include <cstdlib>
@@ -42,6 +43,7 @@ inline std::unique_ptr<Part> makePart(const std::string& k) {
     if (k == "drum") return std::make_unique<One>(new Drum());
     if (k == "plate") return std::make_unique<One>(new Plate());
     if (k == "board") return std::make_unique<Board>();
+    if (k == "bus") return std::make_unique<Bus>();
     return nullptr;
 }
 inline std::unique_ptr<Exciter> makeExciter(const std::string& k) {
@@ -58,6 +60,12 @@ inline std::unique_ptr<Exciter> makeExciter(const std::string& k) {
     if (k == "plectrum") return std::make_unique<Plectrum>();
     if (k == "tangent") return std::make_unique<Tangent>();
     if (k == "glottis") return std::make_unique<GlottisSource>();
+    if (k == "osc.blep") return std::make_unique<OscBlep>();
+    if (k == "osc.supersaw") return std::make_unique<OscSupersaw>();
+    if (k == "osc.fm") return std::make_unique<OscFm>();
+    if (k == "osc.noise") return std::make_unique<OscNoise>();
+    if (k == "ddsp") return std::make_unique<DdspExciter>();
+    if (k == "player") return std::make_unique<PlayerExciter>();
     return nullptr;
 }
 struct NoRadiator : Radiator { void prepare(double) override {} double run(double in) override { return in; } };
@@ -67,6 +75,10 @@ inline std::unique_ptr<Radiator> makeRadiator(const std::string& k) {
     if (k == "pickup") return std::make_unique<Pickup>();
     if (k == "air") return std::make_unique<Air>();
     if (k == "none") return std::make_unique<NoRadiator>();
+    if (k == "filter.ladder") return std::make_unique<LadderFilter>();
+    if (k == "filter.svf") return std::make_unique<SvfFilter>();
+    if (k == "shaper.fold") return std::make_unique<WaveFolder>();
+    if (k == "chorus.ens") return std::make_unique<EnsembleChorus>();
     return nullptr;
 }
 inline bool isExciter(const std::string& k) { return makeExciter(k) != nullptr; }
@@ -85,11 +97,14 @@ template <class P> bool setParam(P& p, const std::string& name, double v, std::s
     if (err) *err = "no parameter " + name;
     return false;
 }
-// the same for radiators (they have no params(): their few values by name here)
-inline bool setRadiatorParam(Radiator& r, const std::string& name, double v) {
+// the same for radiators (generic params() for filters/folders/chorus, plus Bell/Pickup/Body legacy names)
+inline bool setRadiatorParam(Radiator& r, const std::string& name, double v, std::string* err = nullptr) {
+    Param ps[16];
+    if (r.params(ps) > 0) return setParam(r, name, v, err);
     if (auto* b = dynamic_cast<Bell*>(&r)) { if (name == "cutoff") { b->fc = v; return true; } }
     if (auto* p = dynamic_cast<Pickup*>(&r)) { if (name == "distance") { p->d0 = v; return true; } if (name == "resonance") { p->fres = v; return true; } }
     if (auto* b = dynamic_cast<Body*>(&r)) { if (name == "direct") { b->direct = v; return true; } }
+    if (err) *err = "no parameter " + name;
     return false;
 }
 
@@ -111,18 +126,26 @@ struct MoveDesc { int part = -1; std::string param; double lo = 0, hi = 1; bool 
 struct ControlDesc { std::string name, tip; double def = 0.5; std::vector<MoveDesc> moves; };
 struct LanePoint { double t; float q1, q2; double velum; };
 struct LaneDesc { std::string name; int part = -1; std::vector<LanePoint> pts; bool perNote = true; bool byControl = false; };
-constexpr int maxControls = 7, maxParts = 32, maxNameLen = 8, maxTipLen = 79;
+constexpr int maxControls = 7, maxParts = 32, maxZones = 64, maxNameLen = 8, maxTipLen = 79;
+
+struct Instrument;
+struct ZoneDesc {
+    int lo = 0, hi = 127;
+    double pitchHz = 0; // > 0: fixed pitch (e.g. percussion hits); 0: follow MIDI note pitch
+    std::shared_ptr<Instrument> inst;
+};
 
 struct Instrument {
     std::string name;
     std::vector<PartDesc> parts;    // exciters, resonators and radiators alike, by id
     std::vector<JoinDesc> joins;
-    std::vector<std::pair<int, int>> radiate; // (resonator part, radiator part)
+    std::vector<std::pair<int, int>> radiate; // (resonator or radiator part, target radiator part)
     std::vector<int> players;       // the exciters a note starts and stops
     std::vector<int> dampers;       // the resonators damped on release
     double soft = 0.3, loud = 1.0, damperDelay = 0.0, gain = 1;
     std::vector<ControlDesc> controls;
     std::vector<LaneDesc> lanes;
+    std::vector<ZoneDesc> zones;    // optional multi-zone kit (e.g. GM Channel 10 drums)
     // the per-key tuning pass (tools/instrument_tune.cpp): what each key sounds against the note asked (cents) and its
     // level against the instrument's (dB), from keysLo up, measured offline; a note is asked that much lower and played
     // that much softer. range: the keys it is made for (tuned and checked there)
@@ -155,9 +178,40 @@ struct Instrument {
         bool ok = false;
         const Json j = Json::parse(text, &ok);
         if (!ok || !j.isObject()) { if (err) *err = "not JSON"; return false; }
+        return loadJson(j, I, err, 0);
+    }
+
+    static bool loadJson(const Json& j, Instrument& I, std::string* err, int depth) {
+        if (depth > 2) { if (err) *err = "nested zones too deep"; return false; }
         I = Instrument();
         I.name = j["instrument"].str("(unnamed)");
         I.gain = j["gain"].num(1);
+        if (!(I.gain > 0 && I.gain < 1e6)) { if (err) *err = "gain: a positive number"; return false; }
+
+        // Optional multi-zone kit (e.g. Channel 10 GM Drums: each key range maps to a child instrument)
+        if (j.has("zones") && j["zones"].isArray() && j["zones"].size() > 0) {
+            if (j["zones"].size() > size_t(maxZones)) { if (err) *err = "at most " + std::to_string(maxZones) + " zones"; return false; }
+            for (const Json& z : j["zones"].items()) {
+                ZoneDesc zd;
+                zd.lo = std::clamp(z["lo"].integer(0), 0, 127);
+                zd.hi = std::clamp(z["hi"].integer(zd.lo), zd.lo, 127);
+                zd.pitchHz = z["pitchHz"].num(0);
+                zd.inst = std::make_shared<Instrument>();
+                std::string zerr;
+                const Json& sub = z.has("inst") ? z["inst"] : z;
+                if (!loadJson(sub, *zd.inst, &zerr, depth + 1)) {
+                    if (err) *err = "zone " + std::to_string(zd.lo) + "-" + std::to_string(zd.hi) + ": " + zerr;
+                    return false;
+                }
+                I.zones.push_back(std::move(zd));
+            }
+            if (j["range"].isArray() && j["range"].size() == 2) {
+                I.rangeLo = std::max(0, std::min(127, j["range"][0].integer(0)));
+                I.rangeHi = std::max(I.rangeLo, std::min(127, j["range"][1].integer(127)));
+            }
+            return true;
+        }
+
         if (j["parts"].size() > size_t(maxParts)) { if (err) *err = "at most " + std::to_string(maxParts) + " parts"; return false; }
         for (const Json& p : j["parts"].items()) {
             PartDesc d;
@@ -176,7 +230,7 @@ struct Instrument {
                 std::string e;
                 if (auto pr = makePart(d.kind)) { if (!setParam(*pr, nm, range ? v : 0, &e) && (range || e.rfind("no parameter", 0) == 0)) { if (err) *err = d.id + ": " + e; return false; } return true; }
                 if (auto ex = makeExciter(d.kind)) { if (!setParam(*ex, nm, range ? v : 0, &e) && (range || e.rfind("no parameter", 0) == 0)) { if (err) *err = d.id + ": " + e; return false; } return true; }
-                if (auto ra = makeRadiator(d.kind)) { if (!setRadiatorParam(*ra, nm, v)) { if (err) *err = d.id + ": no parameter " + nm; return false; } return true; }
+                if (auto ra = makeRadiator(d.kind)) { if (!setRadiatorParam(*ra, nm, range ? v : 0, &e) && (range || e.rfind("no parameter", 0) == 0)) { if (err) *err = d.id + ": " + e; return false; } return true; }
                 return false;
             };
             for (auto& kv : d.set) if (!check(kv.first, kv.second, true)) return false;
@@ -230,7 +284,11 @@ struct Instrument {
         }
         for (const Json& r : j["radiate"].items()) {
             const int a = I.find(r["from"].str("")), b = I.find(r["to"].str(""));
-            if (a < 0 || b < 0 || !makePart(I.parts[size_t(a)].kind) || !isRadiator(I.parts[size_t(b)].kind)) { if (err) *err = "radiate: from a resonator to a radiator"; return false; }
+            const bool aValid = a >= 0 && (makePart(I.parts[size_t(a)].kind) != nullptr || isRadiator(I.parts[size_t(a)].kind));
+            if (!aValid || b < 0 || a == b || !isRadiator(I.parts[size_t(b)].kind)) {
+                if (err) *err = "radiate: from a resonator or radiator to another radiator";
+                return false;
+            }
             I.radiate.push_back({ a, b });
         }
         const Json& pl = j["play"];
@@ -239,8 +297,7 @@ struct Instrument {
         if (I.players.empty()) { if (err) *err = "play: no exciters"; return false; }
         I.soft = pl["soft"].num(0.3); I.loud = pl["loud"].num(1.0); I.damperDelay = pl["release"].num(0);
         if (!(I.soft >= 0 && I.soft <= 1 && I.loud >= 0 && I.loud <= 1)) { if (err) *err = "play: soft and loud are 0 to 1"; return false; }
-        if (!(I.gain > 0 && I.gain < 1e6)) { if (err) *err = "gain: a positive number"; return false; }
-        // several exciters on one port: all but one must need no solve (a jet), docs/INSTRUMENT.md 10.8
+        // several exciters on one port: all but one must need no solve (a jet or electronic/DDSP source), docs/INSTRUMENT.md 10.8
         for (size_t a = 0; a < I.joins.size(); ++a) {
             const JoinDesc& A = I.joins[a];
             if (A.kind != JoinDesc::Excite) continue;
@@ -249,7 +306,7 @@ struct Instrument {
                 const JoinDesc& B = I.joins[b];
                 if (B.kind == JoinDesc::Excite && B.ports[0].part == A.ports[0].part && B.ports[0].port == A.ports[0].port && !isExplicit(I.parts[size_t(B.exciter)].kind)) ++solvers;
             }
-            if (solvers > 1) { if (err) *err = "two exciters that solve share one port: only a jet can join another there"; return false; }
+            if (solvers > 1) { if (err) *err = "two exciters that solve share one port: only a jet or explicit exciter can join another there"; return false; }
         }
         // the lanes before the controls (a control may drive one)
         for (const Json& l : j["lanes"].items()) {
@@ -297,7 +354,8 @@ struct Instrument {
                 bool okp = false;
                 if (auto pr = makePart(d.kind)) okp = setParam(*pr, M.param, M.lo, &e) && setParam(*pr, M.param, M.hi, &e);
                 else if (auto ex = makeExciter(d.kind)) okp = setParam(*ex, M.param, M.lo, &e) && setParam(*ex, M.param, M.hi, &e);
-                else e = "a radiator has no controls";
+                else if (auto ra = makeRadiator(d.kind)) okp = setRadiatorParam(*ra, M.param, M.lo, &e) && setRadiatorParam(*ra, M.param, M.hi, &e);
+                else e = "unknown part";
                 if (!okp) { if (err) *err = "control " + C.name + ": " + e; return false; }
                 C.moves.push_back(M);
             }
@@ -329,17 +387,26 @@ struct Voice {
     std::vector<std::unique_ptr<Part>> parts;          // by the description's index (null where it is not a resonator)
     std::vector<std::unique_ptr<Exciter>> exciters;    // likewise
     std::vector<std::unique_ptr<Radiator>> radiators;  // likewise
-    std::vector<char> radiated;
+    std::vector<char> radiated;                        // part or radiator whose output is consumed by a downstream radiator
+    std::vector<double> radOut;                        // per-part scratch buffer for radiator chains (zero alloc in tick)
     std::vector<int> netIndex;                         // the description's index -> the net's part index
     Net net;
+    std::vector<std::unique_ptr<Voice>> zoneVoices;    // pre-allocated child voices for multi-zone kits
+    int activeZone = -1;
     double hz = 261.63, t = 0;
     long sinceOff = -1;
     bool damped = false;
 
     Voice(const Instrument& ins, double rate) : I(ins), sr(rate) {
+        dcR = 1 - 2 * PI * 10 / sr;
+        if (!I.zones.empty()) {
+            zoneVoices.reserve(I.zones.size());
+            for (const auto& z : I.zones) zoneVoices.push_back(std::make_unique<Voice>(*z.inst, sr));
+            return;
+        }
         const size_t n = I.parts.size();
         parts.resize(n); exciters.resize(n); radiators.resize(n);
-        radiated.assign(n, 0); netIndex.assign(n, -1);
+        radiated.assign(n, 0); radOut.assign(n, 0.0); netIndex.assign(n, -1);
         net.prepare(sr);
         for (size_t i = 0; i < n; ++i) {
             const PartDesc& d = I.parts[i];
@@ -402,17 +469,17 @@ struct Voice {
             }
         }
         net.build();
-        dcR = 1 - 2 * PI * 10 / sr;
-        // the controls: each move's value found once (a pointer into its part), at the description's value
+        // the controls: each move's value found once (a pointer into its part, exciter, or radiator), at the description's value
         moves.resize(I.controls.size()); ctl.assign(I.controls.size(), 0.5); lanePos.assign(I.lanes.size(), 0.0);
         for (size_t c = 0; c < I.controls.size(); ++c) {
             for (const MoveDesc& M : I.controls[c].moves) {
                 MoveRt r; r.lo = M.lo; r.hi = M.hi; r.exp = M.exp; r.lane = M.lane;
                 if (M.lane < 0) {
-                    Param ps[16]; int n = 0;
-                    if (parts[size_t(M.part)]) n = parts[size_t(M.part)]->params(ps);
-                    else if (exciters[size_t(M.part)]) n = exciters[size_t(M.part)]->params(ps);
-                    for (int i = 0; i < n; ++i) if (M.param == ps[i].name) r.v = ps[i].v;
+                    Param ps[16]; int np = 0;
+                    if (parts[size_t(M.part)]) np = parts[size_t(M.part)]->params(ps);
+                    else if (exciters[size_t(M.part)]) np = exciters[size_t(M.part)]->params(ps);
+                    else if (radiators[size_t(M.part)]) np = radiators[size_t(M.part)]->params(ps);
+                    for (int i = 0; i < np; ++i) if (M.param == ps[i].name) r.v = ps[i].v;
                     if (!r.v) continue;
                 }
                 moves[c].push_back(r);
@@ -423,11 +490,16 @@ struct Voice {
     // back to rest, every part as it was built (its state zeroed, its described values again): a pooled voice taken for
     // a new note. Allocates nothing (each part's memory is sized already: prepare again only refills it)
     void reset() {
+        if (!zoneVoices.empty()) {
+            if (activeZone >= 0 && activeZone < int(zoneVoices.size())) zoneVoices[size_t(activeZone)]->reset();
+            activeZone = -1; t = 0; sinceOff = -1; damped = false; dcx = dcy = 0;
+            return;
+        }
         for (size_t i = 0; i < I.parts.size(); ++i) {
             const PartDesc& d = I.parts[i];
             if (parts[i]) { for (auto& kv : d.set) setParam(*parts[i], kv.first, kv.second, nullptr); parts[i]->prepare(sr); }
             else if (exciters[i]) { for (auto& kv : d.set) setParam(*exciters[i], kv.first, kv.second, nullptr); exciters[i]->prepare(sr); }
-            else if (radiators[i]) radiators[i]->prepare(sr);
+            else if (radiators[i]) { for (auto& kv : d.set) setRadiatorParam(*radiators[i], kv.first, kv.second); radiators[i]->prepare(sr); }
         }
         for (auto& e : net.ex) e.was = false;
         net.work = 0;
@@ -435,6 +507,10 @@ struct Voice {
     }
     // control k at v (0..1): each value it moves, now (a value a part reads only when tuned waits for the next note)
     void setControl(size_t k, double v) {
+        if (!zoneVoices.empty()) {
+            if (activeZone >= 0 && activeZone < int(zoneVoices.size())) zoneVoices[size_t(activeZone)]->setControl(k, v);
+            return;
+        }
         if (k >= moves.size()) return;
         v = std::max(0.0, std::min(1.0, v));
         ctl[k] = v;
@@ -458,6 +534,18 @@ struct Voice {
     }
     // the note: f the pitch asked; the tuning pass's correction for its key, the controls as they stand
     void noteOn(double f, double vel) {
+        if (!zoneVoices.empty()) {
+            const int note = int(std::lround(69.0 + 12.0 * std::log2(std::max(1.0, f) / 440.0)));
+            int pick = 0;
+            for (size_t i = 0; i < I.zones.size(); ++i) {
+                if (note >= I.zones[i].lo && note <= I.zones[i].hi) { pick = int(i); break; }
+            }
+            activeZone = pick;
+            zoneVoices[size_t(pick)]->reset();
+            const double useHz = I.zones[size_t(pick)].pitchHz > 0 ? I.zones[size_t(pick)].pitchHz : f;
+            zoneVoices[size_t(pick)]->noteOn(useHz, vel);
+            return;
+        }
         const double key = 69 + 12 * std::log2(std::max(1.0, f) / 440);
         f *= std::pow(2.0, -I.centsAt(key) / 1200);
         keyGain = std::pow(10.0, -I.dbAt(key) / 20);
@@ -468,10 +556,16 @@ struct Voice {
         net.finish();
         const double drive = I.soft + (I.loud - I.soft) * std::max(0.0, std::min(1.0, vel));
         for (int p : I.players) exciters[size_t(p)]->on(drive);
+        for (auto& r : radiators) if (r) r->noteOn(hz, drive);
         lane(0);
     }
     void noteOff() {
+        if (!zoneVoices.empty()) {
+            if (activeZone >= 0 && activeZone < int(zoneVoices.size())) zoneVoices[size_t(activeZone)]->noteOff();
+            return;
+        }
         for (int p : I.players) exciters[size_t(p)]->off();
+        for (auto& r : radiators) if (r) r->noteOff();
         sinceOff = 0;
     }
     // a control, 0..1 over its range (a card's knob)
@@ -502,6 +596,10 @@ struct Voice {
         }
     }
     double tick() {
+        if (!zoneVoices.empty()) {
+            if (activeZone < 0 || activeZone >= int(zoneVoices.size())) return 0;
+            return zoneVoices[size_t(activeZone)]->tick() * I.gain;
+        }
         if (!I.lanes.empty()) lane(t);
         if (sinceOff >= 0 && !damped && sinceOff >= long(I.damperDelay * sr)) {
             for (int d : I.dampers) if (parts[size_t(d)]) parts[size_t(d)]->damp(true);
@@ -510,8 +608,19 @@ struct Voice {
         if (sinceOff >= 0) ++sinceOff;
         net.step();
         double o = 0;
-        for (size_t i = 0; i < parts.size(); ++i) if (parts[i] && !radiated[i]) o += parts[i]->out();
-        for (auto& rr : I.radiate) o += radiators[size_t(rr.second)]->run(parts[size_t(rr.first)]->out());
+        for (size_t i = 0; i < parts.size(); ++i) {
+            if (parts[i]) {
+                radOut[i] = parts[i]->out();
+                if (!radiated[i]) o += radOut[i];
+            } else if (radiators[i]) {
+                radOut[i] = 0;
+            }
+        }
+        for (auto& rr : I.radiate) {
+            const double y = radiators[size_t(rr.second)]->run(radOut[size_t(rr.first)]);
+            radOut[size_t(rr.second)] = y;
+            if (!radiated[size_t(rr.second)]) o += y;
+        }
         t += 1 / sr;
         // what is heard: the steady push of an exciter (a bow's force bends a bar, a breath fills a pipe) blocked below
         // 10 Hz, as air and an ear would
@@ -523,11 +632,12 @@ struct Voice {
 };
 
 // ---------------------------------------------------------------- the cost (Built.h: the engine prices a voice by it)
-// ns a sample a voice, natively (doubles, the join's virtual calls), at the part's dearest note: each part's share as
-// tests/portnet.cpp times its pairings and the shipped instruments measure (docs/INSTRUMENT.md 11.4), rounded up: a resonator by kind (a modal string held by an exciter
-// that never lets go costs its every mode every sample; struck, it runs free on its phasors after the blow), an
-// exciter, a radiator, a join. A user's description is priced by these before it is built; too dear, refused.
 inline double estimateNs(const Instrument& I) {
+    if (!I.zones.empty()) {
+        double worst = 40;
+        for (const auto& z : I.zones) if (z.inst) worst = std::max(worst, estimateNs(*z.inst));
+        return worst + 10; // only one zone runs per polyphonic voice
+    }
     auto held = [&](int part) { // an exciter on it that does not leave (blown, bowed, held)
         for (const JoinDesc& J : I.joins)
             if (J.exciter >= 0)
@@ -552,6 +662,7 @@ inline double estimateNs(const Instrument& I) {
         else if (k == "drum") c = 90;
         else if (k == "plate") c = 300;
         else if (k == "board") c = 20;
+        else if (k == "bus") c = 2;
         else if (k == "hammer" || k == "mallet") c = 15;
         else if (k == "plectrum") c = 15;
         else if (k == "tangent") c = 240;
@@ -560,10 +671,20 @@ inline double estimateNs(const Instrument& I) {
         else if (k == "bow") c = 15;
         else if (k == "jet" || k == "jet.flute") c = 50;
         else if (k == "glottis") c = 20;
+        else if (k == "osc.blep") c = 8;
+        else if (k == "osc.supersaw") c = 24;
+        else if (k == "osc.fm") c = 10;
+        else if (k == "osc.noise") c = 6;
+        else if (k == "ddsp") c = 35;
+        else if (k == "player") c = 12;
         else if (k == "body") c = 10;
         else if (k == "air") c = 2;
         else if (k == "bell") c = 5;
         else if (k == "pickup") c = 10;
+        else if (k == "filter.ladder") c = 14;
+        else if (k == "filter.svf") c = 10;
+        else if (k == "shaper.fold") c = 8;
+        else if (k == "chorus.ens") c = 12;
         ns += c;
     }
     for (const JoinDesc& J : I.joins) ns += J.kind == JoinDesc::Bridge ? 10.0 * double(J.ports.size()) : 3.0;

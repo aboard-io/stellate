@@ -1,0 +1,20 @@
+# @title Magnetic Rain Plate
+# @about Surreal hybrid: metallic FM droplets and colored noise exciting a resonant modal steel plate through a bandpass SVF.
+use "instrument"
+
+let i = instrument("Magnetic Rain Plate")
+part(i, "pl", "plate", {t60: 4.5}, [])
+part(i, "fm", "osc.fm", {ratio: 3.1416, index: 5.5, feedback: 0.3, indexDecay: 0.45, indexSus: 0.15, level: 3.5, attack: 0.002, decay: 0.95, sustain: 0.18, release: 0.65}, [])
+part(i, "nz", "osc.noise", {color: 3, tone: 7500, hp: 900, level: 2.2, attack: 0.004, decay: 0.35, sustain: 0.08, release: 0.4}, [])
+part(i, "f", "filter.svf", {mode: 0, cutoff: 4200, res: 0.42, drive: 2.5, envAmt: 2.2, envDecay: 0.5, keyTrack: 0.3}, [])
+part(i, "ch", "chorus.ens", {depth: 0.65, rate: 0.45, mix: 0.55}, [])
+excite(i, "fm", "pl")
+excite(i, "nz", "pl")
+chain(i, ["pl", "f", "ch"])
+play(i, ["fm", "nz"], [], 0.25, 1.0, 0.1)
+i.gain = 18.0
+control(i, "DROP", "FM droplet shimmer", 0.55, [move("fm", "index", 0.5, 14, "linear")])
+control(i, "FILTER", "SVF cutoff sweep", 0.55, [move("f", "cutoff", 250, 14000, "exp")])
+control(i, "RAIN", "Metallic noise splash", 0.45, [move("nz", "level", 0, 1.5, "linear")])
+control(i, "CHORUS", "Spatial wash", 0.55, [move("ch", "mix", 0, 0.95, "linear")])
+design.instrument inst=json(i)

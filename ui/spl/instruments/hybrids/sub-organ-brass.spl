@@ -1,0 +1,21 @@
+# @title Sub Organ Brass
+# @about Surreal hybrid: PlayerNet neural brass player layered with sub drawbar oscillators into a resonant ladder and chorus.
+use "instrument"
+
+let i = instrument("Sub Organ Brass")
+part(i, "b", "bus", {gain: 1}, [])
+part(i, "pl", "player", {role: 1, pressure: 0.95, embouchure: 0.72, vibrato: 0.28, level: 0.65, attack: 0.035, decay: 0.2, sustain: 0.88, release: 0.22}, [])
+part(i, "sub", "osc.blep", {wave: 3, detune: -1200, level: 0.55, attack: 0.01, decay: 0.1, sustain: 0.95, release: 0.16}, [])
+part(i, "org", "osc.blep", {wave: 1, pw: 0.42, detune: 1902, level: 0.28, attack: 0.015, decay: 0.15, sustain: 0.8, release: 0.18}, [])
+part(i, "f", "filter.ladder", {cutoff: 1300, res: 0.3, drive: 1.7, envAmt: 2.4, envDecay: 0.35, keyTrack: 0.5}, [])
+part(i, "ch", "chorus.ens", {depth: 0.5, rate: 1.2, mix: 0.4}, [])
+excite(i, "pl", "b")
+excite(i, "sub", "b")
+excite(i, "org", "b")
+chain(i, ["b", "f", "ch"])
+play(i, ["pl", "sub", "org"], [], 0.3, 1.0, 0.04)
+control(i, "BRASS", "PlayerNet lip tension", 0.72, [move("pl", "embouchure", 0.1, 1.0, "linear")])
+control(i, "CUTOFF", "Ladder cutoff", 0.5, [move("f", "cutoff", 140, 10000, "exp")])
+control(i, "SUB", "Sub-octave drawbar weight", 0.55, [move("sub", "level", 0, 1.2, "linear")])
+control(i, "CHORUS", "Ensemble depth", 0.4, [move("ch", "mix", 0, 0.9, "linear")])
+design.instrument inst=json(i)

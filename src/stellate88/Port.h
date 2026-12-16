@@ -100,6 +100,9 @@ struct Radiator {
     virtual ~Radiator() = default;
     virtual void prepare(double sr) = 0;
     virtual double run(double in) = 0;
+    virtual int params(Param*) { return 0; }
+    virtual void noteOn(double /*hz*/, double /*vel*/) {}
+    virtual void noteOff() {}
 };
 
 // ---------------------------------------------------------------- the join
