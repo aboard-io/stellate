@@ -38,7 +38,7 @@ const NAMES = { nylon: 'NYLON', steel: 'STEEL', electric: 'ELECTRIC', bass: 'BAS
 // ---- the literature's guitars: the model before any fit ("before" in the judge), and what a value no recording can
 // show keeps. Sources in docs/GUITAR.md 2
 const peaks = (base, list) => GRID.map(f => base + list.reduce((s, [hz, a, q]) => s + a / (1 + (q * (f / hz - hz / f)) ** 2), 0));
-const resp = (list, lo = 90, loSlope = 12, hi = 5000, hiSlope = 6) => Array.from({ length: 193 }, (_, i) => 50 * 2 ** (i / 24)).map(f => {
+const resp = (list, lo = 90, loSlope = 12, hi = 5000, hiSlope = 6) => Array.from({ length: 217 }, (_, i) => 25 * 2 ** (i / 24)).map(f => {
   let d = list.reduce((s, [hz, a, q]) => s + a / (1 + (q * (f / hz - hz / f)) ** 2), 0);
   if (f < lo) d -= loSlope * Math.log2(lo / f);
   if (f > hi) d -= hiSlope * Math.log2(f / hi);
@@ -69,7 +69,7 @@ export const LITERATURE = {
     strings: 6, open: GUITAR, scale: 0.648, frets: 22,
     B0: [1.5e-5, 1.5e-5, 1.5e-5, 2e-5, 3e-5, 4e-5], la: Array(6).fill(0.25), lb: Array(6).fill(0.0005), lc: Array(6).fill(2e-7),
     w: [1, 1, 1, 1, 0.9, 0.8], gain: Array(6).fill(0),
-    G: Array(NG).fill(0.06), hG: 0.5, H: Array(193).fill(0), R: Array(NG).fill(-6), polCents: 0.2,
+    G: Array(NG).fill(0.06), hG: 0.5, H: Array(217).fill(0), R: Array(NG).fill(-6), polCents: 0.2,
     pluckM: 0.1, fc: [2000, 3500, 6000], lev: [-30, -22, -15],
     body: [], pickupM: 0.04, pickHz: 3500, pickQ: 2.5, symp: 0.3, relLoss: 30, relMs: 20,
   },
@@ -77,7 +77,7 @@ export const LITERATURE = {
     strings: 4, open: [28, 33, 38, 43], scale: 0.864, frets: 20,
     B0: [1e-4, 8e-5, 6e-5, 5e-5], la: Array(4).fill(0.3), lb: Array(4).fill(0.0008), lc: Array(4).fill(5e-7),
     w: [1, 1, 1, 1], gain: Array(4).fill(0),
-    G: Array(NG).fill(0.06), hG: 0.5, H: Array(193).fill(0), R: Array(NG).fill(-6), polCents: 0.2,
+    G: Array(NG).fill(0.06), hG: 0.5, H: Array(217).fill(0), R: Array(NG).fill(-6), polCents: 0.2,
     pluckM: 0.12, fc: [800, 1500, 2500], lev: [-30, -22, -15],
     body: [], pickupM: 0.1, pickHz: 3000, pickQ: 1.5, symp: 0.3, relLoss: 25, relMs: 25,
   },
@@ -86,7 +86,7 @@ export const LITERATURE = {
     strings: 4, open: [28, 33, 38, 43], scale: 0.864, frets: 20,
     B0: [1e-4, 8e-5, 6e-5, 5e-5], la: Array(4).fill(0.3), lb: Array(4).fill(0.0008), lc: Array(4).fill(5e-7),
     w: [1, 1, 1, 1], gain: Array(4).fill(0),
-    G: Array(NG).fill(0.06), hG: 0.5, H: Array(193).fill(0), R: Array(NG).fill(-6), polCents: 0.2,
+    G: Array(NG).fill(0.06), hG: 0.5, H: Array(217).fill(0), R: Array(NG).fill(-6), polCents: 0.2,
     pluckM: 0.08, fc: [1500, 3000, 5000], lev: [-30, -22, -15],
     body: [], pickupM: 0.1, pickHz: 3000, pickQ: 1.5, symp: 0.3, relLoss: 25, relMs: 25,
   },
@@ -162,11 +162,12 @@ export function notesOf(model) {
 }
 const med = a => { const s = a.filter(Number.isFinite).sort((x, y) => x - y); return s.length ? s[s.length >> 1] : NaN; };
 const hat = (f, i) => { const x = 6 * Math.log2(Math.max(f, 1) / 50); if (x <= 0) return i === 0 ? 1 : 0; if (x >= NG - 1) return i === NG - 1 ? 1 : 0; const j = Math.floor(x); return i === j ? 1 - (x - j) : i === j + 1 ? x - j : 0; };
-const hAt = (h, f) => { const x = Math.max(0, Math.min(h.length - 1.001, KH * Math.log2(f / 50))), i = Math.floor(x); return h[i] + (h[i + 1] - h[i]) * (x - i); };
+const hAt = (h, f) => { const x = Math.max(0, Math.min(h.length - 1.001, KH * Math.log2(f / H0))), i = Math.floor(x); return h[i] + (h[i + 1] - h[i]) * (x - i); };
 const gridAt = (g, f) => { let v = 0; for (let i = 0; i < NG; ++i) { const h = hat(f, i); if (h) v += h * g[i]; } return v; };
-// the body's response is finer: KH points an octave from 50 Hz (NH of them, to 12.8 kHz)
-export const KH = 24, NH = 8 * KH + 1, HGRID = Array.from({ length: NH }, (_, i) => 50 * 2 ** (i / KH));
-const hatK = (K, n) => (f, i) => { const x = K * Math.log2(Math.max(f, 1) / 50); if (x <= 0) return i === 0 ? 1 : 0; if (x >= n - 1) return i === n - 1 ? 1 : 0; const j = Math.floor(x); return i === j ? 1 - (x - j) : i === j + 1 ? x - j : 0; };
+// the body's response is finer: KH points an octave from H0, 25 Hz (NH of them, to 12.8 kHz; pass one's began at 50 Hz,
+// and an upright's lowest fundamentals, 33 to 49 Hz, took its first point)
+export const H0 = 25, KH = 24, NH = 9 * KH + 1, HGRID = Array.from({ length: NH }, (_, i) => H0 * 2 ** (i / KH));
+const hatK = (K, n) => (f, i) => { const x = K * Math.log2(Math.max(f, 1) / H0); if (x <= 0) return i === 0 ? 1 : 0; if (x >= n - 1) return i === n - 1 ? 1 : 0; const j = Math.floor(x); return i === j ? 1 - (x - j) : i === j + 1 ? x - j : 0; };
 
 // a linear least squares with bounds: min |A x - b|^2 + lambda |D x|^2 over x >= lo (lo -Infinity where free), by
 // projected Gauss-Seidel on the normal equations (A given as rows of [index, value] pairs)
@@ -255,7 +256,7 @@ function stageLoss(notes, P) {
 // recordings put them: a bass's ff is 6 dB an octave brighter than its pp from the second partial up, docs/GUITAR.md 4)
 const FC_MIN = 60;
 export function stagePluck(notes, P, { pickup = false, K = KH, lambda = 0.5, held = [], fixH = null, fixXp = null, blend = null } = {}) {
-  const n = 8 * K + 1, hk = hatK(K, n), grid = Array.from({ length: n }, (_, i) => 50 * 2 ** (i / K));
+  const n = 9 * K + 1, hk = hatK(K, n), grid = Array.from({ length: n }, (_, i) => H0 * 2 ** (i / K));
   const used = notes.filter(n => n.parts.length >= 4);
   const ptsOf = list => { const pts = []; list.forEach((nt, i) => { for (const p of nt.parts) { const [k, f, , , , , last, L0, rms] = p; if (rms > 4 || f > 11000) continue; pts.push({ i, n: nt, k, f, L0 }); } }); return pts; }; // (L0: the partial's peak in the first 80 ms, steadier than the decays' line back)
   const pts = ptsOf(used);
@@ -282,7 +283,7 @@ export function stagePluck(notes, P, { pickup = false, K = KH, lambda = 0.5, hel
       for (const p of pts) { const { y, wt } = yOf(p, d, fc, xp), r = y - hAt(fixH, p.f); sw[p.i] += wt; sy[p.i] += wt * r; res.push([p.i, r, wt]); }
       const gg = Array.from(sy, (v, i) => sw[i] ? v / sw[i] : 0);
       let e = 0, w = 0; for (const [i, r, wt] of res) { e += wt * (r - gg[i]) ** 2; w += wt; }
-      if (keep) { g = gg; H = Array.from({ length: n }, (_, i) => hAt(fixH, 50 * 2 ** (i / K))); }
+      if (keep) { g = gg; H = Array.from({ length: n }, (_, i) => hAt(fixH, H0 * 2 ** (i / K))); }
       return Math.sqrt(e / Math.max(w, 1));
     }
     const nU = used.length, nx = nU + n, rows = [], rhs = [];
@@ -585,12 +586,18 @@ async function main(argv) {
       if (levelKnown) { log.levels = await stageLevels(model, fitted, P); console.log(`V. levels ${P.lev.join(' ')}, gains ${P.gain.join(' ')}`); }
       log.loud = await stageLoud(model, fitted, P); console.log(`L. levels ${P.lev.join(' ')}`);
     }
+    else if (arg('stage') === 'pluck') {
+      log.pluck = stagePluck(fitted, P, { pickup: P.pickupM > 0, held: notes.filter(n => n.held) });
+      console.log(`C. pluck ${P.pluckM} m, corners ${P.fc.join(' ')} Hz; rms ${log.pluck.rms.toFixed(2)} dB (held out ${log.pluck.held.toFixed(2)})`);
+      console.log('   H: ' + P.H.map((v, i) => i % KH === 0 ? `${HGRID[i].toFixed(0)}:${(+v).toFixed(1)}` : null).filter(Boolean).join(' '));
+      log.loud = await stageLoud(model, fitted, P); console.log(`L. levels ${P.lev.join(' ')}`);
+    }
     else if (arg('stage') === 'levels') {
       if (levelKnown) { log.levels = await stageLevels(model, fitted, P, has('h') ? 4 : 3, { hToo: has('h') }); console.log(`V. levels ${P.lev.join(' ')}, gains ${P.gain.join(' ')}`); }
       log.loud = await stageLoud(model, fitted, P); console.log(`L. levels ${P.lev.join(' ')}`);
     }
     else if (arg('stage') === 'loud') { log.loud = await stageLoud(model, fitted, P); console.log(`L. levels ${P.lev.join(' ')} (moved ${log.loud.moved} dB: an mf note's rms over its first half second, the median, at ${LOUD} dB)`); }
-    else throw new Error('--stage is one of: burst, dyn, levels, loud');
+    else throw new Error('--stage is one of: burst, pluck, dyn, levels, loud');
     writeFileSync(file, JSON.stringify({ made: new Date().toISOString(), note: F.note, prof: P, stages: log }, null, 1));
     console.log('saved ' + file);
   }

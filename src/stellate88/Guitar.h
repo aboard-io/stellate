@@ -21,7 +21,8 @@ namespace guitar {
 
 constexpr int NG = 49;              // the response and loss grids: every sixth of an octave from 50 Hz (to 12.8 kHz)
 constexpr double GRID_HZ0 = 50;     // the grid's first point
-constexpr int KH = 24, NH = 8 * KH + 1; // the response's grid, finer: every 24th of an octave from 50 Hz (to 12.8 kHz)
+constexpr double H_HZ0 = 25;       // the response's first point: an octave under the rest's (pass two: an upright's C1 is 33 Hz)
+constexpr int KH = 24, NH = 9 * KH + 1; // the response's grid, finer: every 24th of an octave from 25 Hz (to 12.8 kHz)
 constexpr int NBODYM = 6;           // the body's low modes the pluck strikes, at most
 constexpr int NSTR = 6;             // strings, at most
 constexpr int NBURST = 7;           // the pluck's noise: octave bands from 125 Hz (to 8 kHz)

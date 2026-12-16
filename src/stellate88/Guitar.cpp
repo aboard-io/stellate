@@ -64,7 +64,7 @@ Place placeOf(const Prof& p, int key, double neck) {
 namespace {
 // a grid's value at f, straight between the points in the octave, held at the ends
 template <int N> double grid(const double (&g)[N], double f) {
-    const double x = (N == NH ? KH : 6) * s88m::log2(std::max(f, 1.0) / GRID_HZ0);
+    const double x = N == NH ? KH * s88m::log2(std::max(f, 1.0) / H_HZ0) : 6 * s88m::log2(std::max(f, 1.0) / GRID_HZ0);
     if (x <= 0) return g[0];
     if (x >= N - 1) return g[N - 1];
     const int i = int(x);
