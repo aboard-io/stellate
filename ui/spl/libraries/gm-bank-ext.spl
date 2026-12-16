@@ -1,0 +1,162 @@
+# General MIDI families 8..15 (Reed, Pipe, Synth Lead/Pad/FX, Ethnic, Perc, SFX)
+use "instrument"
+
+def _b2(x)
+  if x
+    return 1
+  end
+  return 0
+end
+
+def _gm_reed_pipe(fam, sub, name)
+  let i = instrument(name)
+  part(i, "b", "bus", {gain: 1}, [])
+  let isPipe = fam == 9
+  let br = 0.55
+  let air = 0.16
+  if isPipe
+    br = 0.42
+    air = 0.32
+  end
+  part(i, "pl", "player", {role: 2, pressure: 0.85, embouchure: 0.65 - sub * 0.05, vibrato: 0.25, level: 0.42, attack: 0.03, decay: 0.15, sustain: 0.86, release: 0.14}, [])
+  part(i, "dd", "ddsp", {program: fam * 8 + sub, bright: br, breath: air, warmth: 0.6, vibrato: 0.26, level: 0.82, attack: 0.035, decay: 0.15, sustain: 0.86, release: 0.16}, [])
+  part(i, "f", "filter.svf", {mode: 0, cutoff: 3400 - sub * 180, res: 0.18, envAmt: 0.8, envDecay: 0.15}, [])
+  excite(i, "pl", "b")
+  excite(i, "dd", "b")
+  radiate(i, "b", "f")
+  play(i, ["pl", "dd"], [], 0.28, 1.0, 0.03)
+  control(i, "BREATH", "Air and chiff", 0.45, [move("dd", "breath", 0.02, 0.85, "linear")])
+  control(i, "TONE", "Bore filter cutoff", 0.55, [move("f", "cutoff", 500, 12000, "exp")])
+  return i
+end
+
+def _gm_synth_lead(sub, name)
+  let i = instrument(name)
+  part(i, "b", "bus", {gain: 1}, [])
+  if sub == 1
+    part(i, "ss", "osc.supersaw", {detune: 22, mix: 0.72, level: 0.8, attack: 0.005, decay: 0.25, sustain: 0.78, release: 0.18}, [])
+    part(i, "f", "filter.ladder", {cutoff: 2400, res: 0.3, drive: 1.8, envAmt: 2.0, envDecay: 0.22, keyTrack: 0.6}, [])
+    excite(i, "ss", "b")
+    radiate(i, "b", "f")
+    play(i, ["ss"], [], 0.35, 1.0, 0.03)
+    control(i, "CUTOFF", "Lead filter cutoff", 0.55, [move("f", "cutoff", 150, 14000, "exp")])
+    control(i, "DETUNE", "Supersaw spread", 0.4, [move("ss", "detune", 0, 80, "linear")])
+    return i
+  end
+  let w1 = 1
+  let det2 = 7
+  if sub == 0
+    w1 = 1
+  end
+  if sub == 2 or sub == 3
+    w1 = 2
+  end
+  if sub == 4
+    w1 = 0
+  end
+  if sub == 6
+    w1 = 0
+    det2 = 702
+  end
+  if sub == 7
+    w1 = 0
+    det2 = -1200
+  end
+  part(i, "o1", "osc.blep", {wave: w1, pw: 0.48, level: 0.58, attack: 0.005, decay: 0.25, sustain: 0.78, release: 0.16}, [])
+  part(i, "o2", "osc.blep", {wave: 0, detune: det2, level: 0.46, attack: 0.005, decay: 0.25, sustain: 0.75, release: 0.16}, [])
+  part(i, "f", "filter.ladder", {cutoff: 2200, res: 0.28, drive: 1.5, envAmt: 1.8, envDecay: 0.2, keyTrack: 0.6}, [])
+  excite(i, "o1", "b")
+  excite(i, "o2", "b")
+  if sub == 4
+    part(i, "sh", "shaper.fold", {drive: 3.5, mix: 0.55, tone: 7000}, [])
+    chain(i, ["b", "sh", "f"])
+  else
+    radiate(i, "b", "f")
+  end
+  play(i, ["o1", "o2"], [], 0.35, 1.0, 0.03)
+  control(i, "CUTOFF", "Lead filter cutoff", 0.55, [move("f", "cutoff", 150, 14000, "exp")])
+  control(i, "RES", "Filter resonance", 0.3, [move("f", "res", 0, 0.92, "linear")])
+  return i
+end
+
+def _gm_synth_pad(sub, name)
+  let i = instrument(name)
+  part(i, "b", "bus", {gain: 1}, [])
+  let att = 0.35 + sub * 0.05
+  part(i, "ss", "osc.supersaw", {detune: 30, mix: 0.82, level: 0.6, attack: att, decay: 0.6, sustain: 0.85, release: 0.75}, [])
+  part(i, "fm", "osc.fm", {ratio: 2.0 + _b2(sub == 5) * 1.414, index: 1.5 + _b2(sub == 0 or sub == 5) * 2.5, indexDecay: 0.9, indexSus: 0.25, level: 0.42, attack: att * 0.5, decay: 0.8, sustain: 0.65, release: 0.8}, [])
+  part(i, "f", "filter.ladder", {cutoff: 1200 + _b2(sub == 7) * 2200, res: 0.22 + _b2(sub == 7) * 0.42, drive: 1.1, envAmt: 1.2 + _b2(sub == 7) * 2.2, envDecay: 1.4, keyTrack: 0.35}, [])
+  part(i, "ch", "chorus.ens", {depth: 0.65, rate: 0.55, mix: 0.58}, [])
+  excite(i, "ss", "b")
+  excite(i, "fm", "b")
+  chain(i, ["b", "f", "ch"])
+  play(i, ["ss", "fm"], [], 0.3, 1.0, 0.1)
+  control(i, "CUTOFF", "Pad warmth and sweep", 0.45, [move("f", "cutoff", 150, 10000, "exp")])
+  control(i, "CHORUS", "Ensemble chorus", 0.58, [move("ch", "mix", 0, 0.95, "linear")])
+  return i
+end
+
+def _gm_fx_ethnic_perc(fam, sub, name)
+  let i = instrument(name)
+  part(i, "b", "bus", {gain: 1}, [])
+  if fam == 12
+    # Synth Effects (96..103)
+    part(i, "fm", "osc.fm", {ratio: 1.414 + sub * 0.5, index: 4.5, indexDecay: 0.9, indexSus: 0.35, level: 0.65, attack: 0.04 + sub * 0.03, decay: 1.0, sustain: 0.5, release: 0.6}, [])
+    part(i, "n", "osc.noise", {color: sub % 4, tone: 2500 + sub * 600, level: 0.32, attack: 0.06, decay: 0.8, sustain: 0.3, release: 0.5}, [])
+    part(i, "sh", "shaper.fold", {drive: 2.5 + sub * 0.4, mix: 0.45, tone: 7500}, [])
+    part(i, "ch", "chorus.ens", {depth: 0.6, rate: 0.9, mix: 0.5}, [])
+    excite(i, "fm", "b")
+    excite(i, "n", "b")
+    chain(i, ["b", "sh", "ch"])
+    play(i, ["fm", "n"], [], 0.3, 1.0, 0.05)
+    control(i, "FOLD", "Wavefolder intensity", 0.45, [move("sh", "drive", 1, 10, "linear")])
+    return i
+  end
+  if fam == 13
+    # Ethnic (104..111): Sitar, Banjo, Shamisen, Koto, Kalimba, Bagpipe, Fiddle, Shanai
+    if sub <= 3
+      part(i, "s", "string.wave", {loss: 0.995, "bridge cutoff": 5500, strike: 0.11}, [])
+      part(i, "pl", "plectrum", {stiffness: 950, hold: 1.1}, [])
+      part(i, "sh", "shaper.fold", {drive: 2.8 - sub * 0.4, bias: 0.2, mix: 0.42 - sub * 0.08, tone: 6500}, [])
+      excite(i, "pl", "s")
+      radiate(i, "s", "sh")
+      play(i, ["pl"], ["s"], 0.28, 1.0, 0.04)
+      i.gain = 0.75
+      return i
+    end
+    part(i, "dd", "ddsp", {program: 104 + sub, bright: 0.62, breath: 0.14, warmth: 0.5, vibrato: 0.28, level: 0.85, attack: 0.015, decay: 0.65, sustain: 0.55 * _b2(sub >= 5), release: 0.22}, [])
+    excite(i, "dd", "b")
+    play(i, ["dd"], [], 0.3, 1.0, 0.04)
+    return i
+  end
+  if fam == 14
+    # Percussive (112..119): Bells, Agogo, Steel Drums, Woodblock, Taiko, Tom, Synth Drum, Rev Cymbal
+    if sub == 7
+      part(i, "n", "osc.noise", {color: 3, tone: 7500, hp: 1800, level: 0.85, attack: 0.9, decay: 0.1, sustain: 0.0, release: 0.15}, [])
+      excite(i, "n", "b")
+      play(i, ["n"], [], 0.3, 1.0, 0.02)
+      return i
+    end
+    let pe = 0
+    if sub >= 3
+      pe = 9 + (sub - 3) * 3
+    end
+    part(i, "o", "osc.blep", {wave: 3, pitchEnv: pe, pitchDecay: 0.045, level: 0.8, attack: 0.001, decay: 0.35 + _b2(sub < 3) * 0.45, sustain: 0.0, release: 0.15}, [])
+    part(i, "fm", "osc.fm", {ratio: 2.756, index: 3.5 * _b2(sub < 3) + 1.2, indexDecay: 0.18, indexSus: 0.02, level: 0.55, attack: 0.001, decay: 0.28, sustain: 0.0, release: 0.12}, [])
+    excite(i, "o", "b")
+    excite(i, "fm", "b")
+    play(i, ["o", "fm"], [], 0.25, 1.0, 0.02)
+    return i
+  end
+  # Sound Effects (120..127)
+  let col = sub % 4
+  part(i, "n", "osc.noise", {color: col, tone: 1400 + sub * 1100, hp: 60 + _b2(sub == 0) * 1400, level: 0.72, attack: 0.01 + _b2(sub == 2) * 0.5, decay: 0.45 + _b2(sub == 2 or sub == 6) * 0.9, sustain: 0.15 * _b2(sub == 2 or sub == 5), release: 0.35}, [])
+  part(i, "o", "osc.blep", {wave: 3, pitchEnv: 18 * _b2(sub == 3) - 18 * _b2(sub == 7), pitchDecay: 0.08, level: 0.52, attack: 0.002, decay: 0.28, sustain: 0.1 * _b2(sub == 4 or sub == 5), release: 0.18}, [])
+  part(i, "f", "filter.svf", {mode: _b2(sub == 0 or sub == 6) * 1, cutoff: 1800 + sub * 450, res: 0.35, drive: 1.5 + _b2(sub == 7) * 3.0, envAmt: 1.5, envDecay: 0.2}, [])
+  excite(i, "n", "b")
+  excite(i, "o", "b")
+  radiate(i, "b", "f")
+  play(i, ["n", "o"], [], 0.3, 1.0, 0.04)
+  return i
+end
+

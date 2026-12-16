@@ -1,0 +1,38 @@
+# @title Build Instrument
+# @icon studioWest200
+# @about Combine wavefolding, through-zero FM and low-pass gates to invent a surreal hybrid instrument
+use "room"
+
+let room = {
+  title: "BUILD INSTRUMENT",
+  surface: "rack",
+  setup: "racks/west-cabinet",
+  track: 2,
+  tempo: 102,
+  start: [turn("259 COMPLEX 1", "TIMBRE", 0.1), turn("259 COMPLEX 1", "FM INDEX", 0.1), turn("292 GATES 1", "FALL 1", 120)],
+  knobs: [knobrange("259 COMPLEX 1", "TIMBRE", "Fold", 0, 1), knobrange("259 COMPLEX 1", "FM INDEX", "FM Bell", 0, 1),
+          knobrange("259 COMPLEX 1", "MOD FREQ", "Ratio", 0.25, 4), knobrange("292 GATES 1", "FALL 1", "Body", 50, 1500),
+          knobrange("281 FUNCTIONS 1", "ATTACK 1", "Attack", 0.01, 1), knobrange("281 FUNCTIONS 1", "DECAY 1", "Decay", 0.01, 1)],
+  lesson: [
+    step("Fold the carrier wave",
+      [turn("259 COMPLEX 1", "TIMBRE", 0.72), listen(2500)],
+      "Turn FOLD past halfway to fold a pure sine into rich West-Coast overtones.",
+      turned("259 COMPLEX 1", "TIMBRE", "above", 0.5),
+      "Wavefolding adds shimmering harmonics from the bottom up — the opposite of subtractive filtering."),
+    step("Inject metallic FM",
+      [turn("259 COMPLEX 1", "FM INDEX", 0.55), listen(2500)],
+      "Raise FM BELL to weave glassy inharmonic partials into the strike.",
+      turned("259 COMPLEX 1", "FM INDEX", "above", 0.35),
+      "Linear FM creates bells, mallets and metallic membranes when the modulator ratio sits off whole integers."),
+    step("Tune the inharmonic ratio",
+      [turn("259 COMPLEX 1", "MOD FREQ", 2.75), listen(2500)],
+      "Turn RATIO above 2.0 to pull the bell partials into surreal metallic territory.",
+      turned("259 COMPLEX 1", "MOD FREQ", "above", 1.8),
+      "Ratio 2.76 matches the real overtone spacing of a struck metal bar or tubular bell."),
+    step("Open the wooden vactrol body",
+      [turn("292 GATES 1", "FALL 1", 950), listen(2500)],
+      "Raise BODY ring time so the low-pass gate rings out like an acoustic soundboard.",
+      turned("292 GATES 1", "FALL 1", "above", 600),
+      "Low-pass gates close both brightness and volume together, giving electronic oscillators natural acoustic decay.")
+  ]
+}

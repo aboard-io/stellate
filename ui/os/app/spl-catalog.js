@@ -441,6 +441,8 @@ window.S88App.splFiles = {
   "studios": [
     "acid",
     "acid-line",
+    "breaks-resample",
+    "build-instrument",
     "cabinet",
     "chords",
     "cubes",
@@ -454,10 +456,13 @@ window.S88App.splFiles = {
     "genres",
     "grain-keys",
     "grain-study",
+    "horns",
     "melody",
     "mix",
     "oscillator-study",
+    "piano-pedals",
     "pulse",
+    "sing-a-line",
     "splice-study",
     "tape",
     "tape-study",
@@ -741,6 +746,8 @@ window.S88App.splFiles = {
     "genre-ears",
     "genre-room",
     "genres",
+    "gm-bank",
+    "gm-bank-ext",
     "grooves",
     "instrument",
     "intervals",
@@ -841,11 +848,17 @@ window.S88App.splFiles = {
   ],
   "instruments": [
     "bowed-bar",
+    "bowed-fm-bell",
     "clavi",
     "flutepiano",
     "folds",
+    "glass-choir-pluck",
+    "gm-128",
+    "gm-drums",
     "hammered-voice",
     "kettle",
+    "magnetic-rain-plate",
+    "neural-reed-synth",
     "pickup-string",
     "plucked-string",
     "reed-pipe",
@@ -853,11 +866,14 @@ window.S88App.splFiles = {
     "sax-tract",
     "saxoflute",
     "struck-string",
+    "sub-organ-brass",
+    "supersaw-board",
+    "talking-acid",
     "tromborgan",
     "unison"
   ]
 };
-window.S88App.splRooms = ["acid-line","cabinet","chords","cubes","dj","drum-and-bass","ear","east-coast","form","fux","genre-ears","genres","melody","mix","tape","west-200","west-coast"];
+window.S88App.splRooms = ["acid-line","breaks-resample","build-instrument","cabinet","chords","cubes","dj","drum-and-bass","ear","east-coast","form","fux","genre-ears","genres","horns","melody","mix","piano-pedals","sing-a-line","tape","west-200","west-coast"];
 window.S88App.splFaces = ["voice"];
 window.S88App.splModules = [
   {
@@ -1438,6 +1454,13 @@ window.S88App.splPaths = {
   "effects/plucked-string": "effects/string/plucked-string",
   "effects/stiff-string": "effects/string/stiff-string",
   "effects/string": "effects/string/string",
+  "instruments/bowed-fm-bell": "instruments/hybrids/bowed-fm-bell",
+  "instruments/glass-choir-pluck": "instruments/hybrids/glass-choir-pluck",
+  "instruments/magnetic-rain-plate": "instruments/hybrids/magnetic-rain-plate",
+  "instruments/neural-reed-synth": "instruments/hybrids/neural-reed-synth",
+  "instruments/sub-organ-brass": "instruments/hybrids/sub-organ-brass",
+  "instruments/supersaw-board": "instruments/hybrids/supersaw-board",
+  "instruments/talking-acid": "instruments/hybrids/talking-acid",
   "libraries/cabinet-control": "libraries/modular/cabinet-control",
   "libraries/cabinet-filters": "libraries/modular/cabinet-filters",
   "libraries/cabinet-systems": "libraries/modular/cabinet-systems",
@@ -1468,8 +1491,10 @@ window.S88App.splLibraries = {
   "genre-ears": {"funcs":{"listen_room":["g"]},"fields":{},"uses":["genre-room"]},
   "genre-room": {"funcs":{"bar_steps":["g"],"beat_steps":["g"],"beats":["g"],"meter_words":["g"],"hits":["s","n"],"counted":["g","i"],"counts_list":["g","steps"],"and_list":["words"],"counts":["g","steps"],"lane":["g","k"],"on_beats":["g","steps"],"kick_words":["g"],"back_words":["g"],"hat_words":["g"],"degree_words":["t","n"],"bass_words":["g"],"mode_names":[],"chord_names":[],"chord_words":["g"],"plays":["g","k","otherwise"],"sent_names":[],"plan_names":[],"origin":["g"],"pitch_words":["g"],"tempo_words":["g"],"weight":["sec"],"by_weight":["form"],"part_name":["p"],"drums_ask":["g","sec"],"bass_ask":["g","sec"],"keys_ask":["g","sec"],"lead_ask":["g","sec"],"ask_for":["g","sec","p"],"section_words":["sec"],"recap_for":["g","sec","p","first"],"study_room":["g"],"practice_words":["g"],"genre_room":["g","form"]},"fields":{"mode_names":["ION","DOR","PHR","LYD","MIX","AEO","HAR"],"chord_names":["PLAIN","SEVENS","NINE","DOM7","JAZZ"],"sent_names":["VARY","LONG","HOLD","AABB","NONE"],"plan_names":["SONG","DANCE","HEAD","BLUES","DUB","ARC","AABA","STROPHIC","RAP","PUNK","RONDO","EDM"]},"uses":["room","theory","rhythm"]},
   "genres": {"funcs":{"genre":["name","family"],"tradition":["group"],"tempo":["bpm","swing"],"motion_insert":["m","device","low","high"],"dice_score":["id"],"temperament":["name"],"practice":["name"],"meter":["m"],"key":["note","mode","scale"],"harmony":["chords","follow"],"form":["plan","bars"],"changes":["c","x"],"named":["name","chords"],"verse":["x"],"chorus":["x"],"bridge":["x"],"drums":["lanes"],"lane":["letter","line"],"four":[],"backbeat":[],"offbeats":[],"eighths":[],"sixteenths":[],"spread":["n","steps","rot"],"themes":["three"],"bassline":["line"],"comp":["line"],"tune":["line"],"drummer":["sound","kit","level","tone"],"bass":["sound","who","walk","level","tone"],"keyplayer":["sound","who","look","plays","level","tone"],"chair3":["sound","who","look","plays","level","tone"],"lead":["sound","who","look","sentence","amp","level","tone"],"colour":["m","insert","amount","mix","chorus","delay","reverb","lfo","depth","sync","pan"],"rules":["hold","anchor","glue","habits"],"began":["year","place","source"],"placed":["x","y","how","kin"],"notes":["text"],"tags":["words"],"tempos":["lo","hi"],"variation":["t","kind","n","w"],"edited":["t","line","w","name"],"vary":["pct"],"section":["role","bars","reps","keep","low","mid","top"],"sectiondrums":["role","bars","reps","keep","low","mid","top","drums"],"each":["n"],"songlength":["lo","hi"],"must":["roles"],"norepeat":[],"energy":["curve"],"keychange":["n"],"rulescode":["text"],"prog":["i","name","chords"],"dropprog":["i"],"theme":["chair","i","name","line"],"drumbar":["i","name","lanes"],"sectionplays":["changes","low","mid","top","kit"],"fromsong":[]},"fields":{"named":["name","chords"]},"uses":["euclid"]},
+  "gm-bank-ext": {"funcs":{"_b2":["x"],"_gm_reed_pipe":["fam","sub","name"],"_gm_synth_lead":["sub","name"],"_gm_synth_pad":["sub","name"],"_gm_fx_ethnic_perc":["fam","sub","name"]},"fields":{},"uses":["instrument"]},
+  "gm-bank": {"funcs":{"gm_names":[],"_gm_name":["p"],"_b":["x"],"_gm_piano":["sub","name"],"_gm_chromatic":["sub","name"],"_gm_organ":["sub","name"],"_gm_guitar":["sub","name"],"_gm_bass":["sub","name"],"_gm_strings":["sub","name"],"_gm_ensemble":["sub","name"],"_gm_brass":["sub","name"],"gm_program":["p"]},"fields":{},"uses":["gm-bank-ext","instrument"]},
   "grooves": {"funcs":{"cycle":["name"],"drums_bigroom":[],"drums_nu_jazz":[],"drums_electro_body":[],"drums_bleep_techno":[],"drums_girl_group":[],"drums_psych_funk":[],"drums_boom_bap":[],"drums_rock":[],"drums_coastrock":[],"drums_jangle_pop":[],"drums_punk":[],"drums_death_metal":[],"drums_speed_metal":[],"drums_pop__punk":[],"drums_ska_punk":[],"drums_blues":[],"drums_sludge_metal":[],"drums_folk_rock":[],"drums_doom_metal":[],"drums_rap_rock":[],"drums_j_jazz":[],"drums_reggae":[],"drums_vaporwave":[],"drums_dramascore":[],"drums_chip":[],"drums_bolero":[],"drums_filmi":[],"drums_mtn_ctry":[],"drums_synth_soul":[],"drums_tango":[],"drums_new_wave":[],"drums_shidaiqu":[],"drums_west_swing":[],"drums_mandopop":[],"drums_fantasyscore":[],"drums_ballad":[],"drums_breakbeat":[],"drums_klezmer":[],"drums_firqa":[],"drums_kunqu":[],"themes_house":[],"themes_techno":[],"themes_disco":[],"themes_funk":[],"themes_boom_bap":[],"themes_rock":[],"themes_punk":[],"themes_blues":[],"themes_jazz":[],"themes_ambient":[],"themes_chip":[],"themes_country":[],"themes_synthpop":[],"themes_gospel":[],"themes_trap":[],"themes_afrobeat":[],"themes_dub":[],"themes_kraut":[],"themes_dream_pop":[],"themes_waltz":[],"themes_ska":[],"themes_cumbia":[],"themes_tango":[],"themes_polka":[],"themes_highlife":[],"themes_swing":[],"themes_samba":[],"themes_reggaeton":[],"themes_city_pop":[],"themes_ballad":[],"themes_garage":[],"themes_chorale":[],"themes_bluegrass":[],"themes_mariachi":[],"themes_trip_hop":[],"themes_salsa":[],"themes_ragtime":[],"themes_big_beat":[],"themes_merengue":[],"themes_bachata":[],"themes_grunge":[],"themes_prog_rock":[],"themes_yacht_rock":[],"themes_new_jack":[],"themes_g__funk":[],"themes_klezmer":[],"themes_fado":[],"themes_gamelan":[],"themes_barbershop":[]},"fields":{"drums_bigroom":["K","C","O"],"drums_nu_jazz":["K","S","H"],"drums_electro_body":["K","S","H"],"drums_bleep_techno":["K","H"],"drums_girl_group":["K","S","H"],"drums_psych_funk":["K","S","H"],"drums_boom_bap":["K","S","H"],"drums_rock":["K","S","H"],"drums_coastrock":["K","S","H","O"],"drums_jangle_pop":["K","S","H"],"drums_punk":["K","S","H"],"drums_death_metal":["K","S","H"],"drums_speed_metal":["K","S","H"],"drums_pop__punk":["K","S","H"],"drums_ska_punk":["K","S","H","R"],"drums_blues":["K","S","H"],"drums_sludge_metal":["K","S","H"],"drums_folk_rock":["K","S","H","R"],"drums_doom_metal":["K","S","H"],"drums_rap_rock":["K","S","H"],"drums_j_jazz":["K","S","H"],"drums_reggae":["K","R","H"],"drums_vaporwave":["K","S","H"],"drums_dramascore":["R"],"drums_chip":["K","S","H"],"drums_bolero":["H","R"],"drums_filmi":["K","H","R"],"drums_mtn_ctry":["K","S","H"],"drums_synth_soul":["K","S","H"],"drums_tango":["K","R"],"drums_new_wave":["K","S","H"],"drums_shidaiqu":["K","S","H"],"drums_west_swing":["K","S","H"],"drums_mandopop":["K","S","H"],"drums_fantasyscore":["T"],"drums_ballad":["K","R"],"drums_breakbeat":["K","S","H"],"drums_klezmer":["K","R"],"drums_firqa":["K","H","R"],"drums_kunqu":["H","R"]},"uses":[]},
-  "instrument": {"funcs":{"instrument":["name"],"part":["i","id","kind","values","fitted"],"tuned":["i","id","kind","values","ratio"],"excite":["i","x","port"],"between":["i","x","up","down"],"tie":["i","a","b","area"],"chest":["i","x","ports","areas"],"unison":["i","x","ports"],"bridge":["i","board","strings"],"radiate":["i","r","to"],"play":["i","exciters","dampers","soft","loud","release"],"control":["i","name","tip","value","moves"],"move":["p","param","lo","hi","curve"],"shape":["name"],"lane":["i","name","p","points"],"shapes":["i","name","p","points"],"keys_for":["i","lo","hi"],"json":["x"]},"fields":{"instrument":["instrument","parts","joins","radiate","play","controls","lanes"],"move":["part","param","lo","hi","curve"],"shape":["lane"]},"uses":[]},
+  "instrument": {"funcs":{"instrument":["name"],"part":["i","id","kind","values","fitted"],"tuned":["i","id","kind","values","ratio"],"excite":["i","x","port"],"between":["i","x","up","down"],"tie":["i","a","b","area"],"chest":["i","x","ports","areas"],"unison":["i","x","ports"],"bridge":["i","board","strings"],"radiate":["i","r","to"],"play":["i","exciters","dampers","soft","loud","release"],"control":["i","name","tip","value","moves"],"move":["p","param","lo","hi","curve"],"shape":["name"],"lane":["i","name","p","points"],"shapes":["i","name","p","points"],"chain":["i","ids"],"kit":["name"],"zone":["k","lo","hi","inst","pitchHz"],"keys_for":["i","lo","hi"],"json":["x"]},"fields":{"instrument":["instrument","parts","joins","radiate","play","controls","lanes"],"move":["part","param","lo","hi","curve"],"shape":["lane"],"kit":["instrument","gain","zones","range"]},"uses":[]},
   "intervals": {"funcs":{"tonalquality":["steps","span"]},"fields":{},"uses":[]},
   "lesson": {"funcs":{"lesson":["title"],"step":["title"],"play":["how"],"notesof":["t"]},"fields":{},"uses":["pitch"]},
   "lists": {"funcs":{"unique":["xs"],"tally":["xs","v"],"wrap_at":["xs","i"],"rotate_list":["xs","k"],"flatten":["xs"],"lerp":["a","b","t"],"pad_left":["x","n","ch"],"pad_right":["x","n","ch"]},"fields":{},"uses":[]},
@@ -2074,6 +2099,42 @@ window.S88App.splMetadata = {
     "icon": "fx:VINYL",
     "about": "Raise Wear past halfway. Listen for the scratch once a turn. Switch from 33 to 45 and count how often it returns."
   },
+  "instruments/gm-128": {
+    "title": "GM-128 Universal Synth",
+    "about": "General MIDI 128 instrument loader built with BUILT v2 (change prog 0..127 for any GM sound)."
+  },
+  "instruments/gm-drums": {
+    "title": "GM Drum Kit (Ch 10)",
+    "about": "Complete 47-piece General MIDI Channel 10 Drum Kit (notes 35..81) built in BUILT v2."
+  },
+  "instruments/bowed-fm-bell": {
+    "title": "Bowed FM Bell",
+    "about": "Surreal hybrid: through-zero FM metallic carrier coupled with a struck modal bar and wavefolder shimmer."
+  },
+  "instruments/glass-choir-pluck": {
+    "title": "Glass Choir Pluck",
+    "about": "Surreal hybrid: Neural-DDSP harmonic choir layered with plucked waveguide strings and stereo ensemble shimmer."
+  },
+  "instruments/magnetic-rain-plate": {
+    "title": "Magnetic Rain Plate",
+    "about": "Surreal hybrid: metallic FM droplets and colored noise exciting a resonant modal steel plate through a bandpass SVF."
+  },
+  "instruments/neural-reed-synth": {
+    "title": "Neural Reed Synth",
+    "about": "Surreal hybrid: PlayerNet wind breath + Neural-DDSP harmonic reed driving a West-Coast wavefolder and resonant ladder."
+  },
+  "instruments/sub-organ-brass": {
+    "title": "Sub Organ Brass",
+    "about": "Surreal hybrid: PlayerNet neural brass player layered with sub drawbar oscillators into a resonant ladder and chorus."
+  },
+  "instruments/supersaw-board": {
+    "title": "Supersaw Soundboard",
+    "about": "Surreal electro-acoustic hybrid: 7-voice detuned supersaw physically exciting a resonant spruce soundboard."
+  },
+  "instruments/talking-acid": {
+    "title": "Talking Acid",
+    "about": "Surreal hybrid: resonant TB-303 acid saw/pulse coupled directly through a morphing physical vocal tract."
+  },
   "lessons/bell": {
     "icon": "oFM",
     "title": "A bell from two waves"
@@ -2524,6 +2585,16 @@ window.S88App.splMetadata = {
     "icon": "studioAcid",
     "about": "Edit two bass lines, tap in drums and record filter moves as you play"
   },
+  "studios/breaks-resample": {
+    "title": "Breaks & Resample",
+    "icon": "studioDnb",
+    "about": "Sculpt resonant basslines, drive diode filters and lock step accents against punchy breaks"
+  },
+  "studios/build-instrument": {
+    "title": "Build Instrument",
+    "icon": "studioWest200",
+    "about": "Combine wavefolding, through-zero FM and low-pass gates to invent a surreal hybrid instrument"
+  },
   "studios/cabinet": {
     "title": "Cabinet",
     "icon": "studioCabinet",
@@ -2579,6 +2650,11 @@ window.S88App.splMetadata = {
     "icon": "pBand",
     "about": "Pick any genre and learn its pulse, feel, bass, chords and lead"
   },
+  "studios/horns": {
+    "title": "Horns & Breath",
+    "icon": "studioCabinet",
+    "about": "Sculpt brass flare, breath pressure, warm horn chorus and expressive vibrato"
+  },
   "studios/melody": {
     "title": "Melody",
     "icon": "studioMelody",
@@ -2589,10 +2665,20 @@ window.S88App.splMetadata = {
     "icon": "pMix",
     "about": "Bring a band's song up from silence, one fader at a time"
   },
+  "studios/piano-pedals": {
+    "title": "Piano & Pedals",
+    "icon": "studioMelody",
+    "about": "Shape piano lid brightness, hammer strike, sympathetic decay and sustain pedal release"
+  },
   "studios/pulse": {
     "title": "Pulse",
     "icon": "studioPulse",
     "about": "Tap a drum part, shape single hits and hear how swing changes the song"
+  },
+  "studios/sing-a-line": {
+    "title": "Sing a Line",
+    "icon": "oVOICE",
+    "about": "Sculpt vocal formants, throat timbre, expressive glide and harmonic choir shimmer"
   },
   "studios/tape": {
     "title": "Tape",

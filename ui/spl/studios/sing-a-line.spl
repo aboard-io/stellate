@@ -1,0 +1,38 @@
+# @title Sing a Line
+# @icon oVOICE
+# @about Sculpt vocal formants, throat timbre, expressive glide and harmonic choir shimmer
+use "room"
+
+let room = {
+  title: "SING A LINE",
+  surface: "rack",
+  setup: "racks/west-coast",
+  track: 1,
+  tempo: 92,
+  start: [uncable("COMPLEX OSC TIMBRE"), turn("COMPLEX OSC", "TIMBRE", 0.4), turn("COMPLEX OSC", "INDEX", 0.3)],
+  knobs: [knobrange("COMPLEX OSC", "TIMBRE", "Vowel", 0, 4), knobrange("COMPLEX OSC", "INDEX", "Throat", 0, 4),
+          knobrange("COMPLEX OSC", "MOD RATIO", "Formant", 0.5, 8), knobrange("STRIKE", "FALL", "Breath", 0, 2000),
+          knobrange("GATE", "LAG", "Warmth", 0.5, 50), knobrange("BLOOM", "FALL", "Phrase", 0, 3000)],
+  lesson: [
+    step("Open the vowel",
+      [turn("COMPLEX OSC", "TIMBRE", 2.4), listen(2500)],
+      "Turn VOWEL up past the middle to open the vocal fold harmonics.",
+      turned("COMPLEX OSC", "TIMBRE", "above", 1.6),
+      "Raising harmonic energy mimics opening the mouth from a soft OO toward a bright AH."),
+    step("Shift the formant ratio",
+      [turn("COMPLEX OSC", "MOD RATIO", 3.0), listen(2500)],
+      "Sweep FORMANT up to shift the resonant vocal cluster higher.",
+      turned("COMPLEX OSC", "MOD RATIO", "above", 2.2),
+      "Formants are fixed frequency peaks shaped by tongue and lips; moving them transforms bass into soprano."),
+    step("Let the vowel bloom on every note",
+      [cable("BLOOM OUT", "COMPLEX OSC TIMBRE"), listen(2500)],
+      "Patch BLOOM OUT into COMPLEX OSC TIMBRE so each note sings open like a diphthong.",
+      patched("BLOOM OUT", "COMPLEX OSC TIMBRE"),
+      "Real singing voices never hold one static spectrum — vowels glide across every syllable."),
+    step("Lengthen the breath",
+      [turn("STRIKE", "FALL", 1100), listen(2500)],
+      "Turn BREATH decay up so every sung phrase carries smoothly forward.",
+      turned("STRIKE", "FALL", "above", 700),
+      "Longer breath envelopes turn percussive vocal syllables into lyrical legato lines.")
+  ]
+}

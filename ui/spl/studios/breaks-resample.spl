@@ -1,0 +1,39 @@
+# @title Breaks & Resample
+# @icon studioDnb
+# @about Sculpt resonant basslines, drive diode filters and lock step accents against punchy breaks
+use "room"
+
+let room = {
+  title: "BREAKS AND RESAMPLE",
+  surface: "rack",
+  setup: "racks/acid-pair",
+  track: 1,
+  tempo: 132,
+  steps: true,
+  start: [turn("DIODE", "CUTOFF", 3.2), turn("DIODE", "REGEN", 0.25), turn("FILTER ENV", "DECAY", 360)],
+  knobs: [knobrange("DIODE", "CUTOFF", "Cutoff", 0.5, 7), knobrange("DIODE", "REGEN", "Squelch", 0, 0.95),
+          knobrange("DIODE", "ENV MOD", "Snap", 0, 32), knobrange("FILTER ENV", "DECAY", "Decay", 40, 1500),
+          knobrange("DIODE", "ACCENT", "Accent", 0, 24), knobrange("OSC", "TUNE", "Tune", 0.5, 2)],
+  lesson: [
+    step("Tuck the bass under the break",
+      [turn("DIODE", "CUTOFF", 1.3), listen(2500)],
+      "Turn CUTOFF down so the bass sits deep and subby beneath the snare.",
+      turned("DIODE", "CUTOFF", "below", 2.0),
+      "Low cutoff clears the midrange for crisp breakbeat snares and hats before resampling."),
+    step("Dial in resonant squelch",
+      [turn("DIODE", "REGEN", 0.8), listen(2500)],
+      "Turn SQUELCH up past two-thirds until the diode filter bites on every peak.",
+      turned("DIODE", "REGEN", "above", 0.65),
+      "High resonance focuses energy at the cutoff frequency, making filtered bass sweeps pop out of a dense break."),
+    step("Snap the filter envelope",
+      [turn("FILTER ENV", "DECAY", 140), listen(2500)],
+      "Pull DECAY down short so every 16th-note stab hits tight and percussive.",
+      turned("FILTER ENV", "DECAY", "below", 220),
+      "Short filter decays turn basslines into rhythmic percussion ready to chop and resample."),
+    step("Rewrite the groove",
+      [setstep(2, 48), accenton(2), listen(2500)],
+      "Change at least two steps in the sequencer below to lock a fresh syncopated bounce.",
+      changed(2),
+      "Use USE ON SONG above to carry your custom sound straight onto your active track, or OPEN IN EDITOR to resample it.")
+  ]
+}

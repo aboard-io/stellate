@@ -850,5 +850,55 @@ C.defs('studios', [
       try { Doc.load(JSON.parse(stepBefore), { undoable: false }); } finally { U.room.busy--; }
       Host.say('BEFORE: HOW THIS STEP STARTED');
     } },
+  { id: 'room.apply', args: {}, label: 'USE ON SONG', icon: 'ok',
+    tip: 'Bring this studio\'s sound and rack back onto your active track (one undo step)',
+    when: () => !!spec && !!U.room.id && !!U.room.prev && !U.room.busy,
+    whyNot: () => 'Open a studio from your song to apply its sound back', gen: () => ({}),
+    run: () => {
+      endCompare();
+      const srcTrackIdx = Math.max(0, Math.min((M.song.tracks || []).length - 1, U.room.track | 0));
+      const srcTrack = M.song.tracks[srcTrackIdx];
+      const srcPatch = srcTrack && srcTrack.patch ? JSON.parse(JSON.stringify(srcTrack.patch)) : null;
+      const srcMicro = (M.song.micro || []).map(m => JSON.parse(JSON.stringify(m)));
+      const targetTrack = U.track | 0;
+      const roomTitle = U.room.title || 'STUDIO';
+      leave(false);
+      if (!srcPatch || !M.song.tracks[targetTrack]) return [];
+      const ops = [];
+      // Carry any referenced DSP-88 micro programs into the user's song
+      if (srcMicro.length) {
+        const curMicro = (M.song.micro || []).slice();
+        const remap = new Map();
+        for (const op of srcPatch.ops || []) {
+          if (op.type === 'LIVE' && op.wave >= 0 && srcMicro[op.wave]) {
+            if (!remap.has(op.wave)) { remap.set(op.wave, curMicro.length); curMicro.push(srcMicro[op.wave]); }
+            op.wave = remap.get(op.wave);
+          }
+        }
+        if (remap.size) ops.push(window.S88Ops.set(['micro'], curMicro));
+      }
+      ops.push(window.S88Ops.set(['tracks', targetTrack, 'patch'], srcPatch));
+      Host.say('APPLIED ' + roomTitle + ' TO ' + (M.song.tracks[targetTrack].name || ('TRACK ' + (targetTrack + 1))));
+      return ops;
+    } },
+  { id: 'room.floppy', args: {}, label: 'FLOPPY', icon: 'floppy',
+    tip: 'Export this studio as a shareable Studio Floppy PNG cartridge',
+    when: () => !!spec && !!U.room.id && !U.room.busy,
+    whyNot: () => 'No studio open', gen: () => ({}),
+    run: async () => {
+      const id = U.room.id, title = U.room.title || id;
+      const src = await roomSource(id);
+      if (!src) return null;
+      const payload = JSON.stringify({ kind: 's88-studio-cartridge', version: 1, id, title, source: src });
+      const PNG = /** @type {any} */ (window).S88PNG;
+      const bytes = PNG && typeof PNG.encodeText === 'function' ? PNG.encodeText(payload, title) : new TextEncoder().encode(payload);
+      if (Host.exportFile) {
+        let b64 = '';
+        for (let i = 0; i < bytes.length; i++) b64 += String.fromCharCode(bytes[i]);
+        await Host.exportFile(id + '.studio.s88.png', typeof btoa === 'function' ? btoa(b64) : '', 'image/png');
+      }
+      Host.say('STUDIO FLOPPY READY: ' + title);
+      return null;
+    } },
 ]);
 })();

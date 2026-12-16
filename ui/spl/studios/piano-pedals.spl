@@ -1,0 +1,38 @@
+# @title Piano & Pedals
+# @icon studioMelody
+# @about Shape piano lid brightness, hammer strike, sympathetic decay and sustain pedal release
+use "room"
+
+let room = {
+  title: "PIANO AND PEDALS",
+  surface: "rack",
+  setup: "racks/east-coast",
+  track: 1,
+  tempo: 88,
+  start: [turn("LADDER", "CUTOFF", 16), turn("AMP ENV", "RELEASE", 80), turn("FILTER ENV", "DECAY", 180)],
+  knobs: [knobrange("LADDER", "CUTOFF", "Lid", 0.5, 32), knobrange("AMP ENV", "RELEASE", "Pedal", 20, 3000),
+          knobrange("FILTER ENV", "DECAY", "Hammer", 20, 2000), knobrange("LADDER", "CV 1 AMT", "Strike", 0, 48),
+          knobrange("OSC 2", "TUNE", "Unison", 1, 1.03), knobrange("LADDER", "REGEN", "Body", 0, 1.2)],
+  lesson: [
+    step("Close the piano lid",
+      [turn("LADDER", "CUTOFF", 3.2), listen(2500)],
+      "Turn LID down until the bright edge softens into a felt-covered upright.",
+      turned("LADDER", "CUTOFF", "below", 5),
+      "Closing the lid rolls off upper partials just like a low-pass filter on the soundboard."),
+    step("Press the sustain pedal",
+      [turn("AMP ENV", "RELEASE", 1600), listen(2500)],
+      "Raise PEDAL past the middle so every note blooms and rings into the next.",
+      turned("AMP ENV", "RELEASE", "above", 900),
+      "The damper pedal lifts felt off the strings, turning staccato notes into a shared harmonic wash."),
+    step("Soften the hammer felt",
+      [turn("FILTER ENV", "DECAY", 700), listen(2500)],
+      "Turn HAMMER decay up to lengthen the warm bloom after each strike.",
+      turned("FILTER ENV", "DECAY", "above", 450),
+      "Hard hammers excite high harmonics briefly; softer felt lets the fundamental and middle partials linger."),
+    step("Detune the unison strings",
+      [turn("OSC 2", "TUNE", 1.009), listen(2500)],
+      "Nudge UNISON up slightly so twin strings chorus like a well-played concert grand.",
+      turned("OSC 2", "TUNE", "above", 1.004),
+      "Every grand piano note has two or three strings tuned a hair apart so the sustain stays alive.")
+  ]
+}

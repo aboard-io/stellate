@@ -1,0 +1,38 @@
+# @title Horns & Breath
+# @icon studioCabinet
+# @about Sculpt brass flare, breath pressure, warm horn chorus and expressive vibrato
+use "room"
+
+let room = {
+  title: "HORNS AND BREATH",
+  surface: "rack",
+  setup: "racks/east-coast",
+  track: 1,
+  tempo: 94,
+  start: [uncable("OSC 1 PITCH"), uncable("OSC 2 PITCH"), turn("LADDER", "CUTOFF", 2.5), turn("LADDER", "CV 1 AMT", 6)],
+  knobs: [knobrange("LADDER", "CUTOFF", "Bell", 0.5, 32), knobrange("LADDER", "CV 1 AMT", "Breath", 0, 48),
+          knobrange("FILTER ENV", "DECAY", "Swell", 20, 2000), knobrange("LADDER", "REGEN", "Flare", 0, 1.2),
+          knobrange("OSC 2", "TUNE", "Section", 1, 1.03), knobrange("AMP ENV", "RELEASE", "Room", 20, 3000)],
+  lesson: [
+    step("Push breath into the bell",
+      [turn("LADDER", "CV 1 AMT", 28), listen(2500)],
+      "Turn BREATH up past the middle so each note opens with a brassy attack.",
+      turned("LADDER", "CV 1 AMT", "above", 18),
+      "Blowing harder steepens the air wave in a brass bore, lighting up upper harmonics on the swell."),
+    step("Shape the horn swell",
+      [turn("FILTER ENV", "DECAY", 850), listen(2500)],
+      "Raise SWELL so the brass flare holds warm before settling back.",
+      turned("FILTER ENV", "DECAY", "above", 500),
+      "Brass players shape every phrase with lung pressure: slow swells feel cinematic, fast punches cut like a stab."),
+    step("Double the horn section",
+      [turn("OSC 2", "TUNE", 1.012), listen(2500)],
+      "Turn SECTION up a touch to spread two horns across the ensemble.",
+      turned("OSC 2", "TUNE", "above", 1.006),
+      "Two brass players never match pitch to the exact cent; that gentle beating gives a horn section its weight."),
+    step("Add lip vibrato",
+      [cable("LFO TRI", "OSC 1 PITCH"), listen(2500)],
+      "Patch LFO TRI into OSC 1 PITCH for an expressive vibrato on held tones.",
+      patched("LFO TRI", "OSC 1 PITCH"),
+      "A gentle pitch shimmer on sustained notes turns a static synth horn into a living player.")
+  ]
+}

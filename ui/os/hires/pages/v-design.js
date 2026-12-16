@@ -1808,7 +1808,17 @@ function rack(g, x, y, w, h, o = {}) {
   // (over a colourway not black a cable is less see-through, and over a light one its dark edge wider, so an orange
   // cable still reads on walnut and a yellow one on cream)
   const fm = at.find(q => q.m.face), lt = fm ? lightOf(faceOf(fm.m.face, g).plate) : 0, ca = lt > 0.12 ? 0.8 : 0.55, ce = lt > 0.45 ? 3 : 2;
-  for (const d of drawn) if (cableKey(d.c) !== hot) { G.alpha(ca); G.poly(d.pts, 'black', RK.wire + ce); G.poly(d.pts, G.tc(d.i % 8), RK.wire); G.alpha(1); }
+  const flowOn = V.playing() || focus.size > 0;
+  for (const d of drawn) if (cableKey(d.c) !== hot) {
+    G.alpha(ca); G.poly(d.pts, 'black', RK.wire + ce); G.poly(d.pts, G.tc(d.i % 8), RK.wire); G.alpha(1);
+    if (flowOn && d.pts.length > 4) {
+      const f0 = ((now * 0.0014 + d.i * 0.19) % 1) * (d.pts.length - 1);
+      const i0 = Math.floor(f0), i1 = Math.min(d.pts.length - 1, i0 + 1), fr = f0 - i0;
+      const px = d.pts[i0][0] + (d.pts[i1][0] - d.pts[i0][0]) * fr;
+      const py = d.pts[i0][1] + (d.pts[i1][1] - d.pts[i0][1]) * fr;
+      G.disc(px, py, Math.max(2, RK.wire * 0.85), 'amber');
+    }
+  }
   // the knobs and the jacks, over the cables
   for (const q of at) {
     const { m, cols } = q, mx = ox + q.x, my = oy + q.y; if (!seen(mx, my, q.w)) continue;

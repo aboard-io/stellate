@@ -763,6 +763,7 @@
     },
     "gm-bank": {
       "uses": [
+        "gm-bank-ext",
         "instrument"
       ],
       "exports": [
@@ -771,17 +772,25 @@
         "_gm_brass",
         "_gm_chromatic",
         "_gm_ensemble",
-        "_gm_fx_ethnic_perc",
         "_gm_guitar",
         "_gm_name",
         "_gm_organ",
         "_gm_piano",
-        "_gm_reed_pipe",
         "_gm_strings",
-        "_gm_synth_lead",
-        "_gm_synth_pad",
         "gm_names",
         "gm_program"
+      ]
+    },
+    "gm-bank-ext": {
+      "uses": [
+        "instrument"
+      ],
+      "exports": [
+        "_b2",
+        "_gm_fx_ethnic_perc",
+        "_gm_reed_pipe",
+        "_gm_synth_lead",
+        "_gm_synth_pad"
       ]
     },
     "grooves": {
@@ -4597,6 +4606,9 @@
       "i",
       "value"
     ],
+    "notes.abc": [
+      "value"
+    ],
     "notes.transpose": [
       "d",
       "value"
@@ -5571,6 +5583,10 @@
     "room.another": [
       "value"
     ],
+    "room.apply": [
+      "value"
+    ],
+    "room.applyBtn": [],
     "room.back": [
       "value"
     ],
@@ -5619,6 +5635,9 @@
     "room.ear.play": [],
     "room.edit": [],
     "room.example": [
+      "value"
+    ],
+    "room.floppy": [
       "value"
     ],
     "room.form.play": [
@@ -6272,6 +6291,7 @@
       "name",
       "value"
     ],
+    "staff.n.": [],
     "step.pitch": [
       "n",
       "s",

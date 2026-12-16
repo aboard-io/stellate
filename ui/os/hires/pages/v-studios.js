@@ -34,8 +34,10 @@ function draw(r) {
     tx += bw + 4;
   }
   const tiles = tab === 'ALL' ? allTiles : allTiles.filter(t => t.tag === tab);
-  const gx = c.x + 14, gy = c.y + 26, gh = c.h - 30, cols = tiles.length > 16 ? 5 : 4, gap = tiles.length > 16 ? 8 : 12;
-  const th = tiles.length > 16 ? 98 : 118, rowH = th + gap;
+  const gx = c.x + 14, gy = c.y + 26, gh = c.h - 30;
+  const cols = tiles.length > 25 ? 6 : tiles.length > 16 ? 5 : 4;
+  const gap = tiles.length > 25 ? 6 : tiles.length > 16 ? 8 : 12;
+  const th = tiles.length > 25 ? 84 : tiles.length > 16 ? 98 : 118, rowH = th + gap;
   const vis = Math.max(1, Math.floor((gh + gap) / rowH)), rows = Math.max(1, Math.ceil(tiles.length / cols));
   const more = rows > vis, SB = K.SB(), gw = c.w - 28 - (more ? SB + 6 : 0), tw = Math.floor((gw - gap * (cols - 1)) / cols);
   const sc = K.scrolls['st.grid'] = K.scrolls['st.grid'] || { v: 0 };
@@ -48,17 +50,21 @@ function draw(r) {
     const t = tiles[i], row = Math.floor(i / cols) - sc.v, x = gx + (i % cols) * (tw + gap), y = gy + row * rowH;
     const hot = K.mouse.x >= x && K.mouse.x < x + tw && K.mouse.y >= y && K.mouse.y < y + th;
     G.bevel(x, y, tw, th, true, hot ? 'faceHi' : 'face');
-    G.fill(x + 2, y + 2, tw - 4, 46, t.kind === 'room' ? 'ink' : 'desk2');
-    G.icon(t.icon, x + 8, y + 8, 'white', 'amber', 24);
-    G.icon(t.icon, x + tw - 24, y + 28, 'white', 'amber', 12);
-    K.label('st.title' + i, x + 38, y + 18, tw - 46, t.title, 'white', G.tw(t.title, 'title') <= tw - 46 ? 'title' : 'ui'); // (DRUM AND BASS: a long name in the smaller face, whole)
-    const tag = t.tag, tc = TAG_COL[tag] || 'g8', tgw = G.tw(tag, 'small') + 10;
-    G.fill(x + 38, y + 31, tgw, 11, tc); K.elide('st.tag' + i, x + 43, y + 36.5, tgw - 4, tag, 'black', 'small');
+    const hh = th < 90 ? 40 : 46;
+    G.fill(x + 2, y + 2, tw - 4, hh, t.kind === 'room' ? 'ink' : 'desk2');
+    const ic = th < 90 ? 16 : 24;
+    G.icon(t.icon, x + 6, y + (th < 90 ? 6 : 8), 'white', 'amber', ic);
+    if (th >= 90) G.icon(t.icon, x + tw - 24, y + 28, 'white', 'amber', 12);
+    const tx0 = x + ic + 10;
+    K.label('st.title' + i, tx0, y + (th < 90 ? 14 : 18), tw - (tx0 - x) - 6, t.title, 'white', G.tw(t.title, 'title') <= tw - (tx0 - x) - 6 && th >= 90 ? 'title' : 'ui');
+    const tag = t.tag, tc = TAG_COL[tag] || 'g8', tgw = G.tw(tag, 'small') + 8;
+    const tagY = y + (th < 90 ? 25 : 31);
+    G.fill(tx0, tagY, tgw, 11, tc); K.elide('st.tag' + i, tx0 + 4, tagY + 5.5, tgw - 4, tag, 'black', 'small');
     const done = t.kind === 'room' ? A.roomProgress(t.id) : 0;
     const take = t.kind === 'room' && A.roomTakes(t.id) ? ' · YOUR TAKE' : '';
-    if (done || take) K.label('st.done' + i, x + 44 + tgw, y + 36.5, tw - 74 - tgw, (done ? done + ' DONE' : '') + (done ? take : take.slice(3)), 'g11', 'small');
-    { const all = G.wrap(t.about, tw - 16, 'ui'), n = Math.max(1, Math.floor((th - 56) / 13)), shown = all.slice(0, n); if (all.length > n) shown[n - 1] = G.fit(shown[n - 1] + '…', tw - 16, 'ui'); // (cut short: it says so)
-      shown.forEach((line, j) => K.elide('st.about' + i + '.' + j, x + 8, y + 58 + j * 13, tw - 16, line, 'ink', 'ui')); }
+    if ((done || take) && tw - (tx0 - x) - tgw > 42) K.label('st.done' + i, tx0 + 4 + tgw, tagY + 5.5, tw - (tx0 - x) - tgw - 10, (done ? done + ' DONE' : '') + (done ? take : take.slice(3)), 'g11', 'small');
+    { const all = G.wrap(t.about, tw - 12, th < 90 ? 'small' : 'ui'), lh = th < 90 ? 11 : 13, n = Math.max(1, Math.floor((th - hh - 8) / lh)), shown = all.slice(0, n); if (all.length > n) shown[n - 1] = G.fit(shown[n - 1] + '…', tw - 12, th < 90 ? 'small' : 'ui');
+      shown.forEach((line, j) => K.elide('st.about' + i + '.' + j, x + 6, y + hh + 10 + j * lh, tw - 12, line, 'ink', th < 90 ? 'small' : 'ui')); }
     const cmd = t.kind === 'room' ? 'room.open' : 'studio.open'; // (the loops and the tools: a HI-RES screen each, v-studio-tools.js)
     const same = t.kind !== 'room' && allTiles.some(o => o !== t && o.id === t.id); // (TAPE: the lesson room and the TOOLS studio share a name)
     K.region(x, y, tw, th, { id: 'st.tile.' + t.id + (same ? '.' + t.kind : ''), cursor: 'hand', cmd, args: { name: t.id }, tip: 'Open the ' + t.title + ' studio',
@@ -81,7 +87,9 @@ function room(r) {
   const c = V.header(r, spec.title, icon, { actions: own || ear ? [leave]
     : part ? [{ id: 'room.lesson', cmd: 'room.lesson', label: 'ALL TOOLS', tip: 'Every tool of NOTES, and the lesson put away' }, leave]
     : [{ id: 'room.copyBtn', cmd: 'room.copy', label: 'MAKE YOUR OWN' }, spec.surface === 'rack' && { id: 'room.freshBtn', cmd: 'room.fresh', label: 'START FRESH' },
-      { id: 'room.lesson', cmd: 'room.lesson', label: 'LESSON' }, { id: 'room.edit', cmd: 'room.edit', label: 'OPEN IN EDITOR' }, leave] });
+      { id: 'room.lesson', cmd: 'room.lesson', label: 'LESSON' }, { id: 'room.edit', cmd: 'room.edit', label: 'OPEN IN EDITOR' }, leave,
+      U.room.prev && { id: 'room.applyBtn', cmd: 'room.apply', label: 'USE ON SONG', more: 'Use patch on song' },
+      { id: 'room.floppyBtn', cmd: 'room.floppy', label: 'FLOPPY', more: 'Export Studio Floppy PNG' }] });
   if (own) { V.spot = r; return V.roomViews[spec.surface](spec, c.x, c.y, c.w, c.h); }
   if (ear) { V.spot = r; return listen(spec, c.x, c.y, c.w, c.h); } // (listening: the question, big buttons, nothing else)
   if (part) { V.spot = r; return write(spec, st0, c.x, c.y, c.w, c.h); } // (the rest of the window dimmed)
