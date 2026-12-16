@@ -34,10 +34,12 @@ const KEY_BY_PC_MAJ = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb
 const KEY_BY_PC_MIN = ['Cm', 'C#m', 'Dm', 'Ebm', 'Em', 'Fm', 'F#m', 'Gm', 'G#m', 'Am', 'Bbm', 'Bm'];
 
 // Diatonic spelling tables for sharp keys vs flat keys
+/** @type {Array<[string, number]>} */
 const SPELL_SHARP = [
   ['C', 0], ['C', 1], ['D', 0], ['D', 1], ['E', 0], ['F', 0],
   ['F', 1], ['G', 0], ['G', 1], ['A', 0], ['A', 1], ['B', 0],
 ];
+/** @type {Array<[string, number]>} */
 const SPELL_FLAT = [
   ['C', 0], ['D', -1], ['D', 0], ['E', -1], ['E', 0], ['F', 0],
   ['G', -1], ['G', 0], ['A', -1], ['A', 0], ['B', -1], ['B', 0],
@@ -411,8 +413,8 @@ function escapeXml(s) {
 
 /**
  * Engrave an ABC 2.2 string or Stellate Pattern into clean standalone SVG + structured draw ops + hit boxes.
- * @param {string | object} input
- * @param {{ width?: number, height?: number, bpm?: number, key?: number|string, minor?: boolean, clef?: string, barSteps?: number, fg?: string, muted?: string, accent?: string, bg?: string, selected?: Set<number>|number[], playStep?: number }} [opts]
+ * @param {string | { name?: string, len?: number, notes?: any[] }} input
+ * @param {{ width?: number, height?: number, bpm?: number, key?: number|string, minor?: boolean, clef?: string, meter?: string, space?: number, stepUnit?: number, barSteps?: number, fg?: string, muted?: string, accent?: string, bg?: string, selected?: Set<number>|number[], playStep?: number }} [opts]
  */
 function engrave(input, opts = {}) {
   const isStr = typeof input === 'string';
@@ -562,7 +564,7 @@ function engrave(input, opts = {}) {
 
     // Track per-bar accidentals & collect beamable 8th/16th chords
     const onsets = Array.from(byStep.keys()).sort((a, b) => a - b);
-    /** @type {Array<{s:number, x:number, dir:number, stemX:number, stemTipY:number, dur:number, bar:number, beat:number}>} */
+    /** @type {Array<{s:number, x:number, dir:number, stemX:number, stemTipY:number, dur:number, bar:number, beat:number, col:string}>} */
     const stemMeta = [];
     let lastBar = -1;
     /** @type {Record<string, number>} */
@@ -705,27 +707,84 @@ function engrave(input, opts = {}) {
   return { abc, svg: svgStr, ops, width: W, height: H, systems, hits, stepToX, clef, keySig: keyStr };
 }
 
+/** @type {Promise<boolean> | null} */
+let abc2svgLoading = null;
+/** Lazy-load vendored ui/vendor/abc2svg-1.js on demand without slowing app boot. */
+function loadAbc2Svg() {
+  if (typeof window !== 'undefined' && /** @type {any} */ (window).abc2svg?.Abc) return Promise.resolve(true);
+  if (typeof document === 'undefined') return Promise.resolve(false);
+  if (!abc2svgLoading) {
+    abc2svgLoading = new Promise(resolve => {
+      const s = document.createElement('script');
+      s.src = 'vendor/abc2svg-1.js';
+      s.async = true;
+      s.onload = () => resolve(!!/** @type {any} */ (window).abc2svg?.Abc);
+      s.onerror = () => resolve(false);
+      document.head.appendChild(s);
+    });
+  }
+  return abc2svgLoading;
+}
+
+/** @type {Map<string, { engine: string, svg: string }>} */
+const svgCache = new Map();
+/** @type {Map<string, { img: HTMLImageElement, ready: boolean, svg: string }>} */
+const imgCache = new Map();
+
 /**
- * Optional adapter for external abc2svg (when ui/vendor/abc2svg-1.js is loaded on window.abc2svg).
+ * Adapter for vendored abc2svg (ui/vendor/abc2svg-1.js on window.abc2svg).
+ * Injects responsive pagewidth/margin headers and caches SVG output.
  * Falls back cleanly to our built-in SMuFL-proportioned engraver when abc2svg is absent.
  */
 function renderAbc2Svg(abcText, opts = {}) {
+  const w = Math.max(320, Math.round(opts.width || 900));
   const lib = typeof window !== 'undefined' ? /** @type {any} */ (window).abc2svg : null;
   if (lib && typeof lib.Abc === 'function') {
+    const key = w + '|' + String(abcText || '');
+    const hit = svgCache.get(key);
+    if (hit) return hit;
+    const styled = `%%pagewidth ${w}px\n%%leftmargin 8px\n%%rightmargin 8px\n%%topspace 4px\n%%botmargin 0px\n%%staffsep 36px\n` + String(abcText || '');
     let out = '';
     const user = {
       img_out: str => { out += str; },
       errmsg: () => {},
       read_file: () => '',
+      anno_stop: () => {},
     };
-    const inst = new lib.Abc(user);
-    inst.tosvg('stellate', String(abcText || ''));
-    if (out.includes('<svg')) return { engine: 'abc2svg', svg: out };
+    try {
+      const inst = new lib.Abc(user);
+      inst.tosvg('stellate', styled);
+    } catch (_) { out = ''; }
+    if (out.includes('<svg')) {
+      const res = { engine: 'abc2svg', svg: out };
+      if (svgCache.size >= 16) svgCache.delete(svgCache.keys().next().value);
+      svgCache.set(key, res);
+      return res;
+    }
   }
   const res = engrave(abcText, opts);
   return { engine: 'built-in', svg: res.svg, engrave: res };
 }
 
-const api = { patternToAbc, abcToPattern, engrave, renderAbc2Svg, keyNameOf, keySigMap };
+/** Decode abc2svg output into a cached HTMLImageElement for 60 FPS Canvas blitting. */
+function engraveImage(abcText, opts = {}) {
+  if (typeof Image === 'undefined') return null;
+  const r = renderAbc2Svg(abcText, opts);
+  if (r.engine !== 'abc2svg') return null;
+  const m = /<svg[\s\S]*?<\/svg>/.exec(r.svg);
+  if (!m) return null;
+  const one = m[0];
+  const hit = imgCache.get(one);
+  if (hit) return hit;
+  const img = new Image();
+  const entry = { img, ready: false, svg: one };
+  img.onload = () => { entry.ready = true; };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(one);
+  if (imgCache.size >= 12) imgCache.delete(imgCache.keys().next().value);
+  imgCache.set(one, entry);
+  return entry;
+}
+
+const api = { patternToAbc, abcToPattern, engrave, renderAbc2Svg, loadAbc2Svg, engraveImage, keyNameOf, keySigMap };
 window.S88Abc = api;
 })();

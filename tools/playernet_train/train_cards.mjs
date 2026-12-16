@@ -15,6 +15,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadWavDirectory } from './wav_features.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -50,13 +51,21 @@ function quantizeMatrix(mat) {
   return { scale, q };
 }
 
+/** Dequantize matrix for straight-through estimator (STE) QAT forward pass. */
+function fakeQuant(mat) {
+  const { scale, q } = quantizeMatrix(mat);
+  const out = new Float64Array(mat.length);
+  for (let i = 0; i < mat.length; ++i) out[i] = q[i] * scale;
+  return out;
+}
+
 /**
  * Solve ridge-regularized least squares (H^T H + lambda I) W = H^T Y via Gauss-Jordan elimination.
- * Fits exact linear readout weights W_out [outDim x (hidDim + 1)] from recurrent reservoir states!
+ * Used both as warm-start before BPTT and as final quantization-compensated readout polish.
  */
 function solveRidge(H, Y, hidDim, outDim, lambda = 1e-3) {
   const N = H.length;
-  const D = hidDim + 1; // +1 for bias term
+  const D = hidDim + 1;
   const A = Array.from({ length: D }, () => new Float64Array(D));
   const B = Array.from({ length: D }, () => new Float64Array(outDim));
 
@@ -64,9 +73,7 @@ function solveRidge(H, Y, hidDim, outDim, lambda = 1e-3) {
     const h = H[n], y = Y[n];
     for (let i = 0; i < D; ++i) {
       const hi = i < hidDim ? h[i] : 1;
-      for (let j = i; j < D; ++j) {
-        A[i][j] += hi * (j < hidDim ? h[j] : 1);
-      }
+      for (let j = i; j < D; ++j) A[i][j] += hi * (j < hidDim ? h[j] : 1);
       for (let o = 0; o < outDim; ++o) B[i][o] += hi * y[o];
     }
   }
@@ -75,7 +82,6 @@ function solveRidge(H, Y, hidDim, outDim, lambda = 1e-3) {
     A[i][i] += i < hidDim ? lambda : 1e-6;
   }
 
-  // Gauss-Jordan with partial pivoting
   for (let col = 0; col < D; ++col) {
     let piv = col;
     for (let r = col + 1; r < D; ++r) if (Math.abs(A[r][col]) > Math.abs(A[piv][col])) piv = r;
@@ -102,28 +108,27 @@ function solveRidge(H, Y, hidDim, outDim, lambda = 1e-3) {
 }
 
 /**
- * Train a 100 Hz GRU+Linear PlayerNet model on synthetic acoustic/coarticulation sequences
- * and pack to S88PNET1 int8 binary format.
+ * Train a 100 Hz GRU+Linear PlayerNet model via full Backpropagation Through Time (BPTT)
+ * with Adam optimizer + Straight-Through Estimator (STE) quantization-aware fine-tuning,
+ * then pack to S88PNET1 int8 binary format.
  */
-function trainAndPack({ role, name, inDim, hidDim, outDim, outMin, outMax, seed, makeSequences }) {
+function trainAndPack({ role, name, inDim, hidDim, outDim, outMin, outMax, seed, makeSequences, epochs = 24, lr = 0.012, extraSeqs = [] }) {
   const rand = mulberry32(seed);
   const randn = () => (rand() + rand() + rand() + rand() - 2) * 0.866;
 
-  // Initialize multi-timescale GRU cell (fast articulatory gates + slow phrasing gates)
+  // Multi-timescale GRU initialization (fast articulatory gates + slow phrasing gates)
   const wih = [0, 1, 2].map(() => new Float64Array(hidDim * inDim));
   const whh = [0, 1, 2].map(() => new Float64Array(hidDim * hidDim));
   const bh = [0, 1, 2].map(() => new Float64Array(hidDim));
 
   for (let h = 0; h < hidDim; ++h) {
-    // Spread update gate biases across fast (10-30ms) to slow (150-400ms) timescales
     const frac = h / Math.max(1, hidDim - 1);
-    bh[0][h] = -1.8 + 3.8 * frac; // z gate: low -> fast tracking, high -> slow memory
-    bh[1][h] = 0.2 * randn();     // r gate
-    bh[2][h] = 0.1 * randn();     // n gate
+    bh[0][h] = -1.8 + 3.8 * frac;
+    bh[1][h] = 0.2 * randn();
+    bh[2][h] = 0.1 * randn();
     for (let i = 0; i < inDim; ++i) {
       wih[0][h * inDim + i] = 0.35 * randn() / Math.sqrt(inDim);
       wih[1][h * inDim + i] = 0.35 * randn() / Math.sqrt(inDim);
-      // Direct input projection into candidate state for crisp responsiveness
       wih[2][h * inDim + i] = 1.15 * randn() / Math.sqrt(inDim);
     }
     for (let j = 0; j < hidDim; ++j) {
@@ -133,73 +138,236 @@ function trainAndPack({ role, name, inDim, hidDim, outDim, outMin, outMax, seed,
     }
   }
 
-  // Quantize GRU weights first so ridge readout compensates for quantization!
-  const qWih = wih.map(quantizeMatrix);
-  const qWhh = whh.map(quantizeMatrix);
+  const seqs = makeSequences(rand).concat(extraSeqs);
+  const normSeqs = seqs.map(seq => seq.map(({ x, y }) => {
+    const u = new Float64Array(outDim);
+    const logit = new Float64Array(outDim);
+    for (let o = 0; o < outDim; ++o) {
+      u[o] = Math.max(0, Math.min(1, (y[o] - outMin[o]) / Math.max(1e-6, outMax[o] - outMin[o])));
+      logit[o] = invSigmoid(u[o]);
+    }
+    return { x, y, u, logit };
+  }));
 
-  const stepGruQ = (hState, x) => {
-    const z = new Float64Array(hidDim), r = new Float64Array(hidDim), n = new Float64Array(hidDim), rh = new Float64Array(hidDim);
-    for (let i = 0; i < hidDim; ++i) {
-      let sz = bh[0][i], sr = bh[1][i];
-      for (let c = 0; c < inDim; ++c) {
-        sz += qWih[0].q[i * inDim + c] * qWih[0].scale * x[c];
-        sr += qWih[1].q[i * inDim + c] * qWih[1].scale * x[c];
+  const runForward = (Wih, Whh, Bh, Wout, Bout) => {
+    const H = [], L = [], rawTargets = [];
+    let sqErr = 0, count = 0;
+    for (const seq of normSeqs) {
+      let h = new Float64Array(hidDim);
+      for (const fr of seq) {
+        const z = new Float64Array(hidDim), r = new Float64Array(hidDim), rh = new Float64Array(hidDim), nextH = new Float64Array(hidDim);
+        for (let i = 0; i < hidDim; ++i) {
+          let sz = Bh[0][i], sr = Bh[1][i];
+          const io = i * inDim, ho = i * hidDim;
+          for (let c = 0; c < inDim; ++c) { sz += Wih[0][io + c] * fr.x[c]; sr += Wih[1][io + c] * fr.x[c]; }
+          for (let c = 0; c < hidDim; ++c) { sz += Whh[0][ho + c] * h[c]; sr += Whh[1][ho + c] * h[c]; }
+          z[i] = sigmoid(sz); r[i] = sigmoid(sr); rh[i] = r[i] * h[i];
+        }
+        for (let i = 0; i < hidDim; ++i) {
+          let sn = Bh[2][i];
+          const io = i * inDim, ho = i * hidDim;
+          for (let c = 0; c < inDim; ++c) sn += Wih[2][io + c] * fr.x[c];
+          for (let c = 0; c < hidDim; ++c) sn += Whh[2][ho + c] * rh[c];
+          nextH[i] = (1 - z[i]) * tanh(sn) + z[i] * h[i];
+        }
+        h = nextH;
+        H.push(h); L.push(fr.logit); rawTargets.push(fr.u);
+        if (Wout) {
+          for (let o = 0; o < outDim; ++o) {
+            let acc = Bout[o];
+            const oo = o * hidDim;
+            for (let j = 0; j < hidDim; ++j) acc += Wout[oo + j] * h[j];
+            const d = sigmoid(acc) - fr.u[o];
+            sqErr += d * d; count++;
+          }
+        }
       }
-      for (let c = 0; c < hidDim; ++c) {
-        sz += qWhh[0].q[i * hidDim + c] * qWhh[0].scale * hState[c];
-        sr += qWhh[1].q[i * hidDim + c] * qWhh[1].scale * hState[c];
-      }
-      z[i] = sigmoid(sz);
-      r[i] = sigmoid(sr);
-      rh[i] = r[i] * hState[i];
     }
-    const nextH = new Float64Array(hidDim);
-    for (let i = 0; i < hidDim; ++i) {
-      let sn = bh[2][i];
-      for (let c = 0; c < inDim; ++c) sn += qWih[2].q[i * inDim + c] * qWih[2].scale * x[c];
-      for (let c = 0; c < hidDim; ++c) sn += qWhh[2].q[i * hidDim + c] * qWhh[2].scale * rh[c];
-      nextH[i] = (1 - z[i]) * tanh(sn) + z[i] * hState[i];
-    }
-    return nextH;
+    return { H, L, rawTargets, rmse: Math.sqrt(sqErr / Math.max(1, count)) };
   };
 
-  // Collect recurrent state trajectories & target logits
-  const seqs = makeSequences(rand);
-  const H = [], Y = [], rawTargets = [];
-  for (const seq of seqs) {
-    let hState = new Float64Array(hidDim);
-    for (const { x, y } of seq) {
-      hState = stepGruQ(hState, x);
-      H.push(hState);
-      const logits = new Float64Array(outDim);
-      for (let o = 0; o < outDim; ++o) {
-        const u = (y[o] - outMin[o]) / Math.max(1e-6, outMax[o] - outMin[o]);
-        logits[o] = invSigmoid(u);
+  // Warm-start linear readout via ridge regression on initial reservoir
+  const initFwd = runForward(wih, whh, bh, null, null);
+  let { wout, bout } = solveRidge(initFwd.H, initFwd.L, hidDim, outDim, 2e-2);
+  const initRmse = runForward(wih.map(fakeQuant), whh.map(fakeQuant), bh, fakeQuant(wout), bout).rmse;
+  let bestRmse = initRmse;
+  let bestState = {
+    wih: wih.map(a => new Float64Array(a)),
+    whh: whh.map(a => new Float64Array(a)),
+    bh: bh.map(a => new Float64Array(a)),
+    wout: new Float64Array(wout),
+    bout: new Float64Array(bout),
+  };
+
+  // Parameter pack for Adam + full GRU BPTT + STE quantization-aware fine-tuning
+  const params = [...wih, ...whh, ...bh, wout, bout];
+  const grads = params.map(p => new Float64Array(p.length));
+  const m1 = params.map(p => new Float64Array(p.length));
+  const m2 = params.map(p => new Float64Array(p.length));
+  let adamStep = 0;
+
+  const dhNext = new Float64Array(hidDim);
+  const dh = new Float64Array(hidDim);
+  const dz = new Float64Array(hidDim);
+  const dr = new Float64Array(hidDim);
+  const dn = new Float64Array(hidDim);
+  const drh = new Float64Array(hidDim);
+  const dOut = new Float64Array(outDim);
+
+  const batchSize = 8;
+  for (let ep = 0; ep < epochs; ++ep) {
+    const useQat = ep >= Math.floor(epochs * 0.55);
+    const curLr = (lr * 0.5) * (0.15 + 0.85 * 0.5 * (1 + Math.cos(Math.PI * ep / epochs)));
+
+    for (let b0 = 0; b0 < normSeqs.length; b0 += batchSize) {
+      const b1 = Math.min(normSeqs.length, b0 + batchSize);
+      for (const g of grads) g.fill(0);
+      const fwWih = useQat ? wih.map(fakeQuant) : wih;
+      const fwWhh = useQat ? whh.map(fakeQuant) : whh;
+      const fwWout = useQat ? fakeQuant(wout) : wout;
+      let nFrames = 0;
+
+      for (let sIdx = b0; sIdx < b1; ++sIdx) {
+        const seq = normSeqs[sIdx];
+        const T = seq.length;
+        nFrames += T;
+        // Forward cache for BPTT
+        const hs = new Array(T + 1);
+        const zs = new Array(T), rs = new Array(T), rhs = new Array(T), ns = new Array(T), preds = new Array(T);
+        hs[0] = new Float64Array(hidDim);
+
+        for (let t = 0; t < T; ++t) {
+          const x = seq[t].x, hp = hs[t];
+          const z = new Float64Array(hidDim), r = new Float64Array(hidDim), rh = new Float64Array(hidDim), nt = new Float64Array(hidDim), hn = new Float64Array(hidDim);
+          for (let i = 0; i < hidDim; ++i) {
+            let sz = bh[0][i], sr = bh[1][i];
+            const io = i * inDim, ho = i * hidDim;
+            for (let c = 0; c < inDim; ++c) { sz += fwWih[0][io + c] * x[c]; sr += fwWih[1][io + c] * x[c]; }
+            for (let c = 0; c < hidDim; ++c) { sz += fwWhh[0][ho + c] * hp[c]; sr += fwWhh[1][ho + c] * hp[c]; }
+            z[i] = sigmoid(sz); r[i] = sigmoid(sr); rh[i] = r[i] * hp[i];
+          }
+          for (let i = 0; i < hidDim; ++i) {
+            let sn = bh[2][i];
+            const io = i * inDim, ho = i * hidDim;
+            for (let c = 0; c < inDim; ++c) sn += fwWih[2][io + c] * x[c];
+            for (let c = 0; c < hidDim; ++c) sn += fwWhh[2][ho + c] * rh[c];
+            nt[i] = tanh(sn);
+            hn[i] = (1 - z[i]) * nt[i] + z[i] * hp[i];
+          }
+          const pr = new Float64Array(outDim);
+          for (let o = 0; o < outDim; ++o) {
+            let acc = bout[o];
+            const oo = o * hidDim;
+            for (let j = 0; j < hidDim; ++j) acc += fwWout[oo + j] * hn[j];
+            pr[o] = sigmoid(acc);
+          }
+          zs[t] = z; rs[t] = r; rhs[t] = rh; ns[t] = nt; hs[t + 1] = hn; preds[t] = pr;
+        }
+
+        // Backward pass through time
+        dhNext.fill(0);
+        for (let t = T - 1; t >= 0; --t) {
+          const x = seq[t].x, hp = hs[t], hn = hs[t + 1], z = zs[t], r = rs[t], rh = rhs[t], nt = ns[t], pr = preds[t], tgt = seq[t].u;
+          for (let o = 0; o < outDim; ++o) {
+            const gOut = (pr[o] - tgt[o]) * pr[o] * (1 - pr[o]);
+            dOut[o] = gOut;
+            grads[10][o] += gOut;
+            const oo = o * hidDim;
+            for (let j = 0; j < hidDim; ++j) grads[9][oo + j] += gOut * hn[j];
+          }
+          for (let i = 0; i < hidDim; ++i) {
+            let acc = dhNext[i];
+            for (let o = 0; o < outDim; ++o) acc += fwWout[o * hidDim + i] * dOut[o];
+            dh[i] = acc;
+            dz[i] = acc * (hp[i] - nt[i]) * z[i] * (1 - z[i]);
+            dn[i] = acc * (1 - z[i]) * (1 - nt[i] * nt[i]);
+          }
+          drh.fill(0);
+          for (let i = 0; i < hidDim; ++i) {
+            const dni = dn[i], ho = i * hidDim;
+            for (let j = 0; j < hidDim; ++j) drh[j] += fwWhh[2][ho + j] * dni;
+          }
+          for (let i = 0; i < hidDim; ++i) dr[i] = drh[i] * hp[i] * r[i] * (1 - r[i]);
+
+          for (let i = 0; i < hidDim; ++i) {
+            const dzi = dz[i], dri = dr[i], dni = dn[i];
+            grads[6][i] += dzi; grads[7][i] += dri; grads[8][i] += dni;
+            const io = i * inDim, ho = i * hidDim;
+            for (let c = 0; c < inDim; ++c) {
+              const xc = x[c];
+              grads[0][io + c] += dzi * xc;
+              grads[1][io + c] += dri * xc;
+              grads[2][io + c] += dni * xc;
+            }
+            for (let c = 0; c < hidDim; ++c) {
+              grads[3][ho + c] += dzi * hp[c];
+              grads[4][ho + c] += dri * hp[c];
+              grads[5][ho + c] += dni * rh[c];
+            }
+          }
+
+          for (let j = 0; j < hidDim; ++j) {
+            let acc = dh[j] * z[j] + drh[j] * r[j];
+            for (let i = 0; i < hidDim; ++i) {
+              const idx = i * hidDim + j;
+              acc += fwWhh[0][idx] * dz[i] + fwWhh[1][idx] * dr[i];
+            }
+            dhNext[j] = acc;
+          }
+        }
       }
-      Y.push(logits);
-      rawTargets.push(y);
+
+      // Normalize, clip gradient norm, and apply Adam update
+      const invN = 1 / Math.max(1, nFrames);
+      let gNorm2 = 0;
+      for (const g of grads) {
+        for (let i = 0; i < g.length; ++i) { g[i] *= invN; gNorm2 += g[i] * g[i]; }
+      }
+      const gClip = gNorm2 > 9 ? 3 / Math.sqrt(gNorm2) : 1;
+      adamStep++;
+      const b1c = 1 - Math.pow(0.9, adamStep);
+      const b2c = 1 - Math.pow(0.999, adamStep);
+      for (let p = 0; p < params.length; ++p) {
+        const w = params[p], g = grads[p], pm1 = m1[p], pm2 = m2[p];
+        for (let i = 0; i < w.length; ++i) {
+          const gi = g[i] * gClip;
+          pm1[i] = 0.9 * pm1[i] + 0.1 * gi;
+          pm2[i] = 0.999 * pm2[i] + 0.001 * gi * gi;
+          w[i] -= curLr * (pm1[i] / b1c) / (Math.sqrt(pm2[i] / b2c) + 1e-8);
+        }
+      }
+    }
+    if ((ep + 1) % 4 === 0 || ep === epochs - 1) {
+      const ev = runForward(wih.map(fakeQuant), whh.map(fakeQuant), bh, fakeQuant(wout), bout);
+      if (ev.rmse < bestRmse) {
+        bestRmse = ev.rmse;
+        bestState = {
+          wih: wih.map(a => new Float64Array(a)),
+          whh: whh.map(a => new Float64Array(a)),
+          bh: bh.map(a => new Float64Array(a)),
+          wout: new Float64Array(wout),
+          bout: new Float64Array(bout),
+        };
+      }
     }
   }
 
-  // Fit readout via ridge regression, then quantize
-  const { wout, bout } = solveRidge(H, Y, hidDim, outDim, 2e-2);
-  const qWout = quantizeMatrix(wout);
+  // Restore best quantized checkpoint + try ridge readout polish on quantized GRU states
+  const qWih = bestState.wih.map(quantizeMatrix);
+  const qWhh = bestState.whh.map(quantizeMatrix);
+  const fqWih = bestState.wih.map(fakeQuant);
+  const fqWhh = bestState.whh.map(fakeQuant);
 
-  // Measure normalized quantization RMSE across all frames
-  let sqErr = 0, count = 0;
-  for (let n = 0; n < H.length; ++n) {
-    const h = H[n], tgt = rawTargets[n];
-    for (let o = 0; o < outDim; ++o) {
-      let acc = bout[o];
-      for (let j = 0; j < hidDim; ++j) acc += qWout.q[o * hidDim + j] * qWout.scale * h[j];
-      const uPred = sigmoid(acc);
-      const uTrue = (tgt[o] - outMin[o]) / Math.max(1e-6, outMax[o] - outMin[o]);
-      const d = uPred - uTrue;
-      sqErr += d * d;
-      count++;
-    }
+  const bpttEval = runForward(fqWih, fqWhh, bestState.bh, fakeQuant(bestState.wout), bestState.bout);
+  const polished = solveRidge(bpttEval.H, bpttEval.L, hidDim, outDim, 1.5e-2);
+  const polishEval = runForward(fqWih, fqWhh, bestState.bh, fakeQuant(polished.wout), polished.bout);
+
+  let finalWout = bestState.wout, finalBout = bestState.bout, rmse = bpttEval.rmse;
+  if (polishEval.rmse < bpttEval.rmse) {
+    finalWout = polished.wout; finalBout = polished.bout; rmse = polishEval.rmse;
   }
-  const rmse = Math.sqrt(sqErr / Math.max(1, count));
+  const qWout = quantizeMatrix(finalWout);
+  const finalBh = bestState.bh;
 
   // Serialize to S88PNET1 binary buffer
   const chunks = [];
@@ -209,25 +377,25 @@ function trainAndPack({ role, name, inDim, hidDim, outDim, outMin, outMax, seed,
   const pushQMat = qm => { pushF32(qm.scale); chunks.push(Buffer.from(qm.q.buffer, qm.q.byteOffset, qm.q.byteLength)); };
 
   chunks.push(Buffer.from('S88PNET1', 'ascii'));
-  pushU16(1);      // version
-  pushU16(role);   // role
+  pushU16(1);
+  pushU16(role);
   pushU16(inDim);
   pushU16(hidDim);
   pushU16(outDim);
-  pushU16(100);    // 100 Hz
+  pushU16(100);
 
   for (let g = 0; g < 3; ++g) {
     pushQMat(qWih[g]);
     pushQMat(qWhh[g]);
-    pushFVec(bh[g]);
+    pushFVec(finalBh[g]);
   }
   pushQMat(qWout);
-  pushFVec(bout);
+  pushFVec(finalBout);
   pushFVec(outMin);
   pushFVec(outMax);
 
   const buf = Buffer.concat(chunks);
-  return { name, role, buf, rmse, frames: H.length };
+  return { name, role, buf, rmse, initRmse, frames: bpttEval.H.length };
 }
 
 // =========================================================================
@@ -448,7 +616,31 @@ function makeDdspGmSequences(rand) {
 
 const outArgIdx = process.argv.indexOf('--out');
 const OUT_DIR = path.resolve(ROOT, outArgIdx >= 0 ? process.argv[outArgIdx + 1] : 'ui/cards');
+const epArgIdx = process.argv.indexOf('--epochs');
+const EPOCHS = epArgIdx >= 0 ? Math.max(1, parseInt(process.argv[epArgIdx + 1], 10) || 24) : 24;
+const dsArgIdx = process.argv.indexOf('--dataset-dir');
+const DS_DIR = dsArgIdx >= 0 ? path.resolve(process.argv[dsArgIdx + 1]) : '';
 fs.mkdirSync(OUT_DIR, { recursive: true });
+
+/** Convert extracted 100 Hz WAV frames into optional VOX-ML training sequences when --dataset-dir is provided. */
+function wavCorpusToVoxSeqs(dir) {
+  const clips = loadWavDirectory(dir, 48);
+  return clips.map(({ frames }) => {
+    const peakRms = Math.max(1e-4, ...frames.map(f => f.rms));
+    return frames.slice(0, 120).map((f, idx) => {
+      const amp = Math.min(1, f.rms / peakRms);
+      const fric = Math.min(1, f.zcr * 4.5) * (1 - f.voicing * 0.7);
+      const isCons = f.voicing < 0.45 ? 1 : 0;
+      return {
+        x: [f.f1 / 1000, f.f2 / 3000, f.f3 / 4000, f.voicing, fric, (1 - f.voicing) * 0.4, isCons, idx / Math.max(1, frames.length - 1), (f.midi - 48) / 36, amp, 0.72, 0.5],
+        y: [f.f1, f.f2, f.f3, 85, 115, 160, amp * f.voicing, f.tilt, fric, Math.max(900, Math.min(6500, f.centroidHz)), 0],
+      };
+    });
+  });
+}
+
+const extraVox = DS_DIR ? wavCorpusToVoxSeqs(DS_DIR) : [];
+if (extraVox.length) console.log(`Loaded ${extraVox.length} WAV corpus sequences from ${DS_DIR}`);
 
 const CARDS = [
   {
@@ -456,6 +648,7 @@ const CARDS = [
     outMin: [200, 650, 1800, 50, 70, 100, 0, 0.7, 0, 900, -0.4],
     outMax: [1100, 2700, 3600, 220, 300, 420, 1, 2.6, 1, 6500, 0.4],
     makeSequences: makeVoxSequences,
+    extraSeqs: extraVox,
   },
   {
     role: 1, name: 'player-brass.bin', inDim: 8, hidDim: 24, outDim: 6, seed: 8802,
@@ -485,10 +678,10 @@ const CARDS = [
 
 let totalBytes = 0;
 for (const cfg of CARDS) {
-  const res = trainAndPack(cfg);
+  const res = trainAndPack({ ...cfg, epochs: EPOCHS });
   const outPath = path.join(OUT_DIR, res.name);
   fs.writeFileSync(outPath, res.buf);
   totalBytes += res.buf.length;
-  console.log(`trained ${res.name.padEnd(18)} role=${res.role} size=${(res.buf.length / 1024).toFixed(1).padStart(5)} KB  frames=${res.frames}  qRMSE=${res.rmse.toFixed(4)}`);
+  console.log(`trained ${res.name.padEnd(18)} role=${res.role} size=${(res.buf.length / 1024).toFixed(1).padStart(5)} KB  frames=${res.frames}  qRMSE=${res.initRmse.toFixed(4)} -> ${res.rmse.toFixed(4)}`);
 }
 console.log(`Total PlayerNet ROM pack: ${(totalBytes / 1024).toFixed(1)} KB (${CARDS.length} cards in ${path.relative(ROOT, OUT_DIR)})`);

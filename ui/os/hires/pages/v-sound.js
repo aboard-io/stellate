@@ -229,12 +229,28 @@ function gmItems(items, at) {
   const A = window.S88App, M = window.S88;
   // (one line, under ROM CARDS: the list's columns are full)
   if (!items.some(x => x.sep && x.label === 'ROM CARDS')) items.push({ sep: true, label: 'ROM CARDS' });
-  if (!M.cardIn || !M.cardIn('GM')) { items.push({ cmd: 'machine.gm', label: 'THE GM CARD: PUT IN' }); return; }
-  items.push({ label: 'THE GM CARD', hint: '129', act: () => {
+  if (!M.cardIn || !M.cardIn('GM')) items.push({ cmd: 'machine.gm', label: 'THE GM CARD: PUT IN' });
+  else items.push({ label: 'THE GM CARD', hint: '129', act: () => {
     if (!at) return;
     const sub = /** @type {MenuItem[]} */ ([]);
     for (const f of A.gmFamilies()) { sub.push({ sep: true, label: f.name }); for (const p of f.programs) sub.push({ cmd: 'sound.gm', args: { value: p }, label: A.gmLabel(p), icon: null }); }
     sub.push({ sep: true, label: 'DRUMS' }, { cmd: 'sound.gm', args: { value: 128 }, label: A.gmLabel(128), icon: null });
+    const full = sub.map(x => x && x.cmd ? Object.assign(C.itemOpts(x.cmd, x.args), x) : x);
+    K.openMenu(at.id, at.x, at.y, at.w, full, -1, i => { const s = full[i]; if (s && s.cmd) C.exec(s.cmd, s.args); });
+  } });
+  // Universal BUILT v2 instruments: all 128 GM + 47-zone GM Drums + 7 Surreal Hybrids (zero sample RAM)
+  if (A.builtGmFamilies) items.push({ label: 'UNIVERSAL GM (BUILT)', hint: '129', act: () => {
+    if (!at) return;
+    const sub = /** @type {MenuItem[]} */ ([]);
+    for (const f of A.builtGmFamilies()) { sub.push({ sep: true, label: f.name }); for (const p of f.programs) sub.push({ cmd: 'sound.builtGm', args: { value: p }, label: A.builtGmLabel(p), icon: null }); }
+    sub.push({ sep: true, label: 'DRUMS' }, { cmd: 'sound.builtGm', args: { value: 128 }, label: A.builtGmLabel(128), icon: null });
+    const full = sub.map(x => x && x.cmd ? Object.assign(C.itemOpts(x.cmd, x.args), x) : x);
+    K.openMenu(at.id, at.x, at.y, at.w, full, -1, i => { const s = full[i]; if (s && s.cmd) C.exec(s.cmd, s.args); });
+  } });
+  if (A.builtHybrids) items.push({ label: 'SURREAL HYBRIDS', hint: String(A.builtHybrids().length), act: () => {
+    if (!at) return;
+    const sub = /** @type {MenuItem[]} */ ([{ sep: true, label: 'SURREAL HYBRIDS' },
+      ...A.builtHybrids().map(h => ({ cmd: 'sound.builtHybrid', args: { name: h.id }, label: h.label, icon: null }))]);
     const full = sub.map(x => x && x.cmd ? Object.assign(C.itemOpts(x.cmd, x.args), x) : x);
     K.openMenu(at.id, at.x, at.y, at.w, full, -1, i => { const s = full[i]; if (s && s.cmd) C.exec(s.cmd, s.args); });
   } });
@@ -279,12 +295,12 @@ const cubeRead = (op, d) => {
 // page large (its corner's EXPAND, K.cube.overlay), its own rows beside it: opExtra
 /** @param {Operator} op @param {number} k @param {boolean} [tabbed] @returns {CubeDesc} */
 function opCubeDesc(op, k, tabbed) {
-  const pt = V.patch(), d = cubeDims(op), gen = !!M.GEN[op.table], paths = /** @type {SoundPath[]} */ (/** @type {any} */ (pt).paths || []), drive = (op.drive | 0) - 1;
+  const pt = V.patch(), d = cubeDims(op), gen = !!M.GEN[op.table], paths = /** @type {SoundPath[]} */ (/** @type {any} */ (pt).paths || []), drive = ((op.drive || 0) | 0) - 1;
   const live = (M.cubePos && M.cubePos[U.track] || [])[k], plive = (M.pathPos && M.pathPos[U.track]) || [];
   const names = gen ? ['SHAPE', M.GEN_Y[op.table], (M.GEN_Z || {})[op.table] || 'Z'] : [0, 1, 2].map(a => G.fit(axisNameOf(op, a), 54, 'small'));
   const marks = gen ? M.GEN[op.table].map((n, i, all) => ({ name: n, at: [all.length > 1 ? 127 * i / (all.length - 1) : 0, 0, 0] })) : [];
   void tabbed;
-  return { dims: d, wrap: [!!op.wrapX, !!op.wrapY, !!op.wrapZ], axes: names, origin: [op.originX | 0, op.originY | 0, op.originZ | 0],
+  return { dims: d, wrap: [!!op.wrapX, !!op.wrapY, !!op.wrapZ], axes: names, origin: [(op.originX || 0) | 0, (op.originY || 0) | 0, (op.originZ || 0) | 0],
     point: ['pos', 'posY', 'posZ'].map(key => opBind(k, key)), live: live ? [live[0], live[1], live[2] || 0] : null, read: cubeRead(op, d), marks,
     paths: paths.map((p, n) => ({ places: p.places || [], loop: p.loop, rel: p.rel, live: plive[n] || null, col: n === drive ? undefined : 'wellDim' })),
     edit: drive >= 0 && drive < paths.length ? drive : null, pathEdit: drive >= 0 && drive < paths.length ? V.cubePathEdit(drive) : null,
@@ -307,7 +323,7 @@ const opExtra = k => (lx, y0, lw) => {
   K.pick('op' + k + '.drive', lx, yy, lw, 18, opBind(k, 'drive', { label: 'PATH', lw: 36, opts: ['NONE'].concat(paths.map((_, n) => pname(n + 1))), short: pname }));
   yy += K.ROW + 4; head('read', 'HOW IT IS READ');
   const rc = K.cols(lx, lw, ['1fr', '1fr'], 4);
-  ['MIX', 'STEP'].forEach((lab, v) => K.button('op' + k + '.rule' + v, rc[v][0], yy, rc[v][1], 18, { cmd: 'op.value', args: { k, key: 'rule', value: v }, label: lab, icon: null, on: (op.rule | 0) === v, font: 'small',
+  ['MIX', 'STEP'].forEach((lab, v) => K.button('op' + k + '.rule' + v, rc[v][0], yy, rc[v][1], 18, { cmd: 'op.value', args: { k, key: 'rule', value: v }, label: lab, icon: null, on: ((op.rule || 0) | 0) === v, font: 'small',
     tip: v ? 'Play the nearest frame alone, a step at a time' : 'Blend the frames round the point' })); yy += K.ROW;
   const wc = K.cols(lx, lw, [44, '1fr', '1fr', '1fr'], 4), names = [0, 1, 2].map(a => G.fit(axisNameOf(op, a), wc[1][1] - 8, 'small'));
   K.label('op' + k + '.wrapl', wc[0][0], yy + 9, wc[0][1], 'WRAP', 'ink', 'small');
@@ -367,7 +383,9 @@ V.lfoCube = (L, k, hands) => { const name = L.table || 'LFO SHAPES', d = cubeDim
     point: hands ? [C.bind('lfo.pos', { k }), d[1] > 1 && C.can('lfo.posY', { k }) ? C.bind('lfo.posY', { k }) : null, null] : null, live: hands ? (moved ? [lv[0], lv[1], 0] : null) : (moved ? [lv[0], lv[1], 0] : at),
     wander: hands ? { cmd: 'lfo.wander', args: { k } } : null, record: hands ? { cmd: 'lfo.record', args: { k } } : null,
     view: 'slices', views: ['slices', 'frames', 'wire'] }); }; // (a row: SLICES its pad alone, the cycle at the point beside it)
+/** @param {Patch} pt @param {number} k */
 const chipVoice = (pt, k) => { const ch = /** @type {any} */ (pt).chip, op = pt.ops[k] || {}; return ch && op.type === 'OSC' && Array.isArray(ch.voice) ? ch.voice[k] | 0 : 0; };
+/** @param {Track} tr @param {Patch} pt @param {number} k @param {number} x @param {number} y @param {number} w @param {number} h @param {AlgoDef} A @param {{ op: number }[]} [layers] */
 function opCard(tr, pt, k, x, y, w, h, A, layers = []) {
   const op = pt.ops[k], t = op.type || 'OFF', heard = A.out.includes(k), sel = U.op === k;
   const lifted = layers.find(l => l.op === k), c = C.ctx(), tab = tabOf(c, k);
@@ -891,7 +909,7 @@ function filterCube(pt) {
   const place = (/** @type {number} */ x, /** @type {number} */ t) => ({ x, y: at[1], z: at[2], time: t, smooth: 1 });
   // where the filter is now (the engine's filtPos, its routes, lanes and paths in it): the amber ring, when it is elsewhere
   const fl = /** @type {number[] | null} */ ((M.filtPos || [])[U.track] || null), now = fl ? b.map((/** @type {any} */ q, /** @type {number} */ a) => clamp((fl[a] - q.min) * 127 / ((q.max - q.min) || 1), 0, 127)) : null;
-  const live = now && now.some((v, a) => Math.abs(v - at[a]) >= 1) ? now : null;
+  const live = now && now.some((/** @type {number} */ v, /** @type {number} */ a) => Math.abs(v - at[a]) >= 1) ? now : null;
   // the path the filter walks: its places are the motion above the filter's own CUT, RES and ENV, in their units
   const fn = window.S88App.filterPath(), sp = fn >= 0 ? (/** @type {SoundPath[]} */ (/** @type {any} */ (pt).paths || []))[fn] : null, plive = (M.pathPos && M.pathPos[U.track]) || [];
   const up = (/** @type {number[]} */ v) => v.map((q, a) => clamp(at[a] + q * 127 / ((b[a].max - b[a].min) || 1), 0, 127));

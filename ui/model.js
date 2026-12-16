@@ -247,11 +247,11 @@ M.BUDGET = { pool: 256, poolExpanded: 512, rom: 16 << 20, ram: 2 << 20, ramExpan
 M.MAX_SOUNDS = 15; // a track's other sounds (sound 0 is its own)
 // the slots one note of a patch takes
 // one operator's slots a unison voice: its kind's, an OSC's SUPERSAW 3 and ADDITIVE 2 (section 31; Model.cpp's opCost)
-M.opCost = o => !o || !M.OP_COST[o.type] ? 0 : o.type === 'BUILT' ? M.builtSlots(o) : o.type === 'OSC' ? (o.wave === M.W.SUPERSAW ? 3 : o.wave === M.W.ADDITIVE ? 2 : 1) : o.type === 'TABLE' && M.GEN && M.GEN[o.table] ? ((o.morph && o.morph.on) || o.drive > 0 ? 2 : 1) : M.OP_COST[o.type]; // (a generated set: worked out, one slot; moving (a morph, a path), two shapes at once)
+M.opCost = o => !o || !M.OP_COST[o.type] ? 0 : o.type === 'BUILT' ? M.builtSlots(o) : o.type === 'OSC' ? (o.wave === M.W.SUPERSAW ? 3 : o.wave === M.W.ADDITIVE ? 2 : 1) : o.type === 'TABLE' && o.table && M.GEN && M.GEN[o.table] ? ((o.morph && o.morph.on) || (o.drive || 0) > 0 ? 2 : 1) : M.OP_COST[o.type]; // (a generated set: worked out, one slot; moving (a morph, a path), two shapes at once)
 // BUILT (docs/INSTRUMENT.md 11): an instrument's slots a voice, the engine's estimate (Built.h): the shipped ones by
 // model (BuiltLib.h, held equal by tests/s88kinds.cpp), the user's own as design.instrument was told; 8 at least
 M.BUILT_SLOTS = [20, 10, 32, 11, 26, 20, 22, 14, 28, 15, 13];
-M.builtSlots = o => Math.max(M.OP_COST.BUILT, o.inst ? (o.inst.slots | 0) : M.BUILT_SLOTS[Math.min((o.wave | 0), M.BUILT_SLOTS.length - 1)] | 0);
+M.builtSlots = o => Math.max(M.OP_COST.BUILT, o && o.inst ? (o.inst.slots | 0) : M.BUILT_SLOTS[Math.min(((o && o.wave) || 0) | 0, M.BUILT_SLOTS.length - 1)] | 0);
 M.patchCost = p => (p && Array.isArray(p.ops) ? p.ops : []).reduce((a, o) => {
   if (!o || !M.OP_COST[o.type]) return a;
   const n = o.type === 'VOICE' ? Math.min(4, Math.max(1, o.choir || 1)) : M.unisonOf(o);
@@ -727,6 +727,7 @@ M.FX_PICTURE = {
   FORMANT: 'response size across res up', 'LO-FI': 'response tone across',
   DRIVE: 'transfer drive across bite up', CRUSHER: 'transfer drive across bits up', COMPRESSOR: 'transfer threshold across ratio up', TAPE: 'transfer drive across',
   TREMOLO: 'cycle depth up rate|sync width', AUTOPAN: 'cycle depth up rate width',
+  'TRANCE GATE': 'cycle depth up rate width',
   ENSEMBLE: 'cycle depth up rate width', FLANGER: 'cycle depth up rate width',
   DOUBLER: 'field spread width', WIDER: 'field width up',
 };
@@ -931,17 +932,17 @@ M.path = o => { const p = Object.assign({ places: [{ x: 0, y: 0, z: 0 }, { x: 12
 // both and to every other copy (os/app/path.js)
 M.LIB_PATHS = 32;
 M.PATH_COLS = ['t4l', 't2l', 't0l', 't6l', 't1l', 't3l', 't5l', 't7l'];
-M.libPath = o => { const p = Object.assign({ name: 'PATH', col: 0, places: [{ x: 0, y: 0, z: 0, time: 0 }], loop: 0, rel: -1, bars: 0, ratio: 1, free: 0 }, o);
+M.libPath = o => { const p = Object.assign({ name: 'PATH', col: 0, places: /** @type {PathPlace[]} */ ([{ x: 0, y: 0, z: 0, time: 0 }]), loop: 0, rel: -1, bars: 0, ratio: 1, free: 0 }, o);
   p.places = (p.places || []).slice(0, M.PATH_MAX).map(M.place); return p; };
 // the walk, as Path.h's: pathStart(path) a walker at its first place; pathStep(r, path, released, ms, bpm) moves it on.
 // r: {seg (the place headed for), from (the place left), t (ms into the leg), f (0..1 along it), a (where the leg began),
 // at (where it is: [x, y, z]), rel, hold}
 M.pathStart = path => { const pl = (path && path.places) || [], n = pl.length, p0 = n ? [pl[0].x, pl[0].y, pl[0].z] : [0, 0, 0];
-  return { seg: n > 1 ? 1 : 0, from: 0, t: 0, f: 0, a: p0.slice(), at: p0.slice(), rel: false, hold: n <= 1 || path.rel === 0 }; };
+  return { seg: n > 1 ? 1 : 0, from: 0, t: 0, f: 0, a: p0.slice(), at: p0.slice(), rel: false, hold: n <= 1 || !path || path.rel === 0 }; };
 M.pathStep = (r, path, released, ms, bpm = 120) => {
-  const pl = (path && path.places) || [], n = pl.length; if (!n) return r;
+  const pl = (path && path.places) || [], n = pl.length; if (!n || !path) return r;
   const relAt = path.rel == null ? -1 : path.rel, loopAt = path.loop == null ? -1 : path.loop, hasRel = relAt >= 0 && relAt < n;
-  const legMs = (/** @type {number} */ i) => { const q = pl[Math.max(0, Math.min(n - 1, i))]; return Math.max(0, q.sync > 0 ? SYNC_BEATS[Math.min(12, q.sync)] * 60000 / Math.max(1, bpm) : +(q.time == null ? 400 : q.time)); };
+  const legMs = (/** @type {number} */ i) => { const q = pl[Math.max(0, Math.min(n - 1, i))]; const sy = q.sync || 0; return Math.max(0, sy > 0 ? SYNC_BEATS[Math.min(12, sy)] * 60000 / Math.max(1, bpm) : +(q.time == null ? 400 : q.time)); };
   if (released && !r.rel) { r.rel = true; if (hasRel) { r.a = r.at.slice(); r.seg = Math.min(relAt + 1, n - 1); r.t = 0; r.f = 0; r.hold = false; } }
   let left = ms;
   for (let guard = 0; guard < 64 && !r.hold; ++guard) {
@@ -984,7 +985,8 @@ M.op = o => Object.assign({ type: 'OFF', wave: 0, pos: 0, ratio: 3, fine: 0, fix
 // the chip plays as a voice or the driver's WAVE or PULSE table drives (they name waves by number), and one in a sound
 // whose routes move TABLE X (they would start turning one shape into the next)
 M.cubeOps = p => {
-  const chipV = (p.chip && p.chip.voice) || [], d = p.drv || {};
+  if (!p) return p;
+  const chipV = (p.chip && p.chip.voice) || [], d = /** @type {Record<string, any>} */ (p.drv || {});
   const mask = ['wave', 'pulse'].reduce((m, t) => { const T = d[t]; return T && Array.isArray(T.rows) && T.rows.length ? m | (T.ops == null ? 1 : T.ops) : m; }, 0);
   const movesX = (p.mod || []).some((/** @type {any} */ r) => r && r.amt && r.src && (r.dst === 'TABLE X' || r.dst === 5));
   (p.ops || []).forEach((/** @type {any} */ o, /** @type {number} */ k) => {
@@ -1190,12 +1192,12 @@ M.genWave = (name, x, y, p, z = 0) => { // one shape of a generated set at phase
     if (name === 'NOISE') return { name, cat: 'OSC', gen: name, dims: [2, 4, 4], axes: ['SHAPE', 'COLOUR', 'WAVE'], frames: [0, 1, 2, 3].flatMap(z => [0, 1, 2, 3].flatMap(y => [0, 1].map(x => frame(p => M.genWave(name, x, y * 127 / 3, p, z * 127 / 3))))) };
     return { name, cat: 'OSC', gen: name, dims: [n, 2, 1], axes: ['SHAPE', M.GEN_Y[name], ''], frames: [0, 1].flatMap(y => M.GEN[name].map((_, x) => frame(p => M.genWave(name, x, y ? 127 : 0, p)))) }; });
   const st = [-1, 0.33, -0.33, 1, 0, -0.66, 0.66, -0.2];
-  M.GEN_SETS.push({ name: 'LFO SHAPES', cat: 'LFO', dims: [9, 1, 1], axes: ['SHAPE', '', ''], frames: [
+  M.GEN_SETS.push({ name: 'LFO SHAPES', cat: 'LFO', gen: '', dims: [9, 1, 1], axes: ['SHAPE', '', ''], frames: (/** @type {((p: number) => number)[]} */ ([
     p => Math.sin(2 * Math.PI * p), p => p < 0.5 ? 4 * p - 1 : 3 - 4 * p, p => 2 * p - 1, p => 1 - 2 * p, p => p < 0.5 ? 1 : -1, p => p < 51 / 256 ? 1 : -1,
-    p => st[Math.min(7, Math.floor(p * 8))], p => Math.abs(Math.sin(Math.PI * p)) * 2 - 1, p => (Math.exp(p * 4) - 1) / (Math.exp(4) - 1) * 2 - 1].map(fn => Float32Array.from({ length: 256 }, (_, i) => fn(i / 256))) });
+    p => st[Math.min(7, Math.floor(p * 8))], p => Math.abs(Math.sin(Math.PI * p)) * 2 - 1, p => (Math.exp(p * 4) - 1) / (Math.exp(4) - 1) * 2 - 1])).map(fn => Float32Array.from({ length: 256 }, (_, i) => fn(i / 256))) });
   M.GEN_SETS.forEach(g => M.TABLE_ROM.push(g)); }
 // a set by name (the ROM's; a song's own are found by the caller first) read as stored at a point: X and Y 0..127, phase 0..1
-M.cubeAt = (name, pos, posY, p) => {
+M.cubeAt = (name, pos, posY, p = 0) => {
   const set = M.TABLE_ROM.find(t => t.name === name) || M.TABLE_ROM[0]; if (!set || !set.frames.length) return 0;
   const d = set.dims || [set.frames.length, 1, 1], fx = Math.max(0, Math.min(1, pos / 127)) * (d[0] - 1), fy = Math.max(0, Math.min(1, posY / 127)) * (d[1] - 1);
   const x0 = Math.floor(fx), y0 = Math.floor(fy), ax = fx - x0, ay = fy - y0, q = (p % 1 + 1) % 1 * 256, i = Math.floor(q) & 255, f = q - Math.floor(q);

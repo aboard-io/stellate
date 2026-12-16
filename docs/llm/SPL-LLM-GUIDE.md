@@ -8,7 +8,7 @@ node tools/spl_verify.mjs path/to/file.spl --json
 node tools/spl_verify.mjs path/to/file.spl --audition /tmp/out.wav
 ```
 
-The full machine-readable contract (all 1614 commands, 51 libraries, 65 DSP-88 chip ops, and 42 BUILT instrument parts) lives in [spl-spec.json](spl-spec.json).
+The full machine-readable contract (all 1617 commands, 51 libraries, 65 DSP-88 chip ops, and 42 BUILT instrument parts) lives in [spl-spec.json](spl-spec.json).
 
 ---
 

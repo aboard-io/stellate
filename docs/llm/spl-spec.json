@@ -5640,6 +5640,7 @@
     "room.floppy": [
       "value"
     ],
+    "room.floppyBtn": [],
     "room.form.play": [
       "value"
     ],
@@ -6120,6 +6121,13 @@
     "sound.audition": [
       "on",
       "tap",
+      "value"
+    ],
+    "sound.builtGm": [
+      "value"
+    ],
+    "sound.builtHybrid": [
+      "name",
       "value"
     ],
     "sound.edit": [

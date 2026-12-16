@@ -69,7 +69,8 @@ export const icons = {
       '.BB.......',
       'K.........']).outline() },
   eraser: { is: 'a pink and blue eraser: rub it out',
-    12: P => P.rect(1, 3, 6, 6, 'p').rect(8, 3, 3, 6, 'b').outline().rect(7, 3, 1, 6, '#') },
+    12: P => P.rect(1, 3, 6, 6, 'p').rect(8, 3, 3, 6, 'b').outline().rect(7, 3, 1, 6, '#'),
+    24: P => P.rect(2, 6, 12, 12, 'p').rect(15, 6, 7, 12, 'b').outline().rect(14, 6, 1, 12, '#').rect(3, 7, 10, 2, 'W').rect(16, 7, 5, 2, 'c') },
   hand: { is: 'an open hand: pick it up, move it',
     12: P => P.bits(1, 1, [
       '.....ss...',
@@ -167,7 +168,7 @@ export const icons = {
   follow: { is: 'two notes riding a chord line as it steps up: the notes follow the chords',
     12: P => P.rect(1, 9, 6, 2, 'e').rect(6, 5, 2, 6, 'e').rect(7, 5, 4, 2, 'e').outline().rect(1, 6, 2, 2, 'K').rect(3, 2, 1, 6, '#').rect(8, 2, 2, 2, 'K').rect(10, 0, 1, 4, '#'),
     16: P => P.rect(2, 12, 6, 2, 'e').rect(7, 7, 2, 7, 'e').rect(8, 7, 6, 2, 'e').outline().rect(1, 9, 3, 2, 'K').rect(4, 4, 1, 7, '#').rect(9, 4, 3, 2, 'K').rect(12, 1, 1, 5, '#') },
-  stutter: { is: 'a rubber stamp: the same slice again and again (small)', 12: 'rx:STUTTER@12' },
+  stutter: { is: 'a rubber stamp: the same slice again and again (small)', 12: 'rx:STUTTER@12', 24: 'rx:STUTTER@24' },
 };
 
 // the 24s: LO-RES at two dots a pixel draws its 12-px icons with these, one dot a pixel (the same size on the glass,

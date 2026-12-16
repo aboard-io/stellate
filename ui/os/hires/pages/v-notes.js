@@ -306,26 +306,39 @@ function staffView(tr, p, x, y, w, h) {
     height: Math.max(120, h - 8),
     bpm: M.song.bpm || 120,
     key: M.song.key || 0,
-    minor: (M.song.scale || 0) === 1,
+    minor: String(M.song.scale || '').toLowerCase().includes('min') || Number(M.song.scale) === 1,
     fg: 'ink',
     muted: 'inkDim',
     accent: 'amber',
     selected: selArr,
-    playStep,
+    playStep: playStep ?? -1,
   });
   G.clip(x + 2, y + 2, w - 4, h - 4);
   const ox = x + 4, oy = y + 4;
   // Live playhead cursor on active system
-  if (playStep >= 0) {
+  if (playStep != null && playStep >= 0) {
     const pos = eng.stepToX(playStep);
     if (pos) {
       G.alpha(0.28); G.fill(Math.round(ox + pos.x - 5), Math.round(oy + pos.topY - 8), 10, Math.round(pos.botY - pos.topY + 16), 'amber'); G.alpha(1);
       G.fill(Math.round(ox + pos.x), Math.round(oy + pos.topY - 8), 2, Math.round(pos.botY - pos.topY + 16), 'amber');
     }
   }
+  if (Abc.loadAbc2Svg) Abc.loadAbc2Svg();
   G.scoreOps(ox, oy, eng.ops, { ink: 'ink', inkDim: 'inkDim', amber: 'amber' });
-  // Header badge inside score card: key & clef
-  K.label('staff.meta', x + w - 126, y + 12, 118, (eng.clef || 'treble').toUpperCase() + ' · KEY ' + (eng.keySig || 'C'), 'inkDim', 'small', 'right');
+  // Header badge inside score card: key, clef & abc2svg classical SVG export
+  K.label('staff.meta', x + w - 188, y + 13, 118, (eng.clef || 'treble').toUpperCase() + ' · KEY ' + (eng.keySig || 'C'), 'inkDim', 'small', 'right');
+  K.button('staff.svg', x + w - 66, y + 4, 58, 18, { label: 'SVG', icon: null, font: 'small', tip: 'Export classical engraved SVG score via abc2svg',
+    click: () => {
+      const r = Abc.renderAbc2Svg(eng.abc, { width: 900 });
+      const Host = window.S88Host;
+      if (Host && Host.exportFile && r && r.svg) {
+        const bytes = new TextEncoder().encode(r.svg);
+        let b64 = '';
+        for (let i = 0; i < bytes.length; ++i) b64 += String.fromCharCode(bytes[i]);
+        Host.exportFile((p.name || 'score').replace(/[^a-z0-9_-]/gi, '_') + '.svg', typeof btoa === 'function' ? btoa(b64) : '', 'image/svg+xml');
+        Host.say('EXPORTED ' + r.engine.toUpperCase() + ' SCORE SVG');
+      }
+    } });
   // Clickable noteheads: click to select & audition, vertical drag to change pitch (one undo)
   for (const hit of eng.hits) {
     const hx = Math.round(ox + hit.x), hy = Math.round(oy + hit.y), hw = Math.max(10, Math.round(hit.w)), hh = Math.max(10, Math.round(hit.h));
@@ -337,17 +350,18 @@ function staffView(tr, p, x, y, w, h) {
       down: () => {
         U.roll.sel = [hit.idx];
         U.roll.selKey = selKey(ctx);
-        audition(U.track, hit.pitch, 100);
-        return { startPitch: hit.pitch, lastPitch: hit.pitch, y0: K.mouse.y };
+        audition(U.track, hit.pitch);
+        if (K.drag) /** @type {any} */ (K.drag).staff = { startPitch: hit.pitch, lastPitch: hit.pitch, y0: K.mouse.y };
       },
-      move: (mx, my, d) => {
-        if (!d || !d.state) return;
-        const delta = Math.round((d.state.y0 - my) / Math.max(4, hit.sp * 0.5));
-        const np = clamp(d.state.startPitch + delta, 12, 115);
-        if (np !== d.state.lastPitch) {
-          d.state.lastPitch = np;
+      move: (_mx, my) => {
+        const st = K.drag && /** @type {any} */ (K.drag).staff;
+        if (!st) return;
+        const delta = Math.round((st.y0 - my) / Math.max(4, hit.sp * 0.5));
+        const np = clamp(st.startPitch + delta, 12, 115);
+        if (np !== st.lastPitch) {
+          st.lastPitch = np;
           C.exec('note.move', { idx: [hit.idx], ds: 0, dn: np - (p.notes[hit.idx] ? p.notes[hit.idx].n : hit.pitch) }, { merge: 'staff.drag.' + hit.idx });
-          audition(U.track, np, 96);
+          audition(U.track, np);
         }
       },
     });

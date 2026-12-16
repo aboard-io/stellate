@@ -124,6 +124,14 @@ test('renderAbc2Svg delegates to window.abc2svg when loaded and falls back clean
   assert.equal(delegated.engine, 'abc2svg');
   assert.ok(delegated.svg.includes('<svg viewBox="0 0 100 40">'));
   delete ctx.abc2svg;
+
+  // Real vendored ui/vendor/abc2svg-1.js classical engraving check
+  const vendorSrc = fs.readFileSync(path.join(ROOT, 'ui/vendor/abc2svg-1.js'), 'utf8');
+  vm.runInContext(vendorSrc, ctx);
+  const real = Abc.renderAbc2Svg('X:1\nT:Test\nM:4/4\nL:1/16\nK:G\nG4 B4 d4 g4|]', { width: 720 });
+  assert.equal(real.engine, 'abc2svg');
+  assert.ok(real.svg.includes('<svg') && real.svg.length > 1000, 'vendored abc2svg should produce full classical SVG');
+  delete ctx.abc2svg;
 });
 
 console.log(`${passed} passed`);

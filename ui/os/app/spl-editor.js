@@ -12,10 +12,66 @@ const noCommands = id => id + ' cannot run in genre rules. Return a value instea
 const lastDraft = new Map();
 /** @type {WeakMap<object,Map<number,string>>} */
 const patchHints=new WeakMap();
+const BUILT_PART_KINDS = [
+  'bus', 'string.wave', 'string.modal', 'tube', 'plate', 'membrane', 'bar', 'body',
+  'hammer', 'pluck', 'bow', 'reed', 'lip', 'jet', 'vowel',
+  'osc.blep', 'osc.supersaw', 'osc.fm', 'osc.noise', 'ddsp', 'player',
+  'filter.ladder', 'filter.svf', 'shaper.fold', 'chorus.ens',
+];
+const BUILT_PART_TIPS = /** @type {Record<string, string>} */ ({
+  bus: 'Zero-latency audio summing bus for synth & DDSP exciters',
+  'osc.blep': 'Band-limited PolyBLEP saw/square/triangle/sine oscillator',
+  'osc.supersaw': '7-voice detuned stereo supersaw oscillator',
+  'osc.fm': '2-operator linear FM oscillator with ratio & index envelope',
+  'osc.noise': 'Filtered white/pink/metallic noise burst exciter',
+  ddsp: '100 Hz PlayerNet Neural-DDSP harmonic + noise synth',
+  player: 'Shared 100 Hz PlayerNet coarticulation & breath/bow exciter',
+  'filter.ladder': '4-pole ZDF TPT analog transistor ladder low-pass filter',
+  'filter.svf': 'Zero-delay state-variable filter (LP/BP/HP/Notch)',
+  'shaper.fold': 'West-Coast multi-stage sine wavefolder',
+  'chorus.ens': 'BBD stereo ensemble chorus radiator',
+  'string.wave': 'Waveguide plucked/bowed/struck string',
+  'string.modal': 'Modal resonator string bank',
+  tube: 'Cylindrical or conical waveguide wind/brass bore',
+  plate: 'Modal metallic/wooden plate resonator',
+  membrane: 'Modal drumhead membrane resonator',
+  bar: 'Modal xylophone/marimba/bell bar resonator',
+  body: 'Acoustic soundboard / resonant cabinet radiator',
+  vowel: '3-formant vocal tract radiator (ARPAbet vowels)',
+});
+/** Static check for unknown use "..." imports and invalid BUILT v2 part(...) kinds @param {string} src @param {any} parsed @param {SplEditorMode} mode */
+function inspectExtra(src, parsed, mode) {
+  const lines = src.split('\n');
+  if (parsed.uses && parsed.uses.length) {
+    const known = new Set(Object.keys(A.splLibraries || {}));
+    for (const u of parsed.uses) {
+      if (known.has(u)) continue;
+      if (mode !== 'genre' && u.startsWith('fx-') && (A.splFiles?.effects || []).includes(u.slice(3))) continue;
+      const near = P.nearby(u, [...known]);
+      const ln = lines.findIndex(l => new RegExp('^\\s*use\\s+"' + u.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"').test(l)) + 1;
+      return { line: ln || 1, error: 'Unknown library "' + u + '"' + (near ? '. Try "' + near + '".' : '.') };
+    }
+  }
+  if (parsed.uses?.includes('instrument')) {
+    for (let i = 0; i < lines.length; ++i) {
+      const m = /\bpart\s*\(\s*\w+\s*,\s*"[^"]*"\s*,\s*"([^"]+)"/.exec(lines[i]);
+      if (m && !BUILT_PART_KINDS.includes(m[1])) {
+        const near = P.nearby(m[1], BUILT_PART_KINDS);
+        return { line: i + 1, error: 'Unknown BUILT part "' + m[1] + '"' + (near ? '. Try "' + near + '".' : '.') };
+      }
+    }
+  }
+  return null;
+}
+
 A.splInspect = (src, mode = 'script') => {
   const last = lastDraft.get(mode);
   if (last?.src === src) return last.parsed;
   const parsed = P.parse(src, mode === 'genre' ? noCommands : host.inspect);
+  if (parsed.ok) {
+    const extra = inspectExtra(src, parsed, mode);
+    if (extra) Object.assign(parsed, { ok: false, ...extra });
+  }
   if (mode!=='genre' && parsed.ok && (src.includes('design.pixel') || src.includes('design.dsp'))) {
     const hints=new Map(), issue=window.S88Pix.inspectPictures(parsed,hints) || A.designPatchIssue?.(parsed,hints);
     if (issue) Object.assign(parsed,{ok:false,...issue});
@@ -460,6 +516,8 @@ function callHint(src,caret,mode) {
     const hint=lines.get(src.slice(0,caret).split('\n').length);
     if (hint) return hint;
   }
+  const bu = mode === 'script' && builtOrUseArgument(src, caret);
+  if (bu && bu.hint) return bu.hint;
   const tool=mode==='script' && toolArgument(src,caret);
   if (tool) {
     if (parsed.ok || parsed.continuation || parsed.error?.includes('end of the text') ||
@@ -589,6 +647,27 @@ function pixelChoices(src,start,head,mode) {
   return null;
 }
 
+/** Complete library names inside use "..." and BUILT v2 part kinds inside part(i, "id", "...") @param {string} src @param {number} caret */
+function builtOrUseArgument(src, caret) {
+  if (src[caret] && !/["\n]/.test(src[caret])) return null;
+  const before = src.slice(0, caret);
+  const mu = /(?:^|\n)\s*use\s+"([a-z0-9_-]*)$/i.exec(before);
+  if (mu) {
+    const word = mu[1], choices = Object.keys(A.splLibraries || {}).sort();
+    const hits = choices.filter(k => k.startsWith(word));
+    const match = hits.length ? A.splCommonPrefix(hits) : P.nearby(word, choices);
+    return { word, hits, match, hint: match && hits.length <= 1 ? 'Tab for "' + match + '"' : (hits.length ? hits : choices).slice(0, 8).join('   ') };
+  }
+  const mp = /\bpart\s*\(\s*\w+\s*,\s*"[^"]*"\s*,\s*"([a-z0-9_.-]*)$/i.exec(before);
+  if (mp) {
+    const word = mp[1], hits = BUILT_PART_KINDS.filter(k => k.startsWith(word));
+    const match = hits.length ? A.splCommonPrefix(hits) : P.nearby(word, BUILT_PART_KINDS);
+    const tip = BUILT_PART_TIPS[match || word] || '';
+    return { word, hits, match, hint: (match && hits.length <= 1 ? 'Tab for "' + match + '"' : (hits.length ? hits : BUILT_PART_KINDS).slice(0, 8).join('   ')) + (tip ? '   ' + tip : '') };
+  }
+  return null;
+}
+
 // Work from the draft, independent of the console session. The catalog is
 // made from the parser's definitions, so Tab never executes an import.
 A.splComplete = (src, caret, mode = 'script') => {
@@ -596,7 +675,7 @@ A.splComplete = (src, caret, mode = 'script') => {
   const word = /[a-z_]\w*(?:\.\w*)*$/i.exec(before)?.[0];
   const none = { insert: '', list: [] };
   if (mode==='script') {
-    const option=lossArgument(src,caret,true) || durationArgument(src,caret,true) || A.splIconHint(src,caret) || transitionArgument(src,caret) || studioKey(src,caret) || toolArgument(src,caret,true) || ((!src[caret] || /["\n]/.test(src[caret])) &&
+    const option=builtOrUseArgument(src,caret) || lossArgument(src,caret,true) || durationArgument(src,caret,true) || A.splIconHint(src,caret) || transitionArgument(src,caret) || studioKey(src,caret) || toolArgument(src,caret,true) || ((!src[caret] || /["\n]/.test(src[caret])) &&
       (studioPreset(src,caret) || panelArgument(src.slice(0,caret))));
     if (option) {
       const {match,hits,word}=option;
@@ -674,7 +753,7 @@ A.splChange = (src, a, b, key, shift, mode) => {
     const text = src.slice(line, to).split('\n').map(s => shift ? s.replace(/^ {1,2}/, '') : '  ' + s).join('\n');
     return { from: line, to, text, select: true };
   }
-  if (a === b && (/\S/.test(src[a - 1] || '') || (mode==='script' && (lossArgument(src,a,true) || durationArgument(src,a,true) || A.splIconHint(src,a) || studioPreset(src,a) || toolArgument(src,a,true)?.word)))) {
+  if (a === b && (/\S/.test(src[a - 1] || '') || (mode==='script' && (builtOrUseArgument(src,a) || lossArgument(src,a,true) || durationArgument(src,a,true) || A.splIconHint(src,a) || studioPreset(src,a) || toolArgument(src,a,true)?.word)))) {
     const { insert, list, replace=0 } = A.splComplete(src, a, mode);
     return { from: a-replace, to: a, text: insert, list };
   }

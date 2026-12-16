@@ -458,6 +458,29 @@ function renderEffect(d) {
   // A one-second excerpt caps storage at 8 MB for 32 stereo lanes,
   // even when a slow tempo stretches the full preview over several seconds.
   const bandPreview=bandMeter ? d.bandPreview={length:Math.min(testRate,d.dry.length),lanes:[]} : undefined;
+  // Route expensive effects (e.g., vinyl.spl > 400 cycles/sample) through native C++/WASM microRun when available.
+  if ((d.read.prog.cost??0)>400 && !bandMeter && !d.side && d.note==null && window.S88L?.api) {
+    const dryArr=Array.from(d.dry);
+    window.S88L.api('microRun',d.read.prog,dryArr,dryArr,d.values,testRate).then(res=>{
+      if (!current()) return;
+      if (Array.isArray(res) && res.length===2 && res[0]?.length===d.dry.length) {
+        const L=Float32Array.from(res[0]), R=Float32Array.from(res[1]);
+        let pk=0;
+        for (let j=0;j<L.length;j++) pk=Math.max(pk,Math.abs(L[j]),Math.abs(R[j]));
+        if (Number.isFinite(pk)) {
+          d.wet=[L,R]; d.peak=pk;
+          if (d.read.face.wave) d.wave=[L,R];
+          d.spectrum=previewSpectrum(d);
+          return;
+        }
+      }
+      runJsFallback();
+    }).catch(()=>runJsFallback());
+    return;
+  }
+  runJsFallback();
+  function runJsFallback() {
+  if (!current()) return;
   const dsp=window.S88Micro.machine(d.read.prog,testRate,{bandMeter,bandPreview,note:d.note,gate:+(release>0),vel:velocity});
   if (!dsp.ok) { d.error='The DSP could not load this program.'; return; }
   const bpm=d.bpm, inc=bpm/(15*testRate);
@@ -495,6 +518,7 @@ function renderEffect(d) {
     } else { d.wet=[left,right]; d.peak=peak; d.spectrum=previewSpectrum(d); }
   }
   block();
+  }
 }
 /** @param {CommandArgs} a @param {MicroProg} [design] @param {string} [src] */
 function previewEffect(a,design,src=U.spl.src,editing=false) {
@@ -1285,6 +1309,7 @@ const SHIPPED = [
   { kind:'clip-mangles', name:'CLIP MANGLES', about:'Change one appearance of a video scene', files:A.splFiles['clip-mangles'] },
   { kind: 'mangles', name: 'MANGLES', about: 'The machine\'s mangles, written in SPL', files: A.splFiles.mangles },
   { kind: 'effects', name: 'EFFECTS', about: 'Insert effects written in SPL, a sample at a time', files: A.splFiles.effects },
+  { kind: 'instruments', name: 'INSTRUMENTS', about: 'Universal BUILT v2 instruments: GM-128, GM drums and surreal hybrids', files: A.splFiles.instruments || [] },
   { kind: 'transitions', name: 'TRANSITIONS', about: 'Change how the selected section leads into the next', files: A.splFiles.transitions },
   { kind: 'libraries', name: 'LIBRARIES', about: 'The words the scripts use (use "NAME")', files: A.splFiles.libraries },
   { kind: 'wipes', name: 'WIPES', about: 'Edit the shapes that reveal a picture', files: A.splFiles.wipes },

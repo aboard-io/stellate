@@ -47,11 +47,11 @@ V.insertStrip=(id,it,x,y,w,selected,remove=false)=>{
 V.fxCube = a => {
   const s = M.song, x = V.insList(s, a)[a.slot]; if (!x) return null;
   const axes = App.fxAxes(s, x, x.type === 'USER' ? V.insertBadge(x).face : null, a); if (!axes) return null;
-  const track = a.g == null && a.pad == null, col = a.g != null ? V.GROUP_COL[a.g % 2] : G.TRACK[(a.t | 0) % 8];
+  const track = a.g == null && a.pad == null, col = a.g != null ? V.GROUP_COL[a.g % 2] : G.TRACK[((a.t || 0) | 0) % 8];
   const point = axes.map(ax => { const b = C.bind('insert.param', Object.assign({ k: ax.k }, a));
     const put = (/** @type {number} */ v, /** @type {string | undefined} */ mg) => C.exec('insert.param', Object.assign({ k: ax.k, value: ax.of(v) }, a), mg ? { merge: mg } : {});
     const fmt = (/** @type {number} */ v) => { const p = b.get(); return ax.fmt(ax.at(p) === Math.round(v) ? p : ax.of(v)); }; // (the setting as it is, where the point stands on it)
-    return Object.assign({}, b, { get: () => ax.at(b.get()), set: (/** @type {number} */ v) => put(v), put, min: 0, max: 127, step: 1, def: undefined, opts: undefined, fmt,
+    return Object.assign({}, b, { get: () => ax.at(b.get()), set: (/** @type {number} */ v) => put(v, undefined), put, min: 0, max: 127, step: 1, def: undefined, opts: undefined, fmt,
       parse: (/** @type {string} */ t) => { const p = ax.parse(t); return p == null ? ax.at(b.get()) : ax.at(p); },
       // (a STEP axis of a few places, by touch: its places to pick, 1/16 .. 1 BAR, not a number to type)
       picks: ax.rule === 'step' ? ((q) => q.length <= 24 ? q : undefined)(Array.from({ length: ax.n + 1 }, (_, p) => ({ v: ax.at(p), label: ax.fmt(p) })).filter((q, i, all) => all.findIndex(o => o.label === q.label) === i)) : undefined }); });
@@ -87,9 +87,10 @@ V.fxPicture = (a, id, o = {}, /** @type {number[] | undefined} */ at = undefined
   // (the handles where the drawing has them: the lanes' settings while they play, as the cube's point does)
   const handles = at ? [] : pic.hs.map(h => ({ role: h.role, value: h.at(q[h.k]), label: h.ax.label, text: h.ax.fmt(q[h.k]), hz: h.ax.hz ? (/** @type {number} */ v) => /** @type {(p: number) => number} */ (h.ax.hz)(v * h.ax.n) : undefined, cmd: 'insert.param', args: Object.assign({ k: h.k }, a), def: h.at(def(h.k)),
     set: (/** @type {number} */ v, /** @type {string | undefined} */ mg) => C.exec('insert.param', Object.assign({ k: h.k, value: h.of(v) }, a), mg ? { merge: mg } : {}) }));
+  const keyInfo = x.type === 'COMPRESSOR' && x.key && (x.key.t >= 0 || x.key.hp) ? ' · KEY ' + (x.key.t >= 0 && s.tracks[x.key.t] ? s.tracks[x.key.t].name : 'HPF') : '';
   return { kind: pic.kind, data: K.picture.measure(id, pic.src, pic.knobs(q), pic.kind, { bpm: s.bpm, draft: !!pos && !!(K.drag || live) }), handles,
     col: a.g != null ? V.GROUP_COL[a.g % 2] : G.TRACK[(a.t || 0) % 8], expand: o.expand, touch: o.touch,
-    tip: handles.length === 1 ? 'Drag: ' + handles[0].label : 'What ' + (badge ? badge.name : x.type) + ' does' };
+    tip: (handles.length === 1 ? 'Drag: ' + handles[0].label : 'What ' + (badge ? badge.name : x.type) + ' does') + keyInfo };
 };
 /** @type {ScrollbarHandle | null} */
 let mixBar = null; // the strips' scroll bar, this frame's (a trackpad over the strips moves it)
@@ -195,8 +196,8 @@ function theStage(x, y, w, h) {
     if (!App.stagePlaced(s.tracks[t])) return [C.bind('track.pan', { t }), C.bind('track.level', { t }, { fmt: C.fmt.db }), send];
     const pv = (/** @type {string} */ key, /** @type {(v: number) => number} */ val) => (/** @type {number} */ v, /** @type {string | undefined} */ mg) => { if (U.track !== t) V.selectTrack(t); C.exec('place.value', { key, value: val(v) }, mg ? { merge: mg } : {}); };
     const pl = () => App.placeOf(M.song.tracks[t]), az = pv('az', F.az), dist = pv('dist', v => P.m(127 - v));
-    return [{ get: () => F.x(pl().az), set: (/** @type {number} */ v) => az(v), put: az, min: 0, max: 127, step: 1, cmd: 'place.value', args: { key: 'az' }, fmt: (/** @type {number} */ v) => { const a = F.az(v); return a ? (a < 0 ? 'L' : 'R') + Math.abs(a) + '°' : 'AHEAD'; } },
-      { get: () => 127 - P.y(pl().dist), set: (/** @type {number} */ v) => dist(v), put: dist, min: 0, max: 127, step: 1, cmd: 'place.value', args: { key: 'dist' }, fmt: (/** @type {number} */ v) => P.m(127 - v) + ' M' }, send];
+    return [{ get: () => F.x(pl().az), set: (/** @type {number} */ v) => az(v, undefined), put: az, min: 0, max: 127, step: 1, cmd: 'place.value', args: { key: 'az' }, fmt: (/** @type {number} */ v) => { const a = F.az(v); return a ? (a < 0 ? 'L' : 'R') + Math.abs(a) + '°' : 'AHEAD'; } },
+      { get: () => 127 - P.y(pl().dist), set: (/** @type {number} */ v) => dist(v, undefined), put: dist, min: 0, max: 127, step: 1, cmd: 'place.value', args: { key: 'dist' }, fmt: (/** @type {number} */ v) => P.m(127 - v) + ' M' }, send];
   };
   const points = s.tracks.map((tr, t) => { const ps = V.playing() ? App.playStep(t) : null; return { id: 't' + t, name: tr.name, col: /** @type {Colour} */ (G.TRACK[t % 8]), point: bindOf(t), live: ps != null ? App.stageAt(s, t, ps) : null }; });
   const mv = App.stagePath(s, t0), pc = K.cube.light(G.TRACK[t0 % 8]);
@@ -351,7 +352,7 @@ function strip(t, i, x, y, w, h, /** @type {Insert|undefined} */ source) {
     K.slider('mx.w' + i, bx + hw + V.BAR_GAP, yy - 1, width, BAR + 2, Object.assign(C.bind('track.width', { t: i }), { label: '', inside: true, min: -100, max: 100,
       get: () => (t.width == null ? 100 : t.width) - 100, set: (/** @type {number} */ v) => C.exec('track.width', { t: i, value: v + 100 }), fmt: (/** @type {number} */ v) => prefix+Math.round(v + 100) }));
     yy += ROW; }
-  cell('LEVEL', 'LEV');
+  cell('LEVEL', 'LEV', undefined);
   K.meter(bx, yy, bw0, 5, M.meters && M.meters[i], { segs: 12 }); yy += 5 + V.BAR_GAP;
   stage('mx.st.snd' + i, x + 1, yy, w - 2, 'SENDS'); yy += CAP;
   [['SENDA', 'A'], ['SENDB', 'B'], ['SENDC', 'C']].forEach(([k, l], j) => { // each with its pre/post switch

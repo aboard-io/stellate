@@ -520,7 +520,7 @@ const laneToStage = (a, v, pl) => !pl || a === 2 ? clamp(Math.round(v), 0, 127) 
 const stageToLane = (a, v, pl) => !pl || a === 2 ? clamp(Math.round(v), 0, 127) : a === 0 ? clamp(Math.round((stageFront.az(v) + 180) / 360 * 127), 0, 127) : axisToLane(1, 127 - v);
 /** where a track stands on the stage by its own values (no lane) @param {Track} tr @returns {number[]} */
 A.stageOwn = tr => { const pl = A.placeOf(tr), send = ((tr.sends || [])[0] || 0) / 100 * 127;
-  return placed(tr) ? [stageFront.x(pl.az), 127 - placeAxes.y(pl.dist), send] : [((+tr.pan || 0) + 100) / 200 * 127, (+tr.level || 0) / 100 * 127, send].map(v => clamp(Math.round(v), 0, 127)); };
+  return placed(tr) ? [stageFront.x(pl.az), 127 - placeAxes.y(pl.dist), send] : [((+(tr.pan ?? 0) || 0) + 100) / 200 * 127, (+(tr.level ?? 0) || 0) / 100 * 127, send].map(v => clamp(Math.round(v), 0, 127)); };
 A.stageFront = stageFront;
 A.stagePlaced = placed;
 /** a track's automation as a path through the stage (a place a step where any of its lanes is set), or null @param {Song} s @param {number} t @returns {{ places: CubePlace[], steps: number } | null} */
@@ -623,7 +623,7 @@ const fxAxis = (/** @type {number} */ k, /** @type {string} */ label, /** @type 
   return { k, label: label.toUpperCase(), rule, n, at, of, fmt, parse, hz };
 };
 /** an insert's cube: its three axes, or null (none set, OFF, or fewer than three settings: bars stay) @param {Song} s
- * @param {Insert | null | undefined} x @param {EffectFace | null | undefined} [face] an SPL effect's (USER) @returns {FxAxis[] | null} */
+ * @param {Insert | null | undefined} x @param {EffectFace | null | undefined} [face] an SPL effect's (USER) @param {InsWhere} [where] @returns {FxAxis[] | null} */
 A.fxAxes = (s, x, face, where) => {
   if (!x || !x.type || x.type === 'OFF') return null;
   const ps = D.insertParams(x, s), timed = where && A.tapeDuration ? A.tapeDuration(where) !== null : false; // (a timed TAPE LOOP's first knob is its LOOP length, a pick of its own: not on the cube)
@@ -641,12 +641,31 @@ A.fxAxes = (s, x, face, where) => {
  * knobs(p): the program's knobs 0..100 from the stored settings (a list's index across the knob's whole range, as the
  * port reads it); each handle's at(p) its place 0..1, of(v) the stored value there, ax its units (FxAxis.fmt)
  * @param {Song} s @param {Insert | null | undefined} x @param {S88EffectRead | null} [read] @returns {FxPicture | null} */
+/** @type {Record<string, MicroProg>} */
+const synthPicProgs = {};
+/** Build a tiny measured DSP-88 microcode twin for FILTER BP/HP modes or TRANCE GATE @param {string} key @param {string} spl @returns {MicroProg | undefined} */
+function synthPicProg(key, spl) {
+  if (synthPicProgs[key]) return synthPicProgs[key];
+  try {
+    const r = window.S88Effect && window.S88Effect.from(spl);
+    if (r && r.prog) { synthPicProgs[key] = r.prog; return r.prog; }
+  } catch (_) {}
+  return undefined;
+}
 A.fxPicture = (s, x, read) => {
   if (!x || !x.type || x.type === 'OFF') return null;
   if (x.type === 'USER') { const f = read && read.face; if (!read || !f || !f.picture) return null; const cs = f.controls;
     return { kind: f.picture.kind, src: read, knobs: p => p.slice(), hs: f.picture.handles.filter(h => cs[h.k]).map(h => ({ role: h.role, k: h.k, ax: fxAxis(h.k, cs[h.k].label, ruleOf(cs[h.k]), cs[h.k], undefined, 100), at: (/** @type {number} */ p) => clamp(p / 100, 0, 1), of: (/** @type {number} */ v) => clamp(Math.round(v * 100), 0, 100) })) }; }
-  const spec = M.FX_PICTURE && M.FX_PICTURE[x.type], prog = window.S88Micro.PORTED && window.S88Micro.PORTED[(M.FX_PICTURE_BY && M.FX_PICTURE_BY[x.type]) || x.type];
-  if (!spec || !prog || (A.insModes(x.type).length && (x.mode | 0) !== 0)) return null; // (another mode than the port's: the cube)
+  const spec = M.FX_PICTURE && M.FX_PICTURE[x.type];
+  let prog = window.S88Micro.PORTED && window.S88Micro.PORTED[(M.FX_PICTURE_BY && M.FX_PICTURE_BY[x.type]) || x.type];
+  const mode = x.mode | 0;
+  if (x.type === 'FILTER' && (mode === 1 || mode === 2)) {
+    const fn = mode === 1 ? 'bandpass' : 'highpass';
+    prog = synthPicProg('FILTER:' + mode, `effect "FILTER_${mode}"\n  knob CUTOFF = 60\n  knob RES = 30\n  knob DEPTH = 0\n  knob RATE = 50\n  let hz = 40 * exp(CUTOFF / 100 * 5.96)\n  let q = 0.6 + RES / 100 * 7.5\n  left = ${fn}(left, hz, q)\n  right = ${fn}(right, hz, q)\nend`);
+  } else if (x.type === 'TRANCE GATE') {
+    prog = synthPicProg('TRANCE_GATE', `effect "TRANCE_GATE"\n  knob RATE = 50\n  knob DEPTH = 80\n  knob SMOOTH = 20\n  knob SWING = 0\n  let ph = phase(1 + RATE / 100 * 7)\n  let g = (ph < 0.5) ? 1 : (1 - DEPTH / 100)\n  left = left * g\n  right = right * g\nend`);
+  } else if (A.insModes(x.type).length && mode !== 0) return null;
+  if (!spec || !prog) return null;
   const ps = D.insertParams(x, s), w = spec.trim().split(/\s+/), units = (M.FX_CUBE[x.type] || []).map(axisSpec);
   const top = (/** @type {number} */ k) => ps[k].list ? ps[k].list.length - 1 : ps[k].max != null ? /** @type {number} */ (ps[k].max) : 100;
   /** @type {FxPictureHandle[]} */ const hs = [];
@@ -658,7 +677,7 @@ A.fxPicture = (s, x, read) => {
   return { kind: /** @type {PictureKind} */ (w[0]), src: prog, knobs: p => ps.map((q, k) => clamp(p[k] != null ? p[k] : q.def != null ? q.def : 50, 0, top(k)) * 100 / Math.max(1, top(k))), hs };
 };
 /** the lanes an insert's settings are automated by: INSERT n Pk (a track's insert; a GROUP's or a pad's have none) @param {InsWhere & { slot?: number }} a @param {number} k */
-const fxDst = (a, k) => 'INSERT ' + ((a.slot | 0) + 1) + ' P' + (k + 1);
+const fxDst = (a, k) => 'INSERT ' + (((a.slot || 0) | 0) + 1) + ' P' + (k + 1);
 /** the pattern the automation is in: the track's in front @param {Song} s @param {number} t */
 const fxPat = (s, t) => { const tr = s.tracks[t]; return tr && tr.patterns ? tr.patterns[tr.cur || 0] : undefined; };
 /** the three lanes' indices (-1: none) @param {Pattern | undefined} pat @param {InsWhere & { slot?: number }} a @param {FxAxis[]} axes */
@@ -670,7 +689,7 @@ const fxOwn = (x, axes, s) => { const ps = D.insertParams(x, s); return axes.map
 /** an insert's automation as a path through its cube (a place a step where any of its lanes is set), or null
  * @param {Song} s @param {InsWhere & { slot?: number }} a @param {FxAxis[]} axes @returns {{ places: CubePlace[], steps: number } | null} */
 A.fxPath = (s, a, axes) => {
-  if (!trackOnly(a)) return null; const x = A.insList(s, a)[a.slot | 0], pat = fxPat(s, /** @type {number} */ (a.t)), js = fxLanes(pat, a, axes); if (!x || !pat || js.every(j => j < 0)) return null;
+  if (!trackOnly(a)) return null; const x = A.insList(s, a)[(a.slot || 0) | 0], pat = fxPat(s, /** @type {number} */ (a.t)), js = fxLanes(pat, a, axes); if (!x || !pat || js.every(j => j < 0)) return null;
   const own = fxOwn(x, axes, s), len = Math.max(1, pat.len | 0), ms = 15000 / ((s.bpm | 0) || 120);
   /** @type {CubePlace[]} */ const out = []; let last = -1;
   for (let i = 0; i < len; ++i) { const v = js.map((j, ax) => { const q = j >= 0 ? pat.lanes[j].vals[i] : -1; return q != null && q >= 0 ? axes[ax].at(ofLane(q)) : -1; });
@@ -681,7 +700,7 @@ A.fxPath = (s, a, axes) => {
 /** where an insert's lanes have it at a step (the song playing), or null when none moves it @param {Song} s
  * @param {InsWhere & { slot?: number }} a @param {FxAxis[]} axes @param {number} step */
 A.fxAt = (s, a, axes, step) => {
-  if (!trackOnly(a)) return null; const x = A.insList(s, a)[a.slot | 0], pat = fxPat(s, /** @type {number} */ (a.t)), js = fxLanes(pat, a, axes); if (!x || !pat || js.every(j => j < 0)) return null;
+  if (!trackOnly(a)) return null; const x = A.insList(s, a)[(a.slot || 0) | 0], pat = fxPat(s, /** @type {number} */ (a.t)), js = fxLanes(pat, a, axes); if (!x || !pat || js.every(j => j < 0)) return null;
   const own = fxOwn(x, axes, s), len = Math.max(1, pat.len | 0), i0 = ((Math.floor(step) % len) + len) % len;
   return js.map((j, ax) => { if (j < 0) return own[ax]; const v = pat.lanes[j].vals;
     for (let k = 0; k < len; ++k) { const q = v[(i0 - k + len) % len]; if (q != null && q >= 0) return axes[ax].at(ofLane(q)); } return own[ax]; });
