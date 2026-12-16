@@ -393,7 +393,11 @@ module.exports = (H, assert) => {
       const k = U.design.prog; C.exec('design.add', { type: 'EXPR' }); H.frames(1);
       const id = U.design.sel; assert(M.song.micro[k].graph.nodes.find(n => n.id === id && n.type === 'EXPR' && n.f === 'A'), 'a FORMULA node, A to start');
       for (const [f, o, t, i] of [['in', 0, id, 0], [id, 0, 'out', 0], [id, 0, 'out', 1]]) C.exec('design.wire', { from: f, out: o, to: t, in: i });
-      H.frames(1); assert(H.hit('dz.formula'), 'WRITE THE FORMULA on the page');
+      H.frames(1); assert(H.hit('dz.formula'), 'the formula on the page, in its module');
+      // written in the module: a click opens the field on the formula, typing and Return keep it
+      H.clickId('dz.formula'); H.key('a', { metaKey: true }); H.type('a * 0.25'); H.key('Enter'); H.frames(2);
+      assert.equal(M.song.micro[k].graph.nodes.find(n => n.id === id).f.toUpperCase(), 'A * 0.25', 'typed in the module and kept');
+      assert(!M.song.micro[k].error, 'the typed formula compiles: ' + M.song.micro[k].error);
       await C.exec('design.formula', { id, value: 'lowpass(a * 0.5, 300 + k1 * 2000)' }); H.frames(1);
       const p = M.song.micro[k]; assert(!p.error, 'it compiles: ' + p.error);
       lints('a design with a formula');

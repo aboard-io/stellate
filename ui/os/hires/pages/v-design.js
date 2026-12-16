@@ -70,7 +70,7 @@ function nodeNow(p) {
   const g = p && p.graph, n = g ? g.nodes.find(q => q.id === U.design.sel) : null, T = n ? KIT().NODES[n.type] : null;
   if (!n || !T) return null;
   const rows = Math.min(6, T.params.length), yours = n.type === 'BLOCK' && !!n.block && A.designBlocks().some(b => b.name === n.block.name);
-  const extra = n.type === 'EXPR' ? 54 : yours ? 22 : 0, rename = voc() && n.type === 'KNOB';
+  const extra = n.type === 'EXPR' ? 24 : yours ? 22 : 0, rename = voc() && n.type === 'KNOB';
   return rows || extra || rename ? { n, T, rows, extra, yours, rename } : null;
 }
 /** whether there is anything for the column beside the patch; when not, the patch has the space
@@ -2156,11 +2156,12 @@ function side(p, x, y, w, h, active) {
         fmt: (/** @type {number} */ v) => fx ? (MC.NATIVES[Math.round(v)] || ['?'])[0] : Math.abs(v) >= 1000 ? (v / 1000).toFixed(1) + 'K' : String(+(+v).toPrecision(3)), curve: log ? 'log' : undefined }));
     });
     const fy = top.y + rows * K.ROW;
-    // a formula: its text, and FORMULA to write it (roadmap 5)
+    // a formula: written here, in the module (roadmap 5). Return or a click away keeps it: one undo step
     if (at.n.type === 'EXPR') {
-      const f = String(/** @type {any} */ (at.n).f || '');
-      G.wrap(f.toUpperCase(), top.w, 'small').slice(0, 3).forEach((q, i) => K.elide('dz.formula.t', top.x, fy + 4 + i * 10, top.w, q, 'ink', 'small'));
-      K.button('dz.formula', top.x, fy + 34, 100, K.H, { cmd: 'design.formula', args: { id: at.n.id }, label: 'FORMULA', icon: 'studyCode' });
+      const nd = at.n;
+      K.textField('dz.formula', top.x, fy + 2, top.w, K.H, { cmd: 'design.formula', font: 'small', max: 200, upper: true,
+        tip: 'Write the formula over A, B and K1 to K4',
+        get: () => String(/** @type {any} */ (nd).f || ''), set: (/** @type {string} */ v) => { C.exec('design.formula', { id: nd.id, value: v }); } });
     }
     // a block of yours: delete it from your blocks (this design keeps its copy)
     if (at.yours) K.button('dz.blockDel', top.x, fy + 2, 120, K.H, { cmd: 'design.block.remove', args: { name: at.n.block.name }, label: 'DELETE BLOCK', icon: 'trash' });
