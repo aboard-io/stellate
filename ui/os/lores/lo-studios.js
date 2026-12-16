@@ -485,8 +485,9 @@ LO.add({ key: 'studios', name: 'STUDIOS', icon: 'folder', tab: 'more', hi: 'stud
       const b = LO.header(r, p, { title: 'BUILDER · ' + st.title });
       /** @type {any[]} */ const brows = [
         { row: [
-          btn('sdk.builder.mode', {}, st.mode === 'design' ? 'TEST LIVE' : 'DESIGN', st.mode === 'design' ? 'play' : 'pencil', { primary: st.mode === 'live' }),
-          btn('sdk.builder.save', {}, 'SAVE & RUN', 'check', { primary: st.mode === 'design' }),
+          btn('sdk.builder.mode', { mode: st.mode === 'code' ? 'design' : 'code' }, st.mode === 'code' ? 'DESIGN' : 'CODE', 'studyCode', { primary: st.mode === 'code' }),
+          btn('sdk.builder.mode', { mode: st.mode === 'live' ? 'design' : 'live' }, st.mode === 'live' ? 'DESIGN' : 'LIVE', 'play', { primary: st.mode === 'live' }),
+          btn('sdk.builder.save', {}, 'RUN', 'check', { primary: st.mode === 'design' }),
           btn('sdk.builder.close', {}, 'LEAVE', 'left'),
         ] },
       ];
@@ -495,9 +496,32 @@ LO.add({ key: 'studios', name: 'STUDIOS', icon: 'folder', tab: 'more', hi: 'stud
         LO.form('lo.sdk.builder.live', b, brows.concat(liveRows));
         return;
       }
+      if (st.mode === 'code') {
+        const hasIssues = st.codeIssues && st.codeIssues.length > 0;
+        const diag = st.codeError
+          ? 'ERR: ' + st.codeError
+          : (hasIssues ? st.codeIssues.length + ' ISSUE(S): ' + st.codeIssues[0].message : 'OK · 0 ERRORS · LIVE PREVIEW SYNCED');
+        brows.push(
+          { row: [
+            btn('sdk.builder.codeApply', {}, 'APPLY', null, { primary: true }),
+            btn('sdk.builder.autofix', {}, 'AUTO-FIX', null, { col: hasIssues ? 'amber' : undefined, ink: hasIssues ? 'ink' : undefined }),
+            btn('sdk.builder.prompt', {}, 'PROMPT', null),
+            btn('sdk.builder.paste', {}, 'PASTE', null),
+          ] },
+          { row: [
+            btn('sdk.builder.template', { name: 'TONNETZ' }, 'TONNETZ', null),
+            btn('sdk.builder.template', { name: 'PENDULUM' }, 'PENDULUM', null),
+            btn('sdk.builder.template', { name: 'HARMONY' }, 'HARMONY', null),
+          ] },
+          { text: diag, col: st.codeError ? 'rec' : (hasIssues ? 'amberDk' : 'play') },
+        );
+        const liveRows = any(V).SDK ? any(V).SDK.toLoRows(st.tree, { id: 'lo-builder-code', pfx: 'lo.sb.code' }) : [];
+        LO.form('lo.sdk.builder.code', b, brows.concat(liveRows));
+        return;
+      }
       brows.push({ row: [
         btn('sdk.builder.undo', {}, 'UNDO', 'left'),
-        btn('sdk.builder.template', { name: st.title.includes('CHIP') ? 'STAGE' : st.title.includes('STAGE') ? 'HARMONY' : 'CHIP' }, 'TEMPLATE', 'new'),
+        btn('sdk.builder.template', { name: st.title.includes('TONNETZ') ? 'PENDULUM' : st.title.includes('PENDULUM') ? 'CHIP' : st.title.includes('CHIP') ? 'STAGE' : st.title.includes('STAGE') ? 'HARMONY' : 'TONNETZ' }, 'TEMPLATE', 'new'),
         btn('sdk.builder.openSpl', {}, 'VIEW SPL', 'studyCode'),
       ] });
       const leaves = B0.flattenLeaves();

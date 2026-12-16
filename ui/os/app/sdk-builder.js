@@ -74,6 +74,15 @@ const PALETTE = [
     make: () => ({ kind: 'panel', title: 'STORYBOARD', color: 'mP', body: { kind: 'storyboard' } }) },
   { kind: 'pocket_play', label: 'POCKET PLAY', cat: 'PLAY', icon: 'pPerform', color: 'mO', about: 'Touch harp, ribbon & chord pads',
     make: () => ({ kind: 'panel', title: 'POCKET PLAY', color: 'mO', body: { kind: 'pocket_play' } }) },
+  { kind: 'canvas', label: 'CUSTOM CANVAS', cat: 'PLAY', icon: 'pVid', color: 'amber', about: 'Invent-anything 2D musical surface (pads, tris, pendulums, XY orbs)',
+    make: () => ({ kind: 'panel', title: 'CUSTOM CANVAS', color: 'amber', body: { kind: 'canvas', title: 'PROTOTYPE PAD', shapes: [
+      { shape: 'ring', x: 0.5, y: 0.5, r: 0.36, color: 'g5' },
+      { shape: 'circle', x: 0.25, y: 0.35, r: 0.11, label: 'I', color: 'amber', on_tap: { do: 'chord', track: U.track | 0, notes: [60, 64, 67], vel: 96 } },
+      { shape: 'circle', x: 0.75, y: 0.35, r: 0.11, label: 'V', color: 'mB', on_tap: { do: 'chord', track: U.track | 0, notes: [67, 71, 74], vel: 96 } },
+      { shape: 'circle', x: 0.25, y: 0.72, r: 0.11, label: 'vi', color: 'mP', on_tap: { do: 'chord', track: U.track | 0, notes: [57, 60, 64], vel: 96 } },
+      { shape: 'circle', x: 0.75, y: 0.72, r: 0.11, label: 'IV', color: 'play', on_tap: { do: 'chord', track: U.track | 0, notes: [65, 69, 72], vel: 96 } },
+      { shape: 'dot', x_target: { track: U.track | 0, param: 'cutoff', label: 'FILTER' }, y_target: { track: U.track | 0, param: 'send', label: 'SPACE' }, label: 'FILTER/FX', color: 'amber' },
+    ] } }) },
   { kind: 'keyboard', label: 'PLAY KEYS', cat: 'PLAY', icon: 'pPerform', color: 'play', about: 'Scale-locked keys with Jam broadcast',
     make: () => ({ kind: 'panel', title: 'PLAY IN {key} {scale}', color: 'play', body: { kind: 'keyboard', track: U.track | 0, oct: 4 } }) },
   // OST JAM, MIX & VIDEO
@@ -158,6 +167,51 @@ const TEMPLATES = {
               kind: 'xy_pad', x: { track: 1, param: 'cutoff', label: 'FILTER' }, y: { track: 1, param: 'send', label: 'SPACE' },
             } },
           ] },
+        ] },
+      ],
+    }),
+  },
+  TONNETZ: {
+    title: 'TONNETZ PROTO',
+    tree: () => ({
+      kind: 'split_v', weights: [1, 12], items: [
+        { kind: 'jam_bar' },
+        { kind: 'split_h', weights: [3, 2], items: [
+          { kind: 'panel', title: 'TONNETZ TRIADS', color: 'amber', body: { kind: 'canvas', title: 'TONNETZ', shapes: [
+            { shape: 'tri', x1: 0.14, y1: 0.72, x2: 0.50, y2: 0.72, x3: 0.32, y3: 0.36, label: 'F MAJ', color: 'play', on_tap: { do: 'chord', track: 1, notes: [53, 57, 60], vel: 96 } },
+            { shape: 'tri', x1: 0.50, y1: 0.72, x2: 0.86, y2: 0.72, x3: 0.68, y3: 0.36, label: 'C MAJ', color: 'amber', on_tap: { do: 'chord', track: 1, notes: [60, 64, 67], vel: 98 } },
+            { shape: 'tri', x1: 0.32, y1: 0.36, x2: 0.68, y2: 0.36, x3: 0.50, y3: 0.72, label: 'A MIN', color: 'mP', on_tap: { do: 'chord', track: 1, notes: [57, 60, 64], vel: 96 } },
+            { shape: 'tri', x1: 0.32, y1: 0.36, x2: 0.68, y2: 0.36, x3: 0.50, y3: 0.10, label: 'E MIN', color: 'mB', on_tap: { do: 'chord', track: 1, notes: [64, 67, 71], vel: 96 } },
+            { shape: 'dot', x_target: { track: 1, param: 'cutoff', label: 'FILTER' }, y_target: { track: 1, param: 'send', label: 'SPACE' }, label: 'TONE', color: 'amber' },
+          ] } },
+          { kind: 'split_v', weights: [2, 3], items: [
+            { kind: 'panel', title: 'AUTOMATION', color: 'amber', body: { kind: 'auto_lane', target: { track: 1, param: 'cutoff', label: 'FILTER' } } },
+            { kind: 'panel', title: 'PLAY KEYS', color: 'play', body: { kind: 'keyboard', track: 1, oct: 4 } },
+          ] },
+        ] },
+      ],
+    }),
+  },
+  PENDULUM: {
+    title: 'PENDULUM PROTO',
+    tree: () => ({
+      kind: 'split_v', weights: [1, 12], items: [
+        { kind: 'jam_bar' },
+        { kind: 'split_h', weights: [3, 2], items: [
+          { kind: 'panel', title: 'POLYRHYTHM PENDULUMS', color: 'mB', body: { kind: 'canvas', title: 'PENDULUMS', shapes: [
+            { shape: 'pendulum', x: 0.22, y: 0.14, r: 0.54, period: 2, label: '2B', color: 'amber', on_hit: { do: 'scale_note', track: 1, degree: 0, oct: 4, vel: 100 } },
+            { shape: 'pendulum', x: 0.42, y: 0.14, r: 0.62, period: 3, label: '3B', color: 'play', on_hit: { do: 'scale_note', track: 1, degree: 2, oct: 4, vel: 96 } },
+            { shape: 'pendulum', x: 0.62, y: 0.14, r: 0.70, period: 4, label: '4B', color: 'mB', on_hit: { do: 'scale_note', track: 1, degree: 4, oct: 4, vel: 94 } },
+            { shape: 'pendulum', x: 0.82, y: 0.14, r: 0.76, period: 5, label: '5B', color: 'mP', on_hit: { do: 'scale_note', track: 1, degree: 6, oct: 4, vel: 92 } },
+            { shape: 'dot', x_target: { track: 1, param: 'cutoff', label: 'FILTER' }, y_target: { track: 1, param: 'send', label: 'SPACE' }, label: 'SWEEP', color: 'amber' },
+          ] } },
+          { kind: 'panel', title: 'AUTOMATION & KEYS', color: 'amber', body: {
+            kind: 'split_v', weights: [1, 3, 2], items: [
+              { kind: 'song_form' },
+              { kind: 'auto_lane', target: { track: 1, param: 'cutoff', label: 'FILTER' } },
+              { kind: 'keyboard', track: 1, oct: 4 },
+            ],
+          } },
         ] },
       ],
     }),
@@ -270,7 +324,7 @@ function normalizeTree(node) {
 // ======================================================================= BUILDER RUNTIME STATE
 const state = {
   active: false,
-  /** @type {'design' | 'live'} */
+  /** @type {'design' | 'code' | 'live'} */
   mode: 'design',
   title: 'CUSTOM HARMONY',
   cat: 'COMP',
@@ -296,6 +350,14 @@ const state = {
   reactions: [],
   /** @type {any[]} */
   lesson: [],
+  /** @type {string} */
+  codeSrc: '',
+  /** @type {string} */
+  codeError: '',
+  /** @type {{ path: string, message: string, fix?: string, bad?: string }[]} */
+  codeIssues: [],
+  /** @type {string} */
+  lastPrompt: '',
   /** @type {string} */
   loAddKind: 'note_editor',
 };
@@ -650,6 +712,10 @@ function nodeToSPL(node, depth) {
     case 'rhythm_garden': return 'rhythm_garden()';
     case 'storyboard': return 'storyboard()';
     case 'pocket_play': return 'pocket_play()';
+    case 'canvas': {
+      const shapes = (Array.isArray(node.shapes) ? node.shapes : []).map((/** @type {any} */ sh) => pad1 + shapeToSPL(sh)).join(',\n');
+      return 'canvas_view(' + q(node.title || 'CANVAS') + ', [\n' + shapes + '\n' + pad + '])';
+    }
     case 'actions': {
       const items = (node.items || []).map((/** @type {any} */ it) => {
         const hasArgs = it.args && Object.keys(it.args).length > 0;
@@ -667,18 +733,61 @@ function nodeToSPL(node, depth) {
   }
 }
 
-/** Serialize automation, reactions, and lesson arrays cleanly back to SPL */
-function extrasToSPL() {
+/** Serialize an interactive musical action to SPL @param {any} act */
+function actionToSPL(act) {
+  if (!act || typeof act !== 'object') return 'act_scale(1, 0, 4, 96)';
+  const d = String(act.do || '');
+  if (d === 'note') return 'act_note(' + (act.track | 0) + ', ' + ((act.midi | 0) || 60) + ', ' + ((act.vel | 0) || 100) + ')';
+  if (d === 'scale_note') return 'act_scale(' + (act.track | 0) + ', ' + (act.degree | 0) + ', ' + (act.oct == null ? 4 : act.oct | 0) + ', ' + ((act.vel | 0) || 100) + ')';
+  if (d === 'chord') return 'act_chord(' + (act.track | 0) + ', [' + (Array.isArray(act.notes) ? act.notes.join(', ') : '60, 64, 67') + '], ' + ((act.vel | 0) || 96) + ')';
+  if (d === 'param') return 'act_param(' + targetToSPL(act.target) + ', ' + (Number(act.value) || 0.5) + ')';
+  if (d === 'cmd') return 'act_cmd(' + q(act.cmd || 'transport.loop') + ', {})';
+  return 'act_scale(1, 0, 4, 96)';
+}
+
+/** Serialize a normalized 0..1 canvas shape to SPL @param {any} sh */
+function shapeToSPL(sh) {
+  if (!sh || typeof sh !== 'object') return 'draw_ring(0.5, 0.5, 0.3, "amber")';
+  const sk = String(sh.shape || 'circle');
+  const n = (/** @type {unknown} */ v, d = 0) => Number(v == null ? d : v);
+  if (sk === 'line') return 'draw_line(' + n(sh.x1) + ', ' + n(sh.y1) + ', ' + n(sh.x2, 1) + ', ' + n(sh.y2, 1) + ', ' + q(sh.color || 'g6') + ')';
+  if (sk === 'ring') return 'draw_ring(' + n(sh.x, 0.5) + ', ' + n(sh.y, 0.5) + ', ' + n(sh.r, 0.3) + ', ' + q(sh.color || 'g5') + ')';
+  if (sk === 'text') return 'draw_text(' + n(sh.x, 0.05) + ', ' + n(sh.y, 0.1) + ', ' + q(sh.text || '') + ', ' + q(sh.color || 'amber') + ')';
+  if (sk === 'circle') return 'pad_circle(' + n(sh.x, 0.5) + ', ' + n(sh.y, 0.5) + ', ' + n(sh.r, 0.1) + ', ' + q(sh.label || '') + ', ' + q(sh.color || 'amber') + ', ' + actionToSPL(sh.on_tap) + ')';
+  if (sk === 'rect') return 'pad_rect(' + n(sh.x, 0.1) + ', ' + n(sh.y, 0.1) + ', ' + n(sh.w, 0.2) + ', ' + n(sh.h, 0.2) + ', ' + q(sh.label || '') + ', ' + q(sh.color || 'amber') + ', ' + actionToSPL(sh.on_tap) + ')';
+  if (sk === 'tri') return 'pad_tri(' + n(sh.x1) + ', ' + n(sh.y1) + ', ' + n(sh.x2) + ', ' + n(sh.y2) + ', ' + n(sh.x3) + ', ' + n(sh.y3) + ', ' + q(sh.label || '') + ', ' + q(sh.color || 'amber') + ', ' + actionToSPL(sh.on_tap) + ')';
+  if (sk === 'dot') return 'drag_dot(' + targetToSPL(sh.x_target) + ', ' + targetToSPL(sh.y_target) + ', ' + q(sh.label || 'XY') + ', ' + q(sh.color || 'amber') + ')';
+  if (sk === 'orbit') return 'orbit_dot(' + n(sh.x, 0.5) + ', ' + n(sh.y, 0.5) + ', ' + n(sh.r, 0.3) + ', ' + n(sh.period, 4) + ', ' + q(sh.label || '') + ', ' + q(sh.color || 'amber') + ', ' + actionToSPL(sh.on_hit) + ')';
+  if (sk === 'pendulum') return 'pendulum_arm(' + n(sh.x, 0.5) + ', ' + n(sh.y, 0.15) + ', ' + n(sh.r, 0.6) + ', ' + n(sh.period, 3) + ', ' + q(sh.label || '') + ', ' + q(sh.color || 'amber') + ', ' + actionToSPL(sh.on_hit) + ')';
+  return 'draw_ring(0.5, 0.5, 0.3, "amber")';
+}
+
+/** Serialize automation, reactions, and lesson arrays cleanly back to SPL
+ * @param {{ automation?: any[], reactions?: any[], lesson?: any[] }} [opts] */
+function extrasToSPL(opts) {
   const out = [];
-  if (Array.isArray(state.automation) && state.automation.length) {
-    const items = state.automation.map((/** @type {any} */ a) => {
+  const autoList = (opts && opts.automation) || state.automation;
+  const reactList = (opts && opts.reactions) || state.reactions;
+  const lessList = (opts && opts.lesson) || state.lesson;
+  if (Array.isArray(autoList) && autoList.length) {
+    const items = autoList.map((/** @type {any} */ a) => {
       const pts = (a.points || []).map((/** @type {any} */ p) => 'pt(' + (Number(p.bar) || 0) + ', ' + (Number(p.val) || 0) + ', ' + q(p.curve || 'linear') + ')').join(', ');
       return '    auto_curve(' + targetToSPL(a.target) + ', [' + pts + '])';
     }).join(',\n');
     out.push('  automation: [\n' + items + '\n  ],');
   }
-  if (Array.isArray(state.reactions) && state.reactions.length) {
-    const items = state.reactions.map((/** @type {any} */ r) => {
+  if (Array.isArray(reactList) && reactList.length) {
+    const items = reactList.map((/** @type {any} */ r) => {
+      if (r.do === 'scale_cycle' && Array.isArray(r.degrees)) {
+        return '    on_beat_note(' + (Number(r.every) || 0.5) + ', ' + (r.track | 0) + ', [' + r.degrees.join(', ') + '], ' + (r.oct == null ? 4 : r.oct | 0) + ')';
+      }
+      if (r.do === 'euclid') {
+        return '    on_beat_euclid(' + (r.hits | 0) + ', ' + ((r.steps | 0) || 16) + ', ' + (r.track | 0) + ', ' + ((r.midi | 0) || 36) + ', ' + ((r.vel | 0) || 108) + ')';
+      }
+      if (r.do === 'chord_cycle' && Array.isArray(r.chords)) {
+        const chs = r.chords.map((/** @type {number[]} */ c) => '[' + c.join(', ') + ']').join(', ');
+        return '    on_beat_chord(' + (Number(r.every) || 4) + ', ' + (r.track | 0) + ', [' + chs + '])';
+      }
       const t = targetToSPL(r.target);
       if (r.on === 'chord') return '    on_chord(' + q(r.match || 'any') + ', ' + t + ', ' + (Number(r.value) || 0.5) + ')';
       if (r.on === 'section') return '    on_section(' + q(r.match || 'ANY') + ', ' + t + ', ' + (Number(r.value) || 0.5) + ')';
@@ -689,8 +798,8 @@ function extrasToSPL() {
     }).join(',\n');
     out.push('  reactions: [\n' + items + '\n  ],');
   }
-  if (Array.isArray(state.lesson) && state.lesson.length) {
-    const items = state.lesson.map((/** @type {any} */ st) => {
+  if (Array.isArray(lessList) && lessList.length) {
+    const items = lessList.map((/** @type {any} */ st) => {
       const chk = st.check && typeof st.check === 'object'
         ? '{' + Object.entries(st.check).map(([k, v]) => k + ': ' + (typeof v === 'string' ? q(v) : String(v))).join(', ') + '}'
         : '{played: true}';
@@ -704,7 +813,7 @@ function extrasToSPL() {
 }
 
 /** Generate clean, runnable SPL studio source from current builder state
- * @param {{ title?: string, tree?: SdkNode }} [opts] */
+ * @param {{ title?: string, tree?: SdkNode, automation?: any[], reactions?: any[], lesson?: any[] }} [opts] */
 function toSPL(opts) {
   const title = String((opts && opts.title) || state.title || 'MY STUDIO').toUpperCase();
   const tree = (opts && opts.tree) || state.tree;
@@ -720,10 +829,121 @@ function toSPL(opts) {
     '  keep_song: true,',
     '  track: ' + (U.track | 0) + ',',
     '  layout: ' + nodeToSPL(tree, 1) + ',',
-    ...extrasToSPL(),
+    ...extrasToSPL(opts),
     '}',
     '',
   ].join('\n');
+}
+
+// ======================================================================= LIVE CODE + LIVE PROTOTYPING PLAYGROUND
+function syncCodeFromTree() {
+  state.codeSrc = toSPL();
+  state.codeError = '';
+  const v = AA.sdk && AA.sdk.validateSpec ? AA.sdk.validateSpec({ title: state.title, surface: 'sdk', layout: state.tree, automation: state.automation, reactions: state.reactions }) : { ok: true, errors: [] };
+  state.codeIssues = v.errors || [];
+}
+
+/** Live-compile SPL source into the Studio Builder preview (preserving last valid tree on syntax errors)
+ * @param {string} [src] @returns {Promise<{ ok: boolean, error: string, issues: any[] }>} */
+async function applyCode(src) {
+  const code = src != null ? String(src) : state.codeSrc;
+  state.codeSrc = code;
+  try {
+    const room = /** @type {any} */ (await A.readRoom(code));
+    const v = AA.sdk && AA.sdk.validateSpec ? AA.sdk.validateSpec(room) : { ok: true, errors: [] };
+    state.codeError = '';
+    state.codeIssues = v.errors || [];
+    if (room && room.layout) {
+      pushUndo();
+      state.title = String(room.title || state.title || 'MY STUDIO');
+      state.tree = normalizeTree(clone(room.layout));
+      state.automation = Array.isArray(room.automation) ? clone(room.automation) : [];
+      state.reactions = Array.isArray(room.reactions) ? clone(room.reactions) : [];
+      state.lesson = Array.isArray(room.lesson) ? clone(room.lesson) : [];
+      if (AA.auto && state.automation.length) {
+        for (const def of state.automation) {
+          if (def && def.target && Array.isArray(def.points)) AA.auto.seedLane(def);
+        }
+      }
+      const leaves = flattenLeaves();
+      if (leaves.length) state.sel = leaves[0].panelPath || leaves[0].path;
+    }
+    return { ok: v.ok, error: '', issues: state.codeIssues };
+  } catch (e) {
+    const err = /** @type {any} */ (e);
+    state.codeError = (err && err.line ? 'Line ' + err.line + ': ' : '') + String((err && err.message) || err);
+    state.codeIssues = [];
+    return { ok: false, error: state.codeError, issues: [] };
+  }
+}
+
+/** 1-click AUTO-FIX for validator issues inside CODE mode */
+async function autoFixCode() {
+  if (!AA.sdk || !AA.sdk.autoFixSource) return 0;
+  if (!state.codeSrc) syncCodeFromTree();
+  await applyCode(state.codeSrc);
+  const res = AA.sdk.autoFixSource(state.codeSrc, state.codeIssues);
+  if (res.fixed > 0) {
+    state.codeSrc = res.src;
+    await applyCode(res.src);
+    Host.say('AUTO-FIXED ' + res.fixed + ' SDK ISSUE' + (res.fixed === 1 ? '' : 'S'));
+  } else {
+    Host.say(state.codeError ? 'SYNTAX ERROR: ' + state.codeError : 'NO AUTO-FIXES NEEDED');
+  }
+  return res.fixed;
+}
+
+/** Build a complete 1-paste LLM iteration prompt (live spec + current SPL + exact diagnostics) */
+function buildPrompt() {
+  const spec = AA.sdk && AA.sdk.llmSpec ? AA.sdk.llmSpec() : '';
+  const cur = state.mode === 'code' && state.codeSrc ? state.codeSrc : toSPL();
+  const diag = state.codeError
+    ? '\n## Current Error to Fix\n- ' + state.codeError
+    : (state.codeIssues.length ? '\n## Validation Issues to Fix\n' + state.codeIssues.map(e => '- ' + e.path + ': ' + e.message).join('\n') : '');
+  return [
+    spec,
+    '',
+    '## Current Studio SPL (Modify or Remix This)',
+    '```spl',
+    cur.trim(),
+    '```',
+    diag,
+    '',
+    'Reply with ONLY valid Stellate 88 SPL code.',
+  ].filter(Boolean).join('\n');
+}
+
+function copyPrompt() {
+  const prompt = buildPrompt();
+  state.lastPrompt = prompt;
+  try { if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) void navigator.clipboard.writeText(prompt); } catch (e) { /* headless */ }
+  Host.say('COPIED LLM PROTOTYPING PROMPT (SPEC + CURRENT SPL' + (state.codeIssues.length || state.codeError ? ' + DIAGNOSTICS' : '') + ')');
+  return prompt;
+}
+
+/** Paste SPL from clipboard (or explicit text) and immediately live-compile it into CODE + LIVE mode
+ * @param {string} [explicitSrc] */
+async function pasteCode(explicitSrc) {
+  let txt = explicitSrc != null ? String(explicitSrc) : '';
+  if (!txt) {
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.readText) {
+        txt = await navigator.clipboard.readText();
+      }
+    } catch (e) { /* clipboard blocked */ }
+  }
+  if (!txt || !txt.trim()) {
+    Host.say('CLIPBOARD EMPTY — COPY SPL CODE FIRST');
+    return false;
+  }
+  // Strip markdown ```spl fences if user pasted directly from an LLM chat
+  const stripped = txt.replace(/^```(?:spl)?\s*\n?/i, '').replace(/\n?```\s*$/i, '').trim();
+  state.mode = 'code';
+  const r = await applyCode(stripped);
+  if (r.ok) Host.say('PASTED & LIVE-COMPILED STUDIO: ' + state.title);
+  else if (r.error) Host.say('SPL ERROR: ' + r.error);
+  else Host.say('PASTED WITH ' + r.issues.length + ' WARNING(S) — PRESS AUTO-FIX');
+  return r.ok;
 }
 
 const PLAY_WIDGET_MAP = /** @type {Record<string, { kind: string, title: string, color: Colour }>} */ ({
@@ -738,7 +958,7 @@ const PLAY_WIDGET_MAP = /** @type {Record<string, { kind: string, title: string,
 });
 
 /** Open the builder, optionally importing the currently open SDK room or Play Studio
- * @param {{ fromRoom?: boolean, fromPlay?: string, template?: string }} [opts] */
+ * @param {{ fromRoom?: boolean, fromPlay?: string, template?: string, mode?: 'design' | 'code' | 'live' }} [opts] */
 function openBuilder(opts) {
   const fromRoom = !!(opts && opts.fromRoom);
   const fromPlay = opts && opts.fromPlay ? String(opts.fromPlay) : '';
@@ -783,7 +1003,8 @@ function openBuilder(opts) {
   state.redoStack.length = 0;
   state.drag = null;
   state.hoverDrop = null;
-  state.mode = 'design';
+  state.mode = opts && (opts.mode === 'code' || opts.mode === 'live') ? opts.mode : 'design';
+  syncCodeFromTree();
   state.active = true;
 }
 
@@ -797,30 +1018,53 @@ AA.sdkBuilder = {
   PALETTE, CATEGORIES, TEMPLATES, PARAM_KINDS, PANEL_COLORS, TITLE_PRESETS, ACTION_PRESETS,
   state, clone, paletteOf, labelOf, getNode, setNode, parentPathOf, normalizeTree,
   pushUndo, undo, redo, dockDrop, deleteNode, moveNode, resizeSplit, setProp, wrapPanel, unwrapPanel,
-  flattenLeaves, swapLeaf, toSPL, openBuilder, closeBuilder,
+  flattenLeaves, swapLeaf, toSPL, syncCodeFromTree, applyCode, autoFixCode, buildPrompt, copyPrompt, pasteCode,
+  openBuilder, closeBuilder,
 };
 
 C.defs('studios', [
-  { id: 'sdk.builder', args: { fromRoom: 'int?', fromPlay: 'str?', template: 'str?' }, label: 'STUDIO BUILDER', icon: 'pDesign',
-    tip: 'Open the typed drag-and-drop Studio UI Builder',
+  { id: 'sdk.builder', args: { fromRoom: 'int?', fromPlay: 'str?', template: 'str?', mode: 'str?' }, label: 'STUDIO BUILDER', icon: 'pDesign',
+    tip: 'Open the typed drag-and-drop Studio UI Builder & Live SPL Playground',
     gen: () => ({}),
     run: (c, a) => {
-      openBuilder({ fromRoom: !!a.fromRoom, fromPlay: a.fromPlay ? String(a.fromPlay) : undefined, template: a.template ? String(a.template) : undefined });
+      const m = a.mode === 'code' || a.mode === 'live' ? a.mode : undefined;
+      openBuilder({ fromRoom: !!a.fromRoom, fromPlay: a.fromPlay ? String(a.fromPlay) : undefined, template: a.template ? String(a.template) : undefined, mode: m });
       if (U.lo.on) { if (C.can('lo.card', { card: 'studios' })) C.exec('lo.card', { card: 'studios' }); }
       else if (C.can('go.studios', {})) C.exec('go.studios', {});
-      Host.say('STUDIO BUILDER: DRAG WIDGETS ONTO PANEL EDGES TO SPLIT OR TAB');
+      Host.say(m === 'code' ? 'LIVE SPL PLAYGROUND: EDIT OR PASTE SPL ON THE LEFT, PLAY LIVE ON THE RIGHT' : 'STUDIO BUILDER: DRAG WIDGETS ONTO PANEL EDGES TO SPLIT OR TAB');
     } },
   { id: 'sdk.builder.close', args: {}, label: 'LEAVE', icon: 'left', tip: 'Exit Studio Builder back to Stellate Studios',
     when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({}),
     run: () => { closeBuilder(); } },
-  { id: 'sdk.builder.mode', args: { mode: 'str?' }, label: 'MODE', icon: 'play', tip: 'Toggle Design vs Live Test mode',
+  { id: 'sdk.builder.mode', args: { mode: 'str?' }, label: 'MODE', icon: 'play', tip: 'Switch between DESIGN, CODE + LIVE Playground, and FULL LIVE modes',
     when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({ mode: 'live' }),
     run: (c, a) => {
-      const m = a.mode === 'live' || a.mode === 'design' ? a.mode : (state.mode === 'design' ? 'live' : 'design');
-      state.mode = m;
+      const next = (a.mode === 'live' || a.mode === 'design' || a.mode === 'code')
+        ? a.mode
+        : (state.mode === 'design' ? 'code' : state.mode === 'code' ? 'live' : 'design');
+      if (next === 'code' && state.mode !== 'code') syncCodeFromTree();
+      state.mode = next;
       state.drag = null; state.hoverDrop = null;
-      Host.say(m === 'live' ? 'LIVE TEST MODE: PLAY AND TWEAK WIDGETS DIRECTLY' : 'DESIGN MODE: DRAG WIDGETS TO DOCK, SPLIT, OR TAB');
+      Host.say(next === 'live' ? 'LIVE TEST MODE: PLAY AND TWEAK WIDGETS DIRECTLY' : next === 'code' ? 'CODE + LIVE PLAYGROUND: EDIT SPL LEFT, PLAY LIVE RIGHT' : 'DESIGN MODE: DRAG WIDGETS TO DOCK, SPLIT, OR TAB');
     } },
+  { id: 'sdk.builder.codeApply', args: { src: 'str?' }, label: 'APPLY SPL', icon: 'play', tip: 'Live-compile the SPL playground buffer into the studio preview',
+    when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({}),
+    run: async (c, a) => {
+      const r = await applyCode(a.src != null ? String(a.src) : undefined);
+      if (r.ok) Host.say('LIVE PREVIEW UPDATED: ' + state.title);
+      else if (r.error) Host.say('SPL ERROR: ' + r.error);
+      else Host.say('COMPILED WITH ' + r.issues.length + ' SDK ISSUE(S) — PRESS AUTO-FIX');
+      return null;
+    } },
+  { id: 'sdk.builder.autofix', args: {}, label: 'AUTO-FIX', icon: 'check', tip: 'Automatically repair unknown widget, param, or color names in SPL',
+    when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({}),
+    run: async () => { await autoFixCode(); return null; } },
+  { id: 'sdk.builder.prompt', args: {}, label: 'LLM PROMPT', icon: 'studyCode', tip: 'Copy complete LLM prototyping prompt (live spec + current SPL + diagnostics)',
+    when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({}),
+    run: () => { copyPrompt(); } },
+  { id: 'sdk.builder.paste', args: { src: 'str?' }, label: 'PASTE SPL', icon: 'open', tip: 'Paste SPL code from clipboard (or LLM reply) and live-compile it immediately',
+    when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({}),
+    run: async (c, a) => { await pasteCode(a.src != null ? String(a.src) : undefined); return null; } },
   { id: 'sdk.builder.template', args: { name: 'str' }, label: 'TEMPLATE', icon: 'new', tip: 'Load a starter Studio layout template',
     when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({ name: 'CHIP' }),
     run: (c, a) => {
@@ -829,8 +1073,10 @@ C.defs('studios', [
       pushUndo();
       state.title = tpl.title;
       state.tree = normalizeTree(tpl.tree());
+      state.automation = []; state.reactions = []; state.lesson = [];
       const leaves = flattenLeaves();
       state.sel = leaves.length ? leaves[0].panelPath : 'r';
+      syncCodeFromTree();
       Host.say('LOADED TEMPLATE: ' + tpl.title);
     } },
   { id: 'sdk.builder.add', args: { kind: 'str', side: 'str?' }, label: 'ADD WIDGET', icon: 'plus',
@@ -842,21 +1088,22 @@ C.defs('studios', [
         ['left', 'right', 'top', 'bottom', 'tab', 'replace'].includes(String(a.side)) ? String(a.side) : (pal.bar ? 'top' : 'right'));
       const target = getNode(state.tree, state.sel) ? state.sel : 'r';
       dockDrop(target, side, pal.make());
+      syncCodeFromTree();
       Host.say('ADDED ' + pal.label);
     } },
   { id: 'sdk.builder.delete', args: { path: 'str?' }, label: 'REMOVE', icon: 'trash', tip: 'Remove the selected widget from the studio',
     when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({}),
-    run: (c, a) => { deleteNode(String(a.path || state.sel || 'r')); } },
+    run: (c, a) => { deleteNode(String(a.path || state.sel || 'r')); syncCodeFromTree(); } },
   { id: 'sdk.builder.undo', args: {}, label: 'UNDO', icon: 'left', tip: 'Undo last layout change',
     when: () => !!state.active && state.undoStack.length > 0, whyNot: () => 'Nothing to undo', gen: () => ({}),
-    run: () => { undo(); } },
+    run: () => { undo(); syncCodeFromTree(); } },
   { id: 'sdk.builder.redo', args: {}, label: 'REDO', icon: 'right', tip: 'Redo layout change',
     when: () => !!state.active && state.redoStack.length > 0, whyNot: () => 'Nothing to redo', gen: () => ({}),
-    run: () => { redo(); } },
+    run: () => { redo(); syncCodeFromTree(); } },
   { id: 'sdk.builder.openSpl', args: {}, label: 'VIEW SPL', icon: 'studyCode', tip: 'Generate SPL script and open it in the SPL Editor',
     when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({}),
     run: () => {
-      const src = toSPL();
+      const src = state.mode === 'code' && state.codeSrc ? state.codeSrc : toSPL();
       const slug = state.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'my-studio';
       closeBuilder();
       if (A.splEdit) A.splEdit(src, 'studios/my-' + slug);
@@ -865,7 +1112,7 @@ C.defs('studios', [
   { id: 'sdk.builder.save', args: {}, label: 'SAVE & RUN', icon: 'play', tip: 'Save as SPL Studio on your shelf and launch it live',
     when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({}),
     run: async () => {
-      const src = toSPL();
+      const src = state.mode === 'code' && state.codeSrc ? state.codeSrc : toSPL();
       closeBuilder();
       if (A.roomRun) {
         const id = await A.roomRun(src);

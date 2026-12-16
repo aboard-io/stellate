@@ -588,7 +588,7 @@ module.exports = (H, assert) => {
       C.exec('room.leave'); await settle(); H.frames(1);
       // 2. Live single-page LLM spec
       const specTxt = sdk.llmSpec();
-      assert(specTxt.includes('## Typed Widgets (26)') && specTxt.includes('## ParamTarget Helpers & Valid Params (14)') && specTxt.includes('on_chord('), 'llmSpec reflects live 26 widgets, 14 params, and reactive hooks');
+      assert(specTxt.includes('## Typed Widgets (' + sdk.manifest().components.length + ')') && specTxt.includes('## ParamTarget Helpers & Valid Params (14)') && specTxt.includes('on_chord('), 'llmSpec reflects live widgets, 14 params, and reactive hooks');
       C.exec('sdk.copySpec');
       assert.strictEqual(sdk.state.lastSpecText, specTxt, 'sdk.copySpec caches live LLM spec');
       // 3. Flagship pure-SPL reactive tutorial studio (synth-drop-lab) across PIXEL, MODERN, and LO-RES
@@ -642,6 +642,81 @@ module.exports = (H, assert) => {
       C.exec('room.leave'); await settle();
       const par = V.lo.parity();
       assert.deepStrictEqual(par.missing.filter(id => /^sdk\./.test(id)), [], 'LO-RES parity: all new sdk.* commands covered');
+    } finally {
+      if (B && B.state.active) B.closeBuilder();
+      if (A.room && A.room()) C.exec('room.leave');
+      C.exec('view.lores', { on: 0 }); G.setLook(look0 || 'pixel', false);
+      A.setSong(JSON.stringify(start)); H.page('studios'); H.frames(1);
+    }
+  };
+  T['studios: Prototyping Engine (canvas widget, Tonnetz & Pendulum studios, generative emitters, CODE+LIVE playground, PASTE & AUTO-FIX)'] = async () => {
+    const G = window.S88G, B = A.sdkBuilder, sdk = A.sdk, start = V.clone(M.song), look0 = G.look;
+    try {
+      assert(sdk.manifest().components.length >= 27 && V.SDK.components.canvas, 'SDK exposes 27+ widgets including invent-anything canvas');
+      assert(sdk.llmSpec().includes('canvas_view(') && sdk.llmSpec().includes('on_beat_euclid('), 'llmSpec documents canvas_view and generative beat emitters');
+      // 1. Flagship pure-SPL canvas studios (tonnetz-lattice & pendulum-clock) across PIXEL, MODERN, LO-RES
+      for (const id of ['tonnetz-lattice', 'pendulum-clock']) {
+        for (const look of ['pixel', 'smooth']) {
+          G.setLook(look, false); H.frames(1);
+          await C.exec('room.open', { name: id }); await settle(); H.frames(2);
+          assert.strictEqual(A.room()?.surface, 'sdk', id + ' opens as surface: sdk (' + look + ')');
+          lints('sdk:' + id + ':' + look);
+          C.exec('room.leave'); await settle(); H.frames(1);
+        }
+        C.exec('view.lores', { on: 1 }); H.frames(1);
+        await C.exec('room.open', { name: id }); await settle(); H.frames(2);
+        lints('sdk:' + id + ':lores');
+        C.exec('room.leave'); await settle();
+        C.exec('view.lores', { on: 0 }); H.frames(1);
+      }
+      // Exercise musical actions + generative Euclidean check
+      const played0 = sdk.state.playedCount | 0;
+      sdk.runAction({ do: 'chord', track: 1, notes: [60, 64, 67], vel: 96 }, 'test.tri');
+      assert(sdk.state.playedCount >= played0 + 3 && sdk.state.canvasFlashes['test.tri'] > 0, 'act_chord plays 3 triad notes and records flash');
+      assert(sdk.euclidAt(0, 5, 16) && !sdk.euclidAt(1, 5, 16), 'Bjorklund Euclidean rhythm generator fires on expected steps');
+      // 2. Live Split-Screen CODE + LIVE Prototyping Playground (PIXEL, MODERN, LO-RES)
+      for (const look of ['pixel', 'smooth']) {
+        G.setLook(look, false); H.frames(1);
+        C.exec('sdk.builder', { template: 'TONNETZ', mode: 'code' }); H.frames(2);
+        assert(B.state.active && B.state.mode === 'code', 'Studio Builder opens directly in CODE+LIVE playground (' + look + ')');
+        assert(H.hit('sb.code.apply') && H.hit('sb.code.fix') && H.hit('sb.code.prompt') && H.hit('sb.code.paste'), 'CODE+LIVE toolbar controls present');
+        assert(B.state.codeSrc.includes('canvas_view(') && B.state.codeSrc.includes('pad_tri('), 'TONNETZ template serializes cleanly to canvas_view SPL');
+        lints('sdk-builder:code:' + look);
+        C.exec('sdk.builder.template', { name: 'PENDULUM' }); H.frames(2);
+        assert(B.state.codeSrc.includes('pendulum_arm('), 'PENDULUM template serializes pendulum_arm SPL');
+        lints('sdk-builder:code:pendulum:' + look);
+        C.exec('sdk.builder.close'); H.frames(1);
+      }
+      // 3. PASTE markdown-fenced broken LLM SPL -> detect issues -> 1-click AUTO-FIX -> 0 errors!
+      G.setLook('smooth', false);
+      C.exec('sdk.builder', { template: 'BLANK', mode: 'code' }); H.frames(1);
+      const brokenFromLlm = [
+        '```spl',
+        'use "sdk"',
+        'let room = {',
+        '  title: "LLM DRAFT",',
+        '  surface: "sdk",',
+        '  keep_song: true,',
+        '  layout: panel_col("DRAFT", "neon", split_h([{ kind: "piano_roll" }, auto_lane(track_knob(1, "cutof", "FILTER"))])),',
+        '  lesson: []',
+        '}',
+        '```',
+      ].join('\n');
+      await C.exec('sdk.builder.paste', { src: brokenFromLlm }); await settle(); H.frames(2);
+      assert.strictEqual(B.state.title, 'LLM DRAFT', 'PASTE strips markdown fences and compiles SPL');
+      assert(B.state.codeIssues.length >= 3, 'validator flags unknown color, widget, and param in pasted SPL');
+      C.exec('sdk.builder.prompt');
+      assert(B.state.lastPrompt.includes('Validation Issues to Fix') && B.state.lastPrompt.includes('canvas_view('), 'LLM PROMPT bundles live spec, current SPL, and exact diagnostics');
+      await C.exec('sdk.builder.autofix'); await settle(); H.frames(2);
+      assert.strictEqual(B.state.codeIssues.length, 0, '1-click AUTO-FIX resolves all unknown widget/param/color issues to 0 errors');
+      assert(B.state.codeSrc.includes('"note_editor"') && B.state.codeSrc.includes('"cutoff"') && !B.state.codeSrc.includes('"neon"'), 'AUTO-FIX patched SPL source cleanly');
+      lints('sdk-builder:code:autofixed');
+      // 4. Mobile LO-RES CODE mode + parity
+      C.exec('view.lores', { on: 1 }); H.frames(2);
+      lints('sdk-builder:lores:code');
+      C.exec('sdk.builder.close'); H.frames(1);
+      const par = V.lo.parity();
+      assert.deepStrictEqual(par.missing.filter(id => /^sdk\./.test(id)), [], 'LO-RES parity: all new sdk.builder.* commands covered');
     } finally {
       if (B && B.state.active) B.closeBuilder();
       if (A.room && A.room()) C.exec('room.leave');

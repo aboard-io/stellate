@@ -1,0 +1,42 @@
+# @title PENDULUM CLOCK
+# @about Polyrhythmic swinging pendulums, orbital clock, and generative Euclidean beats in pure SPL.
+# @icon studioWest
+use "sdk"
+
+let room = {
+  title: "PENDULUM CLOCK",
+  surface: "sdk",
+  keep_song: true,
+  track: 1,
+  layout: split_vw([
+    jam_bar(),
+    split_hw([
+      panel_col("POLYRHYTHM PENDULUMS · {bpm} BPM", "mB", canvas_view("PENDULUM CLOCK", [
+        draw_ring(0.50, 0.54, 0.38, "g4"),
+        draw_text(0.04, 0.07, "{song} · {bpm} BPM · {key} {scale}", "amber"),
+        pendulum_arm(0.18, 0.14, 0.50, 2, "2B", "amber", act_scale(1, 0, 4, 104)),
+        pendulum_arm(0.39, 0.14, 0.58, 3, "3B", "play", act_scale(1, 2, 4, 98)),
+        pendulum_arm(0.61, 0.14, 0.66, 4, "4B", "mB", act_scale(1, 4, 4, 96)),
+        pendulum_arm(0.82, 0.14, 0.74, 5, "5B", "mP", act_scale(1, 6, 4, 92)),
+        orbit_dot(0.50, 0.54, 0.34, 7, "7B", "mO", act_chord(1, [60, 67, 72], 92)),
+        drag_dot(track_knob(1, "cutoff", "FILTER"), track_knob(1, "send", "SPACE"), "SWEEP", "amber")
+      ])),
+      split_vw([
+        panel_col("FORM & FILTER CURVE", "amber", split_vw([song_form(), auto_lane(track_knob(1, "cutoff", "FILTER"))], [1, 4])),
+        panel_col("PLAY IN {key} {scale}", "play", play_keys(1, 4))
+      ], [3, 2])
+    ], [3, 2])
+  ], [1, 13]),
+  automation: [
+    auto_curve(track_knob(1, "cutoff", "FILTER"), [pt(0, 0.3, "exp"), pt(6, 0.9, "smooth"), pt(8, 0.4, "linear")])
+  ],
+  reactions: [
+    on_beat_euclid(5, 16, 0, 36, 108),
+    on_beat_note(1, 1, [0, 2, 4, 5, 4, 2], 4)
+  ],
+  lesson: [
+    sdk_step("Tap any pendulum bob or orbit planet", "Click 2B, 3B, 4B, 5B, or 7B to audition its scale pitch", {played: true}),
+    sdk_step("Sweep the SWEEP orb to open the filter", "Drag the glowing orb right to push cutoff above 75%", {param: "cutoff", track: 1, min: 0.75}),
+    sdk_step("Shape the arrangement curve", "Click the filter automation lane to sculpt the build", {auto_points: 3})
+  ]
+}

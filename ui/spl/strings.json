@@ -1,7 +1,14 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 3133,
+ "count": 3164,
  "strings": [
+  {
+   "id": "001698d357",
+   "text": "TONE",
+   "at": [
+    "studios/tonnetz-lattice:29 drag_dot(label)"
+   ]
+  },
   {
    "id": "001add558a",
    "text": "CABINET 956 RIBBON",
@@ -1038,6 +1045,13 @@
    "max": 180
   },
   {
+   "id": "0c07720141",
+   "text": "F MAJ",
+   "at": [
+    "studios/tonnetz-lattice:18 pad_tri(label)"
+   ]
+  },
+  {
    "id": "0c15fd8ef4",
    "text": "Every key has a home chord, numeral one. Tap I.",
    "at": [
@@ -1091,6 +1105,13 @@
    "text": "Fold every fourth loop",
    "at": [
     "panels/fold:24 loopbutton(label)"
+   ]
+  },
+  {
+   "id": "0c98ff82d1",
+   "text": "Drag the TONE orb across the lattice",
+   "at": [
+    "studios/tonnetz-lattice:46 sdk_step(goal)"
    ]
   },
   {
@@ -1868,6 +1889,13 @@
    ]
   },
   {
+   "id": "149962f6e2",
+   "text": "FORM & FILTER CURVE",
+   "at": [
+    "studios/pendulum-clock:25 panel_col(title)"
+   ]
+  },
+  {
    "id": "14a6e8c944",
    "text": "Mirror pitch",
    "at": [
@@ -2191,6 +2219,16 @@
    "text": "Set SCALE to MAJOR.",
    "at": [
     "tutorials/minuet:24 watch(text)"
+   ]
+  },
+  {
+   "id": "1898e96ea8",
+   "text": "POLYRHYTHM PENDULUMS · {bpm} BPM",
+   "at": [
+    "studios/pendulum-clock:14 panel_col(title)"
+   ],
+   "vars": [
+    "bpm"
    ]
   },
   {
@@ -3045,6 +3083,13 @@
    ]
   },
   {
+   "id": "2226fa5b22",
+   "text": "Tap any pendulum bob or orbit planet",
+   "at": [
+    "studios/pendulum-clock:38 sdk_step(goal)"
+   ]
+  },
+  {
    "id": "2269d8c1ae",
    "text": "Open PRESET on SOUND and pick CUBE DRIVE GTR, under PLUCK.",
    "at": [
@@ -3507,6 +3552,13 @@
    ]
   },
   {
+   "id": "26db91d681",
+   "text": "Drag the glowing orb right to push cutoff above 75%",
+   "at": [
+    "studios/pendulum-clock:39 sdk_step(hint)"
+   ]
+  },
+  {
    "id": "2700554ac0",
    "text": "PITCH",
    "at": [
@@ -3642,6 +3694,13 @@
    "text": "Keep tapping. Which tap lands in a gap? Choose BACK to check.",
    "at": [
     "lessons/space:17 say"
+   ]
+  },
+  {
+   "id": "28b6e14bef",
+   "text": "Shape the arrangement curve",
+   "at": [
+    "studios/pendulum-clock:40 sdk_step(goal)"
    ]
   },
   {
@@ -4267,6 +4326,13 @@
    "text": "CABINET 995 ATTENUATORS",
    "at": [
     "libraries/cabinet-control:223 @module"
+   ]
+  },
+  {
+   "id": "2f19fe90f2",
+   "text": "Move the glowing amber orb right to open the filter above 75%",
+   "at": [
+    "studios/tonnetz-lattice:46 sdk_step(hint)"
    ]
   },
   {
@@ -4941,7 +5007,8 @@
    "id": "35d7bde890",
    "text": "PLAY IN {key} {scale}",
    "at": [
-    "studios/harmony-lab:27 panel_col(title)"
+    "studios/harmony-lab:27 panel_col(title)",
+    "studios/pendulum-clock:26 panel_col(title)"
    ],
    "vars": [
     "key",
@@ -5528,6 +5595,13 @@
    "text": "Which hand plays the short, galloping notes in the opening?",
    "at": [
     "repertoire/wild-rider:10 map:question"
+   ]
+  },
+  {
+   "id": "3bab67c206",
+   "text": "CHORDS & KEYS",
+   "at": [
+    "studios/tonnetz-lattice:33 panel_col(title)"
    ]
   },
   {
@@ -6348,6 +6422,14 @@
    ]
   },
   {
+   "id": "4572287ef1",
+   "text": "Neo-Riemannian harmonic triangle lattice built purely with SDK canvas_view, automation, and live keys.",
+   "at": [
+    "studios/tonnetz-lattice:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "459fbd4630",
    "text": "Listen for the roll tightening as the bass disappears.",
    "at": [
@@ -6582,6 +6664,13 @@
    "max": 16
   },
   {
+   "id": "489749c694",
+   "text": "B DIM",
+   "at": [
+    "studios/tonnetz-lattice:24 pad_tri(label)"
+   ]
+  },
+  {
    "id": "48b10f90aa",
    "text": "Breathiness at mouth edge",
    "at": [
@@ -6685,6 +6774,14 @@
    "at": [
     "instruments/talking-acid:19 control(tip)"
    ]
+  },
+  {
+   "id": "4a4b001faa",
+   "text": "Polyrhythmic swinging pendulums, orbital clock, and generative Euclidean beats in pure SPL.",
+   "at": [
+    "studios/pendulum-clock:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "4a633df236",
@@ -7415,6 +7512,16 @@
    "max": 40
   },
   {
+   "id": "52462f01e5",
+   "text": "PENDULUM CLOCK",
+   "at": [
+    "studios/pendulum-clock:1 @title",
+    "studios/pendulum-clock:7 map:title",
+    "studios/pendulum-clock:14 canvas_view(title)"
+   ],
+   "max": 40
+  },
+  {
    "id": "52534a09db",
    "text": "Rolling, half-time, rolling: the switch makes the return hit twice as hard.",
    "at": [
@@ -7562,6 +7669,13 @@
    "text": "WEST 208 ENV",
    "at": [
     "libraries/west200-control:78 @module"
+   ]
+  },
+  {
+   "id": "53f0e745f7",
+   "text": "E MIN",
+   "at": [
+    "studios/tonnetz-lattice:22 pad_tri(label)"
    ]
   },
   {
@@ -7848,6 +7962,19 @@
    "max": 180
   },
   {
+   "id": "573652acb1",
+   "text": "{song} · {bpm} BPM · {key} {scale}",
+   "at": [
+    "studios/pendulum-clock:16 draw_text(text)"
+   ],
+   "vars": [
+    "song",
+    "bpm",
+    "key",
+    "scale"
+   ]
+  },
+  {
    "id": "574b76c74c",
    "text": "An LFO's shape is a place too. Between two shapes it plays a blend of them, so one wobble can turn into another.",
    "at": [
@@ -7973,6 +8100,13 @@
     "effects/vhs:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "58dc671dc0",
+   "text": "A MIN",
+   "at": [
+    "studios/tonnetz-lattice:21 pad_tri(label)"
+   ]
   },
   {
    "id": "58e5bbd083",
@@ -9276,6 +9410,13 @@
    ]
   },
   {
+   "id": "672ba4c2bf",
+   "text": "Click CODE+LIVE in Studio Builder to remix",
+   "at": [
+    "studios/tonnetz-lattice:47 sdk_step(goal)"
+   ]
+  },
+  {
    "id": "67474133bb",
    "text": "TRIGGER is cabled from the key; any gate patched there fires it instead (a sequencer's clock or its stages).",
    "at": [
@@ -9448,6 +9589,13 @@
    ]
   },
   {
+   "id": "69dc6c6174",
+   "text": "Click 2B, 3B, 4B, 5B, or 7B to audition its scale pitch",
+   "at": [
+    "studios/pendulum-clock:38 sdk_step(hint)"
+   ]
+  },
+  {
    "id": "6a0dfddbb4",
    "text": "The numbered cream panels: a sequencer, low pass gates, a source of uncertainty.",
    "at": [
@@ -9493,8 +9641,11 @@
    "text": "SPACE",
    "at": [
     "studios/harmony-lab:40 track_knob(label)",
+    "studios/pendulum-clock:22 track_knob(label)",
     "studios/synth-drop-lab:24 track_knob(label)",
-    "studios/synth-drop-lab:39 track_knob(label)"
+    "studios/synth-drop-lab:39 track_knob(label)",
+    "studios/tonnetz-lattice:29 track_knob(label)",
+    "studios/tonnetz-lattice:41 track_knob(label)"
    ]
   },
   {
@@ -11752,6 +11903,13 @@
    ]
   },
   {
+   "id": "83631e4790",
+   "text": "SWEEP",
+   "at": [
+    "studios/pendulum-clock:22 drag_dot(label)"
+   ]
+  },
+  {
    "id": "8363d1af34",
    "text": "Ghost 2",
    "at": [
@@ -12324,6 +12482,17 @@
    "text": "Pitches before and after",
    "at": [
     "panels/orbit:31 roll(label)"
+   ]
+  },
+  {
+   "id": "8a5b35808d",
+   "text": "TONNETZ · {key} {scale}",
+   "at": [
+    "studios/tonnetz-lattice:14 panel_col(title)"
+   ],
+   "vars": [
+    "key",
+    "scale"
    ]
   },
   {
@@ -16982,6 +17151,16 @@
    ]
   },
   {
+   "id": "bb45f39cf6",
+   "text": "TONNETZ LATTICE",
+   "at": [
+    "studios/tonnetz-lattice:1 @title",
+    "studios/tonnetz-lattice:7 map:title",
+    "studios/tonnetz-lattice:14 canvas_view(title)"
+   ],
+   "max": 40
+  },
+  {
    "id": "bb4ee2dfbc",
    "text": "Slant",
    "at": [
@@ -17075,6 +17254,13 @@
    "text": "GRAVEL: a cube of ",
    "at": [
     "examples/cube-gravel:6 say"
+   ]
+  },
+  {
+   "id": "bc4d3b3ad7",
+   "text": "Click any Tonnetz triangle to play a triad",
+   "at": [
+    "studios/tonnetz-lattice:45 sdk_step(goal)"
    ]
   },
   {
@@ -17641,6 +17827,13 @@
    ]
   },
   {
+   "id": "c2c992aea6",
+   "text": "C MAJ",
+   "at": [
+    "studios/tonnetz-lattice:19 pad_tri(label)"
+   ]
+  },
+  {
    "id": "c2df9b9326",
    "text": "Index",
    "at": [
@@ -18114,6 +18307,16 @@
     "loss/tape:8 map:label"
    ],
    "max": 12
+  },
+  {
+   "id": "c8e6c22b26",
+   "text": "FILTER SWEEP · {track}",
+   "at": [
+    "studios/tonnetz-lattice:32 panel_col(title)"
+   ],
+   "vars": [
+    "track"
+   ]
   },
   {
    "id": "c8f5b18948",
@@ -19354,6 +19557,13 @@
    ]
   },
   {
+   "id": "d536212219",
+   "text": "Click the filter automation lane to sculpt the build",
+   "at": [
+    "studios/pendulum-clock:40 sdk_step(hint)"
+   ]
+  },
+  {
    "id": "d5471fa1a7",
    "text": "Use a whole number from 0 to 100.",
    "at": [
@@ -19500,6 +19710,13 @@
    "text": "rule: \"mix\" or \"step\", not ",
    "at": [
     "libraries/cube:405 fail"
+   ]
+  },
+  {
+   "id": "d755add202",
+   "text": "Sweep the SWEEP orb to open the filter",
+   "at": [
+    "studios/pendulum-clock:39 sdk_step(goal)"
    ]
   },
   {
@@ -19958,6 +20175,13 @@
     "tutorials/acid:128 map:right"
    ],
    "max": 30
+  },
+  {
+   "id": "dbe65f8050",
+   "text": "Every triangle and pitch node is pure SPL in canvas_view",
+   "at": [
+    "studios/tonnetz-lattice:47 sdk_step(hint)"
+   ]
   },
   {
    "id": "dbf8fe9e79",
@@ -20486,6 +20710,13 @@
    "text": "Set ",
    "at": [
     "libraries/studios:31 fail"
+   ]
+  },
+  {
+   "id": "e0513a230b",
+   "text": "Adjacent triangles share two notes — try C MAJ then A MIN then F MAJ",
+   "at": [
+    "studios/tonnetz-lattice:45 sdk_step(hint)"
    ]
   },
   {
@@ -21588,10 +21819,17 @@
    "text": "FILTER",
    "at": [
     "studios/harmony-lab:40 track_knob(label)",
+    "studios/pendulum-clock:22 track_knob(label)",
+    "studios/pendulum-clock:25 track_knob(label)",
+    "studios/pendulum-clock:31 track_knob(label)",
     "studios/synth-drop-lab:20 track_knob(label)",
     "studios/synth-drop-lab:24 track_knob(label)",
     "studios/synth-drop-lab:31 track_knob(label)",
     "studios/synth-drop-lab:40 track_knob(label)",
+    "studios/tonnetz-lattice:29 track_knob(label)",
+    "studios/tonnetz-lattice:32 track_knob(label)",
+    "studios/tonnetz-lattice:38 track_knob(label)",
+    "studios/tonnetz-lattice:42 track_knob(label)",
     "tutorials/acid:125 map:touch"
    ]
   },
@@ -21787,6 +22025,13 @@
    "text": "The chip moves the point a tick at a time, with no glide. Old sound chips changed their waves this way.",
    "at": [
     "studios/cubes:45 cubestep(recap)"
+   ]
+  },
+  {
+   "id": "f0411822a5",
+   "text": "G MAJ",
+   "at": [
+    "studios/tonnetz-lattice:20 pad_tri(label)"
    ]
   },
   {
@@ -22023,6 +22268,13 @@
    "text": "Two signals multiplied: the sum and difference of their pitches, bells and metal. Jacks: X, Y; OUT. Knobs: LEVEL.",
    "at": [
     "libraries/east:235 @module about"
+   ]
+  },
+  {
+   "id": "f33407aaf0",
+   "text": "D MIN",
+   "at": [
+    "studios/tonnetz-lattice:23 pad_tri(label)"
    ]
   },
   {

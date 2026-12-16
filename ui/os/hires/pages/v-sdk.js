@@ -452,14 +452,16 @@ register('jam_bar', {
 register('song_form', {
   draw(r, props, ctx) {
     const secs = M.song.sections || [], scenes = M.song.scenes || [], cur = U.arrange.at | 0;
-    const addW = r.w >= 180 ? 52 : 0, rowW = Math.max(40, r.w - addW - (addW ? 4 : 0));
-    const shown = secs.slice(0, 6);
+    const addW = r.w >= 210 ? 52 : 0, rowW = Math.max(40, r.w - addW - (addW ? 4 : 0));
+    const maxBtns = Math.max(1, Math.min(6, Math.floor(rowW / 46)));
+    const shown = secs.slice(0, maxBtns);
     if (shown.length) {
       const cols = K.cols(r.x, rowW, shown.map(() => '1fr'), 3);
       shown.forEach((sec, k) => {
         const sc = scenes.find(q => q.id === sec.scene) || { name: 'SEC ' + (k + 1) };
+        const lbl = G.fit(String(sc.name || ('S' + (k + 1))).slice(0, 9), Math.max(12, cols[k][1] - 8), 'small');
         K.button(ctx.pfx + '.sf' + k, cols[k][0], r.y, cols[k][1], K.H, {
-          cmd: 'section.launch', args: { k }, label: String(sc.name || ('S' + (k + 1))).slice(0, 9), icon: null, on: k === cur, col: 'amber', ink: 'ink', font: 'small',
+          cmd: 'section.launch', args: { k }, label: lbl, icon: null, on: k === cur, col: 'amber', ink: 'ink', font: 'small',
         });
       });
     }
@@ -860,6 +862,249 @@ registerPlayWidget('call_response', 'duet', 'CALL & RESPONSE', 'piano');
 registerPlayWidget('rhythm_garden', 'garden', 'RHYTHM GARDEN', 'pPattern');
 registerPlayWidget('storyboard', 'storyboard', 'STORYBOARD', 'pVid');
 registerPlayWidget('pocket_play', 'pocket', 'POCKET PLAY', 'pPerform');
+
+// ======================================================================= 26. INVENT-ANYTHING DECLARATIVE CANVAS (normalized 0..1)
+/** Point-in-triangle barycentric hit test @param {number} px @param {number} py @param {number} ax @param {number} ay @param {number} bx @param {number} by @param {number} cx @param {number} cy */
+function inTri(px, py, ax, ay, bx, by, cx, cy) {
+  const d1 = (px - bx) * (ay - by) - (ax - bx) * (py - by);
+  const d2 = (px - cx) * (by - cy) - (bx - cx) * (py - cy);
+  const d3 = (px - ax) * (cy - ay) - (cx - ax) * (py - ay);
+  return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
+}
+
+register('canvas', {
+  draw(r, props, ctx) {
+    const sdk = AA.sdk;
+    if (!sdk || r.w < 24 || r.h < 24) return;
+    const smooth = G.look === 'smooth';
+    const x0 = r.x + 4, y0 = r.y + 4, w0 = Math.max(16, r.w - 8), h0 = Math.max(16, r.h - 8);
+    const minDim = Math.min(w0, h0);
+    const px = (/** @type {unknown} */ u) => x0 + clamp(Number(u) || 0, 0, 1) * w0;
+    const py = (/** @type {unknown} */ v) => y0 + clamp(Number(v) || 0, 0, 1) * h0;
+    const pr = (/** @type {unknown} */ rad) => Math.max(6, (Number(rad) || 0.05) * minDim);
+    // Recessed instrument surface
+    if (smooth) {
+      G.rfill(r.x, r.y, r.w, r.h, 6, 'mCard');
+      G.rframe(r.x, r.y, r.w, r.h, 6, 'mLine');
+    } else {
+      G.well(r.x, r.y, r.w, r.h, 'well');
+    }
+    // Subtle precision grid
+    for (let gi = 1; gi < 4; ++gi) {
+      G.fill(Math.round(x0 + (w0 * gi) / 4), y0, 1, h0, smooth ? 'mGrid' : 'g2');
+      G.fill(x0, Math.round(y0 + (h0 * gi) / 4), w0, 1, smooth ? 'mGrid' : 'g2');
+    }
+    const shapes = Array.isArray(props.shapes) ? props.shapes : [];
+    const now = window.S88Host.now();
+    const playing = !!(A.playing && A.playing());
+    const beatPos = playing ? ((M.heardSteps ? M.heardSteps() : 0) / 4) : ((now / 1000) * (((M.song && M.song.bpm) || 120) / 60));
+    /** @type {{ kind: string, idx: number, key: string, sh: any, cx?: number, cy?: number, rad?: number, x?: number, y?: number, w?: number, h?: number, pts?: [number, number][] }[]} */
+    const targets = [];
+
+    G.clip(r.x + 2, r.y + 2, r.w - 4, r.h - 4);
+    shapes.forEach((/** @type {any} */ sh, /** @type {number} */ i) => {
+      if (!sh || typeof sh !== 'object') return;
+      const sk = String(sh.shape || '');
+      const col = String(sh.color || 'amber');
+      const key = ctx.pfx + '.cv.' + i;
+      const flash = Math.max(0, 1 - (now - (sdk.state.canvasFlashes[key] || 0)) / 360);
+
+      if (sk === 'line') {
+        G.line(px(sh.x1), py(sh.y1), px(sh.x2), py(sh.y2), col, 1.5);
+      } else if (sk === 'ring') {
+        G.ring(px(sh.x), py(sh.y), pr(sh.r), col, 1.5);
+      } else if (sk === 'text') {
+        const tx = px(sh.x), ty = py(sh.y);
+        const txt = sdk.resolveText(sh.text || '');
+        const tw = Math.max(24, Math.min(w0 - 8, w0 - (tx - x0)));
+        if (txt) K.elide(key + '.t', tx, ty, tw, txt, col, 'small');
+      } else if (sk === 'tri') {
+        /** @type {[number, number][]} */
+        const pts = [[px(sh.x1), py(sh.y1)], [px(sh.x2), py(sh.y2)], [px(sh.x3), py(sh.y3)]];
+        G.alpha(flash > 0 ? 0.55 + flash * 0.35 : (smooth ? 0.24 : 0.32));
+        G.fillPoly(pts, flash > 0.2 ? 'white' : col);
+        G.alpha(1);
+        G.poly(pts, flash > 0.2 ? 'white' : col, flash > 0.2 ? 2 : 1.2, true);
+        const cx = (pts[0][0] + pts[1][0] + pts[2][0]) / 3;
+        const cy = (pts[0][1] + pts[1][1] + pts[2][1]) / 3;
+        const spanW = Math.max(pts[0][0], pts[1][0], pts[2][0]) - Math.min(pts[0][0], pts[1][0], pts[2][0]);
+        if (sh.label && spanW >= 34) {
+          const lw = Math.min(spanW - 8, 52);
+          K.elide(key + '.l', Math.round(cx - lw / 2), Math.round(cy), Math.round(lw), String(sh.label), flash > 0.2 ? 'ink' : 'white', 'small', 'center');
+        }
+        if (sh.on_tap) targets.push({ kind: 'tri', idx: i, key, sh, pts });
+      } else if (sk === 'rect') {
+        const rx = Math.round(px(sh.x)), ry = Math.round(py(sh.y));
+        const rw = Math.max(12, Math.round((Number(sh.w) || 0.1) * w0));
+        const rh = Math.max(12, Math.round((Number(sh.h) || 0.1) * h0));
+        G.alpha(flash > 0 ? 0.85 : 0.3);
+        if (smooth) G.rfill(rx, ry, rw, rh, 4, flash > 0.2 ? 'white' : col);
+        else G.fill(rx, ry, rw, rh, flash > 0.2 ? 'white' : col);
+        G.alpha(1);
+        if (smooth) G.rframe(rx, ry, rw, rh, 4, col);
+        else G.frame(rx, ry, rw, rh, col);
+        if (sh.label && rw >= 20) K.elide(key + '.l', rx + 2, ry + (rh >> 1), rw - 4, String(sh.label), flash > 0.2 ? 'ink' : 'white', 'small', 'center');
+        if (sh.on_tap) targets.push({ kind: 'rect', idx: i, key, sh, x: rx, y: ry, w: rw, h: rh });
+      } else if (sk === 'circle') {
+        const cx = px(sh.x), cy = py(sh.y), rad = pr(sh.r);
+        G.alpha(flash > 0 ? 0.9 : 0.35);
+        G.disc(cx, cy, rad, flash > 0.2 ? 'white' : col);
+        G.alpha(1);
+        G.ring(cx, cy, rad, flash > 0.2 ? 'white' : col, 1.5);
+        if (sh.label && rad >= 10) {
+          const lw = Math.round(rad * 1.8);
+          K.elide(key + '.l', Math.round(cx - lw / 2), Math.round(cy), lw, String(sh.label), flash > 0.2 ? 'ink' : 'white', 'small', 'center');
+        }
+        if (sh.on_tap) targets.push({ kind: 'circle', idx: i, key, sh, cx, cy, rad });
+      } else if (sk === 'dot') {
+        const gx = sh.x_target ? sdk.paramGet(sh.x_target) : { value: 0.5, label: 'X' };
+        const gy = sh.y_target ? sdk.paramGet(sh.y_target) : { value: 0.5, label: 'Y' };
+        const cx = x0 + clamp(gx.value, 0, 1) * w0;
+        const cy = y0 + (1 - clamp(gy.value, 0, 1)) * h0;
+        G.line(x0, cy, x0 + w0, cy, smooth ? 'mLine' : 'g4', 1);
+        G.line(cx, y0, cx, y0 + h0, smooth ? 'mLine' : 'g4', 1);
+        G.ring(cx, cy, 11, col, 1.5);
+        G.disc(cx, cy, 7, col);
+        G.disc(cx, cy, 3, 'white');
+        if (sh.label) {
+          const lw = 56;
+          const lx = clamp(Math.round(cx - lw / 2), x0 + 2, x0 + w0 - lw - 2);
+          const ly = cy > y0 + 22 ? Math.round(cy - 16) : Math.round(cy + 16);
+          K.elide(key + '.l', lx, ly, lw, String(sh.label), col, 'small', 'center');
+        }
+        targets.push({ kind: 'dot', idx: i, key, sh, cx, cy, rad: 14 });
+      } else if (sk === 'orbit') {
+        const ocx = px(sh.x), ocy = py(sh.y), orad = pr(sh.r);
+        const period = Math.max(0.5, Number(sh.period) || 4);
+        const cyc = Math.floor(beatPos / period);
+        if (playing && sdk.state.canvasCycles[key] !== cyc) {
+          const prev = sdk.state.canvasCycles[key];
+          sdk.state.canvasCycles[key] = cyc;
+          if (prev != null && sh.on_hit) sdk.runAction(sh.on_hit, key);
+        }
+        const ang = ((beatPos % period) / period) * Math.PI * 2 - Math.PI / 2;
+        const bx = ocx + Math.cos(ang) * orad, by = ocy + Math.sin(ang) * orad;
+        G.ring(ocx, ocy, orad, smooth ? 'mLine' : 'g5', 1);
+        G.disc(ocx, ocy - orad, 3, col); // 12-o'clock trigger gate
+        G.line(ocx, ocy, bx, by, col, 1);
+        G.disc(bx, by, flash > 0.2 ? 9 : 7, flash > 0.2 ? 'white' : col);
+        if (sh.label) {
+          const lw = 36;
+          K.elide(key + '.l', clamp(Math.round(bx - lw / 2), x0 + 2, x0 + w0 - lw - 2), clamp(Math.round(by - 12), y0 + 8, y0 + h0 - 8), lw, String(sh.label), 'white', 'small', 'center');
+        }
+        targets.push({ kind: 'circle', idx: i, key, sh, cx: bx, cy: by, rad: 12 });
+      } else if (sk === 'pendulum') {
+        const ax = px(sh.x), ay = py(sh.y), len = pr(sh.r);
+        const period = Math.max(0.5, Number(sh.period) || 3);
+        const cyc = Math.floor(beatPos / period);
+        if (playing && sdk.state.canvasCycles[key] !== cyc) {
+          const prev = sdk.state.canvasCycles[key];
+          sdk.state.canvasCycles[key] = cyc;
+          if (prev != null && sh.on_hit) sdk.runAction(sh.on_hit, key);
+        }
+        const phase = (beatPos / period) * Math.PI;
+        const angle = Math.sin(phase) * 0.58;
+        const bx = ax + Math.sin(angle) * len;
+        const by = ay + Math.cos(angle) * len;
+        // Center trigger marker + arm + bob
+        G.disc(ax, ay, 3, 'g7');
+        G.fill(Math.round(ax) - 1, Math.round(ay + len) - 2, 2, 5, col);
+        G.line(ax, ay, bx, by, flash > 0.2 ? 'white' : col, 1.5);
+        G.disc(bx, by, flash > 0.2 ? 10 : 8, flash > 0.2 ? 'white' : col);
+        G.ring(bx, by, 10, col, 1);
+        if (sh.label) {
+          const lw = 42;
+          K.elide(key + '.l', clamp(Math.round(bx - lw / 2), x0 + 2, x0 + w0 - lw - 2), clamp(Math.round(by + 15), y0 + 8, y0 + h0 - 8), lw, String(sh.label), col, 'small', 'center');
+        }
+        targets.push({ kind: 'circle', idx: i, key, sh, cx: bx, cy: by, rad: 13 });
+      }
+    });
+    G.unclip();
+
+    // Unified hit-testing for pads, triangles, bobs, and draggable XY orbs
+    K.region(r.x, r.y, r.w, r.h, {
+      id: ctx.pfx + '.cv.rgn',
+      cmd: 'keys.play',
+      cursor: 'pointer',
+      tip: (props.title ? String(props.title) + ' — ' : '') + 'Click pads or drag orbs to perform',
+      down: (mx, my) => {
+        sdk.state.canvasDrag = null;
+        // 1. Prefer draggable dots first
+        for (let i = targets.length - 1; i >= 0; --i) {
+          const t = targets[i];
+          if (t.kind === 'dot' && Math.hypot(mx - (t.cx || 0), my - (t.cy || 0)) <= (t.rad || 14) + 6) {
+            sdk.state.canvasDrag = t.sh;
+            const u = clamp((mx - x0) / Math.max(1, w0), 0, 1);
+            const v = 1 - clamp((my - y0) / Math.max(1, h0), 0, 1);
+            if (t.sh.x_target) sdk.paramSet(t.sh.x_target, u, ctx.pfx + '.dx');
+            if (t.sh.y_target) sdk.paramSet(t.sh.y_target, v, ctx.pfx + '.dy');
+            return;
+          }
+        }
+        // 2. Top-most interactive circle/orbit/pendulum/rect/tri
+        for (let i = targets.length - 1; i >= 0; --i) {
+          const t = targets[i];
+          if (t.kind === 'circle' && Math.hypot(mx - (t.cx || 0), my - (t.cy || 0)) <= (t.rad || 10) + 5) {
+            sdk.runAction(t.sh.on_tap || t.sh.on_hit, t.key);
+            return;
+          }
+          if (t.kind === 'rect' && mx >= (t.x || 0) && mx <= (t.x || 0) + (t.w || 0) && my >= (t.y || 0) && my <= (t.y || 0) + (t.h || 0)) {
+            sdk.runAction(t.sh.on_tap, t.key);
+            return;
+          }
+          if (t.kind === 'tri' && t.pts && inTri(mx, my, t.pts[0][0], t.pts[0][1], t.pts[1][0], t.pts[1][1], t.pts[2][0], t.pts[2][1])) {
+            sdk.runAction(t.sh.on_tap, t.key);
+            return;
+          }
+        }
+      },
+      move: (mx, my) => {
+        const dot = sdk.state.canvasDrag;
+        if (!dot) return;
+        const u = clamp((mx - x0) / Math.max(1, w0), 0, 1);
+        const v = 1 - clamp((my - y0) / Math.max(1, h0), 0, 1);
+        if (dot.x_target) sdk.paramSet(dot.x_target, u, ctx.pfx + '.dx');
+        if (dot.y_target) sdk.paramSet(dot.y_target, v, ctx.pfx + '.dy');
+      },
+      up: () => { sdk.state.canvasDrag = null; },
+    });
+  },
+  loRows(props, ctx) {
+    const sdk = AA.sdk;
+    if (!sdk) return [];
+    const shapes = Array.isArray(props.shapes) ? props.shapes : [];
+    /** @type {any[]} */
+    const rows = [{ head: String(props.title || 'CANVAS').toUpperCase() }];
+    const pads = shapes.filter((/** @type {any} */ s) => s && (s.on_tap || s.on_hit));
+    for (let i = 0; i < Math.min(pads.length, 12); i += 4) {
+      rows.push({
+        row: pads.slice(i, i + 4).map((/** @type {any} */ s, /** @type {number} */ j) => ({
+          btn: {
+            cmd: 'sdk.list', args: {}, label: String(s.label || ('PAD ' + (i + j + 1))).slice(0, 7), icon: null,
+            col: s.color || 'amber', ink: 'ink',
+            click: () => sdk.runAction(s.on_tap || s.on_hit, ctx.pfx + '.lo.' + (i + j)),
+          },
+        })),
+      });
+    }
+    const dots = shapes.filter((/** @type {any} */ s) => s && s.shape === 'dot');
+    dots.slice(0, 2).forEach((/** @type {any} */ d, /** @type {number} */ i) => {
+      if (d.x_target) {
+        const g = sdk.paramGet(d.x_target);
+        rows.push({ row: [{ draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) =>
+          V.lo && V.lo.bar(ctx.pfx + '.dx' + i, x, y, w, h, { cmd: 'sdk.list', min: 0, max: 100, def: 50, step: 2,
+            get: () => Math.round(sdk.paramGet(d.x_target).value * 100), set: (/** @type {number} */ v) => sdk.paramSet(d.x_target, v / 100) }, g.label, 'amber') }] });
+      }
+      if (d.y_target) {
+        const g = sdk.paramGet(d.y_target);
+        rows.push({ row: [{ draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) =>
+          V.lo && V.lo.bar(ctx.pfx + '.dy' + i, x, y, w, h, { cmd: 'sdk.list', min: 0, max: 100, def: 50, step: 2,
+            get: () => Math.round(sdk.paramGet(d.y_target).value * 100), set: (/** @type {number} */ v) => sdk.paramSet(d.y_target, v / 100) }, g.label, 'mB') }] });
+      }
+    });
+    return rows;
+  },
+});
 
 // ======================================================================= DECLARATIVE LAYOUT ENGINE
 /** @param {any} node @param {Rect} r @param {{ id: string, pfx: string }} ctx */

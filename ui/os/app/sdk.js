@@ -35,6 +35,7 @@ const COMPONENTS = [
   { kind: 'rhythm_garden', about: 'Living step garden where planted seeds grow evolving melodic phrases', props: {} },
   { kind: 'storyboard', about: 'Visual mood & story scene cards that steer chords, energy, and timbre', props: {} },
   { kind: 'pocket_play', about: 'Expressive touch harp, ribbon, and chord pad instrument surface', props: {} },
+  { kind: 'canvas', about: 'Invent-anything interactive 2D surface (normalized 0..1 circles, rects, tris, lines, rings, draggable XY orbs, swinging pendulums & orbits)', props: { title: 'str?', shapes: 'Shape[]' } },
   { kind: 'actions', about: 'Uniform row of buttons wired to any S88C command', props: { items: '[{ cmd, args?, label, icon?, primary? }]' } },
   { kind: 'text', about: 'Styled text/status block with live {song}, {bpm}, {key}, {scale}, {track}, {chord} tokens', props: { lines: 'str[]' } },
 ];
@@ -70,6 +71,10 @@ const state = {
   tabs: {},
   /** @type {Record<string, { x: number, y: number, trail: [number, number][] }>} */
   xy: {},
+  /** @type {Record<string, number>} */
+  canvasFlashes: {},
+  /** @type {Record<string, number>} */
+  canvasCycles: {},
   lastKey: -1,
   lastKeyAt: 0,
   playedCount: 0,
@@ -322,8 +327,11 @@ const SEMANTIC_ALIASES = {
   chords: 'chord_editor', progression: 'chord_lane', voicings: 'chord_voices',
   arranger: 'song_form', arrangement: 'song_form', sections: 'song_form',
   stage: 'sound_stage', spatial: 'sound_stage',
+  canvas_view: 'canvas', custom: 'canvas', svg: 'canvas', draw: 'canvas', tonnetz: 'canvas', pendulum: 'canvas',
   filter: 'cutoff', filter_cutoff: 'cutoff', resonance: 'res', volume: 'level', reverb: 'send', delay: 'send', tempo: 'bpm',
 };
+
+const VALID_SHAPES = ['line', 'ring', 'text', 'circle', 'rect', 'tri', 'dot', 'orbit', 'pendulum'];
 
 /** Find closest matching valid identifier @param {string} raw @param {string[]} list */
 function closestMatch(raw, list) {
@@ -340,7 +348,7 @@ function closestMatch(raw, list) {
   return bd <= Math.max(3, Math.floor(s.length * 0.6)) ? best : '';
 }
 
-/** @typedef {{ path: string, message: string, fix?: string }} SdkIssue */
+/** @typedef {{ path: string, message: string, fix?: string, bad?: string }} SdkIssue */
 
 /** Validate a ParamTarget object @param {any} t @param {string} path @param {SdkIssue[]} out */
 function validateTarget(t, path, out) {
@@ -354,7 +362,7 @@ function validateTarget(t, path, out) {
     out.push({ path, message: 'missing param name on ParamTarget', fix: 'cutoff' });
   } else if (!PARAM_NAMES.includes(p)) {
     const hint = closestMatch(p, PARAM_NAMES);
-    out.push({ path, message: 'unknown param "' + p + '"' + (hint ? ' — did you mean "' + hint + '"?' : ''), fix: hint || PARAM_NAMES[0] });
+    out.push({ path, message: 'unknown param "' + p + '"' + (hint ? ' — did you mean "' + hint + '"?' : ''), fix: hint || PARAM_NAMES[0], bad: p });
   }
   if (t.track != null && (typeof t.track !== 'number' || t.track < 0 || t.track > 15)) {
     out.push({ path: path + '.track', message: 'track must be an integer 0..15 (got ' + String(t.track) + ')', fix: '0' });
@@ -370,7 +378,7 @@ function validateNode(node, path, out) {
   const kind = String(node.kind || '');
   if (!kind || !ALL_KINDS.includes(kind)) {
     const hint = closestMatch(kind, ALL_KINDS);
-    out.push({ path, message: 'unknown widget "' + (kind || '(empty)') + '"' + (hint ? ' — did you mean "' + hint + '"?' : ''), fix: hint || 'note_editor' });
+    out.push({ path, message: 'unknown widget "' + (kind || '(empty)') + '"' + (hint ? ' — did you mean "' + hint + '"?' : ''), fix: hint || 'note_editor', bad: kind });
     return;
   }
   if (kind === 'split_h' || kind === 'split_v') {
@@ -384,7 +392,7 @@ function validateNode(node, path, out) {
   if (kind === 'panel') {
     if (node.color && !VALID_COLORS.includes(String(node.color))) {
       const hint = closestMatch(String(node.color), VALID_COLORS);
-      out.push({ path: path + '.color', message: 'unknown panel color "' + node.color + '"' + (hint ? ' — did you mean "' + hint + '"?' : ''), fix: hint || 'amber' });
+      out.push({ path: path + '.color', message: 'unknown panel color "' + node.color + '"' + (hint ? ' — did you mean "' + hint + '"?' : ''), fix: hint || 'amber', bad: String(node.color) });
     }
     if (!node.body) out.push({ path: path + '.body', message: 'panel requires a body widget or layout' });
     else validateNode(node.body, path + '.body', out);
@@ -410,13 +418,29 @@ function validateNode(node, path, out) {
     node.targets.forEach((/** @type {any} */ t, /** @type {number} */ i) => validateTarget(t, path + '.targets[' + i + ']', out));
   } else if (kind === 'knobs' && Array.isArray(node.items)) {
     node.items.forEach((/** @type {any} */ t, /** @type {number} */ i) => validateTarget(t, path + '.items[' + i + ']', out));
+  } else if (kind === 'canvas') {
+    if (node.shapes != null && !Array.isArray(node.shapes)) {
+      out.push({ path: path + '.shapes', message: 'canvas.shapes must be a list of normalized 0..1 shapes' });
+    } else if (Array.isArray(node.shapes)) {
+      node.shapes.forEach((/** @type {any} */ sh, /** @type {number} */ i) => {
+        const sk = String((sh && sh.shape) || '');
+        if (!VALID_SHAPES.includes(sk)) {
+          const hint = closestMatch(sk, VALID_SHAPES);
+          out.push({ path: path + '.shapes[' + i + ']', message: 'unknown canvas shape "' + sk + '"' + (hint ? ' — did you mean "' + hint + '"?' : ''), fix: hint || 'circle', bad: sk });
+        }
+        if (sk === 'dot') {
+          if (sh.x_target) validateTarget(sh.x_target, path + '.shapes[' + i + '].x_target', out);
+          if (sh.y_target) validateTarget(sh.y_target, path + '.shapes[' + i + '].y_target', out);
+        }
+      });
+    }
   } else if (kind === 'actions' && Array.isArray(node.items)) {
     const allCmds = C.all ? C.all().map((/** @type {any} */ d) => d.id) : [];
     node.items.forEach((/** @type {any} */ it, /** @type {number} */ i) => {
       const cid = String((it && it.cmd) || '');
       if (cid && allCmds.length && !C.get(cid)) {
         const hint = closestMatch(cid, allCmds);
-        out.push({ path: path + '.items[' + i + '].cmd', message: 'unknown command "' + cid + '"' + (hint ? ' — did you mean "' + hint + '"?' : ''), fix: hint });
+        out.push({ path: path + '.items[' + i + '].cmd', message: 'unknown command "' + cid + '"' + (hint ? ' — did you mean "' + hint + '"?' : ''), fix: hint, bad: cid });
       }
     });
   }
@@ -441,26 +465,107 @@ function validateSpec(spec) {
     spec.reactions.forEach((/** @type {any} */ r, /** @type {number} */ i) => {
       if (!r || !['chord', 'section', 'beat', 'note'].includes(String(r.on || ''))) {
         errors.push({ path: 'reactions[' + i + ']', message: 'reaction.on must be "chord", "section", "beat", or "note"' });
-      } else {
+      } else if (r.target) {
         validateTarget(r.target, 'reactions[' + i + '].target', errors);
+      } else if (!r.do && !r.action && !r.cmd) {
+        errors.push({ path: 'reactions[' + i + ']', message: 'reaction requires a target, generative do ("scale_cycle"|"euclid"|"chord_cycle"), or action' });
       }
     });
   }
   return { ok: errors.length === 0, errors };
 }
 
-// ======================================================================= DECLARATIVE REACTIVE ENGINE (on_chord / on_section / on_beat / on_note)
+/** Apply automatic safe source-code repairs for validator issues (1-click AUTO-FIX in Prototyping Playground)
+ * @param {string} src @param {SdkIssue[]} errors @returns {{ src: string, fixed: number }} */
+function autoFixSource(src, errors) {
+  let out = String(src || '');
+  let fixed = 0;
+  for (const e of errors || []) {
+    if (!e || !e.bad || !e.fix || e.bad === e.fix) continue;
+    const esc = e.bad.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const reQuoted = new RegExp('"' + esc + '"', 'g');
+    const next = out.replace(reQuoted, '"' + e.fix + '"');
+    if (next !== out) { out = next; fixed++; continue; }
+    const reCall = new RegExp('\\b' + esc + '\\s*\\(', 'g');
+    const next2 = out.replace(reCall, e.fix + '(');
+    if (next2 !== out) { out = next2; fixed++; }
+  }
+  return { src: out, fixed };
+}
+
+// ======================================================================= MUSICAL ACTION EXECUTOR & DECLARATIVE REACTIVE ENGINE
+/** Execute a musical SDK action (from canvas tap/hit or reactive rule) @param {any} action @param {string} [flashId] */
+function runAction(action, flashId) {
+  if (!action) return;
+  if (Array.isArray(action)) { for (const a of action) runAction(a, flashId); return; }
+  if (typeof action !== 'object') return;
+  if (flashId) state.canvasFlashes[flashId] = Host.now();
+  const kind = String(action.do || '');
+  if (kind === 'note') {
+    playNote(action.track | 0, clamp((action.midi | 0) || 60, 24, 108), clamp((action.vel | 0) || 104, 1, 127), (action.ms | 0) || 280);
+  } else if (kind === 'scale_note') {
+    const midi = scaleMidi(action.degree | 0, action.oct != null ? (action.oct | 0) : 4);
+    playNote(action.track | 0, midi, clamp((action.vel | 0) || 104, 1, 127), (action.ms | 0) || 280);
+  } else if (kind === 'chord' && Array.isArray(action.notes)) {
+    const tr = action.track | 0, vel = clamp((action.vel | 0) || 96, 1, 127), ms = (action.ms | 0) || 420;
+    action.notes.forEach((/** @type {number} */ n) => playNote(tr, clamp(n | 0, 24, 108), vel, ms));
+  } else if (kind === 'param' && action.target) {
+    paramSet(action.target, Number(action.value));
+  } else if (kind === 'cmd' && action.cmd && C.get(String(action.cmd))) {
+    C.exec(String(action.cmd), action.args || {});
+  }
+}
+
+/** Bjorklund-style Euclidean step check @param {number} step @param {number} hits @param {number} steps */
+function euclidAt(step, hits, steps) {
+  const n = Math.max(1, steps | 0), k = clamp(hits | 0, 0, n);
+  if (!k) return false;
+  const s = ((step % n) + n) % n;
+  return Math.floor((s * k) / n) !== Math.floor((((s - 1 + n) % n) * k) / n) || (s === 0 && k > 0);
+}
+
 const reactState = {
   lastChord: '',
   lastSection: -1,
   lastBeat: -1,
+  lastStep: -1,
   fired: 0,
   lastLabel: '',
 };
 
-/** Apply a single reactive rule @param {any} rule @param {number} [stepIdx] */
+/** Apply a single reactive rule (param modulation OR generative note/chord/Euclid emitter) @param {any} rule @param {number} [stepIdx] */
 function applyReaction(rule, stepIdx = 0) {
-  if (!rule || !rule.target) return;
+  if (!rule) return;
+  const d = String(rule.do || '');
+  if (d === 'scale_cycle' && Array.isArray(rule.degrees) && rule.degrees.length) {
+    const deg = rule.degrees[stepIdx % rule.degrees.length] | 0;
+    const midi = scaleMidi(deg, rule.oct != null ? (rule.oct | 0) : 4);
+    playNote(rule.track | 0, midi, clamp((rule.vel | 0) || 98, 1, 127), 220);
+    reactState.fired++;
+    reactState.lastLabel = 'GEN NOTE -> DEG ' + (deg + 1);
+    return;
+  }
+  if (d === 'euclid') {
+    if (!euclidAt(stepIdx, rule.hits | 0, rule.steps | 0)) return;
+    playNote(rule.track | 0, clamp((rule.midi | 0) || 36, 24, 108), clamp((rule.vel | 0) || 108, 1, 127), 160);
+    reactState.fired++;
+    reactState.lastLabel = 'EUCLID ' + (rule.hits | 0) + '/' + (rule.steps | 0);
+    return;
+  }
+  if (d === 'chord_cycle' && Array.isArray(rule.chords) && rule.chords.length) {
+    const ch = rule.chords[stepIdx % rule.chords.length];
+    if (Array.isArray(ch)) runAction({ do: 'chord', track: rule.track | 0, notes: ch, vel: rule.vel || 92, ms: 460 });
+    reactState.fired++;
+    reactState.lastLabel = 'GEN CHORD #' + ((stepIdx % rule.chords.length) + 1);
+    return;
+  }
+  if (rule.action) {
+    runAction(rule.action);
+    reactState.fired++;
+    reactState.lastLabel = String(rule.on || 'rule').toUpperCase() + ' -> ACTION';
+    return;
+  }
+  if (!rule.target) return;
   let val = rule.value;
   if (Array.isArray(rule.values) && rule.values.length) {
     val = rule.values[stepIdx % rule.values.length];
@@ -471,10 +576,19 @@ function applyReaction(rule, stepIdx = 0) {
   reactState.lastLabel = String(rule.on || 'rule').toUpperCase() + ' -> ' + String((rule.target && (rule.target.label || rule.target.param)) || 'PARAM').toUpperCase();
 }
 
+/** Resolve currently active SDK spec (either running SDK room OR Studio Builder live/code preview) */
+function activeSdkSpec() {
+  if (AA.sdkBuilder && AA.sdkBuilder.state.active && AA.sdkBuilder.state.mode !== 'design') {
+    return { surface: 'sdk', reactions: AA.sdkBuilder.state.reactions || [] };
+  }
+  const spec = /** @type {any} */ (A.room && A.room());
+  return spec && spec.surface === 'sdk' ? spec : null;
+}
+
 /** Fire any on_note rules when a note plays @param {number} track @param {number} midi */
 function fireNoteReactions(track, midi) {
-  const spec = /** @type {any} */ (A.room && A.room());
-  if (!spec || spec.surface !== 'sdk' || !Array.isArray(spec.reactions)) return;
+  const spec = activeSdkSpec();
+  if (!spec || !Array.isArray(spec.reactions)) return;
   for (const r of spec.reactions) {
     if (!r || r.on !== 'note') continue;
     if (r.track != null && r.track >= 0 && (r.track | 0) !== track) continue;
@@ -484,8 +598,8 @@ function fireNoteReactions(track, midi) {
 
 /** Evaluate on_chord, on_section, and on_beat declarative reactions each frame */
 function tickReactions() {
-  const spec = /** @type {any} */ (A.room && A.room());
-  if (!spec || spec.surface !== 'sdk' || !Array.isArray(spec.reactions) || !spec.reactions.length) return;
+  const spec = activeSdkSpec();
+  if (!spec || !Array.isArray(spec.reactions) || !spec.reactions.length) return;
   const s = M.song;
   if (!s) return;
   // 1. Chord reaction
@@ -520,15 +634,15 @@ function tickReactions() {
       if (m === 'ANY' || m === '*' || scName.includes(m)) applyReaction(r, secIdx);
     }
   }
-  // 3. Beat reaction (when transport is playing)
+  // 3. Beat & 16th-step reactions (when transport is playing)
   if (A.playing && A.playing()) {
-    const beat = Math.floor((M.heardSteps ? M.heardSteps() : 0) / 4);
-    if (beat !== reactState.lastBeat) {
-      reactState.lastBeat = beat;
+    const step = Math.floor(M.heardSteps ? M.heardSteps() : 0);
+    if (step !== reactState.lastStep) {
+      reactState.lastStep = step;
       for (const r of spec.reactions) {
         if (!r || r.on !== 'beat') continue;
-        const every = Math.max(1, (r.every | 0) || 1);
-        if (beat % every === 0) applyReaction(r, Math.floor(beat / every));
+        const everySteps = Math.max(1, Math.round((Number(r.every) || 1) * 4));
+        if (step % everySteps === 0) applyReaction(r, Math.floor(step / everySteps));
       }
     }
   }
@@ -597,13 +711,23 @@ function llmSpec() {
     'Constructors: track_knob(track_idx, param, label), song_knob(param, label)',
     'Params: ' + params,
     '',
-    '## Arrangement Automation & Reactive Hooks',
+    '## Arrangement Automation, Generative Emitters & Reactive Hooks',
     '- auto_curve(target, [pt(bar, val_0_to_1, "linear"|"exp"|"log"|"smooth"|"step"), ...])',
     '- on_chord("minor"|"major"|"7"|"any", target, val_0_to_1)',
     '- on_section("INTRO"|"VERSE"|"BUILD"|"CHORUS"|"ANY", target, val_0_to_1)',
     '- on_beat(every_n_beats, target, val_0_to_1) | on_beat_cycle(every, target, [v0, v1, ...])',
     '- on_note(track_or_neg1, target, val_0_to_1)',
+    '- Generative note/rhythm emitters: on_beat_note(every, track, [deg0, deg1, ...], oct), on_beat_euclid(hits, steps, track, midi, vel), on_beat_chord(every, track, [[60,64,67], ...])',
     '- lesson: [sdk_step(goal, hint, { auto_points: 3 } | { auto_range: 0.4 } | { param: "cutoff", track: 1, min: 0.7 } | { played: true } | { chords: 4 } | { notes: 4, track: 1 })]',
+    '',
+    '## Invent-Anything Custom Canvas (normalized 0..1 coordinates)',
+    'canvas_view(title, [shapes...]) accepts any mix of:',
+    '- pad_circle(cx, cy, r, label, color, on_tap) | pad_rect(x, y, w, h, label, color, on_tap)',
+    '- pad_tri(x1, y1, x2, y2, x3, y3, label, color, on_tap)',
+    '- draw_line(x1, y1, x2, y2, color) | draw_ring(cx, cy, r, color) | draw_text(x, y, text, color)',
+    '- drag_dot(x_target, y_target, label, color)',
+    '- orbit_dot(cx, cy, r, period_beats, label, color, on_hit) | pendulum_arm(cx, cy, len, period_beats, label, color, on_hit)',
+    'Actions (on_tap / on_hit): act_note(track, midi, vel), act_scale(track, deg, oct, vel), act_chord(track, [m1, m2, m3], vel), act_param(target, val), act_cmd(cmd, args)',
     '',
     '## Golden Example (Copy This Structure)',
     '```spl',
@@ -694,11 +818,14 @@ A.roomKinds.sdk = {
   async open(room) {
     state.tabs = {};
     state.xy = {};
+    state.canvasFlashes = {};
+    state.canvasCycles = {};
     state.playedCount = 0;
     state.lastValidation = validateSpec(room);
     reactState.lastChord = '';
     reactState.lastSection = -1;
     reactState.lastBeat = -1;
+    reactState.lastStep = -1;
     reactState.fired = 0;
     reactState.lastLabel = '';
     if (!room.keep_song) {
@@ -745,6 +872,7 @@ AA.sdk = {
   PARAM_CATALOG,
   LAYOUTS,
   VALID_COLORS,
+  VALID_SHAPES,
   state,
   reactState,
   targetKey,
@@ -754,10 +882,13 @@ AA.sdk = {
   paramApply,
   playNote,
   scaleMidi,
+  runAction,
+  euclidAt,
   closestMatch,
   validateTarget,
   validateNode,
   validateSpec,
+  autoFixSource,
   tickReactions,
   evalSdkCheck,
   llmSpec,
@@ -765,7 +896,7 @@ AA.sdk = {
   decodeStudioUrl,
   encodeFloppy,
   decodeFloppy,
-  manifest: () => ({ version: 2, surface: 'sdk', layouts: LAYOUTS, params: PARAM_CATALOG, colors: VALID_COLORS, components: COMPONENTS }),
+  manifest: () => ({ version: 2, surface: 'sdk', layouts: LAYOUTS, params: PARAM_CATALOG, colors: VALID_COLORS, shapes: VALID_SHAPES, components: COMPONENTS }),
 };
 
 /** Helper to get current active SDK SPL source (from Studio Builder or open SDK room) */

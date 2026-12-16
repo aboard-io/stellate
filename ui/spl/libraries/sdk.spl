@@ -199,3 +199,79 @@ end
 def sdk_step(goal, hint, check)
   return {goal: goal, say: hint, check: check}
 end
+
+# ---- Invent-Anything Declarative Canvas & Normalized 0..1 Shapes
+
+def canvas_view(title, shapes)
+  return {kind: "canvas", title: title, shapes: shapes}
+end
+
+def draw_line(x1, y1, x2, y2, color)
+  return {shape: "line", x1: x1, y1: y1, x2: x2, y2: y2, color: color}
+end
+
+def draw_ring(cx, cy, r, color)
+  return {shape: "ring", x: cx, y: cy, r: r, color: color}
+end
+
+def draw_text(x, y, text, color)
+  return {shape: "text", x: x, y: y, text: text, color: color}
+end
+
+def pad_circle(cx, cy, r, label, color, on_tap)
+  return {shape: "circle", x: cx, y: cy, r: r, label: label, color: color, on_tap: on_tap}
+end
+
+def pad_rect(x, y, w, h, label, color, on_tap)
+  return {shape: "rect", x: x, y: y, w: w, h: h, label: label, color: color, on_tap: on_tap}
+end
+
+def pad_tri(x1, y1, x2, y2, x3, y3, label, color, on_tap)
+  return {shape: "tri", x1: x1, y1: y1, x2: x2, y2: y2, x3: x3, y3: y3, label: label, color: color, on_tap: on_tap}
+end
+
+def drag_dot(x_target, y_target, label, color)
+  return {shape: "dot", x_target: x_target, y_target: y_target, label: label, color: color}
+end
+
+def orbit_dot(cx, cy, r, period, label, color, on_hit)
+  return {shape: "orbit", x: cx, y: cy, r: r, period: period, label: label, color: color, on_hit: on_hit}
+end
+
+def pendulum_arm(cx, cy, arm, period, label, color, on_hit)
+  return {shape: "pendulum", x: cx, y: cy, r: arm, period: period, label: label, color: color, on_hit: on_hit}
+end
+
+# ---- Musical Action Builders & Generative Beat Emitters
+
+def act_note(track, midi, vel)
+  return {do: "note", track: track, midi: midi, vel: vel}
+end
+
+def act_scale(track, degree, oct, vel)
+  return {do: "scale_note", track: track, degree: degree, oct: oct, vel: vel}
+end
+
+def act_chord(track, notes, vel)
+  return {do: "chord", track: track, notes: notes, vel: vel}
+end
+
+def act_param(target, value)
+  return {do: "param", target: target, value: value}
+end
+
+def act_cmd(cmd, args)
+  return {do: "cmd", cmd: cmd, args: args}
+end
+
+def on_beat_note(every, track, degrees, oct)
+  return {on: "beat", every: every, do: "scale_cycle", track: track, degrees: degrees, oct: oct}
+end
+
+def on_beat_euclid(hits, steps, track, midi, vel)
+  return {on: "beat", every: 0.25, do: "euclid", hits: hits, steps: steps, track: track, midi: midi, vel: vel}
+end
+
+def on_beat_chord(every, track, chords)
+  return {on: "beat", every: every, do: "chord_cycle", track: track, chords: chords}
+end

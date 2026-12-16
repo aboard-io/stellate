@@ -489,17 +489,95 @@ function drawInspector(B, ins) {
   }
 }
 
+/** Draw the Split-Screen Live Prototyping Playground (SPL Code Left + Live Interactive Studio Right)
+ * @param {any} B @param {Rect} body */
+function drawCodePlayground(B, body) {
+  const st = B.state;
+  const cols = K.cols(body.x, body.w, ['46fr', '54fr'], GAP);
+  const left = { x: cols[0][0], y: body.y, w: cols[0][1], h: body.h };
+  const right = { x: cols[1][0], y: body.y, w: cols[1][1], h: body.h };
+
+  // LEFT: Live SPL Playground Editor + Auto-Fix + Prompt + Paste + Diagnostics
+  const inner = K.Panel(left.x, left.y, left.w, left.h, 'SPL PLAYGROUND · ' + st.title.slice(0, 18), { own: 'amber' });
+  const ix = inner.x, iy = inner.y, iw = inner.w, ih = inner.h;
+  const actCols = K.cols(ix, iw, ['1fr', '1fr', '1fr', '1fr'], 4);
+  const hasIssues = st.codeIssues && st.codeIssues.length > 0;
+  K.button('sb.code.apply', actCols[0][0], iy, actCols[0][1], K.H, {
+    cmd: 'sdk.builder.codeApply', args: {}, label: 'APPLY', icon: null, primary: true, font: 'small',
+  });
+  K.button('sb.code.fix', actCols[1][0], iy, actCols[1][1], K.H, {
+    cmd: 'sdk.builder.autofix', args: {}, label: hasIssues ? 'FIX (' + st.codeIssues.length + ')' : 'AUTO-FIX', icon: null,
+    col: hasIssues ? 'amber' : undefined, ink: hasIssues ? 'ink' : undefined, on: hasIssues, font: 'small',
+  });
+  K.button('sb.code.prompt', actCols[2][0], iy, actCols[2][1], K.H, {
+    cmd: 'sdk.builder.prompt', args: {}, label: 'PROMPT', icon: null, font: 'small',
+  });
+  K.button('sb.code.paste', actCols[3][0], iy, actCols[3][1], K.H, {
+    cmd: 'sdk.builder.paste', args: {}, label: 'PASTE', icon: null, font: 'small',
+  });
+
+  // Quick Prototype Starter Row
+  const starters = ['TONNETZ', 'PENDULUM', 'HARMONY', 'CHIP', 'STAGE'];
+  const stCols = K.cols(ix, iw, starters.map(() => '1fr'), 3);
+  const row2y = iy + K.H + 4;
+  starters.forEach((name, i) => {
+    const on = st.title.includes(name);
+    K.button('sb.code.st' + i, stCols[i][0], row2y, stCols[i][1], K.H, {
+      cmd: 'sdk.builder.template', args: { name }, label: name.slice(0, 7), icon: null, on,
+      col: on ? 'mB' : undefined, font: 'small',
+    });
+  });
+
+  // Multiline SPL code editor
+  const edY = row2y + K.H + 5;
+  const diagH = 26;
+  const edH = Math.max(48, iy + ih - edY - diagH - 4);
+  K.textArea('sb.code.ed', ix, edY, iw, edH, {
+    cmd: 'sdk.builder.codeApply',
+    font: 'small',
+    upper: false,
+    allowEmpty: true,
+    code: { inspect: (/** @type {string} */ v) => window.S88Spl.parse(v) },
+    tip: 'Edit SPL studio code — press APPLY or click outside to live-compile',
+    get: () => st.codeSrc,
+    set: (/** @type {string} */ v) => { st.codeSrc = v; void B.applyCode(v); },
+  });
+
+  // Live diagnostics strip
+  const dy = edY + edH + 4;
+  const smooth = G.look === 'smooth';
+  const ok = !st.codeError && !hasIssues;
+  const diagBg = ok ? (smooth ? 'mCard' : 'g2') : (st.codeError ? 'rec' : 'amber');
+  const diagInk = ok ? 'play' : (st.codeError ? 'white' : 'ink');
+  if (smooth) { G.rfill(ix, dy, iw, diagH, 4, diagBg); G.rframe(ix, dy, iw, diagH, 4, ok ? 'play' : diagBg); }
+  else { G.fill(ix, dy, iw, diagH, diagBg); G.frame(ix, dy, iw, diagH, ok ? 'play' : 'ink'); }
+  const msg = st.codeError
+    ? 'ERR: ' + st.codeError
+    : (hasIssues ? '! ' + st.codeIssues[0].path + ': ' + st.codeIssues[0].message : 'OK · 0 ERRORS · LIVE PREVIEW SYNCED');
+  K.elide('sb.code.diag', ix + 6, dy + (diagH >> 1), iw - 12, msg, diagInk, 'small');
+
+  // RIGHT: Live interactive studio preview
+  const livePanel = K.Panel(right.x, right.y, right.w, right.h, 'LIVE PREVIEW · PLAYABLE', { own: 'play' });
+  if (VV.SDK && VV.SDK.renderNode) {
+    VV.SDK.renderNode(st.tree, { x: livePanel.x, y: livePanel.y, w: livePanel.w, h: livePanel.h }, { id: 'builder-code', pfx: 'sbc' });
+  }
+}
+
 /** Main HI-RES Studio Builder screen @param {Rect} r */
 function drawSdkBuilder(r) {
   const B = AA.sdkBuilder;
   if (!B || !B.state.active) return;
   const st = B.state;
   const c = V.header(r, 'STUDIO BUILDER', 'pDesign', { actions: [
-    { id: 'sb.mode', cmd: 'sdk.builder.mode', label: st.mode === 'design' ? 'TEST LIVE' : 'DESIGN', icon: st.mode === 'design' ? 'play' : 'pencil', primary: st.mode === 'live' },
-    { id: 'sb.undo', cmd: 'sdk.builder.undo', label: 'UNDO', icon: 'left' },
+    { id: 'sb.code', cmd: 'sdk.builder.mode', args: { mode: st.mode === 'code' ? 'design' : 'code' }, label: st.mode === 'code' ? 'DESIGN' : 'CODE+LIVE', icon: 'studyCode', primary: st.mode === 'code' },
+    { id: 'sb.mode', cmd: 'sdk.builder.mode', args: { mode: st.mode === 'live' ? 'design' : 'live' }, label: st.mode === 'live' ? 'DESIGN' : 'TEST LIVE', icon: st.mode === 'live' ? 'pencil' : 'play', primary: st.mode === 'live' },
     { id: 'sb.spl', cmd: 'sdk.builder.openSpl', label: 'VIEW SPL', icon: 'studyCode' },
     { id: 'sb.save', cmd: 'sdk.builder.save', label: 'SAVE & RUN', icon: 'check', primary: st.mode === 'design' },
     { id: 'sb.leave', cmd: 'sdk.builder.close', label: 'LEAVE', icon: 'left' },
+    { id: 'sb.undo', cmd: 'sdk.builder.undo', label: 'UNDO', icon: 'left', more: 'Undo layout edit' },
+    { id: 'sb.prompt', cmd: 'sdk.builder.prompt', label: 'LLM PROMPT', icon: 'studyCode', more: 'Copy full LLM Prototyping Prompt' },
+    { id: 'sb.paste', cmd: 'sdk.builder.paste', label: 'PASTE SPL', icon: 'open', more: 'Paste SPL from LLM & Run Live' },
+    { id: 'sb.autofix', cmd: 'sdk.builder.autofix', label: 'AUTO-FIX', icon: 'check', more: 'Auto-fix SDK validation issues' },
     { id: 'sb.spec', cmd: 'sdk.copySpec', label: 'LLM SPEC', icon: 'studyCode', more: 'Copy live LLM SDK Spec' },
     { id: 'sb.link', cmd: 'sdk.shareUrl', label: 'COPY LINK', icon: 'link', more: 'Copy shareable Studio URL' },
     { id: 'sb.floppy', cmd: 'sdk.exportFloppy', label: 'FLOPPY PNG', icon: 'floppy', more: 'Export Studio Floppy PNG' },
@@ -508,6 +586,10 @@ function drawSdkBuilder(r) {
   const body = { x: c.x + 6, y: c.y, w: c.w - 12, h: c.h - 4 };
   if (st.mode === 'live') {
     drawCanvas(B, body);
+    return;
+  }
+  if (st.mode === 'code') {
+    drawCodePlayground(B, body);
     return;
   }
   const cols = K.cols(body.x, body.w, [164, '1fr', 204], 6);
