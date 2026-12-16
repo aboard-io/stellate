@@ -501,9 +501,9 @@ Op opFrom(const Json& j) {
     o.ownVoice = j["voice"].isObject();
     if (o.ownVoice) o.voice = voiceFromJson(j["voice"], o.voiceType);
     // the singing voice (section 21): missing, an older song's singer sings as it did, only better
-    o.engine = std::clamp(inum(j, "engine", o.engine), 0, 3);
+    o.engine = std::clamp(inum(j, "engine", o.engine), 0, 4);
     o.glottis = std::clamp(inum(j, "glottis", o.glottis), 0, 1);
-    if (j["seng"].isArray()) for (int i = 0; i < 4; ++i) o.seng[i] = std::clamp(j["seng"][size_t(i)].isNumber() ? int(j["seng"][size_t(i)].integer(-1)) : -1, -1, 3);
+    if (j["seng"].isArray()) for (int i = 0; i < 4; ++i) o.seng[i] = std::clamp(j["seng"][size_t(i)].isNumber() ? int(j["seng"][size_t(i)].integer(-1)) : -1, -1, 4);
     o.len = num(j, "len", o.len);
     if (o.len != 0) o.len = clampf(o.len, 13, 19);
     o.rd = clampf(num(j, "rd", o.rd), 0.3f, 2.7f);

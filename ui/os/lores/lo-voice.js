@@ -5,10 +5,10 @@
 (function () {
 'use strict';
 const M = window.S88, K = window.S88K, D = window.S88D, V = window.S88V, C = window.S88C, LO = /** @type {S88LoRes} */ (V.lo);
-const ENG_SHORT = ['K', 'T', 'F', 'C'];
+const ENG_SHORT = ['K', 'T', 'F', 'C', 'M'];
 /** @returns {Partial<Operator>} */
 const voiceOp = () => (V.patch().ops || [])[window.S88App.voiceK()] || {};
-LO.opts['voice.singerEngine'] = () => ['RESON', 'TUBE', 'FOF', 'CUBE'];
+LO.opts['voice.singerEngine'] = () => ['RESON', 'TUBE', 'FOF', 'CUBE', 'VOX-ML'];
 LO.gets['voice.singerEngine'] = a => { const o = voiceOp(), e = (o.seng || [])[a.s | 0]; return e != null && e >= 0 ? e : o.engine | 0; };
 LO.opts['voice.wave'] = () => D.tableSets(M.song).map(s => s.name);
 LO.gets['voice.wave'] = () => Math.max(0, D.tableSets(M.song).findIndex(s => s.name === voiceOp().table));

@@ -2,6 +2,7 @@
 // in an AudioWorklet (ui/worklet.js). Commands are Studio::call's, as JSON text: s88_call("setSong", "[\"{...}\"]")
 // returns the result as JSON text. No JUCE, no threads: calls and audio run on the worklet's thread in turn.
 #include "Studio.h"
+#include "PlayerNet.h"
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
@@ -51,12 +52,15 @@ S88_API int s88_load_tables(const char* json, const uint8_t* bytes, int size) {
     return studio->loadTables(json != nullptr ? json : "{}", bytes, size_t(size > 0 ? size : 0)) ? 1 : 0;
 }
 
-// A card of samples (THE GM CARD, section 58): its name, its list's text and its data's bytes (size 0: taken out).
-// Returns how many samples it added (0 out, or nothing read)
+// A card of samples (THE GM CARD, section 58) or a PlayerNet neural ROM card ("S88PNET1"):
+// its name, its list's text and its data's bytes (size 0: taken out).
 S88_API int s88_load_card(const char* name, const char* json, const uint8_t* bytes, int size) {
     if (!studio) studio = std::make_unique<s88::Studio>();
     const std::string nm = name != nullptr ? name : "";
     if (size <= 0 || bytes == nullptr) { studio->dropCard(nm); return 0; }
+    if (size >= 20 && std::memcmp(bytes, "S88PNET1", 8) == 0) {
+        return s88::pnet::registry().loadCard(bytes, size_t(size)) ? 1 : 0;
+    }
     return studio->loadCard(nm, json != nullptr ? json : "{}", bytes, size_t(size));
 }
 

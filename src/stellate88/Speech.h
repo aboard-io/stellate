@@ -11,6 +11,7 @@
 // pitch are pitch-synchronous: a singer chooses its period, its Rd and its amplitude at each glottal closure.
 #pragma once
 #include "Model.h"
+#include "PlayerNet.h"
 #include "Tube.h"
 #include <cstdint>
 
@@ -29,7 +30,7 @@ struct Bp { // a two-pole band-pass with unity gain at its centre
     float run(float x) { const float y = g * (x - x2) + b * y1 + c * y2; x2 = x1; x1 = x; y2 = y1; y1 = y; return y; }
 };
 
-enum SingEngine { SE_KLATT, SE_TUBE, SE_FOF, SE_CUBE, SE_COUNT };
+enum SingEngine { SE_KLATT, SE_TUBE, SE_FOF, SE_CUBE, SE_VOX_ML, SE_COUNT };
 // STYLE (docs/VOICE-POP.md): how the same singer uses the voice. CLASSICAL is the fit to the classical singers
 // (docs/VOICE-MEASURED.md), POP the fit to the pop a cappellas, the rest POP's sub-styles. The character voices ignore it
 enum SingStyle { SS_CLASSICAL, SS_POP, SS_INTIMATE, SS_BELT, SS_SOUL, SS_ROCK, SS_TUNED, SS_COUNTRY, SS_COUNT };
@@ -146,6 +147,10 @@ struct Singer {
     float lagLeft = 0, lvl = 1, glotLeft = 0, f1Tune = 0;
     double lagTarget = 0;
     bool isDouble = false;
+    // VOX-ML: 100 Hz PlayerNet coarticulation state & lightweight Neural-DDSP voice
+    pnet::Runner pnetRunner;
+    pnet::DdspVoice ddsp;
+    float pnetMicroSt = 0;
 };
 
 struct ChoirSetup {
@@ -235,6 +240,8 @@ private:
     float cubeRun(Singer& s, float src, float aspN, float in, float av, float ah, float af, float ab, float k);
     void cubeGrain(Singer& s);
     void cubeAim(Singer& s, const ChoirFrame& F);
+    void voxMlFrame(Singer& s, const ChoirFrame& F, bool snap = false);
+    float voxMlRun(Singer& s, float av, float ah, float af, float ab, float k);
     void fofStart(Singer& s, float av);
     void shapeTube(Singer& s, ChoirFrame& F);
     void tubeShape(int i, const ChoirFrame& F);

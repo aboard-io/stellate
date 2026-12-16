@@ -141,12 +141,26 @@ async function loadBanks(tables) {
   const tr = await post({ type: 'tables', json: tj, bytes: transfer }, [transfer]);
   if (why(tr)) throw new Error(why(tr));
   B.done('tables');
+  // PlayerNet 100 Hz int8 neural controller ROM cards (~18 KB total; non-fatal if absent)
+  const pnetCards = ['vox-ml', 'player-brass', 'player-wind', 'player-bow', 'ddsp-gm'];
+  roms.pnet = [];
+  await Promise.all(pnetCards.map(async name => {
+    try {
+      const r = await fetch('cards/' + name + '.bin');
+      if (!r.ok) return;
+      const buf = await r.arrayBuffer();
+      if (buf.byteLength < 8) return;
+      roms.pnet.push({ name, buf });
+      const copy = buf.slice(0);
+      await post({ type: 'card', name, json: '{}', bytes: copy }, [copy]);
+    } catch (e) { /* optional neural ROM card */ }
+  }));
 }
 
 // the worklet's node, made (at the start, and again after a failure), its messages wired; resolves once its engine runs
 /** @type {ArrayBuffer | null} */
 let wasmBytes = null;
-/** @type {{ lib?: { json: string, buf: ArrayBuffer }, tables?: { json: string, buf: ArrayBuffer } }} */
+/** @type {{ lib?: { json: string, buf: ArrayBuffer }, tables?: { json: string, buf: ArrayBuffer }, pnet?: { name: string, buf: ArrayBuffer }[] }} */
 const roms = {};
 /** @returns {Promise<void>} */
 function plug() {
@@ -182,6 +196,7 @@ async function revive() {
     await plug();
     if (roms.lib) await post({ type: 'library', json: roms.lib.json, bytes: roms.lib.buf.slice(0) });
     if (roms.tables) { const b = roms.tables.buf.slice(0); await post({ type: 'tables', json: roms.tables.json, bytes: b }, [b]); }
+    if (roms.pnet) for (const c of roms.pnet) { const b = c.buf.slice(0); await post({ type: 'card', name: c.name, json: '{}', bytes: b }, [b]); }
     if (typeof M.resendSong === 'function') { M.resendSong(); if (M.flush) M.flush(); }
     if (was) await post({ type: 'call', cmd: 'play', args: [] });
     M.revived = (M.revived || 0) + 1;
