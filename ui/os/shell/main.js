@@ -26,6 +26,12 @@ V.padMenu = (id, x, y, t) => {
   const open = () => { const list = items(); K.openMenu(id, x, y, 150, list, -1, i => { const it = list[i]; if (!it) return; C.exec(it.cmd, it.args); open(); }, 2, 'menu.pads'); };
   C.exec('menu.pads', { t, open });
 };
+// 5-Lens workspace mode ('classic' | 'lenses'): persisted in localStorage, works in both PIXEL and MODERN skins
+let workspaceMode = 'classic';
+try { const saved = typeof localStorage !== 'undefined' && localStorage.getItem('s88.workspace'); if (saved === 'lenses' || saved === 'classic') workspaceMode = saved; } catch (e) { /* noop */ }
+const wsMode = () => workspaceMode;
+/** @param {string} m */
+const setWsMode = m => { workspaceMode = m === 'lenses' ? 'lenses' : 'classic'; try { if (typeof localStorage !== 'undefined') localStorage.setItem('s88.workspace', workspaceMode); } catch (e) { /* noop */ } };
 C.defs('global', [
   // the transport (ui/os/core/transport.js is the statechart)
   
@@ -76,6 +82,15 @@ C.defs('global', [
     tip: () => G.look === 'smooth' ? 'Smooth type and lines. Click for the pixel look' : 'Pixel type and lines. Click for the smooth look',
     gen: (c, r) => (r() < 0.5 ? {} : { value: G.LOOKS[Math.floor(r() * 2)] }),
     run: (c, a) => { G.setLook(G.LOOKS.includes(/** @type {Look} */ (a.value)) ? String(a.value) : G.look === 'smooth' ? 'pixel' : 'smooth'); } },
+  // 5-Lens modern workspace (PLAY · COMPOSE · SOUND · MIX · VIDEO) vs classic 12-tab rack; works in both PIXEL and MODERN skins
+  { id: 'setup.workspace', args: { value: 'str?' }, label: () => 'WORKSPACE: ' + (wsMode() === 'lenses' ? '5-LENS' : 'CLASSIC'), short: () => wsMode() === 'lenses' ? '5-LENS' : 'CLASSIC', noIcon: 'a setting: its label',
+    tip: () => wsMode() === 'lenses' ? '5-Lens workspace (PLAY, COMPOSE, SOUND, MIX, VIDEO). Click for all 12 classic tabs' : 'Classic 12-tab workspace. Click for the focused 5-Lens DAW',
+    gen: (c, r) => ({ value: r() < 0.5 ? 'lenses' : 'classic' }),
+    run: (c, a) => {
+      const next = a.value === 'lenses' || a.value === 'classic' ? String(a.value) : wsMode() === 'lenses' ? 'classic' : 'lenses';
+      setWsMode(next);
+      Host.say(next === 'lenses' ? 'Workspace: 5-Lens Modern DAW (PLAY · COMPOSE · SOUND · MIX · VIDEO)' : 'Workspace: Classic 12-tab Stellate 88');
+    } },
   // tracks
   
   
@@ -154,6 +169,26 @@ function tabRow() {
   const tabs = V.pages.filter(p => !p.parent), here = V.tabOn = (V.page(U.page) || {}).parent || U.page;
   // the manual, at the end of the tabs (HELP opens at the page you are on)
   const hx = CR.x + CR.w + 4 - 24; K.button('t.help', hx, y, 24, bh, { cmd: 'help.open', args: { cmd: '' }, label: '', on: U.page === 'help' });
+  if (wsMode() === 'lenses') {
+    const LENSES = [
+      { key: 'studios', name: 'PLAY', icon: 'studioEast', owns: ['studios', 'dj'] },
+      { key: 'notes', name: 'COMPOSE', icon: 'pPattern', owns: ['notes', 'arrange', 'chords', 'band', 'files'] },
+      { key: 'sound', name: 'SOUND', icon: 'pSound', owns: ['sound', 'mod', 'sample', 'audio', 'design', 'table', 'driver', 'chip'] },
+      { key: 'mix', name: 'MIX & STAGE', icon: 'pMix', owns: ['mix', 'place', 'looper', 'zones'] },
+      { key: 'vid', name: 'VIDEO', icon: 'pVid', owns: ['vid'] },
+    ];
+    const allW = 62, ax = hx - 4 - allW;
+    K.menuButton('t.allPages', ax, y, allW, bh, { cmd: 'menu.more', label: 'PAGES', icon: 'more16', menuW: 190,
+      tip: 'Jump directly to any classic Stellate 88 page',
+      items: () => tabs.map(p => ({ cmd: 'go.' + p.key, label: p.name, icon: p.icon })) });
+    const room = ax - 4 - x, need = LENSES.map(p => Math.ceil(G.tw(p.name, 'ui')) + 28);
+    const pad = Math.max(0, Math.floor((room - need.reduce((a, b) => a + b, 0)) / LENSES.length));
+    K.tabs('page', x, y0 + 3, 0, h, LENSES.map((p, i) => ({
+      id: 'page.' + p.key, cmd: 'go.' + p.key, label: p.name, icon: p.icon, w: need[i] + pad,
+      on: p.owns.includes(here), tip: C.tipOf('go.' + p.key),
+    })), { style: 'page', onCol: sm ? 'mPanelHi' : (V.headerCol || 'g2'), run: 1 });
+    return;
+  }
   const room = hx - 4 - x, need = tabs.map(p => Math.ceil(G.tw(p.name, 'ui')) + 26), pad = Math.max(0, Math.floor((room - need.reduce((a, b) => a + b, 0)) / tabs.length));
   // (a tab that cannot open, TABLE without a wavetable operator: a ghost, and it says why: go.table's when)
   K.tabs('page', x, y0 + 3, 0, h, tabs.map((p, i) => ({ id: 'page.' + p.key, cmd: 'go.' + p.key, label: p.name, icon: p.icon, w: need[i] + pad, on: here === p.key, tip: V.pageWhy(p.key) || C.tipOf('go.' + p.key) })), { style: 'page', onCol: sm ? 'mPanelHi' : (V.headerCol || 'g2'), run: 1 });
@@ -329,7 +364,17 @@ function statusBar() {
   const macro=window.S88App.macroRecording(), width=macro ? G.tw(macro,'small')+26 : 0;
   if (macro) K.button('status.macro',96,624,width,14,{cmd:'console.open',label:macro,icon:'rec',font:'small',
     tip:'Open the console. Type macro stop to keep these edits or macro cancel to discard the recording.'});
-  K.elide('status', 98+width, 631, W-340-width, s, fresh ? (sm ? 'rec' : 'recDk') : 'ink', 'ui');
+  const jamSt = /** @type {any} */ (window.S88App).jam && /** @type {any} */ (window.S88App).jam.state;
+  const jamLive = !!(jamSt && jamSt.connected);
+  const rightUsed = jamLive ? 364 : 302;
+  K.elide('status', 98 + width, 631, Math.max(80, W - rightUsed - 98 - width), s, fresh ? (sm ? 'rec' : 'recDk') : 'ink', 'ui');
+  if (jamLive) {
+    const cnt = /** @type {any} */ (window.S88App).jam.peersList().length + 1;
+    K.button('status.jam', W - 358, 624, 58, 14, { cmd: 'studio.open', args: { name: 'jam' }, label: 'JAM · ' + cnt, icon: null, font: 'small', on: true, col: 'plus', ink: 'black',
+      tip: 'Multiuser Jam Room live (' + cnt + ' player' + (cnt === 1 ? '' : 's') + '). Click to open JAM ROOM' });
+  }
+  K.button('status.ws', W - 296, 624, 58, 14, { cmd: 'setup.workspace', label: wsMode() === 'lenses' ? '5-LENS' : 'ALL TABS', icon: null, font: 'small', on: wsMode() === 'lenses', col: 'amber', ink: 'ink',
+    tip: wsMode() === 'lenses' ? 'Focused 5-Lens DAW workspace. Click for all 12 classic tabs' : 'Classic 12-tab rack. Click for focused 5-Lens DAW workspace' });
   K.button('status.look', W - 234, 624, 58, 14, { cmd: 'setup.look', label: sm ? 'MODERN' : 'PIXEL', icon: null, font: 'small', on: sm, col: 'mAccent', ink: 'white',
     tip: sm ? 'Modern adaptive dark-slate look. Click to switch to Retro Pixel' : 'Retro Pixel look. Click to switch to Modern adaptive DAW' });
   K.label('status.out', W - 168, 631, 30, 'OUT', 'g4', 'small');

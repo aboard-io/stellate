@@ -397,9 +397,22 @@ function playStudioRows(id) {
     rows.push({ row: [btn('play.storyCaption', { k: sb.sel }, 'EDIT CAPTION', 'pencil'), btn('play.storyWrite', {}, 'WRITE TO SONG', 'ok', { primary: true })] });
     return rows;
   }
+  if (id === 'jam') {
+    const jam = /** @type {any} */ (A).jam, st = jam ? jam.state : { connected: false, room: 'STELLATE-1', name: 'YOU', status: 'OFFLINE' };
+    const peers = jam ? jam.peersList() : [];
+    rows.push({ head: 'JAM ROOM · ' + st.room + ' (' + st.status + ')' });
+    rows.push({ text: (peers.length + 1) + ' player(s) · ' + st.name, col: st.connected ? 'plusDk' : 'g5' });
+    rows.push({ row: [
+      st.connected ? btn('jam.leave', {}, 'LEAVE JAM', 'stop', { col: 'rec' }) : btn('jam.join', {}, 'START JAM', 'pBand', { primary: true }),
+      btn('jam.name', {}, 'SET NAME', 'pencil'),
+    ] });
+    if (st.connected) rows.push(btn('jam.sync', {}, 'SYNC SONG TO ROOM', 'ok'));
+    rows.push({ row: [btn('jam.offer', {}, 'P2P INVITE', 'link'), btn('jam.accept', {}, 'PASTE CODE', 'import')] });
+    return rows;
+  }
   // pocket
   const pk = ps.pocket, pitches = api.pocketPitches();
-  rows.push({ head: 'POCKET INSTRUMENT · ' + pk.mode });
+  rows.push({ head: 'POCKET PLAY · ' + pk.mode });
   rows.push({ row: ['HARP', 'RIBBON', 'PADS'].map(m => btn('play.pocketMode', { mode: m }, m, null, { on: pk.mode === m, col: 'amber', ink: 'ink' })) });
   rows.push({ h: 96, draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => {
     G.fill(x, y, w, h, 'ink');
@@ -420,7 +433,7 @@ function playStudioRows(id) {
 }
 
 LO.add({ key: 'studios', name: 'STUDIOS', icon: 'folder', tab: 'more', hi: 'studios', tip: 'Open a studio: a play surface, lesson, or tool on the selected track',
-  covers: ['room.*', 'course.place', 'dnb.*', 'tape.*', 'lo.melody.*', 'lo.sheet', 'play.*'],
+  covers: ['room.*', 'course.place', 'dnb.*', 'tape.*', 'lo.melody.*', 'lo.sheet', 'play.*', 'jam.*'],
   views: [{key:'cards',name:'ALL',covers:['studio.put','studio.keys']},
     {key:'play',name:'PLAY',icon:'piano',tip:'Five playable composing studios'},
     ...cards.map(({id,title,icon,about})=>({key:id,name:title,icon,tip:about})),

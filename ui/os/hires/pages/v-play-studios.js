@@ -580,6 +580,87 @@ function drawPocket(x, y, w, h, sx, sw) {
   });
 }
 
+// ======================================================================= 6. JAM ROOM (MULTIUSER OST)
+/** @param {number} x @param {number} y @param {number} w @param {number} h @param {number} sx @param {number} sw */
+function drawJam(x, y, w, h, sx, sw) {
+  const jam = AA.jam, st = jam ? jam.state : { connected: false, room: 'STELLATE-1', mode: 'local', name: 'YOU', color: 'amber', status: 'OFFLINE', opsSent: 0, opsRecv: 0, notesSent: 0, notesRecv: 0, log: [] };
+  const peers = jam ? jam.peersList() : [];
+  const api = ps();
+
+  K.Canvas('ps.jam.cv', x, y, w, h, {
+    bg: G.look === 'smooth' ? 'mWell' : 'well',
+    draw: inner => {
+      const pad = 12, iw = inner.w - pad * 2;
+      // top status banner
+      const statusCol = st.connected ? 'plus' : 'g8';
+      G.rfill(inner.x + pad, inner.y + pad, iw, 40, G.look === 'smooth' ? 4 : 0, G.look === 'smooth' ? 'mCard' : 'g2');
+      G.rframe(inner.x + pad, inner.y + pad, iw, 40, G.look === 'smooth' ? 4 : 0, st.connected ? 'plus' : 'g5');
+      G.disc(inner.x + pad + 14, inner.y + pad + 20, 5, statusCol);
+      K.elide('ps.jam.st', inner.x + pad + 26, inner.y + pad + 14, iw - 190, 'ROOM ' + st.room + ' · ' + st.status, 'white', 'title');
+      K.elide('ps.jam.cnt', inner.x + pad + 26, inner.y + pad + 29, iw - 190, 'OPS ' + st.opsSent + ' OUT / ' + st.opsRecv + ' IN · LIVE NOTES ' + st.notesSent + '/' + st.notesRecv, 'g11', 'small');
+      K.elide('ps.jam.pl', inner.x + pad + iw - 154, inner.y + pad + 20, 144, (peers.length + 1) + ' PLAYER' + (peers.length ? 'S' : '') + ' IN ROOM', st.connected ? 'plus' : 'g10', 'ui', 'right');
+
+      // live ensemble presence cards
+      const ry = inner.y + pad + 52;
+      K.elide('ps.jam.who', inner.x + pad, ry + 6, iw, 'LIVE ENSEMBLE (EVERY PLAYER RUNS THE ENGINE LOCALLY — ZERO AUDIO LAG)', 'amber', 'small');
+      const everyone = [{ id: 'me', name: st.name + ' (YOU)', color: st.color, track: U.track | 0 }].concat(peers);
+      const cols = Math.min(4, Math.max(2, everyone.length)), cw = Math.floor((iw - (cols - 1) * 8) / cols);
+      everyone.slice(0, 8).forEach((pl, i) => {
+        const px = inner.x + pad + (i % cols) * (cw + 8), py = ry + 18 + Math.floor(i / cols) * 46;
+        const tr = M.song.tracks[pl.track] || M.song.tracks[0];
+        G.rfill(px, py, cw, 38, G.look === 'smooth' ? 4 : 0, G.look === 'smooth' ? 'mCard' : 'g2');
+        G.rframe(px, py, cw, 38, G.look === 'smooth' ? 4 : 0, pl.color || 'amber');
+        G.disc(px + 12, py + 19, 5, pl.color || 'amber');
+        K.elide('ps.jam.pn' + i, px + 24, py + 13, cw - 30, String(pl.name), 'white', 'ui');
+        K.elide('ps.jam.pt' + i, px + 24, py + 27, cw - 30, 'ON ' + (tr ? tr.name : 'TRACK 1'), 'g11', 'small');
+      });
+
+      // shared 8-note live jam pad ribbon
+      const padY = ry + 120, padH = 54;
+      K.elide('ps.jam.plbl', inner.x + pad, padY - 8, iw, 'LIVE JAM STRIP (NOTES BROADCAST TO EVERY PEER IN THE ROOM)', 'g11', 'small');
+      const kw = iw / 8;
+      for (let i = 0; i < 8; ++i) {
+        const kx = Math.round(inner.x + pad + i * kw), kw1 = Math.round(inner.x + pad + (i + 1) * kw) - kx;
+        const midi = api.scaleMidi(i, 4);
+        G.rfill(kx + 2, padY, Math.max(4, kw1 - 4), padH, G.look === 'smooth' ? 4 : 0, i === 0 || i === 7 ? 'amber' : (G.look === 'smooth' ? 'mCard' : 'g3'));
+        G.rframe(kx + 2, padY, Math.max(4, kw1 - 4), padH, G.look === 'smooth' ? 4 : 0, tCol(U.track));
+        K.elide('ps.jam.k' + i, kx + 2, padY + padH / 2, Math.max(4, kw1 - 4), H.noteName(midi, M.song), i === 0 || i === 7 ? 'black' : 'white', 'ui', 'center');
+      }
+      K.region(inner.x + pad, padY, iw, padH, {
+        id: 'ps.jam.strip', cursor: 'finger', cmd: 'keys.play', args: { n: api.scaleMidi(0, 4), tap: true },
+        tip: 'Tap or drag to play live notes heard by everyone in the Jam Room',
+        down: mx => { const idx = clamp(Math.floor((mx - (inner.x + pad)) / kw), 0, 7); api.playNote(U.track, api.scaleMidi(idx, 4), 104, 320); },
+      });
+
+      // recent activity log
+      const ly = padY + padH + 14;
+      K.elide('ps.jam.lhd', inner.x + pad, ly + 4, iw, 'SESSION LOG', 'g10', 'small');
+      const lines = (st.log || []).slice(-4);
+      if (!lines.length) K.elide('ps.jam.l0', inner.x + pad, ly + 20, iw, 'Click START JAM to open a local multi-tab room, or P2P INVITE to jam online.', 'g11', 'small');
+      else lines.forEach((entry, i) => K.elide('ps.jam.l' + i, inner.x + pad, ly + 20 + i * 14, iw, '· ' + entry.text, 'g11', 'small'));
+    },
+  });
+
+  // right sidebar
+  const sh = songPanel(sx, y, sw, {
+    extra: st.connected
+      ? { id: 'ps.jam.leave', cmd: 'jam.leave', label: 'LEAVE JAM', icon: 'stop', col: 'rec' }
+      : { id: 'ps.jam.join', cmd: 'jam.join', label: 'START JAM', icon: 'pBand', primary: true },
+  });
+  const cy = y + sh + 8, ch = Math.max(120, h - sh - 8);
+  const cp = K.Panel(sx, cy, sw, ch, 'MULTIUSER LINK', { own: st.connected ? 'plus' : 'amber', icon: 'pBand' });
+  let yy = cp.y;
+  K.button('ps.jam.name', cp.x, yy, cp.w, K.H, { cmd: 'jam.name', label: 'NAME: ' + st.name, icon: 'pencil', align: 'left' }); yy += K.ROW;
+  if (st.connected) {
+    K.button('ps.jam.sync', cp.x, yy, cp.w, K.H, { cmd: 'jam.sync', label: 'SYNC SONG TO ROOM', icon: 'ok' }); yy += K.ROW;
+  }
+  K.button('ps.jam.offer', cp.x, yy, cp.w, K.H, { cmd: 'jam.offer', label: 'CREATE P2P INVITE', icon: 'link' }); yy += K.ROW;
+  K.button('ps.jam.accept', cp.x, yy, cp.w, K.H, { cmd: 'jam.accept', label: 'PASTE P2P CODE', icon: 'import' }); yy += K.ROW;
+  if (yy + K.H <= cp.y + cp.h) {
+    K.button('ps.jam.relay', cp.x, yy, cp.w, K.H, { cmd: 'jam.join', args: { mode: 'relay' }, label: 'JOIN WS RELAY', icon: 'pBand' });
+  }
+}
+
 /** Main entry called from v-studio-tools.js when a Play Studio is open
  * @param {string} id @param {number} x @param {number} y @param {number} w @param {number} h @param {number} sx @param {number} sw */
 function draw(id, x, y, w, h, sx, sw) {
@@ -588,6 +669,7 @@ function draw(id, x, y, w, h, sx, sw) {
   else if (id === 'bandstand') drawBandstand(x, y, w, h, sx, sw);
   else if (id === 'garden') drawGarden(x, y, w, h, sx, sw);
   else if (id === 'storyboard') drawStoryboard(x, y, w, h, sx, sw);
+  else if (id === 'jam') drawJam(x, y, w, h, sx, sw);
   else drawPocket(x, y, w, h, sx, sw);
 }
 

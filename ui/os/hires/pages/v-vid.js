@@ -898,9 +898,37 @@ function picture(x, y, w, h) {
     return;
   }
   const look = vid.master(M.song).screen;
-  if (look === 'SHARP') { G.image(cv, x, y, w, h); vid.drawSing(x, y, w, h); return; }
-  G.imageSoft(cv, x, y, w, h); vid.drawSing(x, y, w, h); // (SING ALONG's live line, 43.21)
-  if (look === 'TV') { const step = h / vid.H, lh = Math.max(1, Math.floor(step / 2)); G.alpha(0.28); for (let k = 0; k < vid.H; ++k) G.fill(x, Math.round(y + k * step + step - lh), w, lh, 'black'); G.alpha(1); }
+  if (look === 'SHARP') { G.image(cv, x, y, w, h); vid.drawSing(x, y, w, h); }
+  else {
+    G.imageSoft(cv, x, y, w, h); vid.drawSing(x, y, w, h); // (SING ALONG's live line, 43.21)
+    if (look === 'TV') { const step = h / vid.H, lh = Math.max(1, Math.floor(step / 2)); G.alpha(0.28); for (let k = 0; k < vid.H; ++k) G.fill(x, Math.round(y + k * step + step - lh), w, lh, 'black'); G.alpha(1); }
+  }
+  // Social framing crop guides (16:9 YouTube, 9:16 Reels/Shorts, 1:1 Square) & live Title Card overlay
+  const ui = /** @type {any} */ (vid.ui()), soc = ui.social || 'OFF';
+  let fx = x, fy = y, fw = w, fh = h;
+  if (soc !== 'OFF') {
+    const ratio = soc === '9:16' ? 9 / 16 : soc === '1:1' ? 1 : 16 / 9;
+    if (w / h > ratio) { fw = Math.max(40, Math.round(h * ratio)); fx = x + Math.round((w - fw) / 2); }
+    else { fh = Math.max(40, Math.round(w / ratio)); fy = y + Math.round((h - fh) / 2); }
+    G.alpha(0.62);
+    if (fx > x) { G.fill(x, y, fx - x, h, 'black'); G.fill(fx + fw, y, x + w - (fx + fw), h, 'black'); }
+    if (fy > y) { G.fill(x, y, w, fy - y, 'black'); G.fill(x, fy + fh, w, y + h - (fy + fh), 'black'); }
+    G.alpha(1);
+    G.frame(fx, fy, fw, fh, 'amber', 2);
+    const tag = soc === '9:16' ? '9:16 REELS' : soc === '1:1' ? '1:1 SQUARE' : '16:9 YOUTUBE';
+    const tw = Math.min(fw - 8, Math.ceil(G.tw(tag, 'small')) + 10);
+    G.fill(fx + 4, fy + 4, tw, 13, 'black');
+    K.elide('vid.socTag', fx + 8, fy + 10.5, tw - 6, tag, 'amber', 'small');
+  }
+  if (ui.titleCard) {
+    const cardH = 38, cardY = fy + fh - cardH - 8, cardX = fx + 8, cardW = Math.max(40, fw - 16);
+    G.alpha(0.76); G.fill(cardX, cardY, cardW, cardH, 'black'); G.alpha(1);
+    G.frame(cardX, cardY, cardW, cardH, 'amber', 1);
+    const title = String(M.song.name || 'UNTITLED').toUpperCase();
+    const meta = M.NOTE_NAMES[(M.song.key || 0) | 0] + ' ' + String(M.song.scale || 'MAJOR') + ' · ' + (M.song.bpm || 120) + ' BPM';
+    K.elide('vid.tcTitle', cardX + 8, cardY + 13, cardW - 16, title, 'white', 'title', 'center');
+    K.elide('vid.tcMeta', cardX + 8, cardY + 28, cardW - 16, meta, 'amber', 'small', 'center');
+  }
 }
 // FULL SCREEN: the picture alone, as big as it goes in whole pixels (SOFT and TV: as big as it goes), on black; a click
 // or Escape leaves. Drawn instead of the screen while it is on (main.js asks first)
@@ -1111,23 +1139,30 @@ function source(x, y, w, h, s) {
   K.elide('vid.follow', x + 8, ry + 9, w - 16, fl, 'g5', 'small');
 }
 
-// OUTPUT (SETUP): display format, screen look, master video FX, cartridge/disk, and karaoke/video export
+// OUTPUT (SETUP): display format, social framing (YouTube/Reels/Square), master video FX, cartridge/disk, and export
 /** @param {number} x @param {number} y @param {number} w @param {number} h @param {Song} s */
 function setup(x, y, w, h, s) {
-  const ph = 162;
-  panel(x, y, w, ph, 'OUTPUT & MASTER FX');
-  const cs = K.cols(x + 8, w - 16, ['1fr', '1fr'], 8), m = vid.master(s);
-  K.Segment('vid.fps', cs[0][0], y + 26, cs[0][1], 18, Object.assign(bind('vid.fps', {}), { opts: ['30 FPS', '25 FPS'] }));
-  K.Segment('vid.wide', cs[1][0], y + 26, cs[1][1], 18, Object.assign(bind('vid.wide', {}), { opts: ['320x200', 'WIDE'] }));
-  K.pick('vid.screen', cs[0][0], y + 48, cs[0][1], 18, bind('vid.screen', {}, { label: 'SCREEN', lw: 50, opts: vid.SCREENS }));
-  K.pick('vid.aa', cs[1][0], y + 48, cs[1][1], 18, bind('vid.aa', {}, { label: 'ANTIALIAS', lw: 64, opts: vid.AAS }));
-  K.pick('vid.pulse', cs[0][0], y + 70, cs[0][1], 18, bind('vid.pulse', {}, { label: 'PULSE', lw: 46, opts: vid.PULSES }));
-  K.bar('vid.depth', cs[1][0], y + 70, cs[1][1], 18, Object.assign(bind('vid.depth', {}), { label: 'DEPTH', set: K.onChange(bind('vid.depth', {})), disabled: !m.pulse }));
-  K.bar('vid.trails', x + 8, y + 92, w - 16, 18, Object.assign(bind('vid.trails', {}), { label: 'SMEAR', set: K.onChange(bind('vid.trails', {})) }));
+  const ph = 184;
+  panel(x, y, w, ph, 'OUTPUT & SOCIAL FORMAT');
+  const cs = K.cols(x + 8, w - 16, ['1fr', '1fr'], 8), m = vid.master(s), ui = /** @type {any} */ (vid.ui()), soc = ui.social || 'OFF';
+  const socW = Math.max(160, w - 16 - 94);
+  K.Segment('vid.social', x + 8, y + 26, socW, 18, {
+    items: [['OFF', 'FULL'], ['16:9', '16:9 YT'], ['9:16', '9:16'], ['1:1', '1:1']].map(([f, lab]) => ({
+      id: 'vid.soc.' + f, cmd: 'vid.social', args: { format: f }, label: lab, icon: null, on: soc === f, col: 'amber', ink: 'ink',
+    })),
+  });
+  K.button('vid.tcBtn', x + 8 + socW + 6, y + 26, 88, 18, { cmd: 'vid.titleCard', label: 'TITLE CARD', icon: null, on: !!ui.titleCard, col: 'amber', ink: 'ink', font: 'small' });
+  K.Segment('vid.fps', cs[0][0], y + 48, cs[0][1], 18, Object.assign(bind('vid.fps', {}), { opts: ['30 FPS', '25 FPS'] }));
+  K.Segment('vid.wide', cs[1][0], y + 48, cs[1][1], 18, Object.assign(bind('vid.wide', {}), { opts: ['320x200', 'WIDE'] }));
+  K.pick('vid.screen', cs[0][0], y + 70, cs[0][1], 18, bind('vid.screen', {}, { label: 'SCREEN', lw: 50, opts: vid.SCREENS }));
+  K.pick('vid.aa', cs[1][0], y + 70, cs[1][1], 18, bind('vid.aa', {}, { label: 'ANTIALIAS', lw: 64, opts: vid.AAS }));
+  K.pick('vid.pulse', cs[0][0], y + 92, cs[0][1], 18, bind('vid.pulse', {}, { label: 'PULSE', lw: 46, opts: vid.PULSES }));
+  K.bar('vid.depth', cs[1][0], y + 92, cs[1][1], 18, Object.assign(bind('vid.depth', {}), { label: 'DEPTH', set: K.onChange(bind('vid.depth', {})), disabled: !m.pulse }));
+  K.bar('vid.trails', x + 8, y + 114, w - 16, 18, Object.assign(bind('vid.trails', {}), { label: 'SMEAR', set: K.onChange(bind('vid.trails', {})) }));
   const wide = !!vid.of(s).wide; // (WIDE: STUTTER's buffer is the picture's)
-  K.field('vid.echo', cs[0][0], y + 114, cs[0][1], 18, bind('vid.echo', {}, Object.assign({ label: 'STUTTER', lw: 62 }, wide ? { disabled: true } : {})));
-  K.bar('vid.echoMix', cs[1][0], y + 114, cs[1][1], 18, Object.assign(bind('vid.echoMix', {}), { label: 'MIX', set: K.onChange(bind('vid.echoMix', {})), disabled: !m.echo || wide }));
-  K.bar('vid.scan', x + 8, y + 136, w - 16, 18, Object.assign(bind('vid.scan', {}), { label: 'SCANLINES', set: K.onChange(bind('vid.scan', {})) }));
+  K.field('vid.echo', cs[0][0], y + 136, cs[0][1], 18, bind('vid.echo', {}, Object.assign({ label: 'STUTTER', lw: 62 }, wide ? { disabled: true } : {})));
+  K.bar('vid.echoMix', cs[1][0], y + 136, cs[1][1], 18, Object.assign(bind('vid.echoMix', {}), { label: 'MIX', set: K.onChange(bind('vid.echoMix', {})), disabled: !m.echo || wide }));
+  K.bar('vid.scan', x + 8, y + 158, w - 16, 18, Object.assign(bind('vid.scan', {}), { label: 'SCANLINES', set: K.onChange(bind('vid.scan', {})) }));
   // the cartridge slot: the slot drawn, the cart in it or out beside it; its faces, when in
   const cy = y + ph + 8, ch = 104, inn = vid.cartIn(), miss = vid.cartMissing(s);
   panel(x, cy, w, ch, 'CARTRIDGE AND DISK');

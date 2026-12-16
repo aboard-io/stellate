@@ -87,13 +87,14 @@ function draw(r) {
   const tr = V.tr(), drum = tr.mode === 3, pt = V.patch();
   // (docs/HIG.md 5) the header: the sound's name, then its actions from the right; the track's kind, set once, under MORE
   const anchor = () => { const h = K.hits.find(q => q.id === 'snd.preset') || { x: r.x + Math.floor(r.w / 3), y: r.y + 4 }; return { id: 'snd.preset', x: h.x, y: h.y + 19, w: 220 }; };
+  const modeName = D.MODE_NAME(tr.mode) || 'POLY';
   const c = /** @type {any} */ (V.header(r, 'SOUND', 'pSound', { col: G.tc(U.track, 'd'), actions: [
     { id: 'snd.preset', menu: () => presetItems(drum ? { for: 'kit' } : { for: 'patch' }, null, anchor()), cmd: 'menu.soundPreset', icon: drum ? 'mDRUMS' : 'star', label: drum ? 'KITS' : 'PRESET', menuW: 220, w: 84 },
+    { id: 'snd.kind', label: modeName, menu: [0, 1, 2, 3].map(v => ({ cmd: 'track.mode', args: { v }, label: 'TRACK KIND: ' + ['POLY', 'MONO', 'DRUMS', 'AUDIO'][v] })), cmd: 'menu.trackKind', w: 72, icon: D.MODE_ICON[tr.mode] || 'mPOLY' },
     { id: 'snd.init', cmd: 'sound.init', w: 60 }, { id: 'snd.save', cmd: 'sound.keep', w: 60 },
-    { id: 'snd.sounds', cmd: 'menu.sounds', label: (tr.sounds || []).length ? 'SOUNDS ' + ((tr.sounds || []).length + 1) : 'TRACK SOUNDS', font: 'small', menuW: 230, w: 96,
+    { id: 'snd.sounds', cmd: 'menu.sounds', label: (tr.sounds || []).length ? 'SOUNDS ' + ((tr.sounds || []).length + 1) : 'SOUNDS', font: 'small', menuW: 230, w: 84,
       menu: () => /** @type {MenuItem[]} */ ([{ cmd: 'sound.add' }]).concat((tr.sounds || []).length ? [{ sep: true, label: 'TRACK SOUNDS' }] : [], ...(tr.sounds || []).map((g, i) => [{ cmd: 'sound.edit', args: { p: i + 1 } }, { cmd: 'sound.remove', args: { p: i + 1 } }])) },
-    null, // (four drawn; the rest under MORE)
-  ].filter(Boolean).concat(/** @type {any[]} */ ([{ label: 'KIND', menu: [0, 1, 2, 3].map(v => ({ cmd: 'track.mode', args: { v }, label: 'TRACK KIND: ' + ['POLY', 'MONO', 'DRUMS', 'AUDIO'][v] })), cmd: 'menu.trackKind', w: 68, icon: D.MODE_ICON[tr.mode] || 'mPOLY' }])) }));
+  ] }));
   // how the sound looks, beside its name (docs/HIG.md 9)
   if (c.hw >= 190) { G.well(c.hx + 144, r.y + 4, 44, 18); G.waveArt(D.soundArt(pt), c.hx + 146, r.y + 6, 40, 14, 'wellText'); K.region(c.hx + 144, r.y + 4, 44, 18, { id: 'snd.look', tip: 'How this sound looks: its wave inside its envelope' }); }
   K.textField('snd.name', c.hx, r.y + 4, Math.min(140, c.hw), 18, Object.assign(C.bind('sound.name'), { max: 14, elide: true }));

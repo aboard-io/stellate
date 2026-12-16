@@ -303,7 +303,7 @@ module.exports = (H, assert) => {
   };
   T['studios: all five Play Studios open on HI-RES (PIXEL and MODERN) and LO-RES, pass lints, and write to the live song'] = async () => {
     const G = window.S88G, start = V.clone(M.song), look0 = G.look;
-    const ids = ['solar', 'bandstand', 'garden', 'storyboard', 'pocket'];
+    const ids = ['solar', 'bandstand', 'garden', 'storyboard', 'pocket', 'jam'];
     try {
       H.page('studios'); H.frames(1);
       C.exec('room.tab', { tab: 'PLAY' }); H.frames(1);
@@ -340,6 +340,31 @@ module.exports = (H, assert) => {
       C.exec('play.pocketMode', { mode: 'PADS' }); H.frames(1); lints('play:pocket:pads');
       C.exec('play.pocketMode', { mode: 'RIBBON' }); H.frames(1); lints('play:pocket:ribbon');
       C.exec('studio.leave'); await settle();
+      // Multiuser JAM ROOM op sync + presence
+      await C.exec('studio.open', { name: 'jam' }); await settle();
+      C.exec('jam.join', { room: 'TEST-JAM', mode: 'local' }); H.frames(1);
+      assert(A.jam.state.connected && H.hit('status.jam'), 'JAM live with bottom presence pill');
+      const sentBefore = A.jam.state.opsSent;
+      A.jam.receive({ t: 'ops', room: 'TEST-JAM', from: 'peer99', name: 'ALEX', color: 'mB', track: 1, ops: [{ op: 'set', path: ['bpm'], value: 132 }] });
+      H.frames(1);
+      assert.strictEqual(M.song.bpm, 132, 'remote jam op applied cleanly to local song');
+      assert.strictEqual(A.jam.state.opsSent, sentBefore, 'remote op did not echo back');
+      assert.strictEqual(A.jam.peersList().length, 1, 'remote peer tracked in roster');
+      lints('play:jam:live');
+      C.exec('jam.leave'); C.exec('studio.leave'); await settle();
+      // 5-Lens workspace mode works cleanly on both PIXEL and MODERN + visible SOUND MONO/POLY + VID social formats
+      for (const look of ['pixel', 'smooth']) {
+        G.setLook(look, false);
+        C.exec('setup.workspace', { value: 'lenses' }); H.frames(1);
+        assert(H.hit('page.studios') && H.hit('page.notes') && H.hit('page.sound') && H.hit('page.mix') && H.hit('page.vid') && H.hit('t.allPages'), '5-Lens bar rendered in ' + look);
+        H.page('sound'); H.frames(1);
+        assert(H.hit('snd.kind'), 'POLY/MONO track kind switcher visible directly in SOUND header (' + look + ')');
+        lints('5lens:sound:' + look);
+        H.page('vid'); C.exec('vid.view', { value: 1 }); C.exec('vid.social', { format: '9:16' }); C.exec('vid.titleCard'); H.frames(2);
+        lints('5lens:vid:social:' + look);
+        C.exec('vid.titleCard'); C.exec('vid.social', { format: 'OFF' });
+      }
+      C.exec('setup.workspace', { value: 'classic' }); H.frames(1);
       // LO-RES mobile views + parity
       C.exec('view.lores', { on: 1 }); H.frames(1);
       C.exec('lo.tab', { tab: 'more' }); C.exec('lo.card', { card: 'studios' }); C.exec('lo.view', { page: 'studios', v: 'play' }); H.frames(2);
@@ -349,10 +374,12 @@ module.exports = (H, assert) => {
         lints('LO-RES play:' + id);
       }
       const par = V.lo.parity();
-      assert.deepStrictEqual(par.missing.filter(id => id.startsWith('play.')), [], 'LO-RES parity: all play.* commands covered');
+      assert.deepStrictEqual(par.missing.filter(id => /^(play|jam|setup|vid)\./.test(id)), [], 'LO-RES parity: all new play/jam/setup/vid commands covered');
       assert.deepStrictEqual(par.stale, [], 'LO-RES parity: no stale exclusions');
       assert.deepStrictEqual(par.nothing, [], 'LO-RES parity: no dead covers');
     } finally {
+      if (A.jam && A.jam.state.connected) C.exec('jam.leave');
+      C.exec('setup.workspace', { value: 'classic' });
       C.exec('view.lores', { on: 0 }); G.setLook(look0 || 'pixel', false);
       if (A.toolStudio()) C.exec('studio.leave');
       C.exec('room.tab', { tab: 'ALL' });

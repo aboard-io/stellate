@@ -26,6 +26,9 @@ const PLAY_STUDIOS = [
   { id: 'pocket', title: 'POCKET PLAY', icon: 'piano', tag: 'PLAY', editor: 'notes',
     about: 'Expressive play surface: chord harp, scale ribbon, and pads with loop rec.',
     say: 'Sweep across the surface to play in key. Vertical position shapes expression; press REC to loop your take.' },
+  { id: 'jam', title: 'JAM ROOM', icon: 'pBand', tag: 'PLAY', editor: 'mix',
+    about: 'Live multiuser OST jam: sync song ops across tabs, P2P invites, or relay.',
+    say: 'Click START JAM for instant multi-tab sync, or P2P INVITE to jam with a friend across the internet.' },
 ];
 AA.playStudios = PLAY_STUDIOS;
 
@@ -69,6 +72,10 @@ function playNote(t, midi, vel = 96, durMs = 220) {
   const tr = M.song.tracks[t]; if (!tr) return;
   const n = tr.mode === 3 ? ((midi % 8) + 8) % 8 : clamp(Math.round(midi), 24, 108);
   const v = clamp(Math.round(vel), 20, 127);
+  if (AA.jam && AA.jam.state && AA.jam.state.connected) {
+    AA.jam.sendNote(t, n, v, true);
+    setTimeout(() => { if (AA.jam) AA.jam.sendNote(t, n, 0, false); }, durMs);
+  }
   try {
     if (M.start) M.start();
     if (M.liveNoteOn) {

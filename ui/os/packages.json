@@ -238,6 +238,7 @@
     "studios.js",
     "rooms.js",
     "play-studios.js",
+    "jam.js",
     "faces.js",
     "room-surfaces.js",
     "dj.js",
