@@ -98,16 +98,19 @@ const page = { key: 'vid', name: 'VID', icon: 'pVid', tip: 'Make a picture, laye
  
 // (VID's commands: the core's, os/app/vid.js)
 
-const TABS=['TIMELINE','CHANNELS','SOURCE','CUES','WIPES'], MORE_VIEWS=['CLIPS','LIBRARY','SETUP','BLOCKS'];
-const TAB_LABEL=/** @type {Record<string,string>} */ ({SOURCE:'GENERATOR',BLOCKS:'PLAYLIST'});
+// 3-view simplified video architecture (STAGE / CREATE / OUTPUT), mirroring NOTES / SOUND / MIX.
+// Advanced tools (CHANNELS, CUES, WIPES, CLIPS, LIBRARY, PLAYLIST) stay one click away under MORE.
+const TABS = ['TIMELINE', 'SOURCE', 'SETUP'];
+const MORE_VIEWS = ['CHANNELS', 'CUES', 'WIPES', 'CLIPS', 'LIBRARY', 'BLOCKS'];
+const TAB_LABEL = /** @type {Record<string,string>} */ ({ TIMELINE: 'STAGE', SOURCE: 'CREATE', SETUP: 'OUTPUT', BLOCKS: 'PLAYLIST' });
 /** @param {Rect} r */
 function draw(r) {
   const ui = vid.ui(), s = M.song, now = vid.VIEWS[ui.view];
   const editor=sceneEditors.find(([key])=>now===key);
-  // The header (HIG 5): the five views used most are tabs; a view from MORE or an editor from SCENES is a sixth
-  // tab while it is open. The page is the song's, so the strip is grey.
+  // The header (K.Shell / HIG 5): 3 primary views (STAGE · CREATE · OUTPUT); a view from MORE or an editor from
+  // SCENES appends as an active 4th tab while open.
   const tab=(/** @type {string} */ key)=>{ const value=vid.VIEWS.indexOf(key); return {id:'vid.view.'+value,cmd:'vid.view',args:{value},label:TAB_LABEL[key] || vid.viewLabel(key),on:ui.view===value}; };
-  const c = V.header(r, 'VID', 'pVid', {
+  const c = K.Shell(r, 'VID', 'pVid', {
     views:(TABS.includes(now)?TABS:TABS.concat([now])).map(tab),
     actions:[
       editor && /** @type {any} */ ({id:'vid.tryEditor',w:154,...V.editorPreview(editor[0])}),
@@ -1010,15 +1013,25 @@ function panel(x, y, w, h, title, o) { return K.panel(x, y, w, h, title, o); }
 function source(x, y, w, h, s) {
   const i = vid.ui().sel | 0, gen = vid.get(s, i, 'gen'), list = vid.knobList(s, i), pre = vid.PRESETS[gen] || [];
   const block=vid.layerBlock(s,i), more=K.isMore('vid.source');
-  panel(x, y, w, h, gen, { own: CHCOL[i], right: block ? 264 : 166 });
+  panel(x, y, w, h, 'CREATE · ' + gen, { own: CHCOL[i], right: block ? 264 : 166 });
   if (block) K.button('vid.restore',x+w-260,y+1,96,18,{cmd:block.cmd,args:{ch:i},
     label:block.action,icon:'vidSolo',tip:block.tip,on:false});
   K.seg('vid.srcCh', x + w - 160, y + 1, 100, 18, { items: CH.map(k => ({ cmd: 'vid.sel', args: { ch: k }, label: String(k + 1) })), col: 'amber', ink: 'black', idOf: k => 'vid.srcCh' + k });
   K.more('vid.source', x + w - 58, y + 2, 54, { tip: 'The blend and the envelope\'s four times, as numbers' });
-  K.pick('vid.srcGen', x + 8, y + 26, w - 118, 18, bind('vid.gen', { ch: i }, { label: 'TYPE', lw: 40, opts: vid.GENS }));
-  K.menuButton('vid.srcScenes',x+w-106,y+26,98,18,{cmd:'vid.scenes',label:'SET SCENE',icon:'caret',menuW:264,
+  // Unified CREATE switcher: jump directly between procedural Generator, Pixel Paint, 2D Motion, and 3D Solid
+  K.Segment('vid.createMode', x + 8, y + 26, w - 16, 18, {
+    items: [
+      { cmd: 'vid.view', args: { value: vid.VIEWS.indexOf('SOURCE') }, label: 'GEN', icon: null, on: true, tip: 'Procedural & text generators on this layer' },
+      { cmd: 'vid.view', args: { value: vid.VIEWS.indexOf('PAINT') }, label: 'PAINT', icon: null, tip: 'Open Pixel Paint canvas' },
+      { cmd: 'vid.view', args: { value: vid.VIEWS.indexOf('MOTION') }, label: 'MOTION', icon: null, tip: 'Open 2D Motion vector stage' },
+      { cmd: 'vid.view', args: { value: vid.VIEWS.indexOf('SOLID') }, label: '3D', icon: null, tip: 'Open 3D Solid geometry stage' },
+    ],
+    col: CHCOL[i], ink: 'ink', font: 'small', idOf: k => 'vid.cm' + k,
+  });
+  K.pick('vid.srcGen', x + 8, y + 50, w - 118, 18, bind('vid.gen', { ch: i }, { label: 'TYPE', lw: 40, opts: vid.GENS }));
+  K.menuButton('vid.srcScenes',x+w-106,y+50,98,18,{cmd:'vid.scenes',label:'SET SCENE',icon:'caret',menuW:264,
     tip:'Choose a layer default or save these settings as a scene.',items:()=>pictureMenu(s,i)});
-  let ry = y + 50;
+  let ry = y + 74;
   if (pre.length) {
     for (let start=0; start<pre.length; start+=4) {
       const row=pre.slice(start,start+4);
@@ -1063,7 +1076,7 @@ function source(x, y, w, h, s) {
   K.button('vid.moves', cs[0][0], ry, cs[0][1], 18, { cmd: 'motion.layer', args: { ch: i }, label: 'MOVE' + (moved(s, i) ? ' (MOVED)' : '') });
   K.button('vid.envs', cs[1][0], ry, cs[1][1], 18, { cmd: 'vid.env', args: { ch: i }, label: 'ENVELOPE', icon: 'smooth' }); ry += 24;
   // the envelope as a curve: attack up, decay to the sustain, held, released (a drag on it: its four fields)
-  const env = Object.assign({ on: 0, a: 2, d: 6, s: 200, r: 12 }, vid.chan(s, i).env), eh = Math.max(24, Math.min(48, y + h - ry - (more ? 76 : 30)));
+  const env = Object.assign({ on: 0, a: 2, d: 6, s: 200, r: 12 }, vid.chan(s, i).env), eh = Math.max(20, Math.min(44, y + h - ry - (more ? 76 : 30)));
   G.fill(x + 8, ry, w - 16, eh, 'well'); G.frame(x + 8, ry, w - 16, eh, 'wellLine2');
   { const tot = env.a + env.d + 30 + env.r || 1, sx = (w - 20) / tot, bx = x + 10, by = ry + eh - 3, top = ry + 3, lv = (/** @type {number} */ v) => by - (by - top) * v / 255;
     const pts = [[bx, by], [bx + env.a * sx, lv(255)], [bx + (env.a + env.d) * sx, lv(env.s)], [bx + (env.a + env.d + 30) * sx, lv(env.s)], [bx + tot * sx, by]];
@@ -1098,26 +1111,23 @@ function source(x, y, w, h, s) {
   K.elide('vid.follow', x + 8, ry + 9, w - 16, fl, 'g5', 'small');
 }
 
-// SETUP: the chip's settings and the master's effects; the cartridge slot; the karaoke lines
+// OUTPUT (SETUP): display format, screen look, master video FX, cartridge/disk, and karaoke/video export
 /** @param {number} x @param {number} y @param {number} w @param {number} h @param {Song} s */
 function setup(x, y, w, h, s) {
-  const more = K.isMore('vid.setup'), ph = more ? 162 : 118;
-  panel(x, y, w, ph, 'SETUP', { right: 64 });
-  K.more('vid.setup', x + w - 58, y + 2, 54, { tip: 'The frame rate, the picture\'s shape, the screen and its smoothing' });
+  const ph = 162;
+  panel(x, y, w, ph, 'OUTPUT & MASTER FX');
   const cs = K.cols(x + 8, w - 16, ['1fr', '1fr'], 8), m = vid.master(s);
-  K.pick('vid.pulse', cs[0][0], y + 26, cs[0][1], 18, bind('vid.pulse', {}, { label: 'PULSE', lw: 46, opts: vid.PULSES }));
-  K.bar('vid.depth', cs[1][0], y + 26, cs[1][1], 18, Object.assign(bind('vid.depth', {}), { label: 'DEPTH', set: K.onChange(bind('vid.depth', {})), disabled: !m.pulse }));
-  K.bar('vid.trails', x + 8, y + 48, w - 16, 18, Object.assign(bind('vid.trails', {}), { label: 'SMEAR', set: K.onChange(bind('vid.trails', {})) }));
+  K.Segment('vid.fps', cs[0][0], y + 26, cs[0][1], 18, Object.assign(bind('vid.fps', {}), { opts: ['30 FPS', '25 FPS'] }));
+  K.Segment('vid.wide', cs[1][0], y + 26, cs[1][1], 18, Object.assign(bind('vid.wide', {}), { opts: ['320x200', 'WIDE'] }));
+  K.pick('vid.screen', cs[0][0], y + 48, cs[0][1], 18, bind('vid.screen', {}, { label: 'SCREEN', lw: 50, opts: vid.SCREENS }));
+  K.pick('vid.aa', cs[1][0], y + 48, cs[1][1], 18, bind('vid.aa', {}, { label: 'ANTIALIAS', lw: 64, opts: vid.AAS }));
+  K.pick('vid.pulse', cs[0][0], y + 70, cs[0][1], 18, bind('vid.pulse', {}, { label: 'PULSE', lw: 46, opts: vid.PULSES }));
+  K.bar('vid.depth', cs[1][0], y + 70, cs[1][1], 18, Object.assign(bind('vid.depth', {}), { label: 'DEPTH', set: K.onChange(bind('vid.depth', {})), disabled: !m.pulse }));
+  K.bar('vid.trails', x + 8, y + 92, w - 16, 18, Object.assign(bind('vid.trails', {}), { label: 'SMEAR', set: K.onChange(bind('vid.trails', {})) }));
   const wide = !!vid.of(s).wide; // (WIDE: STUTTER's buffer is the picture's)
-  K.field('vid.echo', cs[0][0], y + 70, cs[0][1], 18, bind('vid.echo', {}, Object.assign({ label: 'STUTTER', lw: 62 }, wide ? { disabled: true } : {})));
-  K.bar('vid.echoMix', cs[1][0], y + 70, cs[1][1], 18, Object.assign(bind('vid.echoMix', {}), { label: 'MIX', set: K.onChange(bind('vid.echoMix', {})), disabled: !m.echo || wide }));
-  K.bar('vid.scan', x + 8, y + 92, w - 16, 18, Object.assign(bind('vid.scan', {}), { label: 'SCANLINES', set: K.onChange(bind('vid.scan', {})) }));
-  if (more) { // (HIG 6: set once a song)
-    K.seg('vid.fps', cs[0][0], y + 114, cs[0][1], 18, Object.assign(bind('vid.fps', {}), { opts: ['30 FPS', '25 FPS'] }));
-    K.seg('vid.wide', cs[1][0], y + 114, cs[1][1], 18, Object.assign(bind('vid.wide', {}), { opts: ['320x200', 'WIDE'] }));
-    K.pick('vid.screen', cs[0][0], y + 136, cs[0][1], 18, bind('vid.screen', {}, { label: 'SCREEN', lw: 50, opts: vid.SCREENS }));
-    K.pick('vid.aa', cs[1][0], y + 136, cs[1][1], 18, bind('vid.aa', {}, { label: 'ANTIALIAS', lw: 64, opts: vid.AAS }));
-  }
+  K.field('vid.echo', cs[0][0], y + 114, cs[0][1], 18, bind('vid.echo', {}, Object.assign({ label: 'STUTTER', lw: 62 }, wide ? { disabled: true } : {})));
+  K.bar('vid.echoMix', cs[1][0], y + 114, cs[1][1], 18, Object.assign(bind('vid.echoMix', {}), { label: 'MIX', set: K.onChange(bind('vid.echoMix', {})), disabled: !m.echo || wide }));
+  K.bar('vid.scan', x + 8, y + 136, w - 16, 18, Object.assign(bind('vid.scan', {}), { label: 'SCANLINES', set: K.onChange(bind('vid.scan', {})) }));
   // the cartridge slot: the slot drawn, the cart in it or out beside it; its faces, when in
   const cy = y + ph + 8, ch = 104, inn = vid.cartIn(), miss = vid.cartMissing(s);
   panel(x, cy, w, ch, 'CARTRIDGE AND DISK');

@@ -695,7 +695,7 @@ function drumGrid(tr, p, x0, y0, w, h, xs, vis) {
       const remove=goal.extra.includes(step), label=(remove?'X ':'')+step;
       G.frame(x+1,y+1,sw-2,rh-2,remove?'rec':'amber',2);
       const width=G.tw(label,'ui');
-      if (sw>=width+6 && rh>=16) G.text(x+(sw-width)/2,y+rh/2,label,remove?'ink':'amber','ui');
+      if (sw>=width+6 && rh>=16) K.label('dg.goal.'+step,x,y+rh/2,sw,label,remove?'ink':'amber','ui','center');
     }
   }
   if (guide?.pad!=null) G.frame(gx+guide.at*sw,y0+guide.pad*rh,sw,rh,'amber',2);

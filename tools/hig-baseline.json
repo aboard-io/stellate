@@ -30,32 +30,11 @@
  "os/hires/pages/v-mix.js": {
   "height": 1
  },
- "os/hires/pages/v-notes.js": {
-  "text": 1
- },
  "os/hires/pages/v-room-surfaces.js": {
   "text": 13
- },
- "os/hires/pages/v-sound.js": {
-  "height": 9,
-  "offset": 1,
-  "colour": 7,
-  "font": 1,
-  "text": 1
- },
- "os/hires/pages/v-table.js": {
-  "offset": 1
  },
  "os/hires/words.js": {
   "colour": 1,
   "text": 1
- },
- "os/shell/drop.js": {
-  "text": 2
- },
- "os/shell/main.js": {
-  "height": 10,
-  "colour": 3,
-  "text": 16
  }
 }

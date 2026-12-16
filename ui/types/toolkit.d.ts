@@ -225,12 +225,20 @@ interface S88GfxApi {
   PACK?: IconPack;
   /** the drawn icons (iconsvg.js), when it is loaded: what SMOOTH draws */
   SVG?: SvgIcons;
+  /** rounded fill under SMOOTH/MODERN, square pixel fill under PIXEL */
+  rfill(x: number, y: number, w: number, h: number, r: number, c: Colour): void;
+  /** rounded frame under SMOOTH/MODERN, square pixel frame under PIXEL */
+  rframe(x: number, y: number, w: number, h: number, r: number, c: Colour, t?: number): void;
   /** a drawn picture's ops in a box s wide at (x, y), antialiased; false where there is no Path2D */
   vec(ops: SvgOp[], x: number, y: number, s: number, v: number, ink: Colour, acc: Colour, pal?: Colour[]): boolean;
+  /** SVG-to-pixel rasterizer for PIXEL mode: hard-threshold 2x supersampled 12-bit quantized pixel bitmap */
+  vecPixel(key: string, ops: SvgOp[], x: number, y: number, s: number, v: number, ink: Colour, acc: Colour, pal?: Colour[]): boolean;
   /** selective antialiased signal trace inside dark wells */
   trace(pts: number[][], c: Colour | null, wd?: number): void;
   /** false: the icon pack is not drawn (the old icons are) */
   packOn?: boolean;
+  /** true (default): render SVG icons as crisp pixel art in PIXEL mode */
+  svgPixelOn?: boolean;
   /** an effect's icon name */
   fxIcon(name: string): string;
   mangleIcon(type: string): string;
@@ -891,6 +899,17 @@ interface S88KitApi {
   /** the docs a region's tooltip carries under its tip */
   docLines(h: Region): string[];
   drawCursor(): void;
+  // 8-Component Unified Library
+  CANONICAL: string[];
+  shellHook: ((r: Rect, title: string, icon: string | null | undefined, o?: any) => Rect & { hx: number; hw: number }) | null;
+  Shell(r: Rect, title: string, icon: string | null | undefined, o?: any): Rect & { hx: number; hw: number };
+  Panel(x: number, y: number, w: number, h: number, title: string | null | undefined, o?: PanelOpts & { actions?: ButtonOpts[] }): Rect;
+  Action(id: string, x: number, y: number, w: number, h: number, o?: ButtonOpts & { form?: 'icon' | 'noun' | 'primary' }): Region;
+  Segment(id: string, x: number, y: number, w: number, h: number, o: SegOpts): void;
+  Value(id: string, x: number, y: number, w: number, h: number, o: SliderOpts): Region;
+  Select(id: string, x: number, y: number, w: number, h: number, o: PickOpts | MenuButtonOpts): Region;
+  Canvas(id: string, x: number, y: number, w: number, h: number, o?: { bg?: Colour; draw?: (inner: Rect) => void; expand?: ButtonOpts; strip?: (r: Rect) => void }): Rect;
+  List(id: string, x: number, y: number, w: number, h: number, o: ListOpts): ListScroll;
   // the formats (S88C.fmt)
   pct(v: number): string;
   ms(v: number): string;

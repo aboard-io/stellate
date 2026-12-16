@@ -50,7 +50,7 @@ LO.padCaption=(id,x,y,w,h,tr,k,ink,mark)=>{
 // a heading in a page: the name large
 LO.title = (x, y, w, s, c = 'ink') => K.elide('lo.h:' + s, x, y, w, s, c, 'title');
 // a caption over a group of rows, ruled
-LO.head = (id, x, y, w, s, ink = 'g4') => { K.elide(id, x + 2, y + 6, w - 4, s, ink, 'small'); const tw = Math.min(w - 4, Math.ceil(G.tw(s, 'small'))); G.fill(x + tw + 8, y + 6, Math.max(0, w - tw - 10), 1, 'faceLo'); };
+LO.head = (id, x, y, w, s, ink = 'g4') => { K.elide(id, x + 2, y + 6, w - 4, s, ink, 'small'); const tw = Math.min(w - 4, Math.ceil(G.tw(s, 'small'))); G.fill(x + tw + 8, y + 6, Math.max(0, w - tw - 10), 1, G.look === 'smooth' ? 'mBorder' : 'faceLo'); };
 
 // what a value control carries for the long press (TYPE, RESET) and the number pad: o is C.bind's
 const valueHooks = (/** @type {LoNumOpts} */ o) => ({ get: o.get, set: (/** @type {number} */ v) => { v = clamp(Math.round(v / (o.step || 1)) * (o.step || 1), o.min, o.max); if (v !== o.get()) o.set(v); }, min: o.min, max: o.max, def: o.def, step: o.step || 1, fmt: o.fmt, dest: o.dest, parse: o.parse });
@@ -111,7 +111,7 @@ LO.pick = (id, x, y, w, h, o) => {
   if (icon && inset) G.icon(icon, x+lw+3, y+(h-12)/2, ink);
   K.elide(id + '.v', x + lw + 2 + inset, y + h / 2, w - lw - 16 - inset, shown, ink, 'small');
   if (off) { G.icon('caret', x + w - 13, y + (h - 12) / 2, K.GHOST.ink); return K.ghostRegion(id, x, y, w, h, { cmd: o.cmd, args: o.args || {}, tip: b.tip }, 'pick'); }
-  G.icon('caret', x + w - 13, y + (h - 12) / 2, 'g3');
+  G.icon('caret', x + w - 13, y + (h - 12) / 2, G.look === 'smooth' ? 'mMuted' : 'g3');
   return K.region(x, y, w, h, { id, cursor: 'finger', kind: 'pick', cmd: o.cmd, args: o.args || {}, cmds: [o.cmd, 'lo.sheet'], leads: o.leads || /** @type {string[]} */ ([]).concat(...opts.map(op => (typeof op === 'object' && op && op.leads) || [])), tip: b.tip || 'Tap for the choices',
     click: (mx, my, d) => { if (d && d.moved) return; C.exec('lo.sheet', { kind: 'pick', cmd: o.cmd, args: o.args || {}, title: o.label || '' }); } });
 };

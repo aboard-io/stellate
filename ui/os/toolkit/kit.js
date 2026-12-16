@@ -154,8 +154,8 @@ K.keyboard = (x0,y,w,h,{base,nWhite,track,down,guide,keyHit,zones=()=>[],offScal
     const x = x0 + wi * kw, on = down(n);
     const zk = zones(n), kc = G.TRACK[(zk.length ? zk[0].t : track) % 8]; // (a key in a zone: the zone's track's colour, its edge too)
     G.fill(x, y, kw - 1, h, on ? kc : 'paper');
-    G.fill(x, y + h - 3, kw - 1, 3, on ? kc + 'd' : zk.length ? kc : 'g10');
-    if (offScale(n)) G.fill(x + 2, y + h - 10, kw - 5, 4, 'g11');
+    G.fill(x, y + h - 3, kw - 1, 3, on ? kc + 'd' : zk.length ? kc : (G.look === 'smooth' ? 'paper2' : 'g10'));
+    if (offScale(n)) G.fill(x + 2, y + h - 10, kw - 5, 4, G.look === 'smooth' ? 'paper2' : 'g11');
     if (octaves && pc === 0) K.label('kb.c' + n, x + 2, y + h - 12, kw - 3, 'C' + (Math.floor(n / 12) - 1), 'g6', 'small');
     mark?.(n, x, kw - 1);
     dot?.(n, x, kw - 1, y + 30, 't2');
@@ -166,7 +166,7 @@ K.keyboard = (x0,y,w,h,{base,nWhite,track,down,guide,keyHit,zones=()=>[],offScal
     keyHit('k' + n, x, y + h * blackFraction, kw - 1, h * (1-blackFraction), n, y, h);
     wi++;
   }
-  for (const [x, n] of blacks) { const on = down(n), zk = on ? zones(n) : []; G.fill(x, y, kw * 0.64, h * blackFraction, on ? G.TRACK[(zk.length ? zk[0].t : track) % 8] : 'ink'); G.fill(x + 1, y + h * blackFraction - 3, kw * 0.64 - 2, 2, on ? 'white' : 'g4'); mark?.(n, x, kw * 0.64); dot?.(n, x, kw * 0.64, y + 12, 'white'); guide(n, x + kw * 0.32, true); if (x >= x0) keyHit('k' + n, x, y, kw * 0.64, h * blackFraction, n); }
+  for (const [x, n] of blacks) { const on = down(n), zk = on ? zones(n) : []; G.fill(x, y, kw * 0.64, h * blackFraction, on ? G.TRACK[(zk.length ? zk[0].t : track) % 8] : 'black'); G.fill(x + 1, y + h * blackFraction - 3, kw * 0.64 - 2, 2, on ? 'white' : (G.look === 'smooth' ? 'mBorder' : 'g4')); mark?.(n, x, kw * 0.64); dot?.(n, x, kw * 0.64, y + 12, 'white'); guide(n, x + kw * 0.32, true); if (x >= x0) keyHit('k' + n, x, y, kw * 0.64, h * blackFraction, n); }
 };
 // Keep selected tones distinct from the chord currently sounding.
 K.chordKeyboard=(x,y,w,h,tones,press,playing,mirror)=>{
@@ -449,11 +449,51 @@ K.flow = (x, y, gap = 4) => { const f = { x, y, gap, take: /** @param {number} w
 // A panel's owner colour (docs/HIG.md 4): what the panel's things belong to (a track, an operator, a send). The bars,
 // lit buttons, segments and shapes drawn after it take that colour unless told another; the next panel, or the next
 // frame, ends it. K.owner(col) says it where there is no panel (a strip of a mixer).
+// Modern (SMOOTH) chrome contrast helper: maps default NeXT putty/ink tokens onto the dark-slate DAW surface
+// while preserving dark ink on bright semantic badges (play, amber, track colours, paper, white).
+const DARK_ON_BRIGHT = new Set(['play', 'amber', 'sel', 'plus', 'ok', 'warn', 'accent', 'paper', 'paper2', 'white', 'tip', 't0', 't1', 't2', 't3', 't4', 't5', 't6', 't7', 't0l', 't1l', 't2l', 't3l', 't4l', 't5l', 't6l', 't7l']);
+/** @param {Colour | null | undefined} c */
+const isLightCol = c => {
+  const h = G.col(c);
+  if (!h || h[0] !== '#') return false;
+  const s = h.length === 4 ? h[1] + h[1] + h[2] + h[2] + h[3] + h[3] : h.slice(1, 7);
+  return parseInt(s.slice(0, 2), 16) * 299 + parseInt(s.slice(2, 4), 16) * 587 + parseInt(s.slice(4, 6), 16) * 114 > 132000;
+};
+const MOD_FACE = /** @type {Record<string, string>} */ ({ face: 'mPanel', g12: 'mCtrl', g13: 'mCtrlHi', g11: 'mCard', g10: 'mPanelHi', paper: 'mWell', paper2: 'mBar', g2: 'mBar', g3: 'mPanelHi', g4: 'mCtrlHi' });
+/** @param {Colour} c */
+const mFace = c => G.look === 'smooth' && MOD_FACE[c] ? MOD_FACE[c] : c;
+/** @param {Colour} ink @param {Colour} bg */
+const mInk = (ink, bg) => {
+  if (G.look !== 'smooth') return ink;
+  const light = isLightCol(bg) || DARK_ON_BRIGHT.has(bg);
+  if (light && (ink === 'ink' || ink === 'mInk' || ink === 'white')) return 'black';
+  if (!light && (ink === 'ink' || ink === 'black')) return 'mInk';
+  if (!light && (ink === 'g4' || ink === 'g5' || ink === 'g6')) return 'mMuted';
+  return ink;
+};
 K.own = null;
 K.owner = col => { K.own = col || null; };
 K.panels = []; // this frame's panels, in order, with where their regions start (K.boundsCheck)
 K.panel = (x, y, w, h, title, o = {}) => {
   K.panels.push({ x, y, w, h, title: String(title || ''), at: K.hits.length, layer }); K.own = o.own || null;
+  if (G.look === 'smooth') {
+    const face = mFace(o.face || 'face');
+    G.rfill(x, y, w, h, 5, face);
+    G.rframe(x, y, w, h, 5, 'mBorder');
+    if (title != null) {
+      const th = 20, hc = o.col && o.col !== 'g3' && o.col !== 'g2' ? o.col : 'mPanelHi';
+      G.rfill(x + 1, y + 1, w - 2, th, 4, hc);
+      G.fill(x + 1, y + th - 2, w - 2, 3, hc);
+      if (o.own && !o.col) G.fill(x + 1, y + 3, 3, th - 5, o.own);
+      G.fill(x + 1, y + th + 1, w - 2, 1, 'mBorder');
+      let tx = x + (o.own && !o.col ? 9 : 7);
+      const tinc = o.ink ? mInk(o.ink, hc) : (isLightCol(hc) ? 'black' : 'mInk');
+      if (o.icon) { G.icon(o.icon, tx, y + 5, tinc, o.acc); tx += 16; }
+      K.label('panel:' + title, tx, y + 1 + th / 2, w - (tx - x) - 6 - (o.right || 0), title, tinc, 'head');
+      return { x: x + 6, y: y + th + 6, w: w - 12, h: h - th - 12 };
+    }
+    return { x: x + 6, y: y + 6, w: w - 12, h: h - 12 };
+  }
   G.fill(x + 3, y + 3, w, h, 'black'); G.alpha(1);
   G.bevel(x, y, w, h, true, o.face || 'face');
   G.frame(x - 1, y - 1, w + 2, h + 2, 'ink');
@@ -471,7 +511,9 @@ K.panel = (x, y, w, h, title, o = {}) => {
 };
 K.section = (x, y, w, title, c = 'g4') => { // a ruled caption inside a panel
   const tw = G.tw(title, 'small');
-  K.label('sec:' + title, x, y + 4, Math.min(w, tw + 1), title, c, 'small');
+  const lc = G.look === 'smooth' ? 'mMuted' : c;
+  K.label('sec:' + title, x, y + 4, Math.min(w, tw + 1), title, lc, 'small');
+  if (G.look === 'smooth') { G.fill(x + Math.min(w, tw) + 6, y + 4, Math.max(0, w - tw - 6), 1, 'mBorder'); return; }
   G.fill(x + Math.min(w, tw) + 6, y + 4, Math.max(0, w - tw - 6), 1, 'faceLo');
   G.fill(x + Math.min(w, tw) + 6, y + 5, Math.max(0, w - tw - 6), 1, 'faceHi');
 };
@@ -480,9 +522,14 @@ K.section = (x, y, w, title, c = 'g4') => { // a ruled caption inside a panel
 // At rest: a black outline, a white highlight on the top and left, a two-pixel dark grey shadow on the bottom and
 // right. Pressed: the shadow swaps to the top and left and the label moves down and right a pixel. On (a toggle that
 // is on): filled with its colour, still raised. A primary button (o.face) is tinted and raised like any other.
-// SMOOTH (G.look): flat, as its type is: the face in a one-pixel line, darker pressed; no highlight, no shadow.
+// SMOOTH (MODERN): clean rounded dark-slate control with 1px hairline border and vivid accent when active.
 K.bevel3 = (x, y, w, h, pressed, face, hi = 'white', lo = 'g6') => {
-  if (G.look === 'smooth') { G.fill(x - 1, y - 1, w + 2, h + 2, pressed ? 'black' : lo); G.fill(x, y, w, h, face); if (pressed) G.fill(x, y, w, 1, lo); return; }
+  if (G.look === 'smooth') {
+    const mf = mFace(face), brd = pressed ? 'mAccent' : (mf === 'mCtrlHi' ? 'mBorderHi' : 'mBorder');
+    G.rfill(x, y, w, h, 3, mf);
+    G.rframe(x, y, w, h, 3, brd);
+    return;
+  }
   G.fill(x - 1, y - 1, w + 2, h + 2, 'black');
   G.fill(x, y, w, h, face);
   if (pressed) { G.fill(x, y, w, 1, lo); G.fill(x, y, 1, h, lo); G.fill(x + 1, y + 1, w - 1, 1, 'g9'); G.fill(x + 1, y + 1, 1, h - 1, 'g9'); return; }
@@ -492,53 +539,49 @@ K.bevel3 = (x, y, w, h, pressed, face, hi = 'white', lo = 'g6') => {
 };
 // a sunken well for a value: the shadow on the top and left, the light on the bottom and right
 K.sunken = (x, y, w, h, face) => {
+  if (G.look === 'smooth') {
+    const mf = face === 'white' ? 'mCardHi' : mFace(face);
+    G.rfill(x, y, w, h, 3, mf); G.rframe(x, y, w, h, 3, face === 'white' ? 'mAccent' : 'mBorder'); return;
+  }
   G.fill(x, y, w, h, face);
-  if (G.look === 'smooth') { G.frame(x, y, w, h, 'g6'); return; } // (SMOOTH: flat, its line)
   G.fill(x, y, w, 1, 'g6'); G.fill(x, y, 1, h, 'g6'); G.fill(x + 1, y + 1, w - 2, 1, 'black'); G.fill(x + 1, y + 1, 1, h - 2, 'black');
   G.fill(x, y + h - 1, w, 1, 'white'); G.fill(x + w - 1, y, 1, h, 'white');
 };
 
 // ======================================================================= ghosts: what cannot be used now
-// Every control bound to a command asks the command graph (C.can: its when, for its args, once a frame) and, when it
-// cannot run, is drawn as a ghost: flat (a face and a grey line, no bevel), its ink dimmed, no hover, the plain arrow
-// for a pointer; it takes no press, and its tooltip says why (the command's whyNot, else its tooltip). One look for
-// every kind of control, HI-RES and LO-RES. The region says disabled: true (the ghost lint, tests/ui/ghost.js).
 K.GHOST = { ink: 'g8', face: 'g12', line: 'g9', bar: 'g6' };
-K.ghostBox = (x, y, w, h, face) => { G.fill(x, y, w, h, face || K.GHOST.face); G.frame(x, y, w, h, K.GHOST.line); };
+K.ghostBox = (x, y, w, h, face) => {
+  if (G.look === 'smooth') { G.rfill(x, y, w, h, 3, 'mBar'); G.rframe(x, y, w, h, 3, 'mBorder'); return; }
+  G.fill(x, y, w, h, face || K.GHOST.face); G.frame(x, y, w, h, K.GHOST.line);
+};
 /** @param {CmdBound} o */
 const ghostTip = o => (o.cmd && C() && C().get(o.cmd) ? C().ghostTip(o.cmd, o.args, o.tip) : o.tip) || o.label || '';
-// a disabled control's region: it is there (its tooltip shows, a long press in LO-RES says what it is), it does nothing
 K.ghostRegion = (id, x, y, w, h, o, kind) => K.region(x, y, w, h, { id, tip: ghostTip(o), cursor: 'arrow', cmd: o.cmd, cmds: o.cmds, args: o.args, disabled: true, kind: kind || o.kind });
-// a control bound to a command (o.cmd and its o.args) that has not been told: can it run (the command graph). Without
-// args it cannot be asked (a control with its own get and set that names its command for the registry): it is not
-// a ghost (C.bind's controls are told: their disabled)
-// (a command whose when looks at the value it is given, a choice from a list: not judged by the one shown, C.readsValue)
 /** @param {CmdBound} o */
 const ghosted = o => { if (o.disabled != null) return !!o.disabled; if (!(o.cmd && o.args && C() && C().get(o.cmd)) || C().readsValue(o.cmd)) return false; return !C().can(o.cmd, o.args); };
 K.ghosted = ghosted;
 
 // ======================================================================= button
 // o: {cmd, args, label, icon, on, col, ink, tip, click, hold, dbl, font, disabled, acc, iconSize, flat, face, primary}.
-// With cmd, the label, icon, tooltip, on and disabled come from the command registry (o's own win), and a click runs
-// it. o.primary: the button that does the thing (K.PRIMARY: white on green).
 K.button = (id, x, y, w, h, o) => {
   if (o.cmd && C()) o = Object.assign(C().buttonOpts(o.cmd, o.args), o);
   if (o.primary) o = Object.assign({ face: K.PRIMARY.face, inkOff: K.PRIMARY.ink }, o);
   const hv = K.isHover(id) && !o.disabled, pressed = K.isDrag(id) && K.over(x, y, w, h) && !o.disabled, on = !!o.on;
-  const face = on ? (o.col || K.own || 'select') : o.face ? o.face : pressed ? 'g11' : hv ? 'g13' : 'g12';
-  if (o.disabled) { if (o.flat) G.fill(x, y, w, h, o.face || 'g12'); else K.ghostBox(x, y, w, h, on ? 'g10' : K.GHOST.face); }
-  else if (o.flat) { G.fill(x, y, w, h, hv || pressed ? 'g13' : face); if (hv) G.frame(x, y, w, h, 'ink'); }
-  else K.bevel3(x, y, w, h, pressed, face, on ? (o.colHi || 'white') : 'white', on ? 'g4' : 'g6');
-  const ink = o.disabled ? K.GHOST.ink : on ? (o.ink || 'white') : (o.inkOff || 'ink');
+  const rawFace = on ? (o.col || K.own || (G.look === 'smooth' ? 'mAccent' : 'select')) : o.face ? o.face : pressed ? 'g11' : hv ? 'g13' : 'g12';
+  const face = mFace(rawFace);
+  if (o.disabled) { if (o.flat) G.rfill(x, y, w, h, 3, mFace(o.face || 'g12')); else K.ghostBox(x, y, w, h, on ? 'g10' : K.GHOST.face); }
+  else if (o.flat) { G.rfill(x, y, w, h, 3, hv || pressed ? mFace('g13') : face); if (hv) G.rframe(x, y, w, h, 3, G.look === 'smooth' ? 'mBorderHi' : 'ink'); }
+  else K.bevel3(x, y, w, h, pressed, rawFace, on ? (o.colHi || 'white') : 'white', on ? 'g4' : 'g6');
+  const rawInk = o.disabled ? (G.look === 'smooth' ? 'g6' : K.GHOST.ink) : on ? (o.ink || (DARK_ON_BRIGHT.has(face) ? 'ink' : 'white')) : (o.inkOff || 'ink');
+  const ink = mInk(rawInk, face);
   const isz = o.iconSize || (h >= 30 ? 24 : 12), lab = o.label != null && o.label !== '' ? String(o.label) : '';
-  const f = o.font || 'ui', off = pressed ? 1 : 0;
+  const f = o.font || 'ui', off = pressed && G.look !== 'smooth' ? 1 : 0;
   if (o.detail && h>=32 && !o.icon) {
     const mid=y+h/2+off, left=x+3+off;
     K.elide(id,left,mid-6,w-6,lab,ink,G.tw(lab,f)<=w-6?f:'small',o.align || 'center');
     const detailFont=G.tw(o.detail,'ui')<=w-6?'ui':'small';
-    K.elide(id+'.detail',left,mid+8,w-6,o.detail,on||o.disabled?ink:'g4',detailFont,o.align || 'center');
+    K.elide(id+'.detail',left,mid+8,w-6,o.detail,on||o.disabled?ink:mInk('g4',face),detailFont,o.align || 'center');
   } else if (o.icon && lab) {
-    // (where the two do not fit with the usual air about them, they close up: LO-RES's narrow buttons)
     const close = G.tw(lab, f) > w - isz - 13, gap = close ? 3 : 5, pad = close ? 2 : 4;
     const tw = Math.min(G.tw(lab, f), w - isz - gap - 2 * pad + (close ? 0 : 3)), total = isz + gap + tw, ix = x + (o.align === 'left' ? 5 : Math.max(pad, (w - total) / 2));
     G.icon(o.icon, ix + off, y + (h - isz) / 2 + off, ink, o.disabled ? null : o.acc, isz, on && !o.disabled && o.solidOn);
@@ -555,14 +598,11 @@ K.button = (id, x, y, w, h, o) => {
 K.toggle = (id, x, y, w, h, /** @type {Bound<ButtonOpts & { get?: () => unknown, set?: (v: number) => void }, 'get' | 'set'>} */ o) => K.button(id, x, y, w, h, Object.assign({}, o, { on: !!o.get(), click: () => { o.set(o.get() ? 0 : 1); } }));
 
 // ======================================================================= segmented choice (radio buttons in a bar)
-// Two ways. A value: o {opts: [string | {label, icon, tip}], get, set, tip, col, def}. Commands (o.items: [{cmd, args,
-// label, icon, w}]): each segment a button of its command (its label, its on, its ghost from the registry), as a row
-// of view tabs or of modes is. o.idOf(i): a segment's id (else id + '.' + i); o.gap (2); o.widths (K.cols' specs).
 K.seg = (id, x, y, w, h, o) => {
   const list = /** @type {(ButtonOpts | SegOpt | string)[]} */ (o.items || o.opts), n = list.length, cs = K.cols(x, w, o.widths || list.map(it => (it && /** @type {SegOpt} */ (it).w) || '1fr'), o.gap != null ? o.gap : 2);
   const idOf = o.idOf || (i => id + '.' + i), style = { col: o.col, ink: o.ink, inkOff: o.inkOff, font: o.font, iconSize: o.iconSize };
   if (o.items) { /** @type {ButtonOpts[]} */ (list).forEach((it, i) => K.button(idOf(i), cs[i][0], y, cs[i][1], h, Object.assign({}, style, it.icon === undefined && o.icon !== undefined ? { icon: o.icon } : {}, it, { w: undefined }))); return; }
-  const cur = /** @type {() => number} */ (o.get)(); // (a value's segments: it has get and set)
+  const cur = /** @type {() => number} */ (o.get)();
   list.forEach((op, i) => {
     const it = /** @type {SegOpt} */ (typeof op === 'string' ? { label: op } : op);
     K.button(idOf(i), cs[i][0], y, cs[i][1], h, Object.assign({}, style, { label: it.label, icon: it.icon, on: cur === i, acc: it.acc, cmd: it.cmd || o.cmd, args: it.cmd ? it.args : o.args,
@@ -570,21 +610,26 @@ K.seg = (id, x, y, w, h, o) => {
   });
 };
 // ======================================================================= tabs: a row of pages, a row of a page's views
-// K.tabs(id, x, y, w, h, items, o): items [{id, cmd, args, label, icon, on, w, tip}]; each a command. o.style 'page' (the
-// machine's page tabs: the one on is the page's colour, o.onCol, and runs down o.run px into it; the rest raised) or
-// 'view' (a page's views: K.seg's segments, the one on lit o.col). A tab whose command cannot run now is a ghost, and
-// says why. Returns the x after the last.
 K.tabs = (id, x, y, w, h, items, o = {}) => {
   if (o.style !== 'page') { K.seg(id, x, y, w, h, Object.assign({ items, col: o.col, font: o.font }, o, { idOf: /** @param {number} i */ i => items[i].id || id + '.' + i, widths: items.map(it => it.w || '1fr') })); return x + w; }
   let tx = x;
   items.forEach((it, i) => {
     const tid = it.id || id + '.' + i, tw = /** @type {number} */ (it.w), on = !!it.on, off = !on && it.cmd && C() && !C().can(it.cmd, it.args), hv = K.isHover(tid) && !off, ty = y;
-    if (on) { const col = o.onCol || 'g2'; G.fill(tx, ty, tw - 1, h + (o.run || 0), col); G.fill(tx, ty, tw - 1, 1, 'white'); G.fill(tx, ty, 1, h + (o.run || 0), 'white'); G.fill(tx + tw - 2, ty, 1, h + (o.run || 0), 'black'); }
-    else if (off) K.ghostBox(tx + 1, ty + 2, tw - 4, h - 6, 'g10');
-    else K.bevel3(tx + 1, ty + 2, tw - 4, h - 6, false, hv ? 'g13' : 'g11');
-    const ink = on ? 'white' : off ? K.GHOST.ink : 'ink';
-    if (it.icon) G.icon(it.icon, tx + 6, ty + (on ? 5 : 6), ink, on ? 'amber' : null);
-    K.label(tid, tx + (it.icon ? 20 : 6), ty + (on ? 11 : 12), tw - (it.icon ? 24 : 10), /** @type {string} */ (it.label), ink); // (a page tab has its label)
+    if (G.look === 'smooth') {
+      const col = o.onCol && o.onCol !== 'g2' ? o.onCol : 'mAccent';
+      if (on) { G.rfill(tx + 1, ty + 1, tw - 3, h - 2, 4, 'mPanelHi'); G.fill(tx + 4, ty + h - 3, tw - 9, 2, col); }
+      else if (hv) G.rfill(tx + 1, ty + 2, tw - 3, h - 5, 4, 'mCtrl');
+      const ink = on ? 'white' : off ? 'g6' : hv ? 'mInk' : 'mMuted';
+      if (it.icon) G.icon(it.icon, tx + 6, ty + (on ? 5 : 6), ink, on ? col : null);
+      K.label(tid, tx + (it.icon ? 20 : 6), ty + (on ? 11 : 12), tw - (it.icon ? 24 : 10), /** @type {string} */ (it.label), ink);
+    } else {
+      if (on) { const col = o.onCol || 'g2'; G.fill(tx, ty, tw - 1, h + (o.run || 0), col); G.fill(tx, ty, tw - 1, 1, 'white'); G.fill(tx, ty, 1, h + (o.run || 0), 'white'); G.fill(tx + tw - 2, ty, 1, h + (o.run || 0), 'black'); }
+      else if (off) K.ghostBox(tx + 1, ty + 2, tw - 4, h - 6, 'g10');
+      else K.bevel3(tx + 1, ty + 2, tw - 4, h - 6, false, hv ? 'g13' : 'g11');
+      const ink = on ? 'white' : off ? K.GHOST.ink : 'ink';
+      if (it.icon) G.icon(it.icon, tx + 6, ty + (on ? 5 : 6), ink, on ? 'amber' : null);
+      K.label(tid, tx + (it.icon ? 20 : 6), ty + (on ? 11 : 12), tw - (it.icon ? 24 : 10), /** @type {string} */ (it.label), ink);
+    }
     if (off) K.ghostRegion(tid, tx, ty, tw - 1, h - 3, { cmd: it.cmd, args: it.args, tip: it.tip }, 'tab');
     else K.region(tx, ty, tw - 1, h - 3, { id: tid, cursor: 'finger', kind: 'tab', tip: it.tip || (it.cmd && C() ? C().tipOf(it.cmd, it.args) : it.label), cmd: it.cmd, args: it.args, click: () => { if (it.click) it.click(); else C().exec(/** @type {string} */ (it.cmd), it.args || {}); } });
     tx += tw;
@@ -624,7 +669,7 @@ K.labelW = (/** @type {number} */ x, /** @type {number} */ w, /** @type {string}
 };
 K.field = (id, x, y, w, h, /** @type {Bound<FieldOpts, 'get' | 'set' | 'min' | 'max'>} */ o) => {
   const lw = o.label ? K.labelW(x, w, o.label, o.lw) : 0, off = ghosted(o);
-  if (o.label) K.label(id + '.l', x, y + h / 2, lw - 4, o.label, off ? K.GHOST.ink : o.lc || (o.dim ? 'g6' : 'ink'));
+  if (o.label) K.label(id + '.l', x, y + h / 2, lw - 4, o.label, off ? K.GHOST.ink : mInk(o.lc || (o.dim ? 'g6' : 'ink'), 'mPanel'));
   const bx = x + lw, bw = w - lw, v = o.get(), step = o.step || 1, dec = decimals(step), range = o.max - o.min;
   /** @param {number} nv */
   const snap = nv => +clamp(Math.round(nv / step) * step, o.min, o.max).toFixed(dec);
@@ -641,9 +686,9 @@ K.field = (id, x, y, w, h, /** @type {Bound<FieldOpts, 'get' | 'set' | 'min' | '
     return r;
   }
   const d = K.drag, act = K.isDrag(id) && /** @type {KitDrag} */ (d).live, up = id + '.up', dn = id + '.dn', hv = K.isHover(id) || K.isHover(up) || K.isHover(dn) || K.isDrag(id);
-  K.sunken(bx, y, bw, h, act ? (o.col || 'select') : hv ? 'white' : 'paper');
+  K.sunken(bx, y, bw, h, act ? (o.col || (G.look === 'smooth' ? 'mAccent' : 'select')) : hv ? 'white' : 'paper');
   // o.bare: no arrows (a narrow field: the value takes the room; drag and the wheel still work)
-  K.label(id, bx + (o.bare ? 3 : 4), y + h / 2, bw - (o.bare ? 6 : 15), s, act ? 'white' : 'ink', 'ui', o.bare ? 'center' : 'left');
+  K.label(id, bx + (o.bare ? 3 : 4), y + h / 2, bw - (o.bare ? 6 : 15), s, act ? 'white' : mInk('ink', 'mWell'), 'ui', o.bare ? 'center' : 'left');
   const tip = destTip(o), now = K.now();
   const typeIt = () => { K.startEdit(id, { get: () => o.parse && o.fmt ? o.fmt(o.get()) : String(+(+o.get()).toFixed(dec)), set: t => set(o.parse ? o.parse(t) : K.parseNum(t, o.fmt)), upper: false, max: 12, tip: 'Type a value from ' + (o.fmt ? o.fmt(o.min) : o.min) + ' to ' + (o.fmt ? o.fmt(o.max) : o.max) + '. Enter keeps it, Escape cancels', title: o.label || '' });
     const e = /** @type {KitEdit} */ (K.edit); e.opened = K.now(); window.S88Text.selectAll(e); };
@@ -665,8 +710,8 @@ K.field = (id, x, y, w, h, /** @type {Bound<FieldOpts, 'get' | 'set' | 'min' | '
   const ax = bx + bw - 10, mid = y + Math.floor(h / 2);
   /** @param {string} aid @param {number} dir @param {number} ay @param {number} ah */
   const arrow = (aid, dir, ay, ah) => {
-    const pr = K.isDrag(aid), ink = (dir > 0 ? v >= o.max : v <= o.min) ? 'g9' : pr ? 'white' : K.isHover(aid) ? 'ink' : 'g4';
-    if (pr) G.fill(ax, ay, 9, ah, o.col || 'select');
+    const pr = K.isDrag(aid), ink = (dir > 0 ? v >= o.max : v <= o.min) ? 'g6' : pr ? 'white' : K.isHover(aid) ? mInk('ink', 'mWell') : mInk('g4', 'mWell');
+    if (pr) G.fill(ax, ay, 9, ah, o.col || (G.look === 'smooth' ? 'mAccent' : 'select'));
     const cy = dir > 0 ? ay + ah - 4 : ay + 2;
     if (dir > 0) { G.fill(ax + 4, cy - 2, 1, 1, ink); G.fill(ax + 3, cy - 1, 3, 1, ink); G.fill(ax + 2, cy, 5, 1, ink); }
     else { G.fill(ax + 2, cy, 5, 1, ink); G.fill(ax + 3, cy + 1, 3, 1, ink); G.fill(ax + 4, cy + 2, 1, 1, ink); }
@@ -683,20 +728,21 @@ K.field = (id, x, y, w, h, /** @type {Bound<FieldOpts, 'get' | 'set' | 'min' | '
 // o: {label, lw, opts: [string | {label, icon, tip, col}], get, set, def, tip, menuW, cols, ink}
 K.pick = (id, x, y, w, h, /** @type {Bound<PickOpts, 'opts' | 'get' | 'set'>} */ o) => {
   const lw = o.label ? K.labelW(x, w, o.label, o.lw) : 0, off = ghosted(o);
-  if (o.label) K.label(id + '.l', x, y + h / 2, lw - 4, o.label, off ? K.GHOST.ink : o.lc || 'ink');
+  if (o.label) K.label(id + '.l', x, y + h / 2, lw - 4, o.label, off ? K.GHOST.ink : mInk(o.lc || 'ink', 'mPanel'));
   const bx = x + lw, bw = w - lw, v = o.get(), hv = K.isHover(id), open = K.menu && K.menu.id === id;
   const it = o.opts[v]; let lab = /** @type {string} */ (it == null ? (o.none || '—') : typeof it === 'string' ? it : it.label);
   if (off) { // a ghost: what it is now, dimmed, no menu
     K.ghostBox(bx, y, bw, h); K.label(id, bx + 5, y + h / 2, bw - 19, G.tw(lab, 'ui') > bw - 19 && o.short ? o.short(v) : lab, K.GHOST.ink, G.tw(lab, 'ui') > bw - 19 && o.short ? 'small' : 'ui'); if (bw >= 60 || !o.short) G.icon('caret', bx + bw - 13, y + (h - 12) / 2 + 1, K.GHOST.ink);
     return K.ghostRegion(id, x, y, w, h, o, 'pick');
   }
-  K.bevel3(bx, y, bw, h, open, open ? 'select' : hv ? 'g13' : 'g12');
+  K.bevel3(bx, y, bw, h, open, open ? (G.look === 'smooth' ? 'mAccent' : 'select') : hv ? 'g13' : 'g12');
   let tx = bx + 5;
-  if (it && typeof it !== 'string' && it.icon) { G.icon(it.icon, bx + 4, y + (h - 12) / 2, open ? 'white' : 'ink', it.acc); tx += 15; }
+  const pInk = open ? 'white' : mInk(o.ink || 'ink', 'mCtrl');
+  if (it && typeof it !== 'string' && it.icon) { G.icon(it.icon, bx + 4, y + (h - 12) / 2, pInk, it.acc); tx += 15; }
   const narrow = !!o.short && bw < 60, room = bx + bw - (narrow ? 3 : 14) - tx;
   let lf = 'ui'; if (o.short && G.tw(lab, 'ui') > room) { lab = G.tw(lab, 'small') <= room ? lab : o.short(v); lf = 'small'; }
-  K.label(id, tx, y + h / 2, bx + bw - (narrow ? 3 : 14) - tx, lab, open ? 'white' : (o.ink || 'ink'), lf);
-  if (!narrow) G.icon('caret', bx + bw - 13, y + (h - 12) / 2 + 1, open ? 'white' : 'g3');
+  K.label(id, tx, y + h / 2, bx + bw - (narrow ? 3 : 14) - tx, lab, pInk, lf);
+  if (!narrow) G.icon('caret', bx + bw - 13, y + (h - 12) / 2 + 1, open ? 'white' : mInk('g3', 'mCtrl'));
   /** @param {number} i */
   const set = i => { if (i !== o.get()) o.set(i); };
   K.destMark(o.dest, x + w - 10, y - 3);
@@ -840,9 +886,10 @@ K.drawMenu = touchTop => {
   }
   m.columns=columns; m.visible=visible; m.scroll=clamp(m.scroll,0,columns.length-visible);
   m.box={x,y,w,h};
-  if (!touch) G.fill(x+4,y+4,w,h,'black');
-  G.fill(x,y,w,h,'paper');
-  if (!touch) G.frame(x-1,y-1,w+2,h+2,'ink');
+  const sm = G.look === 'smooth';
+  if (!touch && !sm) G.fill(x+4,y+4,w,h,'black');
+  G.rfill(x,y,w,h,sm?4:0,sm?'mCard':'paper');
+  if (!touch) G.rframe(x-1,y-1,w+2,h+2,sm?4:0,sm?'mBorderHi':'ink');
   const bg=K.region(x,y,w,h,{id:'menu.bg'});
   if (overflow) {
     const set=(/** @type {number} */ v)=>{m.scroll=v; m.focus=undefined;};
@@ -857,31 +904,31 @@ K.drawMenu = touchTop => {
   }
   for (let c=0;c<visible;c++) {
     const cx=x+c*cw;
-    if (c) G.fill(cx,y+2,1,h-4-(overflow?sb:0),'g9');
+    if (c) G.fill(cx,y+2,1,h-4-(overflow?sb:0),sm?'mBorder':'g9');
     columns[c+m.scroll].forEach((i,row)=>{
       const it=items[i], cy=y+2+row*rowH, mid=cy+rowH/2;
       const hv=(m.focus!=null ? m.focus===i : !touch && K.over(cx,cy,cw,rowH)) && selectable(m,i);
       if (it.sep) {
-        G.fill(cx+5,mid,cw-10,1,'g8');
+        G.fill(cx+5,mid,cw-10,1,sm?'mBorder':'g8');
         if (it.label) {
-          G.fill(cx+8,cy+2,Math.min(cw-12,G.tw(it.label,'small')+8),rowH-4,'paper');
-          K.elide('menu.head.'+i,cx+12,mid,cw-16,it.label,'g5','small');
+          G.fill(cx+8,cy+2,Math.min(cw-12,G.tw(it.label,'small')+8),rowH-4,sm?'mCard':'paper');
+          K.elide('menu.head.'+i,cx+12,mid,cw-16,it.label,sm?'mMuted':'g5','small');
         }
         return;
       }
-      if (hv || i===m.cur) G.fill(cx+1,cy,cw-2,rowH,hv?'select':'g12');
+      if (hv || i===m.cur) G.rfill(cx+2,cy,cw-4,rowH,sm?3:0,hv?(sm?'mAccent':'select'):(sm?'mCtrlHi':'g12'));
       let tx=cx+8+pad;
       const thumb=it.thumbnail?.();
       if (thumb) {
         G.fill(cx+6,mid-11,34,22,'ink');
         G.image(thumb.canvas,cx+7,mid-10,32,20);
       } else if (it.art) { G.well(cx+5,cy+2,38,rowH-4); G.waveArt(it.art,cx+7,cy+4,34,rowH-8,hv?'white':'wellText'); }
-      else if (it.icon) G.icon(it.icon,cx+6+(art?12:0),mid-6,hv?'white':it.disabled?K.GHOST.ink:(it.col||'ink'),it.disabled?null:it.acc);
+      else if (it.icon) G.icon(it.icon,cx+6+(art?12:0),mid-6,hv?'white':it.disabled?K.GHOST.ink:mInk(it.col||'ink','mCard'),it.disabled?null:it.acc);
       if (it.swatch) { G.fill(tx,mid-5,10,10,it.swatch); G.frame(tx,mid-5,10,10,'ink'); tx+=16; }
       const room=cx+cw-tx-6, label=it.label||'';
       const hintW=it.hint?clamp(room-G.tw(label,font)-4,0,G.tw(it.hint,'small')+8):0;
-      K.elide('menu:'+label,tx,mid,room-hintW,label,hv?'white':it.disabled?K.GHOST.ink:'ink',font);
-      if (it.hint && hintW>10) K.elide('menu.h:'+i,cx+cw-hintW,mid,hintW-6,it.hint,hv?'white':'g6','small','right');
+      K.elide('menu:'+label,tx,mid,room-hintW,label,hv?'white':it.disabled?K.GHOST.ink:(sm?'mInk':'ink'),font);
+      if (it.hint && hintW>10) K.elide('menu.h:'+i,cx+cw-hintW,mid,hintW-6,it.hint,hv?'white':(sm?'mMuted':'g6'),'small','right');
       const choose=()=>chooseMenu(m,i);
       const hit=K.region(cx,cy,cw,rowH,{id:(touch?'lo.mn.':'menu.')+i,menuItem:i,cursor:it.disabled?'arrow':'finger',
         tip:it.disabled && it.cmd && C()?C().ghostTip(it.cmd,it.args,it.tip):it.tip||label,choose,
@@ -894,8 +941,6 @@ K.drawMenu = touchTop => {
 };
 
 // ======================================================================= badges: what moves a value
-// A letter on a colour, the same size wherever it is: M (cyan) a route moves it (section 15), L (red) a recorded lane
-// does. In a bar: the bar's inner height, at its left (L) or its right (M); on a field or a pop-up: 9 x 9 over its corner.
 K.BADGE = { M: ['t3', 'black'], L: ['rec', 'white'] };
 K.BADGE_W = 9;
 K.badge = (x, y, h, letter, framed) => {
@@ -908,41 +953,31 @@ K.destMark = (dest, x, y) => { if (!dest || !K.destHook || !K.destHook.routes(de
 const routed = dest => !!(dest && K.destHook && K.destHook.routes(dest).length);
 
 // ======================================================================= the value bar (one for the machine)
-// A value as a bar in a well (the PERFORM cell, MIX's strips, the bar-sliders, LO-RES's bars): it fills from its zero
-// (the bottom of its range; zero itself when the range goes below zero; its default when o.mid, a value that rests in
-// the middle such as an EQ's gain or a pan), a line where the zero is when it is inside. Its name inside at the left
-// and its value at the right, white on a black shadow (o.text false: neither, K.slider writes them outside); an amber
-// mark where a move is going (o.target); K.badge's L at the left when a lane moves it (o.lane), M at the right when a
-// route does. Everything is drawn inside its rect, its line one pixel in, so bars stacked any distance apart look
-// alike. A press puts the value under the pointer (shift: a fine drag, a quarter as fast, from where it was), a drag
-// moves it, the release ends it; the wheel steps it (a 64th of its range); a double-click resets it; a right-click
-// opens o.menu (else MODULATE / AUTOMATE when it is a destination). o.touch (LO-RES, a finger): a drag must go 5 px
-// along it before it takes (up and down scroll the list it is in), a tap puts the value there, a long press offers
-// RESET (and TYPE: the number pad).
-// o.set(v, final, smooth): every move (final false), the release (final true), the wheel and a reset (final, smooth
-// 'JUMP' from the wheel). A command that cannot run now: a ghost.
-// o: {get, set, min, max, def, step, mid, col, label, fmt, text, target, lane, dest, tip, cmd, cmds, args, menu, touch,
-//     disabled, hit: [x, y, w, h] (the region, when it is not the bar's rect), kind, extra}
 K.bar = (id, x, y, w, h, /** @type {Bound<BarOpts, 'get' | 'set' | 'min' | 'max'>} */ o) => {
   const v = o.get(), span = (o.max - o.min) || 1, step = o.step || 1, frac = /** @param {number} val */ val => clamp((val - o.min) / span, 0, 1), off = ghosted(o);
-  const hv = !off && (K.isHover(id) || K.isDrag(id)), col = off ? K.GHOST.bar : o.col || K.own || 'select';
-  G.fill(x, y, w, h, 'well'); G.frame(x, y, w, h, hv ? 'white' : 'wellLine2');
+  const sm = G.look === 'smooth';
+  const hv = !off && (K.isHover(id) || K.isDrag(id)), col = off ? K.GHOST.bar : o.col || K.own || (sm ? 'mAccent' : 'select');
+  G.rfill(x, y, w, h, sm ? 3 : 0, sm ? 'mWell' : 'well');
+  G.rframe(x, y, w, h, sm ? 3 : 0, hv ? (sm ? 'mAccentHi' : 'white') : (sm ? 'mBorder' : 'wellLine2'));
   const ix = x + 1, iw = w - 2, e = ix + iw * frac(v), zero = o.min < 0 && o.max > 0 ? 0 : o.mid ? (o.def != null ? o.def : (o.min + o.max) / 2) : o.min;
-  if (zero > o.min) { const z = Math.round(ix + (iw - 1) * frac(zero)); G.fill(Math.min(z, e), y + 1, Math.max(1, Math.abs(e - z)), h - 2, col); G.fill(z, y + 1, 1, h - 2, 'wellText'); }
-  else if (e > ix) G.fill(ix, y + 1, e - ix, h - 2, col);
+  if (zero > o.min) { const z = Math.round(ix + (iw - 1) * frac(zero)); G.rfill(Math.min(z, e), y + 1, Math.max(1, Math.abs(e - z)), h - 2, sm ? 2 : 0, col); G.fill(z, y + 1, 1, h - 2, 'wellText'); }
+  else if (e > ix) G.rfill(ix, y + 1, e - ix, h - 2, sm ? 2 : 0, col);
   if (o.target != null && !off) G.fill(Math.round(ix + (iw - 3) * frac(o.target)), y + 1, 3, h - 2, 'amber');
   const lane = !!o.lane && !off, mv = routed(o.dest) && !off, bh = h - 2;
   if (lane) K.badge(ix, y + 1, bh, 'L');
   if (mv) K.badge(x + w - 1 - K.BADGE_W, y + 1, bh, 'M');
   if (o.text !== false && h >= 9) {
-    const ink = off ? K.GHOST.ink : 'white', lx = x + 3 + (lane ? K.BADGE_W + 1 : 0), rx = x + w - 3 - (mv ? K.BADGE_W + 1 : 0), show = o.target != null ? o.target : v;
+    const lx = x + 3 + (lane ? K.BADGE_W + 1 : 0), rx = x + w - 3 - (mv ? K.BADGE_W + 1 : 0), show = o.target != null ? o.target : v;
     let vs = w > 26 ? (o.fmt ? o.fmt(show) : String(Math.round(show))) : '', vw = vs ? Math.ceil(G.tw(vs, 'small')) + 2 : 0, lab = o.label;
-    // (a finger's bar too narrow for its name beside its value: the name, and the value in its place while it is dragged)
     if (o.touch && lab && vs && rx - lx - vw - 3 < Math.min(G.tw(lab, 'small'), G.tw('MMMMM…', 'small'))) { if (K.isDrag(id)) lab = ''; else { vs = ''; vw = 0; } }
-    // (the shadow: a dot down and right, a pixel on the desk, half of one on LO-RES's two dots; SMOOTH, flat, none)
-    const sd = G.dot(), shadow = !off && G.look !== 'smooth';
-    if (lab) { if (shadow) K.elide(id + '.n', lx + sd, y + h / 2 + sd, rx - lx - vw - 3, lab, 'black', 'small'); K.elide(id + '.nn', lx, y + h / 2, rx - lx - vw - 3, lab, ink, 'small'); }
-    if (vs) { if (shadow) K.label(id + '.vs', rx - vw + sd, y + h / 2 + sd, vw, vs, 'black', 'small', 'right'); K.label(id + '.v', rx - vw, y + h / 2, vw, vs, ink, 'small', 'right'); }
+    const lightFill = sm && !off && isLightCol(col);
+    const leftFilled = zero <= o.min ? e > lx + 12 : (e < lx + 12 && Math.round(ix + (iw - 1) * frac(zero)) > lx + 12);
+    const rightFilled = zero <= o.min ? e > rx - vw + 4 : (e > rx - vw + 4 && Math.round(ix + (iw - 1) * frac(zero)) < rx - vw + 4);
+    const lInk = off ? K.GHOST.ink : (lightFill && leftFilled ? 'black' : 'white');
+    const vInk = off ? K.GHOST.ink : (lightFill && rightFilled ? 'black' : 'white');
+    const sd = G.dot(), shadow = !off && !sm;
+    if (lab) { if (shadow) K.elide(id + '.n', lx + sd, y + h / 2 + sd, rx - lx - vw - 3, lab, 'black', 'small'); K.elide(id + '.nn', lx, y + h / 2, rx - lx - vw - 3, lab, lInk, 'small'); }
+    if (vs) { if (shadow) K.label(id + '.vs', rx - vw + sd, y + h / 2 + sd, vw, vs, 'black', 'small', 'right'); K.label(id + '.v', rx - vw, y + h / 2, vw, vs, vInk, 'small', 'right'); }
   }
   const [hx, hy, hw, hh] = o.hit || [x, y, w, h];
   if (off) return K.ghostRegion(id, hx, hy, hw, hh, o, o.kind || 'slider');
@@ -955,13 +990,8 @@ K.bar = (id, x, y, w, h, /** @type {Bound<BarOpts, 'get' | 'set' | 'min' | 'max'
     up: o.touch ? (mx, my, d) => { if (d && d.lock && !d.passed) put(q(at(mx)), true); } : hand.up,
     click: o.touch ? (mx, my, d) => { if (d && d.moved) return; put(q(at(mx)), true); } : null,
     wheel: hand.wheel,
-    dbl: o.touch ? null : hand.dbl }); // (a finger: the long press offers RESET, lo-frame.js; two quick taps are two taps)
+    dbl: o.touch ? null : hand.dbl });
 };
-// the hands of a value the pointer puts where it points (K.bar; a radar's spoke, form.js): a press puts it there
-// (shift: a fine drag, a quarter as fast, from where it was), a drag moves it, the release ends it; the wheel steps it
-// (a 64th of its range); a double-click resets it; a right-click opens o.menu when it has one. at(mx, my): the value
-// at a place (unrounded); pos(mx, my): the place along the control, in pixels; len: its length in pixels. o.set(v,
-// final, smooth) as K.bar's. Returns the region's down, move, up, wheel and dbl, and put and q (a value to its step)
 K.pointHands = (o, at, pos, len) => {
   const min = o.min ?? 0, max = o.max ?? 100, span = (max - min) || 1, step = o.step || 1;
   const get = o.get || (() => 0), set = o.set || (() => {});
@@ -984,36 +1014,29 @@ K.pointHands = (o, at, pos, len) => {
     wheel: (/** @type {number} */ dd) => put(q((o.target != null ? o.target : get()) + dd * Math.max(step, Math.round(span / 64))), true, 'JUMP'),
     dbl: o.def !== undefined ? () => put(/** @type {number} */ (o.def), true) : null };
 };
-// a value control's set from C.bind (set(v)): only when it changes (the release sets what the last move set: nothing)
-// (get and set taken now: Object.assign(o, { set: K.onChange(o) }) wraps o's own set, never itself, which recursed)
 /** @param {{ get: () => number, set: (v: number) => void }} o @returns {(v: number) => void} */
 const onChange = o => { const get = o.get, set = o.set; return nv => { if (nv !== get()) set(nv); }; };
-K.onChange = /** @type {S88KitApi['onChange']} */ (onChange); // (its control has get and set)
+K.onChange = /** @type {S88KitApi['onChange']} */ (onChange);
 
 // ======================================================================= the bar-slider
-// A bar (K.bar) with its name before it and its value after (o.inside: both in the bar, the bar the whole height, as
-// PERFORM's cells; a bar with its name inside sits edge to edge with its neighbours).
-// o: {label, lw, vw, get, set, min, max, def, step, fmt, col, tip, mid, inside, dest, cmd, args, disabled}
 K.slider = (id, x, y, w, h, /** @type {Bound<SliderOpts, 'get' | 'set' | 'min' | 'max'>} */ o) => {
   const bo = Object.assign({}, o, { set: onChange(o), kind: 'slider' });
   if (o.inside) return K.bar(id, x, y, w, h, bo);
   const lw = o.label ? K.labelW(x, w, o.label, o.lw) : 0, vw = o.vw === 0 ? 0 : (o.vw || 40), off = ghosted(o), v = o.get();
-  if (o.label) K.label(id + '.l', x, y + h / 2, lw - 4, o.label, off ? K.GHOST.ink : 'ink');
+  if (o.label) K.label(id + '.l', x, y + h / 2, lw - 4, o.label, off ? K.GHOST.ink : mInk('ink', 'mPanel'));
   const sx = x + lw, sw = w - lw - (vw ? vw + 4 : 0), bh = Math.min(12, h - 2), ty = y + Math.round((h - bh) / 2);
   if (vw && o.typed && !off) typedValue(id + '.t', x + w - vw, y, vw, h, o, v);
-  else if (vw) K.label(id + '.v', x + w - vw, y + h / 2, vw, o.fmt ? o.fmt(v) : String(v), off ? K.GHOST.ink : 'ink', 'ui', 'right');
+  else if (vw) K.label(id + '.v', x + w - vw, y + h / 2, vw, o.fmt ? o.fmt(v) : String(v), off ? K.GHOST.ink : mInk('ink', 'mPanel'), 'ui', 'right');
   const region=K.bar(id, sx, ty, sw, bh, Object.assign(bo, { label: null, text: false, hit: [sx - 3, y, sw + 6, h] }));
   region.controlRect={x,y,w,h};
   return region;
 };
-// o.typed: the value after the bar is a number to type (a click opens it, Enter keeps it, Escape cancels), as a
-// design's node settings are
 /** @param {string} id @param {number} x @param {number} y @param {number} w @param {number} h @param {Bound<SliderOpts, 'get' | 'set' | 'min' | 'max'>} o @param {number} v */
 function typedValue(id, x, y, w, h, o, v) {
   if (K.edit && K.edit.id === id) { const r = K.textField(id, x, y, w, h, K.edit.o); r.cmd = o.cmd; r.args = o.args; return; }
   const hv = K.isHover(id);
-  if (hv) G.frame(x, y, w, h, 'g8');
-  K.label(id + '.v', x, y + h / 2, w - 2, o.fmt ? o.fmt(v) : String(v), 'ink', 'ui', 'right');
+  if (hv) G.rframe(x, y, w, h, G.look === 'smooth' ? 3 : 0, G.look === 'smooth' ? 'mBorderHi' : 'g8');
+  K.label(id + '.v', x, y + h / 2, w - 2, o.fmt ? o.fmt(v) : String(v), mInk('ink', 'mPanel'), 'ui', 'right');
   K.region(x, y, w, h, { id, cursor: 'beam', tip: 'Type a value', cmd: o.cmd, args: o.args, get: o.get,
     click: () => { K.startEdit(id, { get: () => String(+(+o.get()).toPrecision(6)), set: t => { const n = K.parseNum(t, o.fmt) * (/\dK\s*$/i.test(t) ? 1000 : 1); if (isFinite(n)) { const q = clamp(n, o.min, o.max); if (q !== o.get()) o.set(q); } }, upper: false, max: 14, tip: 'Type a value', title: o.label || '' });
       window.S88Text.selectAll(/** @type {KitEdit} */ (K.edit)); } });
@@ -1534,12 +1557,95 @@ K.drawTip = () => {
   const w = Math.min(280, Math.max(...lines.map(l => G.tw(l, 'ui'))) + 14), th = lines.length * 14 + 8;
   let x = K.mouse.x + 18, y = K.mouse.y + 26;
   if (x + w > G.W - 4) x = K.mouse.x - w - 8; if (y + th > G.H - 4) y = K.mouse.y - th - 8;
-  G.fill(x + 3, y + 3, w, th, 'black'); G.fill(x, y, w, th, 'tip'); G.frame(x, y, w, th, 'ink');
-  lines.forEach((l, i) => G.text(x + 7, y + 4 + 7 + i * 14, l, i < n ? 'ink' : 'g5', 'ui'));
+  const sm = G.look === 'smooth';
+  if (!sm) G.fill(x + 3, y + 3, w, th, 'black');
+  G.rfill(x, y, w, th, sm ? 4 : 0, sm ? 'mCard' : 'tip');
+  G.rframe(x, y, w, th, sm ? 4 : 0, sm ? 'mBorderHi' : 'ink');
+  lines.forEach((l, i) => G.text(x + 7, y + 4 + 7 + i * 14, l, i < n ? (sm ? 'mInk' : 'ink') : (sm ? 'mMuted' : 'g5'), 'ui'));
 };
 
 // ======================================================================= cursors: pixel art, one logical pixel a dot
 K.drawCursor = () => { if (K.mouse.inside) G.pointer(K.cursor(), K.mouse.x, K.mouse.y, !!K.drag); }; // the pointers are drawn in icons.js
+
+// ======================================================================= 8-Component Unified Library
+// Every screen across PIXEL, MODERN (SMOOTH), and MOBILE (LO-RES) composes from these 8 canonical primitives:
+//   1. K.Shell   2. K.Panel   3. K.Action   4. K.Segment   5. K.Value   6. K.Select   7. K.Canvas   8. K.List
+K.CANONICAL = ['Shell', 'Panel', 'Action', 'Segment', 'Value', 'Select', 'Canvas', 'List'];
+/** @type {((r: Rect, title: string, icon: string | null | undefined, o?: any) => Rect & { hx: number; hw: number }) | null} */
+K.shellHook = null;
+
+/** 1. Shell: unified page header bar (Icon + Noun, Segment views, max 4 actions) */
+K.Shell = (/** @type {Rect} */ r, /** @type {string} */ title, /** @type {string | null | undefined} */ icon, /** @type {any} */ o = {}) => {
+  if (K.shellHook) return K.shellHook(r, title, icon, o);
+  return { x: r.x, y: r.y, w: r.w, h: r.h, hx: r.x, hw: r.w };
+};
+
+/** 2. Panel: ALL-CAPS noun header + optional owner colour stripe + up to 2 icon-only header actions */
+K.Panel = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h, /** @type {string | null | undefined} */ title, /** @type {any} */ o = {}) => {
+  const acts = /** @type {any[]} */ ((o.actions || []).filter(Boolean)).slice(0, 2);
+  const right = acts.length ? acts.length * 20 + 2 : (o.right || 0);
+  const inner = K.panel(x, y, w, h, title != null ? String(title).toUpperCase() : null, Object.assign({}, o, { right }));
+  if (title != null && acts.length) {
+    const th = G.look === 'smooth' ? 20 : 18;
+    let ax = x + w - 4;
+    for (const a of acts.slice().reverse()) {
+      ax -= 18;
+      K.Action(a.id || ('pnl.' + title + '.' + (a.cmd || a.icon)), ax, y + Math.floor((th - 14) / 2) + 1, 18, 14,
+        Object.assign({ form: 'icon', flat: true }, a));
+      ax -= 2;
+    }
+  }
+  return inner;
+};
+
+/** 3. Action: strict 3-form button grammar ('icon' | 'noun' | 'primary') — eliminates mixed NEW / ADD / + labels */
+K.Action = (/** @type {string} */ id, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h, /** @type {any} */ o = {}) => {
+  const form = o.form || (o.primary ? 'primary' : (!o.label && o.icon) ? 'icon' : 'noun');
+  const opts = Object.assign({}, o);
+  if (form === 'icon') { opts.label = ''; }
+  else if (form === 'primary') { opts.primary = true; opts.label = String(opts.label || 'APPLY').toUpperCase(); }
+  else if (opts.label) {
+    // Normalize creation/verb sprawl: "ADD NEW X" / "NEW X" -> concise noun when paired with a + icon
+    opts.label = String(opts.label).replace(/^ADD\s+NEW\s+/i, '').trim().toUpperCase();
+  }
+  return K.button(id, x, y, w, h, opts);
+};
+
+/** 4. Segment: recessed mutually-exclusive mode rail (2-5 options, all-text OR all-icon) */
+K.Segment = (/** @type {string} */ id, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h, /** @type {SegOpts} */ o) => {
+  const sm = G.look === 'smooth';
+  G.rfill(x - 1, y - 1, w + 2, h + 2, sm ? 4 : 0, sm ? 'mWell' : 'g3');
+  G.rframe(x - 1, y - 1, w + 2, h + 2, sm ? 4 : 0, sm ? 'mBorder' : 'ink');
+  K.seg(id, x + 1, y + 1, w - 2, h - 2, Object.assign({ gap: sm ? 2 : 1 }, o));
+};
+
+/** 5. Value: 3-column tabular parameter row [LABEL] [VISUAL BAR] [CLICK-TO-TYPE VALUE] */
+K.Value = (/** @type {string} */ id, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h, /** @type {SliderOpts} */ o) => K.slider(id, x, y, w, h, Object.assign({ typed: true }, o));
+
+/** 6. Select: fixed-label grouped dropdown for 6+ options (or menuButton when items supplied) */
+K.Select = (/** @type {string} */ id, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h, /** @type {any} */ o) => o.items ? K.menuButton(id, x, y, w, h, o) : K.pick(id, x, y, w, h, o);
+
+/** 7. Canvas: uniform 1px framed interactive display well with optional bottom tool strip & top-right Expand */
+K.Canvas = (/** @type {string} */ id, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h, /** @type {any} */ o = {}) => {
+  const sm = G.look === 'smooth';
+  const stripH = o.strip ? (sm ? 24 : 20) : 0, ch = Math.max(12, h - stripH);
+  G.rfill(x, y, w, ch, sm ? 4 : 0, o.bg || (sm ? 'mWell' : 'well'));
+  G.rframe(x, y, w, ch, sm ? 4 : 0, sm ? 'mBorder' : 'ink');
+  const inner = { x: x + 2, y: y + 2, w: Math.max(0, w - 4), h: Math.max(0, ch - 4) };
+  if (o.draw) o.draw(inner);
+  if (o.expand) {
+    K.Action(id + '.expand', x + w - 22, y + 4, 18, 14, Object.assign({ form: 'icon', icon: 'full', tip: 'Expand view' }, o.expand));
+  }
+  if (o.strip) {
+    G.fill(x, y + ch, w, stripH, sm ? 'mPanelHi' : 'g3');
+    G.fill(x, y + ch, w, 1, sm ? 'mBorder' : 'ink');
+    o.strip({ x: x + 4, y: y + ch + 2, w: Math.max(0, w - 8), h: stripH - 4 });
+  }
+  return inner;
+};
+
+/** 8. List: canonical structured scrollable row list at consistent rhythm */
+K.List = (/** @type {string} */ id, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h, /** @type {ListOpts} */ o) => K.list(id, x, y, w, h, Object.assign({ rowH: G.mode === 'lores' ? 28 : G.look === 'smooth' ? 24 : K.ROW }, o));
 
 // ======================================================================= formats
 K.pct = window.S88C.fmt.pct;

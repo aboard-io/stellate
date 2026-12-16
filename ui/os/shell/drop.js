@@ -118,11 +118,12 @@ V.drawDrop = () => {
   if (!V.dropShowing()) return;
   const W = G.W, H = G.H, lo = G.mode === 'lores';
   G.dither(0, 0, W, H, 'black', null);
-  const w = lo ? 220 : 420, h = lo ? 64 : 120, x = Math.round((W - w) / 2), y = Math.round((H - h) / 2);
-  G.fill(x + 3, y + 3, w, h, 'black'); G.fill(x, y, w, h, 'face'); G.frame(x, y, w, h, 'ink'); G.frame(x + 4, y + 4, w - 8, h - 8, 'select', 2);
+  const w = lo ? 220 : 420, h = lo ? 64 : 120, x = Math.round((W - w) / 2), y = Math.round((H - h) / 2), sm = G.look === 'smooth';
+  if (!sm) G.fill(x + 3, y + 3, w, h, 'black');
+  G.rfill(x, y, w, h, sm ? 6 : 0, sm ? 'mCard' : 'face'); G.rframe(x, y, w, h, sm ? 6 : 0, sm ? 'mBorderHi' : 'ink'); G.rframe(x + 4, y + 4, w - 8, h - 8, sm ? 4 : 0, 'select', 2);
   const n = /** @type {{ n: number }} */ (V.drop).n; // (showing: there is one)
-  G.ctext(x, y + h * 0.42, w, 'DROP TO LOAD', 'ink', 'title');
-  G.ctext(x, y + h * 0.72, w, n > 1 ? 'THE FIRST SONG OF ' + n + ' FILES' : lo ? 'A FLOPPY, A SONG OR A SAMPLE' : 'A FLOPPY PNG, A SONG (.JSON) OR A SAMPLE (.WAV)', 'g4', lo ? 'small' : 'ui');
+  K.label('drop.head', x, y + h * 0.42, w, 'DROP TO LOAD', 'ink', 'title', 'center');
+  K.label('drop.sub', x, y + h * 0.72, w, n > 1 ? 'THE FIRST SONG OF ' + n + ' FILES' : lo ? 'A FLOPPY, A SONG OR A SAMPLE' : 'A FLOPPY PNG, A SONG (.JSON) OR A SAMPLE (.WAV)', 'g4', lo ? 'small' : 'ui', 'center');
 };
 
 // ======================================================================= a browser's drag and drop (and the plugin's web view)

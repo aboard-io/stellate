@@ -412,9 +412,9 @@ function position(set, d, op, plays, live, x, y, w) {
   // the heard position (the engine's tablePos, or the morph played here) as a thin white mark on each bar: what moves
   const heard = [0, 1, 2].map(a => d[a] > 1 ? live[a] / (d[a] - 1) * 127 : 0);
   axes.forEach(([key, lab, a], i) => {
-    const sy = r.y + i * K.ROW;
-    K.slider('tb.' + key, r.x, sy, r.w, K.H, Object.assign(C.bind('op.value', { k: U.op, key }), { label: G.fit(lab, 70, 'ui'), lw: 74, vw: 28, min: 0, max: 127, def: 0, col: ['mR', 'mG', 'mB'][a], tip: name[0] + name.slice(1).toLowerCase() + ', ' + lab + ' (' + 'XYZ'[a] + '). The white mark is where it plays' }));
-    const sx = r.x + 74, sw = r.w - 74 - 32, mx = Math.round(sx + 1 + (sw - 2) * clamp(heard[a], 0, 127) / 127); G.fill(mx - 2, sy + 1, 1, 16, 'ink'); G.fill(mx - 1, sy + 1, 2, 16, 'white'); G.fill(mx + 1, sy + 1, 1, 16, 'ink'); // (heard: the white mark)
+    const sy = r.y + i * K.ROW, lw = 74;
+    K.slider('tb.' + key, r.x, sy, r.w, K.H, Object.assign(C.bind('op.value', { k: U.op, key }), { label: G.fit(lab, 70, 'ui'), lw, vw: 28, min: 0, max: 127, def: 0, col: ['mR', 'mG', 'mB'][a], tip: name[0] + name.slice(1).toLowerCase() + ', ' + lab + ' (' + 'XYZ'[a] + '). The white mark is where it plays' }));
+    const sx = r.x + lw, sw = r.w - lw - 32, mx = Math.round(sx + 1 + (sw - 2) * clamp(heard[a], 0, 127) / 127); G.fill(mx - 2, sy + 1, 1, 16, 'ink'); G.fill(mx - 1, sy + 1, 2, 16, 'white'); G.fill(mx + 1, sy + 1, 1, 16, 'ink'); // (heard: the white mark)
   });
   K.button('tb.ncube', r.x, r.y + axes.length * K.ROW, r.w, K.H, { cmd: 'table.newCube', iconSize: 16, label: 'NEW CUBE' });
   return h;

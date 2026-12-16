@@ -35,8 +35,9 @@ V.insertStrip=(id,it,x,y,w,selected,remove=false)=>{
   const width=right-x-19-(keyed?3:0);
   G.fill(x+2,y,w-4,15,off?'g10':COL[it.type] || 'g8');
   G.frame(x+2,y,w-4,15,selected?'white':'black');
-  G.icon(icon,x+3,y+1,'ink');
-  K.elide(id,x+16,y+8,width,G.tw(name,'small')<=width?name:SHORT[it.type] || name,off?'g4':'ink','small');
+  const pillInk = off ? 'g4' : (G.look === 'smooth' ? 'black' : 'ink');
+  G.icon(icon,x+3,y+1,pillInk);
+  K.elide(id,x+16,y+8,width,G.tw(name,'small')<=width?name:SHORT[it.type] || name,pillInk,'small');
   if (keyed) G.fill(right-5,y+3,2,9,'white');
 };
 // An insert's SETTING cube (docs/CUBE.md, "Kernel cubes"; os/app/mix.js App.fxAxes): its three settings the point, each

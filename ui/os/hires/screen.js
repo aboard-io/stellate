@@ -40,19 +40,27 @@ const HDR = 26, HB = 18;
 V.header = (/** @type {Rect} */ r, /** @type {string} */ title, /** @type {string | null | undefined} */ icon, /** @type {any} */ o) => {
   if (o == null || typeof o === 'string') o = { col: o };
   const col = o.col;
+  const sm = G.look === 'smooth';
   V.headerCol = col || 'g2';
-  G.fill(r.x, r.y, r.w, HDR, col || 'g2');
-  G.fill(r.x, r.y + HDR, r.w, 1, 'ink');
+  if (sm) {
+    G.fill(r.x, r.y, r.w, HDR, 'mPanel');
+    if (col && col !== 'g2' && col !== 'g3') G.fill(r.x, r.y, 4, HDR, col);
+    G.fill(r.x, r.y + HDR, r.w, 1, 'mBorder');
+  } else {
+    G.fill(r.x, r.y, r.w, HDR, col || 'g2');
+    G.fill(r.x, r.y + HDR, r.w, 1, 'ink');
+  }
   const by = r.y + (HDR - HB) / 2;
   let x = r.x;
   if (o.back) { K.button('hdr.back', x + 4, by, 22, HB, { cmd: 'go.' + o.back, label: '', tip: 'Back to ' + String((V.page(o.back) || {}).name || o.back) }); x += 24; }
-  if (icon) G.icon(icon, x + 8, r.y + 1, 'white', col ? 'white' : 'amber', 24);
+  const icoAcc = sm ? (col && col !== 'g2' ? col : 'mAccent') : (col ? 'white' : 'amber');
+  if (icon) G.icon(icon, x + 8, r.y + 1, sm ? 'mInk' : 'white', icoAcc, 24);
   const tx = x + (icon ? 38 : 10), tw = Math.min(180, Math.ceil(G.tw(title, 'title')));
-  K.label('hdr:' + title, tx, r.y + 13, 180, title, 'white', 'title');
+  K.label('hdr:' + title, tx, r.y + 13, 180, title, sm ? 'mInk' : 'white', 'title');
   x = tx + tw + 12;
   if (o.views && o.views.length) {
     const items = o.views.map((/** @type {any} */ v) => Object.assign({}, v, { w: v.w || Math.ceil(G.tw(String(v.label || ''), 'ui')) + (v.icon ? 30 : 16) })), total = items.reduce((/** @type {number} */ a, /** @type {any} */ v) => a + v.w + 2, -2);
-    K.tabs('hdr.views', x, by, total, HB, items, { col: o.viewCol || 'amber', ink: 'ink' });
+    K.tabs('hdr.views', x, by, total, HB, items, { col: o.viewCol || (sm ? (col && col !== 'g2' ? col : 'mAccent') : 'amber'), ink: 'ink' });
     x += total + 12;
   }
   // the actions, from the right; what does not fit, and any past five, under MORE
@@ -72,6 +80,7 @@ V.header = (/** @type {Rect} */ r, /** @type {string} */ title, /** @type {strin
   }
   return { x: r.x, y: r.y + HDR + 6, w: r.w, h: r.h - HDR - 6, hx: x, hw: Math.max(0, ax - x) };
 };
+K.shellHook = V.header;
 
 
 // (V.presetOps: the core's, os/app/common.js)
