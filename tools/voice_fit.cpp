@@ -70,6 +70,10 @@ struct Acc {
     static size_t il(int s, int p, int sl) { return (size_t(s) * NP + size_t(p)) * NS + size_t(sl); }
 };
 
+// (the harmonic's reach on the envelope's grid, a share of the harmonics' spacing in ERB; and the grid's last smoothing)
+const double gKernel = getenv("FIT_KERNEL") ? std::atof(getenv("FIT_KERNEL")) : 0.75;
+const bool gSmooth = getenv("FIT_NO_SMOOTH") == nullptr;
+
 struct TestNote { int singer, type, vowel, slice; double f0; std::vector<double> L; };
 
 // the frames of one recording into the accumulators (training) or its notes into test notes
@@ -127,7 +131,7 @@ void takeFile(const std::string& path, int si, int slice, bool test, Acc& A, std
                     if (f > 10000) break;
                     const double L = van::db(std::norm(fr.h[k]) / 2 / Pt) - 10 * std::log10(fr.f0 / 100);
                     const double ek = van::erbNum(f), sp = van::erbNum(f + fr.f0 / 2) - van::erbNum(std::max(1.0, f - fr.f0 / 2));
-                    const double hw = std::max(0.25, 0.75 * sp);
+                    const double hw = std::max(0.25, gKernel * sp);
                     for (int g = 0; g < NE; ++g) {
                         const double d = std::fabs(gridErb(g) - ek);
                         if (d >= hw) continue;
@@ -178,6 +182,38 @@ void formantsOfEnv(const float* env, float* out) {
     for (int i = n; i < 4; ++i) out[i] = std::max(def[i], (i ? out[i - 1] : 0.f) + 400);
 }
 
+// the peaks found (up to 4, over 200 Hz, 300 Hz apart) and their count
+int peaksOfEnv(const float* env, float* out) {
+    int n = 0;
+    double last = 0;
+    for (int g = 1; g < NE - 1 && n < 4; ++g) {
+        const double f = van::erbHz(gridErb(g));
+        if (f < 200) continue;
+        if (env[g] > env[g - 1] && env[g] >= env[g + 1] && f - last > 300) { out[n++] = float(f); last = f; }
+    }
+    return n;
+}
+// an envelope's value at f Hz (on its grid, linear)
+double envAtHz(const float* env, double f) {
+    const double u = std::clamp((van::erbNum(f) - E0) / (E1 - E0) * (NE - 1), 0.0, double(NE - 1) - 1e-6);
+    const int g = int(u);
+    return env[g] + (env[g + 1] - env[g]) * (u - g);
+}
+// the peak-to-valley contrast (dB): F1 and F2 each over the lowest point between it and the next formant
+double contrastOf(const float* env, const float* F) {
+    double c = 0;
+    for (int i = 0; i < 2; ++i) {
+        double lo = 1e9;
+        for (int q = 0; q <= 20; ++q) lo = std::min(lo, envAtHz(env, F[i] + (F[i + 1] - F[i]) * q / 20.0));
+        c += envAtHz(env, F[i]) - lo;
+    }
+    return c / 2;
+}
+// (the contrast report: individual singers' envelopes, the plain average, the formant-aligned average; per type)
+struct Contrast { double ind = 0, avg = 0, ali = 0; int ni = 0, na = 0; double fs[3] = {}; int nfs[3] = {}; };
+Contrast gContrast[NT];
+bool gAlign = getenv("FIT_NO_ALIGN") == nullptr, gContrastOn = false;
+
 // in: which singers count (null: all)
 void build(const Acc& A, const std::vector<bool>* use, Table& T) {
     for (int t = 0; t < NT; ++t) {
@@ -187,15 +223,25 @@ void build(const Acc& A, const std::vector<bool>* use, Table& T) {
                     double wsum = 0;
                     float* e = T.env[t][v][p][sl];
                     std::vector<double> num(NE, 0), den(NE, 0), nn(NB, 0), nd(NB, 0);
+                    std::vector<std::array<float, NE>> ind; // (each singer's own envelope, filled and normalised)
                     for (int s = 0; s < NSG; ++s) {
                         if (SINGERS[s].type != t || (use && !(*use)[size_t(s)])) continue;
                         // (each singer weighs the same, however much they sang near this note)
                         double sw = 0;
                         for (int g = 0; g < NE; ++g) sw += A.ew[Acc::ie(s, v, p, sl, g)];
                         if (sw < 20) continue; // (a singer who sang only a moment near this note: left out)
-                        for (int g = 0; g < NE; ++g) { num[size_t(g)] += A.e[Acc::ie(s, v, p, sl, g)] / sw * NE; den[size_t(g)] += A.ew[Acc::ie(s, v, p, sl, g)] / sw * NE; }
+                        for (int g = 0; g < NE; ++g) { const double w = A.ew[Acc::ie(s, v, p, sl, g)]; if (w <= 0) continue; num[size_t(g)] += A.e[Acc::ie(s, v, p, sl, g)] / w * w / sw * NE; den[size_t(g)] += w / sw * NE; }
                         for (int b = 0; b < NB; ++b) { const double w = A.nw[Acc::in(s, v, p, sl, b)]; if (w > 0) { nn[size_t(b)] += A.n[Acc::in(s, v, p, sl, b)] / w; nd[size_t(b)] += 1; } }
                         wsum += 1;
+                        std::array<float, NE> es;
+                        int first = -1;
+                        for (int g = 0; g < NE; ++g) { const double w = A.ew[Acc::ie(s, v, p, sl, g)]; if (w > 0.05 * sw / NE) { es[size_t(g)] = float(A.e[Acc::ie(s, v, p, sl, g)] / w); if (first < 0) first = g; } else es[size_t(g)] = NAN; }
+                        if (first < 0) continue;
+                        for (int g = 0; g < first; ++g) es[size_t(g)] = es[size_t(first)];
+                        for (int g = first + 1; g < NE; ++g) if (std::isnan(es[size_t(g)])) { int h = g; while (h < NE && std::isnan(es[size_t(h)])) ++h; for (int q = g; q < h; ++q) es[size_t(q)] = h < NE ? es[size_t(g - 1)] + (es[size_t(h)] - es[size_t(g - 1)]) * float(q - g + 1) / float(h - g + 1) : es[size_t(g - 1)]; g = h; }
+                        const float mx = *std::max_element(es.begin(), es.end());
+                        for (float& x : es) x -= mx;
+                        ind.push_back(es);
                     }
                     // (an entry needs two singers, where the type has two to give: one singer at the edge of their range
                     // is a strained note or a tracking slip, and the nearest node with two is the better guess)
@@ -209,9 +255,59 @@ void build(const Acc& A, const std::vector<bool>* use, Table& T) {
                     if (first < 0) { T.have[t][v][p][sl] = false; continue; }
                     for (int g = 0; g < first; ++g) e[g] = e[first];
                     for (int g = first + 1; g < NE; ++g) if (std::isnan(e[g])) { int h = g; while (h < NE && std::isnan(e[h])) ++h; for (int q = g; q < h; ++q) e[q] = h < NE ? e[g - 1] + (e[h] - e[g - 1]) * float(q - g + 1) / float(h - g + 1) : e[g - 1]; g = h; }
+                    // FORMANT-ALIGNED: the singers' formants found in each one's own envelope, their median the entry's
+                    // formants, and each singer's envelope warped (piecewise linear in Hz through the formants) so its
+                    // formants land there before the average. A plain average of singers whose formants sit apart
+                    // flattens the peaks and fills the valleys: a voice like nobody's
+                    if (gAlign && ind.size() >= 2) {
+                        std::vector<std::array<float, 4>> Fs;
+                        std::vector<int> nf;
+                        for (auto& es : ind) { std::array<float, 4> f {}; nf.push_back(peaksOfEnv(es.data(), f.data())); Fs.push_back(f); }
+                        float Tm[4];
+                        for (int i = 0; i < 4; ++i) {
+                            std::vector<float> v4;
+                            for (size_t q = 0; q < ind.size(); ++q) if (nf[q] > i) v4.push_back(Fs[q][size_t(i)]);
+                            if (v4.size() < 2) { Tm[i] = NAN; continue; }
+                            std::sort(v4.begin(), v4.end());
+                            Tm[i] = v4[v4.size() / 2];
+                        }
+                        // (the formants used: those the median found, in order; a singer's own matched to each, if near)
+                        std::vector<double> acc(NE, 0);
+                        for (size_t q = 0; q < ind.size(); ++q) {
+                            std::vector<std::pair<double, double>> knots { { 0, 0 } }; // (target Hz -> the singer's Hz)
+                            for (int i = 0; i < 4; ++i) {
+                                if (std::isnan(Tm[i]) || nf[q] <= i) continue;
+                                const double fs = Fs[q][size_t(i)];
+                                if (fs < Tm[i] / 1.35 || fs > Tm[i] * 1.35 || fs <= knots.back().second || Tm[i] <= knots.back().first) continue;
+                                knots.push_back({ Tm[i], fs });
+                            }
+                            knots.push_back({ 10000, 10000 });
+                            for (int g = 0; g < NE; ++g) {
+                                const double f = van::erbHz(gridErb(g));
+                                size_t k = 1;
+                                while (k + 1 < knots.size() && f > knots[k].first) ++k;
+                                const auto a = knots[k - 1], b = knots[k];
+                                const double fw = b.first > a.first ? a.second + (f - a.first) * (b.second - a.second) / (b.first - a.first) : f;
+                                acc[size_t(g)] += envAtHz(ind[q].data(), fw) / double(ind.size());
+                            }
+                        }
+                        if (gContrastOn) {
+                            // (the contrast at the median formants: each singer's at its own, the plain average's, the aligned's)
+                            float tf[4]; peaksOfEnv(e, tf); // (the plain average's own peaks)
+                            float fa[4]; std::vector<float> ea(acc.begin(), acc.end());
+                            if (peaksOfEnv(ea.data(), fa) >= 3 && peaksOfEnv(e, tf) >= 3) {
+                                gContrast[t].avg += contrastOf(e, tf); gContrast[t].ali += contrastOf(ea.data(), fa); ++gContrast[t].na;
+                                for (size_t q = 0; q < ind.size(); ++q) if (nf[q] >= 3) { gContrast[t].ind += contrastOf(ind[q].data(), Fs[q].data()); ++gContrast[t].ni; }
+                                // (the singers' formants about the median: the between-singer scatter, as a log ratio)
+                                if (p >= 1 && p <= 4 && sl == 1)
+                                    for (size_t q = 0; q < ind.size(); ++q) for (int i = 0; i < 3; ++i) if (nf[q] > i && !std::isnan(Tm[i])) { const double r = std::log(Fs[q][size_t(i)] / Tm[i]); if (std::fabs(r) < 0.3) { gContrast[t].fs[i] += r * r; ++gContrast[t].nfs[i]; } }
+                            }
+                        }
+                        for (int g = 0; g < NE; ++g) e[g] = float(acc[size_t(g)]);
+                    }
                     // (smoothed lightly along the grid: three points)
                     float sm[NE];
-                    for (int g = 0; g < NE; ++g) sm[g] = (e[std::max(0, g - 1)] + 2 * e[g] + e[std::min(NE - 1, g + 1)]) / 4;
+                    for (int g = 0; g < NE; ++g) sm[g] = gSmooth ? (e[std::max(0, g - 1)] + 2 * e[g] + e[std::min(NE - 1, g + 1)]) / 4 : e[g];
                     const float mx = *std::max_element(sm, sm + NE);
                     for (int g = 0; g < NE; ++g) e[g] = std::max(-63.5f, sm[g] - mx);
                     for (int b = 0; b < NB; ++b) T.noise[t][v][p][sl][b] = nd[size_t(b)] > 0 ? float(nn[size_t(b)] / nd[size_t(b)]) : -60.f;
@@ -316,7 +412,7 @@ std::vector<double> resample(const TestNote& b, double f0, int K) {
 }
 
 // ------------------------------------------------------------------ the vibrato and the harmonics' AM, measured
-struct Vib { std::vector<double> rate, ext, extCv, rateCv, onset, am; };
+struct Vib { std::vector<double> rate, ext, extCv, rateCv, onset, am, amC; };
 void vibratoOfX(const std::vector<float>& x, double sr, Vib& V, std::mutex& mu);
 void vibratoOf(const std::string& path, Vib& V, std::mutex& mu) {
     std::vector<float> x; double sr;
@@ -372,7 +468,30 @@ void vibratoOfX(const std::vector<float>& x, double sr, Vib& V, std::mutex& mu) 
                         am += 2 * std::sqrt(2.0) * std::sqrt(var); ++na;
                     }
                 }
+                // (and the common part: the harmonics' mean level, dB, regressed the same way: the level's own swing,
+                // the source's, against each harmonic's sweep through the envelope)
+                double amC = NAN;
+                {
+                    double sxx = 0, syy = 0, sxy = 0, sxL = 0, syL = 0; int n = 0;
+                    for (size_t q = j + 40; q + 10 < k; ++q) {
+                        double m = 0; int nm = 0;
+                        for (const auto& L : amL) if (!std::isnan(L[q])) { m += L[q]; ++nm; }
+                        if (nm < 5) continue;
+                        m /= nm;
+                        const size_t r = q - j;
+                        if (r == 0 || r + 1 >= d.size()) continue;
+                        const double xa = d[r], xb = (d[r + 1] - d[r - 1]) / 2 * 6;
+                        sxx += xa * xa; syy += xb * xb; sxy += xa * xb; sxL += xa * m; syL += xb * m; ++n;
+                    }
+                    const double det = sxx * syy - sxy * sxy;
+                    if (n > 50 && det > 0) {
+                        const double ba = (sxL * syy - syL * sxy) / det, bb = (syL * sxx - sxL * sxy) / det;
+                        amC = 2 * std::sqrt(2.0) * std::sqrt((ba * ba * sxx + 2 * ba * bb * sxy + bb * bb * syy) / n);
+                        amC *= ba < 0 ? -1 : 1; // (signed: + the level up with the pitch, - against it)
+                    }
+                }
                 std::lock_guard<std::mutex> lk(mu);
+                if (!std::isnan(amC)) V.amC.push_back(amC);
                 V.rate.push_back(mean(rates)); V.ext.push_back(mean(exts)); V.extCv.push_back(cv(exts)); V.rateCv.push_back(cv(rates)); V.onset.push_back(onset);
                 if (na) V.am.push_back(am / na);
             }
@@ -453,6 +572,27 @@ void writeHeader(const Table& T, const std::string& path) {
     o << "} // namespace s88::sung\n";
 }
 
+// the singers' vibrato, per type: the vibrato scales and the forte long tones
+void vibTable(const std::string& root) {
+    // ---- the vibrato, per type: the vibrato scales and the forte long tones
+    std::printf("\n| type | vibrato runs | rate Hz | extent cents | extent CV cycle to cycle | rate CV | onset s | harmonic AM dB p-p (H1..10) | AM per 100 cents | common AM dB p-p (signed: + with the pitch) |\n|---|---|---|---|---|---|---|---|---|---|\n");
+    for (int t = 0; t < NT; ++t) {
+        std::vector<std::string> files;
+        for (int s = 0; s < NSG; ++s) {
+            if (SINGERS[s].type != t) continue;
+            const std::string d = root + "/" + SINGERS[s].dir;
+            for (const auto& f : listWavs(d + "/scales/vibrato")) files.push_back(f);
+            for (const auto& f : listWavs(d + "/long_tones/forte")) files.push_back(f);
+        }
+        Vib V;
+        std::mutex vm;
+        parallel(files.size(), [&](size_t i) { vibratoOf(files[i], V, vm); });
+        auto mean = [](const std::vector<double>& v) { double s = 0; for (double x : v) s += x; return v.empty() ? NAN : s / double(v.size()); };
+        auto sd = [&](const std::vector<double>& v) { const double m = mean(v); double s = 0; for (double x : v) s += (x - m) * (x - m); return v.empty() ? NAN : std::sqrt(s / double(v.size())); };
+        std::printf("| %s | %zu | %.2f (SD %.2f) | %.0f (SD %.0f) | %.2f | %.3f | %.2f | %.1f | %.1f | %.1f |\n", TYPE_NAME[t], V.rate.size(), mean(V.rate), sd(V.rate), mean(V.ext), sd(V.ext), mean(V.extCv), mean(V.rateCv), mean(V.onset), mean(V.am), mean(V.am) / mean(V.ext) * 100, mean(V.amC));
+    }
+}
+
 int fit(const std::string& root, const std::string& outH) {
     const auto J = jobsOf(root);
     std::printf("%zu files\n", J.size());
@@ -463,7 +603,16 @@ int fit(const std::string& root, const std::string& outH) {
     parallel(J.size(), [&](size_t i) { takeFile(J[i].path, J[i].singer, J[i].slice, J[i].test, A, notes, mu); if (++done % 200 == 0) { std::fprintf(stderr, "  %d/%zu\n", done.load(), J.size()); } });
     std::sort(notes.begin(), notes.end(), [](const TestNote& a, const TestNote& b) { return std::tie(a.singer, a.vowel, a.slice, a.f0) < std::tie(b.singer, b.vowel, b.slice, b.f0); });
     static Table T;
+    gContrastOn = true;
     build(A, nullptr, T);
+    gContrastOn = false;
+    std::printf("\n| type | contrast, singers' own envelopes dB | plain average | formant-aligned average | between-singer formant SD: F1 / F2 / F3 (%%) |\n|---|---|---|---|---|\n");
+    for (int t = 0; t < NT; ++t) {
+        const Contrast& C = gContrast[t];
+        // (the plain average's contrast: rebuilt without the alignment for the report)
+        std::printf("| %s | %.1f | %.1f | %.1f | %.1f / %.1f / %.1f |\n", TYPE_NAME[t], C.ni ? C.ind / C.ni : NAN, C.na ? C.avg / C.na : NAN, C.na ? C.ali / C.na : NAN,
+                    100 * std::sqrt(C.fs[0] / std::max(1, C.nfs[0])), 100 * std::sqrt(C.fs[1] / std::max(1, C.nfs[1])), 100 * std::sqrt(C.fs[2] / std::max(1, C.nfs[2])));
+    }
     writeHeader(T, outH);
     std::printf("wrote %s; %zu held-out notes (long tones)\n", outH.c_str(), notes.size());
     // ---- held out: each singer left out in turn, the type's table without them against their long tones; the yardstick
@@ -504,23 +653,7 @@ int fit(const std::string& root, const std::string& outH) {
         for (int sl = 0; sl < 3; ++sl) { double s = 0; for (double x : perSl[sl]) s += x; std::printf("%s %.2f  ", SLICE_NAME[sl], perSl[sl].empty() ? NAN : s / double(perSl[sl].size())); }
         std::printf("| | | |\n");
     }
-    // ---- the vibrato, per type: the vibrato scales and the forte long tones
-    std::printf("\n| type | vibrato runs | rate Hz | extent cents | extent CV cycle to cycle | rate CV | onset s | harmonic AM dB p-p (H1..10) | AM per 100 cents |\n|---|---|---|---|---|---|---|---|---|\n");
-    for (int t = 0; t < NT; ++t) {
-        std::vector<std::string> files;
-        for (int s = 0; s < NSG; ++s) {
-            if (SINGERS[s].type != t) continue;
-            const std::string d = root + "/" + SINGERS[s].dir;
-            for (const auto& f : listWavs(d + "/scales/vibrato")) files.push_back(f);
-            for (const auto& f : listWavs(d + "/long_tones/forte")) files.push_back(f);
-        }
-        Vib V;
-        std::mutex vm;
-        parallel(files.size(), [&](size_t i) { vibratoOf(files[i], V, vm); });
-        auto mean = [](const std::vector<double>& v) { double s = 0; for (double x : v) s += x; return v.empty() ? NAN : s / double(v.size()); };
-        auto sd = [&](const std::vector<double>& v) { const double m = mean(v); double s = 0; for (double x : v) s += (x - m) * (x - m); return v.empty() ? NAN : std::sqrt(s / double(v.size())); };
-        std::printf("| %s | %zu | %.2f (SD %.2f) | %.0f (SD %.0f) | %.2f | %.3f | %.2f | %.1f | %.1f |\n", TYPE_NAME[t], V.rate.size(), mean(V.rate), sd(V.rate), mean(V.ext), sd(V.ext), mean(V.extCv), mean(V.rateCv), mean(V.onset), mean(V.am), mean(V.am) / mean(V.ext) * 100);
-    }
+    vibTable(root);
     // ---- the tables' level by slice (dB re mid, mean over nodes) and the breath (noise re harmonics, all bands)
     std::printf("\n| type | pp dB | ff dB | breathy dB | belt dB | HNR pp | HNR mid | HNR ff | HNR breathy | HNR belt |\n|---|---|---|---|---|---|---|---|---|---|\n");
     for (int t = 0; t < NT; ++t) {
@@ -535,6 +668,23 @@ int fit(const std::string& root, const std::string& outH) {
     }
     return 0;
 }
+// HNR over the bands (80 Hz .. 10 kHz) and above 2 kHz (2 .. 8 kHz: where a breathy voice is heard as air), mean dB over
+// the voiced frames within 15 dB of the loudest, from t0 to t1
+std::pair<double, double> hnrOf(const van::Analysis& A, double t0 = 0, double t1 = 1e9) {
+    static const van::Bands B(44100);
+    double pk = 0;
+    for (const van::Frame& F : A.fr) if (F.voiced) pk = std::max(pk, F.rms);
+    double sa = 0, sh = 0; int n = 0;
+    for (const van::Frame& F : A.fr) {
+        if (!F.voiced || F.t < t0 || F.t > t1 || F.rms < pk * 0.18 || F.h.empty()) continue;
+        double hh = 0, nh = 0;
+        for (size_t k = 0; k < F.h.size(); ++k) { const double f = double(k + 1) * F.f0; if (f >= 2000 && f < 8000) hh += std::norm(F.h[k]) / 2; }
+        for (int b = 0; b < van::NB; ++b) { const double c = std::sqrt(B.lo[b] * B.hi[b]); if (c >= 2000 && c < 8000) nh += F.np[b]; }
+        sa += F.hnr(); sh += van::db(hh) - van::db(nh); ++n;
+    }
+    return { n ? sa / n : NAN, n ? sh / n : NAN };
+}
+
 // the engines at the long tones' notes, against every singer of the type there (the same distance as the tables')
 std::vector<double> engineNote(int engine, int type, int vowel, int slice, int midi, const WaveSet* cube) {
     const double sr = 44100;
@@ -582,6 +732,7 @@ int eval(const std::string& root, const std::string& ui) {
     { const std::string tj = readFileS(ui + "/tables.json"), tw = readFileS(ui + "/tables.wav"); if (!tj.empty()) rom = loadTableRom(tj, reinterpret_cast<const uint8_t*>(tw.data()), tw.size()); }
     const WaveSet* cube = rom ? rom->find("SUNG VOWEL CUBE") : nullptr;
     if (cube) cube->ensure();
+    if (getenv("EVAL_VIB_ONLY")) { vibTable(root); goto vib; }
     std::printf("%zu long-tone notes; engines sung at each type's notes, distance to every singer of the type on the same vowel, slice and note\n", notes.size());
     std::printf("\n| type | CUBE (default), dB | KLATT, dB | SUNG, dB | real singer vs real singer, dB |\n|---|---|---|---|---|\n");
     for (int t = 0; t < NT; ++t) {
@@ -608,8 +759,50 @@ int eval(const std::string& root, const std::string& ui) {
         for (auto& g : groups) for (size_t a = 0; a < g.second.size(); ++a) for (size_t b = 0; b < g.second.size(); ++b) if (a != b) { const TestNote& x = *g.second[a]; const double q = dist(x.L, resample(*g.second[b], x.f0, int(x.L.size())), x.f0); if (!std::isnan(q)) { dp += q; ++np; } }
         std::printf("| %s | %.2f | %.2f | %.2f | %.2f |\n", TYPE_NAME[t], d[0] / std::max(1, nd[0]), d[1] / std::max(1, nd[1]), d[2] / std::max(1, nd[2]), dp / std::max(1, np));
     }
+    // HNR by style: the singers' scales on AH (slow piano, straight, slow forte, breathy, belt), and the engines on AH at
+    // each type's middle, read by the same analysis. Each cell: all bands / above 2 kHz
+    std::printf("\n| type | voice | HNR pp | HNR mid | HNR ff | HNR breathy | HNR belt |\n|---|---|---|---|---|---|---|\n");
+    for (int t = 0; t < NT; ++t) {
+        static const char* const DIR[NS] = { "scales/slow_piano", "scales/straight", "scales/slow_forte", "scales/breathy", "scales/belt" };
+        std::printf("| %s | singers |", TYPE_NAME[t]);
+        for (int sl = 0; sl < NS; ++sl) {
+            std::vector<std::string> files;
+            for (int si = 0; si < NSG; ++si) if (SINGERS[si].type == t) for (const auto& f : listWavs(root + "/" + SINGERS[si].dir + "/" + DIR[sl])) if (f.find("_a.wav") != std::string::npos) files.push_back(f);
+            std::vector<std::pair<double, double>> r(files.size(), { NAN, NAN });
+            parallel(files.size(), [&](size_t i) { std::vector<float> x; double sr; if (van::readWav(files[i], x, sr)) r[i] = hnrOf(van::analyse(x, sr)); });
+            double a = 0, h = 0; int n = 0;
+            for (auto& q : r) if (!std::isnan(q.first) && !std::isnan(q.second)) { a += q.first; h += q.second; ++n; }
+            std::printf(" %.1f / %.1f |", n ? a / n : NAN, n ? h / n : NAN);
+        }
+        std::printf("\n");
+        for (int e : { int(SE_CUBE), int(SE_SUNG) }) {
+            std::printf("| %s | %s |", TYPE_NAME[t], e == SE_CUBE ? "CUBE" : "SUNG");
+            for (int sl = 0; sl < NS; ++sl) {
+                const double sr = 44100;
+                Seg seg[1]; phoneme("AA", seg[0]); seg[0].dur = 1e6f;
+                static Choir ch; ch = Choir();
+                ChoirSetup su; su.voiceType = t; su.note = int(NODE0[t]) + 12;
+                su.vel = sl == 0 ? 40.f / 127 : sl == 2 || sl == 4 ? 1.f : 100.f / 127;
+                su.style = sl == 3 ? SS_INTIMATE : sl == 4 ? SS_BELT : SS_CLASSICAL;
+                for (int& x : su.engines) x = e;
+                ch.start(seg, 1, 0, false, su, sr);
+                ChoirCtl c; c.hz = 440 * std::exp2((su.note - 69) / 12.0); c.len = Choir::lenOfType(t); c.cube = cube; c.vel = su.vel;
+                c.vibDepth = 0;
+                if (sl == 3) c.breath = 0.6f;
+                if (sl == 4) c.effort = 80;
+                for (int& x : c.engines) x = e;
+                std::vector<float> y(size_t(2.4 * sr));
+                for (size_t i = 0; i < y.size(); i += 32) { ch.control(32, c); for (size_t q = i; q < std::min(y.size(), i + 32); ++q) { float L, R; ch.run(0, L, R); y[q] = 0.5f * (L + R); } }
+                const auto q = hnrOf(van::analyse(y, sr), 0.6, 2.2);
+                std::printf(" %.1f / %.1f |", q.first, q.second);
+            }
+            std::printf("\n");
+        }
+    }
+    if (getenv("EVAL_HNR_ONLY")) return 0;
+vib:
     // the harmonics' AM through a vibrato: each engine on AH at the type's middle, a vibrato of about the singers' extent
-    std::printf("\n| type | engine | vibrato extent cents | rate Hz | harmonic AM dB p-p (H1..10) | AM per 100 cents |\n|---|---|---|---|---|---|\n");
+    std::printf("\n| type | engine | vibrato extent cents | rate Hz | extent CV | rate CV | harmonic AM dB p-p (H1..10) | AM per 100 cents | common AM dB p-p (signed: + with the pitch) |\n|---|---|---|---|---|---|---|---|---|\n");
     for (int t = 0; t < NT; ++t)
         for (int e : { int(SE_CUBE), int(SE_KLATT), int(SE_SUNG) }) {
             const double sr = 44100;
@@ -619,20 +812,366 @@ int eval(const std::string& root, const std::string& ui) {
             for (int& x : su.engines) x = e;
             ch.start(seg, 1, 0, false, su, sr);
             ChoirCtl c; c.hz = 440 * std::exp2((su.note - 69) / 12.0); c.len = Choir::lenOfType(t); c.cube = cube;
-            c.vibDepth = 1.0f / voiceTypeInfo(t).vibDepth / 1.8f; c.vibDelay = 100;
+            c.vibDepth = 1.0f / voiceTypeInfo(t).vibDepth / 1.15f; c.vibDelay = 100; // (about the singers extent, 100 cents)
             for (int& x : c.engines) x = e;
             std::vector<float> y(size_t(5 * sr));
             for (size_t i = 0; i < y.size(); i += 32) { ch.control(32, c); for (size_t q = i; q < std::min(y.size(), i + 32); ++q) { float L, R; ch.run(0, L, R); y[q] = 0.5f * (L + R); } }
             Vib V; std::mutex vm;
             vibratoOfX(y, sr, V, vm);
             auto mean = [](const std::vector<double>& v) { double s = 0; for (double x : v) s += x; return v.empty() ? NAN : s / double(v.size()); };
-            std::printf("| %s | %s | %.0f | %.2f | %.1f | %.1f |\n", TYPE_NAME[t], e == SE_CUBE ? "CUBE" : e == SE_KLATT ? "KLATT" : "SUNG", mean(V.ext), mean(V.rate), mean(V.am), mean(V.am) / mean(V.ext) * 100);
+            std::printf("| %s | %s | %.0f | %.2f | %.2f | %.3f | %.1f | %.1f | %.1f |\n", TYPE_NAME[t], e == SE_CUBE ? "CUBE" : e == SE_KLATT ? "KLATT" : "SUNG", mean(V.ext), mean(V.rate), mean(V.extCv), mean(V.rateCv), mean(V.am), mean(V.am) / mean(V.ext) * 100, mean(V.amC));
         }
     return 0;
 }
 } // namespace
 
+// ------------------------------------------------------------------ onsets, releases and legato joins
+// Each note that starts after a rest (120 ms unvoiced and 25 dB under the note) and ends into one: its level's rise
+// (ms from 20 dB under the steady level to 3 under), the breath before it (ms of noise 10 dB over the floor before the
+// voice, and its level re the note's), the pitch at the start (cents of the first 30 ms voiced against the steady
+// pitch) and when it settles (ms until within 15 cents), the first 30 ms' HNR against the steady HNR; its release (ms
+// from 3 dB under to 20 under), the pitch in its last 50 ms voiced (cents), the breath after it (ms). Inside a voiced
+// run, each step of the pitch of 80 cents or more between two plateaus: its time (10..90 %, ms), its overshoot past
+// the new note (cents), and the level's dip through it (dB under the plateaus' mean).
+struct OnsetStats {
+    std::vector<double> rise, breathMs, breathDb, scoop, settle, hnr0, fall, drop, breathOut, jTime, jOver, jDip;
+};
+void onsetsOf(const std::vector<float>& x, double sr, OnsetStats& O, std::mutex& mu, bool legatoOnly = false) {
+    const van::Analysis A = van::analyse(x, sr);
+    const auto& F = A.fr;
+    const size_t N = F.size();
+    if (N < 60) return;
+    std::vector<double> lv(N);
+    for (size_t j = 0; j < N; ++j) lv[j] = 20 * std::log10(std::max(1e-7, F[j].rms));
+    std::vector<double> nz(N);
+    for (size_t j = 0; j < N; ++j) nz[j] = van::db(F[j].npow);
+    // the floor: the 5th percentile of the level and of the noise
+    OnsetStats L;
+    for (size_t j = 0; j < N;) {
+        if (!F[j].voiced) { ++j; continue; }
+        size_t k = j; while (k < N && F[k].voiced) ++k;
+        const size_t a = j, b = k;
+        j = k;
+        if (b - a < 60) continue; // (300 ms or more)
+        std::vector<double> mid;
+        for (size_t q = a + (b - a) * 3 / 10; q < a + (b - a) * 7 / 10; ++q) mid.push_back(lv[q]);
+        std::sort(mid.begin(), mid.end());
+        const double Ls = mid[mid.size() / 2];
+        std::vector<double> fm;
+        for (size_t q = a + (b - a) * 3 / 10; q < a + (b - a) * 7 / 10; ++q) fm.push_back(F[q].f0);
+        std::sort(fm.begin(), fm.end());
+        const double f0s = fm[fm.size() / 2];
+        // the note's own extent on the level: back from its first voiced frame while within 20 dB of the steady level,
+        // on from its last; a rest is 120 ms beyond that, unvoiced and 25 dB under
+        size_t t0 = a;
+        while (t0 > 0 && lv[t0 - 1] > Ls - 20 && a - t0 < 60) --t0;
+        size_t tE = b;
+        while (tE < N && lv[tE] > Ls - 20 && tE - b < 60) ++tE;
+        bool restBefore = t0 >= 24, restAfter = tE + 24 <= N;
+        for (size_t q = t0 >= 24 ? t0 - 24 : 0; q < t0; ++q) if (F[q].voiced || lv[q] > Ls - 25) { restBefore = false; break; }
+        for (size_t q = tE; q < std::min(N, tE + 24); ++q) if (F[q].voiced || lv[q] > Ls - 25) { restAfter = false; break; }
+        // (a start's and an end's pitch against the note's own there, 100..300 ms in from it: a scale's run is one
+        // voiced run, its middle another note's)
+        auto f0Med = [&](size_t r0, size_t r1) { std::vector<double> v; for (size_t r = r0; r < std::min(r1, b); ++r) v.push_back(F[r].f0); if (v.empty()) return f0s; std::sort(v.begin(), v.end()); return v[v.size() / 2]; };
+        const double f0a = f0Med(a + 20, a + 60), f0b = f0Med(b >= 60 ? b - 60 : a, b >= 20 ? b - 20 : a);
+        auto centsMed = [&](size_t r0, size_t r1, double ref) -> double { std::vector<double> v; for (size_t r = r0; r < r1; ++r) { const double c = 1200 * std::log2(F[r].f0 / ref); if (std::fabs(c) < 400) v.push_back(c); } if (v.empty()) return NAN; std::sort(v.begin(), v.end()); return v[v.size() / 2]; };
+        if (!legatoOnly && restBefore) {
+            size_t t3 = t0;
+            while (t3 < b && lv[t3] < Ls - 3) ++t3;
+            L.rise.push_back((double(t3) - double(t0)) * van::HOP_S * 1000);
+            // the breath before: noise within 40 dB of the note, the voice not yet in
+            size_t q = a; double bd = 0; int bn = 0;
+            while (q > 0 && !F[q - 1].voiced && nz[q - 1] > Ls - 40 && a - q < 80) { --q; bd += nz[q]; ++bn; }
+            L.breathMs.push_back(double(a - q) * van::HOP_S * 1000);
+            if (bn) L.breathDb.push_back(bd / bn - Ls);
+            const double sc = centsMed(a, std::min(b, a + 6), f0a);
+            if (!std::isnan(sc)) L.scoop.push_back(sc);
+            size_t st = a;
+            const size_t lim = std::min(b, a + 60);
+            for (size_t r = a; r < lim; ++r) { bool ok = true; for (size_t u = r; u < std::min(b, r + 6); ++u) if (std::fabs(1200 * std::log2(F[u].f0 / f0a)) > 25) { ok = false; break; } if (ok) { st = r; break; } st = lim; }
+            L.settle.push_back(double(st - a) * van::HOP_S * 1000);
+            double h0 = 0, hs = 0; int n0 = 0, ns = 0;
+            for (size_t r = a; r < std::min(b, a + 6); ++r) { h0 += F[r].hnr(); ++n0; }
+            for (size_t r = a + (b - a) * 3 / 10; r < a + (b - a) * 7 / 10; ++r) { hs += F[r].hnr(); ++ns; }
+            if (n0 && ns) L.hnr0.push_back(h0 / n0 - hs / ns);
+        }
+        if (!legatoOnly && restAfter) {
+            size_t t3 = tE;
+            while (t3 > a && lv[t3 - 1] < Ls - 3) --t3;
+            L.fall.push_back((double(tE) - double(t3)) * van::HOP_S * 1000);
+            const double dc = centsMed(b >= 10 ? b - 10 : a, b, f0b);
+            if (!std::isnan(dc)) L.drop.push_back(dc);
+            size_t q = b;
+            while (q < N && !F[q].voiced && nz[q] > Ls - 40 && q - b < 80) ++q;
+            L.breathOut.push_back(double(q - b) * van::HOP_S * 1000);
+        }
+        // legato joins: plateaus (a 40 ms median filter of cents, steps of 80 cents or more)
+        std::vector<double> c(b - a);
+        for (size_t r = a; r < b; ++r) c[r - a] = 1200 * std::log2(F[r].f0 / 440);
+        std::vector<double> m(c.size());
+        for (size_t r = 0; r < c.size(); ++r) { std::vector<double> w; for (long u = long(r) - 4; u <= long(r) + 4; ++u) if (u >= 0 && u < long(c.size())) w.push_back(c[size_t(u)]); std::nth_element(w.begin(), w.begin() + long(w.size() / 2), w.end()); m[r] = w[w.size() / 2]; }
+        // plateau frames: the median moves under 4 cents a frame for 60 ms
+        std::vector<int> pl(c.size(), 0);
+        for (size_t r = 6; r + 6 < c.size(); ++r) { bool ok = true; for (size_t u = r - 6; u < r + 6; ++u) if (std::fabs(m[u + 1] - m[u]) > 4) { ok = false; break; } pl[r] = ok; }
+        size_t r = 0;
+        while (r < c.size()) {
+            while (r < c.size() && !pl[r]) ++r;
+            size_t p0 = r; while (r < c.size() && pl[r]) ++r;
+            const size_t p1 = r;
+            size_t r2 = r; while (r2 < c.size() && !pl[r2]) ++r2;
+            if (r2 >= c.size() || p1 - p0 < 8) continue;
+            size_t q1 = r2; while (q1 < c.size() && pl[q1]) ++q1;
+            if (q1 - r2 < 8) continue;
+            double A0 = 0, B0 = 0, la = 0, lb = 0;
+            for (size_t u = p1 - 8; u < p1; ++u) { A0 += m[u] / 8; la += lv[a + u] / 8; }
+            for (size_t u = r2; u < r2 + 8; ++u) { B0 += m[u] / 8; lb += lv[a + u] / 8; }
+            const double step = B0 - A0;
+            if (std::fabs(step) < 80 || std::fabs(step) > 500 || r2 - p1 > 60) continue;
+            // 10..90 % of the step, on the raw cents, from 40 ms before the gap to 40 ms after
+            const size_t s0 = p1 >= 8 ? p1 - 8 : 0, s1 = std::min(c.size(), r2 + 8);
+            long t10 = -1, t90 = -1; double over = 0, dip = 1e9;
+            for (size_t u = s0; u < s1; ++u) {
+                const double fr = (c[u] - A0) / step;
+                if (t10 < 0 && fr > 0.1) t10 = long(u);
+                if (t90 < 0 && fr > 0.9) t90 = long(u);
+                over = std::max(over, (c[u] - B0) * (step > 0 ? 1 : -1));
+                dip = std::min(dip, lv[a + u]);
+            }
+            for (size_t u = r2; u < std::min(c.size(), r2 + 30); ++u) over = std::max(over, (c[u] - B0) * (step > 0 ? 1 : -1));
+            if (t10 < 0 || t90 < t10) continue;
+            L.jTime.push_back(double(t90 - t10) * van::HOP_S * 1000);
+            L.jOver.push_back(over);
+            L.jDip.push_back((la + lb) / 2 - dip);
+        }
+    }
+    std::lock_guard<std::mutex> lk(mu);
+    auto add = [](std::vector<double>& d, const std::vector<double>& s2) { d.insert(d.end(), s2.begin(), s2.end()); };
+    add(O.rise, L.rise); add(O.breathMs, L.breathMs); add(O.breathDb, L.breathDb); add(O.scoop, L.scoop); add(O.settle, L.settle); add(O.hnr0, L.hnr0);
+    add(O.fall, L.fall); add(O.drop, L.drop); add(O.breathOut, L.breathOut); add(O.jTime, L.jTime); add(O.jOver, L.jOver); add(O.jDip, L.jDip);
+}
+double median(std::vector<double> v) { if (v.empty()) return NAN; std::sort(v.begin(), v.end()); return v[v.size() / 2]; }
+void printOnsets(const char* who, const OnsetStats& O) {
+    std::printf("| %s | %zu | %.0f | %.0f (%.0f%%) | %+.0f | %.0f | %+.1f | %zu | %.0f | %+.0f | %.0f | %zu | %.0f | %.0f | %.1f |\n", who, O.rise.size(), median(O.rise), median(O.breathMs),
+                100.0 * double(std::count_if(O.breathMs.begin(), O.breathMs.end(), [](double v) { return v >= 30; })) / std::max<size_t>(1, O.breathMs.size()),
+                median(O.scoop), median(O.settle), median(O.hnr0), O.fall.size(), median(O.fall), median(O.drop), median(O.breathOut), O.jTime.size(), median(O.jTime), median(O.jOver), median(O.jDip));
+}
+// the engine's: a held AH from a rest and back to one, and a legato line (up and down a third by steps), per type
+void engineOnsets(int engine, int type, int vel, int style, const WaveSet* cube, OnsetStats& O) {
+    const double sr = 44100;
+    std::mutex mu;
+    Seg seg[1]; phoneme("AA", seg[0]); seg[0].dur = 1e6f;
+    const int base = int(NODE0[type]) + 10;
+    for (int rep = 0; rep < 6; ++rep) {
+        const bool leg = rep >= 3; // (three held notes, three legato lines: a held note's measures on a held note)
+        static Choir ch; ch = Choir();
+        ChoirSetup su; su.voiceType = type; su.note = base + rep % 3; su.vel = float(vel) / 127; su.style = style; su.seed = uint32_t(rep * 7 + 1);
+        for (int& x : su.engines) x = engine;
+        ChoirCtl c; c.len = Choir::lenOfType(type); c.cube = cube; c.vel = su.vel; c.vibDepth = 0.15f;
+        for (int& x : c.engines) x = engine;
+        std::vector<float> y(size_t(4.0 * sr), 0.f);
+        const size_t on = size_t(0.4 * sr), off = size_t(2.4 * sr);
+        bool started = false, rel = false;
+        const int line[5] = { 0, 2, 4, 2, 0 };
+        for (size_t i = 0; i < y.size(); i += 32) {
+            if (!started && i >= on) { c.hz = 440 * std::exp2((su.note - 69) / 12.0); ch.start(seg, 1, 0, false, su, sr); started = true; }
+            if (started && !rel && i >= off) { ch.release(); rel = true; }
+            if (started && !rel && leg) { // (the legato line in the note's middle: steps each 300 ms)
+                const int st = int((double(i - on) / sr - 0.5) / 0.3);
+                if (st >= 0 && st < 5) { const int nn = su.note + line[st]; const double hz = 440 * std::exp2((nn - 69) / 12.0); if (std::fabs(hz - c.hz) > 0.01) { c.hz = hz; ChoirSetup s2 = su; s2.note = nn; ch.start(seg, 1, 0, false, s2, sr); } }
+            }
+            if (started) ch.control(32, c);
+            for (size_t q = i; q < std::min(y.size(), i + 32); ++q) { float L = 0, R = 0; if (started) ch.run(0, L, R); y[q] = 0.5f * (L + R); }
+        }
+        onsetsOf(y, sr, O, mu, leg);
+    }
+}
+int onsets(const std::string& root, const std::string& ui) {
+    std::shared_ptr<const TableRom> rom;
+    { const std::string tj = readFileS(ui + "/tables.json"), tw = readFileS(ui + "/tables.wav"); if (!tj.empty()) rom = loadTableRom(tj, reinterpret_cast<const uint8_t*>(tw.data()), tw.size()); }
+    const WaveSet* cube = rom ? rom->find("SUNG VOWEL CUBE") : nullptr;
+    if (cube) cube->ensure();
+    std::printf("| who | onsets | rise ms | breath before ms (share >= 30 ms) | pitch at start, cents | settles ms | onset HNR re steady dB | releases | fall ms | pitch at end, cents | breath after ms | legato joins | join ms (10-90) | overshoot cents | level dip dB |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n");
+    static const char* const DIRS[3][3] = { { "long_tones/pp", "scales/slow_piano", "" }, { "long_tones/straight", "scales/straight", "arpeggios/straight" }, { "long_tones/forte", "scales/slow_forte", "" } };
+    static const char* const SDIR[2] = { "scales/breathy", "scales/belt" };
+    for (int t = 0; t < NT; ++t) {
+        for (int sl = 0; sl < 5; ++sl) {
+            std::vector<std::string> files;
+            for (int si = 0; si < NSG; ++si) {
+                if (SINGERS[si].type != t) continue;
+                if (sl < 3) { for (const char* d : DIRS[sl]) if (*d) for (const auto& f : listWavs(root + "/" + SINGERS[si].dir + "/" + d)) files.push_back(f); }
+                else for (const auto& f : listWavs(root + "/" + SINGERS[si].dir + "/" + SDIR[sl - 3])) files.push_back(f);
+            }
+            OnsetStats O; std::mutex mu;
+            if (getenv("ONSETS_ENGINES_ONLY")) files.clear();
+            parallel(files.size(), [&](size_t i) { std::vector<float> x; double sr; if (van::readWav(files[i], x, sr)) onsetsOf(x, sr, O, mu); });
+            char who[64]; std::snprintf(who, sizeof who, "%s %s singers", TYPE_NAME[t], SLICE_NAME[sl]);
+            printOnsets(who, O);
+            for (int e : { int(SE_CUBE), int(SE_SUNG) }) {
+                OnsetStats E;
+                engineOnsets(e, t, sl == 0 ? 40 : sl == 1 ? 100 : 127, sl == 3 ? SS_INTIMATE : sl == 4 ? SS_BELT : SS_CLASSICAL, cube, E);
+                std::snprintf(who, sizeof who, "%s %s %s", TYPE_NAME[t], SLICE_NAME[sl], e == SE_CUBE ? "CUBE" : "SUNG");
+                printOnsets(who, E);
+            }
+        }
+    }
+    return 0;
+}
+
+// ------------------------------------------------------------------ consonants, from the sung excerpts (words, no labels)
+// Sonorant dips: inside a voiced run, a fall of the level of 8 dB or more under both neighbouring peaks (within 150 ms)
+// and back, voiced throughout: an M, N, NG, L, R or W between vowels. Its spectrum against the louder neighbouring vowel's,
+// on the envelope's grid (dB, the dip's level drop in it), and its length (ms under half the dip). Split by the shape:
+// a nasal's murmur keeps its low harmonics and loses 15 dB or more more above 1 kHz than under 500 Hz; the rest
+// (L, R, W, and the nasals the split misses) are the liquids. Obstruents: the noise in the gaps between voiced runs
+// (30..300 ms), within 50 dB of the next vowel: each band's noise against that vowel's level, its centroid, its length;
+// an S at 4.5 kHz and over, an SH 2.5..4.5, the rest weak (F, TH, H and the stops' bursts). Bursts: a noise of 30 ms or
+// less after 30 ms or more of silence.
+struct ConsAcc {
+    std::vector<std::array<double, NE>> off[2]; // nasal, liquid: the dip's envelope re the vowel's
+    std::vector<double> dip[2], len[2];
+    std::vector<std::array<double, NB>> fr[3];  // S, SH, weak: noise per band re the vowel's level (dB)
+    std::vector<double> flen[3], burst;
+};
+// a frame's harmonic levels (dB, absolute) on the envelope's grid: linear in ERB between harmonics, NaN outside them
+std::array<double, NE> gridOf(const van::Frame& F) {
+    std::array<double, NE> g;
+    g.fill(NAN);
+    std::vector<double> e, L;
+    for (size_t k = 0; k < F.h.size(); ++k) { const double f = (k + 1) * F.f0; if (f > 8000) break; e.push_back(van::erbNum(f)); L.push_back(van::db(std::norm(F.h[k]) / 2)); }
+    for (int q = 0; q < NE; ++q) {
+        const double x = gridErb(q);
+        for (size_t k = 0; k + 1 < e.size(); ++k) if (x >= e[k] && x <= e[k + 1]) { g[size_t(q)] = L[k] + (L[k + 1] - L[k]) * (x - e[k]) / (e[k + 1] - e[k]); break; }
+    }
+    return g;
+}
+void consOf(const std::string& path, ConsAcc& C, std::mutex& mu) {
+    std::vector<float> x; double sr;
+    if (!van::readWav(path, x, sr)) return;
+    const van::Analysis A = van::analyse(x, sr);
+    const auto& F = A.fr;
+    const size_t N = F.size();
+    std::vector<double> lv(N), ls(N);
+    for (size_t j = 0; j < N; ++j) lv[j] = 20 * std::log10(std::max(1e-7, F[j].rms));
+    for (size_t j = 0; j < N; ++j) { double s2 = 0; int n = 0; for (long q = long(j) - 2; q <= long(j) + 2; ++q) if (q >= 0 && q < long(N)) { s2 += lv[size_t(q)]; ++n; } ls[j] = s2 / n; }
+    static const van::Bands B(44100);
+    ConsAcc L;
+    for (size_t j = 30; j + 30 < N; ++j) {
+        if (!F[j].voiced || ls[j] > ls[j - 1] || ls[j] > ls[j + 1]) continue;
+        size_t pl = j, pr = j;
+        for (size_t q = j - 30; q < j; ++q) if (ls[q] > ls[pl]) pl = q;
+        for (size_t q = j + 1; q <= j + 30; ++q) if (ls[q] > ls[pr]) pr = q;
+        const double d = std::min(ls[pl], ls[pr]) - ls[j];
+        if (d < 8) continue;
+        bool voiced = true;
+        for (size_t q = pl; q <= pr; ++q) if (!F[q].voiced) { voiced = false; break; }
+        if (!voiced) continue;
+        const size_t pv = ls[pl] > ls[pr] ? pl : pr;
+        const auto gd = gridOf(F[j]), gv = gridOf(F[pv]);
+        std::array<double, NE> o;
+        double lo = 0, hi = 0; int nl = 0, nh = 0;
+        for (int q = 0; q < NE; ++q) {
+            o[size_t(q)] = gd[size_t(q)] - gv[size_t(q)];
+            const double f = van::erbHz(gridErb(q));
+            if (std::isnan(o[size_t(q)])) continue;
+            if (f < 500) { lo += o[size_t(q)]; ++nl; } else if (f > 1000 && f < 3000) { hi += o[size_t(q)]; ++nh; }
+        }
+        if (!nl || !nh) continue;
+        const int cls = hi / nh < lo / nl - 15 ? 0 : 1;
+        size_t a0 = j, a1 = j;
+        while (a0 > pl && ls[a0 - 1] < ls[j] + d / 2) --a0;
+        while (a1 < pr && ls[a1 + 1] < ls[j] + d / 2) ++a1;
+        L.off[cls].push_back(o); L.dip[cls].push_back(d); L.len[cls].push_back(double(a1 - a0 + 1) * van::HOP_S * 1000);
+    }
+    // the gaps between voiced runs
+    for (size_t j = 1; j < N;) {
+        if (F[j].voiced) { ++j; continue; }
+        size_t k = j; while (k < N && !F[k].voiced) ++k;
+        const size_t g0 = j, g1 = k;
+        j = k;
+        if (g0 == 0 || g1 >= N || (g1 - g0) < 6 || (g1 - g0) > 60 || !F[g0 - 1].voiced) continue;
+        // the next vowel's level: the loudest of its first 100 ms
+        double Lv = -200; for (size_t q = g1; q < std::min(N, g1 + 20); ++q) Lv = std::max(Lv, lv[q]);
+        std::array<double, NB> sp; sp.fill(0);
+        int nn = 0; size_t firstNoisy = 0, lastNoisy = 0; bool any = false;
+        for (size_t q = g0; q < g1; ++q) {
+            if (van::db(F[q].npow) < Lv - 50) continue;
+            for (int b = 0; b < NB; ++b) sp[size_t(b)] += F[q].np[b];
+            ++nn; if (!any) firstNoisy = q; lastNoisy = q; any = true;
+        }
+        if (nn < 2) continue;
+        double cs = 0, ws = 0;
+        for (int b = 0; b < NB; ++b) { sp[size_t(b)] = van::db(sp[size_t(b)] / nn) - Lv; const double p = std::pow(10.0, sp[size_t(b)] / 10); cs += p * std::sqrt(B.lo[b] * B.hi[b]); ws += p; }
+        const double cen = cs / ws, len = double(lastNoisy - firstNoisy + 1) * van::HOP_S * 1000;
+        // (a burst: short, after a silence)
+        if (len <= 30 && firstNoisy >= g0 + 6) { L.burst.push_back(len); continue; }
+        const int cls = cen >= 4500 ? 0 : cen >= 2500 ? 1 : 2;
+        L.fr[cls].push_back(sp); L.flen[cls].push_back(len);
+    }
+    std::lock_guard<std::mutex> lk(mu);
+    for (int c = 0; c < 2; ++c) { C.off[c].insert(C.off[c].end(), L.off[c].begin(), L.off[c].end()); C.dip[c].insert(C.dip[c].end(), L.dip[c].begin(), L.dip[c].end()); C.len[c].insert(C.len[c].end(), L.len[c].begin(), L.len[c].end()); }
+    for (int c = 0; c < 3; ++c) { C.fr[c].insert(C.fr[c].end(), L.fr[c].begin(), L.fr[c].end()); C.flen[c].insert(C.flen[c].end(), L.flen[c].begin(), L.flen[c].end()); }
+    C.burst.insert(C.burst.end(), L.burst.begin(), L.burst.end());
+}
+int cons(const std::string& root, const std::string& outH) {
+    std::ofstream o(outH);
+    o << "// GENERATED by tools/voice_fit.cpp (build/s88voicefit cons <vocalset/FULL>): do not edit. SUNG's consonants\n"
+         "// (docs/VOICE.md 4.5), measured in VocalSet 1.1's sung excerpts (CC BY 4.0) and averaged within each voice type:\n"
+         "// numbers only. MURMUR: a nasal's (0) and a liquid's (1) spectrum against the vowel beside it on the envelope's grid\n"
+         "// (dB x 2, its level drop in it); FRIC: the noise of an S (0), an SH (1) and the weak ones (2) per band against the\n"
+         "// next vowel's level (dB x 2); their lengths (ms).\n#pragma once\n#include \"SungData.h\"\n#include <cstdint>\n\nnamespace s88::sung {\n";
+    std::string murmur = "inline constexpr int8_t MURMUR_[NT * 2 * NE] = {\n", fric = "inline constexpr int8_t FRIC_[NT * 3 * NB] = {\n", lens = "inline constexpr int16_t CONS_MS[NT][5] = {\n";
+    std::printf("| type | nasal dips | nasal drop dB | nasal ms | liquid dips | liquid drop dB | liquid ms | S | S ms | SH | SH ms | weak | weak ms | bursts | burst ms |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n");
+    for (int t = 0; t < NT; ++t) {
+        std::vector<std::string> files;
+        for (int si = 0; si < NSG; ++si) if (SINGERS[si].type == t) for (const char* d : { "excerpts/straight", "excerpts/vibrato" }) for (const auto& f : listWavs(root + "/" + SINGERS[si].dir + "/" + d)) files.push_back(f);
+        ConsAcc C; std::mutex mu;
+        parallel(files.size(), [&](size_t i) { consOf(files[i], C, mu); });
+        std::printf("| %s | %zu | %.1f | %.0f | %zu | %.1f | %.0f | %zu | %.0f | %zu | %.0f | %zu | %.0f | %zu | %.0f |\n", TYPE_NAME[t], C.dip[0].size(), median(C.dip[0]), median(C.len[0]), C.dip[1].size(), median(C.dip[1]), median(C.len[1]),
+                    C.fr[0].size(), median(C.flen[0]), C.fr[1].size(), median(C.flen[1]), C.fr[2].size(), median(C.flen[2]), C.burst.size(), median(C.burst));
+        for (int c = 0; c < 2; ++c) {
+            murmur += " ";
+            double last = 0;
+            for (int q = 0; q < NE; ++q) {
+                std::vector<double> v; for (auto& a : C.off[c]) if (!std::isnan(a[size_t(q)])) v.push_back(a[size_t(q)]);
+                const double m = v.size() >= 5 ? median(v) : last; // (above the harmonics' reach: the last point's)
+                last = m;
+                murmur += std::to_string(std::lround(std::clamp(m * 2, -127.0, 127.0))) + ",";
+            }
+            murmur += "\n";
+        }
+        for (int c = 0; c < 3; ++c) {
+            fric += " ";
+            for (int b = 0; b < NB; ++b) { std::vector<double> v; for (auto& a : C.fr[c]) v.push_back(a[size_t(b)]); fric += std::to_string(std::lround(std::clamp((v.empty() ? -60 : median(v)) * 2, -127.0, 127.0))) + ","; }
+            fric += "\n";
+        }
+        lens += "    { " + std::to_string(std::lround(median(C.len[0]))) + ", " + std::to_string(std::lround(median(C.len[1]))) + ", " + std::to_string(std::lround(median(C.flen[0]))) + ", " + std::to_string(std::lround(median(C.flen[1]))) + ", " + std::to_string(std::lround(median(C.flen[2]))) + " },\n";
+        // (the shapes, for the report: the nasal's and liquid's drop at 250 Hz, 1 kHz, 2.5 kHz; the S, SH peak band)
+        auto at = [&](int c, double hz) { std::vector<double> v; const int q = int(std::lround((van::erbNum(hz) - E0) / (E1 - E0) * (NE - 1))); for (auto& a : C.off[c]) if (!std::isnan(a[size_t(q)])) v.push_back(a[size_t(q)]); return median(v); };
+        std::printf("|   %s shapes | nasal at 250 Hz / 1 k / 2.5 k: %.0f / %.0f / %.0f dB | liquid: %.0f / %.0f / %.0f dB | | | | | | | | | | | | |\n", TYPE_NAME[t], at(0, 250), at(0, 1000), at(0, 2500), at(1, 250), at(1, 1000), at(1, 2500));
+    }
+    o << murmur << "};\n" << fric << "};\n" << lens << "};\n";
+    o << "inline const int8_t* MURMUR(int t, int c) { return MURMUR_ + (t * 2 + c) * NE; }\ninline const int8_t* FRIC(int t, int c) { return FRIC_ + (t * 3 + c) * NB; }\n} // namespace s88::sung\n";
+    return 0;
+}
+
 int main(int argc, char** argv) {
+    if (argc >= 3 && std::string(argv[1]) == "cons") return cons(argv[2], argc > 3 ? argv[3] : "src/stellate88/SungCons.h");
+    if (argc >= 3 && std::string(argv[1]) == "consfile") { // (the same measures on rendered files: nasal and liquid dips, the S and SH noise)
+        for (int i = 2; i < argc; ++i) {
+            ConsAcc C; std::mutex mu;
+            std::vector<float> x; double sr;
+            if (!van::readWav(argv[i], x, sr)) continue;
+            // (to 44.1 kHz's analysis as is: the analysis takes any rate)
+            consOf(argv[i], C, mu);
+            auto at = [&](int c, double hz) { std::vector<double> v; const int q = int(std::lround((van::erbNum(hz) - E0) / (E1 - E0) * (NE - 1))); for (auto& a : C.off[c]) if (!std::isnan(a[size_t(q)])) v.push_back(a[size_t(q)]); return median(v); };
+            auto peak = [&](int c) { if (C.fr[c].empty()) return std::string("-"); std::array<double, NB> m; for (int b = 0; b < NB; ++b) { std::vector<double> v; for (auto& a : C.fr[c]) v.push_back(a[size_t(b)]); m[size_t(b)] = median(v); } int bb = 0; for (int b = 1; b < NB; ++b) if (m[size_t(b)] > m[size_t(bb)]) bb = b; static const van::Bands B(44100); char s2[64]; std::snprintf(s2, sizeof s2, "%.0f Hz at %.0f dB", std::sqrt(B.lo[bb] * B.hi[bb]), m[size_t(bb)]); return std::string(s2); };
+            std::printf("%s: nasal dips %zu (drop %.1f dB, %.0f ms; 250 Hz / 1 k / 2.5 k %.0f / %.0f / %.0f), liquid %zu (%.1f dB, %.0f ms; %.0f / %.0f / %.0f), S %zu (%.0f ms, peak %s), SH %zu (%.0f ms, peak %s), weak %zu (%.0f ms)\n", argv[i],
+                        C.dip[0].size(), median(C.dip[0]), median(C.len[0]), at(0, 250), at(0, 1000), at(0, 2500), C.dip[1].size(), median(C.dip[1]), median(C.len[1]), at(1, 250), at(1, 1000), at(1, 2500),
+                        C.fr[0].size(), median(C.flen[0]), peak(0).c_str(), C.fr[1].size(), median(C.flen[1]), peak(1).c_str(), C.fr[2].size(), median(C.flen[2]));
+        }
+        return 0;
+    }
+    if (argc >= 3 && std::string(argv[1]) == "onsets") return onsets(argv[2], argc > 3 ? argv[3] : "ui");
     if (argc >= 3 && std::string(argv[1]) == "eval") return eval(argv[2], argc > 3 ? argv[3] : "ui");
     if (argc >= 3 && std::string(argv[1]) == "fit") return fit(argv[2], argc > 3 ? argv[3] : "src/stellate88/SungData.h");
     std::fprintf(stderr, "s88voicefit fit <vocalset/FULL> [out.h]\n");

@@ -126,7 +126,8 @@ struct Frame {
     bool voiced = false;
     std::vector<cd> h; // harmonic k+1's complex amplitude (x ~ sum |h| cos(k Phi + arg h))
     double np[NB] = {}, nm[NB] = {}, nph[NB] = {}; // the noise per band: power, pitch-synchronous power modulation 0..2, its phase
-    double hp = 0, npow = 0; // harmonic and noise power
+    double hp = 0, npow = 0; // harmonic and noise power (the noise: its power within the bands, 80 Hz .. 10 kHz)
+    double wq = 0;           // the harmonic window's sum w^2 / (sum w)^2: how much noise a harmonic's estimate takes in
     double hnr() const { return db(hp) - db(npow); }
 };
 
@@ -181,7 +182,14 @@ inline void trackF0(Analysis& A, double fmin = 55, double fmax = 1300) {
         int best = -1;
         for (int t = tmin; t < tmax; ++t)
             if (dn[size_t(t)] < 0.15 && dn[size_t(t)] <= dn[size_t(t - 1)] && dn[size_t(t)] <= dn[size_t(t + 1)]) { best = t; break; }
-        if (best < 0) { best = tmin; for (int t = tmin; t < tmax; ++t) if (dn[size_t(t)] < dn[size_t(best)]) best = t; }
+        if (best < 0) { // (a noisy voice: no dip under the threshold. Its period's multiples dip about as deep as the period
+            // itself, so the deepest may be a multiple: the first dip near the deepest's depth is taken)
+            int g = tmin;
+            for (int t = tmin; t < tmax; ++t) if (dn[size_t(t)] < dn[size_t(g)]) g = t;
+            const double th = std::min(0.6, dn[size_t(g)] * 1.25 + 0.05);
+            best = g;
+            for (int t = tmin + 1; t < g; ++t) if (dn[size_t(t)] < th && dn[size_t(t)] <= dn[size_t(t - 1)] && dn[size_t(t)] <= dn[size_t(t + 1)]) { best = t; break; }
+        }
         // (a dip under the threshold that is only a ripple on the way down to a deeper one: take the deeper one)
         while (best + 1 < tmax && dn[size_t(best + 1)] < dn[size_t(best)]) ++best;
         double tau = best;
@@ -193,14 +201,16 @@ inline void trackF0(Analysis& A, double fmin = 55, double fmax = 1300) {
             const double fh = F.f0 / 2;
             if (fh >= fmin) {
                 const int Lw = std::min(int(4 * sr / fh), W + tmax);
-                double po = 0, pe = 0, ws = 0;
-                for (int k = 1; k <= 12; ++k) {
-                    const double w0 = 2 * PI * fh * k / sr;
+                // (and against the quarter positions, odd multiples of f0 / 4, where neither pitch has a harmonic: in a
+                // noisy voice the half positions carry the noise's power too, and only power over that is a harmonic)
+                double po = 0, pe = 0, pq = 0;
+                for (int k = 1; k <= 24; ++k) {
+                    const double w0 = 2 * PI * fh / 2 * k / sr;
                     cd acc = 0;
-                    for (int i = 0; i < Lw; ++i) { const double w = 0.5 - 0.5 * std::cos(2 * PI * (i + 0.5) / Lw); acc += w * at(c - Lw / 2 + i) * std::polar(1.0, -w0 * i); if (k == 1) ws += w; }
-                    (k & 1 ? po : pe) += std::norm(acc);
+                    for (int i = 0; i < Lw; ++i) { const double w = 0.5 - 0.5 * std::cos(2 * PI * (i + 0.5) / Lw); acc += w * at(c - Lw / 2 + i) * std::polar(1.0, -w0 * i); }
+                    (k & 1 ? pq : (k / 2) & 1 ? po : pe) += std::norm(acc);
                 }
-                if (po > 0.03 * pe) { F.f0 = fh; tau *= 2; }
+                if (po > 0.03 * pe && po > 4 * pq) { F.f0 = fh; tau *= 2; }
             }
         }
         F.yin = dn[size_t(best)];
@@ -273,8 +283,34 @@ inline void phaseTrack(Analysis& A) {
     }
 }
 
+// the f0 track refined by the harmonics' own phases: a pitch a little off makes each harmonic's phase (taken against
+// the track's) drift by 2 pi k df a second. The drift of harmonics 1..8 between neighbouring frames, weighted by their
+// power, corrects each frame's f0; then the phase track is made again. A vibrato's fast slopes need it: YIN's 23 ms
+// window reads them late and the higher harmonics' estimates fall into the residual
+inline void harmonics(Analysis& A, double fmax);
+inline void refineF0(Analysis& A, size_t K = 8) {
+    const size_t F = A.fr.size();
+    std::vector<double> df(F, 0);
+    for (size_t j = 1; j + 1 < F; ++j) {
+        const Frame &a = A.fr[j - 1], &b = A.fr[j + 1], &m = A.fr[j];
+        if (!m.voiced || !a.voiced || !b.voiced || a.h.empty() || b.h.empty()) continue;
+        double s = 0, w = 0;
+        for (size_t k = 0; k < K && k < a.h.size() && k < b.h.size(); ++k) {
+            const double d = std::arg(b.h[k] * std::conj(a.h[k])); // (within +-pi: the drift over 10 ms)
+            const double wt = std::abs(a.h[k]) * std::abs(b.h[k]);
+            s += wt * d / (2 * PI * double(k + 1) * 2 * HOP_S);
+            w += wt;
+        }
+        if (w > 0) df[j] = s / w;
+    }
+    // (smoothed over three frames: in a noisy voice one frame's phases are themselves noisy)
+    std::vector<double> sm(F, 0);
+    for (size_t j = 0; j < F; ++j) { double s = 0; int c = 0; for (long q = long(j) - 1; q <= long(j) + 1; ++q) if (q >= 0 && q < long(F) && A.fr[size_t(q)].voiced) { s += df[size_t(q)]; ++c; } sm[j] = c ? s / c : 0; }
+    for (size_t j = 0; j < F; ++j) if (A.fr[j].voiced) A.fr[j].f0 = std::max(30.0, A.fr[j].f0 + std::clamp(sm[j], -0.05 * A.fr[j].f0, 0.05 * A.fr[j].f0));
+}
+
 // the harmonics, each frame: projected on exp(-i k Phi) under a Hann window four periods long
-inline void harmonics(Analysis& A, double fmax = FMAX) {
+inline void harmonics(Analysis& A, double fmax) {
     const double sr = A.sr;
     for (Frame& F : A.fr) {
         F.h.clear();
@@ -295,6 +331,7 @@ inline void harmonics(Analysis& A, double fmax = FMAX) {
             for (int k = 0; k < K; ++k) { acc[size_t(k)] += v * e; e *= e1; }
         }
         if (ws <= 0) continue;
+        { double w2 = 0; for (int i = 0; i < L; ++i) { const double w = 0.5 - 0.5 * std::cos(2 * PI * (i + 0.5) / L); w2 += w * w; } F.wq = w2 / (ws * ws); }
         F.h.resize(size_t(K));
         for (int k = 0; k < K; ++k) { F.h[size_t(k)] = acc[size_t(k)] * (2 / ws); F.hp += std::norm(F.h[size_t(k)]) / 2; }
     }
@@ -353,26 +390,89 @@ inline void noiseBands(Analysis& A) {
             }
             P = ws > 0 ? P / ws : 0;
             M = ws > 0 ? M / ws : 0;
-            F.np[b] = P;
+            // (the band filter's output power as the noise's power within the band's own edges: white noise of
+            // variance v gives v cal through the filter and v 2 B / sr within the band)
+            const double Pin = P / B.cal[b] * 2 * (B.hi[b] - B.lo[b]) / sr;
+            F.np[b] = Pin;
             // (only where the band can carry a pulse at f0: its width over f0; below, no modulation is measured)
             F.nm[b] = F.voiced && P > 0 && (B.hi[b] - B.lo[b]) > 0.8 * F.f0 ? std::min(2.0, 2 * std::abs(M) / P) : 0;
             F.nph[b] = std::arg(M);
-            F.npow += P;
+            F.npow += Pin;
         }
     }
 }
 
+// the leak, measured and taken back out. A harmonic's estimate takes in the noise within its window's bandwidth (about
+// three eighths of f0 for four periods of Hann), so a breathy voice reads too harmonic: its harmonics too strong by that
+// noise, its residual short of it. The same analysis is run on white noise along the same f0 track: the share of each
+// band's noise that the harmonic part took is measured there and given back to the residual, and each harmonic's
+// estimate loses the noise power its window let in (2 sigma^2 wq at its own frequency).
+inline void unleak(Analysis& A, uint32_t seed = 12345) {
+    const double sr = A.sr;
+    const size_t n = A.x.size();
+    Analysis N;
+    N.sr = sr;
+    N.x.resize(n);
+    uint32_t s = seed;
+    for (size_t i = 0; i < n; ++i) { // (Gaussian, variance 1: the sum of four uniforms)
+        double g = 0;
+        for (int q = 0; q < 4; ++q) { s = s * 1664525u + 1013904223u; g += double(int32_t(s)) / 2147483648.0; }
+        N.x[i] = float(g * std::sqrt(3.0) / 2);
+    }
+    N.fr = A.fr;
+    N.phi = A.phi; N.f0s = A.f0s;
+    harmonics(N, FMAX);
+    N.harm = harmonicPart(N, N.phi, N.f0s, sr);
+    N.resid.resize(n);
+    for (size_t i = 0; i < n; ++i) N.resid[i] = N.x[i] - N.harm[i];
+    noiseBands(N);
+    Bands B(sr);
+    const size_t F = A.fr.size();
+    // the share kept by the residual, each band, smoothed over +-100 ms (it follows f0, which moves slowly)
+    for (int b = 0; b < NB; ++b) {
+        const double want = 2 * (B.hi[b] - B.lo[b]) / sr;
+        std::vector<double> r(F);
+        for (size_t j = 0; j < F; ++j) r[j] = N.fr[j].np[b] / want;
+        for (size_t j = 0; j < F; ++j) {
+            if (!A.fr[j].voiced) continue;
+            double sm = 0; int c = 0;
+            for (long q = long(j) - 20; q <= long(j) + 20; ++q) if (q >= 0 && q < long(F) && A.fr[size_t(q)].voiced) { sm += r[size_t(q)]; ++c; }
+            const double k = std::clamp(c ? sm / c : 1.0, 0.25, 1.0);
+            A.fr[j].np[b] /= k;
+        }
+    }
+    for (Frame& Fr : A.fr) {
+        Fr.npow = 0;
+        for (int b = 0; b < NB; ++b) Fr.npow += Fr.np[b];
+        if (Fr.h.empty()) continue;
+        Fr.hp = 0;
+        for (size_t k = 0; k < Fr.h.size(); ++k) {
+            const double f = double(k + 1) * Fr.f0;
+            int b = 0;
+            while (b < NB - 1 && f > B.hi[b]) ++b;
+            const double var = f < B.lo[0] ? Fr.np[0] * sr / (2 * (B.hi[0] - B.lo[0])) : Fr.np[b] * sr / (2 * (B.hi[b] - B.lo[b]));
+            const double p = std::norm(Fr.h[k]) / 2, excess = 2 * var * Fr.wq;
+            const double pt = std::max(p - excess, 0.01 * p);
+            if (p > 0) Fr.h[k] *= std::sqrt(pt / p);
+            Fr.hp += pt;
+        }
+    }
+}
+
+inline bool doUnleak = true; // (off: the analysis as pass one had it, for the before and after)
 inline Analysis analyse(const std::vector<float>& x, double sr) {
     Analysis A;
     A.x = x;
     A.sr = sr;
     trackF0(A);
     phaseTrack(A);
-    harmonics(A);
+    harmonics(A, FMAX);
+    for (int it = 0; it < 3; ++it) { refineF0(A, it == 0 ? 8 : 24); phaseTrack(A); harmonics(A, FMAX); }
     A.harm = harmonicPart(A, A.phi, A.f0s, sr);
     A.resid.resize(x.size());
     for (size_t i = 0; i < x.size(); ++i) A.resid[i] = x[i] - A.harm[i];
     noiseBands(A);
+    if (doUnleak) unleak(A);
     return A;
 }
 
@@ -381,10 +481,15 @@ inline std::vector<float> noisePart(const Analysis& A, const std::vector<double>
     Bands B(sr);
     const size_t n = phi.size(), F = A.fr.size();
     std::vector<float> y(n, 0);
-    uint32_t s = seed;
+    const uint32_t s = seed;
+    double sc = 0, sw = 0;
+    for (int q = 0; q < NB; ++q) { sc += B.cal[q]; sw += 2 * (B.hi[q] - B.lo[q]) / sr; }
+    const double ov = sc / sw;
+    // (each band its own noise: one noise through overlapping band-passes sums coherently where they overlap, and their
+    // phases there, one leading and one lagging, cancel: 5..7 dB of the noise lost)
+    uint32_t rs[NB];
+    for (int q = 0; q < NB; ++q) rs[q] = s + uint32_t(q) * 0x9E3779B9u;
     for (size_t i = 0; i < n; ++i) {
-        s = s * 1664525u + 1013904223u;
-        const double w = (double(int32_t(s)) / 2147483648.0) * std::sqrt(3.0);
         const double u = double(i) / sr / HOP_S;
         const size_t j = std::min(F - 1, size_t(u));
         const double t = std::min(1.0, u - double(j));
@@ -395,7 +500,11 @@ inline std::vector<float> noisePart(const Analysis& A, const std::vector<double>
             const double P = a.np[q] + (b.np[q] - a.np[q]) * t, m = a.nm[q] + (b.nm[q] - a.nm[q]) * t;
             // (the phase from the nearer frame: the pulse's place in the period changes slowly)
             const double ph = t < 0.5 ? a.nph[q] : b.nph[q];
-            const double g = std::sqrt(std::max(0.0, P / B.cal[q] * (1 + m * std::cos(phi[i] - ph))));
+            // (P is the power within the band: a white noise of variance P sr / 2B there, through a filter that
+            // passes cal of it, the bands' overlap taken out by ov)
+            const double g = std::sqrt(std::max(0.0, P * sr / (2 * (B.hi[q] - B.lo[q])) / ov * (1 + m * std::cos(phi[i] - ph))));
+            rs[q] = rs[q] * 1664525u + 1013904223u;
+            const double w = (double(int32_t(rs[q])) / 2147483648.0) * std::sqrt(3.0);
             out += B.f[q][1].run(B.f[q][0].run(w)) * g;
         }
         y[i] = float(out);
