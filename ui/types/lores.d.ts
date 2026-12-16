@@ -26,16 +26,16 @@ interface LoPage {
 /** a tab of the bar at the bottom */
 interface LoTab { key: string; name: string; icon: string; hi: string | null; tip: string }
 /** a choice of LO.pick, a row of a sheet's list: a string is its label */
-interface LoOpt { value?: number | string; disabled?: boolean; tip?: string; group?: string; label: string; hint?: string; icon?: string | null; col?: Colour; leads?: string[] | null }
+interface LoOpt { value?: number | string; disabled?: boolean; tip?: string; group?: string; label: string; hint?: string; icon?: string | null; col?: Colour; leads?: string[] | null; art?: any }
 /** a row of LO.list: a caption (head), or a choice that runs its command (or act) */
 interface LoItem {
   thumbnail?: () => RgbaCanvas | null;
   head?: string; label?: string; short?: (() => string | null | undefined) | null; hint?: string; icon?: string | null; col?: Colour; on?: boolean;
-  disabled?: boolean; cmd?: string; cmds?: string[]; args?: CommandArgs; leads?: string[] | null; tip?: string;
+  disabled?: boolean; cmd?: string; cmds?: string[]; args?: CommandArgs; leads?: string[] | null; tip?: string; art?: any;
   act?: () => void; dbl?: (() => void) | null;
 }
 interface LoListOpts { reveal?:number; headInk?: Colour; per?: number; state?: FingerScroll; after?: (it: LoItem) => void }
-interface LoScrollOpts { state?: FingerScroll; snap?: number; tip?: string }
+interface LoScrollOpts { state?: FingerScroll; snap?: number; tip?: string; page?: number }
 /** what a sheet shows: its title and its rows */
 interface LoSheetDef { per?: number; title: string; items: LoItem[] }
 /** a value's hooks for the number pad and the long press's card (TYPE, RESET): a region's own */
@@ -74,7 +74,7 @@ interface LoCell {
 }
 /** a row of a form: a caption, a line of words, cells side by side, or a cell of its own (h: its height; wide: never paired) */
 interface LoRow extends LoCell {
-  indent?: number;
+  indent?: number; art?: any;
   head?: string; text?: string | number | null; row?: (LoCell | null | undefined | false)[]; h?: number; wide?: boolean;
   /** (the words as last wrapped: the form's own) */
   _l?: string[]; _w?: number; _s?: string | number | null;

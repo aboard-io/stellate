@@ -408,6 +408,7 @@ interface BandApi {
   pulse(meter?: string): BandPulse;
   KIND_UNI: Record<string, number[]>;
   BAND_SLOTS: number[];
+  BUILT_SLOTS: number[];
   unisonOf(o: Operator): number;
   opCost(o: Operator): number;
   moveSlots<T>(song: T, from: number[]): T;

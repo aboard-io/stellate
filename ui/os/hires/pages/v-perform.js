@@ -218,7 +218,7 @@ V.perfMap = (x, y, w, h) => {
   const s = M.song, A = window.S88App, f = A.formOf(s), T = M.transport || {}, take = A.formTakeNow();
   const sceneAt = (/** @type {number[]} */ p) => { let best = -1, d0 = Infinity; f.at.forEach((q, i) => { const d = Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]); if (d < d0) { d0 = d; best = i; } }); return best; };
   const bpm = Math.max(20, s.bpm || 120), form = { places: f.places, loop: -1, rel: -1, name: 'THE FORM' };
-  const tk = take.list.filter(q => f.at[q.i]).map((q, k, a) => { const p = f.at[q.i], prev = a[k - 1]; return { x: p[0], y: p[1], z: p[2], time: !prev ? 0 : prev.bar != null && q.bar != null && q.bar > prev.bar ? (q.bar - prev.bar) * f.barMs : 4 * f.barMs }; });
+  const tk = take.list.filter((/** @type {any} */ q) => f.at[q.i]).map((/** @type {any} */ q, /** @type {number} */ k, /** @type {any[]} */ a) => { const p = f.at[q.i], prev = a[k - 1]; return { x: p[0], y: p[1], z: p[2], time: !prev ? 0 : prev.bar != null && q.bar != null && q.bar > prev.bar ? (q.bar - prev.bar) * f.barMs : 4 * f.barMs }; });
   const sel = f.places[U.arrange.at | 0], live = !V.playing() ? (sel ? [sel.x, sel.y, sel.z] : null) : T.mode !== 'SONG' ? (f.at[M.status && M.status.scene >= 0 ? M.status.scene : s.curScene] || null) : K.cube.songAt('pf.map', form, { ms: M.heardSteps() * 15000 / bpm });
   /** @type {CubePathEdit} */
   const pe = { cmds: ['form.go', 'form.go', 'form.go'],

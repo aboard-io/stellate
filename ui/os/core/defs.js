@@ -173,7 +173,7 @@ D.eqArt = e => {
 D.filterArt = (type, cut = 72, res = 50, shape = 64) => { const c = D.filterCurve(type, cut, res, shape); return (/** @type {number} */ p) => c(p) * 2 - 1; };
 // an envelope's level over a note (0..1 across: attack, decay, a held stretch, release). e: { a, d, s, r }, times in ms, s 0..100
 D.envFn = e => {
-  const a = Math.max(0, +e.a || 0), d = Math.max(0, +e.d || 0), r = Math.max(0, +e.r || 0), s = Math.max(0, Math.min(100, e.s == null ? 100 : +e.s)) / 100;
+  const a = Math.max(0, +(e.a ?? 0) || 0), d = Math.max(0, +(e.d ?? 0) || 0), r = Math.max(0, +(e.r ?? 0) || 0), s = Math.max(0, Math.min(100, e.s == null ? 100 : +e.s)) / 100;
   // (times are drawn by their fourth roots: 2 ms and 2 s both stay visible) (a held stretch: a fifth of the picture)
   const k = (/** @type {number} */ t) => Math.pow(t + 1, 0.25) - 0.9, A = k(a), Dd = k(d), R = k(r), H = (A + Dd + R) * 0.25 + 0.05, T = A + Dd + H + R;
   return (/** @type {number} */ p) => { const t = Math.max(0, Math.min(1, p)) * T; return t < A ? t / A : t < A + Dd ? 1 - (1 - s) * (t - A) / Dd : t < A + Dd + H ? s : s * Math.max(0, 1 - (t - A - Dd - H) / R); };
@@ -232,7 +232,7 @@ D.settingArt = (key, v) => {
   return null;
 };
 // an LFO's shape, one cycle, as a wave picture's function
-D.lfoArt = (shape, L) => { /** @type {number[]} */ let vs = []; try { vs = M.lfoPicture ? M.lfoPicture(Object.assign(M.lfo ? M.lfo() : {}, L ? { steps: L.steps, glide: L.glide, table: L.table, pos: L.pos, posY: L.posY } : {}, { shape }), 1, 40) : []; } catch (e) { vs = []; } return (/** @type {number} */ p) => vs.length ? Math.max(-1, Math.min(1, vs[Math.min(vs.length - 1, Math.floor(p * vs.length))])) : 0; };
+D.lfoArt = (shape, L) => { let vs = /** @type {number[]} */ ([]); try { vs = M.lfoPicture ? M.lfoPicture(Object.assign(M.lfo ? M.lfo() : {}, L ? { steps: L.steps, glide: L.glide, table: L.table, pos: L.pos, posY: L.posY } : {}, { shape }), 1, 40) : []; } catch (e) { vs = []; } return (/** @type {number} */ p) => vs.length ? Math.max(-1, Math.min(1, vs[Math.min(vs.length - 1, Math.floor(p * vs.length))])) : 0; };
 
 // a wave's picture (a thumbnail: the shape, not the band-limited cycle the engine plays), by the song's number, at SHAPE
 // (0..1) and, for ADDITIVE, its partials

@@ -46,7 +46,7 @@ interface CommandSpec {
   prompt?: { title: Lazy<string>; text: Lazy<string>; value: Lazy<string>; max?: number; upper?: boolean };
   keyArgs?(ctx: CommandCtx, key: string, e?: KeyboardEvent): CommandArgs;
   gen?(ctx: CommandCtx, rnd: () => number): CommandArgs | null;
-  needs?(ctx: CommandCtx): [string, CommandArgs] | (string | CommandArgs)[] | null | undefined;
+  needs?(ctx: CommandCtx, args?: CommandArgs): [string, CommandArgs] | (string | CommandArgs)[] | null | undefined;
   /** its needs as data: names of needs (C.need), '!' before one that must not hold; C.def makes its when from them */
   requires?: string[];
   /** a when of its own beside its requires (C.def keeps it here) */
@@ -129,6 +129,7 @@ interface S88HostApi {
   /** the surface shows a page; headless, the page is kept in shown */
   go(page: string): void; shown?: string;
   pickFile(exts: string[]): Promise<{ name: string; bytes: Uint8Array } | null>; download(name: string, bytes: Uint8Array, mime?: string): boolean;
+  exportFile?(name: string, base64: string, mime?: string): Promise<string> | string | void;
   use(impl: Partial<S88HostApi>): void; headless(): void; nextFrame(): void; said: string[];
   clamp(v: number, a: number, b: number): number;
 }
@@ -146,8 +147,9 @@ interface CommandBinding {
   get(): any;
   set(v: any): any;
   min: number | undefined; max: number | undefined; def: any; step: number | undefined;
-  fmt: ((v: any) => string) | undefined;
+  fmt: ((v: any) => string) | null | undefined;
   opts: any[] | undefined;
+  art?: any;
 }
 
 /** the app (window.S88App): the core's shared logic, built up by ui/os/app/*.js and the pages (each group's members in

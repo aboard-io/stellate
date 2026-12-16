@@ -67,4 +67,5 @@ interface VidApi {
   /** the scene that plays into this slot (43.33): the clip under it (the slot's own, or a blank one), its scene list
    * for the chip, its time now in 256ths of a sixteenth (null: the song's own clip plays) */
   liveScene?(s: Song, slot: number): { clip: any; list: Int32Array; t: number } | null;
+  libTarget(o?: any): any;
 }

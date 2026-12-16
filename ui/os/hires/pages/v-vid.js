@@ -110,7 +110,7 @@ function draw(r) {
   const c = V.header(r, 'VID', 'pVid', {
     views:(TABS.includes(now)?TABS:TABS.concat([now])).map(tab),
     actions:[
-      editor && {id:'vid.tryEditor',w:154,...V.editorPreview(editor[0])},
+      editor && /** @type {any} */ ({id:'vid.tryEditor',w:154,...V.editorPreview(editor[0])}),
       {id:'vid.scenes',cmd:'vid.scenes',label:'SCENES',menuW:264,menu:sceneMenu},
       {id:'vid.full',cmd:'vid.full',label:'FULL SCREEN',icon:'full'},
       {id:'vid.more',cmd:'vid.more',label:'MORE',icon:null,menuW:214,
@@ -1205,7 +1205,7 @@ function library(x, y, w, h, s) {
   // (FILMS, CLIP ART, PHOTOS: the two disks are os/hires/pages/v-art.js's, 43.37)
   if (films) K.more('vid.library', x + w - 58, y + 2, 54, { tip: 'Where the film came from: its title, year, catalogue number and licence' });
   K.seg('vid.libKind', x + 100, y + 1, w - 101 - (films ? 62 : 0), 18, Object.assign(bind('vid.libKind', {}), { opts: ['FILMS', 'CLIP ART', 'PHOTOS'], col: 'amber', ink: 'black', font: 'small' }));
-  if (!films) { V.artLibrary(x, y, w, h, s); return; }
+  if (!films) { if (V.artLibrary) V.artLibrary(x, y, w, h, s); return; }
   const L0 = vid.library(), sel = Math.min(vid.ui().lib | 0, Math.max(0, L0.length - 1)), t = K.now(), into = vid.libTarget(s);
   K.elide('vid.libFrom', x + 8, y + 30, w - 16, L0.length + ' FILMS: THE STELLATE 88\'S OWN, AND THE PRELINGER ARCHIVES\'', 'g5', 'small');
   if (!L0.length) { K.elide('vid.libNone', x + 8, y + 50, w - 16, 'THE LIBRARY COMES IN FROM CLIPS/INDEX.JSON', 'g6', 'small'); return; }

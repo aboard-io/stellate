@@ -143,7 +143,7 @@ const morphEdit = () => { const mo = (/** @type {string | undefined} */ m) => m 
 // the set as a cube (K.cube): one description for every view of it, here and on LO-RES's CUBE
 /** @param {TableSetView} set @param {number[]} d @param {Operator} op @param {boolean} plays @returns {(view: CubeViewName) => CubeDesc} */
 function cubeDesc(set, d, op, plays) {
-  const k = U.op, pt = V.patch(), paths = plays ? /** @type {SoundPath[]} */ (/** @type {any} */ (pt).paths || []) : [], drive = plays ? (op.drive | 0) - 1 : -1;
+  const k = U.op, pt = V.patch(), paths = plays ? /** @type {SoundPath[]} */ (/** @type {any} */ (pt).paths || []) : [], drive = plays ? ((op.drive || 0) | 0) - 1 : -1;
   const plive = (M.pathPos && M.pathPos[U.track]) || [], cl = plays ? (M.cubePos && M.cubePos[U.track] || [])[k] : null;
   /** @type {CubePath[]} */
   const cps = paths.map((p, n) => ({ places: p.places || [], loop: p.loop, rel: p.rel, live: plive[n] || null, col: n === drive ? undefined : 'wellDim' }));
@@ -152,7 +152,7 @@ function cubeDesc(set, d, op, plays) {
   if (am) { cps.push(am); if (edit == null && isCube(d)) { edit = cps.length - 1; pe = morphEdit(); } }
   const wrap = plays ? [!!op.wrapX, !!op.wrapY, !!op.wrapZ] : [false, false, false], axes = [0, 1, 2].map(a => G.fit(axisName(set, a), 54, 'small'));
   const read = V.cubeOfSet.read(set.name, d, plays ? op : undefined);
-  return view => ({ dims: d, wrap, axes, origin: plays ? [op.originX | 0, op.originY | 0, op.originZ | 0] : null, read, paths: cps, edit, pathEdit: pe, col: 'opTABLE', view,
+  return view => ({ dims: d, wrap, axes, origin: plays ? [(op.originX || 0) | 0, (op.originY || 0) | 0, (op.originZ || 0) | 0] : null, read, paths: cps, edit, pathEdit: pe, col: 'opTABLE', view,
     point: plays ? ['pos', 'posY', 'posZ'].map(key => C.bind('op.value', { k, key })) : null, live: cl ? [cl[0], cl[1], cl[2] || 0] : null, lay: plays ? { k } : null,
     wander: plays ? { cmd: 'cube.wander', args: { k } } : null, record: plays ? { cmd: 'paths.record', args: { k } } : null, audition: plays ? { cmd: 'sound.audition' } : null,
     keep: am ? { cmd: 'paths.fromMorph', args: { k }, tip: 'Keep the automorph in the song\'s PATHS: the operator walks it there' } : null });
@@ -179,8 +179,8 @@ function gallery(x, y, w, h) {
   /** @type {{ head?: string, it?: any, x: number, y: number }[]} */
   const cells = []; let cy = 0;
   secs.forEach(sec => { cells.push({ head: sec.head, x: 0, y: cy }); cy += 16;
-    sec.items.forEach((it, i) => { if (i && i % per === 0) cy += th + gap; cells.push({ it, x: (i % per) * (tw + gap), y: cy }); }); cy += th + gap + 4; });
-  const total = cy, more = total > h, SB = K.SB(), off = U.cubeGallery = more ? clamp(U.cubeGallery | 0, 0, total - h) : 0;
+    sec.items.forEach((/** @type {any} */ it, /** @type {number} */ i) => { if (i && i % per === 0) cy += th + gap; cells.push({ it, x: (i % per) * (tw + gap), y: cy }); }); cy += th + gap + 4; });
+  const total = cy, more = total > h, SB = K.SB(), off = U.cubeGallery = more ? clamp((U.cubeGallery || 0) | 0, 0, total - h) : 0;
   G.clip(x, y, w, h);
   for (const q of cells) { const yy = y + q.y - off; if (yy + (q.head ? 16 : th) < y || yy > y + h) continue;
     if (q.head) { if (yy >= y && yy + 12 <= y + h) K.label('tb.gh.' + q.y, x, yy + 7, w, q.head, 'g4', 'small'); continue; }

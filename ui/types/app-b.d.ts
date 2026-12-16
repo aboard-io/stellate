@@ -823,10 +823,30 @@ interface S88AppApi {
   modularRacks(): { id: string; title: string; icon: string; about: string }[];
   modularBuild(src: string): { src: string; hold: number } | null;
   modularModules(): { lib: string; fn: string; title: string; args: number[]; about: string }[];
+  builtGmFamilies(): { name: string; programs: number[] }[];
+  builtGmLabel(p: number): string;
+  builtHybrids(): { id: string; label: string }[];
+  VOICE_STYLES: any[];
+  stageOwn(tr: Track): number[];
+  stagePlaced(tr: Track): boolean;
+  stagePath(s: Song, t: number): { places: CubePlace[]; steps: number } | null;
+  stageFront: { x(az: number): number; az(x: number): number };
+  stageAt(s: Song, t: number, step?: number): any[] | null;
+  rhythmPath(c: CommandCtx): { places: CubePlace[]; bars: number; bar: number } | null;
+  lfoPath(k: number, s?: Song): any;
+  filterPath(s?: Song): any;
+  formTake(s: Song, list: { i: number; bar: number | null }[]): Op[];
+  formTakeNow(s?: Song): any;
+  shapeItems(k: number, op: Operator): MenuItem[];
+  cubeScripts(): any[];
+  cubeGallery(): any[];
 }
 interface S88ScreenApi {
   /** the rack view (os/hires/pages/v-design.js): big for a studio, its demonstration's jacks and knobs lit */
   rackView(g: MicroGraph, x: number, y: number, w: number, h: number, o?: { big?: boolean; tool?: string; focus?: string[]; key?: string }): void;
   /** a rack view's place and zoom, by its key ("design:" and the design's number, or the room's own) */
   rackPlace(key: string): { x: number; y: number; z: number; sel: string; found: string; at: number; vx: number; vy: number; vw: number; vh: number } | null;
+  kindSpokes(op: any, o?: any): any;
+  chordMap: ((x: any, y?: any, w?: any, h?: any, o?: any) => any) & { last?: any };
+  perfMap(x: number, y: number, w: number, h: number): void;
 }

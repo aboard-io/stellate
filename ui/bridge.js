@@ -805,7 +805,7 @@ M.ready = (async () => {
   await fetchSong();
   if (lazy && lib) {
     M.libraryLoaded = false;
-    Promise.all([lib, web.banks()]).then(refreshSamples).then(() => { M.libraryLoaded = true; if (M.onLibrary) M.onLibrary(); }, e => console.error('STELLATE 88: the library', e));
+    Promise.all([lib, web.banks ? web.banks() : Promise.resolve()]).then(refreshSamples).then(() => { M.libraryLoaded = true; if (M.onLibrary) M.onLibrary(); }, e => console.error('STELLATE 88: the library', e));
     return M;
   }
   await refreshSamples();

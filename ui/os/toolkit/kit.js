@@ -963,24 +963,25 @@ K.bar = (id, x, y, w, h, /** @type {Bound<BarOpts, 'get' | 'set' | 'min' | 'max'
 // at a place (unrounded); pos(mx, my): the place along the control, in pixels; len: its length in pixels. o.set(v,
 // final, smooth) as K.bar's. Returns the region's down, move, up, wheel and dbl, and put and q (a value to its step)
 K.pointHands = (o, at, pos, len) => {
-  const span = (o.max - o.min) || 1, step = o.step || 1;
-  const q = /** @param {number} nv */ nv => clamp(Math.round(nv / step) * step, o.min, o.max);
+  const min = o.min ?? 0, max = o.max ?? 100, span = (max - min) || 1, step = o.step || 1;
+  const get = o.get || (() => 0), set = o.set || (() => {});
+  const q = /** @param {number} nv */ nv => clamp(Math.round(nv / step) * step, min, max);
   /** @param {number} nv @param {boolean} final @param {string} [sm] */
-  const put = (nv, final, sm) => { if (K.drag) K.drag.last = nv; o.set(nv, final, sm); };
+  const put = (nv, final, sm) => { if (K.drag) K.drag.last = nv; set(nv, final, sm); };
   /** @param {KitDrag} d @param {number} mx @param {number} my */
-  const fine = (d, mx, my) => q((d.fv != null ? d.fv : o.get()) + (pos(mx, my) - /** @type {number} */ (d.fx)) * 0.25 * span / len);
+  const fine = (d, mx, my) => q((d.fv != null ? d.fv : get()) + (pos(mx, my) - /** @type {number} */ (d.fx)) * 0.25 * span / len);
   return { put, q,
     down: (/** @type {number} */ mx, /** @type {number} */ my, /** @type {PointerInfo | undefined} */ e) => {
       if (e && e.button === 2 && o.menu) { K.drag = null; o.menu(mx, my); return; }
       const d = K.drag; if (!d) return;
-      if (K.mouse.shift) { d.fx = pos(mx, my); d.fv = o.get(); } else put(q(at(mx, my)), false);
+      if (K.mouse.shift) { d.fx = pos(mx, my); d.fv = get(); } else put(q(at(mx, my)), false);
     },
     move: (/** @type {number} */ mx, /** @type {number} */ my) => {
       const d = /** @type {KitDrag} */ (K.drag);
-      if (K.mouse.shift) { if (d.fx == null) { d.fx = pos(mx, my); d.fv = d.last != null ? d.last : o.get(); } put(fine(d, mx, my), false); } else { d.fx = null; put(q(at(mx, my)), false); }
+      if (K.mouse.shift) { if (d.fx == null) { d.fx = pos(mx, my); d.fv = d.last != null ? d.last : get(); } put(fine(d, mx, my), false); } else { d.fx = null; put(q(at(mx, my)), false); }
     },
     up: (/** @type {number} */ mx, /** @type {number} */ my, /** @type {KitDrag | undefined} */ d) => { if (!d) return; put(d.last != null ? d.last : q(at(mx, my)), true); },
-    wheel: (/** @type {number} */ dd) => put(q((o.target != null ? o.target : o.get()) + dd * Math.max(step, Math.round(span / 64))), true, 'JUMP'),
+    wheel: (/** @type {number} */ dd) => put(q((o.target != null ? o.target : get()) + dd * Math.max(step, Math.round(span / 64))), true, 'JUMP'),
     dbl: o.def !== undefined ? () => put(/** @type {number} */ (o.def), true) : null };
 };
 // a value control's set from C.bind (set(v)): only when it changes (the release sets what the last move set: nothing)

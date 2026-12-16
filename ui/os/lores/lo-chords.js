@@ -116,7 +116,7 @@ function chord(r, p) {
   const fit = a.chordFit(s, ch), live = pr.chords[a.playingChord(pi)], vc = H.voiced(pr.chords, s)[i], pd = H.pedalAt(pr.chords, i);
   // OPEN: the chord's second note from the top an octave down (a drop-2 voicing), kept as its own
   const tones = vc.tones.slice().sort((x, y) => x - y), open = tones.length >= 3 ? tones.map((t, k) => k === tones.length - 2 ? t - 12 : t).sort((x, y) => x - y) : null;
-  const rows = /** @type {LoRow[]} */ ([
+  const rows = /** @type {LoRow[]} */ ((/** @type {LoRows} */ ([
     { row: [B('chord.select', { p: pi, i: i - 1 }, '', 'left', { w: 30 }), { draw: (x, y, w, h) => { G.fill(x, y, w, h, 't' + (i % 8)); G.frame(x, y, w, h, 'black'); K.elide('lo.ch.nm', x + 6, y + h / 2, w - 12, (i + 1) + '/' + n + ' ' + V.chordLetters(ch, s) + ' ' + H.name(ch, s), 'ink', 'small'); } },
       B('chord.select', { p: pi, i: i + 1 }, '', 'right', { w: 30 }), B('prog.loop', { p: pi }, '', 'loop', { w: 30, on: a.chordLoop.p() === pi, col: 'amber', ink: 'ink' }), B('chord.close', {}, '', 'windowClose', { w: 30 })] },
     { h: 20, row: [{ draw: (x, y, w, h) => {
@@ -142,7 +142,7 @@ function chord(r, p) {
     { row: H.MOVES.map(mv => B('chord.walk', Object.assign({ move: mv }, A), mv === 'UP' ? '5TH' : mv === 'DOWN' ? '5TH' : mv, mv === 'UP' ? 'up' : mv === 'DOWN' ? 'down' : null, { tip: C.tipOf('chord.walk', Object.assign({ move: mv }, A)) })) },
     { head: 'WHAT OFTEN COMES NEXT' },
     { row: fill(H.suggest(ch, s).slice(0, 4).map(sg => B('chord.suggest', Object.assign({ chord: sg }, A), H.name(sg, s), null, { tip: 'Add ' + H.name(sg, s) + ' after this one' })), 4) },
-  ].filter(Boolean));
+  ])).filter(Boolean));
   LO.form('lo.ch.c', b, widths(/** @type {LoRow[]} */ (rows)));
 }
 

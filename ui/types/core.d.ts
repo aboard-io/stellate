@@ -35,7 +35,7 @@ interface SampleGroup {
   first: number; best: number; user: boolean; idx: number[];
 }
 /** a wavetable set as the pickers list them */
-interface TableSetView { name: string; rom: boolean; frames: Float32Array[]; user?: { name: string; frames: string[] } }
+interface TableSetView { name: string; rom: boolean; frames: Float32Array[]; dims?: number[]; cube?: boolean; user?: { name: string; frames: string[]; dims?: number[] } }
 /** a sound driver's table and the whole driver (patch.drv, ui/os/app/driver.js) */
 interface DriverTable { ops: number; rows: { t: number; c: number; m: number; v: number; f: number; r: number }[] }
 interface Driver {
@@ -170,6 +170,7 @@ interface LocalStandIns {
 
 interface S88LibApi {
   /** an SPL script filed in a subfolder: its id (kind/name) to its path (kind/folder/name) */ splPaths: Record<string, string>;
+  splUrl?(path: string): string;
   /** every api call, for the tests */
   calls: unknown[][];
   local: LocalStandIns;
@@ -938,3 +939,4 @@ interface S88EffectApi { signatures:Record<string,string[]>; panelControl(a:Comm
   PICTURES: PictureKind[]; ROLES: PictureRole[] }
 declare var S88Effect: S88EffectApi;
 declare var S88SplBands: typeof splBandCompiler;
+declare var S88Abc: any;

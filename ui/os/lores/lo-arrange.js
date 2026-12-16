@@ -207,10 +207,10 @@ function scenes(r, p) {
 function form(r, p) {
   const s = M.song, b = LO.header(r, p), A = window.S88App, f = A.formOf(s), at = U.arrange.at = clamp(U.arrange.at | 0, 0, Math.max(0, s.sections.length - 1)), now = playingSection(), here = f.places[now >= 0 ? now : at];
   /** @type {CubeDesc} */
-  const desc = { dims: [2, 2, 2], axes: ['PARTS PLAYING', 'NOTES A BAR', 'PITCH'], fmt: f.fmt, title: 'FORM', lattice: 'marks', marks: s.scenes.map((sc, i) => ({ name: sc.name, at: f.at[i] })),
+  const desc = { dims: [2, 2, 2], axes: ['PARTS PLAYING', 'NOTES A BAR', 'PITCH'], fmt: f.fmt, title: 'FORM', lattice: 'marks', marks: s.scenes.map((sc, i) => ({ name: sc.name || ('SCENE ' + (i + 1)), at: f.at[i] })),
     paths: [{ places: f.places, loop: -1, rel: -1, name: 'THE FORM' }], live: here ? [here.x, here.y, here.z] : null, wander: { cmd: 'form.wander' } }; // (WANDER: HI-RES's, a new form walked over the map)
-  const scs = s.scenes.map((sc, i) => B('section.scene', { k: s.sections.length ? at + 1 : 0, i, add: true }, sc.name, null, { col: sc.color && G.C[sc.color] ? sc.color : G.TRACK[i % 8], tip: 'A section of ' + sc.name + ' after section ' + (at + 1) }));
-  const secs = s.sections.map((x, k) => B('section.select', { k }, (k + 1) + ' ' + sceneName(x.scene), null, { on: k === at, col: secCol(x.scene) }));
+  const scs = s.scenes.map((sc, i) => B('section.scene', { k: s.sections.length ? at + 1 : 0, i, add: true }, sc.name || ('SCENE ' + (i + 1)), null, { col: sc.color && G.C[sc.color] ? sc.color : G.TRACK[i % 8], tip: 'A section of ' + (sc.name || ('SCENE ' + (i + 1))) + ' after section ' + (at + 1) }));
+  const secs = s.sections.map((x, k) => { const si = Math.max(0, s.scenes.findIndex(q => q.id === x.scene)); return B('section.select', { k }, (k + 1) + ' ' + sceneName(si), null, { on: k === at, col: secCol(si) }); });
   /** @type {LoRows} */ const rows = [...LO.cube('lo.ar.fm', desc, { h: Math.min(84, b.h - 2 * LO.ROW - 3 * LO.GAP), places: [] }), { head: 'SCENES' }];
   for (let i = 0; i < scs.length; i += 3) rows.push({ row: scs.slice(i, i + 3).concat(Array(Math.max(0, 3 - scs.slice(i, i + 3).length)).fill(null)) });
   rows.push({ head: 'THE FORM' });

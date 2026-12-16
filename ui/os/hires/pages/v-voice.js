@@ -162,7 +162,7 @@ V.vowelSquare = (id, x, y, s, o = {}) => {
 
 // the vibrato under its point: a held note's pitch, swinging as fast and as wide as it is set
 /** @param {Operator} op @returns {(p: number) => number} */
-const vibArt = op => { const b = C.bind('voice.vibRate'), d = C.bind('voice.vib'), r = (b.get() - b.min) / ((b.max - b.min) || 1), a = (d.get() - d.min) / ((d.max - d.min) || 1); void op; return p => 0.5 + 0.45 * a * Math.sin(p * 2 * Math.PI * (2 + 8 * r)); };
+const vibArt = op => { const b = C.bind('voice.vibRate'), d = C.bind('voice.vib'), r = (b.get() - (b.min ?? 0)) / (((b.max ?? 100) - (b.min ?? 0)) || 1), a = (d.get() - (d.min ?? 0)) / (((d.max ?? 100) - (d.min ?? 0)) || 1); void op; return p => 0.5 + 0.45 * a * Math.sin(p * 2 * Math.PI * (2 + 8 * r)); };
 /** @param {Operator} op @param {number} k @param {number} x @param {number} y @param {number} w @param {number} h */
 V.voicePanel = (op, k, x, y, w, h) => {
   // (the words are NOTES's: what this track sings, and SAY IT)

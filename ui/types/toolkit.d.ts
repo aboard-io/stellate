@@ -165,6 +165,8 @@ interface S88GfxApi {
   ring(x: number, y: number, r: number, c: Colour, wd?: number, a0?: number, a1?: number): void;
   clip(x: number, y: number, w: number, h: number): void;
   unclip(): void;
+  hex(c: Colour | string): string;
+  scoreOps(ox: number, oy: number, ops: any[], palette?: Record<string, string>): void;
   /** the text lint's record: while an array, every string drawn */
   texts: TextRecord[] | null;
   /** the clips open while recording */
@@ -373,6 +375,7 @@ interface MenuItem {
   art?: ((p: number) => number) | null;
   /** a rule (and a caption) */
   sep?: boolean;
+  on?: boolean;
   disabled?: boolean;
   cmd?: string; args?: CommandArgs;
   act?: () => void;
@@ -497,7 +500,7 @@ interface SegOpts {
 }
 /** a tab (K.tabs) */
 interface TabItem { id?: string; cmd?: string; args?: CommandArgs; label?: string; icon?: string | null; on?: boolean; w?: number; tip?: string; click?: () => void }
-interface TabsOpts { style?: 'page' | 'view'; col?: Colour; onCol?: Colour; run?: number; font?: FontName }
+interface TabsOpts { style?: 'page' | 'view'; col?: Colour; onCol?: Colour; ink?: Colour; run?: number; font?: FontName }
 interface FieldOpts extends CmdBound {
   pixelsPerStep?: number;
   lw?: number; lc?: Colour; dim?: boolean;
@@ -783,7 +786,7 @@ interface S88KitApi {
   tiny(x: number, y: number, w: number, h: number, fn: (p: number, t: number) => number, col?: Colour): void;
   form(id: string, r: Rect, rows: (FormCell | FormCell[])[], o?: FormOpts): number; formHeight(rows: (FormCell | FormCell[])[], o?: FormOpts): number;
   /** a chip dragged onto a control that can be moved (HIG 10) */
-  source(id: string, x: number, y: number, w: number, h: number, o: { label: string, art?: (p: number) => number, pic?: (x: number, y: number, w: number, h: number) => void, picW?: number, on?: boolean, col?: Colour, tip?: string, cmds?: string[], drop: (dest: any) => void, click?: () => void, lays?: boolean }): void; dropDest: any;
+  source(id: string, x: number, y: number, w: number, h: number, o: { label: string, art?: (p: number) => number, pic?: (x: number, y: number, w: number, h: number) => void, picW?: number, on?: boolean, col?: Colour, tip?: string, cmds?: string[], drop?: (dest: any) => void, click?: () => void, lays?: boolean }): void; dropDest: any;
   more(id: string, x: number, y: number, w: number, o?: { label?: string, less?: string, tip?: string, face?: Colour }): boolean; isMore(id: string): boolean;
   /** a named control's name width: the widest among those at the same left edge (docs/HIG.md 2, tabular) */
   labelW(x: number, w: number, label: string, lw?: number): number;
@@ -1039,7 +1042,7 @@ interface CubeKit {
   LADDER: { glyph: number, face: number, two: number };
   /** lay the cube over the page (again, or none: close); drawn by the screen after the page, over R */
   focus(id: string | null): void;
-  overlay(R: Rect, opt?: { touch?: number, row?: number, num?: (id: string, x: number, y: number, w: number, h: number, o: any) => void }): boolean;
+  overlay(R: Rect, opt?: { touch?: number, row?: number, btn?: any, num?: (id: string, x: number, y: number, w: number, h: number, o: any) => void }): boolean;
   /** a picture's EXPAND: cube id's corner control at the top right of the box x, y, w; its side */
   corner(id: string, x: number, y: number, w: number, col: Colour): number;
   /** each view's name, as its button says it */

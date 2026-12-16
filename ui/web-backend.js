@@ -115,7 +115,7 @@ async function boot() {
   const demo = await fetch('songs/river.json').then(r => r.text()).catch(() => null);
   if (demo) await post({ type: 'call', cmd: 'setSong', args: [demo] });
   banked = loadBanks(tables).then(() => { if (typeof M.resendSong === 'function') { M.resendSong(); if (M.flush) M.flush(); } });
-  banked.catch(e => { const id = B.line('tables') && B.line('tables').state === 'busy' ? 'tables' : 'samples';
+  banked.catch(e => { const tbl = B.line('tables'), id = tbl && tbl.state === 'busy' ? 'tables' : 'samples';
     B.fail(id, 'The sound banks could not be read: ' + String(e && e.message || e), 'Sounds made from samples and wavetables will be silent. Reload to try again.'); });
 }
 /** the ROMs in the engine (after boot: they stream in behind it) @type {Promise<void> | null} */
@@ -143,14 +143,16 @@ async function loadBanks(tables) {
   B.done('tables');
   // PlayerNet 100 Hz int8 neural controller ROM cards (~18 KB total; non-fatal if absent)
   const pnetCards = ['vox-ml', 'player-brass', 'player-wind', 'player-bow', 'ddsp-gm'];
-  roms.pnet = [];
+  /** @type {{ name: string, buf: ArrayBuffer }[]} */
+  const pnetLoaded = [];
+  roms.pnet = pnetLoaded;
   await Promise.all(pnetCards.map(async name => {
     try {
       const r = await fetch('cards/' + name + '.bin');
       if (!r.ok) return;
       const buf = await r.arrayBuffer();
       if (buf.byteLength < 8) return;
-      roms.pnet.push({ name, buf });
+      pnetLoaded.push({ name, buf });
       const copy = buf.slice(0);
       await post({ type: 'card', name, json: '{}', bytes: copy }, [copy]);
     } catch (e) { /* optional neural ROM card */ }

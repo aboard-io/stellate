@@ -411,14 +411,14 @@ C.defs('notes', [
   { id: 'track.div', args: {}, label: 'STEP', short: 'STEP', noIcon: 'a choice', tip: 'How long each step is', value: { path: c => ['tracks', c.t, 'div'], choices: () => D.DIVS }, gen: (c, r) => ({ value: rnd(r, 5) }) },
   { id: 'notes.view', args: { v: 'int' }, whyNot: (c, a) => a.v === 1 ? 'The STEPS view is for MONO tracks' : 'Drum tracks use the drum grid', label: 'VIEW', noIcon: 'its label', short: (c, a) => ['ROLL', 'STEPS', 'STAFF'][a.v], icon: (c, a) => ['piano', 'steps', 'chord'][a.v], on: (c, a) => U.roll.view === a.v,
     when: (c, a) => !c.drum && (a.v === 0 || a.v === 2 || (a.v === 1 && c.mono)),
-    needs: (c, a) => c.drum ? ['track.select', { t: 1 }] : (a.v === 1 && !c.mono ? ['track.mode', { v: 1 }] : null),
+    needs: (c, a) => c.drum ? ['track.select', { t: 1 }] : (a && a.v === 1 && !c.mono ? ['track.mode', { v: 1 }] : null),
     tip: (c, a) => ['The piano roll', 'The STEPS view: note, slide and accent per step', 'Standard ABC 2.2 music notation: click a note to select, drag up or down to change pitch'][a.v],
     gen: (c, r) => ({ v: c.mono ? rnd(r, 3) : (r() < 0.5 ? 0 : 2) }), run: (c, a) => { U.roll.view = a.v; } },
   { id: 'notes.abc', args: {}, label: 'COPY ABC', short: 'ABC', icon: 'copy', requires: ['!drum'], tip: 'Copy this pattern as standard ABC 2.2 music notation', gen: () => ({}),
     run: c => {
       const Abc = /** @type {any} */ (window).S88Abc;
       if (!Abc) return;
-      const text = Abc.patternToAbc(c.pat, { bpm: c.s.bpm || 120, key: c.s.key || 0, minor: (c.s.scale || 0) === 1 });
+      const text = Abc.patternToAbc(c.pat, { bpm: c.s.bpm || 120, key: c.s.key || 0, minor: String(c.s.scale || '').toLowerCase().includes('min') || Number(c.s.scale) === 1 });
       if (M.clipboard && M.clipboard.set) M.clipboard.set(text);
       Host.say('Copied ABC 2.2 notation for ' + (c.pat.name || 'pattern'));
     } },
@@ -526,7 +526,7 @@ C.defs('notes', [
     whyNot: (c, a) => !RH.FEELS.includes(a.a) || (a.b != null && !RH.FEELS.includes(a.b)) ? 'A feel is one of ' + RH.FEELS.join(', ') : 'The pattern has no notes',
     tip: (c, a) => 'Timing and level from a feel' + (a.b && a.b !== a.a ? ', ' + (a.f || 0) + '% from ' + a.a + ' to ' + a.b : ', ' + (a.a || '')) + '. SWING plays on top',
     gen: (c, r) => ({ a: RH.FEELS[rnd(r, RH.FEELS.length)], b: RH.FEELS[rnd(r, RH.FEELS.length)], f: rnd(r, 101) }),
-    run: (c, a) => { /** @type {Record<number, ReturnType<S88RhythmApi['feel']>>} */ const by = {};
+    run: (c, a) => { const by = /** @type {Record<number, ReturnType<S88RhythmApi['feel']>>} */ ({});
       return E.setNotes(c.s, c.t, c.p, c.pat.notes.map((_, i) => i), q => { const n = rowLength(c, q.n), k = by[n] || (by[n] = RH.feel(a.a, a.b || a.a, (a.f || 0) / 100, n)), f = RH.feelNote(k, Math.round(q.s), q.a); return { o: f.o, v: f.v }; }); } },
   { id: 'track.clock', args: {}, label: 'AT A SECTION', noIcon: 'a choice', tip: 'At a new section, RESET starts the patterns again. FREE keeps counting',
     value: { path: c => ['tracks', c.t, 'clock'], choices: () => ['RESET', 'FREE'], show: v => v === 'FREE' ? 1 : 0, unshow: i => i ? 'FREE' : 'RESET' }, gen: (c, r) => ({ value: rnd(r, 2) ? 'FREE' : 'RESET' }) },

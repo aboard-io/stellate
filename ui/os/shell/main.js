@@ -567,7 +567,8 @@ function draw() {
   } catch (err) { typeof G.unclip === 'function' && G.g && G.g.restore && G.g.restore(); G.text(CR.x + 10, CR.y + 40, 'ERROR: ' + /** @type {Error} */ (err).message, 'rec'); V.errors.push(String(err && /** @type {Error} */ (err).stack || err)); if (typeof console !== 'undefined') console.error(err); }
   try { if (!U.help.tut && !window.S88App.studyVisible()) keyboard(); frontPanel(); tabRow(); statusBar(); consoleStrip(); } catch (err) { V.errors.push(String(err && /** @type {Error} */ (err).stack || err)); if (typeof console !== 'undefined') console.error(err); }
   V.studyStrip();
-  if (V.spot) { const r = V.spot; G.alpha(0.78); G.fill(0, 0, G.W, r.y, 'black'); G.fill(0, r.y + r.h, G.W, G.H - r.y - r.h, 'black'); G.fill(0, r.y, r.x, r.h, 'black'); G.fill(r.x + r.w, r.y, G.W - r.x - r.w, r.h, 'black'); G.alpha(1); }
+  const spotRect = /** @type {Rect | null} */ (V.spot);
+  if (spotRect) { const r = spotRect; G.alpha(0.78); G.fill(0, 0, G.W, r.y, 'black'); G.fill(0, r.y + r.h, G.W, G.H - r.y - r.h, 'black'); G.fill(0, r.y, r.x, r.h, 'black'); G.fill(r.x + r.w, r.y, G.W - r.x - r.w, r.h, 'black'); G.alpha(1); }
   if (V.courseCard) V.courseCard(); // a course's card, over any page (os/hires/course-card.js)
   K.drawMenu();
   K.drawDialog();

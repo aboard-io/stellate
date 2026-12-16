@@ -43,7 +43,7 @@ interface Resynth { hop: number; g: number; n: number; r: number[]; a: number[][
 interface MorphPoint { x: number; y: number; z: number }
 interface Morph { on: number; from: number | MorphPoint; stages: { to?: number; time: number; sync: number; x?: number; y?: number; z?: number }[]; loop: number; [k: string]: any }
 /** a place on a path (docs/CUBE.md part two; M.place): 0..127 each way, the ms to reach it (or sync, a division), its leg eased */
-interface PathPlace { x: number; y: number; z: number; time: number; sync?: number; smooth?: number }
+interface PathPlace { x: number; y: number; z: number; time?: number; sync?: number; smooth?: number }
 /** a sound's path (M.path): places, a loop point and a release point (-1 none) */
 interface SoundPath { places: PathPlace[]; loop?: number; rel?: number; lib?: string; scale?: number; free?: number }
 /** a path of the song's PATHS library (M.libPath, song.paths): named, coloured, with its own clock */
@@ -186,7 +186,26 @@ interface S88Model {
   opChainsV4<P extends { ops?: any } | null | undefined>(p: P, drums: boolean): P;
   BUDGET: { pool: number; poolExpanded: number; rom: number; ram: number; ramExpanded: number };
   MAX_SOUNDS: number;
-  opCost(o: { type: string; wave?: number; drive?: number } | null | undefined): number;
+  opCost(o: { type: string; wave?: number; drive?: number; table?: string; morph?: any; inst?: any } | null | undefined): number;
+  BUILT_KEYS: string[];
+  BUILT_SLOTS: number[];
+  builtSlots(o: Partial<Operator> | null | undefined): number;
+  GEN: Record<string, string[]>;
+  GEN_Y: Record<string, string>;
+  GEN_Z: Record<string, string>;
+  NOISE_COLOURS: string[];
+  GEN_SETS: { name: string; cat: string; gen: string; dims: number[]; axes: string[]; frames: Float32Array[]; [k: string]: any }[];
+  genPos(name: string, i: number): number;
+  genFrame(name: string, pos: number): number;
+  genWidth(y: number): number;
+  genWave(name: string, x: number, y: number, p: number, z?: number): number;
+  cubeOps<P extends Partial<Patch> | null | undefined>(p: P): P;
+  cubeAt(name: string, pos: number, posY: number, p?: number): number;
+  cubePos: ((number[] | null)[] | null)[];
+  pathPos: ((number[] | null)[] | null)[];
+  lfoPos: ((number[] | null)[] | null)[];
+  filtPos: (number[] | null)[];
+  onLibrary?: (() => void) | null;
   patchCost(p: Partial<Patch> | null | undefined): number;
   /** CHIP (section 63): the engine's chip arithmetic (Chip.cpp) */
   chip: { VOL: number[]; DUTY: number[]; step(m: any, s: { pos: number }, held: boolean): number; release(m: any, s: { pos: number }): void; run(m: any, n: number, relAt: number): number[];

@@ -76,7 +76,7 @@ function draw(r) {
   const acts = perf ? V.PERF_SETS.map((/** @type {unknown} */ st, /** @type {number} */ v) => ({ id: 'pf.set.' + v, cmd: 'perform.set', args: { v }, col: 'amber', ink: 'ink', font: 'small', w: 54 }))
     : [{ id: 'song.add', cmd: 'section.add', primary: true, w: 106 }, { id: 'song.copy', cmd: 'section.copy', args: A, label: 'COPY SCENE', w: 100 }, { id: 'song.ghost', cmd: 'section.ghost', args: A, w: 74 }, { id: 'song.unlink', cmd: 'section.unlink', args: A, w: 74 }];
   const c0 = V.header(r, 'ARRANGE', 'pSong', { views: VIEWS.map((/** @type {string[]} */ vw, /** @type {number} */ v) => ({ id: 'song.view.' + v, cmd: 'arrange.view', args: { v }, label: vw[0], icon: null })),
-    actions: acts.slice(0, 4).concat([{ id: 'trk.add', cmd: 'menu.addTrack', disabled: !C.when('menu.addTrack'), menu: () => V.addTrackItems(), w: 64 }], acts.slice(4), perf ? [] : [{ id: 'song.del', cmd: 'section.remove', args: A }],
+    actions: /** @type {any[]} */ (acts.slice(0, 4)).concat([{ id: 'trk.add', cmd: 'menu.addTrack', disabled: !C.when('menu.addTrack'), menu: () => V.addTrackItems(), w: 64 }], acts.slice(4), perf ? [] : [{ id: 'song.del', cmd: 'section.remove', args: A }],
       [{ id: 'song.zoomout', cmd: 'arrange.zoom', args: { d: -1 } }, { id: 'song.zoomin', cmd: 'arrange.zoom', args: { d: 1 } }, { id: 'song.follow', cmd: 'arrange.follow' }, { id: 'trk.dup', cmd: 'track.dup' }, { id: 'trk.del', cmd: 'track.remove' }]) });
   const c = { x: c0.x, y: c0.y, w: perf ? c0.w - SIDE : c0.w, h: c0.h }; // (PERFORM keeps its panel beside; ARRANGE has the width)
   if (perf) V.perfPanel(c0.x + c0.w - SIDE + 2, c.y, SIDE - 8, c.h - 6);
@@ -154,7 +154,7 @@ function draw(r) {
   const secAt = (/** @type {number} */ mx) => { const b = (mx - gx) / bw + b0; for (let k = 0; k < s.sections.length; ++k) if (b >= starts[k] && b < starts[k] + s.sections[k].bars * (s.sections[k].repeat || 1)) return k; return -1; };
   const secMenu = (/** @type {number} */ k, /** @type {number} */ mx, /** @type {number} */ my) => { const i = E.sceneIndex(s, s.sections[k].scene), cycle = window.S88App.sectionCycle(s, k), items = [{ cmd: 'section.launch', args: { k } }, ...(cycle && !cycle.aligned && cycle.bars <= 256 ? [{ cmd: 'section.bars', args: { k, bars: cycle.bars }, label: cycle.label, tip: cycle.tip }] : []), { cmd: 'scene.rename', args: { i } }, { cmd: 'scene.color', args: { i } }, { cmd: 'section.ghost', args: { k } }, { cmd: 'section.copy', args: { k } }, { cmd: 'section.unlink', args: { k } }, { cmd: 'section.remove', args: { k } }, { cmd: 'scene.delete', args: { i } }];
     // (and its chords by the sequence's name: CHORDS's, A.sceneProgItems)
-    /** @type {MenuItem[]} */ const all = items.map(it => Object.assign(C.itemOpts(it.cmd, it.args), it)).concat([{ sep: true, label: 'CHORDS' }], window.S88App.sceneProgItems(s, i).map(it => Object.assign(C.itemOpts(/** @type {string} */ (it.cmd), it.args), it)));
+    const all = (/** @type {MenuItem[]} */ (items.map(it => Object.assign(C.itemOpts(it.cmd, it.args), it)))).concat([{ sep: true, label: 'CHORDS' }], window.S88App.sceneProgItems(s, i).map(it => Object.assign(C.itemOpts(/** @type {string} */ (it.cmd), it.args), it)));
     C.exec('section.select', { k }); C.exec('menu.section', { open: () => K.openMenu('song.secmenu', mx, my + 4, 220, all, -1, j => { const it = all[j]; if (it && it.cmd) C.exec(it.cmd, it.args); }, null, 'menu.section') }); };
   const txMenu = (/** @type {number} */ k, /** @type {number} */ mx) => {
     const tr=s.sections[k].transition, choices=window.S88App.transitionChoices(k);
@@ -528,7 +528,7 @@ function formView(x, y, w, h, at, pb, starts) {
   FORM_IDS.forEach(id => { U.cubeSel[id] = at; });
   const path = { places: f.places, loop: -1, rel: -1, name: 'THE FORM' }, take = A.formTakeNow();
   // (REC: the take, PERFORM's: while it records, a click on a scene goes there and is the take's next place, the form faint beside it)
-  const tk = take.list.filter(q => f.at[q.i]).map((q, k, l) => { const p = f.at[q.i], prev = l[k - 1]; return { x: p[0], y: p[1], z: p[2], time: !prev ? 0 : prev.bar != null && q.bar != null && q.bar > prev.bar ? (q.bar - prev.bar) * f.barMs : 4 * f.barMs }; });
+  const tk = take.list.filter((/** @type {any} */ q) => f.at[q.i]).map((/** @type {any} */ q, /** @type {number} */ k, /** @type {any[]} */ l) => { const p = f.at[q.i], prev = l[k - 1]; return { x: p[0], y: p[1], z: p[2], time: !prev ? 0 : prev.bar != null && q.bar != null && q.bar > prev.bar ? (q.bar - prev.bar) * f.barMs : 4 * f.barMs }; });
   /** @type {CubePathEdit} */
   const tpe = { cmds: ['form.go', 'form.go', 'form.go'], add: (i, p) => { const n = sceneAt(p); if (n.i >= 0) C.exec('form.go', { i: n.i }); },
     move: (i, p) => { const n = sceneAt(p); if (n.i >= 0 && take.list[i]) take.list[i].i = n.i; }, del: i => { take.list.splice(i, 1); } };

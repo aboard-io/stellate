@@ -340,7 +340,7 @@ H.pointPlace = pt => [mod(Math.round(pt[0] * 3 / 128), 3), mod(Math.round(pt[1] 
 /** @param {number} from @param {number} to */
 H.frameShift = (from, to) => { const d = mod(to - from, 12); return d > 6 ? d - 12 : d; };
 H.modulateNote = (n, a, b) => {
-  const sa = M.SCALES && M.SCALES[a.scale], sb = M.SCALES && M.SCALES[b.scale], dk = H.frameShift(a.key || 0, b.key || 0);
+  const sa = M.SCALES && a.scale ? M.SCALES[a.scale] : null, sb = M.SCALES && b.scale ? M.SCALES[b.scale] : null, dk = H.frameShift(a.key || 0, b.key || 0);
   if (!sa || !sb || sa.length !== sb.length) return n + dk;
   const r = mod(n - (a.key || 0), 12); let d = sa.indexOf(r);
   if (d < 0) d = sa.indexOf(mod(r - 1, 12)); // (a note between two of the scale's: the degree below it, the semitone kept)

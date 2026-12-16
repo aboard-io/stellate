@@ -82,7 +82,7 @@ interface S88Model {
   plugin: boolean;
   backend: 'juce' | 'web';
   call: EngineCall;
-  clipboard: { write(s: string): Promise<any> | void; read(): Promise<any> } | null;
+  clipboard: { write(s: string): Promise<any> | void; set?(s: string): Promise<any> | void; read(): Promise<any> } | null;
   keyFocus: ((on: boolean) => any) | null;
 
   // the song to the engine

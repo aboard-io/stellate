@@ -769,7 +769,7 @@ function progBars(p, bpb) {
   return { degs, r2: r2.some(x => x != null) ? r2 : null, q: q.some(x => x[0] || x[1]) ? q : null };
 }
 // a progression a bar at a time, as the composer plays it (what GENRE DESIGN keeps as the cycles)
-B.progBars = (p, meter) => { const bpb = barBeats(meter), l = p && Array.isArray(p.chords) && p.chords.length ? p.chords : [{ deg: 0 }];
+B.progBars = (p, meter) => { const bpb = barBeats(/** @type {BandMeter | undefined} */ (meter)), l = p && Array.isArray(p.chords) && p.chords.length ? p.chords : [{ deg: 0 }];
   return progBars({ name: String(p && p.name || ''), chords: l.map(c => ({ deg: clamp(Number(c.deg) | 0, 0, 6), q: c.q && QTONES[c.q] ? String(c.q) : '', beats: Number(c.beats) > 0 ? Number(c.beats) : bpb })) }, bpb); };
 /** @type {Record<BandRole, number>} */
 const LEVEL = { INTRO: 30, VERSE: 50, CHORUS: 82, BRIDGE: 36, BUILD: 58, DROP: 85, BREAK: 30, HEAD: 55, SOLO: 70, TAG: 40, OUTRO: 25 };

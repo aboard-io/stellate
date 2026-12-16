@@ -396,7 +396,7 @@ V.chordMap = (r, p) => {
         /** @type {Chord} */ const nc = Object.assign(H.chordAt(ne, s), now.pedal ? { pedal: now.pedal } : {}, now.addBass ? { addBass: 1 } : {});
         C.exec('prog.chords', { p, chords: s.progs[p].chords.map((c2, k) => k === i ? nc : c2) }, merge); },
       wheel: dd => C.exec('chord.beats', Object.assign({ value: clamp(s.progs[p].chords[i].beats + 2 * dd, 1, 64) }, A)),
-      dbl: (mx, my) => { if (Math.hypot(mx - q[0], my - q[1]) <= 10) C.exec('chord.remove', A); } });
+      dbl: (mx, my) => { if (Math.hypot((mx || 0) - q[0], (my || 0) - q[1]) <= 10) C.exec('chord.remove', A); } });
   });
   // HOME: a tab at the top; dragged to another triad, the song's key goes there (on the other ring, to the other mode)
   const hx = cx, hy = cy - R - 9, tw = Math.ceil(G.tw('HOME', 'small')) + 10, drag = K.drag && K.drag.h.id === 'ch.home' && K.drag.moved;
@@ -433,7 +433,7 @@ V.harmonyDesc = (id, p) => {
   const put = (/** @type {HarmonyPlace[]} */ np, /** @type {string | undefined} */ m) => C.exec('prog.path', { p, path: np }, m ? { merge: m } : {});
   /** @type {CubePathEdit} */
   const pe = { cmds: ['prog.path', 'prog.path', 'chord.remove'],
-    add: (at, pt) => { const np = path.slice(); np.splice(at, 0, { at: rel(pt), beats: 4 }); put(np); },
+    add: (at, pt) => { const np = path.slice(); np.splice(at, 0, { at: rel(pt), beats: 4 }); put(np, undefined); },
     move: (i, pt, m) => { const np = path.slice(), e = Object.assign({}, np[i], { at: rel(pt) }); delete e.q; delete e.bass; np[i] = e; put(np, m); },
     del: i => C.exec('chord.remove', { p, i }), select: i => { if (i >= 0 && i < pr.chords.length && i !== U.chords.sel) C.exec('chord.select', { p, i }); } };
   U.cubeSel[id] = sel; // (the chord chosen is the page's: the cube's selected place)
@@ -446,7 +446,7 @@ V.harmonyDesc = (id, p) => {
     return { get: () => wk[a], set: put, put, min: 0, max: 127, step: 1, cmd: 'prog.record', args: { p } }; };
   return Object.assign(V.harmonyLook(s, rel), { title: M.NOTE_NAMES[s.key || 0] + ' ' + (s.scale || 'MAJOR'),
     marks: [{ name: 'HOME', at: homeAt, drop: { cmd: 'song.modulate', tip: 'Home is ' + M.NOTE_NAMES[s.key || 0] + ' ' + (s.scale || 'MAJOR') + '. Drag it to another triad to move the song\'s key',
-      to: pt => { const a = H.pointPlace(pt), key = H.latticePc(a[0], a[1]), z = a[2], to = z === (minor ? 1 : 0) ? s.scale || 'MAJOR' : H.frameMove({ key, scale: s.scale || 'MAJOR' }, 'PARALLEL').scale; C.exec('song.modulate', { key, scale: to }); } } }],
+      to: (/** @type {number[]} */ pt) => { const a = H.pointPlace(pt), key = H.latticePc(a[0], a[1]), z = a[2], to = z === (minor ? 1 : 0) ? s.scale || 'MAJOR' : H.frameMove({ key, scale: s.scale || 'MAJOR' }, 'PARALLEL').scale; C.exec('song.modulate', { key, scale: to }); } } }],
     moves: here ? H.MOVES.map(mv => ({ label: WORDS[mv], to: abs(H.move(here, mv).at), cmd: 'chord.walk', args: { p, i: sel, move: mv } })) : [],
     paths: [{ places, loop: 0 }], edit: 0, pathEdit: pe, point: [wb(0), wb(1), wb(2)],
     wander: { cmd: 'prog.wander', args: { p } }, record: { cmd: 'prog.record', args: { p } }, keep: { cmd: 'prog.keep', args: { p } }, lay: { k: -1 } }); // (lay: a path of the library dropped here is the sequence, prog.lay)

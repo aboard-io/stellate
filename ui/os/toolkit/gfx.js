@@ -443,7 +443,7 @@ G.trace = (pts, c, wd) => {
 // vector music notation ops (from S88Abc.engrave): antialiased Path2D/ellipse/text on browser canvas, clean fallback on test canvas
 G.scoreOps = (ox, oy, ops, pal) => {
   if (!Array.isArray(ops) || !ops.length) return;
-  const col = c => (pal && pal[c]) ? G.hex(pal[c]) : (c && c[0] === '#' ? c : G.hex(c || 'ink'));
+  const col = (/** @type {string} */ c) => (pal && pal[c]) ? G.hex(pal[c]) : (c && c[0] === '#' ? c : G.hex(c || 'ink'));
   if (!BL() && typeof Path2D === 'function' && g && typeof g.save === 'function') {
     g.save();
     g.translate(ox, oy);

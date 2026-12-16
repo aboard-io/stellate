@@ -109,7 +109,7 @@ V.paintPanels.PALETTE = (x, y, w, h) => {
     /** @type {CubePathEdit} */
     const pe = { cmds: ['paint.colour', 'paint.colour', 'paint.colour'],
       add: (i, p, mg) => put(Math.min(i, n - 1), rgb(p), mg), move: (i, p, mg) => put(i, rgb(p), mg),
-      del: i => { if (i <= 0 || i >= n - 1) return; const a = pal[entry(i - 1)] | 0, b = pal[entry(i + 1)] | 0; put(i, [8, 4, 0].reduce((o, sh) => o + (Math.round((((a >> sh) & 15) + ((b >> sh) & 15)) / 2) << sh), 0)); } };
+      del: i => { if (i <= 0 || i >= n - 1) return; const a = pal[entry(i - 1)] | 0, b = pal[entry(i + 1)] | 0; put(i, [8, 4, 0].reduce((o, sh) => o + (Math.round((((a >> sh) & 15) + ((b >> sh) & 15)) / 2) << sh), 0), undefined); } };
     K.cube('paint.pl.cube', x, y, cw, h, { dims: [2, 2, 2], axes: ['RED', 'GREEN', 'BLUE'], views: ['wire', 'slices'],
       paths: hi - lo >= 1 ? [{ places: run, loop: mode === 2 ? 0 : undefined, name: lo + ' TO ' + hi }] : [], edit: hi - lo >= 1 && !mode ? 0 : null, pathEdit: hi - lo >= 1 && !mode ? pe : null,
       read: (px, py, pz) => ({ label: '#' + [px, py, pz].map(v => Math.round(v / 127 * 15).toString(16).toUpperCase()).join('') }),
