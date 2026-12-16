@@ -445,7 +445,9 @@ too: this one's loss is a sustained wind's, and a plucked string's linear parts 
 and level at the pluck) are read off the recordings and solved by least squares, not searched. Its judge renders every
 recorded note before (the literature's values) and after, and ships a fit only when the held-out notes improve.
 Six instruments, each fitted and accepted 2026-12-16: NYLON, STEEL, ELECTRIC, BASS (fingered), PICKED BASS, UPRIGHT
-(a double bass plucked); held-out loss before and after in `docs/GUITAR.md` 4.
+(a double bass plucked); held-out loss before and after in `docs/GUITAR.md` 4. Pass two (the same day) added a
+measured pluck noise, levels and loudness by rendering, and ties for the two small sets, each judged against the step
+before (`docs/GUITAR.md` 4b).
 
 ## Sources
 
