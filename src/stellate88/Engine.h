@@ -524,6 +524,7 @@ private:
     std::vector<std::unique_ptr<mc::Machine>> liveM; // (52, LIVE) a machine for each voice slot (voices, index for index), made here
     std::vector<std::unique_ptr<VoiceBlock>> vblocks; // rev B: control blocks worked out ahead (VoiceSimd.cpp), the last for the reference          // numTracks * numGhosts
     std::vector<TrackRt> trk;
+    float guitarWas[4096] = {}; // a guitar string as it stood when it was plucked again (Engine.cpp noteOn)
     std::vector<std::unique_ptr<Patch>> voicePatches; // each voice's moved copy of its patch (Dests.h)
     uint64_t ageCount = 0;
     uint32_t seeds[numTracks] = {}; // rnd(t)'s streams, each from the track's number (Engine())

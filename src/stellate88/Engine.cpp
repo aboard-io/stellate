@@ -457,8 +457,10 @@ int Engine::noteOn(int t, int note, int vel, int flags, int snd, int u, int ut, 
     // slurs on it: the old note still held, the new one not struck with it (30 ms) and within five frets (a hammer-on
     // or a pull-off: the string re-stopped, no new pluck), or a slide (the pattern's slide, or a glide: the hand moves
     // along the string). Notes on other strings ring on over each other
+    int carryFrom = -1, carryOp = -1;
     if (tr.mode == MODE_POLY && !paraOn(tr)) {
         const int gk = soloPlucked(P);
+        carryOp = gk;
         if (gk >= 0) {
             const Op& go = P.ops[size_t(gk)];
             const guitar::Place pl = guitar::placeOf(guitar::profOf(go.wave), note, double(go.posZ) / 127);
@@ -474,6 +476,8 @@ int Engine::noteOn(int t, int note, int vel, int flags, int snd, int u, int ut, 
                 const bool near = std::abs(pl.fret - wf) <= 5 && pl.fret >= 0 && wf >= 0;
                 const bool slur = (w.held && apart0 && near) || (slide && near);
                 if (slur && w.note != note) { retarget(w, note, vel, P, flags, slide || P.glide > 0); return i; }
+                static_assert(sizeof guitarWas == sizeof(float) * kind::memLen, "the whole of an operator's memory");
+                if (carryFrom < 0) { carryFrom = i; std::memcpy(guitarWas, w.ops[gk].pl.buf, sizeof guitarWas); } // (the string as it stood)
                 release(w, false);
             }
         }
@@ -509,6 +513,9 @@ int Engine::noteOn(int t, int note, int vel, int flags, int snd, int u, int ut, 
     const bool glides = P.glide > 0 || P.drv.porta > 0; // (a driver's portamento glides as a glide time does)
     const bool glide = rt.lastPitch >= 0 && apart && (P.glideMode == GM_ALWAYS ? glides : P.glideMode == GM_SLIDE ? slide : lineHeld && glides);
     start(t, vi, note, vel, P, false, false, flags, glide ? keyPitch(t, rt.lastPitch) : -1); // (the last key, at its tuned pitch)
+    // a string plucked while it sounds: the pluck laid on what it, the other strings and the box were doing
+    if (carryFrom >= 0 && carryOp >= 0)
+        guitar::inherit(vs[vi].ops[carryOp].pl.buf, guitarWas, carryFrom != vi ? vs[carryFrom].ops[carryOp].pl.buf : nullptr);
     return vi;
 }
 

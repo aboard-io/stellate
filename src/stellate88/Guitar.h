@@ -74,6 +74,8 @@ double ratioOf(const Prof& p, int key, int n, double neck = 0);
 double gridHz(int i);
 // where the note in an operator's memory was played (for the tests)
 void lastPlace(const float* mem, int& string, int& fret);
+// a pluck on a string still sounding: the new note takes up what the old one (was; live, or null) and the box were doing
+void inherit(float* mem, const float* was, float* live);
 
 #ifdef GUITAR_FIT
 // (the fit's hold on the tables: tools/guitar_probe.cpp sets a model's instrument for one render)
