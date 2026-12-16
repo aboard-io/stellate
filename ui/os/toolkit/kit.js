@@ -598,14 +598,35 @@ K.button = (id, x, y, w, h, o) => {
 K.toggle = (id, x, y, w, h, /** @type {Bound<ButtonOpts & { get?: () => unknown, set?: (v: number) => void }, 'get' | 'set'>} */ o) => K.button(id, x, y, w, h, Object.assign({}, o, { on: !!o.get(), click: () => { o.set(o.get() ? 0 : 1); } }));
 
 // ======================================================================= segmented choice (radio buttons in a bar)
+// Uniform-set rule: labeled buttons in a segmented set all show icons or none do (never mixed).
 K.seg = (id, x, y, w, h, o) => {
   const list = /** @type {(ButtonOpts | SegOpt | string)[]} */ (o.items || o.opts), n = list.length, cs = K.cols(x, w, o.widths || list.map(it => (it && /** @type {SegOpt} */ (it).w) || '1fr'), o.gap != null ? o.gap : 2);
   const idOf = o.idOf || (i => id + '.' + i), style = { col: o.col, ink: o.ink, inkOff: o.inkOff, font: o.font, iconSize: o.iconSize };
-  if (o.items) { /** @type {ButtonOpts[]} */ (list).forEach((it, i) => K.button(idOf(i), cs[i][0], y, cs[i][1], h, Object.assign({}, style, it.icon === undefined && o.icon !== undefined ? { icon: o.icon } : {}, it, { w: undefined }))); return; }
+  const resolvedIcon = (/** @type {any} */ it) => {
+    if (it && it.icon !== undefined) return it.icon;
+    if (o.icon !== undefined) return o.icon;
+    if (it && it.cmd && C() && C().get(it.cmd)) return C().buttonOpts(it.cmd, it.args).icon || null;
+    return null;
+  };
+  const resolvedLabel = (/** @type {any} */ it) => {
+    if (typeof it === 'string') return it;
+    if (it && it.label !== undefined) return String(it.label || '');
+    if (it && it.cmd && C() && C().get(it.cmd)) return String(C().buttonOpts(it.cmd, it.args).label || '');
+    return '';
+  };
+  const labeled = list.filter(it => resolvedLabel(it) !== '');
+  const anyIcon = labeled.some(it => !!resolvedIcon(it)), anyNoIcon = labeled.some(it => !resolvedIcon(it));
+  const dropIcons = anyIcon && anyNoIcon;
+  if (o.items) {
+    /** @type {ButtonOpts[]} */ (list).forEach((it, i) => K.button(idOf(i), cs[i][0], y, cs[i][1], h,
+      Object.assign({}, style, it.icon === undefined && o.icon !== undefined ? { icon: o.icon } : {}, it, dropIcons && resolvedLabel(it) !== '' ? { icon: null } : {}, { w: undefined })));
+    return;
+  }
   const cur = /** @type {() => number} */ (o.get)();
   list.forEach((op, i) => {
     const it = /** @type {SegOpt} */ (typeof op === 'string' ? { label: op } : op);
-    K.button(idOf(i), cs[i][0], y, cs[i][1], h, Object.assign({}, style, { label: it.label, icon: it.icon, on: cur === i, acc: it.acc, cmd: it.cmd || o.cmd, args: it.cmd ? it.args : o.args,
+    const ic = dropIcons && (it.label || '') !== '' ? null : it.icon;
+    K.button(idOf(i), cs[i][0], y, cs[i][1], h, Object.assign({}, style, { label: it.label, icon: ic, on: cur === i, acc: it.acc, cmd: it.cmd || o.cmd, args: it.cmd ? it.args : o.args,
       tip: it.tip || ((o.tip ? o.tip + ': ' : '') + (it.label || '')), click: () => { if (/** @type {() => number} */ (o.get)() !== i) /** @type {(i: number) => void} */ (o.set)(i); }, dbl: o.def != null ? () => /** @type {(i: number) => void} */ (o.set)(/** @type {number} */ (o.def)) : null }));
   });
 };

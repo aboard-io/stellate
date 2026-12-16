@@ -144,10 +144,10 @@ V.masterDesk = (x, y, w) => {
   G.well(x + 33, y + 1, pw, 14); G.fill(x + 34, y + 8, pw - 2, 1, 'wellLine2'); G.waveArt(D.eqArt(/** @type {any} */ (m.eq ? m.eq : { on: 0 })), x + 35, y + 2, pw - 4, 12, on ? 'wellText' : 'wellDim');
   [['low', 'LO'], ['mid', 'MID'], ['high', 'HI'], ['cut', 'LC']].forEach(([b, l], j) => K.slider('mx.me' + b, x + 34 + pw + 3 + j * (bw + 3), y + 1, bw, 14, bindRun('mix.eq', { band: b }, { label: l, inside: true, min: 0, max: 127, def: b === 'cut' ? 0 : EQ_DEF()[/** @type {keyof FullEq} */ (b)], fmt: b === 'cut' ? eqFmt(b) : (/** @type {number} */ v) => { const d = Math.round(M.eqDb(v)); return (d > 0 ? '+' : '') + d; }, col: on ? 'g3' : 'g6' }))); // (whole dB: four bars in a row)
   const y2 = y + 20;
-  K.button('mx.monoL', x, y2, 64, 18, { cmd: 'mix.mono', font: 'small', col: 'amber', ink: 'ink', label: 'MONO' });
+  K.button('mx.monoL', x, y2, 64, 18, { cmd: 'mix.mono', font: 'small', icon: null, col: 'amber', ink: 'ink', label: 'MONO' });
   K.button('mx.abA', x + 68, y2, 54, 18, { cmd: 'mix.ab', args: { v: 0 }, font: 'small', icon: null, label: 'MIX A' });
   K.button('mx.abB', x + 124, y2, 54, 18, { cmd: 'mix.ab', args: { v: 1 }, font: 'small', icon: null, label: 'MIX B' });
-  K.button('mx.keep',x+182,y2,w-182,18,{cmd:'mix.abForget',label:'KEEP',icon:'check',font:'small'});
+  K.button('mx.keep',x+182,y2,w-182,18,{cmd:'mix.abForget',label:'KEEP',icon:null,font:'small'});
   V.stereoMeter(x,y2+23,w);
 };
 // The engine reports +1 for an empty buffer. With both levels at the

@@ -227,7 +227,7 @@ function chainHead(x, y, w) {
   G.fill(x, y, w, 20, 'g3'); G.frame(x - 1, y - 1, w + 2, 22, 'ink');
   K.owner(null);
   K.label('fx.chain', x + 6, y + 10, 40, 'CHAIN', 'white', 'ui');
-  K.button('fx.rl', x + 48, y + 1, 86, K.H, { cmd: 'fx.reverbLast', font: 'small' });
+  K.button('fx.rl', x + 48, y + 1, 86, K.H, { cmd: 'fx.reverbLast', font: 'small', icon: null });
   K.button('fx.rev', x + 137, y + 1, 44, K.H, { cmd: 'machine.dsp', font: 'small', icon: null });
   const d = M.dspLoad(s), pc = Math.round(d.load / M.DSP_CAPACITY * 100);
   K.label('fx.dsp', x + 184, y + 10, w - 188, d.bypassed ? d.bypassed + ' OFF' : 'DSP ' + pc + '%', d.bypassed ? 'rec' : pc > 85 ? 'amber' : 'white', 'small', 'right');

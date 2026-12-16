@@ -116,7 +116,7 @@ function draw(r) {
       editor && /** @type {any} */ ({id:'vid.tryEditor',w:154,...V.editorPreview(editor[0])}),
       {id:'vid.scenes',cmd:'vid.scenes',label:'SCENES',menuW:264,menu:sceneMenu},
       {id:'vid.full',cmd:'vid.full',label:'FULL SCREEN',icon:'full'},
-      {id:'vid.more',cmd:'vid.more',label:'MORE',icon:null,menuW:214,
+      {id:'vid.more',cmd:'vid.more',label:'MORE',icon:'more16',menuW:214,
         menu:()=>MORE_VIEWS.map(key=>({cmd:'vid.view',args:{value:vid.VIEWS.indexOf(key)},label:vid.viewLabel(key)}))}]});
   if (!vid.ready() && vid.state !== 'NONE') vid.load();
   // BLOCKS: the box picked shows on the picture while its view is up (on the air, the channel's own)

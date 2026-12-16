@@ -273,7 +273,7 @@ function keyboard() {
     K.button('kb.sweep',78,y+22,56,18,{cmd:'design.signal',args:{sweep:!test.sweep},label:'SWEEP',icon:null,on:test.sweep,
       tip:'Sweep a sine wave from 40 Hz to 10 kHz and back. A piano key holds a single pitch.'});
   } else {
-    K.button('kb.loop', 78, y, 56, 18, { cmd: 'aud.loop', label: 'LOOP', col: 'amber', ink: 'ink' });
+    K.button('kb.loop', 78, y, 56, 18, { cmd: 'aud.loop', label: 'LOOP', icon: null, col: 'amber', ink: 'ink' });
     K.button('kb.phrase', 78, y + 22, 56, 18, { cmd: 'aud.kind', label: V.AUD_KINDS[V.aud.kind], icon: null, font: 'small' });
   }
   const x0 = 140, base = (study ? 36 : 48) + U.oct * 12, nWhite = 42, drum = V.drum();
