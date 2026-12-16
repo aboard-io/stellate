@@ -906,7 +906,14 @@ V.ready = (async () => {
   G.resetMeasure();
   pageCmds();
   BS.extensions(true); // what this machine has (any not yet found as its part came in): each extension a line, found by a check (ui/os/hires/boot.js)
-  if (typeof location !== 'undefined') { fromHash(); window.addEventListener('hashchange', fromHash); }
+  if (typeof location !== 'undefined') {
+    if (location.hash) fromHash();
+    else if (typeof window.S88BootMode === 'undefined' && !M.plugin) {
+      V.go('studios');
+      if (V.lo && (U.lo.on || (V.lo.startMode && V.lo.startMode()))) V.lo.go('studios');
+    }
+    window.addEventListener('hashchange', fromHash);
+  }
   return true;
 })();
 V.ready.then(() => BS.settled(), e => { // the screen could not start: the start-up screen says so, in words

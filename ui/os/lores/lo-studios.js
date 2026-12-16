@@ -281,6 +281,7 @@ function room(r, p) {
     sentence(fin ? 'Keep playing, or start again from the first step.' : show ? (U.room.said || 'Watch and listen.') : String(st.ask || ''), show ? 'g5' : 'ink');
     if (sc) rows.push({ text: sc.text, col: sc.ok ? 'plusDk' : 'recDk' });
     if (U.room.praise) rows.push({ text: 'GOOD. ' + U.room.praise, col: 'plusDk' });
+    else if (!fin && !show) { const hint = any(A).roomCoachHint && any(A).roomCoachHint(); if (hint) rows.push({ text: LO.touchWords(hint), col: 'select' }); }
     if (!s.lead || fin) s.rows.forEach(x => rows.push(x));
     if (s.hint) rows.push({ text: LO.touchWords(s.hint), col: s.hintCol || 'recDk' });
     if (fin) btns = [{ cmd: 'room.step', args: { k: 0 }, label: 'START AGAIN' }, { cmd: 'room.leave', label: 'LEAVE', primary: true }];
@@ -407,14 +408,29 @@ function playStudioRows(id) {
       btn('jam.name', {}, 'SET NAME', 'pencil'),
     ] });
     if (st.connected) rows.push({ row: [btn('jam.sync', {}, 'SYNC SONG', 'ok'), btn('jam.syncPlay', {}, A.playing() ? 'SYNC STOP' : 'SYNC PLAY', 'play', { col: 'amber', ink: 'ink' })] });
-    rows.push({ row: [btn('jam.offer', {}, 'P2P INVITE', 'link'), btn('jam.accept', {}, 'PASTE CODE', 'import')] });
+    rows.push({ h: 48, draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => {
+      G.fill(x, y, w, h, 'ink');
+      const cw = w / 8;
+      for (let i = 0; i < 8; ++i) {
+        const kx = Math.round(x + i * cw), kw = Math.round(x + (i + 1) * cw) - kx, midi = api.scaleMidi(i, 4);
+        G.fill(kx + 1, y + 2, Math.max(2, kw - 2), h - 4, i === 0 || i === 7 ? 'amber' : 'g3');
+        K.elide('lo.jam.k' + i, kx, y + h / 2, kw, H.noteName(midi, M.song), i === 0 || i === 7 ? 'black' : 'white', 'small', 'center');
+      }
+      K.region(x, y, w, h, { id: 'lo.jam.strip', cursor: 'finger', cmd: 'keys.play', args: { n: api.scaleMidi(0, 4), tap: true },
+        tip: 'Tap notes to broadcast live to everyone in the Jam Room',
+        down: mx => { const idx = Math.max(0, Math.min(7, Math.floor((mx - x) / cw))); api.playNote(U.track, api.scaleMidi(idx, 4), 104, 300); } });
+    } });
+    rows.push({ row: [btn('jam.offer', {}, 'P2P INVITE', 'link'), btn('jam.accept', {}, 'PASTE CODE', 'import'), btn('jam.join', { mode: 'relay' }, 'RELAY', 'pBand')] });
     return rows;
   }
   if (id === 'subway') {
     const swSt = ps.subway, sts = api.SUBWAY_STATIONS;
     rows.push({ head: 'HARMONIC SUBWAY · ' + swSt.line });
     rows.push({ row: api.SUBWAY_LINES.map((/** @type {{ id: string, col: Colour }} */ l) => btn('play.subwayLine', { line: l.id }, l.id, null, { on: swSt.line === l.id, col: l.col, ink: 'black' })) });
-    for (let i = 0; i < 8; i += 4) rows.push({ row: sts.slice(i, i + 4).map((/** @type {{ id: number, ch: Chord }} */ s) => btn('play.subwayStop', { i: s.id }, H.name(s.ch, M.song), null, { on: swSt.route.includes(s.id), col: 'amber', ink: 'ink' })) });
+    for (let i = 0; i < sts.length; i += 4) {
+      const slice = sts.slice(i, i + 4).map((/** @type {{ id: number, ch: Chord }} */ s) => btn('play.subwayStop', { i: s.id }, H.name(s.ch, M.song), null, { on: swSt.route.includes(s.id), col: 'amber', ink: 'ink' }));
+      rows.push({ row: slice });
+    }
     rows.push({ row: [btn('play.subwayCommit', {}, 'COMMIT ROUTE', 'ok', { primary: true }), btn('play.subwayClear', {}, 'CLEAR', 'del')] });
     return rows;
   }
@@ -474,8 +490,16 @@ LO.add({ key: 'studios', name: 'STUDIOS', icon: 'folder', tab: 'more', hi: 'stud
       LO.form('lo.studios.play', b, prows);
       return;
     }
-    const b = LO.header(r, p, { title: 'THE STUDIOS' }), tr = M.song.tracks[U.track];
+    const b = LO.header(r, p, { title: 'STELLATE STUDIOS' }), tr = M.song.tracks[U.track];
     /** @type {any[]} */ const rows = [];
+    if (all) {
+      rows.push(
+        { row: [btn('studio.open', { name: 'daw' }, 'STELLATE 88 DAW', 'pPattern', { primary: true, tip: 'Boot the flagship 8-track workstation' }),
+          btn('lo.view', { page: 'studios', v: 'play' }, 'PLAY STUDIOS', 'piano', { col: 'play', ink: 'ink', tip: 'Open all 8 playable composing studios' })] },
+        { row: [btn('lo.view', { page: 'studios', v: 'jam' }, 'JAM ROOM', 'pBand', { tip: 'Jam live with friends across devices' }),
+          btn('lo.card', { card: 'design' }, 'BUILD IN SPL', 'studyCode', { tip: 'Build instruments, effects, and studios in SPL' })] }
+      );
+    }
     if (all && A.roomTiles) { // the rooms: a lesson each (what is done of it beside its name); the decks, a page of their own
       const tiles = A.roomTiles().filter(t => t.kind === 'room').map(t => { const done = A.roomProgress(t.id); return btn('room.open', { name: t.id }, t.title + (done ? ' · ' + done : ''), G.hasIcon(t.icon) ? t.icon : null, { tip: t.about || 'Open a studio' }); });
       if (LO.page('dj')) tiles.push(btn('lo.card', { card: 'dj' }, 'DJ DECKS', 'clipSpin', { tip: 'Two decks and a mixer' }));

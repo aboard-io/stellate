@@ -119,6 +119,25 @@ function picture(/** @type {number} */ x, /** @type {number} */ y, /** @type {nu
   vid.pump(K.now());
   const pw = Math.min(w, h * vid.W / vid.H), ph = pw * vid.H / vid.W, px = x + (w - pw) / 2;
   G.fill(px, y, pw, ph, 'black'); const cv = vid.canvas(); if (cv) { G.image(cv, px, y, pw, ph); vid.drawSing(px, y, pw, ph); }
+  const ui = /** @type {any} */ (vid.ui()), soc = ui.social || 'OFF';
+  let fx = px, fy = y, fw = pw, fh = ph;
+  if (soc !== 'OFF') {
+    const ratio = soc === '9:16' ? 9 / 16 : soc === '1:1' ? 1 : 16 / 9;
+    if (pw / ph > ratio) { fw = Math.max(24, Math.round(ph * ratio)); fx = px + Math.round((pw - fw) / 2); }
+    else { fh = Math.max(24, Math.round(pw / ratio)); fy = y + Math.round((ph - fh) / 2); }
+    G.alpha(0.6);
+    if (fx > px) { G.fill(px, y, fx - px, ph, 'black'); G.fill(fx + fw, y, px + pw - (fx + fw), ph, 'black'); }
+    if (fy > y) { G.fill(px, y, pw, fy - y, 'black'); G.fill(px, fy + fh, pw, y + ph - (fy + fh), 'black'); }
+    G.alpha(1);
+    G.frame(fx, fy, fw, fh, 'amber', 1);
+  }
+  if (ui.titleCard && fh >= 44) {
+    const ch = 22, cy = fy + fh - ch - 4, cx = fx + 4, cw = Math.max(24, fw - 8);
+    G.alpha(0.78); G.fill(cx, cy, cw, ch, 'black'); G.alpha(1);
+    G.frame(cx, cy, cw, ch, 'amber', 1);
+    K.elide('lo.vd.tc1', cx + 3, cy + 7, cw - 6, String(M.song.name || 'UNTITLED').toUpperCase(), 'white', 'small', 'center');
+    K.elide('lo.vd.tc2', cx + 3, cy + 16, cw - 6, (M.song.bpm || 120) + ' BPM · ' + String(M.song.scale || 'MAJOR'), 'amber', 'small', 'center');
+  }
 }
 const picRow = (/** @type {number} */ h) => ({ h, draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ hh) => picture(x, y, w, hh) });
 // the channel buttons: which one CHANNEL shows

@@ -14,18 +14,21 @@ K.SCROLL_EXEMPT['^room\\.surface$'] = 'a studio surface: the rack scrolls itself
 // the editor studios: on HI-RES a screen of their own (v-studio-tools.js), on LO-RES its STUDIOS card
 A.openEditorStudio = (/** @type {string} */ id) => { if (U.lo.on) V.lo.openStudio(id); else C.exec('studio.open', { name: id }); };
 
-const TAG_COL = /** @type {Record<string, Colour>} */ ({ PLAY: 'amber', LESSON: 'mG', LOOPS: 'mO', TOOLS: 'mB', MINE: 'mP' });
+const TAG_COL = /** @type {Record<string, Colour>} */ ({ DAW: 'amber', PLAY: 'play', LESSON: 'mG', LOOPS: 'mO', TOOLS: 'mB', MINE: 'mP' });
 const TABS = [['ALL', 'ALL'], ['PLAY', 'PLAY'], ['LESSON', 'LESSONS'], ['LOOPS', 'LOOPS'], ['TOOLS', 'TOOLS'], ['MINE', 'MINE']];
 /** @param {Rect} r */
 function draw(r) {
   if (A.room()) return room(r);
   if (/** @type {any} */ (V).toolStudio && /** @type {any} */ (V).toolStudio.on()) return /** @type {any} */ (V).toolStudio.draw(r); // (ACID, TAPE, LOSS ...: v-studio-tools.js)
-  const c = V.header(r, 'STUDIOS', 'studioEast');
+  const c = V.header(r, 'STELLATE STUDIOS', 'studioEast', { actions: [
+    { id: 'st.openDaw', cmd: 'studio.open', args: { name: 'daw' }, label: 'STELLATE 88 DAW', icon: 'pPattern', primary: true, tip: 'Power on the Stellate 88 8-track workstation studio' },
+    { id: 'st.buildSpl', cmd: 'go.design', label: 'BUILD IN SPL', icon: 'studyCode', tip: 'Open Design & SPL Script to build instruments, effects, and studios' },
+  ] });
   G.fill(c.x, c.y - 6, c.w, c.h + 6, 'desk');
   const allTiles = A.roomTiles(), tab = U.room.tab || 'ALL';
   const tabs = TABS.filter(([k]) => k !== 'MINE' || allTiles.some(t => t.tag === 'MINE'));
   const tabW = tabs.reduce((a, [, l]) => a + Math.max(54, Math.ceil(G.tw(l, 'small')) + 18), 0) + (tabs.length - 1) * 4;
-  const intro = 'A studio is a small room: chosen instruments, a surface to play them and a lesson.';
+  const intro = 'Music software SDK: launch a studio, boot the Stellate 88 DAW, or build your own in SPL.';
   K.elide('st.intro0', c.x + 14, c.y + 11, Math.max(120, c.w - 36 - tabW), intro, 'g12', 'ui');
   let tx = c.x + c.w - 14 - tabW;
   for (const [key, label] of tabs) {
@@ -33,7 +36,7 @@ function draw(r) {
     K.button('st.tab.' + key, tx, c.y + 2, bw, 18, { cmd: 'room.tab', args: { tab: key }, label, icon: null, font: 'small', on: tab === key, col: 'amber', ink: 'ink' });
     tx += bw + 4;
   }
-  const tiles = tab === 'ALL' ? allTiles : allTiles.filter(t => t.tag === tab);
+  const tiles = tab === 'ALL' ? allTiles : allTiles.filter(t => t.tag === tab || (tab === 'TOOLS' && t.tag === 'DAW'));
   const gx = c.x + 14, gy = c.y + 26, gh = c.h - 30;
   const cols = tiles.length > 25 ? 6 : tiles.length > 16 ? 5 : 4;
   const gap = tiles.length > 25 ? 6 : tiles.length > 16 ? 8 : 12;
@@ -50,13 +53,14 @@ function draw(r) {
     const t = tiles[i], row = Math.floor(i / cols) - sc.v, x = gx + (i % cols) * (tw + gap), y = gy + row * rowH;
     const hot = K.mouse.x >= x && K.mouse.x < x + tw && K.mouse.y >= y && K.mouse.y < y + th;
     G.bevel(x, y, tw, th, true, hot ? 'faceHi' : 'face');
+    if (t.id === 'daw') G.frame(x, y, tw, th, 'amber', 2);
     const hh = th < 90 ? 40 : 46;
-    G.fill(x + 2, y + 2, tw - 4, hh, t.kind === 'room' ? (G.look === 'smooth' ? 'mCard' : 'ink') : 'desk2');
+    G.fill(x + 2, y + 2, tw - 4, hh, t.id === 'daw' ? (G.look === 'smooth' ? 'mPanelHi' : 'ink') : t.kind === 'room' ? (G.look === 'smooth' ? 'mCard' : 'ink') : 'desk2');
     const ic = th < 90 ? 16 : 24;
     G.icon(t.icon, x + 6, y + (th < 90 ? 6 : 8), 'white', 'amber', ic);
     if (th >= 90) G.icon(t.icon, x + tw - 24, y + 28, 'white', 'amber', 12);
     const tx0 = x + ic + 10;
-    K.label('st.title' + i, tx0, y + (th < 90 ? 14 : 18), tw - (tx0 - x) - 6, t.title, 'white', G.tw(t.title, 'title') <= tw - (tx0 - x) - 6 && th >= 90 ? 'title' : 'ui');
+    K.label('st.title' + i, tx0, y + (th < 90 ? 14 : 18), tw - (tx0 - x) - 6, t.title, t.id === 'daw' ? 'amber' : 'white', G.tw(t.title, 'title') <= tw - (tx0 - x) - 6 && th >= 90 ? 'title' : 'ui');
     const tag = t.tag, tc = TAG_COL[tag] || 'g8', tgw = G.tw(tag, 'small') + 8;
     const tagY = y + (th < 90 ? 25 : 31);
     G.fill(tx0, tagY, tgw, 11, tc); K.elide('st.tag' + i, tx0 + 4, tagY + 5.5, tgw - 4, tag, 'black', 'small');

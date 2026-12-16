@@ -91,6 +91,8 @@ interface S88BootScreenApi {
   logoWidth(c: number): number;
   logo(x: number, y: number, c: number): { w: number; h: number; word: number };
   regions(): BootRegion[];
+  dawBooted?: boolean;
+  launchDawSplash?(force?: boolean): boolean;
   draw(): boolean;
   /** drawing its own frames (until main.js's loop takes over) */
   ownLoop: boolean;

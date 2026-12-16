@@ -208,12 +208,12 @@ module.exports = (H, assert) => {
     const touch = { pointerType: 'touch', pointerId: 2, isPrimary: true };
     const tap = h => { const [x, y] = H.center(h); H.down(x, y, touch); H.up(x, y, touch); H.frames(1); };
     // a control of the card, scrolled into sight (the card scrolls under a finger)
-    const find = f => { let h = null; U.lo.scr['lo.studios'] = { y: 0, v: 0 }; for (let k = 0; k < 30 && !h; ++k) { H.frames(1); h = H.K.hits.find(q => f(q) && q.h >= 12); if (!h) U.lo.scr['lo.studios'].y += 20; } return h; };
+    const find = f => { let h = null; U.lo.scr['lo.studios'] = { y: 0, v: 0 }; for (let k = 0; k < 45 && !h; ++k) { H.frames(1); h = H.K.hits.find(q => f(q) && q.h >= 12); if (!h) U.lo.scr['lo.studios'].y += 20; } return h; };
     try {
       const t = M.song.tracks.findIndex(x => x.mode === 0); V.selectTrack(t); M.song.tracks[t].inserts = []; // (a track with room for an insert)
       C.exec('view.lores', { on: 1 }); H.frames(2); C.exec('lo.tab', { tab: 'more' }); C.exec('lo.card', { card: 'studios' }); H.frames(2);
       // (the lessons and the studios' own pages come first: the studios' headings are further down the card, scrolled to)
-      const seen = s => { U.lo.scr['lo.studios'] = { y: 0, v: 0 }; for (let k = 0; k < 30; ++k) { H.frames(1); if (H.texts.some(x => x.s === s)) return true; U.lo.scr['lo.studios'].y += 20; } return false; };
+      const seen = s => { U.lo.scr['lo.studios'] = { y: 0, v: 0 }; for (let k = 0; k < 45; ++k) { H.frames(1); if (H.texts.some(x => x.s === s)) return true; U.lo.scr['lo.studios'].y += 20; } return false; };
       assert(U.lo.card === 'studios' && A.STUDIOS.every(cd => seen(cd.name)), 'the card, its studios a heading each');
       const btn = find(r => r.cmd === 'studio.put' && r.args && r.args.card === 0 && r.args.tool === 0); assert(btn, 'TAPE LOOP a button');
       const n = (M.song.micro || []).length, h = Doc.history.length; tap(btn);
@@ -305,6 +305,18 @@ module.exports = (H, assert) => {
     const G = window.S88G, start = V.clone(M.song), look0 = G.look;
     const ids = ['solar', 'bandstand', 'garden', 'storyboard', 'pocket', 'jam', 'subway', 'duet'];
     try {
+      H.page('studios'); H.frames(1);
+      assert(H.hit('st.tile.daw') && H.hit('st.openDaw') && H.hit('st.buildSpl'), 'Studio Hub shows STELLATE 88 DAW tile & SDK header actions');
+      lints('STUDIOS ALL hub');
+      // Opening STELLATE 88 DAW launches the workstation and triggers the hardware splash when enabled
+      const BS = window.S88BootScreen, savedMode = window.S88BootMode;
+      try {
+        BS.dawBooted = false; window.S88BootMode = 'short';
+        await C.exec('studio.open', { name: 'daw' }); H.frames(1);
+        assert.strictEqual(U.page, 'notes', 'STELLATE 88 DAW opens the workstation');
+        assert(BS.showing() && BS.dawBooted, 'hardware boot splash moved into launching STELLATE 88 DAW studio');
+        BS.replay('off'); H.frames(1);
+      } finally { window.S88BootMode = savedMode; BS.replay('off'); H.frames(1); }
       H.page('studios'); H.frames(1);
       C.exec('room.tab', { tab: 'PLAY' }); H.frames(1);
       for (const id of ids) assert(H.hit('st.tile.' + id), 'PLAY tab has tile ' + id);

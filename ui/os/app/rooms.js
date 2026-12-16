@@ -286,16 +286,18 @@ const bandSong = async label => {
 /** @returns {RoomTile[]} */
 A.roomTiles = () => {
   const meta = (/** @type {string} */ id) => A.splMetadata['studios/' + id] || {};
-  /** @type {RoomTile[]} */ const out = [];
+  /** @type {RoomTile[]} */ const out = [
+    { id: 'daw', kind: 'page', page: 'notes', title: 'STELLATE 88 DAW', about: 'The flagship 8-track workstation: notes, synth, mixer, VSE-88 video, and SPL rack.', icon: 'pPattern', tag: 'DAW' },
+  ];
   for (const c of /** @type {any} */ (A).playStudios || []) {
     out.push({ id: c.id, kind: 'play', title: String(c.title).toUpperCase(), about: String(c.about || ''), icon: String(c.icon || 'piano'), tag: 'PLAY' });
   }
   for (const id of A.splStudios || []) { const m = meta(id); out.push({ id, kind: 'loop', title: String(m.title || id).toUpperCase(), about: String(m.about || ''), icon: String(m.icon || 'studioAcid'), tag: 'LOOPS' }); }
-  for (const id of A.splRooms || []) { const m = meta(id); out.push({ id, kind: 'room', title: String(m.title || id).toUpperCase(), about: String(m.about || ''), icon: String(m.icon || 'studioEast'), tag: 'LESSON' }); }
   for (const id of Object.keys(mine)) {
     const head = (/** @type {string} */ k) => { const m = new RegExp('^#\\s*@' + k + '\\s+(.*)$', 'm').exec(mine[id]); return m ? m[1].trim() : ''; };
     out.push({ id, kind: 'room', title: (head('title') || id).toUpperCase(), about: head('about'), icon: head('icon') || 'studioEast', tag: 'MINE' });
   }
+  for (const id of A.splRooms || []) { const m = meta(id); out.push({ id, kind: 'room', title: String(m.title || id).toUpperCase(), about: String(m.about || ''), icon: String(m.icon || 'studioEast'), tag: 'LESSON' }); }
   for (const c of A.editorStudios || []) {
     const dup = out.some(t => t.id === c.id);
     out.push({ id: c.id, kind: 'editor', title: String(c.title).toUpperCase() + (dup ? ' LAB' : ''), about: String(c.about || ''), icon: String(c.icon), tag: 'TOOLS' });

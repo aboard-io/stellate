@@ -33,10 +33,18 @@ VA.toolStudio = { on: () => !!S.id, id: () => S.id, draw };
 AA.toolStudio = () => S.id;
 
 // ======================================================================= opening, leaving
-const kindOf = (/** @type {string} */ id) => KIND[id] || (id === 'dj-decks' ? 'dj' : '');
+const kindOf = (/** @type {string} */ id) => KIND[id] || (id === 'dj-decks' ? 'dj' : id === 'daw' ? 'daw' : '');
 /** @param {string} id @param {boolean} fresh */
 async function open(id, fresh) {
   const tile = A.roomTiles().find(t => t.id === id); if (!tile) return;
+  if (id === 'daw') {
+    if (U.room.id) C.exec('room.leave');
+    if (S.id) { stopAll(); keepTake(); Object.assign(S, { id: '', title: '', prev: null, spec: null }); }
+    if (U.lo.on) VA.lo.go('notes');
+    else C.exec('go.notes');
+    if (V.boot && V.boot.launchDawSplash) V.boot.launchDawSplash(!!fresh);
+    return;
+  }
   if (U.lo.on) { // (LO-RES: its own way, the phone player or the STUDIOS card)
     if (tile.kind === 'loop') { const src = await L.fetchText('spl/studios/' + id + '.spl'); if (src && Host.openStudio) Host.openStudio((await A.readStudio(src)).title, src); }
     else if (tile.kind === 'editor' || tile.kind === 'play') VA.lo.openStudio(id);
