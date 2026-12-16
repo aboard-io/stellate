@@ -1,6 +1,6 @@
 # GUITAR: plucked strings by physical model, fitted to recordings
 
-2026-12-15. The operator kind GUITAR (`src/stellate88/Guitar.cpp`, `Guitar.h`, its tables `GuitarTables.h`) plays a
+2026-12-15, pass two 2026-12-16. The operator kind GUITAR (`src/stellate88/Guitar.cpp`, `Guitar.h`, its tables `GuitarTables.h`) plays a
 guitar with no samples: strings, a pluck, a body or a pickup. Its MODEL is the instrument: NYLON (a classical
 guitar), STEEL (a flat-top), ELECTRIC (a solid body, clean, no amplifier), BASS (an electric bass, fingered), PICKED
 BASS (an electric bass played with a pick) and UPRIGHT (a double bass, plucked). Each has a factory patch, MODEL NYLON
@@ -46,7 +46,11 @@ by the body's admittance where the string crosses the bridge, its amplitude by t
    comb moves as the fret shortens the string) over the string's length; through the release's low-pass at the
    corner `fc` (flesh, nail, pick: a release takes time, Pavlidou 1997), which rises with the velocity; through the
    response `H(f)` from the bridge's force to the sound (the body's radiation, or the pickup's), on a grid of 24 points
-   an octave. The attack is a raised cosine over `1 / (2 pi fc)`, at least 0.15 ms: no first-sample step.
+   an octave from 25 Hz. The attack is a raised cosine over `riseK / (2 pi fc)`, 0.15 to 4 ms: no first-sample step.
+   **The pluck's noise** (pass two): white noise through seven octave band-passes (125 Hz to 8 kHz), each band's level
+   (`burstDb`, at most 20 dB under the note) and its level by dynamic (`burstDyn`) fitted, rising in 0.3 ms and falling
+   over `burstMs` (at most 30 ms): the finger, nail or pick leaving the string. On the electrics it goes through the
+   pickup's coil (the pick's click as the pickup hears it).
 5. **The body.** Up to six low body modes (the air in the box near 100 Hz, the top's first modes near 200 and 400 Hz,
    Christensen and Vistisen 1980), each a decaying sinusoid from nothing (sine phase), struck by the pluck: the knock.
 6. **The other open strings.** Every partial near one of another open string's (within 6 Hz + 1 %) drives it through
@@ -71,15 +75,24 @@ note is not the same twice (section 6).
 | PICK | pos | the release's corner, a quarter to four times the fitted one: flesh, a nail, a hard pick |
 | PLUCK | posY | the pluck's distance from the bridge, 0.44 to 2.3 times the fitted one |
 | NECK | posZ | where the hand plays: first position to the top fret (the string and fret, section 1.1) |
-| DECAY | damp | every loss times 4 to 1/4: low is muted (a palm), high rings |
+| DECAY | damp | over its middle every loss to a quarter (rings on); under it a palm mute: every loss up to twice, and a loss of its own, `palm^2 (3 + 0.02 f)` a second (palm 0 at the middle, 1 at the bottom), the other strings' sympathy muted with it |
 | BODY (NYLON, STEEL, UPRIGHT) | snap | the bridge's share of the losses (half to one and a half) and the knock's level |
 | PICKUP (ELECTRIC, the two electric basses) | snap | where the pickup sits |
 | SYMPATHY | cons | the other open strings ringing along |
 
+**A string is one voice** (pass two, `Engine.cpp` noteOn, a POLY track whose patch is one GUITAR). A note on a
+string still sounding stops that string's note: its note off, the finger landing (section 1.8). Notes on other strings
+ring on over each other. A note on the same string within five frets of the one sounding, while that one is held and
+the new one is not struck with it (30 ms apart: not a chord), is a slur: the voice is retargeted as a MONO legato is,
+with no new pluck and no pluck noise, its modes retuned to the new length (a hammer-on's finger takes 1.5 dB, a
+pull-off's none). A slide (the pattern's slide, or GLIDE) is a slur at any distance within five frets; on the fretted
+models its pitch moves in semitone steps, each in tune (the frets it passes), on the UPRIGHT smoothly. On a MONO track
+every overlapping note is a slur already.
+
 What it is not. No string-to-string coupling beyond the struck string driving the open ones (two strings sounding
-do not exchange energy); no nonlinear string (no pitch glide at a hard pluck, no phantom partials); no fret buzz,
-slides, hammer-ons or string noise; no finger on the string while it sounds (a vibrato is the pitch bend: every mode
-turned faster). The body's response is static (each partial's level), its modes are three to six, not the hundreds a
+do not exchange energy); no nonlinear string (no pitch glide at a hard pluck, no phantom partials); no fret buzz, no
+harmonics (a finger touching a node: no field is left to ask for one); a vibrato is the pitch bend (every mode turned
+faster). The body's response is static (each partial's level), its modes are three to six, not the hundreds a
 top has.
 
 It costs what the piano costs or less: a note is 2 x 128 partial modes at most (fewer as they pass 18 kHz or 0.44 of
@@ -153,12 +166,21 @@ What the basses say (`tools/guitar/targets/bass.json`, `upright.json`):
   per string `w` (0.6 to 1.6) and `hG`, by bounded least squares, the partials weighed by their level (full within
   20 dB of the note's loudest, none at 40 dB under: a partial in a comb's notch is noise) and robustly (Huber).
 - **C. The pluck.** Each partial's peak, less the comb and the release's low-pass, is the note's level plus `H(f)`:
-  `H` (193 points, smoothed) and each note's level by least squares inside a simplex over the pluck's place, the
-  corners for pp, mf and ff (and the pickup's place). A dynamic not recorded keeps the literature's corner against
-  the nearest recorded one; a corner is at least 500 Hz. The levels' medians by dynamic and string are `lev` and
-  `gain`. The electric's coil is the engine's own: H is what is left. Last, the levels are moved together so mf is at
-  -22 dB (a recording's absolute level is its microphone's and its gain's, or a normaliser's); the preset's trim in
-  `tools/levels.json` sets the loudness.
+  `H` (217 points from 25 Hz, smoothed) and each note's level by least squares inside a simplex over the pluck's
+  place, the corners for pp, mf and ff (and the pickup's place). A dynamic not recorded keeps the literature's corner
+  against the nearest recorded one; a corner is at least 60 Hz (pass one: 500, which held the basses' pp too bright).
+  The levels' medians by dynamic and string are `lev` and `gain`. The electric's coil is the engine's own: H is what is
+  left.
+- **V. The levels by rendering** (pass two, sets with real levels): each dynamic's level, then each string's gain,
+  moved by the render's rms over its first half second against the recording's, three rounds (C's levels come from the
+  partials' first 80 ms, which a note's loudness follows only roughly).
+- **L. Loudness** (pass two): the levels moved together so the median mf note's rms is -26 dB (a recording's absolute
+  level is its microphone's and its gain's, or a normaliser's); the preset's trim in `tools/levels.json` sets the
+  loudness.
+- **F. The pluck's noise** (pass two). The first 80 ms measured in octave bands (125 Hz to 8 kHz) in three windows (0
+  to 15, 15 to 40, 40 to 80 ms) from a finer onset (`burstOf`). The bands' levels, their dynamics and the fall are moved
+  by rendering, twelve rounds, against the knock's measure under 3 kHz and the first window above; the rise multiplier
+  `riseK` first, from the excess at 4 and 8 kHz.
 - **E. The body's modes.** The three loudest peaks of the low spectrum between the partials, a third of an octave
   apart at least; then their levels set by rendering (four rounds: the knock's band at each mode against the
   recordings', at most -6 dB under the note: louder, a mode swamps the partials near it).
@@ -167,14 +189,19 @@ What the basses say (`tools/guitar/targets/bass.json`, `upright.json`):
 compiled with GUITAR_FIT so a table can be read from a file) at its string and fret and its dynamic's velocity, with
 the literature's tables (before) and the fitted ones (after), measured by the same `analyseNote`, and scored:
 
-    total = spectrum + decay + 0.5 partials + 0.3 knock + 0.5 level
+    total = spectrum + decay + 0.5 partials + 0.3 knock + 0.3 attack + 0.5 level
 
 - spectrum: the mean |difference| of the partials' peaks, after the note's median offset, weighed by level as in B;
 - decay: each partial's level at 0.25, 1 and 3 s against its start (the two-decay fits), the mean |difference| (dB);
 - partials: the partials' frequencies against f1 (cents, to the 16th): the inharmonicity;
 - knock: the third-octave bands of the first 150 ms between the partials against the note's peak (dB);
+- attack (pass two): the octave bands of the first two windows of the first 80 ms, against the note's peak (dB);
 - level: the note's level (rms over 0.5 s) against the recordings', after the set's median offset (dB; not for a set
   with one level or none).
+
+`--judge --base DIR` judges against another set of fits (pass two judged each step against the one before);
+`--stage burst|pluck|levels|dyn|loud` runs one stage over the current fit (a stage's result must be judged again
+before it ships, except loud's, a level move only).
 
 **Held out**: every fifth note of each string and dynamic, in key order, from the second: never fitted, only scored.
 A fit is accepted only when the total falls on the fitted notes and on the held-out ones; only an accepted fit is
@@ -213,30 +240,63 @@ the fit's per-string gain and its dynamic's level, and the spread of the recordi
 than the literature's single number caught by luck. The knock improved everywhere but is still 17 to 28 dB off: the
 recordings' knock is mostly the finger and the room, which the model does not have (section 5).
 
+## 4b. Pass two (2026-12-16)
+
+Each step judged against the one before (`--judge --base`), with the attack term added to the loss, so the numbers
+here are not pass one's table's. Held out, pass one's fit to now:
+
+| | pass one | the attack | levels | brightness | UPRIGHT's low end | ties | now |
+|---|---|---|---|---|---|---|---|
+| NYLON | 35.20 | 29.20 | 28.44 | 28.37 | | | **28.37** |
+| STEEL | 27.13 | 21.45 | (loudness only) | | | 20.61 | **20.61** |
+| ELECTRIC | 22.49 | 17.76 | (loudness only) | | | | **17.76** |
+| BASS | 26.83 | 21.94 | 19.77 | 18.20 | | | **18.20** |
+| PICKED BASS | 16.50 | 15.61 | (loudness only) | | | 15.37 | **15.37** |
+| UPRIGHT | 35.27 | 34.29 | rejected (34.50) | | 34.07 | | **34.07** |
+
+- **The attack** (section 1.4's noise; stage F): the knock term fell on every model (NYLON 26.8 to 9.2 dB, STEEL 24.2
+  to 6.3, ELECTRIC 25.3 to 11.9, BASS 18.2 to 8.4, UPRIGHT 20.3 to 16.6). The demodulated residual (the recording less
+  its fitted partials) was tried first and abandoned: on renders it was dominated by the demodulation's own leakage.
+  Uncapped, UPRIGHT's noise rose to 0 dB and 60 ms and its held-out notes got worse: capped at 20 dB under the note
+  and 30 ms. No fret buzz: nothing in the measures asks for it. Body modes beyond three: not tried.
+- **Levels** (stages V and L): NYLON's level term 5.40 to 3.81 dB, BASS's 5.52 to 1.20. The recordings' ff is 0.9 dB
+  over their mf on the fingered bass (and 5.0 on NYLON, 5.9 on UPRIGHT), and BASS now does the same: its ff is brighter,
+  hardly louder. NYLON's D string had come out 9.5 dB under by C's levels; the trim (+15.1) was the leveller's C3
+  sitting near it. Rejected: the levels' rest put into H at each note's fundamental (NYLON 28.44 to 28.55).
+- **Brightness by velocity**, measured (partials 1 to 12, the median slope against mf): BASS -3.1 dB an octave at pp,
+  +3.2 at ff; NYLON -0.5, +0.9; UPRIGHT -2.2, +1.5. With the corner's floor at 60 Hz BASS's centroid goes 141, 183,
+  184 Hz pp, mf, ff (was 156, 160, 161).
+- **UPRIGHT's low end**: H began at 50 Hz and C1 to G1 took its first point; from 25 Hz the fundamentals of C1, D#1, B1
+  are 24, 20, 14 dB under the loudest partial (the recordings 33, 29, 13; were 24, 15, 23).
+- **The pickup** (BASS): with the place free from 1 to 25 cm, the pluck's fit is best at 2 cm (held out 7.0 dB), 10 to
+  13 cm next (8.3), and worse beyond (16 cm 10.4, 20 cm 8.7): pass one's "at its bound, wants further" does not hold.
+  Two pickups blended (4 or 6 cm with 15, 17 or 20 cm, equal or half) are worse still (9.4 to 10.7). The pickup stays
+  at 10 cm; that 2 cm fits best says the recordings' comb is not seen in the partials measured, not that the pickup
+  is there.
+- **Ties** (the small sets): STEEL's polarisations (R, polCents) are NYLON's, PICKED's are BASS's (in each fitted
+  JSON's `tied`). Tying the bridge's loss shape (G, hG, w) or, on PICKED, the strings' losses was rejected.
+- **Articulations** (section 1, a string is one voice; DECAY's palm mute): engine behaviour, judged by the playing
+  checks (section 6), not by the recordings (none has them).
+
 ## 5. What is wrong
 
-Most serious first.
+Most serious first (after pass two).
 
-1. **The knock and the attack.** The largest term in every loss (17 to 28 dB). A real pluck has a noise burst (the
-   finger or nail or pick leaving the string, the string slapping the frets on a bass) that the model does not make:
-   its attack is the partials' raised cosine and three body modes. Every guitar's first 50 ms is where it is least
-   like the recording.
-2. **The levels within a dynamic** (above): one level a dynamic and a gain a string; NYLON and BASS's level loss is
-   worse after the fit.
-3. **The small sets.** STEEL is fitted on 10 notes of one level, PICKED BASS on 10 of one level, both normalised: their
-   dynamics' corners and levels are the literature's spread around the one recorded; their held-out improvement rests
-   on 5 and 3 notes.
-4. **The upright's decays**: the decay loss is 11.6 dB held out, the worst of the six; the partials' cents worse after
-   the fit on the held-out notes (8.7 to 9.4): its low strings' B (2e-4) is the median of noisy estimates (C1's
-   measures range 7e-6 to 1e-3). Its tuning in fifths is as recorded; a bass player's E1 is the C string's fourth
-   semitone, not an open string.
-5. **One pickup.** BASS's pickup sits at the fit's bound (0.10 m); a bass with two pickups blended is two combs, the
-   model has one.
-6. The basses' brightness by velocity is small (BASS's centroid 156 to 161 Hz pp to ff): the recordings' corners
-   (0.75 to 2.7 kHz) sit above where most of a bass's energy is. Measured, not judged: louder is 25 dB.
-7. Not modelled: fret buzz, string-against-fingerboard growl on the upright (its recordings show some; not measured),
-   slides, slaps, hammer-ons, a finger stopping the previous note on the same string, a second string ringing on in
-   the chord's place (a key played again restarts).
+1. **UPRIGHT** is still the worst (34.07): its decay term 11.1 dB held out, its partials 9.4 cents. Its low strings'
+   B is the median of noisy estimates (C1's measures range 7e-6 to 1e-3); the two-stage decay string by string and the
+   low strings' B from longer windows were not done. Its fundamentals at C1 and D#1 are still 9 dB too strong.
+2. **The attack** is still the largest term after the spectrum and decay on NYLON and ELECTRIC (knock 9 to 12 dB,
+   attack 6 to 7): the noise is one shape a model, its level by dynamic; a finger's flesh against a nail, a pick's
+   angle, are not told apart. Only an ear can say whether it sounds plucked.
+3. **NYLON's G chord reaches the engine's limiter** at ff (0.845): G2, G3 and G#3 sit on the body's resonances and
+   the model has them 4 to 5 dB louder against their neighbours than the recordings do (C's H is the partials' first
+   80 ms; a resonance rings on).
+4. **The small sets.** STEEL rests on 10 notes of one level, PICKED BASS on 10: their dynamics, STEEL's bridge losses
+   (w at its rails) and anything judged on 5 and 3 held-out notes are unconstrained; picking the ties on those notes
+   is a little fitting to them.
+5. **BASS's velocity**: its ff is as loud as its mf (as recorded); a player may want more. Its pp corner (64 Hz) is
+   at the new floor's edge.
+6. Not modelled: fret buzz, the upright's string against the fingerboard, slaps, harmonics, a hammer-on's own knock.
 
 ## 6. Playing it
 
@@ -254,18 +314,23 @@ Most serious first.
 MODEL GRAND costs 157 on the same machine, so a guitar voice is under half a piano's. No click at the note off: 108
 releases (early, in the attack, late), the sharpest corner 1 dB, the most highs 3.2 dB. pp, mf and ff are louder in
 turn on every model (NYLON -27.7, -17.7, -12.1 dB). A repeated note differs from the one before by -14 to -35 dB.
-Six strings at once stay under full scale (NYLON's strum reaches the engine's limiter, 0.845, after its +15 dB trim).
+Six strings at once stay under full scale (NYLON's G chord reaches the engine's limiter, 0.845; its E chord 0.646).
+Articulations (pass two, NYLON, ELECTRIC, BASS): a re-pluck on the string sounding leaves its old note 28 to 38 dB
+down 0.2 s later, a note on another string leaves it within 1.2 dB; a hammer-on lands in tune with an attack 4 to 9 dB
+under a pluck's; a palm mute (DECAY 0) is 25 to 45 dB under the open note 0.5 s in, darker; NYLON's slide passes the
+frets (16 of 19 frames on one), UPRIGHT's is smooth.
 NECK moves E4 from the open string to a fretted one, darker (524 to 377 Hz centroid).
 
 E1 on the BASS, rendered: the fundamental is the loudest partial at 0.1 s, down 4.5 dB at 1.6 s (it rings). On the
-UPRIGHT the fundamental is 11 dB under the second partial (the recordings: 20 to 33 dB under).
+UPRIGHT, C1's fundamental is 24 dB under its loudest partial (the recordings: 33; section 4b).
 
 ## 7. Listen for
 
-- Does a nylon note sound plucked by a finger, or struck? The attack is the release's low-pass and the knock; there
-  is no finger noise, no nail click.
-- The strummed chords: six strings 30 to 75 ms apart, each its own note. A real strum's strings touch each other's
-  ringing (a string struck again while it rings is stopped first); here a key played again starts afresh.
+- Does a nylon note sound plucked by a finger, or struck? The attack is the release's low-pass, the knock and a
+  fitted noise burst.
+- The strummed chords: six strings 30 to 75 ms apart, each its own note; a string struck again stops its old note.
+- The pluck's noise (pass two): finger, nail, pick? Too loud, too long, or a hiss?
+- The hammer-ons and pull-offs, the slide by frets, the palm mute (articulations.wav).
 - The open strings ringing (passage d): the beating between them, and SYMPATHY's ring after.
 - The electric: thin by the bridge, as recorded. Is it clean as a DI is, or dull? No amplifier is the brief; every
   electric sound people know has one.

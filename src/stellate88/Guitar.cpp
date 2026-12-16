@@ -64,7 +64,7 @@ Place placeOf(const Prof& p, int key, double neck) {
 namespace {
 // a grid's value at f, straight between the points in the octave, held at the ends
 template <int N> double grid(const double (&g)[N], double f) {
-    const double x = (N == NH ? KH : 6) * s88m::log2(std::max(f, 1.0) / GRID_HZ0);
+    const double x = N == NH ? KH * s88m::log2(std::max(f, 1.0) / H_HZ0) : 6 * s88m::log2(std::max(f, 1.0) / GRID_HZ0);
     if (x <= 0) return g[0];
     if (x >= N - 1) return g[N - 1];
     const int i = int(x);
@@ -106,6 +106,14 @@ struct Note {
     float pickY1, pickY2, pickB0, pickA1, pickA2; // (an electric: the coil's resonance as a two-pole low-pass)
     bool pickup;
     int string, fret;           // (for the tests)
+    int key0, key;              // the key the note was plucked at, and the key the hand is at now (a slur moves it)
+    bool fretted, sliding;      // a fretted model (a slide sounds each fret); a slide under way
+    // the pluck's noise: white noise through octave band-passes (each its own level), under a rise of 0.3 ms and a
+    // fall of burstMs (env1 - env2: from nothing, no step)
+    bool burst;
+    uint32_t nz;                // its dice
+    float bB0[NBURST], bA1[NBURST], bA2[NBURST], bG[NBURST], bS1[NBURST], bS2[NBURST];
+    float env1, env2, mul1, mul2, envEnd;
 };
 static_assert(sizeof(Note) <= sizeof(float) * kind::memLen, "a note fits the operator's memory");
 Note& noteOf(kind::Mem m) { return *reinterpret_cast<Note*>(m.buf); }
@@ -142,10 +150,11 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     const bool electric = P.pickupM > 0;
     const double body = electric ? 0.5 : snapK;
     const double pickM = electric ? P.pickupM * s88m::pow(8.0, snapK - 0.5) : 0;
-    const double symKnob = std::clamp(op.cons / 100.0, 0.0, 1.0);
+    const double symKnob = std::clamp(op.cons / 100.0, 0.0, 1.0) * (1 - std::clamp((0.5 - std::clamp(op.damp / 100.0, 0.0, 1.0)) / 0.5, 0.0, 1.0)); // (the palm mutes the other strings too)
     // the place: string and fret, the string's length there
     const Place pl = placeOf(P, c.note, neck);
     n.string = pl.string; n.fret = pl.fret;
+    n.key0 = n.key = c.note; n.fretted = model != 5; n.sliding = false; // (5: UPRIGHT, no frets)
     const int s = pl.string;
     const double L = P.scale * s88m::pow(2.0, -pl.fret / 12.0);
     const double B = stiffness(P, pl);
@@ -158,7 +167,12 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     const double fc = std::clamp(s88m::exp(lfc) * s88m::pow(4.0, (pick - 0.5) * 2) * (1 + 0.06 * rng.bi()), 150.0, 20000.0);
     // the pluck's place: the same distance from the bridge whatever the fret, so the comb moves up the neck
     const double beta = std::clamp(P.pluckM * s88m::pow(2.0, (place - 0.5) * 2.4) * (1 + 0.04 * rng.bi()) / L, 0.015, 0.5);
-    const double lossScale = s88m::pow(2.0, (0.5 - decay) * 4);
+    // DECAY: over its middle every loss times up to 4 smaller (rings longer); under it the palm on the strings by the
+    // bridge: every loss up to twice, and a loss of its own rising with frequency, palm^2 (3 + 0.02 f) a second (the
+    // highs gone in a few ms, the fundamental in about a second: palm muting), and the other strings muted with it
+    const double palm = std::max(0.0, (0.5 - decay) / 0.5);
+    const double lossScale = decay >= 0.5 ? s88m::pow(2.0, (0.5 - decay) * 4) : s88m::pow(2.0, palm);
+    const auto palmLoss = [&](double f) { return palm * palm * (3 + 0.02 * f); };
     const double amp = s88m::pow(10.0, levDb / 20);
     const double polSign = rng.uni() < 0.5 ? -1 : 1, polC = P.polCents * (0.7 + 0.6 * rng.uni()) * polSign;
     const double rJit = 2.5 * rng.bi(); // (the angle the string leaves the finger at: the slow polarisation's share)
@@ -181,7 +195,7 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
         double a = amp * comb / k / std::sqrt(1 + (f / fc) * (f / fc)) * s88m::pow(10.0, grid(P.H, f) / 20);
         if (electric) a *= s88m::sin(PI * k * std::clamp(pickM / L, 0.0, 1.0)) * 2.5 * std::sqrt(P.pickupM / pickM); // (the level kept about even)
         const double gB = grid(P.G, f) * P.w[s] * fretW * (0.5 + body);
-        const double sv = (sigmaStr(s, f) + gB) * lossScale, sh = (sigmaStr(s, f) + P.hG * gB) * lossScale;
+        const double sv = (sigmaStr(s, f) + gB) * lossScale + palmLoss(f), sh = (sigmaStr(s, f) + P.hG * gB) * lossScale + palmLoss(f);
         // the two polarisations share the pluck: the slow one R dB under the fast, the two together a at the start
         const double rr = s88m::pow(10.0, (grid(P.R, f) + rJit) / 20), af = a / (1 + rr), ah = a * rr / (1 + rr);
         ampN[np] = af; fN[np] = f; sigV[np] = sv; ++np;
@@ -240,7 +254,7 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     float l0 = 0; for (int j = 0; j < n.nM; ++j) l0 += std::fabs(n.zr[j]) + std::fabs(n.zi[j]);
     n.level0 = l0;
     // the release's rise: a raised cosine over the pluck's own time (1 / (2 pi fc), at least 0.15 ms)
-    const double riseS = std::max(0.00015, 1 / (2 * PI * fc));
+    const double riseS = std::clamp(std::max(P.riseK, 0.1) / (2 * PI * fc), 0.00015, 0.004); // (a release takes a few ms at most)
     n.rampStep = float(1 / (riseS * c.sr)); n.ramp = 0;
     n.dcA = float(s88m::exp(-2 * PI * 10 / c.sr));
     n.landLen = std::max(1, int(P.relMs * 1e-3 * c.sr));
@@ -251,6 +265,28 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     if (n.pickup) {
         const double w = 2 * PI * std::min(P.pickHz, 0.4 * c.sr) / c.sr, r = s88m::exp(-w / (2 * P.pickQ));
         n.pickA1 = float(2 * r * s88m::cos(w)); n.pickA2 = float(-r * r); n.pickB0 = float(1 - 2 * r * s88m::cos(w) + r * r);
+    }
+    // the pluck's noise: each band's level against the note's, the dynamic's, and PICK's tilt (a nail or a pick is
+    // brighter: +-3 dB an octave about 1 kHz at its ends)
+    n.burst = false;
+    if (P.burstDb[0] > -150 || P.burstDb[NBURST - 1] > -150) {
+        const double bd = dyn(P.burstDyn), tilt = (pick - 0.5) * 6;
+        n.nz = (c.seed ? c.seed : 1u) * 747796405u | 1u;
+        for (int k = 0; k < NBURST; ++k) {
+            const double fc = 125 * s88m::pow(2.0, k), w = 2 * PI * std::min(fc, 0.4 * c.sr) / c.sr, al = s88m::sin(w) / (2 * 1.41421356);
+            const double a0 = 1 + al;
+            n.bB0[k] = float(al / a0); n.bA1[k] = float(2 * s88m::cos(w) / a0); n.bA2[k] = float(-(1 - al) / a0);
+            // (white noise of unit variance through it: power pi/2 * bandwidth / Nyquist; scaled so the band holds the
+            // power a sine of the band's level would)
+            const double frac = (PI / 2) * (fc / 1.41421356) / (c.sr / 2), lvl = P.burstDb[k] + bd + tilt * (k - 3);
+            n.bG[k] = fc < 0.45 * c.sr && lvl > -150 ? float(amp * s88m::pow(10.0, lvl / 20) / std::sqrt(2 * frac)) : 0.f;
+            n.bS1[k] = n.bS2[k] = 0;
+            if (n.bG[k] != 0) n.burst = true;
+        }
+        n.env1 = n.env2 = 1;
+        n.mul1 = float(s88m::exp(-1 / (std::max(0.5, P.burstMs) * 1e-3 * c.sr)));
+        n.mul2 = float(s88m::exp(-1 / (0.0003 * c.sr)));
+        n.envEnd = 1e-4f;
     }
     n.at = n.nOut = 0;
 }
@@ -274,6 +310,20 @@ void render(Note& n) {
         const float* a = acc[t];
         float y = ((a[0] + a[1]) + (a[2] + a[3])) + ((a[4] + a[5]) + (a[6] + a[7]));
         if (n.ramp < 1) { const float g = 0.5f - 0.5f * float(s88m::cos(PI * n.ramp)); y *= g; n.ramp = std::min(1.f, n.ramp + n.rampStep); }
+        if (n.burst) {
+            n.nz ^= n.nz << 13; n.nz ^= n.nz >> 17; n.nz ^= n.nz << 5;
+            const float w = float(int32_t(n.nz)) * (1.f / 2147483648.f) * 1.7320508f; // (uniform, unit variance)
+            float b = 0;
+            for (int k = 0; k < NBURST; ++k) { // (band-pass, transposed direct form II: b1 0, b2 -b0)
+                const float o = n.bB0[k] * w + n.bS1[k];
+                n.bS1[k] = n.bA1[k] * o + n.bS2[k];
+                n.bS2[k] = -n.bB0[k] * w + n.bA2[k] * o;
+                b += n.bG[k] * o;
+            }
+            y += b * (n.env1 - n.env2);
+            n.env1 *= n.mul1; n.env2 *= n.mul2;
+            if (n.env1 < n.envEnd) n.burst = false;
+        }
         if (n.pickup) { const float p = n.pickB0 * y + n.pickA1 * n.pickY1 + n.pickA2 * n.pickY2; n.pickY2 = n.pickY1; n.pickY1 = kind::snap0(p); y = p; }
         const float hp = y - n.dcX + n.dcA * n.dcY; n.dcX = y; n.dcY = kind::snap0(hp);
         out[t] = std::isfinite(hp) ? kind::clip(hp, -4, 4) : 0.f;
@@ -325,7 +375,25 @@ void startUpright(kind::Mem m, const kind::Ctl& c) { startNote(m, c, 5); }
 void block(kind::Mem m, const kind::Ctl& c) {
     Note& n = noteOf(m);
     n.held = c.held;
-    const double r = std::clamp(c.hz / n.hz0, 0.25, 4.0);
+    // a slur (Engine.cpp noteOn: a hammer-on, a pull-off or a slide on the string sounding): the key moves under the
+    // note. No new pluck: a hammer-on's finger takes a little of the string's energy (1.5 dB), a pull-off's plucks it
+    // as it leaves (none lost). The string's modes are retuned below as a bend is
+    if (c.note != n.key) {
+        const float g = c.note > n.key ? 0.84f : 1.f;
+        for (int j = 0; j < n.nM; ++j) { n.zr[j] *= g; n.zi[j] *= g; }
+        n.fret += c.note - n.key; // (the hand's place: Engine.cpp finds the string's next slur by it)
+        n.key = c.note;
+        n.sliding = true;
+    }
+    double r = c.hz / n.hz0;
+    // a slide on a fretted string sounds each fret it passes: the pitch in semitone steps toward the key (the steps
+    // aligned on it, so the song's tuning and a bend are kept) until it arrives; on the upright, smooth
+    if (n.sliding) {
+        const double semis = 12 * s88m::log2(std::max(r, 1e-6)), want = n.key - n.key0;
+        if (std::fabs(semis - want) < 0.03) n.sliding = false;
+        else if (n.fretted) r = s88m::pow(2.0, (want + std::round(semis - want)) / 12);
+    }
+    r = std::clamp(r, 0.25, 4.0);
     if (!(std::fabs(r - n.bend) > 1e-7 * r)) return;
     for (int j = 0; j < n.nM; ++j) {
         const double pr = n.pr[j], pi = n.pi[j], a = s88m::atan2(pi, pr) * (r / n.bend), mag = std::sqrt(pr * pr + pi * pi);

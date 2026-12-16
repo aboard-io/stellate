@@ -26,7 +26,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { simplex } from './guitar_measure.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -38,13 +38,14 @@ const NAMES = { nylon: 'NYLON', steel: 'STEEL', electric: 'ELECTRIC', bass: 'BAS
 // ---- the literature's guitars: the model before any fit ("before" in the judge), and what a value no recording can
 // show keeps. Sources in docs/GUITAR.md 2
 const peaks = (base, list) => GRID.map(f => base + list.reduce((s, [hz, a, q]) => s + a / (1 + (q * (f / hz - hz / f)) ** 2), 0));
-const resp = (list, lo = 90, loSlope = 12, hi = 5000, hiSlope = 6) => Array.from({ length: 193 }, (_, i) => 50 * 2 ** (i / 24)).map(f => {
+const resp = (list, lo = 90, loSlope = 12, hi = 5000, hiSlope = 6) => Array.from({ length: 217 }, (_, i) => 25 * 2 ** (i / 24)).map(f => {
   let d = list.reduce((s, [hz, a, q]) => s + a / (1 + (q * (f / hz - hz / f)) ** 2), 0);
   if (f < lo) d -= loSlope * Math.log2(lo / f);
   if (f > hi) d -= hiSlope * Math.log2(f / hi);
   return +d.toFixed(2);
 });
 const GUITAR = [40, 45, 50, 55, 59, 64];
+const NOBURST = Array(7).fill(-200); // (the literature's guitars have no pluck noise: the model before pass two)
 export const LITERATURE = {
   nylon: {
     strings: 6, open: GUITAR, scale: 0.65, frets: 19,
@@ -68,7 +69,7 @@ export const LITERATURE = {
     strings: 6, open: GUITAR, scale: 0.648, frets: 22,
     B0: [1.5e-5, 1.5e-5, 1.5e-5, 2e-5, 3e-5, 4e-5], la: Array(6).fill(0.25), lb: Array(6).fill(0.0005), lc: Array(6).fill(2e-7),
     w: [1, 1, 1, 1, 0.9, 0.8], gain: Array(6).fill(0),
-    G: Array(NG).fill(0.06), hG: 0.5, H: Array(193).fill(0), R: Array(NG).fill(-6), polCents: 0.2,
+    G: Array(NG).fill(0.06), hG: 0.5, H: Array(217).fill(0), R: Array(NG).fill(-6), polCents: 0.2,
     pluckM: 0.1, fc: [2000, 3500, 6000], lev: [-30, -22, -15],
     body: [], pickupM: 0.04, pickHz: 3500, pickQ: 2.5, symp: 0.3, relLoss: 30, relMs: 20,
   },
@@ -76,7 +77,7 @@ export const LITERATURE = {
     strings: 4, open: [28, 33, 38, 43], scale: 0.864, frets: 20,
     B0: [1e-4, 8e-5, 6e-5, 5e-5], la: Array(4).fill(0.3), lb: Array(4).fill(0.0008), lc: Array(4).fill(5e-7),
     w: [1, 1, 1, 1], gain: Array(4).fill(0),
-    G: Array(NG).fill(0.06), hG: 0.5, H: Array(193).fill(0), R: Array(NG).fill(-6), polCents: 0.2,
+    G: Array(NG).fill(0.06), hG: 0.5, H: Array(217).fill(0), R: Array(NG).fill(-6), polCents: 0.2,
     pluckM: 0.12, fc: [800, 1500, 2500], lev: [-30, -22, -15],
     body: [], pickupM: 0.1, pickHz: 3000, pickQ: 1.5, symp: 0.3, relLoss: 25, relMs: 25,
   },
@@ -85,7 +86,7 @@ export const LITERATURE = {
     strings: 4, open: [28, 33, 38, 43], scale: 0.864, frets: 20,
     B0: [1e-4, 8e-5, 6e-5, 5e-5], la: Array(4).fill(0.3), lb: Array(4).fill(0.0008), lc: Array(4).fill(5e-7),
     w: [1, 1, 1, 1], gain: Array(4).fill(0),
-    G: Array(NG).fill(0.06), hG: 0.5, H: Array(193).fill(0), R: Array(NG).fill(-6), polCents: 0.2,
+    G: Array(NG).fill(0.06), hG: 0.5, H: Array(217).fill(0), R: Array(NG).fill(-6), polCents: 0.2,
     pluckM: 0.08, fc: [1500, 3000, 5000], lev: [-30, -22, -15],
     body: [], pickupM: 0.1, pickHz: 3000, pickQ: 1.5, symp: 0.3, relLoss: 25, relMs: 25,
   },
@@ -117,7 +118,8 @@ function profC(name, p) {
       ${arr(p.R, NG)}, ${num(p.polCents)},
       ${num(p.pluckM)}, ${arr(p.fc, 3)}, ${arr(p.lev, 3)},
       ${b.length}, ${arr(b.map(x => x[0]), 6)}, ${arr(b.map(x => x[1]), 6)}, ${arr(b.map(x => x[2]), 6)},
-      ${num(p.pickupM)}, ${num(p.pickHz)}, ${num(p.pickQ)}, ${num(p.symp)}, ${num(p.relLoss)}, ${num(p.relMs)} }`;
+      ${num(p.pickupM)}, ${num(p.pickHz)}, ${num(p.pickQ)}, ${num(p.symp)}, ${num(p.relLoss)}, ${num(p.relMs)},
+      ${arr(p.burstDb ?? NOBURST, 7)}, ${num(p.burstMs ?? 8)}, ${arr(p.burstDyn ?? [0, 0, 0], 3)}, ${num(p.riseK ?? 1)} }`;
 }
 export function fittedOf(model) {
   const f = join(root, 'tools/guitar/fitted', model + '.json');
@@ -160,11 +162,12 @@ export function notesOf(model) {
 }
 const med = a => { const s = a.filter(Number.isFinite).sort((x, y) => x - y); return s.length ? s[s.length >> 1] : NaN; };
 const hat = (f, i) => { const x = 6 * Math.log2(Math.max(f, 1) / 50); if (x <= 0) return i === 0 ? 1 : 0; if (x >= NG - 1) return i === NG - 1 ? 1 : 0; const j = Math.floor(x); return i === j ? 1 - (x - j) : i === j + 1 ? x - j : 0; };
-const hAt = (h, f) => { const x = Math.max(0, Math.min(h.length - 1.001, KH * Math.log2(f / 50))), i = Math.floor(x); return h[i] + (h[i + 1] - h[i]) * (x - i); };
+const hAt = (h, f) => { const x = Math.max(0, Math.min(h.length - 1.001, KH * Math.log2(f / H0))), i = Math.floor(x); return h[i] + (h[i + 1] - h[i]) * (x - i); };
 const gridAt = (g, f) => { let v = 0; for (let i = 0; i < NG; ++i) { const h = hat(f, i); if (h) v += h * g[i]; } return v; };
-// the body's response is finer: KH points an octave from 50 Hz (NH of them, to 12.8 kHz)
-export const KH = 24, NH = 8 * KH + 1, HGRID = Array.from({ length: NH }, (_, i) => 50 * 2 ** (i / KH));
-const hatK = (K, n) => (f, i) => { const x = K * Math.log2(Math.max(f, 1) / 50); if (x <= 0) return i === 0 ? 1 : 0; if (x >= n - 1) return i === n - 1 ? 1 : 0; const j = Math.floor(x); return i === j ? 1 - (x - j) : i === j + 1 ? x - j : 0; };
+// the body's response is finer: KH points an octave from H0, 25 Hz (NH of them, to 12.8 kHz; pass one's began at 50 Hz,
+// and an upright's lowest fundamentals, 33 to 49 Hz, took its first point)
+export const H0 = 25, KH = 24, NH = 9 * KH + 1, HGRID = Array.from({ length: NH }, (_, i) => H0 * 2 ** (i / KH));
+const hatK = (K, n) => (f, i) => { const x = K * Math.log2(Math.max(f, 1) / H0); if (x <= 0) return i === 0 ? 1 : 0; if (x >= n - 1) return i === n - 1 ? 1 : 0; const j = Math.floor(x); return i === j ? 1 - (x - j) : i === j + 1 ? x - j : 0; };
 
 // a linear least squares with bounds: min |A x - b|^2 + lambda |D x|^2 over x >= lo (lo -Infinity where free), by
 // projected Gauss-Seidel on the normal equations (A given as rows of [index, value] pairs)
@@ -249,8 +252,11 @@ function stageLoss(notes, P) {
   return { rel, n: data.length };
 }
 /** C: the pluck and the body. Returns the rms dB on the notes fitted, and on `held` (each its own level, the rest as fitted). */
-function stagePluck(notes, P, { pickup = false, K = KH, lambda = 0.5, held = [], fixH = null } = {}) {
-  const n = 8 * K + 1, hk = hatK(K, n), grid = Array.from({ length: n }, (_, i) => 50 * 2 ** (i / K));
+// the release's corner at its lowest (pass one: 500 Hz, which held the basses' pp and ff corners apart from where their
+// recordings put them: a bass's ff is 6 dB an octave brighter than its pp from the second partial up, docs/GUITAR.md 4)
+const FC_MIN = 60;
+export function stagePluck(notes, P, { pickup = false, K = KH, lambda = 0.5, held = [], fixH = null, fixXp = null, blend = null } = {}) {
+  const n = 9 * K + 1, hk = hatK(K, n), grid = Array.from({ length: n }, (_, i) => H0 * 2 ** (i / K));
   const used = notes.filter(n => n.parts.length >= 4);
   const ptsOf = list => { const pts = []; list.forEach((nt, i) => { for (const p of nt.parts) { const [k, f, , , , , last, L0, rms] = p; if (rms > 4 || f > 11000) continue; pts.push({ i, n: nt, k, f, L0 }); } }); return pts; }; // (L0: the partial's peak in the first 80 ms, steadier than the decays' line back)
   const pts = ptsOf(used);
@@ -260,7 +266,9 @@ function stagePluck(notes, P, { pickup = false, K = KH, lambda = 0.5, held = [],
     const L = P.scale * 2 ** (-p.n.fret / 12), sn = Math.abs(Math.sin(Math.PI * p.k * d / L));
     let y = p.L0 - 20 * Math.log10(Math.max(sn, 0.02) / p.k) + 10 * Math.log10(1 + (p.f / fcOf(p.n, fc)) ** 2);
     if (pickup) {
-      y -= 20 * Math.log10(Math.max(Math.abs(Math.sin(Math.PI * p.k * xp / L)), 0.02));
+      // (blend: a second pickup at blend.x2 m, blend.mix of the first's level, in phase: the two combs summed)
+      const c1 = Math.sin(Math.PI * p.k * xp / L), c2 = blend ? Math.sin(Math.PI * p.k * blend.x2 / L) : 0;
+      y -= 20 * Math.log10(Math.max(Math.abs(blend ? (c1 + blend.mix * c2) / (1 + blend.mix) : c1), 0.02));
       // (the coil's resonance is the engine's own, after: H is the rest. A two-pole low-pass at pickHz, its Q)
       const u = p.f / P.pickHz; y += 10 * Math.log10((1 - u * u) ** 2 + (u / P.pickQ) ** 2);
     }
@@ -268,14 +276,14 @@ function stagePluck(notes, P, { pickup = false, K = KH, lambda = 0.5, held = [],
   };
   let H = null, g = null;
   const err = (q, keep = false) => {
-    const d = Math.exp(q[0]), fc = [Math.exp(q[1]), Math.exp(q[2]), Math.exp(q[3])], xp = pickup ? (fixH ? P.pickupM : Math.exp(q[4])) : 0;
-    if (d < 0.02 || d > 0.4 || fc.some(v => v < 500 || v > 30000) || (pickup && (xp < 0.01 || xp > 0.25))) return 1e9;
+    const d = Math.exp(q[0]), fc = [Math.exp(q[1]), Math.exp(q[2]), Math.exp(q[3])], xp = pickup ? (fixXp ?? (fixH ? P.pickupM : Math.exp(q[4]))) : 0;
+    if (d < 0.02 || d > 0.4 || fc.some(v => v < FC_MIN || v > 30000) || (pickup && (xp < 0.01 || xp > 0.25))) return 1e9;
     if (fixH) { // (H the instrument's, fitted from its other notes: only each note's level is solved, its weighted mean)
       const sw = new Float64Array(used.length), sy = new Float64Array(used.length), res = [];
       for (const p of pts) { const { y, wt } = yOf(p, d, fc, xp), r = y - hAt(fixH, p.f); sw[p.i] += wt; sy[p.i] += wt * r; res.push([p.i, r, wt]); }
       const gg = Array.from(sy, (v, i) => sw[i] ? v / sw[i] : 0);
       let e = 0, w = 0; for (const [i, r, wt] of res) { e += wt * (r - gg[i]) ** 2; w += wt; }
-      if (keep) { g = gg; H = Array.from({ length: n }, (_, i) => hAt(fixH, 50 * 2 ** (i / K))); }
+      if (keep) { g = gg; H = Array.from({ length: n }, (_, i) => hAt(fixH, H0 * 2 ** (i / K))); }
       return Math.sqrt(e / Math.max(w, 1));
     }
     const nU = used.length, nx = nU + n, rows = [], rhs = [];
@@ -293,10 +301,10 @@ function stagePluck(notes, P, { pickup = false, K = KH, lambda = 0.5, held = [],
     return Math.sqrt(e / rows.length);
   };
   P.fc0 = P.fc.slice(); // (the literature's, for a dynamic not recorded)
-  const q0 = [Math.log(P.pluckM), ...P.fc.map(Math.log)]; if (pickup && !fixH) q0.push(Math.log(P.pickupM));
+  const q0 = [Math.log(P.pluckM), ...P.fc.map(Math.log)]; if (pickup && !fixH && fixXp == null) q0.push(Math.log(P.pickupM));
   const best = simplex(err, q0, q0.map(() => 0.25), 80);
   const e = err(best.p, true);
-  const d = Math.exp(best.p[0]), fc = best.p.slice(1, 4).map(Math.exp), xp = pickup ? (fixH ? P.pickupM : Math.exp(best.p[4])) : 0;
+  const d = Math.exp(best.p[0]), fc = best.p.slice(1, 4).map(Math.exp), xp = pickup ? (fixXp ?? (fixH ? P.pickupM : Math.exp(best.p[4]))) : 0;
   // the held-out notes: each its own level, H and the pluck as fitted
   let he = 0, hn = 0;
   for (const nt of held) {
@@ -369,7 +377,7 @@ export function profText(P) {
   const b = P.body ?? [], pad = (a, n) => { const c = a.slice(0, n); while (c.length < n) c.push(0); return c; };
   return [P.strings, ...pad(P.open, 6), P.scale, P.frets, ...pad(P.B0, 6), ...pad(P.la, 6), ...pad(P.lb, 6), ...pad(P.lc, 6), ...pad(P.w, 6), ...pad(P.gain, 6),
     ...P.G, P.hG, ...P.H, ...P.R, P.polCents, P.pluckM, ...P.fc, ...P.lev, b.length, ...pad(b.map(x => x[0]), 6), ...pad(b.map(x => x[1]), 6), ...pad(b.map(x => x[2]), 6),
-    P.pickupM, P.pickHz, P.pickQ, P.symp, P.relLoss, P.relMs].join('\n');
+    P.pickupM, P.pickHz, P.pickQ, P.symp, P.relLoss, P.relMs, ...(P.burstDb ?? NOBURST), P.burstMs ?? 8, ...(P.burstDyn ?? [0, 0, 0]), P.riseK ?? 1].join('\n');
 }
 const VEL = { pp: 33, mp: 56, mf: 80, ff: 112 };
 // the NECK (posZ, 0..127) that puts a note on its recorded string: the hand at its fret (Guitar.cpp placeOf)
@@ -407,9 +415,9 @@ export async function renderAll(model, notes, P, { tmp = '/private/tmp/guitar-ju
 const twoAt = (p, t) => { const [, , L0, s1, s2, r] = p; const l1 = L0 - 10 * Math.log10(1 + 10 ** (r / 10)), l2 = l1 + r; return 10 * Math.log10(10 ** (l1 / 10) * Math.exp(-2 * s1 * t) + 10 ** (l2 / 10) * Math.exp(-2 * s2 * t)) - L0; };
 /** One note's loss, the model's measure m against the recording's r (offset: the model's level less the recordings', dB). */
 export function noteLoss(r, m, offset) {
-  if (!m) return { total: 60, E: 20, D: 20, P: 20, K: 20, V: 20, miss: true };
+  if (!m) return { total: 60, E: 20, D: 20, P: 20, K: 20, A: 20, V: 20, miss: true };
   const mp = new Map(m.parts.map(p => [p[0], p])), both = r.parts.filter(p => p[0] <= 24 && mp.has(p[0]));
-  if (both.length < 2) return { total: 40, E: 15, D: 15, P: 10, K: 10, V: 10, miss: true };
+  if (both.length < 2) return { total: 40, E: 15, D: 15, P: 10, K: 10, A: 10, V: 10, miss: true };
   // (each partial weighed by its level in the recording: full within 20 dB of the loudest, none 40 dB under it, as
   // they are heard and as they are measured: a partial in a comb's notch is noise)
   const top = Math.max(...r.parts.map(p => p[7])), wOf = p => Math.max(0, Math.min(1, (p[7] - top + 40) / 20));
@@ -424,14 +432,122 @@ export function noteLoss(r, m, offset) {
   // (the knock read down to the recording's floor only: under it the recording says nothing)
   const fl = r.floorDb - r.peakDb + 3;
   let K = 0, nk = 0; r.knock.forEach((v, i) => { const w = m.knock[i]; if (v != null && w != null) { K += Math.abs(Math.max(w - m.peakDb, fl) - Math.max(v - r.peakDb, fl)); ++nk; } }); K = nk ? K / nk : 0;
+  // the attack (pass two): what is not the partials in the first 40 ms (guitar_measure.mjs burstOf), octave bands
+  // against the note's peak, read down to 90 dB under it
+  let A = 0, na = 0;
+  for (let w = 0; w < 2; ++w) (r.burst?.[w] ?? []).forEach((v, b) => { const u = m.burst?.[w]?.[b]; if (v != null && u != null) { A += Math.abs(Math.max(u - m.peakDb, -90) - Math.max(v - r.peakDb, -90)); ++na; } });
+  A = na ? A / na : 0;
   const V = Math.abs(m.rms05Db - offset - r.rms05Db);
-  return { total: E + D + 0.5 * Pc + 0.3 * K + 0.5 * V, E, D, P: Pc, K, V };
+  return { total: E + D + 0.5 * Pc + 0.3 * K + 0.3 * A + 0.5 * V, E, D, P: Pc, K, A, V };
 }
 export function scoreAll(notes, meas, levelKnown = true) {
   const offs = notes.map((n, i) => meas[i] ? meas[i].rms05Db - n.rms05Db : NaN), offset = med(offs.filter((v, i) => !notes[i].held));
   const per = notes.map((n, i) => { const l = noteLoss(n, meas[i], offset); if (!levelKnown) { l.total -= 0.5 * l.V; l.V = 0; } return l; });
-  const group = held => { const ls = per.filter((l, i) => notes[i].held === held); const avg = k => ls.reduce((s, l) => s + l[k], 0) / Math.max(1, ls.length); return { n: ls.length, total: avg('total'), E: avg('E'), D: avg('D'), P: avg('P'), K: avg('K'), V: avg('V'), miss: ls.filter(l => l.miss).length }; };
+  const group = held => { const ls = per.filter((l, i) => notes[i].held === held); const avg = k => ls.reduce((s, l) => s + l[k], 0) / Math.max(1, ls.length); return { n: ls.length, total: avg('total'), E: avg('E'), D: avg('D'), P: avg('P'), K: avg('K'), A: avg('A'), V: avg('V'), miss: ls.filter(l => l.miss).length }; };
   return { fit: group(false), held: group(true), offset, per };
+}
+
+/**
+ * L (pass two): the level in the engine by loudness, not by the partials' offset. Pass one put every model's mf at
+ * -22 dB; but that is the level of the pluck's partials before the response H and each string's gain, so NYLON (its H
+ * low under 200 Hz and over 2 kHz, its D string 9.5 dB down) sounded 10 dB quieter than STEEL at the same number, and
+ * its preset's trim made it up (+15 dB), which took a strum of six into the limiter. Here the levels move together so
+ * the median of the fitted mf notes' rms over their first half second is LOUD dB: every model as loud as the others,
+ * the trims small.
+ */
+export const LOUD = -26;
+/**
+ * V (pass two): each dynamic's level and each string's gain set by rendering: the level the judge reads (a note's rms
+ * over its first half second), the render's against the recording's, after the set's median; the dynamics' medians, then
+ * the strings'. (C sets them from the partials' peaks, which a note's loudness follows only roughly: pass one's level
+ * loss rose after the fit.) Three rounds.
+ */
+async function stageLevels(model, notes, P, rounds = 3, { hToo = false } = {}) {
+  const di = { pp: 0, mp: 0.5, mf: 1, ff: 2 }, out = [];
+  for (let round = 0; round < rounds; ++round) {
+    const meas = await renderAll(model, notes, P);
+    const d = notes.map((n, i) => meas[i] ? n.rms05Db - meas[i].rms05Db : NaN), o = med(d.filter(Number.isFinite));
+    const byDyn = [0, 1, 2].map(k => med(notes.map((n, i) => (di[n.dyn] === k ? d[i] - o : NaN)).filter(Number.isFinite)));
+    byDyn.forEach((v, k) => { if (Number.isFinite(v)) P.lev[k] = +(P.lev[k] + v).toFixed(2); });
+    const res = notes.map((n, i) => d[i] - o - (byDyn[Math.round(di[n.dyn] ?? 1)] ?? 0));
+    for (let s = 0; s < P.strings; ++s) { const v = med(notes.map((n, i) => n.string === s ? res[i] : NaN).filter(Number.isFinite)); if (Number.isFinite(v)) P.gain[s] = +(P.gain[s] + v).toFixed(2); }
+    // hToo: what is left, note by note, put into H at the note's fundamental (a note's loudness is mostly its
+    // fundamental's): a weighted mean over the notes within a third of an octave (a Gaussian, sixth of an octave),
+    // 0.7 of it. A body resonance the partials' peaks overstate (they are the first 80 ms; a resonance rings on) comes
+    // down where the notes on it are too loud
+    if (hToo) {
+      const pts = notes.map((n, i) => [n.f1 ?? (440 * 2 ** ((n.key - 69) / 12)), res[i]]).filter(([, v]) => Number.isFinite(v));
+      P.H = P.H.map((h, i) => {
+        const f = HGRID[i]; let sw = 0, sv = 0;
+        for (const [g, v] of pts) { const o = Math.log2(g / f); if (Math.abs(o) > 1 / 3) continue; const w = Math.exp(-0.5 * (o * 6) ** 2); sw += w; sv += w * v; }
+        return sw > 2 ? +(h + 0.7 * sv / sw * Math.min(1, sw / 4)).toFixed(2) : h;
+      });
+    }
+    const spread = med(res.filter(Number.isFinite).map(Math.abs));
+    out.push({ byDyn: byDyn.map(v => +(+v).toFixed(2)), spread: +spread.toFixed(2) });
+    console.log(`   round ${round}: dynamics ${byDyn.map(v => (+v).toFixed(2)).join(' ')}, the notes' median miss ${spread.toFixed(2)} dB`);
+  }
+  return out;
+}
+async function stageLoud(model, notes, P) {
+  const mf = notes.filter(n => n.dyn === 'mf' || n.dyn === 'mp'), use = (mf.length >= 5 ? mf : notes).filter((n, i) => i % 2 === 0);
+  const meas = await renderAll(model, use, P);
+  const got = med(meas.filter(Boolean).map(m => m.rms05Db)), moved = +(LOUD - got).toFixed(2);
+  P.lev = P.lev.map(v => +(v + moved).toFixed(2));
+  return { moved, got: +got.toFixed(2) };
+}
+
+/**
+ * F (pass two): the pluck's noise, by rendering. Each round renders a third of the fitted notes and moves each octave
+ * band's level by the median, over the notes, of the recording's attack residual less the render's (the first 15 ms,
+ * each against its note's peak); each dynamic's level by its own notes' median over the bands; and the burst's length
+ * by how much faster or slower the residual falls from the first 15 ms to the next 25 than the render's does.
+ */
+async function stageBurst(model, notes, P, rounds = 12) {
+  P.burstDb = P.burstDb && P.burstDb[0] > -150 ? P.burstDb.slice() : Array(7).fill(-50); P.burstMs = P.burstMs ?? 8; P.burstDyn = P.burstDyn ?? [0, 0, 0];
+  const some = notes.filter((n, i) => i % 3 === 0 && n.burst), dynI = { pp: 0, mp: 1, mf: 1, ff: 2 };
+  // a band's attack, against the note's peak: under 3 kHz the knock's measure (the first 150 ms between the partials,
+  // its third octaves in the band, power mean, read down to the recording's floor), over it the first 15 ms whole
+  // (burstOf: where the partials are weak, the noise); w 1 the next 25 ms whole, for the burst's length
+  const rel = (n, w, b, fl = -90) => {
+    if (w === 0 && b < 5 && n.knock) { const lo = 125 * 2 ** b / Math.SQRT2, hi = lo * 2; let e = 0, c = 0;
+      n.knock.forEach((v, i) => { const f = n.knockHz[i]; if (v != null && f >= lo && f < hi) { e += 10 ** (Math.max(v - n.peakDb, fl) / 10); ++c; } });
+      return c ? 10 * Math.log10(e / c) : null; }
+    return n.burst?.[w]?.[b] == null ? null : Math.max(n.burst[w][b] - n.peakDb, -90); };
+  let last = null;
+  // the release's rise first, the burst off: the longest that leaves the render's attack no louder than the
+  // recording's in any band (the burst can add what is missing, never take away what is too much)
+  { const keep = P.burstDb; P.burstDb = Array(7).fill(-200); let best = null;
+    for (const k of [1, 2, 4, 8, 16, 32].filter(k => k / (2 * Math.PI * P.fc[1]) <= 0.003)) { // (a finger lets go in a few ms at most: Pavlidou 1997)
+      P.riseK = k; const meas = await renderAll(model, some, P);
+      let over = 0, c = 0; some.forEach((n, i) => { const m = meas[i]; if (!m || !m.burst) return; for (let b = 5; b < 7; ++b) { const v = rel(n, 0, b), u = rel(m, 0, b); if (v != null && u != null) { over += Math.max(0, u - v); ++c; } } });
+      over = c ? over / c : 0; console.log(`   rise ${k}: the render's attack over the recording's by ${over.toFixed(2)} dB`);
+      if (!best || over < best.over - 0.25) best = { k, over };
+    }
+    P.riseK = best.k; P.burstDb = keep; }
+  for (let round = 0; round < rounds; ++round) {
+    const meas = await renderAll(model, some, P);
+    const dB = Array.from({ length: 7 }, () => []), dD = [[], [], []], fall = [];
+    some.forEach((n, i) => { const m = meas[i]; if (!m || !m.burst) return;
+      const ds = [];
+      const fl = n.floorDb - n.peakDb + 3;
+      for (let b = 0; b < 7; ++b) { const v = rel(n, 0, b, fl), u = rel(m, 0, b, fl); if (v == null || u == null) continue; dB[b].push(v - u); ds.push(v - u);
+        if (b >= 5) { const v0 = rel(n, 0, b, fl), u0 = rel(m, 0, b, fl), v1 = rel(n, 1, b), u1 = rel(m, 1, b); if (v1 != null && u1 != null && v0 > -85) fall.push((v1 - v0) - (u1 - u0)); } }
+      if (ds.length) dD[dynI[n.dyn] ?? 1].push(med(ds)); });
+    const md = dB.map(a => a.length ? med(a) : 0), mdyn = dD.map(a => a.length >= 2 ? med(a) : null), mf = fall.length ? med(fall) : 0;
+    last = { md: md.map(v => +v.toFixed(1)), mdyn, fall: +mf.toFixed(1) };
+    // (the shape from the bands, less what the dynamics take; the dynamics against mf's)
+    const ref = mdyn[1] ?? 0;
+    // (at most 20 dB under the note in a band, and 30 ms: louder or longer, the noise is what the partials are measured
+    // through, and it stands in for the body's ring and the room, which it is not: the upright's fit, uncapped, rose to
+    // 0 dB and 60 ms and its held-out notes got worse)
+    for (let b = 0; b < 7; ++b) P.burstDb[b] = +Math.max(-120, Math.min(-20, P.burstDb[b] + Math.max(-10, Math.min(10, md[b])))).toFixed(1);
+    for (let d = 0; d < 3; ++d) if (d !== 1 && mdyn[d] != null) P.burstDyn[d] = +Math.max(-20, Math.min(20, P.burstDyn[d] + 0.8 * (mdyn[d] - ref))).toFixed(1);
+    // (a residual falling 6 dB further over the next 25 ms than the render's: the burst a third shorter)
+    P.burstMs = +Math.max(1, Math.min(30, P.burstMs * 2 ** (mf / 9))).toFixed(2);
+    console.log(`   round ${round}: bands ${last.md.join(' ')}  dynamics ${mdyn.map(v => v == null ? '-' : v.toFixed(1)).join(' ')}  fall ${last.fall}  -> ${P.burstDb.join(' ')} / ${P.burstMs} ms / ${P.burstDyn.join(' ')}`);
+  }
+  return last;
 }
 
 async function main(argv) {
@@ -459,6 +575,36 @@ async function main(argv) {
   const levelKnown = !['electric', 'steel', 'picked'].includes(model); // (normalised, or one dynamic: no level to fit)
   const file = join(root, 'tools/guitar/fitted', model + '.json');
   console.log(`${NAMES[model]}: ${notes.length} notes, ${fitted.length} fitted, ${notes.length - fitted.length} held out`);
+  if (arg('stage')) {
+    // one stage over the model's current fit (pass two): --stage burst
+    const F = fittedOf(model); if (!F) throw new Error('nothing fitted: --fit first');
+    const P = JSON.parse(JSON.stringify(F.prof)), log = F.stages ?? {};
+    if (arg('stage') === 'burst') { log.burst = await stageBurst(model, fitted, P); console.log(`F. burst ${P.burstDb.join(' ')} dB, ${P.burstMs} ms, dynamics ${P.burstDyn.join(' ')}`); }
+    else if (arg('stage') === 'dyn') {
+      log.pluck = stagePluck(fitted, P, { pickup: P.pickupM > 0, held: notes.filter(n => n.held) });
+      console.log(`C. pluck ${P.pluckM} m, corners ${P.fc.join(' ')} Hz${P.pickupM > 0 ? ', pickup ' + P.pickupM + ' m' : ''}; rms ${log.pluck.rms.toFixed(2)} dB (held out ${log.pluck.held.toFixed(2)}); levels ${P.lev.join(' ')}, gains ${P.gain.join(' ')}`);
+      if (levelKnown) { log.levels = await stageLevels(model, fitted, P); console.log(`V. levels ${P.lev.join(' ')}, gains ${P.gain.join(' ')}`); }
+      log.loud = await stageLoud(model, fitted, P); console.log(`L. levels ${P.lev.join(' ')}`);
+    }
+    else if (arg('stage') === 'pluck') {
+      log.pluck = stagePluck(fitted, P, { pickup: P.pickupM > 0, held: notes.filter(n => n.held) });
+      console.log(`C. pluck ${P.pluckM} m, corners ${P.fc.join(' ')} Hz; rms ${log.pluck.rms.toFixed(2)} dB (held out ${log.pluck.held.toFixed(2)})`);
+      console.log('   H: ' + P.H.map((v, i) => i % KH === 0 ? `${HGRID[i].toFixed(0)}:${(+v).toFixed(1)}` : null).filter(Boolean).join(' '));
+      log.loud = await stageLoud(model, fitted, P); console.log(`L. levels ${P.lev.join(' ')}`);
+    }
+    else if (arg('stage') === 'levels') {
+      if (levelKnown) { log.levels = await stageLevels(model, fitted, P, has('h') ? 4 : 3, { hToo: has('h') }); console.log(`V. levels ${P.lev.join(' ')}, gains ${P.gain.join(' ')}`); }
+      log.loud = await stageLoud(model, fitted, P); console.log(`L. levels ${P.lev.join(' ')}`);
+    }
+    else if (arg('stage') === 'loud') { log.loud = await stageLoud(model, fitted, P); console.log(`L. levels ${P.lev.join(' ')} (moved ${log.loud.moved} dB: an mf note's rms over its first half second, the median, at ${LOUD} dB)`); }
+    else throw new Error('--stage is one of: burst, pluck, dyn, levels, loud');
+    // (a stage's result is judged again before it ships, --judge; but loud moves only the level, which a set recorded
+    // normalised cannot judge: it keeps the judgement it had. Pass two shipped STEEL and PICKED as the literature for
+    // two commits when it did not)
+    const keep = arg('stage') === 'loud' && F.judge ? { judge: F.judge } : {};
+    writeFileSync(file, JSON.stringify({ made: new Date().toISOString(), note: F.note, prof: P, stages: log, ...keep, ...(F.tied ? { tied: F.tied } : {}) }, null, 1));
+    console.log('saved ' + file);
+  }
   if (has('fit')) {
     const P = JSON.parse(JSON.stringify(LITERATURE[model])), log = {};
     // --from-bass: PICKED as the fingered BASS played with a pick, its strings, losses, polarisations, pickup and H the
@@ -499,10 +645,12 @@ async function main(argv) {
       }
       console.log('   body after rendering: ' + P.body.map(b => b.join('/')).join(' '));
     }
-    // the level in the engine: mf put where the literature's is (-22 dB), the dynamics kept against it. (A set normalised
-    // or at one level says nothing of its level; a real one's is its microphone's and its gain's. The judge's level term
-    // is taken after the set's median offset, so it does not see this)
-    { const off = LITERATURE[model].lev[1] - P.lev[1]; P.lev = P.lev.map(v => +(v + off).toFixed(2)); }
+    // (pass two) the pluck's noise, then the level in the engine by loudness (stageLoud: the judge's level term is
+    // taken after the set's median offset, so it does not see this)
+    if (existsSync(PROBE)) {
+      log.burst = await stageBurst(model, fitted, P); console.log(`F. burst ${P.burstDb.join(' ')} dB, ${P.burstMs} ms, dynamics ${P.burstDyn.join(' ')}, rise ${P.riseK}`);
+      log.loud = await stageLoud(model, fitted, P); console.log(`L. levels ${P.lev.join(' ')}`);
+    }
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, JSON.stringify({ made: new Date().toISOString(), note: `${fitted.length} notes fitted, ${notes.length - fitted.length} held out`, prof: P, stages: log }, null, 1));
     console.log('saved ' + file);
@@ -511,15 +659,17 @@ async function main(argv) {
     const F = fittedOf(model);
     if (!F) throw new Error('nothing fitted: --fit first');
     const t = Date.now();
-    const before = scoreAll(notes, await renderAll(model, notes, null), levelKnown), after = scoreAll(notes, await renderAll(model, notes, F.prof), levelKnown);
-    const row = (k, g) => `${k.padEnd(6)} n ${String(g.n).padStart(3)}  total ${g.total.toFixed(2).padStart(6)}  spectrum ${g.E.toFixed(2)} dB  decay ${g.D.toFixed(2)} dB  partials ${g.P.toFixed(2)} c  knock ${g.K.toFixed(2)} dB  level ${g.V.toFixed(2)} dB  missed ${g.miss}`;
-    console.log('before (the literature):'); console.log('  ' + row('fit', before.fit)); console.log('  ' + row('held', before.held));
+    // --base DIR: the before is that fit (DIR/<model>.json: pass one's, say), not the literature
+    const base = arg('base') ? JSON.parse(readFileSync(join(arg('base'), model + '.json'), 'utf8')).prof : null;
+    const before = scoreAll(notes, await renderAll(model, notes, base), levelKnown), after = scoreAll(notes, await renderAll(model, notes, F.prof), levelKnown);
+    const row = (k, g) => `${k.padEnd(6)} n ${String(g.n).padStart(3)}  total ${g.total.toFixed(2).padStart(6)}  spectrum ${g.E.toFixed(2)} dB  decay ${g.D.toFixed(2)} dB  partials ${g.P.toFixed(2)} c  knock ${g.K.toFixed(2)} dB  attack ${g.A.toFixed(2)} dB  level ${g.V.toFixed(2)} dB  missed ${g.miss}`;
+    console.log(base ? 'before (' + arg('base') + '):' : 'before (the literature):'); console.log('  ' + row('fit', before.fit)); console.log('  ' + row('held', before.held));
     console.log('after (fitted):'); console.log('  ' + row('fit', after.fit)); console.log('  ' + row('held', after.held));
     const ok = [after.fit.total, after.held.total, before.fit.total, before.held.total].every(Number.isFinite) && after.fit.total < before.fit.total && after.held.total < before.held.total;
     console.log(ok ? 'ACCEPTED: fitted and held-out notes both improve' : 'REJECTED: ' + (after.held.total >= before.held.total ? 'the held-out notes do not improve' : 'the fitted notes do not improve'));
     console.log(`(${((Date.now() - t) / 1000).toFixed(0)} s)`);
     const strip = g => Object.fromEntries(Object.entries(g).map(([k, v]) => [k, typeof v === 'number' ? +v.toFixed(3) : v]));
-    F.judge = { when: new Date().toISOString(), accepted: ok, before: { fit: strip(before.fit), held: strip(before.held) }, after: { fit: strip(after.fit), held: strip(after.held) } };
+    F.judge = { when: new Date().toISOString(), accepted: ok, against: arg('base') ? 'base ' + basename(arg('base')) : 'literature', before: { fit: strip(before.fit), held: strip(before.held) }, after: { fit: strip(after.fit), held: strip(after.held) } };
     writeFileSync(file, JSON.stringify(F, null, 1));
     if (arg('report')) {
       mkdirSync(arg('report'), { recursive: true });

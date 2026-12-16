@@ -47,6 +47,7 @@ guitar::Prof readProf(const char* path) {
     p.pluckM = get(); rd(p.fc, 3); rd(p.lev, 3);
     p.nBody = int(get()); rd(p.bHz, 6); rd(p.bQ, 6); rd(p.bDb, 6);
     p.pickupM = get(); p.pickHz = get(); p.pickQ = get(); p.symp = get(); p.relLoss = get(); p.relMs = get();
+    rd(p.burstDb, guitar::NBURST); p.burstMs = get(); rd(p.burstDyn, 3); p.riseK = get();
     if (i != v.size()) { std::fprintf(stderr, "%s: %zu numbers left over\n", path, v.size() - i); std::exit(1); }
     return p;
 }

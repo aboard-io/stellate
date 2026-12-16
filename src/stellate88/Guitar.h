@@ -21,9 +21,11 @@ namespace guitar {
 
 constexpr int NG = 49;              // the response and loss grids: every sixth of an octave from 50 Hz (to 12.8 kHz)
 constexpr double GRID_HZ0 = 50;     // the grid's first point
-constexpr int KH = 24, NH = 8 * KH + 1; // the response's grid, finer: every 24th of an octave from 50 Hz (to 12.8 kHz)
+constexpr double H_HZ0 = 25;       // the response's first point: an octave under the rest's (pass two: an upright's C1 is 33 Hz)
+constexpr int KH = 24, NH = 9 * KH + 1; // the response's grid, finer: every 24th of an octave from 25 Hz (to 12.8 kHz)
 constexpr int NBODYM = 6;           // the body's low modes the pluck strikes, at most
 constexpr int NSTR = 6;             // strings, at most
+constexpr int NBURST = 7;           // the pluck's noise: octave bands from 125 Hz (to 8 kHz)
 
 // one instrument, as fitted (tools/guitar_fit.mjs writes these into GuitarTables.h)
 struct Prof {
@@ -51,6 +53,13 @@ struct Prof {
     double symp;                    // the other strings' coupling, 1 as fitted
     double relLoss;                 // the finger on the string at note off: its loss at 100 Hz, 1/s (rising as sqrt f)
     double relMs;                   // and how long it takes to land, ms
+    // the pluck's noise (the finger, nail or pick leaving the string, the string against the frets): a burst of noise in
+    // octave bands from 125 Hz, each band's level against the note's (dB, as a sine of that level would be), dying away
+    // as exp(-t / burstMs); burstDyn its level at pp, mf and ff against mf's (dB: a harder pluck is noisier). -200: none
+    double burstDb[NBURST];
+    double burstMs;
+    double burstDyn[3];
+    double riseK;                   // the release's rise in time: riseK / (2 pi fc) s, a raised cosine (1: the corner's own time)
 };
 
 // the instrument a model plays (0 NYLON, 1 STEEL, 2 ELECTRIC, 3 BASS)
