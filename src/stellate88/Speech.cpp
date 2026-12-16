@@ -25,7 +25,9 @@ constexpr float TUBE_ASP = 0.6f;  // the aspiration into the tube's glottis
 constexpr float FOF_GAIN = 4.5f;  // FOF's grains to KLATT's level
 constexpr float FOF_LO = 1.0f;    // FOF's source below F1 (the fundamental) to KLATT's
 // each engine's level against a saw's (the fits took 2..5 dB off: the slower AGC, the pulsed breath, the onset)
-constexpr float ENGINE_TRIM[SE_COUNT] = { 1.29f, 1.51f, 1.57f, 1.82f, 1.45f };
+constexpr float ENGINE_TRIM[SE_COUNT] = { 1.29f, 1.51f, 1.57f, 1.82f, 1.45f, 1.f };
+// SUNG's output (the harmonics' power 1 at the table's mid level) to the level the other engines sing at
+constexpr float SUNG_GAIN = 1.36f;
 constexpr float CUBE_GAIN = 3.2f; // the SUNG VOWEL CUBE's frames (peak 0.95) to the voiced power KLATT's vowels have (the AGC evens the rest)
 // the SUNG VOWEL CUBE's registers (its X: tools/make_sung_cube.py's NOTES, E2 .. C6)
 constexpr float SUNG_NOTES[8] = { 40, 46, 53, 59, 65, 71, 78, 84 };
@@ -73,7 +75,7 @@ constexpr float RING_GAIN = 11.f, ASP_NORM = 0.6f;
 // (three resonances on F3..F5, each at least RING_BW wide, alternate in sign as a parallel synthesiser's are: one wide
 // band rang out in half a millisecond, a click a period, its noise read as a chuff: excitation 3.9 against the
 // singers' 2.1)
-constexpr float RING_SRC[SE_COUNT] = { 3.5f, 3.2f, 2.5f, 1.1f, 1.2f }, RING_BW = 60;
+constexpr float RING_SRC[SE_COUNT] = { 3.5f, 3.2f, 2.5f, 1.1f, 1.2f, 0.f }, RING_BW = 60; // (SUNG: the measured envelope has the singer's own)
 // the ring's fall above RING_HI Hz (the sopranos' high notes ring little; it was 350, the women short at forte), its
 // fall with EFFORT (octaves over 50), TWANG's share of the ring's bands
 constexpr float RING_HI = 450, RING_EFF = 0.3f, TWANG_RING = 0.35f;
@@ -91,7 +93,7 @@ constexpr float PREP_ST = 0.3f, PREP_MS = 45, DIP = 0.3f, DIP_MS = 110;
 //    (BREATH_E, on the breath over 30)
 constexpr float STRAIGHT_ST = 0.06f, CONS_DIP_ST = 0.4f, CONS_DIP_MS = 30, LEAD_K = 1.5f, BREATHY_RD = 1.6f;
 // (FOF's 1.8 left its breathy voice 26..27 dB HNR against the singers' 17.5..24.5: 3.4)
-constexpr float BREATH_E[SE_COUNT] = { 1.f, 2.2f, 3.4f, 0.4f, 0.8f };
+constexpr float BREATH_E[SE_COUNT] = { 1.f, 2.2f, 3.4f, 0.4f, 0.8f, 1.f };
 // the voice types' fits (BASS, TENOR, ALTO, SOPRANO): their own ring (the singer's formant, 0..1, under RING), Rd, how
 // far EFFORT moves Rd (octaves over 50), how fast they move up and down between notes (times LEGATO's), how much they
 // prepare a move, their onset's and their release's lengths (times ONSET_MS, RELEASE_MS), a held note's drift (times
@@ -368,6 +370,7 @@ void Choir::start(const Seg* s, int count, int holdIdx, bool rel, const ChoirSet
         g.engine = std::clamp(su.engines[i], 0, SE_COUNT - 1);
         g.ddsp.prepare(sr);
         g.pnetRunner.reset();
+        if (g.engine == SE_SUNG && !legato) g.sung.prepare(sr, g.rng ^ 0x5D588B65u);
         g.wait = legato ? 0 : onset[i] + inhaleLen;
         g.rng = su.seed * 2654435761u + uint32_t(i) * 40503u + 1;
         // SPREAD: a singer comes in a little off the pitch and corrects it (0..30 cents, gone in about a quarter second)
@@ -450,6 +453,7 @@ void Choir::start(const Seg* s, int count, int holdIdx, bool rel, const ChoirSet
             for (int k = 0; k < 3; ++k) g.fn[k] = keep.fn[k];
             g.wh = keep.wh; g.engine = keep.engine;
             g.pnetRunner = keep.pnetRunner; g.ddsp = keep.ddsp; g.pnetMicroSt = keep.pnetMicroSt;
+            g.sung = keep.sung; // (SUNG: the same breath, its harmonics gliding on)
             g.lastTarget = keep.lastTarget; g.haveTarget = keep.haveTarget; g.prepLeft = keep.prepLeft; g.prepBy = keep.prepBy;
             g.moveWn = keep.moveWn; g.dipT = keep.dipT;
             for (int k = 0; k < 4; ++k) g.cg[k] = keep.cg[k];
@@ -1174,6 +1178,7 @@ void Choir::control(int count, const ChoirCtl& ctl) {
         F.cw2 = lerpf(a.cw2, b.cw2, k); F.cx2 = b.cx2; F.ca2 = b.ca2;
         F.lips = lerpf(a.lips, b.lips, k); F.velum = lerpf(a.velum, b.velum, k); F.abd = lerpf(a.abd, b.abd, k);
         if (s.engine == SE_CUBE && c.cube != nullptr) cubeAim(s, F);
+        if (s.engine == SE_SUNG) sungAim(s, F);
         shapeFrame(s, F, k);
         if (copyDrive != nullptr) copyDrive->frame(copyDrive->ctx, ageMs, F);
         if (s.engine == SE_VOX_ML) {
@@ -1474,6 +1479,7 @@ void Choir::run(float in, float& L, float& R) {
         const float out = s.engine == SE_FOF ? fofRun(s, src, aspN, av, ah, af, ab, k)
                         : s.engine == SE_CUBE && c.cube != nullptr ? cubeRun(s, src, aspN, in, av, ah, af, ab, k)
                         : s.engine == SE_VOX_ML ? voxMlRun(s, av, ah, af, ab, k)
+                        : s.engine == SE_SUNG ? sungRun(s, src, aspN, in, av, ah, af, ab, k)
                         : klatt(s, src, aspN, in, av, ah, af, ab, k);
         // (the ring: the voiced source through the epilarynx's resonance, at the tract's own level: its AGC, EFFORT's level)
         const float o = s.ringG > 0 ? out + s.ring(src * av) * s.ringG * s.agc * levelK : out;
@@ -1588,6 +1594,48 @@ float Choir::voxMlRun(Singer& s, float av, float /*ah*/, float af, float ab, flo
     }
     if (av > 0.25f && !unvoiced) { s.pw += (out * out / (av * av) - s.pw) * agcPw; s.voiced = true; }
     return out * levelK * 0.9f;
+}
+
+// SUNG (Sung.h, docs/VOICE.md 2): the vowel along the arc and how much a vowel it is (as CUBE reads them), the note
+// sung (the pitch without its vibrato), the effort along the measured pp .. ff axis (EFFORT and the velocity, as
+// effortNow has them: pp at 20, velocity 40; mid at 50, velocity 100; ff at 64, velocity 127), BREATH toward the breathy singing and the belting styles (or
+// PRESS) toward the belt, the tract against the type's own
+void Choir::sungAim(Singer& s, const ChoirFrame& F) {
+    s.cubeY = arcOf(F.q1, F.q2);
+    s.cubeV = clampf(1 - F.cw, 0, 1);
+    const VoiceTypeInfo& ti = voiceTypeInfo(type);
+    const int t = type < 4 ? type : [&] { const int mid = (ti.lo + ti.hi) / 2; return mid < 54 ? 0 : mid < 61 ? 1 : mid < 67 ? 2 : 3; }();
+    SungCtl sc;
+    sc.type = t;
+    sc.vowel = s.cubeY;
+    sc.note = s.pitchOn ? float(69 + s.px) : float(69 + 12 * s88m::log2(std::max(20.0, double(s.hz)) / 440));
+    sc.effort = effortNow < 50 ? clampf((effortNow - 20) / 30, 0, 1) : 1 + clampf((effortNow - 50) / 14, 0, 1);
+    const float breathE = clampf(c.breath + sty->breath, 0, 1);
+    sc.breathy = std::max(clampf((breathE - 0.1f) / 0.5f, 0, 1), style == SS_INTIMATE ? 1.f : 0.f);
+    sc.belt = std::max(style == SS_BELT || style == SS_ROCK ? clampf(sc.effort - 0.8f, 0, 1) : 0.f, press);
+    sc.fScale = s.scale * voiceTypeLen(t) / LEN_REF;
+    s.sung.envelope(sc);
+    s.sung.noiseGains();
+}
+
+float Choir::sungRun(Singer& s, float src, float aspN, float in, float av, float ah, float af, float ab, float k) {
+    const float vw = s.cubeV;
+    // KLATT: the consonants (their voicing, the H, the frication); the vowel's breath is SUNG's own, measured. In a
+    // pure vowel it has nothing to sing: it rests, its filters emptied as it stops (nothing rings back in later)
+    const bool idle = av * (1 - vw) < 1e-4f && ah < 1e-4f && af < 1e-4f && ab < 1e-4f && s.burst <= 0 && s.click == 0 && in == 0 && s.whG <= 0;
+    float rest = 0;
+    if (!idle) { rest = klatt(s, src, aspN, in, av * (1 - vw), ah, af, ab, k); s.sungKlattIdle = false; }
+    else if (!s.sungKlattIdle) {
+        s.sungKlattIdle = true;
+        for (auto& r : s.r) r.z1 = r.z2 = 0;
+        s.npole.z1 = s.npole.z2 = s.nzero.z1 = s.nzero.z2 = 0;
+        s.xPrev = 0; for (float& z : s.airZ) z = 0;
+    }
+    const bool np = s.newPeriod;
+    s.newPeriod = false;
+    if (av * vw < 1e-5f && !s.sung.primed) return rest;
+    const float y = s.sung.tick(s.hz, np, s.amp);
+    return y * av * vw * SUNG_GAIN + rest;
 }
 
 } // namespace s88
