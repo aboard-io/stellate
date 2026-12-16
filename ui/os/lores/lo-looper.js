@@ -46,6 +46,14 @@ LO.add({ key: 'looper', name: 'LOOPER', icon: 'loop', tab: 'more', hi: 'looper',
           K.tapeReels(x+Math.round(w/2)-68,y+31,136,25,l,route.speed||750);
         }},
         ...[...A.lossPanels.machines,...A.lossControls(k)].map(setting),
+        // its inserts, run on every copy: each one's type and settings, and ADD for another
+        {head:'INSERTS   '+A.insList(M.song,{loss:k}).length+' OF 3'},
+        ...A.insList(M.song,{loss:k}).flatMap((/** @type {Insert} */ it,i)=>{
+          const at={loss:k,slot:i};
+          return [{row:[{pick:'insert.type',args:at,label:String(i+1)},B('insert.remove',at,'','trash',{w:30})]},
+            ...window.S88D.insertParams(it,M.song).slice(0,4).map((/** @type {any} */ q,/** @type {number} */ p)=>q.list?{pick:'insert.param',args:{...at,k:p},label:q.label}:{bar:'insert.param',args:{...at,k:p},label:q.label})];
+        }),
+        A.insList(M.song,{loss:k}).length<3 && {row:[B('insert.add',{loss:k,type:'FILTER'},'ADD AN INSERT','plus')]},
         route?.medium===3 && {head:'GATE   '+A.lossTiming(k).fps+' FPS   '+(l.frames?A.lossTiming(k).frames+' FRAMES':'NO FILM')},
         route?.medium===4 && {head:'ONE TURN   '+A.lossTiming(k).turn.toFixed(3)+' s'},
         route?.medium===2 && {head:'FIRST RESONANCES'},

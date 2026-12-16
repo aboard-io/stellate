@@ -39,6 +39,15 @@ try {
     assert.equal(await p.evaluate(()=>S88.song.loss[0].medium),i);
     await shot('medium'+i);
   }
+  // an insert on the loop: Add insert, FILTER; Recopy comes on with it. None takes it off
+  await tap('insert0');await tap('insert03');
+  assert.deepEqual(await p.evaluate(()=>S88.song.loss[0].inserts.map(x=>x.type)),['FILTER']);
+  assert.equal(await p.evaluate(()=>S88.song.loss[0].copy),2);
+  await p.waitForSelector('#insertKnob0');
+  await shot('insert');
+  await tap('insert0');await tap('insert00');
+  assert.equal(await p.evaluate(()=>S88.song.loss[0].inserts),undefined);
+  await p.evaluate(()=>S88C.exec('loss.set',{k:0,key:'copy',value:0}));
   for (const i of [3,2,1,0]) {
     await tap('deck'+i);await tap('send0');
     await tap('grid');

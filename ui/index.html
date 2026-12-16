@@ -186,16 +186,16 @@ canvas,.bezel{-webkit-user-select:none;user-select:none;-webkit-touch-callout:no
     if (studio) {
       progress.textContent='Loading studio controls';
       for (const file of STUDIO_FILES) await load(file);
+      // Fetch the chip compiler only when the player opens a tool (or, in Loss, a loop's inserts).
+      let loading;
+      window.S88App.loadStudioTools=()=>loading??=(async()=>{
+        await Promise.all([!window.S88Micro && load('os/core/micro.js'), !window.S88App.insOwner && load('os/app/desk.js')]);
+        await load('os/app/studios.js');
+      })().catch(error=>{loading=null;throw error;});
       if (studio==='loss') {
         await load('os/app/looper.js');
         await load('studios/loss.js');
       } else {
-        // Fetch the chip compiler only when the player opens a tool.
-        let loading;
-        window.S88App.loadStudioTools=()=>loading??=(async()=>{
-          await Promise.all([!window.S88Micro && load('os/core/micro.js'), !window.S88App.insOwner && load('os/app/desk.js')]);
-          await load('os/app/studios.js');
-        })().catch(error=>{loading=null;throw error;});
         if (window.S88StartLoop) window.S88StartLoop();
         else await load('studios/loop.js'); // unbundled development or an older cached toolkit
       }

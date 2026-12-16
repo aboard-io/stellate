@@ -2,6 +2,8 @@
 // (ui/ served at the url, default http://localhost:8088/). Everything the page sends to the speakers is recorded too.
 // GRAINS and TAPE play their study, whose lanes move a tool's knobs each step: no sample may jump far above its
 // neighbours (a knob that moved a tape head at once clicked on every step). LOSS: two loops aged in turn both sound.
+// LOSS INSERTS: the same tracks on two loops copied again and again, a low-pass on one: heard alone in turn, the one
+// through the insert grows duller pass by pass and the other stays as it was.
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 
@@ -46,6 +48,21 @@ const jumps=x=>{
   return at;
 };
 const level=x=>Math.sqrt(x.reduce((a,v)=>a+v*v,0)/Math.max(1,x.length));
+/** the spectrum in octaves, 63 Hz to 8 kHz: each band's share of the energy, in dB (a band-pass an octave wide at each
+ * centre) @param {number[]} x */
+const octaves=x=>{
+  const e=[63,125,250,500,1000,2000,4000,8000].map(hz=>{
+    const w=2*Math.PI*hz/48000, al=Math.sin(w)/(2*1.41), a0=1+al, b0=al/a0, a1=-2*Math.cos(w)/a0, a2=(1-al)/a0;
+    let x1=0,x2=0,y1=0,y2=0,sum=0;
+    for (const v of x) {const y=b0*v-b0*x2-a1*y1-a2*y2;x2=x1;x1=v;y2=y1;y1=y;sum+=y*y;}
+    return sum;
+  }), all=e.reduce((s,v)=>s+v,0)||1;
+  return e.map(v=>10*Math.log10(Math.max(1e-12,v/all)));
+};
+/** how far apart two spectra are: the mean of the bands' differences, in dB */
+const apart=(a,b)=>a.reduce((s,v,i)=>s+Math.abs(v-b[i]),0)/a.length;
+/** how much of the energy is above 1 kHz, in dB */
+const top=s=>10*Math.log10(s.slice(4).reduce((a,v)=>a+10**(v/10),0));
 
 const browser=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
 try {
@@ -85,5 +102,34 @@ try {
   const one=level(await listen(3));
   assert(both>.01 && one>both*.3,'loss: loop 1 heard beside loop 2 ('+both.toFixed(4)+') and alone ('+one.toFixed(4)+')');
   console.log('ok  loss: two loops '+both.toFixed(4)+', the first alone '+one.toFixed(4));
+  // LOSS INSERTS: loops 3 and 4 take the same tracks, a beat long, both recopied; loop 4 through a low-pass FILTER
+  await p.evaluate(()=>{
+    const C=window.S88C,M=window.S88;
+    for (const k of [0,1]) {if (M.song.loss[k]?.solo) C.exec('loss.listen',{k,key:'solo'}); C.exec('loop.clear',{k});}
+    M.song.tracks.forEach((_,t)=>{for (const k of [2,3]) C.exec('loss.send',{k,t,value:100});});
+    for (const k of [2,3]) {C.exec('loss.grid',{k}); C.exec('loss.length',{k,value:4});}
+    C.exec('insert.add',{loss:3,type:'FILTER'});
+    for (const [k,value] of [[0,55],[1,10],[2,0]]) C.exec('insert.param',{loss:3,slot:0,k,value}); // (a low-pass near 1 kHz, no resonance, no sweep)
+    C.exec('loss.set',{k:2,key:'copy',value:2}); C.exec('loss.dry',{value:0});
+    for (const k of [2,3]) C.exec('loop.rec',{k});
+  });
+  assert(await p.evaluate(()=>window.S88.song.loss[3].copy===2 && window.S88.song.loss[3].inserts?.length===1),'loss inserts: the insert on, Recopy with it');
+  await p.waitForFunction(()=>[2,3].every(k=>window.S88App.loopOf(k).state==='PLAY'),null,{polling:200});
+  // one loop heard: the other's return muted
+  const alone=async k=>{
+    await p.evaluate(k=>{const C=window.S88C,r=window.S88.song.loss;for (const i of [2,3]) if (!!r[i].bypass!==(i!==k)) C.exec('loss.listen',{k:i,key:'bypass'});},k);
+    await p.waitForTimeout(250);
+    return octaves(await listen(1.2));
+  };
+  const at=async gen=>{
+    await p.waitForFunction(g=>[2,3].every(k=>window.S88App.loopOf(k).generation>=g),gen,{polling:200,timeout:60000});
+    return [await alone(2),await alone(3)];
+  };
+  const early=await at(1), late=await at(10);
+  const gens=await p.evaluate(()=>[2,3].map(k=>window.S88App.loopOf(k).generation));
+  const same=apart(early[0],late[0]), before=apart(early[0],early[1]), after=apart(late[0],late[1]);
+  assert(same<1.5,'loss inserts: the loop without one stays as it was (its octaves '+same.toFixed(2)+' dB apart)');
+  assert(after>before+3 && top(late[1])<top(early[1])-4,'loss inserts: the two loops drift apart ('+before.toFixed(2)+' dB, then '+after.toFixed(2)+'), the filtered one losing its top ('+top(early[1]).toFixed(1)+' dB, then '+top(late[1]).toFixed(1)+')');
+  console.log('ok  loss inserts: '+gens.join(' and ')+' copies; the loops '+before.toFixed(2)+' dB apart, then '+after.toFixed(2)+' dB; above 1 kHz through the FILTER '+top(early[1]).toFixed(1)+' dB, then '+top(late[1]).toFixed(1)+'; without it moved '+same.toFixed(2)+' dB');
   assert.deepEqual(errors,[]);
 } finally {await browser.close();}
