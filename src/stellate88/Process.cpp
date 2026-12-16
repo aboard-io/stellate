@@ -859,7 +859,11 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         // A scheduled start or stop can fall anywhere in the block. Let the
         // filter decay through normal stops, independent of the block size.
         if (!audible) lossReturn.resetDC();
+        for (int k = 0; k < numLoops; ++k) lossChain[k].attach(looper.memory(k), S.loss[k].on && S.loss[k].nInserts > 0);
         looper.process(c, nullptr, nullptr, left, right);
+        for (int k = 0; k < numLoops; ++k) // (the generation copied in this block, through the loop's inserts)
+            if (S.loss[k].on && S.loss[k].nInserts > 0)
+                lossChain[k].run(looper.memory(k), looper.loop(k), S.loss[k].inserts.data(), std::min(maxInserts, S.loss[k].nInserts), lossIns[k], S, songCtx, sr, hash32(S.seed, uint32_t(200 + k), 0x1A5u));
         lossReturn.mix(tap, tap + maxBlock, mainL, mainR, n, sr);
     } else lossReturn.reset();
     const float mg = S.master / 100 * float(MASTER_GAIN), mg0 = masterPrev < 0 ? mg : masterPrev, dm = (mg - mg0) / float(n); // (a ramp glides across the block)

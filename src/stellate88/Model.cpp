@@ -1606,6 +1606,8 @@ Song songFromJson(const Json& j0) {
         r.tape.flutter = std::clamp(entry["flutter"].integer(10), 0, 100);
         r.tape.dropout = std::clamp(entry["dropout"].integer(0), 0, 100);
         r.tape.seed = std::clamp(entry["seed"].integer(88), 0, 65535);
+        r.nInserts = 0;
+        for (const auto& ins : entry["inserts"].items()) if (ins.isObject() && r.nInserts < maxInserts) insertSlotFrom(ins, r.inserts[size_t(r.nInserts++)]);
         s.lossActive |= r.on;
     }
     s.master = float(j["master"].num(85));

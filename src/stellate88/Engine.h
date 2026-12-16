@@ -14,6 +14,7 @@
 #include "Prof.h"
 #include "Fx.h"
 #include "Insert.h"
+#include "LossInserts.h"
 #include "Master.h"
 #include "Spatial.h"
 #include "Built.h"
@@ -583,6 +584,9 @@ private:
     LedFilter led;             // the output's LED low-pass (section 68)
     // ---- the MXA-88 desk (section 35)
     InsertProc groupIns[numGroups][maxInserts];
+    // ---- the Loss Studio's loops' inserts (LossInserts.h): run over each generation as it is copied
+    InsertProc lossIns[numLoops][maxInserts];
+    LossInserts lossChain[numLoops];
     StripEq groupEqs[numGroups];
     TrackStrip groupStrips[numGroups];
     std::vector<float> groupBuf;               // numGroups * 2 * maxBlock

@@ -99,6 +99,7 @@ void Engine::prepare(double rate, int block) {
     looper.reset();
     lossReturn.reset();
     for (auto& g : groupIns) for (auto& f : g) f.prepare(sr, true, true, true);
+    for (auto& g : lossIns) for (auto& f : g) f.prepare(sr, true, true, true);
     for (auto& e : groupEqs) e.prepare(sr);
     for (int t = 0; t < numTracks; ++t)
         for (int p = 0; p < 8; ++p) { padIns[t][p].prepare(sr, false, false, true); padEqs[t][p].prepare(sr); padConvs[t][p].prepare(sr, &ladders[t], t); }
@@ -126,6 +127,18 @@ void Engine::setSnapshot(std::unique_ptr<Snapshot> s) {
             groupIns[g][k].provisionPack(s->song.groups[size_t(g)].inserts[size_t(k)].type);
             groupIns[g][k].provisionMicro(s->song.groups[size_t(g)].inserts[size_t(k)], s->song);
             groupIns[g][k].provisionConv(s->song.groups[size_t(g)].inserts[size_t(k)]);
+        }
+    // a loop's inserts (the Loss Studio): their memory and the copy's journal, the first time a song asks
+    if (s) for (int k = 0; k < numLoops; ++k)
+        for (int i = 0; i < std::min(maxInserts, s->song.loss[k].nInserts); ++i) {
+            const InsertSlot& is = s->song.loss[k].inserts[size_t(i)];
+            lossIns[k][i].provision(is.type);
+            lossIns[k][i].provisionRing(is.type);
+            lossIns[k][i].provisionPack(is.type);
+            lossIns[k][i].provisionMicro(is, s->song);
+            lossIns[k][i].provisionConv(is);
+            lossIns[k][i].provisionTest(is.type);
+            if (maxBlock > 0) lossChain[k].make(maxBlock);
         }
     // a DRUMS track's pads' inserts: every kit it may play (its own and its programs')
     if (s) for (int t = 0; t < std::min(numTracks, s->song.nTracks); ++t) {
@@ -674,6 +687,7 @@ void Engine::hushInserts() {
     }
     groupHush = true;
     for (auto& g : groupIns) for (auto& f : g) f.reset();
+    for (auto& g : lossIns) for (auto& f : g) f.reset();
 }
 void Engine::allOffSoft() { outNotesOff(); for (auto& v : voices) if (v.on) release(v, false); }
 
