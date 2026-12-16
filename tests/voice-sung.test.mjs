@@ -76,8 +76,9 @@ const check = (what, ok, detail) => { results.push([(ok ? 'ok   ' : 'FAIL ') + w
   check('deterministic', a.every((v, i) => v === b[i]), 'two renders the same to the sample');
 }
 
-// 2. in tune across each type's range (no vibrato): SUNG's median pitch within 3 cents of KLATT's on the same note (the
-// pitch is the choir's, with its own drift and overshoot: SUNG must sing it), and within 25 cents of the key
+// 2. in tune across each type's range (no vibrato): SUNG's median pitch within 5 cents of KLATT's on the same note (the
+// pitch is the choir's, with its own drift and overshoot: SUNG must sing it; its wobble's rate as uneven as the
+// singers', docs/VOICE.md 4.3, so not KLATT's to the cent), and within 25 cents of the key
 {
   const RANGES = [['BASS', 0, 40, 64], ['TENOR', 1, 48, 72], ['ALTO', 2, 53, 77], ['SOPRANO', 3, 60, 84]];
   const pitch = async (engine, vt, key) => {
@@ -92,7 +93,7 @@ const check = (what, ok, detail) => { results.push([(ok ? 'ok   ' : 'FAIL ') + w
       if (!(Math.abs(c - k) <= worst)) { worst = Math.abs(c - k); at = key; }
       if (!(Math.abs(c) <= worstAbs)) worstAbs = Math.abs(c);
     }
-    check(`${name} in tune over ${lo}..${hi}`, worst < 3 && worstAbs < 25, `worst ${worst.toFixed(1)} cents from KLATT's pitch (at ${at}), ${worstAbs.toFixed(1)} from the key`);
+    check(`${name} in tune over ${lo}..${hi}`, worst < 5 && worstAbs < 25, `worst ${worst.toFixed(1)} cents from KLATT's pitch (at ${at}), ${worstAbs.toFixed(1)} from the key`);
   }
 }
 

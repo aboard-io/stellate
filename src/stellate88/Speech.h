@@ -155,6 +155,8 @@ struct Singer {
     // SUNG (Sung.h, docs/VOICE.md 2): the harmonics off the measured envelope and the pulsed breath
     SungVoice sung;
     bool sungKlattIdle = false; // (KLATT resting under a pure vowel)
+    float sungDev[3] = { 0, 0, 0 }; // (SUNG in a choir: this singer's F1..F3 apart from the type's, a share)
+    float sungAvV = 0; // (the voicing of the vowel before a sonorant: its drop is the measured murmur's)
 };
 
 struct ChoirSetup {

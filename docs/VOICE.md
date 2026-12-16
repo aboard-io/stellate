@@ -193,9 +193,8 @@ soft-loud-soft swell by pressure on EFFORT), before.wav (the same on CUBE), vowe
 
 ## 3. Consonants: the plan
 
-SUNG sings vowels. Consonants are still KLATT's rules: its frication, bursts and voicing under SUNG's vowel, with
-SUNG's harmonics fading out as a consonant closes (by the voicing share of the frame). This is the next part to
-build, the same way.
+Pass one's plan, kept for its list of what to measure. Section 4.5 is the first step built from it: SUNG now voices
+the consonants and makes their frication, KLATT keeps the bursts and the H.
 
 **What to measure.** For each consonant class, in syllables sung at a held pitch: the frication spectrum and its level
 against the vowel (S, SH, F, TH, H), each over its course. The burst's spectrum, level and the gap before it (P T K,
@@ -281,3 +280,164 @@ under it (all bands: the singers' breathy is 2.4..8.8 dB noisier than their mid,
 Held out by singer, the refit tables' distances move by -0.1..+0.4 dB (BASS 6.51, TENOR 6.64, ALTO 5.93, SOPRANO
 5.27), with the yardstick moving with them (7.93, 7.56, 6.28, 6.51): the analysis now reads the high harmonics without
 the breath in them, for the singers and the model alike.
+
+### 4.2 Onsets, releases and legato joins
+
+`build/s88voicefit onsets` measures every note that starts after a rest and ends into one, and every pitch step of 80
+cents or more inside a voiced run. Singers: long tones and scales (slow piano, straight, slow forte), arpeggios
+(straight), breathy and belt scales. Engines: three held notes and three legato lines (a third up and back by steps,
+300 ms each) per type and style. A start's and an end's pitch are read against the note's own pitch 100..300 ms in
+from them, so a scale's next note does not count as a scoop.
+
+What the singers do, at mid effort (medians):
+
+| type | rise ms (20 dB under to 3 under) | start, cents | settles ms (within 25) | first 30 ms' HNR re steady | fall ms | end, cents | join ms (10..90 %) | overshoot cents | level dip dB |
+|---|---|---|---|---|---|---|---|---|---|
+| BASS | 495 | +3 | 70 | -17.6 | 100 | -19 | 65 | 29 | 2.1 |
+| TENOR | 175 | -13 | 90 | -19.3 | 245 | -17 | 75 | 20 | 2.0 |
+| ALTO | 255 | +36 | 65 | -18.6 | 180 | -16 | 55 | 20 | 2.2 |
+| SOPRANO | 715 | +11 | 55 | -17.1 | 175 | -3 | 60 | 30 | 2.5 |
+
+Belt starts are fast (70..95 ms) and less breathy (-8..-14 dB). The pp and ff long tones are swells, so their rise
+times (up to 2 s) are the singer's crescendo, not an attack.
+
+SUNG against them, before and after (mid effort). The engine renders are few, so a cell is three notes or fewer.
+
+| | rise ms | first 30 ms' HNR re steady | join ms | level dip dB |
+|---|---|---|---|---|
+| singers | 175..715 | -17..-19 | 55..75 | 2.0..2.5 |
+| SUNG before | 80..110 | -5..-6 | 75..120 | 1.6..4.8 |
+| SUNG after | 160..230 | -14..-16 | 45..75 | 1.2..5.6 |
+| CUBE | 125..205 | -3..-5 | 70..120 | 1.8..4.4 |
+
+Three changes, each SUNG's alone (the choir's code for the other engines is as it was, their goldens unchanged):
+
+- The vowel's swell at a fresh note is twice as long.
+- While it grows, the breath is raised ahead of the voice: the noise gets 1 + 5 (1 - u)^2 times its level, where u
+  is the swell's progress. A hard (struck) onset gets 0.3 of that. The first 30 ms are now 14..16 dB noisier than
+  the steady tone, and a belt start 10..12 dB, as the singers' are.
+- A legato move is 1.6 times quicker, and its dip is 0.55 as deep.
+
+Starts and ends were already in pitch: within 30..55 cents at the start and settled in 50..125 ms, ending within 20
+cents. Releases fall in 105..235 ms against the singers' 100..245.
+
+Two things are not yet right. The soprano's and tenor's level dip through a move is 4..5.6 dB, twice the singers'.
+And the breath after a release (singers: 0..35 ms) is not there.
+
+### 4.3 Vibrato
+
+Measured on the vibrato scales and forte long tones, cycle by cycle (`build/s88voicefit eval`, `EVAL_VIB_ONLY=1` for
+this part alone):
+
+| type | rate Hz | extent cents (half p-p) | extent CV | rate CV | harmonic AM dB p-p per 100 cents | common AM dB p-p |
+|---|---|---|---|---|---|---|
+| BASS | 5.40 | 94 | 0.44 | 0.12 | 6.1 | 3.2 |
+| TENOR | 5.46 | 107 | 0.45 | 0.12 | 5.2 | 2.9 |
+| ALTO | 5.57 | 108 | 0.22 | 0.10 | 6.1 | 2.2 |
+| SOPRANO | 5.59 | 110 | 0.25 | 0.10 | 5.3 | 2.4 |
+
+The choir's vibrato gave every engine an extent CV of 0.15..0.19 and a rate CV of 0.04. SUNG's cycles are now uneven
+as the singers' are: each cycle's extent varies 1.7 times as far, and each half-cycle's rate 3 times as far. SUNG now
+measures extent CV 0.22..0.30 and rate CV 0.06..0.09.
+
+**The level swing**, 1..2 dB short (SUNG's harmonic AM 3.4..5.1 dB per 100 cents, the singers' 5.2..6.1). A new
+column splits off the part common to all ten harmonics, the source's own level moving with the pitch. In the singers
+it is 2.2..3.2 dB p-p, but with no fixed phase: signed (+ when the level rises with the pitch), its mean is -1.4..+0.1.
+A level vibrato locked to the pitch was tried and removed. It brought the tenor's and alto's common swing to
+3.0..3.6 dB, but cancelled the soprano's (0.6 dB), and the singers have no such fixed phase. The rest of the gap is in
+each harmonic's own sweep through the envelope, so it is a matter of the envelope's sharpness (below). It is still
+short.
+
+**Formant-aligned averaging** was built (`FIT_NO_ALIGN` turns it off). Each singer's envelope is warped so its F1..F4
+land on the type's median before the singers are averaged. Peak-to-valley contrast of the envelopes (dB, F1..F3
+peaks against the valleys between them, mean over vowels and pitches):
+
+| type | singers' own | plain average | aligned average | between-singer formant SD F1 / F2 / F3 |
+|---|---|---|---|---|
+| BASS | 19.0 | 18.5 | 18.0 | 8.0 / 9.3 / 13.0 % |
+| TENOR | 20.4 | 18.7 | 18.3 | 8.9 / 8.1 / 11.4 % |
+| ALTO | 21.7 | 21.7 | 21.5 | 7.3 / 3.6 / 7.1 % |
+| SOPRANO | 21.4 | 22.1 | 19.2 | 11.8 / 11.4 / 13.4 % |
+
+The plain average loses 0.5..1.7 dB of contrast for the bass and tenor and none for the alto and soprano. It is not
+the blur feared. The aligned average loses more, because the warp itself smooths, and it is further from held-out
+singers (BASS 6.56, TENOR 6.70, ALTO 5.93, SOPRANO 5.41 against the plain average's 6.51, 6.64, 5.93, 5.27). A
+sharper grid (a harmonic's reach 0.35 of the spacing, no last smoothing) was also worse (6.52, 6.73, 6.17, 5.26).
+Neither shipped: the tables are pass two's plain average (4.1).
+
+### 4.4 A choir
+
+**The limiter.** The master's true-peak limiter (ceiling -1 dBTP) was working on the listening files: 2.6 dB on the
+CUBE passage, 3.1 on the styles, 2.1 on the old four-part choir. The cause was the renders' gain (master 85, a solo's
+fader 90, four parts summed at 90), not the engine. The solo files now use fader 80 and the choir's parts 66. The
+limiter is idle on the choir at 4, 8 and 16 singers (peaks -2.4, -1.7, -1.6 dBFS) and on the types, vowels and
+syllables. The belt passages in styles.wav and onsets.wav still touch it, by 1.5 and 1.1 dB: the belt is that much
+louder than mid (as measured).
+
+**More singers, the same level.** Each VOICE operator divides by the square root of its singers. Singers' voices are
+uncorrelated, so their power adds: 4 singers at 1/2 each sum to one singer's power. This is kept on purpose. A part's
+fader sets how loud the part is, and SINGERS sets how many make it up, so changing SINGERS does not unbalance a mix. A
+section of 16 measures -16.6 dBFS RMS against -16.9 for 4.
+
+**More singers sound like more.** The singers already differed by onset (SCATTER, 10..60 ms median), detune, vibrato
+rate and depth, phase and tract length (5 % at BLEND 50). SUNG's singers now also move each formant apart on its own:
+6 % SD a formant at BLEND 50 (0 at 100, 12 at 0). Together with the tract's length, that gives the singers' measured
+spread of 8..13 % SD. The first singer of each part is the type's own, so a solo is unchanged. With the vibrato's new
+unevenness (4.3) each singer's cycles also drift apart.
+
+### 4.5 Consonants inside SUNG
+
+`build/s88voicefit cons` measures consonants in VocalSet's sung excerpts (three songs, straight and vibrato, every
+singer). The words are not labelled, so the measures find each kind by its shape:
+
+- **Sonorant dips.** A dip in level of 8 dB or more under both neighbouring peaks (within 150 ms), voiced throughout:
+  an M, N, NG, L, R or W between vowels. Its spectrum is taken against the louder neighbouring vowel's, on the
+  envelope's grid. A nasal's murmur keeps its low harmonics and loses 15 dB more above 1 kHz than under 500 Hz. The
+  rest are counted as liquids.
+- **Obstruents.** The unvoiced gaps between voiced runs (30..300 ms), each band's noise against the next vowel's level.
+  An S has its centroid at 4.5 kHz and over, an SH at 2.5..4.5 kHz. The rest are weak (F, TH, H, and stops).
+
+| type | nasal dips | drop dB | ms | at 250 Hz / 1 k / 2.5 k dB | liquid dips | drop dB | ms | at 250 / 1 k / 2.5 k dB | S | ms | SH | ms |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| BASS | 20 | 10.0 | 80 | -7 / -47 / -57 | 22 | 9.5 | 95 | -1 / -18 / -19 | 41 | 160 | 73 | 130 |
+| TENOR | 32 | 9.7 | 85 | -4 / -25 / -48 | 39 | 10.4 | 95 | -4 / -18 / -24 | 31 | 125 | 43 | 115 |
+| ALTO | 13 | 10.0 | 60 | - / -21 / -41 | 9 | 9.8 | 50 | - / -15 / -17 | 32 | 165 | 25 | 105 |
+| SOPRANO | 81 | 11.0 | 80 | - / -36 / -45 | 60 | 10.2 | 95 | - / -18 / -22 | 124 | 145 | 78 | 105 |
+
+The averaged shapes ship in SungCons.h (numbers only). In SUNG:
+
+- **The voice through a consonant is SUNG's.** The envelope's formants move toward the rules' for the consonant (its
+  locus), as far as the tract is closed. The measured murmur shape is laid over them: a nasal's for M, N, NG and the
+  voice bar of a voiced obstruent, a liquid's for L, R, W, Y. Through a sonorant the vowel's voicing is held, so the
+  drop is the measured one, not the rules' dip as well (that was 18..20 dB where the singers dip 10).
+- **The frication is SUNG's.** The measured S, SH and weak noise per band, picked by the rules' noise peak (an S above
+  3.5..5 kHz, an SH under), at the level the singers' S and SH have against the vowel.
+- **KLATT keeps** the bursts (P T K B D G), the H, and the whisper. It no longer voices or makes frication under SUNG.
+
+Measured the same way on SUNG singing the excerpts' words on a plain tune (`build/s88voicesung words`, tenor and
+soprano). The singers' row is VocalSet's tenor and soprano, as above.
+
+| | tenor nasal: drop, 250 / 1 k / 2.5 k dB | tenor liquid | S peak, level re vowel |
+|---|---|---|---|
+| singers | 9.7, -4 / -25 / -48 | 10.4, -4 / -18 / -24 | 6.4..7.6 kHz, -16..-22 dB |
+| SUNG before (KLATT's consonants) | 13.1, -5 / -19 / -40 | 12.3, -3 / -24 / -18 | 5.3 kHz, -20..-22 dB |
+| SUNG after | 13.5, -5 / -23 / -48 | 9.4, -3 / -16 / -28 | 6.4..9.1 kHz, -15..-19 dB |
+
+What the data could not support, left to the rules: the bursts and their gaps (no burst was found that the
+measure could separate from the gaps, so the stops stay KLATT's), the loci by vowel (the words give too few contexts),
+and the H (KLATT's aspiration, now only where the vowel gives way). The weak class mixes F, TH, H and stop gaps, and
+its low bands carry voice. It is used as measured for F, TH, V, DH, and it is the least sure of the three.
+
+### 4.6 SUNG as the default: not yet
+
+SUNG is closer to the singers than CUBE in the envelope (eval distances 6.0..6.6 dB against CUBE's 6.9..7.8), in its
+breath by style, its onsets and its vibrato's unevenness. It costs about 10 % more (162 ns a sample a singer for the
+whole engine, CUBE 148). It does not beat CUBE on every count:
+
+- **The vibrato's level swing.** CUBE's harmonic AM is nearer the singers' for the alto and soprano (7.1 and 6.8 dB
+  per 100 cents against their 6.1 and 5.3, SUNG's 3.5 and 5.1).
+- **The breath.** The bass is 8 dB too airy above 2 kHz, and the breathy style puts its air too high.
+- **No listening verdict yet.** The user's last word was that the voice still sounds silly.
+
+So the default stays CUBE. The change, when it comes, is one line in the VOICE operator's default engine plus the
+like-for-like factory presets, and it moves their goldens.

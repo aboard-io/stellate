@@ -7,6 +7,7 @@
 // cross-fading two voices. Real-time safe: fixed arrays, no allocation, deterministic (s88m maths and a seeded noise).
 #pragma once
 #include "Maths.h"
+#include "SungCons.h"
 #include "SungData.h"
 #include <algorithm>
 #include <cmath>
@@ -22,6 +23,12 @@ struct SungCtl {
     float breathy = 0;    // 0..1 toward the breathy singing
     float belt = 0;       // 0..1 toward the belt
     float fScale = 1;     // the tract against the type's own (TRACT LENGTH, SIZE, a choir's singers apart): formants x
+    // a consonant (docs/VOICE.md 4.5): how far the tract is closed for it (0 a vowel .. 1), the murmur's kind (1 a nasal
+    // or a voiced obstruent's voice bar, 0 a liquid), the rules' formants for it (Hz, the singer's tract), and its
+    // frication (0..1) with the share of an S's noise and of an SH's (the rest the weak ones')
+    float cons = 0, nasal = 0, cf[4] = { 500, 1500, 2500, 3500 };
+    float fric = 0, fricS = 0, fricSh = 0;
+    float fDev[3] = { 0, 0, 0 }; // a choir's singer: F1..F3 apart from the type's (a share, each its own)
 };
 
 struct SungVoice {
@@ -81,7 +88,10 @@ struct SungVoice {
         using namespace sung;
         // (only when the controls have moved: a held note's envelope is made once)
         if (haveLast && c.type == last.type && std::fabs(c.vowel - last.vowel) < 0.003f && std::fabs(c.note - last.note) < 0.04f && std::fabs(c.effort - last.effort) < 0.006f
-            && std::fabs(c.breathy - last.breathy) < 0.005f && std::fabs(c.belt - last.belt) < 0.005f && std::fabs(c.fScale - last.fScale) < 0.001f) return;
+            && std::fabs(c.breathy - last.breathy) < 0.005f && std::fabs(c.belt - last.belt) < 0.005f && std::fabs(c.fScale - last.fScale) < 0.001f
+            && std::fabs(c.cons - last.cons) < 0.01f && std::fabs(c.nasal - last.nasal) < 0.02f && std::fabs(c.cf[0] - last.cf[0]) < 8 && std::fabs(c.cf[1] - last.cf[1]) < 15
+            && std::fabs(c.cf[2] - last.cf[2]) < 25 && std::fabs(c.fric - last.fric) < 0.01f && std::fabs(c.fricS - last.fricS) < 0.02f && std::fabs(c.fricSh - last.fricSh) < 0.02f
+            && c.fDev[0] == last.fDev[0] && c.fDev[1] == last.fDev[1] && c.fDev[2] == last.fDev[2]) return;
         last = c;
         haveLast = true;
         envDirty = true;
@@ -113,6 +123,17 @@ struct SungVoice {
         for (int i = 0; i < n; ++i) tot += cn[i].w;
         float T[4] = {};
         for (int i = 0; i < n; ++i) { cn[i].w /= tot; for (int f = 0; f < 4; ++f) T[f] += cn[i].w * float(FORM(t, cn[i].v, cn[i].p, cn[i].s)[f]); }
+        // a consonant: the formants go toward the rules' for it, as far as the tract is closed (the transitions, the
+        // loci, are the rules'; the voice that sings through them is this one)
+        const float cw = std::clamp(c.cons, 0.f, 1.f);
+        if (c.fDev[0] != 0 || c.fDev[1] != 0 || c.fDev[2] != 0) {
+            for (int f = 0; f < 3; ++f) T[f] *= 1 + c.fDev[f];
+            for (int f = 1; f < 4; ++f) T[f] = std::max(T[f], T[f - 1] + 150);
+        }
+        if (cw > 0) {
+            for (int f = 0; f < 4; ++f) T[f] += cw * (c.cf[f] / fScale - T[f]);
+            for (int f = 1; f < 4; ++f) T[f] = std::max(T[f], T[f - 1] + 150); // (in order, apart)
+        }
         // the envelope on its grid: each corner read at the warped frequency (piecewise linear through the formants)
         const float step = (ERB_HI - ERB_LO) / float(NE - 1);
         for (int g = 0; g < NE; ++g) {
@@ -168,7 +189,27 @@ struct SungVoice {
         float P = 0;
         for (int k = 1; k <= K; ++k) { const float f = fc * float(k); if (f > 10000 || f > 0.45f * float(sr)) break; P += s88m::pow(10.f, (envAt(f) + 10 * s88m::log10(fc / 100)) / 10); }
         normK = P > 0 ? 1 / P : 1;
+        // the murmur, after the level is set: a nasal's (or a voice bar's) or a liquid's spectrum against its vowel's,
+        // measured, with its drop in level in it
+        if (cw > 0) {
+            const float nz = std::clamp(c.nasal, 0.f, 1.f);
+            const int8_t *M0 = MURMUR(t, 0), *M1 = MURMUR(t, 1);
+            // (its shape only: the strongest point at the vowel's level, the drop the rules' voicing gives)
+            int8_t t0 = -127, t1 = -127;
+            for (int g = 0; g < NE; ++g) { t0 = std::max(t0, M0[g]); t1 = std::max(t1, M1[g]); }
+            for (int g = 0; g < NE; ++g) env[g] += cw * 0.5f * (nz * float(M0[g] - t0) + (1 - nz) * float(M1[g] - t1));
+        }
+        // the frication: an S's, an SH's and the weak ones' noise per band, against the vowel's level, mixed in power
+        fricA = std::clamp(c.fric, 0.f, 1.f);
+        const float wS = std::clamp(c.fricS, 0.f, 1.f), wSh = std::clamp(c.fricSh, 0.f, 1.f - wS), wW = 1 - wS - wSh;
+        for (int b = 0; b < NBS; ++b) {
+            float p = 0;
+            for (int h = 0; h < 2; ++h) p += wS * s88m::pow(10.f, float(FRIC(t, 0)[2 * b + h]) / 20) + wSh * s88m::pow(10.f, float(FRIC(t, 1)[2 * b + h]) / 20) + wW * s88m::pow(10.f, float(FRIC(t, 2)[2 * b + h]) / 20);
+            fP[b] = p;
+        }
     }
+    float fricA = 0, fricOut = 0, nBoost = 1; // (nBoost: the breath raised, as at an onset)
+    float fP[NBS] = {}, fGain[NBS] = {};
     float envAt(float f) const { // dB at f Hz (the tract scaled)
         const float u = std::clamp((erbOf(f / fScale) - sung::ERB_LO) / ((sung::ERB_HI - sung::ERB_LO) / float(sung::NE - 1)), 0.f, float(sung::NE - 1) - 1e-3f);
         const int g = int(u);
@@ -236,7 +277,7 @@ struct SungVoice {
         // the noise: each band at its power against the harmonics', its level pulsed at f0 (the first harmonic's phase)
         // (each band its own noise: one noise through neighbouring band-passes sums coherently where they overlap and
         // partly cancels there, 5..7 dB of the breath lost)
-        float nz = 0;
+        float nz = 0, fz = 0;
         for (int b = 0; b < NBS; ++b) {
             nRng[b] = nRng[b] * 1664525u + 1013904223u;
             const float wn = float(int32_t(nRng[b])) / 2147483648.f;
@@ -244,11 +285,13 @@ struct SungVoice {
             nX2[b] = nX1[b]; nX1[b] = wn; nY2[b] = nY1[b]; nY1[b] = yb;
             const float pulse = 1 + nM[b] * (c1 * nCr[b] + s1 * nCi[b]);
             nz += yb * nGain[b] * std::max(0.f, pulse);
+            fz += yb * fGain[b];
         }
-        return (y * amp + nz) * level;
+        fricOut = fz * level;
+        return (y * amp + nz * nBoost) * level;
     }
     float nGain[NBS] = {};
-    void noiseGains() { if (!envDirty) return; envDirty = false; for (int b = 0; b < NBS; ++b) nGain[b] = std::sqrt(nP[b] * nCal[b]); }
+    void noiseGains() { if (!envDirty) return; envDirty = false; for (int b = 0; b < NBS; ++b) { nGain[b] = std::sqrt(nP[b] * nCal[b]); fGain[b] = std::sqrt(fP[b] * nCal[b]) * fricA; } }
 };
 
 } // namespace s88
