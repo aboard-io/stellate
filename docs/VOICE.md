@@ -115,3 +115,112 @@ generate.
 
 The excerpts (`<n>-<what>-{orig,hn,reson,fof,cube,voxml}.wav`, `copy-all.wav`, `order.txt`) are written outside the
 repo for listening.
+
+## 2. SUNG: the measured singer
+
+SUNG is the `hn` path made an engine (`src/stellate88/Sung.h`), the sixth ENGINE on the VOICE operator. It is chosen
+like the others, on the card, the expanded choir and LO-RES. It adds no field: TYPE, VOWEL (and the lyric), EFFORT,
+BREATH, STYLE, velocity and the choir's own vibrato, legato and drift drive it.
+
+**How it sounds a note.** Up to 96 harmonics, each a rotating phasor re-made from the choir's glottal phase every
+period, so the pitch is exactly the choir's (within 0.7 cents of KLATT's on every note tested). Each harmonic's level
+is read every 64 samples from a spectral envelope at its own frequency, so a vibrato moves the harmonics across the
+envelope and their levels swing as a singer's do. The envelope is a blend of table entries around the controls: two
+vowels, two pitch nodes and the effort slices, each entry warped so its four formants land on the blend's (a vowel
+morph moves the formants rather than cross-fading two spectra). The harmonics' power at the note's pitch is summed to
+one, and the measured level of the slice sets the loudness. Noise is ten bands, each at its measured level against
+the harmonics, its amplitude pulsed once a period at the measured depth and phase. Consonants are left to KLATT, which
+sounds under SUNG only while a consonant needs it and rests otherwise.
+
+**The tables** (`src/stellate88/SungData.h`, 21 KB of derived numbers, no audio) are written by
+`build/s88voicefit fit <vocalset/FULL>`. Per voice type (BASS: m1 m4 m5 m6 m8 m10. TENOR: m2 m3 m7 m11. ALTO: f5
+f8. SOPRANO: f1 f2 f3 f4 f6 f7 f9. The countertenor m9 is left out), vowel (EE EH AH OH OO), pitch node (8, every 4
+semitones from the type's bottom) and slice (pp, mid, ff, breathy, belt): a 64-point envelope on an ERB grid from
+50 Hz to 10 kHz, its four formants, 20 noise bands, and the level against mid. They are trained on the scales and
+arpeggios (straight, vibrato, slow piano as pp, slow forte as ff, breathy, belt) and every singer weighs the same.
+An entry needs two singers, and an entry 12 dB noisier than the type's others is a range's edge where the pitch was
+lost: both are filled from the nearest good node. There is no hum in VocalSet, so there is no HUM vowel.
+
+**Held out.** The long tones (pp, straight, forte: 671 notes) are never trained on. Each singer is held out in turn
+and the tables are rebuilt from the others: the distance is the RMS difference of harmonic levels in dB, each
+spectrum's mean removed, up to 8 kHz. The yardstick is how far real singers of the type sit from each other on the
+same vowel, slice and note.
+
+| type | singers | tables vs held-out singer, dB | real singer vs real singer, dB | the others' own notes vs held-out, dB |
+|---|---|---|---|---|
+| BASS | 6 | 6.20 | 7.81 | 6.56 |
+| TENOR | 4 | 6.37 | 7.49 | 6.83 |
+| ALTO | 2 | 5.77 | 6.22 | 6.22 |
+| SOPRANO | 7 | 5.10 | 6.42 | 5.17 |
+
+The tables sit nearer a singer they never heard than real singers sit to each other, and nearer than the other
+singers' own notes do. The engines, sung at the same notes, vowels and slices through the whole choir
+(`build/s88voicefit eval`), against every singer of the type:
+
+| type | CUBE (the default), dB | KLATT, dB | SUNG, dB | real singer vs real singer, dB |
+|---|---|---|---|---|
+| BASS | 7.72 | 7.25 | 6.25 | 7.67 |
+| TENOR | 6.86 | 7.10 | 6.22 | 7.09 |
+| ALTO | 6.70 | 8.00 | 5.84 | 6.26 |
+| SOPRANO | 7.02 | 6.98 | 5.77 | 6.26 |
+
+**Vibrato.** Measured on the vibrato scales and the forte long tones: rate 5.35 (BASS), 5.41 (TENOR), 5.56 (ALTO),
+5.57 Hz (SOPRANO), extent 89..105 cents, cycle-to-cycle extent CV 0.22..0.43, rate CV 0.09..0.12, onset 0.11..0.15 s.
+The harmonics' level swing the vibrato explains (regressed on the pitch's swing and its slope) is 4.5..5.5 dB p-p per
+100 cents of extent. SUNG uses the choir's vibrato (rate 5.2..5.5 Hz) and its swing comes from the envelope: 3.4
+(TENOR, ALTO) and 4.1 (SOPRANO) dB per 100 cents, short of the singers by 1..2 dB. CUBE gives 3.3, 7.8 and 8.0.
+
+**Effort and styles.** Velocity and EFFORT walk the measured pp, mid, ff (velocity 40 is pp, 100 mid, 127 ff).
+Levels against mid: pp -2.6..-7.2 dB, ff +1.3..+3.2 dB, belt +2.2..+3.8 dB, breathy -6.5..-15.3 dB. BREATH and STYLE
+INTIMATE lean toward the breathy entries, STYLE BELT and ROCK (or pressing harder) toward belt. A known weakness: the
+analysis puts more noise into the harmonics of breathy singing than it should, so the tables' breathy HNR comes out
+as high as mid's. The breathy entries are softer and darker, but not as airy as the singers.
+
+**Playing it** (`node tests/voice-sung.test.mjs`, through the wasm engine). It is finite, with no DC, silent 0.9 s
+after the release, and the same twice. It is in tune over each type's two octaves, with no click at a key up or a
+legato join. From velocity 40 to 127 it is 12 dB louder and 7 dB brighter. EE and OO are 16 dB apart in the second
+formant's band. A choir of 4 and of 16 on four tracks has a crest factor of 12 dB. The cost, native, one singer held: 85 (high notes) to 140 ns
+(BASS: more harmonics) a sample, against KLATT's 87 and VOX-ML's 190. Whole wasm engine, eight singers: SUNG 154 ns a
+sample a singer, CUBE 142.
+
+**The default stays CUBE.** SUNG is nearer the singers for every type, and as loud (within 1.5 dB of CUBE on every
+type and vowel). But it costs a little more than CUBE, its vibrato swing is short of the singers', its breath is
+thin, and no ear has judged it yet against CUBE in songs. Choosing it is one field.
+
+`build/s88voicesung renders <dir>` writes the listening files: types.wav (each type: AH held, a legato scale, a
+soft-loud-soft swell by pressure on EFFORT), before.wav (the same on CUBE), vowels.wav, styles.wav, choir.wav.
+`build/s88voicesung cpu` times the engines, `build/s88voicesung level` sets their loudness side by side.
+
+## 3. Consonants: the plan
+
+SUNG sings vowels. Consonants are still KLATT's rules: its frication, bursts and voicing under SUNG's vowel, with
+SUNG's harmonics fading out as a consonant closes (by the voicing share of the frame). This is the next part to
+build, the same way.
+
+**What to measure.** For each consonant class, in syllables sung at a held pitch: the frication spectrum and its level
+against the vowel (S, SH, F, TH, H), each over its course. The burst's spectrum, level and the gap before it (P T K,
+B D G). The voice bar under a voiced stop or fricative (B D G, V Z ZH) and how much of the harmonics passes. The
+nasal murmur's envelope with its zero (M N NG) and the formant transitions into and out of each class, against the
+vowel's own formants (the locus). The liquids and glides as moving envelopes (L R W Y). And the timing: how long each
+lasts sung, and how far it eats into the note before the beat.
+
+**How to model it.** Each consonant a short course of SUNG's own frames: an envelope that moves from a locus to the
+vowel's, harmonics gated by a voicing curve, and noise bands shaped by the consonant's measured spectrum, not the
+vowel's. Stops add a burst (a noise band's envelope 5..20 ms). Nasals add a zero to the envelope. The same table
+form, read by consonant, vowel context and type.
+
+**The recordings it needs.** Sung CV and VC syllables (every consonant before and after AH, EE and OO), several
+singers per voice type, dry, at two or three pitches and two efforts. Spoken equivalents would do for the noise
+spectra and the loci, since those change little when sung, but not for the timing.
+
+**What exists already, on disk.** VocalSet's excerpts (three short songs, straight and vibrato, every singer) carry
+real sung consonants in words, and a spoken version of one. They are enough to measure timing and a rough noise
+spectrum per consonant, by aligning the known words. They are not enough for loci by vowel or for nasals in every
+context. The ccMixter a cappellas are pop vocals, mixed and processed, with no word labels: useful for timing only.
+
+**Licence classes**, for any recording considered later (to be checked on each record before any download):
+public domain or CC0, free to measure and to ship numbers from. CC BY (VocalSet, many of the ccMixter files):
+measure, ship derived numbers, credit the source. CC BY-SA: derived tables may be held to be adaptations, so avoid
+shipping numbers from it. Non-commercial (CC BY-NC and the like): measurement for study only, no shipped numbers.
+Research-only or by-request licences, and corpora sold by a consortium: not to be used. Recordings of one named
+singer are not to be used for a voice in any case.
