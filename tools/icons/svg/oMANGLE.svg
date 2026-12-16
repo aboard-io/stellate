@@ -1,7 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>oMANGLE</title>
-  <rect x="3.5" y="3" width="17" height="4.5" rx="2.25"/>
-  <rect x="3.5" y="8.5" width="17" height="4.5" rx="2.25"/>
-  <path d="M20.5 5.25h1.5V2"/>
-  <polygon points="7 13 17 13 17 21.5 7 21.5" style="fill:var(--accent,#36e)"/>
+  <rect x="3" y="4" width="18" height="16" rx="2" style="fill:var(--shade,#321)"/>
+  <path d="M5 15l3-6 2.5 5 3-7 3 8 2.5-4" stroke-width="2" style="stroke:var(--accent,#c93)"/>
 </svg>

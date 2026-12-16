@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>pMod</title>
-  <polygon points="11 10.5 15.5 6 19 9.5 14.5 14" style="fill:var(--accent,#888)"/>
-  <line x1="17.25" y1="7.75" x2="21" y2="4"/>
-  <path d="M12.75 12.25c-3 3-4 1.5-6.5 4S4 20 3 21"/>
+  <rect x="2.5" y="4" width="19" height="16" rx="2" style="fill:var(--shade,#123)"/>
+  <circle cx="6.5" cy="8.5" r="2" style="fill:var(--c2,#5bf)"/>
+  <circle cx="17.5" cy="15.5" r="2" style="fill:var(--accent,#fb3)"/>
+  <path d="M8.5 8.5C13 8.5 11 15.5 15.5 15.5" stroke-width="2" style="stroke:var(--hi,#9ee)"/>
 </svg>

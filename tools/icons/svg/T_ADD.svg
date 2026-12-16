@@ -1,7 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>T_ADD</title>
-  <line x1="3" y1="3" x2="21" y2="3"/>
-  <rect x="4" y="3" width="3" height="10" style="fill:var(--accent,#b74)"/>
-  <rect x="10.5" y="3" width="3" height="16" style="fill:var(--accent,#b74)"/>
-  <rect x="17" y="3" width="3" height="7" style="fill:var(--accent,#b74)"/>
+  <rect x="2.5" y="4" width="19" height="16" rx="2" style="fill:var(--shade,#023)"/>
+  <rect x="5" y="8" width="2.2" height="10" stroke="none" style="fill:var(--accent,#7cf)"/>
+  <rect x="8.5" y="10.5" width="2.2" height="7.5" stroke="none" style="fill:var(--c2,#5af)"/>
+  <rect x="12" y="12.5" width="2.2" height="5.5" stroke="none" style="fill:var(--hi,#fb3)"/>
+  <rect x="15.5" y="14.5" width="2.2" height="3.5" stroke="none" style="fill:var(--c3,#9d4)"/>
+  <rect x="2.5" y="4" width="19" height="16" rx="2"/>
 </svg>

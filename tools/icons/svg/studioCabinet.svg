@@ -1,9 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>studioCabinet</title>
-  <rect x="2.5" y="2.5" width="19" height="19" rx="1.5"/>
-  <rect x="5" y="5" width="14" height="5.5" rx="0.5" fill="currentColor" stroke="none"/>
-  <rect x="5" y="13.5" width="14" height="5.5" rx="0.5" fill="currentColor" stroke="none"/>
-  <circle cx="8" cy="7.75" r="1.25" stroke="none" style="fill:var(--accent,#fb3)"/>
-  <circle cx="16" cy="16.25" r="1.25" stroke="none" style="fill:var(--accent,#fb3)"/>
-  <path d="M8 7.75C8 13 16 11 16 16.25" stroke-width="1.5" style="stroke:var(--accent,#fb3)"/>
+  <rect x="2" y="3" width="20" height="18" rx="2" style="fill:var(--shade,#642)"/>
+  <rect x="4" y="5" width="16" height="14" rx="1" style="fill:var(--c2,#222)"/>
+  <line x1="4" y1="12" x2="20" y2="12" stroke-width="1.25" style="stroke:var(--hi,#889)"/>
+  <circle cx="7.5" cy="8.5" r="1.3" stroke="none" style="fill:var(--hi,#eee)"/>
+  <circle cx="12" cy="8.5" r="1.3" stroke="none" style="fill:var(--hi,#eee)"/>
+  <circle cx="16.5" cy="8.5" r="1.3" stroke="none" style="fill:var(--hi,#eee)"/>
+  <path d="M7.5 15.5C10 19 14 13 16.5 16" stroke-width="1.5" style="stroke:var(--accent,#fb3)"/>
 </svg>

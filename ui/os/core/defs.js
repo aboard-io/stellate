@@ -181,11 +181,21 @@ D.envFn = e => {
 // how a sound looks: a few cycles of the wave of the operator you hear, inside its envelope. A thumbnail of a patch.
 D.soundArt = (patch, cycles = 5) => {
   const ops = (patch && patch.ops) || [], op = ops.find((/** @type {any} */ o) => o && o.type && o.type !== 'OFF' && (o.level == null || o.level > 0)) || ops[0] || {};
-  const env = D.envFn(op.env || { a: 0, d: 200, s: 80, r: 200 }), t = op.type || 'OSC';
-  const noise = (/** @type {number} */ p) => { const x = Math.sin((Math.floor(p * 97) + 1) * 12.9898) * 43758.5453; return (x - Math.floor(x)) * 2 - 1; };
+  const t = op.type || 'OSC', TAU = 2 * Math.PI, sin = Math.sin;
+  const env = t === 'PIANO' ? (/** @type {number} */ p) => Math.exp(-p * 3.4) * (p < 0.04 ? p / 0.04 : 1) : D.envFn(op.env || { a: 0, d: 200, s: 80, r: 200 });
+  const noise = (/** @type {number} */ p) => { const x = sin((Math.floor(p * 97) + 1) * 12.9898) * 43758.5453; return (x - Math.floor(x)) * 2 - 1; };
   const wave = t === 'TABLE' && M.GEN && M.GEN[op.table] ? (/** @type {number} */ p) => M.genWave(op.table, M.genFrame(op.table, op.pos), op.posY == null ? 64 : op.posY, p) // (the one oscillator's shape, docs/CUBE.md)
-    : t === 'OSC' || t === 'PLUCK' ? D.waveFn(op.wave | 0, op.shape != null ? op.shape / 127 : 0.5) : t === 'DRUM' || t === 'SAMPLE' || t === 'NOISE' ? null : (/** @type {number} */ p) => Math.sin(2 * Math.PI * p);
-  return (/** @type {number} */ p) => env(p) * (wave ? wave(p * cycles % 1) : noise(p) * (0.5 + 0.5 * Math.sin(2 * Math.PI * p * cycles)));
+    : t === 'OSC' || t === 'PLUCK' ? D.waveFn(op.wave | 0, op.shape != null ? op.shape / 127 : 0.5)
+    : t === 'PIANO' ? (/** @type {number} */ p) => 0.65 * sin(TAU * p) + 0.25 * sin(TAU * 2.01 * p) + 0.1 * sin(TAU * 3.04 * p)
+    : t === 'WIND' ? (/** @type {number} */ p) => 0.72 * sin(TAU * p) + 0.22 * sin(TAU * 3 * p) + 0.06 * sin(TAU * 5 * p)
+    : t === 'BRASS' ? (/** @type {number} */ p) => Math.tanh(1.6 * (0.55 * sin(TAU * p) + 0.35 * sin(TAU * 2 * p) + 0.22 * sin(TAU * 3 * p) + 0.14 * sin(TAU * 4 * p)))
+    : t === 'BUILT' ? (/** @type {number} */ p) => 0.58 * sin(TAU * p) + 0.28 * sin(TAU * 2 * p + 0.6) + 0.14 * sin(TAU * 4.5 * p)
+    : t === 'FM' || t === 'FM6' || t === 'FM4' ? (/** @type {number} */ p) => sin(TAU * p + 1.4 * sin(TAU * 2 * p))
+    : t === 'VOICE' || t === 'FORMANT' ? (/** @type {number} */ p) => 0.6 * sin(TAU * p) * (0.5 + 0.5 * sin(TAU * 3 * p)) + 0.4 * sin(TAU * 2 * p)
+    : t === 'SHAPER' ? (/** @type {number} */ p) => sin(2.6 * sin(TAU * p))
+    : t === 'CHAOS' ? (/** @type {number} */ p) => 0.65 * sin(TAU * p + 0.8 * noise(p)) + 0.35 * noise(p)
+    : t === 'DRUM' || t === 'SAMPLE' || t === 'NOISE' ? null : (/** @type {number} */ p) => sin(TAU * p);
+  return (/** @type {number} */ p) => env(p) * (wave ? wave(p * cycles % 1) : noise(p) * (0.5 + 0.5 * sin(TAU * p * cycles)));
 };
 // What a setting does to a sound, moving (docs/HIG.md 9): a function of place (0..1 across) and time (seconds), -1..1.
 // A plain wave goes in; the picture is what comes out with the setting at v. Each is drawn larger than life: sixteen

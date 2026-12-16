@@ -103,13 +103,13 @@ interface IconPack {
   accent: Record<string, Record<number, string>>;
   pointers: Record<string, { w: number; h: number; hot: [number, number]; d: string }>;
 }
-/** one shape of a drawn icon: [path data, fill, stroke, stroke width, opacity, even-odd]; fill and stroke 0 none, 1 the ink, 2 the accent */
+/** one shape of a drawn icon: [path data, fill, stroke, stroke width, opacity, even-odd]; fill and stroke 0 none, 1 ink, 2 accent, 3+ palette c[i-3] */
 type SvgOp = [string, number, number, number, number, number];
 /** the drawn icons (iconsvg.js, made from tools/icons/svg by tools/make_icon_svgs.mjs), on a v x v grid */
 interface SvgIcons {
   v: number;
-  icons: Record<string, { a?: string; p: SvgOp[] }>;
-  pointers: Record<string, { h: [number, number]; a: string; p: SvgOp[] }>;
+  icons: Record<string, { a?: string; c?: string[]; p: SvgOp[] }>;
+  pointers: Record<string, { h: [number, number]; a: string; c?: string[]; p: SvgOp[] }>;
 }
 /** an FM algorithm as G.algoArt draws it: each operator's modulators, the carriers, the ring (true: every modulated carrier) */
 interface AlgoShape { mods: number[][]; out: number[]; ring?: boolean | number[] }
@@ -224,7 +224,9 @@ interface S88GfxApi {
   /** the drawn icons (iconsvg.js), when it is loaded: what SMOOTH draws */
   SVG?: SvgIcons;
   /** a drawn picture's ops in a box s wide at (x, y), antialiased; false where there is no Path2D */
-  vec(ops: SvgOp[], x: number, y: number, s: number, v: number, ink: Colour, acc: Colour): boolean;
+  vec(ops: SvgOp[], x: number, y: number, s: number, v: number, ink: Colour, acc: Colour, pal?: Colour[]): boolean;
+  /** selective antialiased signal trace inside dark wells */
+  trace(pts: number[][], c: Colour | null, wd?: number): void;
   /** false: the icon pack is not drawn (the old icons are) */
   packOn?: boolean;
   /** an effect's icon name */

@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>T_FM4</title>
-  <rect x="5" y="3" width="5" height="5" rx="1" style="fill:var(--accent,#f82)"/>
-  <rect x="14" y="3" width="5" height="5" rx="1" style="fill:var(--accent,#f82)"/>
-  <rect x="5" y="15" width="5" height="5" rx="1"/>
-  <rect x="14" y="15" width="5" height="5" rx="1"/>
-  <line x1="7.5" y1="8" x2="7.5" y2="15"/>
-  <line x1="16.5" y1="8" x2="16.5" y2="15"/>
+  <rect x="2.5" y="3.5" width="19" height="17" rx="2" style="fill:var(--shade,#232)"/>
+  <rect x="5.5" y="6" width="5" height="4.5" rx="0.75" stroke-width="1.25" style="fill:var(--c2,#9d4)"/>
+  <rect x="13.5" y="6" width="5" height="4.5" rx="0.75" stroke-width="1.25" style="fill:var(--c2,#9d4)"/>
+  <rect x="5.5" y="13.5" width="5" height="4.5" rx="0.75" stroke-width="1.25" style="fill:var(--accent,#fb3)"/>
+  <rect x="13.5" y="13.5" width="5" height="4.5" rx="0.75" stroke-width="1.25" style="fill:var(--accent,#fb3)"/>
+  <path d="M8 10.5v3M16 10.5v3" stroke-width="1.25" style="stroke:var(--hi,#ffc)"/>
 </svg>

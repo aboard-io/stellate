@@ -1,13 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>studioFux</title>
-  <line x1="2.5" y1="5" x2="21.5" y2="5" stroke-width="1"/>
-  <line x1="2.5" y1="9" x2="21.5" y2="9" stroke-width="1"/>
-  <line x1="2.5" y1="14" x2="21.5" y2="14" stroke-width="1"/>
-  <line x1="2.5" y1="18" x2="21.5" y2="18" stroke-width="1"/>
-  <ellipse cx="6" cy="5" rx="2" ry="1.5" fill="currentColor" stroke="none"/>
-  <ellipse cx="12" cy="9" rx="2" ry="1.5" fill="currentColor" stroke="none"/>
-  <ellipse cx="18" cy="5" rx="2" ry="1.5" fill="currentColor" stroke="none"/>
-  <ellipse cx="6" cy="18" rx="2" ry="1.5" fill="currentColor" stroke="none"/>
-  <ellipse cx="12" cy="14" rx="2" ry="1.5" fill="currentColor" stroke="none"/>
-  <ellipse cx="18" cy="18" rx="2" ry="1.5" fill="currentColor" stroke="none"/>
+  <rect x="2.5" y="4" width="19" height="16" rx="2" style="fill:var(--hi,#eed)"/>
+  <line x1="4.5" y1="8.5" x2="19.5" y2="8.5" stroke-width="1" style="stroke:var(--c2,#889)"/>
+  <line x1="4.5" y1="12" x2="19.5" y2="12" stroke-width="1" style="stroke:var(--c2,#889)"/>
+  <line x1="4.5" y1="15.5" x2="19.5" y2="15.5" stroke-width="1" style="stroke:var(--c2,#889)"/>
+  <circle cx="8" cy="14" r="2" style="fill:var(--shade,#223)"/>
+  <line x1="10" y1="14" x2="10" y2="7.5" stroke-width="1.5"/>
+  <circle cx="15.5" cy="10" r="2" style="fill:var(--accent,#fb3)"/>
+  <line x1="17.5" y1="10" x2="17.5" y2="5.5" stroke-width="1.5" style="stroke:var(--accent,#fb3)"/>
 </svg>

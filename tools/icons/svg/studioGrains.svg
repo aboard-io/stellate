@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>studioGrains</title>
-  <path d="M3 14c2-6 4-6 6 0s3 3 4 0" stroke-width="2.5" style="stroke:var(--accent,#c4c)"/>
-  <circle cx="15" cy="9" r="1.3" stroke="none" style="fill:var(--accent,#c4c)"/>
-  <circle cx="18" cy="13" r="1.3" stroke="none" style="fill:var(--accent,#c4c)"/>
-  <circle cx="16.5" cy="17" r="1.3" stroke="none" style="fill:var(--accent,#c4c)"/>
-  <circle cx="20.5" cy="8" r="1.3" stroke="none" style="fill:var(--accent,#c4c)"/>
-  <circle cx="20.5" cy="16" r="1.3" stroke="none" style="fill:var(--accent,#c4c)"/>
+  <rect x="2.5" y="4" width="19" height="16" rx="2" style="fill:var(--shade,#223)"/>
+  <circle cx="7.5" cy="9.5" r="2" stroke="none" style="fill:var(--accent,#fb3)"/>
+  <circle cx="13" cy="8" r="1.5" stroke="none" style="fill:var(--hi,#5bf)"/>
+  <circle cx="16.5" cy="12" r="2.2" stroke="none" style="fill:var(--c2,#f7b)"/>
+  <circle cx="10.5" cy="14.5" r="1.8" stroke="none" style="fill:var(--c3,#9d4)"/>
+  <circle cx="15" cy="16.5" r="1.3" stroke="none" style="fill:var(--accent,#fb3)"/>
 </svg>

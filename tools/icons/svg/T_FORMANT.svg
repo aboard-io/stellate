@@ -1,5 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>T_FORMANT</title>
-  <path d="M3 12c3-4 6-6 9-4 3-2 6 0 9 4-3 4-6 6-9 6s-6-2-9-6z" style="fill:var(--accent,#e22)"/>
-  <line x1="3" y1="12" x2="21" y2="12"/>
+  <rect x="2.5" y="4" width="19" height="16" rx="2" style="fill:var(--shade,#312)"/>
+  <path d="M4.5 17c1.5 0 2-8 3.5-8s2 6 4 6 2-9 3.5-9 2 11 4 11Z" stroke="none" style="fill:var(--accent,#f9a)"/>
+  <path d="M4.5 17c1.5 0 2-8 3.5-8s2 6 4 6 2-9 3.5-9 2 11 4 11" stroke-width="1.5" style="stroke:var(--hi,#ffe)"/>
+  <rect x="2.5" y="4" width="19" height="16" rx="2"/>
 </svg>

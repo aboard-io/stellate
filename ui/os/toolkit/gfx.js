@@ -340,9 +340,9 @@ const FONTS2 = {
   head: { css: '11px "Departure Mono", monospace', size: 11, cap: 8 },
   logo: { css: '700 8px "Pixelify Sans", sans-serif', size: 8, cap: 5.5 },
 };
-// SMOOTH (G.look): the system's sans instead, its small sizes raised to what a real font needs to read, each placed by
-// its own cap height (0.7 of its size). Widths are measured anew on the switch
-const SANS = '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Helvetica Neue", Arial, sans-serif';
+// SMOOTH (G.look): a crisp condensed sans where present, falling back to the system's sans, its small sizes raised to
+// what a real font needs to read, each placed by its own cap height (0.7 of its size). Widths are measured anew on the switch
+const SANS = '"Barlow Condensed", "Inter Tight", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Helvetica Neue", Arial, sans-serif';
 /** @param {number} wt @param {number} size @returns {FontSpec} */
 const sans = (wt, size) => ({ css: wt + ' ' + size + 'px ' + SANS, size, cap: Math.round(size * 1.41) / 2 });
 // (the words at 400, so caps no wider than Departure Mono's where they can help it, and the heads as the words, as in
@@ -417,21 +417,28 @@ G.pixmap = (key, n, m, sc, cell, x, y) => {
 
 // ======================================================================= drawn pictures: the SVG icons (iconsvg.js), under SMOOTH
 // ops on a v x v grid, drawn in a box s wide at (x, y), antialiased at the display's resolution: [path data, fill,
-// stroke, stroke width, opacity, even-odd], fill and stroke 0 none, 1 ink, 2 acc. False where there is no Path2D (a
-// test's canvas): the caller draws its bitmap instead.
+// stroke, stroke width, opacity, even-odd], fill and stroke 0 none, 1 ink, 2 acc, 3+ pal[slot-3]. False where there is
+// no Path2D (a test's canvas): the caller draws its bitmap instead.
 /** @type {Map<string, Path2D>} */
 const P2D = new Map();
-G.vec = (ops, x, y, s, v, ink, acc) => {
+G.vec = (ops, x, y, s, v, ink, acc, pal) => {
   if (typeof Path2D !== 'function' || !g || typeof g.save !== 'function') return false;
-  const k = s / v, a0 = g.globalAlpha, ci = col(ink), ca = col(acc);
+  const k = s / v, a0 = g.globalAlpha, ci = col(ink), ca = col(acc), cp = pal ? pal.map(c => col(c)) : null;
+  const pick = (/** @type {number} */ slot) => slot === 1 ? ci : slot === 2 ? ca : (cp && cp[slot - 3]) || ca;
   g.save(); g.translate(snap(x), snap(y)); g.scale(k, k); g.lineCap = 'round'; g.lineJoin = 'round';
   for (const [d, f, st, w, o, eo] of ops) {
     let p = P2D.get(d); if (!p) P2D.set(d, p = new Path2D(d));
     g.globalAlpha = a0 * o;
-    if (f) { g.fillStyle = f === 1 ? ci : ca; g.fill(p, eo ? 'evenodd' : 'nonzero'); }
-    if (st) { g.strokeStyle = st === 1 ? ci : ca; g.lineWidth = w; g.stroke(p); }
+    if (f) { g.fillStyle = pick(f); g.fill(p, eo ? 'evenodd' : 'nonzero'); }
+    if (st) { g.strokeStyle = pick(st); g.lineWidth = w; g.stroke(p); }
   }
   g.restore(); g.globalAlpha = a0; return true;
+};
+// selective antialiased signal trace inside dark wells (even under PIXEL where crisp waveforms beat stair-stepping)
+G.trace = (pts, c, wd) => {
+  if (pts.length < 2 || !c) return;
+  if (!BL() && g && typeof g.stroke === 'function') { smStroke(c, W1(wd), h => smPath(pts, h, false)); return; }
+  G.poly(pts, c, wd);
 };
 
 // ======================================================================= images (thumbnails, previews)

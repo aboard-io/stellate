@@ -513,6 +513,8 @@ function front(tr, op, k, x, y, w, h, heard, tc, al) {
     const eh = Math.min(150, y + h - ry - 2), cw = Math.min(Math.floor(w * 0.6), Math.round(eh * 1.15));
     opCube(op, k, x, ry + 2, cw, eh, false, false);
     envBox(op.env, 'op' + k + '.env', x + cw + 6, ry + 2, w - cw - 6, y + h - ry - 2, tc, 'op', k);
+  } else if (op.type === 'PIANO') { // (PIANO owns its own string decay and felt damper — no dead ADSR: docs/PIANO.md)
+    pianoActionBox(op, k, x, ry + 2, w, y + h - ry - 2, tc);
   } else { envBox(op.env, 'op' + k + '.env', x, ry + 2, w, y + h - ry - 2, tc, 'op', k); if (!heard && al && op.type !== 'OFF' && y + h - ry - 2 >= 60) modNote(k, al, x, ry + 2, w); }
 }
 // a modulator's envelope shapes the tone of the operators it modulates; their own envelopes end the note (Paul,
@@ -523,6 +525,30 @@ function modNote(k, al, x, y, w) {
   const to = al.mods.map((m, j) => m.includes(k) ? OPN[j] : '').filter(Boolean); if (!to.length) return;
   const t = 'SHAPES ' + to.join(' '), tw = Math.ceil(G.tw(t, 'small')) + 5, x0 = x + w - tw - 2;
   G.fill(x0, y + 2, tw, 11, 'black'); K.label('op' + k + '.modnote', x0 + 3, y + 8, tw, t, 'amber', 'small'); // (no region of its own: the envelope's corners stay draggable under it)
+}
+// PIANO's honest action view: its physical string ring and felt-damper release (no dead ADSR; velocity scales the hammer)
+/** @param {Operator} op @param {number} k @param {number} x @param {number} y @param {number} w @param {number} h @param {Colour} tc */
+function pianoActionBox(op, k, x, y, w, h, tc) {
+  if (h < 22) return;
+  G.well(x, y, w, h);
+  const hard = (op.pos == null ? 64 : op.pos) / 127, lid = (op.breath == null ? 96 : op.breath) / 127;
+  const strike = (op.posY == null ? 55 : op.posY) / 127, symp = (op.snap == null ? 50 : op.snap) / 127;
+  const n = Math.max(12, Math.round(w - 6)), pts = /** @type {number[][]} */ ([]);
+  const tau = 0.25 + (1 - hard * 0.35) * 0.45 + symp * 0.25, dampX = 0.72;
+  for (let i = 0; i <= n; ++i) {
+    const u = i / n;
+    const amp = u < dampX ? Math.exp(-u / tau) : Math.exp(-dampX / tau) * Math.exp(-(u - dampX) * 14);
+    const bright = 0.55 + 0.45 * lid;
+    pts.push([x + 3 + u * (w - 6), Math.round(y + h - 4 - (h - 14) * amp * bright)]);
+  }
+  G.poly(pts.concat([[x + w - 3, y + h - 4], [x + 3, y + h - 4]]), null, 1, true, tc);
+  G.poly(pts, 'wellHi', 1);
+  const dx = Math.round(x + 3 + dampX * (w - 6));
+  G.dots([[dx, y + 3], [dx, y + h - 4]], 'wellLine2', 2, 2, 1);
+  const sx = Math.round(x + 6 + strike * (w - 16) * 0.35);
+  G.disc(sx, y + h - 6, 2.5, 'amber');
+  if (h >= 36) K.label('op' + k + '.paction', x + 5, y + 8, w - 10, 'STRINGS + DAMPER · VEL -> HAMMER', 'wellText', 'small');
+  K.region(x, y, w, h, { id: 'op' + k + '.pianoact', tip: 'Physical string decay and felt damper: note velocity sets hammer speed (no ADSR)' });
 }
 /** @param {Operator} op @param {number} x @param {number} y @param {number} w @param {number} h @param {Colour} tc */
 function drumPic(op, x, y, w, h, tc) {

@@ -1,6 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>T_BRASS</title>
-  <path d="M2 13h14"/>
-  <path d="M6 13V9M9 13V9M12 13V9"/>
-  <path d="M16 13l6-4v8z" style="fill:var(--accent,#fc4)"/>
+  <path d="M3 13h11.5l6.5-4.5v9L14.5 13Z" style="fill:var(--accent,#fc4)"/>
+  <path d="M19.5 10v6" stroke-width="1.5" style="stroke:var(--shade,#a60)"/>
+  <path d="M6.5 13V8.5M9.5 13V8.5M12.5 13V8.5" stroke-width="1.5"/>
+  <path d="M6.5 13v3.5h6V13" stroke-width="1.5" style="stroke:var(--hi,#ffc)"/>
+  <circle cx="6.5" cy="8" r="1" stroke="none" style="fill:var(--c2,#fff)"/>
+  <circle cx="9.5" cy="8" r="1" stroke="none" style="fill:var(--c2,#fff)"/>
+  <circle cx="12.5" cy="8" r="1" stroke="none" style="fill:var(--c2,#fff)"/>
 </svg>

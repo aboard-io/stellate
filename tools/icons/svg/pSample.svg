@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>pSample</title>
-  <rect x="2.5" y="5" width="19" height="14" rx="1.5"/>
-  <rect x="6" y="8" width="12" height="5.5" rx="1" style="fill:var(--accent,#888)"/>
-  <circle cx="9" cy="10.7" r="1.2"/>
-  <circle cx="15" cy="10.7" r="1.2"/>
-  <path d="M7 19l1.5-3h7l1.5 3"/>
+  <rect x="2.5" y="5" width="19" height="14" rx="2" style="fill:var(--shade,#445)"/>
+  <rect x="4.5" y="7" width="15" height="5.5" rx="1" stroke="none" style="fill:var(--hi,#eed)"/>
+  <rect x="4.5" y="7" width="15" height="2" stroke="none" style="fill:var(--accent,#3cb)"/>
+  <circle cx="8.5" cy="11" r="1.5" stroke-width="1.25" style="fill:var(--c2,#012)"/>
+  <circle cx="15.5" cy="11" r="1.5" stroke-width="1.25" style="fill:var(--c2,#012)"/>
 </svg>

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>pPattern</title>
-  <circle cx="6.5" cy="17.5" r="2.8" fill="currentColor"/>
-  <circle cx="17.5" cy="15.5" r="2.8" fill="currentColor"/>
-  <path d="M9.3 17.5V6l11-2.5v12"/>
-  <line x1="9.3" y1="9" x2="20.3" y2="6.5" stroke-width="2.5"/>
+  <rect x="2.5" y="3.5" width="19" height="17" rx="2" style="fill:var(--shade,#123)"/>
+  <rect x="5" y="6.5" width="5" height="3" rx="0.5" stroke="none" style="fill:var(--accent,#fb3)"/>
+  <rect x="11" y="10.5" width="7" height="3" rx="0.5" stroke="none" style="fill:var(--c2,#5bf)"/>
+  <rect x="6" y="14.5" width="6" height="3" rx="0.5" stroke="none" style="fill:var(--hi,#6e8)"/>
 </svg>

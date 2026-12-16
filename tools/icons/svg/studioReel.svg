@@ -1,7 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>studioReel</title>
-  <circle cx="10" cy="8" r="6" style="fill:var(--accent,#888)"/>
-  <circle cx="10" cy="8" r="1.5" fill="currentColor"/>
-  <rect x="2" y="15" width="20" height="6" rx="1"/>
-  <path d="M14 21l2-6"/>
+  <circle cx="12" cy="12" r="9" style="fill:var(--shade,#445)"/>
+  <circle cx="12" cy="12" r="6" style="fill:var(--c2,#742)"/>
+  <circle cx="12" cy="12" r="2.2" style="fill:var(--hi,#eed)"/>
+  <line x1="12" y1="4.5" x2="12" y2="8.5" stroke-width="1.5" style="stroke:var(--accent,#fb3)"/>
+  <line x1="5.5" y1="15.5" x2="9" y2="13.5" stroke-width="1.5" style="stroke:var(--accent,#fb3)"/>
+  <line x1="18.5" y1="15.5" x2="15" y2="13.5" stroke-width="1.5" style="stroke:var(--accent,#fb3)"/>
 </svg>

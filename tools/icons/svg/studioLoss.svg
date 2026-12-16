@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>studioLoss</title>
-  <rect x="3" y="3" width="11" height="11" rx="1.5" opacity=".35"/>
-  <rect x="6" y="6" width="11" height="11" rx="1.5" opacity=".65"/>
-  <path d="M9 9h8l4 4v8H9z" style="fill:var(--accent,#36e)"/>
-  <path d="M17 9v4h4"/>
+  <rect x="2.5" y="4" width="19" height="16" rx="2" style="fill:var(--shade,#322)"/>
+  <circle cx="12" cy="12" r="6" style="stroke:var(--accent,#f73)"/>
+  <circle cx="12" cy="12" r="3.5" stroke-width="1.5" style="stroke:var(--hi,#fb3)"/>
+  <path d="M12 6v2M18 12h-2" stroke-width="1.5" style="stroke:var(--c2,#eed)"/>
 </svg>

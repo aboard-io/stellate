@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>studioTape</title>
-  <circle cx="7" cy="9" r="4" style="fill:var(--accent,#888)"/>
-  <circle cx="17" cy="9" r="4" style="fill:var(--accent,#888)"/>
-  <circle cx="7" cy="9" r="1" fill="currentColor"/>
-  <circle cx="17" cy="9" r="1" fill="currentColor"/>
-  <path d="M3 9v9h18V9"/>
-  <rect x="10" y="15" width="4" height="3" fill="currentColor"/>
+  <rect x="2.5" y="4" width="19" height="16" rx="2" style="fill:var(--shade,#334)"/>
+  <circle cx="8" cy="11" r="3.5" style="fill:var(--hi,#eed)"/>
+  <circle cx="16" cy="11" r="3.5" style="fill:var(--hi,#eed)"/>
+  <circle cx="8" cy="11" r="1.2" stroke="none" style="fill:var(--accent,#f73)"/>
+  <circle cx="16" cy="11" r="1.2" stroke="none" style="fill:var(--accent,#f73)"/>
+  <path d="M6 16.5h12" stroke-width="2" style="stroke:var(--c2,#a60)"/>
 </svg>

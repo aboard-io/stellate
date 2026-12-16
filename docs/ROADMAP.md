@@ -1,20 +1,25 @@
 # Stellate 88 roadmap
 
-## Pause checkpoint · December 13, 2026
+## Current checkpoint · December 16, 2026
 
-The last published build is `f89f34b0`. It includes the Arrange video monitor, draggable transitions and [VHS](../ui/spl/effects/vhs.spl). 25 of 56 inserts open as editable SPL.
+Since the Dec 13 checkpoint below, `main` merged Vinyl (`d4c29b8`), Cubes & Paths ([CUBE.md](CUBE.md)), Effect Pictures ([PICTURES.md](PICTURES.md)), `LOOK = PIXEL / SMOOTH`, the Circle-of-Fifths `CHORDS` page, flowing lesson studios (`DRUM AND BASS`, `TAPE`, `MELODY`, `ACID LINE`, `FUX`), `CABINET` & `WEST 200` modular racks, `PIANO` (`MODEL GRAND`), `WIND` (saxophones), `BRASS`, `BUILT` (port-network instrument graphs), the `SOUND` card radar, the general fitter ([FIT.md](FIT.md)), and Voice passes 1–2 ([VOICE-MEASURED.md](VOICE-MEASURED.md), [VOICE-POP.md](VOICE-POP.md)).
 
-1. **Fix live audition gaps before shipping Vinyl.** [Vinyl](../ui/spl/effects/vinyl.spl), the generated files, chip changes and tests are local and uncommitted. A Chromium loop test while changing Wear showed 41 scheduling gaps totaling 293 ms. Recheck in isolation with `node build/review/tapegap.mjs 'http://localhost:8088/?boot=off#design/effects/vinyl' build/review/vinylqa` on the original workstation. Profile live rendering alongside the offline comparison. Consider using the existing WebAssembly DSP for expensive previews. Preserve responsive knobs, continuity during edits and the last valid sound.
-2. **Finish the chip review.** Vinyl uses 1,203 cycles per sample versus 60 native. Keep native playback available. Fixed-speed native comparisons passed. Holding inactive filter state corrected a discrepancy switching between mono and stereo. Add regression tests for speed changes, stops, restarts, four-point delay reads (`DCUBIC`) and conditional filters (`BQGATE`) across the SPL reference, JavaScript and WebAssembly. Check both displays, document the operations and update the insert count only after verification.
-3. **Continue SPL and chip work.** Prioritize reusable operations, editable panels and short examples. Compare remaining native effects and picture operations for fidelity, cost and timing. Give compiler errors a useful source line and a way to try the correction.
-4. **Return to the playing experience.** Review icon families and screen layouts at actual size, keep the video monitor and timing controls consistent across displays, and test one-handed Acid composition on a real phone. Continue the listening-led tutorial revisions and observe an uncoached player making, saving and reopening a piece.
+Active multi-phase plan: **[Next-Generation Master Plan](NEXT-PLAN.md)** — preserving all classic synthesis models alongside Neural-DDSP (`PlayerNet`), upgrading `PIXEL` & `SMOOTH` icons/typography, adding proper SPL language infrastructure for LLM authoring, expanding `BUILT` to cover all General MIDI + drums + surreal hybrids, adopting `abc2svg` notation across Web & SDL3, and building Studios v2.
+
+### Earlier checkpoint · December 13, 2026
+
+The last published build at that checkpoint was `f89f34b0`. It included the Arrange video monitor, draggable transitions and [VHS](../ui/spl/effects/vhs.spl). 25 of 56 inserts opened as editable SPL.
+
+1. **Fix live audition gaps on Vinyl.** [Vinyl](../ui/spl/effects/vinyl.spl) landed in `d4c29b8`; live Chromium preview performance (1,203 cycles/sample vs 60 native) still warrants routing expensive live previews through the existing WebAssembly DSP.
+2. **Finish the chip review.** Keep native playback available. Add regression tests for speed changes, stops, restarts, four-point delay reads (`DCUBIC`) and conditional filters (`BQGATE`) across the SPL reference, JavaScript and WebAssembly.
+3. **Continue SPL and chip work.** Prioritize reusable operations, editable panels and short examples. Give compiler errors a useful source line and a way to try the correction (now Track 6 of [NEXT-PLAN.md](NEXT-PLAN.md)).
+4. **Return to the playing experience.** Review icon families and screen layouts at actual size, keep the video monitor and timing controls consistent across displays, and test one-handed Acid composition on a real phone. Continue listening-led tutorial revisions and observe an uncoached player making, saving and reopening a piece.
 
 **Cubes and paths** ([CUBE.md](CUBE.md)): parts one and two are built. Every cube on both screens is drawn by one kit
 (`K.cube`, EXPAND on each, typing in the field's units); paths are the song's, recorded, wandered and laid from a
 library; every insert is a SETTING cube whose path is its automation; FORM's point stays where the song stopped. What
 is left (kernel cubes stored as curves, a hover audition, the send effects' cubes, the SPL movers and others) is listed
-once, at the end of CUBE.md. The demo songs no longer match what `tools/make_songs.js` writes (ctest s88songs): take the
-new output or fix the composer, the owner's call.
+once, at the end of CUBE.md.
 
 **Pictures and the look** ([PICTURES.md](PICTURES.md), HIG 3 and 14): an insert whose effect has a picture shows it
 as its face on HI-RES and LO-RES MIX, measured from its own program (an SPL effect's, a built-in's port by

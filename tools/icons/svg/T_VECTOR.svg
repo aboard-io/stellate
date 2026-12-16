@@ -1,6 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>T_VECTOR</title>
-  <rect x="4" y="16" width="16" height="5" rx="1.5"/>
-  <line x1="12" y1="16" x2="16" y2="6"/>
-  <circle cx="16.5" cy="5.5" r="3" style="fill:var(--accent,#e22)"/>
+  <polygon points="12,3 21,12 12,21 3,12" style="fill:var(--shade,#234)"/>
+  <line x1="12" y1="3" x2="12" y2="21" stroke-width="1" style="stroke:var(--c2,#567)"/>
+  <line x1="3" y1="12" x2="21" y2="12" stroke-width="1" style="stroke:var(--c2,#567)"/>
+  <circle cx="15" cy="9" r="3" style="fill:var(--accent,#6c8)"/>
+  <circle cx="15" cy="9" r="1.2" stroke="none" style="fill:var(--hi,#fff)"/>
 </svg>

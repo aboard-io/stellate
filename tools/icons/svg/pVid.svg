@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>pVid</title>
-  <rect x="2.5" y="3" width="19" height="14" rx="1.5"/>
-  <line x1="12" y1="17" x2="12" y2="20"/>
-  <line x1="7" y1="21" x2="17" y2="21"/>
-  <rect x="5" y="6" width="3.5" height="8" stroke="none" style="fill:var(--accent,#e22)"/>
-  <rect x="10.25" y="6" width="3.5" height="8" fill="currentColor" stroke="none" opacity=".6"/>
-  <rect x="15.5" y="6" width="3.5" height="8" fill="currentColor" stroke="none" opacity=".3"/>
+  <rect x="2.5" y="4" width="19" height="16" rx="2" style="fill:var(--shade,#223)"/>
+  <rect x="5" y="6.5" width="3.5" height="11" stroke="none" style="fill:var(--hi,#ffc)"/>
+  <rect x="8.5" y="6.5" width="3.5" height="11" stroke="none" style="fill:var(--c2,#3cb)"/>
+  <rect x="12" y="6.5" width="3.5" height="11" stroke="none" style="fill:var(--accent,#f6c)"/>
+  <rect x="15.5" y="6.5" width="3.5" height="11" stroke="none" style="fill:var(--c3,#e44)"/>
+  <rect x="2.5" y="4" width="19" height="16" rx="2"/>
 </svg>

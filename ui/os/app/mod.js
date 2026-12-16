@@ -198,15 +198,24 @@ A.destFor = (cmd, a = {}) => { // (the core asks it: C.bind, C.describe)
   else if (VIDKEY[cmd]) id = 'VID ' + ((a.ch != null ? a.ch | 0 : ((window.S88App.vidSel && window.S88App.vidSel()) | 0)) + 1) + ' ' + VIDKEY[cmd]; // (the picture's: MODULATE from VID's controls, Paul's "same idea")
   return id && M.destOf(id) ? { id, t } : null;
 };
-// a destination as a person reads it: an insert's parameter by the insert it is (INSERT 1 · TRANCE GATE · RATE)
+/** @type {Record<string, string>} */
+const KEY_OF_DEST = Object.fromEntries(Object.entries(OPKEY).map(([k, v]) => [v, k]));
+// a destination as a person reads it: an insert's parameter by the insert it is (INSERT 1 · TRANCE GATE · RATE),
+// and a modelled operator's knob by its model's name (OP A BREATH, OP A HAMMER, OP A SLIDE)
 /** @type {(id: string, t?: number | null, short?: boolean) => string} */
 A.destLabel = (id, t, short) => {
-  const m = /^INSERT (\d) (P(\d+)|MIX)$/.exec(id || ''), tr = M.song && M.song.tracks[t != null ? t : U.track];
+  const ti = t != null ? t : U.track, tr = M.song && M.song.tracks[ti];
+  const m = /^INSERT (\d) (P(\d+)|MIX)$/.exec(id || '');
   if (m && tr) { const ins = A.inserts(tr)[+m[1] - 1]; if (ins) { const q = m[3] ? (D.insertParams(ins, M.song)[+m[3] - 1] || /** @type {Partial<ParamDef>} */ ({})).label : 'MIX'; return (short ? 'INS ' + m[1] : 'INSERT ' + m[1]) + ' · ' + ins.type + ' · ' + (q || 'P' + m[3]); } }
   const fm = /^FX ([ABC]) P(\d)$/.exec(id || ''); // (a send slot's parameter: by its effect and the parameter's name)
   if (fm && M.song && M.song.fx) { const k = 'ABC'.indexOf(fm[1]), fx = M.song.fx[k] || {}, nm = (D.FX_PARAMS[fx.type] || [])[+fm[2] - 1]; if (fx.type && fx.type !== 'OFF' && nm) return (short ? 'FX ' : 'EFFECT ') + fm[1] + ' · ' + fx.type + ' · ' + nm; }
   const pm = /^PAD (\d) MUTE$/.exec(id || ''); // (a drum pad's mute: by the pad's name)
   if (pm && tr && tr.mode === 3) { const nm = A.padName(tr, +pm[1] - 1); return short ? nm + ' MUTE' : id + ' · ' + nm; }
+  const om = /^OP ([ABCD]) (.+)$/.exec(id || ''); // (a modelled kind's field: HAMMER, BREATH, SLIDE, LID instead of TABLE X/Y/Z)
+  if (om && M.song && M.KINDS && M.kindFields) {
+    const p = patchOfT(ti), op = p && p.ops && p.ops[OPN.indexOf(om[1])], fk = KEY_OF_DEST[om[2]];
+    if (op && M.KINDS[op.type] && fk) { const q = M.kindFields(op).find(f => f[0] === fk); if (q) return (short ? om[1] + ' ' : 'OP ' + om[1] + ' ') + q[1]; }
+  }
   return short && M.destShort ? M.destShort(id) : id;
 };
 /** @type {(t: number) => Patch | null} */

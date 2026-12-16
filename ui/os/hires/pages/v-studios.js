@@ -15,38 +15,55 @@ K.SCROLL_EXEMPT['^room\\.surface$'] = 'a studio surface: the rack scrolls itself
 A.openEditorStudio = (/** @type {string} */ id) => { if (U.lo.on) V.lo.openStudio(id); else C.exec('studio.open', { name: id }); };
 
 const TAG_COL = /** @type {Record<string, Colour>} */ ({ LESSON: 'mG', LOOPS: 'mO', TOOLS: 'mB', MINE: 'mP' });
+const TABS = [['ALL', 'ALL'], ['LESSON', 'LESSONS'], ['LOOPS', 'LOOPS'], ['TOOLS', 'TOOLS'], ['MINE', 'MINE']];
 /** @param {Rect} r */
 function draw(r) {
   if (A.room()) return room(r);
   if (/** @type {any} */ (V).toolStudio && /** @type {any} */ (V).toolStudio.on()) return /** @type {any} */ (V).toolStudio.draw(r); // (ACID, TAPE, LOSS ...: v-studio-tools.js)
   const c = V.header(r, 'STUDIOS', 'studioEast');
   G.fill(c.x, c.y - 6, c.w, c.h + 6, 'desk');
-  const intro = 'A studio is a small room: a few instruments chosen for you, a surface to play them and a lesson. Switch the lesson off to just play.';
-  G.wrap(intro, c.w - 28, 'ui').slice(0, 2).forEach((l, i) => K.elide('st.intro' + i, c.x + 14, c.y + 8 + i * 13, c.w - 26, l, 'g12', 'ui'));
-  const tiles = A.roomTiles(), cols = tiles.length > 16 ? 5 : 4, gap = 12, // (more than four rows of four: five across)
-   tw = Math.floor((c.w - 28 - gap * (cols - 1)) / cols), rows = Math.max(1, Math.ceil(tiles.length / cols));
-  const th = Math.max(96, Math.min(168, Math.floor((c.h - 40 - gap * (rows - 1)) / rows))); // (your own studios make a third row: the tiles shrink to fit)
-  tiles.forEach((t, i) => {
-    const x = c.x + 14 + (i % cols) * (tw + gap), y = c.y + 34 + Math.floor(i / cols) * (th + gap);
-    if (y + th > c.y + c.h) return;
+  const allTiles = A.roomTiles(), tab = U.room.tab || 'ALL';
+  const tabs = TABS.filter(([k]) => k !== 'MINE' || allTiles.some(t => t.tag === 'MINE'));
+  const tabW = tabs.reduce((a, [, l]) => a + Math.max(54, Math.ceil(G.tw(l, 'small')) + 18), 0) + (tabs.length - 1) * 4;
+  const intro = 'A studio is a small room: chosen instruments, a surface to play them and a lesson.';
+  K.elide('st.intro0', c.x + 14, c.y + 11, Math.max(120, c.w - 36 - tabW), intro, 'g12', 'ui');
+  let tx = c.x + c.w - 14 - tabW;
+  for (const [key, label] of tabs) {
+    const bw = Math.max(54, Math.ceil(G.tw(label, 'small')) + 18);
+    K.button('st.tab.' + key, tx, c.y + 2, bw, 18, { cmd: 'room.tab', args: { tab: key }, label, icon: null, font: 'small', on: tab === key, col: 'amber', ink: 'ink' });
+    tx += bw + 4;
+  }
+  const tiles = tab === 'ALL' ? allTiles : allTiles.filter(t => t.tag === tab);
+  const gx = c.x + 14, gy = c.y + 26, gh = c.h - 30, cols = tiles.length > 16 ? 5 : 4, gap = tiles.length > 16 ? 8 : 12;
+  const th = tiles.length > 16 ? 98 : 118, rowH = th + gap;
+  const vis = Math.max(1, Math.floor((gh + gap) / rowH)), rows = Math.max(1, Math.ceil(tiles.length / cols));
+  const more = rows > vis, SB = K.SB(), gw = c.w - 28 - (more ? SB + 6 : 0), tw = Math.floor((gw - gap * (cols - 1)) / cols);
+  const sc = K.scrolls['st.grid'] = K.scrolls['st.grid'] || { v: 0 };
+  sc.v = clamp(sc.v, 0, Math.max(0, rows - vis));
+  const scroll = (/** @type {number} */ d) => { sc.v = clamp(sc.v - d, 0, Math.max(0, rows - vis)); };
+  K.region(gx, gy, gw, gh, { id: 'st.gridbg', tip: 'Studios list', cmd: 'view.scroll', wheel: scroll });
+  if (more) K.scrollbar('st.grid.sb', gx + gw + 6, gy, SB, gh, { pos: sc.v, view: vis, total: rows, notch: 1, set: v => { sc.v = v; }, area: { x: gx, y: gy, w: gw, h: gh } });
+  const first = sc.v * cols, last = Math.min(tiles.length, (sc.v + vis) * cols);
+  for (let i = first; i < last; ++i) {
+    const t = tiles[i], row = Math.floor(i / cols) - sc.v, x = gx + (i % cols) * (tw + gap), y = gy + row * rowH;
     const hot = K.mouse.x >= x && K.mouse.x < x + tw && K.mouse.y >= y && K.mouse.y < y + th;
     G.bevel(x, y, tw, th, true, hot ? 'faceHi' : 'face');
-    G.fill(x + 2, y + 2, tw - 4, 52, t.kind === 'room' ? 'ink' : 'desk2');
-    G.icon(t.icon, x + 12, y + 8, 'white', 'amber', 24);
-    G.icon(t.icon, x + tw - 34, y + 30, 'white', 'amber', 12);
-    K.label('st.title' + i, x + 46, y + 22, tw - 56, t.title, 'white', G.tw(t.title, 'title') <= tw - 56 ? 'title' : 'ui'); // (DRUM AND BASS: a long name in the smaller face, whole)
+    G.fill(x + 2, y + 2, tw - 4, 46, t.kind === 'room' ? 'ink' : 'desk2');
+    G.icon(t.icon, x + 8, y + 8, 'white', 'amber', 24);
+    G.icon(t.icon, x + tw - 24, y + 28, 'white', 'amber', 12);
+    K.label('st.title' + i, x + 38, y + 18, tw - 46, t.title, 'white', G.tw(t.title, 'title') <= tw - 46 ? 'title' : 'ui'); // (DRUM AND BASS: a long name in the smaller face, whole)
     const tag = t.tag, tc = TAG_COL[tag] || 'g8', tgw = G.tw(tag, 'small') + 10;
-    G.fill(x + 46, y + 36, tgw, 11, tc); K.elide('st.tag' + i, x + 51, y + 41.5, tgw - 4, tag, 'black', 'small');
+    G.fill(x + 38, y + 31, tgw, 11, tc); K.elide('st.tag' + i, x + 43, y + 36.5, tgw - 4, tag, 'black', 'small');
     const done = t.kind === 'room' ? A.roomProgress(t.id) : 0;
     const take = t.kind === 'room' && A.roomTakes(t.id) ? ' · YOUR TAKE' : '';
-    if (done || take) K.label('st.done' + i, x + 52 + tgw, y + 41.5, tw - 92 - tgw, (done ? done + ' DONE' : '') + (done ? take : take.slice(3)), 'g11', 'small');
-    { const all = G.wrap(t.about, tw - 20, 'ui'), n = Math.max(1, Math.floor((th - 70) / 14)), shown = all.slice(0, n); if (all.length > n) shown[n - 1] = G.fit(shown[n - 1] + '…', tw - 18, 'ui'); // (cut short: it says so)
-      shown.forEach((line, j) => K.elide('st.about' + i + '.' + j, x + 10, y + 68 + j * 14, tw - 18, line, 'ink', 'ui')); }
+    if (done || take) K.label('st.done' + i, x + 44 + tgw, y + 36.5, tw - 74 - tgw, (done ? done + ' DONE' : '') + (done ? take : take.slice(3)), 'g11', 'small');
+    { const all = G.wrap(t.about, tw - 16, 'ui'), n = Math.max(1, Math.floor((th - 56) / 13)), shown = all.slice(0, n); if (all.length > n) shown[n - 1] = G.fit(shown[n - 1] + '…', tw - 16, 'ui'); // (cut short: it says so)
+      shown.forEach((line, j) => K.elide('st.about' + i + '.' + j, x + 8, y + 58 + j * 13, tw - 16, line, 'ink', 'ui')); }
     const cmd = t.kind === 'room' ? 'room.open' : 'studio.open'; // (the loops and the tools: a HI-RES screen each, v-studio-tools.js)
-    const same = t.kind !== 'room' && tiles.some(o => o !== t && o.id === t.id); // (TAPE: the lesson room and the TOOLS studio share a name)
+    const same = t.kind !== 'room' && allTiles.some(o => o !== t && o.id === t.id); // (TAPE: the lesson room and the TOOLS studio share a name)
     K.region(x, y, tw, th, { id: 'st.tile.' + t.id + (same ? '.' + t.kind : ''), cursor: 'hand', cmd, args: { name: t.id }, tip: 'Open the ' + t.title + ' studio',
-      click: () => C.exec(cmd, { name: t.id }) });
-  });
+      click: () => C.exec(cmd, { name: t.id }), wheel: scroll });
+  }
 }
 
 // ---- an open room
@@ -430,11 +447,15 @@ function flow(spec, x, y, w, h) {
   praise.forEach((l, i) => K.elide('room.praise' + i, tx, y + h - 8 - (praise.length - i) * 11, tw + 2, l, 'plusDk', 'small'));
   if (show) K.label('room.showing', x + w - 140, y + 46, 128, 'WATCH AND LISTEN', 'g6', 'small');
   else {
+    const canAB = C.can('room.compare');
+    if (canAB && !U.room.won) K.button('room.cmpBtn', x + w - 140, y + 8, 128, K.H, { cmd: 'room.compare', label: U.room.ab ? 'AFTER' : 'BEFORE', col: 'amber', ink: 'ink', font: 'small' });
     if ((s.show || []).length && !U.room.won && !(/** @type {any} */ (s).check && /** @type {any} */ (s).check.listened != null && spec.surface === 'band')) K.button('room.showBtn', x + w - 140, y + 36, 128, K.H, { cmd: 'room.show', label: 'SHOW ME', font: 'small' });
-    // (heard, and going round: a big NEXT, yours to press when you have heard enough)
-    if (U.room.won) K.button('room.skipBtn', x + w - 140, y + 34, 128, 44, { cmd: 'room.next', label: k >= steps.length - 1 ? 'FINISH' : 'NEXT', icon: 'right', font: 'title', primary: true });
-    else K.button('room.skipBtn', x + w - 140, y + 60, 128, K.H, { cmd: 'room.next', label: k >= steps.length - 1 ? 'FINISH' : 'SKIP', icon: 'right', font: 'small' });
-    if (k > 0) K.button('room.backBtn', x + w - 140, y + 84, 128, K.H, { cmd: 'room.back', label: 'BACK', icon: 'left', font: 'small' });
+    // (heard, and going round: a big NEXT, yours to press when you have heard enough; BEFORE/AFTER beside it)
+    if (U.room.won) {
+      K.button('room.skipBtn', x + w - 140, y + 34, 128, canAB ? 28 : 44, { cmd: 'room.next', label: k >= steps.length - 1 ? 'FINISH' : 'NEXT', icon: 'right', font: 'title', primary: true });
+      if (canAB) K.button('room.cmpBtn', x + w - 140, y + 66, 128, K.H, { cmd: 'room.compare', label: U.room.ab ? 'AFTER' : 'BEFORE', col: 'amber', ink: 'ink', font: 'small' });
+    } else K.button('room.skipBtn', x + w - 140, y + 60, 128, K.H, { cmd: 'room.next', label: k >= steps.length - 1 ? 'FINISH' : 'SKIP', icon: 'right', font: 'small' });
+    if (k > 0) K.button('room.backBtn', x + w - 140, y + 88, 128, K.H, { cmd: 'room.back', label: 'BACK', icon: 'left', font: 'small' });
   }
 }
 /** the lesson: the steps, where you are in this one, what to do now

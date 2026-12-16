@@ -43,6 +43,11 @@ T('the style is held: a fill not in currentColor, two accents, another stroke, a
   assert(parse(head + '<line x1="3" y1="3" x2="9"/></svg>', 'x').errs.length, 'a missing coordinate');
   const c = parse(head + '<circle cx="12" cy="12" r="4" style="fill:var(--accent,#2c3)"/></svg>', 'ok');
   assert.deepStrictEqual(c.ops[0].slice(1), [2, 1, 2, 1, 0], 'a circle: path data, the accent filled, the ink stroked'); assert.strictEqual(c.acc, '#22cc33', 'as six digits');
+  const mc = parse(head + '<rect x="2" y="2" width="20" height="20" style="fill:var(--shade,#334)"/><circle cx="12" cy="12" r="4" style="fill:var(--accent,#f82)"/><path d="M6 6h4" style="stroke:var(--hi,#ffc)"/></svg>', 'mc');
+  assert.deepStrictEqual(mc.errs, [], 'semantic multi-color layers pass');
+  assert.deepStrictEqual(mc.pal, ['#333344', '#ffffcc'], 'extra palette colours extracted');
+  assert.strictEqual(mc.ops[0][1], 3, 'first extra colour at slot 3');
+  assert.strictEqual(mc.ops[2][2], 4, 'second extra colour at slot 4');
 });
 
 T('file names: ":" as ".", " " as "+", both ways', () => {
@@ -53,7 +58,7 @@ T('file names: ":" as ".", " " as "+", both ways', () => {
 T('drawing: under SMOOTH G.icon draws the SVG in the box the bitmap takes, tinted; PIXEL and no Path2D draw the bitmap', () => {
   const g2 = loadG(); vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'ui/os/toolkit/iconsvg.js'), 'utf8'), { window: { S88G: g2 } });
   const vec = [], pix = [];
-  g2.vec = (ops, x, y, s, v, ink, acc) => { vec.push({ x, y, s, v, ink, acc }); return true; };
+  g2.vec = (ops, x, y, s, v, ink, acc, pal) => { vec.push({ x, y, s, v, ink, acc, pal }); return true; };
   const pm = g2.pixmap; g2.pixmap = (key, w, h, sc, cell, x, y) => pix.push({ w: w * sc, x, y });
   try {
     g2.look = 'pixel'; g2.icon('play', 10, 20, 'ink', null, 16); assert.strictEqual(vec.length, 0); assert.strictEqual(pix.length, 1, 'PIXEL: the bitmap');

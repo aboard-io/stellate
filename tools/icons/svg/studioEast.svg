@@ -1,8 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>studioEast</title>
-  <rect x="2.5" y="3" width="19" height="18" rx="1.5" fill="currentColor"/>
-  <circle cx="7.5" cy="8" r="1.5" stroke="none" style="fill:var(--accent,#fb3)"/>
-  <circle cx="12" cy="8" r="1.5" stroke="none" style="fill:var(--accent,#fb3)"/>
-  <circle cx="16.5" cy="8" r="1.5" stroke="none" style="fill:var(--accent,#fb3)"/>
-  <path d="M7.5 10C7.5 17 16.5 12 16.5 18" stroke-width="1.5" style="stroke:var(--accent,#fb3)"/>
+  <rect x="2.5" y="3" width="19" height="18" rx="2" style="fill:var(--shade,#223)"/>
+  <rect x="4" y="4.5" width="16" height="4" stroke="none" style="fill:var(--c2,#334)"/>
+  <circle cx="7" cy="8.5" r="2" stroke-width="1.25" style="fill:var(--hi,#dde)"/>
+  <circle cx="12" cy="8.5" r="2" stroke-width="1.25" style="fill:var(--hi,#dde)"/>
+  <circle cx="17" cy="8.5" r="2" stroke-width="1.25" style="fill:var(--hi,#dde)"/>
+  <circle cx="7" cy="16.5" r="1.5" stroke="none" style="fill:var(--c3,#5bf)"/>
+  <circle cx="17" cy="16.5" r="1.5" stroke="none" style="fill:var(--accent,#fb3)"/>
+  <path d="M7 16.5C8 11.5 16 11.5 17 16.5" stroke-width="2" style="stroke:var(--accent,#fb3)"/>
 </svg>

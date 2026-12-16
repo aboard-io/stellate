@@ -1047,8 +1047,13 @@ const drawn = (name, x, y, ink, acc, size, solid) => {
   let box = null;
   original(name, x, y, ink, acc, size, solid, (_k, n, _m, sc, _c, ox, oy) => { box = [ox, oy, n * sc]; });
   if (!box) return false;
-  const a = solid ? ink : acc || e.a || ink;
-  return G.vec(e.p, box[0], box[1], box[2], S.v, ink, DIM.has(ink) && !solid ? greyOf(G.col(a)) : a);
+  const a = solid ? ink : acc || e.a || ink, dim = DIM.has(ink) && !solid;
+  const ac = dim ? greyOf(G.col(a)) : a;
+  if (e.c && e.c.length) {
+    const pal = solid ? e.c.map(() => ink) : dim ? e.c.map(c => greyOf(G.col(c))) : e.c;
+    return G.vec(e.p, box[0], box[1], box[2], S.v, ink, ac, pal);
+  }
+  return G.vec(e.p, box[0], box[1], box[2], S.v, ink, ac);
 };
 G.hasIcon = n => !!ICONS[n];
 G.iconSizes = n => { const e = Object.prototype.hasOwnProperty.call(ICONS,n) && ICONS[n]; return !e ? [] : Array.isArray(e) ? [e.length] : Object.keys(e).map(Number).filter(k => e[k]); };
@@ -1062,8 +1067,8 @@ G.pointer = (name, x, y, dragging = false) => {
   if (G.look === 'smooth') { // (SMOOTH: the drawn pointer, a logical pixel a unit of its grid, its shadow a pixel down and right)
     const S = G.SVG, e = S && (S.pointers[name] || S.pointers.arrow);
     if (e) { const x0 = x - e.h[0], y0 = y - e.h[1];
-      G.alpha(0.3); const ok = G.vec(e.p, x0 + 1, y0 + 1, S.v, S.v, 'black', 'black'); G.alpha(1);
-      if (ok && G.vec(e.p, x0, y0, S.v, S.v, 'black', e.a)) return; }
+      G.alpha(0.3); const ok = G.vec(e.p, x0 + 1, y0 + 1, S.v, S.v, 'black', 'black', e.c ? e.c.map(() => 'black') : undefined); G.alpha(1);
+      if (ok && G.vec(e.p, x0, y0, S.v, S.v, 'black', e.a, e.c)) return; }
   }
   const pp = G.packOn !== false && G.PACK && G.PACK.pointers[name];
   if (pp) { const px = bitsOf('p:' + name, pp.d); G.pixmap('kp:' + name, pp.w, pp.h, 1, (i, j) => { const k = px[j * pp.w + i]; return k ? /** @type {IconPack} */ (G.PACK).pal[k - 1] : null; }, x - pp.hot[0], y - pp.hot[1]); return; }
@@ -1082,7 +1087,7 @@ G.WAVE_FN = {
 G.waveArt = (fn, x, y, w, h, c, wd = 1, cycles = 1) => {
   const pts = []; const n = Math.max(8, Math.round(w * 1.5));
   for (let i = 0; i <= n; ++i) { const p = i / n * cycles % 1, v = Math.max(-1, Math.min(1, fn(i / n * cycles % 1 || (i === n ? 0.9999 : 0)))); pts.push([x + i / n * w, y + h / 2 - v * h / 2 * 0.9]); void p; }
-  G.poly(pts, c, wd);
+  if (G.trace) G.trace(pts, c, wd); else G.poly(pts, c, wd);
 };
 // an algorithm as a diagram on the pixel grid: modulators above what they modulate, the carriers
 // on the output bus at the bottom; a feedback path (FEEDBACK LOOP: D back into A) goes round the
