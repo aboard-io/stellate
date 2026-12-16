@@ -350,12 +350,21 @@ const state = {
   reactions: [],
   /** @type {any[]} */
   lesson: [],
+  /** @type {any[]} */
+  voices: [],
+  /** @type {any[]} */
+  effects: [],
   /** @type {string} */
   codeSrc: '',
   /** @type {string} */
   codeError: '',
   /** @type {{ path: string, message: string, fix?: string, bad?: string }[]} */
   codeIssues: [],
+  /** @type {string} */
+  idea: '',
+  genBusy: false,
+  /** @type {string} */
+  genSource: '',
   /** @type {string} */
   lastPrompt: '',
   /** @type {string} */
@@ -774,13 +783,30 @@ function shapeToSPL(sh) {
   return 'draw_ring(0.5, 0.5, 0.3, "amber")';
 }
 
-/** Serialize automation, reactions, and lesson arrays cleanly back to SPL
- * @param {{ automation?: any[], reactions?: any[], lesson?: any[] }} [opts] */
+/** Serialize automation, voices, effects, reactions, and lesson arrays cleanly back to SPL
+ * @param {{ automation?: any[], reactions?: any[], lesson?: any[], voices?: any[], effects?: any[] }} [opts] */
 function extrasToSPL(opts) {
   const out = [];
   const autoList = (opts && opts.automation) || state.automation;
   const reactList = (opts && opts.reactions) || state.reactions;
   const lessList = (opts && opts.lesson) || state.lesson;
+  const voiceList = (opts && opts.voices) || state.voices;
+  const fxList = (opts && opts.effects) || state.effects;
+  if (Array.isArray(voiceList) && voiceList.length) {
+    const items = voiceList.map((/** @type {any} */ v) => {
+      if (v && v.spl) return '    voice_spl(' + (v.track | 0) + ', ' + q(v.title || 'VOICE') + ', ' + q(v.spl) + ')';
+      return '    voice_patch(' + (v.track | 0) + ', ' + q(v.preset || '') + ', ' + Number(v.cutoff ?? 0.65) + ', ' + Number(v.res ?? 0.25) + ', ' + Number(v.drive ?? 0.15) + ', ' + Number(v.space ?? 0.35) + ')';
+    }).join(',\n');
+    out.push('  voices: [\n' + items + '\n  ],');
+  }
+  if (Array.isArray(fxList) && fxList.length) {
+    const items = fxList.map((/** @type {any} */ ef) => {
+      if (ef && ef.spl) return '    effect_spl(' + (ef.track | 0) + ', ' + q(ef.title || 'FX') + ', ' + q(ef.spl) + ')';
+      const ps = Array.isArray(ef.params) ? ef.params.join(', ') : '';
+      return '    effect_insert(' + (ef.track | 0) + ', ' + q(ef.type || 'TAPE') + ', ' + Number(ef.mix ?? 55) + ', [' + ps + '])';
+    }).join(',\n');
+    out.push('  effects: [\n' + items + '\n  ],');
+  }
   if (Array.isArray(autoList) && autoList.length) {
     const items = autoList.map((/** @type {any} */ a) => {
       const pts = (a.points || []).map((/** @type {any} */ p) => 'pt(' + (Number(p.bar) || 0) + ', ' + (Number(p.val) || 0) + ', ' + q(p.curve || 'linear') + ')').join(', ');
@@ -826,7 +852,7 @@ function extrasToSPL(opts) {
 }
 
 /** Generate clean, runnable SPL studio source from current builder state
- * @param {{ title?: string, tree?: SdkNode, automation?: any[], reactions?: any[], lesson?: any[] }} [opts] */
+ * @param {{ title?: string, tree?: SdkNode, automation?: any[], reactions?: any[], lesson?: any[], voices?: any[], effects?: any[] }} [opts] */
 function toSPL(opts) {
   const title = String((opts && opts.title) || state.title || 'MY STUDIO').toUpperCase();
   const tree = (opts && opts.tree) || state.tree;
@@ -852,7 +878,7 @@ function toSPL(opts) {
 function syncCodeFromTree() {
   state.codeSrc = toSPL();
   state.codeError = '';
-  const v = AA.sdk && AA.sdk.validateSpec ? AA.sdk.validateSpec({ title: state.title, surface: 'sdk', layout: state.tree, automation: state.automation, reactions: state.reactions }) : { ok: true, errors: [] };
+  const v = AA.sdk && AA.sdk.validateSpec ? AA.sdk.validateSpec({ title: state.title, surface: 'sdk', layout: state.tree, automation: state.automation, reactions: state.reactions, voices: state.voices, effects: state.effects }) : { ok: true, errors: [] };
   state.codeIssues = v.errors || [];
 }
 
@@ -873,7 +899,12 @@ async function applyCode(src) {
       state.automation = Array.isArray(room.automation) ? clone(room.automation) : [];
       state.reactions = Array.isArray(room.reactions) ? clone(room.reactions) : [];
       state.lesson = Array.isArray(room.lesson) ? clone(room.lesson) : [];
+      state.voices = [].concat(room.voice ? [clone(room.voice)] : [], Array.isArray(room.voices) ? clone(room.voices) : []);
+      state.effects = [].concat(room.effect ? [clone(room.effect)] : [], Array.isArray(room.effects) ? clone(room.effects) : []);
       if (AA.sdk && AA.sdk.initVars && room.state) AA.sdk.initVars(room.state);
+      if (AA.sdk && AA.sdk.applyCartridgeSound && (state.voices.length || state.effects.length)) {
+        await AA.sdk.applyCartridgeSound(room);
+      }
       if (AA.auto && state.automation.length) {
         for (const def of state.automation) {
           if (def && def.target && Array.isArray(def.points)) AA.auto.seedLane(def);
@@ -950,7 +981,6 @@ async function pasteCode(explicitSrc) {
     Host.say('CLIPBOARD EMPTY — COPY SPL CODE FIRST');
     return false;
   }
-  // Strip markdown ```spl fences if user pasted directly from an LLM chat
   const stripped = txt.replace(/^```(?:spl)?\s*\n?/i, '').replace(/\n?```\s*$/i, '').trim();
   state.mode = 'code';
   const r = await applyCode(stripped);
@@ -958,6 +988,249 @@ async function pasteCode(explicitSrc) {
   else if (r.error) Host.say('SPL ERROR: ' + r.error);
   else Host.say('PASTED WITH ' + r.issues.length + ' WARNING(S) — PRESS AUTO-FIX');
   return r.ok;
+}
+
+// ======================================================================= IN-APP STUDIO GENERATOR (OFFLINE COMPOSER + BYOK/OLLAMA LOOP)
+const LLM_KEY = 's88.llm.cfg';
+/** @type {{ endpoint: string, apiKey: string, model: string } | null} */
+let llmMem = null;
+
+/** Read optional BYOK / local Ollama LLM config from localStorage (with in-memory fallback) */
+function getLlmConfig() {
+  try {
+    const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(LLM_KEY) : '';
+    if (raw) {
+      const o = JSON.parse(raw);
+      return { endpoint: String(o.endpoint || ''), apiKey: String(o.apiKey || ''), model: String(o.model || 'gpt-4o-mini') };
+    }
+  } catch (e) { /* private */ }
+  return llmMem ? Object.assign({}, llmMem) : { endpoint: '', apiKey: '', model: 'gpt-4o-mini' };
+}
+
+/** Save optional BYOK / local Ollama LLM config to localStorage (with in-memory fallback) @param {{ endpoint?: string, apiKey?: string, model?: string }} cfg */
+function setLlmConfig(cfg) {
+  const cur = getLlmConfig();
+  const next = {
+    endpoint: cfg.endpoint != null ? String(cfg.endpoint).trim() : cur.endpoint,
+    apiKey: cfg.apiKey != null ? String(cfg.apiKey).trim() : cur.apiKey,
+    model: cfg.model != null ? String(cfg.model).trim() || 'gpt-4o-mini' : cur.model,
+  };
+  llmMem = next;
+  try { if (typeof localStorage !== 'undefined') localStorage.setItem(LLM_KEY, JSON.stringify(next)); } catch (e) { /* private */ }
+  return next;
+}
+
+/** Zero-key offline SPL Studio Composer: turns natural-language musical ideas into a voiced, runnable SDK studio in <5 ms
+ * @param {string} rawIdea @returns {string} */
+function composeStudioFromIdea(rawIdea) {
+  const idea = String(rawIdea || '').trim() || 'dub tonnetz filter sweep';
+  const low = idea.toLowerCase();
+  const has = (/** @type {RegExp} */ re) => re.test(low);
+  const words = idea.replace(/[^a-z0-9\s]/gi, ' ').trim().split(/\s+/).filter(Boolean);
+  const title = (words.slice(0, 3).join(' ') || 'CUSTOM LAB').toUpperCase().slice(0, 18);
+
+  // 1. Primary expressive instrument / canvas
+  /** @type {SdkNode} */
+  let primary;
+  if (has(/tonnetz|triad|lattice|riemann/)) {
+    primary = { kind: 'panel', title: 'TONNETZ · {key} {scale}', color: 'amber', body: { kind: 'canvas', title: title, shapes: [
+      { shape: 'tri', x1: 0.10, y1: 0.78, x2: 0.40, y2: 0.78, x3: 0.25, y3: 0.42, label: 'F MAJ', color: 'play', on_tap: { do: 'chord', track: 1, notes: [53, 57, 60], vel: 96 } },
+      { shape: 'tri', x1: 0.40, y1: 0.78, x2: 0.70, y2: 0.78, x3: 0.55, y3: 0.42, label: 'C MAJ', color: 'amber', on_tap: { do: 'chord', track: 1, notes: [60, 64, 67], vel: 100 } },
+      { shape: 'tri', x1: 0.70, y1: 0.78, x2: 0.94, y2: 0.78, x3: 0.82, y3: 0.42, label: 'G MAJ', color: 'mO', on_tap: { do: 'chord', track: 1, notes: [67, 71, 74], vel: 96 } },
+      { shape: 'tri', x1: 0.25, y1: 0.42, x2: 0.55, y2: 0.42, x3: 0.40, y3: 0.78, label: 'A MIN', color: 'mP', on_tap: { do: 'chord', track: 1, notes: [57, 60, 64], vel: 96 } },
+      { shape: 'tri', x1: 0.55, y1: 0.42, x2: 0.82, y2: 0.42, x3: 0.70, y3: 0.78, label: 'E MIN', color: 'mB', on_tap: { do: 'chord', track: 1, notes: [64, 67, 71], vel: 96 } },
+      { shape: 'dot', x_target: { track: 1, param: 'cutoff', label: 'FILTER' }, y_target: { track: 1, param: 'send', label: 'SPACE' }, label: 'TONE', color: 'amber' },
+    ] } };
+  } else if (has(/pendulum|clock|polyrhythm|poly/)) {
+    primary = { kind: 'panel', title: 'PENDULUM CLOCK', color: 'mB', body: { kind: 'canvas', title: title, shapes: [
+      { shape: 'ring', x: 0.5, y: 0.54, r: 0.36, color: 'g4' },
+      { shape: 'pendulum', x: 0.20, y: 0.14, r: 0.52, period: 2, label: '2B', color: 'amber', on_hit: { do: 'scale_note', track: 1, degree: 0, oct: 4, vel: 100 } },
+      { shape: 'pendulum', x: 0.40, y: 0.14, r: 0.60, period: 3, label: '3B', color: 'play', on_hit: { do: 'scale_note', track: 1, degree: 2, oct: 4, vel: 96 } },
+      { shape: 'pendulum', x: 0.60, y: 0.14, r: 0.68, period: 4, label: '4B', color: 'mB', on_hit: { do: 'scale_note', track: 1, degree: 4, oct: 4, vel: 94 } },
+      { shape: 'pendulum', x: 0.80, y: 0.14, r: 0.74, period: 5, label: '5B', color: 'mP', on_hit: { do: 'scale_note', track: 1, degree: 6, oct: 4, vel: 92 } },
+      { shape: 'orbit', x: 0.5, y: 0.54, r: 0.32, period: 7, label: '7B', color: 'mO', on_hit: { do: 'chord', track: 1, notes: [60, 67, 72], vel: 92 } },
+    ] } };
+  } else if (has(/life|cellular|grid|step|seq/)) {
+    primary = { kind: 'panel', title: 'CELLULAR GRID', color: 'play', body: { kind: 'canvas', title: title, shapes: [
+      { shape: 'grid', x: 0.04, y: 0.12, w: 0.92, h: 0.62, rows: 4, cols: 8, track: 1, notes: [72, 69, 67, 64], color: 'play', key: 'life' },
+      { shape: 'rect', x: 0.04, y: 0.78, w: 0.28, h: 0.16, label: 'EVOLVE', color: 'amber', on_tap: { do: 'evolve_grid', key: 'life', rows: 4, cols: 8 } },
+      { shape: 'rect', x: 0.36, y: 0.78, w: 0.28, h: 0.16, label: 'COMMIT', color: 'play', on_tap: { do: 'commit_grid', key: 'life', track: 1, notes: [72, 69, 67, 64] } },
+      { shape: 'rect', x: 0.68, y: 0.78, w: 0.28, h: 0.16, label: 'CLEAR', color: 'rec', on_tap: { do: 'clear_pat', track: 1 } },
+    ] } };
+  } else if (has(/harp|pocket|strum/)) {
+    primary = { kind: 'panel', title: 'POCKET HARP', color: 'mO', body: { kind: 'pocket_play' } };
+  } else if (has(/solar|orbit|planet|euclid/)) {
+    primary = { kind: 'panel', title: 'SOLAR ORBITS', color: 'amber', body: { kind: 'solar_orbits' } };
+  } else if (has(/subway|transit/)) {
+    primary = { kind: 'panel', title: 'HARMONIC SUBWAY', color: 'mB', body: { kind: 'subway_map' } };
+  } else if (has(/garden/)) {
+    primary = { kind: 'panel', title: 'RHYTHM GARDEN', color: 'mG', body: { kind: 'rhythm_garden' } };
+  } else if (has(/duet|call|response/)) {
+    primary = { kind: 'panel', title: 'CALL & RESPONSE', color: 'play', body: { kind: 'call_response' } };
+  } else if (has(/story|mood/)) {
+    primary = { kind: 'panel', title: 'STORYBOARD', color: 'mP', body: { kind: 'storyboard' } };
+  } else if (has(/fifth|circle|harmony|chord/)) {
+    primary = { kind: 'panel', title: 'HARMONY · {key} {scale}', color: 'amber', body: {
+      kind: 'split_v', weights: [5, 1, 2], items: [{ kind: 'fifths', prog: 0 }, { kind: 'chord_lane', prog: 0 }, { kind: 'chord_editor', prog: 0 }],
+    } };
+  } else if (has(/stage|band|spatial/)) {
+    primary = { kind: 'panel', title: 'SOUND STAGE', color: 'mB', body: { kind: 'sound_stage' } };
+  } else {
+    primary = { kind: 'panel', title: 'NOTES · {track}', color: 'mB', body: { kind: 'note_editor', track: 1 } };
+  }
+
+  // 2. Right-hand companion stack driven by user keywords
+  /** @type {SdkNode[]} */
+  const rightItems = [];
+  if (has(/auto|sweep|filter|drop|build|dub|acid|ambient/)) {
+    rightItems.push({ kind: 'panel', title: 'FILTER AUTOMATION', color: 'amber', body: { kind: 'auto_lane', target: { track: 1, param: 'cutoff', label: 'FILTER' } } });
+  }
+  if (has(/mix|fader|console|dub|stage/)) {
+    rightItems.push({ kind: 'panel', title: 'MIXER', color: 'mG', body: { kind: 'mixer', tracks: [0, 1, 2, 3] } });
+  }
+  if (has(/chip|arp|retro|1988/)) {
+    rightItems.push({ kind: 'panel', title: 'CHIP MACROS', color: 'amber', body: { kind: 'chip_macros', track: 1 } });
+  }
+  if (has(/rack|modular/)) {
+    rightItems.push({ kind: 'panel', title: 'MODULAR RACK', color: 'mP', body: { kind: 'rack', track: 1 } });
+  } else if (has(/synth|voice|acid/)) {
+    rightItems.push({ kind: 'panel', title: 'SYNTH FACE', color: 'mO', body: { kind: 'synth_face', track: 1 } });
+  }
+  if (has(/video|visual|social|reel/)) {
+    rightItems.push({ kind: 'panel', title: 'VSE-88 VIDEO', color: 'mP', body: { kind: 'video' } });
+  }
+  if (!rightItems.length) {
+    rightItems.push({ kind: 'panel', title: 'FILTER AUTOMATION', color: 'amber', body: { kind: 'auto_lane', target: { track: 1, param: 'cutoff', label: 'FILTER' } } });
+  }
+  if (rightItems.length < 2) {
+    rightItems.push({ kind: 'panel', title: 'PLAY IN {key} {scale}', color: 'play', body: { kind: 'keyboard', track: 1, oct: 4 } });
+  }
+  const rightCol = rightItems.length === 1
+    ? rightItems[0]
+    : { kind: 'split_v', weights: rightItems.slice(0, 3).map(() => 1), items: rightItems.slice(0, 3) };
+
+  const tree = {
+    kind: 'split_v', weights: [1, 13], items: [
+      { kind: 'jam_bar' },
+      { kind: 'split_h', weights: [3, 2], items: [primary, rightCol] },
+    ],
+  };
+
+  // 3. Embedded Cartridge Voice & Insert Effect by vibe/genre
+  /** @type {any[]} */
+  const voices = [];
+  /** @type {any[]} */
+  const effects = [];
+  if (has(/dub|reggae|echo/)) {
+    voices.push({ track: 1, preset: '', cutoff: 0.48, res: 0.45, drive: 0.25, space: 0.78 });
+    effects.push({ track: 1, type: 'PING-PONG', mix: 62, params: [55, 68, 40, 50] });
+  } else if (has(/lofi|lo-fi|vinyl|tape|warm|vhs/)) {
+    voices.push({ track: 1, preset: '', cutoff: 0.52, res: 0.22, drive: 0.30, space: 0.46 });
+    effects.push({ track: 1, type: has(/tape/) ? 'TAPE' : 'VINYL', mix: 58, params: [45, 55, 35, 0] });
+  } else if (has(/acid|squelch|303|bass/)) {
+    voices.push({ track: 1, preset: '', cutoff: 0.38, res: 0.82, drive: 0.64, space: 0.22 });
+    effects.push({ track: 1, type: 'DRIVE', mix: 50, params: [65, 45, 50, 50] });
+  } else if (has(/ambient|dream|pad|space|ethereal/)) {
+    voices.push({ track: 1, preset: '', cutoff: 0.62, res: 0.25, drive: 0.10, space: 0.86 });
+    effects.push({ track: 1, type: 'TAPE', mix: 55, params: [60, 50, 45, 50] });
+  } else if (has(/glitch|crush|chip|bit/)) {
+    voices.push({ track: 1, preset: '', cutoff: 0.78, res: 0.45, drive: 0.40, space: 0.20 });
+    effects.push({ track: 1, type: 'CRUSHER', mix: 48, params: [40, 55, 50, 50] });
+  } else {
+    voices.push({ track: 1, preset: '', cutoff: 0.66, res: 0.30, drive: 0.20, space: 0.42 });
+  }
+
+  // 4. Seeded automation + generative/reactive hooks
+  const automation = [{ target: { track: 1, param: 'cutoff', label: 'FILTER' }, points: [{ bar: 0, val: 0.32, curve: 'smooth' }, { bar: 4, val: 0.88, curve: 'exp' }, { bar: 8, val: 0.45, curve: 'linear' }] }];
+  /** @type {any[]} */
+  const reactions = [{ on: 'chord', match: 'minor', target: { track: 1, param: 'send', label: 'SPACE' }, value: 0.74 }];
+  if (has(/euclid|pendulum|polyrhythm|dub|groove/)) {
+    reactions.push({ on: 'beat', every: 0.25, do: 'euclid', hits: 5, steps: 16, track: 0, midi: 36, vel: 108 });
+  }
+  const lesson = [
+    { goal: 'Explore ' + title + ' live', say: 'Play pads, sweep the filter, or tweak the SPL left to iterate', check: { played: true } },
+  ];
+  return toSPL({ title, tree, voices, effects, automation, reactions, lesson });
+}
+
+/** Call a configured BYOK / Ollama LLM endpoint to generate SPL @param {string} prompt @param {{ endpoint: string, apiKey: string, model: string }} cfg */
+async function fetchLlmSpl(prompt, cfg) {
+  if (typeof fetch !== 'function' || !cfg.endpoint) return '';
+  const isGemini = /generativelanguage\.googleapis\.com/i.test(cfg.endpoint);
+  if (isGemini) {
+    const url = cfg.endpoint.includes('key=') ? cfg.endpoint : (cfg.endpoint + (cfg.endpoint.includes('?') ? '&' : '?') + 'key=' + encodeURIComponent(cfg.apiKey));
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
+    });
+    if (!res.ok) throw Error('LLM HTTP ' + res.status);
+    const data = await res.json();
+    return String(data?.candidates?.[0]?.content?.parts?.[0]?.text || '');
+  }
+  /** @type {Record<string, string>} */
+  const headers = { 'Content-Type': 'application/json' };
+  if (cfg.apiKey) headers.Authorization = 'Bearer ' + cfg.apiKey;
+  const res = await fetch(cfg.endpoint, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({
+      model: cfg.model || 'gpt-4o-mini',
+      messages: [
+        { role: 'system', content: 'You are a Stellate 88 Studio SDK expert. Reply ONLY with valid SPL code.' },
+        { role: 'user', content: prompt },
+      ],
+      temperature: 0.4,
+    }),
+  });
+  if (!res.ok) throw Error('LLM HTTP ' + res.status);
+  const data = await res.json();
+  return String(data?.choices?.[0]?.message?.content || '');
+}
+
+/** Generate a complete live studio from a natural-language idea (BYOK/Ollama with 1 self-repair retry, or instant offline composer)
+ * @param {string} [rawIdea] @returns {Promise<{ ok: boolean, source: 'llm' | 'offline', spl: string }>} */
+async function generateStudio(rawIdea) {
+  const idea = String(rawIdea != null ? rawIdea : state.idea).trim() || 'dub tonnetz with filter sweep and mixer';
+  state.idea = idea;
+  state.mode = 'code';
+  const cfg = getLlmConfig();
+  if (cfg.endpoint) {
+    state.genBusy = true;
+    try {
+      const fullPrompt = buildPrompt() + '\n\n## User Request\n' + idea;
+      let raw = await fetchLlmSpl(fullPrompt, cfg);
+      let spl = raw.replace(/^```(?:spl)?\s*\n?/i, '').replace(/\n?```\s*$/i, '').trim();
+      let r = await applyCode(spl);
+      if (!r.ok && r.issues.length && AA.sdk && AA.sdk.autoFixSource) {
+        const fx = AA.sdk.autoFixSource(spl, r.issues);
+        if (fx.fixed > 0) { spl = fx.src; r = await applyCode(spl); }
+      }
+      // 1 automatic self-repair retry on syntax error
+      if (!r.ok && r.error) {
+        const fixPrompt = fullPrompt + '\n\nYour previous SPL had an error:\n' + r.error + '\nReturn ONLY the fixed valid SPL code.';
+        raw = await fetchLlmSpl(fixPrompt, cfg);
+        spl = raw.replace(/^```(?:spl)?\s*\n?/i, '').replace(/\n?```\s*$/i, '').trim();
+        r = await applyCode(spl);
+        if (!r.ok && r.issues.length && AA.sdk && AA.sdk.autoFixSource) {
+          const fx = AA.sdk.autoFixSource(spl, r.issues);
+          if (fx.fixed > 0) { spl = fx.src; r = await applyCode(spl); }
+        }
+      }
+      state.genSource = 'llm';
+      Host.say(r.ok ? 'LLM GENERATED STUDIO: ' + state.title : 'LLM GENERATED WITH WARNINGS — CHECK DIAGNOSTICS');
+      return { ok: r.ok, source: 'llm', spl };
+    } catch (e) {
+      Host.say('LLM UNAVAILABLE (' + String(/** @type {any} */ (e).message || e).slice(0, 32) + ') — USING OFFLINE COMPOSER');
+    } finally {
+      state.genBusy = false;
+    }
+  }
+  const spl = composeStudioFromIdea(idea);
+  const r = await applyCode(spl);
+  state.genSource = 'offline';
+  Host.say('GENERATED STUDIO: ' + state.title + (state.effects.length ? ' (+ ' + state.effects[0].type + ')' : ''));
+  return { ok: r.ok, source: 'offline', spl };
 }
 
 const PLAY_WIDGET_MAP = /** @type {Record<string, { kind: string, title: string, color: Colour }>} */ ({
@@ -980,6 +1253,8 @@ function openBuilder(opts) {
   state.automation = [];
   state.reactions = [];
   state.lesson = [];
+  state.voices = [];
+  state.effects = [];
   if (fromPlay && PLAY_WIDGET_MAP[fromPlay]) {
     const pw = PLAY_WIDGET_MAP[fromPlay];
     if (C.can('studio.leave', {})) C.exec('studio.leave', {});
@@ -1001,6 +1276,8 @@ function openBuilder(opts) {
     state.automation = Array.isArray(spec.automation) ? clone(spec.automation) : [];
     state.reactions = Array.isArray(spec.reactions) ? clone(spec.reactions) : [];
     state.lesson = Array.isArray(spec.lesson) ? clone(spec.lesson) : [];
+    state.voices = [].concat(spec.voice ? [clone(spec.voice)] : [], Array.isArray(spec.voices) ? clone(spec.voices) : []);
+    state.effects = [].concat(spec.effect ? [clone(spec.effect)] : [], Array.isArray(spec.effects) ? clone(spec.effects) : []);
     state.fromRoomId = String(U.room.id || '');
     if (U.room.id) C.exec('room.leave', {});
   } else {
@@ -1033,6 +1310,7 @@ AA.sdkBuilder = {
   state, clone, paletteOf, labelOf, getNode, setNode, parentPathOf, normalizeTree,
   pushUndo, undo, redo, dockDrop, deleteNode, moveNode, resizeSplit, setProp, wrapPanel, unwrapPanel,
   flattenLeaves, swapLeaf, toSPL, syncCodeFromTree, applyCode, autoFixCode, buildPrompt, copyPrompt, pasteCode,
+  getLlmConfig, setLlmConfig, composeStudioFromIdea, generateStudio,
   openBuilder, closeBuilder,
 };
 
@@ -1045,7 +1323,7 @@ C.defs('studios', [
       openBuilder({ fromRoom: !!a.fromRoom, fromPlay: a.fromPlay ? String(a.fromPlay) : undefined, template: a.template ? String(a.template) : undefined, mode: m });
       if (U.lo.on) { if (C.can('lo.card', { card: 'studios' })) C.exec('lo.card', { card: 'studios' }); }
       else if (C.can('go.studios', {})) C.exec('go.studios', {});
-      Host.say(m === 'code' ? 'LIVE SPL PLAYGROUND: EDIT OR PASTE SPL ON THE LEFT, PLAY LIVE ON THE RIGHT' : 'STUDIO BUILDER: DRAG WIDGETS ONTO PANEL EDGES TO SPLIT OR TAB');
+      Host.say(m === 'code' ? 'LIVE SPL PLAYGROUND: DESCRIBE OR EDIT SPL LEFT, PLAY LIVE RIGHT' : 'STUDIO BUILDER: DRAG WIDGETS ONTO PANEL EDGES TO SPLIT OR TAB');
     } },
   { id: 'sdk.builder.close', args: {}, label: 'LEAVE', icon: 'left', tip: 'Exit Studio Builder back to Stellate Studios',
     when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({}),
@@ -1059,7 +1337,25 @@ C.defs('studios', [
       if (next === 'code' && state.mode !== 'code') syncCodeFromTree();
       state.mode = next;
       state.drag = null; state.hoverDrop = null;
-      Host.say(next === 'live' ? 'LIVE TEST MODE: PLAY AND TWEAK WIDGETS DIRECTLY' : next === 'code' ? 'CODE + LIVE PLAYGROUND: EDIT SPL LEFT, PLAY LIVE RIGHT' : 'DESIGN MODE: DRAG WIDGETS TO DOCK, SPLIT, OR TAB');
+      Host.say(next === 'live' ? 'LIVE TEST MODE: PLAY AND TWEAK WIDGETS DIRECTLY' : next === 'code' ? 'CODE + LIVE PLAYGROUND: DESCRIBE OR EDIT SPL LEFT, PLAY LIVE RIGHT' : 'DESIGN MODE: DRAG WIDGETS TO DOCK, SPLIT, OR TAB');
+    } },
+  { id: 'sdk.builder.generate', args: { idea: 'str?' }, label: 'GENERATE', icon: 'star', tip: 'Generate a live custom SPL studio cartridge from a natural-language description',
+    when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({ idea: 'dub tonnetz filter sweep' }),
+    run: async (c, a) => {
+      await generateStudio(a.idea != null ? String(a.idea) : undefined);
+      return null;
+    } },
+  { id: 'sdk.builder.llmConfig', args: { endpoint: 'str?', apiKey: 'str?', model: 'str?' }, label: 'LLM ENDPOINT', icon: 'pSetup',
+    tip: 'Configure optional BYOK or local Ollama LLM endpoint for live studio generation (stored only in browser localStorage)',
+    when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({}),
+    run: (c, a) => {
+      if (a.endpoint != null || a.apiKey != null || a.model != null) {
+        const saved = setLlmConfig({ endpoint: a.endpoint != null ? String(a.endpoint) : undefined, apiKey: a.apiKey != null ? String(a.apiKey) : undefined, model: a.model != null ? String(a.model) : undefined });
+        Host.say(saved.endpoint ? 'LLM ENDPOINT SAVED: ' + saved.model : 'LLM ENDPOINT CLEARED (OFFLINE COMPOSER ACTIVE)');
+      } else {
+        const cur = getLlmConfig();
+        Host.say(cur.endpoint ? 'LLM ACTIVE: ' + cur.model + ' @ ' + cur.endpoint.slice(0, 34) : 'OFFLINE COMPOSER ACTIVE (SET endpoint FOR BYOK / OLLAMA)');
+      }
     } },
   { id: 'sdk.builder.codeApply', args: { src: 'str?' }, label: 'APPLY SPL', icon: 'play', tip: 'Live-compile the SPL playground buffer into the studio preview',
     when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({}),
@@ -1087,7 +1383,7 @@ C.defs('studios', [
       pushUndo();
       state.title = tpl.title;
       state.tree = normalizeTree(tpl.tree());
-      state.automation = []; state.reactions = []; state.lesson = [];
+      state.automation = []; state.reactions = []; state.lesson = []; state.voices = []; state.effects = [];
       const leaves = flattenLeaves();
       state.sel = leaves.length ? leaves[0].panelPath : 'r';
       syncCodeFromTree();

@@ -500,6 +500,23 @@ function validateSpec(spec) {
       }
     });
   }
+  const voices = [].concat(spec.voice ? [spec.voice] : [], Array.isArray(spec.voices) ? spec.voices : []);
+  voices.forEach((/** @type {any} */ v, /** @type {number} */ i) => {
+    if (!v || (typeof v !== 'object' && typeof v !== 'string')) {
+      errors.push({ path: 'voice[' + i + ']', message: 'voice must be voice_patch(...) or voice_spl(...)' });
+    }
+  });
+  const inserts = (window.S88D && Array.isArray(window.S88D.INSERTS)) ? window.S88D.INSERTS.filter((/** @type {string} */ n) => n && n !== 'OFF') : [];
+  const effects = [].concat(spec.effect ? [spec.effect] : [], Array.isArray(spec.effects) ? spec.effects : []);
+  effects.forEach((/** @type {any} */ ef, /** @type {number} */ i) => {
+    if (!ef || typeof ef !== 'object') {
+      errors.push({ path: 'effect[' + i + ']', message: 'effect must be effect_insert(...) or effect_spl(...)' });
+    } else if (ef.type && inserts.length && !inserts.includes(String(ef.type).toUpperCase())) {
+      const raw = String(ef.type);
+      const hint = closestMatch(raw, inserts);
+      errors.push({ path: 'effect[' + i + '].type', message: 'unknown insert effect "' + raw + '"' + (hint ? ' — did you mean "' + hint + '"?' : ''), fix: hint || 'TAPE', bad: raw });
+    }
+  });
   return { ok: errors.length === 0, errors };
 }
 
@@ -915,6 +932,11 @@ function llmSpec() {
     'Studio State (declare state: { key: val } on room; interpolate with {state.key}): act_set(key, val), act_toggle(key), act_cycle(key, [v0, v1])',
     'Undo-Safe Song-Writing Actions: act_write_note(track, step, midi, dur, vel), act_write_chord(prog, degree, quality), act_write_auto(target, bar, val, curve), act_clear_pat(track), act_commit_grid(key, track, notes), act_evolve_grid(key, rows, cols)',
     '',
+    '## All-in-One Instrument & Effect Cartridges (Optional room fields)',
+    '- voice: voice_patch(track, preset_or_empty, cutoff_0_1, res_0_1, drive_0_1, space_0_1) | voice_spl(track, title, dsp_spl_code)',
+    '- effect: effect_insert(track, "TAPE"|"VINYL"|"ECHO"|"PING-PONG"|"DRIVE"|"FILTER"|"CRUSHER"|"CHORUS"|"FLANGER"|"VHS"|"TRANCE GATE"|"RING MOD"|"WAH", mix_0_100, [p0, p1, p2, p3]) | effect_spl(track, title, effect_spl_code)',
+    '- Multiple tracks: voices: [...], effects: [...]',
+    '',
     '## Golden Example (Copy This Structure)',
     '```spl',
     '# @title DUB DROP LAB',
@@ -939,6 +961,68 @@ function llmSpec() {
     '}',
     '```',
   ].join('\n');
+}
+
+// ======================================================================= ALL-IN-ONE INSTRUMENT & EFFECT CARTRIDGE LOADER
+/** Apply embedded voice/voices and effect/effects definitions from an SDK studio cartridge
+ * @param {any} room @returns {Promise<{ voices: number, effects: number }>} */
+async function applyCartridgeSound(room) {
+  let appliedVoices = 0, appliedEffects = 0;
+  if (!room || typeof room !== 'object' || !M.song || !Array.isArray(M.song.tracks)) return { voices: 0, effects: 0 };
+  const voices = [].concat(room.voice ? [room.voice] : [], Array.isArray(room.voices) ? room.voices : []);
+  for (const raw of voices) {
+    if (!raw) continue;
+    const v = typeof raw === 'string' ? { track: room.track | 0, preset: raw } : raw;
+    const ti = clamp((v.track != null ? v.track : (room.track | 0)) | 0, 0, Math.max(0, M.song.tracks.length - 1));
+    if (A.selectTrack) A.selectTrack(ti);
+    if (v.preset && C.can('preset.load', { for: 'voice', name: String(v.preset), t: ti })) {
+      await C.exec('preset.load', { for: 'voice', name: String(v.preset), t: ti });
+    }
+    if (v.spl && typeof v.spl === 'string' && A.splRun) {
+      try { await A.splRun(v.spl); } catch (e) { /* keep studio open */ }
+    }
+    /** @type {[string, string][]} */
+    const map = [['cutoff', 'cutoff'], ['res', 'res'], ['drive', 'drive'], ['fenv', 'fenv'], ['glide', 'glide'], ['width', 'width'], ['space', 'send'], ['send', 'send'], ['level', 'level'], ['pan', 'pan']];
+    for (const [k, p] of map) {
+      if (v[k] != null) paramApply({ track: ti, param: p }, clamp(Number(v[k]), 0, 1));
+    }
+    appliedVoices++;
+  }
+  const effects = [].concat(room.effect ? [room.effect] : [], Array.isArray(room.effects) ? room.effects : []);
+  const D = window.S88D;
+  for (const ef of effects) {
+    if (!ef || typeof ef !== 'object') continue;
+    const ti = clamp((ef.track != null ? ef.track : (room.track | 0)) | 0, 0, Math.max(0, M.song.tracks.length - 1));
+    if (A.selectTrack) A.selectTrack(ti);
+    if (ef.spl && typeof ef.spl === 'string' && A.splRun) {
+      try { await A.splRun(ef.spl); appliedEffects++; } catch (e) { /* keep studio open */ }
+      continue;
+    }
+    const typeName = String(ef.type || '').toUpperCase();
+    if (!typeName || !D || !Array.isArray(D.INSERTS) || !D.INSERTS.includes(typeName)) continue;
+    const tr = M.song.tracks[ti];
+    const list = A.inserts ? A.inserts(tr) : (tr && Array.isArray(tr.inserts) ? tr.inserts : []);
+    let slot = list.findIndex((/** @type {any} */ x) => x && String(x.type || '').toUpperCase() === typeName);
+    if (slot < 0 && C.can('insert.add', { t: ti, type: typeName })) {
+      C.exec('insert.add', { t: ti, type: typeName });
+      const list2 = A.inserts ? A.inserts(M.song.tracks[ti]) : [];
+      slot = Math.max(0, list2.length - 1);
+    }
+    if (slot >= 0) {
+      if (ef.mix != null && C.can('insert.mix', { t: ti, slot, value: clamp(Math.round(Number(ef.mix)), 0, 100) })) {
+        C.exec('insert.mix', { t: ti, slot, value: clamp(Math.round(Number(ef.mix)), 0, 100) });
+      }
+      if (Array.isArray(ef.params)) {
+        ef.params.forEach((/** @type {number} */ pv, /** @type {number} */ k) => {
+          if (pv == null) return;
+          const val = clamp(Math.round(Number(pv)), 0, 100);
+          if (C.can('insert.param', { t: ti, slot, k, value: val })) C.exec('insert.param', { t: ti, slot, k, value: val });
+        });
+      }
+      appliedEffects++;
+    }
+  }
+  return { voices: appliedVoices, effects: appliedEffects };
 }
 
 // ======================================================================= SHAREABLE URL & STUDIO FLOPPY PNG CARTRIDGE
@@ -1037,6 +1121,7 @@ A.roomKinds.sdk = {
       if (k >= 0) C.exec('song.tuning', { value: k });
     }
     if (room.kit) { A.selectTrack(0); await C.exec('preset.load', { for: 'kit', name: String(room.kit) }); }
+    await applyCartridgeSound(room);
     if (room.automation && Array.isArray(room.automation) && AA.auto) {
       for (const def of room.automation) {
         if (def && def.target && Array.isArray(def.points)) AA.auto.seedLane(def);
@@ -1070,6 +1155,7 @@ AA.sdk = {
   toggleGridCell,
   evolveGrid,
   commitGrid,
+  applyCartridgeSound,
   targetKey,
   resolveText,
   paramGet,

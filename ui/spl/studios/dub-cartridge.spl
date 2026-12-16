@@ -1,0 +1,77 @@
+# @title DUB CARTRIDGE
+# @about All-in-one SPL cartridge: embedded Track 2 dub synth patch, TAPE echo insert, chord stabs, tape throw, XY orb, automation, mixer & coach.
+# @icon studioEast
+use "sdk"
+
+let room = {
+  title: "DUB CARTRIDGE",
+  surface: "sdk",
+  keep_song: true,
+  track: 1,
+  state: { throw: false, chord: "Cm" },
+  voices: [
+    voice_patch(1, "", 0.44, 0.56, 0.34, 0.72)
+  ],
+  effects: [
+    effect_insert(1, "TAPE", 58, [62, 54, 46, 50])
+  ],
+  layout: split_vw([
+    jam_bar(),
+    split_hw([
+      panel_col("DUB CONSOLE · {state.chord}", "amber", canvas_view("DUB CONSOLE", [
+        draw_text(0.04, 0.08, "CARTRIDGE: VOICE + TAPE FX · {state.chord}", "amber"),
+        pad_rect(0.04, 0.16, 0.21, 0.20, "Cm", "mB", act_all([
+          act_set("chord", "Cm"),
+          act_chord(1, [48, 55, 60, 63], 102),
+          act_write_chord(0, 0, "min")
+        ])),
+        pad_rect(0.28, 0.16, 0.21, 0.20, "Fm", "mP", act_all([
+          act_set("chord", "Fm"),
+          act_chord(1, [53, 60, 65, 68], 102),
+          act_write_chord(0, 3, "min")
+        ])),
+        pad_rect(0.52, 0.16, 0.21, 0.20, "Gm", "mG", act_all([
+          act_set("chord", "Gm"),
+          act_chord(1, [55, 62, 67, 70], 102),
+          act_write_chord(0, 4, "min")
+        ])),
+        pad_rect(0.76, 0.16, 0.20, 0.20, "Bb", "amber", act_all([
+          act_set("chord", "Bb"),
+          act_chord(1, [58, 62, 65, 70], 102),
+          act_write_chord(0, 6, "maj")
+        ])),
+        pad_toggle(0.04, 0.41, 0.44, 0.14, "TAPE THROW", "rec", "throw", act_param(track_knob(1, "send", "SPACE"), 0.92)),
+        pad_rect(0.52, 0.41, 0.44, 0.14, "STAMP SWEEP", "play", act_all([
+          act_write_auto(track_knob(1, "cutoff", "FILTER"), 4, 0.88, "exp"),
+          act_param(track_knob(1, "cutoff", "FILTER"), 0.82)
+        ])),
+        draw_ring(0.50, 0.77, 0.18, "mB"),
+        draw_text(0.04, 0.63, "DRAG ORB: FILTER X / SPACE Y", "g6"),
+        drag_dot(track_knob(1, "cutoff", "FILTER"), track_knob(1, "send", "SPACE"), "DUB ORB", "amber")
+      ])),
+      split_vw([
+        panel_col("SONG FORM & FILTER SWEEP", "mB", split_vw([
+          song_form(),
+          auto_lane(track_knob(1, "cutoff", "FILTER"))
+        ], [1, 2])),
+        panel_col("DUB MIXER", "play", mixer_strip([0, 1, 2, 3]))
+      ], [3, 2])
+    ], [5, 4])
+  ], [1, 13]),
+  automation: [
+    auto_curve(track_knob(1, "cutoff", "FILTER"), [
+      pt(0, 0.44, "smooth"),
+      pt(4, 0.82, "exp"),
+      pt(8, 0.36, "linear")
+    ])
+  ],
+  reactions: [
+    on_chord("minor", track_knob(1, "send", "SPACE"), 0.78),
+    on_beat_euclid(5, 16, 0, 42, 84)
+  ],
+  lesson: [
+    sdk_step("Strike a dub chord stab (Cm / Fm / Gm / Bb)", "Tap any chord pad in the DUB CONSOLE to fire the voiced synth through TAPE echo.", {played: true}),
+    sdk_step("Stamp an arrangement filter sweep (3+ points)", "Click STAMP SWEEP or drag points in the FILTER SWEEP lane.", {auto_points: 3}),
+    sdk_step("Push filter cutoff past 70% on the Dub Orb", "Drag the amber DUB ORB to the right or press STAMP SWEEP.", {param: "cutoff", track: 1, min: 0.7})
+  ]
+}

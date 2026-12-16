@@ -331,3 +331,21 @@ end
 def on_beat_action(every, action)
   return {on: "beat", every: every, action: action}
 end
+
+# ---- All-in-One Instrument & Effect Cartridge Definitions
+
+def voice_patch(track, preset, cutoff, res, drive, space)
+  return {track: track, preset: preset, cutoff: cutoff, res: res, drive: drive, space: space}
+end
+
+def voice_spl(track, title, code)
+  return {track: track, title: title, spl: code}
+end
+
+def effect_insert(track, kind, mix, params)
+  return {track: track, type: kind, mix: mix, params: params}
+end
+
+def effect_spl(track, title, code)
+  return {track: track, title: title, spl: code}
+end

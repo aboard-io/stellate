@@ -503,6 +503,11 @@ LO.add({ key: 'studios', name: 'STUDIOS', icon: 'folder', tab: 'more', hi: 'stud
           : (hasIssues ? st.codeIssues.length + ' ISSUE(S): ' + st.codeIssues[0].message : 'OK · 0 ERRORS · LIVE PREVIEW SYNCED');
         brows.push(
           { row: [
+            btn('sdk.builder.generate', { idea: 'dub tonnetz with tape delay and mixer' }, 'GEN DUB', null, { primary: true }),
+            btn('sdk.builder.generate', { idea: 'cellular game of life with vinyl lofi' }, 'GEN LIFE', null),
+            btn('sdk.builder.generate', { idea: 'acid pendulum with drive and filter sweep' }, 'GEN ACID', null),
+          ] },
+          { row: [
             btn('sdk.builder.codeApply', {}, 'APPLY', null, { primary: true }),
             btn('sdk.builder.autofix', {}, 'AUTO-FIX', null, { col: hasIssues ? 'amber' : undefined, ink: hasIssues ? 'ink' : undefined }),
             btn('sdk.builder.prompt', {}, 'PROMPT', null),

@@ -773,5 +773,90 @@ module.exports = (H, assert) => {
       A.setSong(JSON.stringify(start)); H.page('studios'); H.frames(1);
     }
   };
+  T['studios: All-in-One Instrument/FX Cartridges & Describe a Studio Live Generator (dub-cartridge, voice_patch, effect_insert, offline composer, BYOK config)'] = async () => {
+    const G = window.S88G, B = A.sdkBuilder, sdk = A.sdk, start = V.clone(M.song), look0 = G.look;
+    try {
+      // 1. Validator checks invalid insert effect type and suggests closest DSP-88 insert
+      const badFx = sdk.validateSpec({
+        title: 'BAD FX', surface: 'sdk',
+        layout: { kind: 'note_editor', track: 1 },
+        effects: [{ track: 1, type: 'TAPEE', mix: 50 }],
+      });
+      assert(!badFx.ok && badFx.errors.some(e => /TAPE/.test(e.message)), 'validateSpec flags invalid insert type TAPEE and suggests TAPE');
+      assert(sdk.llmSpec().includes('voice_patch(') && sdk.llmSpec().includes('effect_insert('), 'llmSpec documents voice_patch and effect_insert cartridges');
+
+      // 2. Flagship DUB CARTRIDGE studio: opens cleanly on PIXEL, MODERN, LO-RES and mounts embedded voice + TAPE insert FX
+      for (const look of ['pixel', 'smooth']) {
+        G.setLook(look, false); H.frames(1);
+        await C.exec('room.open', { name: 'dub-cartridge' }); await settle(); H.frames(2);
+        assert.strictEqual(A.room()?.surface, 'sdk', 'dub-cartridge opens as surface: sdk (' + look + ')');
+        const tr1 = M.song.tracks[1];
+        const ins1 = A.inserts ? A.inserts(tr1) : (tr1 && tr1.inserts) || [];
+        const tapeIns = ins1.find(s => String(s && s.type || '').toUpperCase() === 'TAPE');
+        assert(tapeIns && tapeIns.mix === 58, 'dub-cartridge automatically mounted TAPE insert (mix 58) onto Track 2 (' + look + ')');
+        assert(Math.abs(sdk.paramGet({ track: 1, param: 'cutoff' }).value - 0.44) < 0.08, 'dub-cartridge applied voice_patch cutoff to Track 2');
+        lints('sdk:dub-cartridge:' + look);
+        if (look === 'smooth') {
+          // Lossless Builder round-trip + Floppy PNG preserves voices & effects
+          C.exec('sdk.builder', { fromRoom: 1 }); H.frames(2);
+          assert(B.state.voices.length === 1 && B.state.effects.length === 1, 'Studio Builder captures voices and effects from open cartridge');
+          const rt = B.toSPL();
+          assert(rt.includes('voice_patch(') && rt.includes('effect_insert(') && rt.includes('"TAPE"'), 'Builder toSPL serializes voices and effects losslessly');
+          const png = await sdk.encodeFloppy('DUB CART', rt);
+          const dec = sdk.decodeFloppy(png);
+          assert(dec && dec.source === rt, 'Floppy PNG round-trips full voiced + FX cartridge');
+          C.exec('sdk.builder.close'); H.frames(1);
+        } else {
+          C.exec('room.leave'); await settle(); H.frames(1);
+        }
+      }
+      C.exec('view.lores', { on: 1 }); H.frames(1);
+      await C.exec('room.open', { name: 'dub-cartridge' }); await settle(); H.frames(2);
+      lints('sdk:dub-cartridge:lores');
+      C.exec('room.leave'); await settle();
+      C.exec('view.lores', { on: 0 }); H.frames(1);
+
+      // 3. In-app "Describe a Studio" Live Generator (offline composer + UI controls across PIXEL, MODERN, LO-RES)
+      B.setLlmConfig({ endpoint: '', apiKey: '', model: '' });
+      for (const look of ['pixel', 'smooth']) {
+        G.setLook(look, false); H.frames(1);
+        C.exec('sdk.builder', { template: 'BLANK', mode: 'code' }); H.frames(2);
+        assert(H.hit('sb.code.idea') && H.hit('sb.code.gen'), 'Describe a Studio input and GEN button present (' + look + ')');
+        await C.exec('sdk.builder.generate', { idea: 'dub tonnetz with filter sweep and mixer' }); await settle(); H.frames(2);
+        assert.strictEqual(B.state.codeError, '', 'generated dub tonnetz compiles with 0 syntax errors (' + look + ')');
+        assert.strictEqual(B.state.codeIssues.length, 0, 'generated dub tonnetz validates with 0 SDK issues (' + look + ')');
+        assert(B.state.codeSrc.includes('voice_patch(') && B.state.codeSrc.includes('effect_insert('), 'generated studio includes embedded voice_patch + effect_insert');
+        assert(B.state.codeSrc.includes('pad_tri(') && B.state.codeSrc.includes('auto_lane('), 'generated studio includes requested Tonnetz + filter sweep');
+        assert.strictEqual(B.state.genSource, 'offline', 'zero-key offline composer powered generation');
+        lints('sdk-builder:generate:dub:' + look);
+        C.exec('sdk.builder.close'); H.frames(1);
+      }
+
+      // Generate cellular Game of Life + vinyl cartridge and verify Mobile LO-RES
+      C.exec('view.lores', { on: 1 }); H.frames(1);
+      C.exec('sdk.builder', { template: 'BLANK', mode: 'code' }); H.frames(2);
+      await C.exec('sdk.builder.generate', { idea: 'cellular game of life with vinyl lofi' }); await settle(); H.frames(2);
+      assert.strictEqual(B.state.codeIssues.length, 0, 'generated Game of Life vinyl studio has 0 issues');
+      assert(B.state.codeSrc.includes('step_grid(') && B.state.codeSrc.includes('"VINYL"'), 'generated Game of Life includes step_grid and VINYL insert');
+      lints('sdk-builder:generate:life:lores');
+
+      // 4. BYOK / Ollama LLM config save + status + clear
+      C.exec('sdk.builder.llmConfig', { endpoint: 'http://localhost:11434/v1/chat/completions', model: 'qwen2.5-coder' });
+      assert.strictEqual(B.getLlmConfig().model, 'qwen2.5-coder', 'sdk.builder.llmConfig saves endpoint & model');
+      C.exec('sdk.builder.llmConfig', {});
+      C.exec('sdk.builder.llmConfig', { endpoint: '', apiKey: '', model: '' });
+      assert.strictEqual(B.getLlmConfig().endpoint, '', 'sdk.builder.llmConfig clears endpoint cleanly');
+      C.exec('sdk.builder.close'); H.frames(1);
+      const par = V.lo.parity();
+      assert.deepStrictEqual(par.missing.filter(id => /^sdk\./.test(id)), [], 'LO-RES parity: sdk.builder.generate & llmConfig covered');
+    } finally {
+      if (B) B.setLlmConfig({ endpoint: '', apiKey: '', model: '' });
+      if (B && B.state.active) B.closeBuilder();
+      if (A.room && A.room()) C.exec('room.leave');
+      C.exec('view.lores', { on: 0 }); G.setLook(look0 || 'pixel', false);
+      A.setSong(JSON.stringify(start)); H.page('studios'); H.frames(1);
+    }
+  };
   return T;
 };
+

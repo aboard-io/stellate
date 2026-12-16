@@ -497,29 +497,50 @@ function drawCodePlayground(B, body) {
   const left = { x: cols[0][0], y: body.y, w: cols[0][1], h: body.h };
   const right = { x: cols[1][0], y: body.y, w: cols[1][1], h: body.h };
 
-  // LEFT: Live SPL Playground Editor + Auto-Fix + Prompt + Paste + Diagnostics
+  // LEFT: Live SPL Playground Editor + Describe-a-Studio Bar + Auto-Fix + Prompt + Paste + Diagnostics
   const inner = K.Panel(left.x, left.y, left.w, left.h, 'SPL PLAYGROUND · ' + st.title.slice(0, 18), { own: 'amber' });
   const ix = inner.x, iy = inner.y, iw = inner.w, ih = inner.h;
+
+  // Row 0: Natural-language "Describe a Studio" Live Generator Bar
+  const genCols = K.cols(ix, iw, ['1fr', 56], 4);
+  K.textField('sb.code.idea', genCols[0][0], iy, genCols[0][1], K.H, {
+    cmd: 'sdk.builder.generate',
+    upper: false,
+    allowEmpty: true,
+    elide: true,
+    max: 140,
+    font: 'small',
+    placeholder: 'Describe a studio (dub tonnetz, tape, mixer)…',
+    tip: 'Describe any studio in plain English — press Enter or GEN to build live SPL',
+    get: () => st.idea || '',
+    set: (/** @type {string} */ v) => { st.idea = v; C.exec('sdk.builder.generate', { idea: v }); },
+  });
+  K.button('sb.code.gen', genCols[1][0], iy, genCols[1][1], K.H, {
+    cmd: 'sdk.builder.generate', args: {}, label: st.genBusy ? '...' : 'GEN', icon: null, primary: true, font: 'small',
+  });
+
+  // Row 1: APPLY / AUTO-FIX / PROMPT / PASTE
+  const actY = iy + K.H + 4;
   const actCols = K.cols(ix, iw, ['1fr', '1fr', '1fr', '1fr'], 4);
   const hasIssues = st.codeIssues && st.codeIssues.length > 0;
-  K.button('sb.code.apply', actCols[0][0], iy, actCols[0][1], K.H, {
+  K.button('sb.code.apply', actCols[0][0], actY, actCols[0][1], K.H, {
     cmd: 'sdk.builder.codeApply', args: {}, label: 'APPLY', icon: null, primary: true, font: 'small',
   });
-  K.button('sb.code.fix', actCols[1][0], iy, actCols[1][1], K.H, {
+  K.button('sb.code.fix', actCols[1][0], actY, actCols[1][1], K.H, {
     cmd: 'sdk.builder.autofix', args: {}, label: hasIssues ? 'FIX (' + st.codeIssues.length + ')' : 'AUTO-FIX', icon: null,
     col: hasIssues ? 'amber' : undefined, ink: hasIssues ? 'ink' : undefined, on: hasIssues, font: 'small',
   });
-  K.button('sb.code.prompt', actCols[2][0], iy, actCols[2][1], K.H, {
+  K.button('sb.code.prompt', actCols[2][0], actY, actCols[2][1], K.H, {
     cmd: 'sdk.builder.prompt', args: {}, label: 'PROMPT', icon: null, font: 'small',
   });
-  K.button('sb.code.paste', actCols[3][0], iy, actCols[3][1], K.H, {
+  K.button('sb.code.paste', actCols[3][0], actY, actCols[3][1], K.H, {
     cmd: 'sdk.builder.paste', args: {}, label: 'PASTE', icon: null, font: 'small',
   });
 
-  // Quick Prototype Starter Row
+  // Row 2: Quick Prototype Starter Row
   const starters = ['TONNETZ', 'PENDULUM', 'HARMONY', 'CHIP', 'STAGE'];
   const stCols = K.cols(ix, iw, starters.map(() => '1fr'), 3);
-  const row2y = iy + K.H + 4;
+  const row2y = actY + K.H + 4;
   starters.forEach((name, i) => {
     const on = st.title.includes(name);
     K.button('sb.code.st' + i, stCols[i][0], row2y, stCols[i][1], K.H, {
@@ -551,9 +572,12 @@ function drawCodePlayground(B, body) {
   const diagInk = ok ? 'play' : (st.codeError ? 'white' : 'ink');
   if (smooth) { G.rfill(ix, dy, iw, diagH, 4, diagBg); G.rframe(ix, dy, iw, diagH, 4, ok ? 'play' : diagBg); }
   else { G.fill(ix, dy, iw, diagH, diagBg); G.frame(ix, dy, iw, diagH, ok ? 'play' : 'ink'); }
+  const okTag = st.genSource === 'llm' ? 'OK · LLM GENERATED · LIVE SYNCED'
+    : st.genSource === 'offline' ? 'OK · GENERATED CARTRIDGE · LIVE SYNCED'
+    : 'OK · 0 ERRORS · LIVE PREVIEW SYNCED';
   const msg = st.codeError
     ? 'ERR: ' + st.codeError
-    : (hasIssues ? '! ' + st.codeIssues[0].path + ': ' + st.codeIssues[0].message : 'OK · 0 ERRORS · LIVE PREVIEW SYNCED');
+    : (hasIssues ? '! ' + st.codeIssues[0].path + ': ' + st.codeIssues[0].message : okTag);
   K.elide('sb.code.diag', ix + 6, dy + (diagH >> 1), iw - 12, msg, diagInk, 'small');
 
   // RIGHT: Live interactive studio preview
@@ -575,6 +599,7 @@ function drawSdkBuilder(r) {
     { id: 'sb.save', cmd: 'sdk.builder.save', label: 'SAVE & RUN', icon: 'check', primary: st.mode === 'design' },
     { id: 'sb.leave', cmd: 'sdk.builder.close', label: 'LEAVE', icon: 'left' },
     { id: 'sb.undo', cmd: 'sdk.builder.undo', label: 'UNDO', icon: 'left', more: 'Undo layout edit' },
+    { id: 'sb.llm', cmd: 'sdk.builder.llmConfig', label: 'LLM ENDPOINT', icon: 'pSetup', more: 'BYOK / Ollama LLM endpoint status' },
     { id: 'sb.prompt', cmd: 'sdk.builder.prompt', label: 'LLM PROMPT', icon: 'studyCode', more: 'Copy full LLM Prototyping Prompt' },
     { id: 'sb.paste', cmd: 'sdk.builder.paste', label: 'PASTE SPL', icon: 'open', more: 'Paste SPL from LLM & Run Live' },
     { id: 'sb.autofix', cmd: 'sdk.builder.autofix', label: 'AUTO-FIX', icon: 'check', more: 'Auto-fix SDK validation issues' },

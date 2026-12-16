@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 3212,
+ "count": 3233,
  "strings": [
   {
    "id": "001698d357",
@@ -2301,6 +2301,13 @@
    ]
   },
   {
+   "id": "192b6d2e7f",
+   "text": "Strike a dub chord stab (Cm / Fm / Gm / Bb)",
+   "at": [
+    "studios/dub-cartridge:73 sdk_step(goal)"
+   ]
+  },
+  {
    "id": "192d609bc0",
    "text": "The balanced modulator: carrier times signal, so only their sum and difference are heard. Jacks: CARRIER, SIGNAL;",
    "at": [
@@ -3200,6 +3207,13 @@
    "text": "origin_at: each axis -127 to 127, not ",
    "at": [
     "libraries/cube:423 fail"
+   ]
+  },
+  {
+   "id": "22de51af85",
+   "text": "DRAG ORB: FILTER X / SPACE Y",
+   "at": [
+    "studios/dub-cartridge:49 draw_text(text)"
    ]
   },
   {
@@ -5696,6 +5710,13 @@
    "max": 180
   },
   {
+   "id": "3b87fca732",
+   "text": "STAMP SWEEP",
+   "at": [
+    "studios/dub-cartridge:44 pad_rect(label)"
+   ]
+  },
+  {
    "id": "3b8eaf79ec",
    "text": "Which hand plays the short, galloping notes in the opening?",
    "at": [
@@ -6098,6 +6119,13 @@
    ]
   },
   {
+   "id": "40cdb334a5",
+   "text": "DUB CONSOLE · {state.chord}",
+   "at": [
+    "studios/dub-cartridge:21 panel_col(title)"
+   ]
+  },
+  {
    "id": "40d675ff15",
    "text": "Lip opening on reed",
    "at": [
@@ -6286,6 +6314,13 @@
    "text": "WHY PARALLELS ARE OUT",
    "at": [
     "courses/harmony:80 phase(title)"
+   ]
+  },
+  {
+   "id": "42d85ba848",
+   "text": "DUB CONSOLE",
+   "at": [
+    "studios/dub-cartridge:21 canvas_view(title)"
    ]
   },
   {
@@ -9128,6 +9163,13 @@
    "max": 180
   },
   {
+   "id": "633760f68b",
+   "text": "CARTRIDGE: VOICE + TAPE FX · {state.chord}",
+   "at": [
+    "studios/dub-cartridge:22 draw_text(text)"
+   ]
+  },
+  {
    "id": "6341980783",
    "text": "An envelope is a shape in time, started by each key. Into the cutoff it gives every note a pluck: the bass of a thousand records.",
    "at": [
@@ -9816,6 +9858,9 @@
     "studios/bandstand-live:39 track_knob(label)",
     "studios/bandstand-live:44 track_knob(label)",
     "studios/bandstand-live:47 track_knob(label)",
+    "studios/dub-cartridge:43 track_knob(label)",
+    "studios/dub-cartridge:50 track_knob(label)",
+    "studios/dub-cartridge:69 track_knob(label)",
     "studios/harmony-lab:40 track_knob(label)",
     "studios/pendulum-clock:22 track_knob(label)",
     "studios/perform-desk:23 track_knob(label)",
@@ -14997,6 +15042,15 @@
    "max": 40
   },
   {
+   "id": "a05c152f6e",
+   "text": "DUB CARTRIDGE",
+   "at": [
+    "studios/dub-cartridge:1 @title",
+    "studios/dub-cartridge:7 map:title"
+   ],
+   "max": 40
+  },
+  {
    "id": "a07e90b9ac",
    "text": "Autopan",
    "at": [
@@ -16134,6 +16188,13 @@
    ]
   },
   {
+   "id": "ad2d492fea",
+   "text": "SONG FORM & FILTER SWEEP",
+   "at": [
+    "studios/dub-cartridge:53 panel_col(title)"
+   ]
+  },
+  {
    "id": "ad31af7685",
    "text": "Four grains at once from the last seconds of the track",
    "at": [
@@ -17152,6 +17213,13 @@
    ]
   },
   {
+   "id": "b7e3307f08",
+   "text": "DUB MIXER",
+   "at": [
+    "studios/dub-cartridge:57 panel_col(title)"
+   ]
+  },
+  {
    "id": "b7e5f9ea59",
    "text": "One note per beat.",
    "at": [
@@ -17572,6 +17640,13 @@
    "text": "GRAVEL: a cube of ",
    "at": [
     "examples/cube-gravel:6 say"
+   ]
+  },
+  {
+   "id": "bc3a4adad7",
+   "text": "Fm",
+   "at": [
+    "studios/dub-cartridge:28 pad_rect(label)"
    ]
   },
   {
@@ -18105,6 +18180,13 @@
    "text": " with your hand as it rises and falls.",
    "at": [
     "libraries/genre-ears:29 step(ask)"
+   ]
+  },
+  {
+   "id": "c24c360839",
+   "text": "Cm",
+   "at": [
+    "studios/dub-cartridge:23 pad_rect(label)"
    ]
   },
   {
@@ -18890,6 +18972,13 @@
    "max": 80
   },
   {
+   "id": "cbad5d9569",
+   "text": "Tap any chord pad in the DUB CONSOLE to fire the voiced synth through TAPE echo.",
+   "at": [
+    "studios/dub-cartridge:73 sdk_step(hint)"
+   ]
+  },
+  {
    "id": "cbc054d05c",
    "text": "c2 c2 c3^ c2 ~ c2! eb2 c2 g1 c2 c3^ c2 ~ bb1 c2! g1 c2 c2 c3^ c2 ~ c2! eb2 c2 g1 c2 c3^ c2 ~ bb1 c2! g1 ab1 ab1 ab2^ ab1 ~ ab1! c2 ab1 eb2 ab1 ab2^ ab1 ~ g1 ab1! eb2 bb1 bb1 bb2^ bb1 ~ bb1! d2 bb1 f2 bb1 bb2^ bb1 ~ f1 bb1! c2^",
    "at": [
@@ -18908,6 +18997,13 @@
    "text": "I V vi IV",
    "at": [
     "presets/mangles:45 map:text"
+   ]
+  },
+  {
+   "id": "cbee0b695a",
+   "text": "Push filter cutoff past 70% on the Dub Orb",
+   "at": [
+    "studios/dub-cartridge:75 sdk_step(goal)"
    ]
   },
   {
@@ -19722,6 +19818,13 @@
    ]
   },
   {
+   "id": "d3a480c1e8",
+   "text": "Stamp an arrangement filter sweep (3+ points)",
+   "at": [
+    "studios/dub-cartridge:74 sdk_step(goal)"
+   ]
+  },
+  {
    "id": "d3ebb4d3e8",
    "text": "Add lip vibrato",
    "at": [
@@ -19931,6 +20034,13 @@
    "text": "Tap here for Steps.",
    "at": [
     "tutorials/acid:88 map:touch"
+   ]
+  },
+  {
+   "id": "d57db16889",
+   "text": "Click STAMP SWEEP or drag points in the FILTER SWEEP lane.",
+   "at": [
+    "studios/dub-cartridge:74 sdk_step(hint)"
    ]
   },
   {
@@ -20757,6 +20867,13 @@
    ]
   },
   {
+   "id": "dd5b1ab9c9",
+   "text": "Gm",
+   "at": [
+    "studios/dub-cartridge:33 pad_rect(label)"
+   ]
+  },
+  {
    "id": "dd695797cc",
    "text": "Save a disk picture.",
    "at": [
@@ -21210,6 +21327,13 @@
    ]
   },
   {
+   "id": "e211bb69b3",
+   "text": "TAPE THROW",
+   "at": [
+    "studios/dub-cartridge:43 pad_toggle(label)"
+   ]
+  },
+  {
    "id": "e217aaaa93",
    "text": "corner ",
    "at": [
@@ -21218,6 +21342,14 @@
     "libraries/cube:135 fail",
     "libraries/cube:138 fail"
    ]
+  },
+  {
+   "id": "e23429e3c0",
+   "text": "All-in-one SPL cartridge: embedded Track 2 dub synth patch, TAPE echo insert, chord stabs, tape throw, XY orb, automation, mixer & coach.",
+   "at": [
+    "studios/dub-cartridge:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "e24b4fb193",
@@ -22101,6 +22233,13 @@
    ]
   },
   {
+   "id": "ecefd9afc5",
+   "text": "Bb",
+   "at": [
+    "studios/dub-cartridge:38 pad_rect(label)"
+   ]
+  },
+  {
    "id": "ecf47bd2a4",
    "text": "Mute every part but LEAD. Listen for the end of the cantor's phrase.",
    "at": [
@@ -22186,6 +22325,11 @@
     "studios/bandstand-live:28 track_knob(label)",
     "studios/bandstand-live:33 track_knob(label)",
     "studios/bandstand-live:48 track_knob(label)",
+    "studios/dub-cartridge:45 track_knob(label)",
+    "studios/dub-cartridge:46 track_knob(label)",
+    "studios/dub-cartridge:50 track_knob(label)",
+    "studios/dub-cartridge:55 track_knob(label)",
+    "studios/dub-cartridge:62 track_knob(label)",
     "studios/harmony-lab:40 track_knob(label)",
     "studios/life-sequencer:25 track_knob(label)",
     "studios/life-sequencer:30 track_knob(label)",
@@ -22450,6 +22594,13 @@
    "text": "The bass starts on A. Hear G7 lead to A minor seventh instead of C major.",
    "at": [
     "lessons/home:29 say"
+   ]
+  },
+  {
+   "id": "f0d196da62",
+   "text": "Drag the amber DUB ORB to the right or press STAMP SWEEP.",
+   "at": [
+    "studios/dub-cartridge:75 sdk_step(hint)"
    ]
   },
   {
@@ -23691,6 +23842,13 @@
    "text": "Type route A to follow the signal.",
    "at": [
     "lessons/bell:29 say"
+   ]
+  },
+  {
+   "id": "fe21ad1c6f",
+   "text": "DUB ORB",
+   "at": [
+    "studios/dub-cartridge:50 drag_dot(label)"
    ]
   },
   {
