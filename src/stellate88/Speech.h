@@ -202,6 +202,11 @@ struct PeriodInfo { const class Choir* choir; int singer; double hz, ctlHz, ageM
 using PeriodTapFn = void (*)(void* ctx, const PeriodInfo& p);
 extern PeriodTapFn periodTap;
 extern void* periodTapCtx;
+// Copy synthesis (tools/voice_copy.cpp, docs/VOICE.md): a tool drives the singers with controls measured from a
+// recording, the period's f0 (before the engine's own jitter) and the tract's formants after shapeFrame. Tools only:
+// null in the instrument, one pointer compare a period and a block.
+struct CopyDrive { void* ctx; double (*hz)(void* ctx, double ageMs); void (*frame)(void* ctx, double ageMs, ChoirFrame& F); };
+extern const CopyDrive* copyDrive;
 
 class Choir {
 public:

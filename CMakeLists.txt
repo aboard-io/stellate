@@ -451,6 +451,10 @@ add_executable(s88sing tools/sing_render.cpp)
 target_link_libraries(s88sing PRIVATE s88_engine)
 
 # The formant choir's gain staging: peak and crest per stage, and how linear (build/s88voicegain [ui])
+# Copy synthesis of the sung voice (docs/VOICE.md): recordings analysed and resynthesised, harmonic-plus-noise and through
+# each engine, scored (build/s88voicecopy run <reference dir> <out dir> [ui])
+add_executable(s88voicecopy tools/voice_copy.cpp)
+target_link_libraries(s88voicecopy PRIVATE s88_engine)
 add_executable(s88voicegain tools/voice_gain.cpp)
 target_link_libraries(s88voicegain PRIVATE s88_engine)
 

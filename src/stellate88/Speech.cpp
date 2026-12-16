@@ -211,6 +211,7 @@ float styleInhale(int style, int vt) { return vt >= 0 && vt < 4 ? STYLES[std::cl
 
 PeriodTapFn periodTap = nullptr;
 void* periodTapCtx = nullptr;
+const CopyDrive* copyDrive = nullptr;
 
 void Reso::set(double f, double bw, double sr, bool anti) {
     f = std::min(f, sr * 0.47);
@@ -846,8 +847,9 @@ void Choir::period(Singer& s) {
     const float vibSwing = classicT && !robot ? vibNow : 0.f;
     double f0 = 440.0 * s88m::exp2(semis / 12);
     if (!s.pitchOn) f0 = c.hz * s88m::exp2((s.semis + s.cents / 100) / 12);
+    if (copyDrive != nullptr) f0 = copyDrive->hz(copyDrive->ctx, ageMs);
     const double ctlHz = f0;
-    if (!robot) { // FLUTTER: slow, as a real glottis's period wanders (not the white jitter's period to period)
+    if (!robot && copyDrive == nullptr) { // FLUTTER: slow, as a real glottis's period wanders (not the white jitter's period to period)
         const double tt = ageMs / 1000 + s.flPh;
         f0 *= 1 + FLUTTER * (s88m::sin(2 * PI * 12.7 * tt) + s88m::sin(2 * PI * 7.1 * tt) + s88m::sin(2 * PI * 4.7 * tt));
     }
@@ -1173,6 +1175,7 @@ void Choir::control(int count, const ChoirCtl& ctl) {
         F.lips = lerpf(a.lips, b.lips, k); F.velum = lerpf(a.velum, b.velum, k); F.abd = lerpf(a.abd, b.abd, k);
         if (s.engine == SE_CUBE && c.cube != nullptr) cubeAim(s, F);
         shapeFrame(s, F, k);
+        if (copyDrive != nullptr) copyDrive->frame(copyDrive->ctx, ageMs, F);
         if (s.engine == SE_VOX_ML) {
             s.now = F;
             voxMlFrame(s, F, false);
@@ -1199,6 +1202,7 @@ void Choir::control(int count, const ChoirCtl& ctl) {
                 * s88m::exp2(-std::max(0.f, effortNow - 70) / 30 * 1.5f) * s88m::exp2(-(effortNow - 50) / 50 * RING_EFF);
             // (on the singer's own F3..F5, drawn into their cluster by shapeFrame; each as narrow as a formant, so the band
             // rings through the period as a singer's does)
+            if (copyDrive != nullptr) s.ringG = 0; // (copy synthesis: the measured formants carry the singer's own)
             if (s.ringG > 0) for (int q = 0; q < 3; ++q) s.ringR[q].set(F.f[2 + q], lerpf(RING_BW, 200, rg > 0.2f ? 0.f : twangT), sr);
         }
         if (s.voiced) { // the vowels evened out (run() follows the voiced power)
