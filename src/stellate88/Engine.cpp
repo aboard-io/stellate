@@ -415,8 +415,8 @@ int Engine::noteOn(int t, int note, int vel, int flags, int snd, int u, int ut, 
             return rt0.lastVoice;
         }
     }
-    if (tr.mode != MODE_POLY) {
-        // one voice: a note while one is held (legato) or a slide carries on without starting the
+    if (tr.mode != MODE_POLY || soloBlown(P)) {
+        // one voice (a MONO track, or one blown instrument on any track): a note while one is held (legato) or a slide carries on without starting the
         // envelopes again; ALWAYS glides from any sounding note, LEGATO only between held ones, SLIDE
         // only into notes marked g
         Voice& v = vs[0];
@@ -557,7 +557,7 @@ void Engine::noteOff(int t, int note, int rvel) {
     for (int i = 0; i < numVoices; ++i) {
         Voice& v = voices[size_t(t * numVoices + i)];
         if (!v.on || !v.held) continue;
-        if (tr.mode != MODE_POLY && v.nstack > 1) { // back to the note still held, as a mono synth does
+        if ((tr.mode != MODE_POLY || soloBlown(patchOf(v))) && v.nstack > 1) { // back to the note still held, as a mono synth does
             int w = 0;
             bool gone = false; // one key at a time: the same note struck twice in a row is two entries
             for (int j = 0; j < v.nstack; ++j) { if (!gone && v.stack[j] == note) { gone = true; continue; } v.stack[w++] = v.stack[j]; }
