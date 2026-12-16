@@ -72,6 +72,54 @@ function peakNear(db, b0, r) {
   return { bin: best + Math.max(-0.5, Math.min(0.5, d)), db: bv - 0.25 * (a - c) * d };
 }
 
+// ---- the attack: what is not the partials
+
+export const BURST_HZ = [125, 250, 500, 1000, 2000, 4000, 8000]; // octave bands
+export const BURST_WIN = [[0, 0.015], [0.015, 0.04], [0.04, 0.08]]; // s after the onset
+/**
+ * The attack's residual: the note from 10 ms before its onset to 100 ms after, less its partials, each taken out by
+ * complex demodulation (the signal turned down by the partial's frequency, smoothed over 1.5 of its periods of f1 by
+ * two running means, and the partial so found taken away; twice over, the loudest first). What is left is the pluck's
+ * noise (flesh, nail, pick leaving the string), the body's knock, and whatever of the partials the smoothing could not
+ * follow (the same measure on a render leaves the same, so a fit against it is fair). Returns the residual's power in
+ * octave bands (BURST_HZ) in each window of BURST_WIN, dB re a full-scale sine; null for a band too low to see.
+ */
+export function burstOf(x, sr, on, freqs, f1, demod = false) {
+  const pre = Math.round(0.01 * sr), len = Math.round(0.1 * sr) + pre, a0 = on - pre;
+  const r = new Float64Array(len); for (let i = 0; i < len; ++i) { const k = a0 + i; r[i] = k >= 0 && k < x.length ? x[k] : 0; }
+  const L = Math.max(8, Math.min(Math.round(0.03 * sr), Math.round(1.5 * sr / f1))), h = Math.max(1, L >> 1);
+  const box = (v, n) => { const o = new Float64Array(v.length); let s = 0; for (let i = 0; i < v.length; ++i) { s += v[i]; if (i >= n) s -= v[i - n]; o[i] = s / n; }
+    const sh = n >> 1, out = new Float64Array(v.length); for (let i = 0; i < v.length; ++i) out[i] = o[Math.min(v.length - 1, i + sh)]; return out; };
+  const fs = freqs.filter(f => f < 0.45 * sr).slice(0, 600);
+  // (the partials start at the onset: each envelope is smoothed over the samples from the onset on only, the running
+  // means divided by the share of their span that is after it, so a partial that steps in at the onset is followed
+  // and not smeared before it)
+  const u = new Float64Array(len); for (let i = pre; i < len; ++i) u[i] = 1;
+  const us = box(box(u, h), h);
+  // (2026-12-16: the partials' removal leaves more of the render's sharp onset than of a recording's, and a fit against it
+  // chased that: the attack is measured whole, partials and all (demod false). What the partials hold in a band the burst
+  // cannot change; where they are weak, the first 40 ms are the pluck's noise and the knock)
+  for (let pass = 0; pass < (demod ? 2 : 0); ++pass)
+    for (const f of fs) {
+      const w = 2 * Math.PI * f / sr, cr = new Float64Array(len), ci = new Float64Array(len);
+      for (let i = pre; i < len; ++i) { cr[i] = r[i] * Math.cos(w * i); ci[i] = -r[i] * Math.sin(w * i); }
+      const er = box(box(cr, h), h), ei = box(box(ci, h), h);
+      for (let i = pre; i < len; ++i) { const g = us[i] > 0.05 ? 1 / us[i] : 0; r[i] -= 2 * g * (er[i] * Math.cos(w * i) - ei[i] * Math.sin(w * i)); }
+    }
+  return BURST_WIN.map(([t0, t1]) => {
+    const s0 = pre + Math.round(t0 * sr), n = Math.round((t1 - t0) * sr), N = 1 << Math.ceil(Math.log2(Math.max(n, 2048)));
+    const re = new Float64Array(N), im = new Float64Array(N);
+    for (let j = 0; j < n; ++j) re[j] = r[s0 + j] || 0;
+    fft(re, im);
+    return BURST_HZ.map(fc => {
+      const lo = Math.ceil(fc / Math.SQRT2 * N / sr), hi = Math.floor(fc * Math.SQRT2 * N / sr);
+      if (fc * Math.SQRT2 > 0.45 * sr || hi <= lo) return null;
+      let e = 0; for (let b = lo; b <= hi; ++b) e += re[b] * re[b] + im[b] * im[b];
+      return +(10 * Math.log10(2 * e / (N * n) + 1e-20) + 3).toFixed(1); // (the mean power a sample, dB re a full-scale sine)
+    });
+  });
+}
+
 // ---- small fits
 
 /** Least squares line y = a + b x (weights w): { a, b }. */
@@ -215,8 +263,16 @@ export function analyseNote(x, sr, t0, t1, key, { maxN = 40, fmax = 10000, minDu
     }
     fine.push(c ? +(10 * Math.log10(s / c)).toFixed(1) : null);
   }
+  // the attack's residual (burstOf): the found partials, then the rest of the series as the found ones' stiffness has it
+  const freqs = found.map(q => q.f); for (let n = found.length ? found[found.length - 1].n + 1 : 1; n <= 600; ++n) { const f = n * f1 * Math.sqrt(1 + B * n * n); if (f > 0.45 * sr) break; freqs.push(f); }
+  // (its onset found finer: from the first sample over 3 % of the peak back while the signal stands over the noise
+  // before it, 5 ms at most: the partials step in there, and the residual is taken from there)
+  let on2 = on; { let nz = 0, c = 0; for (let i = Math.max(0, on - Math.round(0.03 * sr)); i < on - Math.round(0.006 * sr); ++i) { nz += x[i] * x[i]; ++c; }
+    const thr = Math.max(4 * Math.sqrt(c ? nz / c : 0), pk * 1e-4);
+    for (let i = on; i > on - Math.round(0.005 * sr) && i > 0; --i) { if (Math.abs(x[i - 1]) < thr && Math.abs(x[i - 2] ?? 0) < thr) { on2 = i; break; } on2 = i - 1; } }
+  const burst = burstOf(x, sr, on2, freqs, f1);
   return {
-    fine,
+    fine, burst,
     t0: +(on / sr).toFixed(3), dur: +((a1 - on) / sr).toFixed(2), f1: +f1.toFixed(3), cents: +(1200 * Math.log2(f1 / nominal)).toFixed(1), B: +B.toExponential(3),
     peakDb: +peakDb.toFixed(1), rms05Db: +rms05Db.toFixed(1), floorDb: +(Math.min(...found.map(q => floorAt(q.f)))).toFixed(1),
     parts, // [n, f Hz, L0 dB, s1, s2, r dB, last s, peak dB, fit rms dB]
@@ -243,7 +299,7 @@ export function onsets(x, sr, { jump = 15, gap = 0.35, within = 22 } = {}) {
   return { at: out, floor, top };
 }
 
-function decode(file) {
+export function decode(file) {
   if (!/\.flac$/i.test(file)) return readAudio(readFileSync(file));
   const dir = join(CACHE, 'guitar-wav'); mkdirSync(dir, { recursive: true });
   const out = join(dir, basename(file).replace(/[^A-Za-z0-9#_.-]/g, '_').replace(/\.flac$/i, '.wav'));

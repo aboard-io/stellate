@@ -106,6 +106,12 @@ struct Note {
     float pickY1, pickY2, pickB0, pickA1, pickA2; // (an electric: the coil's resonance as a two-pole low-pass)
     bool pickup;
     int string, fret;           // (for the tests)
+    // the pluck's noise: white noise through octave band-passes (each its own level), under a rise of 0.3 ms and a
+    // fall of burstMs (env1 - env2: from nothing, no step)
+    bool burst;
+    uint32_t nz;                // its dice
+    float bB0[NBURST], bA1[NBURST], bA2[NBURST], bG[NBURST], bS1[NBURST], bS2[NBURST];
+    float env1, env2, mul1, mul2, envEnd;
 };
 static_assert(sizeof(Note) <= sizeof(float) * kind::memLen, "a note fits the operator's memory");
 Note& noteOf(kind::Mem m) { return *reinterpret_cast<Note*>(m.buf); }
@@ -240,7 +246,7 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     float l0 = 0; for (int j = 0; j < n.nM; ++j) l0 += std::fabs(n.zr[j]) + std::fabs(n.zi[j]);
     n.level0 = l0;
     // the release's rise: a raised cosine over the pluck's own time (1 / (2 pi fc), at least 0.15 ms)
-    const double riseS = std::max(0.00015, 1 / (2 * PI * fc));
+    const double riseS = std::clamp(std::max(P.riseK, 0.1) / (2 * PI * fc), 0.00015, 0.004); // (a release takes a few ms at most)
     n.rampStep = float(1 / (riseS * c.sr)); n.ramp = 0;
     n.dcA = float(s88m::exp(-2 * PI * 10 / c.sr));
     n.landLen = std::max(1, int(P.relMs * 1e-3 * c.sr));
@@ -251,6 +257,28 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     if (n.pickup) {
         const double w = 2 * PI * std::min(P.pickHz, 0.4 * c.sr) / c.sr, r = s88m::exp(-w / (2 * P.pickQ));
         n.pickA1 = float(2 * r * s88m::cos(w)); n.pickA2 = float(-r * r); n.pickB0 = float(1 - 2 * r * s88m::cos(w) + r * r);
+    }
+    // the pluck's noise: each band's level against the note's, the dynamic's, and PICK's tilt (a nail or a pick is
+    // brighter: +-3 dB an octave about 1 kHz at its ends)
+    n.burst = false;
+    if (P.burstDb[0] > -150 || P.burstDb[NBURST - 1] > -150) {
+        const double bd = dyn(P.burstDyn), tilt = (pick - 0.5) * 6;
+        n.nz = (c.seed ? c.seed : 1u) * 747796405u | 1u;
+        for (int k = 0; k < NBURST; ++k) {
+            const double fc = 125 * s88m::pow(2.0, k), w = 2 * PI * std::min(fc, 0.4 * c.sr) / c.sr, al = s88m::sin(w) / (2 * 1.41421356);
+            const double a0 = 1 + al;
+            n.bB0[k] = float(al / a0); n.bA1[k] = float(2 * s88m::cos(w) / a0); n.bA2[k] = float(-(1 - al) / a0);
+            // (white noise of unit variance through it: power pi/2 * bandwidth / Nyquist; scaled so the band holds the
+            // power a sine of the band's level would)
+            const double frac = (PI / 2) * (fc / 1.41421356) / (c.sr / 2), lvl = P.burstDb[k] + bd + tilt * (k - 3);
+            n.bG[k] = fc < 0.45 * c.sr && lvl > -150 ? float(amp * s88m::pow(10.0, lvl / 20) / std::sqrt(2 * frac)) : 0.f;
+            n.bS1[k] = n.bS2[k] = 0;
+            if (n.bG[k] != 0) n.burst = true;
+        }
+        n.env1 = n.env2 = 1;
+        n.mul1 = float(s88m::exp(-1 / (std::max(0.5, P.burstMs) * 1e-3 * c.sr)));
+        n.mul2 = float(s88m::exp(-1 / (0.0003 * c.sr)));
+        n.envEnd = 1e-4f;
     }
     n.at = n.nOut = 0;
 }
@@ -274,6 +302,20 @@ void render(Note& n) {
         const float* a = acc[t];
         float y = ((a[0] + a[1]) + (a[2] + a[3])) + ((a[4] + a[5]) + (a[6] + a[7]));
         if (n.ramp < 1) { const float g = 0.5f - 0.5f * float(s88m::cos(PI * n.ramp)); y *= g; n.ramp = std::min(1.f, n.ramp + n.rampStep); }
+        if (n.burst) {
+            n.nz ^= n.nz << 13; n.nz ^= n.nz >> 17; n.nz ^= n.nz << 5;
+            const float w = float(int32_t(n.nz)) * (1.f / 2147483648.f) * 1.7320508f; // (uniform, unit variance)
+            float b = 0;
+            for (int k = 0; k < NBURST; ++k) { // (band-pass, transposed direct form II: b1 0, b2 -b0)
+                const float o = n.bB0[k] * w + n.bS1[k];
+                n.bS1[k] = n.bA1[k] * o + n.bS2[k];
+                n.bS2[k] = -n.bB0[k] * w + n.bA2[k] * o;
+                b += n.bG[k] * o;
+            }
+            y += b * (n.env1 - n.env2);
+            n.env1 *= n.mul1; n.env2 *= n.mul2;
+            if (n.env1 < n.envEnd) n.burst = false;
+        }
         if (n.pickup) { const float p = n.pickB0 * y + n.pickA1 * n.pickY1 + n.pickA2 * n.pickY2; n.pickY2 = n.pickY1; n.pickY1 = kind::snap0(p); y = p; }
         const float hp = y - n.dcX + n.dcA * n.dcY; n.dcX = y; n.dcY = kind::snap0(hp);
         out[t] = std::isfinite(hp) ? kind::clip(hp, -4, 4) : 0.f;
