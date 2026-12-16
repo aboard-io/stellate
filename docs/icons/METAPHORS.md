@@ -128,7 +128,7 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `rename` | 12, 24 | a name field and the text cursor: type a new name | prog.rename, prog.set.rename, design.genre.type, design.genre.prog.rename, design.genre.tune.rename, design.genre.beat.rename, ... |
 | `check` | 12, 24 | a green tick: done | audio.selectAll, course.mark, course.check, design.text, mix.abForget, loop.keep, ... |
 | `power` | 12, 24 | the power switch sign: on and off | group.eqOn, pad.eqOn, mix.eqOn, lane.on, mangle.bypass, morph.on, ... |
-| `gear` | 12, 24 | a steel cog: settings | kit:1505, dialog title (kit) |
+| `gear` | 12, 24 | a steel cog: settings | kit:1506, dialog title (kit) |
 | `link` | 12, 16, 24 | two links of a chain: joined | prog.lay, design:17, design.dsp, design.wire, design.use, design.rackTake, ... |
 | `random` | 12, 24 | two arrows crossing: shuffled | form.wander, chip.wander, prog.wander, design.genre.wander, mix.wander, insert.wander, ... |
 | `dice` | 12, 24 | a die showing five: at random | vid.boxRandom, course.cantus, design.genre.reseed, band.dice, band.any, band.another, ... |
@@ -176,8 +176,8 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `mixReverbLast` | 12, 24 | a fading series of reflections at the end of the chain | fx.reverbLast |
 | `mixPre` | 12, 24 | a send above the fader, independent of level | desk:230 |
 | `mixPost` | 12, 24 | a send below the fader, following level | desk:230 |
-| `mixMute` | 12, 24 | a crossed speaker to mute a strip | group.mute, shell:35, track.mute, cell.pad, pad.mute, kit:1030 |
-| `mixSolo` | 12, 24 | headphones for hearing a track or group with the other solos | group.solo, shell:35, track.solo, pad.solo, kit:1031 |
+| `mixMute` | 12, 24 | a crossed speaker to mute a strip | group.mute, shell:35, track.mute, cell.pad, pad.mute, kit:1031 |
+| `mixSolo` | 12, 24 | headphones for hearing a track or group with the other solos | group.solo, shell:35, track.solo, pad.solo, kit:1032 |
 | `mixSidechain` | 12, 24 | an arrow entering the top of an effect in the signal path | insert.key, drawn in v-mix, effects/duck.spl |
 | `mixThrough` | 12, 24 | a signal passing through an active effect | desk:71, insert.bypass |
 | `mixBypass` | 12, 24 | a path around a bypassed effect | insert.bypass, v-mix:30 |
@@ -226,8 +226,8 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `noteHit` | 12, 24 | a drum pad struck by a stick | desk:74, dnb.put, dnb.note, drum.hit |
 | `noteVelocity` | 12, 24 | three rising bars for the strength of a hit | sel.velocity, drum.velocity, step.velocity |
 | `noteTie` | 12, 24 | two steps held together under one arc | chord.pedal, step.tie, drawn in v-chords-voices, lo-chords:105, drawn in lo-notes |
-| `noteSlide` | 12, 24 | a glide from a low step to a high one | step.slide, v-notes:993, drawn in lo-notes |
-| `noteAccent` | 12, 24 | an accent mark for a stronger attack | drum.accent, step.accent, v-notes:994, drawn in lo-notes |
+| `noteSlide` | 12, 24 | a glide from a low step to a high one | step.slide, v-notes:994, drawn in lo-notes |
+| `noteAccent` | 12, 24 | an accent mark for a stronger attack | drum.accent, step.accent, v-notes:995, drawn in lo-notes |
 | `noteAccentAll` | 12, 24 | one accent across every pad on a step | drum.accentStep, drawn in v-notes |
 | `noteEmphasis` | 12, 24 | an accent above the tallest of three velocity bars | panels/accent.spl |
 | `noteDrift` | 12, 24 | two rows of beats with the second row sliding to the right | panels/drift.spl |
@@ -295,7 +295,7 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `pMix` | 12, 16, 24, 32 | three faders: the mixer | design:16, mix.view, spl:2052, v-design:36, v-design:51, v-design:885, ... |
 | `pPerform` | 12, 16, 24, 32 | four drum pads, one lit: play it live | page play, view.lores |
 | `pBand` | 12, 16, 24, 32 | a chart of the stars: the band, Stellate | design.genre.open, design.genre.fromSong, design:15, design.tool, room.genre, page band, ... |
-| `pFiles` | 12, 16, 24, 32 | a box of floppy disks: your songs | menu.song, page files, main:818 |
+| `pFiles` | 12, 16, 24, 32 | a box of floppy disks: your songs | menu.song, page files, main:819 |
 | `mPOLY` | 12, 16, 24 | a keyboard lit blue: a poly track, chords (the piano keys of NOTES, in blue) | desk:73, desk:251, track.add, track.addPreset, track.mode, defs table, ... |
 | `mMONO` | 12, 16, 24 | one note with its flag: a mono line | track.add, track.mode, defs table, track header (v-arrange), track header (v-mix), track header (lo-play), ... |
 | `mDRUMS` | 12, 16, 24 | a snare drum: a drum track | arrange:99, drum.pad, sample.toKit, menu.pads, track.add, track.addPreset, ... |
@@ -343,6 +343,7 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `T_WIND` | 12, 16, 24, 32 | a saxophone: a reed on a cone, blown | fm.wide, op.kind, operator card (v-sound), lo-sound:235 |
 | `T_BRASS` | 12, 16, 24, 32 | a trumpet: a mouthpiece, three valves, a bell | fm.wide, op.kind, operator card (v-sound), lo-sound:235 |
 | `T_BUILT` | 12, 16, 24, 32 | a hammer on a string on a body: an instrument put together from parts | design.instrument, fm.wide, sound.builtGm, sound.builtHybrid, op.kind, operator card (v-sound), ... |
+| `T_GUITAR` | 12, 16, 24, 32 | a guitar standing up: strings plucked over a body, modelled | fm.wide, op.kind, operator card (v-sound), lo-sound:235 |
 
 ## Wavetable tools
 
@@ -498,7 +499,7 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `bt:srom` | 12, 16, 24 | the sample ROM: a cartridge with a sound wave on its label |  |
 | `bt:trom` | 12, 16, 24 | the wavetable ROM: a cartridge with three waves stacked on its label |  |
 | `bt:os` | 12, 16 | DMAOS: the system disk, a blue floppy labelled with the badge |  |
-| `bt:song` | 12, 16 | a song: a red floppy with a note on its label | main:826 |
+| `bt:song` | 12, 16 | a song: a red floppy with a note on its label | main:827 |
 | `bt:sounds` | 12, 16 | the sounds and kits: a row of piano keys |  |
 | `bt:effects` | 12, 16 | the effects: a stomp box, its footswitch and its lamp |  |
 | `bt:grooves` | 12, 16 | the grooves: a grid of steps, some lit |  |

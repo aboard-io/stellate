@@ -1,0 +1,168 @@
+// The guitars modelled (GUITAR: NYLON, STEEL, ELECTRIC, BASS, PICKED BASS, UPRIGHT; src/stellate88/Guitar.cpp, docs/GUITAR.md) through the
+// wasm engine: each model over its whole range (E2 to E6 for the guitars, E1 to G4 for the electric basses, C1 to C4 for the upright) at pp, mf and ff:
+// every sample a number, in tune (the fundamental's own peak against equal temperament), no DC, silent after the
+// release, no click at the note off (tools/wind_measure.mjs releaseClick); louder and brighter played harder; a note
+// repeated is not the same to the sample (the player's hand varies); six notes strummed together stay finite and under
+// full scale; NECK moves a note to a lower string (darker, its comb elsewhere); and what a voice costs against
+// the piano's.
+//   node tests/guitar-model.test.mjs
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { fft, releaseClick } from '../tools/wind_measure.mjs';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const require = createRequire(import.meta.url);
+const S88Engine = require(join(root, 'ui/s88engine.js'));
+const wasmBinary = readFileSync(join(root, 'ui/s88engine.wasm'));
+const patches = JSON.parse(readFileSync(join(root, 'ui/presets/patches.json'), 'utf8'));
+const sr = 48000, block = 128;
+
+/** Plays `notes` ([{t, key, vel, off}], seconds) on a fresh engine with preset `preset`, operator A's fields `op`
+ * changed. Returns the left channel. */
+async function play({ preset, op = {}, notes, secs }) {
+  const m = await S88Engine({ wasmBinary, print() {}, printErr() {} });
+  const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
+  m._s88_init(sr, block);
+  const call = (cmd, ...args) => { const a = str(cmd), b = str(JSON.stringify(args)); m._s88_call(a, b); m._free(a); m._free(b); };
+  const found = patches.find(p => p.name === preset);
+  assert(found, 'a preset named ' + preset);
+  const patch = JSON.parse(JSON.stringify(found.patch));
+  Object.assign(patch.ops[0], op);
+  call('setSong', JSON.stringify({ tracks: [{ patch, midiCh: 1, sends: [0, 0, 0], mode: 0 }] }));
+  const total = Math.ceil(secs * sr / block) * block, out = new Float32Array(total);
+  const ev = [];
+  for (const n of notes) { ev.push([n.t, 0x90, n.key, n.vel ?? 80]); ev.push([n.off, 0x80, n.key, 0]); }
+  ev.sort((a, b) => a[0] - b[0]);
+  for (let i = 0, e = 0; i < total; i += block) {
+    while (e < ev.length && ev[e][0] * sr < i + block) { m._s88_midi(0, ev[e][1], ev[e][2], ev[e][3]); ++e; }
+    m._s88_process(block);
+    const p = m._s88_out_left() >> 2;
+    out.set(m.HEAPF32.subarray(p, p + block), i);
+  }
+  return out;
+}
+const hz = key => 440 * 2 ** ((key - 69) / 12);
+const rmsDb = (x, a, b) => { let s = 0; const i0 = Math.round(a * sr), i1 = Math.min(x.length, Math.round(b * sr)); for (let i = i0; i < i1; ++i) s += x[i] * x[i]; return 10 * Math.log10(s / Math.max(1, i1 - i0) + 1e-30); };
+const peakOf = x => x.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
+// the fundamental's frequency: the spectrum's peak near the key over 0.1..1.1 s (a Hann window, 2^17 points, the peak's
+// bin and its neighbours fitted with a parabola), in cents from equal temperament
+function centsOf(x, key) {
+  const a = Math.round(0.1 * sr), n = Math.round(1.0 * sr), N = 1 << 17, re = new Float64Array(N), im = new Float64Array(N);
+  for (let i = 0; i < n; ++i) re[i] = x[a + i] * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / (n - 1)));
+  fft(re, im);
+  const db = i => 10 * Math.log10(re[i] * re[i] + im[i] * im[i] + 1e-30), bin = sr / N, c = hz(key) / bin;
+  let best = Math.round(c);
+  for (let i = Math.round(c * 0.97); i <= Math.round(c * 1.03); ++i) if (db(i) > db(best)) best = i;
+  const l = db(best - 1), m = db(best), r = db(best + 1), d = 0.5 * (l - r) / (l - 2 * m + r);
+  return 1200 * Math.log2((best + d) * bin / hz(key));
+}
+// the spectral centroid over 0.05..0.5 s (Hz)
+function centroid(x) {
+  const a = Math.round(0.05 * sr), N = 1 << 15, re = new Float64Array(N), im = new Float64Array(N);
+  for (let i = 0; i < N && a + i < x.length; ++i) re[i] = x[a + i] * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / (N - 1)));
+  fft(re, im);
+  let s = 0, w = 0; for (let i = 1; i < N / 2; ++i) { const p = re[i] * re[i] + im[i] * im[i]; s += p * i * sr / N; w += p; }
+  return s / w;
+}
+const results = [];
+const check = (what, ok, detail) => { results.push([(ok ? '' : 'FAIL ') + what, detail]); if (!process.env.SOFT) assert(ok, `${what}: ${detail}`); };
+const MODELS = [['MODEL NYLON GUITAR', 40, 88], ['MODEL STEEL GUITAR', 40, 88], ['MODEL ELECTRIC GUITAR', 40, 88], ['MODEL ELECTRIC BASS', 28, 67], ['MODEL PICKED BASS', 28, 67], ['MODEL UPRIGHT BASS', 24, 60]];
+const DYN = [['pp', 33], ['mf', 80], ['ff', 112]];
+
+// 1. The whole range at three dynamics: finite, in tune, no DC, silent after the release, under full scale
+for (const [preset, lo, hi] of MODELS) {
+  let worst = [0, 0], nan = 0, dc = 0, loud = 0, tail = -999, n = 0, peak = 0;
+  for (let key = lo; key <= hi; key += 3) for (const [dyn, vel] of DYN) {
+    const x = await play({ preset, notes: [{ t: 0, key, vel, off: 1.2 }], secs: 2.2 });
+    ++n;
+    if (!x.every(Number.isFinite)) ++nan;
+    const pk = peakOf(x); peak = Math.max(peak, pk);
+    if (pk >= 1) ++loud;
+    let mean = 0; for (const v of x) mean += v; mean /= x.length;
+    if (Math.abs(mean) > 1e-3 * pk) ++dc;
+    const c = centsOf(x, key);
+    if (Math.abs(c) > Math.abs(worst[0])) worst = [c, key];
+    tail = Math.max(tail, rmsDb(x, 2.0, 2.2) - 20 * Math.log10(pk));
+  }
+  const name = preset.slice(6);
+  check(name + ': finite', nan === 0, `${n} notes, ${nan} with a sample not a number`);
+  check(name + ': under full scale', loud === 0, `the loudest peak ${peak.toFixed(3)}`);
+  check(name + ': no DC', dc === 0, `${dc} of ${n} notes with a mean over 1/1000 of the peak`);
+  check(name + ': in tune', Math.abs(worst[0]) < 3, `the worst ${worst[0].toFixed(2)} cents (key ${worst[1]}), ${n} notes`);
+  check(name + ': silent after the release', tail < -80, `the loudest 0.8 s after a note off: ${tail.toFixed(1)} dB under the note's peak`);
+}
+
+// 2. Harder is louder and brighter
+for (const [preset, lo, hi] of MODELS) {
+  const key = Math.round((lo + hi) / 2) - 6, got = [];
+  for (const [, vel] of DYN) { const x = await play({ preset, notes: [{ t: 0, key, vel, off: 1 }], secs: 1.2 }); got.push([rmsDb(x, 0, 0.5), centroid(x)]); }
+  check(preset.slice(6) + ': louder and brighter played harder', got[0][0] < got[1][0] && got[1][0] < got[2][0] && got[0][1] < got[2][1],
+    got.map(([l, c], i) => `${DYN[i][0]} ${l.toFixed(1)} dB ${c.toFixed(0)} Hz`).join(', '));
+}
+
+// 3. No click at the note off: a long note, a short one and one let go 30 ms in, at pp, mf and ff, in the middle of
+// each model's range and low in it, measured as the winds are (tools/wind_measure.mjs releaseClick: the sharpest corner
+// of the wave after the note off, and its share over 5 kHz, each against the note's own while it sounded). The bound:
+// 6 dB on each, as the winds' and the brass's
+{
+  const worst = [];
+  for (const [preset, lo, hi] of MODELS) for (const key of [lo + 5, Math.round((lo + hi) / 2)]) {
+    const got = {};
+    for (const [dyn, vel] of DYN) for (const [len, off] of [['long', 1.2], ['short', 0.3], ['inattack', 0.03]]) {
+      const x = await play({ preset, notes: [{ t: 0, key, vel, off }], secs: off + 0.6 });
+      const c = releaseClick(x, sr, { tOff: off, ref: got[dyn + 'long'] });
+      got[dyn + len] = c;
+      if (c) worst.push([`${preset.slice(6)} ${key} ${dyn} ${len}`, c.jumpDb, c.riseDb > -20 ? c.hfDb : -99]);
+      if (c && process.env.REL_DEBUG) console.log(preset, key, dyn, len, c.jumpDb, c.hfDb, c.riseDb, c.decayMs);
+    }
+  }
+  const wj = worst.reduce((a, b) => (b[1] > a[1] ? b : a)), wh = worst.reduce((a, b) => (b[2] > a[2] ? b : a));
+  check('no click at the release', wj[1] < 6 && wh[2] < 6, `${worst.length} releases, the sharpest corner ${wj[1]} dB (${wj[0]}), the most highs ${wh[2]} dB (${wh[0]})`);
+}
+
+// 4. A note repeated is not the same twice (the seed varies the hand: level, the pluck's place and corner, the angle)
+for (const [preset, lo, hi] of MODELS) {
+  const key = Math.round((lo + hi) / 2), x = await play({ preset, notes: [{ t: 0, key, off: 0.5 }, { t: 1, key, off: 1.5 }], secs: 2 });
+  const a = x.subarray(0, Math.round(0.4 * sr)), b = x.subarray(sr, sr + Math.round(0.4 * sr));
+  let same = 0, diff = 0; for (let i = 0; i < a.length; ++i) { if (a[i] === b[i]) ++same; diff += (a[i] - b[i]) ** 2; }
+  const rel = 10 * Math.log10(diff / a.reduce((s, v) => s + v * v, 0));
+  check(preset.slice(6) + ': a repeated note varies', same < a.length / 2 && rel > -60 && rel < 0, `the second against the first: ${rel.toFixed(1)} dB of difference`);
+}
+
+// 5. Six strings strummed: E major and G major, down 15 ms apart, ff: finite, under full scale, silent after
+for (const preset of ['MODEL NYLON GUITAR', 'MODEL STEEL GUITAR', 'MODEL ELECTRIC GUITAR']) {
+  for (const chord of [[40, 47, 52, 56, 59, 64], [43, 47, 50, 55, 59, 67]]) {
+    const x = await play({ preset, notes: chord.map((key, i) => ({ t: 0.015 * i, key, vel: 112, off: 2 })), secs: 3 });
+    const pk = peakOf(x);
+    check(`${preset.slice(6)}: six strings at once (${chord.join(' ')})`, x.every(Number.isFinite) && pk < 1 && rmsDb(x, 2.8, 3) - 20 * Math.log10(pk) < -80,
+      `peak ${pk.toFixed(3)}, ${(rmsDb(x, 2.8, 3) - 20 * Math.log10(pk)).toFixed(1)} dB 0.8 s after`);
+  }
+}
+
+// 6. NECK: up the neck a note moves to a lower string, thicker and darker (the same pitch)
+{
+  const x0 = await play({ preset: 'MODEL STEEL GUITAR', notes: [{ t: 0, key: 64, vel: 80, off: 1 }], secs: 1.2 });
+  const x1 = await play({ preset: 'MODEL STEEL GUITAR', op: { posZ: 100 }, notes: [{ t: 0, key: 64, vel: 80, off: 1 }], secs: 1.2 });
+  const c0 = centroid(x0), c1 = centroid(x1);
+  check('NECK: up the neck is darker', c1 < c0 && Math.abs(centsOf(x1, 64)) < 3, `E4 open ${c0.toFixed(0)} Hz, up the neck ${c1.toFixed(0)} Hz, ${centsOf(x1, 64).toFixed(2)} cents`);
+}
+
+// 7. The cost of a voice, against the piano's (the wasm, this machine; reported: a busy machine reads high)
+{
+  const cost = async (preset, key) => {
+    const t0 = process.hrtime.bigint();
+    await play({ preset, notes: [{ t: 0, key, vel: 80, off: 9.5 }], secs: 10 });
+    const t1 = process.hrtime.bigint();
+    await play({ preset, notes: [], secs: 10 });
+    return Number(t1 - t0 - (process.hrtime.bigint() - t1)) / (10 * sr); // (ns a sample, the empty engine's taken off)
+  };
+  const piano = await cost('MODEL GRAND', 52), got = [];
+  for (const [preset, lo] of MODELS) got.push([preset.slice(6), await cost(preset, lo + 12)]);
+  results.push(['cost', `ns a sample a voice (a held note, 10 s): ${got.map(([n, c]) => `${n} ${c.toFixed(0)}`).join(', ')}; MODEL GRAND ${piano.toFixed(0)}`]);
+  assert(got.every(([, c]) => c < 2 * Math.max(piano, 20)), 'a guitar costs no more than twice the piano');
+}
+
+for (const [what, detail] of results) console.log(`ok  ${what}: ${detail}`);

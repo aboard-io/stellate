@@ -148,6 +148,7 @@ extern const Model FM4_CLEAN, FM4_VINTAGE;                                   // 
 extern const Model GRAND, UNA_CORDA, GRAND_2, GRAND_3;                                   // Piano.cpp (docs/PIANO.md)
 extern const Model SAX_SOPRANO, SAX_ALTO, SAX_TENOR, SAX_BARITONE;         // Reed.cpp (WIND)
 extern const Model BRASS_TRUMPET, BRASS_FLUGEL, BRASS_TROMBONE, BRASS_HORN, BRASS_TUBA; // Brass.cpp (BRASS)
+extern const Model GUITAR_NYLON, GUITAR_STEEL, GUITAR_ELECTRIC, GUITAR_BASS, GUITAR_PICKED, GUITAR_UPRIGHT; // Guitar.cpp (GUITAR, docs/GUITAR.md)
 #define S88_BUILT_COUNT_ONE(name) +1
 extern const Model BUILT_MODELS[0 S88_BUILT_MODEL_NAMES(S88_BUILT_COUNT_ONE)]; // BuiltKind.cpp (BUILT): one a shipped instrument
 #undef S88_BUILT_COUNT_ONE

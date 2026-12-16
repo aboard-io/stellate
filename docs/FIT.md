@@ -438,6 +438,15 @@ onto this one:
 5. **A description** `tools/fit/instruments/piano.mjs`: the recordings in `/Users/ford/dev/stellate-ref/piano-iowa`,
    named by note and dynamic as the winds are.
 
+## 8. The guitars
+
+The guitars (`Guitar.cpp`, `tools/guitar_measure.mjs`, `tools/guitar_fit.mjs`, `docs/GUITAR.md`) have their own fitter
+too: this one's loss is a sustained wind's, and a plucked string's linear parts (each partial's inharmonicity, decays
+and level at the pluck) are read off the recordings and solved by least squares, not searched. Its judge renders every
+recorded note before (the literature's values) and after, and ships a fit only when the held-out notes improve.
+Six instruments, each fitted and accepted 2026-12-16: NYLON, STEEL, ELECTRIC, BASS (fingered), PICKED BASS, UPRIGHT
+(a double bass plucked); held-out loss before and after in `docs/GUITAR.md` 4.
+
 ## Sources
 
 - N. Hansen, "The CMA Evolution Strategy: A Tutorial", arXiv:1604.00772, 2016. The search.
