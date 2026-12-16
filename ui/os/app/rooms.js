@@ -290,12 +290,12 @@ A.roomTiles = () => {
   for (const c of /** @type {any} */ (A).playStudios || []) {
     out.push({ id: c.id, kind: 'play', title: String(c.title).toUpperCase(), about: String(c.about || ''), icon: String(c.icon || 'piano'), tag: 'PLAY' });
   }
+  for (const id of A.splStudios || []) { const m = meta(id); out.push({ id, kind: 'loop', title: String(m.title || id).toUpperCase(), about: String(m.about || ''), icon: String(m.icon || 'studioAcid'), tag: 'LOOPS' }); }
   for (const id of A.splRooms || []) { const m = meta(id); out.push({ id, kind: 'room', title: String(m.title || id).toUpperCase(), about: String(m.about || ''), icon: String(m.icon || 'studioEast'), tag: 'LESSON' }); }
   for (const id of Object.keys(mine)) {
     const head = (/** @type {string} */ k) => { const m = new RegExp('^#\\s*@' + k + '\\s+(.*)$', 'm').exec(mine[id]); return m ? m[1].trim() : ''; };
     out.push({ id, kind: 'room', title: (head('title') || id).toUpperCase(), about: head('about'), icon: head('icon') || 'studioEast', tag: 'MINE' });
   }
-  for (const id of A.splStudios || []) { const m = meta(id); out.push({ id, kind: 'loop', title: String(m.title || id).toUpperCase(), about: String(m.about || ''), icon: String(m.icon || 'studioAcid'), tag: 'LOOPS' }); }
   for (const c of A.editorStudios || []) {
     const dup = out.some(t => t.id === c.id);
     out.push({ id: c.id, kind: 'editor', title: String(c.title).toUpperCase() + (dup ? ' LAB' : ''), about: String(c.about || ''), icon: String(c.icon), tag: 'TOOLS' });
@@ -508,6 +508,30 @@ const meter = (text, at, lo, hi, ok) => { const c01 = (/** @type {number} */ v) 
 A.roomMeter = meter; A.roomCount = count;
 A.roomScore = () => { const s = A.roomStep(); return s && s.check ? score(s.check) : null; };
 A.roomMet = () => { const s = A.roomStep(); return !!s && met(s.check || (s.phase ? { passes: true } : undefined)); };
+/** Contextual coaching hint for any tutorial room (knobs, meters, cables, band parts, or counts) */
+/** @type {any} */ (A).roomCoachHint = () => {
+  if (!spec || !U.room.id || U.room.phase !== 'do' || U.room.finished || U.room.won) return '';
+  if (U.room.coach === 'off') return '';
+  const st = A.roomStep(), c = st && st.check;
+  if (!c) return '';
+  const sc = score(c);
+  if (sc && !sc.ok) {
+    const span = sc.lo < 1 || sc.hi < 1;
+    if (span) {
+      if (sc.at < sc.lo) return 'COACH: Raise higher toward the highlighted target band.';
+      if (sc.at > sc.hi) return 'COACH: Lower back into the highlighted target band.';
+    } else if (U.room.touches >= 2 && sc.need > sc.have) {
+      return 'COACH: ' + (sc.need - sc.have) + ' more ' + sc.word.toLowerCase() + ' to reach the goal.';
+    }
+  }
+  if (c.cable && U.room.touches >= 2) return 'COACH: Drag a patch cable from ' + c.cable[0] + ' to ' + c.cable[1] + '.';
+  if (c.fits) {
+    const fitR = fit(String(c.fits[0]), c.fits[1] | 0);
+    const miss = fitR.says.find(l => l.startsWith('· '));
+    if (miss) return 'COACH: Try fixing — ' + miss.slice(2).toLowerCase() + '.';
+  }
+  return '';
+};
 
 // every command run while it is your turn is a touch; the keys you play are counted (the check `played`)
 C.watchers.push((/** @type {string} */ id, /** @type {CommandArgs} */ a) => {

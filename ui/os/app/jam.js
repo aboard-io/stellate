@@ -314,12 +314,26 @@ function waitIce(conn) {
   });
 }
 
+/** Start or stop playback locally and broadcast transport sync to all connected jam peers */
+function syncPlay() {
+  const next = !A.playing();
+  if (next) C.exec('transport.loop');
+  else C.exec('transport.stop');
+  if (J.connected) {
+    sendRaw({ t: 'transport', playing: next });
+    pushLog((next ? 'Started' : 'Stopped') + ' synced playback for room ' + J.room);
+    Host.say(next ? 'JAM: Synced PLAY sent to room' : 'JAM: Synced STOP sent to room');
+  }
+  return next;
+}
+
 AA.jam = {
   state: J,
   myId,
   join,
   leave,
   syncSong,
+  syncPlay,
   sendNote,
   createOffer,
   acceptCode,
@@ -341,6 +355,10 @@ C.defs('studios', [
     tip: 'Send your current song snapshot to everyone in the jam room',
     when: () => J.connected, whyNot: () => 'Join a jam room first', gen: () => ({}),
     run: () => { syncSong(); } },
+  { id: 'jam.syncPlay', args: {}, label: () => A.playing() ? 'SYNC STOP' : 'SYNC PLAY', icon: 'play',
+    tip: 'Toggle playback and broadcast Play or Stop to every peer in the room',
+    when: () => J.connected, whyNot: () => 'Join a jam room first', gen: () => ({}),
+    run: () => { syncPlay(); } },
   { id: 'jam.name', args: { value: 'str?' }, label: 'SET NAME', icon: 'pencil',
     tip: 'Set your musician nickname shown to other players in the jam',
     when: () => true, gen: () => ({ value: 'ALEX' }),

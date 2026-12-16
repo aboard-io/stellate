@@ -406,8 +406,25 @@ function playStudioRows(id) {
       st.connected ? btn('jam.leave', {}, 'LEAVE JAM', 'stop', { col: 'rec' }) : btn('jam.join', {}, 'START JAM', 'pBand', { primary: true }),
       btn('jam.name', {}, 'SET NAME', 'pencil'),
     ] });
-    if (st.connected) rows.push(btn('jam.sync', {}, 'SYNC SONG TO ROOM', 'ok'));
+    if (st.connected) rows.push({ row: [btn('jam.sync', {}, 'SYNC SONG', 'ok'), btn('jam.syncPlay', {}, A.playing() ? 'SYNC STOP' : 'SYNC PLAY', 'play', { col: 'amber', ink: 'ink' })] });
     rows.push({ row: [btn('jam.offer', {}, 'P2P INVITE', 'link'), btn('jam.accept', {}, 'PASTE CODE', 'import')] });
+    return rows;
+  }
+  if (id === 'subway') {
+    const swSt = ps.subway, sts = api.SUBWAY_STATIONS;
+    rows.push({ head: 'HARMONIC SUBWAY · ' + swSt.line });
+    rows.push({ row: api.SUBWAY_LINES.map((/** @type {{ id: string, col: Colour }} */ l) => btn('play.subwayLine', { line: l.id }, l.id, null, { on: swSt.line === l.id, col: l.col, ink: 'black' })) });
+    for (let i = 0; i < 8; i += 4) rows.push({ row: sts.slice(i, i + 4).map((/** @type {{ id: number, ch: Chord }} */ s) => btn('play.subwayStop', { i: s.id }, H.name(s.ch, M.song), null, { on: swSt.route.includes(s.id), col: 'amber', ink: 'ink' })) });
+    rows.push({ row: [btn('play.subwayCommit', {}, 'COMMIT ROUTE', 'ok', { primary: true }), btn('play.subwayClear', {}, 'CLEAR', 'del')] });
+    return rows;
+  }
+  if (id === 'duet') {
+    const dt = ps.duet;
+    rows.push({ head: 'CALL & RESPONSE · ' + dt.style });
+    rows.push({ row: [0, 1, 2, 3].map(d => btn('play.duetNote', { deg: d }, H.noteName(api.scaleMidi(d, 4), M.song), null)) });
+    rows.push({ row: [4, 5, 6, 7].map(d => btn('play.duetNote', { deg: d }, H.noteName(api.scaleMidi(d, 4), M.song), null)) });
+    rows.push({ row: api.DUET_STYLES.map((/** @type {string} */ s) => btn('play.duetStyle', { style: s }, s, null, { on: dt.style === s, col: 'plus', ink: 'black' })) });
+    rows.push({ row: [btn('play.duetAnswer', {}, 'ANSWER ME', 'play', { primary: true }), btn('play.duetKeep', {}, 'KEEP DUET', 'ok'), btn('play.duetClear', {}, 'NEW', 'new')] });
     return rows;
   }
   // pocket
@@ -435,7 +452,7 @@ function playStudioRows(id) {
 LO.add({ key: 'studios', name: 'STUDIOS', icon: 'folder', tab: 'more', hi: 'studios', tip: 'Open a studio: a play surface, lesson, or tool on the selected track',
   covers: ['room.*', 'course.place', 'dnb.*', 'tape.*', 'lo.melody.*', 'lo.sheet', 'play.*', 'jam.*'],
   views: [{key:'cards',name:'ALL',covers:['studio.put','studio.keys']},
-    {key:'play',name:'PLAY',icon:'piano',tip:'Five playable composing studios'},
+    {key:'play',name:'PLAY',icon:'piano',tip:'Playable composing and jamming studios'},
     ...cards.map(({id,title,icon,about})=>({key:id,name:title,icon,tip:about})),
     ...playCards().map(({id,title,icon,about})=>({key:id,name:title,icon,tip:about,linked:true,parent:'play'}))],
   draw(r, p) {

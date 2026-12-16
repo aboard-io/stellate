@@ -171,22 +171,39 @@ function tabRow() {
   const hx = CR.x + CR.w + 4 - 24; K.button('t.help', hx, y, 24, bh, { cmd: 'help.open', args: { cmd: '' }, label: '', on: U.page === 'help' });
   if (wsMode() === 'lenses') {
     const LENSES = [
-      { key: 'studios', name: 'PLAY', icon: 'studioEast', owns: ['studios', 'dj'] },
-      { key: 'notes', name: 'COMPOSE', icon: 'pPattern', owns: ['notes', 'arrange', 'chords', 'band', 'files'] },
-      { key: 'sound', name: 'SOUND', icon: 'pSound', owns: ['sound', 'mod', 'sample', 'audio', 'design', 'table', 'driver', 'chip'] },
-      { key: 'mix', name: 'MIX & STAGE', icon: 'pMix', owns: ['mix', 'place', 'looper', 'zones'] },
-      { key: 'vid', name: 'VIDEO', icon: 'pVid', owns: ['vid'] },
+      { key: 'studios', name: 'PLAY', icon: 'studioEast', owns: ['studios', 'dj'],
+        subs: [{ key: 'studios', label: 'STUDIOS' }, { key: 'dj', label: 'DJ' }] },
+      { key: 'notes', name: 'COMPOSE', icon: 'pPattern', owns: ['notes', 'arrange', 'chords', 'band', 'files'],
+        subs: [{ key: 'notes', label: 'NOTES' }, { key: 'arrange', label: 'ARRANGE' }, { key: 'chords', label: 'CHORDS' }, { key: 'band', label: 'BAND' }] },
+      { key: 'sound', name: 'SOUND', icon: 'pSound', owns: ['sound', 'mod', 'sample', 'audio', 'design', 'table', 'driver', 'chip'],
+        subs: [{ key: 'sound', label: 'SYNTH' }, { key: 'mod', label: 'MOD' }, { key: 'sample', label: 'SAMPLE' }, { key: 'design', label: 'DESIGN' }] },
+      { key: 'mix', name: 'MIX', icon: 'pMix', owns: ['mix', 'place', 'looper', 'zones'],
+        subs: [{ key: 'mix', label: 'MIXER' }, { key: 'place', label: 'STAGE' }, { key: 'looper', label: 'LOOPER' }, { key: 'zones', label: 'MIDI' }] },
+      { key: 'vid', name: 'VIDEO', icon: 'pVid', owns: ['vid'], subs: [] },
     ];
     const allW = 62, ax = hx - 4 - allW;
     K.menuButton('t.allPages', ax, y, allW, bh, { cmd: 'menu.more', label: 'PAGES', icon: 'more16', menuW: 190,
       tip: 'Jump directly to any classic Stellate 88 page',
       items: () => tabs.map(p => ({ cmd: 'go.' + p.key, label: p.name, icon: p.icon })) });
-    const room = ax - 4 - x, need = LENSES.map(p => Math.ceil(G.tw(p.name, 'ui')) + 28);
-    const pad = Math.max(0, Math.floor((room - need.reduce((a, b) => a + b, 0)) / LENSES.length));
+    const activeLens = LENSES.find(l => l.owns.includes(here)) || LENSES[0];
+    const subs = activeLens.subs || [];
+    const subWs = subs.map(s => Math.max(44, Math.ceil(G.tw(s.label, 'small')) + 12));
+    const subTotal = subs.length ? subWs.reduce((a, b) => a + b, 0) + (subs.length - 1) * 2 + 12 : 0;
+    const room = ax - 4 - x - subTotal;
+    const need = LENSES.map(p => Math.ceil(G.tw(p.name, 'ui')) + 28);
+    const pad = Math.max(0, Math.min(28, Math.floor((room - need.reduce((a, b) => a + b, 0)) / LENSES.length)));
     K.tabs('page', x, y0 + 3, 0, h, LENSES.map((p, i) => ({
       id: 'page.' + p.key, cmd: 'go.' + p.key, label: p.name, icon: p.icon, w: need[i] + pad,
-      on: p.owns.includes(here), tip: C.tipOf('go.' + p.key),
+      on: p === activeLens, tip: C.tipOf('go.' + p.key),
     })), { style: 'page', onCol: sm ? 'mPanelHi' : (V.headerCol || 'g2'), run: 1 });
+    if (subs.length) {
+      let sx = ax - 8 - (subTotal - 12);
+      subs.forEach((s, i) => {
+        const bw = subWs[i], on = U.page === s.key;
+        K.button('lens.sub.' + s.key, sx, y, bw, bh, { cmd: 'go.' + s.key, label: s.label, icon: null, font: 'small', on, col: 'amber', ink: 'ink' });
+        sx += bw + 2;
+      });
+    }
     return;
   }
   const room = hx - 4 - x, need = tabs.map(p => Math.ceil(G.tw(p.name, 'ui')) + 26), pad = Math.max(0, Math.floor((room - need.reduce((a, b) => a + b, 0)) / tabs.length));
@@ -367,7 +384,7 @@ function statusBar() {
   const jamSt = /** @type {any} */ (window.S88App).jam && /** @type {any} */ (window.S88App).jam.state;
   const jamLive = !!(jamSt && jamSt.connected);
   const rightUsed = jamLive ? 364 : 302;
-  K.elide('status', 98 + width, 631, Math.max(80, W - rightUsed - 98 - width), s, fresh ? (sm ? 'rec' : 'recDk') : 'ink', 'ui');
+  K.elide('status', 98 + width, 631, Math.max(80, W - rightUsed - 98 - width), s, fresh ? (sm ? 'amber' : 'recDk') : 'ink', 'ui');
   if (jamLive) {
     const cnt = /** @type {any} */ (window.S88App).jam.peersList().length + 1;
     K.button('status.jam', W - 358, 624, 58, 14, { cmd: 'studio.open', args: { name: 'jam' }, label: 'JAM · ' + cnt, icon: null, font: 'small', on: true, col: 'plus', ink: 'black',

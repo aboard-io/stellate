@@ -190,7 +190,8 @@ function drawBandstand(x, y, w, h, sx, sw) {
       K.elide('ps.bd.c', cx - 32, inner.y + 10, 64, 'STAGE CENTER', 'amber', 'small', 'center');
       K.elide('ps.bd.r', inner.x + inner.w - 54, inner.y + 10, 44, 'RIGHT', 'g8', 'small', 'right');
 
-      // draw each real song track as a draggable musician token
+      // draw each real song track as a draggable musician token (+ live Jam peer presence badges!)
+      const jam = AA.jam, jamPeers = jam && jam.state.connected ? jam.peersList() : [];
       const n = Math.min(8, M.song.tracks.length);
       /** @type {{ t: number, px: number, py: number, rad: number }[]} */ const players = [];
       for (let t = 0; t < n; ++t) {
@@ -216,6 +217,13 @@ function drawBandstand(x, y, w, h, sx, sw) {
         const shortEn = ['--', 'SP', 'PK', 'SO'][en] || 'PK';
         K.elide('ps.bd.e' + t, px - 12, py, 24, shortEn, 'black', 'small', 'center');
         K.elide('ps.bd.n' + t, px - 34, py + rad + 9, 68, tr.name.slice(0, 9), tr.mute ? 'g5' : 'white', 'small', 'center');
+        const here = jamPeers.filter((/** @type {any} */ p) => (p.track | 0) === t);
+        if (here.length) {
+          const tag = here.map((/** @type {any} */ p) => String(p.name || 'PEER').slice(0, 8)).slice(0, 2).join('+');
+          const tw = Math.min(82, Math.ceil(G.tw(tag, 'small')) + 10);
+          G.rfill(px - tw / 2, py - rad - 16, tw, 12, G.look === 'smooth' ? 4 : 0, here[0].color || 'plus');
+          K.elide('ps.bd.jp' + t, px - tw / 2 + 2, py - rad - 10, tw - 4, tag, 'black', 'small', 'center');
+        }
       }
 
       const pickPlayer = (/** @type {number} */ mx, /** @type {number} */ my) => {
@@ -653,12 +661,173 @@ function drawJam(x, y, w, h, sx, sw) {
   K.button('ps.jam.name', cp.x, yy, cp.w, K.H, { cmd: 'jam.name', label: 'NAME: ' + st.name, icon: 'pencil', align: 'left' }); yy += K.ROW;
   if (st.connected) {
     K.button('ps.jam.sync', cp.x, yy, cp.w, K.H, { cmd: 'jam.sync', label: 'SYNC SONG TO ROOM', icon: 'ok' }); yy += K.ROW;
+    K.button('ps.jam.splay', cp.x, yy, cp.w, K.H, { cmd: 'jam.syncPlay', label: A.playing() ? 'SYNC STOP ROOM' : 'SYNC PLAY ROOM', icon: 'play', col: 'amber', ink: 'ink' }); yy += K.ROW;
   }
   K.button('ps.jam.offer', cp.x, yy, cp.w, K.H, { cmd: 'jam.offer', label: 'CREATE P2P INVITE', icon: 'link' }); yy += K.ROW;
   K.button('ps.jam.accept', cp.x, yy, cp.w, K.H, { cmd: 'jam.accept', label: 'PASTE P2P CODE', icon: 'import' }); yy += K.ROW;
   if (yy + K.H <= cp.y + cp.h) {
     K.button('ps.jam.relay', cp.x, yy, cp.w, K.H, { cmd: 'jam.join', args: { mode: 'relay' }, label: 'JOIN WS RELAY', icon: 'pBand' });
   }
+}
+
+// ======================================================================= 7. HARMONIC SUBWAY
+/** @param {number} x @param {number} y @param {number} w @param {number} h @param {number} sx @param {number} sw */
+function drawSubway(x, y, w, h, sx, sw) {
+  const api = ps(), swSt = api.data.subway, stations = api.SUBWAY_STATIONS, lines = api.SUBWAY_LINES, now = K.now();
+
+  K.Canvas('ps.sub.cv', x, y, w, h, {
+    bg: G.look === 'smooth' ? 'mWell' : 'well',
+    draw: inner => {
+      const pxOf = (/** @type {number} */ fx) => inner.x + 28 + fx * Math.max(40, inner.w - 56);
+      const pyOf = (/** @type {number} */ fy) => inner.y + 24 + fy * Math.max(40, inner.h - 56);
+
+      // draw all 4 transit lines
+      for (const ln of lines) {
+        const active = ln.id === swSt.line;
+        for (let k = 0; k < ln.stops.length - 1; ++k) {
+          const a = stations[ln.stops[k]], b = stations[ln.stops[k + 1]];
+          G.line(pxOf(a.x), pyOf(a.y), pxOf(b.x), pyOf(b.y), active ? ln.col : 'g4', active ? 3 : 1);
+        }
+      }
+      // highlight plotted route rails + animated train marker when playing
+      if (swSt.route.length > 1) {
+        for (let k = 0; k < swSt.route.length - 1; ++k) {
+          const a = stations[swSt.route[k]], b = stations[swSt.route[k + 1]];
+          G.line(pxOf(a.x), pyOf(a.y), pxOf(b.x), pyOf(b.y), 'white', 2);
+        }
+        const tIdx = A.playing() ? (Math.floor(now / 1200) % swSt.route.length) : swSt.activeStop % swSt.route.length;
+        const cur = stations[swSt.route[tIdx]];
+        if (cur) G.rframe(pxOf(cur.x) - 31, pyOf(cur.y) - 15, 62, 30, G.look === 'smooth' ? 14 : 0, 'white', 2);
+      }
+
+      // draw chord stations as wide metro pills so extended chord symbols (bVImaj7, IVmaj7) never clip
+      /** @type {{ i: number, px: number, py: number }[]} */ const pts = [];
+      stations.forEach((st, i) => {
+        const px = pxOf(st.x), py = pyOf(st.y), stopPos = swSt.route.indexOf(i);
+        pts.push({ i, px, py });
+        const col = stopPos >= 0 ? 'amber' : 'g6', pw = 54, ph = 22, rad = G.look === 'smooth' ? 11 : 0;
+        G.rfill(px - pw / 2 - 1, py - ph / 2 - 1, pw + 2, ph + 2, rad, 'black');
+        G.rfill(px - pw / 2, py - ph / 2, pw, ph, rad, stopPos >= 0 ? 'amber' : (G.look === 'smooth' ? 'mCard' : 'g3'));
+        G.rframe(px - pw / 2, py - ph / 2, pw, ph, rad, col, 2);
+        const chName = H.name(st.ch, M.song);
+        K.elide('ps.sub.c' + i, px - pw / 2 + 3, py, pw - 6, chName, stopPos >= 0 ? 'black' : 'white', 'small', 'center');
+        K.elide('ps.sub.n' + i, px - 38, py + 19, 76, (stopPos >= 0 ? (stopPos + 1) + ' ' : '') + st.name, stopPos >= 0 ? 'amber' : 'g11', 'small', 'center');
+      });
+
+      K.region(inner.x, inner.y, inner.w, inner.h, {
+        id: 'ps.sub.map', cursor: 'finger', cmd: 'play.subwayStop', args: { i: 0 },
+        tip: 'Click any subway station to hear its chord and add it to your plotted route',
+        click: (mx, my) => {
+          let best = -1, bestD = 34;
+          for (const pt of pts) {
+            const d = Math.hypot(mx - pt.px, my - pt.py);
+            if (d < bestD) { best = pt.i; bestD = d; }
+          }
+          if (best >= 0) C.exec('play.subwayStop', { i: best });
+        },
+      });
+
+      const routeText = swSt.route.length ? swSt.route.map(i => H.name(stations[i].ch, M.song)).join(' → ') : 'EMPTY ROUTE — CLICK STATIONS TO PLOT';
+      K.elide('ps.sub.foot', inner.x + 8, inner.y + inner.h - 10, inner.w - 16, 'ROUTE: ' + routeText, 'amber', 'small');
+    },
+  });
+
+  // right sidebar
+  const sh = songPanel(sx, y, sw, { extra: { id: 'ps.sub.commit', cmd: 'play.subwayCommit', label: 'COMMIT ROUTE', icon: 'ok', primary: true } });
+  const ly = y + sh + 8, lh = Math.max(120, h - sh - 8);
+  const lp = K.Panel(sx, ly, sw, lh, 'TRANSIT LINES', { own: 'amber', icon: 'chord' });
+  let yy = lp.y;
+  lines.forEach(ln => {
+    if (yy + K.H > lp.y + lp.h) return;
+    K.button('ps.sub.l.' + ln.id, lp.x, yy, lp.w, K.H, {
+      cmd: 'play.subwayLine', args: { line: ln.id }, label: ln.label, icon: null, on: swSt.line === ln.id, col: ln.col, ink: 'black', align: 'left',
+    });
+    yy += K.ROW;
+  });
+  yy += 4;
+  if (yy + K.H <= lp.y + lp.h) {
+    K.button('ps.sub.clr', lp.x, yy, lp.w, K.H, { cmd: 'play.subwayClear', label: 'CLEAR ROUTE', icon: 'del' });
+  }
+}
+
+// ======================================================================= 8. CALL & RESPONSE DUET
+/** @param {number} x @param {number} y @param {number} w @param {number} h @param {number} sx @param {number} sw */
+function drawDuet(x, y, w, h, sx, sw) {
+  const api = ps(), dt = api.data.duet;
+  const keysH = 74, cvH = Math.max(110, h - keysH - 8);
+
+  K.Canvas('ps.duet.cv', x, y, w, cvH, {
+    bg: G.look === 'smooth' ? 'mWell' : 'well',
+    draw: inner => {
+      const midX = inner.x + Math.floor(inner.w / 2);
+      G.line(midX, inner.y + 8, midX, inner.y + inner.h - 16, G.look === 'smooth' ? 'mBorder' : 'g4', 1);
+      K.elide('ps.dt.h1', inner.x + 8, inner.y + 12, midX - inner.x - 16, 'BAR 1 · YOUR CALL (' + dt.call.length + ' NOTES)', 'amber', 'ui');
+      K.elide('ps.dt.h2', midX + 8, inner.y + 12, inner.x + inner.w - midX - 16, 'BAR 2 · STELLATE REPLY (' + dt.style + ')', 'plus', 'ui');
+
+      const topY = inner.y + 26, rollH = Math.max(40, inner.h - 46);
+      const drawNotes = (/** @type {{ deg: number, midi: number }[]} */ list, /** @type {number} */ bx, /** @type {number} */ bw, /** @type {Colour} */ col, /** @type {string} */ pfx) => {
+        if (!list.length) {
+          K.elide('ps.dt.em.' + pfx, bx + 8, topY + rollH / 2, bw - 16, 'TAP KEYS BELOW', 'g6', 'small', 'center');
+          return;
+        }
+        const slotW2 = Math.floor((bw - 16) / Math.max(4, list.length));
+        const pillW = Math.max(14, slotW2 - 6);
+        const coords = list.map((nt, i) => ({
+          nx: bx + 8 + i * slotW2,
+          ny: topY + rollH - Math.round((clamp(nt.deg, 0, 9) / 9) * (rollH - 22)) - 18,
+          midi: nt.midi,
+        }));
+        // pass 1: draw connecting contour lines behind note pills
+        for (let i = 1; i < coords.length; ++i) {
+          G.line(coords[i - 1].nx + 2 + pillW / 2, coords[i - 1].ny + 8, coords[i].nx + 2 + pillW / 2, coords[i].ny + 8, col, 2);
+        }
+        // pass 2: draw note pills and crisp labels on top
+        coords.forEach((pt, i) => {
+          G.rfill(pt.nx + 2, pt.ny, pillW, 16, G.look === 'smooth' ? 4 : 0, col);
+          K.elide('ps.dt.' + pfx + i, pt.nx + 2, pt.ny + 8, pillW, H.noteName(pt.midi, M.song), 'black', 'small', 'center');
+        });
+      };
+      drawNotes(dt.call, inner.x, midX - inner.x, 'amber', 'c');
+      drawNotes(dt.answer, midX, inner.x + inner.w - midX, 'plus', 'a');
+      K.elide('ps.dt.foot', inner.x + 8, inner.y + inner.h - 10, inner.w - 16, 'PLAY YOUR PHRASE BELOW, THEN CLICK ANSWER ME TO HEAR STELLATE REPLY', 'g11', 'small');
+    },
+  });
+
+  // interactive 8-note Call scale keyboard below the roll
+  const ky = y + cvH + 8;
+  K.Canvas('ps.duet.keys', x, ky, w, keysH, {
+    bg: G.look === 'smooth' ? 'mWell' : 'well',
+    draw: inner => {
+      const kw = inner.w / 8;
+      for (let d = 0; d < 8; ++d) {
+        const kx = Math.round(inner.x + d * kw), kw1 = Math.round(inner.x + (d + 1) * kw) - kx;
+        const midi = api.scaleMidi(d, 4);
+        G.rfill(kx + 2, inner.y + 4, Math.max(6, kw1 - 4), inner.h - 8, G.look === 'smooth' ? 4 : 0, d === 0 || d === 7 ? 'amber' : (G.look === 'smooth' ? 'mCard' : 'g3'));
+        G.rframe(kx + 2, inner.y + 4, Math.max(6, kw1 - 4), inner.h - 8, G.look === 'smooth' ? 4 : 0, 'amber');
+        K.elide('ps.dt.k' + d, kx + 2, inner.y + inner.h / 2, Math.max(6, kw1 - 4), H.noteName(midi, M.song), d === 0 || d === 7 ? 'black' : 'white', 'title', 'center');
+      }
+      K.region(inner.x, inner.y, inner.w, inner.h, {
+        id: 'ps.dt.strip', cursor: 'finger', cmd: 'play.duetNote', args: { deg: 0 },
+        tip: 'Tap notes to play your Call phrase in key',
+        down: mx => { const deg = clamp(Math.floor((mx - inner.x) / kw), 0, 7); C.exec('play.duetNote', { deg }); },
+      });
+    },
+  });
+
+  // right sidebar
+  const sh = songPanel(sx, y, sw, { extra: { id: 'ps.dt.ans', cmd: 'play.duetAnswer', label: 'ANSWER ME', icon: 'play', primary: true } });
+  const py2 = y + sh + 8, ph2 = Math.max(120, h - sh - 8);
+  const dp = K.Panel(sx, py2, sw, ph2, 'PARTNER STYLE', { own: 'plus', icon: 'mPOLY' });
+  const half = Math.floor((dp.w - 4) / 2);
+  api.DUET_STYLES.forEach((st, i) => {
+    const bx = dp.x + (i % 2) * (half + 4), by = dp.y + Math.floor(i / 2) * K.ROW;
+    K.button('ps.dt.s.' + st, bx, by, i % 2 ? dp.w - half - 4 : half, K.H, {
+      cmd: 'play.duetStyle', args: { style: st }, label: st, icon: null, on: dt.style === st, col: 'plus', ink: 'black',
+    });
+  });
+  let yy = dp.y + 2 * K.ROW + 8;
+  if (yy + K.H <= dp.y + dp.h) { K.button('ps.dt.keep', dp.x, yy, dp.w, K.H, { cmd: 'play.duetKeep', label: 'KEEP DUET IN SONG', icon: 'ok' }); yy += K.ROW; }
+  if (yy + K.H <= dp.y + dp.h) { K.button('ps.dt.clr', dp.x, yy, dp.w, K.H, { cmd: 'play.duetClear', label: 'NEW CALL', icon: 'new' }); }
 }
 
 /** Main entry called from v-studio-tools.js when a Play Studio is open
@@ -670,6 +839,8 @@ function draw(id, x, y, w, h, sx, sw) {
   else if (id === 'garden') drawGarden(x, y, w, h, sx, sw);
   else if (id === 'storyboard') drawStoryboard(x, y, w, h, sx, sw);
   else if (id === 'jam') drawJam(x, y, w, h, sx, sw);
+  else if (id === 'subway') drawSubway(x, y, w, h, sx, sw);
+  else if (id === 'duet') drawDuet(x, y, w, h, sx, sw);
   else drawPocket(x, y, w, h, sx, sw);
 }
 

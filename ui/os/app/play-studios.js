@@ -29,6 +29,12 @@ const PLAY_STUDIOS = [
   { id: 'jam', title: 'JAM ROOM', icon: 'pBand', tag: 'PLAY', editor: 'mix',
     about: 'Live multiuser OST jam: sync song ops across tabs, P2P invites, or relay.',
     say: 'Click START JAM for instant multi-tab sync, or P2P INVITE to jam with a friend across the internet.' },
+  { id: 'subway', title: 'HARMONIC SUBWAY', icon: 'chord', tag: 'PLAY', editor: 'chords',
+    about: 'Plot chord journeys on a transit map; ride colored lines and commit routes.',
+    say: 'Click stations to plot your chord journey, pick a colored transit line, then COMMIT ROUTE to your song.' },
+  { id: 'duet', title: 'CALL & RESPONSE', icon: 'mPOLY', tag: 'PLAY', editor: 'notes',
+    about: 'Play a short phrase and hear Stellate answer back live; stamp duets to song.',
+    say: 'Tap notes on the scale strip to play your Call, then click ANSWER ME to hear Stellate reply in style.' },
 ];
 AA.playStudios = PLAY_STUDIOS;
 
@@ -135,6 +141,27 @@ const POCKET_VOICES = [
 
 const ENERGY_NAMES = ['REST', 'SPARSE', 'POCKET', 'SOLO'];
 
+const SUBWAY_STATIONS = [
+  { id: 0, x: 0.20, y: 0.50, name: 'CENTRAL', ch: { deg: 'I', q: 'MAJ7', inv: 0, beats: 4 } },
+  { id: 1, x: 0.38, y: 0.26, name: 'VELVET', ch: { deg: 'VI', q: 'M7', inv: 0, beats: 4 } },
+  { id: 2, x: 0.56, y: 0.26, name: 'MEADOW', ch: { deg: 'IV', q: 'MAJ7', inv: 0, beats: 4 } },
+  { id: 3, x: 0.78, y: 0.50, name: 'GRAND', ch: { deg: 'V', q: '7', inv: 0, beats: 4 } },
+  { id: 4, x: 0.38, y: 0.74, name: 'BLUE NOTE', ch: { deg: 'II', q: 'M7', inv: 0, beats: 4 } },
+  { id: 5, x: 0.56, y: 0.74, name: 'LANTERN', ch: { deg: 'III', q: 'M7', inv: 0, beats: 4 } },
+  { id: 6, x: 0.20, y: 0.20, name: 'STARLIGHT', ch: { deg: 'bVI', q: 'MAJ7', inv: 0, beats: 4 } },
+  { id: 7, x: 0.78, y: 0.20, name: 'HORIZON', ch: { deg: 'bVII', q: '9', inv: 0, beats: 4 } },
+  { id: 8, x: 0.20, y: 0.80, name: 'MIDNIGHT', ch: { deg: 'IV', q: 'M7', inv: 0, beats: 4 } },
+  { id: 9, x: 0.78, y: 0.80, name: 'SKYLINE', ch: { deg: 'I', q: 'ADD9', inv: 0, beats: 4 } },
+];
+const SUBWAY_LINES = [
+  { id: 'GOLD', label: 'GOLD POP', col: /** @type {Colour} */ ('amber'), stops: [0, 3, 1, 2] },
+  { id: 'BLUE', label: 'BLUE JAZZ', col: /** @type {Colour} */ ('mB'), stops: [4, 3, 0, 1] },
+  { id: 'CORAL', label: 'CORAL FILM', col: /** @type {Colour} */ ('mO'), stops: [0, 6, 7, 9] },
+  { id: 'GREEN', label: 'GREEN LIFT', col: /** @type {Colour} */ ('mG'), stops: [1, 2, 0, 5] },
+];
+
+const DUET_STYLES = ['ECHO', 'ANSWER', 'HARMONY', 'JAZZ'];
+
 const PS = {
   solar: {
     chordIdx: 0,
@@ -184,6 +211,30 @@ const PS = {
     activeAt: 0,
     lastMidi: 60,
     lastY: 0.5,
+  },
+  subway: {
+    line: 'GOLD',
+    route: [0, 3, 1, 2],
+    activeStop: 0,
+    flashAt: 0,
+  },
+  duet: {
+    style: 'ANSWER',
+    /** @type {{ deg: number, midi: number, s: number }[]} */
+    call: [
+      { deg: 0, midi: 60, s: 0 },
+      { deg: 2, midi: 64, s: 2 },
+      { deg: 4, midi: 67, s: 4 },
+      { deg: 3, midi: 65, s: 6 },
+    ],
+    /** @type {{ deg: number, midi: number, s: number }[]} */
+    answer: [
+      { deg: 4, midi: 67, s: 8 },
+      { deg: 2, midi: 64, s: 10 },
+      { deg: 1, midi: 62, s: 12 },
+      { deg: 0, midi: 60, s: 14 },
+    ],
+    answeringAt: 0,
   },
 };
 
@@ -414,11 +465,34 @@ function pocketPlay(idx, ny) {
   }
 }
 
+/** Compose a stylized musical response to the player's Call phrase */
+function buildDuetAnswer() {
+  const call = PS.duet.call.length ? PS.duet.call : [{ deg: 0, midi: scaleMidi(0, 4), s: 0 }, { deg: 2, midi: scaleMidi(2, 4), s: 2 }, { deg: 4, midi: scaleMidi(4, 4), s: 4 }];
+  const st = PS.duet.style;
+  /** @type {{ deg: number, midi: number, s: number }[]} */
+  const ans = call.map((n, i) => {
+    const last = i === call.length - 1;
+    let deg = n.deg;
+    if (st === 'ECHO') deg = last ? 0 : n.deg + (i % 2 ? 1 : 0);
+    else if (st === 'ANSWER') deg = last ? 0 : clamp(6 - n.deg, 0, 7);
+    else if (st === 'HARMONY') deg = clamp(n.deg + 2, 0, 9);
+    else deg = last ? (call[0].deg === 0 ? 4 : 0) : clamp(call[call.length - 1 - i].deg + (i % 2 ? 1 : -1), 0, 8);
+    return { deg, midi: scaleMidi(deg, 4), s: 8 + Math.min(7, n.s) };
+  });
+  PS.duet.answer = ans;
+  PS.duet.answeringAt = Date.now();
+  return ans;
+}
+
 AA.playState = {
   data: PS,
   WEATHERS,
   POCKET_VOICES,
   ENERGY_NAMES,
+  SUBWAY_STATIONS,
+  SUBWAY_LINES,
+  DUET_STYLES,
+  buildDuetAnswer,
   ensurePlayReady,
   ensureChords,
   chordMidis,
@@ -689,5 +763,86 @@ C.defs('studios', [
     when: (c, a) => Math.abs(a.d | 0) === 1,
     gen: () => ({ d: 1 }),
     run: (c, a) => { PS.pocket.oct = clamp(PS.pocket.oct + (a.d < 0 ? -1 : 1), -2, 2); Host.say('OCTAVE ' + (PS.pocket.oct >= 0 ? '+' : '') + PS.pocket.oct); } },
+  { id: 'play.subwayStop', args: { i: 'int' }, label: (c, a) => (SUBWAY_STATIONS[a.i | 0] || SUBWAY_STATIONS[0]).name, icon: 'chord',
+    tip: 'Hear this chord station and add it to your Harmonic Subway route',
+    when: (c, a) => !!SUBWAY_STATIONS[a.i | 0], gen: () => ({ i: 0 }),
+    run: (c, a) => {
+      const i = clamp(a.i | 0, 0, SUBWAY_STATIONS.length - 1), st = SUBWAY_STATIONS[i];
+      if (PS.subway.route.length >= 8) PS.subway.route.shift();
+      PS.subway.route.push(i);
+      PS.subway.activeStop = PS.subway.route.length - 1;
+      PS.subway.flashAt = Date.now();
+      playChord(st.ch);
+      Host.say('STOP ' + PS.subway.route.length + ': ' + st.name + ' (' + H.name(st.ch, M.song) + ')');
+    } },
+  { id: 'play.subwayLine', args: { line: 'str' }, label: (c, a) => String(a.line || 'GOLD').toUpperCase(), icon: 'chord',
+    tip: 'Load a signature transit chord progression line onto the Subway map',
+    when: (c, a) => SUBWAY_LINES.some(l => l.id === String(a.line || '').toUpperCase()),
+    on: (c, a) => PS.subway.line === String(a.line || '').toUpperCase(),
+    gen: () => ({ line: 'GOLD' }),
+    run: (c, a) => {
+      const ln = SUBWAY_LINES.find(l => l.id === String(a.line || '').toUpperCase()) || SUBWAY_LINES[0];
+      PS.subway.line = ln.id;
+      PS.subway.route = ln.stops.slice();
+      PS.subway.activeStop = 0;
+      PS.subway.flashAt = Date.now();
+      playChord(SUBWAY_STATIONS[ln.stops[0]].ch);
+      Host.say(ln.label + ': ' + ln.stops.map(s => H.name(SUBWAY_STATIONS[s].ch, M.song)).join(' → '));
+    } },
+  { id: 'play.subwayClear', args: {}, label: 'CLEAR ROUTE', icon: 'del',
+    tip: 'Clear the plotted Subway chord stops to start a fresh route',
+    when: () => true, gen: () => ({}),
+    run: () => { PS.subway.route = []; PS.subway.activeStop = 0; Host.say('Cleared Subway route'); } },
+  { id: 'play.subwayCommit', args: {}, label: 'COMMIT ROUTE', icon: 'ok',
+    tip: 'Write the plotted Harmonic Subway stops into your song chord sequence',
+    when: () => PS.subway.route.length > 0, gen: () => ({}),
+    run: c => {
+      const chs = PS.subway.route.map(i => Object.assign({}, (SUBWAY_STATIONS[i] || SUBWAY_STATIONS[0]).ch));
+      const progs = c.s.progs && c.s.progs.length ? O.clone(c.s.progs) : [{ name: 'SUBWAY', chords: [] }];
+      progs[0].chords = chs;
+      Host.say('Committed ' + chs.length + '-stop Subway route to song chords');
+      return [O.set(['progs'], progs)];
+    } },
+  { id: 'play.duetNote', args: { deg: 'int' }, label: (c, a) => 'NOTE ' + ((a.deg | 0) + 1), icon: 'piano',
+    tip: 'Play a scale note into your Call phrase',
+    when: (c, a) => (a.deg | 0) >= 0 && (a.deg | 0) <= 12, gen: () => ({ deg: 0 }),
+    run: (c, a) => {
+      const deg = clamp(a.deg | 0, 0, 12), midi = scaleMidi(deg, 4);
+      if (PS.duet.call.length >= 6) PS.duet.call = [];
+      PS.duet.call.push({ deg, midi, s: PS.duet.call.length * 1 });
+      playNote(U.track, midi, 102, 260);
+    } },
+  { id: 'play.duetStyle', args: { style: 'str' }, label: (c, a) => String(a.style || 'ANSWER').toUpperCase(), icon: 'mPOLY',
+    tip: 'Pick how Stellate replies: ECHO, ANSWER, HARMONY, or JAZZ',
+    when: (c, a) => DUET_STYLES.includes(String(a.style || '').toUpperCase()),
+    on: (c, a) => PS.duet.style === String(a.style || '').toUpperCase(),
+    gen: () => ({ style: 'ANSWER' }),
+    run: (c, a) => { PS.duet.style = String(a.style || 'ANSWER').toUpperCase(); buildDuetAnswer(); Host.say('DUET STYLE: ' + PS.duet.style); } },
+  { id: 'play.duetAnswer', args: {}, label: 'ANSWER ME', icon: 'play',
+    tip: 'Hear Stellate improvise a live musical answer to your Call phrase',
+    when: () => true, gen: () => ({}),
+    run: () => {
+      const ans = buildDuetAnswer();
+      const stepMs = Math.round(15000 / (M.song.bpm || 120));
+      ans.forEach((n, i) => setTimeout(() => playNote(U.track, n.midi, 94, Math.max(180, stepMs * 2)), i * stepMs * 2));
+      Host.say('Stellate answered in ' + PS.duet.style + ' style (' + ans.length + ' notes)');
+    } },
+  { id: 'play.duetClear', args: {}, label: 'NEW CALL', icon: 'new',
+    tip: 'Clear your Call phrase to play a fresh idea',
+    when: () => true, gen: () => ({}),
+    run: () => { PS.duet.call = []; PS.duet.answer = []; Host.say('Ready for a new Call phrase'); } },
+  { id: 'play.duetKeep', args: {}, label: 'KEEP DUET', icon: 'ok',
+    tip: 'Stamp both your Call and Stellate\'s Answer into the active track pattern',
+    when: () => { const tr = M.song.tracks[U.track]; return !!tr && tr.mode !== 4; }, gen: () => ({}),
+    run: c => {
+      const t = c.t, tr = c.s.tracks[t], pi = A.patternIndex(t), pat = tr && tr.patterns && tr.patterns[pi];
+      if (!pat) return [];
+      const ans = PS.duet.answer.length ? PS.duet.answer : buildDuetAnswer();
+      const len = pat.len || 16;
+      const notes = PS.duet.call.map((n, i) => ({ s: Math.min(len - 1, i * 2), n: tr.mode === 3 ? (n.deg % 8) : n.midi, l: 2, v: 104 }))
+        .concat(ans.map((n, i) => ({ s: Math.min(len - 1, 8 + i * 2), n: tr.mode === 3 ? (n.deg % 8) : n.midi, l: 2, v: 92 })));
+      Host.say('Stamped ' + notes.length + '-note Call & Response duet onto ' + tr.name);
+      return [O.set(['tracks', t, 'patterns', pi, 'notes'], notes)];
+    } },
 ]);
 })();

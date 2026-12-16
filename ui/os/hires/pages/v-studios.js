@@ -37,7 +37,7 @@ function draw(r) {
   const gx = c.x + 14, gy = c.y + 26, gh = c.h - 30;
   const cols = tiles.length > 25 ? 6 : tiles.length > 16 ? 5 : 4;
   const gap = tiles.length > 25 ? 6 : tiles.length > 16 ? 8 : 12;
-  const th = tiles.length > 25 ? 84 : tiles.length > 16 ? 98 : 118, rowH = th + gap;
+  const th = tiles.length > 25 ? 78 : tiles.length > 16 ? 98 : 118, rowH = th + gap;
   const vis = Math.max(1, Math.floor((gh + gap) / rowH)), rows = Math.max(1, Math.ceil(tiles.length / cols));
   const more = rows > vis, SB = K.SB(), gw = c.w - 28 - (more ? SB + 6 : 0), tw = Math.floor((gw - gap * (cols - 1)) / cols);
   const sc = K.scrolls['st.grid'] = K.scrolls['st.grid'] || { v: 0 };
@@ -528,7 +528,11 @@ function flow(spec, x, y, w, h) {
   K.label('room.goal', tx, y + 40, tw - sw - 8, (k + 1) + '. ' + s.goal.toUpperCase(), 'ink', 'title');
   if (sc) V.roomMeter('room.score', sc, tx + tw - sw, y + 34, sw, false);
   G.wrap(show ? (U.room.said || 'Watch and listen.') : s.ask || '', tw, 'ui').slice(0, 2).forEach((l, i) => K.elide('room.say' + i, tx, y + 60 + i * 13, tw + 2, l, show ? 'g6' : 'ink', 'ui'));
-  praise.forEach((l, i) => K.elide('room.praise' + i, tx, y + h - 8 - (praise.length - i) * 11, tw + 2, l, 'plusDk', 'small'));
+  if (praise.length) praise.forEach((l, i) => K.elide('room.praise' + i, tx, y + h - 8 - (praise.length - i) * 11, tw + 2, l, 'plusDk', 'small'));
+  else if (!show) {
+    const hint = /** @type {any} */ (A).roomCoachHint ? /** @type {any} */ (A).roomCoachHint() : '';
+    if (hint) K.elide('room.coach', tx, y + h - 14, tw + 2, hint, 'select', 'small');
+  }
   if (show) K.label('room.showing', x + w - 140, y + 46, 128, 'WATCH AND LISTEN', 'g6', 'small');
   else {
     const canAB = C.can('room.compare');

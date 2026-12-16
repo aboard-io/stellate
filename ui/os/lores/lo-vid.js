@@ -190,7 +190,7 @@ function setupRows() {
   const m = vid.master(M.song), k = vid.kara(M.song), miss = vid.cartMissing(M.song), ui = /** @type {any} */ (vid.ui()), soc = ui.social || 'OFF';
   return [{ head: 'SOCIAL FORMAT' },
     { row: [['OFF', 'FULL'], ['16:9', '16:9 YT'], ['9:16', '9:16'], ['1:1', '1:1']].map(([f, lab]) => btn('vid.social', { format: f }, lab, null, { on: soc === f, col: 'amber', ink: 'ink' })) },
-    btn('vid.titleCard', {}, 'TITLE CARD OVERLAY', 'vidType', { on: !!ui.titleCard, col: 'amber', ink: 'ink' }),
+    { row: [btn('vid.titleCard', {}, 'TITLE CARD', 'vidType', { on: !!ui.titleCard, col: 'amber', ink: 'ink' }), btn('vid.snapshot', {}, 'SNAPSHOT PNG', 'save', { col: 'play', ink: 'ink' })] },
     { row: [pick('vid.fps', {}, 'RATE'), pick('vid.wide', {}, 'SIZE')] }, pick('vid.screen', {}, 'SCREEN'), pick('vid.aa', {}, 'ANTIALIAS'), pick('vid.pulse', {}, 'PULSE'),
     m.pulse ? bar('vid.depth', {}, 'PULSE DEPTH', 'amber') : null, bar('vid.trails', {}, 'SMEAR', 'amber'), vid.of(M.song).wide ? null : bar('vid.echo', {}, 'STUTTER', 'amber'),
     m.echo && !vid.of(M.song).wide ? bar('vid.echoMix', {}, 'STUTTER MIX', 'amber') : null, bar('vid.scan', {}, 'SCANLINES', 'amber'),
@@ -374,7 +374,7 @@ const VIEWS = /** @type {[string, string, () => any[], string[]][]} */ ([
   ['sequence','STAGE',()=>[],['vid.scrub','vid.place','vid.sel','vid.join','vid.clipLength','vid.mangle']],
   ['chan', 'CREATE', channelRows, ['vid.previewLoop','vid.previewMix','vid.capture','vid.layer','vid.sel', 'vid.gen', 'vid.random', 'vid.preset', 'vid.text', 'vid.font', 'vid.look', 'vid.clip', 'vid.loopA', 'vid.loopB', 'vid.ping', 'vid.knob', 'vid.blend', 'vid.seed', 'vid.speed',
     'motion.layer', 'vid.from', 'vid.env', 'vid.level', 'vid.trig', 'vid.a', 'vid.d', 'vid.s', 'vid.r']],
-  ['setup', 'OUTPUT', setupRows, ['vid.social', 'vid.titleCard', 'vid.fps', 'vid.wide', 'vid.screen', 'vid.aa', 'vid.pulse', 'vid.depth', 'vid.trails', 'vid.echo', 'vid.echoMix', 'vid.scan', 'vid.cart', 'vid.disk', 'vid.kara', 'vid.karaBars', 'vid.karaFrom', 'vid.karaSing', 'vid.render']],
+  ['setup', 'OUTPUT', setupRows, ['vid.social', 'vid.titleCard', 'vid.snapshot', 'vid.fps', 'vid.wide', 'vid.screen', 'vid.aa', 'vid.pulse', 'vid.depth', 'vid.trails', 'vid.echo', 'vid.echoMix', 'vid.scan', 'vid.cart', 'vid.disk', 'vid.kara', 'vid.karaBars', 'vid.karaFrom', 'vid.karaSing', 'vid.render']],
   ['pic', 'MIXER', () => [], ['vid.full', 'vid.fader', 'vid.mute', 'vid.solo', 'vid.sel']],
   ['paint', 'PAINT', () => [], LO.PAINT_COVERS || []], // (its own layout: lo-paint.js)
   ['motion', 'MOTION', () => [], LO.MOTION_COVERS || []], ['solid', '3D', () => [], LO.SOLID_COVERS || []], // (their own layout: lo-motion.js, 43.33)

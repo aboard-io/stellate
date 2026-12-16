@@ -1142,27 +1142,27 @@ function source(x, y, w, h, s) {
 // OUTPUT (SETUP): display format, social framing (YouTube/Reels/Square), master video FX, cartridge/disk, and export
 /** @param {number} x @param {number} y @param {number} w @param {number} h @param {Song} s */
 function setup(x, y, w, h, s) {
-  const ph = 184;
+  const ph = 206;
   panel(x, y, w, ph, 'OUTPUT & SOCIAL FORMAT');
   const cs = K.cols(x + 8, w - 16, ['1fr', '1fr'], 8), m = vid.master(s), ui = /** @type {any} */ (vid.ui()), soc = ui.social || 'OFF';
-  const socW = Math.max(160, w - 16 - 94);
-  K.Segment('vid.social', x + 8, y + 26, socW, 18, {
-    items: [['OFF', 'FULL'], ['16:9', '16:9 YT'], ['9:16', '9:16'], ['1:1', '1:1']].map(([f, lab]) => ({
+  K.Segment('vid.social', x + 8, y + 26, w - 16, 18, {
+    items: [['OFF', 'FULL'], ['16:9', '16:9 YT'], ['9:16', '9:16 REEL'], ['1:1', '1:1 SQ']].map(([f, lab]) => ({
       id: 'vid.soc.' + f, cmd: 'vid.social', args: { format: f }, label: lab, icon: null, on: soc === f, col: 'amber', ink: 'ink',
     })),
   });
-  K.button('vid.tcBtn', x + 8 + socW + 6, y + 26, 88, 18, { cmd: 'vid.titleCard', label: 'TITLE CARD', icon: null, on: !!ui.titleCard, col: 'amber', ink: 'ink', font: 'small' });
-  K.Segment('vid.fps', cs[0][0], y + 48, cs[0][1], 18, Object.assign(bind('vid.fps', {}), { opts: ['30 FPS', '25 FPS'] }));
-  K.Segment('vid.wide', cs[1][0], y + 48, cs[1][1], 18, Object.assign(bind('vid.wide', {}), { opts: ['320x200', 'WIDE'] }));
-  K.pick('vid.screen', cs[0][0], y + 70, cs[0][1], 18, bind('vid.screen', {}, { label: 'SCREEN', lw: 50, opts: vid.SCREENS }));
-  K.pick('vid.aa', cs[1][0], y + 70, cs[1][1], 18, bind('vid.aa', {}, { label: 'ANTIALIAS', lw: 64, opts: vid.AAS }));
-  K.pick('vid.pulse', cs[0][0], y + 92, cs[0][1], 18, bind('vid.pulse', {}, { label: 'PULSE', lw: 46, opts: vid.PULSES }));
-  K.bar('vid.depth', cs[1][0], y + 92, cs[1][1], 18, Object.assign(bind('vid.depth', {}), { label: 'DEPTH', set: K.onChange(bind('vid.depth', {})), disabled: !m.pulse }));
-  K.bar('vid.trails', x + 8, y + 114, w - 16, 18, Object.assign(bind('vid.trails', {}), { label: 'SMEAR', set: K.onChange(bind('vid.trails', {})) }));
+  K.button('vid.tcBtn', cs[0][0], y + 48, cs[0][1], 18, { cmd: 'vid.titleCard', label: 'TITLE CARD', icon: 'vidType', on: !!ui.titleCard, col: 'amber', ink: 'ink', font: 'small' });
+  K.button('vid.snapBtn', cs[1][0], y + 48, cs[1][1], 18, { cmd: 'vid.snapshot', label: 'SNAPSHOT PNG', icon: 'save', col: 'play', ink: 'ink', font: 'small' });
+  K.Segment('vid.fps', cs[0][0], y + 70, cs[0][1], 18, Object.assign(bind('vid.fps', {}), { opts: ['30 FPS', '25 FPS'] }));
+  K.Segment('vid.wide', cs[1][0], y + 70, cs[1][1], 18, Object.assign(bind('vid.wide', {}), { opts: ['320x200', 'WIDE'] }));
+  K.pick('vid.screen', cs[0][0], y + 92, cs[0][1], 18, bind('vid.screen', {}, { label: 'SCREEN', lw: 50, opts: vid.SCREENS }));
+  K.pick('vid.aa', cs[1][0], y + 92, cs[1][1], 18, bind('vid.aa', {}, { label: 'ANTIALIAS', lw: 64, opts: vid.AAS }));
+  K.pick('vid.pulse', cs[0][0], y + 114, cs[0][1], 18, bind('vid.pulse', {}, { label: 'PULSE', lw: 46, opts: vid.PULSES }));
+  K.bar('vid.depth', cs[1][0], y + 114, cs[1][1], 18, Object.assign(bind('vid.depth', {}), { label: 'DEPTH', set: K.onChange(bind('vid.depth', {})), disabled: !m.pulse }));
+  K.bar('vid.trails', x + 8, y + 136, w - 16, 18, Object.assign(bind('vid.trails', {}), { label: 'SMEAR', set: K.onChange(bind('vid.trails', {})) }));
   const wide = !!vid.of(s).wide; // (WIDE: STUTTER's buffer is the picture's)
-  K.field('vid.echo', cs[0][0], y + 136, cs[0][1], 18, bind('vid.echo', {}, Object.assign({ label: 'STUTTER', lw: 62 }, wide ? { disabled: true } : {})));
-  K.bar('vid.echoMix', cs[1][0], y + 136, cs[1][1], 18, Object.assign(bind('vid.echoMix', {}), { label: 'MIX', set: K.onChange(bind('vid.echoMix', {})), disabled: !m.echo || wide }));
-  K.bar('vid.scan', x + 8, y + 158, w - 16, 18, Object.assign(bind('vid.scan', {}), { label: 'SCANLINES', set: K.onChange(bind('vid.scan', {})) }));
+  K.field('vid.echo', cs[0][0], y + 158, cs[0][1], 18, bind('vid.echo', {}, Object.assign({ label: 'STUTTER', lw: 62 }, wide ? { disabled: true } : {})));
+  K.bar('vid.echoMix', cs[1][0], y + 158, cs[1][1], 18, Object.assign(bind('vid.echoMix', {}), { label: 'MIX', set: K.onChange(bind('vid.echoMix', {})), disabled: !m.echo || wide }));
+  K.bar('vid.scan', x + 8, y + 180, w - 16, 18, Object.assign(bind('vid.scan', {}), { label: 'SCANLINES', set: K.onChange(bind('vid.scan', {})) }));
   // the cartridge slot: the slot drawn, the cart in it or out beside it; its faces, when in
   const cy = y + ph + 8, ch = 104, inn = vid.cartIn(), miss = vid.cartMissing(s);
   panel(x, cy, w, ch, 'CARTRIDGE AND DISK');

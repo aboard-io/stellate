@@ -301,9 +301,9 @@ module.exports = (H, assert) => {
       C.exec('studio.leave'); H.frames(1); assert.strictEqual(U.page, 'studios', 'back to STUDIOS');
     } finally { if (A.toolStudio()) C.exec('studio.leave'); if (A.dj) A.dj.stopAll(); C.exec('transport.stop'); A.setSong(JSON.stringify(start)); H.page('studios'); H.frames(1); }
   };
-  T['studios: all five Play Studios open on HI-RES (PIXEL and MODERN) and LO-RES, pass lints, and write to the live song'] = async () => {
+  T['studios: all Play Studios open on HI-RES (PIXEL and MODERN) and LO-RES, pass lints, and write to the live song'] = async () => {
     const G = window.S88G, start = V.clone(M.song), look0 = G.look;
-    const ids = ['solar', 'bandstand', 'garden', 'storyboard', 'pocket', 'jam'];
+    const ids = ['solar', 'bandstand', 'garden', 'storyboard', 'pocket', 'jam', 'subway', 'duet'];
     try {
       H.page('studios'); H.frames(1);
       C.exec('room.tab', { tab: 'PLAY' }); H.frames(1);
@@ -340,7 +340,20 @@ module.exports = (H, assert) => {
       C.exec('play.pocketMode', { mode: 'PADS' }); H.frames(1); lints('play:pocket:pads');
       C.exec('play.pocketMode', { mode: 'RIBBON' }); H.frames(1); lints('play:pocket:ribbon');
       C.exec('studio.leave'); await settle();
-      // Multiuser JAM ROOM op sync + presence
+      // HARMONIC SUBWAY chord route writing
+      await C.exec('studio.open', { name: 'subway' }); await settle();
+      C.exec('play.subwayLine', { line: 'JAZZ' }); C.exec('play.subwayStop', { i: 0 }); C.exec('play.subwayCommit'); H.frames(1);
+      assert(M.song.progs[0].chords.length >= 4, 'subwayCommit wrote progression to song');
+      lints('play:subway:commit');
+      C.exec('studio.leave'); await settle();
+      // CALL & RESPONSE duet partner
+      await C.exec('studio.open', { name: 'duet' }); await settle();
+      C.exec('play.duetNote', { deg: 0 }); C.exec('play.duetNote', { deg: 2 }); C.exec('play.duetStyle', { style: 'HARMONY' });
+      C.exec('play.duetAnswer'); C.exec('play.duetKeep'); H.frames(1);
+      assert(M.song.tracks[U.track].patterns[A.patternIndex(U.track)].notes.length >= 2, 'duetKeep wrote duet notes');
+      lints('play:duet:keep');
+      C.exec('studio.leave'); await settle();
+      // Multiuser JAM ROOM op sync + presence + Bandstand live peer badges
       await C.exec('studio.open', { name: 'jam' }); await settle();
       C.exec('jam.join', { room: 'TEST-JAM', mode: 'local' }); H.frames(1);
       assert(A.jam.state.connected && H.hit('status.jam'), 'JAM live with bottom presence pill');
@@ -350,17 +363,27 @@ module.exports = (H, assert) => {
       assert.strictEqual(M.song.bpm, 132, 'remote jam op applied cleanly to local song');
       assert.strictEqual(A.jam.state.opsSent, sentBefore, 'remote op did not echo back');
       assert.strictEqual(A.jam.peersList().length, 1, 'remote peer tracked in roster');
+      assert(C.can('jam.syncPlay', {}), 'jam.syncPlay available while connected');
       lints('play:jam:live');
+      C.exec('studio.leave'); await settle();
+      // Verify Bandstand renders live Jam peer badges without overlap
+      await C.exec('studio.open', { name: 'bandstand' }); await settle(); H.frames(2);
+      lints('play:bandstand:jamPeers');
       C.exec('jam.leave'); C.exec('studio.leave'); await settle();
-      // 5-Lens workspace mode works cleanly on both PIXEL and MODERN + visible SOUND MONO/POLY + VID social formats
+      // 5-Lens workspace mode + Sub-Lens pills on both PIXEL and MODERN + visible SOUND MONO/POLY + VID social formats & snapshot
       for (const look of ['pixel', 'smooth']) {
         G.setLook(look, false);
         C.exec('setup.workspace', { value: 'lenses' }); H.frames(1);
         assert(H.hit('page.studios') && H.hit('page.notes') && H.hit('page.sound') && H.hit('page.mix') && H.hit('page.vid') && H.hit('t.allPages'), '5-Lens bar rendered in ' + look);
+        H.page('notes'); H.frames(1);
+        assert(H.hit('lens.sub.notes') && H.hit('lens.sub.arrange') && H.hit('lens.sub.chords'), 'COMPOSE Sub-Lens pills visible in ' + look);
+        lints('5lens:notes:' + look);
         H.page('sound'); H.frames(1);
-        assert(H.hit('snd.kind'), 'POLY/MONO track kind switcher visible directly in SOUND header (' + look + ')');
+        assert(H.hit('snd.kind') && H.hit('lens.sub.sound') && H.hit('lens.sub.mod'), 'POLY/MONO + SOUND Sub-Lens pills visible (' + look + ')');
         lints('5lens:sound:' + look);
         H.page('vid'); C.exec('vid.view', { value: 1 }); C.exec('vid.social', { format: '9:16' }); C.exec('vid.titleCard'); H.frames(2);
+        assert(H.hit('vid.snapBtn'), 'SNAPSHOT PNG button visible in VID OUTPUT (' + look + ')');
+        C.exec('vid.snapshot');
         lints('5lens:vid:social:' + look);
         C.exec('vid.titleCard'); C.exec('vid.social', { format: 'OFF' });
       }

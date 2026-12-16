@@ -14,7 +14,7 @@ const L = window.S88L, Doc = window.S88Doc, O = window.S88Ops, D = window.S88D, 
 const clamp = Host.clamp, VA = /** @type {any} */ (V), AA = /** @type {any} */ (A);
 
 /** which kind of surface each studio is @type {Record<string, 'loop' | 'tool' | 'loss' | 'play'>} */
-const KIND = { acid: 'loop', pulse: 'loop', tape: 'tool', osc: 'tool', grains: 'tool', loss: 'loss', solar: 'play', bandstand: 'play', garden: 'play', storyboard: 'play', pocket: 'play', jam: 'play' };
+const KIND = { acid: 'loop', pulse: 'loop', tape: 'tool', osc: 'tool', grains: 'tool', loss: 'loss', solar: 'play', bandstand: 'play', garden: 'play', storyboard: 'play', pocket: 'play', jam: 'play', subway: 'play', duet: 'play' };
 /** a tool studio's piece: the song it opens on @type {Record<string, string>} */
 const PIECE = { tape: 'tape-study', osc: 'oscillator-study', grains: 'grain-study' };
 /** where OPEN IN EDITOR goes @type {Record<string, string>} */
