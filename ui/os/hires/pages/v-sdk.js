@@ -289,22 +289,23 @@ register('xy_pad', {
     K.Canvas(key + '.cv', r.x, r.y, r.w, r.h, {
       bg: G.look === 'smooth' ? 'mWell' : 'well',
       draw: inner => {
+        const padB = 18, spanX = Math.max(1, inner.w - 16), spanY = Math.max(1, inner.h - 8 - padB);
         const gridCol = G.look === 'smooth' ? 'mBorder' : 'g3';
-        G.line(inner.x + inner.w / 2, inner.y, inner.x + inner.w / 2, inner.y + inner.h, gridCol, 1);
-        G.line(inner.x, inner.y + inner.h / 2, inner.x + inner.w, inner.y + inner.h / 2, gridCol, 1);
-        const px = inner.x + 8 + mem.x * Math.max(1, inner.w - 16);
-        const py = inner.y + inner.h - 8 - mem.y * Math.max(1, inner.h - 16);
+        G.line(inner.x + inner.w / 2, inner.y, inner.x + inner.w / 2, inner.y + inner.h - padB + 4, gridCol, 1);
+        G.line(inner.x, inner.y + 8 + spanY / 2, inner.x + inner.w, inner.y + 8 + spanY / 2, gridCol, 1);
+        const px = inner.x + 8 + mem.x * spanX;
+        const py = inner.y + inner.h - padB - mem.y * spanY;
         for (let i = 1; i < mem.trail.length; ++i) {
           const a = mem.trail[i - 1], b = mem.trail[i];
-          G.line(inner.x + 8 + a[0] * (inner.w - 16), inner.y + inner.h - 8 - a[1] * (inner.h - 16),
-            inner.x + 8 + b[0] * (inner.w - 16), inner.y + inner.h - 8 - b[1] * (inner.h - 16), 'amber', 1);
+          G.line(inner.x + 8 + a[0] * spanX, inner.y + inner.h - padB - a[1] * spanY,
+            inner.x + 8 + b[0] * spanX, inner.y + inner.h - padB - b[1] * spanY, 'amber', 1);
         }
-        G.ring(px, py, 10, 'amber', 2);
-        G.disc(px, py, 5, 'white');
-        K.elide(key + '.lx', inner.x + 6, inner.y + inner.h - 8, inner.w - 12, xInfo.label + ' ' + xInfo.display + ' · ' + yInfo.label + ' ' + yInfo.display, 'g11', 'small');
+        G.ring(px, py, 9, 'amber', 2);
+        G.disc(px, py, 4, 'white');
+        K.elide(key + '.lx', inner.x + 6, inner.y + inner.h - 7, inner.w - 12, xInfo.label + ' ' + xInfo.display + ' · ' + yInfo.label + ' ' + yInfo.display, 'g11', 'small');
         const setAt = (/** @type {number} */ mx, /** @type {number} */ my) => {
-          const nx = clamp((mx - (inner.x + 8)) / Math.max(1, inner.w - 16), 0, 1);
-          const ny = clamp(1 - (my - (inner.y + 8)) / Math.max(1, inner.h - 16), 0, 1);
+          const nx = clamp((mx - (inner.x + 8)) / spanX, 0, 1);
+          const ny = clamp(1 - (my - (inner.y + 8)) / spanY, 0, 1);
           AA.sdk.paramSet(props.x, nx, key + '.x');
           AA.sdk.paramSet(props.y, ny, key + '.y');
           mem.trail.push([nx, ny]);

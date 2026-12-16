@@ -1,0 +1,770 @@
+// STELLATE 88 Studio Builder core (ui/os/app/sdk-builder.js): pure logic, typed schemas,
+// undoable layout tree operations, and clean SPL code generation (use "sdk", surface: "sdk").
+// Zero drawing: HI-RES renders in os/hires/pages/v-sdk-builder.js, LO-RES in os/lores/lo-studios.js.
+(function () {
+'use strict';
+const A = window.S88App, C = window.S88C, M = window.S88, U = window.S88State.U, Host = window.S88Host;
+const AA = /** @type {any} */ (A);
+const clamp = Host.clamp;
+
+/** @typedef {{ kind: string, [k: string]: any }} SdkNode */
+
+const PARAM_KINDS = ['cutoff', 'res', 'drive', 'level', 'pan', 'send', 'bpm', 'swing'];
+const PANEL_COLORS = /** @type {Colour[]} */ (['amber', 'mB', 'mO', 'play', 'rec', 'mP', 'mG', 'g8']);
+const TITLE_PRESETS = ['{track}', '{key} {scale}', '{song} · {bpm} BPM', 'HARMONY · {chord}', 'CHIP & SYNTH', 'OST STAGE'];
+const ACTION_PRESETS = [
+  { cmd: 'chord.add', args: { p: 0 }, label: '+ CHORD' },
+  { cmd: 'section.add', args: {}, label: '+ SECTION' },
+  { cmd: 'jam.join', args: {}, label: 'START JAM' },
+  { cmd: 'jam.syncPlay', args: {}, label: 'SYNC PLAY' },
+  { cmd: 'transport.loop', args: {}, label: 'LOOP' },
+  { cmd: 'sdk.list', args: {}, label: 'SDK LIST' },
+];
+
+/** @typedef {{ kind: string, label: string, cat: string, icon: string, color: Colour, about: string, bar?: boolean, make: () => SdkNode }} PaletteItem */
+/** @type {PaletteItem[]} */
+const PALETTE = [
+  // COMPOSE
+  { kind: 'note_editor', label: 'NOTE EDITOR', cat: 'COMP', icon: 'pNotes', color: 'mB', about: 'Piano roll, drum grid, steps, or ABC staff',
+    make: () => ({ kind: 'panel', title: 'NOTES · {track}', color: 'mB', body: { kind: 'note_editor', track: U.track | 0 } }) },
+  { kind: 'fifths', label: 'CIRCLE FIFTHS', cat: 'COMP', icon: 'chord', color: 'amber', about: 'Interactive Circle of Fifths & key wheel',
+    make: () => ({ kind: 'panel', title: 'CIRCLE OF FIFTHS', color: 'amber', body: { kind: 'fifths', prog: 0 } }) },
+  { kind: 'chord_lane', label: 'CHORD LANE', cat: 'COMP', icon: 'chord', color: 'amber', bar: true, about: 'Clickable progression chord strip',
+    make: () => ({ kind: 'chord_lane', prog: 0 }) },
+  { kind: 'chord_editor', label: 'CHORD EDITOR', cat: 'COMP', icon: 'chord', color: 'amber', bar: true, about: 'Degree, quality, inversion & Neo-Riemannian walk',
+    make: () => ({ kind: 'chord_editor', prog: 0 }) },
+  { kind: 'chord_voices', label: 'CHORD VOICES', cat: 'COMP', icon: 'chord', color: 'amber', about: '4-voice chord voicing matrix',
+    make: () => ({ kind: 'panel', title: 'CHORD VOICES', color: 'amber', body: { kind: 'chord_voices', prog: 0 } }) },
+  { kind: 'song_form', label: 'OST SECTIONS', cat: 'COMP', icon: 'pArrange', color: 'mB', bar: true, about: 'Live OST section & scene launcher',
+    make: () => ({ kind: 'song_form' }) },
+  // CHIP & SYNTH
+  { kind: 'synth_face', label: 'SYNTH & VOICE', cat: 'CHIP', icon: 'pSound', color: 'mO', about: 'Voice mode (POLY/MONO/DRUMS) + filter',
+    make: () => ({ kind: 'panel', title: 'SYNTH · {track}', color: 'mO', body: { kind: 'synth_face', track: U.track | 0 } }) },
+  { kind: 'chip_macros', label: 'CHIP MACROS', cat: 'CHIP', icon: 'pChip', color: 'amber', about: '1988 chip table ARP & DUTY macros',
+    make: () => ({ kind: 'panel', title: 'CHIP MACROS', color: 'amber', body: { kind: 'chip_macros', track: U.track | 0 } }) },
+  { kind: 'rack', label: 'MODULAR RACK', cat: 'CHIP', icon: 'pDesign', color: 'mP', about: 'Modular synth rack with patch cables',
+    make: () => ({ kind: 'panel', title: 'MODULAR RACK', color: 'mP', body: { kind: 'rack', track: U.track | 0 } }) },
+  { kind: 'knobs', label: 'MACRO KNOBS', cat: 'CHIP', icon: 'pSound', color: 'mO', about: 'Typed track & synth parameter faders',
+    make: () => ({ kind: 'panel', title: 'MACROS', color: 'mO', body: { kind: 'knobs', items: [
+      { track: U.track | 0, param: 'cutoff', label: 'CUTOFF' },
+      { track: U.track | 0, param: 'res', label: 'RES' },
+      { track: U.track | 0, param: 'send', label: 'SPACE' },
+    ] } }) },
+  { kind: 'xy_pad', label: 'XY PAD', cat: 'CHIP', icon: 'pMod', color: 'amber', about: '2D expression pad bound to 2 params',
+    make: () => ({ kind: 'panel', title: 'XY EXPRESSION', color: 'amber', body: { kind: 'xy_pad',
+      x: { track: U.track | 0, param: 'cutoff', label: 'FILTER' },
+      y: { track: U.track | 0, param: 'send', label: 'SPACE' } } }) },
+  // OST JAM & MIX
+  { kind: 'jam_bar', label: 'OST JAM BAR', cat: 'JAM', icon: 'pBand', color: 'play', bar: true, about: 'Multiuser OST Jam, Sync Play, P2P & Relay',
+    make: () => ({ kind: 'jam_bar' }) },
+  { kind: 'sound_stage', label: 'SOUND STAGE', cat: 'JAM', icon: 'pBand', color: 'mB', about: '2D stereo pan, reverb & Jam peers',
+    make: () => ({ kind: 'panel', title: 'SOUND STAGE', color: 'mB', body: { kind: 'sound_stage' } }) },
+  { kind: 'mixer', label: 'MIXER STRIP', cat: 'JAM', icon: 'pMix', color: 'mG', about: 'Multi-track level, pan & mute faders',
+    make: () => ({ kind: 'panel', title: 'MIXER', color: 'mG', body: { kind: 'mixer', tracks: [0, 1, 2, 3] } }) },
+  // PLAY & VIDEO
+  { kind: 'keyboard', label: 'PLAY KEYS', cat: 'PLAY', icon: 'pPerform', color: 'play', about: 'Scale-locked keys with Jam broadcast',
+    make: () => ({ kind: 'panel', title: 'PLAY IN {key} {scale}', color: 'play', body: { kind: 'keyboard', track: U.track | 0, oct: 4 } }) },
+  { kind: 'video', label: 'VIDEO MONITOR', cat: 'PLAY', icon: 'pVid', color: 'mP', about: 'Live VSE-88 video preview monitor',
+    make: () => ({ kind: 'panel', title: 'VSE-88 VIDEO', color: 'mP', body: { kind: 'video' } }) },
+  { kind: 'actions', label: 'ACTION BAR', cat: 'PLAY', icon: 'play', color: 'amber', bar: true, about: 'Command buttons wired to S88C',
+    make: () => ({ kind: 'actions', items: [{ cmd: 'chord.add', args: { p: 0 }, label: '+ CHORD' }, { cmd: 'transport.loop', args: {}, label: 'LOOP' }] }) },
+  { kind: 'text', label: 'STATUS TEXT', cat: 'PLAY', icon: 'studyCode', color: 'g8', about: 'Live {song}, {bpm}, {key}, {chord} text',
+    make: () => ({ kind: 'panel', title: 'STATUS', color: 'g8', body: { kind: 'text', lines: ['{song} · {bpm} BPM', '{key} {scale} · {chord}'] } }) },
+];
+
+const CATEGORIES = [
+  { id: 'COMP', label: 'COMP' },
+  { id: 'CHIP', label: 'CHIP' },
+  { id: 'JAM', label: 'JAM' },
+  { id: 'PLAY', label: 'PLAY' },
+];
+
+/** @type {Record<string, { title: string, tree: () => SdkNode }>} */
+const TEMPLATES = {
+  HARMONY: {
+    title: 'CUSTOM HARMONY',
+    tree: () => ({
+      kind: 'split_v', weights: [1, 12], items: [
+        { kind: 'jam_bar' },
+        { kind: 'split_h', weights: [2, 3], items: [
+          { kind: 'panel', title: 'CIRCLE OF FIFTHS', color: 'amber', body: {
+            kind: 'split_v', weights: [5, 1, 2], items: [
+              { kind: 'fifths', prog: 0 },
+              { kind: 'chord_lane', prog: 0 },
+              { kind: 'chord_editor', prog: 0 },
+            ],
+          } },
+          { kind: 'split_v', weights: [3, 2], items: [
+            { kind: 'panel', title: 'NOTES · {track}', color: 'mB', body: { kind: 'note_editor', track: 1 } },
+            { kind: 'panel', title: 'PLAY IN {key} {scale}', color: 'play', body: { kind: 'keyboard', track: 1, oct: 4 } },
+          ] },
+        ] },
+      ],
+    }),
+  },
+  CHIP: {
+    title: 'CHIP JAM DECK',
+    tree: () => ({
+      kind: 'split_v', weights: [1, 12], items: [
+        { kind: 'jam_bar' },
+        { kind: 'split_h', weights: [3, 2], items: [
+          { kind: 'panel', title: 'NOTES · {track}', color: 'mB', body: {
+            kind: 'split_v', weights: [1, 6], items: [{ kind: 'song_form' }, { kind: 'note_editor', track: 1 }],
+          } },
+          { kind: 'split_v', weights: [1, 1], items: [
+            { kind: 'panel', title: 'CHIP & SYNTH', color: 'mO', body: {
+              kind: 'tabs', items: [
+                { label: 'CHIP', body: { kind: 'chip_macros', track: 1 } },
+                { label: 'SYNTH', body: { kind: 'synth_face', track: 1 } },
+                { label: 'XY', body: { kind: 'xy_pad', x: { track: 1, param: 'cutoff', label: 'FILTER' }, y: { track: 1, param: 'send', label: 'SPACE' } } },
+              ],
+            } },
+            { kind: 'panel', title: 'SOUND STAGE', color: 'mB', body: { kind: 'sound_stage' } },
+          ] },
+        ] },
+      ],
+    }),
+  },
+  STAGE: {
+    title: 'LIVE OST STAGE',
+    tree: () => ({
+      kind: 'split_v', weights: [1, 1, 10], items: [
+        { kind: 'jam_bar' },
+        { kind: 'song_form' },
+        { kind: 'split_h', weights: [1, 1], items: [
+          { kind: 'panel', title: 'SOUND STAGE', color: 'mB', body: { kind: 'sound_stage' } },
+          { kind: 'split_v', weights: [3, 2], items: [
+            { kind: 'panel', title: 'MIXER', color: 'mG', body: { kind: 'mixer', tracks: [0, 1, 2, 3] } },
+            { kind: 'panel', title: 'XY EXPRESSION', color: 'amber', body: {
+              kind: 'xy_pad', x: { track: 1, param: 'cutoff', label: 'FILTER' }, y: { track: 1, param: 'send', label: 'SPACE' },
+            } },
+          ] },
+        ] },
+      ],
+    }),
+  },
+  BLANK: {
+    title: 'MY STUDIO',
+    tree: () => ({
+      kind: 'panel', title: 'NOTES · {track}', color: 'mB', body: { kind: 'note_editor', track: 1 },
+    }),
+  },
+};
+
+/** @template T @param {T} v @returns {T} */
+const clone = v => JSON.parse(JSON.stringify(v));
+
+/** @param {string} kind */
+function paletteOf(kind) {
+  return PALETTE.find(p => p.kind === kind) || PALETTE[0];
+}
+
+/** @param {SdkNode | null} node @returns {string} */
+function labelOf(node) {
+  if (!node) return 'WIDGET';
+  if (node.kind === 'panel') {
+    const raw = String(node.title || labelOf(node.body));
+    const resolved = AA.sdk && AA.sdk.resolveText ? AA.sdk.resolveText(raw) : raw;
+    return resolved.slice(0, 18);
+  }
+  if (node.kind === 'split_h') return 'H-SPLIT';
+  if (node.kind === 'split_v') return 'V-SPLIT';
+  if (node.kind === 'tabs') return 'TABS';
+  return paletteOf(node.kind).label;
+}
+
+/** @param {SdkNode} node @returns {SdkNode} */
+function unwrapBody(node) {
+  return node && node.kind === 'panel' && node.body ? node.body : node;
+}
+
+/** @param {SdkNode} tree @param {string} path @returns {SdkNode | null} */
+function getNode(tree, path) {
+  if (!tree || !path || path === 'r') return tree;
+  const parts = path.split('.').slice(1);
+  /** @type {any} */ let cur = tree;
+  for (const seg of parts) {
+    if (!cur) return null;
+    if (seg === 'b') cur = cur.body;
+    else if (seg.startsWith('t')) {
+      const idx = parseInt(seg.slice(1), 10);
+      cur = cur.items && cur.items[idx] ? cur.items[idx].body : null;
+    } else {
+      const idx = parseInt(seg, 10);
+      cur = cur.items ? cur.items[idx] : null;
+    }
+  }
+  return cur || null;
+}
+
+/** @param {SdkNode} tree @param {string} path @param {SdkNode} next @returns {SdkNode} */
+function setNode(tree, path, next) {
+  if (!path || path === 'r') return next;
+  const out = clone(tree);
+  const parts = path.split('.').slice(1);
+  /** @type {any} */ let cur = out;
+  for (let i = 0; i < parts.length - 1; ++i) {
+    const seg = parts[i];
+    if (seg === 'b') cur = cur.body;
+    else if (seg.startsWith('t')) cur = cur.items[parseInt(seg.slice(1), 10)].body;
+    else cur = cur.items[parseInt(seg, 10)];
+    if (!cur) return out;
+  }
+  const last = parts[parts.length - 1];
+  if (last === 'b') cur.body = next;
+  else if (last.startsWith('t')) cur.items[parseInt(last.slice(1), 10)].body = next;
+  else cur.items[parseInt(last, 10)] = next;
+  return out;
+}
+
+/** @param {string} path */
+function parentPathOf(path) {
+  const i = path.lastIndexOf('.');
+  return i > 0 ? path.slice(0, i) : '';
+}
+
+/** @param {SdkNode} node @returns {SdkNode} */
+function normalizeTree(node) {
+  if (!node || typeof node !== 'object') return TEMPLATES.BLANK.tree();
+  if (node.kind === 'split_h' || node.kind === 'split_v') {
+    const items = (Array.isArray(node.items) ? node.items : []).filter(Boolean).map(normalizeTree);
+    if (!items.length) return TEMPLATES.BLANK.tree();
+    if (items.length === 1) return items[0];
+    const weights = Array.isArray(node.weights) && node.weights.length === items.length
+      ? node.weights.map((/** @type {any} */ w) => Math.max(0.5, Number(w) || 1))
+      : items.map(() => 1);
+    return { kind: node.kind, items, weights };
+  }
+  if (node.kind === 'panel') {
+    return { kind: 'panel', title: String(node.title || 'PANEL'), color: node.color || 'amber', body: normalizeTree(node.body) };
+  }
+  if (node.kind === 'tabs') {
+    const items = (Array.isArray(node.items) ? node.items : []).filter((/** @type {any} */ t) => t && t.body)
+      .map((/** @type {any} */ t) => ({ label: String(t.label || 'TAB'), body: normalizeTree(t.body) }));
+    if (!items.length) return TEMPLATES.BLANK.tree();
+    if (items.length === 1) return items[0].body;
+    return { kind: 'tabs', items };
+  }
+  return node;
+}
+
+// ======================================================================= BUILDER RUNTIME STATE
+const state = {
+  active: false,
+  /** @type {'design' | 'live'} */
+  mode: 'design',
+  title: 'CUSTOM HARMONY',
+  cat: 'COMP',
+  /** @type {SdkNode} */
+  tree: TEMPLATES.HARMONY.tree(),
+  sel: 'r.1.0',
+  /** @type {SdkNode[]} */
+  undoStack: [],
+  /** @type {SdkNode[]} */
+  redoStack: [],
+  /** @type {{ type: 'palette' | 'move', kind?: string, srcPath?: string, label: string, x: number, y: number } | null} */
+  drag: null,
+  /** @type {{ path: string, side: 'left' | 'right' | 'top' | 'bottom' | 'tab' | 'replace', rect: Rect } | null} */
+  hoverDrop: null,
+  /** @type {{ path: string, node: SdkNode, rect: Rect }[]} */
+  boxes: [],
+  /** @type {{ splitPath: string, axis: 'h' | 'v', index: number, rect: Rect, parentRect: Rect }[]} */
+  gutters: [],
+  fromRoomId: '',
+  /** @type {string} */
+  loAddKind: 'note_editor',
+};
+
+function pushUndo() {
+  state.undoStack.push(clone(state.tree));
+  if (state.undoStack.length > 40) state.undoStack.shift();
+  state.redoStack.length = 0;
+}
+
+function undo() {
+  if (!state.undoStack.length) return false;
+  state.redoStack.push(clone(state.tree));
+  state.tree = /** @type {SdkNode} */ (state.undoStack.pop());
+  if (!getNode(state.tree, state.sel)) state.sel = 'r';
+  return true;
+}
+
+function redo() {
+  if (!state.redoStack.length) return false;
+  state.undoStack.push(clone(state.tree));
+  state.tree = /** @type {SdkNode} */ (state.redoStack.pop());
+  if (!getNode(state.tree, state.sel)) state.sel = 'r';
+  return true;
+}
+
+/** @param {string} targetPath @param {'left'|'right'|'top'|'bottom'|'tab'|'replace'} side @param {SdkNode} newNode */
+function dockDrop(targetPath, side, newNode) {
+  const target = getNode(state.tree, targetPath);
+  if (!target) return false;
+  pushUndo();
+  const added = clone(newNode);
+  if (side === 'replace') {
+    state.tree = normalizeTree(setNode(state.tree, targetPath, added));
+    state.sel = targetPath;
+    return true;
+  }
+  if (side === 'tab') {
+    const innerTarget = unwrapBody(target);
+    const innerAdded = unwrapBody(added);
+    const lbl = labelOf(added).slice(0, 8);
+    if (innerTarget.kind === 'tabs') {
+      const nextTabs = clone(innerTarget);
+      nextTabs.items.push({ label: lbl, body: innerAdded });
+      const wrapped = target.kind === 'panel' ? Object.assign(clone(target), { body: nextTabs }) : nextTabs;
+      state.tree = normalizeTree(setNode(state.tree, targetPath, wrapped));
+      state.sel = targetPath;
+    } else {
+      const tabsNode = {
+        kind: 'tabs',
+        items: [
+          { label: labelOf(target).slice(0, 8), body: clone(innerTarget) },
+          { label: lbl, body: innerAdded },
+        ],
+      };
+      const wrapped = target.kind === 'panel'
+        ? { kind: 'panel', title: target.title || 'TABS', color: target.color || 'amber', body: tabsNode }
+        : { kind: 'panel', title: labelOf(target).slice(0, 14), color: 'amber', body: tabsNode };
+      state.tree = normalizeTree(setNode(state.tree, targetPath, wrapped));
+      state.sel = targetPath;
+    }
+    return true;
+  }
+  const splitKind = (side === 'left' || side === 'right') ? 'split_h' : 'split_v';
+  const before = side === 'left' || side === 'top';
+  const pPath = parentPathOf(targetPath);
+  const parent = pPath ? getNode(state.tree, pPath) : null;
+  const lastSeg = targetPath.slice(targetPath.lastIndexOf('.') + 1);
+  if (parent && parent.kind === splitKind && /^\d+$/.test(lastSeg)) {
+    const idx = parseInt(lastSeg, 10);
+    const nextParent = clone(parent);
+    const w = (nextParent.weights && nextParent.weights[idx]) || 1;
+    const insertAt = before ? idx : idx + 1;
+    const newW = paletteOf(unwrapBody(added).kind).bar ? Math.max(0.6, +(w * 0.25).toFixed(1)) : Math.max(1, +(w * 0.5).toFixed(1));
+    const keepW = paletteOf(unwrapBody(added).kind).bar ? Math.max(1, +(w - newW).toFixed(1)) : Math.max(1, +(w * 0.5).toFixed(1));
+    nextParent.weights = Array.isArray(nextParent.weights) && nextParent.weights.length === nextParent.items.length
+      ? nextParent.weights.slice()
+      : nextParent.items.map(() => 1);
+    nextParent.weights[idx] = keepW;
+    nextParent.items.splice(insertAt, 0, added);
+    nextParent.weights.splice(insertAt, 0, newW);
+    state.tree = normalizeTree(setNode(state.tree, pPath, nextParent));
+    state.sel = pPath + '.' + insertAt;
+    return true;
+  }
+  const isBar = !!paletteOf(unwrapBody(added).kind).bar;
+  const wA = isBar ? 1 : 1, wB = isBar ? 6 : 1;
+  const splitNode = {
+    kind: splitKind,
+    items: before ? [added, clone(target)] : [clone(target), added],
+    weights: before ? [wA, wB] : [wB, wA],
+  };
+  state.tree = normalizeTree(setNode(state.tree, targetPath, splitNode));
+  state.sel = targetPath + '.' + (before ? 0 : 1);
+  return true;
+}
+
+/** @param {string} path */
+function deleteNode(path) {
+  if (!path || path === 'r') {
+    pushUndo();
+    state.tree = TEMPLATES.BLANK.tree();
+    state.sel = 'r';
+    return true;
+  }
+  const pPath = parentPathOf(path);
+  const parent = getNode(state.tree, pPath);
+  if (!parent) return false;
+  pushUndo();
+  const lastSeg = path.slice(path.lastIndexOf('.') + 1);
+  if ((parent.kind === 'split_h' || parent.kind === 'split_v') && /^\d+$/.test(lastSeg)) {
+    const idx = parseInt(lastSeg, 10);
+    const nextParent = clone(parent);
+    nextParent.items.splice(idx, 1);
+    if (Array.isArray(nextParent.weights)) nextParent.weights.splice(idx, 1);
+    state.tree = normalizeTree(setNode(state.tree, pPath, nextParent));
+    state.sel = pPath;
+    return true;
+  }
+  if (parent.kind === 'tabs' && lastSeg.startsWith('t')) {
+    const idx = parseInt(lastSeg.slice(1), 10);
+    const nextParent = clone(parent);
+    nextParent.items.splice(idx, 1);
+    state.tree = normalizeTree(setNode(state.tree, pPath, nextParent));
+    state.sel = pPath;
+    return true;
+  }
+  if (parent.kind === 'panel' && lastSeg === 'b') {
+    // delete the enclosing panel itself
+    state.undoStack.pop();
+    return deleteNode(pPath);
+  }
+  return false;
+}
+
+/** @param {string} srcPath @param {string} dstPath @param {'left'|'right'|'top'|'bottom'|'tab'|'replace'} side */
+function moveNode(srcPath, dstPath, side) {
+  if (!srcPath || !dstPath || srcPath === dstPath || dstPath.startsWith(srcPath + '.')) return false;
+  const srcNode = getNode(state.tree, srcPath);
+  if (!srcNode) return false;
+  // Mark destination with a temporary sentinel before deleting src so paths stay exact
+  pushUndo();
+  const saved = clone(srcNode);
+  const marker = '__SDK_MOVE_TARGET__';
+  const dstNode = getNode(state.tree, dstPath);
+  if (!dstNode) { state.undoStack.pop(); return false; }
+  const taggedDst = Object.assign(clone(dstNode), { [marker]: true });
+  let work = setNode(state.tree, dstPath, taggedDst);
+  // Remove srcPath from work
+  const pPath = parentPathOf(srcPath), lastSeg = srcPath.slice(srcPath.lastIndexOf('.') + 1);
+  const parent = getNode(work, pPath);
+  if (parent && (parent.kind === 'split_h' || parent.kind === 'split_v') && /^\d+$/.test(lastSeg)) {
+    const idx = parseInt(lastSeg, 10), np = clone(parent);
+    np.items.splice(idx, 1);
+    if (Array.isArray(np.weights)) np.weights.splice(idx, 1);
+    work = normalizeTree(setNode(work, pPath, np));
+  } else if (parent && parent.kind === 'tabs' && lastSeg.startsWith('t')) {
+    const idx = parseInt(lastSeg.slice(1), 10), np = clone(parent);
+    np.items.splice(idx, 1);
+    work = normalizeTree(setNode(work, pPath, np));
+  } else {
+    state.undoStack.pop();
+    return false;
+  }
+  // Find sentinel path in work
+  let foundPath = '';
+  /** @param {SdkNode} n @param {string} p */
+  const find = (n, p) => {
+    if (!n || foundPath) return;
+    if (n[marker]) { foundPath = p; delete n[marker]; return; }
+    if (n.kind === 'panel' && n.body) find(n.body, p + '.b');
+    else if ((n.kind === 'split_h' || n.kind === 'split_v') && Array.isArray(n.items)) n.items.forEach((/** @type {SdkNode} */ c, /** @type {number} */ i) => find(c, p + '.' + i));
+    else if (n.kind === 'tabs' && Array.isArray(n.items)) n.items.forEach((/** @type {any} */ c, /** @type {number} */ i) => find(c.body, p + '.t' + i));
+  };
+  find(work, 'r');
+  if (!foundPath) { state.undoStack.pop(); return false; }
+  state.tree = work;
+  // Dock without pushing a duplicate undo frame
+  const prevUndoLen = state.undoStack.length;
+  dockDrop(foundPath, side, saved);
+  while (state.undoStack.length > prevUndoLen) state.undoStack.pop();
+  return true;
+}
+
+/** @param {string} splitPath @param {number} index @param {number} deltaRatio */
+function resizeSplit(splitPath, index, deltaRatio) {
+  const sp = getNode(state.tree, splitPath);
+  if (!sp || (sp.kind !== 'split_h' && sp.kind !== 'split_v') || !Array.isArray(sp.items)) return;
+  if (index < 0 || index + 1 >= sp.items.length) return;
+  const next = clone(sp);
+  next.weights = Array.isArray(next.weights) && next.weights.length === next.items.length
+    ? next.weights.slice()
+    : next.items.map(() => 1);
+  const sum = next.weights.reduce((/** @type {number} */ a, /** @type {number} */ b) => a + b, 0);
+  const dw = deltaRatio * sum;
+  const pair = next.weights[index] + next.weights[index + 1];
+  const minW = Math.min(0.6, pair * 0.2);
+  const w0 = clamp(next.weights[index] + dw, minW, pair - minW);
+  next.weights[index] = +w0.toFixed(2);
+  next.weights[index + 1] = +(pair - w0).toFixed(2);
+  state.tree = setNode(state.tree, splitPath, next);
+}
+
+/** @param {string} path @param {string} key @param {any} val */
+function setProp(path, key, val) {
+  const node = getNode(state.tree, path);
+  if (!node) return;
+  pushUndo();
+  const next = clone(node);
+  if (next.kind === 'panel' && key !== 'title' && key !== 'color' && next.body) {
+    setLeafProp(next.body, key, val);
+  } else {
+    setLeafProp(next, key, val);
+  }
+  state.tree = setNode(state.tree, path, next);
+}
+
+/** @param {SdkNode} target @param {string} key @param {any} val */
+function setLeafProp(target, key, val) {
+  if (key.includes('.')) {
+    const [a, b] = key.split('.');
+    target[a] = Object.assign({}, target[a] || {}, { [b]: val });
+    if (b === 'param') target[a].label = String(val).toUpperCase();
+  } else {
+    target[key] = val;
+  }
+}
+
+/** @param {string} path */
+function wrapPanel(path) {
+  const node = getNode(state.tree, path);
+  if (!node || node.kind === 'panel') return;
+  pushUndo();
+  const pal = paletteOf(node.kind);
+  state.tree = setNode(state.tree, path, { kind: 'panel', title: pal.label, color: pal.color, body: clone(node) });
+}
+
+/** @param {string} path */
+function unwrapPanel(path) {
+  const node = getNode(state.tree, path);
+  if (!node || node.kind !== 'panel' || !node.body) return;
+  pushUndo();
+  state.tree = normalizeTree(setNode(state.tree, path, clone(node.body)));
+}
+
+/** Flatten all leaf widgets for Mobile LO-RES stack editing
+ * @param {SdkNode} [root] @returns {{ path: string, panelPath: string, node: SdkNode, panel: SdkNode | null, label: string }[]} */
+function flattenLeaves(root = state.tree) {
+  /** @type {{ path: string, panelPath: string, node: SdkNode, panel: SdkNode | null, label: string }[]} */
+  const out = [];
+  /** @param {SdkNode} n @param {string} p @param {SdkNode | null} pnl @param {string} pnlPath */
+  const walk = (n, p, pnl, pnlPath) => {
+    if (!n) return;
+    if (n.kind === 'panel' && n.body) { walk(n.body, p + '.b', n, p); return; }
+    if ((n.kind === 'split_h' || n.kind === 'split_v') && Array.isArray(n.items)) {
+      n.items.forEach((/** @type {SdkNode} */ c, /** @type {number} */ i) => walk(c, p + '.' + i, null, ''));
+      return;
+    }
+    if (n.kind === 'tabs' && Array.isArray(n.items)) {
+      n.items.forEach((/** @type {any} */ c, /** @type {number} */ i) => walk(c.body, p + '.t' + i, pnl, pnlPath));
+      return;
+    }
+    out.push({ path: p, panelPath: pnlPath || p, node: n, panel: pnl, label: labelOf(pnl || n) });
+  };
+  walk(root, 'r', null, '');
+  return out;
+}
+
+/** Reorder leaf i up/down on Mobile LO-RES by swapping widget nodes
+ * @param {number} idx @param {number} dir */
+function swapLeaf(idx, dir) {
+  const list = flattenLeaves();
+  const j = idx + dir;
+  if (idx < 0 || j < 0 || idx >= list.length || j >= list.length) return false;
+  const a = list[idx], b = list[j];
+  const nodeA = clone(a.node), nodeB = clone(b.node);
+  pushUndo();
+  let t = setNode(state.tree, a.path, nodeB);
+  t = setNode(t, b.path, nodeA);
+  state.tree = t;
+  state.sel = b.panelPath;
+  return true;
+}
+
+// ======================================================================= SPL CODE GENERATOR
+/** @param {string} s */
+const q = s => '"' + String(s || '').replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"';
+
+/** @param {any} target */
+function targetToSPL(target) {
+  if (!target || typeof target !== 'object') return 'track_knob(1, "cutoff", "FILTER")';
+  return 'track_knob(' + (target.track | 0) + ', ' + q(target.param || 'cutoff') + ', ' + q(target.label || String(target.param || 'PARAM').toUpperCase()) + ')';
+}
+
+/** @param {SdkNode} node @param {number} depth @returns {string} */
+function nodeToSPL(node, depth) {
+  const pad = '  '.repeat(depth), pad1 = '  '.repeat(depth + 1);
+  if (!node || typeof node !== 'object') return 'text_block(["EMPTY"])';
+  switch (node.kind) {
+    case 'split_h':
+    case 'split_v': {
+      const items = (node.items || []).map((/** @type {SdkNode} */ c) => pad1 + nodeToSPL(c, depth + 1)).join(',\n');
+      const ws = Array.isArray(node.weights) && node.weights.length === (node.items || []).length
+        ? node.weights.map((/** @type {number} */ w) => Math.max(1, Math.round(w * 10))) : null;
+      const allSame = !ws || ws.every((/** @type {number} */ w) => w === ws[0]);
+      const fn = node.kind === 'split_h' ? (allSame ? 'split_h' : 'split_hw') : (allSame ? 'split_v' : 'split_vw');
+      if (allSame) return fn + '([\n' + items + '\n' + pad + '])';
+      return fn + '([\n' + items + '\n' + pad + '], [' + ws.join(', ') + '])';
+    }
+    case 'panel': {
+      const inner = nodeToSPL(node.body, depth + 1);
+      if (node.color) return 'panel_col(' + q(node.title || 'PANEL') + ', ' + q(node.color) + ', ' + inner + ')';
+      return 'panel(' + q(node.title || 'PANEL') + ', ' + inner + ')';
+    }
+    case 'tabs': {
+      const items = (node.items || []).map((/** @type {any} */ t) => pad1 + 'tab(' + q(t.label || 'TAB') + ', ' + nodeToSPL(t.body, depth + 1) + ')').join(',\n');
+      return 'tabs([\n' + items + '\n' + pad + '])';
+    }
+    case 'note_editor': return 'note_editor(' + (node.track | 0) + ')';
+    case 'fifths': return 'fifths(' + (node.prog | 0) + ')';
+    case 'chord_editor': return 'chord_editor(' + (node.prog | 0) + ')';
+    case 'chord_lane': return 'chord_lane(' + (node.prog | 0) + ')';
+    case 'chord_voices': return 'chord_voices(' + (node.prog | 0) + ')';
+    case 'song_form': return 'song_form()';
+    case 'synth_face': return 'synth_face(' + (node.track | 0) + ')';
+    case 'chip_macros': return 'chip_macros(' + (node.track | 0) + ')';
+    case 'rack': return 'rack_view(' + (node.track | 0) + ')';
+    case 'knobs': {
+      const items = (node.items || []).map((/** @type {any} */ it) => targetToSPL(it)).join(', ');
+      return 'knob_strip([' + items + '])';
+    }
+    case 'xy_pad': return 'xy_pad(' + targetToSPL(node.x) + ', ' + targetToSPL(node.y) + ')';
+    case 'keyboard': return 'play_keys(' + (node.track | 0) + ', ' + (node.oct == null ? 4 : node.oct | 0) + ')';
+    case 'mixer': {
+      const ts = Array.isArray(node.tracks) && node.tracks.length ? node.tracks : [0, 1, 2, 3];
+      return 'mixer_strip([' + ts.join(', ') + '])';
+    }
+    case 'sound_stage': return 'sound_stage()';
+    case 'jam_bar': return 'jam_bar()';
+    case 'video': return 'video_view()';
+    case 'actions': {
+      const items = (node.items || []).map((/** @type {any} */ it) => {
+        const hasArgs = it.args && Object.keys(it.args).length > 0;
+        if (!hasArgs) return 'action_btn(' + q(it.cmd || 'transport.loop') + ', ' + q(it.label || 'ACTION') + ')';
+        const pairs = Object.entries(it.args).map(([k, v]) => k + ': ' + (typeof v === 'string' ? q(v) : String(v))).join(', ');
+        return 'action_btn_args(' + q(it.cmd || 'chord.add') + ', {' + pairs + '}, ' + q(it.label || 'ACTION') + ')';
+      }).join(', ');
+      return 'action_bar([' + items + '])';
+    }
+    case 'text': {
+      const ls = (Array.isArray(node.lines) ? node.lines : [String(node.text || '')]).map(q).join(', ');
+      return 'text_block([' + ls + '])';
+    }
+    default: return 'text_block([' + q(String(node.kind || 'WIDGET')) + '])';
+  }
+}
+
+/** Generate clean, runnable SPL studio source from current builder state
+ * @param {{ title?: string, tree?: SdkNode }} [opts] */
+function toSPL(opts) {
+  const title = String((opts && opts.title) || state.title || 'MY STUDIO').toUpperCase();
+  const tree = (opts && opts.tree) || state.tree;
+  return [
+    '# @title ' + title,
+    '# @about Built in Stellate Studio Builder (use "sdk", surface: "sdk").',
+    '# @icon studioEast',
+    'use "sdk"',
+    '',
+    'let room = {',
+    '  title: ' + q(title) + ',',
+    '  surface: "sdk",',
+    '  keep_song: true,',
+    '  track: ' + (U.track | 0) + ',',
+    '  layout: ' + nodeToSPL(tree, 1) + ',',
+    '  lesson: []',
+    '}',
+    '',
+  ].join('\n');
+}
+
+/** Open the builder, optionally importing the currently open SDK room
+ * @param {{ fromRoom?: boolean, template?: string }} [opts] */
+function openBuilder(opts) {
+  const fromRoom = !!(opts && opts.fromRoom);
+  const spec = fromRoom ? /** @type {any} */ (A.room && A.room()) : null;
+  if (spec && spec.surface === 'sdk' && spec.layout) {
+    state.title = String(spec.title || 'MY STUDIO').replace(/^MY\s+/i, '');
+    if (!state.title.startsWith('MY ')) state.title = 'MY ' + state.title;
+    state.tree = normalizeTree(clone(spec.layout));
+    state.fromRoomId = String(U.room.id || '');
+    if (U.room.id) C.exec('room.leave', {});
+  } else {
+    const tplName = String((opts && opts.template) || 'HARMONY').toUpperCase();
+    const tpl = TEMPLATES[tplName] || TEMPLATES.HARMONY;
+    state.title = tpl.title;
+    state.tree = normalizeTree(tpl.tree());
+    state.fromRoomId = '';
+  }
+  state.sel = 'r';
+  const leaves = flattenLeaves();
+  if (leaves.length) state.sel = leaves[0].panelPath || leaves[0].path;
+  state.undoStack.length = 0;
+  state.redoStack.length = 0;
+  state.drag = null;
+  state.hoverDrop = null;
+  state.mode = 'design';
+  state.active = true;
+}
+
+function closeBuilder() {
+  state.active = false;
+  state.drag = null;
+  state.hoverDrop = null;
+}
+
+AA.sdkBuilder = {
+  PALETTE, CATEGORIES, TEMPLATES, PARAM_KINDS, PANEL_COLORS, TITLE_PRESETS, ACTION_PRESETS,
+  state, clone, paletteOf, labelOf, getNode, setNode, parentPathOf, normalizeTree,
+  pushUndo, undo, redo, dockDrop, deleteNode, moveNode, resizeSplit, setProp, wrapPanel, unwrapPanel,
+  flattenLeaves, swapLeaf, toSPL, openBuilder, closeBuilder,
+};
+
+C.defs('studios', [
+  { id: 'sdk.builder', args: { fromRoom: 'int?', template: 'str?' }, label: 'STUDIO BUILDER', icon: 'pDesign',
+    tip: 'Open the typed drag-and-drop Studio UI Builder',
+    gen: () => ({}),
+    run: (c, a) => {
+      openBuilder({ fromRoom: !!a.fromRoom, template: a.template ? String(a.template) : undefined });
+      if (U.lo.on) { if (C.can('lo.card', { card: 'studios' })) C.exec('lo.card', { card: 'studios' }); }
+      else if (C.can('go.studios', {})) C.exec('go.studios', {});
+      Host.say('STUDIO BUILDER: DRAG WIDGETS ONTO PANEL EDGES TO SPLIT OR TAB');
+    } },
+  { id: 'sdk.builder.close', args: {}, label: 'LEAVE', icon: 'left', tip: 'Exit Studio Builder back to Stellate Studios',
+    when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({}),
+    run: () => { closeBuilder(); } },
+  { id: 'sdk.builder.mode', args: { mode: 'str?' }, label: 'MODE', icon: 'play', tip: 'Toggle Design vs Live Test mode',
+    when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({ mode: 'live' }),
+    run: (c, a) => {
+      const m = a.mode === 'live' || a.mode === 'design' ? a.mode : (state.mode === 'design' ? 'live' : 'design');
+      state.mode = m;
+      state.drag = null; state.hoverDrop = null;
+      Host.say(m === 'live' ? 'LIVE TEST MODE: PLAY AND TWEAK WIDGETS DIRECTLY' : 'DESIGN MODE: DRAG WIDGETS TO DOCK, SPLIT, OR TAB');
+    } },
+  { id: 'sdk.builder.template', args: { name: 'str' }, label: 'TEMPLATE', icon: 'new', tip: 'Load a starter Studio layout template',
+    when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({ name: 'CHIP' }),
+    run: (c, a) => {
+      const tpl = TEMPLATES[String(a.name || 'HARMONY').toUpperCase()];
+      if (!tpl) return;
+      pushUndo();
+      state.title = tpl.title;
+      state.tree = normalizeTree(tpl.tree());
+      const leaves = flattenLeaves();
+      state.sel = leaves.length ? leaves[0].panelPath : 'r';
+      Host.say('LOADED TEMPLATE: ' + tpl.title);
+    } },
+  { id: 'sdk.builder.add', args: { kind: 'str', side: 'str?' }, label: 'ADD WIDGET', icon: 'plus',
+    tip: 'Add a typed SDK widget to the studio layout',
+    when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({ kind: 'xy_pad', side: 'right' }),
+    run: (c, a) => {
+      const pal = paletteOf(String(a.kind || 'note_editor'));
+      const side = /** @type {'left'|'right'|'top'|'bottom'|'tab'|'replace'} */ (
+        ['left', 'right', 'top', 'bottom', 'tab', 'replace'].includes(String(a.side)) ? String(a.side) : (pal.bar ? 'top' : 'right'));
+      const target = getNode(state.tree, state.sel) ? state.sel : 'r';
+      dockDrop(target, side, pal.make());
+      Host.say('ADDED ' + pal.label);
+    } },
+  { id: 'sdk.builder.delete', args: { path: 'str?' }, label: 'REMOVE', icon: 'trash', tip: 'Remove the selected widget from the studio',
+    when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({}),
+    run: (c, a) => { deleteNode(String(a.path || state.sel || 'r')); } },
+  { id: 'sdk.builder.undo', args: {}, label: 'UNDO', icon: 'left', tip: 'Undo last layout change',
+    when: () => !!state.active && state.undoStack.length > 0, whyNot: () => 'Nothing to undo', gen: () => ({}),
+    run: () => { undo(); } },
+  { id: 'sdk.builder.redo', args: {}, label: 'REDO', icon: 'right', tip: 'Redo layout change',
+    when: () => !!state.active && state.redoStack.length > 0, whyNot: () => 'Nothing to redo', gen: () => ({}),
+    run: () => { redo(); } },
+  { id: 'sdk.builder.openSpl', args: {}, label: 'VIEW SPL', icon: 'studyCode', tip: 'Generate SPL script and open it in the SPL Editor',
+    when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({}),
+    run: () => {
+      const src = toSPL();
+      const slug = state.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'my-studio';
+      closeBuilder();
+      if (A.splEdit) A.splEdit(src, 'studios/my-' + slug);
+      Host.say('GENERATED SPL STUDIO SCRIPT · PRESS RUN TO LAUNCH');
+    } },
+  { id: 'sdk.builder.save', args: {}, label: 'SAVE & RUN', icon: 'play', tip: 'Save as SPL Studio on your shelf and launch it live',
+    when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({}),
+    run: async () => {
+      const src = toSPL();
+      closeBuilder();
+      if (A.roomRun) {
+        const id = await A.roomRun(src);
+        Host.say('SAVED & LAUNCHED STUDIO: ' + state.title + ' (' + id + ')');
+      }
+      return null;
+    } },
+]);
+})();

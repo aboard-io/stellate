@@ -455,5 +455,67 @@ module.exports = (H, assert) => {
       A.setSong(JSON.stringify(start)); H.page('studios'); H.frames(1);
     }
   };
+  T['studios: typed drag-and-drop Studio Builder docks widgets, binds typed props, generates runnable SPL, and round-trips PIXEL/MODERN/LO-RES'] = async () => {
+    const G = window.S88G, B = A.sdkBuilder, start = V.clone(M.song), look0 = G.look;
+    let savedId = '';
+    try {
+      assert(B && B.PALETTE.length >= 18, 'Studio Builder exposes all 18 typed SDK widgets');
+      for (const look of ['pixel', 'smooth']) {
+        G.setLook(look, false); H.frames(1);
+        C.exec('sdk.builder', { template: 'HARMONY' }); H.frames(2);
+        assert(B.state.active && B.state.mode === 'design', 'Studio Builder opens in design mode (' + look + ')');
+        assert(H.hit('sb.mode') && H.hit('sb.save') && H.hit('sb.spl') && H.hit('sb.leave'), 'Builder header actions present');
+        assert(B.state.boxes.length >= 3 && B.state.gutters.length >= 2, 'Design canvas exposes selectable widget boxes and split gutters');
+        lints('sdk-builder:design:' + look);
+        // Toggle to TEST LIVE mode and check zero lints
+        C.exec('sdk.builder.mode', { mode: 'live' }); H.frames(2);
+        lints('sdk-builder:live:' + look);
+        C.exec('sdk.builder.mode', { mode: 'design' }); H.frames(1);
+        C.exec('sdk.builder.close'); H.frames(1);
+      }
+      // Docking drops, typed property binding, undo/redo, and SPL round-trip
+      G.setLook('smooth', false);
+      C.exec('sdk.builder', { template: 'BLANK' }); H.frames(2);
+      const beforeLeaves = B.flattenLeaves().length;
+      B.dockDrop('r', 'right', B.paletteOf('xy_pad').make());
+      B.dockDrop('r.1', 'tab', B.paletteOf('chip_macros').make());
+      B.dockDrop('r', 'top', B.paletteOf('jam_bar').make());
+      H.frames(2);
+      assert(B.flattenLeaves().length === beforeLeaves + 3, 'dockDrop split_h, tab, and split_v added 3 widgets');
+      B.setProp('r.1.0', 'track', 2);
+      const xyLeaf = B.flattenLeaves().find(l => l.node.kind === 'xy_pad');
+      assert(xyLeaf, 'xy_pad leaf present');
+      B.setProp(xyLeaf.path, 'x.param', 'res');
+      B.setProp(xyLeaf.path, 'y.param', 'drive');
+      const spl = B.toSPL();
+      assert(spl.includes('use "sdk"') && spl.includes('jam_bar()') && spl.includes('xy_pad(') && spl.includes('"res"') && spl.includes('"drive"'), 'toSPL emits clean runnable SDK SPL with typed bindings');
+      // Undo & Redo
+      const nBeforeUndo = B.flattenLeaves().length;
+      assert(B.undo() && B.redo() && B.flattenLeaves().length === nBeforeUndo, 'Undo/Redo restores layout tree');
+      // Save & Launch live as a real SDK studio
+      await C.exec('sdk.builder.save'); await settle(); H.frames(2);
+      assert(!B.state.active && A.room()?.surface === 'sdk', 'SAVE & RUN launches generated SPL as live surface: sdk studio');
+      savedId = U.room.id;
+      lints('sdk-builder:saved-live');
+      // Round-trip back from running SDK room via EDIT LAYOUT
+      C.exec('sdk.builder', { fromRoom: 1 }); H.frames(2);
+      assert(B.state.active && B.flattenLeaves().length === nBeforeUndo, 'EDIT LAYOUT imports running SDK studio tree back into builder');
+      C.exec('sdk.builder.close'); H.frames(1);
+      // Mobile LO-RES Studio Builder (design + live)
+      C.exec('view.lores', { on: 1 }); H.frames(1);
+      C.exec('sdk.builder', { template: 'CHIP' }); H.frames(2);
+      lints('sdk-builder:lores:design');
+      assert(B.swapLeaf(0, 1), 'LO-RES widget stack reorder swaps leaves');
+      C.exec('sdk.builder.mode', { mode: 'live' }); H.frames(2);
+      lints('sdk-builder:lores:live');
+      C.exec('sdk.builder.close'); H.frames(1);
+    } finally {
+      if (B && B.state.active) B.closeBuilder();
+      if (A.room && A.room()) C.exec('room.leave');
+      if (savedId && A.roomDropMine) A.roomDropMine(savedId);
+      C.exec('view.lores', { on: 0 }); G.setLook(look0 || 'pixel', false);
+      A.setSong(JSON.stringify(start)); H.page('studios'); H.frames(1);
+    }
+  };
   return T;
 };

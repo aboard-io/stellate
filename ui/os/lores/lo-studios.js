@@ -479,6 +479,60 @@ LO.add({ key: 'studios', name: 'STUDIOS', icon: 'folder', tab: 'more', hi: 'stud
     ...cards.map(({id,title,icon,about})=>({key:id,name:title,icon,tip:about})),
     ...playCards().map(({id,title,icon,about})=>({key:id,name:title,icon,tip:about,linked:true,parent:'play'}))],
   draw(r, p) {
+    const B0 = any(A).sdkBuilder;
+    if (B0 && B0.state.active) {
+      const st = B0.state;
+      const b = LO.header(r, p, { title: 'BUILDER · ' + st.title });
+      /** @type {any[]} */ const brows = [
+        { row: [
+          btn('sdk.builder.mode', {}, st.mode === 'design' ? 'TEST LIVE' : 'DESIGN', st.mode === 'design' ? 'play' : 'pencil', { primary: st.mode === 'live' }),
+          btn('sdk.builder.save', {}, 'SAVE & RUN', 'check', { primary: st.mode === 'design' }),
+          btn('sdk.builder.close', {}, 'LEAVE', 'left'),
+        ] },
+      ];
+      if (st.mode === 'live') {
+        const liveRows = any(V).SDK ? any(V).SDK.toLoRows(st.tree, { id: 'lo-builder', pfx: 'lo.sb.live' }) : [];
+        LO.form('lo.sdk.builder.live', b, brows.concat(liveRows));
+        return;
+      }
+      brows.push({ row: [
+        btn('sdk.builder.undo', {}, 'UNDO', 'left'),
+        btn('sdk.builder.template', { name: st.title.includes('CHIP') ? 'STAGE' : st.title.includes('STAGE') ? 'HARMONY' : 'CHIP' }, 'TEMPLATE', 'new'),
+        btn('sdk.builder.openSpl', {}, 'VIEW SPL', 'studyCode'),
+      ] });
+      const leaves = B0.flattenLeaves();
+      brows.push({ head: 'WIDGET STACK (' + leaves.length + ')' });
+      leaves.forEach((/** @type {any} */ lf, /** @type {number} */ i) => {
+        const nd = lf.node;
+        const hasTrack = ['note_editor', 'synth_face', 'chip_macros', 'rack', 'keyboard'].includes(nd.kind);
+        const tIdx = hasTrack ? Math.max(0, Math.min(M.song.tracks.length - 1, nd.track | 0)) : 0;
+        const rowLbl = hasTrack && M.song.tracks[tIdx]
+          ? lf.label.slice(0, 12) + ' · T' + (tIdx + 1)
+          : lf.label.slice(0, 18);
+        brows.push({ row: [
+          btn('sdk.builder', {}, rowLbl, null, {
+            on: st.sel === lf.panelPath, col: 'amber', ink: 'ink',
+            click: () => {
+              st.sel = lf.panelPath;
+              if (hasTrack) B0.setProp(lf.panelPath, 'track', (tIdx + 1) % M.song.tracks.length);
+            },
+          }),
+          { w: 34, btn: { cmd: 'sdk.builder', args: {}, label: 'UP', icon: null, click: () => B0.swapLeaf(i, -1) } },
+          { w: 34, btn: { cmd: 'sdk.builder', args: {}, label: 'DN', icon: null, click: () => B0.swapLeaf(i, 1) } },
+          { w: 34, btn: { cmd: 'sdk.builder.delete', args: { path: lf.panelPath }, label: 'X', icon: null, col: 'rec' } },
+        ] });
+      });
+      brows.push({ head: 'ADD TYPED WIDGET' });
+      const addList = B0.PALETTE.filter((/** @type {any} */ it) => it.cat === st.cat);
+      brows.push({ row: B0.CATEGORIES.map((/** @type {{ id: string, label: string }} */ c0) => btn('sdk.builder', {}, c0.label, null, {
+        on: st.cat === c0.id, col: 'amber', ink: 'ink', click: () => { st.cat = c0.id; },
+      })) });
+      for (let i = 0; i < addList.length; i += 2) {
+        brows.push({ row: addList.slice(i, i + 2).map((/** @type {any} */ it) => btn('sdk.builder.add', { kind: it.kind }, '+ ' + it.label, null)) });
+      }
+      LO.form('lo.sdk.builder', b, brows);
+      return;
+    }
     if (A.room && A.room()) return room(r, p);
     const view=LO.viewOf('studios'), all=view==='cards';
     const playMeta = playCards().find(q => q.id === view);
@@ -503,8 +557,9 @@ LO.add({ key: 'studios', name: 'STUDIOS', icon: 'folder', tab: 'more', hi: 'stud
       rows.push(
         { row: [btn('studio.open', { name: 'daw' }, 'STELLATE 88 DAW', 'pPattern', { primary: true, tip: 'Boot the flagship 8-track workstation' }),
           btn('lo.view', { page: 'studios', v: 'play' }, 'PLAY STUDIOS', 'piano', { col: 'play', ink: 'ink', tip: 'Open all 8 playable composing studios' })] },
-        { row: [btn('lo.view', { page: 'studios', v: 'jam' }, 'JAM ROOM', 'pBand', { tip: 'Jam live with friends across devices' }),
-          btn('lo.card', { card: 'design' }, 'BUILD IN SPL', 'studyCode', { tip: 'Build instruments, effects, and studios in SPL' })] }
+        { row: [btn('sdk.builder', {}, 'STUDIO BUILDER', 'pDesign', { col: 'amber', ink: 'ink', tip: 'Build a custom studio visually from typed SDK widgets' }),
+          btn('lo.card', { card: 'design' }, 'BUILD IN SPL', 'studyCode', { tip: 'Build instruments, effects, and studios in SPL' })] },
+        { row: [btn('lo.view', { page: 'studios', v: 'jam' }, 'JAM ROOM', 'pBand', { tip: 'Jam live with friends across devices' })] }
       );
     }
     if (all && A.roomTiles) { // the rooms: a lesson each (what is done of it beside its name); the decks, a page of their own

@@ -18,10 +18,12 @@ const TAG_COL = /** @type {Record<string, Colour>} */ ({ DAW: 'amber', PLAY: 'pl
 const TABS = [['ALL', 'ALL'], ['PLAY', 'PLAY'], ['LESSON', 'LESSONS'], ['LOOPS', 'LOOPS'], ['TOOLS', 'TOOLS'], ['MINE', 'MINE']];
 /** @param {Rect} r */
 function draw(r) {
+  if (/** @type {any} */ (A).sdkBuilder && /** @type {any} */ (A).sdkBuilder.state.active) return /** @type {any} */ (V).drawSdkBuilder(r);
   if (A.room()) return room(r);
   if (/** @type {any} */ (V).toolStudio && /** @type {any} */ (V).toolStudio.on()) return /** @type {any} */ (V).toolStudio.draw(r); // (ACID, TAPE, LOSS ...: v-studio-tools.js)
   const c = V.header(r, 'STELLATE STUDIOS', 'studioEast', { actions: [
     { id: 'st.openDaw', cmd: 'studio.open', args: { name: 'daw' }, label: 'STELLATE 88 DAW', icon: 'pPattern', primary: true, tip: 'Power on the Stellate 88 8-track workstation studio' },
+    { id: 'st.builder', cmd: 'sdk.builder', label: 'STUDIO BUILDER', icon: 'pDesign', tip: 'Drag and drop typed musical widgets to build a custom studio' },
     { id: 'st.buildSpl', cmd: 'go.design', label: 'BUILD IN SPL', icon: 'studyCode', tip: 'Open Design & SPL Script to build instruments, effects, and studios' },
   ] });
   G.fill(c.x, c.y - 6, c.w, c.h + 6, 'desk');
@@ -90,6 +92,7 @@ function room(r) {
   const leave = { id: 'room.leave', cmd: 'room.leave', label: 'LEAVE', icon: 'left' };
   const c = V.header(r, spec.title, icon, { actions: sdk ? [
       { id: 'room.playBtn', cmd: 'room.play', label: A.playing() ? 'STOP' : 'PLAY', icon: A.playing() ? 'stop' : 'play', primary: !A.playing() },
+      { id: 'room.layoutBtn', cmd: 'sdk.builder', args: { fromRoom: 1 }, label: 'EDIT LAYOUT', icon: 'pDesign' },
       { id: 'room.copyBtn', cmd: 'room.copy', label: 'MAKE YOUR OWN', icon: 'studyCode' },
       { id: 'room.edit', cmd: 'room.edit', label: 'OPEN IN EDITOR', icon: 'pencil' },
       leave,

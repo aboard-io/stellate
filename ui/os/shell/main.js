@@ -862,7 +862,8 @@ const fromHash = () => {
   if (studioLink) {
     V.go('studios');
     const id=studioLink[1].toLowerCase();
-    if (C.can('studio.open',{name:id})) C.exec('studio.open',{name:id});
+    if (id==='builder' && C.can('sdk.builder',{})) C.exec('sdk.builder',{});
+    else if (C.can('studio.open',{name:id})) C.exec('studio.open',{name:id});
     else if (C.can('room.open',{name:id})) void C.exec('room.open',{name:id});
     return;
   }
