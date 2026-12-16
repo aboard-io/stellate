@@ -416,6 +416,25 @@ function drawInspector(B, ins) {
     }
   }
 
+  // Automation Lane ParamTarget
+  if (kind === 'auto_lane' && yy + K.ROW + 14 <= maxY) {
+    const tgt = leaf.target || { track: 1, param: 'cutoff', label: 'FILTER' };
+    const ti = clamp(tgt.track | 0, 0, Math.max(0, M.song.tracks.length - 1));
+    const pIdx = Math.max(0, B.PARAM_KINDS.indexOf(String(tgt.param || 'cutoff').toLowerCase()));
+    K.elide('sb.ins.autl', ix, yy + 6, iw, 'TARGET (ParamTarget)', 'g6', 'small');
+    yy += 13;
+    const aCols = K.cols(ix, iw, ['1fr', '1fr'], 3);
+    K.button('sb.ins.autt', aCols[0][0], yy, aCols[0][1], K.H, {
+      cmd: 'sdk.builder', args: {}, label: 'T' + (ti + 1) + ' ' + ((M.song.tracks[ti] && M.song.tracks[ti].name) || '').slice(0, 5), icon: null, font: 'small',
+      click: () => { B.setProp(st.sel, 'target.track', (ti + 1) % M.song.tracks.length); },
+    });
+    K.button('sb.ins.autp', aCols[1][0], yy, aCols[1][1], K.H, {
+      cmd: 'sdk.builder', args: {}, label: String(tgt.param || 'cutoff').toUpperCase(), icon: null, col: 'amber', ink: 'ink', on: true, font: 'small',
+      click: () => { B.setProp(st.sel, 'target.param', B.PARAM_KINDS[(pIdx + 1) % B.PARAM_KINDS.length]); },
+    });
+    yy += K.ROW + 2;
+  }
+
   // Mixer track group
   if (kind === 'mixer' && yy + K.ROW + 14 <= maxY) {
     K.elide('sb.ins.ml', ix, yy + 6, iw, 'TRACK GROUP', 'g6', 'small');

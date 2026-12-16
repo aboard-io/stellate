@@ -138,8 +138,11 @@ C.defs('studios', [
 /** @param {Rect} r */
 function draw(r) {
   const kind = KIND[S.id];
-  const c = V.header(r, S.title, S.icon, { actions: [{ id: 'studio.keepBtn', cmd: 'studio.keep', label: 'OPEN IN EDITOR' },
-    kind !== 'loss' && kind !== 'play' && { id: 'studio.freshBtn', cmd: 'studio.fresh', label: 'START FRESH' }, { id: 'studio.leaveBtn', cmd: 'studio.leave', label: 'LEAVE' }] });
+  const c = V.header(r, S.title, S.icon, { actions: [
+    kind === 'play' && { id: 'studio.builderBtn', cmd: 'sdk.builder', args: { fromPlay: S.id }, label: 'EDIT IN BUILDER' },
+    { id: 'studio.keepBtn', cmd: 'studio.keep', label: 'OPEN IN EDITOR' },
+    kind !== 'loss' && kind !== 'play' && { id: 'studio.freshBtn', cmd: 'studio.fresh', label: 'START FRESH' },
+    { id: 'studio.leaveBtn', cmd: 'studio.leave', label: 'LEAVE' }] });
   V.spot = r;
   G.fill(c.x, c.y - 6, c.w, c.h + 6, 'desk');
   if (S.busy) { K.elide('stu.wait', c.x, c.y + c.h / 2, c.w, 'SETTING UP THE STUDIO', 'white', 'title', 'center'); return; }

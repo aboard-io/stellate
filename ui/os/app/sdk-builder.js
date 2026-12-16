@@ -9,7 +9,7 @@ const clamp = Host.clamp;
 
 /** @typedef {{ kind: string, [k: string]: any }} SdkNode */
 
-const PARAM_KINDS = ['cutoff', 'res', 'drive', 'level', 'pan', 'send', 'bpm', 'swing'];
+const PARAM_KINDS = ['cutoff', 'res', 'drive', 'fenv', 'glide', 'width', 'level', 'pan', 'send', 'bpm', 'swing', 'master', 'vid.hue', 'vid.bright'];
 const PANEL_COLORS = /** @type {Colour[]} */ (['amber', 'mB', 'mO', 'play', 'rec', 'mP', 'mG', 'g8']);
 const TITLE_PRESETS = ['{track}', '{key} {scale}', '{song} · {bpm} BPM', 'HARMONY · {chord}', 'CHIP & SYNTH', 'OST STAGE'];
 const ACTION_PRESETS = [
@@ -24,9 +24,11 @@ const ACTION_PRESETS = [
 /** @typedef {{ kind: string, label: string, cat: string, icon: string, color: Colour, about: string, bar?: boolean, make: () => SdkNode }} PaletteItem */
 /** @type {PaletteItem[]} */
 const PALETTE = [
-  // COMPOSE
+  // COMPOSE & AUTOMATION
   { kind: 'note_editor', label: 'NOTE EDITOR', cat: 'COMP', icon: 'pNotes', color: 'mB', about: 'Piano roll, drum grid, steps, or ABC staff',
     make: () => ({ kind: 'panel', title: 'NOTES · {track}', color: 'mB', body: { kind: 'note_editor', track: U.track | 0 } }) },
+  { kind: 'auto_lane', label: 'AUTO LANE', cat: 'COMP', icon: 'pMod', color: 'amber', about: 'Arrangement-spanning curve bound to any param',
+    make: () => ({ kind: 'panel', title: 'AUTOMATION · {track}', color: 'amber', body: { kind: 'auto_lane', target: { track: U.track | 0, param: 'cutoff', label: 'FILTER' } } }) },
   { kind: 'fifths', label: 'CIRCLE FIFTHS', cat: 'COMP', icon: 'chord', color: 'amber', about: 'Interactive Circle of Fifths & key wheel',
     make: () => ({ kind: 'panel', title: 'CIRCLE OF FIFTHS', color: 'amber', body: { kind: 'fifths', prog: 0 } }) },
   { kind: 'chord_lane', label: 'CHORD LANE', cat: 'COMP', icon: 'chord', color: 'amber', bar: true, about: 'Clickable progression chord strip',
@@ -54,29 +56,46 @@ const PALETTE = [
     make: () => ({ kind: 'panel', title: 'XY EXPRESSION', color: 'amber', body: { kind: 'xy_pad',
       x: { track: U.track | 0, param: 'cutoff', label: 'FILTER' },
       y: { track: U.track | 0, param: 'send', label: 'SPACE' } } }) },
-  // OST JAM & MIX
+  { kind: 'auto_lanes', label: 'AUTO STACK', cat: 'CHIP', icon: 'pMod', color: 'amber', about: 'Multiple stacked arrangement automation lanes',
+    make: () => ({ kind: 'panel', title: 'AUTOMATION LANES', color: 'amber', body: { kind: 'auto_lanes', targets: [
+      { track: U.track | 0, param: 'cutoff', label: 'FILTER' },
+      { track: U.track | 0, param: 'send', label: 'SPACE' },
+    ] } }) },
+  // PLAY INSTRUMENTS
+  { kind: 'solar_orbits', label: 'SOLAR ORBITS', cat: 'PLAY', icon: 'vidGlobe', color: 'amber', about: 'Orbital Euclidean rhythm planets',
+    make: () => ({ kind: 'panel', title: 'SOLAR ORBITS', color: 'amber', body: { kind: 'solar_orbits' } }) },
+  { kind: 'subway_map', label: 'SUBWAY MAP', cat: 'PLAY', icon: 'chord', color: 'mB', about: 'Harmonic Subway chord progression map',
+    make: () => ({ kind: 'panel', title: 'HARMONIC SUBWAY', color: 'mB', body: { kind: 'subway_map' } }) },
+  { kind: 'call_response', label: 'CALL RESPONSE', cat: 'PLAY', icon: 'piano', color: 'play', about: 'Interactive melodic duet composer',
+    make: () => ({ kind: 'panel', title: 'CALL & RESPONSE', color: 'play', body: { kind: 'call_response' } }) },
+  { kind: 'rhythm_garden', label: 'RHYTHM GARDEN', cat: 'PLAY', icon: 'pPattern', color: 'mG', about: 'Living step garden melody grower',
+    make: () => ({ kind: 'panel', title: 'RHYTHM GARDEN', color: 'mG', body: { kind: 'rhythm_garden' } }) },
+  { kind: 'storyboard', label: 'STORYBOARD', cat: 'PLAY', icon: 'pVid', color: 'mP', about: 'Mood & scene cards steering harmony',
+    make: () => ({ kind: 'panel', title: 'STORYBOARD', color: 'mP', body: { kind: 'storyboard' } }) },
+  { kind: 'pocket_play', label: 'POCKET PLAY', cat: 'PLAY', icon: 'pPerform', color: 'mO', about: 'Touch harp, ribbon & chord pads',
+    make: () => ({ kind: 'panel', title: 'POCKET PLAY', color: 'mO', body: { kind: 'pocket_play' } }) },
+  { kind: 'keyboard', label: 'PLAY KEYS', cat: 'PLAY', icon: 'pPerform', color: 'play', about: 'Scale-locked keys with Jam broadcast',
+    make: () => ({ kind: 'panel', title: 'PLAY IN {key} {scale}', color: 'play', body: { kind: 'keyboard', track: U.track | 0, oct: 4 } }) },
+  // OST JAM, MIX & VIDEO
   { kind: 'jam_bar', label: 'OST JAM BAR', cat: 'JAM', icon: 'pBand', color: 'play', bar: true, about: 'Multiuser OST Jam, Sync Play, P2P & Relay',
     make: () => ({ kind: 'jam_bar' }) },
   { kind: 'sound_stage', label: 'SOUND STAGE', cat: 'JAM', icon: 'pBand', color: 'mB', about: '2D stereo pan, reverb & Jam peers',
     make: () => ({ kind: 'panel', title: 'SOUND STAGE', color: 'mB', body: { kind: 'sound_stage' } }) },
   { kind: 'mixer', label: 'MIXER STRIP', cat: 'JAM', icon: 'pMix', color: 'mG', about: 'Multi-track level, pan & mute faders',
     make: () => ({ kind: 'panel', title: 'MIXER', color: 'mG', body: { kind: 'mixer', tracks: [0, 1, 2, 3] } }) },
-  // PLAY & VIDEO
-  { kind: 'keyboard', label: 'PLAY KEYS', cat: 'PLAY', icon: 'pPerform', color: 'play', about: 'Scale-locked keys with Jam broadcast',
-    make: () => ({ kind: 'panel', title: 'PLAY IN {key} {scale}', color: 'play', body: { kind: 'keyboard', track: U.track | 0, oct: 4 } }) },
-  { kind: 'video', label: 'VIDEO MONITOR', cat: 'PLAY', icon: 'pVid', color: 'mP', about: 'Live VSE-88 video preview monitor',
+  { kind: 'video', label: 'VIDEO MONITOR', cat: 'JAM', icon: 'pVid', color: 'mP', about: 'Live VSE-88 video preview monitor',
     make: () => ({ kind: 'panel', title: 'VSE-88 VIDEO', color: 'mP', body: { kind: 'video' } }) },
-  { kind: 'actions', label: 'ACTION BAR', cat: 'PLAY', icon: 'play', color: 'amber', bar: true, about: 'Command buttons wired to S88C',
+  { kind: 'actions', label: 'ACTION BAR', cat: 'JAM', icon: 'play', color: 'amber', bar: true, about: 'Command buttons wired to S88C',
     make: () => ({ kind: 'actions', items: [{ cmd: 'chord.add', args: { p: 0 }, label: '+ CHORD' }, { cmd: 'transport.loop', args: {}, label: 'LOOP' }] }) },
-  { kind: 'text', label: 'STATUS TEXT', cat: 'PLAY', icon: 'studyCode', color: 'g8', about: 'Live {song}, {bpm}, {key}, {chord} text',
+  { kind: 'text', label: 'STATUS TEXT', cat: 'JAM', icon: 'studyCode', color: 'g8', about: 'Live {song}, {bpm}, {key}, {chord} text',
     make: () => ({ kind: 'panel', title: 'STATUS', color: 'g8', body: { kind: 'text', lines: ['{song} · {bpm} BPM', '{key} {scale} · {chord}'] } }) },
 ];
 
 const CATEGORIES = [
   { id: 'COMP', label: 'COMP' },
   { id: 'CHIP', label: 'CHIP' },
-  { id: 'JAM', label: 'JAM' },
   { id: 'PLAY', label: 'PLAY' },
+  { id: 'JAM', label: 'JAM' },
 ];
 
 /** @type {Record<string, { title: string, tree: () => SdkNode }>} */
@@ -562,7 +581,10 @@ const q = s => '"' + String(s || '').replace(/\\/g, '\\\\').replace(/"/g, '\\"')
 /** @param {any} target */
 function targetToSPL(target) {
   if (!target || typeof target !== 'object') return 'track_knob(1, "cutoff", "FILTER")';
-  return 'track_knob(' + (target.track | 0) + ', ' + q(target.param || 'cutoff') + ', ' + q(target.label || String(target.param || 'PARAM').toUpperCase()) + ')';
+  const p = String(target.param || 'cutoff').toLowerCase();
+  const lbl = target.label || p.toUpperCase();
+  if (p === 'bpm' || p === 'swing' || p === 'master' || p.startsWith('vid.')) return 'song_knob(' + q(p) + ', ' + q(lbl) + ')';
+  return 'track_knob(' + (target.track | 0) + ', ' + q(p) + ', ' + q(lbl) + ')';
 }
 
 /** @param {SdkNode} node @param {number} depth @returns {string} */
@@ -595,6 +617,11 @@ function nodeToSPL(node, depth) {
     case 'chord_lane': return 'chord_lane(' + (node.prog | 0) + ')';
     case 'chord_voices': return 'chord_voices(' + (node.prog | 0) + ')';
     case 'song_form': return 'song_form()';
+    case 'auto_lane': return 'auto_lane(' + targetToSPL(node.target || { track: node.track | 0, param: node.param || 'cutoff' }) + ')';
+    case 'auto_lanes': {
+      const ts = Array.isArray(node.targets) && node.targets.length ? node.targets : [{ track: 1, param: 'cutoff', label: 'FILTER' }];
+      return 'auto_lanes([' + ts.map(targetToSPL).join(', ') + '])';
+    }
     case 'synth_face': return 'synth_face(' + (node.track | 0) + ')';
     case 'chip_macros': return 'chip_macros(' + (node.track | 0) + ')';
     case 'rack': return 'rack_view(' + (node.track | 0) + ')';
@@ -611,6 +638,12 @@ function nodeToSPL(node, depth) {
     case 'sound_stage': return 'sound_stage()';
     case 'jam_bar': return 'jam_bar()';
     case 'video': return 'video_view()';
+    case 'solar_orbits': return 'solar_orbits()';
+    case 'subway_map': return 'subway_map()';
+    case 'call_response': return 'call_response()';
+    case 'rhythm_garden': return 'rhythm_garden()';
+    case 'storyboard': return 'storyboard()';
+    case 'pocket_play': return 'pocket_play()';
     case 'actions': {
       const items = (node.items || []).map((/** @type {any} */ it) => {
         const hasArgs = it.args && Object.keys(it.args).length > 0;
@@ -651,12 +684,38 @@ function toSPL(opts) {
   ].join('\n');
 }
 
-/** Open the builder, optionally importing the currently open SDK room
- * @param {{ fromRoom?: boolean, template?: string }} [opts] */
+const PLAY_WIDGET_MAP = /** @type {Record<string, { kind: string, title: string, color: Colour }>} */ ({
+  solar: { kind: 'solar_orbits', title: 'SOLAR ORBITS', color: 'amber' },
+  subway: { kind: 'subway_map', title: 'HARMONIC SUBWAY', color: 'mB' },
+  duet: { kind: 'call_response', title: 'CALL & RESPONSE', color: 'play' },
+  garden: { kind: 'rhythm_garden', title: 'RHYTHM GARDEN', color: 'mG' },
+  storyboard: { kind: 'storyboard', title: 'STORYBOARD', color: 'mP' },
+  pocket: { kind: 'pocket_play', title: 'POCKET PLAY', color: 'mO' },
+  bandstand: { kind: 'sound_stage', title: 'SOUND STAGE', color: 'mB' },
+  jam: { kind: 'sound_stage', title: 'JAM STAGE', color: 'play' },
+});
+
+/** Open the builder, optionally importing the currently open SDK room or Play Studio
+ * @param {{ fromRoom?: boolean, fromPlay?: string, template?: string }} [opts] */
 function openBuilder(opts) {
   const fromRoom = !!(opts && opts.fromRoom);
+  const fromPlay = opts && opts.fromPlay ? String(opts.fromPlay) : '';
   const spec = fromRoom ? /** @type {any} */ (A.room && A.room()) : null;
-  if (spec && spec.surface === 'sdk' && spec.layout) {
+  if (fromPlay && PLAY_WIDGET_MAP[fromPlay]) {
+    const pw = PLAY_WIDGET_MAP[fromPlay];
+    if (C.can('studio.leave', {})) C.exec('studio.leave', {});
+    state.title = 'MY ' + pw.title;
+    state.tree = normalizeTree({
+      kind: 'split_v', weights: [1, 13], items: [
+        { kind: 'jam_bar' },
+        { kind: 'split_v', weights: [4, 2], items: [
+          { kind: 'panel', title: pw.title, color: pw.color, body: { kind: pw.kind } },
+          { kind: 'panel', title: 'AUTOMATION · {track}', color: 'amber', body: { kind: 'auto_lane', target: { track: U.track | 0, param: 'cutoff', label: 'FILTER' } } },
+        ] },
+      ],
+    });
+    state.fromRoomId = '';
+  } else if (spec && spec.surface === 'sdk' && spec.layout) {
     state.title = String(spec.title || 'MY STUDIO').replace(/^MY\s+/i, '');
     if (!state.title.startsWith('MY ')) state.title = 'MY ' + state.title;
     state.tree = normalizeTree(clone(spec.layout));
@@ -694,11 +753,11 @@ AA.sdkBuilder = {
 };
 
 C.defs('studios', [
-  { id: 'sdk.builder', args: { fromRoom: 'int?', template: 'str?' }, label: 'STUDIO BUILDER', icon: 'pDesign',
+  { id: 'sdk.builder', args: { fromRoom: 'int?', fromPlay: 'str?', template: 'str?' }, label: 'STUDIO BUILDER', icon: 'pDesign',
     tip: 'Open the typed drag-and-drop Studio UI Builder',
     gen: () => ({}),
     run: (c, a) => {
-      openBuilder({ fromRoom: !!a.fromRoom, template: a.template ? String(a.template) : undefined });
+      openBuilder({ fromRoom: !!a.fromRoom, fromPlay: a.fromPlay ? String(a.fromPlay) : undefined, template: a.template ? String(a.template) : undefined });
       if (U.lo.on) { if (C.can('lo.card', { card: 'studios' })) C.exec('lo.card', { card: 'studios' }); }
       else if (C.can('go.studios', {})) C.exec('go.studios', {});
       Host.say('STUDIO BUILDER: DRAG WIDGETS ONTO PANEL EDGES TO SPLIT OR TAB');

@@ -517,5 +517,53 @@ module.exports = (H, assert) => {
       A.setSong(JSON.stringify(start)); H.page('studios'); H.frames(1);
     }
   };
+  T['studios: SDK-first arrangement automation (song.automation, auto_lane) and Play Studio SDK widgets work across Arrange, Builder, PIXEL, MODERN, and LO-RES'] = async () => {
+    const G = window.S88G, B = A.sdkBuilder, auto = A.auto, start = V.clone(M.song), look0 = G.look;
+    try {
+      assert(auto && B && B.PALETTE.length >= 26, 'SDK & Studio Builder expose 26+ widgets including auto_lane and 6 Play instruments');
+      for (const k of ['auto_lane', 'auto_lanes', 'solar_orbits', 'subway_map', 'call_response', 'rhythm_garden', 'storyboard', 'pocket_play']) {
+        assert(V.SDK.components[k], 'V.SDK registers ' + k);
+      }
+      // Curve math & schema validation
+      const lane = auto.ensureLane({ track: 1, param: 'cutoff', label: 'FILTER' }, [
+        { bar: 0, val: 0.2, curve: 'linear' },
+        { bar: 4, val: 0.8, curve: 'step' },
+        { bar: 8, val: 0.4, curve: 'linear' },
+      ]);
+      assert(lane && Math.abs(auto.evalAt(lane, 2) - 0.5) < 1e-6, 'linear interpolation at bar 2 = 0.5');
+      assert(Math.abs(auto.evalAt(lane, 6) - 0.8) < 1e-6, 'step curve holds 0.8 across bar 4..8');
+      assert(Math.abs(auto.evalAt(lane, 8) - 0.4) < 1e-6, 'step drops to 0.4 at bar 8');
+      assert.deepStrictEqual(S.validate(M.song), [], 'song with arrangement automation passes schema validation');
+      // DAW ARRANGE mounts shared V.autoLane on PIXEL and MODERN
+      for (const look of ['pixel', 'smooth']) {
+        G.setLook(look, false); H.page('arrange');
+        C.exec('auto.show', { on: 1 }); H.frames(2);
+        assert(H.hit('arr.auto.rgn'), 'DAW ARRANGE mounts shared SDK auto_lane (' + look + ')');
+        lints('arrange:auto:' + look);
+        C.exec('auto.show', { on: 0 }); H.frames(1);
+      }
+      // Play Studio -> EDIT IN BUILDER (fromPlay) composes Play instrument + auto_lane + jam_bar -> valid SPL
+      G.setLook('smooth', false);
+      C.exec('sdk.builder', { fromPlay: 'solar' }); H.frames(2);
+      assert(B.state.active && B.flattenLeaves().some(l => l.node.kind === 'solar_orbits') && B.flattenLeaves().some(l => l.node.kind === 'auto_lane'), 'fromPlay imports Play Studio + auto_lane into Studio Builder');
+      const spl = B.toSPL();
+      assert(spl.includes('solar_orbits()') && spl.includes('auto_lane('), 'toSPL emits solar_orbits() and auto_lane(...)');
+      lints('sdk-builder:fromPlay:solar:design');
+      C.exec('sdk.builder.mode', { mode: 'live' }); H.frames(2);
+      lints('sdk-builder:fromPlay:solar:live');
+      C.exec('sdk.builder.close'); H.frames(1);
+      // Mobile LO-RES ARRANGE AUTO view + parity
+      C.exec('view.lores', { on: 1 }); H.frames(1);
+      C.exec('lo.tab', { tab: 'arrange' }); C.exec('lo.view', { page: 'arrange', v: 'auto' }); H.frames(2);
+      lints('lores:arrange:auto');
+      const par = V.lo.parity();
+      assert.deepStrictEqual(par.missing.filter(id => /^auto\./.test(id)), [], 'LO-RES parity: auto.* covered');
+    } finally {
+      if (B && B.state.active) B.closeBuilder();
+      if (auto) { auto.state.showArrange = false; auto.state.rec = false; }
+      C.exec('view.lores', { on: 0 }); G.setLook(look0 || 'pixel', false);
+      A.setSong(JSON.stringify(start)); H.page('studios'); H.frames(1);
+    }
+  };
   return T;
 };

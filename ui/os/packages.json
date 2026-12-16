@@ -239,6 +239,7 @@
     "rooms.js",
     "play-studios.js",
     "sdk.js",
+    "automation.js",
     "sdk-builder.js",
     "jam.js",
     "faces.js",

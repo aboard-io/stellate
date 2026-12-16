@@ -31,10 +31,11 @@ let room = {
               action_btn("sdk.list", "SDK WIDGETS")
             ])
           ], [3, 1])),
-          panel_col("CHIP · STAGE · MIX", "mO", tabs([
+          panel_col("CHIP · AUTO · STAGE", "mO", tabs([
+            tab("AUTO", auto_lane(track_knob(1, "cutoff", "BASS FILTER"))),
             tab("CHIP", chip_macros(1)),
-            tab("SYNTH", synth_face(1)),
-            tab("STAGE", sound_stage()),
+            tab("SYN", synth_face(1)),
+            tab("STG", sound_stage()),
             tab("MIX", mixer_strip([0, 1, 2, 3])),
             tab("XY", xy_pad(track_knob(1, "cutoff", "FILTER"), track_knob(1, "send", "SPACE"))),
             tab("VID", video_view())
@@ -43,5 +44,13 @@ let room = {
       ], [3, 2])
     ], [2, 3])
   ], [1, 14]),
+  automation: [
+    auto_curve(track_knob(1, "cutoff", "BASS FILTER"), [
+      pt(0, 0.3, "exp"),
+      pt(8, 0.95, "step"),
+      pt(8.5, 0.45, "smooth"),
+      pt(16, 0.85, "linear")
+    ])
+  ],
   lesson: []
 }

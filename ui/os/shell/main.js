@@ -645,7 +645,7 @@ function draw() {
   if (V.drawDrop) V.drawDrop(); // files held over the window: DROP TO LOAD (ui/os/shell/drop.js)
   K.drawCursor();
 }
-V.draw = () => { draw(); textFocus(); };
+V.draw = () => { if (window.S88App && /** @type {any} */ (window.S88App).auto) /** @type {any} */ (window.S88App).auto.tick(); draw(); textFocus(); };
 /** @param {number} t */
 function frame(t) {
   requestAnimationFrame(frame);

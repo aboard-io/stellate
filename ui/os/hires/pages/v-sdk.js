@@ -651,6 +651,216 @@ register('sound_stage', {
   },
 });
 
+// ======================================================================= 19. ARRANGEMENT AUTOMATION LANE (SDK-FIRST)
+/** Draw a single live arrangement-spanning breakpoint automation lane inside any rect
+ * @param {Rect} r @param {any} target @param {{ pfx?: string, b0?: number, visBars?: number, showAdd?: boolean, lane?: any }} [opts] */
+function drawAutoLane(r, target, opts = {}) {
+  const auto = AA.auto;
+  if (!auto || r.w < 40 || r.h < 28) return;
+  const pfx = String(opts.pfx || 'sdk.auto');
+  const tgt = target || { track: U.track | 0, param: 'cutoff', label: 'FILTER' };
+  const lane = opts.lane || (auto.findLane(tgt) && auto.findLane(tgt).lane) || auto.ensureLane(tgt, auto.presetPoints('RISE'));
+  if (!lane) return;
+  const total = auto.totalBars();
+  const b0 = opts.b0 != null ? opts.b0 : 0;
+  const vis = opts.visBars != null ? Math.max(1, opts.visBars) : total;
+  const info = AA.sdk ? AA.sdk.paramGet(lane.target) : { value: 0.5, display: '50%', label: lane.name };
+  const showTop = r.h >= 50;
+  let cy = r.y;
+  if (showTop) {
+    /** @type {{ id: string, cmd: string, args: any, label: string, on?: boolean, col?: Colour, ink?: Colour }[]} */
+    const btns = [];
+    btns.push({ id: pfx + '.on', cmd: 'auto.toggle', args: { id: lane.id }, label: lane.on ? 'ON' : 'OFF', on: !!lane.on, col: lane.on ? 'play' : undefined, ink: lane.on ? 'black' : undefined });
+    btns.push({ id: pfx + '.rec', cmd: 'auto.rec', args: {}, label: 'REC', on: !!auto.state.rec, col: auto.state.rec ? 'rec' : undefined, ink: auto.state.rec ? 'white' : undefined });
+    if (r.w >= 260) {
+      btns.push({ id: pfx + '.rise', cmd: 'auto.preset', args: { id: lane.id, kind: 'RISE' }, label: 'RISE' });
+      btns.push({ id: pfx + '.drop', cmd: 'auto.preset', args: { id: lane.id, kind: 'DROP' }, label: 'DROP' });
+    }
+    if (r.w >= 340) {
+      btns.push({ id: pfx + '.swl', cmd: 'auto.preset', args: { id: lane.id, kind: 'SWELL' }, label: 'SWELL' });
+      btns.push({ id: pfx + '.clr', cmd: 'auto.clear', args: { id: lane.id }, label: 'FLAT' });
+    }
+    if (opts.showAdd && r.w >= 420) {
+      btns.push({ id: pfx + '.add', cmd: 'auto.add', args: { track: U.track | 0, param: 'cutoff' }, label: '+ LANE' });
+    }
+    const btnW = btns.length * 40 + Math.max(0, btns.length - 1) * 3;
+    const cols = K.cols(r.x, r.w, ['1fr', Math.min(r.w - 60, btnW)], 4);
+    const lblCol = cols[0], actCol = cols[1];
+    K.elide(pfx + '.lbl', lblCol[0], cy + (K.H >> 1), lblCol[1], (lane.name || info.label) + ' · ' + info.display, lane.on ? 'amber' : 'g6', 'small');
+    const bCols = K.cols(actCol[0], actCol[1], btns.map(() => '1fr'), 3);
+    btns.forEach((b, i) => {
+      K.button(b.id, bCols[i][0], cy, bCols[i][1], K.H, {
+        cmd: b.cmd, args: b.args, label: b.label, icon: null, on: b.on, col: b.col, ink: b.ink, font: 'small',
+      });
+    });
+    cy += K.ROW;
+  }
+  const ch = Math.max(20, r.y + r.h - cy);
+  const spans = auto.sectionSpans();
+  K.Canvas(pfx + '.cv', r.x, cy, r.w, ch, {
+    bg: G.look === 'smooth' ? 'mWell' : 'well',
+    draw: inner => {
+      const topPad = ch >= 46 ? 13 : 4, botPad = 6;
+      const plotY = inner.y + topPad, plotH = Math.max(8, inner.h - topPad - botPad);
+      const bx = (/** @type {number} */ bar) => inner.x + ((bar - b0) / vis) * inner.w;
+      const vy = (/** @type {number} */ val) => plotY + (1 - clamp(val, 0, 1)) * plotH;
+      // Section background bands & labels
+      spans.forEach((/** @type {{ k: number, name: string, start: number, bars: number }} */ sp, /** @type {number} */ si) => {
+        const sx0 = clamp(bx(sp.start), inner.x, inner.x + inner.w);
+        const sx1 = clamp(bx(sp.start + sp.bars), inner.x, inner.x + inner.w);
+        const sw = sx1 - sx0;
+        if (sw < 2) return;
+        if (si % 2 === 1) { G.alpha(0.18); G.fill(sx0, inner.y, sw, inner.h, 'g4'); G.alpha(1); }
+        G.line(sx0, inner.y, sx0, inner.y + inner.h, G.look === 'smooth' ? 'mBorder' : 'g3', 1);
+        if (topPad >= 12 && sw >= 28) K.elide(pfx + '.sec' + si, sx0 + 3, inner.y + 6, sw - 5, sp.name.slice(0, 8), 'g7', 'small');
+      });
+      // Midline
+      G.line(inner.x, plotY + plotH / 2, inner.x + inner.w, plotY + plotH / 2, G.look === 'smooth' ? 'mBorder' : 'g3', 1);
+      // Evaluated spline curve
+      const steps = Math.max(16, Math.min(72, Math.floor(inner.w / 6)));
+      const col = lane.on ? 'amber' : 'g6';
+      let prevX = -1, prevY = -1;
+      for (let i = 0; i <= steps; ++i) {
+        const bar = b0 + (i / steps) * vis;
+        const val = auto.evalAt(lane, bar);
+        if (val == null) continue;
+        const px = inner.x + (i / steps) * inner.w, py = vy(val);
+        if (prevX >= 0) G.line(prevX, prevY, px, py, col, 2);
+        prevX = px; prevY = py;
+      }
+      // Live arrangement playhead
+      const pb = auto.currentBar();
+      if (pb >= b0 && pb <= b0 + vis) {
+        const px = bx(pb);
+        G.line(px, inner.y, px, inner.y + inner.h, 'play', 2);
+      }
+      // Breakpoint handles
+      const pts = lane.points || [];
+      pts.forEach((/** @type {{ bar: number, val: number, curve?: string }} */ pt) => {
+        if (pt.bar < b0 - 0.1 || pt.bar > b0 + vis + 0.1) return;
+        const px = bx(pt.bar), py = vy(pt.val);
+        G.disc(px, py, 5, lane.on ? 'amber' : 'g6');
+        G.ring(px, py, 5, 'white', 1);
+      });
+      const findPt = (/** @type {number} */ mx, /** @type {number} */ my) => {
+        let best = -1, bd = 12;
+        pts.forEach((/** @type {{ bar: number, val: number }} */ pt, /** @type {number} */ idx) => {
+          const d = Math.hypot(mx - bx(pt.bar), my - vy(pt.val));
+          if (d < bd) { bd = d; best = idx; }
+        });
+        return best;
+      };
+      const barAt = (/** @type {number} */ mx) => clamp(Math.round((b0 + ((mx - inner.x) / Math.max(1, inner.w)) * vis) * 4) / 4, 0, total);
+      const valAt = (/** @type {number} */ my) => clamp(1 - (my - plotY) / plotH, 0, 1);
+      K.region(inner.x, inner.y, inner.w, inner.h, {
+        id: pfx + '.rgn', cursor: 'cross', cmd: 'auto.point', args: { id: lane.id },
+        tip: 'Click to add automation point · Drag point to move · Alt-click to change curve · Double-click to delete',
+        down: (mx, my) => {
+          const hit = findPt(mx, my);
+          const d = /** @type {any} */ (K.drag);
+          if (hit >= 0) {
+            if (K.mouse.alt) { C.exec('auto.curve', { id: lane.id, index: hit }); return; }
+            if (d) d.autoIdx = hit;
+          } else {
+            const b = barAt(mx), v = valAt(my);
+            C.exec('auto.point', { id: lane.id, bar: b, val: v });
+            if (d) d.autoIdx = -2;
+          }
+        },
+        move: (mx, my) => {
+          const d = /** @type {any} */ (K.drag);
+          if (!d || !d.moved || d.autoIdx == null || d.autoIdx < 0) return;
+          C.exec('auto.point', { id: lane.id, index: d.autoIdx, bar: barAt(mx), val: valAt(my) }, { merge: pfx + '.drag' + d.autoIdx });
+        },
+        dbl: (mx, my) => {
+          const hit = findPt(mx, my);
+          if (hit >= 0) C.exec('auto.pointDel', { id: lane.id, index: hit });
+        },
+      });
+    },
+  });
+}
+VA.autoLane = drawAutoLane;
+
+register('auto_lane', {
+  draw(r, props, ctx) {
+    drawAutoLane(r, props.target || { track: props.track | 0, param: props.param || 'cutoff', label: props.label || '' }, { pfx: ctx.pfx + '.al' });
+  },
+  loRows(props) {
+    const auto = AA.auto;
+    if (!auto) return [];
+    const tgt = props.target || { track: props.track | 0, param: props.param || 'cutoff', label: props.label || '' };
+    const lane = (auto.findLane(tgt) && auto.findLane(tgt).lane) || auto.ensureLane(tgt, auto.presetPoints('RISE'));
+    if (!lane) return [];
+    const spans = auto.sectionSpans().slice(0, 4);
+    /** @type {any[]} */
+    const rows = [
+      { head: 'AUTO · ' + lane.name },
+      { row: [
+        { btn: { cmd: 'auto.toggle', args: { id: lane.id }, label: lane.on ? 'ON' : 'OFF', icon: null, on: !!lane.on, col: 'play', ink: 'ink' } },
+        { btn: { cmd: 'auto.rec', args: {}, label: 'REC', icon: null, on: !!auto.state.rec, col: 'rec' } },
+        { btn: { cmd: 'auto.preset', args: { id: lane.id, kind: 'RISE' }, label: 'RISE', icon: null } },
+        { btn: { cmd: 'auto.preset', args: { id: lane.id, kind: 'DROP' }, label: 'DROP', icon: null } },
+      ] },
+    ];
+    spans.forEach((/** @type {{ k: number, name: string, start: number, bars: number }} */ sp, /** @type {number} */ i) => {
+      rows.push({ row: [{ draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) =>
+        V.lo && V.lo.bar('lo.sdk.al.' + lane.id + '.' + i, x, y, w, h, {
+          cmd: 'auto.point', args: { id: lane.id, bar: sp.start }, min: 0, max: 100, def: 50, step: 2,
+          get: () => Math.round((auto.evalAt(lane, sp.start) ?? 0.5) * 100),
+          set: (/** @type {number} */ v) => C.exec('auto.point', { id: lane.id, bar: sp.start, val: v / 100 }),
+        }, sp.name.slice(0, 8), 'amber') }] });
+    });
+    return rows;
+  },
+});
+
+register('auto_lanes', {
+  draw(r, props, ctx) {
+    const auto = AA.auto;
+    if (!auto) return;
+    const targets = Array.isArray(props.targets) && props.targets.length
+      ? props.targets
+      : (auto.lanes().length ? auto.lanes().map((/** @type {any} */ l) => l.target) : [{ track: U.track | 0, param: 'cutoff', label: 'FILTER' }, { track: U.track | 0, param: 'send', label: 'SPACE' }]);
+    const shown = targets.slice(0, Math.max(1, Math.min(4, Math.floor(r.h / 56))));
+    const gap = 4, lh = Math.floor((r.h - gap * (shown.length - 1)) / shown.length);
+    shown.forEach((/** @type {any} */ tgt, /** @type {number} */ i) => {
+      drawAutoLane({ x: r.x, y: r.y + i * (lh + gap), w: r.w, h: lh }, tgt, { pfx: ctx.pfx + '.als' + i, showAdd: i === 0 });
+    });
+  },
+  loRows(props) {
+    const auto = AA.auto;
+    if (!auto) return [];
+    const targets = Array.isArray(props.targets) && props.targets.length ? props.targets : [{ track: U.track | 0, param: 'cutoff', label: 'FILTER' }];
+    return targets.slice(0, 2).flatMap((/** @type {any} */ tgt, /** @type {number} */ i) =>
+      components.auto_lane.loRows ? components.auto_lane.loRows({ target: tgt }, { id: 'al', pfx: 'lo.als' + i }) : []);
+  },
+});
+
+// ======================================================================= 20-25. PLAY STUDIO INSTRUMENTS AS SDK WIDGETS
+/** Register a Play Studio canvas directly as a composable SDK component
+ * @param {string} kind @param {string} playId @param {string} title @param {string} icon */
+function registerPlayWidget(kind, playId, title, icon) {
+  register(kind, {
+    draw(r) {
+      if (VA.playStudio && VA.playStudio.drawInRect) VA.playStudio.drawInRect(playId, r);
+      else K.elide('sdk.' + kind, r.x + 6, r.y + (r.h >> 1), r.w - 12, title, 'g8', 'small', 'center');
+    },
+    loRows() {
+      return [
+        { head: title },
+        { btn: { cmd: 'lo.view', args: { page: 'studios', v: playId }, label: 'OPEN ' + title, icon } },
+      ];
+    },
+  });
+}
+registerPlayWidget('solar_orbits', 'solar', 'SOLAR ORBITS', 'vidGlobe');
+registerPlayWidget('subway_map', 'subway', 'HARMONIC SUBWAY', 'chord');
+registerPlayWidget('call_response', 'duet', 'CALL & RESPONSE', 'piano');
+registerPlayWidget('rhythm_garden', 'garden', 'RHYTHM GARDEN', 'pPattern');
+registerPlayWidget('storyboard', 'storyboard', 'STORYBOARD', 'pVid');
+registerPlayWidget('pocket_play', 'pocket', 'POCKET PLAY', 'pPerform');
+
 // ======================================================================= DECLARATIVE LAYOUT ENGINE
 /** @param {any} node @param {Rect} r @param {{ id: string, pfx: string }} ctx */
 function renderNode(node, r, ctx) {

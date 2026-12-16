@@ -222,10 +222,24 @@ LO.SHEETS.scene = sh => { const sc = M.song.scenes[sh.i]; if (!sc) return { titl
   return { title: 'SCENE ' + sc.name, items: [{ label: 'PLAY IT', icon: 'play', cmd: 'scene.launch', args: { i } }, { label: 'ADD TO THE SONG', icon: 'plus', cmd: 'section.append', args: { i } }, { label: 'RENAME', icon: 'rename', cmd: 'scene.rename', args: { i } },
     { label: 'ANOTHER COLOUR', icon: 'fill', cmd: 'scene.color', args: { i } }, { label: 'DELETE', icon: 'trash', cmd: 'scene.delete', args: { i } }] }; };
 
+/** @param {Rect} r @param {LoPage} p */
+function autoView(r, p) {
+  const b = LO.header(r, p), sdk = /** @type {any} */ (V).SDK, auto = /** @type {any} */ (window.S88App).auto;
+  /** @type {any[]} */
+  const rows = [
+    { row: [B('auto.add', { track: U.track | 0, param: 'cutoff' }, '+ AUTO LANE', 'plus', { primary: true }),
+      B('auto.rec', {}, auto && auto.state.rec ? 'REC ON' : 'REC AUTO', 'rec', { on: !!(auto && auto.state.rec), col: 'rec' })] },
+  ];
+  const comp = sdk && sdk.components && sdk.components.auto_lanes;
+  if (comp && comp.loRows) rows.push(...comp.loRows({}, { id: 'lo-arr-auto', pfx: 'lo.ar.au' }));
+  LO.form('lo.ar.auto', b, rows);
+}
+
 LO.add({ key: 'arrange', name: 'ARRANGE', icon: 'pSong', tab: 'arrange', hi: 'arrange',
   views: [{ key: 'song', name: 'SONG', covers: ['section.add', 'section.append', 'section.copy', 'section.ghost', 'section.unlink', 'section.remove', 'section.move', 'section.bars', 'section.select', 'section.launch', 'arrange.locate', 'section.transition', 'section.txLen'] },
     { key: 'section', name: 'SECTION', covers: ['section.*', 'cell.set', 'cell.pad', 'cell.editNotes', 'cell.copyNotes', 'cell.newNotes', 'scene.rename', 'scene.color', 'scene.delete', 'scene.prog', 'scene.newProg', 'lo.alone'] },
     { key: 'scenes', name: 'SCENES', covers: ['scene.launch', 'scene.capture', 'scene.rename', 'scene.color', 'scene.delete', 'section.append'] },
-    { key: 'form', name: 'FORM', covers: ['section.scene', 'section.select', 'section.move', 'section.remove', 'form.wander', 'cube.focus'] }],
-  draw(r, p) { const v = LO.viewOf('arrange'); if (v === 'section') section(r, p); else if (v === 'scenes') scenes(r, p); else if (v === 'form') form(r, p); else song(r, p); } });
+    { key: 'form', name: 'FORM', covers: ['section.scene', 'section.select', 'section.move', 'section.remove', 'form.wander', 'cube.focus'] },
+    { key: 'auto', name: 'AUTO', covers: ['auto.*'] }],
+  draw(r, p) { const v = LO.viewOf('arrange'); if (v === 'section') section(r, p); else if (v === 'scenes') scenes(r, p); else if (v === 'form') form(r, p); else if (v === 'auto') autoView(r, p); else song(r, p); } });
 })();

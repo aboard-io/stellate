@@ -76,7 +76,7 @@ function draw(r) {
   const acts = perf ? V.PERF_SETS.map((/** @type {unknown} */ st, /** @type {number} */ v) => ({ id: 'pf.set.' + v, cmd: 'perform.set', args: { v }, col: 'amber', ink: 'ink', font: 'small', w: 54 }))
     : [{ id: 'song.add', cmd: 'section.add', primary: true, w: 106 }, { id: 'song.copy', cmd: 'section.copy', args: A, label: 'COPY SCENE', w: 100 }, { id: 'song.ghost', cmd: 'section.ghost', args: A, w: 74 }, { id: 'song.unlink', cmd: 'section.unlink', args: A, w: 74 }];
   const c0 = V.header(r, 'ARRANGE', 'pSong', { views: VIEWS.map((/** @type {string[]} */ vw, /** @type {number} */ v) => ({ id: 'song.view.' + v, cmd: 'arrange.view', args: { v }, label: vw[0], icon: null })),
-    actions: /** @type {any[]} */ (acts.slice(0, 4)).concat([{ id: 'trk.add', cmd: 'menu.addTrack', disabled: !C.when('menu.addTrack'), menu: () => V.addTrackItems(), w: 64 }], acts.slice(4), perf ? [] : [{ id: 'song.del', cmd: 'section.remove', args: A }],
+    actions: /** @type {any[]} */ (acts.slice(0, 4)).concat([{ id: 'trk.add', cmd: 'menu.addTrack', disabled: !C.when('menu.addTrack'), menu: () => V.addTrackItems(), w: 64 }], acts.slice(4), perf ? [] : [{ id: 'song.auto', cmd: 'auto.show', label: 'AUTO', w: 58 }, { id: 'song.del', cmd: 'section.remove', args: A }],
       [{ id: 'song.zoomout', cmd: 'arrange.zoom', args: { d: -1 } }, { id: 'song.zoomin', cmd: 'arrange.zoom', args: { d: 1 } }, { id: 'song.follow', cmd: 'arrange.follow' }, { id: 'trk.dup', cmd: 'track.dup' }, { id: 'trk.del', cmd: 'track.remove' }]) });
   const c = { x: c0.x, y: c0.y, w: perf ? c0.w - SIDE : c0.w, h: c0.h }; // (PERFORM keeps its panel beside; ARRANGE has the width)
   if (perf) V.perfPanel(c0.x + c0.w - SIDE + 2, c.y, SIDE - 8, c.h - 6);
@@ -284,6 +284,16 @@ function draw(r) {
         tip: 'Section ' + (at + 1) + ' plays ' + String((pr && pr.name) || 'the first sequence') + '. Choose its chords by name', items: () => window.S88App.sceneProgItems(s, k) }); }
     y += 24;
     if (U.chords.sel >= 0 && U.page === 'arrange') y += V.chordEditor(c.x + 8, y + 2, c.w - 16) + 2;
+    const auto = /** @type {any} */ (window.S88App).auto;
+    if (auto && auto.state.showArrange && /** @type {any} */ (V).autoLane) {
+      const aLanes = auto.lanes();
+      const activeLane = aLanes.find((/** @type {any} */ l) => l.id === auto.state.selId) || aLanes[0] || null;
+      const ah = 92;
+      /** @type {any} */ (V).autoLane({ x: c.x + 8, y: y + 2, w: c.w - 16, h: ah },
+        activeLane ? activeLane.target : { track: U.track | 0, param: 'cutoff', label: 'FILTER' },
+        { pfx: 'arr.auto', b0, visBars, showAdd: true, lane: activeLane });
+      y += ah + 6;
+    }
   }
   // ---- the tracks: names (or, in PERFORM, a header and the bars) on the left, never under a cell; the cells derived
   // from the sections' scenes. A PERFORM row opened to all its controls is taller

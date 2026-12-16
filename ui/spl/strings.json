@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 3120,
+ "count": 3122,
  "strings": [
   {
    "id": "001add558a",
@@ -271,7 +271,7 @@
    "id": "034f1965cc",
    "text": "XY",
    "at": [
-    "studios/harmony-lab:39 tab(label)"
+    "studios/harmony-lab:40 tab(label)"
    ]
   },
   {
@@ -950,6 +950,14 @@
     "pictures/key-shadow:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "0b2b9ff3c5",
+   "text": "BASS FILTER",
+   "at": [
+    "studios/harmony-lab:35 track_knob(label)",
+    "studios/harmony-lab:48 track_knob(label)"
+   ]
   },
   {
    "id": "0b322d6773",
@@ -4670,6 +4678,13 @@
    "max": 40
   },
   {
+   "id": "33c532c4e0",
+   "text": "CHIP · AUTO · STAGE",
+   "at": [
+    "studios/harmony-lab:34 panel_col(title)"
+   ]
+  },
+  {
    "id": "33c9c2722d",
    "text": "Maple Leaf Rag",
    "at": [
@@ -5447,7 +5462,7 @@
    "id": "3b1cff0a07",
    "text": "VID",
    "at": [
-    "studios/harmony-lab:40 tab(label)"
+    "studios/harmony-lab:41 tab(label)"
    ]
   },
   {
@@ -7242,6 +7257,13 @@
    "text": ". Open it in the editor to keep going.",
    "at": [
     "libraries/genre-room:519 step(recap)"
+   ]
+  },
+  {
+   "id": "50c3f10f5b",
+   "text": "AUTO",
+   "at": [
+    "studios/harmony-lab:35 tab(label)"
    ]
   },
   {
@@ -9442,7 +9464,7 @@
    "id": "6a395052c9",
    "text": "SPACE",
    "at": [
-    "studios/harmony-lab:39 track_knob(label)"
+    "studios/harmony-lab:40 track_knob(label)"
    ]
   },
   {
@@ -12529,6 +12551,13 @@
    ]
   },
   {
+   "id": "8ca6c023fd",
+   "text": "STG",
+   "at": [
+    "studios/harmony-lab:38 tab(label)"
+   ]
+  },
+  {
    "id": "8cc82871c9",
    "text": "LFO 1 wobbles the keys' filter. Click another shape, then drag the point between two shapes.",
    "at": [
@@ -14124,7 +14153,7 @@
    "id": "9d9affaedb",
    "text": "MIX",
    "at": [
-    "studios/harmony-lab:38 tab(label)",
+    "studios/harmony-lab:39 tab(label)",
     "studios/mix:8 map:title",
     "tutorials/acid:137 map:touch"
    ]
@@ -15031,13 +15060,6 @@
     "wipes/66-square:2 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "a6704f7e5a",
-   "text": "CHIP · STAGE · MIX",
-   "at": [
-    "studios/harmony-lab:34 panel_col(title)"
-   ]
   },
   {
    "id": "a6826a98e1",
@@ -16104,6 +16126,13 @@
    ]
   },
   {
+   "id": "b30edbd210",
+   "text": "SYN",
+   "at": [
+    "studios/harmony-lab:37 tab(label)"
+   ]
+  },
+  {
    "id": "b32812efb5",
    "text": "Choose Write. Draw one 8-step oboe note per cello note. Try a third, fifth, sixth or octave above it.",
    "at": [
@@ -16397,13 +16426,6 @@
    "text": "Try an amber square.",
    "at": [
     "tutorials/acid:112 map:miss"
-   ]
-  },
-  {
-   "id": "b62fec6e0b",
-   "text": "SYNTH",
-   "at": [
-    "studios/harmony-lab:36 tab(label)"
    ]
   },
   {
@@ -17964,13 +17986,6 @@
    ]
   },
   {
-   "id": "c846023e98",
-   "text": "STAGE",
-   "at": [
-    "studios/harmony-lab:37 tab(label)"
-   ]
-  },
-  {
    "id": "c87722e8c8",
    "text": "CABINET 55 BURBLE: ",
    "at": [
@@ -18100,7 +18115,7 @@
    "id": "c9cf9fe750",
    "text": "CHIP",
    "at": [
-    "studios/harmony-lab:35 tab(label)"
+    "studios/harmony-lab:36 tab(label)"
    ]
   },
   {
@@ -21487,7 +21502,7 @@
    "id": "edc5934c34",
    "text": "FILTER",
    "at": [
-    "studios/harmony-lab:39 track_knob(label)",
+    "studios/harmony-lab:40 track_knob(label)",
     "tutorials/acid:125 map:touch"
    ]
   },

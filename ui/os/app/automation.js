@@ -1,0 +1,330 @@
+// STELLATE 88 Arrangement Automation core (ui/os/app/automation.js): pure logic, zero drawing.
+// SDK-first arrangement-spanning breakpoint automation curves (song.automation) targeting any
+// unified ParamTarget (track/patch/chip/song/FX/VSE-88 video). Drives live playback and
+// optional TOUCH/WRITE recording from any SDK widget (xy_pad, knob_strip, auto_lane).
+(function () {
+'use strict';
+const A = window.S88App, C = window.S88C, M = window.S88, O = window.S88Ops, U = window.S88State.U, Host = window.S88Host;
+const AA = /** @type {any} */ (A);
+const clamp = Host.clamp;
+
+const CURVES = ['linear', 'exp', 'log', 'smooth', 'step'];
+const PRESETS = ['RISE', 'FALL', 'SWELL', 'DROP', 'WAVE'];
+
+/** @typedef {{ bar: number, val: number, curve?: string }} AutoPoint */
+/** @typedef {{ id: string, name: string, target: any, mode: string, on: number, points: AutoPoint[] }} AutoLane */
+
+const state = {
+  rec: false,
+  showArrange: false,
+  selId: '',
+  lastTickBar: -1,
+  /** @type {Record<string, number>} */
+  lastRecAt: {},
+};
+
+/** Total arrangement length in bars across song.sections @param {any} [song] */
+function totalBars(song = M.song) {
+  const secs = (song && song.sections) || [];
+  let sum = 0;
+  for (const sc of secs) sum += Math.max(1, (sc.bars | 0) || 1) * Math.max(1, (sc.repeat | 0) || 1);
+  return Math.max(4, sum);
+}
+
+/** Section spans along the arrangement timeline for ruler markers
+ * @param {any} [song] @returns {{ k: number, name: string, start: number, bars: number }[]} */
+function sectionSpans(song = M.song) {
+  const secs = (song && song.sections) || [], scenes = (song && song.scenes) || [];
+  /** @type {{ k: number, name: string, start: number, bars: number }[]} */
+  const out = [];
+  let bar = 0;
+  secs.forEach((/** @type {any} */ sec, /** @type {number} */ k) => {
+    const sc = scenes.find((/** @type {any} */ q) => q.id === sec.scene);
+    const bars = Math.max(1, (sec.bars | 0) || 1) * Math.max(1, (sec.repeat | 0) || 1);
+    out.push({ k, name: String((sc && sc.name) || ('SEC ' + (k + 1))), start: bar, bars });
+    bar += bars;
+  });
+  if (!out.length) out.push({ k: 0, name: 'SONG', start: 0, bars: 4 });
+  return out;
+}
+
+/** Live arrangement playhead bar position (0..totalBars), or -1 when stopped */
+function currentBar() {
+  if (!A.playing || !A.playing() || !M.song) return -1;
+  const s = M.song, T = /** @type {any} */ (M.transport || {});
+  const pb = (M.heardSteps ? M.heardSteps() : 0) / 16;
+  const spans = sectionSpans(s);
+  if (T.mode !== 'SONG') {
+    const scIdx = M.status && M.status.scene >= 0 ? M.status.scene : s.curScene;
+    const sc = s.scenes && s.scenes[scIdx];
+    const sp = sc && spans.find(q => s.sections[q.k] && s.sections[q.k].scene === sc.id);
+    if (sp) return sp.start + (pb % Math.max(1, sp.bars));
+  }
+  const tot = totalBars(s);
+  return ((pb % tot) + tot) % tot;
+}
+
+/** Evaluate an automation lane at a fractional bar position (0..1)
+ * @param {AutoLane | null | undefined} lane @param {number} bar @returns {number | null} */
+function evalAt(lane, bar) {
+  if (!lane || !Array.isArray(lane.points) || !lane.points.length) return null;
+  const pts = lane.points;
+  if (pts.length === 1 || bar <= pts[0].bar) return clamp(Number(pts[0].val) || 0, 0, 1);
+  const last = pts[pts.length - 1];
+  if (bar >= last.bar) return clamp(Number(last.val) || 0, 0, 1);
+  for (let i = 0; i < pts.length - 1; ++i) {
+    const a = pts[i], b = pts[i + 1];
+    if (bar >= a.bar && bar <= b.bar) {
+      const span = Math.max(1e-6, b.bar - a.bar);
+      const t = clamp((bar - a.bar) / span, 0, 1);
+      const curve = String(a.curve || 'linear').toLowerCase();
+      let u = t;
+      if (curve === 'step') u = t >= 1 ? 1 : 0;
+      else if (curve === 'exp') u = t * t * t;
+      else if (curve === 'log') u = 1 - Math.pow(1 - t, 3);
+      else if (curve === 'smooth') u = t * t * (3 - 2 * t);
+      return clamp((Number(a.val) || 0) + ((Number(b.val) || 0) - (Number(a.val) || 0)) * u, 0, 1);
+    }
+  }
+  return clamp(Number(last.val) || 0, 0, 1);
+}
+
+/** Sort points by bar ascending and deduplicate near-identical bar timestamps
+ * @param {AutoPoint[]} pts @returns {AutoPoint[]} */
+function cleanPoints(pts) {
+  const sorted = (pts || []).map(p => ({
+    bar: Math.max(0, +(Number(p.bar) || 0).toFixed(2)),
+    val: clamp(+(Number(p.val) || 0).toFixed(3), 0, 1),
+    curve: CURVES.includes(String(p.curve || 'linear')) ? String(p.curve) : 'linear',
+  })).sort((a, b) => a.bar - b.bar);
+  /** @type {AutoPoint[]} */
+  const out = [];
+  for (const p of sorted) {
+    if (out.length && Math.abs(out[out.length - 1].bar - p.bar) < 0.06) out[out.length - 1] = p;
+    else out.push(p);
+  }
+  return out;
+}
+
+/** Get all song automation lanes safely @returns {AutoLane[]} */
+function lanes() {
+  const s = /** @type {any} */ (M.song);
+  return s && Array.isArray(s.automation) ? s.automation : [];
+}
+
+/** Find an existing lane matching a ParamTarget @param {any} target @returns {{ lane: AutoLane, idx: number } | null} */
+function findLane(target) {
+  const key = AA.sdk ? AA.sdk.targetKey(target) : '';
+  const list = lanes();
+  for (let i = 0; i < list.length; ++i) {
+    if (AA.sdk && AA.sdk.targetKey(list[i].target) === key) return { lane: list[i], idx: i };
+  }
+  return null;
+}
+
+/** Build a clean default name for a ParamTarget @param {any} target */
+function laneName(target) {
+  const p = String((target && target.param) || 'cutoff').toUpperCase();
+  if (target && target.label) return String(target.label).toUpperCase().slice(0, 24);
+  if (['BPM', 'SWING', 'MASTER', 'VID.HUE', 'VID.BRIGHT'].includes(p)) return p;
+  const ti = clamp((target && target.track) | 0, 0, Math.max(0, (M.song.tracks || []).length - 1));
+  const tr = M.song.tracks && M.song.tracks[ti];
+  return ((tr ? tr.name : 'T' + (ti + 1)) + ' ' + p).slice(0, 24);
+}
+
+/** Generate musical preset breakpoints spanning the full arrangement
+ * @param {string} kind @param {number} [bars] @returns {AutoPoint[]} */
+function presetPoints(kind, bars = totalBars()) {
+  const k = String(kind || 'RISE').toUpperCase();
+  if (k === 'FALL') return [{ bar: 0, val: 0.9, curve: 'log' }, { bar: bars, val: 0.2, curve: 'linear' }];
+  if (k === 'SWELL') return [{ bar: 0, val: 0.25, curve: 'smooth' }, { bar: +(bars * 0.5).toFixed(2), val: 0.95, curve: 'smooth' }, { bar: bars, val: 0.25, curve: 'linear' }];
+  if (k === 'DROP') return [{ bar: 0, val: 0.25, curve: 'exp' }, { bar: +(bars * 0.5).toFixed(2), val: 0.98, curve: 'step' }, { bar: +(bars * 0.5 + 0.25).toFixed(2), val: 0.4, curve: 'smooth' }, { bar: bars, val: 0.85, curve: 'linear' }];
+  if (k === 'WAVE') return [
+    { bar: 0, val: 0.3, curve: 'smooth' },
+    { bar: +(bars * 0.25).toFixed(2), val: 0.85, curve: 'smooth' },
+    { bar: +(bars * 0.5).toFixed(2), val: 0.3, curve: 'smooth' },
+    { bar: +(bars * 0.75).toFixed(2), val: 0.9, curve: 'smooth' },
+    { bar: bars, val: 0.35, curve: 'linear' },
+  ];
+  return [{ bar: 0, val: 0.25, curve: 'exp' }, { bar: bars, val: 0.95, curve: 'linear' }];
+}
+
+/** Create or find a lane for a target via undoable Doc ops @param {any} target @param {AutoPoint[]} [pts] */
+function ensureLane(target, pts) {
+  const hit = findLane(target);
+  if (hit) return hit.lane;
+  const s = /** @type {any} */ (M.song);
+  if (!s) return null;
+  const list = lanes().slice();
+  const id = 'a' + (list.length + 1) + '_' + Math.floor(Math.random() * 999);
+  const curVal = AA.sdk ? AA.sdk.paramGet(target).value : 0.6;
+  const lane = /** @type {AutoLane} */ ({
+    id,
+    name: laneName(target),
+    target: Object.assign({ track: 0, param: 'cutoff', label: '' }, target),
+    mode: 'override',
+    on: 1,
+    points: cleanPoints(pts || [{ bar: 0, val: curVal, curve: 'linear' }, { bar: totalBars(), val: curVal, curve: 'linear' }]),
+  });
+  list.push(lane);
+  const doc = /** @type {any} */ (window.S88Doc);
+  if (doc && typeof doc.apply === 'function') doc.apply([O.set(['automation'], list)], 'Add automation lane');
+  else s.automation = list;
+  state.selId = id;
+  return lane;
+}
+
+/** Seed a declarative automation lane from SPL room spec without duplicating existing targets @param {any} def */
+function seedLane(def) {
+  if (!def || !def.target || !M.song) return null;
+  const hit = findLane(def.target);
+  if (hit) return hit.lane;
+  const s = /** @type {any} */ (M.song);
+  const list = lanes().slice();
+  const id = 'a' + (list.length + 1);
+  const lane = /** @type {AutoLane} */ ({
+    id,
+    name: String(def.name || laneName(def.target)).slice(0, 24),
+    target: Object.assign({ track: 0, param: 'cutoff', label: '' }, def.target),
+    mode: def.mode === 'offset' ? 'offset' : 'override',
+    on: def.on === 0 ? 0 : 1,
+    points: cleanPoints(Array.isArray(def.points) && def.points.length ? def.points : presetPoints('RISE')),
+  });
+  list.push(lane);
+  s.automation = list;
+  return lane;
+}
+
+/** Live TOUCH/WRITE automation recorder called when user sweeps any SDK knob or XY pad during playback
+ * @param {any} target @param {number} norm */
+function recordPoint(target, norm) {
+  const bar = currentBar();
+  if (bar < 0) return;
+  const key = AA.sdk ? AA.sdk.targetKey(target) : 'k';
+  const now = Host.now();
+  if (state.lastRecAt[key] && now - state.lastRecAt[key] < 110) return; // thin live points (~9 Hz)
+  state.lastRecAt[key] = now;
+  const lane = ensureLane(target);
+  if (!lane) return;
+  const list = lanes().slice();
+  const idx = list.findIndex(l => l.id === lane.id);
+  if (idx < 0) return;
+  const nextPts = cleanPoints(list[idx].points.concat([{ bar, val: clamp(norm, 0, 1), curve: 'linear' }]));
+  list[idx] = Object.assign({}, list[idx], { points: nextPts, on: 1 });
+  /** @type {any} */ (M.song).automation = list;
+}
+
+/** Live playback runner: evaluates every enabled arrangement automation lane at the current bar */
+function tick() {
+  const bar = currentBar();
+  if (bar < 0) { state.lastTickBar = -1; return; }
+  if (Math.abs(bar - state.lastTickBar) < 0.004) return;
+  state.lastTickBar = bar;
+  const list = lanes();
+  if (!list.length || !AA.sdk) return;
+  for (const lane of list) {
+    if (!lane || !lane.on || !lane.points || !lane.points.length) continue;
+    const v = evalAt(lane, bar);
+    if (v == null) continue;
+    if (lane.mode === 'offset') {
+      const base = AA.sdk.paramGet(lane.target).value;
+      AA.sdk.paramApply(lane.target, clamp(base + (v - 0.5), 0, 1));
+    } else {
+      AA.sdk.paramApply(lane.target, v);
+    }
+  }
+}
+
+/** Helper to replace one lane in song.automation via Doc ops @param {string} id @param {(l: AutoLane) => AutoLane | null} fn */
+function editLane(id, fn) {
+  const list = lanes().slice();
+  const idx = list.findIndex(l => l.id === id);
+  if (idx < 0) return null;
+  const next = fn(Object.assign({}, list[idx], { points: (list[idx].points || []).slice() }));
+  if (next === null) list.splice(idx, 1);
+  else list[idx] = next;
+  return [O.set(['automation'], list)];
+}
+
+AA.auto = {
+  CURVES, PRESETS, state,
+  totalBars, sectionSpans, currentBar, evalAt, cleanPoints, lanes, findLane, laneName,
+  presetPoints, ensureLane, seedLane, recordPoint, tick,
+};
+
+C.defs('arrange', [
+  { id: 'auto.show', args: { on: 'int?' }, label: 'AUTO', icon: 'pMod',
+    on: () => !!state.showArrange,
+    tip: 'Show or hide arrangement-spanning automation lanes beneath the timeline',
+    gen: () => ({}),
+    run: (c, a) => {
+      state.showArrange = a.on != null ? !!a.on : !state.showArrange;
+      if (state.showArrange && !lanes().length) ensureLane({ track: U.track | 0, param: 'cutoff', label: 'FILTER' }, presetPoints('RISE'));
+    } },
+  { id: 'auto.add', args: { track: 'int?', param: 'str?', label: 'str?' }, label: '+ AUTO LANE', icon: 'plus',
+    tip: 'Add a new arrangement-spanning automation lane',
+    gen: () => ({ track: U.track | 0, param: 'cutoff' }),
+    run: (c, a) => {
+      const t = a.track != null ? clamp(a.track | 0, 0, Math.max(0, M.song.tracks.length - 1)) : (U.track | 0);
+      const p = String(a.param || 'cutoff');
+      const target = { track: t, param: p, label: a.label ? String(a.label) : '' };
+      const list = lanes().slice();
+      const id = 'a' + (list.length + 1) + '_' + Math.floor(Math.random() * 999);
+      list.push({ id, name: laneName(target), target, mode: 'override', on: 1, points: presetPoints('RISE') });
+      state.selId = id;
+      state.showArrange = true;
+      return [O.set(['automation'], list)];
+    } },
+  { id: 'auto.remove', args: { id: 'str' }, label: 'REMOVE LANE', icon: 'trash', tip: 'Remove this arrangement automation lane',
+    when: (c, a) => lanes().some(l => l.id === a.id), whyNot: () => 'No such automation lane', gen: () => null,
+    run: (c, a) => editLane(String(a.id), () => null) },
+  { id: 'auto.toggle', args: { id: 'str' }, label: 'ON/OFF', icon: 'check', tip: 'Enable or bypass this arrangement automation lane',
+    when: (c, a) => lanes().some(l => l.id === a.id), whyNot: () => 'No such automation lane', gen: () => null,
+    run: (c, a) => editLane(String(a.id), l => Object.assign(l, { on: l.on ? 0 : 1 })) },
+  { id: 'auto.mode', args: { id: 'str', mode: 'str?' }, label: 'MODE', icon: 'pMod', tip: 'Switch automation mode between OVERRIDE and OFFSET',
+    when: (c, a) => lanes().some(l => l.id === a.id), whyNot: () => 'No such automation lane', gen: () => null,
+    run: (c, a) => editLane(String(a.id), l => Object.assign(l, { mode: a.mode === 'offset' || a.mode === 'override' ? a.mode : (l.mode === 'override' ? 'offset' : 'override') })) },
+  { id: 'auto.rec', args: { on: 'int?' }, label: 'REC AUTO', icon: 'rec',
+    on: () => !!state.rec,
+    tip: 'Record live sweeps from XY pads and knobs directly onto arrangement automation lanes',
+    gen: () => ({}),
+    run: (c, a) => {
+      state.rec = a.on != null ? !!a.on : !state.rec;
+      Host.say(state.rec ? 'AUTOMATION RECORD ARMED: PLAY AND SWEEP ANY KNOB OR XY PAD' : 'AUTOMATION RECORD OFF');
+    } },
+  { id: 'auto.point', args: { id: 'str', bar: 'num', val: 'num', curve: 'str?', index: 'int?' }, label: 'SET POINT', icon: 'pencil', tip: 'Add or move a breakpoint on this automation curve',
+    when: (c, a) => lanes().some(l => l.id === a.id), whyNot: () => 'No such automation lane', gen: () => null,
+    run: (c, a) => editLane(String(a.id), l => {
+      const pts = (l.points || []).slice();
+      const pt = { bar: clamp(Number(a.bar) || 0, 0, totalBars()), val: clamp(Number(a.val) || 0, 0, 1), curve: a.curve ? String(a.curve) : 'linear' };
+      if (a.index != null && pts[a.index | 0]) {
+        pt.curve = a.curve ? String(a.curve) : (pts[a.index | 0].curve || 'linear');
+        pts[a.index | 0] = pt;
+      } else {
+        pts.push(pt);
+      }
+      return Object.assign(l, { points: cleanPoints(pts) });
+    }) },
+  { id: 'auto.pointDel', args: { id: 'str', index: 'int' }, label: 'DELETE POINT', icon: 'trash', tip: 'Delete a breakpoint from this automation curve',
+    when: (c, a) => { const l = lanes().find(q => q.id === a.id); return !!l && l.points.length > 1; }, whyNot: () => 'Cannot delete last point', gen: () => null,
+    run: (c, a) => editLane(String(a.id), l => {
+      const pts = l.points.slice();
+      pts.splice(clamp(a.index | 0, 0, pts.length - 1), 1);
+      return Object.assign(l, { points: cleanPoints(pts) });
+    }) },
+  { id: 'auto.curve', args: { id: 'str', index: 'int', curve: 'str?' }, label: 'CURVE SHAPE', icon: 'pMod', tip: 'Cycle curve interpolation shape (LINEAR, EXP, LOG, SMOOTH, STEP)',
+    when: (c, a) => { const l = lanes().find(q => q.id === a.id); return !!l && !!l.points[a.index | 0]; }, whyNot: () => 'No point at index', gen: () => null,
+    run: (c, a) => editLane(String(a.id), l => {
+      const pts = l.points.slice(), i = clamp(a.index | 0, 0, pts.length - 1);
+      const nextCurve = a.curve && CURVES.includes(String(a.curve)) ? String(a.curve) : CURVES[(CURVES.indexOf(String(pts[i].curve || 'linear')) + 1) % CURVES.length];
+      pts[i] = Object.assign({}, pts[i], { curve: nextCurve });
+      return Object.assign(l, { points: pts });
+    }) },
+  { id: 'auto.preset', args: { id: 'str', kind: 'str' }, label: 'CURVE PRESET', icon: 'pMod', tip: 'Apply a musical preset shape (RISE, FALL, SWELL, DROP, WAVE) across the arrangement',
+    when: (c, a) => lanes().some(l => l.id === a.id), whyNot: () => 'No such automation lane', gen: () => null,
+    run: (c, a) => editLane(String(a.id), l => Object.assign(l, { points: presetPoints(String(a.kind || 'RISE')) })) },
+  { id: 'auto.clear', args: { id: 'str' }, label: 'FLATTEN', icon: 'del', tip: 'Flatten this automation lane back to a neutral horizontal line',
+    when: (c, a) => lanes().some(l => l.id === a.id), whyNot: () => 'No such automation lane', gen: () => null,
+    run: (c, a) => editLane(String(a.id), l => Object.assign(l, { points: [{ bar: 0, val: 0.5, curve: 'linear' }, { bar: totalBars(), val: 0.5, curve: 'linear' }] })) },
+]);
+})();

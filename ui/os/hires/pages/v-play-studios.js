@@ -850,5 +850,17 @@ function say(id) {
   return m ? m.say : 'Play, drag, and compose directly into your song.';
 }
 
-VA.playStudio = { draw, say };
+/** Embed any Play Studio canvas + side controls cleanly inside an arbitrary SDK rect
+ * @param {string} id @param {Rect} r */
+function drawInRect(id, r) {
+  if (r.w < 160 || r.h < 90) {
+    K.elide('ps.tiny.' + id, r.x + 6, r.y + (r.h >> 1), r.w - 12, id.toUpperCase() + ' (RESIZE LARGER)', 'g8', 'small', 'center');
+    return;
+  }
+  const sideW = r.w >= 460 ? 186 : Math.max(128, Math.floor(r.w * 0.36));
+  const mainW = Math.max(80, r.w - sideW - 6);
+  draw(id, r.x, r.y, mainW, r.h, r.x + mainW + 6, sideW);
+}
+
+VA.playStudio = { draw, drawInRect, say };
 })();

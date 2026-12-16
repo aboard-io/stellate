@@ -17,6 +17,8 @@ const COMPONENTS = [
   { kind: 'chord_lane', about: 'Clickable chord progression strip with add and audition controls', props: { prog: 'int?' } },
   { kind: 'chord_voices', about: '4-voice chord voicing matrix with live drag and playback', props: { prog: 'int?' } },
   { kind: 'song_form', about: 'Live OST section/arrangement launcher with scene triggers', props: {} },
+  { kind: 'auto_lane', about: 'Arrangement-spanning breakpoint automation curve bound to any ParamTarget', props: { target: 'ParamTarget', mode: '"override"|"offset"?' } },
+  { kind: 'auto_lanes', about: 'Stacked arrangement-spanning automation lanes aligned to song sections', props: { targets: 'ParamTarget[]?' } },
   { kind: 'synth_face', about: 'Track voice mode (POLY/MONO/DRUMS/AUDIO), filter, and sound chip controls', props: { track: 'int?' } },
   { kind: 'chip_macros', about: '1988 chip table arpeggiator and macro pattern controller', props: { track: 'int?' } },
   { kind: 'rack', about: 'Interactive modular synth rack with draggable patch cables and faceplates', props: { track: 'int?' } },
@@ -27,8 +29,32 @@ const COMPONENTS = [
   { kind: 'keyboard', about: 'Scale-locked playable touch/mouse keys with live Jam Room broadcast', props: { track: 'int?', oct: 'int?', keys: 'int?' } },
   { kind: 'xy_pad', about: 'Expressive 2D XY performance surface mapped to any two parameters', props: { label: 'str?', x: 'ParamTarget', y: 'ParamTarget' } },
   { kind: 'video', about: 'Live VSE-88 video chip preview monitor with social crop and title card', props: {} },
+  { kind: 'solar_orbits', about: 'Orbital Euclidean rhythm planets generating live multi-track grooves', props: {} },
+  { kind: 'subway_map', about: 'Harmonic Subway transit map for building chord progressions across lines', props: {} },
+  { kind: 'call_response', about: 'Interactive melodic duet composer with live call-and-response replies', props: {} },
+  { kind: 'rhythm_garden', about: 'Living step garden where planted seeds grow evolving melodic phrases', props: {} },
+  { kind: 'storyboard', about: 'Visual mood & story scene cards that steer chords, energy, and timbre', props: {} },
+  { kind: 'pocket_play', about: 'Expressive touch harp, ribbon, and chord pad instrument surface', props: {} },
   { kind: 'actions', about: 'Uniform row of buttons wired to any S88C command', props: { items: '[{ cmd, args?, label, icon?, primary? }]' } },
   { kind: 'text', about: 'Styled text/status block with live {song}, {bpm}, {key}, {scale}, {track}, {chord} tokens', props: { lines: 'str[]' } },
+];
+
+/** Canonical typed ParamTarget catalog bridging track, patch, chip, song, and VSE-88 video params */
+const PARAM_CATALOG = [
+  { param: 'cutoff', scope: 'track', label: 'FILTER', min: 0, max: 100, unit: '%' },
+  { param: 'res', scope: 'track', label: 'RES', min: 0, max: 100, unit: '%' },
+  { param: 'drive', scope: 'track', label: 'DRIVE', min: 0, max: 100, unit: '%' },
+  { param: 'fenv', scope: 'track', label: 'FILT ENV', min: -100, max: 100, unit: '%' },
+  { param: 'glide', scope: 'track', label: 'GLIDE', min: 0, max: 100, unit: '%' },
+  { param: 'width', scope: 'track', label: 'WIDTH', min: 0, max: 100, unit: '%' },
+  { param: 'level', scope: 'track', label: 'LEVEL', min: 0, max: 100, unit: '%' },
+  { param: 'pan', scope: 'track', label: 'PAN', min: -100, max: 100, unit: '' },
+  { param: 'send', scope: 'track', label: 'SPACE', min: 0, max: 100, unit: '%' },
+  { param: 'bpm', scope: 'song', label: 'BPM', min: 60, max: 180, unit: ' BPM' },
+  { param: 'swing', scope: 'song', label: 'SWING', min: 50, max: 75, unit: '%' },
+  { param: 'master', scope: 'song', label: 'MASTER', min: 0, max: 100, unit: '%' },
+  { param: 'vid.hue', scope: 'video', label: 'VID HUE', min: 0, max: 360, unit: '°' },
+  { param: 'vid.bright', scope: 'video', label: 'VID BRIGHT', min: 0, max: 100, unit: '%' },
 ];
 
 const LAYOUTS = [
@@ -48,6 +74,15 @@ const state = {
   lastKeyAt: 0,
 };
 
+/** Stable string key for a ParamTarget @param {any} target */
+function targetKey(target) {
+  if (!target || typeof target !== 'object') return 'track:0:cutoff:0';
+  if (target.module && target.knob) return 'rack:' + target.module + ':' + target.knob;
+  const p = String(target.param || 'cutoff').toLowerCase();
+  if (p === 'bpm' || p === 'swing' || p === 'master' || p.startsWith('vid.')) return 'song:' + p;
+  return 'track:' + (target.track | 0) + ':' + p + ':' + (target.k | 0);
+}
+
 /** Resolve live song template tokens inside SDK text strings @param {unknown} raw */
 function resolveText(raw) {
   const s = /** @type {any} */ (M.song || {});
@@ -66,7 +101,7 @@ function resolveText(raw) {
     .replace(/\{chord\}/g, chName);
 }
 
-/** Read a normalized 0..1 parameter value for SDK knobs and XY pads
+/** Read a normalized 0..1 parameter value for SDK knobs, XY pads, and arrangement automation
  * @param {any} target @returns {{ value: number, display: string, label: string }} */
 function paramGet(target) {
   if (!target || typeof target !== 'object') return { value: 0.5, display: '50%', label: 'PARAM' };
@@ -89,6 +124,16 @@ function paramGet(target) {
     const v = +(M.song.swing || 50);
     return { value: clamp((v - 50) / 25, 0, 1), display: Math.round(v) + '%', label: String(target.label || 'SWING').toUpperCase() };
   }
+  if (p === 'master') {
+    const v = +(M.song.master == null ? 85 : M.song.master);
+    return { value: clamp(v / 100, 0, 1), display: Math.round(v) + '%', label: String(target.label || 'MASTER').toUpperCase() };
+  }
+  if (p === 'vid.hue' || p === 'vid.bright') {
+    const ch = /** @type {any} */ (M.song.video && M.song.video.channels && M.song.video.channels[0]);
+    const raw = p === 'vid.hue' ? +((ch && ch.hue) || 0) : +((ch && ch.bright) ?? 50);
+    const maxV = p === 'vid.hue' ? 360 : 100;
+    return { value: clamp(raw / maxV, 0, 1), display: Math.round(raw) + (p === 'vid.hue' ? '°' : '%'), label: String(target.label || p.toUpperCase()) };
+  }
   if (!tr) return { value: 0.5, display: '—', label: String(target.label || p).toUpperCase() };
   if (p === 'pan') {
     const v = +(tr.pan || 0);
@@ -98,20 +143,76 @@ function paramGet(target) {
     const k = target.k | 0, v = +((tr.sends && tr.sends[k]) || 0);
     return { value: clamp(v / 100, 0, 1), display: Math.round(v) + '%', label: String(target.label || 'SPACE').toUpperCase() };
   }
+  if (p === 'fenv' || p === 'glide' || p === 'width') {
+    const pa = /** @type {any} */ (tr.patch || {});
+    const v = +(pa[p] ?? (p === 'width' ? 50 : 0));
+    const norm = p === 'fenv' ? (v + 100) / 200 : v / 100;
+    return { value: clamp(norm, 0, 1), display: Math.round(v) + '%', label: String(target.label || p).toUpperCase() };
+  }
   if (p === 'cutoff' || p === 'res' || p === 'drive') {
-    const f = (tr.patch && tr.patch.filter) || { cutoff: 80, res: 20, drive: 0 };
-    const v = +(/** @type {any} */ (f)[p] ?? (p === 'cutoff' ? 80 : 0));
+    const pa = /** @type {any} */ (tr.patch || {});
+    const key = p === 'cutoff' ? 'cut' : p;
+    const v = +(pa[key] ?? (pa.filter && pa.filter[p]) ?? (p === 'cutoff' ? 80 : 0));
     return { value: clamp(v / 100, 0, 1), display: Math.round(v) + '%', label: String(target.label || p).toUpperCase() };
   }
   const v = +(tr.level == null ? 80 : tr.level);
   return { value: clamp(v / 100, 0, 1), display: Math.round(v) + '%', label: String(target.label || tr.name || 'LEVEL').toUpperCase() };
 }
 
-/** Write a normalized 0..1 parameter value via S88C commands (undo-safe + Jam-synced)
+/** Silently apply a normalized 0..1 parameter directly to song + live engine (no undo history spam: used by arrangement automation playback)
+ * @param {any} target @param {number} norm */
+function paramApply(target, norm) {
+  if (!target || typeof target !== 'object' || !M.song) return;
+  const u = clamp(Number(norm) || 0, 0, 1);
+  const p = String(target.param || 'level').toLowerCase();
+  const ti = target.track != null ? clamp(target.track | 0, 0, Math.max(0, (M.song.tracks || []).length - 1)) : (U.track | 0);
+  const tr = M.song.tracks && M.song.tracks[ti];
+  const sync = () => { try { if (M.resendSong) M.resendSong(); } catch (e) { /* headless */ } };
+  if (p === 'bpm') {
+    const lo = Number(target.lo ?? 60), hi = Number(target.hi ?? 180), v = Math.round(lo + u * (hi - lo));
+    if (M.song.bpm !== v) { M.song.bpm = v; sync(); }
+    return;
+  }
+  if (p === 'swing') {
+    const v = Math.round(50 + u * 25);
+    if (M.song.swing !== v) { M.song.swing = v; sync(); }
+    return;
+  }
+  if (p === 'master') {
+    const v = Math.round(u * 100);
+    if (M.song.master !== v) { M.song.master = v; sync(); }
+    return;
+  }
+  if (p === 'vid.hue' || p === 'vid.bright') {
+    const ch = /** @type {any} */ (M.song.video && M.song.video.channels && M.song.video.channels[0]);
+    if (ch) {
+      const k = p === 'vid.hue' ? 'hue' : 'bright';
+      ch[k] = Math.round(u * (k === 'hue' ? 360 : 100));
+    }
+    return;
+  }
+  if (!tr) return;
+  if (p === 'pan') { const v = Math.round(u * 200 - 100); if (tr.pan !== v) { tr.pan = v; sync(); } return; }
+  if (p === 'send') { const k = target.k | 0, v = Math.round(u * 100); tr.sends = tr.sends || [0, 0, 0]; if (tr.sends[k] !== v) { tr.sends[k] = v; sync(); } return; }
+  if (p === 'cutoff' || p === 'res' || p === 'drive' || p === 'fenv' || p === 'glide' || p === 'width') {
+    const pa = /** @type {any} */ (tr.patch);
+    if (pa) {
+      const k = p === 'cutoff' ? 'cut' : p;
+      const v = p === 'fenv' ? Math.round(u * 200 - 100) : Math.round(u * 100);
+      if (pa[k] !== v) { pa[k] = v; if (pa.filter && typeof pa.filter === 'object' && p in pa.filter) pa.filter[p] = v; sync(); }
+    }
+    return;
+  }
+  const v = Math.round(u * 100);
+  if (tr.level !== v) { tr.level = v; sync(); }
+}
+
+/** Write a normalized 0..1 parameter value via S88C commands (undo-safe + Jam-synced + live automation record)
  * @param {any} target @param {number} norm @param {string} [merge] */
 function paramSet(target, norm, merge) {
   if (!target || typeof target !== 'object') return;
   const u = clamp(Number(norm) || 0, 0, 1);
+  if (AA.auto && AA.auto.state.rec && A.playing && A.playing()) AA.auto.recordPoint(target, u);
   const opt = merge ? { merge } : undefined;
   if (target.module && target.knob && A.roomKnob) {
     const k = A.roomKnob(String(target.module), String(target.knob));
@@ -128,6 +229,11 @@ function paramSet(target, norm, merge) {
     C.exec('song.bpm', { value: Math.round(lo + u * (hi - lo)) }, opt);
   } else if (p === 'swing') {
     C.exec('song.swing', { value: Math.round(50 + u * 25) }, opt);
+  } else if (p === 'master') {
+    if (C.get('mix.master')) C.exec('mix.master', { value: Math.round(u * 100) }, opt);
+    else paramApply(target, u);
+  } else if (p === 'vid.hue' || p === 'vid.bright' || p === 'fenv' || p === 'glide' || p === 'width') {
+    paramApply(target, u);
   } else if (p === 'pan') {
     C.exec('track.pan', { t: ti, value: Math.round(u * 200 - 100) }, opt);
   } else if (p === 'send') {
@@ -136,6 +242,7 @@ function paramSet(target, norm, merge) {
     if (U.track !== ti && A.selectTrack) A.selectTrack(ti);
     const cmd = p === 'cutoff' ? 'filter.cutoff' : p === 'res' ? 'filter.res' : 'filter.drive';
     if (C.get(cmd)) C.exec(cmd, { value: Math.round(u * 100) }, opt);
+    else paramApply(target, u);
   } else {
     C.exec('track.level', { t: ti, value: Math.round(u * 100) }, opt);
   }
@@ -196,6 +303,11 @@ A.roomKinds.sdk = {
       if (k >= 0) C.exec('song.tuning', { value: k });
     }
     if (room.kit) { A.selectTrack(0); await C.exec('preset.load', { for: 'kit', name: String(room.kit) }); }
+    if (room.automation && Array.isArray(room.automation) && AA.auto) {
+      for (const def of room.automation) {
+        if (def && def.target && Array.isArray(def.points)) AA.auto.seedLane(def);
+      }
+    }
     const trk = room.track != null ? clamp(room.track | 0, 0, Math.max(0, M.song.tracks.length - 1)) : 0;
     U.room.track = trk;
     U.room.prog = (M.song.micro || []).length - 1;
@@ -206,14 +318,17 @@ A.roomKinds.sdk = {
 
 AA.sdk = {
   COMPONENTS,
+  PARAM_CATALOG,
   LAYOUTS,
   state,
+  targetKey,
   resolveText,
   paramGet,
   paramSet,
+  paramApply,
   playNote,
   scaleMidi,
-  manifest: () => ({ version: 1, surface: 'sdk', layouts: LAYOUTS, components: COMPONENTS }),
+  manifest: () => ({ version: 2, surface: 'sdk', layouts: LAYOUTS, params: PARAM_CATALOG, components: COMPONENTS }),
 };
 
 C.defs('studios', [

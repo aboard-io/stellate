@@ -125,3 +125,51 @@ end
 def text_block(lines)
   return {kind: "text", lines: lines}
 end
+
+# ---- Arrangement Automation (SDK-first)
+
+def song_knob(param, label)
+  return {param: param, label: label}
+end
+
+def pt(bar, val, curve)
+  return {bar: bar, val: val, curve: curve}
+end
+
+def auto_curve(target, points)
+  return {target: target, points: points}
+end
+
+def auto_lane(target)
+  return {kind: "auto_lane", target: target}
+end
+
+def auto_lanes(targets)
+  return {kind: "auto_lanes", targets: targets}
+end
+
+# ---- Play Studio Composable Instruments
+
+def solar_orbits()
+  return {kind: "solar_orbits"}
+end
+
+def subway_map()
+  return {kind: "subway_map"}
+end
+
+def call_response()
+  return {kind: "call_response"}
+end
+
+def rhythm_garden()
+  return {kind: "rhythm_garden"}
+end
+
+def storyboard()
+  return {kind: "storyboard"}
+end
+
+def pocket_play()
+  return {kind: "pocket_play"}
+end
