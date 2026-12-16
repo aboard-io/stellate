@@ -22,7 +22,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSy
 import { dirname, join, basename } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { availableParallelism } from 'node:os';
-import { analyse, readAudio, segmentNotes, writeWav } from '../wind_measure.mjs';
+import { analyse, readAudio, releaseClick, segmentNotes, writeWav } from '../wind_measure.mjs';
 
 export const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const BIN = join(root, 'build/s88fit');
@@ -96,27 +96,53 @@ export function indexRecordings(desc, refDir, cacheDir) {
   for (const file of walk(refDir)) {
     const name = basename(file), rule = desc.recordings.find(r => r.match.test(name));
     if (!rule) continue;
-    const st = statSync(file), key = createHash('sha1').update(`${file}|${st.size}|${st.mtimeMs}|idx2`).digest('hex').slice(0, 16);
+    const st = statSync(file), key = createHash('sha1').update(`${file}|${st.size}|${st.mtimeMs}|idx4`).digest('hex').slice(0, 16);
     const cp = join(cacheDir, `index-${key}.json`);
     let found;
     if (existsSync(cp)) found = JSON.parse(readFileSync(cp, 'utf8'));
     else {
       const a = readAudio(readFileSync(file));
+      let peak = 0; for (const v of a.data) peak = Math.max(peak, Math.abs(v));
       found = [];
-      for (const s of segmentNotes(a.data, a.sr)) {
+      const segs = segmentNotes(a.data, a.sr);
+      for (const [si, s] of segs.entries()) {
         const x = a.data.subarray(Math.round(s.start * a.sr), Math.round(s.end * a.sr));
+        // (the release, where the note stops before the next begins: what a real release is, docs/WIND.md 10.0)
+        const nx = segs[si + 1], tail = nx ? Math.min(nx.start, s.end + 0.3) : Math.min(a.data.length / a.sr, s.end + 0.3);
+        const rc = tail > s.end + 0.15 ? releaseClick(a.data.subarray(Math.round(s.start * a.sr), Math.round(tail * a.sr)), a.sr) : null;
         const res = analyse(x.subarray(0, Math.min(x.length, Math.round(2.5 * a.sr))), a.sr, {});
         const S = res.summary;
         if (!(S.f0 > 0)) continue;
         const k = 69 + 12 * Math.log2(S.f0 / 440);
-        found.push({ start: r2(s.start), end: r2(s.end), sr: a.sr, f0: S.f0, key: Math.round(k), cents: r1(100 * (k - Math.round(k))), attackMs: S.attack?.ms ?? null, level: S.level, nhr: S.nhrDb, centroid: S.centroid?.hz });
+        found.push({ start: r2(s.start), end: r2(s.end), sr: a.sr, f0: S.f0, key: Math.round(k), cents: r1(100 * (k - Math.round(k))), attackMs: S.attack?.ms ?? null, leadMs: S.attack?.noiseLeadMs ?? null, level: S.level, nhr: S.nhrDb, centroid: S.centroid?.hz, peakDb: r1(20 * Math.log10(peak + 1e-12)), release: rc ? { jumpDb: rc.jumpDb, hfDb: rc.hfDb, decayMs: rc.decayMs } : null });
       }
       writeFileSync(cp, JSON.stringify(found));
     }
     const dyn = desc.dynOf ? desc.dynOf(name) : (name.match(/\.(pp|mf|ff)\./) || [])[1] ?? 'ff';
+    if (!found.length && !existsSync(cp)) continue;
     for (const n of found) notes.push({ ...n, file, dyn, model: rule.model, vib: /\.vib\./i.test(name), source: basename(dirname(file)) });
   }
   return notes;
+}
+/**
+ * Recordings that were levelled (normalised, so not a measure of level, attack or noise), found by rule, not by
+ * name: a folder of three files or more whose files all peak within 4 dB of each other, while they are marked as played
+ * at more than one dynamic or their notes' steady levels spread over twice as far (an original session's
+ * peaks follow the dynamic and the register: a pp take does not peak where an ff one does; winds-iowa's dynamics/
+ * peak over 15 to 28 dB, its notes/ within 1 to 3.4). Their notes are masked off the level,
+ * attack, early-harmonics, noise and release terms (docs/FIT.md 6, item 16). Returns { source: mask }.
+ */
+export function levelledSources(all) {
+  const out = {};
+  for (const src of new Set(all.map(n => n.source))) {
+    const ns = all.filter(n => n.source === src && Number.isFinite(n.peakDb));
+    const peaks = [...new Map(ns.map(n => [n.file, n.peakDb])).values()];
+    if (peaks.length < 3) continue;
+    const spread = Math.max(...peaks) - Math.min(...peaks), dyns = new Set(ns.map(n => n.dyn)).size;
+    const lv = ns.map(n => n.level).filter(Number.isFinite), lspread = lv.length ? Math.max(...lv) - Math.min(...lv) : 0;
+    if (spread < 4 && (dyns > 1 || lspread > 2 * spread)) out[src] = { A: 0, T: 0, N: 0, L: 0, R: 0 };
+  }
+  return out;
 }
 /** The notes to fit and to hold out: in the model's range, in tune (within 40 cents of a key), plain (not vibrato
  * when a plain take exists), thinned evenly to the description's maximum; held out by the description's rule. */
@@ -135,7 +161,15 @@ export function chooseNotes(desc, all) {
   const step = Math.max(1, uniq.length / max);
   const chosen = [];
   for (let i = 0; i < uniq.length && chosen.length < max; i += step) chosen.push(uniq[Math.floor(i)]);
-  return chosen.map(n => ({ ...n, group: desc.heldOut(n) ? 'held' : 'fit' }));
+  // held out: the description's rule, or by rule every fifth note of each model and dynamic in key order (from the
+  // second), so each register and dynamic is held out alike
+  const rank = new Map();
+  if (!desc.heldOut) {
+    const by = new Map();
+    for (const n of chosen) { const k = `${n.model}:${n.dyn}`; (by.get(k) ?? by.set(k, []).get(k)).push(n); }
+    for (const list of by.values()) list.sort((a, b) => a.key - b.key).forEach((n, i) => rank.set(n, i));
+  }
+  return chosen.map(n => ({ ...n, group: (desc.heldOut ? desc.heldOut(n) : rank.get(n) % 5 === 1) ? 'held' : 'fit' }));
 }
 
 // ---- the job ------------------------------------------------------------------------------------------------------
@@ -158,7 +192,7 @@ export function dimsFor(desc, table, which = p => !p.linear) {
 export function jobFor(desc, notes, dims, opts) {
   const ops = desc.op ?? {};
   return {
-    kind: desc.kind, sr: notes[0]?.sr ?? 44100, threads: opts.threads, budget: opts.budget ?? 0, seed: opts.seed ?? 1, sigma0: desc.sigma0 ?? 0.2,
+    kind: desc.kind, sr: notes[0]?.sr ?? 44100, threads: opts.threads, budget: opts.budget ?? 0, seed: opts.seed ?? 1, sigma0: desc.sigma0 ?? 0.2, cDead: desc.cDead ?? 15,
     cache: opts.cache, weights: desc.weights ?? {}, dims, set: opts.set ?? {},
     notes: notes.map(n => {
       const [lo, hi] = desc.range[n.model];
@@ -172,7 +206,7 @@ export function jobFor(desc, notes, dims, opts) {
     }).concat((desc.musts ?? []).map((m, i, all) => {
       // (what the model must still do that no recording shows: a note that must sound at little breath)
       const [lo, hi] = desc.range[m.model] ?? desc.tuneRange[m.model];
-      return { id: `must-${i}-${m.model}-${m.key}`, model: m.model, key: m.key, frac: (m.key - lo) / (hi - lo), f0: 440 * 2 ** ((m.key - 69) / 12), group: 'must', must: m.minLevel, ...(m.brighterThan != null ? { brighterThan: notes.length + m.brighterThan, ratio: m.ratio } : {}), dur: 1.4, op: ops[m.model] ?? {}, gesture: { breath: m.breath, vel: 100, tongue: (ops[m.model] ?? {}).cons ?? 50, attack: m.attack ?? (ops[m.model] ?? {}).a ?? 30 } };
+      return { id: `must-${i}-${m.model}-${m.key}`, model: m.model, key: m.key, frac: (m.key - lo) / (hi - lo), f0: 440 * 2 ** ((m.key - 69) / 12), group: 'must', must: m.minLevel, ...(m.brighterThan != null ? { brighterThan: notes.length + m.brighterThan, ratio: m.ratio } : m.brighterThanMust != null ? { brighterThan: notes.length + m.brighterThanMust, ratio: m.ratio } : {}), dur: 1.4, op: ops[m.model] ?? {}, gesture: { breath: m.breath, vel: 100, tongue: (ops[m.model] ?? {}).cons ?? 50, attack: m.attack ?? (ops[m.model] ?? {}).a ?? 30 } };
     })),
   };
 }
@@ -199,7 +233,8 @@ export function noteNumbers(f, mask = {}) {
 }
 /** The checks: per group (fit, held) and dynamic, the medians against their tolerances. Each { name, pass, miss } (miss
  * the error over its tolerance: under 1 passes). */
-export function checks(job, feats) {
+export const TOL = { centroid: 0.25, harm: 6, attackFrac: 0.5, attackMin: 10, noise: 6, cents: 15 };
+export function checks(job, feats, tol = TOL) {
   const by = new Map();
   // (the pitch's offset over each model's notes taken off: the model's own tuning is set after the fit, at its presets)
   const offC = {};
@@ -214,18 +249,18 @@ export function checks(job, feats) {
   const out = [];
   for (const [k, list] of [...by.entries()].sort()) {
     const cr = median(list.map(x => x.centroid[1] / x.centroid[0]));
-    out.push({ name: `${k}: centroid`, value: `${Math.round(median(list.map(x => x.centroid[1])))} Hz against ${Math.round(median(list.map(x => x.centroid[0])))} Hz`, miss: Math.abs(cr - 1) / 0.25 });
+    out.push({ name: `${k}: centroid`, value: `${Math.round(median(list.map(x => x.centroid[1])))} Hz against ${Math.round(median(list.map(x => x.centroid[0])))} Hz`, miss: Math.abs(cr - 1) / tol.centroid });
     const hr = median(list.map(x => x.harmRms));
-    out.push({ name: `${k}: harmonic envelope`, value: `${r1(hr)} dB rms`, miss: hr / 6 });
+    out.push({ name: `${k}: harmonic envelope`, value: `${r1(hr)} dB rms`, miss: hr / tol.harm });
     const am = median(list.map(x => x.attack[1])), ar = median(list.map(x => x.attack[0]));
-    if (Number.isFinite(am) && Number.isFinite(ar)) out.push({ name: `${k}: attack`, value: `${Math.round(am)} ms against ${Math.round(ar)} ms`, miss: Math.abs(am - ar) / Math.max(10, 0.5 * ar) });
+    if (Number.isFinite(am) && Number.isFinite(ar)) out.push({ name: `${k}: attack`, value: `${Math.round(am)} ms against ${Math.round(ar)} ms`, miss: Math.abs(am - ar) / Math.max(tol.attackMin, tol.attackFrac * ar) });
     const nd = median(list.map(x => x.nhr[1] - Math.max(-45, x.nhr[0])));
     if (Number.isFinite(nd)) {
-      out.push({ name: `${k}: noise between harmonics`, value: `${r1(median(list.map(x => x.nhr[1])))} dB against ${r1(median(list.map(x => x.nhr[0])))} dB`, miss: Math.abs(nd) / 6 });
+      out.push({ name: `${k}: noise between harmonics`, value: `${r1(median(list.map(x => x.nhr[1])))} dB against ${r1(median(list.map(x => x.nhr[0])))} dB`, miss: Math.abs(nd) / tol.noise });
     }
     const worst = Math.max(...list.map(x => Math.abs(x.cents)));
     // (against the recording's own pitch: the players are up to 30 c off the keys, and loud notes go sharp)
-    out.push({ name: `${k}: pitch as recorded`, value: `worst ${Math.round(worst)} c`, miss: worst / 15 });
+    out.push({ name: `${k}: pitch as recorded`, value: `worst ${Math.round(worst)} c`, miss: worst / tol.cents });
   }
   for (const c of out) c.pass = c.miss < 1;
   return out;
@@ -281,11 +316,116 @@ function solveLinear(desc, notes, table, opts) {
   return solved;
 }
 
+/**
+ * The recordings' own repeatability (docs/FIT.md 6, item 2): how much neighbouring recorded notes differ (the same
+ * model, dynamic and folder, a semitone or two apart), term by term. A model note cannot be asked to be closer to its
+ * recording than the recording is to its neighbour, so: each loss term is weighted by the inverse of its spread (the
+ * steady harmonics', H, the unit: H 1), the cents the pitch term forgives are the recordings' own spread (at least 5),
+ * and each check's tolerance widened to the spread of what it reads (the centroid's ratio, the harmonics' rms, the attack,
+ * the noise, the pitch) where that is over the fixed one. The spreads include what truly changes over a semitone or two, so they are an upper
+ * bound on the noise: generous, never stricter than the recordings themselves.
+ */
+export function repeatability(desc, notes, opts) {
+  const job = jobFor({ ...desc, musts: [] }, notes, [], { ...opts, set: {} });
+  const ref = native('features', job).map(f => f.ref);
+  const d = { H: [], T: [], A: [], N: [], B: [], L: [], C: [], centroid: [], harm: [], attack: [] };
+  const masked = (n, k) => desc.masks?.[n.source]?.[k] === 0;
+  const meanAbs = (a, b, skip) => { let s = 0, c = 0; for (let i = 0; i < Math.min(a.length, b.length); ++i) { if (skip && a[i] <= skip && b[i] <= skip) continue; s += Math.min(30, Math.abs(a[i] - b[i])); ++c; } return c ? s / c : NaN; };
+  for (let i = 0; i < notes.length; ++i) for (let j = i + 1; j < notes.length; ++j) {
+    const a = notes[i], b = notes[j], fa = ref[i], fb = ref[j];
+    if (a.model !== b.model || a.dyn !== b.dyn || a.source !== b.source || Math.abs(a.key - b.key) < 1 || Math.abs(a.key - b.key) > 2 || !fa.ok || !fb.ok) continue;
+    d.H.push(meanAbs(fa.harm, fb.harm)); d.B.push(meanAbs(fa.band, fb.band, -60));
+    const H = Math.min(fa.harm.length, fb.harm.length); let s2 = 0; for (let h = 0; h < H; ++h) s2 += (fa.harm[h] - fb.harm[h]) ** 2;
+    d.harm.push(Math.sqrt(s2 / Math.max(1, H))); d.centroid.push(Math.abs(fa.centroid / fb.centroid - 1));
+    d.C.push(Math.abs(fa.cents - fb.cents));
+    if (!masked(a, 'T')) d.T.push(meanAbs(fa.early, fb.early, -60));
+    if (!masked(a, 'A')) { d.A.push(meanAbs(fa.att, fb.att)); const x = attackMs(fa.att), y = attackMs(fb.att); if (Number.isFinite(x) && Number.isFinite(y)) d.attack.push({ diff: Math.abs(x - y), of: (x + y) / 2 }); }
+    if (!masked(a, 'N')) d.N.push(Math.abs(Math.max(-45, fa.nhr) - Math.max(-45, fb.nhr)));
+    if (!masked(a, 'L')) d.L.push(Math.abs(fa.level - fb.level));
+  }
+  const m = k => median(d[k]);
+  const sp = { H: m('H'), T: m('T'), A: m('A'), N: m('N'), B: m('B'), L: m('L'), C: m('C'), centroid: m('centroid'), harm: m('harm') };
+  const af = d.attack.length ? median(d.attack.map(x => x.diff / Math.max(10, x.of))) : NaN, am = d.attack.length ? median(d.attack.map(x => x.diff)) : NaN;
+  const w = {};
+  for (const k of ['H', 'T', 'A', 'N', 'B', 'L']) w[k] = Number.isFinite(sp[k]) && sp[k] > 0 ? r2(Math.min(3, Math.max(0.1, sp.H / sp[k]))) : 0;
+  w.C = 1;
+  // (the fixed tolerances the floor: the spreads, from a score of neighbours, are a noisy reading, and only widen them)
+  const tol = {
+    centroid: r2(Math.max(TOL.centroid, sp.centroid || 0)), harm: r1(Math.max(TOL.harm, sp.harm || 0)), attackFrac: r2(Math.max(TOL.attackFrac, af || 0)), attackMin: Math.max(TOL.attackMin, Math.round(am || 0)),
+    noise: r1(Math.max(TOL.noise, sp.N || 0)), cents: Math.round(Math.max(TOL.cents, sp.C || 0)),
+  };
+  return { pairs: d.H.length, spread: Object.fromEntries(Object.entries(sp).map(([k, v]) => [k, r2(v)])), weights: w, cDead: Math.max(5, Math.round(sp.C || 15)), tol };
+}
+
+/**
+ * The values the recordings cannot see (docs/FIT.md 6, items 8 and 12): each searched value moved a quarter of its rail
+ * either way from where it ships, every other held; when the fitted notes' loss moves by under half a percent, the value
+ * is not searched (left as shipped) and reported so. A part the fit set to "none" is found the same way.
+ */
+function insensitive(desc, notes, table, opts) {
+  const fitNotes = notes.filter(n => n.group === 'fit');
+  const all = dimsFor(desc, table, p => !p.linear).filter(x => !x.param.startsWith('play.'));
+  const gest = Object.fromEntries((desc.play ?? []).map(g => [g.name, g.x0]));
+  const score = dims => native('eval', jobFor(desc, fitNotes, dims, { ...opts, set: { ...opts.set, ...gest } })).fit;
+  const base = score(all), out = [];
+  for (const name of [...new Set(all.map(x => x.param))]) {
+    let worst = 0;
+    for (const dir of [-1, 1]) {
+      const dims = all.map(x => x.param !== name ? x : { ...x, x0: Math.min(x.hi, Math.max(x.lo, x.x0 + dir * 0.25 * (x.hi - x.lo))) });
+      worst = Math.max(worst, Math.abs(score(dims) - base));
+    }
+    if (worst < 0.005 * base) out.push({ param: name, change: r2(worst) });
+  }
+  return out;
+}
+
+/**
+ * The notes the model must still play that no recording shows (docs/FIT.md 6, item 3), by rule and measured, not
+ * copied from the tests: every model the values go to plays its range's ends (and two over its top, where its tuning
+ * table reaches) at its preset's breath; a fitted model plays its low notes at the soft breath the fit finds and its
+ * lowest at the loud one; each speaks, a third and half way up its range, at the softest breath the shipped model
+ * speaks at there (measured: 10 to 60), at least as loud as it shipped less a dB; and the shipped model's brightening
+ * with the breath (its centroid at BREATH 127 over BREATH 60, half way up) is kept to within 5 %.
+ */
+function ruleMusts(desc, opts) {
+  if (!desc.play?.length || desc.kind === 'synth') return [];
+  const musts = [], probe = [], BR = [10, 15, 20, 25, 30, 40, 50, 60];
+  const thirds = (lo, hi) => [Math.round(lo + (hi - lo) / 3), Math.round((lo + hi) / 2)];
+  for (const m of [...desc.models, ...(desc.carry ?? [])]) {
+    const [lo, hi] = desc.range[m] ?? desc.tuneRange[m], tr = desc.tuneRange?.[m] ?? [lo, hi], op = desc.op[m] ?? desc.op[desc.models[0]];
+    for (const key of [lo, hi, ...(hi + 2 <= tr[1] ? [hi + 2] : [])]) musts.push({ model: m, key, breath: op.pos, minLevel: -40 });
+    if (desc.models.includes(m)) {
+      musts.push({ model: m, key: lo + 2, breath: 'play.breath.pp', attack: 150, minLevel: -70 }, { model: m, key: lo + 5, breath: 'play.breath.pp', attack: 150, minLevel: -70 });
+      musts.push({ model: m, key: lo, breath: 'play.breath.ff', attack: 60, minLevel: -40 });
+    }
+    const note = (id, key, b) => ({ id, model: m, key, frac: (key - lo) / (hi - lo), f0: 440 * 2 ** ((key - 69) / 12), dur: 1.4, op, gesture: { breath: b, vel: 100, tongue: op.cons ?? 50, attack: op.a ?? 30 } });
+    for (const key of thirds(lo, hi)) for (const b of BR) probe.push(note(`probe-${m}-${key}-${b}`, key, b));
+    for (const b of [60, 127]) probe.push(note(`bright-${m}-${b}`, Math.round((lo + hi) / 2), b));
+  }
+  const f = native('features', { kind: desc.kind, sr: 44100, threads: opts.threads, cache: opts.cache, dims: [], set: {}, notes: probe });
+  const got = Object.fromEntries(probe.map((p, i) => [p.id, f[i].model]));
+  const speaks = x => x && x.level > -60 && x.nhr < -10 && Math.abs(x.cents) < 40;
+  for (const m of [...desc.models, ...(desc.carry ?? [])]) {
+    const [lo, hi] = desc.range[m] ?? desc.tuneRange[m];
+    for (const key of thirds(lo, hi)) {
+      const b = BR.find(b => speaks(got[`probe-${m}-${key}-${b}`]));
+      if (b != null) musts.push({ model: m, key, breath: b, minLevel: Math.floor(got[`probe-${m}-${key}-${b}`].level - 1) });
+    }
+    const c60 = got[`bright-${m}-60`]?.centroid, c127 = got[`bright-${m}-127`]?.centroid;
+    if (c60 > 0 && c127 > 0) {
+      const mid = Math.round((lo + hi) / 2), i60 = musts.length;
+      musts.push({ model: m, key: mid, breath: 60, minLevel: -60 });
+      musts.push({ model: m, key: mid, breath: 127, minLevel: -40, brighterThanMust: i60, ratio: r2(Math.max(1, 0.95 * c127 / c60)) });
+    }
+  }
+  return musts;
+}
+
 export async function run(argv) {
   const arg = (k, d) => { const i = argv.indexOf('--' + k); return i < 0 ? d : argv[i + 1]; };
   const name = argv[0];
   if (!name || (typeof name === 'string' && name.startsWith('--'))) { console.log(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').filter(l => l.startsWith('//')).join('\n')); return null; }
-  const desc = typeof name === 'object' ? name : await loadDescription(name);
+  const desc = { ...(typeof name === 'object' ? name : await loadDescription(name)) };
   const refDir = arg('ref', desc.ref);
   if (!refDir || !existsSync(refDir)) throw new Error(`${desc.name}: no recordings folder (${refDir}): give --ref or the description's ref`);
   const opts = {
@@ -301,6 +441,10 @@ export async function run(argv) {
 
   // 1. the recordings
   const all = indexRecordings(desc, refDir, opts.cache);
+  // (levelled recordings found by rule and masked off level, attack, early harmonics, noise and release; a
+  // description's own masks, as for a room, added)
+  const levelled = levelledSources(all);
+  desc.masks = { ...levelled, ...(desc.masks ?? {}) };
   const notes = chooseNotes(desc, all);
   if (!notes.length) throw new Error('no recorded notes for ' + desc.name + ' under ' + refDir);
   say(`${desc.name}: ${all.length} recorded notes found, ${notes.filter(n => n.group === 'fit').length} to fit, ${notes.filter(n => n.group === 'held').length} held out`);
@@ -312,11 +456,26 @@ export async function run(argv) {
   // (--from <report.json>: no search, the values and the gesture a previous run found, judged and applied afresh, as
   // after a change to the checks or the tests)
   const from = arg('from') ? JSON.parse(readFileSync(arg('from'), 'utf8')) : null;
-  const solved = from ? {} : solveLinear(desc, notes, table, opts);
+  // the loss's weights, the pitch term's dead band and the checks' tolerances from the recordings' own repeatability
+  // (a description that gives its own weights keeps them and the fixed tolerances: the fitter's own test)
+  const rep = desc.weights ? null : repeatability(desc, notes, opts);
+  if (rep) { desc.weights = rep.weights; desc.cDead = rep.cDead; }
+  const tol = rep?.tol ?? TOL;
+  if (rep) say(`  repeatability (${rep.pairs} pairs of neighbours): weights ${JSON.stringify(rep.weights)}, pitch forgiven ${rep.cDead} c, tolerances ${JSON.stringify(rep.tol)}`);
+  // the notes it must still play, by rule and measured on the shipped model
+  desc.musts = [...ruleMusts(desc, opts), ...(desc.musts ?? [])];
+  let solved = {};
+  if (!from) { // (twice when there are more than one: each solved with the others where the first pass left them)
+    const nLin = desc.params.filter(p => p.linear).length;
+    for (let pass = 0; pass < (nLin > 1 ? 2 : 1); ++pass) solved = solveLinear(desc, notes, table, { ...opts, set: { ...opts.set, ...solved } });
+  }
   opts.set = { ...opts.set, ...solved };
+  // the values the recordings cannot see: not searched
+  const pinned = from || desc.kind === 'synth' ? [] : insensitive(desc, notes, table, opts);
+  if (pinned.length) say(`  not seen by the recordings, left as shipped: ${pinned.map(p => p.param).join(', ')}`);
 
   // 3. the search
-  const dims = dimsFor(desc, table);
+  const dims = dimsFor(desc, table, p => !p.linear && !pinned.some(q => q.param === lineName(p)));
   const job = jobFor(desc, notes, dims, opts);
   if (!from) say(`  searching ${dims.length} dimensions for ${opts.budget} s on ${opts.threads} threads`);
   const res = from ? { vals: [], evals: 0, runs: 0, generations: 0, seconds: 0 } : native('fit', job);
@@ -359,12 +518,13 @@ export async function run(argv) {
   const jb = fixedJob(oldRows, gBefore), ja = withTune(fixedJob(rows, gest), tuned?.tune);
   const fb = native('features', jb), fa = native('features', ja);
   const sb = native('eval', jb), sa = native('eval', ja);
-  const cb = checks(jb, fb), ca = checks(ja, fa);
+  const cb = checks(jb, fb, tol), ca = checks(ja, fa, tol);
   // (a check broken: passed before, and now over its tolerance by more than a tenth: a check at its edge is noise)
   const cbBy = new Map(cb.map(c => [c.name, c])), none = { pass: false, miss: NaN, value: 'not measured' };
   const broke = ca.filter(c => (cbBy.get(c.name) ?? none).pass && c.miss > 1.1);
   const railMiss = [];
-  for (const p of desc.params) for (const v of rows[p.name]) if (v < p.rail[0] - 1e-9 || v > p.rail[1] + 1e-9) railMiss.push(`${p.name} ${v} outside ${p.rail.join('..')}`);
+  // (a value the fit moved: one left as shipped, outside a rail drawn since, is the shipped instrument's, not the fit's)
+  for (const p of desc.params) if (rows[p.name].some((v, i) => Math.abs(v - oldRows[p.name][i]) > 1e-9)) for (const v of rows[p.name]) if (v < p.rail[0] - 1e-9 || v > p.rail[1] + 1e-9) railMiss.push(`${p.name} ${v} outside ${p.rail.join('..')}`);
   const tb = native('time', { ...jb, notes: jb.notes.slice(0, 6) }).nsPerSample, ta = native('time', { ...ja, notes: ja.notes.slice(0, 6) }).nsPerSample;
   const reasons = [];
   if (!(sa.held < sb.held)) reasons.push(`the held-out notes did not improve (${r2(sb.held)} to ${r2(sa.held)})`);
@@ -383,6 +543,9 @@ export async function run(argv) {
     if (n.brighterThan != null) { const r = s.centroid / sa.notes[n.brighterThan].centroid; if (!(r >= n.ratio)) reasons.push(`${n.id} is not brighter blown harder: its centroid ${r2(r)} times the softer's, at least ${n.ratio}`); }
   });
   if (desc.cpu && ta > Math.max(desc.cpu.nsPerSample, tb * (desc.cpu.slack ?? 1.15))) reasons.push(`over its CPU bound: ${Math.round(ta)} ns a sample (before ${Math.round(tb)}, bound ${desc.cpu.nsPerSample})`);
+  // the releases: no fit ships a release that clicks (docs/WIND.md 10.0)
+  const relAfter = releaseCheck(desc, rows, gest, all, opts), relBefore = releaseCheck(desc, oldRows, gBefore, all, opts);
+  if (relAfter?.bad.length) reasons.push(`releases that click past the recordings' own (${relAfter.bound.jumpDb} dB corner, ${relAfter.bound.hfDb} dB highs): ${relAfter.bad.join(', ')}`);
   const accepted = reasons.length === 0;
 
   // 5. the report and the WAVs
@@ -394,13 +557,16 @@ export async function run(argv) {
   const report = {
     instrument: desc.name, when: new Date().toISOString(), seconds: Math.round((Date.now() - t0) / 1000), ref: refDir,
     notes: { fit: notes.filter(n => n.group === 'fit').map(n => `${n.key} ${n.dyn}`), held: notes.filter(n => n.group === 'held').map(n => `${n.key} ${n.dyn}`) },
-    measured, solvedFirst: solved, retuned: tuned ? { worst: tuned.worst, bad: tuned.bad } : null, search: { dims: dims.length, evals: res.evals, runs: res.runs, generations: res.generations, seconds: r1(res.seconds) },
+    measured, solvedFirst: solved, repeatability: rep, pinned, levelled: Object.keys(levelled),
+    unsourced: desc.params.filter(p => !p.src).map(p => p.name), musts: desc.musts.length,
+    heldSE: (() => { const h = sb.notes.filter((x, i) => jb.notes[i].group === 'held').map(x => x.total); const mu = h.reduce((a, b) => a + b, 0) / Math.max(1, h.length); return r2(Math.sqrt(h.reduce((a, b) => a + (b - mu) ** 2, 0) / Math.max(1, h.length - 1) / Math.max(1, h.length))); })(), retuned: tuned ? { worst: tuned.worst, bad: tuned.bad } : null, search: { dims: dims.length, evals: res.evals, runs: res.runs, generations: res.generations, seconds: r1(res.seconds) },
     loss: { before: { fit: r2(sb.fit), held: r2(sb.held) }, after: { fit: r2(sa.fit), held: r2(sa.held) } },
     accepted, reasons, rowsBefore: oldRows, rowsAfter: rows, gesture: { before: gBefore, after: gest },
     cpu: { before: Math.round(tb), after: Math.round(ta), bound: desc.cpu?.nsPerSample },
+    release: { before: relBefore, after: relAfter },
     checks: ca.map(c => { const b = cbBy.get(c.name) ?? none; return { name: c.name, before: b.value, after: c.value, passBefore: b.pass, pass: c.pass, missBefore: r2(b.miss), miss: r2(c.miss) }; }).sort((a, b) => b.miss - a.miss),
     residuals: residuals(ja, fa), atRail,
-    musts: ja.notes.map((n, i) => n.group === 'must' ? { id: n.id, least: n.must, before: r1(sb.notes[i].level ?? NaN), after: r1(sa.notes[i].level ?? NaN) } : null).filter(Boolean),
+    mustNotes: ja.notes.map((n, i) => n.group === 'must' ? { id: n.id, least: n.must, before: r1(sb.notes[i].level ?? NaN), after: r1(sa.notes[i].level ?? NaN) } : null).filter(Boolean),
     perNote: ja.notes.map((n, i) => n.group === 'must' ? null : ({ id: n.id, group: n.group, before: noteNumbers(fb[i]), after: noteNumbers(fa[i]), lossBefore: r2(sb.notes[i].total), lossAfter: r2(sa.notes[i].total) })).filter(Boolean),
   };
   writeFileSync(join(out, 'report.json'), JSON.stringify(report, null, 1));
@@ -469,6 +635,47 @@ export function retune(desc, rows, table, opts) {
   return { tune, worst: r1(worst), bad: [...new Set(bad)] };
 }
 
+/**
+ * The releases (docs/WIND.md 10.0): every model the values go to, at its middle key, played soft, middling and loud
+ * (the fitted gesture's breaths, or 45, 85, 125), a short note (0.3 s), a long one (1.2 s) and one let go in its attack
+ * (30 ms), each released by the note off and measured by tools/wind_measure.mjs releaseClick. The bound is the
+ * recordings' own: the 90th percentile of their releases' corner and high share (at least 3 dB), plus 3 dB. A fit
+ * whose release clicks over it is not shipped. Returns { worst, bound, rec, bad: [...] }.
+ */
+export function releaseCheck(desc, rows, gesture, recNotes, opts) {
+  if (!desc.kind || desc.kind === 'synth') return null;
+  const masks = desc.masks ?? {};
+  const rel = recNotes.filter(n => n.release && !(masks[n.source]?.R === 0)).map(n => n.release);
+  const q90 = a => { a = a.filter(Number.isFinite).sort((x, y) => x - y); return a.length ? a[Math.min(a.length - 1, Math.floor(a.length * 0.9))] : NaN; };
+  const rec = { n: rel.length, jumpDb: q90(rel.map(r => r.jumpDb)), hfDb: q90(rel.map(r => r.hfDb)) };
+  const bound = { jumpDb: Math.max(3, Number.isFinite(rec.jumpDb) ? rec.jumpDb : 3) + 3, hfDb: Math.max(3, Number.isFinite(rec.hfDb) ? rec.hfDb : 3) + 3 };
+  const notes = [];
+  for (const m of [...desc.models, ...(desc.carry ?? [])]) {
+    const [lo, hi] = desc.tuneRange?.[m] ?? desc.range[m], key = Math.round((lo + hi) / 2), op = desc.op[m] ?? desc.op[desc.models[0]];
+    for (const dyn of ['pp', 'mf', 'ff']) for (const [len, hold] of [['short', 0.3], ['long', 1.2], ['inattack', 0.03]]) {
+      const breath = gesture['play.breath.' + dyn] ?? { pp: 45, mf: 85, ff: 125 }[dyn];
+      notes.push({ id: `rel-${desc.modelNames[m]}-${dyn}-${len}`, model: m, key, frac: (key - lo) / (hi - lo), f0: 440 * 2 ** ((key - 69) / 12), dur: hold + 0.6, op, set: rowSet(desc, rows, (key - lo) / (hi - lo)), gesture: { breath, vel: 100, tongue: op.cons ?? 50, attack: op.a ?? 30, hold } });
+    }
+  }
+  if (!notes.length) return null;
+  const dir = join(opts.cache, `rel-${process.pid}`);
+  native('render', { kind: desc.kind, sr: 44100, threads: opts.threads, cache: opts.cache, dims: [], set: {}, notes }, [dir]);
+  const got = {}, bad = [];
+  let worst = { jumpDb: -99, hfDb: -99 };
+  for (const n of [...notes].sort((a, b) => (a.id.endsWith('inattack') ? 1 : 0) - (b.id.endsWith('inattack') ? 1 : 0))) {
+    const a = readAudio(readFileSync(join(dir, n.id + '.wav')));
+    const c = releaseClick(a.data, a.sr, { tOff: n.gesture.hold, ref: got[n.id.replace('inattack', 'long')] });
+    got[n.id] = c;
+    if (!c) continue;
+    // (the high share counts only where the release is within 20 dB of the note: under that it is the breath's noise
+    // outlasting a tone that never built)
+    const hf = c.riseDb > -20 ? c.hfDb : -99;
+    worst = { jumpDb: Math.max(worst.jumpDb, c.jumpDb), hfDb: Math.max(worst.hfDb, hf) };
+    if (c.jumpDb > bound.jumpDb || hf > bound.hfDb) bad.push(`${n.id} (corner ${c.jumpDb} dB, highs ${c.hfDb} dB)`);
+  }
+  return { worst, bound, rec, bad };
+}
+
 /** The gesture alone fitted to given rows (the shipped ones), so "before" is the model played as well as it can be. */
 function fitGestureOnly(desc, notes, rowsOf, opts) {
   const d = [];
@@ -520,6 +727,12 @@ export function markdown(R) {
   L.push(`Loss (lower is better): fitted notes ${R.loss.before.fit} to ${R.loss.after.fit}, held-out notes ${R.loss.before.held} to ${R.loss.after.held}.`, '');
   L.push(`Notes: ${R.notes.fit.length} fitted, ${R.notes.held.length} held out (${R.notes.held.join(', ')}).`, '');
   L.push(`Search: ${R.search.dims} dimensions, ${R.search.evals} candidates, ${R.search.runs} runs, ${R.search.seconds} s. CPU: ${R.cpu.before} to ${R.cpu.after} ns a sample (bound ${R.cpu.bound ?? 'none'}).`, '');
+  if (R.release?.after) L.push(`Releases (the sharpest corner and the high share after the note off, against the note's own: dB): the recordings' 90th percentile ${R.release.after.rec.jumpDb} and ${R.release.after.rec.hfDb} (${R.release.after.rec.n} releases), the model's worst ${R.release.before?.worst.jumpDb} and ${R.release.before?.worst.hfDb} before, ${R.release.after.worst.jumpDb} and ${R.release.after.worst.hfDb} after (bound ${R.release.after.bound.jumpDb} and ${R.release.after.bound.hfDb}).`, '');
+  if (R.repeatability) L.push(`Repeatability (${R.repeatability.pairs} pairs of neighbouring recorded notes): spreads ${JSON.stringify(R.repeatability.spread)}; the loss's weights ${JSON.stringify(R.repeatability.weights)}, the pitch forgiven ${R.repeatability.cDead} c, the checks' tolerances ${JSON.stringify(R.repeatability.tol)}.`, '');
+  if (R.levelled?.length) L.push(`Levelled recordings found and masked off level, attack, noise and release: ${R.levelled.join(', ')}.`, '');
+  if (R.pinned?.length) L.push(`Not seen by the recordings (the loss moved under half a percent a quarter of the rail either way), left as shipped: ${R.pinned.map(p => p.param).join(', ')}.`, '');
+  if (R.unsourced?.length) L.push(`Rails with no source in the literature (set by judgement): ${R.unsourced.join(', ')}.`, '');
+  L.push(`The held-out loss's standard error (its notes' spread): ${R.heldSE}.`, '');
   L.push(`Measured first: the recordings sit ${R.measured.recordedCents} c off the keys (the worst ${R.measured.recordedCentsSpread} c). Solved alone and held: ${Object.entries(R.solvedFirst).map(([k, v]) => `${k} ${v}`).join(', ') || 'nothing'}.`, '');
   L.push('## Checks, by size of miss (miss over 1 fails)', '', '| check | before | after | miss before | miss after |', '|---|---|---|---|---|');
   for (const c of R.checks) L.push(`| ${c.pass ? '' : 'FAIL '}${c.name} | ${c.before} | ${c.after} | ${c.missBefore} | ${c.miss} |`);
@@ -533,6 +746,30 @@ export function markdown(R) {
   return L.join('\n');
 }
 
+/**
+ * A family, unattended (docs/FIT.md 6, item 17): `fit.mjs all <name> <name> ... -- <the run's arguments>` fits each in
+ * turn; one rejected or undone is fitted once more from another seed (the search is stochastic: a second start is the
+ * cheapest second opinion); the reports' summary goes to <out>/summary.md (default the reports' folder).
+ */
+export async function runAll(argv) {
+  const cut = argv.indexOf('--'), names = argv.slice(1, cut < 0 ? undefined : cut), rest = cut < 0 ? [] : argv.slice(cut + 1);
+  const rows = [];
+  for (const name of names) {
+    let R = null, tries = 0;
+    for (const seed of [1, 2]) {
+      ++tries;
+      try { R = await run([name, ...rest.filter((a, i) => a !== '--seed' && rest[i - 1] !== '--seed'), '--seed', String(seed)]); } catch (e) { R = { instrument: name, accepted: false, reasons: [e.message], loss: { before: {}, after: {} } }; }
+      if (R.accepted && (!rest.includes('--apply') || R.applied?.done)) break;
+    }
+    rows.push(`| ${name} | ${R.accepted ? (R.applied?.done ? 'shipped' : rest.includes('--apply') ? 'accepted, not applied: ' + (R.applied?.why ?? '') : 'accepted') : 'rejected'} | ${R.loss.before.fit} to ${R.loss.after.fit} | ${R.loss.before.held} to ${R.loss.after.held} | ${tries} | ${(R.reasons ?? []).join('; ')} |`);
+    say(rows.at(-1));
+  }
+  const i = rest.indexOf('--out'), dir = i >= 0 ? dirname(rest[i + 1]) : '/Users/ford/dev/stellate-ref/fit-reports';
+  writeFileSync(join(dir, 'summary.md'), ['# THE FIT: a family', '', `${new Date().toISOString()}`, '', '| instrument | result | fitted loss | held-out loss | runs | why not |', '|---|---|---|---|---|---|', ...rows, ''].join('\n'));
+  return rows;
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  run(process.argv.slice(2)).catch(e => { console.error(e.message); process.exit(1); });
+  const a = process.argv.slice(2);
+  (a[0] === 'all' ? runAll(a) : run(a)).catch(e => { console.error(e.message); process.exit(1); });
 }

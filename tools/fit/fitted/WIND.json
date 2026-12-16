@@ -154,6 +154,69 @@
      1
     ]
    ]
+  },
+  "REEDF": {
+   "doc": "the reed resonance against the size table",
+   "rows": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ]
+  },
+  "LEAK": {
+   "doc": "the breath leaking past the reed and lip, its noise heard from the player (0: none, as built)",
+   "rows": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ]
+  },
+  "LIPHOLD": {
+   "doc": "the player lipping the note back to pitch: cents of bore a cent heard off (0: none, as built)",
+   "rows": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ]
   }
  },
  "keys": {

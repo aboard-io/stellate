@@ -7,6 +7,10 @@ how to run the command, what the report means, the numbers the saxophones and th
 still had to step in (each one a defect of the fitter), and what the piano would need to move onto it.
 
     node tools/fit/fit.mjs <instrument> --ref <dir> --budget <seconds> [--apply] [--out <dir>] [--threads N] [--seed N]
+    node tools/fit/fit.mjs all <instrument> <instrument> ... -- --budget <seconds> --apply
+
+The second fits a family unattended: each in turn, one rejected or undone fitted once more from another seed, a
+summary table written beside the reports (`summary.md`).
 
 `<instrument>` names a file in `tools/fit/instruments/`. `--from <report.json>` skips the search and judges (and with
 `--apply` ships) the values a previous run found, as after a change to the checks. `--ref` defaults to the description's own folder. Without
@@ -50,10 +54,11 @@ per brass instrument. `sax.mjs` is one object for two saxophones. The fields:
 | `params` | the fitted values (below) |
 | `play` | the gesture's own values, fitted with the model but never shipped: the breath of each dynamic, the tongue, the lip, a factor on the recorded attack |
 | `gesture(note)` | how a recorded note is played: `breath` (a number, a `play.` value's name, or a curve `[[s, v], ...]`), `vel`, `tongue`, `lip`, `attack` (ms) |
-| `musts` | notes no recording shows that must still sound: `{ model, key, breath, minLevel }` |
-| `heldOut(note)` | which notes are held out (here every key whose number leaves 2 over a multiple of 5) |
+| `musts` | notes no recording shows that must still sound: `{ model, key, breath, minLevel }`, added to the fitter's own (section 3) |
+| `heldOut(note)` | optional: which notes are held out. The default: every fifth note of each model and dynamic in key order, from the second |
+| `masks` | optional: `{ folder: { A: 0, ... } }`, loss terms a folder's recordings cannot measure (a room's). Levelled folders are found by rule |
 | `maxNotes`, `dur` | the most notes used (thinned evenly), the seconds rendered |
-| `weights` | the loss's terms (section 4) |
+| `weights` | optional: the loss's terms (section 4). The default, and the rule: from the recordings' repeatability |
 | `cpu` | `{ nsPerSample, slack }`: the CPU bound |
 | `tests` | commands run after `--apply`. A failure puts the old values back |
 
@@ -63,6 +68,7 @@ Each entry of `params`:
 |---|---|
 | `name` | the table's row (`PM`), and lower-cased the `FITP` name (`pm`), unless `fitp` gives another |
 | `rail` | the guard rail: the physical range, from the literature where there is one. A fit outside it is rejected |
+| `src` | the rail's source; a rail with none is listed in the report as set by judgement |
 | `search` | a wider range for the search than the rail (only the test uses this, to prove the rail holds) |
 | `line` | fitted as a line over the keys (two numbers), otherwise one number for all keys |
 | `log` | searched on a log scale |
@@ -78,9 +84,19 @@ A new instrument of a kind the fitter knows is a new file here and a row in a ta
    centroid read. The key is the nearest to the pitch. A note is used when it is in the model's range, within 40 c of
    a key, at least 0.9 s long, and has a tone (noise under -10 dB of the harmonics: a breath or a mis-cut does not).
    Plain takes are preferred to vibrato takes of the same note.
-2. **Measure first.** Each `linear` value is solved on its own: a grid over its rail, then a golden section, against
+2. **Measure first.** The recordings' repeatability: neighbouring recorded notes (the same model, dynamic and folder, a
+   semitone or two apart) compared term by term. Each loss term's weight is the inverse of its spread (the steady
+   harmonics' the unit), the cents the pitch term forgives are the recordings' own spread, and each check's tolerance
+   widens to the spread of what it reads where that is over the fixed one. The notes the model must still play are
+   made by rule and measured on the shipped model: every model's range ends (and two over its top) at its preset's
+   breath, its low notes at the fitted soft breath and its lowest at the loud one, a third and half way up its range
+   at the softest breath the shipped model speaks at there, and its brightening from BREATH 60 to 127 kept within 5 %.
+   Each `linear` value is solved on its own (twice round when there are several, each with the others where the first
+   pass left them): a grid over its rail, then a golden section, against
    only the loss terms it owns (the radiation corner and the beaming against the harmonics and bands of the soft
    notes, the air against the noise between the harmonics), and held there for the search.
+   Then each remaining value is moved a quarter of its rail either way, the rest held: one that moves the fitted
+   notes' loss by under half a percent is not searched (the recordings cannot see it) and is reported so.
 3. **Search.** CMA-ES (Hansen, "The CMA Evolution Strategy: A Tutorial", 2016) with BIPOP restarts (Hansen,
    "Benchmarking a BI-population CMA-ES", GECCO 2009) on every core for `--budget` seconds, over the remaining values
    and the gesture. A candidate is scored by rendering every fitted and held-out note.
@@ -88,7 +104,10 @@ A new instrument of a kind the fitter knows is a new file here and a row in a ta
    the cents each plays off read, added to that key's tuning correction (`TUNE` in the table), and measured again.
 5. **Judge.** The values are accepted only when all of these hold. The fitted notes improve. The held-out notes
    improve. No check that passed before fails now (by more than a tenth of its tolerance). Every value is inside its
-   rail. No check failing already gets much worse (its miss over 1.5 times, plus half). Every recorded note that sounded a note still does. Every `must` note sounds at its own pitch. Every key plays its own note at the preset. The CPU cost is under the description's bound (or within `slack` of before). The
+   rail. No check failing already gets much worse (its miss over 1.5 times, plus half). Every recorded note that sounded a note still does. Every `must` note sounds at its own pitch. Every key plays its own note at the preset. The CPU cost is under the description's bound (or within `slack` of before). No release clicks past the recordings'
+   own: every model and carried model at its middle key, pp, mf and ff, a short note (0.3 s), a long one (1.2 s) and one
+   released in its attack (30 ms), measured by `releaseClick` (section 4) and held under the recordings' 90th
+   percentile (at least 3 dB) plus 3 dB. The
    "before" is the shipped values played by a gesture fitted to them alone, so a better gesture is not counted as the
    model's gain.
 6. **Report.** `report.md` and `report.json` under `--out`, and `before/` and `after/` WAVs of a dozen of the notes.
@@ -108,7 +127,7 @@ A note's loss is the sum of the measured differences between the model's note an
 | A | the level envelope over the first 300 ms against the steady level | mean dB |
 | N | the noise between the harmonics (NHR) | dB |
 | B | 24 third-octave bands from 50 Hz | mean dB |
-| C | the pitch against the recording's own, past 15 c | a fifth of the cents |
+| C | the pitch against the recording's own, past the recordings' own spread (15 c when weights are given) | a fifth of the cents |
 | L | the level against the recording's, after each model's median offset (the recordings' gain is unknown) | dB |
 
 The checks, per group (fitted, held out) and dynamic, on the medians:
@@ -121,6 +140,12 @@ The checks, per group (fitted, held out) and dynamic, on the medians:
 | noise between harmonics | within 6 dB (the recording's floored at -45 dB) |
 | pitch as recorded | the worst note within 15 c of the recording's own pitch |
 
+The tolerances are these, or the recordings' own spread where it is wider (section 3). The release, a check of its own
+(`releaseClick` in `tools/wind_measure.mjs`, docs/WIND.md 10.0): the sharpest corner (the second difference, against
+the level about it, never under the steady part's) in the 80 ms after the note off against the steady note's, and the
+share of the signal over 5 kHz against the steady note's, both in dB; a note released in its attack is read against
+its own attack. A click reads 10 dB and more; a recorded release -5 to +2.
+
 A check's "miss" is its error over its tolerance: under 1 passes. The report sorts the checks by miss, lists the
 harmonics still short or long by band and dynamic ("what the fit could not fix"), and names every value the search
 left against its rail: those are where the model wants more than the physics allows, a part the model lacks.
@@ -132,6 +157,15 @@ Five fits, each `node tools/fit/fit.mjs <instrument> --budget 300 --apply` on th
 6000 to 11000 candidates). Two were accepted and shipped (the trumpet, the horn). Three were rejected by the fitter's
 own rules and kept their shipped values (the trombone, the tuba, the saxophones). The flugelhorn has no recordings and
 was not fitted. The bass trombone's recordings are another instrument, with no model.
+
+### 5.0 The second pass (docs/WIND.md 10)
+
+The same five, `node tools/fit/fit.mjs all trumpet horn trombone tuba sax -- --apply --budget 600`, with the new
+parts (CLOSE, LEAK, LIPHOLD, RADS, the radiation corner by key, REEDF), the attack's two gestures by dynamic, the
+release check, and section 6.1's rules in place of the hand steps. The horn shipped. The trumpet was accepted and
+undone by its own test (a half valve's choke 5.8 dB, the test asks 6). The trombone, the tuba and the saxophones were
+rejected, each twice, and keep their values; docs/WIND.md 10.2 gives the numbers and what each points at. The sections
+below are the first pass's.
 
 ### 5.1 The recordings checked
 
@@ -304,7 +338,8 @@ notes sound brassy or harsh, and whether the soft notes still speak cleanly.
 ## 6. Every hand intervention (each a defect of the fitter)
 
 Each of these is a place a person stepped in while the saxophones and the brass were brought onto the fitter. Each
-is a defect: the next instrument should not need it.
+is a defect: the next instrument should not need it. The second pass (section 6.1) turned each into a rule of the
+fitter, a field of the description, or a measured quantity, or says why it could not.
 
 1. **The guard rails were written by hand**, from the literature where there was a number (mouth pressure, Pyle's B,
    the beaming) and by judgement where there was none (the lips' Q, the slit's width, the tongue's hold). A rail with
@@ -360,6 +395,28 @@ is a defect: the next instrument should not need it.
     processed recording from an original.
 17. **The batch of fits was run by a shell loop and watched.** One command fits one instrument. Fitting a family is a
     loop over its descriptions, and nothing yet runs the loop, reads the reports, and reruns what was undone.
+
+### 6.1 The second pass: each, and what it became
+
+| # | intervention | now |
+|---|---|---|
+| 1 | rails by hand | each rail carries `src`; the report lists those with none (set by judgement). Rails from the literature this pass: FC (Chen, Smith and Wolfe 2011), REEDF (a review's table, second hand), CLOSE, LIPHOLD (Boutin, Smith and Wolfe 2020; Bromage, Campbell and Gilbert 2010), RADS. Still by judgement: POP, LIPQ, HOLD, ACCENT, LEAK's level, the LIPHOLD gain |
+| 2 | held-out rule, weights | a rule (every fifth note by model and dynamic in key order) and measured (the recordings' repeatability: weights, the pitch's dead band, the checks' tolerances). The brass and saxophone descriptions give neither |
+| 3 | musts copied from the tests | a rule, measured on the shipped model (section 3, step 2). The descriptions give none |
+| 4 | the pitch check | a rule since the first pass; its dead band now measured |
+| 5 | broken by a hair | a rule since the first pass |
+| 6 | bad notes | a rule since the first pass |
+| 7 | a part added by hand (AREAP) | remains: the fitter says where the model is short, a person decides the part. This pass added CLOSE, LEAK, LIPHOLD, RADS (brass), REEDF, LEAK, LIPHOLD (saxophones) from the literature, each 0 or 1 the shipped sound |
+| 8 | a part removed by hand | half: a value the recordings cannot see is pinned and reported by rule; taking it out of the model is a person's |
+| 9 | description typos | a rule since the first pass |
+| 10 | the attack check | a rule since the first pass; its tolerance now measured |
+| 11 | the rules grew from cases | remains, and grew by one: the release (section 3, step 5) |
+| 12 | the trumpet's tongue fixed by hand | a rule (the sensitivity test, section 3); the trumpet's `fixed` is gone, and the tongue and the breath's rise are fitted by dynamic |
+| 13 | the CPU bound | a rule since the first pass |
+| 14 | defaults move the sound | a rule since the first pass; every new part is skipped at its default |
+| 15 | the tuning table | a rule since the first pass |
+| 16 | the recordings' two forms | a rule: a folder whose files all peak within 4 dB though marked at more than one dynamic (or spread in level over twice as far) is levelled, and masked. The descriptions give no masks but a room's |
+| 17 | the batch by a shell loop | `fit.mjs all`: the family in turn, a rejected or undone fit rerun once from another seed, a summary written |
 
 ## 7. The piano
 
