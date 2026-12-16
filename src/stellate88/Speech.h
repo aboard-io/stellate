@@ -12,6 +12,7 @@
 #pragma once
 #include "Model.h"
 #include "PlayerNet.h"
+#include "Sung.h"
 #include "Tube.h"
 #include <cstdint>
 
@@ -30,7 +31,7 @@ struct Bp { // a two-pole band-pass with unity gain at its centre
     float run(float x) { const float y = g * (x - x2) + b * y1 + c * y2; x2 = x1; x1 = x; y2 = y1; y1 = y; return y; }
 };
 
-enum SingEngine { SE_KLATT, SE_TUBE, SE_FOF, SE_CUBE, SE_VOX_ML, SE_COUNT };
+enum SingEngine { SE_KLATT, SE_TUBE, SE_FOF, SE_CUBE, SE_VOX_ML, SE_SUNG, SE_COUNT };
 // STYLE (docs/VOICE-POP.md): how the same singer uses the voice. CLASSICAL is the fit to the classical singers
 // (docs/VOICE-MEASURED.md), POP the fit to the pop a cappellas, the rest POP's sub-styles. The character voices ignore it
 enum SingStyle { SS_CLASSICAL, SS_POP, SS_INTIMATE, SS_BELT, SS_SOUL, SS_ROCK, SS_TUNED, SS_COUNTRY, SS_COUNT };
@@ -151,6 +152,9 @@ struct Singer {
     pnet::Runner pnetRunner;
     pnet::DdspVoice ddsp;
     float pnetMicroSt = 0;
+    // SUNG (Sung.h, docs/VOICE.md 2): the harmonics off the measured envelope and the pulsed breath
+    SungVoice sung;
+    bool sungKlattIdle = false; // (KLATT resting under a pure vowel)
 };
 
 struct ChoirSetup {
@@ -202,6 +206,11 @@ struct PeriodInfo { const class Choir* choir; int singer; double hz, ctlHz, ageM
 using PeriodTapFn = void (*)(void* ctx, const PeriodInfo& p);
 extern PeriodTapFn periodTap;
 extern void* periodTapCtx;
+// Copy synthesis (tools/voice_copy.cpp, docs/VOICE.md): a tool drives the singers with controls measured from a
+// recording, the period's f0 (before the engine's own jitter) and the tract's formants after shapeFrame. Tools only:
+// null in the instrument, one pointer compare a period and a block.
+struct CopyDrive { void* ctx; double (*hz)(void* ctx, double ageMs); void (*frame)(void* ctx, double ageMs, ChoirFrame& F); };
+extern const CopyDrive* copyDrive;
 
 class Choir {
 public:
@@ -242,6 +251,8 @@ private:
     void cubeAim(Singer& s, const ChoirFrame& F);
     void voxMlFrame(Singer& s, const ChoirFrame& F, bool snap = false);
     float voxMlRun(Singer& s, float av, float ah, float af, float ab, float k);
+    void sungAim(Singer& s, const ChoirFrame& F);
+    float sungRun(Singer& s, float src, float aspN, float in, float av, float ah, float af, float ab, float k);
     void fofStart(Singer& s, float av);
     void shapeTube(Singer& s, ChoirFrame& F);
     void tubeShape(int i, const ChoirFrame& F);

@@ -1,0 +1,208 @@
+// The SUNG engine heard and timed (docs/VOICE.md section 2): build/s88voicesung ...
+//   renders <outdir> [ui]   the listening files: types.wav (BASS, TENOR, ALTO, SOPRANO: AH held 4 s, a five-note scale
+//                           legato, a soft-loud-soft swell), before.wav (the same on the default engine, CUBE),
+//                           vowels.wav (a tenor and a soprano morphing AH EE EH OH OO on a held note, then a tune on
+//                           "la" and on "doo"), styles.wav (straight, vibrato, breathy, belt), choir.wav (four singers,
+//                           then sixteen, four chords). Raw: no normalisation; peaks printed
+//   cpu                     ns a sample a singer, each engine, low and high notes
+// Stereo files at 48 kHz, 16 bits, through the whole engine (Studio): the songs' own envelopes, legato and mix.
+#include "../src/stellate88/Studio.h"
+#include "../src/stellate88/Speech.h"
+#include "voice_an.h"
+#include <chrono>
+#include <sstream>
+
+using namespace s88;
+
+namespace {
+constexpr double SR = 48000;
+constexpr int BLOCK = 128;
+std::string readFile(const std::string& p) { std::ifstream f(p, std::ios::binary); std::stringstream s; s << f.rdbuf(); return s.str(); }
+void writeWav2(const std::string& path, const std::vector<float>& L, const std::vector<float>& R) {
+    std::ofstream f(path, std::ios::binary);
+    auto u32 = [&](uint32_t v) { f.write(reinterpret_cast<const char*>(&v), 4); };
+    auto u16 = [&](uint16_t v) { f.write(reinterpret_cast<const char*>(&v), 2); };
+    const uint32_t bytes = uint32_t(L.size() * 4);
+    f.write("RIFF", 4); u32(36 + bytes); f.write("WAVEfmt ", 8); u32(16); u16(1); u16(2); u32(uint32_t(SR)); u32(uint32_t(SR) * 4); u16(4); u16(16);
+    f.write("data", 4); u32(bytes);
+    for (size_t i = 0; i < L.size(); ++i) { u16(uint16_t(int16_t(std::lround(std::clamp(L[i], -1.f, 1.f) * 32767)))); u16(uint16_t(int16_t(std::lround(std::clamp(R[i], -1.f, 1.f) * 32767)))); }
+}
+
+struct Note { int s, n, l, v; };
+struct Track { std::string op, lyric; int mode = 1; std::vector<Note> notes; std::string extra; };
+std::string songOf(const std::vector<Track>& T, int bpm, int len) {
+    std::string tr;
+    for (size_t i = 0; i < T.size(); ++i) {
+        std::string ns;
+        for (size_t k = 0; k < T[i].notes.size(); ++k) { const Note& n = T[i].notes[k]; ns += std::string(k ? "," : "") + "{\"s\":" + std::to_string(n.s) + ",\"n\":" + std::to_string(n.n) + ",\"l\":" + std::to_string(n.l) + ",\"v\":" + std::to_string(n.v) + "}"; }
+        tr += std::string(i ? "," : "") + "{\"name\":\"V" + std::to_string(i) + "\",\"mode\":" + std::to_string(T[i].mode) + ",\"level\":90,\"pan\":0,\"sends\":[20,0,0],\"lyric\":\"" + T[i].lyric +
+              "\",\"patch\":{\"name\":\"P\",\"algo\":11,\"filter\":0,\"level\":90,\"glide\":0" + T[i].extra + ",\"ops\":[" + T[i].op + "]},\"patterns\":[{\"name\":\"A\",\"len\":" + std::to_string(len) + ",\"notes\":[" + ns + "]}]}";
+    }
+    return "{\"v\":2,\"name\":\"SUNG\",\"bpm\":" + std::to_string(bpm) + ",\"key\":0,\"scale\":\"MAJOR\",\"master\":85,\"tracks\":[" + tr + "],\"fx\":[{\"type\":\"HALL\",\"ret\":45},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]}";
+}
+std::string voiceOp(int engine, int type, const std::string& more = "", int choir = 1) {
+    return "{\"type\":\"VOICE\",\"level\":100,\"choir\":" + std::to_string(choir) + ",\"voiceType\":" + std::to_string(type) + ",\"engine\":" + std::to_string(engine) +
+           ",\"env\":{\"a\":20,\"d\":500,\"s\":100,\"r\":350}" + more + "}";
+}
+
+struct Out { std::vector<float> L, R; void gap(double s) { L.insert(L.end(), size_t(s * SR), 0.f); R.insert(R.end(), size_t(s * SR), 0.f); } };
+// a song rendered for secs; press: channel pressure (0..1) against time, for the swell
+void render(Studio& st, const std::string& song, double secs, Out& o, float (*press)(double) = nullptr) {
+    if (!st.setSong(song)) { std::fprintf(stderr, "bad song\n%s\n", song.c_str()); return; }
+    st.setTransport(1, 0, 0, -1);
+    st.command({ Command::Play });
+    std::vector<float> l(BLOCK), r(BLOCK);
+    for (int b = 0; b < int(secs * SR / BLOCK); ++b) {
+        MidiEvent ev;
+        int nev = 0;
+        if (press) { ev.status = 0xD0; ev.d1 = uint8_t(std::clamp(int(std::lround(press(b * BLOCK / SR) * 127)), 0, 127)); nev = 1; }
+        st.engine().process(l.data(), r.data(), nullptr, BLOCK, nev ? &ev : nullptr, nev);
+        st.idle();
+        o.L.insert(o.L.end(), l.begin(), l.end());
+        o.R.insert(o.R.end(), r.begin(), r.end());
+    }
+    st.command({ Command::Stop });
+    std::vector<float> z(BLOCK);
+    for (int b = 0; b < int(0.3 * SR / BLOCK); ++b) st.engine().process(z.data(), z.data(), nullptr, BLOCK); // (the tail out, not kept)
+}
+void finish(const std::string& path, const Out& o) {
+    double pk = 0, ss = 0;
+    for (size_t i = 0; i < o.L.size(); ++i) { pk = std::max(pk, double(std::max(std::fabs(o.L[i]), std::fabs(o.R[i])))); ss += 0.5 * (double(o.L[i]) * o.L[i] + double(o.R[i]) * o.R[i]); }
+    writeWav2(path, o.L, o.R);
+    std::printf("%s: %.1f s, raw peak %.3f (%.1f dBFS), RMS %.1f dBFS, no normalisation\n", path.c_str(), o.L.size() / SR, pk, 20 * std::log10(std::max(1e-9, pk)), 10 * std::log10(std::max(1e-12, ss / std::max<size_t>(1, o.L.size()))));
+}
+
+const int TYPE_BASE[4] = { 48, 55, 62, 69 }; // (C3, G3, D4, A4: each type's middle)
+
+void typesPassage(Studio& st, int engine, Out& o) {
+    for (int t = 0; t < 4; ++t) {
+        const int b = TYPE_BASE[t];
+        // AH held 4 s (120 bpm: a sixteenth 125 ms), a five-note scale legato (overlapping), velocity 100
+        render(st, songOf({ { voiceOp(engine, t), "ah" + std::string(" ah") + " ah ah ah ah", 1, { { 0, b, 32, 100 }, { 36, b, 5, 100 }, { 40, b + 2, 5, 100 }, { 44, b + 4, 5, 100 }, { 48, b + 5, 5, 100 }, { 52, b + 7, 8, 100 } }, ",\"speech\":{\"vib\":40}" } }, 120, 64), 8.3, o);
+        // a swell: EFFORT 0 .. 100 .. 0 by channel pressure over 6 s
+        render(st, songOf({ { voiceOp(engine, t, ",\"effort\":0"), "ah", 1, { { 0, b + 2, 48, 100 } }, ",\"speech\":{\"vib\":40},\"mod\":[{\"src\":15,\"dst\":\"EFFORT\",\"amt\":100}]" } }, 120, 64), 6.6, o,
+               [](double t) { return float(t < 0.1 ? 0 : t < 3.1 ? (t - 0.1) / 3 : std::max(0.0, (6.1 - t) / 3)); });
+        o.gap(0.4);
+    }
+}
+
+int renders(const std::string& dir, const std::string& ui) {
+    Studio st;
+    const std::string lj = readFile(ui + "/samples.json"), lw = readFile(ui + "/samples.wav"), tj = readFile(ui + "/tables.json"), tw = readFile(ui + "/tables.wav");
+    st.loadLibrary(lj, reinterpret_cast<const uint8_t*>(lw.data()), lw.size());
+    st.loadTables(tj, reinterpret_cast<const uint8_t*>(tw.data()), tw.size());
+    st.prepare(SR, BLOCK);
+    { Out o; typesPassage(st, SE_SUNG, o); finish(dir + "/types.wav", o); }
+    { Out o; typesPassage(st, SE_CUBE, o); finish(dir + "/before.wav", o); }
+    {   // vowels: a tenor then a soprano, AH EE EH OH OO legato on one note, then a tune on "la", then on "doo"
+        Out o;
+        for (int t : { 1, 3 }) {
+            const int b = TYPE_BASE[t];
+            render(st, songOf({ { voiceOp(SE_SUNG, t), "ah ee eh oh oo", 1, { { 0, b, 9, 100 }, { 8, b, 9, 100 }, { 16, b, 9, 100 }, { 24, b, 9, 100 }, { 32, b, 8, 100 } }, ",\"speech\":{\"vib\":35}" } }, 120, 48), 5.6, o);
+            o.gap(0.3);
+            const int mel[8] = { 0, 2, 4, 5, 7, 5, 4, 0 };
+            for (const char* syl : { "la", "doo" }) {
+                std::vector<Note> ns;
+                std::string ly;
+                for (int i = 0; i < 8; ++i) { ns.push_back({ i * 3, b + mel[i], i == 7 ? 6 : 2, 100 }); ly += std::string(i ? " " : "") + syl; }
+                render(st, songOf({ { voiceOp(SE_SUNG, t), ly, 1, ns, ",\"speech\":{\"vib\":35}" } }, 100, 32), 3.9, o);
+                o.gap(0.3);
+            }
+        }
+        finish(dir + "/vowels.wav", o);
+    }
+    {   // styles: a tenor, then a soprano: straight (no vibrato), vibrato, breathy (BREATH 70, soft), belt (STYLE BELT, loud)
+        Out o;
+        for (int t : { 1, 3 }) {
+            const int b = TYPE_BASE[t];
+            const std::vector<Note> ph = { { 0, b, 5, 100 }, { 4, b + 4, 5, 100 }, { 8, b + 7, 5, 100 }, { 12, b + 5, 5, 100 }, { 16, b + 4, 12, 100 } };
+            auto v = [&](std::vector<Note> n, int vel) { for (auto& x : n) x.v = vel; return n; };
+            render(st, songOf({ { voiceOp(SE_SUNG, t), "ah", 1, ph, ",\"speech\":{\"vib\":0}" } }, 110, 32), 4.2, o); o.gap(0.3);
+            render(st, songOf({ { voiceOp(SE_SUNG, t), "ah", 1, ph, ",\"speech\":{\"vib\":60}" } }, 110, 32), 4.2, o); o.gap(0.3);
+            render(st, songOf({ { voiceOp(SE_SUNG, t, ",\"breath\":70,\"style\":2"), "ah", 1, v(ph, 70), ",\"speech\":{\"vib\":20}" } }, 110, 32), 4.2, o); o.gap(0.3);
+            render(st, songOf({ { voiceOp(SE_SUNG, t, ",\"style\":3,\"effort\":80"), "ah", 1, v(ph, 127), ",\"speech\":{\"vib\":40}" } }, 110, 32), 4.2, o); o.gap(0.6);
+        }
+        finish(dir + "/styles.wav", o);
+    }
+    {   // the choir: BASS TENOR ALTO SOPRANO each a track, one singer each (4), then four each (16); I IV V I, slow
+        Out o;
+        const int ch[4][4] = { { 36, 43, 52, 60 }, { 41, 48, 57, 65 }, { 43, 50, 59, 67 }, { 36, 48, 55, 64 } }; // (C F G C, from the bass up)
+        for (int singers : { 1, 4 }) {
+            std::vector<Track> T;
+            for (int t = 0; t < 4; ++t) {
+                Track tr { voiceOp(SE_SUNG, t, "", singers), "ah ah ah ah", 1, {}, ",\"speech\":{\"vib\":35}" };
+                for (int c = 0; c < 4; ++c) tr.notes.push_back({ c * 12, ch[c][t] + 12 * (t == 0 ? 0 : 0), 13, 90 });
+                T.push_back(tr);
+            }
+            render(st, songOf(T, 80, 64), 9.5, o);
+            o.gap(0.6);
+        }
+        finish(dir + "/choir.wav", o);
+    }
+    return 0;
+}
+
+// each engine's level against CUBE's on a held AH (vel 100, the middle of each type), and a saw's
+int level(const std::string& ui) {
+    Studio st;
+    const std::string tj = readFile(ui + "/tables.json"), tw = readFile(ui + "/tables.wav");
+    st.loadTables(tj, reinterpret_cast<const uint8_t*>(tw.data()), tw.size());
+    st.prepare(SR, BLOCK);
+    auto rmsOf = [&](const std::string& song) {
+        Out o;
+        render(st, song, 1.6, o);
+        double s = 0; size_t n = 0;
+        for (size_t i = size_t(0.4 * SR); i < size_t(1.4 * SR) && i < o.L.size(); ++i) { s += 0.5 * (double(o.L[i]) * o.L[i] + double(o.R[i]) * o.R[i]); ++n; }
+        return 10 * std::log10(std::max(1e-12, s / std::max<size_t>(1, n)));
+    };
+    for (int t = 0; t < 4; ++t)
+        for (const char* vw : { "ah", "ee", "oo" }) {
+            std::printf("%s %s:", t == 0 ? "BASS" : t == 1 ? "TENOR" : t == 2 ? "ALTO" : "SOPRANO", vw);
+            for (int e : { int(SE_KLATT), int(SE_CUBE), int(SE_SUNG) })
+                std::printf("  %d %.1f dB", e, rmsOf(songOf({ { voiceOp(e, t), vw, 1, { { 0, TYPE_BASE[t], 12, 100 } }, "" } }, 120, 16)));
+            std::printf("\n");
+        }
+    return 0;
+}
+
+int cpu() {
+    std::printf("SUNG and the others, native, one singer held (Choir alone): ns a sample a singer, best of 3\n");
+    Seg seg[1];
+    phoneme("AA", seg[0]);
+    seg[0].dur = 1e6f;
+    static const char* const NAME[SE_COUNT] = { "KLATT", "TUBE", "FOF", "CUBE", "VOX-ML", "SUNG" };
+    for (int e : { int(SE_KLATT), int(SE_FOF), int(SE_VOX_ML), int(SE_SUNG) })
+        for (int note : { 40, 57, 76 }) {
+            double best = 1e9;
+            for (int rep = 0; rep < 3; ++rep) {
+                static Choir ch;
+                ch = Choir();
+                ChoirSetup su;
+                su.voiceType = note < 50 ? VT_BASS : note < 70 ? VT_TENOR : VT_SOPRANO;
+                su.note = note;
+                for (int& x : su.engines) x = e;
+                ch.start(seg, 1, 0, false, su, SR);
+                ChoirCtl c;
+                c.hz = 440 * std::exp2((note - 69) / 12.0);
+                for (int& x : c.engines) x = e;
+                float L, R, acc = 0;
+                const int N = int(SR * 2);
+                const auto t0 = std::chrono::steady_clock::now();
+                for (int i = 0; i < N; i += 32) { ch.control(32, c); for (int q = 0; q < 32; ++q) { ch.run(0, L, R); acc += L; } }
+                const double ns = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count() * 1e9 / N;
+                if (acc == 12345) std::printf(" ");
+                best = std::min(best, ns);
+            }
+            std::printf("   %-7s note %d: %6.1f ns/sample/singer\n", NAME[e], note, best);
+        }
+    return 0;
+}
+} // namespace
+
+int main(int argc, char** argv) {
+    if (argc >= 3 && std::string(argv[1]) == "renders") return renders(argv[2], argc > 3 ? argv[3] : "ui");
+    if (argc >= 2 && std::string(argv[1]) == "cpu") return cpu();
+    if (argc >= 2 && std::string(argv[1]) == "level") return level(argc > 2 ? argv[2] : "ui");
+    std::fprintf(stderr, "s88voicesung renders <dir> [ui] | cpu\n");
+    return 2;
+}
