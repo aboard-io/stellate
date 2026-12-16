@@ -380,6 +380,34 @@ module.exports = (H, assert) => {
       H.eng('stop'); H.engAudio(.05,0); Doc.load(start); H.frames(2);
     }
   };
+  T['looper: Loss Studio AGE on a second loop keeps the first one sounding'] = async () => {
+    await H.ready;
+    const start=H.V.clone(M.song), input=M.audioInput, Doc=window.S88Doc;
+    // the master's peak over SECS, the engine running
+    const heard=secs=>{let peak=0;H.engAudio(secs,0,220,(l,r)=>{for(let i=0;i<l.length;i++) peak=Math.max(peak,Math.abs(l[i]),Math.abs(r[i]));});return peak;};
+    try {
+      H.eng('stop'); H.engAudio(.04,0);
+      M.audioInput=()=>{throw Error('A track capture requested the microphone');};
+      for (const k of [0,1]) { await run('loss.send',{t:0,k,value:100}); await run('loss.grid',{k}); await run('loss.length',{k,value:4}); }
+      H.engAudio(.03,0);
+      for (const k of [0,1]) await run('loop.rec',{k});
+      H.engAudio(.04,.7); H.engAudio(.84,.7);
+      assert([0,1].every(k=>A.loopOf(k).state==='PLAY'),JSON.stringify(M.looper.loops));
+      await run('loss.age',{k:0}); H.engAudio(.1,0);
+      await run('loss.age',{k:1}); H.engAudio(.1,0);
+      const both=heard(.5);
+      assert(both>.6,'two aged loops sound together, louder than one (0.45 each): '+both);
+      await run('loop.stop',{k:1}); H.engAudio(.6,0); await H.tick(3);
+      assert(A.loopOf(1).state==='STOP' && A.loopOf(0).state==='PLAY',JSON.stringify(M.looper.loops));
+      const alone=heard(.5);
+      assert(alone>.1,'loop 1 still sounds with loop 2 stopped: '+alone);
+      assert(M.song.loss[0].solo && M.song.loss[1].solo,'aging loop 2 keeps loop 1 in the solo');
+    } finally {
+      M.audioInput=input;
+      for (let k=0;k<4;k++) await run('loop.clear',{k});
+      H.eng('stop'); H.engAudio(.05,0); Doc.load(start); H.frames(2);
+    }
+  };
   T['looper: group capture waits for the common grid and protects existing takes'] = async () => {
     await H.ready;
     const start=H.V.clone(M.song), input=M.audioInput;
