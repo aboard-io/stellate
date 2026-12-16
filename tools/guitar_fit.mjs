@@ -461,7 +461,7 @@ export const LOUD = -26;
  * the strings'. (C sets them from the partials' peaks, which a note's loudness follows only roughly: pass one's level
  * loss rose after the fit.) Three rounds.
  */
-async function stageLevels(model, notes, P, rounds = 3) {
+async function stageLevels(model, notes, P, rounds = 3, { hToo = false } = {}) {
   const di = { pp: 0, mp: 0.5, mf: 1, ff: 2 }, out = [];
   for (let round = 0; round < rounds; ++round) {
     const meas = await renderAll(model, notes, P);
@@ -470,6 +470,18 @@ async function stageLevels(model, notes, P, rounds = 3) {
     byDyn.forEach((v, k) => { if (Number.isFinite(v)) P.lev[k] = +(P.lev[k] + v).toFixed(2); });
     const res = notes.map((n, i) => d[i] - o - (byDyn[Math.round(di[n.dyn] ?? 1)] ?? 0));
     for (let s = 0; s < P.strings; ++s) { const v = med(notes.map((n, i) => n.string === s ? res[i] : NaN).filter(Number.isFinite)); if (Number.isFinite(v)) P.gain[s] = +(P.gain[s] + v).toFixed(2); }
+    // hToo: what is left, note by note, put into H at the note's fundamental (a note's loudness is mostly its
+    // fundamental's): a weighted mean over the notes within a third of an octave (a Gaussian, sixth of an octave),
+    // 0.7 of it. A body resonance the partials' peaks overstate (they are the first 80 ms; a resonance rings on) comes
+    // down where the notes on it are too loud
+    if (hToo) {
+      const pts = notes.map((n, i) => [n.f1 ?? (440 * 2 ** ((n.key - 69) / 12)), res[i]]).filter(([, v]) => Number.isFinite(v));
+      P.H = P.H.map((h, i) => {
+        const f = HGRID[i]; let sw = 0, sv = 0;
+        for (const [g, v] of pts) { const o = Math.log2(g / f); if (Math.abs(o) > 1 / 3) continue; const w = Math.exp(-0.5 * (o * 6) ** 2); sw += w; sv += w * v; }
+        return sw > 2 ? +(h + 0.7 * sv / sw * Math.min(1, sw / 4)).toFixed(2) : h;
+      });
+    }
     const spread = med(res.filter(Number.isFinite).map(Math.abs));
     out.push({ byDyn: byDyn.map(v => +(+v).toFixed(2)), spread: +spread.toFixed(2) });
     console.log(`   round ${round}: dynamics ${byDyn.map(v => (+v).toFixed(2)).join(' ')}, the notes' median miss ${spread.toFixed(2)} dB`);
@@ -573,8 +585,12 @@ async function main(argv) {
       if (levelKnown) { log.levels = await stageLevels(model, fitted, P); console.log(`V. levels ${P.lev.join(' ')}, gains ${P.gain.join(' ')}`); }
       log.loud = await stageLoud(model, fitted, P); console.log(`L. levels ${P.lev.join(' ')}`);
     }
+    else if (arg('stage') === 'levels') {
+      if (levelKnown) { log.levels = await stageLevels(model, fitted, P, has('h') ? 4 : 3, { hToo: has('h') }); console.log(`V. levels ${P.lev.join(' ')}, gains ${P.gain.join(' ')}`); }
+      log.loud = await stageLoud(model, fitted, P); console.log(`L. levels ${P.lev.join(' ')}`);
+    }
     else if (arg('stage') === 'loud') { log.loud = await stageLoud(model, fitted, P); console.log(`L. levels ${P.lev.join(' ')} (moved ${log.loud.moved} dB: an mf note's rms over its first half second, the median, at ${LOUD} dB)`); }
-    else throw new Error('--stage is one of: burst, loud');
+    else throw new Error('--stage is one of: burst, dyn, levels, loud');
     writeFileSync(file, JSON.stringify({ made: new Date().toISOString(), note: F.note, prof: P, stages: log }, null, 1));
     console.log('saved ' + file);
   }
