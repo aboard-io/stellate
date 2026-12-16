@@ -369,6 +369,8 @@ void Choir::start(const Seg* s, int count, int holdIdx, bool rel, const ChoirSet
         g.pnetRunner.reset();
         g.wait = legato ? 0 : onset[i] + inhaleLen;
         g.rng = su.seed * 2654435761u + uint32_t(i) * 40503u + 1;
+        g.ddsp.rng = g.rng ^ 0x58812345u;
+        g.ddsp.ph = (double(g.rng & 0xFFFFu) / 65536.0) * (2.0 * PI);
         // SPREAD: a singer comes in a little off the pitch and corrects it (0..30 cents, gone in about a quarter second)
         uint32_t r2 = g.rng ^ 0x9E3779B9u ^ (uint32_t(su.note) * 0x85EBCA6Bu) ^ (uint32_t(segs[0].f1 + segs[0].f2) * 0xC2B2AE35u); // (the note's own too, and its word's: a first note differs with its key and its vowel)
         g.spread0 = n > 1 || su.spread > 0 ? gauss(r2) * su.spread / 100 * 0.3f : 0;
@@ -1469,7 +1471,7 @@ void Choir::run(float in, float& L, float& R) {
         }
         const float out = s.engine == SE_FOF ? fofRun(s, src, aspN, av, ah, af, ab, k)
                         : s.engine == SE_CUBE && c.cube != nullptr ? cubeRun(s, src, aspN, in, av, ah, af, ab, k)
-                        : s.engine == SE_VOX_ML ? voxMlRun(s, av, ah, af, ab, k)
+                        : s.engine == SE_VOX_ML ? voxMlRun(s, src, flow, aspN, av, ah, af, ab, k)
                         : klatt(s, src, aspN, in, av, ah, af, ab, k);
         // (the ring: the voiced source through the epilarynx's resonance, at the tract's own level: its AGC, EFFORT's level)
         const float o = s.ringG > 0 ? out + s.ring(src * av) * s.ringG * s.agc * levelK : out;
@@ -1516,6 +1518,7 @@ void Choir::voxMlFrame(Singer& s, const ChoirFrame& F, bool snapNow) {
     const float enun = clampf(c.diction / 100.f, 0.f, 1.f);
     const float leg = clampf(c.legato / 100.f, 0.f, 1.f);
     const float vel = clampf(c.vel, 0.05f, 1.f);
+    const float eff = clampf(effortNow / 100.f, 0.f, 1.f);
     const Seg& sgN = segs[std::clamp(s.idx, 0, std::max(0, nsegs - 1))];
     const bool isCons = !vowelish(sgN.kind);
     const float prog = clampf(float(s.t / std::max(1.0, double(sgN.dur))), 0.f, 1.f);
@@ -1523,7 +1526,41 @@ void Choir::voxMlFrame(Singer& s, const ChoirFrame& F, bool snapNow) {
 
     pnet::DdspParams dp;
     const pnet::Model* model = pnet::registry().get(pnet::ROLE_VOX);
-    if (model != nullptr && model->inDim >= 12 && model->outDim >= 11) {
+    if (model != nullptr && model->inDim >= 12 && model->outDim >= 28) {
+        // Real-audio VocalSet-trained VOX-ML v2 (16 Bark harmonic bands + 8 Bark breath bands)
+        const float x[12] = {
+            F.f[0] / 1000.f, F.f[1] / 3000.f, F.f[2] / 4000.f,
+            F.av, std::max(F.af, s.burst), F.ah,
+            isCons ? 1.f : 0.f, prog, (midi - 48.f) / 36.f, 0.5f * vel + 0.5f * eff, enun, leg
+        };
+        s.pnetRunner.step(*model, x);
+        const float* y = s.pnetRunner.y;
+        dp.useBands = true;
+        for (int b = 0; b < pnet::DDSP_H_BANDS; ++b) {
+            dp.hBandDb[b] = clampf(y[b], -58.f, 2.f);
+        }
+        for (int b = 0; b < pnet::DDSP_N_BANDS; ++b) {
+            // Choir::parallel supplies crisp stop/sibilant bursts; keep 8-band bed a velvety breath cushion
+            dp.nBandDb[b] = clampf(y[16 + b], -66.f, -20.f);
+        }
+        // Speaker-scaled cascaded vocal tract overlay preserves exact ARPAbet vowels & voice type
+        dp.f[0] = clampf(F.f[0], 180.f, 1200.f);
+        dp.f[1] = clampf(F.f[1], 550.f, 3000.f);
+        dp.f[2] = clampf(F.f[2], 1600.f, 4200.f);
+        dp.bw[0] = clampf(F.bw[0] * (1.25f - 0.35f * enun), 55.f, 260.f);
+        dp.bw[1] = clampf(F.bw[1] * (1.25f - 0.35f * enun), 75.f, 320.f);
+        dp.bw[2] = clampf(F.bw[2] * (1.25f - 0.35f * enun), 110.f, 420.f);
+        dp.formantOverlay = 0.28f + 0.36f * enun;
+        dp.oddEven = 0.52f;
+        dp.amp = clampf(y[24], 0.1f, 1.3f) * std::max(F.av, 0.34f * (1.f - enun) * (s.done ? 0.f : 1.f)) * s.avK;
+        dp.aperiodicity = clampf(y[25] * 0.72f + s.aspE * 0.35f + (1.f - eff) * 0.06f, 0.08f, 0.65f);
+        dp.brightTrimDb = (eff - 0.5f) * 5.f - (1.f - enun) * 2.0f;
+        dp.noiseAmp = clampf(0.38f + 0.42f * enun + s.aspE * 0.95f, 0.18f, 1.8f);
+        dp.noisePulse = isCons ? 0.25f : 0.72f;
+        dp.bodyMix = 0.26f;
+        s.pnetMicroSt = clampf(y[26], -0.65f, 0.65f);
+    } else if (model != nullptr && model->inDim >= 12 && model->outDim >= 11) {
+        // Legacy 11-output VOX-ML card fallback
         const float x[12] = {
             F.f[0] / 1000.f, F.f[1] / 3000.f, F.f[2] / 4000.f,
             F.av, std::max(F.af, s.burst), F.ah,
@@ -1531,7 +1568,6 @@ void Choir::voxMlFrame(Singer& s, const ChoirFrame& F, bool snapNow) {
         };
         s.pnetRunner.step(*model, x);
         const float* y = s.pnetRunner.y;
-        // Blend neural coarticulated formants with tract-scaled phoneme targets so vocal character & tract length stay true
         const float nnMix = 0.72f;
         dp.f[0] = lerpf(F.f[0], y[0] * s.scale, nnMix);
         dp.f[1] = lerpf(F.f[1], y[1] * s.scale, nnMix);
@@ -1545,6 +1581,8 @@ void Choir::voxMlFrame(Singer& s, const ChoirFrame& F, bool snapNow) {
         dp.noiseAmp = clampf(y[8] * (0.35f + 0.65f * enun) + s.aspE * 0.35f, 0.f, 1.f);
         dp.noiseHz = y[9];
         dp.noiseQ = isCons ? 2.2f : 1.1f;
+        dp.aperiodicity = 0.20f;
+        dp.bodyMix = 0.24f;
         s.pnetMicroSt = y[10];
     } else {
         // Built-in analytical fallback when no external S88PNET1 card is loaded
@@ -1563,6 +1601,8 @@ void Choir::voxMlFrame(Singer& s, const ChoirFrame& F, bool snapNow) {
         dp.noiseAmp = clampf((F.af + s.burst) * (0.25f + 0.75f * enun) + (F.ah + s.aspE * 0.4f) * 0.45f, 0.f, 1.f);
         dp.noiseHz = isCons && F.fp1 > 300.f ? F.fp1 : 2800.f;
         dp.noiseQ = isCons ? 2.0f : 1.2f;
+        dp.aperiodicity = 0.18f;
+        dp.bodyMix = 0.24f;
         s.pnetMicroSt = 0.f;
     }
 
@@ -1575,15 +1615,20 @@ void Choir::voxMlFrame(Singer& s, const ChoirFrame& F, bool snapNow) {
     s.ddsp.setFrame(dp, snapNow);
 }
 
-float Choir::voxMlRun(Singer& s, float av, float /*ah*/, float af, float ab, float k) {
-    float out = s.ddsp.tick();
-    // Layer crisp stop-burst / fricative parallel path scaled smoothly by enunciation (c.diction)
+float Choir::voxMlRun(Singer& s, float /*src*/, float flow, float aspN, float av, float ah, float af, float ab, float k) {
+    // Drive DDSP v2 with Choir's real glottal opening flow (for authentic glottal-pulsed aspiration)
+    // and Choir's real per-cycle shimmer/growl/effort amplitude (s.amp)
+    float out = s.ddsp.tick(clampf(flow, 0.f, 1.f)) * clampf(s.amp, 0.35f, 1.8f);
+    // Warm laryngeal aspiration & H-breath from Choir's glottal-gated noise source
+    const float breathG = clampf(ah * 0.35f + s.aspE * 0.22f, 0.f, 0.65f);
+    if (breathG > 1e-4f) out += aspN * breathG * 0.18f;
+    // Crisp stop-burst / fricative parallel tract scaled smoothly by enunciation (c.diction)
     const float enun = clampf(c.diction / 100.f, 0.f, 1.f);
     if (af > 1e-4f || ab > 1e-4f || s.burst > 1e-4f || s.click > 1e-4f) {
-        out += parallel(s, af, ab, k) * (0.25f + 0.75f * enun) * 0.65f;
+        out += parallel(s, af, ab, k) * (0.28f + 0.72f * enun) * 0.68f;
     }
     if (av > 0.25f && !unvoiced) { s.pw += (out * out / (av * av) - s.pw) * agcPw; s.voiced = true; }
-    return out * levelK * 0.9f;
+    return out * levelK * 0.95f;
 }
 
 } // namespace s88

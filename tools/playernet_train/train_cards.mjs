@@ -16,6 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadWavDirectory } from './wav_features.mjs';
+import { extractGmRealTrajectories, extractVocalSetRealData } from './rom_extractor.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -186,17 +187,18 @@ function trainAndPack({ role, name, inDim, hidDim, outDim, outMin, outMax, seed,
     return { H, L, rawTargets, rmse: Math.sqrt(sqErr / Math.max(1, count)) };
   };
 
-  // Warm-start linear readout via ridge regression on initial reservoir
+  // Warm-start linear readout with gentle regularization so sigmoids stay unsaturated for BPTT
   const initFwd = runForward(wih, whh, bh, null, null);
-  let { wout, bout } = solveRidge(initFwd.H, initFwd.L, hidDim, outDim, 2e-2);
-  const initRmse = runForward(wih.map(fakeQuant), whh.map(fakeQuant), bh, fakeQuant(wout), bout).rmse;
+  let { wout, bout } = solveRidge(initFwd.H, initFwd.L, hidDim, outDim, 0.8);
+  const initRidge = solveRidge(initFwd.H, initFwd.L, hidDim, outDim, 2e-2);
+  const initRmse = runForward(wih.map(fakeQuant), whh.map(fakeQuant), bh, fakeQuant(initRidge.wout), initRidge.bout).rmse;
   let bestRmse = initRmse;
   let bestState = {
     wih: wih.map(a => new Float64Array(a)),
     whh: whh.map(a => new Float64Array(a)),
     bh: bh.map(a => new Float64Array(a)),
-    wout: new Float64Array(wout),
-    bout: new Float64Array(bout),
+    wout: new Float64Array(initRidge.wout),
+    bout: new Float64Array(initRidge.bout),
   };
 
   // Parameter pack for Adam + full GRU BPTT + STE quantization-aware fine-tuning
@@ -214,21 +216,27 @@ function trainAndPack({ role, name, inDim, hidDim, outDim, outMin, outMax, seed,
   const drh = new Float64Array(hidDim);
   const dOut = new Float64Array(outDim);
 
-  const batchSize = 8;
+  const order = Array.from({ length: normSeqs.length }, (_, i) => i);
+  const batchSize = 12;
   for (let ep = 0; ep < epochs; ++ep) {
-    const useQat = ep >= Math.floor(epochs * 0.55);
-    const curLr = (lr * 0.5) * (0.15 + 0.85 * 0.5 * (1 + Math.cos(Math.PI * ep / epochs)));
+    // Deterministic Fisher-Yates shuffle each epoch so batches mix all instruments/vowels evenly
+    for (let i = order.length - 1; i > 0; --i) {
+      const j = Math.floor(rand() * (i + 1));
+      const tmp = order[i]; order[i] = order[j]; order[j] = tmp;
+    }
+    const useQat = ep >= Math.floor(epochs * 0.65);
+    const curLr = (lr * 0.75) * (0.08 + 0.92 * 0.5 * (1 + Math.cos(Math.PI * ep / epochs)));
 
-    for (let b0 = 0; b0 < normSeqs.length; b0 += batchSize) {
-      const b1 = Math.min(normSeqs.length, b0 + batchSize);
+    for (let b0 = 0; b0 < order.length; b0 += batchSize) {
+      const b1 = Math.min(order.length, b0 + batchSize);
       for (const g of grads) g.fill(0);
       const fwWih = useQat ? wih.map(fakeQuant) : wih;
       const fwWhh = useQat ? whh.map(fakeQuant) : whh;
       const fwWout = useQat ? fakeQuant(wout) : wout;
       let nFrames = 0;
 
-      for (let sIdx = b0; sIdx < b1; ++sIdx) {
-        const seq = normSeqs[sIdx];
+      for (let oi = b0; oi < b1; ++oi) {
+        const seq = normSeqs[order[oi]];
         const T = seq.length;
         nFrames += T;
         // Forward cache for BPTT
@@ -264,12 +272,12 @@ function trainAndPack({ role, name, inDim, hidDim, outDim, outMin, outMax, seed,
           zs[t] = z; rs[t] = r; rhs[t] = rh; ns[t] = nt; hs[t + 1] = hn; preds[t] = pr;
         }
 
-        // Backward pass through time
+        // Backward pass through time (BCE output gradient avoids vanishing gradients at 0/1 bounds)
         dhNext.fill(0);
         for (let t = T - 1; t >= 0; --t) {
           const x = seq[t].x, hp = hs[t], hn = hs[t + 1], z = zs[t], r = rs[t], rh = rhs[t], nt = ns[t], pr = preds[t], tgt = seq[t].u;
           for (let o = 0; o < outDim; ++o) {
-            const gOut = (pr[o] - tgt[o]) * pr[o] * (1 - pr[o]);
+            const gOut = pr[o] - tgt[o];
             dOut[o] = gOut;
             grads[10][o] += gOut;
             const oo = o * hidDim;
@@ -399,7 +407,7 @@ function trainAndPack({ role, name, inDim, hidDim, outDim, outMin, outMax, seed,
 }
 
 // =========================================================================
-// Domain 0: VOX-ML (Melodic singing + continuous enunciation 0..1)
+// Domain 0: VOX-ML v2 (Real VocalSet SUNG VOWEL CUBE + Choir Breath + Coarticulation)
 // Inputs (12):
 //   [0..2]  target F1/1000, F2/3000, F3/4000
 //   [3]     target voicing (0..1)
@@ -408,96 +416,100 @@ function trainAndPack({ role, name, inDim, hidDim, outDim, outMin, outMax, seed,
 //   [6]     isConsonant (0 or 1)
 //   [7]     segProgress (0..1)
 //   [8]     noteMidiNorm ((midi-48)/36)
-//   [9]     velocity (0..1)
-//   [10]    enunciation (0=soft melodic hum, 0.5=pop singing, 1.0=crisp speech)
+//   [9]     vocalEffort (0..1)
+//   [10]    enunciation (0=dreamy melodic vocalize, 1.0=crisp sung lyrics)
 //   [11]    legato (0..1)
-// Outputs (11):
-//   [0..2]  coarticulated F1 (200..1100 Hz), F2 (650..2700 Hz), F3 (1800..3600 Hz)
-//   [3..5]  BW1 (50..220), BW2 (70..300), BW3 (100..420)
-//   [6]     voicedAmp (0..1)
-//   [7]     spectralTilt (0.7..2.6)
-//   [8]     noiseAmp (0..1)
-//   [9]     noiseHz (900..6500)
-//   [10]    pitchMicroSt (-0.4..0.4 semitones)
+// Outputs (28):
+//   [0..15] 16 Bark harmonic envelope bands (-56..+2 dB) from real VocalSet singers
+//   [16..23] 8 Bark vocal breath / aspiration / fricative noise bands (-64..-6 dB)
+//   [24]    voicedAmp (0.05..1.15)
+//   [25]    aperiodicity (0.08..0.72)
+//   [26]    pitchMicroSt (-0.5..+0.5 semitones)
+//   [27]    warmth (0..1)
 // =========================================================================
+const VOCAL_REAL = extractVocalSetRealData(ROOT);
+const GM_REAL = extractGmRealTrajectories(ROOT);
+
 function makeVoxSequences(rand) {
-  const VOWELS = [
-    [280, 2250, 2890], // IY
-    [550, 1770, 2490], // EH
-    [730, 1100, 2500], // AA
-    [570, 840, 2410],  // AO
-    [310, 870, 2250],  // UW
-  ];
+  const { vowelSpectra, choirNoise } = VOCAL_REAL;
+  // Index VocalSet by [reg][vow][effIdx]
+  const lookup = (reg, vow, effIdx) => vowelSpectra.find(s => s.reg === reg && s.vow === vow && Math.round(s.eff * 4) === effIdx) || vowelSpectra[0];
+
+  // Realistic consonant noise profiles across 8 Bark bands (220..10200 Hz)
   const CONS = [
-    { f: [220, 900, 2100], av: 0.15, af: 0.85, ah: 0.2, nHz: 4800 }, // S/T
-    { f: [250, 1650, 2550], av: 0.45, af: 0.55, ah: 0.15, nHz: 2600 }, // SH/D
-    { f: [210, 1050, 2200], av: 0.75, af: 0.10, ah: 0.1, nHz: 1400 }, // M/N
-    { f: [350, 1500, 2500], av: 0.0, af: 0.90, ah: 0.55, nHz: 3200 }, // P/K/H
+    { f: [220, 900, 2100], av: 0.12, af: 0.85, ah: 0.20, nDb: [-54, -50, -44, -36, -24, -14, -10, -14] }, // S/T sibilant
+    { f: [250, 1650, 2550], av: 0.42, af: 0.55, ah: 0.18, nDb: [-48, -44, -36, -22, -14, -18, -26, -34] }, // SH/D/Z
+    { f: [210, 1050, 2200], av: 0.80, af: 0.08, ah: 0.10, nDb: [-32, -36, -42, -46, -48, -52, -56, -60] }, // M/N nasal hum
+    { f: [350, 1500, 2500], av: 0.05, af: 0.78, ah: 0.62, nDb: [-44, -36, -28, -20, -18, -20, -26, -34] }, // P/K/H aspiration
   ];
 
   const seqs = [];
-  for (let s = 0; s < 48; ++s) {
-    const enun = (s % 6) / 5; // 0.0, 0.2, 0.4, 0.6, 0.8, 1.0
+  for (let s = 0; s < 80; ++s) {
+    const reg = s % 8;
+    const enun = (s % 5) / 4;
     const leg = rand();
-    const midi = 48 + Math.floor(rand() * 32);
-    const vel = 0.35 + 0.65 * rand();
+    const effIdx = Math.floor(rand() * 5);
+    const eff = effIdx / 4;
     const seq = [];
-    // 2 CV syllables per sequence (~60 frames = 600ms)
-    let f1 = 500, f2 = 1400, f3 = 2500;
+    let curH = new Float64Array(lookup(reg, 2, effIdx).hBandDb);
+    let curN = new Float64Array(choirNoise);
+
     for (let syl = 0; syl < 2; ++syl) {
       const c = CONS[Math.floor(rand() * CONS.length)];
-      const v = VOWELS[Math.floor(rand() * VOWELS.length)];
-      const cFrames = Math.round(4 + 5 * enun); // shorter consonants at low enunciation
-      const vFrames = 22;
+      const vow = Math.floor(rand() * 5);
+      const vs = lookup(reg, vow, effIdx);
+      const neutral = lookup(reg, 2, Math.max(1, effIdx - 1)); // warm open AH-like base at very low enunciation
+      const cFrames = Math.round(3 + 5 * enun);
+      const vFrames = 20;
+
       for (let t = 0; t < cFrames + vFrames; ++t) {
         const isC = t < cFrames;
         const prog = isC ? t / Math.max(1, cFrames) : (t - cFrames) / vFrames;
-        // Blend vowel targets smoothly toward warm neutral schwa at very low enunciation, crisp at high enunciation
-        const neutral = [480, 1320, 2480];
-        const vMix = 0.35 + 0.65 * enun;
-        const tf1 = isC ? c.f[0] * (0.4 + 0.6 * enun) + v[0] * (0.6 - 0.6 * enun) : neutral[0] + (v[0] - neutral[0]) * vMix;
-        const tf2 = isC ? c.f[1] * (0.4 + 0.6 * enun) + v[1] * (0.6 - 0.6 * enun) : neutral[1] + (v[1] - neutral[1]) * vMix;
-        const tf3 = isC ? c.f[2] : neutral[2] + (v[2] - neutral[2]) * vMix;
+        const alpha = Math.min(0.85, 0.24 + 0.45 * enun - 0.12 * leg);
+        const vMix = 0.42 + 0.58 * enun;
 
-        // Smooth coarticulation tau: faster with higher enunciation, gentler with lower enunciation/higher legato
-        const alpha = Math.min(0.85, 0.22 + 0.48 * enun - 0.12 * leg);
-        f1 += (tf1 - f1) * alpha;
-        f2 += (tf2 - f2) * alpha;
-        f3 += (tf3 - f3) * alpha;
+        for (let b = 0; b < 16; ++b) {
+          const vTgt = neutral.hBandDb[b] * (1 - vMix) + vs.hBandDb[b] * vMix;
+          // Consonants attenuate upper harmonics softly unless nasal/voiced
+          const cDrop = isC ? (b < 4 ? -4 : -14 * (1 - c.av)) * (0.35 + 0.65 * enun) : 0;
+          const tgtH = Math.max(-56, Math.min(0, vTgt + cDrop));
+          curH[b] += (tgtH - curH[b]) * alpha;
+        }
+        for (let b = 0; b < 8; ++b) {
+          // Real choir breath residual during vowels, shaped fricative/aspiration during consonants
+          const breathLift = (1 - eff) * 4.5 + (1 - enun) * 2.0;
+          const vNoise = Math.max(-62, Math.min(-12, choirNoise[b] + breathLift));
+          const cNoise = vNoise * (1 - (0.35 + 0.65 * enun)) + c.nDb[b] * (0.35 + 0.65 * enun);
+          const tgtN = isC ? cNoise : vNoise;
+          curN[b] += (tgtN - curN[b]) * Math.min(0.9, alpha * 1.25);
+        }
 
-        const avRaw = isC ? Math.max(c.av, 0.55 * (1 - enun)) : Math.min(1, (t - cFrames + 1) / (2.5 - 1.2 * enun));
-        const afRaw = isC ? c.af * (0.15 + 0.85 * enun) : 0.02;
-        const ahRaw = isC ? c.ah : 0.08 + 0.12 * (1 - vel);
-
-        // Melodic pitch micro-scoop: gentle rise into vowel, stabilized by enunciation
-        const microSt = isC ? -0.18 * (1 - prog) * enun : -0.12 * Math.exp(-prog * 5) * (0.5 + 0.5 * leg);
+        const avRaw = isC ? Math.max(c.av, 0.48 * (1 - enun)) : Math.min(1, (t - cFrames + 1) / (2.4 - 1.1 * enun));
+        const voicedAmp = Math.max(0.06, Math.min(1.12, avRaw * (0.58 + 0.45 * eff)));
+        const aperiod = Math.max(0.08, Math.min(0.70, 0.16 + 0.22 * (1 - eff) + (isC ? 0.24 * c.af : 0)));
+        const microSt = isC ? -0.16 * (1 - prog) * enun : -0.14 * Math.exp(-prog * 5.5) * (0.45 + 0.55 * leg);
 
         const x = [
-          (isC ? c.f[0] : v[0]) / 1000,
-          (isC ? c.f[1] : v[1]) / 3000,
-          (isC ? c.f[2] : v[2]) / 4000,
+          (isC ? c.f[0] : vs.f[0]) / 1000,
+          (isC ? c.f[1] : vs.f[1]) / 3000,
+          (isC ? c.f[2] : vs.f[2]) / 4000,
           isC ? c.av : 1.0,
           isC ? c.af : 0.0,
-          isC ? c.ah : 0.08,
+          isC ? c.ah : 0.08 + 0.15 * (1 - eff),
           isC ? 1.0 : 0.0,
           prog,
-          (midi - 48) / 36,
-          vel,
+          (vs.midi - 48) / 36,
+          eff,
           enun,
           leg,
         ];
         const y = [
-          Math.max(210, Math.min(1080, f1)),
-          Math.max(680, Math.min(2650, f2)),
-          Math.max(1850, Math.min(3550, f3)),
-          70 + 35 * (1 - enun) + (isC ? 40 : 0),
-          100 + 50 * (1 - enun) + (isC ? 50 : 0),
-          150 + 60 * (1 - enun),
-          Math.max(0.02, Math.min(0.98, avRaw * (0.45 + 0.55 * vel))),
-          Math.max(0.8, Math.min(2.5, 1.9 - 0.75 * vel - 0.25 * enun)),
-          Math.max(0.01, Math.min(0.95, afRaw * 0.7 + ahRaw * 0.45)),
-          isC ? c.nHz : 2400 + 800 * vel,
-          Math.max(-0.35, Math.min(0.35, microSt)),
+          ...curH,
+          ...curN,
+          voicedAmp,
+          aperiod,
+          Math.max(-0.45, Math.min(0.45, microSt)),
+          0.35 + 0.5 * (1 - eff),
         ];
         seq.push({ x, y });
       }
@@ -526,10 +538,8 @@ function makeInstrumentPlayerSequences(kind) {
         const age = t * 0.01;
         const gate = t < 35 ? 1 : 0;
         const relAge = gate ? 0 : (t - 35) * 0.01;
-        // Distinct physical player dynamics per family
         const atk = kind === 'brass' ? (leg ? 0.025 : 0.045) : kind === 'wind' ? (leg ? 0.018 : 0.032) : (leg ? 0.04 : 0.065);
         const env = gate ? (1 - Math.exp(-age / atk)) : Math.exp(-relAge / 0.055);
-        // Brass swells slightly into high velocity; wind tongues crisply; bow has rosin attack peak
         const pressure = env * (0.4 + 0.6 * vel) * (0.7 + 0.3 * expr) * (kind === 'brass' ? (1 + 0.12 * Math.exp(-age * 12)) : 1);
         const embouchure = kind === 'brass' ? (0.5 + 0.3 * vel - 0.18 * Math.exp(-age / 0.04) * (leg ? 1.2 : 0.6))
           : kind === 'wind' ? (0.5 + 0.2 * expr + 0.15 * Math.exp(-age / 0.02))
@@ -558,58 +568,61 @@ function makeInstrumentPlayerSequences(kind) {
 }
 
 // =========================================================================
-// Domain 4: Neural-DDSP GM Timbre Pack (Expressive Spectral + Noise Generator)
-// Inputs (10): [instrumentIdNorm, gate, noteMidiNorm, vel, ageSec, relAgeSec, brightness, expression, mod, oddEvenBias]
-// Outputs (9): [amp, tilt, oddEven, f1, f2, f3, formantMix, noiseAmp, noiseHz]
+// Domain 4: Neural-DDSP v2 GM Timbre Pack (Trained directly on ui/samples.wav!)
+// EXACT alignment with SynthParts.h DdspExciter::stepControl:
+// Inputs (10):  [progNorm, famNorm, midiNorm, drive, ageNorm, held, bright, breath, warmth, vibrato]
+// Outputs (28): [hBandDb[16] (-56..+2), nBandDb[8] (-64..-4), amp (0.05..1.25), oddEven (0.05..0.95), aperiod (0.04..0.80), bodyMix (0.08..0.50)]
 // =========================================================================
 function makeDdspGmSequences(rand) {
-  // 8 archetypal GM timbre families encoded across instrumentIdNorm [0..1]:
-  // 0: Violin, 1: Cello, 2: Saxophone, 3: Accordion/Reed, 4: Solo Trumpet, 5: Flute/Pan, 6: Choir/Pad, 7: Acoustic Guitar/Harp
-  const FAM = [
-    { tilt: 1.15, oe: 0.55, f: [460, 1450, 2900], fmix: 0.72, nAmp: 0.14, nHz: 3200, atk: 0.055, rel: 0.12 },
-    { tilt: 1.35, oe: 0.52, f: [340, 1050, 2400], fmix: 0.75, nAmp: 0.12, nHz: 2400, atk: 0.075, rel: 0.16 },
-    { tilt: 1.05, oe: 0.38, f: [520, 1380, 2550], fmix: 0.68, nAmp: 0.11, nHz: 2900, atk: 0.032, rel: 0.08 },
-    { tilt: 0.95, oe: 0.62, f: [620, 1650, 3100], fmix: 0.55, nAmp: 0.06, nHz: 3500, atk: 0.025, rel: 0.07 },
-    { tilt: 0.90, oe: 0.65, f: [680, 1520, 2750], fmix: 0.70, nAmp: 0.09, nHz: 3400, atk: 0.028, rel: 0.07 },
-    { tilt: 2.10, oe: 0.45, f: [420, 1200, 2600], fmix: 0.45, nAmp: 0.24, nHz: 3800, atk: 0.045, rel: 0.10 },
-    { tilt: 1.65, oe: 0.50, f: [600, 1180, 2650], fmix: 0.88, nAmp: 0.12, nHz: 2600, atk: 0.120, rel: 0.22 },
-    { tilt: 1.25, oe: 0.55, f: [480, 1300, 2800], fmix: 0.58, nAmp: 0.08, nHz: 2800, atk: 0.008, rel: 0.18 },
-  ];
-
   const seqs = [];
-  for (let s = 0; s < 48; ++s) {
-    const fi = s % FAM.length;
-    const F = FAM[fi];
-    const idNorm = fi / (FAM.length - 1);
-    const vel = 0.3 + 0.7 * rand();
-    const bright = 0.2 + 0.8 * rand();
-    const expr = 0.3 + 0.7 * rand();
-    const midi = (48 + rand() * 36 - 48) / 36;
-    const seq = [];
-    for (let t = 0; t < 40; ++t) {
-      const age = t * 0.01;
-      const gate = t < 30 ? 1 : 0;
-      const relAge = gate ? 0 : (t - 30) * 0.01;
-      const decay = fi === 7 ? Math.exp(-age * 2.2) : 1.0;
-      const env = gate ? (1 - Math.exp(-age / F.atk)) * decay : Math.exp(-relAge / F.rel) * decay;
-      const tilt = Math.max(0.65, Math.min(2.8, F.tilt - 0.55 * (bright - 0.5) - 0.35 * (vel - 0.5) + (1 - env) * 0.4));
-      const nAmp = Math.max(0.01, Math.min(0.85, F.nAmp * (0.4 + 0.6 * expr) * (gate ? (1 + 1.1 * Math.exp(-age / 0.03)) : 0.2)));
-      seq.push({
-        x: [idNorm, gate, midi, vel, Math.min(1, age), Math.min(1, relAge * 5), bright, expr, 0.5, F.oe],
-        y: [
-          Math.max(0.01, Math.min(0.98, env * (0.4 + 0.6 * vel) * (0.65 + 0.35 * expr))),
-          tilt,
-          F.oe,
-          F.f[0],
-          F.f[1],
-          F.f[2],
-          F.fmix,
-          nAmp,
-          F.nHz,
-        ],
-      });
+  for (const traj of GM_REAL) {
+    const progNorm = traj.prog / 127;
+    const famNorm = traj.fam / 15;
+    const midiNorm = Math.max(0, Math.min(1, (traj.midi - 24) / 72));
+    // Include each real recording cleanly (neutral knobs) + 1 varied-dynamics pass for expressive control
+    const passes = [
+      { drive: 0.85, bright: 0.50, breath: 0.25, warmth: 0.50, vib: 0.25 },
+      { drive: 0.45 + 0.65 * rand(), bright: 0.25 + 0.55 * rand(), breath: 0.12 + 0.45 * rand(), warmth: 0.30 + 0.45 * rand(), vib: 0.15 + 0.45 * rand() },
+    ];
+    for (const c of passes) {
+      const seq = [];
+      const T = traj.frames.length;
+      for (let t = 0; t < T; ++t) {
+        const fr = traj.frames[t];
+        const ageNorm = Math.min(1, (t * 0.01) / 1.5);
+        const held = t < T - 4 ? 1 : 0;
+        const hDb = new Array(16);
+        for (let b = 0; b < 16; ++b) {
+          // Natural acoustic velocity/brightness spectral slope response around 1 kHz (band ~7)
+          const slope = (b - 7) * 0.35 * ((c.drive - 0.8) * 1.4 + (c.bright - 0.5) * 1.2);
+          hDb[b] = Math.max(-56, Math.min(1, fr.hBandDb[b] + slope));
+        }
+        const nDb = new Array(8);
+        for (let b = 0; b < 8; ++b) {
+          const nShift = (c.breath - 0.25) * 7.0;
+          nDb[b] = Math.max(-64, Math.min(-5, fr.nBandDb[b] + nShift));
+        }
+        const famHot = new Array(16).fill(0);
+        famHot[traj.fam] = 1;
+        const sub = traj.prog % 8;
+        const a1 = 2 * Math.PI * sub / 8, a2 = 4 * Math.PI * sub / 8;
+        seq.push({
+          x: [
+            progNorm, famNorm, midiNorm, c.drive, ageNorm, held, c.bright, c.breath, c.warmth, c.vib,
+            ...famHot, Math.sin(a1), Math.cos(a1), Math.sin(a2), Math.cos(a2),
+          ],
+          y: [
+            ...hDb,
+            ...nDb,
+            Math.max(0.05, Math.min(1.25, fr.amp * (0.65 + 0.45 * c.drive))),
+            fr.oddEven,
+            Math.max(0.04, Math.min(0.80, fr.aperiodicity)),
+            traj.body,
+          ],
+        });
+      }
+      seqs.push(seq);
     }
-    seqs.push(seq);
   }
   return seqs;
 }
@@ -617,23 +630,26 @@ function makeDdspGmSequences(rand) {
 const outArgIdx = process.argv.indexOf('--out');
 const OUT_DIR = path.resolve(ROOT, outArgIdx >= 0 ? process.argv[outArgIdx + 1] : 'ui/cards');
 const epArgIdx = process.argv.indexOf('--epochs');
-const EPOCHS = epArgIdx >= 0 ? Math.max(1, parseInt(process.argv[epArgIdx + 1], 10) || 24) : 24;
+const EPOCHS = epArgIdx >= 0 ? Math.max(1, parseInt(process.argv[epArgIdx + 1], 10) || 28) : 28;
 const dsArgIdx = process.argv.indexOf('--dataset-dir');
 const DS_DIR = dsArgIdx >= 0 ? path.resolve(process.argv[dsArgIdx + 1]) : '';
 fs.mkdirSync(OUT_DIR, { recursive: true });
 
-/** Convert extracted 100 Hz WAV frames into optional VOX-ML training sequences when --dataset-dir is provided. */
+/** Convert extracted 100 Hz WAV frames into optional 28-output VOX-ML sequences when --dataset-dir is provided. */
 function wavCorpusToVoxSeqs(dir) {
   const clips = loadWavDirectory(dir, 48);
+  const { choirNoise } = VOCAL_REAL;
   return clips.map(({ frames }) => {
     const peakRms = Math.max(1e-4, ...frames.map(f => f.rms));
-    return frames.slice(0, 120).map((f, idx) => {
+    return frames.slice(0, 100).map((f, idx) => {
       const amp = Math.min(1, f.rms / peakRms);
       const fric = Math.min(1, f.zcr * 4.5) * (1 - f.voicing * 0.7);
       const isCons = f.voicing < 0.45 ? 1 : 0;
+      const hDb = Array.from({ length: 16 }, (_, b) => Math.max(-56, Math.min(0, -b * f.tilt * 1.4)));
+      const nDb = Array.from({ length: 8 }, (_, b) => Math.max(-64, Math.min(-6, choirNoise[b] + fric * 12)));
       return {
         x: [f.f1 / 1000, f.f2 / 3000, f.f3 / 4000, f.voicing, fric, (1 - f.voicing) * 0.4, isCons, idx / Math.max(1, frames.length - 1), (f.midi - 48) / 36, amp, 0.72, 0.5],
-        y: [f.f1, f.f2, f.f3, 85, 115, 160, amp * f.voicing, f.tilt, fric, Math.max(900, Math.min(6500, f.centroidHz)), 0],
+        y: [...hDb, ...nDb, Math.max(0.05, amp * f.voicing), Math.max(0.08, Math.min(0.7, 0.15 + fric * 0.4)), 0, 0.5],
       };
     });
   });
@@ -641,12 +657,33 @@ function wavCorpusToVoxSeqs(dir) {
 
 const extraVox = DS_DIR ? wavCorpusToVoxSeqs(DS_DIR) : [];
 if (extraVox.length) console.log(`Loaded ${extraVox.length} WAV corpus sequences from ${DS_DIR}`);
+console.log(`Real ROM audio loaded: ${GM_REAL.length} instrument trajectories (${GM_REAL.reduce((a, b) => a + b.frames.length, 0)} frames) + ${VOCAL_REAL.vowelSpectra.length} VocalSet sung vowel frames`);
+
+const DDSP_OUT_MIN = [
+  ...new Array(16).fill(-56),
+  ...new Array(8).fill(-64),
+  0.05, 0.05, 0.04, 0.08,
+];
+const DDSP_OUT_MAX = [
+  ...new Array(16).fill(2),
+  ...new Array(8).fill(-4),
+  1.25, 0.95, 0.80, 0.50,
+];
+const VOX_OUT_MIN = [
+  ...new Array(16).fill(-56),
+  ...new Array(8).fill(-64),
+  0.05, 0.08, -0.50, 0.0,
+];
+const VOX_OUT_MAX = [
+  ...new Array(16).fill(2),
+  ...new Array(8).fill(-6),
+  1.15, 0.72, 0.50, 1.0,
+];
 
 const CARDS = [
   {
-    role: 0, name: 'vox-ml.bin', inDim: 12, hidDim: 32, outDim: 11, seed: 8801,
-    outMin: [200, 650, 1800, 50, 70, 100, 0, 0.7, 0, 900, -0.4],
-    outMax: [1100, 2700, 3600, 220, 300, 420, 1, 2.6, 1, 6500, 0.4],
+    role: 0, name: 'vox-ml.bin', inDim: 12, hidDim: 64, outDim: 28, seed: 8801,
+    outMin: VOX_OUT_MIN, outMax: VOX_OUT_MAX,
     makeSequences: makeVoxSequences,
     extraSeqs: extraVox,
   },
@@ -669,9 +706,8 @@ const CARDS = [
     makeSequences: makeInstrumentPlayerSequences('bow'),
   },
   {
-    role: 4, name: 'ddsp-gm.bin', inDim: 10, hidDim: 32, outDim: 9, seed: 8805,
-    outMin: [0, 0.6, 0, 250, 800, 1800, 0, 0, 1200],
-    outMax: [1, 3.0, 1, 900, 2200, 3600, 1, 1, 5500],
+    role: 4, name: 'ddsp-gm.bin', inDim: 30, hidDim: 64, outDim: 28, seed: 8805,
+    outMin: DDSP_OUT_MIN, outMax: DDSP_OUT_MAX,
     makeSequences: makeDdspGmSequences,
   },
 ];

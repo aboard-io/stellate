@@ -394,16 +394,58 @@ struct DdspExciter : Exciter {
         const float ageNorm = float(std::min(1.0, age / 1.5));
         const pnet::Model* m = pnet::registry().get(pnet::ROLE_DDSP);
         pnet::DdspParams p;
-        const double vib = vibrato > 0.01 && age > 0.18
-            ? std::sin(2.0 * PI * 5.4 * age) * vibrato * 0.25 * std::min(1.0, (age - 0.18) * 3.0) : 0.0;
-        p.f0 = float(hz * std::pow(2.0, vib / 12.0));
+        // Expressive delayed vibrato (slightly rate-modulated so it doesn't sound like a robotic LFO)
+        const double vibRate = 5.15 + 0.35 * std::sin(2.0 * PI * 0.43 * age);
+        const double vib = vibrato > 0.01 && age > 0.16
+            ? std::sin(2.0 * PI * vibRate * age) * vibrato * 0.24 * std::min(1.0, (age - 0.16) * 2.6) : 0.0;
+        // Subtle natural onset pitch bloom for bowed/blown/vocal families (strings, ensemble, brass, reed, pipe)
+        const int fam = std::clamp(int(program) / 8, 0, 15);
+        const bool windOrBow = (fam >= 5 && fam <= 9);
+        const double onsetScoop = (windOrBow && age < 0.09) ? -0.14 * (1.0 - age / 0.09) : 0.0;
+        p.f0 = float(hz * std::pow(2.0, (vib + onsetScoop) / 12.0));
         p.amp = 1.0f;
-        if (m && m->loaded && m->inDim >= 10 && m->outDim >= 9) {
+
+        if (m && m->loaded && m->inDim >= 10 && m->outDim >= 28) {
+            // Neural-DDSP v2: real-audio-trained 16 Bark harmonic bands + 8 Bark residual noise bands
+            float x[pnet::MAX_IN] = {};
+            x[0] = progNorm; x[1] = famNorm; x[2] = midiNorm; x[3] = float(drive);
+            x[4] = ageNorm; x[5] = held ? 1.f : 0.f;
+            x[6] = float(bright); x[7] = float(breath); x[8] = float(warmth); x[9] = float(vibrato);
+            if (m->inDim >= 30) {
+                // Orthogonal 16-family one-hot + 4D sub-program Fourier features prevent family smearing
+                x[10 + fam] = 1.f;
+                const int sub = std::clamp(int(program) % 8, 0, 7);
+                const double a1 = 2.0 * PI * double(sub) / 8.0;
+                const double a2 = 4.0 * PI * double(sub) / 8.0;
+                x[26] = float(std::sin(a1)); x[27] = float(std::cos(a1));
+                x[28] = float(std::sin(a2)); x[29] = float(std::cos(a2));
+            }
+            runner.step(*m, x);
+            p.useBands = true;
+            for (int b = 0; b < pnet::DDSP_H_BANDS; ++b) {
+                // Warmth gently boosts low-mid body bands (0..4) and eases upper harshness
+                const float wBoost = (b < 5) ? float(warmth - 0.5) * 4.5f : (b > 11 ? float(0.5 - warmth) * 3.0f : 0.f);
+                p.hBandDb[b] = std::clamp(runner.y[b] + wBoost, -58.f, 2.f);
+            }
+            for (int b = 0; b < pnet::DDSP_N_BANDS; ++b) {
+                p.nBandDb[b] = std::clamp(runner.y[16 + b], -66.f, -2.f);
+            }
+            p.amp = std::clamp(runner.y[24], 0.04f, 1.35f);
+            p.oddEven = std::clamp(runner.y[25], 0.05f, 0.95f);
+            p.aperiodicity = std::clamp(runner.y[26] * (0.65f + 0.7f * float(breath)), 0.03f, 0.85f);
+            p.bodyMix = std::clamp(runner.y[27] * (0.75f + 0.5f * float(warmth)), 0.05f, 0.55f);
+            p.brightTrimDb = float(bright - 0.5) * 10.f + float(drive - 0.75) * 3.5f;
+            p.noiseAmp = std::clamp(0.45f + 1.45f * float(breath), 0.15f, 2.4f);
+            p.noisePulse = windOrBow ? 0.35f : 0.15f;
+            p.formantOverlay = 0.f;
+        } else if (m && m->loaded && m->inDim >= 10 && m->outDim >= 9) {
+            // Backward-compatible 9-output card fallback
             float x[pnet::MAX_IN] = {};
             x[0] = progNorm; x[1] = famNorm; x[2] = midiNorm; x[3] = float(drive);
             x[4] = ageNorm; x[5] = held ? 1.f : 0.f;
             x[6] = float(bright); x[7] = float(breath); x[8] = float(warmth); x[9] = float(vibrato);
             runner.step(*m, x);
+            p.useBands = false;
             p.tilt = std::clamp(runner.y[0] - float(bright - 0.5) * 0.8f + float(warmth - 0.5) * 0.5f, 0.55f, 3.2f);
             p.oddEven = std::clamp(0.5f + 0.5f * runner.y[1], 0.05f, 0.95f);
             p.f[0] = std::clamp(runner.y[2] * (0.75f + 0.5f * float(bright)), 180.f, 2200.f);
@@ -417,7 +459,7 @@ struct DdspExciter : Exciter {
             p.noiseHz = std::clamp(runner.y[8], 600.f, 9000.f);
         } else {
             // Deterministic analytic fallback if ddsp-gm.bin card is not yet loaded
-            const int fam = std::clamp(int(program) / 8, 0, 15);
+            p.useBands = false;
             p.tilt = std::clamp(float(2.1 - 1.2 * bright + 0.5 * warmth - (fam == 7 || fam == 10 ? 0.35 : 0.0)), 0.55f, 3.2f);
             p.oddEven = (fam == 8 || fam == 9) ? 0.22f : (fam == 2 ? 0.72f : 0.5f);
             p.f[0] = float(320.0 + 480.0 * famNorm);
