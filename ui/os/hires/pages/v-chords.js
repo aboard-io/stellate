@@ -37,24 +37,30 @@ V.chordEditor = (x, y, w) => {
   if (!ch) return 0;
   const A = { p, i }, f = K.flow(x, y, 4);
   G.fill(x - 2, y - 2, w + 4, 46, 'g12'); G.frame(x - 2, y - 2, w + 4, 46, 'g6');
-  K.label('ch.name', f.take(76), y + 9, 74, H.name(ch, s), 'ink', 'ui');
-  K.pick('ch.deg', f.take(76), y, 76, 18, C.bind('chord.deg', A));
-  if (ch.root) K.pick('ch.root', f.take(54), y, 54, 18, /** @type {PickOpts} */ (C.bind('chord.root', A, { cols: 2 })));
-  K.pick('ch.q', f.take(80), y, 80, 18, /** @type {PickOpts} */ (C.bind('chord.q', A, { menuW:260, short:(/** @type {number} */ v)=>H.QUALS[v],
+  const maxX = x + w;
+  K.label('ch.name', f.take(Math.min(76, Math.max(44, w - 16))), y + 9, Math.min(74, Math.max(42, w - 18)), H.name(ch, s), 'ink', 'ui');
+  if (f.x + 76 <= maxX) K.pick('ch.deg', f.take(76), y, 76, 18, C.bind('chord.deg', A));
+  if (ch.root && f.x + 54 <= maxX) K.pick('ch.root', f.take(54), y, 54, 18, /** @type {PickOpts} */ (C.bind('chord.root', A, { cols: 2 })));
+  if (f.x + 80 <= maxX) K.pick('ch.q', f.take(80), y, 80, 18, /** @type {PickOpts} */ (C.bind('chord.q', A, { menuW:260, short:(/** @type {number} */ v)=>H.QUALS[v],
     opts:window.S88App.chordQualities(s,ch).map(o=>({...o,label:o.name})) })));
-  K.pick('ch.inv', f.take(72), y, 72, 18, /** @type {PickOpts} */ (C.bind('chord.inv', A, { short: (/** @type {number} */ v) => ['ROOT', '1ST', '2ND', '3RD'][v] })));
-  K.pick('ch.bass', f.take(70), y, 70, 18, C.bind('chord.bass', A, { label: 'BASS', cols: 2 }));
-  K.field('ch.beats', f.take(84), y, 84, 18, C.bind('chord.beats', A, { label: 'BEATS' }));
-  if (f.x+22<=x+w) addButton('ch.add',f.take(22),y,p,i,false);
+  if (f.x + 72 <= maxX) K.pick('ch.inv', f.take(72), y, 72, 18, /** @type {PickOpts} */ (C.bind('chord.inv', A, { short: (/** @type {number} */ v) => ['ROOT', '1ST', '2ND', '3RD'][v] })));
+  if (f.x + 70 <= maxX) K.pick('ch.bass', f.take(70), y, 70, 18, C.bind('chord.bass', A, { label: 'BASS', cols: 2 }));
+  if (f.x + 84 <= maxX) K.field('ch.beats', f.take(84), y, 84, 18, C.bind('chord.beats', A, { label: 'BEATS' }));
+  if (f.x + 22 <= maxX) addButton('ch.add', f.take(22), y, p, i, false);
   for (const [id, cmd, args] of /** @type {[string, string, CommandArgs][]} */ ([['ch.dup', 'chord.dup', A], ['ch.del', 'chord.remove', A], ['ch.x', 'chord.close', {}]]))
-    if (f.x + 22 <= x + w) K.button(id, f.take(22), y, 22, 18, { cmd, args, label: '' });
+    if (f.x + 22 <= maxX) K.button(id, f.take(22), y, 22, 18, { cmd, args, label: '' });
   // what usually comes next; on the right, a step on the harmony cube's lattice (P, L, R, a fifth up or down)
-  const g = K.flow(x, y + 22, 3), walkW = 44 + H.MOVES.length * 27;
-  K.label('ch.nxt', g.take(70), y + 31, 68, 'NEXT:', 'g4', 'small');
-  H.suggest(ch, s).slice(0, 6).forEach((sg, k) => { const nm = H.name(sg, s), bw = Math.ceil(G.tw(nm, 'ui')) + 12; if (g.x + bw > x + w - walkW) return; K.button('ch.sg' + k, g.take(bw), y + 22, bw, 18, { cmd: 'chord.suggest', args: Object.assign({ chord: sg }, A), label: nm, icon: null, tip: 'Add ' + nm + ' after this one' }); });
-  const wf = K.flow(x + w - walkW, y + 22, 3);
-  K.label('ch.walkl', wf.take(41), y + 31, 41, 'WALK', 'g4', 'small');
-  H.MOVES.forEach(mv => K.button('ch.walk' + mv, wf.take(24), y + 22, 24, 18, { cmd: 'chord.walk', args: Object.assign({ move: mv }, A), label: mv === 'UP' || mv === 'DOWN' ? '' : mv, icon: mv === 'UP' ? 'up' : mv === 'DOWN' ? 'down' : null }));
+  const g = K.flow(x, y + 22, 3), walkW = 44 + H.MOVES.length * 27, showWalk = w >= walkW;
+  const sgLimit = showWalk ? maxX - walkW : maxX;
+  if (g.x + 70 <= sgLimit) {
+    K.label('ch.nxt', g.take(70), y + 31, 68, 'NEXT:', 'g4', 'small');
+    H.suggest(ch, s).slice(0, 6).forEach((sg, k) => { const nm = H.name(sg, s), bw = Math.ceil(G.tw(nm, 'ui')) + 12; if (g.x + bw > sgLimit) return; K.button('ch.sg' + k, g.take(bw), y + 22, bw, 18, { cmd: 'chord.suggest', args: Object.assign({ chord: sg }, A), label: nm, icon: null, tip: 'Add ' + nm + ' after this one' }); });
+  }
+  if (showWalk) {
+    const wf = K.flow(maxX - walkW, y + 22, 3);
+    K.label('ch.walkl', wf.take(41), y + 31, 41, 'WALK', 'g4', 'small');
+    H.MOVES.forEach(mv => K.button('ch.walk' + mv, wf.take(24), y + 22, 24, 18, { cmd: 'chord.walk', args: Object.assign({ move: mv }, A), label: mv === 'UP' || mv === 'DOWN' ? '' : mv, icon: mv === 'UP' ? 'up' : mv === 'DOWN' ? 'down' : null }));
+  }
   return 48;
 };
 

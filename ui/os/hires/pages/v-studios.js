@@ -86,9 +86,14 @@ function room(r) {
   const st0 = /** @type {any} */ (A.roomStep()), writing = spec.surface === 'band' && !!st0 && !!st0.section && st0.part != null;
   // what the room shows now: a surface of its own (mix, chords, form: v-room-surfaces.js), listening, writing a part
   // (that alone, big), or the room whole. The header's actions follow it, and LEAVE is always the last, at its right end
-  const own = V.roomViews && V.roomViews[spec.surface], ear = spec.surface === 'ear', part = writing && lessonOn;
+  const own = V.roomViews && V.roomViews[spec.surface], ear = spec.surface === 'ear', part = writing && lessonOn, sdk = spec.surface === 'sdk';
   const leave = { id: 'room.leave', cmd: 'room.leave', label: 'LEAVE', icon: 'left' };
-  const c = V.header(r, spec.title, icon, { actions: own || ear ? [leave]
+  const c = V.header(r, spec.title, icon, { actions: sdk ? [
+      { id: 'room.playBtn', cmd: 'room.play', label: A.playing() ? 'STOP' : 'PLAY', icon: A.playing() ? 'stop' : 'play', primary: !A.playing() },
+      { id: 'room.copyBtn', cmd: 'room.copy', label: 'MAKE YOUR OWN', icon: 'studyCode' },
+      { id: 'room.edit', cmd: 'room.edit', label: 'OPEN IN EDITOR', icon: 'pencil' },
+      leave,
+    ] : own || ear ? [leave]
     : part ? [{ id: 'room.lesson', cmd: 'room.lesson', label: 'ALL TOOLS', tip: 'Every tool of NOTES, and the lesson put away' }, leave]
     : [{ id: 'room.copyBtn', cmd: 'room.copy', label: 'MAKE YOUR OWN' }, spec.surface === 'rack' && { id: 'room.freshBtn', cmd: 'room.fresh', label: 'START FRESH' },
       { id: 'room.lesson', cmd: 'room.lesson', label: 'LESSON' }, { id: 'room.edit', cmd: 'room.edit', label: 'OPEN IN EDITOR' }, leave,

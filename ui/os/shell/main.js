@@ -858,6 +858,14 @@ const fromHash = () => {
     else C.exec('design.open',{tool:voice?5:2,value:i});
     return;
   }
+  const studioLink=/^#studios\/([a-z0-9_-]+)$/i.exec(hash);
+  if (studioLink) {
+    V.go('studios');
+    const id=studioLink[1].toLowerCase();
+    if (C.can('studio.open',{name:id})) C.exec('studio.open',{name:id});
+    else if (C.can('room.open',{name:id})) void C.exec('room.open',{name:id});
+    return;
+  }
   const m=/^#([a-z]+)(\d+)?$/i.exec(hash);
   if (!m) return;
   const key=m[1].toLowerCase();

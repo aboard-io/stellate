@@ -995,4 +995,49 @@ function lower(tr, p, x0, y0, w, h, xs, vis, rr = 0) {
     cc = g2(1, 2); K.toggle('sel.a', cc.x, cc.y, cc.w, cc.h, fb('a', { icon: 'noteAccent', label: 'ACCENT', col: 'accent', ink: 'ink' }));
   }
 }
+
+/** Reusable SDK component: embed the live Piano Roll, Drum Grid, Step Sequencer, or ABC Staff in any rect
+ * @param {Rect} r @param {{ view?: string, toolbar?: boolean, trackPick?: boolean, idPrefix?: string }} [opts] */
+function noteEditor(r, opts = {}) {
+  const tr = V.tr(), p = /** @type {HiPattern} */ (V.pattern()), drum = V.drum(), mono = V.mono(), ctx = C.ctx();
+  if (!tr || !p || r.w < 40 || r.h < 36) return;
+  if (U.roll.selKey !== selKey(ctx)) { U.roll.sel = []; U.roll.selKey = selKey(ctx); }
+  const own = G.TRACK[U.track % 8], pfx = String(opts.idPrefix || 'sdk.ne');
+  K.owner(own);
+  let gy = r.y, gh = r.h;
+  if (opts.toolbar !== false && r.h >= 72) {
+    const H = K.H, f = K.flow(r.x + 2, r.y, 4);
+    if (opts.trackPick !== false) {
+      const names = M.song.tracks.map((t, i) => (i + 1) + ' ' + String(t.name || '').slice(0, 8));
+      K.pick(pfx + '.tr', f.take(104), r.y, 104, H, {
+        cmd: 'track.select', label: null, opts: names,
+        get: () => U.track, set: v => C.exec('track.select', { t: v }),
+        tip: 'Choose which track this note editor edits',
+      });
+    }
+    K.button(pfx + '.draw', f.take(46), r.y, 46, H, { cmd: 'roll.draw', label: 'DRAW', icon: null, font: 'small' });
+    K.button(pfx + '.sel', f.take(48), r.y, 48, H, { cmd: 'roll.select', label: 'SEL', icon: null, font: 'small' });
+    if (!drum && r.w >= 300) {
+      K.button(pfx + '.staff', f.take(48), r.y, 48, H, { cmd: 'notes.view', args: { v: U.roll.view === 2 ? 0 : 2 }, label: 'STAFF', icon: null, font: 'small', on: U.roll.view === 2 });
+    }
+    if (f.x + 56 <= r.x + r.w) K.button(pfx + '.clr', r.x + r.w - 52, r.y, 50, H, { cmd: 'pattern.clear', label: 'CLEAR', icon: null, font: 'small' });
+    gy += H + 4; gh -= H + 4;
+  }
+  const gridSteps = E.gridLength(p, drum);
+  const vis = Math.max(1, Math.min(gridSteps, Math.ceil(gridSteps / ZX[U.roll.zx])));
+  U.roll.xs = clamp(U.roll.xs, 0, Math.max(0, gridSteps - vis));
+  const want = String(opts.view || 'auto');
+  const isStaff = !drum && (want === 'staff' || (want === 'auto' && U.roll.view === 2));
+  const isSteps = !drum && !isStaff && (want === 'steps' || (want === 'auto' && mono && U.roll.view === 1));
+  const SB = K.SB(), hasRows = !drum && !isStaff && !isSteps, rr = hasRows ? SB + 2 : 0, hb = !isStaff && vis < gridSteps ? SB + 2 : 0;
+  const xs = U.roll.xs;
+  const steps = drum ? drumGrid(tr, p, r.x, gy, r.w - rr, gh - hb, xs, vis)
+    : isStaff ? staffView(tr, p, r.x, gy, r.w, gh)
+    : isSteps ? stepView(tr, p, r.x, gy, r.w - rr, gh - hb, xs, vis)
+    : roll(tr, p, r.x, gy, r.w - rr, gh - hb, xs, vis);
+  if (hb) stepsBar = K.scrollbar(pfx + '.sbx', steps.x, gy + gh - SB, steps.w, SB, { pos: xs, view: vis, total: gridSteps, cmd: 'roll.scrollx', area: { x: steps.x, y: gy, w: steps.w, h: gh }, set: v => C.exec('roll.scrollx', { by: v - U.roll.xs }), tip: 'Scroll along the pattern' });
+  else stepsBar = null;
+  K.owner(null);
+}
+/** @type {any} */ (V).noteEditor = noteEditor;
 })();

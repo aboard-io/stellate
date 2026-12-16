@@ -117,6 +117,10 @@ function surface(spec, st) {
   const BARS = any(LO).djBars;
   const own = any(LO).roomSurfaces && any(LO).roomSurfaces[spec.surface]; if (own) return own(spec, st); // (a room surface with a LO-RES file of its own: lo-dnb.js, lo-melody.js)
   if (any(LO).roomRows && any(LO).roomRows[spec.surface]) return any(LO).roomRows[spec.surface](spec, st, { B, live }); // (a surface with a file of its own: TAPE, lo-tape.js)
+  if (spec.surface === 'sdk') {
+    const sdkRows = any(V).SDK && spec.layout ? any(V).SDK.toLoRows(spec.layout, { id: String(U.room.id || 'sdk'), pfx: 'lo.sdk' }) : [];
+    return { rows: sdkRows, mine: [play('room.play', A.playing()), { cmd: 'room.copy', label: 'EDIT SPL' }], start: '' };
+  }
   if (spec.surface === 'mix') {
     const k = A.roomMixControl(); if (!k) return { rows, mine: [], start: '' };
     rows.push({ h: 34, wide: true, draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => LO.bar('lo.rm.fader', x, y, w, h, { cmd: 'room.mix.set', args: {}, get: () => Math.round(k.get()), set: (/** @type {number} */ v) => C.exec('room.mix.set', { value: v }), min: k.min, max: k.max, def: 0, step: 1, mid: k.what === 'pan',
@@ -274,7 +278,10 @@ function room(r, p) {
   const sentence = (say, col) => { say = LO.touchWords(say); const big = G.wrap(say, w - 4, 'title'), font = big.length <= 3 ? 'title' : 'small', lines = font === 'title' ? big : G.wrap(say, w - 4, 'small').slice(0, 6), lh = font === 'title' ? 18 : 12;
     rows.push({ h: lines.length * lh + 2, draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ ww) => lines.forEach((l, i) => K.elide('lo.rm.say' + i, x + 2, y + lh / 2 + i * lh, ww - 4, l, col, font)) }); };
   let btns = /** @type {any[]} */ ([]);
-  if (!cp && U.room.lesson) { // a flowing lesson: the music on, one thing to do, how far it has got, GOOD when it is done
+  if (!steps.length) {
+    s.rows.forEach(x => rows.push(x));
+    btns = s.mine;
+  } else if (!cp && U.room.lesson) { // a flowing lesson: the music on, one thing to do, how far it has got, GOOD when it is done
     const show = ph === 'show', sc = fin || show ? null : A.roomScore();
     if (s.lead && !fin) s.rows.forEach(x => rows.push(x));
     rows.push({ head: fin ? 'THAT IS ' + spec.title : (k + 1) + ' OF ' + steps.length + ' · ' + String(st.goal).toUpperCase() });
@@ -466,7 +473,7 @@ function playStudioRows(id) {
 }
 
 LO.add({ key: 'studios', name: 'STUDIOS', icon: 'folder', tab: 'more', hi: 'studios', tip: 'Open a studio: a play surface, lesson, or tool on the selected track',
-  covers: ['room.*', 'course.place', 'dnb.*', 'tape.*', 'lo.melody.*', 'lo.sheet', 'play.*', 'jam.*'],
+  covers: ['room.*', 'course.place', 'dnb.*', 'tape.*', 'lo.melody.*', 'lo.sheet', 'play.*', 'jam.*', 'sdk.*'],
   views: [{key:'cards',name:'ALL',covers:['studio.put','studio.keys']},
     {key:'play',name:'PLAY',icon:'piano',tip:'Playable composing and jamming studios'},
     ...cards.map(({id,title,icon,about})=>({key:id,name:title,icon,tip:about})),

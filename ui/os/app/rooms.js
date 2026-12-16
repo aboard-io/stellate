@@ -28,7 +28,7 @@ let spec = null;
  * @type {Record<string, { open: (room: any) => Promise<void>, met?: (c: any) => boolean | undefined, act?: (x: any) => Promise<boolean>, step?: () => void }>} */
 A.roomKinds = A.roomKinds || {};
 // the libraries a room may use: its own words, and the standard library (theory, rhythm, notes, lists, with what they bring)
-const ROOM_LIBS = ['room', 'genre-room', 'genre-ears', 'ear-room', 'theory', 'theory-tables', 'pitch', 'intervals', 'rhythm', 'euclid', 'notes', 'lists'];
+const ROOM_LIBS = ['room', 'sdk', 'genre-room', 'genre-ears', 'ear-room', 'theory', 'theory-tables', 'pitch', 'intervals', 'rhythm', 'euclid', 'notes', 'lists'];
 /** @param {string} src @returns {Promise<RoomSpec>} */
 A.readRoom = async (src, genre, form) => {
   const parsed = P.parse(src);
@@ -41,6 +41,7 @@ A.readRoom = async (src, genre, form) => {
     lib: (/** @type {string} */ name) => ROOM_LIBS.includes(name) ? A.splHost.lib(name) : null }, session);
   if (!result.ok) throw Object.assign(Error(result.error || 'Check the room source.'), { line: result.line });
   const room = /** @type {RoomSpec} */ (session.vars.get('room'));
+  if (room && room.surface === 'sdk' && !Array.isArray(room.lesson)) room.lesson = [];
   if (!room || typeof room.title !== 'string' || !Array.isArray(room.lesson)) throw Error('Declare let room with a title and a lesson.');
   const kinds = ['rack', 'counterpoint', 'band', 'ear', ...Object.keys(A.roomKinds)];
   if (!kinds.includes(room.surface)) throw Error('Choose the surface ' + kinds.map(k => '"' + k + '"').join(', ') + '.');
@@ -653,6 +654,7 @@ async function goStep(k) {
   if (!spec) return;
   endCompare();
   bandOut();
+  if (!spec.lesson.length) { U.room.step = 0; U.room.phase = 'do'; U.room.finished = 0; save(); return; }
   U.room.step = Math.max(0, Math.min(spec.lesson.length - 1, k)); U.room.phase = 'goal'; U.room.said = ''; U.room.found = 0; U.room.hDo = Doc.history.length;
   const s = spec.lesson[U.room.step];
   if (s.section && s.part != null) focusPart(s.section, s.part);

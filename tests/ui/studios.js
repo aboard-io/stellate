@@ -421,5 +421,39 @@ module.exports = (H, assert) => {
       A.setSong(JSON.stringify(start)); H.page('studios'); H.frames(1);
     }
   };
+  T['studios: SPL UI SDK (use "sdk", surface: "sdk") composes live musical, OST, and chip widgets on PIXEL, MODERN, and LO-RES'] = async () => {
+    const G = window.S88G, start = V.clone(M.song), look0 = G.look;
+    try {
+      const man = A.sdk.manifest();
+      assert(man.components.length >= 18 && man.layouts.length === 4, 'SDK exposes 18+ components and 4 layouts');
+      for (const need of ['note_editor', 'fifths', 'chord_editor', 'jam_bar', 'song_form', 'synth_face', 'chip_macros', 'sound_stage', 'xy_pad', 'video']) {
+        assert(V.SDK.components[need], 'V.SDK registers ' + need);
+      }
+      for (const look of ['pixel', 'smooth']) {
+        G.setLook(look, false); H.frames(1);
+        await C.exec('room.open', { name: 'harmony-lab' }); await settle(); H.frames(2);
+        assert.strictEqual(A.room()?.surface, 'sdk', 'harmony-lab opened as surface: sdk (' + look + ')');
+        assert(H.hit('room.copyBtn') && H.hit('room.edit') && H.hit('room.leave'), 'SDK studio header has MAKE YOUR OWN, OPEN IN EDITOR, LEAVE');
+        lints('sdk:harmony-lab:' + look);
+        // switch through every tab (CHIP, SYNTH, STAGE, MIX, XY, VID) and verify zero lints
+        for (let ti = 0; ti < 6; ++ti) {
+          const tabHit = K.hits.find(h => h.id && h.id.endsWith('.tb' + ti));
+          if (tabHit) { H.click(...H.center(tabHit)); H.frames(2); lints('sdk:harmony-lab:' + look + ':tab' + ti); }
+        }
+        C.exec('room.leave'); await settle(); H.frames(1);
+      }
+      // Mobile LO-RES auto-flattening
+      C.exec('view.lores', { on: 1 }); H.frames(1);
+      await C.exec('room.open', { name: 'harmony-lab' }); await settle(); H.frames(2);
+      lints('sdk:harmony-lab:lores');
+      C.exec('room.leave'); await settle();
+      const par = V.lo.parity();
+      assert.deepStrictEqual(par.missing.filter(id => /^sdk\./.test(id)), [], 'LO-RES parity: sdk.* covered');
+    } finally {
+      if (A.room && A.room()) C.exec('room.leave');
+      C.exec('view.lores', { on: 0 }); G.setLook(look0 || 'pixel', false);
+      A.setSong(JSON.stringify(start)); H.page('studios'); H.frames(1);
+    }
+  };
   return T;
 };

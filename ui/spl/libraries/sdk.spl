@@ -1,0 +1,127 @@
+# STELLATE STUDIO UI SDK (use "sdk"):
+# Declarative layouts and live musical, OST multiuser, chip, and video UI components
+# for building full music apps and studios in SPL (surface: "sdk").
+
+# ---- Layouts
+
+def split_h(items)
+  return {kind: "split_h", items: items}
+end
+
+def split_hw(items, weights)
+  return {kind: "split_h", items: items, weights: weights}
+end
+
+def split_v(items)
+  return {kind: "split_v", items: items}
+end
+
+def split_vw(items, weights)
+  return {kind: "split_v", items: items, weights: weights}
+end
+
+def panel(title, body)
+  return {kind: "panel", title: title, body: body}
+end
+
+def panel_col(title, color, body)
+  return {kind: "panel", title: title, color: color, body: body}
+end
+
+def tab(label, body)
+  return {label: label, body: body}
+end
+
+def tabs(items)
+  return {kind: "tabs", items: items}
+end
+
+# ---- Composition & Harmony Components
+
+def note_editor(track)
+  return {kind: "note_editor", track: track}
+end
+
+def fifths(prog)
+  return {kind: "fifths", prog: prog}
+end
+
+def chord_editor(prog)
+  return {kind: "chord_editor", prog: prog}
+end
+
+def chord_lane(prog)
+  return {kind: "chord_lane", prog: prog}
+end
+
+def chord_voices(prog)
+  return {kind: "chord_voices", prog: prog}
+end
+
+def song_form()
+  return {kind: "song_form"}
+end
+
+# ---- Chip, Sound & Modular Components
+
+def synth_face(track)
+  return {kind: "synth_face", track: track}
+end
+
+def chip_macros(track)
+  return {kind: "chip_macros", track: track}
+end
+
+def rack_view(track)
+  return {kind: "rack", track: track}
+end
+
+def track_knob(track, param, label)
+  return {track: track, param: param, label: label}
+end
+
+def knob_strip(items)
+  return {kind: "knobs", items: items}
+end
+
+def xy_pad(x_target, y_target)
+  return {kind: "xy_pad", x: x_target, y: y_target}
+end
+
+# ---- Performance, Mix, OST Jam & Video Components
+
+def play_keys(track, oct)
+  return {kind: "keyboard", track: track, oct: oct}
+end
+
+def mixer_strip(tracks)
+  return {kind: "mixer", tracks: tracks}
+end
+
+def sound_stage()
+  return {kind: "sound_stage"}
+end
+
+def jam_bar()
+  return {kind: "jam_bar"}
+end
+
+def video_view()
+  return {kind: "video"}
+end
+
+def action_btn(cmd, label)
+  return {cmd: cmd, label: label}
+end
+
+def action_btn_args(cmd, args, label)
+  return {cmd: cmd, args: args, label: label}
+end
+
+def action_bar(items)
+  return {kind: "actions", items: items}
+end
+
+def text_block(lines)
+  return {kind: "text", lines: lines}
+end
