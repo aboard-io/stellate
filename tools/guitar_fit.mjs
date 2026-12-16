@@ -598,7 +598,11 @@ async function main(argv) {
     }
     else if (arg('stage') === 'loud') { log.loud = await stageLoud(model, fitted, P); console.log(`L. levels ${P.lev.join(' ')} (moved ${log.loud.moved} dB: an mf note's rms over its first half second, the median, at ${LOUD} dB)`); }
     else throw new Error('--stage is one of: burst, pluck, dyn, levels, loud');
-    writeFileSync(file, JSON.stringify({ made: new Date().toISOString(), note: F.note, prof: P, stages: log }, null, 1));
+    // (a stage's result is judged again before it ships, --judge; but loud moves only the level, which a set recorded
+    // normalised cannot judge: it keeps the judgement it had. Pass two shipped STEEL and PICKED as the literature for
+    // two commits when it did not)
+    const keep = arg('stage') === 'loud' && F.judge ? { judge: F.judge } : {};
+    writeFileSync(file, JSON.stringify({ made: new Date().toISOString(), note: F.note, prof: P, stages: log, ...keep, ...(F.tied ? { tied: F.tied } : {}) }, null, 1));
     console.log('saved ' + file);
   }
   if (has('fit')) {
