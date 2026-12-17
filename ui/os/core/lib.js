@@ -135,7 +135,7 @@ L.builtin = {
     { name: 'GLASS TABLE', cat: 'PAD', patch: { name: 'GLASS TABLE', algo: 11, filter: 1, cut: 85, ops: [{ type: 'TABLE', table: 'DRAWN', pos: 20, unison: 4, detune: 18, morph: { on: 1, from: 0, stages: [{ to: 3, time: 1200, sync: 0 }, { to: 7, time: 3000, sync: 0 }], loop: 2 }, env: { a: 800, d: 2000, s: 85, r: 1800 } }] } },
     { name: 'PD RESO', cat: 'LEAD', patch: { name: 'PD RESO', algo: 11, filter: 0, ops: [{ type: 'PD', wave: 5, pos: 70, ratio: 3, env: { a: 0, d: 900, s: 40, r: 300 } }] } },
     { name: 'NYLON PLUCK', cat: 'PLUCK', patch: { name: 'NYLON PLUCK', algo: 11, filter: 1, cut: 100, ops: [{ type: 'PLUCK', wave: 2, pos: 80, damp: 40, ratio: 3, env: { a: 0, d: 3000, s: 0, r: 400 } }] } },
-    { name: 'ROBOT CHOIR', cat: 'VOX', patch: { name: 'ROBOT CHOIR', algo: 11, filter: 0, ops: [{ type: 'VOICE', choir: 4, harmony: 3, voiceType: 2, cons: 80, breath: 15, env: { a: 30, d: 500, s: 90, r: 400 } }] } },
+    { name: 'ROBOT CHOIR', cat: 'VOX', patch: { name: 'ROBOT CHOIR', algo: 11, filter: 0, ops: [{ type: 'VOICE', engine: 3, choir: 4, harmony: 3, voiceType: 2, cons: 80, breath: 15, env: { a: 30, d: 500, s: 90, r: 400 } }] } },
   ],
   kits: [{ name: 'INIT KIT', cat: 'INIT', kit: null },
     { name: 'ANALOG BOOM', cat: 'BOOM', kit: ['BOOM KICK', 'BOOM SNARE', 'CLOSED HAT', 'OPEN HAT', 'CLAP', 'TOM', 'RIM', 'COWBELL'].map((m, i) => ({ name: m, note: 36 + i, choke: i === 2 || i === 3 ? 1 : 0, filter: 0, algo: 11, ops: [{ type: 'DRUM', wave: [0, 2, 8, 9, 7, 4, 6, 11][i], pos: 50, snap: 50, env: { a: 0, d: 400, s: 0, r: 200 } }] })) },

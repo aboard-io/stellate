@@ -416,7 +416,7 @@ push(presets, patch({
   patch: {
     cut: 94, fenv: 12, menv: {a: 10, s: 40, r: 200}, bits: 8, rate: 2,
     speech: {rate: 110, size: 90, vib: 0, glide: 10},
-    ops: [{type: "VOICE", vel: 45, env: {a: 5, d: 300, s: 90, r: 80}, voiceType: 4}],
+    ops: [{type: "VOICE", engine: 3, vel: 45, env: {a: 5, d: 300, s: 90, r: 80}, voiceType: 4}],
     lfo: [
       {rate: 86, delay: 300, depth: 0},
       {},

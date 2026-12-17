@@ -786,6 +786,32 @@ int main() {
     }
 #endif
 
+    // the default engine (2026-12-16, docs/VOICE.md 5.6): a new singer sings SUNG; a singer read without an ENGINE was
+    // saved when CUBE was the default and sings CUBE (a song's, a preset's); the factory's like-for-like singers SUNG,
+    // the characters and the machines CUBE
+    {
+        check(Op().engine == SE_SUNG, "default engine: a new VOICE operator sings SUNG");
+        const Patch none = patchFromJson(Json::parse(patchOf(voiceOpX(1, ""))));
+        check(none.ops[0].engine == SE_CUBE, "default engine: a singer saved without ENGINE sings CUBE, as it was saved");
+        const Patch sung = patchFromJson(Json::parse(patchOf(voiceOpX(1, "\"engine\":5"))));
+        check(sung.ops[0].engine == SE_SUNG, "default engine: a singer saved as SUNG sings SUNG");
+        const Song old = songFromJson(Json::parse("{\"v\":4,\"name\":\"OLD\",\"bpm\":120,\"tracks\":[{\"name\":\"T\",\"mode\":1,\"patch\":" + patchOf(voiceOpX(1, "")) + ",\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[]}]}]}"));
+        check(old.tracks[0].patch.ops[0].engine == SE_CUBE, "default engine: an older song's singer, no ENGINE saved, sings CUBE");
+#ifdef S88_UI_DIR
+        bool ok = false;
+        auto readText = [](const std::string& path) { std::ifstream f(path, std::ios::binary); std::stringstream q; q << f.rdbuf(); return q.str(); };
+        const Json pj = Json::parse(readText(std::string(S88_UI_DIR) + "/presets/patches.json"), &ok);
+        int moved = 0, kept = 0;
+        for (const Json& p : pj.items()) {
+            const Patch q = patchFromJson(p["patch"]);
+            for (const Op& o : q.ops) if (o.type == OP_VOICE) (o.engine == SE_SUNG ? moved : kept) += 1;
+            const std::string n = p["name"].str("");
+            if (n == "CHOIR 1" || n == "VOCODER") check(q.ops[0].engine == (n == "VOCODER" ? SE_CUBE : SE_SUNG), "default engine: the preset " + n);
+        }
+        check(ok && moved == 17 && kept == 6, "default engine: the factory singers, 17 SUNG and 6 CUBE (" + std::to_string(moved) + ", " + std::to_string(kept) + ")");
+#endif
+    }
+
     if (const char* w = std::getenv("S88_WHISPER"); w != nullptr && *w) {
         std::string cmd = w;
         for (const auto& f : wavs) cmd += " " + f;

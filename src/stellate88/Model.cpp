@@ -500,8 +500,9 @@ Op opFrom(const Json& j) {
     o.voiceType = std::clamp(inum(j, "voiceType", o.voiceType), 0, VT_COUNT - 1);
     o.ownVoice = j["voice"].isObject();
     if (o.ownVoice) o.voice = voiceFromJson(j["voice"], o.voiceType);
-    // the singing voice (section 21): missing, an older song's singer sings as it did, only better
-    o.engine = std::clamp(inum(j, "engine", o.engine), 0, 5); // (Speech.h SingEngine: KLATT .. SUNG)
+    // the singing voice (section 21): missing, an older song's singer sings as it did, only better. ENGINE missing is CUBE:
+    // the default when it was saved (SUNG since 2026-12-16, for a new singer; ui/os/doc/schema.js S.engineKept the same)
+    o.engine = std::clamp(inum(j, "engine", 3), 0, 5); // (Speech.h SingEngine: KLATT .. SUNG)
     o.glottis = std::clamp(inum(j, "glottis", o.glottis), 0, 1);
     if (j["seng"].isArray()) for (int i = 0; i < 4; ++i) o.seng[i] = std::clamp(j["seng"][size_t(i)].isNumber() ? int(j["seng"][size_t(i)].integer(-1)) : -1, -1, 5);
     o.len = num(j, "len", o.len);

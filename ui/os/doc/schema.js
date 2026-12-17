@@ -60,7 +60,8 @@ function build(M) {
       round: num(0, 1, 0), bounce: num(0, 12, 0), swoop: num(0, 12, 0), apart: num(0, 100, 0), cackle: num(0, 1, 0), speed: num(0.25, 4, 1), tail: num(0, 4000, 0),
       fewest: int(1, 4, 1), buzz: bit(0), unvoiced: bit(0),
       press: num(0, 1, 0), growl: num(0, 100, 0), whistle: num(0, 100, 0), flip: num(0, 7, 0), cubeReg: num(-24, 24, 0), snap: bit(0), scat: bit(0) })),
-    engine: int(0, 4, 3), seng: arr(int(-1, 4, -1), 0, 4), glottis: int(0, 1, 0), len: num(0, 19, 0), rd: num(0.3, 2.7, 0.8), effort: num(0, 100, 50), singRing: num(0, 100, 15),
+    engine: int(0, 5, 3), seng: arr(int(-1, 5, -1), 0, 4), // (engine missing: CUBE, as a song saved before SUNG was the default sings)
+    glottis: int(0, 1, 0), len: num(0, 19, 0), rd: num(0.3, 2.7, 0.8), effort: num(0, 100, 50), singRing: num(0, 100, 15),
     open: num(-100, 100, 0), tongue: num(-100, 100, 0), nasal: num(0, 100, 0), growl: num(0, 100, 0), fry: num(0, 100, 0), vibRate: num(3, 9, 5.5), vibDelay: num(0, 2000, 250), style: num(0, 7, 0),
     vibReg: num(0, 100, 60), scoop: num(0, 100, 15), overshoot: num(0, 100, 40), diction: num(0, 100, 50), legato: num(0, 100, 50), just: num(0, 100, 0),
     scatter: num(0, 100, 40), spread: num(0, 100, 20), blend: num(0, 100, 50), stage: num(0, 100, 40), inhale: num(0, 100, 0), whistle: num(0, 100, 0),
@@ -813,8 +814,20 @@ function build(M) {
     v.v = 2;
     return s;
   };
+  // a singer saved without its ENGINE was saved when CUBE was the default (until 2026-12-16; SUNG since): it keeps CUBE,
+  // as the engine's opFrom reads it. Every patch a song holds (the track's, its other sounds', a kit's pads)
+  S.engineKept = (/** @type {any} */ s) => {
+    const patch = (/** @type {any} */ p) => { if (isObj(p) && Array.isArray(p.ops)) for (const o of p.ops) if (isObj(o) && o.type === 'VOICE' && o.engine == null) o.engine = 3; };
+    const kit = (/** @type {any} */ k) => { if (Array.isArray(k)) k.forEach(patch); };
+    for (const t of isObj(s) && Array.isArray(s.tracks) ? s.tracks : []) {
+      if (!isObj(t)) continue;
+      patch(t.patch); kit(t.kit);
+      for (const g of Array.isArray(t.sounds) ? t.sounds : []) if (isObj(g)) { patch(g.patch); kit(g.kit); }
+    }
+    return s;
+  };
   S.migrate = input => {
-    const s = S.vidTop(S.renamed(S.chordWords(S.flowLyrics(S.fold(S.migrateRaw(input))))));
+    const s = S.vidTop(S.renamed(S.chordWords(S.flowLyrics(S.fold(S.engineKept(S.migrateRaw(input)))))));
     s.tracks = (s.tracks || []).map((/** @type {any} */ t) => Object.assign({}, t, t.patch ? { patch: M.patch(t.patch) } : {}, Array.isArray(t.kit) ? { kit: t.kit.map(M.patch) } : {}));
     return fill(s);
   };

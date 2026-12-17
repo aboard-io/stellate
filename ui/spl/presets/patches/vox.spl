@@ -7,7 +7,7 @@ push(presets, patch({
   name: "VOX LEAD", cat: "VOX",
   patch: {
     filter: 0, width: 70, speech: {vib: 80},
-    ops: [{type: "VOICE", vel: 40, env: {a: 20, d: 600, s: 90, r: 250}, cons: 80, breath: 26, style: 1}], # (STYLE POP: the lead of a new song)
+    ops: [{type: "VOICE", engine: 5, vel: 40, env: {a: 20, d: 600, s: 90, r: 250}, cons: 80, breath: 26, style: 1}], # (STYLE POP: the lead of a new song)
     mod: [{src: 5, dst: "OP A BREATH", amt: -20}, {src: 7, dst: "SPEECH VIB", amt: 50}],
   },
   lyric: "listen to the river in the night",
@@ -17,7 +17,7 @@ push(presets, patch({
   name: "CHOIR 1", cat: "VOX",
   patch: {
     cut: 86, width: 70,
-    ops: [{type: "VOICE", vel: 40, env: {a: 60, d: 800, s: 90, r: 500}, voiceType: 2, cons: 80, breath: 10}],
+    ops: [{type: "VOICE", engine: 5, vel: 40, env: {a: 60, d: 800, s: 90, r: 500}, voiceType: 2, cons: 80, breath: 10}],
     mod: [{src: 5, dst: "CUTOFF", amt: 28}, {src: 7, dst: "SPEECH VIB", amt: 45}],
   },
   lyric: "ooh ah ooh ah",
@@ -27,7 +27,7 @@ push(presets, patch({
   name: "CHOIR 2", cat: "VOX",
   patch: {
     cut: 86, width: 70,
-    ops: [{type: "VOICE", vel: 40, env: {a: 80, d: 800, s: 90, r: 600}, choir: 2, harmony: 1, cons: 80, breath: 10}],
+    ops: [{type: "VOICE", engine: 5, vel: 40, env: {a: 80, d: 800, s: 90, r: 600}, choir: 2, harmony: 1, cons: 80, breath: 10}],
     mod: [{src: 5, dst: "CUTOFF", amt: 28}, {src: 7, dst: "SPEECH VIB", amt: 45}],
   },
   lyric: "ah ah ah ah",
@@ -39,7 +39,7 @@ push(presets, patch({
     cut: 86, width: 70,
     ops: [
       {
-        type: "VOICE", vel: 40, env: {a: 100, d: 900, s: 90, r: 700}, choir: 3, harmony: 3, voiceType: 2, cons: 80,
+        type: "VOICE", engine: 5, vel: 40, env: {a: 100, d: 900, s: 90, r: 700}, choir: 3, harmony: 3, voiceType: 2, cons: 80,
         breath: 10,
       },
     ],
@@ -54,7 +54,7 @@ push(presets, patch({
     cut: 86, width: 70,
     ops: [
       {
-        type: "VOICE", vel: 40, env: {a: 120, d: 1000, s: 90, r: 900}, choir: 4, harmony: 3, voiceType: 3, cons: 80,
+        type: "VOICE", engine: 5, vel: 40, env: {a: 120, d: 1000, s: 90, r: 900}, choir: 4, harmony: 3, voiceType: 3, cons: 80,
         breath: 10,
       },
       {type: "SAMPLE", level: 35, sample: "CHOIR AAH", vel: 40, env: {a: 300, d: 2000, s: 85, r: 900}},
@@ -70,7 +70,7 @@ push(presets, patch({
     cut: 86, width: 70,
     ops: [
       {
-        type: "VOICE", vel: 40, env: {a: 150, d: 1000, s: 90, r: 900}, choir: 4, harmony: 2, voiceType: 0, cons: 80,
+        type: "VOICE", engine: 5, vel: 40, env: {a: 150, d: 1000, s: 90, r: 900}, choir: 4, harmony: 2, voiceType: 0, cons: 80,
         breath: 10,
       },
     ],
@@ -85,7 +85,7 @@ push(presets, patch({
     cut: 86, width: 100,
     ops: [
       {
-        type: "VOICE", vel: 40, env: {a: 200, d: 1000, s: 90, r: 1200}, choir: 4, harmony: 4, voiceType: 2, cons: 80,
+        type: "VOICE", engine: 5, vel: 40, env: {a: 200, d: 1000, s: 90, r: 1200}, choir: 4, harmony: 4, voiceType: 2, cons: 80,
         breath: 10,
       },
     ],
@@ -100,7 +100,7 @@ push(presets, patch({
     cut: 90, width: 70,
     ops: [
       {
-        type: "VOICE", vel: 40, env: {a: 40, d: 800, s: 90, r: 400}, choir: 3, harmony: 1, voiceType: 0, cons: 80,
+        type: "VOICE", engine: 5, vel: 40, env: {a: 40, d: 800, s: 90, r: 400}, choir: 3, harmony: 1, voiceType: 0, cons: 80,
         breath: 10,
       },
     ],
@@ -113,7 +113,7 @@ push(presets, patch({
   name: "SOPRANO", cat: "VOX",
   patch: {
     cut: 84, width: 70, speech: {vib: 85},
-    ops: [{type: "VOICE", vel: 40, env: {a: 40, d: 800, s: 90, r: 500}, voiceType: 3, cons: 80, breath: 10, vibDelay: 100}],
+    ops: [{type: "VOICE", engine: 5, vel: 40, env: {a: 40, d: 800, s: 90, r: 500}, voiceType: 3, cons: 80, breath: 10, vibDelay: 100}],
     mod: [{src: 5, dst: "CUTOFF", amt: 30}, {src: 7, dst: "SPEECH VIB", amt: 50}],
   },
   lyric: "ave maria",
@@ -123,7 +123,7 @@ push(presets, patch({
   name: "ROBOT CHOIR", cat: "VOX",
   patch: {
     cut: 90, width: 70, bits: 10,
-    ops: [{type: "VOICE", vel: 40, env: {a: 10, s: 90, r: 200}, choir: 3, harmony: 3, voiceType: 4, cons: 80, breath: 10}],
+    ops: [{type: "VOICE", engine: 3, vel: 40, env: {a: 10, s: 90, r: 200}, choir: 3, harmony: 3, voiceType: 4, cons: 80, breath: 10}],
     mod: [{src: 5, dst: "CUTOFF", amt: 24}, {src: 7, dst: "SPEECH VIB", amt: 40}],
   },
   lyric: "we are the machine we are the sound",
@@ -133,7 +133,7 @@ push(presets, patch({
   name: "WHISPER", cat: "VOX",
   patch: {
     cut: 104, width: 70,
-    ops: [{type: "VOICE", vel: 40, env: {a: 40, d: 500, r: 400}, choir: 2, voiceType: 5, cons: 80, breath: 90}],
+    ops: [{type: "VOICE", engine: 3, vel: 40, env: {a: 40, d: 500, r: 400}, choir: 2, voiceType: 5, cons: 80, breath: 90}],
     mod: [{src: 5, dst: "CUTOFF", amt: 20}, {src: 7, dst: "OP A BREATH", amt: 40}],
   },
   lyric: "come home in the night",
@@ -145,7 +145,7 @@ push(presets, patch({
     cut: 92, width: 70, speech: {rate: 80, size: 110, vib: 10, glide: 60},
     ops: [
       {
-        type: "VOICE", vel: 40, env: {a: 250, d: 2000, s: 90, r: 1500}, choir: 4, voiceType: 0, vowel: -20, cons: 80,
+        type: "VOICE", engine: 5, vel: 40, env: {a: 250, d: 2000, s: 90, r: 1500}, choir: 4, voiceType: 0, vowel: -20, cons: 80,
         breath: 10,
       },
     ],
@@ -160,7 +160,7 @@ push(presets, patch({
     cut: 92, width: 70,
     ops: [
       {
-        type: "VOICE", vel: 40, env: {a: 400, d: 2000, s: 90, r: 2000}, choir: 4, harmony: 2, vowel: 30, cons: 80,
+        type: "VOICE", engine: 5, vel: 40, env: {a: 400, d: 2000, s: 90, r: 2000}, choir: 4, harmony: 2, vowel: 30, cons: 80,
         breath: 10,
       },
       {type: "SAMPLE", level: 30, sample: "CHURCH ORGAN", vel: 40, env: {a: 600, d: 2000, s: 85, r: 2000}},
@@ -175,9 +175,9 @@ push(presets, patch({
   patch: {
     cut: 92, width: 80, speech: {rate: 85, size: 105, vib: 15, glide: 50},
     ops: [
-      {type: "VOICE", vel: 40, env: {a: 70, d: 1000, s: 90, r: 600}, choir: 3, cons: 80, breath: 10},
+      {type: "VOICE", engine: 5, vel: 40, env: {a: 70, d: 1000, s: 90, r: 600}, choir: 3, cons: 80, breath: 10},
       {
-        type: "VOICE", level: 70, vel: 40, env: {a: 90, d: 1000, s: 90, r: 600}, choir: 2, voiceType: 0, cons: 80,
+        type: "VOICE", engine: 5, level: 70, vel: 40, env: {a: 90, d: 1000, s: 90, r: 600}, choir: 2, voiceType: 0, cons: 80,
         breath: 10,
       },
     ],
@@ -190,7 +190,7 @@ push(presets, patch({
   name: "ORGANALIS", cat: "VOX",
   patch: {
     cut: 92, width: 70, speech: {rate: 85, size: 110, vib: 12, glide: 50},
-    ops: [{type: "VOICE", vel: 40, env: {a: 70, d: 1000, s: 90, r: 600}, choir: 2, voiceType: 0, cons: 80, breath: 10}],
+    ops: [{type: "VOICE", engine: 5, vel: 40, env: {a: 70, d: 1000, s: 90, r: 600}, choir: 2, voiceType: 0, cons: 80, breath: 10}],
     mod: [{src: 5, dst: "CUTOFF", amt: 22}, {src: 7, dst: "SPEECH VIB", amt: 35}],
   },
   lyric: "kyrie eleison", note: "the vox organalis: the parallel voice below",
@@ -200,7 +200,7 @@ push(presets, patch({
   name: "CANTOR", cat: "VOX",
   patch: {
     cut: 88, width: 70, speech: {rate: 85, vib: 20, glide: 50},
-    ops: [{type: "VOICE", vel: 40, env: {a: 50, d: 1000, s: 90, r: 600}, cons: 80, breath: 10}],
+    ops: [{type: "VOICE", engine: 5, vel: 40, env: {a: 50, d: 1000, s: 90, r: 600}, cons: 80, breath: 10}],
     mod: [{src: 5, dst: "CUTOFF", amt: 26}, {src: 7, dst: "SPEECH VIB", amt: 40}],
   },
   lyric: "kyrie eleison christe eleison kyrie eleison agnus dei",
@@ -211,7 +211,7 @@ push(presets, patch({
   patch: {
     cut: 90, width: 70,
     ops: [
-      {type: "VOICE", vel: 40, env: {a: 5, d: 300, s: 90, r: 100}, voiceType: 4, cons: 80, breath: 10},
+      {type: "VOICE", engine: 3, vel: 40, env: {a: 5, d: 300, s: 90, r: 100}, voiceType: 4, cons: 80, breath: 10},
       {type: "OSC", wave: 2, level: 40, unison: 3, detune: 15, vel: 40},
     ],
     lfo: [{shape: 7, rate: 40}],
@@ -226,7 +226,7 @@ push(presets, patch({
     cut: 92, width: 70,
     ops: [
       {
-        type: "VOICE", vel: 40, env: {a: 80, d: 800, s: 90, r: 800}, choir: 3, harmony: 3, voiceType: 2, cons: 80,
+        type: "VOICE", engine: 3, vel: 40, env: {a: 80, d: 800, s: 90, r: 800}, choir: 3, harmony: 3, voiceType: 2, cons: 80,
         breath: 10,
       },
     ],
@@ -260,9 +260,9 @@ push(presets, patch({
   patch: {
     cut: 86, width: 90,
     ops: [
-      {type: "VOICE", vel: 40, env: {a: 80, d: 900, s: 90, r: 600}, choir: 2, voiceType: 2, cons: 80, breath: 10},
+      {type: "VOICE", engine: 5, vel: 40, env: {a: 80, d: 900, s: 90, r: 600}, choir: 2, voiceType: 2, cons: 80, breath: 10},
       {
-        type: "VOICE", level: 80, pan: 20, vel: 40, env: {a: 30, d: 700, s: 90, r: 400}, voiceType: 3, cons: 80,
+        type: "VOICE", engine: 5, level: 80, pan: 20, vel: 40, env: {a: 30, d: 700, s: 90, r: 400}, voiceType: 3, cons: 80,
         breath: 10,
         mangles: [{type: "STRUM", on: 1, p: {time: 70, dir: 2}}, {type: "ROLL", on: 1, p: {chance: 30, count: 2, decay: 25}}],
       },
