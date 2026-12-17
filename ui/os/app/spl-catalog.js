@@ -2146,7 +2146,7 @@ window.S88App.splMetadata = {
   },
   "instruments/talking-acid": {
     "title": "Talking Acid",
-    "about": "Surreal hybrid: resonant TB-303 acid saw/pulse coupled directly through a morphing physical vocal tract."
+    "about": "Surreal hybrid: resonant acid saw/pulse coupled directly through a morphing physical vocal tract."
   },
   "lessons/bell": {
     "icon": "oFM",
@@ -2600,18 +2600,18 @@ window.S88App.splMetadata = {
   },
   "studios/bandstand-live": {
     "title": "BANDSTAND LIVE",
-    "about": "Pure-SPL Bandstand and Multiuser OST Jam Stage with spatial positioning, live cues, and mix console.",
+    "about": "A bandstand for several players, with places on the stage, cues and a mixer",
     "icon": "pBand"
   },
   "studios/breaks-resample": {
     "title": "Breaks & Resample",
     "icon": "studioDnb",
-    "about": "Sculpt resonant basslines, drive diode filters and lock step accents against punchy breaks"
+    "about": "Shape a resonant bassline and set its accents against a break"
   },
   "studios/build-instrument": {
     "title": "Build Instrument",
     "icon": "studioWest200",
-    "about": "Combine wavefolding, through-zero FM and low-pass gates to invent a surreal hybrid instrument"
+    "about": "Build a hybrid instrument from a wavefolder, FM and a low-pass gate"
   },
   "studios/cabinet": {
     "title": "Cabinet",

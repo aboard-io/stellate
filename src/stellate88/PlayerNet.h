@@ -445,7 +445,7 @@ struct DdspVoice {
         for (int k = 0; k < MAX_HARMS; ++k) mag[k] *= inv;
 
         // True minimum-phase dispersion via 12-order real cepstrum on 16 log-spaced spectral points
-        // Eliminates zero-phase "buzzing organ" spikes while keeping Chebyshev inner loop 1 sin + 1 cos!
+        // Eliminates zero-phase "buzzing organ" spikes while keeping the recurrence inner loop 1 sin + 1 cos!
         float L[17];
         for (int m = 0; m <= 16; ++m) {
             const int hi = std::min(MAX_HARMS - 1, (m * (MAX_HARMS - 1)) / 16);
@@ -527,7 +527,7 @@ struct DdspVoice {
             shimGain = 1.f + shimWalk * sAmt;
         }
 
-        // Minimum-phase Chebyshev harmonic bank (only 1 sin + 1 cos per sample!)
+        // Minimum-phase recurrence harmonic bank (only 1 sin + 1 cos per sample!)
         const float c1 = float(s88m::cos(ph));
         const float s1 = float(s88m::sin(ph));
         float sk = s1, ck = c1;

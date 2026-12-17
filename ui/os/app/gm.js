@@ -59,7 +59,7 @@ C.defs('sound', [
 
 // ---- Universal BUILT v2 browser: all 128 GM programs + 47-zone GM Drum Kit + 7 Surreal Hybrids (no sample ROM needed)
 const BUILT_GM_NAMES = [
-  'ACOUSTIC GRAND PIANO','BRIGHT ACOUSTIC PIANO','ELECTRIC GRAND PIANO','HONKY-TONK PIANO','ELECTRIC PIANO 1','ELECTRIC PIANO 2','HARPSICHORD','CLAVINET',
+  'ACOUSTIC GRAND PIANO','BRIGHT ACOUSTIC PIANO','ELECTRIC GRAND PIANO','HONKY-TONK PIANO','ELECTRIC PIANO 1','ELECTRIC PIANO 2','HARPSICHORD','CLAV',
   'CELESTA','GLOCKENSPIEL','MUSIC BOX','VIBRAPHONE','MARIMBA','XYLOPHONE','TUBULAR BELLS','DULCIMER',
   'DRAWBAR ORGAN','PERCUSSIVE ORGAN','ROCK ORGAN','CHURCH ORGAN','REED ORGAN','ACCORDION','HARMONICA','TANGO ACCORDION',
   'ACOUSTIC GUITAR NYLON','ACOUSTIC GUITAR STEEL','ELECTRIC GUITAR JAZZ','ELECTRIC GUITAR CLEAN','ELECTRIC GUITAR MUTED','OVERDRIVEN GUITAR','DISTORTION GUITAR','GUITAR HARMONICS',
@@ -127,7 +127,7 @@ C.defs('sound', [
   { id: 'sound.builtGm', args: { value: 'int' }, label: 'UNIVERSAL GM', short: 'UGM', icon: 'T_BUILT', requires: ['track', '!drum'],
     when: (c, a) => c.tr.mode !== 4 && (a.value == null || (a.value >= 0 && a.value <= DRUMS)),
     whyNot: () => 'Choose a synth track and program 0..128',
-    tip: 'Load a General MIDI 128 program or 47-zone GM Drum Kit on Universal BUILT v2 (zero sample RAM)',
+    tip: 'Load a General MIDI program or the GM drum kit, modelled with no samples',
     gen: (c, r) => ({ value: rnd(r, DRUMS + 1) }),
     run: async (c, a) => {
       const p = Math.max(0, Math.min(DRUMS, a.value | 0));

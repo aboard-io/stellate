@@ -29,7 +29,8 @@ const NOT_X_RE = /\b(it's|it is|this is)\s+not\b[^.]*[—,;]\s*(it's|it is)\b/i;
 // faults any user-visible string can have
 function faults(s) {
   const out = [];
-  if (MARKET_RE.test(s)) out.push('marketing word "' + MARKET_RE.exec(s)[1] + '"');
+  const said = s.replace(/\btransform=/g, ''); // (an SVG attribute, not a word said to anyone)
+  if (MARKET_RE.test(said)) out.push('marketing word "' + MARKET_RE.exec(said)[1] + '"');
   if (EMOJI_RE.test(s.replace(GLYPHS_OK, ''))) out.push('emoji');
   if (EYEBROW_RE.test(s)) out.push('eyebrow prefix');
   if (NOT_X_RE.test(s)) out.push('"it\'s not X, it\'s Y"');

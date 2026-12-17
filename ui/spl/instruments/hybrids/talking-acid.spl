@@ -1,5 +1,5 @@
 # @title Talking Acid
-# @about Surreal hybrid: resonant TB-303 acid saw/pulse coupled directly through a morphing physical vocal tract.
+# @about Surreal hybrid: resonant acid saw/pulse coupled directly through a morphing physical vocal tract.
 use "instrument"
 
 let i = instrument("Talking Acid")

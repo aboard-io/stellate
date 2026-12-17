@@ -818,7 +818,7 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
     gen: (c, r) => { const l = vid.pixDesigns(c.s, 'WIPE'); return l.length ? { ch: rnd(r, 4), value: rnd(r, l.length + 1) } : null; },
     run: (c, a) => { const l = vid.pixDesigns(c.s, 'WIPE'), e = (a.value | 0) > 0 ? l[Math.min(l.length, a.value | 0) - 1] : null; return vid.ops(c.s, a.ch | 0, 'wprog', e ? e[0] : -1); } },
   { id: 'vid.social', args: { format: 'str' }, label: (c, a) => String(a.format || 'OFF').toUpperCase(), noIcon: 'a format',
-    tip: 'Frame preview for YouTube (16:9), Reels/Shorts (9:16), or Square (1:1)',
+    tip: 'Frame the picture wide, tall or square for where the video is going',
     when: (c, a) => ['OFF', '16:9', '9:16', '1:1'].includes(String(a.format || '').toUpperCase()),
     on: (c, a) => (/** @type {any} */ (vid.ui()).social || 'OFF') === String(a.format || '').toUpperCase(),
     gen: () => ({ format: '9:16' }),

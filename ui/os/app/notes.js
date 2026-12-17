@@ -412,7 +412,7 @@ C.defs('notes', [
   { id: 'notes.view', args: { v: 'int' }, whyNot: (c, a) => a.v === 1 ? 'The STEPS view is for MONO tracks' : 'Drum tracks use the drum grid', label: 'VIEW', noIcon: 'its label', short: (c, a) => ['ROLL', 'STEPS', 'STAFF'][a.v], icon: (c, a) => ['piano', 'steps', 'chord'][a.v], on: (c, a) => U.roll.view === a.v,
     when: (c, a) => !c.drum && (a.v === 0 || a.v === 2 || (a.v === 1 && c.mono)),
     needs: (c, a) => c.drum ? ['track.select', { t: 1 }] : (a && a.v === 1 && !c.mono ? ['track.mode', { v: 1 }] : null),
-    tip: (c, a) => ['The piano roll', 'The STEPS view: note, slide and accent per step', 'Standard ABC 2.2 music notation: click a note to select, drag up or down to change pitch'][a.v],
+    tip: (c, a) => ['The piano roll', 'The STEPS view: note, slide and accent per step', 'Staff notation: click a note to select it, drag up or down for pitch'][a.v],
     gen: (c, r) => ({ v: c.mono ? rnd(r, 3) : (r() < 0.5 ? 0 : 2) }), run: (c, a) => { U.roll.view = a.v; } },
   { id: 'notes.abc', args: {}, label: 'COPY ABC', short: 'ABC', icon: 'copy', requires: ['!drum'], tip: 'Copy this pattern as standard ABC 2.2 music notation', gen: () => ({}),
     run: c => {

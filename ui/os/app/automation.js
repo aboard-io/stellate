@@ -286,7 +286,7 @@ C.defs('arrange', [
     run: (c, a) => editLane(String(a.id), l => Object.assign(l, { mode: a.mode === 'offset' || a.mode === 'override' ? a.mode : (l.mode === 'override' ? 'offset' : 'override') })) },
   { id: 'auto.rec', args: { on: 'int?' }, label: 'REC AUTO', icon: 'rec',
     on: () => !!state.rec,
-    tip: 'Record live sweeps from XY pads and knobs directly onto arrangement automation lanes',
+    tip: 'Record knob and XY pad moves onto automation lanes as you play',
     gen: () => ({}),
     run: (c, a) => {
       state.rec = a.on != null ? !!a.on : !state.rec;
@@ -320,7 +320,7 @@ C.defs('arrange', [
       pts[i] = Object.assign({}, pts[i], { curve: nextCurve });
       return Object.assign(l, { points: pts });
     }) },
-  { id: 'auto.preset', args: { id: 'str', kind: 'str' }, label: 'CURVE PRESET', icon: 'pMod', tip: 'Apply a musical preset shape (RISE, FALL, SWELL, DROP, WAVE) across the arrangement',
+  { id: 'auto.preset', args: { id: 'str', kind: 'str' }, label: 'CURVE PRESET', icon: 'pMod', tip: 'Draw a whole shape across the song, such as RISE, FALL or SWELL',
     when: (c, a) => lanes().some(l => l.id === a.id), whyNot: () => 'No such automation lane', gen: () => null,
     run: (c, a) => editLane(String(a.id), l => Object.assign(l, { points: presetPoints(String(a.kind || 'RISE')) })) },
   { id: 'auto.clear', args: { id: 'str' }, label: 'FLATTEN', icon: 'del', tip: 'Flatten this automation lane back to a neutral horizontal line',

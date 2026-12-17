@@ -1,5 +1,5 @@
 # @title BANDSTAND LIVE
-# @about Pure-SPL Bandstand and Multiuser OST Jam Stage with spatial positioning, live cues, and mix console.
+# @about A bandstand for several players, with places on the stage, cues and a mixer
 # @icon pBand
 use "sdk"
 

@@ -1,12 +1,12 @@
 # PHYSICALLY MODELED GENERAL MIDI 128 LIBRARY (Stellate 88 BUILT Engine)
 # Covers all 128 GM programs (0..127 across all 16 families) using Stellate 88's
 # energy-conserving wave-digital port-network engine:
-#   - 3-string bridged soundboard pianos, magnetic pickup electric pianos, tangent clavinet
+#   - 3-string bridged soundboard pianos, magnetic pickup electric pianos, tangent clav
 #   - Modal bars, Kirchhoff plates, circular kettle membranes (timpani/taiko/toms)
 #   - Flue pipe chests (church organ), beating reeds on conical/cylindrical bores & tube chests
 #   - Helmholtz stick-slip bowed strings with cavity-scaled bodies & coupled soundboards
 #   - Lip-valve brass tube chests with cuivre bell radiation
-#   - LF glottal source + Kelly-Lochbaum Story vocal tract choir (continuous, zero gasps)
+#   - LF glottal source + waveguide vocal tract choir (continuous, zero gasps)
 #   - Classic multi-oscillator synthesis preserved for genuinely electronic GM families
 #
 # Usage in any SPL instrument script:
@@ -21,7 +21,7 @@ use "gm-bank-ext"
 def gm_names()
   return [
     "Acoustic Grand Piano", "Bright Acoustic Piano", "Electric Grand Piano", "Honky-tonk Piano",
-    "Electric Piano 1", "Electric Piano 2", "Harpsichord", "Clavinet",
+    "Electric Piano 1", "Electric Piano 2", "Harpsichord", "Clav",
     "Celesta", "Glockenspiel", "Music Box", "Vibraphone",
     "Marimba", "Xylophone", "Tubular Bells", "Dulcimer",
     "Drawbar Organ", "Percussive Organ", "Rock Organ", "Church Organ",
@@ -93,7 +93,7 @@ def _gm_piano(sub, name)
     return i
   end
   if sub == 4
-    # Electric Piano 1 (Rhodes: soft felt hammer on steel tine/string + nonlinear magnetic pickup + chorus)
+    # Electric Piano 1 (a tine piano: soft felt hammer on steel tine/string + nonlinear magnetic pickup + chorus)
     part(i, "hm", "hammer", {K: 900000000, speed: 3.2}, [])
     part(i, "s", "string.pickup", {strike: 0.14, b1: 0.45, stiff: 0.04}, [])
     part(i, "pu", "pickup", {distance: 0.0028, resonance: 3200}, [])
@@ -107,7 +107,7 @@ def _gm_piano(sub, name)
     return i
   end
   if sub == 5
-    # Electric Piano 2 (Classic DX7 FM Electric Piano + chorus)
+    # Electric Piano 2 (classic six-operator FM electric piano + chorus)
     part(i, "b", "bus", {gain: 1}, [])
     part(i, "fm", "osc.fm", {ratio: 14, index: 2.6, indexDecay: 0.35, indexSus: 0.04, level: 0.8, attack: 0.001, decay: 1.5, sustain: 0.06, release: 0.25}, [])
     part(i, "sub", "osc.blep", {wave: 3, level: 0.38, attack: 0.002, decay: 1.3, sustain: 0.05, release: 0.25}, [])
@@ -135,7 +135,7 @@ def _gm_piano(sub, name)
     return i
   end
   if sub == 7
-    # Clavinet (real brass tangent striking and stopping the string + magnetic pickup)
+    # Clav (real brass tangent striking and stopping the string + magnetic pickup)
     part(i, "tg", "tangent", {stiffness: 350000, depth: 0.0014, speed: 0.9}, [])
     tuned(i, "s", "string.tangent", {listen: 0.15, "bridge cutoff": 9500, "nut loss": 0.25}, 1.027)
     part(i, "pu", "pickup", {distance: 0.0022, resonance: 4600}, [])
@@ -361,7 +361,7 @@ def _gm_organ(sub, name)
     control(i, "MUSETTE", "Detuned reed chorus", chMix, [move("ch", "mix", 0, 0.85, "linear")])
     return i
   end
-  # Drawbar Organ (16), Percussive Organ (17), Rock Organ (18): classic Hammond tonewheel synthesis
+  # Drawbar Organ (16), Percussive Organ (17), Rock Organ (18): classic tonewheel synthesis
   part(i, "b", "bus", {gain: 1}, [])
   let w1 = 3
   if sub == 2
@@ -383,7 +383,7 @@ def _gm_organ(sub, name)
   end
   play(i, ["o1", "o2", "o3"], [], 0.35, 1.0, 0.02)
   control(i, "TONE", "Organ drawbar tone", 0.55, [move("f", "cutoff", 500, 12000, "exp")])
-  control(i, "LESLIE", "Rotary chorus mix", 0.4, [move("ch", "mix", 0, 0.9, "linear")])
+  control(i, "ROTARY", "Rotary chorus mix", 0.4, [move("ch", "mix", 0, 0.9, "linear")])
   return i
 end
 
@@ -681,7 +681,7 @@ def _gm_ensemble(sub, name)
   end
   if sub == 4 or sub == 5
     # Choir Aahs (52) & Voice Oohs (53):
-    # True physical LF glottal source + Kelly-Lochbaum Story vocal tract + ensemble chorus!
+    # True physical LF glottal source + waveguide vocal tract + ensemble chorus!
     # Smooth, continuous, dead-on pitch across 4 octaves — ZERO stuttery gasps!
     let vow = "AA"
     let rd = 1.15

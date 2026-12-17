@@ -289,7 +289,7 @@ struct Duct : Part {
     // a bore: the round trip to the note (a quarter wave for a closed cylinder, a half for an open port or a complete
     // cone) as 2N sections and the end's delay, its fraction in the end's all-pass, one more sample of delay at the end
     // when the trip is odd. A flared bore (flare > 1, r(x) = r0 (1 + (flare - 1) x^flareCurve)) stays lossless at every
-    // Kelly-Lochbaum junction and unlocks conical reeds (all harmonics) and flared brass bells.
+    // scattering junction and unlocks conical reeds (all harmonics) and flared brass bells.
     void tune(double hz, End e) override {
         if (!tunable) return;
         double waveFrac = (e == End::Closed ? 0.5 : 1.0);

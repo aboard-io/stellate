@@ -1052,7 +1052,7 @@ function llmSpec() {
   const widgets = COMPONENTS.map(c => '- ' + c.kind + ': ' + c.about).join('\n');
   const params = PARAM_CATALOG.map(p => p.param + ' (' + p.scope + ')').join(', ');
   return [
-    '# STELLATE 88 STUDIO SDK — LIVE LLM SPECIFICATION (v2)',
+    'STELLATE 88 STUDIO SDK, described for a language model (v2)',
     'Write a complete musical experience in pure SPL using `use "sdk"` and `surface: "sdk"`.',
     'Output ONLY valid SPL code. Never use raw pixel coordinates; compose layouts declaratively.',
     '',
@@ -1442,7 +1442,7 @@ C.defs('studios', [
       Host.say('COPIED LIVE LLM SDK SPEC (' + COMPONENTS.length + ' WIDGETS, ' + PARAM_CATALOG.length + ' PARAMS) TO CLIPBOARD');
     } },
   { id: 'sdk.validate', args: {}, label: 'VALIDATE SDK', icon: 'check',
-    tip: 'Validate the current Studio Builder or SDK studio layout tree and show repair hints',
+    tip: 'Check the studio being built and show how to mend what is wrong',
     when: hasActiveSdk,
     whyNot: () => 'No SDK studio or builder open', gen: () => ({}),
     run: () => {

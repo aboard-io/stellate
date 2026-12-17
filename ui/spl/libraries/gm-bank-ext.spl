@@ -16,7 +16,7 @@ def _gm_reed_pipe(fam, sub, name)
     # Family 8: Reeds (64..71)
     if sub <= 3
       # Soprano (0), Alto (1), Tenor (2), Baritone (3) Saxophones:
-      # Beating single reed into passive conical Kelly-Lochbaum bore (flare 1.38..1.45, hi-Q) + flared bell!
+      # Beating single reed into passive conical waveguide bore (flare 1.38..1.45, hi-Q) + flared bell!
       let rad = 0.0075
       let fl = 1.40
       let bCut = 920

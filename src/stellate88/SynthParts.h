@@ -280,7 +280,7 @@ struct OscFm : Exciter {
 };
 
 // ---------------------------------------------------------------- Colored / Metallic Noise (Exciter)
-// color: 0=white, 1=pink, 2=brown, 3=TR-808 6-square metallic cluster (hi-hats, cymbals, cowbell)
+// color: 0=white, 1=pink, 2=brown, 3=a drum machine's 6-square metallic cluster (hi-hats, cymbals, cowbell)
 struct OscNoise : Exciter {
     double sr = 48000, hz = 440, color = 0, tone = 6000, hp = 40, level = 0.6, velSens = 0.7;
     double drive = 1, lpZ = 0, hpZ = 0, hpX = 0, b0 = 0, b1 = 0, b2 = 0, brown = 0;
@@ -322,7 +322,7 @@ struct OscNoise : Exciter {
         } else if (col == 2) { // Brown
             brown = std::clamp(brown * 0.985 + w * 0.12, -1.5, 1.5);
             x = brown * 1.4;
-        } else if (col == 3) { // 6 inharmonic square oscillators (TR-808 cymbal/hat cluster)
+        } else if (col == 3) { // 6 inharmonic square oscillators (a drum machine's cymbal/hat cluster)
             static constexpr double MF[6] = { 205.3, 304.4, 369.6, 522.7, 540.0, 800.0 };
             const double scale = std::clamp(tone / 6000.0, 0.35, 3.0);
             double s = 0;
@@ -360,7 +360,7 @@ struct OscNoise : Exciter {
 };
 
 // ---------------------------------------------------------------- Neural-DDSP Voice (Exciter)
-// Driven at 100 Hz by PlayerNet (ROLE_DDSP, ui/cards/ddsp-gm.bin) + zero-aliasing Chebyshev
+// Driven at 100 Hz by PlayerNet (ROLE_DDSP, ui/cards/ddsp-gm.bin) + zero-aliasing recurrence
 // harmonic bank + 3 formant resonances + colored noise residual. Works standalone or coupled
 // into any physical resonator!
 struct DdspExciter : Exciter {

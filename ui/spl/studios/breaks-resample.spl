@@ -1,6 +1,6 @@
 # @title Breaks & Resample
 # @icon studioDnb
-# @about Sculpt resonant basslines, drive diode filters and lock step accents against punchy breaks
+# @about Shape a resonant bassline and set its accents against a break
 use "room"
 
 let room = {

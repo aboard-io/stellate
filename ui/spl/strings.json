@@ -5608,6 +5608,14 @@
    "max": 180
   },
   {
+   "id": "39d5d07897",
+   "text": "Shape a resonant bassline and set its accents against a break",
+   "at": [
+    "studios/breaks-resample:3 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "39ee4de3d4",
    "text": "Complete 47-piece General MIDI Channel 10 Drum Kit (notes 35..81) built in BUILT v2.",
    "at": [
@@ -7196,14 +7204,6 @@
    ]
   },
   {
-   "id": "4c19042420",
-   "text": "Sculpt resonant basslines, drive diode filters and lock step accents against punchy breaks",
-   "at": [
-    "studios/breaks-resample:3 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "4c33d3ef4d",
    "text": "Make it squelch",
    "at": [
@@ -7906,14 +7906,6 @@
    "at": [
     "libraries/studio:58 map:title"
    ]
-  },
-  {
-   "id": "53c66f793a",
-   "text": "Surreal hybrid: resonant TB-303 acid saw/pulse coupled directly through a morphing physical vocal tract.",
-   "at": [
-    "instruments/talking-acid:2 @about"
-   ],
-   "max": 180
   },
   {
    "id": "53cfca9849",
@@ -9206,7 +9198,7 @@
    "id": "6253fe292f",
    "text": "A LOOP OF TAPE PAST FOUR PLAYBACK HEADS, A QUARTER OF IT APART; THE LAST HEAD RECORDED AGAIN",
    "at": [
-    "studios/tool-tape-loop:66 design.dsp about="
+    "studios/tool-tape-loop:70 design.dsp about="
    ]
   },
   {
@@ -9392,6 +9384,14 @@
    "at": [
     "studios/acid-line:75 step(goal)"
    ]
+  },
+  {
+   "id": "644045318e",
+   "text": "A bandstand for several players, with places on the stage, cues and a mixer",
+   "at": [
+    "studios/bandstand-live:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "644e8e16f3",
@@ -10743,14 +10743,6 @@
    ]
   },
   {
-   "id": "7149092f55",
-   "text": "Pure-SPL Bandstand and Multiuser OST Jam Stage with spatial positioning, live cues, and mix console.",
-   "at": [
-    "studios/bandstand-live:2 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "71538a5564",
    "text": "A synced oscillator swept by an envelope: the big cabinet's lead.",
    "at": [
@@ -11212,6 +11204,14 @@
     "pictures/tunnel:61 design.control label="
    ],
    "max": 16
+  },
+  {
+   "id": "75c738b4e2",
+   "text": "Surreal hybrid: resonant acid saw/pulse coupled directly through a morphing physical vocal tract.",
+   "at": [
+    "instruments/talking-acid:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "75cb53c072",
@@ -14221,14 +14221,6 @@
    ]
   },
   {
-   "id": "95d40f02aa",
-   "text": "Combine wavefolding, through-zero FM and low-pass gates to invent a surreal hybrid instrument",
-   "at": [
-    "studios/build-instrument:3 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "95de86429b",
    "text": "NOTES DROPPED WHERE THE DICE FALL UNDER CHANCE: NEVER ONE ON THE BEAT",
    "at": [
@@ -14429,7 +14421,7 @@
    "id": "9801110415",
    "text": "FOUR GRAINS AT ONCE FROM THE TRACK'S LAST SECONDS: THEIR SIZE, THEIR PITCH, HOW FAR BACK, AND HOW SCATTERED",
    "at": [
-    "studios/tool-grain-cloud:144 design.dsp about="
+    "studios/tool-grain-cloud:171 design.dsp about="
    ]
   },
   {
@@ -15959,6 +15951,14 @@
    "at": [
     "libraries/genre-room:462 step(ask)"
    ]
+  },
+  {
+   "id": "a7c8a62eb0",
+   "text": "Build a hybrid instrument from a wavefolder, FM and a low-pass gate",
+   "at": [
+    "studios/build-instrument:3 @about"
+   ],
+   "max": 180
   },
   {
    "id": "a7f39d19b1",

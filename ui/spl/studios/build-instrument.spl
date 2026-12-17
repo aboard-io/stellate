@@ -1,6 +1,6 @@
 # @title Build Instrument
 # @icon studioWest200
-# @about Combine wavefolding, through-zero FM and low-pass gates to invent a surreal hybrid instrument
+# @about Build a hybrid instrument from a wavefolder, FM and a low-pass gate
 use "room"
 
 let room = {

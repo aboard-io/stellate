@@ -1601,7 +1601,7 @@ C.defs('studios', [
     when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({ slot: 1 }),
     run: (c, a) => { switchSlot(a.slot | 0); } },
   { id: 'sdk.builder.llmConfig', args: { endpoint: 'str?', apiKey: 'str?', model: 'str?', preset: 'str?', open: 'int?' }, label: 'LLM SETUP', icon: 'pSetup',
-    tip: 'Configure optional BYOK or local Ollama LLM endpoint for live studio generation (stored only in browser localStorage)',
+    tip: 'Give a language model of your own. The setting stays in this browser',
     when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({}),
     run: (c, a) => {
       if (a.preset) {
