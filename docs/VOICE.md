@@ -633,3 +633,90 @@ What is next. Our rules are at 43 % where Fred, rules too, is at 10. The gap is 
 They want measured consonant-vowel transition tables from recorded speech: per consonant place, the F2 and F3 loci and
 their timing, the burst spectra, the liquids' F3. Usable sources are open speech corpora licensed CC BY or CC0, or
 public-domain recordings, used as measurement only, with derived numbers in the repo. Nothing was downloaded.
+
+## 7. Pass five: speech
+
+### 7.1 The yardstick, mended
+
+The yardstick of 6.2 had two faults of its own. A note sings a syllable, but the harness gave each word one note, so a
+word of two syllables pushed every later word a note late and the line's last words went unsung. And at 240 BPM (the
+rules' own lengths) the pattern was shorter than the render, so the sentence came round again. Now `sentences` gives
+each syllable its own note (split as the LYRIC pop-up splits it, OLD=1 the old way) and the pattern outlasts the
+render. A second set of 20 sentences, 126 words, none shared with the first (the scratchpad's heldout.txt), is scored
+with the same method. The macOS voices score 0.8 to 9.8 % on the first set and 0.8 to 4.8 % on the second.
+
+| render (bass and alto) | test set | held-out |
+|---|---|---|
+| pass four FLAT, the old harness | 41.4 % | 61.5 % |
+| pass four FLAT | 32.0 % | 44.4 % |
+| pass four SPOKEN | 36.5 % | 48.0 % |
+| now FLAT, the old harness | 23.3 % | 38.9 % |
+| now FLAT | 15.8 % | 24.6 % |
+| now SPOKEN | 15.0 % | 20.2 % |
+
+Single changes were judged with tenor and soprano added (four voices). The recogniser is nearly deterministic, but one
+voice's score moves 1 or 2 points with any small change, so a change under 1.5 on the four-voice mean is noise.
+
+### 7.2 R, L and W
+
+The cause was not the onset's level (R, L and W start within 3 dB of their vowel, as the references' do) but the noise.
+Speaking through the rules' tract, the singers' breath noise was still shaped as the vowel and stood 15 to 25 dB over the
+references' above 2 kHz in R, L and W, so a recogniser heard frication. Now the noise in each band follows the tract
+(Sung.h). R's errors went from 59 % to 25 %, L's from 41 % to 28 %. Worth 10 points on the test set and 7 on the
+held-out set (taken away again: 30.1 and 33.7).
+
+GLIDE is the pitch's glide, and at 0 it also made the formant transitions 12 ms. Spoken, the transitions are the rules'
+own (Klatt's 45 to 70 ms): worth another 6 and 7 points.
+
+### 7.3 Consonants
+
+Fricative levels against the vowel, measured in the same words against the references' median: SH -15.4 dB (references
+-10.3), CH -16 (-9.4), F and TH -19 (-15.5), S -14.2 (-12.6). Spoken, frication is raised by class (SPK_FRIC_SH, F, S),
+now SH -11, CH -11.8, S -13.3. A voiced fricative's voice was 6 dB under its vowel where the references' is 9 to 16:
+SPK_VFRIC takes it to their range. These are neutral on the recogniser and closer to the references.
+
+Voiced stops: after the release the vowel rose slowly, 10 dB down for 20 ms. The cause was the F1 transition's
+smoothstep, slow at the release. Spoken, a vowel leaves a consonant fastest at the release and reaches the next one
+fastest at its closure (an ease-out cubic). The voice bar's gain was switched, and it clicked: it now moves over 3 ms.
+Sample steps over 6 times their neighbours fell from 85 in 40 renders to 8 (pass four had 70, the references none).
+
+Not adopted, all neutral or worse: a quicker amplitude join (3 ms), more or less aspiration, a weaker voice bar,
+transitions 0.7 or 1.4 times the rules', F's flat bypass noise.
+
+### 7.4 Timing
+
+The rules' own word lengths scored worse (62 % against 50) mostly for the harness's two faults. Mended, they score 35
+and 41 %. What is left is rate: at 200 ms a syllable the consonants took their full time and the vowel went. Spoken, a
+syllable shorter than 270 ms has its consonants quicker, up to twice (SPK_SYL_MS, SPK_CONS_MAX). The rules' lengths now
+score 22.9 % and 30.2 %, and 110 BPM is unchanged. Speaking a whole phrase inside one held note was tried: each
+syllable at the rules' length with silence between scored 44 % against 32 %, so it is not offered.
+
+### 7.5 SPOKEN's tune
+
+The references' F0 over the test set's first six sentences: the default voice ranges 10 to 13 semitones, falls 4 to 6.6
+a second and ends 6.6 to 7.9 under its median. Fred ranges 7.5 to 9.4, falls 1.4 to 3.4 a second and ends 1.7 to 4.5
+under. Ralph ranges 5 to 8, falls 0.2 to 2.5 a second and ends anywhere from 1.7 under to 2.2 over. SPOKEN now accents only a content word's stressed syllable (a
+short list of function words is left out), 3 semitones, and falls 3.5 semitones a second for up to 2.5 s, then 4 at
+the end. Its contours measure 6 to 9 semitones, 3 to 4 a second, ending 3 to 4.7 under, inside the references' range.
+SPOKEN went from 4 points worse than FLAT to 1 to 4 better.
+
+### 7.6 Naturalness
+
+Spectral distance per class, 1/3 octaves from 200 Hz to 6.3 kHz, level-matched, against the references' mean (each
+reference against the other two in brackets): stops 9.4 dB (6.8 to 10.5), fricatives 7.4 (6.5 to 11.2), liquids and
+glides 7.9 (5.9 to 9.3), vowels 10.3 (7.8 to 13). Pass four: 8.3, 7.4, 8.7, 9.9. Level jumps over 6 dB in 10 ms: 14
+a second, the references 14 to 19 (one 98).
+
+### 7.7 What is measured, from the literature, chosen
+
+Measured here: every WER and F0 figure, the fricative levels and SPK_FRIC_*, SPK_VFRIC, the noise through the tract,
+transK 1, SPK_SYL_MS and SPK_CONS_MAX (from three tried), SPK_DECL and SPK_ACC (fitted to the references, then the
+recogniser). From the literature: the targets and the rules' durations (Klatt 1980), the function words. Chosen: the
+ease shapes, the 3 ms voice bar, SPK_DECL_S.
+
+### 7.8 Still wrong
+
+G is misheard 59 to 69 % (as D, or lost), F as S 48 % (its noise centred at 5.5 kHz, the references' 3.4 to 4.6), M
+30 to 40 %, EY dropped. The soprano is far behind (57 % and 71 %): its harmonics are too sparse for the formants to
+read. The next step wants per-place CV transitions (F2 loci and their timing, as Sussman's locus equations give them),
+G's burst, F's noise shaped lower, and for high voices the formants read from the harmonics they have.

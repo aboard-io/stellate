@@ -1,6 +1,7 @@
 // The ISD-88 voice: four operators of nine types in one of twelve algorithms, the filter (Filter.h: zero-delay
 // feedback in every mode), the DAC (bits and rate), glide and accent. Rev B's parts are in their own files:
 // Filter.h, Antialias.h (ADAA drive, 2x FM feedback, the crush's pre-filter, PD's edges), VoiceCard.h (tolerances).
+#include <cctype>
 #include "VoiceDsp.h"
 #include "Vintage.h"
 #include "Dests.h"
@@ -235,6 +236,20 @@ const Patch& Engine::primeVoice(Voice& v, const Patch& base, int t) {
 }
 
 // what a singing voice reads as a note starts (spec section 21)
+// English's function words (articles, pronouns, prepositions, auxiliaries, conjunctions): SPOKEN's tune leaves them
+// unaccented, as speech does
+static bool functionWord(const std::string& w0) {
+    static const char* const FW[] = { "a", "an", "the", "of", "to", "in", "on", "at", "by", "for", "with", "from", "and",
+        "or", "but", "as", "is", "am", "are", "was", "were", "be", "been", "has", "have", "had", "do", "does", "did", "will",
+        "would", "can", "could", "shall", "should", "may", "might", "must", "i", "me", "my", "you", "your", "he", "him",
+        "his", "she", "her", "it", "its", "we", "us", "our", "they", "them", "their", "this", "that", "these", "those",
+        "some", "all", "no", "not", "so", "if", "than", "then", "up", "out", "into", "over", "under" };
+    std::string w;
+    for (char ch : w0) if (std::isalpha(static_cast<unsigned char>(ch))) w += char(std::tolower(static_cast<unsigned char>(ch)));
+    for (const char* f : FW) if (w == f) return true;
+    return false;
+}
+
 static void choirSetup(ChoirSetup& cs, const Op& o, const Patch& P, int note, const Song& song, float vel, bool phrase, float lenMs) {
     cs.singers = o.choir;
     cs.harmony = o.harmony;
@@ -517,11 +532,13 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     if (voiceOp >= 0) {
         v.nsegs = 0;
         const char* word = "ah";
+        const Word* sw = nullptr; // (the syllable sung: its stress and its word, for SPOKEN's tune)
         if (sayAll) {
             for (const auto& g : tr.allSegs) if (v.nsegs < maxSegs) v.segs[v.nsegs++] = g;
             word = tr.words.empty() ? "ah" : tr.words[0].word.c_str();
         } else {
             const Word* wd = sungWord(cur->song, rt, t);
+            sw = wd;
             if (wd != nullptr && !wd->segs.empty()) {
                 for (const auto& g : wd->segs) if (v.nsegs < maxSegs) v.segs[v.nsegs++] = g;
                 word = wd->word.c_str();
@@ -543,6 +560,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
             ChoirSetup cs;
             choirSetup(cs, o, P, note, cur->song, float(vel) / 127.f, (flags & NOTE_PHRASE) != 0, rt.nextLen * 15 / std::max(1.f, float(bpm)) * 1000);
             cs.seed = rnd(t);
+            if (sw != nullptr) { cs.stress = sw->stress; cs.content = !functionWord(sw->whole.empty() ? sw->word : sw->whole); }
             v.choirs[i].start(v.segs, v.nsegs, v.hold, v.released, cs, sr);
         }
         v.spOn = true;
@@ -627,6 +645,7 @@ void Engine::retarget(Voice& v, int note, int vel, const Patch& P, int flags, bo
                 ChoirSetup cs;
                 choirSetup(cs, o, P, note, cur->song, float(vel) / 127.f, false, rt.nextLen * 15 / std::max(1.f, float(bpm)) * 1000);
                 cs.seed = rnd(v.t);
+                if (wd != nullptr && !melisma) { cs.stress = wd->stress; cs.content = !functionWord(wd->whole.empty() ? wd->word : wd->whole); }
                 v.choirs[vo].start(v.segs, v.nsegs, v.hold, false, cs, sr);
             }
             std::snprintf(st.speechWord, sizeof st.speechWord, "%s", wd != nullptr ? wd->word.c_str() : "-");

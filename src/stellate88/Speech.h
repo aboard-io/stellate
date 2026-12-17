@@ -160,6 +160,7 @@ struct Singer {
     float sungLvPh = 0, vibDepthNow = 0; int sungType = 1; // (SUNG's level swing: its phase this note; the vibrato's depth now, semitones; the table's type)
     float sungBr = 0; // (SUNG's breathiness now: its vibrato's depth follows)
     bool sungBar = false; // (a voiced stop's closure now)
+    float sungBarK = 1;   // (its voice bar's gain, spoken: followed over 3 ms)
     float sungPk = 0, sungTail = 0, sungBurstRise = 0; bool sungArmed = false; // (SUNG's breath after a note, its burst's rise) // (the voicing of the vowel before a sonorant: its drop is the measured murmur's)
 };
 
@@ -181,6 +182,8 @@ struct ChoirSetup {
     bool phrase = false; // a note after a rest: BREATH SYNC breathes in first
     int style = SS_CLASSICAL; // STYLE (SingStyle)
     float lenMs = 0;     // the note's written length (ms; 0: not known, a live note)
+    int stress = -1;     // the syllable's stress (1 primary, 2 secondary, 0 none; -1 not known)
+    bool content = true; // its word a content word (a noun, verb, adjective ...), not "the", "of", "to": SPOKEN accents it
 };
 
 // what the singers do now: read every control block from the voice's patch (moved by routes and lanes)
@@ -269,7 +272,7 @@ private:
     int n = 1, type = VT_TENOR;
     bool buzz = false, unvoiced = false; // (the voice's: ROBOT's steady buzz, WHISPER's breath unvoiced)
     double sr = 48000, frameLen = 480, frameAt = 0, ageMs = 0, noteMs = 0;
-    float sungPkK = 0.99993f, sungTailK = 0.998f; // (SUNG's: the voice's recent level, the breath after a note's decay, a sample)
+    float sungPkK = 0.99993f, sungTailK = 0.998f, sungBarA = 0.007f; // (SUNG's: the voice's recent level, the breath after a note's decay, a sample)
     float stepMs = 10, transK = 1, cons = 1, breath = 0, jitter = 0.01f, shimmer = 0.06f, gain = 1;
     float vibD = 1, vibR = 1, wobble = 0; // the voice type's vibrato (depth, rate) and wobble
     float press = 0, growlT = 0, whistleT = 0, flip = 0, cubeReg = 0; bool snap = false; // the new voices' (Model.h)
@@ -286,7 +289,7 @@ private:
     bool classicT = false;  // BASS, TENOR, ALTO, SOPRANO (the measured fits; the characters as they were)
     float leadMs = 0;       // the word's consonants before its first vowel, as sung
     bool spoken = false;    // STYLE FLAT or SPOKEN: speech (docs/VOICE.md 6)
-    int spkWord = 0;        // (SPOKEN: the words since the phrase began, and this word's accent, semitones)
+    float spkAge = 0;       // (SPOKEN: ms since the phrase began, and this syllable's accent, semitones)
     float spkAcc = 0;
     float ringT = 0, rdT = 1, effRdT = 1.3f, upT = 0.55f, downT = 0.8f, prepT = 1, onsetT = 1, driftT = 1, wanderT = 1, zetaT = 0.7f, swoopNow = 0;
     float agcPw = 0, agcK = 0;
