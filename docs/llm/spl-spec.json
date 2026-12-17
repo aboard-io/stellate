@@ -763,8 +763,8 @@
     },
     "gm-bank": {
       "uses": [
-        "gm-bank-ext",
-        "instrument"
+        "instrument",
+        "gm-bank-ext"
       ],
       "exports": [
         "_b",

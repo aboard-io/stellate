@@ -248,7 +248,7 @@ struct Board : Part {
 // branches (a nose, tone holes, a register hole), each a short ladder of its own whose far end is open, closed or
 // in between, joined by a three-way junction (normalised: S = 2 sqrt(Y Y^T) / sum Y - I, orthogonal).
 struct Duct : Part {
-    static constexpr int MAXS = 200, MAXB = 8, MAXBS = 24;
+    static constexpr int MAXS = 440, MAXB = 8, MAXBS = 24;
     int N = 24;
     double sr = 48000, g = 0.999, endGain = 0.97, endFc = 4000, minA = 1e-7;
     bool closedEnd = false;
@@ -272,7 +272,7 @@ struct Duct : Part {
     bool tunable = false; // a bore (tuned by the note: its length) or a duct of a set length (not)
     bool lengthLive = true; // (a set length followed as a control moves it; a tract keeps its own)
     double lenSeen = -1;
-    double radius = 0.0075, length = 0.2;
+    double radius = 0.0075, length = 0.2, flare = 1.0, flareCurve = 1.0;
     void prepare(double s) override {
         sr = s;
         if (!tunable) N = std::max(4, std::min(MAXS, int(std::lround(length * sr / C_AIR))));
@@ -286,16 +286,47 @@ struct Duct : Part {
         for (auto& b : br) for (int k = 0; k < MAXBS; ++k) b.fo[k] = b.bo[k] = b.nf[k] = b.nb[k] = 0;
         pin = eP = flowPrev = extra = 0; endF.lp = endF.z = 0;
     }
-    // a bore: the round trip to the note (a quarter wave for a closed port, a half for an open one) as 2N sections
-    // and the end's delay, its fraction in the end's all-pass, one more sample of delay at the end when the trip is odd
+    // a bore: the round trip to the note (a quarter wave for a closed cylinder, a half for an open port or a complete
+    // cone) as 2N sections and the end's delay, its fraction in the end's all-pass, one more sample of delay at the end
+    // when the trip is odd. A flared bore (flare > 1, r(x) = r0 (1 + (flare - 1) x^flareCurve)) stays lossless at every
+    // Kelly-Lochbaum junction and unlocks conical reeds (all harmonics) and flared brass bells.
     void tune(double hz, End e) override {
         if (!tunable) return;
-        const double trip = sr / hz / (e == End::Closed ? 2 : 1);
+        double waveFrac = (e == End::Closed ? 0.5 : 1.0);
+        if (e == End::Closed && std::fabs(flare - 1.0) > 1e-6) {
+            // Exact truncated-cone fundamental: tan(u) = -u / (fEff - 1), u in (pi/2, pi) for flare > 1
+            const double fEff = 1.0 + (flare - 1.0) / std::max(0.5, flareCurve);
+            if (fEff > 1.001) {
+                double lo = 0.5 * PI + 1e-6, hi = PI - 1e-6;
+                for (int it = 0; it < 28; ++it) {
+                    const double mid = 0.5 * (lo + hi);
+                    if (std::tan(mid) + mid / (fEff - 1.0) < 0.0) lo = mid; else hi = mid;
+                }
+                waveFrac = 0.5 * (lo + hi) / PI;
+            } else if (fEff < 0.999) {
+                double lo = 1e-4, hi = 0.5 * PI - 1e-6;
+                for (int it = 0; it < 28; ++it) {
+                    const double mid = 0.5 * (lo + hi);
+                    if (std::tan(mid) + mid / (fEff - 1.0) < 0.0) hi = mid; else lo = mid;
+                }
+                waveFrac = 0.5 * (lo + hi) / PI;
+            }
+        }
+        const double trip = (sr / hz) * waveFrac;
         const int L = endF.fit(endGain, endFc, trip, 2 * PI * hz / sr, sr);
         endF.sign = closedEnd ? 1 : -1;
         N = std::max(2, std::min(MAXS, L / 2));
         useExtra = (L & 1) != 0;
-        for (int k = 0; k < N; ++k) A[k] = PI * radius * radius;
+        if (std::fabs(flare - 1.0) <= 1e-6) {
+            for (int k = 0; k < N; ++k) A[k] = PI * radius * radius;
+        } else {
+            const double denom = std::max(1.0, double(N - 1));
+            for (int k = 0; k < N; ++k) {
+                const double x = double(k) / denom;
+                const double rk = radius * std::max(0.25, 1.0 + (flare - 1.0) * std::pow(x, flareCurve));
+                A[k] = PI * rk * rk;
+            }
+        }
         clearWaves();
     }
     int addBranch(int at, int n, double area, bool open) {
@@ -403,7 +434,8 @@ struct Duct : Part {
         p[0] = { "radius", "m", 0.002, 0.05, &radius }; p[1] = { "wall loss", "", 0.98, 1, &g };
         p[2] = { "end loss", "", 0, 1, &endGain }; p[3] = { "end cutoff", "Hz", 300, 12000, &endFc };
         p[4] = { "length", "m", 0.02, 2, &length };
-        return 5;
+        p[5] = { "flare", "x r0", 0.5, 10.0, &flare }; p[6] = { "flare curve", "", 0.5, 4.0, &flareCurve };
+        return 7;
     }
 };
 

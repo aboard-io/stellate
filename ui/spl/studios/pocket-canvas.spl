@@ -1,0 +1,66 @@
+# @title POCKET CANVAS
+# @about Pure-SPL port of Pocket Play: touch harp strings, song-writing chord pads, XY tone orb, and chord lane.
+# @icon studioWest
+use "sdk"
+
+let room = {
+  title: "POCKET CANVAS",
+  surface: "sdk",
+  keep_song: true,
+  track: 1,
+  state: { last: "I" },
+  layout: split_vw([
+    jam_bar(),
+    split_hw([
+      panel_col("POCKET HARP & CHORDS · {state.last}", "mO", canvas_view("POCKET CANVAS", [
+        draw_text(0.03, 0.06, "HARP STRINGS (SCALE-LOCKED {key} {scale})", "amber"),
+        # 7 scale-locked touch harp strings across top half
+        pad_rect(0.04, 0.14, 0.11, 0.36, "1", "amber", act_scale(1, 0, 4, 102)),
+        pad_rect(0.17, 0.14, 0.11, 0.36, "2", "play", act_scale(1, 1, 4, 100)),
+        pad_rect(0.30, 0.14, 0.11, 0.36, "3", "mB", act_scale(1, 2, 4, 100)),
+        pad_rect(0.43, 0.14, 0.11, 0.36, "4", "mP", act_scale(1, 3, 4, 100)),
+        pad_rect(0.56, 0.14, 0.11, 0.36, "5", "mO", act_scale(1, 4, 4, 102)),
+        pad_rect(0.69, 0.14, 0.11, 0.36, "6", "mG", act_scale(1, 5, 4, 98)),
+        pad_rect(0.82, 0.14, 0.14, 0.36, "8", "amber", act_scale(1, 7, 4, 104)),
+
+        # 4 expressive chord pads that BOTH audition AND append to song progression
+        draw_text(0.03, 0.56, "CHORD PADS (PLAY + WRITE TO PROGRESSION)", "play"),
+        pad_circle(0.16, 0.78, 0.12, "I", "amber", act_all([
+          act_set("last", "I"),
+          act_chord(1, [60, 64, 67], 98),
+          act_write_chord(0, 0, "maj")
+        ])),
+        pad_circle(0.39, 0.78, 0.12, "V", "mB", act_all([
+          act_set("last", "V"),
+          act_chord(1, [67, 71, 74], 98),
+          act_write_chord(0, 4, "maj")
+        ])),
+        pad_circle(0.62, 0.78, 0.12, "vi", "mP", act_all([
+          act_set("last", "vi"),
+          act_chord(1, [57, 60, 64], 96),
+          act_write_chord(0, 5, "min")
+        ])),
+        pad_circle(0.85, 0.78, 0.12, "IV", "play", act_all([
+          act_set("last", "IV"),
+          act_chord(1, [65, 69, 72], 98),
+          act_write_chord(0, 3, "maj")
+        ])),
+        drag_dot(track_knob(1, "cutoff", "FILTER"), track_knob(1, "send", "SPACE"), "TONE", "amber")
+      ])),
+      split_vw([
+        panel_col("PROGRESSION & VOICES", "amber", split_vw([chord_lane(0), chord_voices(0)], [1, 4])),
+        panel_col("FILTER SWEEP", "mB", auto_lane(track_knob(1, "cutoff", "FILTER")))
+      ], [3, 2])
+    ], [3, 2])
+  ], [1, 13]),
+  automation: [
+    auto_curve(track_knob(1, "cutoff", "FILTER"), [pt(0, 0.45, "smooth"), pt(4, 0.85, "exp"), pt(8, 0.55, "linear")])
+  ],
+  reactions: [
+    on_note(1, track_knob(1, "send", "SPACE"), 0.58)
+  ],
+  lesson: [
+    sdk_step("Strum any harp string or chord pad", "Tap 1-8 to play in scale, or tap I / V / vi / IV to write chords", {played: true}),
+    sdk_step("Build a 4-chord progression", "Each chord pad appends a real chord to your song progression", {chords: 4})
+  ]
+}

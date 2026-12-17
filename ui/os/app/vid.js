@@ -817,6 +817,34 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
     get: (c, a) => 1 + vid.pixDesigns(c.s, 'WIPE').findIndex(([k]) => k === vid.get(c.s, a.ch | 0, 'wprog')), opts: c => [{ label: 'NONE', tip: 'A cue with ITS OWN wipe cuts' }].concat(vid.pixDesigns(c.s, 'WIPE').map(([, p]) => ({ label: p.name, tip: p.about || p.name }))),
     gen: (c, r) => { const l = vid.pixDesigns(c.s, 'WIPE'); return l.length ? { ch: rnd(r, 4), value: rnd(r, l.length + 1) } : null; },
     run: (c, a) => { const l = vid.pixDesigns(c.s, 'WIPE'), e = (a.value | 0) > 0 ? l[Math.min(l.length, a.value | 0) - 1] : null; return vid.ops(c.s, a.ch | 0, 'wprog', e ? e[0] : -1); } },
+  { id: 'vid.social', args: { format: 'str' }, label: (c, a) => String(a.format || 'OFF').toUpperCase(), noIcon: 'a format',
+    tip: 'Frame preview for YouTube (16:9), Reels/Shorts (9:16), or Square (1:1)',
+    when: (c, a) => ['OFF', '16:9', '9:16', '1:1'].includes(String(a.format || '').toUpperCase()),
+    on: (c, a) => (/** @type {any} */ (vid.ui()).social || 'OFF') === String(a.format || '').toUpperCase(),
+    gen: () => ({ format: '9:16' }),
+    run: (c, a) => {
+      const f = String(a.format || 'OFF').toUpperCase();
+      /** @type {any} */ (vid.ui()).social = f;
+      Host.say(f === 'OFF' ? 'Social crop guide off' : 'Social frame: ' + (f === '16:9' ? '16:9 YouTube' : f === '9:16' ? '9:16 Reels / Shorts' : '1:1 Square'));
+      if (f === '16:9' && !vid.of(c.s).wide) C.exec('vid.wide', { value: 1 });
+      return [];
+    } },
+  { id: 'vid.titleCard', args: {}, label: 'TITLE CARD', icon: 'vidType',
+    tip: 'Overlay song title, key, and BPM inside the social video frame',
+    when: () => true, on: () => !!(/** @type {any} */ (vid.ui()).titleCard), gen: () => ({}),
+    run: () => {
+      const ui = /** @type {any} */ (vid.ui());
+      ui.titleCard = ui.titleCard ? 0 : 1;
+      Host.say(ui.titleCard ? 'Video title card overlay on' : 'Video title card overlay off');
+    } },
+  { id: 'vid.snapshot', args: {}, label: 'SNAPSHOT PNG', short: 'SNAPSHOT', icon: 'save',
+    tip: 'Save a framed PNG cover image for YouTube, Reels, or album art',
+    when: () => true, gen: () => ({}),
+    run: () => {
+      const v = /** @type {any} */ (vid);
+      if (typeof v.snapshot === 'function') v.snapshot();
+      else Host.say('Social snapshot is available in browser preview');
+    } },
 ])));
 A.vidParts = { vid, barField, rnd, CH, NV, chGen, nth, flip, choice, cueGen, cueChoice, NUMS, SLOTS, clipText, libText, slotName, selects, bind, CHCOL };
 })();

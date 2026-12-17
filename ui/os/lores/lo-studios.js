@@ -12,8 +12,9 @@ const btn = (/** @type {string} */ cmd, /** @type {any} */ args, /** @type {stri
 /** a piece: its script opened at THE CONSOLE (open studios/NAME), the console shown */
 const piece = (/** @type {string} */ file) => { C.exec('console.line', { value: 'open studios/' + file }); C.exec('lo.card', { card: 'console' }); };
 const cards=A.editorStudios.filter(c=>c.id!=='loss');
+const playCards = () => /** @type {any[]} */ (/** @type {any} */ (A).playStudios || []);
 LO.openStudio=id=>{
-  if (!A.editorStudios.some(c=>c.id===id)) return;
+  if (!A.editorStudios.some(c=>c.id===id) && !playCards().some(c=>c.id===id)) return;
   if (id==='loss') {
     LO.go('looper');
     if (!U.looper.loss) C.exec('loss.view');
@@ -116,6 +117,10 @@ function surface(spec, st) {
   const BARS = any(LO).djBars;
   const own = any(LO).roomSurfaces && any(LO).roomSurfaces[spec.surface]; if (own) return own(spec, st); // (a room surface with a LO-RES file of its own: lo-dnb.js, lo-melody.js)
   if (any(LO).roomRows && any(LO).roomRows[spec.surface]) return any(LO).roomRows[spec.surface](spec, st, { B, live }); // (a surface with a file of its own: TAPE, lo-tape.js)
+  if (spec.surface === 'sdk') {
+    const sdkRows = any(V).SDK && spec.layout ? any(V).SDK.toLoRows(spec.layout, { id: String(U.room.id || 'sdk'), pfx: 'lo.sdk' }) : [];
+    return { rows: sdkRows, mine: [play('room.play', A.playing()), { cmd: 'room.copy', label: 'EDIT SPL' }], start: '' };
+  }
   if (spec.surface === 'mix') {
     const k = A.roomMixControl(); if (!k) return { rows, mine: [], start: '' };
     rows.push({ h: 34, wide: true, draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => LO.bar('lo.rm.fader', x, y, w, h, { cmd: 'room.mix.set', args: {}, get: () => Math.round(k.get()), set: (/** @type {number} */ v) => C.exec('room.mix.set', { value: v }), min: k.min, max: k.max, def: 0, step: 1, mid: k.what === 'pan',
@@ -215,8 +220,13 @@ function surface(spec, st) {
   if (k > 0) mine.push({ cmd: 'room.back', label: 'BACK' });
   if (!g) return { rows: [{ text: 'THE CANTUS IS BEING WRITTEN', col: 'g5' }], mine, start: '' };
   const praised = !!U.room.praise && Date.now() - U.room.praised < 5000; // (the line about how it goes first: the grid may scroll)
-  rows.push({ text: g.demo ? 'WATCH AND LISTEN: THE EXAMPLE, ONCE ROUND' : praised ? 'GOOD JOB. ' + U.room.praise : g.have + ' OF ' + g.need + ' BARS GOOD. ' + g.say, col: g.demo ? 'g5' : praised || g.ok ? 'plusDk' : g.issue ? 'recDk' : 'ink' });
-  rows.push(fuxRow(g), { h: 30, row: [B('course.place', { s: fux.sel, n: fuxStep(g, 1) }, 'NOTE UP', 'up', { disabled: g.demo || fuxStep(g, 1) < 0 }), B('course.place', { s: fux.sel, n: fuxStep(g, -1) }, 'NOTE DOWN', 'down', { disabled: g.demo || fuxStep(g, -1) < 0 })] });
+  rows.push({ text: g.demo ? 'WATCH AND LISTEN: THE EXAMPLE, ONCE ROUND' : praised ? 'GOOD JOB. ' + U.room.praise : g.have + ' OF ' + g.need + ' BARS GOOD. ' + g.say, col: g.demo ? 'g5' : praised || g.ok ? 'plusDk' : g.issue || (g.coach && g.coach.deadEnd) ? 'recDk' : 'ink' });
+  const coachRow = [B('room.coach', {}, 'COACH: ' + String(U.room.coach || 'guide').toUpperCase(), 'mCOURSE', { on: (U.room.coach || 'guide') !== 'off', col: 'mG', ink: 'black' })];
+  if (C.when('room.hearFix', {})) coachRow.push(B('room.hearFix', {}, 'HEAR FIX', 'speaker'));
+  if (g.coach && g.coach.deadEnd && g.coach.backtrack) coachRow.push(B('room.backtrack', {}, 'BACKTRACK B' + g.coach.backtrack.unit, 'undo', { on: true, col: 'amber', ink: 'ink' }));
+  rows.push(fuxRow(g),
+    { h: 30, row: [B('course.place', { s: fux.sel, n: fuxStep(g, 1) }, 'NOTE UP', 'up', { disabled: g.demo || fuxStep(g, 1) < 0 }), B('course.place', { s: fux.sel, n: fuxStep(g, -1) }, 'NOTE DOWN', 'down', { disabled: g.demo || fuxStep(g, -1) < 0 })] },
+    { h: 30, row: coachRow });
   return { rows, mine, start: '' };
 }
 
@@ -235,6 +245,10 @@ const fuxRow = g => { const RH = 3, H = g.rows.length * RH;
     g.cols.forEach((/** @type {any} */ c, /** @type {number} */ u) => { const bx = Math.round(X(c.s)), bw = Math.round(X(c.s + c.l)) - bx, b = g.bars[u];
       G.fill(bx + 1, y, bw - 1, H, b.ok ? 'plusDk' : b.tag ? 'recDk' : u % 2 ? 'g2' : 'g3'); if (b.ok || b.tag) G.fill(bx + 2, y + 1, bw - 3, H - 2, u % 2 ? 'g2' : 'g3');
       for (const sl of c.slots) if (sl > c.s) G.fill(Math.round(X(sl)), y, 1, H, 'g5'); });
+    if (!g.demo && g.coach && g.coach.showGhosts && g.coach.at >= 0) {
+      const gx2 = X(g.coach.at), gw2 = X(Math.min(g.end, g.coach.at + g.grain)) - gx2;
+      for (const gh of g.coach.ghosts) if (gh.status === 'viable' && g.rows.includes(gh.n)) G.fill(gx2 + 2, Y(gh.n), Math.max(2, gw2 - 4), RH, 'plusDk');
+    }
     if (!g.demo && g.slots.includes(fux.sel)) { const nx = X(fux.sel), nw = X(Math.min(g.end, fux.sel + g.grain)) - nx; G.frame(nx + 1, y, nw - 2, H, 'white'); }
     for (const q of g.cf) G.frame(X(q.s) + 1, Y(q.n), X(q.s + q.l) - X(q.s) - 2, RH, 'paper');
     for (const q of g.cp) G.fill(X(q.s) + 1, Y(q.n), X(q.s + q.l) - X(q.s) - 2, RH, bad.has(q.s) ? 'rec' : g.demo ? 'mB' : 'amber');
@@ -264,13 +278,17 @@ function room(r, p) {
   const sentence = (say, col) => { say = LO.touchWords(say); const big = G.wrap(say, w - 4, 'title'), font = big.length <= 3 ? 'title' : 'small', lines = font === 'title' ? big : G.wrap(say, w - 4, 'small').slice(0, 6), lh = font === 'title' ? 18 : 12;
     rows.push({ h: lines.length * lh + 2, draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ ww) => lines.forEach((l, i) => K.elide('lo.rm.say' + i, x + 2, y + lh / 2 + i * lh, ww - 4, l, col, font)) }); };
   let btns = /** @type {any[]} */ ([]);
-  if (!cp && U.room.lesson) { // a flowing lesson: the music on, one thing to do, how far it has got, GOOD when it is done
+  if (!steps.length) {
+    s.rows.forEach(x => rows.push(x));
+    btns = s.mine;
+  } else if (!cp && U.room.lesson) { // a flowing lesson: the music on, one thing to do, how far it has got, GOOD when it is done
     const show = ph === 'show', sc = fin || show ? null : A.roomScore();
     if (s.lead && !fin) s.rows.forEach(x => rows.push(x));
     rows.push({ head: fin ? 'THAT IS ' + spec.title : (k + 1) + ' OF ' + steps.length + ' · ' + String(st.goal).toUpperCase() });
     sentence(fin ? 'Keep playing, or start again from the first step.' : show ? (U.room.said || 'Watch and listen.') : String(st.ask || ''), show ? 'g5' : 'ink');
     if (sc) rows.push({ text: sc.text, col: sc.ok ? 'plusDk' : 'recDk' });
     if (U.room.praise) rows.push({ text: 'GOOD. ' + U.room.praise, col: 'plusDk' });
+    else if (!fin && !show) { const hint = any(A).roomCoachHint && any(A).roomCoachHint(); if (hint) rows.push({ text: LO.touchWords(hint), col: 'select' }); }
     if (!s.lead || fin) s.rows.forEach(x => rows.push(x));
     if (s.hint) rows.push({ text: LO.touchWords(s.hint), col: s.hintCol || 'recDk' });
     if (fin) btns = [{ cmd: 'room.step', args: { k: 0 }, label: 'START AGAIN' }, { cmd: 'room.leave', label: 'LEAVE', primary: true }];
@@ -307,15 +325,273 @@ function room(r, p) {
   if (btns.length) { const cs = K.cols(b.x + 2, b.w - 4, btns.map(() => '1fr'), 2); btns.forEach((q, i) => LO.btn('lo.rm.b' + i, cs[i][0], b.y + b.h - 27, cs[i][1], 26, Object.assign({ icon: null, args: {} }, q, { label: G.fit(q.label, cs[i][1] - 6, 'small') }))); }
 }
 
-LO.add({ key: 'studios', name: 'STUDIOS', icon: 'folder', tab: 'more', hi: 'studios', tip: 'Open a studio: a lesson, a tool to try on the selected track',
-  covers: ['room.*', 'course.place', 'dnb.*', 'tape.*', 'lo.melody.*', 'lo.sheet'],
+/** Touch-friendly LO-RES renderer for the 5 Play Studios @param {string} id @returns {any[]} */
+function playStudioRows(id) {
+  const api = /** @type {any} */ (A).playState;
+  if (!api) return [];
+  api.ensurePlayReady(id);
+  const ps = api.data, H = window.S88Chords, rows = /** @type {any[]} */ ([]);
+  rows.push({ row: [btn('lo.view', { page: 'studios', v: 'play' }, 'PLAY STUDIOS', 'left', { tip: 'Back to Play Studios' }),
+    btn(A.playing() ? 'transport.stop' : 'transport.loop', {}, A.playing() ? 'STOP' : 'PLAY', A.playing() ? 'stop' : 'play', { primary: !A.playing() })] });
+  if (id === 'solar') {
+    const chs = api.ensureChords(), ch = chs[ps.solar.chordIdx % chs.length], chName = H.name(ch, M.song);
+    api.tickSolar(K.now());
+    rows.push({ head: 'SOLAR SYSTEM · ' + chName });
+    rows.push({ h: 120, draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => {
+      G.fill(x, y, w, h, 'ink');
+      const cx = x + w / 2, cy = y + h / 2, maxR = Math.min(w, h) * 0.44, sunR = 16;
+      G.line(cx, cy - maxR, cx, cy - sunR, 'amber', 2);
+      for (const pl of ps.solar.planets) {
+        const tr = M.song.tracks[pl.t]; if (!tr) continue;
+        const r = sunR + 10 + (maxR - sunR - 12) * pl.radius, pa = pl.angle - Math.PI / 2;
+        G.ring(cx, cy, r, 'g4', 1);
+        G.disc(cx + Math.cos(pa) * r, cy + Math.sin(pa) * r, 5, tr.mute ? 'g5' : G.TRACK[pl.t % 8]);
+      }
+      G.disc(cx, cy, sunR, 'amber');
+      K.elide('lo.ps.sunl', cx - sunR, cy, sunR * 2, chName, 'black', 'small', 'center');
+      K.region(x, y, w, h, { id: 'lo.ps.solcv', cursor: 'finger', cmd: 'play.solarChord', args: { dir: 1 }, tip: 'Tap to advance the Sun chord',
+        click: () => C.exec('play.solarChord', { dir: 1 }) });
+    } });
+    rows.push({ row: [btn('play.solarChord', { dir: -1 }, 'PREV CHORD', null), btn('play.solarChord', { dir: 1 }, 'NEXT CHORD', null)] });
+    rows.push(btn('play.solarCommit', {}, 'COMMIT TO SONG', 'ok', { primary: true }));
+    for (const pl of ps.solar.planets) {
+      const tr = M.song.tracks[pl.t]; if (!tr) continue;
+      rows.push({ row: [
+        btn('play.solarOrbit', { t: pl.t, radius: pl.radius > 0.6 ? 0.32 : pl.radius + 0.18 }, tr.name.slice(0, 9) + ' · ' + pl.steps, null, { col: G.TRACK[pl.t % 8] }),
+        btn('track.mute', { t: pl.t }, tr.mute ? 'OFF' : 'ON', null, { on: !tr.mute, col: tr.mute ? 'rec' : 'play' }),
+      ] });
+    }
+    return rows;
+  }
+  if (id === 'bandstand') {
+    const bd = ps.band;
+    rows.push({ head: 'THE BANDSTAND · ' + bd.cue });
+    rows.push({ row: ['POCKET', 'BREAK', 'SWELL'].map(c => btn('play.stageCue', { cue: c }, c, null, { on: bd.cue === c, col: c === 'BREAK' ? 'rec' : 'play' })) });
+    rows.push({ row: ['SOLO', 'FILL'].map(c => btn('play.stageCue', { cue: c }, c, null, { on: bd.cue === c, col: 'amber', ink: 'ink' })) });
+    M.song.tracks.slice(0, 6).forEach((tr, t) => {
+      const pos = api.stageCoord(t), en = tr.mute ? 0 : (bd.energy[t] != null ? bd.energy[t] : 2);
+      rows.push({ row: [
+        btn('play.stagePos', { t, x: pos.x > 0.3 ? -0.6 : pos.x + 0.45, y: pos.y }, tr.name.slice(0, 9) + ' P' + pos.pan, null, { col: G.TRACK[t % 8] }),
+        btn('play.stageEnergy', { t }, api.ENERGY_NAMES[en], null, { on: en === 3, col: en === 0 ? 'rec' : 'amber' }),
+      ] });
+    });
+    return rows;
+  }
+  if (id === 'garden') {
+    const gd = ps.garden;
+    api.tickGarden(K.now());
+    rows.push({ head: 'SOUND GARDEN · ' + gd.weather });
+    rows.push({ h: 112, draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => {
+      G.fill(x, y, w, h, 'ink');
+      for (const p of gd.plants) G.disc(x + p.x * w, y + p.y * h, 5, p.kind === 'REED' ? 'mG' : 'amber');
+      for (const f of gd.flies) G.disc(x + f.x * w, y + f.y * h, 3, 'white');
+      K.region(x, y, w, h, { id: 'lo.ps.gdcv', cursor: 'finger', cmd: 'play.gardenTool', args: { tool: gd.tool }, tip: 'Tap terrain to plant ' + gd.tool,
+        click: (mx, my) => api.gardenTap((mx - x) / w, (my - y) / h) });
+    } });
+    rows.push({ row: ['STONE', 'REED', 'FIREFLY', 'ERASE'].map(t => btn('play.gardenTool', { tool: t }, t, null, { on: gd.tool === t, col: t === 'ERASE' ? 'rec' : 'mG' })) });
+    rows.push({ row: api.WEATHERS.map((/** @type {{ id: string, label: string }} */ w) => btn('play.gardenWeather', { preset: w.id }, w.label, null, { on: gd.weather === w.id, col: 'amber', ink: 'ink' })) });
+    rows.push({ row: [btn('play.gardenCapture', {}, 'CAPTURE LOOP', 'rec', { col: 'rec' }), btn('play.gardenClear', {}, 'REPLANT', 'new')] });
+    return rows;
+  }
+  if (id === 'storyboard') {
+    const sb = ps.story, chs = api.ensureChords();
+    rows.push({ head: 'STORYBOARD' });
+    sb.cards.forEach((cd, k) => {
+      const chName = H.name(chs[k % chs.length], M.song);
+      rows.push(btn('play.storySelect', { k }, (k + 1) + ' ' + cd.title + ' · ' + chName, null, { on: sb.sel === k, col: 'amber', ink: 'ink', align: 'left' }));
+      rows.push({ text: cd.caption, col: 'g5' });
+      rows.push({ row: ['BRIGHTER', 'DARKER', 'TWIST'].map(m => btn('play.storyMood', { k, mood: m }, m, null)) });
+    });
+    rows.push({ row: [btn('play.storyCaption', { k: sb.sel }, 'EDIT CAPTION', 'pencil'), btn('play.storyWrite', {}, 'WRITE TO SONG', 'ok', { primary: true })] });
+    return rows;
+  }
+  if (id === 'jam') {
+    const jam = /** @type {any} */ (A).jam, st = jam ? jam.state : { connected: false, room: 'STELLATE-1', name: 'YOU', status: 'OFFLINE' };
+    const peers = jam ? jam.peersList() : [];
+    rows.push({ head: 'JAM ROOM · ' + st.room + ' (' + st.status + ')' });
+    rows.push({ text: (peers.length + 1) + ' player(s) · ' + st.name, col: st.connected ? 'plusDk' : 'g5' });
+    rows.push({ row: [
+      st.connected ? btn('jam.leave', {}, 'LEAVE JAM', 'stop', { col: 'rec' }) : btn('jam.join', {}, 'START JAM', 'pBand', { primary: true }),
+      btn('jam.name', {}, 'SET NAME', 'pencil'),
+    ] });
+    if (st.connected) rows.push({ row: [btn('jam.sync', {}, 'SYNC SONG', 'ok'), btn('jam.syncPlay', {}, A.playing() ? 'SYNC STOP' : 'SYNC PLAY', 'play', { col: 'amber', ink: 'ink' })] });
+    rows.push({ h: 48, draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => {
+      G.fill(x, y, w, h, 'ink');
+      const cw = w / 8;
+      for (let i = 0; i < 8; ++i) {
+        const kx = Math.round(x + i * cw), kw = Math.round(x + (i + 1) * cw) - kx, midi = api.scaleMidi(i, 4);
+        G.fill(kx + 1, y + 2, Math.max(2, kw - 2), h - 4, i === 0 || i === 7 ? 'amber' : 'g3');
+        K.elide('lo.jam.k' + i, kx, y + h / 2, kw, H.noteName(midi, M.song), i === 0 || i === 7 ? 'black' : 'white', 'small', 'center');
+      }
+      K.region(x, y, w, h, { id: 'lo.jam.strip', cursor: 'finger', cmd: 'keys.play', args: { n: api.scaleMidi(0, 4), tap: true },
+        tip: 'Tap notes to broadcast live to everyone in the Jam Room',
+        down: mx => { const idx = Math.max(0, Math.min(7, Math.floor((mx - x) / cw))); api.playNote(U.track, api.scaleMidi(idx, 4), 104, 300); } });
+    } });
+    rows.push({ row: [btn('jam.offer', {}, 'P2P INVITE', 'link'), btn('jam.accept', {}, 'PASTE CODE', 'import'), btn('jam.join', { mode: 'relay' }, 'RELAY', 'pBand')] });
+    return rows;
+  }
+  if (id === 'subway') {
+    const swSt = ps.subway, sts = api.SUBWAY_STATIONS;
+    rows.push({ head: 'HARMONIC SUBWAY · ' + swSt.line });
+    rows.push({ row: api.SUBWAY_LINES.map((/** @type {{ id: string, col: Colour }} */ l) => btn('play.subwayLine', { line: l.id }, l.id, null, { on: swSt.line === l.id, col: l.col, ink: 'black' })) });
+    for (let i = 0; i < sts.length; i += 4) {
+      const slice = sts.slice(i, i + 4).map((/** @type {{ id: number, ch: Chord }} */ s) => btn('play.subwayStop', { i: s.id }, H.name(s.ch, M.song), null, { on: swSt.route.includes(s.id), col: 'amber', ink: 'ink' }));
+      rows.push({ row: slice });
+    }
+    rows.push({ row: [btn('play.subwayCommit', {}, 'COMMIT ROUTE', 'ok', { primary: true }), btn('play.subwayClear', {}, 'CLEAR', 'del')] });
+    return rows;
+  }
+  if (id === 'duet') {
+    const dt = ps.duet;
+    rows.push({ head: 'CALL & RESPONSE · ' + dt.style });
+    rows.push({ row: [0, 1, 2, 3].map(d => btn('play.duetNote', { deg: d }, H.noteName(api.scaleMidi(d, 4), M.song), null)) });
+    rows.push({ row: [4, 5, 6, 7].map(d => btn('play.duetNote', { deg: d }, H.noteName(api.scaleMidi(d, 4), M.song), null)) });
+    rows.push({ row: api.DUET_STYLES.map((/** @type {string} */ s) => btn('play.duetStyle', { style: s }, s, null, { on: dt.style === s, col: 'plus', ink: 'black' })) });
+    rows.push({ row: [btn('play.duetAnswer', {}, 'ANSWER ME', 'play', { primary: true }), btn('play.duetKeep', {}, 'KEEP DUET', 'ok'), btn('play.duetClear', {}, 'NEW', 'new')] });
+    return rows;
+  }
+  // pocket
+  const pk = ps.pocket, pitches = api.pocketPitches();
+  rows.push({ head: 'POCKET PLAY · ' + pk.mode });
+  rows.push({ row: ['HARP', 'RIBBON', 'PADS'].map(m => btn('play.pocketMode', { mode: m }, m, null, { on: pk.mode === m, col: 'amber', ink: 'ink' })) });
+  rows.push({ h: 96, draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => {
+    G.fill(x, y, w, h, 'ink');
+    const n = Math.max(1, Math.min(8, pitches.length)), cw = w / n;
+    for (let i = 0; i < n; ++i) {
+      const sx = Math.round(x + i * cw), sw = Math.round(x + (i + 1) * cw) - sx;
+      G.fill(sx + 1, y + 2, Math.max(2, sw - 2), h - 4, pk.activeIdx === i ? 'amber' : 'g3');
+      K.elide('lo.ps.pk' + i, sx, y + h / 2, sw, H.noteName(pitches[i], M.song), pk.activeIdx === i ? 'black' : 'white', 'small', 'center');
+    }
+    K.region(x, y, w, h, { id: 'lo.ps.pkcv', cursor: 'finger', cmd: 'keys.play', args: { n: pk.lastMidi, tap: true }, tip: 'Tap or drag across to play in key',
+      down: (mx, my) => api.pocketPlay(Math.floor((mx - x) / cw), (my - y) / Math.max(1, h)),
+      move: (mx, my) => { if (K.drag) api.pocketPlay(Math.floor((mx - x) / cw), (my - y) / Math.max(1, h)); } });
+  } });
+  rows.push({ row: [btn('play.pocketOct', { d: -1 }, 'OCT -', 'left'), btn('play.pocketOct', { d: 1 }, 'OCT +', 'right'), btn('transport.rec', {}, 'REC', 'rec', { col: 'rec' })] });
+  rows.push({ row: api.POCKET_VOICES.slice(0, 3).map((/** @type {{ id: string, label: string }} */ v) => btn('play.pocketVoice', { preset: v.id }, v.label, null, { on: pk.voice === v.id, col: 'amber', ink: 'ink' })) });
+  rows.push({ row: api.POCKET_VOICES.slice(3, 6).map((/** @type {{ id: string, label: string }} */ v) => btn('play.pocketVoice', { preset: v.id }, v.label, null, { on: pk.voice === v.id, col: 'amber', ink: 'ink' })) });
+  return rows;
+}
+
+LO.add({ key: 'studios', name: 'STUDIOS', icon: 'folder', tab: 'more', hi: 'studios', tip: 'Open a studio: a play surface, lesson, or tool on the selected track',
+  covers: ['room.*', 'course.place', 'dnb.*', 'tape.*', 'lo.melody.*', 'lo.sheet', 'play.*', 'jam.*', 'sdk.*'],
   views: [{key:'cards',name:'ALL',covers:['studio.put','studio.keys']},
-    ...cards.map(({id,title,icon,about})=>({key:id,name:title,icon,tip:about}))],
+    {key:'play',name:'PLAY',icon:'piano',tip:'Playable composing and jamming studios'},
+    ...cards.map(({id,title,icon,about})=>({key:id,name:title,icon,tip:about})),
+    ...playCards().map(({id,title,icon,about})=>({key:id,name:title,icon,tip:about,linked:true,parent:'play'}))],
   draw(r, p) {
+    const B0 = any(A).sdkBuilder;
+    if (B0 && B0.state.active) {
+      const st = B0.state;
+      const b = LO.header(r, p, { title: 'BUILDER · ' + st.title });
+      /** @type {any[]} */ const brows = [
+        { row: [
+          btn('sdk.builder.mode', { mode: st.mode === 'code' ? 'design' : 'code' }, st.mode === 'code' ? 'DESIGN' : 'CODE', 'studyCode', { primary: st.mode === 'code' }),
+          btn('sdk.builder.mode', { mode: st.mode === 'live' ? 'design' : 'live' }, st.mode === 'live' ? 'DESIGN' : 'LIVE', 'play', { primary: st.mode === 'live' }),
+          btn('sdk.builder.save', {}, 'RUN', 'check', { primary: st.mode === 'design' }),
+          btn('sdk.builder.close', {}, 'LEAVE', 'left'),
+        ] },
+      ];
+      if (st.mode === 'live') {
+        const liveRows = any(V).SDK ? any(V).SDK.toLoRows(st.tree, { id: 'lo-builder', pfx: 'lo.sb.live' }) : [];
+        LO.form('lo.sdk.builder.live', b, brows.concat(liveRows));
+        return;
+      }
+      if (st.mode === 'code') {
+        const hasIssues = st.codeIssues && st.codeIssues.length > 0;
+        const diag = st.codeError
+          ? 'ERR: ' + st.codeError
+          : (hasIssues ? st.codeIssues.length + ' ISSUE(S): ' + st.codeIssues[0].message : 'OK · 0 ERRORS · LIVE PREVIEW SYNCED');
+        brows.push(
+          { row: [
+            btn('sdk.builder.slot', { slot: 0 }, st.slot === 0 ? '[A]' : 'A', null, { on: st.slot === 0, col: 'amber', ink: 'ink' }),
+            btn('sdk.builder.slot', { slot: 1 }, st.slot === 1 ? '[B]' : 'B', null, { on: st.slot === 1, col: 'amber', ink: 'ink' }),
+            btn('sdk.builder.slot', { slot: 2 }, st.slot === 2 ? '[C]' : 'C', null, { on: st.slot === 2, col: 'amber', ink: 'ink' }),
+            btn('sdk.builder.refine', { idea: 'add tape delay and mixer' }, '+TAPE', null),
+          ] },
+          { row: [
+            btn('sdk.builder.generate', { idea: 'dub tonnetz with tape delay and mixer' }, 'GEN DUB', null, { primary: true }),
+            btn('sdk.builder.generate', { idea: 'cellular game of life with vinyl lofi' }, 'GEN LIFE', null),
+            btn('sdk.builder.generate', { idea: 'acid pendulum with drive and filter sweep' }, 'GEN ACID', null),
+          ] },
+          { row: [
+            btn('sdk.builder.codeApply', {}, 'APPLY', null, { primary: true }),
+            btn('sdk.builder.autofix', {}, 'AUTO-FIX', null, { col: hasIssues ? 'amber' : undefined, ink: hasIssues ? 'ink' : undefined }),
+            btn('sdk.builder.prompt', {}, 'PROMPT', null),
+            btn('sdk.builder.paste', {}, 'PASTE', null),
+          ] },
+          { text: diag, col: st.codeError ? 'rec' : (hasIssues ? 'amberDk' : 'play') },
+        );
+        const liveRows = any(V).SDK ? any(V).SDK.toLoRows(st.tree, { id: 'lo-builder-code', pfx: 'lo.sb.code' }) : [];
+        LO.form('lo.sdk.builder.code', b, brows.concat(liveRows));
+        return;
+      }
+      brows.push({ row: [
+        btn('sdk.builder.undo', {}, 'UNDO', 'left'),
+        btn('sdk.builder.template', { name: st.title.includes('TONNETZ') ? 'PENDULUM' : st.title.includes('PENDULUM') ? 'CHIP' : st.title.includes('CHIP') ? 'STAGE' : st.title.includes('STAGE') ? 'HARMONY' : 'TONNETZ' }, 'TEMPLATE', 'new'),
+        btn('sdk.builder.openSpl', {}, 'VIEW SPL', 'studyCode'),
+      ] });
+      const leaves = B0.flattenLeaves();
+      brows.push({ head: 'WIDGET STACK (' + leaves.length + ')' });
+      leaves.forEach((/** @type {any} */ lf, /** @type {number} */ i) => {
+        const nd = lf.node;
+        const hasTrack = ['note_editor', 'synth_face', 'chip_macros', 'rack', 'keyboard'].includes(nd.kind);
+        const tIdx = hasTrack ? Math.max(0, Math.min(M.song.tracks.length - 1, nd.track | 0)) : 0;
+        const rowLbl = hasTrack && M.song.tracks[tIdx]
+          ? lf.label.slice(0, 12) + ' · T' + (tIdx + 1)
+          : lf.label.slice(0, 18);
+        brows.push({ row: [
+          btn('sdk.builder', {}, rowLbl, null, {
+            on: st.sel === lf.panelPath, col: 'amber', ink: 'ink',
+            click: () => {
+              st.sel = lf.panelPath;
+              if (hasTrack) B0.setProp(lf.panelPath, 'track', (tIdx + 1) % M.song.tracks.length);
+            },
+          }),
+          { w: 34, btn: { cmd: 'sdk.builder', args: {}, label: 'UP', icon: null, click: () => B0.swapLeaf(i, -1) } },
+          { w: 34, btn: { cmd: 'sdk.builder', args: {}, label: 'DN', icon: null, click: () => B0.swapLeaf(i, 1) } },
+          { w: 34, btn: { cmd: 'sdk.builder.delete', args: { path: lf.panelPath }, label: 'X', icon: null, col: 'rec' } },
+        ] });
+      });
+      brows.push({ head: 'ADD TYPED WIDGET' });
+      const addList = B0.PALETTE.filter((/** @type {any} */ it) => it.cat === st.cat);
+      brows.push({ row: B0.CATEGORIES.map((/** @type {{ id: string, label: string }} */ c0) => btn('sdk.builder', {}, c0.label, null, {
+        on: st.cat === c0.id, col: 'amber', ink: 'ink', click: () => { st.cat = c0.id; },
+      })) });
+      for (let i = 0; i < addList.length; i += 2) {
+        brows.push({ row: addList.slice(i, i + 2).map((/** @type {any} */ it) => btn('sdk.builder.add', { kind: it.kind }, '+ ' + it.label, null)) });
+      }
+      LO.form('lo.sdk.builder', b, brows);
+      return;
+    }
     if (A.room && A.room()) return room(r, p);
-    const b = LO.header(r, p, { title: 'THE STUDIOS' }), tr = M.song.tracks[U.track];
-    /** @type {any[]} */ const rows = [];
     const view=LO.viewOf('studios'), all=view==='cards';
+    const playMeta = playCards().find(q => q.id === view);
+    if (playMeta) {
+      const b = LO.header(r, p, { title: playMeta.title });
+      LO.form('lo.studios.' + view, b, playStudioRows(playMeta.id));
+      return;
+    }
+    if (view === 'play') {
+      const b = LO.header(r, p, { title: 'PLAY STUDIOS' });
+      /** @type {any[]} */ const prows = [{ head: 'PLAYABLE STUDIOS' }];
+      playCards().forEach(c => {
+        prows.push(btn('lo.view', { page: 'studios', v: c.id }, c.title, G.hasIcon(c.icon) ? c.icon : null, { tip: c.about, align: 'left' }));
+        prows.push({ text: c.about, col: 'g5' });
+      });
+      LO.form('lo.studios.play', b, prows);
+      return;
+    }
+    const b = LO.header(r, p, { title: 'STELLATE STUDIOS' }), tr = M.song.tracks[U.track];
+    /** @type {any[]} */ const rows = [];
+    if (all) {
+      rows.push(
+        { row: [btn('studio.open', { name: 'daw' }, 'STELLATE 88 DAW', 'pPattern', { primary: true, tip: 'Boot the flagship 8-track workstation' }),
+          btn('lo.view', { page: 'studios', v: 'play' }, 'PLAY STUDIOS', 'piano', { col: 'play', ink: 'ink', tip: 'Open all 8 playable composing studios' })] },
+        { row: [btn('sdk.builder', {}, 'STUDIO BUILDER', 'pDesign', { col: 'amber', ink: 'ink', tip: 'Build a custom studio visually from typed SDK widgets' }),
+          btn('lo.card', { card: 'design' }, 'BUILD IN SPL', 'studyCode', { tip: 'Build instruments, effects, and studios in SPL' })] },
+        { row: [btn('lo.view', { page: 'studios', v: 'jam' }, 'JAM ROOM', 'pBand', { tip: 'Jam live with friends across devices' })] }
+      );
+    }
     if (all && A.roomTiles) { // the rooms: a lesson each (what is done of it beside its name); the decks, a page of their own
       const tiles = A.roomTiles().filter(t => t.kind === 'room').map(t => { const done = A.roomProgress(t.id); return btn('room.open', { name: t.id }, t.title + (done ? ' · ' + done : ''), G.hasIcon(t.icon) ? t.icon : null, { tip: t.about || 'Open a studio' }); });
       if (LO.page('dj')) tiles.push(btn('lo.card', { card: 'dj' }, 'DJ DECKS', 'clipSpin', { tip: 'Two decks and a mixer' }));

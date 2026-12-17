@@ -13,12 +13,12 @@ const G = window.S88G, K = window.S88K, V = window.S88V, A = window.S88App, C = 
 const L = window.S88L, Doc = window.S88Doc, O = window.S88Ops, D = window.S88D, Host = window.S88Host;
 const clamp = Host.clamp, VA = /** @type {any} */ (V), AA = /** @type {any} */ (A);
 
-/** which kind of surface each studio is @type {Record<string, 'loop' | 'tool' | 'loss'>} */
-const KIND = { acid: 'loop', pulse: 'loop', tape: 'tool', osc: 'tool', grains: 'tool', loss: 'loss' };
+/** which kind of surface each studio is @type {Record<string, 'loop' | 'tool' | 'loss' | 'play'>} */
+const KIND = { acid: 'loop', pulse: 'loop', tape: 'tool', osc: 'tool', grains: 'tool', loss: 'loss', solar: 'play', bandstand: 'play', garden: 'play', storyboard: 'play', pocket: 'play', jam: 'play', subway: 'play', duet: 'play' };
 /** a tool studio's piece: the song it opens on @type {Record<string, string>} */
 const PIECE = { tape: 'tape-study', osc: 'oscillator-study', grains: 'grain-study' };
 /** where OPEN IN EDITOR goes @type {Record<string, string>} */
-const EDITOR = { loop: 'notes', tool: 'mix', loss: 'looper' };
+const EDITOR = { loop: 'notes', tool: 'mix', loss: 'looper', play: 'notes' };
 /** what to do first, a sentence a studio @type {Record<string, string>} */
 const SAY = {
   acid: 'Press PLAY. Click a step to add or take away a hit. Drag a note up or down.',
@@ -33,13 +33,21 @@ VA.toolStudio = { on: () => !!S.id, id: () => S.id, draw };
 AA.toolStudio = () => S.id;
 
 // ======================================================================= opening, leaving
-const kindOf = (/** @type {string} */ id) => KIND[id] || (id === 'dj-decks' ? 'dj' : '');
+const kindOf = (/** @type {string} */ id) => KIND[id] || (id === 'dj-decks' ? 'dj' : id === 'daw' ? 'daw' : '');
 /** @param {string} id @param {boolean} fresh */
 async function open(id, fresh) {
   const tile = A.roomTiles().find(t => t.id === id); if (!tile) return;
+  if (id === 'daw') {
+    if (U.room.id) C.exec('room.leave');
+    if (S.id) { stopAll(); keepTake(); Object.assign(S, { id: '', title: '', prev: null, spec: null }); }
+    if (U.lo.on) VA.lo.go('notes');
+    else C.exec('go.notes');
+    if (V.boot && V.boot.launchDawSplash) V.boot.launchDawSplash(!!fresh);
+    return;
+  }
   if (U.lo.on) { // (LO-RES: its own way, the phone player or the STUDIOS card)
     if (tile.kind === 'loop') { const src = await L.fetchText('spl/studios/' + id + '.spl'); if (src && Host.openStudio) Host.openStudio((await A.readStudio(src)).title, src); }
-    else if (tile.kind === 'editor') VA.lo.openStudio(id);
+    else if (tile.kind === 'editor' || tile.kind === 'play') VA.lo.openStudio(id);
     else if (tile.page) C.exec('go.' + tile.page);
     return;
   }
@@ -51,14 +59,15 @@ async function open(id, fresh) {
   S.busy++;
   try {
     S.spec = kind === 'loop' ? await A.readStudio(await L.fetchText('spl/studios/' + id + '.spl')) : null;
-    if (kind !== 'loss' && !fresh && takes[id]) A.setSong(takes[id], undefined, { label: tile.title });
+    if (kind === 'play') { if (AA.playState) AA.playState.ensurePlayReady(id); }
+    else if (kind !== 'loss' && !fresh && takes[id]) A.setSong(takes[id], undefined, { label: tile.title });
     else if (kind === 'loop') await buildLoop(S.spec);
     else if (kind === 'tool') { const r = await A.splRun(await L.fetchText('spl/studios/' + PIECE[id] + '.spl')); if (!r.ok) throw Error(PIECE[id] + ', line ' + r.line + ': ' + r.error); }
     else lossSends();
-    A.resetHistory();
+    if (kind !== 'play') A.resetHistory();
   } finally { S.busy--; }
   Object.assign(S, { id, title: tile.title, icon: tile.icon, prev });
-  A.selectTrack(kind === 'loop' ? firstVoice() : kind === 'tool' ? Math.max(0, M.song.tracks.findIndex(t => A.inserts(t).length)) : 0);
+  if (kind !== 'play') A.selectTrack(kind === 'loop' ? firstVoice() : kind === 'tool' ? Math.max(0, M.song.tracks.findIndex(t => A.inserts(t).length)) : 0);
   U.mix.slot = 0;
   C.exec('go.studios');
 }
@@ -90,7 +99,7 @@ function djReady() {
   const dj = AA.dj; if (!dj) return;
   ['HOUSE', 'TECHNO'].forEach((g, k) => { if (dj.deck(k).state === 'EMPTY' || !dj.deck(k).name) C.exec('dj.load', { deck: k, genre: g }); });
 }
-const keepTake = () => { if (S.id && KIND[S.id] !== 'loss') takes[S.id] = JSON.stringify(M.song); };
+const keepTake = () => { if (S.id && KIND[S.id] !== 'loss' && KIND[S.id] !== 'play') takes[S.id] = JSON.stringify(M.song); };
 function stopAll() {
   if (A.playing()) C.exec('transport.stop');
   if (S.id === 'loss' && C.can('loss.stopAll', {})) C.exec('loss.stopAll');
@@ -101,7 +110,12 @@ function leave(keep) {
   const prev = S.prev, id = S.id;
   stopAll(); keepTake();
   Object.assign(S, { id: '', title: '', prev: null, spec: null });
-  if (keep) { C.exec('go.' + EDITOR[KIND[id]]); if (id === 'loss' && !U.looper.loss) C.exec('loss.view'); return; }
+  if (keep) {
+    const meta = KIND[id] === 'play' ? (AA.playStudios || []).find((/** @type {{ id: string }} */ q) => q.id === id) : null;
+    C.exec('go.' + ((meta && meta.editor) || EDITOR[KIND[id]]));
+    if (id === 'loss' && !U.looper.loss) C.exec('loss.view');
+    return;
+  }
   if (prev) A.setSong(prev, undefined, { label: 'YOUR SONG' });
   C.exec('go.studios');
 }
@@ -116,7 +130,7 @@ C.defs('studios', [
   { id: 'studio.keep', args: {}, label: 'OPEN IN EDITOR', icon: 'pencil', tip: 'Keep this studio\'s song and work on it with every tool',
     when: () => !!S.id, whyNot: () => 'No studio open', gen: () => ({}), run: () => { leave(true); } },
   { id: 'studio.fresh', args: {}, label: 'START FRESH', icon: 'new', tip: 'Build the studio anew from its first pattern',
-    when: () => !!S.id && KIND[S.id] !== 'loss' && !S.busy, whyNot: () => 'No studio with a song of its own open', gen: () => ({}),
+    when: () => !!S.id && KIND[S.id] !== 'loss' && KIND[S.id] !== 'play' && !S.busy, whyNot: () => 'No studio with a song of its own open', gen: () => ({}),
     run: async () => { const id = S.id; delete takes[id]; S.id = ''; await open(id, true); return null; } }
 ]);
 
@@ -124,12 +138,20 @@ C.defs('studios', [
 /** @param {Rect} r */
 function draw(r) {
   const kind = KIND[S.id];
-  const c = V.header(r, S.title, S.icon, { actions: [{ id: 'studio.keepBtn', cmd: 'studio.keep', label: 'OPEN IN EDITOR' },
-    kind !== 'loss' && { id: 'studio.freshBtn', cmd: 'studio.fresh', label: 'START FRESH' }, { id: 'studio.leaveBtn', cmd: 'studio.leave', label: 'LEAVE' }] });
+  const c = V.header(r, S.title, S.icon, { actions: [
+    kind === 'play' && { id: 'studio.builderBtn', cmd: 'sdk.builder', args: { fromPlay: S.id }, label: 'EDIT IN BUILDER' },
+    { id: 'studio.keepBtn', cmd: 'studio.keep', label: 'OPEN IN EDITOR' },
+    kind !== 'loss' && kind !== 'play' && { id: 'studio.freshBtn', cmd: 'studio.fresh', label: 'START FRESH' },
+    { id: 'studio.leaveBtn', cmd: 'studio.leave', label: 'LEAVE' }] });
   V.spot = r;
   G.fill(c.x, c.y - 6, c.w, c.h + 6, 'desk');
   if (S.busy) { K.elide('stu.wait', c.x, c.y + c.h / 2, c.w, 'SETTING UP THE STUDIO', 'white', 'title', 'center'); return; }
   const side = 236, x = c.x + 8, y = c.y + 2, w = c.w - 16 - side - 8, h = c.h - 26;
+  if (kind === 'play' && VA.playStudio) {
+    VA.playStudio.draw(S.id, x, y, w, h, x + w + 8, side);
+    K.elide('stu.say', x, c.y + c.h - 10, c.w - 16, VA.playStudio.say(S.id), 'g12', 'ui');
+    return;
+  }
   if (kind === 'loop') loopSurface(x, y, w, h);
   else if (kind === 'tool') toolSurface(x, y, w, h);
   else lossSurface(x, y, w, h);

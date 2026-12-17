@@ -163,7 +163,8 @@ LO.step = d => {
 
 // ======================================================================= the transport: always at the top
 function transport() {
-  G.fill(0, 0, W, TOP - 1, 'face'); G.fill(0, 0, W, 1, 'faceHi'); G.fill(0, TOP - 1, W, 1, 'black');
+  const sm = G.look === 'smooth';
+  G.fill(0, 0, W, TOP - 1, sm ? 'mBar' : 'face'); G.fill(0, 0, W, 1, sm ? 'mBorder' : 'faceHi'); G.fill(0, TOP - 1, W, 1, sm ? 'mBorder' : 'black');
   const y = 1, h = 26, f = K.flow(2, y, 2), T = M.transport || {}, st = V.chart();
   LO.btn('lo.t.play', f.take(30), y, 30, h, { cmd: 'transport.play', solidOn: true, label: '', col: 'play', ink: 'ink' });
   if (!lo().sheet && LO.tutorial(2,TABY,W-64,h)) {
@@ -204,17 +205,24 @@ function transport() {
 
 // ======================================================================= the tab bar: icons, at the bottom (where a thumb is)
 function tabBar() {
-  G.fill(0, TABY - 1, W, H - TABY + 1, 'g3'); G.fill(0, TABY - 1, W, 1, 'black');
+  const sm = G.look === 'smooth';
+  G.fill(0, TABY - 1, W, H - TABY + 1, sm ? 'mBar' : 'g3'); G.fill(0, TABY - 1, W, 1, sm ? 'mBorder' : 'black');
   // (a tab: its icon, then its name beside it, at the size of every other word. Each is as wide as its name asks, and
   // what is left over is shared out: five of equal width would not hold ARRANGE at 320)
   const l = lo(), need = TABS.map(T => 16 + 3 + Math.ceil(G.tw(T.name, 'small'))), spare = Math.max(0, W - need.reduce((a, n) => a + n, 0));
   let x = 0;
   TABS.forEach((T, i) => {
     const x1 = i === TABS.length - 1 ? W : Math.round(x + need[i] + spare / TABS.length), w = x1 - x, on = l.tab === T.key && !l.sheet, id = 'lo.tab.' + T.key, ix = x + Math.round((w - need[i]) / 2);
-    if (on) { G.fill(x, TABY - 1, w - 1, H - TABY + 1, 'g13'); G.fill(x, H - 1, w - 1, 1, 'white'); G.fill(x + w - 1, TABY, 1, H - TABY, 'black'); }
-    else K.bevel3(x + 2, TABY + 2, w - 4, H - TABY - 3, K.isDrag(id), 'g11');
-    G.icon(T.icon, ix, TABY + 6, on ? 'ink' : 'g3', on ? 'amber' : null, 16);
-    K.label(id + '.l', ix + 19, TABY + 14, need[i] - 19, T.name, on ? 'ink' : 'g3', 'small');
+    if (sm) {
+      if (on) { G.fill(x, TABY, w, H - TABY, 'mPanelHi'); G.fill(x + 4, TABY, w - 8, 2, 'mAccent'); }
+      G.icon(T.icon, ix, TABY + 6, on ? 'mInk' : 'mMuted', on ? 'mAccent' : null, 16);
+      K.label(id + '.l', ix + 19, TABY + 14, need[i] - 19, T.name, on ? 'mInk' : 'mMuted', 'small');
+    } else {
+      if (on) { G.fill(x, TABY - 1, w - 1, H - TABY + 1, 'g13'); G.fill(x, H - 1, w - 1, 1, 'white'); G.fill(x + w - 1, TABY, 1, H - TABY, 'black'); }
+      else K.bevel3(x + 2, TABY + 2, w - 4, H - TABY - 3, K.isDrag(id), 'g11');
+      G.icon(T.icon, ix, TABY + 6, on ? 'ink' : 'g3', on ? 'amber' : null, 16);
+      K.label(id + '.l', ix + 19, TABY + 14, need[i] - 19, T.name, on ? 'ink' : 'g3', 'small');
+    }
     K.region(x, TABY, w, H - TABY, { id, cursor: 'finger', cmd: 'lo.tab', args: { tab: T.key }, tip: C.tipOf('lo.tab', { tab: T.key }), click: () => C.exec('lo.tab', { tab: T.key }) });
     x = x1;
   });
@@ -235,9 +243,11 @@ LO.header = (r, p, o0 = {}) => {
   if (p.views && p.views.length > 1) {
     // (a linked view: reached from a button of another, not a tab. The tabs are of one width where that holds every
     // name; where it does not, each is as wide as its name asks: MIX's six at 320)
-    const vs = p.views.filter(v => !v.linked), cur = LO.viewOf(p.key), need = vs.map(v => Math.ceil(G.tw(v.name, 'small')) + (v.icon ? 17 : 0) + 6), eq = K.cols(cx, x + w - cx, vs.map(v => v.w || '1fr'), 2);
+    const vs = p.views.filter(v => !v.linked), cur = LO.viewOf(p.key);
+    const vDrop = vs.some(v => !!v.icon) && vs.some(v => !v.icon);
+    const need = vs.map(v => Math.ceil(G.tw(v.name, 'small')) + (!vDrop && v.icon ? 17 : 0) + 6), eq = K.cols(cx, x + w - cx, vs.map(v => v.w || '1fr'), 2);
     const cs = eq.every((c, i) => c[1] >= need[i]) ? eq : LO.fitCols(cx, x + w - cx, need, 2);
-    vs.forEach((v, i) => LO.btn('lo.v.' + p.key + '.' + v.key, cs[i][0], y, cs[i][1], 26, { cmd: 'lo.view', args: { page: p.key, v: v.key }, label: v.name, icon: v.icon || null, on: cur === v.key || ((/** @type {Partial<LoView>} */ (/** @type {LoView[]} */ (p.views).find(q => q.key === cur) || {})).parent === v.key), col: 'select' }));
+    vs.forEach((v, i) => LO.btn('lo.v.' + p.key + '.' + v.key, cs[i][0], y, cs[i][1], 26, { cmd: 'lo.view', args: { page: p.key, v: v.key }, label: v.name, icon: vDrop ? null : (v.icon || null), on: cur === v.key || ((/** @type {Partial<LoView>} */ (/** @type {LoView[]} */ (p.views).find(q => q.key === cur) || {})).parent === v.key), col: 'select' }));
   } else if (card) { const ic = o.icon || p.icon, z = G.iconSizes(ic).includes(16) ? 16 : 12; G.icon(ic, cx + 2 + (16 - z) / 2, y + 5 + (16 - z) / 2, 'ink', 'amber', z); LO.title(cx + 22, y + 13, x + w - cx - 24, o.title || p.name); }
   return { x: r.x, y: r.y + 29, w: r.w, h: r.h - 29 };
 };
@@ -354,10 +364,12 @@ function tipCard() {
   const acts = l.tip && l.tip.h ? cardActs(l.tip.h) : [];
   const LH = 12, w = W - 12, lines = G.wrap(text, w - 16, 'small').slice(0, 5), th = Math.max(LO.MIN, lines.length * LH + 8), h = th + (acts.length ? 30 : 0), x = 6, y = TABY - 4 - h, ty = y + (th - lines.length * LH) / 2 + LH / 2;
   K.overlayBegin(1);
-  G.fill(x + 3, y + 3, w, h, 'black'); G.fill(x, y, w, h, l.tip || hover ? 'tip' : 'paper'); G.frame(x, y, w, h, 'ink');
+  const sm = G.look === 'smooth';
+  if (!sm) G.fill(x + 3, y + 3, w, h, 'black');
+  G.rfill(x, y, w, h, sm ? 5 : 0, sm ? 'mCard' : (l.tip || hover ? 'tip' : 'paper')); G.rframe(x, y, w, h, sm ? 5 : 0, sm ? 'mBorderHi' : 'ink');
   // (a card floats over the page: it is meant to cover what is under it, until a tap closes it)
   if (l.tip) K.region(x, y, w, h, { id: 'lo.tip', cursor: 'finger', float: true, cmd: 'lo.tipClose', tip: 'Tap to close', click: () => C.exec('lo.tipClose') });
-  lines.forEach((s, i) => K.elide('lo.tip.' + i, x + 7, ty + i * LH, w - 14, s, fresh && !l.tip && !hover ? 'recDk' : 'ink', 'small'));
+  lines.forEach((s, i) => K.elide('lo.tip.' + i, x + 7, ty + i * LH, w - 14, s, fresh && !l.tip && !hover ? (sm ? 'rec' : 'recDk') : (sm ? 'mInk' : 'ink'), 'small'));
   // (each as wide as its word asks: five of one width would not hold MODULATE at 320)
   if (acts.length) { const cs = LO.fitCols(x + 4, w - 8, acts.map(a => Math.ceil(G.tw(a.label, 'small')) + 6), 2); acts.forEach((a, i) => LO.btn('lo.tip.' + a.id, cs[i][0], y + th, cs[i][1], 26, { cmd: a.cmd, args: a.args, label: a.label, icon: null, tip: a.tip, click: () => { l.tip = null; if (a.act) a.act(); else C.exec(a.cmd, a.args); } })); }
   K.overlayBegin(0);
@@ -411,7 +423,8 @@ LO.frame = () => {
   G.setMode(on ? 'lores' : 'hires');
   if (!on) return false;
   G.begin();
-  G.dither(0, 0, W, H, 'desk', 'desk2');
+  const sm = G.look === 'smooth';
+  if (sm) G.fill(0, 0, W, H, 'mDesk'); else G.dither(0, 0, W, H, 'desk', 'desk2');
   if (!M.song) { G.text(8, 20, 'STARTING…', 'white', 'title'); return true; }
   V.followEngine();
   if (U.track >= M.song.tracks.length) U.track = M.song.tracks.length - 1;
@@ -422,7 +435,7 @@ LO.frame = () => {
     if (l.sheet) { const h0 = K.hits.length; sheet(); boundsLint(h0, { x: 0, y: TOP, w: W, h: H - TOP }); }
     else {
       const page = /** @type {LoPage} */ (l.tab === 'more' ? (LO.page(l.card) && l.card ? LO.page(l.card) : LO.page('more')) : LO.page(l.tab) || LO.pages[0]);
-      G.fill(R.x, R.y, R.w, R.h, 'face');
+      G.fill(R.x, R.y, R.w, R.h, sm ? 'mPanel' : 'face');
       G.clip(R.x, R.y, R.w, R.h);
       const h0 = K.hits.length;
       try { page.draw(R, page); } finally { G.unclip(); }

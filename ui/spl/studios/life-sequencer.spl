@@ -1,0 +1,39 @@
+# @title LIFE SEQUENCER
+# @about Stateful Conway's Game of Life step sequencer in pure SPL that evolves melodies and commits to your song.
+# @icon pMod
+use "sdk"
+
+let room = {
+  title: "LIFE SEQUENCER",
+  surface: "sdk",
+  keep_song: true,
+  track: 1,
+  state: { life_gen: 0, auto_evolve: true },
+  layout: split_vw([
+    jam_bar(),
+    split_hw([
+      panel_col("CELLULAR MATRIX · GEN {state.life_gen}", "play", canvas_view("LIFE SEQUENCER", [
+        draw_text(0.04, 0.06, "CLICK CELLS TO SEED · EVOLVE GROWS NEW MELODIES · COMMIT WRITES TO SONG", "amber"),
+        step_grid(0.04, 0.14, 0.92, 0.58, 4, 8, 1, [72, 69, 67, 64], "play", "life"),
+        pad_rect(0.04, 0.78, 0.22, 0.16, "EVOLVE", "amber", act_evolve_grid("life", 4, 8)),
+        pad_rect(0.28, 0.78, 0.24, 0.16, "COMMIT", "play", act_commit_grid("life", 1, [72, 69, 67, 64])),
+        pad_rect(0.54, 0.78, 0.20, 0.16, "CLEAR", "rec", act_clear_pat(1)),
+        pad_toggle(0.76, 0.78, 0.20, 0.16, "AUTO", "mB", "auto_evolve", act_evolve_grid("life", 4, 8))
+      ])),
+      split_vw([
+        panel_col("LIVE SONG PATTERN · {track}", "mB", note_editor(1)),
+        panel_col("FILTER AUTOMATION", "amber", auto_lane(track_knob(1, "cutoff", "FILTER")))
+      ], [3, 2])
+    ], [3, 2])
+  ], [1, 13]),
+  automation: [
+    auto_curve(track_knob(1, "cutoff", "FILTER"), [pt(0, 0.35, "smooth"), pt(4, 0.9, "exp"), pt(8, 0.45, "linear")])
+  ],
+  reactions: [
+    on_beat_action(8, act_evolve_grid("life", 4, 8))
+  ],
+  lesson: [
+    sdk_step("Toggle cells in the Game of Life grid", "Click any cell on the 4x8 matrix to seed notes and hear them", {played: true}),
+    sdk_step("Click EVOLVE then COMMIT to write to the song", "Watch your evolved pattern appear live in the Piano Roll on the right", {notes: 3, track: 1})
+  ]
+}

@@ -770,7 +770,8 @@ const TAG = /** @type {Record<string, string>} */ ({ dissonance: 'CLASH', parall
 A.fuxGrid = want => {
   const co = CO, p = ph(); if (!fuxOn() || !co || !p || running) return null;
   const which = want || (demo.on && p.example ? 'example' : 'task'), [ct, lt] = pair(which);
-  const key = which + '|' + co.at + '|' + JSON.stringify([notesOf(ct), notesOf(lt), M.song.key, M.song.scale]);
+  const coachMode = U.room.coach || 'guide';
+  const key = which + '|' + co.at + '|' + coachMode + '|' + JSON.stringify([notesOf(ct), notesOf(lt), M.song.key, M.song.scale]);
   if (fuxMemo && key === fuxKey) return fuxMemo;
   const cf = notesOf(ct).sort((a, b) => a.s - b.s), cp = notesOf(lt).sort((a, b) => a.s - b.s);
   if (cf.length < 2) return null;
@@ -790,11 +791,64 @@ A.fuxGrid = want => {
   const bad = cols.map((c, u) => live.filter(m => m.unit === u + 1));
   const bars = cols.map((c, u) => ({ ok: filled[u] && !bad[u].length, filled: filled[u], tag: bad[u].length ? TAG[bad[u][0].rule] || 'LOOK' : '' }));
   const issue = live[0] || null, next = filled.indexOf(false);
-  const say = r.ok ? 'Every bar holds. Listen to the two lines.' : issue ? plain(issue, sp) : next >= 0 ? (next === 0 && !cp.length ? 'Tap the grid above bar 1 to put your first note.' : 'Next: bar ' + (next + 1) + '.') : '';
+  // Lookahead coach: compute viable ghost paths, traps, and backtrack escape bar (cached in fuxMemo)
+  const pathInfo = (which === 'task' && !r.ok && rules && CP.paths)
+    ? CP.paths({ cf, cp, species: rules, key: M.song.key, scale: M.song.scale, slots, rows, grain: g })
+    : { at: -1, unit: 0, ghosts: [], deadEnd: false, backtrack: null, best: null };
+  const showGhosts = which === 'task' && !r.ok && (coachMode === 'guide' || (coachMode === 'hint' && (!!issue || pathInfo.deadEnd)));
+  const coach = Object.assign({ mode: coachMode, showGhosts }, pathInfo);
+  const say = r.ok ? 'Every bar holds. Listen to the two lines.'
+    : coach.deadEnd && coach.backtrack ? coach.backtrack.text
+    : issue ? plain(issue, sp)
+    : next >= 0 ? (next === 0 && !cp.length ? 'Tap the grid above bar 1 to put your first note.'
+      : showGhosts && coach.best ? 'Next: bar ' + (next + 1) + '. Green ghosts lead forward; hover one to preview ahead.'
+      : 'Next: bar ' + (next + 1) + '.')
+    : '';
   if (which === 'task' && r.ok && !co.passed[co.at]) { co.passed[co.at] = true; note(q => { q.done[co.at] = 'passed'; (q.solved ||= {})[exerciseKey(p, pickNow())] = true; }); }
   fuxKey = key;
-  return fuxMemo = { which, species: sp, grain: g, end, cols, slots, rows, cf, cp, ct, lt, verts, marks: live, bars, issue, say, ok: !!r.ok,
+  return fuxMemo = { which, species: sp, grain: g, end, cols, slots, rows, cf, cp, ct, lt, verts, marks: live, bars, issue, say, coach, ok: !!r.ok,
     have: r.ok ? cols.length : bars.filter(b => b.ok).length, need: cols.length, demo: which === 'example' };
+};
+/** Backtrack Fux line to the earliest bar with a viable escape path (one undo step) */
+/** @type {any} */ (A).fuxBacktrack = () => {
+  const g = A.fuxGrid('task');
+  if (!g || !g.coach || !g.coach.backtrack) return [];
+  const bt = g.coach.backtrack, tr = M.song.tracks[g.lt], pi = tr.cur || 0;
+  const kept = (tr.patterns[pi].notes || []).filter((/** @type {Note} */ x) => x.s < bt.at);
+  fuxMemo = null;
+  Host.say('Backtracked to bar ' + bt.unit + ' — try a glowing green note');
+  return [window.S88Ops.set(['tracks', g.lt, 'patterns', pi, 'notes'], kept)];
+};
+/** Audition the current clash or frontier bar followed by a clean legal resolution (does not edit the song) */
+/** @type {any} */ (A).fuxHearFix = () => {
+  const g = A.fuxGrid('task');
+  if (!g || !M.song.tracks[g.ct] || !M.song.tracks[g.lt]) return false;
+  const targetAt = g.issue ? g.issue.at : g.coach && g.coach.backtrack ? g.coach.backtrack.at : g.coach && g.coach.at >= 0 ? g.coach.at : g.cols[0].s;
+  const cfNote = g.cf.find((/** @type {any} */ c) => targetAt >= c.s && targetAt < c.s + c.l) || g.cf[0];
+  const fixPitch = g.coach && g.coach.backtrack ? g.coach.backtrack.alt
+    : g.coach && g.coach.best ? g.coach.best.n
+    : cfNote.n + 7;
+  const playPair = (/** @type {number} */ delay, /** @type {number} */ cfN, /** @type {number} */ cpN) => {
+    setTimeout(() => {
+      try {
+        if (M.start) M.start();
+        if (M.noteOn) { M.noteOn(g.ct, cfN, 86); M.noteOn(g.lt, cpN, 98); }
+      } catch (e) { /* headless */ }
+      setTimeout(() => {
+        try { if (M.noteOff) { M.noteOff(g.ct, cfN); M.noteOff(g.lt, cpN); } } catch (e) { /* headless */ }
+      }, 360);
+    }, delay);
+  };
+  const curNote = g.cp.find((/** @type {any} */ x) => x.s === targetAt);
+  if (curNote && curNote.n !== fixPitch) {
+    playPair(0, cfNote.n, curNote.n);
+    playPair(480, cfNote.n, fixPitch);
+    Host.say('Hearing yours (' + CP.noteName(curNote.n) + ') then clean resolution (' + CP.noteName(fixPitch) + ')');
+  } else {
+    playPair(0, cfNote.n, fixPitch);
+    Host.say('Hearing suggested note ' + CP.noteName(fixPitch) + ' over ' + CP.noteName(cfNote.n));
+  }
+  return true;
 };
 /** the line with a note struck at S on N, or taken out (struck there on N already): each note's length its place's, or
  * held to the next (the fourth and fifth species, a whole note at most); the last bar one note to the end

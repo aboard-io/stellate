@@ -28,7 +28,7 @@ let spec = null;
  * @type {Record<string, { open: (room: any) => Promise<void>, met?: (c: any) => boolean | undefined, act?: (x: any) => Promise<boolean>, step?: () => void }>} */
 A.roomKinds = A.roomKinds || {};
 // the libraries a room may use: its own words, and the standard library (theory, rhythm, notes, lists, with what they bring)
-const ROOM_LIBS = ['room', 'genre-room', 'genre-ears', 'ear-room', 'theory', 'theory-tables', 'pitch', 'intervals', 'rhythm', 'euclid', 'notes', 'lists'];
+const ROOM_LIBS = ['room', 'sdk', 'genre-room', 'genre-ears', 'ear-room', 'theory', 'theory-tables', 'pitch', 'intervals', 'rhythm', 'euclid', 'notes', 'lists'];
 /** @param {string} src @returns {Promise<RoomSpec>} */
 A.readRoom = async (src, genre, form) => {
   const parsed = P.parse(src);
@@ -41,6 +41,7 @@ A.readRoom = async (src, genre, form) => {
     lib: (/** @type {string} */ name) => ROOM_LIBS.includes(name) ? A.splHost.lib(name) : null }, session);
   if (!result.ok) throw Object.assign(Error(result.error || 'Check the room source.'), { line: result.line });
   const room = /** @type {RoomSpec} */ (session.vars.get('room'));
+  if (room && room.surface === 'sdk' && !Array.isArray(room.lesson)) room.lesson = [];
   if (!room || typeof room.title !== 'string' || !Array.isArray(room.lesson)) throw Error('Declare let room with a title and a lesson.');
   const kinds = ['rack', 'counterpoint', 'band', 'ear', ...Object.keys(A.roomKinds)];
   if (!kinds.includes(room.surface)) throw Error('Choose the surface ' + kinds.map(k => '"' + k + '"').join(', ') + '.');
@@ -282,18 +283,22 @@ const bandSong = async label => {
   A.setSong(song, null, { label });
 };
 
-// ---- the studios, as tiles: rooms first, then the loop studios and the editor studios
-/** @typedef {{ id: string, kind: 'room' | 'loop' | 'editor' | 'page', page?: string, title: string, about: string, icon: string, tag: string }} RoomTile */
+// ---- the studios, as tiles: play studios first, then rooms, loop studios and editor studios
 /** @returns {RoomTile[]} */
 A.roomTiles = () => {
   const meta = (/** @type {string} */ id) => A.splMetadata['studios/' + id] || {};
-  /** @type {RoomTile[]} */ const out = [];
-  for (const id of A.splRooms || []) { const m = meta(id); out.push({ id, kind: 'room', title: String(m.title || id).toUpperCase(), about: String(m.about || ''), icon: String(m.icon || 'studioEast'), tag: 'LESSON' }); }
+  /** @type {RoomTile[]} */ const out = [
+    { id: 'daw', kind: 'page', page: 'notes', title: 'STELLATE 88 DAW', about: 'The flagship 8-track workstation: notes, synth, mixer, VSE-88 video, and SPL rack.', icon: 'pPattern', tag: 'DAW' },
+  ];
+  for (const c of /** @type {any} */ (A).playStudios || []) {
+    out.push({ id: c.id, kind: 'play', title: String(c.title).toUpperCase(), about: String(c.about || ''), icon: String(c.icon || 'piano'), tag: 'PLAY' });
+  }
+  for (const id of A.splStudios || []) { const m = meta(id); out.push({ id, kind: 'loop', title: String(m.title || id).toUpperCase(), about: String(m.about || ''), icon: String(m.icon || 'studioAcid'), tag: 'LOOPS' }); }
   for (const id of Object.keys(mine)) {
     const head = (/** @type {string} */ k) => { const m = new RegExp('^#\\s*@' + k + '\\s+(.*)$', 'm').exec(mine[id]); return m ? m[1].trim() : ''; };
     out.push({ id, kind: 'room', title: (head('title') || id).toUpperCase(), about: head('about'), icon: head('icon') || 'studioEast', tag: 'MINE' });
   }
-  for (const id of A.splStudios || []) { const m = meta(id); out.push({ id, kind: 'loop', title: String(m.title || id).toUpperCase(), about: String(m.about || ''), icon: String(m.icon || 'studioAcid'), tag: 'LOOPS' }); }
+  for (const id of A.splRooms || []) { const m = meta(id); out.push({ id, kind: 'room', title: String(m.title || id).toUpperCase(), about: String(m.about || ''), icon: String(m.icon || 'studioEast'), tag: 'LESSON' }); }
   for (const c of A.editorStudios || []) {
     const dup = out.some(t => t.id === c.id);
     out.push({ id: c.id, kind: 'editor', title: String(c.title).toUpperCase() + (dup ? ' LAB' : ''), about: String(c.about || ''), icon: String(c.icon), tag: 'TOOLS' });
@@ -443,6 +448,10 @@ const tuningIndex = name => window.S88D.TUNINGS.findIndex((/** @type {{ name: st
 const met = c => {
   if (!c) return true;
   if (c.all) return c.all.every(met);
+  if (spec && spec.surface === 'sdk' && A.roomKinds.sdk && A.roomKinds.sdk.met) {
+    const r = A.roomKinds.sdk.met(c);
+    if (r !== undefined) return r;
+  }
   if (c.hearing) { const on = c.hearing.map(Number); for (let m = 0; m < 4; ++m) { const tr = M.song.tracks[M.song.band?.members?.[m] ?? m]; if (tr && !tr.mute !== on.includes(m)) return false; } return true; }
   if (c.bpm) return c.bpm[0] === 'below' ? M.song.bpm < c.bpm[1] : M.song.bpm > c.bpm[1];
   if (c.swing) { const sw = +(M.song.swing || 50); return c.swing[0] === 'below' ? sw < c.swing[1] : sw > c.swing[1]; }
@@ -506,6 +515,30 @@ const meter = (text, at, lo, hi, ok) => { const c01 = (/** @type {number} */ v) 
 A.roomMeter = meter; A.roomCount = count;
 A.roomScore = () => { const s = A.roomStep(); return s && s.check ? score(s.check) : null; };
 A.roomMet = () => { const s = A.roomStep(); return !!s && met(s.check || (s.phase ? { passes: true } : undefined)); };
+/** Contextual coaching hint for any tutorial room (knobs, meters, cables, band parts, or counts) */
+/** @type {any} */ (A).roomCoachHint = () => {
+  if (!spec || !U.room.id || U.room.phase !== 'do' || U.room.finished || U.room.won) return '';
+  if (U.room.coach === 'off') return '';
+  const st = A.roomStep(), c = st && st.check;
+  if (!c) return '';
+  const sc = score(c);
+  if (sc && !sc.ok) {
+    const span = sc.lo < 1 || sc.hi < 1;
+    if (span) {
+      if (sc.at < sc.lo) return 'COACH: Raise higher toward the highlighted target band.';
+      if (sc.at > sc.hi) return 'COACH: Lower back into the highlighted target band.';
+    } else if (U.room.touches >= 2 && sc.need > sc.have) {
+      return 'COACH: ' + (sc.need - sc.have) + ' more ' + sc.word.toLowerCase() + ' to reach the goal.';
+    }
+  }
+  if (c.cable && U.room.touches >= 2) return 'COACH: Drag a patch cable from ' + c.cable[0] + ' to ' + c.cable[1] + '.';
+  if (c.fits) {
+    const fitR = fit(String(c.fits[0]), c.fits[1] | 0);
+    const miss = fitR.says.find(l => l.startsWith('· '));
+    if (miss) return 'COACH: Try fixing — ' + miss.slice(2).toLowerCase() + '.';
+  }
+  return '';
+};
 
 // every command run while it is your turn is a touch; the keys you play are counted (the check `played`)
 C.watchers.push((/** @type {string} */ id, /** @type {CommandArgs} */ a) => {
@@ -625,6 +658,7 @@ async function goStep(k) {
   if (!spec) return;
   endCompare();
   bandOut();
+  if (!spec.lesson.length) { U.room.step = 0; U.room.phase = 'do'; U.room.finished = 0; save(); return; }
   U.room.step = Math.max(0, Math.min(spec.lesson.length - 1, k)); U.room.phase = 'goal'; U.room.said = ''; U.room.found = 0; U.room.hDo = Doc.history.length;
   const s = spec.lesson[U.room.step];
   if (s.section && s.part != null) focusPart(s.section, s.part);
@@ -838,7 +872,7 @@ C.defs('studios', [
       await anotherExample(); return C.exec('room.example'); } },
   { id: 'room.tab', args: { tab: 'str' }, label: (c, a) => String(a.tab || 'ALL'), noIcon: 'its name',
     tip: (c, a) => 'Filter studios by ' + String(a.tab || 'ALL').toLowerCase(),
-    when: (c, a) => ['ALL', 'LESSON', 'LOOPS', 'TOOLS', 'MINE'].includes(String(a.tab || '')), on: (c, a) => U.room.tab === a.tab,
+    when: (c, a) => ['ALL', 'PLAY', 'LESSON', 'LOOPS', 'TOOLS', 'MINE'].includes(String(a.tab || '')), on: (c, a) => U.room.tab === a.tab,
     gen: () => ({ tab: 'ALL' }), run: (c, a) => { U.room.tab = String(a.tab); if (U.scrolls['st.grid']) U.scrolls['st.grid'].v = 0; } },
   { id: 'room.compare', args: {}, label: () => U.room.ab ? 'AFTER' : 'BEFORE', icon: 'undo', on: () => !!U.room.ab,
     tip: () => U.room.ab ? 'Switch back to your change on this step' : 'Hear how this step sounded before your changes',
@@ -850,6 +884,27 @@ C.defs('studios', [
       try { Doc.load(JSON.parse(stepBefore), { undoable: false }); } finally { U.room.busy--; }
       Host.say('BEFORE: HOW THIS STEP STARTED');
     } },
+  { id: 'room.coach', args: { mode: 'str?' }, label: () => 'COACH: ' + String(U.room.coach || 'guide').toUpperCase(), icon: 'mCOURSE',
+    on: () => (U.room.coach || 'guide') !== 'off',
+    tip: 'Cycle coach mode: GUIDE shows ghost paths, HINT only on trouble, OFF none',
+    when: () => !!U.room.id, whyNot: () => 'No studio open', gen: () => ({ mode: 'guide' }),
+    run: (c, a) => {
+      const modes = ['guide', 'hint', 'off'];
+      const cur = U.room.coach || 'guide';
+      const next = a.mode && modes.includes(String(a.mode)) ? String(a.mode) : modes[(modes.indexOf(cur) + 1) % modes.length];
+      U.room.coach = next;
+      Host.say('COACH: ' + (next === 'guide' ? 'GUIDE (ghost paths shown)' : next === 'hint' ? 'HINT (ghosts on trouble)' : 'EXAM (no hints)'));
+    } },
+  { id: 'room.backtrack', args: {}, label: () => { const g = A.fuxGrid ? /** @type {any} */ (A.fuxGrid('task')) : null; return g && g.coach && g.coach.backtrack ? 'BACKTRACK BAR ' + g.coach.backtrack.unit : 'BACKTRACK'; }, icon: 'undo',
+    tip: 'Step back to the earliest bar with a clean path forward',
+    when: () => { const g = A.fuxGrid ? /** @type {any} */ (A.fuxGrid('task')) : null; return !!(g && g.coach && g.coach.backtrack); },
+    whyNot: () => 'No dead end needs backtracking right now', gen: () => ({}),
+    run: () => /** @type {any} */ (A).fuxBacktrack ? /** @type {any} */ (A).fuxBacktrack() : [] },
+  { id: 'room.hearFix', args: {}, label: 'HEAR FIX', icon: 'speaker',
+    tip: 'Hear your note alongside a clean resolution without editing your line',
+    when: () => { const g = A.fuxGrid ? /** @type {any} */ (A.fuxGrid('task')) : null; return !!(g && !g.ok && (g.issue || (g.coach && (g.coach.best || g.coach.backtrack)))); },
+    whyNot: () => 'Write a note first to compare with a clean resolution', gen: () => ({}),
+    run: () => { if (/** @type {any} */ (A).fuxHearFix) /** @type {any} */ (A).fuxHearFix(); } },
   { id: 'room.apply', args: {}, label: 'USE ON SONG', icon: 'ok',
     tip: 'Bring this studio\'s sound and rack back onto your active track (one undo step)',
     when: () => !!spec && !!U.room.id && !!U.room.prev && !U.room.busy,

@@ -1,4 +1,4 @@
-# General MIDI families 8..15 (Reed, Pipe, Synth Lead/Pad/FX, Ethnic, Perc, SFX)
+# PHYSICALLY MODELED GENERAL MIDI FAMILIES 8..15 (Reed, Pipe, Synth, Ethnic, Perc, SFX)
 use "instrument"
 
 def _b2(x)
@@ -8,27 +8,199 @@ def _b2(x)
   return 0
 end
 
+# ---------------------------------------------------------------- Families 8 & 9: Reed (64..71) & Pipe (72..79)
+
 def _gm_reed_pipe(fam, sub, name)
   let i = instrument(name)
-  part(i, "b", "bus", {gain: 1}, [])
-  let isPipe = fam == 9
-  let br = 0.55
-  let air = 0.16
-  if isPipe
-    br = 0.42
-    air = 0.32
+  if fam == 8
+    # Family 8: Reeds (64..71)
+    if sub <= 3
+      # Soprano (0), Alto (1), Tenor (2), Baritone (3) Saxophones:
+      # Beating single reed into passive conical Kelly-Lochbaum bore (flare 1.38..1.45, hi-Q) + flared bell!
+      let rad = 0.0075
+      let fl = 1.40
+      let bCut = 920
+      let ec = 2200
+      let g = 115
+      if sub == 0
+        # Soprano Sax
+        rad = 0.0058
+        fl = 1.45
+        bCut = 1450
+        ec = 3200
+        g = 90
+      end
+      if sub == 1
+        # Alto Sax
+        rad = 0.0068
+        fl = 1.42
+        bCut = 1150
+        ec = 2600
+        g = 98
+      end
+      if sub == 3
+        # Baritone Sax
+        rad = 0.0092
+        fl = 1.38
+        bCut = 620
+        ec = 1600
+        g = 160
+      end
+      part(i, "reed", "reed", {opening: 0.00042, "closing pressure": 4000, resonance: 2200, Q: 1.4}, [])
+      part(i, "bore", "bore", {radius: rad, flare: fl, "flare curve": 1.0, "end cutoff": ec, "end loss": 0.985, "wall loss": 0.9999}, [])
+      part(i, "bell", "bell", {cutoff: bCut}, [])
+      excite(i, "reed", "bore")
+      radiate(i, "bore", "bell")
+      play(i, ["reed"], [], 0.50, 0.92, 0)
+      i.gain = g
+      control(i, "BITE", "Lip opening on reed", 0.5, [move("reed", "opening", 0.00022, 0.00062, "linear")])
+      control(i, "REED", "Reed stiffness", 0.45, [move("reed", "closing pressure", 2600, 7500, "exp")])
+      return i
+    end
+    if sub == 4 or sub == 5
+      # Oboe (68) & English Horn (69): narrow double reed + 3-tube harmonic chest + nasal formant
+      let fCut = 1700
+      let r1 = 0.0055
+      if sub == 5
+        fCut = 1150
+        r1 = 0.0062
+      end
+      part(i, "reed", "reed", {width: 0.009, opening: 0.00032, "closing pressure": 5200, resonance: 3200, Q: 1.8}, [])
+      tuned(i, "p1", "tube", {radius: r1, "end cutoff": 5200}, 0.848)
+      tuned(i, "p2", "tube", {radius: r1 * 0.87, "end cutoff": 5800}, 1.696)
+      tuned(i, "p3", "tube", {radius: r1 * 0.72, "end cutoff": 6400}, 2.544)
+      part(i, "sh", "shaper.fold", {drive: 2.1, bias: 0.36, mix: 0.44, tone: 4600}, [])
+      part(i, "f", "filter.svf", {mode: 1, cutoff: fCut, res: 0.28}, [])
+      chest(i, "reed", ["p1", "p2", "p3"], [1.0, 0.55, 0.42])
+      chain(i, ["p1", "sh", "f"])
+      play(i, ["reed"], [], 0.48, 0.92, 0)
+      i.gain = 1.0
+      control(i, "REED", "Double reed stiffness", 0.5, [move("reed", "closing pressure", 3000, 8500, "exp")])
+      control(i, "FORMANT", "Nasal bore formant", 0.5, [move("f", "cutoff", 700, 3200, "exp")])
+      return i
+    end
+    if sub == 6
+      # Bassoon (70): deep double reed + 2-tube chest + warm dark bell filter
+      part(i, "reed", "reed", {width: 0.013, opening: 0.00048, "closing pressure": 3600, resonance: 1800, Q: 1.5}, [])
+      tuned(i, "p1", "tube", {radius: 0.0085, "end cutoff": 2000}, 0.909)
+      tuned(i, "p2", "tube", {radius: 0.007, "end cutoff": 2400}, 1.818)
+      part(i, "sh", "shaper.fold", {drive: 1.8, bias: 0.34, mix: 0.42, tone: 2000}, [])
+      part(i, "f", "filter.svf", {mode: 0, cutoff: 1100, res: 0.22}, [])
+      chest(i, "reed", ["p1", "p2"], [1.0, 0.55])
+      chain(i, ["p1", "sh", "f"])
+      play(i, ["reed"], [], 0.48, 0.92, 0)
+      i.gain = 1.15
+      control(i, "REED", "Bassoon reed pressure", 0.45, [move("reed", "closing pressure", 2200, 6200, "exp")])
+      control(i, "TONE", "Bassoon warmth", 0.5, [move("f", "cutoff", 450, 3000, "exp")])
+      return i
+    end
+    # Clarinet (71): beating reed between mouth duct and cylindrical bore (flare=1.0: pure odd-harmonic hollow tone!)
+    part(i, "reed", "reed", {opening: 0.0004, "closing pressure": 4000}, [])
+    tuned(i, "mouth", "duct", {radius: 0.012, length: 0.16}, 0)
+    tuned(i, "bore", "bore", {radius: 0.0075, flare: 1.0, "end cutoff": 3200, "wall loss": 0.9998}, 1.012)
+    part(i, "bell", "bell", {cutoff: 1400}, [])
+    between(i, "reed", "mouth", "bore")
+    radiate(i, "bore", "bell")
+    play(i, ["reed"], [], 0.5, 0.9, 0)
+    i.gain = 65
+    control(i, "BITE", "Lip on the reed", 0.5, [move("reed", "opening", 0.0002, 0.0006, "linear")])
+    control(i, "MOUTH", "Player mouth cavity", 0.4, [move("mouth", "length", 0.1, 0.22, "linear")])
+    return i
   end
-  part(i, "pl", "player", {role: 2, pressure: 0.85, embouchure: 0.65 - sub * 0.05, vibrato: 0.25, level: 0.42, attack: 0.03, decay: 0.15, sustain: 0.86, release: 0.14}, [])
-  part(i, "dd", "ddsp", {program: fam * 8 + sub, bright: br, breath: air, warmth: 0.6, vibrato: 0.26, level: 0.82, attack: 0.035, decay: 0.15, sustain: 0.86, release: 0.16}, [])
-  part(i, "f", "filter.svf", {mode: 0, cutoff: 3400 - sub * 180, res: 0.18, envAmt: 0.8, envDecay: 0.15}, [])
-  excite(i, "pl", "b")
-  excite(i, "dd", "b")
-  radiate(i, "b", "f")
-  play(i, ["pl", "dd"], [], 0.28, 1.0, 0.03)
-  control(i, "BREATH", "Air and chiff", 0.45, [move("dd", "breath", 0.02, 0.85, "linear")])
-  control(i, "TONE", "Bore filter cutoff", 0.55, [move("f", "cutoff", 500, 12000, "exp")])
+  # Family 9: Pipes (72 Piccolo, 73 Flute, 74 Recorder, 75 Pan Flute, 76 Bottle, 77 Shakuhachi, 78 Whistle, 79 Ocarina)
+  # True air-jet flue exciter on open acoustic tube / gentle bamboo bore!
+  let trv = 0.52
+  let off = 0.16
+  let jGain = 12
+  let rad = 0.0095
+  let ec = 6500
+  let fCut = 2800
+  let g = 0.72
+  if sub == 0
+    # Piccolo
+    trv = 0.50
+    off = 0.14
+    rad = 0.0065
+    ec = 8000
+    fCut = 5200
+    g = 0.65
+  end
+  if sub == 2
+    # Recorder
+    trv = 0.54
+    off = 0.06
+    jGain = 14
+    rad = 0.0085
+    ec = 4200
+    fCut = 2400
+    g = 0.68
+  end
+  if sub == 3
+    # Pan Flute
+    trv = 0.55
+    off = 0.22
+    jGain = 11
+    rad = 0.011
+    ec = 3600
+    fCut = 2200
+    g = 0.85
+  end
+  if sub == 4
+    # Blown Bottle
+    trv = 0.56
+    off = 0.25
+    jGain = 10
+    rad = 0.016
+    ec = 2400
+    fCut = 1500
+    g = 1.1
+  end
+  if sub == 5
+    # Shakuhachi (airy edge offset + slightly flared bamboo bore)
+    part(i, "jet", "jet.flute", {tilt: 0.10, "roll-off": 1.2, travel: 0.52, offset: 0.26, gain: 15}, [])
+    part(i, "bore", "bore", {radius: 0.010, flare: 1.15, "flare curve": 1.0, "end cutoff": 4500, "end loss": 0.985, "wall loss": 0.9998}, [])
+    part(i, "f", "filter.svf", {mode: 0, cutoff: 2600, res: 0.12}, [])
+    excite(i, "jet", "bore")
+    radiate(i, "bore", "f")
+    play(i, ["jet"], [], 0.54, 0.74, 0)
+    i.gain = 28
+    control(i, "EDGE", "Breath chiff and edge", 0.6, [move("jet", "offset", 0.02, 0.42, "linear")])
+    control(i, "TONE", "Bamboo warmth", 0.5, [move("f", "cutoff", 800, 7000, "exp")])
+    return i
+  end
+  if sub == 6
+    # Whistle
+    trv = 0.51
+    off = 0.08
+    jGain = 14
+    rad = 0.0078
+    ec = 4500
+    fCut = 2600
+    g = 0.95
+  end
+  if sub == 7
+    # Ocarina
+    trv = 0.55
+    off = 0.03
+    jGain = 10
+    rad = 0.014
+    ec = 2000
+    fCut = 1400
+    g = 0.95
+  end
+  part(i, "jet", "jet.flute", {tilt: 0.10, "roll-off": 1.1, travel: trv, offset: off, gain: jGain}, [])
+  part(i, "pipe", "tube", {radius: rad, "end cutoff": ec}, [])
+  part(i, "f", "filter.svf", {mode: 0, cutoff: fCut, res: 0.08}, [])
+  excite(i, "jet", "pipe")
+  radiate(i, "pipe", "f")
+  play(i, ["jet"], [], 0.55, 0.73, 0)
+  i.gain = g
+  control(i, "AIR", "Jet travel and register", 0.5, [move("jet", "travel", 0.42, 0.62, "linear")])
+  control(i, "EDGE", "Breathiness at mouth edge", 0.45, [move("jet", "offset", 0.0, 0.35, "linear")])
   return i
 end
+
+# ---------------------------------------------------------------- Family 10: Synth Lead (80..87)
 
 def _gm_synth_lead(sub, name)
   let i = instrument(name)
@@ -79,8 +251,24 @@ def _gm_synth_lead(sub, name)
   return i
 end
 
+# ---------------------------------------------------------------- Family 11: Synth Pad (88..95)
+
 def _gm_synth_pad(sub, name)
   let i = instrument(name)
+  if sub == 4
+    # Pad 5 (bowed): real bowed glass/metal bar + lush chorus!
+    part(i, "bow", "bow", {force: 1.1, speed: 0.32}, [])
+    part(i, "bar", "bar", {mass: 0.16, strike: 0.42, t60: 4.5}, [])
+    part(i, "air", "air", {}, [])
+    part(i, "ch", "chorus.ens", {depth: 0.6, rate: 0.55, mix: 0.55}, [])
+    excite(i, "bow", "bar")
+    chain(i, ["bar", "air", "ch"])
+    play(i, ["bow"], ["bar"], 0.42, 0.92, 0.2)
+    i.gain = 700
+    control(i, "BOW", "Bow pressure", 0.5, [move("bow", "force", 0.3, 3.5, "exp")])
+    control(i, "CHORUS", "Stereo wash", 0.55, [move("ch", "mix", 0, 0.9, "linear")])
+    return i
+  end
   part(i, "b", "bus", {gain: 1}, [])
   let att = 0.35 + sub * 0.05
   part(i, "ss", "osc.supersaw", {detune: 30, mix: 0.82, level: 0.6, attack: att, decay: 0.6, sustain: 0.85, release: 0.75}, [])
@@ -96,11 +284,13 @@ def _gm_synth_pad(sub, name)
   return i
 end
 
+# ---------------------------------------------------------------- Families 12..15: Synth FX, Ethnic, Perc, SFX
+
 def _gm_fx_ethnic_perc(fam, sub, name)
   let i = instrument(name)
-  part(i, "b", "bus", {gain: 1}, [])
   if fam == 12
     # Synth Effects (96..103)
+    part(i, "b", "bus", {gain: 1}, [])
     part(i, "fm", "osc.fm", {ratio: 1.414 + sub * 0.5, index: 4.5, indexDecay: 0.9, indexSus: 0.35, level: 0.65, attack: 0.04 + sub * 0.03, decay: 1.0, sustain: 0.5, release: 0.6}, [])
     part(i, "n", "osc.noise", {color: sub % 4, tone: 2500 + sub * 600, level: 0.32, attack: 0.06, decay: 0.8, sustain: 0.3, release: 0.5}, [])
     part(i, "sh", "shaper.fold", {drive: 2.5 + sub * 0.4, mix: 0.45, tone: 7500}, [])
@@ -113,42 +303,189 @@ def _gm_fx_ethnic_perc(fam, sub, name)
     return i
   end
   if fam == 13
-    # Ethnic (104..111): Sitar, Banjo, Shamisen, Koto, Kalimba, Bagpipe, Fiddle, Shanai
+    # Ethnic (104..111): 100% Pure Physical Modeling!
     if sub <= 3
-      part(i, "s", "string.wave", {loss: 0.995, "bridge cutoff": 5500, strike: 0.11}, [])
-      part(i, "pl", "plectrum", {stiffness: 950, hold: 1.1}, [])
-      part(i, "sh", "shaper.fold", {drive: 2.8 - sub * 0.4, bias: 0.2, mix: 0.42 - sub * 0.08, tone: 6500}, [])
+      # Sitar (0), Banjo (1), Shamisen (2), Koto (3): plucked waveguide strings + scaled cavities (+ jawari on Sitar)
+      let loss = 0.996
+      let fc = 6400
+      let sk = 0.14
+      let sc = 1.4
+      let st = 950
+      if sub == 0
+        # Sitar (jawari buzz shaper + gourd body)
+        loss = 0.997
+        fc = 7200
+        sk = 0.09
+        sc = 1.35
+      end
+      if sub == 1
+        # Banjo (tight drum-head body resonance)
+        loss = 0.9935
+        fc = 7800
+        sk = 0.15
+        sc = 1.95
+        st = 1150
+      end
+      if sub == 2
+        # Shamisen (crisp bachi plectrum + cat-skin box)
+        loss = 0.992
+        fc = 6800
+        sk = 0.11
+        sc = 1.72
+        st = 1350
+      end
+      if sub == 3
+        # Koto (long wooden soundbox)
+        loss = 0.9968
+        fc = 5600
+        sk = 0.16
+        sc = 1.02
+        st = 820
+      end
+      part(i, "pl", "plectrum", {stiffness: st, hold: 1.15, speed: 0.55, fall: 0.02}, [])
+      part(i, "s", "string.wave", {tension: 250, loss: loss, "bridge cutoff": fc, strike: sk}, [])
+      part(i, "bd", "body", {direct: 0.26, scale: sc}, [])
       excite(i, "pl", "s")
-      radiate(i, "s", "sh")
+      if sub == 0
+        part(i, "jw", "shaper.fold", {drive: 3.0, bias: 0.25, mix: 0.44, tone: 6800}, [])
+        chain(i, ["s", "jw", "bd"])
+      else
+        radiate(i, "s", "bd")
+      end
       play(i, ["pl"], ["s"], 0.28, 1.0, 0.04)
-      i.gain = 0.75
+      i.gain = 1.5
+      control(i, "BODY", "Resonator cavity scale", 0.5, [move("bd", "scale", 0.5, 2.4, "linear")])
       return i
     end
-    part(i, "dd", "ddsp", {program: 104 + sub, bright: 0.62, breath: 0.14, warmth: 0.5, vibrato: 0.28, level: 0.85, attack: 0.015, decay: 0.65, sustain: 0.55 * _b2(sub >= 5), release: 0.22}, [])
-    excite(i, "dd", "b")
-    play(i, ["dd"], [], 0.3, 1.0, 0.04)
+    if sub == 4
+      # Kalimba (108): thumb-plucked steel tine bar + gourd body
+      part(i, "pl", "plectrum", {stiffness: 1400, hold: 0.9, speed: 0.55, fall: 0.02}, [])
+      part(i, "bar", "bar", {mass: 0.06, strike: 0.34, t60: 1.25}, [])
+      part(i, "bd", "body", {direct: 0.4, scale: 1.6}, [])
+      excite(i, "pl", "bar")
+      radiate(i, "bar", "bd")
+      play(i, ["pl"], [], 0.32, 1.0, 0.04)
+      i.gain = 42.0
+      control(i, "RING", "Tine decay", 0.5, [move("bar", "t60", 0.3, 4.0, "exp")])
+      return i
+    end
+    if sub == 5
+      # Bagpipe (109): beating reed driving chanter + octave-drone tube chest + bright bell
+      part(i, "reed", "reed", {width: 0.011, opening: 0.00038, "closing pressure": 4800, resonance: 2800, Q: 1.8}, [])
+      tuned(i, "p1", "tube", {radius: 0.0062, "end cutoff": 5400}, 0.942)
+      tuned(i, "p2", "tube", {radius: 0.0052, "end cutoff": 5800}, 1.884)
+      part(i, "sh", "shaper.fold", {drive: 2.6, bias: 0.35, mix: 0.45, tone: 5400}, [])
+      part(i, "bell", "bell", {cutoff: 1350}, [])
+      chest(i, "reed", ["p1", "p2"], [1.0, 0.48])
+      chain(i, ["p1", "sh", "bell"])
+      play(i, ["reed"], [], 0.55, 0.92, 0)
+      i.gain = 1.05
+      control(i, "BAG", "Bag pressure", 0.55, [move("reed", "closing pressure", 2800, 8000, "exp")])
+      return i
+    end
+    if sub == 6
+      # Fiddle (110): bright, crisp folk-bowed violin string + bright cavity
+      part(i, "bow", "bow", {force: 0.95, speed: 0.36, "mu static": 0.88, "mu dynamic": 0.28, v0: 0.075}, [])
+      part(i, "s", "string.wave", {tension: 170, strike: 0.09, "bridge cutoff": 9200, loss: 0.9965}, [])
+      part(i, "bd", "body", {direct: 0.32, scale: 1.68}, [])
+      excite(i, "bow", "s")
+      radiate(i, "s", "bd")
+      play(i, ["bow"], ["s"], 0.45, 0.92, 0.05)
+      i.gain = 1.9
+      control(i, "BOW", "Fiddle bow bite", 0.55, [move("bow", "force", 0.3, 3.0, "exp")])
+      return i
+    end
+    # Shanai (111): piercing Indian double-reed + 3-tube chest + bright bandpass
+    part(i, "reed", "reed", {width: 0.008, opening: 0.0003, "closing pressure": 5500, resonance: 3400, Q: 2.0}, [])
+    tuned(i, "p1", "tube", {radius: 0.0052, "end cutoff": 5800}, 0.848)
+    tuned(i, "p2", "tube", {radius: 0.0045, "end cutoff": 6200}, 1.696)
+    tuned(i, "p3", "tube", {radius: 0.0038, "end cutoff": 6800}, 2.544)
+    part(i, "sh", "shaper.fold", {drive: 2.5, bias: 0.38, mix: 0.50, tone: 5600}, [])
+    part(i, "f", "filter.svf", {mode: 1, cutoff: 2100, res: 0.36}, [])
+    chest(i, "reed", ["p1", "p2", "p3"], [1.0, 0.55, 0.42])
+    chain(i, ["p1", "sh", "f"])
+    play(i, ["reed"], [], 0.5, 0.95, 0)
+    i.gain = 1.05
+    control(i, "REED", "Double reed bite", 0.55, [move("reed", "closing pressure", 3000, 9000, "exp")])
     return i
   end
   if fam == 14
-    # Percussive (112..119): Bells, Agogo, Steel Drums, Woodblock, Taiko, Tom, Synth Drum, Rev Cymbal
+    # Percussive (112..119): Physical bars, plates, and membranes for all acoustic percussion!
+    if sub == 0
+      # Tinkle Bell (112): bright metallic modal bar + air
+      part(i, "m", "mallet", {mass: 0.006, K: 2200000000, speed: 3.6}, [])
+      part(i, "bar", "bar", {mass: 0.05, strike: 0.33, t60: 2.4}, [])
+      part(i, "air", "air", {}, [])
+      excite(i, "m", "bar")
+      radiate(i, "bar", "air")
+      play(i, ["m"], [], 0.3, 1.0, 0.04)
+      i.gain = 0.85
+      return i
+    end
+    if sub == 1
+      # Agogo (113): struck conical metallic bell plate
+      part(i, "m", "mallet", {mass: 0.010, K: 800000000, speed: 3.4}, [])
+      part(i, "p", "plate", {width: 0.35, height: 0.22, mass: 14, t60: 0.85}, [])
+      excite(i, "m", "p")
+      play(i, ["m"], [], 0.3, 1.0, 0.02)
+      i.gain = 2.6
+      return i
+    end
+    if sub == 2
+      # Steel Drums (114): soft rubber mallet on tuned Caribbean pan plate
+      part(i, "m", "mallet", {mass: 0.012, K: 35000000, speed: 3.2}, [])
+      part(i, "p", "plate", {width: 0.55, height: 0.55, mass: 8, t60: 1.4}, [])
+      excite(i, "m", "p")
+      play(i, ["m"], [], 0.3, 1.0, 0.04)
+      i.gain = 3.2
+      return i
+    end
+    if sub == 3
+      # Woodblock (115): hard wooden mallet on short-decay bar
+      part(i, "m", "mallet", {mass: 0.008, K: 450000000, speed: 3.5}, [])
+      part(i, "bar", "bar", {mass: 0.09, strike: 0.38, t60: 0.14}, [])
+      excite(i, "m", "bar")
+      play(i, ["m"], [], 0.3, 1.0, 0.02)
+      i.gain = 1.6
+      return i
+    end
+    if sub == 4
+      # Taiko Drum (116): heavy wooden bachi striking large deep circular drum membrane
+      part(i, "m", "mallet", {mass: 0.030, K: 16000000, speed: 3.6}, [])
+      part(i, "d", "drum", {radius: 0.45, density: 0.38, strike: 0.35, kettle: 0.35, principal: 0, harmonic: 0.25, radiation: 6.5, b1: 1.8}, [])
+      excite(i, "m", "d")
+      play(i, ["m"], [], 0.35, 1.0, 0)
+      i.gain = 0.32
+      return i
+    end
+    if sub == 5
+      # Melodic Tom (117): pitched circular tom membrane
+      part(i, "m", "mallet", {mass: 0.022, K: 24000000, speed: 3.4}, [])
+      part(i, "d", "drum", {radius: 0.28, density: 0.22, strike: 0.58, kettle: 0.16, principal: 1, harmonic: 1.0, radiation: 8.0, b1: 1.6}, [])
+      excite(i, "m", "d")
+      play(i, ["m"], [], 0.3, 1.0, 0)
+      i.gain = 0.28
+      return i
+    end
     if sub == 7
+      # Reverse Cymbal (119)
+      part(i, "b", "bus", {gain: 1}, [])
       part(i, "n", "osc.noise", {color: 3, tone: 7500, hp: 1800, level: 0.85, attack: 0.9, decay: 0.1, sustain: 0.0, release: 0.15}, [])
       excite(i, "n", "b")
       play(i, ["n"], [], 0.3, 1.0, 0.02)
       return i
     end
-    let pe = 0
-    if sub >= 3
-      pe = 9 + (sub - 3) * 3
-    end
-    part(i, "o", "osc.blep", {wave: 3, pitchEnv: pe, pitchDecay: 0.045, level: 0.8, attack: 0.001, decay: 0.35 + _b2(sub < 3) * 0.45, sustain: 0.0, release: 0.15}, [])
-    part(i, "fm", "osc.fm", {ratio: 2.756, index: 3.5 * _b2(sub < 3) + 1.2, indexDecay: 0.18, indexSus: 0.02, level: 0.55, attack: 0.001, decay: 0.28, sustain: 0.0, release: 0.12}, [])
+    # Synth Drum (118)
+    part(i, "b", "bus", {gain: 1}, [])
+    part(i, "o", "osc.blep", {wave: 3, pitchEnv: 18, pitchDecay: 0.045, level: 0.85, attack: 0.001, decay: 0.32, sustain: 0.0, release: 0.12}, [])
+    part(i, "fm", "osc.fm", {ratio: 2.756, index: 1.6, indexDecay: 0.14, indexSus: 0.02, level: 0.45, attack: 0.001, decay: 0.22, sustain: 0.0, release: 0.10}, [])
     excite(i, "o", "b")
     excite(i, "fm", "b")
     play(i, ["o", "fm"], [], 0.25, 1.0, 0.02)
     return i
   end
-  # Sound Effects (120..127)
+  # Family 15: Sound Effects (120..127)
+  part(i, "b", "bus", {gain: 1}, [])
   let col = sub % 4
   part(i, "n", "osc.noise", {color: col, tone: 1400 + sub * 1100, hp: 60 + _b2(sub == 0) * 1400, level: 0.72, attack: 0.01 + _b2(sub == 2) * 0.5, decay: 0.45 + _b2(sub == 2 or sub == 6) * 0.9, sustain: 0.15 * _b2(sub == 2 or sub == 5), release: 0.35}, [])
   part(i, "o", "osc.blep", {wave: 3, pitchEnv: 18 * _b2(sub == 3) - 18 * _b2(sub == 7), pitchDecay: 0.08, level: 0.52, attack: 0.002, decay: 0.28, sustain: 0.1 * _b2(sub == 4 or sub == 5), release: 0.18}, [])
@@ -159,4 +496,3 @@ def _gm_fx_ethnic_perc(fam, sub, name)
   play(i, ["n", "o"], [], 0.3, 1.0, 0.04)
   return i
 end
-

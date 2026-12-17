@@ -325,7 +325,7 @@ interface UiState {
   cubeSel: Record<string, number>;
   /** the cube laid over the page large (cube.focus, EXPAND), by its id; null: none */
   cubeFocus: string | null; cubeGallery?: number; cubeRec: Record<string, number>; pathSel: number; pathPlace: number; pathAxis: number; pathEdit: number;
-  room: { won: number; id: string; title: string; genre: string; tab: string; ab: number; ran: string[]; step: number; phase: string; lesson: number; t0: number; touches: number; undos: number; keys: number; tries: number; done: boolean[]; stats: { touches: number; secs: number }[]; busy: number; said: string; focus: string[]; prev: string | null; track: number; prog: number; finished: number; take: number; moves: number; hDo: number; found: number; counts: number; sel: number; rolls: number; progs: Record<number, number>; praise: string; praised: number; pre: number; paused: number };
+  room: { won: number; id: string; title: string; genre: string; tab: string; ab: number; ran: string[]; step: number; phase: string; lesson: number; t0: number; touches: number; undos: number; keys: number; tries: number; done: boolean[]; stats: { touches: number; secs: number }[]; busy: number; said: string; focus: string[]; prev: string | null; track: number; prog: number; finished: number; take: number; moves: number; hDo: number; found: number; counts: number; sel: number; rolls: number; progs: Record<number, number>; praise: string; praised: number; pre: number; paused: number; coach?: string };
   course: { demoAt?:number; staffTouch?: boolean; lanes?: boolean; open: number; shown: string; mark: number; target: { at: number; pitch: number; pending: boolean } | null; marks: { at: number, voice: string, rule: string, text: string, unit: number }[]; mends: (CPMend | null)[]; lines: string[]; ok: number; checked: number; hearing: string };
   ui: UiToolkitState;
   /** KEY ZONES (59): the zone end the next key sets (LEARN; seen: the engine's last key when it was armed), Web MIDI on */
@@ -671,9 +671,14 @@ interface S88CounterpointApi {
   mends(o: { cf: CPNote[], cp: CPNote[], species?: number | string, key?: number, scale?: string }): (CPMend | null)[];
   /** a cantus held to the old books' rules for one: { ok, faults } */
   cantus(cf: CPNote[], key?: number, scale?: string): { ok: boolean, faults: string[] };
+  /** lookahead ghost-path feasibility and backtrack finder for tutoring */
+  paths(o: { cf: CPNote[], cp: CPNote[], species?: number | string, key?: number, scale?: string, slots?: number[], rows?: number[], grain?: number }): CPPathsResult;
   /** a note's name with its octave: C5, F#4 */
   noteName(n: number): string;
 }
+interface CPPathGhost { s: number; n: number; iv: number; status: 'viable' | 'trap'; thread: { s: number; n: number }[] }
+interface CPBacktrack { at: number; unit: number; alt: number; thread: { s: number; n: number }[]; text: string }
+interface CPPathsResult { at: number; unit: number; ghosts: CPPathGhost[]; deadEnd: boolean; backtrack: CPBacktrack | null; best: CPPathGhost | null }
 interface CPMend { mark: number; i: number; s: number; from: number; to: number; text: string }
 declare var S88Counterpoint: S88CounterpointApi;
 

@@ -254,7 +254,7 @@ private:
     void cubeGrain(Singer& s);
     void cubeAim(Singer& s, const ChoirFrame& F);
     void voxMlFrame(Singer& s, const ChoirFrame& F, bool snap = false);
-    float voxMlRun(Singer& s, float av, float ah, float af, float ab, float k);
+    float voxMlRun(Singer& s, float src, float flow, float aspN, float av, float ah, float af, float ab, float k);
     void sungAim(Singer& s, const ChoirFrame& F);
     float sungRun(Singer& s, float src, float aspN, float in, float av, float ah, float af, float ab, float k);
     void fofStart(Singer& s, float av);

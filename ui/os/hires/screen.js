@@ -40,29 +40,52 @@ const HDR = 26, HB = 18;
 V.header = (/** @type {Rect} */ r, /** @type {string} */ title, /** @type {string | null | undefined} */ icon, /** @type {any} */ o) => {
   if (o == null || typeof o === 'string') o = { col: o };
   const col = o.col;
+  const sm = G.look === 'smooth';
   V.headerCol = col || 'g2';
-  G.fill(r.x, r.y, r.w, HDR, col || 'g2');
-  G.fill(r.x, r.y + HDR, r.w, 1, 'ink');
+  if (sm) {
+    G.fill(r.x, r.y, r.w, HDR, 'mPanel');
+    if (col && col !== 'g2' && col !== 'g3') G.fill(r.x, r.y, 4, HDR, col);
+    G.fill(r.x, r.y + HDR, r.w, 1, 'mBorder');
+  } else {
+    G.fill(r.x, r.y, r.w, HDR, col || 'g2');
+    G.fill(r.x, r.y + HDR, r.w, 1, 'ink');
+  }
   const by = r.y + (HDR - HB) / 2;
   let x = r.x;
   if (o.back) { K.button('hdr.back', x + 4, by, 22, HB, { cmd: 'go.' + o.back, label: '', tip: 'Back to ' + String((V.page(o.back) || {}).name || o.back) }); x += 24; }
-  if (icon) G.icon(icon, x + 8, r.y + 1, 'white', col ? 'white' : 'amber', 24);
+  const icoAcc = sm ? (col && col !== 'g2' ? col : 'mAccent') : (col ? 'white' : 'amber');
+  if (icon) G.icon(icon, x + 8, r.y + 1, sm ? 'mInk' : 'white', icoAcc, 24);
   const tx = x + (icon ? 38 : 10), tw = Math.min(180, Math.ceil(G.tw(title, 'title')));
-  K.label('hdr:' + title, tx, r.y + 13, 180, title, 'white', 'title');
+  K.label('hdr:' + title, tx, r.y + 13, 180, title, sm ? 'mInk' : 'white', 'title');
   x = tx + tw + 12;
+  const iconOf = (/** @type {any} */ a) => a.icon !== undefined ? a.icon : (a.cmd && window.S88C.get(a.cmd) ? window.S88C.buttonOpts(a.cmd, a.args).icon || null : null);
+  const labelOf = (/** @type {any} */ a) => a.label != null ? String(a.label) : (a.cmd && window.S88C.get(a.cmd) ? String(window.S88C.buttonOpts(a.cmd, a.args).label || '') : '');
   if (o.views && o.views.length) {
-    const items = o.views.map((/** @type {any} */ v) => Object.assign({}, v, { w: v.w || Math.ceil(G.tw(String(v.label || ''), 'ui')) + (v.icon ? 30 : 16) })), total = items.reduce((/** @type {number} */ a, /** @type {any} */ v) => a + v.w + 2, -2);
-    K.tabs('hdr.views', x, by, total, HB, items, { col: o.viewCol || 'amber', ink: 'ink' });
+    const vHas = o.views.some((/** @type {any} */ v) => !!iconOf(v)), vNo = o.views.some((/** @type {any} */ v) => !iconOf(v));
+    const vDrop = vHas && vNo;
+    const items = o.views.map((/** @type {any} */ v) => {
+      const ic = vDrop ? null : iconOf(v);
+      return Object.assign({}, v, vDrop ? { icon: null } : {}, { w: v.w || Math.ceil(G.tw(labelOf(v), 'ui')) + (ic ? 30 : 16) });
+    }), total = items.reduce((/** @type {number} */ a, /** @type {any} */ v) => a + v.w + 2, -2);
+    K.tabs('hdr.views', x, by, total, HB, items, { col: o.viewCol || (sm ? (col && col !== 'g2' ? col : 'mAccent') : 'amber'), ink: 'ink' });
     x += total + 12;
   }
   // the actions, from the right; what does not fit, and any past five, under MORE
-  const acts = /** @type {any[]} */ ((o.actions || []).filter(Boolean)), wOf = (/** @type {any} */ a) => a.w || (a.label === '' ? 24 : Math.ceil(G.tw(String(a.label != null ? a.label : (a.cmd && window.S88C.get(a.cmd) ? window.S88C.buttonOpts(a.cmd, a.args).label : '') || ''), 'ui')) + (a.icon === null ? 14 : 30));
+  // Uniform-set rule: labeled header actions either all carry icons (including MORE) or none do.
+  const rawActs = /** @type {any[]} */ ((o.actions || []).filter(Boolean));
+  const labeledActs = rawActs.filter(a => labelOf(a) !== '');
+  const aHas = labeledActs.some(a => !!iconOf(a)), aNo = labeledActs.some(a => !iconOf(a));
+  const aDrop = aHas && aNo;
+  const acts = aDrop ? rawActs.map(a => labelOf(a) !== '' ? Object.assign({}, a, { icon: null }) : a) : rawActs;
+  const moreIcon = aHas && !aDrop ? 'more16' : null;
+  const wOf = (/** @type {any} */ a) => a.w || (a.label === '' ? 24 : Math.ceil(G.tw(labelOf(a), 'ui')) + (!iconOf(a) ? 14 : 30));
   let shown = acts.slice(0, 5), room = r.x + r.w - 8 - x;
-  const need = (/** @type {any[]} */ l) => l.reduce((/** @type {number} */ n, /** @type {any} */ a) => n + wOf(a) + 4, 0) + (l.length < acts.length ? 64 : 0);
+  const moreW = moreIcon ? 70 : 60;
+  const need = (/** @type {any[]} */ l) => l.reduce((/** @type {number} */ n, /** @type {any} */ a) => n + wOf(a) + 4, 0) + (l.length < acts.length ? moreW + 4 : 0);
   while (shown.length && need(shown) > room) shown = shown.slice(0, -1);
   const rest = acts.slice(shown.length);
   let ax = r.x + r.w - 8;
-  if (rest.length) { ax -= 60; K.menuButton('hdr.more', ax, by, 60, HB, { cmd: 'menu.more', label: 'MORE', icon: null, menuW: 200, items: () => rest.flatMap((/** @type {any} */ a) => a.menu ? (typeof a.menu === 'function' ? a.menu() : a.menu) : [a.cmd ? Object.assign({ cmd: a.cmd, args: a.args }, a.more != null ? { label: a.more } : {}) : a]) }); ax -= 4; }
+  if (rest.length) { ax -= moreW; K.menuButton('hdr.more', ax, by, moreW, HB, { cmd: 'menu.more', label: 'MORE', icon: moreIcon, menuW: 200, items: () => rest.flatMap((/** @type {any} */ a) => a.menu ? (typeof a.menu === 'function' ? a.menu() : a.menu) : [a.cmd ? Object.assign({ cmd: a.cmd, args: a.args }, a.more != null ? { label: a.more } : {}) : a]) }); ax -= 4; }
   for (const a of shown.slice().reverse()) {
     const w = wOf(a); ax -= w;
     const id = a.id || 'hdr.' + (a.cmd || a.label);
@@ -72,6 +95,7 @@ V.header = (/** @type {Rect} */ r, /** @type {string} */ title, /** @type {strin
   }
   return { x: r.x, y: r.y + HDR + 6, w: r.w, h: r.h - HDR - 6, hx: x, hw: Math.max(0, ax - x) };
 };
+K.shellHook = V.header;
 
 
 // (V.presetOps: the core's, os/app/common.js)

@@ -27,8 +27,9 @@ G.look = G.storedLook();
 G.setLook = (l, keep = true) => {
   const v = l === 'smooth' ? 'smooth' : 'pixel';
   if (keep) { const st = lookStore(); try { if (st) st.setItem('s88.look', v); } catch (e) { /* private mode */ } }
+  if (typeof document !== 'undefined' && document.body && document.body.classList) document.body.classList.toggle('modern', v === 'smooth');
   if (v === G.look) return false;
-  G.look = v; G.setFonts(); return true;
+  G.look = v; G.setFonts(); G.patCache = {}; G.iconCache = {}; G.pixCache = {}; G.resize(); return true;
 };
 
 // ======================================================================= palette: 256 of 4,096
@@ -38,6 +39,9 @@ const NAMED = {
   black: '000', ink: '111', g1: '222', g2: '333', g3: '444', g4: '555', g5: '666', g6: '777', g7: '888', g8: '999',
   g9: 'aaa', g10: 'bbb', g11: 'ccc', g12: 'ddd', g13: 'eee', white: 'fff',
   desk: '223', desk2: '334', face: 'aab', faceHi: 'dde', faceLo: '667', faceDk: '445', paper: 'eed', paper2: 'ddc',
+  // MODERN (SMOOTH) dark-slate DAW chrome tokens (high-contrast studio surfaces, crisp hairlines, saturated accents)
+  mDesk: '012', mBar: '112', mPanel: '123', mPanelHi: '223', mCard: '224', mCardHi: '234', mCtrl: '234', mCtrlHi: '345',
+  mWell: '011', mBorder: '335', mBorderHi: '457', mInk: 'eef', mMuted: '89b', mAccent: '37f', mAccentHi: '6af',
   // the display wells: deep blue-green glass, a sampling workstation's sequencer page
   well: '012', well2: '023', wellLine: '134', wellLine2: '245', wellBar: '356', wellText: '8de', wellDim: '479', wellHi: 'bff',
   lcd: '120', lcdText: '9f6', lcdDim: '363',
@@ -87,7 +91,7 @@ let cv = null;
 // (set by G.setup, before anything is drawn)
 let g = /** @type {CanvasRenderingContext2D} */ (/** @type {unknown} */ (null));
 G.S = 1; // device pixels per logical pixel
-G.setup = canvas => { cv = /** @type {HTMLCanvasElement} */ (canvas); g = G.g = /** @type {CanvasRenderingContext2D} */ (cv.getContext('2d')); G.resize(); };
+G.setup = canvas => { cv = /** @type {HTMLCanvasElement} */ (canvas); g = G.g = /** @type {CanvasRenderingContext2D} */ (cv.getContext('2d')); if (typeof document !== 'undefined' && document.body && document.body.classList) document.body.classList.toggle('modern', G.look === 'smooth'); G.resize(); };
 let fitKey = '';
 G.resize = () => {
   if (!cv) return;
@@ -127,23 +131,67 @@ G.snap = snap;
 G.px = () => 1 / G.S; // one device pixel, in logical units
 
 // ======================================================================= primitives
-const col = /** @type {S88GfxApi['col']} */ (/** @param {Colour | null | undefined} c */ c => c && c[0] !== '#' && C[c] ? C[c] : c);
+const MODERN_COL = /** @type {Record<string, string>} */ ({
+  desk: '#0a0e16', desk2: '#0d121c',
+  g1: '#0c1018', g2: '#121824', g3: '#161d2b',
+  face: '#171e2c', faceHi: '#2b364d', faceLo: '#0d111a', faceDk: '#1e273a',
+  g13: '#242f45', g12: '#1d2638', g11: '#253046', g10: '#2d3a54', g9: '#364462', g8: '#415273',
+  g7: '#64748b', g6: '#7e90ac', g5: '#94a6c2', g4: '#a8b9d4',
+  ink: '#e8eef8', black: '#070a10', white: '#f4f7fc', paper: '#eef1f6', paper2: '#d5dde8',
+  select: '#3b82f6', selectHi: '#60a5fa', play: '#22c55e', playDk: '#15803d',
+  rec: '#ef4444', recDk: '#991b1b', amber: '#f59e0b', amberDk: '#b45309',
+  well: '#090f18', well2: '#0e1726', wellLine: '#1b293d', wellLine2: '#273a54', wellBar: '#344c6e',
+  lcd: '#081312', lcdText: '#4ade80', lcdDim: '#1e5c3a',
+  mDesk: '#0a0e16', mBar: '#101622', mPanel: '#151c29', mPanelHi: '#1c2536',
+  mCard: '#1e283b', mCardHi: '#26324a', mCtrl: '#232e44', mCtrlHi: '#2e3c58',
+  mWell: '#090f18', mBorder: '#334155', mBorderHi: '#4f6482',
+  mInk: '#e8eef8', mMuted: '#94a6c2', mAccent: '#3b82f6', mAccentHi: '#60a5fa',
+});
+const col = /** @type {S88GfxApi['col']} */ (/** @param {Colour | null | undefined} c */ c => {
+  if (!c || c[0] === '#') return c;
+  if (G.look === 'smooth' && MODERN_COL[c]) return MODERN_COL[c];
+  return C[c] || c;
+});
 G.col = col;
 G.fill = (x, y, w, h, c) => {
   if (w <= 0 || h <= 0) return;
   const x0 = snap(x), y0 = snap(y), x1 = snap(x + w), y1 = snap(y + h);
   const d = snap(1 / G.D) || 1 / G.S;
-  g.fillStyle = col(c); g.fillRect(x0, y0, Math.max(d, x1 - x0), Math.max(d, y1 - y0)); // never thinner than a dot
+  const fc = G.look === 'smooth' && c === 'ink' && (w <= 1 || h <= 1) ? 'mBorder' : c;
+  g.fillStyle = col(fc); g.fillRect(x0, y0, Math.max(d, x1 - x0), Math.max(d, y1 - y0)); // never thinner than a dot
 };
-G.frame = (x, y, w, h, c, t = 1) => { G.fill(x, y, w, t, c); G.fill(x, y + h - t, w, t, c); G.fill(x, y + t, t, h - 2 * t, c); G.fill(x + w - t, y + t, t, h - 2 * t, c); };
-// a raised or sunken bevel: the NeXT way, light from the top left
+G.frame = (x, y, w, h, c, t = 1) => {
+  const fc = G.look === 'smooth' && c === 'ink' ? 'mBorder' : c;
+  G.fill(x, y, w, t, fc); G.fill(x, y + h - t, w, t, fc); G.fill(x, y + t, t, h - 2 * t, fc); G.fill(x + w - t, y + t, t, h - 2 * t, fc);
+};
+// a raised or sunken bevel: the NeXT way, light from the top left; flat rounded hairline card in MODERN
 G.bevel = (x, y, w, h, up = true, face = 'face', hi = 'faceHi', lo = 'faceLo') => {
+  if (G.look === 'smooth') {
+    if (face) G.rfill(x, y, w, h, 3, face);
+    G.rframe(x, y, w, h, 3, up ? 'mBorder' : 'mAccent');
+    return;
+  }
   if (face) G.fill(x, y, w, h, face);
   G.fill(x, y, w, 1, up ? hi : lo); G.fill(x, y, 1, h, up ? hi : lo);
   G.fill(x, y + h - 1, w, 1, up ? lo : hi); G.fill(x + w - 1, y, 1, h, up ? lo : hi);
 };
 G.well = (x, y, w, h, face = 'well') => { // a recessed display
+  if (G.look === 'smooth') { G.rfill(x, y, w, h, 3, face === 'well' ? 'mWell' : face); G.rframe(x, y, w, h, 3, 'mBorder'); return; }
   G.fill(x - 1, y - 1, w + 2, h + 2, 'faceHi'); G.fill(x - 1, y - 1, w + 1, h + 1, 'faceLo'); G.fill(x, y, w, h, face);
+};
+// rounded rectangles under MODERN (SMOOTH); crisp square pixels under PIXEL
+G.rfill = (x, y, w, h, r, c) => {
+  if (w <= 0 || h <= 0) return;
+  if (G.look !== 'smooth' || !r || !g || typeof g.roundRect !== 'function') { G.fill(x, y, w, h, c); return; }
+  const rr = Math.min(r, w / 2, h / 2);
+  g.fillStyle = col(c); g.beginPath(); g.roundRect(snap(x), snap(y), snap(x + w) - snap(x), snap(y + h) - snap(y), rr); g.fill();
+};
+G.rframe = (x, y, w, h, r, c, t = 1) => {
+  if (w <= 0 || h <= 0) return;
+  const fc = G.look === 'smooth' && c === 'ink' ? 'mBorder' : c;
+  if (G.look !== 'smooth' || !r || !g || typeof g.roundRect !== 'function') { G.frame(x, y, w, h, fc, t); return; }
+  const rr = Math.min(r, w / 2, h / 2), p = t * 0.5;
+  g.strokeStyle = col(fc); g.lineWidth = t; g.beginPath(); g.roundRect(snap(x) + p, snap(y) + p, Math.max(1, snap(x + w) - snap(x) - t), Math.max(1, snap(y + h) - snap(y) - t), rr); g.stroke();
 };
 // ======================================================================= the pixel rule
 // One dot is the smallest thing drawn (a logical pixel in HI-RES, half of one in LO-RES). Lines, curves, rings and
@@ -374,8 +422,14 @@ G.tw = (s, f = 'ui') => {
 G.twSans = (s, f = 'ui') => { const w = G.tw(s, f), k = '\u0001' + f + '\u0000' + G.D + '\u0000' + String(s); const n = TW.get(k); return n === undefined ? w : n; };
 G.resetMeasure = () => TW.clear();
 // draws s with its left edge at x and its cap-height box centred on cy
+const MOD_TEXT = /** @type {Record<string, string>} */ ({
+  g1: '#94a6c2', g2: '#94a6c2', g3: '#a6b7d2', g4: '#b0c0da', g5: '#94a6c2', g6: '#8ea3c2', g7: '#7e90ac',
+  g11: '#cbd5e1', g12: '#dde6f3', g13: '#e8eef8',
+});
 G.text = (x, cy, s, c = 'ink', f = 'ui') => {
-  const F = G.FONTS[f]; g.font = F.css; g.fillStyle = col(c); g.textBaseline = 'alphabetic'; g.textAlign = 'left';
+  const F = G.FONTS[f]; g.font = F.css;
+  g.fillStyle = SM() && typeof c === 'string' && MOD_TEXT[c] ? MOD_TEXT[c] : col(c);
+  g.textBaseline = 'alphabetic'; g.textAlign = 'left';
   if (SM()) { const w = G.tw(s, f); if (G.twSans(s, f) > w + 0.01) g.fillText(String(s), snap(x), snap(cy + F.cap / 2), w); else g.fillText(String(s), snap(x), snap(cy + F.cap / 2)); } // (condensed to PIXEL's width)
   else g.fillText(String(s), snap(x), snap(cy + F.cap / 2));
   if (G.texts && String(s).trim()) G.texts.push({ x, y: cy - F.cap / 2, w: G.tw(s, f), h: F.cap, s: String(s), clip: G.clips[G.clips.length - 1] || null, at: K0(), layer: L0() });
@@ -421,11 +475,20 @@ G.pixmap = (key, n, m, sc, cell, x, y) => {
 // no Path2D (a test's canvas): the caller draws its bitmap instead.
 /** @type {Map<string, Path2D>} */
 const P2D = new Map();
+/** @param {string | null | undefined} h */
+const hexLuma = h => {
+  if (!h || h[0] !== '#') return 0;
+  const s = h.length === 4 ? h[1] + h[1] + h[2] + h[2] + h[3] + h[3] : h.slice(1, 7);
+  return parseInt(s.slice(0, 2), 16) * 0.299 + parseInt(s.slice(2, 4), 16) * 0.587 + parseInt(s.slice(4, 6), 16) * 0.114;
+};
 G.vec = (ops, x, y, s, v, ink, acc, pal) => {
   if (typeof Path2D !== 'function' || !g || typeof g.save !== 'function') return false;
-  const k = s / v, a0 = g.globalAlpha, ci = col(ink), ca = col(acc), cp = pal ? pal.map(c => col(c)) : null;
+  const k = s / v, a0 = g.globalAlpha, ca = col(acc), cp = pal ? pal.map(c => col(c)) : null;
+  let ci = col(ink);
+  // White-filled SVG icons (like dice) draw interior pips/details in ink: keep them dark when acc is bright white in MODERN
+  if (SM() && hexLuma(ca) > 210 && hexLuma(ci) > 190 && ops.some(op => op[1] === 2)) ci = '#0b0f18';
   const pick = (/** @type {number} */ slot) => slot === 1 ? ci : slot === 2 ? ca : (cp && cp[slot - 3]) || ca;
-  g.save(); g.translate(snap(x), snap(y)); g.scale(k, k); g.lineCap = 'round'; g.lineJoin = 'round';
+  g.save(); g.imageSmoothingEnabled = true; g.translate(snap(x), snap(y)); g.scale(k, k); g.lineCap = 'round'; g.lineJoin = 'round';
   for (const [d, f, st, w, o, eo] of ops) {
     let p = P2D.get(d); if (!p) P2D.set(d, p = new Path2D(d));
     g.globalAlpha = a0 * o;
@@ -433,6 +496,58 @@ G.vec = (ops, x, y, s, v, ink, acc, pal) => {
     if (st) { g.strokeStyle = pick(st); g.lineWidth = w; g.stroke(p); }
   }
   g.restore(); g.globalAlpha = a0; return true;
+};
+// SVG-to-Pixel rasterizer for PIXEL mode: renders vector SVG ops onto a 2x supersampled scratch canvas,
+// snaps alpha hard (zero muddy AA fringe), quantizes RGB to the 12-bit hardware ramp, and caches the pixel bitmap.
+G.vecPixel = (key, ops, x, y, s, v, ink, acc, pal) => {
+  if (typeof Path2D !== 'function' || typeof document === 'undefined' || !document.createElement) return false;
+  const n = Math.max(8, Math.round(s * (G.D || 1)));
+  const ck = 'vp:' + key + '@' + n + '/' + ink + '/' + acc + '/' + (pal ? pal.join(',') : '');
+  let c = G.pixCache[ck];
+  if (c === undefined) {
+    c = null;
+    try {
+      const ss = 2, sw = n * ss, src = document.createElement('canvas'); src.width = src.height = sw;
+      const sx = src.getContext('2d', { willReadFrequently: true });
+      if (sx && sx.getImageData) {
+        const ci = col(ink), ca = col(acc), cp = pal ? pal.map(q => col(q)) : null;
+        const pick = (/** @type {number} */ slot) => slot === 1 ? ci : slot === 2 ? ca : (cp && cp[slot - 3]) || ca;
+        sx.save(); sx.scale(sw / v, sw / v); sx.lineCap = 'round'; sx.lineJoin = 'round';
+        for (const [d, f, st, w, o, eo] of ops) {
+          let p = P2D.get(d); if (!p) P2D.set(d, p = new Path2D(d));
+          sx.globalAlpha = o;
+          if (f) { sx.fillStyle = pick(f); sx.fill(p, eo ? 'evenodd' : 'nonzero'); }
+          if (st) { sx.strokeStyle = pick(st); sx.lineWidth = Math.max(w, v / n * 1.1); sx.stroke(p); }
+        }
+        sx.restore();
+        const img = sx.getImageData(0, 0, sw, sw).data;
+        const dst = document.createElement('canvas'); dst.width = dst.height = n;
+        const dx = dst.getContext('2d');
+        if (dx && dx.createImageData) {
+          const out = dx.createImageData(n, n), od = out.data;
+          const q12 = (/** @type {number} */ u) => Math.round(u / 17) * 17;
+          for (let j = 0; j < n; ++j) for (let i = 0; i < n; ++i) {
+            let bestA = 0, br = 0, bg = 0, bb = 0, sumA = 0;
+            for (let sy = 0; sy < ss; ++sy) for (let sx2 = 0; sx2 < ss; ++sx2) {
+              const o2 = ((j * ss + sy) * sw + (i * ss + sx2)) * 4, a = img[o2 + 3];
+              sumA += a;
+              if (a > bestA) { bestA = a; br = img[o2]; bg = img[o2 + 1]; bb = img[o2 + 2]; }
+            }
+            if (bestA >= 112 || sumA >= 240) {
+              const o4 = (j * n + i) * 4;
+              od[o4] = q12(br); od[o4 + 1] = q12(bg); od[o4 + 2] = q12(bb); od[o4 + 3] = 255;
+            }
+          }
+          dx.putImageData(out, 0, 0);
+          c = dst;
+        }
+      }
+    } catch (e) { c = null; }
+    G.pixCache[ck] = c;
+  }
+  if (!c) return false;
+  G.image(c, x, y, s, s);
+  return true;
 };
 // selective antialiased signal trace inside dark wells (even under PIXEL where crisp waveforms beat stair-stepping)
 G.trace = (pts, c, wd) => {

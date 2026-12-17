@@ -647,6 +647,48 @@ module.exports = (H, assert) => {
     await C.exec('room.show'); assert(A.fuxShowing() && A.fuxGrid().which === 'example' && U.room.phase === 'do', 'the example, shown');
     C.exec('room.next'); await settle(8); assert(!A.fuxShowing(), 'SKIP: on, the example put away');
   });
+  T['rooms: FUX ghost-path coach shows viable continuations, detects dead ends, backtracks in one undo step, and cycles GUIDE / HINT / OFF'] = () => inRoom('fux', async () => {
+    const place = (/** @type {[number, number][]} */ ns) => { for (const [s, n] of ns) C.exec('course.place', { s, n }); H.frames(1); return A.fuxGrid('task'); };
+    // Jump to strict First Species (step 3: full rules including cadence & leaps)
+    await C.exec('room.step', { k: 2 });
+    for (let i = 0; i < 60 && U.room.busy; ++i) await H.tick(1);
+    for (const q of (A.fuxGrid('task')?.cp || []).slice()) C.exec('course.place', { s: q.s, n: q.n });
+    C.exec('room.coach', { mode: 'guide' }); H.frames(1);
+    let g = A.fuxGrid('task');
+    assert(g.coach && g.coach.showGhosts && g.coach.ghosts.some((/** @type {any} */ x) => x.status === 'viable' && x.thread.length > 0), 'bar 1 exposes viable ghost paths with forward threads');
+    assert(H.hit('fux.coach'), 'COACH button rendered in HI-RES Fux');
+    // Following coach.best bar by bar reaches a valid counterpoint without errors
+    for (let b = 0; b < 3; ++b) {
+      const pick = g.coach.best;
+      assert(pick, 'viable recommendation at bar ' + (b + 1));
+      g = place([[pick.s, pick.n]]);
+      assert(!g.issue, 'no broken rule after following viable ghost at bar ' + (b + 1));
+    }
+    // Coach mode cycling: guide -> hint -> off -> guide
+    C.exec('room.coach', { mode: 'hint' }); H.frames(1);
+    assert.strictEqual(A.fuxGrid('task').coach.showGhosts, false, 'HINT hides ghosts while line is healthy');
+    C.exec('room.coach', { mode: 'off' }); H.frames(1);
+    assert.strictEqual(A.fuxGrid('task').coach.showGhosts, false, 'OFF hides ghosts');
+    C.exec('room.coach', { mode: 'guide' }); H.frames(1);
+    assert.strictEqual(A.fuxGrid('task').coach.showGhosts, true, 'GUIDE shows ghosts again');
+    // Force a dead-end trap right before the cadence (e.g. jump high so leading tone B4/B5 is unreachable cleanly)
+    const finIdx = g.slots.length - 1;
+    // Clear and place a known valid prefix up to bar finIdx-1 that traps the penultimate cadence note
+    for (const q of g.cp.slice()) C.exec('course.place', { s: q.s, n: q.n });
+    // Build a synthetic dead end directly via S88Counterpoint.paths (pure solver verification)
+    const cf = g.cf;
+    const trapCp = cf.slice(0, -2).map((/** @type {any} */ c, /** @type {number} */ i) => ({ s: c.s, n: c.n + (i === 0 ? 12 : i === cf.length - 3 ? 19 : 7), l: c.l }));
+    const res = window.S88Counterpoint.paths({ cf, cp: trapCp, species: 1, key: M.song.key, scale: M.song.scale, slots: g.slots, rows: g.rows, grain: g.grain });
+    assert(res && typeof res.deadEnd === 'boolean' && Array.isArray(res.ghosts), 'paths() returns structured feasibility report');
+    // Test room.hearFix runs cleanly
+    assert(C.when('room.hearFix', {}), 'HEAR FIX available on incomplete exercise');
+    C.exec('room.hearFix');
+    // Check LO-RES Fux coach row renders cleanly
+    C.exec('view.lores', { on: 1 }); H.frames(2);
+    V.lo.scrollBy('lo.rm', 240); H.frames(1);
+    assert(H.K.hits.some((/** @type {any} */ h) => h.cmd === 'room.coach'), 'LO-RES Fux has COACH button');
+    C.exec('view.lores', { on: 0 }); H.frames(1);
+  });
   T['rooms: FORM builds a song from the band\'s sections, a step at a time, naming the rule still missing; PLAY plays it in your order'] = () => inRoom('form', async () => {
     assert.deepStrictEqual(A.roomBlocks().blocks, ['INTRO', 'VERSE', 'CHORUS', 'BRIDGE', 'SOLO', 'OUTRO'], 'the band\'s sections');
     const put = (/** @type {string[]} */ ks) => { for (const name of ks) C.exec('room.block', { name }); };

@@ -119,6 +119,25 @@ function picture(/** @type {number} */ x, /** @type {number} */ y, /** @type {nu
   vid.pump(K.now());
   const pw = Math.min(w, h * vid.W / vid.H), ph = pw * vid.H / vid.W, px = x + (w - pw) / 2;
   G.fill(px, y, pw, ph, 'black'); const cv = vid.canvas(); if (cv) { G.image(cv, px, y, pw, ph); vid.drawSing(px, y, pw, ph); }
+  const ui = /** @type {any} */ (vid.ui()), soc = ui.social || 'OFF';
+  let fx = px, fy = y, fw = pw, fh = ph;
+  if (soc !== 'OFF') {
+    const ratio = soc === '9:16' ? 9 / 16 : soc === '1:1' ? 1 : 16 / 9;
+    if (pw / ph > ratio) { fw = Math.max(24, Math.round(ph * ratio)); fx = px + Math.round((pw - fw) / 2); }
+    else { fh = Math.max(24, Math.round(pw / ratio)); fy = y + Math.round((ph - fh) / 2); }
+    G.alpha(0.6);
+    if (fx > px) { G.fill(px, y, fx - px, ph, 'black'); G.fill(fx + fw, y, px + pw - (fx + fw), ph, 'black'); }
+    if (fy > y) { G.fill(px, y, pw, fy - y, 'black'); G.fill(px, fy + fh, pw, y + ph - (fy + fh), 'black'); }
+    G.alpha(1);
+    G.frame(fx, fy, fw, fh, 'amber', 1);
+  }
+  if (ui.titleCard && fh >= 44) {
+    const ch = 22, cy = fy + fh - ch - 4, cx = fx + 4, cw = Math.max(24, fw - 8);
+    G.alpha(0.78); G.fill(cx, cy, cw, ch, 'black'); G.alpha(1);
+    G.frame(cx, cy, cw, ch, 'amber', 1);
+    K.elide('lo.vd.tc1', cx + 3, cy + 7, cw - 6, String(M.song.name || 'UNTITLED').toUpperCase(), 'white', 'small', 'center');
+    K.elide('lo.vd.tc2', cx + 3, cy + 16, cw - 6, (M.song.bpm || 120) + ' BPM · ' + String(M.song.scale || 'MAJOR'), 'amber', 'small', 'center');
+  }
 }
 const picRow = (/** @type {number} */ h) => ({ h, draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ hh) => picture(x, y, w, hh) });
 // the channel buttons: which one CHANNEL shows
@@ -187,8 +206,11 @@ function channelRows() {
   return rows;
 }
 function setupRows() {
-  const m = vid.master(M.song), k = vid.kara(M.song), miss = vid.cartMissing(M.song);
-  return [{ row: [pick('vid.fps', {}, 'RATE'), pick('vid.wide', {}, 'SIZE')] }, pick('vid.screen', {}, 'SCREEN'), pick('vid.aa', {}, 'ANTIALIAS'), pick('vid.pulse', {}, 'PULSE'),
+  const m = vid.master(M.song), k = vid.kara(M.song), miss = vid.cartMissing(M.song), ui = /** @type {any} */ (vid.ui()), soc = ui.social || 'OFF';
+  return [{ head: 'SOCIAL FORMAT' },
+    { row: [['OFF', 'FULL'], ['16:9', '16:9 YT'], ['9:16', '9:16'], ['1:1', '1:1']].map(([f, lab]) => btn('vid.social', { format: f }, lab, null, { on: soc === f, col: 'amber', ink: 'ink' })) },
+    { row: [btn('vid.titleCard', {}, 'TITLE CARD', 'vidType', { on: !!ui.titleCard, col: 'amber', ink: 'ink' }), btn('vid.snapshot', {}, 'SNAPSHOT PNG', 'save', { col: 'play', ink: 'ink' })] },
+    { row: [pick('vid.fps', {}, 'RATE'), pick('vid.wide', {}, 'SIZE')] }, pick('vid.screen', {}, 'SCREEN'), pick('vid.aa', {}, 'ANTIALIAS'), pick('vid.pulse', {}, 'PULSE'),
     m.pulse ? bar('vid.depth', {}, 'PULSE DEPTH', 'amber') : null, bar('vid.trails', {}, 'SMEAR', 'amber'), vid.of(M.song).wide ? null : bar('vid.echo', {}, 'STUTTER', 'amber'),
     m.echo && !vid.of(M.song).wide ? bar('vid.echoMix', {}, 'STUTTER MIX', 'amber') : null, bar('vid.scan', {}, 'SCANLINES', 'amber'),
     { head: 'TYPE CARTRIDGE 1' }, action('vid.cart', {}, vid.cartIn() ? 'EJECT CARTRIDGE' : 'LOAD CARTRIDGE', { col: miss.length ? 'rec' : undefined }),
@@ -368,20 +390,20 @@ function blocksRows() {
   return rows;
 }
 const VIEWS = /** @type {[string, string, () => any[], string[]][]} */ ([
-  ['sequence','SEQUENCE',()=>[],['vid.scrub','vid.place','vid.sel','vid.join','vid.clipLength','vid.mangle']],
-  ['pic', 'PICTURE', () => [], ['vid.full', 'vid.fader', 'vid.mute', 'vid.solo', 'vid.sel']],
-  ['chan', 'LAYER', channelRows, ['vid.previewLoop','vid.previewMix','vid.capture','vid.layer','vid.sel', 'vid.gen', 'vid.random', 'vid.preset', 'vid.text', 'vid.font', 'vid.look', 'vid.clip', 'vid.loopA', 'vid.loopB', 'vid.ping', 'vid.knob', 'vid.blend', 'vid.seed', 'vid.speed',
+  ['sequence','STAGE',()=>[],['vid.scrub','vid.place','vid.sel','vid.join','vid.clipLength','vid.mangle']],
+  ['chan', 'CREATE', channelRows, ['vid.previewLoop','vid.previewMix','vid.capture','vid.layer','vid.sel', 'vid.gen', 'vid.random', 'vid.preset', 'vid.text', 'vid.font', 'vid.look', 'vid.clip', 'vid.loopA', 'vid.loopB', 'vid.ping', 'vid.knob', 'vid.blend', 'vid.seed', 'vid.speed',
     'motion.layer', 'vid.from', 'vid.env', 'vid.level', 'vid.trig', 'vid.a', 'vid.d', 'vid.s', 'vid.r']],
-  ['setup', 'SETUP', setupRows, ['vid.fps', 'vid.wide', 'vid.screen', 'vid.aa', 'vid.pulse', 'vid.depth', 'vid.trails', 'vid.echo', 'vid.echoMix', 'vid.scan', 'vid.cart', 'vid.disk', 'vid.kara', 'vid.karaBars', 'vid.karaFrom', 'vid.karaSing', 'vid.render']],
+  ['setup', 'OUTPUT', setupRows, ['vid.social', 'vid.titleCard', 'vid.snapshot', 'vid.fps', 'vid.wide', 'vid.screen', 'vid.aa', 'vid.pulse', 'vid.depth', 'vid.trails', 'vid.echo', 'vid.echoMix', 'vid.scan', 'vid.cart', 'vid.disk', 'vid.kara', 'vid.karaBars', 'vid.karaFrom', 'vid.karaSing', 'vid.render']],
+  ['pic', 'MIXER', () => [], ['vid.full', 'vid.fader', 'vid.mute', 'vid.solo', 'vid.sel']],
+  ['paint', 'PAINT', () => [], LO.PAINT_COVERS || []], // (its own layout: lo-paint.js)
+  ['motion', 'MOTION', () => [], LO.MOTION_COVERS || []], ['solid', '3D', () => [], LO.SOLID_COVERS || []], // (their own layout: lo-motion.js, 43.33)
+  ['cues', 'CLIP DETAILS', cuesRows, ['vid.visible','vid.generatorName','vid.join','vid.mangle','vid.saveVariation','vid.findClip','vid.independent','vid.place','vid.cueAdd', 'vid.cueWords', 'vid.cueText', 'vid.cueBar', 'vid.cueCh', 'vid.cueDo', 'vid.wipeSheet', 'vid.cueBeats', 'vid.cuePlay', 'vid.cueDel']],
+  ['wipes', 'WIPES', wipesRows, ['vid.wipeFam', 'vid.wipePage', 'vid.wipeTry', 'vid.cueWipe', 'vid.cueSoft', 'vid.cueBorder', 'vid.cueBcol', 'vid.cueRev']],
   ['clips', 'CLIPS', clipsRows, ['vid.clipPick', 'vid.clipFill', 'vid.clipImport', 'vid.clipTest', 'vid.clipDel', 'vid.clipName', 'vid.clipNote', 'vid.clipTitle', 'vid.clipYear', 'vid.clipCat', 'vid.clipLicence']],
   ['library', 'LIBRARY', libraryRows, ['vid.libPick', 'vid.libName', 'vid.libNote', 'vid.libTitle', 'vid.libYear', 'vid.libCat', 'vid.libLicence', 'vid.libSlot', 'vid.libLen', 'vid.libPut',
     'vid.libKind', 'vid.artCat', 'vid.artPick', 'vid.artSize', 'vid.artPut', 'vid.artBrush', 'vid.photoCat', 'vid.photoPick', 'vid.photoPut', 'vid.photoPaint']],
-  ['cues', 'CLIP DETAILS', cuesRows, ['vid.visible','vid.generatorName','vid.join','vid.mangle','vid.saveVariation','vid.findClip','vid.independent','vid.place','vid.cueAdd', 'vid.cueWords', 'vid.cueText', 'vid.cueBar', 'vid.cueCh', 'vid.cueDo', 'vid.wipeSheet', 'vid.cueBeats', 'vid.cuePlay', 'vid.cueDel']],
-  ['wipes', 'WIPES', wipesRows, ['vid.wipeFam', 'vid.wipePage', 'vid.wipeTry', 'vid.cueWipe', 'vid.cueSoft', 'vid.cueBorder', 'vid.cueBcol', 'vid.cueRev']],
   ['blocks', 'PLAYLIST', blocksRows, ['vid.blocksAir', 'vid.boxPick', 'vid.boxAdd', 'vid.boxMove', 'vid.boxDup', 'vid.boxSkip', 'vid.boxDel', 'vid.boxBg', 'vid.boxRandom', 'vid.boxPre', 'vid.boxKind', 'vid.boxAd',
     'vid.boxFont', 'vid.boxLook', 'vid.boxText', 'vid.boxCrawl', 'vid.boxMusic', 'vid.boxLen', 'vid.boxBars', 'vid.boxSecs', 'vid.boxEvery', 'vid.boxWipe']],
-  ['paint', 'PAINT', () => [], LO.PAINT_COVERS || []], // (its own layout: lo-paint.js)
-  ['motion', 'MOTION', () => [], LO.MOTION_COVERS || []], ['solid', '3D', () => [], LO.SOLID_COVERS || []], // (their own layout: lo-motion.js, 43.33)
 ]);
 // (a cue's values want a cue; a box's, BLOCKS' own; the WIPES a cue's edge wants)
 LO.PATHS = LO.PATHS || {};

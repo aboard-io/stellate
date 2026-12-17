@@ -10,11 +10,13 @@ const G = window.S88G, K = window.S88K, V = window.S88V, A = window.S88App, C = 
  * @param {number} x @param {number} y @param {number} w @param {boolean} dark */
 V.roomMeter = (id, sc, x, y, w, dark) => {
   const h = dark ? 8 : 12, by = dark ? y + 16 : y, span = sc.lo < 1 || sc.hi < 1;
-  if (dark) K.elide(id, x, y + 6, w, sc.text, sc.ok ? 'plus' : 'amber', 'title');
+  const dist = sc.ok ? 0 : span ? (sc.at < sc.lo ? sc.lo - sc.at : sc.at > sc.hi ? sc.at - sc.hi : 0) : (1 - sc.at);
+  const meterCol = sc.ok ? 'plus' : dist < 0.16 ? 'amber' : 'mB';
+  if (dark) K.elide(id, x, y + 6, w, sc.text, meterCol, 'title');
   G.fill(x, by, w, h, dark ? 'g3' : 'g11');
   if (span) G.fill(x + Math.round(w * sc.lo), by, Math.max(3, Math.round(w * (sc.hi - sc.lo))), h, dark ? 'g6' : 'g8'); // (where it must get to)
-  if (span) G.fill(x + Math.round(w * sc.at) - 2, by - 2, 4, h + 4, sc.ok ? 'plus' : 'amber'); // (a meter: where it stands)
-  else G.fill(x, by, Math.round(w * sc.at), h, sc.ok ? 'plus' : 'amber'); // (a count: filled as it goes)
+  if (span) G.fill(x + Math.round(w * sc.at) - 2, by - 2, 4, h + 4, meterCol); // (a meter: where it stands)
+  else G.fill(x, by, Math.round(w * sc.at), h, meterCol); // (a count: filled as it goes)
   if (!dark) K.elide(id, x, y + 6, w, sc.text, 'ink', 'small', 'center');
   return dark ? 28 : h;
 };
@@ -35,6 +37,9 @@ function top(spec, x, y, w) {
   if (U.room.praise) { // (the step before, done: GOOD, and its idea to keep)
     const pl = G.wrap('GOOD. ' + U.room.praise, w - 40, 'ui').slice(0, 2);
     pl.forEach((l, i) => K.elide('room.s.praise' + i, x + 20, yy + 6 + i * 15, w - 40, l, 'plus', 'ui')); yy += pl.length * 15 + 4;
+  } else if (!fin && !show) {
+    const hint = /** @type {any} */ (A).roomCoachHint ? /** @type {any} */ (A).roomCoachHint() : '';
+    if (hint) { K.elide('room.s.coach', x + 20, yy + 6, w - 40, hint, 'amber', 'small'); yy += 16; }
   }
   return yy;
 }

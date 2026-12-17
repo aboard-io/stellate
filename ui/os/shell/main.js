@@ -26,6 +26,12 @@ V.padMenu = (id, x, y, t) => {
   const open = () => { const list = items(); K.openMenu(id, x, y, 150, list, -1, i => { const it = list[i]; if (!it) return; C.exec(it.cmd, it.args); open(); }, 2, 'menu.pads'); };
   C.exec('menu.pads', { t, open });
 };
+// 5-Lens workspace mode ('classic' | 'lenses'): persisted in localStorage, works in both PIXEL and MODERN skins
+let workspaceMode = 'classic';
+try { const saved = typeof localStorage !== 'undefined' && localStorage.getItem('s88.workspace'); if (saved === 'lenses' || saved === 'classic') workspaceMode = saved; } catch (e) { /* noop */ }
+const wsMode = () => workspaceMode;
+/** @param {string} m */
+const setWsMode = m => { workspaceMode = m === 'lenses' ? 'lenses' : 'classic'; try { if (typeof localStorage !== 'undefined') localStorage.setItem('s88.workspace', workspaceMode); } catch (e) { /* noop */ } };
 C.defs('global', [
   // the transport (ui/os/core/transport.js is the statechart)
   
@@ -76,6 +82,15 @@ C.defs('global', [
     tip: () => G.look === 'smooth' ? 'Smooth type and lines. Click for the pixel look' : 'Pixel type and lines. Click for the smooth look',
     gen: (c, r) => (r() < 0.5 ? {} : { value: G.LOOKS[Math.floor(r() * 2)] }),
     run: (c, a) => { G.setLook(G.LOOKS.includes(/** @type {Look} */ (a.value)) ? String(a.value) : G.look === 'smooth' ? 'pixel' : 'smooth'); } },
+  // 5-Lens modern workspace (PLAY · COMPOSE · SOUND · MIX · VIDEO) vs classic 12-tab rack; works in both PIXEL and MODERN skins
+  { id: 'setup.workspace', args: { value: 'str?' }, label: () => 'WORKSPACE: ' + (wsMode() === 'lenses' ? '5-LENS' : 'CLASSIC'), short: () => wsMode() === 'lenses' ? '5-LENS' : 'CLASSIC', noIcon: 'a setting: its label',
+    tip: () => wsMode() === 'lenses' ? '5-Lens workspace (PLAY, COMPOSE, SOUND, MIX, VIDEO). Click for all 12 classic tabs' : 'Classic 12-tab workspace. Click for the focused 5-Lens DAW',
+    gen: (c, r) => ({ value: r() < 0.5 ? 'lenses' : 'classic' }),
+    run: (c, a) => {
+      const next = a.value === 'lenses' || a.value === 'classic' ? String(a.value) : wsMode() === 'lenses' ? 'classic' : 'lenses';
+      setWsMode(next);
+      Host.say(next === 'lenses' ? 'Workspace: 5-Lens Modern DAW (PLAY · COMPOSE · SOUND · MIX · VIDEO)' : 'Workspace: Classic 12-tab Stellate 88');
+    } },
   // tracks
   
   
@@ -101,17 +116,18 @@ const pageCmds = () => window.S88App.pageCmds(); // (the core's: os/app/common.j
 
 // ======================================================================= row one: the logo and the front panel
 function frontPanel() {
-  G.fill(0, 0, W, ROW1, 'face'); G.fill(0, 0, W, 1, 'faceHi'); G.fill(0, ROW1 - 1, W, 1, 'black');
+  const sm = G.look === 'smooth';
+  G.fill(0, 0, W, ROW1, sm ? 'mBar' : 'face'); G.fill(0, 0, W, 1, sm ? 'mBorder' : 'faceHi'); G.fill(0, ROW1 - 1, W, 1, sm ? 'mBorder' : 'black');
   // the logo: a badge on the panel
-  G.fill(4, 4, 126, 23, 'g2'); G.frame(3, 3, 128, 25, 'black');
-  for (let i = 0; i < 8; ++i) G.fill(8 + i * 2, 8, 1, 15, G.TRACK[i]);
+  G.rfill(4, 3, 126, 24, sm ? 4 : 0, sm ? 'mPanelHi' : 'g2'); G.rframe(3, 2, 128, 26, sm ? 4 : 0, sm ? 'mBorder' : 'black');
+  for (let i = 0; i < 8; ++i) G.fill(8 + i * 2, 7, 1, 16, G.TRACK[i]);
   K.label('logo', 26, 15, 102, 'STELLATE 88', 'white', 'logo');
-  K.region(3, 3, 128, 25, { id: 'logo.about', cursor: 'finger', tip: C.tipOf('app.about'), cmd: 'app.about', click: () => C.exec('app.about') });
-  const T = /** @type {Partial<Transport>} */ (M.transport || {}), y = 4, h = 22, f = K.flow(140, y, 4);
+  K.region(3, 2, 128, 26, { id: 'logo.about', cursor: 'finger', tip: C.tipOf('app.about'), cmd: 'app.about', click: () => C.exec('app.about') });
+  const T = /** @type {Partial<Transport>} */ (M.transport || {}), y = 3, h = 24, f = K.flow(140, y, 4);
   K.button('t.play', f.take(58), y, 58, h, { cmd: 'transport.play', solidOn: true, short: 'PLAY', label: 'PLAY', col: 'play', ink: 'ink' });
   // SCENE, or (looping) the scene that loops; a scene launched, waiting for the bar, blinks
   const lp = X.looping(chart()), wait = lp && M.scenePending >= 0 && (K.now() / 250 | 0) % 2;
-  K.button('t.loop', f.take(66), y, 66, h, { cmd: 'transport.loop', label: lp ? G.fit(sceneName(V.playingScene()), 66 - 12 - 14, 'small') : 'SCENE', font: lp ? 'small' : undefined, col: wait ? 'g8' : 'select' });
+  K.button('t.loop', f.take(66), y, 66, h, { cmd: 'transport.loop', label: lp ? G.fit(sceneName(V.playingScene()), 66 - 12 - 14, 'small') : 'SCENE', font: lp ? 'small' : undefined, col: wait ? 'g8' : 'amber', ink: 'ink' });
   K.button('t.stop', f.take(30), y, 30, h, { cmd: 'transport.stop', label: '' });
   K.button('t.rec', f.take(30), y, 30, h, { cmd: 'transport.rec', solidOn: true, label: '', col: 'rec', acc: 'rec', ink: 'white', inkOff: 'recDk' });
   // the position and the state, on a little LCD
@@ -135,15 +151,15 @@ function frontPanel() {
   // the budget: the slots in use, the ROM and the RAM (section 22); then the master volume, always in reach
   if (V.budgetGauge) V.budgetGauge('t.budget', f.take(18), y, 18, h);
   f.take(4); const mw = W - 6 - f.x; // (the output's meter is the status line's: one, docs/HIG.md 7)
-  if (V.masterBar && mw >= 50) V.masterBar(f.x, y + 2, mw, h - 4);
+  if (V.masterBar && mw >= 50) V.masterBar(f.x, y + 3, mw, 18);
 }
 
 // ======================================================================= row two: the song, and the page tabs
 function tabRow() {
-  const y0 = ROW1, h = ROW2 - ROW1;
-  G.fill(0, y0, W, h, 'g3'); G.fill(0, ROW2 - 1, W, 1, 'black');
+  const y0 = ROW1, h = ROW2 - ROW1, sm = G.look === 'smooth';
+  G.fill(0, y0, W, h, sm ? 'mPanel' : 'g3'); G.fill(0, ROW2 - 1, W, 1, sm ? 'mBorder' : 'black');
   // the song: its name, save, the song menu (over the tracks)
-  const y = y0 + 4, bh = 19;
+  const y = y0 + 5, bh = 18;
   K.textField('t.name', 4, y, 106, bh, Object.assign(C.bind('song.name'), { max: 20, font: 'ui', elide: true }));
   K.button('t.save', 114, y, 24, bh, { cmd: 'file.save', label: '' });
   K.menuButton('t.files', 142, y, 24, bh, { cmd: 'menu.song', label: '', menuW: 190, items: () => V.songMenu() });
@@ -152,10 +168,47 @@ function tabRow() {
   // (a page without a tab, TABLE, is reached from what opens it; its parent's tab is lit while it shows)
   const tabs = V.pages.filter(p => !p.parent), here = V.tabOn = (V.page(U.page) || {}).parent || U.page;
   // the manual, at the end of the tabs (HELP opens at the page you are on)
-  const hx = CR.x + CR.w + 4 - 24; K.button('t.help', hx, y0 + 4, 24, h - 6, { cmd: 'help.open', args: { cmd: '' }, label: '', on: U.page === 'help' });
+  const hx = CR.x + CR.w + 4 - 24; K.button('t.help', hx, y, 24, bh, { cmd: 'help.open', args: { cmd: '' }, label: '', on: U.page === 'help' });
+  if (wsMode() === 'lenses') {
+    const LENSES = [
+      { key: 'studios', name: 'PLAY', icon: 'studioEast', owns: ['studios', 'dj'],
+        subs: [{ key: 'studios', label: 'STUDIOS' }, { key: 'dj', label: 'DJ' }] },
+      { key: 'notes', name: 'COMPOSE', icon: 'pPattern', owns: ['notes', 'arrange', 'chords', 'band', 'files'],
+        subs: [{ key: 'notes', label: 'NOTES' }, { key: 'arrange', label: 'ARRANGE' }, { key: 'chords', label: 'CHORDS' }, { key: 'band', label: 'BAND' }] },
+      { key: 'sound', name: 'SOUND', icon: 'pSound', owns: ['sound', 'mod', 'sample', 'audio', 'design', 'table', 'driver', 'chip'],
+        subs: [{ key: 'sound', label: 'SYNTH' }, { key: 'mod', label: 'MOD' }, { key: 'sample', label: 'SAMPLE' }, { key: 'design', label: 'DESIGN' }] },
+      { key: 'mix', name: 'MIX', icon: 'pMix', owns: ['mix', 'place', 'looper', 'zones'],
+        subs: [{ key: 'mix', label: 'MIXER' }, { key: 'place', label: 'STAGE' }, { key: 'looper', label: 'LOOPER' }, { key: 'zones', label: 'MIDI' }] },
+      { key: 'vid', name: 'VIDEO', icon: 'pVid', owns: ['vid'], subs: [] },
+    ];
+    const allW = 62, ax = hx - 4 - allW;
+    K.menuButton('t.allPages', ax, y, allW, bh, { cmd: 'menu.more', label: 'PAGES', icon: 'more16', menuW: 190,
+      tip: 'Jump directly to any classic Stellate 88 page',
+      items: () => tabs.map(p => ({ cmd: 'go.' + p.key, label: p.name, icon: p.icon })) });
+    const activeLens = LENSES.find(l => l.owns.includes(here)) || LENSES[0];
+    const subs = activeLens.subs || [];
+    const subWs = subs.map(s => Math.max(44, Math.ceil(G.tw(s.label, 'small')) + 12));
+    const subTotal = subs.length ? subWs.reduce((a, b) => a + b, 0) + (subs.length - 1) * 2 + 12 : 0;
+    const room = ax - 4 - x - subTotal;
+    const need = LENSES.map(p => Math.ceil(G.tw(p.name, 'ui')) + 28);
+    const pad = Math.max(0, Math.min(28, Math.floor((room - need.reduce((a, b) => a + b, 0)) / LENSES.length)));
+    K.tabs('page', x, y0 + 3, 0, h, LENSES.map((p, i) => ({
+      id: 'page.' + p.key, cmd: 'go.' + p.key, label: p.name, icon: p.icon, w: need[i] + pad,
+      on: p === activeLens, tip: C.tipOf('go.' + p.key),
+    })), { style: 'page', onCol: sm ? 'mPanelHi' : (V.headerCol || 'g2'), run: 1 });
+    if (subs.length) {
+      let sx = ax - 8 - (subTotal - 12);
+      subs.forEach((s, i) => {
+        const bw = subWs[i], on = U.page === s.key;
+        K.button('lens.sub.' + s.key, sx, y, bw, bh, { cmd: 'go.' + s.key, label: s.label, icon: null, font: 'small', on, col: 'amber', ink: 'ink' });
+        sx += bw + 2;
+      });
+    }
+    return;
+  }
   const room = hx - 4 - x, need = tabs.map(p => Math.ceil(G.tw(p.name, 'ui')) + 26), pad = Math.max(0, Math.floor((room - need.reduce((a, b) => a + b, 0)) / tabs.length));
   // (a tab that cannot open, TABLE without a wavetable operator: a ghost, and it says why: go.table's when)
-  K.tabs('page', x, y0 + 3, 0, h, tabs.map((p, i) => ({ id: 'page.' + p.key, cmd: 'go.' + p.key, label: p.name, icon: p.icon, w: need[i] + pad, on: here === p.key, tip: V.pageWhy(p.key) || C.tipOf('go.' + p.key) })), { style: 'page', onCol: V.headerCol || 'g2', run: 1 });
+  K.tabs('page', x, y0 + 3, 0, h, tabs.map((p, i) => ({ id: 'page.' + p.key, cmd: 'go.' + p.key, label: p.name, icon: p.icon, w: need[i] + pad, on: here === p.key, tip: V.pageWhy(p.key) || C.tipOf('go.' + p.key) })), { style: 'page', onCol: sm ? 'mPanelHi' : (V.headerCol || 'g2'), run: 1 });
 }
 
 V.about = () => K.ask({ title: 'ABOUT THE STELLATE 88', icon: 'star', w: 560, text: [
@@ -169,7 +222,7 @@ V.about = () => K.ask({ title: 'ABOUT THE STELLATE 88', icon: 'star', w: 560, te
   'Samples: FluidR3 GM by Frank Wen (MIT), FreePats (CC0), Versilian Community Sample Library (CC0). See CREDITS.txt.',
   'COMPOSE: the Stellate composer (aboard-io/stellate), used with permission.',
   'Words: the CMU Pronouncing Dictionary, (C) 1993 to 2015 Carnegie Mellon University (BSD). See CREDITS.txt.',
-].join('\n'), buttons: [{ label: 'OK', act: () => {}, col: 'select' }], enter: () => { K.dialog = null; } });
+].join('\n'), buttons: [{ label: 'OK', act: () => {}, primary: true }], enter: () => { K.dialog = null; } });
 
 // IMPORT…: a floppy PNG (or a song's .json) from a file, opened as a dropped one is (ui/os/shell/drop.js)
 V.importSong = async () => {
@@ -250,15 +303,16 @@ function keyboard() {
     const width = black ? 10 : 16;
     G.fill(Math.round(cx - width / 2), y + (black ? 20 : 36), width, 4, isRoot ? 'amber' : 'select');
   };
-  G.fill(0, 576, W, 46, 'g2'); G.fill(0, 576, W, 1, 'black');
-  K.button('kb.dn', 6, y - 1, 22, 15, { cmd: 'keys.octDown', label: '' });
-  K.button('kb.up', 30, y - 1, 22, 15, { cmd: 'keys.octUp', label: '' });
-  K.label('kb.oct', 6, y + 20, 46, 'OCT ' + K.signed(U.oct), 'g11', 'small');
+  const sm = G.look === 'smooth';
+  G.fill(0, 576, W, 46, sm ? 'mBar' : 'g2'); G.fill(0, 576, W, 1, sm ? 'mBorder' : 'black');
+  K.button('kb.dn', 6, y - 1, 22, 14, { cmd: 'keys.octDown', label: '' });
+  K.button('kb.up', 30, y - 1, 22, 14, { cmd: 'keys.octUp', label: '' });
+  K.label('kb.oct', 6, y + 20, 46, 'OCT ' + K.signed(U.oct), sm ? 'mMuted' : 'g11', 'small');
   // KEY ZONES (section 59): the page, lit when the song has zones
   const zs = window.S88App.zones();
-  K.button('kb.zones', 6, y + 26, 22, 15, { cmd: 'go.zones', label: '', icon: 'piano', on: zs.length > 0 || U.page === 'zones', col: 'select' });
+  K.button('kb.zones', 6, y + 26, 22, 14, { cmd: 'go.zones', label: '', icon: 'piano', on: zs.length > 0 || U.page === 'zones', col: 'amber', ink: 'ink' });
   // THE LOOPER (section 60): the page, lit while a loop plays
-  K.button('kb.looper', 30, y + 26, 22, 15, { cmd: 'go.looper', label: '', icon: 'loop', on: M.looper.loops.some(l => l.state !== 'EMPTY') || U.page === 'looper', col: 'select' });
+  K.button('kb.looper', 30, y + 26, 22, 14, { cmd: 'go.looper', label: '', icon: 'loop', on: M.looper.loops.some(l => l.state !== 'EMPTY') || U.page === 'looper', col: 'amber', ink: 'ink' });
   const mx = 58; G.well(mx, y, 14, h, 'well'); const mh = (M.modWheel || 0) * (h - 4); G.fill(mx + 2, y + h - 2 - mh, 10, mh, 't3');
   const wheel = (/** @type {number} */ b) => C.exec('keys.modwheel', { value: Host.clamp((y + h - b) / h, 0, 1) });
   K.region(mx, y, 14, h, { id: 'kb.mod', cursor: 'ns', cmd: 'keys.modwheel', tip: C.tipOf('keys.modwheel'), down: (a, b) => wheel(b), move: (a, b) => wheel(b), dbl: () => C.exec('keys.modwheel', { value: 0 }) });
@@ -271,7 +325,7 @@ function keyboard() {
     K.button('kb.sweep',78,y+22,56,18,{cmd:'design.signal',args:{sweep:!test.sweep},label:'SWEEP',icon:null,on:test.sweep,
       tip:'Sweep a sine wave from 40 Hz to 10 kHz and back. A piano key holds a single pitch.'});
   } else {
-    K.button('kb.loop', 78, y, 56, 18, { cmd: 'aud.loop', label: 'LOOP', col: 'amber', ink: 'ink' });
+    K.button('kb.loop', 78, y, 56, 18, { cmd: 'aud.loop', label: 'LOOP', icon: null, col: 'amber', ink: 'ink' });
     K.button('kb.phrase', 78, y + 22, 56, 18, { cmd: 'aud.kind', label: V.AUD_KINDS[V.aud.kind], icon: null, font: 'small' });
   }
   const x0 = 140, base = (study ? 36 : 48) + U.oct * 12, nWhite = 42, drum = V.drum();
@@ -316,19 +370,32 @@ function keyHit(id, x, y, w, h, n, vy = y, vh = h, key = id) {
 // ======================================================================= the status line
 function statusBar() {
   if (V.tutorialStrip && V.tutorialStrip(622, W)) return; // (a tutorial under way: its step in the status bar's place)
-  G.fill(0, 622, W, 18, 'g13'); G.fill(0, 622, W, 1, 'black');
+  const sm = G.look === 'smooth';
+  G.fill(0, 622, W, 18, sm ? 'mBar' : 'g13'); G.fill(0, 622, W, 1, sm ? 'mBorder' : 'black');
   const fresh = K.now() - K.toast.t < 3500;
   const s = fresh ? K.toast.text : (K.hover && K.hover.tip) || (M.libraryLoaded === false ? 'Loading the library…' : 'STELLATE 88');
   const active = window.S88App.lesson();
-  K.button('status.learn', 3, 623, 88, 16, active
+  K.button('status.learn', 3, 624, 88, 14, active
     ? { cmd: 'console.line', args: { value: 'lesson resume' }, label: 'RESUME', icon: 'studyNotes', tip: 'Return to ' + active.title + ' in Notes' }
     : { cmd: 'help.open', args: { ch: 'tutorials', cmd: '' }, label: 'LEARN', icon: 'studyNotes', tip: 'Make a piece, explore a sound or practise a musical skill' });
   const macro=window.S88App.macroRecording(), width=macro ? G.tw(macro,'small')+26 : 0;
-  if (macro) K.button('status.macro',96,623,width,16,{cmd:'console.open',label:macro,icon:'rec',font:'small',
+  if (macro) K.button('status.macro',96,624,width,14,{cmd:'console.open',label:macro,icon:'rec',font:'small',
     tip:'Open the console. Type macro stop to keep these edits or macro cancel to discard the recording.'});
-  K.elide('status', 98+width, 631, W-280-width, s, fresh ? 'recDk' : 'ink', 'ui');
+  const jamSt = /** @type {any} */ (window.S88App).jam && /** @type {any} */ (window.S88App).jam.state;
+  const jamLive = !!(jamSt && jamSt.connected);
+  const rightUsed = jamLive ? 364 : 302;
+  K.elide('status', 98 + width, 631, Math.max(80, W - rightUsed - 98 - width), s, fresh ? (sm ? 'amber' : 'recDk') : 'ink', 'ui');
+  if (jamLive) {
+    const cnt = /** @type {any} */ (window.S88App).jam.peersList().length + 1;
+    K.button('status.jam', W - 358, 624, 58, 14, { cmd: 'studio.open', args: { name: 'jam' }, label: 'JAM · ' + cnt, icon: null, font: 'small', on: true, col: 'plus', ink: 'black',
+      tip: 'Multiuser Jam Room live (' + cnt + ' player' + (cnt === 1 ? '' : 's') + '). Click to open JAM ROOM' });
+  }
+  K.button('status.ws', W - 296, 624, 58, 14, { cmd: 'setup.workspace', label: wsMode() === 'lenses' ? '5-LENS' : 'ALL TABS', icon: null, font: 'small', on: wsMode() === 'lenses', col: 'amber', ink: 'ink',
+    tip: wsMode() === 'lenses' ? 'Focused 5-Lens DAW workspace. Click for all 12 classic tabs' : 'Classic 12-tab rack. Click for focused 5-Lens DAW workspace' });
+  K.button('status.look', W - 234, 624, 58, 14, { cmd: 'setup.look', label: sm ? 'MODERN' : 'PIXEL', icon: null, font: 'small', on: sm, col: 'mAccent', ink: 'white',
+    tip: sm ? 'Modern adaptive dark-slate look. Click to switch to Retro Pixel' : 'Retro Pixel look. Click to switch to Modern adaptive DAW' });
   K.label('status.out', W - 168, 631, 30, 'OUT', 'g4', 'small');
-  K.meterLR(W - 137, 625, 134, 12, M.masterLR, { segs: 24, bg: 'g13', unlit: 'g11' });
+  K.meterLR(W - 137, 625, 134, 12, M.masterLR, { segs: 24, bg: sm ? 'mWell' : 'g13', unlit: sm ? 'mPanelHi' : 'g11' });
   K.region(W - 137, 625, 134, 12, { id: 't.meter', tip: 'Output level, left and right' });
 }
 
@@ -392,11 +459,11 @@ function conDraw(co, A, y0, lh, fy) {
   const log = prompt ? study.words.map((/** @type {string} */ s) => ({ s, k: 'out' })) : co.log, cw = W - RW - (RW ? 14 : 0) - (LW ? LW + 10 : 0) - 16, need = rows + (co.scroll | 0);
   const firstLine = log.length === 1 && log[0].k === 'in' && />\s*let\s+bars\s*=\s*4\s*$/.test(log[0].s);
   if ((!log.length || firstLine) && !study && !LW && !co.more.length) {
-    G.text(10, y0+26, 'SPL CONSOLE', 'amber', 'ui');
-    G.text(10, y0+45, firstLine ? 'Now type the second line. The console remembers bars.' : 'Try two lines. Press Enter after each one.', 'g13', 'ui');
-    if (!firstLine) G.text(10, y0+62, 'let bars = 4', 'white', 'ui');
-    G.text(10, y0+79, 'say bars * 2', 'white', 'ui');
-    G.text(10, y0+103, 'Tab completes a name. Up recalls a line. Type help to explore.', 'g9', 'ui');
+    K.label('con.h0', 10, y0+26, cw, 'SPL CONSOLE', 'amber', 'ui');
+    K.elide('con.h1', 10, y0+45, cw, firstLine ? 'Now type the second line. The console remembers bars.' : 'Try two lines. Press Enter after each one.', 'g13', 'ui');
+    if (!firstLine) K.label('con.h2', 10, y0+62, cw, 'let bars = 4', 'white', 'ui');
+    K.label('con.h3', 10, y0+79, cw, 'say bars * 2', 'white', 'ui');
+    K.elide('con.h4', 10, y0+103, cw, 'Tab completes a name. Up recalls a line. Type help to explore.', 'g9', 'ui');
   }
   /** @type {{ s: string, k: string, head: boolean }[]} */
   const vis = [];
@@ -407,14 +474,14 @@ function conDraw(co, A, y0, lh, fy) {
       vis.unshift({s:pad+(j?'  ':'')+parts[j],k:log[i].k,head:j===0});
   }
   const endR = Math.max(0, vis.length - Math.min(co.scroll | 0, Math.max(0, vis.length - rows))), shown = vis.slice(Math.max(0, endR - rows), endR);
-  shown.forEach((v, r) => G.text(8, y0 + 4 + r * lh + lh / 2, v.s, conInk[v.k] || 'g13', reading));
-  if (hint.error || (pv && pv.error && /^\s*(=|write)\s/.test(typing))) G.text(8, hy, '× ' + (hint.error || pv.error), 'rec', 'small');
-  else if (hint.sig) G.text(8, hy, hint.sig + (hint.tip ? '   ' + hint.tip : ''), 'amber', 'small');
+  shown.forEach((v, r) => K.elide('con.ln.' + r, 8, y0 + 4 + r * lh + lh / 2, cw, v.s, conInk[v.k] || 'g13', reading));
+  if (hint.error || (pv && pv.error && /^\s*(=|write)\s/.test(typing))) K.elide('con.err', 8, hy, cw, '× ' + (hint.error || pv.error), 'rec', 'small');
+  else if (hint.sig) K.elide('con.sig', 8, hy, cw, hint.sig + (hint.tip ? '   ' + hint.tip : ''), 'amber', 'small');
   G.unclip();
   const pr = A.consolePrompt(), pw = Math.min(W / 3, G.tw(pr, 'small') + 6);
-  G.clip(0, fy, pw + 6, 20); G.text(8, fy + 10, pr, 'g13', 'small'); G.unclip();
-  K.textField('console.field', 8 + pw, fy, W - 44 - pw, 20, conOpts);
-  K.button('console.close', W - 32, fy, 24, 20, { cmd: 'console.open', label: '', icon: 'windowClose', on: false, tip: 'Close the console' });
+  K.elide('con.pr', 8, fy + 9, pw, pr, 'g13', 'small');
+  K.textField('console.field', 8 + pw, fy, W - 44 - pw, 18, conOpts);
+  K.button('console.close', W - 32, fy, 24, 18, { cmd: 'console.open', label: '', icon: 'windowClose', on: false, tip: 'Close the console' });
   if (co.focus) { co.focus = 0; if (!K.edit) K.startEdit('console.field', conOpts); }
   const wheel = (/** @type {number} */ d) => { co.scroll = Math.max(0, Math.min(Math.max(0, co.log.length - rows), (co.scroll | 0) - Math.sign(d) * 3)); };
   K.region(0, y0, W, fy - y0 - 2 - strip, { id: 'console.log', cmd: 'console.line', tip: 'What was typed and what it said: the wheel scrolls it', wheel });
@@ -422,10 +489,10 @@ function conDraw(co, A, y0, lh, fy) {
     const y = fy - strip, left = comparing ? 190 : 8;
     const cell = Math.floor((W - left - 4) / choices.length);
     G.fill(0, y, W, strip - 2, 'g2');
-    if (comparing) G.text(8, y + 15, 'Hear the pattern', 'amber', 'ui');
+    if (comparing) K.label('con.hear', 8, y + 15, 176, 'Hear the pattern', 'amber', 'ui');
     choices.forEach(({label, line}, i) => {
       const title = line === 'lesson next' ? 'CONTINUE' : comparing && label === 'NEXT' ? 'NEXT STAGE' : label;
-      K.button('console.choice.' + i, left + i * cell, y + 5, cell - 4, 20, {
+      K.button('console.choice.' + i, left + i * cell, y + 5, cell - 4, 18, {
         cmd: 'console.line', args: { value: line }, font: 'small', label: G.fit(title, cell - 14, 'small'),
         tip: line === 'lesson save' ? 'Name and save this piece in Files' :
           line === 'play' ? 'Return to the full mix' : line.startsWith('stage ') ? 'Play ' + line + ' once' : line,
@@ -452,9 +519,9 @@ function conDraw(co, A, y0, lh, fy) {
       ? ['prompt', 'STEP', 'studyNotes', 'Return to the listening question']
       : ['context', 'CONTEXT', 'mHELP', 'Read a listening note while the music plays']);
     const left = W - 8 - actions.length * 86;
-    G.text(8, y + 15, G.fit(title, left - 16, 'ui'), 'g13', 'ui');
+    K.elide('study.title', 8, y + 15, Math.max(20, left - 16), title, 'g13', 'ui');
     actions.forEach(([id, label, icon, tip], i) => {
-      K.button('study.' + id, left + i * 86, y + 5, 82, 20, { cmd: 'console.line',
+      K.button('study.' + id, left + i * 86, y + 5, 82, 18, { cmd: 'console.line',
         args: { value: 'lesson ' + id }, label, icon, tip, font: 'ui', on: id === 'next', col: 'amber' });
     });
   }
@@ -474,12 +541,12 @@ function conMatches(co, A, flt, x, y, w, h, lh) {
   for (let r = 0; r < show && top + r < L.length; ++r) {
     const k = top + r, it = L[k], ry = y + 2 + r * lh, on = k === flt.cur;
     if (on) G.fill(x, ry, w, lh, 'g4');
-    G.text(x + 4, ry + lh / 2, it, on ? 'amber' : 'g13', 'small');
+    K.elide('con.m.' + r, x + 4, ry + lh / 2, w - 8, it, on ? 'amber' : 'g13', 'small');
     const tip = C.get(it) ? A.cmdDoc(it) : nm.aliases[it] ? it + ' = ' + nm.aliases[it] : it.endsWith('=') ? 'Give ' + it.slice(0, -1) : 'Fill in ' + it;
     K.region(x, ry, w, lh, { id: 'console.match.' + k, cursor: 'finger', cmd: 'console.line', tip, tipInEdit: true, keepEdit: true,
       click: () => { const v = flt.head + it + (/[=.]$/.test(it) ? '' : ' '); co.draft = v; if (K.edit && K.edit.id === 'console.field') { K.edit.value = v; K.edit.caret = K.edit.anchor = v.length; } } });
   }
-  if (more) G.text(x + 4, y + 2 + show * lh + lh / 2, '+' + (L.length - show) + ' MORE', 'g9', 'small');
+  if (more) K.elide('con.more', x + 4, y + 2 + show * lh + lh / 2, w - 8, '+' + (L.length - show) + ' MORE', 'g9', 'small');
   G.unclip();
   // (the page's own controls that run one of them: framed, the one Tab is on brighter)
   if (flt.word.length < 2) return;
@@ -493,7 +560,7 @@ function conMatches(co, A, flt, x, y, w, h, lh) {
 /** @param {number} x @param {number} y @param {number} w @param {number} h @param {ReturnType<S88AppApi['consolePreview']>} pv */
 V.consoleRoll = (x, y, w, h, pv) => {
   G.fill(x, y, w, h, 'black'); G.frame(x - 1, y - 1, w + 2, h + 2, 'g4');
-  if (!pv) { G.text(x + 4, y + h / 2, 'NO PATTERN', 'g5', 'small'); return; }
+  if (!pv) { K.label('con.nopat', x + 4, y + h / 2, w - 8, 'NO PATTERN', 'g5', 'small'); return; }
   const steps = Math.max(1, pv.to - pv.from), cw = w / steps, all = pv.notes.concat(pv.ghost);
   const anchor = pv.drum ? 0 : all[0]?.n ?? 60;
   let lo = Math.min(...all.map(n => n.n), anchor), hi = Math.max(...all.map(n => n.n), pv.drum ? 7 : anchor);
@@ -543,8 +610,9 @@ function draw() {
   if (M.song && V.auditionWatch) V.auditionWatch(); // (leaving the page stops what it auditions)
   if (V.lo && V.lo.frame()) { if (V.drawDrop) V.drawDrop(); return; } // LO-RES (320 x 200, ui/os/lores/): its own frame, the same commands
   G.begin();
-  G.dither(0, 0, W, H, 'desk', 'desk2');
-  if (!M.song) { G.text(40, 60, 'STARTING…', 'white', 'title'); return; }
+  const sm = G.look === 'smooth';
+  if (sm) G.fill(0, 0, W, H, 'mDesk'); else G.dither(0, 0, W, H, 'desk', 'desk2');
+  if (!M.song) { K.label('boot.start', 40, 60, 200, 'STARTING…', 'white', 'title'); return; }
   pageCmds();
   V.followEngine();
   if (U.track >= M.song.tracks.length) U.track = M.song.tracks.length - 1;
@@ -556,15 +624,15 @@ function draw() {
   const PR = V.pageRect();
   V.spot = null; // (a page that wants one thing seen sets the rect to keep lit: everything else is dimmed, over the chrome too)
   try {
-    if (PR === CR) sidebar(); else G.fill(0, 58, PR.x, H - 120, 'g3');
-    G.fill(PR.x - 4, PR.y - 4, PR.w + 8, PR.h + 8, 'g2');
-    G.fill(PR.x, PR.y, PR.w, PR.h, 'face');
+    if (PR === CR) sidebar(); else G.fill(0, 58, PR.x, H - 120, sm ? 'mPanel' : 'g3');
+    G.fill(PR.x - 4, PR.y - 4, PR.w + 8, PR.h + 8, sm ? 'mDesk' : 'g2');
+    G.fill(PR.x, PR.y, PR.w, PR.h, sm ? 'mPanel' : 'face');
     G.clip(PR.x, PR.y, PR.w, PR.h);
     const h0 = K.hits.length;
     try { page.draw(PR); K.cube.overlay(PR); } finally { K.panels.push({ stop: true, at: K.hits.length }); } // (the page's panels end here; a cube laid over it, EXPAND, last)
     for (let i = h0; i < K.hits.length; ++i) { const h = K.hits[i]; if (h.layer || h.id === 'menu.bg') continue; if (h.x < PR.x - 1 || h.y < PR.y - 1 || h.x + h.w > PR.x + PR.w + 1 || h.y + h.h > PR.y + PR.h + 1) K.lint.set('bounds:' + h.id, { id: h.id, text: '(outside the page: ' + Math.round(h.x) + ',' + Math.round(h.y) + ' ' + Math.round(h.w) + 'x' + Math.round(h.h) + ')', need: Math.round(h.x + h.w), have: PR.x + PR.w }); }
     G.unclip();
-  } catch (err) { typeof G.unclip === 'function' && G.g && G.g.restore && G.g.restore(); G.text(CR.x + 10, CR.y + 40, 'ERROR: ' + /** @type {Error} */ (err).message, 'rec'); V.errors.push(String(err && /** @type {Error} */ (err).stack || err)); if (typeof console !== 'undefined') console.error(err); }
+  } catch (err) { typeof G.unclip === 'function' && G.g && G.g.restore && G.g.restore(); K.elide('page.err', CR.x + 10, CR.y + 40, CR.w - 20, 'ERROR: ' + /** @type {Error} */ (err).message, 'rec'); V.errors.push(String(err && /** @type {Error} */ (err).stack || err)); if (typeof console !== 'undefined') console.error(err); }
   try { if (!U.help.tut && !window.S88App.studyVisible()) keyboard(); frontPanel(); tabRow(); statusBar(); consoleStrip(); } catch (err) { V.errors.push(String(err && /** @type {Error} */ (err).stack || err)); if (typeof console !== 'undefined') console.error(err); }
   V.studyStrip();
   const spotRect = /** @type {Rect | null} */ (V.spot);
@@ -577,7 +645,7 @@ function draw() {
   if (V.drawDrop) V.drawDrop(); // files held over the window: DROP TO LOAD (ui/os/shell/drop.js)
   K.drawCursor();
 }
-V.draw = () => { draw(); textFocus(); };
+V.draw = () => { const ap = /** @type {any} */ (window.S88App); if (ap && ap.auto) ap.auto.tick(); if (ap && ap.sdk && ap.sdk.tickReactions) ap.sdk.tickReactions(); draw(); textFocus(); };
 /** @param {number} t */
 function frame(t) {
   requestAnimationFrame(frame);
@@ -751,6 +819,10 @@ window.addEventListener('keydown', e => {
     if (!e.repeat) C.exec('design.signal',{n:60+U.oct*12+QW.indexOf(k)});
     e.preventDefault(); return;
   }
+  const sdk = /** @type {any} */ (window.S88App).sdk;
+  if (!e.metaKey && !e.ctrlKey && !e.altKey && sdk && sdk.handleKey && sdk.handleKey(k === ' ' ? 'space' : k)) {
+    e.preventDefault(); return;
+  }
   if (C.key(e)) e.preventDefault();
 });
 // text pasted into the field being typed in (a lyric pasted into LYRIC; the typing textarea's own paste comes first)
@@ -788,6 +860,23 @@ const fromHash = () => {
     const existing=M.song.micro?.findIndex(p=>p.ported===bank[i] && (p.tool==='VOICE')===voice) ?? -1;
     if (existing>=0) C.exec('design.prog',{value:existing});
     else C.exec('design.open',{tool:voice?5:2,value:i});
+    return;
+  }
+  const codeLink=/^#studios\/code\/([A-Za-z0-9_-]+)$/.exec(hash);
+  if (codeLink) {
+    V.go('studios');
+    const ap=/** @type {any} */ (window.S88App);
+    const src=ap && ap.sdk && ap.sdk.decodeStudioUrl ? ap.sdk.decodeStudioUrl(codeLink[1]) : '';
+    if (src && ap && ap.roomRun) void ap.roomRun(src);
+    return;
+  }
+  const studioLink=/^#studios\/([a-z0-9_-]+)$/i.exec(hash);
+  if (studioLink) {
+    V.go('studios');
+    const id=studioLink[1].toLowerCase();
+    if (id==='builder' && C.can('sdk.builder',{})) C.exec('sdk.builder',{});
+    else if (C.can('studio.open',{name:id})) C.exec('studio.open',{name:id});
+    else if (C.can('room.open',{name:id})) void C.exec('room.open',{name:id});
     return;
   }
   const m=/^#([a-z]+)(\d+)?$/i.exec(hash);
@@ -838,7 +927,14 @@ V.ready = (async () => {
   G.resetMeasure();
   pageCmds();
   BS.extensions(true); // what this machine has (any not yet found as its part came in): each extension a line, found by a check (ui/os/hires/boot.js)
-  if (typeof location !== 'undefined') { fromHash(); window.addEventListener('hashchange', fromHash); }
+  if (typeof location !== 'undefined') {
+    if (location.hash) fromHash();
+    else if (typeof window.S88BootMode === 'undefined' && !M.plugin) {
+      V.go('studios');
+      if (V.lo && (U.lo.on || (V.lo.startMode && V.lo.startMode()))) V.lo.go('studios');
+    }
+    window.addEventListener('hashchange', fromHash);
+  }
   return true;
 })();
 V.ready.then(() => BS.settled(), e => { // the screen could not start: the start-up screen says so, in words

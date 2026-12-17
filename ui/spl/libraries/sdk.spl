@@ -1,0 +1,391 @@
+# STELLATE STUDIO UI SDK (use "sdk"):
+# Declarative layouts and live musical, OST multiuser, chip, and video UI components
+# for building full music apps and studios in SPL (surface: "sdk").
+
+# ---- Layouts
+
+def split_h(items)
+  return {kind: "split_h", items: items}
+end
+
+def split_hw(items, weights)
+  return {kind: "split_h", items: items, weights: weights}
+end
+
+def split_v(items)
+  return {kind: "split_v", items: items}
+end
+
+def split_vw(items, weights)
+  return {kind: "split_v", items: items, weights: weights}
+end
+
+def panel(title, body)
+  return {kind: "panel", title: title, body: body}
+end
+
+def panel_col(title, color, body)
+  return {kind: "panel", title: title, color: color, body: body}
+end
+
+def tab(label, body)
+  return {label: label, body: body}
+end
+
+def tabs(items)
+  return {kind: "tabs", items: items}
+end
+
+# ---- Composition & Harmony Components
+
+def note_editor(track)
+  return {kind: "note_editor", track: track}
+end
+
+def fifths(prog)
+  return {kind: "fifths", prog: prog}
+end
+
+def chord_editor(prog)
+  return {kind: "chord_editor", prog: prog}
+end
+
+def chord_lane(prog)
+  return {kind: "chord_lane", prog: prog}
+end
+
+def chord_voices(prog)
+  return {kind: "chord_voices", prog: prog}
+end
+
+def song_form()
+  return {kind: "song_form"}
+end
+
+# ---- Chip, Sound & Modular Components
+
+def synth_face(track)
+  return {kind: "synth_face", track: track}
+end
+
+def chip_macros(track)
+  return {kind: "chip_macros", track: track}
+end
+
+def rack_view(track)
+  return {kind: "rack", track: track}
+end
+
+def track_knob(track, param, label)
+  return {track: track, param: param, label: label}
+end
+
+def knob_strip(items)
+  return {kind: "knobs", items: items}
+end
+
+def xy_pad(x_target, y_target)
+  return {kind: "xy_pad", x: x_target, y: y_target}
+end
+
+# ---- Performance, Mix, OST Jam & Video Components
+
+def play_keys(track, oct)
+  return {kind: "keyboard", track: track, oct: oct}
+end
+
+def mixer_strip(tracks)
+  return {kind: "mixer", tracks: tracks}
+end
+
+def sound_stage()
+  return {kind: "sound_stage"}
+end
+
+def jam_bar()
+  return {kind: "jam_bar"}
+end
+
+def video_view()
+  return {kind: "video"}
+end
+
+def action_btn(cmd, label)
+  return {cmd: cmd, label: label}
+end
+
+def action_btn_args(cmd, args, label)
+  return {cmd: cmd, args: args, label: label}
+end
+
+def action_bar(items)
+  return {kind: "actions", items: items}
+end
+
+def text_block(lines)
+  return {kind: "text", lines: lines}
+end
+
+# ---- Arrangement Automation (SDK-first)
+
+def song_knob(param, label)
+  return {param: param, label: label}
+end
+
+def pt(bar, val, curve)
+  return {bar: bar, val: val, curve: curve}
+end
+
+def auto_curve(target, points)
+  return {target: target, points: points}
+end
+
+def auto_lane(target)
+  return {kind: "auto_lane", target: target}
+end
+
+def auto_lanes(targets)
+  return {kind: "auto_lanes", targets: targets}
+end
+
+# ---- Play Studio Composable Instruments
+
+def solar_orbits()
+  return {kind: "solar_orbits"}
+end
+
+def subway_map()
+  return {kind: "subway_map"}
+end
+
+def call_response()
+  return {kind: "call_response"}
+end
+
+def rhythm_garden()
+  return {kind: "rhythm_garden"}
+end
+
+def storyboard()
+  return {kind: "storyboard"}
+end
+
+def pocket_play()
+  return {kind: "pocket_play"}
+end
+
+# ---- Declarative Reactive Rules & Interactive Lessons
+
+def on_chord(match, target, value)
+  return {on: "chord", match: match, target: target, value: value}
+end
+
+def on_section(match, target, value)
+  return {on: "section", match: match, target: target, value: value}
+end
+
+def on_beat(every, target, value)
+  return {on: "beat", every: every, target: target, value: value}
+end
+
+def on_beat_cycle(every, target, values)
+  return {on: "beat", every: every, target: target, values: values}
+end
+
+def on_note(track, target, value)
+  return {on: "note", track: track, target: target, value: value}
+end
+
+def sdk_step(goal, hint, check)
+  return {goal: goal, say: hint, check: check}
+end
+
+# ---- Invent-Anything Declarative Canvas & Normalized 0..1 Shapes
+
+def canvas_view(title, shapes)
+  return {kind: "canvas", title: title, shapes: shapes}
+end
+
+def draw_line(x1, y1, x2, y2, color)
+  return {shape: "line", x1: x1, y1: y1, x2: x2, y2: y2, color: color}
+end
+
+def draw_ring(cx, cy, r, color)
+  return {shape: "ring", x: cx, y: cy, r: r, color: color}
+end
+
+def draw_text(x, y, text, color)
+  return {shape: "text", x: x, y: y, text: text, color: color}
+end
+
+def pad_circle(cx, cy, r, label, color, on_tap)
+  return {shape: "circle", x: cx, y: cy, r: r, label: label, color: color, on_tap: on_tap}
+end
+
+def pad_rect(x, y, w, h, label, color, on_tap)
+  return {shape: "rect", x: x, y: y, w: w, h: h, label: label, color: color, on_tap: on_tap}
+end
+
+def pad_tri(x1, y1, x2, y2, x3, y3, label, color, on_tap)
+  return {shape: "tri", x1: x1, y1: y1, x2: x2, y2: y2, x3: x3, y3: y3, label: label, color: color, on_tap: on_tap}
+end
+
+def drag_dot(x_target, y_target, label, color)
+  return {shape: "dot", x_target: x_target, y_target: y_target, label: label, color: color}
+end
+
+def orbit_dot(cx, cy, r, period, label, color, on_hit)
+  return {shape: "orbit", x: cx, y: cy, r: r, period: period, label: label, color: color, on_hit: on_hit}
+end
+
+def pendulum_arm(cx, cy, arm, period, label, color, on_hit)
+  return {shape: "pendulum", x: cx, y: cy, r: arm, period: period, label: label, color: color, on_hit: on_hit}
+end
+
+# ---- Musical Action Builders & Generative Beat Emitters
+
+def act_note(track, midi, vel)
+  return {do: "note", track: track, midi: midi, vel: vel}
+end
+
+def act_scale(track, degree, oct, vel)
+  return {do: "scale_note", track: track, degree: degree, oct: oct, vel: vel}
+end
+
+def act_chord(track, notes, vel)
+  return {do: "chord", track: track, notes: notes, vel: vel}
+end
+
+def act_param(target, value)
+  return {do: "param", target: target, value: value}
+end
+
+def act_cmd(cmd, args)
+  return {do: "cmd", cmd: cmd, args: args}
+end
+
+def on_beat_note(every, track, degrees, oct)
+  return {on: "beat", every: every, do: "scale_cycle", track: track, degrees: degrees, oct: oct}
+end
+
+def on_beat_euclid(hits, steps, track, midi, vel)
+  return {on: "beat", every: 0.25, do: "euclid", hits: hits, steps: steps, track: track, midi: midi, vel: vel}
+end
+
+def on_beat_chord(every, track, chords)
+  return {on: "beat", every: every, do: "chord_cycle", track: track, chords: chords}
+end
+
+# ---- Stateful Canvas Shapes & Studio Local State Actions
+
+def pad_toggle(x, y, w, h, label, color, key, on_tap)
+  return {shape: "toggle", x: x, y: y, w: w, h: h, label: label, color: color, key: key, on_tap: on_tap}
+end
+
+def step_grid(x, y, w, h, rows, cols, track, notes, color, key)
+  return {shape: "grid", x: x, y: y, w: w, h: h, rows: rows, cols: cols, track: track, notes: notes, color: color, key: key}
+end
+
+def act_set(key, value)
+  return {do: "set", key: key, value: value}
+end
+
+def act_toggle(key)
+  return {do: "toggle", key: key}
+end
+
+def act_cycle(key, values)
+  return {do: "cycle", key: key, values: values}
+end
+
+def act_all(actions)
+  return {do: "all", actions: actions}
+end
+
+# ---- Undo-Safe Song-Writing & Cellular Evolution Actions
+
+def act_write_note(track, step, midi, dur, vel)
+  return {do: "write_note", track: track, step: step, midi: midi, len: dur, vel: vel}
+end
+
+def act_write_chord(prog, degree, quality)
+  return {do: "write_chord", prog: prog, degree: degree, quality: quality}
+end
+
+def act_write_auto(target, bar, value, curve)
+  return {do: "write_auto", target: target, bar: bar, value: value, curve: curve}
+end
+
+def act_clear_pat(track)
+  return {do: "clear_pat", track: track}
+end
+
+def act_commit_grid(key, track, notes)
+  return {do: "commit_grid", key: key, track: track, notes: notes}
+end
+
+def act_evolve_grid(key, rows, cols)
+  return {do: "evolve_grid", key: key, rows: rows, cols: cols}
+end
+
+def on_beat_action(every, action)
+  return {on: "beat", every: every, action: action}
+end
+
+# ---- All-in-One Instrument & Effect Cartridge Definitions
+
+def voice_patch(track, preset, cutoff, res, drive, space)
+  return {track: track, preset: preset, cutoff: cutoff, res: res, drive: drive, space: space}
+end
+
+def voice_spl(track, title, code)
+  return {track: track, title: title, spl: code}
+end
+
+def effect_insert(track, kind, mix, params)
+  return {track: track, type: kind, mix: mix, params: params}
+end
+
+def effect_spl(track, title, code)
+  return {track: track, title: title, spl: code}
+end
+
+# ---- Audio-Reactive & Procedural Canvas Primitives
+
+def audio_scope(x, y, w, h, color, label)
+  return {shape: "scope", x: x, y: y, w: w, h: h, color: color, label: label}
+end
+
+def euclid_poly(cx, cy, r, steps, hits, track, midi, color, label)
+  return {shape: "poly", x: cx, y: cy, r: r, steps: steps, hits: hits, track: track, midi: midi, color: color, label: label}
+end
+
+def bounce_ball(x, y, r, vx, vy, label, color, on_hit)
+  return {shape: "bounce", x: x, y: y, r: r, vx: vx, vy: vy, label: label, color: color, on_hit: on_hit}
+end
+
+# ---- Hardware QWERTY & MIDI CC Bindings
+
+def on_key(key, action)
+  return {key: key, action: action}
+end
+
+def on_cc(cc, target)
+  return {cc: cc, target: target}
+end
+
+# ---- Live Stateful Harmony Navigation Actions (Circle of Fifths, Chromatic, Neo-Riemannian P/R/L)
+
+def act_chord_move(track, move, vel)
+  return {do: "chord_move", track: track, move: move, vel: vel}
+end
+
+def act_chord_set(track, notes, vel)
+  return {do: "chord_set", track: track, notes: notes, vel: vel}
+end
+
+def act_transpose(track, semis, vel)
+  return {do: "transpose", track: track, semis: semis, vel: vel}
+end
+
+

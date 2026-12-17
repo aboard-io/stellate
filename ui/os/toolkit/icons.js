@@ -1026,6 +1026,7 @@ G.setIcon = (name, n, pixels) => {
 };
 G.iconColour = (c, ink, acc, solid) => c === '.' ? null : solid || c === 'ink' ? ink :
   c === 'accent' ? acc || ink : DIM.has(ink) ? greyOf(c) : c;
+G.svgPixelOn = true;
 G.icon = (name, x, y, ink = 'ink', acc = null, size = 12, solid = false) => {
   if (custom.size) {
     const d = G.D || 1, n = d > 1 && G.iconSizes(name).includes(size * d) ? size * d : size;
@@ -1036,26 +1037,24 @@ G.icon = (name, x, y, ink = 'ink', acc = null, size = 12, solid = false) => {
       return;
     }
   }
-  if (G.look === 'smooth' && drawn(name, x, y, ink, acc, size, solid)) return;
+  if (G.look === 'smooth' && drawn(name, x, y, ink, acc, size, solid, false)) return;
+  if (G.look !== 'smooth' && G.svgPixelOn !== false && drawn(name, x, y, ink, acc, size, solid, true)) return;
   original(name, x, y, ink, acc, size, solid);
 };
-// ---- SMOOTH (G.look): the drawn icon (tools/icons/svg, made into iconsvg.js by tools/make_icon_svgs.mjs), antialiased at
-// the display's resolution, in the box the bitmap would take (so nothing moves between the looks): the ink its
-// currentColor, the accent passed in (or its own) its accent, greyed with a dim ink. An icon with no drawing: its bitmap.
-/** @param {string} name @param {number} x @param {number} y @param {Colour} ink @param {Colour | null} acc @param {number} size @param {boolean} solid */
-const drawn = (name, x, y, ink, acc, size, solid) => {
+// ---- Unified SVG icon renderer: under SMOOTH (MODERN), antialiased vector Path2D; under PIXEL, crisp
+// 2x-supersampled hard-alpha pixel rasterization (G.vecPixel) from the exact same 436 SVG sources.
+/** @param {string} name @param {number} x @param {number} y @param {Colour} ink @param {Colour | null} acc @param {number} size @param {boolean} solid @param {boolean} [pixel] */
+const drawn = (name, x, y, ink, acc, size, solid, pixel = false) => {
   const S = G.SVG, e = S && S.icons[name]; if (!e) return false;
   /** @type {number[] | null} */
   let box = null;
   original(name, x, y, ink, acc, size, solid, (_k, n, _m, sc, _c, ox, oy) => { box = [ox, oy, n * sc]; });
-  if (!box) return false;
+  if (!box) box = [x, y, size];
   const a = solid ? ink : acc || e.a || ink, dim = DIM.has(ink) && !solid;
   const ac = dim ? greyOf(G.col(a)) : a;
-  if (e.c && e.c.length) {
-    const pal = solid ? e.c.map(() => ink) : dim ? e.c.map(c => greyOf(G.col(c))) : e.c;
-    return G.vec(e.p, box[0], box[1], box[2], S.v, ink, ac, pal);
-  }
-  return G.vec(e.p, box[0], box[1], box[2], S.v, ink, ac);
+  const pal = e.c && e.c.length ? (solid ? e.c.map(() => ink) : dim ? e.c.map(c => greyOf(G.col(c))) : e.c) : undefined;
+  if (pixel) return G.vecPixel(name, e.p, box[0], box[1], box[2], S.v, ink, ac, pal);
+  return G.vec(e.p, box[0], box[1], box[2], S.v, ink, ac, pal);
 };
 G.hasIcon = n => !!ICONS[n];
 G.iconSizes = n => { const e = Object.prototype.hasOwnProperty.call(ICONS,n) && ICONS[n]; return !e ? [] : Array.isArray(e) ? [e.length] : Object.keys(e).map(Number).filter(k => e[k]); };

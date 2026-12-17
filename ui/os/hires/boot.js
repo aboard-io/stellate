@@ -51,7 +51,11 @@ BS.NOTICES = [
 BS.smallPrint = (d = new Date()) => BS.MAKER + '  ' + BS.NOTICES[Math.floor(d.getTime() / 86400000) % BS.NOTICES.length];
 
 // ======================================================================= the state
-const S = BS.state = /** @type {BootScreenState} */ ({ open: true, s0: null, mode: BS.mode(), skip: false, ready: false, readyAt: 0, crash: null, choice: null, asked: false, last: 0 });
+// The Studio Hub opens immediately without a splash wall; the 1988 hardware splash screen
+// now lives inside the STELLATE 88 DAW studio (BS.launchDawSplash) unless ?boot=full|short is passed.
+const explicitBoot = typeof location !== 'undefined' && /[?&]boot=(full|short|1)(&|$)/.test(location.search || '');
+const S = BS.state = /** @type {BootScreenState} */ ({ open: explicitBoot, s0: null, mode: BS.mode(), skip: false, ready: false, readyAt: 0, crash: null, choice: null, asked: false, last: 0 });
+BS.dawBooted = explicitBoot;
 BS.showing = () => S.open;
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 // the machine's own lines (the native STELLATE 88's devices, timed by the machine), merged with DMAOS's by time
@@ -94,9 +98,17 @@ BS.extensions = (/** @type {boolean | undefined} */ final) => {
   }
 };
 // main.js: the screen's start is over (err: it could not start at all)
-BS.settled = (/** @type {unknown} */ err) => { S.ready = true; S.readyAt = B.clock(); if (err) S.crash = String(err && /** @type {{ message?: string }} */ (err).message || err); if (!S.loop) startLoop(); };
+BS.settled = (/** @type {unknown} */ err) => { S.ready = true; S.readyAt = B.clock(); if (err) { S.crash = String(err && /** @type {{ message?: string }} */ (err).message || err); S.open = true; } if (S.open && !S.loop) startLoop(); };
 // open it again over the log as it stands (the tests; the start-up of this session, shown once more)
 BS.replay = (mode = BS.mode()) => { Object.assign(S, { open: true, s0: null, mode, skip: false, go: false, crash: null, choice: null, asked: false }); };
+// Power on the iconic Stellate 88 hardware splash when entering the STELLATE 88 DAW studio
+BS.launchDawSplash = (force = false) => {
+  const m = BS.mode();
+  if (m === 'off' || (!force && BS.dawBooted)) return false;
+  BS.dawBooted = true;
+  BS.replay(m);
+  return true;
+};
 // main.js: a press or a key while it shows. -> true if it took it
 BS.input = (/** @type {{ metaKey?: boolean, ctrlKey?: boolean } | null | undefined} */ e) => {
   if (!S.open || K.dialog || S.crash) return false;
@@ -360,7 +372,7 @@ function startLoop() {
   S.loop = true; BS.ownLoop = true; requestAnimationFrame(loop);
 }
 BS.ownLoop = true;
-if (S.mode !== 'off') {
+if (S.open && S.mode !== 'off') {
   startLoop();
   // the pixel fonts: measured again once they are in (until then the browser measures a stand-in)
   try { if (typeof document !== 'undefined' && document.fonts && document.fonts.load) Promise.all(['ui', 'small', 'title'].map(f => document.fonts.load(G.FONTS[f].css))).then(() => G.resetMeasure(), () => {}); } catch (e) { /* the stand-in */ }

@@ -1,0 +1,56 @@
+# @title HARMONY LAB
+# @about SPL SDK studio: Circle of Fifths, Notes, Chip, Synth, OST Jam, and XY Pad.
+# @icon chord
+use "sdk"
+
+# Built 100% in SPL with the Stellate Studio UI SDK (use "sdk", surface: "sdk").
+# Press MAKE YOUR OWN to fork this script and rearrange or swap any musical widget.
+let room = {
+  title: "HARMONY LAB",
+  surface: "sdk",
+  keep_song: true,
+  track: 1,
+  layout: split_vw([
+    jam_bar(),
+    split_hw([
+      panel_col("CIRCLE OF FIFTHS", "amber", split_vw([
+        fifths(0),
+        chord_lane(0),
+        chord_editor(0)
+      ], [6, 1, 2])),
+      split_vw([
+        panel_col("NOTE EDITOR · {track}", "mB", split_vw([
+          song_form(),
+          note_editor(1)
+        ], [1, 6])),
+        split_hw([
+          panel_col("PLAY IN {key} {scale}", "play", split_vw([
+            play_keys(1, 4),
+            action_bar([
+              action_btn_args("chord.add", {p: 0}, "+ CHORD"),
+              action_btn("sdk.list", "SDK WIDGETS")
+            ])
+          ], [3, 1])),
+          panel_col("CHIP · AUTO · STAGE", "mO", tabs([
+            tab("AUTO", auto_lane(track_knob(1, "cutoff", "BASS FILTER"))),
+            tab("CHIP", chip_macros(1)),
+            tab("SYN", synth_face(1)),
+            tab("STG", sound_stage()),
+            tab("MIX", mixer_strip([0, 1, 2, 3])),
+            tab("XY", xy_pad(track_knob(1, "cutoff", "FILTER"), track_knob(1, "send", "SPACE"))),
+            tab("VID", video_view())
+          ]))
+        ], [1, 1])
+      ], [3, 2])
+    ], [2, 3])
+  ], [1, 14]),
+  automation: [
+    auto_curve(track_knob(1, "cutoff", "BASS FILTER"), [
+      pt(0, 0.3, "exp"),
+      pt(8, 0.95, "step"),
+      pt(8.5, 0.45, "smooth"),
+      pt(16, 0.85, "linear")
+    ])
+  ],
+  lesson: []
+}

@@ -1,7 +1,15 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 2894,
+ "count": 3270,
  "strings": [
+  {
+   "id": "001698d357",
+   "text": "TONE",
+   "at": [
+    "studios/pocket-canvas:48 drag_dot(label)",
+    "studios/tonnetz-lattice:29 drag_dot(label)"
+   ]
+  },
   {
    "id": "001add558a",
    "text": "CABINET 956 RIBBON",
@@ -59,6 +67,13 @@
    ]
   },
   {
+   "id": "00c3386492",
+   "text": "Wooden hammer hardness",
+   "at": [
+    "libraries/gm-bank:206 control(tip)"
+   ]
+  },
+  {
    "id": "0102daff5b",
    "text": "Say it again",
    "at": [
@@ -103,6 +118,20 @@
    ]
   },
   {
+   "id": "01b9975976",
+   "text": "Ladder filter resonance",
+   "at": [
+    "libraries/gm-bank:540 control(tip)"
+   ]
+  },
+  {
+   "id": "01c5c08645",
+   "text": "Low-pass gates close both brightness and volume together, giving electronic oscillators natural acoustic decay.",
+   "at": [
+    "studios/build-instrument:36 step(recap)"
+   ]
+  },
+  {
    "id": "01cf0cbe6f",
    "text": "V6 puts B in the bass in C major. Give it a clear path up to C and leave the other voices off B.",
    "at": [
@@ -135,6 +164,13 @@
    "text": "A scene chooses the patterns. Each section sets how long they play.",
    "at": [
     "tutorials/minuet:127 map:guide"
+   ]
+  },
+  {
+   "id": "024600674c",
+   "text": "Lengthen the breath",
+   "at": [
+    "studios/sing-a-line:32 step(goal)"
    ]
   },
   {
@@ -240,10 +276,24 @@
    ]
   },
   {
+   "id": "034f1965cc",
+   "text": "XY",
+   "at": [
+    "studios/harmony-lab:40 tab(label)"
+   ]
+  },
+  {
    "id": "03557d5519",
    "text": "HITS SPREAD AS EVENLY AS THEY GO OVER A LENGTH OF STEPS, TURNED: THE RHYTHMS OF THE WORLD",
    "at": [
     "mangles/euclid:5 about"
+   ]
+  },
+  {
+   "id": "03605bd7aa",
+   "text": "Tuck the bass under the break",
+   "at": [
+    "studios/breaks-resample:18 step(goal)"
    ]
   },
   {
@@ -336,6 +386,22 @@
    ]
   },
   {
+   "id": "040d856a8a",
+   "text": "Tap 1-8 to play in scale, or tap I / V / vi / IV to write chords",
+   "at": [
+    "studios/pocket-canvas:63 sdk_step(hint)"
+   ]
+  },
+  {
+   "id": "042e858097",
+   "text": "PERFORM DESK",
+   "at": [
+    "studios/perform-desk:1 @title",
+    "studios/perform-desk:7 map:title"
+   ],
+   "max": 40
+  },
+  {
    "id": "043d18fe78",
    "text": " WHEELS",
    "at": [
@@ -424,6 +490,13 @@
    ]
   },
   {
+   "id": "057a5d791f",
+   "text": "High resonance focuses energy at the cutoff frequency, making filtered bass sweeps pop out of a dense break.",
+   "at": [
+    "studios/breaks-resample:27 step(recap)"
+   ]
+  },
+  {
    "id": "057ff7f13d",
    "text": "Raise Low to cut the bass. Lower High until only a narrow band remains.",
    "at": [
@@ -445,6 +518,13 @@
     "studios/cabinet:21 knobrange(label)",
     "studios/drum-and-bass:116 knobrange(label)",
     "studios/east-coast:17 knobrange(label)"
+   ]
+  },
+  {
+   "id": "05cefc9e69",
+   "text": "Bow draw speed",
+   "at": [
+    "libraries/gm-bank:648 control(tip)"
    ]
   },
   {
@@ -484,6 +564,13 @@
    ]
   },
   {
+   "id": "0662d24bf2",
+   "text": "{state.chord_name}",
+   "at": [
+    "studios/chord-compass:41 pad_circle(label)"
+   ]
+  },
+  {
    "id": "0667009bfd",
    "text": "NINE SOURCES TUNED BY HAND: FIVE SINES, THREE SQUARES AND NOISE, ADDED. KEYED, THEY SOUND ONLY WHILE THE TRACK DOES",
    "at": [
@@ -502,6 +589,13 @@
    "text": "OFF THE BEAT",
    "at": [
     "courses/bass:134 phase(title)"
+   ]
+  },
+  {
+   "id": "069a60d673",
+   "text": "Bag pressure",
+   "at": [
+    "libraries/gm-bank-ext:383 control(tip)"
    ]
   },
   {
@@ -844,6 +938,13 @@
    ]
   },
   {
+   "id": "0a84719709",
+   "text": "Morph the physical vocal tract from OO to EE",
+   "at": [
+    "instruments/talking-acid:17 control(tip)"
+   ]
+  },
+  {
    "id": "0a858c95bc",
    "text": "Rain",
    "at": [
@@ -866,12 +967,28 @@
    ]
   },
   {
+   "id": "0acb4bb1ac",
+   "text": "Magnetic Rain Plate",
+   "at": [
+    "instruments/magnetic-rain-plate:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "0b000ef32e",
    "text": "Key shadow",
    "at": [
     "pictures/key-shadow:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "0b2b9ff3c5",
+   "text": "BASS FILTER",
+   "at": [
+    "studios/harmony-lab:35 track_knob(label)",
+    "studios/harmony-lab:48 track_knob(label)"
+   ]
   },
   {
    "id": "0b322d6773",
@@ -952,6 +1069,21 @@
    "max": 180
   },
   {
+   "id": "0bf834ed5d",
+   "text": "Pure-SPL live performance desk: OST scene launcher, FX snapshots, XY pad, mixer, automation, and scale keys.",
+   "at": [
+    "studios/perform-desk:2 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "0c07720141",
+   "text": "F MAJ",
+   "at": [
+    "studios/tonnetz-lattice:18 pad_tri(label)"
+   ]
+  },
+  {
    "id": "0c15fd8ef4",
    "text": "Every key has a home chord, numeral one. Tap I.",
    "at": [
@@ -1008,10 +1140,38 @@
    ]
   },
   {
+   "id": "0c98ff82d1",
+   "text": "Drag the TONE orb across the lattice",
+   "at": [
+    "studios/tonnetz-lattice:46 sdk_step(goal)"
+   ]
+  },
+  {
+   "id": "0cff20479a",
+   "text": "Try P (Parallel), R (Relative), L (Leading-tone), or -1 SEMI (S) for cinematic shifts.",
+   "at": [
+    "studios/chord-compass:76 sdk_step(hint)"
+   ]
+  },
+  {
+   "id": "0d0428f81d",
+   "text": "Spatial wash",
+   "at": [
+    "instruments/magnetic-rain-plate:19 control(tip)"
+   ]
+  },
+  {
    "id": "0d07b8ada1",
    "text": "A short pulse opens the gate at once, and it dies away slowly. The sound is struck, like a wooden bar.",
    "at": [
     "studios/west-200:47 step(recap)"
+   ]
+  },
+  {
+   "id": "0d26bdb496",
+   "text": "String body size",
+   "at": [
+    "libraries/gm-bank:557 control(tip)"
    ]
   },
   {
@@ -1093,6 +1253,13 @@
    ]
   },
   {
+   "id": "0dfa290b14",
+   "text": "HARMONIC COMPASS · {state.chord_name}",
+   "at": [
+    "studios/chord-compass:38 panel_col(title)"
+   ]
+  },
+  {
    "id": "0e04b380f7",
    "text": ", not a number",
    "at": [
@@ -1134,6 +1301,13 @@
    "text": "long as the pulse is and SUSTAIN seconds more, then down over DECAY. Fired by the key until another is cabled.",
    "at": [
     "libraries/west200-control:92 @module about"
+   ]
+  },
+  {
+   "id": "0e7237df1d",
+   "text": "Raise BODY ring time so the low-pass gate rings out like an acoustic soundboard.",
+   "at": [
+    "studios/build-instrument:34 step(ask)"
    ]
   },
   {
@@ -1187,6 +1361,13 @@
    "text": "Sound on sound lays each pass over the last. Les Paul made whole bands of himself this way.",
    "at": [
     "studios/tape:66 tapestep(recap)"
+   ]
+  },
+  {
+   "id": "0ea48fa719",
+   "text": "VII",
+   "at": [
+    "studios/gravity-arp:39 bounce_ball(label)"
    ]
   },
   {
@@ -1251,6 +1432,13 @@
    ]
   },
   {
+   "id": "0f10b4913e",
+   "text": "Neural-DDSP vocal brightness",
+   "at": [
+    "instruments/glass-choir-pluck:17 control(tip)"
+   ]
+  },
+  {
    "id": "0f277463d5",
    "text": "Hold each root for 12 steps. Use the last four to lead to the next root.",
    "at": [
@@ -1292,6 +1480,13 @@
    "text": "Sun height",
    "at": [
     "pictures/80-coast:8 slider(label)"
+   ]
+  },
+  {
+   "id": "0fbb7f7297",
+   "text": "ARP",
+   "at": [
+    "studios/gravity-arp:36 euclid_poly(label)"
    ]
   },
   {
@@ -1429,6 +1624,13 @@
    ]
   },
   {
+   "id": "11327b2535",
+   "text": "Reed pressure and bite",
+   "at": [
+    "libraries/gm-bank:360 control(tip)"
+   ]
+  },
+  {
    "id": "113960b2c3",
    "text": ": no place called ",
    "at": [
@@ -1483,6 +1685,7 @@
    "at": [
     "studios/acid-line:21 knobrange(label)",
     "studios/acid:24 takebar(label)",
+    "studios/breaks-resample:14 knobrange(label)",
     "studios/cabinet:20 knobrange(label)",
     "studios/drum-and-bass:116 knobrange(label)",
     "studios/east-coast:15 knobrange(label)"
@@ -1560,6 +1763,13 @@
    "max": 30
   },
   {
+   "id": "125bcb5854",
+   "text": "West-Coast acid bite",
+   "at": [
+    "instruments/talking-acid:20 control(tip)"
+   ]
+  },
+  {
    "id": "127660f10e",
    "text": "Move the start later on each pass. Count the distance in sixteenths.",
    "at": [
@@ -1624,6 +1834,13 @@
    "text": "White marks the original",
    "at": [
     "panels/accent:9 levels(label)"
+   ]
+  },
+  {
+   "id": "135858db08",
+   "text": "Vowel",
+   "at": [
+    "studios/sing-a-line:13 knobrange(label)"
    ]
   },
   {
@@ -1729,6 +1946,13 @@
    "text": "through zero, INDEX deep, and its triangle is folded by TIMBRE. Jacks in: INDEX (more FM), TIMBRE (more fold),",
    "at": [
     "libraries/west:9 @module about"
+   ]
+  },
+  {
+   "id": "149962f6e2",
+   "text": "FORM & FILTER CURVE",
+   "at": [
+    "studios/pendulum-clock:25 panel_col(title)"
    ]
   },
   {
@@ -1922,10 +2146,24 @@
    ]
   },
   {
+   "id": "16e4e5493b",
+   "text": "-1 SEMI (S)",
+   "at": [
+    "studios/chord-compass:43 pad_rect(label)"
+   ]
+  },
+  {
    "id": "16e5447a80",
    "text": "Centre",
    "at": [
     "pictures/pulse:7 slider(label)"
+   ]
+  },
+  {
+   "id": "16ec74fc0a",
+   "text": "CLEAR",
+   "at": [
+    "studios/life-sequencer:20 pad_rect(label)"
    ]
   },
   {
@@ -2021,6 +2259,13 @@
    ]
   },
   {
+   "id": "17e4d77388",
+   "text": "COMMIT",
+   "at": [
+    "studios/life-sequencer:19 pad_rect(label)"
+   ]
+  },
+  {
    "id": "1808e45b9d",
    "text": "Patch a cable from 911 ENVELOPE 1 OUT to 902 VCA 1 CV 1. Now each key sounds.",
    "at": [
@@ -2043,6 +2288,13 @@
    "max": 104
   },
   {
+   "id": "1846e4b503",
+   "text": "< FOURTH (A)",
+   "at": [
+    "studios/chord-compass:44 pad_rect(label)"
+   ]
+  },
+  {
    "id": "1873a0b0aa",
    "text": "Trade sides",
    "at": [
@@ -2055,6 +2307,16 @@
    "text": "Set SCALE to MAJOR.",
    "at": [
     "tutorials/minuet:24 watch(text)"
+   ]
+  },
+  {
+   "id": "1898e96ea8",
+   "text": "POLYRHYTHM PENDULUMS · {bpm} BPM",
+   "at": [
+    "studios/pendulum-clock:14 panel_col(title)"
+   ],
+   "vars": [
+    "bpm"
    ]
   },
   {
@@ -2085,6 +2347,13 @@
    "text": "The Homayun preset places the second between two piano keys",
    "at": [
     "genres/tasnif:34 notes(text)"
+   ]
+  },
+  {
+   "id": "192b6d2e7f",
+   "text": "Strike a dub chord stab (Cm / Fm / Gm / Bb)",
+   "at": [
+    "studios/dub-cartridge:73 sdk_step(goal)"
    ]
   },
   {
@@ -2267,6 +2536,13 @@
    "max": 160
   },
   {
+   "id": "1af0a9f80f",
+   "text": "Thumb impact hardness",
+   "at": [
+    "libraries/gm-bank:487 control(tip)"
+   ]
+  },
+  {
    "id": "1b1967be66",
    "text": "OTA filter",
    "at": [
@@ -2292,7 +2568,8 @@
    "id": "1b81f28b5a",
    "text": "Attack",
    "at": [
-    "lessons/one:46 step(title)"
+    "lessons/one:46 step(title)",
+    "studios/build-instrument:15 knobrange(label)"
    ]
   },
   {
@@ -2322,6 +2599,23 @@
    "text": "A splice joins any piece to any other. Musique concrete was built like this, a blade and sticky tape at a time.",
    "at": [
     "studios/tape:41 tapestep(recap)"
+   ]
+  },
+  {
+   "id": "1c5f11e81c",
+   "text": "LIVE SONG PATTERN · {track}",
+   "at": [
+    "studios/life-sequencer:24 panel_col(title)"
+   ],
+   "vars": [
+    "track"
+   ]
+  },
+  {
+   "id": "1c9c815561",
+   "text": "POCKET HARP & CHORDS · {state.last}",
+   "at": [
+    "studios/pocket-canvas:15 panel_col(title)"
    ]
   },
   {
@@ -2357,6 +2651,13 @@
    "max": 40
   },
   {
+   "id": "1ceae378b7",
+   "text": "Analog ladder cutoff",
+   "at": [
+    "instruments/supersaw-board:15 control(tip)"
+   ]
+  },
+  {
    "id": "1cef4d5449",
    "text": "Last train",
    "at": [
@@ -2384,6 +2685,13 @@
    "text": "Keep the beat running while you add the bass.",
    "at": [
     "tutorials/acid:62 map:done"
+   ]
+  },
+  {
+   "id": "1d2618a5fa",
+   "text": "GRAV XY",
+   "at": [
+    "studios/gravity-arp:41 drag_dot(label)"
    ]
   },
   {
@@ -2435,6 +2743,13 @@
    "at": [
     "studios/acid:24 takebar(label)",
     "studios/east-coast:16 knobrange(label)"
+   ]
+  },
+  {
+   "id": "1dc6b08332",
+   "text": "Wavefolder intensity",
+   "at": [
+    "libraries/gm-bank-ext:302 control(tip)"
    ]
   },
   {
@@ -2509,6 +2824,13 @@
    ]
   },
   {
+   "id": "1e9d2776ab",
+   "text": "Finger to pick attack",
+   "at": [
+    "libraries/gm-bank:517 control(tip)"
+   ]
+  },
+  {
    "id": "1eba140fdd",
    "text": "Jump",
    "at": [
@@ -2534,6 +2856,13 @@
    "text": ". Choose ",
    "at": [
     "libraries/studios:28 fail"
+   ]
+  },
+  {
+   "id": "1f1a5381cb",
+   "text": "Every grand piano note has two or three strings tuned a hair apart so the sustain stays alive.",
+   "at": [
+    "studios/piano-pedals:36 step(recap)"
    ]
   },
   {
@@ -2566,10 +2895,24 @@
    ]
   },
   {
+   "id": "1f7a5162ae",
+   "text": "HUE",
+   "at": [
+    "studios/synth-drop-lab:41 song_knob(label)"
+   ]
+  },
+  {
    "id": "1fbb4fa977",
    "text": "C is home. F leans away, G pulls back, and the fourth bar is home again. Your tune goes on top.",
    "at": [
     "studios/melody:16 step(recap)"
+   ]
+  },
+  {
+   "id": "1fc2f4fec4",
+   "text": "Tune the inharmonic ratio",
+   "at": [
+    "studios/build-instrument:27 step(goal)"
    ]
   },
   {
@@ -2610,10 +2953,31 @@
    ]
   },
   {
+   "id": "1ff8cb3d57",
+   "text": "Through-zero bell index",
+   "at": [
+    "instruments/bowed-fm-bell:20 control(tip)"
+   ]
+  },
+  {
    "id": "2003533f87",
    "text": "ADD SCENE",
    "at": [
     "tutorials/acid:149 map:touch"
+   ]
+  },
+  {
+   "id": "20300540e7",
+   "text": "Soften the hammer felt",
+   "at": [
+    "studios/piano-pedals:27 step(goal)"
+   ]
+  },
+  {
+   "id": "20357b5240",
+   "text": "Push breath into the bell",
+   "at": [
+    "studios/horns:17 step(goal)"
    ]
   },
   {
@@ -2779,6 +3143,13 @@
    ]
   },
   {
+   "id": "2197541681",
+   "text": "Strum any harp string or chord pad",
+   "at": [
+    "studios/pocket-canvas:63 sdk_step(goal)"
+   ]
+  },
+  {
    "id": "219c54acf2",
    "text": "Round each sample to this word length before writing the next pass",
    "at": [
@@ -2817,6 +3188,13 @@
    ]
   },
   {
+   "id": "21dc0f3a6d",
+   "text": "Bassoon reed pressure",
+   "at": [
+    "libraries/gm-bank-ext:93 control(tip)"
+   ]
+  },
+  {
    "id": "21f92725b2",
    "text": "The filter takes away high frequencies. Can you still sing the same tune?",
    "at": [
@@ -2828,6 +3206,13 @@
    "text": "Tuning",
    "at": [
     "studios/acid-line:23 knobrange(label)"
+   ]
+  },
+  {
+   "id": "2226fa5b22",
+   "text": "Tap any pendulum bob or orbit planet",
+   "at": [
+    "studios/pendulum-clock:38 sdk_step(goal)"
    ]
   },
   {
@@ -2843,6 +3228,13 @@
    "at": [
     "studios/cabinet:21 knobrange(label)",
     "studios/east-coast:16 knobrange(label)"
+   ]
+  },
+  {
+   "id": "228fb0c5e5",
+   "text": "Tine ring time",
+   "at": [
+    "libraries/gm-bank:218 control(tip)"
    ]
   },
   {
@@ -2874,6 +3266,13 @@
    ]
   },
   {
+   "id": "22de51af85",
+   "text": "DRAG ORB: FILTER X / SPACE Y",
+   "at": [
+    "studios/dub-cartridge:49 draw_text(text)"
+   ]
+  },
+  {
    "id": "22fb76e46f",
    "text": "Travel",
    "at": [
@@ -2882,12 +3281,27 @@
    "max": 12
   },
   {
+   "id": "230003cb48",
+   "text": "Supersaw unison spread",
+   "at": [
+    "instruments/supersaw-board:16 control(tip)"
+   ]
+  },
+  {
+   "id": "23108ac53a",
+   "text": "HUSH",
+   "at": [
+    "studios/perform-desk:36 pad_rect(label)"
+   ]
+  },
+  {
    "id": "233064dd90",
    "text": "Accent",
    "at": [
     "studios/acid-line:23 knobrange(label)",
     "studios/acid:16 stepbutton(label)",
     "studios/acid:21 stepbutton(label)",
+    "studios/breaks-resample:16 knobrange(label)",
     "studios/pulse:15 stepbutton(label)"
    ]
   },
@@ -2948,6 +3362,13 @@
     "pictures/brickwork:71 design.control label="
    ],
    "max": 16
+  },
+  {
+   "id": "23a3297a36",
+   "text": "Pull DECAY down short so every 16th-note stab hits tight and percussive.",
+   "at": [
+    "studios/breaks-resample:30 step(ask)"
+   ]
   },
   {
    "id": "23a378ebda",
@@ -3074,6 +3495,13 @@
    ]
   },
   {
+   "id": "24967c5ed8",
+   "text": "Ensemble stereo shimmer",
+   "at": [
+    "instruments/bowed-fm-bell:23 control(tip)"
+   ]
+  },
+  {
    "id": "249d3fd7ce",
    "text": "Cabinet 35",
    "at": [
@@ -3118,10 +3546,25 @@
    ]
   },
   {
+   "id": "252bd99eeb",
+   "text": "Surreal hybrid: PlayerNet wind breath + Neural-DDSP harmonic reed driving a West-Coast wavefolder and resonant ladder.",
+   "at": [
+    "instruments/neural-reed-synth:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "252c77f595",
    "text": "Write I, IV, ii, V and I in root position. Keep a shared note in the same voice at every change.",
    "at": [
     "courses/harmony:102 task(text)"
+   ]
+  },
+  {
+   "id": "25303a9935",
+   "text": "Filter envelope punch",
+   "at": [
+    "libraries/gm-bank:773 control(tip)"
    ]
   },
   {
@@ -3198,6 +3641,13 @@
    ]
   },
   {
+   "id": "25eaeaa8ff",
+   "text": "Phrase",
+   "at": [
+    "studios/sing-a-line:15 knobrange(label)"
+   ]
+  },
+  {
    "id": "2601d09081",
    "text": "One frame changed. Does the same kick sound heavier?",
    "at": [
@@ -3209,6 +3659,13 @@
    "text": "Begin on I and close with V to I. Try an inversion for a smoother bass or a seventh before the end.",
    "at": [
     "courses/harmony:157 card(text)"
+   ]
+  },
+  {
+   "id": "26c531a4c3",
+   "text": "Click any cell on the 4x8 matrix to seed notes and hear them",
+   "at": [
+    "studios/life-sequencer:36 sdk_step(hint)"
    ]
   },
   {
@@ -3239,6 +3696,13 @@
    "text": "Tom",
    "at": [
     "studios/acid:15 padbutton(label)"
+   ]
+  },
+  {
+   "id": "26db91d681",
+   "text": "Drag the glowing orb right to push cutoff above 75%",
+   "at": [
+    "studios/pendulum-clock:39 sdk_step(hint)"
    ]
   },
   {
@@ -3313,6 +3777,14 @@
    ]
   },
   {
+   "id": "27e0fbe763",
+   "text": "General MIDI 128 instrument loader built with BUILT v2 (change prog 0..127 for any GM sound).",
+   "at": [
+    "instruments/gm-128:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "282ac7d918",
    "text": "Edit two bass lines, tap in drums and record filter moves as you play",
    "at": [
@@ -3372,6 +3844,20 @@
    ]
   },
   {
+   "id": "28b6e14bef",
+   "text": "Shape the arrangement curve",
+   "at": [
+    "studios/pendulum-clock:40 sdk_step(goal)"
+   ]
+  },
+  {
+   "id": "28cdbe4f6b",
+   "text": "Tap any key in the bottom-right PERFORMANCE panel.",
+   "at": [
+    "studios/synth-drop-lab:44 sdk_step(hint)"
+   ]
+  },
+  {
    "id": "28ceee53a9",
    "text": "A LINE",
    "at": [
@@ -3413,6 +3899,13 @@
    "text": "WEST SUITCASE: ",
    "at": [
     "racks/west-suitcase:63 say"
+   ]
+  },
+  {
+   "id": "293ebe9b5c",
+   "text": "Play a bass note on the scale keyboard",
+   "at": [
+    "studios/synth-drop-lab:44 sdk_step(goal)"
    ]
   },
   {
@@ -3506,6 +3999,13 @@
    ]
   },
   {
+   "id": "2a03ec1b7d",
+   "text": "Raise FM BELL to weave glassy inharmonic partials into the strike.",
+   "at": [
+    "studios/build-instrument:24 step(ask)"
+   ]
+  },
+  {
    "id": "2a37335eeb",
    "text": "Heart",
    "at": [
@@ -3582,6 +4082,14 @@
    "text": "Spacing",
    "at": [
     "panels/ripple:6 slider(label)"
+   ]
+  },
+  {
+   "id": "2acd6000e1",
+   "text": "Ensemble width",
+   "at": [
+    "instruments/glass-choir-pluck:19 control(tip)",
+    "instruments/supersaw-board:18 control(tip)"
    ]
   },
   {
@@ -3726,10 +4234,31 @@
    ]
   },
   {
+   "id": "2c6aaa7315",
+   "text": "Short filter decays turn basslines into rhythmic percussion ready to chop and resample.",
+   "at": [
+    "studios/breaks-resample:32 step(recap)"
+   ]
+  },
+  {
+   "id": "2c8a64abec",
+   "text": "FILTER AUTOMATION",
+   "at": [
+    "studios/life-sequencer:25 panel_col(title)"
+   ]
+  },
+  {
    "id": "2c8cebc8d6",
    "text": "Step, not mix",
    "at": [
     "studios/cubes:26 cubestep(goal)"
+   ]
+  },
+  {
+   "id": "2c8d142d45",
+   "text": "Striker hardness",
+   "at": [
+    "libraries/gm-bank:192 control(tip)"
    ]
   },
   {
@@ -3783,6 +4312,14 @@
    "at": [
     "studios/ear:30 earstep(goal)"
    ]
+  },
+  {
+   "id": "2d1971d474",
+   "text": "Piano & Pedals",
+   "at": [
+    "studios/piano-pedals:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "2d2cb022bc",
@@ -3867,6 +4404,13 @@
    ]
   },
   {
+   "id": "2e57f253ec",
+   "text": "Dial in resonant squelch",
+   "at": [
+    "studios/breaks-resample:23 step(goal)"
+   ]
+  },
+  {
    "id": "2e7d709083",
    "text": "Choose a second input. Increase Release and listen to each band hold its level longer.",
    "at": [
@@ -3910,6 +4454,14 @@
    ]
   },
   {
+   "id": "2eda3791a0",
+   "text": "Bowed FM Bell",
+   "at": [
+    "instruments/bowed-fm-bell:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "2f00e2fcfe",
    "text": "strikes a wooden bar, and dies away over FALL ms however short the pulse. MODE 0 both (tone and level close",
    "at": [
@@ -3928,6 +4480,13 @@
    "text": "CABINET 995 ATTENUATORS",
    "at": [
     "libraries/cabinet-control:223 @module"
+   ]
+  },
+  {
+   "id": "2f19fe90f2",
+   "text": "Move the glowing amber orb right to open the filter above 75%",
+   "at": [
+    "studios/tonnetz-lattice:46 sdk_step(hint)"
    ]
   },
   {
@@ -3966,6 +4525,13 @@
    ]
   },
   {
+   "id": "2f8dfe26c1",
+   "text": "Jet travel and register",
+   "at": [
+    "libraries/gm-bank-ext:198 control(tip)"
+   ]
+  },
+  {
    "id": "2fe96ab46e",
    "text": "Go from half speed to a tightening drum roll.",
    "at": [
@@ -3978,6 +4544,20 @@
    "text": "WEST 207 MIXER",
    "at": [
     "libraries/west200-shapers:197 @module"
+   ]
+  },
+  {
+   "id": "30086b7c64",
+   "text": "Resonator cavity scale",
+   "at": [
+    "libraries/gm-bank-ext:357 control(tip)"
+   ]
+  },
+  {
+   "id": "300a061f8c",
+   "text": "LOOP",
+   "at": [
+    "studios/chord-compass:58 action_btn(label)"
    ]
   },
   {
@@ -4034,6 +4614,13 @@
    ]
   },
   {
+   "id": "307c0aa0a5",
+   "text": "INVERT",
+   "at": [
+    "studios/chord-compass:50 pad_rect(label)"
+   ]
+  },
+  {
    "id": "30a7318395",
    "text": "Chords fill in behind. Too loud and they bury the lead. Just under, and the song feels full.",
    "at": [
@@ -4069,6 +4656,13 @@
    ]
   },
   {
+   "id": "311341b67a",
+   "text": "Detune the unison strings",
+   "at": [
+    "studios/piano-pedals:32 step(goal)"
+   ]
+  },
+  {
    "id": "3123ff4c08",
    "text": "EVERY PHASE ZERO, OR EVERY PHASE AT RANDOM",
    "at": [
@@ -4101,6 +4695,13 @@
    "text": "Regeneration feeds the filter back into itself, so it rings at its cutoff. Near the top it sings on its own.",
    "at": [
     "studios/east-coast:39 step(recap)"
+   ]
+  },
+  {
+   "id": "31647c5136",
+   "text": "Harp sustain",
+   "at": [
+    "libraries/gm-bank:569 control(tip)"
    ]
   },
   {
@@ -4191,6 +4792,13 @@
    "text": "The 911A dual trigger delay: each trigger in comes out DELAY seconds later and lasts as long as it is held (an",
    "at": [
     "libraries/cabinet:257 @module about"
+   ]
+  },
+  {
+   "id": "3275c76740",
+   "text": "Unison",
+   "at": [
+    "studios/piano-pedals:15 knobrange(label)"
    ]
   },
   {
@@ -4296,6 +4904,13 @@
    ]
   },
   {
+   "id": "335cf572d6",
+   "text": "EVOLVE",
+   "at": [
+    "studios/life-sequencer:18 pad_rect(label)"
+   ]
+  },
+  {
    "id": "3371e17e41",
    "text": "WEST 296 BANDS",
    "at": [
@@ -4307,6 +4922,13 @@
    "text": "Try a lower mirror pitch.",
    "at": [
     "panels/fold:21 caption(label)"
+   ]
+  },
+  {
+   "id": "33906a7dfd",
+   "text": "OPEN",
+   "at": [
+    "studios/perform-desk:20 pad_rect(label)"
    ]
   },
   {
@@ -4323,6 +4945,13 @@
     "effects/ensemble:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "33c532c4e0",
+   "text": "CHIP · AUTO · STAGE",
+   "at": [
+    "studios/harmony-lab:34 panel_col(title)"
+   ]
   },
   {
    "id": "33c9c2722d",
@@ -4557,6 +5186,18 @@
    ]
   },
   {
+   "id": "35d7bde890",
+   "text": "PLAY IN {key} {scale}",
+   "at": [
+    "studios/harmony-lab:27 panel_col(title)",
+    "studios/pendulum-clock:26 panel_col(title)"
+   ],
+   "vars": [
+    "key",
+    "scale"
+   ]
+  },
+  {
    "id": "35e8441f50",
    "text": "CABINET MULTIPLE",
    "at": [
@@ -4650,6 +5291,13 @@
    "text": " through the other sounds.",
    "at": [
     "libraries/genre-ears:90 step(ask)"
+   ]
+  },
+  {
+   "id": "36f4356b2d",
+   "text": "Reed air & chiff",
+   "at": [
+    "instruments/neural-reed-synth:17 control(tip)"
    ]
   },
   {
@@ -4896,6 +5544,13 @@
    "max": 180
   },
   {
+   "id": "39514a7a66",
+   "text": "DROP",
+   "at": [
+    "studios/perform-desk:30 pad_rect(label)"
+   ]
+  },
+  {
    "id": "395b9bafac",
    "text": "Try resting the drums instead of the guitar in the opening. Which entrance makes the biggest change?",
    "at": [
@@ -4951,6 +5606,29 @@
     "effects/duck:3 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "39ee4de3d4",
+   "text": "Complete 47-piece General MIDI Channel 10 Drum Kit (notes 35..81) built in BUILT v2.",
+   "at": [
+    "instruments/gm-drums:2 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "3a0864b360",
+   "text": "CIRCLE OF FIFTHS",
+   "at": [
+    "studios/chord-compass:53 panel_col(title)",
+    "studios/harmony-lab:16 panel_col(title)"
+   ]
+  },
+  {
+   "id": "3a1211d150",
+   "text": "String bridge brilliance",
+   "at": [
+    "libraries/gm-bank:147 control(tip)"
+   ]
   },
   {
    "id": "3a336d4180",
@@ -5059,6 +5737,13 @@
    ]
   },
   {
+   "id": "3b1cff0a07",
+   "text": "VID",
+   "at": [
+    "studios/harmony-lab:41 tab(label)"
+   ]
+  },
+  {
    "id": "3b1ed01024",
    "text": "Switch vertical between 0 and 1. Each scanline arrives all at once.",
    "at": [
@@ -5096,10 +5781,24 @@
    "max": 180
   },
   {
+   "id": "3b87fca732",
+   "text": "STAMP SWEEP",
+   "at": [
+    "studios/dub-cartridge:44 pad_rect(label)"
+   ]
+  },
+  {
    "id": "3b8eaf79ec",
    "text": "Which hand plays the short, galloping notes in the opening?",
    "at": [
     "repertoire/wild-rider:10 map:question"
+   ]
+  },
+  {
+   "id": "3bab67c206",
+   "text": "CHORDS & KEYS",
+   "at": [
+    "studios/tonnetz-lattice:33 panel_col(title)"
    ]
   },
   {
@@ -5302,6 +6001,13 @@
    "max": 12
   },
   {
+   "id": "3da8379023",
+   "text": "Turn BREATH up past the middle so each note opens with a brassy attack.",
+   "at": [
+    "studios/horns:19 step(ask)"
+   ]
+  },
+  {
    "id": "3dd1a4d18f",
    "text": "Tracks",
    "at": [
@@ -5455,6 +6161,13 @@
    ]
   },
   {
+   "id": "40744d6322",
+   "text": "Pedal",
+   "at": [
+    "studios/piano-pedals:13 knobrange(label)"
+   ]
+  },
+  {
    "id": "4088ab2571",
    "text": "Soften fast changes in the groove",
    "at": [
@@ -5477,6 +6190,20 @@
    ]
   },
   {
+   "id": "40cdb334a5",
+   "text": "DUB CONSOLE · {state.chord}",
+   "at": [
+    "studios/dub-cartridge:21 panel_col(title)"
+   ]
+  },
+  {
+   "id": "40d675ff15",
+   "text": "Lip opening on reed",
+   "at": [
+    "libraries/gm-bank-ext:56 control(tip)"
+   ]
+  },
+  {
    "id": "40e09d2424",
    "text": "path: the ",
    "at": [
@@ -5496,6 +6223,13 @@
    "text": "record: two places or more, each [x, y, z, ms] or {at: [x, y, z], t: ms}",
    "at": [
     "libraries/cube-paths:425 fail"
+   ]
+  },
+  {
+   "id": "412388ef64",
+   "text": "Real singing voices never hold one static spectrum — vowels glide across every syllable.",
+   "at": [
+    "studios/sing-a-line:31 step(recap)"
    ]
   },
   {
@@ -5555,7 +6289,8 @@
    "id": "41d89bb704",
    "text": "Swell",
    "at": [
-    "pictures/sundown:53 design.control label="
+    "pictures/sundown:53 design.control label=",
+    "studios/horns:14 knobrange(label)"
    ],
    "max": 16
   },
@@ -5584,7 +6319,9 @@
    "id": "423840285b",
    "text": "Decay",
    "at": [
-    "studios/acid-line:22 knobrange(label)"
+    "studios/acid-line:22 knobrange(label)",
+    "studios/breaks-resample:15 knobrange(label)",
+    "studios/build-instrument:15 knobrange(label)"
    ]
   },
   {
@@ -5600,6 +6337,13 @@
    "text": "Knobs: OFFSET, MODE and FALL of each.",
    "at": [
     "libraries/west200-shapers:47 @module about"
+   ]
+  },
+  {
+   "id": "4289f23c1b",
+   "text": "Ladder cutoff",
+   "at": [
+    "instruments/sub-organ-brass:18 control(tip)"
    ]
   },
   {
@@ -5641,6 +6385,13 @@
    "text": "WHY PARALLELS ARE OUT",
    "at": [
     "courses/harmony:80 phase(title)"
+   ]
+  },
+  {
+   "id": "42d85ba848",
+   "text": "DUB CONSOLE",
+   "at": [
+    "studios/dub-cartridge:21 canvas_view(title)"
    ]
   },
   {
@@ -5875,6 +6626,28 @@
    ]
   },
   {
+   "id": "455673bbb8",
+   "text": "Snap",
+   "at": [
+    "studios/breaks-resample:15 knobrange(label)"
+   ]
+  },
+  {
+   "id": "4572287ef1",
+   "text": "Neo-Riemannian harmonic triangle lattice built purely with SDK canvas_view, automation, and live keys.",
+   "at": [
+    "studios/tonnetz-lattice:2 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "4589594065",
+   "text": "BAND MIXER",
+   "at": [
+    "studios/bandstand-live:38 panel_col(title)"
+   ]
+  },
+  {
    "id": "459fbd4630",
    "text": "Listen for the roll tightening as the bass disappears.",
    "at": [
@@ -5933,6 +6706,16 @@
     "racks/cabinet-55-bass:7 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "46726c3245",
+   "text": "BOUNCE PARTICLES + EUCLID POLYGONS · KEYS A/S/D/F/G · NOTE {midi}",
+   "at": [
+    "studios/gravity-arp:34 draw_text(text)"
+   ],
+   "vars": [
+    "midi"
+   ]
   },
   {
    "id": "46752f14ca",
@@ -6017,6 +6800,13 @@
    ]
   },
   {
+   "id": "47992261ed",
+   "text": "Detuned reed chorus",
+   "at": [
+    "libraries/gm-bank:361 control(tip)"
+   ]
+  },
+  {
    "id": "47996ca1b5",
    "text": "Venetian blinds",
    "at": [
@@ -6043,6 +6833,13 @@
    "text": "Patch a cable from FILTER ENV OUT to LADDER CV 1. Each note now opens bright and closes dark.",
    "at": [
     "studios/east-coast:32 step(ask)"
+   ]
+  },
+  {
+   "id": "48148fa48c",
+   "text": "Squelch",
+   "at": [
+    "studios/breaks-resample:14 knobrange(label)"
    ]
   },
   {
@@ -6077,6 +6874,13 @@
    ]
   },
   {
+   "id": "486dd64141",
+   "text": "Felt hardness: mellow to bright",
+   "at": [
+    "libraries/gm-bank:175 control(tip)"
+   ]
+  },
+  {
    "id": "4876f7b9e7",
    "text": "Drift",
    "at": [
@@ -6086,6 +6890,27 @@
     "pictures/surf:53 design.control label="
    ],
    "max": 16
+  },
+  {
+   "id": "489695aa62",
+   "text": "STAGE CUES & FORM",
+   "at": [
+    "studios/bandstand-live:17 panel_col(title)"
+   ]
+  },
+  {
+   "id": "489749c694",
+   "text": "B DIM",
+   "at": [
+    "studios/tonnetz-lattice:24 pad_tri(label)"
+   ]
+  },
+  {
+   "id": "48b10f90aa",
+   "text": "Breathiness at mouth edge",
+   "at": [
+    "libraries/gm-bank-ext:199 control(tip)"
+   ]
   },
   {
    "id": "48c99919b1",
@@ -6179,6 +7004,21 @@
    "max": 180
   },
   {
+   "id": "4a2f46595f",
+   "text": "Ladder squelch resonance",
+   "at": [
+    "instruments/talking-acid:19 control(tip)"
+   ]
+  },
+  {
+   "id": "4a4b001faa",
+   "text": "Polyrhythmic swinging pendulums, orbital clock, and generative Euclidean beats in pure SPL.",
+   "at": [
+    "studios/pendulum-clock:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "4a633df236",
    "text": "The intro tells you where you are: the tempo, the sound, the key. Then the song can begin.",
    "at": [
@@ -6261,6 +7101,13 @@
    ]
   },
   {
+   "id": "4b70c3ad93",
+   "text": "Soundboard bridge coupling",
+   "at": [
+    "libraries/gm-bank:177 control(tip)"
+   ]
+  },
+  {
    "id": "4b92049af2",
    "text": "Match Brick A to hide the seams. The original uses 61.",
    "at": [
@@ -6273,6 +7120,13 @@
    "text": "Tap lower, halfway in.",
    "at": [
     "tutorials/return:43 map:touch"
+   ]
+  },
+  {
+   "id": "4b989b3225",
+   "text": "GRAVITY ARENA",
+   "at": [
+    "studios/gravity-arp:33 canvas_view(title)"
    ]
   },
   {
@@ -6312,6 +7166,13 @@
    ]
   },
   {
+   "id": "4bccf6de10",
+   "text": "Patch BLOOM OUT into COMPLEX OSC TIMBRE so each note sings open like a diphthong.",
+   "at": [
+    "studios/sing-a-line:29 step(ask)"
+   ]
+  },
+  {
    "id": "4bf53e22e7",
    "text": "Flip the picture left to right.",
    "at": [
@@ -6333,6 +7194,14 @@
    "at": [
     "courses/bass:33 phase(title)"
    ]
+  },
+  {
+   "id": "4c19042420",
+   "text": "Sculpt resonant basslines, drive diode filters and lock step accents against punchy breaks",
+   "at": [
+    "studios/breaks-resample:3 @about"
+   ],
+   "max": 180
   },
   {
    "id": "4c33d3ef4d",
@@ -6424,6 +7293,13 @@
    ]
   },
   {
+   "id": "4d7b2113e8",
+   "text": "CHORD PADS (PLAY + WRITE TO PROGRESSION)",
+   "at": [
+    "studios/pocket-canvas:27 draw_text(text)"
+   ]
+  },
+  {
    "id": "4d8e943936",
    "text": "FOURTH SPECIES",
    "at": [
@@ -6509,6 +7385,13 @@
     "loss/machines:33 map:listenFor"
    ],
    "max": 104
+  },
+  {
+   "id": "4e9f7d3589",
+   "text": "Turn BREATH decay up so every sung phrase carries smoothly forward.",
+   "at": [
+    "studios/sing-a-line:34 step(ask)"
+   ]
   },
   {
    "id": "4eba04132f",
@@ -6693,6 +7576,13 @@
    ]
   },
   {
+   "id": "5067349a8b",
+   "text": "Turn FOLD past halfway to fold a pure sine into rich West-Coast overtones.",
+   "at": [
+    "studios/build-instrument:19 step(ask)"
+   ]
+  },
+  {
    "id": "508156a39b",
    "text": "SAVE",
    "at": [
@@ -6701,10 +7591,25 @@
    ]
   },
   {
+   "id": "50926ba716",
+   "text": "Sculpt brass flare, breath pressure, warm horn chorus and expressive vibrato",
+   "at": [
+    "studios/horns:3 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "50988af43d",
    "text": "Watch a ball land on a kick drum. Change which beats feel strong.",
    "at": [
     "lessons/bounce:1 @study"
+   ]
+  },
+  {
+   "id": "509bffc246",
+   "text": "Brass filter cutoff",
+   "at": [
+    "libraries/gm-bank:772 control(tip)"
    ]
   },
   {
@@ -6722,11 +7627,29 @@
    ]
   },
   {
+   "id": "50c3f10f5b",
+   "text": "AUTO",
+   "at": [
+    "studios/harmony-lab:35 tab(label)",
+    "studios/life-sequencer:21 pad_toggle(label)"
+   ]
+  },
+  {
    "id": "50d6f3b54a",
    "text": "Hear the intervals",
    "at": [
     "studios/fux:16 map:goal"
    ]
+  },
+  {
+   "id": "50e6f646da",
+   "text": "CHORD COMPASS",
+   "at": [
+    "studios/chord-compass:1 @title",
+    "studios/chord-compass:8 map:title",
+    "studios/chord-compass:38 canvas_view(title)"
+   ],
+   "max": 40
   },
   {
    "id": "5109decf79",
@@ -6845,6 +7768,16 @@
    "text": "Sundown",
    "at": [
     "pictures/sundown:1 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "52462f01e5",
+   "text": "PENDULUM CLOCK",
+   "at": [
+    "studios/pendulum-clock:1 @title",
+    "studios/pendulum-clock:7 map:title",
+    "studios/pendulum-clock:14 canvas_view(title)"
    ],
    "max": 40
   },
@@ -6975,6 +7908,14 @@
    ]
   },
   {
+   "id": "53c66f793a",
+   "text": "Surreal hybrid: resonant TB-303 acid saw/pulse coupled directly through a morphing physical vocal tract.",
+   "at": [
+    "instruments/talking-acid:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "53cfca9849",
    "text": "West 200",
    "at": [
@@ -6988,6 +7929,13 @@
    "text": "WEST 208 ENV",
    "at": [
     "libraries/west200-control:78 @module"
+   ]
+  },
+  {
+   "id": "53f0e745f7",
+   "text": "E MIN",
+   "at": [
+    "studios/tonnetz-lattice:22 pad_tri(label)"
    ]
   },
   {
@@ -7237,12 +8185,26 @@
    "max": 16
   },
   {
+   "id": "56e9659c5d",
+   "text": "Double reed stiffness",
+   "at": [
+    "libraries/gm-bank-ext:78 control(tip)"
+   ]
+  },
+  {
    "id": "56e9eb5fba",
    "text": "The top and bottom edges meet at the horizon.",
    "at": [
     "wipes/19-split-in:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "5728512e25",
+   "text": "Open filter cutoff past 70% on the XY Pad",
+   "at": [
+    "studios/synth-drop-lab:46 sdk_step(goal)"
+   ]
   },
   {
    "id": "572b96d65a",
@@ -7258,6 +8220,19 @@
     "pictures/title-card:3 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "573652acb1",
+   "text": "{song} · {bpm} BPM · {key} {scale}",
+   "at": [
+    "studios/pendulum-clock:16 draw_text(text)"
+   ],
+   "vars": [
+    "song",
+    "bpm",
+    "key",
+    "scale"
+   ]
   },
   {
    "id": "574b76c74c",
@@ -7357,6 +8332,13 @@
    "max": 180
   },
   {
+   "id": "5860944245",
+   "text": "GROOVE",
+   "at": [
+    "studios/bandstand-live:26 pad_rect(label)"
+   ]
+  },
+  {
    "id": "58756d1996",
    "text": "c2 c2 c3^ c2 ~ c2! eb2 c2 g1 c2 c3^ c2 ~ bb1 c2! g1 ab1 ab1 ab2^ ab1 ~ ab1! c2 ab1 eb2 ab1 ab2^ ab1 ~ g1 ab1! eb2 f1 f1 f2^ f1 ~ f1! ab1 f1 c2 f1 f2^ f1 ~ c2 f1! ab1 g1 g1 g2^ g1 ~ g1! b1 g1 d2 g1 g2^ g1 ~ d2 g1! bb1",
    "at": [
@@ -7387,11 +8369,33 @@
    "max": 180
   },
   {
+   "id": "58dc671dc0",
+   "text": "A MIN",
+   "at": [
+    "studios/tonnetz-lattice:21 pad_tri(label)"
+   ]
+  },
+  {
    "id": "58e5bbd083",
    "text": "Clap on two and four. Those snare hits are the backbeat.",
    "at": [
     "courses/drums:50 card(text)"
    ]
+  },
+  {
+   "id": "58ecefe5cb",
+   "text": "Hammer hardness and pickup bark",
+   "at": [
+    "libraries/gm-bank:105 control(tip)"
+   ]
+  },
+  {
+   "id": "5912da3fd4",
+   "text": "Pure-SPL harmonic compass: walk the circle of fifths, chromatic semitones, Neo-Riemannian P/R/L, tritone subs & inversions live with smooth voice-leading.",
+   "at": [
+    "studios/chord-compass:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "59188c6d63",
@@ -7413,6 +8417,13 @@
    "text": "The missing kick now lands halfway between two and three. Keep your foot steady.",
    "at": [
     "lessons/space:21 say"
+   ]
+  },
+  {
+   "id": "5972d35e5f",
+   "text": "Lip on the reed",
+   "at": [
+    "libraries/gm-bank-ext:106 control(tip)"
    ]
   },
   {
@@ -7596,6 +8607,13 @@
    ]
   },
   {
+   "id": "5b8b817e21",
+   "text": "Drag the amber GRAV XY orb right or turn CC 74 on a MIDI controller.",
+   "at": [
+    "studios/gravity-arp:61 sdk_step(hint)"
+   ]
+  },
+  {
    "id": "5b8fa6c634",
    "text": "a few ms long; GATE is held while it is. Jacks: PITCH, PRESSURE, PULSE, GATE. Knobs: TRANSPOSE.",
    "at": [
@@ -7684,10 +8702,24 @@
    "max": 180
   },
   {
+   "id": "5cca3041ec",
+   "text": "BAND CUES",
+   "at": [
+    "studios/bandstand-live:19 canvas_view(title)"
+   ]
+  },
+  {
    "id": "5ce34bdafb",
    "text": "Put three slices or more of ghost snares and hats in the gaps of bar one.",
    "at": [
     "studios/drum-and-bass:140 step(ask)"
+   ]
+  },
+  {
+   "id": "5cec6fd843",
+   "text": "Bamboo warmth",
+   "at": [
+    "libraries/gm-bank-ext:168 control(tip)"
    ]
   },
   {
@@ -7734,6 +8766,14 @@
     "loss/machines:47 map:detail"
    ],
    "max": 104
+  },
+  {
+   "id": "5d4f00fe0c",
+   "text": "Bow pressure",
+   "at": [
+    "libraries/gm-bank-ext:268 control(tip)",
+    "libraries/gm-bank:597 control(tip)"
+   ]
   },
   {
    "id": "5d65fb8bbb",
@@ -7806,6 +8846,13 @@
    ]
   },
   {
+   "id": "5e23ebc30b",
+   "text": "BUILD INSTRUMENT",
+   "at": [
+    "studios/build-instrument:7 map:title"
+   ]
+  },
+  {
    "id": "5e3ec0f288",
    "text": "Write your own piece",
    "at": [
@@ -7813,10 +8860,24 @@
    ]
   },
   {
+   "id": "5e5a05755a",
+   "text": "Two brass players never match pitch to the exact cent; that gentle beating gives a horn section its weight.",
+   "at": [
+    "studios/horns:31 step(recap)"
+   ]
+  },
+  {
    "id": "5e60918fba",
    "text": "In I, IV, V7, I, follow the F held over from IV. When does it finally move?",
    "at": [
     "courses/harmony:143 card(text)"
+   ]
+  },
+  {
+   "id": "5e6f5d283a",
+   "text": "Warmth",
+   "at": [
+    "studios/sing-a-line:15 knobrange(label)"
    ]
   },
   {
@@ -7832,6 +8893,15 @@
    "at": [
     "libraries/east:168 @module about"
    ]
+  },
+  {
+   "id": "5ed394555b",
+   "text": "GRAVITY ARP",
+   "at": [
+    "studios/gravity-arp:1 @title",
+    "studios/gravity-arp:7 map:title"
+   ],
+   "max": 40
   },
   {
    "id": "5ed3ce82f2",
@@ -7939,6 +9009,14 @@
    "max": 180
   },
   {
+   "id": "605d87f33e",
+   "text": "Surreal electro-acoustic hybrid: 7-voice detuned supersaw physically exciting a resonant spruce soundboard.",
+   "at": [
+    "instruments/supersaw-board:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "605e1fe22b",
    "text": "Matrix diamonds",
    "at": [
@@ -7958,6 +9036,13 @@
    "text": "Major or minor",
    "at": [
     "studios/ear:21 earstep(goal)"
+   ]
+  },
+  {
+   "id": "607ab2d4b9",
+   "text": "Ensemble bow force",
+   "at": [
+    "libraries/gm-bank:678 control(tip)"
    ]
   },
   {
@@ -7982,6 +9067,13 @@
    ]
   },
   {
+   "id": "60cf0c1dae",
+   "text": "Shape the horn swell",
+   "at": [
+    "studios/horns:22 step(goal)"
+   ]
+  },
+  {
    "id": "60df64d31a",
    "text": "SECOND SPECIES",
    "at": [
@@ -7993,6 +9085,13 @@
    "text": "Give wrap_at a list with something in it.",
    "at": [
     "libraries/lists:32 fail"
+   ]
+  },
+  {
+   "id": "6117fffa22",
+   "text": "SOUND STAGE · {state.cue}",
+   "at": [
+    "studios/bandstand-live:15 panel_col(title)"
    ]
   },
   {
@@ -8083,7 +9182,8 @@
    "id": "62222c666e",
    "text": "Formant",
    "at": [
-    "effects/formant:1 @title"
+    "effects/formant:1 @title",
+    "studios/sing-a-line:14 knobrange(label)"
    ],
    "max": 40
   },
@@ -8134,6 +9234,13 @@
    ]
   },
   {
+   "id": "62a0a20235",
+   "text": "Build a 4-chord progression",
+   "at": [
+    "studios/pocket-canvas:64 sdk_step(goal)"
+   ]
+  },
+  {
    "id": "62b57a2dc3",
    "text": "Press SMART MIX. Listen again. Did the kick become clearer? Use Undo if you liked your balance better.",
    "at": [
@@ -8176,6 +9283,13 @@
     "loss/disc:3 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "633760f68b",
+   "text": "CARTRIDGE: VOICE + TAPE FX · {state.chord}",
+   "at": [
+    "studios/dub-cartridge:22 draw_text(text)"
+   ]
   },
   {
    "id": "6341980783",
@@ -8318,6 +9432,13 @@
    ]
   },
   {
+   "id": "64cb6ac624",
+   "text": "Open filter cutoff past 70% via GRAV XY or MIDI CC 74",
+   "at": [
+    "studios/gravity-arp:61 sdk_step(goal)"
+   ]
+  },
+  {
    "id": "64d2f058b2",
    "text": " in ",
    "at": [
@@ -8382,6 +9503,13 @@
    "text": "An organ answers between the plucks. Try following just the lower voice.",
    "at": [
     "lessons/one:56 say"
+   ]
+  },
+  {
+   "id": "6537bdebae",
+   "text": "P PAR",
+   "at": [
+    "studios/chord-compass:46 pad_rect(label)"
    ]
   },
   {
@@ -8474,6 +9602,14 @@
     "studios/acid:20 timebar(label)",
     "studios/pulse:18 timebar(label)"
    ]
+  },
+  {
+   "id": "65def52096",
+   "text": "Surreal hybrid: PlayerNet neural brass player layered with sub drawbar oscillators into a resonant ladder and chorus.",
+   "at": [
+    "instruments/sub-organ-brass:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "66046ba2e5",
@@ -8570,6 +9706,13 @@
    ]
   },
   {
+   "id": "66eb042865",
+   "text": "Ensemble chorus",
+   "at": [
+    "libraries/gm-bank-ext:283 control(tip)"
+   ]
+  },
+  {
    "id": "66fbc386b0",
    "text": "Sweep the scope. Count the contacts as they cross the rings.",
    "at": [
@@ -8578,10 +9721,39 @@
    "max": 180
   },
   {
+   "id": "66fcb9bf87",
+   "text": "Sub Organ Brass",
+   "at": [
+    "instruments/sub-organ-brass:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "670fa1b709",
    "text": "INVERSIONS",
    "at": [
     "courses/harmony:109 phase(title)"
+   ]
+  },
+  {
+   "id": "6711cdb0d6",
+   "text": "LIVE MIXER",
+   "at": [
+    "studios/perform-desk:43 panel_col(title)"
+   ]
+  },
+  {
+   "id": "671b823ab6",
+   "text": "Let the vowel bloom on every note",
+   "at": [
+    "studios/sing-a-line:27 step(goal)"
+   ]
+  },
+  {
+   "id": "672ba4c2bf",
+   "text": "Click CODE+LIVE in Studio Builder to remix",
+   "at": [
+    "studios/tonnetz-lattice:47 sdk_step(goal)"
    ]
   },
   {
@@ -8682,12 +9854,26 @@
    ]
   },
   {
+   "id": "6887aa3860",
+   "text": "FX SNAPSHOTS",
+   "at": [
+    "studios/perform-desk:18 canvas_view(title)"
+   ]
+  },
+  {
    "id": "68aafa1e7e",
    "text": "Follow the last sound as its echoes fade into the next section.",
    "at": [
     "transitions/echo-out:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "68acecda03",
+   "text": "Tune",
+   "at": [
+    "studios/breaks-resample:16 knobrange(label)"
+   ]
   },
   {
    "id": "68b3be7c7e",
@@ -8703,6 +9889,21 @@
    "at": [
     "studios/melody:39 step(goal)"
    ]
+  },
+  {
+   "id": "68f0ce9873",
+   "text": "SDK WIDGETS",
+   "at": [
+    "studios/harmony-lab:31 action_btn(label)"
+   ]
+  },
+  {
+   "id": "6920e4532c",
+   "text": "GM Drum Kit (Ch 10)",
+   "at": [
+    "instruments/gm-drums:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "694179f72f",
@@ -8735,6 +9936,13 @@
    ]
   },
   {
+   "id": "69dc6c6174",
+   "text": "Click 2B, 3B, 4B, 5B, or 7B to audition its scale pitch",
+   "at": [
+    "studios/pendulum-clock:38 sdk_step(hint)"
+   ]
+  },
+  {
    "id": "6a0dfddbb4",
    "text": "The numbered cream panels: a sequencer, low pass gates, a source of uncertainty.",
    "at": [
@@ -8761,12 +9969,54 @@
    ]
   },
   {
+   "id": "6a2f32e9e1",
+   "text": "Press the sustain pedal",
+   "at": [
+    "studios/piano-pedals:22 step(goal)"
+   ]
+  },
+  {
    "id": "6a31216f22",
    "text": "Scatter small clicks in new places on each pass",
    "at": [
     "loss/disc:55 map:tip"
    ],
    "max": 80
+  },
+  {
+   "id": "6a395052c9",
+   "text": "SPACE",
+   "at": [
+    "studios/bandstand-live:23 track_knob(label)",
+    "studios/bandstand-live:24 track_knob(label)",
+    "studios/bandstand-live:29 track_knob(label)",
+    "studios/bandstand-live:34 track_knob(label)",
+    "studios/bandstand-live:39 track_knob(label)",
+    "studios/bandstand-live:44 track_knob(label)",
+    "studios/bandstand-live:47 track_knob(label)",
+    "studios/chord-compass:33 track_knob(label)",
+    "studios/chord-compass:55 track_knob(label)",
+    "studios/chord-compass:72 track_knob(label)",
+    "studios/dub-cartridge:43 track_knob(label)",
+    "studios/dub-cartridge:50 track_knob(label)",
+    "studios/dub-cartridge:69 track_knob(label)",
+    "studios/gravity-arp:28 track_knob(label)",
+    "studios/gravity-arp:41 track_knob(label)",
+    "studios/gravity-arp:57 track_knob(label)",
+    "studios/harmony-lab:40 track_knob(label)",
+    "studios/pendulum-clock:22 track_knob(label)",
+    "studios/perform-desk:23 track_knob(label)",
+    "studios/perform-desk:28 track_knob(label)",
+    "studios/perform-desk:39 track_knob(label)",
+    "studios/perform-desk:48 track_knob(label)",
+    "studios/perform-desk:59 track_knob(label)",
+    "studios/pocket-canvas:48 track_knob(label)",
+    "studios/pocket-canvas:60 track_knob(label)",
+    "studios/synth-drop-lab:24 track_knob(label)",
+    "studios/synth-drop-lab:39 track_knob(label)",
+    "studios/tonnetz-lattice:29 track_knob(label)",
+    "studios/tonnetz-lattice:41 track_knob(label)"
+   ]
   },
   {
    "id": "6a531f6903",
@@ -8830,6 +10080,13 @@
    "max": 12
   },
   {
+   "id": "6b0123a7e9",
+   "text": "String resonance decay",
+   "at": [
+    "instruments/supersaw-board:17 control(tip)"
+   ]
+  },
+  {
    "id": "6b3814f462",
    "text": "THE ACID LINE",
    "at": [
@@ -8859,6 +10116,20 @@
    "max": 40
   },
   {
+   "id": "6b4147e070",
+   "text": "Click EVOLVE then COMMIT to write to the song",
+   "at": [
+    "studios/life-sequencer:37 sdk_step(goal)"
+   ]
+  },
+  {
+   "id": "6b4a2c409c",
+   "text": "Blowing harder steepens the air wave in a brass bore, lighting up upper harmonics on the swell.",
+   "at": [
+    "studios/horns:21 step(recap)"
+   ]
+  },
+  {
    "id": "6b5b87b9be",
    "text": "Upper",
    "at": [
@@ -8881,6 +10152,15 @@
     "effects/autopan:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "6b89280eef",
+   "text": "BANDSTAND LIVE",
+   "at": [
+    "studios/bandstand-live:1 @title",
+    "studios/bandstand-live:7 map:title"
+   ],
+   "max": 40
   },
   {
    "id": "6b8a1a0718",
@@ -9082,6 +10362,13 @@
    "text": "Give the octave after the name, as in F#3 or Bb4. Check ",
    "at": [
     "libraries/pitch:23 fail"
+   ]
+  },
+  {
+   "id": "6dc7910157",
+   "text": "Sub-octave drawbar weight",
+   "at": [
+    "instruments/sub-organ-brass:19 control(tip)"
    ]
   },
   {
@@ -9323,6 +10610,13 @@
    ]
   },
   {
+   "id": "6fe20f0112",
+   "text": "+ STAMP CHORD",
+   "at": [
+    "studios/chord-compass:57 action_btn_args(label)"
+   ]
+  },
+  {
    "id": "7001239514",
    "text": "(octaves), RESET. Out: ROW A, ROW B, ROW C, CLOCK (a gate a stage), STAGE 1 to STAGE 8 (a gate while each plays).",
    "at": [
@@ -9398,6 +10692,13 @@
    "max": 180
   },
   {
+   "id": "70ec679ee5",
+   "text": "Vocal tract shape: Ooh to Oh to Ah to Ee",
+   "at": [
+    "libraries/gm-bank:711 control(tip)"
+   ]
+  },
+  {
    "id": "70f14afb99",
    "text": "Choose one for a smooth wash or raise it for hard edges.",
    "at": [
@@ -9428,11 +10729,26 @@
    ]
   },
   {
+   "id": "712d8fbc40",
+   "text": "BREAKS AND RESAMPLE",
+   "at": [
+    "studios/breaks-resample:7 map:title"
+   ]
+  },
+  {
    "id": "7148d08646",
    "text": "Ripple",
    "at": [
     "panels/ripple:4 let title"
    ]
+  },
+  {
+   "id": "7149092f55",
+   "text": "Pure-SPL Bandstand and Multiuser OST Jam Stage with spatial positioning, live cues, and mix console.",
+   "at": [
+    "studios/bandstand-live:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "71538a5564",
@@ -9461,6 +10777,14 @@
    "text": "Patch 902 VCA 1 OUT to 914 FILTER BANK IN, then 914 FILTER BANK OUT to 905 REVERB IN.",
    "at": [
     "studios/cabinet:102 step(ask)"
+   ]
+  },
+  {
+   "id": "718a7e8a58",
+   "text": "Body",
+   "at": [
+    "studios/build-instrument:14 knobrange(label)",
+    "studios/piano-pedals:15 knobrange(label)"
    ]
   },
   {
@@ -9649,6 +10973,13 @@
    "text": "A copy of a copy of the demo tape. Adjust your tracking",
    "at": [
     "presets/inserts:267 map:about"
+   ]
+  },
+  {
+   "id": "73171c6b4c",
+   "text": "PERFORMANCE & CHIP",
+   "at": [
+    "studios/synth-drop-lab:23 panel_col(title)"
    ]
   },
   {
@@ -9844,10 +11175,24 @@
    ]
   },
   {
+   "id": "7534199c50",
+   "text": "SWELL",
+   "at": [
+    "studios/bandstand-live:20 pad_rect(label)"
+   ]
+  },
+  {
    "id": "7565d0e75e",
    "text": "curve: breakpoints, as \"0 .5 1\", or a function's name",
    "at": [
     "libraries/cube-frames:129 fail"
+   ]
+  },
+  {
+   "id": "7586714e3b",
+   "text": "Synth bass filter cutoff",
+   "at": [
+    "libraries/gm-bank:539 control(tip)"
    ]
   },
   {
@@ -9934,6 +11279,13 @@
    ]
   },
   {
+   "id": "765d3fecab",
+   "text": "Nasal bore formant",
+   "at": [
+    "libraries/gm-bank-ext:79 control(tip)"
+   ]
+  },
+  {
    "id": "766175d92e",
    "text": "The envelope opens the filter at the start of every note. Short, each note talks: a quick yow, not a long sweep.",
    "at": [
@@ -9990,6 +11342,20 @@
    "text": "more. Jacks in: IN, CV, ACCENT. Out: OUT. Knobs: CUTOFF, REGEN, ENV MOD, ACCENT.",
    "at": [
     "libraries/east:123 @module about"
+   ]
+  },
+  {
+   "id": "773eed3409",
+   "text": "Organ drawbar tone",
+   "at": [
+    "libraries/gm-bank:385 control(tip)"
+   ]
+  },
+  {
+   "id": "774a1ef217",
+   "text": "OST SCENES · {state.scene}",
+   "at": [
+    "studios/perform-desk:16 panel_col(title)"
    ]
   },
   {
@@ -10084,6 +11450,16 @@
    "at": [
     "libraries/west200-shapers:94 @module about"
    ]
+  },
+  {
+   "id": "786b9b7410",
+   "text": "POCKET CANVAS",
+   "at": [
+    "studios/pocket-canvas:1 @title",
+    "studios/pocket-canvas:7 map:title",
+    "studios/pocket-canvas:15 canvas_view(title)"
+   ],
+   "max": 40
   },
   {
    "id": "788b9c57e5",
@@ -10196,6 +11572,7 @@
    "id": "794f65e9d2",
    "text": "Ratio",
    "at": [
+    "studios/build-instrument:14 knobrange(label)",
     "studios/west-coast:15 knobrange(label)"
    ]
   },
@@ -10213,6 +11590,17 @@
     "wipes/05-diag-r:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "79cfbfb842",
+   "text": "FX SNAPSHOTS · {song} · {bpm} BPM",
+   "at": [
+    "studios/perform-desk:19 draw_text(text)"
+   ],
+   "vars": [
+    "song",
+    "bpm"
+   ]
   },
   {
    "id": "79d614f7d9",
@@ -10268,6 +11656,16 @@
    ]
   },
   {
+   "id": "7a1f1de216",
+   "text": "AUTOMATION · {track}",
+   "at": [
+    "studios/synth-drop-lab:18 panel_col(title)"
+   ],
+   "vars": [
+    "track"
+   ]
+  },
+  {
    "id": "7a2d565bdd",
    "text": "A folder on its own, for any signal: past 1 the peaks turn back, a new harmonic each turn. Jacks: IN, CV; OUT.",
    "at": [
@@ -10318,6 +11716,22 @@
    "text": "REST leaves PAD alone.",
    "at": [
     "tutorials/return:68 map:touch"
+   ]
+  },
+  {
+   "id": "7b0b7a6058",
+   "text": "HARMONY LAB",
+   "at": [
+    "studios/harmony-lab:1 @title",
+    "studios/harmony-lab:9 map:title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "7b12d05667",
+   "text": "PlayerNet lip tension",
+   "at": [
+    "instruments/sub-organ-brass:17 control(tip)"
    ]
   },
   {
@@ -10489,6 +11903,13 @@
    "max": 14
   },
   {
+   "id": "7d8b10fc86",
+   "text": "Open the wooden vactrol body",
+   "at": [
+    "studios/build-instrument:32 step(goal)"
+   ]
+  },
+  {
    "id": "7db9386ca7",
    "text": "Jacks: IN 1 to IN 4; OUT, INVERTED. Knobs: LEVEL 1 to LEVEL 4, OUTPUT.",
    "at": [
@@ -10526,6 +11947,13 @@
    ]
   },
   {
+   "id": "7e2ca85ab0",
+   "text": "Bridge brightness",
+   "at": [
+    "libraries/gm-bank:412 control(tip)"
+   ]
+  },
+  {
    "id": "7e47c8c3b4",
    "text": "GRAIN STUDY: ",
    "at": [
@@ -10555,11 +11983,26 @@
    "max": 140
   },
   {
+   "id": "7e9f6510a6",
+   "text": "A gentle pitch shimmer on sustained notes turns a static synth horn into a living player.",
+   "at": [
+    "studios/horns:36 step(recap)"
+   ]
+  },
+  {
    "id": "7eba835a69",
    "text": "Select PAD. Give the first voice someone to answer it.",
    "at": [
     "tutorials/return:35 watch(text)"
    ]
+  },
+  {
+   "id": "7ee800e674",
+   "text": "Sculpt vocal formants, throat timbre, expressive glide and harmonic choir shimmer",
+   "at": [
+    "studios/sing-a-line:3 @about"
+   ],
+   "max": 180
   },
   {
    "id": "7f2e309703",
@@ -10595,6 +12038,13 @@
    "text": "A high pass first",
    "at": [
     "studios/cabinet:65 step(goal)"
+   ]
+  },
+  {
+   "id": "7f92020fc3",
+   "text": "Inject metallic FM",
+   "at": [
+    "studios/build-instrument:22 step(goal)"
    ]
   },
   {
@@ -10844,6 +12294,13 @@
    ]
   },
   {
+   "id": "824f78e45e",
+   "text": "Soft felt to hard wood",
+   "at": [
+    "libraries/gm-bank:579 control(tip)"
+   ]
+  },
+  {
    "id": "82810cb971",
    "text": "Square",
    "at": [
@@ -10868,6 +12325,13 @@
    "max": 40
   },
   {
+   "id": "833da18887",
+   "text": "vi",
+   "at": [
+    "studios/pocket-canvas:38 pad_circle(label)"
+   ]
+  },
+  {
    "id": "833fc59893",
    "text": "Mute every part but DRUMS. Count along out loud: ",
    "at": [
@@ -10879,6 +12343,13 @@
    "text": "Tap near the start.",
    "at": [
     "tutorials/return:27 map:touch"
+   ]
+  },
+  {
+   "id": "83631e4790",
+   "text": "SWEEP",
+   "at": [
+    "studios/pendulum-clock:22 drag_dot(label)"
    ]
   },
   {
@@ -11103,6 +12574,13 @@
    "max": 40
   },
   {
+   "id": "85aa597977",
+   "text": "XY FX & KEYS",
+   "at": [
+    "studios/perform-desk:47 panel_col(title)"
+   ]
+  },
+  {
    "id": "85ce6bf788",
    "text": "middle part",
    "at": [
@@ -11117,6 +12595,13 @@
     "effects/key-swell:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "85f99864d4",
+   "text": "Turn RATIO above 2.0 to pull the bell partials into surreal metallic territory.",
+   "at": [
+    "studios/build-instrument:29 step(ask)"
+   ]
   },
   {
    "id": "85f9aac3f7",
@@ -11220,6 +12705,13 @@
    ]
   },
   {
+   "id": "8742f7ad21",
+   "text": "Sul ponticello to sul tasto",
+   "at": [
+    "libraries/gm-bank:649 control(tip)"
+   ]
+  },
+  {
    "id": "875771aab4",
    "text": "Hear your new ending.",
    "at": [
@@ -11235,6 +12727,13 @@
    ]
   },
   {
+   "id": "8797f4a669",
+   "text": "Closing the lid rolls off upper partials just like a low-pass filter on the soundboard.",
+   "at": [
+    "studios/piano-pedals:21 step(recap)"
+   ]
+  },
+  {
    "id": "879f0b1bef",
    "text": "Channel",
    "at": [
@@ -11246,6 +12745,13 @@
    "text": "Listen to the part of a sound that repeats, then to what catches the filter by surprise.",
    "at": [
     "effects/line-enhancer:6 about"
+   ]
+  },
+  {
+   "id": "87fa427f71",
+   "text": "Rewrite the groove",
+   "at": [
+    "studios/breaks-resample:33 step(goal)"
    ]
   },
   {
@@ -11287,6 +12793,13 @@
    ]
   },
   {
+   "id": "88cf3467b0",
+   "text": "Cuivre brass bloom",
+   "at": [
+    "libraries/gm-bank:880 control(tip)"
+   ]
+  },
+  {
    "id": "88d4ea70e4",
    "text": "This test oscillator sweeps above and below a central pitch. When does the sweep become a wobble?",
    "at": [
@@ -11321,6 +12834,13 @@
    "text": "Nothing sounds yet. Patch a cable from COMPLEX OSC FINAL to GATE IN, then one from STRIKE OUT to GATE CV.",
    "at": [
     "studios/west-coast:22 step(ask)"
+   ]
+  },
+  {
+   "id": "8926a5cc8b",
+   "text": "CLICK CELLS TO SEED · EVOLVE GROWS NEW MELODIES · COMMIT WRITES TO SONG",
+   "at": [
+    "studios/life-sequencer:16 draw_text(text)"
    ]
   },
   {
@@ -11419,6 +12939,17 @@
    "text": "Pitches before and after",
    "at": [
     "panels/orbit:31 roll(label)"
+   ]
+  },
+  {
+   "id": "8a5b35808d",
+   "text": "TONNETZ · {key} {scale}",
+   "at": [
+    "studios/tonnetz-lattice:14 panel_col(title)"
+   ],
+   "vars": [
+    "key",
+    "scale"
    ]
   },
   {
@@ -11523,6 +13054,14 @@
    "max": 16
   },
   {
+   "id": "8b2bbae22f",
+   "text": "Surreal hybrid: Neural-DDSP harmonic choir layered with plucked waveguide strings and stereo ensemble shimmer.",
+   "at": [
+    "instruments/glass-choir-pluck:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "8b491a9f88",
    "text": "Zoom %",
    "at": [
@@ -11540,6 +13079,30 @@
    ]
   },
   {
+   "id": "8b73de7eb0",
+   "text": "SYNTH DROP LAB",
+   "at": [
+    "studios/synth-drop-lab:1 @title",
+    "studios/synth-drop-lab:11 map:title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "8b97eafaa9",
+   "text": "Sweep FORMANT up to shift the resonant vocal cluster higher.",
+   "at": [
+    "studios/sing-a-line:24 step(ask)"
+   ]
+  },
+  {
+   "id": "8bbafafd7c",
+   "text": "Pure-SPL port of Pocket Play: touch harp strings, song-writing chord pads, XY tone orb, and chord lane.",
+   "at": [
+    "studios/pocket-canvas:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "8bbb16e953",
    "text": "Pad with a letter, such as \"0\" or \" \".",
    "at": [
@@ -11552,6 +13115,20 @@
    "text": " ms at ",
    "at": [
     "libraries/cube-paths:150 fail"
+   ]
+  },
+  {
+   "id": "8bfc916e35",
+   "text": "Tap FIFTH > or press D — smooth voice-leading keeps the chord in a tight register.",
+   "at": [
+    "studios/chord-compass:75 sdk_step(hint)"
+   ]
+  },
+  {
+   "id": "8c0be7925f",
+   "text": "Formants are fixed frequency peaks shaped by tongue and lips; moving them transforms bass into soprano.",
+   "at": [
+    "studios/sing-a-line:26 step(recap)"
    ]
   },
   {
@@ -11610,6 +13187,16 @@
    "max": 180
   },
   {
+   "id": "8c734f7011",
+   "text": "NOTE EDITOR · {track}",
+   "at": [
+    "studios/harmony-lab:22 panel_col(title)"
+   ],
+   "vars": [
+    "track"
+   ]
+  },
+  {
    "id": "8c7ae7792a",
    "text": "Shift every partial",
    "at": [
@@ -11646,10 +13233,32 @@
    "max": 80
   },
   {
+   "id": "8c9b775a9c",
+   "text": "Surreal hybrid: metallic FM droplets and colored noise exciting a resonant modal steel plate through a bandpass SVF.",
+   "at": [
+    "instruments/magnetic-rain-plate:2 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "8c9c1767a6",
+   "text": "SPACE AUTOMATION",
+   "at": [
+    "studios/bandstand-live:39 panel_col(title)"
+   ]
+  },
+  {
    "id": "8ca468f41c",
    "text": "A phrase, a blade, a loop and a tired machine: that is the tape studio. TAPE in TOOLS has more.",
    "at": [
     "studios/tape:70 tapelisten(recap)"
+   ]
+  },
+  {
+   "id": "8ca6c023fd",
+   "text": "STG",
+   "at": [
+    "studios/harmony-lab:38 tab(label)"
    ]
   },
   {
@@ -11664,6 +13273,13 @@
    "text": "NIGHT WATCH",
    "at": [
     "pictures/title-card:5 vid.title text="
+   ]
+  },
+  {
+   "id": "8d16e59f1b",
+   "text": "Turn HAMMER decay up to lengthen the warm bloom after each strike.",
+   "at": [
+    "studios/piano-pedals:29 step(ask)"
    ]
   },
   {
@@ -11776,6 +13392,13 @@
    "max": 180
   },
   {
+   "id": "8df59f1ead",
+   "text": "Raise SWELL so the brass flare holds warm before settling back.",
+   "at": [
+    "studios/horns:24 step(ask)"
+   ]
+  },
+  {
    "id": "8dfa73e8c8",
    "text": "Tap a step, then a pitch on a key.",
    "at": [
@@ -11816,6 +13439,13 @@
    "text": "Can you keep the pulse going when the dips disappear?",
    "at": [
     "lessons/tremolo:21 say"
+   ]
+  },
+  {
+   "id": "8e7d93f3d3",
+   "text": "Bassoon warmth",
+   "at": [
+    "libraries/gm-bank-ext:94 control(tip)"
    ]
   },
   {
@@ -11882,6 +13512,13 @@
     "racks/west:15 design.control label="
    ],
    "max": 16
+  },
+  {
+   "id": "8f72bee22b",
+   "text": "Patch LFO TRI into OSC 1 PITCH for an expressive vibrato on held tones.",
+   "at": [
+    "studios/horns:34 step(ask)"
+   ]
   },
   {
    "id": "8f7e7d8b28",
@@ -12043,7 +13680,8 @@
    "text": "Room",
    "at": [
     "loss/machines:34 map:title",
-    "loss/room:2 @title"
+    "loss/room:2 @title",
+    "studios/horns:15 knobrange(label)"
    ],
    "max": 16
   },
@@ -12085,6 +13723,13 @@
    "max": 40
   },
   {
+   "id": "91340ec6e5",
+   "text": "Drag the XY Pad crosshair right to brighten the bass.",
+   "at": [
+    "studios/synth-drop-lab:46 sdk_step(hint)"
+   ]
+  },
+  {
    "id": "914bfe3e36",
    "text": "An octave",
    "at": [
@@ -12096,6 +13741,13 @@
    "text": "Open CUT and choose DISSOLVE. Look for both marks halfway through the change.",
    "at": [
     "tutorials/mirror:116 watch(text)"
+   ]
+  },
+  {
+   "id": "9183b806eb",
+   "text": "Rotary chorus mix",
+   "at": [
+    "libraries/gm-bank:386 control(tip)"
    ]
   },
   {
@@ -12173,6 +13825,14 @@
    ]
   },
   {
+   "id": "923c006ee9",
+   "text": "FILTER SWEEP",
+   "at": [
+    "studios/perform-desk:46 panel_col(title)",
+    "studios/pocket-canvas:52 panel_col(title)"
+   ]
+  },
+  {
    "id": "923f6e38f7",
    "text": "Play C, E and G together. These three notes form a C major triad. C is the root, E the third and G the fifth.",
    "at": [
@@ -12208,6 +13868,14 @@
     "pictures/spiral:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "92b7c06946",
+   "text": "Breaks & Resample",
+   "at": [
+    "studios/breaks-resample:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "92f2fc6b5e",
@@ -12252,6 +13920,14 @@
    ]
   },
   {
+   "id": "9321a79541",
+   "text": "Neural Reed Synth",
+   "at": [
+    "instruments/neural-reed-synth:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "9326819673",
    "text": "Start in Manual and sweep Position. Switch to Up and listen to the filter open with each hit.",
    "at": [
@@ -12264,6 +13940,13 @@
    "text": "SPLICE STUDY: ",
    "at": [
     "studios/splice-study:38 say"
+   ]
+  },
+  {
+   "id": "932eaaf5a3",
+   "text": "IV",
+   "at": [
+    "studios/pocket-canvas:43 pad_circle(label)"
    ]
   },
   {
@@ -12295,6 +13978,13 @@
     "tutorials/acid:186 map:listen"
    ],
    "max": 30
+  },
+  {
+   "id": "93a1ef7eac",
+   "text": "Click the amber AUTOMATION lane or press DROP / SWELL.",
+   "at": [
+    "studios/synth-drop-lab:45 sdk_step(hint)"
+   ]
   },
   {
    "id": "93a4936418",
@@ -12444,6 +14134,14 @@
    "max": 180
   },
   {
+   "id": "94f654e1d1",
+   "text": "Surreal hybrid: through-zero FM metallic carrier coupled with a struck modal bar and wavefolder shimmer.",
+   "at": [
+    "instruments/bowed-fm-bell:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "952d66caa7",
    "text": " point is a place, 0 to ",
    "at": [
@@ -12481,6 +14179,20 @@
    "max": 40
   },
   {
+   "id": "954f799d6b",
+   "text": "Shift the formant ratio",
+   "at": [
+    "studios/sing-a-line:22 step(goal)"
+   ]
+  },
+  {
+   "id": "9590940ad0",
+   "text": "String warmth and bridge cutoff",
+   "at": [
+    "libraries/gm-bank:473 control(tip)"
+   ]
+  },
+  {
    "id": "95958c0af5",
    "text": "Write I, IV, V and I with each root in the bass and doubled. Check the ranges and the gaps between voices.",
    "at": [
@@ -12507,6 +14219,14 @@
    "at": [
     "libraries/west200-control:280 @module about"
    ]
+  },
+  {
+   "id": "95d40f02aa",
+   "text": "Combine wavefolding, through-zero FM and low-pass gates to invent a surreal hybrid instrument",
+   "at": [
+    "studios/build-instrument:3 @about"
+   ],
+   "max": 180
   },
   {
    "id": "95de86429b",
@@ -12536,6 +14256,13 @@
     "loss/tape:88 map:label"
    ],
    "max": 12
+  },
+  {
+   "id": "9601986603",
+   "text": "DRIVE",
+   "at": [
+    "studios/perform-desk:33 track_knob(label)"
+   ]
   },
   {
    "id": "9628c61fcb",
@@ -12596,6 +14323,13 @@
    ]
   },
   {
+   "id": "968b6593da",
+   "text": "Explore Neo-Riemannian P / R / L or drop a semitone (-1 SEMI)",
+   "at": [
+    "studios/chord-compass:76 sdk_step(goal)"
+   ]
+  },
+  {
    "id": "96b08ee77e",
    "text": "LAG",
    "at": [
@@ -12614,6 +14348,17 @@
    "text": "A fourth above the bass sounds unsettled in this exercise.",
    "at": [
     "courses/counterpoint:43 cue(text)"
+   ]
+  },
+  {
+   "id": "970ba56cff",
+   "text": "HARP STRINGS (SCALE-LOCKED {key} {scale})",
+   "at": [
+    "studios/pocket-canvas:16 draw_text(text)"
+   ],
+   "vars": [
+    "key",
+    "scale"
    ]
   },
   {
@@ -12723,6 +14468,13 @@
    ]
   },
   {
+   "id": "988bee95c9",
+   "text": "Center to rim strike position",
+   "at": [
+    "libraries/gm-bank:580 control(tip)"
+   ]
+  },
+  {
    "id": "98a88c44db",
    "text": "The mouth of the player, small to large",
    "at": [
@@ -12760,6 +14512,13 @@
    ]
   },
   {
+   "id": "9921193904",
+   "text": "Felt hardness",
+   "at": [
+    "libraries/gm-bank:91 control(tip)"
+   ]
+  },
+  {
    "id": "9959253ca4",
    "text": "Choose STRING SECTION.",
    "at": [
@@ -12784,7 +14543,8 @@
    "id": "9976498bc5",
    "text": "KICK",
    "at": [
-    "studios/ear:19 drumhit(label)"
+    "studios/ear:19 drumhit(label)",
+    "studios/gravity-arp:35 euclid_poly(label)"
    ]
   },
   {
@@ -12817,6 +14577,13 @@
    "text": "Build a backbeat. Keep the opening spare and listen for the lift when the guitar enters.",
    "at": [
     "tutorials/rock:4 map:about"
+   ]
+  },
+  {
+   "id": "99a7d4936c",
+   "text": "Bar ring damping",
+   "at": [
+    "instruments/bowed-fm-bell:22 control(tip)"
    ]
   },
   {
@@ -12880,6 +14647,14 @@
    ]
   },
   {
+   "id": "9a69d75773",
+   "text": "Supersaw Soundboard",
+   "at": [
+    "instruments/supersaw-board:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "9a82be5a5d",
    "text": "Unlink lets you switch or rest a pattern here without changing the opening.",
    "at": [
@@ -12891,6 +14666,14 @@
    "text": "Spectral Blur patch",
    "at": [
     "effects/patch-spectral-blur:1 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "9ac8222bd8",
+   "text": "Sing a Line",
+   "at": [
+    "studios/sing-a-line:1 @title"
    ],
    "max": 40
   },
@@ -12982,6 +14765,13 @@
    "max": 40
   },
   {
+   "id": "9c289c82c9",
+   "text": "Metallic noise splash",
+   "at": [
+    "instruments/magnetic-rain-plate:18 control(tip)"
+   ]
+  },
+  {
    "id": "9c322876e2",
    "text": "Write your own line in any rhythm. Come home by step to the octave.",
    "at": [
@@ -13029,6 +14819,14 @@
    "text": "Sixteen bars: rolling, half-time and back. Listen as long as you like, then FINISH.",
    "at": [
     "studios/drum-and-bass:195 step(ask)"
+   ]
+  },
+  {
+   "id": "9caa088b73",
+   "text": "Plectrum stiffness",
+   "at": [
+    "libraries/gm-bank:133 control(tip)",
+    "libraries/gm-bank:456 control(tip)"
    ]
   },
   {
@@ -13114,8 +14912,16 @@
    "id": "9d9affaedb",
    "text": "MIX",
    "at": [
+    "studios/harmony-lab:39 tab(label)",
     "studios/mix:8 map:title",
     "tutorials/acid:137 map:touch"
+   ]
+  },
+  {
+   "id": "9dbcb4b4c8",
+   "text": "Nudge UNISON up slightly so twin strings chorus like a well-played concert grand.",
+   "at": [
+    "studios/piano-pedals:34 step(ask)"
    ]
   },
   {
@@ -13125,6 +14931,14 @@
     "clip-mangles/07-eighth:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "9dc87514bb",
+   "text": "Breath",
+   "at": [
+    "studios/horns:13 knobrange(label)",
+    "studios/sing-a-line:14 knobrange(label)"
+   ]
   },
   {
    "id": "9e072883a5",
@@ -13160,6 +14974,13 @@
     "racks/cabinet-55:17 design.control tip="
    ],
    "max": 140
+  },
+  {
+   "id": "9e38f7ef51",
+   "text": "Lid",
+   "at": [
+    "studios/piano-pedals:13 knobrange(label)"
+   ]
   },
   {
    "id": "9e41d67ba5",
@@ -13210,6 +15031,13 @@
    "text": "Patch 904C COUPLER UPPER to 904A LOW PASS CV 3, then LOWER to 904B HIGH PASS CV 2.",
    "at": [
     "studios/cabinet:72 step(ask)"
+   ]
+  },
+  {
+   "id": "9ef909c1ce",
+   "text": "SCALE KEYS (OR A/S/D/F/G)",
+   "at": [
+    "studios/gravity-arp:45 panel_col(title)"
    ]
   },
   {
@@ -13385,6 +15213,15 @@
    "max": 40
   },
   {
+   "id": "a05c152f6e",
+   "text": "DUB CARTRIDGE",
+   "at": [
+    "studios/dub-cartridge:1 @title",
+    "studios/dub-cartridge:7 map:title"
+   ],
+   "max": 40
+  },
+  {
    "id": "a07e90b9ac",
    "text": "Autopan",
    "at": [
@@ -13404,6 +15241,13 @@
    "text": "On each tap, the notes should sound settled. Between taps, you can step through a clash or step away and back.",
    "at": [
     "courses/counterpoint:123 card(text)"
+   ]
+  },
+  {
+   "id": "a0d4b9374c",
+   "text": "Turn SECTION up a touch to spread two horns across the ensemble.",
+   "at": [
+    "studios/horns:29 step(ask)"
    ]
   },
   {
@@ -13616,6 +15460,13 @@
    ]
   },
   {
+   "id": "a2d6eebe12",
+   "text": "Tine decay",
+   "at": [
+    "libraries/gm-bank-ext:369 control(tip)"
+   ]
+  },
+  {
    "id": "a2e94459e5",
    "text": "Choose HARPSICHORD.",
    "at": [
@@ -13642,6 +15493,13 @@
    "text": "Press NEW PATH, then click three places in the cube. The point walks your path with every note.",
    "at": [
     "studios/cubes:19 cubestep(ask)"
+   ]
+  },
+  {
+   "id": "a3581f88cd",
+   "text": "Unison string detuning",
+   "at": [
+    "libraries/gm-bank:176 control(tip)"
    ]
   },
   {
@@ -13685,6 +15543,13 @@
    "text": "The 902 lets through as much as its control voltage says. With nothing at its CV, it stays shut.",
    "at": [
     "studios/cabinet:39 step(recap)"
+   ]
+  },
+  {
+   "id": "a3b5eac713",
+   "text": "Bar ring time",
+   "at": [
+    "libraries/gm-bank:292 control(tip)"
    ]
   },
   {
@@ -13781,6 +15646,13 @@
    "max": 180
   },
   {
+   "id": "a4f30fe213",
+   "text": "Tremolo speed",
+   "at": [
+    "libraries/gm-bank:598 control(tip)"
+   ]
+  },
+  {
    "id": "a50aba57a0",
    "text": "THIRD",
    "at": [
@@ -13793,6 +15665,14 @@
    "at": [
     "tutorials/mirror:148 map:touch"
    ]
+  },
+  {
+   "id": "a52995680d",
+   "text": "Reactive filter drop studio with arrangement automation, XY pad, chip macros, and live coach.",
+   "at": [
+    "studios/synth-drop-lab:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "a549e5fac4",
@@ -13830,6 +15710,13 @@
     "effects/band-shuffle:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "a589b53dfa",
+   "text": "Supersaw spread",
+   "at": [
+    "libraries/gm-bank-ext:215 control(tip)"
+   ]
   },
   {
    "id": "a58ddf50c5",
@@ -14116,6 +16003,21 @@
    ]
   },
   {
+   "id": "a856eb0ae0",
+   "text": "Synth ensemble cutoff",
+   "at": [
+    "libraries/gm-bank:753 control(tip)"
+   ]
+  },
+  {
+   "id": "a862279c6a",
+   "text": "Glass Choir Pluck",
+   "at": [
+    "instruments/glass-choir-pluck:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "a88256adbe",
    "text": "Three beats of four steps. The grid now fits one turn of the dance.",
    "at": [
@@ -14191,6 +16093,13 @@
    ]
   },
   {
+   "id": "a9e0ec265d",
+   "text": "Raising harmonic energy mimics opening the mouth from a soft OO toward a bright AH.",
+   "at": [
+    "studios/sing-a-line:21 step(recap)"
+   ]
+  },
+  {
    "id": "a9ea9c3bfe",
    "text": "ATTENUATOR",
    "at": [
@@ -14260,6 +16169,13 @@
    ]
   },
   {
+   "id": "aae148b089",
+   "text": "Mallet softness to hardness",
+   "at": [
+    "libraries/gm-bank:291 control(tip)"
+   ]
+  },
+  {
    "id": "aafbe31460",
    "text": "Drag the point in any of the three squares and listen to the keys change.",
    "at": [
@@ -14282,6 +16198,20 @@
    ]
   },
   {
+   "id": "ab3451c73e",
+   "text": "SING A LINE",
+   "at": [
+    "studios/sing-a-line:7 map:title"
+   ]
+  },
+  {
+   "id": "ab45c06a55",
+   "text": "Shape an arrangement filter sweep (3+ points)",
+   "at": [
+    "studios/synth-drop-lab:45 sdk_step(goal)"
+   ]
+  },
+  {
    "id": "ab4f6dcf73",
    "text": "The waveform is cut where each hit starts: eight slices. Tap four of them to hear each alone.",
    "at": [
@@ -14293,6 +16223,13 @@
    "text": "Put the third in the bass for first inversion. Listen for places where this turns a bass leap into a step.",
    "at": [
     "courses/harmony:111 card(text)"
+   ]
+  },
+  {
+   "id": "ab7b8ea47e",
+   "text": "Hammer",
+   "at": [
+    "studios/piano-pedals:14 knobrange(label)"
    ]
   },
   {
@@ -14364,6 +16301,13 @@
    ]
   },
   {
+   "id": "ac46577e02",
+   "text": "TONE & SPACE",
+   "at": [
+    "studios/chord-compass:54 panel_col(title)"
+   ]
+  },
+  {
    "id": "ac855b1b88",
    "text": "COMPLEX OSC",
    "at": [
@@ -14401,6 +16345,13 @@
    "max": 180
   },
   {
+   "id": "acde8024b0",
+   "text": "Player mouth cavity",
+   "at": [
+    "libraries/gm-bank-ext:107 control(tip)"
+   ]
+  },
+  {
    "id": "ad1f03f173",
    "text": "Fade in as you press a key and fade out when you release the last one.",
    "at": [
@@ -14412,6 +16363,13 @@
    "text": "Make a rhythm with one key. Add an echoing voice and choose an ending.",
    "at": [
     "lessons/one:1 @study"
+   ]
+  },
+  {
+   "id": "ad2d492fea",
+   "text": "SONG FORM & FILTER SWEEP",
+   "at": [
+    "studios/dub-cartridge:53 panel_col(title)"
    ]
   },
   {
@@ -14709,6 +16667,13 @@
    "max": 40
   },
   {
+   "id": "afa5bf8de1",
+   "text": "Ladder filter cutoff",
+   "at": [
+    "instruments/neural-reed-synth:16 control(tip)"
+   ]
+  },
+  {
    "id": "afb25933d5",
    "text": "Send tracks to four loops and listen as each copy changes.",
    "at": [
@@ -14786,6 +16751,13 @@
    "text": "Sweep the band",
    "at": [
     "studios/cabinet:75 step(goal)"
+   ]
+  },
+  {
+   "id": "b0e0ca10be",
+   "text": "Bow hair normal force",
+   "at": [
+    "libraries/gm-bank:647 control(tip)"
    ]
   },
   {
@@ -14928,6 +16900,21 @@
    ]
   },
   {
+   "id": "b2db84710a",
+   "text": "Build Instrument",
+   "at": [
+    "studios/build-instrument:1 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "b2eb184b80",
+   "text": "PIANO AND PEDALS",
+   "at": [
+    "studios/piano-pedals:7 map:title"
+   ]
+  },
+  {
    "id": "b2efeaa1a7",
    "text": "Cloud",
    "at": [
@@ -14940,6 +16927,13 @@
    "text": "One kick on the one, the next a little before the second snare. That limp is the two-step.",
    "at": [
     "studios/drum-and-bass:132 step(recap)"
+   ]
+  },
+  {
+   "id": "b30edbd210",
+   "text": "SYN",
+   "at": [
+    "studios/harmony-lab:37 tab(label)"
    ]
   },
   {
@@ -15036,6 +17030,13 @@
    ]
   },
   {
+   "id": "b3df64840d",
+   "text": "Walk clockwise around the Circle of Fifths (FIFTH > or D)",
+   "at": [
+    "studios/chord-compass:75 sdk_step(goal)"
+   ]
+  },
+  {
    "id": "b3ef846a83",
    "text": "4, 60 Hz to 10 kHz) times a sine and a cosine at SHIFT. The balanced modulator is IN times CARRIER (the shifter's",
    "at": [
@@ -15074,10 +17075,24 @@
    ]
   },
   {
+   "id": "b421d2d82a",
+   "text": "Press A/S/D/F/G or kick a bouncing particle",
+   "at": [
+    "studios/gravity-arp:60 sdk_step(goal)"
+   ]
+  },
+  {
    "id": "b4452b6d5a",
    "text": "vary",
    "at": [
     "libraries/studio:69 map:goal"
+   ]
+  },
+  {
+   "id": "b451153765",
+   "text": "FIFTH > (D)",
+   "at": [
+    "studios/chord-compass:45 pad_rect(label)"
    ]
   },
   {
@@ -15194,6 +17209,14 @@
    "max": 180
   },
   {
+   "id": "b551b2a7c7",
+   "text": "Talking Acid",
+   "at": [
+    "instruments/talking-acid:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "b55a4cc99b",
    "text": "Brighter. Ease left again.",
    "at": [
@@ -15238,6 +17261,13 @@
    ]
   },
   {
+   "id": "b650deb0e6",
+   "text": "TRITONE",
+   "at": [
+    "studios/chord-compass:49 pad_rect(label)"
+   ]
+  },
+  {
    "id": "b654b99a0d",
    "text": ". The song's form is ",
    "at": [
@@ -15251,6 +17281,13 @@
     "effects/patch-isolator:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "b663e01b68",
+   "text": "Close the piano lid",
+   "at": [
+    "studios/piano-pedals:17 step(goal)"
+   ]
   },
   {
    "id": "b664846a4d",
@@ -15289,6 +17326,13 @@
    ]
   },
   {
+   "id": "b6ba0db1f8",
+   "text": "Fold",
+   "at": [
+    "studios/build-instrument:13 knobrange(label)"
+   ]
+  },
+  {
    "id": "b6c93ef9fe",
    "text": "Raise Scratch. Switch from 33 to 45 rpm and listen for the clicks to move closer together.",
    "at": [
@@ -15301,6 +17345,13 @@
    "text": "Open NOTES and choose STEPS. Read left to right. Each column is one sixteenth of a bar.",
    "at": [
     "tutorials/acid:87 watch(text)"
+   ]
+  },
+  {
+   "id": "b6da5a89b9",
+   "text": "Fiddle bow bite",
+   "at": [
+    "libraries/gm-bank-ext:395 control(tip)"
    ]
   },
   {
@@ -15365,6 +17416,13 @@
    "text": "One answer",
    "at": [
     "lessons/echo:17 step(title)"
+   ]
+  },
+  {
+   "id": "b7e3307f08",
+   "text": "DUB MIXER",
+   "at": [
+    "studios/dub-cartridge:57 panel_col(title)"
    ]
   },
   {
@@ -15462,10 +17520,24 @@
    ]
   },
   {
+   "id": "b8ab82c4e9",
+   "text": "Pad warmth and sweep",
+   "at": [
+    "libraries/gm-bank-ext:282 control(tip)"
+   ]
+  },
+  {
    "id": "b8be620674",
    "text": "White noise, and a coloured noise darkened by a low-pass at COLOR (a harmonic). Jacks: WHITE, COLOR.",
    "at": [
     "libraries/east:198 @module about"
+   ]
+  },
+  {
+   "id": "b8c7070c5c",
+   "text": "CELLULAR MATRIX · GEN {state.life_gen}",
+   "at": [
+    "studios/life-sequencer:15 panel_col(title)"
    ]
   },
   {
@@ -15483,12 +17555,26 @@
    ]
   },
   {
+   "id": "b91b37f807",
+   "text": "SVF cutoff sweep",
+   "at": [
+    "instruments/magnetic-rain-plate:17 control(tip)"
+   ]
+  },
+  {
    "id": "b93365b661",
    "text": "Join every ring to its neighbour.",
    "at": [
     "pictures/spiral:74 design.control tip="
    ],
    "max": 140
+  },
+  {
+   "id": "b945423a34",
+   "text": "Change at least two steps in the sequencer below to lock a fresh syncopated bounce.",
+   "at": [
+    "studios/breaks-resample:35 step(ask)"
+   ]
   },
   {
    "id": "b9479073f5",
@@ -15657,6 +17743,16 @@
    ]
   },
   {
+   "id": "bb45f39cf6",
+   "text": "TONNETZ LATTICE",
+   "at": [
+    "studios/tonnetz-lattice:1 @title",
+    "studios/tonnetz-lattice:7 map:title",
+    "studios/tonnetz-lattice:14 canvas_view(title)"
+   ],
+   "max": 40
+  },
+  {
    "id": "bb4ee2dfbc",
    "text": "Slant",
    "at": [
@@ -15674,6 +17770,13 @@
    ]
   },
   {
+   "id": "bb5c18d28c",
+   "text": "Lip tension and focus",
+   "at": [
+    "libraries/gm-bank:879 control(tip)"
+   ]
+  },
+  {
    "id": "bb75e972d8",
    "text": "Hear a string machine chorus. Four moving copies on each side combine a slow sweep with a quick vibrato.",
    "at": [
@@ -15685,6 +17788,13 @@
    "text": "The lead on top",
    "at": [
     "studios/mix:21 mixstep(goal)"
+   ]
+  },
+  {
+   "id": "bb8e1cac70",
+   "text": "Filter resonance",
+   "at": [
+    "libraries/gm-bank-ext:250 control(tip)"
    ]
   },
   {
@@ -15736,6 +17846,20 @@
    "text": "GRAVEL: a cube of ",
    "at": [
     "examples/cube-gravel:6 say"
+   ]
+  },
+  {
+   "id": "bc3a4adad7",
+   "text": "Fm",
+   "at": [
+    "studios/dub-cartridge:28 pad_rect(label)"
+   ]
+  },
+  {
+   "id": "bc4d3b3ad7",
+   "text": "Click any Tonnetz triangle to play a triad",
+   "at": [
+    "studios/tonnetz-lattice:45 sdk_step(goal)"
    ]
   },
   {
@@ -15796,6 +17920,13 @@
    "at": [
     "tutorials/mirror:66 map:touch",
     "tutorials/mirror:82 map:touch"
+   ]
+  },
+  {
+   "id": "bce92f0918",
+   "text": "Turn LID down until the bright edge softens into a felt-covered upright.",
+   "at": [
+    "studios/piano-pedals:19 step(ask)"
    ]
   },
   {
@@ -16008,10 +18139,26 @@
    "max": 40
   },
   {
+   "id": "bf962f7a00",
+   "text": "Choir breath shimmer",
+   "at": [
+    "instruments/glass-choir-pluck:18 control(tip)"
+   ]
+  },
+  {
    "id": "bfb0f90429",
    "text": "B waits at its first beat. Press PLAY B just as one of A's bright lines reaches the middle.",
    "at": [
     "studios/dj:20 djstep(ask)"
+   ]
+  },
+  {
+   "id": "bfe4a0987e",
+   "text": "Ensemble depth",
+   "at": [
+    "instruments/sub-organ-brass:20 control(tip)",
+    "libraries/gm-bank:120 control(tip)",
+    "libraries/gm-bank:754 control(tip)"
    ]
   },
   {
@@ -16027,6 +18174,14 @@
    "text": "Drifting rhythm",
    "at": [
     "panels/drift:4 let title"
+   ]
+  },
+  {
+   "id": "c0206eddfb",
+   "text": "Lead filter cutoff",
+   "at": [
+    "libraries/gm-bank-ext:214 control(tip)",
+    "libraries/gm-bank-ext:249 control(tip)"
    ]
   },
   {
@@ -16175,12 +18330,26 @@
    "max": 180
   },
   {
+   "id": "c12f3ef424",
+   "text": "R REL",
+   "at": [
+    "studios/chord-compass:47 pad_rect(label)"
+   ]
+  },
+  {
    "id": "c158695a64",
    "text": "Rectangle",
    "at": [
     "wipes/71-rectangle:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "c1621afe9f",
+   "text": "Cupped hands tone",
+   "at": [
+    "libraries/gm-bank:329 control(tip)"
+   ]
   },
   {
    "id": "c175f732f0",
@@ -16227,6 +18396,13 @@
    ]
   },
   {
+   "id": "c24c360839",
+   "text": "Cm",
+   "at": [
+    "studios/dub-cartridge:23 pad_rect(label)"
+   ]
+  },
+  {
    "id": "c254972311",
    "text": "Surprise",
    "at": [
@@ -16257,6 +18433,20 @@
    "max": 180
   },
   {
+   "id": "c2c74b40a1",
+   "text": "Throat",
+   "at": [
+    "studios/sing-a-line:13 knobrange(label)"
+   ]
+  },
+  {
+   "id": "c2c992aea6",
+   "text": "C MAJ",
+   "at": [
+    "studios/tonnetz-lattice:19 pad_tri(label)"
+   ]
+  },
+  {
    "id": "c2df9b9326",
    "text": "Index",
    "at": [
@@ -16268,6 +18458,20 @@
    "text": "A colour for each stage",
    "at": [
     "studios/west-200:63 step(goal)"
+   ]
+  },
+  {
+   "id": "c30040bb06",
+   "text": "Brass players shape every phrase with lung pressure: slow swells feel cinematic, fast punches cut like a stab.",
+   "at": [
+    "studios/horns:26 step(recap)"
+   ]
+  },
+  {
+   "id": "c319392299",
+   "text": "Raise PEDAL past the middle so every note blooms and rings into the next.",
+   "at": [
+    "studios/piano-pedals:24 step(ask)"
    ]
   },
   {
@@ -16326,6 +18530,13 @@
    "text": "Write note against note",
    "at": [
     "studios/fux:19 map:goal"
+   ]
+  },
+  {
+   "id": "c3f2e5b6ab",
+   "text": "Double reed bite",
+   "at": [
+    "libraries/gm-bank-ext:409 control(tip)"
    ]
   },
   {
@@ -16531,6 +18742,13 @@
    ]
   },
   {
+   "id": "c655050568",
+   "text": "Acid ladder cutoff",
+   "at": [
+    "instruments/talking-acid:18 control(tip)"
+   ]
+  },
+  {
    "id": "c67157b114",
    "text": "BASS LINES",
    "at": [
@@ -16556,6 +18774,17 @@
    "text": "THREE BANDS ON CROSSOVERS THAT ADD BACK FLAT, EACH TURNED UP OR OFF",
    "at": [
     "effects/patch-isolator:7 design.dsp about="
+   ]
+  },
+  {
+   "id": "c698681123",
+   "text": "GRAVITY ARENA · BEAT {beat} · RMS {rms}",
+   "at": [
+    "studios/gravity-arp:33 panel_col(title)"
+   ],
+   "vars": [
+    "beat",
+    "rms"
    ]
   },
   {
@@ -16704,6 +18933,16 @@
    "max": 12
   },
   {
+   "id": "c8e6c22b26",
+   "text": "FILTER SWEEP · {track}",
+   "at": [
+    "studios/tonnetz-lattice:32 panel_col(title)"
+   ],
+   "vars": [
+    "track"
+   ]
+  },
+  {
    "id": "c8f5b18948",
    "text": "That change comes after step {end}, where the section ends. Change a hit before then.",
    "at": [
@@ -16718,6 +18957,13 @@
    "text": "The phrase is on a loop of tape. Watch it pass the head and listen to it go round.",
    "at": [
     "studios/tape:15 tapelisten(ask)"
+   ]
+  },
+  {
+   "id": "c92ac88729",
+   "text": "PROGRESSION & VOICES",
+   "at": [
+    "studios/pocket-canvas:51 panel_col(title)"
    ]
   },
   {
@@ -16782,6 +19028,13 @@
    "text": "DRUMS UNDER IT",
    "at": [
     "lessons/acid:79 step(title)"
+   ]
+  },
+  {
+   "id": "c9cf9fe750",
+   "text": "CHIP",
+   "at": [
+    "studios/harmony-lab:36 tab(label)"
    ]
   },
   {
@@ -16863,6 +19116,13 @@
    ]
   },
   {
+   "id": "cad3ffe3f6",
+   "text": "Fold the carrier wave",
+   "at": [
+    "studios/build-instrument:17 step(goal)"
+   ]
+  },
+  {
    "id": "cadf509174",
    "text": "That order is called 3-2. Swap the bars for 2-3. Listen for the rim against the toms in this kit.",
    "at": [
@@ -16881,6 +19141,16 @@
    "text": "All of it, from A to B. Follow the line under the beats, it says what comes next.",
    "at": [
     "studios/dj:50 djstep(ask)"
+   ]
+  },
+  {
+   "id": "cb10e3dc85",
+   "text": "FILTER SWEEP · BAR {bar}",
+   "at": [
+    "studios/gravity-arp:44 panel_col(title)"
+   ],
+   "vars": [
+    "bar"
    ]
   },
   {
@@ -16936,6 +19206,13 @@
    "max": 80
   },
   {
+   "id": "cbad5d9569",
+   "text": "Tap any chord pad in the DUB CONSOLE to fire the voiced synth through TAPE echo.",
+   "at": [
+    "studios/dub-cartridge:73 sdk_step(hint)"
+   ]
+  },
+  {
    "id": "cbc054d05c",
    "text": "c2 c2 c3^ c2 ~ c2! eb2 c2 g1 c2 c3^ c2 ~ bb1 c2! g1 c2 c2 c3^ c2 ~ c2! eb2 c2 g1 c2 c3^ c2 ~ bb1 c2! g1 ab1 ab1 ab2^ ab1 ~ ab1! c2 ab1 eb2 ab1 ab2^ ab1 ~ g1 ab1! eb2 bb1 bb1 bb2^ bb1 ~ bb1! d2 bb1 f2 bb1 bb2^ bb1 ~ f1 bb1! c2^",
    "at": [
@@ -16954,6 +19231,13 @@
    "text": "I V vi IV",
    "at": [
     "presets/mangles:45 map:text"
+   ]
+  },
+  {
+   "id": "cbee0b695a",
+   "text": "Push filter cutoff past 70% on the Dub Orb",
+   "at": [
+    "studios/dub-cartridge:75 sdk_step(goal)"
    ]
   },
   {
@@ -17079,6 +19363,13 @@
    "max": 10
   },
   {
+   "id": "ccd1699921",
+   "text": "Watch your evolved pattern appear live in the Piano Roll on the right",
+   "at": [
+    "studios/life-sequencer:37 sdk_step(hint)"
+   ]
+  },
+  {
    "id": "ccd9da117d",
    "text": "Listen between the loud snare hits. The quiet taps are ghost notes. Try taking them out for a bar.",
    "at": [
@@ -17190,6 +19481,14 @@
    ]
   },
   {
+   "id": "ce0607faba",
+   "text": "Stateful Conway's Game of Life step sequencer in pure SPL that evolves melodies and commits to your song.",
+   "at": [
+    "studios/life-sequencer:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "ce192aae38",
    "text": "Choose BASS in the track list.",
    "at": [
@@ -17245,6 +19544,13 @@
    "text": "cycling, 2 sustained while the pulse is held. Jacks in: PULSE IN 1. Out: OUT 1, PEAK 1.",
    "at": [
     "libraries/west200-control:80 @module about"
+   ]
+  },
+  {
+   "id": "ceb65bf65f",
+   "text": "Turn VOWEL up past the middle to open the vocal fold harmonics.",
+   "at": [
+    "studios/sing-a-line:19 step(ask)"
    ]
   },
   {
@@ -17429,6 +19735,13 @@
    "max": 140
   },
   {
+   "id": "d08bca76c2",
+   "text": "Open the vowel",
+   "at": [
+    "studios/sing-a-line:17 step(goal)"
+   ]
+  },
+  {
    "id": "d090f6d89b",
    "text": "The 905 spring reverb. A voice keeps no delay lines, so the springs' tail is the machine's SPRING insert, put on the",
    "at": [
@@ -17481,10 +19794,24 @@
    "max": 104
   },
   {
+   "id": "d17bffafba",
+   "text": "Hard hammers excite high harmonics briefly; softer felt lets the fundamental and middle partials linger.",
+   "at": [
+    "studios/piano-pedals:31 step(recap)"
+   ]
+  },
+  {
    "id": "d1a69ef398",
    "text": "TIMBRE how far, SYMMETRY which way it leans, ORDER folding the fold again. Jacks in: PITCH (both, octaves), FM CV,",
    "at": [
     "libraries/west200:135 @module about"
+   ]
+  },
+  {
+   "id": "d1c24c46fb",
+   "text": "Wavefolding adds shimmering harmonics from the bottom up — the opposite of subtractive filtering.",
+   "at": [
+    "studios/build-instrument:21 step(recap)"
    ]
   },
   {
@@ -17576,6 +19903,13 @@
    ]
   },
   {
+   "id": "d23b008a6e",
+   "text": "L LEAD",
+   "at": [
+    "studios/chord-compass:48 pad_rect(label)"
+   ]
+  },
+  {
    "id": "d24ee124cc",
    "text": "The numbers are intervals. Each tells you how far apart the two pitches are.",
    "at": [
@@ -17587,6 +19921,21 @@
    "text": "Listen to beat two in the first bar. E and F rub together. E moves down to D while F stays.",
    "at": [
     "repertoire/sarabande:8 map:listen"
+   ]
+  },
+  {
+   "id": "d2893a1f24",
+   "text": "Shape piano lid brightness, hammer strike, sympathetic decay and sustain pedal release",
+   "at": [
+    "studios/piano-pedals:3 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "d291a12b99",
+   "text": "Ensemble tremolo depth",
+   "at": [
+    "libraries/gm-bank:106 control(tip)"
    ]
   },
   {
@@ -17645,6 +19994,13 @@
     "effects/fuzz-2x:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "d32124d137",
+   "text": "RES",
+   "at": [
+    "studios/gravity-arp:27 track_knob(label)"
+   ]
   },
   {
    "id": "d32412f940",
@@ -17710,6 +20066,20 @@
    ]
   },
   {
+   "id": "d3a480c1e8",
+   "text": "Stamp an arrangement filter sweep (3+ points)",
+   "at": [
+    "studios/dub-cartridge:74 sdk_step(goal)"
+   ]
+  },
+  {
+   "id": "d3ebb4d3e8",
+   "text": "Add lip vibrato",
+   "at": [
+    "studios/horns:32 step(goal)"
+   ]
+  },
+  {
    "id": "d3f3151b92",
    "text": "Tape echo",
    "at": [
@@ -17734,6 +20104,7 @@
    "id": "d4198662a7",
    "text": "Bell",
    "at": [
+    "studios/horns:13 knobrange(label)",
     "studios/pulse:14 padbutton(label)"
    ]
   },
@@ -17788,6 +20159,13 @@
     "clip-mangles/15-reset:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "d47b42ea32",
+   "text": "Low cutoff clears the midrange for crisp breakbeat snares and hats before resampling.",
+   "at": [
+    "studios/breaks-resample:22 step(recap)"
+   ]
   },
   {
    "id": "d4a39289cb",
@@ -17870,6 +20248,13 @@
    ]
   },
   {
+   "id": "d536212219",
+   "text": "Click the filter automation lane to sculpt the build",
+   "at": [
+    "studios/pendulum-clock:40 sdk_step(hint)"
+   ]
+  },
+  {
    "id": "d5471fa1a7",
    "text": "Use a whole number from 0 to 100.",
    "at": [
@@ -17897,6 +20282,13 @@
    "text": "Tap here for Steps.",
    "at": [
     "tutorials/acid:88 map:touch"
+   ]
+  },
+  {
+   "id": "d57db16889",
+   "text": "Click STAMP SWEEP or drag points in the FILTER SWEEP lane.",
+   "at": [
+    "studios/dub-cartridge:74 sdk_step(hint)"
    ]
   },
   {
@@ -18005,6 +20397,16 @@
    "max": 12
   },
   {
+   "id": "d70066c1ea",
+   "text": "LIFE SEQUENCER",
+   "at": [
+    "studios/life-sequencer:1 @title",
+    "studios/life-sequencer:7 map:title",
+    "studios/life-sequencer:15 canvas_view(title)"
+   ],
+   "max": 40
+  },
+  {
    "id": "d73bb2d2cf",
    "text": "IV steps away. V pulls hard back to I. Folk, blues and rock and roll are built on these three.",
    "at": [
@@ -18016,6 +20418,13 @@
    "text": "rule: \"mix\" or \"step\", not ",
    "at": [
     "libraries/cube:405 fail"
+   ]
+  },
+  {
+   "id": "d755add202",
+   "text": "Sweep the SWEEP orb to open the filter",
+   "at": [
+    "studios/pendulum-clock:39 sdk_step(goal)"
    ]
   },
   {
@@ -18132,6 +20541,13 @@
    ]
   },
   {
+   "id": "d826fb0fe3",
+   "text": "Pipe mouth offset and chiff",
+   "at": [
+    "libraries/gm-bank:313 control(tip)"
+   ]
+  },
+  {
    "id": "d84ee27f8e",
    "text": "Hear the tape speed up, jump to double time and end in an echo.",
    "at": [
@@ -18167,6 +20583,13 @@
    "text": "Write a numeral from I to VII, as in V, ii or bVII. Check ",
    "at": [
     "libraries/theory:193 fail"
+   ]
+  },
+  {
+   "id": "d8897272e6",
+   "text": "Longer breath envelopes turn percussive vocal syllables into lyrical legato lines.",
+   "at": [
+    "studios/sing-a-line:36 step(recap)"
    ]
   },
   {
@@ -18251,6 +20674,13 @@
    "text": "Eight bars",
    "at": [
     "studios/melody:33 tunestep(goal)"
+   ]
+  },
+  {
+   "id": "d9ef6fab55",
+   "text": "Kettle head ring",
+   "at": [
+    "libraries/gm-bank:581 control(tip)"
    ]
   },
   {
@@ -18412,6 +20842,20 @@
    "max": 140
   },
   {
+   "id": "db74c4f7ad",
+   "text": "Play from your QWERTY keyboard or click any glowing particle / Euclidean polygon.",
+   "at": [
+    "studios/gravity-arp:60 sdk_step(hint)"
+   ]
+  },
+  {
+   "id": "db7eea1a8f",
+   "text": "Flare",
+   "at": [
+    "studios/horns:14 knobrange(label)"
+   ]
+  },
+  {
    "id": "db83fbee3a",
    "text": "With section 2 selected, press REPEAT. That scene will play twice.",
    "at": [
@@ -18433,6 +20877,13 @@
    ]
   },
   {
+   "id": "dbc8742034",
+   "text": "CLOSE",
+   "at": [
+    "studios/bandstand-live:31 pad_rect(label)"
+   ]
+  },
+  {
    "id": "dbca5a85b8",
    "text": "A colour is 7, MAJ7, 6, 9, ADD9, 11 or 13: not ",
    "at": [
@@ -18446,6 +20897,13 @@
     "tutorials/acid:128 map:right"
    ],
    "max": 30
+  },
+  {
+   "id": "dbe65f8050",
+   "text": "Every triangle and pitch node is pure SPL in canvas_view",
+   "at": [
+    "studios/tonnetz-lattice:47 sdk_step(hint)"
+   ]
   },
   {
    "id": "dbf8fe9e79",
@@ -18473,6 +20931,14 @@
    "text": "Cross",
    "at": [
     "wipes/23-cross:1 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "dc129ebcd7",
+   "text": "Horns & Breath",
+   "at": [
+    "studios/horns:1 @title"
    ],
    "max": 40
   },
@@ -18613,6 +21079,13 @@
    ]
   },
   {
+   "id": "dd29d952d3",
+   "text": "Turn CUTOFF down so the bass sits deep and subby beneath the snare.",
+   "at": [
+    "studios/breaks-resample:20 step(ask)"
+   ]
+  },
+  {
    "id": "dd302f4500",
    "text": "A point leads the shot in from the left. Change 192 and 128 to 224 and 64 for a flatter bend.",
    "at": [
@@ -18646,6 +21119,13 @@
    "text": "Turn FILTER DECAY down under a third. The bright start becomes a short blip.",
    "at": [
     "studios/cabinet:52 step(ask)"
+   ]
+  },
+  {
+   "id": "dd5b1ab9c9",
+   "text": "Gm",
+   "at": [
+    "studios/dub-cartridge:33 pad_rect(label)"
    ]
   },
   {
@@ -18728,6 +21208,13 @@
    "text": "Hear the lead",
    "at": [
     "libraries/genre-ears:88 step(goal)"
+   ]
+  },
+  {
+   "id": "ddf4fa810e",
+   "text": "Reed stiffness",
+   "at": [
+    "libraries/gm-bank-ext:57 control(tip)"
    ]
   },
   {
@@ -18822,10 +21309,31 @@
    "max": 12
   },
   {
+   "id": "df103399e1",
+   "text": "Linear FM creates bells, mallets and metallic membranes when the modulator ratio sits off whole integers.",
+   "at": [
+    "studios/build-instrument:26 step(recap)"
+   ]
+  },
+  {
    "id": "df150d22fe",
    "text": "Start with A to G, as in C4. Check ",
    "at": [
     "libraries/pitch:9 fail"
+   ]
+  },
+  {
+   "id": "df1b19c318",
+   "text": "LIVE SCOPE",
+   "at": [
+    "studios/gravity-arp:40 audio_scope(label)"
+   ]
+  },
+  {
+   "id": "df1dd882aa",
+   "text": "Choir ensemble width",
+   "at": [
+    "libraries/gm-bank:713 control(tip)"
    ]
   },
   {
@@ -18912,6 +21420,13 @@
    ]
   },
   {
+   "id": "e03aa17059",
+   "text": "Section ensemble width",
+   "at": [
+    "libraries/gm-bank:679 control(tip)"
+   ]
+  },
+  {
    "id": "e03bd84032",
    "text": "Tap I, V, vi, IV: the four chords of a hundred hits.",
    "at": [
@@ -18931,6 +21446,13 @@
    "text": "Set ",
    "at": [
     "libraries/studios:31 fail"
+   ]
+  },
+  {
+   "id": "e0513a230b",
+   "text": "Adjacent triangles share two notes — try C MAJ then A MIN then F MAJ",
+   "at": [
+    "studios/tonnetz-lattice:45 sdk_step(hint)"
    ]
   },
   {
@@ -18988,10 +21510,24 @@
    ]
   },
   {
+   "id": "e13b283853",
+   "text": "Bridge brilliance",
+   "at": [
+    "libraries/gm-bank:134 control(tip)"
+   ]
+  },
+  {
    "id": "e140c87d02",
    "text": "Two loops of different lengths never line up the same way twice. Brian Eno made whole records like this.",
    "at": [
     "studios/tape:51 tapehear(recap)"
+   ]
+  },
+  {
+   "id": "e14ae8378a",
+   "text": "Ratio 2.76 matches the real overtone spacing of a struck metal bar or tubular bell.",
+   "at": [
+    "studios/build-instrument:31 step(recap)"
    ]
   },
   {
@@ -19053,6 +21589,13 @@
    ]
   },
   {
+   "id": "e211bb69b3",
+   "text": "TAPE THROW",
+   "at": [
+    "studios/dub-cartridge:43 pad_toggle(label)"
+   ]
+  },
+  {
    "id": "e217aaaa93",
    "text": "corner ",
    "at": [
@@ -19061,6 +21604,14 @@
     "libraries/cube:135 fail",
     "libraries/cube:138 fail"
    ]
+  },
+  {
+   "id": "e23429e3c0",
+   "text": "All-in-one SPL cartridge: embedded Track 2 dub synth patch, TAPE echo insert, chord stabs, tape throw, XY orb, automation, mixer & coach.",
+   "at": [
+    "studios/dub-cartridge:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "e24b4fb193",
@@ -19236,6 +21787,21 @@
    ]
   },
   {
+   "id": "e4565f650e",
+   "text": "Physics & audio-reactive SPL studio: bouncing arpeggiator particles, Euclidean rhythm polygons, live audio scope, QWERTY & MIDI CC bindings.",
+   "at": [
+    "studios/gravity-arp:2 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "e4603eab6c",
+   "text": "+1 SEMI (W)",
+   "at": [
+    "studios/chord-compass:42 pad_rect(label)"
+   ]
+  },
+  {
    "id": "e464f1ade6",
    "text": "Use one for a smooth gradient. Raise it to split the colours into bands.",
    "at": [
@@ -19287,6 +21853,13 @@
     "wipes/333-starburst:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "e537160554",
+   "text": "Glottal Rd: pressed to breathy",
+   "at": [
+    "libraries/gm-bank:712 control(tip)"
+   ]
   },
   {
    "id": "e552ecc1e9",
@@ -19365,6 +21938,14 @@
    "at": [
     "courses/drums:98 card(text)"
    ]
+  },
+  {
+   "id": "e61d499467",
+   "text": "GM-128 Universal Synth",
+   "at": [
+    "instruments/gm-128:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "e62dbd0bb5",
@@ -19483,6 +22064,13 @@
    ]
   },
   {
+   "id": "e74b1dcc43",
+   "text": "Stereo chorus mix",
+   "at": [
+    "libraries/gm-bank:92 control(tip)"
+   ]
+  },
+  {
    "id": "e75b653896",
    "text": "1980s Broadcast",
    "at": [
@@ -19512,6 +22100,13 @@
    "text": "The 902 voltage controlled amplifier: two signals in, added, times the sum of two controls and GAIN (its fixed",
    "at": [
     "libraries/cabinet-filters:193 @module about"
+   ]
+  },
+  {
+   "id": "e7c030769c",
+   "text": "Turn SQUELCH up past two-thirds until the diode filter bites on every peak.",
+   "at": [
+    "studios/breaks-resample:25 step(ask)"
    ]
   },
   {
@@ -19589,6 +22184,13 @@
    ]
   },
   {
+   "id": "e97164ed02",
+   "text": "Chime decay time",
+   "at": [
+    "libraries/gm-bank:193 control(tip)"
+   ]
+  },
+  {
    "id": "e98c71b038",
    "text": "Drop it on the one",
    "at": [
@@ -19607,6 +22209,13 @@
    "text": "Choose BASS on the left. The drums will keep playing.",
    "at": [
     "tutorials/acid:66 watch(text)"
+   ]
+  },
+  {
+   "id": "e9f0da40e3",
+   "text": "Brass blade stiffness",
+   "at": [
+    "libraries/gm-bank:146 control(tip)"
    ]
   },
   {
@@ -19645,6 +22254,13 @@
    "at": [
     "studios/acid:16 stepbutton(label)",
     "studios/pulse:15 stepbutton(label)"
+   ]
+  },
+  {
+   "id": "ea4a371e85",
+   "text": "DUB",
+   "at": [
+    "studios/perform-desk:25 pad_rect(label)"
    ]
   },
   {
@@ -19802,6 +22418,13 @@
    ]
   },
   {
+   "id": "ebc32661d5",
+   "text": "PlayerNet vibrato",
+   "at": [
+    "instruments/neural-reed-synth:18 control(tip)"
+   ]
+  },
+  {
    "id": "ebd2a2ba2c",
    "text": "Write the ",
    "at": [
@@ -19843,6 +22466,13 @@
    ]
   },
   {
+   "id": "ec539ff201",
+   "text": "Breath chiff and edge",
+   "at": [
+    "libraries/gm-bank-ext:167 control(tip)"
+   ]
+  },
+  {
    "id": "ecc5eab886",
    "text": "The clap marks beats two and four. Now the bar has a front and a back.",
    "at": [
@@ -19880,6 +22510,13 @@
    ]
   },
   {
+   "id": "ecefd9afc5",
+   "text": "Bb",
+   "at": [
+    "studios/dub-cartridge:38 pad_rect(label)"
+   ]
+  },
+  {
    "id": "ecf47bd2a4",
    "text": "Mute every part but LEAD. Listen for the end of the cantor's phrase.",
    "at": [
@@ -19912,6 +22549,13 @@
    "text": "Choose FAT BASS.",
    "at": [
     "tutorials/rock:92 map:miss"
+   ]
+  },
+  {
+   "id": "ed4f490e6a",
+   "text": "Wavefolder shimmer",
+   "at": [
+    "instruments/bowed-fm-bell:21 control(tip)"
    ]
   },
   {
@@ -19951,10 +22595,73 @@
    "max": 180
   },
   {
+   "id": "edb8ae89fc",
+   "text": "NOW: {state.chord_name} · KEYS W/S SEMI · A/D 4TH/5TH · P/R/L/T/I",
+   "at": [
+    "studios/chord-compass:39 draw_text(text)"
+   ]
+  },
+  {
    "id": "edc5934c34",
    "text": "FILTER",
    "at": [
+    "studios/bandstand-live:22 track_knob(label)",
+    "studios/bandstand-live:28 track_knob(label)",
+    "studios/bandstand-live:33 track_knob(label)",
+    "studios/bandstand-live:48 track_knob(label)",
+    "studios/chord-compass:32 track_knob(label)",
+    "studios/chord-compass:55 track_knob(label)",
+    "studios/chord-compass:65 track_knob(label)",
+    "studios/dub-cartridge:45 track_knob(label)",
+    "studios/dub-cartridge:46 track_knob(label)",
+    "studios/dub-cartridge:50 track_knob(label)",
+    "studios/dub-cartridge:55 track_knob(label)",
+    "studios/dub-cartridge:62 track_knob(label)",
+    "studios/gravity-arp:26 track_knob(label)",
+    "studios/gravity-arp:41 track_knob(label)",
+    "studios/gravity-arp:44 track_knob(label)",
+    "studios/gravity-arp:50 track_knob(label)",
+    "studios/harmony-lab:40 track_knob(label)",
+    "studios/life-sequencer:25 track_knob(label)",
+    "studios/life-sequencer:30 track_knob(label)",
+    "studios/pendulum-clock:22 track_knob(label)",
+    "studios/pendulum-clock:25 track_knob(label)",
+    "studios/pendulum-clock:31 track_knob(label)",
+    "studios/perform-desk:22 track_knob(label)",
+    "studios/perform-desk:27 track_knob(label)",
+    "studios/perform-desk:32 track_knob(label)",
+    "studios/perform-desk:34 track_knob(label)",
+    "studios/perform-desk:38 track_knob(label)",
+    "studios/perform-desk:46 track_knob(label)",
+    "studios/perform-desk:48 track_knob(label)",
+    "studios/perform-desk:55 track_knob(label)",
+    "studios/perform-desk:58 track_knob(label)",
+    "studios/pocket-canvas:48 track_knob(label)",
+    "studios/pocket-canvas:52 track_knob(label)",
+    "studios/pocket-canvas:57 track_knob(label)",
+    "studios/synth-drop-lab:20 track_knob(label)",
+    "studios/synth-drop-lab:24 track_knob(label)",
+    "studios/synth-drop-lab:31 track_knob(label)",
+    "studios/synth-drop-lab:40 track_knob(label)",
+    "studios/tonnetz-lattice:29 track_knob(label)",
+    "studios/tonnetz-lattice:32 track_knob(label)",
+    "studios/tonnetz-lattice:38 track_knob(label)",
+    "studios/tonnetz-lattice:42 track_knob(label)",
     "tutorials/acid:125 map:touch"
+   ]
+  },
+  {
+   "id": "edc8aa1e6f",
+   "text": "West-Coast wavefolder bite",
+   "at": [
+    "instruments/neural-reed-synth:15 control(tip)"
+   ]
+  },
+  {
+   "id": "edc99d91ae",
+   "text": "FM droplet shimmer",
+   "at": [
+    "instruments/magnetic-rain-plate:16 control(tip)"
    ]
   },
   {
@@ -20045,6 +22752,14 @@
    ]
   },
   {
+   "id": "ef27099649",
+   "text": "SPL SDK studio: Circle of Fifths, Notes, Chip, Synth, OST Jam, and XY Pad.",
+   "at": [
+    "studios/harmony-lab:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "ef32602bfa",
    "text": "Add a note near the end.",
    "at": [
@@ -20130,6 +22845,13 @@
    ]
   },
   {
+   "id": "f0411822a5",
+   "text": "G MAJ",
+   "at": [
+    "studios/tonnetz-lattice:20 pad_tri(label)"
+   ]
+  },
+  {
    "id": "f05297d599",
    "text": "a filter's CV it opens it further up the keyboard. GATE is the key's S-trigger, held while the key is.",
    "at": [
@@ -20163,6 +22885,13 @@
    "text": "The bass starts on A. Hear G7 lead to A minor seventh instead of C major.",
    "at": [
     "lessons/home:29 say"
+   ]
+  },
+  {
+   "id": "f0d196da62",
+   "text": "Drag the amber DUB ORB to the right or press STAMP SWEEP.",
+   "at": [
+    "studios/dub-cartridge:75 sdk_step(hint)"
    ]
   },
   {
@@ -20323,6 +23052,13 @@
    "max": 180
   },
   {
+   "id": "f2c6b564bd",
+   "text": "Section",
+   "at": [
+    "studios/horns:15 knobrange(label)"
+   ]
+  },
+  {
    "id": "f2dd699a7c",
    "text": "Slide between notes",
    "at": [
@@ -20356,6 +23092,13 @@
    "text": "Two signals multiplied: the sum and difference of their pitches, bells and metal. Jacks: X, Y; OUT. Knobs: LEVEL.",
    "at": [
     "libraries/east:235 @module about"
+   ]
+  },
+  {
+   "id": "f33407aaf0",
+   "text": "D MIN",
+   "at": [
+    "studios/tonnetz-lattice:23 pad_tri(label)"
    ]
   },
   {
@@ -20441,6 +23184,7 @@
    "id": "f46041ee5a",
    "text": "Snap the filter envelope",
    "at": [
+    "studios/breaks-resample:28 step(goal)",
     "studios/cabinet:50 step(goal)"
    ]
   },
@@ -20560,6 +23304,13 @@
    "text": "together), 1 a gate (the level alone), 2 a low pass (the tone alone). OFFSET holds it partly open.",
    "at": [
     "libraries/west200-shapers:38 @module about"
+   ]
+  },
+  {
+   "id": "f59e03c4e2",
+   "text": "FM Bell",
+   "at": [
+    "studios/build-instrument:13 knobrange(label)"
    ]
   },
   {
@@ -20724,6 +23475,13 @@
    ]
   },
   {
+   "id": "f777de04f8",
+   "text": "Each chord pad appends a real chord to your song progression",
+   "at": [
+    "studios/pocket-canvas:64 sdk_step(hint)"
+   ]
+  },
+  {
    "id": "f79a34c256",
    "text": "Tap two to four notes into bar 1. Short and simple is easy to remember.",
    "at": [
@@ -20826,6 +23584,13 @@
    ]
   },
   {
+   "id": "f8cfd318b3",
+   "text": "Reed breath pressure",
+   "at": [
+    "libraries/gm-bank:330 control(tip)"
+   ]
+  },
+  {
    "id": "f8dc4e94ca",
    "text": "Acid pair",
    "at": [
@@ -20894,6 +23659,13 @@
    "text": "Listen to the last beat of each bar. Try approaching the next root by a step from either side or from a fifth above.",
    "at": [
     "courses/bass:106 card(text)"
+   ]
+  },
+  {
+   "id": "f9ae58aa35",
+   "text": "Strike",
+   "at": [
+    "studios/piano-pedals:14 knobrange(label)"
    ]
   },
   {
@@ -20988,6 +23760,13 @@
     "wipes/06-box-out:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "fa962e37a2",
+   "text": "+ CHORD",
+   "at": [
+    "studios/harmony-lab:30 action_btn_args(label)"
+   ]
   },
   {
    "id": "fac2b6cb40",
@@ -21116,6 +23895,20 @@
    ]
   },
   {
+   "id": "fbd548268c",
+   "text": "Stereo wash",
+   "at": [
+    "libraries/gm-bank-ext:269 control(tip)"
+   ]
+  },
+  {
+   "id": "fbf4ff8258",
+   "text": "Use USE ON SONG above to carry your custom sound straight onto your active track, or OPEN IN EDITOR to resample it.",
+   "at": [
+    "studios/breaks-resample:37 step(recap)"
+   ]
+  },
+  {
    "id": "fbfce30805",
    "text": "Start the line",
    "at": [
@@ -21130,10 +23923,24 @@
    ]
   },
   {
+   "id": "fc1664bdfe",
+   "text": "FM bell tine index",
+   "at": [
+    "libraries/gm-bank:119 control(tip)"
+   ]
+  },
+  {
    "id": "fc53e2c2ff",
    "text": "On the one: both bars start together. Every mix begins here.",
    "at": [
     "studios/dj:22 djstep(recap)"
+   ]
+  },
+  {
+   "id": "fc6195d6a9",
+   "text": "Toggle cells in the Game of Life grid",
+   "at": [
+    "studios/life-sequencer:36 sdk_step(goal)"
    ]
   },
   {
@@ -21242,6 +24049,13 @@
    "max": 40
   },
   {
+   "id": "fd7ca7308c",
+   "text": "Double the horn section",
+   "at": [
+    "studios/horns:27 step(goal)"
+   ]
+  },
+  {
    "id": "fd8e45bac7",
    "text": "Direction",
    "at": [
@@ -21322,6 +24136,13 @@
    ]
   },
   {
+   "id": "fe21ad1c6f",
+   "text": "DUB ORB",
+   "at": [
+    "studios/dub-cartridge:50 drag_dot(label)"
+   ]
+  },
+  {
    "id": "fe27cbd9e7",
    "text": "A live audience, recorded live, every four bars. They love it",
    "at": [
@@ -21337,6 +24158,13 @@
    "max": 40
   },
   {
+   "id": "fe50d05a1a",
+   "text": "The damper pedal lifts felt off the strings, turning staccato notes into a shared harmonic wash.",
+   "at": [
+    "studios/piano-pedals:26 step(recap)"
+   ]
+  },
+  {
    "id": "fe75f2298a",
    "text": "Use CUT to open the filter.",
    "at": [
@@ -21344,10 +24172,24 @@
    ]
   },
   {
+   "id": "fea9402056",
+   "text": "HORNS AND BREATH",
+   "at": [
+    "studios/horns:7 map:title"
+   ]
+  },
+  {
    "id": "febd07cfc7",
    "text": "Listen to this ",
    "at": [
     "libraries/genre-ears:16 step(ask)"
+   ]
+  },
+  {
+   "id": "febf98f728",
+   "text": "Organ pipe brightness",
+   "at": [
+    "libraries/gm-bank:314 control(tip)"
    ]
   },
   {

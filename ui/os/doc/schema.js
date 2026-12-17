@@ -334,6 +334,15 @@ function build(M) {
     remix: obj({ mode: either(oneOf(M.REMIX_MODES, 'STUTTER'), int(0, M.REMIX_MODES.length - 1, 0)), length: either(oneOf(M.REMIX_LENGTHS, '1 BAR'), int(0, 5, 2)),
       quant: oneOf(M.REMIX_QUANTS, 'END'), mix: num(0, 100, 100), target: int(-1, 15, -1), seed: int(0, 1e9, 1), slice: oneOf(M.REMIX_SLICES, 'SHRINK'),
       curve: oneOf(M.REMIX_CURVES, 'EXP'), hold: bit(0), amount: num(0, 100, 50), edit: oneOf(M.REMIX_EDITS, 'RANDOM') }),
+    // Arrangement-spanning automation lanes (SDK-first): breakpoint curves across song.sections targeting any ParamTarget
+    automation: arr(obj({
+      id: str(32, 'a1'),
+      name: str(32, 'AUTOMATION'),
+      target: obj({ track: int(0, 15, 0), param: str(32, 'cutoff'), label: str(24, ''), k: int(0, 3, 0), lo: num(-1000, 10000, 0), hi: num(-1000, 10000, 100), module: str(32, ''), knob: str(32, '') }, { open: true }),
+      mode: oneOf(['override', 'offset'], 'override'),
+      on: bit(1),
+      points: arr(obj({ bar: num(0, 9999, 0), val: num(0, 1, 0.5), curve: oneOf(['linear', 'exp', 'log', 'smooth', 'step'], 'linear') }, { req: ['bar', 'val'] }), 0, 256),
+    }, { req: ['id', 'target'] }), 0, 64),
   }, { req: ['tracks'] });
 
   // ===================================================================== the schema at a path
