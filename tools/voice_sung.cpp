@@ -296,7 +296,27 @@ int cpu() {
 }
 } // namespace
 
+// plain text spoken flat: one pitch, no vibrato, a word a note (a bass at A2, an alto at A3), for the ear
+int speak(const std::string& dir, const std::string& text, int engine) {
+    Studio st;
+    const std::string tj = readFile("ui/tables.json"), tw = readFile("ui/tables.wav");
+    st.loadTables(tj, reinterpret_cast<const uint8_t*>(tw.data()), tw.size());
+    st.prepare(SR, BLOCK);
+    int words = 1; for (char ch : text) words += ch == ' ';
+    Out o;
+    for (int t : { 0, 2 }) {
+        const int key = t == 0 ? 45 : 57;
+        std::vector<Note> ns;
+        for (int i = 0; i < words; ++i) ns.push_back({ i * 2, key, 2, 90 });
+        render(st, songOf({ { voiceOp(engine, t), text, 1, ns, ",\"speech\":{\"vib\":0,\"glide\":0}" } }, 110, words * 2 + 8), words * 2 * 60.0 / 110 / 4 + 1.0, o);
+        o.gap(0.5);
+    }
+    finish(dir + "/speak.wav", o);
+    return 0;
+}
+
 int main(int argc, char** argv) {
+    if (argc >= 4 && std::string(argv[1]) == "speak") return speak(argv[2], argv[3], argc > 4 ? std::atoi(argv[4]) : SE_SUNG);
     if (argc >= 3 && std::string(argv[1]) == "renders") return renders(argv[2], argc > 3 ? argv[3] : "ui");
     if (argc >= 2 && std::string(argv[1]) == "cpu") return cpu();
     if (argc >= 3 && std::string(argv[1]) == "words") return words(argv[2], argc > 3 ? std::atoi(argv[3]) : SE_SUNG);
