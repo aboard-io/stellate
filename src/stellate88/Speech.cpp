@@ -33,12 +33,19 @@ constexpr float SUNG_GAIN = 1.36f;
 // periods breathier (their first 30 ms 15..20 dB under their steady HNR, SUNG's 5), a legato move faster (10..90 % in
 // 55..75 ms, SUNG took 80..150), its dip shallower
 constexpr float SUNG_ONSET_K = 2.f, SUNG_ONSET_AIR = 5.f;
-constexpr double SUNG_MOVE_K = 1.6;
-constexpr float SUNG_DIP_K = 0.55f; // (and the level's dip through a move: 3..5 dB where the singers dip 2..2.5)
+// (pass three: the move 2 times the choir's, not 1.6. At 1.6 a tenor's join took 105 ms against the singers' 55..75,
+// and the level fell 3.7..4 dB through it where theirs falls 2..2.5: at 2, 65..70 ms and 1.4..2.2 dB, docs/VOICE.md 5.3.
+// The dip's own depth hardly moved it: 0.55 against 0, 0.3 dB)
+constexpr double SUNG_MOVE_K = 2.0;
+constexpr float SUNG_DIP_K = 0.55f; // (and the level's own dip through a move)
 // SUNG's vibrato as uneven as the singers' (its extent's CV cycle to cycle 0.22..0.45 by type, its rate's 0.10..0.12;
 // the choir's generic one gave 0.18 and 0.04)
 constexpr float SUNG_VIB_EXT = 1.7f, SUNG_VIB_RATE = 3.f;
-constexpr float SUNG_FRIC = 2.f; // (the rules' frication reaches 0.3..0.6 of full: the measured S and SH at their level)
+constexpr float SUNG_FRIC = 2.f;
+// (the shared level swing to add, an amplitude a semitone of vibrato: bass, tenor, alto, soprano, docs/VOICE.md 5.2)
+constexpr float SUNG_LV_SWING[4] = { 0.14f, 0.13f, 0.03f, 0.11f };
+constexpr float SUNG_BURST = 1.f, SUNG_ASP = 0.42f; // (the H at 0.6: 0.25 of the vowel's amplitude, 12 dB under)
+ // (the rules' frication reaches 0.3..0.6 of full: the measured S and SH at their level)
 constexpr float CUBE_GAIN = 3.2f; // the SUNG VOWEL CUBE's frames (peak 0.95) to the voiced power KLATT's vowels have (the AGC evens the rest)
 // the SUNG VOWEL CUBE's registers (its X: tools/make_sung_cube.py's NOTES, E2 .. C6)
 constexpr float SUNG_NOTES[8] = { 40, 46, 53, 59, 65, 71, 78, 84 };
@@ -255,6 +262,7 @@ void Choir::start(const Seg* s, int count, int holdIdx, bool rel, const ChoirSet
     fin = false;
     on = true;
     sr = rate;
+    sungPkK = float(s88m::exp(-1.0 / (0.3 * rate))); sungTailK = float(s88m::exp(-1.0 / (0.012 * rate)));
     frameLen = sr * 0.01;
     frameAt = 0;
     ageMs = legato ? ageMs : 0;
@@ -381,6 +389,7 @@ void Choir::start(const Seg* s, int count, int holdIdx, bool rel, const ChoirSet
         if (n > 1 && i > 0) { uint32_t r = su.seed * 747796405u + uint32_t(i) * 2891336453u + 1u; for (float& d : g.sungDev) d = clampf(0.06f * unlike * gauss(r), -0.15f, 0.15f); }
         g.apartK = n > 1 ? spread[i] - mid : 0;
         g.vibPh = float(i) * 1.7f;
+        { uint32_t r = su.seed * 2654435761u + uint32_t(i) * 40503u + uint32_t(notesSung) * 69069u + 7u; g.sungLvPh = float(PI) * (1 + rnd(r)); }
         g.flPh = float(i) * 0.731f;
         g.engine = std::clamp(su.engines[i], 0, SE_COUNT - 1);
         g.ddsp.prepare(sr);
@@ -843,6 +852,7 @@ void Choir::period(Singer& s) {
     // less as JUST has the singers listening to the chord, its beats gone only as their pitch holds)
     const float resid = classicT && !robot ? STRAIGHT_ST * sty->straightK * (1 - c.just / 100) * std::max(0.f, (1 + 0.5f * s.vibDw) * s.vibCyc) * smoothstep(float(ageMs / 150)) : 0.f;
     const float vibNow = std::max(depth, resid) * s88m::sin(s.vibPh);
+    s.vibDepthNow = depth;
     double semis = s.px + vibNow + (robot ? 0.f : s.drift) + wander + s.consC;
     // TUNE (a style's): the pitch sung corrected toward the nearest note of the song's key, over RETUNE (0: at once, the
     // vibrato and every scoop gone; 10..50 ms a natural correction)
@@ -1629,8 +1639,9 @@ void Choir::sungAim(Singer& s, const ChoirFrame& F) {
     const int t = type < 4 ? type : [&] { const int mid = (ti.lo + ti.hi) / 2; return mid < 54 ? 0 : mid < 61 ? 1 : mid < 67 ? 2 : 3; }();
     SungCtl sc;
     sc.type = t;
+    s.sungType = t;
     sc.vowel = s.cubeY;
-    sc.note = s.pitchOn ? float(69 + s.px) : float(69 + 12 * s88m::log2(std::max(20.0, double(s.hz)) / 440));
+    sc.note = (s.pitchOn ? float(69 + s.px) : float(69 + 12 * s88m::log2(std::max(20.0, double(s.hz)) / 440))) + cubeReg; // (CUBE REG: as CUBE, another register's vowels)
     sc.effort = effortNow < 50 ? clampf((effortNow - 20) / 30, 0, 1) : 1 + clampf((effortNow - 50) / 14, 0, 1);
     const float breathE = clampf(c.breath + sty->breath, 0, 1);
     sc.breathy = std::max(clampf((breathE - 0.1f) / 0.5f, 0, 1), style == SS_INTIMATE ? 1.f : 0.f);
@@ -1640,7 +1651,8 @@ void Choir::sungAim(Singer& s, const ChoirFrame& F) {
     // a consonant (docs/VOICE.md 4.5): SUNG voices it (a murmur measured in the singers' words, through the rules'
     // formants) and makes its frication (the measured S, SH or weak noise); KLATT keeps only the bursts and the H
     sc.cons = clampf(std::max(F.cw, F.cw2), 0, 1);
-    sc.nasal = std::max(clampf(F.nasal, 0, 1), F.af + F.ab > 0.05f ? 1.f : 0.f);
+    // (a voiced stop's closure, its voice bar, murmurs as a nasal does: low, the rest shut off. The rules' closure is F1 200)
+    sc.nasal = std::max(clampf(F.nasal, 0, 1), F.af + F.ab > 0.05f || (F.cw > 0.9f && F.f[0] < 230) ? 1.f : 0.f);
     for (int f = 0; f < 4; ++f) sc.cf[f] = F.f[f];
     sc.fric = clampf(F.af, 0, 1);
     // (the rules' noise peak says which: an S high and strong, an SH at 2.7 kHz; F, TH, V, DH the weak ones, broad)
@@ -1651,17 +1663,13 @@ void Choir::sungAim(Singer& s, const ChoirFrame& F) {
     s.sung.noiseGains();
 }
 
-float Choir::sungRun(Singer& s, float src, float aspN, float in, float av, float ah, float af, float ab, float k) {
+float Choir::sungRun(Singer& s, float src, float aspN, float in, float av, float ah, float af, float /*ab*/, float k) {
     const float vw = s.cubeV;
-    // KLATT: the consonants (their voicing, the H, the frication); the vowel's breath is SUNG's own, measured. In a
-    // pure vowel it has nothing to sing: it rests, its filters emptied as it stops (nothing rings back in later)
-    // (KLATT's aspiration only where the vowel gives way, an H: under a vowel it was a second breath over SUNG's
-    // measured one, 2..10 dB too much air above 2 kHz)
-    // (and no voicing and no frication from it: SUNG sings the consonants' voice and noise, one instrument)
-    const float ahK = ah * (1 - vw);
-    const bool idle = ahK < 1e-4f && ab < 1e-4f && s.burst <= 0 && s.click == 0 && in == 0 && s.whG <= 0;
+    // SUNG sings all of it (docs/VOICE.md 5.5): the vowel and its breath, the consonants' voice and frication, the H,
+    // a stop's burst and aspiration, a whisper, the breath let out after a note. KLATT sounds only for another
+    // operator's signal sung through the tract (in), which SUNG has no tract to take
     float rest = 0;
-    if (!idle) { rest = klatt(s, src, aspN, in, 0.f, ahK, 0.f, ab, k); s.sungKlattIdle = false; }
+    if (in != 0) { rest = klatt(s, src, aspN, in, 0.f, 0.f, 0.f, 0.f, k); s.sungKlattIdle = false; }
     else if (!s.sungKlattIdle) {
         s.sungKlattIdle = true;
         for (auto& r : s.r) r.z1 = r.z2 = 0;
@@ -1676,11 +1684,39 @@ float Choir::sungRun(Singer& s, float src, float aspN, float in, float av, float
     if (vw > 0.9f) s.sungAvV = av;
     else if (af < 0.05f) s.sungAvV = std::min(s.sungAvV, std::max(av, s.sungAvV * 0.99996f));
     const float avS = af < 0.05f ? std::max(av, s.sungAvV * (1 - vw) + av * vw) : av;
-    if (avS < 1e-5f && af < 1e-5f && !s.sung.primed) return rest;
+    // a stop's burst: its place from the rules' noise peak (a labial's 800 Hz, an alveolar's 4.5 kHz, a velar's 2.3),
+    // its course the rules' (KLATT's decay, 5..9 ms), its level the literature's (an alveolar's or a velar's 10 dB
+    // under the vowel, a labial's 14)
+    float burstNow = 0;
+    if (s.burst > 0) { burstNow = s.burst; s.burst *= s.burstK; if (s.burst < 1e-4f) s.burst = 0; }
+    s.click = 0; // (KLATT's click: no click under SUNG, the burst's own rise is its edge)
+    if (burstNow > 0) {
+        const float fp = s.fp1, w0 = clampf((1500 - fp) / 700, 0, 1), w1 = clampf((fp - 3200) / 800, 0, 1);
+        s.sung.burstW[0] = w0; s.sung.burstW[1] = w1; s.sung.burstW[2] = clampf(1 - w0 - w1, 0, 1);
+        s.sungBurstRise = std::min(1.f, s.sungBurstRise + 1000.f / float(sr)); // (in over 1 ms)
+        s.sung.burstA = burstNow * s.sungBurstRise * (0.2f * w0 + 0.32f * (1 - w0)) * SUNG_BURST;
+    } else { s.sung.burstA = 0; s.sungBurstRise = 0; }
+    // the breath let out after a note (the singers': 0..35 ms of breath after the voice stops, within 40 dB of the
+    // note): when a vowel's voicing has fallen 30 dB, its breath goes on, 26 dB under the note, dying in 12 ms (about
+    // 20 ms of it within 40 dB)
+    s.sungPk = std::max(avS * vw, s.sungPk * sungPkK);
+    if (vw > 0.9f && avS > 0.5f * s.sungPk && avS > 0.05f) s.sungArmed = true;
+    if (s.sungArmed && avS < 0.03f * s.sungPk) { s.sungArmed = false; s.sungTail = 0.05f * s.sungPk; }
+    s.sungTail *= sungTailK;
+    if (s.sungTail < 1e-5f) s.sungTail = 0;
+    // the aspiration: an H (where the vowel gives way), a whispered vowel, a whisper, the tail; 12 dB under the
+    // vowel at the rules' H (0.6), as VocalSet's weak consonants are (docs/VOICE.md 4.5)
+    const float ahS = unvoiced ? ah : ah * (1 - vw);
+    s.sung.aspA = ahS * SUNG_ASP + s.whG * SUNG_ASP + s.sungTail;
+    if (avS < 1e-5f && af < 1e-5f && s.sung.aspA <= 0 && burstNow <= 0 && !s.sung.primed) return rest;
     // (the onset's breath: the noise ahead of the voice while the swell grows, less on a hard (struck) onset)
     s.sung.nBoost = s.onsetU < 1 ? 1 + SUNG_ONSET_AIR * (s.glotLeft > 0 ? 0.3f : 1.f) * (1 - s.onsetU) * (1 - s.onsetU) : 1.f;
-    const float y = s.sung.tick(s.hz, np, s.amp);
-    return (y * avS + s.sung.fricOut * SUNG_FRIC) * SUNG_GAIN + rest;
+    // (the level's own swing with the vibrato, the part all the harmonics share: the singers' 2.2..3.2 dB p-p through a
+    // 100 cent vibrato, its phase against the pitch each note's own (signed, their mean is -1.4..+0.1 dB). SUNG's
+    // sweep through its envelope gives part of it: the rest, in quadrature, at a phase drawn for each note)
+    const float lvSw = 1 + SUNG_LV_SWING[s.sungType] * std::min(2.f, s.vibDepthNow) * s88m::sin(s.vibPh + s.sungLvPh);
+    const float y = s.sung.tick(s.hz, np, s.amp) * lvSw;
+    return (y * avS + s.sung.fricOut * SUNG_FRIC + s.sung.aspOut + s.sung.burstOut) * SUNG_GAIN + rest;
 }
 
 } // namespace s88

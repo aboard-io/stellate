@@ -156,7 +156,7 @@ push(presets, patch({
   patch: {
     filter: 2, cut: 52, res: 40, keytrack: 20, accent: 65,
     ops: [
-      {type: "VOICE", vel: 40, env: {a: 10, r: 120}, voiceType: 0, vowel: -60, cons: 80, breath: 10},
+      {type: "VOICE", engine: 3, vel: 40, env: {a: 10, r: 120}, voiceType: 0, vowel: -60, cons: 80, breath: 10},
       {type: "OSC", wave: 2, level: 40, vel: 40},
     ],
     lfo: [{rate: 0, sync: 5}],

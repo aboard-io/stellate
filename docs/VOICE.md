@@ -183,7 +183,7 @@ formant's band. A choir of 4 and of 16 on four tracks has a crest factor of 12 d
 (BASS: more harmonics) a sample, against KLATT's 87 and VOX-ML's 190. Whole wasm engine, eight singers: SUNG 154 ns a
 sample a singer, CUBE 142.
 
-**The default stays CUBE.** SUNG is nearer the singers for every type, and as loud (within 1.5 dB of CUBE on every
+**The default stayed CUBE (until pass three, 5.6).** SUNG is nearer the singers for every type, and as loud (within 1.5 dB of CUBE on every
 type and vowel). But it costs a little more than CUBE, its vibrato swing is short of the singers', its breath is
 thin, and no ear has judged it yet against CUBE in songs. Choosing it is one field.
 
@@ -428,7 +428,7 @@ measure could separate from the gaps, so the stops stay KLATT's), the loci by vo
 and the H (KLATT's aspiration, now only where the vowel gives way). The weak class mixes F, TH, H and stop gaps, and
 its low bands carry voice. It is used as measured for F, TH, V, DH, and it is the least sure of the three.
 
-### 4.6 SUNG as the default: not yet
+### 4.6 SUNG as the default: not yet (since done, 5.6)
 
 SUNG is closer to the singers than CUBE in the envelope (eval distances 6.0..6.6 dB against CUBE's 6.9..7.8), in its
 breath by style, its onsets and its vibrato's unevenness. It costs about 10 % more (162 ns a sample a singer for the
@@ -441,3 +441,98 @@ whole engine, CUBE 148). It does not beat CUBE on every count:
 
 So the default stays CUBE. The change, when it comes, is one line in the VOICE operator's default engine plus the
 like-for-like factory presets, and it moves their goldens.
+
+## 5. Pass three
+
+Each item measured before and after against the held-out singers (`build/s88voicefit eval`, `onsets`, `bands`).
+
+### 5.1 The bass's air above 2 kHz
+
+Pass two read the bass 8 dB too airy above 2 kHz in every style. Two causes, both fixed where they were.
+
+- **The comparison.** The singers' HNR was taken over their whole scales, the engines' on one note (each type's
+  NODE0 + 12). A bass's HNR above 2 kHz rises with its pitch. Read only within three semitones of the engines' note,
+  the bass singers are at 11.6 / 12.9 / 9.7 / 3.0 / 13.3 dB (pp, mid, ff, breathy, belt), not 16.7 / 17.1 / 16.8 /
+  8.6 / 16.9. (`EVAL_HNR_ALL=1` reads the old way.)
+- **The table.** Frames were averaged in dB. A harmonic near the breath's level (the leak taken off, some frames near
+  nothing) read several dB low: the bass's harmonics at 3..5 kHz came out 7..13 dB under its singers'. The fit now
+  averages a harmonic's frames in power within a singer, and the singers in dB. The breath stays averaged in dB: in
+  power, a few frames whose pitch was lost (their harmonics left in the residual) ruled it, and the tenor's HNR fell
+  to 9.5 dB (singers 28.7). Distances to the held-out singers: 6.54, 6.54, 6.35, 5.89 dB.
+- **The noise bands.** Each of the 20 bands is now two resonators in a row, each 1.55 times as wide: the band's width
+  kept, its skirts twice as steep. With one, half a band's noise fell outside it, and the strong bands' spilled into
+  the quiet ones above 4 kHz (1..2 dB at 7.6 kHz).
+
+The bass's HNR above 2 kHz is now 11.5 / 11.1 / 14.4 / 0.4 / 14.1 against its singers' 11.6 / 12.9 / 9.7 / 3.0 /
+13.3. The breathy bass is still 2.6 dB too airy, its noise 2..5 dB over the singers' at 1.4..3.7 kHz and its harmonics
+5 dB under at 2.5..4.4 kHz.
+
+### 5.2 The vibrato's level swing
+
+A harmonic's level through a 100 cent vibrato swung 3.4..5.1 dB, the singers' 5.2..6.1 (bass, tenor, alto, soprano:
+6.1, 5.2, 6.1, 5.3).
+
+- **The envelope's slopes.** The table's contrast is already the singers' own (17..19 dB), so the swing is not lost
+  in averaging. Sharpening the envelope against its own smoothing (`SHARP`, a triangle 3 grid steps either side)
+  raises it. At 2 the swing is 3.8, 4.0, 4.4, 5.0 dB for 0.1..0.4 dB of distance (7.29, 7.44, 7.73, 6.71). Sharpened
+  until the swing matches (5..7) it cost 2..3 dB of distance. The rest of the singers' swing is not the envelope's
+  slope. SHARP is 2.
+- **The shared part.** The singers' level moves 2.2..3.2 dB p-p with the vibrato in all harmonics at once, its phase
+  against the pitch each note's own. SUNG adds that part in quadrature to its own, at a phase drawn for each note
+  (`SUNG_LV_SWING`). It is now 2.6, 2.8, 2.9, 2.0 dB (singers 3.2, 2.9, 2.2, 2.4). But SUNG's swing leans with the
+  pitch (signed mean +1.7, +2.2, +2.9, -0.3 dB) where the singers' does not (-1.4, -1.0, -0.5, +0.1).
+- **The bass's 13 cents.** The harness, not the engine. CLASSICAL gives 0.9 of notes a vibrato, and the bass's one
+  render had drawn none. Four seeds now, the runs without one left out. The bass's extent is 106 cents.
+
+### 5.3 The legato join
+
+A tenor's join dipped 3.7..4.0 dB, the singers' 2..2.5. The dip's own depth was not it: SUNG_DIP_K 0 against 0.55
+moved it 0.3 dB. The move was too slow: 105 ms from 10 to 90 %, against the singers' 55..75. At twice the choir's
+speed (SUNG_MOVE_K 2, was 1.6) the tenor's joins take 65..70 ms and dip 1.7, 1.7, 4.2, 2.2, 1.4 dB (pp, mid, ff,
+breathy, belt). The soprano's breathy and belt joins dip 2.5 and 1.4. Its pp, mid and ff joins are no longer caught
+by the harness, so they are not measured.
+
+### 5.4 The breath after a release
+
+The singers breathe out for 0..35 ms after the voice stops. SUNG did not. When a vowel's voicing has fallen 30 dB, its
+breath goes on 26 dB under the note and dies in 12 ms: 20 ms of it within 40 dB (tenor, mid). The breath before an
+onset was already the singers' (5..15 ms, SUNG 10).
+
+### 5.5 Bursts and the H inside SUNG
+
+A word is one instrument now. SUNG makes the H, a stop's burst and aspiration, a whisper and the breath after a note
+through its own noise bands. KLATT no longer sounds under SUNG, except for another operator's signal sung through the
+tract (an operator feeding the VOICE), which SUNG has no tract to take.
+
+| what | where from |
+|---|---|
+| burst spectra by place: labial flat to 1 kHz then -6 dB an octave, alveolar +6 dB an octave to 4 kHz then flat to 8, velar one peak at 2.3 kHz about 0.6 octave wide | literature (Blumstein and Stevens 1979, Stevens 1998) |
+| burst level: alveolar and velar 10 dB under the vowel, labial 14 | literature |
+| the place, from the rules' noise peak (labial 800 Hz, alveolar 4.5 kHz, velar 2.3 kHz) | the rules (Phonemes.cpp) |
+| closure, burst and aspiration times (P 60, 10, 45 ms; T 55, 12, 50; K 60, 15, 55) | the rules, not yet VocalSet's |
+| voiced stops: a voice bar, murmured as a nasal is, and no aspiration | the rules' voicing, SUNG's measured murmur |
+| the aspiration's spectrum: the tract's envelope tilted up 4 dB an octave | measured: the bass singers' breath against their harmonics |
+| the H's level, 12 dB under the vowel | measured: VocalSet's weak consonants (4.5) |
+| the burst's 1 ms rise | chosen |
+
+The words' timing has not been measured against VocalSet's excerpts yet.
+
+### 5.6 SUNG the default
+
+A new VOICE operator sings SUNG (Model.h, model.js SING_DEFAULTS, a kind turned to VOICE on SOUND). A singer read
+without an ENGINE was saved when CUBE was the default, and sings CUBE: the engine's opFrom and the screen's
+S.engineKept (schema.js) both say so, and tests/s88voice.cpp and tests/renamed.test.mjs hold them to it.
+
+The factory's like-for-like singers moved to SUNG: VOX LEAD, CHOIR 1..4, FIFTHS CHOIR, SPREAD CHOIR, BASS SINGERS,
+SOPRANO, CHANT BASSES, CHANT DRONE, SCHOLA, ORGANALIS, CANTOR, STRUM CHOIR. And the songs whose singers they are:
+CHOIR, HYMN, CHANT BEAT, RIVER, NEW RIVER, TRANCE GATE. These keep CUBE, a character SUNG does not model: WOW BASS (a
+talking bass), ROBOT VOX and ROBOT CHOIR, WHISPER, VOCODER, VOWEL SWEEP (a formant sweep), and the songs' cast
+characters (CHANNEL 88's, KARAOKE AT THE MALL's, BAND RIVER ROAD's whisperer). Nine moved presets were trimmed again
+to -20 LUFS (VOX LEAD by 1 dB, the rest 0.3..0.4). CUBE REG now moves SUNG's register too.
+
+### 5.7 The tuning test
+
+tests/voice-sung.test.mjs reads each engine's pitch over whole cycles of its own wobble. The worst are 4.8, 1.9, 3.1,
+4.8 cents from KLATT's by type. Over 2.75 s rather than 0.75 they are 3.4, 4.2, 5.9, 3.0, the worst at the top notes,
+so the difference is more than the wobble's unevenness. The tolerance stays 5 cents.
+

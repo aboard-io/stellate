@@ -82,4 +82,17 @@ T('the TRANSITION\'s mode AUTO REMIX (when it was the REMIX) loads as AUTO; its 
   assert.deepStrictEqual(S.validate(m), []);
 });
 
+T('the default engine (2026-12-16): a singer saved without ENGINE loads as CUBE, as it was saved; a new singer is SUNG', () => {
+  const M = globalThis.S88;
+  const voice = o => Object.assign({ type: 'VOICE', voiceType: 1, choir: 1 }, o);
+  const old = song({ tracks: [{ name: 'T', mode: 0, patch: { name: 'P', ops: [voice({}), voice({ engine: 5 }), voice({ engine: 0 }), { type: 'OSC' }] }, patterns: [{ name: 'A', len: 16, notes: [] }] }] });
+  const m = S.migrate(old);
+  assert.deepStrictEqual(m.tracks[0].patch.ops.slice(0, 3).map(o => o.engine), [3, 5, 0], 'missing is CUBE; SUNG and KLATT as saved');
+  assert.strictEqual(old.tracks[0].patch.ops[0].engine, undefined, 'the input untouched');
+  assert.deepStrictEqual(S.migrate(m).tracks[0].patch.ops.slice(0, 3).map(o => o.engine), [3, 5, 0], 'and the same loaded again');
+  assert.deepStrictEqual(S.validate(m), []);
+  assert.strictEqual(M.op({}).engine, 5, 'a new operator: SUNG');
+  assert.strictEqual(M.op({ type: 'VOICE' }).engine, 5, 'a new singer: SUNG');
+});
+
 console.log(n + ' ok');
