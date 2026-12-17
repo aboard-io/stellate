@@ -165,6 +165,7 @@ const DUET_STYLES = ['ECHO', 'ANSWER', 'HARMONY', 'JAZZ'];
 const PS = {
   // a studio that makes its own notes (the orbits, the garden) playing alone: the song's patterns stay silent
   run: false,
+  shown: 0, // (when one of them was last on screen: the space bar and the top bar's PLAY are its own while it is)
   solar: {
     chordIdx: 0,
     spin: true,
@@ -288,8 +289,21 @@ function ensurePlayReady(id) {
   }
 }
 
+/** One of the studios that play themselves is being drawn. Coming back to one finds it stopped. */
+function onScreen() {
+  const t = Date.now();
+  if (t - PS.shown > 1000) PS.run = false;
+  PS.shown = t;
+}
+/** @returns {boolean} whether PLAY belongs to the studio on screen, not to the song */
+AA.studioPlays = () => Date.now() - PS.shown < 600;
+/** The song's own PLAY, pressed while such a studio is up: the studio starts or stops, the song stays silent */
+AA.studioPlay = () => { C.exec('play.run', {}); };
+AA.studioStop = () => { PS.run = false; };
+
 /** Advance live planetary motion and trigger real notes on beam crossings @param {number} now */
 function tickSolar(now) {
+  onScreen();
   syncSolarPlanets();
   const st = PS.solar;
   if (!st.lastTick) { st.lastTick = now; return; }
@@ -320,6 +334,7 @@ function tickSolar(now) {
 
 /** Advance Sound Garden fireflies and trigger plants on contact @param {number} now */
 function tickGarden(now) {
+  onScreen();
   seedGarden();
   const gd = PS.garden;
   if (!gd.lastTick) { gd.lastTick = now; return; }
@@ -518,7 +533,7 @@ C.defs('studios', [
     run: (c, a) => {
       PS.run = a.on != null ? !!a.on : !PS.run;
       if (PS.run) {
-        if (A.playing()) C.exec('transport.stop', {}); // (the song is not what this plays)
+        if (A.playing()) A.transport('STOP'); // (the song is not what this plays)
         try { if (M.start) M.start(); } catch (e) { /* the audio starts at the first note */ }
       }
     } },
