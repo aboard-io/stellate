@@ -1,0 +1,63 @@
+# @title GRAVITY ARP
+# @about Physics & audio-reactive SPL studio: bouncing arpeggiator particles, Euclidean rhythm polygons, live audio scope, QWERTY & MIDI CC bindings.
+# @icon pMod
+use "sdk"
+
+let room = {
+  title: "GRAVITY ARP",
+  surface: "sdk",
+  keep_song: true,
+  track: 1,
+  state: { mood: "ORBIT" },
+  voices: [
+    voice_patch(1, "", 0.56, 0.42, 0.24, 0.76)
+  ],
+  effects: [
+    effect_insert(1, "PING-PONG", 54, [55, 62, 42, 50])
+  ],
+  keys: [
+    on_key("a", act_scale(1, 0, 4, 102)),
+    on_key("s", act_scale(1, 2, 4, 100)),
+    on_key("d", act_scale(1, 4, 4, 100)),
+    on_key("f", act_scale(1, 6, 4, 98)),
+    on_key("g", act_chord(1, [60, 64, 67, 71], 96))
+  ],
+  midi_cc: [
+    on_cc(74, track_knob(1, "cutoff", "FILTER")),
+    on_cc(71, track_knob(1, "res", "RES")),
+    on_cc(91, track_knob(1, "send", "SPACE"))
+  ],
+  layout: split_vw([
+    jam_bar(),
+    split_hw([
+      panel_col("GRAVITY ARENA · BEAT {beat} · RMS {rms}", "amber", canvas_view("GRAVITY ARENA", [
+        draw_text(0.03, 0.06, "BOUNCE PARTICLES + EUCLID POLYGONS · KEYS A/S/D/F/G · NOTE {midi}", "amber"),
+        euclid_poly(0.26, 0.40, 0.20, 8, 5, 0, 36, "play", "KICK"),
+        euclid_poly(0.74, 0.40, 0.20, 12, 7, 1, 67, "mB", "ARP"),
+        bounce_ball(0.32, 0.28, 0.045, 0.34, 0.42, "I", "amber", act_scale(1, 0, 4, 96)),
+        bounce_ball(0.68, 0.52, 0.045, -0.28, 0.48, "V", "mP", act_scale(1, 4, 4, 92)),
+        bounce_ball(0.50, 0.22, 0.042, 0.24, -0.38, "VII", "mO", act_scale(1, 6, 4, 90)),
+        audio_scope(0.04, 0.72, 0.92, 0.24, "play", "LIVE SCOPE"),
+        drag_dot(track_knob(1, "cutoff", "FILTER"), track_knob(1, "send", "SPACE"), "GRAV XY", "amber")
+      ])),
+      split_vw([
+        panel_col("FILTER SWEEP · BAR {bar}", "mB", auto_lane(track_knob(1, "cutoff", "FILTER"))),
+        panel_col("SCALE KEYS (OR A/S/D/F/G)", "play", play_keys(1, 4))
+      ], [3, 2])
+    ], [5, 3])
+  ], [1, 13]),
+  automation: [
+    auto_curve(track_knob(1, "cutoff", "FILTER"), [
+      pt(0, 0.35, "smooth"),
+      pt(4, 0.88, "exp"),
+      pt(8, 0.48, "linear")
+    ])
+  ],
+  reactions: [
+    on_chord("minor", track_knob(1, "send", "SPACE"), 0.82)
+  ],
+  lesson: [
+    sdk_step("Press A/S/D/F/G or kick a bouncing particle", "Play from your QWERTY keyboard or click any glowing particle / Euclidean polygon.", {played: true}),
+    sdk_step("Open filter cutoff past 70% via GRAV XY or MIDI CC 74", "Drag the amber GRAV XY orb right or turn CC 74 on a MIDI controller.", {param: "cutoff", track: 1, min: 0.7})
+  ]
+}

@@ -857,6 +857,93 @@ module.exports = (H, assert) => {
       A.setSong(JSON.stringify(start)); H.page('studios'); H.frames(1);
     }
   };
+  T['studios: Rapid Prototyping v2 (gravity-arp physics/poly/scope, QWERTY & MIDI CC, REFINE, A/B/C slots, inline LLM setup, Visual Cartridge Inspector)'] = async () => {
+    const G = window.S88G, B = A.sdkBuilder, sdk = A.sdk, start = V.clone(M.song), look0 = G.look;
+    try {
+      // 1. Flagship GRAVITY ARP studio: bounce_ball, euclid_poly, audio_scope, telemetry tokens, QWERTY & MIDI CC across PIXEL, MODERN, LO-RES
+      for (const look of ['pixel', 'smooth']) {
+        G.setLook(look, false); H.frames(1);
+        await C.exec('room.open', { name: 'gravity-arp' }); await settle(); H.frames(2);
+        assert.strictEqual(A.room()?.surface, 'sdk', 'gravity-arp opens as surface: sdk (' + look + ')');
+        assert(sdk.state.keyBindings.length >= 4 && sdk.state.ccBindings.length >= 2, 'gravity-arp loads QWERTY and MIDI CC bindings');
+        const pBefore = sdk.state.playedCount | 0;
+        assert.strictEqual(sdk.handleKey('a'), true, 'QWERTY key "a" handled by on_key binding');
+        assert(sdk.state.playedCount > pBefore, 'on_key "a" fired Track 2 scale note');
+        assert(sdk.resolveText('BEAT {beat} BAR {bar} NOTE {midi}').indexOf('{') < 0, 'live telemetry tokens resolve cleanly');
+        // Incoming MIDI CC 74 updates Track 2 filter cutoff live!
+        const firedCC = sdk.handleMidiCC(74, 118);
+        assert(firedCC >= 1 && sdk.paramGet({ track: 1, param: 'cutoff' }).value > 0.85, 'MIDI CC 74 modulates Track 2 filter cutoff live');
+        lints('sdk:gravity-arp:' + look);
+        if (look === 'smooth') {
+          // Lossless Builder round-trip preserves keys, midi_cc, bounce_ball, euclid_poly, audio_scope
+          C.exec('sdk.builder', { fromRoom: 1 }); H.frames(2);
+          assert(B.state.keys.length >= 4 && B.state.midi_cc.length >= 2, 'Builder captures keys and midi_cc from gravity-arp');
+          const rt = B.toSPL();
+          assert(rt.includes('bounce_ball(') && rt.includes('euclid_poly(') && rt.includes('audio_scope('), 'Builder serializes bounce_ball, euclid_poly, audio_scope');
+          assert(rt.includes('on_key(') && rt.includes('on_cc('), 'Builder serializes on_key and on_cc losslessly');
+          // Exercise Visual Cartridge Inspector (SOUND & FX tab) on PIXEL and MODERN
+          B.state.insTab = 'cartridge'; H.frames(2);
+          assert(H.hit('sb.car.fx') && H.hit('sb.car.hk') && H.hit('sb.car.hcc'), 'Visual Cartridge Inspector exposes FX, QWERTY, and MIDI CC controls');
+          lints('sdk-builder:cartridge-inspector:smooth');
+          G.setLook('pixel', false); H.frames(2);
+          lints('sdk-builder:cartridge-inspector:pixel');
+          B.state.insTab = 'widget';
+          C.exec('sdk.builder.close'); H.frames(1);
+        } else {
+          C.exec('room.leave'); await settle(); H.frames(1);
+        }
+      }
+      C.exec('view.lores', { on: 1 }); H.frames(1);
+      await C.exec('room.open', { name: 'gravity-arp' }); await settle(); H.frames(2);
+      lints('sdk:gravity-arp:lores');
+      C.exec('room.leave'); await settle();
+      C.exec('view.lores', { on: 0 }); H.frames(1);
+
+      // 2. Iterative REFINE + A/B/C Live Prototype Slots + Inline LLM Setup Drawer
+      B.setLlmConfig({ endpoint: '', apiKey: '', model: '' });
+      G.setLook('smooth', false); H.frames(1);
+      C.exec('sdk.builder', { template: 'TONNETZ', mode: 'code' }); H.frames(2);
+      assert(H.hit('sb.code.refine') && H.hit('sb.code.slot0') && H.hit('sb.code.slot1') && H.hit('sb.code.llm'), 'REFINE, A/B/C slots, and LLM setup button present');
+      const slotATitle = B.state.title;
+      // Fork Slot A -> Slot B and iteratively refine Slot B without losing Slot A!
+      C.exec('sdk.builder.slot', { slot: 1 }); H.frames(1);
+      assert.strictEqual(B.state.slot, 1, 'switched to prototype slot B');
+      await C.exec('sdk.builder.refine', { idea: 'add tape delay, mixer, and live scope' }); await settle(); H.frames(2);
+      assert.strictEqual(B.state.codeIssues.length, 0, 'refined Slot B compiles with 0 SDK issues');
+      assert(B.state.codeSrc.includes('effect_insert(') && B.state.codeSrc.includes('"TAPE"'), 'REFINE added TAPE insert effect');
+      assert(B.state.codeSrc.includes('mixer_strip(') && B.state.codeSrc.includes('audio_scope('), 'REFINE docked mixer and audio_scope onto existing Tonnetz');
+      assert(B.state.codeSrc.includes('pad_tri('), 'REFINE preserved existing Tonnetz triangles');
+      // Switch back to Slot A — original Tonnetz intact!
+      C.exec('sdk.builder.slot', { slot: 0 }); H.frames(1);
+      assert.strictEqual(B.state.title, slotATitle, 'Slot A preserved original studio');
+      assert(!B.state.codeSrc.includes('audio_scope('), 'Slot A unaffected by Slot B refinement');
+      // Switch back to Slot B — refined version restored!
+      C.exec('sdk.builder.slot', { slot: 1 }); H.frames(1);
+      assert(B.state.codeSrc.includes('audio_scope('), 'Slot B hot-swaps back with refined audio_scope');
+      // 3. Inline LLM Setup Drawer on both MODERN and PIXEL
+      C.exec('sdk.builder.llmConfig', { open: 1 }); H.frames(2);
+      assert(B.state.llmOpen && H.hit('sb.llm.url') && H.hit('sb.llm.model') && H.hit('sb.llm.key'), 'Inline LLM Setup drawer opens with URL/Model/Key fields');
+      C.exec('sdk.builder.llmConfig', { preset: 'OLLAMA' }); H.frames(1);
+      assert(B.getLlmConfig().endpoint.includes('11434'), 'OLLAMA preset populates local endpoint');
+      lints('sdk-builder:llm-drawer:smooth');
+      G.setLook('pixel', false); H.frames(2);
+      lints('sdk-builder:llm-drawer:pixel');
+      C.exec('sdk.builder.llmConfig', { preset: 'OFFLINE' });
+      C.exec('sdk.builder.llmConfig', { open: 0 });
+      // Mobile LO-RES parity & code mode lints
+      C.exec('view.lores', { on: 1 }); H.frames(2);
+      lints('sdk-builder:lores:slots-refine');
+      C.exec('sdk.builder.close'); H.frames(1);
+      const par = V.lo.parity();
+      assert.deepStrictEqual(par.missing.filter(id => /^sdk\./.test(id)), [], 'LO-RES parity: all sdk.builder.* commands covered');
+    } finally {
+      if (B) B.setLlmConfig({ endpoint: '', apiKey: '', model: '' });
+      if (B && B.state.active) B.closeBuilder();
+      if (A.room && A.room()) C.exec('room.leave');
+      C.exec('view.lores', { on: 0 }); G.setLook(look0 || 'pixel', false);
+      A.setSong(JSON.stringify(start)); H.page('studios'); H.frames(1);
+    }
+  };
   return T;
 };
 

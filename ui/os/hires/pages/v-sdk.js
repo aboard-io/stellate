@@ -1065,16 +1065,121 @@ register('canvas', {
           }
         }
         targets.push({ kind: 'grid', idx: i, key, sh, x: rx, y: ry, w: rw, h: rh });
+      } else if (sk === 'scope') {
+        const rx = Math.round(px(sh.x)), ry = Math.round(py(sh.y));
+        const rw = Math.max(36, Math.round((Number(sh.w) || 0.9) * w0));
+        const rh = Math.max(24, Math.round((Number(sh.h) || 0.25) * h0));
+        if (smooth) { G.rfill(rx, ry, rw, rh, 4, 'ink'); G.rframe(rx, ry, rw, rh, 4, 'mLine'); }
+        else { G.fill(rx, ry, rw, rh, 'g1'); G.frame(rx, ry, rw, rh, 'g4'); }
+        const lv = sdk.audioLevel ? sdk.audioLevel() : 0.35;
+        const amp = Math.max(0.14, lv) * (rh * 0.40);
+        const midY = ry + rh * 0.56;
+        const bars = clamp(Math.floor((rw - 8) / 6), 8, 28);
+        const bw = Math.max(2, Math.floor((rw - 8) / bars) - 2);
+        const tPh = now * 0.006 + beatPos * 1.4;
+        for (let bi = 0; bi < bars; ++bi) {
+          const u = bi / Math.max(1, bars - 1);
+          const env = Math.sin(u * Math.PI);
+          const wv = Math.sin(u * 11 + tPh) * 0.65 + Math.cos(u * 23 - tPh * 1.3) * 0.35;
+          const bh = Math.max(2, Math.round(Math.abs(wv) * amp * env * 2));
+          const bx = rx + 4 + Math.round(bi * ((rw - 8) / bars));
+          G.fill(bx, Math.round(midY - bh / 2), bw, bh, lv > 0.65 && bi % 3 === 0 ? 'amber' : col);
+        }
+        if (sh.label && rw >= 36) {
+          K.elide(key + '.sl', rx + 5, ry + 8, rw - 10, sdk.resolveText(sh.label) + ' ' + Math.round(lv * 100) + '%', 'amber', 'small');
+        }
+      } else if (sk === 'poly') {
+        const cx = px(sh.x), cy = py(sh.y), rad = Math.max(18, pr(sh.r || 0.22));
+        const stepsN = clamp((Number(sh.steps) || 8) | 0, 3, 16);
+        const hitsN = clamp((Number(sh.hits) || 3) | 0, 1, stepsN);
+        const stepIdx = playing ? (Math.floor((M.heardSteps ? M.heardSteps() : 0)) % stepsN) : -1;
+        const isHitNow = stepIdx >= 0 && sdk.euclidAt(stepIdx, hitsN, stepsN);
+        if (playing && stepIdx >= 0 && sdk.state.canvasCycles[key] !== stepIdx) {
+          sdk.state.canvasCycles[key] = stepIdx;
+          if (isHitNow) {
+            const tr = sh.track != null ? (sh.track | 0) : (U.track | 0);
+            const midi = sh.midi != null ? clamp(sh.midi | 0, 24, 108) : sdk.scaleMidi(0, 4);
+            sdk.playNote(tr, midi, 102, 180);
+            sdk.state.canvasFlashes[key] = now;
+          }
+        }
+        G.ring(cx, cy, rad, smooth ? 'mLine' : 'g4', 1);
+        /** @type {[number, number][]} */
+        const hitPts = [];
+        for (let s = 0; s < stepsN; ++s) {
+          const a = -Math.PI / 2 + (s / stepsN) * Math.PI * 2;
+          const vx = cx + Math.cos(a) * rad, vy = cy + Math.sin(a) * rad;
+          const on = sdk.euclidAt(s, hitsN, stepsN);
+          const head = s === stepIdx;
+          if (on) hitPts.push([vx, vy]);
+          G.disc(vx, vy, head ? 4.5 : (on ? 3.5 : 2), head ? 'white' : (on ? col : 'g5'));
+        }
+        if (hitPts.length >= 2) {
+          G.alpha(0.18 + (flash > 0 ? 0.35 : 0));
+          if (hitPts.length >= 3) G.poly(hitPts, col);
+          G.alpha(1);
+          for (let j = 0; j < hitPts.length; ++j) {
+            const p1 = hitPts[j], p2 = hitPts[(j + 1) % hitPts.length];
+            G.line(p1[0], p1[1], p2[0], p2[1], col, 1.5);
+          }
+        }
+        if (stepIdx >= 0) {
+          const ha = -Math.PI / 2 + (stepIdx / stepsN) * Math.PI * 2;
+          G.line(cx, cy, cx + Math.cos(ha) * rad, cy + Math.sin(ha) * rad, 'white', 1);
+        }
+        const lbl = (sh.label ? sdk.resolveText(sh.label) + ' ' : '') + hitsN + '/' + stepsN;
+        K.elide(key + '.pl', Math.round(cx - rad), Math.round(cy), Math.round(rad * 2), lbl, 'white', 'small', 'center');
+        targets.push({ kind: 'poly', idx: i, key, sh, cx, cy, rad });
+      } else if (sk === 'bounce') {
+        const rad = Math.max(6, pr(sh.r || 0.05));
+        let ph = sdk.state.physics[key];
+        if (!ph) {
+          ph = {
+            x: clamp(Number(sh.x ?? 0.5), 0.1, 0.9),
+            y: clamp(Number(sh.y ?? 0.3), 0.1, 0.9),
+            vx: Number(sh.vx ?? 0.32),
+            vy: Number(sh.vy ?? 0.44),
+            t: now,
+            trail: [],
+          };
+          sdk.state.physics[key] = ph;
+        }
+        const dt = clamp((now - ph.t) / 1000, 0, 0.05);
+        ph.t = now;
+        if (playing && dt > 0) {
+          ph.x += ph.vx * dt;
+          ph.y += ph.vy * dt;
+          let bounced = false;
+          if (ph.x < 0.06) { ph.x = 0.06; ph.vx = Math.abs(ph.vx); bounced = true; }
+          else if (ph.x > 0.94) { ph.x = 0.94; ph.vx = -Math.abs(ph.vx); bounced = true; }
+          if (ph.y < 0.08) { ph.y = 0.08; ph.vy = Math.abs(ph.vy); bounced = true; }
+          else if (ph.y > 0.92) { ph.y = 0.92; ph.vy = -Math.abs(ph.vy); bounced = true; }
+          if (bounced && sh.on_hit) sdk.runAction(sh.on_hit, key);
+          ph.trail.push([ph.x, ph.y]);
+          if (ph.trail.length > 10) ph.trail.shift();
+        }
+        for (let ti = 0; ti < ph.trail.length; ++ti) {
+          const pt = ph.trail[ti];
+          G.alpha((ti + 1) / (ph.trail.length + 2) * 0.45);
+          G.disc(px(pt[0]), py(pt[1]), Math.max(2, rad * 0.45), col);
+        }
+        G.alpha(1);
+        const bx = px(ph.x), by = py(ph.y);
+        if (flash > 0) G.ring(bx, by, rad + 4, 'white', 1.5);
+        G.disc(bx, by, rad, col);
+        G.ring(bx, by, rad, 'white', 1);
+        if (sh.label) K.elide(key + '.bl', Math.round(bx - rad), Math.round(by), Math.round(rad * 2), sdk.resolveText(sh.label), 'ink', 'small', 'center');
+        targets.push({ kind: 'bounce', idx: i, key, sh, cx: bx, cy: by, rad: rad + 6 });
       }
     });
     G.unclip();
 
-    // Unified hit-testing for pads, triangles, toggles, step grids, bobs, and draggable XY orbs
+    // Unified hit-testing for pads, triangles, toggles, step grids, polygons, physics balls, bobs, and draggable XY orbs
     K.region(r.x, r.y, r.w, r.h, {
       id: ctx.pfx + '.cv.rgn',
       cmd: 'keys.play',
       cursor: 'pointer',
-      tip: (props.title ? String(props.title) + ' — ' : '') + 'Click pads, toggle grid cells, or drag orbs',
+      tip: (props.title ? String(props.title) + ' — ' : '') + 'Click pads, kick physics balls, toggle grid cells, or drag orbs',
       down: (mx, my) => {
         sdk.state.canvasDrag = null;
         // 1. Prefer draggable dots first
@@ -1089,11 +1194,24 @@ register('canvas', {
             return;
           }
         }
-        // 2. Top-most interactive circle/orbit/pendulum/toggle/grid/rect/tri
+        // 2. Top-most interactive circle/orbit/pendulum/poly/bounce/toggle/grid/rect/tri
         for (let i = targets.length - 1; i >= 0; --i) {
           const t = targets[i];
           if (t.kind === 'circle' && Math.hypot(mx - (t.cx || 0), my - (t.cy || 0)) <= (t.rad || 10) + 5) {
             sdk.runAction(t.sh.on_tap || t.sh.on_hit, t.key);
+            return;
+          }
+          if (t.kind === 'poly' && Math.hypot(mx - (t.cx || 0), my - (t.cy || 0)) <= (t.rad || 20)) {
+            const tr = t.sh.track != null ? (t.sh.track | 0) : (U.track | 0);
+            const midi = t.sh.midi != null ? clamp(t.sh.midi | 0, 24, 108) : sdk.scaleMidi(0, 4);
+            sdk.playNote(tr, midi, 104, 220);
+            sdk.state.canvasFlashes[t.key] = Date.now();
+            return;
+          }
+          if (t.kind === 'bounce' && Math.hypot(mx - (t.cx || 0), my - (t.cy || 0)) <= (t.rad || 14) + 8) {
+            const ph = sdk.state.physics[t.key];
+            if (ph) { ph.vx = -ph.vx * 1.05; ph.vy = -ph.vy * 1.05; }
+            if (t.sh.on_hit) sdk.runAction(t.sh.on_hit, t.key);
             return;
           }
           if (t.kind === 'toggle' && mx >= (t.x || 0) && mx <= (t.x || 0) + (t.w || 0) && my >= (t.y || 0) && my <= (t.y || 0) + (t.h || 0)) {
@@ -1156,12 +1274,12 @@ register('canvas', {
         ],
       });
     });
-    const pads = shapes.filter((/** @type {any} */ s) => s && (s.on_tap || s.on_hit || s.shape === 'toggle'));
+    const pads = shapes.filter((/** @type {any} */ s) => s && (s.on_tap || s.on_hit || s.shape === 'toggle' || s.shape === 'poly'));
     for (let i = 0; i < Math.min(pads.length, 12); i += 4) {
       rows.push({
         row: pads.slice(i, i + 4).map((/** @type {any} */ s, /** @type {number} */ j) => ({
           btn: {
-            cmd: 'sdk.list', args: {}, label: String(s.label || ('PAD ' + (i + j + 1))).slice(0, 7), icon: null,
+            cmd: 'sdk.list', args: {}, label: String(s.label || (s.shape === 'poly' ? (s.hits + '/' + s.steps) : 'PAD ' + (i + j + 1))).slice(0, 7), icon: null,
             col: s.color || 'amber', ink: 'ink',
             on: s.shape === 'toggle' ? !!sdk.getVar(String(s.key || ''), false) : false,
             click: () => {
@@ -1170,6 +1288,8 @@ register('canvas', {
                 const next = !sdk.getVar(k, false);
                 sdk.setVar(k, next);
                 if (next && s.on_tap) sdk.runAction(s.on_tap, ctx.pfx + '.lo.' + (i + j));
+              } else if (s.shape === 'poly') {
+                sdk.playNote(s.track != null ? (s.track | 0) : (U.track | 0), clamp((s.midi | 0) || 60, 24, 108), 102, 200);
               } else {
                 sdk.runAction(s.on_tap || s.on_hit, ctx.pfx + '.lo.' + (i + j));
               }

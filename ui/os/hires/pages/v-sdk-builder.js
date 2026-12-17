@@ -210,8 +210,8 @@ function drawCanvas(B, cv) {
     const isHover = !st.drag && K.mouse.x >= br.x && K.mouse.x < br.x + br.w && K.mouse.y >= br.y && K.mouse.y < br.y + br.h;
     if (sel) G.frame(br.x, br.y, br.w, br.h, 'amber', 2);
     else if (isHover) G.frame(br.x, br.y, br.w, br.h, 'mB', 1);
-    // Top-right type tag pill on selected or hovered box
-    if (sel || isHover) {
+    // Top-right type tag pill on selected or hovered panel (skip on thin single-row bars so buttons stay legible)
+    if ((sel || isHover) && br.h >= 36) {
       const innerNode = box.node.kind === 'panel' && box.node.body ? box.node.body : box.node;
       const tag = B.labelOf(innerNode).slice(0, 12);
       const tw = Math.min(br.w - 8, Math.max(44, Math.ceil(G.tw(tag, 'small')) + 10));
@@ -297,9 +297,172 @@ function drawInspector(B, ins) {
   const isPanel = node && node.kind === 'panel';
   const leaf = isPanel && node.body ? node.body : node;
   const kind = leaf ? String(leaf.kind || 'widget') : 'widget';
-  const inner = K.Panel(ins.x, ins.y, ins.w, ins.h, 'TYPED INSPECTOR', { own: 'amber' });
+  const inner = K.Panel(ins.x, ins.y, ins.w, ins.h, 'INSPECTOR', { own: 'amber' });
   const ix = inner.x, iw = inner.w, maxY = inner.y + inner.h;
   let yy = inner.y;
+
+  // Inspector Tab Switcher: WIDGET | SOUND & FX
+  const tabCols = K.cols(ix, iw, ['1fr', '1fr'], 3);
+  K.button('sb.ins.tw', tabCols[0][0], yy, tabCols[0][1], K.H, {
+    cmd: 'sdk.builder', args: {}, label: 'WIDGET', icon: null, on: st.insTab !== 'cartridge',
+    col: st.insTab !== 'cartridge' ? 'amber' : undefined, ink: st.insTab !== 'cartridge' ? 'ink' : undefined, font: 'small',
+    click: () => { st.insTab = 'widget'; },
+  });
+  const fxCount = (st.voices ? st.voices.length : 0) + (st.effects ? st.effects.length : 0);
+  K.button('sb.ins.tc', tabCols[1][0], yy, tabCols[1][1], K.H, {
+    cmd: 'sdk.builder', args: {}, label: fxCount ? 'SOUND(' + fxCount + ')' : 'SOUND & FX', icon: null, on: st.insTab === 'cartridge',
+    col: st.insTab === 'cartridge' ? 'amber' : undefined, ink: st.insTab === 'cartridge' ? 'ink' : undefined, font: 'small',
+    click: () => { st.insTab = 'cartridge'; },
+  });
+  yy += K.ROW + 2;
+
+  if (st.insTab === 'cartridge') {
+    const syncSound = () => {
+      B.syncCodeFromTree();
+      if (AA.sdk && AA.sdk.setBindings) AA.sdk.setBindings({ keys: st.keys, midi_cc: st.midi_cc });
+      if (AA.sdk && AA.sdk.applyCartridgeSound) void AA.sdk.applyCartridgeSound({ track: U.track | 0, voices: st.voices, effects: st.effects });
+    };
+    const v0 = st.voices[0];
+    // 1. Embedded Voice Patch
+    K.elide('sb.car.vl', ix, yy + 6, iw, 'EMBEDDED VOICE (voice_patch)', 'g6', 'small');
+    yy += 13;
+    if (!v0) {
+      K.button('sb.car.vadd', ix, yy, iw, K.H, {
+        cmd: 'sdk.builder', args: {}, label: '+ ADD TRACK 2 VOICE', icon: null, primary: true, font: 'small',
+        click: () => { st.voices.push({ track: 1, preset: '', cutoff: 0.56, res: 0.42, drive: 0.28, space: 0.64 }); syncSound(); },
+      });
+      yy += K.ROW + 4;
+    } else {
+      const vpCols = K.cols(ix, iw, ['1fr', 38], 3);
+      K.button('sb.car.vt', vpCols[0][0], yy, vpCols[0][1], K.H, {
+        cmd: 'sdk.builder', args: {}, label: 'TRACK ' + ((v0.track | 0) + 1) + ' VOICE', icon: null, on: true, col: 'mB', font: 'small',
+        click: () => { v0.track = ((v0.track | 0) + 1) % Math.max(1, M.song.tracks.length); syncSound(); },
+      });
+      K.button('sb.car.vdel', vpCols[1][0], yy, vpCols[1][1], K.H, {
+        cmd: 'sdk.builder', args: {}, label: 'OFF', icon: null, col: 'rec', font: 'small',
+        click: () => { st.voices.length = 0; syncSound(); },
+      });
+      yy += K.ROW + 2;
+      /** @type {[string, string][]} */
+      const vKnobs = [['cutoff', 'CUT'], ['res', 'RES'], ['drive', 'DRV'], ['space', 'SPC']];
+      const vkCols = K.cols(ix, iw, vKnobs.map(() => '1fr'), 2);
+      vKnobs.forEach(([k, lbl], i) => {
+        const cur = Math.round(clamp(Number(v0[k] ?? 0.5), 0, 1) * 100);
+        K.button('sb.car.vk' + i, vkCols[i][0], yy, vkCols[i][1], K.H, {
+          cmd: 'sdk.builder', args: {}, label: lbl + ' ' + cur, icon: null, font: 'small',
+          tip: 'Click to step ' + k + ' (0..100%)',
+          click: () => { v0[k] = Number((((Math.round((Number(v0[k] ?? 0.5) * 100) / 20) + 1) % 6) * 0.2).toFixed(2)); syncSound(); },
+        });
+      });
+      yy += K.ROW + 4;
+    }
+
+    // 2. Embedded DSP-88 Insert FX
+    if (yy + K.ROW * 2 + 14 <= maxY) {
+      K.elide('sb.car.fl', ix, yy + 6, iw, 'INSERT FX (effect_insert)', 'g6', 'small');
+      yy += 13;
+      const fxChoices = ['OFF', 'TAPE', 'PING-PONG', 'VINYL', 'DRIVE', 'CRUSHER', 'VHS', 'FLANGER', 'TRANCE GATE'];
+      const curFx = st.effects[0] ? String(st.effects[0].type || 'TAPE').toUpperCase() : 'OFF';
+      const fIdx = Math.max(0, fxChoices.indexOf(curFx));
+      const fCols = K.cols(ix, iw, ['1fr', 56], 3);
+      K.button('sb.car.fx', fCols[0][0], yy, fCols[0][1], K.H, {
+        cmd: 'sdk.builder', args: {}, label: curFx, icon: null, on: curFx !== 'OFF',
+        col: curFx !== 'OFF' ? 'amber' : undefined, ink: curFx !== 'OFF' ? 'ink' : undefined, font: 'small',
+        click: () => {
+          const next = fxChoices[(fIdx + 1) % fxChoices.length];
+          if (next === 'OFF') st.effects.length = 0;
+          else st.effects = [{ track: v0 ? (v0.track | 0) : 1, type: next, mix: 58, params: [55, 55, 45, 50] }];
+          syncSound();
+        },
+      });
+      const mixVal = st.effects[0] ? (st.effects[0].mix | 0) : 0;
+      K.button('sb.car.fxm', fCols[1][0], yy, fCols[1][1], K.H, {
+        cmd: 'sdk.builder', args: {}, label: 'MIX ' + mixVal, icon: null, font: 'small',
+        click: () => {
+          if (!st.effects[0]) st.effects = [{ track: 1, type: 'TAPE', mix: 60, params: [55, 55, 45, 50] }];
+          else st.effects[0].mix = ((st.effects[0].mix | 0) + 20) % 100 || 20;
+          syncSound();
+        },
+      });
+      yy += K.ROW + 4;
+    }
+
+    // 3. Reactive & Generative Hooks
+    if (yy + K.ROW + 14 <= maxY) {
+      K.elide('sb.car.rl', ix, yy + 6, iw, 'REACTIONS & GENERATORS', 'g6', 'small');
+      yy += 13;
+      const hasCh = st.reactions.some((/** @type {any} */ r) => r && r.on === 'chord');
+      const hasEu = st.reactions.some((/** @type {any} */ r) => r && r.do === 'euclid');
+      const rCols = K.cols(ix, iw, ['1fr', '1fr'], 3);
+      K.button('sb.car.rch', rCols[0][0], yy, rCols[0][1], K.H, {
+        cmd: 'sdk.builder', args: {}, label: hasCh ? 'CHORD ON' : '+ CHORD', icon: null, on: hasCh,
+        col: hasCh ? 'play' : undefined, ink: hasCh ? 'ink' : undefined, font: 'small',
+        click: () => {
+          if (hasCh) st.reactions = st.reactions.filter((/** @type {any} */ r) => !r || r.on !== 'chord');
+          else st.reactions.push({ on: 'chord', match: 'minor', target: { track: 1, param: 'send', label: 'SPACE' }, value: 0.8 });
+          syncSound();
+        },
+      });
+      K.button('sb.car.reu', rCols[1][0], yy, rCols[1][1], K.H, {
+        cmd: 'sdk.builder', args: {}, label: hasEu ? 'EUCLID ON' : '+ EUCLID', icon: null, on: hasEu,
+        col: hasEu ? 'play' : undefined, ink: hasEu ? 'ink' : undefined, font: 'small',
+        click: () => {
+          if (hasEu) st.reactions = st.reactions.filter((/** @type {any} */ r) => !r || r.do !== 'euclid');
+          else st.reactions.push({ on: 'beat', every: 0.25, do: 'euclid', hits: 5, steps: 16, track: 0, midi: 36, vel: 108 });
+          syncSound();
+        },
+      });
+      yy += K.ROW + 4;
+    }
+
+    // 4. Hardware QWERTY & MIDI CC Bindings
+    if (yy + K.ROW + 14 <= maxY) {
+      K.elide('sb.car.hl', ix, yy + 6, iw, 'QWERTY & MIDI CC', 'g6', 'small');
+      yy += 13;
+      const hasK = st.keys && st.keys.length > 0;
+      const hasCC = st.midi_cc && st.midi_cc.length > 0;
+      const hCols = K.cols(ix, iw, ['1fr', '1fr'], 3);
+      K.button('sb.car.hk', hCols[0][0], yy, hCols[0][1], K.H, {
+        cmd: 'sdk.builder', args: {}, label: hasK ? 'KEYS A-G' : '+ KEYS', icon: null, on: hasK,
+        col: hasK ? 'mB' : undefined, font: 'small',
+        click: () => {
+          if (hasK) st.keys = [];
+          else st.keys = [
+            { key: 'a', action: { do: 'scale_note', track: 1, degree: 0, oct: 4, vel: 100 } },
+            { key: 's', action: { do: 'scale_note', track: 1, degree: 2, oct: 4, vel: 100 } },
+            { key: 'd', action: { do: 'scale_note', track: 1, degree: 4, oct: 4, vel: 100 } },
+            { key: 'f', action: { do: 'scale_note', track: 1, degree: 6, oct: 4, vel: 98 } },
+          ];
+          syncSound();
+        },
+      });
+      K.button('sb.car.hcc', hCols[1][0], yy, hCols[1][1], K.H, {
+        cmd: 'sdk.builder', args: {}, label: hasCC ? 'CC 74/91' : '+ MIDI CC', icon: null, on: hasCC,
+        col: hasCC ? 'mB' : undefined, font: 'small',
+        click: () => {
+          if (hasCC) st.midi_cc = [];
+          else st.midi_cc = [
+            { cc: 74, target: { track: 1, param: 'cutoff', label: 'FILTER' } },
+            { cc: 91, target: { track: 1, param: 'send', label: 'SPACE' } },
+          ];
+          syncSound();
+        },
+      });
+      yy += K.ROW + 4;
+    }
+
+    // Audition button at bottom
+    if (yy + K.H <= maxY) {
+      K.button('sb.car.aud', ix, maxY - K.H, iw, K.H, {
+        cmd: 'sdk.builder', args: {}, label: 'AUDITION CARTRIDGE', icon: null, primary: true, font: 'small',
+        click: () => {
+          syncSound();
+          if (AA.sdk && AA.sdk.runAction) AA.sdk.runAction({ do: 'chord', track: v0 ? (v0.track | 0) : 1, notes: [60, 64, 67, 71], vel: 98 });
+        },
+      });
+    }
+    return;
+  }
 
   // Type badge
   G.fill(ix, yy, iw, K.H, G.look === 'smooth' ? 'mCard' : 'ink');
@@ -497,12 +660,12 @@ function drawCodePlayground(B, body) {
   const left = { x: cols[0][0], y: body.y, w: cols[0][1], h: body.h };
   const right = { x: cols[1][0], y: body.y, w: cols[1][1], h: body.h };
 
-  // LEFT: Live SPL Playground Editor + Describe-a-Studio Bar + Auto-Fix + Prompt + Paste + Diagnostics
-  const inner = K.Panel(left.x, left.y, left.w, left.h, 'SPL PLAYGROUND · ' + st.title.slice(0, 18), { own: 'amber' });
+  // LEFT: Live SPL Playground Editor + Describe/Refine Bar + A/B/C Slots + Inline LLM Setup + Diagnostics
+  const inner = K.Panel(left.x, left.y, left.w, left.h, 'SPL PLAYGROUND · ' + st.title.slice(0, 16), { own: 'amber' });
   const ix = inner.x, iy = inner.y, iw = inner.w, ih = inner.h;
 
-  // Row 0: Natural-language "Describe a Studio" Live Generator Bar
-  const genCols = K.cols(ix, iw, ['1fr', 56], 4);
+  // Row 0: Natural-language "Describe / Refine a Studio" Bar
+  const genCols = K.cols(ix, iw, ['1fr', 44, 52], 3);
   K.textField('sb.code.idea', genCols[0][0], iy, genCols[0][1], K.H, {
     cmd: 'sdk.builder.generate',
     upper: false,
@@ -510,24 +673,28 @@ function drawCodePlayground(B, body) {
     elide: true,
     max: 140,
     font: 'small',
-    placeholder: 'Describe a studio (dub tonnetz, tape, mixer)…',
-    tip: 'Describe any studio in plain English — press Enter or GEN to build live SPL',
+    placeholder: 'Describe or refine (add tape, mixer, scope)…',
+    tip: 'Describe a studio from scratch (NEW) or mutate the current studio (REFINE)',
     get: () => st.idea || '',
     set: (/** @type {string} */ v) => { st.idea = v; C.exec('sdk.builder.generate', { idea: v }); },
   });
   K.button('sb.code.gen', genCols[1][0], iy, genCols[1][1], K.H, {
-    cmd: 'sdk.builder.generate', args: {}, label: st.genBusy ? '...' : 'GEN', icon: null, primary: true, font: 'small',
+    cmd: 'sdk.builder.generate', args: {}, label: st.genBusy ? '...' : 'NEW', icon: null, primary: true, font: 'small',
+  });
+  K.button('sb.code.refine', genCols[2][0], iy, genCols[2][1], K.H, {
+    cmd: 'sdk.builder.refine', args: {}, label: 'REFINE', icon: null, font: 'small',
   });
 
-  // Row 1: APPLY / AUTO-FIX / PROMPT / PASTE
+  // Row 1: APPLY / AUTO-FIX / PROMPT / PASTE / LLM
   const actY = iy + K.H + 4;
-  const actCols = K.cols(ix, iw, ['1fr', '1fr', '1fr', '1fr'], 4);
+  const actCols = K.cols(ix, iw, ['1fr', '1fr', '1fr', '1fr', '1fr'], 3);
   const hasIssues = st.codeIssues && st.codeIssues.length > 0;
+  const llmCfg = B.getLlmConfig();
   K.button('sb.code.apply', actCols[0][0], actY, actCols[0][1], K.H, {
     cmd: 'sdk.builder.codeApply', args: {}, label: 'APPLY', icon: null, primary: true, font: 'small',
   });
   K.button('sb.code.fix', actCols[1][0], actY, actCols[1][1], K.H, {
-    cmd: 'sdk.builder.autofix', args: {}, label: hasIssues ? 'FIX (' + st.codeIssues.length + ')' : 'AUTO-FIX', icon: null,
+    cmd: 'sdk.builder.autofix', args: {}, label: hasIssues ? 'FIX(' + st.codeIssues.length + ')' : 'FIX', icon: null,
     col: hasIssues ? 'amber' : undefined, ink: hasIssues ? 'ink' : undefined, on: hasIssues, font: 'small',
   });
   K.button('sb.code.prompt', actCols[2][0], actY, actCols[2][1], K.H, {
@@ -536,21 +703,80 @@ function drawCodePlayground(B, body) {
   K.button('sb.code.paste', actCols[3][0], actY, actCols[3][1], K.H, {
     cmd: 'sdk.builder.paste', args: {}, label: 'PASTE', icon: null, font: 'small',
   });
+  K.button('sb.code.llm', actCols[4][0], actY, actCols[4][1], K.H, {
+    cmd: 'sdk.builder.llmConfig', args: { open: st.llmOpen ? 0 : 1 }, label: llmCfg.endpoint ? 'LLM*' : 'LLM', icon: null,
+    on: !!st.llmOpen || !!llmCfg.endpoint, col: st.llmOpen ? 'amber' : (llmCfg.endpoint ? 'play' : undefined),
+    ink: st.llmOpen ? 'ink' : undefined, font: 'small',
+  });
 
-  // Row 2: Quick Prototype Starter Row
-  const starters = ['TONNETZ', 'PENDULUM', 'HARMONY', 'CHIP', 'STAGE'];
-  const stCols = K.cols(ix, iw, starters.map(() => '1fr'), 3);
+  // Row 2: A/B/C Live Prototype Slots + Quick Starters
   const row2y = actY + K.H + 4;
-  starters.forEach((name, i) => {
-    const on = st.title.includes(name);
-    K.button('sb.code.st' + i, stCols[i][0], row2y, stCols[i][1], K.H, {
-      cmd: 'sdk.builder.template', args: { name }, label: name.slice(0, 7), icon: null, on,
+  const r2Cols = K.cols(ix, iw, [26, 26, 26, '1fr', '1fr', '1fr'], 3);
+  ['A', 'B', 'C'].forEach((tag, i) => {
+    const on = st.slot === i;
+    const filled = !!st.slots[i];
+    K.button('sb.code.slot' + i, r2Cols[i][0], row2y, r2Cols[i][1], K.H, {
+      cmd: 'sdk.builder.slot', args: { slot: i }, label: filled ? tag : tag + '+', icon: null, on,
+      col: on ? 'amber' : undefined, ink: on ? 'ink' : undefined, font: 'small',
+    });
+  });
+  [{ name: 'TONNETZ', label: 'TONNETZ' }, { name: 'PENDULUM', label: 'CLOCK' }, { name: 'STAGE', label: 'STAGE' }].forEach((stItem, i) => {
+    const on = st.title.includes(stItem.name);
+    K.button('sb.code.st' + i, r2Cols[3 + i][0], row2y, r2Cols[3 + i][1], K.H, {
+      cmd: 'sdk.builder.template', args: { name: stItem.name }, label: stItem.label, icon: null, on,
       col: on ? 'mB' : undefined, font: 'small',
     });
   });
 
+  // Optional Inline BYOK / Local Ollama LLM Setup Drawer
+  let edY = row2y + K.H + 5;
+  if (st.llmOpen) {
+    const boxH = 14 + (K.H + 4) * 3 + 6;
+    const smoothBox = G.look === 'smooth';
+    if (smoothBox) { G.rfill(ix, edY, iw, boxH, 4, 'mCard'); G.rframe(ix, edY, iw, boxH, 4, 'amber'); }
+    else { G.fill(ix, edY, iw, boxH, 'g2'); G.frame(ix, edY, iw, boxH, 'amber'); }
+    const lx = ix + 4, lw = iw - 8;
+    let ly = edY + 3;
+    // Presets row
+    const pNames = ['OFFLINE', 'OLLAMA', 'OPENAI', 'GEMINI'];
+    const pCols = K.cols(lx, lw, pNames.map(() => '1fr'), 3);
+    pNames.forEach((pn, i) => {
+      const pObj = B.LLM_PRESETS[pn];
+      const active = pn === 'OFFLINE' ? !llmCfg.endpoint : llmCfg.endpoint === pObj.endpoint;
+      K.button('sb.llm.p' + i, pCols[i][0], ly, pCols[i][1], K.H, {
+        cmd: 'sdk.builder.llmConfig', args: { preset: pn }, label: pn, icon: null, on: active,
+        col: active ? 'amber' : undefined, ink: active ? 'ink' : undefined, font: 'small',
+      });
+    });
+    ly += K.H + 4;
+    // Endpoint URL field
+    const uCols = K.cols(lx, lw, [36, '1fr'], 4);
+    K.elide('sb.llm.ul', uCols[0][0], ly + (K.H >> 1), uCols[0][1], 'URL', 'g6', 'small');
+    K.textField('sb.llm.url', uCols[1][0], ly, uCols[1][1], K.H, {
+      cmd: 'sdk.builder.llmConfig', upper: false, allowEmpty: true, elide: true, max: 180, font: 'small',
+      placeholder: 'http://localhost:11434/v1/chat/completions',
+      get: () => B.getLlmConfig().endpoint,
+      set: (/** @type {string} */ v) => C.exec('sdk.builder.llmConfig', { endpoint: v }),
+    });
+    ly += K.H + 4;
+    // Model + API Key row
+    const mkCols = K.cols(lx, lw, ['1fr', '1fr'], 4);
+    K.textField('sb.llm.model', mkCols[0][0], ly, mkCols[0][1], K.H, {
+      cmd: 'sdk.builder.llmConfig', upper: false, allowEmpty: true, elide: true, max: 64, font: 'small',
+      placeholder: 'model (qwen2.5-coder)',
+      get: () => B.getLlmConfig().model,
+      set: (/** @type {string} */ v) => C.exec('sdk.builder.llmConfig', { model: v }),
+    });
+    K.textField('sb.llm.key', mkCols[1][0], ly, mkCols[1][1], K.H, {
+      cmd: 'sdk.builder.llmConfig', upper: false, allowEmpty: true, elide: true, max: 120, font: 'small',
+      placeholder: 'API key (blank for Ollama)',
+      get: () => B.getLlmConfig().apiKey ? '••••••••' : '',
+      set: (/** @type {string} */ v) => { if (!/^•+$/.test(v)) C.exec('sdk.builder.llmConfig', { apiKey: v }); },
+    });
+    edY += boxH + 4;
+  }
+
   // Multiline SPL code editor
-  const edY = row2y + K.H + 5;
   const diagH = 26;
   const edH = Math.max(48, iy + ih - edY - diagH - 4);
   K.textArea('sb.code.ed', ix, edY, iw, edH, {
@@ -572,16 +798,17 @@ function drawCodePlayground(B, body) {
   const diagInk = ok ? 'play' : (st.codeError ? 'white' : 'ink');
   if (smooth) { G.rfill(ix, dy, iw, diagH, 4, diagBg); G.rframe(ix, dy, iw, diagH, 4, ok ? 'play' : diagBg); }
   else { G.fill(ix, dy, iw, diagH, diagBg); G.frame(ix, dy, iw, diagH, ok ? 'play' : 'ink'); }
-  const okTag = st.genSource === 'llm' ? 'OK · LLM GENERATED · LIVE SYNCED'
-    : st.genSource === 'offline' ? 'OK · GENERATED CARTRIDGE · LIVE SYNCED'
-    : 'OK · 0 ERRORS · LIVE PREVIEW SYNCED';
+  const slotTag = 'SLOT ' + ['A', 'B', 'C'][st.slot] + ' · ';
+  const okTag = st.genSource === 'llm' ? slotTag + 'OK · LLM · LIVE SYNCED'
+    : st.genSource === 'offline' ? slotTag + 'OK · CARTRIDGE · LIVE SYNCED'
+    : slotTag + 'OK · 0 ERRORS · LIVE SYNCED';
   const msg = st.codeError
     ? 'ERR: ' + st.codeError
     : (hasIssues ? '! ' + st.codeIssues[0].path + ': ' + st.codeIssues[0].message : okTag);
   K.elide('sb.code.diag', ix + 6, dy + (diagH >> 1), iw - 12, msg, diagInk, 'small');
 
   // RIGHT: Live interactive studio preview
-  const livePanel = K.Panel(right.x, right.y, right.w, right.h, 'LIVE PREVIEW · PLAYABLE', { own: 'play' });
+  const livePanel = K.Panel(right.x, right.y, right.w, right.h, 'LIVE PREVIEW · SLOT ' + ['A', 'B', 'C'][st.slot], { own: 'play' });
   if (VV.SDK && VV.SDK.renderNode) {
     VV.SDK.renderNode(st.tree, { x: livePanel.x, y: livePanel.y, w: livePanel.w, h: livePanel.h }, { id: 'builder-code', pfx: 'sbc' });
   }

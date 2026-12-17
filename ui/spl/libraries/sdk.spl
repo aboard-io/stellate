@@ -349,3 +349,28 @@ end
 def effect_spl(track, title, code)
   return {track: track, title: title, spl: code}
 end
+
+# ---- Audio-Reactive & Procedural Canvas Primitives
+
+def audio_scope(x, y, w, h, color, label)
+  return {shape: "scope", x: x, y: y, w: w, h: h, color: color, label: label}
+end
+
+def euclid_poly(cx, cy, r, steps, hits, track, midi, color, label)
+  return {shape: "poly", x: cx, y: cy, r: r, steps: steps, hits: hits, track: track, midi: midi, color: color, label: label}
+end
+
+def bounce_ball(x, y, r, vx, vy, label, color, on_hit)
+  return {shape: "bounce", x: x, y: y, r: r, vx: vx, vy: vy, label: label, color: color, on_hit: on_hit}
+end
+
+# ---- Hardware QWERTY & MIDI CC Bindings
+
+def on_key(key, action)
+  return {key: key, action: action}
+end
+
+def on_cc(cc, target)
+  return {cc: cc, target: target}
+end
+

@@ -819,6 +819,10 @@ window.addEventListener('keydown', e => {
     if (!e.repeat) C.exec('design.signal',{n:60+U.oct*12+QW.indexOf(k)});
     e.preventDefault(); return;
   }
+  const sdk = /** @type {any} */ (window.S88App).sdk;
+  if (!e.metaKey && !e.ctrlKey && !e.altKey && sdk && sdk.handleKey && sdk.handleKey(k === ' ' ? 'space' : k)) {
+    e.preventDefault(); return;
+  }
   if (C.key(e)) e.preventDefault();
 });
 // text pasted into the field being typed in (a lyric pasted into LYRIC; the typing textarea's own paste comes first)

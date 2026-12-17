@@ -79,6 +79,12 @@ const state = {
   canvasDrag: null,
   /** @type {Record<string, any>} */
   vars: {},
+  /** @type {Record<string, { x: number, y: number, vx: number, vy: number, t: number, trail: [number, number][] }>} */
+  physics: {},
+  /** @type {{ key: string, action: any }[]} */
+  keyBindings: [],
+  /** @type {{ cc: number, target: any }[]} */
+  ccBindings: [],
   lastKey: -1,
   lastKeyAt: 0,
   playedCount: 0,
@@ -87,6 +93,26 @@ const state = {
   lastSpecText: '',
   lastShareUrl: '',
 };
+
+/** Live normalized audio energy 0..1 from audio meter or musical clock pulse */
+function audioLevel() {
+  const m = /** @type {any} */ (M);
+  if (m && typeof m.peak === 'function') {
+    const p = Number(m.peak());
+    if (Number.isFinite(p) && p > 0) return clamp(p, 0, 1);
+  }
+  if (m && m.meter && typeof m.meter.l === 'number') {
+    const lv = Math.max(Math.abs(m.meter.l), Math.abs(m.meter.r || 0));
+    if (lv > 0.001) return clamp(lv, 0, 1);
+  }
+  const age = Date.now() - (state.lastKeyAt || 0);
+  const noteHit = age >= 0 && age < 450 ? (1 - age / 450) * 0.85 : 0;
+  if (m && m.playing && M.heardSteps) {
+    const ph = (M.heardSteps() % 4) / 4;
+    return clamp(Math.max(noteHit, 0.25 + 0.55 * Math.exp(-ph * 4.5)), 0, 1);
+  }
+  return clamp(noteHit, 0, 1);
+}
 
 /** Read/write declarative studio local state @param {string} key @param {any} [def] */
 function getVar(key, def) {
@@ -117,7 +143,7 @@ function targetKey(target) {
   return 'track:' + (target.track | 0) + ':' + p + ':' + (target.k | 0);
 }
 
-/** Resolve live song & studio state tokens inside SDK text strings @param {unknown} raw */
+/** Resolve live song, audio telemetry, and studio state tokens inside SDK text strings @param {unknown} raw */
 function resolveText(raw) {
   const s = /** @type {any} */ (M.song || {});
   const tr = (s.tracks && s.tracks[U.track]) || { name: 'TRACK 1' };
@@ -126,6 +152,11 @@ function resolveText(raw) {
   const ch = pr && pr.chords && pr.chords[ci];
   const chName = ch && window.S88Chords ? window.S88Chords.name(ch, s) : 'I';
   const keyName = (M.NOTE_NAMES && M.NOTE_NAMES[(s.key | 0) % 12]) || 'C';
+  const steps = M.heardSteps ? M.heardSteps() : 0;
+  const beatNum = (Math.floor(steps / 4) % 4) + 1;
+  const barNum = Math.floor(steps / 16) + 1;
+  const rmsPct = Math.round(audioLevel() * 100);
+  const midiStr = state.lastKey >= 0 && M.noteName ? M.noteName(state.lastKey) : '--';
   return String(raw == null ? '' : raw)
     .replace(/\{song\}/g, String(s.name || 'UNTITLED'))
     .replace(/\{bpm\}/g, String(Math.round(s.bpm || 120)))
@@ -133,6 +164,10 @@ function resolveText(raw) {
     .replace(/\{scale\}/g, String(s.scale || 'MAJOR'))
     .replace(/\{track\}/g, String(tr.name || 'TRACK'))
     .replace(/\{chord\}/g, chName)
+    .replace(/\{beat\}/g, String(beatNum))
+    .replace(/\{bar\}/g, String(barNum))
+    .replace(/\{rms\}/g, rmsPct + '%')
+    .replace(/\{midi\}/g, midiStr)
     .replace(/\{state\.([a-zA-Z0-9_]+)\}/g, (_, k) => {
       const v = getVar(k, '');
       return v == null ? '' : String(v);
@@ -359,7 +394,7 @@ const SEMANTIC_ALIASES = {
   filter: 'cutoff', filter_cutoff: 'cutoff', resonance: 'res', volume: 'level', reverb: 'send', delay: 'send', tempo: 'bpm',
 };
 
-const VALID_SHAPES = ['line', 'ring', 'text', 'circle', 'rect', 'tri', 'dot', 'orbit', 'pendulum', 'toggle', 'grid'];
+const VALID_SHAPES = ['line', 'ring', 'text', 'circle', 'rect', 'tri', 'dot', 'orbit', 'pendulum', 'toggle', 'grid', 'scope', 'poly', 'bounce'];
 
 /** Find closest matching valid identifier @param {string} raw @param {string[]} list */
 function closestMatch(raw, list) {
@@ -517,6 +552,17 @@ function validateSpec(spec) {
       errors.push({ path: 'effect[' + i + '].type', message: 'unknown insert effect "' + raw + '"' + (hint ? ' — did you mean "' + hint + '"?' : ''), fix: hint || 'TAPE', bad: raw });
     }
   });
+  if (Array.isArray(spec.keys)) {
+    spec.keys.forEach((/** @type {any} */ kb, /** @type {number} */ i) => {
+      if (!kb || !kb.key || !kb.action) errors.push({ path: 'keys[' + i + ']', message: 'key binding must be on_key(key, action)' });
+    });
+  }
+  if (Array.isArray(spec.midi_cc)) {
+    spec.midi_cc.forEach((/** @type {any} */ cb, /** @type {number} */ i) => {
+      if (!cb || cb.cc == null || !cb.target) errors.push({ path: 'midi_cc[' + i + ']', message: 'MIDI CC binding must be on_cc(cc_0_127, target)' });
+      else validateTarget(cb.target, 'midi_cc[' + i + '].target', errors);
+    });
+  }
   return { ok: errors.length === 0, errors };
 }
 
@@ -928,9 +974,15 @@ function llmSpec() {
     '- draw_line(x1, y1, x2, y2, color) | draw_ring(cx, cy, r, color) | draw_text(x, y, text, color)',
     '- drag_dot(x_target, y_target, label, color)',
     '- orbit_dot(cx, cy, r, period_beats, label, color, on_hit) | pendulum_arm(cx, cy, arm, period_beats, label, color, on_hit)',
+    '- Audio-Reactive & Procedural: audio_scope(x, y, w, h, color, label), euclid_poly(cx, cy, r, steps, hits, track, midi, color, label), bounce_ball(x, y, r, vx, vy, label, color, on_hit)',
+    '- Live Telemetry Tokens (usable in panel/text labels): {song}, {bpm}, {key}, {scale}, {track}, {chord}, {beat}, {bar}, {rms}, {midi}, {state.key}',
     'Perform Actions: act_note(track, midi, vel), act_scale(track, deg, oct, vel), act_chord(track, [m1, m2, m3], vel), act_param(target, val), act_cmd(cmd, args), act_all([a1, a2])',
     'Studio State (declare state: { key: val } on room; interpolate with {state.key}): act_set(key, val), act_toggle(key), act_cycle(key, [v0, v1])',
     'Undo-Safe Song-Writing Actions: act_write_note(track, step, midi, dur, vel), act_write_chord(prog, degree, quality), act_write_auto(target, bar, val, curve), act_clear_pat(track), act_commit_grid(key, track, notes), act_evolve_grid(key, rows, cols)',
+    '',
+    '## Hardware QWERTY & MIDI CC Bindings (Optional room fields)',
+    '- keys: [on_key("a", act_chord(1, [60, 64, 67], 100)), on_key("space", act_toggle("throw"))]',
+    '- midi_cc: [on_cc(74, track_knob(1, "cutoff", "FILTER")), on_cc(91, track_knob(1, "send", "SPACE"))]',
     '',
     '## All-in-One Instrument & Effect Cartridges (Optional room fields)',
     '- voice: voice_patch(track, preset_or_empty, cutoff_0_1, res_0_1, drive_0_1, space_0_1) | voice_spl(track, title, dsp_spl_code)',
@@ -1082,6 +1134,55 @@ function decodeFloppy(bytes) {
   return null;
 }
 
+/** Load QWERTY key & MIDI CC bindings from an SDK room spec @param {any} room */
+function setBindings(room) {
+  state.keyBindings = (room && Array.isArray(room.keys))
+    ? room.keys.filter((/** @type {any} */ k) => k && k.key && k.action).map((/** @type {any} */ k) => ({ key: String(k.key).toLowerCase(), action: k.action }))
+    : [];
+  state.ccBindings = (room && Array.isArray(room.midi_cc))
+    ? room.midi_cc.filter((/** @type {any} */ c) => c && c.cc != null && c.target).map((/** @type {any} */ c) => ({ cc: clamp(c.cc | 0, 0, 127), target: c.target }))
+    : [];
+}
+
+/** Dispatch a QWERTY key press to the active SDK studio's on_key bindings @param {string} keyName @returns {boolean} */
+function handleKey(keyName) {
+  const inRoom = !!(A.room && A.room() && /** @type {any} */ (A.room()).surface === 'sdk');
+  const inLiveBuilder = !!(AA.sdkBuilder && AA.sdkBuilder.state.active && AA.sdkBuilder.state.mode === 'live');
+  if (!inRoom && !inLiveBuilder) return false;
+  if (!state.keyBindings.length) return false;
+  const k = String(keyName || '').toLowerCase();
+  const hit = state.keyBindings.find(b => b.key === k);
+  if (!hit) return false;
+  runAction(hit.action, 'key.' + k);
+  return true;
+}
+
+/** Dispatch a MIDI CC message (0..127) to the active SDK studio's on_cc bindings @param {number} cc @param {number} val0_127 @returns {number} */
+function handleMidiCC(cc, val0_127) {
+  if (!hasActiveSdk() || !state.ccBindings.length) return 0;
+  const norm = clamp(Number(val0_127) / 127, 0, 1);
+  let fired = 0;
+  for (const b of state.ccBindings) {
+    if (b.cc === (cc | 0)) {
+      paramApply(b.target, norm);
+      fired++;
+    }
+  }
+  return fired;
+}
+
+// Intercept incoming MIDI CC messages cleanly so Web MIDI & host MIDI controllers drive SPL studios live
+const mAny = /** @type {any} */ (M);
+if (mAny && typeof mAny.midi === 'function' && !mAny.midi._s88SdkWrapped) {
+  const origMidi = mAny.midi.bind(mAny);
+  const wrapped = (/** @type {number} */ s, /** @type {number} */ d1, /** @type {number} */ d2) => {
+    if ((s & 0xF0) === 0xB0) handleMidiCC(d1 | 0, d2 | 0);
+    return origMidi(s, d1, d2);
+  };
+  /** @type {any} */ (wrapped)._s88SdkWrapped = true;
+  mAny.midi = wrapped;
+}
+
 /** Register surface: "sdk" in A.roomKinds so rooms.js opens any SPL SDK studio cleanly */
 A.roomKinds = A.roomKinds || {};
 A.roomKinds.sdk = {
@@ -1090,8 +1191,10 @@ A.roomKinds.sdk = {
     state.xy = {};
     state.canvasFlashes = {};
     state.canvasCycles = {};
+    state.physics = {};
     state.canvasDrag = null;
     initVars(room.state);
+    setBindings(room);
     state.playedCount = 0;
     state.lastValidation = validateSpec(room);
     reactState.lastChord = '';
@@ -1136,6 +1239,7 @@ A.roomKinds.sdk = {
       Host.say('SDK WARNING: ' + e0.path + ': ' + e0.message);
     }
   },
+  close() { state.keyBindings = []; state.ccBindings = []; state.physics = {}; },
   met(check) { return evalSdkCheck(check); },
   loop() { /* SDK studios let the user control transport explicitly */ },
 };
@@ -1148,6 +1252,10 @@ AA.sdk = {
   VALID_SHAPES,
   state,
   reactState,
+  audioLevel,
+  setBindings,
+  handleKey,
+  handleMidiCC,
   getVar,
   setVar,
   initVars,

@@ -354,6 +354,10 @@ const state = {
   voices: [],
   /** @type {any[]} */
   effects: [],
+  /** @type {any[]} */
+  keys: [],
+  /** @type {any[]} */
+  midi_cc: [],
   /** @type {string} */
   codeSrc: '',
   /** @type {string} */
@@ -369,6 +373,14 @@ const state = {
   lastPrompt: '',
   /** @type {string} */
   loAddKind: 'note_editor',
+  /** Active A/B/C prototype slot (0..2) */
+  slot: 0,
+  /** @type {(any | null)[]} */
+  slots: [null, null, null],
+  /** Inline LLM endpoint setup panel toggle in CODE+LIVE */
+  llmOpen: false,
+  /** Inspector tab in DESIGN mode: 'widget' | 'cartridge' */
+  insTab: 'widget',
 };
 
 function pushUndo() {
@@ -780,11 +792,14 @@ function shapeToSPL(sh) {
   if (sk === 'pendulum') return 'pendulum_arm(' + n(sh.x, 0.5) + ', ' + n(sh.y, 0.15) + ', ' + n(sh.r, 0.6) + ', ' + n(sh.period, 3) + ', ' + q(sh.label || '') + ', ' + q(sh.color || 'amber') + ', ' + actionToSPL(sh.on_hit) + ')';
   if (sk === 'toggle') return 'pad_toggle(' + n(sh.x, 0.1) + ', ' + n(sh.y, 0.1) + ', ' + n(sh.w, 0.16) + ', ' + n(sh.h, 0.1) + ', ' + q(sh.label || 'ON') + ', ' + q(sh.color || 'amber') + ', ' + q(sh.key || 'flag') + ', ' + actionToSPL(sh.on_tap) + ')';
   if (sk === 'grid') return 'step_grid(' + n(sh.x, 0.05) + ', ' + n(sh.y, 0.15) + ', ' + n(sh.w, 0.9) + ', ' + n(sh.h, 0.6) + ', ' + ((sh.rows | 0) || 4) + ', ' + ((sh.cols | 0) || 8) + ', ' + (sh.track | 0) + ', [' + (Array.isArray(sh.notes) ? sh.notes.join(', ') : '72, 69, 67, 64') + '], ' + q(sh.color || 'play') + ', ' + q(sh.key || 'grid') + ')';
+  if (sk === 'scope') return 'audio_scope(' + n(sh.x, 0.04) + ', ' + n(sh.y, 0.72) + ', ' + n(sh.w, 0.92) + ', ' + n(sh.h, 0.22) + ', ' + q(sh.color || 'play') + ', ' + q(sh.label || 'SCOPE') + ')';
+  if (sk === 'poly') return 'euclid_poly(' + n(sh.x, 0.5) + ', ' + n(sh.y, 0.5) + ', ' + n(sh.r, 0.22) + ', ' + ((sh.steps | 0) || 8) + ', ' + ((sh.hits | 0) || 3) + ', ' + (sh.track | 0) + ', ' + ((sh.midi | 0) || 36) + ', ' + q(sh.color || 'amber') + ', ' + q(sh.label || 'POLY') + ')';
+  if (sk === 'bounce') return 'bounce_ball(' + n(sh.x, 0.3) + ', ' + n(sh.y, 0.3) + ', ' + n(sh.r, 0.05) + ', ' + n(sh.vx, 0.34) + ', ' + n(sh.vy, 0.44) + ', ' + q(sh.label || 'BALL') + ', ' + q(sh.color || 'amber') + ', ' + actionToSPL(sh.on_hit) + ')';
   return 'draw_ring(0.5, 0.5, 0.3, "amber")';
 }
 
-/** Serialize automation, voices, effects, reactions, and lesson arrays cleanly back to SPL
- * @param {{ automation?: any[], reactions?: any[], lesson?: any[], voices?: any[], effects?: any[] }} [opts] */
+/** Serialize automation, voices, effects, reactions, keys, midi_cc, and lesson arrays cleanly back to SPL
+ * @param {{ automation?: any[], reactions?: any[], lesson?: any[], voices?: any[], effects?: any[], keys?: any[], midi_cc?: any[] }} [opts] */
 function extrasToSPL(opts) {
   const out = [];
   const autoList = (opts && opts.automation) || state.automation;
@@ -792,6 +807,8 @@ function extrasToSPL(opts) {
   const lessList = (opts && opts.lesson) || state.lesson;
   const voiceList = (opts && opts.voices) || state.voices;
   const fxList = (opts && opts.effects) || state.effects;
+  const keyList = (opts && opts.keys) || state.keys;
+  const ccList = (opts && opts.midi_cc) || state.midi_cc;
   if (Array.isArray(voiceList) && voiceList.length) {
     const items = voiceList.map((/** @type {any} */ v) => {
       if (v && v.spl) return '    voice_spl(' + (v.track | 0) + ', ' + q(v.title || 'VOICE') + ', ' + q(v.spl) + ')';
@@ -806,6 +823,14 @@ function extrasToSPL(opts) {
       return '    effect_insert(' + (ef.track | 0) + ', ' + q(ef.type || 'TAPE') + ', ' + Number(ef.mix ?? 55) + ', [' + ps + '])';
     }).join(',\n');
     out.push('  effects: [\n' + items + '\n  ],');
+  }
+  if (Array.isArray(keyList) && keyList.length) {
+    const items = keyList.map((/** @type {any} */ kb) => '    on_key(' + q(kb.key || 'a') + ', ' + actionToSPL(kb.action) + ')').join(',\n');
+    out.push('  keys: [\n' + items + '\n  ],');
+  }
+  if (Array.isArray(ccList) && ccList.length) {
+    const items = ccList.map((/** @type {any} */ cb) => '    on_cc(' + (cb.cc | 0) + ', ' + targetToSPL(cb.target) + ')').join(',\n');
+    out.push('  midi_cc: [\n' + items + '\n  ],');
   }
   if (Array.isArray(autoList) && autoList.length) {
     const items = autoList.map((/** @type {any} */ a) => {
@@ -901,7 +926,10 @@ async function applyCode(src) {
       state.lesson = Array.isArray(room.lesson) ? clone(room.lesson) : [];
       state.voices = [].concat(room.voice ? [clone(room.voice)] : [], Array.isArray(room.voices) ? clone(room.voices) : []);
       state.effects = [].concat(room.effect ? [clone(room.effect)] : [], Array.isArray(room.effects) ? clone(room.effects) : []);
+      state.keys = Array.isArray(room.keys) ? clone(room.keys) : [];
+      state.midi_cc = Array.isArray(room.midi_cc) ? clone(room.midi_cc) : [];
       if (AA.sdk && AA.sdk.initVars && room.state) AA.sdk.initVars(room.state);
+      if (AA.sdk && AA.sdk.setBindings) AA.sdk.setBindings(room);
       if (AA.sdk && AA.sdk.applyCartridgeSound && (state.voices.length || state.effects.length)) {
         await AA.sdk.applyCartridgeSound(room);
       }
@@ -1233,6 +1261,212 @@ async function generateStudio(rawIdea) {
   return { ok: r.ok, source: 'offline', spl };
 }
 
+const LLM_PRESETS = {
+  OFFLINE: { label: 'OFFLINE', endpoint: '', model: 'offline-composer', apiKey: '' },
+  OLLAMA: { label: 'OLLAMA', endpoint: 'http://localhost:11434/v1/chat/completions', model: 'qwen2.5-coder:7b' },
+  OPENAI: { label: 'OPENAI', endpoint: 'https://api.openai.com/v1/chat/completions', model: 'gpt-4o-mini' },
+  GEMINI: { label: 'GEMINI', endpoint: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', model: 'gemini-2.5-flash' },
+};
+
+/** Offline iterative studio refiner: mutates the CURRENT studio tree, voices, effects, and reactions
+ * @param {string} rawIdea @returns {{ changes: string[], spl: string }} */
+function refineStudioFromIdea(rawIdea) {
+  const idea = String(rawIdea || '').trim();
+  const low = idea.toLowerCase();
+  const has = (/** @type {RegExp} */ re) => re.test(low);
+  /** @type {string[]} */
+  const changes = [];
+  pushUndo();
+
+  // 1. Additive widgets docked cleanly onto the current studio
+  /** @type {{ re: RegExp, kind: string, label: string, side: 'right' | 'bottom' }[]} */
+  const widgetAdds = [
+    { re: /\bmixer\b|\bfaders?\b/, kind: 'mixer', label: 'MIXER', side: 'bottom' },
+    { re: /\bauto(mation)?\b|\bsweep\b|\blane\b/, kind: 'auto_lane', label: 'FILTER LANE', side: 'bottom' },
+    { re: /\bkeys?\b|\bkeyboard\b/, kind: 'keyboard', label: 'KEYS', side: 'bottom' },
+    { re: /\bxy\b|\bpad\b/, kind: 'xy_pad', label: 'XY PAD', side: 'right' },
+    { re: /\bchip\b|\bmacro/, kind: 'chip_macros', label: 'CHIP MACROS', side: 'right' },
+    { re: /\bfifths?\b|\bcircle\b|\bchords?\b/, kind: 'fifths', label: 'FIFTHS', side: 'right' },
+    { re: /\bvideo\b|\bvisual/, kind: 'video', label: 'VIDEO', side: 'right' },
+    { re: /\bnote\b|\bpiano\b|\broll\b/, kind: 'note_editor', label: 'NOTE EDITOR', side: 'right' },
+    { re: /\bstage\b|\bbandstand\b/, kind: 'sound_stage', label: 'STAGE', side: 'right' },
+    { re: /\bform\b|\bsections?\b|\bost\b/, kind: 'song_form', label: 'SONG FORM', side: 'bottom' },
+  ];
+  const leaves = flattenLeaves();
+  const anchor = leaves.length ? (leaves[leaves.length - 1].panelPath || leaves[leaves.length - 1].path) : 'r';
+  for (const wa of widgetAdds) {
+    if (!has(wa.re)) continue;
+    const already = leaves.some(lf => lf.node && lf.node.kind === wa.kind);
+    if (!already) {
+      const pal = paletteOf(wa.kind);
+      dockDrop(anchor, wa.side, pal.make());
+      changes.push('+' + wa.label);
+    }
+  }
+  if (has(/\bscope\b|\bwave(form)?\b|\bspectrum\b|\bvisualizer\b/)) {
+    dockDrop(anchor, 'bottom', { kind: 'panel', title: 'LIVE SCOPE', color: 'play', body: { kind: 'canvas', title: 'SCOPE', shapes: [
+      { shape: 'scope', x: 0.04, y: 0.14, w: 0.92, h: 0.72, color: 'play', label: 'AUDIO' },
+    ] } });
+    changes.push('+SCOPE');
+  }
+  if (has(/\bgravity\b|\bbounce\b|\bphysics\b|\bparticle/)) {
+    dockDrop(anchor, 'right', { kind: 'panel', title: 'GRAVITY ARP', color: 'amber', body: { kind: 'canvas', title: 'GRAVITY', shapes: [
+      { shape: 'bounce', x: 0.25, y: 0.2, r: 0.06, vx: 0.34, vy: 0.42, label: 'ARP', color: 'amber', on_hit: { do: 'scale_note', track: 1, degree: 0, oct: 4, vel: 96 } },
+      { shape: 'bounce', x: 0.72, y: 0.3, r: 0.06, vx: -0.28, vy: 0.51, label: '5TH', color: 'play', on_hit: { do: 'scale_note', track: 1, degree: 4, oct: 4, vel: 92 } },
+    ] } });
+    changes.push('+GRAVITY');
+  }
+
+  // 2. Effect inserts added or swapped
+  /** @type {[RegExp, string, number, number[]][]} */
+  const fxMap = [
+    [/\btape\b/, 'TAPE', 58, [60, 52, 44, 50]],
+    [/\bvinyl\b|\blofi\b|\blo-fi\b/, 'VINYL', 56, [45, 55, 35, 0]],
+    [/\bping|\bdub\b|\becho\b|\bdelay\b/, 'PING-PONG', 60, [55, 65, 40, 50]],
+    [/\bdrive\b|\bdistort|\bfuzz\b|\bacid\b/, 'DRIVE', 52, [68, 45, 50, 50]],
+    [/\bcrush|\bbit\b|\bglitch\b/, 'CRUSHER', 48, [42, 55, 50, 50]],
+    [/\bflang/, 'FLANGER', 50, [48, 55, 45, 50]],
+    [/\bwah\b/, 'WAH', 55, [52, 60, 40, 50]],
+    [/\bvhs\b/, 'VHS', 54, [45, 50, 42, 50]],
+    [/\btrance\b|\bgate\b/, 'TRANCE GATE', 62, [50, 50, 50, 50]],
+    [/\bring\b/, 'RING MOD', 45, [48, 50, 50, 50]],
+  ];
+  for (const [re, type, mix, params] of fxMap) {
+    if (!has(re)) continue;
+    const idx = state.effects.findIndex(e => String(e && e.type || '').toUpperCase() === type);
+    if (idx < 0) {
+      state.effects.push({ track: 1, type, mix, params });
+      changes.push('+' + type + ' FX');
+    } else {
+      state.effects[idx].mix = mix;
+    }
+    break;
+  }
+
+  // 3. Voice tone sculpting
+  const ensureVoice = () => {
+    if (!state.voices.length) state.voices.push({ track: 1, preset: '', cutoff: 0.62, res: 0.30, drive: 0.20, space: 0.42 });
+    return state.voices[0];
+  };
+  if (has(/\bdark|\bwarm|\bmellow|\bsoft/)) { const v = ensureVoice(); v.cutoff = Math.max(0.18, Number(v.cutoff ?? 0.6) - 0.22); changes.push('WARMER VOICE'); }
+  if (has(/\bbright|\bsharp|\bopen|\bcrisp/)) { const v = ensureVoice(); v.cutoff = Math.min(0.95, Number(v.cutoff ?? 0.5) + 0.24); changes.push('BRIGHTER VOICE'); }
+  if (has(/\bacid\b|\bsquelch|\breson/)) { const v = ensureVoice(); v.res = 0.82; v.drive = Math.max(0.55, Number(v.drive ?? 0.2)); changes.push('ACID RES'); }
+  if (has(/\bspace\b|\breverb\b|\bwet\b|\bdream|\bambient/)) { const v = ensureVoice(); v.space = 0.86; changes.push('DEEP SPACE'); }
+  if (has(/\bdry\b|\btight\b|\bpunch/)) { const v = ensureVoice(); v.space = 0.14; changes.push('DRY TIGHT'); }
+
+  // 4. Generative & reactive additions
+  if (has(/\beuclid|\bpoly|\bdrum|\bbeat/)) {
+    if (!state.reactions.some(r => r && r.do === 'euclid')) {
+      state.reactions.push({ on: 'beat', every: 0.25, do: 'euclid', hits: 5, steps: 16, track: 0, midi: 36, vel: 108 });
+      changes.push('+EUCLID');
+    }
+  }
+  if (has(/\barp|\bmelod|\bcycle/)) {
+    if (!state.reactions.some(r => r && r.do === 'scale_cycle')) {
+      state.reactions.push({ on: 'beat', every: 0.5, do: 'scale_cycle', track: 1, degrees: [0, 2, 4, 6], oct: 4 });
+      changes.push('+ARP');
+    }
+  }
+  if (!changes.length) {
+    // Default helpful refinement: add an XY pad + brighten space
+    const v = ensureVoice();
+    v.space = Math.min(0.9, Number(v.space ?? 0.4) + 0.2);
+    if (!leaves.some(lf => lf.node && lf.node.kind === 'xy_pad')) {
+      dockDrop(anchor, 'right', paletteOf('xy_pad').make());
+    }
+    changes.push('+XY PAD & SPACE');
+  }
+
+  return { changes, spl: toSPL() };
+}
+
+/** Iteratively refine the current studio (BYOK/Ollama with current SPL context, or offline refiner)
+ * @param {string} [rawIdea] @returns {Promise<{ ok: boolean, source: 'llm' | 'offline', changes: string[], spl: string }>} */
+async function refineStudio(rawIdea) {
+  const idea = String(rawIdea != null ? rawIdea : state.idea).trim() || 'add tape delay and mixer';
+  state.idea = idea;
+  state.mode = 'code';
+  const cfg = getLlmConfig();
+  if (cfg.endpoint) {
+    state.genBusy = true;
+    try {
+      const fullPrompt = buildPrompt() + '\n\n## Refinement Task\nModify the CURRENT SPL studio above to fulfill this request while preserving its existing widgets and structure:\n' + idea;
+      let raw = await fetchLlmSpl(fullPrompt, cfg);
+      let spl = raw.replace(/^```(?:spl)?\s*\n?/i, '').replace(/\n?```\s*$/i, '').trim();
+      let r = await applyCode(spl);
+      if (!r.ok && r.issues.length && AA.sdk && AA.sdk.autoFixSource) {
+        const fx = AA.sdk.autoFixSource(spl, r.issues);
+        if (fx.fixed > 0) { spl = fx.src; r = await applyCode(spl); }
+      }
+      state.genSource = 'llm';
+      Host.say(r.ok ? 'LLM REFINED: ' + state.title : 'LLM REFINED WITH WARNINGS');
+      return { ok: r.ok, source: 'llm', changes: ['LLM'], spl };
+    } catch (e) {
+      Host.say('LLM UNAVAILABLE — APPLYING OFFLINE REFINE');
+    } finally {
+      state.genBusy = false;
+    }
+  }
+  const { changes, spl } = refineStudioFromIdea(idea);
+  const r = await applyCode(spl);
+  state.genSource = 'offline';
+  Host.say('REFINED ' + state.title + ': ' + changes.join(', '));
+  return { ok: r.ok, source: 'offline', changes, spl };
+}
+
+/** Snapshot current studio state into an A/B/C prototype slot */
+function snapshotSlot() {
+  return clone({
+    title: state.title,
+    tree: state.tree,
+    automation: state.automation,
+    reactions: state.reactions,
+    lesson: state.lesson,
+    voices: state.voices,
+    effects: state.effects,
+    keys: state.keys,
+    midi_cc: state.midi_cc,
+    codeSrc: state.codeSrc,
+    idea: state.idea,
+    genSource: state.genSource,
+  });
+}
+
+/** Switch live between A / B / C prototype slots (forking current slot into an empty slot on first visit)
+ * @param {number} idx */
+function switchSlot(idx) {
+  const nextIdx = Math.max(0, Math.min(2, idx | 0));
+  state.slots[state.slot] = snapshotSlot();
+  if (nextIdx === state.slot) return state.slot;
+  const tag = ['A', 'B', 'C'][nextIdx];
+  state.slot = nextIdx;
+  const snap = state.slots[nextIdx];
+  if (snap) {
+    state.title = String(snap.title || 'MY STUDIO');
+    state.tree = normalizeTree(clone(snap.tree));
+    state.automation = clone(snap.automation || []);
+    state.reactions = clone(snap.reactions || []);
+    state.lesson = clone(snap.lesson || []);
+    state.voices = clone(snap.voices || []);
+    state.effects = clone(snap.effects || []);
+    state.keys = clone(snap.keys || []);
+    state.midi_cc = clone(snap.midi_cc || []);
+    state.idea = String(snap.idea || '');
+    state.genSource = String(snap.genSource || '');
+    state.codeSrc = String(snap.codeSrc || toSPL());
+    state.codeError = '';
+    const v = AA.sdk && AA.sdk.validateSpec ? AA.sdk.validateSpec({ title: state.title, surface: 'sdk', layout: state.tree, automation: state.automation, reactions: state.reactions, voices: state.voices, effects: state.effects, keys: state.keys, midi_cc: state.midi_cc }) : { ok: true, errors: [] };
+    state.codeIssues = v.errors || [];
+    if (AA.sdk && AA.sdk.setBindings) AA.sdk.setBindings({ keys: state.keys, midi_cc: state.midi_cc });
+    if (AA.sdk && AA.sdk.applyCartridgeSound) void AA.sdk.applyCartridgeSound({ track: U.track | 0, voices: state.voices, effects: state.effects });
+    Host.say('SLOT ' + tag + ': ' + state.title);
+  } else {
+    state.slots[nextIdx] = snapshotSlot();
+    Host.say('FORKED INTO SLOT ' + tag + ' — EDIT OR REFINE TO A/B COMPARE');
+  }
+  return state.slot;
+}
+
 const PLAY_WIDGET_MAP = /** @type {Record<string, { kind: string, title: string, color: Colour }>} */ ({
   solar: { kind: 'solar_orbits', title: 'SOLAR ORBITS', color: 'amber' },
   subway: { kind: 'subway_map', title: 'HARMONIC SUBWAY', color: 'mB' },
@@ -1255,6 +1489,8 @@ function openBuilder(opts) {
   state.lesson = [];
   state.voices = [];
   state.effects = [];
+  state.keys = [];
+  state.midi_cc = [];
   if (fromPlay && PLAY_WIDGET_MAP[fromPlay]) {
     const pw = PLAY_WIDGET_MAP[fromPlay];
     if (C.can('studio.leave', {})) C.exec('studio.leave', {});
@@ -1278,6 +1514,8 @@ function openBuilder(opts) {
     state.lesson = Array.isArray(spec.lesson) ? clone(spec.lesson) : [];
     state.voices = [].concat(spec.voice ? [clone(spec.voice)] : [], Array.isArray(spec.voices) ? clone(spec.voices) : []);
     state.effects = [].concat(spec.effect ? [clone(spec.effect)] : [], Array.isArray(spec.effects) ? clone(spec.effects) : []);
+    state.keys = Array.isArray(spec.keys) ? clone(spec.keys) : [];
+    state.midi_cc = Array.isArray(spec.midi_cc) ? clone(spec.midi_cc) : [];
     state.fromRoomId = String(U.room.id || '');
     if (U.room.id) C.exec('room.leave', {});
   } else {
@@ -1295,7 +1533,11 @@ function openBuilder(opts) {
   state.drag = null;
   state.hoverDrop = null;
   state.mode = opts && (opts.mode === 'code' || opts.mode === 'live') ? opts.mode : 'design';
+  state.slot = 0;
+  state.slots = [null, null, null];
+  state.llmOpen = false;
   syncCodeFromTree();
+  state.slots[0] = snapshotSlot();
   state.active = true;
 }
 
@@ -1306,11 +1548,12 @@ function closeBuilder() {
 }
 
 AA.sdkBuilder = {
-  PALETTE, CATEGORIES, TEMPLATES, PARAM_KINDS, PANEL_COLORS, TITLE_PRESETS, ACTION_PRESETS,
+  PALETTE, CATEGORIES, TEMPLATES, PARAM_KINDS, PANEL_COLORS, TITLE_PRESETS, ACTION_PRESETS, LLM_PRESETS,
   state, clone, paletteOf, labelOf, getNode, setNode, parentPathOf, normalizeTree,
   pushUndo, undo, redo, dockDrop, deleteNode, moveNode, resizeSplit, setProp, wrapPanel, unwrapPanel,
   flattenLeaves, swapLeaf, toSPL, syncCodeFromTree, applyCode, autoFixCode, buildPrompt, copyPrompt, pasteCode,
-  getLlmConfig, setLlmConfig, composeStudioFromIdea, generateStudio,
+  getLlmConfig, setLlmConfig, composeStudioFromIdea, generateStudio, refineStudioFromIdea, refineStudio,
+  snapshotSlot, switchSlot,
   openBuilder, closeBuilder,
 };
 
@@ -1345,17 +1588,40 @@ C.defs('studios', [
       await generateStudio(a.idea != null ? String(a.idea) : undefined);
       return null;
     } },
-  { id: 'sdk.builder.llmConfig', args: { endpoint: 'str?', apiKey: 'str?', model: 'str?' }, label: 'LLM ENDPOINT', icon: 'pSetup',
+  { id: 'sdk.builder.refine', args: { idea: 'str?' }, label: 'REFINE', icon: 'pencil', tip: 'Iteratively mutate and extend the current studio from a natural-language prompt',
+    when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({ idea: 'add tape delay and mixer' }),
+    run: async (c, a) => {
+      await refineStudio(a.idea != null ? String(a.idea) : undefined);
+      return null;
+    } },
+  { id: 'sdk.builder.slot', args: { slot: 'int' }, label: 'PROTOTYPE SLOT', icon: 'dup', tip: 'Hot-swap between A / B / C live studio prototypes without stopping playback',
+    when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({ slot: 1 }),
+    run: (c, a) => { switchSlot(a.slot | 0); } },
+  { id: 'sdk.builder.llmConfig', args: { endpoint: 'str?', apiKey: 'str?', model: 'str?', preset: 'str?', open: 'int?' }, label: 'LLM SETUP', icon: 'pSetup',
     tip: 'Configure optional BYOK or local Ollama LLM endpoint for live studio generation (stored only in browser localStorage)',
     when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({}),
     run: (c, a) => {
+      if (a.preset) {
+        const p = /** @type {any} */ (LLM_PRESETS)[String(a.preset).toUpperCase()];
+        if (p) {
+          const saved = setLlmConfig({ endpoint: p.endpoint, model: p.model, apiKey: p.apiKey != null ? p.apiKey : undefined });
+          Host.say(saved.endpoint ? 'LLM PRESET: ' + p.label + ' (' + saved.model + ')' : 'OFFLINE COMPOSER ACTIVE');
+          return;
+        }
+      }
       if (a.endpoint != null || a.apiKey != null || a.model != null) {
         const saved = setLlmConfig({ endpoint: a.endpoint != null ? String(a.endpoint) : undefined, apiKey: a.apiKey != null ? String(a.apiKey) : undefined, model: a.model != null ? String(a.model) : undefined });
         Host.say(saved.endpoint ? 'LLM ENDPOINT SAVED: ' + saved.model : 'LLM ENDPOINT CLEARED (OFFLINE COMPOSER ACTIVE)');
-      } else {
-        const cur = getLlmConfig();
-        Host.say(cur.endpoint ? 'LLM ACTIVE: ' + cur.model + ' @ ' + cur.endpoint.slice(0, 34) : 'OFFLINE COMPOSER ACTIVE (SET endpoint FOR BYOK / OLLAMA)');
+        return;
       }
+      if (a.open != null) {
+        state.llmOpen = !!a.open;
+      } else {
+        state.mode = 'code';
+        state.llmOpen = !state.llmOpen;
+      }
+      const cur = getLlmConfig();
+      Host.say(cur.endpoint ? 'LLM SETUP: ' + cur.model : 'LLM SETUP: OFFLINE COMPOSER (PICK OLLAMA / OPENAI / GEMINI)');
     } },
   { id: 'sdk.builder.codeApply', args: { src: 'str?' }, label: 'APPLY SPL', icon: 'play', tip: 'Live-compile the SPL playground buffer into the studio preview',
     when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({}),

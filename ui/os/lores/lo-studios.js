@@ -503,6 +503,12 @@ LO.add({ key: 'studios', name: 'STUDIOS', icon: 'folder', tab: 'more', hi: 'stud
           : (hasIssues ? st.codeIssues.length + ' ISSUE(S): ' + st.codeIssues[0].message : 'OK · 0 ERRORS · LIVE PREVIEW SYNCED');
         brows.push(
           { row: [
+            btn('sdk.builder.slot', { slot: 0 }, st.slot === 0 ? '[A]' : 'A', null, { on: st.slot === 0, col: 'amber', ink: 'ink' }),
+            btn('sdk.builder.slot', { slot: 1 }, st.slot === 1 ? '[B]' : 'B', null, { on: st.slot === 1, col: 'amber', ink: 'ink' }),
+            btn('sdk.builder.slot', { slot: 2 }, st.slot === 2 ? '[C]' : 'C', null, { on: st.slot === 2, col: 'amber', ink: 'ink' }),
+            btn('sdk.builder.refine', { idea: 'add tape delay and mixer' }, '+TAPE', null),
+          ] },
+          { row: [
             btn('sdk.builder.generate', { idea: 'dub tonnetz with tape delay and mixer' }, 'GEN DUB', null, { primary: true }),
             btn('sdk.builder.generate', { idea: 'cellular game of life with vinyl lofi' }, 'GEN LIFE', null),
             btn('sdk.builder.generate', { idea: 'acid pendulum with drive and filter sweep' }, 'GEN ACID', null),
@@ -512,11 +518,6 @@ LO.add({ key: 'studios', name: 'STUDIOS', icon: 'folder', tab: 'more', hi: 'stud
             btn('sdk.builder.autofix', {}, 'AUTO-FIX', null, { col: hasIssues ? 'amber' : undefined, ink: hasIssues ? 'ink' : undefined }),
             btn('sdk.builder.prompt', {}, 'PROMPT', null),
             btn('sdk.builder.paste', {}, 'PASTE', null),
-          ] },
-          { row: [
-            btn('sdk.builder.template', { name: 'TONNETZ' }, 'TONNETZ', null),
-            btn('sdk.builder.template', { name: 'PENDULUM' }, 'PENDULUM', null),
-            btn('sdk.builder.template', { name: 'HARMONY' }, 'HARMONY', null),
           ] },
           { text: diag, col: st.codeError ? 'rec' : (hasIssues ? 'amberDk' : 'play') },
         );

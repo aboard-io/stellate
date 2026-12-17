@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 3233,
+ "count": 3249,
  "strings": [
   {
    "id": "001698d357",
@@ -1343,6 +1343,13 @@
    ]
   },
   {
+   "id": "0ea48fa719",
+   "text": "VII",
+   "at": [
+    "studios/gravity-arp:39 bounce_ball(label)"
+   ]
+  },
+  {
    "id": "0ed1050e8b",
    "text": "CABINET 960 SEQUENCER",
    "at": [
@@ -1452,6 +1459,13 @@
    "text": "Sun height",
    "at": [
     "pictures/80-coast:8 slider(label)"
+   ]
+  },
+  {
+   "id": "0fbb7f7297",
+   "text": "ARP",
+   "at": [
+    "studios/gravity-arp:36 euclid_poly(label)"
    ]
   },
   {
@@ -2636,6 +2650,13 @@
    "text": "Keep the beat running while you add the bass.",
    "at": [
     "tutorials/acid:62 map:done"
+   ]
+  },
+  {
+   "id": "1d2618a5fa",
+   "text": "GRAV XY",
+   "at": [
+    "studios/gravity-arp:41 drag_dot(label)"
    ]
   },
   {
@@ -6637,6 +6658,16 @@
    "max": 180
   },
   {
+   "id": "46726c3245",
+   "text": "BOUNCE PARTICLES + EUCLID POLYGONS · KEYS A/S/D/F/G · NOTE {midi}",
+   "at": [
+    "studios/gravity-arp:34 draw_text(text)"
+   ],
+   "vars": [
+    "midi"
+   ]
+  },
+  {
    "id": "46752f14ca",
    "text": "Step back",
    "at": [
@@ -7039,6 +7070,13 @@
    "text": "Tap lower, halfway in.",
    "at": [
     "tutorials/return:43 map:touch"
+   ]
+  },
+  {
+   "id": "4b989b3225",
+   "text": "GRAVITY ARENA",
+   "at": [
+    "studios/gravity-arp:33 canvas_view(title)"
    ]
   },
   {
@@ -8501,6 +8539,13 @@
    ]
   },
   {
+   "id": "5b8b817e21",
+   "text": "Drag the amber GRAV XY orb right or turn CC 74 on a MIDI controller.",
+   "at": [
+    "studios/gravity-arp:61 sdk_step(hint)"
+   ]
+  },
+  {
    "id": "5b8fa6c634",
    "text": "a few ms long; GATE is held while it is. Jacks: PITCH, PRESSURE, PULSE, GATE. Knobs: TRANSPOSE.",
    "at": [
@@ -8780,6 +8825,15 @@
    "at": [
     "libraries/east:168 @module about"
    ]
+  },
+  {
+   "id": "5ed394555b",
+   "text": "GRAVITY ARP",
+   "at": [
+    "studios/gravity-arp:1 @title",
+    "studios/gravity-arp:7 map:title"
+   ],
+   "max": 40
   },
   {
    "id": "5ed3ce82f2",
@@ -9307,6 +9361,13 @@
    "text": "Four low-pass stages feed back into the first. Blend the second and fourth outputs to change the slope.",
    "at": [
     "effects/zdf-ladder:6 about"
+   ]
+  },
+  {
+   "id": "64cb6ac624",
+   "text": "Open filter cutoff past 70% via GRAV XY or MIDI CC 74",
+   "at": [
+    "studios/gravity-arp:61 sdk_step(goal)"
    ]
   },
   {
@@ -9861,6 +9922,9 @@
     "studios/dub-cartridge:43 track_knob(label)",
     "studios/dub-cartridge:50 track_knob(label)",
     "studios/dub-cartridge:69 track_knob(label)",
+    "studios/gravity-arp:28 track_knob(label)",
+    "studios/gravity-arp:41 track_knob(label)",
+    "studios/gravity-arp:57 track_knob(label)",
     "studios/harmony-lab:40 track_knob(label)",
     "studios/pendulum-clock:22 track_knob(label)",
     "studios/perform-desk:23 track_knob(label)",
@@ -14380,7 +14444,8 @@
    "id": "9976498bc5",
    "text": "KICK",
    "at": [
-    "studios/ear:19 drumhit(label)"
+    "studios/ear:19 drumhit(label)",
+    "studios/gravity-arp:35 euclid_poly(label)"
    ]
   },
   {
@@ -14867,6 +14932,13 @@
    "text": "Patch 904C COUPLER UPPER to 904A LOW PASS CV 3, then LOWER to 904B HIGH PASS CV 2.",
    "at": [
     "studios/cabinet:72 step(ask)"
+   ]
+  },
+  {
+   "id": "9ef909c1ce",
+   "text": "SCALE KEYS (OR A/S/D/F/G)",
+   "at": [
+    "studios/gravity-arp:45 panel_col(title)"
    ]
   },
   {
@@ -16890,6 +16962,13 @@
    ]
   },
   {
+   "id": "b421d2d82a",
+   "text": "Press A/S/D/F/G or kick a bouncing particle",
+   "at": [
+    "studios/gravity-arp:60 sdk_step(goal)"
+   ]
+  },
+  {
    "id": "b4452b6d5a",
    "text": "vary",
    "at": [
@@ -18564,6 +18643,17 @@
    ]
   },
   {
+   "id": "c698681123",
+   "text": "GRAVITY ARENA · BEAT {beat} · RMS {rms}",
+   "at": [
+    "studios/gravity-arp:33 panel_col(title)"
+   ],
+   "vars": [
+    "beat",
+    "rms"
+   ]
+  },
+  {
    "id": "c6e531d243",
    "text": "Realistic play: now and then the ball goes into the net. We call this a feature",
    "at": [
@@ -18917,6 +19007,16 @@
    "text": "All of it, from A to B. Follow the line under the beats, it says what comes next.",
    "at": [
     "studios/dj:50 djstep(ask)"
+   ]
+  },
+  {
+   "id": "cb10e3dc85",
+   "text": "FILTER SWEEP · BAR {bar}",
+   "at": [
+    "studios/gravity-arp:44 panel_col(title)"
+   ],
+   "vars": [
+    "bar"
    ]
   },
   {
@@ -19753,6 +19853,13 @@
     "effects/fuzz-2x:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "d32124d137",
+   "text": "RES",
+   "at": [
+    "studios/gravity-arp:27 track_knob(label)"
+   ]
   },
   {
    "id": "d32412f940",
@@ -20594,6 +20701,13 @@
    "max": 140
   },
   {
+   "id": "db74c4f7ad",
+   "text": "Play from your QWERTY keyboard or click any glowing particle / Euclidean polygon.",
+   "at": [
+    "studios/gravity-arp:60 sdk_step(hint)"
+   ]
+  },
+  {
    "id": "db7eea1a8f",
    "text": "Flare",
    "at": [
@@ -21068,6 +21182,13 @@
    ]
   },
   {
+   "id": "df1b19c318",
+   "text": "LIVE SCOPE",
+   "at": [
+    "studios/gravity-arp:40 audio_scope(label)"
+   ]
+  },
+  {
    "id": "df1dd882aa",
    "text": "Choir ensemble width",
    "at": [
@@ -21523,6 +21644,14 @@
    "at": [
     "libraries/rhythm:53 fail"
    ]
+  },
+  {
+   "id": "e4565f650e",
+   "text": "Physics & audio-reactive SPL studio: bouncing arpeggiator particles, Euclidean rhythm polygons, live audio scope, QWERTY & MIDI CC bindings.",
+   "at": [
+    "studios/gravity-arp:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "e464f1ade6",
@@ -22330,6 +22459,10 @@
     "studios/dub-cartridge:50 track_knob(label)",
     "studios/dub-cartridge:55 track_knob(label)",
     "studios/dub-cartridge:62 track_knob(label)",
+    "studios/gravity-arp:26 track_knob(label)",
+    "studios/gravity-arp:41 track_knob(label)",
+    "studios/gravity-arp:44 track_knob(label)",
+    "studios/gravity-arp:50 track_knob(label)",
     "studios/harmony-lab:40 track_knob(label)",
     "studios/life-sequencer:25 track_knob(label)",
     "studios/life-sequencer:30 track_knob(label)",
