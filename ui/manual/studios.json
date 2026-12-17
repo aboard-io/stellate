@@ -164,6 +164,156 @@
         "dnb.block"
       ],
       "text": "A break cut into its hits, eight slices on its waveform. A tap on a slice hears it and chooses it, and a tap on a cell of the grid puts it there. PITCH takes the whole break up or down. Each bass part has a small roll in F minor: press and drag for a long note, tap one to take it out. THE SWITCH is eight blocks of two bars, each ROLL or HALF."
+    },
+    {
+      "name": "THE COACH",
+      "where": "STUDIOS, the counterpoint lesson rooms",
+      "text": "COACH has three settings. GUIDE draws ghost paths for where the line can go next. HINT speaks up only when the line is in trouble. OFF says nothing. BACKTRACK takes you to the earliest bar that still has a clean way forward. HEAR FIX plays your note beside a clean resolution and leaves your line as it is.",
+      "cmds": [
+        "room.coach",
+        "room.backtrack",
+        "room.hearFix"
+      ]
+    },
+    {
+      "name": "SOLAR",
+      "where": "STUDIOS, the SOLAR tile",
+      "text": "The sun is the chord and each planet is a part. NEXT CHORD walks the sun to the next chord in your sequence and plays it. Drag a planet to another orbit to change how high it plays, how busy it is and how far back it sits. COMMIT TO SONG writes the orbits into the song as patterns.",
+      "cmds": [
+        "play.solarChord",
+        "play.solarOrbit",
+        "play.solarCommit"
+      ]
+    },
+    {
+      "name": "THE STAGE",
+      "where": "STUDIOS, the STAGE tile",
+      "text": "Each track is a player on a stage. Drag a player left or right to pan, forward to be louder and back to be deeper in the hall. Tap a player to step through REST, SPARSE, POCKET and SOLO. A cue button conducts the whole band at once.",
+      "cmds": [
+        "play.stagePos",
+        "play.stageEnergy",
+        "play.stageCue"
+      ]
+    },
+    {
+      "name": "THE SOUND GARDEN",
+      "where": "STUDIOS, the SOUND GARDEN tile",
+      "text": "Pick STONE, REED or FIREFLY and tap the ground to plant a sound. ERASE takes one out. The weather sets the key, scale and tempo of the song. REPLANT clears the garden and grows a new one. CAPTURE LOOP writes the melody you hear into the pattern of the track in front.",
+      "cmds": [
+        "play.gardenTool",
+        "play.gardenWeather",
+        "play.gardenClear",
+        "play.gardenCapture"
+      ]
+    },
+    {
+      "name": "THE STORYBOARD",
+      "where": "STUDIOS, the STORYBOARD tile",
+      "text": "Four panels, each with a chord and a caption. Tap a panel to hear its chord. BRIGHTER, DARKER and TWIST change that chord. EDIT CAPTION writes a lyric or a cue on the panel. WRITE TO SONG puts the four chords and the scene names into your song.",
+      "cmds": [
+        "play.storySelect",
+        "play.storyMood",
+        "play.storyCaption",
+        "play.storyWrite"
+      ]
+    },
+    {
+      "name": "THE POCKET INSTRUMENT",
+      "where": "STUDIOS, the POCKET tile",
+      "text": "An instrument for one hand, always in the key of the song. HARP, RIBBON and PADS are three ways to play it. The voice buttons load a modelled instrument on the track in front. OCT moves the range down or up an octave.",
+      "cmds": [
+        "play.pocketMode",
+        "play.pocketVoice",
+        "play.pocketOct"
+      ]
+    },
+    {
+      "name": "THE HARMONIC SUBWAY",
+      "where": "STUDIOS, the SUBWAY tile",
+      "text": "Chords are stations on a map. Tap a station to hear its chord and add it to your route. A line button loads a ready progression. CLEAR ROUTE starts again. COMMIT ROUTE writes the stops into the chord sequence of your song.",
+      "cmds": [
+        "play.subwayStop",
+        "play.subwayLine",
+        "play.subwayClear",
+        "play.subwayCommit"
+      ]
+    },
+    {
+      "name": "CALL AND RESPONSE",
+      "where": "STUDIOS, the DUET tile",
+      "text": "Play a short phrase on the scale notes. Choose how the reply is made with ECHO, ANSWER, HARMONY or JAZZ. ANSWER ME plays a reply to your phrase. NEW CALL clears the phrase. KEEP DUET writes your call and the answer into the pattern of the track in front.",
+      "cmds": [
+        "play.duetNote",
+        "play.duetStyle",
+        "play.duetAnswer",
+        "play.duetClear",
+        "play.duetKeep"
+      ]
+    },
+    {
+      "name": "BUILDING A STUDIO",
+      "where": "STUDIOS, the builder and the SDK page",
+      "text": "SDK COMPONENTS lists every part a studio can be made of. LLM SPEC copies a one page description of the SDK to paste into a language model. VALIDATE SDK checks the studio you are building and says how to mend what is wrong. COPY LINK copies an address that opens this studio. FLOPPY PNG saves the studio as a picture you can drop back in.",
+      "cmds": [
+        "sdk.list",
+        "sdk.copySpec",
+        "sdk.validate",
+        "sdk.shareUrl",
+        "sdk.exportFloppy"
+      ]
+    },
+    {
+      "name": "THE STUDIO BUILDER",
+      "where": "STUDIOS, the STUDIO BUILDER button",
+      "text": "Build a studio of your own by placing parts. TEMPLATE starts from a ready layout. ADD WIDGET puts a part in and REMOVE takes the chosen one out. UNDO and REDO step through your changes. MODE switches between the layout, the code beside a live preview, and the studio running alone. SAVE AND RUN keeps it on your shelf and opens it. LEAVE goes back to STUDIOS.",
+      "cmds": [
+        "sdk.builder",
+        "sdk.builder.close",
+        "sdk.builder.mode",
+        "sdk.builder.template",
+        "sdk.builder.add",
+        "sdk.builder.delete",
+        "sdk.builder.undo",
+        "sdk.builder.redo",
+        "sdk.builder.save"
+      ]
+    },
+    {
+      "name": "THE CODE OF A STUDIO",
+      "where": "the STUDIO BUILDER, in CODE mode",
+      "text": "A studio is an SPL script. APPLY SPL runs the script in the editor as the preview. AUTO-FIX mends names the SDK does not know. PASTE SPL takes a script from the clipboard and runs it. VIEW SPL opens the script in the SPL editor. The slots A, B and C hold three versions to switch between while the music plays.",
+      "cmds": [
+        "sdk.builder.codeApply",
+        "sdk.builder.autofix",
+        "sdk.builder.paste",
+        "sdk.builder.openSpl",
+        "sdk.builder.slot"
+      ]
+    },
+    {
+      "name": "DESCRIBE A STUDIO",
+      "where": "the STUDIO BUILDER, the describe drawer",
+      "text": "Write what you want and a language model writes the studio. LLM SETUP is where you give it a model of your own, a key or one running on this computer. The setting stays in this browser. GENERATE makes a new studio from your words and REFINE changes the one you have. LLM PROMPT copies the whole request so you can paste it into any model yourself.",
+      "cmds": [
+        "sdk.builder.llmConfig",
+        "sdk.builder.generate",
+        "sdk.builder.refine",
+        "sdk.builder.prompt"
+      ]
+    },
+    {
+      "name": "THE JAM ROOM",
+      "where": "STUDIOS, the BANDSTAND and jam tiles",
+      "text": "Play with other people. START JAM opens or joins a room and LEAVE JAM leaves it. SET NAME is the name the others see. SYNC SONG sends your song to everyone in the room. SYNC PLAY starts or stops playback for all of you. P2P INVITE makes a code for someone far away, and PASTE INVITE takes theirs.",
+      "cmds": [
+        "jam.join",
+        "jam.leave",
+        "jam.sync",
+        "jam.syncPlay",
+        "jam.name",
+        "jam.offer",
+        "jam.accept"
+      ]
     }
   ],
   "howto": [

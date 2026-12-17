@@ -82,6 +82,31 @@
       "where": "the right panel in PERFORM, below the moves",
       "text": "Set LEN to one bar and press BREATH. Listen for two beats of music, a gap, then a pickup into the next scene. Try BRAKE for a tape stop and a beat of silence. LATCH waits for the last bars. HOLD repeats the move while you press. ON picks the whole mix or one track. MIX blends it with the original.",
       "cmds": ["remix.pad", "remix.len", "remix.hold", "remix.target", "remix.mix", "remix.slice", "remix.edit", "remix.amount", "remix.seed", "remix.dice"]
+    },
+    {
+      "name": "AUTOMATION LANES",
+      "where": "ARRANGE, the AUTO button, under the timeline",
+      "text": "AUTO shows lanes that run the length of the song. + AUTO LANE adds one for a setting on the track in front. Click a lane to add a point and drag a point to move it. CURVE SHAPE changes how the line travels between two points. CURVE PRESET draws a whole shape such as RISE or SWELL. MODE picks whether the lane replaces the setting or adds to it. FLATTEN clears a lane.",
+      "cmds": [
+        "auto.show",
+        "auto.add",
+        "auto.remove",
+        "auto.toggle",
+        "auto.mode",
+        "auto.point",
+        "auto.pointDel",
+        "auto.curve",
+        "auto.preset",
+        "auto.clear"
+      ]
+    },
+    {
+      "name": "RECORDING A MOVE",
+      "where": "ARRANGE, REC AUTO beside the AUTO button",
+      "text": "Turn on REC AUTO and press play. Sweep any knob or XY pad. The move is written on a lane for that setting, and a lane is made if there was none. Turn REC AUTO off when you are done, then tidy the points by hand.",
+      "cmds": [
+        "auto.rec"
+      ]
     }
   ],
   "howto": [

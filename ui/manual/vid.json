@@ -261,7 +261,17 @@
     {"name": "MOTION", "where": "the MOTION view: the stage, the timeline under it", "text": "Choose a scene below the stage. Add a shape and drag it into place. Choose Try in Sequence, or Try Clip on touch. Click a bar on a layer and choose In Mix. To move the shape, choose Edit Scene. Try the clip again. The ruler remembers your bar. Choose Place Scene to keep the cut. Set Default changes the layer picture wherever a clip uses Layer Default.", "cmds": ["motion.scene", "motion.name", "motion.new", "motion.remove", "motion.bars", "motion.slot", "motion.bg", "motion.loop", "motion.air", "motion.add", "motion.del", "motion.pick", "motion.raise", "motion.text", "motion.points", "motion.set", "motion.tab", "motion.tool"]},
     {"name": "KEYS AND PATHS", "where": "the MOTION view: the timeline, THE SHAPE tab", "text": "Add a box and choose MOVE. Drag it left at the start, advance one beat and drag it right. Each drag saves a pose. Move the cursor between them. On the first key, try LINEAR and STEP under TWEEN. LINEAR moves steadily. STEP waits, then jumps. SET KEY saves a pose. DROP KEY removes it. WAIT holds the pose until the chosen track plays a note.", "cmds": ["motion.at", "motion.key", "motion.keyDel", "motion.keyGo", "motion.ease", "motion.pose", "motion.path", "motion.wait", "motion.track"]},
     {"name": "3D", "where": "the 3D view: the same stage and timeline", "text": "Choose a shape from LIBRARY or import an OBJ or STL model. Turn on SPIN and watch the edges catch the light. Move the camera closer and adjust the two lights. Use + CAM to save the view at the cursor. Move ahead a beat and set a different view. Watch the chip cost as you add detail.", "cmds": ["solid.add", "solid.lib", "solid.folder", "solid.find", "solid.import", "solid.spin", "solid.cam", "solid.light", "solid.amb", "solid.camKey", "solid.camKeyDel", "solid.camEase"]},
-    {"name": "CHARTS", "where": "the 3D view: CHART beside LIBRARY", "text": "Enter up to eight numbers. Try SALES 42, RENT 18, ADS 12. Each name and value appears in the key below the picture. Compare the proportions as a pie and as bars. For a series over time, use LINE or AREA and read from left to right. GROW reveals the chart over the first bar. Try a slow camera turn as the last value arrives.", "cmds": ["solid.data", "solid.grow"]}
+    {"name": "CHARTS", "where": "the 3D view: CHART beside LIBRARY", "text": "Enter up to eight numbers. Try SALES 42, RENT 18, ADS 12. Each name and value appears in the key below the picture. Compare the proportions as a pie and as bars. For a series over time, use LINE or AREA and read from left to right. GROW reveals the chart over the first bar. Try a slow camera turn as the last value arrives.", "cmds": ["solid.data", "solid.grow"]},
+    {
+      "name": "FOR SHARING",
+      "where": "VIDEO, the social frame buttons",
+      "text": "Choose a frame for where the video is going. Wide is 16 to 9, tall is 9 to 16 and square is 1 to 1. TITLE CARD lays the song title, key and tempo over the frame. SNAPSHOT PNG saves the framed picture as a cover image.",
+      "cmds": [
+        "vid.social",
+        "vid.titleCard",
+        "vid.snapshot"
+      ]
+    }
   ],
   "howto": [
     {

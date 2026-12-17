@@ -262,6 +262,14 @@
     "course.mend",
     "course.place"
    ]
+  },
+  {
+   "name": "THE WORKSPACE",
+   "where": "SETUP, the WORKSPACE button",
+   "text": "WORKSPACE picks how the page tabs are laid out. 5-LENS groups the pages under PLAY, COMPOSE, SOUND, MIX and VIDEO. CLASSIC shows all twelve tabs at once. Nothing in the song changes.",
+   "cmds": [
+    "setup.workspace"
+   ]
   }
  ],
  "howto": [
