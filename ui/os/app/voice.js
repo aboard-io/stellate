@@ -37,7 +37,7 @@ const SHOWS = ['THE VOWEL SQUARE', 'THE THROAT', 'THE CUBE'], SHOW_SHORT = ['SQU
 const SHOW_TIPS = ['The vowel square: click or drag to the vowel to sing toward', 'The throat as it sings: the tongue, the lips, the nose', 'The sung vowel cube, and where the singer is in it now'];
 const ENGINES = ['RESON', 'TUBE', 'FOF', 'CUBE', 'VOX-ML', 'SUNG'], ENG_SHORT = ['R', 'T', 'F', 'C', 'V', 'S'], GLOTTIS = ['PULSE', 'WAVE'];
 // STYLE (docs/VOICE-POP.md): how the singer sings. Speech.cpp's STYLES, in its order
-const STYLES = ['CLASSICAL', 'POP', 'INTIMATE', 'BELT', 'SOUL', 'ROCK', 'TUNED', 'COUNTRY'];
+const STYLES = ['CLASSICAL', 'POP', 'INTIMATE', 'BELT', 'SOUL', 'ROCK', 'TUNED', 'COUNTRY', 'FLAT', 'SPOKEN'];
 A.VOICE_STYLES = STYLES;
 const typeLen = (/** @type {Partial<Operator> | null | undefined} */ o) => M.VOICE_LEN[o && o.voiceType != null ? o.voiceType : 1];
 const cm = (/** @type {number} */ v) => (+v).toFixed(1), hz = (/** @type {number} */ v) => (+v).toFixed(1) + 'Hz', dec2 = (/** @type {number} */ v) => (+v).toFixed(2);
@@ -172,7 +172,7 @@ C.defs('sound', [
   { id: 'voice.singerEngine', args: { s: 'int', value: 'int' }, label: (c, a) => 'SINGER ' + ((a.s | 0) + 1) + ' ENGINE', noIcon: 'a choice', when: (c, a) => hasV(c) && (a.s | 0) >= 0 && (a.s | 0) < 4, needs: needsV, tip: (c, a) => 'How singer ' + ((a.s | 0) + 1) + ' is made, apart from the rest',
     gen: (c, r) => ({ s: rnd(r, 4), value: rnd(r, ENGINES.length) }), get: (c, a) => { const o = vo(c) || /** @type {Partial<Operator>} */ ({}); const e = (o.seng || [])[a.s | 0]; return e != null && e >= 0 ? e : (o.engine | 0); },
     run: (c, a) => { const o = voi(c); const s = [-1, -1, -1, -1].map((x, i) => (o.seng || [])[i] != null ? o.seng[i] : -1); const v = clamp(a.value | 0, 0, ENGINES.length - 1); s[a.s | 0] = v === (o.engine | 0) ? -1 : v; return O.equal(s, o.seng || [-1, -1, -1, -1]) ? [] : [O.set(opPath(c).concat('seng'), s)]; } },
-  { id: 'voice.style', args: { k: 'int?' }, label: 'STYLE', short: 'STYLE', noIcon: 'a choice', requires: ['voice.op'], needs: needsV, tip: 'How they sing. It sets when vibrato comes, scoops, fry and ring', value: opV('style', { choices: () => STYLES }), gen: (c, r) => ({ value: rnd(r, STYLES.length) }) },
+  { id: 'voice.style', args: { k: 'int?' }, label: 'STYLE', short: 'STYLE', noIcon: 'a choice', requires: ['voice.op'], needs: needsV, tip: 'How they sing, or FLAT and SPOKEN to speak the words', value: opV('style', { choices: () => STYLES }), gen: (c, r) => ({ value: rnd(r, 8) }) },
   { id: 'voice.glottis', args: {}, label: 'GLOTTIS', short: 'GLOTTIS', noIcon: 'a choice', requires: ['voice.op'], needs: needsV, tip: 'The voice itself. PULSE a real glottis, WAVE a wavetable from the ROM', value: opV('glottis', { choices: () => GLOTTIS }), gen: (c, r) => ({ value: rnd(r, 2) }) },
   { id: 'voice.wave', args: { value: 'int' }, label: 'GLOTTIS WAVE', short: 'WAVE', noIcon: 'a choice', when: c => hasV(c) && (voi(c).glottis | 0) === 1, needs: c => needsV(c) || (hasV(c) && (voi(c).glottis | 0) !== 1 ? ['voice.glottis', { value: 1 }] : null), tip: 'The wavetable the glottis plays',
     gen: (c, r) => ({ value: rnd(r, D.tableSets(M.song).length) }), get: c => Math.max(0, D.tableSets(M.song).findIndex(s => s.name === (vo(c) || /** @type {Partial<Operator>} */ ({})).table)),

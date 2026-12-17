@@ -131,7 +131,7 @@ const withKind = (/** @type {Operator} */ op, /** @type {string} */ ty) => {
   if (ty === 'DRUM' && o.env) { o.env.a = 0; o.env.s = 0; }
   if (ty === 'PLUCK' || ty === 'DRUM') o.wave = Math.min(o.wave || 0, ty === 'PLUCK' ? 3 : 11);
   if (M.KINDS[ty]) { if (op.type !== ty) Object.assign(o, M.opTypeDefaults(ty)); o.wave = Math.min(o.wave || 0, M.KINDS[ty].models.length - 1); o.unison = 1; delete o.chorus; } // (spec 57: a kind starts at its own knobs; its wave is its model; one voice)
-  if (ty === 'VOICE' && op.type !== 'VOICE' && M.SING_DEFAULTS) { o.engine = M.SING_DEFAULTS.engine; delete o.seng; } // (a new singer sings the default, SUNG)
+  if (ty === 'VOICE' && op.type !== 'VOICE' && M.SING_DEFAULTS) { o.engine = M.SING_DEFAULTS.engine; o.breath = M.SING_BREATH; delete o.seng; } // (a new singer sings the default, SUNG, at BREATH's middle: docs/VOICE.md 6.1)
   if (ty === 'OFF') delete o.mangles; // (a chain on a silent operator plays nothing: it goes with the sound)
   return o;
 };

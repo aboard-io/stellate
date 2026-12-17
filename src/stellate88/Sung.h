@@ -21,6 +21,7 @@ struct SungCtl {
     float note = 57;      // the sung note (MIDI, without the vibrato): the pitch the envelope is for
     float effort = 1;     // 0 pp, 1 mid, 2 ff
     float breathy = 0;    // 0..1 toward the breathy singing
+    float air = 1;        // the noise's power times this (BREATH over its middle: airier than the breathy singers)
     float belt = 0;       // 0..1 toward the belt
     float fScale = 1;     // the tract against the type's own (TRACT LENGTH, SIZE, a choir's singers apart): formants x
     // a consonant (docs/VOICE.md 4.5): how far the tract is closed for it (0 a vowel .. 1), the murmur's kind (1 a nasal
@@ -28,6 +29,10 @@ struct SungCtl {
     // frication (0..1) with the share of an S's noise and of an SH's (the rest the weak ones')
     float cons = 0, nasal = 0, cf[4] = { 500, 1500, 2500, 3500 };
     float fric = 0, fricS = 0, fricSh = 0;
+    // speech (docs/VOICE.md 6): 0 sung .. 1 spoken. Spoken, the envelope is the rules' tract (their five formants and
+    // bandwidths, KLATT's cascade, the nasal's pole and zero) over the source's slope, not the singers' table
+    // (tilt: the source's slope, dB an octave: -3 and -6 were heard alike, -9 worse, docs/VOICE.md 6.3)
+    float speech = 0, sf5 = 3850, sbw[5] = { 70, 100, 150, 250, 200 }, tilt = -6;
     float fDev[3] = { 0, 0, 0 }; // a choir's singer: F1..F3 apart from the type's (a share, each its own)
 };
 
@@ -38,6 +43,12 @@ struct SungCtl {
 // 2..3 dB: the rest of their swing is not the envelope's slope
 inline float SHARP[4] = { 2.f, 2.f, 2.f, 2.f };
 inline int SHARP_W = 3;
+// the breathy bass against the singers' breathy straight scales on AH (docs/VOICE.md 6.1, s88voicefit bands with
+// BANDS_BREATHY): its noise 4..5 dB over theirs at 1.4..2.1 kHz, 2 over at 3 kHz, its harmonics 4..8 dB under from
+// 0.7 to 6.4 kHz. Measured, put back into the bass's breathy slice: the noise per band (dB, more than the excess: the
+// bands' filters overlap), the harmonics' lift (dB at 1 kHz and over, half at 750 Hz, none at 500 Hz or above 7 kHz)
+constexpr float BREATHY_BASS_NOISE[sung::NB] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, -4, -4, -4, 0, -2, 0, 0, 0, 0, 0, 0 }; // (dB)
+constexpr float BREATHY_BASS_LIFT = 3.5f;
 struct SungVoice {
     static constexpr int K = 96;  // harmonics at most (10 kHz at 104 Hz)
     static constexpr int NBS = sung::NB; // noise bands, the table's 20, each its own (docs/VOICE.md 5.1)
@@ -101,7 +112,7 @@ struct SungVoice {
         // (only when the controls have moved: a held note's envelope is made once)
         if (haveLast && c.type == last.type && std::fabs(c.vowel - last.vowel) < 0.003f && std::fabs(c.note - last.note) < 0.04f && std::fabs(c.effort - last.effort) < 0.006f
             && std::fabs(c.breathy - last.breathy) < 0.005f && std::fabs(c.belt - last.belt) < 0.005f && std::fabs(c.fScale - last.fScale) < 0.001f
-            && std::fabs(c.cons - last.cons) < 0.01f && std::fabs(c.nasal - last.nasal) < 0.02f && std::fabs(c.cf[0] - last.cf[0]) < 8 && std::fabs(c.cf[1] - last.cf[1]) < 15
+            && std::fabs(c.cons - last.cons) < 0.01f && c.speech == last.speech && c.air == last.air && std::fabs(c.sbw[0] - last.sbw[0]) < 8 && std::fabs(c.sbw[1] - last.sbw[1]) < 15 && c.tilt == last.tilt && std::fabs(c.nasal - last.nasal) < 0.02f && std::fabs(c.cf[0] - last.cf[0]) < 8 && std::fabs(c.cf[1] - last.cf[1]) < 15
             && std::fabs(c.cf[2] - last.cf[2]) < 25 && std::fabs(c.fric - last.fric) < 0.01f && std::fabs(c.fricS - last.fricS) < 0.02f && std::fabs(c.fricSh - last.fricSh) < 0.02f
             && c.fDev[0] == last.fDev[0] && c.fDev[1] == last.fDev[1] && c.fDev[2] == last.fDev[2]) return;
         last = c;
@@ -162,6 +173,7 @@ struct SungVoice {
                 const float q = u - float(gi);
                 const int8_t* E = ENV(t, cn[i].v, cn[i].p, cn[i].s);
                 e += cn[i].w * 0.5f * (float(E[gi]) + float(E[gi + 1] - E[gi]) * q);
+                if (t == 0 && cn[i].s == 3) e += cn[i].w * BREATHY_BASS_LIFT * std::clamp((f - 500) / 500, 0.f, 1.f) * std::clamp((7000 - f) / 1000, 0.f, 1.f);
             }
             env[g] = e;
         }
@@ -181,9 +193,9 @@ struct SungVoice {
             float p = 0;
             for (int i = 0; i < n; ++i) {
                 const int8_t* N = NOISE(t, cn[i].v, cn[i].p, cn[i].s);
-                p += cn[i].w * s88m::pow(10.f, float(N[b]) / 20);
+                p += cn[i].w * s88m::pow(10.f, (float(N[b]) + (t == 0 && cn[i].s == 3 ? 2 * BREATHY_BASS_NOISE[b] : 0.f)) / 20);
             }
-            nP[b] = p;
+            nP[b] = p * std::max(1.f, c.air);
             float m = 0, cr = 0, ci = 0;
             for (int q = 0; q < 4; ++q) {
                 if (sw[q] <= 0) continue;
@@ -196,8 +208,11 @@ struct SungVoice {
             nM[b] = std::min(1.f, m);
             nCr[b] = mag > 0 ? cr / mag : 1; nCi[b] = mag > 0 ? ci / mag : 0;
         }
+        // (the breathy slice at the mid's level: BREATH changes the voice, not how loud it is. The singers sang their
+        // breathy takes 6..12 dB under their mid ones, and BREATH's middle, a new singer's, lost 4..10 dB with it:
+        // docs/VOICE.md 6.1)
         float lv = 0;
-        for (int i = 0; i < n; ++i) lv += cn[i].w * LEVEL(t, cn[i].p, cn[i].s);
+        for (int i = 0; i < n; ++i) lv += cn[i].w * LEVEL(t, cn[i].p, cn[i].s == 3 ? 1 : cn[i].s);
         level = s88m::pow(10.f, lv / 20);
         for (int k = 0; k < NK; ++k) {
             const float a0 = float(PHASE(t, v0)[k]) * 3.14159265f / 127, a1 = float(PHASE(t, v0 + 1)[k]) * 3.14159265f / 127;
@@ -212,13 +227,48 @@ struct SungVoice {
         normK = P > 0 ? 1 / P : 1;
         // the murmur, after the level is set: a nasal's (or a voice bar's) or a liquid's spectrum against its vowel's,
         // measured, with its drop in level in it
-        if (cw > 0) {
+        const float sp = std::clamp(c.speech, 0.f, 1.f);
+        if (sp > 0) {
+            // spoken: the cascade's gain at each point (each resonator 1 at DC), the source's slope (dB an octave over
+            // 100 Hz: the glottis's -12 and the lips' +6), its level the table's on a vowel and held through the
+            // consonants (so a nasal or a closure keeps the drop the tract gives it), never over the vowel's (a voiced
+            // fricative's low F1 put its first harmonics 11 dB over the vowel)
+            float se[NE];
+            const float F[5] = { c.cf[0] / fScale, c.cf[1] / fScale, c.cf[2] / fScale, c.cf[3] / fScale, c.sf5 / fScale };
+            const float nz0 = 270 + std::clamp(c.nasal, 0.f, 1.f) * 180;
+            auto res = [](float f, float Fj, float Bj) { const float r = f / Fj, x = 1 - r * r, y = f * Bj / (Fj * Fj); return 10 * s88m::log10(x * x + y * y); };
+            for (int g = 0; g < NE; ++g) {
+                const float f = hzOfErb(ERB_LO + step * float(g));
+                float h = c.tilt * s88m::log2(std::max(f, 100.f) / 100);
+                for (int j = 0; j < 5; ++j) h -= res(f, std::max(150.f, F[j]), std::max(30.f, c.sbw[j] / fScale));
+                h -= res(f, 270, 100);
+                h += res(f, nz0, 100);
+                se[g] = h;
+            }
+            float Pt = 0, Ps = 0;
+            for (int k = 1; k <= K; ++k) {
+                const float f = fc * float(k);
+                if (f > 10000 || f > 0.45f * float(sr)) break;
+                const float u = std::clamp((erbOf(f) - ERB_LO) / step, 0.f, float(NE - 1) - 1e-3f);
+                const int gi = int(u);
+                const float q = u - float(gi);
+                Pt += s88m::pow(10.f, (env[gi] + (env[gi + 1] - env[gi]) * q) / 10);
+                Ps += s88m::pow(10.f, (se[gi] + (se[gi + 1] - se[gi]) * q) / 10);
+            }
+            // (the harmonics are this frame's table power to one, normK: the vowel's offset carried over in that, and
+            // the whole no more than one)
+            const float lPt = 10 * s88m::log10(std::max(1e-20f, Pt)), lPs = 10 * s88m::log10(std::max(1e-20f, Ps));
+            if (cw < 0.05f || !spHave) { spOff = lPt - lPs; spRef = lPt; spHave = true; }
+            const float off = std::min(spOff + lPt - spRef, lPt - lPs);
+            for (int g = 0; g < NE; ++g) env[g] += sp * (se[g] + off - env[g]);
+        }
+        if (cw > 0 && sp < 1) {
             const float nz = std::clamp(c.nasal, 0.f, 1.f);
             const int8_t *M0 = MURMUR(t, 0), *M1 = MURMUR(t, 1);
             // (its shape only: the strongest point at the vowel's level, the drop the rules' voicing gives)
             int8_t t0 = -127, t1 = -127;
             for (int g = 0; g < NE; ++g) { t0 = std::max(t0, M0[g]); t1 = std::max(t1, M1[g]); }
-            for (int g = 0; g < NE; ++g) env[g] += cw * 0.5f * (nz * float(M0[g] - t0) + (1 - nz) * float(M1[g] - t1));
+            for (int g = 0; g < NE; ++g) env[g] += (1 - sp) * cw * 0.5f * (nz * float(M0[g] - t0) + (1 - nz) * float(M1[g] - t1));
         }
         // the frication: an S's, an SH's and the weak ones' noise per band, against the vowel's level, mixed in power
         fricA = std::clamp(c.fric, 0.f, 1.f);
@@ -264,6 +314,8 @@ struct SungVoice {
             for (int b = 0; b < NBS; ++b) bGain[pl][b] = std::sqrt(P[b] / tot * nCal[b]);
         }
     }
+    float spOff = 0, spRef = 0;
+    bool spHave = false;
     float envAt(float f) const { // dB at f Hz (the tract scaled)
         const float u = std::clamp((erbOf(f / fScale) - sung::ERB_LO) / ((sung::ERB_HI - sung::ERB_LO) / float(sung::NE - 1)), 0.f, float(sung::NE - 1) - 1e-3f);
         const int g = int(u);

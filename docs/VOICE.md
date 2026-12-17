@@ -536,3 +536,100 @@ tests/voice-sung.test.mjs reads each engine's pitch over whole cycles of its own
 4.8 cents from KLATT's by type. Over 2.75 s rather than 0.75 they are 3.4, 4.2, 5.9, 3.0, the worst at the top notes,
 so the difference is more than the wobble's unevenness. The tolerance stays 5 cents.
 
+
+## 6. Pass four: the breathy centre, and speech
+
+### 6.1 BREATH's middle is the breathy take
+
+The take liked in pass three's styles.wav was STYLE INTIMATE, BREATH 70, velocity 70 and SPEECH VIB 20. In SUNG that is
+the breathy singers' slice entirely, sung softly and nearly straight. A new singer now sounds close to it.
+
+- **The mapping** (Speech.cpp sungAim). BREATH 0 is the clear voice as it was. BREATH 50, a new singer's, sings
+  SUNG_BREATH_MID (0.8) of the way to the breathy singers. BREATH 70 reaches them, the take's own breathiness. Over 70
+  the noise's power rises to twice at 100, airier than the take. The take renders as it did.
+- **Why 0.8.** Held notes, vibrato off, the old default (BREATH 0, velocity 90) against the take, measured as HNR above
+  1 kHz and the 2..5 kHz level against 0..1 kHz. At 0.8 the default sits 69..91 % of the way in tilt (bass, tenor,
+  alto, soprano) and 86..109 % in HNR (bass, alto: the tenor's and soprano's gaps are under 3 dB). That averages 87 %.
+  At 0.7 it is 77 %, at 0.9 98 %.
+- **Effort.** Past the middle's effort (50) the breath goes: half of it by EFFORT 80 for most styles, and all of it by
+  65 for BELT and ROCK, so the belt can come. Velocity 127 brightens the default (tenor tilt -21 to -18 dB, alto -17
+  to -11) without reaching the clear voice's -11 and -9.
+- **The vibrato.** SUNG's depth is times 1 - 0.6 x the breathiness: about half at the middle.
+- **Who gets it.** A VOICE operator made on SOUND gets BREATH 50 (model.js SING_BREATH). A saved singer without a
+  BREATH sings 0, the clear voice, as before. All 17 SUNG operators of the 15 moved presets now carry BREATH 50 (VOX
+  LEAD, CHOIR 1..4, FIFTHS CHOIR, SPREAD CHOIR, BASS SINGERS, SOPRANO, CHANT BASSES, CHANT DRONE, SCHOLA, ORGANALIS,
+  CANTOR, STRUM CHOIR). None is a belt or a bright lead by name. The CUBE presets keep theirs.
+- **The level.** The singers sang their breathy takes 6..12 dB under their mid ones, and the table kept that. BREATH's
+  middle came out 4..10 dB under the clear voice (bass to alto, held notes), the 15 presets 3..13 LU under -20 LUFS.
+  The breathy slice now takes the mid's level: BREATH changes the voice, not how loud it is. A new singer is within
+  1 dB of the old default, and 12 of the 15 presets' trims moved under 1.1 dB.
+
+The breathy bass was 2.6 dB too airy above 2 kHz (5.1). Against the singers' breathy straight scales on AH
+(`BANDS_BREATHY=1 s88voicefit bands ... 0`), its noise was 4..5 dB over at 1.4..2.1 kHz and its harmonics 4..8 dB
+under from 0.7 to 6.4 kHz. Sung.h's BREATHY_BASS_NOISE takes 4, 4, 4 and 2 dB off four bands, and BREATHY_BASS_LIFT
+lifts the slice's harmonics 3.5 dB from 1 kHz to 7 kHz. HNR above 2 kHz: 3.5 dB, the singers' 3.0 (was 0.4).
+
+### 6.2 The yardstick
+
+Twenty short sentences (the scratchpad's sentences.txt, everyday words), each spoken a word a note at 110 BPM, flat and
+dry, by a bass at A2 and an alto at A3: 266 words. A local recogniser writes down what it hears: faster-whisper with
+its "small" model, both already on this machine (the uv cache and the Hugging Face cache, offline), temperature 0, no
+silence skipping. The score is the word error rate, each sentence's errors capped at its length (a recogniser looping
+on noise is one wrong sentence, not three). The macOS voices set the scale: the default 0.8 %, Fred (a rule-based
+formant synthesiser, as ours is) 9.8 %. `s88voicesung sentences DIR FILE [engine]` renders them. SPEAK_OP gives the
+op's fields, NATURAL=1 times each word by the rules, PRINT=1 prints the phonemes.
+
+| render | WER |
+|---|---|
+| SUNG at pass three's end | 90.2 % |
+| CUBE | 62.8 % |
+| KLATT | 43.2 % |
+| SUNG STYLE FLAT | 41.4 % |
+| SUNG STYLE SPOKEN | 45.5 % |
+| SUNG singing (CLASSICAL, BREATH 50) | 89.5 % |
+
+Speaking takes none of BREATH's breathiness (SPK_BREATH), only its air over 70. With the breath at the middle's
+level, FLAT lost 47.0 % and SPOKEN 47.0 %, at half of it 46.6 and 45.1.
+
+### 6.3 What was wrong, by damage
+
+Each found by swapping a part for KLATT's and scoring again, then measured in nineteen CVC words against Fred, Ralph and
+Samantha (`say`, measurement only).
+
+| fault | measured | fix | WER |
+|---|---|---|---|
+| vowels | SUNG reads only the five sung vowels (an arc IY EH AA AO UW): every English vowel was projected onto it, so AE was sung with F1/F2 550/1320. And the singers' table puts a singer's formant on everything (2.5 kHz 11 dB, 3.4 kHz 19 dB over KLATT's) | speech in Sung.h: spoken, the envelope is the rules' tract | 96 -> 47 % (bass) |
+| voiceless closures | the vowel's voicing held on through a P, T or K's closure (the hold meant for an M or an L) | held only as far as the rules voice | (both) |
+| aspiration and H | taken away wherever the tract was open: 15..20 ms of a stop's aspiration (references 45..85), an H 10 ms (40..90) | sounds wherever the rules do not voice | 50 -> 43 % |
+| voiced stops | a voice bar 55..60 ms at 11 dB under the vowel, heard as a nasal (references 5..25 ms) | spoken, 14 dB down | (with the above) |
+| F, TH, V, DH | the singers' weak-consonant noise is mostly voice: F centred at 680 Hz (references 3.4..5 kHz) | spoken, the rules' frication | (with the above) |
+| voiced fricatives | a Z's low F1 put its first harmonics 11 dB over the vowel, into the limiter | spoken, a consonant never over its vowel's power | limiter idle |
+
+Measured and not the fault: the phonemes (the CMU dictionary's, checked word by word), the vowel inventory and targets
+(Phonemes.cpp: Klatt 1980 and Peterson & Barney's men, schwa AX at 60 ms, the diphthongs as glides), a word a note
+(each word given the rules' own length scored worse, 62 % against 50), the source's slope (-3 and -6 dB an octave
+alike, -9 worse), the onset's swell, the consonants' pace (the rules' own scored 52 % against DICTION's 50).
+
+Not fixed: R, L and W. Word-initial, they are 10 ms at 15 dB under the vowel where Fred's are at 6 under. Most of the
+remaining errors are these ("red" heard as "let", "window" as "wiggle"). The rules voice them (av 0.85 for 60 ms), so
+the loss is after them, in the onset's swell or the level the tract gives them. An SH is 6 dB under the references (the
+rules' level, KLATT's too).
+
+### 6.4 FLAT and SPOKEN
+
+Two STYLEs speak. No vibrato, wobble, scoop, creak or singer's formant, a quarter of the sung swell, the diphthongs
+gliding through the vowel, and in SUNG the spoken envelope and consonants above. FLAT stays on the note's pitch.
+SPOKEN adds speech's tune: a stressed word (its vowel not AX) rises 2.5 semitones two thirds in, each word falls 1.5
+through itself, the phrase drifts down 0.3 a word to eight words, and its end falls 3. These numbers are chosen, in the
+ranges the intonation literature gives a man reading. Against FLAT it scored 46 % to 50 % before the consonant fixes,
+43 % to 46 % after, and 45.5 % to 41.4 % at the end: the tune is a style to choose, not a gain in the words.
+
+Which numbers are what. Measured here: SPK_BREATH, SUNG_BREATH_MID, BREATHY_BASS_NOISE and LIFT, the consonant durations and
+levels above, every WER. From the literature: the vowel and consonant targets (Klatt 1980, Peterson & Barney), the
+cascade. Chosen: SUNG_AIR_TOP, SUNG_VIB_BREATH, the effort's pull on the breath, SPK_ACC, SPK_FALL, SPK_DECL, SPK_BAR,
+the tilt (-6, from three tried).
+
+What is next. Our rules are at 43 % where Fred, rules too, is at 10. The gap is the rules' transitions and consonants.
+They want measured consonant-vowel transition tables from recorded speech: per consonant place, the F2 and F3 loci and
+their timing, the burst spectra, the liquids' F3. Usable sources are open speech corpora licensed CC BY or CC0, or
+public-domain recordings, used as measurement only, with derived numbers in the repo. Nothing was downloaded.

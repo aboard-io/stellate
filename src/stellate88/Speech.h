@@ -34,7 +34,7 @@ struct Bp { // a two-pole band-pass with unity gain at its centre
 enum SingEngine { SE_KLATT, SE_TUBE, SE_FOF, SE_CUBE, SE_VOX_ML, SE_SUNG, SE_COUNT };
 // STYLE (docs/VOICE-POP.md): how the same singer uses the voice. CLASSICAL is the fit to the classical singers
 // (docs/VOICE-MEASURED.md), POP the fit to the pop a cappellas, the rest POP's sub-styles. The character voices ignore it
-enum SingStyle { SS_CLASSICAL, SS_POP, SS_INTIMATE, SS_BELT, SS_SOUL, SS_ROCK, SS_TUNED, SS_COUNTRY, SS_COUNT };
+enum SingStyle { SS_CLASSICAL, SS_POP, SS_INTIMATE, SS_BELT, SS_SOUL, SS_ROCK, SS_TUNED, SS_COUNTRY, SS_FLAT, SS_SPOKEN, SS_COUNT };
 // the breath a style takes before a phrase when BREATH SYNC is 0 (its value on BREATH SYNC's scale; the sequencer starts
 // the note that much early): the singers breathe before half their phrases
 float styleInhale(int style, int voiceType);
@@ -158,6 +158,8 @@ struct Singer {
     float sungDev[3] = { 0, 0, 0 }; // (SUNG in a choir: this singer's F1..F3 apart from the type's, a share)
     float sungAvV = 0;
     float sungLvPh = 0, vibDepthNow = 0; int sungType = 1; // (SUNG's level swing: its phase this note; the vibrato's depth now, semitones; the table's type)
+    float sungBr = 0; // (SUNG's breathiness now: its vibrato's depth follows)
+    bool sungBar = false; // (a voiced stop's closure now)
     float sungPk = 0, sungTail = 0, sungBurstRise = 0; bool sungArmed = false; // (SUNG's breath after a note, its burst's rise) // (the voicing of the vowel before a sonorant: its drop is the measured murmur's)
 };
 
@@ -283,6 +285,9 @@ private:
     uint32_t notesSung = 0; // (each note's own draws)
     bool classicT = false;  // BASS, TENOR, ALTO, SOPRANO (the measured fits; the characters as they were)
     float leadMs = 0;       // the word's consonants before its first vowel, as sung
+    bool spoken = false;    // STYLE FLAT or SPOKEN: speech (docs/VOICE.md 6)
+    int spkWord = 0;        // (SPOKEN: the words since the phrase began, and this word's accent, semitones)
+    float spkAcc = 0;
     float ringT = 0, rdT = 1, effRdT = 1.3f, upT = 0.55f, downT = 0.8f, prepT = 1, onsetT = 1, driftT = 1, wanderT = 1, zetaT = 0.7f, swoopNow = 0;
     float agcPw = 0, agcK = 0;
     // STYLE: the profile this note sings with (a classic type's; the characters' CLASSICAL with its gestures off), the
