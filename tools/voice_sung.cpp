@@ -7,6 +7,7 @@
 //   cpu                     ns a sample a singer, each engine, low and high notes
 // Stereo files at 48 kHz, 16 bits, through the whole engine (Studio): the songs' own envelopes, legato and mix.
 #include "../src/stellate88/Studio.h"
+#include <iostream>
 #include "../src/stellate88/Speech.h"
 #include "../src/stellate88/Words.h"
 #include "voice_an.h"
@@ -29,7 +30,7 @@ void writeWav2(const std::string& path, const std::vector<float>& L, const std::
     for (size_t i = 0; i < L.size(); ++i) { u16(uint16_t(int16_t(std::lround(std::clamp(L[i], -1.f, 1.f) * 32767)))); u16(uint16_t(int16_t(std::lround(std::clamp(R[i], -1.f, 1.f) * 32767)))); }
 }
 
-struct Note { int s, n, l, v; };
+struct Note { int s, n, l, v; std::string w = ""; }; // (w: the syllable it sings, as the LYRIC pop-up puts it on the note)
 int gSend = 20; // (the reverb send of every track: 0 dry)
 int gBreath = 50; // (a SUNG singer's BREATH when the op does not say: a new singer's, docs/VOICE.md 6.1; < 0 none)
 struct Track { std::string op, lyric; int mode = 1; std::vector<Note> notes; std::string extra; int level = 80, pan = 0; }; // (80: a solo belt at 127 under the ceiling, the limiter idle)
@@ -37,7 +38,7 @@ std::string songOf(const std::vector<Track>& T, int bpm, int len) {
     std::string tr;
     for (size_t i = 0; i < T.size(); ++i) {
         std::string ns;
-        for (size_t k = 0; k < T[i].notes.size(); ++k) { const Note& n = T[i].notes[k]; ns += std::string(k ? "," : "") + "{\"s\":" + std::to_string(n.s) + ",\"n\":" + std::to_string(n.n) + ",\"l\":" + std::to_string(n.l) + ",\"v\":" + std::to_string(n.v) + "}"; }
+        for (size_t k = 0; k < T[i].notes.size(); ++k) { const Note& n = T[i].notes[k]; ns += std::string(k ? "," : "") + "{\"s\":" + std::to_string(n.s) + ",\"n\":" + std::to_string(n.n) + ",\"l\":" + std::to_string(n.l) + ",\"v\":" + std::to_string(n.v) + (n.w.empty() ? std::string() : ",\"w\":\"" + n.w + "\"") + "}"; }
         tr += std::string(i ? "," : "") + "{\"name\":\"V" + std::to_string(i) + "\",\"mode\":" + std::to_string(T[i].mode) + ",\"level\":" + std::to_string(T[i].level) + ",\"pan\":" + std::to_string(T[i].pan) + ",\"sends\":[" + std::to_string(gSend) + ",0,0],\"lyric\":\"" + T[i].lyric +
               "\",\"patch\":{\"name\":\"P\",\"algo\":11,\"filter\":0,\"level\":90,\"glide\":0" + T[i].extra + ",\"ops\":[" + T[i].op + "]},\"patterns\":[{\"name\":\"A\",\"len\":" + std::to_string(len) + ",\"notes\":[" + ns + "]}]}";
     }
@@ -304,12 +305,14 @@ int cpu() {
 void speakInto(Studio& st, const std::string& text, int engine, const std::string& more, Out& o) {
     const int send = gSend;
     gSend = 0;
-    int words = 1; for (char ch : text) words += ch == ' ';
     for (int t : { 0, 2 }) {
         const int key = t == 0 ? 45 : 57;
         std::vector<Note> ns;
-        for (int i = 0; i < words; ++i) ns.push_back({ i * 2, key, 2, 90 });
-        render(st, songOf({ { voiceOp(engine, t, more), text, 1, ns, ",\"speech\":{\"vib\":0,\"glide\":0}", 54 } }, 110, words * 2 + 8), words * 2 * 60.0 / 110 / 4 + 1.0, o);
+        std::istringstream ws(text);
+        std::string w;
+        int at = 0;
+        while (ws >> w) for (const TypedSyl& y : splitLyric(w, LANG_EN)) { ns.push_back({ at, key, 2, 90, y.w }); at += 2; } // (a note a syllable)
+        render(st, songOf({ { voiceOp(engine, t, more), text, 1, ns, ",\"speech\":{\"vib\":0,\"glide\":0}", 54 } }, 110, at + 11), at * 60.0 / 110 / 4 + 1.0, o);
         o.gap(0.5);
     }
     gSend = send;
@@ -320,7 +323,14 @@ int speak(const std::string& dir, const std::string& text, int engine, const std
     st.loadTables(tj, reinterpret_cast<const uint8_t*>(tw.data()), tw.size());
     st.prepare(SR, BLOCK);
     Out o;
-    speakInto(st, text, engine, more, o);
+    // (text a file's name, "@file:n": its first n lines, each spoken in turn)
+    if (text.rfind("@", 0) == 0) {
+        const size_t c = text.rfind(':');
+        std::ifstream f(text.substr(1, c == std::string::npos ? std::string::npos : c - 1));
+        int n = c == std::string::npos ? 1000 : std::atoi(text.c_str() + c + 1);
+        std::string line;
+        while (n > 0 && std::getline(f, line)) if (!line.empty()) { speakInto(st, line, engine, more, o); --n; }
+    } else speakInto(st, text, engine, more, o);
     finish(dir + "/" + out, o);
     return 0;
 }
@@ -371,9 +381,10 @@ int sentences(const std::string& dir, const std::string& file, int engine) {
         if (line.empty()) continue;
         ++k;
         int words = 1; for (char ch : line) words += ch == ' ';
-        for (int t : { 0, 2 }) {
+        // (ALL4=1: the tenor at D3 and the soprano at A4 too, more words for a decision; the yardstick is bass and alto)
+        for (int t : getenv("ALL4") ? std::vector<int> { 0, 2, 1, 3 } : std::vector<int> { 0, 2 }) {
             Out o;
-            const int key = t == 0 ? 45 : 57;
+            const int key = t == 0 ? 45 : t == 2 ? 57 : t == 1 ? 50 : 69;
             std::vector<Note> ns;
             // (NATURAL=1: each word a note as long as the rules say it is, phone by phone, on a 62.5 ms grid at 240 BPM,
             // with the PRINT=1 the phones printed)
@@ -381,21 +392,27 @@ int sentences(const std::string& dir, const std::string& file, int engine) {
             std::istringstream ws(line);
             std::string w;
             int at = 0;
+            // (a note sings a syllable: a word of two takes two notes. One note a word, as pass four had it, moved every
+            // word after a "water" a note late and left the line's last words unsung. OLD=1: as it was)
             for (int i = 0; i < words && ws >> w; ++i) {
+                const Pron pr = pronounce(w, LANG_EN);
+                std::vector<TypedSyl> sy = splitLyric(w, LANG_EN); // (the syllables as the LYRIC pop-up splits them, a note each)
+                if (sy.empty() || getenv("OLD")) sy = { TypedSyl { w } };
+                const int syl = int(sy.size());
                 int len = 2;
                 if (natural) {
-                    const Pron pr = pronounce(w, LANG_EN);
                     float ms = 0;
                     for (const Ph& p : pr.ph) ms += phoneMs(p.ph, p.stress);
-                    len = std::max(2, int(std::lround(ms / 62.5)));
+                    len = std::max(2, int(std::lround(ms * (getenv("NATK") ? atof(getenv("NATK")) : 1.0) / syl / 62.5)));
                     if (getenv("PRINT") && t == 0) std::fprintf(stderr, "%s [%s] %.0f ms\n", w.c_str(), arpabet(pr.ph).c_str(), ms);
                 }
-                ns.push_back({ at, key, len, 90 });
-                at += len;
+                for (int y = 0; y < syl; ++y) { ns.push_back({ at, key, len, 90, getenv("OLD") ? std::string() : sy[size_t(y)].w }); at += len; }
             }
-            const int bpm = natural ? 240 : 110;
-            render(st, songOf({ { voiceOp(engine, t, more), line, 1, ns, ",\"speech\":{\"vib\":0,\"glide\":0}" } }, bpm, at + 8), at * 60.0 / bpm / 4 + 1.0, o);
-            char nm[64]; std::snprintf(nm, sizeof nm, "/s%02d-%s.wav", k, t == 0 ? "bass" : "alto");
+            const int bpm = natural ? 240 : getenv("BPM") ? std::atoi(getenv("BPM")) : 110;
+            // (the pattern longer than the render, so it does not come round again: at 240 BPM 8 steps were 0.5 s, and
+            // the sentence was said twice)
+            render(st, songOf({ { voiceOp(engine, t, more), line, 1, ns, ",\"speech\":{\"vib\":0,\"glide\":0}" } }, bpm, at + bpm / 10), at * 60.0 / bpm / 4 + 1.0, o);
+            char nm[64]; std::snprintf(nm, sizeof nm, "/s%02d-%s.wav", k, t == 0 ? "bass" : t == 2 ? "alto" : t == 1 ? "tenor" : "soprano");
             writeWav2(dir + nm, o.L, o.R);
         }
     }
@@ -425,6 +442,11 @@ int main(int argc, char** argv) {
     if (argc >= 4 && std::string(argv[1]) == "speak") return speak(argv[2], argv[3], argc > 4 ? std::atoi(argv[4]) : SE_SUNG, argc > 5 ? argv[5] : "", argc > 6 ? argv[6] : "speak.wav");
     if (argc >= 3 && std::string(argv[1]) == "listen") return listen(argv[2]);
     if (argc >= 3 && std::string(argv[1]) == "renders") return renders(argv[2], argc > 3 ? argv[3] : "ui");
+    if (argc >= 2 && std::string(argv[1]) == "pron") { // (each word on stdin: its phonemes, for the confusion table)
+        std::string w;
+        while (std::cin >> w) std::printf("%s %s\n", w.c_str(), arpabet(pronounce(w, LANG_EN).ph).c_str());
+        return 0;
+    }
     if (argc >= 2 && std::string(argv[1]) == "cpu") return cpu();
     if (argc >= 3 && std::string(argv[1]) == "words") return words(argv[2], argc > 3 ? std::atoi(argv[3]) : SE_SUNG);
     if (argc >= 2 && std::string(argv[1]) == "level") return level(argc > 2 ? argv[2] : "ui");

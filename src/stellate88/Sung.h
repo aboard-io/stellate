@@ -260,6 +260,16 @@ struct SungVoice {
             const float lPt = 10 * s88m::log10(std::max(1e-20f, Pt)), lPs = 10 * s88m::log10(std::max(1e-20f, Ps));
             if (cw < 0.05f || !spHave) { spOff = lPt - lPs; spRef = lPt; spHave = true; }
             const float off = std::min(spOff + lPt - spRef, lPt - lPs);
+            // (the breath's noise through the same tract: in an R, an L or a W the singers' noise, kept at the vowel's,
+            // stood 15..25 dB over the references' above 2 kHz, where the tract passes almost nothing)
+            for (int b = 0; b < NBS; ++b) {
+                const float fb = std::sqrt(sung::BAND_LO[b] * sung::BAND_HI[b]);
+                const float u = std::clamp((erbOf(fb) - ERB_LO) / step, 0.f, float(NE - 1) - 1e-3f);
+                const int gi = int(u);
+                const float q = u - float(gi);
+                const float d = (se[gi] + (se[gi + 1] - se[gi]) * q) + off - (env[gi] + (env[gi + 1] - env[gi]) * q);
+                nP[b] *= s88m::pow(10.f, sp * std::clamp(d, -40.f, 20.f) / 10);
+            }
             for (int g = 0; g < NE; ++g) env[g] += sp * (se[g] + off - env[g]);
         }
         if (cw > 0 && sp < 1) {
