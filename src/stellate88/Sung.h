@@ -31,9 +31,16 @@ struct SungCtl {
     float fDev[3] = { 0, 0, 0 }; // a choir's singer: F1..F3 apart from the type's (a share, each its own)
 };
 
+// the envelope's sharpening by type (bass, tenor, alto, soprano) against its own smoothing (a triangle SHARP_W grid
+// steps either side, 1.6 ERB), toward the singers' swing through a vibrato (docs/VOICE.md 5.2, build/s88voicefit eval;
+// FIT_SHARP and FIT_SHARPW try others). At 2 a harmonic swings 3.8..5.0 dB per 100 cents (2.9..3.9 unsharpened, the
+// singers' 5.2..6.1) for 0.1..0.4 dB of distance to the held-out singers. Sharpened to the singers' swing, 5..7, it cost
+// 2..3 dB: the rest of their swing is not the envelope's slope
+inline float SHARP[4] = { 2.f, 2.f, 2.f, 2.f };
+inline int SHARP_W = 3;
 struct SungVoice {
     static constexpr int K = 96;  // harmonics at most (10 kHz at 104 Hz)
-    static constexpr int NBS = 10; // noise bands (the table's 20 in pairs)
+    static constexpr int NBS = sung::NB; // noise bands, the table's 20, each its own (docs/VOICE.md 5.1)
     static constexpr int HOP = 64; // samples between the harmonics' level updates
     // the harmonics: phasors e^(i k Phi), their rotation a sample, their complex amplitude and its ramp
     float zr[K] = {}, zi[K] = {}, rr[K] = {}, ri[K] = {}, ar[K] = {}, ai[K] = {}, dr[K] = {}, di[K] = {};
@@ -43,6 +50,7 @@ struct SungVoice {
     float env[sung::NE] = {}; // the envelope now (dB density) and the noise per band (power re the harmonics)
     float nP[NBS] = {}, nM[NBS] = {}, nCr[NBS] = {}, nCi[NBS] = {};
     float nB[NBS] = {}, nCb[NBS] = {}, nCc[NBS] = {}, nX1[NBS] = {}, nX2[NBS] = {}, nY1[NBS] = {}, nY2[NBS] = {}, nG[NBS] = {}, nCal[NBS] = {};
+    float nU1[NBS] = {}, nU2[NBS] = {}, nZ1[NBS] = {}, nZ2[NBS] = {}; // (each band's second stage)
     float phr[sung::NK] = {}, phi_[sung::NK] = {}; // the harmonics' phases (cos, sin) against k times the first's
     float level = 1, normK = 1, fScale = 1;
     bool envDirty = true;
@@ -57,15 +65,19 @@ struct SungVoice {
         rng = seed * 2654435761u + 12345u;
         for (int b = 0; b < NBS; ++b) nRng[b] = rng + uint32_t(b) * 0x9E3779B9u;
         for (int b = 0; b < NBS; ++b) {
-            const float lo = sung::BAND_LO[2 * b], hi = sung::BAND_HI[2 * b + 1];
-            const float fc = std::sqrt(lo * hi), bw = (hi - lo);
+            const float lo = sung::BAND_LO[b], hi = sung::BAND_HI[b];
+            // (two resonators in a row, each 1.55 times as wide: the band as wide, its skirts falling twice as fast. With
+            // one, half a band's noise fell outside it, and the strong bands' spilled into the quiet ones: a bass's
+            // breath read 3..6 dB high above 4 kHz)
+            const float fc = std::sqrt(lo * hi), bw = (hi - lo) * 1.55f;
             const double r = s88m::exp(-3.14159265358979 * double(bw) / sr);
             nCb[b] = float(2 * r * s88m::cos(2 * 3.14159265358979 * double(fc) / sr));
             nCc[b] = float(-r * r);
             nG[b] = float((1 - r * r) / 2);
-            // (white noise of variance 1/3 through a two-pole band-pass of unity peak: power 1/3 x pi B / sr)
-            nCal[b] = float(3.0 * sr / (3.14159265358979 * double(bw)));
+            // (white noise of variance 1/3 through two two-pole band-passes of unity peak: power 1/3 x pi B / 2 sr)
+            nCal[b] = float(6.0 * sr / (3.14159265358979 * double(bw)));
         }
+        burstShapes();
     }
 
     // ERB number by a table (every 10 Hz to 12 kHz, read linearly): the envelope reads it thousands of times a second
@@ -153,23 +165,32 @@ struct SungVoice {
             }
             env[g] = e;
         }
+        // the envelope sharpened (docs/VOICE.md 5.2): a harmonic swept by the vibrato rose and fell 1..2 dB less than
+        // the singers'. SHARP times its difference from its own smoothing (a triangle SHARP_W steps either side) added
+        {
+            const float a = SHARP[t];
+            if (a > 0) {
+                float sm[NE];
+                const int W = SHARP_W;
+                for (int g = 0; g < NE; ++g) { float sw = 0, sv = 0; for (int d = -W; d <= W; ++d) { const float wt = float(W + 1 - std::abs(d)); sw += wt; sv += wt * env[std::clamp(g + d, 0, NE - 1)]; } sm[g] = sv / sw; }
+                for (int g = 0; g < NE; ++g) env[g] += a * (env[g] - sm[g]);
+            }
+        }
         // the noise per band and its pulsing; the level; the phases (the nearer vowel's, blended)
         for (int b = 0; b < NBS; ++b) {
             float p = 0;
             for (int i = 0; i < n; ++i) {
                 const int8_t* N = NOISE(t, cn[i].v, cn[i].p, cn[i].s);
-                p += cn[i].w * (s88m::pow(10.f, float(N[2 * b]) / 20) + s88m::pow(10.f, float(N[2 * b + 1]) / 20));
+                p += cn[i].w * s88m::pow(10.f, float(N[b]) / 20);
             }
             nP[b] = p;
             float m = 0, cr = 0, ci = 0;
             for (int q = 0; q < 4; ++q) {
                 if (sw[q] <= 0) continue;
                 const int s = ss[q];
-                for (int h = 0; h < 2; ++h) {
-                    const float d = float(MOD(t, s)[2 * b + h]) / 100, ph = float(MODPH(t, s)[2 * b + h]) * 3.14159265f / 127;
-                    m += sw[q] * 0.25f * d; // (the power's depth, halved: the amplitude's)
-                    cr += sw[q] * s88m::cos(ph); ci += sw[q] * s88m::sin(ph);
-                }
+                const float d = float(MOD(t, s)[b]) / 100, ph = float(MODPH(t, s)[b]) * 3.14159265f / 127;
+                m += sw[q] * 0.5f * d; // (the power's depth, halved: the amplitude's)
+                cr += sw[q] * s88m::cos(ph); ci += sw[q] * s88m::sin(ph);
             }
             const float mag = std::sqrt(cr * cr + ci * ci);
             nM[b] = std::min(1.f, m);
@@ -204,12 +225,45 @@ struct SungVoice {
         const float wS = std::clamp(c.fricS, 0.f, 1.f), wSh = std::clamp(c.fricSh, 0.f, 1.f - wS), wW = 1 - wS - wSh;
         for (int b = 0; b < NBS; ++b) {
             float p = 0;
-            for (int h = 0; h < 2; ++h) p += wS * s88m::pow(10.f, float(FRIC(t, 0)[2 * b + h]) / 20) + wSh * s88m::pow(10.f, float(FRIC(t, 1)[2 * b + h]) / 20) + wW * s88m::pow(10.f, float(FRIC(t, 2)[2 * b + h]) / 20);
+            p += wS * s88m::pow(10.f, float(FRIC(t, 0)[b]) / 20) + wSh * s88m::pow(10.f, float(FRIC(t, 1)[b]) / 20) + wW * s88m::pow(10.f, float(FRIC(t, 2)[b]) / 20);
             fP[b] = p;
+        }
+        // the aspiration (an H, a stop's aspiration, a whisper, the breath let out after a note): noise through the
+        // tract as it is now, so the envelope's own shape, tilted up 4 dB an octave against the harmonics (the singers'
+        // breath against their harmonics rises so: the bass's 20 dB under at 600 Hz, 5 under at 7.6 kHz), its power
+        // in all against the harmonics' one
+        {
+            float tot = 0;
+            for (int b = 0; b < NBS; ++b) {
+                const float fc = std::sqrt(sung::BAND_LO[b] * sung::BAND_HI[b]);
+                aP[b] = s88m::pow(10.f, envAt(fc) / 10) * (sung::BAND_HI[b] - sung::BAND_LO[b]) * s88m::pow(fc / 1000, 4.f / 3.0103f);
+                tot += aP[b];
+            }
+            for (int b = 0; b < NBS; ++b) aP[b] = tot > 0 ? aP[b] / tot : 0;
         }
     }
     float fricA = 0, fricOut = 0, nBoost = 1; // (nBoost: the breath raised, as at an onset)
     float fP[NBS] = {}, fGain[NBS] = {};
+    float aP[NBS] = {}, aGain[NBS] = {}, aspA = 0, aspOut = 0; // (aspA: the aspiration's amplitude against the harmonics')
+    // a stop's burst (docs/VOICE.md 5.5): its spectrum by place, from the literature's shapes (Blumstein and Stevens
+    // 1979, Stevens 1998): a labial's diffuse and falling (flat to 1 kHz, then 6 dB an octave down), an alveolar's
+    // diffuse and rising (6 dB an octave up to 4 kHz, flat to 8), a velar's compact (one peak at 2.3 kHz, about
+    // 0.6 octave wide). Each normalised to power 1; burstA its amplitude, burstW the places' shares
+    float bGain[3][NBS] = {}, burstA = 0, burstW[3] = { 0, 1, 0 }, burstOut = 0;
+    void burstShapes() {
+        for (int pl = 0; pl < 3; ++pl) {
+            float P[NBS], tot = 0;
+            for (int b = 0; b < NBS; ++b) {
+                const float fc = std::sqrt(sung::BAND_LO[b] * sung::BAND_HI[b]), o = s88m::log2(fc / 1000);
+                float db = pl == 0 ? (o < 0 ? (fc < 300 ? -6.f : 0.f) : -6 * o)
+                         : pl == 1 ? (fc < 4000 ? 6 * s88m::log2(fc / 4000) : fc < 8000 ? 0.f : -6 * s88m::log2(fc / 8000))
+                                   : -12 * (s88m::log2(fc / 2300) / 0.6f) * (s88m::log2(fc / 2300) / 0.6f);
+                P[b] = s88m::pow(10.f, db / 10) * (sung::BAND_HI[b] - sung::BAND_LO[b]);
+                tot += P[b];
+            }
+            for (int b = 0; b < NBS; ++b) bGain[pl][b] = std::sqrt(P[b] / tot * nCal[b]);
+        }
+    }
     float envAt(float f) const { // dB at f Hz (the tract scaled)
         const float u = std::clamp((erbOf(f / fScale) - sung::ERB_LO) / ((sung::ERB_HI - sung::ERB_LO) / float(sung::NE - 1)), 0.f, float(sung::NE - 1) - 1e-3f);
         const int g = int(u);
@@ -277,21 +331,30 @@ struct SungVoice {
         // the noise: each band at its power against the harmonics', its level pulsed at f0 (the first harmonic's phase)
         // (each band its own noise: one noise through neighbouring band-passes sums coherently where they overlap and
         // partly cancels there, 5..7 dB of the breath lost)
-        float nz = 0, fz = 0;
+        float nz = 0, ybs[NBS];
         for (int b = 0; b < NBS; ++b) {
             nRng[b] = nRng[b] * 1664525u + 1013904223u;
             const float wn = float(int32_t(nRng[b])) / 2147483648.f;
-            const float yb = nG[b] * (wn - nX2[b]) + nCb[b] * nY1[b] + nCc[b] * nY2[b];
-            nX2[b] = nX1[b]; nX1[b] = wn; nY2[b] = nY1[b]; nY1[b] = yb;
+            const float ya = nG[b] * (wn - nX2[b]) + nCb[b] * nY1[b] + nCc[b] * nY2[b];
+            nX2[b] = nX1[b]; nX1[b] = wn; nY2[b] = nY1[b]; nY1[b] = ya;
+            const float yb = nG[b] * (ya - nU2[b]) + nCb[b] * nZ1[b] + nCc[b] * nZ2[b];
+            nU2[b] = nU1[b]; nU1[b] = ya; nZ2[b] = nZ1[b]; nZ1[b] = yb;
+            ybs[b] = yb;
             const float pulse = 1 + nM[b] * (c1 * nCr[b] + s1 * nCi[b]);
             nz += yb * nGain[b] * std::max(0.f, pulse);
-            fz += yb * fGain[b];
         }
+        // (the consonants' and the aspiration's noise only while they sound)
+        float fz = 0, az = 0, bz = 0;
+        if (fricA > 0) for (int b = 0; b < NBS; ++b) fz += ybs[b] * fGain[b];
+        if (aspA > 0) for (int b = 0; b < NBS; ++b) az += ybs[b] * aGain[b];
+        if (burstA > 0) { const float w0 = burstW[0], w1 = burstW[1], w2 = burstW[2]; for (int b = 0; b < NBS; ++b) bz += ybs[b] * (w0 * bGain[0][b] + w1 * bGain[1][b] + w2 * bGain[2][b]); }
         fricOut = fz * level;
+        aspOut = az * aspA * level;
+        burstOut = bz * burstA * level;
         return (y * amp + nz * nBoost) * level;
     }
     float nGain[NBS] = {};
-    void noiseGains() { if (!envDirty) return; envDirty = false; for (int b = 0; b < NBS; ++b) { nGain[b] = std::sqrt(nP[b] * nCal[b]); fGain[b] = std::sqrt(fP[b] * nCal[b]) * fricA; } }
+    void noiseGains() { if (!envDirty) return; envDirty = false; for (int b = 0; b < NBS; ++b) { nGain[b] = std::sqrt(nP[b] * nCal[b]); fGain[b] = std::sqrt(fP[b] * nCal[b]) * fricA; aGain[b] = std::sqrt(aP[b] * nCal[b]); } }
 };
 
 } // namespace s88

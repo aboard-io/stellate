@@ -156,7 +156,9 @@ struct Singer {
     SungVoice sung;
     bool sungKlattIdle = false; // (KLATT resting under a pure vowel)
     float sungDev[3] = { 0, 0, 0 }; // (SUNG in a choir: this singer's F1..F3 apart from the type's, a share)
-    float sungAvV = 0; // (the voicing of the vowel before a sonorant: its drop is the measured murmur's)
+    float sungAvV = 0;
+    float sungLvPh = 0, vibDepthNow = 0; int sungType = 1; // (SUNG's level swing: its phase this note; the vibrato's depth now, semitones; the table's type)
+    float sungPk = 0, sungTail = 0, sungBurstRise = 0; bool sungArmed = false; // (SUNG's breath after a note, its burst's rise) // (the voicing of the vowel before a sonorant: its drop is the measured murmur's)
 };
 
 struct ChoirSetup {
@@ -265,6 +267,7 @@ private:
     int n = 1, type = VT_TENOR;
     bool buzz = false, unvoiced = false; // (the voice's: ROBOT's steady buzz, WHISPER's breath unvoiced)
     double sr = 48000, frameLen = 480, frameAt = 0, ageMs = 0, noteMs = 0;
+    float sungPkK = 0.99993f, sungTailK = 0.998f; // (SUNG's: the voice's recent level, the breath after a note's decay, a sample)
     float stepMs = 10, transK = 1, cons = 1, breath = 0, jitter = 0.01f, shimmer = 0.06f, gain = 1;
     float vibD = 1, vibR = 1, wobble = 0; // the voice type's vibrato (depth, rate) and wobble
     float press = 0, growlT = 0, whistleT = 0, flip = 0, cubeReg = 0; bool snap = false; // the new voices' (Model.h)

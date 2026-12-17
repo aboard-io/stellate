@@ -76,15 +76,23 @@ const check = (what, ok, detail) => { results.push([(ok ? 'ok   ' : 'FAIL ') + w
   check('deterministic', a.every((v, i) => v === b[i]), 'two renders the same to the sample');
 }
 
-// 2. in tune across each type's range (no vibrato): SUNG's median pitch within 5 cents of KLATT's on the same note (the
-// pitch is the choir's, with its own drift and overshoot: SUNG must sing it; its wobble's rate as uneven as the
-// singers', docs/VOICE.md 4.3, so not KLATT's to the cent), and within 25 cents of the key
+// 2. in tune across each type's range (no vibrato): SUNG's pitch within 5 cents of KLATT's on the same note, and within
+// 25 cents of the key. The pitch is the choir's, with its own drift and overshoot: SUNG must sing it. Its wobble's rate
+// is as uneven as the singers' (docs/VOICE.md 4.3), so each engine's pitch is the mean over whole cycles of its own
+// wobble (from its first upward crossing of the mean to its last): a part cycle's half would read as mistuning. (Not 3:
+// over whole cycles the worst are 4.8, 1.9, 3.1, 4.8 cents by type, and over 2.75 s rather than 0.75 3.4, 4.2, 5.9, 3.0,
+// the worst at the top notes: more than the wobble's unevenness, docs/VOICE.md 5.7)
 {
   const RANGES = [['BASS', 0, 40, 64], ['TENOR', 1, 48, 72], ['ALTO', 2, 53, 77], ['SOPRANO', 3, 60, 84]];
   const pitch = async (engine, vt, key) => {
     const { x } = await one({ voiceType: vt, engine }, [{ t: 0.05, key, off: 1.3 }], 1.4);
     const fr = track(x.subarray(Math.round(0.5 * sr), Math.round(1.25 * sr)), sr, { fmin: 60, fmax: 1400 }).filter(f => f.voiced);
-    return 1200 * Math.log2(median(fr.map(f => f.f0)) / hz(key));
+    const c = fr.map(f => 1200 * Math.log2(f.f0 / hz(key))).filter(Number.isFinite);
+    const m = c.reduce((a, b) => a + b, 0) / Math.max(1, c.length), up = [];
+    for (let i = 1; i < c.length; ++i) if (c[i - 1] < m && c[i] >= m) up.push(i);
+    if (up.length < 2) return median(c);
+    const w = c.slice(up[0], up[up.length - 1]);
+    return w.reduce((a, b) => a + b, 0) / w.length;
   };
   for (const [name, vt, lo, hi] of RANGES) {
     let worst = 0, at = 0, worstAbs = 0;

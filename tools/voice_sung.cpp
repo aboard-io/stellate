@@ -189,6 +189,31 @@ int renders(const std::string& dir, const std::string& ui) {
         }
         finish(dir + "/onsets.wav", o);
     }
+    {   // words: a phrase with stops and an H, a tenor then a soprano, legato: SUNG makes the bursts, the aspiration and
+        // the H itself (KLATT silent)
+        Out o;
+        const int mel[10] = { 0, 2, 4, 4, 5, 7, 5, 4, 2, 0 };
+        for (int t : { 1, 3 }) {
+            const int b = TYPE_BASE[t];
+            std::vector<Note> ns;
+            for (int i = 0; i < 10; ++i) ns.push_back({ i * 3, b + mel[i], i == 9 ? 6 : 3, 100 });
+            render(st, songOf({ { voiceOp(SE_SUNG, t), "hold the bright kite high at the top of the hill", 1, ns, ",\"speech\":{\"vib\":35}" } }, 90, 40), 5.6, o);
+            o.gap(0.4);
+        }
+        finish(dir + "/words.wav", o);
+    }
+    {   // a factory song: its first 30 s as it was (CUBE), then as it is now (SUNG)
+        const std::string name = getenv("SONG") ? getenv("SONG") : "choir";
+        const std::string now = readFile(ui + "/songs/" + name + ".json");
+        std::string was = now;
+        for (size_t q = 0; (q = was.find("\"engine\":5", q)) != std::string::npos; ) was.replace(q, 10, "\"engine\":3");
+        Out o;
+        render(st, was, 30, o); o.gap(1.0);
+        Out b; render(st, now, 30, b);
+        std::printf("   %s, CUBE: limiter %.1f dB; SUNG: limiter %.1f dB\n", name.c_str(), o.gr, b.gr);
+        o.L.insert(o.L.end(), b.L.begin(), b.L.end()); o.R.insert(o.R.end(), b.R.begin(), b.R.end()); o.gr = std::max(o.gr, b.gr);
+        finish(dir + "/song.wav", o);
+    }
     return 0;
 }
 
