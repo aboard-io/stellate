@@ -341,4 +341,6 @@ LO.add({ key: 'sound', name: 'SOUND', icon: 'pSound', tab: 'more', hi: 'sound', 
     { key: 'voice', name: 'VOICE', covers: ['patch.value', 'machine.dac', 'machine.led', 'track.dac', 'track.tuning', 'track.para', 'track.paraTrig', 'filter.record', 'filter.wander'] },
     ...(LO.VOICE_VIEWS || [])], // (a VOICE operator's choir director: lo-voice.js)
   draw(r, p) { const v = LO.viewOf('sound'); if (v === 'op') operator(r, p); else if (v === 'algo') algorithm(r, p); else if (v === 'fm') fmView(r, p); else if (v === 'fmbank') fmBankView(r, p); else if (v === 'voice') voice(r, p); else if (LO.voiceView && LO.voiceView(r, p, v)) { /* the choir director's */ } else main(r, p); } });
+LO.EXCLUDE['sound.builtGm'] = "HI-RES SOUND's menu of built GM programs: 129 names, a menu LO-RES has no page for yet";
+LO.EXCLUDE['sound.builtHybrid'] = "HI-RES SOUND's menu of built hybrids: a menu LO-RES has no page for yet";
 })();

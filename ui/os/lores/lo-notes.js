@@ -816,4 +816,5 @@ LO.add({ key: 'notes', name: 'NOTES', icon: 'pPattern', tab: 'notes', hi: 'notes
     { key: 'pattern', name: 'PATTERN', covers: ['pattern.*', 'cube.focus', 'drum.length', 'track.div', 'track.human', 'track.groove', 'rhythm.*', 'track.clock', 'groove.save', 'library.open', 'library.keep', 'notes.transpose', 'track.snap', 'roll.fold', 'roll.chord'] },
     { key: 'track', name: 'TRACK', covers: ['track.rename', 'track.dup', 'track.remove', 'track.move', 'track.select', 'track.add', 'track.addPreset', 'track.follow', 'follow.adopt', 'drum.sound', 'lo.track'] }],
   draw(r) { const v = LO.viewOf('notes'); if (v === 'panel') notePanel(r); else if (v === 'steps') steps(r); else if (v === 'subs') subs(r); else if (v === 'edit') edit(r); else if (v === 'words') roll(r, true); else if (v === 'lanes') lanes(r); else if (v === 'mangles') mangles(r); else if (v === 'pattern') pattern(r); else if (v === 'track') track(r); else if (V.drum()) drums(sectionGrid(r)); else roll(sectionGrid(r)); } });
+LO.EXCLUDE['notes.abc'] = "the pattern copied as ABC text for other programs: HI-RES NOTES's export, nothing to play or edit";
 })();

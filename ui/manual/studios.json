@@ -70,7 +70,11 @@
         "room.genre",
         "room.example",
         "room.another",
-        "go.studios"
+        "go.studios",
+        "room.tab",
+        "room.compare",
+        "room.apply",
+        "room.floppy"
       ],
       "text": "A room is a small studio with a lesson. Its music keeps playing while the lesson says one thing to do and how far you have got. Once it is done the room says GOOD and asks the next. SHOW ME does a step while you watch. SKIP passes a step and BACK goes back. LEAVE, at the header's right end, puts your song back and keeps what you made. FUX keeps its own turns: MY TURN, CHECK and NEXT."
     },
