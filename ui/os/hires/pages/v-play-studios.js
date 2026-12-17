@@ -12,14 +12,15 @@ const ps = () => AA.playState;
 const tCol = t => G.TRACK[t % 8];
 
 /** Common top transport & song panel for Play Studios' right sidebar
- * @param {number} x @param {number} y @param {number} w @param {{ showRec?: boolean, extra?: { id: string, cmd: string, label: string, icon: string, primary?: boolean, col?: Colour } }} [opts] */
+ * @param {number} x @param {number} y @param {number} w @param {{ own?: boolean, showRec?: boolean, extra?: { id: string, cmd: string, label: string, icon: string, primary?: boolean, col?: Colour } }} [opts] */
 function songPanel(x, y, w, opts = {}) {
   const rows = opts.showRec || opts.extra ? 3 : 2;
   const ph = 32 + 30 + rows * K.ROW;
   const p = K.Panel(x, y, w, ph, 'THE SONG', { own: 'amber', icon: 'play' });
-  const playing = A.playing();
+  // (a studio that makes its own notes plays alone: PLAY there does not start the song)
+  const own = !!opts.own, playing = own ? !!ps().data.run : A.playing();
   K.button('stu.play', p.x, p.y, p.w, 24, {
-    cmd: playing ? 'transport.stop' : 'transport.loop',
+    cmd: own ? 'play.run' : playing ? 'transport.stop' : 'transport.loop',
     label: playing ? 'STOP' : 'PLAY',
     icon: playing ? 'stop' : 'play',
     primary: !playing,
@@ -140,7 +141,7 @@ function drawSolar(x, y, w, h, sx, sw) {
   });
 
   // right sidebar
-  const sh = songPanel(sx, y, sw, { extra: { id: 'ps.sol.commit', cmd: 'play.solarCommit', label: 'COMMIT TO SONG', icon: 'ok', primary: true } });
+  const sh = songPanel(sx, y, sw, { own: true, extra: { id: 'ps.sol.commit', cmd: 'play.solarCommit', label: 'COMMIT TO SONG', icon: 'ok', primary: true } });
   const oy = y + sh + 8, oh = Math.max(120, h - sh - 8);
   const op = K.Panel(sx, oy, sw, oh, 'ORBITS & SUN', { own: 'amber', icon: 'noteOrbit' });
   let yy = op.y;
@@ -355,7 +356,7 @@ function drawGarden(x, y, w, h, sx, sw) {
   });
 
   // right sidebar
-  const sh = songPanel(sx, y, sw, { extra: { id: 'ps.gd.cap', cmd: 'play.gardenCapture', label: 'CAPTURE LOOP', icon: 'rec', col: 'rec' } });
+  const sh = songPanel(sx, y, sw, { own: true, extra: { id: 'ps.gd.cap', cmd: 'play.gardenCapture', label: 'CAPTURE LOOP', icon: 'rec', col: 'rec' } });
   const ty = y + sh + 8, th = 32 + 2 * K.ROW;
   const tp = K.Panel(sx, ty, sw, th, 'GARDEN BRUSH', { own: 'mG', icon: 'vidFlower' });
   const tools = ['STONE', 'REED', 'FIREFLY', 'ERASE'];

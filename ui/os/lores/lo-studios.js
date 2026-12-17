@@ -332,7 +332,8 @@ function playStudioRows(id) {
   api.ensurePlayReady(id);
   const ps = api.data, H = window.S88Chords, rows = /** @type {any[]} */ ([]);
   rows.push({ row: [btn('lo.view', { page: 'studios', v: 'play' }, 'PLAY STUDIOS', 'left', { tip: 'Back to Play Studios' }),
-    btn(A.playing() ? 'transport.stop' : 'transport.loop', {}, A.playing() ? 'STOP' : 'PLAY', A.playing() ? 'stop' : 'play', { primary: !A.playing() })] });
+    id === 'solar' || id === 'garden' ? btn('play.run', {}, ps.run ? 'STOP' : 'PLAY', ps.run ? 'stop' : 'play', { primary: !ps.run })
+      : btn(A.playing() ? 'transport.stop' : 'transport.loop', {}, A.playing() ? 'STOP' : 'PLAY', A.playing() ? 'stop' : 'play', { primary: !A.playing() })] });
   if (id === 'solar') {
     const chs = api.ensureChords(), ch = chs[ps.solar.chordIdx % chs.length], chName = H.name(ch, M.song);
     api.tickSolar(K.now());

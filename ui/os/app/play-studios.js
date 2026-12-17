@@ -163,6 +163,8 @@ const SUBWAY_LINES = [
 const DUET_STYLES = ['ECHO', 'ANSWER', 'HARMONY', 'JAZZ'];
 
 const PS = {
+  // a studio that makes its own notes (the orbits, the garden) playing alone: the song's patterns stay silent
+  run: false,
   solar: {
     chordIdx: 0,
     spin: true,
@@ -293,7 +295,7 @@ function tickSolar(now) {
   if (!st.lastTick) { st.lastTick = now; return; }
   const dt = clamp((now - st.lastTick) / 1000, 0, 0.08);
   st.lastTick = now;
-  const active = st.spin || A.playing();
+  const active = st.spin || PS.run || A.playing();
   if (!active || dt <= 0) return;
   const bpm = M.song.bpm || 120;
   const chs = ensureChords(), ch = chs[st.chordIdx % chs.length];
@@ -306,7 +308,7 @@ function tickSolar(now) {
     const spoke = Math.floor((pl.angle / (Math.PI * 2)) * pl.steps) % pl.steps;
     if (spoke !== pl.spoke) {
       pl.spoke = spoke;
-      if (!tr.mute && A.playing()) {
+      if (!tr.mute && (PS.run || A.playing())) {
         pl.flash = now;
         const octShift = pl.radius < 0.4 ? 12 : pl.radius > 0.72 ? -12 : 0;
         const midi = tr.mode === 3 ? (spoke % 4) : clamp(notes[(pl.t + spoke) % notes.length] + octShift, 30, 96);
@@ -351,7 +353,7 @@ function tickGarden(now) {
         if (gd.ripples.length > 16) gd.ripples.shift();
         gd.recent.push({ midi, vel, len });
         if (gd.recent.length > 16) gd.recent.shift();
-        if (A.playing()) playNote(U.track, midi, vel, p.kind === 'REED' ? 520 : 180);
+        if (PS.run || A.playing()) playNote(U.track, midi, vel, p.kind === 'REED' ? 520 : 180);
         break;
       }
     }
@@ -509,6 +511,17 @@ AA.playState = {
 
 // ======================================================================= S88C commands
 C.defs('studios', [
+  { id: 'play.run', args: { on: 'int?' }, label: () => (PS.run ? 'STOP' : 'PLAY'), icon: () => (PS.run ? 'stop' : 'play'),
+    on: () => PS.run,
+    tip: 'Start or stop this studio playing by itself, without the song',
+    when: () => true, gen: () => ({}),
+    run: (c, a) => {
+      PS.run = a.on != null ? !!a.on : !PS.run;
+      if (PS.run) {
+        if (A.playing()) C.exec('transport.stop', {}); // (the song is not what this plays)
+        try { if (M.start) M.start(); } catch (e) { /* the audio starts at the first note */ }
+      }
+    } },
   { id: 'play.solarChord', args: { dir: 'int?' }, label: 'NEXT CHORD', icon: 'chord',
     tip: 'Walk the Sun to the next chord in your sequence and hear it',
     when: () => true, gen: () => ({ dir: 1 }),

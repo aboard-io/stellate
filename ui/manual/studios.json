@@ -178,8 +178,9 @@
     {
       "name": "SOLAR",
       "where": "STUDIOS, the SOLAR tile",
-      "text": "The sun is the chord and each planet is a part. NEXT CHORD walks the sun to the next chord in your sequence and plays it. Drag a planet to another orbit to change how high it plays, how busy it is and how far back it sits. COMMIT TO SONG writes the orbits into the song as patterns.",
+      "text": "PLAY here starts the orbits alone, without the song. The sun is the chord and each planet is a part. NEXT CHORD walks the sun to the next chord in your sequence and plays it. Drag a planet to another orbit to change how high it plays, how busy it is and how far back it sits. COMMIT TO SONG writes the orbits into the song as patterns.",
       "cmds": [
+        "play.run",
         "play.solarChord",
         "play.solarOrbit",
         "play.solarCommit"
