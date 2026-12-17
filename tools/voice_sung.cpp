@@ -8,6 +8,7 @@
 // Stereo files at 48 kHz, 16 bits, through the whole engine (Studio): the songs' own envelopes, legato and mix.
 #include "../src/stellate88/Studio.h"
 #include "../src/stellate88/Speech.h"
+#include "../src/stellate88/Words.h"
 #include "voice_an.h"
 #include <chrono>
 #include <sstream>
@@ -29,20 +30,22 @@ void writeWav2(const std::string& path, const std::vector<float>& L, const std::
 }
 
 struct Note { int s, n, l, v; };
+int gSend = 20; // (the reverb send of every track: 0 dry)
+int gBreath = 50; // (a SUNG singer's BREATH when the op does not say: a new singer's, docs/VOICE.md 6.1; < 0 none)
 struct Track { std::string op, lyric; int mode = 1; std::vector<Note> notes; std::string extra; int level = 80, pan = 0; }; // (80: a solo belt at 127 under the ceiling, the limiter idle)
 std::string songOf(const std::vector<Track>& T, int bpm, int len) {
     std::string tr;
     for (size_t i = 0; i < T.size(); ++i) {
         std::string ns;
         for (size_t k = 0; k < T[i].notes.size(); ++k) { const Note& n = T[i].notes[k]; ns += std::string(k ? "," : "") + "{\"s\":" + std::to_string(n.s) + ",\"n\":" + std::to_string(n.n) + ",\"l\":" + std::to_string(n.l) + ",\"v\":" + std::to_string(n.v) + "}"; }
-        tr += std::string(i ? "," : "") + "{\"name\":\"V" + std::to_string(i) + "\",\"mode\":" + std::to_string(T[i].mode) + ",\"level\":" + std::to_string(T[i].level) + ",\"pan\":" + std::to_string(T[i].pan) + ",\"sends\":[20,0,0],\"lyric\":\"" + T[i].lyric +
+        tr += std::string(i ? "," : "") + "{\"name\":\"V" + std::to_string(i) + "\",\"mode\":" + std::to_string(T[i].mode) + ",\"level\":" + std::to_string(T[i].level) + ",\"pan\":" + std::to_string(T[i].pan) + ",\"sends\":[" + std::to_string(gSend) + ",0,0],\"lyric\":\"" + T[i].lyric +
               "\",\"patch\":{\"name\":\"P\",\"algo\":11,\"filter\":0,\"level\":90,\"glide\":0" + T[i].extra + ",\"ops\":[" + T[i].op + "]},\"patterns\":[{\"name\":\"A\",\"len\":" + std::to_string(len) + ",\"notes\":[" + ns + "]}]}";
     }
     return "{\"v\":2,\"name\":\"SUNG\",\"bpm\":" + std::to_string(bpm) + ",\"key\":0,\"scale\":\"MAJOR\",\"master\":85,\"tracks\":[" + tr + "],\"fx\":[{\"type\":\"HALL\",\"ret\":45},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]}";
 }
 std::string voiceOp(int engine, int type, const std::string& more = "", int choir = 1) {
     return "{\"type\":\"VOICE\",\"level\":100,\"choir\":" + std::to_string(choir) + ",\"voiceType\":" + std::to_string(type) + ",\"engine\":" + std::to_string(engine) +
-           ",\"env\":{\"a\":20,\"d\":500,\"s\":100,\"r\":350}" + more + "}";
+           ",\"env\":{\"a\":20,\"d\":500,\"s\":100,\"r\":350}" + (engine == SE_SUNG && gBreath >= 0 && more.find("breath") == std::string::npos ? ",\"breath\":" + std::to_string(gBreath) : std::string()) + more + "}";
 }
 
 struct Out { std::vector<float> L, R; float gr = 0; void gap(double s) { L.insert(L.end(), size_t(s * SR), 0.f); R.insert(R.end(), size_t(s * SR), 0.f); } };
@@ -296,27 +299,131 @@ int cpu() {
 }
 } // namespace
 
-// plain text spoken flat: one pitch, no vibrato, a word a note (a bass at A2, an alto at A3), for the ear
-int speak(const std::string& dir, const std::string& text, int engine) {
-    Studio st;
-    const std::string tj = readFile("ui/tables.json"), tw = readFile("ui/tables.wav");
-    st.loadTables(tj, reinterpret_cast<const uint8_t*>(tw.data()), tw.size());
-    st.prepare(SR, BLOCK);
+// plain text spoken: one pitch, no vibrato, a word a note (a bass at A2, then an alto at A3), dry, for the ear. more:
+// the op's own fields (",\"style\":8": FLAT); out: the file's name (fader 54: the vowels' peaks under the limiter)
+void speakInto(Studio& st, const std::string& text, int engine, const std::string& more, Out& o) {
+    const int send = gSend;
+    gSend = 0;
     int words = 1; for (char ch : text) words += ch == ' ';
-    Out o;
     for (int t : { 0, 2 }) {
         const int key = t == 0 ? 45 : 57;
         std::vector<Note> ns;
         for (int i = 0; i < words; ++i) ns.push_back({ i * 2, key, 2, 90 });
-        render(st, songOf({ { voiceOp(engine, t), text, 1, ns, ",\"speech\":{\"vib\":0,\"glide\":0}" } }, 110, words * 2 + 8), words * 2 * 60.0 / 110 / 4 + 1.0, o);
+        render(st, songOf({ { voiceOp(engine, t, more), text, 1, ns, ",\"speech\":{\"vib\":0,\"glide\":0}", 54 } }, 110, words * 2 + 8), words * 2 * 60.0 / 110 / 4 + 1.0, o);
         o.gap(0.5);
     }
-    finish(dir + "/speak.wav", o);
+    gSend = send;
+}
+int speak(const std::string& dir, const std::string& text, int engine, const std::string& more, const std::string& out) {
+    Studio st;
+    const std::string tj = readFile("ui/tables.json"), tw = readFile("ui/tables.wav");
+    st.loadTables(tj, reinterpret_cast<const uint8_t*>(tw.data()), tw.size());
+    st.prepare(SR, BLOCK);
+    Out o;
+    speakInto(st, text, engine, more, o);
+    finish(dir + "/" + out, o);
+    return 0;
+}
+
+// pass four's listening (docs/VOICE.md 6): centre.wav, each type at a new singer's settings (a held note, a five-note
+// phrase, soft, medium, loud); breath-range.wav, a tenor then a soprano at BREATH 0, 25, 50, 75, 100;
+// speak-sentences.wav, five of the yardstick's sentences FLAT, then SPOKEN, a bass then an alto
+int listen(const std::string& dir) {
+    Studio st;
+    const std::string tj = readFile("ui/tables.json"), tw = readFile("ui/tables.wav");
+    st.loadTables(tj, reinterpret_cast<const uint8_t*>(tw.data()), tw.size());
+    st.prepare(SR, BLOCK);
+    auto phrase = [&](int t, const std::string& more, int vel, Out& o) {
+        const int b = TYPE_BASE[t];
+        render(st, songOf({ { voiceOp(SE_SUNG, t, more), "ah ah ah ah ah ah", 1, { { 0, b, 16, vel }, { 20, b, 3, vel }, { 23, b + 2, 3, vel }, { 26, b + 4, 3, vel }, { 29, b + 5, 3, vel }, { 32, b + 7, 8, vel } } } }, 120, 48), 5.4, o);
+        o.gap(0.3);
+    };
+    {   Out o;
+        for (int t = 0; t < 4; ++t) for (int vel : { 50, 90, 120 }) phrase(t, "", vel, o);
+        finish(dir + "/centre.wav", o);
+    }
+    {   Out o;
+        for (int t : { 1, 3 }) for (int b : { 0, 25, 50, 75, 100 }) phrase(t, ",\"breath\":" + std::to_string(b), 90, o);
+        finish(dir + "/breath-range.wav", o);
+    }
+    {   Out o;
+        static const char* S[5] = { "the cat sat on the warm mat", "please bring me a cup of hot tea", "put the keys on the kitchen table",
+                                    "the baby is sleeping in her bed", "can you open the window please" };
+        for (const char* sty : { ",\"style\":8", ",\"style\":9" }) for (const char* line : S) speakInto(st, line, SE_SUNG, sty, o);
+        finish(dir + "/speak-sentences.wav", o);
+    }
+    return 0;
+}
+
+// the speech yardstick (docs/VOICE.md 6): each line of a file spoken flat and dry, a bass at A2 and an alto at A3, a
+// word a note, each line its own file (sNN-bass.wav, sNN-alto.wav) for a recogniser
+int sentences(const std::string& dir, const std::string& file, int engine) {
+    Studio st;
+    const std::string tj = readFile("ui/tables.json"), tw = readFile("ui/tables.wav");
+    st.loadTables(tj, reinterpret_cast<const uint8_t*>(tw.data()), tw.size());
+    st.prepare(SR, BLOCK);
+    gSend = 0;
+    std::ifstream f(file);
+    std::string line;
+    int k = 0;
+    const std::string more = getenv("SPEAK_OP") ? getenv("SPEAK_OP") : "";
+    while (std::getline(f, line)) {
+        if (line.empty()) continue;
+        ++k;
+        int words = 1; for (char ch : line) words += ch == ' ';
+        for (int t : { 0, 2 }) {
+            Out o;
+            const int key = t == 0 ? 45 : 57;
+            std::vector<Note> ns;
+            // (NATURAL=1: each word a note as long as the rules say it is, phone by phone, on a 62.5 ms grid at 240 BPM,
+            // with the PRINT=1 the phones printed)
+            const bool natural = getenv("NATURAL") != nullptr;
+            std::istringstream ws(line);
+            std::string w;
+            int at = 0;
+            for (int i = 0; i < words && ws >> w; ++i) {
+                int len = 2;
+                if (natural) {
+                    const Pron pr = pronounce(w, LANG_EN);
+                    float ms = 0;
+                    for (const Ph& p : pr.ph) ms += phoneMs(p.ph, p.stress);
+                    len = std::max(2, int(std::lround(ms / 62.5)));
+                    if (getenv("PRINT") && t == 0) std::fprintf(stderr, "%s [%s] %.0f ms\n", w.c_str(), arpabet(pr.ph).c_str(), ms);
+                }
+                ns.push_back({ at, key, len, 90 });
+                at += len;
+            }
+            const int bpm = natural ? 240 : 110;
+            render(st, songOf({ { voiceOp(engine, t, more), line, 1, ns, ",\"speech\":{\"vib\":0,\"glide\":0}" } }, bpm, at + 8), at * 60.0 / bpm / 4 + 1.0, o);
+            char nm[64]; std::snprintf(nm, sizeof nm, "/s%02d-%s.wav", k, t == 0 ? "bass" : "alto");
+            writeWav2(dir + nm, o.L, o.R);
+        }
+    }
+    return 0;
+}
+
+// held notes for measuring (docs/VOICE.md 6.1): each type's 2 s "ah" at its middle note, with the op's fields (more,
+// ",\"breath\":50"), the velocity and the speech settings (spk, ",\"speech\":{\"vib\":20}"), one file a type
+int held(const std::string& dir, const std::string& more, int vel, const std::string& spk) {
+    Studio st;
+    const std::string tj = readFile("ui/tables.json"), tw = readFile("ui/tables.wav");
+    st.loadTables(tj, reinterpret_cast<const uint8_t*>(tw.data()), tw.size());
+    st.prepare(SR, BLOCK);
+    gSend = 0;
+    static const int KEY[4] = { 48, 55, 62, 69 };
+    for (int t = 0; t < 4; ++t) {
+        Out o;
+        render(st, songOf({ { voiceOp(SE_SUNG, t, more), "ah", 1, { { 0, KEY[t], 16, vel } }, spk } }, 120, 24), 2.6, o);
+        writeWav2(dir + "/held" + std::to_string(t) + ".wav", o.L, o.R);
+    }
     return 0;
 }
 
 int main(int argc, char** argv) {
-    if (argc >= 4 && std::string(argv[1]) == "speak") return speak(argv[2], argv[3], argc > 4 ? std::atoi(argv[4]) : SE_SUNG);
+    if (argc >= 3 && std::string(argv[1]) == "held") return held(argv[2], argc > 3 ? argv[3] : "", argc > 4 ? std::atoi(argv[4]) : 90, argc > 5 ? argv[5] : "");
+    if (argc >= 4 && std::string(argv[1]) == "sentences") return sentences(argv[2], argv[3], argc > 4 ? std::atoi(argv[4]) : SE_SUNG);
+    if (argc >= 4 && std::string(argv[1]) == "speak") return speak(argv[2], argv[3], argc > 4 ? std::atoi(argv[4]) : SE_SUNG, argc > 5 ? argv[5] : "", argc > 6 ? argv[6] : "speak.wav");
+    if (argc >= 3 && std::string(argv[1]) == "listen") return listen(argv[2]);
     if (argc >= 3 && std::string(argv[1]) == "renders") return renders(argv[2], argc > 3 ? argv[3] : "ui");
     if (argc >= 2 && std::string(argv[1]) == "cpu") return cpu();
     if (argc >= 3 && std::string(argv[1]) == "words") return words(argv[2], argc > 3 ? std::atoi(argv[3]) : SE_SUNG);
