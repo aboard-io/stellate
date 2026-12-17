@@ -1,0 +1,78 @@
+# @title CHORD COMPASS
+# @about Pure-SPL harmonic compass: walk the circle of fifths, chromatic semitones, Neo-Riemannian P/R/L, tritone subs & inversions live with smooth voice-leading.
+# @icon studioWest
+use "sdk"
+use "theory"
+
+let room = {
+  title: "CHORD COMPASS",
+  surface: "sdk",
+  keep_song: true,
+  track: 1,
+  state: { chord_notes: chord("C4", "MAJ"), chord_name: "C" },
+  voices: [
+    voice_patch(1, "", 0.62, 0.28, 0.16, 0.68)
+  ],
+  effects: [
+    effect_insert(1, "TAPE", 48, [56, 48, 42, 50])
+  ],
+  keys: [
+    on_key("d", act_chord_move(1, "fifth", 100)),
+    on_key("a", act_chord_move(1, "fourth", 100)),
+    on_key("w", act_chord_move(1, "semitone_up", 100)),
+    on_key("s", act_chord_move(1, "semitone_down", 100)),
+    on_key("p", act_chord_move(1, "P", 100)),
+    on_key("r", act_chord_move(1, "R", 100)),
+    on_key("l", act_chord_move(1, "L", 100)),
+    on_key("t", act_chord_move(1, "tritone", 100)),
+    on_key("i", act_chord_move(1, "invert", 100)),
+    on_key("c", act_chord_set(1, chord("C4", "MAJ"), 102))
+  ],
+  midi_cc: [
+    on_cc(74, track_knob(1, "cutoff", "FILTER")),
+    on_cc(91, track_knob(1, "send", "SPACE"))
+  ],
+  layout: split_vw([
+    jam_bar(),
+    split_hw([
+      panel_col("HARMONIC COMPASS · {state.chord_name}", "amber", canvas_view("CHORD COMPASS", [
+        draw_text(0.03, 0.06, "NOW: {state.chord_name} · KEYS W/S SEMI · A/D 4TH/5TH · P/R/L/T/I", "amber"),
+        draw_ring(0.50, 0.42, 0.28, "g5"),
+        pad_circle(0.50, 0.42, 0.12, "{state.chord_name}", "amber", act_chord_move(1, "replay", 102)),
+        pad_rect(0.36, 0.13, 0.28, 0.12, "+1 SEMI (W)", "play", act_chord_move(1, "semitone_up", 100)),
+        pad_rect(0.36, 0.60, 0.28, 0.12, "-1 SEMI (S)", "mO", act_chord_move(1, "semitone_down", 100)),
+        pad_rect(0.04, 0.36, 0.28, 0.13, "< FOURTH (A)", "mB", act_chord_move(1, "fourth", 100)),
+        pad_rect(0.68, 0.36, 0.28, 0.13, "FIFTH > (D)", "mB", act_chord_move(1, "fifth", 100)),
+        pad_rect(0.04, 0.77, 0.17, 0.16, "P PAR", "mP", act_chord_move(1, "P", 100)),
+        pad_rect(0.23, 0.77, 0.17, 0.16, "R REL", "mP", act_chord_move(1, "R", 100)),
+        pad_rect(0.42, 0.77, 0.17, 0.16, "L LEAD", "mP", act_chord_move(1, "L", 100)),
+        pad_rect(0.61, 0.77, 0.17, 0.16, "TRITONE", "rec", act_chord_move(1, "tritone", 100)),
+        pad_rect(0.80, 0.77, 0.16, 0.16, "INVERT", "play", act_chord_move(1, "invert", 100))
+      ])),
+      split_vw([
+        panel_col("CIRCLE OF FIFTHS", "mB", fifths(0)),
+        panel_col("TONE & SPACE", "play", split_vw([
+          xy_pad(track_knob(1, "cutoff", "FILTER"), track_knob(1, "send", "SPACE")),
+          action_bar([
+            action_btn_args("chord.add", { p: 0, i: -1 }, "+ STAMP CHORD"),
+            action_btn("transport.loop", "LOOP")
+          ])
+        ], [3, 1]))
+      ], [3, 2])
+    ], [5, 3])
+  ], [1, 13]),
+  automation: [
+    auto_curve(track_knob(1, "cutoff", "FILTER"), [
+      pt(0, 0.55, "smooth"),
+      pt(4, 0.80, "exp"),
+      pt(8, 0.50, "linear")
+    ])
+  ],
+  reactions: [
+    on_chord("minor", track_knob(1, "send", "SPACE"), 0.80)
+  ],
+  lesson: [
+    sdk_step("Walk clockwise around the Circle of Fifths (FIFTH > or D)", "Tap FIFTH > or press D — smooth voice-leading keeps the chord in a tight register.", {played: true}),
+    sdk_step("Explore Neo-Riemannian P / R / L or drop a semitone (-1 SEMI)", "Try P (Parallel), R (Relative), L (Leading-tone), or -1 SEMI (S) for cinematic shifts.", {param: "cutoff", track: 1, min: 0.4})
+  ]
+}

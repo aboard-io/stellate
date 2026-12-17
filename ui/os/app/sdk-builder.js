@@ -765,6 +765,9 @@ function actionToSPL(act) {
   if (d === 'note') return 'act_note(' + (act.track | 0) + ', ' + ((act.midi | 0) || 60) + ', ' + ((act.vel | 0) || 100) + ')';
   if (d === 'scale_note') return 'act_scale(' + (act.track | 0) + ', ' + (act.degree | 0) + ', ' + (act.oct == null ? 4 : act.oct | 0) + ', ' + ((act.vel | 0) || 100) + ')';
   if (d === 'chord') return 'act_chord(' + (act.track | 0) + ', [' + (Array.isArray(act.notes) ? act.notes.join(', ') : '60, 64, 67') + '], ' + ((act.vel | 0) || 96) + ')';
+  if (d === 'chord_set') return 'act_chord_set(' + (act.track | 0) + ', [' + (Array.isArray(act.notes) ? act.notes.join(', ') : '60, 64, 67') + '], ' + ((act.vel | 0) || 96) + ')';
+  if (d === 'chord_move') return 'act_chord_move(' + (act.track | 0) + ', ' + q(act.move || 'fifth') + ', ' + ((act.vel | 0) || 98) + ')';
+  if (d === 'transpose') return 'act_transpose(' + (act.track | 0) + ', ' + (act.semis | 0) + ', ' + ((act.vel | 0) || 98) + ')';
   if (d === 'param') return 'act_param(' + targetToSPL(act.target) + ', ' + (Number(act.value) || 0.5) + ')';
   if (d === 'cmd') return 'act_cmd(' + q(act.cmd || 'transport.loop') + ', {})';
   if (d === 'write_note') return 'act_write_note(' + (act.track | 0) + ', ' + (act.step | 0) + ', ' + ((act.midi | 0) || 60) + ', ' + ((act.len | 0) || 1) + ', ' + ((act.vel | 0) || 104) + ')';

@@ -192,3 +192,277 @@ def numeral_root(text, root, name)
   end
   fail "Write a numeral from I to VII, as in V, ii or bVII. Check " + str(text)
 end
+
+# ---- musical navigation: chromatic steps, circle of fifths, diatonic steps, inversions, voice-leading & Neo-Riemannian transforms
+
+# shift a single note (number or name) or a list of notes by SEMIS semitones
+def transpose(x, semis)
+  if type(x) == "list"
+    let out = []
+    for n in x
+      push(out, note_number(n) + semis)
+    end
+    return out
+  end
+  return note_number(x) + semis
+end
+
+# one semitone up or down (works on a single note or a chord list)
+def next_semitone(x)
+  return transpose(x, 1)
+end
+
+def prev_semitone(x)
+  return transpose(x, -1)
+end
+
+# one step clockwise (+7) or counter-clockwise (+5 / fourth) around the circle of fifths, keeping register inside the same octave
+def next_fifth(x)
+  if type(x) == "list"
+    if len(x) == 0
+      return []
+    end
+    let r = note_number(x[0])
+    return transpose(x, next_fifth(r) - r)
+  end
+  let n = note_number(x)
+  let p = n % 12
+  return (n - p) + ((p + 7) % 12)
+end
+
+def prev_fifth(x)
+  if type(x) == "list"
+    if len(x) == 0
+      return []
+    end
+    let r = note_number(x[0])
+    return transpose(x, prev_fifth(r) - r)
+  end
+  let n = note_number(x)
+  let p = n % 12
+  return (n - p) + ((p + 5) % 12)
+end
+
+# walk COUNT steps around the circle of fifths from ROOT (positive clockwise, negative counter-clockwise)
+def fifths_walk(root, count)
+  let out = []
+  let cur = note_number(root)
+  let steps = abs(count)
+  for i in range(steps)
+    push(out, cur)
+    if count >= 0
+      cur = next_fifth(cur)
+    else
+      cur = prev_fifth(cur)
+    end
+  end
+  return out
+end
+
+# move a note or chord by STEPS diatonic degrees in the scale (ROOT, NAME)
+def step_scale(x, root, name, steps)
+  if type(x) == "list"
+    let out = []
+    for n in x
+      push(out, step_scale(n, root, name, steps))
+    end
+    return out
+  end
+  let r = note_number(root)
+  let s = scale(name)
+  let m = len(s)
+  let k = snap(x, r, name)
+  let rel = k - r
+  let oct = floor(rel / 12)
+  let rem = rel - oct * 12
+  let idx = index(s, rem)
+  if idx < 0
+    idx = 0
+  end
+  return degree(r, name, oct * m + idx + steps)
+end
+
+def next_scale_step(x, root, name)
+  return step_scale(x, root, name, 1)
+end
+
+def prev_scale_step(x, root, name)
+  return step_scale(x, root, name, -1)
+end
+
+# invert a chord N times (positive lifts lowest notes an octave; negative drops highest notes an octave)
+def invert(notes, n)
+  if type(notes) != "list" or len(notes) == 0
+    return []
+  end
+  let out = []
+  for x in notes
+    push(out, note_number(x))
+  end
+  out = sort(out)
+  let k = n
+  while k > 0
+    let lo = out[0]
+    out = slice(out, 1)
+    push(out, lo + 12)
+    k = k - 1
+  end
+  while k < 0
+    let hi = pop(out)
+    out = [hi - 12] + out
+    k = k + 1
+  end
+  return out
+end
+
+# voice-lead TO_NOTES into the octaves closest to FROM_NOTES to minimize total movement
+def voice_lead(from_notes, to_notes)
+  if type(to_notes) != "list" or len(to_notes) == 0
+    return []
+  end
+  let ref = 60
+  if type(from_notes) == "list" and len(from_notes) > 0
+    let acc = 0
+    for f in from_notes
+      acc = acc + note_number(f)
+    end
+    ref = round(acc / len(from_notes))
+  end
+  let out = []
+  for raw in to_notes
+    let p = pc(raw)
+    let best = ref - (ref % 12) + p
+    if best - ref > 6
+      best = best - 12
+    end
+    if ref - best > 6
+      best = best + 12
+    end
+    push(out, best)
+  end
+  return sort(out)
+end
+
+# detect a triad's {root_pc, kind} ("MAJ" or "MIN", or "OTHER") from its pitch classes in any inversion
+def _triad_info(notes)
+  let pcs = []
+  for n in notes
+    let p = pc(n)
+    if not has(pcs, p)
+      push(pcs, p)
+    end
+  end
+  for r in pcs
+    if has(pcs, (r + 4) % 12) and has(pcs, (r + 7) % 12)
+      return {root: r, kind: "MAJ"}
+    end
+    if has(pcs, (r + 3) % 12) and has(pcs, (r + 7) % 12)
+      return {root: r, kind: "MIN"}
+    end
+  end
+  if len(pcs) > 0
+    return {root: pcs[0], kind: "OTHER"}
+  end
+  return {root: 0, kind: "OTHER"}
+end
+
+# Neo-Riemannian P (Parallel): Major <-> Minor sharing root & fifth (e.g. C <-> Cm)
+def parallel(notes)
+  let info = _triad_info(notes)
+  if info.kind == "MAJ"
+    return voice_lead(notes, chord(60 + info.root, "MIN"))
+  end
+  if info.kind == "MIN"
+    return voice_lead(notes, chord(60 + info.root, "MAJ"))
+  end
+  return notes
+end
+
+# Neo-Riemannian R (Relative): Major <-> Relative Minor (e.g. C <-> Am)
+def relative(notes)
+  let info = _triad_info(notes)
+  if info.kind == "MAJ"
+    return voice_lead(notes, chord(60 + ((info.root + 9) % 12), "MIN"))
+  end
+  if info.kind == "MIN"
+    return voice_lead(notes, chord(60 + ((info.root + 3) % 12), "MAJ"))
+  end
+  return notes
+end
+
+# Neo-Riemannian L (Leading-tone exchange): C <-> Em, Am <-> F (moves one voice by 1 semitone)
+def leading_tone(notes)
+  let info = _triad_info(notes)
+  if info.kind == "MAJ"
+    return voice_lead(notes, chord(60 + ((info.root + 4) % 12), "MIN"))
+  end
+  if info.kind == "MIN"
+    return voice_lead(notes, chord(60 + ((info.root + 8) % 12), "MAJ"))
+  end
+  return notes
+end
+
+# Tritone substitution (+6 semitones within the same octave register)
+def tritone_sub(notes)
+  if type(notes) != "list" or len(notes) == 0
+    return []
+  end
+  let r = note_number(notes[0])
+  let p = r % 12
+  let nr = (r - p) + ((p + 6) % 12)
+  return voice_lead(notes, transpose(notes, nr - r))
+end
+
+# short readable name for a chord list: [60, 64, 67] -> "C", [60, 63, 67] -> "Cm"
+def chord_name(notes)
+  let names = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"]
+  let info = _triad_info(notes)
+  let root_s = names[info.root % 12]
+  if info.kind == "MIN"
+    return root_s + "m"
+  end
+  return root_s
+end
+
+# unified chord navigator: "fifth", "fourth", "semitone_up", "semitone_down", "P", "R", "L", "tritone", "invert", "inv_down"
+def next_chord(notes, move)
+  let m = lower(trim(str(move)))
+  if m == "fifth" or m == "cw" or m == "v"
+    return voice_lead(notes, next_fifth(notes))
+  end
+  if m == "fifth_raw"
+    return next_fifth(notes)
+  end
+  if m == "fourth" or m == "ccw" or m == "iv"
+    return voice_lead(notes, prev_fifth(notes))
+  end
+  if m == "fourth_raw"
+    return prev_fifth(notes)
+  end
+  if m == "semitone_up" or m == "half_up" or m == "+1"
+    return next_semitone(notes)
+  end
+  if m == "semitone_down" or m == "half_down" or m == "-1"
+    return prev_semitone(notes)
+  end
+  if m == "p" or m == "parallel"
+    return parallel(notes)
+  end
+  if m == "r" or m == "relative"
+    return relative(notes)
+  end
+  if m == "l" or m == "leading" or m == "leading_tone"
+    return leading_tone(notes)
+  end
+  if m == "tritone" or m == "sub"
+    return tritone_sub(notes)
+  end
+  if m == "invert" or m == "inv_up"
+    return invert(notes, 1)
+  end
+  if m == "inv_down"
+    return invert(notes, -1)
+  end
+  return notes
+end
+

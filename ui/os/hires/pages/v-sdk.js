@@ -943,7 +943,7 @@ register('canvas', {
         G.alpha(1);
         if (smooth) G.rframe(rx, ry, rw, rh, 4, col);
         else G.frame(rx, ry, rw, rh, col);
-        if (sh.label && rw >= 20) K.elide(key + '.l', rx + 2, ry + (rh >> 1), rw - 4, String(sh.label), flash > 0.2 ? 'ink' : 'white', 'small', 'center');
+        if (sh.label && rw >= 20) K.elide(key + '.l', rx + 2, ry + (rh >> 1), rw - 4, sdk.resolveText(sh.label), flash > 0.2 ? 'ink' : 'white', 'small', 'center');
         if (sh.on_tap) targets.push({ kind: 'rect', idx: i, key, sh, x: rx, y: ry, w: rw, h: rh });
       } else if (sk === 'circle') {
         const cx = px(sh.x), cy = py(sh.y), rad = pr(sh.r);
@@ -953,7 +953,7 @@ register('canvas', {
         G.ring(cx, cy, rad, flash > 0.2 ? 'white' : col, 1.5);
         if (sh.label && rad >= 10) {
           const lw = Math.round(rad * 1.8);
-          K.elide(key + '.l', Math.round(cx - lw / 2), Math.round(cy), lw, String(sh.label), flash > 0.2 ? 'ink' : 'white', 'small', 'center');
+          K.elide(key + '.l', Math.round(cx - lw / 2), Math.round(cy), lw, sdk.resolveText(sh.label), flash > 0.2 ? 'ink' : 'white', 'small', 'center');
         }
         if (sh.on_tap) targets.push({ kind: 'circle', idx: i, key, sh, cx, cy, rad });
       } else if (sk === 'dot') {
@@ -1279,7 +1279,7 @@ register('canvas', {
       rows.push({
         row: pads.slice(i, i + 4).map((/** @type {any} */ s, /** @type {number} */ j) => ({
           btn: {
-            cmd: 'sdk.list', args: {}, label: String(s.label || (s.shape === 'poly' ? (s.hits + '/' + s.steps) : 'PAD ' + (i + j + 1))).slice(0, 7), icon: null,
+            cmd: 'sdk.list', args: {}, label: sdk.resolveText(s.label || (s.shape === 'poly' ? (s.hits + '/' + s.steps) : 'PAD ' + (i + j + 1))).slice(0, 8), icon: null,
             col: s.color || 'amber', ink: 'ink',
             on: s.shape === 'toggle' ? !!sdk.getVar(String(s.key || ''), false) : false,
             click: () => {

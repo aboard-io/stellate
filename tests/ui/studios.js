@@ -944,6 +944,96 @@ module.exports = (H, assert) => {
       A.setSong(JSON.stringify(start)); H.page('studios'); H.frames(1);
     }
   };
+  T['studios: SPL Musical Navigation Library (theory.spl fifths/semitones/P-R-L/voice_lead, live act_chord_move, chord-compass across PIXEL/MODERN/LO-RES)'] = async () => {
+    const G = window.S88G, B = A.sdkBuilder, sdk = A.sdk, start = V.clone(M.song), look0 = G.look;
+    try {
+      // 1. Verify pure SPL theory.spl musical navigation functions in the real SPL interpreter
+      const splTest = [
+        'use "theory"',
+        'let c = chord("C4", "MAJ")',
+        'let up1 = next_semitone("C4")',
+        'let dn1 = prev_semitone("C4")',
+        'let f5 = next_fifth(60)',
+        'let f4 = prev_fifth(f5)',
+        'let walk12 = 60',
+        'for i in range(12)',
+        '  walk12 = next_fifth(walk12)',
+        'end',
+        'let fw = fifths_walk("C4", 4)',
+        'let sc_up = next_scale_step("E4", "C4", "MAJOR")',
+        'let sc_dn = prev_scale_step("C4", "C4", "MAJOR")',
+        'let inv1 = invert(c, 1)',
+        'let inv0 = invert(inv1, -1)',
+        'let cm = parallel(c)',
+        'let am = relative(c)',
+        'let em = leading_tone(c)',
+        'let g_vl = next_chord(c, "fifth")',
+        'let c_back = next_chord(g_vl, "fourth")',
+        'let b_ch = next_chord(c, "semitone_down")',
+        'let tri = tritone_sub(c)',
+        'let res = { up1: up1, dn1: dn1, f5: f5, f4: f4, walk12: walk12, fw: fw, sc_up: sc_up, sc_dn: sc_dn, inv1: inv1, inv0: inv0, cm: chord_name(cm), am: chord_name(am), em: chord_name(em), g_vl: chord_name(g_vl), c_back: chord_name(c_back), b_ch: chord_name(b_ch), tri: chord_name(tri), p_inv: chord_name(parallel(cm)), r_inv: chord_name(relative(am)), l_inv: chord_name(leading_tone(em)) }',
+      ].join('\n');
+      const r = await A.splRun(splTest);
+      assert(r && r.ok, 'theory.spl navigation script executes cleanly: ' + (r && r.error || ''));
+      const roomWrap = await A.readRoom(splTest + '\nlet room = { title: "THEORY TEST", surface: "sdk", lesson: [], data: res }');
+      const env = roomWrap.data;
+      assert.strictEqual(env.up1, 61, 'next_semitone("C4") == 61');
+      assert.strictEqual(env.dn1, 59, 'prev_semitone("C4") == 59');
+      assert.strictEqual(env.f5, 67, 'next_fifth(60) == 67 (G4)');
+      assert.strictEqual(env.f4, 60, 'prev_fifth(next_fifth(60)) == 60');
+      assert.strictEqual(env.walk12, 60, '12 steps around circle of fifths returns exactly to 60 (C4)');
+      assert.deepStrictEqual(env.fw, [60, 67, 62, 69], 'fifths_walk("C4", 4) == [C, G, D, A]');
+      assert.strictEqual(env.sc_up, 65, 'next_scale_step("E4", "C4", "MAJOR") == 65 (F4)');
+      assert.strictEqual(env.sc_dn, 59, 'prev_scale_step("C4", "C4", "MAJOR") == 59 (B3)');
+      assert.deepStrictEqual(env.inv1, [64, 67, 72], 'invert(C, 1) == 1st inversion');
+      assert.deepStrictEqual(env.inv0, [60, 64, 67], 'invert(inv1, -1) == root position');
+      assert.strictEqual(env.cm, 'Cm', 'parallel(C) == Cm');
+      assert.strictEqual(env.am, 'Am', 'relative(C) == Am');
+      assert.strictEqual(env.em, 'Em', 'leading_tone(C) == Em');
+      assert.strictEqual(env.g_vl, 'G', 'next_chord(C, "fifth") == G');
+      assert.strictEqual(env.c_back, 'C', 'next_chord(G, "fourth") == C');
+      assert.strictEqual(env.b_ch, 'B', 'next_chord(C, "semitone_down") == B');
+      assert.strictEqual(env.tri, 'F#', 'tritone_sub(C) == F#');
+      assert.strictEqual(env.p_inv, 'C', 'P(P(C)) == C involution');
+      assert.strictEqual(env.r_inv, 'C', 'R(R(C)) == C involution');
+      assert.strictEqual(env.l_inv, 'C', 'L(L(C)) == C involution');
+
+      // 2. Flagship CHORD COMPASS studio across PIXEL, MODERN, and LO-RES + live QWERTY harmony walks
+      for (const look of ['pixel', 'smooth']) {
+        G.setLook(look, false); H.frames(1);
+        await C.exec('room.open', { name: 'chord-compass' }); await settle(); H.frames(2);
+        assert.strictEqual(A.room()?.surface, 'sdk', 'chord-compass opens as surface: sdk (' + look + ')');
+        assert.strictEqual(sdk.getVar('chord_name'), 'C', 'chord-compass starts on C');
+        sdk.handleKey('d'); assert.strictEqual(sdk.getVar('chord_name'), 'G', 'key d walks clockwise to G (' + look + ')');
+        sdk.handleKey('a'); assert.strictEqual(sdk.getVar('chord_name'), 'C', 'key a walks counter-clockwise back to C');
+        sdk.handleKey('s'); assert.strictEqual(sdk.getVar('chord_name'), 'B', 'key s drops one semitone to B');
+        sdk.handleKey('w'); assert.strictEqual(sdk.getVar('chord_name'), 'C', 'key w raises one semitone back to C');
+        sdk.handleKey('p'); assert.strictEqual(sdk.getVar('chord_name'), 'Cm', 'key p switches to parallel Cm');
+        sdk.handleKey('r'); assert.strictEqual(sdk.getVar('chord_name'), 'Eb', 'key r moves to relative major Eb');
+        sdk.handleKey('l'); assert.strictEqual(sdk.getVar('chord_name'), 'Gm', 'key l performs leading-tone exchange to Gm');
+        sdk.handleKey('c'); assert.strictEqual(sdk.getVar('chord_name'), 'C', 'key c resets to C major');
+        lints('sdk:chord-compass:' + look);
+        if (look === 'smooth') {
+          C.exec('sdk.builder', { fromRoom: 1 }); H.frames(2);
+          const rt = B.toSPL();
+          assert(rt.includes('act_chord_move(') && rt.includes('act_chord_set('), 'Studio Builder round-trips act_chord_move and act_chord_set');
+          C.exec('sdk.builder.close'); H.frames(1);
+        } else {
+          C.exec('room.leave'); await settle(); H.frames(1);
+        }
+      }
+      C.exec('view.lores', { on: 1 }); H.frames(1);
+      await C.exec('room.open', { name: 'chord-compass' }); await settle(); H.frames(2);
+      lints('sdk:chord-compass:lores');
+      C.exec('room.leave'); await settle();
+      C.exec('view.lores', { on: 0 }); H.frames(1);
+    } finally {
+      if (B && B.state.active) B.closeBuilder();
+      if (A.room && A.room()) C.exec('room.leave');
+      C.exec('view.lores', { on: 0 }); G.setLook(look0 || 'pixel', false);
+      A.setSong(JSON.stringify(start)); H.page('studios'); H.frames(1);
+    }
+  };
   return T;
 };
 

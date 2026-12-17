@@ -683,6 +683,97 @@ function commitGrid(key, track, notes, rows, cols) {
   return out.length;
 }
 
+const NOTE_LABELS = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+/** @param {number} n */
+const mod12 = n => ((n % 12) + 12) % 12;
+
+/** Detect triad root pitch class and quality ("MAJ"|"MIN"|"OTHER") in any inversion @param {number[]} notes */
+function detectTriad(notes) {
+  /** @type {number[]} */
+  const pcs = [];
+  for (const n of notes) { const p = mod12(n | 0); if (!pcs.includes(p)) pcs.push(p); }
+  for (const r of pcs) {
+    if (pcs.includes((r + 4) % 12) && pcs.includes((r + 7) % 12)) return { root: r, kind: 'MAJ' };
+    if (pcs.includes((r + 3) % 12) && pcs.includes((r + 7) % 12)) return { root: r, kind: 'MIN' };
+  }
+  return { root: pcs.length ? pcs[0] : 0, kind: 'OTHER' };
+}
+
+/** Readable chord label for a note list @param {number[]} notes */
+function chordName(notes) {
+  if (!Array.isArray(notes) || !notes.length) return 'C';
+  const info = detectTriad(notes);
+  return NOTE_LABELS[info.root % 12] + (info.kind === 'MIN' ? 'm' : '');
+}
+
+/** Smoothly voice-lead target notes near the centroid of fromNotes @param {number[]} fromNotes @param {number[]} toNotes */
+function voiceLead(fromNotes, toNotes) {
+  if (!Array.isArray(toNotes) || !toNotes.length) return [];
+  const ref = Array.isArray(fromNotes) && fromNotes.length
+    ? Math.round(fromNotes.reduce((a, b) => a + (b | 0), 0) / fromNotes.length)
+    : 60;
+  return toNotes.map(raw => {
+    const p = mod12(raw | 0);
+    let best = ref - mod12(ref) + p;
+    if (best - ref > 6) best -= 12;
+    if (ref - best > 6) best += 12;
+    return clamp(best, 36, 96);
+  }).sort((a, b) => a - b);
+}
+
+/** Navigate from a chord by musical move: fifth, fourth, semitone_up, semitone_down, P, R, L, tritone, invert, inv_down
+ * @param {number[]} notes @param {string} move @returns {number[]} */
+function nextChord(notes, move) {
+  const cur = (Array.isArray(notes) && notes.length ? notes : [60, 64, 67]).map(n => n | 0);
+  const m = String(move || '').trim().toLowerCase();
+  if (m === 'replay' || m === 'same' || !m) return cur.slice();
+  if (m === 'fifth' || m === 'cw' || m === 'v') {
+    const r = cur[0], p = mod12(r), nr = (r - p) + ((p + 7) % 12);
+    return voiceLead(cur, cur.map(n => n + (nr - r)));
+  }
+  if (m === 'fourth' || m === 'ccw' || m === 'iv') {
+    const r = cur[0], p = mod12(r), nr = (r - p) + ((p + 5) % 12);
+    return voiceLead(cur, cur.map(n => n + (nr - r)));
+  }
+  if (m === 'semitone_up' || m === 'half_up' || m === '+1') return cur.map(n => clamp(n + 1, 24, 108));
+  if (m === 'semitone_down' || m === 'half_down' || m === '-1') return cur.map(n => clamp(n - 1, 24, 108));
+  if (m === 'p' || m === 'parallel') {
+    const info = detectTriad(cur);
+    if (info.kind === 'MAJ') return voiceLead(cur, [60 + info.root, 63 + info.root, 67 + info.root]);
+    if (info.kind === 'MIN') return voiceLead(cur, [60 + info.root, 64 + info.root, 67 + info.root]);
+    return cur.slice();
+  }
+  if (m === 'r' || m === 'relative') {
+    const info = detectTriad(cur);
+    if (info.kind === 'MAJ') { const nr = (info.root + 9) % 12; return voiceLead(cur, [60 + nr, 63 + nr, 67 + nr]); }
+    if (info.kind === 'MIN') { const nr = (info.root + 3) % 12; return voiceLead(cur, [60 + nr, 64 + nr, 67 + nr]); }
+    return cur.slice();
+  }
+  if (m === 'l' || m === 'leading' || m === 'leading_tone') {
+    const info = detectTriad(cur);
+    if (info.kind === 'MAJ') { const nr = (info.root + 4) % 12; return voiceLead(cur, [60 + nr, 63 + nr, 67 + nr]); }
+    if (info.kind === 'MIN') { const nr = (info.root + 8) % 12; return voiceLead(cur, [60 + nr, 64 + nr, 67 + nr]); }
+    return cur.slice();
+  }
+  if (m === 'tritone' || m === 'sub') {
+    const r = cur[0], p = mod12(r), nr = (r - p) + ((p + 6) % 12);
+    return voiceLead(cur, cur.map(n => n + (nr - r)));
+  }
+  if (m === 'invert' || m === 'inv_up') {
+    const s = cur.slice().sort((a, b) => a - b);
+    const lo = s.shift();
+    if (lo != null) s.push(clamp(lo + 12, 24, 108));
+    return s;
+  }
+  if (m === 'inv_down') {
+    const s = cur.slice().sort((a, b) => a - b);
+    const hi = s.pop();
+    if (hi != null) s.unshift(clamp(hi - 12, 24, 108));
+    return s;
+  }
+  return cur.slice();
+}
+
 /** Execute a musical, stateful, or undo-safe song-writing SDK action @param {any} action @param {string} [flashId] */
 function runAction(action, flashId) {
   if (!action) return;
@@ -710,6 +801,27 @@ function runAction(action, flashId) {
   } else if (kind === 'chord' && Array.isArray(action.notes)) {
     const tr = action.track | 0, vel = clamp((action.vel | 0) || 96, 1, 127), ms = (action.ms | 0) || 420;
     action.notes.forEach((/** @type {number} */ n) => playNote(tr, clamp(n | 0, 24, 108), vel, ms));
+  } else if (kind === 'chord_set' && Array.isArray(action.notes)) {
+    const ns = action.notes.map((/** @type {number} */ n) => clamp(n | 0, 24, 108));
+    setVar('chord_notes', ns);
+    setVar('chord_name', chordName(ns));
+    const tr = action.track | 0, vel = clamp((action.vel | 0) || 96, 1, 127), ms = (action.ms | 0) || 460;
+    ns.forEach((/** @type {number} */ n) => playNote(tr, n, vel, ms));
+  } else if (kind === 'chord_move') {
+    const cur = Array.isArray(getVar('chord_notes')) ? getVar('chord_notes') : [60, 64, 67];
+    const next = nextChord(cur, String(action.move || 'fifth'));
+    setVar('chord_notes', next);
+    setVar('chord_name', chordName(next));
+    const tr = action.track | 0, vel = clamp((action.vel | 0) || 98, 1, 127), ms = (action.ms | 0) || 460;
+    next.forEach((/** @type {number} */ n) => playNote(tr, n, vel, ms));
+  } else if (kind === 'transpose') {
+    const cur = Array.isArray(getVar('chord_notes')) ? getVar('chord_notes') : [60, 64, 67];
+    const semis = Number(action.semis) | 0;
+    const next = cur.map((/** @type {number} */ n) => clamp((n | 0) + semis, 24, 108));
+    setVar('chord_notes', next);
+    setVar('chord_name', chordName(next));
+    const tr = action.track | 0, vel = clamp((action.vel | 0) || 98, 1, 127), ms = (action.ms | 0) || 460;
+    next.forEach((/** @type {number} */ n) => playNote(tr, n, vel, ms));
   } else if (kind === 'param' && action.target) {
     paramSet(action.target, Number(action.value));
   } else if (kind === 'cmd' && action.cmd && C.get(String(action.cmd))) {
@@ -977,6 +1089,8 @@ function llmSpec() {
     '- Audio-Reactive & Procedural: audio_scope(x, y, w, h, color, label), euclid_poly(cx, cy, r, steps, hits, track, midi, color, label), bounce_ball(x, y, r, vx, vy, label, color, on_hit)',
     '- Live Telemetry Tokens (usable in panel/text labels): {song}, {bpm}, {key}, {scale}, {track}, {chord}, {beat}, {bar}, {rms}, {midi}, {state.key}',
     'Perform Actions: act_note(track, midi, vel), act_scale(track, deg, oct, vel), act_chord(track, [m1, m2, m3], vel), act_param(target, val), act_cmd(cmd, args), act_all([a1, a2])',
+    'Live Harmony Navigation Actions (updates {state.chord_name}): act_chord_set(track, [60, 64, 67], vel), act_chord_move(track, "fifth"|"fourth"|"semitone_up"|"semitone_down"|"P"|"R"|"L"|"tritone"|"invert"|"inv_down", vel), act_transpose(track, semis, vel)',
+    'Pure SPL Theory Library (use "theory"): transpose(x, s), next_semitone(x), prev_semitone(x), next_fifth(x), prev_fifth(x), fifths_walk(root, n), step_scale(x, root, scale, n), invert(notes, n), voice_lead(from, to), parallel(notes), relative(notes), leading_tone(notes), tritone_sub(notes), chord_name(notes), next_chord(notes, move)',
     'Studio State (declare state: { key: val } on room; interpolate with {state.key}): act_set(key, val), act_toggle(key), act_cycle(key, [v0, v1])',
     'Undo-Safe Song-Writing Actions: act_write_note(track, step, midi, dur, vel), act_write_chord(prog, degree, quality), act_write_auto(target, bar, val, curve), act_clear_pat(track), act_commit_grid(key, track, notes), act_evolve_grid(key, rows, cols)',
     '',
@@ -1271,6 +1385,9 @@ AA.sdk = {
   paramApply,
   playNote,
   scaleMidi,
+  nextChord,
+  chordName,
+  voiceLead,
   runAction,
   euclidAt,
   closestMatch,

@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 3249,
+ "count": 3270,
  "strings": [
   {
    "id": "001698d357",
@@ -561,6 +561,13 @@
    "text": "The far corner: a saw folded three times over. Is it brighter, or only rougher?",
    "at": [
     "lessons/cube:29 say"
+   ]
+  },
+  {
+   "id": "0662d24bf2",
+   "text": "{state.chord_name}",
+   "at": [
+    "studios/chord-compass:41 pad_circle(label)"
    ]
   },
   {
@@ -1140,6 +1147,13 @@
    ]
   },
   {
+   "id": "0cff20479a",
+   "text": "Try P (Parallel), R (Relative), L (Leading-tone), or -1 SEMI (S) for cinematic shifts.",
+   "at": [
+    "studios/chord-compass:76 sdk_step(hint)"
+   ]
+  },
+  {
    "id": "0d0428f81d",
    "text": "Spatial wash",
    "at": [
@@ -1236,6 +1250,13 @@
    "text": "Follow KEYS from left to right. Find the opening, the rest and the new ending.",
    "at": [
     "tutorials/return:118 map:guide"
+   ]
+  },
+  {
+   "id": "0dfa290b14",
+   "text": "HARMONIC COMPASS · {state.chord_name}",
+   "at": [
+    "studios/chord-compass:38 panel_col(title)"
    ]
   },
   {
@@ -2125,6 +2146,13 @@
    ]
   },
   {
+   "id": "16e4e5493b",
+   "text": "-1 SEMI (S)",
+   "at": [
+    "studios/chord-compass:43 pad_rect(label)"
+   ]
+  },
+  {
    "id": "16e5447a80",
    "text": "Centre",
    "at": [
@@ -2258,6 +2286,13 @@
     "loss/machines:56 map:detail"
    ],
    "max": 104
+  },
+  {
+   "id": "1846e4b503",
+   "text": "< FOURTH (A)",
+   "at": [
+    "studios/chord-compass:44 pad_rect(label)"
+   ]
   },
   {
    "id": "1873a0b0aa",
@@ -4519,6 +4554,13 @@
    ]
   },
   {
+   "id": "300a061f8c",
+   "text": "LOOP",
+   "at": [
+    "studios/chord-compass:58 action_btn(label)"
+   ]
+  },
+  {
    "id": "30188a1b76",
    "text": "Tape Loop",
    "at": [
@@ -4569,6 +4611,13 @@
    "text": "YOUR PIECE",
    "at": [
     "courses/counterpoint:193 phase(title)"
+   ]
+  },
+  {
+   "id": "307c0aa0a5",
+   "text": "INVERT",
+   "at": [
+    "studios/chord-compass:50 pad_rect(label)"
    ]
   },
   {
@@ -5570,6 +5619,7 @@
    "id": "3a0864b360",
    "text": "CIRCLE OF FIFTHS",
    "at": [
+    "studios/chord-compass:53 panel_col(title)",
     "studios/harmony-lab:16 panel_col(title)"
    ]
   },
@@ -7592,6 +7642,16 @@
    ]
   },
   {
+   "id": "50e6f646da",
+   "text": "CHORD COMPASS",
+   "at": [
+    "studios/chord-compass:1 @title",
+    "studios/chord-compass:8 map:title",
+    "studios/chord-compass:38 canvas_view(title)"
+   ],
+   "max": 40
+  },
+  {
    "id": "5109decf79",
    "text": "Beatmatch",
    "at": [
@@ -8328,6 +8388,14 @@
    "at": [
     "libraries/gm-bank:105 control(tip)"
    ]
+  },
+  {
+   "id": "5912da3fd4",
+   "text": "Pure-SPL harmonic compass: walk the circle of fifths, chromatic semitones, Neo-Riemannian P/R/L, tritone subs & inversions live with smooth voice-leading.",
+   "at": [
+    "studios/chord-compass:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "59188c6d63",
@@ -9438,6 +9506,13 @@
    ]
   },
   {
+   "id": "6537bdebae",
+   "text": "P PAR",
+   "at": [
+    "studios/chord-compass:46 pad_rect(label)"
+   ]
+  },
+  {
    "id": "65457bc9a4",
    "text": "is up. CUTOFF is a harmonic of the note. ENV MOD is how far CV opens it, ACCENT how far an accented note opens it",
    "at": [
@@ -9919,6 +9994,9 @@
     "studios/bandstand-live:39 track_knob(label)",
     "studios/bandstand-live:44 track_knob(label)",
     "studios/bandstand-live:47 track_knob(label)",
+    "studios/chord-compass:33 track_knob(label)",
+    "studios/chord-compass:55 track_knob(label)",
+    "studios/chord-compass:72 track_knob(label)",
     "studios/dub-cartridge:43 track_knob(label)",
     "studios/dub-cartridge:50 track_knob(label)",
     "studios/dub-cartridge:69 track_knob(label)",
@@ -10529,6 +10607,13 @@
    "text": "Listen to the middle part",
    "at": [
     "libraries/genre-ears:67 step(goal)"
+   ]
+  },
+  {
+   "id": "6fe20f0112",
+   "text": "+ STAMP CHORD",
+   "at": [
+    "studios/chord-compass:57 action_btn_args(label)"
    ]
   },
   {
@@ -13033,6 +13118,13 @@
    ]
   },
   {
+   "id": "8bfc916e35",
+   "text": "Tap FIFTH > or press D — smooth voice-leading keeps the chord in a tight register.",
+   "at": [
+    "studios/chord-compass:75 sdk_step(hint)"
+   ]
+  },
+  {
    "id": "8c0be7925f",
    "text": "Formants are fixed frequency peaks shaped by tongue and lips; moving them transforms bass into soprano.",
    "at": [
@@ -14228,6 +14320,13 @@
    "text": "Use a pitch from 0 to 127 and a start within the pattern grid.",
    "at": [
     "libraries/music:99 fail"
+   ]
+  },
+  {
+   "id": "968b6593da",
+   "text": "Explore Neo-Riemannian P / R / L or drop a semitone (-1 SEMI)",
+   "at": [
+    "studios/chord-compass:76 sdk_step(goal)"
    ]
   },
   {
@@ -16202,6 +16301,13 @@
    ]
   },
   {
+   "id": "ac46577e02",
+   "text": "TONE & SPACE",
+   "at": [
+    "studios/chord-compass:54 panel_col(title)"
+   ]
+  },
+  {
    "id": "ac855b1b88",
    "text": "COMPLEX OSC",
    "at": [
@@ -16924,6 +17030,13 @@
    ]
   },
   {
+   "id": "b3df64840d",
+   "text": "Walk clockwise around the Circle of Fifths (FIFTH > or D)",
+   "at": [
+    "studios/chord-compass:75 sdk_step(goal)"
+   ]
+  },
+  {
    "id": "b3ef846a83",
    "text": "4, 60 Hz to 10 kHz) times a sine and a cosine at SHIFT. The balanced modulator is IN times CARRIER (the shifter's",
    "at": [
@@ -16973,6 +17086,13 @@
    "text": "vary",
    "at": [
     "libraries/studio:69 map:goal"
+   ]
+  },
+  {
+   "id": "b451153765",
+   "text": "FIFTH > (D)",
+   "at": [
+    "studios/chord-compass:45 pad_rect(label)"
    ]
   },
   {
@@ -17138,6 +17258,13 @@
    "text": "compare",
    "at": [
     "libraries/studio:76 map:goal"
+   ]
+  },
+  {
+   "id": "b650deb0e6",
+   "text": "TRITONE",
+   "at": [
+    "studios/chord-compass:49 pad_rect(label)"
    ]
   },
   {
@@ -18201,6 +18328,13 @@
     "effects/chopper:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "c12f3ef424",
+   "text": "R REL",
+   "at": [
+    "studios/chord-compass:47 pad_rect(label)"
+   ]
   },
   {
    "id": "c158695a64",
@@ -19766,6 +19900,13 @@
    "text": "Each pulse moves the 245 on a stage. Row A's five knobs are a tune, in place of chance.",
    "at": [
     "studios/west-200:62 step(recap)"
+   ]
+  },
+  {
+   "id": "d23b008a6e",
+   "text": "L LEAD",
+   "at": [
+    "studios/chord-compass:48 pad_rect(label)"
    ]
   },
   {
@@ -21654,6 +21795,13 @@
    "max": 180
   },
   {
+   "id": "e4603eab6c",
+   "text": "+1 SEMI (W)",
+   "at": [
+    "studios/chord-compass:42 pad_rect(label)"
+   ]
+  },
+  {
    "id": "e464f1ade6",
    "text": "Use one for a smooth gradient. Raise it to split the colours into bands.",
    "at": [
@@ -22447,6 +22595,13 @@
    "max": 180
   },
   {
+   "id": "edb8ae89fc",
+   "text": "NOW: {state.chord_name} · KEYS W/S SEMI · A/D 4TH/5TH · P/R/L/T/I",
+   "at": [
+    "studios/chord-compass:39 draw_text(text)"
+   ]
+  },
+  {
    "id": "edc5934c34",
    "text": "FILTER",
    "at": [
@@ -22454,6 +22609,9 @@
     "studios/bandstand-live:28 track_knob(label)",
     "studios/bandstand-live:33 track_knob(label)",
     "studios/bandstand-live:48 track_knob(label)",
+    "studios/chord-compass:32 track_knob(label)",
+    "studios/chord-compass:55 track_knob(label)",
+    "studios/chord-compass:65 track_knob(label)",
     "studios/dub-cartridge:45 track_knob(label)",
     "studios/dub-cartridge:46 track_knob(label)",
     "studios/dub-cartridge:50 track_knob(label)",

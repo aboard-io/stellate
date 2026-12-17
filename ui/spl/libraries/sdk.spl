@@ -374,3 +374,18 @@ def on_cc(cc, target)
   return {cc: cc, target: target}
 end
 
+# ---- Live Stateful Harmony Navigation Actions (Circle of Fifths, Chromatic, Neo-Riemannian P/R/L)
+
+def act_chord_move(track, move, vel)
+  return {do: "chord_move", track: track, move: move, vel: vel}
+end
+
+def act_chord_set(track, notes, vel)
+  return {do: "chord_set", track: track, notes: notes, vel: vel}
+end
+
+def act_transpose(track, semis, vel)
+  return {do: "transpose", track: track, semis: semis, vel: vel}
+end
+
+
