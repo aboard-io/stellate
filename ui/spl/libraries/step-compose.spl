@@ -1,0 +1,436 @@
+# STEP-COMPOSE: generalizable 516-genre Step-by-Step song composer logic, sibling-genre discovery,
+# musical variation plans, arrangement shaping and bar-by-bar chord lookup in SPL.
+use "transform-lanes"
+
+# the six guided composition steps (generalizable to any genre in the 516-genre catalog)
+def guide_steps()
+  return [
+    {id: "mood", title: "Genre & Vibe", q: "Pick a genre & foundation", hint: "Choose any of 516 genres, then audition four complete musical foundations (key, tempo, chords, and band)."},
+    {id: "drums", title: "Drums", q: "Pick a drum variation", hint: "Audition genre-idiomatic grooves, sibling-genre takes, and rhythmic variations — or edit hits directly in the Note Editor."},
+    {id: "bass", title: "Bass", q: "Pick a bass variation", hint: "Every bassline listens to your chords and drums. Pick a groove that locks in, or refine it in the Note Editor."},
+    {id: "keys", title: "Chords & Keys", q: "Pick chords & keys", hint: "Try idiomatic chord progressions for this genre, arpeggios, or sibling voicings — or open the Circle of Fifths."},
+    {id: "lead", title: "Melody", q: "Pick a melody variation", hint: "Compare fresh melodic phrases, sibling-genre hooks, and developed variations — or reshape notes in the Note Editor."},
+    {id: "finish", title: "Arrange", q: "Your song is ready", hint: "Compare arrangement shapes, listen through the full form, then open it in Arrange where every pattern and transform lane is editable."}
+  ]
+end
+
+# quick-pick genres shown at the top of Step 1
+def quick_genres()
+  return ["SYNTHWAVE", "HOUSE", "BOSSA", "JAZZ", "DUB", "FUNK", "BOOM BAP", "BLUES", "TECHNO", "AMBIENT", "WALTZ"]
+end
+
+# insertion-sort genre candidates by distance to TARGET_BPM
+def _sort_by_bpm(items, target_bpm)
+  let out = []
+  for item in items
+    push(out, item)
+  end
+  let sz = len(out)
+  let i = 1
+  while i < sz
+    let cur = out[i]
+    let cur_d = abs(cur.bpm - target_bpm)
+    let j = i - 1
+    while j >= 0
+      if abs(out[j].bpm - target_bpm) > cur_d
+        out[j + 1] = out[j]
+        j = j - 1
+      else
+        break
+      end
+    end
+    out[j + 1] = cur
+    i = i + 1
+  end
+  return out
+end
+
+# find up to COUNT musically related sibling/kin genres for GENRE from ALL_GENRES
+def find_sibling_genres(genre, all_genres, count)
+  if genre == none or type(all_genres) != "list" or len(all_genres) == 0
+    return []
+  end
+  let known = {}
+  for g in all_genres
+    known[g.name] = 1
+  end
+  let out = []
+  let seen = {}
+  seen[genre.name] = 1
+  if type(genre.kin) == "list"
+    for kn in genre.kin
+      if has(known, kn) and not has(seen, kn) and len(out) < count
+        seen[kn] = 1
+        push(out, kn)
+      end
+    end
+  end
+  let bpm = 120
+  if genre.bpm != none
+    bpm = genre.bpm
+  end
+  if len(out) < count
+    let fam_pool = []
+    for g in all_genres
+      if g.family == genre.family and not has(seen, g.name)
+        let gb = 120
+        if g.bpm != none
+          gb = g.bpm
+        end
+        push(fam_pool, {name: g.name, bpm: gb})
+      end
+    end
+    let sorted_fam = _sort_by_bpm(fam_pool, bpm)
+    for item in sorted_fam
+      if len(out) >= count
+        break
+      end
+      if not has(seen, item.name)
+        seen[item.name] = 1
+        push(out, item.name)
+      end
+    end
+  end
+  if len(out) < count
+    let rest_pool = []
+    for g in all_genres
+      if not has(seen, g.name)
+        let gb = 120
+        if g.bpm != none
+          gb = g.bpm
+        end
+        push(rest_pool, {name: g.name, bpm: gb})
+      end
+    end
+    let sorted_rest = _sort_by_bpm(rest_pool, bpm)
+    for item in sorted_rest
+      if len(out) >= count
+        break
+      end
+      if not has(seen, item.name)
+        seen[item.name] = 1
+        push(out, item.name)
+      end
+    end
+  end
+  return out
+end
+
+# find the bar offset where section SEC_IDX starts
+def section_start_bar(sections, sec_idx)
+  let total = 0
+  for sec in sections as i
+    if i >= sec_idx
+      break
+    end
+    let b = 4
+    if sec.bars != none
+      b = sec.bars
+    end
+    let rep = 1
+    if sec.repeat != none
+      rep = sec.repeat
+    end
+    total = total + b * rep
+  end
+  return total
+end
+
+# pick the best featured audition section (VERSE/CHORUS/DROP/HEAD with most active tracks)
+def featured_section_index(sections, scenes)
+  if type(sections) != "list" or len(sections) == 0
+    return 0
+  end
+  let best = 0
+  let best_score = -999
+  for sec in sections as k
+    let sc = none
+    for item in scenes
+      if item.id == sec.scene
+        sc = item
+        break
+      end
+    end
+    if sc != none
+      let nm = upper(str(sc.name))
+      let active = 0
+      if type(sc.pats) == "list"
+        for p in sc.pats
+          if p != none and p >= 0
+            active = active + 1
+          end
+        end
+      end
+      let bonus = 1
+      if has(nm, "VERSE") or has(nm, "CHORUS") or has(nm, "DROP") or has(nm, "HEAD")
+        bonus = 3
+      else
+        if has(nm, "INTRO") or has(nm, "OUTRO")
+          bonus = -1
+        end
+      end
+      let sc_val = active * 2 + bonus
+      if sc_val > best_score
+        best_score = sc_val
+        best = k
+      end
+    end
+  end
+  return best
+end
+
+# resolve track index for a band role (0 drums, 1 bass, 2 keys, 3 lead)
+def role_track_index(tracks, band_members, role_idx)
+  if type(tracks) != "list" or len(tracks) == 0
+    return -1
+  end
+  if type(band_members) == "list" and role_idx < len(band_members)
+    let m_idx = band_members[role_idx]
+    if m_idx != none and m_idx >= 0 and m_idx < len(tracks)
+      return m_idx
+    end
+  end
+  if role_idx == 0
+    for tr in tracks as i
+      if tr.mode == 3
+        return i
+      end
+    end
+    return -1
+  end
+  if role_idx == 1
+    for tr in tracks as i
+      if tr.mode != 3
+        let nm = upper(str(tr.name))
+        if has(nm, "BASS") or has(nm, "DRONE") or has(nm, "UPRIGHT") or has(nm, "SUB")
+          return i
+        end
+      end
+    end
+    return -1
+  end
+  if role_idx == 2
+    let bass_i = role_track_index(tracks, band_members, 1)
+    for tr in tracks as i
+      if tr.mode != 3 and i != bass_i
+        return i
+      end
+    end
+    return -1
+  end
+  let i = len(tracks) - 1
+  while i >= 0
+    if tracks[i].mode != 3
+      return i
+    end
+    i = i - 1
+  end
+  return -1
+end
+
+# find which chord index in CHORDS is active at bar BAR_IDX (4 beats per bar)
+def chord_at_bar_index(chords, bar_idx)
+  if type(chords) != "list" or len(chords) == 0
+    return -1
+  end
+  let total_beats = 0
+  for ch in chords
+    let b = 4
+    if ch.beats != none
+      b = max(0.25, ch.beats)
+    end
+    total_beats = total_beats + b
+  end
+  let pos = (bar_idx * 4) % total_beats
+  for ch in chords as i
+    let b = 4
+    if ch.beats != none
+      b = max(0.25, ch.beats)
+    end
+    if pos < b - 0.000001
+      return i
+    end
+    pos = pos - b
+  end
+  return 0
+end
+
+# trim an arrangement's sections down to a compact edit (<= MAX_BARS)
+def compact_sections(sections, max_bars)
+  let out = []
+  let b_sum = 0
+  for sec in sections
+    if b_sum >= max_bars
+      break
+    end
+    let b = 4
+    if sec.bars != none
+      b = sec.bars
+    end
+    let rep = 1
+    if sec.repeat != none
+      rep = sec.repeat
+    end
+    push(out, copy(sec))
+    b_sum = b_sum + b * rep
+  end
+  return out
+end
+
+# generate an upward melodic lift lane curve across NUM_BARS
+def rising_lift_curve(num_bars)
+  let out = []
+  let half = num_bars / 2
+  for i in range(num_bars)
+    if i == num_bars - 1
+      push(out, 2)
+    else
+      if i >= half
+        push(out, 1)
+      else
+        push(out, 0)
+      end
+    end
+  end
+  return out
+end
+
+# declarative variation plan for any step of the 516-genre Step-by-Step Composer.
+# Returns a list of recipe maps: {kind, label, sub, badge, seed, genre, ops, fit_strong, ...}.
+def step_variation_plan(step_id, genre_name, siblings, base_seed, roll, has_alt_prog, alt_prog_name, alt_prog_text)
+  let out = []
+  if step_id == "mood"
+    let tags = ["Take A", "Take B", "Take C", "Take D"]
+    for k in range(4)
+      let sd = ((base_seed + k * 73) % 9900) + 1
+      push(out, {kind: "build", genre: genre_name, seed: sd, badge: tags[k]})
+    end
+    return out
+  end
+  if step_id == "drums" or step_id == "bass" or step_id == "keys" or step_id == "lead"
+    let role_idx = 0
+    let role_title = "Drums"
+    if step_id == "bass"
+      role_idx = 1
+      role_title = "Bass"
+    end
+    if step_id == "keys"
+      role_idx = 2
+      role_title = "Chords & Keys"
+    end
+    if step_id == "lead"
+      role_idx = 3
+      role_title = "Melody"
+    end
+    push(out, {
+      kind: "native",
+      label: "Native " + role_title,
+      sub: genre_name + " original take",
+      badge: "Original"
+    })
+    let alt_sd = ((base_seed + 311 + role_idx * 47) % 9900) + 1
+    push(out, {
+      kind: "member",
+      role: step_id,
+      genre: genre_name,
+      seed: alt_sd,
+      label: "Alternate " + role_title,
+      sub: "Fresh " + genre_name + " take (seed " + str(alt_sd) + ")",
+      badge: "New Take"
+    })
+    if type(siblings) == "list" and len(siblings) > 0
+      let sib = siblings[roll % len(siblings)]
+      let sib_sd = ((base_seed + 509) % 9900) + 1
+      push(out, {
+        kind: "member",
+        role: step_id,
+        genre: sib,
+        seed: sib_sd,
+        label: sib + " Feel",
+        sub: "Sibling genre " + step_id + " over your song",
+        badge: "Kin Style"
+      })
+    end
+    if step_id == "drums"
+      push(out, {
+        kind: "transform",
+        label: "Half-Time",
+        sub: "Laid-back stretched drum groove",
+        badge: "Feel",
+        ops: [{op: "stretch", v: 2}],
+        fit_strong: false
+      })
+      push(out, {
+        kind: "transform",
+        label: "Driving / Busier",
+        sub: "Added off-beat percussion energy",
+        badge: "Energy",
+        ops: [{op: "dense", v: 1}],
+        fit_strong: false
+      })
+    end
+    if step_id == "bass"
+      push(out, {
+        kind: "transform",
+        label: "Syncopated Push",
+        sub: "Shifted against the beat, chord-locked",
+        badge: "Groove",
+        ops: [{op: "shift", v: 2}],
+        fit_strong: true
+      })
+      push(out, {
+        kind: "transform",
+        label: "Anchored Pedal",
+        sub: "Clean sustained chord foundations",
+        badge: "Deep",
+        ops: [{op: "simplify"}, {op: "legato"}],
+        fit_strong: true
+      })
+    end
+    if step_id == "keys"
+      if has_alt_prog
+        push(out, {
+          kind: "prog",
+          label: alt_prog_name,
+          sub: alt_prog_text,
+          badge: "Chords"
+        })
+      end
+      push(out, {
+        kind: "transform",
+        label: "Arpeggiated",
+        sub: "Flowing chord tones across the bar",
+        badge: "Motion",
+        ops: [{op: "arp"}],
+        fit_strong: true
+      })
+    end
+    if step_id == "lead"
+      push(out, {
+        kind: "transform",
+        label: "Ornamented",
+        sub: "Passing notes & neighbor turns",
+        badge: "Melodic",
+        ops: [{op: "passing"}, {op: "neighbor", v: 1}],
+        fit_strong: true
+      })
+      push(out, {
+        kind: "transform",
+        label: "Inverted Contour",
+        sub: "Mirrored phrase, chord-snapped",
+        badge: "Answer",
+        ops: [{op: "invert", axis: "first note"}],
+        fit_strong: true
+      })
+    end
+    return out
+  end
+  if step_id == "finish"
+    return [
+      {kind: "full", label: "Full Arrangement", badge: "Full"},
+      {kind: "compact", label: "Compact Edit", badge: "Tight", max_bars: 28},
+      {kind: "lift", label: "Rising Peak Lift", sub: "Builds upward across the main section", badge: "Transform"}
+    ]
+  end
+  return out
+end

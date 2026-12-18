@@ -1,0 +1,364 @@
+# UI-COF-WHEEL: generates the interactive 24-triad Circle of Fifths SVG wheel (trigonometric wedge paths,
+# hit-testing, diatonic ring, stacked numbered chord dots, beat arcs, directional arrows, draggable HOME tab) in SPL.
+use "ui-kit"
+use "theory"
+
+# helper for one SVG annular wedge path
+def _cof_wedge_d(cx, cy, sa0, ca0, sa1, ca1, r0, r1)
+  let p1 = "M " + ui_f2(cx + sa0 * r1) + " " + ui_f2(cy - ca0 * r1)
+  let p2 = " A " + ui_f2(r1) + " " + ui_f2(r1) + " 0 0 1 " + ui_f2(cx + sa1 * r1) + " " + ui_f2(cy - ca1 * r1)
+  let p3 = " L " + ui_f2(cx + sa1 * r0) + " " + ui_f2(cy - ca1 * r0)
+  let p4 = " A " + ui_f2(r0) + " " + ui_f2(r0) + " 0 0 0 " + ui_f2(cx + sa0 * r0) + " " + ui_f2(cy - ca0 * r0) + " Z"
+  return p1 + p2 + p3 + p4
+end
+
+# compute all 24 triad wedges (12 outer major + 12 inner minor) on the 360x360 wheel in pure SPL
+def cof_geometry(key_pc, scale_steps, key_names)
+  let pi = 3.141592653589793
+  let ang = pi / 6
+  let cx = 180
+  let cy = 188
+  let rad = 146
+  let minor_key = has(scale_steps, 3) and not has(scale_steps, 4)
+  let tones = []
+  for iv in scale_steps
+    push(tones, (key_pc + iv) % 12)
+  end
+  let top = key_pc
+  if minor_key
+    top = (key_pc + 3) % 12
+  end
+  let cells = []
+  for i in range(12)
+    let major = (top + 7 * i) % 12
+    let minor = (major + 9) % 12
+    let a0 = (i - 0.5) * ang
+    let a1 = (i + 0.5) * ang
+    let sa0 = sin(a0)
+    let ca0 = cos(a0)
+    let sa1 = sin(a1)
+    let ca1 = cos(a1)
+    let sai = sin(i * ang)
+    let cai = cos(i * ang)
+
+    let d_maj = _cof_wedge_d(cx, cy, sa0, ca0, sa1, ca1, rad * 0.68, rad * 1.0)
+    let in_maj = has(tones, major) and has(tones, (major + 4) % 12) and has(tones, (major + 7) % 12)
+    push(cells, {
+      pc: major, z: 0, i: i, label: key_names[major], d: d_maj,
+      cx: cx + sai * rad * 0.895, cy: cy - cai * rad * 0.895,
+      dx: cx + sai * rad * 0.77, dy: cy - cai * rad * 0.77,
+      in_key: in_maj
+    })
+
+    let d_min = _cof_wedge_d(cx, cy, sa0, ca0, sa1, ca1, rad * 0.40, rad * 0.68)
+    let in_min = has(tones, minor) and has(tones, (minor + 3) % 12) and has(tones, (minor + 7) % 12)
+    push(cells, {
+      pc: minor, z: 1, i: i, label: key_names[minor] + "m", d: d_min,
+      cx: cx + sai * rad * 0.605, cy: cy - cai * rad * 0.605,
+      dx: cx + sai * rad * 0.49, dy: cy - cai * rad * 0.49,
+      in_key: in_min
+    })
+  end
+
+  let home_z = 0
+  if minor_key
+    home_z = 1
+  end
+  let home_cell = cells[0]
+  for q in cells
+    if q.pc == key_pc and q.z == home_z
+      home_cell = q
+      break
+    end
+  end
+  return {
+    key: key_pc, minor_key: minor_key, tones: tones, top: top,
+    cx: cx, cy: cy, rad: rad, ang: ang, cells: cells, home: home_cell
+  }
+end
+
+# hit-test SVG point (SX, SY) on the 360x360 wheel -> matching cell map or none
+def cof_cell_from_point(key_pc, scale_steps, key_names, sx, sy)
+  let g = cof_geometry(key_pc, scale_steps, key_names)
+  let dx = sx - g.cx
+  let dy = sy - g.cy
+  let dist = sqrt(dx * dx + dy * dy)
+  let frac = dist / g.rad
+  if frac < 0.40 or frac > 1.02
+    return none
+  end
+  let pi = 3.141592653589793
+  let theta = atan2(dx, -dy)
+  if theta < 0
+    theta = theta + 2 * pi
+  end
+  let i = round(theta / g.ang) % 12
+  let z = 0
+  if frac < 0.68
+    z = 1
+  end
+  for q in g.cells
+    if q.i == i and q.z == z
+      return q
+    end
+  end
+  return none
+end
+
+# SVG arc path for beat-length progress ring around a chord dot
+def cof_arc_path(cx, cy, r, frac)
+  let f = clamp(frac, 0, 1)
+  if f <= 0
+    return ""
+  end
+  if f >= 0.999
+    return "M " + ui_f1(cx) + " " + ui_f2(cy - r) + " A " + str(r) + " " + str(r) + " 0 1 1 " + ui_f2(cx - 0.01) + " " + ui_f2(cy - r)
+  end
+  let pi = 3.141592653589793
+  let a1 = -pi / 2 + f * 2 * pi
+  let x1 = cx + cos(a1) * r
+  let y1 = cy + sin(a1) * r
+  let large = "0"
+  if f > 0.5
+    large = "1"
+  end
+  return "M " + ui_f2(cx) + " " + ui_f2(cy - r) + " A " + str(r) + " " + str(r) + " 0 " + large + " 1 " + ui_f2(x1) + " " + ui_f2(y1)
+end
+
+# directional arrow between chord dots A and B
+def _cof_arrow_nodes(a, b, cls)
+  let dx = b[0] - a[0]
+  let dy = b[1] - a[1]
+  let d = sqrt(dx * dx + dy * dy)
+  if d < 30
+    return []
+  end
+  let ux = dx / d
+  let uy = dy / d
+  let p0x = a[0] + ux * 15
+  let p0y = a[1] + uy * 15
+  let p1x = b[0] - ux * 15
+  let p1y = b[1] - uy * 15
+  let h1x = p1x - ux * 7 - uy * 4
+  let h1y = p1y - uy * 7 + ux * 4
+  let h2x = p1x - ux * 7 + uy * 4
+  let h2y = p1y - uy * 7 - ux * 4
+  return [
+    ui_svg_el("line", {
+      x1: ui_f1(p0x), y1: ui_f1(p0y), x2: ui_f1(p1x), y2: ui_f1(p1y),
+      "class": "cof-arrow-line " + cls
+    }, []),
+    ui_svg_el("polygon", {
+      points: ui_f1(p1x) + "," + ui_f1(p1y) + " " + ui_f1(h1x) + "," + ui_f1(h1y) + " " + ui_f1(h2x) + "," + ui_f1(h2y),
+      "class": "cof-arrow-head " + cls
+    }, [])
+  ]
+end
+
+# render the full 24-triad Circle of Fifths SVG element
+def render_cof_svg(song_d, prog_idx, pr, sel, playing_idx, home_drag, ctx)
+  let key_pc = 0
+  if song_d.key != none
+    key_pc = song_d.key
+  end
+  let sc_name = "MAJOR"
+  if song_d.scale != none
+    sc_name = song_d.scale
+  end
+  let g = cof_geometry(key_pc, ctx.scale_steps, ctx.key_names)
+  let svg_kids = []
+
+  # 1. Wedges
+  let wedges = []
+  for q in g.cells
+    let is_home = q.pc == g.home.pc and q.z == g.home.z
+    let w_cls = "cof-wedge"
+    if q.in_key
+      w_cls = w_cls + " in-key"
+    end
+    if is_home
+      w_cls = w_cls + " is-home"
+    end
+    if home_drag != none and home_drag.hover_pc == q.pc and home_drag.hover_z == q.z
+      w_cls = w_cls + " home-hover"
+    end
+    push(wedges, {
+      t: "path",
+      svg: true,
+      a: {d: q.d, "class": w_cls, "data-pc": str(q.pc), "data-z": str(q.z)},
+      on: {click: {do: "cof_add_wedge", prog_idx: prog_idx, pc: q.pc, z: q.z, stop: true}},
+      ch: [{t: "title", svg: true, txt: q.label + " — click to add to sequence"}]
+    })
+  end
+  push(svg_kids, ui_svg_el("g", {"class": "cof-wedges"}, wedges))
+  push(svg_kids, ui_svg_el("path", {d: g.home.d, "class": "cof-home-outline"}, []))
+
+  # 2. Outer scale-tone markers
+  for i in range(12)
+    if has(g.tones, (g.top + 7 * i) % 12)
+      let mx = g.cx + sin(i * g.ang) * g.rad * 1.055
+      let my = g.cy - cos(i * g.ang) * g.rad * 1.055
+      push(svg_kids, ui_svg_el("circle", {cx: ui_f1(mx), cy: ui_f1(my), r: "2.6", "class": "cof-scale-dot"}, []))
+    end
+  end
+
+  # 3. Center hub
+  let hub_key = ctx.key_names[key_pc]
+  if g.minor_key
+    hub_key = hub_key + "m"
+  end
+  push(svg_kids, ui_svg_el("circle", {cx: str(g.cx), cy: str(g.cy), r: ui_f1(g.rad * 0.39), "class": "cof-hub"}, []))
+  push(svg_kids, ui_svg_txt(str(g.cx), str(g.cy - 6), "cof-hub-key", {}, hub_key))
+  push(svg_kids, ui_svg_txt(str(g.cx), str(g.cy + 12), "cof-hub-scale", {}, sc_name))
+  push(svg_kids, ui_svg_txt(str(g.cx), str(g.cy + 27), "cof-hub-hint", {}, "DRAG HOME"))
+
+  # 4. Triad labels
+  let lbls = []
+  for q in g.cells
+    let is_home = q.pc == g.home.pc and q.z == g.home.z
+    let l_cls = "cof-triad-lbl"
+    if is_home
+      l_cls = "cof-triad-lbl is-home"
+    else
+      if q.in_key
+        l_cls = "cof-triad-lbl in-key"
+      end
+    end
+    push(lbls, ui_svg_txt(ui_f1(q.cx), ui_f1(q.cy + 4), l_cls, {}, q.label))
+  end
+  push(svg_kids, ui_svg_el("g", {"class": "cof-labels"}, lbls))
+
+  # 5. Chord dot positions (with stacking offsets)
+  let stack_off = [[0, 0], [1, 0], [-1, 0], [0, -1], [1, -1], [-1, -1], [0, 1], [1, 1], [-1, 1]]
+  let stack_cnt = {}
+  let pos = []
+  let cof_places = ctx.cof_places
+  if type(cof_places) != "list"
+    cof_places = []
+  end
+  for pl in cof_places
+    let q = g.home
+    for c2 in g.cells
+      if c2.pc == pl.pc and c2.z == pl.z
+        q = c2
+        break
+      end
+    end
+    let sk = str(q.pc) + ":" + str(q.z)
+    let cnt = 0
+    if has(stack_cnt, sk)
+      cnt = stack_cnt[sk]
+    end
+    stack_cnt[sk] = cnt + 1
+    let uv = stack_off[cnt % len(stack_off)]
+    let ta = q.i * g.ang
+    let sp = 21
+    if q.z == 1
+      sp = 16
+    end
+    push(pos, [
+      q.dx + cos(ta) * uv[0] * 23 + sin(ta) * uv[1] * sp,
+      q.dy + sin(ta) * uv[0] * 23 - cos(ta) * uv[1] * sp
+    ])
+  end
+
+  # 6. Arrows
+  let arr_kids = []
+  if len(pos) > 2
+    for n in _cof_arrow_nodes(pos[len(pos) - 1], pos[0], "loop")
+      push(arr_kids, n)
+    end
+  end
+  let ai = 1
+  while ai < len(pos)
+    for n in _cof_arrow_nodes(pos[ai - 1], pos[ai], "step")
+      push(arr_kids, n)
+    end
+    ai = ai + 1
+  end
+  push(svg_kids, ui_svg_el("g", {"class": "cof-arrows"}, arr_kids))
+
+  # 7. Numbered Chord Dots + Beat Rings
+  let ring_r = 12.5
+  let dots = []
+  for p in pos as i
+    let ch = pr.chords[i]
+    let col = ui_track_color(i)
+    let cb = 4
+    if ch.beats != none
+      cb = ch.beats
+    end
+    let frac = min(1, cb / 16)
+    let d_cls = "cof-dot-group"
+    if i == sel
+      d_cls = "cof-dot-group selected"
+    end
+    let gk = [
+      ui_svg_el("circle", {cx: ui_f1(p[0]), cy: ui_f1(p[1]), r: str(ring_r + 4), fill: "transparent"}, []),
+      ui_svg_el("circle", {cx: ui_f1(p[0]), cy: ui_f1(p[1]), r: str(ring_r), "class": "cof-ring-bg"}, [])
+    ]
+    if frac > 0
+      push(gk, ui_svg_el("path", {d: cof_arc_path(p[0], p[1], ring_r, frac), stroke: col, "class": "cof-ring-arc"}, []))
+    end
+    if i == playing_idx
+      push(gk, ui_svg_el("circle", {cx: ui_f1(p[0]), cy: ui_f1(p[1]), r: str(ring_r + 3.5), "class": "cof-ring-play"}, []))
+    end
+    push(gk, ui_svg_el("circle", {cx: ui_f1(p[0]), cy: ui_f1(p[1]), r: "8.5", fill: "#101218"}, []))
+    push(gk, ui_svg_el("circle", {cx: ui_f1(p[0]), cy: ui_f1(p[1]), r: "7.4", fill: col}, []))
+    if i == sel
+      push(gk, ui_svg_el("circle", {cx: ui_f1(p[0]), cy: ui_f1(p[1]), r: "9.2", "class": "cof-dot-sel"}, []))
+    end
+    push(gk, ui_svg_txt(ui_f1(p[0]), ui_f1(p[1] + 3.4), "cof-dot-num", {}, str(i + 1)))
+    let bt_s = str(cb)
+    let bx = p[0] + 9.5
+    let by = p[1] + 9.5
+    push(gk, ui_svg_el("rect", {
+      x: ui_f1(bx - 2), y: ui_f1(by - 7), width: ui_f1(len(bt_s) * 5.8 + 4), height: "10", rx: "2.5",
+      "class": "cof-beat-bg"
+    }, []))
+    push(gk, ui_svg_txt(ui_f1(bx), ui_f1(by + 1), "cof-beat-txt", {}, bt_s))
+    let ch_lbl = "Chord"
+    if ch.letters != none
+      ch_lbl = ch.letters
+    end
+    push(gk, {t: "title", svg: true, txt: ch_lbl + " (" + bt_s + " beats) — Drag dot to move, drag ring or wheel for beats, double-click to remove"})
+    push(dots, {
+      t: "g",
+      svg: true,
+      a: {"class": d_cls, "data-chord-idx": str(i)},
+      on: {wheel: {do: "cof_wheel_beats", prog_idx: prog_idx, idx: i, stop: true}},
+      drag: {kind: "cof_dot", prog_idx: prog_idx, idx: i, px: p[0], py: p[1], beats0: cb},
+      ch: gk
+    })
+  end
+  push(svg_kids, ui_svg_el("g", {"class": "cof-dots"}, dots))
+
+  # 8. Draggable HOME tab
+  let hx = g.cx
+  let hy = g.cy - g.rad - 16
+  let h_cls = "cof-home-tab"
+  if home_drag != none
+    hx = home_drag.x
+    hy = home_drag.y
+    h_cls = "cof-home-tab dragging"
+  end
+  push(svg_kids, {
+    t: "g",
+    svg: true,
+    a: {"class": h_cls},
+    drag: {kind: "cof_home"},
+    ch: [
+      ui_svg_el("rect", {x: ui_f1(hx - 23), y: ui_f1(hy - 8), width: "46", height: "16", rx: "4"}, []),
+      ui_svg_txt(ui_f1(hx), ui_f1(hy + 3.5), "", {}, "HOME"),
+      {t: "title", svg: true, txt: "Drag HOME to another triad to modulate the song's key"}
+    ]
+  })
+
+  return {
+    t: "svg",
+    svg: true,
+    c: "cof-svg",
+    a: {viewBox: "0 0 360 360", "aria-label": "Circle of Fifths Sequencer"},
+    ch: svg_kids
+  }
+end

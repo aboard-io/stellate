@@ -1,0 +1,123 @@
+# Reshape a phrase with time, pitch, order and shape transforms.
+# @icon noteOrbit
+# @pitched
+use "panels"
+use "transform-lanes"
+
+let title = "Motif transforms"
+let mode = choice("op", "Transform", [
+  "None",
+  "Invert contour",
+  "Retrograde",
+  "Reverse pitches",
+  "Arpeggiate",
+  "Passing notes",
+  "Upper turn",
+  "Dotted rhythm",
+  "Legato",
+  "Staccato",
+  "Head x2",
+  "Sequence -1",
+  "Simplify",
+  "Echo / canon",
+  "Pentatonic",
+  "Pedal root"
+], 1)
+let scale_pick = choice("scale", "Scale", ["MAJOR", "MINOR", "DORIAN", "MIXOLYDIAN", "PHRYGIAN", "LYDIAN", "PENTATONIC"], 0)
+let step_shift = slider("step", "Scale step", -7, 7, 0)
+let time_shift = slider("shift", "Shift steps", -8, 8, 0)
+let chord_fit = choice("fit", "On chord", ["Off", "Strong beats", "All notes"], 1)
+
+let ops = []
+if step_shift.value != 0
+  push(ops, {op: "trans", v: step_shift.value})
+end
+if time_shift.value != 0
+  push(ops, {op: "shift", v: time_shift.value})
+end
+let pick_i = mode.value
+if pick_i == 1
+  push(ops, {op: "invert", axis: "first note"})
+end
+if pick_i == 2
+  push(ops, {op: "rev"})
+end
+if pick_i == 3
+  push(ops, {op: "revp"})
+end
+if pick_i == 4
+  push(ops, {op: "arp"})
+end
+if pick_i == 5
+  push(ops, {op: "passing"})
+end
+if pick_i == 6
+  push(ops, {op: "neighbor", v: 1})
+end
+if pick_i == 7
+  push(ops, {op: "dot"})
+end
+if pick_i == 8
+  push(ops, {op: "legato"})
+end
+if pick_i == 9
+  push(ops, {op: "stacc", v: 0.45})
+end
+if pick_i == 10
+  push(ops, {op: "frag", part: "head"})
+end
+if pick_i == 11
+  push(ops, {op: "seqs", v: -1})
+end
+if pick_i == 12
+  push(ops, {op: "simplify"})
+end
+if pick_i == 13
+  push(ops, {op: "canon", delay: 3, v: 2})
+end
+if pick_i == 14
+  push(ops, {op: "penta"})
+end
+if pick_i == 15
+  push(ops, {op: "pedal"})
+end
+if chord_fit.value == 2
+  push(ops, {op: "snap", who: "all notes"})
+end
+
+let pat_len = here.length
+let editable = []
+let omit_ids = []
+for nt in here.notes as idx
+  if nt.w == none and nt.ph == none
+    push(editable, {s: nt.s, n: nt.n, l: nt.l, v: nt.v})
+    push(omit_ids, idx)
+  end
+end
+
+let changes = []
+if len(ops) > 0 and len(editable) > 0
+  let out = transform_pattern_notes(editable, pat_len, 16, 0, scale_pick.selected, none, none, false, ops, chord_fit.value == 1)
+  for idx in omit_ids
+    push(changes, omitnote(idx))
+  end
+  for nt in out
+    if nt.s >= 0 and nt.s < pat_len
+      let dur = max(0.25, min(nt.l, pat_len - nt.s))
+      push(changes, newnote(nt.s, clamp(nt.n, 0, 127), dur, clamp(nt.v, 1, 127)))
+    end
+  end
+end
+
+let panel = [
+  mode,
+  scale_pick,
+  step_shift,
+  time_shift,
+  chord_fit,
+  roll("Phrase before and after"),
+  button("before", "Original"),
+  button("after", "Hear transform"),
+  button("stop", "Stop"),
+  button("apply", "Keep transform")
+]

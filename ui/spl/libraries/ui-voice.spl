@@ -1,0 +1,153 @@
+# UI-VOICE: horizontal signal-path Singing Voice, Lyrics & Universal ML blocks in SPL.
+# Renders inside a single instrument row with tactile square infosliders (zero range sliders).
+use "ui-kit"
+
+def _v_isl(lbl, lo, hi, stp, val, fmt_v, ti, op_idx, fld, unit, col, def_v)
+  let act = {do: "se_patch_field", track: ti, pad: 0, path: ["ops", op_idx, fld], label: lbl, merge: "vox:" + str(ti) + ":" + fld, quiet: true, num: true}
+  if unit != ""
+    act.unit = unit
+  end
+  return ui_infoslider(lbl, lo, hi, stp, val, fmt_v, act, {col: col, unit: unit, def: def_v})
+end
+
+# Returns list of horizontal row blocks: [Singing Voice block, Lyrics block]
+def render_voice_blocks(ti, vui, col, ctx)
+  if vui == none
+    return []
+  end
+  let oi = vui.op_idx
+  let eng_names = ["RESON", "TUBE", "FOF", "CUBE", "VOX-ML", "SUNG"]
+  let eng_opts = []
+  for en in eng_names as ei
+    push(eng_opts, {v: ei, label: en})
+  end
+  let vtype_opts = []
+  for vt in ctx.voice_types as vi
+    push(vtype_opts, {v: vi, label: vt})
+  end
+  let style_names = ["CLASSICAL", "POP", "INTIMATE", "BELT", "SOUL", "ROCK", "TUNED", "COUNTRY", "FLAT", "SPOKEN"]
+  let style_opts = []
+  for sn in style_names as si
+    push(style_opts, {v: si, label: sn})
+  end
+  let choir_opts = [{v: 1, label: "1x"}, {v: 2, label: "2x"}, {v: 3, label: "3x"}, {v: 4, label: "4x"}]
+  let harm_names = ["UNI", "OCT", "5TH", "TRI", "SPR"]
+  let harm_opts = []
+  for hn in harm_names as hi
+    push(harm_opts, {v: hi, label: hn})
+  end
+  let lang_opts = [{v: "EN", label: "EN"}, {v: "LA", label: "LA"}, {v: "JA", label: "JA"}]
+
+  let eng_badge = "VOICE"
+  if vui.engine == 4
+    eng_badge = "VOX-ML"
+  else
+    if vui.engine >= 0 and vui.engine < len(eng_names)
+      eng_badge = eng_names[vui.engine]
+    end
+  end
+
+  let v_block = ui_el("div", "sig-block sig-voice", [
+    ui_el("div", "sig-head", [
+      ui_txt("span", "sig-title", "VOICE"),
+      ui_txt("span", "spl-badge sm", eng_badge),
+      ui_sel("sig-sel", eng_opts, vui.engine, {title: "Voice synthesis engine"}, {do: "se_patch_field", track: ti, pad: 0, path: ["ops", oi, "engine"], label: "VOICE ENGINE", num: true}),
+      ui_sel("sig-sel", vtype_opts, vui.voice_type, {title: "Singer character"}, {do: "vox_set_singer", track: ti, op_idx: oi}),
+      ui_sel("sig-sel", style_opts, vui.style, {title: "Singing style"}, {do: "se_patch_field", track: ti, pad: 0, path: ["ops", oi, "style"], label: "SING STYLE", num: true}),
+      ui_sel("sig-sel sm", choir_opts, vui.choir, {title: "Choir count"}, {do: "se_patch_field", track: ti, pad: 0, path: ["ops", oi, "choir"], label: "CHOIR", num: true}),
+      ui_sel("sig-sel sm", harm_opts, vui.harmony, {title: "Harmony"}, {do: "se_patch_field", track: ti, pad: 0, path: ["ops", oi, "harmony"], label: "HARMONY", num: true})
+    ]),
+    ui_el("div", "sig-isl-stack", [
+      ui_el("div", "sig-isl-row", [
+        _v_isl("EFFORT", 0, 100, 1, vui.effort, str(vui.effort) + "%", ti, oi, "effort", "%", col, 50),
+        _v_isl("DICTION", 0, 100, 1, vui.diction, str(vui.diction) + "%", ti, oi, "diction", "%", col, 50),
+        _v_isl("BREATH", 0, 100, 1, vui.breath, str(vui.breath) + "%", ti, oi, "breath", "%", col, 10),
+        _v_isl("VOWEL", -100, 100, 1, vui.vowel, str(vui.vowel), ti, oi, "vowel", "", col, 0)
+      ]),
+      ui_el("div", "sig-isl-row", [
+        _v_isl("RING", 0, 100, 1, vui.ring, str(vui.ring) + "%", ti, oi, "singRing", "%", col, 15),
+        _v_isl("GROWL", 0, 100, 1, vui.growl, str(vui.growl) + "%", ti, oi, "growl", "%", col, 0),
+        _v_isl("VIB HZ", 3, 9, 0.2, vui.vib_rate, str(vui.vib_rate) + "Hz", ti, oi, "vibRate", "Hz", col, 5.5),
+        _v_isl("LEGATO", 0, 100, 1, vui.legato, str(vui.legato) + "%", ti, oi, "legato", "%", col, 50)
+      ])
+    ])
+  ])
+
+  let lyr_inp = {
+    t: "input",
+    c: "vox-lyric-input row-lyric",
+    a: {type: "text", placeholder: "Type lyrics (e.g. star-light ri-sing)…", "aria-label": "Track Lyrics"},
+    v: str(vui.lyric_draft),
+    on: {input: {do: "vox_lyric_edit", track: ti}, change: {do: "vox_apply_lyrics", track: ti}}
+  }
+  let l_block = ui_el("div", "sig-block sig-lyrics", [
+    ui_el("div", "sig-head", [
+      ui_txt("span", "sig-title", "LYRICS"),
+      ui_sel("sig-sel sm", lang_opts, vui.lang, {title: "Language"}, {do: "vox_set_lang", track: ti}),
+      ui_btn("btn xs primary", "Apply", {do: "vox_apply_lyrics", track: ti}),
+      ui_btn("btn xs", "▶ Sing", {do: "vox_audition_phrase", track: ti})
+    ]),
+    ui_el("div", "sig-lyric-body", [
+      lyr_inp,
+      ui_txt("span", "sig-meta", str(vui.note_count) + " notes")
+    ])
+  ])
+  return [v_block, l_block]
+end
+
+# Universal Trained Instrument (16-Family / 128-GM Neural-DDSP) horizontal block
+def render_uml_blocks(ti, uml, t_st, col, ctx)
+  if uml == none
+    return []
+  end
+  let f_opts = [{v: "ALL", label: "All 16 Families"}]
+  for fnm in ctx.gm_families as fi
+    push(f_opts, {v: str(fi), label: str(fi + 1) + " · " + fnm})
+  end
+  let cf = "ALL"
+  if t_st != none and t_st.gm_fam != none
+    cf = str(t_st.gm_fam)
+  end
+  let p_opts = []
+  for gp in ctx.gm_programs
+    if cf == "ALL" or str(gp.fam) == cf
+      push(p_opts, {v: gp.p, label: gp.label})
+    end
+  end
+  let r1 = [
+    ui_infoslider("MORPH", 0, 127, 1, uml.prog, str(uml.prog + 1), {do: "snd_uml_morph", track: ti, quiet: true}, {col: "#ffbb22", def: 0, tip: uml.prog_name})
+  ]
+  let r2 = []
+  let u_defs = [
+    ["BRIGHT", 127, uml.bright, "posY", "", 64, 1],
+    ["BREATH", 127, uml.breath_in, "posZ", "", 64, 1],
+    ["WARMTH", 100, uml.warmth, "damp", "%", 50, 1],
+    ["VIBRATO", 100, uml.vib, "snap", "%", 50, 2],
+    ["FILTER", 100, uml.filt, "cons", "%", 50, 2],
+    ["SPACE", 100, uml.space, "breath", "%", 50, 2]
+  ]
+  for ud in u_defs
+    let act = {do: "se_patch_field", track: ti, pad: 0, path: ["ops", 0, ud[3]], label: ud[0], merge: "uml:" + str(ti) + ":" + ud[3], quiet: true, num: true}
+    if ud[4] != ""
+      act.unit = ud[4]
+    end
+    let node = ui_infoslider(ud[0], 0, ud[1], 1, ud[2], str(ud[2]) + ud[4], act, {col: col, unit: ud[4], def: ud[5]})
+    if ud[6] == 1
+      push(r1, node)
+    else
+      push(r2, node)
+    end
+  end
+  return [ui_el("div", "sig-block sig-uml", [
+    ui_el("div", "sig-head", [
+      ui_txt("span", "sig-title", "UNIVERSAL ML"),
+      ui_txt("span", "spl-badge sm", "128 GM"),
+      ui_sel("sig-sel", f_opts, cf, {title: "GM Family"}, {do: "snd_uml_set_fam", track: ti}),
+      ui_sel("sig-sel wide", p_opts, uml.prog, {title: "Trained GM Program"}, {do: "snd_uml_set_prog", track: ti})
+    ]),
+    ui_el("div", "sig-isl-stack", [
+      ui_el("div", "sig-isl-row", r1),
+      ui_el("div", "sig-isl-row", r2)
+    ])
+  ])]
+end

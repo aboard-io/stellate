@@ -392,14 +392,15 @@ struct DdspExciter : Exciter {
         const float progNorm = float(std::clamp(program / 127.0, 0.0, 1.0));
         const float famNorm = float(std::clamp(std::floor(program / 8.0) / 15.0, 0.0, 1.0));
         const float ageNorm = float(std::min(1.0, age / 1.5));
-        const pnet::Model* m = pnet::registry().get(pnet::ROLE_DDSP);
+        const int fam = std::clamp(int(program) / 8, 0, 15);
+        const pnet::Model* famM = pnet::registry().get(pnet::Role(pnet::ROLE_DDSP_FAM0 + fam));
+        const pnet::Model* m = famM ? famM : pnet::registry().get(pnet::ROLE_DDSP);
         pnet::DdspParams p;
         // Expressive delayed vibrato (slightly rate-modulated so it doesn't sound like a robotic LFO)
         const double vibRate = 5.15 + 0.35 * std::sin(2.0 * PI * 0.43 * age);
         const double vib = vibrato > 0.01 && age > 0.16
             ? std::sin(2.0 * PI * vibRate * age) * vibrato * 0.24 * std::min(1.0, (age - 0.16) * 2.6) : 0.0;
         // Subtle natural onset pitch bloom for bowed/blown/vocal families (strings, ensemble, brass, reed, pipe)
-        const int fam = std::clamp(int(program) / 8, 0, 15);
         const bool windOrBow = (fam >= 5 && fam <= 9);
         const double onsetScoop = (windOrBow && age < 0.09) ? -0.14 * (1.0 - age / 0.09) : 0.0;
         p.f0 = float(hz * std::pow(2.0, (vib + onsetScoop) / 12.0));
@@ -408,15 +409,18 @@ struct DdspExciter : Exciter {
         if (m && m->loaded && m->inDim >= 10 && m->outDim >= 28) {
             // Neural-DDSP v2: real-audio-trained 16 Bark harmonic bands + 8 Bark residual noise bands
             float x[pnet::MAX_IN] = {};
-            x[0] = progNorm; x[1] = famNorm; x[2] = midiNorm; x[3] = float(drive);
+            const double sub = std::clamp(program - double(fam * 8), 0.0, 7.999);
+            const double a1 = 2.0 * PI * sub / 8.0;
+            const double a2 = 4.0 * PI * sub / 8.0;
+            x[0] = progNorm; x[1] = famM ? float(sub / 7.0) : famNorm; x[2] = midiNorm; x[3] = float(drive);
             x[4] = ageNorm; x[5] = held ? 1.f : 0.f;
             x[6] = float(bright); x[7] = float(breath); x[8] = float(warmth); x[9] = float(vibrato);
-            if (m->inDim >= 30) {
+            if (famM && m->inDim == 14) {
+                x[10] = float(std::sin(a1)); x[11] = float(std::cos(a1));
+                x[12] = float(std::sin(a2)); x[13] = float(std::cos(a2));
+            } else if (m->inDim >= 30) {
                 // Orthogonal 16-family one-hot + 4D sub-program Fourier features prevent family smearing
                 x[10 + fam] = 1.f;
-                const int sub = std::clamp(int(program) % 8, 0, 7);
-                const double a1 = 2.0 * PI * double(sub) / 8.0;
-                const double a2 = 4.0 * PI * double(sub) / 8.0;
                 x[26] = float(std::sin(a1)); x[27] = float(std::cos(a1));
                 x[28] = float(std::sin(a2)); x[29] = float(std::cos(a2));
             }

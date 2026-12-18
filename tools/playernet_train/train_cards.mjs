@@ -680,7 +680,63 @@ const VOX_OUT_MAX = [
   1.15, 0.72, 0.50, 1.0,
 ];
 
-const CARDS = [
+function makeDdspFamilySequences(famIdx) {
+  const famTrajs = GM_REAL.filter(tr => tr.fam === famIdx);
+  return rand => {
+    const seqs = [];
+    for (const traj of famTrajs) {
+      const progNorm = traj.prog / 127;
+      const sub = traj.prog % 8;
+      const subNorm = sub / 7;
+      const a1 = 2 * Math.PI * sub / 8, a2 = 4 * Math.PI * sub / 8;
+      const midiNorm = Math.max(0, Math.min(1, (traj.midi - 24) / 72));
+      const passes = [
+        { drive: 0.85, bright: 0.50, breath: 0.25, warmth: 0.50, vib: 0.25 },
+        { drive: 0.45 + 0.65 * rand(), bright: 0.25 + 0.55 * rand(), breath: 0.12 + 0.45 * rand(), warmth: 0.30 + 0.45 * rand(), vib: 0.15 + 0.45 * rand() },
+      ];
+      for (const c of passes) {
+        const seq = [];
+        const T = traj.frames.length;
+        for (let t = 0; t < T; ++t) {
+          const fr = traj.frames[t];
+          const ageNorm = Math.min(1, (t * 0.01) / 1.5);
+          const held = t < T - 4 ? 1 : 0;
+          const hDb = new Array(16);
+          for (let b = 0; b < 16; ++b) {
+            const slope = (b - 7) * 0.35 * ((c.drive - 0.8) * 1.4 + (c.bright - 0.5) * 1.2);
+            hDb[b] = Math.max(-56, Math.min(1, fr.hBandDb[b] + slope));
+          }
+          const nDb = new Array(8);
+          for (let b = 0; b < 8; ++b) {
+            const nShift = (c.breath - 0.25) * 7.0;
+            nDb[b] = Math.max(-64, Math.min(-5, fr.nBandDb[b] + nShift));
+          }
+          seq.push({
+            x: [
+              progNorm, subNorm, midiNorm, c.drive, ageNorm, held, c.bright, c.breath, c.warmth, c.vib,
+              Math.sin(a1), Math.cos(a1), Math.sin(a2), Math.cos(a2),
+            ],
+            y: [
+              ...hDb,
+              ...nDb,
+              Math.max(0.05, Math.min(1.25, fr.amp * (0.65 + 0.45 * c.drive))),
+              fr.oddEven,
+              Math.max(0.04, Math.min(0.80, fr.aperiodicity)),
+              traj.body,
+            ],
+          });
+        }
+        seqs.push(seq);
+      }
+    }
+    return seqs;
+  };
+}
+
+const onlyFamFlag = process.argv.includes('--families-only');
+const skipCore = onlyFamFlag;
+
+const CARDS = skipCore ? [] : [
   {
     role: 0, name: 'vox-ml.bin', inDim: 12, hidDim: 64, outDim: 28, seed: 8801,
     outMin: VOX_OUT_MIN, outMax: VOX_OUT_MAX,
@@ -711,6 +767,20 @@ const CARDS = [
     makeSequences: makeDdspGmSequences,
   },
 ];
+
+for (let fam = 0; fam < 16; ++fam) {
+  CARDS.push({
+    role: 5 + fam,
+    name: `ddsp-fam-${fam}.bin`,
+    inDim: 14,
+    hidDim: 48,
+    outDim: 28,
+    seed: 8900 + fam,
+    outMin: DDSP_OUT_MIN,
+    outMax: DDSP_OUT_MAX,
+    makeSequences: makeDdspFamilySequences(fam),
+  });
+}
 
 let totalBytes = 0;
 for (const cfg of CARDS) {

@@ -1,0 +1,301 @@
+# PRO-COMPOSE: note-by-note motif composition and SPL transform-driven song development engine.
+# Takes hand-composed 1-bar bass, melody and drum motifs + chord progression and develops them
+# across multi-section song forms using pure SPL transforms and bar-by-bar automation lanes.
+use "transform-lanes"
+use "step-compose"
+
+# the six Pro Motif Composer steps
+def pro_steps()
+  return [
+    {id: "setup", title: "Genre & Chords", q: "Set your genre, key & chords", hint: "Pick any of 516 genres for instruments, tempo and chord palette — then compose your own motifs from scratch."},
+    {id: "bass_motif", title: "Bass Motif", q: "Compose a 1-bar bass motif", hint: "Click the grid to write your bass motif note by note. Highlighted rows are chord tones (R = root) and scale notes."},
+    {id: "lead_motif", title: "Melody Motif", q: "Compose a 1-bar melody motif", hint: "Write your hook note by note over your bass & chords. In Step 5, SPL transforms will develop this motif into a full song."},
+    {id: "drum_motif", title: "Drum Groove", q: "Program a 1-bar drum groove", hint: "Click pads and steps to build your core groove. Sections will automatically strip it back, half-time it, or add fills."},
+    {id: "develop", title: "Transform Song", q: "Develop your motifs across sections", hint: "Pick a musical form arc or customize each section's SPL transforms to turn your 1-bar motifs into a complete arrangement."},
+    {id: "finish", title: "Arrange", q: "Your motif song is ready", hint: "Audition the full arrangement built from your motifs, tweak in Transform Lanes, or open in Arrange to edit every note."}
+  ]
+end
+
+# selectable SPL transform recipes per instrument role
+def pro_role_recipes(role)
+  if role == "lead"
+    return [
+      {id: "orig", name: "Original Motif", desc: "Pure motif, chord-snapped on strong beats", ops: [], lanes: {}, fit_on: true},
+      {id: "develop", name: "A-A'-B-C Phrase", desc: "Motif lifts on bar 3, resolves on bar 4 + passing notes", ops: [{op: "passing"}], lanes: {trans: [0, 0, 2, -1]}, fit_on: true},
+      {id: "lift_8va", name: "Octave Peak + Lift", desc: "Lifts an octave with rising contour and neighbor turns", ops: [{op: "oct", v: 1}, {op: "neighbor", v: 1}], lanes: {trans: [0, 1, 2, 1]}, fit_on: true},
+      {id: "invert_ans", name: "Inverted Answer", desc: "Mirrors your motif contour as a contrasting answer", ops: [{op: "invert", axis: "first note"}], lanes: {trans: [0, 0, -1, 0]}, fit_on: true},
+      {id: "echo_canon", name: "Echo / Canon", desc: "Layered delayed harmonic echo of your motif", ops: [{op: "canon", delay: 3, v: 2}], lanes: {}, fit_on: true},
+      {id: "sparse", name: "Sparse Tease", desc: "Simplified beat-anchored motif for intros", ops: [{op: "simplify"}], lanes: {}, fit_on: true},
+      {id: "liquid", name: "Liquidate Out", desc: "Thins out the tail for smooth transitions & outros", ops: [{op: "liquid"}, {op: "stacc", v: 0.7}], lanes: {}, fit_on: true},
+      {id: "arp_sparkle", name: "Arp & Dotted", desc: "Dotted rhythm with chord-tone arpeggiation", ops: [{op: "dot"}, {op: "arp"}], lanes: {}, fit_on: true},
+      {id: "seq_climb", name: "Sequence Climb", desc: "Compressed sequence repeating across bars", ops: [{op: "seqs", v: 1}], lanes: {trans: [0, 1, 2, 3]}, fit_on: true},
+      {id: "retro_bridge", name: "Retrograde Bridge", desc: "Plays your motif backwards for bridge contrast", ops: [{op: "rev"}], lanes: {}, fit_on: true}
+    ]
+  end
+  if role == "bass"
+    return [
+      {id: "orig", name: "Original Bass", desc: "Your bass motif following every bar's chord root", ops: [], lanes: {}, fit_on: true},
+      {id: "anchor", name: "Anchored Pedal", desc: "Simplified sustained root foundation", ops: [{op: "simplify"}, {op: "legato"}], lanes: {}, fit_on: true},
+      {id: "syncopate", name: "Syncopated Push", desc: "Shifted 2 steps against the beat, chord-locked", ops: [{op: "shift", v: 2}], lanes: {}, fit_on: true},
+      {id: "driving", name: "Driving Pulse", desc: "Busier energetic motion for choruses", ops: [{op: "dense", v: 1}], lanes: {}, fit_on: true},
+      {id: "halftime", name: "Half-Time Deep", desc: "Stretched spacious low end for bridges", ops: [{op: "stretch", v: 2}], lanes: {}, fit_on: true},
+      {id: "stacc_funk", name: "Tight Staccato", desc: "Punchy short bass notes with dotted bounce", ops: [{op: "dot"}, {op: "stacc", v: 0.55}], lanes: {}, fit_on: true},
+      {id: "fade_out", name: "Sparse Outro", desc: "Simplified receding bass line", ops: [{op: "liquid"}, {op: "simplify"}], lanes: {}, fit_on: true}
+    ]
+  end
+  if role == "keys"
+    return [
+      {id: "pad", name: "Sustained Chords", desc: "Warm full-bar chord voicings supporting your motif", ops: [], lanes: {}, fit_on: true},
+      {id: "arp", name: "Arpeggiated", desc: "Flowing chord-tone arpeggios across each bar", ops: [{op: "arp"}], lanes: {}, fit_on: true},
+      {id: "stabs", name: "Rhythmic Stabs", desc: "Punchy stuttered chord comping", ops: [{op: "stutter", v: 2}, {op: "stacc", v: 0.5}], lanes: {}, fit_on: true},
+      {id: "sync_comp", name: "Syncopated Comp", desc: "Off-beat shifted rhythmic chords", ops: [{op: "stutter", v: 2}, {op: "shift", v: 2}, {op: "stacc", v: 0.6}], lanes: {}, fit_on: true},
+      {id: "shimmer", name: "Octave Shimmer", desc: "Arpeggiated chords lifted an octave on bars 3-4", ops: [{op: "arp"}], lanes: {oct: [0, 0, 1, 1]}, fit_on: true},
+      {id: "sparse_keys", name: "Gentle Swell", desc: "Clean single chord hit on the downbeat", ops: [{op: "simplify"}], lanes: {}, fit_on: true}
+    ]
+  end
+  return [
+    {id: "orig", name: "Original Groove", desc: "Your programmed 1-bar drum groove", ops: [], lanes: {}, fit_on: false},
+    {id: "fill4", name: "Groove + Bar-4 Fill", desc: "Your groove with an energetic fill on the last bar", ops: [], lanes: {dense: [0, 0, 0, 2]}, fit_on: false},
+    {id: "driving", name: "Driving + Fill", desc: "Added off-beat energy plus a climax fill on bar 4", ops: [], lanes: {dense: [1, 1, 1, 2]}, fit_on: false},
+    {id: "sparse", name: "Stripped Intro", desc: "Thinned-out pulse that builds into the verse", ops: [], lanes: {dense: [-2, -2, -1, 0]}, fit_on: false},
+    {id: "halftime", name: "Half-Time Bridge", desc: "Stretched laid-back groove for contrast", ops: [{op: "stretch", v: 2}], lanes: {}, fit_on: false},
+    {id: "swing_grv", name: "Swung Pocket", desc: "Laid-back swing feel with bar-4 fill", ops: [{op: "swing", v: 0.3}], lanes: {dense: [0, 0, 0, 1]}, fit_on: false},
+    {id: "outro_thin", name: "Dissolve Outro", desc: "Gradually thins your groove to a quiet close", ops: [], lanes: {dense: [0, -1, -2, -2]}, fit_on: false}
+  ]
+end
+
+# four curated song-development arcs built around the user's hand-written motifs
+def pro_arc_presets()
+  return [
+    {
+      id: "classic",
+      name: "Classic Arc",
+      desc: "Intro tease -> Verse statement -> Octave Chorus -> Inverted Bridge -> Outro",
+      sections: [
+        {name: "INTRO", bars: 4, color: "t0", on: {drums: true, bass: false, keys: true, lead: true}, rec: {drums: "sparse", bass: "anchor", keys: "sparse_keys", lead: "sparse"}},
+        {name: "VERSE", bars: 4, color: "t1", on: {drums: true, bass: true, keys: true, lead: true}, rec: {drums: "fill4", bass: "orig", keys: "pad", lead: "develop"}},
+        {name: "CHORUS", bars: 4, color: "t2", on: {drums: true, bass: true, keys: true, lead: true}, rec: {drums: "driving", bass: "driving", keys: "arp", lead: "lift_8va"}},
+        {name: "BRIDGE", bars: 4, color: "t3", on: {drums: true, bass: true, keys: true, lead: true}, rec: {drums: "halftime", bass: "halftime", keys: "shimmer", lead: "invert_ans"}},
+        {name: "CHORUS 2", bars: 4, color: "t2", on: {drums: true, bass: true, keys: true, lead: true}, rec: {drums: "driving", bass: "syncopate", keys: "stabs", lead: "echo_canon"}},
+        {name: "OUTRO", bars: 4, color: "t4", on: {drums: true, bass: true, keys: true, lead: true}, rec: {drums: "outro_thin", bass: "fade_out", keys: "sparse_keys", lead: "liquid"}}
+      ]
+    },
+    {
+      id: "call_resp",
+      name: "Call & Response",
+      desc: "Statement -> Climbing Answer -> Layered Canon Peak -> Calm Resolution",
+      sections: [
+        {name: "CALL", bars: 4, color: "t1", on: {drums: true, bass: true, keys: true, lead: true}, rec: {drums: "orig", bass: "orig", keys: "pad", lead: "orig"}},
+        {name: "RESPONSE", bars: 4, color: "t5", on: {drums: true, bass: true, keys: true, lead: true}, rec: {drums: "fill4", bass: "syncopate", keys: "sync_comp", lead: "invert_ans"}},
+        {name: "CLIMB", bars: 4, color: "t2", on: {drums: true, bass: true, keys: true, lead: true}, rec: {drums: "driving", bass: "driving", keys: "arp", lead: "seq_climb"}},
+        {name: "PEAK", bars: 4, color: "t6", on: {drums: true, bass: true, keys: true, lead: true}, rec: {drums: "driving", bass: "driving", keys: "shimmer", lead: "lift_8va"}},
+        {name: "RESOLVE", bars: 4, color: "t4", on: {drums: true, bass: true, keys: true, lead: true}, rec: {drums: "outro_thin", bass: "anchor", keys: "sparse_keys", lead: "liquid"}}
+      ]
+    },
+    {
+      id: "minimal",
+      name: "Minimalist Evolution",
+      desc: "Gradual layering: Groove -> +Bass -> +Motif -> +Arp & Echo -> Strip back",
+      sections: [
+        {name: "PULSE", bars: 4, color: "t0", on: {drums: true, bass: true, keys: false, lead: false}, rec: {drums: "sparse", bass: "anchor", keys: "pad", lead: "sparse"}},
+        {name: "ENTER", bars: 4, color: "t1", on: {drums: true, bass: true, keys: true, lead: true}, rec: {drums: "orig", bass: "orig", keys: "sparse_keys", lead: "orig"}},
+        {name: "BLOOM", bars: 4, color: "t5", on: {drums: true, bass: true, keys: true, lead: true}, rec: {drums: "fill4", bass: "stacc_funk", keys: "arp", lead: "echo_canon"}},
+        {name: "APEX", bars: 4, color: "t2", on: {drums: true, bass: true, keys: true, lead: true}, rec: {drums: "driving", bass: "driving", keys: "shimmer", lead: "arp_sparkle"}},
+        {name: "DISSOLVE", bars: 4, color: "t4", on: {drums: true, bass: false, keys: true, lead: true}, rec: {drums: "outro_thin", bass: "fade_out", keys: "sparse_keys", lead: "liquid"}}
+      ]
+    },
+    {
+      id: "variations",
+      name: "Theme & Variations",
+      desc: "Theme -> Dotted Variation -> Retrograde Bridge -> Octave Climax",
+      sections: [
+        {name: "THEME", bars: 4, color: "t0", on: {drums: true, bass: true, keys: true, lead: true}, rec: {drums: "orig", bass: "orig", keys: "pad", lead: "orig"}},
+        {name: "VAR I", bars: 4, color: "t1", on: {drums: true, bass: true, keys: true, lead: true}, rec: {drums: "swing_grv", bass: "stacc_funk", keys: "sync_comp", lead: "arp_sparkle"}},
+        {name: "VAR II", bars: 4, color: "t3", on: {drums: true, bass: true, keys: true, lead: true}, rec: {drums: "halftime", bass: "halftime", keys: "arp", lead: "retro_bridge"}},
+        {name: "FINALE", bars: 4, color: "t2", on: {drums: true, bass: true, keys: true, lead: true}, rec: {drums: "driving", bass: "driving", keys: "shimmer", lead: "lift_8va"}}
+      ]
+    }
+  ]
+end
+
+# look up a recipe by role + id
+def pro_find_recipe(role, recipe_id)
+  let list_r = pro_role_recipes(role)
+  for r in list_r
+    if r.id == recipe_id
+      return r
+    end
+  end
+  return list_r[0]
+end
+
+# expand a recipe's lane arrays to NUM_BARS (repeating cleanly if NUM_BARS differs from 4)
+def _expand_recipe_lanes(lanes_map, num_bars)
+  let out = {}
+  if type(lanes_map) != "map"
+    return out
+  end
+  for k in keys(lanes_map)
+    let src = lanes_map[k]
+    if type(src) == "list" and len(src) > 0
+      let arr = []
+      for b in range(num_bars)
+        push(arr, src[b % len(src)])
+      end
+      out[k] = arr
+    end
+  end
+  return out
+end
+
+# build chord-voicing base notes across NUM_BARS for the Keys track (using each bar's chord tones)
+def _build_chord_base(num_bars, bar_steps, key_pc, bar_chords)
+  let out = []
+  for b in range(num_bars)
+    let r_pc = key_pc % 12
+    let tones = [0, 4, 7]
+    if type(bar_chords) == "list" and b < len(bar_chords) and bar_chords[b] != none
+      r_pc = bar_chords[b].root % 12
+      if type(bar_chords[b].tones) == "list" and len(bar_chords[b].tones) > 0
+        tones = bar_chords[b].tones
+      end
+    end
+    let base_midi = 48 + r_pc
+    if base_midi < 52
+      base_midi = base_midi + 12
+    end
+    let off = b * bar_steps
+    for iv in tones as ti
+      if ti < 4
+        let p = base_midi + iv
+        while p > 74
+          p = p - 12
+        end
+        push(out, {s: off, n: clamp(p, 45, 78), l: bar_steps, v: 84})
+      end
+    end
+  end
+  return out
+end
+
+# adapt a 1-bar bass motif across NUM_BARS so each bar tracks its active chord root smoothly
+def _adapt_bass_to_chords(motif_notes, num_bars, bar_steps, key_pc, bar_chords)
+  if len(motif_notes) == 0
+    return []
+  end
+  let root0 = key_pc % 12
+  if type(bar_chords) == "list" and len(bar_chords) > 0 and bar_chords[0] != none
+    root0 = bar_chords[0].root % 12
+  end
+  let out = []
+  for b in range(num_bars)
+    let r_b = root0
+    if type(bar_chords) == "list" and b < len(bar_chords) and bar_chords[b] != none
+      r_b = bar_chords[b].root % 12
+    end
+    let delta = (r_b - root0) % 12
+    if delta > 6
+      delta = delta - 12
+    end
+    let off = b * bar_steps
+    for nt in motif_notes
+      let p = nt.n + delta
+      while p < 31
+        p = p + 12
+      end
+      while p > 55
+        p = p - 12
+      end
+      let nl = 2
+      if nt.l != none and nt.l > 0
+        nl = nt.l
+      end
+      let nv = 104
+      if nt.v != none
+        nv = nt.v
+      end
+      push(out, {s: off + (nt.s % bar_steps), n: clamp(p, 28, 60), l: min(nl, bar_steps - (nt.s % bar_steps)), v: nv})
+    end
+  end
+  return out
+end
+
+# develop a user's 1-bar motif into a full multi-bar section pattern via SPL transform-lanes!
+def pro_build_section_notes(role, motif_notes, num_bars, bar_steps, key_pc, scale_name, bar_chords, recipe_id)
+  let rec = pro_find_recipe(role, recipe_id)
+  let is_drums = role == "drums"
+  let base_notes = motif_notes
+  let base_len = bar_steps
+  if role == "keys"
+    base_notes = _build_chord_base(num_bars, bar_steps, key_pc, bar_chords)
+    base_len = num_bars * bar_steps
+  else
+    if role == "bass"
+      base_notes = _adapt_bass_to_chords(motif_notes, num_bars, bar_steps, key_pc, bar_chords)
+      base_len = num_bars * bar_steps
+    end
+  end
+  if len(base_notes) == 0
+    return []
+  end
+  let st = {
+    lanes: _expand_recipe_lanes(rec.lanes, num_bars),
+    locked: [],
+    fit_on: rec.fit_on == true,
+    ops: rec.ops
+  }
+  return apply_lanes_pattern(base_notes, base_len, num_bars, bar_steps, key_pc, scale_name, bar_chords, is_drums, st)
+end
+
+# starter 1-bar motif sketches (users can also start completely blank and draw note by note)
+def pro_starter_motif(role, key_pc, scale_name, style_id)
+  if style_id == "clear"
+    return []
+  end
+  let ctx = motif_ctx(key_pc, scale_name, none, none, role == "drums", 16)
+  if role == "bass"
+    let r = motif_to_midi(2 * ctx.N, 0, ctx)
+    let fifth = motif_to_midi(2 * ctx.N + 4, 0, ctx)
+    let oct_r = r + 12
+    if style_id == "pulse"
+      return [
+        {s: 0, n: r, l: 2, v: 108}, {s: 4, n: r, l: 2, v: 98},
+        {s: 8, n: r, l: 2, v: 104}, {s: 12, n: fifth, l: 2, v: 100}, {s: 14, n: r, l: 2, v: 96}
+      ]
+    end
+    return [
+      {s: 0, n: r, l: 3, v: 110}, {s: 3, n: oct_r, l: 1, v: 96},
+      {s: 6, n: fifth, l: 2, v: 102}, {s: 10, n: r, l: 2, v: 104}, {s: 14, n: fifth, l: 2, v: 98}
+    ]
+  end
+  if role == "lead"
+    let d0 = motif_to_midi(4 * ctx.N, 0, ctx)
+    let d1 = motif_to_midi(4 * ctx.N + 1, 0, ctx)
+    let d2 = motif_to_midi(4 * ctx.N + 2, 0, ctx)
+    let d4 = motif_to_midi(4 * ctx.N + 4, 0, ctx)
+    let d5 = motif_to_midi(4 * ctx.N + 5, 0, ctx)
+    if style_id == "rising"
+      return [
+        {s: 0, n: d0, l: 2, v: 104}, {s: 2, n: d2, l: 2, v: 100},
+        {s: 4, n: d4, l: 4, v: 110}, {s: 10, n: d5, l: 2, v: 104}, {s: 12, n: d4, l: 4, v: 102}
+      ]
+    end
+    return [
+      {s: 0, n: d4, l: 3, v: 108}, {s: 3, n: d2, l: 1, v: 98},
+      {s: 4, n: d0, l: 2, v: 102}, {s: 8, n: d1, l: 2, v: 100}, {s: 10, n: d2, l: 4, v: 106}
+    ]
+  end
+  if style_id == "four"
+    return [
+      {s: 0, n: 0, l: 1, v: 118}, {s: 4, n: 0, l: 1, v: 112}, {s: 8, n: 0, l: 1, v: 116}, {s: 12, n: 0, l: 1, v: 112},
+      {s: 4, n: 1, l: 1, v: 108}, {s: 12, n: 1, l: 1, v: 108},
+      {s: 2, n: 3, l: 1, v: 86}, {s: 6, n: 3, l: 1, v: 86}, {s: 10, n: 3, l: 1, v: 86}, {s: 14, n: 4, l: 1, v: 92}
+    ]
+  end
+  return [
+    {s: 0, n: 0, l: 1, v: 118}, {s: 6, n: 0, l: 1, v: 102}, {s: 10, n: 0, l: 1, v: 112},
+    {s: 4, n: 1, l: 1, v: 112}, {s: 12, n: 1, l: 1, v: 112},
+    {s: 0, n: 3, l: 1, v: 84}, {s: 2, n: 3, l: 1, v: 76}, {s: 4, n: 3, l: 1, v: 84}, {s: 6, n: 3, l: 1, v: 76},
+    {s: 8, n: 3, l: 1, v: 84}, {s: 10, n: 3, l: 1, v: 76}, {s: 12, n: 3, l: 1, v: 84}, {s: 14, n: 4, l: 1, v: 88}
+  ]
+end

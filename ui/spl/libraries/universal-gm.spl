@@ -1,0 +1,135 @@
+# UNIVERSAL-GM: One trained Neural-DDSP Universal Instrument covering all 128 GM programs (0..127).
+# Uses Stellate 88's BUILT v2 graph ("ddsp" driven by the 128-program PlayerNet ROM card ddsp-gm.bin
+# + resonant SVF filter + stereo chorus). Supports discrete GM preset loading AND continuous
+# timbre morphing across the entire 128-instrument space via the PROGRAM control.
+use "instrument"
+
+def universal_gm_families()
+  return [
+    "Piano", "Chromatic Perc", "Organ", "Guitar",
+    "Bass", "Strings", "Ensemble", "Brass",
+    "Reed", "Pipe", "Synth Lead", "Synth Pad",
+    "Synth FX", "Ethnic", "Percussive", "Sound FX"
+  ]
+end
+
+def universal_gm_names()
+  return [
+    "Acoustic Grand Piano", "Bright Acoustic Piano", "Electric Grand Piano", "Honky-tonk Piano",
+    "Electric Piano 1", "Electric Piano 2", "Harpsichord", "Clav",
+    "Celesta", "Glockenspiel", "Music Box", "Vibraphone",
+    "Marimba", "Xylophone", "Tubular Bells", "Dulcimer",
+    "Drawbar Organ", "Percussive Organ", "Rock Organ", "Church Organ",
+    "Reed Organ", "Accordion", "Harmonica", "Tango Accordion",
+    "Acoustic Guitar (nylon)", "Acoustic Guitar (steel)", "Electric Guitar (jazz)", "Electric Guitar (clean)",
+    "Electric Guitar (muted)", "Overdriven Guitar", "Distortion Guitar", "Guitar Harmonics",
+    "Acoustic Bass", "Electric Bass (finger)", "Electric Bass (pick)", "Fretless Bass",
+    "Slap Bass 1", "Slap Bass 2", "Synth Bass 1", "Synth Bass 2",
+    "Violin", "Viola", "Cello", "Contrabass",
+    "Tremolo Strings", "Pizzicato Strings", "Orchestral Harp", "Timpani",
+    "String Ensemble 1", "String Ensemble 2", "Synth Strings 1", "Synth Strings 2",
+    "Choir Aahs", "Voice Oohs", "Synth Choir", "Orchestra Hit",
+    "Trumpet", "Trombone", "Tuba", "Muted Trumpet",
+    "French Horn", "Brass Section", "Synth Brass 1", "Synth Brass 2",
+    "Soprano Sax", "Alto Sax", "Tenor Sax", "Baritone Sax",
+    "Oboe", "English Horn", "Bassoon", "Clarinet",
+    "Piccolo", "Flute", "Recorder", "Pan Flute",
+    "Blown Bottle", "Shakuhachi", "Whistle", "Ocarina",
+    "Lead 1 (square)", "Lead 2 (sawtooth)", "Lead 3 (calliope)", "Lead 4 (chiff)",
+    "Lead 5 (charang)", "Lead 6 (voice)", "Lead 7 (fifths)", "Lead 8 (bass + lead)",
+    "Pad 1 (new age)", "Pad 2 (warm)", "Pad 3 (polysynth)", "Pad 4 (choir)",
+    "Pad 5 (bowed)", "Pad 6 (metallic)", "Pad 7 (halo)", "Pad 8 (sweep)",
+    "FX 1 (rain)", "FX 2 (soundtrack)", "FX 3 (crystal)", "FX 4 (atmosphere)",
+    "FX 5 (brightness)", "FX 6 (goblins)", "FX 7 (echoes)", "FX 8 (sci-fi)",
+    "Sitar", "Banjo", "Shamisen", "Koto",
+    "Kalimba", "Bagpipe", "Fiddle", "Shanai",
+    "Tinkle Bell", "Agogo", "Steel Drums", "Woodblock",
+    "Taiko Drum", "Melodic Tom", "Synth Drum", "Reverse Cymbal",
+    "Guitar Fret Noise", "Breath Noise", "Seashore", "Bird Tweet",
+    "Telephone Ring", "Helicopter", "Applause", "Gunshot"
+  ]
+end
+
+def _ugm_profile(prog)
+  let fam = floor(clamp(prog, 0, 127) / 8)
+  # Percussive / plucked families: Piano, Chromatic Perc, Guitar, Bass, Ethnic, Percussive
+  if fam == 0 or fam == 1 or fam == 3 or fam == 4 or fam == 13 or fam == 14
+    let dec = 1.6
+    let sus = 0.08
+    let rel = 0.28
+    if fam == 1 or fam == 14
+      dec = 0.85
+      sus = 0.04
+      rel = 0.22
+    end
+    if prog == 45 or prog == 46 or prog == 47
+      dec = 0.9
+      sus = 0.04
+      rel = 0.25
+    end
+    return {atk: 0.004, dec: dec, sus: sus, rel: rel, vib: 0.06, breath: 0.16, space: 0.18}
+  end
+  # Bowed Strings & Ensemble & Choir
+  if fam == 5 or fam == 6
+    if prog == 45 or prog == 46 or prog == 47 or prog == 55
+      return {atk: 0.005, dec: 0.75, sus: 0.05, rel: 0.26, vib: 0.05, breath: 0.18, space: 0.22}
+    end
+    return {atk: 0.09, dec: 0.35, sus: 0.90, rel: 0.55, vib: 0.34, breath: 0.24, space: 0.32}
+  end
+  # Brass, Reed, Pipe
+  if fam == 7 or fam == 8 or fam == 9
+    let br = 0.24
+    if fam == 9
+      br = 0.36
+    end
+    return {atk: 0.032, dec: 0.22, sus: 0.88, rel: 0.22, vib: 0.28, breath: br, space: 0.20}
+  end
+  # Synth Pad & Synth FX
+  if fam == 11 or fam == 12
+    return {atk: 0.22, dec: 0.60, sus: 0.88, rel: 0.75, vib: 0.26, breath: 0.25, space: 0.42}
+  end
+  # Organs, Synth Lead, Sound FX
+  return {atk: 0.008, dec: 0.25, sus: 0.92, rel: 0.18, vib: 0.15, breath: 0.16, space: 0.20}
+end
+
+# Build ONE universal trained Neural-DDSP instrument centered on GM program PROG (0..127)
+# Its 7 live controls map straight to BUILT_KEYS: pos=PROGRAM, posY=BRIGHT, posZ=BREATH,
+# damp=WARMTH, snap=VIBRATO, cons=FILTER, breath=SPACE.
+def universal_gm_instrument(prog)
+  let p = clamp(round(prog), 0, 127)
+  let names = universal_gm_names()
+  let nm = "ML " + names[p]
+  if len(nm) > 24
+    nm = slice(nm, 0, 24)
+  end
+  let pr = _ugm_profile(p)
+  let i = instrument(nm)
+  part(i, "b", "bus", {gain: 1}, [])
+  part(i, "dd", "ddsp", {
+    program: p,
+    bright: 0.52,
+    breath: pr.breath,
+    warmth: 0.52,
+    vibrato: pr.vib,
+    level: 0.92,
+    velSens: 0.78,
+    attack: pr.atk,
+    decay: pr.dec,
+    sustain: pr.sus,
+    release: pr.rel
+  }, [])
+  part(i, "f", "filter.svf", {cutoff: 12000, res: 0.12, mode: 0, envAmt: 0.35, envDecay: 0.32, keyTrack: 0.45}, [])
+  part(i, "ch", "chorus.ens", {depth: 0.24, rate: 0.75, mix: pr.space}, [])
+  excite(i, "dd", "b")
+  chain(i, ["b", "f", "ch"])
+  play(i, ["dd"], [], 0.28, 1.0, 0.04)
+  i.gain = 0.88
+  control(i, "PROGRAM", "Morph across all 128 trained GM timbres (0..127)", 0.503937, [move("dd", "program", 0, 127, "linear")])
+  control(i, "BRIGHT", "Neural-DDSP harmonic brightness tilt", 0.52, [move("dd", "bright", 0, 1, "linear")])
+  control(i, "BREATH", "Stochastic residual air, bow & attack noise", pr.breath, [move("dd", "breath", 0, 1, "linear")])
+  control(i, "WARMTH", "Acoustic body & low-mid spectral warmth", 0.52, [move("dd", "warmth", 0, 1, "linear")])
+  control(i, "VIBRATO", "Delayed expressive pitch vibrato", pr.vib, [move("dd", "vibrato", 0, 1, "linear")])
+  control(i, "FILTER", "Output SVF tone filter cutoff", 0.86, [move("f", "cutoff", 180, 16000, "exp")])
+  control(i, "SPACE", "Stereo ensemble width & diffusion", pr.space, [move("ch", "mix", 0, 0.65, "linear")])
+  return i
+end

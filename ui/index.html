@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>STELLATE 88</title>
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
-<link rel="stylesheet" href="simple.css">
+<link rel="stylesheet" href="simple.css?v=11">
+<link rel="stylesheet" href="pixel.css?v=11">
 </head>
 <body>
 <div id="app" class="app"><div class="loading">Starting Stellate 88…</div></div>
@@ -21,7 +22,7 @@
   const CORE = [
     'model.js',
     'midi-io.js',
-    'web-backend.js',
+    'web-backend.js?v=16fam',
     'bridge.js',
     'os/host/host.js',
     'os/music/theory.js',
@@ -31,12 +32,15 @@
     'os/doc/schema.js',
     'os/doc/edits.js',
     'os/doc/store.js',
-    'simple.js',
+    'os/core/spl.js',
+    'stellate.js',
+    'spl-bridge.js?v=12',
+    'spl-ui.js?v=12',
   ];
   (async () => {
     const inPlugin = !!window.__JUCE__;
     for (const file of CORE) {
-      if (inPlugin && (file === 'midi-io.js' || file === 'web-backend.js')) continue;
+      if (inPlugin && (file === 'midi-io.js' || file.startsWith('web-backend.js'))) continue;
       await load(file);
     }
   })().catch(e => {

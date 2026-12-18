@@ -1,0 +1,504 @@
+# UI-TRANSFORMS: generates the Transform Automation Lanes modal (ghost + live piano-roll SVG card,
+# bar locks, drawable automation lane SVGs, cycle buttons, one-tap tile decks, live SPL Code tab) in SPL.
+use "ui-kit"
+use "transform-lanes"
+
+# live piano-roll card comparing ghost base notes vs live SPL-transformed notes
+def _render_tf_card_svg(track_idx, is_drums, n_bars, locked, view)
+  let w = 760
+  let h = 152
+  let total_steps = n_bars * 16
+  let sw = w / n_bars
+  let raw_flat = []
+  for bn in view.raw_bars as b
+    let off = b * 16
+    for nt in bn
+      let nl = 1
+      if nt.l != none and nt.l > 0
+        nl = nt.l
+      end
+      push(raw_flat, {s: off + nt.s, n: nt.n, l: nl})
+    end
+  end
+  let cur_flat = []
+  for bn in view.cur_bars as b
+    let off = b * 16
+    for nt in bn
+      let nl = 1
+      if nt.l != none and nt.l > 0
+        nl = nt.l
+      end
+      push(cur_flat, {s: off + nt.s, n: nt.n, l: nl})
+    end
+  end
+
+  let lo = 999
+  let hi = -999
+  if is_drums
+    lo = 0
+    hi = 7
+  else
+    for nt in raw_flat
+      if nt.n < lo
+        lo = nt.n
+      end
+      if nt.n > hi
+        hi = nt.n
+      end
+    end
+    for nt in cur_flat
+      if nt.n < lo
+        lo = nt.n
+      end
+      if nt.n > hi
+        hi = nt.n
+      end
+    end
+    if lo > hi
+      lo = 52
+      hi = 72
+    end
+    lo = lo - 2
+    hi = hi + 2
+    while hi - lo < 12
+      lo = lo - 1
+      hi = hi + 1
+    end
+  end
+  let rows = hi - lo + 1
+  let top_pad = 18
+  let avail_h = h - top_pad - 4
+  let rh = avail_h / rows
+  let kids = []
+
+  for b in range(n_bars)
+    let x0 = b * sw
+    let is_lck = has(locked, b)
+    if is_lck
+      push(kids, ui_svg_el("rect", {
+        x: ui_f1(x0), y: "0", width: ui_f1(sw), height: str(h), fill: "rgba(0,0,0,0.38)"
+      }, []))
+    end
+    if b > 0
+      push(kids, ui_svg_el("line", {
+        x1: ui_f1(x0), x2: ui_f1(x0), y1: "0", y2: str(h), stroke: "rgba(255,255,255,0.20)"
+      }, []))
+    end
+    for q in [1, 2, 3]
+      let qx = x0 + (q * sw) / 4
+      push(kids, ui_svg_el("line", {
+        x1: ui_f1(qx), x2: ui_f1(qx), y1: str(top_pad), y2: str(h), stroke: "rgba(255,255,255,0.06)"
+      }, []))
+    end
+    let ch_nm = ""
+    if type(view.chord_names) == "list" and b < len(view.chord_names) and view.chord_names[b] != ""
+      ch_nm = " · " + view.chord_names[b]
+    end
+    let lck_s = ""
+    if is_lck
+      lck_s = " 🔒"
+    end
+    push(kids, ui_svg_txt(ui_f1(x0 + 6), "13", "", {
+      fill: "#f0a846", "font-size": "11", "font-weight": "700"
+    }, str(b + 1) + ch_nm + lck_s))
+  end
+
+  let bar_rh = rh
+  if is_drums
+    bar_rh = avail_h / 8
+  end
+  for nt in raw_flat
+    let y = top_pad + (hi - nt.n) * rh
+    if is_drums
+      y = top_pad + (nt.n % 8) * bar_rh
+    end
+    push(kids, ui_svg_el("rect", {
+      x: ui_f1((nt.s / total_steps) * w + 1),
+      y: ui_f1(y + 0.5),
+      width: ui_f1(max(4, (nt.l / total_steps) * w - 2)),
+      height: ui_f1(max(3, bar_rh - 1.5)),
+      rx: "2", fill: "none", stroke: "rgba(255,255,255,0.28)", "stroke-dasharray": "3 2"
+    }, []))
+  end
+
+  let col = ui_track_color(track_idx)
+  for nt in cur_flat
+    let y = top_pad + (hi - nt.n) * rh
+    if is_drums
+      y = top_pad + (nt.n % 8) * bar_rh
+    end
+    push(kids, ui_svg_el("rect", {
+      x: ui_f1((nt.s / total_steps) * w + 1),
+      y: ui_f1(y + 0.5),
+      width: ui_f1(max(5, (nt.l / total_steps) * w - 2)),
+      height: ui_f1(max(4, bar_rh - 1.5)),
+      rx: "2", fill: col, stroke: "rgba(255,255,255,0.65)", "stroke-width": "0.7"
+    }, []))
+  end
+
+  return ui_svg_root("tf-card-svg", w, h, kids)
+end
+
+# render one drawable automation lane SVG curve purely in SPL
+def render_lane_svg(lane, n_bars, cyc, locked, vals)
+  let lv = lane_render_view(lane, vals, n_bars)
+  let y0 = 100 - (6 + lv.ident_f * 88)
+  let kids = [
+    ui_svg_el("line", {
+      x1: "0", x2: str(n_bars * 100), y1: ui_f1(y0), y2: ui_f1(y0),
+      stroke: "rgba(255,255,255,0.20)", "stroke-dasharray": "4 4", "vector-effect": "non-scaling-stroke"
+    }, [])
+  ]
+  let d = ""
+  let any_act = false
+  let min_v = 999999
+  let max_v = -999999
+  let min_l = ""
+  let max_l = ""
+  for pt in lv.points as b
+    let y = 100 - (6 + pt.f * 88)
+    if b > 0
+      let scol = "rgba(255,255,255,0.12)"
+      if cyc > 0 and (b % cyc) == 0
+        scol = "#f0a846"
+      end
+      push(kids, ui_svg_el("line", {
+        x1: str(b * 100), x2: str(b * 100), y1: "0", y2: "100",
+        stroke: scol, "vector-effect": "non-scaling-stroke"
+      }, []))
+    end
+    if cyc > 0 and b >= cyc
+      push(kids, ui_svg_el("rect", {
+        x: str(b * 100), y: "0", width: "100", height: "100", fill: "rgba(240,168,70,0.06)"
+      }, []))
+    end
+    if has(locked, b)
+      push(kids, ui_svg_el("rect", {
+        x: str(b * 100), y: "0", width: "100", height: "100", fill: "rgba(0,0,0,0.48)"
+      }, []))
+    end
+    if pt.active == true
+      any_act = true
+      if pt.v < min_v
+        min_v = pt.v
+        min_l = pt.label
+      end
+      if pt.v > max_v
+        max_v = pt.v
+        max_l = pt.label
+      end
+      push(kids, ui_svg_el("rect", {
+        x: str(b * 100 + 3), y: ui_f1(min(y, y0)), width: "94", height: ui_f1(abs(y - y0)),
+        fill: "rgba(76,184,196,0.34)"
+      }, []))
+    end
+    if b == 0
+      d = "M0," + ui_f1(y) + "H100"
+    else
+      d = d + "V" + ui_f1(y) + "H" + str((b + 1) * 100)
+    end
+  end
+  let pcol = "rgba(255,255,255,0.35)"
+  if any_act
+    pcol = "#4cb8c4"
+  end
+  push(kids, ui_svg_el("path", {
+    d: d, fill: "none", stroke: pcol, "stroke-width": "2.4", "stroke-linejoin": "round",
+    "vector-effect": "non-scaling-stroke"
+  }, []))
+  let sum_txt = ""
+  if any_act
+    if min_v == max_v
+      sum_txt = min_l
+    else
+      sum_txt = min_l + " … " + max_l
+    end
+  end
+  return {svg: ui_svg_root("", n_bars * 100, 100, kids), summary: sum_txt, points: lv.points}
+end
+
+def render_transforms_modal(song_d, st, ctx)
+  let tf = st.tf
+  if tf == none or tf.sec < 0 or tf.sec >= len(song_d.sections) or tf.track < 0 or tf.track >= len(song_d.tracks)
+    return none
+  end
+  let tr = song_d.tracks[tf.track]
+  let sc = none
+  let sid = song_d.sections[tf.sec].scene
+  for item in song_d.scenes
+    if item.id == sid
+      sc = item
+      break
+    end
+  end
+  if tr == none or sc == none
+    return none
+  end
+  let is_drums = tr.mode == 3
+  let cur_tab = tf.tab
+  if is_drums and cur_tab == "pitch"
+    cur_tab = "lanes"
+  end
+  let p_idx = -1
+  if type(sc.pats) == "list" and tf.track < len(sc.pats) and sc.pats[tf.track] != none
+    p_idx = sc.pats[tf.track]
+  end
+  let has_pat = p_idx >= 0 and p_idx < len(tr.patterns)
+
+  let sec_opts = []
+  for sec in song_d.sections as k
+    let xsc = none
+    for sx in song_d.scenes
+      if sx.id == sec.scene
+        xsc = sx
+        break
+      end
+    end
+    let xnm = "SCENE"
+    if xsc != none and xsc.name != none and xsc.name != ""
+      xnm = xsc.name
+    end
+    let b = 4
+    if sec.bars != none
+      b = sec.bars
+    end
+    let rep = 1
+    if sec.repeat != none
+      rep = sec.repeat
+    end
+    push(sec_opts, {v: k, label: str(k + 1) + " " + xnm + " (" + str(b * rep) + "b)"})
+  end
+
+  let play_cls = "btn sm primary tf-play-btn"
+  let play_txt = "Play Scene"
+  if ctx.playing == true
+    play_cls = "btn sm playing tf-play-btn"
+    play_txt = "Stop"
+  end
+
+  let head = ui_el("div", "cof-head", [
+    ui_el("div", "cof-head-left", [
+      ui_txt("span", "cof-title", "Transform Lanes"),
+      ui_txt("span", "spl-badge", "SPL"),
+      ui_sel("cof-select", sec_opts, tf.sec, {title: "Choose scene"}, {do: "tf_set_sec"})
+    ]),
+    ui_el("div", "cof-head-right", [
+      ui_btn(play_cls, play_txt, {do: "tf_toggle_play"}),
+      ui_btn_a("btn sm", "Edit Notes", {disabled: not has_pat}, {do: "tf_edit_notes"}),
+      ui_btn("btn sm", "×", {do: "tf_close"})
+    ])
+  ])
+
+  let tr_tabs = []
+  for t2 in song_d.tracks as ti
+    if t2.mode != 4
+      let t_cls = "tf-track-tab"
+      if ti == tf.track
+        t_cls = t_cls + " active"
+      end
+      let has_p = type(sc.pats) == "list" and ti < len(sc.pats) and sc.pats[ti] != none and sc.pats[ti] >= 0
+      if not has_p
+        t_cls = t_cls + " empty"
+      end
+      let tnm = "Track " + str(ti + 1)
+      if t2.name != none and t2.name != ""
+        tnm = t2.name
+      end
+      let tb = ui_btn(t_cls, tnm, {do: "tf_set_track", track: ti})
+      tb.s = {"--tc": ui_track_color(ti)}
+      push(tr_tabs, tb)
+    end
+  end
+  let track_bar = ui_el("div", "tf-tracks", tr_tabs)
+
+  if not has_pat
+    let tr_nm = "Track"
+    if tr.name != none and tr.name != ""
+      tr_nm = tr.name
+    end
+    let emp_wrap = ui_el_s("div", "", {"text-align": "center"}, [
+      ui_txt("div", "cof-empty-msg", tr_nm + " has no pattern in this scene yet. Assign or create one to draw transform lanes."),
+      ui_btn_a("btn sm primary", "Write Notes for This Slot", {}, {do: "tf_create_notes"})
+    ])
+    return ui_modal("tf-modal", "Transform Automation Lanes", {do: "tf_close"}, [
+      head, track_bar, ui_el("div", "tf-body", [emp_wrap])
+    ])
+  end
+
+  let tf_st = ctx.tf_state
+  let tf_view = ctx.tf_view
+  let body_kids = []
+
+  if tf_st == none or tf_view == none
+    push(body_kids, ui_txt("div", "cof-empty-msg", "Loading SPL transform libraries…"))
+    return ui_modal("tf-modal", "Transform Automation Lanes", {do: "tf_close"}, [
+      head, track_bar, ui_el("div", "tf-body", body_kids)
+    ])
+  end
+
+  push(body_kids, ui_el("div", "tf-card", [
+    _render_tf_card_svg(tf.track, is_drums, tf_st.n_bars, tf_st.locked, tf_view)
+  ]))
+
+  let chip_kids = []
+  if tf.flash != none and tf.flash != ""
+    push(chip_kids, ui_txt("span", "tf-flash", tf.flash))
+  end
+  let op_labs = motif_op_labels(tf_st.ops)
+  for op_item in tf_st.ops as oi
+    push(chip_kids, ui_btn_a("tf-op-chip", op_labs[oi] + " ×", {title: "Click to remove transform"}, {
+      do: "tf_remove_op", idx: oi
+    }))
+  end
+  if len(tf_st.ops) == 0 and (tf.flash == none or tf.flash == "")
+    push(chip_kids, ui_txt("span", "cof-meta", "Draw across any lane bar-by-bar (double-click to clear), apply one-tap transforms, or inspect/run the live SPL script"))
+  end
+  push(body_kids, ui_el("div", "tf-chips", chip_kids))
+
+  let tab_defs = [
+    ["lanes", "Automation Lanes"], ["time", "Time"], ["pitch", "Pitch"],
+    ["order", "Order"], ["shape", "Shape"], ["spl", "SPL Code"]
+  ]
+  let tab_btns = []
+  for td in tab_defs
+    if not (is_drums and td[0] == "pitch")
+      let tcls = "tf-tab"
+      if cur_tab == td[0]
+        tcls = "tf-tab active"
+      end
+      push(tab_btns, ui_btn(tcls, td[1], {do: "tf_set_tab", tab: td[0]}))
+    end
+  end
+  push(body_kids, ui_el("div", "tf-tabs", tab_btns))
+
+  if cur_tab == "lanes"
+    let lane_rows = []
+    let lck_btns = []
+    for b in range(tf_st.n_bars)
+      let is_l = has(tf_st.locked, b)
+      let lcls = "tf-lock-btn"
+      let ltxt = str(b + 1)
+      let ltip = "Lock bar " + str(b + 1) + " so lanes skip it"
+      if is_l
+        lcls = "tf-lock-btn locked"
+        ltxt = "🔒 " + str(b + 1)
+        ltip = "Unlock bar " + str(b + 1)
+      end
+      push(lck_btns, ui_btn_a(lcls, ltxt, {title: ltip}, {do: "tf_toggle_lock", bar: b}))
+    end
+    push(lane_rows, ui_el("div", "tf-lock-row", [
+      ui_txt("span", "tf-lane-lbl-col", "Bars"),
+      ui_el("div", "tf-lock-btns", lck_btns),
+      ui_txt("span", "tf-cyc-col", "Loop")
+    ]))
+
+    for ax in lane_defs()
+      if not (is_drums and ax.pitch == true)
+        let vals = []
+        if has(tf_st.lanes, ax.op)
+          vals = tf_st.lanes[ax.op]
+        end
+        let cyc = 0
+        if has(tf_st.cycle, ax.op) and tf_st.cycle[ax.op] != none
+          cyc = tf_st.cycle[ax.op]
+        end
+        let rendered = render_lane_svg(ax, tf_st.n_bars, cyc, tf_st.locked, vals)
+        let cyc_cls = "tf-cyc-btn"
+        let cyc_txt = "all"
+        if cyc > 0
+          cyc_cls = "tf-cyc-btn on"
+          cyc_txt = "↻" + str(cyc)
+        end
+        push(lane_rows, ui_el("div", "tf-lane-row", [
+          ui_el("div", "tf-lane-lbl-col", [
+            ui_txt("span", "", ax.name),
+            ui_txt("em", "tf-lane-val", rendered.summary)
+          ]),
+          {
+            t: "div",
+            c: "tf-lane-canvas",
+            a: {"data-lane": ax.op, title: "Drag to draw " + ax.name + " curve across bars · Double-click to reset"},
+            drag: {kind: "lane_draw", op: ax.op},
+            ch: [rendered.svg]
+          },
+          ui_btn_a(cyc_cls, cyc_txt, {
+            title: "Cycle lane pattern every 2 or 4 bars across the scene",
+            disabled: tf_st.n_bars <= 2
+          }, {do: "tf_cycle_lane", op: ax.op})
+        ]))
+      end
+    end
+    push(body_kids, ui_el("div", "tf-lanes", lane_rows))
+  else
+    if cur_tab == "spl"
+      let lib_opts = [
+        {v: "live", label: "Live Transform Script (Editable)"},
+        {v: "transform-lanes", label: "Library: transform-lanes.spl"},
+        {v: "step-compose", label: "Library: step-compose.spl"},
+        {v: "motif-ops", label: "Library: motif-ops.spl"},
+        {v: "motif-time", label: "Library: motif-time.spl"},
+        {v: "motif-pitch", label: "Library: motif-pitch.spl"},
+        {v: "motif-scale", label: "Library: motif-scale.spl"}
+      ]
+      let is_live = tf.spl_lib == "live"
+      let ta_a = {spellcheck: "false"}
+      let ta_on = {}
+      if not is_live
+        ta_a.readonly = true
+      else
+        ta_on.input = {do: "tf_edit_spl"}
+      end
+      let spl_kids = [
+        ui_el("div", "tf-spl-bar", [
+          ui_sel("cof-select", lib_opts, tf.spl_lib, {}, {do: "tf_set_spl_lib"}),
+          ui_btn_a("btn sm primary", "▶ Run SPL", {disabled: not is_live}, {do: "tf_run_spl"}),
+          ui_btn_a("btn sm", "Sync from Lanes", {disabled: not is_live}, {do: "tf_sync_spl"})
+        ]),
+        {t: "textarea", c: "tf-spl-code", a: ta_a, v: str(ctx.tf_spl_text), on: ta_on}
+      ]
+      if tf.spl_err != none and tf.spl_err != ""
+        push(spl_kids, ui_txt("div", "tf-spl-err", tf.spl_err))
+      else
+        if tf.spl_out != none and tf.spl_out != ""
+          push(spl_kids, ui_txt("div", "tf-spl-out", tf.spl_out))
+        end
+      end
+      push(body_kids, ui_el("div", "tf-spl-wrap", spl_kids))
+    else
+      let dk = deck_defs()
+      let tiles = []
+      if has(dk, cur_tab)
+        for tile in dk[cur_tab] as ti
+          push(tiles, ui_btn("tf-tile", tile.title, {do: "tf_add_tile", tab: cur_tab, idx: ti}))
+        end
+      end
+      push(body_kids, ui_el("div", "tf-tiles", tiles))
+    end
+  end
+
+  let fl = []
+  if not is_drums
+    let fit_cls = "btn sm tf-fit-btn"
+    let fit_txt = "On Chord: OFF"
+    if tf_st.fit_on == true
+      fit_cls = "btn sm primary tf-fit-btn"
+      fit_txt = "On Chord: ON"
+    end
+    push(fl, ui_btn_a(fit_cls, fit_txt, {
+      title: "Snap strong beats to active bar chord when drawing Step or Width lanes"
+    }, {do: "tf_toggle_fit"}))
+  end
+  push(fl, ui_btn_a("btn sm", "🎲 Surprise", {title: "Try a curated musical variation from SPL transform-lanes"}, {do: "tf_surprise"}))
+  push(fl, ui_btn_a("btn sm", "Bake to Base", {title: "Commit current transformed notes as the new clean baseline"}, {do: "tf_bake"}))
+  push(fl, ui_btn_a("btn sm danger", "Reset", {title: "Restore original untransformed notes"}, {do: "tf_reset"}))
+
+  return ui_modal("tf-modal", "Transform Automation Lanes", {do: "tf_close"}, [
+    head,
+    track_bar,
+    ui_el("div", "tf-body", body_kids),
+    ui_el("div", "cmp-foot", [
+      ui_el("div", "cof-pair", fl),
+      ui_btn("btn sm primary", "Done", {do: "tf_close"})
+    ])
+  ])
+end

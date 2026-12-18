@@ -40,7 +40,9 @@ enum Role : uint16_t {
     ROLE_WIND = 2,
     ROLE_BOW = 3,
     ROLE_DDSP = 4,
-    ROLE_COUNT = 5,
+    ROLE_DDSP_FAM0 = 5,
+    ROLE_DDSP_FAM15 = 20,
+    ROLE_COUNT = 21,
 };
 
 inline float fastSigmoid(float x) {

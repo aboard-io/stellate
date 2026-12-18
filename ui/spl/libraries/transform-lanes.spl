@@ -1,0 +1,266 @@
+# TRANSFORM-LANES: bar-by-bar transform automation lanes, one-tap transform decks, curve mapping and surprise recipes.
+use "motif-ops"
+
+# drawable per-bar transform automation lanes
+def lane_defs()
+  return [
+    {op: "trans", name: "Step", lo: -7, hi: 7, whole: true, ident: 0, pitch: true},
+    {op: "oct", name: "Octave", lo: -2, hi: 2, whole: true, ident: 0, pitch: true},
+    {op: "widen", name: "Width", lo: -2, hi: 3, snaps: [-2, -1, -0.5, 0, 0.5, 1, 1.5, 2, 3], ident: 1, pitch: true},
+    {op: "stretch", name: "Stretch", lo: 0.25, hi: 4, is_log: true, snaps: [0.25, 0.3333333333, 0.5, 0.6666666667, 0.75, 1, 1.3333333333, 1.5, 2, 3, 4], ident: 1},
+    {op: "shift", name: "Shift", lo: -8, hi: 8, whole: true, ident: 0},
+    {op: "stacc", name: "Length", lo: 0.1, hi: 1, ident: 1},
+    {op: "dense", name: "Density", lo: -2, hi: 2, whole: true, ident: 0}
+  ]
+end
+
+# one-tap musical transform tile deck grouped by Time, Pitch, Order and Shape
+def deck_defs()
+  return {
+    time: [
+      {title: "Stretch ×2", op: "stretch", args: {v: 2}},
+      {title: "Squeeze ½", op: "stretch", args: {v: 0.5}},
+      {title: "Shift →2", op: "shift", args: {v: 2}},
+      {title: "←2 Shift", op: "shift", args: {v: -2}},
+      {title: "Swing", op: "swing", args: {v: 0.33}},
+      {title: "Staccato", op: "stacc", args: {v: 0.45}},
+      {title: "Legato", op: "legato", args: {}},
+      {title: "Dotted", op: "dot", args: {}},
+      {title: "Stutter ×2", op: "stutter", args: {v: 2}},
+      {title: "Rush", op: "warp", args: {v: 0.65}},
+      {title: "Drag", op: "warp", args: {v: 1.55}},
+      {title: "Tie repeats", op: "tie", args: {}}
+    ],
+    pitch: [
+      {title: "Step +1", op: "trans", args: {v: 1}},
+      {title: "Step −1", op: "trans", args: {v: -1}},
+      {title: "Octave ↑", op: "oct", args: {v: 1}},
+      {title: "Octave ↓", op: "oct", args: {v: -1}},
+      {title: "Invert", op: "invert", args: {axis: "first note"}},
+      {title: "Invert Root", op: "invert", args: {axis: "chord root"}},
+      {title: "Wider", op: "widen", args: {v: 2}},
+      {title: "Narrower", op: "widen", args: {v: 0.5}},
+      {title: "Snap Chord", op: "snap", args: {who: "all notes"}},
+      {title: "Pentatonic", op: "penta", args: {}},
+      {title: "Pedal Root", op: "pedal", args: {}}
+    ],
+    order: [
+      {title: "Retrograde", op: "rev", args: {}},
+      {title: "Rev Pitches", op: "revp", args: {}},
+      {title: "Rotate +1", op: "rotp", args: {v: 1}},
+      {title: "Sort Up", op: "sortup", args: {}},
+      {title: "Sort Down", op: "sortdn", args: {}},
+      {title: "Shuffle", op: "shuffle", args: {v: 7}},
+      {title: "Every 2nd", op: "keepevery", args: {v: 2, o: 0}},
+      {title: "Skip 2nd", op: "dropevery", args: {v: 2, o: 1}},
+      {title: "Palindrome", op: "palin", args: {}},
+      {title: "No Repeats", op: "dedupe", args: {}}
+    ],
+    shape: [
+      {title: "Head ×2", op: "frag", args: {part: "head"}},
+      {title: "Tail ×2", op: "frag", args: {part: "tail"}},
+      {title: "Sequence −1", op: "seqs", args: {v: -1}},
+      {title: "Liquidate", op: "liquid", args: {}},
+      {title: "Simplify", op: "simplify", args: {}},
+      {title: "Passing Notes", op: "passing", args: {}},
+      {title: "Upper Turn", op: "neighbor", args: {v: 1}},
+      {title: "Trill", op: "trill", args: {}},
+      {title: "Arpeggiate", op: "arp", args: {}},
+      {title: "Echo / Canon", op: "canon", args: {delay: 3, v: 2}},
+      {title: "Loop Fill", op: "loop", args: {}}
+    ]
+  }
+end
+
+# parameter value -> normalized 0..1 lane coordinate
+def lane_v2f(ax, v)
+  let c = clamp(v, ax.lo, ax.hi)
+  if ax.is_log == true
+    return (log(c) - log(ax.lo)) / (log(ax.hi) - log(ax.lo))
+  end
+  return (c - ax.lo) / (ax.hi - ax.lo)
+end
+
+# normalized 0..1 lane coordinate -> snapped parameter value
+def lane_f2v(ax, f)
+  let c = clamp(f, 0, 1)
+  let v = ax.lo + c * (ax.hi - ax.lo)
+  if ax.is_log == true
+    v = exp(log(ax.lo) + c * (log(ax.hi) - log(ax.lo)))
+  end
+  if type(ax.snaps) == "list" and len(ax.snaps) > 0
+    let best = ax.snaps[0]
+    let best_d = 999999
+    for sv in ax.snaps
+      let d = abs(lane_v2f(ax, sv) - c)
+      if d < best_d
+        best_d = d
+        best = sv
+      end
+    end
+    return best
+  end
+  if ax.whole == true
+    return round(v)
+  end
+  return round(v * 20) / 20
+end
+
+# repeat the first CYCLE_LEN bars of a lane curve across NUM_BARS
+def lane_repeat_cycle(arr, cycle_len, num_bars)
+  let out = []
+  let k = max(1, min(cycle_len, len(arr)))
+  for b in range(num_bars)
+    push(out, arr[b % k])
+  end
+  return out
+end
+
+# curated musical surprise recipes for melodic or drum tracks
+def lane_surprise_recipes(is_drums)
+  if is_drums
+    return [
+      [{op: "shift", v: 2}],
+      [{op: "stretch", v: 2}],
+      [{op: "dense", v: -1}],
+      [{op: "dense", v: 1}],
+      [{op: "frag", part: "head"}],
+      [{op: "frag", part: "tail"}],
+      [{op: "swing", v: 0.35}],
+      [{op: "liquid"}]
+    ]
+  end
+  return [
+    [{op: "shift", v: 2}, {op: "snap", who: "strong beats"}],
+    [{op: "invert", axis: "first note"}, {op: "snap", who: "strong beats"}],
+    [{op: "passing"}],
+    [{op: "arp"}],
+    [{op: "seqs", v: -1}, {op: "snap", who: "strong beats"}],
+    [{op: "frag", part: "head"}, {op: "trans", v: 1}, {op: "snap", who: "strong beats"}],
+    [{op: "canon", delay: 3, v: 2}],
+    [{op: "dot"}],
+    [{op: "rotp", v: 1}, {op: "snap", who: "strong beats"}],
+    [{op: "neighbor", v: 1}],
+    [{op: "penta"}, {op: "stacc", v: 0.6}]
+  ]
+end
+
+# apply bar-by-bar transform automation lanes, bar locks and global ops across NUM_BARS of a pattern.
+# BAR_CHORDS is a list of {root, tones} maps (one per bar, or empty).
+# STATE is {lanes: {op: [...]}, locked: [barIdx...], fit_on: bool, ops: [{op, ...}]}.
+def apply_lanes_pattern(base_notes, base_len, num_bars, bar_steps, key_pc, scale_name, bar_chords, is_drums, state)
+  let bars = motif_expand_bars(base_notes, base_len, num_bars, bar_steps)
+  let defs = lane_defs()
+  let locked = []
+  if type(state.locked) == "list"
+    locked = state.locked
+  end
+  let lane_vals = {}
+  if type(state.lanes) == "map"
+    lane_vals = state.lanes
+  end
+  let global_ops = []
+  if type(state.ops) == "list"
+    global_ops = state.ops
+  end
+  let fit_on = state.fit_on != false
+  let out_notes = []
+  for b in range(num_bars)
+    let ch_root = none
+    let ch_tones = none
+    if type(bar_chords) == "list" and b < len(bar_chords) and bar_chords[b] != none
+      ch_root = bar_chords[b].root
+      ch_tones = bar_chords[b].tones
+    end
+    let ctx = motif_ctx(key_pc, scale_name, ch_root, ch_tones, is_drums, bar_steps)
+    let bar_ops = []
+    if not has(locked, b)
+      let has_pitch_curve = false
+      for ax in defs
+        if not (is_drums and ax.pitch == true)
+          if has(lane_vals, ax.op)
+            let arr = lane_vals[ax.op]
+            if type(arr) == "list" and b < len(arr) and arr[b] != none
+              let val = arr[b]
+              if abs(val - ax.ident) > 0.000001
+                push(bar_ops, {op: ax.op, v: val})
+                if ax.op == "trans" or ax.op == "widen"
+                  has_pitch_curve = true
+                end
+              end
+            end
+          end
+        end
+      end
+      if not is_drums and fit_on and has_pitch_curve
+        push(bar_ops, {op: "snap", who: "strong beats"})
+      end
+    end
+    for gop in global_ops
+      push(bar_ops, gop)
+    end
+    let res = motif_run_ops(bars[b], bar_ops, ctx)
+    let off = b * bar_steps
+    for nt in res
+      push(out_notes, {s: off + nt.s, n: nt.n, l: nt.l, v: nt.v})
+    end
+  end
+  return out_notes
+end
+
+# apply an op pipeline across every bar of a single pattern (used by Step-by-Step musical variations)
+def transform_pattern_notes(pat_notes, pat_len, bar_steps, key_pc, scale_name, ch_root, ch_tones, is_drums, ops, fit_strong)
+  if len(pat_notes) == 0
+    return []
+  end
+  let ctx = motif_ctx(key_pc, scale_name, ch_root, ch_tones, is_drums, bar_steps)
+  let pipe = []
+  for o in ops
+    push(pipe, o)
+  end
+  if not is_drums and fit_strong
+    push(pipe, {op: "snap", who: "strong beats"})
+  end
+  let n_bars = max(1, ceil(max(bar_steps, pat_len) / bar_steps))
+  let bars = motif_expand_bars(pat_notes, pat_len, n_bars, bar_steps)
+  let out = []
+  for b in range(n_bars)
+    let res = motif_run_ops(bars[b], pipe, ctx)
+    let off = b * bar_steps
+    for nt in res
+      push(out, {s: off + nt.s, n: nt.n, l: nt.l, v: nt.v})
+    end
+  end
+  return out
+end
+
+# compute normalized coordinates and labels for a lane strip UI in one SPL call
+def lane_render_view(ax, vals, num_bars)
+  let pts = []
+  for b in range(num_bars)
+    let v = ax.ident
+    if type(vals) == "list" and b < len(vals) and vals[b] != none
+      v = vals[b]
+    end
+    let lab = motif_fmt_v(v)
+    if ax.op == "stretch" or ax.op == "widen"
+      lab = motif_frac(v)
+    end
+    push(pts, {
+      v: v,
+      f: lane_v2f(ax, v),
+      label: lab,
+      active: abs(v - ax.ident) > 0.000001
+    })
+  end
+  return {ident_f: lane_v2f(ax, ax.ident), points: pts}
+end
+
+# compute human labels for a list of op specs in one SPL call
+def motif_op_labels(ops)
+  let out = []
+  for spec in ops
+    push(out, motif_op_label(spec))
+  end
+  return out
+end

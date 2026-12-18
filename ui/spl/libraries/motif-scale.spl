@@ -1,0 +1,359 @@
+# MOTIF-SCALE: scale-step coordinates, chord-tone snapping, bar expansion and Stellate note conversion for pure
+# functional musical transforms (used by motif-time, motif-pitch, motif-ops and transform-lanes).
+use "theory"
+
+# copy a note map and merge fields from PATCH
+def motif_nn(nt, patch)
+  let out = copy(nt)
+  for k in keys(patch)
+    out[k] = patch[k]
+  end
+  return out
+end
+
+# insertion-sort motif notes by time T, breaking ties by scale step ST
+def motif_sort_t(ns)
+  let out = []
+  for item in ns
+    push(out, copy(item))
+  end
+  let sz = len(out)
+  let i = 1
+  while i < sz
+    let cur = out[i]
+    let j = i - 1
+    while j >= 0
+      let prev = out[j]
+      if prev.t > cur.t or (prev.t == cur.t and prev.st > cur.st)
+        out[j + 1] = prev
+        j = j - 1
+      else
+        break
+      end
+    end
+    out[j + 1] = cur
+    i = i + 1
+  end
+  return out
+end
+
+# keep notes inside [0, span) and clamp duration to fit the bar
+def motif_fit(ns, span)
+  let out = []
+  for nt in ns
+    if nt.t < span - 0.000001 and nt.t > -0.000001
+      let d = max(0.25, min(nt.d, span - nt.t))
+      push(out, motif_nn(nt, {d: d}))
+    end
+  end
+  return motif_sort_t(out)
+end
+
+# keep note timing/duration/velocity from NS while applying a new pitch list PS ({st, acc})
+def motif_keep_rhythm(ns, ps)
+  let out = []
+  for nt in ns as i
+    let p = ps[i]
+    push(out, motif_nn(nt, {st: p.st, acc: p.acc}))
+  end
+  return out
+end
+
+# format a multiplier as a readable musical fraction ("1/2" -> "½", "1.5" -> "1½")
+def motif_frac(v)
+  let vals = [0.25, 0.3333333333, 0.5, 0.6666666667, 0.75, 1, 1.3333333333, 1.5, 2, 3, 4]
+  let labs = ["¼", "⅓", "½", "⅔", "¾", "1", "1⅓", "1½", "2", "3", "4"]
+  for x in vals as i
+    if abs(x - v) < 0.02
+      return labs[i]
+    end
+  end
+  let r = round(v * 100) / 100
+  return str(r)
+end
+
+# format a lane value cleanly (whole numbers without decimals)
+def motif_fmt_v(v)
+  if abs(v - round(v)) < 0.000001
+    return str(round(v))
+  end
+  let r = round(v * 100) / 100
+  return str(r)
+end
+
+# human-readable interval label for scale-step distance N
+def motif_iv_name(n)
+  if n == 0
+    return "unison"
+  end
+  let a = abs(n)
+  let words = ["unison", "2nd", "3rd", "4th", "5th", "6th", "7th", "octave"]
+  let w = str(a) + " steps"
+  if a < len(words)
+    w = words[a]
+  end
+  if n > 0
+    return w + " up"
+  end
+  return w + " down"
+end
+
+# build scale + chord context for a bar
+# CHORD_ROOT is a pitch class 0..11 (or none), CHORD_TONES is a list of semitone offsets (or none)
+def motif_ctx(key_pc, scale_name, chord_root, chord_tones, is_drums, bar_steps)
+  let all = scale_table()
+  let sname = upper(str(scale_name))
+  let steps = [0, 2, 4, 5, 7, 9, 11]
+  if has(all, sname) and len(all[sname]) >= 5
+    steps = all[sname]
+  end
+  let n_deg = len(steps)
+  let is_minor = has(steps, 3) and not has(steps, 4)
+  let is_flat7 = has(steps, 10) and not has(steps, 11)
+  let kpc = key_pc % 12
+  let r_pc = kpc
+  let pcs = [kpc, (kpc + 4) % 12, (kpc + 7) % 12]
+  if is_minor
+    pcs = [kpc, (kpc + 3) % 12, (kpc + 7) % 12]
+  end
+  if chord_root != none and type(chord_tones) == "list" and len(chord_tones) > 0
+    r_pc = chord_root % 12
+    pcs = []
+    for iv in chord_tones
+      let q = (r_pc + iv) % 12
+      if not has(pcs, q)
+        push(pcs, q)
+      end
+    end
+  end
+  return {
+    L: bar_steps,
+    N: n_deg,
+    key: kpc,
+    scale_name: sname,
+    steps: steps,
+    minor: is_minor,
+    flat7: is_flat7,
+    root: r_pc,
+    pcs: pcs,
+    drums: is_drums
+  }
+end
+
+# scale-step + accidental -> MIDI key 0..127
+def motif_to_midi(st, acc, ctx)
+  let n_deg = ctx.N
+  let oct = floor(st / n_deg)
+  let deg = st % n_deg
+  let a = 0
+  if acc != none
+    a = acc
+  end
+  return clamp(12 * (oct + 1) + ctx.key + ctx.steps[deg] + a, 0, 127)
+end
+
+# MIDI key 0..127 -> {st, acc} in the context's scale
+def motif_from_midi(midi, ctx)
+  let p = clamp(round(midi), 0, 127)
+  let rel = p - 12 - ctx.key
+  let oct = floor(rel / 12)
+  let p_pc = rel % 12
+  let n_deg = ctx.N
+  let best_deg = 0
+  let best_diff = 99
+  for d in range(n_deg)
+    let diff = p_pc - ctx.steps[d]
+    if diff > 6
+      diff = diff - 12
+    end
+    if diff < -6
+      diff = diff + 12
+    end
+    if abs(diff) < abs(best_diff)
+      best_diff = diff
+      best_deg = d
+    end
+  end
+  let st = oct * n_deg + best_deg
+  let base_p = motif_to_midi(st, 0, ctx)
+  if p - base_p > 6
+    st = st + n_deg
+  else
+    if p - base_p < -6
+      st = st - n_deg
+    end
+  end
+  return {st: st, acc: p - motif_to_midi(st, 0, ctx)}
+end
+
+# MIDI pitch (or drum pad) of a motif note
+def motif_note_midi(nt, ctx)
+  if ctx.drums
+    return nt.st
+  end
+  let a = 0
+  if nt.acc != none
+    a = nt.acc
+  end
+  return motif_to_midi(nt.st, a, ctx)
+end
+
+def motif_is_ct(p, ctx)
+  return has(ctx.pcs, p % 12)
+end
+
+def motif_ct_below(p, ctx, strict)
+  let q = p
+  if strict
+    q = p - 1
+  end
+  let i = 0
+  while i < 24 and not motif_is_ct(q, ctx)
+    q = q - 1
+    i = i + 1
+  end
+  return q
+end
+
+def motif_ct_above(p, ctx, strict)
+  let q = p
+  if strict
+    q = p + 1
+  end
+  let i = 0
+  while i < 24 and not motif_is_ct(q, ctx)
+    q = q + 1
+    i = i + 1
+  end
+  return q
+end
+
+def motif_near_ct(p, ctx)
+  let lo = motif_ct_below(p, ctx, false)
+  let hi = motif_ct_above(p, ctx, false)
+  if p - lo <= hi - p
+    return lo
+  end
+  return hi
+end
+
+def motif_root_below(p, ctx)
+  let q = p
+  let i = 0
+  while i < 12 and (q % 12) != ctx.root
+    q = q - 1
+    i = i + 1
+  end
+  return q
+end
+
+def motif_at_midi(nt, q, ctx)
+  let m = motif_from_midi(q, ctx)
+  return motif_nn(nt, {st: m.st, acc: m.acc})
+end
+
+# expand a Stellate pattern's notes into NUM_BARS bar buckets (each BAR_STEPS long)
+def motif_expand_bars(notes, pat_len, num_bars, bar_steps)
+  let span = max(bar_steps, pat_len)
+  let total = num_bars * bar_steps
+  let bars = []
+  repeat num_bars
+    push(bars, [])
+  end
+  let base = 0
+  while base < total
+    for nt in notes
+      if nt.s < span
+        let abs_s = base + nt.s
+        if abs_s < total
+          let b = floor(abs_s / bar_steps)
+          let local_t = abs_s - b * bar_steps
+          let nl = 1
+          if nt.l != none
+            nl = nt.l
+          end
+          let nv = 100
+          if nt.v != none
+            nv = nt.v
+          end
+          let dur = max(0.25, min(nl, bar_steps - local_t))
+          push(bars[b], {s: local_t, n: nt.n, l: dur, v: nv})
+        end
+      end
+    end
+    base = base + span
+  end
+  return bars
+end
+
+# convert Stellate bar notes ({s, n, l, v}) into motif notes ({t, d, st, acc, vel})
+def motif_from_stellate(bar_notes, ctx)
+  let cur = []
+  for nt in bar_notes
+    let nl = 1
+    if nt.l != none
+      nl = nt.l
+    end
+    let nv = 100
+    if nt.v != none
+      nv = nt.v
+    end
+    let d = max(0.25, nl)
+    if ctx.drums
+      push(cur, {t: nt.s, d: d, st: nt.n, acc: 0, vel: nv / 127})
+    else
+      let m = motif_from_midi(nt.n, ctx)
+      push(cur, {t: nt.s, d: d, st: m.st, acc: m.acc, vel: nv / 127})
+    end
+  end
+  return cur
+end
+
+# convert motif notes back into deduplicated, sorted Stellate MIDI notes ({s, n, l, v})
+def motif_to_stellate(cur, ctx)
+  let seen = {}
+  let out = []
+  for nt in cur
+    let s = clamp(round(nt.t), 0, ctx.L - 1)
+    let l = max(0.25, min(ctx.L - s, round(nt.d * 4) / 4))
+    let p = 60
+    if ctx.drums
+      p = clamp(round(nt.st), 0, 7)
+    else
+      let a = 0
+      if nt.acc != none
+        a = nt.acc
+      end
+      p = clamp(motif_to_midi(nt.st, a, ctx), 24, 108)
+    end
+    let vel_f = 0.8
+    if nt.vel != none
+      vel_f = nt.vel
+    end
+    let v = clamp(round(vel_f * 127), 20, 127)
+    let k = str(s) + ":" + str(p)
+    if not has(seen, k)
+      seen[k] = 1
+      push(out, {s: s, n: p, l: l, v: v})
+    end
+  end
+  # insertion-sort by s then n
+  let sz = len(out)
+  let i = 1
+  while i < sz
+    let item = out[i]
+    let j = i - 1
+    while j >= 0
+      let prev = out[j]
+      if prev.s > item.s or (prev.s == item.s and prev.n > item.n)
+        out[j + 1] = prev
+        j = j - 1
+      else
+        break
+      end
+    end
+    out[j + 1] = item
+    i = i + 1
+  end
+  return out
+end

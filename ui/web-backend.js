@@ -141,8 +141,9 @@ async function loadBanks(tables) {
   const tr = await post({ type: 'tables', json: tj, bytes: transfer }, [transfer]);
   if (why(tr)) throw new Error(why(tr));
   B.done('tables');
-  // PlayerNet 100 Hz int8 neural controller ROM cards (~18 KB total; non-fatal if absent)
-  const pnetCards = ['vox-ml', 'player-brass', 'player-wind', 'player-bow', 'ddsp-gm'];
+  // PlayerNet 100 Hz int8 neural controller ROM cards (core + 16 per-family GM Neural-DDSP cards; non-fatal if absent)
+  const pnetCards = ['vox-ml', 'player-brass', 'player-wind', 'player-bow', 'ddsp-gm']
+    .concat(Array.from({ length: 16 }, (_, i) => 'ddsp-fam-' + i));
   /** @type {{ name: string, buf: ArrayBuffer }[]} */
   const pnetLoaded = [];
   roms.pnet = pnetLoaded;

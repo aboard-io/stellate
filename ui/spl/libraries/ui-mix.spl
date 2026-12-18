@@ -1,0 +1,465 @@
+# UI-MIX: horizontal signal-path MXA-88 Mix strip per instrument row + Master/DSP-88 row in SPL.
+# Each track row flows left to right: Gain/Pan -> 3-Band EQ -> Insert Blocks (1..3) -> Sends A/B/C,
+# using high-contrast square infosliders (zero range sliders).
+use "ui-kit"
+use "ui-viz"
+
+def _mix_num(v, def_v)
+  if v == none
+    return def_v
+  end
+  return round(v)
+end
+
+def _mix_pan_str(p)
+  let v = round(p)
+  if v == 0
+    return "C"
+  end
+  if v < 0
+    return "L" + str(abs(v))
+  end
+  return "R" + str(v)
+end
+
+def _mix_eq_db_str(v)
+  let raw = 64
+  if v != none
+    raw = v
+  end
+  let db = 0
+  if raw >= 64
+    db = ((raw - 64) / 63) * 15
+  else
+    db = ((raw - 64) / 64) * 15
+  end
+  let r = round(db * 10) / 10
+  if r > 0
+    return "+" + str(r) + "dB"
+  end
+  return str(r) + "dB"
+end
+
+def _mix_short_fx(fx_list, idx)
+  let letters = ["A", "B", "C"]
+  if type(fx_list) == "list" and idx < len(fx_list) and fx_list[idx] != none
+    let tp = fx_list[idx].type
+    if tp != none and tp != "" and tp != "OFF"
+      let short_n = tp
+      if len(short_n) > 6
+        short_n = slice(short_n, 0, 6)
+      end
+      return letters[idx] + " " + short_n
+    end
+  end
+  return "SEND " + letters[idx]
+end
+
+def _mix_arrow()
+  return ui_txt("div", "sig-arrow", "▸")
+end
+
+def _mix_eq_isl(lbl, v, ti, fld, is_db, col)
+  let act = {do: "mix_eq_field", track: ti, field: fld, quiet: true, num: true}
+  let fmt = "num"
+  let txt = str(v)
+  if is_db
+    act.eq_db = true
+    fmt = "eq_db"
+    txt = _mix_eq_db_str(v)
+  end
+  return ui_infoslider(lbl, 0, 127, 1, v, txt, act, {col: col, fmt: fmt, def: 64})
+end
+
+# Horizontal Mix strip for a single instrument row
+def render_mix_row(song_d, tr, ti, st, ctx)
+  let col = ui_track_color(ti)
+  let lvl = clamp(_mix_num(tr.level, 80), 0, 100)
+  let pan = clamp(_mix_num(tr.pan, 0), -100, 100)
+  let wid = clamp(_mix_num(tr.width, 100), 0, 100)
+  let ph_on = tr.phase == true or tr.phase == 1
+  let ph_cls = "btn xs"
+  if ph_on
+    ph_cls = "btn xs active"
+  end
+
+  # 1. Channel Gain / Pan / Width / Phase block
+  let gain_block = ui_el("div", "sig-block sig-mix-gain", [
+    ui_el("div", "sig-head", [
+      ui_txt("span", "sig-title", "CHANNEL"),
+      ui_btn_a(ph_cls, "Ø", {title: "Invert phase polarity"}, {do: "mix_toggle_phase", track: ti, stop: true})
+    ]),
+    ui_el("div", "sig-isl-stack", [
+      ui_el("div", "sig-isl-row", [
+        ui_infoslider("LEVEL", 0, 100, 1, lvl, str(lvl), {do: "mix_track_level", track: ti, quiet: true}, {col: col, def: 80}),
+        ui_infoslider("PAN", -100, 100, 1, pan, _mix_pan_str(pan), {do: "mix_track_pan", track: ti, quiet: true}, {col: col, fmt: "pan", def: 0})
+      ]),
+      ui_el("div", "sig-isl-row", [
+        ui_infoslider("WIDTH", 0, 100, 1, wid, str(wid) + "%", {do: "mix_track_width", track: ti, quiet: true}, {col: col, unit: "%", def: 100})
+      ])
+    ])
+  ])
+
+  # 2. 3-Band EQ block
+  let eq_d = tr.eq
+  let eq_on = true
+  let lo_g = 64
+  let lo_f = 64
+  let md_g = 64
+  let md_f = 55
+  let md_q = 51
+  let hi_g = 64
+  let hi_f = 90
+  if eq_d != none
+    eq_on = eq_d.on != false and eq_d.on != 0
+    lo_g = _mix_num(eq_d.low, 64)
+    lo_f = _mix_num(eq_d.lowF, 64)
+    md_g = _mix_num(eq_d.mid, 64)
+    md_f = _mix_num(eq_d.midF, 55)
+    md_q = _mix_num(eq_d.midQ, 51)
+    hi_g = _mix_num(eq_d.high, 64)
+    hi_f = _mix_num(eq_d.highF, 90)
+  end
+  let eq_btn_cls = "btn xs state-toggle"
+  let eq_btn_txt = "OFF"
+  if eq_on
+    eq_btn_cls = "btn xs state-toggle active"
+    eq_btn_txt = "ON"
+  end
+  let eq_block = ui_el("div", "sig-block sig-mix-eq", [
+    ui_el("div", "sig-head", [
+      ui_txt("span", "sig-title", "3-BAND EQ"),
+      ui_btn_a(eq_btn_cls, eq_btn_txt, {title: "Toggle Track EQ"}, {do: "mix_eq_toggle", track: ti}),
+      ui_btn("btn xs", "Flat", {do: "mix_eq_flat", track: ti})
+    ]),
+    ui_el("div", "sig-row-viz", [
+      ui_el("div", "sig-viz-mini", [viz_eq_svg(eq_d, col, true)]),
+      ui_el("div", "sig-isl-stack", [
+        ui_el("div", "sig-isl-row", [
+          _mix_eq_isl("LOW", lo_g, ti, "low", true, col),
+          _mix_eq_isl("MID", md_g, ti, "mid", true, col),
+          _mix_eq_isl("HIGH", hi_g, ti, "high", true, col)
+        ]),
+        ui_el("div", "sig-isl-row", [
+          _mix_eq_isl("LOW FRQ", lo_f, ti, "lowF", false, col),
+          _mix_eq_isl("MID FRQ", md_f, ti, "midF", false, col),
+          _mix_eq_isl("MID Q", md_q, ti, "midQ", false, col),
+          _mix_eq_isl("HI FRQ", hi_f, ti, "highF", false, col)
+        ])
+      ])
+    ])
+  ])
+
+  let chain = [gain_block, _mix_arrow(), eq_block, _mix_arrow()]
+
+  # 3. Horizontal Insert FX blocks (INS 1 -> INS 2 -> INS 3 -> + Insert)
+  let ins_opts = []
+  for it in ctx.insert_types
+    push(ins_opts, {v: it, label: it})
+  end
+  let ins_arr = []
+  if type(tr.inserts) == "list"
+    ins_arr = tr.inserts
+  end
+  for slot in ins_arr as si
+    if slot != none
+      let s_on = slot.on != false and slot.on != 0
+      let stype = "COMPRESSOR"
+      if slot.type != none and slot.type != ""
+        stype = slot.type
+      end
+      let smix = clamp(_mix_num(slot.mix, 100), 0, 100)
+      let on_cls = "btn xs state-toggle"
+      let on_txt = "OFF"
+      if s_on
+        on_cls = "btn xs state-toggle active"
+        on_txt = "ON"
+      end
+      let bcls = "sig-block sig-ins-block"
+      if not s_on
+        bcls = bcls + " bypassed"
+      end
+      let p_r1 = [
+        ui_infoslider("MIX", 0, 100, 1, smix, str(smix) + "%", {
+          do: "mix_ins_mix", track: ti, slot: si, quiet: true
+        }, {col: col, unit: "%", def: 100})
+      ]
+      let p_r2 = []
+      let pdefs = []
+      if has(ctx.insert_param_defs, stype) and type(ctx.insert_param_defs[stype]) == "list"
+        pdefs = ctx.insert_param_defs[stype]
+      end
+      for pd in pdefs as pi
+        let pv = 50
+        if type(slot.p) == "list" and pi < len(slot.p) and slot.p[pi] != none
+          pv = round(slot.p[pi])
+        end
+        let pmin = 0
+        let pmax = 100
+        if pd.min != none
+          pmin = pd.min
+        end
+        if pd.max != none
+          pmax = pd.max
+        end
+        let plbl = pd.label
+        if len(plbl) > 8
+          plbl = slice(plbl, 0, 8)
+        end
+        let pnode = ui_infoslider(plbl, pmin, pmax, 1, pv, str(pv), {
+          do: "mix_ins_param", track: ti, slot: si, idx: pi, quiet: true
+        }, {col: col, def: 50, tip: pd.label + ": " + str(pv)})
+        if pi < 2
+          push(p_r1, pnode)
+        else
+          push(p_r2, pnode)
+        end
+      end
+      let ins_rows = [ui_el("div", "sig-isl-row", p_r1)]
+      if len(p_r2) > 0
+        push(ins_rows, ui_el("div", "sig-isl-row", p_r2))
+      end
+      push(chain, ui_el("div", bcls, [
+        ui_el("div", "sig-head", [
+          ui_txt("span", "sig-title", "INS " + str(si + 1)),
+          ui_sel("sig-sel", ins_opts, stype, {title: "Insert Effect Type"}, {do: "mix_ins_type", track: ti, slot: si}),
+          ui_btn(on_cls, on_txt, {do: "mix_ins_toggle", track: ti, slot: si}),
+          ui_btn_a("btn xs danger", "×", {title: "Remove insert"}, {do: "mix_ins_remove", track: ti, slot: si})
+        ]),
+        ui_el("div", "sig-isl-stack", ins_rows)
+      ]))
+      push(chain, _mix_arrow())
+    end
+  end
+
+  if len(ins_arr) < 3
+    push(chain, ui_el("div", "sig-block sig-ins-add", [
+      ui_btn_a("sig-add-ins-btn", "+ Insert", {title: "Add an insert effect block to " + str(tr.name)}, {
+        do: "mix_ins_add", track: ti
+      })
+    ]))
+    push(chain, _mix_arrow())
+  end
+
+  # 4. DSP-88 Sends A / B / C block
+  let sends = [0, 0, 0]
+  if type(tr.sends) == "list"
+    for si in range(3)
+      if si < len(tr.sends) and tr.sends[si] != none
+        sends[si] = clamp(round(tr.sends[si]), 0, 100)
+      end
+    end
+  end
+  let send_r1 = [
+    ui_infoslider(_mix_short_fx(song_d.fx, 0), 0, 100, 1, sends[0], str(sends[0]) + "%", {
+      do: "mix_track_send", track: ti, send: 0, quiet: true
+    }, {col: "#55aaff", unit: "%", def: 0}),
+    ui_infoslider(_mix_short_fx(song_d.fx, 1), 0, 100, 1, sends[1], str(sends[1]) + "%", {
+      do: "mix_track_send", track: ti, send: 1, quiet: true
+    }, {col: "#55aaff", unit: "%", def: 0})
+  ]
+  let send_r2 = [
+    ui_infoslider(_mix_short_fx(song_d.fx, 2), 0, 100, 1, sends[2], str(sends[2]) + "%", {
+      do: "mix_track_send", track: ti, send: 2, quiet: true
+    }, {col: "#55aaff", unit: "%", def: 0})
+  ]
+  push(chain, ui_el("div", "sig-block sig-sends", [
+    ui_el("div", "sig-head", [ui_txt("span", "sig-title", "DSP-88 SENDS")]),
+    ui_el("div", "sig-isl-stack", [
+      ui_el("div", "sig-isl-row", send_r1),
+      ui_el("div", "sig-isl-row", send_r2)
+    ])
+  ]))
+
+  return ui_el("div", "sig-chain sig-mix-chain", chain)
+end
+
+# Master Bus & DSP-88 Sends horizontal row (aligned with the exact same left instrument column)
+def render_master_mix_row(song_d, st, ctx)
+  let mvol = clamp(_mix_num(song_d.master, 85), 0, 100)
+  let mx = song_d.mix
+  let gain_v = 0
+  let glue_v = 30
+  let tape_v = 20
+  let ceil_v = -1
+  let mono_hz = 120
+  let comp_on = true
+  let lim_on = true
+  let mono_on = true
+  let dith_on = true
+  let meq = none
+  if mx != none
+    if mx.gain != none
+      gain_v = round(mx.gain * 10) / 10
+    end
+    glue_v = _mix_num(mx.glue, 30)
+    tape_v = _mix_num(mx.tape, 20)
+    if mx.ceiling != none
+      ceil_v = round(mx.ceiling * 10) / 10
+    end
+    mono_hz = _mix_num(mx.monoHz, 120)
+    comp_on = mx.comp != false and mx.comp != 0
+    lim_on = mx.limiter != false and mx.limiter != 0
+    mono_on = mx.monoBass != false and mx.monoBass != 0
+    dith_on = mx.dither != false and mx.dither != 0
+    meq = mx.eq
+  end
+
+  let lim_cls = "btn xs"
+  if lim_on
+    lim_cls = "btn xs active"
+  end
+  let mono_cls = "btn xs"
+  if mono_on
+    mono_cls = "btn xs active"
+  end
+  let comp_cls = "btn xs"
+  if comp_on
+    comp_cls = "btn xs active"
+  end
+  let dith_cls = "btn xs"
+  if dith_on
+    dith_cls = "btn xs active"
+  end
+
+  let head = ui_el("div", "lane-head track-head master-row-head", [
+    ui_el_s("div", "track-stripe", {background: "#ffbb33"}, []),
+    ui_el("div", "track-head-inner", [
+      ui_el("div", "track-head-top", [
+        ui_txt("span", "master-row-name", "MASTER & FX"),
+        ui_txt("span", "spl-badge sm", "MXA-88")
+      ]),
+      ui_txt("div", "track-patch-sub", "DSP-88 Sends · Bus · EQ"),
+      ui_el("div", "track-mode-pills", [
+        ui_btn_a(comp_cls, "COMP", {title: "Master Glue Compressor"}, {do: "mix_toggle_bus", field: "comp"}),
+        ui_btn_a(lim_cls, "LIM", {title: "Master Limiter"}, {do: "mix_toggle_bus", field: "limiter"}),
+        ui_btn_a(mono_cls, "MONO", {title: "Mono Bass"}, {do: "mix_toggle_bus", field: "monoBass"}),
+        ui_btn_a(dith_cls, "DITH", {title: "Dither"}, {do: "mix_toggle_bus", field: "dither"})
+      ])
+    ])
+  ])
+
+  let fx_opts = []
+  for ft in ctx.fx_types
+    push(fx_opts, {v: ft, label: ft})
+  end
+  let fx_arr = []
+  if type(song_d.fx) == "list"
+    fx_arr = song_d.fx
+  end
+  let letters = ["A", "B", "C"]
+  let chain = []
+
+  # Sends A / B / C blocks
+  for fi in range(3)
+    let fx = none
+    if fi < len(fx_arr)
+      fx = fx_arr[fi]
+    end
+    let ft = "OFF"
+    let ret_v = 80
+    let p_arr = [50, 50, 50, 50]
+    if fx != none
+      if fx.type != none
+        ft = fx.type
+      end
+      ret_v = clamp(_mix_num(fx.ret, 80), 0, 100)
+      if type(fx.p) == "list"
+        p_arr = fx.p
+      end
+    end
+    let fx_r1 = [
+      ui_infoslider("RETURN", 0, 100, 1, ret_v, str(ret_v) + "%", {
+        do: "mix_fx_field", idx: fi, field: "ret", quiet: true, unit: "%"
+      }, {col: "#55aaff", unit: "%", def: 80})
+    ]
+    let fx_r2 = []
+    let pnames = ["P1", "P2", "P3", "P4"]
+    if has(ctx.fx_params, ft) and type(ctx.fx_params[ft]) == "list"
+      pnames = ctx.fx_params[ft]
+    end
+    if ft != "OFF"
+      for pi in range(min(4, len(pnames)))
+        let pv = 50
+        if pi < len(p_arr) and p_arr[pi] != none
+          pv = clamp(round(p_arr[pi]), 0, 100)
+        end
+        let pl = pnames[pi]
+        if len(pl) > 8
+          pl = slice(pl, 0, 8)
+        end
+        let fnode = ui_infoslider(pl, 0, 100, 1, pv, str(pv), {
+          do: "mix_fx_param", idx: fi, param: pi, quiet: true
+        }, {col: "#55aaff", def: 50, tip: pnames[pi] + ": " + str(pv)})
+        if pi < 2
+          push(fx_r1, fnode)
+        else
+          push(fx_r2, fnode)
+        end
+      end
+    end
+    let fx_rows = [ui_el("div", "sig-isl-row", fx_r1)]
+    if len(fx_r2) > 0
+      push(fx_rows, ui_el("div", "sig-isl-row", fx_r2))
+    end
+    push(chain, ui_el("div", "sig-block sig-fx-block", [
+      ui_el("div", "sig-head", [
+        ui_txt("span", "sig-title", "SEND " + letters[fi]),
+        ui_sel("sig-sel", fx_opts, ft, {title: "Send " + letters[fi] + " FX Type"}, {do: "mix_fx_type", idx: fi})
+      ]),
+      ui_el("div", "sig-isl-stack", fx_rows)
+    ]))
+    push(chain, _mix_arrow())
+  end
+
+  # Master Bus block
+  push(chain, ui_el("div", "sig-block sig-master-bus", [
+    ui_el("div", "sig-head", [ui_txt("span", "sig-title", "MASTER BUS")]),
+    ui_el("div", "sig-isl-stack", [
+      ui_el("div", "sig-isl-row", [
+        ui_infoslider("OUTPUT", 0, 100, 1, mvol, str(mvol) + "%", {do: "set_master_vol", quiet: true}, {col: "#99ff66", unit: "%", def: 85, cls: "master-vol-isl"}),
+        ui_infoslider("GAIN", -12, 12, 0.5, gain_v, str(gain_v) + "dB", {do: "mix_bus_field", field: "gain", quiet: true, unit: "dB"}, {col: "#ffbb33", unit: "dB", def: 0}),
+        ui_infoslider("CEILING", -6, 0, 0.5, ceil_v, str(ceil_v) + "dB", {do: "mix_bus_field", field: "ceiling", quiet: true, unit: "dB"}, {col: "#ffbb33", unit: "dB", def: -1})
+      ]),
+      ui_el("div", "sig-isl-row", [
+        ui_infoslider("GLUE", 0, 100, 1, glue_v, str(glue_v) + "%", {do: "mix_bus_field", field: "glue", quiet: true, unit: "%"}, {col: "#ffbb33", unit: "%", def: 30}),
+        ui_infoslider("TAPE", 0, 100, 1, tape_v, str(tape_v) + "%", {do: "mix_bus_field", field: "tape", quiet: true, unit: "%"}, {col: "#ffbb33", unit: "%", def: 20}),
+        ui_infoslider("MONO HZ", 40, 300, 5, mono_hz, str(mono_hz) + "Hz", {do: "mix_bus_field", field: "monoHz", quiet: true, unit: "Hz"}, {col: "#ffbb33", unit: "Hz", def: 120})
+      ])
+    ])
+  ]))
+  push(chain, _mix_arrow())
+
+  # Master EQ block
+  let mlo = 64
+  let mmd = 64
+  let mhi = 64
+  if meq != none
+    mlo = _mix_num(meq.low, 64)
+    mmd = _mix_num(meq.mid, 64)
+    mhi = _mix_num(meq.high, 64)
+  end
+  push(chain, ui_el("div", "sig-block sig-master-eq", [
+    ui_el("div", "sig-head", [
+      ui_txt("span", "sig-title", "MASTER EQ"),
+      ui_btn("btn xs", "Flat", {do: "mix_master_eq_flat"})
+    ]),
+    ui_el("div", "sig-row-viz", [
+      ui_el("div", "sig-viz-mini", [viz_eq_svg(meq, "#ffbb33", true)]),
+      ui_el("div", "sig-isl-stack", [
+        ui_el("div", "sig-isl-row", [
+          ui_infoslider("LOW", 0, 127, 1, mlo, _mix_eq_db_str(mlo), {do: "mix_master_eq_field", field: "low", quiet: true, eq_db: true}, {col: "#ffbb33", fmt: "eq_db", def: 64}),
+          ui_infoslider("MID", 0, 127, 1, mmd, _mix_eq_db_str(mmd), {do: "mix_master_eq_field", field: "mid", quiet: true, eq_db: true}, {col: "#ffbb33", fmt: "eq_db", def: 64})
+        ]),
+        ui_el("div", "sig-isl-row", [
+          ui_infoslider("HIGH", 0, 127, 1, mhi, _mix_eq_db_str(mhi), {do: "mix_master_eq_field", field: "high", quiet: true, eq_db: true}, {col: "#ffbb33", fmt: "eq_db", def: 64})
+        ])
+      ])
+    ])
+  ]))
+
+  return ui_el_a("div", "lane-row row-track row-master-mix", {"data-track": "master"}, [
+    head,
+    ui_el("div", "lane-body lane-body-sig", [ui_el("div", "sig-chain sig-master-chain", chain)])
+  ])
+end

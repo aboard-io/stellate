@@ -1,0 +1,285 @@
+# UI-VIZ: live hardware SVG visualizers in SPL for Sound & Mix tabs.
+# Renders FM/Layer algorithm topology, Filter response curves, ADSR envelopes, and 3-Band EQ curves.
+use "ui-kit"
+
+# 4-Operator FM/Layer Algorithm Topology Diagram
+def viz_algo_svg(algo, ops_arr, sel_op, col)
+  let kids = [
+    ui_svg_el("rect", {x: "0", y: "0", width: "224", height: "64", fill: "#001122", stroke: "#113344", "stroke-width": "1"}, [])
+  ]
+  let xs = [18, 70, 122, 174]
+  let names = ["A", "B", "C", "D"]
+  let mods = [[], [], [], []]
+  let outs = [0, 1, 2, 3]
+  let rings = []
+  if algo != none
+    if type(algo.mods) == "list"
+      mods = algo.mods
+    end
+    if type(algo.out) == "list"
+      outs = algo.out
+    end
+    if type(algo.ring) == "list"
+      rings = algo.ring
+    end
+  end
+
+  push(kids, ui_svg_el("line", {x1: "12", y1: "54", x2: "212", y2: "54", stroke: "#224455", "stroke-width": "1.5"}, []))
+
+  for dst_i in range(4)
+    if dst_i < len(mods) and type(mods[dst_i]) == "list"
+      for src_i in mods[dst_i]
+        if src_i > dst_i
+          let d_fb = "M " + str(xs[src_i] + 16) + " 14 L " + str(xs[src_i] + 16) + " 4 L " + str(xs[dst_i] + 16) + " 4 L " + str(xs[dst_i] + 16) + " 14"
+          push(kids, ui_svg_el("path", {d: d_fb, fill: "none", stroke: "#ffbb33", "stroke-width": "1.4"}, []))
+        else
+          if dst_i - src_i == 1
+            push(kids, ui_svg_el("line", {x1: str(xs[src_i] + 32), y1: "27", x2: str(xs[dst_i]), y2: "27", stroke: "#88ddee", "stroke-width": "1.5"}, []))
+          else
+            let arch_y = 6 + (dst_i - src_i) * 2
+            let d_arc = "M " + str(xs[src_i] + 16) + " 14 L " + str(xs[src_i] + 16) + " " + str(arch_y) + " L " + str(xs[dst_i] + 16) + " " + str(arch_y) + " L " + str(xs[dst_i] + 16) + " 14"
+            push(kids, ui_svg_el("path", {d: d_arc, fill: "none", stroke: "#88ddee", "stroke-width": "1.3"}, []))
+          end
+        end
+      end
+    end
+  end
+
+  for oi in outs
+    if oi >= 0 and oi < 4
+      let cx = str(xs[oi] + 16)
+      push(kids, ui_svg_el("line", {x1: cx, y1: "40", x2: cx, y2: "54", stroke: "#99ff66", "stroke-width": "1.6"}, []))
+    end
+  end
+
+  for i in range(4)
+    let is_on = i < len(ops_arr) and ops_arr[i] != none and ops_arr[i].type != "OFF"
+    let is_car = has(outs, i)
+    let fill_c = "#002233"
+    let strk_c = "#224455"
+    let txt_c = "#447799"
+    if is_on
+      fill_c = "#0a2a3f"
+      strk_c = col
+      txt_c = "#bbffff"
+      if is_car
+        strk_c = "#99ff66"
+      end
+    end
+    if i == sel_op
+      strk_c = "#ffff55"
+    end
+    push(kids, ui_svg_el("rect", {x: str(xs[i]), y: "14", width: "32", height: "26", fill: fill_c, stroke: strk_c, "stroke-width": "1.5"}, []))
+    let lbl = names[i]
+    if has(rings, i)
+      lbl = lbl + "×"
+    end
+    push(kids, ui_svg_txt(xs[i] + 16, 31, "", {fill: txt_c, "font-size": "11", "font-weight": "700", "text-anchor": "middle"}, lbl))
+  end
+
+  return {t: "svg", svg: true, c: "snd-algo-svg", a: {viewBox: "0 0 224 64", preserveAspectRatio: "xMidYMid meet"}, ch: kids}
+end
+
+# Live Filter Frequency Response Curve SVG
+def viz_filter_svg(ftype, cut, res, fenv, col)
+  let w = 240
+  let h = 68
+  let kids = [
+    ui_svg_el("rect", {x: "0", y: "0", width: str(w), height: str(h), fill: "#001122"}, []),
+    ui_svg_el("line", {x1: "0", y1: "34", x2: str(w), y2: "34", stroke: "#113344", "stroke-width": "1"}, []),
+    ui_svg_el("line", {x1: "60", y1: "0", x2: "60", y2: str(h), stroke: "#0b2233", "stroke-width": "1"}, []),
+    ui_svg_el("line", {x1: "120", y1: "0", x2: "120", y2: str(h), stroke: "#0b2233", "stroke-width": "1"}, []),
+    ui_svg_el("line", {x1: "180", y1: "0", x2: "180", y2: str(h), stroke: "#0b2233", "stroke-width": "1"}, [])
+  ]
+  let cx = 14 + (clamp(cut, 0, 127) / 127) * (w - 28)
+  let q_peak = (clamp(res, 0, 127) / 127) * 24
+
+  if abs(fenv) > 2
+    let ex = clamp(cx + (fenv / 127) * 80, 8, w - 8)
+    push(kids, ui_svg_el("line", {x1: ui_f1(cx), y1: "10", x2: ui_f1(ex), y2: "10", stroke: "#ffbb33", "stroke-width": "2", "stroke-dasharray": "3 2"}, []))
+  end
+
+  let pts = []
+  let is_hp = ftype == 4 or ftype == 8
+  let is_bp = ftype == 3 or ftype == 9
+  let is_notch = ftype == 5
+  let is_off = ftype == 0
+  let steep = 0.055
+  if ftype == 2 or ftype == 6 or ftype == 12 or ftype == 13 or ftype == 14
+    steep = 0.095
+  end
+
+  for i in range(49)
+    let px = (i / 48) * w
+    let gain = 0
+    if not is_off
+      let dx = px - cx
+      if is_hp
+        if dx < 0
+          gain = max(-36, dx * steep * 5.2)
+        end
+      else
+        if is_bp
+          gain = max(-36, -abs(dx) * steep * 4.2)
+        else
+          if is_notch
+            gain = -28 / (1 + (dx * dx) / 140)
+          else
+            if dx > 0
+              gain = max(-36, -dx * steep * 5.2)
+            end
+          end
+        end
+      end
+      if not is_notch
+        gain = gain + q_peak / (1 + (dx * dx) / 160)
+      end
+    end
+    let py = clamp(34 - gain, 6, h - 4)
+    push(pts, ui_f1(px) + "," + ui_f1(py))
+  end
+
+  let line_d = "M " + join(pts, " L ")
+  let area_d = line_d + " L " + str(w) + "," + str(h) + " L 0," + str(h) + " Z"
+  push(kids, ui_svg_el("path", {d: area_d, fill: col, "fill-opacity": "0.18"}, []))
+  push(kids, ui_svg_el("path", {d: line_d, fill: "none", stroke: "#99ff66", "stroke-width": "1.8"}, []))
+  if not is_off
+    push(kids, ui_svg_el("line", {x1: ui_f1(cx), y1: "0", x2: ui_f1(cx), y2: str(h), stroke: "#88ddee", "stroke-opacity": "0.45", "stroke-dasharray": "2 2"}, []))
+  end
+  return ui_svg_root("snd-viz-svg", w, h, kids)
+end
+
+# Live ADSR Envelope Curve SVG
+def viz_env_svg(ea, ed, es, er, col)
+  let w = 240
+  let h = 68
+  let kids = [
+    ui_svg_el("rect", {x: "0", y: "0", width: str(w), height: str(h), fill: "#001122"}, []),
+    ui_svg_el("line", {x1: "0", y1: "60", x2: str(w), y2: "60", stroke: "#113344", "stroke-width": "1"}, []),
+    ui_svg_el("line", {x1: "0", y1: "12", x2: str(w), y2: "12", stroke: "#0b2233", "stroke-width": "1"}, [])
+  ]
+  let ax = 8 + (clamp(ea, 0, 2000) / 2000) * 62
+  let dx = ax + 8 + (clamp(ed, 0, 3000) / 3000) * 68
+  let sy = 60 - (clamp(es, 0, 100) / 100) * 48
+  let sx = dx + 32
+  let rx = min(w - 6, sx + 8 + (clamp(er, 0, 3000) / 3000) * 58)
+  let path_d = "M 6,60 L " + ui_f1(ax) + ",12 L " + ui_f1(dx) + "," + ui_f1(sy) + " L " + ui_f1(sx) + "," + ui_f1(sy) + " L " + ui_f1(rx) + ",60"
+  let fill_d = path_d + " L 6,60 Z"
+  push(kids, ui_svg_el("path", {d: fill_d, fill: col, "fill-opacity": "0.22"}, []))
+  push(kids, ui_svg_el("path", {d: path_d, fill: "none", stroke: "#99ff66", "stroke-width": "2"}, []))
+  push(kids, ui_svg_el("circle", {cx: ui_f1(ax), cy: "12", r: "2.5", fill: "#ffff55"}, []))
+  push(kids, ui_svg_el("circle", {cx: ui_f1(dx), cy: ui_f1(sy), r: "2.5", fill: "#88ddee"}, []))
+  push(kids, ui_svg_el("circle", {cx: ui_f1(sx), cy: ui_f1(sy), r: "2.5", fill: "#88ddee"}, []))
+  push(kids, ui_svg_el("circle", {cx: ui_f1(rx), cy: "60", r: "2.5", fill: "#ffbb33"}, []))
+  return ui_svg_root("snd-viz-svg", w, h, kids)
+end
+
+# Live 3-Band Parametric + Low-Cut EQ Response Curve SVG (full inspector or mini channel badge)
+def viz_eq_svg(eq_d, col, mini)
+  let w = 260
+  let h = 76
+  let cls = "mix-eq-svg"
+  if mini
+    w = 96
+    h = 26
+    cls = "mix-eq-mini-svg"
+  end
+  let mid_y = h / 2
+  let kids = [
+    ui_svg_el("rect", {x: "0", y: "0", width: str(w), height: str(h), fill: "#001122"}, []),
+    ui_svg_el("line", {x1: "0", y1: ui_f1(mid_y), x2: str(w), y2: ui_f1(mid_y), stroke: "#18384a", "stroke-width": "1"}, [])
+  ]
+  if not mini
+    for gx in [52, 130, 208]
+      push(kids, ui_svg_el("line", {x1: str(gx), y1: "0", x2: str(gx), y2: str(h), stroke: "#0c2233", "stroke-width": "1"}, []))
+    end
+  end
+
+  let is_on = true
+  let lo_g = 0
+  let lo_f = 64
+  let md_g = 0
+  let md_f = 55
+  let md_q = 51
+  let hi_g = 0
+  let hi_f = 90
+  let cut_v = 0
+  if eq_d != none
+    if eq_d.on == false or eq_d.on == 0
+      is_on = false
+    end
+    if eq_d.low != none
+      lo_g = (eq_d.low - 64) / 64 * 15
+    end
+    if eq_d.lowF != none
+      lo_f = eq_d.lowF
+    end
+    if eq_d.mid != none
+      md_g = (eq_d.mid - 64) / 64 * 15
+    end
+    if eq_d.midF != none
+      md_f = eq_d.midF
+    end
+    if eq_d.midQ != none
+      md_q = eq_d.midQ
+    end
+    if eq_d.high != none
+      hi_g = (eq_d.high - 64) / 64 * 15
+    end
+    if eq_d.highF != none
+      hi_f = eq_d.highF
+    end
+    if eq_d.cut != none
+      cut_v = eq_d.cut
+    end
+  end
+
+  # Map 0..127 band positions into 0..1 log frequency space (20Hz..20kHz)
+  let x_cut = (cut_v / 127) * 0.42
+  let x_lo = 0.04 + (lo_f / 127) * 0.36
+  let x_md = 0.28 + (md_f / 127) * 0.52
+  let x_hi = 0.62 + (hi_f / 127) * 0.34
+  let q_w = 0.14 - (clamp(md_q, 0, 127) / 127) * 0.105
+  if q_w < 0.025
+    q_w = 0.025
+  end
+
+  let steps = 40
+  if mini
+    steps = 20
+  end
+  let pts = []
+  let scale_y = (h * 0.42) / 15
+  for i in range(steps + 1)
+    let u = i / steps
+    let db = 0
+    if is_on
+      # Low shelf
+      let t_lo = 1 / (1 + pow(2.718, (u - x_lo) / 0.055))
+      db = db + lo_g * t_lo
+      # Mid bell
+      let dm = (u - x_md) / q_w
+      db = db + md_g / (1 + dm * dm)
+      # High shelf
+      let t_hi = 1 / (1 + pow(2.718, (x_hi - u) / 0.055))
+      db = db + hi_g * t_hi
+      # Low cut HPF
+      if cut_v > 0 and u < x_cut
+        db = db - ((x_cut - u) / 0.09) * 14
+      end
+    end
+    let px = u * w
+    let py = clamp(mid_y - db * scale_y, 2, h - 2)
+    push(pts, ui_f1(px) + "," + ui_f1(py))
+  end
+
+  let line_d = "M " + join(pts, " L ")
+  let area_d = line_d + " L " + str(w) + "," + ui_f1(mid_y) + " L 0," + ui_f1(mid_y) + " Z"
+  let strk = "#99ff66"
+  if not is_on
+    strk = "#447799"
+  end
+  push(kids, ui_svg_el("path", {d: area_d, fill: col, "fill-opacity": "0.22"}, []))
+  push(kids, ui_svg_el("path", {d: line_d, fill: "none", stroke: strk, "stroke-width": "1.6"}, []))
+  return ui_svg_root(cls, w, h, kids)
+end

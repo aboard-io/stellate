@@ -1,0 +1,369 @@
+# MOTIF-TIME: pure Time and Order musical transform operations on motif notes ({t, d, st, acc, vel}).
+use "motif-scale"
+
+# ---- TIME OPERATIONS
+
+# stretch (>1) or squeeze (<1, tiling to fill the bar)
+def op_stretch(ns, v, ctx)
+  if v < 1
+    let sq = []
+    for nt in ns
+      push(sq, motif_nn(nt, {t: nt.t * v, d: nt.d * v}))
+    end
+    let out = []
+    let k = 0
+    while k * ctx.L * v < ctx.L - 0.000001
+      let off = k * ctx.L * v
+      for nt in sq
+        push(out, motif_nn(nt, {t: nt.t + off}))
+      end
+      k = k + 1
+    end
+    return motif_fit(out, ctx.L)
+  end
+  let out = []
+  for nt in ns
+    push(out, motif_nn(nt, {t: nt.t * v, d: nt.d * v}))
+  end
+  return motif_fit(out, ctx.L)
+end
+
+# stretch anchored to the end of the bar
+def op_stretch_end(ns, v, ctx)
+  let out = []
+  for nt in ns
+    push(out, motif_nn(nt, {t: ctx.L - (ctx.L - nt.t) * v, d: nt.d * v}))
+  end
+  return motif_fit(out, ctx.L)
+end
+
+# circular time rotation by V steps
+def op_shift(ns, v, ctx)
+  let out = []
+  for nt in ns
+    let t = (nt.t + v) % ctx.L
+    push(out, motif_nn(nt, {t: t, d: min(nt.d, ctx.L - t)}))
+  end
+  return motif_fit(out, ctx.L)
+end
+
+# delay odd 16th/8th off-beats by V steps
+def op_swing(ns, v, ctx)
+  let out = []
+  for nt in ns
+    let odd = abs((nt.t % 2) - 1) < 0.000001
+    if odd
+      push(out, motif_nn(nt, {t: nt.t + v, d: max(0.25, nt.d - v)}))
+    else
+      let has_next = false
+      for m in ns
+        if abs(m.t - (nt.t + 1)) < 0.000001
+          has_next = true
+          break
+        end
+      end
+      let nd = nt.d
+      if has_next
+        nd = nt.d + v
+      end
+      push(out, motif_nn(nt, {d: nd}))
+    end
+  end
+  return motif_fit(out, ctx.L)
+end
+
+# power-curve time warp (>1 drag, <1 rush)
+def op_warp(ns, v, ctx)
+  let out = []
+  for nt in ns
+    let a = ctx.L * pow(nt.t / ctx.L, v)
+    let b = ctx.L * pow(min(1, (nt.t + nt.d) / ctx.L), v)
+    push(out, motif_nn(nt, {t: a, d: max(0.25, b - a)}))
+  end
+  return motif_fit(out, ctx.L)
+end
+
+# turn equal consecutive pairs into dotted-long + short
+def op_dot(ns, ctx)
+  let out = []
+  for nt in ns
+    push(out, copy(nt))
+  end
+  let i = 0
+  while i + 1 < len(out)
+    let a = out[i]
+    let b = out[i + 1]
+    if abs(a.d - b.d) < 0.000001 and abs(a.t + a.d - b.t) < 0.000001
+      let u = a.d
+      a.d = u * 1.5
+      b.t = a.t + a.d
+      b.d = u * 0.5
+      i = i + 2
+    else
+      i = i + 1
+    end
+  end
+  return motif_fit(out, ctx.L)
+end
+
+# snap note starts & durations to grid G (1, 2, 4, 8 steps)
+def op_quant(ns, g, ctx)
+  let s = motif_sort_t(ns)
+  let out = []
+  for nt in s
+    let t = round(nt.t / g) * g
+    if t < ctx.L
+      let dup = false
+      for m in out
+        if abs(m.t - t) < 0.000001 and m.st == nt.st
+          dup = true
+          break
+        end
+      end
+      if not dup
+        push(out, motif_nn(nt, {t: t, d: max(g, round(nt.d / g) * g)}))
+      end
+    end
+  end
+  return motif_fit(out, ctx.L)
+end
+
+# extend each note until the next onset (or bar end)
+def op_legato(ns, ctx)
+  let s = motif_sort_t(ns)
+  let out = []
+  let sz = len(s)
+  for nt in s as i
+    let next_t = ctx.L
+    let j = i + 1
+    while j < sz
+      if s[j].t > nt.t + 0.000001
+        next_t = s[j].t
+        break
+      end
+      j = j + 1
+    end
+    push(out, motif_nn(nt, {d: next_t - nt.t}))
+  end
+  return out
+end
+
+# scale note lengths by factor V
+def op_stacc(ns, v)
+  let out = []
+  for nt in ns
+    push(out, motif_nn(nt, {d: max(0.25, nt.d * v)}))
+  end
+  return out
+end
+
+# subdivide each note into V rapid repetitions
+def op_stutter(ns, v, ctx)
+  let out = []
+  let cnt = max(1, round(v))
+  for nt in ns
+    let d = max(0.5, nt.d / cnt)
+    repeat cnt as k
+      push(out, motif_nn(nt, {t: nt.t + k * d, d: d}))
+    end
+  end
+  return motif_fit(out, ctx.L)
+end
+
+# merge consecutive notes of identical pitch that touch
+def op_tie(ns)
+  let s = motif_sort_t(ns)
+  let out = []
+  for nt in s
+    let sz = len(out)
+    let a_cur = 0
+    if nt.acc != none
+      a_cur = nt.acc
+    end
+    if sz > 0
+      let prev = out[sz - 1]
+      let a_prev = 0
+      if prev.acc != none
+        a_prev = prev.acc
+      end
+      if prev.st == nt.st and a_prev == a_cur and abs(prev.t + prev.d - nt.t) < 0.000001
+        prev.d = prev.d + nt.d
+      else
+        push(out, copy(nt))
+      end
+    else
+      push(out, copy(nt))
+    end
+  end
+  return out
+end
+
+# ---- ORDER OPERATIONS
+
+# retrograde (reverse note timing inside bar)
+def op_rev(ns, ctx)
+  let out = []
+  for nt in ns
+    push(out, motif_nn(nt, {t: max(0, ctx.L - nt.t - nt.d)}))
+  end
+  return motif_sort_t(out)
+end
+
+# reverse pitches while keeping rhythm intact
+def op_revp(ns)
+  let s = motif_sort_t(ns)
+  let ps = []
+  for nt in s
+    let a = 0
+    if nt.acc != none
+      a = nt.acc
+    end
+    push(ps, {st: nt.st, acc: a})
+  end
+  return motif_keep_rhythm(s, reverse(ps))
+end
+
+# rotate pitches by K positions while keeping rhythm
+def op_rotp(ns, v)
+  let sz = len(ns)
+  if sz == 0
+    return []
+  end
+  let s = motif_sort_t(ns)
+  let k = round(v) % sz
+  let ps = []
+  for i in range(sz)
+    let nt = s[(i + k) % sz]
+    let a = 0
+    if nt.acc != none
+      a = nt.acc
+    end
+    push(ps, {st: nt.st, acc: a})
+  end
+  return motif_keep_rhythm(s, ps)
+end
+
+# sort pitches ascending or descending while keeping rhythm
+def _sort_pitches(ns, desc)
+  let s = motif_sort_t(ns)
+  let ps = []
+  for nt in s
+    let a = 0
+    if nt.acc != none
+      a = nt.acc
+    end
+    push(ps, {st: nt.st, acc: a})
+  end
+  let sz = len(ps)
+  let i = 1
+  while i < sz
+    let cur = ps[i]
+    let j = i - 1
+    while j >= 0
+      let prev = ps[j]
+      let swap_it = prev.st > cur.st
+      if desc
+        swap_it = prev.st < cur.st
+      end
+      if swap_it
+        ps[j + 1] = prev
+        j = j - 1
+      else
+        break
+      end
+    end
+    ps[j + 1] = cur
+    i = i + 1
+  end
+  return motif_keep_rhythm(s, ps)
+end
+
+def op_sortup(ns)
+  return _sort_pitches(ns, false)
+end
+
+def op_sortdn(ns)
+  return _sort_pitches(ns, true)
+end
+
+# deterministically shuffle pitches using seed V
+def op_shuffle(ns, v)
+  let s = motif_sort_t(ns)
+  let ps = []
+  for nt in s
+    let a = 0
+    if nt.acc != none
+      a = nt.acc
+    end
+    push(ps, {st: nt.st, acc: a})
+  end
+  seed(max(1, round(v)))
+  let i = len(ps) - 1
+  while i > 0
+    let j = floor(rand() * (i + 1))
+    let tmp = ps[i]
+    ps[i] = ps[j]
+    ps[j] = tmp
+    i = i - 1
+  end
+  return motif_keep_rhythm(s, ps)
+end
+
+# keep every V-th note starting at offset O
+def op_keepevery(ns, v, off)
+  let s = motif_sort_t(ns)
+  let out = []
+  let step_n = max(1, round(v))
+  let o = round(off)
+  for nt in s as i
+    if ((i - o) % step_n) == 0
+      push(out, copy(nt))
+    end
+  end
+  return out
+end
+
+# drop every V-th note starting at offset O
+def op_dropevery(ns, v, off)
+  let s = motif_sort_t(ns)
+  let out = []
+  let step_n = max(1, round(v))
+  let o = round(off)
+  for nt in s as i
+    if ((i - o) % step_n) != 0
+      push(out, copy(nt))
+    end
+  end
+  return out
+end
+
+# mirror phrase forward + backward inside the bar
+def op_palin(ns, ctx)
+  let a = []
+  for nt in ns
+    push(a, motif_nn(nt, {t: nt.t / 2, d: nt.d / 2}))
+  end
+  let out = []
+  for nt in a
+    push(out, nt)
+  end
+  for nt in a
+    push(out, motif_nn(nt, {t: ctx.L - nt.t - nt.d}))
+  end
+  return motif_fit(out, ctx.L)
+end
+
+# merge any repeated consecutive scale degrees
+def op_dedupe(ns)
+  let s = motif_sort_t(ns)
+  let out = []
+  for nt in s
+    let sz = len(out)
+    if sz > 0 and out[sz - 1].st == nt.st
+      out[sz - 1].d = nt.t + nt.d - out[sz - 1].t
+    else
+      push(out, copy(nt))
+    end
+  end
+  return out
+end

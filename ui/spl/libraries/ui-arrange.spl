@@ -1,0 +1,501 @@
+# UI-ARRANGE: unified persistent-left instrument rows workspace in SPL.
+# Keeps all instruments anchored on the left across Arrange, Sound, and Mix views.
+# Each instrument row can independently show Arrange, horizontal Signal-Path Sound, or horizontal Mix,
+# or the Top Bar switches all instruments at once.
+use "ui-kit"
+use "step-compose"
+use "ui-sound"
+use "ui-mix"
+use "ui-lanes"
+use "ui-ops"
+
+def _row_view(st, ti)
+  if st != none and st.row_views != none
+    let k = str(ti)
+    if has(st.row_views, k)
+      let rv = st.row_views[k]
+      if rv == "arrange" or rv == "lanes" or rv == "ops" or rv == "sound" or rv == "mix"
+        return rv
+      end
+    end
+  end
+  if st != none and (st.tab == "lanes" or st.tab == "ops" or st.tab == "sound" or st.tab == "mix")
+    return st.tab
+  end
+  return "arrange"
+end
+
+# look up scene object for section K
+def _scene_of(song_d, k)
+  if k < 0 or k >= len(song_d.sections)
+    return none
+  end
+  let sid = song_d.sections[k].scene
+  for sc in song_d.scenes
+    if sc.id == sid
+      return sc
+    end
+  end
+  return none
+end
+
+# look up chord progression index for scene SC
+def _prog_idx_of(song_d, sc)
+  if type(song_d.progs) != "list" or len(song_d.progs) == 0
+    return 0
+  end
+  if sc != none and sc.prog != none
+    for p in song_d.progs as i
+      if p.id == sc.prog
+        return i
+      end
+    end
+  end
+  return 0
+end
+
+# whether track TR is effectively silenced by mute or another track's solo
+def _is_silenced(song_d, tr)
+  if tr.mute == true
+    return true
+  end
+  let any_solo = false
+  for t2 in song_d.tracks
+    if t2.solo == true
+      any_solo = true
+      break
+    end
+  end
+  return any_solo and tr.solo != true
+end
+
+# insert-scene seam marker between scenes
+def _insert_seam(at, tip)
+  let b = ui_btn_a("scene-insert-btn", "+", {title: tip, "aria-label": tip}, {do: "insert_scene", at: at, stop: true})
+  b.on.mousedown = {do: "noop", stop: true}
+  return ui_el("div", "scene-seam", [b])
+end
+
+# ---- ARRANGE TIMELINE
+def render_arrange(song_d, st, ctx)
+  let bar_w = 112
+  let total_bars = 0
+  for sec in song_d.sections
+    let b = 4
+    if sec.bars != none
+      b = sec.bars
+    end
+    let rep = 1
+    if sec.repeat != none
+      rep = sec.repeat
+    end
+    total_bars = total_bars + b * rep
+  end
+  let display_bars = max(total_bars, 8)
+
+  # 1. Bar Ruler (click = locate, double-click = loop bar)
+  let ruler_bars = []
+  for b in range(display_bars)
+    let r_cls = "ruler-bar"
+    if st.loop != none and b >= st.loop.start_bar and b < st.loop.end_bar
+      r_cls = "ruler-bar looping"
+    end
+    let r_el = ui_txt("div", r_cls, str(b + 1))
+    r_el.a = {"data-bar": str(b), title: "Click to locate · Double-click to loop bar " + str(b + 1)}
+    r_el.on = {
+      click: {do: "locate_bar", bar: b},
+      dblclick: {do: "loop_bar", bar: b, stop: true}
+    }
+    push(ruler_bars, r_el)
+  end
+  let ruler_row = ui_el("div", "lane-row row-ruler", [
+    ui_txt("div", "lane-head label", "Bars"),
+    ui_el("div", "lane-body ruler-bars", ruler_bars)
+  ])
+
+  # 2. Scenes Lane (drag = reorder, edge = resize, double-click = loop scene)
+  let scene_kids = []
+  if len(song_d.sections) > 0
+    push(scene_kids, _insert_seam(0, "Insert scene at start"))
+  end
+  let sc_bar_cursor = 0
+  for sec in song_d.sections as k
+    let sc = _scene_of(song_d, k)
+    let sc_name = "SCENE " + str(k + 1)
+    if sc != none and sc.name != none and sc.name != ""
+      sc_name = sc.name
+    end
+    let base_bars = 4
+    if sec.bars != none
+      base_bars = sec.bars
+    end
+    let rep = 1
+    if sec.repeat != none
+      rep = sec.repeat
+    end
+    let bars = base_bars * rep
+    let sec_start = sc_bar_cursor
+    sc_bar_cursor = sc_bar_cursor + bars
+    let cls = "scene-block"
+    if k == st.selected_sec
+      cls = cls + " selected"
+    end
+    if st.loop != none and st.loop.kind == "scene" and st.loop.sec == k
+      cls = cls + " looping"
+    end
+    if st.scene_drag != none and st.scene_drag.sec == k
+      if st.scene_drag.mode == "move"
+        cls = cls + " dragging"
+      end
+      if st.scene_drag.mode == "resize"
+        cls = cls + " resizing"
+      end
+    end
+
+    let dec_btn = ui_btn_a("scene-step-btn", "−", {
+      title: "Shorten scene (Shift: -4 bars)",
+      disabled: base_bars <= 1
+    }, {do: "resize_scene_delta", sec: k, delta: -1, stop: true})
+    dec_btn.on.mousedown = {do: "noop", stop: true}
+
+    let inc_btn = ui_btn_a("scene-step-btn", "+", {
+      title: "Lengthen scene (Shift: +4 bars)"
+    }, {do: "resize_scene_delta", sec: k, delta: 1, stop: true})
+    inc_btn.on.mousedown = {do: "noop", stop: true}
+
+    let len_group = ui_el("span", "scene-len-group", [
+      dec_btn,
+      ui_txt("span", "scene-bars-txt", str(bars) + "b"),
+      inc_btn
+    ])
+
+    let del_btn = ui_btn_a("scene-x", "×", {title: "Erase scene", "aria-label": "Erase scene"}, {
+      do: "remove_scene", sec: k, stop: true
+    })
+    del_btn.on.mousedown = {do: "noop", stop: true}
+
+    let resize_handle = {
+      t: "div",
+      c: "scene-resize",
+      a: {title: "Drag to change scene length"},
+      drag: {kind: "scene_resize", sec: k}
+    }
+
+    let block_kids = [
+      ui_txt("span", "scene-title", str(k + 1) + "  " + sc_name),
+      ui_el("span", "scene-meta", [len_group, del_btn]),
+      resize_handle
+    ]
+    if st.scene_drag != none and st.scene_drag.mode == "resize" and st.scene_drag.sec == k
+      let unit = " bars"
+      if base_bars == 1
+        unit = " bar"
+      end
+      push(block_kids, ui_txt("div", "scene-resize-badge", str(base_bars) + unit))
+    end
+
+    let block = {
+      t: "div",
+      c: cls,
+      s: {width: str(bars * bar_w) + "px", background: ui_scene_color(sc, k)},
+      a: {"data-sec": str(k), title: "Drag to reorder · Drag edge to resize · Double-click to loop scene"},
+      drag: {kind: "scene_move", sec: k},
+      on: {dblclick: {do: "loop_scene", sec: k, start_bar: sec_start, bars: bars, label: sc_name, stop: true}},
+      ch: block_kids
+    }
+    push(scene_kids, block)
+
+    if k < len(song_d.sections) - 1
+      push(scene_kids, _insert_seam(k + 1, "Insert scene after " + sc_name))
+    end
+  end
+
+  let tail_lbl = "+ Insert Scene"
+  if len(song_d.sections) > 0
+    tail_lbl = "+ Scene"
+  end
+  push(scene_kids, ui_el("div", "scene-add-tail", [
+    ui_btn_a("btn sm", tail_lbl, {title: "Insert a new scene at the end"}, {
+      do: "insert_scene", at: len(song_d.sections)
+    })
+  ]))
+
+  let scene_row = ui_el("div", "lane-row row-scenes", [
+    ui_txt("div", "lane-head label", "Scenes"),
+    ui_el("div", "lane-body", scene_kids)
+  ])
+
+  # 3. Chord Bar Lane (click = Circle of Fifths, double-click = loop chord)
+  let chord_secs = []
+  let ch_sec_bar = 0
+  for sec in song_d.sections as k
+    let sc = _scene_of(song_d, k)
+    let base_bars = 4
+    if sec.bars != none
+      base_bars = sec.bars
+    end
+    let rep = 1
+    if sec.repeat != none
+      rep = sec.repeat
+    end
+    let bars = base_bars * rep
+    let this_sec_bar = ch_sec_bar
+    ch_sec_bar = ch_sec_bar + bars
+    let p_idx = _prog_idx_of(song_d, sc)
+    let pr = none
+    if p_idx >= 0 and p_idx < len(song_d.progs)
+      pr = song_d.progs[p_idx]
+    end
+    let sec_kids = []
+    let max_beats = bars * 4
+    if pr != none and type(pr.chords) == "list" and len(pr.chords) > 0
+      let seq_total = 0
+      for q in pr.chords
+        let qb = 4
+        if q.beats != none
+          qb = max(0.25, q.beats)
+        end
+        seq_total = seq_total + qb
+      end
+      let beat = 0
+      let ci = 0
+      let n_ch = len(pr.chords)
+      while beat < max_beats
+        let ch = pr.chords[ci]
+        let cb = 4
+        if ch.beats != none
+          cb = max(0.25, ch.beats)
+        end
+        let span_b = min(cb, max_beats - beat)
+        let chip_cls = "chord-chip"
+        if beat >= seq_total
+          chip_cls = "chord-chip repeat"
+        end
+        let ch_b0 = this_sec_bar + beat / 4
+        let ch_b1 = this_sec_bar + (beat + span_b) / 4
+        if st.loop != none and st.loop.kind == "chord" and st.loop.sec == k and st.loop.chord == ci
+          chip_cls = chip_cls + " looping"
+        end
+        let chip_nm = "I"
+        if ch.label != none and ch.label != ""
+          chip_nm = ch.label
+        end
+        let chip = {
+          t: "div",
+          c: chip_cls,
+          s: {width: ui_f1((span_b / 4) * bar_w) + "px"},
+          a: {title: "Click for Circle of Fifths · Double-click to loop chord " + chip_nm},
+          txt: chip_nm,
+          on: {
+            click: {do: "open_cof_click", sec: k, chord: ci, stop: true},
+            dblclick: {do: "loop_chord", sec: k, chord: ci, start_bar: ch_b0, end_bar: ch_b1, label: chip_nm, stop: true}
+          }
+        }
+        push(sec_kids, chip)
+        beat = beat + span_b
+        ci = (ci + 1) % n_ch
+      end
+    else
+      let emp = {
+        t: "div",
+        c: "chord-empty",
+        txt: "+ Circle of Fifths",
+        on: {click: {do: "open_cof", sec: k, chord: -1, stop: true}}
+      }
+      push(sec_kids, emp)
+    end
+    push(chord_secs, {
+      t: "div",
+      c: "chord-sec",
+      s: {width: str(bars * bar_w) + "px"},
+      a: {"data-sec": str(k)},
+      on: {click: {do: "open_cof", sec: k, chord: -1}},
+      ch: sec_kids
+    })
+  end
+  let chord_row = ui_el("div", "lane-row row-chords", [
+    ui_txt("div", "lane-head label", "Chords"),
+    ui_el("div", "lane-body", chord_secs)
+  ])
+
+  # 4. Permanent Transitions Row
+  let trans_row = render_transitions_row(song_d, st, ctx, bar_w)
+
+  # 5. Track Rows (persistent left instrument column across Arrange / Sound / Mix)
+  # Bars, Scenes, Chords, Transitions are ALWAYS at top; Master & FX Mix row is ALWAYS at bottom.
+  let rows = [ruler_row, scene_row, chord_row, trans_row]
+  for tr in song_d.tracks as ti
+    let rv = _row_view(st, ti)
+    let col = ui_track_color(ti)
+    let tr_name = "Track " + str(ti + 1)
+    if tr.name != none and tr.name != ""
+      tr_name = tr.name
+    end
+    let tr_lvl = 80
+    if tr.level != none
+      tr_lvl = clamp(round(tr.level), 0, 100)
+    end
+
+    let name_cls = "track-name-btn"
+    if rv == "sound"
+      name_cls = "track-name-btn active"
+    end
+    let name_btn = ui_btn_a(name_cls, tr_name, {
+      title: "Click to show/hide Sound signal path for " + tr_name
+    }, {do: "toggle_row_sound", track: ti, stop: true})
+
+    let m_cls = "ms-btn mute"
+    let m_tip = "Mute " + tr_name
+    let m_press = "false"
+    if tr.mute == true
+      m_cls = "ms-btn mute on"
+      m_tip = "Unmute " + tr_name
+      m_press = "true"
+    end
+    let s_cls = "ms-btn solo"
+    let s_tip = "Solo " + tr_name
+    let s_press = "false"
+    if tr.solo == true
+      s_cls = "ms-btn solo on"
+      s_tip = "Unsolo " + tr_name
+      s_press = "true"
+    end
+
+    let arr_pcls = "row-view-pill pill-arr"
+    let lne_pcls = "row-view-pill pill-lne"
+    let ops_pcls = "row-view-pill pill-ops"
+    let snd_pcls = "row-view-pill pill-snd"
+    let mix_pcls = "row-view-pill pill-mix"
+    if rv == "arrange"
+      arr_pcls = arr_pcls + " active"
+    end
+    if rv == "lanes"
+      lne_pcls = lne_pcls + " active"
+    end
+    if rv == "ops"
+      ops_pcls = ops_pcls + " active"
+    end
+    if rv == "sound"
+      snd_pcls = snd_pcls + " active"
+    end
+    if rv == "mix"
+      mix_pcls = mix_pcls + " active"
+    end
+
+    let head_cls = "lane-head track-head"
+    if st.active_track == ti
+      head_cls = head_cls + " kbd-target"
+    end
+    let lvl_isl = ui_infoslider("LEVEL", 0, 100, 1, tr_lvl, str(tr_lvl), {
+      do: "mix_track_level", track: ti, quiet: true
+    }, {col: col, def: 80, cls: "row-lvl-isl", tip: tr_name + " Level: " + str(tr_lvl) + " — drag to adjust"})
+
+    let head = {
+      t: "div",
+      c: head_cls,
+      on: {click: {do: "select_active_track", track: ti}},
+      ch: [
+        ui_el_s("div", "track-stripe", {background: col}, []),
+        ui_el("div", "track-head-inner", [
+          ui_el("div", "track-head-top", [
+            name_btn,
+            ui_el("div", "track-ms", [
+              lvl_isl,
+              ui_btn_a(m_cls, "M", {title: m_tip, "aria-pressed": m_press}, {do: "toggle_mute", track: ti, stop: true}),
+              ui_btn_a(s_cls, "S", {title: s_tip, "aria-pressed": s_press}, {do: "toggle_solo", track: ti, stop: true})
+            ])
+          ]),
+          ui_el("div", "track-mode-pills", [
+            ui_btn_a(arr_pcls, "ARR", {title: "Show Arrange patterns for " + tr_name}, {do: "set_row_view", track: ti, view: "arrange", stop: true}),
+            ui_btn_a(lne_pcls, "LNE", {title: "Show Point Automation Lanes for " + tr_name}, {do: "set_row_view", track: ti, view: "lanes", stop: true}),
+            ui_btn_a(ops_pcls, "OPS", {title: "Show live Ops / Transform lanes for " + tr_name}, {do: "set_row_view", track: ti, view: "ops", stop: true}),
+            ui_btn_a(snd_pcls, "SND", {title: "Show horizontal Sound signal path for " + tr_name}, {do: "set_row_view", track: ti, view: "sound", stop: true}),
+            ui_btn_a(mix_pcls, "MIX", {title: "Show horizontal Mix strip for " + tr_name}, {do: "set_row_view", track: ti, view: "mix", stop: true})
+          ])
+        ])
+      ]
+    }
+
+    let body_node = none
+    if rv == "sound"
+      body_node = ui_el_a("div", "lane-body lane-body-sig", {"data-sig-track": str(ti)}, [render_sound_row(song_d, tr, ti, st, ctx)])
+    else
+      if rv == "mix"
+        body_node = ui_el_a("div", "lane-body lane-body-sig", {"data-sig-track": str(ti)}, [render_mix_row(song_d, tr, ti, st, ctx)])
+      else
+        let cells = []
+        for sec in song_d.sections as k
+          let sc = _scene_of(song_d, k)
+          let base_bars = 4
+          if sec.bars != none
+            base_bars = sec.bars
+          end
+          let rep = 1
+          if sec.repeat != none
+            rep = sec.repeat
+          end
+          let bars = base_bars * rep
+          let pat_idx = -1
+          if sc != none and type(sc.pats) == "list" and ti < len(sc.pats) and sc.pats[ti] != none
+            pat_idx = sc.pats[ti]
+          end
+          let pat = none
+          if pat_idx >= 0 and pat_idx < len(tr.patterns)
+            pat = tr.patterns[pat_idx]
+          end
+          let cell_cls = "track-cell"
+          if (st.editor != none and st.editor.sec == k and st.editor.track == ti) or (st.cell_pop != none and st.cell_pop.sec == k and st.cell_pop.track == ti)
+            cell_cls = "track-cell editing"
+          end
+          let cell_kids = []
+          if pat != none
+            let p_lbl = "A"
+            if pat.name != none and pat.name != ""
+              p_lbl = pat.name
+            end
+            push(cell_kids, ui_el_s("div", "clip-box", {"border-color": col + "66"}, [
+              ui_txt("div", "clip-label", p_lbl),
+              ui_clip_notes_svg(pat, tr.mode == 3, bars, col)
+            ]))
+          else
+            push(cell_kids, ui_txt("div", "cell-empty", "+ Pick pattern"))
+          end
+          push(cells, {
+            t: "div",
+            c: cell_cls,
+            s: {width: str(bars * bar_w) + "px"},
+            a: {"data-sec": str(k), "data-track": str(ti), title: "Click to choose, create, or edit pattern"},
+            on: {click: {do: "open_cell_picker", sec: k, track: ti, stop: true}},
+            ch: cell_kids
+          })
+        end
+        body_node = ui_el("div", "lane-body", cells)
+      end
+    end
+
+    let row_cls = "lane-row row-track mode-" + rv
+    if _is_silenced(song_d, tr)
+      row_cls = row_cls + " silenced"
+    end
+    push(rows, ui_el_a("div", row_cls, {"data-track": str(ti), "data-row-view": rv}, [
+      head,
+      body_node
+    ]))
+    if rv == "lanes"
+      let al_rows = render_track_auto_lanes(song_d, tr, ti, st, ctx, bar_w, display_bars)
+      for alr in al_rows
+        push(rows, alr)
+      end
+    end
+    if rv == "ops"
+      let op_rows = render_inline_ops_rows(song_d, tr, ti, st, ctx, bar_w)
+      for opr in op_rows
+        push(rows, opr)
+      end
+    end
+  end
+
+  push(rows, render_master_mix_row(song_d, st, ctx))
+  push(rows, ui_el_a("div", "playhead", {id: "playhead"}, []))
+  return ui_el("div", "arrange-wrap", [ui_el("div", "timeline", rows)])
+end

@@ -1,0 +1,273 @@
+# UI-COF: generates the Circle of Fifths Sequencer modal (wheel, key/scale sidebar, chord operations,
+# Neo-Riemannian P/L/R moves, suggestions, and draggable sequence table) in SPL.
+use "ui-cof-wheel"
+
+def render_cof_modal(song_d, st, ctx)
+  let cp = st.chord_pop
+  if cp == none or cp.prog_idx < 0 or cp.prog_idx >= len(song_d.progs)
+    return none
+  end
+  let pr = song_d.progs[cp.prog_idx]
+  let n_ch = len(pr.chords)
+  let sel = cp.sel
+  if sel < 0 or sel >= n_ch
+    sel = n_ch - 1
+  end
+  let sc = none
+  if cp.sec >= 0 and cp.sec < len(song_d.sections)
+    let sid = song_d.sections[cp.sec].scene
+    for x in song_d.scenes
+      if x.id == sid
+        sc = x
+        break
+      end
+    end
+  end
+  let total_beats = 0
+  for q in pr.chords
+    let qb = 4
+    if q.beats != none
+      qb = q.beats
+    end
+    total_beats = total_beats + qb
+  end
+  let total_bars = round((total_beats / 4) * 10) / 10
+  let ch_w = "chords"
+  if n_ch == 1
+    ch_w = "chord"
+  end
+  let bar_w = "bars"
+  if total_bars == 1
+    bar_w = "bar"
+  end
+  let sc_tag = ""
+  if sc != none and sc.name != none and sc.name != ""
+    sc_tag = " (" + sc.name + ")"
+  end
+
+  let hr = []
+  if len(song_d.progs) > 1
+    let seq_opts = []
+    for q in song_d.progs as pi
+      let qn = "Sequence " + str(pi + 1)
+      if q.name != none and q.name != ""
+        qn = q.name
+      end
+      push(seq_opts, {v: pi, label: qn})
+    end
+    push(hr, ui_sel("cof-select", seq_opts, cp.prog_idx, {title: "Chord sequence used by this scene"}, {
+      do: "cof_assign_prog", sec: cp.sec
+    }))
+  end
+  let shared_n = 0
+  let def_pid = song_d.progs[0].id
+  for sx in song_d.scenes
+    let sp = def_pid
+    if sx.prog != none
+      sp = sx.prog
+    end
+    if sp == pr.id
+      shared_n = shared_n + 1
+    end
+  end
+  if shared_n > 1 and len(song_d.progs) < 64
+    push(hr, ui_btn_a("btn sm", "Make Unique", {
+      title: "Shared by " + str(shared_n) + " scenes — click to give this scene its own copy"
+    }, {do: "cof_fork_prog", sec: cp.sec}))
+  end
+  if type(ctx.chord_library) == "list" and len(ctx.chord_library) > 0
+    let lib_opts = [{v: "", label: "Presets…"}]
+    for ent in ctx.chord_library as li
+      push(lib_opts, {v: li, label: ent.name})
+    end
+    push(hr, ui_sel("cof-select", lib_opts, "", {title: "Load a chord progression preset"}, {
+      do: "cof_load_preset", prog_idx: cp.prog_idx
+    }))
+  end
+  let lp_cls = "btn sm cof-loop-btn"
+  let lp_txt = "Loop"
+  if ctx.cof_loop_on == true
+    lp_cls = "btn sm playing cof-loop-btn"
+    lp_txt = "Stop Loop"
+  end
+  push(hr, ui_btn_a(lp_cls, lp_txt, {disabled: n_ch == 0}, {do: "cof_toggle_loop", prog_idx: cp.prog_idx}))
+  push(hr, ui_btn_a("btn sm", "×", {title: "Close (Esc)"}, {do: "close_cof"}))
+
+  let head = ui_el("div", "cof-head", [
+    ui_el("div", "cof-head-left", [
+      ui_txt("span", "cof-title", "Circle of Fifths"),
+      ui_txt("span", "spl-badge", "SPL"),
+      ui_txt("span", "cof-meta", "Scene " + str(cp.sec + 1) + sc_tag + " · " + str(n_ch) + " " + ch_w + " · " + str(total_bars) + " " + bar_w)
+    ]),
+    ui_el("div", "cof-head-right", hr)
+  ])
+
+  let key_opts = []
+  for nm in ctx.key_names as ki
+    push(key_opts, {v: ki, label: nm})
+  end
+  let cur_key = 0
+  if song_d.key != none
+    cur_key = song_d.key
+  end
+  let cur_scale = "MAJOR"
+  if song_d.scale != none
+    cur_scale = song_d.scale
+  end
+  let sc_btns = []
+  for sn in ctx.scale_names
+    let sb_cls = "cof-scale-btn"
+    if sn == cur_scale
+      sb_cls = "cof-scale-btn active"
+    end
+    push(sc_btns, ui_btn(sb_cls, sn, {do: "modulate_song", key: cur_key, scale: sn}))
+  end
+
+  let side = ui_el("div", "cof-side", [
+    ui_txt("div", "cof-sec-lbl", "Key"),
+    ui_sel("cof-select full", key_opts, cur_key, {}, {do: "modulate_key"}),
+    ui_el("div", "cof-pair", [
+      ui_btn_a("cof-mini-btn", "−5th", {title: "Modulate down a fifth"}, {do: "frame_move", dir: "DOWN"}),
+      ui_btn_a("cof-mini-btn", "+5th", {title: "Modulate up a fifth"}, {do: "frame_move", dir: "UP"})
+    ]),
+    ui_txt("div", "cof-sec-lbl", "Scale"),
+    ui_el("div", "cof-scales", sc_btns)
+  ])
+
+  let has_ch = n_ch > 0
+  let all_row = ui_el("div", "cof-op-row", [
+    ui_txt("span", "cof-op-cap", "ALL"),
+    ui_btn_a("cof-op-btn", "Semi −", {disabled: not has_ch}, {do: "cof_all_op", prog_idx: cp.prog_idx, op: "semi_dn"}),
+    ui_btn_a("cof-op-btn", "Semi +", {disabled: not has_ch}, {do: "cof_all_op", prog_idx: cp.prog_idx, op: "semi_up"}),
+    ui_btn_a("cof-op-btn", "5th −", {disabled: not has_ch}, {do: "cof_all_op", prog_idx: cp.prog_idx, op: "fifth_dn"}),
+    ui_btn_a("cof-op-btn", "5th +", {disabled: not has_ch}, {do: "cof_all_op", prog_idx: cp.prog_idx, op: "fifth_up"}),
+    ui_btn_a("cof-op-btn", "REL", {disabled: not has_ch}, {do: "cof_all_op", prog_idx: cp.prog_idx, op: "rel"}),
+    ui_btn_a("cof-op-btn", "PAR", {disabled: not has_ch}, {do: "cof_all_op", prog_idx: cp.prog_idx, op: "par"}),
+    ui_btn_a("cof-op-btn", "REV", {disabled: n_ch < 2}, {do: "cof_all_op", prog_idx: cp.prog_idx, op: "rev"}),
+    ui_btn_a("cof-op-btn", "ROT", {disabled: n_ch < 2}, {do: "cof_all_op", prog_idx: cp.prog_idx, op: "rot"}),
+    ui_btn_a("cof-op-btn", "DBL", {disabled: not has_ch}, {do: "cof_all_op", prog_idx: cp.prog_idx, op: "dbl"}),
+    ui_btn_a("cof-op-btn", "HALF", {disabled: not has_ch}, {do: "cof_all_op", prog_idx: cp.prog_idx, op: "half"})
+  ])
+
+  let has_sel = sel >= 0 and sel < n_ch
+  let dot_bg = "#333849"
+  let dot_t = "–"
+  if has_sel
+    dot_bg = ui_track_color(sel)
+    dot_t = str(sel + 1)
+  end
+  let one_kids = [
+    ui_el_s("span", "cof-num-dot sm", {background: dot_bg}, []),
+    ui_btn_a("cof-op-btn", "Semi −", {disabled: not has_sel}, {do: "cof_one_op", prog_idx: cp.prog_idx, idx: sel, op: "semi_dn"}),
+    ui_btn_a("cof-op-btn", "Semi +", {disabled: not has_sel}, {do: "cof_one_op", prog_idx: cp.prog_idx, idx: sel, op: "semi_up"}),
+    ui_btn_a("cof-op-btn", "5th −", {disabled: not has_sel}, {do: "cof_one_op", prog_idx: cp.prog_idx, idx: sel, op: "fifth_dn"}),
+    ui_btn_a("cof-op-btn", "5th +", {disabled: not has_sel}, {do: "cof_one_op", prog_idx: cp.prog_idx, idx: sel, op: "fifth_up"}),
+    ui_txt("span", "cof-op-cap", "THEN"),
+    ui_btn_a("cof-op-btn", "P", {disabled: not has_sel}, {do: "cof_walk", prog_idx: cp.prog_idx, idx: sel, move: "P"}),
+    ui_btn_a("cof-op-btn", "L", {disabled: not has_sel}, {do: "cof_walk", prog_idx: cp.prog_idx, idx: sel, move: "L"}),
+    ui_btn_a("cof-op-btn", "R", {disabled: not has_sel}, {do: "cof_walk", prog_idx: cp.prog_idx, idx: sel, move: "R"})
+  ]
+  one_kids[0].txt = dot_t
+  if has_sel and type(ctx.cof_suggestions) == "list"
+    for sg in ctx.cof_suggestions as si
+      push(one_kids, ui_btn_a("cof-op-btn", sg.label, {
+        title: "Add " + sg.label + " after chord " + str(sel + 1)
+      }, {do: "cof_add_suggestion", prog_idx: cp.prog_idx, idx: sel, sug: si}))
+    end
+  end
+
+  let left = ui_el("div", "cof-left", [
+    ui_el("div", "cof-wheel-row", [
+      ui_el("div", "cof-wheel-box", [render_cof_svg(song_d, cp.prog_idx, pr, sel, ctx.cof_playing_idx, st.home_drag, ctx)]),
+      side
+    ]),
+    ui_el("div", "cof-ops", [all_row, ui_el("div", "cof-op-row", one_kids)])
+  ])
+
+  let qual_opts = []
+  for ql in ctx.chord_quals
+    push(qual_opts, {v: ql, label: ql})
+  end
+  let inv_opts = [
+    {v: 0, label: "Root"}, {v: 1, label: "1st"}, {v: 2, label: "2nd"}, {v: 3, label: "3rd"}
+  ]
+  let tbl_kids = []
+  if n_ch == 0
+    push(tbl_kids, ui_txt("div", "cof-empty-msg", "Click any triad on the circle of fifths to build your chord sequence."))
+  else
+    for ch in pr.chords as ci
+      let r_cls = "cof-row"
+      if ci == sel
+        r_cls = r_cls + " selected"
+      end
+      if ci == ctx.cof_playing_idx
+        r_cls = r_cls + " playing"
+      end
+      let cb = 4
+      if ch.beats != none
+        cb = ch.beats
+      end
+      let cq = "MAJ"
+      if ch.q != none and ch.q != ""
+        cq = ch.q
+      end
+      let cinv = 0
+      if ch.inv != none
+        cinv = ch.inv
+      end
+      let grip = {
+        t: "span", c: "cof-row-grip", txt: "⋮⋮", a: {title: "Drag to reorder chord"},
+        drag: {kind: "cof_row", prog_idx: cp.prog_idx, idx: ci}
+      }
+      let dot_s = ui_el_s("span", "cof-num-dot", {background: ui_track_color(ci)}, [])
+      dot_s.txt = str(ci + 1)
+      let nm_s = ui_el_a("span", "cof-row-name", {title: str(ch.label)}, [])
+      nm_s.txt = str(ch.letters)
+      let q_sel = ui_sel("cof-cell-select", qual_opts, cq, {title: "Chord quality"}, {
+        do: "cof_set_q", prog_idx: cp.prog_idx, idx: ci, stop: true
+      })
+      q_sel.on.click = {do: "noop", stop: true}
+      let inv_sel = ui_sel("cof-cell-select sm", inv_opts, cinv, {title: "Inversion"}, {
+        do: "cof_set_inv", prog_idx: cp.prog_idx, idx: ci, stop: true
+      })
+      inv_sel.on.click = {do: "noop", stop: true}
+      let b_wrap = ui_el("span", "cof-beats-step", [
+        ui_btn_a("", "−", {title: "Shorter (-1 beat, Shift: -2)", disabled: cb <= 1}, {
+          do: "cof_beats_delta", prog_idx: cp.prog_idx, idx: ci, delta: -1, stop: true
+        }),
+        ui_txt("span", "cof-beats-val", str(cb) + "b"),
+        ui_btn_a("", "+", {title: "Longer (+1 beat, Shift: +2)"}, {
+          do: "cof_beats_delta", prog_idx: cp.prog_idx, idx: ci, delta: 1, stop: true
+        })
+      ])
+      push(tbl_kids, {
+        t: "div",
+        c: r_cls,
+        a: {"data-idx": str(ci)},
+        on: {click: {do: "cof_select_chord", prog_idx: cp.prog_idx, idx: ci}},
+        ch: [
+          grip, dot_s, nm_s, q_sel, inv_sel, b_wrap,
+          ui_btn_a("cof-row-btn", "⧉", {title: "Duplicate chord"}, {do: "cof_dup_chord", prog_idx: cp.prog_idx, idx: ci, stop: true}),
+          ui_btn_a("cof-row-btn danger", "×", {title: "Remove chord"}, {do: "cof_remove_chord", prog_idx: cp.prog_idx, idx: ci, stop: true})
+        ]
+      })
+    end
+  end
+
+  let right = ui_el("div", "cof-right", [
+    ui_el("div", "cof-right-head", [
+      ui_txt("span", "cof-sec-lbl", "Sequence"),
+      ui_el("div", "cof-pair", [
+        ui_btn("btn sm primary", "+ Chord", {do: "cof_add_default", prog_idx: cp.prog_idx}),
+        ui_btn_a("btn sm danger", "Clear", {disabled: n_ch == 0}, {do: "cof_clear", prog_idx: cp.prog_idx})
+      ])
+    ]),
+    ui_el("div", "cof-table", tbl_kids)
+  ])
+
+  return ui_modal("cof-modal", "Circle of Fifths Sequencer", {do: "close_cof"}, [
+    head,
+    ui_el("div", "cof-body", [left, right]),
+    ui_txt("div", "cof-foot", "Click a wedge to add · Drag a dot to move · Drag its ring or scroll for beats · Double-click dot to remove · Drag HOME to change key")
+  ])
+end

@@ -1,0 +1,428 @@
+# UI-HOME: root Stellate 88 Home Page generator in SPL.
+# Composes the entire live web app — Top Bar (with Arrange | Sound | Mix tabs),
+# Arrange timeline, redesigned Sound Workstation tab, redesigned Mix Console tab,
+# Screen Bottom bar (with Master Volume), and all modals — directly from SPL.
+use "ui-arrange"
+use "ui-sound"
+use "ui-mix"
+use "ui-editors"
+use "ui-cof"
+use "ui-guide"
+use "ui-pro"
+use "ui-transforms"
+
+# ---- TOP BAR (shared across Arrange, Sound, and Mix tabs)
+def render_topbar(song_d, st, ctx)
+  let playing = ctx.playing == true
+  let has_secs = len(song_d.sections) > 0
+  let cur_tab = "arrange"
+  if st.tab != none and st.tab != ""
+    cur_tab = st.tab
+  end
+
+  let play_cls = "btn primary play-btn"
+  let play_txt = "Play"
+  if playing
+    play_cls = "btn playing play-btn"
+    play_txt = "Stop"
+  end
+
+  # Check whether all rows currently share one mode (top ARR/SND/MIX only switches rows)
+  let all_same = true
+  let first_m = cur_tab
+  if len(song_d.tracks) > 0
+    for tr_m in song_d.tracks as mi
+      let rm = cur_tab
+      if st.row_views != none and has(st.row_views, str(mi))
+        rm = st.row_views[str(mi)]
+      end
+      if mi == 0
+        first_m = rm
+      else
+        if rm != first_m
+          all_same = false
+        end
+      end
+    end
+  end
+
+  let tab_defs = [
+    {id: "arrange", label: "ARR", cls: "mode-arr", tip: "Switch all instrument rows to Arrange (1)"},
+    {id: "lanes", label: "LNE", cls: "mode-lne", tip: "Switch all instrument rows to Point Automation Lanes (2)"},
+    {id: "ops", label: "OPS", cls: "mode-ops", tip: "Switch all instrument rows to live Ops transform lanes (3)"},
+    {id: "sound", label: "SND", cls: "mode-snd", tip: "Switch all instrument rows to Sound signal path (4)"},
+    {id: "mix", label: "MIX", cls: "mode-mix", tip: "Switch all instrument rows to Mix console (5)"}
+  ]
+  let tab_btns = []
+  for td in tab_defs
+    let tcls = "nav-tab-btn " + td.cls
+    let sel_a = "false"
+    if all_same and first_m == td.id
+      tcls = tcls + " active"
+      sel_a = "true"
+    end
+    push(tab_btns, ui_btn_a(tcls, td.label, {
+      title: td.tip,
+      "aria-pressed": sel_a
+    }, {do: "set_tab", tab: td.id}))
+  end
+  let nav_tabs = ui_el_a("div", "nav-tabs", {"aria-label": "Switch All Instrument Rows"}, tab_btns)
+
+  let loop_pill = none
+  if st.loop != none
+    let l_lbl = "LOOP"
+    if st.loop.label != none and st.loop.label != ""
+      l_lbl = "LOOP: " + str(st.loop.label)
+    end
+    loop_pill = ui_btn_a("btn sm loop-pill", "🔁 " + l_lbl + " ×", {
+      title: "Click to stop looping (Esc)"
+    }, {do: "clear_loop"})
+  end
+
+  let row1_kids = [
+    ui_btn(play_cls, play_txt, {do: "toggle_play"}),
+    nav_tabs
+  ]
+  if loop_pill != none
+    push(row1_kids, loop_pill)
+  end
+  push(row1_kids, ui_btn_a("btn accent-outline", "Step by Step ✨", {
+    title: "Compose a song step-by-step in any of Stellate's 516 genres"
+  }, {do: "open_guide"}))
+  push(row1_kids, ui_btn_a("btn pro-outline", "Pro Composer ✎", {
+    title: "Compose motifs note by note and develop them into a full song with SPL transforms"
+  }, {do: "open_pro"}))
+  push(row1_kids, ui_btn_a("btn", "+ Insert Scene", {
+    title: "Insert a new 4-bar scene after the selected scene"
+  }, {do: "add_scene"}))
+  push(row1_kids, ui_btn_a("btn", "Duplicate", {
+    title: "Duplicate the selected scene",
+    disabled: not has_secs
+  }, {do: "dup_scene", sec: st.selected_sec}))
+  push(row1_kids, ui_btn_a("btn danger", "Erase Scene", {
+    title: "Erase the selected scene (Delete / Backspace)",
+    disabled: not has_secs
+  }, {do: "remove_scene", sec: st.selected_sec}))
+
+  # Full Key & Scale group
+  let key_opts = []
+  for nm in ctx.key_names as ki
+    push(key_opts, {v: ki, label: nm})
+  end
+  let cur_key = 0
+  if song_d.key != none
+    cur_key = song_d.key
+  end
+  let cur_scale = "MAJOR"
+  if song_d.scale != none
+    cur_scale = song_d.scale
+  end
+  let scale_opts = []
+  for sn in ctx.scale_names
+    push(scale_opts, {v: sn, label: sn})
+  end
+  let key_sel = ui_sel("cof-select topbar-key-sel", key_opts, cur_key, {
+    "aria-label": "Song Key",
+    title: "Song key (moves all chords and notes)"
+  }, {do: "modulate_key"})
+  let fifth_dn = ui_btn_a("btn sm", "−5th", {title: "Modulate down a fifth"}, {do: "frame_move", dir: "DOWN"})
+  let fifth_up = ui_btn_a("btn sm", "+5th", {title: "Modulate up a fifth"}, {do: "frame_move", dir: "UP"})
+  let scale_sel = ui_sel("cof-select topbar-scale-sel", scale_opts, cur_scale, {
+    "aria-label": "Song Scale",
+    title: "Song scale/mode (moves all chords and notes)"
+  }, {do: "modulate_scale"})
+  let notes_pill = ui_el_a("span", "topbar-scale-notes", {
+    title: ctx.key_names[cur_key] + " " + cur_scale + ": " + ctx.scale_notes_str
+  }, [])
+  notes_pill.txt = ctx.scale_notes_str
+
+  let key_group = ui_el("div", "topbar-key-group", [
+    ui_txt("span", "topbar-lbl", "Key"),
+    key_sel,
+    fifth_dn,
+    fifth_up,
+    ui_txt("span", "topbar-lbl", "Scale"),
+    scale_sel,
+    notes_pill
+  ])
+
+  let undo_btn = ui_btn_a("btn sm", "Undo", {disabled: ctx.can_undo != true}, {do: "undo"})
+  let redo_btn = ui_btn_a("btn sm", "Redo", {disabled: ctx.can_redo != true}, {do: "redo"})
+
+  push(row1_kids, key_group)
+  push(row1_kids, ui_el("div", "topbar-spacer", []))
+  push(row1_kids, undo_btn)
+  push(row1_kids, redo_btn)
+  return ui_el("header", "topbar", row1_kids)
+end
+
+# Home SPL Inspector modal: browse and live-reload any of the SPL libraries generating this page
+def render_home_spl_modal(st, ctx)
+  let insp = st.home_spl
+  if insp == none
+    return none
+  end
+  let lib_opts = [
+    {v: "ui-home", label: "ui-home.spl (Root Home Page & Top/Bottom Chrome)"},
+    {v: "ui-arrange", label: "ui-arrange.spl (Arrange Timeline & Pattern Picker)"},
+    {v: "ui-sound", label: "ui-sound.spl (Redesigned Sound Workstation Tab)"},
+    {v: "ui-voice", label: "ui-voice.spl (Singing Voice & Lyrics Panel)"},
+    {v: "universal-gm", label: "universal-gm.spl (Universal Trained ML GM-128 Instrument)"},
+    {v: "ui-mix", label: "ui-mix.spl (Redesigned Mix Console & DSP-88 Tab)"},
+    {v: "ui-viz", label: "ui-viz.spl (Live SVG Algo, Filter, ADSR & EQ Curves)"},
+    {v: "ui-cof", label: "ui-cof.spl (Circle of Fifths Modal & Sequence Table)"},
+    {v: "ui-cof-wheel", label: "ui-cof-wheel.spl (24-Triad Circle of Fifths SVG Wheel)"},
+    {v: "ui-editors", label: "ui-editors.spl (Note Editor & Sound Editor Modal)"},
+    {v: "ui-guide", label: "ui-guide.spl (516-Genre Step-by-Step Composer Modal)"},
+    {v: "ui-pro", label: "ui-pro.spl (Pro Note-by-Note Motif Composer Modal)"},
+    {v: "ui-transforms", label: "ui-transforms.spl (Transform Automation Lanes Modal)"},
+    {v: "ui-kit", label: "ui-kit.spl (Declarative DOM/SVG UI Kit)"},
+    {v: "pro-compose", label: "pro-compose.spl (Pro Motif -> Transform Song Engine)"},
+    {v: "step-compose", label: "step-compose.spl (516-Genre Composer Engine)"},
+    {v: "transform-lanes", label: "transform-lanes.spl (Automation Lanes Engine)"},
+    {v: "motif-ops", label: "motif-ops.spl (38 Musical Transforms Dispatcher)"},
+    {v: "motif-time", label: "motif-time.spl (Time & Order Transforms)"},
+    {v: "motif-pitch", label: "motif-pitch.spl (Pitch & Shape Transforms)"},
+    {v: "motif-scale", label: "motif-scale.spl (Scale & Chord Coordinates)"}
+  ]
+  let head = ui_el("div", "cof-head", [
+    ui_el("div", "cof-head-left", [
+      ui_txt("span", "cof-title", "Home Page SPL Source"),
+      ui_txt("span", "spl-badge", str(ctx.spl_lib_count) + " SPL LIBS"),
+      ui_txt("span", "cof-meta", str(ctx.spl_runs) + " runs · last render " + str(ctx.spl_last_steps) + " SPL steps")
+    ]),
+    ui_el("div", "cof-head-right", [
+      ui_btn_a("btn sm", "×", {title: "Close (Esc)"}, {do: "close_home_spl"})
+    ])
+  ])
+  let body_kids = [
+    ui_el("div", "tf-spl-bar", [
+      ui_sel("cof-select", lib_opts, insp.lib, {}, {do: "home_spl_select"}),
+      ui_btn("btn sm primary", "▶ Apply SPL Live", {do: "home_spl_apply"}),
+      ui_btn("btn sm", "Restore Disk File", {do: "home_spl_reset"})
+    ]),
+    {
+      t: "textarea",
+      c: "tf-spl-code home-spl-code",
+      a: {spellcheck: "false"},
+      v: str(ctx.home_spl_text),
+      on: {input: {do: "home_spl_edit"}}
+    }
+  ]
+  if insp.err != none and insp.err != ""
+    push(body_kids, ui_txt("div", "tf-spl-err", insp.err))
+  else
+    if insp.msg != none and insp.msg != ""
+      push(body_kids, ui_txt("div", "tf-spl-out", insp.msg))
+    end
+  end
+  return ui_modal("tf-modal", "Home Page SPL Source", {do: "close_home_spl"}, [
+    head,
+    ui_el("div", "tf-body", body_kids),
+    ui_txt("div", "cof-foot", "This entire home page is generated by render_home() in ui/spl/libraries/ui-home.spl. Edit any library and click Apply SPL Live to recompile it in-place.")
+  ])
+end
+
+# Screen Bottom bar: permanent hardware floor with song status, Master Volume, Look switch & SPL Home
+def render_bottom_bar(song_d, st, ctx)
+  let total_bars = 0
+  for sec in song_d.sections
+    let b = 4
+    if sec.bars != none
+      b = sec.bars
+    end
+    let rep = 1
+    if sec.repeat != none
+      rep = sec.repeat
+    end
+    total_bars = total_bars + b * rep
+  end
+  let bpm = 120
+  if song_d.bpm != none
+    bpm = round(song_d.bpm)
+  end
+  let mvol = 85
+  if song_d.master != none
+    mvol = round(clamp(song_d.master, 0, 100))
+  end
+
+  let look_lbl = "Pixel"
+  let look_cls = "btn sm look-btn active"
+  if st.look == "smooth"
+    look_lbl = "Smooth"
+    look_cls = "btn sm look-btn"
+  end
+
+  let vol_group = ui_el("div", "master-vol-group", [
+    ui_infoslider("MASTER", 0, 100, 1, mvol, str(mvol) + "%", {
+      do: "set_master_vol", quiet: true
+    }, {col: "#99ff66", unit: "%", def: 85, cls: "compact master-vol-isl", tip: "Master output volume — drag to adjust"})
+  ])
+
+  let save_lbl = "SAVED"
+  if ctx.save_status != none and ctx.save_status != ""
+    save_lbl = ctx.save_status
+  end
+  let left = ui_el("div", "bottom-left", [
+    ui_txt("span", "bottom-brand", "STELLATE 88"),
+    ui_txt("span", "bottom-stat", str(bpm) + " BPM"),
+    ui_txt("span", "bottom-stat", str(len(song_d.sections)) + " scenes · " + str(total_bars) + " bars"),
+    ui_txt("span", "bottom-saved-pill", save_lbl),
+    ui_btn_a("btn sm", "Save", {title: "Export song as JSON file"}, {do: "export_song_json"}),
+    ui_btn_a("btn sm", "Load", {title: "Load a saved song JSON file"}, {do: "import_song_json"}),
+    ui_btn_a("btn sm", "Demo", {title: "Reset back to the factory Demo song (undoable)"}, {do: "reset_demo_song"})
+  ])
+
+  let right = ui_el("div", "bottom-right", [
+    vol_group,
+    ui_btn_a(look_cls, look_lbl, {title: "Switch between Stellate 88 Pixel hardware look and Smooth look"}, {do: "toggle_look"}),
+    ui_btn_a("btn sm spl-home-btn", "SPL Home", {title: "Inspect or edit the live SPL source generating this home page"}, {do: "open_home_spl"})
+  ])
+
+  return ui_el_a("footer", "screen-bottom", {id: "screen-bottom", role: "contentinfo"}, [left, right])
+end
+
+# Shared full-width bottom keyboard dock (one big keyboard for the active instrument)
+def render_bottom_keyboard(song_d, st, ctx)
+  if len(song_d.tracks) == 0
+    return none
+  end
+  let ti = 0
+  if st.active_track != none
+    ti = clamp(round(st.active_track), 0, len(song_d.tracks) - 1)
+  end
+  let tr = song_d.tracks[ti]
+  let col = ui_track_color(ti)
+  let tr_name = "Track " + str(ti + 1)
+  if tr.name != none and tr.name != ""
+    tr_name = tr.name
+  end
+  let oct = 2
+  if st.kbd_oct != none
+    oct = clamp(round(st.kbd_oct), 1, 3)
+  end
+  let is_open = st.kbd_open != false
+
+  let tr_opts = []
+  for t_i in song_d.tracks as idx
+    let tn = "Track " + str(idx + 1)
+    if t_i.name != none and t_i.name != ""
+      tn = t_i.name
+    end
+    push(tr_opts, {v: idx, label: tn})
+  end
+
+  if not is_open
+    return ui_el_a("section", "bottom-kbd collapsed", {id: "bottom-kbd"}, [
+      ui_el("div", "bkbd-left", [
+        ui_el_s("span", "bkbd-dot", {background: col}, []),
+        ui_txt("span", "bkbd-title", "KEYBOARD · " + tr_name),
+        ui_btn_a("btn xs", "▲ Show Keys", {title: "Expand shared bottom keyboard"}, {do: "toggle_kbd"})
+      ])
+    ])
+  end
+
+  let left = ui_el("div", "bkbd-left", [
+    ui_el_s("div", "bkbd-stripe", {background: col}, []),
+    ui_el("div", "bkbd-ctrl", [
+      ui_el("div", "bkbd-top", [
+        ui_sel("sig-sel", tr_opts, ti, {title: "Instrument played by keyboard"}, {do: "select_active_track_sel"}),
+        ui_btn_a("btn xs", "▾", {title: "Collapse keyboard"}, {do: "toggle_kbd"})
+      ]),
+      ui_el("div", "bkbd-oct-row", [
+        ui_btn_a("btn xs", "−", {title: "Octave down"}, {do: "kbd_oct_delta", delta: -1}),
+        ui_txt("span", "bkbd-oct-lbl", "C" + str(oct) + "–C" + str(oct + 5)),
+        ui_btn_a("btn xs", "+", {title: "Octave up"}, {do: "kbd_oct_delta", delta: 1})
+      ])
+    ])
+  ])
+
+  let keys_area = none
+  if tr.mode == 3
+    let pads = []
+    let pnames = ctx.active_drum_pads
+    if type(pnames) != "list" or len(pnames) == 0
+      pnames = ["KICK", "SNARE", "CLAP", "HAT", "OPEN", "TOM", "RIM", "BELL"]
+    end
+    for pi in range(min(8, len(pnames)))
+      push(pads, ui_btn_a("bkbd-pad", str(pi + 1) + " · " + pnames[pi], {
+        title: "Hit drum pad " + pnames[pi]
+      }, {do: "preview_note", track: ti, pitch: pi, ms: 260}))
+    end
+    keys_area = ui_el("div", "bkbd-pads", pads)
+  else
+    let base_midi = (oct + 1) * 12
+    let k_nodes = []
+    for off in range(61)
+      let midi = base_midi + off
+      let pc = midi % 12
+      let is_blk = pc == 1 or pc == 3 or pc == 6 or pc == 8 or pc == 10
+      let kcls = "bkbd-key white"
+      if is_blk
+        kcls = "bkbd-key black"
+      end
+      let lbl = ""
+      if pc == 0
+        lbl = "C" + str(floor(midi / 12) - 1)
+      end
+      push(k_nodes, ui_btn_a(kcls, lbl, {title: tr_name + " · MIDI " + str(midi)}, {
+        do: "preview_note", track: ti, pitch: midi, ms: 380
+      }))
+    end
+    keys_area = ui_el("div", "bkbd-keys", k_nodes)
+  end
+
+  return ui_el_a("section", "bottom-kbd", {id: "bottom-kbd", "aria-label": "Shared Keyboard"}, [left, keys_area])
+end
+
+# root entry point called by the thin SPL-UI host renderer (ui/spl-ui.js)
+def render_home(song_d, st, ctx)
+  let main_view = render_arrange(song_d, st, ctx)
+  let kbd = render_bottom_keyboard(song_d, st, ctx)
+
+  let kids = [
+    render_topbar(song_d, st, ctx),
+    main_view
+  ]
+  if kbd != none
+    push(kids, kbd)
+  end
+  push(kids, render_bottom_bar(song_d, st, ctx))
+  let tp = render_transition_popover(song_d, st, ctx)
+  if tp != none
+    push(kids, tp)
+  end
+  let cp = render_cell_picker(song_d, st)
+  if cp != none
+    push(kids, cp)
+  end
+  let ne = render_note_editor(song_d, st, ctx)
+  if ne != none
+    push(kids, ne)
+  end
+  let cof = render_cof_modal(song_d, st, ctx)
+  if cof != none
+    push(kids, cof)
+  end
+  let se = render_sound_editor(song_d, st, ctx)
+  if se != none
+    push(kids, se)
+  end
+  let tf_m = render_transforms_modal(song_d, st, ctx)
+  if tf_m != none
+    push(kids, tf_m)
+  end
+  let gm = render_guide_modal(song_d, st, ctx)
+  if gm != none
+    push(kids, gm)
+  end
+  let pm = render_pro_modal(song_d, st, ctx)
+  if pm != none
+    push(kids, pm)
+  end
+  let hs = render_home_spl_modal(st, ctx)
+  if hs != none
+    push(kids, hs)
+  end
+  return {t: "frag", ch: kids}
+end
