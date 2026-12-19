@@ -584,7 +584,10 @@ def render_submix_row(song_d, st, ctx)
   end
   let head = ui_el("div", "lane-head master-mix-head submix-head", [
     ui_el("div", "master-mix-title-row", h_kids),
-    ui_el("div", "master-mix-toggles", [add_btn])
+    ui_el("div", "master-mix-toggles submix-btn-stack", [
+      add_btn,
+      ui_btn_a("btn xs pb-launch-btn", "⚡ Bay", {title: "Open Silicon Motherboard Patchbay"}, {do: "open_patchbay"})
+    ])
   ])
 
   let cards = []
@@ -610,6 +613,7 @@ def render_submix_row(song_d, st, ctx)
       let g_mute = g.mute == true or g.mute == 1
       let g_solo = g.solo == true or g.solo == 1
       let g_out = clamp(_mix_num(g.out, 0), 0, 4)
+      let g_fb = clamp(_mix_num(g.fbLoop, 0), 0, 100)
       let g_sA = 0
       if type(g.sends) == "list" and len(g.sends) > 0 and g.sends[0] != none
         g_sA = clamp(round(g.sends[0]), 0, 100)
@@ -656,7 +660,8 @@ def render_submix_row(song_d, st, ctx)
         ]),
         ui_el("div", "sig-isl-row submix-fx-row", [
           ui_sel("sig-sel sm sub-fx-sel", ins_opts, ins0_type, {title: g_name + " dedicated DSP-88 Insert"}, {do: "sub_ins_type", idx: gi}),
-          ui_infoslider("MIX", 0, 100, 1, ins0_mix, str(ins0_mix) + "%", {do: "sub_ins_mix", idx: gi, quiet: true}, {col: "#cc88ff", unit: "%", def: 100, cls: "n9-mini-isl"})
+          ui_infoslider("MIX", 0, 100, 1, ins0_mix, str(ins0_mix) + "%", {do: "sub_ins_mix", idx: gi, quiet: true}, {col: "#cc88ff", unit: "%", def: 100, cls: "n9-mini-isl"}),
+          ui_infoslider("FB", 0, 100, 1, g_fb, str(g_fb) + "%", {do: "sub_fb_loop", idx: gi, quiet: true, unit: "%"}, {col: "#f472b6", unit: "%", def: 0, cls: "n9-mini-isl", tip: "DC-blocked tanh feedback loop limiter"})
         ])
       ]))
       if gi < ng - 1

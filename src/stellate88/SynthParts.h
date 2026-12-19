@@ -956,7 +956,7 @@ struct DdspExciter : Exciter {
         p[i++] = { "pcmStart", "", 0, 1, &pcmStart };
         p[i++] = { "pcmLoop", "", 0, 1, &pcmLoop };
         p[i++] = { "pcmRev", "", 0, 1, &pcmRev };
-        p[i++] = { "busIn", "", 0, 4, &busIn };
+        p[i++] = { "busIn", "", 0, 12, &busIn };
         p[i++] = { "busFx", "", 0, 1, &busFx };
         p[i++] = { "level", "", 0, 4, &level };
         p[i++] = { "attack", "s", 0.0005, 5.0, &env.attack };

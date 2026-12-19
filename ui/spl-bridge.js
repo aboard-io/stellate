@@ -28,6 +28,8 @@ const LIB_NAMES = [
   'ui-transforms',
   'ui-ops',
   'ui-lanes',
+  'ui-video',
+  'ui-patchbay',
   'ui-arrange',
   'ui-sound',
   'ui-mix',

@@ -548,6 +548,7 @@ Op opFrom(const Json& j) {
     }
     if (o.type == OP_BUILT && j["inst"].isObject()) o.inst = j["inst"].dump(); // (BUILT: the user's own instrument, carried in the song)
     if (o.type == OP_BUILT) o.builtSlots = built::check(built::descOf(o.inst, o.wave)).slots;
+    o.out = std::clamp(inum(j, "out", 0), 0, numGroups);
     return o;
 }
 
@@ -1519,6 +1520,10 @@ Song songFromJson(const Json& j0) {
         tr.baseEq = tr.eq;
         // ---- the MXA-88 desk (section 35): the output (a GROUP), the pre-fader sends, the polarity
         tr.out = std::clamp(inum(tj, "out", 0), 0, numGroups);
+        tr.vecOn = inum(tj, "vecOn", 0) ? 1 : 0;
+        tr.vecX = clampf(num(tj, "vecX", 50), 0, 100);
+        tr.vecY = clampf(num(tj, "vecY", 50), 0, 100);
+        tr.vecOrbit = std::clamp(inum(tj, "vecOrbit", 0), 0, 3);
         for (int k = 0; k < 4; ++k) tr.lossSends[k] = clampf(float(tj["lossSends"][size_t(k)].num(0)), 0, 100) / 100;
         tr.sendPre = 0;
         for (int k = 0; k < numFx; ++k) if (tj["sendPre"][size_t(k)].integer(0)) tr.sendPre |= 1 << k;
@@ -1768,6 +1773,7 @@ Song songFromJson(const Json& j0) {
         g.level = clampf(num(gj, "level", 80), 0, 200);
         g.pan = clampf(num(gj, "pan", 0), -100, 100);
         g.out = std::clamp(inum(gj, "out", 0), 0, numGroups);
+        g.fbLoop = std::clamp(inum(gj, "fbLoop", 0), 0, 100);
         for (int k = 0; k < numFx; ++k) { g.sends[k] = clampf(float(gj["sends"][size_t(k)].num(0)), 0, 100); if (gj["sendPre"][size_t(k)].integer(0)) g.sendPre |= 1 << k; }
         g.mute = inum(gj, "mute", 0) ? 1 : 0;
         g.solo = inum(gj, "solo", 0) ? 1 : 0;

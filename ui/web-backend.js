@@ -83,7 +83,7 @@ async function boot() {
   B.begin('engine', 'ENGINE', { icon: 'bt:engine' });
   const studio=!!document.body?.dataset?.studio;
   const tables = studio ? null : M.tableBytes().catch(() => new ArrayBuffer(0));
-  const [wasm] = await Promise.all([fetch('s88engine.wasm?v=25', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('s88engine.wasm: ' + r.status); return r.arrayBuffer(); }),
+  const [wasm] = await Promise.all([fetch('s88engine.wasm?v=27', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('s88engine.wasm: ' + r.status); return r.arrayBuffer(); }),
     ctx.audioWorklet.addModule('s88engine.js')]);
   B.set('engine', { detail: 'WASM ' + M.bytesText(wasm.byteLength), bytes: wasm.byteLength });
   await ctx.audioWorklet.addModule('clockin.js?1'); // (MIDI clock in, section 60: the worklet reads it)
@@ -427,7 +427,7 @@ async function offline(/** @type {number} */ rate) {
   if (typeof G.S88Engine !== 'function') await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 's88engine.js'; s.onload = res; s.onerror = () => rej(new Error('s88engine.js did not load')); document.body.appendChild(s); });
   const get = (/** @type {string} */ f) => fetch(f).then(r => { if (!r.ok) throw new Error(f + ': ' + r.status); return r.arrayBuffer(); });
   const roms = await (offRoms || (offRoms = Promise.all([
-    wasmBytes || get('s88engine.wasm?v=23'), M.bankIndex('samples.json'), M.libraryBytes().then(lib=>lib.buf),
+    wasmBytes || get('s88engine.wasm?v=27'), M.bankIndex('samples.json'), M.libraryBytes().then(lib=>lib.buf),
     M.bankIndex('tables.json'), M.tableBytes()
   ]))).catch(e => { offRoms = null; throw e; });
   const m = await G.S88Engine({ wasmBinary: roms[0].slice(0), print() {}, printErr() {} });

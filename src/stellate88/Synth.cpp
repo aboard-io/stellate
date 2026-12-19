@@ -281,7 +281,7 @@ static const Word* sungWord(const Song& S, Engine::TrackRt& rt, int t) {
 // a note's own lead (ms before the beat, NoteEv::lead): its leading consonants stretched or squeezed to take that long,
 // so the vowel still lands on the beat (the sequencer starts it that early)
 static void leadInto(Engine::Voice& v, int lead, float rate) {
-    if (lead < 0) return;
+    if (lead < 0 || !v.segs) return;
     int n = 0;
     float ms = 0;
     while (n < v.nsegs && v.segs[n].kind != 'V' && v.segs[n].kind != 'G') ms += v.segs[n++].dur;
@@ -518,7 +518,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     v.graceAt = 0;
     v.choirOp = voiceOp;
     for (int i = 0; i < numOps; ++i) if (isSingingOp(P.ops[size_t(i)]) && v.choirs[i]) *v.choirs[i] = Choir();
-    if (voiceOp >= 0) {
+    if (voiceOp >= 0 && v.segs) {
         v.nsegs = 0;
         const char* word = "ah";
         if (sayAll) {
@@ -559,6 +559,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
 // The segments a note sings: carried (the last word's closing consonants, sung legato into this one), then the word.
 // hold: the last vowel (held for the note's length), else a sound that can be held.
 static void wordInto(Engine::Voice& v, const Seg* carried, int nCarried, const Word* wd) {
+    if (!v.segs) { v.nsegs = 0; v.hold = -1; return; }
     v.nsegs = 0;
     for (int j = 0; j < nCarried && v.nsegs < eng::maxSegs; ++j) v.segs[v.nsegs++] = carried[j];
     if (wd != nullptr) for (const auto& g : wd->segs) if (v.nsegs < eng::maxSegs) v.segs[v.nsegs++] = g;
@@ -601,7 +602,7 @@ void Engine::retarget(Voice& v, int note, int vel, const Patch& P, int flags, bo
     for (PathRt& r : v.path) if (r.rel) { r.rel = false; } // (a path let go and held again: on as if held)
     if (v.mmg.rel) { const float o = v.mmg.out; v.mmg = MsegRt(); v.mmg.from = v.mmg.raw = v.mmg.out = o; }
     v.graceAt = 0;
-    if (v.spOn) { // the next word, sung straight on from this one (legato: one breath, the tract gliding)
+    if (v.spOn && v.segs) { // the next word, sung straight on from this one (legato: one breath, the tract gliding)
         {
             const Word* wd = sungWord(cur->song, rt, v.t);
             const bool melisma = wd == nullptr || wd->kind == 1;
@@ -956,6 +957,22 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
         }
         opPan[k] = clampf(o.pan / 64 + pan + v.panOff, -1, 1);
     }
+    // 4-Corner Vector XY Pad across INST 1–4: bilinearly morph active operator levels in real time
+    {
+        const Track& vTr = cur->song.tracks[size_t(v.t)];
+        if (vTr.vecOn) {
+            const float vx = clampf(vTr.vecX / 100.f, 0.f, 1.f);
+            const float vy = clampf(vTr.vecY / 100.f, 0.f, 1.f);
+            const float cw[4] = { (1.f - vx) * (1.f - vy), vx * (1.f - vy), (1.f - vx) * vy, vx * vy };
+            float wSum = 0.f;
+            int nAct = 0;
+            for (int k = 0; k < 4; ++k) if (P.ops[size_t(k)].type != OP_OFF) { wSum += cw[k]; ++nAct; }
+            if (nAct >= 2 && wSum > 1e-4f) {
+                const float norm = 1.f / wSum;
+                for (int k = 0; k < 4; ++k) if (P.ops[size_t(k)].type != OP_OFF) opLv[k] *= cw[k] * norm * 1.45f;
+            }
+        }
+    }
     if (!alive) { v.on = false; return false; }
     if (v.fresh) { // SAMPLE START routes move the start point of a new note
         v.fresh = false;
@@ -1028,7 +1045,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
             st.speechF2 = g0.f2;
             ch.areaNow(0, st.speechArea, st.speechVelum);
             st.speechVoice = g0.now.av;
-            const Seg& sg = v.segs[std::clamp(ch.segIndex(), 0, std::max(0, v.nsegs - 1))];
+            const Seg& sg = v.segs ? v.segs[std::clamp(ch.segIndex(), 0, std::max(0, v.nsegs - 1))] : rt.lastVowel;
             std::memcpy(st.speechK, sg.k, sizeof st.speechK);
             singer = clampf((g0.f1 - 250) / 500, 0, 1) * 2 - 1;
         }
@@ -1432,9 +1449,21 @@ float Engine::voiceSamples(Voice& v, const VoiceBlock& blk, int i) {
             s.o1 = mono / float(nu);
             outv[k] = outm * 2.2f;
             if (A.out[k] && !(console && chipOp[k])) {
-                if (isSingingOp(o)) { const float pp = opPan[k]; if (ring) { sumL *= ringIn; sumR *= ringIn; } L += sumL * lv2 * (1 - pp); R += sumR * lv2 * (1 + pp); }
-                else if (nu > 1) { L += sumL / float(nu) * lv2; R += sumR / float(nu) * lv2; }
-                else { const float pp = opPan[k]; L += outm * (1 - pp); R += outm * (1 + pp); }
+                float ol = 0.f, or_ = 0.f;
+                if (isSingingOp(o)) { const float pp = opPan[k]; if (ring) { sumL *= ringIn; sumR *= ringIn; } ol = sumL * lv2 * (1 - pp); or_ = sumR * lv2 * (1 + pp); }
+                else if (nu > 1) { ol = sumL / float(nu) * lv2; or_ = sumR / float(nu) * lv2; }
+                else { const float pp = opPan[k]; ol = outm * (1 - pp); or_ = outm * (1 + pp); }
+                // Per-Instance Split Routing: route individual INST 1–4 directly to a dedicated Submix DSP-88 card!
+                if (o.out > 0 && o.out <= cur->song.nGroups && voiceOut == nullptr && !groupBuf.empty()) {
+                    const float sg = vlev * 0.3f * (v.fadeStep > 0 ? v.fade : 1.f);
+                    float* gL = &groupBuf[size_t((o.out - 1) * 2 * maxBlock)];
+                    const int gix = i + j;
+                    gL[gix] += ol * sg;
+                    gL[gix + maxBlock] += or_ * sg;
+                } else {
+                    L += ol;
+                    R += or_;
+                }
             }
         }
         if (onBus) { // (63.1: on the CONSOLE bus, its DACs' inputs there, at the voice's level; Engine::consoleBus mixes them)

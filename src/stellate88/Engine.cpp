@@ -74,7 +74,10 @@ void Engine::prepare(double rate, int block) {
     remixer.prepare(sr);
     // ---- the MXA-88 desk (section 35)
     groupBuf.assign(size_t(numGroups * 2 * maxBlock), 0.f);
-    subTapBuf.assign(size_t(numGroups * maxBlock), 0.f);
+    subTapBuf.assign(size_t((numGroups + numTracks) * maxBlock), 0.f);
+    for (auto& d : subFbDc) d[0] = d[1] = 0.f;
+    busChBuf.assign(size_t(numTracks * 2048), 0.f);
+    for (int t = 0; t < numTracks; ++t) { busChWp[t] = 0; busChPh[t][0] = 0.0; busChPh[t][1] = 0.3333; busChPh[t][2] = 0.6667; }
     padBuf.assign(size_t(numTracks * 8 * 2 * maxBlock), 0.f);
     keyBuf.assign(size_t(numTracks * maxBlock), 0.f);
     keyPadBuf.assign(size_t(numTracks * 8 * maxBlock), 0.f);
@@ -177,8 +180,10 @@ void Engine::setSnapshot(std::unique_ptr<Snapshot> s) {
                     if (!(opMask & (1u << k))) continue;
                     Voice& v0 = voices[size_t(t * numVoices + vi)];
                     if (!v0.choirs[k]) { auto c = std::make_unique<Choir>(); v0.choirs[k] = c.get(); choirOwned.push_back(std::move(c)); }
+                    if (!v0.segs) { auto sa = std::make_unique<Seg[]>(eng::maxSegs); v0.segs = sa.get(); segsOwned.push_back(std::move(sa)); }
                     Voice& v1 = voiceAt(t, numVoices + vi);
                     if (!v1.choirs[k]) { auto c = std::make_unique<Choir>(); v1.choirs[k] = c.get(); choirOwned.push_back(std::move(c)); }
+                    if (!v1.segs) { auto sa = std::make_unique<Seg[]>(eng::maxSegs); v1.segs = sa.get(); segsOwned.push_back(std::move(sa)); }
                 }
             }
         }
@@ -579,6 +584,7 @@ void Engine::steal(Voice& v) {
     gs[g].held = false;
     for (auto& s : gs[g].ops) s.live = nullptr; // (52, LIVE: the machine stays the voice's; its ghost fades on the print)
     for (auto& c : gs[g].choirs) c = nullptr;   // (Choir pointer belongs to the voice slot, never shared with ghost)
+    gs[g].segs = nullptr;                       // (Seg buffer belongs to the voice slot, never shared with ghost)
     v.flt.reset();
     for (auto& s : v.sat) s.reset();
 }

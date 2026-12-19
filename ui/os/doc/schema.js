@@ -86,6 +86,7 @@ function build(M) {
     // BUILT (docs/INSTRUMENT.md 11): the user's own instrument, its description as design.instrument gave it (the engine
     // checks it, Instrument.h); none: the shipped one its wave picks
     inst: nul(obj({}, { open: true })),
+    out: int(0, M.MAX_GROUPS || 4, 0), // Per-Instance Split Routing: 0=parent track, 1..4=SUB 1–4
   });
   // the music driver (section 24): a row lasts t ticks; c 0 a value, 1 LOOP to row v, 2 END; m, v, f, r by the table
   // (ARP: m 0 semitones, 1 a note; WAVE: v the wave or -1, f SYNC 1 RING 2 TEST 4 MUTE 8; PULSE and FILTER: m 0 SET, 1 ADD a tick; r resonance)
@@ -189,14 +190,15 @@ function build(M) {
     // ---- the MXA-88 desk (section 35): where the strip goes (0 the master, n GROUP n), the sends taken before the fader,
     // the polarity inverted
     lossSends: arr(num(0, 100, 0), 4, 4),
-    out: int(0, M.MAX_GROUPS || 2, 0), sendPre: arr(bit(0), 3, 3), phase: bit(0),
+    out: int(0, M.MAX_GROUPS || 4, 0), sendPre: arr(bit(0), 3, 3), phase: bit(0),
+    vecOn: bit(0), vecX: num(0, 100, 50), vecY: num(0, 100, 50), vecOrbit: int(0, 3, 0),
     vid: int(0, 4, 0), // the VSE-88 channel this track's notes play (43.4; 0: none)
     // an AUDIO track's clips (section 44.1): a take (media, by id) placed at a sixteenth, trimmed, looped, faded
     clips: arr(obj({ media: int(1, 0x7FFFFFFF, 1), at: num(0, 1 << 20, 0), from: int(0, 0x7FFFFFFF, 0), len: int(0, 0x7FFFFFFF, 0), loops: int(1, 64, 1),
       fadeIn: int(0, 0x7FFFFFFF, 0), fadeOut: int(0, 0x7FFFFFFF, 0), gain: num(-60, 24, 0), lock: bit(1), bpm: num(20, 300, 120) }, { req: ['media'] }), 0, 256),
   }, { req: ['name', 'mode', 'patterns'] });
   // ---- the MXA-88 desk (section 35): a GROUP bus, a strip of its own: inserts, EQ, level, pan, sends, mute, solo
-  S.group = obj({ name: str(16, 'GROUP'), level: num(0, 100, 80), pan: num(-100, 100, 0), out: int(0, M.MAX_GROUPS || 4, 0), sends: arr(num(0, 100, 0), 3, 3), sendPre: arr(bit(0), 3, 3),
+  S.group = obj({ name: str(16, 'GROUP'), level: num(0, 100, 80), pan: num(-100, 100, 0), out: int(0, M.MAX_GROUPS || 4, 0), fbLoop: int(0, 100, 0), sends: arr(num(0, 100, 0), 3, 3), sendPre: arr(bit(0), 3, 3),
     mute: bit(0), solo: bit(0), inserts: arr(insert, 0, 3), eq: eqS }, { req: ['name'] });
   // a track's padMute, padSolo: a DRUMS track's pads muted and soloed live (bit n: pad n; a solo plays only its pads)
   // a scene: which pattern each track plays (-1: it rests), and the pads it drops on each drum track (padMute); a section: a scene placed in the song for some bars

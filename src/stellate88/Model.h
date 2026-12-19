@@ -338,6 +338,7 @@ struct Op {
     std::shared_ptr<built::Pool> built;
     int builtSlots = 0;
     int builtVoxMask = 0; // bit 0: Neural9 Core A is VOX (7), bit 1: Core B is VOX (7)
+    int out = 0;          // 0 = parent track strip, 1..numGroups = split directly to Submix Chip SUB 1–4
 };
 inline bool isSingingOp(const Op& o) { return o.type == OP_VOICE || (o.type == OP_BUILT && o.builtVoxMask != 0); }
 // what a new operator of a type starts with, over Op's defaults (pos, wave and so on)
@@ -668,6 +669,9 @@ struct Track {
     // before the fader (bit k: send k pre-fader; it still follows the mute), and the polarity (1: inverted, at the input)
     float lossSends[4] = {};
     int out = 0, sendPre = 0, phase = 0;
+    // ---- Neural9 4-Corner Vector XY Pad across INST 1–4 (0=off, 1=on; X/Y 0..100; Orbit 0=off,1=circ,2=fig8,3=sweep)
+    int vecOn = 0, vecOrbit = 0;
+    float vecX = 50, vecY = 50;
     // a DRUMS track's pads muted and soloed live (bit n: pad n); solo means only those pads play. Not on other tracks
     int padMute = 0, padSolo = 0;
     std::vector<Pattern> patterns;
@@ -829,6 +833,7 @@ struct GroupBus {
     std::string name;
     float level = 80, pan = 0;
     int out = 0; // 0 = MASTER, 1..numGroups = cascade to higher Submix Chip (acyclic: out > g+1)
+    int fbLoop = 0; // 0..100: DC-blocked + tanh soft-limited feedback tap drive for cybernetic Neural9 loops
     float sends[numFx] = {};
     int sendPre = 0, mute = 0, solo = 0;
     std::array<InsertSlot, maxInserts> inserts;

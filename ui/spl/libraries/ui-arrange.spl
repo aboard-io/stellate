@@ -8,6 +8,7 @@ use "ui-sound"
 use "ui-mix"
 use "ui-lanes"
 use "ui-ops"
+use "ui-video"
 
 def _row_view(st, ti)
   if st != none and st.row_views != none
@@ -321,9 +322,15 @@ def render_arrange(song_d, st, ctx)
   # 4. Permanent Transitions Row
   let trans_row = render_transitions_row(song_d, st, ctx, bar_w)
 
+  # 4.5. Collapsible Multi-Layer Video Track Editor (above all audio tracks)
+  let vid_track = render_video_track_rows(song_d, st, ctx, bar_w, display_bars)
+
   # 5. Track Rows (persistent left instrument column across Arrange / Sound / Mix)
   # Bars, Scenes, Chords, Transitions are ALWAYS at top; Master & FX Mix row is ALWAYS at bottom.
   let rows = [ruler_row, scene_row, chord_row, trans_row]
+  if vid_track != none
+    push(rows, vid_track)
+  end
   for tr in song_d.tracks as ti
     let rv = _row_view(st, ti)
     let col = ui_track_color(ti)

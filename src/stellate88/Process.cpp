@@ -31,7 +31,8 @@ port::PcmView pcmBridgeGet(int idx) {
     return v;
 }
 const float* busTapPtr(int busIdx) {
-    if (!g_subTap || busIdx < 0 || busIdx >= numGroups || g_subTapStride <= 0) return nullptr;
+    // 0..numGroups-1 = SUB 1..4, numGroups..numGroups+numTracks-1 = Track T1..T8 direct sidechain tap
+    if (!g_subTap || busIdx < 0 || busIdx >= (numGroups + numTracks) || g_subTapStride <= 0) return nullptr;
     return g_subTap + size_t(busIdx * g_subTapStride);
 }
 int busTapPos() { return g_blockSample; }
@@ -684,6 +685,48 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             st.eqNow[t][0] = e.low; st.eqNow[t][1] = e.mid; st.eqNow[t][2] = e.midF; st.eqNow[t][3] = e.high;
         }
         if (pdc.on) if (PdcLine* l = pdcTrack[t].get()) l->run(aL[t], aR[t], n, pdc.trackComp[t]); // (PDC: in time with the others)
+        // Shared Track-Bus Stereo Chorus (BFX mode): runs ONCE per track instead of 32x per voice!
+        if (!busChBuf.empty()) {
+            bool hasBfx = false;
+            const Patch& pNow = tr.sound(rt.snd);
+            for (int k = 0; k < numOps; ++k) {
+                const Op& op = pNow.ops[size_t(k)];
+                if (op.type == OP_BUILT && op.inst.find("\"busFx\":1") != std::string::npos) { hasBfx = true; break; }
+            }
+            if (hasBfx) {
+                float* ring = &busChBuf[size_t(t * 2048)];
+                int wp = busChWp[t];
+                const double dInc = 0.72 / std::max(8000.0, sr);
+                const float wet = 0.34f, dry = 0.86f;
+                for (int i = 0; i < n; ++i) {
+                    const float mono = 0.5f * (aL[t][i] + aR[t][i]);
+                    ring[wp & 2047] = mono;
+                    float wL = 0.f, wR = 0.f;
+                    for (int h = 0; h < 3; ++h) {
+                        busChPh[t][h] += dInc * (1.0 + 0.17 * h);
+                        if (busChPh[t][h] >= 1.0) busChPh[t][h] -= 1.0;
+                        const float d = float(280.0 + 170.0 * std::sin(busChPh[t][h] * 6.283185307));
+                        const int di = int(d);
+                        const float fr = d - float(di);
+                        const float s0 = ring[(wp - di) & 2047];
+                        const float s1 = ring[(wp - di - 1) & 2047];
+                        const float sv = s0 + (s1 - s0) * fr;
+                        if (h == 0) wL += sv * 0.65f;
+                        else if (h == 1) wR += sv * 0.65f;
+                        else { wL += sv * 0.35f; wR += sv * 0.35f; }
+                    }
+                    aL[t][i] = aL[t][i] * dry + wL * wet;
+                    aR[t][i] = aR[t][i] * dry + wR * wet;
+                    wp = (wp + 1) & 2047;
+                }
+                busChWp[t] = wp;
+            }
+        }
+        // Record direct Track-to-Track mono sidechain tap (indices numGroups + t -> busIn = 5..12)
+        if (!subTapBuf.empty()) {
+            float* ttap = &subTapBuf[size_t((numGroups + t) * maxBlock)];
+            for (int i = 0; i < n; ++i) ttap[i] = 0.5f * (aL[t][i] + aR[t][i]);
+        }
         aGain[t] = aMuted[t] ? 0.f : clampf(tr.level, 0, 200) / 100;
         aDrive[t] = rt.lane[LD_DRIVE] >= 0 ? rt.lane[LD_DRIVE] : tr.patch.drive; // a lane sets it (Synth.cpp)
         aRes[t] = rt.lane[LD_RES] >= 0 ? rt.lane[LD_RES] : tr.patch.res;
@@ -791,9 +834,25 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         st.mix.groupGr[g] = gr;
         groupEqs[g].process(G.eq, gL, gR, n);
         // Tap post-EQ / pre-mute mono audio for Neural9 BUS IN coupling on next block (1-block latency, zero deadlock!)
+        // When fbLoop > 0, apply 1-pole DC blocker + soft tanh limiter for bounded cybernetic feedback loops!
         if (!subTapBuf.empty()) {
             float* tap = &subTapBuf[size_t(g * maxBlock)];
-            for (int i = 0; i < n; ++i) tap[i] = 0.5f * (gL[i] + gR[i]);
+            if (G.fbLoop > 0) {
+                const float drive = 0.65f + (float(G.fbLoop) / 100.f) * 2.2f;
+                const float trimFb = 0.4f + (float(G.fbLoop) / 100.f) * 0.58f;
+                float x1 = subFbDc[g][0], y1 = subFbDc[g][1];
+                for (int i = 0; i < n; ++i) {
+                    const float x = 0.5f * (gL[i] + gR[i]);
+                    const float dc = x - x1 + 0.995f * y1;
+                    x1 = x;
+                    y1 = std::fabs(dc) < 1e-20f ? 0.f : dc;
+                    tap[i] = std::tanh(y1 * drive) * trimFb;
+                }
+                subFbDc[g][0] = x1;
+                subFbDc[g][1] = y1;
+            } else {
+                for (int i = 0; i < n; ++i) tap[i] = 0.5f * (gL[i] + gR[i]);
+            }
         }
         if (pdc.on) if (PdcLine* l = pdcGroup[g].get()) l->run(gL, gR, n, pdc.groupComp[g]);
         float gs[numFx];

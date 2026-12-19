@@ -1,0 +1,714 @@
+# UI-VIDEO: Collapsible multi-layer Video Track Editor positioned above the audio tracks.
+# Supports video scenes aligned to the bar timeline, 4 composited layers (L1 TOP .. L4 BG),
+# interactive stage preview with direct drag/scale, object creation/editing, and 21 fades & wipes.
+use "ui-kit"
+
+def _vid_num(v, def_v)
+  if v == none
+    return def_v
+  end
+  return round(v)
+end
+
+def _vid_trans_icon(mode)
+  let icons = {
+    "CUT": "┃",
+    "CROSSFADE": "◐",
+    "DIP BLACK": "●",
+    "DIP WHITE": "○",
+    "WIPE L": "◧",
+    "WIPE R": "◨",
+    "WIPE U": "⬒",
+    "WIPE D": "⬓",
+    "WIPE DIAG": "◩",
+    "IRIS IN": "◎",
+    "IRIS OUT": "◉",
+    "DIAMOND": "◆",
+    "CLOCK": "◔",
+    "BARN DOOR": "⫶",
+    "BLINDS H": "☰",
+    "BLINDS V": "|||",
+    "CHECKER": "▦",
+    "STAR": "★",
+    "SPIRAL": "◌",
+    "SLIDE L": "⇇",
+    "ZOOM": "⊕"
+  }
+  if has(icons, mode)
+    return icons[mode]
+  end
+  return "◐"
+end
+
+def _vid_kind_icon(k)
+  let m = {
+    "VSE": "◈",
+    "TEXT": "T",
+    "BOX": "■",
+    "CIRCLE": "●",
+    "RING": "◯",
+    "STAR": "★",
+    "POLY": "⬡",
+    "LINE": "╱",
+    "CUBE3D": "⬡",
+    "TORUS3D": "◎",
+    "SPHERE3D": "◉",
+    "PYRAMID3D": "▲",
+    "WAVE": "∿",
+    "BARSEQ": "▂▆",
+    "PHOTO": "▣"
+  }
+  if has(m, k)
+    return m[k]
+  end
+  return "■"
+end
+
+def _vid_find_obj(sc, oid)
+  if sc == none or type(sc.objects) != "list" or oid == none or oid == ""
+    return none
+  end
+  for o in sc.objects
+    if o != none and o.id == oid
+      return o
+    end
+  end
+  return none
+end
+
+def _vid_swatch_row(colors, cur_col, act_base)
+  let kids = []
+  for c in colors
+    let cls = "vid-swatch"
+    if upper(str(cur_col)) == upper(str(c))
+      cls = "vid-swatch active"
+    end
+    let act = {do: act_base.do, color: c}
+    if act_base.scene != none
+      act.scene = act_base.scene
+    end
+    if act_base.obj != none
+      act.obj = act_base.obj
+    end
+    push(kids, {
+      t: "button",
+      c: cls,
+      s: {background: c},
+      a: {type: "button", title: c, "aria-label": "Color " + c},
+      on: {click: act}
+    })
+  end
+  return ui_el("div", "vid-swatches", kids)
+end
+
+def _vid_pose_isl(lbl, lo, hi, stp, val, unit, oid, pose_key, fld, col, def_v)
+  let txt = str(round(val)) + unit
+  return ui_infoslider(lbl, lo, hi, stp, val, txt, {
+    do: "vid_obj_pose_field", obj: oid, pose: pose_key, field: fld, quiet: true, unit: unit
+  }, {col: col, unit: unit, def: def_v, cls: "n9-mini-isl"})
+end
+
+def _vid_obj_inspector(sc, si, obj, st, ctx)
+  if obj == none
+    return ui_el("div", "vid-insp-empty", [
+      ui_txt("span", "sig-meta", "Select an object on a layer or click a shape/synth button to add one.")
+    ])
+  end
+  let oid = obj.id
+  let pmode = "start"
+  if st.vid_pose_mode == "end"
+    pmode = "end"
+  end
+  let pose = obj.start
+  if pmode == "end" and obj.end != none
+    pose = obj.end
+  end
+  if pose == none
+    pose = {x: 50, y: 50, w: 40, h: 40, scale: 100, rot: 0, rx: 18, ry: 0, opacity: 100}
+  end
+  let col = obj.color
+  if col == none or col == ""
+    col = "#55ddff"
+  end
+
+  let layer_opts = [
+    {v: 0, label: "L1 TOP"},
+    {v: 1, label: "L2 OBJ"},
+    {v: 2, label: "L3 MID"},
+    {v: 3, label: "L4 BG"}
+  ]
+  let blend_opts = [
+    {v: "NORMAL", label: "NORM"},
+    {v: "ADD", label: "ADD"},
+    {v: "SCREEN", label: "SCRN"},
+    {v: "MULTIPLY", label: "MULT"},
+    {v: "DIFFERENCE", label: "DIFF"}
+  ]
+  let style_opts = [
+    {v: "FILL", label: "FILL"},
+    {v: "OUTLINE", label: "LINE"},
+    {v: "NEON", label: "NEON"},
+    {v: "WIRE", label: "WIRE"}
+  ]
+  let react_opts = [
+    {v: "OFF", label: "REACT: OFF"},
+    {v: "SCALE", label: "SCALE"},
+    {v: "GLOW", label: "GLOW"},
+    {v: "SPIN", label: "SPIN"},
+    {v: "OPAC", label: "OPAC"}
+  ]
+  let ease_opts = [
+    {v: "LINEAR", label: "LINEAR"},
+    {v: "EASE IN", label: "EASE IN"},
+    {v: "EASE OUT", label: "EASE OUT"},
+    {v: "SMOOTH", label: "SMOOTH"},
+    {v: "BOUNCE", label: "BOUNCE"},
+    {v: "STEP", label: "STEP"}
+  ]
+  let wipe_opts = [
+    {v: "NONE", label: "WIPE: OFF"},
+    {v: "LEFT", label: "LEFT"},
+    {v: "RIGHT", label: "RIGHT"},
+    {v: "UP", label: "UP"},
+    {v: "DOWN", label: "DOWN"},
+    {v: "IRIS", label: "IRIS"},
+    {v: "BLINDS", label: "BLINDS"}
+  ]
+
+  let name_inp = {
+    t: "input",
+    c: "vid-text-inp",
+    a: {type: "text", maxlength: "24", "aria-label": "Object name"},
+    v: str(obj.name),
+    on: {change: {do: "vid_obj_field", obj: oid, field: "name"}}
+  }
+
+  let s_btn_cls = "vid-seg-btn"
+  let e_btn_cls = "vid-seg-btn"
+  if pmode == "start"
+    s_btn_cls = s_btn_cls + " active"
+  else
+    e_btn_cls = e_btn_cls + " active"
+  end
+
+  let top_row = ui_el("div", "vid-insp-row", [
+    name_inp,
+    ui_sel("sig-sel sm", layer_opts, obj.layer, {title: "Layer assignment"}, {do: "vid_obj_field", obj: oid, field: "layer", num: true}),
+    ui_sel("sig-sel sm", blend_opts, obj.blend, {title: "Blend mode"}, {do: "vid_obj_field", obj: oid, field: "blend"}),
+    ui_sel("sig-sel sm", style_opts, obj.style, {title: "Drawing style"}, {do: "vid_obj_field", obj: oid, field: "style"}),
+    ui_sel("sig-sel sm", react_opts, obj.react, {title: "Audio reactivity"}, {do: "vid_obj_field", obj: oid, field: "react"})
+  ])
+
+  let pose_bar = ui_el("div", "vid-insp-row", [
+    ui_el("div", "vid-seg-grp", [
+      ui_btn_a(s_btn_cls, "START", {title: "Edit Start keyframe pose"}, {do: "vid_set_pose_mode", mode: "start"}),
+      ui_btn_a(e_btn_cls, "END", {title: "Edit End keyframe pose"}, {do: "vid_set_pose_mode", mode: "end"})
+    ]),
+    ui_btn_a("btn xs", "S→E", {title: "Copy Start pose to End pose"}, {do: "vid_copy_pose", obj: oid}),
+    ui_sel("sig-sel sm", ease_opts, obj.ease, {title: "Animation easing"}, {do: "vid_obj_field", obj: oid, field: "ease"}),
+    ui_sel("sig-sel sm", wipe_opts, obj.wipeIn, {title: "Per-object wipe in"}, {do: "vid_obj_field", obj: oid, field: "wipeIn"})
+  ])
+
+  let grid1 = ui_el("div", "vid-isl-grid5", [
+    _vid_pose_isl("X", 0, 100, 1, pose.x, "%", oid, pmode, "x", "#38bdf8", 50),
+    _vid_pose_isl("Y", 0, 100, 1, pose.y, "%", oid, pmode, "y", "#38bdf8", 50),
+    _vid_pose_isl("SCALE", 10, 300, 1, pose.scale, "%", oid, pmode, "scale", "#a78bfa", 100),
+    _vid_pose_isl("ROT", -360, 360, 1, pose.rot, "°", oid, pmode, "rot", "#ffbb22", 0),
+    _vid_pose_isl("OPAC", 0, 100, 1, pose.opacity, "%", oid, pmode, "opacity", "#99ff66", 100)
+  ])
+  let grid2 = ui_el("div", "vid-isl-grid4", [
+    _vid_pose_isl("W", 5, 160, 1, pose.w, "%", oid, pmode, "w", "#60a5fa", 42),
+    _vid_pose_isl("H", 5, 160, 1, pose.h, "%", oid, pmode, "h", "#60a5fa", 42),
+    ui_infoslider("FADE IN", 0, 16, 0.5, obj.fadeIn, str(obj.fadeIn) + "b", {do: "vid_obj_field", obj: oid, field: "fadeIn", quiet: true, num: true, unit: "b"}, {col: "#f472b6", unit: "b", def: 0, cls: "n9-mini-isl"}),
+    ui_infoslider("FADE OUT", 0, 16, 0.5, obj.fadeOut, str(obj.fadeOut) + "b", {do: "vid_obj_field", obj: oid, field: "fadeOut", quiet: true, num: true, unit: "b"}, {col: "#f472b6", unit: "b", def: 0, cls: "n9-mini-isl"})
+  ])
+
+  let kids = [top_row, pose_bar, grid1, grid2]
+
+  # Kind-specific controls
+  if obj.kind == "VSE"
+    let g_opts = []
+    for gn in ["BARS", "PLASMA", "CYCLE", "TUNNEL", "STARS", "NOISE", "CUBE", "WORDS", "CLIP", "GRID", "SWOOP", "GLOBE", "FLARE", "LASER", "USER"]
+      push(g_opts, {v: gn, label: gn})
+    end
+    push(kids, ui_el("div", "vid-insp-row vid-kind-row", [
+      ui_txt("span", "vid-mini-lbl", "VSE GEN"),
+      ui_sel("sig-sel sm", g_opts, obj.gen, {title: "VSE-88 hardware generator"}, {do: "vid_obj_field", obj: oid, field: "gen"}),
+      ui_infoslider("SPEED", 0, 255, 1, obj.speed, str(round(obj.speed)), {do: "vid_obj_field", obj: oid, field: "speed", quiet: true, num: true}, {col: "#38bdf8", def: 64, cls: "n9-mini-isl"})
+    ]))
+  end
+
+  if obj.kind == "TEXT"
+    let f_opts = []
+    for fn in ["SANS", "WIDE", "SERIF", "MONO", "TECH", "STENCIL", "ROUND"]
+      push(f_opts, {v: fn, label: fn})
+    end
+    let l_opts = []
+    for ln in ["CHROME", "NEON", "SOLID", "SHADOW", "OUTLINE"]
+      push(l_opts, {v: ln, label: ln})
+    end
+    let txt_inp = {
+      t: "input",
+      c: "vid-text-inp wide",
+      a: {type: "text", maxlength: "48", placeholder: "Title text…"},
+      v: str(obj.text),
+      on: {input: {do: "vid_obj_field", obj: oid, field: "text"}}
+    }
+    push(kids, ui_el("div", "vid-insp-row vid-kind-row", [
+      txt_inp,
+      ui_sel("sig-sel sm", f_opts, obj.font, {title: "Font face"}, {do: "vid_obj_field", obj: oid, field: "font"}),
+      ui_sel("sig-sel sm", l_opts, obj.look, {title: "Text look"}, {do: "vid_obj_field", obj: oid, field: "look"})
+    ]))
+  end
+
+  if obj.kind == "PHOTO"
+    let ph_opts = []
+    if type(ctx.vid_photos) == "list"
+      for ph in ctx.vid_photos
+        push(ph_opts, {v: ph.file, label: ph.name})
+      end
+    end
+    if len(ph_opts) == 0
+      push(ph_opts, {v: "city-at-night.png", label: "City at Night"})
+    end
+    push(kids, ui_el("div", "vid-insp-row vid-kind-row", [
+      ui_txt("span", "vid-mini-lbl", "PHOTO"),
+      ui_sel("sig-sel sm", ph_opts, obj.photo, {title: "Built-in photo"}, {do: "vid_obj_field", obj: oid, field: "photo"}),
+      ui_btn_a("btn xs", "+ Import…", {title: "Import local image onto this layer"}, {do: "vid_import_photo", obj: oid})
+    ]))
+  end
+
+  if obj.kind == "CUBE3D" or obj.kind == "TORUS3D" or obj.kind == "SPHERE3D" or obj.kind == "PYRAMID3D"
+    push(kids, ui_el("div", "vid-insp-row vid-kind-row", [
+      ui_txt("span", "vid-mini-lbl", "3D TILT"),
+      _vid_pose_isl("ROT X", -360, 360, 1, pose.rx, "°", oid, pmode, "rx", "#ffbb22", 18),
+      _vid_pose_isl("ROT Y", -360, 360, 1, pose.ry, "°", oid, pmode, "ry", "#ffbb22", 0)
+    ]))
+  end
+
+  let swatches = ["#ffffff", "#55ddff", "#ffbb22", "#ff44aa", "#99ff66", "#a78bfa", "#ff6644", "#38bdf8", "#f43f5e", "#0a0f1f"]
+  push(kids, ui_el("div", "vid-insp-row", [
+    ui_txt("span", "vid-mini-lbl", "COLOR"),
+    _vid_swatch_row(swatches, col, {do: "vid_obj_color", obj: oid})
+  ]))
+
+  return ui_el("div", "vid-insp-body", kids)
+end
+
+def _vid_trans_inspector(proj, sc, si, st, ctx)
+  let tr = sc.trans
+  if tr == none
+    tr = {mode: "CUT", beats: 2, soft: 24, border: 2, bcol: "#55ddff", angle: 35, rev: false}
+  end
+  let prev_lbl = "START"
+  if si > 0 and si - 1 < len(proj.scenes)
+    prev_lbl = proj.scenes[si - 1].name
+  end
+  let rev_cls = "btn xs"
+  if tr.rev == true
+    rev_cls = "btn xs active"
+  end
+  let head_row = ui_el("div", "vid-insp-row", [
+    ui_txt("span", "vid-trans-title", prev_lbl + "  →  " + sc.name),
+    ui_btn_a("btn xs primary", "▶ Preview", {title: "Animate incoming transition wipe/fade"}, {do: "vid_preview_trans", scene: si}),
+    ui_btn_a(rev_cls, "REV", {title: "Reverse wipe direction"}, {do: "vid_trans_rev", scene: si})
+  ])
+
+  let mode_btns = []
+  let modes = ctx.vid_trans_modes
+  if type(modes) == "list"
+    for tm in modes
+      let mcls = "vid-trans-chip"
+      if tr.mode == tm.id
+        mcls = "vid-trans-chip active"
+      end
+      push(mode_btns, ui_btn_a(mcls, tm.icon + " " + tm.label, {title: tm.cat + " · " + tm.label}, {do: "vid_trans_mode", scene: si, mode: tm.id}))
+    end
+  end
+
+  let isl_row = ui_el("div", "vid-isl-grid4", [
+    ui_infoslider("BEATS", 0.5, 16, 0.5, tr.beats, str(tr.beats) + "b", {do: "vid_trans_field", scene: si, field: "beats", quiet: true, unit: "b"}, {col: "#38bdf8", unit: "b", def: 2, cls: "n9-mini-isl"}),
+    ui_infoslider("SOFT", 0, 100, 1, tr.soft, str(round(tr.soft)) + "%", {do: "vid_trans_field", scene: si, field: "soft", quiet: true, unit: "%"}, {col: "#a78bfa", unit: "%", def: 24, cls: "n9-mini-isl"}),
+    ui_infoslider("BORDER", 0, 24, 1, tr.border, str(round(tr.border)) + "px", {do: "vid_trans_field", scene: si, field: "border", quiet: true, unit: "px"}, {col: "#ffbb22", unit: "px", def: 2, cls: "n9-mini-isl"}),
+    ui_infoslider("ANGLE", 0, 360, 5, tr.angle, str(round(tr.angle)) + "°", {do: "vid_trans_field", scene: si, field: "angle", quiet: true, unit: "°"}, {col: "#99ff66", unit: "°", def: 35, cls: "n9-mini-isl"})
+  ])
+
+  let swatches = ["#55ddff", "#ffbb22", "#ff44aa", "#99ff66", "#a78bfa", "#ffffff", "#ff6644", "#000000"]
+  let bcol_row = ui_el("div", "vid-insp-row", [
+    ui_txt("span", "vid-mini-lbl", "EDGE"),
+    _vid_swatch_row(swatches, tr.bcol, {do: "vid_trans_bcol", scene: si})
+  ])
+
+  return ui_el("div", "vid-insp-body", [
+    head_row,
+    ui_el("div", "vid-trans-grid", mode_btns),
+    isl_row,
+    bcol_row
+  ])
+end
+
+def _vid_scene_inspector(proj, sc, si)
+  let m = proj.master
+  if m == none
+    m = {trails: 18, bloom: 30, vignette: 35, scan: false, guides: true}
+  end
+  let sc_name_inp = {
+    t: "input",
+    c: "vid-text-inp wide",
+    a: {type: "text", maxlength: "28", "aria-label": "Scene name"},
+    v: str(sc.name),
+    on: {change: {do: "vid_scene_rename", scene: si}}
+  }
+  let row1 = ui_el("div", "vid-insp-row", [
+    ui_txt("span", "vid-mini-lbl", "SCENE"),
+    sc_name_inp,
+    ui_infoslider("BARS", 1, 32, 1, sc.bars, str(round(sc.bars)) + "b", {do: "vid_scene_bars_val", scene: si, quiet: true, unit: "b"}, {col: "#38bdf8", unit: "b", def: 4, cls: "n9-mini-isl"})
+  ])
+  let bgs = ["#050914", "#090318", "#02151a", "#1a0612", "#0b101e", "#141006", "#040f0a", "#000000"]
+  let bg_row = ui_el("div", "vid-insp-row", [
+    ui_txt("span", "vid-mini-lbl", "BG"),
+    _vid_swatch_row(bgs, sc.bg, {do: "vid_scene_bg", scene: si})
+  ])
+  let fx_row = ui_el("div", "vid-isl-grid3", [
+    ui_infoslider("TRAILS", 0, 90, 1, m.trails, str(round(m.trails)) + "%", {do: "vid_master_field", field: "trails", quiet: true, unit: "%"}, {col: "#a78bfa", unit: "%", def: 18, cls: "n9-mini-isl"}),
+    ui_infoslider("VIGNETTE", 0, 100, 1, m.vignette, str(round(m.vignette)) + "%", {do: "vid_master_field", field: "vignette", quiet: true, unit: "%"}, {col: "#38bdf8", unit: "%", def: 35, cls: "n9-mini-isl"}),
+    ui_infoslider("BLOOM", 0, 100, 1, m.bloom, str(round(m.bloom)) + "%", {do: "vid_master_field", field: "bloom", quiet: true, unit: "%"}, {col: "#ffbb22", unit: "%", def: 30, cls: "n9-mini-isl"})
+  ])
+  let util_row = ui_el("div", "vid-insp-row", [
+    ui_btn_a("btn xs", "Sync Scenes to Song", {title: "Match video scenes and bar counts to song sections"}, {do: "vid_sync_song"}),
+    ui_btn_a("btn xs", "Duplicate Scene", {title: "Clone current video scene"}, {do: "vid_scene_dup", scene: si}),
+    ui_btn_a("btn xs danger", "Reset Starter", {title: "Restore default 3-scene video composition"}, {do: "vid_reset"})
+  ])
+  return ui_el("div", "vid-insp-body", [row1, bg_row, fx_row, util_row])
+end
+
+def _render_video_dock(proj, song_d, st, ctx)
+  let scenes = proj.scenes
+  let si = clamp(_vid_num(st.vid_sel_scene, 0), 0, max(0, len(scenes) - 1))
+  let sc = scenes[si]
+  let cur_obj = _vid_find_obj(sc, st.vid_sel_obj)
+  let m = proj.master
+  if m == none
+    m = {scan: false, guides: true}
+  end
+
+  # Left column: Interactive Stage Canvas + Transport/Scrub Strip
+  let sync_cls = "btn xs"
+  if st.vid_sync_playhead != false
+    sync_cls = "btn xs active"
+  end
+  let crt_cls = "btn xs"
+  if m.scan == true
+    crt_cls = "btn xs active"
+  end
+  let g_cls = "btn xs"
+  if m.guides != false
+    g_cls = "btn xs active"
+  end
+  let scrub_raw = 0
+  if st.vid_scrub != none
+    scrub_raw = st.vid_scrub
+  end
+  let scrub_pct = clamp(_vid_num(scrub_raw * 100, 0), 0, 100)
+
+  let stage_col = ui_el("div", "vid-stage-col", [
+    ui_el("div", "vid-stage-frame", [
+      {t: "canvas", c: "vid-stage-cvs", a: {id: "vid-stage-cvs", width: "768", height: "432"}},
+      ui_el_a("div", "vid-stage-badge", {id: "vid-stage-badge"}, [{t: "text", txt: sc.name}]),
+      ui_el_a("div", "vid-gpu-badge", {id: "vid-gpu-badge", title: "Active GPU video compositor backend (WebGPU primary / WebGL2 fallback / CPU fallback)"}, [{t: "text", txt: "GPU"}])
+    ]),
+    ui_el("div", "vid-stage-bar", [
+      ui_btn_a("btn xs primary", "▶ Wipe", {title: "Preview incoming fade/wipe transition"}, {do: "vid_preview_trans", scene: si}),
+      ui_btn_a(sync_cls, "SYNC", {title: "Follow song playhead during playback"}, {do: "vid_toggle_sync"}),
+      ui_btn_a(crt_cls, "CRT", {title: "Toggle CRT scanlines"}, {do: "vid_master_toggle", field: "scan"}),
+      ui_btn_a(g_cls, "BOX", {title: "Show drag/scale selection box"}, {do: "vid_master_toggle", field: "guides"}),
+      ui_infoslider("SCRUB", 0, 100, 1, scrub_pct, str(scrub_pct) + "%", {do: "vid_scrub", quiet: true, unit: "%"}, {col: "#38bdf8", unit: "%", def: 0, cls: "n9-mini-isl vid-scrub-isl"})
+    ])
+  ])
+
+  # Middle column: Quick-Add Object Palette + Scene Objects Stack
+  let pal_defs = [
+    {k: "VSE", lbl: "◈ VSE"},
+    {k: "TEXT", lbl: "T TEXT"},
+    {k: "BOX", lbl: "■ BOX"},
+    {k: "CIRCLE", lbl: "● CIRC"},
+    {k: "RING", lbl: "◯ RING"},
+    {k: "STAR", lbl: "★ STAR"},
+    {k: "CUBE3D", lbl: "⬡ CUBE"},
+    {k: "TORUS3D", lbl: "◎ TORUS"},
+    {k: "SPHERE3D", lbl: "◉ SPHR"},
+    {k: "PYRAMID3D", lbl: "▲ PYRM"},
+    {k: "WAVE", lbl: "∿ WAVE"},
+    {k: "PHOTO", lbl: "▣ PHOTO"}
+  ]
+  let pal_btns = []
+  for pd in pal_defs
+    push(pal_btns, ui_btn_a("vid-pal-btn", pd.lbl, {title: "Add " + pd.k + " object to " + sc.name}, {do: "vid_obj_add", kind: pd.k}))
+  end
+
+  let obj_filter = -1
+  if st.vid_obj_filter != none
+    obj_filter = round(st.vid_obj_filter)
+  end
+  let filt_btns = []
+  for fd in [{v: -1, l: "ALL"}, {v: 0, l: "L1"}, {v: 1, l: "L2"}, {v: 2, l: "L3"}, {v: 3, l: "L4"}]
+    let fcls = "vid-filt-btn"
+    if obj_filter == fd.v
+      fcls = "vid-filt-btn active"
+    end
+    push(filt_btns, ui_btn(fcls, fd.l, {do: "vid_set_obj_filter", val: fd.v}))
+  end
+
+  let obj_rows = []
+  if type(sc.objects) == "list"
+    for o in sc.objects as oi
+      if o != none and (obj_filter == -1 or o.layer == obj_filter)
+        let ocls = "vid-obj-row"
+        if cur_obj != none and cur_obj.id == o.id
+          ocls = "vid-obj-row active"
+        end
+        let eye_txt = "👁"
+        if o.visible == false
+          eye_txt = "·"
+        end
+        push(obj_rows, ui_el_a("div", ocls, {"data-obj": o.id}, [
+          ui_btn_a("vid-obj-eye", eye_txt, {title: "Toggle visibility"}, {do: "vid_obj_toggle_vis", obj: o.id, stop: true}),
+          ui_btn_a("vid-obj-sel", "L" + str(o.layer + 1) + " " + _vid_kind_icon(o.kind) + " " + o.name, {title: "Select " + o.name}, {do: "vid_obj_select", obj: o.id}),
+          ui_btn_a("vid-obj-mini", "↑", {title: "Move up (front)"}, {do: "vid_obj_move_z", obj: o.id, dir: 1, stop: true}),
+          ui_btn_a("vid-obj-mini", "↓", {title: "Move down (back)"}, {do: "vid_obj_move_z", obj: o.id, dir: -1, stop: true}),
+          ui_btn_a("vid-obj-mini", "⧉", {title: "Duplicate object"}, {do: "vid_obj_dup", obj: o.id, stop: true}),
+          ui_btn_a("vid-obj-mini del", "×", {title: "Delete object"}, {do: "vid_obj_del", obj: o.id, stop: true})
+        ]))
+      end
+    end
+  end
+  if len(obj_rows) == 0
+    push(obj_rows, ui_txt("div", "vid-obj-empty", "No objects on this filter"))
+  end
+
+  let obj_col = ui_el("div", "vid-objects-col", [
+    ui_el("div", "vid-pal-grid", pal_btns),
+    ui_el("div", "vid-filt-bar", filt_btns),
+    ui_el("div", "vid-obj-list", obj_rows)
+  ])
+
+  # Right column: Tabbed Inspector (OBJECT | FADE & WIPE | SCENE & FX)
+  let itab = "object"
+  if st.vid_insp_tab == "trans" or st.vid_insp_tab == "scene"
+    itab = st.vid_insp_tab
+  end
+  let tab_btns = []
+  for td in [{id: "object", lbl: "OBJECT"}, {id: "trans", lbl: "FADE & WIPE"}, {id: "scene", lbl: "SCENE & FX"}]
+    let tcls = "vid-tab-btn"
+    if itab == td.id
+      tcls = "vid-tab-btn active"
+    end
+    push(tab_btns, ui_btn(tcls, td.lbl, {do: "vid_set_insp_tab", tab: td.id}))
+  end
+
+  let insp_body = none
+  if itab == "trans"
+    insp_body = _vid_trans_inspector(proj, sc, si, st, ctx)
+  else
+    if itab == "scene"
+      insp_body = _vid_scene_inspector(proj, sc, si)
+    else
+      insp_body = _vid_obj_inspector(sc, si, cur_obj, st, ctx)
+    end
+  end
+
+  let insp_col = ui_el("div", "vid-inspector-col", [
+    ui_el("div", "vid-tab-bar", tab_btns),
+    insp_body
+  ])
+
+  return ui_el_a("div", "vid-studio-dock", {id: "vid-studio-dock", "aria-label": "Video Editor Stage and Inspector"}, [
+    stage_col,
+    obj_col,
+    insp_col
+  ])
+end
+
+# Main entry point called by ui-arrange.spl above all audio tracks
+def render_video_track_rows(song_d, st, ctx, bar_w, display_bars)
+  let proj = ctx.video_proj
+  if proj == none or type(proj.scenes) != "list" or len(proj.scenes) == 0
+    return none
+  end
+  let is_open = st.viz_open == true
+  let scenes = proj.scenes
+  let sel_si = clamp(_vid_num(st.vid_sel_scene, 0), 0, len(scenes) - 1)
+  let sel_sc = scenes[sel_si]
+
+  # Build horizontal video scene blocks aligned to bar_w
+  let sc_blocks = []
+  for sc in scenes as si
+    let bars = clamp(_vid_num(sc.bars, 4), 1, 32)
+    let bcls = "vid-scene-block"
+    if si == sel_si
+      bcls = "vid-scene-block active"
+    end
+    let tr_mode = "CUT"
+    let tr_beats = 2
+    if sc.trans != none
+      if sc.trans.mode != none
+        tr_mode = sc.trans.mode
+      end
+      if sc.trans.beats != none
+        tr_beats = sc.trans.beats
+      end
+    end
+    # Transition seam badge on scenes > 0
+    if si > 0
+      let t_badge = _vid_trans_icon(tr_mode) + " " + str(tr_beats) + "b"
+      push(sc_blocks, ui_btn_a("vid-trans-seam", t_badge, {
+        title: "Edit fade/wipe into " + sc.name + " (" + tr_mode + " · " + str(tr_beats) + "b)"
+      }, {do: "vid_open_trans", scene: si, stop: true}))
+    end
+
+    let n_obj = 0
+    if type(sc.objects) == "list"
+      n_obj = len(sc.objects)
+    end
+    let sc_kids = [
+      ui_txt("span", "vid-scene-title", str(si + 1) + " · " + sc.name)
+    ]
+    if is_open
+      push(sc_kids, ui_el("span", "vid-scene-actions", [
+        ui_btn_a("vid-sc-btn", "−", {title: "Shorten scene", disabled: bars <= 1}, {do: "vid_scene_bars_delta", scene: si, delta: -1, stop: true}),
+        ui_txt("span", "vid-sc-bars", str(bars) + "b"),
+        ui_btn_a("vid-sc-btn", "+", {title: "Lengthen scene"}, {do: "vid_scene_bars_delta", scene: si, delta: 1, stop: true}),
+        ui_btn_a("vid-sc-btn", "◀", {title: "Move scene left", disabled: si <= 0}, {do: "vid_scene_move", scene: si, dir: -1, stop: true}),
+        ui_btn_a("vid-sc-btn", "▶", {title: "Move scene right", disabled: si >= len(scenes) - 1}, {do: "vid_scene_move", scene: si, dir: 1, stop: true}),
+        ui_btn_a("vid-sc-btn", "⧉", {title: "Duplicate scene"}, {do: "vid_scene_dup", scene: si, stop: true}),
+        ui_btn_a("vid-sc-btn del", "×", {title: "Delete scene", disabled: len(scenes) <= 1}, {do: "vid_scene_del", scene: si, stop: true})
+      ]))
+    else
+      push(sc_kids, ui_txt("span", "vid-sc-meta", str(bars) + "b · " + str(n_obj) + " obj"))
+    end
+
+    push(sc_blocks, {
+      t: "div",
+      c: bcls,
+      s: {width: str(bars * bar_w) + "px", "border-top-color": sc.color},
+      a: {"data-vid-scene": str(si), title: "Click to select video scene " + sc.name},
+      on: {click: {do: "vid_scene_select", scene: si, stop: true}},
+      ch: sc_kids
+    })
+  end
+  push(sc_blocks, ui_el("div", "vid-scene-tail", [
+    ui_btn_a("btn xs", "+ Scene", {title: "Add a new video scene"}, {do: "vid_scene_add"})
+  ]))
+
+  # Collapsed single-row master video header
+  if not is_open
+    let mini_cvs = {t: "canvas", c: "vid-mini-cvs", a: {id: "vid-mini-cvs", width: "64", height: "36"}}
+    let c_head = ui_el("div", "lane-head vid-track-head collapsed", [
+      ui_btn_a("vid-collapse-btn", "▸ VIDEO", {title: "Expand multi-layer Video Track Editor"}, {do: "toggle_viz"}),
+      mini_cvs,
+      ui_el("div", "vid-head-meta", [
+        ui_txt("span", "vid-head-stat", str(len(scenes)) + " scn · 4 lyr"),
+        ui_btn_a("btn xs", "+ Scn", {title: "Add video scene"}, {do: "vid_scene_add", stop: true})
+      ])
+    ])
+    return ui_el_a("div", "vid-track-section collapsed", {"data-track-section": "video"}, [
+      ui_el("div", "lane-row row-video-master collapsed", [
+        c_head,
+        ui_el("div", "lane-body vid-scene-body", sc_blocks)
+      ])
+    ])
+  end
+
+  # Expanded state: Master row + 4 Layer rows + Sticky Interactive Video Studio Dock
+  let m_head = ui_el("div", "lane-head vid-track-head expanded", [
+    ui_btn_a("vid-collapse-btn active", "▾ VIDEO", {title: "Collapse Video Track Editor"}, {do: "toggle_viz"}),
+    ui_el("div", "vid-head-btns", [
+      ui_btn_a("btn xs primary", "+ Scene", {title: "Add new video scene"}, {do: "vid_scene_add"}),
+      ui_btn_a("btn xs", "Sync", {title: "Sync video scenes to song sections"}, {do: "vid_sync_song"})
+    ])
+  ])
+
+  let sec_rows = [
+    ui_el("div", "lane-row row-video-master expanded", [
+      m_head,
+      ui_el("div", "lane-body vid-scene-body", sc_blocks)
+    ])
+  ]
+
+  # 4 Multi-Layer Track Rows (L1 TOP .. L4 BG)
+  let blend_short = [
+    {v: "NORMAL", label: "NRM"},
+    {v: "ADD", label: "ADD"},
+    {v: "SCREEN", label: "SCR"},
+    {v: "MULTIPLY", label: "MUL"},
+    {v: "DIFFERENCE", label: "DIF"}
+  ]
+  let l_names = ["L1 TOP", "L2 OBJ", "L3 MID", "L4 BG"]
+  let l_cols = ["#f472b6", "#ffbb22", "#38bdf8", "#a78bfa"]
+
+  for li in range(4)
+    let lyr = sel_sc.layers[li]
+    let m_cls = "vid-lyr-btn"
+    let eye_t = "👁"
+    if lyr.mute == true
+      m_cls = "vid-lyr-btn muted"
+      eye_t = "×"
+    end
+    let s_cls = "vid-lyr-btn"
+    if lyr.solo == true
+      s_cls = "vid-lyr-btn solo"
+    end
+    let l_head = ui_el("div", "lane-head vid-layer-head", [
+      ui_txt("span", "vid-lyr-badge", l_names[li]),
+      ui_btn_a(m_cls, eye_t, {title: "Mute/Show " + l_names[li]}, {do: "vid_layer_toggle", layer: li, field: "mute"}),
+      ui_btn_a(s_cls, "S", {title: "Solo " + l_names[li]}, {do: "vid_layer_toggle", layer: li, field: "solo"}),
+      ui_sel("sig-sel sm vid-lyr-blend", blend_short, lyr.blend, {title: "Layer blend mode"}, {do: "vid_layer_blend", layer: li}),
+      ui_infoslider("OP", 0, 100, 1, lyr.opacity, str(round(lyr.opacity)), {do: "vid_layer_opac", layer: li, quiet: true}, {col: l_cols[li], def: 100, cls: "n9-mini-isl vid-lyr-isl"}),
+      ui_btn_a("vid-sc-btn", "+", {title: "Add object on " + l_names[li]}, {do: "vid_obj_add_layer", layer: li})
+    ])
+
+    let cells = []
+    for sc in scenes as si
+      let bars = clamp(_vid_num(sc.bars, 4), 1, 32)
+      let pills = []
+      if type(sc.objects) == "list"
+        for o in sc.objects
+          if o != none and o.layer == li
+            let pcls = "vid-obj-pill"
+            if si == sel_si and st.vid_sel_obj == o.id
+              pcls = "vid-obj-pill active"
+            end
+            if o.visible == false
+              pcls = pcls + " hidden"
+            end
+            push(pills, ui_btn_a(pcls, _vid_kind_icon(o.kind) + " " + o.name, {
+              title: "Edit " + o.name + " in " + sc.name
+            }, {do: "vid_obj_select_in_scene", scene: si, obj: o.id, stop: true}))
+          end
+        end
+      end
+      if len(pills) == 0
+        push(pills, ui_btn_a("vid-cell-add", "+ " + l_names[li], {title: "Add object to " + l_names[li] + " in " + sc.name}, {do: "vid_obj_add_in_scene", scene: si, layer: li, stop: true}))
+      end
+      let ccls = "vid-layer-cell"
+      if si == sel_si
+        ccls = "vid-layer-cell active-sc"
+      end
+      push(cells, {
+        t: "div",
+        c: ccls,
+        s: {width: str(bars * bar_w) + "px"},
+        ch: pills
+      })
+    end
+
+    push(sec_rows, ui_el("div", "lane-row row-video-layer", [
+      l_head,
+      ui_el("div", "lane-body vid-layer-body", cells)
+    ]))
+  end
+
+  push(sec_rows, _render_video_dock(proj, song_d, st, ctx))
+
+  return ui_el_a("div", "vid-track-section expanded", {"data-track-section": "video"}, sec_rows)
+end

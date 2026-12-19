@@ -847,6 +847,25 @@ body.pixel .screen-bottom {
   color: var(--px-ink);
   border-top: 2px solid var(--px-ink);
   box-shadow: inset 0 2px 0 var(--px-face-hi), inset 0 -2px 0 var(--px-face-lo);
+  padding: 0 6px;
+}
+body.pixel .screen-bottom .bottom-left,
+body.pixel .screen-bottom .bottom-right {
+  gap: 4px;
+}
+body.pixel .screen-bottom .btn.sm {
+  padding: 0 5px;
+  font-size: 9px;
+}
+body.pixel .btn.sm.share-url-btn {
+  background: #1d4e89;
+  color: #e0f2fe;
+  border-color: var(--px-ink);
+}
+body.pixel .btn.sm.floppy-btn {
+  background: #8a5a00;
+  color: #fef3c7;
+  border-color: var(--px-ink);
 }
 
 body.pixel .bottom-brand {
@@ -2116,4 +2135,82 @@ body.pixel .n9-mini-btn.n9-bfx-btn.active {
   background: #0e4a63;
   border-color: #88eeff;
   color: #ffffff;
+}
+
+/* Video Track Editor (Pixel mode overrides) */
+body.pixel .vid-track-section {
+  border-top: 2px solid var(--px-ink);
+  border-bottom: 2px solid var(--px-ink);
+  background: #0e1726;
+}
+body.pixel .row-video-master,
+body.pixel .vid-track-head,
+body.pixel .vid-layer-head {
+  background: #1b2840;
+}
+body.pixel .vid-collapse-btn,
+body.pixel .vid-tab-btn,
+body.pixel .vid-trans-chip,
+body.pixel .vid-pal-btn,
+body.pixel .vid-obj-pill,
+body.pixel .vid-scene-block {
+  border-radius: 0;
+}
+body.pixel .vid-collapse-btn.active,
+body.pixel .vid-tab-btn.active,
+body.pixel .vid-stage-bar .btn.xs.primary {
+  background: #55ccff;
+  border-color: var(--px-ink);
+  color: var(--px-ink);
+  box-shadow: inset 2px 2px 0 #bbf2ff, inset -2px -2px 0 #1f86b8;
+}
+body.pixel .vid-studio-dock {
+  background: #10192b;
+  border-top: 2px solid var(--px-ink);
+}
+body.pixel .vid-stage-frame {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+}
+body.pixel .vid-trans-seam {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+  background: #831843;
+  color: #fff;
+}
+
+/* Vector XY Pad & Silicon Patchbay (Pixel mode overrides) */
+body.pixel .pb-modal {
+  background: var(--px-panel);
+  border: 3px solid var(--px-ink);
+  border-radius: 0;
+}
+body.pixel .n9-vec-pad,
+body.pixel .pb-chip-card,
+body.pixel .pb-inst-chip,
+body.pixel .pb-legend {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+}
+body.pixel .n9-vec-btn.active {
+  background: #5b2fc9;
+  border-color: #dfd4ff;
+  color: #fff;
+}
+body.pixel .btn.xs.pb-launch-btn {
+  background: #5b2fc9;
+  border-color: var(--px-ink);
+  color: #fff;
+}
+body.pixel .floppy-modal {
+  background: var(--px-panel);
+  border: 3px solid var(--px-ink);
+  border-radius: 0;
+}
+body.pixel .floppy-preview-wrap,
+body.pixel .floppy-stat,
+body.pixel .floppy-dropzone,
+body.pixel .floppy-specs {
+  border-radius: 0;
+  border-width: 2px;
 }

@@ -485,7 +485,7 @@ def render_uml_blocks(ti, uml, t_st, col, ctx, is_drums)
   end
   let bus_in_v = 0
   if uml.bus_in != none
-    bus_in_v = clamp(round(uml.bus_in), 0, 4)
+    bus_in_v = clamp(round(uml.bus_in), 0, 12)
   end
   let bus_fx_on = uml.bus_fx == true or uml.bus_fx == 1
   let bus_in_opts = [
@@ -495,6 +495,11 @@ def render_uml_blocks(ti, uml, t_st, col, ctx, is_drums)
     {v: 3, label: "IN:S3"},
     {v: 4, label: "IN:S4"}
   ]
+  if type(ctx.bus_track_opts) == "list"
+    for bto in ctx.bus_track_opts
+      push(bus_in_opts, bto)
+    end
+  end
   let bfx_cls = "n9-mini-btn n9-bfx-btn"
   if bus_fx_on
     bfx_cls = "n9-mini-btn n9-bfx-btn active"
@@ -579,7 +584,8 @@ def render_uml_blocks(ti, uml, t_st, col, ctx, is_drums)
   let mod_morph = ui_el("div", "sig-block sig-n9-morph", [
     ui_el("div", "sig-head n9-head", [
       ui_txt("span", "sig-title", "VOICE & MORPH"),
-      ui_sel("sig-sel n9-recipe-sel", rec_opts, cur_rec, {title: "Browse Neural9 CoProcessor Presets (including 13 Real C++ Physical Models)"}, {do: "snd_n9_recipe", track: ti})
+      ui_sel("sig-sel n9-recipe-sel", rec_opts, cur_rec, {title: "Browse Neural9 CoProcessor Presets (including 13 Real C++ Physical Models)"}, {do: "snd_n9_recipe", track: ti}),
+      ui_btn_a("n9-mini-btn n9-share-btn", "🔗", {title: "Copy compact N9P1 Preset URL (#p=..., includes voices, LFOs, mod routes, filter, Vector XY & VOX)"}, {do: "snd_n9_copy_preset_url", track: ti})
     ]),
     ui_el("div", "n9-morph-body", [
       ui_el("div", "n9-slot-row slot-a", [
@@ -813,12 +819,63 @@ def render_uml_blocks(ti, uml, t_st, col, ctx, is_drums)
   if uml.ratio != none
     cur_oct = round(uml.ratio)
   end
+  let split_opts = [
+    {v: 0, label: "TRK"},
+    {v: 1, label: "S1"},
+    {v: 2, label: "S2"},
+    {v: 3, label: "S3"},
+    {v: 4, label: "S4"}
+  ]
+  let cur_inst_out = 0
+  if uml.inst_out != none
+    cur_inst_out = clamp(round(uml.inst_out), 0, 4)
+  end
+  let vec_on = uml.vec_on == true or uml.vec_on == 1
+  let vec_x = 50
+  let vec_y = 50
+  let vec_orb = 0
+  if uml.vec_x != none
+    vec_x = clamp(round(uml.vec_x), 0, 100)
+  end
+  if uml.vec_y != none
+    vec_y = clamp(round(uml.vec_y), 0, 100)
+  end
+  if uml.vec_orbit != none
+    vec_orb = clamp(round(uml.vec_orbit), 0, 3)
+  end
+  let vec_btn_cls = "n9-vec-btn"
+  if vec_on
+    vec_btn_cls = "n9-vec-btn active"
+  end
+  let orb_opts = [{v: 0, label: "OFF"}, {v: 1, label: "CIRC"}, {v: 2, label: "FIG8"}, {v: 3, label: "SWP"}]
+
+  let inst_body = ui_el("div", "n9-inst-list", inst_rows)
+  if vec_on
+    inst_body = ui_el("div", "n9-vec-wrap", [
+      ui_el_a("div", "n9-vec-pad", {"data-vec-track": str(ti), title: "Drag to bilinearly morph INST 1 (TL) ↔ INST 2 (TR) ↔ INST 3 (BL) ↔ INST 4 (BR)"}, [
+        ui_txt("span", "n9-vec-c tl", "1"),
+        ui_txt("span", "n9-vec-c tr", "2"),
+        ui_txt("span", "n9-vec-c bl", "3"),
+        ui_txt("span", "n9-vec-c br", "4"),
+        ui_el_s("div", "n9-vec-puck", {left: str(vec_x) + "%", top: str(vec_y) + "%"}, [])
+      ]),
+      ui_el("div", "n9-vec-side", [
+        ui_txt("span", "n9-vec-read", "X" + str(vec_x) + " Y" + str(vec_y)),
+        ui_sel("sig-sel sm n9-vec-orb", orb_opts, vec_orb, {title: "Auto-orbit Vector XY Pad"}, {do: "snd_n9_vec_orbit", track: ti})
+      ])
+    ])
+  end
+
   let mod_insts = ui_el("div", "sig-block sig-n9-insts", [
     ui_el("div", "sig-head n9-head", [
       ui_txt("span", "sig-title", "INST 1–4"),
+      ui_btn_a(vec_btn_cls, "XY", {title: "Toggle 4-Corner Vector XY Pad across INST 1–4"}, {do: "snd_n9_vec_toggle", track: ti})
+    ]),
+    ui_el("div", "n9-inst-subrow", [
+      ui_sel("sig-sel sm n9-split-sel", split_opts, cur_inst_out, {title: "Split Instance " + str(op_idx + 1) + " output straight to Submix DSP-88 card (S1–S4)"}, {do: "snd_n9_inst_out", track: ti, op: op_idx}),
       ui_sel("sig-sel n9-oct-sel", oct_opts, cur_oct, {title: "Octave shift for Instance " + str(op_idx + 1)}, {do: "snd_n9_inst_oct", track: ti, pad: 0, op: op_idx})
     ]),
-    ui_el("div", "n9-inst-list", inst_rows),
+    inst_body,
     ui_el("div", "n9-inst-mix", [
       ui_infoslider("LVL", 0, 100, 1, cur_lvl, str(cur_lvl) + "%", {
         do: "se_patch_field", track: ti, pad: 0, path: ["ops", op_idx, "level"], label: "INST " + str(op_idx + 1) + " LVL", merge: "n9:lvl:" + str(ti) + ":" + str(op_idx), quiet: true, num: true, unit: "%"

@@ -170,7 +170,7 @@ struct Engine::Voice {
     float lad[2][4] = {};    // the 24 dB ladder, per channel
     // speech
     bool spOn = false, released = false, spDone = false;
-    Seg segs[eng::maxSegs];
+    Seg* segs = nullptr; // lazily owned by Engine::segsOwned (saves ~18 MB & keeps Voice trivially copyable!)
     int nsegs = 0, hold = -1;
     // each VOICE operator a section of the choir (spec 21): its own singers, under its own controls (COARSE, ENGINE,
     // the voice type...), choirs[k] the operator k's; choirOp the first VOICE operator (the screen's singer, the word)

@@ -11,6 +11,7 @@ use "ui-guide"
 use "ui-pro"
 use "ui-transforms"
 use "ui-viz"
+use "ui-patchbay"
 
 # ---- TOP BAR (shared across Arrange, Sound, and Mix tabs)
 def render_topbar(song_d, st, ctx)
@@ -155,7 +156,7 @@ def render_topbar(song_d, st, ctx)
     viz_cls = "btn sm viz-toggle-btn active"
   end
   push(row1_kids, key_group)
-  push(row1_kids, ui_btn_a(viz_cls, "✦ Visuals", {title: "Toggle VSE-88 Live Visual Synth, Backdrops, Photos & Scope"}, {do: "toggle_viz"}))
+  push(row1_kids, ui_btn_a(viz_cls, "✦ Video", {title: "Expand/collapse multi-layer Video Track Editor (VSE-88, shapes, 3D, photos, fades & wipes)"}, {do: "toggle_viz"}))
   push(row1_kids, ui_el("div", "topbar-spacer", []))
   push(row1_kids, undo_btn)
   push(row1_kids, redo_btn)
@@ -171,6 +172,8 @@ def render_home_spl_modal(st, ctx)
   let lib_opts = [
     {v: "ui-home", label: "ui-home.spl (Root Home Page & Top/Bottom Chrome)"},
     {v: "ui-arrange", label: "ui-arrange.spl (Arrange Timeline & Pattern Picker)"},
+    {v: "ui-video", label: "ui-video.spl (Collapsible Multi-Layer Video Track Editor)"},
+    {v: "ui-patchbay", label: "ui-patchbay.spl (Motherboard Silicon Patchbay Modal)"},
     {v: "ui-sound", label: "ui-sound.spl (Redesigned Sound Workstation Tab)"},
     {v: "ui-voice", label: "ui-voice.spl (Singing Voice & Lyrics Panel)"},
     {v: "universal-gm", label: "universal-gm.spl (Universal Trained ML GM-128 Instrument)"},
@@ -471,6 +474,14 @@ def render_cpu_modal(song_d, st, ctx)
     ui_el("div", "cpu-chip-list", chip_cards),
     ui_txt("div", "cpu-subhead", "MEMORY BANKS"),
     ui_el("div", "cpu-stage-list", mem_rows),
+    ui_txt("div", "cpu-subhead", "MULTI-CORE & PATCHBAY"),
+    ui_el("div", "cpu-stage-list", [
+      ui_el("div", "cpu-stage-row", [
+        ui_txt("span", "cpu-stage-lbl", "HOST THREADS / SAB"),
+        ui_el_a("span", "cpu-stage-val", {"data-cpu-m": "sab-status"}, [{t: "text", txt: "Checking…"}])
+      ]),
+      ui_btn_a("btn sm primary cpu-pb-btn", "⚡ Open Silicon Patchbay", {title: "Open interactive Motherboard Patchbay for Neural9, Submix DSP-88 & BUS IN routing"}, {do: "open_patchbay"})
+    ]),
     ui_txt("div", "cpu-subhead", "TRACK CHIP SLOTS"),
     ui_el_a("div", "cpu-track-list", {id: "cpu-chip-tracks"}, [])
   ])
@@ -529,6 +540,8 @@ def render_bottom_bar(song_d, st, ctx)
     ui_txt("span", "bottom-saved-pill", save_lbl),
     ui_btn_a("btn sm", "Save", {title: "Export song as JSON file"}, {do: "export_song_json"}),
     ui_btn_a("btn sm", "Load", {title: "Load a saved song JSON file"}, {do: "import_song_json"}),
+    ui_btn_a("btn sm share-url-btn", "Share", {title: "Copy compact URL-shareable song link (#s=..., N9P1 binary voices + deflate)"}, {do: "share_song_url"}),
+    ui_btn_a("btn sm floppy-btn", "Floppy", {title: "Export / import full song as an optical 3.5-inch Reed-Solomon floppy PNG"}, {do: "open_floppy"}),
     ui_btn_a("btn sm", "Demo", {title: "Reset back to the factory Demo song (undoable)"}, {do: "reset_demo_song"})
   ])
 
@@ -661,13 +674,9 @@ def render_home(song_d, st, ctx)
   let main_view = render_arrange(song_d, st, ctx)
   let kbd = render_bottom_keyboard(song_d, st, ctx)
 
-  let viz_st = render_viz_stage(song_d, st, ctx)
   let kids = [
     render_topbar(song_d, st, ctx)
   ]
-  if viz_st != none
-    push(kids, viz_st)
-  end
   push(kids, main_view)
   if kbd != none
     push(kids, kbd)
@@ -713,5 +722,90 @@ def render_home(song_d, st, ctx)
   if cm != none
     push(kids, cm)
   end
+  let pbm = render_patchbay_modal(song_d, st, ctx)
+  if pbm != none
+    push(kids, pbm)
+  end
+  let flm = render_floppy_modal(song_d, st, ctx)
+  if flm != none
+    push(kids, flm)
+  end
   return {t: "frag", ch: kids}
+end
+
+# Optical Reed-Solomon 3.5" Floppy Disk Export / Import Modal
+def render_floppy_modal(song_d, st, ctx)
+  if st.floppy_open != true
+    return none
+  end
+  let dens = "AUTO"
+  if st.floppy_density != none and st.floppy_density != ""
+    dens = st.floppy_density
+  end
+  let dens_opts = [
+    {v: "AUTO", label: "Auto"},
+    {v: "BW", label: "4×4 B&W"},
+    {v: "G4-4", label: "4×4 4-Grey"},
+    {v: "G4-3", label: "3×3 4-Grey"}
+  ]
+  let meta = st.floppy_meta
+  let stat_line = "Encoding optical Softstrip…"
+  if st.floppy_err != none and st.floppy_err != ""
+    stat_line = "Error: " + st.floppy_err
+  else
+    if meta != none
+      stat_line = str(meta.rawBytes) + " B song (from " + str(meta.jsonBytes) + " B JSON) · " + str(meta.cellPx) + "×" + str(meta.cellPx) + " " + str(meta.mode) + " · RS " + str(meta.fecPct) + "% (" + str(meta.blocks) + " blk) · " + str(meta.fillPct) + "% full"
+    end
+  end
+
+  let head = ui_el("div", "cof-head", [
+    ui_txt("span", "cof-title", "3.5\" OPTICAL FLOPPY · S88B1 + REED-SOLOMON"),
+    ui_btn_a("btn xs", "Close", {title: "Close Floppy modal (Esc)"}, {do: "close_floppy"})
+  ])
+
+  let preview = ui_el("div", "floppy-preview-wrap", [
+    {t: "canvas", c: "floppy-cvs", a: {id: "floppy-preview-cvs", width: "1024", height: "1024"}}
+  ])
+
+  let d_row = ui_el("div", "floppy-dens-row", [
+    ui_txt("span", "floppy-lbl", "DENSITY"),
+    ui_sel("sig-sel", dens_opts, dens, {title: "Optical Softstrip cell density and greyscale levels"}, {do: "floppy_set_density"})
+  ])
+
+  let btn_row = ui_el("div", "floppy-btn-row", [
+    ui_btn_a("btn sm floppy-primary", "Download PNG", {title: "Save 1024x1024 optical floppy PNG"}, {do: "floppy_download"}),
+    ui_btn_a("btn sm", "Copy Image", {title: "Copy floppy image to clipboard"}, {do: "floppy_copy_img"}),
+    ui_btn_a("btn sm", "Load Floppy…", {title: "Decode a PNG, JPG, or WebP Stellate 88 floppy image"}, {do: "floppy_pick_file"})
+  ])
+
+  let specs = ui_el("div", "floppy-specs", [
+    ui_txt("div", "floppy-spec-title", "OPTICAL SOFTSTRIP FORMAT"),
+    ui_txt("div", "floppy-spec-item", "• 4×4 B&W (1.8 KB) · 4×4 4-Grey (3.6 KB) · 3×3 (6.4 KB) · 2×2 (14.5 KB RS)"),
+    ui_txt("div", "floppy-spec-item", "• 4 QR-ratio corner targets + projective homography handle cropping & scaling."),
+    ui_txt("div", "floppy-spec-item", "• Dual 4-level luminance strips survive JPEG 4:2:0 chroma blur & vignette."),
+    ui_txt("div", "floppy-spec-item", "• Interleaved RS GF(256) corrects burst errors & social-media recompression."),
+    ui_txt("div", "floppy-spec-item", "• Drag & drop any Stellate 88 floppy PNG / JPG / WebP anywhere on the window.")
+  ])
+
+  let stat_cls = "floppy-stat"
+  if st.floppy_err != none and st.floppy_err != ""
+    stat_cls = "floppy-stat err"
+  end
+
+  let side = ui_el("div", "floppy-side", [
+    ui_txt("div", stat_cls, stat_line),
+    d_row,
+    btn_row,
+    ui_el_a("div", "floppy-dropzone", {"data-floppy-drop": "1"}, [
+      ui_txt("span", "floppy-drop-title", "DROP FLOPPY IMAGE HERE"),
+      ui_txt("span", "floppy-drop-sub", "PNG · JPG · WebP (even resized or recompressed)")
+    ]),
+    specs
+  ])
+
+  let body = ui_el("div", "floppy-body", [preview, side])
+  return {t: "frag", ch: [
+    ui_el_a("div", "popover-backdrop", {on_click: "close_floppy"}, []),
+    ui_el("section", "floppy-modal", [head, body])
+  ]}
 end

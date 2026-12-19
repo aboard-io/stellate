@@ -523,6 +523,7 @@ private:
     // runtime
     std::vector<Voice> voices; // numTracks * numVoices, then as many for the MANGLE operators' layers (voiceAt)
     std::vector<std::unique_ptr<Choir>> choirOwned; // lazily allocated Choir objects owned here (Voice keeps raw Choir*)
+    std::vector<std::unique_ptr<Seg[]>> segsOwned;  // lazily allocated Seg[384] arrays owned here (Voice keeps raw Seg*)
     static constexpr int numGhosts = 2; // per track: stolen voices fading out
     std::vector<Voice> ghosts;
     std::vector<std::unique_ptr<mc::Machine>> liveM; // (52, LIVE) a machine for each voice slot (voices, index for index), made here
@@ -595,7 +596,11 @@ private:
     StripEq groupEqs[numGroups];
     TrackStrip groupStrips[numGroups];
     std::vector<float> groupBuf;               // numGroups * 2 * maxBlock
-    std::vector<float> subTapBuf;              // numGroups * maxBlock: post-EQ mono audio tap feeding Neural9 busIn
+    std::vector<float> subTapBuf;              // (numGroups + numTracks) * maxBlock: post-EQ mono audio tap feeding Neural9 busIn
+    float subFbDc[numGroups][2] = {};          // 1-pole DC blocker state per submix feedback loop (x1, y1)
+    std::vector<float> busChBuf;               // numTracks * 2048: shared track-bus stereo EnsembleChorus ring for BFX tracks
+    int busChWp[numTracks] = {};
+    double busChPh[numTracks][3] = {};
     InsertProc padIns[numTracks][8];           // (no CHOPPER: no ring)
     StripEq padEqs[numTracks][8];
     TrackStrip padStrips[numTracks][8];
