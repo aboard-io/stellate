@@ -267,7 +267,8 @@ static const Word* sungWord(const Song& S, Engine::TrackRt& rt, int t) {
     const Track& tr = S.tracks[size_t(t)];
     if (rt.nextU == -2) {
         const Pattern& P = tr.patterns[size_t(std::clamp(rt.cur, 0, int(tr.patterns.size()) - 1))];
-        const std::vector<int16_t>& L = P.sings ? P.sung : tr.lyricSung;
+        const bool useTrackLyric = !tr.lyric.empty() && tr.lyricSung.size() > P.sung.size();
+        const std::vector<int16_t>& L = (P.sings && !useTrackLyric) ? P.sung : tr.lyricSung;
         if (L.empty()) return nullptr;
         const int k = ((rt.word % int(L.size())) + int(L.size())) % int(L.size());
         rt.word = (k + 1) % int(L.size());
@@ -360,6 +361,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     v.fadeStep = 0;
     v.stereo = false;
     for (auto& o : v.outv) o = 0;
+    for (int q = 0; q < 4; ++q) { v.n9Prev[q] = 0; v.n9Env[q] = 0; }
     for (int k = 0; k < 4; ++k) // (LFO 3 and 4 only when routed: a patch without them throws the dice as before)
         if (P.lfoUsed[k] && P.lfo[size_t(k)].retrig) { v.lfoPh[k] = 0; v.lfoHold[k < 2 ? k : k + 2] = srand(t); }
     const float w = P.width / 100;
@@ -739,7 +741,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
     if (para) v.menv = rt.para.men.v; // (the shared one)
     double pitch = rt.bend + v.card.semis((double(sampleClock - cardOrigin) + i) / sr, slop); // (the cards' drift on the clock since PLAY)
     double rpitch = 0; // the voice's PITCH routes alone (an operator's PITCH MOD scales them for it, section 31)
-    float cut = 0, res = 0, drv = 0, tpos = 0, tposY = 0, tposZ = 0, fm = 1, pan = 0, vol = 1, bend = 0, det = 0, pw = 0, vowel = 0, ageMod = 0, sstart = 0;
+    float cut = 0, res = 0, drv = 0, tpos = 0, tposY = 0, tposZ = 0, fm = 1, pan = 0, vol = 1, bend = 0, det = 0, pw = 0, vowel = 0, ageMod = 0, sstart = 0, vecXMod = 0, vecYMod = 0;
     ol[0] = ol[1] = ol[2] = ol[3] = 1;
     float amp = 0;
     for (int k = 0; k < 4; ++k) if (A.out[k]) amp = std::max(amp, v.ops[k].env);
@@ -789,6 +791,8 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
         case MD_LFO3RATE: lfoRate[2] += x * 64; break;
         case MD_LFO4RATE: lfoRate[3] += x * 64; break;
         case MD_LFO1SHAPE: case MD_LFO1SHAPE + 1: case MD_LFO1SHAPE + 2: case MD_LFO4SHAPE: lfoPos[code - MD_LFO1SHAPE] += x * 127; break;
+        case MD_VEC_X: vecXMod += x * 100.f; break;
+        case MD_VEC_Y: vecYMod += x * 100.f; break;
         default: break;
         }
     };
@@ -923,6 +927,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
         if (o.type == OP_OFF) { opLv[k] = 0; continue; }
         const double ratio = RATIOS[o.ratio] * s.mRatio.pow2((o.fine + s.drift) / 1200);
         opHz[k] = o.fixed ? o.hz * pmul * s.mFixed.pow2(s.drift / 1200) : (o.keytrack ? baseHz : 261.63 * pmul) * ratio;
+        if (!o.fixed && o.coarse != 0 && o.type != OP_SAMPLE) opHz[k] *= s88m::exp2(double(o.coarse) / 12.0);
         if (o.pmod != 100 && rpitch != 0) opHz[k] *= s88m::pow(2.0, rpitch * (double(o.pmod) / 100 - 1) / 12); // (PITCH MOD)
         const bool chipK = cOn && P.chip.voice[k] != CV_NONE && o.type == OP_OSC;
         if (chipK) opHz[k] = chipQuantHz(opHz[k], P.chip.clock, P.chip.voice[k]); // (section 63: on its period register)
@@ -935,14 +940,23 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
             opLv[k] = s.done ? 0 : o.level / 100 * (1 - o.vel / 100 * (1 - v.vel)) * ol[k] * s.gain;
         } else if (o.type >= OP_PHYS && kind::ownsEnvelope(o.type)) {
             // (section 70) an FM voice's envelopes are its own: the operator's envelope and VEL are not applied, and the
-            // note lasts until its carriers have died away; a fast release (a stolen voice) fades it as a drum's
+            // note lasts until its carriers have died away; a fast release (a stolen voice) fades it as a drum's.
+            // When Neural9 OP_BUILT carries an MSEG (o.env.m.n > 0), step msegStep so full multi-stage curves apply.
             if (s.fast) s.gain *= float(s88m::exp(-n / (0.008 * sr)));
-            const bool voxOver = o.type != OP_BUILT || o.builtVoxMask == 0 || v.spDone || !v.spOn;
-            const bool kOver = (o.type == OP_BUILT && o.builtVoxMask == 3) || kind::finished(s.kind, s.pl.buf, o.type);
-            if (s.st != 0 && ((voxOver && kOver) || s.gain < 1e-3f)) { s.done = true; s.st = 0; }
-            s.env = s.done ? 0.f : 1.f;
-            if (!s.done && A.out[k]) alive = true;
-            opLv[k] = s.done ? 0 : o.level / 100 * ol[k] * s.gain;
+            const bool useMseg = (o.type == OP_BUILT && o.env.m.n > 0);
+            if (useMseg) {
+                envStep(s, o.env, n, leak, esr);
+                if (s.gain < 1e-3f) { s.done = true; s.st = 0; s.env = 0; }
+                if (!s.done && A.out[k]) alive = true;
+                opLv[k] = s.done ? 0 : o.level / 100 * s.env * ol[k] * s.gain;
+            } else {
+                const bool voxOver = o.type != OP_BUILT || o.builtVoxMask == 0 || v.spDone || !v.spOn;
+                const bool kOver = (o.type == OP_BUILT && o.builtVoxMask == 3) || kind::finished(s.kind, s.pl.buf, o.type);
+                if (s.st != 0 && ((voxOver && kOver) || s.gain < 1e-3f)) { s.done = true; s.st = 0; }
+                s.env = s.done ? 0.f : 1.f;
+                if (!s.done && A.out[k]) alive = true;
+                opLv[k] = s.done ? 0 : o.level / 100 * ol[k] * s.gain;
+            }
         } else {
             if (para && A.out[k]) { // a key's gate: open in 2 ms; let go, shut in 8 ms (the last keys ring on through the shared release)
                 if (s.st == 1 || s.st == 2) s.env = std::min(1.f, s.env + float(n / (0.002 * sr)));
@@ -957,19 +971,26 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
         }
         opPan[k] = clampf(o.pan / 64 + pan + v.panOff, -1, 1);
     }
-    // 4-Corner Vector XY Pad across INST 1–4: bilinearly morph active operator levels in real time
+    // 4-Corner Constant-Power Equal-Energy Modulatable Vector XY Pad across Neural9 V1–V4
     {
         const Track& vTr = cur->song.tracks[size_t(v.t)];
         if (vTr.vecOn) {
-            const float vx = clampf(vTr.vecX / 100.f, 0.f, 1.f);
-            const float vy = clampf(vTr.vecY / 100.f, 0.f, 1.f);
-            const float cw[4] = { (1.f - vx) * (1.f - vy), vx * (1.f - vy), (1.f - vx) * vy, vx * vy };
-            float wSum = 0.f;
+            const float tx = clampf((vTr.vecX + vecXMod) / 100.f, 0.f, 1.f);
+            const float ty = clampf((vTr.vecY + vecYMod) / 100.f, 0.f, 1.f);
+            if (v.fresh) { v.vecXCur = tx; v.vecYCur = ty; }
+            else {
+                const float g = float(1.0 - s88m::exp(-double(n) / (0.008 * sr)));
+                v.vecXCur += (tx - v.vecXCur) * g;
+                v.vecYCur += (ty - v.vecYCur) * g;
+            }
+            const float vx = clampf(v.vecXCur, 0.f, 1.f);
+            const float vy = clampf(v.vecYCur, 0.f, 1.f);
+            const float ce[4] = { (1.f - vx) * (1.f - vy), vx * (1.f - vy), (1.f - vx) * vy, vx * vy };
+            float eSum = 0.f;
             int nAct = 0;
-            for (int k = 0; k < 4; ++k) if (P.ops[size_t(k)].type != OP_OFF) { wSum += cw[k]; ++nAct; }
-            if (nAct >= 2 && wSum > 1e-4f) {
-                const float norm = 1.f / wSum;
-                for (int k = 0; k < 4; ++k) if (P.ops[size_t(k)].type != OP_OFF) opLv[k] *= cw[k] * norm * 1.45f;
+            for (int k = 0; k < 4; ++k) if (P.ops[size_t(k)].type != OP_OFF) { eSum += ce[k]; ++nAct; }
+            if (nAct >= 2 && eSum > 1e-4f) {
+                for (int k = 0; k < 4; ++k) if (P.ops[size_t(k)].type != OP_OFF) opLv[k] *= std::sqrt(ce[k] / eSum);
             }
         }
     }
@@ -1314,14 +1335,17 @@ float Engine::voiceSamples(Voice& v, const VoiceBlock& blk, int i) {
     if (cOn) for (int k = 0; k < 4; ++k) chipOp[k] = P.chip.voice[k] != CV_NONE && P.ops[size_t(k)].type == OP_OSC;
     const bool console = cOn && P.chip.mix == CM_CONSOLE && (chipOp[0] || chipOp[1] || chipOp[2] || chipOp[3]);
     const bool onBus = console && voiceOut == nullptr && cur->song.tracks[size_t(v.t)].console; // (63.1: the CONSOLE bus)
+    const bool n9MatAny = P.n9MatAny;
+    const float n9EnvK = float(1.0 - s88m::exp(-1.0 / (0.004 * sr)));
     for (int j = 0; j < n; ++j) {
         s88SetBlockSampleIdx(i + j);
         float L = 0, R = 0;
+        float curRaw[4] = {};
         for (int k = 0; k < 4; ++k) {
             const Op& o = P.ops[size_t(k)];
             OpState& s = v.ops[k];
             wrapped[k] = false;
-            if (o.type == OP_OFF || (opLv[k] == 0 && s.done)) { outv[k] = 0; continue; }
+            if (o.type == OP_OFF || (opLv[k] == 0 && s.done)) { outv[k] = 0; curRaw[k] = 0; continue; }
             const int wv = blk.wave[k];
             float rsign = 1;
             if (tricks) { // (section 24) the test bit holds it at zero; hard sync restarts it; STELLATE 84 ring flips its sign
@@ -1332,14 +1356,28 @@ float Engine::voiceSamples(Voice& v, const VoiceBlock& blk, int i) {
                     s.o2 = s.o1;
                     s.o1 = 0;
                     outv[k] = 0;
+                    curRaw[k] = 0;
                     continue;
                 }
                 if (blk.syncSrc[k] >= 0 && wrapped[blk.syncSrc[k]]) for (int u = 0; u < 8; ++u) s.ph[u] = 0;
                 if (blk.ringSrc[k] >= 0) rsign = v.ops[blk.ringSrc[k]].ph[0] < 0.5 ? 1.f : -1.f;
             }
-            float pm = 0;
+            float pm = 0, n9Pm = 0, n9Exc = 0;
             for (int m = 0; m < A.numMods[k]; ++m) pm += outv[A.mods[k][m]];
             pm *= fm;
+            if (n9MatAny) {
+                for (int src = 0; src < 4; ++src) {
+                    if (src == k) continue;
+                    const N9Patch& np = P.n9Mat[size_t(src)][size_t(k)];
+                    if (np.mode == N9P_OFF) continue;
+                    const float d = np.amt * 0.01f;
+                    const float ss = src < k ? curRaw[src] : v.n9Prev[src];
+                    if (np.mode == N9P_FM) n9Pm += ss * d * 7.5f;
+                    else if (np.mode == N9P_EXCITE) n9Exc += ss * d * 2.4f;
+                }
+                n9Pm = clampf(n9Pm, -18.f, 18.f);
+                n9Exc = clampf(n9Exc, -4.f, 4.f);
+            }
             const bool ring = A.ring[k];
             const float ringIn = pm / 2.2f;
             if (ring) pm = 0;
@@ -1395,15 +1433,17 @@ float Engine::voiceSamples(Voice& v, const VoiceBlock& blk, int i) {
                 mono = drumSample(s.dr, dp[k], pm);
             } else if (o.type == OP_BUILT && o.builtVoxMask != 0) {
                 float choirL = 0, choirR = 0;
-                if (v.choirs[k]) v.choirs[k]->run(pm, choirL, choirR);
+                if (v.choirs[k]) v.choirs[k]->run(pm + n9Pm * 0.25f, choirL, choirR);
                 const float voxW = (o.builtVoxMask == 3) ? 1.f
                     : (o.builtVoxMask == 1 ? (1.f - clampf(o.pos / 127.f, 0.f, 1.f)) : clampf(o.pos / 127.f, 0.f, 1.f));
                 const float n9 = (voxW < 0.995f && s.kind.tick != nullptr)
-                    ? s.kind.tick({ s.pl.buf, s.kind.st }, ring ? 0.f : pm + fbk) * (ring ? ringIn : 1.f) * rsign
+                    ? kind::tickBuilt(s.kind, s.pl.buf, (ring ? 0.f : pm + fbk) + n9Pm, n9Exc) * (ring ? ringIn : 1.f) * rsign
                     : 0.f;
                 sumL = choirL * voxW + n9 * (1.f - voxW);
                 sumR = choirR * voxW + n9 * (1.f - voxW);
                 mono = (sumL + sumR) * 0.5f;
+            } else if (o.type == OP_BUILT && nu == 1) {
+                mono = s.kind.tick != nullptr ? kind::tickBuilt(s.kind, s.pl.buf, (ring ? 0.f : pm + fbk) + n9Pm, n9Exc) * (ring ? ringIn : 1.f) * rsign : 0.f;
             } else if (o.type >= OP_PHYS && nu == 1) { // (section 57: a kind's model, a sample at a time)
                 mono = s.kind.tick != nullptr ? s.kind.tick({ s.pl.buf, s.kind.st }, ring ? 0.f : pm + fbk) * (ring ? ringIn : 1.f) * rsign : 0.f;
             } else for (int u = 0; u < nu; ++u) {
@@ -1444,6 +1484,33 @@ float Engine::voiceSamples(Voice& v, const VoiceBlock& blk, int i) {
             }
             if (ring && (o.type == OP_VOICE || o.type == OP_PLUCK || o.type == OP_DRUM)) mono *= ringIn;
             if (tricks && (o.type == OP_VOICE || o.type == OP_PLUCK || o.type == OP_DRUM)) mono *= rsign;
+            // Apply raw pre-patch sample into Neural9 matrix memory before post-operators (avoid runaway feedback)
+            const float rawNow = std::isfinite(mono) ? clampf(mono, -2.5f, 2.5f) : 0.f;
+            if (n9MatAny) {
+                for (int src = 0; src < 4; ++src) {
+                    if (src == k) continue;
+                    const N9Patch& np = P.n9Mat[size_t(src)][size_t(k)];
+                    if (np.mode <= N9P_FM || np.mode == N9P_EXCITE) continue;
+                    const float d = std::fabs(np.amt) * 0.01f;
+                    const float ss = src < k ? curRaw[src] : v.n9Prev[src];
+                    auto applyPost = [&](float x) -> float {
+                        if (np.mode == N9P_RING) return x * (1.f - d) + (x * ss * 2.6f) * d;
+                        if (np.mode == N9P_SUB)  return x * (1.f - 0.55f * d * std::fabs(ss)) - ss * d * 0.85f;
+                        if (np.mode == N9P_FOLD) return x * (1.f - d) + s88m::sin((x * (1.f + 2.2f * d) + ss * 2.8f * d) * 1.5707963f) * d;
+                        if (np.mode == N9P_MASK) {
+                            const float ev = v.n9Env[src];
+                            return np.amt >= 0.f
+                                ? x * ((1.f - d) + d * std::min(1.8f, ev * 3.5f))
+                                : x * std::max(0.f, 1.f - d * std::min(1.f, ev * 3.2f));
+                        }
+                        return x;
+                    };
+                    mono = applyPost(mono);
+                    if (isSingingOp(o) || nu > 1) { sumL = applyPost(sumL); sumR = applyPost(sumR); }
+                }
+                curRaw[k] = rawNow;
+                v.n9Env[k] += (std::fabs(rawNow) - v.n9Env[k]) * n9EnvK;
+            }
             const float lv2 = opLv[k], outm = mono / float(nu) * lv2;
             s.o2 = s.o1;
             s.o1 = mono / float(nu);
@@ -1466,6 +1533,7 @@ float Engine::voiceSamples(Voice& v, const VoiceBlock& blk, int i) {
                 }
             }
         }
+        if (n9MatAny) { for (int q = 0; q < 4; ++q) v.n9Prev[q] = curRaw[q]; }
         if (onBus) { // (63.1: on the CONSOLE bus, its DACs' inputs there, at the voice's level; Engine::consoleBus mixes them)
             float pu, tr, nz;
             chipConsoleIn(v.chip, P.chip, opLv, chipOp, pu, tr, nz);

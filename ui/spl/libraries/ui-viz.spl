@@ -80,26 +80,39 @@ def viz_algo_svg(algo, ops_arr, sel_op, col)
   return {t: "svg", svg: true, c: "snd-algo-svg", a: {viewBox: "0 0 224 64", preserveAspectRatio: "xMidYMid meet"}, ch: kids}
 end
 
-# Live Filter Frequency Response Curve SVG
-def viz_filter_svg(ftype, cut, res, fenv, col)
-  let w = 240
+# Live Filter Frequency Response Curve SVG (with optional chunky grabbable Cutoff/Resonance handle!)
+def viz_filter_svg(ftype, cut, res, fenv, col, opts)
+  let w = 216
   let h = 68
-  let kids = [
-    ui_svg_el("rect", {x: "0", y: "0", width: str(w), height: str(h), fill: "#001122"}, []),
-    ui_svg_el("line", {x1: "0", y1: "34", x2: str(w), y2: "34", stroke: "#113344", "stroke-width": "1"}, []),
-    ui_svg_el("line", {x1: "60", y1: "0", x2: "60", y2: str(h), stroke: "#0b2233", "stroke-width": "1"}, []),
-    ui_svg_el("line", {x1: "120", y1: "0", x2: "120", y2: str(h), stroke: "#0b2233", "stroke-width": "1"}, []),
-    ui_svg_el("line", {x1: "180", y1: "0", x2: "180", y2: str(h), stroke: "#0b2233", "stroke-width": "1"}, [])
-  ]
-  let cx = 14 + (clamp(cut, 0, 127) / 127) * (w - 28)
-  let q_peak = (clamp(res, 0, 127) / 127) * 24
-
-  if abs(fenv) > 2
-    let ex = clamp(cx + (fenv / 127) * 80, 8, w - 8)
-    push(kids, ui_svg_el("line", {x1: ui_f1(cx), y1: "10", x2: ui_f1(ex), y2: "10", stroke: "#ffbb33", "stroke-width": "2", "stroke-dasharray": "3 2"}, []))
+  let inter = false
+  let ti = 0
+  let pad_idx = 0
+  if opts != none
+    if opts.w != none
+      w = opts.w
+    end
+    if opts.h != none
+      h = opts.h
+    end
+    if opts.interactive == true
+      inter = true
+      if opts.track != none
+        ti = opts.track
+      end
+      if opts.pad != none
+        pad_idx = opts.pad
+      end
+    end
   end
-
-  let pts = []
+  let kids = [
+    ui_svg_el("rect", {x: "0", y: "0", width: str(w), height: str(h), rx: "4", fill: "#0a1019"}, []),
+    ui_svg_el("line", {x1: "0", y1: ui_f1(h * 0.5), x2: str(w), y2: ui_f1(h * 0.5), stroke: "#18283a", "stroke-width": "1"}, []),
+    ui_svg_el("line", {x1: ui_f1(w * 0.25), y1: "0", x2: ui_f1(w * 0.25), y2: str(h), stroke: "#122030", "stroke-width": "1"}, []),
+    ui_svg_el("line", {x1: ui_f1(w * 0.50), y1: "0", x2: ui_f1(w * 0.50), y2: str(h), stroke: "#122030", "stroke-width": "1"}, []),
+    ui_svg_el("line", {x1: ui_f1(w * 0.75), y1: "0", x2: ui_f1(w * 0.75), y2: str(h), stroke: "#122030", "stroke-width": "1"}, [])
+  ]
+  let cx = 12 + (clamp(cut, 0, 127) / 127) * (w - 24)
+  let q_peak = (clamp(res, 0, 127) / 127) * (h * 0.36)
   let is_hp = ftype == 4 or ftype == 8
   let is_bp = ftype == 3 or ftype == 9
   let is_notch = ftype == 5
@@ -109,6 +122,13 @@ def viz_filter_svg(ftype, cut, res, fenv, col)
     steep = 0.095
   end
 
+  if abs(fenv) > 2
+    let ex = clamp(cx + (fenv / 127) * (w * 0.34), 8, w - 8)
+    push(kids, ui_svg_el("line", {x1: ui_f1(cx), y1: "10", x2: ui_f1(ex), y2: "10", stroke: "#ffbb33", "stroke-width": "2", "stroke-dasharray": "4 2"}, []))
+  end
+
+  let pts = []
+  let mid_y = h * 0.54
   for i in range(49)
     let px = (i / 48) * w
     let gain = 0
@@ -116,17 +136,17 @@ def viz_filter_svg(ftype, cut, res, fenv, col)
       let dx = px - cx
       if is_hp
         if dx < 0
-          gain = max(-36, dx * steep * 5.2)
+          gain = max(-(h * 0.5), dx * steep * 5.2)
         end
       else
         if is_bp
-          gain = max(-36, -abs(dx) * steep * 4.2)
+          gain = max(-(h * 0.5), -abs(dx) * steep * 4.2)
         else
           if is_notch
-            gain = -28 / (1 + (dx * dx) / 140)
+            gain = -(h * 0.4) / (1 + (dx * dx) / 140)
           else
             if dx > 0
-              gain = max(-36, -dx * steep * 5.2)
+              gain = max(-(h * 0.5), -dx * steep * 5.2)
             end
           end
         end
@@ -135,43 +155,344 @@ def viz_filter_svg(ftype, cut, res, fenv, col)
         gain = gain + q_peak / (1 + (dx * dx) / 160)
       end
     end
-    let py = clamp(34 - gain, 6, h - 4)
+    let py = clamp(mid_y - gain, 6, h - 4)
     push(pts, ui_f1(px) + "," + ui_f1(py))
   end
 
   let line_d = "M " + join(pts, " L ")
   let area_d = line_d + " L " + str(w) + "," + str(h) + " L 0," + str(h) + " Z"
   push(kids, ui_svg_el("path", {d: area_d, fill: col, "fill-opacity": "0.18"}, []))
-  push(kids, ui_svg_el("path", {d: line_d, fill: "none", stroke: "#99ff66", "stroke-width": "1.8"}, []))
+  push(kids, ui_svg_el("path", {d: line_d, fill: "none", stroke: col, "stroke-width": "2.2"}, []))
   if not is_off
-    push(kids, ui_svg_el("line", {x1: ui_f1(cx), y1: "0", x2: ui_f1(cx), y2: str(h), stroke: "#88ddee", "stroke-opacity": "0.45", "stroke-dasharray": "2 2"}, []))
+    push(kids, ui_svg_el("line", {x1: ui_f1(cx), y1: "0", x2: ui_f1(cx), y2: str(h), stroke: col, "stroke-opacity": "0.35", "stroke-dasharray": "2 2"}, []))
   end
-  return ui_svg_root("snd-viz-svg", w, h, kids)
+  let hy = clamp(mid_y - q_peak, 10, h - 10)
+  if inter
+    push(kids, ui_svg_el("circle", {
+      cx: ui_f1(cx), cy: ui_f1(hy), r: "13", fill: "transparent", class: "n9-svg-hit",
+      "data-flt-handle": "cutres", "data-flt-track": str(ti), "data-flt-pad": str(pad_idx)
+    }, []))
+    push(kids, ui_svg_el("circle", {
+      cx: ui_f1(cx), cy: ui_f1(hy), r: "6.5", fill: "#101a28", stroke: "#ffdd66", "stroke-width": "2.5", class: "n9-svg-handle flt-h"
+    }, []))
+    push(kids, ui_svg_el("circle", {
+      cx: ui_f1(cx), cy: ui_f1(hy), r: "2.2", fill: "#ffdd66", "pointer-events": "none"
+    }, []))
+  end
+  let cls = "snd-viz-svg"
+  if inter
+    cls = "snd-viz-svg n9-interactive-svg"
+  end
+  return {t: "svg", svg: true, c: cls, a: {viewBox: "0 0 " + str(w) + " " + str(h), preserveAspectRatio: "none", "data-flt-svg": str(ti)}, ch: kids}
 end
 
-# Live ADSR Envelope Curve SVG
-def viz_env_svg(ea, ed, es, er, col)
-  let w = 240
-  let h = 68
+# Live ADSR Envelope Curve SVG (with optional chunky grabbable A / DS / R handles!)
+def viz_env_svg(ea, ed, es, er, col, opts)
+  let w = 216
+  let h = 88
+  let inter = false
+  let ti = 0
+  let pad_idx = 0
+  let env_idx = 0
+  if opts != none
+    if opts.w != none
+      w = opts.w
+    end
+    if opts.h != none
+      h = opts.h
+    end
+    if opts.interactive == true
+      inter = true
+      if opts.track != none
+        ti = opts.track
+      end
+      if opts.pad != none
+        pad_idx = opts.pad
+      end
+      if opts.env_idx != none
+        env_idx = opts.env_idx
+      end
+    end
+  end
+  let y_bot = h - 10
+  let y_top = 12
+  let y_span = y_bot - y_top
+  let seg_a = (w - 28) * 0.28
+  let seg_d = (w - 28) * 0.30
+  let seg_s = (w - 28) * 0.14
+  let seg_r = (w - 28) * 0.28
+  # Perceptual power curve matching attachDrag & applyEnvDrag (Attack up to 15s, Decay/Release up to 30s)
+  let ax = 10 + pow(clamp(ea, 0, 15000) / 15000, 0.36) * seg_a
+  let dx = ax + 4 + pow(clamp(ed, 0, 30000) / 30000, 0.36) * seg_d
+  let sy = y_bot - (clamp(es, 0, 100) / 100) * y_span
+  let sx = dx + seg_s
+  let rx = min(w - 8, sx + 4 + pow(clamp(er, 0, 30000) / 30000, 0.36) * seg_r)
+  let path_d = "M 8," + ui_f1(y_bot) + " L " + ui_f1(ax) + "," + ui_f1(y_top) + " L " + ui_f1(dx) + "," + ui_f1(sy) + " L " + ui_f1(sx) + "," + ui_f1(sy) + " L " + ui_f1(rx) + "," + ui_f1(y_bot)
+  let fill_d = path_d + " L 8," + ui_f1(y_bot) + " Z"
   let kids = [
-    ui_svg_el("rect", {x: "0", y: "0", width: str(w), height: str(h), fill: "#001122"}, []),
-    ui_svg_el("line", {x1: "0", y1: "60", x2: str(w), y2: "60", stroke: "#113344", "stroke-width": "1"}, []),
-    ui_svg_el("line", {x1: "0", y1: "12", x2: str(w), y2: "12", stroke: "#0b2233", "stroke-width": "1"}, [])
+    ui_svg_el("rect", {x: "0", y: "0", width: str(w), height: str(h), rx: "4", fill: "#0a1019"}, []),
+    ui_svg_el("line", {x1: "0", y1: ui_f1(y_bot), x2: str(w), y2: ui_f1(y_bot), stroke: "#1b2a3c", "stroke-width": "1"}, []),
+    ui_svg_el("line", {x1: "0", y1: ui_f1(y_top), x2: str(w), y2: ui_f1(y_top), stroke: "#142232", "stroke-width": "1"}, []),
+    ui_svg_el("line", {x1: ui_f1(w * 0.33), y1: "0", x2: ui_f1(w * 0.33), y2: str(h), stroke: "#111e2d", "stroke-width": "1"}, []),
+    ui_svg_el("line", {x1: ui_f1(w * 0.66), y1: "0", x2: ui_f1(w * 0.66), y2: str(h), stroke: "#111e2d", "stroke-width": "1"}, []),
+    ui_svg_el("path", {class: "n9-env-fill", d: fill_d, fill: col, "fill-opacity": "0.22"}, []),
+    ui_svg_el("path", {class: "n9-env-line", d: path_d, fill: "none", stroke: col, "stroke-width": "2.4", "stroke-linejoin": "round"}, [])
   ]
-  let ax = 8 + (clamp(ea, 0, 2000) / 2000) * 62
-  let dx = ax + 8 + (clamp(ed, 0, 3000) / 3000) * 68
-  let sy = 60 - (clamp(es, 0, 100) / 100) * 48
-  let sx = dx + 32
-  let rx = min(w - 6, sx + 8 + (clamp(er, 0, 3000) / 3000) * 58)
-  let path_d = "M 6,60 L " + ui_f1(ax) + ",12 L " + ui_f1(dx) + "," + ui_f1(sy) + " L " + ui_f1(sx) + "," + ui_f1(sy) + " L " + ui_f1(rx) + ",60"
-  let fill_d = path_d + " L 6,60 Z"
-  push(kids, ui_svg_el("path", {d: fill_d, fill: col, "fill-opacity": "0.22"}, []))
-  push(kids, ui_svg_el("path", {d: path_d, fill: "none", stroke: "#99ff66", "stroke-width": "2"}, []))
-  push(kids, ui_svg_el("circle", {cx: ui_f1(ax), cy: "12", r: "2.5", fill: "#ffff55"}, []))
-  push(kids, ui_svg_el("circle", {cx: ui_f1(dx), cy: ui_f1(sy), r: "2.5", fill: "#88ddee"}, []))
-  push(kids, ui_svg_el("circle", {cx: ui_f1(sx), cy: ui_f1(sy), r: "2.5", fill: "#88ddee"}, []))
-  push(kids, ui_svg_el("circle", {cx: ui_f1(rx), cy: "60", r: "2.5", fill: "#ffbb33"}, []))
-  return ui_svg_root("snd-viz-svg", w, h, kids)
+  if inter
+    let h_sz = 12
+    let h_half = 6
+    # Attack handle (chunky square)
+    push(kids, ui_svg_el("circle", {
+      cx: ui_f1(ax), cy: ui_f1(y_top), r: "13", fill: "transparent", class: "n9-svg-hit",
+      "data-env-handle": "a", "data-env-track": str(ti), "data-env-pad": str(pad_idx), "data-env-idx": str(env_idx)
+    }, []))
+    push(kids, ui_svg_el("rect", {
+      x: ui_f1(ax - h_half), y: ui_f1(y_top - h_half), width: str(h_sz), height: str(h_sz), rx: "2.5",
+      fill: "#111c2c", stroke: "#ffdd55", "stroke-width": "2.4", class: "n9-svg-handle env-ha"
+    }, []))
+    push(kids, ui_svg_el("circle", {cx: ui_f1(ax), cy: ui_f1(y_top), r: "2", fill: "#ffdd55", "pointer-events": "none"}, []))
+    # Decay / Sustain 2D handle (chunky diamond/circle)
+    push(kids, ui_svg_el("circle", {
+      cx: ui_f1(dx), cy: ui_f1(sy), r: "13", fill: "transparent", class: "n9-svg-hit",
+      "data-env-handle": "ds", "data-env-track": str(ti), "data-env-pad": str(pad_idx), "data-env-idx": str(env_idx)
+    }, []))
+    push(kids, ui_svg_el("circle", {
+      cx: ui_f1(dx), cy: ui_f1(sy), r: "6.5",
+      fill: "#111c2c", stroke: col, "stroke-width": "2.4", class: "n9-svg-handle env-hds"
+    }, []))
+    push(kids, ui_svg_el("circle", {cx: ui_f1(dx), cy: ui_f1(sy), r: "2.1", fill: col, "pointer-events": "none"}, []))
+    # Release handle (chunky square)
+    push(kids, ui_svg_el("circle", {
+      cx: ui_f1(rx), cy: ui_f1(y_bot), r: "13", fill: "transparent", class: "n9-svg-hit",
+      "data-env-handle": "r", "data-env-track": str(ti), "data-env-pad": str(pad_idx), "data-env-idx": str(env_idx)
+    }, []))
+    push(kids, ui_svg_el("rect", {
+      x: ui_f1(rx - h_half), y: ui_f1(y_bot - h_half), width: str(h_sz), height: str(h_sz), rx: "2.5",
+      fill: "#111c2c", stroke: "#ff8844", "stroke-width": "2.4", class: "n9-svg-handle env-hr"
+    }, []))
+    push(kids, ui_svg_el("circle", {cx: ui_f1(rx), cy: ui_f1(y_bot), r: "2", fill: "#ff8844", "pointer-events": "none"}, []))
+  else
+    push(kids, ui_svg_el("circle", {cx: ui_f1(ax), cy: ui_f1(y_top), r: "3", fill: "#ffdd55"}, []))
+    push(kids, ui_svg_el("circle", {cx: ui_f1(dx), cy: ui_f1(sy), r: "3", fill: col}, []))
+    push(kids, ui_svg_el("circle", {cx: ui_f1(rx), cy: ui_f1(y_bot), r: "3", fill: "#ff8844"}, []))
+  end
+  let cls = "snd-viz-svg"
+  if inter
+    cls = "snd-viz-svg n9-interactive-svg"
+  end
+  return {t: "svg", svg: true, c: cls, a: {viewBox: "0 0 " + str(w) + " " + str(h), preserveAspectRatio: "none", "data-env-svg": str(ti) + ":" + str(env_idx)}, ch: kids}
+end
+
+# Exact C++ Mseg.h msegCurve(x, c) exponential curve helper (c in -1..1)
+def _mseg_curve_fn(x, c)
+  if c > -0.001 and c < 0.001
+    return x
+  end
+  let k = c * 6
+  return (1 - exp(-k * x)) / (1 - exp(-k))
+end
+
+# Interactive Multi-Stage Envelope Generator (MSEG) SVG matching src/stellate88/Mseg.h 1:1
+def viz_mseg_svg(env_obj, col, opts)
+  let w = 224
+  let h = 98
+  let inter = false
+  let ti = 0
+  let pad_idx = 0
+  let env_idx = 0
+  if opts != none
+    if opts.w != none
+      w = opts.w
+    end
+    if opts.h != none
+      h = opts.h
+    end
+    if opts.interactive == true
+      inter = true
+      if opts.track != none
+        ti = opts.track
+      end
+      if opts.pad != none
+        pad_idx = opts.pad
+      end
+      if opts.env_idx != none
+        env_idx = opts.env_idx
+      end
+    end
+  end
+  let pts = []
+  if env_obj != none and type(env_obj.pts) == "list"
+    pts = env_obj.pts
+  end
+  let n = len(pts)
+  let sus = -1
+  let ls = -1
+  let le = -1
+  let lp = "NONE"
+  if env_obj != none
+    if env_obj.sus != none
+      sus = round(env_obj.sus)
+    end
+    if env_obj.ls != none
+      ls = round(env_obj.ls)
+    end
+    if env_obj.le != none
+      le = round(env_obj.le)
+    end
+    if env_obj.loop != none
+      lp = str(env_obj.loop)
+    end
+  end
+
+  let x0 = 8
+  let x1 = w - 8
+  let x_span = max(1, x1 - x0)
+  let y_bot = h - 10
+  let y_top = 12
+  let y_span = max(1, y_bot - y_top)
+
+  let cum = []
+  let total_ms = 0
+  for i in range(n)
+    let p = pts[i]
+    let dt = 100
+    if type(p) == "list" and len(p) >= 1 and p[0] != none
+      dt = max(0, p[0])
+    end
+    total_ms = total_ms + dt
+    push(cum, total_ms)
+  end
+  let denom = max(100, total_ms)
+
+  let xs = []
+  let ys = []
+  for i in range(n)
+    let p = pts[i]
+    let lv = 0
+    if type(p) == "list" and len(p) >= 2 and p[1] != none
+      lv = clamp(p[1], 0, 100)
+    end
+    push(xs, x0 + (cum[i] / denom) * x_span)
+    push(ys, y_bot - (lv / 100) * y_span)
+  end
+
+  let kids = [
+    ui_svg_el("rect", {x: "0", y: "0", width: str(w), height: str(h), rx: "4", fill: "#0a1019"}, []),
+    ui_svg_el("line", {x1: "0", y1: ui_f1(y_bot), x2: str(w), y2: ui_f1(y_bot), stroke: "#1b2a3c", "stroke-width": "1"}, []),
+    ui_svg_el("line", {x1: "0", y1: ui_f1(y_top), x2: str(w), y2: ui_f1(y_top), stroke: "#142232", "stroke-width": "1"}, []),
+    ui_svg_el("line", {x1: ui_f1(w * 0.25), y1: "0", x2: ui_f1(w * 0.25), y2: str(h), stroke: "#111e2d", "stroke-width": "1"}, []),
+    ui_svg_el("line", {x1: ui_f1(w * 0.50), y1: "0", x2: ui_f1(w * 0.50), y2: str(h), stroke: "#111e2d", "stroke-width": "1"}, []),
+    ui_svg_el("line", {x1: ui_f1(w * 0.75), y1: "0", x2: ui_f1(w * 0.75), y2: str(h), stroke: "#111e2d", "stroke-width": "1"}, [])
+  ]
+
+  # Loop region highlight when REPEAT or ALTERNATE is active
+  if (lp == "REPEAT" or lp == "ALTERNATE") and ls >= 0 and le > ls and le < n
+    let lx = xs[ls]
+    let lw = max(2, xs[le] - lx)
+    push(kids, ui_svg_el("rect", {x: ui_f1(lx), y: "2", width: ui_f1(lw), height: ui_f1(h - 4), fill: "#38d9ff", "fill-opacity": "0.10", stroke: "#38d9ff", "stroke-opacity": "0.35", "stroke-dasharray": "3 2", "stroke-width": "1"}, []))
+  end
+
+  # Sample curve path with exact exponential segments
+  let d_parts = ["M " + ui_f1(x0) + "," + ui_f1(y_bot)]
+  let prev_x = x0
+  let prev_lv = 0
+  for i in range(n)
+    let p = pts[i]
+    let lv = 0
+    let crv = 0
+    if type(p) == "list"
+      if len(p) >= 2 and p[1] != none
+        lv = clamp(p[1], 0, 100)
+      end
+      if len(p) >= 3 and p[2] != none
+        crv = clamp(p[2], -100, 100) / 100
+      end
+    end
+    let px = xs[i]
+    let seg_steps = 8
+    for stp in range(1, seg_steps + 1)
+      let u = stp / seg_steps
+      let sx = prev_x + (px - prev_x) * u
+      let slv = prev_lv + (lv - prev_lv) * _mseg_curve_fn(u, crv)
+      let sy = y_bot - (clamp(slv, 0, 100) / 100) * y_span
+      push(d_parts, "L " + ui_f1(sx) + "," + ui_f1(sy))
+    end
+    prev_x = px
+    prev_lv = lv
+  end
+  let line_d = join(d_parts, " ")
+  let end_x = x0
+  if n > 0
+    end_x = xs[n - 1]
+  end
+  let fill_d = line_d + " L " + ui_f1(end_x) + "," + ui_f1(y_bot) + " L " + ui_f1(x0) + "," + ui_f1(y_bot) + " Z"
+  push(kids, ui_svg_el("path", {class: "n9-env-fill", d: fill_d, fill: col, "fill-opacity": "0.22"}, []))
+  push(kids, ui_svg_el("path", {class: "n9-env-line", d: line_d, fill: "none", stroke: col, "stroke-width": "2.2", "stroke-linejoin": "round"}, []))
+
+  # Sustain vertical dashed marker
+  if sus >= 0 and sus < n
+    let sxm = xs[sus]
+    push(kids, ui_svg_el("line", {x1: ui_f1(sxm), y1: "4", x2: ui_f1(sxm), y2: ui_f1(h - 4), stroke: "#ffdd55", "stroke-width": "1.2", "stroke-dasharray": "3 2", "stroke-opacity": "0.8"}, []))
+    push(kids, ui_svg_txt(sxm, 11, "n9-mseg-tag", {fill: "#ffdd55", "font-size": "8", "font-weight": "700", "text-anchor": "middle"}, "S"))
+  end
+
+  if inter
+    # Curve midpoint diamond handles
+    let px0 = x0
+    let lv0 = 0
+    for i in range(n)
+      let p = pts[i]
+      let lv = 0
+      let crv = 0
+      if type(p) == "list"
+        if len(p) >= 2 and p[1] != none
+          lv = clamp(p[1], 0, 100)
+        end
+        if len(p) >= 3 and p[2] != none
+          crv = clamp(p[2], -100, 100) / 100
+        end
+      end
+      if abs(xs[i] - px0) > 10
+        let mx = (px0 + xs[i]) * 0.5
+        let mlv = lv0 + (lv - lv0) * _mseg_curve_fn(0.5, crv)
+        let my = y_bot - (clamp(mlv, 0, 100) / 100) * y_span
+        push(kids, ui_svg_el("circle", {
+          cx: ui_f1(mx), cy: ui_f1(my), r: "8", fill: "transparent", class: "n9-mseg-crv-hit",
+          "data-mseg-crv": str(i), "data-mseg-track": str(ti), "data-mseg-pad": str(pad_idx), "data-mseg-env": str(env_idx)
+        }, []))
+        push(kids, ui_svg_el("rect", {
+          x: ui_f1(mx - 3), y: ui_f1(my - 3), width: "6", height: "6",
+          transform: "rotate(45 " + ui_f1(mx) + " " + ui_f1(my) + ")",
+          fill: "#0f1c2e", stroke: "#88ddee", "stroke-width": "1.3", class: "n9-mseg-crv", "pointer-events": "none"
+        }, []))
+      end
+      px0 = xs[i]
+      lv0 = lv
+    end
+
+    # Chunky draggable point handles (Alt-click or right-click to delete)
+    for i in range(n)
+      let pcol = col
+      if i == sus
+        pcol = "#ffdd55"
+      end
+      push(kids, ui_svg_el("circle", {
+        cx: ui_f1(xs[i]), cy: ui_f1(ys[i]), r: "10", fill: "transparent", class: "n9-svg-hit",
+        "data-mseg-pt": str(i), "data-mseg-track": str(ti), "data-mseg-pad": str(pad_idx), "data-mseg-env": str(env_idx)
+      }, []))
+      push(kids, ui_svg_el("circle", {
+        cx: ui_f1(xs[i]), cy: ui_f1(ys[i]), r: "5",
+        fill: "#111c2c", stroke: pcol, "stroke-width": "2.2", class: "n9-svg-handle n9-mseg-pt", "pointer-events": "none"
+      }, []))
+    end
+  end
+
+  push(kids, ui_svg_txt(w - 5, h - 2, "n9-mseg-dur", {fill: "#8fb4cf", "font-size": "8", "text-anchor": "end", "pointer-events": "none"}, ui_fmt_ms(total_ms)))
+  let cls = "snd-viz-svg n9-mseg-svg"
+  if inter
+    cls = cls + " n9-interactive-svg"
+  end
+  return {t: "svg", svg: true, c: cls, a: {viewBox: "0 0 " + str(w) + " " + str(h), preserveAspectRatio: "none", "data-mseg-svg": str(ti) + ":" + str(env_idx), "data-mseg-pad": str(pad_idx), title: "Drag points · Drag diamonds to bend curve · Double-click to add point · Alt/Right-click point to remove"}, ch: kids}
 end
 
 # Live 3-Band Parametric + Low-Cut EQ Response Curve SVG (full inspector or mini channel badge)
@@ -193,6 +514,10 @@ def viz_eq_svg(eq_d, col, mini)
     for gx in [52, 130, 208]
       push(kids, ui_svg_el("line", {x1: str(gx), y1: "0", x2: str(gx), y2: str(h), stroke: "#0c2233", "stroke-width": "1"}, []))
     end
+    push(kids, ui_svg_txt(52, h - 4, "", {fill: "#4e7a96", "font-size": "8", "text-anchor": "middle"}, "100"))
+    push(kids, ui_svg_txt(130, h - 4, "", {fill: "#4e7a96", "font-size": "8", "text-anchor": "middle"}, "1k"))
+    push(kids, ui_svg_txt(208, h - 4, "", {fill: "#4e7a96", "font-size": "8", "text-anchor": "middle"}, "10k"))
+    push(kids, ui_svg_txt(6, mid_y - 3, "", {fill: "#4e7a96", "font-size": "7", "text-anchor": "start"}, "0dB"))
   end
 
   let is_on = true
@@ -502,4 +827,249 @@ def render_viz_stage(song_d, st, ctx)
     monitor,
     right
   ])
+end
+
+# Studio OLED FX telemetry visualizer (per effect family)
+def _fx_p(p_arr, idx, def_v)
+  if type(p_arr) == "list" and idx < len(p_arr) and p_arr[idx] != none
+    return clamp(p_arr[idx], 0, 100)
+  end
+  return def_v
+end
+
+def viz_fx_svg(fx_type, p_arr, mix_v, is_on, is_sync, div_lbl, accent_col)
+  let w = 188
+  let h = 44
+  let tp = upper(str(fx_type))
+  let col = accent_col
+  if not is_on or tp == "OFF" or tp == ""
+    col = "#3d5568"
+  end
+  let kids = [
+    ui_svg_el("rect", {x: "0", y: "0", width: str(w), height: str(h), fill: "#040a14"}, []),
+    ui_svg_el("line", {x1: "0", y1: "22", x2: str(w), y2: "22", stroke: "#0f2233", "stroke-width": "1"}, []),
+    ui_svg_el("line", {x1: "47", y1: "0", x2: "47", y2: str(h), stroke: "#0a1826", "stroke-width": "1"}, []),
+    ui_svg_el("line", {x1: "94", y1: "0", x2: "94", y2: str(h), stroke: "#0a1826", "stroke-width": "1"}, []),
+    ui_svg_el("line", {x1: "141", y1: "0", x2: "141", y2: str(h), stroke: "#0a1826", "stroke-width": "1"}, [])
+  ]
+  if tp == "OFF" or tp == ""
+    push(kids, ui_svg_txt(94, 25, "", {fill: "#3d5568", "font-size": "9", "text-anchor": "middle", "letter-spacing": "1.5"}, "BYPASS / EMPTY"))
+    return ui_svg_root("fx-oled-svg", w, h, kids)
+  end
+
+  let p0 = _fx_p(p_arr, 0, 50) / 100
+  let p1 = _fx_p(p_arr, 1, 50) / 100
+  let p2 = _fx_p(p_arr, 2, 50) / 100
+  let p3 = _fx_p(p_arr, 3, 50) / 100
+
+  let is_rev = has(tp, "PLATE") or has(tp, "HALL") or has(tp, "ROOM") or has(tp, "SPRING") or has(tp, "CLOUD") or has(tp, "TANK") or has(tp, "SHIM")
+  let is_dly = has(tp, "ECHO") or has(tp, "PING") or has(tp, "TAPE") or has(tp, "BBD") or has(tp, "DUB") or has(tp, "DELAY")
+  let is_mod = has(tp, "CHOR") or has(tp, "FLANG") or has(tp, "PHAS") or has(tp, "TREM") or has(tp, "ROTARY") or has(tp, "VIB") or has(tp, "WAH") or has(tp, "ENS") or has(tp, "HARM")
+  let is_dyn = has(tp, "COMP") or has(tp, "LIMIT") or has(tp, "GATE") or has(tp, "TRANS") or has(tp, "DE-ESS")
+  let is_sat = has(tp, "DRIVE") or has(tp, "DIODE") or has(tp, "FUZZ") or has(tp, "OVER") or has(tp, "CRUSH") or has(tp, "VINYL") or has(tp, "VHS") or has(tp, "FOLD") or has(tp, "CLIP")
+
+  if is_rev
+    # Reverb exponential decay tail + pre-delay gap + shimmer dots
+    let pre_x = 10 + p2 * 30
+    let dec = 0.25 + p0 * 0.75
+    let damp = 0.35 + p1 * 0.65
+    let r_pts = ["4,38", ui_f1(pre_x) + ",38", ui_f1(pre_x + 2) + ",10"]
+    for i in range(18)
+      let r_u = i / 17
+      let r_px = pre_x + 2 + r_u * (w - pre_x - 8)
+      let r_amp = pow(1 - r_u, 1.8 / dec) * (0.45 + 0.55 * damp)
+      let r_py = 38 - r_amp * 28
+      push(r_pts, ui_f1(r_px) + "," + ui_f1(r_py))
+    end
+    let line_d = "M " + join(r_pts, " L ")
+    let area_d = line_d + " L " + str(w - 6) + ",38 L 4,38 Z"
+    push(kids, ui_svg_el("path", {d: area_d, fill: col, "fill-opacity": "0.24"}, []))
+    push(kids, ui_svg_el("path", {d: line_d, fill: "none", stroke: col, "stroke-width": "1.6"}, []))
+    if has(tp, "SHIM") or has(tp, "CLOUD")
+      for si in range(5)
+        let sx = pre_x + 18 + si * 24
+        let sy = 14 + (si % 3) * 7
+        push(kids, ui_svg_el("circle", {cx: ui_f1(sx), cy: ui_f1(sy), r: "1.6", fill: col, opacity: "0.85"}, []))
+      end
+    end
+  else
+    if is_dly
+      # Rhythmic multi-tap delay bars (alternating L/R polarity on PING-PONG)
+      let is_pp = has(tp, "PING")
+      let gap = 14 + p0 * 18
+      let fb = 0.38 + p1 * 0.52
+      let d_amp = 1.0
+      for ti in range(8)
+        let d_tx = 14 + ti * gap
+        if d_tx < w - 8
+          let d_bh = max(2, d_amp * 16)
+          let d_by = 22 - d_bh
+          if is_pp and (ti % 2 == 1)
+            d_by = 22
+          end
+          push(kids, ui_svg_el("rect", {x: ui_f1(d_tx), y: ui_f1(d_by), width: "5", height: ui_f1(d_bh), rx: "1", fill: col, opacity: ui_f1(max(0.22, d_amp))}, []))
+          d_amp = d_amp * fb
+        end
+      end
+      if is_sync and div_lbl != none and div_lbl != ""
+        push(kids, ui_svg_txt(w - 6, 11, "", {fill: col, "font-size": "8", "font-weight": "700", "text-anchor": "end"}, str(div_lbl)))
+      end
+    else
+      if is_mod
+        # Dual-phase stereo LFO modulation waves
+        let freq = 1.2 + p0 * 3.8
+        let dep = 0.35 + p1 * 0.60
+        let pts_a = []
+        let pts_b = []
+        for i in range(33)
+          let m_u = i / 32
+          let m_px = 4 + m_u * (w - 8)
+          let ya = 22 - sin(m_u * freq * 6.28318) * dep * 15
+          let yb = 22 - sin(m_u * freq * 6.28318 + 1.57) * dep * 13
+          push(pts_a, ui_f1(m_px) + "," + ui_f1(ya))
+          push(pts_b, ui_f1(m_px) + "," + ui_f1(yb))
+        end
+        push(kids, ui_svg_el("path", {d: "M " + join(pts_b, " L "), fill: "none", stroke: col, "stroke-width": "1.1", opacity: "0.45"}, []))
+        push(kids, ui_svg_el("path", {d: "M " + join(pts_a, " L "), fill: "none", stroke: col, "stroke-width": "1.6"}, []))
+      else
+        if is_dyn
+          # Dynamics transfer curve (1:1 reference + compression/gate knee)
+          push(kids, ui_svg_el("line", {x1: "14", y1: "40", x2: "174", y2: "6", stroke: "#264054", "stroke-width": "1", "stroke-dasharray": "3,3"}, []))
+          let thr = 0.25 + p0 * 0.55
+          let rat = 0.2 + p1 * 0.72
+          let dy_pts = []
+          for i in range(21)
+            let dx = i / 20
+            let dy = dx
+            if has(tp, "GATE")
+              if dx < thr * 0.7
+                dy = dx * 0.15
+              end
+            else
+              if dx > thr
+                dy = thr + (dx - thr) * (1 - rat * 0.85)
+              end
+            end
+            push(dy_pts, ui_f1(14 + dx * 160) + "," + ui_f1(40 - dy * 34))
+          end
+          push(kids, ui_svg_el("path", {d: "M " + join(dy_pts, " L "), fill: "none", stroke: col, "stroke-width": "1.8"}, []))
+          let kn_x = 14 + thr * 160
+          let kn_y = 40 - thr * 34
+          push(kids, ui_svg_el("circle", {cx: ui_f1(kn_x), cy: ui_f1(kn_y), r: "2.8", fill: col}, []))
+        else
+          if is_sat
+            # Waveshaper / diode / bitcrush transfer curve
+            let drv = 1 + p0 * 4.5
+            let is_cr = has(tp, "CRUSH") or has(tp, "VINYL") or has(tp, "VHS")
+            let s_pts = []
+            for i in range(29)
+              let s_u = (i / 28) * 2 - 1
+              let s_y = s_u * drv
+              if s_y > 1
+                s_y = 1 - (s_y - 1) * 0.18
+              end
+              if s_y < -1
+                s_y = -1 - (s_y + 1) * 0.18
+              end
+              s_y = clamp(s_y / (1 + 0.12 * drv * abs(s_u)), -1, 1)
+              if has(tp, "FOLD")
+                s_y = sin(s_u * drv * 1.4)
+              end
+              if is_cr
+                s_y = round(s_y * 4) / 4
+              end
+              push(s_pts, ui_f1(10 + ((s_u + 1) / 2) * (w - 20)) + "," + ui_f1(22 - s_y * 16))
+            end
+            push(kids, ui_svg_el("path", {d: "M " + join(s_pts, " L "), fill: "none", stroke: col, "stroke-width": "1.7"}, []))
+          else
+            # Filter / Trance Gate / Chopper / Vocoder response
+            if has(tp, "GATE") or has(tp, "CHOP")
+              for si in range(16)
+                let gx = 8 + si * 11
+                let active_s = (si % 2 == 0) or (p1 > 0.45 and si % 4 == 3)
+                let g_bh = 4
+                let g_op = "0.28"
+                if active_s
+                  g_bh = 18 + (si % 3) * 5
+                  g_op = "0.9"
+                end
+                push(kids, ui_svg_el("rect", {x: ui_f1(gx), y: ui_f1(38 - g_bh), width: "7", height: ui_f1(g_bh), rx: "1", fill: col, opacity: g_op}, []))
+              end
+            else
+              let cut_x = 24 + p0 * 130
+              let res_h = p1 * 18
+              let f_pts = ["6,30", ui_f1(max(12, cut_x - 20)) + ",28", ui_f1(cut_x) + "," + ui_f1(24 - res_h), ui_f1(min(w - 8, cut_x + 28)) + ",38", ui_f1(w - 6) + ",40"]
+              push(kids, ui_svg_el("path", {d: "M " + join(f_pts, " L "), fill: "none", stroke: col, "stroke-width": "1.7"}, []))
+            end
+          end
+        end
+      end
+    end
+  end
+
+  if is_on
+    push(kids, ui_svg_txt(6, 10, "", {fill: col, "font-size": "7", "font-weight": "700", opacity: "0.9"}, "MIX " + str(round(mix_v)) + "%"))
+  else
+    push(kids, ui_svg_txt(6, 10, "", {fill: "#5b7387", "font-size": "7", "font-weight": "700"}, "BYPASS"))
+  end
+  return ui_svg_root("fx-oled-svg", w, h, kids)
+end
+
+# Master Bus Glue Compression + Analog Tape Saturation OLED
+def viz_master_dyn_svg(comp_on, glue_v, tape_v, gain_v)
+  let w = 196
+  let h = 56
+  let col = "#ffbb33"
+  if not comp_on
+    col = "#4b6276"
+  end
+  let kids = [
+    ui_svg_el("rect", {x: "0", y: "0", width: str(w), height: str(h), fill: "#040a14"}, []),
+    ui_svg_el("line", {x1: "12", y1: "48", x2: "184", y2: "8", stroke: "#183044", "stroke-width": "1", "stroke-dasharray": "3,3"}, [])
+  ]
+  let g_f = clamp(glue_v, 0, 100) / 100
+  let t_f = clamp(tape_v, 0, 100) / 100
+  let pts_c = []
+  let pts_t = []
+  for i in range(25)
+    let x = i / 24
+    let yc = x
+    if comp_on and x > 0.35
+      yc = 0.35 + (x - 0.35) * (1 - g_f * 0.65)
+    end
+    let yt = clamp(x * (1 + t_f * 0.7) / (1 + t_f * 0.7 * x), 0, 1)
+    push(pts_c, ui_f1(12 + x * 172) + "," + ui_f1(48 - yc * 40))
+    push(pts_t, ui_f1(12 + x * 172) + "," + ui_f1(48 - yt * 40))
+  end
+  push(kids, ui_svg_el("path", {d: "M " + join(pts_t, " L "), fill: "none", stroke: "#f97316", "stroke-width": "1.3", opacity: "0.78"}, []))
+  push(kids, ui_svg_el("path", {d: "M " + join(pts_c, " L "), fill: "none", stroke: col, "stroke-width": "1.8"}, []))
+  push(kids, ui_svg_txt(8, 12, "", {fill: col, "font-size": "8", "font-weight": "700"}, "GLUE " + str(round(glue_v)) + "%"))
+  push(kids, ui_svg_txt(w - 8, 12, "", {fill: "#f97316", "font-size": "8", "font-weight": "700", "text-anchor": "end"}, "TAPE " + str(round(tape_v)) + "%"))
+  return ui_svg_root("fx-oled-svg master-dyn-svg", w, h, kids)
+end
+
+# Master Stereo Image & Mono-Bass Crossover OLED
+def viz_mono_bass_svg(mono_on, mono_hz, dith_on)
+  let w = 196
+  let h = 56
+  let hz = clamp(mono_hz, 40, 300)
+  let x_xover = 18 + ((hz - 40) / 260) * 86
+  let kids = [
+    ui_svg_el("rect", {x: "0", y: "0", width: str(w), height: str(h), fill: "#040a14"}, []),
+    ui_svg_el("line", {x1: "0", y1: "28", x2: str(w), y2: "28", stroke: "#13293a", "stroke-width": "1"}, [])
+  ]
+  if mono_on
+    push(kids, ui_svg_el("rect", {x: "8", y: "24", width: ui_f1(x_xover - 8), height: "8", fill: "#ffbb33", opacity: "0.55"}, []))
+    push(kids, ui_svg_el("line", {x1: ui_f1(x_xover), y1: "6", x2: ui_f1(x_xover), y2: "50", stroke: "#ffbb33", "stroke-width": "1.4", "stroke-dasharray": "3,2"}, []))
+  else
+    push(kids, ui_svg_el("rect", {x: "8", y: "12", width: ui_f1(x_xover - 8), height: "32", fill: "#38bdf8", opacity: "0.18"}, []))
+  end
+  let st_d = "M " + ui_f1(x_xover) + ",24 Q " + ui_f1(x_xover + 26) + ",8 " + str(w - 8) + ",8 L " + str(w - 8) + ",48 Q " + ui_f1(x_xover + 26) + ",48 " + ui_f1(x_xover) + ",32 Z"
+  push(kids, ui_svg_el("path", {d: st_d, fill: "#38bdf8", "fill-opacity": "0.22", stroke: "#38bdf8", "stroke-width": "1.4"}, []))
+  push(kids, ui_svg_txt(10, 13, "", {fill: "#ffbb33", "font-size": "8", "font-weight": "700"}, "MONO " + str(round(hz)) + "Hz"))
+  if dith_on
+    push(kids, ui_svg_txt(w - 8, 13, "", {fill: "#99ff66", "font-size": "8", "font-weight": "700", "text-anchor": "end"}, "16B DITH"))
+  end
+  push(kids, ui_svg_txt(w - 8, 49, "", {fill: "#38bdf8", "font-size": "8", "text-anchor": "end"}, "STEREO WIDE"))
+  return ui_svg_root("fx-oled-svg master-mono-svg", w, h, kids)
 end

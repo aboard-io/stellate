@@ -95,6 +95,7 @@ struct Command {
         AudioRecStop, // the recording ends here (the transport plays on)
         KeyIn,        // a key of the screen's keyboard (section 59): b the key, c its velocity (0: up), d the release velocity; a the track it plays without a zone
         Loop,         // THE LOOPER (section 60): a the loop, b a LoopAct, or LOOP_* below: c, x its value; pcm, cap its buffers
+        SetMix,       // Zero-alloc real-time mixer/scalar edit: a = MixField, b/c/d = indices, x = value
     } type = Play;
     int a = 0, b = 0, c = 0, d = 0;
     uint32_t u = 0;
@@ -106,6 +107,41 @@ struct Command {
     const LossRecall* recall = nullptr; // LOOP_LOAD, owned until loopLoads advances
     TxProgram preview; // Locate only, consumed on arrival at the bar
 };
+
+enum MixField : int {
+    MIX_MASTER = 0,
+    MIX_BPM,
+    MIX_SWING,
+    MIX_TRK_LEVEL,
+    MIX_TRK_PAN,
+    MIX_TRK_WIDTH,
+    MIX_TRK_MUTE,
+    MIX_TRK_SOLO,
+    MIX_TRK_PHASE,
+    MIX_TRK_SEND,
+    MIX_TRK_VEC_ON,
+    MIX_TRK_VEC_X,
+    MIX_TRK_VEC_Y,
+    MIX_TRK_VEC_ORBIT,
+    MIX_TRK_EQ,      // c: 0=on, 1=low, 2=lowF, 3=mid, 4=midF, 5=midQ, 6=high, 7=highF, 8=cut
+    MIX_TRK_INS_MIX, // c: insert idx
+    MIX_TRK_INS_ON,  // c: insert idx
+    MIX_TRK_INS_P,   // c: insert idx, d: param idx
+    MIX_GRP_LEVEL,
+    MIX_GRP_PAN,
+    MIX_GRP_FBLOOP,
+    MIX_GRP_MUTE,
+    MIX_GRP_SOLO,
+    MIX_GRP_SEND,
+    MIX_GRP_INS_MIX,
+    MIX_GRP_INS_ON,
+    MIX_GRP_INS_P,
+    MIX_FX_RET,
+    MIX_FX_FEED,
+    MIX_FX_P,
+};
+
+void applyMixField(Song& S, int field, int b, int c, int d, float x);
 
 // Notes recorded on the audio thread, for the message thread to write into the song.
 struct RecordEvent { bool on = true; int t = 0, pat = 0, s = 0, n = 0, v = 100, o = 0, l = 1, rv = 64; int prog = -1; }; // (rv: the note-off's velocity, section 57.7; prog >= 0: a MIDI program change for the track, section 58)

@@ -12,6 +12,7 @@ use "ui-pro"
 use "ui-transforms"
 use "ui-viz"
 use "ui-patchbay"
+use "ui-hub"
 
 # ---- TOP BAR (shared across Arrange, Sound, and Mix tabs)
 def render_topbar(song_d, st, ctx)
@@ -68,7 +69,7 @@ def render_topbar(song_d, st, ctx)
       "aria-pressed": sel_a
     }, {do: "set_tab", tab: td.id}))
   end
-  let nav_tabs = ui_el_a("div", "nav-tabs", {"aria-label": "Switch All Instrument Rows"}, tab_btns)
+  let nav_tabs = ui_el_a("div", "nav-tabs ds-seg", {"aria-label": "Switch All Instrument Rows"}, tab_btns)
 
   let loop_pill = none
   if st.loop != none
@@ -81,9 +82,16 @@ def render_topbar(song_d, st, ctx)
     }, {do: "clear_loop"})
   end
 
+  let cmp_cls = "btn sm compact-all-btn"
+  let cmp_lbl = "⊟ Compact"
+  if st.compact_all == true
+    cmp_cls = "btn sm compact-all-btn active"
+    cmp_lbl = "⊞ Expand"
+  end
   let row1_kids = [
     ui_btn(play_cls, play_txt, {do: "toggle_play"}),
-    nav_tabs
+    nav_tabs,
+    ui_btn_a(cmp_cls, cmp_lbl, {title: "Toggle minimal compact view across all instrument rows"}, {do: "toggle_compact_all"})
   ]
   if loop_pill != none
     push(row1_kids, loop_pill)
@@ -138,7 +146,7 @@ def render_topbar(song_d, st, ctx)
   }, [])
   notes_pill.txt = ctx.scale_notes_str
 
-  let key_group = ui_el("div", "topbar-key-group", [
+  let key_group = ds_cluster("topbar-key-group", [
     ui_txt("span", "topbar-lbl", "Key"),
     key_sel,
     fifth_dn,
@@ -157,6 +165,8 @@ def render_topbar(song_d, st, ctx)
   end
   push(row1_kids, key_group)
   push(row1_kids, ui_btn_a(viz_cls, "✦ Video", {title: "Expand/collapse multi-layer Video Track Editor (VSE-88, shapes, 3D, photos, fades & wipes)"}, {do: "toggle_viz"}))
+  push(row1_kids, ui_btn_a("btn sm hub-open-btn", "Library", {title: "Open unified Library & Studio Hub: Songs, Custom FX, Samples, Aging, Studios, Genre Lab & Guide"}, {do: "open_hub", tab: "songs"}))
+  push(row1_kids, ui_btn_a("btn sm perf-open-btn", "Perform", {title: "Open Performance Suite: 4-Track Live Looper, Dual-Deck DJ Mixer & MIDI Key Zones"}, {do: "open_perform", tab: "looper"}))
   push(row1_kids, ui_el("div", "topbar-spacer", []))
   push(row1_kids, undo_btn)
   push(row1_kids, redo_btn)
@@ -185,6 +195,7 @@ def render_home_spl_modal(st, ctx)
     {v: "ui-guide", label: "ui-guide.spl (516-Genre Step-by-Step Composer Modal)"},
     {v: "ui-pro", label: "ui-pro.spl (Pro Note-by-Note Motif Composer Modal)"},
     {v: "ui-transforms", label: "ui-transforms.spl (Transform Automation Lanes Modal)"},
+    {v: "ui-studio", label: "ui-studio.spl (Studio Hardware Component Library)"},
     {v: "ui-kit", label: "ui-kit.spl (Declarative DOM/SVG UI Kit)"},
     {v: "pro-compose", label: "pro-compose.spl (Pro Motif -> Transform Song Engine)"},
     {v: "step-compose", label: "step-compose.spl (516-Genre Composer Engine)"},
@@ -194,16 +205,9 @@ def render_home_spl_modal(st, ctx)
     {v: "motif-pitch", label: "motif-pitch.spl (Pitch & Shape Transforms)"},
     {v: "motif-scale", label: "motif-scale.spl (Scale & Chord Coordinates)"}
   ]
-  let head = ui_el("div", "cof-head", [
-    ui_el("div", "cof-head-left", [
-      ui_txt("span", "cof-title", "Home Page SPL Source"),
-      ui_txt("span", "spl-badge", str(ctx.spl_lib_count) + " SPL LIBS"),
-      ui_txt("span", "cof-meta", str(ctx.spl_runs) + " runs · last render " + str(ctx.spl_last_steps) + " SPL steps")
-    ]),
-    ui_el("div", "cof-head-right", [
-      ui_btn_a("btn sm", "×", {title: "Close (Esc)"}, {do: "close_home_spl"})
-    ])
-  ])
+  let head = ds_modal_head("Home Page SPL Source", str(ctx.spl_lib_count) + " SPL LIBS", str(ctx.spl_runs) + " runs · last render " + str(ctx.spl_last_steps) + " SPL steps", [
+    ui_btn_a("btn sm", "×", {title: "Close (Esc)"}, {do: "close_home_spl"})
+  ], none)
   let body_kids = [
     ui_el("div", "tf-spl-bar", [
       ui_sel("cof-select", lib_opts, insp.lib, {}, {do: "home_spl_select"}),
@@ -308,18 +312,20 @@ def render_cpu_modal(song_d, st, ctx)
     end
   end
 
-  let head = ui_el("div", "cof-head", [
-    ui_el("div", "cof-head-left", [
-      ui_txt("span", "cof-title", "CPU & SILICON MONITOR"),
-      ui_el_a("span", "spl-badge cpu-eng-badge", {"data-cpu-m": "engine-badge"}, [{t: "text", txt: "WASM · AudioWorklet"}]),
-      ui_el_a("span", "cpu-verdict-pill", {"data-cpu-m": "verdict"}, [{t: "text", txt: "MEASURING"}])
-    ]),
-    ui_el("div", "cof-head-right", [
+  let head = ds_modal_head(
+    "CPU & SILICON MONITOR",
+    "",
+    "",
+    [
       ui_btn_a("btn sm", "Reset Peaks", {title: "Reset peak hold, late block counter, and history graph"}, {do: "cpu_reset"}),
       ui_btn_a(card_cls, card_lbl, {title: "Cycle slot pool tier: PERIOD 256 → EXPANDED 512 → ULTRA 2048 (up to 256 simultaneous voices)"}, {do: "toggle_machine_expanded"}),
       ui_btn_a("btn sm", "×", {title: "Close (Esc)"}, {do: "close_cpu"})
-    ])
-  ])
+    ],
+    [
+      ui_el_a("span", "ds-badge t-cyan cpu-eng-badge", {"data-cpu-m": "engine-badge"}, [{t: "text", txt: "WASM · AudioWorklet"}]),
+      ui_el_a("span", "cpu-verdict-pill", {"data-cpu-m": "verdict"}, [{t: "text", txt: "MEASURING"}])
+    ]
+  )
 
   # ---- LEFT COLUMN: REAL HOST CPU
   let stage_names = [
@@ -341,8 +347,8 @@ def render_cpu_modal(song_d, st, ctx)
     ]))
   end
 
-  let host_panel = ui_el("section", "cpu-panel cpu-panel-host", [
-    ui_el("div", "cpu-panel-head", [
+  let host_panel = ui_el("section", "cpu-panel cpu-panel-host ds-mod ds-fam-cyan", [
+    ui_el("div", "cpu-panel-head ds-mod-rail", [
       ui_txt("span", "cpu-panel-title", "REAL HOST CPU"),
       ui_txt("span", "cpu-panel-sub", "Actual Audio Thread · WASM/C++ · Browser Host")
     ]),
@@ -370,7 +376,7 @@ def render_cpu_modal(song_d, st, ctx)
         ui_el_a("div", "cpu-peak-mark", {"data-cpu-m": "host-peak-mark"}, [])
       ])
     ]),
-    ui_el("div", "cpu-hist-wrap", [
+    ui_el("div", "cpu-hist-wrap ds-oled", [
       {t: "canvas", c: "cpu-hist-cvs", a: {id: "cpu-hist-cvs", width: "390", height: "78"}},
       ui_el("div", "cpu-hist-legend", [
         ui_el("span", "cpu-leg-item", [ui_el("span", "cpu-leg-dot host", []), {t: "text", txt: "Host Load"}]),
@@ -442,8 +448,8 @@ def render_cpu_modal(song_d, st, ctx)
     ]))
   end
 
-  let chips_panel = ui_el("section", "cpu-panel cpu-panel-chips", [
-    ui_el("div", "cpu-panel-head", [
+  let chips_panel = ui_el("section", "cpu-panel cpu-panel-chips ds-mod ds-fam-amber", [
+    ui_el("div", "cpu-panel-head ds-mod-rail", [
       ui_txt("span", "cpu-panel-title", "STELLATE 88 SILICON"),
       ui_txt("span", "cpu-panel-sub", "Virtual 1988–94 Workstation Chipset & Neural9")
     ]),
@@ -516,11 +522,11 @@ def render_bottom_bar(song_d, st, ctx)
     mvol = round(clamp(song_d.master, 0, 100))
   end
 
-  let look_lbl = "Pixel"
+  let look_lbl = "Studio"
   let look_cls = "btn sm look-btn active"
-  if st.look == "smooth"
-    look_lbl = "Smooth"
-    look_cls = "btn sm look-btn"
+  if st.look == "pixel"
+    look_lbl = "1989 Pixel"
+    look_cls = "btn sm look-btn active"
   end
 
   let vol_group = ui_el("div", "master-vol-group", [
@@ -535,19 +541,19 @@ def render_bottom_bar(song_d, st, ctx)
   end
   let left = ui_el("div", "bottom-left", [
     ui_txt("span", "bottom-brand", "STELLATE 88"),
-    ui_txt("span", "bottom-stat", str(bpm) + " BPM"),
-    ui_txt("span", "bottom-stat", str(len(song_d.sections)) + "sc · " + str(total_bars) + "b"),
-    ui_txt("span", "bottom-saved-pill", save_lbl),
+    ds_badge(str(bpm) + " BPM", "amber"),
+    ds_badge(str(len(song_d.sections)) + "sc · " + str(total_bars) + "b", "dim"),
+    ds_badge(save_lbl, "emerald"),
     ui_btn_a("btn sm", "Save", {title: "Export song as JSON file"}, {do: "export_song_json"}),
     ui_btn_a("btn sm", "Load", {title: "Load a saved song JSON file"}, {do: "import_song_json"}),
     ui_btn_a("btn sm share-url-btn", "Share", {title: "Copy compact URL-shareable song link (#s=..., N9P1 binary voices + deflate)"}, {do: "share_song_url"}),
     ui_btn_a("btn sm floppy-btn", "Floppy", {title: "Export / import full song as an optical 3.5-inch Reed-Solomon floppy PNG"}, {do: "open_floppy"}),
-    ui_btn_a("btn sm", "Demo", {title: "Reset back to the factory Demo song (undoable)"}, {do: "reset_demo_song"})
+    ui_btn_a("btn sm", "Songs", {title: "Browse all 23 built-in songs, demos, showcases & band templates"}, {do: "open_hub", tab: "songs"})
   ])
 
   let scope_btn = {
     t: "button",
-    c: "mini-scope-btn",
+    c: "mini-scope-btn ds-oled",
     a: {type: "button", title: "Live Audio Scope & Master VU — click to open VSE-88 Visuals & Imagery Stage"},
     on: {click: {do: "toggle_viz"}},
     ch: [
@@ -562,7 +568,7 @@ def render_bottom_bar(song_d, st, ctx)
     render_cpu_strip(song_d, st, ctx),
     scope_btn,
     vol_group,
-    ui_btn_a(look_cls, look_lbl, {title: "Switch between Stellate 88 Pixel hardware look and Smooth look"}, {do: "toggle_look"}),
+    ui_btn_a(look_cls, look_lbl, {title: "Switch between Studio Hardware look and 1989 Pixel Workstation look"}, {do: "toggle_look"}),
     ui_btn_a("btn sm spl-home-btn", "SPL Home", {title: "Inspect or edit the live SPL source generating this home page"}, {do: "open_home_spl"})
   ])
 
@@ -730,6 +736,14 @@ def render_home(song_d, st, ctx)
   if flm != none
     push(kids, flm)
   end
+  let hub_m = render_hub_modal(song_d, st, ctx)
+  if hub_m != none
+    push(kids, hub_m)
+  end
+  let perf_m = render_perform_modal(song_d, st, ctx)
+  if perf_m != none
+    push(kids, perf_m)
+  end
   return {t: "frag", ch: kids}
 end
 
@@ -758,12 +772,15 @@ def render_floppy_modal(song_d, st, ctx)
     end
   end
 
-  let head = ui_el("div", "cof-head", [
-    ui_txt("span", "cof-title", "3.5\" OPTICAL FLOPPY · S88B1 + REED-SOLOMON"),
-    ui_btn_a("btn xs", "Close", {title: "Close Floppy modal (Esc)"}, {do: "close_floppy"})
-  ])
+  let head = ds_modal_head(
+    "3.5\" OPTICAL FLOPPY · S88B1 + REED-SOLOMON",
+    "OPTICAL",
+    "",
+    [ui_btn_a("btn xs", "Close", {title: "Close Floppy modal (Esc)"}, {do: "close_floppy"})],
+    []
+  )
 
-  let preview = ui_el("div", "floppy-preview-wrap", [
+  let preview = ui_el("div", "floppy-preview-wrap ds-oled", [
     {t: "canvas", c: "floppy-cvs", a: {id: "floppy-preview-cvs", width: "1024", height: "1024"}}
   ])
 
@@ -806,6 +823,6 @@ def render_floppy_modal(song_d, st, ctx)
   let body = ui_el("div", "floppy-body", [preview, side])
   return {t: "frag", ch: [
     ui_el_a("div", "popover-backdrop", {on_click: "close_floppy"}, []),
-    ui_el("section", "floppy-modal", [head, body])
+    ui_el("section", "floppy-modal ds-modal", [head, body])
   ]}
 end

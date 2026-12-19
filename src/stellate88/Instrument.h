@@ -633,13 +633,14 @@ struct Voice {
             if (time == 0) { vt->q1 = vt->tq1; vt->q2 = vt->tq2; vt->velum = vt->velumT; }
         }
     }
-    double tick() {
+    double tick() { return tick(0.0, 0.0); }
+    double tick(double extPm, double extExc) {
         if (!zoneVoices.empty()) {
             if (activeZone < 0 || activeZone >= int(zoneVoices.size())) return 0;
-            return zoneVoices[size_t(activeZone)]->tick() * I.gain;
+            return zoneVoices[size_t(activeZone)]->tick(extPm, extExc) * I.gain;
         }
         if (fastDdspChain) {
-            double o = ddspCached->effortNow();
+            double o = ddspCached->effortMod(extPm, extExc);
             if (ddspCached->busFx < 0.5) {
                 if (svfCached) o = svfCached->run(o);
                 if (chorusCached) o = chorusCached->run(o);

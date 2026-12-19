@@ -167,6 +167,8 @@ struct Engine::Voice {
     float dacL = 0, dacR = 0;          // the word clock's held sample (RATE)
     float dacX[2] = {}, dacY[2] = {};  // the last input, and the last output waiting for its step's correction
     float outv[4] = {};      // operator outputs, kept between samples (FEEDBACK LOOP reads D's last)
+    float n9Prev[4] = {}, n9Env[4] = {}; // Neural9 12-point cross-patch 1-sample memory & fast 4ms envelope
+    float vecXCur = 0.5f, vecYCur = 0.5f; // Neural9 equal-power XY morph slew state
     float lad[2][4] = {};    // the 24 dB ladder, per channel
     // speech
     bool spOn = false, released = false, spDone = false;

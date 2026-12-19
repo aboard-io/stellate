@@ -33,9 +33,9 @@
 (function () {
   'use strict';
   // (the work a run may do, in steps: a program's, and a line typed in THE CONSOLE's, a person waiting on it)
-  const MAX_STEPS = 50000000, MAX_STEPS_LIVE = 5000000, MAX_CMDS = 5000, MAX_LOOP = 1048576, MAX_LEN = 65536, MAX_DEPTH = 256, MAX_LIBS = 32;
+  const MAX_STEPS = 50000000, MAX_STEPS_LIVE = 5000000, MAX_CMDS = 5000, MAX_LOOP = 1048576, MAX_LEN = 65536, MAX_DEPTH = 256, MAX_LIBS = 128;
   const BAD_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
-  const KEYWORDS = new Set(['let', 'repeat', 'as', 'end', 'if', 'else', 'say', 'fail', 'and', 'or', 'not', 'true', 'false', 'song',
+  const KEYWORDS = new Set(['let', 'repeat', 'as', 'end', 'if', 'elif', 'else', 'say', 'fail', 'and', 'or', 'not', 'true', 'false', 'song',
     'for', 'in', 'while', 'break', 'continue', 'def', 'return', 'use', 'none', 'here']);
   // a word SPL keeps for itself, said as such where a name was wanted (break, list, type: not a name of the script's)
   /** @param {any} t @returns {string} */
@@ -50,7 +50,7 @@
 
   // ---------------------------------------------------------------- the words of a line
   // (sticky: each read where the last left off)
-  const RE_NUM = /(\d+\.?\d*|\.\d+)(e[+-]?\d+)?/iy, RE_ID = /[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*/y, RE_DOT = /\.([A-Za-z_][A-Za-z0-9_]*)/y, RE_OP = /==|!=|<=|>=|[-+*/%<>()=,\[\]{}:]/y;
+  const RE_NUM = /(\d+\.?\d*|\.\d+)(e[+-]?\d+)?/iy, RE_ID = /[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*/y, RE_DOT = /\.([A-Za-z_][A-Za-z0-9_]*)/y, RE_OP = /==|!=|<=|>=|\?\?|\?\.|[-+*/%<>()=,\[\]{}:?]/y;
   /** @param {RegExp} re @param {string} s @param {number} i */
   const at = (re, s, i) => { re.lastIndex = i; return re.exec(s); };
   // (a line's words kept by its text, as read: a line met again, in a library or a script, a later run or the same
@@ -184,8 +184,9 @@
     // format("Turn {knob} up", {knob: "CUTOFF"}): a sentence with its values in place, which translates as one sentence
     format: (l, s, m) => { if (typeof s !== 'string' || !isMap(m)) throw spErr(l, 'FORMAT WANTS A STRING AND A MAP'); return s.replace(/\{([A-Za-z][A-Za-z0-9]*)\}/g, (a, k) => Object.prototype.hasOwnProperty.call(m, k) ? (typeof m[k] === 'string' ? m[k] : show(m[k])) : a); },
   };
-  // (call(f, ...): a function given by its name, so a library can take a script's function: docs/CUBE.md's corners)
-  const FUNCS = new Set(Object.keys(NUMS).concat(Object.keys(MORE), ['call']));
+  // (call(f, ...): a function given by its name; map/filter/find/any/all: list helpers over a function name)
+  const ARR_FNS = new Set(['map', 'filter', 'find', 'any', 'all']);
+  const FUNCS = new Set(Object.keys(NUMS).concat(Object.keys(MORE), ['call'], [...ARR_FNS]));
   /** @param {number} l @param {any[]} x */
   const cap = (l, x) => { if (x.length > MAX_LEN) throw spErr(l, 'A LIST OF ' + MAX_LEN + ' AT MOST'); return x; };
   /** a value as words: what SAY prints @param {any} x @returns {string} */
@@ -218,17 +219,27 @@
   }
 
   // ---------------------------------------------------------------- expressions (a small Pratt parser)
-  const PREC = { or: 1, and: 2, '==': 3, '!=': 3, '<': 4, '<=': 4, '>': 4, '>=': 4, '+': 5, '-': 5, '*': 6, '/': 6, '%': 6 };
+  const PREC = { '??': 0.5, or: 1, and: 2, '==': 3, '!=': 3, '<': 4, '<=': 4, '>': 4, '>=': 4, '+': 5, '-': 5, '*': 6, '/': 6, '%': 6 };
   /** @param {any[]} tk @param {number} line */
   function expr(tk, line) {
     let p = 0;
     const peek = () => tk[p], next = () => tk[p++];
     const is = (/** @type {string} */ v) => peek() && (peek().t === 'op' || peek().t === 'id') && peek().v === v;
     const want = (/** @type {string} */ v) => { if (!is(v)) throw spErr(peek()?.line || tk[p-1]?.line || line, 'WANTED ' + v); ++p; };
-    /** the parts after a name or a value: [i] and .name @param {any} base @returns {any} */
+    /** the parts after a name or a value: [i], .name, and ?.name / ?.[i] @param {any} base @returns {any} */
     function postfix(base) {
       /** @type {any[]} */ const path = [];
-      for (;;) { if (is('[')) { ++p; path.push(bin(0)); want(']'); } else if (peek() && peek().t === 'dot') path.push(next().v); else break; }
+      for (;;) {
+        if (is('[')) { ++p; path.push(ternary()); want(']'); }
+        else if (peek() && peek().t === 'dot') path.push(next().v);
+        else if (is('?.')) {
+          ++p;
+          if (is('[')) { ++p; path.push(ternary()); want(']'); }
+          else if (peek() && peek().t === 'id') { for (const seg of next().v.split('.')) path.push(seg); }
+          else throw spErr(peek()?.line || line, 'WANTED A NAME OR [ AFTER ?.');
+        }
+        else break;
+      }
       if (!path.length) return base;
       if (base.k === 'read') { base.path = base.path.concat(path); return base; }
       return { k: 'get', a: base, path };
@@ -237,14 +248,14 @@
     function atom() {
       const t = next(); if (!t) throw spErr(t?.line || line, 'AN EXPRESSION ENDS TOO SOON');
       if (t.t === 'num' || t.t === 'str') return { k: 'lit', v: t.v };
-      if (t.t === 'op' && t.v === '(') { const e = bin(0); want(')'); return postfix(e); }
+      if (t.t === 'op' && t.v === '(') { const e = ternary(); want(')'); return postfix(e); }
       if (t.t === 'op' && t.v === '-') return { k: 'neg', a: atom() };
-      if (t.t === 'op' && t.v === '[') { const items = []; if (!is(']')) { items.push(bin(0)); while (is(',')) { ++p; if (is(']')) break; items.push(bin(0)); } } want(']'); return postfix({ k: 'list', items }); }
+      if (t.t === 'op' && t.v === '[') { const items = []; if (!is(']')) { items.push(ternary()); while (is(',')) { ++p; if (is(']')) break; items.push(ternary()); } } want(']'); return postfix({ k: 'list', items }); }
       if (t.t === 'op' && t.v === '{') {
         /** @type {[string, any][]} */ const kv = [];
         while (!is('}')) {
           const k = next(); if (!k || (k.t !== 'id' && k.t !== 'str') || (k.t === 'id' && k.v.includes('.'))) throw spErr(k?.line || line, 'A MAP\'S NAMES ARE WORDS OR "STRINGS"');
-          if (BAD_KEYS.has(k.v)) throw spErr(k.line || line, 'NO NAME ' + k.v); want(':'); kv.push([k.v, bin(0)]); if (!is('}')) want(',');
+          if (BAD_KEYS.has(k.v)) throw spErr(k.line || line, 'NO NAME ' + k.v); want(':'); kv.push([k.v, ternary()]); if (!is('}')) want(',');
         }
         ++p; return postfix({ k: 'map', kv });
       }
@@ -253,9 +264,10 @@
         if (t.v === 'true' || t.v === 'false') return { k: 'lit', v: t.v === 'true' };
         if (t.v === 'none') { return { k: 'lit', v: null }; }
         if (is('(')) { // a function: one of FUNCS, or the script's own
-          ++p; const args = []; if (!is(')')) { args.push(bin(0)); while (is(',')) { ++p; args.push(bin(0)); } } want(')');
+          ++p; const args = []; if (!is(')')) { args.push(ternary()); while (is(',')) { ++p; args.push(ternary()); } } want(')');
           if (t.v.includes('.') || KEYWORDS.has(t.v)) throw spErr(t?.line || line, 'NO FUNCTION ' + t.v.toUpperCase());
           if (t.v === 'call') { if (!args.length) throw spErr(t?.line || line, 'CALL WANTS A FUNCTION: call(f, ...)'); return postfix({ k: 'dcall', f: args[0], args: args.slice(1) }); }
+          if (ARR_FNS.has(t.v)) { if (args.length !== 2) throw spErr(t?.line || line, t.v.toUpperCase() + ' WANTS (LIST, FN)'); return postfix({ k: 'arrop', f: t.v, xs: args[0], fn: args[1] }); }
           if (FUNCS.has(t.v)) return postfix({ k: 'fn', f: t.v, args });
           return postfix({ k: 'call', f: t.v, args });
         }
@@ -281,7 +293,22 @@
       if (start) a.line=start;
       return a;
     }
-    const e = bin(0);
+    /** @returns {any} */
+    function ternary() {
+      const start = peek()?.line;
+      const a = bin(0);
+      if (is('?')) {
+        ++p;
+        const y = ternary();
+        want(':');
+        const n = ternary();
+        const node = { k: 'tern', e: a, y, n };
+        if (start) node.line = start;
+        return node;
+      }
+      return a;
+    }
+    const e = ternary();
     return { e, rest: tk.slice(p) };
   }
 
@@ -337,6 +364,15 @@
         if (w.t === 'id' && BLOCKS[w.v] && tk[1] && (tk[1].t === 'id' || tk[1].t === 'str')) { let a = n; while (a > 0 && /^\s*#/.test(lines[a - 1])) --a;
           raw = { word: w.v, head: tk.slice(1), lines: [], line, depth: 0, body: top.body, above: lines.slice(a, n + 1).map(l => l.replace(/\s+$/, '')) }; continue; }
         if (kw('end')) { if (stack.length === 1) throw spErr(line, 'END WITH NOTHING TO END'); rest(tk.slice(1)); stack.pop(); continue; }
+        if (kw('elif')) {
+          if (top.kind !== 'if' || top.inElse) throw spErr(line, 'ELIF WITHOUT IF');
+          const { e, rest: r } = ex(tk.slice(1)); rest(r);
+          const sub = { k: 'if', e, yes: [], no: [], line };
+          top.node.no.push(sub);
+          top.node = sub;
+          top.body = sub.yes;
+          continue;
+        }
         if (kw('else')) { if (top.kind !== 'if' || top.inElse) throw spErr(line, 'ELSE WITHOUT IF'); rest(tk.slice(1)); top.inElse = true; top.body = top.node.no; continue; }
         // a reserved word set as if it were a name: break = 1
         if (w.t === 'id' && KEYWORDS.has(w.v) && tk[1] && tk[1].t === 'op' && tk[1].v === '=') throw spErr(line, reserved(w));
@@ -440,9 +476,12 @@
         case 'fn': for (const x of e.args) add(ex(x)); e.ty = NUM_FNS.has(e.f) ? 'num' : STR_FNS.has(e.f) ? 'str' : 'dyn'; break;
         case 'call': for (const x of e.args) add(ex(x)); add(new Set([e.f])); e.ty = 'dyn'; break;
         case 'dcall': add(ex(e.f)); for (const x of e.args) add(ex(x)); add(new Set(['*'])); e.ty = 'dyn'; break; // ('*': it may call any)
+        case 'arrop': add(ex(e.xs)); add(ex(e.fn)); add(new Set(['*'])); e.ty = e.f === 'any' || e.f === 'all' ? 'bool' : e.f === 'find' ? 'dyn' : 'list'; break;
+        case 'tern': add(ex(e.e)); add(ex(e.y)); add(ex(e.n)); e.ty = e.y.ty === e.n.ty ? e.y.ty : 'dyn'; break;
         case 'bin': {
           add(ex(e.a)); add(ex(e.b)); const o = e.o;
-          e.ty = o === 'and' || o === 'or' || o === '==' || o === '!=' || o === '<' || o === '<=' || o === '>' || o === '>=' ? 'bool'
+          e.ty = o === '??' ? (e.a.ty === e.b.ty ? e.a.ty : 'dyn')
+            : o === 'and' || o === 'or' || o === '==' || o === '!=' || o === '<' || o === '<=' || o === '>' || o === '>=' ? 'bool'
             : o !== '+' ? 'num' : e.a.ty === 'num' && e.b.ty === 'num' ? 'num' : e.a.ty === 'str' || e.b.ty === 'str' ? 'str' : 'dyn';
           break;
         }
@@ -525,6 +564,17 @@
       if (R.N[f] !== a.length) H.bad(R, L, f, a.length);
       if (R.W[f]) throw spErr(L, 'CALL RUNS NO FUNCTION THAT RUNS A COMMAND: ' + f.toUpperCase());
       return R.F[f](R, L, ...a);
+    },
+    arrOp: (/** @type {any} */ R, /** @type {number} */ L, /** @type {string} */ op, /** @type {any} */ xs, /** @type {any} */ f) => {
+      if (!isList(xs)) throw spErr(L, op.toUpperCase() + ' WANTS A LIST');
+      if (typeof f !== 'string' || R.N[f] === undefined) throw spErr(L, op.toUpperCase() + ' WANTS A FUNCTION\'S NAME');
+      if (R.W[f]) throw spErr(L, op.toUpperCase() + ' RUNS NO FUNCTION THAT RUNS A COMMAND: ' + f.toUpperCase());
+      const fn = R.F[f];
+      if (op === 'map') return xs.map((/** @type {any} */ x, /** @type {number} */ i) => fn(R, L, x, ...(R.N[f] > 1 ? [i] : [])));
+      if (op === 'filter') return xs.filter((/** @type {any} */ x, /** @type {number} */ i) => !!fn(R, L, x, ...(R.N[f] > 1 ? [i] : [])));
+      if (op === 'find') { const r = xs.find((/** @type {any} */ x, /** @type {number} */ i) => !!fn(R, L, x, ...(R.N[f] > 1 ? [i] : []))); return r === undefined ? null : r; }
+      if (op === 'any') return xs.some((/** @type {any} */ x, /** @type {number} */ i) => !!fn(R, L, x, ...(R.N[f] > 1 ? [i] : [])));
+      return xs.every((/** @type {any} */ x, /** @type {number} */ i) => !!fn(R, L, x, ...(R.N[f] > 1 ? [i] : [])));
     },
     too: (/** @type {any} */ R, /** @type {number} */ L) => spErr(L, 'MORE THAN ' + R.m + ' STEPS'),
     neg: (/** @type {number} */ L, /** @type {any} */ a) => { if (typeof a !== 'number') throw spErr(L, 'MINUS WANTS A NUMBER'); return -a; },
@@ -616,8 +666,8 @@
         case 'var': { const x = V(e.n); return '(' + x + ' === U ? nn(R, ' + L + ', ' + Q(e.n) + ') : ' + x + ')'; }
         case 'neg': return e.a.ty === 'num' ? '(-' + ex(e.a, L) + ')' : 'neg(' + L + ', ' + ex(e.a, L) + ')';
         case 'not': return '(!' + ex(e.a, L) + ')';
-        case 'list': return 'cap(' + L + ', [' + e.items.map((/** @type {any} */ x) => ex(x, L)).join(', ') + '])';
-        case 'map': return 'R.mapAt(' + L + ', {' + e.kv.map((/** @type {any} */ kv) => Q(kv[0]) + ': ' + ex(kv[1], L)).join(', ') + '})';
+        case 'list': { const els = e.items.map((/** @type {any} */ x) => ex(x, L)); return els.length <= 64 ? '[' + els.join(', ') + ']' : 'cap(' + L + ', [' + els.join(', ') + '])'; }
+        case 'map': { const bodyMap = '{' + e.kv.map((/** @type {any} */ kv) => Q(kv[0]) + ': ' + ex(kv[1], L)).join(', ') + '}'; return o.origins ? 'R.mapAt(' + L + ', ' + bodyMap + ')' : '(' + bodyMap + ')'; }
         case 'read': case 'get': {
           const base = e.k === 'get' ? ex(e.a, L) : 'read(R, ' + !!e.here + ')', fin = e.k === 'read' && !bare ? 'copy' : '';
           if (!e.path.length) return fin + '(' + base + ')';
@@ -641,8 +691,11 @@
           return '(R.N[' + f + '] === ' + a.length + ' || bad(R, ' + L + ', ' + f + ', ' + a.length + '), ' + (o.waits(e.f) ? 'await ' : '') + 'R.F[' + f + '](' + ['R', String(L)].concat(a).join(', ') + '))';
         }
         case 'dcall': return 'dc(R, ' + L + ', ' + ex(e.f, L) + ', [' + e.args.map((/** @type {any} */ x) => ex(x, L)).join(', ') + '])';
+        case 'arrop': return 'arrOp(R, ' + L + ', ' + Q(e.f) + ', ' + ex(e.xs, L) + ', ' + ex(e.fn, L) + ')';
+        case 'tern': return '(' + ex(e.e, L) + ' ? ' + ex(e.y, L) + ' : ' + ex(e.n, L) + ')';
         case 'bin': {
           const a = ex(e.a, L), b = ex(e.b, L), op = e.o, nums = e.a.ty === 'num' && e.b.ty === 'num';
+          if (op === '??') { const t = T(); return '((' + t + ' = ' + a + ') != null ? ' + t + ' : ' + b + ')'; }
           if (op === 'and') return '(!!' + a + ' && !!' + b + ')';
           if (op === 'or') return '(!!' + a + ' || !!' + b + ')';
           if (op === '==') return 'eq(' + a + ', ' + b + ')';
@@ -704,7 +757,7 @@
       + (temps.length ? '\nlet ' + temps.join(', ') + ';' : '');
     if (o.top) inner = 'try {\n' + inner + '\n} finally {\n' + locals.map(n => 'if (v_' + n + ' === U) M.delete(' + Q(n) + '); else M.set(' + Q(n) + ', v_' + n + ');').join('\n') + '\n}';
     else inner = 'if (++R.d > ' + MAX_DEPTH + ') throw deep(L);\ntry {\n' + inner + '\nreturn null;\n}' + (o.lib ? ' catch (x) { throw wrap(R, x, ' + Q(o.lib) + ', L); }' : '') + ' finally { --R.d; }';
-    const head = '"use strict";\nconst { U, part, copy, show, cap, NUMS, MORE, err, nn, dc, too, neg, eq, add, sub, mul, div, mod, lt, le, gt, ge, n1, n2, nN, lenRead, read, say, rep, items, at, place, bad, deep, wrap, cmd0, cmd1 } = H;\n';
+    const head = '"use strict";\nconst { U, part, copy, show, cap, NUMS, MORE, err, nn, dc, arrOp, too, neg, eq, add, sub, mul, div, mod, lt, le, gt, ge, n1, n2, nN, lenRead, read, say, rep, items, at, place, bad, deep, wrap, cmd0, cmd1 } = H;\n';
     // (a def: a function made by a function, the helpers held in its closure, as it is called many times; the top, run
     // once, the function itself)
     if (o.top) return { K, params: ['H', 'K', 'R', 'M'], src: head + decl + '\n' + inner };
@@ -767,8 +820,15 @@
           return mark(async (/** @type {any} */ v) => { chk(); const a = []; for (const x of F) a.push(x.w ? await x(v) : x(v)); return wt ? await R.F[f](R, L, ...a) : R.F[f](R, L, ...a); });
         }
         case 'dcall': return all([cx(e.f, L)].concat(e.args.map((/** @type {any} */ x) => cx(x, L))), a => H.dc(R, L, a[0], a.slice(1)));
+        case 'arrop': return all([cx(e.xs, L), cx(e.fn, L)], a => H.arrOp(R, L, e.f, a[0], a[1]));
+        case 'tern': {
+          const C = cx(e.e, L), Y = cx(e.y, L), N = cx(e.n, L);
+          if (!w) return (/** @type {any} */ v) => C(v) ? Y(v) : N(v);
+          return mark(async (/** @type {any} */ v) => (C.w ? await C(v) : C(v)) ? (Y.w ? await Y(v) : Y(v)) : (N.w ? await N(v) : N(v)));
+        }
         case 'bin': {
           const A = cx(e.a, L), B = cx(e.b, L), o = e.o;
+          if (o === '??') return w ? mark(async (/** @type {any} */ v) => { const x = A.w ? await A(v) : A(v); return x != null ? x : (B.w ? await B(v) : B(v)); }) : (/** @type {any} */ v) => { const x = A(v); return x != null ? x : B(v); };
           if (o === 'and') return w ? mark(async (/** @type {any} */ v) => !!(A.w ? await A(v) : A(v)) && !!(B.w ? await B(v) : B(v))) : (/** @type {any} */ v) => !!A(v) && !!B(v);
           if (o === 'or') return w ? mark(async (/** @type {any} */ v) => !!(A.w ? await A(v) : A(v)) || !!(B.w ? await B(v) : B(v))) : (/** @type {any} */ v) => !!A(v) || !!B(v);
           const g = o === '==' ? (/** @type {any} */ a, /** @type {any} */ b) => H.eq(a, b) : o === '!=' ? (/** @type {any} */ a, /** @type {any} */ b) => !H.eq(a, b) : (/** @type {any} */ a, /** @type {any} */ b) => H[OPS[o]](L, a, b);
@@ -891,9 +951,9 @@
     for (const f of reach) {
       const d = defs[f]; R.N[f] = d.ps.length;
       R.F[f] = (/** @type {any[]} */ ...a) => {
-        const sig = (d.lib || '') + '|' + (waits[f] ? 1 : 0) + (d.cs || []).map((/** @type {string} */ g) => waits[g] ? 1 : 0).join('');
+        const sig = (d.lib || '') + '|' + (origins ? 1 : 0) + '|' + (waits[f] ? 1 : 0) + (d.cs || []).map((/** @type {string} */ g) => waits[g] ? 1 : 0).join('');
         const memo = d.body.$js || (d.body.$js = new Map());
-        let fn = memo.get(sig); if (!fn) { fn = makeJs(d.body, { top: false, ps: d.ps, lib: d.lib || null, again: false, waits: wf, async: !!waits[f] }); memo.set(sig, fn); }
+        let fn = memo.get(sig); if (!fn) { fn = makeJs(d.body, { top: false, ps: d.ps, lib: d.lib || null, again: false, origins: !!origins, waits: wf, async: !!waits[f] }); memo.set(sig, fn); }
         // Preview sessions can locate maps returned by synchronous library
         // constructors. Keep the shared compiled function and SPL data clean.
         if (origins && d.lib && !waits[f]) {
@@ -996,7 +1056,7 @@
           if (s.block==='effect' && t[3]?.v!=='stereo') s.names.push('pan');
         }
         if (t[t.length - 2]?.v === 'as' && t[t.length - 1].t === 'id') { s.names.push(t[t.length - 1].v); s.bindings.delete(t[t.length - 1].v); }
-      } else if (w === 'else' && stack[stack.length - 1]?.kind === 'if') {
+      } else if ((w === 'else' || w === 'elif') && stack[stack.length - 1]?.kind === 'if') {
         s.names = stack[stack.length - 1].outer.names.slice();
         s.bindings = new Map(stack[stack.length - 1].outer.bindings);
       } else if (!s.block && w==='let' && name) {

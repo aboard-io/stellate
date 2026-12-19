@@ -93,14 +93,13 @@ def render_cof_modal(song_d, st, ctx)
   push(hr, ui_btn_a(lp_cls, lp_txt, {disabled: n_ch == 0}, {do: "cof_toggle_loop", prog_idx: cp.prog_idx}))
   push(hr, ui_btn_a("btn sm", "×", {title: "Close (Esc)"}, {do: "close_cof"}))
 
-  let head = ui_el("div", "cof-head", [
-    ui_el("div", "cof-head-left", [
-      ui_txt("span", "cof-title", "Circle of Fifths"),
-      ui_txt("span", "spl-badge", "SPL"),
-      ui_txt("span", "cof-meta", "Scene " + str(cp.sec + 1) + sc_tag + " · " + str(n_ch) + " " + ch_w + " · " + str(total_bars) + " " + bar_w)
-    ]),
-    ui_el("div", "cof-head-right", hr)
-  ])
+  let head = ds_modal_head(
+    "Circle of Fifths",
+    "SPL",
+    "Scene " + str(cp.sec + 1) + sc_tag + " · " + str(n_ch) + " " + ch_w + " · " + str(total_bars) + " " + bar_w,
+    hr,
+    []
+  )
 
   let key_opts = []
   for nm in ctx.key_names as ki
@@ -123,15 +122,30 @@ def render_cof_modal(song_d, st, ctx)
     push(sc_btns, ui_btn(sb_cls, sn, {do: "modulate_song", key: cur_key, scale: sn}))
   end
 
-  let side = ui_el("div", "cof-side", [
+  let cur_tun = "EQUAL"
+  if song_d.tuning != none and song_d.tuning.name != none and song_d.tuning.name != ""
+    cur_tun = str(song_d.tuning.name)
+  end
+  let tun_opts = []
+  if type(ctx.tuning_names) == "list"
+    for tn in ctx.tuning_names
+      push(tun_opts, {v: tn, label: tn})
+    end
+  else
+    push(tun_opts, {v: "EQUAL", label: "EQUAL"})
+  end
+
+  let side = ui_el("div", "cof-side ds-mod ds-fam-amber", [
     ui_txt("div", "cof-sec-lbl", "Key"),
     ui_sel("cof-select full", key_opts, cur_key, {}, {do: "modulate_key"}),
-    ui_el("div", "cof-pair", [
+    ui_el("div", "cof-pair ds-seg", [
       ui_btn_a("cof-mini-btn", "−5th", {title: "Modulate down a fifth"}, {do: "frame_move", dir: "DOWN"}),
       ui_btn_a("cof-mini-btn", "+5th", {title: "Modulate up a fifth"}, {do: "frame_move", dir: "UP"})
     ]),
+    ui_txt("div", "cof-sec-lbl", "Tuning"),
+    ui_sel("cof-select full", tun_opts, cur_tun, {title: "Microtonal tuning / temperament (Equal, Just, Pythagorean, Meantone, 19/24-EDO, Maqam, Dastgah, Gamelan)"}, {do: "set_song_tuning"}),
     ui_txt("div", "cof-sec-lbl", "Scale"),
-    ui_el("div", "cof-scales", sc_btns)
+    ui_el("div", "cof-scales ds-cluster", sc_btns)
   ])
 
   let has_ch = n_ch > 0
@@ -178,10 +192,10 @@ def render_cof_modal(song_d, st, ctx)
 
   let left = ui_el("div", "cof-left", [
     ui_el("div", "cof-wheel-row", [
-      ui_el("div", "cof-wheel-box", [render_cof_svg(song_d, cp.prog_idx, pr, sel, ctx.cof_playing_idx, st.home_drag, ctx)]),
+      ui_el("div", "cof-wheel-box ds-oled", [render_cof_svg(song_d, cp.prog_idx, pr, sel, ctx.cof_playing_idx, st.home_drag, ctx)]),
       side
     ]),
-    ui_el("div", "cof-ops", [all_row, ui_el("div", "cof-op-row", one_kids)])
+    ui_el("div", "cof-ops ds-cluster", [all_row, ui_el("div", "cof-op-row", one_kids)])
   ])
 
   let qual_opts = []
@@ -226,11 +240,15 @@ def render_cof_modal(song_d, st, ctx)
       let q_sel = ui_sel("cof-cell-select", qual_opts, cq, {title: "Chord quality"}, {
         do: "cof_set_q", prog_idx: cp.prog_idx, idx: ci, stop: true
       })
-      q_sel.on.click = {do: "noop", stop: true}
+      if q_sel.on != none
+        q_sel.on.click = {do: "noop", stop: true}
+      end
       let inv_sel = ui_sel("cof-cell-select sm", inv_opts, cinv, {title: "Inversion"}, {
         do: "cof_set_inv", prog_idx: cp.prog_idx, idx: ci, stop: true
       })
-      inv_sel.on.click = {do: "noop", stop: true}
+      if inv_sel.on != none
+        inv_sel.on.click = {do: "noop", stop: true}
+      end
       let b_wrap = ui_el("span", "cof-beats-step", [
         ui_btn_a("", "−", {title: "Shorter (-1 beat, Shift: -2)", disabled: cb <= 1}, {
           do: "cof_beats_delta", prog_idx: cp.prog_idx, idx: ci, delta: -1, stop: true

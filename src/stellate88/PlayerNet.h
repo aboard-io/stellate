@@ -792,8 +792,9 @@ struct DdspVoice {
     }
 
     // extFlow: optional glottal flow 0..1 from Choir::glottis()
-    // extExc / hasExtExc: optional real C++ physical-model/drum signal driving Core B in cross-core coupling modes
-    float tick(float extFlow = -1.f, float extExc = 0.f, bool hasExtExc = false) {
+    // extExc / hasExtExc: optional real C++ physical-model/drum/voice excitation driving Core B in cross-core coupling modes
+    // extPm: optional phase modulation in radians from Neural9 12-point inter-voice patch matrix
+    float tick(float extFlow = -1.f, float extExc = 0.f, bool hasExtExc = false, float extPm = 0.f) {
         const FastLut& L = lut();
         // Sub-block 16-sample parameter & harmonic smoothing (cuts ~90% of smoothing work with zero zipper noise)
         if (++smCnt >= 16) {
@@ -843,8 +844,12 @@ struct DdspVoice {
         const bool needHarm = activeHarms > 0 && ((coreACur == 0 || coreACur == 3 || coreACur == 4 || coreACur == 6 || coreACur == 7)
             || ((coreMixCur > 0.005f || coupled) && (coreBCur == 0 || coreBCur == 3 || coreBCur == 4 || coreBCur == 6 || coreBCur == 7)));
         const bool needTrig = needHarm || hasNoise || coreACur == 5 || coreBCur == 5 || coreACur == 8 || coreBCur == 8;
+        double modPh = ph + double(extPm);
+        if (extPm != 0.f) {
+            modPh -= std::floor(modPh * FastLut::INV_TWO_PI) * FastLut::TWO_PI;
+        }
         float s1 = 0.f, c1 = 1.f;
-        if (needTrig) L.fastSinCos(ph, s1, c1);
+        if (needTrig) L.fastSinCos(modPh, s1, c1);
 
         // 4-lane parallel harmonic oscillator bank (SIMD-friendly angle-addition recurrence)
         float voicedHarm = 0.f;
@@ -908,7 +913,7 @@ struct DdspVoice {
             }
         }
 
-        const double t01 = ph * FastLut::INV_TWO_PI;
+        const double t01 = modPh * FastLut::INV_TWO_PI;
         const double dt01 = std::max(1e-6, dph * FastLut::INV_TWO_PI);
         auto blep = [](double p, double d) {
             if (p < d) { p /= d; return p + p - p * p - 1.0; }
@@ -922,11 +927,14 @@ struct DdspVoice {
             case 6: // MODAL / BELL (driven through 8-mode bank below)
             case 7: { // VOCAL TRACT (Glottal + Formant Sculpt via hCos/hSin)
                 if (pmIn != 0.f) {
+                    double pmPh = modPh + double(pmIn);
+                    pmPh -= std::floor(pmPh * FastLut::INV_TWO_PI) * FastLut::TWO_PI;
                     float sp, cp;
-                    L.fastSinCos(double(pmIn), sp, cp);
-                    return voicedHarm * cp + excIn * 0.45f;
+                    L.fastSinCos(pmPh, sp, cp);
+                    const float pmCarrier = sp * 0.72f + (2.f * sp * cp) * 0.28f;
+                    return voicedHarm * cp + pmCarrier * 0.42f + excIn * 0.65f;
                 }
-                return voicedHarm + excIn * 0.55f;
+                return voicedHarm + excIn * 0.65f;
             }
             case 1: { // VA ANALOG (PolyBLEP Saw / PWM Pulse / Sub + Supersaw + Analog LP/Sat)
                 double tp0 = t01 + double(pmIn) * FastLut::INV_TWO_PI;
@@ -1050,7 +1058,7 @@ struct DdspVoice {
                     const float fr = float(p - std::floor(p));
                     const float samp = grnBuf[i0] + (grnBuf[i1] - grnBuf[i0]) * fr;
                     gSum += samp * win * gr.gain;
-                    gr.pos += gr.rate * (1.0 + double(pmIn) * 0.04);
+                    gr.pos += gr.rate * (1.0 + double(pmIn + extPm * 0.5f) * 0.08);
                     gr.age += gr.invLen;
                 }
                 return gSum * 0.78f;
@@ -1067,7 +1075,7 @@ struct DdspVoice {
                 const float apC = 0.15f + 0.52f * mVal;
                 const float disp = apC * (wgLp - wgApY) + wgApX;
                 wgApX = wgLp; wgApY = disp;
-                float bowExc = excIn * 0.28f;
+                float bowExc = excIn * 0.65f;
                 float bowAmt = 0.f;
                 if (dVal > 0.38f) {
                     bowAmt = (dVal - 0.38f) * 1.61f;
@@ -1092,7 +1100,7 @@ struct DdspVoice {
                 if (ringPh >= FastLut::TWO_PI) ringPh -= FastLut::TWO_PI;
                 const float tri = 1.f - 4.f * std::fabs(float(t01) - 0.5f);
                 const float base = excIn != 0.f
-                    ? (excIn * 0.95f + s1 * 0.22f)
+                    ? (excIn * 1.25f + s1 * 0.22f)
                     : (s1 * (1.f - 0.5f * mVal) + tri * (0.5f * mVal));
                 const float ring = base * L.fastSin(ringPh + double(pmIn));
                 const float pre = base * (1.f - 0.45f * mVal) + ring * (0.45f * mVal);
@@ -1130,14 +1138,14 @@ struct DdspVoice {
         } else {
             const float a = hasExtExc ? extExc : evalCore(coreACur, matterCur, driveCur, 0.f, 0.f);
             if (coupleModeCur == 1) { // EXCITE: Core A physically strikes/granulates/folds Core B
-                const float b = evalCore(coreBCur, matterBCur, driveBCur, a * (0.35f + 1.4f * m), 0.f);
-                voiced = a * (1.f - m) * 0.65f + b * (0.35f + 0.85f * m);
+                const float b = evalCore(coreBCur, matterBCur, driveBCur, a * (0.65f + 2.2f * m), 0.f);
+                voiced = a * (1.f - m) * 0.55f + b * (0.45f + 0.95f * m);
             } else if (coupleModeCur == 2) { // FM·PM: Core A phase-modulates Core B
-                const float b = evalCore(coreBCur, matterBCur, driveBCur, 0.f, a * m * 3.6f);
-                voiced = a * (1.f - m) * 0.45f + b * (0.55f + 0.65f * m);
+                const float b = evalCore(coreBCur, matterBCur, driveBCur, 0.f, a * m * 5.5f);
+                voiced = a * (1.f - m) * 0.35f + b * (0.65f + 0.65f * m);
             } else if (coupleModeCur == 3) { // RING: Bipolar Ring/AM morph between A & B
                 const float b = evalCore(coreBCur, matterBCur, driveBCur, 0.f, 0.f);
-                const float ring = a * b * 2.2f;
+                const float ring = a * b * 2.6f;
                 const float wRing = 4.f * m * (1.f - m);
                 voiced = a * (1.f - m) * (1.f - 0.5f * wRing) + b * m * (1.f - 0.5f * wRing) + ring * wRing;
             } else if (coupleModeCur == 4) { // FOLLOW: Core A envelope & transient sculpt Core B
@@ -1150,9 +1158,10 @@ struct DdspVoice {
                 const float b = evalCore(coreBCur, matterBCur, dMod, 0.f, 0.f);
                 const float gEnv = (1.f - m) + m * std::min(1.8f, 0.22f + 1.35f * envFol);
                 voiced = a * (1.f - m) * 0.55f + b * gEnv * (0.45f + 0.65f * m);
-            } else { // XFADE with external physical model in A
-                const float b = evalCore(coreBCur, matterBCur, driveBCur, 0.f, 0.f);
+            } else { // XFADE (plus direct external excitation when cross-patched by 12-pt matrix)
+                const float b = evalCore(coreBCur, matterBCur, driveBCur, hasExtExc ? extExc * 0.9f : 0.f, 0.f);
                 voiced = a * (1.f - m) + b * m;
+                if (hasExtExc) voiced += extExc * 0.35f;
             }
         }
 
@@ -1193,17 +1202,19 @@ struct DdspVoice {
         float tone = voiced * ampCur * shimGain * 0.92f;
 
         // Coupled 8-mode physical resonator bank (wire inharmonicity, marimba bars, bronze bells, gongs)
-        if (modalMixCur > 0.01f) {
-            const float excDrive = driveCur > 0.45f ? (0.20f + 0.34f * (driveCur - 0.45f)) : 0.20f;
-            const float exc = strikeOut * 0.85f + tone * excDrive;
+        if (modalMixCur > 0.01f || (hasExtExc && (coreACur == 6 || coreBCur == 6))) {
+            const float effModal = std::max(modalMixCur, (hasExtExc && (coreACur == 6 || coreBCur == 6)) ? 0.72f : 0.f);
+            const float excDrive = driveCur > 0.45f ? (0.14f + 0.18f * (driveCur - 0.45f)) : 0.14f;
+            const float exc = strikeOut * 0.85f + tone * excDrive + (hasExtExc ? extExc * 0.9f : 0.f);
             float mSum = 0.f;
             for (int i = 0; i < NUM_MODES; ++i) {
                 const float ym = mA1[i] * mY1[i] + mA2[i] * mY2[i] + mG[i] * exc;
                 mY2[i] = mY1[i];
-                mY1[i] = std::isfinite(ym) ? std::max(-4.f, std::min(4.f, ym)) : 0.f;
+                mY1[i] = std::isfinite(ym) ? std::max(-2.5f, std::min(2.5f, ym)) : 0.f;
                 mSum += mY1[i];
             }
-            tone = tone * (1.f - 0.55f * modalMixCur) + mSum * modalMixCur * 0.72f;
+            const float mBound = fastTanh(mSum * 0.42f) * 1.45f;
+            tone = tone * (1.f - 0.55f * effModal) + mBound * effModal * 0.72f;
         }
 
         // Nonlinear pressure-driven wave steepening (brass blare / bow-bite / reed-edge / vocal belt)

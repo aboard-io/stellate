@@ -16,7 +16,7 @@ end
 
 # quick-pick genres shown at the top of Step 1
 def quick_genres()
-  return ["SYNTHWAVE", "HOUSE", "BOSSA", "JAZZ", "DUB", "FUNK", "BOOM BAP", "BLUES", "TECHNO", "AMBIENT", "WALTZ"]
+  return ["SYNTHWAVE", "HOUSE", "ACID HOUSE", "BOSSA", "JAZZ", "DUB", "FUNK", "BOOM BAP", "BLUES", "TECHNO", "AMBIENT", "WALTZ"]
 end
 
 # insertion-sort genre candidates by distance to TARGET_BPM
@@ -300,11 +300,35 @@ end
 def step_variation_plan(step_id, genre_name, siblings, base_seed, roll, has_alt_prog, alt_prog_name, alt_prog_text)
   let out = []
   if step_id == "mood"
-    let tags = ["Take A", "Take B", "Take C", "Take D"]
-    for k in range(4)
-      let sd = ((base_seed + k * 73) % 9900) + 1
-      push(out, {kind: "build", genre: genre_name, seed: sd, badge: tags[k]})
+    let s1 = ((base_seed + 7) % 9900) + 1
+    let s2 = ((base_seed + 193) % 9900) + 1
+    let s3 = ((base_seed + 419) % 9900) + 1
+    let s4 = ((base_seed + 733) % 9900) + 1
+    let kin_g = ""
+    if type(siblings) == "list" and len(siblings) > 0
+      kin_g = siblings[roll % len(siblings)]
     end
+    push(out, {
+      kind: "build", genre: genre_name, seed: s1,
+      palette: "classic", keyShift: 0, bpmScale: 1.0, cycleRot: 0, modeAlt: false, chordRich: false,
+      badge: "Classic"
+    })
+    push(out, {
+      kind: "build", genre: genre_name, seed: s2,
+      palette: "reharm", keyShift: 5, bpmScale: 0.94, cycleRot: 1, modeAlt: true, chordRich: true,
+      badge: "Reharm · Modeled"
+    })
+    push(out, {
+      kind: "build", genre: genre_name, seed: s3,
+      palette: "fusion", keyShift: 2, bpmScale: 1.03, cycleRot: 2, modeAlt: false, chordRich: false,
+      kinGenre: kin_g,
+      badge: "Kin Fusion"
+    })
+    push(out, {
+      kind: "build", genre: genre_name, seed: s4,
+      palette: "experimental", keyShift: 9, bpmScale: 0.97, cycleRot: 1, modeAlt: true, chordRich: true,
+      badge: "Experimental N9"
+    })
     return out
   end
   if step_id == "drums" or step_id == "bass" or step_id == "keys" or step_id == "lead"
@@ -352,6 +376,12 @@ def step_variation_plan(step_id, genre_name, siblings, base_seed, roll, has_alt_
       })
     end
     if step_id == "drums"
+      push(out, {
+        kind: "modeled_kit",
+        label: "Modeled Acoustic Kit",
+        sub: "Fitted physical drums & B20 cymbals",
+        badge: "Modeled"
+      })
       push(out, {
         kind: "transform",
         label: "Half-Time",
@@ -404,8 +434,20 @@ def step_variation_plan(step_id, genre_name, siblings, base_seed, roll, has_alt_
         ops: [{op: "arp"}],
         fit_strong: true
       })
+      push(out, {
+        kind: "wavecube_keys",
+        label: "3D Sweeping Wavecube",
+        sub: "Trilinear Wavecube + LFO X/Y/Z sweep",
+        badge: "Cube N9"
+      })
     end
     if step_id == "lead"
+      push(out, {
+        kind: "exp_morph",
+        label: "Experimental XY Morph",
+        sub: "Dual-voice Wavecube ↔ Grain/Modal morph",
+        badge: "Morph N9"
+      })
       push(out, {
         kind: "transform",
         label: "Ornamented",

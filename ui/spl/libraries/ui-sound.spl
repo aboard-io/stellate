@@ -59,31 +59,37 @@ def _snd_source_block(tr, ti, t_sd, col, ctx)
       if pi == pad_idx
         pcls = "sig-pad-btn active"
       end
-      push(pad_btns, ui_btn_a(pcls, str(pi + 1) + " " + pnm, {title: "Select & hit " + pnm + " (Neural9 instance " + str(pi + 1) + " of 8)"}, {
+      push(pad_btns, ui_btn_a(pcls, str(pi + 1) + " " + pnm, {title: "Select & hit " + pnm}, {
         do: "snd_select_pad", track: ti, pad: pi
       }))
     end
+    let kit_title = "DRUM KIT · 8 PADS"
+    if t_sd.sample_ui != none
+      kit_title = "DRUM KIT · SAMPLED"
+    else
+      if t_sd.universal_ml != none
+        kit_title = "DRUM KIT · NEURAL9"
+      end
+    end
+    let p_lvl = 100
+    if t_sd.pad_level != none
+      p_lvl = clamp(round(t_sd.pad_level), 0, 100)
+    end
+    let p_pan = 0
+    if t_sd.pad_pan != none
+      p_pan = clamp(round(t_sd.pad_pan), -64, 64)
+    end
+    let p_tune = 0
+    if t_sd.pad_fine != none
+      p_tune = clamp(round(t_sd.pad_fine), -1200, 1200)
+    end
     let kit_kids = [
       ui_el("div", "sig-head", [
-        ui_txt("span", "sig-title", "DRUM KIT · 8 INST"),
+        ui_txt("span", "sig-title", kit_title),
         pr_sel
       ]),
-      ui_el("div", "sig-pad-grid", pad_btns)
-    ]
-    if t_sd.universal_ml != none
-      let p_lvl = 100
-      if t_sd.universal_ml.level != none
-        p_lvl = clamp(round(t_sd.universal_ml.level), 0, 100)
-      end
-      let p_pan = 0
-      if t_sd.universal_ml.pan != none
-        p_pan = clamp(round(t_sd.universal_ml.pan), -64, 64)
-      end
-      let p_tune = 0
-      if t_sd.universal_ml.fine != none
-        p_tune = clamp(round(t_sd.universal_ml.fine), -1200, 1200)
-      end
-      push(kit_kids, ui_el("div", "n9-pad-mix", [
+      ui_el("div", "sig-pad-grid", pad_btns),
+      ui_el("div", "n9-pad-mix", [
         ui_infoslider("LVL", 0, 100, 1, p_lvl, str(p_lvl) + "%", {
           do: "se_patch_field", track: ti, pad: pad_idx, path: ["ops", 0, "level"], label: "PAD " + str(pad_idx + 1) + " LVL", merge: "n9p:lvl:" + str(ti) + ":" + str(pad_idx), quiet: true, num: true, unit: "%"
         }, {col: col, unit: "%", def: 100, cls: "n9-mini-isl"}),
@@ -93,8 +99,8 @@ def _snd_source_block(tr, ti, t_sd, col, ctx)
         ui_infoslider("TUNE", -1200, 1200, 10, p_tune, str(p_tune) + "¢", {
           do: "se_patch_field", track: ti, pad: pad_idx, path: ["ops", 0, "fine"], label: "PAD " + str(pad_idx + 1) + " TUNE", merge: "n9p:t:" + str(ti) + ":" + str(pad_idx), quiet: true, num: true, unit: "¢"
         }, {col: "#ffbb22", unit: "¢", def: 0, cls: "n9-mini-isl"})
-      ]))
-    end
+      ])
+    ]
     return ui_el("div", "sig-block sig-kit sig-patch-sel", kit_kids)
   end
 
@@ -221,8 +227,8 @@ def _snd_ops_block(patch, ti, pad_idx, op_sel, col, ctx)
     p3 = _snd_isl("FINE", -100, 100, 1, ofine, str(ofine), ti, pad_idx, ["ops", op_sel, "fine"], "OP FINE", "op:fn:" + str(ti) + ":" + str(op_sel), "", col, 0)
   end
 
-  return ui_el("div", "sig-block sig-ops", [
-    ui_el("div", "sig-head", [
+  return ui_el("div", "sig-block sig-ops ds-mod ds-fam-sapphire", [
+    ui_el("div", "sig-head ds-mod-rail", [
       ui_txt("span", "sig-title", "SYNTH / 4-OP"),
       ui_sel("sig-sel", algo_opts, algo_idx, {title: "Routing Algorithm"}, {
         do: "se_patch_field", track: ti, pad: pad_idx, path: ["algo"], label: "ALGORITHM", num: true
@@ -251,45 +257,165 @@ def _snd_ops_block(patch, ti, pad_idx, op_sel, col, ctx)
   ])
 end
 
-# 3. Filter & Drive block
+# 3. Filter & Filter Env block (chunky grabbable Cutoff/Res handle + chunky Filter Env handles!)
+def _snd_isl_mod(lbl, lo, hi, step_sz, val, fmt_v, ti, pad_idx, path, lbl_u, mkey, unit, col, def_v, fmt, mod_drop, patch)
+  let act = {do: "se_patch_field", track: ti, pad: pad_idx, path: path, label: lbl_u, merge: mkey, quiet: true, num: true}
+  if unit != ""
+    act.unit = unit
+  end
+  let opts = {col: col, unit: unit, def: def_v}
+  if fmt != ""
+    opts.fmt = fmt
+  end
+  if mod_drop != ""
+    let mi = ui_mod_info(patch, mod_drop)
+    opts.mod_drop = mod_drop
+    opts.mod_track = ti
+    opts.mod_pad = pad_idx
+    opts.has_mod = mi.has
+    opts.mod_lfo = mi.lbl
+    opts.mod_lfo_idx = mi.lfo_idx
+    opts.mod_amt = mi.amt
+    opts.tip = lbl_u + ": " + str(fmt_v) + " — drag to adjust · drag L1–L3 here to modulate"
+  end
+  return ui_infoslider(lbl, lo, hi, step_sz, val, fmt_v, act, opts)
+end
+
+def _snd_mseg_total_ms(env_obj)
+  let total = 0
+  if env_obj != none and type(env_obj.pts) == "list"
+    for p in env_obj.pts
+      if type(p) == "list" and len(p) >= 1 and p[0] != none
+        total = total + max(0, p[0])
+      end
+    end
+  end
+  return max(50, round(total))
+end
+
+def _snd_mseg_controls(env_obj, ti, pad_idx, env_sel, col)
+  let n_pts = 0
+  if env_obj != none and type(env_obj.pts) == "list"
+    n_pts = len(env_obj.pts)
+  end
+  let lp = "NONE"
+  if env_obj != none and env_obj.loop != none
+    lp = str(env_obj.loop)
+  end
+  let sus_v = -1
+  if env_obj != none and env_obj.sus != none
+    sus_v = round(env_obj.sus)
+  end
+  let tot = _snd_mseg_total_ms(env_obj)
+  let lp_opts = [{v: "NONE", label: "NO LOOP"}, {v: "REPEAT", label: "REPEAT"}, {v: "ALTERNATE", label: "PINGPONG"}, {v: "HOLD", label: "HOLD"}]
+  let sus_opts = [{v: -1, label: "SUS OFF"}]
+  for si in range(n_pts)
+    push(sus_opts, {v: si, label: "S:P" + str(si + 1)})
+  end
+  let pr_opts = [
+    {v: "", label: "Curve…"},
+    {v: "pluck", label: "Pluck"},
+    {v: "swell", label: "Long Swell"},
+    {v: "tail30", label: "30s Tail"},
+    {v: "pulse", label: "Pulse Loop"},
+    {v: "bounce", label: "Bounce"},
+    {v: "stair", label: "Stair"}
+  ]
+  return ui_el("div", "n9-mseg-ctrls", [
+    ui_el("div", "n9-mseg-bar", [
+      ui_sel("sig-sel sm", pr_opts, "", {title: "Load MSEG curve preset"}, {do: "snd_mseg_preset", track: ti, pad: pad_idx, env: env_sel}),
+      ui_sel("sig-sel sm", lp_opts, lp, {title: "MSEG Loop Mode"}, {do: "snd_mseg_field", track: ti, pad: pad_idx, env: env_sel, field: "loop"}),
+      ui_sel("sig-sel sm", sus_opts, sus_v, {title: "MSEG Sustain Point"}, {do: "snd_mseg_field", track: ti, pad: pad_idx, env: env_sel, field: "sus", num: true}),
+      ui_btn_a("n9-mini-btn", "+PT", {title: "Add MSEG point (up to 16)"}, {do: "snd_mseg_add_pt", track: ti, pad: pad_idx, env: env_sel})
+    ]),
+    ui_el("div", "n9-isl-grid2", [
+      ui_infoslider("LENGTH", 100, 30000, 10, tot, ui_fmt_ms(tot), {
+        do: "snd_mseg_scale_len", track: ti, pad: pad_idx, env: env_sel, quiet: true, num: true, merge: "mseg:len:" + str(ti) + ":" + str(env_sel)
+      }, {col: col, fmt: "time", def: 1000}),
+      ui_infoslider("TAIL R", 5, 30000, 10, clamp(_snd_num(env_obj.r, 400), 5, 30000), ui_fmt_ms(clamp(_snd_num(env_obj.r, 400), 5, 30000)), {
+        do: "se_patch_field", track: ti, pad: pad_idx, path: _snd_env_path(env_sel, "r"), label: "MSEG TAIL", merge: "env:r:" + str(ti) + ":" + str(env_sel), quiet: true, num: true
+      }, {col: "#ff8844", fmt: "time", def: 400})
+    ])
+  ])
+end
+
 def _snd_filter_block(patch, ti, pad_idx, col, ctx)
   let flt_opts = []
   for fn in ctx.filter_names as fi
     push(flt_opts, {v: fi, label: fn})
   end
   let ftype = _snd_num(patch.filter, 0)
-  let cut = clamp(_snd_num(patch.cutoff, 127), 0, 127)
+  let cut = clamp(_snd_num(patch.cut, 110), 0, 127)
   let res = clamp(_snd_num(patch.res, 0), 0, 127)
   let fenv = clamp(_snd_num(patch.fenv, 0), -127, 127)
   let drv = clamp(_snd_num(patch.drive, 0), 0, 100)
-  let grit = clamp(_snd_num(patch.grit, 0), 0, 100)
-  return ui_el("div", "sig-block sig-flt", [
-    ui_el("div", "sig-head", [
-      ui_txt("span", "sig-title", "FILTER"),
+  let me = patch.menv
+  let ma = 4
+  let md = 320
+  let ms = 0
+  let mr = 220
+  let m_is_mseg = false
+  if me != none
+    ma = clamp(_snd_num(me.a, 4), 0, 15000)
+    md = clamp(_snd_num(me.d, 320), 0, 30000)
+    ms = clamp(_snd_num(me.s, 0), 0, 100)
+    mr = clamp(_snd_num(me.r, 220), 0, 30000)
+    if type(me.pts) == "list" and len(me.pts) >= 2
+      m_is_mseg = true
+    end
+  end
+  let fm_adsr_cls = "n9-env-mode-btn active"
+  let fm_mseg_cls = "n9-env-mode-btn"
+  if m_is_mseg
+    fm_adsr_cls = "n9-env-mode-btn"
+    fm_mseg_cls = "n9-env-mode-btn active"
+  end
+  let fenv_viz = viz_env_svg(ma, md, ms, mr, "#ffbb33", {interactive: true, track: ti, pad: pad_idx, env_idx: 4, w: 186, h: 74})
+  let fenv_body = ui_el("div", "n9-isl-grid2", [
+    _snd_isl_mod("F ATK", 0, 15000, 5, ma, ui_fmt_ms(ma), ti, pad_idx, ["menv", "a"], "FLT ATK", "env:a:" + str(ti) + ":4", "ms", "#ffbb33", 4, "time", "MOD ENV A", patch),
+    _snd_isl_mod("F DEC", 0, 30000, 10, md, ui_fmt_ms(md), ti, pad_idx, ["menv", "d"], "FLT DEC", "env:d:" + str(ti) + ":4", "ms", "#ffbb33", 320, "time", "MOD ENV D", patch),
+    _snd_isl_mod("F SUS", 0, 100, 1, ms, str(ms) + "%", ti, pad_idx, ["menv", "s"], "FLT SUS", "env:s:" + str(ti) + ":4", "%", "#ffbb33", 0, "", "MOD ENV S", patch),
+    _snd_isl_mod("F REL", 0, 30000, 10, mr, ui_fmt_ms(mr), ti, pad_idx, ["menv", "r"], "FLT REL", "env:r:" + str(ti) + ":4", "ms", "#ffbb33", 220, "time", "MOD ENV R", patch)
+  ])
+  if m_is_mseg
+    fenv_viz = viz_mseg_svg(me, "#ffbb33", {interactive: true, track: ti, pad: pad_idx, env_idx: 4, w: 186, h: 74})
+    fenv_body = _snd_mseg_controls(me, ti, pad_idx, 4, "#ffbb33")
+  end
+  return ui_el("div", "sig-block sig-flt sig-flt-pro ds-mod ds-fam-emerald", [
+    ui_el("div", "sig-head n9-head ds-mod-rail", [
+      ui_txt("span", "sig-title", "FILTER & ENV"),
       ui_sel("sig-sel", flt_opts, ftype, {title: "Filter Type"}, {
         do: "se_patch_field", track: ti, pad: pad_idx, path: ["filter"], label: "FILTER TYPE", num: true
-      })
+      }),
+      ui_el("div", "n9-env-mode-toggle ds-seg", [
+        ui_btn_a(fm_adsr_cls, "ADSR", {title: "Filter ADSR (up to 30s)"}, {do: "snd_env_toggle_mseg", track: ti, pad: pad_idx, env: 4, mode: "adsr"}),
+        ui_btn_a(fm_mseg_cls, "MSEG", {title: "Filter Multi-Stage Envelope Generator"}, {do: "snd_env_toggle_mseg", track: ti, pad: pad_idx, env: 4, mode: "mseg"})
+      ])
     ]),
-    ui_el("div", "sig-row-viz", [
-      ui_el("div", "sig-viz-mini", [viz_filter_svg(ftype, cut, res, fenv, col)]),
-      ui_el("div", "sig-isl-stack", [
-        ui_el("div", "sig-isl-row", [
-          _snd_isl("CUTOFF", 0, 127, 1, cut, str(cut), ti, pad_idx, ["cutoff"], "CUTOFF", "flt:cut:" + str(ti), "", col, 100),
-          _snd_isl("RESO", 0, 127, 1, res, str(res), ti, pad_idx, ["res"], "RESONANCE", "flt:res:" + str(ti), "", col, 0),
-          _snd_isl("FLT ENV", -127, 127, 1, fenv, str(fenv), ti, pad_idx, ["fenv"], "FILTER ENV", "flt:env:" + str(ti), "", col, 0)
+    ui_el("div", "n9-flt-split", [
+      ui_el("div", "n9-flt-col", [
+        ui_el("div", "sig-viz-well ds-oled", [
+          viz_filter_svg(ftype, cut, res, fenv, col, {interactive: true, track: ti, pad: pad_idx, w: 196, h: 74})
         ]),
-        ui_el("div", "sig-isl-row", [
-          _snd_isl("DRIVE", 0, 100, 1, drv, str(drv), ti, pad_idx, ["drive"], "DRIVE", "flt:drv:" + str(ti), "", col, 0),
-          _snd_isl("GRIT", 0, 100, 1, grit, str(grit), ti, pad_idx, ["grit"], "GRIT", "flt:grit:" + str(ti), "", col, 0)
+        ui_el("div", "n9-isl-grid2", [
+          _snd_isl_mod("CUTOFF", 0, 127, 1, cut, str(cut), ti, pad_idx, ["cut"], "CUTOFF", "flt:cut:" + str(ti), "", col, 110, "", "CUTOFF", patch),
+          _snd_isl_mod("RESO", 0, 127, 1, res, str(res), ti, pad_idx, ["res"], "RESONANCE", "flt:res:" + str(ti), "", col, 0, "", "RESONANCE", patch),
+          _snd_isl_mod("FLT ENV", -127, 127, 1, fenv, str(fenv), ti, pad_idx, ["fenv"], "FILTER ENV", "flt:env:" + str(ti), "", "#ffbb33", 0, "", "ENV", patch),
+          _snd_isl_mod("DRIVE", 0, 100, 1, drv, str(drv), ti, pad_idx, ["drive"], "DRIVE", "flt:drv:" + str(ti), "", "#ff7744", 0, "", "DRIVE", patch)
         ])
+      ]),
+      ui_el("div", "n9-flt-col", [
+        ui_el("div", "sig-viz-well ds-oled", [fenv_viz]),
+        fenv_body
       ])
     ])
   ])
 end
 
-# 4. Envelope block
+# 4. Per-Voice Amplitude Envelope block (long-tail up to 30s + ADSR / MSEG switcher!)
 def _snd_env_block(patch, ti, pad_idx, env_sel, col)
-  let env_labels = ["A", "B", "C", "D", "M"]
+  let vcols = ["#38d9ff", "#ffba33", "#ff5ca8", "#52f29c", "#ffbb33"]
+  let env_labels = ["V1", "V2", "V3", "V4", "MOD"]
   let env_tabs = []
   for ei in range(5)
     let ecls = "sig-tab"
@@ -312,46 +438,87 @@ def _snd_env_block(patch, ti, pad_idx, env_sel, col)
   let ed = 300
   let es = 80
   let er = 250
+  let is_mseg = false
   if cur_env != none
-    ea = clamp(_snd_num(cur_env.a, 2), 0, 4000)
-    ed = clamp(_snd_num(cur_env.d, 300), 0, 4000)
+    ea = clamp(_snd_num(cur_env.a, 2), 0, 15000)
+    ed = clamp(_snd_num(cur_env.d, 300), 0, 30000)
     es = clamp(_snd_num(cur_env.s, 80), 0, 100)
-    er = clamp(_snd_num(cur_env.r, 250), 0, 4000)
+    er = clamp(_snd_num(cur_env.r, 250), 0, 30000)
+    if type(cur_env.pts) == "list" and len(cur_env.pts) >= 2
+      is_mseg = true
+    end
   end
-  return ui_el("div", "sig-block sig-env", [
-    ui_el("div", "sig-head", [
-      ui_txt("span", "sig-title", "ENV"),
-      ui_el("div", "sig-tabs", env_tabs)
-    ]),
-    ui_el("div", "sig-row-viz", [
-      ui_el("div", "sig-viz-mini", [viz_env_svg(ea, ed, es, er, col)]),
-      ui_el("div", "sig-isl-stack", [
-        ui_el("div", "sig-isl-row", [
-          _snd_isl("ATTACK", 0, 2000, 5, ea, str(ea) + "ms", ti, pad_idx, _snd_env_path(env_sel, "a"), "ATTACK", "env:a:" + str(ti) + ":" + str(env_sel), "ms", col, 4),
-          _snd_isl("DECAY", 0, 3000, 10, ed, str(ed) + "ms", ti, pad_idx, _snd_env_path(env_sel, "d"), "DECAY", "env:d:" + str(ti) + ":" + str(env_sel), "ms", col, 300)
-        ]),
-        ui_el("div", "sig-isl-row", [
-          _snd_isl("SUSTAIN", 0, 100, 1, es, str(es) + "%", ti, pad_idx, _snd_env_path(env_sel, "s"), "SUSTAIN", "env:s:" + str(ti) + ":" + str(env_sel), "%", col, 80),
-          _snd_isl("RELEASE", 0, 3000, 10, er, str(er) + "ms", ti, pad_idx, _snd_env_path(env_sel, "r"), "RELEASE", "env:r:" + str(ti) + ":" + str(env_sel), "ms", col, 250)
-        ])
+  let ecol = vcols[clamp(env_sel, 0, 4)]
+  let am_adsr_cls = "n9-env-mode-btn active"
+  let am_mseg_cls = "n9-env-mode-btn"
+  if is_mseg
+    am_adsr_cls = "n9-env-mode-btn"
+    am_mseg_cls = "n9-env-mode-btn active"
+  end
+  let env_viz = viz_env_svg(ea, ed, es, er, ecol, {interactive: true, track: ti, pad: pad_idx, env_idx: env_sel, w: 224, h: 92})
+  let env_dst_pfx = "AMP ENV "
+  if env_sel == 4
+    env_dst_pfx = "MOD ENV "
+  end
+  let env_body = ui_el("div", "n9-isl-grid2", [
+    _snd_isl_mod("ATTACK", 0, 15000, 5, ea, ui_fmt_ms(ea), ti, pad_idx, _snd_env_path(env_sel, "a"), "ATTACK", "env:a:" + str(ti) + ":" + str(env_sel), "ms", ecol, 4, "time", env_dst_pfx + "A", patch),
+    _snd_isl_mod("DECAY", 0, 30000, 10, ed, ui_fmt_ms(ed), ti, pad_idx, _snd_env_path(env_sel, "d"), "DECAY", "env:d:" + str(ti) + ":" + str(env_sel), "ms", ecol, 300, "time", env_dst_pfx + "D", patch),
+    _snd_isl_mod("SUSTAIN", 0, 100, 1, es, str(es) + "%", ti, pad_idx, _snd_env_path(env_sel, "s"), "SUSTAIN", "env:s:" + str(ti) + ":" + str(env_sel), "%", ecol, 80, "", env_dst_pfx + "S", patch),
+    _snd_isl_mod("RELEASE", 0, 30000, 10, er, ui_fmt_ms(er), ti, pad_idx, _snd_env_path(env_sel, "r"), "RELEASE", "env:r:" + str(ti) + ":" + str(env_sel), "ms", ecol, 250, "time", env_dst_pfx + "R", patch)
+  ])
+  if is_mseg
+    env_viz = viz_mseg_svg(cur_env, ecol, {interactive: true, track: ti, pad: pad_idx, env_idx: env_sel, w: 224, h: 92})
+    env_body = _snd_mseg_controls(cur_env, ti, pad_idx, env_sel, ecol)
+  end
+  return ui_el("div", "sig-block sig-env sig-env-pro ds-mod ds-fam-amber", [
+    ui_el("div", "sig-head n9-head ds-mod-rail", [
+      ui_txt("span", "sig-title", "AMP ENV"),
+      ui_el("div", "sig-tabs ds-seg", env_tabs),
+      ui_el("div", "n9-env-mode-toggle ds-seg", [
+        ui_btn_a(am_adsr_cls, "ADSR", {title: "Long-tail ADSR envelope (up to 30s)"}, {do: "snd_env_toggle_mseg", track: ti, pad: pad_idx, env: env_sel, mode: "adsr"}),
+        ui_btn_a(am_mseg_cls, "MSEG", {title: "Multi-Stage Envelope Generator (16 pts, curves & loops)"}, {do: "snd_env_toggle_mseg", track: ti, pad: pad_idx, env: env_sel, mode: "mseg"})
       ])
-    ])
+    ]),
+    ui_el("div", "sig-viz-well env-tall ds-oled", [env_viz]),
+    env_body
   ])
 end
 
-# 5. Voice Character & LFO block
-def _snd_voice_lfo_block(patch, ti, pad_idx, col, ctx)
-  let w_v = clamp(_snd_num(patch.width, 50), 0, 100)
+# 5. 3-LFO (Live Animated + Draggable!) & Voice Output / POLY-MONO / STEREO-MONO block
+def _snd_voice_lfo_block(patch, ti, pad_idx, tr_mode, tr_width, lfo_sel, col, ctx)
+  let tw = clamp(_snd_num(tr_width, 100), 0, 200)
+  let is_mono = tw == 0
+  let mono_cls = "btn xs state-toggle mix-mono-btn"
+  let mono_txt = "STEREO"
+  if is_mono
+    mono_cls = "btn xs state-toggle mix-mono-btn active"
+    mono_txt = "MONO"
+  end
+  let tw_txt = str(tw) + "%"
+  if is_mono
+    tw_txt = "MONO"
+  end
+  let pm_btn = none
+  if tr_mode != 3 and tr_mode != 4
+    let pm_cls = "btn xs state-toggle n9-poly-btn"
+    let pm_txt = "POLY"
+    if tr_mode == 1
+      pm_cls = "btn xs state-toggle n9-poly-btn active"
+      pm_txt = "MONO"
+    end
+    pm_btn = ui_btn_a(pm_cls, pm_txt, {title: "Voice Mode: POLY (chords) / MONO (single voice + glide)"}, {do: "snd_toggle_poly_mono", track: ti, stop: true})
+  end
   let b_v = clamp(_snd_num(patch.bits, 16), 4, 16)
-  let age_v = clamp(_snd_num(patch.age, 0), 0, 100)
   let g_v = clamp(_snd_num(patch.glide, 0), 0, 500)
+  let age_v = clamp(_snd_num(patch.age, 0), 0, 100)
   let lfos = []
   if type(patch.lfo) == "list"
     lfos = patch.lfo
   end
+  let l_idx = clamp(_snd_num(lfo_sel, 0), 0, 2)
   let l0 = none
-  if len(lfos) > 0
-    l0 = lfos[0]
+  if l_idx < len(lfos)
+    l0 = lfos[l_idx]
   end
   let l0_sh = 0
   let l0_rt = 50
@@ -359,7 +526,7 @@ def _snd_voice_lfo_block(patch, ti, pad_idx, col, ctx)
   let l0_div = 0
   if l0 != none
     l0_sh = _snd_num(l0.shape, 0)
-    l0_rt = clamp(_snd_num(l0.rate, 50), 0, 100)
+    l0_rt = clamp(_snd_num(l0.rate, 50), 0, 127)
     l0_dp = clamp(_snd_num(l0.depth, 100), 0, 100)
     if l0.div != none
       l0_div = clamp(_snd_num(l0.div, 0), 0, max(0, len(ctx.lfo_divs) - 1))
@@ -377,46 +544,119 @@ def _snd_voice_lfo_block(patch, ti, pad_idx, col, ctx)
     end
     push(div_opts, {v: di, label: dl})
   end
-  let lfo_rate_ctrl = ui_infoslider("LFO RATE", 0, 100, 1, l0_rt, str(l0_rt), {
-    do: "snd_lfo_field", track: ti, pad: pad_idx, idx: 0, field: "rate", num: true, quiet: true, merge: "lfo:r:" + str(ti)
-  }, {col: col, def: 50})
-  if l0_div > 0
-    lfo_rate_ctrl = ui_sel("sig-sel sig-param-sel sync-on", div_opts, l0_div, {title: "LFO 1 Beat-Synced Division"}, {
-      do: "snd_lfo_field", track: ti, pad: pad_idx, idx: 0, field: "div", num: true
+  let lfo_pills = []
+  for li in range(3)
+    let pcls = "n9-lfo-drag"
+    if li == l_idx
+      pcls = pcls + " active"
+    end
+    push(lfo_pills, {
+      t: "button", c: pcls,
+      a: {type: "button", draggable: "true", "data-lfo-drag": str(li), "data-lfo-track": str(ti), title: "Click to edit LFO " + str(li + 1) + " · Drag onto XY X, XY Y, CUTOFF, PITCH, PAN or LVL"},
+      on: {click: {do: "snd_select_lfo", track: ti, idx: li}},
+      txt: "L" + str(li + 1)
     })
   end
-  let head_kids = [
-    ui_txt("span", "sig-title", "CHAR & LFO"),
-    ui_sel("sig-sel sm", sh_opts, l0_sh, {title: "LFO 1 Shape"}, {
-      do: "snd_lfo_field", track: ti, pad: pad_idx, idx: 0, field: "shape", num: true
-    }),
-    ui_sel("sig-sel sm", div_opts, l0_div, {title: "LFO 1 Tempo Sync (FREE or Beat Division)"}, {
-      do: "snd_lfo_field", track: ti, pad: pad_idx, idx: 0, field: "div", num: true
-    })
-  ]
+  let lfo_rt_dst = "LFO " + str(l_idx + 1) + " RATE"
+  let lfo_rt_mi = ui_mod_info(patch, lfo_rt_dst)
+  let lfo_dp_dst = "LFO " + str(l_idx + 1) + " AMOUNT"
+  let lfo_dp_mi = ui_mod_info(patch, lfo_dp_dst)
+  let lfo_tw_mi = ui_mod_info(patch, "TRACK WIDTH")
+  let lfo_rate_ctrl = ui_infoslider("RATE", 0, 127, 1, l0_rt, str(l0_rt), {
+    do: "snd_lfo_field", track: ti, pad: pad_idx, idx: l_idx, field: "rate", num: true, quiet: true, merge: "lfo:r:" + str(ti) + ":" + str(l_idx)
+  }, {col: col, def: 50, mod_drop: lfo_rt_dst, mod_track: ti, mod_pad: pad_idx, has_mod: lfo_rt_mi.has, mod_lfo: lfo_rt_mi.lbl, mod_lfo_idx: lfo_rt_mi.lfo_idx, mod_amt: lfo_rt_mi.amt, tip: "LFO Rate — drag L1–L3 here to modulate"})
   if l0_div > 0
-    push(head_kids, ui_txt("span", "sync-badge", "SYNC"))
+    lfo_rate_ctrl = ui_sel("sig-sel sig-param-sel sync-on", div_opts, l0_div, {title: "LFO Beat-Synced Division"}, {
+      do: "snd_lfo_field", track: ti, pad: pad_idx, idx: l_idx, field: "div", num: true
+    })
   end
-  return ui_el("div", "sig-block sig-mod", [
-    ui_el("div", "sig-head", head_kids),
-    ui_el("div", "sig-isl-stack", [
-      ui_el("div", "sig-isl-row", [
-        _snd_isl("WIDTH", 0, 100, 1, w_v, str(w_v) + "%", ti, pad_idx, ["width"], "WIDTH", "vc:w:" + str(ti), "%", col, 50),
-        _snd_isl("BITS", 4, 16, 1, b_v, str(b_v) + "b", ti, pad_idx, ["bits"], "BITS", "vc:b:" + str(ti), "b", col, 16),
-        _snd_isl("GLIDE", 0, 500, 5, g_v, str(g_v) + "ms", ti, pad_idx, ["glide"], "GLIDE", "vc:g:" + str(ti), "ms", col, 0)
-      ]),
-      ui_el("div", "sig-isl-row", [
-        _snd_isl("AGE", 0, 100, 1, age_v, str(age_v), ti, pad_idx, ["age"], "AGE", "vc:age:" + str(ti), "", col, 0),
-        lfo_rate_ctrl,
-        ui_infoslider("LFO DEP", 0, 100, 1, l0_dp, str(l0_dp) + "%", {
-          do: "snd_lfo_field", track: ti, pad: pad_idx, idx: 0, field: "depth", num: true, quiet: true, unit: "%", merge: "lfo:d:" + str(ti)
-        }, {col: col, unit: "%", def: 100})
-      ])
+  let hdr_kids = [ui_txt("span", "sig-title", "LFO & OUT")]
+  if pm_btn != none
+    push(hdr_kids, pm_btn)
+  end
+  push(hdr_kids, ui_btn_a(mono_cls, mono_txt, {title: "Stereo width: STEREO / MONO (WIDTH 0%)"}, {do: "mix_toggle_mono", track: ti, stop: true}))
+  return ui_el("div", "sig-block sig-mod sig-mod-pro ds-mod ds-fam-cyan", [
+    ui_el("div", "sig-head n9-head ds-mod-rail", hdr_kids),
+    ui_el("div", "n9-lfo-bar ds-seg", lfo_pills),
+    ui_el("div", "n9-lfo-viz-wrap ds-oled", [
+      {t: "canvas", c: "n9-lfo-big-cvs", a: {width: "176", height: "42", "data-lfo-cvs": str(ti) + ":" + str(l_idx), title: "Live LFO " + str(l_idx + 1) + " waveform — click to open floating editor"}, on: {click: {do: "snd_open_lfo_pop", track: ti, idx: l_idx, stop: true}}}
+    ]),
+    ui_el("div", "n9-lfo-sels", [
+      ui_sel("sig-sel sm", sh_opts, l0_sh, {title: "LFO Shape"}, {
+        do: "snd_lfo_field", track: ti, pad: pad_idx, idx: l_idx, field: "shape", num: true
+      }),
+      ui_sel("sig-sel sm", div_opts, l0_div, {title: "LFO Tempo Sync"}, {
+        do: "snd_lfo_field", track: ti, pad: pad_idx, idx: l_idx, field: "div", num: true
+      })
+    ]),
+    ui_el("div", "n9-isl-grid2", [
+      lfo_rate_ctrl,
+      ui_infoslider("DEPTH", 0, 100, 1, l0_dp, str(l0_dp) + "%", {
+        do: "snd_lfo_field", track: ti, pad: pad_idx, idx: l_idx, field: "depth", num: true, quiet: true, unit: "%", merge: "lfo:d:" + str(ti) + ":" + str(l_idx)
+      }, {col: col, unit: "%", def: 100, mod_drop: lfo_dp_dst, mod_track: ti, mod_pad: pad_idx, has_mod: lfo_dp_mi.has, mod_lfo: lfo_dp_mi.lbl, mod_lfo_idx: lfo_dp_mi.lfo_idx, mod_amt: lfo_dp_mi.amt, tip: "LFO Depth — drag L1–L3 here to modulate"}),
+      ui_infoslider("WIDTH", 0, 200, 1, tw, tw_txt, {do: "mix_track_width", track: ti, quiet: true}, {col: "#55ddff", unit: "%", def: 100, mod_drop: "TRACK WIDTH", mod_track: ti, mod_pad: pad_idx, has_mod: lfo_tw_mi.has, mod_lfo: lfo_tw_mi.lbl, mod_lfo_idx: lfo_tw_mi.lfo_idx, mod_amt: lfo_tw_mi.amt, tip: "Track Stereo Width — drag L1–L3 here to modulate"}),
+      _snd_isl_mod("GLIDE", 0, 500, 5, g_v, str(g_v) + "ms", ti, pad_idx, ["glide"], "GLIDE", "vc:g:" + str(ti), "ms", col, 0, "", "GLIDE", patch),
+      _snd_isl_mod("BITS", 4, 16, 1, b_v, str(b_v) + "b", ti, pad_idx, ["bits"], "BITS", "vc:b:" + str(ti), "b", "#ffbb33", 16, "", "BITS", patch),
+      _snd_isl_mod("AGE", 0, 100, 1, age_v, str(age_v), ti, pad_idx, ["age"], "AGE", "vc:age:" + str(ti), "", "#cc88ff", 0, "", "AGE", patch)
     ])
   ])
 end
 
 # Compact voice switcher block (for tracks explicitly switched to VOX-ML Singing Voice)
+def _snd_sample_pad_block(ti, pad_idx, smp_ui, col, ctx)
+  let smp_opts = []
+  if type(ctx.pcm_samples) == "list"
+    for sp in ctx.pcm_samples
+      push(smp_opts, {v: sp.name, label: sp.name, cat: sp.cat, sub: sp.cat})
+    end
+  end
+  let cur_smp = ""
+  if smp_ui.sample != none
+    cur_smp = str(smp_ui.sample)
+  end
+  let lvl = clamp(_snd_num(smp_ui.level, 100), 0, 100)
+  let pan = clamp(_snd_num(smp_ui.pan, 0), -64, 64)
+  let coarse = clamp(_snd_num(smp_ui.coarse, 0), -24, 24)
+  let fine = clamp(_snd_num(smp_ui.fine, 0), -100, 100)
+  let start_v = clamp(_snd_num(smp_ui.start, 0), 0, 90)
+  let is_rev = smp_ui.rev == 1 or smp_ui.rev == true
+  let rev_cls = "btn xs state-toggle"
+  let rev_txt = "FWD"
+  if is_rev
+    rev_cls = "btn xs state-toggle active"
+    rev_txt = "REV"
+  end
+  let rev_next = 1
+  if is_rev
+    rev_next = 0
+  end
+  return ui_el("div", "sig-block sig-sample-pad", [
+    ui_el("div", "sig-head", [
+      ui_txt("span", "sig-title", "PCM DRUM SAMPLE"),
+      ui_sel("sig-sel wide", smp_opts, cur_smp, {title: "Pick ROM Drum / Percussion Sample"}, {
+        do: "se_patch_field", track: ti, pad: pad_idx, path: ["ops", 0, "sample"], label: "DRUM SAMPLE"
+      }),
+      ui_btn_a(rev_cls, rev_txt, {title: "Toggle Forward / Reverse Sample"}, {
+        do: "se_patch_field", track: ti, pad: pad_idx, path: ["ops", 0, "rev"], value: rev_next, label: "SAMPLE REV", num: true
+      }),
+      ui_btn_a("btn xs", "→ Neural9", {title: "Convert this pad to a Neural9 analog drum circuit"}, {
+        do: "snd_drum_pad_to_n9", track: ti, pad: pad_idx
+      })
+    ]),
+    ui_el("div", "sig-isl-stack", [
+      ui_el("div", "sig-isl-row", [
+        _snd_isl("LEVEL", 0, 100, 1, lvl, str(lvl) + "%", ti, pad_idx, ["ops", 0, "level"], "SAMPLE LEVEL", "smp:lvl:" + str(ti) + ":" + str(pad_idx), "%", col, 100),
+        _snd_isl("PAN", -64, 64, 1, pan, str(pan), ti, pad_idx, ["ops", 0, "pan"], "SAMPLE PAN", "smp:pan:" + str(ti) + ":" + str(pad_idx), "", "#55ddff", 0),
+        _snd_isl("START", 0, 90, 1, start_v, str(start_v) + "%", ti, pad_idx, ["ops", 0, "start"], "SAMPLE START", "smp:st:" + str(ti) + ":" + str(pad_idx), "%", "#38d9ff", 0)
+      ]),
+      ui_el("div", "sig-isl-row", [
+        _snd_isl("PITCH", -24, 24, 1, coarse, str(coarse) + "st", ti, pad_idx, ["ops", 0, "coarse"], "SAMPLE PITCH", "smp:cr:" + str(ti) + ":" + str(pad_idx), "st", "#ffbb22", 0),
+        _snd_isl("FINE", -100, 100, 1, fine, str(fine) + "¢", ti, pad_idx, ["ops", 0, "fine"], "SAMPLE FINE", "smp:fn:" + str(ti) + ":" + str(pad_idx), "¢", "#cc88ff", 0)
+      ])
+    ])
+  ])
+end
+
 def _snd_voice_switch_block(tr, ti)
   let flw_opts = [{v: "OFF", label: "Flw: OFF"}, {v: "SCALE", label: "SCALE"}, {v: "CHORD", label: "CHORD"}, {v: "ROOT", label: "ROOT"}]
   let flw = "OFF"
@@ -448,43 +688,44 @@ def render_sound_row(song_d, tr, ti, st, ctx)
   let pad_idx = t_sd.pad
   let op_sel = t_sd.op
   let env_sel = t_sd.env
+  let tr_w = 100
+  if tr.width != none
+    tr_w = clamp(round(tr.width), 0, 200)
+  end
 
   let chain = []
   if tr.mode == 3
     push(chain, _snd_source_block(tr, ti, t_sd, col, ctx))
-    push(chain, _sig_sep())
-    if t_sd.universal_ml != none
-      let dblocks = render_uml_blocks(ti, t_sd.universal_ml, t_sd, col, ctx, true)
-      for db in dblocks
-        push(chain, db)
-        push(chain, _sig_arrow())
-      end
+    if t_sd.sample_ui != none
+      push(chain, _snd_sample_pad_block(ti, pad_idx, t_sd.sample_ui, col, ctx))
     else
-      push(chain, _snd_ops_block(patch, ti, pad_idx, op_sel, col, ctx))
-      push(chain, _sig_arrow())
+      if t_sd.universal_ml != none
+        let dblocks = render_uml_blocks(ti, t_sd.universal_ml, t_sd, col, ctx, true)
+        for db in dblocks
+          push(chain, db)
+        end
+      else
+        push(chain, _snd_ops_block(patch, ti, pad_idx, op_sel, col, ctx))
+      end
     end
   else
     if t_sd.universal_ml != none
       let ublocks = render_uml_blocks(ti, t_sd.universal_ml, t_sd, col, ctx, false)
       for ub in ublocks
         push(chain, ub)
-        push(chain, _sig_arrow())
       end
     else
       if t_sd.voice_ui != none
         push(chain, _snd_voice_switch_block(tr, ti))
-        push(chain, _sig_sep())
         let vblocks = render_voice_blocks(ti, t_sd.voice_ui, col, ctx)
         for vb in vblocks as vbi
           push(chain, vb)
-          push(chain, _sig_arrow())
         end
       else
         if t_sd.phys_ui != none
           let pblocks = render_phys_model_blocks(ti, t_sd.phys_ui, t_sd, col, ctx)
           for pb in pblocks
             push(chain, pb)
-            push(chain, _sig_arrow())
           end
         else
           push(chain, ui_el("div", "sig-block sig-src", [
@@ -493,17 +734,14 @@ def render_sound_row(song_d, tr, ti, st, ctx)
               ui_btn_a("btn xs uml-btn active", "Port to Neural9", {title: "Port this instrument to the Neural9 CoProcessor"}, {do: "snd_load_universal_ml", track: ti})
             ])
           ]))
-          push(chain, _sig_arrow())
         end
       end
     end
   end
 
-  push(chain, _snd_filter_block(patch, ti, pad_idx, col, ctx))
-  push(chain, _sig_arrow())
   push(chain, _snd_env_block(patch, ti, pad_idx, env_sel, col))
-  push(chain, _sig_arrow())
-  push(chain, _snd_voice_lfo_block(patch, ti, pad_idx, col, ctx))
+  push(chain, _snd_filter_block(patch, ti, pad_idx, col, ctx))
+  push(chain, _snd_voice_lfo_block(patch, ti, pad_idx, tr.mode, tr_w, t_sd.lfo_sel, col, ctx))
 
-  return ui_el("div", "sig-chain sig-sound-chain", chain)
+  return ui_el("div", "sig-chain sig-sound-chain n9-pro-chain", chain)
 end

@@ -1084,8 +1084,8 @@ void Choir::control(int count, const ChoirCtl& ctl) {
     if (released) relAge += float(dt * 1000);
     // the pitch's dynamics: OVERSHOOT sets the damping (1 none .. 0.3 a lot), LEGATO how slowly the pitch moves
     const bool robot = buzz;
-    const double zeta = robot ? 1.0 : std::max(0.45, 1.0 - zetaT * c.overshoot / 100); // (0.54 at OVERSHOOT 40, as Saitou fitted; the characters as they were)
-    const double wn = 2 * PI * (robot ? 20.0 : 14.0 * s88m::exp2(-c.legato / 100 * 2.5));
+    const double zeta = robot ? 1.0 : std::max(0.74, 1.0 - 0.32 * c.overshoot / 100);
+    const double wn = 2 * PI * (robot ? 20.0 : 18.0 * s88m::exp2(-c.legato / 100 * 1.45));
     const double base = 12 * s88m::log2(std::max(1.0, c.hz) / 440);
     const float jk = float(1 - s88m::exp(-dt / 0.2)), sq = robot ? 0.f : 1.f;
     float reg = clampf(1 - c.vibReg / 100, 0, 1);
@@ -1140,10 +1140,18 @@ void Choir::control(int count, const ChoirCtl& ctl) {
         // different), first a preparation, a short move against it, and the level dipping as it goes
         if (s.haveTarget && s.pitchOn && !robot && !snap && std::fabs(note - s.lastTarget) >= 0.5) {
             const double d = note - s.lastTarget;
-            s.moveWn = clampf((d > 0 ? upT : downT) * s88m::exp(0.28f * gauss(s.rng)), 0.15f, 2.f);
-            const float side = d > 0 ? -1.f : 1.f;
-            s.prepLeft = PREP_MS * clampf(1 + 0.25f * gauss(s.rng), 0.5f, 1.5f);
-            s.prepBy = float(-d) + side * PREP_ST * prepT * c.overshoot / 40 * clampf(1 + 0.3f * gauss(s.rng), 0.3f, 1.7f);
+            const float leapBoost = std::fabs(d) > 3.5 ? 1.35f : 1.0f;
+            const float shortBoost = (lenMs > 0 && lenMs < 350) ? 1.35f : 1.0f;
+            s.moveWn = clampf(std::max(0.65f, (d > 0 ? upT : downT)) * leapBoost * shortBoost * s88m::exp(0.08f * gauss(s.rng)), 0.65f, 2.4f);
+            const bool skipPrep = std::fabs(d) > 3.0 || (lenMs > 0 && lenMs < 380);
+            if (skipPrep) {
+                s.prepLeft = 0;
+                s.prepBy = 0;
+            } else {
+                const float side = d > 0 ? -1.f : 1.f;
+                s.prepLeft = 20.f * clampf(1 + 0.2f * gauss(s.rng), 0.5f, 1.4f);
+                s.prepBy = float(-d) * 0.25f + side * (PREP_ST * 0.4f) * prepT * c.overshoot / 40;
+            }
             s.dipT = 0;
             if (leadMs > 15 && noteMs < 30) { // (a word opening on consonants: the move made in them, landing by the vowel)
                 s.prepLeft = 0;
@@ -1165,7 +1173,7 @@ void Choir::control(int count, const ChoirCtl& ctl) {
         // a fresh note's first 250 ms settle slower (the singers measured settle within 15 cents in about 175 ms)
         if (s.pitchOn) {
             double w = robot ? wn : wn * double(s.moveWn) * (s.engine == SE_SUNG ? SUNG_MOVE_K : 1.0);
-            if (s.settleT < 250 && !robot) { w = std::min(w, 2 * PI * double(sty->settleHz)); s.settleT += float(dt * 1000); }
+            if (s.settleT < 250 && !robot) { if (std::fabs(target - s.px) < 1.2) w = std::min(w, 2 * PI * double(sty->settleHz)); s.settleT += float(dt * 1000); }
             s.pv += (w * w * (target - s.px) - 2 * zeta * w * s.pv) * dt;
             s.px += s.pv * dt;
         }

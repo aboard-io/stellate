@@ -3,6 +3,7 @@
 #define S88_BUILT_LIB_TEXT
 #include "Built.h"
 #include "BuiltLib.h"
+#include "AcousticModels.h"
 #include "Drums.h"
 #include "Instrument.h"
 #include "Kinds.h"
@@ -30,7 +31,7 @@ void fillDrumParams(const port::PhysParams& pp, DrumParams& dp) {
     dp.tune = float(std::clamp(pp.hz / 261.6255653, 0.25, 4.0)); // C4 = 1.0x native pitch
     dp.tone = std::clamp(pp.p1, 0.f, 1.f);
     dp.snap = std::clamp(pp.p2, 0.f, 1.f);
-    dp.decay = 0.2f + 2.3f * std::clamp(pp.p3, 0.f, 1.f);
+    dp.decay = 0.2f + 1.6f * std::clamp(pp.p3, 0.f, 1.f);
     dp.accent = std::clamp(pp.vel * 0.65f + pp.p4 * 0.55f, 0.f, 1.f);
 }
 
@@ -78,6 +79,41 @@ void fillPhysCtl(const port::PhysParams& pp, Op& op, kind::Ctl& c, int n) {
     c.wave = op.wave;
 }
 void physStart(port::PhysSlot& slot, const port::PhysParams& pp) {
+    if (pp.id >= 31 && pp.id <= 42) {
+        std::memset(slot.st, 0, sizeof slot.st);
+        reinterpret_cast<acoustic::AcousticDrumVoice*>(slot.st)->start(pp);
+        slot.activeId = pp.id;
+        slot.alive = true;
+        return;
+    }
+    if (pp.id >= 43 && pp.id <= 45) {
+        std::memset(slot.st, 0, sizeof slot.st);
+        reinterpret_cast<acoustic::AcousticEpVoice*>(slot.st)->start(pp);
+        slot.activeId = pp.id;
+        slot.alive = true;
+        return;
+    }
+    if (pp.id >= 46 && pp.id <= 48) {
+        std::memset(slot.st, 0, sizeof slot.st);
+        reinterpret_cast<acoustic::AcousticOrganVoice*>(slot.st)->start(pp);
+        slot.activeId = pp.id;
+        slot.alive = true;
+        return;
+    }
+    if (pp.id >= 49 && pp.id <= 51) {
+        std::memset(slot.st, 0, sizeof slot.st);
+        reinterpret_cast<acoustic::AcousticBowedVoice*>(slot.st)->start(pp);
+        slot.activeId = pp.id;
+        slot.alive = true;
+        return;
+    }
+    if (pp.id >= 52 && pp.id <= 54) {
+        std::memset(slot.st, 0, sizeof slot.st);
+        reinterpret_cast<acoustic::AcousticFluteMalletVoice*>(slot.st)->start(pp);
+        slot.activeId = pp.id;
+        slot.alive = true;
+        return;
+    }
     if (pp.id >= 19 && pp.id <= 30) {
         std::memset(slot.st, 0, sizeof slot.st);
         DrumWrap* w = reinterpret_cast<DrumWrap*>(slot.st);
@@ -101,6 +137,11 @@ void physStart(port::PhysSlot& slot, const port::PhysParams& pp) {
 }
 void physBlock(port::PhysSlot& slot, const port::PhysParams& pp, int n) {
     if (!slot.alive || slot.activeId != pp.id) return;
+    if (slot.activeId >= 31 && slot.activeId <= 42) { reinterpret_cast<acoustic::AcousticDrumVoice*>(slot.st)->block(pp, n); return; }
+    if (slot.activeId >= 43 && slot.activeId <= 45) { reinterpret_cast<acoustic::AcousticEpVoice*>(slot.st)->block(pp, n); return; }
+    if (slot.activeId >= 46 && slot.activeId <= 48) { reinterpret_cast<acoustic::AcousticOrganVoice*>(slot.st)->block(pp, n); return; }
+    if (slot.activeId >= 49 && slot.activeId <= 51) { reinterpret_cast<acoustic::AcousticBowedVoice*>(slot.st)->block(pp, n); return; }
+    if (slot.activeId >= 52 && slot.activeId <= 54) { reinterpret_cast<acoustic::AcousticFluteMalletVoice*>(slot.st)->block(pp, n); return; }
     if (slot.activeId >= 19 && slot.activeId <= 30) {
         DrumWrap* w = reinterpret_cast<DrumWrap*>(slot.st);
         fillDrumParams(pp, w->dp);
@@ -114,6 +155,11 @@ void physBlock(port::PhysSlot& slot, const port::PhysParams& pp, int n) {
 }
 float physTick(port::PhysSlot& slot) {
     if (!slot.alive) return 0.f;
+    if (slot.activeId >= 31 && slot.activeId <= 42) { const float y = reinterpret_cast<acoustic::AcousticDrumVoice*>(slot.st)->tick(); return std::isfinite(y) ? kind::clip(y, -4.f, 4.f) : 0.f; }
+    if (slot.activeId >= 43 && slot.activeId <= 45) { const float y = reinterpret_cast<acoustic::AcousticEpVoice*>(slot.st)->tick(); return std::isfinite(y) ? kind::clip(y, -4.f, 4.f) : 0.f; }
+    if (slot.activeId >= 46 && slot.activeId <= 48) { const float y = reinterpret_cast<acoustic::AcousticOrganVoice*>(slot.st)->tick(); return std::isfinite(y) ? kind::clip(y, -4.f, 4.f) : 0.f; }
+    if (slot.activeId >= 49 && slot.activeId <= 51) { const float y = reinterpret_cast<acoustic::AcousticBowedVoice*>(slot.st)->tick(); return std::isfinite(y) ? kind::clip(y, -4.f, 4.f) : 0.f; }
+    if (slot.activeId >= 52 && slot.activeId <= 54) { const float y = reinterpret_cast<acoustic::AcousticFluteMalletVoice*>(slot.st)->tick(); return std::isfinite(y) ? kind::clip(y, -4.f, 4.f) : 0.f; }
     if (slot.activeId >= 19 && slot.activeId <= 30) {
         DrumWrap* w = reinterpret_cast<DrumWrap*>(slot.st);
         const float y = drumSample(w->st, w->dp, 0.f);
@@ -126,6 +172,11 @@ float physTick(port::PhysSlot& slot) {
 }
 bool physDone(port::PhysSlot& slot) {
     if (!slot.alive) return true;
+    if (slot.activeId >= 31 && slot.activeId <= 42) return reinterpret_cast<const acoustic::AcousticDrumVoice*>(slot.st)->done;
+    if (slot.activeId >= 43 && slot.activeId <= 45) return reinterpret_cast<const acoustic::AcousticEpVoice*>(slot.st)->done;
+    if (slot.activeId >= 46 && slot.activeId <= 48) return reinterpret_cast<const acoustic::AcousticOrganVoice*>(slot.st)->done;
+    if (slot.activeId >= 49 && slot.activeId <= 51) return reinterpret_cast<const acoustic::AcousticBowedVoice*>(slot.st)->done;
+    if (slot.activeId >= 52 && slot.activeId <= 54) return reinterpret_cast<const acoustic::AcousticFluteMalletVoice*>(slot.st)->done;
     if (slot.activeId >= 19 && slot.activeId <= 30) {
         const DrumWrap* w = reinterpret_cast<const DrumWrap*>(slot.st);
         return w->st.done;
@@ -290,8 +341,8 @@ struct St {
     double sr, hz0, ratio, ph;
     float o0, o1, peak, level;
     float ctl[inst::maxControls];
-    int nctl, quiet;
-    bool held, dead;
+    int nctl, quiet, samples;
+    bool held, dead, drum;
 };
 static_assert(sizeof(St) <= stateBytes, "BUILT's note state fits a kind's state");
 
@@ -310,11 +361,16 @@ void fields(const Ctl& c, const inst::Instrument& I, float* v) {
 void applyEnv(inst::Voice* v, const Ctl& c) {
     if (!v || !c.op) return;
     const Env& e = c.op->env;
-    v->setEnvelope(
-        clip(double(e.a) / 1000.0, 0.001, 5.0),
-        clip(double(e.d) / 1000.0, 0.005, 10.0),
-        clip(double(e.s) / 100.0, 0.0, 1.0),
-        clip(double(e.r) / 1000.0, 0.005, 10.0));
+    if (!c.drum && e.m.n > 0) {
+        // MSEG active on Neural9 OP_BUILT: keep internal exciter wide open so Synth.cpp's msegStep shapes the voice
+        v->setEnvelope(0.002, 0.01, 1.0, 30.0);
+    } else {
+        const double sus = c.drum ? 0.0 : clip(double(e.s) / 100.0, 0.0, 1.0);
+        const double att = c.drum ? clip(double(e.a) / 1000.0, 0.001, 5.0) : clip(double(e.a) / 1000.0, 0.001, 20.0);
+        const double dec = c.drum ? clip(double(e.d) / 1000.0, 0.005, 1.2) : clip(double(e.d) / 1000.0, 0.005, 30.0);
+        const double rel = c.drum ? clip(double(e.r) / 1000.0, 0.005, 0.5) : clip(double(e.r) / 1000.0, 0.005, 30.0);
+        v->setEnvelope(att, dec, sus, rel);
+    }
     // Independent Core B Sculpt parameters carried on Op::pw (MATTER B) and Op::fb (DRIVE B)
     v->setCoreB(
         clip(double(c.op->pw) / 100.0, 0.0, 1.0),
@@ -342,7 +398,7 @@ void begin(St& S, const Ctl& c, bool fresh) {
 void start(Mem m, const Ctl& c) {
     St& S = state<St>(m);
     S = St {};
-    S.sr = c.sr; S.held = true; S.ratio = 1;
+    S.sr = c.sr; S.held = true; S.ratio = 1; S.drum = c.drum; S.samples = 0;
     built::Pool* pool = c.op != nullptr ? c.op->built.get() : nullptr;
     if (pool == nullptr || pool->sr != c.sr) { S.dead = true; return; }
     S.pool = pool;
@@ -377,13 +433,13 @@ void block(Mem m, const Ctl& c) {
     else S.ratio = r;
 }
 
-float tick(Mem m, float) {
+float tickImpl(Mem m, float pm, float exc) {
     St& S = state<St>(m);
     inst::Voice* v = voiceOf(S);
     if (v == nullptr) { S.quiet = 1 << 30; return 0; }
     float o = 0.f;
     if (std::fabs(S.ratio - 1.0) < 1e-6) {
-        const double raw = v->tick();
+        const double raw = v->tick(double(pm), double(exc));
         if (!std::isfinite(raw) || std::fabs(raw) > 64) { v->reset(); S.dead = true; S.quiet = 1 << 30; return 0; }
         o = S.o1 = float(raw);
     } else {
@@ -391,26 +447,37 @@ float tick(Mem m, float) {
         while (S.ph >= 1) {
             S.ph -= 1;
             S.o0 = S.o1;
-            const double raw = v->tick();
+            const double raw = v->tick(double(pm), double(exc));
             if (!std::isfinite(raw) || std::fabs(raw) > 64) { v->reset(); S.dead = true; S.quiet = 1 << 30; return 0; }
             S.o1 = float(raw);
         }
         o = S.o0 + (S.o1 - S.o0) * float(S.ph);
     }
     { const float ao = o < 0 ? -o : o; if (ao > 2) { const float x = (ao - 2) * 2; o = (o < 0 ? -1.f : 1.f) * (2 + 0.5f * x / (1 + x)); } }
-    // done: the key up and nothing to hear for 50 ms (or a held tail past 30 s)
+    // done: the key up (or drum one-shot past attack) and nothing to hear for 50 ms (30 ms for drums)
+    ++S.samples;
     const float ao = o < 0 ? -o : o;
-    S.quiet = (!S.held && ao < 3e-5f) ? S.quiet + 1 : 0;
+    const bool canEnd = !S.held || (S.drum && S.samples > int(S.sr * 0.03));
+    const float quietThr = S.drum ? 1e-4f : 5e-6f;
+    S.quiet = (canEnd && ao < quietThr) ? S.quiet + 1 : 0;
     return o;
 }
 
+float tick(Mem m, float pm) { return tickImpl(m, pm, 0.f); }
+
 bool done(Mem m) {
     St& S = state<St>(m);
-    const bool over = S.dead || voiceOf(S) == nullptr || (!S.held && S.quiet > int(S.sr * 0.05));
+    const bool canEnd = !S.held || (S.drum && S.samples > int(S.sr * 0.03));
+    const int quietNeed = int(S.sr * (S.drum ? 0.03 : 0.12));
+    const bool over = S.dead || voiceOf(S) == nullptr || (canEnd && S.quiet > quietNeed);
     if (over && S.pool != nullptr && S.slot != nullptr) S.pool->release(S.slot, m.st);
     return over;
 }
 } // namespace
+
+float tickBuilt(State& s, float* buf, float pm, float exc) {
+    return tickImpl({ buf, s.st }, pm, exc);
+}
 
 #define S88_BUILT_MODEL(name) { name, start, block, tick, false, done },
 const Model BUILT_MODELS[] = { S88_BUILT_MODEL_NAMES(S88_BUILT_MODEL) };

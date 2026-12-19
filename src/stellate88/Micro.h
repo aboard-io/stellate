@@ -114,6 +114,7 @@ private:
         uint8_t os = 0;             // (between BUP and BDOWN: its rate, 1 + BUP's imm; 0 at the song's)
         uint8_t n = 0;              // (a vector instruction) its lanes; p its memory in vst
         uint16_t mask = 0;          // (hoisted) the inputs it follows: a bit each of K0..K7, the gate, the velocity, the track's note, P5..P16 (one); ONCE
+        double srScale = 1.0;       // (cached from os: 1, 2, 4, 8, 0.5, 0.25 — avoids branching in exec)
         const Ins* in = nullptr;    // the instruction as written
         double* d = nullptr;        // its block register (a block instruction)
         const double* a = nullptr;  // its block operands
@@ -152,6 +153,7 @@ private:
     double gate = 1, vel = 1;
     std::vector<Dec> dec;          // the hoisted first (ncold of them), then the rest in order
     int ncold = 0;
+    uint16_t coldUsedMask = 0;     // OR of all dec[0..ncold-1].mask (skip dirty scan if 0)
     uint8_t kw[NK] = {};           // the scalar registers it writes (kept finite), nkw of them
     int nkw = 0;
     uint16_t qused = 0;            // the biquads it runs

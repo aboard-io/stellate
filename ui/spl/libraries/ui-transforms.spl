@@ -363,18 +363,17 @@ def render_transforms_modal(song_d, st, ctx)
     play_txt = "Stop"
   end
 
-  let head = ui_el("div", "cof-head", [
-    ui_el("div", "cof-head-left", [
-      ui_txt("span", "cof-title", "Transform Lanes"),
-      ui_txt("span", "spl-badge", "SPL"),
-      ui_sel("cof-select", sec_opts, tf.sec, {title: "Choose scene"}, {do: "tf_set_sec"})
-    ]),
-    ui_el("div", "cof-head-right", [
+  let head = ds_modal_head(
+    "Transform Lanes",
+    "SPL",
+    "",
+    [
       ui_btn(play_cls, play_txt, {do: "tf_toggle_play"}),
       ui_btn_a("btn sm", "Edit Notes", {disabled: not has_pat}, {do: "tf_edit_notes"}),
       ui_btn("btn sm", "×", {do: "tf_close"})
-    ])
-  ])
+    ],
+    [ui_sel("cof-select", sec_opts, tf.sec, {title: "Choose scene"}, {do: "tf_set_sec"})]
+  )
 
   let tr_tabs = []
   for t2 in song_d.tracks as ti
@@ -396,7 +395,7 @@ def render_transforms_modal(song_d, st, ctx)
       push(tr_tabs, tb)
     end
   end
-  let track_bar = ui_el("div", "tf-tracks", tr_tabs)
+  let track_bar = ui_el("div", "tf-tracks ds-seg", tr_tabs)
 
   if not has_pat
     let tr_nm = "Track"
@@ -423,7 +422,7 @@ def render_transforms_modal(song_d, st, ctx)
     ])
   end
 
-  push(body_kids, ui_el("div", "tf-card", [
+  push(body_kids, ui_el("div", "tf-card ds-oled", [
     _render_tf_card_svg(tf.track, is_drums, tf_st.n_bars, tf_st.locked, tf_view)
   ]))
 
@@ -456,7 +455,7 @@ def render_transforms_modal(song_d, st, ctx)
       push(tab_btns, ui_btn(tcls, td[1], {do: "tf_set_tab", tab: td[0]}))
     end
   end
-  push(body_kids, ui_el("div", "tf-tabs", tab_btns))
+  push(body_kids, ui_el("div", "tf-tabs ds-seg", tab_btns))
 
   if cur_tab == "lanes"
     let lane_rows = []
@@ -503,7 +502,7 @@ def render_transforms_modal(song_d, st, ctx)
           ]),
           {
             t: "div",
-            c: "tf-lane-canvas",
+            c: "tf-lane-canvas ds-oled",
             a: {"data-lane": ax.op, title: "Drag to draw " + ax.name + " curve across bars · Double-click to reset"},
             drag: {kind: "lane_draw", op: ax.op},
             ch: [rendered.svg]

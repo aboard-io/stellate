@@ -20,23 +20,15 @@ def render_guide_modal(song_d, st, ctx)
     play_txt = "Stop"
   end
 
-  let mode_sw = ui_el("div", "pro-mode-sw", [
+  let mode_sw = ui_el("div", "pro-mode-sw ds-seg", [
     ui_btn("pro-sw-btn active", "Quick", {do: "noop"}),
     ui_btn("pro-sw-btn", "Pro (Motif)", {do: "switch_to_pro_composer"})
   ])
 
-  let head = ui_el("div", "cof-head", [
-    ui_el("div", "cof-head-left", [
-      ui_txt("span", "cof-title", "Step by Step · " + str(g.genre)),
-      ui_txt("span", "spl-badge", "SPL"),
-      mode_sw,
-      ui_txt("span", "cof-meta", "Step " + str(g.step + 1) + " of " + str(len(steps)) + " — " + step_def.title)
-    ]),
-    ui_el("div", "cof-head-right", [
-      ui_btn(play_cls, play_txt, {do: "guide_toggle_play"}),
-      ui_btn_a("btn sm", "×", {title: "Cancel and restore previous song"}, {do: "guide_close", keep: false})
-    ])
-  ])
+  let head = ds_modal_head("Step by Step · " + str(g.genre), "SPL", "Step " + str(g.step + 1) + " of " + str(len(steps)) + " — " + step_def.title, [
+    ui_btn(play_cls, play_txt, {do: "guide_toggle_play"}),
+    ui_btn_a("btn sm", "×", {title: "Cancel and restore previous song"}, {do: "guide_close", keep: false})
+  ], [mode_sw])
 
   let step_pills = []
   for sd in steps as i
@@ -81,7 +73,7 @@ def render_guide_modal(song_d, st, ctx)
     }
     let g_opts = []
     for item in ctx.genre_options
-      push(g_opts, {v: item.name, label: item.label})
+      push(g_opts, {v: item.name, label: item.label, cat: item.cat, sub: item.sub})
     end
     let g_sel = ui_sel("cof-select cmp-genre-select", g_opts, g.genre, {"aria-label": "Choose Genre"}, {do: "guide_set_genre"})
     let rand_btn = ui_btn("btn sm", "🎲 Any Genre", {do: "guide_random_genre"})

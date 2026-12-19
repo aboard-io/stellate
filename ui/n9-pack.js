@@ -69,19 +69,19 @@ function ddspPartOf(op) {
 }
 function svfPartOf(op) {
   if (!op || !op.inst || !Array.isArray(op.inst.parts)) return null;
-  return op.inst.parts.find(p => p && p.kind === 'svf') || null;
+  return op.inst.parts.find(p => p && (p.kind === 'filter.svf' || p.kind === 'svf')) || null;
 }
 function choPartOf(op) {
   if (!op || !op.inst || !Array.isArray(op.inst.parts)) return null;
-  return op.inst.parts.find(p => p && p.kind === 'chorus') || null;
+  return op.inst.parts.find(p => p && (p.kind === 'chorus.ens' || p.kind === 'chorus')) || null;
 }
 
-// Build canonical OP_BUILT Neural9 graph from unpacked params (matches universal-gm.spl)
+// Build canonical OP_BUILT Neural9 graph from unpacked params (matches Instrument.h / universal-gm.spl)
 function buildN9Inst(d, svf, cho, name) {
   return {
-    name: name || 'NEURAL9',
+    instrument: name || 'NEURAL9',
     parts: [
-      { id: 'b', kind: 'bus', set: { gain: 1 } },
+      { id: 'b', kind: 'bus', set: { gain: 1 }, fit: [] },
       {
         id: 'dd', kind: 'ddsp',
         set: {
@@ -115,12 +115,25 @@ function buildN9Inst(d, svf, cho, name) {
           release: d.release,
           velSens: d.velSens,
         },
-        to: ['b'],
+        fit: [],
       },
-      { id: 'f', kind: 'svf', set: { mode: svf.mode, cutoff: svf.cutoff, res: svf.res, drive: svf.drive }, from: ['b'] },
-      { id: 'c', kind: 'chorus', set: { rate: cho.rate, depth: cho.depth, mix: cho.mix }, from: ['f'] },
+      { id: 'f', kind: 'filter.svf', set: { mode: svf.mode, cutoff: svf.cutoff, res: svf.res, envAmt: 0.25, envDecay: 0.32, keyTrack: 0.45 }, fit: [] },
+      { id: 'ch', kind: 'chorus.ens', set: { rate: cho.rate, depth: cho.depth, mix: cho.mix }, fit: [] },
     ],
-    out: 'c',
+    joins: [{ excite: 'dd', on: 'b' }],
+    radiate: [{ from: 'b', to: 'f' }, { from: 'f', to: 'ch' }],
+    play: { exciters: ['dd'], dampers: [], soft: 0.28, loud: 1.0, release: 0.04 },
+    controls: [
+      { name: 'MORPH', tip: 'Morph Synthesis Core A <-> Core B and Voice A <-> Voice B', value: 0.5, moves: [{ part: 'dd', param: 'morph', lo: 0, hi: 1, curve: 'linear' }] },
+      { name: 'MATTER', tip: 'Hammer/Pick/Breath, PWM, FM alg, CZ curve, grain size, vowel, fold', value: 0.5, moves: [{ part: 'dd', param: 'inharm', lo: 0, hi: 1, curve: 'linear' }] },
+      { name: 'DRIVE', tip: 'Strike/Pluck/Lip, FM index, CZ res, bow, Buchla wavefold', value: 0.5, moves: [{ part: 'dd', param: 'brassiness', lo: 0, hi: 1, curve: 'linear' }] },
+      { name: 'UNISON', tip: 'Decay/Blare/Reed, sympathetic twin-string, Supersaw & choir', value: 0.5, moves: [{ part: 'dd', param: 'unison', lo: 0, hi: 1, curve: 'linear' }] },
+      { name: 'STRIKE', tip: 'Body/Tongue, hammer, pluck, mallet, breath chiff & LPG ping', value: 0.5, moves: [{ part: 'dd', param: 'strike', lo: 0, hi: 1, curve: 'linear' }] },
+      { name: 'BRIGHT', tip: 'Stiff/Neck/Mute/Throat, spectral tilt + SVF filter cutoff', value: 0.5, moves: [{ part: 'dd', param: 'bright', lo: 0, hi: 1, curve: 'linear' }, { part: 'f', param: 'cutoff', lo: 2200, hi: 18000, curve: 'exp' }] },
+      { name: 'SPACE', tip: 'Lid/Sympathy/Air/Chamber + stereo chorus', value: 0.5, moves: [{ part: 'dd', param: 'breath', lo: 0.04, hi: 0.98, curve: 'linear' }, { part: 'ch', param: 'mix', lo: 0, hi: 0.2, curve: 'linear' }] },
+    ],
+    lanes: [],
+    gain: 0.90,
   };
 }
 

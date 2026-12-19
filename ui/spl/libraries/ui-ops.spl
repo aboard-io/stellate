@@ -211,7 +211,7 @@ def render_inline_ops_rows(song_d, tr, ti, st, ctx, bar_w)
           end
           push(segs, {
             t: "div",
-            c: "op-lane-seg",
+            c: "op-lane-seg ds-oled",
             s: {width: str(seg_w) + "px"},
             a: {
               "data-sec": str(k),
@@ -266,7 +266,7 @@ def render_inline_ops_rows(song_d, tr, ti, st, ctx, bar_w)
         end
       end
 
-      let l_head = ui_el("div", "lane-head op-lane-head", [
+      let l_head = ui_el("div", "lane-head op-lane-head ds-mod ds-fam-amber", [
         ui_el_s("div", "track-stripe", {background: col}, []),
         ui_el("div", "op-lane-head-inner", [
           ui_el("div", "op-lane-head-top", [
@@ -303,7 +303,7 @@ def render_inline_ops_rows(song_d, tr, ti, st, ctx, bar_w)
     fit_cls = "btn xs active"
   end
 
-  let add_head = ui_el("div", "lane-head op-add-head", [
+  let add_head = ui_el("div", "lane-head op-add-head ds-mod", [
     ui_el_s("div", "track-stripe dim", {background: col}, []),
     ui_sel("sig-sel", add_opts, "", {title: "Add Op Lane"}, {do: "iops_add_lane_sel", track: ti}),
     ui_btn_a("btn xs primary", "+ Lane", {title: "Add next op lane"}, {do: "iops_add_lane", track: ti})

@@ -22,6 +22,7 @@ const LIB_NAMES = [
   'pro-compose',
   'instrument',
   'universal-gm',
+  'ui-studio',
   'ui-kit',
   'ui-viz',
   'ui-voice',
@@ -30,6 +31,7 @@ const LIB_NAMES = [
   'ui-lanes',
   'ui-video',
   'ui-patchbay',
+  'ui-hub',
   'ui-arrange',
   'ui-sound',
   'ui-mix',
@@ -61,8 +63,10 @@ const meta = {
   gmFamilies: [],
   n9Cores: [],
   n9Recipes: [],
+  n9SoundPresets: [],
   physPresets: [],
   drumCircuits: [],
+  acousticDrums: [],
   n9DrumKit: [],
   n9CoreVoices: [],
 };
@@ -116,10 +120,12 @@ async function bootSession() {
     'let __gm_fams = universal_gm_families()',
     'let __n9_cores = neural9_cores()',
     'let __n9_recipes = neural9_recipes()',
+    'let __n9_sound_presets = neural9_sound_presets()',
     'let __phys_presets = physical_model_presets()',
     'let __drum_circuits = drum_circuit_presets()',
+    'let __acoustic_drums = acoustic_drum_presets()',
     'let __n9_drum_kit = neural9_drum_kit_defaults()',
-    'let __n9_core_voices = [neural9_core_voices(0), neural9_core_voices(1), neural9_core_voices(2), neural9_core_voices(3), neural9_core_voices(4), neural9_core_voices(5), neural9_core_voices(6), neural9_core_voices(7), neural9_core_voices(8)]',
+    'let __n9_core_voices = [neural9_core_voices(0), neural9_core_voices(1), neural9_core_voices(2), neural9_core_voices(3), neural9_core_voices(4), neural9_core_voices(5), neural9_core_voices(6), neural9_core_voices(7), neural9_core_voices(8), neural9_core_voices(9), neural9_core_voices(10), neural9_core_voices(11)]',
   ].join('\n');
   const r = await P.run(bootSrc, makeHost({}), nextSess);
   if (!r.ok) {
@@ -141,8 +147,10 @@ async function bootSession() {
   meta.gmFamilies = session.vars.get('__gm_fams') || [];
   meta.n9Cores = session.vars.get('__n9_cores') || [];
   meta.n9Recipes = session.vars.get('__n9_recipes') || [];
+  meta.n9SoundPresets = session.vars.get('__n9_sound_presets') || [];
   meta.physPresets = session.vars.get('__phys_presets') || [];
   meta.drumCircuits = session.vars.get('__drum_circuits') || [];
+  meta.acousticDrums = session.vars.get('__acoustic_drums') || [];
   meta.n9DrumKit = session.vars.get('__n9_drum_kit') || [];
   meta.n9CoreVoices = session.vars.get('__n9_core_voices') || [];
   ready = true;
@@ -180,11 +188,17 @@ async function call(fnName, ...args) {
       hereObj[k] = args[i] === undefined ? null : args[i];
       argExprs.push('here.' + k);
     }
+    const t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
     const src = 'let __out = ' + fnName + '(' + argExprs.join(', ') + ')';
     const r = await P.run(src, makeHost(hereObj), session);
+    const dt = ((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now()) - t0;
     stats.runs += 1;
     stats.lastSteps = r.steps;
-    if (fnName === 'render_home') stats.lastRenderSteps = r.steps;
+    stats.lastMs = Math.round(dt * 100) / 100;
+    if (fnName === 'render_home') {
+      stats.lastRenderSteps = r.steps;
+      stats.lastRenderMs = stats.lastMs;
+    }
     if (!r.ok) {
       stats.lastError = fnName + ' line ' + r.line + ': ' + r.error;
       throw new Error('SPL ' + stats.lastError);

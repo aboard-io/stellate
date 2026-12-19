@@ -78,15 +78,26 @@ def render_transition_popover(song_d, st, ctx)
 
   let mode_opts = []
   for rm in ctx.remix_modes
-    push(mode_opts, {v: rm, label: rm})
+    let tip = ""
+    if ctx.lib_index != none and type(ctx.lib_index.transitions) == "list"
+      for td in ctx.lib_index.transitions
+        if td.name == rm and td.about != none
+          tip = str(td.about)
+        end
+      end
+    end
+    push(mode_opts, {v: rm, label: rm, sub: tip})
   end
   let len_opts = []
   for rl in ctx.remix_lengths
     push(len_opts, {v: rl, label: rl})
   end
 
-  let head = ui_el("div", "cp-head", [
-    ui_txt("span", "cp-title", "⚡ Transition · Scene " + str(tp.sec + 1)),
+  let head = ui_el("div", "cp-head ds-mod-rail", [
+    ui_el("div", "cof-head-left", [
+      ui_txt("span", "cp-title", "Transition · Scene " + str(tp.sec + 1)),
+      ds_badge(str(len(mode_opts)) + " FX", "amber")
+    ]),
     ui_btn_a("btn xs", "×", {title: "Close (Esc)"}, {do: "close_trans_pop"})
   ])
 
@@ -229,7 +240,7 @@ def render_track_auto_lanes(song_d, tr, ti, st, ctx, bar_w, total_bars)
   let lane_h = 68
 
   if len(my_lanes) == 0
-    let emp_head = ui_el("div", "lane-head auto-head", [
+    let emp_head = ui_el("div", "lane-head auto-head ds-mod ds-fam-cyan", [
       ui_el_s("div", "track-stripe dim", {background: col}, []),
       ui_txt("span", "ops-head-lbl", "POINT LANES"),
       ui_btn("btn xs primary", "+ Point Lane", {do: "add_auto_lane", track: ti, param: "cutoff"})
@@ -271,7 +282,7 @@ def render_track_auto_lanes(song_d, tr, ti, st, ctx, bar_w, total_bars)
     push(bot_kids, ui_btn("btn xs", "Wave", {do: "preset_auto_lane", lane_id: ln.id, kind: "WAVE"}))
     push(bot_kids, ui_btn_a("btn xs primary", "+Lane", {title: "Add another point lane for this track"}, {do: "add_auto_lane", track: ti, param: "level"}))
 
-    let l_head = ui_el("div", "lane-head auto-head", [
+    let l_head = ui_el("div", "lane-head auto-head ds-mod ds-fam-cyan", [
       ui_el_s("div", "track-stripe", {background: col}, []),
       ui_el("div", "auto-head-inner", [
         ui_el("div", "auto-head-top", top_kids),
@@ -348,7 +359,7 @@ def render_track_auto_lanes(song_d, tr, ti, st, ctx, bar_w, total_bars)
     end
     let canvas = {
       t: "div",
-      c: "auto-lane-canvas",
+      c: "auto-lane-canvas ds-oled",
       s: {width: str(lane_w) + "px", height: str(lane_h) + "px"},
       a: {title: "Click anywhere to add a point; drag points to shape curve; dbl-click a point to delete"},
       drag: {kind: "auto_lane_add", lane_id: ln.id, bar_w: bar_w, lane_h: lane_h, total_bars: total_bars},

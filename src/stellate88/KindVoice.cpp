@@ -42,7 +42,7 @@ void Engine::kindStart(OpState& s, const Op& o, const Voice& v, int note, float 
     c.lfo = kindLfo(s, o, v);
     c.now = now;
     lend(c, o, cur->bank, note);
-    c.hz = o.fixed ? double(o.hz) : noteHz(note) * RATIOS[o.ratio] * s88m::pow(2.0, o.fine / 1200);
+    c.hz = o.fixed ? double(o.hz) : noteHz(note) * RATIOS[o.ratio] * s88m::pow(2.0, (double(o.coarse) * 100.0 + double(o.fine)) / 1200.0);
     c.sr = sr;
     c.bpm = bpm;
     c.note = note;
@@ -52,6 +52,7 @@ void Engine::kindStart(OpState& s, const Op& o, const Voice& v, int note, float 
     c.pos = kind::clip(o.pos / 127, 0, 1);
     c.posY = kind::clip(o.posY / 127, 0, 1);
     c.posZ = kind::clip(o.posZ / 127, 0, 1);
+    c.drum = (v.pad >= 0);
     spread(c, o, unisonOf(o), 0);
     kind::noteOn(s.kind, s.pl.buf, c);
 }
@@ -73,6 +74,7 @@ void Engine::kindBlock(OpState& s, const Op& o, const Voice& v, double hz, int n
     c.posZ = posZ;
     c.env = s.env;
     c.held = s.st == 1 || s.st == 2;
+    c.drum = (v.pad >= 0);
     spread(c, o, nu, det);
     kind::control(s.kind, s.pl.buf, c);
 }

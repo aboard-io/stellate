@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>STELLATE 88</title>
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
-<link rel="stylesheet" href="simple.css?v=46">
-<link rel="stylesheet" href="pixel.css?v=46">
+<link rel="stylesheet" href="simple.css?v=68">
+<link rel="stylesheet" href="pixel.css?v=62">
+<link rel="stylesheet" href="studio-ds.css?v=6">
 </head>
 <body>
 <div id="app" class="app"><div class="loading">Starting Stellate 88…</div></div>
@@ -20,10 +21,10 @@
     document.body.appendChild(s);
   });
   const CORE = [
-    'model.js?v=43',
+    'model.js?v=44',
     'midi-io.js',
-    'web-backend.js?v=43',
-    'bridge.js?v=43',
+    'web-backend.js?v=54',
+    'bridge.js?v=48',
     'os/host/host.js',
     'os/music/theory.js',
     'os/doc/ops.js',
@@ -32,16 +33,19 @@
     'os/doc/schema.js?v=43',
     'os/doc/edits.js',
     'os/doc/store.js',
-    'os/core/spl.js',
+    'os/core/spl.js?v=2',
     'os/video/vse.js',
     'stellate.js',
-    'spl-bridge.js?v=43',
+    'spl-bridge.js?v=58',
     'video-gpu.js?v=46',
-    'video-engine.js?v=46',
-    'n9-pack.js?v=46',
-    's88-floppy.js?v=46',
-    'spl-ui.js?v=46',
+    'os/app/solid-lib.js?v=1',
+    'video-engine.js?v=48',
+    'n9-pack.js?v=47',
+    's88-floppy.js?v=48',
+    'spl-ui.js?v=72',
   ];
+  window.S88Motion = window.S88Motion || { LIMITS: { verts: 1200, tris: 2000 }, GLYPHS: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!?&+-' };
+  window.S88Solid = window.S88Solid || {};
   (async () => {
     const inPlugin = !!window.__JUCE__;
     for (const file of CORE) {

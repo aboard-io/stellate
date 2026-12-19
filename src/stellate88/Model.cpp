@@ -868,15 +868,28 @@ void prepareWords(Track& t, const Song& s) {
                 singNotes(t, s, n2, w2, p2, mine, nullptr);
             }
     }
-    // what live notes sing when the pattern has no words: the lyric (one with no notes to go on), a word a note, or ah
+    // what live notes sing when the pattern has no words: the lyric (syllabified as lyricSplit does), a syllable a note, or ah
     t.lyricSung.clear();
     {
-        const auto toks = lyricTokens(t.lyric.empty() ? std::string(scat ? "doo bi da bah dee da doo bop" : "ah") : t.lyric);
-        for (const auto& tok : toks) {
+        std::vector<SungIn> ins;
+        std::vector<std::string> texts;
+        if (!t.lyric.empty()) {
+            const auto syls = splitLyric(t.lyric, t.lang, &s.pron);
+            for (const auto& sy : syls) {
+                if (sy.w.empty() && sy.ph.empty()) continue;
+                ins.push_back(SungIn { sy.w, sy.ph });
+                texts.push_back(sy.ph.empty() ? sy.w : ("/" + sy.ph + "/"));
+            }
+        }
+        if (ins.empty()) {
+            const auto toks = lyricTokens(t.lyric.empty() ? std::string(scat ? "doo bi da bah dee da doo bop" : "ah") : t.lyric);
+            for (const auto& tok : toks) { ins.push_back(SungIn { tok, "" }); texts.push_back(tok); }
+        }
+        for (size_t i = 0; i < ins.size(); ++i) {
             if (t.words.size() >= 32000) break;
-            const auto out = singLine({ SungIn { tok, "" } }, t.lang, &s.pron);
+            const auto out = singLine({ ins[i] }, t.lang, &s.pron);
             t.lyricSung.push_back(int16_t(t.words.size()));
-            t.words.push_back(wordFrom(out[0], tok));
+            t.words.push_back(wordFrom(out[0], texts[i]));
         }
     }
     // SAY: the pattern's words in a row, a pause after each word
@@ -993,30 +1006,47 @@ std::string voiceTypesJson() {
 // An older song's lyric (track.lyric, a word a note in the order they play) put onto its notes: the patterns in the
 // order the song first plays them (the sections, then the rest; with no sections the current one first), each onset
 // the next word, from track.word. A track whose notes already carry words keeps them.
+// Flow track.lyric across all patterns in the order the song plays them (sections first, then current, then remaining).
+// Patterns that already carry words/phonemes on any note are preserved (advancing the lyric cursor past their onsets),
+// while blank patterns receive the continuing lyric syllables so later scenes never revert to "ah".
 bool flowLyric(Track& tr, const Song& s, int t) {
-    const auto toks = lyricTokens(tr.lyric);
-    if (toks.empty()) return false;
-    for (const Pattern& P : tr.patterns) {
-        for (size_t i = 0; i < P.notes.size(); ++i) if (!P.w[i].empty() || !P.ph[i].empty()) return false;
-        for (const Sub& u : P.subs) for (const SubVar& v : u.vars) for (const auto& x : v.w) if (!x.empty()) return false;
+    std::vector<TypedSyl> syls = splitLyric(tr.lyric, tr.lang, &s.pron);
+    if (syls.empty()) {
+        for (const auto& tok : lyricTokens(tr.lyric)) syls.push_back(TypedSyl { tok, "", 'R', false, tok });
     }
+    if (syls.empty()) return false;
     std::vector<int> order;
     auto add = [&](int p) { if (p >= 0 && p < int(tr.patterns.size()) && std::find(order.begin(), order.end(), p) == order.end()) order.push_back(p); };
     for (const Section& x : s.sections) add(s.scenes[size_t(x.scene)].pats[t]);
     if (s.sections.empty()) add(tr.cur);
     for (int p = 0; p < int(tr.patterns.size()); ++p) add(p);
-    const size_t n = toks.size();
+    const size_t n = syls.size();
     size_t k = size_t(tr.word) % n;
+    bool changed = false;
     for (int p : order) {
         Pattern& P = tr.patterns[size_t(p)];
         std::vector<const NoteEv*> ns; ns.reserve(P.notes.size());
         for (const auto& e : P.notes) ns.push_back(&e);
-        for (const auto& on : onsetsOf(ns)) {
-            P.w[size_t(on[0])] = toks[k % n].substr(0, 24); // (the onset's top note: its chord-mates share it; 24 characters at most)
+        const auto onsets = onsetsOf(ns);
+        bool hasWords = false;
+        for (size_t i = 0; i < P.notes.size(); ++i) if (!P.w[i].empty() || !P.ph[i].empty()) { hasWords = true; break; }
+        if (!hasWords) {
+            for (const Sub& u : P.subs) for (const SubVar& v : u.vars) for (const auto& x : v.w) if (!x.empty()) { hasWords = true; break; }
+        }
+        if (hasWords) {
+            k += onsets.size();
+            continue;
+        }
+        for (const auto& on : onsets) {
+            const TypedSyl& sy = syls[k % n];
+            const size_t idx = size_t(on[0]);
+            if (!sy.ph.empty()) P.ph[idx] = sy.ph.substr(0, 64);
+            else if (!sy.w.empty()) P.w[idx] = sy.w.substr(0, 24);
             ++k;
+            changed = true;
         }
     }
-    return true;
+    return changed;
 }
 
 // a lyric that is church Latin (an older song had no language): one of the Mass's words in it
@@ -1117,6 +1147,20 @@ Patch patchFromJson(const Json& j) {
             q.loop = std::clamp(inum(pj, "loop", -1), -1, q.n - 1);
             q.rel = std::clamp(inum(pj, "rel", -1), -1, q.n - 1);
             q.free = inum(pj, "free", 0) ? 1 : 0;
+        }
+        p.n9Mat = {};
+        p.n9MatAny = false;
+        if (j["n9Mat"].isArray()) {
+            for (const auto& entry : j["n9Mat"].items()) {
+                if (!entry.isArray() || entry.items().size() < 4) continue;
+                const int src = std::clamp(int(entry[0].integer(-1)), 0, numOps - 1);
+                const int dst = std::clamp(int(entry[1].integer(-1)), 0, numOps - 1);
+                const int mode = std::clamp(int(entry[2].integer(0)), 0, N9P_COUNT - 1);
+                const float amt = clampf(float(entry[3].num(0)), -100.f, 100.f);
+                if (src == dst || mode <= 0 || std::fabs(amt) <= 0.5f) continue;
+                p.n9Mat[size_t(src)][size_t(dst)] = { uint8_t(mode), amt };
+                p.n9MatAny = true;
+            }
         }
     } else {
         p.lfo[1] = lfoFrom(Json(), 1);

@@ -11,6 +11,110 @@
 #include "Maths.h"
 
 namespace s88 {
+void applyMixField(Song& S, int field, int b, int c, int d, float x) {
+    auto applyEq = [&](EqSettings& q) {
+        switch (c) {
+        case 0: q.on = x != 0.f ? 1 : 0; break;
+        case 1: q.low = clampf(x, 0.f, 127.f); break;
+        case 2: q.lowF = clampf(x, 0.f, 127.f); break;
+        case 3: q.mid = clampf(x, 0.f, 127.f); break;
+        case 4: q.midF = clampf(x, 0.f, 127.f); break;
+        case 5: q.midQ = clampf(x, 0.f, 127.f); break;
+        case 6: q.high = clampf(x, 0.f, 127.f); break;
+        case 7: q.highF = clampf(x, 0.f, 127.f); break;
+        case 8: q.cut = clampf(x, 0.f, 127.f); break;
+        default: break;
+        }
+    };
+    switch (field) {
+    case MIX_MASTER: S.master = clampf(x, 0.f, 127.f); break;
+    case MIX_BPM: S.bpm = clampf(x, 20.f, 300.f); break;
+    case MIX_SWING: S.swing = clampf(x, 0.f, 100.f); break;
+    case MIX_TRK_LEVEL:
+        if (b >= 0 && b < numTracks) { S.tracks[size_t(b)].level = clampf(x, 0.f, 200.f); S.tracks[size_t(b)].baseLevel = S.tracks[size_t(b)].level; }
+        break;
+    case MIX_TRK_PAN:
+        if (b >= 0 && b < numTracks) { S.tracks[size_t(b)].pan = clampf(x, -100.f, 100.f); S.tracks[size_t(b)].basePan = S.tracks[size_t(b)].pan; }
+        break;
+    case MIX_TRK_WIDTH:
+        if (b >= 0 && b < numTracks) S.tracks[size_t(b)].width = clampf(x, 0.f, 200.f);
+        break;
+    case MIX_TRK_MUTE:
+        if (b >= 0 && b < numTracks) S.tracks[size_t(b)].mute = x != 0.f ? 1 : 0;
+        break;
+    case MIX_TRK_SOLO:
+        if (b >= 0 && b < numTracks) S.tracks[size_t(b)].solo = x != 0.f ? 1 : 0;
+        break;
+    case MIX_TRK_PHASE:
+        if (b >= 0 && b < numTracks) S.tracks[size_t(b)].phase = x != 0.f ? 1 : 0;
+        break;
+    case MIX_TRK_SEND:
+        if (b >= 0 && b < numTracks && c >= 0 && c < numFx) S.tracks[size_t(b)].sends[c] = clampf(x, 0.f, 100.f);
+        break;
+    case MIX_TRK_VEC_ON:
+        if (b >= 0 && b < numTracks) S.tracks[size_t(b)].vecOn = x != 0.f ? 1 : 0;
+        break;
+    case MIX_TRK_VEC_X:
+        if (b >= 0 && b < numTracks) S.tracks[size_t(b)].vecX = clampf(x, 0.f, 100.f);
+        break;
+    case MIX_TRK_VEC_Y:
+        if (b >= 0 && b < numTracks) S.tracks[size_t(b)].vecY = clampf(x, 0.f, 100.f);
+        break;
+    case MIX_TRK_VEC_ORBIT:
+        if (b >= 0 && b < numTracks) S.tracks[size_t(b)].vecOrbit = std::clamp(int(std::lround(x)), 0, 3);
+        break;
+    case MIX_TRK_EQ:
+        if (b >= 0 && b < numTracks) { applyEq(S.tracks[size_t(b)].eq); applyEq(S.tracks[size_t(b)].baseEq); }
+        break;
+    case MIX_TRK_INS_MIX:
+        if (b >= 0 && b < numTracks && c >= 0 && c < maxInserts) S.tracks[size_t(b)].inserts[size_t(c)].mix = clampf(x, 0.f, 100.f);
+        break;
+    case MIX_TRK_INS_ON:
+        if (b >= 0 && b < numTracks && c >= 0 && c < maxInserts) S.tracks[size_t(b)].inserts[size_t(c)].on = x != 0.f ? 1 : 0;
+        break;
+    case MIX_TRK_INS_P:
+        if (b >= 0 && b < numTracks && c >= 0 && c < maxInserts && d >= 0 && d < 16) S.tracks[size_t(b)].inserts[size_t(c)].p[d] = clampf(x, 0.f, 100.f);
+        break;
+    case MIX_GRP_LEVEL:
+        if (b >= 0 && b < numGroups) S.groups[size_t(b)].level = clampf(x, 0.f, 200.f);
+        break;
+    case MIX_GRP_PAN:
+        if (b >= 0 && b < numGroups) S.groups[size_t(b)].pan = clampf(x, -100.f, 100.f);
+        break;
+    case MIX_GRP_FBLOOP:
+        if (b >= 0 && b < numGroups) S.groups[size_t(b)].fbLoop = std::clamp(int(std::lround(x)), 0, 100);
+        break;
+    case MIX_GRP_MUTE:
+        if (b >= 0 && b < numGroups) S.groups[size_t(b)].mute = x != 0.f ? 1 : 0;
+        break;
+    case MIX_GRP_SOLO:
+        if (b >= 0 && b < numGroups) S.groups[size_t(b)].solo = x != 0.f ? 1 : 0;
+        break;
+    case MIX_GRP_SEND:
+        if (b >= 0 && b < numGroups && c >= 0 && c < numFx) S.groups[size_t(b)].sends[c] = clampf(x, 0.f, 100.f);
+        break;
+    case MIX_GRP_INS_MIX:
+        if (b >= 0 && b < numGroups && c >= 0 && c < maxInserts) S.groups[size_t(b)].inserts[size_t(c)].mix = clampf(x, 0.f, 100.f);
+        break;
+    case MIX_GRP_INS_ON:
+        if (b >= 0 && b < numGroups && c >= 0 && c < maxInserts) S.groups[size_t(b)].inserts[size_t(c)].on = x != 0.f ? 1 : 0;
+        break;
+    case MIX_GRP_INS_P:
+        if (b >= 0 && b < numGroups && c >= 0 && c < maxInserts && d >= 0 && d < 16) S.groups[size_t(b)].inserts[size_t(c)].p[d] = clampf(x, 0.f, 100.f);
+        break;
+    case MIX_FX_RET:
+        if (b >= 0 && b < numFx) S.fx[size_t(b)].ret = clampf(x, 0.f, 100.f);
+        break;
+    case MIX_FX_FEED:
+        if (b >= 0 && b < numFx) S.fx[size_t(b)].feed = clampf(x, 0.f, 100.f);
+        break;
+    case MIX_FX_P:
+        if (b >= 0 && b < numFx && c >= 0 && c < 4) S.fx[size_t(b)].p[c] = clampf(x, 0.f, 100.f);
+        break;
+    default: break;
+    }
+}
+
 // Thread-local audio-block context for Neural9 PcmBridge & BusTapBridge (zero alloc, sample-accurate)
 namespace {
 thread_local const Bank* g_pcmBank = nullptr;
@@ -36,11 +140,39 @@ const float* busTapPtr(int busIdx) {
     return g_subTap + size_t(busIdx * g_subTapStride);
 }
 int busTapPos() { return g_blockSample; }
+int cubeBridgeCount() {
+    if (!g_pcmBank || !g_pcmBank->tables) return 0;
+    return int(g_pcmBank->tables->sets.size());
+}
+float cubeBridgeSample(int cubeIdx, double phase, double x01, double y01, double z01, double inc) {
+    if (!g_pcmBank || !g_pcmBank->tables || g_pcmBank->tables->sets.empty()) return 0.f;
+    const auto& sets = g_pcmBank->tables->sets;
+    const int idx = std::clamp(cubeIdx, 0, int(sets.size()) - 1);
+    const WaveSet& ws = sets[size_t(idx)];
+    if (!ws.ready()) ws.ensure();
+    if (!ws.ready() || ws.frames <= 0) return 0.f;
+    const int lvl = ws.levelFor(inc);
+    const float p[3] = {
+        float(std::clamp(x01, 0.0, 1.0)) * float(std::max(0, ws.dims[0] - 1)),
+        float(std::clamp(y01, 0.0, 1.0)) * float(std::max(0, ws.dims[1] - 1)),
+        float(std::clamp(z01, 0.0, 1.0)) * float(std::max(0, ws.dims[2] - 1)),
+    };
+    Corners c;
+    cornersOf(ws, p, c, 0);
+    if (c.n <= 0) return ws.at(0, lvl, phase);
+    float acc = 0.f;
+    for (int i = 0; i < c.n; ++i) {
+        acc += ws.at(c.frame[i], lvl, phase) * c.w[i];
+    }
+    return acc;
+}
 void ensureAudioBridges() {
     auto& pb = port::pcmBridge();
     if (!pb.get) pb.get = pcmBridgeGet;
     auto& bb = port::busTapBridge();
     if (!bb.busPtr) { bb.busPtr = busTapPtr; bb.samplePos = busTapPos; }
+    auto& cb = port::cubeBridge();
+    if (!cb.sample) { cb.sample = cubeBridgeSample; cb.count = cubeBridgeCount; }
 }
 } // namespace
 void s88SetBlockSampleIdx(int idx) { g_blockSample = idx; }
@@ -135,6 +267,9 @@ void Engine::runCommand(const Command& c) {
         for (int i = 0; i < numPerformTargets; ++i) if (c.a < 0 || c.a == i) motions[i].on = false;
         break;
     case Command::SetMonitor: monitorMono = (c.a & 1) != 0; break;
+    case Command::SetMix:
+        if (cur != nullptr) applyMixField(cur->song, c.a, c.b, c.c, c.d, c.x);
+        break;
     case Command::Loop: // ---- THE LOOPER (section 60)
         switch (c.b) {
         case LOOP_CAPTURE: {

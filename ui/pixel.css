@@ -1651,11 +1651,33 @@ body.pixel .isl.dragging .isl-txt {
   color: var(--px-yellow);
   font-family: var(--px-mono);
 }
+body.pixel .isl.has-mod-l1 {
+  border-color: #38d9ff;
+  box-shadow: inset 2px 2px 0 #000000, 0 0 0 1px #38d9ff;
+}
+body.pixel .isl.has-mod-l2 {
+  border-color: #ffba33;
+  box-shadow: inset 2px 2px 0 #000000, 0 0 0 1px #ffba33;
+}
+body.pixel .isl.has-mod-l3 {
+  border-color: #cc66ee;
+  box-shadow: inset 2px 2px 0 #000000, 0 0 0 1px #cc66ee;
+}
+body.pixel .isl-mod-badge {
+  border-radius: 0;
+  font-family: var(--px-mono);
+}
 
-/* Pixel Mode: Neural9 CoProcessor 3-Module Hardware Rack */
+/* Pixel Mode: Neural9 CoProcessor 3-Module Hardware Rack (always expanded) */
+body.pixel .row-track.mode-sound,
 body.pixel .row-track.mode-sound.has-n9 {
-  height: 184px;
-  min-height: 184px;
+  height: auto;
+  min-height: 268px;
+}
+body.pixel .row-track.is-compact:not(.mode-sound),
+body.pixel .row-track.mode-mix.is-compact {
+  height: 62px;
+  min-height: 62px;
 }
 body.pixel .track-n9-chip {
   border-radius: 0;
@@ -2136,6 +2158,11 @@ body.pixel .n9-mini-btn.n9-bfx-btn.active {
   border-color: #88eeff;
   color: #ffffff;
 }
+body.pixel .n9-mini-btn.n9-sweep-btn.active {
+  background: #0e4a63;
+  border-color: #88eeff;
+  color: #ffffff;
+}
 
 /* Video Track Editor (Pixel mode overrides) */
 body.pixel .vid-track-section {
@@ -2213,4 +2240,83 @@ body.pixel .floppy-dropzone,
 body.pixel .floppy-specs {
   border-radius: 0;
   border-width: 2px;
+}
+
+/* Pixel Mode: 4-Voice XY Workstation compatibility (v51) */
+body.pixel .row-track.mode-sound .sig-block,
+body.pixel .row-track.mode-sound.has-n9 .sig-block {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+  background: linear-gradient(180deg, #1f2836, #111824);
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.14), inset -1px -1px 0 #070b12;
+}
+body.pixel .row-track.mode-sound .sig-title,
+body.pixel .row-track.mode-sound .n9-sublbl {
+  color: #cbd5e1;
+}
+body.pixel .n9-mat-cell,
+body.pixel .n9-mat-diag,
+body.pixel .n9-mat-pop,
+body.pixel .n9-mat-mpill,
+body.pixel .n9-mat-dragbar,
+body.pixel .n9-vrow,
+body.pixel .n9-vbadge,
+body.pixel .n9-lfo-drag,
+body.pixel .n9-mod-drop,
+body.pixel .n9-compact-bar,
+body.pixel .n9-cmp-vdot,
+body.pixel .th-lfo-tile,
+body.pixel .n9-lfo-viz-wrap,
+body.pixel .n9-lfo-pop,
+body.pixel .n9-lfo-pop-tab,
+body.pixel .n9-lfo-sh-btn,
+body.pixel .n9-env-mode-toggle,
+body.pixel .n9-poly-btn,
+body.pixel .ne-lyr-pill,
+body.pixel .ne-lyr-flow-inp,
+body.pixel .mix-eq-mini-wrap,
+body.pixel .s88-toast {
+  border-radius: 0;
+}
+body.pixel .s88-toast {
+  border: 2px solid var(--px-lcd-txt);
+  background: #08180a;
+  color: var(--px-lcd-txt);
+  font-family: "S88Mono", monospace;
+}
+
+/* Studio FX Chassis & Multi-Row Console (Pixel Mode overrides) */
+body.pixel .fx-chassis {
+  border-radius: 0;
+  background: #0e1422;
+  border: 1px solid #354059;
+  border-top: 2px solid var(--fx-accent);
+  box-shadow: none;
+}
+body.pixel .fx-oled-wrap,
+body.pixel .master-console-vu,
+body.pixel .track-vu-track.mix-ch-vu {
+  border-radius: 0;
+  background: #050a12;
+}
+body.pixel .fx-fam-pill {
+  border-radius: 0;
+}
+body.pixel .track-section.mode-mix .lane-row {
+  min-height: 224px;
+  height: auto;
+}
+body.pixel .row-submix-chips { min-height: 204px; height: auto; }
+body.pixel .row-fx-rack { min-height: 210px; height: auto; }
+body.pixel .row-master-mix { min-height: 218px; height: auto; }
+
+/* Dedicated 3D Wavecube Module (Pixel Mode overrides) */
+body.pixel .n9-cube-oled,
+body.pixel .n9-cube-cvs,
+body.pixel .n9-cube-axis-btn {
+  border-radius: 0;
+}
+body.pixel .n9-cube-oled {
+  background: #050a12;
+  border-color: #4dc8e8;
 }

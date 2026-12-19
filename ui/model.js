@@ -359,6 +359,7 @@ M.DESTS = (() => {
   V('FM AMOUNT', 'VOICE', 'lin', 0, 2, 6, 0, 'FM'); V('TABLE X', 'VOICE', 'lin', 0, 127, 5, 0, 'TABLE'); V('TABLE Y', 'VOICE', 'lin', 0, 127, 21, 0, 'CUBE');
   V('TABLE Z', 'VOICE', 'lin', 0, 127, 22, 0, 'CUBE'); V('PULSE WIDTH', 'VOICE', 'lin', -50, 50, 18, 0, 'PULSE'); V('SAMPLE START', 'VOICE', 'lin', 0, 1, 15, 0, 'SAMPLE');
   V('VOWEL', 'VOICE', 'lin', -1, 1, 19, 0, 'VOICE'); V('VOICE PAN', 'VOICE', 'lin', -1, 1, 11, 0, ''); V('VOICE VOLUME', 'VOICE', 'lin', 0, 2, 12, 0, '');
+  V('VEC X', 'VOICE', 'lin', -100, 100, 29, 0, ''); V('VEC Y', 'VOICE', 'lin', -100, 100, 30, 0, '');
   V('GLIDE', 'VOICE', 'log', 0, 5000, 0, 0, 'GLIDE'); V('WIDTH', 'VOICE', 'lin', 0, 100, 0, 0, 'UNISON'); V('ACCENT', 'VOICE', 'lin', 0, 100, 0, 0, 'ACCENT'); V('SLOP', 'VOICE', 'lin', 0, 100, 0, 0, '');
   V('CUTOFF', 'FILTER', 'lin', 0, 127, 2, 0, ''); V('RESONANCE', 'FILTER', 'lin', 0, 127, 3, 0, ''); V('DRIVE', 'FILTER', 'lin', 0, 127, 4, 0, '');
   V('ENV', 'FILTER', 'lin', -127, 127, 0, 0, ''); V('KEYTRACK', 'FILTER', 'lin', 0, 100, 0, 0, ''); V('GRIT', 'FILTER', 'lin', 0, 127, 0, 1, '');

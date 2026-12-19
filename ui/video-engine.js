@@ -24,6 +24,37 @@ const EASE_MODES = ['LINEAR', 'EASE IN', 'EASE OUT', 'SMOOTH', 'BOUNCE', 'STEP']
 const WIPE_IN_MODES = ['NONE', 'LEFT', 'RIGHT', 'UP', 'DOWN', 'IRIS', 'BLINDS'];
 const FONT_MODES = ['SANS', 'WIDE', 'SERIF', 'MONO', 'TECH', 'STENCIL', 'ROUND'];
 const LOOK_MODES = ['CHROME', 'NEON', 'SOLID', 'SHADOW', 'OUTLINE'];
+const CLIP_LOOKS = ['RAW', 'TINT', 'VHS', 'KALEID', 'DUOTONE'];
+const LYRIC_STYLES = ['KARAOKE', 'MTV', 'SUBTITLE', 'BIG', 'CRAWL'];
+
+const BUILTIN_CLIPS = [
+  { id: 'cat', name: 'CAT', file: 'cat.png', fps: 12 },
+  { id: 'bert', name: 'THE TURTLE', file: 'bert.png', fps: 12 },
+  { id: 'devils', name: "EAT AT THE DEVIL'S", file: 'devils.png', fps: 12 },
+  { id: 'futurama', name: 'TOMORROW CITY', file: 'futurama.png', fps: 12 },
+  { id: 'tvad', name: 'TV COMMERCIAL', file: 'tvad.png', fps: 12 },
+  { id: 'singalong', name: 'SING-ALONG', file: 'singalong.png', fps: 12 },
+  { id: 'dancer', name: 'DANCER', file: 'dancer.png', fps: 12 },
+  { id: 'gears', name: 'GEARS', file: 'gears.png', fps: 12 },
+  { id: 'balance', name: 'BALANCE WHEEL', file: 'balance.png', fps: 12 },
+  { id: 'phone', name: 'PUSH-BUTTON PHONE', file: 'phone.png', fps: 12 },
+  { id: 'chevrolet', name: 'SEDAN 1955', file: 'chevrolet.png', fps: 12 },
+  { id: 'openroad', name: 'OPEN ROAD', file: 'openroad.png', fps: 12 },
+  { id: 'splash', name: 'SPLASH', file: 'splash.png', fps: 12 },
+  { id: 'marketst', name: 'MARKET STREET 1906', file: 'marketst.png', fps: 12 },
+  { id: 'goldengate', name: 'GOLDEN GATE', file: 'goldengate.png', fps: 12 },
+  { id: 'citydrive', name: 'CITY DRIVE', file: 'citydrive.png', fps: 12 },
+  { id: 'citynight', name: 'CITY AT NIGHT', file: 'citynight.png', fps: 12 },
+  { id: 'f-road', name: 'ROAD AT NIGHT', file: 'f-road.png', fps: 12 },
+  { id: 'f-pool', name: 'POOL', file: 'f-pool.png', fps: 12 },
+  { id: 'f-fire', name: 'FIREPLACE', file: 'f-fire.png', fps: 12 },
+  { id: 'f-rain', name: 'RAIN ON GLASS', file: 'f-rain.png', fps: 12 },
+  { id: 'f-clock', name: 'CLOCK', file: 'f-clock.png', fps: 12 },
+  { id: 'f-weather', name: 'WEATHER MAP', file: 'f-weather.png', fps: 12 },
+  { id: 'f-ident', name: 'STATION IDENT', file: 'f-ident.png', fps: 12 },
+  { id: 'f-flag', name: 'FLAG', file: 'f-flag.png', fps: 12 },
+  { id: 'f-countdown', name: 'COUNTDOWN', file: 'f-countdown.png', fps: 12 },
+];
 
 const TRANS_MODES = [
   { id: 'CUT', label: 'CUT', icon: '┃', cat: 'Cut' },
@@ -54,6 +85,9 @@ for (const tm of TRANS_MODES) TRANS_BY_ID[tm.id] = tm;
 
 const OBJ_KINDS = [
   { id: 'VSE', label: 'VSE Synth', short: 'VSE', icon: '◈', layer: 3 },
+  { id: 'CLIP', label: 'Video Clip', short: 'CLIP', icon: '🎬', layer: 3 },
+  { id: 'SOLID3D', label: '3D Model', short: '3D', icon: '⬡', layer: 1 },
+  { id: 'LYRICS', label: 'Lyrics', short: 'LYRC', icon: '♪', layer: 0 },
   { id: 'TEXT', label: 'Title Text', short: 'TEXT', icon: 'T', layer: 0 },
   { id: 'BOX', label: 'Box', short: 'BOX', icon: '■', layer: 1 },
   { id: 'CIRCLE', label: 'Circle', short: 'CIRC', icon: '●', layer: 1 },
@@ -164,6 +198,18 @@ function makeObject(kind, layerIdx, overrides) {
     font: 'WIDE',
     look: 'CHROME',
     photo: 'city-at-night.png',
+    clip: 'cat.png',
+    clipFps: 12,
+    clipRev: false,
+    clipPing: false,
+    clipBeat: false,
+    clipLook: 'RAW',
+    clipUrl: '',
+    solid: 'CREATURES/DUCK',
+    solidFolder: 'CREATURES',
+    solidPacked: '',
+    spin: 45,
+    lyricStyle: 'KARAOKE',
     start: makePose(),
     end: makePose(),
   };
@@ -172,6 +218,27 @@ function makeObject(kind, layerIdx, overrides) {
     base.name = 'VSE ' + base.gen;
     base.start = makePose({ x: 50, y: 50, w: 100, h: 100, scale: 100, rot: 0, opacity: 100 });
     base.end = makePose({ x: 50, y: 50, w: 100, h: 100, scale: 100, rot: 0, opacity: 100 });
+  } else if (k === 'CLIP') {
+    const defClip = BUILTIN_CLIPS[0];
+    base.name = defClip.name;
+    base.clip = defClip.file;
+    base.start = makePose({ x: 50, y: 50, w: 100, h: 100, scale: 100, rot: 0, opacity: 92 });
+    base.end = makePose({ x: 50, y: 50, w: 100, h: 100, scale: 106, rot: 0, opacity: 92 });
+  } else if (k === 'SOLID3D') {
+    base.name = '3D Duck';
+    base.color = '#ffbb22';
+    base.style = 'FILL';
+    base.react = 'SCALE';
+    base.start = makePose({ x: 50, y: 48, w: 40, h: 40, scale: 95, rot: 0, rx: 14, ry: 0, opacity: 100 });
+    base.end = makePose({ x: 50, y: 48, w: 40, h: 40, scale: 112, rot: 0, rx: 22, ry: 300, opacity: 100 });
+  } else if (k === 'LYRICS') {
+    base.name = 'Lyrics';
+    base.text = 'SING ALONG';
+    base.font = 'WIDE';
+    base.look = 'NEON';
+    base.color = '#ffbb22';
+    base.start = makePose({ x: 50, y: 84, w: 92, h: 20, scale: 100, rot: 0, opacity: 100 });
+    base.end = makePose({ x: 50, y: 84, w: 92, h: 20, scale: 100, rot: 0, opacity: 100 });
   } else if (k === 'PHOTO') {
     base.name = 'City Night';
     base.start = makePose({ x: 50, y: 50, w: 100, h: 100, scale: 102, opacity: 85 });
@@ -206,7 +273,18 @@ function makeObject(kind, layerIdx, overrides) {
     Object.assign(base, overrides);
     if (overrides.start) base.start = makePose(overrides.start);
     if (overrides.end) base.end = makePose(overrides.end);
-    if (overrides.kind === 'VSE' && !overrides.name && overrides.gen) base.name = 'VSE ' + overrides.gen;
+    if (k === 'VSE' && !overrides.name && overrides.gen) base.name = 'VSE ' + overrides.gen;
+    if (k === 'SOLID3D' && overrides.solid && !overrides.solidFolder) {
+      const parts = String(overrides.solid).split('/');
+      if (parts.length >= 2) base.solidFolder = parts[0];
+    }
+    if (k === 'SOLID3D' && !overrides.name && overrides.solid) {
+      base.name = String(overrides.solid).split('/').pop().slice(0, 24);
+    }
+    if (k === 'CLIP' && !overrides.name && overrides.clip) {
+      const hit = BUILTIN_CLIPS.find(c => c.file === overrides.clip);
+      base.name = hit ? hit.name : String(overrides.clip).replace(/\.[^.]+$/, '').toUpperCase().slice(0, 24);
+    }
   }
   return base;
 }
@@ -244,50 +322,50 @@ function makeScene(idx, overrides) {
 
 function createDefaultProject() {
   const s1 = makeScene(0, {
-    name: 'INTRO · ORBIT',
+    name: 'INTRO · TURTLE ORBIT',
     bars: 4,
     bg: '#050914',
     color: '#0e7490',
     trans: { mode: 'CUT', beats: 1, soft: 0, border: 0, bcol: '#55ddff', angle: 0, rev: false },
     objects: [
-      makeObject('VSE', 3, { name: 'VSE Globe', gen: 'GLOBE', speed: 52, start: { x: 50, y: 50, w: 100, h: 100, scale: 100, opacity: 90 }, end: { x: 50, y: 50, w: 100, h: 100, scale: 100, opacity: 100 } }),
-      makeObject('RING', 2, { name: 'Orbit Ring', color: '#55ddff', style: 'NEON', react: 'SCALE', start: { x: 50, y: 50, w: 50, h: 50, scale: 82, rot: 0, opacity: 75 }, end: { x: 50, y: 50, w: 50, h: 50, scale: 118, rot: 120, opacity: 95 } }),
-      makeObject('TORUS3D', 1, { name: '3D Torus', color: '#55ddff', style: 'WIRE', react: 'SCALE', start: { x: 50, y: 44, w: 40, h: 40, scale: 88, rx: 18, ry: 0, opacity: 95 }, end: { x: 50, y: 44, w: 40, h: 40, scale: 112, rx: 56, ry: 220, opacity: 100 } }),
-      makeObject('TEXT', 0, { name: 'Title Card', text: 'STELLATE 88', font: 'WIDE', look: 'CHROME', fadeIn: 1, fadeOut: 0.5, start: { x: 50, y: 80, w: 80, h: 18, scale: 90, opacity: 20 }, end: { x: 50, y: 78, w: 80, h: 18, scale: 100, opacity: 100 } }),
+      makeObject('CLIP', 3, { name: 'THE TURTLE', clip: 'bert.png', clipLook: 'TINT', color: '#38bdf8', clipFps: 12, start: { x: 50, y: 50, w: 100, h: 100, scale: 102, opacity: 78 }, end: { x: 50, y: 50, w: 100, h: 100, scale: 112, opacity: 88 } }),
+      makeObject('VSE', 2, { name: 'VSE Stars', gen: 'STARS', speed: 52, blend: 'SCREEN', start: { x: 50, y: 50, w: 100, h: 100, scale: 100, opacity: 58 }, end: { x: 50, y: 50, w: 100, h: 100, scale: 100, opacity: 72 } }),
+      makeObject('SOLID3D', 1, { name: 'DUCK', solid: 'CREATURES/DUCK', color: '#ffbb22', style: 'FILL', spin: 52, react: 'SCALE', start: { x: 50, y: 46, w: 42, h: 42, scale: 90, rx: 14, ry: 0, opacity: 100 }, end: { x: 50, y: 44, w: 42, h: 42, scale: 112, rx: 22, ry: 220, opacity: 100 } }),
+      makeObject('TEXT', 0, { name: 'Title Card', text: 'STELLATE 88', font: 'WIDE', look: 'CHROME', fadeIn: 0.5, fadeOut: 0.5, start: { x: 50, y: 80, w: 80, h: 18, scale: 92, opacity: 30 }, end: { x: 50, y: 78, w: 80, h: 18, scale: 100, opacity: 100 } }),
     ],
   });
 
   const s2 = makeScene(1, {
-    name: 'DROP · GRID',
+    name: 'DROP · TEAPOT GRID',
     bars: 4,
     bg: '#12051f',
     color: '#7c3aed',
-    trans: { mode: 'IRIS IN', beats: 2, soft: 20, border: 4, bcol: '#55ddff', angle: 35, rev: false },
+    trans: { mode: 'STAR', beats: 2, soft: 18, border: 4, bcol: '#ff44aa', angle: 35, rev: false },
     objects: [
-      makeObject('VSE', 3, { name: 'VSE Grid', gen: 'GRID', speed: 78, start: { x: 50, y: 50, w: 100, h: 100, scale: 100, opacity: 95 }, end: { x: 50, y: 50, w: 100, h: 100, scale: 100, opacity: 95 } }),
-      makeObject('BARSEQ', 2, { name: 'Spectrum FFT', color: '#ff44aa', style: 'NEON', start: { x: 50, y: 88, w: 94, h: 38, scale: 100, opacity: 88 }, end: { x: 50, y: 88, w: 94, h: 38, scale: 100, opacity: 88 } }),
-      makeObject('CUBE3D', 1, { name: 'Gold Cube', color: '#ffbb22', style: 'FILL', react: 'SCALE', start: { x: 50, y: 42, w: 34, h: 34, scale: 82, rx: 14, ry: 0, opacity: 100 }, end: { x: 50, y: 42, w: 34, h: 34, scale: 116, rx: 64, ry: 300, opacity: 100 } }),
-      makeObject('TEXT', 0, { name: 'Drop Header', text: 'NEURAL9 LIVE', font: 'TECH', look: 'NEON', color: '#ffbb22', wipeIn: 'LEFT', fadeIn: 0.5, start: { x: 50, y: 18, w: 80, h: 16, scale: 96, opacity: 90 }, end: { x: 50, y: 18, w: 80, h: 16, scale: 104, opacity: 100 } }),
+      makeObject('VSE', 3, { name: 'VSE Grid', gen: 'GRID', speed: 80, start: { x: 50, y: 50, w: 100, h: 100, scale: 100, opacity: 95 }, end: { x: 50, y: 50, w: 100, h: 100, scale: 100, opacity: 95 } }),
+      makeObject('CLIP', 2, { name: 'CAT TV', clip: 'cat.png', clipLook: 'VHS', clipFps: 14, blend: 'SCREEN', start: { x: 74, y: 34, w: 40, h: 40, scale: 100, rot: -6, opacity: 86 }, end: { x: 72, y: 38, w: 40, h: 40, scale: 112, rot: 4, opacity: 92 } }),
+      makeObject('SOLID3D', 1, { name: 'TEAPOT', solid: 'PRIMITIVES/TEAPOT', color: '#55ddff', style: 'WIRE', spin: 72, react: 'SCALE', start: { x: 38, y: 48, w: 44, h: 44, scale: 88, rx: 18, ry: 0, opacity: 100 }, end: { x: 40, y: 46, w: 44, h: 44, scale: 114, rx: 28, ry: 240, opacity: 100 } }),
+      makeObject('TEXT', 0, { name: 'Drop Header', text: 'CHANNEL 88 LIVE', font: 'TECH', look: 'NEON', color: '#ffbb22', wipeIn: 'LEFT', fadeIn: 0.5, start: { x: 50, y: 16, w: 80, h: 16, scale: 96, opacity: 95 }, end: { x: 50, y: 16, w: 80, h: 16, scale: 104, opacity: 100 } }),
     ],
   });
 
   const s3 = makeScene(2, {
-    name: 'DRIFT · HORIZON',
+    name: 'DRIFT · TOMORROW',
     bars: 4,
     bg: '#02151a',
     color: '#0f766e',
-    trans: { mode: 'CROSSFADE', beats: 4, soft: 40, border: 0, bcol: '#ffbb22', angle: 25, rev: false },
+    trans: { mode: 'SPIRAL', beats: 3, soft: 30, border: 3, bcol: '#99ff66', angle: 25, rev: false },
     objects: [
-      makeObject('PHOTO', 3, { name: 'City at Night', photo: 'city-at-night.png', start: { x: 50, y: 50, w: 100, h: 100, scale: 102, opacity: 88 }, end: { x: 50, y: 50, w: 100, h: 100, scale: 118, opacity: 92 } }),
-      makeObject('VSE', 2, { name: 'Plasma Veil', gen: 'PLASMA', speed: 42, blend: 'SCREEN', start: { x: 50, y: 50, w: 100, h: 100, scale: 100, opacity: 52 }, end: { x: 50, y: 50, w: 100, h: 100, scale: 100, opacity: 64 } }),
-      makeObject('WAVE', 1, { name: 'Live Scope', color: '#99ff66', style: 'NEON', start: { x: 50, y: 50, w: 94, h: 30, scale: 100, opacity: 92 }, end: { x: 50, y: 50, w: 94, h: 30, scale: 100, opacity: 92 } }),
-      makeObject('TEXT', 0, { name: 'Horizon Text', text: 'DSP-88 · SUBMIX', font: 'ROUND', look: 'SOLID', color: '#55ddff', fadeIn: 1, fadeOut: 1, start: { x: 50, y: 82, w: 80, h: 16, scale: 95, opacity: 100 }, end: { x: 50, y: 80, w: 80, h: 16, scale: 100, opacity: 100 } }),
+      makeObject('CLIP', 3, { name: 'TOMORROW CITY', clip: 'futurama.png', clipLook: 'DUOTONE', color: '#38bdf8', clipFps: 10, start: { x: 50, y: 50, w: 100, h: 100, scale: 102, opacity: 88 }, end: { x: 50, y: 50, w: 100, h: 100, scale: 116, opacity: 92 } }),
+      makeObject('SOLID3D', 1, { name: 'PINEAPPLE', solid: 'FOOD/PINEAPPLE', color: '#99ff66', style: 'FILL', spin: -48, react: 'SCALE', start: { x: 50, y: 46, w: 38, h: 38, scale: 90, rx: 12, ry: 0, opacity: 100 }, end: { x: 50, y: 46, w: 38, h: 38, scale: 108, rx: 24, ry: -200, opacity: 100 } }),
+      makeObject('WAVE', 2, { name: 'Live Scope', color: '#ffbb22', style: 'NEON', start: { x: 50, y: 74, w: 92, h: 24, scale: 100, opacity: 88 }, end: { x: 50, y: 74, w: 92, h: 24, scale: 100, opacity: 88 } }),
+      makeObject('TEXT', 0, { name: 'Horizon Text', text: 'PLEASE STAND BY', font: 'ROUND', look: 'SOLID', color: '#55ddff', fadeIn: 0.5, fadeOut: 0.5, start: { x: 50, y: 86, w: 80, h: 16, scale: 95, opacity: 100 }, end: { x: 50, y: 84, w: 80, h: 16, scale: 100, opacity: 100 } }),
     ],
   });
 
   return {
-    v: 1,
-    master: { trails: 18, bloom: 30, vignette: 35, scan: false, guides: true },
+    v: 2,
+    master: { trails: 18, bloom: 30, vignette: 35, scan: false, guides: true, showLyrics: true },
     scenes: [s1, s2, s3],
   };
 }
@@ -303,6 +381,7 @@ function normalizeProject(raw) {
     vignette: clamp(m.vignette != null ? m.vignette : 35, 0, 100),
     scan: !!m.scan,
     guides: m.guides !== false,
+    showLyrics: m.showLyrics !== false,
   };
   const scenes = raw.scenes.map((sc, idx) => {
     const def = makeScene(idx);
@@ -360,6 +439,18 @@ function normalizeObject(o) {
   res.font = FONT_MODES.includes(res.font) ? res.font : 'WIDE';
   res.look = LOOK_MODES.includes(res.look) ? res.look : 'CHROME';
   res.gen = VSE_GENS.includes(res.gen) ? res.gen : 'GLOBE';
+  res.clip = typeof res.clip === 'string' && res.clip ? res.clip : 'cat.png';
+  res.clipFps = clamp(Number(res.clipFps != null ? res.clipFps : 12), 2, 30);
+  res.clipRev = !!res.clipRev;
+  res.clipPing = !!res.clipPing;
+  res.clipBeat = !!res.clipBeat;
+  res.clipLook = CLIP_LOOKS.includes(res.clipLook) ? res.clipLook : 'RAW';
+  res.clipUrl = typeof res.clipUrl === 'string' ? res.clipUrl : '';
+  res.solid = typeof res.solid === 'string' && res.solid ? res.solid : 'CREATURES/DUCK';
+  res.solidFolder = typeof res.solidFolder === 'string' && res.solidFolder ? res.solidFolder : (res.solid.split('/')[0] || 'CREATURES');
+  res.solidPacked = typeof res.solidPacked === 'string' ? res.solidPacked : '';
+  res.spin = clamp(Number(res.spin != null ? res.spin : 45), -240, 240);
+  res.lyricStyle = LYRIC_STYLES.includes(res.lyricStyle) ? res.lyricStyle : 'KARAOKE';
   res.fadeIn = clamp(Number(res.fadeIn || 0), 0, 16);
   res.fadeOut = clamp(Number(res.fadeOut || 0), 0, 16);
   res.speed = clamp(Number(res.speed != null ? res.speed : 64), 0, 255);
@@ -416,6 +507,8 @@ const rt = {
   vseOff: null, vseImg: null, vseLastGen: '', vseLastSpd: -1, vseLastTick: 0,
   rampCache: new Map(),
   photoCache: new Map(),
+  clipCache: new Map(),
+  videoElCache: new Map(),
   meshCache: new Map(),
   timeSec: 0,
   lastNow: 0,
@@ -452,7 +545,66 @@ function getPhoto(src) {
   return img;
 }
 
-function getMesh(kind) {
+function getClipImage(file) {
+  if (!file) return null;
+  if (rt.clipCache.has(file)) return rt.clipCache.get(file);
+  if (typeof Image === 'undefined') return null;
+  const img = new Image();
+  img.src = 'clips/' + file;
+  rt.clipCache.set(file, img);
+  return img;
+}
+
+function getClipVideo(url) {
+  if (!url) return null;
+  if (rt.videoElCache.has(url)) return rt.videoElCache.get(url);
+  if (typeof document === 'undefined') return null;
+  const vid = document.createElement('video');
+  vid.src = url;
+  vid.muted = true;
+  vid.loop = true;
+  vid.playsInline = true;
+  vid.autoplay = true;
+  try { vid.play().catch(() => {}); } catch (_) {}
+  rt.videoElCache.set(url, vid);
+  return vid;
+}
+
+function solidToMesh(m) {
+  if (!m || !Array.isArray(m.v) || !Array.isArray(m.f) || !m.v.length || !m.f.length) return null;
+  const verts = m.v.map(p => [p[0], -p[1], p[2]]); // flip Y so SolidLib models stand upright on 2D canvas
+  const faces = m.f;
+  const edgeSet = new Set();
+  const edges = [];
+  for (const f of faces) {
+    for (let i = 0; i < f.length; i++) {
+      const a = f[i], b = f[(i + 1) % f.length];
+      const key = a < b ? (a * 65536 + b) : (b * 65536 + a);
+      if (!edgeSet.has(key)) { edgeSet.add(key); edges.push([a, b]); }
+    }
+  }
+  return { verts, faces, edges };
+}
+
+function getMesh(kind, obj) {
+  if (kind === 'SOLID3D') {
+    const key = (obj && obj.solidPacked)
+      ? ('PACK:' + obj.solidPacked.slice(0, 28) + ':' + obj.solidPacked.length)
+      : ('SOLID:' + ((obj && obj.solid) || 'CREATURES/DUCK'));
+    if (rt.meshCache.has(key)) return rt.meshCache.get(key);
+    const LIB = root.S88SolidLib;
+    let built = null;
+    if (LIB) {
+      try {
+        const raw = (obj && obj.solidPacked && LIB.unpack) ? LIB.unpack(obj.solidPacked) : LIB.mesh((obj && obj.solid) || 'CREATURES/DUCK');
+        built = solidToMesh(raw);
+      } catch (_) {}
+    }
+    if (!built) built = getMesh('TORUS3D');
+    if (rt.meshCache.size > 120) rt.meshCache.delete(rt.meshCache.keys().next().value);
+    rt.meshCache.set(key, built);
+    return built;
+  }
   if (rt.meshCache.has(kind)) return rt.meshCache.get(kind);
   const verts = [];
   const faces = [];
@@ -786,30 +938,30 @@ function tryDrawVseChip(g, gen, speed, audio, nowMs, color) {
   drawVseProcedural(g, gen, rt.timeSec, audio, color);
 }
 
-function draw3DMesh(g, obj, p, glow) {
-  const mesh = getMesh(obj.kind);
+function draw3DMesh(g, obj, p, glow, timeSec) {
+  const mesh = getMesh(obj.kind, obj);
+  const spinDeg = obj.kind === 'SOLID3D' ? ((obj.spin != null ? Number(obj.spin) : 45) * (timeSec || 0)) : 0;
   const radX = (p.rx * Math.PI) / 180;
-  const radY = (p.ry * Math.PI) / 180;
+  const radY = ((p.ry + spinDeg) * Math.PI) / 180;
   const radZ = (p.rot * Math.PI) / 180;
   const cx = Math.cos(radX), sx = Math.sin(radX);
   const cy = Math.cos(radY), sy = Math.sin(radY);
   const cz = Math.cos(radZ), sz = Math.sin(radZ);
-  const size = Math.min(W, H) * 0.27 * (p.w / 40) * (p.scale / 100);
+  const size = Math.min(W, H) * (obj.kind === 'SOLID3D' ? 0.32 : 0.27) * (p.w / 40) * (p.scale / 100);
   const fov = 3.2;
 
   const proj = mesh.verts.map(([vx, vy, vz]) => {
-    // Rotate X -> Y -> Z
-    const y1 = vy * cx - vz * sx, z1 = vy * sx + vz * cx;
-    const x2 = vx * cy + z1 * sy, z2 = -vx * sy + z1 * cy;
-    const x3 = x2 * cz - y1 * sz, y3 = x2 * sz + y1 * cz;
+    const x1 = vx * cy + vz * sy, z1 = -vx * sy + vz * cy;
+    const y2 = vy * cx - z1 * sx, z2 = vy * sx + z1 * cx;
+    const x3 = x1 * cz - y2 * sz, y3 = x1 * sz + y2 * cz;
     const k = fov / Math.max(0.8, fov + z2);
-    return [x3 * size * k, y3 * size * k, z2];
+    return [x3 * size * k, y3 * size * k, z2, x3, y2, z2];
   });
 
   const [cr, cg, cb] = hexToRgb(obj.color);
   if (obj.style === 'WIRE' || obj.style === 'OUTLINE' || obj.style === 'NEON') {
     g.strokeStyle = obj.color || '#55ddff';
-    g.lineWidth = obj.style === 'NEON' ? 1.8 : 1.15;
+    g.lineWidth = obj.style === 'NEON' ? 1.8 : 1.05;
     if (obj.style === 'NEON' || glow > 0.2) {
       g.shadowColor = obj.color || '#55ddff';
       g.shadowBlur = 8 + glow * 14;
@@ -822,29 +974,37 @@ function draw3DMesh(g, obj, p, glow) {
     g.stroke();
     g.shadowBlur = 0;
   } else {
-    // Backface-culled Lambert-shaded faces sorted back to front
+    // Backface-culled key+rim directional shading sorted back-to-front
     const drawFaces = [];
     for (const f of mesh.faces) {
+      if (f.length < 3) continue;
       let zAvg = 0;
       for (const idx of f) zAvg += proj[idx][2];
       zAvg /= f.length;
       const p0 = proj[f[0]], p1 = proj[f[1]], p2 = proj[f[2]];
-      const ax = p1[0] - p0[0], ay = p1[1] - p0[1];
-      const bx = p2[0] - p0[0], by = p2[1] - p0[1];
-      const nz = ax * by - ay * bx;
-      if (nz >= 0) continue;
-      // Approximate normal lighting
-      const shade = clamp(0.32 + Math.min(0.68, Math.abs(nz) / (size * size * 0.9 + 1) * 0.95 + glow * 0.25), 0.22, 1.08);
+      // Screen-space winding cull
+      const sx1 = p1[0] - p0[0], sy1 = p1[1] - p0[1];
+      const sx2 = p2[0] - p0[0], sy2 = p2[1] - p0[1];
+      if ((sx1 * sy2 - sy1 * sx2) >= 0) continue;
+      // 3D normal lighting
+      const ax = p1[3] - p0[3], ay = p1[4] - p0[4], az = p1[5] - p0[5];
+      const bx = p2[3] - p0[3], by = p2[4] - p0[4], bz = p2[5] - p0[5];
+      const nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
+      const nlen = Math.hypot(nx, ny, nz) || 1;
+      const key = Math.max(0, (-0.45 * nx - 0.6 * ny - 0.66 * nz) / nlen);
+      const rim = Math.max(0, (0.6 * nx - 0.25 * ny + 0.75 * nz) / nlen) * 0.28;
+      const shade = clamp(0.24 + key * 0.8 + rim + glow * 0.25, 0.2, 1.18);
       drawFaces.push({ f, zAvg, shade });
     }
     drawFaces.sort((a, b) => b.zAvg - a.zAvg);
+    const drawStroke = drawFaces.length < 380;
+    g.strokeStyle = 'rgba(255,255,255,0.16)';
+    g.lineWidth = 0.55;
     for (const df of drawFaces) {
       const r = clamp(Math.round(cr * df.shade), 0, 255);
       const gr = clamp(Math.round(cg * df.shade), 0, 255);
       const b = clamp(Math.round(cb * df.shade), 0, 255);
       g.fillStyle = `rgb(${r},${gr},${b})`;
-      g.strokeStyle = 'rgba(255,255,255,0.22)';
-      g.lineWidth = 0.7;
       g.beginPath();
       df.f.forEach((idx, ii) => {
         if (ii === 0) g.moveTo(proj[idx][0], proj[idx][1]);
@@ -852,9 +1012,231 @@ function draw3DMesh(g, obj, p, glow) {
       });
       g.closePath();
       g.fill();
-      g.stroke();
+      if (drawStroke) g.stroke();
     }
   }
+}
+
+function drawClipObject(g, obj, p, audio, nowMs) {
+  const bw = (p.w / 100) * W;
+  const bh = (p.h / 100) * H;
+  const sc = Math.max(0.05, p.scale / 100);
+  const dw = bw * sc;
+  const dh = bh * sc;
+  const look = obj.clipLook || 'RAW';
+
+  let srcEl = null, sx = 0, sy = 0, sw = 0, sh = 0;
+  if (obj.clipUrl) {
+    const vid = getClipVideo(obj.clipUrl);
+    if (vid && vid.readyState >= 2 && vid.videoWidth > 0) {
+      srcEl = vid; sw = vid.videoWidth; sh = vid.videoHeight;
+      if (vid.paused) try { vid.play().catch(() => {}); } catch (_) {}
+    }
+  } else {
+    const img = getClipImage(obj.clip || 'cat.png');
+    if (img && img.complete && img.naturalWidth > 0) {
+      const fps = clamp(Number(obj.clipFps != null ? obj.clipFps : 12), 2, 30);
+      const bpm = (audio && audio.bpm) || 120;
+      const effFps = obj.clipBeat ? clamp((bpm / 60) * 4, 2, 30) : fps;
+      let rawIdx = Math.floor(((nowMs || 0) * 0.001) * effFps);
+      let frameIdx;
+      if (obj.clipPing) {
+        const cyc = rawIdx % 126;
+        frameIdx = cyc < 64 ? cyc : (126 - cyc);
+      } else {
+        frameIdx = rawIdx % 64;
+      }
+      if (obj.clipRev) frameIdx = 63 - frameIdx;
+      const cols = 8, rows = 8;
+      sw = Math.floor(img.naturalWidth / cols);
+      sh = Math.floor(img.naturalHeight / rows);
+      sx = (frameIdx % cols) * sw;
+      sy = Math.floor(frameIdx / cols) * sh;
+      srcEl = img;
+    }
+  }
+
+  if (!srcEl || sw <= 0 || sh <= 0) {
+    // Graceful retro loading placeholder
+    const grd = g.createLinearGradient(-dw * 0.5, -dh * 0.5, dw * 0.5, dh * 0.5);
+    grd.addColorStop(0, '#0f172a');
+    grd.addColorStop(1, '#1e293b');
+    g.fillStyle = grd;
+    g.fillRect(-dw * 0.5, -dh * 0.5, dw, dh);
+    g.fillStyle = 'rgba(255,255,255,0.45)';
+    g.font = '700 10px ui-monospace, monospace';
+    g.textAlign = 'center';
+    g.fillText(obj.name || 'LOADING CLIP…', 0, 4);
+    return;
+  }
+
+  // Cover-fit crop
+  const srcRatio = sw / sh, dstRatio = dw / dh;
+  let csx = sx, csy = sy, csw = sw, csh = sh;
+  if (srcRatio > dstRatio) {
+    csw = sh * dstRatio;
+    csx = sx + (sw - csw) * 0.5;
+  } else {
+    csh = sw / dstRatio;
+    csy = sy + (sh - csh) * 0.5;
+  }
+
+  if (look === 'KALEID') {
+    const hw = dw * 0.5, hh = dh * 0.5;
+    for (let my = -1; my <= 1; my += 2) {
+      for (let mx = -1; mx <= 1; mx += 2) {
+        g.save();
+        g.scale(mx, my);
+        g.drawImage(srcEl, csx, csy, csw, csh, 0, 0, hw, hh);
+        g.restore();
+      }
+    }
+  } else if (look === 'VHS') {
+    g.save();
+    g.filter = 'contrast(1.18) saturate(1.25)';
+    g.drawImage(srcEl, csx, csy, csw, csh, -dw * 0.5, -dh * 0.5, dw, dh);
+    g.globalAlpha *= 0.35;
+    g.globalCompositeOperation = 'screen';
+    const jit = Math.sin((nowMs || 0) * 0.025) * 3.5;
+    g.drawImage(srcEl, csx, csy, csw, csh, -dw * 0.5 + jit, -dh * 0.5, dw, dh);
+    g.restore();
+    g.fillStyle = 'rgba(0,0,0,0.22)';
+    for (let y = -dh * 0.5; y < dh * 0.5; y += 3) g.fillRect(-dw * 0.5, y, dw, 1);
+  } else if (look === 'DUOTONE') {
+    g.save();
+    g.filter = 'grayscale(1) contrast(1.4)';
+    g.drawImage(srcEl, csx, csy, csw, csh, -dw * 0.5, -dh * 0.5, dw, dh);
+    g.filter = 'none';
+    g.globalCompositeOperation = 'multiply';
+    g.fillStyle = obj.color || '#38bdf8';
+    g.fillRect(-dw * 0.5, -dh * 0.5, dw, dh);
+    g.restore();
+  } else if (look === 'TINT') {
+    g.drawImage(srcEl, csx, csy, csw, csh, -dw * 0.5, -dh * 0.5, dw, dh);
+    g.save();
+    g.globalCompositeOperation = 'color';
+    g.globalAlpha *= 0.65;
+    g.fillStyle = obj.color || '#38bdf8';
+    g.fillRect(-dw * 0.5, -dh * 0.5, dw, dh);
+    g.restore();
+  } else {
+    g.drawImage(srcEl, csx, csy, csw, csh, -dw * 0.5, -dh * 0.5, dw, dh);
+  }
+}
+
+function drawLyricsOverlay(g, lyricsState, style, font, look, color, audio, timeSec, fallbackText, yPct) {
+  const hasReal = !!(lyricsState && lyricsState.hasLyrics && (lyricsState.curLine || lyricsState.nextLine));
+  const curLine = hasReal ? String(lyricsState.curLine || '') : String(fallbackText || '').trim();
+  const nextLine = hasReal ? String(lyricsState.nextLine || '') : '';
+  if (!curLine && !nextLine) return;
+  const words = curLine ? curLine.split(/\s+/).filter(Boolean) : [];
+  const activeIdx = hasReal ? clamp(lyricsState.activeWordIdx | 0, 0, Math.max(0, words.length - 1)) : (words.length ? Math.floor((timeSec || 0) * 1.8) % words.length : 0);
+  const accent = color || '#ffbb22';
+  const yCenter = clamp((yPct != null ? yPct : 82), 10, 92) * 0.01 * H;
+  const beat = clamp((audio && audio.level) || 0, 0, 1);
+  const stMode = LYRIC_STYLES.includes(style) ? style : 'KARAOKE';
+
+  g.save();
+  g.globalCompositeOperation = 'source-over';
+  g.textBaseline = 'middle';
+
+  if (stMode === 'BIG') {
+    const wTxt = (words[activeIdx] || curLine).toUpperCase();
+    const px = Math.round(42 + beat * 16);
+    g.font = fontSpec(font || 'WIDE', px);
+    g.textAlign = 'center';
+    g.shadowColor = accent;
+    g.shadowBlur = 16 + beat * 18;
+    g.lineWidth = 4;
+    g.strokeStyle = 'rgba(0,0,0,0.88)';
+    g.strokeText(wTxt, W * 0.5, H * 0.5);
+    g.fillStyle = '#ffffff';
+    g.fillText(wTxt, W * 0.5, H * 0.5);
+  } else if (stMode === 'CRAWL') {
+    const crawlText = [curLine, nextLine].filter(Boolean).join('   ★   ').toUpperCase();
+    const barY = H - 24;
+    g.fillStyle = 'rgba(6,12,24,0.82)';
+    g.fillRect(0, barY - 12, W, 24);
+    g.fillStyle = accent;
+    g.fillRect(0, barY - 12, W, 2);
+    g.font = fontSpec(font || 'MONO', 13);
+    g.textAlign = 'left';
+    const tw = Math.max(W, g.measureText(crawlText).width + 80);
+    const x = W - (((timeSec || 0) * 68) % (tw + W));
+    g.fillStyle = '#ffffff';
+    g.fillText(crawlText, x, barY + 1);
+  } else if (stMode === 'MTV') {
+    g.fillStyle = 'rgba(5,9,20,0.72)';
+    g.fillRect(14, yCenter - 20, W - 28, 38);
+    g.fillStyle = accent;
+    g.fillRect(14, yCenter - 20, 4, 38);
+    g.textAlign = 'left';
+    g.font = fontSpec(font || 'TECH', 15);
+    g.fillStyle = '#ffffff';
+    g.fillText(curLine.toUpperCase(), 26, yCenter - 5);
+    if (nextLine) {
+      g.font = fontSpec('MONO', 10);
+      g.fillStyle = 'rgba(226,232,240,0.78)';
+      g.fillText(nextLine, 26, yCenter + 10);
+    }
+  } else if (stMode === 'SUBTITLE') {
+    g.textAlign = 'center';
+    g.font = fontSpec(font || 'SANS', 16);
+    g.lineWidth = 4;
+    g.strokeStyle = 'rgba(0,0,0,0.92)';
+    g.strokeText(curLine, W * 0.5, yCenter);
+    g.fillStyle = accent === '#ffffff' ? '#fef08a' : '#ffffff';
+    g.fillText(curLine, W * 0.5, yCenter);
+    if (nextLine) {
+      g.font = fontSpec('SANS', 11);
+      g.lineWidth = 3;
+      g.strokeText(nextLine, W * 0.5, yCenter + 17);
+      g.fillStyle = 'rgba(226,232,240,0.85)';
+      g.fillText(nextLine, W * 0.5, yCenter + 17);
+    }
+  } else {
+    // KARAOKE: translucent bar with word-by-word highlight
+    const barH = nextLine ? 42 : 28;
+    g.fillStyle = 'rgba(4,8,18,0.76)';
+    g.fillRect(12, yCenter - barH * 0.5, W - 24, barH);
+    g.strokeStyle = 'rgba(255,255,255,0.16)';
+    g.lineWidth = 1;
+    g.strokeRect(12, yCenter - barH * 0.5, W - 24, barH);
+    const px = words.length > 6 ? 13 : 16;
+    g.font = fontSpec(font || 'WIDE', px);
+    g.textAlign = 'left';
+    const gap = 6;
+    const widths = words.map(w => g.measureText(w.toUpperCase()).width);
+    const totalW = widths.reduce((a, b) => a + b, 0) + Math.max(0, words.length - 1) * gap;
+    let x = Math.max(20, (W - totalW) * 0.5);
+    const lineY = nextLine ? yCenter - 7 : yCenter;
+    words.forEach((w, i) => {
+      const up = w.toUpperCase();
+      const isAct = i === activeIdx;
+      const isSung = i < activeIdx;
+      g.lineWidth = isAct ? 3.5 : 2.5;
+      g.strokeStyle = 'rgba(0,0,0,0.9)';
+      g.strokeText(up, x, lineY);
+      if (isAct) {
+        g.shadowColor = accent;
+        g.shadowBlur = 10 + beat * 10;
+        g.fillStyle = accent;
+        g.fillText(up, x, lineY - 1);
+        g.shadowBlur = 0;
+      } else {
+        g.fillStyle = isSung ? '#7dd3fc' : 'rgba(255,255,255,0.92)';
+        g.fillText(up, x, lineY);
+      }
+      x += widths[i] + gap;
+    });
+    if (nextLine) {
+      g.textAlign = 'center';
+      g.font = fontSpec('SANS', 10);
+      g.fillStyle = 'rgba(203,213,225,0.72)';
+      g.fillText(nextLine, W * 0.5, yCenter + 12);
+    }
+  }
+  g.restore();
 }
 
 function drawPolygonPath(g, sides, r, innerR) {
@@ -881,7 +1263,7 @@ function fontSpec(fontName, px) {
   }
 }
 
-function drawObject(g, obj, p, audio, nowMs) {
+function drawObject(g, obj, p, audio, nowMs, lyricsState) {
   if (!obj.visible || p.opacity <= 0.005) return;
   const cx = (p.x / 100) * W;
   const cy = (p.y / 100) * H;
@@ -916,6 +1298,20 @@ function drawObject(g, obj, p, audio, nowMs) {
       g.translate(-W * 0.5, -H * 0.5);
     }
     tryDrawVseChip(g, obj.gen, obj.speed, audio, nowMs, obj.color);
+    g.restore();
+    return;
+  }
+
+  if (obj.kind === 'CLIP') {
+    g.translate(cx, cy);
+    g.rotate((p.rot * Math.PI) / 180);
+    drawClipObject(g, obj, p, audio, nowMs);
+    g.restore();
+    return;
+  }
+
+  if (obj.kind === 'LYRICS') {
+    drawLyricsOverlay(g, lyricsState, obj.lyricStyle, obj.font, obj.look, obj.color, audio, rt.timeSec, obj.text, p.y);
     g.restore();
     return;
   }
@@ -999,8 +1395,8 @@ function drawObject(g, obj, p, audio, nowMs) {
   g.translate(cx, cy);
   g.rotate((p.rot * Math.PI) / 180);
 
-  if (obj.kind === 'CUBE3D' || obj.kind === 'TORUS3D' || obj.kind === 'SPHERE3D' || obj.kind === 'PYRAMID3D') {
-    draw3DMesh(g, obj, p, p.glowBoost);
+  if (obj.kind === 'CUBE3D' || obj.kind === 'TORUS3D' || obj.kind === 'SPHERE3D' || obj.kind === 'PYRAMID3D' || obj.kind === 'SOLID3D') {
+    draw3DMesh(g, obj, p, p.glowBoost, rt.timeSec);
     g.restore();
     return;
   }
@@ -1090,7 +1486,7 @@ function drawObject(g, obj, p, audio, nowMs) {
   g.restore();
 }
 
-function renderSceneTo(g, sc, localFrac, audio, nowMs) {
+function renderSceneTo(g, sc, localFrac, audio, nowMs, lyricsState, showAutoLyrics) {
   g.save();
   g.globalCompositeOperation = 'source-over';
   g.globalAlpha = 1;
@@ -1099,6 +1495,7 @@ function renderSceneTo(g, sc, localFrac, audio, nowMs) {
 
   const layers = sc.layers || defaultLayers();
   const anySolo = layers.some(l => l.solo);
+  let hasLyricsObj = false;
 
   // Draw bottom-to-top: L4 (3) -> L3 (2) -> L2 (1) -> L1 (0)
   for (let li = 3; li >= 0; li--) {
@@ -1110,10 +1507,14 @@ function renderSceneTo(g, sc, localFrac, audio, nowMs) {
     g.globalCompositeOperation = blendToCanvasOp(l.blend);
     g.globalAlpha = clamp((l.opacity != null ? l.opacity : 100) / 100, 0, 1);
     for (const o of objs) {
+      if (o.kind === 'LYRICS') hasLyricsObj = true;
       const p = evalObject(o, sc, localFrac, audio);
-      drawObject(g, o, p, audio, nowMs);
+      drawObject(g, o, p, audio, nowMs, lyricsState);
     }
     g.restore();
+  }
+  if (showAutoLyrics && !hasLyricsObj && lyricsState && lyricsState.hasLyrics) {
+    drawLyricsOverlay(g, lyricsState, 'KARAOKE', 'WIDE', 'NEON', '#ffbb22', audio, rt.timeSec, '', 84);
   }
   g.restore();
 }
@@ -1301,13 +1702,15 @@ function renderFrame(proj, opts, targetCanvas, miniCanvas) {
   }
 
   const sc = proj.scenes[state.sceneIdx];
-  renderSceneTo(rt.ctxA, state.inTrans ? proj.scenes[state.prevIdx] : sc, state.inTrans ? state.prevFrac : state.localFrac, audio, nowMs);
+  const master = proj.master || {};
+  const lyricsState = (opts && opts.lyrics) || null;
+  const showAutoLyrics = master.showLyrics !== false;
+  renderSceneTo(rt.ctxA, state.inTrans ? proj.scenes[state.prevIdx] : sc, state.inTrans ? state.prevFrac : state.localFrac, audio, nowMs, lyricsState, showAutoLyrics);
   if (state.inTrans) {
-    renderSceneTo(rt.ctxB, sc, state.localFrac, audio, nowMs);
+    renderSceneTo(rt.ctxB, sc, state.localFrac, audio, nowMs, lyricsState, showAutoLyrics);
   }
 
   const mainCtx = targetCanvas ? targetCanvas.getContext('2d') : null;
-  const master = proj.master || {};
   const GPU = root.S88VideoGPU;
   let gpuRes = null;
   if (GPU && GPU.composeFrame) {
@@ -1406,6 +1809,7 @@ function hitTestObject(proj, sceneIdx, localFrac, stageX, stageY) {
     for (let oi = objs.length - 1; oi >= 0; oi--) {
       const o = objs[oi];
       if (o.kind === 'VSE' || o.kind === 'PHOTO') continue;
+      if (o.kind === 'CLIP' && ((o.start && o.start.w >= 90) && (o.start.h >= 90))) continue;
       const p = evalObject(o, sc, localFrac, audio);
       const cx = (p.x / 100) * W;
       const cy = (p.y / 100) * H;
@@ -1424,6 +1828,165 @@ function hitTestObject(proj, sceneIdx, localFrac, stageX, stageY) {
   return null;
 }
 
+// ======================================================================= WEIRD GENRE VIDEO COMPOSER
+function songHasAnyLyrics(song) {
+  if (!song || !Array.isArray(song.tracks)) return false;
+  for (const tr of song.tracks) {
+    if (!tr || !Array.isArray(tr.patterns)) continue;
+    for (const pat of tr.patterns) {
+      if (!pat || !Array.isArray(pat.notes)) continue;
+      for (const n of pat.notes) {
+        if (n && typeof n.w === 'string' && n.w.trim()) return true;
+      }
+    }
+  }
+  return false;
+}
+
+const WEIRD_SOLIDS = [
+  'CREATURES/DUCK', 'CREATURES/SHARK', 'CREATURES/WHALE', 'CREATURES/PENGUIN', 'CREATURES/OWL', 'CREATURES/SNAIL',
+  'FOOD/PINEAPPLE', 'FOOD/BANANA', 'FOOD/PUMPKIN', 'FOOD/STRAWBERRY', 'FOOD/BROCCOLI', 'FOOD/CORN',
+  'PRIMITIVES/TEAPOT', 'VEHICLES/SUBMARINE', 'VEHICLES/RACE CAR', 'VEHICLES/TRAIN', 'VEHICLES/SAILBOAT',
+  'FURNITURE/CHAIR', 'FURNITURE/SOFA', 'ARCHITECTURE/CASTLE TOWER', 'ARCHITECTURE/SPIRAL STAIRS',
+  'SYMBOLS/STAR 5', 'SYMBOLS/HEART', 'SYMBOLS/MOON',
+  'POLYHEDRA/ICOSIDODECAHEDRON', 'POLYHEDRA/SNUB CUBE',
+  'ABSTRACT/TORUS KNOT 3-5', 'ABSTRACT/TREFOIL', 'NATURE/PALM', 'NATURE/LOLLIPOP TREE',
+];
+
+const WEIRD_PHOTOS = [
+  'office-cubicle.png', 'staff-meeting.png', 'astronaut.png', 'dolphin.png', 'bread-basket.png',
+  'tabby-cat.png', 'handshake.png', 'shuttle-launch.png', 'sunflowers.png', 'coffee-cup.png',
+  'galaxy.png', 'city-at-night.png',
+];
+
+const WEIRD_TITLES = [
+  'CHANNEL 88', 'PLEASE STAND BY', 'LATE NIGHT TRANSMISSION', 'DUCK ALERT', 'MOOD: SYNCHRONIZED',
+  'NOT A DRILL', 'LIVE FROM ORBIT', 'TAPE LOOP 04', 'SIGNAL LOST', 'BROADCAST BEGINS',
+];
+
+const WEIRD_TRANS = ['SPIRAL', 'STAR', 'IRIS IN', 'CLOCK', 'CHECKER', 'DIAMOND', 'BLINDS H', 'BARN DOOR', 'ZOOM', 'CROSSFADE', 'WIPE DIAG'];
+
+function composeVideoForSong(song, genreName, seed) {
+  const gStr = String(genreName || (song && song.genre) || '').toUpperCase();
+  const sName = String((song && (song.name || song.title)) || gStr || 'STELLATE 88').toUpperCase().slice(0, 22);
+  let h = (Number(seed) || 1) * 2654435761;
+  for (let i = 0; i < gStr.length; i++) h = Math.imul(h ^ gStr.charCodeAt(i), 2246822519);
+  for (let i = 0; i < sName.length; i++) h = Math.imul(h ^ sName.charCodeAt(i), 3266489917);
+  const rand = () => { h = (h + 0x6D2B79F5) >>> 0; let t = h; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const pick = arr => arr[Math.floor(rand() * arr.length) % arr.length];
+
+  // Soft genre palette & mood bias
+  let bgPool = ['#050914', '#12051f', '#02151a', '#1a0612', '#0b101e', '#141006'];
+  let palPool = ['#55ddff', '#ffbb22', '#ff44aa', '#99ff66', '#a78bfa', '#ff6644'];
+  let genBias = ['GRID', 'TUNNEL', 'PLASMA', 'GLOBE', 'LASER', 'FLARE', 'STARS', 'SWOOP', 'CYCLE', 'CUBE', 'NOISE', 'BARS'];
+  if (/SYNTH|OUTRUN|VAPOR|WAVE/.test(gStr)) { palPool = ['#ff44aa', '#55ddff', '#a78bfa', '#ffbb22']; genBias = ['GRID', 'TUNNEL', 'GLOBE', 'LASER', 'STARS']; }
+  else if (/ACID|TECHNO|RAVE|HOUSE|DRUM/.test(gStr)) { palPool = ['#99ff66', '#ff44aa', '#ffbb22', '#55ddff']; genBias = ['LASER', 'TUNNEL', 'CUBE', 'CYCLE', 'PLASMA', 'NOISE']; }
+  else if (/JAZZ|LOUNGE|SOUL|FUNK|DISCO/.test(gStr)) { palPool = ['#ffbb22', '#ff6644', '#a78bfa', '#55ddff']; genBias = ['SWOOP', 'FLARE', 'PLASMA', 'GLOBE', 'BARS']; }
+  else if (/AMBIENT|SPACE|DUB|CHILL|DRONE/.test(gStr)) { palPool = ['#38bdf8', '#a78bfa', '#99ff66', '#ffffff']; genBias = ['STARS', 'PLASMA', 'GLOBE', 'CYCLE', 'FLARE']; }
+  else if (/CHIP|LO.?FI|BIT|ARCADE|GAME/.test(gStr)) { palPool = ['#99ff66', '#ffbb22', '#55ddff', '#ff44aa']; genBias = ['CUBE', 'BARS', 'GRID', 'STARS', 'NOISE']; }
+
+  const hasLyrics = songHasAnyLyrics(song);
+  const sceneMap = new Map();
+  if (song && Array.isArray(song.scenes)) for (const ss of song.scenes) sceneMap.set(ss.id, ss);
+  const secs = (song && Array.isArray(song.sections) && song.sections.length)
+    ? song.sections
+    : [{ name: 'INTRO', bars: 4 }, { name: 'VERSE', bars: 4 }, { name: 'DROP', bars: 4 }, { name: 'OUTRO', bars: 4 }];
+
+  const scenes = secs.map((sec, i) => {
+    const ss = sceneMap.get(sec.scene);
+    const scName = String((ss && ss.name) || sec.name || ('SCENE ' + (i + 1))).slice(0, 24);
+    const bars = clamp(Math.round((sec.bars || 4) * (sec.repeat || 1)), 1, 32);
+    const c1 = pick(palPool);
+    const c2 = pick(palPool);
+    const bg = pick(bgPool);
+    const clip = pick(BUILTIN_CLIPS);
+    const clip2 = pick(BUILTIN_CLIPS);
+    const solid = pick(WEIRD_SOLIDS);
+    const photo = pick(WEIRD_PHOTOS);
+    const gen = pick(genBias);
+    const title = i === 0 ? sName : (rand() < 0.55 ? scName.toUpperCase() : pick(WEIRD_TITLES));
+    const recipe = (i + Math.floor(rand() * 12)) % 10;
+    const objs = [];
+
+    if (recipe === 0) {
+      objs.push(makeObject('CLIP', 3, { clip: clip.file, clipLook: pick(CLIP_LOOKS), color: c1, clipFps: 10 + Math.floor(rand() * 8) }));
+      objs.push(makeObject('SOLID3D', 1, { solid, color: c2, style: pick(['FILL', 'NEON', 'WIRE']), spin: (rand() < 0.5 ? 1 : -1) * (40 + Math.floor(rand() * 50)) }));
+      objs.push(makeObject('TEXT', 0, { text: title, font: pick(FONT_MODES), look: pick(LOOK_MODES), color: c1, start: { x: 50, y: 18, w: 80, h: 16, scale: 95, opacity: 90 }, end: { x: 50, y: 18, w: 80, h: 16, scale: 105, opacity: 100 } }));
+    } else if (recipe === 1) {
+      objs.push(makeObject('VSE', 3, { gen, speed: 50 + Math.floor(rand() * 60), color: c1 }));
+      objs.push(makeObject('CLIP', 2, { clip: clip.file, clipLook: 'VHS', blend: 'SCREEN', start: { x: 74, y: 36, w: 42, h: 42, scale: 95, rot: -6, opacity: 88 }, end: { x: 72, y: 38, w: 42, h: 42, scale: 110, rot: 5, opacity: 92 } }));
+      objs.push(makeObject('SOLID3D', 1, { solid, color: c2, style: 'WIRE', spin: 72, start: { x: 34, y: 50, w: 42, h: 42, scale: 92, rx: 18, ry: 0, opacity: 100 }, end: { x: 38, y: 48, w: 42, h: 42, scale: 112, rx: 28, ry: 260, opacity: 100 } }));
+    } else if (recipe === 2) {
+      objs.push(makeObject('CLIP', 3, { clip: clip.file, clipLook: 'KALEID', color: c1, clipPing: true }));
+      objs.push(makeObject('WAVE', 2, { color: c2, style: 'NEON', start: { x: 50, y: 50, w: 94, h: 36, scale: 100, opacity: 90 }, end: { x: 50, y: 50, w: 94, h: 36, scale: 100, opacity: 95 } }));
+      objs.push(makeObject('TEXT', 0, { text: title, font: 'STENCIL', look: 'NEON', color: c1, start: { x: 50, y: 20, w: 80, h: 16, scale: 95, opacity: 100 }, end: { x: 50, y: 20, w: 80, h: 16, scale: 105, opacity: 100 } }));
+    } else if (recipe === 3) {
+      objs.push(makeObject('PHOTO', 3, { name: photo.replace(/\.[^.]+$/, ''), photo, start: { x: 50, y: 50, w: 100, h: 100, scale: 104, opacity: 88 }, end: { x: 50, y: 50, w: 100, h: 100, scale: 120, opacity: 92 } }));
+      objs.push(makeObject('SOLID3D', 1, { solid, color: c1, style: 'FILL', spin: 55, start: { x: 28, y: 50, w: 38, h: 38, scale: 90, rx: 14, ry: 0, opacity: 100 }, end: { x: 72, y: 46, w: 38, h: 38, scale: 112, rx: 24, ry: 300, opacity: 100 } }));
+      objs.push(makeObject('VSE', 2, { gen: 'STARS', speed: 48, blend: 'ADD', start: { x: 50, y: 50, w: 100, h: 100, scale: 100, opacity: 45 }, end: { x: 50, y: 50, w: 100, h: 100, scale: 100, opacity: 55 } }));
+    } else if (recipe === 4) {
+      objs.push(makeObject('CLIP', 3, { clip: clip.file, clipLook: 'DUOTONE', color: c1, clipRev: rand() < 0.4 }));
+      objs.push(makeObject('CLIP', 2, { clip: clip2.file, clipLook: 'RAW', blend: 'DIFFERENCE', start: { x: 50, y: 50, w: 66, h: 66, scale: 92, rot: -4, opacity: 72 }, end: { x: 50, y: 50, w: 66, h: 66, scale: 112, rot: 4, opacity: 78 } }));
+      objs.push(makeObject('RING', 1, { color: c2, style: 'NEON', react: 'SCALE' }));
+    } else if (recipe === 5) {
+      objs.push(makeObject('VSE', 3, { gen, speed: 68, color: c1 }));
+      objs.push(makeObject('BARSEQ', 2, { color: c2, style: 'NEON' }));
+      objs.push(makeObject('SOLID3D', 1, { solid, color: c1, style: 'NEON', spin: -64 }));
+      objs.push(makeObject('TEXT', 0, { text: title, font: 'WIDE', look: 'CHROME', start: { x: 50, y: 18, w: 80, h: 16, scale: 90, opacity: 100 }, end: { x: 50, y: 18, w: 80, h: 16, scale: 104, opacity: 100 } }));
+    } else if (recipe === 6) {
+      objs.push(makeObject('CLIP', 3, { clip: 'f-countdown.png', clipLook: 'TINT', color: c1, clipBeat: true }));
+      objs.push(makeObject('SOLID3D', 1, { solid: 'ABSTRACT/TORUS KNOT 3-5', color: c2, style: 'WIRE', spin: 82 }));
+      objs.push(makeObject('SOLID3D', 2, { solid, color: c1, style: 'FILL', spin: -52, start: { x: 24, y: 68, w: 28, h: 28, scale: 85, rx: 10, ry: 0, opacity: 92 }, end: { x: 76, y: 32, w: 28, h: 28, scale: 105, rx: 32, ry: 320, opacity: 92 } }));
+    } else if (recipe === 7) {
+      objs.push(makeObject('VSE', 3, { gen: 'PLASMA', speed: 62, color: c1 }));
+      objs.push(makeObject('CLIP', 2, { clip: 'singalong.png', clipLook: 'VHS', blend: 'SCREEN', start: { x: 50, y: 50, w: 86, h: 86, scale: 100, opacity: 70 }, end: { x: 50, y: 50, w: 86, h: 86, scale: 112, opacity: 78 } }));
+      objs.push(makeObject('SOLID3D', 1, { solid, color: c2, style: 'FILL', spin: 48 }));
+    } else if (recipe === 8) {
+      objs.push(makeObject('CLIP', 3, { clip: 'f-weather.png', clipLook: 'RAW', clipFps: 14 }));
+      objs.push(makeObject('SOLID3D', 1, { solid: 'VEHICLES/SUBMARINE', color: '#ffbb22', style: 'FILL', spin: 38, start: { x: 18, y: 46, w: 42, h: 42, scale: 90, rx: 8, ry: 20, opacity: 100 }, end: { x: 82, y: 50, w: 42, h: 42, scale: 105, rx: 14, ry: 160, opacity: 100 } }));
+      objs.push(makeObject('TEXT', 0, { text: 'FORECAST: ' + gStr.slice(0, 12), font: 'MONO', look: 'SOLID', color: '#99ff66', start: { x: 50, y: 18, w: 86, h: 14, scale: 95, opacity: 100 }, end: { x: 50, y: 18, w: 86, h: 14, scale: 95, opacity: 100 } }));
+    } else {
+      objs.push(makeObject('CLIP', 3, { clip: clip.file, clipLook: 'TINT', color: c2, clipFps: 12 }));
+      objs.push(makeObject('TORUS3D', 2, { color: c1, style: 'WIRE', react: 'SCALE', start: { x: 50, y: 48, w: 56, h: 56, scale: 90, rx: 24, ry: 0, opacity: 80 }, end: { x: 50, y: 48, w: 56, h: 56, scale: 118, rx: 64, ry: 260, opacity: 90 } }));
+      objs.push(makeObject('SOLID3D', 1, { solid, color: c2, style: 'FILL', spin: 60 }));
+    }
+
+    if (hasLyrics) {
+      objs.push(makeObject('LYRICS', 0, {
+        name: 'Lyrics',
+        lyricStyle: i % 3 === 1 ? 'MTV' : (i % 3 === 2 ? 'SUBTITLE' : 'KARAOKE'),
+        color: c1,
+        font: 'WIDE',
+        start: { x: 50, y: 83, w: 92, h: 20, scale: 100, opacity: 100 },
+        end: { x: 50, y: 83, w: 92, h: 20, scale: 100, opacity: 100 },
+      }));
+    }
+
+    return makeScene(i, {
+      name: scName,
+      bars,
+      bg,
+      color: c1,
+      trans: {
+        mode: i === 0 ? 'CUT' : pick(WEIRD_TRANS),
+        beats: i === 0 ? 1 : (rand() < 0.5 ? 2 : 3),
+        soft: 18 + Math.floor(rand() * 26),
+        border: rand() < 0.65 ? 3 : 0,
+        bcol: c2,
+        angle: Math.floor(rand() * 360),
+        rev: rand() < 0.3,
+      },
+      objects: objs,
+    });
+  });
+
+  return {
+    v: 2,
+    master: { trails: rand() < 0.4 ? 22 : 12, bloom: 30, vignette: 32, scan: rand() < 0.35, guides: true, showLyrics: true },
+    scenes,
+  };
+}
+
 root.S88VideoEngine = {
   W, H,
   VSE_GENS,
@@ -1434,6 +1997,9 @@ root.S88VideoEngine = {
   WIPE_IN_MODES,
   FONT_MODES,
   LOOK_MODES,
+  CLIP_LOOKS,
+  LYRIC_STYLES,
+  BUILTIN_CLIPS,
   TRANS_MODES,
   OBJ_KINDS,
   SWATCH_COLORS,
@@ -1444,6 +2010,7 @@ root.S88VideoEngine = {
   cloneObject,
   cloneScene,
   createDefaultProject,
+  composeVideoForSong,
   normalizeProject,
   normalizeObject,
   syncScenesToSong,

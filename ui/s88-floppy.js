@@ -963,16 +963,16 @@ function drawFloppyShell(ctx, song, meta) {
   roundRectPath(ctx, 326, 86, 86, 138, 6);
   ctx.fill();
 
-  // Embossed Stellate 88 mark on metal shutter
+  // Embossed Stellate 88 mark on metal shutter (clamped inside shutter width 274..718)
   ctx.fillStyle = '#252b36';
-  ctx.font = '800 32px system-ui, -apple-system, sans-serif';
-  ctx.fillText('STELLATE 88', 442, 134);
+  ctx.font = '800 30px system-ui, -apple-system, sans-serif';
+  ctx.fillText('STELLATE 88', 442, 134, 258);
   ctx.fillStyle = '#4a5363';
-  ctx.font = '600 14px ui-monospace, SFMono-Regular, Menlo, monospace';
-  ctx.fillText('NEURAL9 · OPTICAL SOFTSTRIP DISK', 444, 162);
+  ctx.font = '600 11px ui-monospace, SFMono-Regular, Menlo, monospace';
+  ctx.fillText('NEURAL9 · OPTICAL SOFTSTRIP DISK', 442, 160, 258);
   ctx.fillStyle = '#5c6678';
-  ctx.font = '600 13px ui-monospace, SFMono-Regular, Menlo, monospace';
-  ctx.fillText('S88B1 · REED-SOLOMON GF(256)', 444, 184);
+  ctx.font = '600 11px ui-monospace, SFMono-Regular, Menlo, monospace';
+  ctx.fillText('S88B1 · REED-SOLOMON GF(256)', 442, 182, 258);
   ctx.restore();
 
   // Paper label recess shadow

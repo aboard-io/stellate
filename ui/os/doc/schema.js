@@ -147,6 +147,7 @@ function build(M) {
     chip: nul(S.chip), // ---- CHIP (section 63): none, or its macros and voices
     paths: arr(S.path, 0, 4), // (docs/CUBE.md part two) its paths, sources PATH n X Y Z
     strip: nul(S.padStrip), // ---- the MXA-88 desk: a kit pad's strip (section 35)
+    n9Mat: arr(arr(num(-100, 100, 0), 4, 4), 0, 12), // Neural9 12-point inter-voice patch matrix: [src, dst, mode, amt]
   });
   // the words (spec 21.x): w the syllable a note sings ("hal-" goes on into the next, "-" carries the vowel on, "_" a breath),
   // ph its own phonemes (ARPAbet), cl how many ms before the beat its consonants start (-1: as long as they are)

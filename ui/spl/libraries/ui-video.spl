@@ -43,6 +43,9 @@ end
 def _vid_kind_icon(k)
   let m = {
     "VSE": "◈",
+    "CLIP": "🎬",
+    "SOLID3D": "⬡",
+    "LYRICS": "♪",
     "TEXT": "T",
     "BOX": "■",
     "CIRCLE": "●",
@@ -200,7 +203,7 @@ def _vid_obj_inspector(sc, si, obj, st, ctx)
   ])
 
   let pose_bar = ui_el("div", "vid-insp-row", [
-    ui_el("div", "vid-seg-grp", [
+    ui_el("div", "vid-seg-grp ds-seg", [
       ui_btn_a(s_btn_cls, "START", {title: "Edit Start keyframe pose"}, {do: "vid_set_pose_mode", mode: "start"}),
       ui_btn_a(e_btn_cls, "END", {title: "Edit End keyframe pose"}, {do: "vid_set_pose_mode", mode: "end"})
     ]),
@@ -276,6 +279,122 @@ def _vid_obj_inspector(sc, si, obj, st, ctx)
       ui_sel("sig-sel sm", ph_opts, obj.photo, {title: "Built-in photo"}, {do: "vid_obj_field", obj: oid, field: "photo"}),
       ui_btn_a("btn xs", "+ Import…", {title: "Import local image onto this layer"}, {do: "vid_import_photo", obj: oid})
     ]))
+  end
+
+  if obj.kind == "CLIP"
+    let cl_opts = []
+    if type(ctx.vid_clips) == "list"
+      for cl in ctx.vid_clips
+        push(cl_opts, {v: cl.file, label: cl.name})
+      end
+    end
+    if len(cl_opts) == 0
+      push(cl_opts, {v: "cat.png", label: "CAT"})
+    end
+    let lk_opts = [
+      {v: "RAW", label: "RAW"},
+      {v: "TINT", label: "TINT"},
+      {v: "VHS", label: "VHS"},
+      {v: "KALEID", label: "KALEID"},
+      {v: "DUOTONE", label: "DUO"}
+    ]
+    let rev_cls = "btn xs"
+    if obj.clipRev == true
+      rev_cls = "btn xs active"
+    end
+    let png_cls = "btn xs"
+    if obj.clipPing == true
+      png_cls = "btn xs active"
+    end
+    let bt_cls = "btn xs"
+    if obj.clipBeat == true
+      bt_cls = "btn xs active"
+    end
+    let cfps = 12
+    if obj.clipFps != none
+      cfps = round(obj.clipFps)
+    end
+    push(kids, ui_el("div", "vid-insp-row vid-kind-row", [
+      ui_txt("span", "vid-mini-lbl", "CLIP"),
+      ui_sel("sig-sel sm", cl_opts, obj.clip, {title: "Classic VSE-88 video clip loop"}, {do: "vid_obj_field", obj: oid, field: "clip"}),
+      ui_sel("sig-sel sm", lk_opts, obj.clipLook, {title: "Clip visual look"}, {do: "vid_obj_field", obj: oid, field: "clipLook"}),
+      ui_btn_a("btn xs", "+ Vid…", {title: "Import local MP4/WebM video clip"}, {do: "vid_import_clip", obj: oid})
+    ]))
+    push(kids, ui_el("div", "vid-insp-row vid-kind-row", [
+      ui_infoslider("FPS", 2, 30, 1, cfps, str(cfps), {do: "vid_obj_field", obj: oid, field: "clipFps", quiet: true, num: true}, {col: "#38bdf8", def: 12, cls: "n9-mini-isl"}),
+      ui_btn_a(rev_cls, "REV", {title: "Reverse clip playback"}, {do: "vid_obj_toggle_field", obj: oid, field: "clipRev"}),
+      ui_btn_a(png_cls, "PING", {title: "Ping-pong forward/backward loop"}, {do: "vid_obj_toggle_field", obj: oid, field: "clipPing"}),
+      ui_btn_a(bt_cls, "BEAT", {title: "Sync clip speed to song BPM"}, {do: "vid_obj_toggle_field", obj: oid, field: "clipBeat"})
+    ]))
+  end
+
+  if obj.kind == "SOLID3D"
+    let sf_cur = "CREATURES"
+    if obj.solidFolder != none and obj.solidFolder != ""
+      sf_cur = str(obj.solidFolder)
+    end
+    let sf_opts = []
+    if type(ctx.vid_solid_folders) == "list"
+      for fn in ctx.vid_solid_folders
+        push(sf_opts, {v: fn, label: fn})
+      end
+    end
+    if len(sf_opts) == 0
+      push(sf_opts, {v: "CREATURES", label: "CREATURES"})
+    end
+    let sm_opts = []
+    if type(ctx.vid_solids) == "list"
+      for sd in ctx.vid_solids
+        if sd != none and sd.folder == sf_cur
+          push(sm_opts, {v: sd.id, label: sd.name})
+        end
+      end
+    end
+    if len(sm_opts) == 0
+      push(sm_opts, {v: "CREATURES/DUCK", label: "DUCK"})
+    end
+    let spn = 45
+    if obj.spin != none
+      spn = round(obj.spin)
+    end
+    push(kids, ui_el("div", "vid-insp-row vid-kind-row", [
+      ui_sel("sig-sel sm", sf_opts, sf_cur, {title: "3D solid library folder"}, {do: "vid_obj_field", obj: oid, field: "solidFolder"}),
+      ui_sel("sig-sel sm", sm_opts, obj.solid, {title: "3D model from S88SolidLib"}, {do: "vid_obj_field", obj: oid, field: "solid"}),
+      ui_btn_a("btn xs", "🎲", {title: "Pick a random weird 3D model"}, {do: "vid_random_solid", obj: oid}),
+      ui_btn_a("btn xs", "+ OBJ", {title: "Import OBJ/STL 3D mesh"}, {do: "vid_import_solid", obj: oid})
+    ]))
+    push(kids, ui_el("div", "vid-insp-row vid-kind-row", [
+      _vid_pose_isl("ROT X", -360, 360, 1, pose.rx, "°", oid, pmode, "rx", "#ffbb22", 14),
+      _vid_pose_isl("ROT Y", -360, 360, 1, pose.ry, "°", oid, pmode, "ry", "#ffbb22", 0),
+      ui_infoslider("SPIN", -240, 240, 5, spn, str(spn) + "°/s", {do: "vid_obj_field", obj: oid, field: "spin", quiet: true, num: true}, {col: "#99ff66", def: 45, cls: "n9-mini-isl"})
+    ]))
+  end
+
+  if obj.kind == "LYRICS"
+    let ly_opts = [
+      {v: "KARAOKE", label: "KARAOKE"},
+      {v: "MTV", label: "MTV BAR"},
+      {v: "SUBTITLE", label: "SUBTITLE"},
+      {v: "BIG", label: "BIG POP"},
+      {v: "CRAWL", label: "CRAWL"}
+    ]
+    let lf_opts = []
+    for lfn in ["SANS", "WIDE", "SERIF", "MONO", "TECH", "STENCIL", "ROUND"]
+      push(lf_opts, {v: lfn, label: lfn})
+    end
+    let lt_inp = {
+      t: "input",
+      c: "vid-text-inp wide",
+      a: {type: "text", maxlength: "64", placeholder: "Fallback text when song has no lyrics…"},
+      v: str(obj.text),
+      on: {input: {do: "vid_obj_field", obj: oid, field: "text"}}
+    }
+    push(kids, ui_el("div", "vid-insp-row vid-kind-row", [
+      ui_txt("span", "vid-mini-lbl", "LYRIC"),
+      ui_sel("sig-sel sm", ly_opts, obj.lyricStyle, {title: "On-screen lyric display style"}, {do: "vid_obj_field", obj: oid, field: "lyricStyle"}),
+      ui_sel("sig-sel sm", lf_opts, obj.font, {title: "Lyric font"}, {do: "vid_obj_field", obj: oid, field: "font"})
+    ]))
+    push(kids, ui_el("div", "vid-insp-row vid-kind-row", [lt_inp]))
   end
 
   if obj.kind == "CUBE3D" or obj.kind == "TORUS3D" or obj.kind == "SPHERE3D" or obj.kind == "PYRAMID3D"
@@ -375,9 +494,11 @@ def _vid_scene_inspector(proj, sc, si)
     ui_infoslider("BLOOM", 0, 100, 1, m.bloom, str(round(m.bloom)) + "%", {do: "vid_master_field", field: "bloom", quiet: true, unit: "%"}, {col: "#ffbb22", unit: "%", def: 30, cls: "n9-mini-isl"})
   ])
   let util_row = ui_el("div", "vid-insp-row", [
-    ui_btn_a("btn xs", "Sync Scenes to Song", {title: "Match video scenes and bar counts to song sections"}, {do: "vid_sync_song"}),
-    ui_btn_a("btn xs", "Duplicate Scene", {title: "Clone current video scene"}, {do: "vid_scene_dup", scene: si}),
-    ui_btn_a("btn xs danger", "Reset Starter", {title: "Restore default 3-scene video composition"}, {do: "vid_reset"})
+    ui_btn_a("btn xs primary", "🎲 Weird Video", {title: "Auto-compose silly genre-matched video scenes with clips, 3D models & lyrics"}, {do: "vid_compose_weird"}),
+    ui_btn_a("btn xs", "Scenes (47)", {title: "Browse all 47 procedural VSE-88 picture scenes"}, {do: "open_hub", tab: "studios", filter: "pictures"}),
+    ui_btn_a("btn xs", "Sync to Song", {title: "Match video scenes and bar counts to song sections"}, {do: "vid_sync_song"}),
+    ui_btn_a("btn xs", "Duplicate", {title: "Clone current video scene"}, {do: "vid_scene_dup", scene: si}),
+    ui_btn_a("btn xs danger", "Reset", {title: "Restore default 3-scene video composition"}, {do: "vid_reset"})
   ])
   return ui_el("div", "vid-insp-body", [row1, bg_row, fx_row, util_row])
 end
@@ -405,6 +526,10 @@ def _render_video_dock(proj, song_d, st, ctx)
   if m.guides != false
     g_cls = "btn xs active"
   end
+  let ly_cls = "btn xs"
+  if m.showLyrics != false
+    ly_cls = "btn xs active"
+  end
   let scrub_raw = 0
   if st.vid_scrub != none
     scrub_raw = st.vid_scrub
@@ -412,7 +537,7 @@ def _render_video_dock(proj, song_d, st, ctx)
   let scrub_pct = clamp(_vid_num(scrub_raw * 100, 0), 0, 100)
 
   let stage_col = ui_el("div", "vid-stage-col", [
-    ui_el("div", "vid-stage-frame", [
+    ui_el("div", "vid-stage-frame ds-oled", [
       {t: "canvas", c: "vid-stage-cvs", a: {id: "vid-stage-cvs", width: "768", height: "432"}},
       ui_el_a("div", "vid-stage-badge", {id: "vid-stage-badge"}, [{t: "text", txt: sc.name}]),
       ui_el_a("div", "vid-gpu-badge", {id: "vid-gpu-badge", title: "Active GPU video compositor backend (WebGPU primary / WebGL2 fallback / CPU fallback)"}, [{t: "text", txt: "GPU"}])
@@ -420,6 +545,7 @@ def _render_video_dock(proj, song_d, st, ctx)
     ui_el("div", "vid-stage-bar", [
       ui_btn_a("btn xs primary", "▶ Wipe", {title: "Preview incoming fade/wipe transition"}, {do: "vid_preview_trans", scene: si}),
       ui_btn_a(sync_cls, "SYNC", {title: "Follow song playhead during playback"}, {do: "vid_toggle_sync"}),
+      ui_btn_a(ly_cls, "LYRC", {title: "Auto-show song lyrics on screen when present"}, {do: "vid_master_toggle", field: "showLyrics"}),
       ui_btn_a(crt_cls, "CRT", {title: "Toggle CRT scanlines"}, {do: "vid_master_toggle", field: "scan"}),
       ui_btn_a(g_cls, "BOX", {title: "Show drag/scale selection box"}, {do: "vid_master_toggle", field: "guides"}),
       ui_infoslider("SCRUB", 0, 100, 1, scrub_pct, str(scrub_pct) + "%", {do: "vid_scrub", quiet: true, unit: "%"}, {col: "#38bdf8", unit: "%", def: 0, cls: "n9-mini-isl vid-scrub-isl"})
@@ -429,17 +555,17 @@ def _render_video_dock(proj, song_d, st, ctx)
   # Middle column: Quick-Add Object Palette + Scene Objects Stack
   let pal_defs = [
     {k: "VSE", lbl: "◈ VSE"},
+    {k: "CLIP", lbl: "🎬 CLIP"},
+    {k: "SOLID3D", lbl: "⬡ 3D"},
+    {k: "LYRICS", lbl: "♪ LYRC"},
     {k: "TEXT", lbl: "T TEXT"},
-    {k: "BOX", lbl: "■ BOX"},
-    {k: "CIRCLE", lbl: "● CIRC"},
-    {k: "RING", lbl: "◯ RING"},
-    {k: "STAR", lbl: "★ STAR"},
-    {k: "CUBE3D", lbl: "⬡ CUBE"},
+    {k: "CUBE3D", lbl: "◇ CUBE"},
     {k: "TORUS3D", lbl: "◎ TORUS"},
     {k: "SPHERE3D", lbl: "◉ SPHR"},
-    {k: "PYRAMID3D", lbl: "▲ PYRM"},
     {k: "WAVE", lbl: "∿ WAVE"},
-    {k: "PHOTO", lbl: "▣ PHOTO"}
+    {k: "BARSEQ", lbl: "▂▆ FFT"},
+    {k: "PHOTO", lbl: "▣ PHOTO"},
+    {k: "STAR", lbl: "★ STAR"}
   ]
   let pal_btns = []
   for pd in pal_defs
@@ -488,7 +614,7 @@ def _render_video_dock(proj, song_d, st, ctx)
 
   let obj_col = ui_el("div", "vid-objects-col", [
     ui_el("div", "vid-pal-grid", pal_btns),
-    ui_el("div", "vid-filt-bar", filt_btns),
+    ui_el("div", "vid-filt-bar ds-seg", filt_btns),
     ui_el("div", "vid-obj-list", obj_rows)
   ])
 
@@ -518,11 +644,11 @@ def _render_video_dock(proj, song_d, st, ctx)
   end
 
   let insp_col = ui_el("div", "vid-inspector-col", [
-    ui_el("div", "vid-tab-bar", tab_btns),
+    ui_el("div", "vid-tab-bar ds-seg", tab_btns),
     insp_body
   ])
 
-  return ui_el_a("div", "vid-studio-dock", {id: "vid-studio-dock", "aria-label": "Video Editor Stage and Inspector"}, [
+  return ui_el_a("div", "vid-studio-dock ds-mod ds-fam-cyan", {id: "vid-studio-dock", "aria-label": "Video Editor Stage and Inspector"}, [
     stage_col,
     obj_col,
     insp_col
@@ -607,8 +733,11 @@ def render_video_track_rows(song_d, st, ctx, bar_w, display_bars)
       ui_btn_a("vid-collapse-btn", "▸ VIDEO", {title: "Expand multi-layer Video Track Editor"}, {do: "toggle_viz"}),
       mini_cvs,
       ui_el("div", "vid-head-meta", [
-        ui_txt("span", "vid-head-stat", str(len(scenes)) + " scn · 4 lyr"),
-        ui_btn_a("btn xs", "+ Scn", {title: "Add video scene"}, {do: "vid_scene_add", stop: true})
+        ui_txt("span", "vid-head-stat", str(len(scenes)) + " scn"),
+        ui_el("div", "vid-head-mini-acts", [
+          ui_btn_a("btn xs", "🎲", {title: "Compose weird video scenes for this song"}, {do: "vid_compose_weird", stop: true}),
+          ui_btn_a("btn xs", "+", {title: "Add video scene"}, {do: "vid_scene_add", stop: true})
+        ])
       ])
     ])
     return ui_el_a("div", "vid-track-section collapsed", {"data-track-section": "video"}, [
@@ -623,7 +752,8 @@ def render_video_track_rows(song_d, st, ctx, bar_w, display_bars)
   let m_head = ui_el("div", "lane-head vid-track-head expanded", [
     ui_btn_a("vid-collapse-btn active", "▾ VIDEO", {title: "Collapse Video Track Editor"}, {do: "toggle_viz"}),
     ui_el("div", "vid-head-btns", [
-      ui_btn_a("btn xs primary", "+ Scene", {title: "Add new video scene"}, {do: "vid_scene_add"}),
+      ui_btn_a("btn xs primary", "🎲 Weird", {title: "Auto-compose silly genre-matched video scenes"}, {do: "vid_compose_weird"}),
+      ui_btn_a("btn xs", "+ Scn", {title: "Add new video scene"}, {do: "vid_scene_add"}),
       ui_btn_a("btn xs", "Sync", {title: "Sync video scenes to song sections"}, {do: "vid_sync_song"})
     ])
   ])

@@ -99,13 +99,13 @@ def render_patchbay_modal(song_d, st, ctx)
       end
     end
 
-    push(tr_cards, ui_el_s("div", "pb-chip-card tr-card", {"border-left-color": col}, [
-      ui_el("div", "pb-chip-head", [
+    push(tr_cards, ui_el_s("div", "pb-chip-card tr-card ds-mod ds-fam-cyan", {"border-left-color": col}, [
+      ui_el("div", "pb-chip-head ds-mod-rail", [
         ui_txt("span", "pb-chip-name", tn),
         ui_btn_a(bfx_cls, "BFX", {title: "Shared track-bus chorus (bypass per-voice SVF/Chorus)"}, {do: "snd_n9_bus_fx", track: ti}),
         ui_btn_a(vec_cls, "VEC", {title: "Toggle 4-Corner Vector XY Pad across INST 1–4"}, {do: "snd_n9_vec_toggle", track: ti})
       ]),
-      ui_el("div", "pb-vu-track", [
+      ui_el("div", "pb-vu-track ds-oled", [
         ui_el_a("div", "track-vu-fill", {"data-vu-track": str(ti)}, [])
       ]),
       ui_el("div", "pb-route-row", [
@@ -137,13 +137,13 @@ def render_patchbay_modal(song_d, st, ctx)
         push(cas_opts, {v: oi + 1, label: "→ S" + str(oi + 1)})
       end
     end
-    push(sub_cards, ui_el("div", "pb-chip-card sub-card", [
-      ui_el("div", "pb-chip-head", [
+    push(sub_cards, ui_el("div", "pb-chip-card sub-card ds-mod ds-fam-violet", [
+      ui_el("div", "pb-chip-head ds-mod-rail", [
         ui_txt("span", "pb-chip-name", g_name + " · DSP-88"),
         ui_sel("sig-sel sm pb-sel", cas_opts, g_out, {title: "Cascade to Master or higher Submix Chip"}, {do: "sub_out", idx: gi}),
         ui_btn_a("btn xs", "×", {title: "Remove " + g_name}, {do: "sub_remove", idx: gi})
       ]),
-      ui_el("div", "pb-vu-track", [
+      ui_el("div", "pb-vu-track ds-oled", [
         ui_el_a("div", "group-vu-fill", {"data-vu-group": str(gi)}, [])
       ]),
       ui_el("div", "pb-route-row", [
@@ -165,12 +165,12 @@ def render_patchbay_modal(song_d, st, ctx)
   end
   let master_col = ui_el("div", "pb-col pb-col-master", [
     ui_txt("div", "pb-col-title", "MXA-88 MASTER · HOST"),
-    ui_el("div", "pb-chip-card master-card", [
+    ui_el("div", "pb-chip-card master-card ds-mod ds-fam-amber", [
       ui_txt("div", "pb-chip-name", "MXA-88 MASTER BUS"),
-      ui_el("div", "pb-vu-track", [
+      ui_el("div", "pb-vu-track ds-oled", [
         ui_el_a("div", "master-vu-fill", {"data-vu-master": "L"}, [])
       ]),
-      ui_el("div", "pb-vu-track", [
+      ui_el("div", "pb-vu-track ds-oled", [
         ui_el_a("div", "master-vu-fill", {"data-vu-master": "R"}, [])
       ]),
       ui_el("div", "pb-stat-grid", [
@@ -191,15 +191,13 @@ def render_patchbay_modal(song_d, st, ctx)
     ])
   ])
 
-  let head = ui_el("div", "cof-head", [
-    ui_el("div", "cof-head-left", [
-      ui_txt("span", "cof-title", "⚡ Silicon Motherboard Patchbay"),
-      ui_txt("span", "spl-badge", str(1 + ng) + " DSP-88 · " + str(total_cyc) + " CYC")
-    ]),
-    ui_el("div", "cof-head-right", [
-      ui_btn_a("btn sm", "×", {title: "Close (Esc)"}, {do: "close_patchbay"})
-    ])
-  ])
+  let head = ds_modal_head(
+    "Silicon Motherboard Patchbay",
+    str(1 + ng) + " DSP-88 · " + str(total_cyc) + " CYC",
+    "",
+    [ui_btn_a("btn sm", "×", {title: "Close (Esc)"}, {do: "close_patchbay"})],
+    []
+  )
 
   let body = ui_el("div", "pb-grid", [
     ui_el("div", "pb-col", [

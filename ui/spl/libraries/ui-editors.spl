@@ -227,12 +227,12 @@ def render_note_editor(song_d, st, ctx)
     {v: 64, label: "4 bars (64 steps)"}
   ]
 
-  let head = ui_el("div", "ne-header", [
+  let head = ui_el("div", "ne-header ds-modal-head", [
     ui_el("div", "ne-title", [
       ui_btn(play_cls, play_txt, {do: "toggle_play"}),
       ui_el_s("span", "track-stripe", {height: "18px", background: col}, []),
       ui_txt("span", "", tr_name),
-      ui_txt("span", "ne-sub", "· S" + str(ed.sec + 1) + " " + sc_name),
+      ds_badge("S" + str(ed.sec + 1) + " · " + sc_name, "cyan"),
       ui_sel("cof-select ne-pat-sel", pat_opts, cur_pat_val, {title: "Apply or switch pattern for this scene slot"}, {do: "ne_apply_pattern"}),
       ui_btn_a("btn sm", "Dup", {title: "Duplicate this pattern as a unique copy for this scene", disabled: is_draft}, {do: "ne_dup_pattern"})
     ]),
@@ -290,13 +290,13 @@ def render_note_editor(song_d, st, ctx)
   push(edit_btns, ui_btn_a("btn xs", "Clear", {disabled: is_draft, title: "Clear all notes & SUBs from pattern"}, {do: "ne_clear_pattern"}))
   push(edit_btns, ui_btn_a("btn xs ne-add-sub-btn", "+ SUB", {title: "Create a SUB box around selected notes (or bar 1)"}, {do: "ne_sub_from_sel"}))
 
-  let toolbar = ui_el("div", "ne-toolbar", [
-    ui_el("div", "ne-tool-grp", [
+  let toolbar = ui_el("div", "ne-toolbar ds-mod-rail", [
+    ui_el("div", "ne-tool-grp ds-seg", [
       ui_btn_a(draw_cls, "✏ Draw", {title: "Draw tool (D): click to add, drag to stretch, drag notes to move"}, {do: "ne_set_tool", tool: "draw"}),
       ui_btn_a(sel_cls, "⬚ Select", {title: "Select tool (S): marquee-select & move multiple notes"}, {do: "ne_set_tool", tool: "select"}),
       ui_btn_a(sub_cls, "▤ SUB", {title: "SUB tool (B): draw nested loop-variant boxes"}, {do: "ne_set_tool", tool: "sub"})
     ]),
-    ui_el("div", "ne-edit-grp", edit_btns),
+    ui_el("div", "ne-edit-grp ds-cluster", edit_btns),
     ui_txt("span", "ne-hint", hint_txt)
   ])
 
@@ -406,7 +406,18 @@ def render_note_editor(song_d, st, ctx)
           let nvel = _ne_adj_val(nt, "v")
           let v_op = 0.48 + (nvel / 127) * 0.52
           let n_badges = _ne_note_badges(nt)
+          let n_lyr = ""
+          if nt.ph != none and nt.ph != ""
+            n_lyr = "/" + str(nt.ph) + "/"
+          else
+            if nt.w != none and nt.w != ""
+              n_lyr = str(nt.w)
+            end
+          end
           let note_kids = []
+          if not is_drums and n_lyr != ""
+            push(note_kids, ui_txt("span", "ne-note-lyr", n_lyr))
+          end
           if len(n_badges) > 0
             let b_str = ""
             for bs in n_badges as bi
@@ -432,6 +443,18 @@ def render_note_editor(song_d, st, ctx)
           if has(sel_arr, ni)
             ncls = ncls + " selected"
           end
+          let n_title = r.label + " · vel " + str(nvel)
+          if n_lyr != ""
+            n_title = n_title + " · \"" + n_lyr + "\""
+          end
+          n_title = n_title + " (drag to move, Shift-click multi-select, right-click or dbl-click delete)"
+          let n_on = {
+            dblclick: {do: "ne_del_note_idx", idx: ni, stop: true},
+            contextmenu: {do: "ne_del_note_idx", idx: ni, stop: true, prevent: true}
+          }
+          if adj_mode == "w" and not is_drums
+            n_on.click = {do: "ne_focus_note_lyric", idx: ni, stop: true}
+          end
           push(cell_kids, {
             t: "div",
             c: ncls,
@@ -441,11 +464,8 @@ def render_note_editor(song_d, st, ctx)
               background: col,
               opacity: ui_f2(v_op)
             },
-            a: {"data-note-idx": str(ni), title: r.label + " · vel " + str(nvel) + " (drag to move, Shift-click multi-select, right-click or dbl-click delete)"},
-            on: {
-              dblclick: {do: "ne_del_note_idx", idx: ni, stop: true},
-              contextmenu: {do: "ne_del_note_idx", idx: ni, stop: true, prevent: true}
-            },
+            a: {"data-note-idx": str(ni), title: n_title},
+            on: n_on,
             drag: {
               kind: "note_move",
               track: ed.track,
@@ -607,7 +627,7 @@ def render_note_editor(song_d, st, ctx)
     subs_dock = ui_el("div", "ne-subs-dock", dock_kids)
   end
 
-  # ---- PER-NOTE ADJUSTMENT LANE (Velocity, Probability, Timing, Ratchet, Release, Accent, Glide)
+  # ---- PER-NOTE ADJUSTMENT LANE (Velocity, Probability, Timing, Ratchet, Release, Accent, Glide, Lyrics)
   let adj_defs = [
     {id: "v", label: "Velocity", hi: "127", mid: "64", lo: "1"},
     {id: "p", label: "Probability", hi: "100%", mid: "50%", lo: "0%"},
@@ -617,6 +637,9 @@ def render_note_editor(song_d, st, ctx)
     {id: "a", label: "Accent", hi: "ON", mid: "", lo: "OFF"},
     {id: "g", label: "Glide", hi: "ON", mid: "", lo: "OFF"}
   ]
+  if not is_drums
+    push(adj_defs, {id: "w", label: "Lyrics", hi: "SYL", mid: "MEL", lo: "PH"})
+  end
   let cur_def = adj_defs[0]
   let adj_tabs = []
   for ad in adj_defs
@@ -630,135 +653,293 @@ def render_note_editor(song_d, st, ctx)
     }))
   end
 
-  let adj_toolbar = ui_el("div", "ne-adj-toolbar", [
-    ui_el("div", "ne-adj-tabs", adj_tabs),
-    ui_txt("span", "ne-adj-readout", cur_def.label + " · Drag bars or sweep across steps"),
-    ui_el("div", "ne-adj-tools", [
-      ui_btn_a("btn xs", "Flat", {disabled: is_draft, title: "Reset all notes to default " + cur_def.label}, {do: "ne_adj_preset", mode: adj_mode, kind: "flat"}),
-      ui_btn_a("btn xs", "Ramp ↗", {disabled: is_draft, title: "Ascending ramp across pattern"}, {do: "ne_adj_preset", mode: adj_mode, kind: "up"}),
-      ui_btn_a("btn xs", "Ramp ↘", {disabled: is_draft, title: "Descending ramp across pattern"}, {do: "ne_adj_preset", mode: adj_mode, kind: "down"}),
-      ui_btn_a("btn xs", "Humanize", {disabled: is_draft, title: "Subtle natural variation per note"}, {do: "ne_adj_preset", mode: adj_mode, kind: "humanize"})
+  let adj_dock = none
+  if adj_mode == "w" and not is_drums
+    let flow_draft = ""
+    if ctx.ne_lyr_flow_draft != none
+      flow_draft = str(ctx.ne_lyr_flow_draft)
+    end
+    let adj_toolbar = ui_el("div", "ne-adj-toolbar ne-lyr-toolbar ds-mod-rail", [
+      ui_el("div", "ne-adj-tabs ds-seg", adj_tabs),
+      ui_txt("span", "ne-adj-readout ne-lyr-hint", "word · syl- · - melisma · _ breath · /AA1/ ph · Space/Tab next"),
+      ui_el("div", "ne-adj-tools ne-lyr-tools", [
+        {
+          t: "input",
+          c: "ne-lyr-flow-inp",
+          a: {type: "text", placeholder: "Flow phrase (hal-le-lu-jah - _)…", "aria-label": "Flow lyrics onto notes", spellcheck: "false"},
+          v: flow_draft,
+          on: {input: {do: "ne_lyr_flow_edit"}, keydown: {do: "ne_lyr_flow_keydown"}}
+        },
+        ui_btn_a("btn xs primary", "Flow", {disabled: is_draft, title: "Split phrase into syllables and assign to notes from selection (or start)"}, {do: "ne_lyr_flow_apply"}),
+        ui_btn_a("btn xs", "-", {disabled: is_draft, title: "Set selected note(s) to melisma (carry previous vowel)"}, {do: "ne_lyr_set_sel", val: "-"}),
+        ui_btn_a("btn xs", "_", {disabled: is_draft, title: "Set selected note(s) to breath (rest & release)"}, {do: "ne_lyr_set_sel", val: "_"}),
+        ui_btn_a("btn xs danger", "Clear", {disabled: is_draft, title: "Clear lyrics from all notes in this pattern"}, {do: "ne_lyr_clear_pat"})
+      ])
     ])
-  ])
 
-  # Build step columns and per-note stems aligned 1:1 with the piano roll
-  let adj_cols = []
-  for s_i in range(steps)
-    let c_cls = "ne-adj-col"
-    if (s_i % 16) == 0
-      c_cls = "ne-adj-col bar"
-    else
-      if (s_i % 4) == 0
-        c_cls = "ne-adj-col beat"
-      end
-    end
-    push(adj_cols, ui_el_a("div", c_cls, {"data-step": str(s_i)}, []))
-  end
-
-  # Count notes per step so chord notes fan cleanly side-by-side
-  let step_counts = {}
-  let step_seen = {}
-  if not is_draft
-    for nt in pat.notes
-      if nt.s < steps
-        let sk = str(nt.s)
-        if has(step_counts, sk)
-          step_counts[sk] = step_counts[sk] + 1
-        else
-          step_counts[sk] = 1
+    let lyr_h = 104
+    let adj_cols = []
+    for s_i in range(steps)
+      let c_cls = "ne-adj-col"
+      if (s_i % 16) == 0
+        c_cls = "ne-adj-col bar"
+      else
+        if (s_i % 4) == 0
+          c_cls = "ne-adj-col beat"
         end
       end
+      push(adj_cols, ui_el_a("div", c_cls, {"data-step": str(s_i)}, []))
     end
-  end
 
-  let stems = []
-  let lane_h = 92
-  if not is_draft
-    for nt in pat.notes as ni
-      if nt.s < steps
-        let sk = str(nt.s)
-        let cnt = step_counts[sk]
-        let slot_i = 0
-        if has(step_seen, sk)
-          slot_i = step_seen[sk]
+    let lyr_ch = []
+    for ac in adj_cols
+      push(lyr_ch, ac)
+    end
+    let step_stack = {}
+    if not is_draft
+      # Order notes by step ascending, pitch descending so top chord voice sits on top (matching Model.cpp:781)
+      let order_idx = []
+      for nt in pat.notes as ni
+        if nt.s < steps
+          push(order_idx, {ni: ni, s: nt.s, n: nt.n, l: nt.l, w: nt.w, ph: nt.ph})
         end
-        step_seen[sk] = slot_i + 1
-        let val = _ne_adj_val(nt, adj_mode)
-        let norm = _ne_adj_norm(val, adj_mode)
-        let v_txt = _ne_adj_fmt(val, adj_mode)
-        let w_each = max(8, floor((step_w - 6) / max(1, cnt)))
-        let left_px = nt.s * step_w + 3 + slot_i * w_each
-
-        let stem_style = {left: str(left_px) + "px", width: str(w_each) + "px"}
-        let bar_h = max(4, round(norm * (lane_h - 18)))
-        let bar_style = {height: str(bar_h) + "px", background: col}
-        if adj_mode == "o"
-          let mid_y = round(lane_h / 2)
-          let mag = max(3, round((abs(val) / 50) * (mid_y - 10)))
-          if val >= 0
-            bar_style = {height: str(mag) + "px", bottom: str(mid_y) + "px", background: "#4ad295"}
+      end
+      # Simple insertion sort (SPL has no custom comparator sort)
+      let oi_len = len(order_idx)
+      for i in range(oi_len)
+        let j = i
+        while j > 0
+          let a = order_idx[j - 1]
+          let b = order_idx[j]
+          let swap = false
+          if b.s < a.s
+            swap = true
           else
-            bar_style = {height: str(mag) + "px", bottom: str(mid_y - mag) + "px", background: "#f08a46"}
+            if b.s == a.s and b.n > a.n
+              swap = true
+            end
           end
+          if swap
+            order_idx[j - 1] = b
+            order_idx[j] = a
+            j = j - 1
+          else
+            break
+          end
+        end
+      end
+
+      for item in order_idx
+        let sk = str(item.s)
+        let row_i = 0
+        if has(step_stack, sk)
+          row_i = step_stack[sk]
+        end
+        step_stack[sk] = row_i + 1
+        let dur_l = 1
+        if item.l != none and item.l > 0
+          dur_l = max(1, min(steps - item.s, item.l))
+        end
+        let p_pc = ((item.n % 12) + 12) % 12
+        let p_lbl = ctx.key_names[p_pc] + str(floor(item.n / 12) - 1)
+        let w_val = ""
+        let p_cls = "ne-lyr-pill"
+        if item.ph != none and item.ph != ""
+          w_val = "/" + str(item.ph) + "/"
+          p_cls = p_cls + " is-ph"
         else
-          bar_style = {height: str(bar_h) + "px", bottom: "0px", background: col}
+          if item.w != none and item.w != ""
+            w_val = str(item.w)
+            if w_val == "-"
+              p_cls = p_cls + " is-mel"
+            else
+              if w_val == "_"
+                p_cls = p_cls + " is-breath"
+              end
+            end
+          end
         end
-        let s_cls = "ne-adj-stem"
-        if (adj_mode == "a" or adj_mode == "g") and val == 0
-          s_cls = "ne-adj-stem off"
+        if has(sel_arr, item.ni)
+          p_cls = p_cls + " selected"
         end
-        push(stems, {
+        let pill_w = max(58, dur_l * step_w - 4)
+        let top_px = 4 + row_i * 25
+        let ph_hint = "ah"
+        if row_i > 0
+          ph_hint = "↑"
+        end
+        push(lyr_ch, {
           t: "div",
-          c: s_cls,
-          s: stem_style,
-          a: {
-            "data-note-idx": str(ni),
-            "data-step": str(nt.s),
-            "data-val": str(val),
-            title: cur_def.label + ": " + v_txt + " (step " + str(nt.s + 1) + ")"
-          },
+          c: p_cls,
+          s: {left: str(item.s * step_w + 2) + "px", top: str(top_px) + "px", width: str(pill_w) + "px"},
+          a: {"data-lyr-note": str(item.ni), title: p_lbl + " step " + str(item.s + 1) + " — type word, syl-, - melisma, _ breath, or /AA1/ phonemes (Space/Tab: next note)"},
           ch: [
-            ui_txt("span", "ne-adj-val", v_txt),
-            ui_el_s("div", "ne-adj-bar", bar_style, [])
+            ui_txt("span", "ne-lyr-pitch", p_lbl),
+            {
+              t: "input",
+              c: "ne-lyr-inp",
+              a: {type: "text", "data-lyr-inp": str(item.ni), "aria-label": "Lyric for " + p_lbl + " step " + str(item.s + 1), placeholder: ph_hint, spellcheck: "false"},
+              v: w_val,
+              on: {
+                change: {do: "ne_set_note_lyric", idx: item.ni},
+                keydown: {do: "ne_lyric_inp_keydown", idx: item.ni},
+                focus: {do: "ne_lyric_inp_focus", idx: item.ni}
+              }
+            }
           ]
         })
       end
     end
-  end
 
-  let canvas_ch = []
-  for ac in adj_cols
-    push(canvas_ch, ac)
-  end
-  if adj_mode == "o"
-    push(canvas_ch, ui_el("div", "ne-adj-midline", []))
-  end
-  for st_node in stems
-    push(canvas_ch, st_node)
-  end
-
-  let adj_canvas = {
-    t: "div",
-    c: "ne-adj-canvas",
-    s: {width: str(steps * step_w) + "px", height: str(lane_h) + "px"},
-    a: {"data-adj-mode": adj_mode},
-    drag: {kind: "note_adj", track: ed.track, pat: ed.pat, mode: adj_mode, steps: steps, step_w: step_w, lane_h: lane_h},
-    ch: canvas_ch
-  }
-
-  let adj_axis = ui_el("div", "ne-adj-axis", [
-    ui_txt("span", "ne-adj-tick", cur_def.hi),
-    ui_txt("span", "ne-adj-tick mid", cur_def.mid),
-    ui_txt("span", "ne-adj-tick", cur_def.lo)
-  ])
-
-  let adj_dock = ui_el("div", "ne-adj-dock", [
-    adj_toolbar,
-    ui_el("div", "ne-adj-lane-row", [
-      adj_axis,
-      ui_el("div", "ne-adj-scroll", [adj_canvas])
+    let lyr_canvas = {
+      t: "div",
+      c: "ne-adj-canvas ne-lyr-canvas",
+      s: {width: str(steps * step_w) + "px", height: str(lyr_h) + "px"},
+      ch: lyr_ch
+    }
+    let lyr_axis = ui_el("div", "ne-adj-axis", [
+      ui_txt("span", "ne-adj-tick", "NOTES"),
+      ui_txt("span", "ne-adj-tick mid", "SYL"),
+      ui_txt("span", "ne-adj-tick", "CHORD")
     ])
-  ])
+    adj_dock = ui_el("div", "ne-adj-dock is-lyrics", [
+      adj_toolbar,
+      ui_el("div", "ne-adj-lane-row is-lyrics", [
+        lyr_axis,
+        ui_el("div", "ne-adj-scroll", [lyr_canvas])
+      ])
+    ])
+  else
+    let adj_toolbar = ui_el("div", "ne-adj-toolbar ds-mod-rail", [
+      ui_el("div", "ne-adj-tabs ds-seg", adj_tabs),
+      ui_txt("span", "ne-adj-readout", cur_def.label + " · Drag bars or sweep across steps"),
+      ui_el("div", "ne-adj-tools", [
+        ui_btn_a("btn xs", "Flat", {disabled: is_draft, title: "Reset all notes to default " + cur_def.label}, {do: "ne_adj_preset", mode: adj_mode, kind: "flat"}),
+        ui_btn_a("btn xs", "Ramp ↗", {disabled: is_draft, title: "Ascending ramp across pattern"}, {do: "ne_adj_preset", mode: adj_mode, kind: "up"}),
+        ui_btn_a("btn xs", "Ramp ↘", {disabled: is_draft, title: "Descending ramp across pattern"}, {do: "ne_adj_preset", mode: adj_mode, kind: "down"}),
+        ui_btn_a("btn xs", "Humanize", {disabled: is_draft, title: "Subtle natural variation per note"}, {do: "ne_adj_preset", mode: adj_mode, kind: "humanize"})
+      ])
+    ])
+
+    # Build step columns and per-note stems aligned 1:1 with the piano roll
+    let adj_cols = []
+    for s_i in range(steps)
+      let c_cls = "ne-adj-col"
+      if (s_i % 16) == 0
+        c_cls = "ne-adj-col bar"
+      else
+        if (s_i % 4) == 0
+          c_cls = "ne-adj-col beat"
+        end
+      end
+      push(adj_cols, ui_el_a("div", c_cls, {"data-step": str(s_i)}, []))
+    end
+
+    # Count notes per step so chord notes fan cleanly side-by-side
+    let step_counts = {}
+    let step_seen = {}
+    if not is_draft
+      for nt in pat.notes
+        if nt.s < steps
+          let sk = str(nt.s)
+          if has(step_counts, sk)
+            step_counts[sk] = step_counts[sk] + 1
+          else
+            step_counts[sk] = 1
+          end
+        end
+      end
+    end
+
+    let stems = []
+    let lane_h = 92
+    if not is_draft
+      for nt in pat.notes as ni
+        if nt.s < steps
+          let sk = str(nt.s)
+          let cnt = step_counts[sk]
+          let slot_i = 0
+          if has(step_seen, sk)
+            slot_i = step_seen[sk]
+          end
+          step_seen[sk] = slot_i + 1
+          let val = _ne_adj_val(nt, adj_mode)
+          let norm = _ne_adj_norm(val, adj_mode)
+          let v_txt = _ne_adj_fmt(val, adj_mode)
+          let w_each = max(8, floor((step_w - 6) / max(1, cnt)))
+          let left_px = nt.s * step_w + 3 + slot_i * w_each
+
+          let stem_style = {left: str(left_px) + "px", width: str(w_each) + "px"}
+          let bar_h = max(4, round(norm * (lane_h - 18)))
+          let bar_style = {height: str(bar_h) + "px", background: col}
+          if adj_mode == "o"
+            let mid_y = round(lane_h / 2)
+            let mag = max(3, round((abs(val) / 50) * (mid_y - 10)))
+            if val >= 0
+              bar_style = {height: str(mag) + "px", bottom: str(mid_y) + "px", background: "#4ad295"}
+            else
+              bar_style = {height: str(mag) + "px", bottom: str(mid_y - mag) + "px", background: "#f08a46"}
+            end
+          else
+            bar_style = {height: str(bar_h) + "px", bottom: "0px", background: col}
+          end
+          let s_cls = "ne-adj-stem"
+          if (adj_mode == "a" or adj_mode == "g") and val == 0
+            s_cls = "ne-adj-stem off"
+          end
+          push(stems, {
+            t: "div",
+            c: s_cls,
+            s: stem_style,
+            a: {
+              "data-note-idx": str(ni),
+              "data-step": str(nt.s),
+              "data-val": str(val),
+              title: cur_def.label + ": " + v_txt + " (step " + str(nt.s + 1) + ")"
+            },
+            ch: [
+              ui_txt("span", "ne-adj-val", v_txt),
+              ui_el_s("div", "ne-adj-bar", bar_style, [])
+            ]
+          })
+        end
+      end
+    end
+
+    let canvas_ch = []
+    for ac in adj_cols
+      push(canvas_ch, ac)
+    end
+    if adj_mode == "o"
+      push(canvas_ch, ui_el("div", "ne-adj-midline", []))
+    end
+    for st_node in stems
+      push(canvas_ch, st_node)
+    end
+
+    let adj_canvas = {
+      t: "div",
+      c: "ne-adj-canvas",
+      s: {width: str(steps * step_w) + "px", height: str(lane_h) + "px"},
+      a: {"data-adj-mode": adj_mode},
+      drag: {kind: "note_adj", track: ed.track, pat: ed.pat, mode: adj_mode, steps: steps, step_w: step_w, lane_h: lane_h},
+      ch: canvas_ch
+    }
+
+    let adj_axis = ui_el("div", "ne-adj-axis", [
+      ui_txt("span", "ne-adj-tick", cur_def.hi),
+      ui_txt("span", "ne-adj-tick mid", cur_def.mid),
+      ui_txt("span", "ne-adj-tick", cur_def.lo)
+    ])
+
+    adj_dock = ui_el("div", "ne-adj-dock", [
+      adj_toolbar,
+      ui_el("div", "ne-adj-lane-row", [
+        adj_axis,
+        ui_el("div", "ne-adj-scroll ds-oled", [adj_canvas])
+      ])
+    ])
+  end
 
   let modal_kids = [
     head,

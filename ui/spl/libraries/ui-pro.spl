@@ -178,22 +178,15 @@ def render_pro_modal(song_d, st, ctx)
     play_txt = "Stop"
   end
 
-  let mode_sw = ui_el("div", "pro-mode-sw", [
+  let mode_sw = ui_el("div", "pro-mode-sw ds-seg", [
     ui_btn("pro-sw-btn", "Quick", {do: "switch_to_quick_guide"}),
     ui_btn("pro-sw-btn active", "Pro (Motif)", {do: "noop"})
   ])
 
-  let head = ui_el("div", "cof-head", [
-    ui_el("div", "cof-head-left", [
-      ui_txt("span", "cof-title", "Pro Composer · " + str(p.genre)),
-      ui_txt("span", "spl-badge", "SPL"),
-      mode_sw
-    ]),
-    ui_el("div", "cof-head-right", [
-      ui_btn(play_cls, play_txt, {do: "pro_toggle_play"}),
-      ui_btn_a("btn sm", "×", {title: "Cancel and restore previous song"}, {do: "pro_close", keep: false})
-    ])
-  ])
+  let head = ds_modal_head("Pro Composer · " + str(p.genre), "SPL", "", [
+    ui_btn(play_cls, play_txt, {do: "pro_toggle_play"}),
+    ui_btn_a("btn sm", "×", {title: "Cancel and restore previous song"}, {do: "pro_close", keep: false})
+  ], [mode_sw])
 
   let step_pills = []
   for sd in steps as i
@@ -240,7 +233,7 @@ def render_pro_modal(song_d, st, ctx)
     }
     let g_opts = []
     for item in ctx.genre_options
-      push(g_opts, {v: item.name, label: item.label})
+      push(g_opts, {v: item.name, label: item.label, cat: item.cat, sub: item.sub})
     end
     push(body_kids, ui_el("div", "cmp-genre-bar", [
       search_in,
