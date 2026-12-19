@@ -167,16 +167,18 @@ struct Engine::Voice {
     float dacL = 0, dacR = 0;          // the word clock's held sample (RATE)
     float dacX[2] = {}, dacY[2] = {};  // the last input, and the last output waiting for its step's correction
     float outv[4] = {};      // operator outputs, kept between samples (FEEDBACK LOOP reads D's last)
+    float n9Prev[4] = {}, n9Env[4] = {}; // Neural9 12-point cross-patch 1-sample memory & fast 4ms envelope
+    float vecXCur = 0.5f, vecYCur = 0.5f; // Neural9 equal-power XY morph slew state
     float lad[2][4] = {};    // the 24 dB ladder, per channel
     // speech
     bool spOn = false, released = false, spDone = false;
-    Seg segs[eng::maxSegs];
+    Seg* segs = nullptr; // lazily owned by Engine::segsOwned (saves ~18 MB & keeps Voice trivially copyable!)
     int nsegs = 0, hold = -1;
     // each VOICE operator a section of the choir (spec 21): its own singers, under its own controls (COARSE, ENGINE,
     // the voice type...), choirs[k] the operator k's; choirOp the first VOICE operator (the screen's singer, the word)
-    Choir choirs[numOps];
+    Choir* choirs[numOps] = {}; // lazily owned by Engine::choirOwned (saves ~389 MB & keeps Voice trivially copyable!)
     int choirOp = -1;
-    Choir& choir() { return choirs[choirOp < 0 ? 0 : choirOp]; }
+    Choir* choir() { return choirs[choirOp < 0 ? 0 : choirOp]; }
     double res[24] = {};
     int stack[16] = {};
     int nstack = 0;

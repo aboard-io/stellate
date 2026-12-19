@@ -124,7 +124,7 @@
   "AIRY": { "about": "dream pop, shoegaze, chill-out: a high, breathy, airy voice, doubled into the wash",
     "range": [57, 77], "op": { "voiceType": 3, "breath": 55, "cons": 55, "vowel": 10 }, "speech": { "vib": 15 },
     "solo": { "choir": 2, "harmony": 0 },
-    "sing":{ "len": 14.8, "rd": 1.8, "effort": 25, "singRing":15, "vibRate": 5.2, "scoop": 15, "legato": 85, "diction": 30, "blend": 80, "stage": 70 ,"style":2} },
+    "sing":{ "len": 14.8, "rd": 1.8, "effort": 25, "singRing":15, "vibRate": 5.2, "scoop": 8, "overshoot": 12, "legato": 35, "diction": 30, "blend": 80, "stage": 70 ,"style":2} },
   "SMOKY": { "about": "trip hop and noir: a low, close, smoky alto",
     "range": [52, 72], "op": { "voiceType": 2, "breath": 40, "cons": 70, "vowel": -15 }, "speech": { "vib": 25 },
     "sing":{ "len": 16, "rd": 1.4, "effort": 35, "singRing":15, "fry": 15, "vibRate": 5, "vibDelay": 500, "scoop": 35, "legato": 75 ,"style":2} },

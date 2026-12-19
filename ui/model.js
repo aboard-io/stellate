@@ -359,6 +359,7 @@ M.DESTS = (() => {
   V('FM AMOUNT', 'VOICE', 'lin', 0, 2, 6, 0, 'FM'); V('TABLE X', 'VOICE', 'lin', 0, 127, 5, 0, 'TABLE'); V('TABLE Y', 'VOICE', 'lin', 0, 127, 21, 0, 'CUBE');
   V('TABLE Z', 'VOICE', 'lin', 0, 127, 22, 0, 'CUBE'); V('PULSE WIDTH', 'VOICE', 'lin', -50, 50, 18, 0, 'PULSE'); V('SAMPLE START', 'VOICE', 'lin', 0, 1, 15, 0, 'SAMPLE');
   V('VOWEL', 'VOICE', 'lin', -1, 1, 19, 0, 'VOICE'); V('VOICE PAN', 'VOICE', 'lin', -1, 1, 11, 0, ''); V('VOICE VOLUME', 'VOICE', 'lin', 0, 2, 12, 0, '');
+  V('VEC X', 'VOICE', 'lin', -100, 100, 29, 0, ''); V('VEC Y', 'VOICE', 'lin', -100, 100, 30, 0, '');
   V('GLIDE', 'VOICE', 'log', 0, 5000, 0, 0, 'GLIDE'); V('WIDTH', 'VOICE', 'lin', 0, 100, 0, 0, 'UNISON'); V('ACCENT', 'VOICE', 'lin', 0, 100, 0, 0, 'ACCENT'); V('SLOP', 'VOICE', 'lin', 0, 100, 0, 0, '');
   V('CUTOFF', 'FILTER', 'lin', 0, 127, 2, 0, ''); V('RESONANCE', 'FILTER', 'lin', 0, 127, 3, 0, ''); V('DRIVE', 'FILTER', 'lin', 0, 127, 4, 0, '');
   V('ENV', 'FILTER', 'lin', -127, 127, 0, 0, ''); V('KEYTRACK', 'FILTER', 'lin', 0, 100, 0, 0, ''); V('GRIT', 'FILTER', 'lin', 0, 127, 0, 1, '');
@@ -739,12 +740,12 @@ M.FX_PICTURE_BY = { ECHO: 'PING-PONG' };
 /** @type {InsertType} */ (M.INSERT_TYPES.find(x => x.name === 'COMPRESSOR')).keyed = true; // (section 35: a KEY: another track, a pad, a high-pass)
 M.MAX_INSERTS = 3;
 // ---- the MXA-88 desk (section 35): two GROUP buses; a kit pad's strip (one insert, no CHOPPER: no ring for it)
-M.MAX_GROUPS = 2;
+M.MAX_GROUPS = 4;
 M.PAD_STRIP_DEFAULTS = () => ({ level: 100, pan: 0, sends: [0, 0, 0], sendPre: [0, 0, 0], insert: null, eq: null });
 // a pad's strip as it came (none, or every value at its default): the pad plays into its track as it always did
 M.padStripPass = s => !s || ((s.level == null || s.level === 100) && !s.pan && !(s.sends || []).some(x => x) && (!s.insert || s.insert.type === 'OFF') && M.eqFlat(s.eq));
 M.eqFlat = e => !e || e.on === 0 || ((e.low == null || e.low === 64) && (e.mid == null || e.mid === 64) && (e.high == null || e.high === 64) && !(/** @type {number} */ (e.cut) > 0));
-M.GROUP_DEFAULTS = k => ({ name: 'GROUP ' + (k + 1), level: 80, pan: 0, sends: [0, 0, 0], sendPre: [0, 0, 0], mute: 0, solo: 0, inserts: [] });
+M.GROUP_DEFAULTS = k => ({ name: 'SUB ' + (k + 1), level: 80, pan: 0, out: 0, fbLoop: 0, sends: [0, 0, 0], sendPre: [0, 0, 0], mute: 0, solo: 0, inserts: [] });
 M.insert = o => { const t = M.INSERT_TYPES.find(x => x.name === ((o && o.type) || 'OFF')) || M.INSERT_TYPES[0];
   return Object.assign({ type: t.name, p: t.params.length ? t.params.map(q => q.def) : [50, 50, 50, 50], steps: 0xFFFF, mix: t.mix != null ? t.mix : 100, mode: 0, on: 1 }, o); };
 // a track's single `insert` (songs before inserts were a list) as `inserts`: [it], or [] when it is OFF; in place
@@ -868,9 +869,9 @@ M.eqLowHz = v => eqLog(v, 20, 100, 500, 64); M.eqMidHz = v => eqLog(v, 200, 1000
 // appended (section 35): each GROUP's LEVEL, PAN, SEND A..C, then the master EQ's LOW, MID, MID FREQ, HIGH
 M.GROUP_PARAMS = [{ id: 'level', name: 'LEVEL', min: 0, max: 100, def: 80, at: ['level'] }, { id: 'pan', name: 'PAN', min: -100, max: 100, def: 0, at: ['pan'] },
   { id: 'sendA', name: 'SEND A', min: 0, max: 100, def: 0, at: ['sends', 0] }, { id: 'sendB', name: 'SEND B', min: 0, max: 100, def: 0, at: ['sends', 1] }, { id: 'sendC', name: 'SEND C', min: 0, max: 100, def: 0, at: ['sends', 2] }];
-for (let g = 0; g < 2; ++g) M.GROUP_PARAMS.forEach(q => M.PARAMS.push({ id: 'g' + (g + 1) + '_' + q.id, name: 'GROUP ' + (g + 1) + ' ' + q.name, min: q.min, max: q.max, def: q.def, group: g, at: ['groups', g].concat(q.at) }));
+for (let g = 0; g < M.MAX_GROUPS; ++g) M.GROUP_PARAMS.forEach(q => M.PARAMS.push({ id: 'g' + (g + 1) + '_' + q.id, name: 'GROUP ' + (g + 1) + ' ' + q.name, min: q.min, max: q.max, def: q.def, group: g, at: ['groups', g].concat(q.at) }));
 M.EQ_PARAMS.forEach(q => M.PARAMS.push({ id: 'masterEq' + q.id.slice(2), name: 'MASTER ' + q.name, min: 0, max: 127, def: q.def, at: ['mix', 'eq', q.key] }));
-M.NUM_PARAMS = M.PARAMS.length; // 143: 97, then 8 x 4 EQ, 2 x 5 GROUP, 4 MASTER EQ
+M.NUM_PARAMS = M.PARAMS.length; // 153: 97, then 8 x 4 EQ, 4 x 5 GROUP, 4 MASTER EQ
 for (let t = 0; t < M.MAX_TRACKS; ++t) M.PARAMS.push({ id: 't' + (t + 1) + '_mute', name: 'T' + (t + 1) + ' MUTE', min: 0, max: 1, def: 0, track: t, at: ['mute'], perform: true });
 // by id ('t3_cutoff', 'master'), or by track and key as the perform page names them (t -1: the master's)
 /** @type {Record<string, string>} */

@@ -86,6 +86,7 @@ function build(M) {
     // BUILT (docs/INSTRUMENT.md 11): the user's own instrument, its description as design.instrument gave it (the engine
     // checks it, Instrument.h); none: the shipped one its wave picks
     inst: nul(obj({}, { open: true })),
+    out: int(0, M.MAX_GROUPS || 4, 0), // Per-Instance Split Routing: 0=parent track, 1..4=SUB 1–4
   });
   // the music driver (section 24): a row lasts t ticks; c 0 a value, 1 LOOP to row v, 2 END; m, v, f, r by the table
   // (ARP: m 0 semitones, 1 a note; WAVE: v the wave or -1, f SYNC 1 RING 2 TEST 4 MUTE 8; PULSE and FILTER: m 0 SET, 1 ADD a tick; r resonance)
@@ -146,6 +147,7 @@ function build(M) {
     chip: nul(S.chip), // ---- CHIP (section 63): none, or its macros and voices
     paths: arr(S.path, 0, 4), // (docs/CUBE.md part two) its paths, sources PATH n X Y Z
     strip: nul(S.padStrip), // ---- the MXA-88 desk: a kit pad's strip (section 35)
+    n9Mat: arr(arr(num(-100, 100, 0), 4, 4), 0, 12), // Neural9 12-point inter-voice patch matrix: [src, dst, mode, amt]
   });
   // the words (spec 21.x): w the syllable a note sings ("hal-" goes on into the next, "-" carries the vowel on, "_" a breath),
   // ph its own phonemes (ARPAbet), cl how many ms before the beat its consonants start (-1: as long as they are)
@@ -189,14 +191,15 @@ function build(M) {
     // ---- the MXA-88 desk (section 35): where the strip goes (0 the master, n GROUP n), the sends taken before the fader,
     // the polarity inverted
     lossSends: arr(num(0, 100, 0), 4, 4),
-    out: int(0, M.MAX_GROUPS || 2, 0), sendPre: arr(bit(0), 3, 3), phase: bit(0),
+    out: int(0, M.MAX_GROUPS || 4, 0), sendPre: arr(bit(0), 3, 3), phase: bit(0),
+    vecOn: bit(0), vecX: num(0, 100, 50), vecY: num(0, 100, 50), vecOrbit: int(0, 3, 0),
     vid: int(0, 4, 0), // the VSE-88 channel this track's notes play (43.4; 0: none)
     // an AUDIO track's clips (section 44.1): a take (media, by id) placed at a sixteenth, trimmed, looped, faded
     clips: arr(obj({ media: int(1, 0x7FFFFFFF, 1), at: num(0, 1 << 20, 0), from: int(0, 0x7FFFFFFF, 0), len: int(0, 0x7FFFFFFF, 0), loops: int(1, 64, 1),
       fadeIn: int(0, 0x7FFFFFFF, 0), fadeOut: int(0, 0x7FFFFFFF, 0), gain: num(-60, 24, 0), lock: bit(1), bpm: num(20, 300, 120) }, { req: ['media'] }), 0, 256),
   }, { req: ['name', 'mode', 'patterns'] });
   // ---- the MXA-88 desk (section 35): a GROUP bus, a strip of its own: inserts, EQ, level, pan, sends, mute, solo
-  S.group = obj({ name: str(16, 'GROUP'), level: num(0, 100, 80), pan: num(-100, 100, 0), sends: arr(num(0, 100, 0), 3, 3), sendPre: arr(bit(0), 3, 3),
+  S.group = obj({ name: str(16, 'GROUP'), level: num(0, 100, 80), pan: num(-100, 100, 0), out: int(0, M.MAX_GROUPS || 4, 0), fbLoop: int(0, 100, 0), sends: arr(num(0, 100, 0), 3, 3), sendPre: arr(bit(0), 3, 3),
     mute: bit(0), solo: bit(0), inserts: arr(insert, 0, 3), eq: eqS }, { req: ['name'] });
   // a track's padMute, padSolo: a DRUMS track's pads muted and soloed live (bit n: pad n; a solo plays only its pads)
   // a scene: which pattern each track plays (-1: it rests), and the pads it drops on each drum track (padMute); a section: a scene placed in the song for some bars
@@ -302,7 +305,7 @@ function build(M) {
     pron: obj({}, { open: true }), // the song's own pronunciations: a word to ARPAbet ({ read: 'R IY1 D' })
     sampleLoops: obj({}, { open: true }), importEra: int(0, 4, 0), // (62.5) library loops moved for this song (a name to [start, end]); the ERA an imported sample takes (0 none)
     fold: nul(any(null)), // what the fold-down did to a song of more than eight tracks (section 22; ui/os/doc/fold.js)
-    machine: obj({ expanded: bit(0), gm: bit(0), archive: bit(0), dac: oneOf(['PERIOD', 'CLEAN', '8-BIT'], 'CLEAN'), dsp: oneOf(['B', 'C'], 'B'), led: bit(0) }), // dsp: the DSP-88's revision (3.1; missing: B, as an older song sounded) // the machine the song asks for: the EXPANDED card (section 22); the converter, PERIOD (the ISD-88's own) or CLEAN (a hi-fi card, section 20)
+    machine: obj({ expanded: int(0, 2, 0), gm: bit(0), archive: bit(0), dac: oneOf(['PERIOD', 'CLEAN', '8-BIT'], 'CLEAN'), dsp: oneOf(['B', 'C'], 'B'), led: bit(0) }), // expanded: 0=Period 256, 1=Expanded 512, 2=Ultra 2048
     // MXA-88 (src/stellate88/Mix.h, Master.h): the master section; every field optional (an old arbiter is ignored)
     mix: obj({ gain: num(-24, 24, 0), monoBass: bit(1), monoHz: num(40, 300, 120), comp: bit(1), glue: num(0, 100, 30),
       tape: num(0, 100, 20), limiter: bit(1), ceiling: num(-12, 0, -1), bits: int(4, 16, 16), dither: bit(1),

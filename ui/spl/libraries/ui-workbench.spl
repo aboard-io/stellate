@@ -1,0 +1,346 @@
+# UI-WORKBENCH: Unified Stellate 88 Studio Workbench.
+# Consolidates the interactive SPL REPL, hierarchical System Browser (with live hot-reload),
+# Macro Recorder, 256-Color Paint & 3D DVE Canvas, 50 Hz Driver Table & Modular Racks,
+# and Interactive Play Labs (Solar System, Sound Garden, Bandstand, Karaoke Coach)
+# in ONE cohesive Studio workspace built from ui-studio.spl components.
+use "ui-kit"
+
+def _wb_repl_tab(st, ctx)
+  let log = ctx.repl_log ?? []
+  let rows = []
+  for entry in log
+    let kind = entry.k ?? "out"
+    let pfx = kind == "in" ? "›" : (kind == "err" ? "✕" : "·")
+    push(rows, {
+      t: "div",
+      c: "wb-repl-line k-" + kind,
+      ch: [
+        {t: "span", c: "wb-repl-pfx", txt: pfx},
+        {t: "span", c: "wb-repl-txt", txt: str(entry.txt ?? "")}
+      ]
+    })
+  end
+  let body_log = ds_empty("SPL Console Ready", "Type help, ls, play, bpm 128, key C, add 60, stats, or any SPL expression (elif, ??, ?., map, filter…).", none)
+  if len(rows) > 0
+    body_log = ui_el_a("div", "wb-repl-log ds-oled", {id: "wb-repl-log"}, rows)
+  end
+  let quick = [
+    {label: "help", cmd: "help"},
+    {label: "ls", cmd: "ls"},
+    {label: "stats", cmd: "stats"},
+    {label: "play", cmd: "play"},
+    {label: "stop", cmd: "stop"},
+    {label: "bpm 124", cmd: "bpm 124"},
+    {label: "add 60", cmd: "add 60"},
+    {label: "map demo", cmd: "say map([1,2,3], str)"},
+    {label: "clear", cmd: "clear"}
+  ]
+  let q_btns = []
+  for qc in quick
+    push(q_btns, ui_btn_a("btn xs", qc.label, {title: "Run: " + qc.cmd}, {do: "wb_repl_quick", cmd: qc.cmd}))
+  end
+  let inp_val = st.wb_repl_inp ?? ""
+  return [
+    ui_el("div", "hub-subbar", [
+      ui_el("div", "wb-quick-strip", q_btns),
+      ui_btn_a("btn xs", "Clear Log", {}, {do: "wb_repl_clear"})
+    ]),
+    body_log,
+    ui_el("div", "wb-repl-bar ds-oled", [
+      ds_badge("SPL ›", "cyan"),
+      {
+        t: "input",
+        c: "wb-repl-inp",
+        a: {type: "text", id: "wb-repl-inp", placeholder: "Enter SPL code or console command (help, ls, play, bpm 132, add 64)…", "aria-label": "SPL REPL command input", spellcheck: "false"},
+        v: inp_val,
+        on: {input: {do: "wb_repl_input"}, keydown: {do: "wb_repl_keydown"}}
+      },
+      ui_btn_a("btn sm primary", "Run ↵", {title: "Execute line in persistent S88Spl.session"}, {do: "wb_repl_run"})
+    ])
+  ]
+end
+
+def _wb_browser_tab(st, ctx)
+  let cat = st.wb_cat ?? "ui"
+  let cats = [
+    {id: "ui", label: "UI Libraries", count: "20"},
+    {id: "music", label: "Music & Theory", count: "12"},
+    {id: "micro", label: "Custom FX", count: "41"},
+    {id: "studios", label: "Studios", count: "50"},
+    {id: "racks", label: "Racks", count: "24"},
+    {id: "pictures", label: "Video Scenes", count: "47"},
+    {id: "wipes", label: "Wipes", count: "63"},
+    {id: "manual", label: "Manual", count: "24"}
+  ]
+  let items = ctx.wb_items ?? []
+  let sel_id = st.wb_sel_id ?? ""
+  let q = lower(st.wb_query ?? "")
+  let list_rows = []
+  for it in items
+    let hay = lower(str(it.name ?? "") + " " + str(it.id ?? ""))
+    if q == "" or contains(hay, q)
+      let is_act = str(it.id) == str(sel_id)
+      push(list_rows, ds_list_row(
+        it.name ?? it.id,
+        it.sub ?? "",
+        none,
+        [],
+        is_act,
+        {do: "wb_select_item", id: it.id, path: it.path, name: it.name ?? it.id, kind: it.kind ?? cat}
+      ))
+    end
+  end
+  let syms = ctx.wb_symbols ?? []
+  let sym_nodes = []
+  for sm in syms
+    push(sym_nodes, ds_badge(str(sm), "dim"))
+  end
+  let can_reload = cat == "ui" or cat == "music"
+  let code_val = ctx.wb_code ?? ""
+  let msg = ctx.wb_msg ?? ""
+  let err = ctx.wb_err ?? ""
+  let status_bar = ds_badge(str(len(list_rows)) + " items", "cyan")
+  if err != ""
+    status_bar = ds_badge("✕ " + err, "coral")
+  elif msg != ""
+    status_bar = ds_badge("✓ " + msg, "emerald")
+  end
+
+  return [
+    ui_el("div", "wb-sys-grid", [
+      ui_el("div", "wb-sys-col ds-mod ds-fam-cyan", [
+        ui_txt("div", "wb-col-hdr", "SYSTEM"),
+        ui_el("div", "wb-cat-list", _wb_cat_btns(cats, cat))
+      ]),
+      ui_el("div", "wb-sys-col ds-mod", [
+        ui_el("div", "wb-col-hdr-row", [
+          ui_txt("span", "wb-col-hdr", "ITEMS"),
+          ds_search("Filter…", st.wb_query ?? "", "wb_search", "Filter system browser items")
+        ]),
+        ui_el("div", "wb-item-list", list_rows)
+      ]),
+      ui_el("div", "wb-sys-editor ds-mod ds-fam-amber", [
+        ui_el("div", "wb-col-hdr-row", [
+          ui_txt("span", "wb-col-hdr", st.wb_sel_name ?? "SELECT AN ITEM"),
+          ui_el("div", "cof-pair", [
+            status_bar,
+            can_reload ? ui_btn_a("btn xs primary", "Live Reload", {title: "Hot-reload this SPL library into the running UI"}, {do: "wb_reload_lib"}) : ui_btn_a("btn xs", "Send to REPL", {title: "Run snippet or inspect in REPL"}, {do: "wb_send_to_repl"}),
+            ui_btn_a("btn xs", "Copy", {title: "Copy source to clipboard"}, {do: "wb_copy_code"})
+          ])
+        ]),
+        len(sym_nodes) > 0 ? ui_el("div", "wb-sym-strip", sym_nodes) : none,
+        {
+          t: "textarea",
+          c: "wb-code-area ds-oled",
+          a: {id: "wb-code-area", spellcheck: "false", "aria-label": "System Browser source editor"},
+          v: code_val,
+          on: {input: {do: "wb_code_input"}}
+        }
+      ])
+    ])
+  ]
+end
+
+def _wb_cat_btns(cats, active_cat)
+  let out = []
+  for ct in cats
+    let is_act = str(ct.id) == str(active_cat)
+    push(out, ui_btn_a(is_act ? "wb-cat-btn active" : "wb-cat-btn", str(ct.label) + " (" + str(ct.count) + ")", {}, {do: "wb_set_cat", cat: ct.id}))
+  end
+  return out
+end
+
+def _wb_macros_tab(st, ctx)
+  let rec = ctx.macro_rec == true
+  let steps = ctx.macro_steps ?? []
+  let script = ctx.macro_script ?? "# Press Record, tweak controls, then stop to generate a reusable SPL macro function.\ndef my_macro()\nend"
+  let row_nodes = []
+  for ms in steps as i
+    push(row_nodes, ds_list_row(str(i + 1) + ". " + str(ms.label ?? ms.do), str(ms.detail ?? ""), ds_badge(str(ms.do), "cyan"), [], false, none))
+  end
+  return [
+    ui_el("div", "hub-subbar", [
+      ui_el("div", "cof-pair", [
+        ui_btn_a(rec ? "btn sm danger active" : "btn sm primary", rec ? "■ Stop Recording" : "● Record Actions", {}, {do: "wb_macro_toggle"}),
+        ui_btn_a("btn sm", "Run in REPL", {}, {do: "wb_macro_run"}),
+        ui_btn_a("btn sm", "Clear", {}, {do: "wb_macro_clear"})
+      ]),
+      ds_badge(rec ? "RECORDING" : (str(len(steps)) + " steps"), rec ? "coral" : "cyan")
+    ]),
+    ui_el("div", "wb-two-col", [
+      ds_module("wb-panel", "cyan", "CAPTURED STEPS", {tag: "LOG", tone: "cyan"}, [
+        len(row_nodes) > 0 ? ui_el("div", "wb-item-list", row_nodes) : ds_empty("No macro steps yet", "Click Record Actions and tweak knobs, mix levels, or transport controls.", none)
+      ]),
+      ds_module("wb-panel", "amber", "GENERATED SPL FUNCTION", {tag: "SPL", tone: "amber"}, [
+        {t: "pre", c: "hub-doc-pre ds-oled", txt: script}
+      ])
+    ])
+  ]
+end
+
+def _wb_paint_tab(st, ctx)
+  let tool = st.wb_paint_tool ?? "draw"
+  let col = st.wb_paint_col ?? "#38d9ff"
+  let rx = st.wb_dve_rx ?? 0
+  let ry = st.wb_dve_ry ?? 0
+  let rz = st.wb_dve_rz ?? 0
+  let pals = ["#38d9ff", "#ffba33", "#fb7185", "#34d399", "#a78bfa", "#ffffff", "#f97316", "#0b0f18"]
+  let sw_btns = []
+  for pc in pals
+    let b = {t: "button", c: pc == col ? "wb-swatch active" : "wb-swatch", s: {background: pc}, a: {type: "button", title: "Color " + pc}, on: {click: {do: "wb_paint_col", col: pc}}}
+    push(sw_btns, b)
+  end
+  return [
+    ui_el("div", "hub-subbar", [
+      ui_el("div", "cof-pair", [
+        ui_btn_a(tool == "draw" ? "btn xs primary" : "btn xs", "✏ Draw", {}, {do: "wb_paint_tool", tool: "draw"}),
+        ui_btn_a(tool == "mirror" ? "btn xs primary" : "btn xs", "◐ Mirror", {}, {do: "wb_paint_tool", tool: "mirror"}),
+        ui_btn_a(tool == "erase" ? "btn xs primary" : "btn xs", "⌫ Erase", {}, {do: "wb_paint_tool", tool: "erase"}),
+        ui_btn_a("btn xs", "Fill BG", {}, {do: "wb_paint_clear", fill: true}),
+        ui_btn_a("btn xs danger", "Clear", {}, {do: "wb_paint_clear", fill: false})
+      ]),
+      ui_el("div", "wb-swatches", sw_btns),
+      ui_btn_a("btn sm primary", "Send to Video Layer →", {title: "Stamp this pixel canvas onto the active Video Editor scene"}, {do: "wb_paint_to_video"})
+    ]),
+    ui_el("div", "wb-two-col", [
+      ds_oled("wb-paint-stage", [
+        {t: "canvas", c: "wb-paint-cvs", a: {id: "wb-paint-cvs", width: "320", height: "200"}}
+      ]),
+      ds_module("wb-panel", "violet", "3D DVE PERSPECTIVE", {tag: "DVE", tone: "violet"}, [
+        ds_param_grid([
+          {label: "ROT X", min: -60, max: 60, val: rx, col: "#38d9ff", unit: "°", def: 0, act: {do: "wb_dve_set", axis: "rx", quiet: true}},
+          {label: "ROT Y", min: -60, max: 60, val: ry, col: "#a78bfa", unit: "°", def: 0, act: {do: "wb_dve_set", axis: "ry", quiet: true}},
+          {label: "ROT Z", min: -180, max: 180, val: rz, col: "#ffba33", unit: "°", def: 0, act: {do: "wb_dve_set", axis: "rz", quiet: true}}
+        ], "wb-dve-isls"),
+        ui_el("div", "wb-dve-preview-box ds-oled", [
+          ui_el_s("div", "wb-dve-card", {transform: "perspective(420px) rotateX(" + str(rx) + "deg) rotateY(" + str(ry) + "deg) rotateZ(" + str(rz) + "deg)"}, [
+            ui_txt("span", "wb-dve-lbl", "STELLATE 88 DVE")
+          ])
+        ]),
+        ui_btn_a("btn xs", "Reset Angles", {}, {do: "wb_dve_reset"})
+      ])
+    ])
+  ]
+end
+
+def _wb_driver_tab(song_d, st, ctx)
+  let drv = ctx.driver ?? {speed: 50, arp: [0, 4, 7, 12], duty: [50, 25, 50, 75]}
+  let spd = drv.speed ?? 50
+  let arp = drv.arp ?? [0, 4, 7, 12]
+  let arp_btns = []
+  for av in arp as ai
+    push(arp_btns, ui_infoslider("S" + str(ai + 1), -12, 24, 1, av, (av >= 0 ? "+" : "") + str(round(av)) + "st", {do: "wb_drv_arp", idx: ai, quiet: true}, {col: "#ffba33", unit: "st", def: 0, cls: "compact"}))
+  end
+  let racks = [
+    {id: "east", name: "East Coast Mono", desc: "Saw → 24dB Ladder Filter → VCA + ADSR", fam: "cyan"},
+    {id: "west", name: "West Coast Fold", desc: "Complex Osc → Wavefolder → Low-Pass Gate", fam: "amber"},
+    {id: "acid", name: "Acid Squelch Box", desc: "303 Saw/Sq → Resonant Diode → Accent/Slide", fam: "emerald"},
+    {id: "dnb", name: "DnB Reese Rig", desc: "Detuned Saws → Notch/LPF → Drive + Chorus", fam: "violet"}
+  ]
+  let r_cards = []
+  for rk in racks
+    push(r_cards, ds_card(rk.fam, rk.name, rk.desc, [ds_badge("MODULAR", rk.fam)], [], [
+      ui_btn_a("btn xs primary", "Load on Active Track", {}, {do: "wb_load_rack", id: rk.id})
+    ], "hub-card"))
+  end
+  return [
+    ds_module("wb-panel", "amber", "50 HZ MUSIC DRIVER TABLE", {tag: "CHIP", tone: "amber", right: [ui_btn_a("btn xs primary", "▶ Test Arp", {}, {do: "wb_drv_test"})]}, [
+      ui_el("div", "wb-drv-row", [
+        ui_infoslider("TICK HZ", 15, 100, 1, spd, str(round(spd)) + "Hz", {do: "wb_drv_speed", quiet: true}, {col: "#38d9ff", unit: "Hz", def: 50, cls: "compact"}),
+        ui_el("div", "wb-arp-grid", arp_btns)
+      ])
+    ]),
+    ui_el("div", "hub-grid", r_cards)
+  ]
+end
+
+def _wb_playlabs_tab(song_d, st, ctx)
+  let tr_idx = clamp(round(st.active_track ?? 0), 0, max(0, len(song_d.tracks) - 1))
+  let tr_name = (tr_idx < len(song_d.tracks) ? (song_d.tracks[tr_idx].name ?? "Track") : "Track")
+  let chords = [
+    {label: "I", semi: 0, q: "MAJ"},
+    {label: "ii", semi: 2, q: "MIN"},
+    {label: "iii", semi: 4, q: "MIN"},
+    {label: "IV", semi: 5, q: "MAJ"},
+    {label: "V", semi: 7, q: "MAJ"},
+    {label: "vi", semi: 9, q: "MIN"},
+    {label: "vii°", semi: 11, q: "DIM"}
+  ]
+  let pad_btns = []
+  for ch in chords
+    push(pad_btns, ui_btn_a("wb-band-pad", ch.label, {title: "Play " + ch.label + " chord on " + tr_name}, {do: "wb_band_chord", semi: ch.semi, q: ch.q}))
+  end
+  let cur_lyr = ctx.karaoke_line ?? "Press Play on a song with lyrics to score your timing & pitch here."
+  let k_score = ctx.karaoke_score ?? 0
+  return [
+    ui_el("div", "wb-two-col", [
+      ds_module("wb-panel", "cyan", "BANDSTAND CHORD PADS · " + tr_name, {tag: "PLAY", tone: "cyan"}, [
+        ui_el("div", "wb-band-grid", pad_btns),
+        ui_txt("div", "hub-subnote", "Triggers real polyphonic chords in the song's key on the active track.")
+      ]),
+      ds_module("wb-panel", "magenta", "KARAOKE COACH", {tag: "LIVE", tone: "magenta", right: [ds_badge("SCORE " + str(k_score), "emerald")]}, [
+        ds_oled("wb-karaoke-well", [ui_txt("div", "wb-karaoke-txt", cur_lyr)]),
+        ui_el("div", "cof-pair", [
+          ui_btn_a("btn xs primary", "Mic Coach", {title: "Enable microphone for pitch matching"}, {do: "perf_toggle_mic"}),
+          ui_btn_a("btn xs", "Reset Score", {}, {do: "wb_karaoke_reset"})
+        ])
+      ])
+    ]),
+    ui_el("div", "wb-two-col", [
+      ds_module("wb-panel", "amber", "SOLAR SYSTEM POLYRHYTHM", {tag: "ORBIT", tone: "amber", right: [ui_btn_a("btn xs primary", st.wb_solar_on ? "■ Stop Orbit" : "▶ Start Orbit", {}, {do: "wb_solar_toggle"})]}, [
+        ds_oled("wb-solar-well", [
+          {t: "canvas", c: "wb-solar-cvs", a: {id: "wb-solar-cvs", width: "420", height: "130"}}
+        ])
+      ]),
+      ds_module("wb-panel", "emerald", "SOUND GARDEN X/Y PAD", {tag: "TOUCH", tone: "emerald"}, [
+        ui_el_a("div", "wb-garden-pad ds-oled", {id: "wb-garden-pad", title: "Click or drag to play live notes (X = pitch, Y = velocity)"}, [
+          ui_txt("span", "wb-garden-hint", "CLICK / DRAG · X PITCH · Y VELOCITY")
+        ])
+      ])
+    ])
+  ]
+end
+
+def render_workbench_modal(song_d, st, ctx)
+  if st.wb_open != true
+    return none
+  end
+  let cur_tab = st.wb_tab ?? "repl"
+  let tabs = [
+    {id: "repl", label: "REPL Console"},
+    {id: "browser", label: "System Browser"},
+    {id: "macros", label: "Macros"},
+    {id: "paint", label: "Paint & DVE"},
+    {id: "driver", label: "Driver & Racks"},
+    {id: "labs", label: "Play Labs"}
+  ]
+  let head = ds_modal_head(
+    "Stellate 88 Workbench",
+    "STUDIO",
+    "REPL · System Browser · Macros · Paint/DVE · Driver/Racks · Play Labs",
+    [ui_btn_a("btn sm", "×", {title: "Close (Esc)"}, {do: "close_workbench"})],
+    []
+  )
+  let nav = ui_el("div", "hub-nav-bar ds-mod-rail", [
+    ds_tab_bar(tabs, cur_tab, "wb_set_tab", "hub-main-tabs")
+  ])
+  let body_kids = []
+  if cur_tab == "repl"
+    body_kids = _wb_repl_tab(st, ctx)
+  elif cur_tab == "browser"
+    body_kids = _wb_browser_tab(st, ctx)
+  elif cur_tab == "macros"
+    body_kids = _wb_macros_tab(st, ctx)
+  elif cur_tab == "paint"
+    body_kids = _wb_paint_tab(st, ctx)
+  elif cur_tab == "driver"
+    body_kids = _wb_driver_tab(song_d, st, ctx)
+  else
+    body_kids = _wb_playlabs_tab(song_d, st, ctx)
+  end
+  return ui_modal("hub-modal wb-modal ds-modal", "Stellate 88 Workbench", {do: "close_workbench"}, [
+    head,
+    nav,
+    ui_el("div", "hub-body", body_kids)
+  ])
+end

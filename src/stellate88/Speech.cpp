@@ -1097,8 +1097,8 @@ void Choir::control(int count, const ChoirCtl& ctl) {
     if (released) relAge += float(dt * 1000);
     // the pitch's dynamics: OVERSHOOT sets the damping (1 none .. 0.3 a lot), LEGATO how slowly the pitch moves
     const bool robot = buzz;
-    const double zeta = robot ? 1.0 : std::max(0.45, 1.0 - zetaT * c.overshoot / 100); // (0.54 at OVERSHOOT 40, as Saitou fitted; the characters as they were)
-    const double wn = 2 * PI * (robot ? 20.0 : 14.0 * s88m::exp2(-c.legato / 100 * 2.5));
+    const double zeta = robot ? 1.0 : std::max(0.74, 1.0 - 0.32 * c.overshoot / 100);
+    const double wn = 2 * PI * (robot ? 20.0 : 18.0 * s88m::exp2(-c.legato / 100 * 1.45));
     const double base = 12 * s88m::log2(std::max(1.0, c.hz) / 440);
     const float jk = float(1 - s88m::exp(-dt / 0.2)), sq = robot ? 0.f : 1.f;
     float reg = clampf(1 - c.vibReg / 100, 0, 1);
@@ -1153,10 +1153,18 @@ void Choir::control(int count, const ChoirCtl& ctl) {
         // different), first a preparation, a short move against it, and the level dipping as it goes
         if (s.haveTarget && s.pitchOn && !robot && !snap && std::fabs(note - s.lastTarget) >= 0.5) {
             const double d = note - s.lastTarget;
-            s.moveWn = clampf((d > 0 ? upT : downT) * s88m::exp(0.28f * gauss(s.rng)), 0.15f, 2.f);
-            const float side = d > 0 ? -1.f : 1.f;
-            s.prepLeft = PREP_MS * clampf(1 + 0.25f * gauss(s.rng), 0.5f, 1.5f);
-            s.prepBy = float(-d) + side * PREP_ST * prepT * c.overshoot / 40 * clampf(1 + 0.3f * gauss(s.rng), 0.3f, 1.7f);
+            const float leapBoost = std::fabs(d) > 3.5 ? 1.35f : 1.0f;
+            const float shortBoost = (lenMs > 0 && lenMs < 350) ? 1.35f : 1.0f;
+            s.moveWn = clampf(std::max(0.65f, (d > 0 ? upT : downT)) * leapBoost * shortBoost * s88m::exp(0.08f * gauss(s.rng)), 0.65f, 2.4f);
+            const bool skipPrep = std::fabs(d) > 3.0 || (lenMs > 0 && lenMs < 380);
+            if (skipPrep) {
+                s.prepLeft = 0;
+                s.prepBy = 0;
+            } else {
+                const float side = d > 0 ? -1.f : 1.f;
+                s.prepLeft = 20.f * clampf(1 + 0.2f * gauss(s.rng), 0.5f, 1.4f);
+                s.prepBy = float(-d) * 0.25f + side * (PREP_ST * 0.4f) * prepT * c.overshoot / 40;
+            }
             s.dipT = 0;
             if (leadMs > 15 && noteMs < 30) { // (a word opening on consonants: the move made in them, landing by the vowel)
                 s.prepLeft = 0;
@@ -1178,7 +1186,7 @@ void Choir::control(int count, const ChoirCtl& ctl) {
         // a fresh note's first 250 ms settle slower (the singers measured settle within 15 cents in about 175 ms)
         if (s.pitchOn) {
             double w = robot ? wn : wn * double(s.moveWn) * (s.engine == SE_SUNG ? SUNG_MOVE_K : 1.0);
-            if (s.settleT < 250 && !robot) { w = std::min(w, 2 * PI * double(sty->settleHz)); s.settleT += float(dt * 1000); }
+            if (s.settleT < 250 && !robot) { if (std::fabs(target - s.px) < 1.2) w = std::min(w, 2 * PI * double(sty->settleHz)); s.settleT += float(dt * 1000); }
             s.pv += (w * w * (target - s.px) - 2 * zeta * w * s.pv) * dt;
             s.px += s.pv * dt;
         }
@@ -1624,21 +1632,30 @@ void Choir::voxMlFrame(Singer& s, const ChoirFrame& F, bool snapNow) {
             // Choir::parallel supplies crisp stop/sibilant bursts; keep 8-band bed a velvety breath cushion
             dp.nBandDb[b] = clampf(y[16 + b], -66.f, -20.f);
         }
-        // Speaker-scaled cascaded vocal tract overlay preserves exact ARPAbet vowels & voice type
-        dp.f[0] = clampf(F.f[0], 180.f, 1200.f);
-        dp.f[1] = clampf(F.f[1], 550.f, 3000.f);
+        // Speaker-scaled cascaded vocal tract overlay + pitch-adaptive soprano formant tuning
+        const float f1Tuned = std::max(F.f[0], float(s.hz) * 1.18f);
+        dp.f[0] = clampf(f1Tuned, 180.f, 1250.f);
+        dp.f[1] = clampf(F.f[1], 550.f, 3050.f);
         dp.f[2] = clampf(F.f[2], 1600.f, 4200.f);
-        dp.bw[0] = clampf(F.bw[0] * (1.25f - 0.35f * enun), 55.f, 260.f);
-        dp.bw[1] = clampf(F.bw[1] * (1.25f - 0.35f * enun), 75.f, 320.f);
-        dp.bw[2] = clampf(F.bw[2] * (1.25f - 0.35f * enun), 110.f, 420.f);
-        dp.formantOverlay = 0.28f + 0.36f * enun;
+        dp.bw[0] = clampf(F.bw[0] * (1.22f - 0.34f * enun), 55.f, 250.f);
+        dp.bw[1] = clampf(F.bw[1] * (1.22f - 0.34f * enun), 75.f, 310.f);
+        dp.bw[2] = clampf(F.bw[2] * (1.22f - 0.34f * enun), 110.f, 410.f);
+        dp.formantOverlay = 0.30f + 0.38f * enun;
         dp.oddEven = 0.52f;
+        const float ringAmt = clampf(c.ring / 100.f, 0.f, 1.f);
+        const float growlAmt = clampf((c.growl + c.fry * 0.5f) / 100.f, 0.f, 1.f);
+        const float breathAmt = clampf(c.breath / 100.f, 0.f, 1.f);
+        dp.singerRing = clampf(0.14f + 0.68f * ringAmt + 0.20f * eff, 0.f, 1.f);
+        dp.brassiness = clampf(growlAmt * 0.58f + std::max(0.f, eff - 0.52f) * 0.45f, 0.f, 0.72f);
+        dp.unison = clampf((c.spread / 100.f) * 0.35f + 0.14f * (1.f - enun), 0.f, 0.55f);
+        dp.unisonCents = 4.2f;
         dp.amp = clampf(y[24], 0.1f, 1.3f) * std::max(F.av, 0.34f * (1.f - enun) * (s.done ? 0.f : 1.f)) * s.avK;
-        dp.aperiodicity = clampf(y[25] * 0.72f + s.aspE * 0.35f + (1.f - eff) * 0.06f, 0.08f, 0.65f);
-        dp.brightTrimDb = (eff - 0.5f) * 5.f - (1.f - enun) * 2.0f;
-        dp.noiseAmp = clampf(0.38f + 0.42f * enun + s.aspE * 0.95f, 0.18f, 1.8f);
-        dp.noisePulse = isCons ? 0.25f : 0.72f;
-        dp.bodyMix = 0.26f;
+        dp.aperiodicity = clampf(y[25] * 0.70f + s.aspE * 0.35f + breathAmt * 0.25f + (1.f - eff) * 0.06f, 0.07f, 0.65f);
+        dp.brightTrimDb = (eff - 0.5f) * 5.5f + ringAmt * 2.2f - (1.f - enun) * 1.8f;
+        dp.noiseAmp = clampf(0.36f + 0.42f * enun + s.aspE * 0.95f + breathAmt * 0.55f, 0.18f, 1.9f);
+        dp.noisePulse = isCons ? 0.25f : 0.76f;
+        dp.bodyMix = 0.30f;
+        dp.bodyDamp = 0.36f;
         s.pnetMicroSt = clampf(y[26], -0.65f, 0.65f);
     } else if (model != nullptr && model->inDim >= 12 && model->outDim >= 11) {
         // Legacy 11-output VOX-ML card fallback

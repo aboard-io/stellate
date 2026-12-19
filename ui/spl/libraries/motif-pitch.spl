@@ -1,0 +1,359 @@
+# MOTIF-PITCH: pure Pitch and Shape musical transform operations on motif notes ({t, d, st, acc, vel}).
+use "motif-scale"
+
+# ---- PITCH OPERATIONS
+
+# shift diatonically by V scale steps
+def op_trans(ns, v)
+  let out = []
+  for nt in ns
+    push(out, motif_nn(nt, {st: nt.st + v}))
+  end
+  return out
+end
+
+# shift chromatically by V semitones
+def op_chroma(ns, v)
+  let out = []
+  for nt in ns
+    let a = 0
+    if nt.acc != none
+      a = nt.acc
+    end
+    push(out, motif_nn(nt, {acc: a + v}))
+  end
+  return out
+end
+
+# shift by V octaves (scale length * V)
+def op_oct(ns, v, ctx)
+  let out = []
+  for nt in ns
+    push(out, motif_nn(nt, {st: nt.st + ctx.N * v}))
+  end
+  return out
+end
+
+# invert contour around "first note", "chord root", or "middle"
+def op_invert(ns, axis, ctx)
+  if len(ns) == 0
+    return []
+  end
+  let ax = ns[0].st
+  if axis == "chord root"
+    let p0 = motif_note_midi(ns[0], ctx)
+    let lo = motif_root_below(p0, ctx)
+    let hi = lo + 12
+    let pick_p = hi
+    if p0 - lo <= hi - p0
+      pick_p = lo
+    end
+    ax = motif_from_midi(pick_p, ctx).st
+  else
+    if axis == "middle"
+      let lo_s = ns[0].st
+      let hi_s = ns[0].st
+      for nt in ns
+        if nt.st < lo_s
+          lo_s = nt.st
+        end
+        if nt.st > hi_s
+          hi_s = nt.st
+        end
+      end
+      ax = (lo_s + hi_s) / 2
+    end
+  end
+  let out = []
+  for nt in ns
+    let a = 0
+    if nt.acc != none
+      a = nt.acc
+    end
+    push(out, motif_nn(nt, {st: round(2 * ax - nt.st), acc: -a}))
+  end
+  return out
+end
+
+# widen or narrow intervals relative to the first note
+def op_widen(ns, v)
+  if len(ns) == 0
+    return []
+  end
+  let s0 = ns[0].st
+  let out = []
+  for nt in ns
+    push(out, motif_nn(nt, {st: s0 + round((nt.st - s0) * v)}))
+  end
+  return out
+end
+
+# snap pitches to nearest chord tone ("all notes" or "strong beats")
+def op_snap(ns, who, ctx)
+  let out = []
+  for nt in ns
+    if who == "all notes" or (nt.t % 4) == 0
+      let p = motif_note_midi(nt, ctx)
+      push(out, motif_at_midi(nt, motif_near_ct(p, ctx), ctx))
+    else
+      push(out, copy(nt))
+    end
+  end
+  return out
+end
+
+# collapse 7-note scale into its 5-note pentatonic subset
+def op_penta(ns, ctx)
+  if ctx.N != 7
+    return copy(ns)
+  end
+  let d1 = 3
+  let d2 = 6
+  if ctx.minor
+    d1 = 1
+    d2 = 5
+  end
+  let out = []
+  for nt in ns
+    let deg = nt.st % 7
+    if deg == d1 or deg == d2
+      push(out, motif_nn(nt, {st: nt.st - 1}))
+    else
+      push(out, copy(nt))
+    end
+  end
+  return out
+end
+
+# alternate odd notes onto the chord root below
+def op_pedal(ns, ctx)
+  let out = []
+  for nt in ns as i
+    if (i % 2) == 1
+      let p = motif_note_midi(nt, ctx)
+      push(out, motif_at_midi(nt, motif_root_below(p, ctx), ctx))
+    else
+      push(out, copy(nt))
+    end
+  end
+  return out
+end
+
+# ---- SHAPE OPERATIONS
+
+# repeat either the first half ("head") or second half ("tail") twice
+def op_frag(ns, part_name, ctx)
+  let h = ctx.L / 2
+  let src = []
+  for nt in ns
+    if part_name == "tail"
+      if nt.t >= h
+        push(src, motif_nn(nt, {t: nt.t - h}))
+      end
+    else
+      if nt.t < h
+        push(src, motif_nn(nt, {d: min(nt.d, h - nt.t)}))
+      end
+    end
+  end
+  let out = []
+  for nt in src
+    push(out, nt)
+  end
+  for nt in src
+    push(out, motif_nn(nt, {t: nt.t + h}))
+  end
+  return motif_fit(out, ctx.L)
+end
+
+# repeat phrase compressed into half bar, then transposed by V scale steps
+def op_seqs(ns, v, ctx)
+  let a = []
+  for nt in ns
+    push(a, motif_nn(nt, {t: nt.t / 2, d: nt.d / 2}))
+  end
+  let out = []
+  for nt in a
+    push(out, nt)
+  end
+  let half = ctx.L / 2
+  for nt in a
+    push(out, motif_nn(nt, {t: nt.t + half, st: nt.st + v}))
+  end
+  return motif_fit(out, ctx.L)
+end
+
+# thin out the second half of the bar (classical liquidation)
+def op_liquid(ns, ctx)
+  let h = ctx.L / 2
+  let s = motif_sort_t(ns)
+  let out = []
+  let k = 0
+  for nt in s
+    if nt.t < h
+      push(out, copy(nt))
+    else
+      if (k % 2) == 0
+        push(out, copy(nt))
+      end
+      k = k + 1
+    end
+  end
+  return out
+end
+
+# keep beat-anchored notes and sustain them to the next beat note
+def op_simplify(ns, ctx)
+  let s = motif_sort_t(ns)
+  let kept = []
+  for nt in s as i
+    if (nt.t % 4) == 0 or i == 0
+      push(kept, copy(nt))
+    end
+  end
+  let out = []
+  let sz = len(kept)
+  for nt in kept as i
+    let next_t = ctx.L
+    if i + 1 < sz
+      next_t = kept[i + 1].t
+    end
+    push(out, motif_nn(nt, {d: max(1, next_t - nt.t)}))
+  end
+  return out
+end
+
+# insert diatonic passing notes across consecutive leaps of a 3rd
+def op_passing(ns)
+  let s = motif_sort_t(ns)
+  let out = []
+  let sz = len(s)
+  for nt in s as i
+    if i + 1 < sz
+      let nx = s[i + 1]
+      if abs(nx.st - nt.st) == 2 and nt.d >= 2 and abs(nt.t + nt.d - nx.t) < 0.000001
+        let hd = nt.d / 2
+        push(out, motif_nn(nt, {d: hd}))
+        push(out, motif_nn(nt, {t: nt.t + hd, d: hd, st: (nt.st + nx.st) / 2}))
+      else
+        push(out, copy(nt))
+      end
+    else
+      push(out, copy(nt))
+    end
+  end
+  return out
+end
+
+# decorate long notes (d >= 4) with an upper or lower neighbor turn
+def op_neighbor(ns, v)
+  let dir = 1
+  if v < 0
+    dir = -1
+  end
+  let out = []
+  for nt in ns
+    if nt.d >= 4
+      let q = nt.d / 4
+      push(out, motif_nn(nt, {d: 2 * q}))
+      push(out, motif_nn(nt, {t: nt.t + 2 * q, d: q, st: nt.st + dir}))
+      push(out, motif_nn(nt, {t: nt.t + 3 * q, d: q}))
+    else
+      push(out, copy(nt))
+    end
+  end
+  return out
+end
+
+# subdivide long notes (d >= 4) into alternating scale-step trills
+def op_trill(ns)
+  let out = []
+  for nt in ns
+    if nt.d >= 4
+      let k = 0
+      while k < nt.d
+        push(out, motif_nn(nt, {t: nt.t + k, d: 1, st: nt.st + (k % 2)}))
+        k = k + 1
+      end
+    else
+      push(out, copy(nt))
+    end
+  end
+  return out
+end
+
+# arpeggiate sustained notes (d >= 4) up through active chord tones
+def op_arp(ns, ctx)
+  let out = []
+  for nt in ns
+    if nt.d >= 4
+      let p0 = motif_note_midi(nt, ctx)
+      let q = motif_near_ct(p0, ctx)
+      let k = 0
+      while k < nt.d
+        let base_n = motif_at_midi(nt, q, ctx)
+        push(out, motif_nn(base_n, {t: nt.t + k, d: min(2, nt.d - k)}))
+        q = motif_ct_above(q, ctx, true)
+        if q > p0 + 12
+          q = q - 12
+        end
+        k = k + 2
+      end
+    else
+      push(out, copy(nt))
+    end
+  end
+  return out
+end
+
+# delayed harmonic echo / canon
+def op_canon(ns, delay_steps, v, ctx)
+  let out = []
+  for nt in ns
+    push(out, copy(nt))
+  end
+  for nt in ns
+    let add_st = v
+    if ctx.drums
+      add_st = 0
+    end
+    let vel_f = 0.8
+    if nt.vel != none
+      vel_f = nt.vel
+    end
+    push(out, motif_nn(nt, {t: nt.t + delay_steps, st: nt.st + add_st, vel: vel_f * 0.65}))
+  end
+  return motif_fit(out, ctx.L)
+end
+
+# repeat a short motif across the bar at its smallest power-of-2 span
+def op_loop(ns, ctx)
+  if len(ns) == 0
+    return []
+  end
+  let max_end = 0
+  for nt in ns
+    let e = nt.t + nt.d
+    if e > max_end
+      max_end = e
+    end
+  end
+  let end_i = ceil(max_end - 0.000001)
+  let span = ctx.L
+  for cand in [1, 2, 4, 8, 16]
+    if cand >= end_i
+      span = cand
+      break
+    end
+  end
+  let out = []
+  let k = 0
+  while k * span < ctx.L
+    let off = k * span
+    for nt in ns
+      push(out, motif_nn(nt, {t: nt.t + off}))
+    end
+    k = k + 1
+  end
+  return motif_fit(out, ctx.L)
+end

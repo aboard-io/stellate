@@ -254,8 +254,52 @@ export function analyzeFrame(pcm, start, end, sr, f0) {
   return { hBandDb, nBandDb, rms, oddEven, aperiodicity };
 }
 
+const MULAW_I16 = Int16Array.from({ length: 256 }, (_, c) => {
+  const u = ~c & 255;
+  const e = (u >> 4) & 7;
+  const v = ((((u & 15) << 3) + 0x84) << e) - 0x84;
+  return u & 128 ? -v : v;
+});
+
+const FAMILY_BODY = [
+  0.28, // 0: Piano
+  0.30, // 1: Chromatic Percussion
+  0.28, // 2: Organ
+  0.28, // 3: Guitar
+  0.24, // 4: Bass
+  0.40, // 5: Strings
+  0.42, // 6: Ensemble
+  0.34, // 7: Brass
+  0.32, // 8: Reed
+  0.30, // 9: Pipe
+  0.14, // 10: Synth Lead
+  0.36, // 11: Synth Pad
+  0.30, // 12: Synth Effects
+  0.32, // 13: Ethnic
+  0.26, // 14: Percussive
+  0.22, // 15: Sound Effects
+];
+
+function extractZoneFrames(pcm, startOff, endOff, sr, f0, maxFrames = 32) {
+  const hop = Math.max(160, Math.round(sr / 100)); // 100 Hz
+  const nFrames = Math.min(maxFrames, Math.max(10, Math.floor((endOff - startOff - FFT_N) / hop)));
+  if (nFrames < 6) return null;
+  const frames = [];
+  let peakRms = 1e-6;
+  for (let t = 0; t < nFrames; ++t) {
+    const fr = analyzeFrame(pcm, startOff + t * hop, endOff, sr, f0);
+    if (fr.rms > peakRms) peakRms = fr.rms;
+    frames.push(fr);
+  }
+  if (peakRms < 1e-4) return null;
+  for (const fr of frames) fr.amp = Math.max(0.05, Math.min(1.2, fr.rms / peakRms));
+  return frames;
+}
+
 /**
- * Extract real 100 Hz trajectories from ui/samples.wav for all mapped GM instruments.
+ * Extract real 100 Hz trajectories for ALL 128 GM programs (0..127) from:
+ *   1. ui/samples.wav (16-bit PCM studio zones where mapped)
+ *   2. ui/cards/gm.bin + ui/cards/gm.json (complete 128-program FluidR3_GM mu-law ROM card)
  * Returns array of { prog, fam, midi, body, frames: [...] }.
  */
 export function extractGmRealTrajectories(rootDir) {
@@ -268,30 +312,24 @@ export function extractGmRealTrajectories(rootDir) {
   }
 
   const out = [];
+  const coveredProgs = new Set();
+
+  // 1. High-resolution 16-bit PCM studio zones from ui/samples.wav (56 GM programs)
   for (const entry of GM_TO_SAMPLE_GROUPS) {
     let zones = [];
     for (const g of entry.groups) {
       if (byGroup.has(g)) { zones = byGroup.get(g); break; }
     }
     if (!zones.length) continue;
-    // Sample up to 3 zones per instrument (low, mid, high register)
-    const pick = zones.length <= 3 ? zones : [zones[0], zones[Math.floor(zones.length / 2)], zones[zones.length - 1]];
+    const pick = zones.length <= 2 ? zones : [zones[0], zones[Math.floor(zones.length * 0.65)]];
     for (const z of pick) {
       const sr = z.rate || 32000;
       const f0 = 440 * Math.pow(2, ((z.root ?? 60) - 69) / 12);
       const startOff = z.offset;
       const endOff = Math.min(pcm.length, z.offset + z.len);
-      const hop = Math.max(160, Math.round(sr / 100)); // 100 Hz
-      const maxFrames = Math.min(45, Math.max(12, Math.floor((z.len - FFT_N) / hop)));
-      const frames = [];
-      let peakRms = 1e-6;
-      for (let t = 0; t < maxFrames; ++t) {
-        const fr = analyzeFrame(pcm, startOff + t * hop, endOff, sr, f0);
-        if (fr.rms > peakRms) peakRms = fr.rms;
-        frames.push(fr);
-      }
-      if (peakRms < 1e-4) continue;
-      for (const fr of frames) fr.amp = Math.max(0.05, Math.min(1.2, fr.rms / peakRms));
+      const frames = extractZoneFrames(pcm, startOff, endOff, sr, f0, 32);
+      if (!frames) continue;
+      coveredProgs.add(entry.prog);
       out.push({
         prog: entry.prog,
         fam: Math.floor(entry.prog / 8),
@@ -300,6 +338,49 @@ export function extractGmRealTrajectories(rootDir) {
         group: z.group,
         frames,
       });
+    }
+  }
+
+  // 2. Complete 128-program coverage from ui/cards/gm.json + ui/cards/gm.bin (mu-law FluidR3_GM)
+  const gmJsonPath = path.join(rootDir, 'ui/cards/gm.json');
+  const gmBinPath = path.join(rootDir, 'ui/cards/gm.bin');
+  if (fs.existsSync(gmJsonPath) && fs.existsSync(gmBinPath)) {
+    const gmMeta = JSON.parse(fs.readFileSync(gmJsonPath, 'utf8'));
+    const gmBytes = fs.readFileSync(gmBinPath);
+    const gmByGroup = new Map();
+    for (const z of gmMeta.samples || []) {
+      if (!gmByGroup.has(z.group)) gmByGroup.set(z.group, []);
+      gmByGroup.get(z.group).push(z);
+    }
+    for (const pInfo of gmMeta.programs || []) {
+      const prog = pInfo.p | 0;
+      if (prog < 0 || prog > 127 || coveredProgs.has(prog)) continue;
+      const zones = gmByGroup.get(pInfo.group) || [];
+      if (!zones.length) continue;
+      const pick = zones.length <= 2 ? zones : [zones[0], zones[Math.floor(zones.length * 0.6)]];
+      const fam = Math.floor(prog / 8);
+      const body = FAMILY_BODY[fam] ?? 0.28;
+      for (const z of pick) {
+        const len = Math.min(z.len | 0, gmBytes.length - (z.offset | 0));
+        if (len < FFT_N + 320) continue;
+        const zPcm = new Int16Array(len);
+        const base = z.offset | 0;
+        for (let i = 0; i < len; ++i) zPcm[i] = MULAW_I16[gmBytes[base + i]];
+        const sr = z.rate || gmMeta.rate || 32000;
+        const root = z.root ?? 60;
+        const f0 = 440 * Math.pow(2, (root - 69) / 12);
+        const frames = extractZoneFrames(zPcm, 0, len, sr, f0, 32);
+        if (!frames) continue;
+        coveredProgs.add(prog);
+        out.push({
+          prog,
+          fam,
+          midi: root,
+          body,
+          group: pInfo.group,
+          frames,
+        });
+      }
     }
   }
   return out;

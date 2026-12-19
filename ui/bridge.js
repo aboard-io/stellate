@@ -11,6 +11,7 @@
 // plugin and by web-backend.js in a browser.
 //
 // The song and the transport
+//   setModelFit(physId, values) -> {ok, id}  override up to eight physical model values, or pass "reset" alone to restore defaults
 //   setSong(json) -> bool             the whole song (JSON text); version 1 songs are migrated
 //   replaceSong(json) -> bool         the whole song, taken at the next bar while playing (the arrangement's place kept)
 //   setValues([[path, value], ...]) -> bool  values already in the song changed (patches alone: read again cheaply)
@@ -305,6 +306,32 @@ M.songForEngine = () => JSON.stringify(M.song, withGrooves);
 /** @type {any} */
 let sent = null;
 /** @type {(a: any, b: any) => [(string | number)[], any][] | null} */
+const MIX_TRK_SCALAR = new Set(['level', 'pan', 'width', 'mute', 'solo', 'phase', 'vecOn', 'vecX', 'vecY', 'vecOrbit']);
+const MIX_GRP_SCALAR = new Set(['level', 'pan', 'fbLoop', 'mute', 'solo']);
+const MIX_TOP_SCALAR = new Set(['master', 'bpm', 'swing']);
+const isMixPath = path => {
+  const n = path.length;
+  if (n === 1) return MIX_TOP_SCALAR.has(String(path[0]));
+  if (path[0] === 'tracks' && typeof path[1] === 'number') {
+    const k = String(path[2]);
+    if (n === 3) return MIX_TRK_SCALAR.has(k);
+    if (n === 4) return k === 'sends' || k === 'eq';
+    if (n === 5) return k === 'inserts' && (path[4] === 'mix' || path[4] === 'on');
+    if (n === 6) return k === 'inserts' && path[4] === 'p' && typeof path[5] === 'number';
+  }
+  if (path[0] === 'groups' && typeof path[1] === 'number') {
+    const k = String(path[2]);
+    if (n === 3) return MIX_GRP_SCALAR.has(k);
+    if (n === 4) return k === 'sends';
+    if (n === 5) return k === 'inserts' && (path[4] === 'mix' || path[4] === 'on');
+    if (n === 6) return k === 'inserts' && path[4] === 'p' && typeof path[5] === 'number';
+  }
+  if (path[0] === 'fx' && typeof path[1] === 'number') {
+    if (n === 3) return path[2] === 'ret' || path[2] === 'feed';
+    if (n === 4) return path[2] === 'p' && typeof path[3] === 'number';
+  }
+  return false;
+};
 const patchEdits = (a, b) => {
   if (!sent || !a || !b || a.v < 3 || !Array.isArray(a.tracks) || !Array.isArray(b.tracks) || a.tracks.length !== b.tracks.length) return null;
   /** @type {[(string | number)[], any][]} */
@@ -318,7 +345,11 @@ const patchEdits = (a, b) => {
     if (path.length === 3 && path[0] === 'tracks' && path[2] === 'cur' && M.status && Array.isArray(M.status.cur) && M.status.cur[+path[1]] === y) return true;
     const tx = typeof x, ty = typeof y;
     if (x === null || y === null || tx !== 'object' || ty !== 'object') {
-      if (tx === 'number' && ty === 'number' || tx === 'string' && ty === 'string' || tx === 'boolean' && ty === 'boolean') { if (!inPatch) return false; out.push([path.slice(), y]); return true; }
+      if (tx === 'number' && ty === 'number' || tx === 'string' && ty === 'string' || tx === 'boolean' && ty === 'boolean') {
+        if (!inPatch && !isMixPath(path)) return false;
+        out.push([path.slice(), y]);
+        return true;
+      }
       return false;
     }
     if (Array.isArray(x) !== Array.isArray(y)) return false;
@@ -461,7 +492,10 @@ function onStatus(raw) {
   M.mts = st.mts || '';
   M.vidMod = Array.isArray(st.vidMod) ? st.vidMod : null; // (VIDEO's destinations: what the routes move on the picture, the channels' offsets)
   M.masterLR[0] = st.masterLR ? st.masterLR[0] : M.masterMeter; M.masterLR[1] = st.masterLR ? st.masterLR[1] : M.masterMeter;
-  st.activity.forEach((a, t) => M.activity[t].set(a));
+  st.activity.forEach((a, t) => {
+    if (!M.activity[t] || M.activity[t].length !== a.length) M.activity[t] = new Float32Array(a.length);
+    M.activity[t].set(a);
+  });
   M.pool.fill(0);
   st.pool.forEach((v, t) => { M.pool[t] = v; });
   Object.assign(T, st.transport);

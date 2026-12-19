@@ -343,21 +343,23 @@ B.chantKind = name => CHANT.test(name) ? CHANT_KIND[name] || 'plain' : null;
 // says nothing. Machine kits: BOOM CLUB 12-BIT ELECTRO ELECTRONIC RHYTHM BOX; acoustic: STANDARD ROOM POWER JAZZ BRUSH ORCHESTRA PERC.
 /** @type {[RegExp, string][]} */
 const KIT_RULES = [   // in order; the first that names the genre wins
-  [/^(ACID JAZZ|JAZZ-FUNK|JAZZ FUSION|ETHIO-JAZZ|CAPE JAZZ|INDO JAZZ|POST-PUNK|ART PUNK|WORSHIP|SHOEGAZE|JANGLE POP|DANGDUT|RETROFUNKPOP|J-POP|MANDOPOP|LATIN POP|SMOOTH JAZZ)$/, 'STANDARD'], [/^NU JAZZ$/, 'CLUB'], [/^JAZZ RAP$/, 'ROOM'], [/SCORE|TRAILER|EPICHYBRID/, 'ORCHESTRA'],
+  [/^(ACID JAZZ|JAZZ-FUNK|JAZZ FUSION|ETHIO-JAZZ|CAPE JAZZ|INDO JAZZ|POST-PUNK|ART PUNK|WORSHIP|SHOEGAZE|JANGLE POP|DANGDUT|RETROFUNKPOP|J-POP|MANDOPOP|LATIN POP|SMOOTH JAZZ)$/, 'STANDARD'], [/^NU JAZZ$/, 'JAZZ'], [/^JAZZ RAP$/, 'ROOM'], [/SCORE|TRAILER|EPICHYBRID/, 'ORCHESTRA'],
   // the dusty LO-FI kit is very scratchy (Paul, 2026-12-09): lo-fi itself only; its neighbours a kit of their own
   [/^LO-FI$|LOFI|CHILLHOP/, 'LO-FI'],
   [/WHISPER RAP|CHOPPED|WITCH HOUSE/, 'BOOM'], [/TRIP HOP|BRISTOL|TORCH BREAKS|NOIR-HOP|INSTR HIP/, 'ROOM'],
-  [/CHILL-OUT/, 'STANDARD'], [/DOWNTEMPO|^CHIP$|NEWS THEME/, 'ELECTRONIC'], [/VAPORWAVE/, '12-BIT'], [/DUNGEONSYNTH/, 'ORCHESTRA'],
+  [/CHILL-OUT/, 'STANDARD'], [/DOWNTEMPO/, 'ROOM'], [/^CHIP$|NEWS THEME/, 'ELECTRONIC'], [/VAPORWAVE/, '12-BIT'], [/DUNGEONSYNTH/, 'ORCHESTRA'],
   [/METAL|THRASH|GRUNGE|PUNK|HARDCORE$|^EMO$|SCREAMO|GREBO|NWOBHM|GARAGE ROCK|SLUDGE|ARENA|STADIUM|POWER BALLAD|HEAVY|GLAM|RAP ROCK|ROCK OPERA|POWER POP|^ROCK$|BLUES ROCK|ACID ROCK|PSYCH ROCK|BOOGIE ROCK|DEATHROCK|INDUS ROCK/, 'POWER'],
   [/BRUSH|BALLAD|CROONER|QUIET STORM|BOSSA|TORCH|SHIDAIQU|SWEET BAND|JAZZ WALTZ|MODAL JAZZ|J JAZZ|CRIME JAZZ|KWELA|TSABA/, 'BRUSH'],
   [/JAZZ|SWING|BEBOP|BIG BAND|TERRITORY|JUMP BLUES|GYPSY|DESCARGA|EXOTICA|BALKAN BRASS|NEWORLEANS|NEW ORLEANS/, 'JAZZ'],
   [/TRAP|DRILL|CRUNK|HIP|RAP$|BOOM BAP|G-FUNK|GRIME|MIAMI|FUNK CARIOCA|DANCEHALL|REGGAETON|MAHRAGANAT|FOOTWORK|PHONK|BAILE|BLOCKPARTY/, 'BOOM'],
+  [/DUBSTEP/, 'BOOM SAMPLES'],
+  [/KIZOMBA/, 'PERC'],
   [/^ELECTRO$|ELECTRO BODY|INDUS DANCE|ELECTRO-INDU|^INDUS$|BATCAVE|LEEDS GOTH|COLD WAVE|ROBOT POP|DUSSELDORF|ANALOGUE|GOTHSYNTH/, 'ELECTRO'],
-  [/HOUSE|TECHNO$|TRANCE|GARAGE|RAVE|BIGROOM|^MELODIC$|KWAITO|GQOM|AMAPIANO|EURODANCE|HI-NRG|BLEEP|DUBSTEP|^IDM$|HYPERPOP|BALEARIC|TROMSO|ALT DANCE|K-POP|DANCE-POP|EURODISCO|ITALO|COUPE-DECALE|SYNTHDUO/, 'CLUB'],
+  [/HOUSE|TECHNO$|TRANCE|GARAGE|RAVE|BIGROOM|^MELODIC$|KWAITO|GQOM|AMAPIANO|EURODANCE|HI-NRG|BLEEP|^IDM$|HYPERPOP|BALEARIC|TROMSO|ALT DANCE|K-POP|DANCE-POP|EURODISCO|ITALO|COUPE-DECALE|SYNTHDUO/, 'CLUB'],
   [/DRUM\+BASS|JUNGLE|BREAKBEAT|AMENBREAK|BIG BEAT|MADCHESTER|BAGGY/, 'ROOM'],
   [/QAWWALI|TAPPA|THUMRI|KRITI|VARNAM|CARNATIC|RAGA|KHYAL|DHRUPAD|TARAB|MUWASHSHAH|NUBA|FIRQA|SHAABI|ARABESQUE|ZAJAL|LAUTARI|SIZHU|QINQIANG|KUNQU|HUI OPERA|PEKING OPERA|YAYUE|GAGAKU|ESTAMPIE|IRISH TRAD|BEIRUT|LUNDU|CHORO|SON CUBANO|CUBAN RUMBA|MAMBO|HABANERA|DANZON|MAXIXE|PALM-WINE|NUEVACANCION|HUAYNO|FILMI|AFGHAN|LUK THUNG|NHAC VANG|CALYPSO|MENTO/, 'PERC'],
   [/ORCHESTRAL|SPACEOPERA|GRAND OPERA|BALLET|^MARCH$|WEST FILM|SPAGHETTI|SPY|GOLDEN AGE|SUSPENSE|PHOTOPLAY|BANDA|SYMPH|HORRORSCORE/, 'ORCHESTRA'],
-  [/SYNTH|NEW WAVE|NEW POP|CITY POP|TECHNO-POP|OUTRUN|HORROR|J-POP|CANTOPOP|MANDOPOP|VERSAILLES|NEW JACK|R&B|BOY BAND|TEEN POP|FM SOUL|FM POP|MINNEAPOLIS|COPSHOW|CHASE THEME|SOPHISTI|DANCE-ROCK|^BOOGIE$|AL JEEL|^RAI$|KIZOMBA|NEO-SOUL|SITCOM STING|INDIETRONICA|GOSPEL POP|ELECTROPOP|RETROFUNKPOP|NEWWAVE PROG|SYNTH PROG|LATIN POP|PUNJABI POP|^DREAM POP$|AMBIENT POP|HIPLIFE/, '12-BIT'],
+  [/SYNTH|NEW WAVE|NEW POP|CITY POP|TECHNO-POP|OUTRUN|HORROR|J-POP|CANTOPOP|MANDOPOP|VERSAILLES|NEW JACK|R&B|BOY BAND|TEEN POP|FM SOUL|FM POP|MINNEAPOLIS|COPSHOW|CHASE THEME|SOPHISTI|DANCE-ROCK|^BOOGIE$|AL JEEL|^RAI$|NEO-SOUL|SITCOM STING|INDIETRONICA|GOSPEL POP|ELECTROPOP|RETROFUNKPOP|NEWWAVE PROG|SYNTH PROG|LATIN POP|PUNJABI POP|^DREAM POP$|AMBIENT POP|HIPLIFE/, '12-BIT'],
   [/ROCK|BRITPOP|PROG|POP$|FOLK|BEAT$|PSYCH|SOFT/, 'STANDARD'],
 ];
 /** @type {[RegExp, string][]} */
@@ -1824,15 +1826,22 @@ function dress(song, t, m, g, gx, o, sound) {
   // (a kit through a drive insert: the insert's own level is down, so nothing clips before the fader; the fader makes it up)
   const padChair = m === 2 && isPad(snd) && !gx.chant, softKit = m === 0 && /JAZZ|BRUSH|PERC/.test(snd), c0 = (g.colour || [])[0];
   const drumDrive = m === 0 && c0 && ['SOFT', 'HARD', 'FUZZ', 'FOLD'].includes(c0[0]) && !gx.chant ? 1.5 : 1;
-  tr.level = clamp(Math.round((78 + ((g.trim || [])[m] || 0) * 0.5) * [(softKit ? 0.7 : 0.6) * drumDrive, 0.55, padChair ? 0.55 : 1, 1][m]), 25, 100);
+  const archD = classifyGenreArchetype(g);
+  const softArch = archD === 'JAZZ_BOSSA' || archD === 'FOLK_COUNTRY_BLUES' || archD === 'CLASSICAL_ORCH' || archD === 'AMBIENT_DREAM';
+  const clubArch = archD === 'HOUSE_ACID' || archD === 'TECHNO_RAVE' || archD === 'HIPHOP_LOFI' || archD === 'BREAKS_DNB';
+  const drumBase = softArch ? 0.56 : (clubArch ? 0.66 : 0.62);
+  tr.level = clamp(Math.round((78 + ((g.trim || [])[m] || 0) * 0.4) * [drumBase * drumDrive, 0.55, padChair ? 0.55 : 1, 1][m]), 25, m === 0 ? 84 : 100);
   tr.sound = snd;
   if (m === 0) {
     const kit = PRESETS.kits.find(k => k.name === snd);
     if (kit) tr.kit = clone(kit.kit);
-    // a kit's accents peak over full scale at its pads' own level: the pads 3 dB down, the fader 3 dB up (nothing over
-    // 0 dBFS before the fader, the same loudness after it)
     castKit(tr, g);
-    if (tr.kit) { tr.kit.forEach(p => { if (p) p.level = Math.round((p.level == null ? 90 : p.level) * 0.708); }); tr.level = clamp(Math.round(tr.level * 1.413), 25, 100); }
+    // Keep drum pads clean below 0 dBFS without slamming the track fader to 100!
+    if (tr.kit) {
+      const padScale = softKit ? 0.78 : (clubArch ? 0.76 : 0.74);
+      tr.kit.forEach(p => { if (p) p.level = Math.round((p.level == null ? 90 : p.level) * padScale); });
+    }
+    tr.level = clamp(tr.level, 48, softArch ? 72 : (clubArch ? 84 : 78));
     tr.patch = tr.patch || (tr.kit && tr.kit[0]) || null;
   } else {
     const pr = PRESETS.patches.find(p => p.name === snd);
@@ -2169,10 +2178,14 @@ B.roleOfMember = roleOf;
 function profileTrack(song, t, m, g, gx) {
   const P = B.mixProfile(g);
   const tr = song.tracks[t];
-  if (!gx.chant) tr.level = clamp(Math.round(tr.level * Math.pow(10, soundTrim(tr.sound, m) / 20)), 20, 100); // (the sound's own, measured)
+  if (!gx.chant) {
+    const rawTrim = soundTrim(tr.sound, m);
+    const safeTrim = m === 0 ? clamp(rawTrim, -8, 3.5) : clamp(rawTrim, -12, 12);
+    tr.level = clamp(Math.round(tr.level * Math.pow(10, safeTrim / 20)), 20, m === 0 ? 86 : 100);
+  }
   if (!P || gx.chant) return;
   const role = roleOf(tr, m);
-  tr.level = clamp(Math.round(tr.level * Math.pow(10, (P.roleDb[role] || 0) / 20)), 20, 100);
+  tr.level = clamp(Math.round(tr.level * Math.pow(10, (P.roleDb[role] || 0) / 20)), 20, m === 0 ? 86 : 100);
   if (m === 0) {
     const D = P.drums;
     tr.sends = [Math.round((tr.sends[0] || 0) * (D.space === P.space.reverb.type ? 1 : 0.5)), tr.sends[1] || 0, D.send];
@@ -3121,10 +3134,82 @@ B.playStudy = (study, seed, staff) => {
   B.chainFx(song);
   return song;
 };
+function classifyGenreArchetype(g) {
+  const txt = `${g.name || ''} ${g.family || ''} ${g.tradition || ''} ${(g.flags || []).join(' ')}`.toUpperCase();
+  if (/EXPERIMENTAL|IDM|GLITCH|NOISE|AVANT|CONCRETE|MODULAR|HYPERPOP|DECONSTRUCT|INDUSTRIAL/.test(txt) && !/ROCK|METAL/.test(txt)) return 'EXPERIMENTAL_IDM';
+  if (/DRUM\+BASS|JUNGLE|BREAKBEAT|AMEN|BIG BEAT|FOOTWORK|UK BASS|BROKEN BEAT|BREAKS/.test(txt)) return 'BREAKS_DNB';
+  if (/AMBIENT|DRONE|DOWNTEMPO|CHILL|DREAM POP|SHOEGAZE|NEW AGE|ETHEREAL|SPACE ROCK|VAPORWAVE|DUNGEON|EXOTICA|POST-ROCK/.test(txt)) return 'AMBIENT_DREAM';
+  if (/ACID HOUSE|DEEP HOUSE|HOUSE|UK GARAGE|AMAPIANO|KWAITO|GQOM|DISCO|NU DISCO|MADCHESTER|BAGGY|BALEARIC/.test(txt)) return 'HOUSE_ACID';
+  if (/TECHNO|TRANCE|RAVE|EURODANCE|HI-NRG|GABBER|HARDSTYLE|HARDCORE|GOA|PSYTRANCE|ELECTRO BODY|INDUS/.test(txt)) return 'TECHNO_RAVE';
+  if (/SYNTHWAVE|SYNTHPOP|NEW WAVE|CITY POP|ITALO|BOOGIE|RETRO|OUTRUN|DARKWAVE|COLDWAVE|ELECTROPOP|K-POP|J-POP/.test(txt)) return 'SYNTH_POP_WAVE';
+  if (/JAZZ|BOSSA|BEBOP|SWING|BIG BAND|RAGTIME|NU JAZZ|ACID JAZZ|SMOOTH JAZZ|FUSION|COOL|HARD BOP|MODAL|MANOUCHE|TANGO/.test(txt)) return 'JAZZ_BOSSA';
+  if (/DUB|REGGAE|DANCEHALL|SKA|ROCKSTEADY|CALYPSO|SOCA|SALSA|AFRO-CUBAN|SON|MAMBO|RUMBA|CUMBIA|SAMBA|BOLERO|CHA-CHA|MERENGUE/.test(txt)) return 'DUB_REGGAE_LATIN';
+  if (/HIP-HOP|HIP HOP|BOOM BAP|LO-FI|TRAP|DRILL|GRIME|TRIP HOP|CRUNK|G-FUNK|PHONK|RAP|WHISPER|NOIR-HOP|BEAT MUSIC/.test(txt)) return 'HIPHOP_LOFI';
+  if (/SOUL|FUNK|R&B|NEO-SOUL|GOSPEL|MOTOWN|DISCO|QUIET STORM|NEW JACK|DOO-WOP|AFROBEAT/.test(txt)) return 'SOUL_FUNK_RNB';
+  if (/ORCHESTRAL|SYMPHONIC|FILM SCORE|CLASSICAL|BAROQUE|ROMANTIC|CHAMBER|CHORALE|OPERA|MINUET|WALTZ|MARCH|MEDIEVAL|RENAISSANCE|GREGORIAN|TRAILER|EPIC/.test(txt)) return 'CLASSICAL_ORCH';
+  if (/METAL|PUNK|ROCK|GRUNGE|EMO|GARAGE|SURF|PSYCH|PROG|BLUES ROCK|HARD-ROCK|GLAM|SHOEGAZE|INDIE/.test(txt)) return 'ROCK_INDIE_METAL';
+  if (/FOLK|COUNTRY|BLUEGRASS|BLUES|AMERICANA|CELTIC|JIG|REEL|APPALACHIAN|SINGER|ACOUSTIC|BALLAD|FADO|FLAMENCO|IBERIAN/.test(txt)) return 'FOLK_COUNTRY_BLUES';
+  return 'WORLD_TRAD';
+}
+B.classifyArchetype = classifyGenreArchetype;
+
+function addDrumTurnaroundSubs(out, g, arch, seed) {
+  if (!out || !Array.isArray(out.tracks)) return;
+  if (arch === 'AMBIENT_DREAM' || B.isChant(g.name)) return;
+  const isJazz = arch === 'JAZZ_BOSSA' || arch === 'FOLK_COUNTRY_BLUES';
+  const isClub = arch === 'HOUSE_ACID' || arch === 'TECHNO_RAVE' || arch === 'BREAKS_DNB';
+  for (const tr of out.tracks) {
+    if (!tr || tr.mode !== 3 || !Array.isArray(tr.patterns)) continue;
+    for (let pi = 0; pi < tr.patterns.length; ++pi) {
+      const p = tr.patterns[pi];
+      if (!p || p.len !== 16 || !Array.isArray(p.notes) || !p.notes.length) continue;
+      if (Array.isArray(p.subs) && p.subs.length) continue;
+      if (/INTRO|OUTRO|BREAK|FILL/i.test(p.name || '')) continue;
+      // Keep first 3 beats, replace/augment last beat with tasteful turnaround fill
+      const fill = p.notes.filter(n => n && n.s < 12).map(n => Object.assign({}, n));
+      if (isJazz) {
+        fill.push({ s: 12, n: 1, l: 1, v: 64, p: 100, c: 0, r: 1, o: 0 });
+        fill.push({ s: 14, n: 5, l: 1, v: 82, p: 100, c: 0, r: 1, o: 0 });
+        fill.push({ s: 15, n: 1, l: 1, v: 94, p: 100, c: 0, r: 1, o: 0 });
+      } else if (isClub) {
+        fill.push({ s: 12, n: 1, l: 1, v: 92, p: 100, c: 0, r: 1, o: 0 });
+        fill.push({ s: 13, n: 1, l: 1, v: 78, p: 100, c: 0, r: 1, o: 0 });
+        fill.push({ s: 14, n: 1, l: 1, v: 98, p: 100, c: 0, r: 1, o: 0 });
+        fill.push({ s: 15, n: 4, l: 1, v: 90, p: 100, c: 0, r: 1, o: 0 });
+      } else if ((seed + pi) % 2 === 0) {
+        fill.push({ s: 12, n: 1, l: 1, v: 86, p: 100, c: 0, r: 1, o: 0 });
+        fill.push({ s: 14, n: 5, l: 1, v: 92, p: 100, c: 0, r: 1, o: 0 });
+        fill.push({ s: 15, n: 1, l: 1, v: 96, p: 100, c: 0, r: 1, o: 0 });
+      } else {
+        fill.push({ s: 12, n: 5, l: 1, v: 84, p: 100, c: 0, r: 1, o: 0 });
+        fill.push({ s: 14, n: 5, l: 1, v: 92, p: 100, c: 0, r: 1, o: 0 });
+        fill.push({ s: 15, n: 0, l: 1, v: 96, p: 100, c: 0, r: 1, o: 0 });
+      }
+      fill.sort((a, b) => a.s - b.s || a.n - b.n);
+      p.subs = [{ s: 0, len: 16, lo: 0, hi: 7, sel: 0, vars: [{ rep: 3, notes: [] }, { rep: 1, notes: fill }] }];
+    }
+  }
+}
+
 B.build = (song, o) => {
   o = o || {};
-  const g = B.genre(o.genre);
-  if (!g) throw new Error('no genre ' + o.genre);
+  const baseG = B.genre(o.genre);
+  if (!baseG) throw new Error('no genre ' + o.genre);
+  const g = Object.assign({}, baseG);
+  const arch = classifyGenreArchetype(g);
+  const palette = o.palette || 'classic';
+  if (o.key != null && Number.isFinite(Number(o.key))) g.key = ((Math.round(Number(o.key)) % 12) + 12) % 12;
+  if (o.mode && MODES[o.mode]) { g.mode = o.mode; g.subj = o.mode; delete g.scale; }
+  if (o.chord && ['PLAIN', 'SEVENS', 'NINE', 'JAZZ', 'DOM7'].includes(o.chord)) g.chord = o.chord;
+  if (o.plan && ['SONG', 'DANCE', 'ARC', 'HEAD', 'BLUES', 'DUB'].includes(o.plan)) g.plan = o.plan;
+  if (o.swing != null && Number.isFinite(Number(o.swing))) g.swing = clamp(Math.round(Number(o.swing)), 0, 100);
+  if (o.cycleRot && Array.isArray(baseG.cycles) && baseG.cycles.length > 1) {
+    const r = ((Math.round(Number(o.cycleRot)) % baseG.cycles.length) + baseG.cycles.length) % baseG.cycles.length;
+    g.cycles = baseG.cycles.slice(r).concat(baseG.cycles.slice(0, r));
+    if (Array.isArray(baseG.cycleNames) && baseG.cycleNames.length === baseG.cycles.length) {
+      g.cycleNames = baseG.cycleNames.slice(r).concat(baseG.cycleNames.slice(0, r));
+    }
+  }
   const seed = (o.seed == null ? 1 : o.seed) >>> 0;
   const K = songCtx(g.meter, g.key);
   const gx = genreCtx(g, o.themes, K.BN);
@@ -3195,7 +3280,8 @@ B.build = (song, o) => {
   if (!out.tracks.length) throw Error('Every part is silent. Give at least one player a phrase.');
   out.progs = progs;
   scenesAndSections(out, K, units, perTrack, ofSec);
-  out.bpm = B.bpmOf(g, seed); out.swing = clamp(50 + Math.round(gx.swing / 4), 50, 75); out.swingDiv = gx.walk || g.plan === 'HEAD' || g.plan === 'BLUES' || g.meter === '128' ? 8 : 16;
+  out.bpm = (o.bpm != null && Number.isFinite(Number(o.bpm))) ? clamp(Math.round(Number(o.bpm)), 48, 210) : B.bpmOf(g, seed);
+  out.swing = clamp(50 + Math.round(gx.swing / 4), 50, 75); out.swingDiv = gx.walk || g.plan === 'HEAD' || g.plan === 'BLUES' || g.meter === '128' ? 8 : 16;
   if (gx.feel && !ch) { out.swing = gx.feel.swing; out.swingDiv = gx.feel.div; }   // (the style's swing, section 28)
   // One swing for the whole band (Paul, 2026-12-14: "The swingy drums on Hot Swing 1 are just all over the place"). The
   // lanes and the ride write a swung off-beat as the beat's last sixteenth, a dotted figure. Where the song swings its
@@ -3215,12 +3301,31 @@ B.build = (song, o) => {
   { const c = B.castOf(g); if (c && c.voice) out.band.cast = { voice: c.voice.style, sing: c.voice.sing }; } // (the singer's style and its targets: section 27)
   out.band.units = units.secs.map(u => ({ start: u.start, bars: u.bars, si: u.si }));
   out.band.style = gx.style;
+  out.band.palette = palette;
+  out.band.archetype = arch;
   if (added.length) out.band.added = added;
+  if (!ch) addDrumTurnaroundSubs(out, g, arch, seed);
   finishV3(out);
   if (!ch) { wordsOfBuild(out, g, gx, units, o); fillOnCall(out, gx, units); }
   produceSong(out, g);
   profileSong(out, g);
   spaceSong(out, g);   // (the style's production, docs/STELLATE88.md 25: its space and its doubled chair; its loudness goes to SMART MIX)
+  // Archetype-aware master dynamics polish
+  if (out.mix) {
+    if (arch === 'JAZZ_BOSSA' || arch === 'CLASSICAL_ORCH' || arch === 'FOLK_COUNTRY_BLUES') {
+      out.mix.glue = Math.min(out.mix.glue || 20, 24);
+      out.mix.tape = Math.min(out.mix.tape || 14, 18);
+      out.mix.monoHz = 95;
+    } else if (arch === 'AMBIENT_DREAM' || arch === 'EXPERIMENTAL_IDM') {
+      out.mix.glue = Math.min(out.mix.glue || 22, 24);
+      out.mix.tape = Math.max(out.mix.tape || 20, 24);
+      out.mix.monoHz = 85;
+    } else if (arch === 'HOUSE_ACID' || arch === 'TECHNO_RAVE' || arch === 'BREAKS_DNB') {
+      out.mix.monoBass = 1;
+      out.mix.monoHz = 118;
+      out.mix.glue = Math.max(out.mix.glue || 46, 46);
+    }
+  }
   if (!ch) arrangeSong(out, g, gx, units, lanesAt);   // (the arrangement on the machine, section 28: lanes, throws, mangles)
   layerSong(out, g);
   fxPackSong(out, g);  // (the effects pack, section 37)

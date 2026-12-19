@@ -1,0 +1,2322 @@
+/* =======================================================================
+   STELLATE 88 — Authentic 12-bit Pixel Workstation Chrome (body.pixel)
+   Smooth typography inside Stellate's exact 12-bit hardware palette from
+   ui/os/toolkit/gfx.js:
+     NeXT chrome:  #aaaabb face, #ddddee hi, #666677 lo, #444455 dk, #111111 ink
+     Sampler well: #001122 bg, #002233 bg2, #113344 line, #88ddee text, #bbffff hi
+     Phosphor LCD: #112200 bg, #99ff66 text, #336633 dim
+     Signal LEDs:  #44dd66 play, #ee3333 rec, #ffbb33 amber, #3366cc select
+   ======================================================================= */
+
+/* ---- Global Pixel Chrome Reset & Tokens (Smooth Fonts) */
+body.pixel {
+  --px-desk: #222233;
+  --px-face: #aaaabb;
+  --px-face-2: #bcbccc;
+  --px-face-hi: #ddddee;
+  --px-face-lo: #666677;
+  --px-face-dk: #444455;
+  --px-ink: #111111;
+  --px-muted: #38384a;
+  --px-well: #001122;
+  --px-well-2: #002233;
+  --px-well-line: #113344;
+  --px-well-line2: #224455;
+  --px-well-bar: #335566;
+  --px-well-txt: #88ddee;
+  --px-well-dim: #447799;
+  --px-well-hi: #bbffff;
+  --px-lcd: #112200;
+  --px-lcd-txt: #99ff66;
+  --px-lcd-dim: #336633;
+  --px-play: #44dd66;
+  --px-play-dk: #118833;
+  --px-rec: #ee3333;
+  --px-rec-dk: #881111;
+  --px-amber: #ffbb33;
+  --px-amber-dk: #aa6600;
+  --px-sel: #3366cc;
+  --px-sel-hi: #5588ee;
+  --px-yellow: #ffff55;
+  --px-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --px-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  background: var(--px-desk);
+  background-image: radial-gradient(#333348 1px, transparent 1px);
+  background-size: 8px 8px;
+  color: var(--px-ink);
+  font-family: var(--px-sans);
+  font-size: 12.5px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body.pixel *,
+body.pixel *::before,
+body.pixel *::after {
+  border-radius: 0 !important;
+}
+
+body.pixel svg {
+  shape-rendering: crispEdges;
+}
+body.pixel .cof-svg {
+  shape-rendering: auto;
+}
+
+/* ---- Raised / Recessed Hardware Bevel Primitives */
+body.pixel .topbar {
+  background: var(--px-face);
+  border-bottom: 2px solid var(--px-ink);
+  box-shadow: inset 0 2px 0 var(--px-face-hi), inset 0 -2px 0 var(--px-face-lo);
+  padding: 6px 10px;
+  gap: 6px;
+}
+
+body.pixel .btn,
+body.pixel .cof-op-btn,
+body.pixel .cof-mini-btn,
+body.pixel .cof-scale-btn,
+body.pixel .tf-cyc-btn,
+body.pixel .tf-lock-btn,
+body.pixel .se-pad-btn,
+body.pixel .cof-row-btn {
+  background: var(--px-face-2);
+  color: var(--px-ink);
+  border: 2px solid var(--px-ink);
+  box-shadow: inset 2px 2px 0 var(--px-face-hi), inset -2px -2px 0 var(--px-face-lo);
+  font-family: "S88Mono", monospace;
+  font-size: 11.5px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+body.pixel .btn:hover:not(:disabled),
+body.pixel .cof-op-btn:hover:not(:disabled),
+body.pixel .cof-mini-btn:hover:not(:disabled),
+body.pixel .cof-scale-btn:hover:not(:disabled),
+body.pixel .se-pad-btn:hover:not(:disabled) {
+  background: #cccce0;
+  color: var(--px-ink);
+  border-color: var(--px-ink);
+}
+body.pixel .btn:active:not(:disabled),
+body.pixel .cof-op-btn:active:not(:disabled) {
+  box-shadow: inset 2px 2px 0 var(--px-face-dk), inset -2px -2px 0 var(--px-face-hi);
+  transform: translate(1px, 1px);
+}
+body.pixel .btn:disabled,
+body.pixel .cof-op-btn:disabled {
+  opacity: 0.45;
+  color: var(--px-face-dk);
+}
+
+/* Hardware Signal Keycaps */
+body.pixel .btn.primary {
+  background: var(--px-play);
+  color: var(--px-ink);
+  border-color: var(--px-ink);
+  box-shadow: inset 2px 2px 0 #aaffbb, inset -2px -2px 0 var(--px-play-dk);
+}
+body.pixel .btn.primary:hover:not(:disabled) {
+  background: #66ee88;
+}
+
+body.pixel .btn.playing {
+  background: var(--px-rec);
+  color: #ffffff;
+  border-color: var(--px-ink);
+  box-shadow: inset 2px 2px 0 #ff8888, inset -2px -2px 0 var(--px-rec-dk);
+}
+
+body.pixel .btn.danger {
+  background: #dd6666;
+  color: var(--px-ink);
+  border-color: var(--px-ink);
+  box-shadow: inset 2px 2px 0 #ffaaaa, inset -2px -2px 0 var(--px-rec-dk);
+}
+body.pixel .btn.danger:hover:not(:disabled) {
+  background: var(--px-rec);
+  color: #ffffff;
+}
+
+body.pixel .btn.accent-outline {
+  background: var(--px-amber);
+  color: var(--px-ink);
+  border-color: var(--px-ink);
+  box-shadow: inset 2px 2px 0 #ffee99, inset -2px -2px 0 var(--px-amber-dk);
+}
+body.pixel .btn.accent-outline:hover:not(:disabled) {
+  background: #ffcc55;
+  color: var(--px-ink);
+}
+
+body.pixel .btn.pro-outline {
+  background: #8877ff;
+  color: #ffffff;
+  border-color: var(--px-ink);
+  box-shadow: inset 2px 2px 0 #ccccff, inset -2px -2px 0 #4433aa;
+}
+body.pixel .btn.pro-outline:hover:not(:disabled) {
+  background: #9988ff;
+}
+
+body.pixel .btn.spl-home-btn,
+body.pixel .btn.look-btn.active {
+  background: var(--px-well-2);
+  color: var(--px-well-hi);
+  border-color: var(--px-ink);
+  box-shadow: inset 2px 2px 0 var(--px-well-bar), inset -2px -2px 0 #000000;
+}
+body.pixel .btn.spl-home-btn:hover,
+body.pixel .btn.look-btn.active:hover {
+  background: #003344;
+  color: #ffffff;
+}
+
+/* ---- Top Bar Key & Scale LCD Module */
+body.pixel .topbar-key-group {
+  background: var(--px-face-dk);
+  border: 2px solid var(--px-ink);
+  box-shadow: inset 2px 2px 0 #222233, inset -2px -2px 0 var(--px-face-hi);
+  padding: 3px 6px;
+}
+body.pixel .topbar-lbl {
+  color: var(--px-face-hi);
+  font-size: 10.5px;
+}
+body.pixel .topbar-scale-notes {
+  background: var(--px-lcd);
+  color: var(--px-lcd-txt);
+  border: 2px solid var(--px-lcd-dim);
+  box-shadow: inset 2px 2px 0 #081200;
+  font-family: "S88Mono", monospace;
+  font-size: 11px;
+  padding: 2px 7px;
+}
+
+/* Inputs & Selects: Recessed Sampler Glass */
+body.pixel .cof-select,
+body.pixel .cof-cell-select,
+body.pixel .cmp-search,
+body.pixel .se-name-input {
+  background: var(--px-well);
+  color: var(--px-well-hi);
+  border: 2px solid var(--px-ink);
+  box-shadow: inset 2px 2px 0 #000000, inset -1px -1px 0 var(--px-well-bar);
+  font-family: "S88Mono", monospace;
+  font-size: 11.5px;
+}
+body.pixel .cof-select option,
+body.pixel .cof-cell-select option {
+  background: var(--px-well);
+  color: var(--px-well-hi);
+}
+
+/* ---- Arrange Timeline: Recessed Blue-Green Sampler Well + NeXT Track Strip */
+body.pixel .arrange-wrap {
+  background: var(--px-well);
+  border-top: 2px solid var(--px-ink);
+}
+body.pixel .timeline {
+  background: var(--px-well);
+}
+
+body.pixel .lane-row {
+  border-bottom: 2px solid var(--px-well-line);
+}
+body.pixel .lane-head {
+  background: var(--px-face);
+  color: var(--px-ink);
+  border-right: 2px solid var(--px-ink);
+  box-shadow: inset 2px 2px 0 var(--px-face-hi), inset -2px -2px 0 var(--px-face-lo);
+}
+body.pixel .lane-head.label {
+  font-family: "S88Display", "S88Mono", monospace;
+  font-size: 10px;
+  color: var(--px-ink);
+  letter-spacing: 0.06em;
+}
+body.pixel .row-ruler .lane-body {
+  background: var(--px-well-2);
+}
+body.pixel .ruler-bar {
+  color: var(--px-well-txt);
+  border-right: 1px solid var(--px-well-line2);
+  font-family: "S88Mono", monospace;
+  font-size: 11px;
+}
+body.pixel .ruler-bar:hover {
+  background: var(--px-well-line);
+  color: var(--px-well-hi);
+}
+
+/* Scene Cartridge Blocks */
+body.pixel .scene-block {
+  border: 2px solid var(--px-ink);
+  box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.35), inset -2px -2px 0 rgba(0, 0, 0, 0.45);
+  margin-right: 0;
+}
+body.pixel .scene-block.selected {
+  box-shadow: inset 0 0 0 2px var(--px-yellow), inset 4px 4px 0 rgba(255, 255, 255, 0.25);
+}
+body.pixel .scene-title {
+  font-family: "S88Display", "S88Mono", monospace;
+  font-size: 10.5px;
+  color: #ffffff;
+  text-shadow: 1px 1px 0 #000000;
+}
+body.pixel .scene-len-group {
+  background: var(--px-lcd);
+  border: 1px solid var(--px-ink);
+  padding: 0 2px;
+}
+body.pixel .scene-bars-txt {
+  color: var(--px-lcd-txt);
+  font-size: 10.5px;
+}
+body.pixel .scene-step-btn,
+body.pixel .scene-x {
+  background: var(--px-face);
+  color: var(--px-ink);
+  border: 1px solid var(--px-ink);
+}
+body.pixel .scene-step-btn:hover:not(:disabled) {
+  background: var(--px-face-hi);
+}
+body.pixel .scene-x:hover {
+  background: var(--px-rec);
+  color: #ffffff;
+}
+body.pixel .scene-insert-btn {
+  background: var(--px-amber);
+  color: var(--px-ink);
+  border: 2px solid var(--px-ink);
+  box-shadow: 2px 2px 0 #000000;
+}
+body.pixel .scene-resize-badge {
+  background: var(--px-lcd);
+  color: var(--px-lcd-txt);
+  border: 2px solid var(--px-ink);
+  box-shadow: 2px 2px 0 #000000;
+}
+
+/* Phosphor LCD Chord Row */
+body.pixel .row-chords .lane-body {
+  background: #0a1400;
+}
+body.pixel .chord-sec {
+  border-right: 2px solid var(--px-well-line2);
+}
+body.pixel .chord-chip {
+  background: var(--px-lcd);
+  color: var(--px-lcd-txt);
+  border-right: 1px solid var(--px-lcd-dim);
+  box-shadow: inset 1px 1px 0 #1e3a00;
+  font-family: "S88Mono", monospace;
+  font-size: 12px;
+  font-weight: 400;
+}
+body.pixel .chord-chip:hover {
+  background: #1d3a00;
+  color: #ccffaa;
+}
+body.pixel .chord-chip.repeat {
+  color: #66aa44;
+  background: #0b1700;
+}
+body.pixel .chord-empty {
+  color: var(--px-lcd-dim);
+}
+
+/* Track Header Strip + M/S LED Switches */
+body.pixel .track-name-btn {
+  font-family: "S88Display", "S88Mono", monospace;
+  font-size: 10.5px;
+  color: var(--px-ink);
+  text-transform: uppercase;
+}
+body.pixel .track-name-btn:hover {
+  color: var(--px-sel);
+}
+body.pixel .track-patch-sub {
+  color: var(--px-muted);
+  font-size: 10px;
+}
+body.pixel .ms-btn {
+  background: var(--px-face-2);
+  color: var(--px-ink);
+  border: 2px solid var(--px-ink);
+  box-shadow: inset 1px 1px 0 var(--px-face-hi), inset -1px -1px 0 var(--px-face-lo);
+  font-family: "S88Display", monospace;
+  font-size: 9px;
+}
+body.pixel .ms-btn.mute.on {
+  background: var(--px-rec);
+  color: #ffffff;
+  box-shadow: inset 1px 1px 0 #ff8888, inset -1px -1px 0 var(--px-rec-dk);
+}
+body.pixel .ms-btn.solo.on {
+  background: var(--px-amber);
+  color: var(--px-ink);
+  box-shadow: inset 1px 1px 0 #ffee88, inset -1px -1px 0 var(--px-amber-dk);
+}
+
+/* Pattern Cells & Clips */
+body.pixel .track-cell {
+  background: var(--px-well);
+  border-right: 2px solid var(--px-well-line);
+}
+body.pixel .track-cell:hover {
+  background: var(--px-well-2);
+}
+body.pixel .track-cell.editing {
+  box-shadow: inset 0 0 0 2px var(--px-yellow);
+}
+body.pixel .clip-box {
+  background: var(--px-well-2);
+  border-width: 2px;
+  box-shadow: inset 2px 2px 0 #000a14;
+}
+body.pixel .clip-label {
+  background: var(--px-ink);
+  color: var(--px-well-hi);
+  font-family: "S88Mono", monospace;
+  font-size: 9.5px;
+  padding: 1px 4px;
+}
+body.pixel .cell-empty {
+  color: var(--px-well-dim);
+  border: 1px dashed var(--px-well-line2);
+}
+body.pixel .playhead {
+  width: 2px;
+  background: var(--px-yellow);
+  box-shadow: none;
+}
+
+/* ---- Hardware Modals & Popovers */
+body.pixel .popover-backdrop {
+  background: rgba(16, 16, 28, 0.68);
+}
+body.pixel .ne-modal,
+body.pixel .se-modal,
+body.pixel .cof-modal,
+body.pixel .cmp-modal,
+body.pixel .tf-modal,
+body.pixel .cell-popover {
+  background: var(--px-face);
+  color: var(--px-ink);
+  border: 2px solid var(--px-ink);
+  box-shadow: inset 2px 2px 0 var(--px-face-hi), inset -2px -2px 0 var(--px-face-lo), 6px 6px 0 #000000;
+}
+
+/* Classic Workstation Title Bar */
+body.pixel .cof-head,
+body.pixel .ne-header,
+body.pixel .cp-head {
+  background: var(--px-sel);
+  color: #ffffff;
+  border-bottom: 2px solid var(--px-ink);
+  box-shadow: inset 0 2px 0 var(--px-sel-hi), inset 0 -2px 0 #1c3a80;
+}
+body.pixel .cof-title,
+body.pixel .ne-title,
+body.pixel .cp-title {
+  font-family: "S88Display", "S88Mono", monospace;
+  font-size: 12px;
+  color: #ffffff;
+  text-shadow: 1px 1px 0 #000000;
+  letter-spacing: 0.04em;
+}
+body.pixel .cof-head .cof-meta,
+body.pixel .ne-sub {
+  color: #ddeeff;
+  font-size: 11px;
+}
+body.pixel .cof-meta,
+body.pixel .cmp-hint,
+body.pixel .pro-role-desc,
+body.pixel .cmp-cand-sub,
+body.pixel .cp-item-info,
+body.pixel .pro-arc-btn span,
+body.pixel .pro-sum-tags {
+  color: var(--px-muted);
+}
+body.pixel .cof-sec-lbl,
+body.pixel .cp-sec-lbl,
+body.pixel .se-card-title,
+body.pixel .cmp-h2,
+body.pixel .cof-op-cap,
+body.pixel .tf-cyc-col {
+  font-family: "S88Display", "S88Mono", monospace;
+  font-size: 10.5px;
+  color: var(--px-ink);
+  letter-spacing: 0.04em;
+}
+body.pixel .cmp-h2 {
+  font-size: 13px;
+}
+
+/* SPL Badge: Phosphor LCD */
+body.pixel .spl-badge {
+  background: var(--px-lcd);
+  color: var(--px-lcd-txt);
+  border: 2px solid var(--px-ink);
+  box-shadow: inset 1px 1px 0 #061000;
+  font-family: "S88Display", monospace;
+  font-size: 9px;
+}
+
+/* Modal Sub-bars & Footers */
+body.pixel .cmp-steps,
+body.pixel .tf-tracks,
+body.pixel .cof-foot,
+body.pixel .cmp-foot {
+  background: var(--px-face-2);
+  color: var(--px-ink);
+  border-color: var(--px-ink);
+}
+body.pixel .cmp-steps,
+body.pixel .tf-tracks {
+  border-bottom: 2px solid var(--px-ink);
+}
+body.pixel .cof-foot,
+body.pixel .cmp-foot {
+  border-top: 2px solid var(--px-ink);
+}
+
+/* Step Pills, Chips, Tabs */
+body.pixel .cmp-step-pill,
+body.pixel .cmp-chip,
+body.pixel .tf-tab,
+body.pixel .pro-sec-tab,
+body.pixel .tf-track-tab {
+  background: var(--px-face-2);
+  color: var(--px-ink);
+  border: 2px solid var(--px-ink);
+  box-shadow: inset 2px 2px 0 var(--px-face-hi), inset -2px -2px 0 var(--px-face-lo);
+  font-size: 11px;
+}
+body.pixel .cmp-step-pill.done {
+  background: #b8ddb8;
+}
+body.pixel .cmp-step-pill.active,
+body.pixel .cmp-chip.active,
+body.pixel .tf-tab.active,
+body.pixel .pro-sec-tab.active,
+body.pixel .cof-scale-btn.active,
+body.pixel .se-pad-btn.active {
+  background: var(--px-amber);
+  color: var(--px-ink);
+  border-color: var(--px-ink);
+  box-shadow: inset 2px 2px 0 #ffee99, inset -2px -2px 0 var(--px-amber-dk);
+}
+body.pixel .tf-track-tab.active {
+  background: var(--px-well);
+  color: var(--px-well-hi);
+  box-shadow: inset 2px 2px 0 #000000;
+}
+
+/* Mode Switcher */
+body.pixel .pro-mode-sw {
+  background: var(--px-well);
+  border: 2px solid var(--px-ink);
+  padding: 2px;
+}
+body.pixel .pro-sw-btn {
+  color: var(--px-well-txt);
+  font-size: 10px;
+}
+body.pixel .pro-sw-btn.active {
+  background: var(--px-amber);
+  color: var(--px-ink);
+}
+
+/* Recessed Glass Wells Inside Modals */
+body.pixel .cmp-hero,
+body.pixel .tf-card,
+body.pixel .ne-body,
+body.pixel .pro-grid-wrap,
+body.pixel .cof-wheel-box,
+body.pixel .cof-table,
+body.pixel .tf-lane-canvas,
+body.pixel .tf-spl-code,
+body.pixel .cp-list {
+  background: var(--px-well);
+  border: 2px solid var(--px-ink);
+  box-shadow: inset 2px 2px 0 #000000, inset -2px -2px 0 var(--px-face-hi);
+}
+body.pixel .cmp-cand-mini {
+  background: var(--px-well);
+  border: 2px solid var(--px-ink);
+}
+
+/* Cards inside Modals (NeXT Faceplates) */
+body.pixel .cmp-cand,
+body.pixel .se-card,
+body.pixel .pro-role-card,
+body.pixel .pro-arc-btn,
+body.pixel .pro-chord-card,
+body.pixel .pro-sum-row,
+body.pixel .tf-tile,
+body.pixel .cp-item,
+body.pixel .cof-row {
+  background: var(--px-face-2);
+  color: var(--px-ink);
+  border: 2px solid var(--px-ink);
+  box-shadow: inset 2px 2px 0 var(--px-face-hi), inset -2px -2px 0 var(--px-face-lo);
+}
+body.pixel .cmp-cand:hover,
+body.pixel .pro-arc-btn:hover,
+body.pixel .tf-tile:hover,
+body.pixel .cp-item:hover,
+body.pixel .cof-row:hover {
+  background: #d0d0e0;
+  color: var(--px-ink);
+}
+body.pixel .cmp-cand.active,
+body.pixel .pro-arc-btn.active,
+body.pixel .cp-item.current,
+body.pixel .cof-row.selected {
+  background: #ffdd88;
+  color: var(--px-ink);
+  border-color: var(--px-ink);
+  box-shadow: inset 2px 2px 0 #fff2cc, inset -2px -2px 0 var(--px-amber-dk);
+}
+body.pixel .cmp-cand-lbl,
+body.pixel .cp-item-name,
+body.pixel .cof-row-name,
+body.pixel .se-lbl,
+body.pixel .se-op-tag,
+body.pixel .tf-lane-lbl-col {
+  color: var(--px-ink);
+}
+body.pixel .cmp-cand-badge {
+  background: var(--px-well);
+  color: var(--px-well-hi);
+  border: 1px solid var(--px-ink);
+}
+body.pixel .cmp-cand.active .cmp-cand-badge {
+  background: var(--px-ink);
+  color: var(--px-amber);
+}
+
+/* Pro Chord Cards: Phosphor LCD */
+body.pixel .pro-chord-card {
+  background: var(--px-lcd);
+  box-shadow: inset 2px 2px 0 #071000, inset -2px -2px 0 var(--px-lcd-dim);
+}
+body.pixel .pro-chord-bar {
+  color: #66aa44;
+}
+body.pixel .pro-chord-nm {
+  color: var(--px-lcd-txt);
+  font-family: "S88Display", monospace;
+}
+body.pixel .pro-sum-nm {
+  color: var(--px-sel);
+  font-family: "S88Display", monospace;
+  font-size: 11px;
+}
+
+/* Note Editor & Pro Motif Grid Inside Glass Well */
+body.pixel .ne-step-head,
+body.pixel .pro-step-head {
+  background: var(--px-well-2);
+  border-bottom: 2px solid var(--px-well-bar);
+}
+body.pixel .ne-step-num,
+body.pixel .pro-step-num {
+  color: var(--px-well-dim);
+}
+body.pixel .ne-step-num.bar,
+body.pixel .ne-step-num.beat,
+body.pixel .pro-step-num.beat {
+  color: var(--px-well-hi);
+}
+body.pixel .ne-key,
+body.pixel .pro-key {
+  background: var(--px-face);
+  color: var(--px-ink);
+  border-right: 2px solid var(--px-ink);
+  border-bottom: 1px solid var(--px-face-lo);
+}
+body.pixel .ne-row.black .ne-key,
+body.pixel .pro-row.black .pro-key {
+  background: #88889a;
+}
+body.pixel .pro-row.chord-root {
+  background: rgba(153, 255, 102, 0.14);
+}
+body.pixel .pro-row.chord-tone {
+  background: rgba(136, 221, 238, 0.10);
+}
+body.pixel .pro-key-tag {
+  background: var(--px-lcd);
+  color: var(--px-lcd-txt);
+  padding: 0 3px;
+}
+body.pixel .ne-cell,
+body.pixel .pro-cell {
+  border-right: 1px solid var(--px-well-line);
+}
+body.pixel .ne-cell.beat,
+body.pixel .pro-cell.beat {
+  border-left: 1px solid var(--px-well-bar);
+}
+body.pixel .ne-note,
+body.pixel .pro-note {
+  border: 1px solid var(--px-ink);
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.55), inset -1px -1px 0 rgba(0, 0, 0, 0.45);
+}
+
+/* Transform Lanes Chips, Flash & SPL Output */
+body.pixel .tf-flash,
+body.pixel .tf-spl-out {
+  background: var(--px-lcd);
+  color: var(--px-lcd-txt);
+  border: 2px solid var(--px-ink);
+  box-shadow: inset 2px 2px 0 #071000;
+}
+body.pixel .tf-spl-err {
+  background: #330808;
+  color: #ff8888;
+  border: 2px solid var(--px-ink);
+}
+body.pixel .tf-op-chip {
+  background: var(--px-amber);
+  color: var(--px-ink);
+  border: 2px solid var(--px-ink);
+  box-shadow: inset 1px 1px 0 #ffee99, inset -1px -1px 0 var(--px-amber-dk);
+}
+body.pixel .tf-lane-val {
+  color: var(--px-sel);
+  font-weight: 700;
+}
+body.pixel .tf-spl-code {
+  color: var(--px-well-hi);
+  font-family: "S88Mono", monospace;
+}
+body.pixel .tf-lock-btn.locked,
+body.pixel .tf-cyc-btn.on {
+  background: var(--px-amber);
+  color: var(--px-ink);
+}
+
+/* Sound Editor Sliders & Keyboard */
+body.pixel .se-val {
+  background: var(--px-lcd);
+  color: var(--px-lcd-txt);
+  border: 1px solid var(--px-ink);
+  padding: 1px 4px;
+  text-align: center;
+}
+body.pixel .se-op-row {
+  background: var(--px-face);
+  border: 2px solid var(--px-ink);
+}
+body.pixel .se-key.white {
+  background: #eeeef2;
+  color: var(--px-ink);
+  border: 1px solid var(--px-ink);
+  box-shadow: inset -1px -2px 0 #bbbbcc;
+}
+body.pixel .se-key.black {
+  background: #222230;
+  border: 1px solid #000000;
+}
+
+/* Circle of Fifths Wheel inside Sampler Glass Well */
+body.pixel .cof-wedge {
+  fill: #081e30;
+  stroke: #224455;
+}
+body.pixel .cof-wedge.in-key {
+  fill: #113850;
+}
+body.pixel .cof-wedge.is-home {
+  fill: #1d5540;
+}
+body.pixel .cof-hub {
+  fill: var(--px-lcd);
+  stroke: var(--px-lcd-dim);
+  stroke-width: 2;
+}
+body.pixel .cof-hub-key {
+  font-family: "S88Display", monospace;
+  fill: var(--px-lcd-txt);
+}
+body.pixel .cof-hub-scale {
+  fill: #66cc44;
+}
+body.pixel .cof-triad-lbl {
+  font-family: "S88Mono", monospace;
+  fill: var(--px-well-dim);
+}
+body.pixel .cof-triad-lbl.in-key {
+  fill: var(--px-well-hi);
+}
+body.pixel .cof-triad-lbl.is-home {
+  fill: var(--px-yellow);
+}
+body.pixel .cof-home-tab rect {
+  fill: var(--px-amber);
+  stroke: var(--px-ink);
+  stroke-width: 2;
+}
+body.pixel .cof-home-tab text {
+  font-family: "S88Display", monospace;
+  font-size: 8.5px;
+  fill: var(--px-ink);
+}
+body.pixel .cof-beats-step {
+  background: var(--px-lcd);
+  color: var(--px-lcd-txt);
+  border: 2px solid var(--px-ink);
+}
+body.pixel .cof-scale-btn {
+  flex: 0 0 auto;
+  padding: 5px 6px;
+  font-size: 10px;
+  line-height: 1.2;
+}
+body.pixel .cof-beats-step button {
+  color: var(--px-lcd-txt);
+}
+body.pixel .cof-row.playing {
+  background: var(--px-play);
+  color: var(--px-ink);
+}
+body.pixel .cof-empty-msg {
+  color: var(--px-well-txt);
+}
+body.pixel .se-body .cof-empty-msg,
+body.pixel .cmp-body .cof-empty-msg,
+body.pixel .tf-body .cof-empty-msg {
+  color: var(--px-ink);
+}
+
+/* ---- Smooth Typography Overrides (replacing pixel font families cleanly) */
+body.pixel .btn,
+body.pixel .cof-op-btn,
+body.pixel .cof-mini-btn,
+body.pixel .cof-scale-btn,
+body.pixel .tf-cyc-btn,
+body.pixel .tf-lock-btn,
+body.pixel .se-pad-btn,
+body.pixel .cof-row-btn,
+body.pixel .lane-head.label,
+body.pixel .scene-title,
+body.pixel .track-name-btn,
+body.pixel .ms-btn,
+body.pixel .cof-title,
+body.pixel .ne-title,
+body.pixel .cp-title,
+body.pixel .cof-sec-lbl,
+body.pixel .cp-sec-lbl,
+body.pixel .se-card-title,
+body.pixel .cmp-h2,
+body.pixel .cof-op-cap,
+body.pixel .tf-cyc-col,
+body.pixel .spl-badge,
+body.pixel .pro-sum-nm,
+body.pixel .cof-hub-key,
+body.pixel .cof-home-tab text {
+  font-family: var(--px-sans);
+  font-weight: 700;
+}
+
+body.pixel .topbar-scale-notes,
+body.pixel .cof-select,
+body.pixel .cof-cell-select,
+body.pixel .cmp-search,
+body.pixel .se-name-input,
+body.pixel .ruler-bar,
+body.pixel .chord-chip,
+body.pixel .clip-label,
+body.pixel .tf-spl-code,
+body.pixel .cof-triad-lbl,
+body.pixel .pro-chord-nm {
+  font-family: var(--px-mono);
+}
+
+/* ---- Hardware Screen Bottom & Master Volume */
+body.pixel .screen-bottom {
+  background: var(--px-face);
+  color: var(--px-ink);
+  border-top: 2px solid var(--px-ink);
+  box-shadow: inset 0 2px 0 var(--px-face-hi), inset 0 -2px 0 var(--px-face-lo);
+  padding: 0 6px;
+}
+body.pixel .screen-bottom .bottom-left,
+body.pixel .screen-bottom .bottom-right {
+  gap: 4px;
+}
+body.pixel .screen-bottom .btn.sm {
+  padding: 0 5px;
+  font-size: 9px;
+}
+body.pixel .btn.sm.share-url-btn {
+  background: #1d4e89;
+  color: #e0f2fe;
+  border-color: var(--px-ink);
+}
+body.pixel .btn.sm.floppy-btn {
+  background: #8a5a00;
+  color: #fef3c7;
+  border-color: var(--px-ink);
+}
+
+body.pixel .bottom-brand {
+  color: var(--px-ink);
+  font-family: var(--px-sans);
+  font-weight: 800;
+}
+
+body.pixel .bottom-stat {
+  background: var(--px-well);
+  color: var(--px-well-hi);
+  border: 2px solid var(--px-ink);
+  box-shadow: inset 1px 1px 0 #000000;
+  padding: 2px 5px;
+  font-family: var(--px-mono);
+  white-space: nowrap;
+}
+
+body.pixel .master-vol-group {
+  background: var(--px-face-dk);
+  border: 2px solid var(--px-ink);
+  box-shadow: inset 2px 2px 0 #222233, inset -1px -1px 0 var(--px-face-hi);
+  padding: 2px 4px;
+}
+
+body.pixel .master-vol-range {
+  accent-color: var(--px-play);
+}
+
+body.pixel .master-vol-val {
+  background: var(--px-lcd);
+  color: var(--px-lcd-txt);
+  border: 1px solid var(--px-ink);
+  padding: 2px 5px;
+  font-family: var(--px-mono);
+}
+
+
+/* ======================================================================= HARDWARE NAVIGATION TABS, SOUND TAB & MIX TAB (PIXEL MODE) */
+body.pixel .nav-tabs {
+  background: var(--px-face-dk);
+  border: 2px solid var(--px-ink);
+  box-shadow: inset 2px 2px 0 #222233, inset -1px -1px 0 var(--px-face-hi);
+  padding: 2px;
+  gap: 2px;
+}
+
+body.pixel .nav-tab-btn {
+  background: var(--px-face-2);
+  color: var(--px-ink);
+  border: 2px solid var(--px-ink);
+  box-shadow: inset 2px 2px 0 var(--px-face-hi), inset -2px -2px 0 var(--px-face-lo);
+  font-family: var(--px-sans);
+  font-weight: 800;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  padding: 4px 12px;
+}
+body.pixel .nav-tab-btn:hover {
+  background: #cccce0;
+}
+body.pixel .nav-tab-btn.active {
+  background: var(--px-sel);
+  color: #ffffff;
+  border-color: var(--px-ink);
+  box-shadow: inset 2px 2px 0 var(--px-sel-hi), inset -2px -2px 0 #113377;
+}
+
+/* ---- Sound Workstation Tab (12-bit NeXT Hardware Chrome) */
+body.pixel .snd-wrap,
+body.pixel .mix-wrap {
+  background: var(--px-well);
+}
+
+body.pixel .snd-rail {
+  background: var(--px-face);
+  border-right: 2px solid var(--px-ink);
+  box-shadow: inset 2px 0 0 var(--px-face-hi);
+}
+body.pixel .snd-rail-head {
+  background: var(--px-face-dk);
+  color: #ffffff;
+  border-bottom: 2px solid var(--px-ink);
+  font-family: var(--px-sans);
+}
+body.pixel .snd-track-item {
+  background: var(--px-face-2);
+  border: 2px solid var(--px-ink);
+  box-shadow: inset 2px 2px 0 var(--px-face-hi), inset -2px -2px 0 var(--px-face-lo);
+}
+body.pixel .snd-track-item:hover {
+  background: #cccce0;
+}
+body.pixel .snd-track-item.active {
+  background: var(--px-sel);
+  border-color: var(--px-ink);
+  box-shadow: inset 2px 2px 0 var(--px-sel-hi), inset -2px -2px 0 #113377;
+}
+body.pixel .snd-track-name { color: var(--px-ink); }
+body.pixel .snd-track-sub { color: var(--px-muted); font-family: var(--px-mono); }
+body.pixel .snd-track-item.active .snd-track-name,
+body.pixel .snd-track-item.active .snd-track-sub { color: #ffffff; }
+
+body.pixel .snd-header,
+body.pixel .snd-card,
+body.pixel .mix-panel {
+  background: var(--px-face);
+  border: 2px solid var(--px-ink);
+  box-shadow: inset 2px 2px 0 var(--px-face-hi), inset -2px -2px 0 var(--px-face-lo);
+  color: var(--px-ink);
+}
+
+body.pixel .snd-card-head {
+  border-bottom: 2px solid var(--px-face-lo);
+}
+body.pixel .snd-card-title,
+body.pixel .mix-sub-title {
+  color: var(--px-ink);
+  font-family: var(--px-sans);
+  font-weight: 800;
+}
+body.pixel .snd-mode-pill {
+  background: var(--px-lcd);
+  color: var(--px-lcd-txt);
+  border: 2px solid var(--px-ink);
+  font-family: var(--px-mono);
+}
+
+body.pixel .snd-algo-wrap,
+body.pixel .snd-viz-svg,
+body.pixel .mix-eq-svg,
+body.pixel .mix-eq-mini-svg {
+  background: var(--px-well);
+  border: 2px solid var(--px-ink);
+  box-shadow: inset 2px 2px 0 #000000;
+}
+
+body.pixel .snd-op-card,
+body.pixel .snd-lfo-box,
+body.pixel .mix-ins-card,
+body.pixel .mix-fx-card {
+  background: var(--px-face-2);
+  border: 2px solid var(--px-ink);
+  box-shadow: inset 2px 2px 0 var(--px-face-hi), inset -2px -2px 0 var(--px-face-lo);
+  color: var(--px-ink);
+}
+body.pixel .snd-op-card.focused {
+  border-color: var(--px-ink);
+  box-shadow: inset 2px 2px 0 var(--px-amber), inset -2px -2px 0 var(--px-amber-dk);
+}
+body.pixel .snd-op-badge {
+  background: var(--px-well-2);
+  color: var(--px-well-hi);
+  border: 2px solid var(--px-ink);
+  font-family: var(--px-mono);
+}
+body.pixel .snd-op-card.focused .snd-op-badge {
+  background: var(--px-amber);
+  color: var(--px-ink);
+}
+body.pixel .snd-op-info {
+  background: var(--px-well);
+  color: var(--px-well-txt);
+  border: 1px solid var(--px-ink);
+  font-family: var(--px-mono);
+}
+body.pixel .snd-env-tab.active {
+  background: var(--px-sel);
+  color: #ffffff;
+  border-color: var(--px-ink);
+  box-shadow: inset 2px 2px 0 var(--px-sel-hi), inset -2px -2px 0 #113377;
+}
+
+/* ---- Mix Console Tab (MXA-88 Hardware Desk) */
+body.pixel .mix-strip {
+  background: var(--px-face);
+  border: 2px solid var(--px-ink);
+  box-shadow: inset 2px 2px 0 var(--px-face-hi), inset -2px -2px 0 var(--px-face-lo);
+  color: var(--px-ink);
+}
+body.pixel .mix-strip.selected {
+  background: var(--px-face-2);
+  box-shadow: inset 2px 2px 0 var(--px-yellow), inset -2px -2px 0 var(--px-amber-dk);
+}
+body.pixel .mix-strip.master-strip {
+  background: #9c9cb0;
+  border: 2px solid var(--px-ink);
+  box-shadow: inset 2px 2px 0 var(--px-amber), inset -2px -2px 0 var(--px-face-dk);
+}
+body.pixel .mix-strip-name {
+  color: var(--px-ink);
+  font-family: var(--px-sans);
+  font-weight: 800;
+  text-transform: uppercase;
+}
+body.pixel .mix-snd-jump {
+  background: var(--px-face-2);
+  color: var(--px-ink);
+  border: 1px solid var(--px-ink);
+  box-shadow: inset 1px 1px 0 var(--px-face-hi), inset -1px -1px 0 var(--px-face-lo);
+}
+body.pixel .mix-snd-jump:hover {
+  background: var(--px-amber);
+  color: var(--px-ink);
+}
+body.pixel .mix-bus-tag {
+  background: var(--px-lcd);
+  color: var(--px-lcd-txt);
+  border: 1px solid var(--px-ink);
+  font-family: var(--px-mono);
+}
+body.pixel .mix-ins-pill {
+  background: var(--px-lcd);
+  color: var(--px-lcd-txt);
+  border: 1px solid var(--px-ink);
+  font-family: var(--px-mono);
+}
+body.pixel .mix-ins-pill.empty {
+  background: var(--px-well);
+  color: var(--px-well-dim);
+  border: 1px solid var(--px-ink);
+}
+body.pixel .mix-strip-sends,
+body.pixel .mix-master-mini {
+  background: var(--px-face-dk);
+  border-top: 2px solid var(--px-ink);
+  border-bottom: 2px solid var(--px-ink);
+}
+body.pixel .mix-send-lbl {
+  color: #ddddee;
+  font-family: var(--px-mono);
+}
+body.pixel .mix-send-val {
+  color: var(--px-lcd-txt);
+  font-family: var(--px-mono);
+}
+body.pixel .mix-phase-btn {
+  background: var(--px-face-2);
+  color: var(--px-ink);
+  border: 1px solid var(--px-ink);
+}
+body.pixel .mix-phase-btn.on {
+  background: var(--px-rec);
+  color: #ffffff;
+}
+body.pixel .mix-pan-val {
+  color: var(--px-ink);
+  font-family: var(--px-mono);
+  font-weight: 700;
+}
+body.pixel .mix-meter-track {
+  background: var(--px-well);
+  border: 2px solid var(--px-ink);
+  box-shadow: inset 1px 1px 0 #000000;
+}
+body.pixel .mix-lvl-lcd {
+  background: var(--px-lcd);
+  color: var(--px-lcd-txt);
+  border: 2px solid var(--px-ink);
+  font-family: var(--px-mono);
+}
+body.pixel .mix-bus-chip {
+  background: var(--px-face-2);
+  color: var(--px-ink);
+  border: 2px solid var(--px-ink);
+  box-shadow: inset 1px 1px 0 var(--px-face-hi), inset -1px -1px 0 var(--px-face-lo);
+  font-family: var(--px-mono);
+}
+body.pixel .mix-bus-chip.on {
+  background: var(--px-play);
+  color: var(--px-ink);
+  box-shadow: inset 1px 1px 0 #aaffbb, inset -1px -1px 0 var(--px-play-dk);
+}
+body.pixel .mix-master-foot {
+  color: var(--px-ink);
+  font-family: var(--px-mono);
+}
+body.pixel .mix-ins-empty {
+  background: var(--px-well);
+  color: var(--px-well-txt);
+  border: 2px solid var(--px-ink);
+}
+
+/* Compact Topbar & Badge Polish for Single-Row Sound/Mix Header */
+body.pixel .topbar {
+  gap: 5px;
+  padding: 5px 8px;
+}
+body.pixel .topbar > .btn {
+  padding: 4px 8px;
+}
+body.pixel .nav-tab-btn {
+  padding: 4px 8px;
+}
+body.pixel .topbar-key-group {
+  gap: 4px;
+  padding: 2px 5px;
+  margin-left: 2px;
+}
+body.pixel .topbar-scale-notes {
+  padding: 3px 5px;
+  font-size: 10.5px;
+}
+body.pixel .topbar-scale-sel {
+  min-width: 82px;
+}
+body.pixel .mix-fx-card .se-lbl {
+  font-size: 10px;
+}
+
+/* Universal Trained ML Instrument Card (Pixel Chrome) */
+body.pixel .snd-uml-card {
+  border: 2px solid var(--px-ink);
+  box-shadow: inset 2px 2px 0 var(--px-amber), inset -2px -2px 0 var(--px-amber-dk);
+}
+body.pixel .snd-uml-prog-lbl {
+  background: var(--px-lcd);
+  color: var(--px-lcd-txt);
+  border: 1px solid var(--px-ink);
+  padding: 2px 6px;
+  font-family: var(--px-mono);
+}
+
+/* Saved Pill & Singing Voice Panel (Pixel Chrome) */
+body.pixel .bottom-saved-pill {
+  background: var(--px-lcd);
+  color: var(--px-lcd-txt);
+  border: 2px solid var(--px-ink);
+  font-family: var(--px-mono);
+}
+
+body.pixel .snd-vox-card {
+  border: 2px solid var(--px-ink);
+  box-shadow: inset 2px 2px 0 var(--px-play), inset -2px -2px 0 var(--px-play-dk);
+}
+
+body.pixel .vox-lyric-input {
+  background: var(--px-well);
+  color: var(--px-well-hi);
+  border: 2px solid var(--px-ink);
+  box-shadow: inset 2px 2px 0 #000000;
+  font-family: var(--px-mono);
+}
+
+/* ======================================================================= PIXEL CHROME: UNIFIED ROWS & INFOSLIDERS */
+body.pixel .track-section {
+  margin-top: 9px;
+  border-top: 3px solid var(--tr-col, var(--px-ink));
+  border-bottom: 2px solid var(--px-ink);
+  box-shadow: 0 3px 0 #0b0c14;
+}
+body.pixel .row-track {
+  height: 102px;
+  min-height: 102px;
+}
+body.pixel .track-head {
+  padding: 6px 8px 6px 6px;
+}
+body.pixel .track-name-btn {
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  line-height: 1.05;
+  color: #0e101a;
+}
+body.pixel .row-transitions {
+  background: #141022;
+}
+body.pixel .trans-pill {
+  border-radius: 0;
+  border: 1px solid var(--px-ink);
+  background: var(--px-amber);
+  color: var(--px-ink);
+}
+body.pixel .row-voice-ops {
+  background: #080c1c;
+}
+body.pixel .ops-head,
+body.pixel .auto-head {
+  background: var(--px-face);
+}
+body.pixel .vops-badge {
+  border-radius: 0;
+  border: 1px solid var(--px-ink);
+  background: #6f5ce6;
+  color: #ffffff;
+}
+body.pixel .row-auto-lane {
+  background: #041020;
+}
+body.pixel .bottom-kbd {
+  background: var(--px-face);
+  border-top: 2px solid var(--px-ink);
+}
+body.pixel .bkbd-left {
+  background: var(--px-face);
+  border-right: 2px solid var(--px-ink);
+  box-shadow: inset 2px 2px 0 var(--px-face-hi), inset -2px -2px 0 var(--px-face-lo);
+}
+body.pixel .bkbd-keys,
+body.pixel .bkbd-pads {
+  background: var(--px-well);
+}
+body.pixel .bkbd-key.white {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+}
+body.pixel .bkbd-key.black {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+}
+body.pixel .bkbd-pad {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+  background: var(--px-face);
+  color: var(--px-ink);
+  box-shadow: inset 2px 2px 0 var(--px-face-hi), inset -2px -2px 0 var(--px-face-lo);
+}
+body.pixel .loop-pill {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+  background: var(--px-lcd);
+  color: var(--px-lcd-txt);
+}
+body.pixel .ne-modal {
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: var(--bottom-h);
+  transform: none;
+  width: 100vw;
+  height: calc(100vh - var(--bottom-h));
+  max-width: none;
+  max-height: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+body.pixel .ne-adj-dock {
+  background: var(--px-face);
+  border-top: 2px solid var(--px-ink);
+}
+body.pixel .ne-adj-toolbar {
+  background: var(--px-face);
+  border-bottom: 2px solid var(--px-ink);
+}
+body.pixel .ne-adj-tab {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+  background: var(--px-face-hi);
+  color: var(--px-ink);
+}
+body.pixel .ne-adj-tab.active {
+  background: var(--px-sel);
+  color: #ffffff;
+}
+body.pixel .ne-adj-readout {
+  color: var(--px-ink);
+}
+body.pixel .ne-adj-axis {
+  background: var(--px-face);
+  border-right: 2px solid var(--px-ink);
+}
+body.pixel .ne-adj-tick {
+  color: var(--px-ink);
+}
+body.pixel .ne-adj-lane-row {
+  background: var(--px-well);
+}
+body.pixel .ne-adj-bar {
+  border-radius: 0;
+  border: 1px solid #000000;
+}
+body.pixel .row-view-pill {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+  background: var(--px-face);
+  color: var(--px-ink);
+  box-shadow: inset 1px 1px 0 var(--px-face-hi), inset -1px -1px 0 var(--px-face-lo);
+  font-family: var(--px-sans);
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: 9.5px;
+}
+body.pixel .row-view-pill.pill-arr.active,
+body.pixel .nav-tab-btn.mode-arr.active {
+  background: var(--px-sel);
+  color: #ffffff;
+  box-shadow: inset 1px 1px 0 var(--px-sel-hi), inset -1px -1px 0 #1d428f;
+}
+body.pixel .row-view-pill.pill-lne.active,
+body.pixel .nav-tab-btn.mode-lne.active {
+  background: #0891b2;
+  color: #ffffff;
+  box-shadow: inset 1px 1px 0 #67e8f9, inset -1px -1px 0 #155e75;
+}
+body.pixel .row-view-pill.pill-ops.active,
+body.pixel .nav-tab-btn.mode-ops.active {
+  background: #775ce8;
+  color: #ffffff;
+  box-shadow: inset 1px 1px 0 #b8a6ff, inset -1px -1px 0 #3f299c;
+}
+body.pixel .row-view-pill.pill-snd.active,
+body.pixel .nav-tab-btn.mode-snd.active {
+  background: var(--px-amber);
+  color: var(--px-ink);
+  box-shadow: inset 1px 1px 0 #ffe08a, inset -1px -1px 0 var(--px-amber-dk);
+}
+body.pixel .row-view-pill.pill-mix.active,
+body.pixel .nav-tab-btn.mode-mix.active {
+  background: #1b9a6b;
+  color: #ffffff;
+  box-shadow: inset 1px 1px 0 #5be2ab, inset -1px -1px 0 #0d5e40;
+}
+body.pixel .track-name-btn.active {
+  color: #6b3f00;
+}
+
+/* Pixel Hardware Distinct Mode Row Backgrounds */
+body.pixel .row-track.mode-arrange .lane-body {
+  background: #001428;
+}
+body.pixel .row-track.mode-arrange .track-head {
+  background: #a4aec4;
+}
+body.pixel .row-track.mode-lanes .lane-body {
+  background: #001c28;
+}
+body.pixel .row-track.mode-lanes .track-head {
+  background: #98b8c8;
+}
+body.pixel .row-track.mode-ops .lane-body {
+  background: #140c28;
+}
+body.pixel .row-track.mode-ops .track-head {
+  background: #b1a8cc;
+}
+body.pixel .row-op-lane {
+  background: #0f0a22;
+}
+body.pixel .op-lane-head,
+body.pixel .op-add-head {
+  background: #b1a8cc;
+}
+body.pixel .op-lane-sum {
+  color: #1c104a;
+}
+body.pixel .op-lane-seg {
+  background: var(--px-well);
+  border-right: 1px solid var(--px-well-line2);
+}
+body.pixel .row-op-add {
+  background: #140e28;
+  border-bottom: 2px solid var(--px-ink);
+}
+body.pixel .op-add-body {
+  background: #140e28;
+}
+
+/* Pixel Hardware Chrome: Custom Picker Triggers, Browser & Compact Sheets */
+body.pixel .pick-btn {
+  background: var(--px-lcd);
+  color: var(--px-lcd-txt);
+  border: 2px solid var(--px-ink);
+  border-radius: 0;
+  box-shadow: inset 1px 1px 0 #000000;
+  font-family: var(--px-sans);
+  font-weight: 700;
+}
+body.pixel .pick-btn:hover:not(:disabled) {
+  background: #182a38;
+  border-color: var(--px-amber);
+}
+body.pixel .s88-picker {
+  background: var(--px-face);
+  color: var(--px-ink);
+  border: 2px solid var(--px-ink);
+  border-radius: 0;
+  box-shadow: 4px 4px 0 #000000, inset 2px 2px 0 var(--px-face-hi), inset -2px -2px 0 var(--px-face-lo);
+}
+body.pixel .pk-compact-head {
+  color: var(--px-ink);
+  font-weight: 800;
+}
+body.pixel .pk-compact-item {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+  background: var(--px-face-2);
+  color: var(--px-ink);
+  box-shadow: inset 1px 1px 0 var(--px-face-hi), inset -1px -1px 0 var(--px-face-lo);
+}
+body.pixel .pk-compact-item:hover {
+  background: #d0d0e4;
+}
+body.pixel .pk-compact-item.active {
+  background: var(--px-sel);
+  color: #ffffff;
+  box-shadow: inset 1px 1px 0 var(--px-sel-hi), inset -1px -1px 0 #113377;
+}
+body.pixel .pk-head {
+  background: var(--px-face-dk);
+  border-bottom: 2px solid var(--px-ink);
+}
+body.pixel .pk-search {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+  background: var(--px-well);
+  color: var(--px-well-hi);
+}
+body.pixel .pk-tabs {
+  background: var(--px-face);
+  border-bottom: 2px solid var(--px-ink);
+}
+body.pixel .pk-tab {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+  background: var(--px-face-2);
+  color: var(--px-ink);
+  box-shadow: inset 1px 1px 0 var(--px-face-hi), inset -1px -1px 0 var(--px-face-lo);
+}
+body.pixel .pk-tab.active {
+  background: var(--px-sel);
+  color: #ffffff;
+}
+body.pixel .pk-tab.fav-tab.active {
+  background: var(--px-amber);
+  color: var(--px-ink);
+}
+body.pixel .pk-hscroll {
+  background: var(--px-well);
+}
+body.pixel .pk-card {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+  background: var(--px-face-2);
+  box-shadow: inset 1px 1px 0 var(--px-face-hi), inset -1px -1px 0 var(--px-face-lo);
+}
+body.pixel .pk-card:hover {
+  background: #d2d2e6;
+}
+body.pixel .pk-card.active {
+  background: var(--px-sel);
+  box-shadow: inset 1px 1px 0 var(--px-sel-hi), inset -1px -1px 0 #113377;
+}
+body.pixel .pk-card-ico {
+  background: var(--px-well);
+  color: var(--px-well-hi);
+  border: 1px solid var(--px-ink);
+  border-radius: 0;
+}
+body.pixel .pk-card-nm { color: var(--px-ink); }
+body.pixel .pk-card-sub { color: var(--px-muted); }
+body.pixel .pk-card.active .pk-card-nm,
+body.pixel .pk-card.active .pk-card-sub { color: #ffffff; }
+body.pixel .pk-star { color: #55586c; }
+body.pixel .pk-star.on { color: #cc7700; }
+body.pixel .pk-card.active .pk-star.on { color: #ffe066; }
+body.pixel .row-track.mode-sound .lane-body-sig {
+  background: #211505;
+}
+body.pixel .row-track.mode-sound .track-head {
+  background: #c7ba9c;
+}
+body.pixel .row-track.mode-sound .sig-block {
+  background: #bfb59d;
+  box-shadow: inset 2px 2px 0 #e6ddc8, inset -2px -2px 0 #786d54;
+}
+body.pixel .row-track.mode-mix .lane-body-sig {
+  background: #041f19;
+}
+body.pixel .row-track.mode-mix .track-head {
+  background: #98bab0;
+}
+body.pixel .row-track.mode-mix .sig-block {
+  background: #9dbab2;
+  box-shadow: inset 2px 2px 0 #cde6de, inset -2px -2px 0 #517067;
+}
+body.pixel .row-master-mix .lane-body-sig {
+  background: #1c1706;
+}
+body.pixel .row-master-mix .track-head {
+  background: #c4b587;
+}
+body.pixel .row-master-mix .sig-block {
+  background: #bdb292;
+  box-shadow: inset 2px 2px 0 #e3dabf, inset -2px -2px 0 #756b4d;
+}
+body.pixel .sig-block {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+  background: var(--px-face);
+  box-shadow: inset 2px 2px 0 var(--px-face-hi), inset -2px -2px 0 var(--px-face-lo);
+}
+body.pixel .sig-title {
+  color: var(--px-ink);
+}
+body.pixel .viz-stage .sig-title {
+  color: #88ddff;
+}
+body.pixel .sig-arrow {
+  color: var(--px-yellow);
+  font-weight: 800;
+}
+body.pixel .sig-sel {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+  background: var(--px-well);
+  color: var(--px-well-hi);
+  font-family: var(--px-mono);
+}
+body.pixel .sig-tab {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+  background: var(--px-face-hi);
+  color: var(--px-ink);
+}
+body.pixel .sig-tab.active {
+  background: var(--px-sel);
+  color: #ffffff;
+}
+body.pixel .sig-viz-mini {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+  background: var(--px-lcd);
+}
+body.pixel .sig-pad-btn {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+  background: var(--px-face-hi);
+  color: var(--px-ink);
+  box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 var(--px-face-lo);
+}
+body.pixel .sig-pad-btn.active {
+  background: var(--px-amber);
+  color: var(--px-ink);
+}
+body.pixel .sig-ins-add {
+  background: rgba(10, 16, 28, 0.55);
+  border: 2px dashed var(--px-well-line2);
+  box-shadow: none;
+}
+body.pixel .sig-add-ins-btn {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+  background: var(--px-face);
+  color: var(--px-ink);
+  box-shadow: inset 2px 2px 0 var(--px-face-hi), inset -2px -2px 0 var(--px-face-lo);
+}
+body.pixel .sig-add-ins-btn:hover {
+  background: var(--px-amber);
+  color: var(--px-ink);
+}
+body.pixel .row-master-mix {
+  border-top: 3px solid var(--px-yellow);
+}
+body.pixel .master-row-name {
+  color: var(--px-ink);
+}
+
+/* Pixel Hardware Infosliders: crisp recessed LCD square boxes, ultra-high contrast */
+body.pixel .isl {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+  background: #08101c;
+  box-shadow: inset 2px 2px 0 #000000, inset -1px -1px 0 #263650;
+}
+body.pixel .isl:hover {
+  border-color: var(--px-yellow);
+}
+body.pixel .isl.dragging {
+  border-color: var(--px-yellow);
+  background: #040912;
+  box-shadow: inset 2px 2px 0 #000000, 0 0 0 1px var(--px-yellow);
+}
+body.pixel .isl-fill {
+  opacity: 0.34;
+}
+body.pixel .isl-txt {
+  color: #ffffff;
+  font-weight: 800;
+  text-shadow: 0 1px 2px #000000, 0 0 4px #000000;
+}
+body.pixel .isl.dragging .isl-txt {
+  color: var(--px-yellow);
+  font-family: var(--px-mono);
+}
+body.pixel .isl.has-mod-l1 {
+  border-color: #38d9ff;
+  box-shadow: inset 2px 2px 0 #000000, 0 0 0 1px #38d9ff;
+}
+body.pixel .isl.has-mod-l2 {
+  border-color: #ffba33;
+  box-shadow: inset 2px 2px 0 #000000, 0 0 0 1px #ffba33;
+}
+body.pixel .isl.has-mod-l3 {
+  border-color: #cc66ee;
+  box-shadow: inset 2px 2px 0 #000000, 0 0 0 1px #cc66ee;
+}
+body.pixel .isl-mod-badge {
+  border-radius: 0;
+  font-family: var(--px-mono);
+}
+
+/* Pixel Mode: Neural9 CoProcessor 3-Module Hardware Rack (always expanded) */
+body.pixel .row-track.mode-sound,
+body.pixel .row-track.mode-sound.has-n9 {
+  height: auto;
+  min-height: 268px;
+}
+body.pixel .row-track.is-compact:not(.mode-sound),
+body.pixel .row-track.mode-mix.is-compact {
+  height: 62px;
+  min-height: 62px;
+}
+body.pixel .track-n9-chip {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+  background: #081c2b;
+  color: #7eeeff;
+  box-shadow: inset 1px 1px 0 #1c4d6e;
+}
+body.pixel .track-n9-tools .n9-flw-sel {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+  background: #08101c;
+  color: #e8f4ff;
+}
+body.pixel .track-n9-tools .n9-vox-btn {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+  background: var(--px-face-hi);
+  color: var(--px-ink);
+  box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 var(--px-face-lo);
+}
+body.pixel .track-n9-tools .n9-vox-btn:hover {
+  background: var(--px-amber);
+}
+body.pixel .n9-slot-btn,
+body.pixel .n9-mini-btn,
+body.pixel .n9-snap-btn {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+  background: var(--px-face-hi);
+  color: var(--px-ink);
+  box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 var(--px-face-lo);
+}
+body.pixel .n9-slot-btn.slot-a.active {
+  background: #0d4b66;
+  color: #d6f8ff;
+  box-shadow: inset 1px 1px 0 #55ddff, inset -1px -1px 0 #052636;
+}
+body.pixel .n9-slot-btn.slot-b.active {
+  background: #cc8800;
+  color: #140d00;
+  box-shadow: inset 1px 1px 0 #ffe488, inset -1px -1px 0 #664200;
+}
+body.pixel .n9-mini-btn.play {
+  background: #1a6646;
+  color: #d8ffec;
+  box-shadow: inset 1px 1px 0 #66e6ad, inset -1px -1px 0 #0c3322;
+}
+body.pixel .n9-mini-btn.play.held {
+  background: #33aa77;
+  color: #062114;
+}
+body.pixel .bkbd-key.white.held,
+body.pixel .bkbd-key.black.held {
+  background: var(--px-amber);
+  color: #0e101a;
+}
+
+/* Pixel Mode: Note Editor Rebuild & SUBs Dock */
+body.pixel .clip-sub-badge {
+  border-radius: 0;
+  border: 1px solid var(--px-ink);
+  background: var(--px-amber);
+  color: var(--px-ink);
+}
+body.pixel .ne-toolbar {
+  background: var(--px-face);
+  border-bottom: 2px solid var(--px-ink);
+}
+body.pixel .ne-tool-btn {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+  background: var(--px-face-hi);
+  color: var(--px-ink);
+  box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 var(--px-face-lo);
+}
+body.pixel .ne-tool-btn.active {
+  background: var(--px-sel);
+  color: #ffffff;
+  box-shadow: inset 1px 1px 0 #88aaff, inset -1px -1px 0 #182b66;
+}
+body.pixel .ne-tool-btn.sub.active {
+  background: var(--px-amber);
+  color: var(--px-ink);
+  box-shadow: inset 1px 1px 0 #fff0b8, inset -1px -1px 0 #8f6400;
+}
+body.pixel .ne-hint {
+  color: var(--px-ink);
+}
+body.pixel .ne-add-sub-btn {
+  border-radius: 0;
+  background: #3d2c08;
+  color: #ffe066;
+}
+body.pixel .ne-subs-dock {
+  background: #2b210b;
+  border-top: 2px solid var(--px-ink);
+  border-bottom: 2px solid var(--px-ink);
+}
+body.pixel .ne-sub-chip,
+body.pixel .ne-var-card,
+body.pixel .ne-sub-tag {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+}
+body.pixel .ne-sub-chip.active,
+body.pixel .ne-var-card.shown,
+body.pixel .ne-sub-tag {
+  background: var(--px-amber);
+  color: var(--px-ink);
+}
+body.pixel .ne-note.selected {
+  box-shadow: inset 0 0 0 2px var(--px-yellow), 0 0 0 2px var(--px-ink);
+}
+
+/* Pixel Mode: Dual A/B Sculpt Tabs & Physical Model Rack */
+body.pixel .n9-sculpt-tab {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+  background: var(--px-face-hi);
+  color: var(--px-ink);
+}
+body.pixel .n9-sculpt-tab.slot-a.active {
+  background: #0e4a63;
+  color: #d6f8ff;
+}
+body.pixel .n9-sculpt-tab.slot-b.active {
+  background: #cc8800;
+  color: #140d00;
+}
+body.pixel .track-phys-chip {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+  background: #3d2a06;
+  color: #ffe28a;
+}
+body.pixel .phys-title {
+  color: #3d2800;
+}
+body.pixel .isl.phys-isl {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+  background: #08101c;
+  box-shadow: inset 2px 2px 0 #000000, inset -1px -1px 0 #263650;
+}
+body.pixel .n9-snap-btn.active {
+  background: var(--px-amber);
+  color: var(--px-ink);
+  box-shadow: inset 1px 1px 0 #fff0b8, inset -1px -1px 0 #8f6400;
+}
+body.pixel .n9-tile {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+  background: #0b1826;
+  color: #c8def0;
+  box-shadow: inset 1px 1px 0 #1c3a57, inset -1px -1px 0 #040912;
+}
+body.pixel .n9-tile:hover {
+  background: #152d45;
+  border-color: var(--px-yellow);
+  color: #ffffff;
+}
+body.pixel .n9-tile.is-a {
+  background: #0e4a63;
+  border-color: #55ddff;
+  color: #ffffff;
+  box-shadow: inset 1px 1px 0 #88eeff, inset -1px -1px 0 #052433;
+}
+body.pixel .n9-tile.is-b {
+  background: #5c4008;
+  border-color: #ffbb22;
+  color: #fff6d6;
+  box-shadow: inset 1px 1px 0 #ffdf77, inset -1px -1px 0 #2e1e02;
+}
+body.pixel .n9-tile.is-pure {
+  background: #144d33;
+  border-color: #99ff66;
+  color: #f0ffea;
+  box-shadow: inset 1px 1px 0 #c2ff99, inset -1px -1px 0 #082417;
+}
+body.pixel .n9-tile-sub {
+  color: #92b2cc;
+}
+body.pixel .n9-tile.is-a .n9-tile-sub { color: #bbf4ff; }
+body.pixel .n9-tile.is-b .n9-tile-sub { color: #ffe7a8; }
+body.pixel .n9-tile.is-pure .n9-tile-sub { color: #d0ffba; }
+body.pixel .n9-badge-a,
+body.pixel .n9-badge-b,
+body.pixel .n9-core-pill,
+body.pixel .n9-ctx-pill {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+}
+body.pixel .n9-badge-a {
+  background: #0e4a63;
+  color: #e6faff;
+}
+body.pixel .n9-badge-b {
+  background: #cc8800;
+  color: #140d00;
+}
+body.pixel .n9-core-pill.slot-a {
+  background: #081824;
+  color: #7eeeff;
+}
+body.pixel .n9-core-pill.slot-b {
+  background: #241907;
+  color: #ffd875;
+}
+body.pixel .n9-ctx-pill {
+  background: #08241b;
+  color: #99ffbb;
+}
+body.pixel .n9-ctx-pill.frozen {
+  background: #0e4a63;
+  color: #e6fbff;
+}
+body.pixel .n9-rom-sel,
+body.pixel .n9-recipe-sel {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+  background: #08101c;
+  color: #e8f4ff;
+}
+body.pixel .isl.n9-morph-isl,
+body.pixel .isl.n9-sculpt-isl {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+  background: #08101c;
+  box-shadow: inset 2px 2px 0 #000000, inset -1px -1px 0 #263650;
+}
+body.pixel .isl.n9-morph-isl .isl-txt,
+body.pixel .isl.n9-sculpt-isl .isl-txt {
+  font-size: 11px;
+  color: #ffffff;
+}
+body.pixel .isl.n9-morph-isl.dragging .isl-txt,
+body.pixel .isl.n9-sculpt-isl.dragging .isl-txt {
+  color: var(--px-yellow);
+}
+
+/* Pixel Mode: Neural9 Multi-Instance Strip & Crisp Picker Subtitles */
+body.pixel .n9-inst-row {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+  background: #0b1826;
+}
+body.pixel .n9-inst-row.on {
+  border-color: var(--px-ink);
+  background: #102438;
+}
+body.pixel .n9-inst-row.sel {
+  background: #0e4a63;
+  box-shadow: inset 1px 1px 0 #88eeff, inset -1px -1px 0 #052433;
+}
+body.pixel .isl.n9-mini-isl {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+  background: #08101c;
+}
+body.pixel .s88-picker .pk-item-sub {
+  color: #1e2f52;
+  font-weight: 600;
+}
+body.pixel .s88-picker .pk-compact-item.active .pk-item-sub,
+body.pixel .s88-picker .pk-item.active .pk-item-sub {
+  color: #dbe9ff;
+}
+body.pixel .s88-picker .pk-compact-item:hover:not(.active) .pk-item-sub {
+  color: #102040;
+}
+body.pixel .vox-lyric-input.n9-lyric-inp {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+  background: #08101c;
+  color: #f4f8ff;
+}
+
+/* ======================================================================= DUAL CPU & SILICON MONITOR (PIXEL MODE) */
+body.pixel .cpu-strip-btn {
+  background: var(--px-well);
+  color: var(--px-well-hi);
+  border: 2px solid var(--px-ink);
+  border-radius: 0;
+  box-shadow: inset 1px 1px 0 #000000;
+  height: 24px;
+}
+body.pixel .cpu-strip-btn:hover {
+  border-color: var(--px-yellow);
+}
+body.pixel .cpu-strip-btn.active {
+  background: #102a3d;
+  border-color: #66ddff;
+}
+body.pixel .cpu-mini-lbl {
+  color: #b8c2df;
+}
+body.pixel .cpu-mini-val {
+  color: #f4f8ff;
+}
+body.pixel .cpu-mini-val.chip-val {
+  color: #66ddff;
+}
+body.pixel .cpu-mini-track {
+  border-radius: 0;
+  background: #080b14;
+  border: 1px solid #444d6b;
+}
+body.pixel .cpu-mini-fill,
+body.pixel .cpu-bar-fill {
+  border-radius: 0;
+}
+body.pixel .cpu-strip-sep {
+  background: #444d6b;
+}
+body.pixel .cpu-chip-led {
+  border-radius: 0;
+  background: #0e1320;
+  border: 1px solid #353d58;
+  color: #6b7699;
+}
+body.pixel .cpu-chip-led.on {
+  background: #113850;
+  border-color: #55ccff;
+  color: #c8f1ff;
+}
+body.pixel .cpu-chip-led[data-cpu-led="n9"].on {
+  background: #2f1f58;
+  border-color: #aa88ff;
+  color: #ebe2ff;
+}
+body.pixel .cpu-chip-led.hot {
+  background: #0088cc;
+  border-color: #ccf2ff;
+  color: #ffffff;
+}
+body.pixel .cpu-chip-led[data-cpu-led="n9"].hot {
+  background: #7733ee;
+  border-color: #e6d6ff;
+  color: #ffffff;
+}
+body.pixel .cpu-modal {
+  background: var(--px-face);
+  color: var(--px-ink);
+  border: 3px solid var(--px-ink);
+  border-radius: 0;
+  box-shadow: inset 2px 2px 0 var(--px-face-hi), inset -2px -2px 0 var(--px-face-lo), 8px 8px 0 rgba(0, 0, 0, 0.55);
+}
+body.pixel .cpu-panel {
+  background: var(--px-well);
+  color: var(--px-well-hi);
+  border: 2px solid var(--px-ink);
+  border-radius: 0;
+  box-shadow: inset 2px 2px 0 #000000;
+}
+body.pixel .cpu-panel-host { border-top: 3px solid #34d399; }
+body.pixel .cpu-panel-chips { border-top: 3px solid #55ccff; }
+body.pixel .cpu-panel-title,
+body.pixel .cpu-stage-name,
+body.pixel .cpu-stage-val,
+body.pixel .cpu-tr-name,
+body.pixel .cpu-chip-name,
+body.pixel .cpu-chip-val,
+body.pixel .cpu-kpi-val,
+body.pixel .cpu-spec-v {
+  color: #eef2ff;
+}
+body.pixel .cpu-panel-sub,
+body.pixel .cpu-hero-lbl,
+body.pixel .cpu-kpi-lbl,
+body.pixel .cpu-subhead,
+body.pixel .cpu-chip-sub,
+body.pixel .cpu-tr-val,
+body.pixel .cpu-spec-k,
+body.pixel .cpu-hist-legend {
+  color: #aab4d4;
+}
+body.pixel .cpu-hero,
+body.pixel .cpu-chip-card,
+body.pixel .cpu-spec {
+  background: #141826;
+  border: 1px solid #38405c;
+  border-radius: 0;
+}
+body.pixel .cpu-chip-card.n9 {
+  border-color: #7b61c9;
+}
+body.pixel .cpu-bar-track {
+  background: #080b14;
+  border: 1px solid #3b4461;
+  border-radius: 0;
+}
+body.pixel .cpu-hist-cvs {
+  border: 2px solid #000000;
+  border-radius: 0;
+}
+body.pixel .cpu-n9-cell {
+  border-radius: 0;
+  background: #0c101c;
+  border: 1px solid #38405c;
+  color: #6e7898;
+}
+body.pixel .cpu-n9-cell.configured {
+  background: #2f1f58;
+  border-color: #9e7ef5;
+  color: #ece3ff;
+}
+body.pixel .cpu-n9-cell.firing {
+  background: #7c3aed;
+  border-color: #ffffff;
+  color: #ffffff;
+}
+body.pixel .cpu-subhead {
+  border-bottom-color: #353d58;
+}
+body.pixel .cpu-verdict-pill {
+  border-radius: 0;
+  border: 1px solid var(--px-ink);
+  background: #1b2033;
+  color: #d8e0f8;
+}
+body.pixel .cpu-verdict-pill.heat-ok { background: #124a38; color: #a7f3d0; }
+body.pixel .cpu-verdict-pill.heat-warn { background: #5c4009; color: #fef08a; }
+body.pixel .cpu-verdict-pill.heat-hot { background: #5e1717; color: #fecaca; }
+body.pixel .cpu-card-btn.active {
+  background: #0e4a63;
+  border-color: var(--px-ink);
+  color: #d8f6ff;
+}
+body.pixel .cpu-card-btn.ultra {
+  background: #46238a;
+  border-color: #c4b5fd;
+  color: #f5f3ff;
+}
+body.pixel .n9-couple-btn {
+  border-radius: 0;
+  border: 1px solid var(--px-ink);
+  background: #0c1220;
+  color: #9fb0d4;
+}
+body.pixel .n9-couple-btn.active {
+  background: #5b2fc9;
+  border-color: #dfd4ff;
+  color: #ffffff;
+}
+body.pixel .row-submix-chips {
+  background: #171d2c;
+  border-top: 2px solid var(--px-ink);
+}
+body.pixel .submix-head .master-mix-title {
+  color: #0d1626;
+}
+body.pixel .submix-head .sig-meta {
+  color: #273247;
+}
+body.pixel .sig-submix-card .sig-title {
+  color: #88eeff;
+}
+body.pixel .submix-head .btn.xs.primary {
+  background: #55ccff;
+  border-color: var(--px-ink);
+  color: var(--px-ink);
+  box-shadow: inset 2px 2px 0 #bbf2ff, inset -2px -2px 0 #1f86b8;
+}
+body.pixel .sig-submix-card {
+  background: var(--px-well);
+  border: 2px solid var(--px-ink);
+  border-top: 3px solid #55ccff;
+  border-radius: 0;
+}
+body.pixel .submix-vu-track {
+  border-radius: 0;
+  background: #080b14;
+  border: 1px solid #353e58;
+}
+body.pixel .n9-mini-btn.n9-bfx-btn.active {
+  background: #0e4a63;
+  border-color: #88eeff;
+  color: #ffffff;
+}
+body.pixel .n9-mini-btn.n9-sweep-btn.active {
+  background: #0e4a63;
+  border-color: #88eeff;
+  color: #ffffff;
+}
+
+/* Video Track Editor (Pixel mode overrides) */
+body.pixel .vid-track-section {
+  border-top: 2px solid var(--px-ink);
+  border-bottom: 2px solid var(--px-ink);
+  background: #0e1726;
+}
+body.pixel .row-video-master,
+body.pixel .vid-track-head,
+body.pixel .vid-layer-head {
+  background: #1b2840;
+}
+body.pixel .vid-collapse-btn,
+body.pixel .vid-tab-btn,
+body.pixel .vid-trans-chip,
+body.pixel .vid-pal-btn,
+body.pixel .vid-obj-pill,
+body.pixel .vid-scene-block {
+  border-radius: 0;
+}
+body.pixel .vid-collapse-btn.active,
+body.pixel .vid-tab-btn.active,
+body.pixel .vid-stage-bar .btn.xs.primary {
+  background: #55ccff;
+  border-color: var(--px-ink);
+  color: var(--px-ink);
+  box-shadow: inset 2px 2px 0 #bbf2ff, inset -2px -2px 0 #1f86b8;
+}
+body.pixel .vid-studio-dock {
+  background: #10192b;
+  border-top: 2px solid var(--px-ink);
+}
+body.pixel .vid-stage-frame {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+}
+body.pixel .vid-trans-seam {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+  background: #831843;
+  color: #fff;
+}
+
+/* Vector XY Pad & Silicon Patchbay (Pixel mode overrides) */
+body.pixel .pb-modal {
+  background: var(--px-panel);
+  border: 3px solid var(--px-ink);
+  border-radius: 0;
+}
+body.pixel .n9-vec-pad,
+body.pixel .pb-chip-card,
+body.pixel .pb-inst-chip,
+body.pixel .pb-legend {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+}
+body.pixel .n9-vec-btn.active {
+  background: #5b2fc9;
+  border-color: #dfd4ff;
+  color: #fff;
+}
+body.pixel .btn.xs.pb-launch-btn {
+  background: #5b2fc9;
+  border-color: var(--px-ink);
+  color: #fff;
+}
+body.pixel .floppy-modal {
+  background: var(--px-panel);
+  border: 3px solid var(--px-ink);
+  border-radius: 0;
+}
+body.pixel .floppy-preview-wrap,
+body.pixel .floppy-stat,
+body.pixel .floppy-dropzone,
+body.pixel .floppy-specs {
+  border-radius: 0;
+  border-width: 2px;
+}
+
+/* Pixel Mode: 4-Voice XY Workstation compatibility (v51) */
+body.pixel .row-track.mode-sound .sig-block,
+body.pixel .row-track.mode-sound.has-n9 .sig-block {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+  background: linear-gradient(180deg, #1f2836, #111824);
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.14), inset -1px -1px 0 #070b12;
+}
+body.pixel .row-track.mode-sound .sig-title,
+body.pixel .row-track.mode-sound .n9-sublbl {
+  color: #cbd5e1;
+}
+body.pixel .n9-mat-cell,
+body.pixel .n9-mat-diag,
+body.pixel .n9-mat-pop,
+body.pixel .n9-mat-mpill,
+body.pixel .n9-mat-dragbar,
+body.pixel .n9-vrow,
+body.pixel .n9-vbadge,
+body.pixel .n9-lfo-drag,
+body.pixel .n9-mod-drop,
+body.pixel .n9-compact-bar,
+body.pixel .n9-cmp-vdot,
+body.pixel .th-lfo-tile,
+body.pixel .n9-lfo-viz-wrap,
+body.pixel .n9-lfo-pop,
+body.pixel .n9-lfo-pop-tab,
+body.pixel .n9-lfo-sh-btn,
+body.pixel .n9-env-mode-toggle,
+body.pixel .n9-poly-btn,
+body.pixel .ne-lyr-pill,
+body.pixel .ne-lyr-flow-inp,
+body.pixel .mix-eq-mini-wrap,
+body.pixel .s88-toast {
+  border-radius: 0;
+}
+body.pixel .s88-toast {
+  border: 2px solid var(--px-lcd-txt);
+  background: #08180a;
+  color: var(--px-lcd-txt);
+  font-family: "S88Mono", monospace;
+}
+
+/* Studio FX Chassis & Multi-Row Console (Pixel Mode overrides) */
+body.pixel .fx-chassis {
+  border-radius: 0;
+  background: #0e1422;
+  border: 1px solid #354059;
+  border-top: 2px solid var(--fx-accent);
+  box-shadow: none;
+}
+body.pixel .fx-oled-wrap,
+body.pixel .master-console-vu,
+body.pixel .track-vu-track.mix-ch-vu {
+  border-radius: 0;
+  background: #050a12;
+}
+body.pixel .fx-fam-pill {
+  border-radius: 0;
+}
+body.pixel .track-section.mode-mix .lane-row {
+  min-height: 224px;
+  height: auto;
+}
+body.pixel .row-submix-chips { min-height: 204px; height: auto; }
+body.pixel .row-fx-rack { min-height: 210px; height: auto; }
+body.pixel .row-master-mix { min-height: 218px; height: auto; }
+
+/* Dedicated 3D Wavecube Module (Pixel Mode overrides) */
+body.pixel .n9-cube-oled,
+body.pixel .n9-cube-cvs,
+body.pixel .n9-cube-axis-btn {
+  border-radius: 0;
+}
+body.pixel .n9-cube-oled {
+  background: #050a12;
+  border-color: #4dc8e8;
+}

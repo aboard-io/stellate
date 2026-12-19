@@ -4,12 +4,178 @@
 #include "EngineRt.h"
 #include "Audio.h"
 #include "Dests.h"
+#include "SynthParts.h"
 #include <algorithm>
 #include <cmath>
 #include <cstring>
 #include "Maths.h"
 
 namespace s88 {
+void applyMixField(Song& S, int field, int b, int c, int d, float x) {
+    auto applyEq = [&](EqSettings& q) {
+        switch (c) {
+        case 0: q.on = x != 0.f ? 1 : 0; break;
+        case 1: q.low = clampf(x, 0.f, 127.f); break;
+        case 2: q.lowF = clampf(x, 0.f, 127.f); break;
+        case 3: q.mid = clampf(x, 0.f, 127.f); break;
+        case 4: q.midF = clampf(x, 0.f, 127.f); break;
+        case 5: q.midQ = clampf(x, 0.f, 127.f); break;
+        case 6: q.high = clampf(x, 0.f, 127.f); break;
+        case 7: q.highF = clampf(x, 0.f, 127.f); break;
+        case 8: q.cut = clampf(x, 0.f, 127.f); break;
+        default: break;
+        }
+    };
+    switch (field) {
+    case MIX_MASTER: S.master = clampf(x, 0.f, 127.f); break;
+    case MIX_BPM: S.bpm = clampf(x, 20.f, 300.f); break;
+    case MIX_SWING: S.swing = clampf(x, 0.f, 100.f); break;
+    case MIX_TRK_LEVEL:
+        if (b >= 0 && b < numTracks) { S.tracks[size_t(b)].level = clampf(x, 0.f, 200.f); S.tracks[size_t(b)].baseLevel = S.tracks[size_t(b)].level; }
+        break;
+    case MIX_TRK_PAN:
+        if (b >= 0 && b < numTracks) { S.tracks[size_t(b)].pan = clampf(x, -100.f, 100.f); S.tracks[size_t(b)].basePan = S.tracks[size_t(b)].pan; }
+        break;
+    case MIX_TRK_WIDTH:
+        if (b >= 0 && b < numTracks) S.tracks[size_t(b)].width = clampf(x, 0.f, 200.f);
+        break;
+    case MIX_TRK_MUTE:
+        if (b >= 0 && b < numTracks) S.tracks[size_t(b)].mute = x != 0.f ? 1 : 0;
+        break;
+    case MIX_TRK_SOLO:
+        if (b >= 0 && b < numTracks) S.tracks[size_t(b)].solo = x != 0.f ? 1 : 0;
+        break;
+    case MIX_TRK_PHASE:
+        if (b >= 0 && b < numTracks) S.tracks[size_t(b)].phase = x != 0.f ? 1 : 0;
+        break;
+    case MIX_TRK_SEND:
+        if (b >= 0 && b < numTracks && c >= 0 && c < numFx) S.tracks[size_t(b)].sends[c] = clampf(x, 0.f, 100.f);
+        break;
+    case MIX_TRK_VEC_ON:
+        if (b >= 0 && b < numTracks) S.tracks[size_t(b)].vecOn = x != 0.f ? 1 : 0;
+        break;
+    case MIX_TRK_VEC_X:
+        if (b >= 0 && b < numTracks) S.tracks[size_t(b)].vecX = clampf(x, 0.f, 100.f);
+        break;
+    case MIX_TRK_VEC_Y:
+        if (b >= 0 && b < numTracks) S.tracks[size_t(b)].vecY = clampf(x, 0.f, 100.f);
+        break;
+    case MIX_TRK_VEC_ORBIT:
+        if (b >= 0 && b < numTracks) S.tracks[size_t(b)].vecOrbit = std::clamp(int(std::lround(x)), 0, 3);
+        break;
+    case MIX_TRK_EQ:
+        if (b >= 0 && b < numTracks) { applyEq(S.tracks[size_t(b)].eq); applyEq(S.tracks[size_t(b)].baseEq); }
+        break;
+    case MIX_TRK_INS_MIX:
+        if (b >= 0 && b < numTracks && c >= 0 && c < maxInserts) S.tracks[size_t(b)].inserts[size_t(c)].mix = clampf(x, 0.f, 100.f);
+        break;
+    case MIX_TRK_INS_ON:
+        if (b >= 0 && b < numTracks && c >= 0 && c < maxInserts) S.tracks[size_t(b)].inserts[size_t(c)].on = x != 0.f ? 1 : 0;
+        break;
+    case MIX_TRK_INS_P:
+        if (b >= 0 && b < numTracks && c >= 0 && c < maxInserts && d >= 0 && d < 16) S.tracks[size_t(b)].inserts[size_t(c)].p[d] = clampf(x, 0.f, 100.f);
+        break;
+    case MIX_GRP_LEVEL:
+        if (b >= 0 && b < numGroups) S.groups[size_t(b)].level = clampf(x, 0.f, 200.f);
+        break;
+    case MIX_GRP_PAN:
+        if (b >= 0 && b < numGroups) S.groups[size_t(b)].pan = clampf(x, -100.f, 100.f);
+        break;
+    case MIX_GRP_FBLOOP:
+        if (b >= 0 && b < numGroups) S.groups[size_t(b)].fbLoop = std::clamp(int(std::lround(x)), 0, 100);
+        break;
+    case MIX_GRP_MUTE:
+        if (b >= 0 && b < numGroups) S.groups[size_t(b)].mute = x != 0.f ? 1 : 0;
+        break;
+    case MIX_GRP_SOLO:
+        if (b >= 0 && b < numGroups) S.groups[size_t(b)].solo = x != 0.f ? 1 : 0;
+        break;
+    case MIX_GRP_SEND:
+        if (b >= 0 && b < numGroups && c >= 0 && c < numFx) S.groups[size_t(b)].sends[c] = clampf(x, 0.f, 100.f);
+        break;
+    case MIX_GRP_INS_MIX:
+        if (b >= 0 && b < numGroups && c >= 0 && c < maxInserts) S.groups[size_t(b)].inserts[size_t(c)].mix = clampf(x, 0.f, 100.f);
+        break;
+    case MIX_GRP_INS_ON:
+        if (b >= 0 && b < numGroups && c >= 0 && c < maxInserts) S.groups[size_t(b)].inserts[size_t(c)].on = x != 0.f ? 1 : 0;
+        break;
+    case MIX_GRP_INS_P:
+        if (b >= 0 && b < numGroups && c >= 0 && c < maxInserts && d >= 0 && d < 16) S.groups[size_t(b)].inserts[size_t(c)].p[d] = clampf(x, 0.f, 100.f);
+        break;
+    case MIX_FX_RET:
+        if (b >= 0 && b < numFx) S.fx[size_t(b)].ret = clampf(x, 0.f, 100.f);
+        break;
+    case MIX_FX_FEED:
+        if (b >= 0 && b < numFx) S.fx[size_t(b)].feed = clampf(x, 0.f, 100.f);
+        break;
+    case MIX_FX_P:
+        if (b >= 0 && b < numFx && c >= 0 && c < 4) S.fx[size_t(b)].p[c] = clampf(x, 0.f, 100.f);
+        break;
+    default: break;
+    }
+}
+
+// Thread-local audio-block context for Neural9 PcmBridge & BusTapBridge (zero alloc, sample-accurate)
+namespace {
+thread_local const Bank* g_pcmBank = nullptr;
+thread_local const float* g_subTap = nullptr;
+thread_local int g_subTapStride = 0;
+thread_local int g_blockSample = 0;
+port::PcmView pcmBridgeGet(int idx) {
+    port::PcmView v;
+    if (!g_pcmBank || idx < 0 || size_t(idx) >= g_pcmBank->samples.size()) return v;
+    const Sample& sp = g_pcmBank->samples[size_t(idx)];
+    if (!sp.data || sp.data->empty()) return v;
+    v.data = sp.data->data();
+    v.len = int(sp.data->size());
+    v.rate = sp.rate > 1000 ? double(sp.rate) : 32000.0;
+    v.root = sp.root;
+    v.loop = sp.loop;
+    v.loopEnd = sp.loopEnd;
+    return v;
+}
+const float* busTapPtr(int busIdx) {
+    // 0..numGroups-1 = SUB 1..4, numGroups..numGroups+numTracks-1 = Track T1..T8 direct sidechain tap
+    if (!g_subTap || busIdx < 0 || busIdx >= (numGroups + numTracks) || g_subTapStride <= 0) return nullptr;
+    return g_subTap + size_t(busIdx * g_subTapStride);
+}
+int busTapPos() { return g_blockSample; }
+int cubeBridgeCount() {
+    if (!g_pcmBank || !g_pcmBank->tables) return 0;
+    return int(g_pcmBank->tables->sets.size());
+}
+float cubeBridgeSample(int cubeIdx, double phase, double x01, double y01, double z01, double inc) {
+    if (!g_pcmBank || !g_pcmBank->tables || g_pcmBank->tables->sets.empty()) return 0.f;
+    const auto& sets = g_pcmBank->tables->sets;
+    const int idx = std::clamp(cubeIdx, 0, int(sets.size()) - 1);
+    const WaveSet& ws = sets[size_t(idx)];
+    if (!ws.ready()) ws.ensure();
+    if (!ws.ready() || ws.frames <= 0) return 0.f;
+    const int lvl = ws.levelFor(inc);
+    const float p[3] = {
+        float(std::clamp(x01, 0.0, 1.0)) * float(std::max(0, ws.dims[0] - 1)),
+        float(std::clamp(y01, 0.0, 1.0)) * float(std::max(0, ws.dims[1] - 1)),
+        float(std::clamp(z01, 0.0, 1.0)) * float(std::max(0, ws.dims[2] - 1)),
+    };
+    Corners c;
+    cornersOf(ws, p, c, 0);
+    if (c.n <= 0) return ws.at(0, lvl, phase);
+    float acc = 0.f;
+    for (int i = 0; i < c.n; ++i) {
+        acc += ws.at(c.frame[i], lvl, phase) * c.w[i];
+    }
+    return acc;
+}
+void ensureAudioBridges() {
+    auto& pb = port::pcmBridge();
+    if (!pb.get) pb.get = pcmBridgeGet;
+    auto& bb = port::busTapBridge();
+    if (!bb.busPtr) { bb.busPtr = busTapPtr; bb.samplePos = busTapPos; }
+    auto& cb = port::cubeBridge();
+    if (!cb.sample) { cb.sample = cubeBridgeSample; cb.count = cubeBridgeCount; }
+}
+} // namespace
+void s88SetBlockSampleIdx(int idx) { g_blockSample = idx; }
 
 int Engine::screenNote(int t, int n) const {
     if (cur == nullptr || t < 0 || t >= cur->song.nTracks) return n;
@@ -101,6 +267,9 @@ void Engine::runCommand(const Command& c) {
         for (int i = 0; i < numPerformTargets; ++i) if (c.a < 0 || c.a == i) motions[i].on = false;
         break;
     case Command::SetMonitor: monitorMono = (c.a & 1) != 0; break;
+    case Command::SetMix:
+        if (cur != nullptr) applyMixField(cur->song, c.a, c.b, c.c, c.d, c.x);
+        break;
     case Command::Loop: // ---- THE LOOPER (section 60)
         switch (c.b) {
         case LOOP_CAPTURE: {
@@ -387,6 +556,11 @@ double Engine::keyPitch(int t, double n) const {
 
 void Engine::renderSpan(int i0, int i1) {
     if (i1 <= i0 || notesOnly) return;
+    ensureAudioBridges();
+    g_pcmBank = cur ? &cur->bank : nullptr;
+    g_subTap = subTapBuf.empty() ? nullptr : subTapBuf.data();
+    g_subTapStride = maxBlock;
+    g_blockSample = i0;
     // CHIP (63.1): with tracks on the CONSOLE bus, every track's voices first, then the bus's one mixer, then each
     // track's DC blocker and converter (without, each track whole in turn, as ever)
     bool bus = false;
@@ -646,6 +820,48 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             st.eqNow[t][0] = e.low; st.eqNow[t][1] = e.mid; st.eqNow[t][2] = e.midF; st.eqNow[t][3] = e.high;
         }
         if (pdc.on) if (PdcLine* l = pdcTrack[t].get()) l->run(aL[t], aR[t], n, pdc.trackComp[t]); // (PDC: in time with the others)
+        // Shared Track-Bus Stereo Chorus (BFX mode): runs ONCE per track instead of 32x per voice!
+        if (!busChBuf.empty()) {
+            bool hasBfx = false;
+            const Patch& pNow = tr.sound(rt.snd);
+            for (int k = 0; k < numOps; ++k) {
+                const Op& op = pNow.ops[size_t(k)];
+                if (op.type == OP_BUILT && op.inst.find("\"busFx\":1") != std::string::npos) { hasBfx = true; break; }
+            }
+            if (hasBfx) {
+                float* ring = &busChBuf[size_t(t * 2048)];
+                int wp = busChWp[t];
+                const double dInc = 0.72 / std::max(8000.0, sr);
+                const float wet = 0.34f, dry = 0.86f;
+                for (int i = 0; i < n; ++i) {
+                    const float mono = 0.5f * (aL[t][i] + aR[t][i]);
+                    ring[wp & 2047] = mono;
+                    float wL = 0.f, wR = 0.f;
+                    for (int h = 0; h < 3; ++h) {
+                        busChPh[t][h] += dInc * (1.0 + 0.17 * h);
+                        if (busChPh[t][h] >= 1.0) busChPh[t][h] -= 1.0;
+                        const float d = float(280.0 + 170.0 * std::sin(busChPh[t][h] * 6.283185307));
+                        const int di = int(d);
+                        const float fr = d - float(di);
+                        const float s0 = ring[(wp - di) & 2047];
+                        const float s1 = ring[(wp - di - 1) & 2047];
+                        const float sv = s0 + (s1 - s0) * fr;
+                        if (h == 0) wL += sv * 0.65f;
+                        else if (h == 1) wR += sv * 0.65f;
+                        else { wL += sv * 0.35f; wR += sv * 0.35f; }
+                    }
+                    aL[t][i] = aL[t][i] * dry + wL * wet;
+                    aR[t][i] = aR[t][i] * dry + wR * wet;
+                    wp = (wp + 1) & 2047;
+                }
+                busChWp[t] = wp;
+            }
+        }
+        // Record direct Track-to-Track mono sidechain tap (indices numGroups + t -> busIn = 5..12)
+        if (!subTapBuf.empty()) {
+            float* ttap = &subTapBuf[size_t((numGroups + t) * maxBlock)];
+            for (int i = 0; i < n; ++i) ttap[i] = 0.5f * (aL[t][i] + aR[t][i]);
+        }
         aGain[t] = aMuted[t] ? 0.f : clampf(tr.level, 0, 200) / 100;
         aDrive[t] = rt.lane[LD_DRIVE] >= 0 ? rt.lane[LD_DRIVE] : tr.patch.drive; // a lane sets it (Synth.cpp)
         aRes[t] = rt.lane[LD_RES] >= 0 ? rt.lane[LD_RES] : tr.patch.res;
@@ -730,9 +946,14 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         peaks[t] = strips[t].peak;
     }
     { const double t1 = profNowMs(); prof.acc.strips += t1 - tp; tp = t1; }
-    // ---- the GROUP buses (section 35): what their tracks sent them, through their inserts, EQ and strip to the master
+    // ---- the SUBMIX chips (4 Submix Chips + dedicated DSP-88 cards, acyclic cascade, audio tap back to Neural9)
     for (int g = 0; g < numGroups; ++g) {
-        if (g >= S.nGroups) { groupStrips[g].reset(); st.mix.groupGr[g] = 0; continue; }
+        if (g >= S.nGroups) {
+            groupStrips[g].reset();
+            st.mix.groupGr[g] = 0;
+            if (!subTapBuf.empty()) std::fill_n(&subTapBuf[size_t(g * maxBlock)], n, 0.f);
+            continue;
+        }
         const GroupBus& G = S.groups[size_t(g)];
         float* gL = &groupBuf[size_t(g * 2 * maxBlock)];
         float* gR = gL + maxBlock;
@@ -742,15 +963,40 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             if (G.inserts[size_t(k)].on && !(groupHush && G.inserts[size_t(k)].type == INS_USER)) {
                 const int kd = late;
                 late += pdc.comp ? insertLatency(G.inserts[size_t(k)], S, sr) : 0;
-                groupIns[g][k].process(G.inserts[size_t(k)], gL, gR, n, clk, hash32(S.seed, uint32_t(100 + g), 0x1A5u + uint32_t(k)), &songCtx, keyOf(G.inserts[size_t(k)], gL, gR, &pdcKey[numTracks + g][k], kd)); // (the song's key and chord for the pack; no one track's note)
+                groupIns[g][k].process(G.inserts[size_t(k)], gL, gR, n, clk, hash32(S.seed, uint32_t(100 + g), 0x1A5u + uint32_t(k)), &songCtx, keyOf(G.inserts[size_t(k)], gL, gR, &pdcKey[numTracks + g][k], kd));
                 gr = std::max(gr, groupIns[g][k].reduction());
             }
         st.mix.groupGr[g] = gr;
         groupEqs[g].process(G.eq, gL, gR, n);
+        // Tap post-EQ / pre-mute mono audio for Neural9 BUS IN coupling on next block (1-block latency, zero deadlock!)
+        // When fbLoop > 0, apply 1-pole DC blocker + soft tanh limiter for bounded cybernetic feedback loops!
+        if (!subTapBuf.empty()) {
+            float* tap = &subTapBuf[size_t(g * maxBlock)];
+            if (G.fbLoop > 0) {
+                const float drive = 0.65f + (float(G.fbLoop) / 100.f) * 2.2f;
+                const float trimFb = 0.4f + (float(G.fbLoop) / 100.f) * 0.58f;
+                float x1 = subFbDc[g][0], y1 = subFbDc[g][1];
+                for (int i = 0; i < n; ++i) {
+                    const float x = 0.5f * (gL[i] + gR[i]);
+                    const float dc = x - x1 + 0.995f * y1;
+                    x1 = x;
+                    y1 = std::fabs(dc) < 1e-20f ? 0.f : dc;
+                    tap[i] = std::tanh(y1 * drive) * trimFb;
+                }
+                subFbDc[g][0] = x1;
+                subFbDc[g][1] = y1;
+            } else {
+                for (int i = 0; i < n; ++i) tap[i] = 0.5f * (gL[i] + gR[i]);
+            }
+        }
         if (pdc.on) if (PdcLine* l = pdcGroup[g].get()) l->run(gL, gR, n, pdc.groupComp[g]);
         float gs[numFx];
         for (int k = 0; k < numFx; ++k) gs[k] = clampf(G.sends[k], 0, 100) / 100;
-        groupStrips[g].process(gL, gR, G.level, G.pan, G.mute != 0, gs, mainL, mainR, sl, sr2, nullptr, nullptr, n, sr, G.sendPre);
+        // Acyclic Submix-to-Submix cascade: if G.out points to a higher submix chip, sum into it before MASTER
+        const bool cascade = G.out > g + 1 && G.out <= S.nGroups;
+        float* destL = cascade ? &groupBuf[size_t((G.out - 1) * 2 * maxBlock)] : mainL;
+        float* destR = cascade ? (destL + maxBlock) : mainR;
+        groupStrips[g].process(gL, gR, G.level, G.pan, G.mute != 0, gs, destL, destR, sl, sr2, nullptr, nullptr, n, sr, G.sendPre);
         groupPeaks[g] = std::max(groupPeaks[g], groupStrips[g].peak);
     }
     if (pdc.on) // (PDC: a GROUP's tracks' sends, as late as the GROUP's strip, into the sends)

@@ -1,0 +1,587 @@
+# MOTIF-OPS: unified dispatcher, density operator, parameter defaults and human labels for all 38 pure musical transforms.
+use "motif-time"
+use "motif-pitch"
+
+# density (-2 sparse -> +2 dense), adapting cleanly for drums and pitched instruments
+def op_dense(ns, v, ctx)
+  let iv = round(v)
+  if iv == 0 or len(ns) == 0
+    return copy(ns)
+  end
+  if iv == -2
+    return op_simplify(ns, ctx)
+  end
+  if iv == -1
+    let s = motif_sort_t(ns)
+    let out = []
+    for nt in s as i
+      if (nt.t % 4) == 0 or (i % 2) == 0
+        push(out, copy(nt))
+      end
+    end
+    return out
+  end
+  if iv == 1
+    if ctx.drums
+      let out = []
+      for nt in ns
+        push(out, copy(nt))
+      end
+      for nt in ns as i
+        if (i % 2) == 0
+          let vf = 0.8
+          if nt.vel != none
+            vf = nt.vel
+          end
+          push(out, motif_nn(nt, {t: (nt.t + 2) % ctx.L, d: 1, vel: max(0.45, vf * 0.72)}))
+        end
+      end
+      return motif_fit(out, ctx.L)
+    end
+    return op_passing(ns)
+  end
+  return op_stutter(ns, 2, ctx)
+end
+
+# whether an operation mutates pitch (skipped automatically on drum tracks)
+def motif_op_is_pitch(name)
+  let pitch_ops = [
+    "trans", "chroma", "oct", "invert", "widen", "snap", "penta", "pedal",
+    "harm", "glide", "fold",
+    "revp", "rotp", "sortup", "sortdn", "shuffle", "dedupe",
+    "seqs", "passing", "neighbor", "trill", "arp"
+  ]
+  return has(pitch_ops, name)
+end
+
+# default parameter map for an op name
+def motif_def_args(name)
+  let defs = {
+    stretch: {v: 2},
+    stretchEnd: {v: 2},
+    shift: {v: 2},
+    swing: {v: 0.33},
+    warp: {v: 1.6},
+    quant: {v: 2},
+    stacc: {v: 0.5},
+    slice: {v: 2},
+    gate: {v: 1},
+    vel: {v: 1},
+    velRamp: {v: 1},
+    prob: {v: 75},
+    ratchet: {v: 2},
+    accent: {v: 1},
+    glide: {v: 1},
+    human: {v: 0.45},
+    harm: {v: 3},
+    echo: {v: 2, delay: 3},
+    strum: {v: 1},
+    stutter: {v: 2},
+    dense: {v: 0},
+    trans: {v: 1},
+    chroma: {v: 1},
+    oct: {v: 1},
+    invert: {axis: "first note"},
+    widen: {v: 2},
+    snap: {who: "all notes"},
+    rotp: {v: 1},
+    shuffle: {v: 7},
+    keepevery: {v: 2, o: 0},
+    dropevery: {v: 2, o: 1},
+    frag: {part: "head"},
+    seqs: {v: -1},
+    neighbor: {v: 1},
+    canon: {delay: 3, v: 2}
+  }
+  if has(defs, name)
+    return copy(defs[name])
+  end
+  return {}
+end
+
+# merge an op spec with its defaults
+def _with_defaults(spec)
+  let out = motif_def_args(spec.op)
+  for k in keys(spec)
+    out[k] = spec[k]
+  end
+  return out
+end
+
+# short readable label for an op spec ({op, v, ...})
+def motif_op_label(spec)
+  let o = _with_defaults(spec)
+  let nm = o.op
+  if nm == "stretch"
+    if o.v < 1
+      return "squeeze ×" + motif_frac(o.v)
+    end
+    return "stretch ×" + motif_frac(o.v)
+  end
+  if nm == "stretchEnd"
+    return "end ×" + motif_frac(o.v)
+  end
+  if nm == "shift"
+    if o.v > 0
+      return "shift →" + str(abs(o.v))
+    end
+    return "shift ←" + str(abs(o.v))
+  end
+  if nm == "swing"
+    return "swing " + str(round(o.v * 100)) + "%"
+  end
+  if nm == "warp"
+    if o.v > 1
+      return "drag ×" + motif_frac(o.v)
+    end
+    return "rush ×" + motif_frac(o.v)
+  end
+  if nm == "dot"
+    return "dotted"
+  end
+  if nm == "quant"
+    if o.v == 1
+      return "quant 16ths"
+    end
+    if o.v == 2
+      return "quant 8ths"
+    end
+    if o.v == 4
+      return "quant beats"
+    end
+    if o.v == 8
+      return "quant halves"
+    end
+    return "quant " + str(o.v)
+  end
+  if nm == "legato"
+    return "legato"
+  end
+  if nm == "stacc"
+    if o.v <= 0.01
+      return "stretch 1/64"
+    end
+    if o.v >= 0.99
+      return "stretch overlap"
+    end
+    return "stretch " + str(round(o.v * 100)) + "%"
+  end
+  if nm == "slice"
+    return "slice ×" + str(round(o.v))
+  end
+  if nm == "gate"
+    if o.v < 0.5
+      return "mute"
+    end
+    return "gate on"
+  end
+  if nm == "vel"
+    return "vel " + str(round(o.v * 100)) + "%"
+  end
+  if nm == "velRamp"
+    if o.v < 0
+      return "decrescendo"
+    end
+    return "crescendo"
+  end
+  if nm == "prob"
+    return "chance " + str(round(o.v)) + "%"
+  end
+  if nm == "ratchet"
+    return "ratchet ×" + str(round(o.v))
+  end
+  if nm == "accent"
+    return "accent"
+  end
+  if nm == "glide"
+    return "glide"
+  end
+  if nm == "human"
+    return "humanize " + str(round(o.v * 100)) + "%"
+  end
+  if nm == "harm"
+    let h_labs = {"-2": "−3rd", "-1": "−8ve", "1": "+8ve", "2": "+5th", "3": "+3rd", "4": "triad", "5": "7th"}
+    let hk = str(round(o.v))
+    if has(h_labs, hk)
+      return "harm " + h_labs[hk]
+    end
+    return "harmonize"
+  end
+  if nm == "echo"
+    return "midi echo ×" + str(round(o.v))
+  end
+  if nm == "strum"
+    if o.v < 0
+      return "strum down"
+    end
+    return "strum up"
+  end
+  if nm == "fold"
+    return "fold 1 oct"
+  end
+  if nm == "stutter"
+    return "stutter ×" + str(o.v)
+  end
+  if nm == "tie"
+    return "tie repeats"
+  end
+  if nm == "dense"
+    if o.v == 0
+      return "density 0"
+    end
+    if o.v > 0
+      return "busier +" + str(o.v)
+    end
+    return "sparser " + str(o.v)
+  end
+  if nm == "trans"
+    if o.v > 0
+      return "step +" + str(o.v)
+    end
+    return "step " + str(o.v)
+  end
+  if nm == "chroma"
+    if o.v > 0
+      return "+" + str(o.v) + " semi"
+    end
+    return str(o.v) + " semi"
+  end
+  if nm == "oct"
+    let tag = "8vb"
+    if o.v > 0
+      tag = "8va"
+    end
+    if abs(o.v) > 1
+      return tag + str(abs(o.v))
+    end
+    return tag
+  end
+  if nm == "invert"
+    return "invert (" + str(o.axis) + ")"
+  end
+  if nm == "widen"
+    if o.v < 0
+      return "inverted ×" + motif_frac(-o.v)
+    end
+    if o.v == 0
+      return "flattened"
+    end
+    if o.v < 1
+      return "narrow ×" + motif_frac(o.v)
+    end
+    return "wide ×" + motif_frac(o.v)
+  end
+  if nm == "snap"
+    return "snap " + str(o.who)
+  end
+  if nm == "penta"
+    return "pentatonic"
+  end
+  if nm == "pedal"
+    return "pedal on root"
+  end
+  if nm == "rev"
+    return "reversed"
+  end
+  if nm == "revp"
+    return "pitches reversed"
+  end
+  if nm == "rotp"
+    if o.v > 0
+      return "rotate pitches +" + str(o.v)
+    end
+    return "rotate pitches " + str(o.v)
+  end
+  if nm == "sortup"
+    return "sorted up"
+  end
+  if nm == "sortdn"
+    return "sorted down"
+  end
+  if nm == "shuffle"
+    return "shuffle #" + str(o.v)
+  end
+  if nm == "keepevery"
+    return "every " + str(o.v)
+  end
+  if nm == "dropevery"
+    return "skip every " + str(o.v)
+  end
+  if nm == "palin"
+    return "palindrome"
+  end
+  if nm == "dedupe"
+    return "no repeats"
+  end
+  if nm == "frag"
+    return str(o.part) + " ×2"
+  end
+  if nm == "seqs"
+    if o.v > 0
+      return "sequence +" + str(o.v)
+    end
+    return "sequence " + str(o.v)
+  end
+  if nm == "liquid"
+    return "liquidate"
+  end
+  if nm == "simplify"
+    return "simplified"
+  end
+  if nm == "passing"
+    return "passing notes"
+  end
+  if nm == "neighbor"
+    if o.v > 0
+      return "upper turn"
+    end
+    return "lower turn"
+  end
+  if nm == "trill"
+    return "trills"
+  end
+  if nm == "arp"
+    return "arpeggiated"
+  end
+  if nm == "canon"
+    if o.v != 0
+      return "echo +" + str(o.delay) + " " + motif_iv_name(o.v)
+    end
+    return "echo +" + str(o.delay)
+  end
+  if nm == "loop"
+    return "loop to fill"
+  end
+  return str(nm)
+end
+
+# apply a single op spec to a motif note list
+def motif_apply_op(ns, spec, ctx)
+  if spec == none or spec.off == true or spec.off == 1
+    return ns
+  end
+  let nm = spec.op
+  if ctx.drums and motif_op_is_pitch(nm)
+    return ns
+  end
+  let o = _with_defaults(spec)
+  # Time
+  if nm == "stretch"
+    return op_stretch(ns, o.v, ctx)
+  end
+  if nm == "stretchEnd"
+    return op_stretch_end(ns, o.v, ctx)
+  end
+  if nm == "shift"
+    return op_shift(ns, o.v, ctx)
+  end
+  if nm == "swing"
+    return op_swing(ns, o.v, ctx)
+  end
+  if nm == "warp"
+    return op_warp(ns, o.v, ctx)
+  end
+  if nm == "dot"
+    return op_dot(ns, ctx)
+  end
+  if nm == "quant"
+    return op_quant(ns, o.v, ctx)
+  end
+  if nm == "legato"
+    return op_legato(ns, ctx)
+  end
+  if nm == "stacc"
+    return op_stacc(ns, o.v, ctx)
+  end
+  if nm == "slice"
+    return op_slice(ns, o.v, ctx)
+  end
+  if nm == "gate"
+    return op_gate(ns, o.v)
+  end
+  if nm == "vel"
+    return op_vel(ns, o.v)
+  end
+  if nm == "velRamp"
+    return op_vel_ramp(ns, o.v, ctx)
+  end
+  if nm == "prob"
+    return op_prob(ns, o.v)
+  end
+  if nm == "ratchet"
+    return op_ratchet(ns, o.v)
+  end
+  if nm == "accent"
+    return op_accent(ns, o.v)
+  end
+  if nm == "glide"
+    return op_glide(ns, o.v)
+  end
+  if nm == "human"
+    return op_human(ns, o.v, ctx)
+  end
+  if nm == "harm"
+    return op_harm(ns, o.v, ctx)
+  end
+  if nm == "echo"
+    return op_echo(ns, o.v, o.delay, ctx)
+  end
+  if nm == "strum"
+    return op_strum(ns, o.v, ctx)
+  end
+  if nm == "fold"
+    return op_fold(ns, ctx)
+  end
+  if nm == "stutter"
+    return op_stutter(ns, o.v, ctx)
+  end
+  if nm == "tie"
+    return op_tie(ns)
+  end
+  if nm == "dense"
+    return op_dense(ns, o.v, ctx)
+  end
+  # Pitch
+  if nm == "trans"
+    return op_trans(ns, o.v)
+  end
+  if nm == "chroma"
+    return op_chroma(ns, o.v)
+  end
+  if nm == "oct"
+    return op_oct(ns, o.v, ctx)
+  end
+  if nm == "invert"
+    return op_invert(ns, o.axis, ctx)
+  end
+  if nm == "widen"
+    return op_widen(ns, o.v)
+  end
+  if nm == "snap"
+    return op_snap(ns, o.who, ctx)
+  end
+  if nm == "penta"
+    return op_penta(ns, ctx)
+  end
+  if nm == "pedal"
+    return op_pedal(ns, ctx)
+  end
+  # Order
+  if nm == "rev"
+    return op_rev(ns, ctx)
+  end
+  if nm == "revp"
+    return op_revp(ns)
+  end
+  if nm == "rotp"
+    return op_rotp(ns, o.v)
+  end
+  if nm == "sortup"
+    return op_sortup(ns)
+  end
+  if nm == "sortdn"
+    return op_sortdn(ns)
+  end
+  if nm == "shuffle"
+    return op_shuffle(ns, o.v)
+  end
+  if nm == "keepevery"
+    return op_keepevery(ns, o.v, o.o)
+  end
+  if nm == "dropevery"
+    return op_dropevery(ns, o.v, o.o)
+  end
+  if nm == "palin"
+    return op_palin(ns, ctx)
+  end
+  if nm == "dedupe"
+    return op_dedupe(ns)
+  end
+  # Shape
+  if nm == "frag"
+    return op_frag(ns, o.part, ctx)
+  end
+  if nm == "seqs"
+    return op_seqs(ns, o.v, ctx)
+  end
+  if nm == "liquid"
+    return op_liquid(ns, ctx)
+  end
+  if nm == "simplify"
+    return op_simplify(ns, ctx)
+  end
+  if nm == "passing"
+    return op_passing(ns)
+  end
+  if nm == "neighbor"
+    return op_neighbor(ns, o.v)
+  end
+  if nm == "trill"
+    return op_trill(ns)
+  end
+  if nm == "arp"
+    return op_arp(ns, ctx)
+  end
+  if nm == "canon"
+    return op_canon(ns, o.delay, o.v, ctx)
+  end
+  if nm == "loop"
+    return op_loop(ns, ctx)
+  end
+  return ns
+end
+
+# run a pipeline of op specs on one bar of Stellate notes ({s, n, l, v})
+def motif_run_ops(bar_notes, ops, ctx)
+  if len(bar_notes) == 0 or len(ops) == 0
+    return copy(bar_notes)
+  end
+  let cur = motif_from_stellate(bar_notes, ctx)
+  for spec in ops
+    cur = motif_apply_op(cur, spec, ctx)
+  end
+  return motif_to_stellate(cur, ctx)
+end
+
+# compute human labels for a list of op specs in one SPL call
+def motif_op_labels(ops)
+  let out = []
+  for spec in ops
+    push(out, motif_op_label(spec))
+  end
+  return out
+end
+
+# curated musical surprise recipes for melodic or drum tracks
+def lane_surprise_recipes(is_drums)
+  if is_drums
+    return [
+      [{op: "slice", v: 2}],
+      [{op: "shift", v: 2}],
+      [{op: "stretch", v: 2}],
+      [{op: "dense", v: -1}],
+      [{op: "dense", v: 1}],
+      [{op: "ratchet", v: 2}, {op: "prob", v: 85}],
+      [{op: "frag", part: "head"}],
+      [{op: "swing", v: 0.35}],
+      [{op: "human", v: 0.45}],
+      [{op: "liquid"}]
+    ]
+  end
+  return [
+    [{op: "slice", v: 2}, {op: "snap", who: "strong beats"}],
+    [{op: "harm", v: 3}, {op: "strum", v: 1}],
+    [{op: "echo", v: 2, delay: 3}],
+    [{op: "shift", v: 2}, {op: "snap", who: "strong beats"}],
+    [{op: "invert", axis: "first note"}, {op: "snap", who: "strong beats"}],
+    [{op: "passing"}],
+    [{op: "arp"}],
+    [{op: "seqs", v: -1}, {op: "snap", who: "strong beats"}],
+    [{op: "frag", part: "head"}, {op: "trans", v: 1}, {op: "snap", who: "strong beats"}],
+    [{op: "canon", delay: 3, v: 2}],
+    [{op: "dot"}],
+    [{op: "rotp", v: 1}, {op: "snap", who: "strong beats"}],
+    [{op: "neighbor", v: 1}],
+    [{op: "penta"}, {op: "stacc", v: 0.95}]
+  ]
+end

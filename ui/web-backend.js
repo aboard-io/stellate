@@ -83,8 +83,8 @@ async function boot() {
   B.begin('engine', 'ENGINE', { icon: 'bt:engine' });
   const studio=!!document.body?.dataset?.studio;
   const tables = studio ? null : M.tableBytes().catch(() => new ArrayBuffer(0));
-  const [wasm] = await Promise.all([fetch('s88engine.wasm').then(r => { if (!r.ok) throw new Error('s88engine.wasm: ' + r.status); return r.arrayBuffer(); }),
-    ctx.audioWorklet.addModule('s88engine.js')]);
+  const [wasm] = await Promise.all([fetch('s88engine.wasm?v=35', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('s88engine.wasm: ' + r.status); return r.arrayBuffer(); }),
+    ctx.audioWorklet.addModule('s88engine.js?v=35')]);
   B.set('engine', { detail: 'WASM ' + M.bytesText(wasm.byteLength), bytes: wasm.byteLength });
   await ctx.audioWorklet.addModule('clockin.js?1'); // (MIDI clock in, section 60: the worklet reads it)
   await ctx.audioWorklet.addModule('worklet.js?8'); // (?7: MIDI out and clock in; ?6: a card of samples; ?5: its types; ?4 MEMORY's CPU timing; ?3 the clock fix and the microphone, past a cached copy)
@@ -141,8 +141,9 @@ async function loadBanks(tables) {
   const tr = await post({ type: 'tables', json: tj, bytes: transfer }, [transfer]);
   if (why(tr)) throw new Error(why(tr));
   B.done('tables');
-  // PlayerNet 100 Hz int8 neural controller ROM cards (~18 KB total; non-fatal if absent)
-  const pnetCards = ['vox-ml', 'player-brass', 'player-wind', 'player-bow', 'ddsp-gm'];
+  // PlayerNet 100 Hz int8 neural controller ROM cards (core + 16 per-family GM Neural-DDSP cards; non-fatal if absent)
+  const pnetCards = ['vox-ml', 'player-brass', 'player-wind', 'player-bow', 'ddsp-gm']
+    .concat(Array.from({ length: 16 }, (_, i) => 'ddsp-fam-' + i));
   /** @type {{ name: string, buf: ArrayBuffer }[]} */
   const pnetLoaded = [];
   roms.pnet = pnetLoaded;
@@ -426,7 +427,7 @@ async function offline(/** @type {number} */ rate) {
   if (typeof G.S88Engine !== 'function') await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 's88engine.js'; s.onload = res; s.onerror = () => rej(new Error('s88engine.js did not load')); document.body.appendChild(s); });
   const get = (/** @type {string} */ f) => fetch(f).then(r => { if (!r.ok) throw new Error(f + ': ' + r.status); return r.arrayBuffer(); });
   const roms = await (offRoms || (offRoms = Promise.all([
-    wasmBytes || get('s88engine.wasm'), M.bankIndex('samples.json'), M.libraryBytes().then(lib=>lib.buf),
+    wasmBytes || get('s88engine.wasm?v=35'), M.bankIndex('samples.json'), M.libraryBytes().then(lib=>lib.buf),
     M.bankIndex('tables.json'), M.tableBytes()
   ]))).catch(e => { offRoms = null; throw e; });
   const m = await G.S88Engine({ wasmBinary: roms[0].slice(0), print() {}, printErr() {} });
@@ -453,10 +454,21 @@ window.S88Web = {
       const meter=ctx.createAnalyser();
       meter.fftSize=1024;
       node.connect(meter);
-      scope={source:node,meter,samples:new Float32Array(meter.fftSize)};
+      scope={source:node,meter,samples:new Float32Array(meter.fftSize),bins:new Uint8Array(meter.frequencyBinCount)};
     }
     scope.meter.getFloatTimeDomainData(/** @type {any} */ (scope.samples));
     return scope.samples;
+  },
+  masterSpectrum(){
+    if (!node || !ctx || ctx.state!=='running' || !ctx.createAnalyser) return null;
+    if (scope?.source!==node) {
+      const meter=ctx.createAnalyser();
+      meter.fftSize=1024;
+      node.connect(meter);
+      scope={source:node,meter,samples:new Float32Array(meter.fftSize),bins:new Uint8Array(meter.frequencyBinCount)};
+    }
+    scope.meter.getByteFrequencyData(/** @type {any} */ (scope.bins));
+    return scope.bins;
   },
   offline,
   budgetRaw: null, // (the memory budget as the screen last read it: os/hires/budget.js puts it in; the engine calls up to no screen)

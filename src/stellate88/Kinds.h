@@ -61,6 +61,7 @@ struct Ctl {
     float pos = 0, posY = 0, posZ = 0; // the operator's X, Y and Z with what moves them, 0..1
     float vel = 1, env = 0;            // the note's velocity 0..1; the operator's envelope now
     bool held = true;                  // the key is down
+    bool drum = false;                 // one-shot drum pad voice (MODE_DRUMS): decays to 0 and frees slot when quiet
     float soft = 0;                    // the track's soft pedal (CC67), 0..1: a kind with an action reads it (PIANO)
     uint32_t seed = 1;
     // its unison (57.2): the copies of the model wanted (a model that takes none plays one) and each one's pitch over hz;
@@ -95,6 +96,7 @@ const Def* defOf(int opType);
 // the operator's state for its kind: the model the note started as, and its sample function this block
 struct State {
     alignas(16) unsigned char st[stateBytes];
+    int opType = -1;
     int model = -1;
     Tick tick = nullptr;
     int nu = 1; // the copies sounding (57.2): one in st, or two to eight in the operator's memory, a state each
@@ -102,6 +104,7 @@ struct State {
 // a copy's memory: the operator's own (and st) for one; else its state at u's place in the memory, and no memory of its own
 inline Mem copyMem(State& s, float* buf, int u) { return s.nu > 1 ? Mem { nullptr, buf + u * int(stateBytes / sizeof(float)) } : Mem { buf, s.st }; }
 inline float tickCopy(State& s, float* buf, int u, float pm) { return s.tick(copyMem(s, buf, u), pm); }
+float tickBuilt(State& s, float* buf, float pm, float exc); // OP_BUILT tick with simultaneous FM/PM + physical excitation
 static_assert(8 * stateBytes <= memLen * int(sizeof(float)), "eight copies' states fit the operator's memory");
 // the model an operator of this type and wave plays takes unison
 bool takesUnison(int opType, int wave);

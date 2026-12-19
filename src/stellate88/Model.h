@@ -29,7 +29,7 @@ namespace s88 {
 struct SampleAlts; // (Vintage.h: a SAMPLE operator's coded copies)
 constexpr double PI = 3.14159265358979323846;
 
-constexpr int numTracks = 8, numVoices = 8, numOps = 4; // numTracks: track slots (a song uses 1..8; docs/STELLATE88.md 22)
+constexpr int numTracks = 8, numVoices = 32, numOps = 4; // 8 tracks x 32 voices = 256 simultaneous main voices!
 constexpr int numFx = 3;
 
 // the ISD-88's operator types (spec section 1), by their names in the song
@@ -158,7 +158,7 @@ extern const char* const OP_TYPE_NAMES[OP_TYPE_COUNT];
 // A sounding operator costs OP_COST of its kind for each of its unison voices (a VOICE: each singer). The whole machine
 // shares the pool; a note that would go past it steals the least audible voice anywhere. EXPANDED is the memory card.
 extern const int OP_COST[OP_TYPE_COUNT];
-constexpr int poolPeriod = 256, poolExpanded = 512;                          // operator slots
+constexpr int poolPeriod = 256, poolExpanded = 512, poolUltra = 2048;             // operator slots (0=Period, 1=Expanded, 2=Ultra)
 constexpr long romBytes = 16L << 20;                                          // the sample and wavetable ROM: 16 MB
 constexpr long ramPeriod = 2L << 20, ramExpanded = 8L << 20;                  // user samples and drawn tables
 constexpr long diskExpanded = 40L << 20;                                      // EXPANDED's hard-disk recorder (period: none)
@@ -337,7 +337,10 @@ struct Op {
     std::string inst;
     std::shared_ptr<built::Pool> built;
     int builtSlots = 0;
+    int builtVoxMask = 0; // bit 0: Neural9 Core A is VOX (7), bit 1: Core B is VOX (7)
+    int out = 0;          // 0 = parent track strip, 1..numGroups = split directly to Submix Chip SUB 1–4
 };
+inline bool isSingingOp(const Op& o) { return o.type == OP_VOICE || (o.type == OP_BUILT && o.builtVoxMask != 0); }
 // what a new operator of a type starts with, over Op's defaults (pos, wave and so on)
 void applyTypeDefaults(Op& o, int type);
 
@@ -373,7 +376,7 @@ struct Route { int src = 0, dst = 0; float amt = 0; int code = 0, slot = -1, via
 // its destination (M.MOD_DSTS): 0 OFF .. 22 TABLE Z, then LFO 3 RATE, LFO 4 RATE
 // then PATH 1 X, PATH 1 Y, PATH 1 Z ... PATH 4 Z (docs/CUBE.md part two): where the patch's path n is, 0..1 an axis
 enum { MS_LFO3 = 12, MS_LFO4 = 13, MS_RELVEL = 14, MS_PRESSURE = 15, MS_PATH1X = 16, numModSrcs = 28 };
-enum { MD_LFO3RATE = 23, MD_LFO4RATE = 24, MD_LFO1SHAPE = 25, MD_LFO4SHAPE = 28, numModDsts = 29 }; // (25..28: LFO n SHAPE, where a CUBE LFO stands in its set)
+enum { MD_LFO3RATE = 23, MD_LFO4RATE = 24, MD_LFO1SHAPE = 25, MD_LFO4SHAPE = 28, MD_VEC_X = 29, MD_VEC_Y = 30, numModDsts = 31 }; // (25..28: LFO n SHAPE; 29..30: Neural9 XY morph)
 struct Speech { float rate = 100, size = 100, vib = 30, glide = 35; };
 enum { RULE_MIX = 0, RULE_STEP = 1 };
 
@@ -449,6 +452,10 @@ struct PadStrip {
 #pragma clang diagnostic pop
 };
 
+// Neural9 12-point inter-voice cross-patch matrix (4x4, diagonal unused)
+enum N9PatchMode { N9P_OFF = 0, N9P_FM = 1, N9P_RING = 2, N9P_SUB = 3, N9P_EXCITE = 4, N9P_FOLD = 5, N9P_MASK = 6, N9P_COUNT = 7 };
+struct N9Patch { uint8_t mode = 0; float amt = 0; };
+
 struct Patch {
     std::string name = "INIT";
     int algo = ALGO_LAYER, filter = 1;
@@ -481,6 +488,8 @@ struct Patch {
     ChipPatch chip; // ---- CHIP (section 63): macros, chip voices, the console mix (Chip.h)
     std::array<Path, numPaths> paths; // (docs/CUBE.md part two) its paths: npaths of them (JSON "paths")
     int npaths = 0;
+    std::array<std::array<N9Patch, numOps>, numOps> n9Mat {}; // Neural9 12-point cross-patch matrix [src][dst]
+    bool n9MatAny = false;
 };
 // the patch's algorithm as it plays: a VOICE is always heard, wherever it sits (a singer is no FM modulator: in a
 // modulator's socket it still modulates its partner, and sings too)
@@ -666,6 +675,9 @@ struct Track {
     // before the fader (bit k: send k pre-fader; it still follows the mute), and the polarity (1: inverted, at the input)
     float lossSends[4] = {};
     int out = 0, sendPre = 0, phase = 0;
+    // ---- Neural9 4-Corner Vector XY Pad across INST 1–4 (0=off, 1=on; X/Y 0..100; Orbit 0=off,1=circ,2=fig8,3=sweep)
+    int vecOn = 0, vecOrbit = 0;
+    float vecX = 50, vecY = 50;
     // a DRUMS track's pads muted and soloed live (bit n: pad n); solo means only those pads play. Not on other tracks
     int padMute = 0, padSolo = 0;
     std::vector<Pattern> patterns;
@@ -822,10 +834,12 @@ struct RemixSettings { int mode = 0, length = 2, quant = 4, target = -1, slice =
 // ---- the MXA-88 desk (section 35): two GROUP buses (for the voices, the guitars: a drum track is its own kit's bus). A track whose out is n sums into group n (after its
 // fader and pan) instead of the master; the group has a strip's inserts, EQ, level, pan, sends (pre or post), mute
 // and solo, and goes to the master. song.groups: the groups the song has (missing: none, as every song before them).
-constexpr int numGroups = 2;
+constexpr int numGroups = 4;
 struct GroupBus {
     std::string name;
     float level = 80, pan = 0;
+    int out = 0; // 0 = MASTER, 1..numGroups = cascade to higher Submix Chip (acyclic: out > g+1)
+    int fbLoop = 0; // 0..100: DC-blocked + tanh soft-limited feedback tap drive for cybernetic Neural9 loops
     float sends[numFx] = {};
     int sendPre = 0, mute = 0, solo = 0;
     std::array<InsertSlot, maxInserts> inserts;
@@ -896,7 +910,7 @@ struct Song {
     std::vector<WaveSet> tables; // song.tables: drawn wavetable sets
     std::deque<WaveSet> chipSets; // (docs/CUBE.md) each chip's wave RAM as a set, for an operator on CHIP RAM (made by resolveTables)
     MixSettings mix;             // ---- MXA-88
-    int expanded = 0;            // song.machine.expanded: the EXPANDED card (section 22): the larger pool, RAM and a disk
+    int expanded = 0;            // song.machine.expanded: 0=Period (256), 1=Expanded (512), 2=Ultra Host (2048)
     MachineSettings machine;     // the converter (section 20)
     RemixSettings remix;         // ---- DSP-88 REMIX
     std::map<std::string, std::string> pron; // the song's own pronunciations: a word to ARPAbet (song.pron)

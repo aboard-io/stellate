@@ -548,6 +548,7 @@ Op opFrom(const Json& j) {
     }
     if (o.type == OP_BUILT && j["inst"].isObject()) o.inst = j["inst"].dump(); // (BUILT: the user's own instrument, carried in the song)
     if (o.type == OP_BUILT) o.builtSlots = built::check(built::descOf(o.inst, o.wave)).slots;
+    o.out = std::clamp(inum(j, "out", 0), 0, numGroups);
     return o;
 }
 
@@ -867,15 +868,28 @@ void prepareWords(Track& t, const Song& s) {
                 singNotes(t, s, n2, w2, p2, mine, nullptr);
             }
     }
-    // what live notes sing when the pattern has no words: the lyric (one with no notes to go on), a word a note, or ah
+    // what live notes sing when the pattern has no words: the lyric (syllabified as lyricSplit does), a syllable a note, or ah
     t.lyricSung.clear();
     {
-        const auto toks = lyricTokens(t.lyric.empty() ? std::string(scat ? "doo bi da bah dee da doo bop" : "ah") : t.lyric);
-        for (const auto& tok : toks) {
+        std::vector<SungIn> ins;
+        std::vector<std::string> texts;
+        if (!t.lyric.empty()) {
+            const auto syls = splitLyric(t.lyric, t.lang, &s.pron);
+            for (const auto& sy : syls) {
+                if (sy.w.empty() && sy.ph.empty()) continue;
+                ins.push_back(SungIn { sy.w, sy.ph });
+                texts.push_back(sy.ph.empty() ? sy.w : ("/" + sy.ph + "/"));
+            }
+        }
+        if (ins.empty()) {
+            const auto toks = lyricTokens(t.lyric.empty() ? std::string(scat ? "doo bi da bah dee da doo bop" : "ah") : t.lyric);
+            for (const auto& tok : toks) { ins.push_back(SungIn { tok, "" }); texts.push_back(tok); }
+        }
+        for (size_t i = 0; i < ins.size(); ++i) {
             if (t.words.size() >= 32000) break;
-            const auto out = singLine({ SungIn { tok, "" } }, t.lang, &s.pron);
+            const auto out = singLine({ ins[i] }, t.lang, &s.pron);
             t.lyricSung.push_back(int16_t(t.words.size()));
-            t.words.push_back(wordFrom(out[0], tok));
+            t.words.push_back(wordFrom(out[0], texts[i]));
         }
     }
     // SAY: the pattern's words in a row, a pause after each word
@@ -992,30 +1006,47 @@ std::string voiceTypesJson() {
 // An older song's lyric (track.lyric, a word a note in the order they play) put onto its notes: the patterns in the
 // order the song first plays them (the sections, then the rest; with no sections the current one first), each onset
 // the next word, from track.word. A track whose notes already carry words keeps them.
+// Flow track.lyric across all patterns in the order the song plays them (sections first, then current, then remaining).
+// Patterns that already carry words/phonemes on any note are preserved (advancing the lyric cursor past their onsets),
+// while blank patterns receive the continuing lyric syllables so later scenes never revert to "ah".
 bool flowLyric(Track& tr, const Song& s, int t) {
-    const auto toks = lyricTokens(tr.lyric);
-    if (toks.empty()) return false;
-    for (const Pattern& P : tr.patterns) {
-        for (size_t i = 0; i < P.notes.size(); ++i) if (!P.w[i].empty() || !P.ph[i].empty()) return false;
-        for (const Sub& u : P.subs) for (const SubVar& v : u.vars) for (const auto& x : v.w) if (!x.empty()) return false;
+    std::vector<TypedSyl> syls = splitLyric(tr.lyric, tr.lang, &s.pron);
+    if (syls.empty()) {
+        for (const auto& tok : lyricTokens(tr.lyric)) syls.push_back(TypedSyl { tok, "", 'R', false, tok });
     }
+    if (syls.empty()) return false;
     std::vector<int> order;
     auto add = [&](int p) { if (p >= 0 && p < int(tr.patterns.size()) && std::find(order.begin(), order.end(), p) == order.end()) order.push_back(p); };
     for (const Section& x : s.sections) add(s.scenes[size_t(x.scene)].pats[t]);
     if (s.sections.empty()) add(tr.cur);
     for (int p = 0; p < int(tr.patterns.size()); ++p) add(p);
-    const size_t n = toks.size();
+    const size_t n = syls.size();
     size_t k = size_t(tr.word) % n;
+    bool changed = false;
     for (int p : order) {
         Pattern& P = tr.patterns[size_t(p)];
         std::vector<const NoteEv*> ns; ns.reserve(P.notes.size());
         for (const auto& e : P.notes) ns.push_back(&e);
-        for (const auto& on : onsetsOf(ns)) {
-            P.w[size_t(on[0])] = toks[k % n].substr(0, 24); // (the onset's top note: its chord-mates share it; 24 characters at most)
+        const auto onsets = onsetsOf(ns);
+        bool hasWords = false;
+        for (size_t i = 0; i < P.notes.size(); ++i) if (!P.w[i].empty() || !P.ph[i].empty()) { hasWords = true; break; }
+        if (!hasWords) {
+            for (const Sub& u : P.subs) for (const SubVar& v : u.vars) for (const auto& x : v.w) if (!x.empty()) { hasWords = true; break; }
+        }
+        if (hasWords) {
+            k += onsets.size();
+            continue;
+        }
+        for (const auto& on : onsets) {
+            const TypedSyl& sy = syls[k % n];
+            const size_t idx = size_t(on[0]);
+            if (!sy.ph.empty()) P.ph[idx] = sy.ph.substr(0, 64);
+            else if (!sy.w.empty()) P.w[idx] = sy.w.substr(0, 24);
             ++k;
+            changed = true;
         }
     }
-    return true;
+    return changed;
 }
 
 // a lyric that is church Latin (an older song had no language): one of the Mass's words in it
@@ -1116,6 +1147,20 @@ Patch patchFromJson(const Json& j) {
             q.loop = std::clamp(inum(pj, "loop", -1), -1, q.n - 1);
             q.rel = std::clamp(inum(pj, "rel", -1), -1, q.n - 1);
             q.free = inum(pj, "free", 0) ? 1 : 0;
+        }
+        p.n9Mat = {};
+        p.n9MatAny = false;
+        if (j["n9Mat"].isArray()) {
+            for (const auto& entry : j["n9Mat"].items()) {
+                if (!entry.isArray() || entry.items().size() < 4) continue;
+                const int src = std::clamp(int(entry[0].integer(-1)), 0, numOps - 1);
+                const int dst = std::clamp(int(entry[1].integer(-1)), 0, numOps - 1);
+                const int mode = std::clamp(int(entry[2].integer(0)), 0, N9P_COUNT - 1);
+                const float amt = clampf(float(entry[3].num(0)), -100.f, 100.f);
+                if (src == dst || mode <= 0 || std::fabs(amt) <= 0.5f) continue;
+                p.n9Mat[size_t(src)][size_t(dst)] = { uint8_t(mode), amt };
+                p.n9MatAny = true;
+            }
         }
     } else {
         p.lfo[1] = lfoFrom(Json(), 1);
@@ -1304,13 +1349,20 @@ int insertCost(const Song& s, const InsertSlot& is) {
 
 int dspLoad(const Song& s, bool (*fits)[maxInserts], int* bypassed) {
     int load = 0, off = 0;
+    const int cap = dspCapacity * (1 + std::max(0, s.nGroups)); // 1 master DSP-88 + 1 dedicated DSP-88 card per Submix Chip
     for (int k = 0; k < numFx; ++k) load += FX_COST[std::clamp(s.fx[size_t(k)].type, 0, FX_COUNT - 1)];
+    for (int g = 0; g < s.nGroups && g < numGroups; ++g) {
+        const GroupBus& G = s.groups[size_t(g)];
+        for (int k = 0; k < G.nInserts; ++k) {
+            if (G.inserts[size_t(k)].on && G.inserts[size_t(k)].type != INS_OFF) load += insertCost(s, G.inserts[size_t(k)]);
+        }
+    }
     for (int t = 0; t < numTracks; ++t)
         for (int k = 0; k < maxInserts; ++k) {
             const Track& tr = s.tracks[size_t(t)];
             const bool on = t < s.nTracks && k < tr.nInserts && tr.inserts[size_t(k)].on && tr.inserts[size_t(k)].type != INS_OFF;
             const int c = on ? insertCost(s, tr.inserts[size_t(k)]) : 0;
-            const bool ok = load + c <= dspCapacity;
+            const bool ok = load + c <= cap;
             if (on && !ok) ++off;
             if (ok) load += c;
             if (fits) fits[t][k] = ok;
@@ -1512,6 +1564,10 @@ Song songFromJson(const Json& j0) {
         tr.baseEq = tr.eq;
         // ---- the MXA-88 desk (section 35): the output (a GROUP), the pre-fader sends, the polarity
         tr.out = std::clamp(inum(tj, "out", 0), 0, numGroups);
+        tr.vecOn = inum(tj, "vecOn", 0) ? 1 : 0;
+        tr.vecX = clampf(num(tj, "vecX", 50), 0, 100);
+        tr.vecY = clampf(num(tj, "vecY", 50), 0, 100);
+        tr.vecOrbit = std::clamp(inum(tj, "vecOrbit", 0), 0, 3);
         for (int k = 0; k < 4; ++k) tr.lossSends[k] = clampf(float(tj["lossSends"][size_t(k)].num(0)), 0, 100) / 100;
         tr.sendPre = 0;
         for (int k = 0; k < numFx; ++k) if (tj["sendPre"][size_t(k)].integer(0)) tr.sendPre |= 1 << k;
@@ -1748,7 +1804,7 @@ Song songFromJson(const Json& j0) {
         z.pedal = inum(zj, "pedal", 1) ? 1 : 0;
         z.thru = std::clamp(inum(zj, "thru", 0), 0, 4);
     }
-    s.expanded = j["machine"]["expanded"].integer(0) ? 1 : 0; // (song.machine, the machine's settings: section 22)
+    s.expanded = std::clamp(int(j["machine"]["expanded"].integer(0)), 0, 2); // 0=Period 256, 1=Expanded 512, 2=Ultra 2048
     // ---- the MXA-88 desk (section 35): the GROUP buses (missing: none)
     s.nGroups = 0;
     for (const auto& gj : j["groups"].items()) {
@@ -1760,6 +1816,8 @@ Song songFromJson(const Json& j0) {
         g.name = gj["name"].str(nm);
         g.level = clampf(num(gj, "level", 80), 0, 200);
         g.pan = clampf(num(gj, "pan", 0), -100, 100);
+        g.out = std::clamp(inum(gj, "out", 0), 0, numGroups);
+        g.fbLoop = std::clamp(inum(gj, "fbLoop", 0), 0, 100);
         for (int k = 0; k < numFx; ++k) { g.sends[k] = clampf(float(gj["sends"][size_t(k)].num(0)), 0, 100); if (gj["sendPre"][size_t(k)].integer(0)) g.sendPre |= 1 << k; }
         g.mute = inum(gj, "mute", 0) ? 1 : 0;
         g.solo = inum(gj, "solo", 0) ? 1 : 0;

@@ -1,0 +1,363 @@
+# UI-OPS: timeline-aligned Ops Lanes per instrument row in SPL.
+# Renders each Op lane as a real horizontal lane aligned 1:1 with Bars & Scenes directly beneath
+# the track's Arrange clips (just like point automation lanes — no weird floating boxes!),
+# plus a compact "+ Op Lane / Combined Ops" bar to add more lanes and stack ops live.
+use "ui-kit"
+use "transform-lanes"
+use "ui-transforms"
+
+def _ops_scene_of(song_d, k)
+  if k < 0 or k >= len(song_d.sections)
+    return none
+  end
+  let sid = song_d.sections[k].scene
+  for sc in song_d.scenes
+    if sc.id == sid
+      return sc
+    end
+  end
+  return none
+end
+
+def _ops_lane_def(all_lanes, op_id)
+  for l in all_lanes
+    if l.op == op_id
+      return l
+    end
+  end
+  return none
+end
+
+def _ops_grid_desc(div)
+  if div <= 0.26
+    return "4 bars/step"
+  end
+  if div <= 0.51
+    return "2 bars/step"
+  end
+  if div <= 1.01
+    return "1 bar/step"
+  end
+  if div == 2
+    return "1/2 note"
+  end
+  if div == 3
+    return "1/2T triplet"
+  end
+  if div == 4
+    return "1/4 beat"
+  end
+  if div == 6
+    return "1/4T triplet"
+  end
+  if div == 8
+    return "1/8 note"
+  end
+  if div == 12
+    return "1/8T triplet"
+  end
+  if div == 16
+    return "1/16 step"
+  end
+  if div == 24
+    return "1/16T triplet"
+  end
+  if div >= 32
+    return "1/32 step"
+  end
+  return str(div) + "/bar"
+end
+
+# Returns list of timeline .lane-row nodes for track TI when in "ops" mode
+def render_inline_ops_rows(song_d, tr, ti, st, ctx, bar_w)
+  let is_drums = tr.mode == 3
+  let ops_d = none
+  if type(ctx.track_ops_data) == "list" and ti < len(ctx.track_ops_data)
+    ops_d = ctx.track_ops_data[ti]
+  end
+  if ops_d == none
+    return []
+  end
+
+  let all_lanes = lane_defs()
+  let avail_opts = []
+  for l in all_lanes
+    if not (is_drums and l.pitch == true)
+      let opt = {v: l.op, label: l.name}
+      if l.cat != none
+        opt.cat = l.cat
+      end
+      if l.icon != none
+        opt.icon = l.icon
+      end
+      if l.sub != none
+        opt.sub = l.sub
+      end
+      push(avail_opts, opt)
+    end
+  end
+
+  let drum_pads = ["KICK", "SNARE", "HAT", "OHAT", "CLAP", "TOM", "PERC", "CYM"]
+  if is_drums and type(ops_d.drum_pads) == "list" and len(ops_d.drum_pads) > 0
+    drum_pads = ops_d.drum_pads
+  end
+  let voice_opts = [{v: -1, label: "All Kit", icon: "🥁"}]
+  if is_drums
+    for pn in drum_pads as pi
+      push(voice_opts, {v: pi, label: str(pi + 1) + " " + pn, icon: "●"})
+    end
+  end
+
+  let active_layers = []
+  if type(ops_d.active_layers) == "list"
+    active_layers = ops_d.active_layers
+  end
+  let by_sec = []
+  if type(ops_d.by_sec) == "list"
+    by_sec = ops_d.by_sec
+  end
+
+  let grid_opts = [
+    {v: 0.25, label: "4 BAR", cat: "Multi-Bar", icon: "▬", sub: "1 cell = 4 bars (phrase)"},
+    {v: 0.5, label: "2 BAR", cat: "Multi-Bar", icon: "▭", sub: "1 cell = 2 bars"},
+    {v: 1, label: "1 BAR", cat: "Multi-Bar", icon: "▤", sub: "1 cell = 1 measure"},
+    {v: 2, label: "1/2", cat: "Straight", icon: "▥", sub: "Half note (2/bar)"},
+    {v: 4, label: "1/4", cat: "Straight", icon: "▦", sub: "Quarter beat (4/bar)"},
+    {v: 8, label: "1/8", cat: "Straight", icon: "▧", sub: "Eighth note (8/bar)"},
+    {v: 16, label: "1/16", cat: "Straight", icon: "▩", sub: "Sixteenth note (16/bar)"},
+    {v: 32, label: "1/32", cat: "Straight", icon: "▦", sub: "32nd note (32/bar)"},
+    {v: 3, label: "1/2T", cat: "Triplet", icon: "③", sub: "Half-note triplet (3/bar)"},
+    {v: 6, label: "1/4T", cat: "Triplet", icon: "③", sub: "Quarter triplet (6/bar)"},
+    {v: 12, label: "1/8T", cat: "Triplet", icon: "③", sub: "Eighth triplet (12/bar)"},
+    {v: 24, label: "1/16T", cat: "Triplet", icon: "③", sub: "16th triplet (24/bar)"}
+  ]
+
+  let col = ui_track_color(ti)
+  let out_rows = []
+
+  # 1. One bar-aligned variable-grid timeline lane row per active Op layer
+  for ly in active_layers as li
+    let op_id = ly.op
+    let lk = ly.key
+    let v_scope = -1
+    if is_drums and ly.voice != none
+      v_scope = ly.voice
+    end
+    let ldef = _ops_lane_def(all_lanes, op_id)
+    if ldef != none and not (is_drums and ldef.pitch == true)
+      let segs = []
+      let summary_txt = ""
+      let active_cyc = 0
+      let active_div = 1
+      let first_sec = ops_d.sec
+      for sec in song_d.sections as k
+        let base_bars = 4
+        if sec.bars != none
+          base_bars = sec.bars
+        end
+        let rep = 1
+        if sec.repeat != none
+          rep = sec.repeat
+        end
+        let bars = base_bars * rep
+        let sinfo = none
+        if k < len(by_sec)
+          sinfo = by_sec[k]
+        end
+        let has_p = sinfo != none and sinfo.has_pat == true
+        if has_p
+          let cyc = 0
+          if sinfo.cycle != none and has(sinfo.cycle, lk)
+            cyc = sinfo.cycle[lk]
+          end
+          let div = 1
+          if sinfo.grids != none and has(sinfo.grids, lk)
+            div = sinfo.grids[lk]
+          end
+          if k == first_sec
+            active_cyc = cyc
+            active_div = div
+          end
+          let vals = []
+          if sinfo.lanes != none and has(sinfo.lanes, lk)
+            vals = sinfo.lanes[lk]
+          end
+          let note_ts = []
+          if type(sinfo.note_ts) == "list"
+            note_ts = sinfo.note_ts
+          end
+          let rendered = render_lane_svg_rich(ldef, sinfo.n_bars, cyc, sinfo.locked, vals, div, note_ts)
+          if rendered.summary != "" and summary_txt == ""
+            summary_txt = rendered.summary
+          end
+          let seg_w = bars * bar_w
+          let lbl_nodes = []
+          if type(rendered.labels) == "list"
+            for lb in rendered.labels
+              let px_w = (lb.width / 100) * seg_w
+              if px_w >= 26
+                push(lbl_nodes, {
+                  t: "span",
+                  c: "op-cell-lbl",
+                  s: {left: ui_f1(lb.left) + "%", width: ui_f1(lb.width) + "%", top: ui_f1(lb.top) + "%"},
+                  txt: lb.text
+                })
+              end
+            end
+          end
+          let seg_ch = [rendered.svg]
+          if len(lbl_nodes) > 0
+            push(seg_ch, ui_el("div", "op-cell-labels", lbl_nodes))
+          end
+          push(segs, {
+            t: "div",
+            c: "op-lane-seg ds-oled",
+            s: {width: str(seg_w) + "px"},
+            a: {
+              "data-sec": str(k),
+              "data-track": str(ti),
+              "data-lane-op": op_id,
+              "data-lane-key": lk,
+              "data-grid-div": str(div),
+              title: ldef.name + " · " + _ops_grid_desc(div) + " — drag across cells to transform notes under yellow ticks · dbl-click to clear"
+            },
+            drag: {kind: "inline_ops_lane", track: ti, sec: k, op: op_id, key: lk},
+            ch: seg_ch
+          })
+        else
+          push(segs, {
+            t: "div",
+            c: "op-lane-seg empty",
+            s: {width: str(bars * bar_w) + "px"},
+            a: {"data-sec": str(k), title: "No pattern in Scene " + str(k + 1) + " — click to add or pick a pattern"},
+            on: {click: {do: "open_cell_picker", sec: k, track: ti, stop: true}},
+            ch: [ui_txt("span", "op-lane-empty-lbl", "·")]
+          })
+        end
+      end
+
+      let cyc_lbl = "↻ All"
+      let cyc_cls = "btn xs"
+      if active_cyc > 0
+        cyc_lbl = "↻ " + str(active_cyc) + "b"
+        cyc_cls = "btn xs active"
+      end
+
+      let mid_kids = [
+        ui_sel("sig-sel op-grid-sel", grid_opts, active_div, {title: "Step Grid Resolution (Multi-Bar, Straight & Triplet)"}, {
+          do: "iops_set_grid", track: ti, key: lk, op: op_id
+        }),
+        ui_btn_a(cyc_cls, cyc_lbl, {title: "Repeat lane pattern every 1, 2, or 4 bars"}, {do: "iops_cycle", track: ti, sec: ops_d.sec, key: lk, op: op_id})
+      ]
+      if is_drums
+        push(mid_kids, ui_sel("sig-sel op-voice-sel", voice_opts, v_scope, {title: "Drum Voice Scope"}, {
+          do: "iops_set_voice", track: ti, idx: li
+        }))
+      end
+
+      let readout_txt = _ops_grid_desc(active_div) + " · "
+      if summary_txt != ""
+        readout_txt = readout_txt + summary_txt
+      else
+        if ldef.sub != none and ldef.sub != ""
+          readout_txt = readout_txt + ldef.sub
+        else
+          readout_txt = readout_txt + "drag cells"
+        end
+      end
+
+      let l_head = ui_el("div", "lane-head op-lane-head ds-mod ds-fam-amber", [
+        ui_el_s("div", "track-stripe", {background: col}, []),
+        ui_el("div", "op-lane-head-inner", [
+          ui_el("div", "op-lane-head-top", [
+            ui_sel("sig-sel op-name-sel", avail_opts, op_id, {title: "Op Lane Transform"}, {do: "iops_change_lane", track: ti, idx: li}),
+            ui_btn_a("btn xs danger", "×", {title: "Remove this op lane"}, {do: "iops_remove_lane", track: ti, idx: li})
+          ]),
+          ui_el("div", "op-lane-head-mid", mid_kids),
+          ui_txt("div", "op-lane-sum op-lane-readout", readout_txt)
+        ])
+      ])
+
+      push(out_rows, ui_el_a("div", "lane-row row-op-lane", {"data-ops-track": str(ti), "data-lane-op": op_id, "data-lane-key": lk}, [
+        l_head,
+        ui_el("div", "lane-body op-lane-body", segs)
+      ]))
+    end
+  end
+
+  # 2. Compact "+ Add Op Lane & Combined Ops" bar directly below the track's op lanes
+  let add_opts = [{v: "", label: "+ Op Lane…"}]
+  for ao in avail_opts
+    push(add_opts, ao)
+  end
+
+  let sec_idx = ops_d.sec
+  let cur_sinfo = none
+  if sec_idx >= 0 and sec_idx < len(by_sec)
+    cur_sinfo = by_sec[sec_idx]
+  end
+  let has_cur_pat = cur_sinfo != none and cur_sinfo.has_pat == true
+
+  let fit_cls = "btn xs"
+  if cur_sinfo != none and cur_sinfo.fit_on == true
+    fit_cls = "btn xs active"
+  end
+
+  let add_head = ui_el("div", "lane-head op-add-head ds-mod", [
+    ui_el_s("div", "track-stripe dim", {background: col}, []),
+    ui_sel("sig-sel", add_opts, "", {title: "Add Op Lane"}, {do: "iops_add_lane_sel", track: ti}),
+    ui_btn_a("btn xs primary", "+ Lane", {title: "Add next op lane"}, {do: "iops_add_lane", track: ti})
+  ])
+
+  let deck_opts = [{v: "", label: "+ Combined Op…"}]
+  if type(ops_d.deck_ops) == "list"
+    for dk in ops_d.deck_ops as di
+      push(deck_opts, {v: di, label: dk.label, cat: dk.cat, sub: dk.sub})
+    end
+  end
+
+  let bar_kids = []
+  if is_drums
+    let comb_v = -1
+    if ops_d.comb_voice != none
+      comb_v = ops_d.comb_voice
+    end
+    push(bar_kids, ui_sel("sig-sel op-voice-sel", voice_opts, comb_v, {title: "Combined Op Drum Voice"}, {
+      do: "iops_set_comb_voice", track: ti
+    }))
+  end
+  push(bar_kids, ui_sel("sig-sel", deck_opts, "", {disabled: not has_cur_pat, title: "Combined MIDI Ops"}, {
+    do: "iops_apply_op_sel", track: ti, sec: sec_idx
+  }))
+  push(bar_kids, ui_btn_a("btn xs primary", "✨ Surprise", {disabled: not has_cur_pat, title: "Apply a surprise transform recipe"}, {
+    do: "iops_surprise", track: ti, sec: sec_idx
+  }))
+  push(bar_kids, ui_btn_a(fit_cls, "Fit", {disabled: not has_cur_pat, title: "Keep transformed notes in song key & scale"}, {
+    do: "iops_toggle_fit", track: ti, sec: sec_idx
+  }))
+  push(bar_kids, ui_btn_a("btn xs danger", "Clear", {disabled: not has_cur_pat, title: "Reset all op lanes & combined ops"}, {
+    do: "iops_clear", track: ti, sec: sec_idx
+  }))
+
+  if cur_sinfo != none and type(cur_sinfo.ops) == "list" and len(cur_sinfo.ops) > 0
+    let op_labs = motif_op_labels(cur_sinfo.ops)
+    for op_item in cur_sinfo.ops as oi
+      let chip_lbl = op_labs[oi]
+      if is_drums and op_item.voice != none and op_item.voice >= 0 and op_item.voice < len(drum_pads)
+        chip_lbl = chip_lbl + " [" + drum_pads[op_item.voice] + "]"
+      end
+      push(bar_kids, ui_btn_a("tf-op-chip iops-chip", chip_lbl + " ×", {title: "Remove combined op"}, {
+        do: "iops_remove_op", track: ti, sec: sec_idx, idx: oi
+      }))
+    end
+  end
+
+  push(out_rows, ui_el_a("div", "lane-row row-op-add", {"data-ops-add-track": str(ti)}, [
+    add_head,
+    ui_el_a("div", "lane-body lane-body-sig op-add-body", {"data-sig-track": "ops-add-" + str(ti)}, [
+      ui_el("div", "op-add-strip", bar_kids)
+    ])
+  ]))
+
+  return out_rows
+end

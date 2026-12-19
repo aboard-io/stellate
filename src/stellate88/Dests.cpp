@@ -52,6 +52,8 @@ const Row ROWS[] = {
     { "VOWEL", "VOICE", DS_VOICE, DC_LIN, -1, 1, F_CODE, 0, 0, 19, false, "VOICE" },
     { "VOICE PAN", "VOICE", DS_VOICE, DC_LIN, -1, 1, F_CODE, 0, 0, 11, false, "" },
     { "VOICE VOLUME", "VOICE", DS_VOICE, DC_LIN, 0, 2, F_CODE, 0, 0, 12, false, "" },
+    { "VEC X", "VOICE", DS_VOICE, DC_LIN, -100, 100, F_CODE, 0, 0, 29, false, "" },
+    { "VEC Y", "VOICE", DS_VOICE, DC_LIN, -100, 100, F_CODE, 0, 0, 30, false, "" },
     { "GLIDE", "VOICE", DS_VOICE, DC_LOG, 0, 5000, F_GLIDE, 0, 0, 0, false, "GLIDE" },
     { "WIDTH", "VOICE", DS_VOICE, DC_LIN, 0, 100, F_WIDTH, 0, 0, 0, false, "UNISON" },
     { "ACCENT", "VOICE", DS_VOICE, DC_LIN, 0, 100, F_ACCENT, 0, 0, 0, false, "ACCENT" },

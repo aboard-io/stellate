@@ -1,0 +1,336 @@
+# UI-STUDIO: Canonical Studio Hardware Design System Component Library.
+# Provides reusable, theme-aware SPL primitives (.ds-*) shared across every Stellate 88 view:
+#   ds_led, ds_badge, ds_oled, ds_btn, ds_seg, ds_cluster, ds_mod_rail, ds_module, ds_modal_head
+# Designed to pair with ui/studio-ds.css (body.studio) while degrading cleanly in 1989 Pixel mode.
+
+# Illuminated 7px glass hardware LED indicator
+def ds_led(is_on, extra_cls)
+  let cls = "ds-led"
+  if is_on == true
+    cls = cls + " on"
+  end
+  if extra_cls != none and extra_cls != ""
+    cls = cls + " " + extra_cls
+  end
+  return {t: "span", c: cls, ch: []}
+end
+
+# Silkscreen / status pill badge (tone: cyan | amber | emerald | magenta | coral | violet | dim)
+def ds_badge(text_val, tone)
+  let cls = "ds-badge"
+  if tone != none and tone != ""
+    cls = cls + " t-" + str(tone)
+  end
+  return {t: "span", c: cls, txt: str(text_val)}
+end
+
+# Recessed deep-glass OLED display well for meters, SVGs, scopes, and mini-visualizers
+def ds_oled(extra_cls, ch)
+  let cls = "ds-oled"
+  if extra_cls != none and extra_cls != ""
+    cls = cls + " " + extra_cls
+  end
+  return {t: "div", c: cls, ch: ch}
+end
+
+# Machined anodized button keycap
+def ds_btn(extra_cls, text_val, attrs, act)
+  let cls = "ds-btn"
+  if extra_cls != none and extra_cls != ""
+    cls = cls + " " + extra_cls
+  end
+  let a = {}
+  if attrs != none
+    a = copy(attrs)
+  end
+  a.type = "button"
+  let node = {t: "button", c: cls, a: a, txt: str(text_val)}
+  if act != none
+    node.on = {click: act}
+  end
+  return node
+end
+
+# Recessed segmented control group (items: list of {v, label, cls?, tip?, act})
+def ds_seg(items, cur_val, extra_cls)
+  let cls = "ds-seg"
+  if extra_cls != none and extra_cls != ""
+    cls = cls + " " + extra_cls
+  end
+  let cur_s = str(cur_val)
+  let kids = []
+  for it in items
+    let bcls = "ds-seg-btn"
+    if it.cls != none and it.cls != ""
+      bcls = bcls + " " + it.cls
+    end
+    let is_act = str(it.v) == cur_s
+    if is_act
+      bcls = bcls + " active"
+    end
+    let attrs = {type: "button"}
+    if it.tip != none and it.tip != ""
+      attrs.title = str(it.tip)
+    end
+    if is_act
+      attrs["aria-pressed"] = "true"
+    else
+      attrs["aria-pressed"] = "false"
+    end
+    let btn = {t: "button", c: bcls, a: attrs, txt: str(it.label)}
+    if it.act != none
+      btn.on = {click: it.act}
+    end
+    push(kids, btn)
+  end
+  return {t: "div", c: cls, ch: kids}
+end
+
+# Recessed parameter cluster tray (e.g. Key/Scale group, transport controls)
+def ds_cluster(extra_cls, ch)
+  let cls = "ds-cluster"
+  if extra_cls != none and extra_cls != ""
+    cls = cls + " " + extra_cls
+  end
+  return {t: "div", c: cls, ch: ch}
+end
+
+# Machined module header rail with optional LED, family tag, title, and right-aligned controls
+def ds_mod_rail(title, opts, right_kids)
+  let kids = []
+  if opts != none and opts.led == true
+    push(kids, ds_led(opts.led_on == true, ""))
+  end
+  if opts != none and opts.tag != none and opts.tag != ""
+    push(kids, ds_badge(opts.tag, opts.tone))
+  end
+  if title != none and title != ""
+    push(kids, {t: "span", c: "ds-mod-title", txt: str(title)})
+  end
+  if right_kids != none
+    for rk in right_kids
+      push(kids, rk)
+    end
+  end
+  return {t: "div", c: "ds-mod-rail", ch: kids}
+end
+
+# Complete Studio anodized hardware module chassis (fam: cyan | amber | magenta | emerald | sapphire | coral | violet | dim)
+def ds_module(extra_cls, fam, title, rail_opts, body_kids)
+  let cls = "ds-mod"
+  if fam != none and fam != ""
+    cls = cls + " ds-fam-" + str(fam)
+  end
+  if extra_cls != none and extra_cls != ""
+    cls = cls + " " + extra_cls
+  end
+  let ch = []
+  if title != none or rail_opts != none
+    let rk = []
+    if rail_opts != none and rail_opts.right != none
+      rk = rail_opts.right
+    end
+    push(ch, ds_mod_rail(title, rail_opts, rk))
+  end
+  if body_kids != none
+    for bk in body_kids
+      push(ch, bk)
+    end
+  end
+  return {t: "div", c: cls, ch: ch}
+end
+
+# Standardized studio modal header bar
+def ds_modal_head(title, badge_txt, meta_txt, right_kids, extra_left)
+  let left_kids = [{t: "span", c: "cof-title", txt: str(title)}]
+  if badge_txt != none and badge_txt != ""
+    push(left_kids, ds_badge(badge_txt, "cyan"))
+  end
+  if extra_left != none
+    for el in extra_left
+      push(left_kids, el)
+    end
+  end
+  if meta_txt != none and meta_txt != ""
+    push(left_kids, {t: "span", c: "cof-meta", txt: str(meta_txt)})
+  end
+  let rk = []
+  if right_kids != none
+    rk = right_kids
+  end
+  return {
+    t: "div",
+    c: "cof-head ds-modal-head",
+    ch: [
+      {t: "div", c: "cof-head-left", ch: left_kids},
+      {t: "div", c: "cof-head-right", ch: rk}
+    ]
+  }
+end
+
+# Unified segmented tab bar (tabs: list of {id, label, count?, tone?})
+def ds_tab_bar(tabs, cur_id, act_name, extra_cls)
+  let cls = "ds-seg ds-tab-bar"
+  if extra_cls != none and extra_cls != ""
+    cls = cls + " " + extra_cls
+  end
+  let kids = []
+  for tb in tabs
+    let bcls = "ds-seg-btn ds-tab-btn"
+    let is_act = str(tb.id) == str(cur_id)
+    if is_act
+      bcls = bcls + " active"
+    end
+    let inner = [{t: "span", c: "ds-tab-lbl", txt: str(tb.label)}]
+    if tb.count != none and tb.count != ""
+      push(inner, {t: "span", c: "ds-tab-cnt", txt: str(tb.count)})
+    end
+    let btn = {
+      t: "button",
+      c: bcls,
+      a: {type: "button", "aria-pressed": "false"},
+      on: {click: {do: act_name, tab: tb.id}},
+      ch: inner
+    }
+    if is_act
+      btn.a["aria-pressed"] = "true"
+    end
+    push(kids, btn)
+  end
+  return {t: "div", c: cls, ch: kids}
+end
+
+# Anodized studio content card (used across Songs, Custom FX, Samples, Aging, Studios, Guide)
+def ds_card(fam, title, sub, badges, body_kids, foot_kids, extra_cls)
+  let cls = "ds-mod ds-card"
+  if fam != none and fam != ""
+    cls = cls + " ds-fam-" + str(fam)
+  end
+  if extra_cls != none and extra_cls != ""
+    cls = cls + " " + extra_cls
+  end
+  let head_left = [{t: "span", c: "ds-card-title", txt: str(title)}]
+  if badges != none
+    for bd in badges
+      push(head_left, bd)
+    end
+  end
+  let ch = [{t: "div", c: "ds-card-head ds-mod-rail", ch: head_left}]
+  if sub != none and sub != ""
+    push(ch, {t: "div", c: "ds-card-sub", txt: str(sub)})
+  end
+  if body_kids != none and len(body_kids) > 0
+    push(ch, {t: "div", c: "ds-card-body", ch: body_kids})
+  end
+  if foot_kids != none and len(foot_kids) > 0
+    push(ch, {t: "div", c: "ds-card-foot", ch: foot_kids})
+  end
+  return {t: "div", c: cls, ch: ch}
+end
+
+# Compact KPI readout tile
+def ds_stat(label, value, tone)
+  let vcls = "ds-stat-val"
+  if tone != none and tone != ""
+    vcls = vcls + " t-" + str(tone)
+  end
+  return {
+    t: "div",
+    c: "ds-stat ds-oled",
+    ch: [
+      {t: "span", c: "ds-stat-lbl", txt: str(label)},
+      {t: "span", c: vcls, txt: str(value)}
+    ]
+  }
+end
+
+# Recessed glass search input
+def ds_search(placeholder, cur_val, act_name, aria_lbl)
+  let v = ""
+  if cur_val != none
+    v = str(cur_val)
+  end
+  return {
+    t: "input",
+    c: "ds-search",
+    a: {type: "search", placeholder: str(placeholder), "aria-label": str(aria_lbl), spellcheck: "false"},
+    v: v,
+    on: {input: {do: act_name}}
+  }
+end
+
+# Recessed OLED empty state with optional action button
+def ds_empty(title, hint, action_node)
+  let kids = [{t: "div", c: "ds-empty-title", txt: str(title)}]
+  if hint != none and hint != ""
+    push(kids, {t: "div", c: "ds-empty-hint", txt: str(hint)})
+  end
+  if action_node != none
+    push(kids, action_node)
+  end
+  return {t: "div", c: "ds-empty ds-oled", ch: kids}
+end
+
+# Selectable studio list row
+def ds_list_row(title, sub, left_badge, right_kids, is_active, act)
+  let cls = "ds-list-row"
+  if is_active == true
+    cls = cls + " active"
+  end
+  let left = []
+  if left_badge != none
+    push(left, left_badge)
+  end
+  let txt_col = [{t: "span", c: "ds-lr-title", txt: str(title)}]
+  if sub != none and sub != ""
+    push(txt_col, {t: "span", c: "ds-lr-sub", txt: str(sub)})
+  end
+  push(left, {t: "div", c: "ds-lr-txt", ch: txt_col})
+  let rk = []
+  if right_kids != none
+    rk = right_kids
+  end
+  let row = {
+    t: "div",
+    c: cls,
+    ch: [
+      {t: "div", c: "ds-lr-left", ch: left},
+      {t: "div", c: "ds-lr-right", ch: rk}
+    ]
+  }
+  if act != none
+    row.on = {click: act}
+  end
+  return row
+end
+
+# Compact layout shorthands (replaces repetitive ui_el("div", ...) nesting)
+def ds_row(extra_cls, ch)
+  return {t: "div", c: extra_cls ? "ds-row " + extra_cls : "ds-row", ch: ch ?? []}
+end
+
+def ds_col(extra_cls, ch)
+  return {t: "div", c: extra_cls ? "ds-col " + extra_cls : "ds-col", ch: ch ?? []}
+end
+
+# Data-driven infoslider parameter grid from compact spec maps:
+#   [{label, min, max, step?, val, fmt?, col?, unit?, def?, cls?, act}]
+def ds_param_grid(specs, extra_cls)
+  let kids = []
+  for sp in specs ?? []
+    let val = sp.val ?? sp.def ?? sp.min ?? 0
+    let unit = sp.unit ?? ""
+    let disp = sp.fmt ?? (str(round(val)) + unit)
+    push(kids, ui_infoslider(
+      sp.label,
+      sp.min ?? 0,
+      sp.max ?? 100,
+      sp.step ?? 1,
+      val,
+      disp,
+      sp.act,
+      {col: sp.col ?? "#38d9ff", unit: unit, def: sp.def ?? val, cls: sp.cls ?? "compact"}
+    ))
+  end
+  return {t: "div", c: extra_cls ? "ds-param-grid " + extra_cls : "ds-param-grid", ch: kids}
+end

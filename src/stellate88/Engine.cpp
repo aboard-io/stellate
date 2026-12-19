@@ -74,6 +74,10 @@ void Engine::prepare(double rate, int block) {
     remixer.prepare(sr);
     // ---- the MXA-88 desk (section 35)
     groupBuf.assign(size_t(numGroups * 2 * maxBlock), 0.f);
+    subTapBuf.assign(size_t((numGroups + numTracks) * maxBlock), 0.f);
+    for (auto& d : subFbDc) d[0] = d[1] = 0.f;
+    busChBuf.assign(size_t(numTracks * 2048), 0.f);
+    for (int t = 0; t < numTracks; ++t) { busChWp[t] = 0; busChPh[t][0] = 0.0; busChPh[t][1] = 0.3333; busChPh[t][2] = 0.6667; }
     padBuf.assign(size_t(numTracks * 8 * 2 * maxBlock), 0.f);
     keyBuf.assign(size_t(numTracks * maxBlock), 0.f);
     keyPadBuf.assign(size_t(numTracks * 8 * maxBlock), 0.f);
@@ -159,6 +163,31 @@ void Engine::setSnapshot(std::unique_ptr<Snapshot> s) {
     }
     // ---- BUILT (Built.h): each modelled instrument the song plays, its pool of voices made here
     if (s) builtPools.provision(s->song, sr);
+    // Lazily allocate Choir state only on tracks/ops that actually sing (saves ~389 MB of RAM on 256-voice builds!)
+    if (s) {
+        for (int t = 0; t < std::min(numTracks, s->song.nTracks); ++t) {
+            const Track& tr = s->song.tracks[size_t(t)];
+            uint8_t opMask = 0;
+            auto scanP = [&](const Patch& p) {
+                for (int k = 0; k < numOps; ++k) if (isSingingOp(p.ops[size_t(k)])) opMask |= uint8_t(1u << k);
+            };
+            scanP(tr.patch);
+            for (const auto& sd : tr.sounds) { scanP(sd.patch); for (const auto& l : sd.layers) scanP(l.patch); }
+            for (const auto& l : tr.layers) scanP(l.patch);
+            if (!opMask) continue;
+            for (int vi = 0; vi < numVoices; ++vi) {
+                for (int k = 0; k < numOps; ++k) {
+                    if (!(opMask & (1u << k))) continue;
+                    Voice& v0 = voices[size_t(t * numVoices + vi)];
+                    if (!v0.choirs[k]) { auto c = std::make_unique<Choir>(); v0.choirs[k] = c.get(); choirOwned.push_back(std::move(c)); }
+                    if (!v0.segs) { auto sa = std::make_unique<Seg[]>(eng::maxSegs); v0.segs = sa.get(); segsOwned.push_back(std::move(sa)); }
+                    Voice& v1 = voiceAt(t, numVoices + vi);
+                    if (!v1.choirs[k]) { auto c = std::make_unique<Choir>(); v1.choirs[k] = c.get(); choirOwned.push_back(std::move(c)); }
+                    if (!v1.segs) { auto sa = std::make_unique<Seg[]>(eng::maxSegs); v1.segs = sa.get(); segsOwned.push_back(std::move(sa)); }
+                }
+            }
+        }
+    }
     delete pending.exchange(s.release());
 }
 
@@ -261,7 +290,7 @@ bool Engine::adopt(Snapshot* p, bool rebase) {
         // a pad muted live (or left out by a solo) is cut now, as a choke cuts it: heard at once, as the track's mute
         const int pm = livePadMask(tr);
         if (pm & ~rt.padSeen)
-            for (int i = 0; i < 8 && i < numVoices; ++i) {
+            for (int i = 0; i < numVoices; ++i) {
                 Voice& v = voices[size_t(t * numVoices + i)];
                 if (((pm & ~rt.padSeen) >> i) & 1 && v.on && v.pad == i) release(v, true);
             }
@@ -554,6 +583,8 @@ void Engine::steal(Voice& v) {
     gs[g].fadeStep = float(1 / (0.004 * sr));
     gs[g].held = false;
     for (auto& s : gs[g].ops) s.live = nullptr; // (52, LIVE: the machine stays the voice's; its ghost fades on the print)
+    for (auto& c : gs[g].choirs) c = nullptr;   // (Choir pointer belongs to the voice slot, never shared with ghost)
+    gs[g].segs = nullptr;                       // (Seg buffer belongs to the voice slot, never shared with ghost)
     v.flt.reset();
     for (auto& s : v.sat) s.reset();
 }

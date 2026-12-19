@@ -10,6 +10,7 @@
 #include "Maths.h"
 
 namespace s88 {
+void s88SetBlockSampleIdx(int idx);
 
 using namespace eng;
 
@@ -281,7 +282,8 @@ static const Word* sungWord(const Song& S, Engine::TrackRt& rt, int t) {
     const Track& tr = S.tracks[size_t(t)];
     if (rt.nextU == -2) {
         const Pattern& P = tr.patterns[size_t(std::clamp(rt.cur, 0, int(tr.patterns.size()) - 1))];
-        const std::vector<int16_t>& L = P.sings ? P.sung : tr.lyricSung;
+        const bool useTrackLyric = !tr.lyric.empty() && tr.lyricSung.size() > P.sung.size();
+        const std::vector<int16_t>& L = (P.sings && !useTrackLyric) ? P.sung : tr.lyricSung;
         if (L.empty()) return nullptr;
         const int k = ((rt.word % int(L.size())) + int(L.size())) % int(L.size());
         rt.word = (k + 1) % int(L.size());
@@ -295,7 +297,7 @@ static const Word* sungWord(const Song& S, Engine::TrackRt& rt, int t) {
 // a note's own lead (ms before the beat, NoteEv::lead): its leading consonants stretched or squeezed to take that long,
 // so the vowel still lands on the beat (the sequencer starts it that early)
 static void leadInto(Engine::Voice& v, int lead, float rate) {
-    if (lead < 0) return;
+    if (lead < 0 || !v.segs) return;
     int n = 0;
     float ms = 0;
     while (n < v.nsegs && v.segs[n].kind != 'V' && v.segs[n].kind != 'G') ms += v.segs[n++].dur;
@@ -374,6 +376,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     v.fadeStep = 0;
     v.stereo = false;
     for (auto& o : v.outv) o = 0;
+    for (int q = 0; q < 4; ++q) { v.n9Prev[q] = 0; v.n9Env[q] = 0; }
     for (int k = 0; k < 4; ++k) // (LFO 3 and 4 only when routed: a patch without them throws the dice as before)
         if (P.lfoUsed[k] && P.lfo[size_t(k)].retrig) { v.lfoPh[k] = 0; v.lfoHold[k < 2 ? k : k + 2] = srand(t); }
     const float w = P.width / 100;
@@ -484,7 +487,10 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
         }
         case OP_DRUM: s.dr.start(rnd(t)); break;
         case OP_VOICE: if (voiceOp < 0) voiceOp = i; s.mt = 0; break; // (mt: the vowel square's path, from the note)
-        default: if (o.type >= OP_PHYS) kindStart(s, o, v, note, v.vel, rnd(t), sampleClock + uint64_t(std::max(0, blockPos))); break; // (section 57: Kinds.h)
+        default:
+            if (o.type >= OP_PHYS) kindStart(s, o, v, note, v.vel, rnd(t), sampleClock + uint64_t(std::max(0, blockPos)));
+            if (o.type == OP_BUILT && o.builtVoxMask != 0) { if (voiceOp < 0) voiceOp = i; s.mt = 0; }
+            break; // (section 57: Kinds.h; Neural9 VOX folds in Choir singing)
         }
     }
     { // (52, LIVE) the first LIVE operator takes this voice's machine, its design bound afresh; the others play their print
@@ -528,8 +534,8 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     v.spOn = false;
     v.graceAt = 0;
     v.choirOp = voiceOp;
-    for (int i = 0; i < numOps; ++i) if (P.ops[size_t(i)].type == OP_VOICE) v.choirs[i] = Choir();
-    if (voiceOp >= 0) {
+    for (int i = 0; i < numOps; ++i) if (isSingingOp(P.ops[size_t(i)]) && v.choirs[i]) *v.choirs[i] = Choir();
+    if (voiceOp >= 0 && v.segs) {
         v.nsegs = 0;
         const char* word = "ah";
         const Word* sw = nullptr; // (the syllable sung: its stress and its word, for SPOKEN's tune)
@@ -554,14 +560,14 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
         }
         v.released = sayAll;
         v.spDone = false;
-        for (int i = voiceOp; i < numOps; ++i) { // each VOICE operator its own section (the first's dice first, as when there was one)
+        for (int i = voiceOp; i < numOps; ++i) { // each VOICE / Neural9 VOX operator its own section
             const Op& o = P.ops[size_t(i)];
-            if (o.type != OP_VOICE) continue;
+            if (!isSingingOp(o) || !v.choirs[i]) continue;
             ChoirSetup cs;
             choirSetup(cs, o, P, note, cur->song, float(vel) / 127.f, (flags & NOTE_PHRASE) != 0, rt.nextLen * 15 / std::max(1.f, float(bpm)) * 1000);
             cs.seed = rnd(t);
             if (sw != nullptr) { cs.stress = sw->stress; cs.content = !functionWord(sw->whole.empty() ? sw->word : sw->whole); }
-            v.choirs[i].start(v.segs, v.nsegs, v.hold, v.released, cs, sr);
+            v.choirs[i]->start(v.segs, v.nsegs, v.hold, v.released, cs, sr);
         }
         v.spOn = true;
         std::snprintf(st.speechWord, sizeof st.speechWord, "%s", word);
@@ -573,6 +579,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
 // The segments a note sings: carried (the last word's closing consonants, sung legato into this one), then the word.
 // hold: the last vowel (held for the note's length), else a sound that can be held.
 static void wordInto(Engine::Voice& v, const Seg* carried, int nCarried, const Word* wd) {
+    if (!v.segs) { v.nsegs = 0; v.hold = -1; return; }
     v.nsegs = 0;
     for (int j = 0; j < nCarried && v.nsegs < eng::maxSegs; ++j) v.segs[v.nsegs++] = carried[j];
     if (wd != nullptr) for (const auto& g : wd->segs) if (v.nsegs < eng::maxSegs) v.segs[v.nsegs++] = g;
@@ -615,7 +622,7 @@ void Engine::retarget(Voice& v, int note, int vel, const Patch& P, int flags, bo
     for (PathRt& r : v.path) if (r.rel) { r.rel = false; } // (a path let go and held again: on as if held)
     if (v.mmg.rel) { const float o = v.mmg.out; v.mmg = MsegRt(); v.mmg.from = v.mmg.raw = v.mmg.out = o; }
     v.graceAt = 0;
-    if (v.spOn) { // the next word, sung straight on from this one (legato: one breath, the tract gliding)
+    if (v.spOn && v.segs) { // the next word, sung straight on from this one (legato: one breath, the tract gliding)
         {
             const Word* wd = sungWord(cur->song, rt, v.t);
             const bool melisma = wd == nullptr || wd->kind == 1;
@@ -624,7 +631,7 @@ void Engine::retarget(Voice& v, int note, int vel, const Patch& P, int flags, bo
             // they go after the vowel carried on (they close its last note)
             Seg carried[16];
             int nc = 0;
-            if (!v.spDone && v.hold >= 0 && v.choir().segIndex() <= v.hold)
+            if (!v.spDone && v.hold >= 0 && v.choir() && v.choir()->segIndex() <= v.hold)
                 for (int j = v.hold + 1; j < v.nsegs && nc < 16; ++j)
                     if (v.segs[j].kind != 'P' && !(melisma && (v.segs[j].kind == 'V' || v.segs[j].kind == 'G'))) carried[nc++] = v.segs[j];
             if (melisma) {
@@ -641,12 +648,12 @@ void Engine::retarget(Voice& v, int note, int vel, const Patch& P, int flags, bo
             v.spDone = false;
             for (int vo = 0; vo < numOps; ++vo) { // every section sings it
                 const Op& o = P.ops[size_t(vo)];
-                if (o.type != OP_VOICE) continue;
+                if (!isSingingOp(o) || !v.choirs[vo]) continue;
                 ChoirSetup cs;
                 choirSetup(cs, o, P, note, cur->song, float(vel) / 127.f, false, rt.nextLen * 15 / std::max(1.f, float(bpm)) * 1000);
                 cs.seed = rnd(v.t);
                 if (wd != nullptr && !melisma) { cs.stress = wd->stress; cs.content = !functionWord(wd->whole.empty() ? wd->word : wd->whole); }
-                v.choirs[vo].start(v.segs, v.nsegs, v.hold, false, cs, sr);
+                v.choirs[vo]->start(v.segs, v.nsegs, v.hold, false, cs, sr);
             }
             std::snprintf(st.speechWord, sizeof st.speechWord, "%s", wd != nullptr ? wd->word.c_str() : "-");
             st.speechT = v.t;
@@ -660,12 +667,12 @@ void Engine::release(Voice& v, bool fast) {
     if (v.chip.on) chipRelease(v.chip, patchOf(v).chip); // (section 63: the macros go past their release points)
     v.held = false;
     v.released = true;
-    for (Choir& c : v.choirs) c.release();
+    for (auto& c : v.choirs) if (c) c->release();
     const bool singing = v.spOn && !v.spDone && !fast;
     for (int i = 0; i < numOps; ++i) {
         OpState& s = v.ops[i];
         // the choir lets its envelope go when the word's last sounds are sung
-        if (singing && cur != nullptr && patchOf(v).ops[size_t(i)].type == OP_VOICE) continue;
+        if (singing && cur != nullptr && isSingingOp(patchOf(v).ops[size_t(i)])) continue;
         if (s.st && s.st < 4) s.st = 4;
         if (fast) s.fast = true;
         if (s.live != nullptr) s.live->setNote(0, v.vel); // (THE RACKS: the key let go, the design's GATE falls)
@@ -753,7 +760,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
     if (para) v.menv = rt.para.men.v; // (the shared one)
     double pitch = rt.bend + v.card.semis((double(sampleClock - cardOrigin) + i) / sr, slop); // (the cards' drift on the clock since PLAY)
     double rpitch = 0; // the voice's PITCH routes alone (an operator's PITCH MOD scales them for it, section 31)
-    float cut = 0, res = 0, drv = 0, tpos = 0, tposY = 0, tposZ = 0, fm = 1, pan = 0, vol = 1, bend = 0, det = 0, pw = 0, vowel = 0, ageMod = 0, sstart = 0;
+    float cut = 0, res = 0, drv = 0, tpos = 0, tposY = 0, tposZ = 0, fm = 1, pan = 0, vol = 1, bend = 0, det = 0, pw = 0, vowel = 0, ageMod = 0, sstart = 0, vecXMod = 0, vecYMod = 0;
     ol[0] = ol[1] = ol[2] = ol[3] = 1;
     float amp = 0;
     for (int k = 0; k < 4; ++k) if (A.out[k]) amp = std::max(amp, v.ops[k].env);
@@ -803,6 +810,8 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
         case MD_LFO3RATE: lfoRate[2] += x * 64; break;
         case MD_LFO4RATE: lfoRate[3] += x * 64; break;
         case MD_LFO1SHAPE: case MD_LFO1SHAPE + 1: case MD_LFO1SHAPE + 2: case MD_LFO4SHAPE: lfoPos[code - MD_LFO1SHAPE] += x * 127; break;
+        case MD_VEC_X: vecXMod += x * 100.f; break;
+        case MD_VEC_Y: vecYMod += x * 100.f; break;
         default: break;
         }
     };
@@ -928,7 +937,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
     // docs/VOICE-MEASURED.md section 8). The level in is lowered and the level out raised by the same: the same gain
     // where it is clean, the saturation only where DRIVE asks for it
     b.hr = 1;
-    for (const Op& o : P.ops) if (o.type == OP_VOICE) { b.hr = std::max(1.f, VOICE_HEADROOM / drive); break; }
+    for (const Op& o : P.ops) if (isSingingOp(o)) { b.hr = std::max(1.f, VOICE_HEADROOM / drive); break; }
     bool alive = false;
     const float leak = age * 0.004f;
     for (int k = 0; k < 4; ++k) {
@@ -937,6 +946,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
         if (o.type == OP_OFF) { opLv[k] = 0; continue; }
         const double ratio = RATIOS[o.ratio] * s.mRatio.pow2((o.fine + s.drift) / 1200);
         opHz[k] = o.fixed ? o.hz * pmul * s.mFixed.pow2(s.drift / 1200) : (o.keytrack ? baseHz : 261.63 * pmul) * ratio;
+        if (!o.fixed && o.coarse != 0 && o.type != OP_SAMPLE) opHz[k] *= s88m::exp2(double(o.coarse) / 12.0);
         if (o.pmod != 100 && rpitch != 0) opHz[k] *= s88m::pow(2.0, rpitch * (double(o.pmod) / 100 - 1) / 12); // (PITCH MOD)
         const bool chipK = cOn && P.chip.voice[k] != CV_NONE && o.type == OP_OSC;
         if (chipK) opHz[k] = chipQuantHz(opHz[k], P.chip.clock, P.chip.voice[k]); // (section 63: on its period register)
@@ -949,12 +959,23 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
             opLv[k] = s.done ? 0 : o.level / 100 * (1 - o.vel / 100 * (1 - v.vel)) * ol[k] * s.gain;
         } else if (o.type >= OP_PHYS && kind::ownsEnvelope(o.type)) {
             // (section 70) an FM voice's envelopes are its own: the operator's envelope and VEL are not applied, and the
-            // note lasts until its carriers have died away; a fast release (a stolen voice) fades it as a drum's
+            // note lasts until its carriers have died away; a fast release (a stolen voice) fades it as a drum's.
+            // When Neural9 OP_BUILT carries an MSEG (o.env.m.n > 0), step msegStep so full multi-stage curves apply.
             if (s.fast) s.gain *= float(s88m::exp(-n / (0.008 * sr)));
-            if (s.st != 0 && (kind::finished(s.kind, s.pl.buf, o.type) || s.gain < 1e-3f)) { s.done = true; s.st = 0; }
-            s.env = s.done ? 0.f : 1.f;
-            if (!s.done && A.out[k]) alive = true;
-            opLv[k] = s.done ? 0 : o.level / 100 * ol[k] * s.gain;
+            const bool useMseg = (o.type == OP_BUILT && o.env.m.n > 0);
+            if (useMseg) {
+                envStep(s, o.env, n, leak, esr);
+                if (s.gain < 1e-3f) { s.done = true; s.st = 0; s.env = 0; }
+                if (!s.done && A.out[k]) alive = true;
+                opLv[k] = s.done ? 0 : o.level / 100 * s.env * ol[k] * s.gain;
+            } else {
+                const bool voxOver = o.type != OP_BUILT || o.builtVoxMask == 0 || v.spDone || !v.spOn;
+                const bool kOver = (o.type == OP_BUILT && o.builtVoxMask == 3) || kind::finished(s.kind, s.pl.buf, o.type);
+                if (s.st != 0 && ((voxOver && kOver) || s.gain < 1e-3f)) { s.done = true; s.st = 0; }
+                s.env = s.done ? 0.f : 1.f;
+                if (!s.done && A.out[k]) alive = true;
+                opLv[k] = s.done ? 0 : o.level / 100 * ol[k] * s.gain;
+            }
         } else {
             if (para && A.out[k]) { // a key's gate: open in 2 ms; let go, shut in 8 ms (the last keys ring on through the shared release)
                 if (s.st == 1 || s.st == 2) s.env = std::min(1.f, s.env + float(n / (0.002 * sr)));
@@ -968,6 +989,29 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
             if (chipK) opLv[k] = CHIP_VOL[chipLevelIndex(opLv[k])]; // (section 63: its level on the 4-bit log table)
         }
         opPan[k] = clampf(o.pan / 64 + pan + v.panOff, -1, 1);
+    }
+    // 4-Corner Constant-Power Equal-Energy Modulatable Vector XY Pad across Neural9 V1–V4
+    {
+        const Track& vTr = cur->song.tracks[size_t(v.t)];
+        if (vTr.vecOn) {
+            const float tx = clampf((vTr.vecX + vecXMod) / 100.f, 0.f, 1.f);
+            const float ty = clampf((vTr.vecY + vecYMod) / 100.f, 0.f, 1.f);
+            if (v.fresh) { v.vecXCur = tx; v.vecYCur = ty; }
+            else {
+                const float g = float(1.0 - s88m::exp(-double(n) / (0.008 * sr)));
+                v.vecXCur += (tx - v.vecXCur) * g;
+                v.vecYCur += (ty - v.vecYCur) * g;
+            }
+            const float vx = clampf(v.vecXCur, 0.f, 1.f);
+            const float vy = clampf(v.vecYCur, 0.f, 1.f);
+            const float ce[4] = { (1.f - vx) * (1.f - vy), vx * (1.f - vy), (1.f - vx) * vy, vx * vy };
+            float eSum = 0.f;
+            int nAct = 0;
+            for (int k = 0; k < 4; ++k) if (P.ops[size_t(k)].type != OP_OFF) { eSum += ce[k]; ++nAct; }
+            if (nAct >= 2 && eSum > 1e-4f) {
+                for (int k = 0; k < 4; ++k) if (P.ops[size_t(k)].type != OP_OFF) opLv[k] *= std::sqrt(ce[k] / eSum);
+            }
+        }
     }
     if (!alive) { v.on = false; return false; }
     if (v.fresh) { // SAMPLE START routes move the start point of a new note
@@ -995,14 +1039,16 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
         bool anyV = false, allDone = true; // (each VOICE operator its own section, under its own controls)
         for (int vo = 0; vo < numOps; ++vo) {
             const Op& o = P.ops[size_t(vo)];
-            if (o.type != OP_VOICE) continue;
-            Choir& ch = v.choirs[vo];
+            if (!isSingingOp(o)) continue;
+            Choir* chP = v.choirs[vo];
+            if (!chP) continue;
+            Choir& ch = *chP;
             anyV = true;
             ChoirCtl cc;
             cc.vowelShift = clampf(o.vowel / 64 + vowel, -1, 1);
-            cc.sqX = clampf(o.pos + tpos, 0, 127);
-            cc.sqY = clampf(o.posY + tLane[1] + tposY, 0, 127);
-            if (o.morph.on && o.morph.mode == MORPH_AUTO && o.morph.n > 0) { // the vowel square's path (the cube's automorph, on a square of 128 x 128)
+            cc.sqX = (o.type == OP_VOICE) ? clampf(o.pos + tpos, 0, 127) : 64.f;
+            cc.sqY = (o.type == OP_VOICE) ? clampf(o.posY + tLane[1] + tposY, 0, 127) : 64.f;
+            if (o.type == OP_VOICE && o.morph.on && o.morph.mode == MORPH_AUTO && o.morph.n > 0) { // the vowel square's path (the cube's automorph, on a square of 128 x 128)
                 static const WaveSet square = [] { WaveSet w; w.frames = 128 * 128; w.dims[0] = 128; w.dims[1] = 128; w.dims[2] = 1; return w; }();
                 OpState& vs = v.ops[vo];
                 vs.mt += double(n) / sr * 1000;
@@ -1011,17 +1057,19 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
                 cc.sqX = clampf(mp[0] + tpos + tLane[0], 0, 127);
                 cc.sqY = clampf(mp[1] + tLane[1] + tposY, 0, 127);
             }
-            cc.sqPull = o.vsq / 100;
+            cc.sqPull = (o.type == OP_VOICE) ? o.vsq / 100 : 0.f;
             cc.hz = baseHz;
             cc.tune = o.singCoarse + o.singFine / 100; // COARSE, FINE (roadmap 14.2)
             cc.len = o.len >= 13 ? o.len : voiceOf(o).len;
             cc.size = P.speech.size;
             cc.rd = o.rd; cc.effort = o.effort; cc.ring = o.singRing; cc.open = o.open; cc.tongue = o.tongue; cc.nasal = o.nasal;
-            cc.breath = o.breath / 100; cc.growl = o.growl; cc.fry = o.fry;
+            cc.breath = (o.type == OP_BUILT) ? clampf(o.breath / 400.f, 0.f, 0.25f) : (o.breath / 100.f);
+            cc.growl = o.growl; cc.fry = o.fry;
             cc.vibRate = o.vibRate; cc.vibDepth = P.speech.vib / 100 * 0.5f; cc.vibDelay = o.vibDelay; cc.vibReg = o.vibReg;
             cc.overshoot = o.overshoot; cc.diction = o.diction; cc.legato = o.legato;
             cc.just = o.just; cc.spread = o.spread; cc.blend = o.blend; cc.stage = o.stage; cc.whistle = o.whistle; cc.wharm = o.wharm; cc.shape = o.shape;
-            cc.cons = o.cons / 100; cc.rate = P.speech.rate; cc.glide = P.speech.glide;
+            cc.cons = (o.type == OP_BUILT) ? 0.55f : (o.cons / 100.f);
+            cc.rate = P.speech.rate; cc.glide = P.speech.glide;
             cc.vel = v.vel;
             cc.root = rt.chordRoot;
             cc.tones = rt.chordTones;
@@ -1037,7 +1085,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
             st.speechF2 = g0.f2;
             ch.areaNow(0, st.speechArea, st.speechVelum);
             st.speechVoice = g0.now.av;
-            const Seg& sg = v.segs[std::clamp(ch.segIndex(), 0, std::max(0, v.nsegs - 1))];
+            const Seg& sg = v.segs ? v.segs[std::clamp(ch.segIndex(), 0, std::max(0, v.nsegs - 1))] : rt.lastVowel;
             std::memcpy(st.speechK, sg.k, sizeof st.speechK);
             singer = clampf((g0.f1 - 250) / 500, 0, 1) * 2 - 1;
         }
@@ -1306,13 +1354,17 @@ float Engine::voiceSamples(Voice& v, const VoiceBlock& blk, int i) {
     if (cOn) for (int k = 0; k < 4; ++k) chipOp[k] = P.chip.voice[k] != CV_NONE && P.ops[size_t(k)].type == OP_OSC;
     const bool console = cOn && P.chip.mix == CM_CONSOLE && (chipOp[0] || chipOp[1] || chipOp[2] || chipOp[3]);
     const bool onBus = console && voiceOut == nullptr && cur->song.tracks[size_t(v.t)].console; // (63.1: the CONSOLE bus)
+    const bool n9MatAny = P.n9MatAny;
+    const float n9EnvK = float(1.0 - s88m::exp(-1.0 / (0.004 * sr)));
     for (int j = 0; j < n; ++j) {
+        s88SetBlockSampleIdx(i + j);
         float L = 0, R = 0;
+        float curRaw[4] = {};
         for (int k = 0; k < 4; ++k) {
             const Op& o = P.ops[size_t(k)];
             OpState& s = v.ops[k];
             wrapped[k] = false;
-            if (o.type == OP_OFF || (opLv[k] == 0 && s.done)) { outv[k] = 0; continue; }
+            if (o.type == OP_OFF || (opLv[k] == 0 && s.done)) { outv[k] = 0; curRaw[k] = 0; continue; }
             const int wv = blk.wave[k];
             float rsign = 1;
             if (tricks) { // (section 24) the test bit holds it at zero; hard sync restarts it; STELLATE 84 ring flips its sign
@@ -1323,14 +1375,28 @@ float Engine::voiceSamples(Voice& v, const VoiceBlock& blk, int i) {
                     s.o2 = s.o1;
                     s.o1 = 0;
                     outv[k] = 0;
+                    curRaw[k] = 0;
                     continue;
                 }
                 if (blk.syncSrc[k] >= 0 && wrapped[blk.syncSrc[k]]) for (int u = 0; u < 8; ++u) s.ph[u] = 0;
                 if (blk.ringSrc[k] >= 0) rsign = v.ops[blk.ringSrc[k]].ph[0] < 0.5 ? 1.f : -1.f;
             }
-            float pm = 0;
+            float pm = 0, n9Pm = 0, n9Exc = 0;
             for (int m = 0; m < A.numMods[k]; ++m) pm += outv[A.mods[k][m]];
             pm *= fm;
+            if (n9MatAny) {
+                for (int src = 0; src < 4; ++src) {
+                    if (src == k) continue;
+                    const N9Patch& np = P.n9Mat[size_t(src)][size_t(k)];
+                    if (np.mode == N9P_OFF) continue;
+                    const float d = np.amt * 0.01f;
+                    const float ss = src < k ? curRaw[src] : v.n9Prev[src];
+                    if (np.mode == N9P_FM) n9Pm += ss * d * 7.5f;
+                    else if (np.mode == N9P_EXCITE) n9Exc += ss * d * 2.4f;
+                }
+                n9Pm = clampf(n9Pm, -18.f, 18.f);
+                n9Exc = clampf(n9Exc, -4.f, 4.f);
+            }
             const bool ring = A.ring[k];
             const float ringIn = pm / 2.2f;
             if (ring) pm = 0;
@@ -1339,7 +1405,7 @@ float Engine::voiceSamples(Voice& v, const VoiceBlock& blk, int i) {
             float sumL = 0, sumR = 0, mono = 0;
             if (o.type == OP_VOICE) {
                 float choirL = 0, choirR = 0;
-                v.choirs[k].run(pm, choirL, choirR); // (its own section)
+                if (v.choirs[k]) v.choirs[k]->run(pm, choirL, choirR); // (its own section)
                 mono = (choirL + choirR) * 0.5f;
                 sumL = choirL;
                 sumR = choirR;
@@ -1384,6 +1450,19 @@ float Engine::voiceSamples(Voice& v, const VoiceBlock& blk, int i) {
                 if (ring) mono *= ringIn;
             } else if (o.type == OP_DRUM) {
                 mono = drumSample(s.dr, dp[k], pm);
+            } else if (o.type == OP_BUILT && o.builtVoxMask != 0) {
+                float choirL = 0, choirR = 0;
+                if (v.choirs[k]) v.choirs[k]->run(pm + n9Pm * 0.25f, choirL, choirR);
+                const float voxW = (o.builtVoxMask == 3) ? 1.f
+                    : (o.builtVoxMask == 1 ? (1.f - clampf(o.pos / 127.f, 0.f, 1.f)) : clampf(o.pos / 127.f, 0.f, 1.f));
+                const float n9 = (voxW < 0.995f && s.kind.tick != nullptr)
+                    ? kind::tickBuilt(s.kind, s.pl.buf, (ring ? 0.f : pm + fbk) + n9Pm, n9Exc) * (ring ? ringIn : 1.f) * rsign
+                    : 0.f;
+                sumL = choirL * voxW + n9 * (1.f - voxW);
+                sumR = choirR * voxW + n9 * (1.f - voxW);
+                mono = (sumL + sumR) * 0.5f;
+            } else if (o.type == OP_BUILT && nu == 1) {
+                mono = s.kind.tick != nullptr ? kind::tickBuilt(s.kind, s.pl.buf, (ring ? 0.f : pm + fbk) + n9Pm, n9Exc) * (ring ? ringIn : 1.f) * rsign : 0.f;
             } else if (o.type >= OP_PHYS && nu == 1) { // (section 57: a kind's model, a sample at a time)
                 mono = s.kind.tick != nullptr ? s.kind.tick({ s.pl.buf, s.kind.st }, ring ? 0.f : pm + fbk) * (ring ? ringIn : 1.f) * rsign : 0.f;
             } else for (int u = 0; u < nu; ++u) {
@@ -1424,16 +1503,56 @@ float Engine::voiceSamples(Voice& v, const VoiceBlock& blk, int i) {
             }
             if (ring && (o.type == OP_VOICE || o.type == OP_PLUCK || o.type == OP_DRUM)) mono *= ringIn;
             if (tricks && (o.type == OP_VOICE || o.type == OP_PLUCK || o.type == OP_DRUM)) mono *= rsign;
+            // Apply raw pre-patch sample into Neural9 matrix memory before post-operators (avoid runaway feedback)
+            const float rawNow = std::isfinite(mono) ? clampf(mono, -2.5f, 2.5f) : 0.f;
+            if (n9MatAny) {
+                for (int src = 0; src < 4; ++src) {
+                    if (src == k) continue;
+                    const N9Patch& np = P.n9Mat[size_t(src)][size_t(k)];
+                    if (np.mode <= N9P_FM || np.mode == N9P_EXCITE) continue;
+                    const float d = std::fabs(np.amt) * 0.01f;
+                    const float ss = src < k ? curRaw[src] : v.n9Prev[src];
+                    auto applyPost = [&](float x) -> float {
+                        if (np.mode == N9P_RING) return x * (1.f - d) + (x * ss * 2.6f) * d;
+                        if (np.mode == N9P_SUB)  return x * (1.f - 0.55f * d * std::fabs(ss)) - ss * d * 0.85f;
+                        if (np.mode == N9P_FOLD) return x * (1.f - d) + s88m::sin((x * (1.f + 2.2f * d) + ss * 2.8f * d) * 1.5707963f) * d;
+                        if (np.mode == N9P_MASK) {
+                            const float ev = v.n9Env[src];
+                            return np.amt >= 0.f
+                                ? x * ((1.f - d) + d * std::min(1.8f, ev * 3.5f))
+                                : x * std::max(0.f, 1.f - d * std::min(1.f, ev * 3.2f));
+                        }
+                        return x;
+                    };
+                    mono = applyPost(mono);
+                    if (isSingingOp(o) || nu > 1) { sumL = applyPost(sumL); sumR = applyPost(sumR); }
+                }
+                curRaw[k] = rawNow;
+                v.n9Env[k] += (std::fabs(rawNow) - v.n9Env[k]) * n9EnvK;
+            }
             const float lv2 = opLv[k], outm = mono / float(nu) * lv2;
             s.o2 = s.o1;
             s.o1 = mono / float(nu);
             outv[k] = outm * 2.2f;
             if (A.out[k] && !(console && chipOp[k])) {
-                if (o.type == OP_VOICE) { const float pp = opPan[k]; if (ring) { sumL *= ringIn; sumR *= ringIn; } L += sumL * lv2 * (1 - pp); R += sumR * lv2 * (1 + pp); }
-                else if (nu > 1) { L += sumL / float(nu) * lv2; R += sumR / float(nu) * lv2; }
-                else { const float pp = opPan[k]; L += outm * (1 - pp); R += outm * (1 + pp); }
+                float ol = 0.f, or_ = 0.f;
+                if (isSingingOp(o)) { const float pp = opPan[k]; if (ring) { sumL *= ringIn; sumR *= ringIn; } ol = sumL * lv2 * (1 - pp); or_ = sumR * lv2 * (1 + pp); }
+                else if (nu > 1) { ol = sumL / float(nu) * lv2; or_ = sumR / float(nu) * lv2; }
+                else { const float pp = opPan[k]; ol = outm * (1 - pp); or_ = outm * (1 + pp); }
+                // Per-Instance Split Routing: route individual INST 1–4 directly to a dedicated Submix DSP-88 card!
+                if (o.out > 0 && o.out <= cur->song.nGroups && voiceOut == nullptr && !groupBuf.empty()) {
+                    const float sg = vlev * 0.3f * (v.fadeStep > 0 ? v.fade : 1.f);
+                    float* gL = &groupBuf[size_t((o.out - 1) * 2 * maxBlock)];
+                    const int gix = i + j;
+                    gL[gix] += ol * sg;
+                    gL[gix + maxBlock] += or_ * sg;
+                } else {
+                    L += ol;
+                    R += or_;
+                }
             }
         }
+        if (n9MatAny) { for (int q = 0; q < 4; ++q) v.n9Prev[q] = curRaw[q]; }
         if (onBus) { // (63.1: on the CONSOLE bus, its DACs' inputs there, at the voice's level; Engine::consoleBus mixes them)
             float pu, tr, nz;
             chipConsoleIn(v.chip, P.chip, opLv, chipOp, pu, tr, nz);

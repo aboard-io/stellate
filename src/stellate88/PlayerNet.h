@@ -20,6 +20,7 @@
 //   Then output affine range: float32 outMin[out], float32 outMax[out]
 #pragma once
 #include "Maths.h"
+#include "FmVoice.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -40,18 +41,77 @@ enum Role : uint16_t {
     ROLE_WIND = 2,
     ROLE_BOW = 3,
     ROLE_DDSP = 4,
-    ROLE_COUNT = 5,
+    ROLE_DDSP_FAM0 = 5,
+    ROLE_DDSP_FAM15 = 20,
+    ROLE_COUNT = 21,
 };
 
-inline float fastSigmoid(float x) {
-    x = std::max(-12.f, std::min(12.f, x));
-    return 1.f / (1.f + s88m::exp(-x));
+inline float fastTanh(float x) {
+    if (x > 4.97f) return 1.f;
+    if (x < -4.97f) return -1.f;
+    const float x2 = x * x;
+    return x * (135135.f + x2 * (17325.f + x2 * (378.f + x2)))
+             / (135135.f + x2 * (62370.f + x2 * (3150.f + x2 * 28.f)));
 }
 
-inline float fastTanh(float x) {
-    x = std::max(-10.f, std::min(10.f, x));
-    const float e = s88m::exp(-2.f * x);
-    return (1.f - e) / (1.f + e);
+inline float fastSigmoid(float x) {
+    return 0.5f + 0.5f * fastTanh(0.5f * x);
+}
+
+// Deterministic lookup tables shared across all Neural9 voices (zero heap alloc on audio thread)
+struct FastLut {
+    static constexpr int SIN_N = 2048;
+    static constexpr int HANN_N = 256;
+    static constexpr double TWO_PI = 6.28318530717958647692;
+    static constexpr double INV_TWO_PI = 0.15915494309189533577;
+    float sinTab[SIN_N + 1];
+    float hannTab[HANN_N + 1];
+    float dctCos[13][16];
+    float cepSin[48][13];
+    float dispLog[48];
+
+    FastLut() {
+        for (int i = 0; i <= SIN_N; ++i)
+            sinTab[i] = float(s88m::sin(TWO_PI * double(i) / double(SIN_N)));
+        for (int i = 0; i <= HANN_N; ++i)
+            hannTab[i] = float(0.5 - 0.5 * s88m::cos(TWO_PI * double(i) / double(HANN_N)));
+        for (int n = 0; n <= 12; ++n) {
+            for (int m = 0; m < 16; ++m)
+                dctCos[n][m] = float(s88m::cos(3.14159265358979323846 * double(m * n) / 16.0));
+        }
+        for (int k = 0; k < 48; ++k) {
+            const double u = double(k) / 48.0;
+            for (int n = 0; n <= 12; ++n)
+                cepSin[k][n] = float(s88m::sin(3.14159265358979323846 * u * double(n)));
+            dispLog[k] = float(k) * float(s88m::log(1.0 + 0.45 * double(k)));
+        }
+    }
+
+    inline float fastSin01(double p01) const {
+        p01 -= std::floor(p01);
+        const double x = p01 * double(SIN_N);
+        const int i = int(x);
+        const float fr = float(x - double(i));
+        return sinTab[i] + (sinTab[i + 1] - sinTab[i]) * fr;
+    }
+    inline float fastSin(double rad) const { return fastSin01(rad * INV_TWO_PI); }
+    inline float fastCos(double rad) const { return fastSin01(rad * INV_TWO_PI + 0.25); }
+    inline void fastSinCos(double rad, float& s, float& c) const {
+        const double p01 = rad * INV_TWO_PI;
+        s = fastSin01(p01);
+        c = fastSin01(p01 + 0.25);
+    }
+    inline float fastHann(float age01) const {
+        const float x = std::max(0.f, std::min(1.f, age01)) * float(HANN_N);
+        const int i = std::min(HANN_N - 1, int(x));
+        const float fr = x - float(i);
+        return hannTab[i] + (hannTab[i + 1] - hannTab[i]) * fr;
+    }
+};
+
+inline const FastLut& lut() {
+    static const FastLut tab;
+    return tab;
 }
 
 struct QMat {
@@ -254,17 +314,53 @@ struct DdspParams {
         -48.f, -46.f, -44.f, -42.f, -40.f, -42.f, -46.f, -52.f
     };
     float aperiodicity = 0.14f;   // 0..0.9: jitter/shimmer + HF aperiodic breath crossover
-    float bodyMix = 0.24f;        // 0..0.65: 4-tap acoustic body / early-reflection diffuser
+    float bodyMix = 0.24f;        // 0..0.65: 4-tap Hadamard acoustic body / chamber diffuser
+    float bodyDamp = 0.42f;       // 0.12..0.85: chamber wall damping (wood/throat vs brass/glass)
     float formantOverlay = 0.f;   // 0..1: cascaded all-pole vocal formant sculpt on top of Bark bands
     float noisePulse = 0.f;       // 0..1: glottal/cycle pulsing of stochastic noise bands
     float brightTrimDb = 0.f;     // -12..+12 dB spectral tilt user trim around 1 kHz
+
+    // Unified Physical-Neural Continuum v3 ("all sound is one physical field")
+    float inharm = 0.f;           // 0..1: string stiffness / partial dispersion
+    float modalProfile = 0.f;     // 0..1: 0=stiff wire, 0.33=wood bar, 0.66=bronze bell, 1=membrane/gong
+    float modalMix = 0.f;         // 0..1: coupled 8-mode physical resonator blend
+    float strike = 0.f;           // 0..1: physical onset hammer/pluck/mallet/chiff exciter energy
+    float strikeBright = 0.5f;    // 0..1: felt thump -> plectrum/mallet -> bright chiff/metal clack
+    float unison = 0.f;           // 0..1: coupled sympathetic twin-voice unison mix
+    float unisonCents = 6.f;      // 0..28: unison detune spread in cents
+    float brassiness = 0.f;       // 0..1: nonlinear pressure-driven wave steepening + bell flare
+    float singerRing = 0.f;       // 0..1: concert Singer's Formant (~3 kHz) + sub-glottal chest warmth
+
+    // Neural9 CoProcessor — 9 Unified Silicon Synthesis Cores (Core A <-> Core B continuous morph)
+    //   0: ACOUSTIC (128-GM Bark)   1: VA ANALOG (Saw/PWM/Sub)   2: FM6 DX7 (6-Op 32-Alg Subengine)
+    //   3: WT/PD (Wavetable + CZ)   4: GRAIN (6-Grain Cloud)     5: KARPLUS/BOW (Waveguide)
+    //   6: MODAL/BELL (8-Mode)      7: VOCAL TRACT (Glottis+F)   8: WEST COAST (Wavefold+LPG)
+    int coreA = 0;
+    int coreB = 0;
+    float coreMix = 0.f;          // 0..1 continuous Core A <-> Core B morph
+    int coupleMode = 0;           // 0=XFADE, 1=EXCITE (A->B), 2=FM·PM (A mod B), 3=RING (A*B), 4=FOLLOW (env A -> B)
+    float matter = 0.35f;         // 0..1 core-specific timbral matter/shape/ratio/vowel/stiffness (Core A)
+    float drive = 0.5f;           // 0..1 core-specific drive/fold/index/bow/brass/belt (Core A)
+    float matterB = 0.5f;         // 0..1 independent Core B matter
+    float driveB = 0.5f;          // 0..1 independent Core B drive
+    float wtPos = 0.f;            // 0..1 wavetable vector scan position (Core 4)
+    float vaMix = 0.f;            // Legacy/extra VA blend
+    float vaShape = 0.35f;
+    float fmIndex = 0.f;
+    float fmRatio = 2.0f;
 };
 
 struct DdspVoice {
     static constexpr int MAX_HARMS = 48;
+    static constexpr int UNI_HARMS = 22;
+    static constexpr int NUM_MODES = 8;
     static constexpr int BODY_MASK = 1023; // 1024-sample power-of-2 ring buffer (~21ms @ 48kHz)
+    static constexpr int WG_MASK = 2047;   // 2048-sample fractional-delay physical waveguide (down to 23.4 Hz @ 48kHz)
+    static constexpr int GRN_MASK = 2047;  // 2048-sample live circular micro-grain buffer (~43ms @ 48kHz, half L1 footprint)
+    static constexpr int NUM_GRAINS = 6;   // 6 overlapping Hann-windowed stereo/shimmer grains
     double sr = 48000.0;
     double ph = 0.0;
+    double ph2 = 0.37;
     uint32_t rng = 0x58812345u;
 
     // Smoothed minimum-phase harmonic weights (cos/sin components, updated at 100 Hz)
@@ -274,12 +370,51 @@ struct DdspVoice {
     float hSinTgt[MAX_HARMS] = {};
     float ampCur = 0.f, ampTgt = 0.f;
     float f0Cur = 220.f, f0Tgt = 220.f;
-    float aperiodCur = 0.14f, bodyMixCur = 0.24f, noisePulseCur = 0.f;
+    float aperiodCur = 0.14f, bodyMixCur = 0.24f, bodyDampCur = 0.42f, noisePulseCur = 0.f;
+    float modalMixCur = 0.f, unisonCur = 0.f, unisonRatio = 1.003f, brassinessCur = 0.f;
+    int coreACur = 0, coreBCur = 0, coupleModeCur = 0;
+    int activeHarms = 0, activeUniHarms = 0, smCnt = 0;
+    bool hasNoise = false;
+    float slowDriftCur = 1.f, slowDrift2Cur = 1.f;
+    float envFol = 0.f, envTrans = 0.f, envHpX = 0.f;
+    float coreMixCur = 0.f, matterCur = 0.35f, driveCur = 0.5f, matterBCur = 0.5f, driveBCur = 0.5f;
+    float vaLp = 0.f;
+    float vaMixCur = 0.f, vaShapeCur = 0.35f, fmIndexCur = 0.f, fmRatioCur = 2.0f;
+    double fmPh = 0.0, fmPh2 = 0.0, subPh = 0.0, ringPh = 0.0;
+    float fmEnv = 0.f, fmDecay = 0.9996f, fmFb = 0.f;
+    // True 6-Operator DX7 Subengine (Core 2: uses real fmv::ALGS6[32] routing & 2-sample feedback!)
+    double dxPh[6] = {};
+    float dxEnv[6] = {};
+    float dxFb0 = 0.f, dxFb1 = 0.f;
+    // Physical Karplus / Stiff-String & Bowed/Flared-Bore Waveguide (Core 5)
+    float wgBuf[WG_MASK + 1] = {};
+    int wgIdx = 0;
+    float wgLp = 0.f, wgApX = 0.f, wgApY = 0.f, wgDcX = 0.f, wgDcY = 0.f;
+    // West Coast Buchla Vactrol Low-Pass Gate state (Core 8)
+    float lpgEnv = 0.f, lpgDecay = 0.9994f, lpgLp1 = 0.f, lpgLp2 = 0.f;
+    // Live 6-Grain Granular Cloud engine (Core 4: freeze/scatter/reverse/shimmer micro-grains)
+    float grnBuf[GRN_MASK + 1] = {};
+    int grnWr = 0;
+    struct Grain { double pos = 0.0; double rate = 1.0; float age = 0.f; float invLen = 0.001f; float gain = 0.f; };
+    Grain grains[NUM_GRAINS] = {};
+    int grnSpawnCnt = 0;
 
     // Per-cycle organic pitch jitter & amplitude shimmer
     float jitWalk = 0.f, shimWalk = 0.f;
     float jitRatio = 1.f, shimGain = 1.f;
-    float driftPh = 0.f;
+    float driftPh = 0.f, driftPh2 = 1.9f;
+
+    // Physical onset strike / pluck / mallet / chiff transient exciter
+    float strikeEnv = 0.f, strikeDecay = 0.992f;
+    float thumpEnv = 0.f, thumpDecay = 0.985f;
+    float strikeBrightCur = 0.5f, strikeLp = 0.f, thumpLp = 0.f;
+
+    // 8 coupled real-time 2-pole physical modal resonators (stiff wire / wood bar / bronze bell / gong)
+    float mA1[NUM_MODES] = {}, mA2[NUM_MODES] = {}, mG[NUM_MODES] = {};
+    float mY1[NUM_MODES] = {}, mY2[NUM_MODES] = {};
+
+    // Nonlinear brassiness dynamic bell-flare radiation state
+    float radHpX = 0.f, radHpY = 0.f;
 
     // 8-band Bark stochastic residual noise filterbank (2-pole constant-skirt resonators)
     float nbG[DDSP_N_BANDS] = {};
@@ -297,11 +432,11 @@ struct DdspVoice {
     float bpG = 0.f, bpB = 0.f, bpC = 0.f;
     float bx1 = 0.f, bx2 = 0.f, by1 = 0.f, by2 = 0.f;
 
-    // 4-tap prime-delay lowpass-damped acoustic body / early-reflection diffuser
-    float bodyBuf[BODY_MASK + 1] = {};
+    // 4-tap Hadamard-coupled acoustic body / early-reflection chamber (zero heap alloc)
+    float bodyBuf[4][BODY_MASK + 1] = {};
     int bodyIdx = 0;
-    int bodyTap[4] = { 83, 163, 283, 467 };
-    float bodyLp = 0.f;
+    int bodyTap[4] = { 89, 173, 293, 479 };
+    float bodyLp[4] = {};
     float dcX1 = 0.f, dcY1 = 0.f;
 
     static inline float dbToLin(float db) {
@@ -329,20 +464,24 @@ struct DdspVoice {
             const double w0 = 2.0 * 3.14159265358979323846 * double(fc) / sr;
             nbB[b] = float(2.0 * r * s88m::cos(w0));
             nbC[b] = float(-r * r);
-            // Peak-unity normalized bandpass gain scaled by sqrt(bw/fc) for balanced spectral power
             nbG[b] = float((1.0 - r * r) * 0.5);
         }
-        // Scale 4 prime acoustic body / early-reflection taps to sample rate (1.7, 3.4, 5.9, 9.7 ms)
+        // Scale 4 prime Hadamard acoustic chamber taps to sample rate (1.85, 3.6, 6.1, 10.0 ms)
         const double sc = sr / 48000.0;
-        bodyTap[0] = std::max(11, std::min(BODY_MASK - 2, int(std::lround(83.0 * sc))));
-        bodyTap[1] = std::max(23, std::min(BODY_MASK - 2, int(std::lround(163.0 * sc))));
-        bodyTap[2] = std::max(41, std::min(BODY_MASK - 2, int(std::lround(283.0 * sc))));
-        bodyTap[3] = std::max(67, std::min(BODY_MASK - 2, int(std::lround(467.0 * sc))));
+        bodyTap[0] = std::max(13, std::min(BODY_MASK - 2, int(std::lround(89.0 * sc))));
+        bodyTap[1] = std::max(29, std::min(BODY_MASK - 2, int(std::lround(173.0 * sc))));
+        bodyTap[2] = std::max(47, std::min(BODY_MASK - 2, int(std::lround(293.0 * sc))));
+        bodyTap[3] = std::max(71, std::min(BODY_MASK - 2, int(std::lround(479.0 * sc))));
+        strikeDecay = float(s88m::exp(-1.0 / (0.011 * sr)));
+        thumpDecay = float(s88m::exp(-1.0 / (0.0055 * sr)));
+        fmDecay = float(s88m::exp(-1.0 / (0.28 * sr)));
+        lpgDecay = float(s88m::exp(-1.0 / (0.24 * sr)));
         reset();
     }
 
     void reset() {
         ph = 0.0;
+        ph2 = 0.37;
         std::fill(hCos, hCos + MAX_HARMS, 0.f);
         std::fill(hSin, hSin + MAX_HARMS, 0.f);
         std::fill(hCosTgt, hCosTgt + MAX_HARMS, 0.f);
@@ -355,231 +494,763 @@ struct DdspVoice {
         std::fill(nby2, nby2 + DDSP_N_BANDS, 0.f);
         std::fill(nAmp, nAmp + DDSP_N_BANDS, 0.f);
         std::fill(nAmpTgt, nAmpTgt + DDSP_N_BANDS, 0.f);
+        std::fill(mY1, mY1 + NUM_MODES, 0.f);
+        std::fill(mY2, mY2 + NUM_MODES, 0.f);
         bx1 = bx2 = by1 = by2 = 0.f;
-        std::fill(bodyBuf, bodyBuf + BODY_MASK + 1, 0.f);
-        bodyIdx = 0; bodyLp = 0.f; dcX1 = dcY1 = 0.f;
+        for (int c = 0; c < 4; ++c) {
+            std::fill(bodyBuf[c], bodyBuf[c] + BODY_MASK + 1, 0.f);
+            bodyLp[c] = 0.f;
+        }
+        bodyIdx = 0; dcX1 = dcY1 = 0.f; radHpX = radHpY = 0.f;
+        strikeEnv = thumpEnv = strikeLp = thumpLp = vaLp = 0.f;
+        fmPh = fmPh2 = subPh = ringPh = 0.0; fmEnv = fmFb = 0.f;
+        for (int i = 0; i < 6; ++i) { dxPh[i] = 0.0; dxEnv[i] = 0.f; }
+        dxFb0 = dxFb1 = 0.f;
+        std::fill(wgBuf, wgBuf + WG_MASK + 1, 0.f);
+        wgIdx = 0; wgLp = wgApX = wgApY = wgDcX = wgDcY = 0.f;
+        lpgEnv = lpgLp1 = lpgLp2 = 0.f;
+        std::fill(grnBuf, grnBuf + GRN_MASK + 1, 0.f);
+        grnWr = 0; grnSpawnCnt = 0;
+        for (int g = 0; g < NUM_GRAINS; ++g) grains[g] = Grain {};
         jitWalk = shimWalk = 0.f; jitRatio = shimGain = 1.f;
-        driftPh = 0.f; noiseGateLp = 0.f;
+        driftPh = 0.f; driftPh2 = 1.9f; noiseGateLp = 0.f;
+        activeHarms = 0; activeUniHarms = 0; smCnt = 0; hasNoise = false;
+        slowDriftCur = 1.f; slowDrift2Cur = 1.f;
+        envFol = 0.f; envTrans = 0.f; envHpX = 0.f;
+    }
+
+    void triggerStrike(float amt, float bright, float vel) {
+        const float a = std::max(0.f, std::min(1.5f, amt * (0.35f + 0.85f * vel)));
+        strikeEnv = (a > 0.02f) ? a : 0.f;
+        thumpEnv = (a > 0.02f) ? a * (1.15f - 0.55f * bright) : 0.f;
+        fmEnv = std::min(1.4f, 0.45f + 0.85f * vel);
+        for (int i = 0; i < 6; ++i) dxEnv[i] = std::min(1.35f, 0.55f + 0.75f * vel);
+        lpgEnv = std::min(1.35f, 0.4f + 0.9f * vel);
+        strikeBrightCur = std::max(0.05f, std::min(0.98f, bright));
+        // Seed crisp pluck/hammer burst directly into Karplus/Waveguide delay RAM when Core 5 is active
+        if (coreACur == 5 || coreBCur == 5) {
+            const int per = std::max(16, std::min(WG_MASK - 4, int(std::lround(sr / std::max(30.f, f0Cur)))));
+            const int pickOff = std::max(2, int(float(per) * (0.12f + 0.36f * matterCur)));
+            float lp = 0.f;
+            const float lpK = 0.14f + 0.72f * strikeBrightCur;
+            for (int i = 0; i < per; ++i) {
+                rng = rng * 1664525u + 1013904223u;
+                const float n = float(int32_t(rng)) / 2147483648.f;
+                lp += (n - lp) * lpK;
+                const int idx = (wgIdx - i) & WG_MASK;
+                wgBuf[idx] = std::max(-1.5f, std::min(1.5f, wgBuf[idx] * 0.25f + lp * (0.55f + 0.65f * vel)));
+            }
+            // Apply pick-position comb notch (authentic acoustic guitar / harp / clavinet pluck!)
+            for (int i = 0; i < per; ++i) {
+                const int idx = (wgIdx - i) & WG_MASK;
+                const int idx2 = (wgIdx - i - pickOff) & WG_MASK;
+                wgBuf[idx] -= 0.42f * wgBuf[idx2];
+            }
+        }
+        // Pre-seed harmonic cloud into the 2048-sample grain ring via FastLut (eliminates note-on trig spike)
+        if (coreACur == 4 || coreBCur == 4) {
+            const FastLut& L = lut();
+            const double w0 = 2.0 * 3.14159265358979323846 * double(std::max(30.f, f0Cur)) / sr;
+            const float gScale = 0.65f + 0.35f * vel;
+            for (int i = 0; i < GRN_MASK + 1; ++i) {
+                const double t = double(i) * w0;
+                const float s = 0.55f * L.fastSin(t) + 0.28f * L.fastSin(2.0 * t + 0.4)
+                              + 0.16f * L.fastSin(3.0 * t + 1.1) + 0.09f * L.fastSin(5.0 * t);
+                grnBuf[i] = s * gScale;
+            }
+            for (int g = 0; g < NUM_GRAINS; ++g) {
+                grains[g].pos = double((g * 340) & GRN_MASK);
+                grains[g].rate = (g == 4) ? 2.0 : ((g == 5) ? 0.5 : 1.0);
+                grains[g].age = float(g) / float(NUM_GRAINS);
+                grains[g].invLen = 1.f / std::max(400.f, float(sr * (0.018 + 0.045 * matterCur)));
+                grains[g].gain = 0.65f;
+            }
+        }
+        // Seed slight phase impulse into the 8 coupled modes so struck bars/bells/wires speak immediately
+        if (modalMixCur > 0.02f && a > 0.02f) {
+            for (int i = 0; i < NUM_MODES; ++i) {
+                const float fall = 1.f / (1.f + float(i) * (0.55f - 0.35f * strikeBrightCur));
+                mY1[i] += a * 0.22f * fall * ((i & 1) ? -1.f : 1.f);
+            }
+        }
+    }
+
+    void updateModes(float f0, float inharm, float profile, float bright) {
+        // 4 archetype physical modal ratio laws:
+        //   0: stiff piano/harp wire  (f_k = k * sqrt(1 + B*k^2))
+        //   1: marimba / wood bar     (free-free bar bending modes)
+        //   2: bronze bell / chime    (hum, prime, minor-3rd, 5th, octave, upper)
+        //   3: membrane / gong        (Bessel drum/plate ratios)
+        static constexpr float R_BAR[NUM_MODES]  = { 1.00f, 2.76f, 5.40f, 8.93f, 11.4f, 14.2f, 17.6f, 21.3f };
+        static constexpr float R_BELL[NUM_MODES] = { 1.00f, 2.00f, 2.40f, 3.00f, 4.20f, 5.40f, 6.80f, 8.15f };
+        static constexpr float R_GONG[NUM_MODES] = { 1.00f, 1.59f, 2.14f, 2.30f, 2.65f, 2.92f, 3.16f, 3.50f };
+        const float B = 0.00025f + 0.0095f * inharm * inharm;
+        const float prof = std::max(0.f, std::min(1.f, profile)) * 3.f;
+        const float nyq = float(sr * 0.43);
+        for (int i = 0; i < NUM_MODES; ++i) {
+            const float k = float(i + 1);
+            const float rWire = k * std::sqrt(1.f + B * k * k);
+            float ratio = rWire;
+            if (prof < 1.f) ratio = rWire + (R_BAR[i] - rWire) * prof;
+            else if (prof < 2.f) ratio = R_BAR[i] + (R_BELL[i] - R_BAR[i]) * (prof - 1.f);
+            else ratio = R_BELL[i] + (R_GONG[i] - R_BELL[i]) * (prof - 2.f);
+            const float fm = f0 * ratio;
+            if (fm >= nyq || fm < 28.f) {
+                mA1[i] = 0.f; mA2[i] = 0.f; mG[i] = 0.f;
+                continue;
+            }
+            // Frequency-dependent acoustic damping (higher modes decay faster; bronze bells ring longest)
+            const float bellBoost = 1.f - 0.55f * std::max(0.f, 1.f - std::fabs(prof - 2.f));
+            const float bw = (1.6f + 0.0038f * fm * (1.45f - 0.7f * bright)) * (0.45f + 0.85f * bellBoost);
+            const double r = s88m::exp(-3.14159265358979323846 * double(std::max(0.5f, bw)) / sr);
+            const double w0 = 2.0 * 3.14159265358979323846 * double(fm) / sr;
+            mA1[i] = float(2.0 * r * s88m::cos(w0));
+            mA2[i] = float(-r * r);
+            const float modeWeight = 1.f / (1.f + float(i) * (0.65f - 0.35f * bright));
+            mG[i] = float(1.0 - r) * 0.95f * modeWeight;
+        }
     }
 
     void setFrame(const DdspParams& p, bool snap = false) {
         f0Tgt = std::max(24.f, std::min(float(sr * 0.42), p.f0));
         ampTgt = std::max(0.f, std::min(1.8f, p.amp));
         aperiodCur = std::max(0.f, std::min(0.95f, p.aperiodicity));
-        bodyMixCur = std::max(0.f, std::min(0.65f, p.bodyMix));
+        bodyMixCur = std::max(0.f, std::min(0.75f, p.bodyMix));
+        bodyDampCur = std::max(0.12f, std::min(0.85f, p.bodyDamp));
         noisePulseCur = std::max(0.f, std::min(1.f, p.noisePulse));
+        modalMixCur = std::max(0.f, std::min(1.f, p.modalMix));
+        unisonCur = std::max(0.f, std::min(1.f, p.unison));
+        unisonRatio = float(s88m::exp2(double(std::max(0.f, std::min(28.f, p.unisonCents))) / 1200.0));
+        brassinessCur = std::max(0.f, std::min(1.f, p.brassiness));
+        coreACur = std::max(0, std::min(8, p.coreA));
+        coreBCur = std::max(0, std::min(8, p.coreB));
+        coreMixCur = std::max(0.f, std::min(1.f, p.coreMix));
+        coupleModeCur = std::max(0, std::min(4, p.coupleMode));
+        matterCur = std::max(0.f, std::min(1.f, p.matter));
+        driveCur = std::max(0.f, std::min(1.f, p.drive));
+        matterBCur = std::max(0.f, std::min(1.f, p.matterB));
+        driveBCur = std::max(0.f, std::min(1.f, p.driveB));
+        vaMixCur = std::max(0.f, std::min(1.f, p.vaMix));
+        vaShapeCur = std::max(0.f, std::min(1.f, p.vaShape));
+        fmIndexCur = std::max(0.f, std::min(1.f, p.fmIndex));
+        fmRatioCur = std::max(0.5f, std::min(7.5f, p.fmRatio));
+        if (snap && (coreACur == 2 || coreBCur == 2 || fmIndexCur > 0.01f) && fmEnv < 0.05f) {
+            fmEnv = 1.f;
+            for (int i = 0; i < 6; ++i) dxEnv[i] = 1.f;
+        }
+        if (snap && (coreACur == 8 || coreBCur == 8) && lpgEnv < 0.05f) lpgEnv = 1.f;
         usingBands = p.useBands;
         if (snap) { f0Cur = f0Tgt; ampCur = ampTgt; }
+        if (modalMixCur > 0.01f) {
+            const float brNorm = std::max(0.f, std::min(1.f, 0.5f + p.brightTrimDb / 20.f));
+            updateModes(f0Tgt, std::max(0.f, std::min(1.f, p.inharm)), p.modalProfile, brNorm);
+        }
 
         const float nyq = float(sr * 0.45);
-        const float oe = std::max(0.f, std::min(1.f, p.oddEven));
-        const float tilt = std::max(0.4f, std::min(4.0f, p.tilt));
-        const float fmix = std::max(0.f, std::min(1.f, p.formantMix));
-        const float fOver = std::max(0.f, std::min(1.f, p.formantOverlay));
+        const bool isHarmCore = [](int c) { return c == 0 || c == 3 || c == 4 || c == 6 || c == 7; }(coreACur)
+            || ((coreMixCur > 0.005f || coupleModeCur > 0) && [](int c) { return c == 0 || c == 3 || c == 4 || c == 6 || c == 7; }(coreBCur));
+        if (isHarmCore) {
+            const FastLut& L = lut();
+            activeHarms = std::min(MAX_HARMS, std::max(1, int(nyq / std::max(24.f, f0Tgt))));
+            activeUniHarms = std::min(UNI_HARMS, activeHarms);
+            const float oe = std::max(0.f, std::min(1.f, p.oddEven));
+            const float tilt = std::max(0.4f, std::min(4.0f, p.tilt));
+            const float fmix = std::max(0.f, std::min(1.f, p.formantMix));
+            const float fOver = std::max(0.f, std::min(1.f, p.formantOverlay));
+            const float sRing = std::max(0.f, std::min(1.f, p.singerRing));
 
-        float mag[MAX_HARMS] = {};
-        float normSq = 0.f;
+            float mag[MAX_HARMS] = {};
+            float normSq = 0.f;
 
-        for (int k = 0; k < MAX_HARMS; ++k) {
-            const float h = float(k + 1);
-            const float fh = f0Tgt * h;
-            if (fh >= nyq) { mag[k] = 0.f; continue; }
-            const float nyqFade = fh > nyq * 0.82f ? (nyq - fh) / (nyq * 0.18f) : 1.f;
+            for (int k = 0; k < activeHarms; ++k) {
+                const float h = float(k + 1);
+                const float fh = f0Tgt * h;
+                if (fh >= nyq) { mag[k] = 0.f; continue; }
+                const float nyqFade = fh > nyq * 0.82f ? (nyq - fh) / (nyq * 0.18f) : 1.f;
 
-            float w = 0.f;
-            if (p.useBands) {
-                float db = sampleBarkDb(p.hBandDb, fh);
-                // Optional spectral tilt user trim pivoted around 1 kHz
-                if (std::fabs(p.brightTrimDb) > 0.05f) {
-                    const float oct = float(s88m::log2(double(std::max(60.f, fh) / 1000.f)));
-                    db += p.brightTrimDb * std::max(-2.f, std::min(2.5f, oct)) * 0.45f;
-                }
-                w = dbToLin(db) * nyqFade;
-                // Odd/even balance (0.5 = neutral, <0.5 boosts odd like clarinet/hollow, >0.5 boosts even)
-                if (std::fabs(oe - 0.5f) > 0.02f) {
-                    const float par = (k & 1) ? (0.18f + 1.64f * oe) : (1.82f - 1.64f * oe);
-                    w *= (0.45f + 0.55f * par);
-                }
-                // Optional gentle formant focus on top of real VocalSet Bark envelope (zero extra HF tilt!)
-                if (fOver > 0.01f) {
-                    // VocalSet Bark bands already include natural lip radiation & vocal rolloff;
-                    // apply bounded formant sculpting around F1/F2/F3 with smooth attenuation above 3.6 kHz
-                    float peak = 0.14f;
-                    const float weights[3] = { 1.15f, 0.78f, 0.32f };
-                    for (int fi = 0; fi < 3; ++fi) {
-                        const float fc = std::max(140.f, p.f[fi]);
-                        const float bw = std::max(55.f, p.bw[fi]);
-                        const float df = (fh - fc) / bw;
-                        peak += weights[fi] / (1.f + df * df);
+                float w = 0.f;
+                if (p.useBands) {
+                    float db = sampleBarkDb(p.hBandDb, fh);
+                    if (std::fabs(p.brightTrimDb) > 0.05f) {
+                        const float oct = float(s88m::log2(double(std::max(60.f, fh) / 1000.f)));
+                        db += p.brightTrimDb * std::max(-2.f, std::min(2.5f, oct)) * 0.45f;
                     }
-                    const float hfTame = fh > 3200.f ? 1.f / (1.f + (fh - 3200.f) / 2800.f) : 1.f;
-                    const float vocalEnv = std::min(2.2f, std::pow(peak, 0.55f)) * hfTame;
-                    w *= (1.f - fOver) + fOver * vocalEnv;
+                    w = dbToLin(db) * nyqFade;
+                    if (std::fabs(oe - 0.5f) > 0.02f) {
+                        const float par = (k & 1) ? (0.18f + 1.64f * oe) : (1.82f - 1.64f * oe);
+                        w *= (0.45f + 0.55f * par);
+                    }
+                    if (fOver > 0.01f) {
+                        float peak = 0.14f;
+                        const float weights[3] = { 1.15f, 0.78f, 0.34f };
+                        for (int fi = 0; fi < 3; ++fi) {
+                            const float fc = std::max(140.f, p.f[fi]);
+                            const float bw = std::max(55.f, p.bw[fi]);
+                            const float df = (fh - fc) / bw;
+                            peak += weights[fi] / (1.f + df * df);
+                        }
+                        const float hfTame = fh > 3800.f ? 1.f / (1.f + (fh - 3800.f) / 3000.f) : 1.f;
+                        const float vocalEnv = std::min(2.4f, std::pow(peak, 0.55f)) * hfTame;
+                        w *= (1.f - fOver) + fOver * vocalEnv;
+                    }
+                    if (sRing > 0.01f) {
+                        const float dRing = (fh - 2950.f) / 340.f;
+                        const float dChest = (fh - 255.f) / 115.f;
+                        const float ringBoost = 1.f + sRing * (1.25f / (1.f + dRing * dRing) + 0.32f / (1.f + dChest * dChest));
+                        w *= ringBoost;
+                    }
+                } else {
+                    float base = float(s88m::pow(double(h), double(-tilt))) * nyqFade;
+                    const float par = (k & 1) ? (0.18f + 1.64f * oe) : (1.82f - 1.64f * oe);
+                    base *= (0.5f + 0.5f * par);
+                    float env = 0.015f;
+                    for (int fi = 0; fi < 3; ++fi) {
+                        const float df = (fh - p.f[fi]) / std::max(45.f, p.bw[fi]);
+                        env += p.fg[fi] / (1.f + df * df);
+                    }
+                    w = base * ((1.f - fmix) + fmix * env);
                 }
-            } else {
-                // Upgraded legacy path: cascaded resonant envelope instead of flat +0.08 buzz leak
-                float base = float(s88m::pow(double(h), double(-tilt))) * nyqFade;
-                const float par = (k & 1) ? (0.18f + 1.64f * oe) : (1.82f - 1.64f * oe);
-                base *= (0.5f + 0.5f * par);
-                float env = 0.015f;
-                for (int fi = 0; fi < 3; ++fi) {
-                    const float df = (fh - p.f[fi]) / std::max(45.f, p.bw[fi]);
-                    env += p.fg[fi] / (1.f + df * df);
+
+                if (aperiodCur > 0.02f && fh > 1400.f) {
+                    const float hf = std::min(1.f, (fh - 1400.f) / 5200.f);
+                    w *= (1.f - aperiodCur * 0.42f * hf * hf);
                 }
-                w = base * ((1.f - fmix) + fmix * env);
+                mag[k] = w;
+                normSq += w * w;
             }
 
-            // WORLD/STRAIGHT-style high-frequency aperiodicity taper:
-            // softens rigid metallic upper partials as energy transfers to stochastic noise bands
-            if (aperiodCur > 0.02f && fh > 1400.f) {
-                const float hf = std::min(1.f, (fh - 1400.f) / 5200.f);
-                w *= (1.f - aperiodCur * 0.42f * hf * hf);
+            const float rms = std::sqrt(normSq);
+            const float inv = rms > 1e-6f ? (1.f / std::max(0.28f, rms)) : 0.f;
+            for (int k = 0; k < activeHarms; ++k) mag[k] *= inv;
+
+            // True minimum-phase dispersion via precomputed 12-order real cepstrum DCT/IDCT tables
+            float Lv[17];
+            for (int m = 0; m <= 16; ++m) {
+                const int hi = std::min(activeHarms - 1, (m * (activeHarms - 1)) / 16);
+                Lv[m] = float(s88m::log(double(std::max(1e-3f, mag[hi]))));
             }
-            mag[k] = w;
-            normSq += w * w;
-        }
-
-        // Soft RMS normalization with floor (0.28) so dark/muted spectra stay naturally darker & softer
-        const float rms = std::sqrt(normSq);
-        const float inv = rms > 1e-6f ? (1.f / std::max(0.28f, rms)) : 0.f;
-        for (int k = 0; k < MAX_HARMS; ++k) mag[k] *= inv;
-
-        // True minimum-phase dispersion via 12-order real cepstrum on 16 log-spaced spectral points
-        // Eliminates zero-phase "buzzing organ" spikes while keeping the recurrence inner loop 1 sin + 1 cos!
-        float L[17];
-        for (int m = 0; m <= 16; ++m) {
-            const int hi = std::min(MAX_HARMS - 1, (m * (MAX_HARMS - 1)) / 16);
-            L[m] = float(s88m::log(double(std::max(1e-3f, mag[hi]))));
-        }
-        float cep[13] = {};
-        for (int n = 1; n <= 12; ++n) {
-            float acc = 0.5f * L[0] + 0.5f * ((n & 1) ? -L[16] : L[16]);
-            for (int m = 1; m < 16; ++m) {
-                acc += L[m] * float(s88m::cos(3.14159265358979323846 * double(m * n) / 16.0));
+            float cep[13] = {};
+            for (int n = 1; n <= 12; ++n) {
+                float acc = 0.5f * Lv[0] + 0.5f * ((n & 1) ? -Lv[16] : Lv[16]);
+                for (int m = 1; m < 16; ++m) acc += Lv[m] * L.dctCos[n][m];
+                cep[n] = acc * (1.f / 8.f);
             }
-            cep[n] = acc * (1.f / 8.f);
-        }
 
-        for (int k = 0; k < MAX_HARMS; ++k) {
-            if (mag[k] <= 1e-6f) { hCosTgt[k] = 0.f; hSinTgt[k] = 0.f; }
-            else {
-                const double u = double(k) / double(MAX_HARMS);
-                float phi = 0.f;
-                for (int n = 1; n <= 12; ++n) {
-                    phi -= cep[n] * float(s88m::sin(3.14159265358979323846 * u * double(n)));
+            const float dispScale = 0.085f + 0.28f * std::max(0.f, std::min(1.f, p.inharm));
+            for (int k = 0; k < activeHarms; ++k) {
+                if (mag[k] <= 1e-6f) { hCosTgt[k] = 0.f; hSinTgt[k] = 0.f; }
+                else {
+                    float phi = 0.f;
+                    for (int n = 1; n <= 12; ++n) phi -= cep[n] * L.cepSin[k][n];
+                    phi += dispScale * L.dispLog[k];
+                    float sp, cp;
+                    L.fastSinCos(double(phi), sp, cp);
+                    hCosTgt[k] = mag[k] * cp;
+                    hSinTgt[k] = mag[k] * sp;
                 }
-                // Gentle physical string/bore phase dispersion so waveform feels organic, never buzz-spiked
-                phi += 0.085f * float(k) * float(s88m::log(1.0 + 0.45 * double(k)));
-                hCosTgt[k] = mag[k] * float(s88m::cos(double(phi)));
-                hSinTgt[k] = mag[k] * float(s88m::sin(double(phi)));
+                if (snap) { hCos[k] = hCosTgt[k]; hSin[k] = hSinTgt[k]; }
             }
-            if (snap) { hCos[k] = hCosTgt[k]; hSin[k] = hSinTgt[k]; }
+            for (int k = activeHarms; k < MAX_HARMS; ++k) { hCosTgt[k] = 0.f; hSinTgt[k] = 0.f; if (snap) { hCos[k] = 0.f; hSin[k] = 0.f; } }
+        } else {
+            activeHarms = 0;
+            activeUniHarms = 0;
         }
 
-        // Update 8-band Bark stochastic noise targets (or legacy 1-band bandpass)
+        // Update 8-band Bark stochastic noise targets (gated when pure synth cores are dry)
+        const bool synthOnly = (coreACur != 0 && coreACur != 4 && coreACur != 7)
+                            && (coreBCur != 0 && coreBCur != 4 && coreBCur != 7);
         if (p.useBands) {
-            const float nScale = std::max(0.f, std::min(2.2f, p.noiseAmp > 0.f ? p.noiseAmp : 1.f));
-            for (int b = 0; b < DDSP_N_BANDS; ++b) {
-                // Gentle upper-band air lift scaled cleanly so 8 parallel bands never overpower voiced tone
-                const float apLift = (b >= 4) ? (1.f + aperiodCur * 0.22f * float(b - 3)) : 1.f;
-                nAmpTgt[b] = dbToLin(std::min(-12.f, p.nBandDb[b])) * nScale * apLift * 0.52f;
-                if (snap) nAmp[b] = nAmpTgt[b];
+            if (synthOnly && p.noiseAmp < 0.72f && coreMixCur < 0.01f && coupleModeCur == 0) {
+                hasNoise = false;
+                for (int b = 0; b < DDSP_N_BANDS; ++b) { nAmpTgt[b] = 0.f; if (snap) nAmp[b] = 0.f; }
+            } else {
+                const float nScale = std::max(0.f, std::min(2.2f, p.noiseAmp > 0.f ? p.noiseAmp : 1.f));
+                bool anyN = false;
+                for (int b = 0; b < DDSP_N_BANDS; ++b) {
+                    const float apLift = (b >= 4) ? (1.f + aperiodCur * 0.22f * float(b - 3)) : 1.f;
+                    const float v = dbToLin(std::min(-12.f, p.nBandDb[b])) * nScale * apLift * 0.52f;
+                    nAmpTgt[b] = v;
+                    if (v > 2e-4f || nAmp[b] > 2e-4f) anyN = true;
+                    if (snap) nAmp[b] = v;
+                }
+                hasNoise = anyN;
             }
         } else {
             noiseTgt = std::max(0.f, std::min(1.5f, p.noiseAmp));
             if (snap) noiseCur = noiseTgt;
-            const float fc = std::max(120.f, std::min(float(sr * 0.42), p.noiseHz));
-            const float bw = std::max(80.f, fc / std::max(0.4f, p.noiseQ));
-            const double r = s88m::exp(-3.14159265358979323846 * double(bw) / sr);
-            const double w0 = 2.0 * 3.14159265358979323846 * double(fc) / sr;
-            bpB = float(2.0 * r * s88m::cos(w0));
-            bpC = float(-r * r);
-            bpG = float((1.0 - r * r) * 0.5);
+            hasNoise = (noiseTgt > 1e-4f || noiseCur > 1e-4f);
+            if (hasNoise) {
+                const float fc = std::max(120.f, std::min(float(sr * 0.42), p.noiseHz));
+                const float bw = std::max(80.f, fc / std::max(0.4f, p.noiseQ));
+                const double r = s88m::exp(-3.14159265358979323846 * double(bw) / sr);
+                const double w0 = 2.0 * 3.14159265358979323846 * double(fc) / sr;
+                bpB = float(2.0 * r * s88m::cos(w0));
+                bpC = float(-r * r);
+                bpG = float((1.0 - r * r) * 0.5);
+            }
         }
     }
 
-    // extFlow: optional glottal flow 0..1 from Choir::glottis() for authentic pulsed vocal aspiration
-    float tick(float extFlow = -1.f) {
-        const float sm = 0.008f;
-        f0Cur += (f0Tgt - f0Cur) * sm;
-        ampCur += (ampTgt - ampCur) * sm;
+    // extFlow: optional glottal flow 0..1 from Choir::glottis()
+    // extExc / hasExtExc: optional real C++ physical-model/drum/voice excitation driving Core B in cross-core coupling modes
+    // extPm: optional phase modulation in radians from Neural9 12-point inter-voice patch matrix
+    float tick(float extFlow = -1.f, float extExc = 0.f, bool hasExtExc = false, float extPm = 0.f) {
+        const FastLut& L = lut();
+        // Sub-block 16-sample parameter & harmonic smoothing (cuts ~90% of smoothing work with zero zipper noise)
+        if (++smCnt >= 16) {
+            smCnt = 0;
+            constexpr float sm16 = 0.12f;
+            f0Cur += (f0Tgt - f0Cur) * sm16;
+            ampCur += (ampTgt - ampCur) * sm16;
+            driftPh += float(FastLut::TWO_PI * 0.72 * 16.0 / sr);
+            if (driftPh > 6.2831853f) driftPh -= 6.2831853f;
+            slowDriftCur = 1.f + L.fastSin(double(driftPh)) * 0.0014f * (0.35f + aperiodCur);
+            if (unisonCur > 0.01f) {
+                driftPh2 += float(FastLut::TWO_PI * 0.51 * 16.0 / sr);
+                if (driftPh2 > 6.2831853f) driftPh2 -= 6.2831853f;
+                slowDrift2Cur = 1.f + 0.0011f * L.fastSin(double(driftPh2));
+            }
+            if (activeHarms > 0) {
+                for (int k = 0; k < activeHarms; ++k) {
+                    hCos[k] += (hCosTgt[k] - hCos[k]) * sm16;
+                    hSin[k] += (hSinTgt[k] - hSin[k]) * sm16;
+                }
+            }
+            if (hasNoise) {
+                if (usingBands) {
+                    for (int b = 0; b < DDSP_N_BANDS; ++b) nAmp[b] += (nAmpTgt[b] - nAmp[b]) * sm16;
+                } else {
+                    noiseCur += (noiseTgt - noiseCur) * sm16;
+                }
+            }
+        }
 
-        // Subtle slow organic pitch drift (~0.7 Hz, ±2.5 cents) so held notes breathe like real players
-        driftPh += float(2.0 * 3.14159265358979323846 * 0.72 / sr);
-        if (driftPh > 6.2831853f) driftPh -= 6.2831853f;
-        const float slowDrift = 1.f + float(s88m::sin(double(driftPh))) * 0.0014f * (0.35f + aperiodCur);
-
-        const double effF0 = double(f0Cur) * double(jitRatio * slowDrift);
-        const double dph = 2.0 * 3.14159265358979323846 * effF0 / sr;
+        const double effF0 = double(f0Cur) * double(jitRatio * slowDriftCur);
+        const double dph = FastLut::TWO_PI * effF0 / sr;
         ph += dph;
-        if (ph >= 2.0 * 3.14159265358979323846) {
-            ph -= 2.0 * 3.14159265358979323846;
-            // Per-cycle natural micro-jitter & micro-shimmer (1/f-like leaky random walk)
+        if (ph >= FastLut::TWO_PI) {
+            ph -= FastLut::TWO_PI;
             rng = rng * 1664525u + 1013904223u;
             const float u1 = float(int32_t(rng)) / 2147483648.f;
             rng = rng * 1664525u + 1013904223u;
             const float u2 = float(int32_t(rng)) / 2147483648.f;
             jitWalk = jitWalk * 0.62f + u1 * 0.38f;
             shimWalk = shimWalk * 0.58f + u2 * 0.42f;
-            const float jAmt = 0.0012f + 0.0042f * aperiodCur; // ~2..9 cents natural human micro-jitter
-            const float sAmt = 0.015f + 0.045f * aperiodCur;   // ~1.5..6% natural shimmer
-            jitRatio = 1.f + jitWalk * jAmt;
-            shimGain = 1.f + shimWalk * sAmt;
+            jitRatio = 1.f + jitWalk * (0.0012f + 0.0042f * aperiodCur);
+            shimGain = 1.f + shimWalk * (0.015f + 0.045f * aperiodCur);
         }
 
-        // Minimum-phase recurrence harmonic bank (only 1 sin + 1 cos per sample!)
-        const float c1 = float(s88m::cos(ph));
-        const float s1 = float(s88m::sin(ph));
-        float sk = s1, ck = c1;
+        const bool coupled = coupleModeCur > 0 && (hasExtExc || coreACur != coreBCur || coreMixCur > 0.005f);
+        const bool needHarm = activeHarms > 0 && ((coreACur == 0 || coreACur == 3 || coreACur == 4 || coreACur == 6 || coreACur == 7)
+            || ((coreMixCur > 0.005f || coupled) && (coreBCur == 0 || coreBCur == 3 || coreBCur == 4 || coreBCur == 6 || coreBCur == 7)));
+        const bool needTrig = needHarm || hasNoise || coreACur == 5 || coreBCur == 5 || coreACur == 8 || coreBCur == 8;
+        double modPh = ph + double(extPm);
+        if (extPm != 0.f) {
+            modPh -= std::floor(modPh * FastLut::INV_TWO_PI) * FastLut::TWO_PI;
+        }
+        float s1 = 0.f, c1 = 1.f;
+        if (needTrig) L.fastSinCos(modPh, s1, c1);
+
+        // 4-lane parallel harmonic oscillator bank (SIMD-friendly angle-addition recurrence)
+        float voicedHarm = 0.f;
+        if (needHarm) {
+            const int nH = activeHarms;
+            const int n4 = nH & ~3;
+            if (n4 >= 4) {
+                const float s2 = 2.f * s1 * c1;
+                const float c2 = c1 * c1 - s1 * s1;
+                const float s3 = s2 * c1 + c2 * s1;
+                const float c3 = c2 * c1 - s2 * s1;
+                const float s4 = 2.f * s2 * c2;
+                const float c4 = c2 * c2 - s2 * s2;
+                float ls0 = s1, lc0 = c1;
+                float ls1 = s2, lc1 = c2;
+                float ls2 = s3, lc2 = c3;
+                float ls3 = s4, lc3 = c4;
+                float a0 = 0.f, a1 = 0.f, a2 = 0.f, a3 = 0.f;
+                for (int k = 0; k < n4; k += 4) {
+                    a0 += hCos[k] * ls0 + hSin[k] * lc0;
+                    a1 += hCos[k + 1] * ls1 + hSin[k + 1] * lc1;
+                    a2 += hCos[k + 2] * ls2 + hSin[k + 2] * lc2;
+                    a3 += hCos[k + 3] * ls3 + hSin[k + 3] * lc3;
+                    const float ns0 = ls0 * c4 + lc0 * s4; lc0 = lc0 * c4 - ls0 * s4; ls0 = ns0;
+                    const float ns1 = ls1 * c4 + lc1 * s4; lc1 = lc1 * c4 - ls1 * s4; ls1 = ns1;
+                    const float ns2 = ls2 * c4 + lc2 * s4; lc2 = lc2 * c4 - ls2 * s4; ls2 = ns2;
+                    const float ns3 = ls3 * c4 + lc3 * s4; lc3 = lc3 * c4 - ls3 * s4; ls3 = ns3;
+                }
+                voicedHarm = (a0 + a1) + (a2 + a3);
+                if (n4 < nH) {
+                    float sk = ls0, ck = lc0;
+                    for (int k = n4; k < nH; ++k) {
+                        voicedHarm += hCos[k] * sk + hSin[k] * ck;
+                        const float ns = sk * c1 + ck * s1; ck = ck * c1 - sk * s1; sk = ns;
+                    }
+                }
+            } else {
+                float sk = s1, ck = c1;
+                for (int k = 0; k < nH; ++k) {
+                    voicedHarm += hCos[k] * sk + hSin[k] * ck;
+                    const float ns = sk * c1 + ck * s1; ck = ck * c1 - sk * s1; sk = ns;
+                }
+            }
+        }
+
+        // Advance coupled sympathetic twin phase whenever UNISON > 0
+        if (unisonCur > 0.01f) {
+            ph2 += dph * double(unisonRatio * slowDrift2Cur);
+            if (ph2 >= FastLut::TWO_PI) ph2 -= FastLut::TWO_PI;
+            if (needHarm && activeUniHarms > 0) {
+                float su, cu;
+                L.fastSinCos(ph2, su, cu);
+                float sk2 = su, ck2 = cu, twin = 0.f;
+                const int nU = activeUniHarms;
+                for (int k = 0; k < nU; ++k) {
+                    twin += hCos[k] * sk2 + hSin[k] * ck2;
+                    const float ns = sk2 * cu + ck2 * su; ck2 = ck2 * cu - sk2 * su; sk2 = ns;
+                }
+                const float uMix = 0.45f * unisonCur;
+                voicedHarm = voicedHarm * (1.f - 0.35f * uMix) + twin * uMix;
+            }
+        }
+
+        const double t01 = modPh * FastLut::INV_TWO_PI;
+        const double dt01 = std::max(1e-6, dph * FastLut::INV_TWO_PI);
+        auto blep = [](double p, double d) {
+            if (p < d) { p /= d; return p + p - p * p - 1.0; }
+            if (p > 1.0 - d) { p = (p - 1.0) / d; return p * p + p + p + 1.0; }
+            return 0.0;
+        };
+
+        auto evalCore = [&](int core, float mVal, float dVal, float excIn, float pmIn) -> float {
+            switch (core) {
+            case 0: // ACOUSTIC (128-GM Physical-Neural Continuum)
+            case 6: // MODAL / BELL (driven through 8-mode bank below)
+            case 7: { // VOCAL TRACT (Glottal + Formant Sculpt via hCos/hSin)
+                if (pmIn != 0.f) {
+                    double pmPh = modPh + double(pmIn);
+                    pmPh -= std::floor(pmPh * FastLut::INV_TWO_PI) * FastLut::TWO_PI;
+                    float sp, cp;
+                    L.fastSinCos(pmPh, sp, cp);
+                    const float pmCarrier = sp * 0.72f + (2.f * sp * cp) * 0.28f;
+                    return voicedHarm * cp + pmCarrier * 0.42f + excIn * 0.65f;
+                }
+                return voicedHarm + excIn * 0.65f;
+            }
+            case 1: { // VA ANALOG (PolyBLEP Saw / PWM Pulse / Sub + Supersaw + Analog LP/Sat)
+                double tp0 = t01 + double(pmIn) * FastLut::INV_TWO_PI;
+                tp0 -= std::floor(tp0);
+                const double saw1 = 2.0 * tp0 - 1.0 - blep(tp0, dt01);
+                const double pw = 0.12 + 0.38 * double(mVal);
+                double tp = tp0 + pw; if (tp >= 1.0) tp -= 1.0;
+                const double pulse = (tp0 < pw ? 1.0 : -1.0) + blep(tp0, dt01) - blep(tp, dt01);
+                subPh += dph * 0.5;
+                if (subPh >= FastLut::TWO_PI) subPh -= FastLut::TWO_PI;
+                const double sub = (subPh < 3.14159265358979323846 ? 1.0 : -1.0) * 0.38 * double(mVal);
+                double sig = saw1 * (1.0 - 0.52 * double(mVal)) + pulse * (0.52 * double(mVal)) + sub + double(excIn) * 0.85;
+                if (unisonCur > 0.02f) {
+                    double t2 = ph2 * FastLut::INV_TWO_PI + double(pmIn) * (0.5 * FastLut::INV_TWO_PI);
+                    t2 -= std::floor(t2);
+                    const double saw2 = 2.0 * t2 - 1.0 - blep(t2, dt01);
+                    sig = sig * 0.72 + saw2 * (0.58 * double(unisonCur));
+                }
+                const float sat = fastTanh(float(sig) * (1.0f + 2.4f * dVal));
+                const float lpK = std::min(0.96f, 0.14f + 0.80f * dVal);
+                vaLp += (sat - vaLp) * lpK;
+                return vaLp * 0.94f;
+            }
+            case 2: { // FM6 DX7 (True 6-Operator DX7 Subengine using FastLut + real fmv::ALGS6[32] routing)
+                static constexpr int algTab[6] = { 4, 0, 15, 17, 21, 31 };
+                static constexpr double ratTab[6][6] = {
+                    { 1.0, 1.0, 1.0, 14.0, 1.0, 1.0 },
+                    { 1.0, 1.0, 1.0, 2.0, 3.0, 1.0 },
+                    { 1.0, 2.0, 3.5, 1.0, 2.756, 7.0 },
+                    { 1.0, 2.0, 1.0, 3.0, 4.0, 0.5 },
+                    { 1.0, 2.0, 1.0, 3.0, 5.0, 1.0 },
+                    { 0.5, 1.0, 1.5, 2.0, 3.0, 4.0 }
+                };
+                static constexpr float decTab[6][6] = {
+                    { 0.99992f, 0.99945f, 0.99990f, 0.99860f, 0.99988f, 0.99925f },
+                    { 0.99992f, 0.99965f, 0.99992f, 0.99950f, 0.99935f, 0.99910f },
+                    { 0.99990f, 0.99940f, 0.99890f, 0.99920f, 0.99870f, 0.99840f },
+                    { 0.99992f, 0.99960f, 0.99955f, 0.99930f, 0.99915f, 0.99945f },
+                    { 0.99990f, 0.99940f, 0.99985f, 0.99980f, 0.99975f, 0.99910f },
+                    { 0.99995f, 0.99995f, 0.99995f, 0.99995f, 0.99995f, 0.99995f }
+                };
+                const int preset = std::max(0, std::min(5, int(std::lround(mVal * 5.f))));
+                const fmv::Alg& A = fmv::ALGS6[algTab[preset]];
+                const float modScale = 0.35f + 3.8f * dVal;
+                const float fbScale = 0.05f + 0.48f * dVal;
+                float opOut[6] = {};
+                for (int i = 5; i >= 0; --i) {
+                    const double det = 1.0 + (double(i - 2.5) * 0.00055 * double(unisonCur));
+                    dxPh[i] += dph * ratTab[preset][i] * det;
+                    if (dxPh[i] >= FastLut::TWO_PI) dxPh[i] -= FastLut::TWO_PI;
+                    float pm = pmIn * 0.65f;
+                    const uint8_t mMask = A.mods[i];
+                    for (int j = 5; j > i; --j) {
+                        if (mMask & (1u << j)) pm += opOut[j];
+                    }
+                    if (A.fbTo == i) pm += (dxFb0 + dxFb1) * 0.5f * fbScale + excIn * 1.4f;
+                    const bool isCar = (A.out & (1u << i)) != 0;
+                    const float gain = isCar ? 0.92f : (modScale * (0.28f + 0.72f * dxEnv[i]));
+                    opOut[i] = L.fastSin(dxPh[i] + double(pm)) * gain;
+                    dxEnv[i] *= decTab[preset][i];
+                }
+                if (A.fbFrom >= 0 && A.fbFrom < 6) { dxFb1 = dxFb0; dxFb0 = opOut[A.fbFrom]; }
+                float carSum = 0.f;
+                int nCar = 0;
+                for (int i = 0; i < 6; ++i) {
+                    if (A.out & (1u << i)) { carSum += opOut[i]; ++nCar; }
+                }
+                return (nCar > 0 ? (carSum / std::sqrt(float(nCar))) : opOut[0]) * 0.92f;
+            }
+            case 3: { // WT / PD (8-Frame Morphing Spectral Wavetable + Casio CZ Phase Distortion)
+                double tp0 = t01 + double(pmIn) * FastLut::INV_TWO_PI;
+                tp0 -= std::floor(tp0);
+                const double d = std::max(0.03, 0.5 - 0.46 * double(dVal));
+                const double wph = tp0 < d ? (0.5 * tp0 / d) : (0.5 + 0.5 * (tp0 - d) / (1.0 - d));
+                const float sawPd = -L.fastCos(FastLut::TWO_PI * wph);
+                const double resFreq = 1.0 + 9.0 * double(dVal) * (0.45 + 0.55 * double(fmEnv));
+                const double win = 1.0 - tp0;
+                const float resPd = L.fastCos(FastLut::TWO_PI * tp0 * resFreq) * float(win) - float(1.0 - win) * 0.15f;
+                const float pdSig = sawPd * (1.f - mVal) + resPd * mVal + excIn * 0.5f;
+                fmEnv *= fmDecay;
+                const float pdMix = 0.25f + 0.65f * dVal;
+                return voicedHarm * (1.f - pdMix * 0.6f) + pdSig * (pdMix * 0.92f);
+            }
+            case 4: { // GRAIN (Live 6-Grain Hann-Windowed Granular Cloud via FastLut)
+                if (dVal < 0.88f) {
+                    const float feed = fastTanh((excIn != 0.f ? excIn * 1.45f : voicedHarm * 1.25f) + strikeLp * strikeEnv * 0.4f);
+                    grnBuf[grnWr] = grnBuf[grnWr] * 0.15f + feed * 0.85f;
+                    grnWr = (grnWr + 1) & GRN_MASK;
+                }
+                const float grnLenSamps = float(sr * (0.014 + 0.062 * double(mVal)));
+                const float invLen = 1.f / std::max(320.f, grnLenSamps);
+                const int spawnPeriod = std::max(96, int(grnLenSamps / float(NUM_GRAINS)));
+                if (++grnSpawnCnt >= spawnPeriod) {
+                    grnSpawnCnt = 0;
+                    int slot = 0;
+                    for (int g = 1; g < NUM_GRAINS; ++g) if (grains[g].age > grains[slot].age) slot = g;
+                    rng = rng * 1664525u + 1013904223u;
+                    const float rPos = float(rng & 0xFFFFu) / 65536.f;
+                    rng = rng * 1664525u + 1013904223u;
+                    const float rPitch = float(rng & 0xFFFFu) / 65536.f;
+                    const int spray = int((96.f + 1700.f * dVal) * rPos);
+                    grains[slot].pos = double((grnWr - spray) & GRN_MASK);
+                    double pRate = 1.0 + (double(rPitch) - 0.5) * 0.03 * double(unisonCur);
+                    if (unisonCur > 0.35f && rPitch > 0.76f) pRate = 2.0;
+                    else if (unisonCur > 0.55f && rPitch < 0.16f) pRate = 0.5;
+                    else if (unisonCur > 0.65f && rPitch > 0.58f && rPitch <= 0.72f) pRate = 1.4983;
+                    if (dVal > 0.42f && ((rng >> 16) & 3) == 0) pRate = -pRate;
+                    grains[slot].rate = pRate;
+                    grains[slot].age = 0.f;
+                    grains[slot].invLen = invLen;
+                    grains[slot].gain = 0.58f;
+                }
+                float gSum = 0.f;
+                for (int g = 0; g < NUM_GRAINS; ++g) {
+                    Grain& gr = grains[g];
+                    if (gr.age >= 1.f) continue;
+                    const float win = L.fastHann(gr.age);
+                    double p = gr.pos;
+                    const int i0 = int(std::floor(p)) & GRN_MASK;
+                    const int i1 = (i0 + 1) & GRN_MASK;
+                    const float fr = float(p - std::floor(p));
+                    const float samp = grnBuf[i0] + (grnBuf[i1] - grnBuf[i0]) * fr;
+                    gSum += samp * win * gr.gain;
+                    gr.pos += gr.rate * (1.0 + double(pmIn + extPm * 0.5f) * 0.08);
+                    gr.age += gr.invLen;
+                }
+                return gSum * 0.78f;
+            }
+            case 5: { // KARPLUS / BOW (Real Fractional-Delay Waveguide String & Bowed Bore)
+                const double delaySamps = std::max(4.0, std::min(double(WG_MASK - 4), sr / std::max(28.0, effF0) - 0.5));
+                const int dInt = int(delaySamps);
+                const float frac = float(delaySamps - double(dInt));
+                const float y0 = wgBuf[(wgIdx - dInt) & WG_MASK];
+                const float y1 = wgBuf[(wgIdx - dInt - 1) & WG_MASK];
+                const float raw = y0 + (y1 - y0) * frac;
+                const float dampK = 0.22f + 0.68f * (1.f - 0.55f * mVal);
+                wgLp += (raw - wgLp) * dampK;
+                const float apC = 0.15f + 0.52f * mVal;
+                const float disp = apC * (wgLp - wgApY) + wgApX;
+                wgApX = wgLp; wgApY = disp;
+                float bowExc = excIn * 0.65f;
+                float bowAmt = 0.f;
+                if (dVal > 0.38f) {
+                    bowAmt = (dVal - 0.38f) * 1.61f;
+                    const float diff = 0.35f * bowAmt - disp;
+                    const float mu = diff / (1.f + 4.5f * diff * diff);
+                    // Chebyshev 2nd & 3rd harmonics from (s1, c1) — zero extra trig!
+                    const float s2 = 2.f * s1 * c1;
+                    const float s3 = s1 * (4.f * c1 * c1 - 1.f);
+                    const float bowWave = (s1 + 0.45f * s2 + 0.22f * s3) * 0.12f * bowAmt;
+                    bowExc += bowWave + mu * 0.08f * bowAmt;
+                }
+                const float loss = std::min(0.9992f, 0.9945f + 0.0046f * (1.f - 0.4f * mVal) + 0.0036f * bowAmt);
+                const float next = fastTanh((disp * loss + bowExc) * 1.08f);
+                wgBuf[wgIdx] = std::isfinite(next) ? next : 0.f;
+                wgIdx = (wgIdx + 1) & WG_MASK;
+                const float dc = next - wgDcX + 0.996f * wgDcY;
+                wgDcX = next; wgDcY = dc;
+                return dc * 1.35f;
+            }
+            case 8: { // WEST COAST (Buchla/Serge 5-Stage Wavefolder + Ring Mod + Vactrol LPG via FastLut)
+                ringPh += dph * (1.0 + 3.5 * double(mVal));
+                if (ringPh >= FastLut::TWO_PI) ringPh -= FastLut::TWO_PI;
+                const float tri = 1.f - 4.f * std::fabs(float(t01) - 0.5f);
+                const float base = excIn != 0.f
+                    ? (excIn * 1.25f + s1 * 0.22f)
+                    : (s1 * (1.f - 0.5f * mVal) + tri * (0.5f * mVal));
+                const float ring = base * L.fastSin(ringPh + double(pmIn));
+                const float pre = base * (1.f - 0.45f * mVal) + ring * (0.45f * mVal);
+                const float foldGain = 1.1f + (4.2f * dVal + 2.2f * lpgEnv);
+                const float sym = 0.28f * (mVal - 0.5f);
+                const float folded = L.fastSin(double((pre + sym) * foldGain)) * 0.72f
+                                   + L.fastSin(double(pre * foldGain * 1.618f)) * 0.34f;
+                const float lpgCut = std::min(0.94f, 0.08f + 0.52f * lpgEnv + 0.44f * dVal);
+                lpgLp1 += (folded - lpgLp1) * lpgCut;
+                lpgLp2 += (lpgLp1 - lpgLp2) * lpgCut;
+                lpgEnv *= lpgDecay;
+                return lpgLp2 * 1.12f;
+            }
+            default:
+                return voicedHarm + excIn * 0.5f;
+            }
+        };
+
         float voiced = 0.f;
-        const float nyq = float(sr * 0.45);
-        for (int k = 0; k < MAX_HARMS; ++k) {
-            if (f0Cur * float(k + 1) >= nyq) break;
-            hCos[k] += (hCosTgt[k] - hCos[k]) * sm;
-            hSin[k] += (hSinTgt[k] - hSin[k]) * sm;
-            voiced += hCos[k] * sk + hSin[k] * ck;
-            const float ns = sk * c1 + ck * s1;
-            const float nc = ck * c1 - sk * s1;
-            sk = ns; ck = nc;
+        const float m = coreMixCur;
+        if (coupleModeCur == 0 && !hasExtExc) {
+            if (m <= 0.005f) {
+                voiced = evalCore(coreACur, matterCur, driveCur, 0.f, 0.f);
+            } else if (m >= 0.995f) {
+                voiced = evalCore(coreBCur, matterBCur, driveBCur, 0.f, 0.f);
+            } else if (coreACur == coreBCur) {
+                const float mEff = matterCur + (matterBCur - matterCur) * m;
+                const float dEff = driveCur + (driveBCur - driveCur) * m;
+                voiced = evalCore(coreACur, mEff, dEff, 0.f, 0.f);
+            } else {
+                const float a = evalCore(coreACur, matterCur, driveCur, 0.f, 0.f);
+                const float b = evalCore(coreBCur, matterBCur, driveBCur, 0.f, 0.f);
+                voiced = a * (1.f - m) + b * m;
+            }
+        } else {
+            const float a = hasExtExc ? extExc : evalCore(coreACur, matterCur, driveCur, 0.f, 0.f);
+            if (coupleModeCur == 1) { // EXCITE: Core A physically strikes/granulates/folds Core B
+                const float b = evalCore(coreBCur, matterBCur, driveBCur, a * (0.65f + 2.2f * m), 0.f);
+                voiced = a * (1.f - m) * 0.55f + b * (0.45f + 0.95f * m);
+            } else if (coupleModeCur == 2) { // FM·PM: Core A phase-modulates Core B
+                const float b = evalCore(coreBCur, matterBCur, driveBCur, 0.f, a * m * 5.5f);
+                voiced = a * (1.f - m) * 0.35f + b * (0.65f + 0.65f * m);
+            } else if (coupleModeCur == 3) { // RING: Bipolar Ring/AM morph between A & B
+                const float b = evalCore(coreBCur, matterBCur, driveBCur, 0.f, 0.f);
+                const float ring = a * b * 2.6f;
+                const float wRing = 4.f * m * (1.f - m);
+                voiced = a * (1.f - m) * (1.f - 0.5f * wRing) + b * m * (1.f - 0.5f * wRing) + ring * wRing;
+            } else if (coupleModeCur == 4) { // FOLLOW: Core A envelope & transient sculpt Core B
+                const float aa = std::fabs(a);
+                envFol += (aa - envFol) * (aa > envFol ? 0.08f : 0.0022f);
+                const float hp = aa - envHpX;
+                envHpX = aa;
+                envTrans += (std::max(0.f, hp) - envTrans) * 0.14f;
+                const float dMod = std::max(0.f, std::min(1.f, driveBCur * 0.45f + envFol * 1.15f * m + envTrans * 0.8f));
+                const float b = evalCore(coreBCur, matterBCur, dMod, 0.f, 0.f);
+                const float gEnv = (1.f - m) + m * std::min(1.8f, 0.22f + 1.35f * envFol);
+                voiced = a * (1.f - m) * 0.55f + b * gEnv * (0.45f + 0.65f * m);
+            } else { // XFADE (plus direct external excitation when cross-patched by 12-pt matrix)
+                const float b = evalCore(coreBCur, matterBCur, driveBCur, hasExtExc ? extExc * 0.9f : 0.f, 0.f);
+                voiced = a * (1.f - m) + b * m;
+                if (hasExtExc) voiced += extExc * 0.35f;
+            }
         }
 
-        // Stochastic residual noise path (8-band Bark filterbank or legacy 1-band)
+        // Stochastic residual noise + physical onset strike/pluck/chiff impulse
         rng = rng * 1664525u + 1013904223u;
         const float w = float(int32_t(rng)) / 2147483648.f;
-        float noiseOut = 0.f;
-        if (usingBands) {
-            for (int b = 0; b < DDSP_N_BANDS; ++b) {
-                nAmp[b] += (nAmpTgt[b] - nAmp[b]) * sm;
-                const float nb = nbG[b] * (w - nbx2[b]) + nbB[b] * nby1[b] + nbC[b] * nby2[b];
-                nbx2[b] = nbx1[b]; nbx1[b] = w;
-                nby2[b] = nby1[b]; nby1[b] = nb;
-                noiseOut += nb * nAmp[b];
-            }
-            // Glottal / cycle-synchronous breath & bow pulsing
-            const float flow = extFlow >= 0.f ? extFlow : (0.5f - 0.5f * c1);
-            const float pulse = (1.f - noisePulseCur) + noisePulseCur * (0.28f + 1.44f * flow);
-            noiseOut *= pulse;
-        } else {
-            noiseCur += (noiseTgt - noiseCur) * sm;
-            const float nb = bpG * (w - bx2) + bpB * by1 + bpC * by2;
-            bx2 = bx1; bx1 = w; by2 = by1; by1 = nb;
-            noiseOut = nb * noiseCur * 0.45f;
+        float strikeOut = 0.f;
+        if (strikeEnv > 1e-4f || thumpEnv > 1e-4f) {
+            const float lpCut = 0.08f + 0.72f * strikeBrightCur;
+            strikeLp += (w - strikeLp) * lpCut;
+            thumpLp += (w - thumpLp) * 0.045f;
+            strikeOut = strikeLp * strikeEnv * 0.24f + thumpLp * thumpEnv * 0.28f;
+            strikeEnv *= strikeDecay;
+            thumpEnv *= thumpDecay;
         }
 
-        float dry = voiced * ampCur * shimGain * 0.62f + noiseOut;
+        float noiseOut = 0.f;
+        if (hasNoise) {
+            if (usingBands) {
+                for (int b = 0; b < DDSP_N_BANDS; ++b) {
+                    const float na = nAmp[b];
+                    if (na < 1e-4f) continue;
+                    const float nb = nbG[b] * (w - nbx2[b]) + nbB[b] * nby1[b] + nbC[b] * nby2[b];
+                    nbx2[b] = nbx1[b]; nbx1[b] = w;
+                    nby2[b] = nby1[b]; nby1[b] = nb;
+                    noiseOut += nb * na;
+                }
+                const float flow = extFlow >= 0.f ? extFlow : (0.5f - 0.5f * c1);
+                const float pulse = (1.f - noisePulseCur) + noisePulseCur * (0.28f + 1.44f * flow);
+                noiseOut *= pulse;
+            } else {
+                const float nb = bpG * (w - bx2) + bpB * by1 + bpC * by2;
+                bx2 = bx1; bx1 = w; by2 = by1; by1 = nb;
+                noiseOut = nb * noiseCur * 0.45f;
+            }
+        }
 
-        // Subtle 4-tap lowpass-damped acoustic body / early-reflection diffuser (zero heap alloc)
+        float tone = voiced * ampCur * shimGain * 0.92f;
+
+        // Coupled 8-mode physical resonator bank (wire inharmonicity, marimba bars, bronze bells, gongs)
+        if (modalMixCur > 0.01f || (hasExtExc && (coreACur == 6 || coreBCur == 6))) {
+            const float effModal = std::max(modalMixCur, (hasExtExc && (coreACur == 6 || coreBCur == 6)) ? 0.72f : 0.f);
+            const float excDrive = driveCur > 0.45f ? (0.14f + 0.18f * (driveCur - 0.45f)) : 0.14f;
+            const float exc = strikeOut * 0.85f + tone * excDrive + (hasExtExc ? extExc * 0.9f : 0.f);
+            float mSum = 0.f;
+            for (int i = 0; i < NUM_MODES; ++i) {
+                const float ym = mA1[i] * mY1[i] + mA2[i] * mY2[i] + mG[i] * exc;
+                mY2[i] = mY1[i];
+                mY1[i] = std::isfinite(ym) ? std::max(-2.5f, std::min(2.5f, ym)) : 0.f;
+                mSum += mY1[i];
+            }
+            const float mBound = fastTanh(mSum * 0.42f) * 1.45f;
+            tone = tone * (1.f - 0.55f * effModal) + mBound * effModal * 0.72f;
+        }
+
+        // Nonlinear pressure-driven wave steepening (brass blare / bow-bite / reed-edge / vocal belt)
+        if (brassinessCur > 0.015f) {
+            const float k = brassinessCur * std::min(1.35f, 0.45f + 0.85f * ampCur);
+            const float shaped = fastTanh(tone * (1.f + 2.6f * k)) + 0.24f * k * tone * tone;
+            const float hp = shaped - radHpX + 0.86f * radHpY;
+            radHpX = shaped; radHpY = hp;
+            tone = tone * (1.f - 0.65f * k) + (shaped + 0.35f * k * hp) * (0.65f * k);
+        }
+
+        float dry = tone + noiseOut + strikeOut * (0.45f - 0.25f * modalMixCur);
+
+        // 4-tap orthogonal Hadamard-coupled acoustic body / chamber diffuser (gated for dry synth cores)
         float out = dry;
-        if (bodyMixCur > 0.005f) {
-            const float t0 = bodyBuf[(bodyIdx - bodyTap[0]) & BODY_MASK];
-            const float t1 = bodyBuf[(bodyIdx - bodyTap[1]) & BODY_MASK];
-            const float t2 = bodyBuf[(bodyIdx - bodyTap[2]) & BODY_MASK];
-            const float t3 = bodyBuf[(bodyIdx - bodyTap[3]) & BODY_MASK];
-            const float refl = 0.36f * t0 - 0.28f * t1 + 0.22f * t2 - 0.16f * t3;
-            bodyLp += (refl - bodyLp) * 0.42f; // warm wood/room damping (~4 kHz)
-            bodyBuf[bodyIdx] = dry + bodyLp * 0.22f;
+        const bool runBody = bodyMixCur > 0.02f && (
+            coreACur == 0 || coreBCur == 0 || coreACur == 5 || coreBCur == 5
+            || coreACur == 6 || coreBCur == 6 || bodyMixCur > 0.42f);
+        if (runBody) {
+            float t[4];
+            for (int c = 0; c < 4; ++c) {
+                t[c] = bodyBuf[c][(bodyIdx - bodyTap[c]) & BODY_MASK];
+                bodyLp[c] += (t[c] - bodyLp[c]) * bodyDampCur;
+            }
+            const float s0 = 0.5f * (bodyLp[0] + bodyLp[1] + bodyLp[2] + bodyLp[3]);
+            const float s1 = 0.5f * (bodyLp[0] - bodyLp[1] + bodyLp[2] - bodyLp[3]);
+            const float s2 = 0.5f * (bodyLp[0] + bodyLp[1] - bodyLp[2] - bodyLp[3]);
+            const float s3 = 0.5f * (bodyLp[0] - bodyLp[1] - bodyLp[2] + bodyLp[3]);
+            const float fb = 0.26f + 0.22f * bodyMixCur;
+            bodyBuf[0][bodyIdx] = dry * 0.55f + s0 * fb;
+            bodyBuf[1][bodyIdx] = -dry * 0.45f + s1 * fb;
+            bodyBuf[2][bodyIdx] = dry * 0.45f + s2 * fb;
+            bodyBuf[3][bodyIdx] = -dry * 0.35f + s3 * fb;
             bodyIdx = (bodyIdx + 1) & BODY_MASK;
-            out = dry * (1.f - 0.28f * bodyMixCur) + bodyLp * bodyMixCur * 1.15f;
+            const float wet = 0.38f * (s0 - s1 + s2 - s3);
+            out = dry * (1.f - 0.30f * bodyMixCur) + wet * bodyMixCur * 1.15f;
         }
 
         // Gentle DC blocker (15 Hz)

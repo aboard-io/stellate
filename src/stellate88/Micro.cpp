@@ -644,9 +644,13 @@ void Machine::decode() {
         if (ci.op == BDOWN) { in2 = 0; continue; }
         osOf[i] = uint8_t(in2);
     }
-    for (int i = 0; i < n; ++i) if (hoisted[i]) { dec.push_back(make(pr.code[size_t(i)], replay ? triggers : insMask[i])); dec.back().os = osOf[i]; }
+    auto srScaleOf = [](uint8_t os) -> double {
+        static const double T[6] = { 1.0, 2.0, 4.0, 8.0, 0.5, 0.25 };
+        return T[os < 6 ? os : 0];
+    };
+    for (int i = 0; i < n; ++i) if (hoisted[i]) { dec.push_back(make(pr.code[size_t(i)], replay ? triggers : insMask[i])); dec.back().os = osOf[i]; dec.back().srScale = srScaleOf(osOf[i]); }
     ncold = int(dec.size());
-    for (int i = 0; i < n; ++i) if (!hoisted[i]) { dec.push_back(make(pr.code[size_t(i)], 0)); dec.back().os = osOf[i]; }
+    for (int i = 0; i < n; ++i) if (!hoisted[i]) { dec.push_back(make(pr.code[size_t(i)], 0)); dec.back().os = osOf[i]; dec.back().srScale = srScaleOf(osOf[i]); }
     // (version 4) each SAMPLE region: where its END is, and what it copies in and out each sample. In: a register it
     // reads and never writes. Out: every register it writes (a read of one before its write is the region's own, a sample old)
     regs.clear();
@@ -817,6 +821,8 @@ void Machine::decode() {
         first.op = sub ? SUB_MUL_ADD : MUL_ADD;
         j = k + 1;
     }
+    coldUsedMask = 0;
+    for (int c = 0; c < ncold; ++c) coldUsedMask |= dec[size_t(c)].mask;
     fresh = true;
 }
 
@@ -836,10 +842,9 @@ template <int M>
 void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, double inc16, int i0) {
     for (; it != end; ++it) {
         Dec& xi = *it;
-        // (between BUP and BDOWN: x2, x4, x8 the samples and the rate, or /2, /4: the chunk's samples at that rate; in a
-        // SAMPLE region one at a time, at its rate)
-        const int m = inReg ? 1 : xi.os == 0 ? (M ? M : mm) : xi.os <= 3 ? (M ? M : mm) << xi.os : mlo;
-        const double sr = xi.os == 0 ? srate : xi.os <= 3 ? srate * double(1 << xi.os) : srate / double(1 << (xi.os - 3));
+        // Specialize m for compile-time constants: M==1 (SAMPLE/live) always runs 1 sample; M==CHUNK without os runs 64.
+        const int m = (M == 1) ? 1 : (M == CHUNK && xi.os == 0) ? CHUNK : (inReg ? 1 : xi.os == 0 ? (M ? M : mm) : xi.os <= 3 ? (M ? M : mm) << xi.os : mlo);
+        const double sr = srate * xi.srScale;
         const Ins& in = *xi.in;
         double* const d = xi.d;
         const double* const a = xi.a;
@@ -915,32 +920,68 @@ void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, do
         case KSIN: kd = sin2pi(ka); break;
         case KFLOOR: kd = std::floor(ka); break;
         case KCMP: kd = compareValues(ka, kb, int(im)); break;
-        case BCMP: for (int i = 0; i < m; ++i) d[i] = compareValues(a[i], b[i], int(im)); break;
+        case BCMP:
+            if constexpr (M == 1) { *d = compareValues(*a, *b, int(im)); } else { for (int i = 0; i < m; ++i) d[i] = compareValues(a[i], b[i], int(im)); }
+            break;
         case KSEL: if (kb > 0.5) kd = ka; break;
         case KIFNEG: if (kd < 0) kd = ka; break;
         case KLEN: kd = double(L[in.a].buf.size()); break;
-        case KLAST: if (m > 0) kd = a[m - 1]; break;
+        case KLAST: if constexpr (M == 1) { kd = a[0]; } else if (m > 0) { kd = a[m - 1]; } break;
         // (a LIVE voice's rate is its samples a cycle, its Hz harmonics: both scaled to 48 kHz first, so the biquads'
         // floor of 10 Hz is a fifth of a harmonic there and not the 10th)
         case QLP: { const double s = live ? 48000 / sr : 1; Q[in.d].lowpass(ka * s, im, sr * s); break; }
         case QHP: { const double s = live ? 48000 / sr : 1; Q[in.d].highpass(ka * s, im, sr * s); break; }
         case QAP: { const double s = live ? 48000 / sr : 1; Q[in.d].allpass(ka * s, im, sr * s); break; }
-        case BSET: for (int i = 0; i < m; ++i) d[i] = im; break;
-        case BK: for (int i = 0; i < m; ++i) d[i] = ka; break;
-        case BMOV: for (int i = 0; i < m; ++i) d[i] = a[i]; break;
-        case BADD: for (int i = 0; i < m; ++i) d[i] = a[i] + b[i]; break;
-        case BSUB: for (int i = 0; i < m; ++i) d[i] = a[i] - b[i]; break;
-        case BMUL: for (int i = 0; i < m; ++i) d[i] = a[i] * b[i]; break;
-        case BADDK: for (int i = 0; i < m; ++i) d[i] = a[i] + kb; break;
-        case BMULK: for (int i = 0; i < m; ++i) d[i] = a[i] * kb; break;
-        case BADDI: for (int i = 0; i < m; ++i) d[i] = a[i] + im; break;
-        case BMULI: for (int i = 0; i < m; ++i) d[i] = a[i] * im; break;
-        case BMIN: for (int i = 0; i < m; ++i) d[i] = std::min(a[i], b[i]); break;
-        case BMAX: for (int i = 0; i < m; ++i) d[i] = std::max(a[i], b[i]); break;
-        case BCLIP: { const double c = std::fabs(im); for (int i = 0; i < m; ++i) d[i] = std::clamp(a[i], -c, c); break; }
-        case BABS: for (int i = 0; i < m; ++i) d[i] = std::fabs(a[i]); break;
-        case BTANH: for (int i = 0; i < m; ++i) d[i] = padeTanh(float(a[i])); break;
-        case BSAT: for (int i = 0; i < m; ++i) d[i] = sat3(float(a[i])); break;
+        case BSET:
+            if constexpr (M == 1) { *d = im; } else { for (int i = 0; i < m; ++i) d[i] = im; }
+            break;
+        case BK:
+            if constexpr (M == 1) { *d = ka; } else { for (int i = 0; i < m; ++i) d[i] = ka; }
+            break;
+        case BMOV:
+            if constexpr (M == 1) { *d = *a; } else if (d != a) { std::memcpy(d, a, size_t(m) * sizeof(double)); }
+            break;
+        case BADD:
+            if constexpr (M == 1) { *d = *a + *b; } else { for (int i = 0; i < m; ++i) d[i] = a[i] + b[i]; }
+            break;
+        case BSUB:
+            if constexpr (M == 1) { *d = *a - *b; } else { for (int i = 0; i < m; ++i) d[i] = a[i] - b[i]; }
+            break;
+        case BMUL:
+            if constexpr (M == 1) { *d = *a * *b; } else { for (int i = 0; i < m; ++i) d[i] = a[i] * b[i]; }
+            break;
+        case BADDK:
+            if constexpr (M == 1) { *d = *a + kb; } else { for (int i = 0; i < m; ++i) d[i] = a[i] + kb; }
+            break;
+        case BMULK:
+            if constexpr (M == 1) { *d = *a * kb; } else { for (int i = 0; i < m; ++i) d[i] = a[i] * kb; }
+            break;
+        case BADDI:
+            if constexpr (M == 1) { *d = *a + im; } else { for (int i = 0; i < m; ++i) d[i] = a[i] + im; }
+            break;
+        case BMULI:
+            if constexpr (M == 1) { *d = *a * im; } else { for (int i = 0; i < m; ++i) d[i] = a[i] * im; }
+            break;
+        case BMIN:
+            if constexpr (M == 1) { *d = std::min(*a, *b); } else { for (int i = 0; i < m; ++i) d[i] = std::min(a[i], b[i]); }
+            break;
+        case BMAX:
+            if constexpr (M == 1) { *d = std::max(*a, *b); } else { for (int i = 0; i < m; ++i) d[i] = std::max(a[i], b[i]); }
+            break;
+        case BCLIP: {
+            const double c = std::fabs(im);
+            if constexpr (M == 1) { *d = std::clamp(*a, -c, c); } else { for (int i = 0; i < m; ++i) d[i] = std::clamp(a[i], -c, c); }
+            break;
+        }
+        case BABS:
+            if constexpr (M == 1) { *d = std::fabs(*a); } else { for (int i = 0; i < m; ++i) d[i] = std::fabs(a[i]); }
+            break;
+        case BTANH:
+            if constexpr (M == 1) { *d = padeTanh(float(*a)); } else { for (int i = 0; i < m; ++i) d[i] = padeTanh(float(a[i])); }
+            break;
+        case BSAT:
+            if constexpr (M == 1) { *d = sat3(float(*a)); } else { for (int i = 0; i < m; ++i) d[i] = sat3(float(a[i])); }
+            break;
         case BSIN: for (int i = 0; i < m; ++i) d[i] = sin2pi(a[i]); break;
         case BPHASE: {
             double& ph = K[in.a];
@@ -1488,11 +1529,25 @@ void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, do
             break;
         }
         // ---- the factory's inserts in microcode (49.3), the second input, the clock, the band bank (49.4)
-        case BDIV: for (int i = 0; i < m; ++i) d[i] = b[i] == 0 ? 0 : a[i] / b[i]; break;
-        case BFLOOR: for (int i = 0; i < m; ++i) d[i] = std::floor(a[i]); break;
-        case BROUND: for (int i = 0; i < m; ++i) d[i] = std::round(a[i]); break;
-        case BSEL: { const double* c = xi.x[0]; for (int i = 0; i < m; ++i) d[i] = c[i] > 0.5 ? a[i] : b[i]; break; }
-        case BFN: { const int k = int(im); for (int i = 0; i < m; ++i) d[i] = fn(k, a[i]); break; }
+        case BDIV:
+            if constexpr (M == 1) { *d = *b == 0 ? 0 : *a / *b; } else { for (int i = 0; i < m; ++i) d[i] = b[i] == 0 ? 0 : a[i] / b[i]; }
+            break;
+        case BFLOOR:
+            if constexpr (M == 1) { *d = std::floor(*a); } else { for (int i = 0; i < m; ++i) d[i] = std::floor(a[i]); }
+            break;
+        case BROUND:
+            if constexpr (M == 1) { *d = std::round(*a); } else { for (int i = 0; i < m; ++i) d[i] = std::round(a[i]); }
+            break;
+        case BSEL: {
+            const double* c = xi.x[0];
+            if constexpr (M == 1) { *d = *c > 0.5 ? *a : *b; } else { for (int i = 0; i < m; ++i) d[i] = c[i] > 0.5 ? a[i] : b[i]; }
+            break;
+        }
+        case BFN: {
+            const int k = int(im);
+            if constexpr (M == 1) { *d = fn(k, *a); } else { for (int i = 0; i < m; ++i) d[i] = fn(k, a[i]); }
+            break;
+        }
         case KFN: kd = fn(int(im), ka); break;
         case BENV: {
             double* k = xi.k;
@@ -1632,7 +1687,7 @@ void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, do
         case END: break;
         default: break;
         }
-        if (xi.f) {
+        if (__builtin_expect(xi.f, 0)) {
             if (OPS[xi.op].scalar) { if (OPS[xi.op].d == K_KW) kd = double(float(kd)); }
             else if (d) for (int i = 0, mf = xi.op == BUP ? (int(im) == 0 ? 2 * m : int(im) <= 2 ? m << (int(im) + 1) : mlo) : m; i < mf; ++i) d[i] = double(float(d[i]));
         }
@@ -1656,13 +1711,17 @@ void Machine::run(const float* inL, const float* inR, float* outL, float* outR, 
         for (int q = 4; q < NKNOB; ++q) K[KP5 + q - 4] = double(std::clamp(p[q], 0.f, 100.f) / 100); // (version 4: P5..P16)
         K[4] = srate; K[5] = bpm; K[6] = 1 / srate; K[7] = pos16 + inc16 * i0;
         for (int i = 0; i < m; ++i) { B[0][i] = inL[i0 + i]; B[1][i] = inR[i0 + i]; }
-        if (ncold > 0) { // the hoisted: those whose inputs moved (all of them at the start)
+        if (coldUsedMask) { // the hoisted: only check input groups that actually feed a hoisted instruction
             unsigned ch = fresh ? 0xFFFFu : 0u;
-            for (int q = 0; q < KIN; ++q) if (!(K[q] == seen[q])) { ch |= 1u << q; seen[q] = K[q]; }
-            if (!(gate == seen[KIN])) { ch |= 1u << KIN; seen[KIN] = gate; }
-            if (!(vel == seen[KIN + 1])) { ch |= 1u << (KIN + 1); seen[KIN + 1] = vel; }
-            if (!(double(trackNote) == seen[KIN + 2])) { ch |= 1u << (KIN + 2); seen[KIN + 2] = double(trackNote); }
-            for (int q = 0; q < NKNOB - 4; ++q) if (!(K[KP5 + q] == seen[KIN + 3 + q])) { ch |= 1u << KX; seen[KIN + 3 + q] = K[KP5 + q]; }
+            if (coldUsedMask & ((1u << KIN) - 1u)) {
+                for (int q = 0; q < KIN; ++q) if ((coldUsedMask & (1u << q)) && !(K[q] == seen[q])) { ch |= 1u << q; seen[q] = K[q]; }
+            }
+            if ((coldUsedMask & (1u << KIN)) && !(gate == seen[KIN])) { ch |= 1u << KIN; seen[KIN] = gate; }
+            if ((coldUsedMask & (1u << (KIN + 1))) && !(vel == seen[KIN + 1])) { ch |= 1u << (KIN + 1); seen[KIN + 1] = vel; }
+            if ((coldUsedMask & (1u << (KIN + 2))) && !(double(trackNote) == seen[KIN + 2])) { ch |= 1u << (KIN + 2); seen[KIN + 2] = double(trackNote); }
+            if (coldUsedMask & (1u << KX)) {
+                for (int q = 0; q < NKNOB - 4; ++q) if (!(K[KP5 + q] == seen[KIN + 3 + q])) { ch |= 1u << KX; seen[KIN + 3 + q] = K[KP5 + q]; }
+            }
             fresh = false;
             if (ch) for (int c = 0; c < ncold; ++c) if (dec[size_t(c)].mask & ch) exec<1>(&dec[size_t(c)], &dec[size_t(c)] + 1, 1, bpm, pos16, inc16, i0);
         }

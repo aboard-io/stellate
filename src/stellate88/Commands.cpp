@@ -8,6 +8,7 @@
 #include <set>
 #include "Words.h"
 #include "Dests.h"
+#include "AcousticModels.h"
 #include "SmartMix.h"
 #include <algorithm>
 #include <cctype>
@@ -496,6 +497,22 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         Song s = songFromJson(d);
         { const std::set<int> out = unloaded(); resolveAudio(s, med, &out); } // (section 44: where the AUDIO tracks' clips are)
         return smart::smartMix(s, d, opts);
+    }
+    if (cmd == "setModelFit") { // (physId, [p0..p7]) or ("reset") -> {ok}: live physical model fit parameter override
+        if (a[0].isString() && a[0].str("") == "reset") {
+            acoustic::resetFits();
+            Json r = Json::object(); r.set("ok", true); return r;
+        }
+        const int id = I(0, -1);
+        float vals[acoustic::FIT_DIM] = {};
+        int n = 0;
+        if (a[1].isArray()) {
+            for (const Json& v : a[1].items()) {
+                if (n < acoustic::FIT_DIM) vals[n++] = float(v.num(0));
+            }
+        }
+        acoustic::setFit(id, vals, n);
+        Json r = Json::object(); r.set("ok", id >= 31 && id <= 54); r.set("id", id); return r;
     }
     if (cmd == "builtCheck") { // (description) -> {ok, error, slots}: a BUILT instrument checked as the engine will build it (Built.h)
         const built::Checked& c = built::check(a[0].isObject() ? a[0].dump() : a[0].str(""));

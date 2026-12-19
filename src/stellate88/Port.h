@@ -91,6 +91,7 @@ struct Exciter {
     // each explicit one is then told the port's flow (flowNow). Exact in one sample, no iteration.
     virtual bool explicitEffort() const { return false; }
     virtual double effortNow() { return 0; }
+    virtual double effortMod(double extPm, double extExc) { (void)extPm; (void)extExc; return effortNow(); }
     virtual void flowNow(double /*f*/) {}
 };
 

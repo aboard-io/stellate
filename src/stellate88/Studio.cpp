@@ -74,12 +74,121 @@ void Studio::noteCardsUsed(const Song& sg) {
     }
 }
 
+namespace {
+int eqFieldIndex(const std::string& k) {
+    if (k == "on") return 0;
+    if (k == "low") return 1;
+    if (k == "lowF") return 2;
+    if (k == "mid") return 3;
+    if (k == "midF") return 4;
+    if (k == "midQ") return 5;
+    if (k == "high") return 6;
+    if (k == "highF") return 7;
+    if (k == "cut") return 8;
+    return -1;
+}
+
+bool parseMixEdit(const Json& path, const Json& val, Command& outCmd) {
+    if (!val.isNumber()) return false;
+    const float x = float(val.num(0));
+    const size_t n = path.size();
+    const std::string p0 = path[size_t(0)].str("");
+    auto make = [&](int f, int b = 0, int c = 0, int d = 0) {
+        outCmd = Command {};
+        outCmd.type = Command::SetMix;
+        outCmd.a = f; outCmd.b = b; outCmd.c = c; outCmd.d = d; outCmd.x = x;
+        return true;
+    };
+    if (n == 1) {
+        if (p0 == "master") return make(MIX_MASTER);
+        if (p0 == "bpm") return make(MIX_BPM);
+        if (p0 == "swing") return make(MIX_SWING);
+        return false;
+    }
+    if (p0 == "tracks" && n >= 3 && path[size_t(1)].isNumber()) {
+        const int t = path[size_t(1)].integer(-1);
+        if (t < 0 || t >= numTracks) return false;
+        const std::string p2 = path[size_t(2)].str("");
+        if (n == 3) {
+            if (p2 == "level") return make(MIX_TRK_LEVEL, t);
+            if (p2 == "pan") return make(MIX_TRK_PAN, t);
+            if (p2 == "width") return make(MIX_TRK_WIDTH, t);
+            if (p2 == "mute") return make(MIX_TRK_MUTE, t);
+            if (p2 == "solo") return make(MIX_TRK_SOLO, t);
+            if (p2 == "phase") return make(MIX_TRK_PHASE, t);
+            if (p2 == "vecOn") return make(MIX_TRK_VEC_ON, t);
+            if (p2 == "vecX") return make(MIX_TRK_VEC_X, t);
+            if (p2 == "vecY") return make(MIX_TRK_VEC_Y, t);
+            if (p2 == "vecOrbit") return make(MIX_TRK_VEC_ORBIT, t);
+        } else if (n == 4 && p2 == "sends" && path[size_t(3)].isNumber()) {
+            const int s = path[size_t(3)].integer(-1);
+            if (s >= 0 && s < numFx) return make(MIX_TRK_SEND, t, s);
+        } else if (n == 4 && p2 == "eq" && path[size_t(3)].isString()) {
+            const int ei = eqFieldIndex(path[size_t(3)].str(""));
+            if (ei >= 0) return make(MIX_TRK_EQ, t, ei);
+        } else if (n == 5 && p2 == "inserts" && path[size_t(3)].isNumber()) {
+            const int k = path[size_t(3)].integer(-1);
+            const std::string p4 = path[size_t(4)].str("");
+            if (k >= 0 && k < maxInserts) {
+                if (p4 == "mix") return make(MIX_TRK_INS_MIX, t, k);
+                if (p4 == "on") return make(MIX_TRK_INS_ON, t, k);
+            }
+        } else if (n == 6 && p2 == "inserts" && path[size_t(3)].isNumber() && path[size_t(4)].str("") == "p" && path[size_t(5)].isNumber()) {
+            const int k = path[size_t(3)].integer(-1), pi = path[size_t(5)].integer(-1);
+            if (k >= 0 && k < maxInserts && pi >= 0 && pi < 16) return make(MIX_TRK_INS_P, t, k, pi);
+        }
+        return false;
+    }
+    if (p0 == "groups" && n >= 3 && path[size_t(1)].isNumber()) {
+        const int g = path[size_t(1)].integer(-1);
+        if (g < 0 || g >= numGroups) return false;
+        const std::string p2 = path[size_t(2)].str("");
+        if (n == 3) {
+            if (p2 == "level") return make(MIX_GRP_LEVEL, g);
+            if (p2 == "pan") return make(MIX_GRP_PAN, g);
+            if (p2 == "fbLoop") return make(MIX_GRP_FBLOOP, g);
+            if (p2 == "mute") return make(MIX_GRP_MUTE, g);
+            if (p2 == "solo") return make(MIX_GRP_SOLO, g);
+        } else if (n == 4 && p2 == "sends" && path[size_t(3)].isNumber()) {
+            const int s = path[size_t(3)].integer(-1);
+            if (s >= 0 && s < numFx) return make(MIX_GRP_SEND, g, s);
+        } else if (n == 5 && p2 == "inserts" && path[size_t(3)].isNumber()) {
+            const int k = path[size_t(3)].integer(-1);
+            const std::string p4 = path[size_t(4)].str("");
+            if (k >= 0 && k < maxInserts) {
+                if (p4 == "mix") return make(MIX_GRP_INS_MIX, g, k);
+                if (p4 == "on") return make(MIX_GRP_INS_ON, g, k);
+            }
+        } else if (n == 6 && p2 == "inserts" && path[size_t(3)].isNumber() && path[size_t(4)].str("") == "p" && path[size_t(5)].isNumber()) {
+            const int k = path[size_t(3)].integer(-1), pi = path[size_t(5)].integer(-1);
+            if (k >= 0 && k < maxInserts && pi >= 0 && pi < 16) return make(MIX_GRP_INS_P, g, k, pi);
+        }
+        return false;
+    }
+    if (p0 == "fx" && n >= 3 && path[size_t(1)].isNumber()) {
+        const int k = path[size_t(1)].integer(-1);
+        if (k < 0 || k >= numFx) return false;
+        const std::string p2 = path[size_t(2)].str("");
+        if (n == 3) {
+            if (p2 == "ret") return make(MIX_FX_RET, k);
+            if (p2 == "feed") return make(MIX_FX_FEED, k);
+        } else if (n == 4 && p2 == "p" && path[size_t(3)].isNumber()) {
+            const int pi = path[size_t(3)].integer(-1);
+            if (pi >= 0 && pi < 4) return make(MIX_FX_P, k, pi);
+        }
+        return false;
+    }
+    return false;
+}
+} // namespace
+
 bool Studio::setValues(const Json& edits) {
     if (!doc.isObject() || !edits.isArray()) return false;
     // every path first: there, a value where a value is (no new keys, no new array items)
     std::vector<Json*> at;
     std::vector<int> tracks;
-    bool patchOnly = true, videoOnly = true; // (the video, section 43: the VSE-88 in the page reads it, never the engine)
+    std::vector<Command> mixCmds;
+    bool patchOnly = true, videoOnly = true, mixOnly = true; // (the video, section 43: the VSE-88 in the page reads it, never the engine)
     for (const Json& e : edits.items()) {
         const Json& path = e[size_t(0)];
         if (!path.isArray() || path.size() == 0 || e.size() < 2) return false;
@@ -95,11 +204,36 @@ bool Studio::setValues(const Json& edits) {
         const bool inPatch = path.size() >= 4 && path[size_t(0)].str("") == "tracks" && path[size_t(1)].isNumber() &&
                              (path[size_t(2)].str("") == "patch" || path[size_t(2)].str("") == "kit");
         if (path[size_t(0)].str("") != "video") videoOnly = false;
+        if (mixOnly) {
+            Command mc;
+            if (parseMixEdit(path, e[size_t(1)], mc)) mixCmds.push_back(mc);
+            else mixOnly = false;
+        }
         if (!inPatch) patchOnly = false;
         else if (std::find(tracks.begin(), tracks.end(), path[size_t(1)].integer(-1)) == tracks.end()) tracks.push_back(path[size_t(1)].integer(-1));
     }
     if (videoOnly) { // the document kept in step, the engine's song as it is (a VIDEO fader's drag read the song each step)
         for (size_t k = 0; k < at.size(); ++k) *at[k] = edits[k][size_t(1)];
+        return true;
+    }
+    if (mixOnly && last != nullptr && !mixCmds.empty()) {
+        for (size_t k = 0; k < at.size(); ++k) *at[k] = edits[k][size_t(1)];
+        for (const Command& mc : mixCmds) {
+            applyMixField(*last, mc.a, mc.b, mc.c, mc.d, mc.x);
+            eng->command(mc);
+            if (onParamFromSong) {
+                int pi = -1;
+                if (mc.a == MIX_MASTER) pi = P_MASTER;
+                else if (mc.a == MIX_TRK_LEVEL) pi = mc.b * TP_COUNT + TP_LEVEL;
+                else if (mc.a == MIX_TRK_PAN) pi = mc.b * TP_COUNT + TP_PAN;
+                else if (mc.a == MIX_TRK_SEND) pi = mc.b * TP_COUNT + TP_SENDA + mc.c;
+                else if (mc.a == MIX_FX_RET) pi = P_RETURN + mc.b;
+                else if (mc.a == MIX_GRP_LEVEL) pi = P_GROUP + mc.b * GP_COUNT + GP_LEVEL;
+                else if (mc.a == MIX_GRP_PAN) pi = P_GROUP + mc.b * GP_COUNT + GP_PAN;
+                else if (mc.a == MIX_GRP_SEND) pi = P_GROUP + mc.b * GP_COUNT + GP_SENDA + mc.c;
+                if (pi >= 0) onParamFromSong(pi, paramFromSong(*last, pi));
+            }
+        }
         return true;
     }
     if (!patchOnly || last == nullptr) { // the whole song again, as setSong
@@ -1146,13 +1280,15 @@ void Studio::addCubes(Song& s, const std::set<int>& out) {
 Json Studio::budgetJson() const {
     Json r = Json::object();
     const Status s = eng->status();
-    const bool ex = doc["machine"]["expanded"].integer(0) != 0;
-    r.set("expanded", ex);
+    const int exTier = std::clamp(int(doc["machine"]["expanded"].integer(0)), 0, 2);
+    const bool ex = exTier != 0;
+    r.set("expanded", exTier);
     // (the pool of the machine the song asks for, as "expanded" is: the engine's own takes it at its next block)
     const int ov = eng->poolOverride.load(std::memory_order_relaxed);
-    r.set("pool", ov > 0 ? ov : ex ? poolExpanded : poolPeriod);
+    r.set("pool", ov > 0 ? ov : (exTier >= 2 ? poolUltra : (exTier == 1 ? poolExpanded : poolPeriod)));
     r.set("poolPeriod", poolPeriod);
     r.set("poolExpanded", poolExpanded);
+    r.set("poolUltra", poolUltra);
     r.set("slots", s.slots);
     Json c = Json::object();
     for (int k = 0; k < OP_TYPE_COUNT; ++k) c.set(OP_TYPE_NAMES[k], OP_COST[k]);

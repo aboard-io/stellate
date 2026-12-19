@@ -2,267 +2,62 @@
 <html lang="en" data-build="dev">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>STELLATE 88</title>
-<!-- the installable web app (docs/IPHONE.md): the manifest, the icons (tools/make_app_icons.mjs), iOS's own tags -->
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#222233">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="STELLATE 88">
-<meta name="format-detection" content="telephone=no">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152.png">
-<link rel="apple-touch-icon" sizes="167x167" href="icons/icon-167.png">
-<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
-<style>
-/* The STELLATE 88 screen: a logical 1024 x 640 display drawn as vectors at the real resolution
-   (ui/os/toolkit/gfx.js). The page only frames it: the screen as large as fits, at its own aspect. */
-@font-face{font-family:'Departure Mono';src:url('fonts/DepartureMono-Regular.woff2') format('woff2');font-display:block}
-@font-face{font-family:'Silkscreen';src:url('fonts/Silkscreen-Regular.ttf') format('truetype');font-display:block}
-@font-face{font-family:'Pixelify Sans';src:url('fonts/PixelifySans.ttf') format('truetype');font-weight:400 700;font-display:block}
-:root{color-scheme:dark}
-*{box-sizing:border-box}
-html,body{height:100%;margin:0}
-body{background:#1a1a22;color:#bbb;font:13px/1.5 "Departure Mono",monospace;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
-.bezel{background:#0b0b0e;padding:min(1.4vw,14px);border-radius:12px;box-shadow:inset 0 2px 0 #000,inset 0 -1px 0 #333}
-canvas{display:block;width:min(calc(100vw - 60px),calc((100vh - 40px) * var(--ar,1.6)));aspect-ratio:var(--aw,1024)/var(--ah,640);height:auto;cursor:none;touch-action:none;background:#223;outline:none}
-.note{margin:8px 0 0;font-size:12px;color:#778;max-width:min(calc(100vw - 60px),calc((100vh - 40px) * 1.6));text-align:center}
-body.plugin{background:#000}
-body.plugin .bezel{padding:0;border-radius:0;box-shadow:none;background:#000}
-body.plugin canvas{width:min(100vw,calc(100vh * var(--ar,1.6)))}
-body.plugin .note{display:none}
-/* MODERN (SMOOTH) adaptive desktop studio surface: bezel-free full viewport */
-body.modern{background:#0a0e16;color:#e8eef8;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif}
-body.modern .bezel{padding:0;border-radius:0;box-shadow:none;background:#0a0e16}
-body.modern canvas{width:min(100vw,calc(100vh * var(--ar,1.6)));background:#0a0e16}
-@supports (height: 100dvh) { body.modern canvas{width:min(100vw,calc(100dvh * var(--ar,1.6)))} }
-body.modern .note{display:none}
-/* a phone or a tablet: no zoom, no rubber band, no callout or selection on the screen; the notch and the home
-   indicator kept clear (viewport-fit=cover hands the page the whole glass, the insets say where it is safe) */
-html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%;touch-action:none}
-body{-webkit-tap-highlight-color:transparent;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-canvas,.bezel{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-/* installed (the home screen), or a small touch screen: the screen as large as the safe area allows, no bezel */
-@media (display-mode: standalone), (display-mode: fullscreen), (pointer: coarse) and (max-height: 700px), (pointer: coarse) and (max-width: 700px) {
-  body{background:#000}
-  .bezel{padding:0;border-radius:0;box-shadow:none;background:#000}
-  /* (the mode's own shape, --ar: LO-RES 433 x 200 on a 19.5:9 phone fills it, not a 16:10 box inside it) */
-  canvas,body.plugin canvas{width:min(calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right)),calc((100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * var(--ar,1.6)))}
-  @supports (height: 100dvh) { canvas,body.plugin canvas{width:min(calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right)),calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * var(--ar,1.6)))} }
-  .note{display:none}
-}
-.studio-loading .bezel{visibility:hidden}
-#studio-progress{display:flex;align-items:center;gap:12px;color:#ffc268;font:14px "Departure Mono",monospace}
-#studio-progress::before{content:'';width:18px;height:18px;border:3px solid #435063;border-top-color:#ffc268;border-radius:50%;animation:loading 1s steps(8) infinite}
-@keyframes loading{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){#studio-progress::before{animation:none}}
-
-.studio-preview{background:#161720;border:1px solid #565864;padding:0;width:min(480px,96vw);height:min(920px,96dvh);overflow:hidden}
-.studio-preview::backdrop{background:#090913bb}
-.studio-preview iframe{display:block;width:100%;height:100%;border:0}
-</style>
+<link rel="stylesheet" href="simple.css?v=68">
+<link rel="stylesheet" href="pixel.css?v=62">
+<link rel="stylesheet" href="studio-ds.css?v=7">
 </head>
 <body>
-<div class="bezel"><canvas id="scr" width="1024" height="640" tabindex="0" aria-label="The STELLATE 88 screen"></canvas></div>
-<script>
-// Start-up trouble said on the screen, not only in a console nobody can open (a phone, an artifact's frame): any
-// script error, refused promise or rule the page broke while it starts, and, if it has not started in 15 s, the
-// start-up steps still waiting or failed (ui/model.js's log). Tap the panel to hide it.
-{
-  const seen = [];
-  let box = null;
-  const show = line => {
-    seen.push(line);
-    if (!document.body) return;
-    if (!box) {
-      box = document.createElement('pre');
-      box.id = 's88-trouble';
-      box.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;max-height:45vh;overflow:auto;z-index:20;margin:0;padding:10px 12px;font:12px/1.4 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#fff;background:#8a1c1c;border-radius:6px;box-shadow:0 4px 18px #000a';
-      box.addEventListener('click', () => { box.style.display = 'none'; });
-      document.body.appendChild(box);
-    }
-    box.style.display = '';
-    box.textContent = 'STELLATE 88 HAD TROUBLE STARTING (tap to hide)\n' + seen.join('\n');
-  };
-  window.S88Trouble = show;
-  addEventListener('error', e => show('error: ' + (e.message || e.type) + (e.filename ? ' (' + String(e.filename).split('/').pop() + ':' + e.lineno + ')' : e.target && e.target.src ? ' (' + e.target.src + ')' : '')), true);
-  addEventListener('unhandledrejection', e => show('refused: ' + (e.reason && (e.reason.stack || e.reason.message) || e.reason)));
-  document.addEventListener('securitypolicyviolation', e => show('blocked by the page\'s rules: ' + e.violatedDirective + ' ' + (e.blockedURI || '(inline)')));
-  // A step still BUSY is usually the ROMs coming down (about 40 MB, all again after a new version: Paul's Safari took
-  // more than 15 s). So: a step that failed, or nothing at all, is said at 15 s; steps only busy, at 60 s
-  const check = secs => {
-    const B = window.S88Boot, lines = B && B.lines || [];
-    const stuck = lines.filter(l => l.state !== 'ok'), failed = stuck.some(l => l.state !== 'busy');
-    if (!lines.length) show('after ' + secs + ' s nothing has started (model.js did not run)');
-    else if (stuck.length && (failed || secs >= 60)) show('after ' + secs + ' s, start-up steps not done:\n' + stuck.map(l => '  ' + l.label + ': ' + l.state + (l.why ? ': ' + l.why : '') + (l.detail ? ' (' + l.detail + ')' : '')).join('\n'));
-    else if (stuck.length) setTimeout(() => check(60), 45000);
-  };
-  setTimeout(() => check(15), 15000);
-}
-</script>
+<div id="app" class="app"><div class="loading">Starting Stellate 88…</div></div>
 <script>
 {
-  const inPlugin = !!window.__JUCE__;
-  if (inPlugin) document.body.classList.add('plugin');
-  // Explicit display modes, deep links and embedded hosts keep their own startup.
-  const phone = !inPlugin && matchMedia('(pointer: coarse)').matches && Math.min(innerWidth, innerHeight) <= 500;
-  // A shared link may acquire tracking parameters or lose its query.
-  // Use the same shell at acid.html and consume its recovery marker once.
-  const params = new URLSearchParams(location.search);
-  const acidLink = location.pathname.endsWith('/acid.html') || params.get('refresh')==='acid';
-  if (!inPlugin && acidLink) history.replaceState(history.state,'','./?studio=acid');
-  const requested = acidLink ? 'acid' : params.get('studio');
-  const studio = !inPlugin && !location.hash && (requested && /^[a-z0-9-]+$/.test(requested) ? requested : phone && !location.search && 'acid');
-  const progress = document.createElement('div');
-  if (studio) {
-    document.body.dataset.studio=studio;
-    document.body.classList.add('studio-loading');
-    progress.id='studio-progress';
-    progress.setAttribute('role','status');
-    progress.textContent='Starting sound engine';
-    document.body.append(progress);
-  }
-  // iOS gestures that would fight the screen: pinch (Safari's gesture events), a double tap's zoom, the page dragged
-  // (the canvas's touch-action:none covers it; this covers the rest of the page). Typing is the screen's own keys.
-  for (const t of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(t, e => e.preventDefault(), { passive: false });
-  document.addEventListener('touchmove', e => { if (e.touches.length > 1 || e.scale && e.scale !== 1) e.preventDefault(); }, { passive: false });
-  document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
-  // offline: the service worker (sw.js) keeps every file of the screen, at a site of its own (not in a plugin, and not
-  // in a sandboxed frame such as a claude.ai artifact, which refuses it: then the page simply works online)
-  // The offline install fetches the whole catalog. Give the engine and
-  // sound libraries the connection first. Studio frames share the worker.
-  function installOffline() {
-    if (!inPlugin && window.top===window && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1'))
-      navigator.serviceWorker.register(studio?'sw.js?studio-9':'sw.js?editor=1', {updateViaCache:'none'}).catch(e => console.info('STELLATE 88: no offline copy here (' + (e && e.message || e) + ')'));
-  }
-  const load = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error(src)); document.body.appendChild(s); });
-  const optional = src => load(src).then(() => true, () => false);
-  const OPTIONAL = new Set(['stellate.js']); // (ui/os/packages.json's optional files, written by tools/os_packages.mjs: a build may go without them)
-  const OS = ['os/host/host.js', 'os/host/browser.js', 'os/host/mkv.js', 'os/host/encoder.js', 'os/music/theory.js', 'os/music/phrase.js',
-    'os/music/counterpoint.js', 'os/music/harmony.js', 'os/music/bassline.js', 'os/music/drums.js', 'os/music/rhythm.js', 'os/music/abc.js',
-    'os/doc/ops.js', 'os/doc/names.js', 'os/doc/fold.js', 'os/doc/schema.js', 'os/doc/edits.js', 'os/doc/store.js', 'stellate.js',
-    'os/core/state.js', 'os/core/defs.js', 'os/core/transport.js', 'os/core/commands.js', 'os/core/micro.js', 'os/core/micro-voices.js',
-    'os/core/micro-frame.js', 'os/core/micro-ported.js', 'os/core/micro-pix.js', 'os/core/micro-pictures.js', 'os/core/micro-note.js',
-    'os/core/spl.js', 'os/core/spl-mangle.js', 'os/core/spl-bands.js', 'os/core/spl-effect.js', 'os/core/png.js', 'os/core/fm.js',
-    'os/core/instrument.js', 'os/core/lib.js', 'os/app/common.js', 'os/app/song.js', 'os/app/chords.js', 'os/app/mod.js', 'os/app/desk.js',
-    'os/app/mix.js', 'os/app/sound.js', 'os/app/voice.js', 'os/app/fm.js', 'os/app/table.js', 'os/app/driver.js', 'os/app/chip.js',
-    'os/app/notes.js', 'os/app/arrange.js', 'os/app/perform.js', 'os/app/sample.js', 'os/app/audio.js', 'os/app/memory.js', 'os/app/design.js',
-    'os/app/help.js', 'os/app/files.js', 'os/app/band.js', 'os/app/words.js', 'os/app/spl-catalog.js', 'os/app/video.js', 'os/app/karaoke.js',
-    'os/app/vid.js', 'os/app/render.js', 'os/app/raster.js', 'os/app/icon-editor.js', 'os/app/dve.js', 'os/app/paint.js', 'os/app/paint-shapes.js',
-    'os/app/paint-brush.js', 'os/app/paint-move.js', 'os/app/paint-palette.js', 'os/app/paint-text.js', 'os/app/paint-photo.js', 'os/app/art.js',
-    'os/app/motion-core.js', 'os/app/solid-core.js', 'os/app/solid-lib.js', 'os/app/motion.js', 'os/app/blocks.js', 'os/app/budget.js',
-    'os/app/cube.js', 'os/app/path.js', 'os/app/shell.js', 'os/app/zones.js', 'os/app/looper.js', 'os/app/vintage.js', 'os/app/genres.js',
-    'os/app/design-genre.js', 'os/app/spl.js', 'os/app/spl-editor.js', 'os/app/spl-panel.js', 'os/app/console.js', 'os/app/console-macros.js',
-    'os/app/console-compose.js', 'os/app/console-teach.js', 'os/app/console-inspect.js', 'os/app/course.js', 'os/app/studios.js', 'os/app/rooms.js',
-    'os/app/play-studios.js', 'os/app/sdk.js', 'os/app/automation.js', 'os/app/sdk-builder.js', 'os/app/jam.js', 'os/app/faces.js',
-    'os/app/room-surfaces.js', 'os/app/dj.js', 'os/app/dnb.js', 'os/app/tape.js', 'os/app/melody.js', 'os/app/modular.js', 'os/app/gm.js',
-    'os/app/archive.js', 'os/video/vse.js', 'os/toolkit/gfx.js', 'os/toolkit/icons.js', 'os/toolkit/iconpack.js', 'os/toolkit/iconsvg.js',
-    'os/toolkit/text.js', 'os/toolkit/kit.js', 'os/toolkit/form.js', 'os/toolkit/cube.js', 'os/toolkit/picture.js', 'os/toolkit/studio.js',
-    'os/hires/boot.js', 'os/hires/screen.js', 'os/hires/words.js', 'os/hires/budget.js', 'os/hires/pages/v-arrange.js', 'os/hires/pages/v-chords.js',
-    'os/hires/pages/v-chords-voices.js', 'os/hires/pages/v-notes.js', 'os/hires/pages/v-sound.js', 'os/hires/pages/v-table.js',
-    'os/hires/pages/v-driver.js', 'os/hires/pages/v-chip.js', 'os/hires/pages/v-mod.js', 'os/hires/pages/v-sample.js', 'os/hires/pages/v-audio.js',
-    'os/hires/pages/v-memory.js', 'os/hires/pages/v-zones.js', 'os/hires/pages/v-looper.js', 'os/hires/pages/v-place.js', 'os/hires/pages/v-help.js',
-    'os/hires/pages/v-icon-editor.js', 'os/hires/pages/v-voice.js', 'os/hires/pages/v-fm.js', 'os/hires/pages/v-desk.js', 'os/hires/pages/v-mix.js',
-    'os/hires/pages/v-perform.js', 'os/hires/pages/v-band.js', 'os/hires/pages/v-files.js', 'os/hires/pages/v-faceplate.js',
-    'os/hires/spl-editor.js', 'os/hires/pages/v-design.js', 'os/hires/pages/v-studios.js', 'os/hires/pages/v-room-surfaces.js',
-    'os/hires/pages/v-play-studios.js', 'os/hires/pages/v-sdk.js', 'os/hires/pages/v-sdk-builder.js', 'os/hires/pages/v-studio-tools.js',
-    'os/hires/pages/v-dj.js', 'os/hires/pages/v-dnb.js', 'os/hires/pages/v-tape.js', 'os/hires/pages/v-melody.js',
-    'os/hires/pages/v-design-genre.js', 'os/hires/vid.js', 'os/hires/channel.js', 'os/hires/pages/v-paint.js', 'os/hires/pages/v-paint-brush.js',
-    'os/hires/pages/v-paint-move.js', 'os/hires/pages/v-paint-palette.js', 'os/hires/pages/v-paint-text.js', 'os/hires/pages/v-paint-photo.js',
-    'os/hires/pages/v-art.js', 'os/hires/pages/v-motion.js', 'os/hires/pages/v-vid.js', 'os/hires/course-card.js', 'os/lores/lo-kit.js',
-    'os/lores/lo-frame.js', 'os/lores/lo-play.js', 'os/lores/lo-notes.js', 'os/lores/lo-arrange.js', 'os/lores/lo-mix.js', 'os/lores/lo-voice.js',
-    'os/lores/lo-sound.js', 'os/lores/lo-table.js', 'os/lores/lo-mod.js', 'os/lores/lo-sample.js', 'os/lores/lo-chords.js', 'os/lores/lo-band.js',
-    'os/lores/lo-files.js', 'os/lores/lo-more.js', 'os/lores/lo-driver.js', 'os/lores/lo-chip.js', 'os/lores/lo-audio.js', 'os/lores/lo-memory.js',
-    'os/lores/lo-help.js', 'os/lores/lo-console.js', 'os/lores/lo-script.js', 'os/lores/lo-studios.js', 'os/lores/lo-dj.js', 'os/lores/lo-dnb.js',
-    'os/lores/lo-tape.js', 'os/lores/lo-melody.js', 'os/lores/lo-genre.js', 'os/lores/lo-paint.js', 'os/lores/lo-motion.js', 'os/lores/lo-vid.js',
-    'os/lores/lo-course.js', 'os/lores/lo-zones.js', 'os/lores/lo-looper.js', 'os/lores/lo-place.js', 'os/lores/lo-parity.js', 'os/shell/main.js',
-    'os/shell/drop.js'];
-  const STUDIO_FILES = ['os/host/host.js','os/music/theory.js','os/doc/ops.js','os/doc/names.js','os/doc/fold.js','os/doc/schema.js','os/doc/edits.js','os/doc/store.js',
-    'os/core/state.js','os/core/defs.js','os/core/commands.js','os/core/transport.js','os/core/spl.js','os/core/png.js','os/core/lib.js',
-    'os/app/common.js','os/app/song.js','os/app/chords.js','os/app/mod.js','os/app/mix.js','os/app/sound.js','os/app/notes.js','os/app/arrange.js',
-    'os/app/files.js','os/app/spl-catalog.js','os/app/shell.js','os/app/spl.js',
-    'os/toolkit/gfx.js','os/toolkit/icons.js','os/toolkit/iconpack.js','os/toolkit/iconsvg.js','os/toolkit/text.js','os/toolkit/kit.js','os/toolkit/studio.js'];
+  const load = src => new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = res;
+    s.onerror = () => rej(new Error(src));
+    document.body.appendChild(s);
+  });
+  const CORE = [
+    'model.js?v=44',
+    'midi-io.js',
+    'web-backend.js?v=54',
+    'bridge.js?v=48',
+    'os/host/host.js',
+    'os/music/theory.js',
+    'os/music/abc.js?v=1',
+    'vendor/abc2svg-1.js?v=1',
+    'os/doc/ops.js',
+    'os/doc/names.js',
+    'os/doc/fold.js',
+    'os/doc/schema.js?v=43',
+    'os/doc/edits.js',
+    'os/doc/store.js',
+    'os/core/spl.js?v=3',
+    'os/video/vse.js',
+    'stellate.js',
+    'spl-bridge.js?v=60',
+    'video-gpu.js?v=46',
+    'os/app/solid-lib.js?v=1',
+    'video-engine.js?v=48',
+    'n9-pack.js?v=47',
+    's88-floppy.js?v=48',
+    'spl-ui.js?v=74',
+  ];
+  window.S88Motion = window.S88Motion || { LIMITS: { verts: 1200, tris: 2000 }, GLYPHS: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!?&+-' };
+  window.S88Solid = window.S88Solid || {};
   (async () => {
-    await load('model.js');
-    // the engine: the plugin's (JUCE), or in a browser the same engine as WebAssembly (web-backend.js); bridge.js on either
-    if (!inPlugin) { await load('midi-io.js'); await load('web-backend.js'); } // (midi-io.js: Web MIDI's MIDI out and clock in, section 60)
-    await load('bridge.js');
-    if (studio) {
-      progress.textContent='Loading studio controls';
-      for (const file of STUDIO_FILES) await load(file);
-      // Fetch the chip compiler only when the player opens a tool (or, in Loss, a loop's inserts).
-      let loading;
-      window.S88App.loadStudioTools=()=>loading??=(async()=>{
-        await Promise.all([!window.S88Micro && load('os/core/micro.js'), !window.S88App.insOwner && load('os/app/desk.js')]);
-        await load('os/app/studios.js');
-      })().catch(error=>{loading=null;throw error;});
-      if (studio==='loss') {
-        await load('os/app/looper.js');
-        await load('studios/loss.js');
-      } else {
-        if (window.S88StartLoop) window.S88StartLoop();
-        else await load('studios/loop.js'); // unbundled development or an older cached toolkit
-      }
-      await window.studioReady;
-      progress.remove();
-      installOffline();
-      return;
+    const inPlugin = !!window.__JUCE__;
+    for (const file of CORE) {
+      if (inPlugin && (file === 'midi-io.js' || file.startsWith('web-backend.js'))) continue;
+      await load(file);
     }
-    // DMAOS, file by file (the start-up log: the start-up screen, os/hires/boot.js, shows it from the toolkit on)
-    const B = window.S88Boot; B.begin('os', 'DMAOS', { icon: 'bt:os' });
-    for (let i = 0; i < OS.length; ++i) { await (OPTIONAL.has(OS[i]) ? optional : load)(OS[i]); B.set('os', { detail: (i + 1) + ' OF ' + OS.length + ' FILES' }); }
-    B.done('os', OS.length + ' FILES');
-    await window.S88V.ready;
-    const build=document.documentElement.dataset.build;
-    if (build && build!=='dev') {
-      const title=document.title+' · '+build.slice(0,8);
-      document.title=title;
-      const workers=navigator.serviceWorker;
-      if (!inPlugin && workers && window.top===window) {
-        const identify=()=>workers.controller?.postMessage('stellate.build');
-        workers.addEventListener('message',e=>{
-          if (e.source!==workers.controller || e.data?.type!=='stellate.build') return;
-          const newer=e.data.version!==build;
-          document.title=title+(newer?' · Update ready':'');
-          if (newer) window.S88V.say('Update ready. Save your work before reloading.');
-        });
-        workers.addEventListener('controllerchange',identify);
-        identify();
-      }
-    }
-    if (location.search==='?fromStudio') {
-      const place=JSON.parse(sessionStorage.getItem('stellate.handoff'));
-      if (place) {
-        sessionStorage.removeItem('stellate.handoff');
-        window.S88App.setSong(place.song);
-        window.S88BootScreen.input();
-        const V=window.S88V;
-        V.U.arrange.at=place.k;
-        if (place.studio && window.S88App.editorStudios.some(c=>c.id===place.studio)) {
-          if (!V.U.lo.on) window.S88C.exec('view.lores',{on:1});
-          window.S88App.selectTrack(place.t);
-          V.lo.openStudio(place.studio);
-        } else if (place.arranging) window.S88C.exec('go.arrange');
-        else window.S88C.exec('cell.editNotes',{k:place.k,t:place.t});
-        if (!place.studio && V.U.lo.on) V.lo.go(place.arranging?'arrange':'notes');
-      }
-    }
-    installOffline();
   })().catch(e => {
     console.error(e);
-    // A failed launch must still be able to install its own repair.
-    if (studio) installOffline();
-    progress.remove();
-    document.body.classList.remove('studio-loading');
-    // a file of the screen did not load: the start-up screen says so if it is up, and this note says so either way
-    if (window.S88Boot) window.S88Boot.fail('os', 'A file did not load: ' + String(e && e.message || e), 'Reload to try again.');
-    if (window.S88BootScreen) window.S88BootScreen.settled(new Error(String(e && e.message || e) + ' did not load'));
-    if (window.S88Trouble) window.S88Trouble('a file of the screen did not load: ' + String(e && e.message || e));
-    document.body.insertAdjacentHTML('beforeend', '<p class="note">The screen could not load: ' + String(e && e.message || e).replace(/[<>&]/g, '') + '</p>');
+    const app = document.getElementById('app');
+    if (app) app.innerHTML = '<div class="loading">Could not load: ' + String(e && e.message || e).replace(/[<>&]/g, '') + '</div>';
   });
 }
 </script>

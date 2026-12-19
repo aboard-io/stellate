@@ -1,0 +1,485 @@
+# UI-PRO: generates the "Step by Step Pro" note-by-note Motif Composer & Transform Song Builder modal in SPL.
+use "ui-kit"
+use "pro-compose"
+
+# interactive 16-step note-by-note motif grid rendered directly in SPL
+def _render_motif_grid(role, notes, dur_steps, scale_only, key_pc, scale_steps, key_names, chord_root, chord_tones, pad_names, track_idx)
+  let is_drums = role == "drums"
+  let col = ui_track_color(track_idx)
+  let step_w = 34
+
+  # Ruler row (16 steps)
+  let r_kids = [ui_el("div", "pro-key-spacer", [])]
+  for s_i in range(16)
+    let rc = "pro-step-num"
+    let rt = ""
+    if (s_i % 4) == 0
+      rc = "pro-step-num beat"
+      rt = str(floor(s_i / 4) + 1)
+    else
+      if (s_i % 2) == 0
+        rt = "·"
+      end
+    end
+    push(r_kids, ui_txt("div", rc, rt))
+  end
+  let grid_rows = [ui_el("div", "pro-step-head", r_kids)]
+
+  let black_pcs = [1, 3, 6, 8, 10]
+  let sc_pcs = []
+  for iv in scale_steps
+    push(sc_pcs, (key_pc + iv) % 12)
+  end
+  let ct_pcs = []
+  if chord_root != none and type(chord_tones) == "list"
+    for iv in chord_tones
+      push(ct_pcs, (chord_root + iv) % 12)
+    end
+  end
+
+  let row_defs = []
+  if is_drums
+    for pad in range(8)
+      let pl = "PAD " + str(pad + 1)
+      if type(pad_names) == "list" and pad < len(pad_names) and pad_names[pad] != ""
+        pl = pad_names[pad]
+      end
+      push(row_defs, {pitch: pad, label: pl, tag: "", black: false, in_scale: true, is_ct: false, is_root: false})
+    end
+  else
+    let hi_m = 76
+    let lo_m = 55
+    if role == "bass"
+      hi_m = 55
+      lo_m = 33
+    end
+    let midi = hi_m
+    while midi >= lo_m
+      let p = midi % 12
+      let in_sc = has(sc_pcs, p)
+      let is_r = chord_root != none and p == (chord_root % 12)
+      let is_ct = has(ct_pcs, p)
+      let has_n = false
+      for nt in notes
+        if nt.n == midi
+          has_n = true
+          break
+        end
+      end
+      if not scale_only or in_sc or is_ct or has_n
+        let nm = key_names[p] + str(floor(midi / 12) - 1)
+        let tg = ""
+        if is_r
+          tg = "R"
+        else
+          if is_ct
+            tg = "•"
+          end
+        end
+        push(row_defs, {
+          pitch: midi, label: nm, tag: tg,
+          black: has(black_pcs, p), in_scale: in_sc, is_ct: is_ct, is_root: is_r
+        })
+      end
+      midi = midi - 1
+    end
+  end
+
+  let click_dur = dur_steps
+  if is_drums
+    click_dur = 1
+  end
+
+  for r in row_defs
+    let rcls = "pro-row"
+    if is_drums
+      rcls = rcls + " drum"
+    end
+    if r.black
+      rcls = rcls + " black"
+    end
+    if r.is_root
+      rcls = rcls + " chord-root"
+    else
+      if r.is_ct
+        rcls = rcls + " chord-tone"
+      else
+        if not is_drums and r.in_scale
+          rcls = rcls + " in-scale"
+        end
+      end
+    end
+
+    let key_kids = [ui_txt("span", "pro-key-lbl", r.label)]
+    if r.tag != ""
+      push(key_kids, ui_txt("span", "pro-key-tag", r.tag))
+    end
+    let key_el = {
+      t: "div", c: "pro-key",
+      on: {mousedown: {do: "pro_audition_pitch", role: role, pitch: r.pitch}},
+      ch: key_kids
+    }
+
+    let c_kids = []
+    for s_i in range(16)
+      let ccls = "pro-cell"
+      if (s_i % 4) == 0
+        ccls = "pro-cell beat"
+      end
+      push(c_kids, {
+        t: "div", c: ccls, a: {"data-step": str(s_i)},
+        on: {click: {do: "pro_toggle_note", role: role, step: s_i, pitch: r.pitch, dur: click_dur}}
+      })
+    end
+
+    for nt in notes
+      if nt.n == r.pitch and nt.s < 16
+        let nl = 1
+        if nt.l != none and nt.l > 0
+          nl = nt.l
+        end
+        let d = max(1, min(16 - nt.s, nl))
+        push(c_kids, {
+          t: "div",
+          c: "pro-note",
+          s: {
+            left: str(nt.s * step_w + 1) + "px",
+            width: str(d * step_w - 2) + "px",
+            background: col
+          },
+          a: {title: r.label + " (click to remove)"},
+          on: {click: {do: "pro_toggle_note", role: role, step: nt.s, pitch: r.pitch, dur: 1, stop: true}}
+        })
+      end
+    end
+
+    push(grid_rows, ui_el("div", rcls, [key_el, ui_el("div", "pro-cells", c_kids)]))
+  end
+
+  return ui_el("div", "pro-grid-wrap", [ui_el("div", "pro-grid", grid_rows)])
+end
+
+# ---- MAIN PRO COMPOSER MODAL
+def render_pro_modal(song_d, st, ctx)
+  let p = st.pro
+  if p == none
+    return none
+  end
+  if p.suspended == true
+    return ui_btn("btn primary cmp-return-pill", "← Return to Pro Composer", {do: "pro_resume"})
+  end
+
+  let steps = pro_steps()
+  let step_def = steps[clamp(p.step, 0, len(steps) - 1)]
+  let play_cls = "btn sm primary play-btn"
+  let play_txt = "Play"
+  if ctx.playing == true
+    play_cls = "btn sm playing play-btn"
+    play_txt = "Stop"
+  end
+
+  let mode_sw = ui_el("div", "pro-mode-sw ds-seg", [
+    ui_btn("pro-sw-btn", "Quick", {do: "switch_to_quick_guide"}),
+    ui_btn("pro-sw-btn active", "Pro (Motif)", {do: "noop"})
+  ])
+
+  let head = ds_modal_head("Pro Composer · " + str(p.genre), "SPL", "", [
+    ui_btn(play_cls, play_txt, {do: "pro_toggle_play"}),
+    ui_btn_a("btn sm", "×", {title: "Cancel and restore previous song"}, {do: "pro_close", keep: false})
+  ], [mode_sw])
+
+  let step_pills = []
+  for sd in steps as i
+    let p_cls = "cmp-step-pill"
+    if i == p.step
+      p_cls = "cmp-step-pill active"
+    else
+      if i < p.max_step
+        p_cls = "cmp-step-pill done"
+      end
+    end
+    push(step_pills, ui_btn(p_cls, str(i + 1) + ". " + sd.title, {do: "pro_jump_step", step: i}))
+  end
+  let dots = ui_el("div", "cmp-steps", step_pills)
+
+  let body_kids = []
+  if p.loading == true
+    push(body_kids, ui_txt("div", "cof-empty-msg", "Loading SPL Pro Composer & 516 Stellate genres…"))
+    return ui_modal("cmp-modal pro-modal", "Step by Step Pro Motif Composer", {do: "pro_close", keep: false}, [
+      head, dots, ui_el("div", "cmp-body", body_kids)
+    ])
+  end
+
+  # Question header
+  let q_acts = []
+  if step_def.id == "setup"
+    push(q_acts, ui_btn("btn sm", "Circle of Fifths…", {do: "pro_open_cof"}))
+  end
+  push(body_kids, ui_el("div", "cmp-qrow", [
+    ui_el("div", "", [
+      ui_txt("h3", "cmp-h2", step_def.q),
+      ui_txt("p", "cmp-hint", step_def.hint)
+    ]),
+    ui_el("div", "cof-pair", q_acts)
+  ]))
+
+  # ---- STEP 1: GENRE, KEY, SCALE & CHORDS
+  if step_def.id == "setup"
+    let search_in = {
+      t: "input", c: "cmp-search",
+      a: {type: "search", placeholder: "Search " + str(ctx.genre_count) + " genres (e.g. synthwave, jazz, bossa, house, dub)…"},
+      v: str(p.search),
+      on: {input: {do: "pro_search"}}
+    }
+    let g_opts = []
+    for item in ctx.genre_options
+      push(g_opts, {v: item.name, label: item.label, cat: item.cat, sub: item.sub})
+    end
+    push(body_kids, ui_el("div", "cmp-genre-bar", [
+      search_in,
+      ui_sel("cof-select cmp-genre-select", g_opts, p.genre, {"aria-label": "Choose Genre"}, {do: "pro_set_genre"}),
+      ui_btn("btn sm", "🎲 Any Genre", {do: "pro_random_genre"})
+    ]))
+
+    let chips = []
+    for nm in quick_genres()
+      let cc = "cmp-chip"
+      if nm == p.genre
+        cc = "cmp-chip active"
+      end
+      push(chips, ui_btn(cc, nm, {do: "pro_pick_genre", genre: nm}))
+    end
+    push(body_kids, ui_el("div", "cmp-quick-genres", chips))
+
+    # Key, Scale, Tempo & Progression Controls
+    let k_opts = []
+    for nm in ctx.key_names as ki
+      push(k_opts, {v: ki, label: nm})
+    end
+    let sc_opts = []
+    for sn in ctx.scale_names
+      push(sc_opts, {v: sn, label: sn})
+    end
+    let prog_opts = []
+    for po in ctx.pro_prog_options as pi
+      push(prog_opts, {v: pi, label: po.label})
+    end
+    let setup_row = ui_el("div", "pro-setup-row", [
+      ui_el("div", "pro-field", [
+        ui_txt("span", "cof-sec-lbl", "Key"),
+        ui_sel("cof-select", k_opts, song_d.key, {}, {do: "pro_set_key"})
+      ]),
+      ui_el("div", "pro-field", [
+        ui_txt("span", "cof-sec-lbl", "Scale"),
+        ui_sel("cof-select", sc_opts, song_d.scale, {}, {do: "pro_set_scale"})
+      ]),
+      ui_el("div", "pro-field pro-field-wide", [
+        ui_txt("span", "cof-sec-lbl", "Chord Progression"),
+        ui_sel("cof-select full", prog_opts, p.prog_pick, {}, {do: "pro_set_prog"})
+      ])
+    ])
+    push(body_kids, setup_row)
+
+    # Live 4-bar chord cards
+    let ch_cards = []
+    for c_lbl in ctx.pro_bar_chord_labels as bi
+      push(ch_cards, ui_el("div", "pro-chord-card", [
+        ui_txt("span", "pro-chord-bar", "Bar " + str(bi + 1)),
+        ui_txt("strong", "pro-chord-nm", c_lbl)
+      ]))
+    end
+    push(body_kids, ui_el("div", "pro-chord-strip", ch_cards))
+  end
+
+  # ---- STEPS 2, 3, 4: NOTE-BY-NOTE MOTIF COMPOSERS
+  if step_def.id == "bass_motif" or step_def.id == "lead_motif" or step_def.id == "drum_motif"
+    let role = "bass"
+    let tr_i = 1
+    let notes = ctx.pro_motifs.bass
+    if step_def.id == "lead_motif"
+      role = "lead"
+      tr_i = 3
+      notes = ctx.pro_motifs.lead
+    end
+    if step_def.id == "drum_motif"
+      role = "drums"
+      tr_i = 0
+      notes = ctx.pro_motifs.drums
+    end
+
+    # Motif Toolbar (Note Length, Scale-Only toggle, Starters, Clear)
+    let tb_l = []
+    if role != "drums"
+      let dur_opts = [
+        {v: 1, label: "16th (1)"}, {v: 2, label: "8th (2)"},
+        {v: 4, label: "Quarter (4)"}, {v: 8, label: "Half (8)"}
+      ]
+      push(tb_l, ui_txt("span", "topbar-lbl", "Note"))
+      push(tb_l, ui_sel("cof-select", dur_opts, p.note_dur, {title: "New note length"}, {do: "pro_set_dur"}))
+      let sc_cls = "btn sm pro-scale-btn"
+      let sc_txt = "Scale Only: OFF"
+      if p.scale_only == true
+        sc_cls = "btn sm primary pro-scale-btn"
+        sc_txt = "Scale Only: ON"
+      end
+      push(tb_l, ui_btn(sc_cls, sc_txt, {do: "pro_toggle_scale_only"}))
+    end
+    push(tb_l, ui_txt("span", "cof-meta", str(len(notes)) + " notes · Bar 1 chord: " + str(ctx.pro_bar1_chord_label)))
+
+    let tb_r = [ui_btn("btn sm", "Genre Seed", {do: "pro_seed_genre", role: role})]
+    if role == "bass"
+      push(tb_r, ui_btn("btn sm", "Root Pulse", {do: "pro_starter", role: "bass", style: "pulse"}))
+      push(tb_r, ui_btn("btn sm", "Octave Bounce", {do: "pro_starter", role: "bass", style: "bounce"}))
+    end
+    if role == "lead"
+      push(tb_r, ui_btn("btn sm", "Call Motif", {do: "pro_starter", role: "lead", style: "call"}))
+      push(tb_r, ui_btn("btn sm", "Rising Hook", {do: "pro_starter", role: "lead", style: "rising"}))
+    end
+    if role == "drums"
+      push(tb_r, ui_btn("btn sm", "Four-on-Floor", {do: "pro_starter", role: "drums", style: "four"}))
+      push(tb_r, ui_btn("btn sm", "Backbeat", {do: "pro_starter", role: "drums", style: "backbeat"}))
+    end
+    push(tb_r, ui_btn("btn sm danger", "Clear", {do: "pro_starter", role: role, style: "clear"}))
+
+    push(body_kids, ui_el("div", "pro-toolbar", [
+      ui_el("div", "cof-pair", tb_l),
+      ui_el("div", "cof-pair", tb_r)
+    ]))
+
+    push(body_kids, _render_motif_grid(
+      role, notes, p.note_dur, p.scale_only == true,
+      song_d.key, ctx.scale_steps, ctx.key_names,
+      ctx.pro_bar1_root, ctx.pro_bar1_tones, ctx.pro_drum_pads, tr_i
+    ))
+  end
+
+  # ---- STEP 5: DEVELOP & TRANSFORM SECTIONS
+  if step_def.id == "develop"
+    # Arc presets row
+    let arc_cards = []
+    for arc in pro_arc_presets()
+      let acls = "pro-arc-btn"
+      if arc.id == p.arc_id
+        acls = "pro-arc-btn active"
+      end
+      push(arc_cards, {
+        t: "button", c: acls, a: {type: "button"},
+        on: {click: {do: "pro_set_arc", arc_id: arc.id}},
+        ch: [ui_txt("strong", "", arc.name), ui_txt("span", "", arc.desc)]
+      })
+    end
+    push(body_kids, ui_el("div", "pro-arcs", arc_cards))
+
+    # Section selector tabs
+    let secs = ctx.pro_sections
+    let sel_s = clamp(p.sel_sec, 0, max(0, len(secs) - 1))
+    let sec_tabs = []
+    for sc_item in secs as si
+      let scls = "pro-sec-tab"
+      if si == sel_s
+        scls = "pro-sec-tab active"
+      end
+      push(sec_tabs, ui_btn(scls, str(si + 1) + ". " + sc_item.name + " (" + str(sc_item.bars) + "b)", {
+        do: "pro_select_sec", sec: si
+      }))
+    end
+    push(body_kids, ui_el("div", "pro-sec-tabs", sec_tabs))
+
+    # Live SVG preview of selected transformed section
+    if ctx.pro_sec_preview != none
+      push(body_kids, ui_el("div", "cmp-hero", [ui_song_roll_svg(ctx.pro_sec_preview, 720, 148, true)]))
+    end
+
+    # Per-role transform controls for selected section
+    if sel_s < len(secs)
+      let cur_sc = secs[sel_s]
+      let role_cards = []
+      let role_defs = [
+        ["drums", "Drums", 0], ["bass", "Bass", 1],
+        ["keys", "Chords & Keys", 2], ["lead", "Melody", 3]
+      ]
+      for rd in role_defs
+        let rk = rd[0]
+        let rlbl = rd[1]
+        let rti = rd[2]
+        let is_on = cur_sc.on[rk] == true
+        let cur_rec_id = cur_sc.rec[rk]
+        let rec_obj = pro_find_recipe(rk, cur_rec_id)
+        let r_opts = []
+        for ro in pro_role_recipes(rk)
+          push(r_opts, {v: ro.id, label: ro.name})
+        end
+        let tog_cls = "btn sm pro-role-tog"
+        let tog_txt = "Muted"
+        if is_on
+          tog_cls = "btn sm primary pro-role-tog"
+          tog_txt = "Active"
+        end
+        let card = ui_el("div", "pro-role-card", [
+          ui_el("div", "pro-role-head", [
+            ui_el("div", "cof-pair", [
+              ui_el_s("span", "track-stripe", {height: "14px", background: ui_track_color(rti)}, []),
+              ui_txt("strong", "", rlbl)
+            ]),
+            ui_btn(tog_cls, tog_txt, {do: "pro_toggle_role", sec: sel_s, role: rk})
+          ]),
+          ui_sel("cof-select full", r_opts, cur_rec_id, {disabled: not is_on}, {
+            do: "pro_set_recipe", sec: sel_s, role: rk
+          }),
+          ui_txt("div", "pro-role-desc", rec_obj.desc)
+        ])
+        push(role_cards, card)
+      end
+      push(body_kids, ui_el("div", "pro-roles-grid", role_cards))
+    end
+  end
+
+  # ---- STEP 6: FINISH & SONG SUMMARY
+  if step_def.id == "finish"
+    if ctx.pro_sec_preview != none
+      push(body_kids, ui_el("div", "cmp-hero", [ui_song_roll_svg(ctx.pro_sec_preview, 720, 148, true)]))
+    end
+    let sum_rows = []
+    for sc_item in ctx.pro_sections as si
+      let tags = []
+      for rd in [["drums", "Drums"], ["bass", "Bass"], ["keys", "Keys"], ["lead", "Melody"]]
+        if sc_item.on[rd[0]] == true
+          let ro = pro_find_recipe(rd[0], sc_item.rec[rd[0]])
+          push(tags, rd[1] + ": " + ro.name)
+        end
+      end
+      push(sum_rows, ui_el("div", "pro-sum-row", [
+        ui_txt("strong", "pro-sum-nm", str(si + 1) + ". " + sc_item.name + " (" + str(sc_item.bars) + "b)"),
+        ui_txt("span", "pro-sum-tags", join(tags, "  ·  "))
+      ]))
+    end
+    push(body_kids, ui_el("div", "pro-sum-list", sum_rows))
+  end
+
+  # Footer
+  let fl = []
+  if p.step > 0
+    push(fl, ui_btn("btn sm", "← Back", {do: "pro_back"}))
+  end
+  if step_def.id == "develop"
+    push(fl, ui_btn("btn sm", "Play Selected Section", {do: "pro_play_section"}))
+  end
+  let fr = []
+  if step_def.id == "finish"
+    push(fr, ui_btn("btn sm", "Open Transform Lanes", {do: "pro_finish_transforms"}))
+    push(fr, ui_btn("btn sm primary", "Open in Arrange", {do: "pro_close", keep: true}))
+  else
+    let nl = "Next Step →"
+    if p.step == len(steps) - 2
+      nl = "Review Song →"
+    end
+    push(fr, ui_btn("btn sm primary", nl, {do: "pro_next"}))
+  end
+
+  return ui_modal("cmp-modal pro-modal", "Step by Step Pro Motif Composer", {do: "pro_close", keep: false}, [
+    head,
+    dots,
+    ui_el("div", "cmp-body", body_kids),
+    ui_el("div", "cmp-foot", [ui_el("div", "cof-pair", fl), ui_el("div", "cof-pair", fr)])
+  ])
+end
