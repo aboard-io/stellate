@@ -13,6 +13,7 @@ use "ui-transforms"
 use "ui-viz"
 use "ui-patchbay"
 use "ui-hub"
+use "ui-workbench"
 
 # ---- TOP BAR (shared across Arrange, Sound, and Mix tabs)
 def render_topbar(song_d, st, ctx)
@@ -167,6 +168,7 @@ def render_topbar(song_d, st, ctx)
   push(row1_kids, ui_btn_a(viz_cls, "✦ Video", {title: "Expand/collapse multi-layer Video Track Editor (VSE-88, shapes, 3D, photos, fades & wipes)"}, {do: "toggle_viz"}))
   push(row1_kids, ui_btn_a("btn sm hub-open-btn", "Library", {title: "Open unified Library & Studio Hub: Songs, Custom FX, Samples, Aging, Studios, Genre Lab & Guide"}, {do: "open_hub", tab: "songs"}))
   push(row1_kids, ui_btn_a("btn sm perf-open-btn", "Perform", {title: "Open Performance Suite: 4-Track Live Looper, Dual-Deck DJ Mixer & MIDI Key Zones"}, {do: "open_perform", tab: "looper"}))
+  push(row1_kids, ui_btn_a("btn sm wb-open-btn", "Workbench", {title: "Open Studio Workbench: SPL REPL, System Browser, Macros, Paint/DVE, Driver/Racks & Play Labs"}, {do: "open_workbench", tab: "repl"}))
   push(row1_kids, ui_el("div", "topbar-spacer", []))
   push(row1_kids, undo_btn)
   push(row1_kids, redo_btn)
@@ -569,7 +571,7 @@ def render_bottom_bar(song_d, st, ctx)
     scope_btn,
     vol_group,
     ui_btn_a(look_cls, look_lbl, {title: "Switch between Studio Hardware look and 1989 Pixel Workstation look"}, {do: "toggle_look"}),
-    ui_btn_a("btn sm spl-home-btn", "SPL Home", {title: "Inspect or edit the live SPL source generating this home page"}, {do: "open_home_spl"})
+    ui_btn_a("btn sm spl-home-btn", "REPL", {title: "Open interactive SPL Console & System Browser"}, {do: "open_workbench", tab: "repl"})
   ])
 
   return ui_el_a("footer", "screen-bottom", {id: "screen-bottom", role: "contentinfo"}, [left, right])
@@ -743,6 +745,10 @@ def render_home(song_d, st, ctx)
   let perf_m = render_perform_modal(song_d, st, ctx)
   if perf_m != none
     push(kids, perf_m)
+  end
+  let wb_m = render_workbench_modal(song_d, st, ctx)
+  if wb_m != none
+    push(kids, wb_m)
   end
   return {t: "frag", ch: kids}
 end

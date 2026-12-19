@@ -290,14 +290,17 @@ def render_note_editor(song_d, st, ctx)
   push(edit_btns, ui_btn_a("btn xs", "Clear", {disabled: is_draft, title: "Clear all notes & SUBs from pattern"}, {do: "ne_clear_pattern"}))
   push(edit_btns, ui_btn_a("btn xs ne-add-sub-btn", "+ SUB", {title: "Create a SUB box around selected notes (or bar 1)"}, {do: "ne_sub_from_sel"}))
 
+  let staff_on = ed.view == "staff"
+  let staff_cls = staff_on ? "ne-tool-btn staff active" : "ne-tool-btn staff"
   let toolbar = ui_el("div", "ne-toolbar ds-mod-rail", [
     ui_el("div", "ne-tool-grp ds-seg", [
       ui_btn_a(draw_cls, "✏ Draw", {title: "Draw tool (D): click to add, drag to stretch, drag notes to move"}, {do: "ne_set_tool", tool: "draw"}),
       ui_btn_a(sel_cls, "⬚ Select", {title: "Select tool (S): marquee-select & move multiple notes"}, {do: "ne_set_tool", tool: "select"}),
-      ui_btn_a(sub_cls, "▤ SUB", {title: "SUB tool (B): draw nested loop-variant boxes"}, {do: "ne_set_tool", tool: "sub"})
+      ui_btn_a(sub_cls, "▤ SUB", {title: "SUB tool (B): draw nested loop-variant boxes"}, {do: "ne_set_tool", tool: "sub"}),
+      ui_btn_a(staff_cls, "♪ Staff", {title: "Toggle ABC 2.2 classical engraved notation view & SVG export"}, {do: "ne_toggle_staff"})
     ]),
     ui_el("div", "ne-edit-grp ds-cluster", edit_btns),
-    ui_txt("span", "ne-hint", hint_txt)
+    ui_txt("span", "ne-hint", staff_on ? "Engraved ABC 2.2 notation · click Export SVG for vector score" : hint_txt)
   ])
 
   # Step ruler header
@@ -941,10 +944,21 @@ def render_note_editor(song_d, st, ctx)
     ])
   end
 
+  let main_body = grid_el
+  if staff_on
+    main_body = ui_el("div", "ne-staff-wrap", [
+      ui_el("div", "ne-staff-bar ds-mod-rail", [
+        ds_badge("ABC 2.2 · ENGRAVED SCORE", "amber"),
+        ui_btn_a("btn xs primary", "Export SVG", {title: "Download classical engraved SVG sheet music"}, {do: "ne_export_svg"})
+      ]),
+      ui_el_a("div", "ne-staff-paper", {id: "ne-staff-paper"}, []),
+      {t: "pre", c: "ne-staff-abc ds-oled", a: {id: "ne-staff-abc"}, txt: ""}
+    ])
+  end
   let modal_kids = [
     head,
     toolbar,
-    ui_el("div", "ne-body", [grid_el])
+    ui_el("div", "ne-body", [main_body])
   ]
   if subs_dock != none
     push(modal_kids, subs_dock)

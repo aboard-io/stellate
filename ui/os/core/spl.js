@@ -555,8 +555,8 @@
   const H = {
     U, part, copy, show, cap, NUMS, MORE, err: spErr,
     fail: (/** @type {number} */ line, /** @type {string} */ message) => Object.assign(spErr(line, message), { explicit: true }),
-    // (a name that is no variable but a function's: the function, as its name, for call())
-    nn: (/** @type {any} */ R, /** @type {number} */ L, /** @type {string} */ n) => { if (R.defs[n]) return n; throw spErr(L, 'NO NAME ' + n.toUpperCase()); },
+    // (a name that is no variable but a function's: the function, as its name, for call() / map() / filter())
+    nn: (/** @type {any} */ R, /** @type {number} */ L, /** @type {string} */ n) => { if (R.defs[n] || n in MORE || n in NUMS) return n; throw spErr(L, 'NO NAME ' + n.toUpperCase()); },
     // call(f, ...): the function named f (a script's or a library's), checked as a call by name is; one that may wait
     // on a command is refused, as a call made by name at run time cannot be awaited where it was not foreseen
     dc: (/** @type {any} */ R, /** @type {number} */ L, /** @type {any} */ f, /** @type {any[]} */ a) => {
@@ -567,14 +567,27 @@
     },
     arrOp: (/** @type {any} */ R, /** @type {number} */ L, /** @type {string} */ op, /** @type {any} */ xs, /** @type {any} */ f) => {
       if (!isList(xs)) throw spErr(L, op.toUpperCase() + ' WANTS A LIST');
-      if (typeof f !== 'string' || R.N[f] === undefined) throw spErr(L, op.toUpperCase() + ' WANTS A FUNCTION\'S NAME');
-      if (R.W[f]) throw spErr(L, op.toUpperCase() + ' RUNS NO FUNCTION THAT RUNS A COMMAND: ' + f.toUpperCase());
-      const fn = R.F[f];
-      if (op === 'map') return xs.map((/** @type {any} */ x, /** @type {number} */ i) => fn(R, L, x, ...(R.N[f] > 1 ? [i] : [])));
-      if (op === 'filter') return xs.filter((/** @type {any} */ x, /** @type {number} */ i) => !!fn(R, L, x, ...(R.N[f] > 1 ? [i] : [])));
-      if (op === 'find') { const r = xs.find((/** @type {any} */ x, /** @type {number} */ i) => !!fn(R, L, x, ...(R.N[f] > 1 ? [i] : []))); return r === undefined ? null : r; }
-      if (op === 'any') return xs.some((/** @type {any} */ x, /** @type {number} */ i) => !!fn(R, L, x, ...(R.N[f] > 1 ? [i] : [])));
-      return xs.every((/** @type {any} */ x, /** @type {number} */ i) => !!fn(R, L, x, ...(R.N[f] > 1 ? [i] : [])));
+      if (typeof f !== 'string') throw spErr(L, op.toUpperCase() + ' WANTS A FUNCTION\'S NAME');
+      let fn;
+      let arity = 1;
+      if (R.N[f] !== undefined) {
+        if (R.W[f]) throw spErr(L, op.toUpperCase() + ' RUNS NO FUNCTION THAT RUNS A COMMAND: ' + f.toUpperCase());
+        fn = R.F[f];
+        arity = R.N[f];
+      } else if (f in MORE) {
+        const bf = /** @type {any} */ (MORE)[f];
+        fn = (/** @type {any} */ _R, /** @type {number} */ _L, /** @type {any} */ x) => bf(_L, x);
+      } else if (f in NUMS) {
+        const nf = NUMS[f];
+        fn = (/** @type {any} */ _R, /** @type {number} */ _L, /** @type {any} */ x) => nf(x);
+      } else {
+        throw spErr(L, op.toUpperCase() + ' WANTS A FUNCTION\'S NAME');
+      }
+      if (op === 'map') return xs.map((/** @type {any} */ x, /** @type {number} */ i) => fn(R, L, x, ...(arity > 1 ? [i] : [])));
+      if (op === 'filter') return xs.filter((/** @type {any} */ x, /** @type {number} */ i) => !!fn(R, L, x, ...(arity > 1 ? [i] : [])));
+      if (op === 'find') { const r = xs.find((/** @type {any} */ x, /** @type {number} */ i) => !!fn(R, L, x, ...(arity > 1 ? [i] : []))); return r === undefined ? null : r; }
+      if (op === 'any') return xs.some((/** @type {any} */ x, /** @type {number} */ i) => !!fn(R, L, x, ...(arity > 1 ? [i] : [])));
+      return xs.every((/** @type {any} */ x, /** @type {number} */ i) => !!fn(R, L, x, ...(arity > 1 ? [i] : [])));
     },
     too: (/** @type {any} */ R, /** @type {number} */ L) => spErr(L, 'MORE THAN ' + R.m + ' STEPS'),
     neg: (/** @type {number} */ L, /** @type {any} */ a) => { if (typeof a !== 'number') throw spErr(L, 'MINUS WANTS A NUMBER'); return -a; },

@@ -32,6 +32,7 @@ const LIB_NAMES = [
   'ui-video',
   'ui-patchbay',
   'ui-hub',
+  'ui-workbench',
   'ui-arrange',
   'ui-sound',
   'ui-mix',
@@ -422,6 +423,8 @@ const API = {
   universalGmContinuum: (progA, progB) => call('universal_gm_continuum', progA, progB),
   universalGmChip: (progA, progB, chipMode = 0) => call('universal_gm_chip', progA, progB, chipMode),
   neural9Instrument: (coreA, coreB, progA, progB) => call('neural9_instrument', coreA, coreB, progA, progB),
+  getLibSource: name => libCache.get(name) || null,
+  getStats: () => Object.assign({}, stats),
   formatLaneScript,
   getLibrarySource,
 };
